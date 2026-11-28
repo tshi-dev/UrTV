@@ -1,4 +1,4 @@
-▶▶ 4.3.7 RC RE-CHECK (28 Nov night). Thanks for the report. Do this before the other queued blocks:
+▶▶ 4.3.7 RC RE-CHECK (28 Nov night). Thanks for the report. URGENT: the owner wants to ship 4.3.7 tonight. Do this before everything else. The rc is now BUILD 690 (version.txt 3.690; it adds a boot-crash fix), so install 690 in step 2 (not 687), and add step 5: two more `adb reboot`s, each with `logcat -b crash -d` after 2 min showing no sa.urtv crash.
 1. Your scripts were older than the rc. `git fetch origin work/rel-437 && git checkout origin/work/rel-437 -- optimize` (scripts only, the APKs stay 687).
 2. `optimize/saver.sh updatechannel stable` (the beta note came from the TV being on the beta channel; on stable it must never show). Reinstall 687 over itself (`APK_TAG=apk-437rc optimize/install.sh all`) and open the home: no «أنت على النسخة التجريبية» note (shot).
 3. `optimize/keep.sh`: expect «Turning back on…» naming partnercustomizer, partnersetup, usercenter. Then `pm list packages -d | grep -i -E "partnercustomizer|partnersetup|usercenter"` must be empty. One `adb reboot`, wait 2 min, same grep still empty, HOME → our home (shot).
