@@ -254,7 +254,7 @@ case "${1:-}" in
   look) set1 look "${2:?usage: optimize/saver.sh look glass|graphite|navy|clean|sand}" ;;
   homelayout) set1 homelayout "${2:?usage: optimize/saver.sh homelayout classic|football}" ;;
   adhanbar) set1 adhanbar "${2:?usage: optimize/saver.sh adhanbar on|off}" ;;
-  updatechannel) ch="${2:?usage: optimize/saver.sh updatechannel latest|stable|beta|next   (stable is another word for latest; next is testing only)}"; [ "$ch" != stable ] || ch=latest; set1 updatechannel "$ch" ;;
+  updatechannel) ch="${2:?usage: optimize/saver.sh updatechannel beta|latest|next   (stable is another word for latest; next is testing only)}"; [ "$ch" != stable ] || ch=latest; set1 updatechannel "$ch" ;;
   reciter-fav)
     op="${2:?usage: optimize/saver.sh reciter-fav add|remove <reciter id>}"; id="${3:?usage: optimize/saver.sh reciter-fav add|remove <reciter id>}"
     case "$op" in add|remove) ;; *) echo "usage: optimize/saver.sh reciter-fav add|remove <reciter id>" >&2; exit 2 ;; esac
