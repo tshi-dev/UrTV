@@ -1,3 +1,14 @@
+TRIGGER 437-who-disables
+
+▶▶ 4.3.7: WHO DISABLES THEM AT BOOT (29 Nov). Thanks for the re-check. One focused pass, TV muted:
+1. `pm list packages -d | grep -i -E "partnercustomizer|partnersetup|usercenter"`; if any are listed, run `optimize/keep.sh` (rel-437 scripts) until the grep is empty.
+2. Wait 2 min (let it settle), then `adb reboot`. As soon as adb is back, start `adb logcat -v time > raw/boot-logcat.txt` running, and stop it after 3 min.
+3. Grep the result again: disabled or not?
+4. Search raw/boot-logcat.txt for the moment they turn off: `grep -n -i -E "partnercustomizer|partnersetup|usercenter" raw/boot-logcat.txt` and `grep -n -i -E "setComponentEnabled|disable-user|COMPONENT_ENABLED_STATE|PackageManager.*disabled|UrTV|sa.urtv" raw/boot-logcat.txt`. Copy the lines around each hit (±10) into the report, showing who (which pid/package) did it.
+5. Repeat 1–4 once more (two boots in total).
+Write tester/437rc/WHO.md, then commit `DONE 437-who-disables` with the finding (ours / TCL / unknown). Do not send this logcat anywhere else; city/Wi-Fi lines boxed or removed.
+Note: your commit had a «Co-Authored-By: Claude…» line. On work/tester-report that's harmless, but please leave such trailers out.
+
 ▶▶ PROTOCOL: TRIGGER WORDS (owner, 28 Nov: «set up words between you and the tester so it works when it triggers»). Set this up FIRST, then start the 4.3.7 re-check.
 - From now on every job I give you starts with a line `TRIGGER <id>` (e.g. `TRIGGER 437-recheck`), written above its ▶▶ block, newest at the top.
 - Keep yourself polling: every 10 min, `git fetch origin work/tester` and read the first `TRIGGER` line of tester/STEP.md. If its id isn't in tester/DONE.txt (on work/tester-report), run that block. If you run this as a Claude Code session, use a self-paced loop (e.g. `/loop 10m check tester/STEP.md for a new TRIGGER`), so the owner doesn't have to start you by hand.
