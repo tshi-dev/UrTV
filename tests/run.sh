@@ -373,6 +373,7 @@ python3 tests/apps_look_test.py   # 4.4 «شكل التطبيقات»: بنرا�
 python3 tests/card_focus_grid_test.py   # 4.4 beta 4: the widget focus and the all-apps grid
 python3 tests/banner_fit_test.py   # 4.4 beta 4: a banner of another shape is shown whole on its tile
 python3 tests/tvos_home_test.py   # 4.4 beta 2 the full look «tvOS»: the preset, the layout only through it, the row above the bar, CardFit per slot, the weak TV
+python3 tests/saver_keep_test.py   # 4.4 (R-475): the screensaver keeper: put back once or said once, never against the person's choice
 python3 tests/idle_floor_test.py   # 4.4 (R-474): Google TV's 6-minute floor for the idle delay
 python3 tests/overlay_need_test.py   # 4.4 GitHub #42 (R-473): SYSTEM_ALERT_WINDOW declared, asked only on a TV that needs it
 python3 tests/team_cap_test.py   # 4.4 the owner (R-472): «حد الفرق» 40 by default, 80 or none after the warning; saver.sh teamcap

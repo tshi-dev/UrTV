@@ -29,6 +29,8 @@
 #                                          the Home key there: TCL G10/G08, Changhong Android 14, Sony BRAVIA VH21, Xiaomi MiTV-AFMU0/1); after extras-setup
 #   optimize/dock.sh home-key on|off|status    4.4 «زر الرئيسية يفتح تلفزيونك مباشرة»: the add-on catches the remote's Home key (on by default on a Google TV,
 #                                          only while the person's home is ours; the window watch stays as the fallback)
+#   optimize/dock.sh saver-keep on|off|status  4.4 (R-475): while on (set by our own hand-off: the setup, saver.sh on, install.sh saver), the home puts our
+#                                              screensaver back once when the TV resets it (with WRITE_SECURE_SETTINGS), else says so once; a choice the person makes clears it
 #   optimize/dock.sh boot-home on|off|status   4.4 «ابدأ بالرئيسية بعد التشغيل» (R-410): UrTV in front a few seconds after the TV starts (on by default on Changhong and
 #                                          Skyworth, which boot into Live TV after a power cut; the TV's own «boot input» setting is the better way where it has one)
 #   optimize/dock.sh key-filter on|off|status  4.4 «فلتر أزرار الريموت» (R-408): off = the add-on never filters the remote's keys (a key remapper of the person's
@@ -213,6 +215,12 @@ case "${1:-}:$#" in
       *) echo "usage: optimize/dock.sh key-filter on|off|status"; exit 1 ;;
     esac ;;
   key-filter:*) echo "usage: optimize/dock.sh key-filter on|off|status"; exit 1 ;;
+  saver-keep:2)   # 4.4 (R-475): the screensaver keeper, see the usage above
+    case "$2" in
+      on|off|status) send SAVER_KEEP "--es mode $2" ;;
+      *) echo "usage: optimize/dock.sh saver-keep on|off|status"; exit 1 ;;
+    esac ;;
+  saver-keep:*) echo "usage: optimize/dock.sh saver-keep on|off|status"; exit 1 ;;
   boot-home:2)
     case "$2" in
       on|off|status) send BOOT_HOME "--es mode $2" ;;

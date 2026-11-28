@@ -185,6 +185,9 @@ stock_dream() {   # a screensaver this TV lists besides ours: component, or noth
   list=$(grep -v '^sa\.urtv\.' <<< "$raw" || true)
   { grep -iE 'backdrop|dream|ambient|photo' <<< "$list" || true; echo "$list"; } | grep -m1 . || true
 }
+keeper() {   # 4.4 (R-475): the home's screensaver keeper: «the person chose ours» on or off (an older home or none: nothing to tell)
+  "$PY" -I optimize/tv.py "am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.SAVER_KEEP --es mode $1" > /dev/null 2>&1 || true
+}
 quote() {  # one shell-safe argument for the TV's shell
   case "$1" in *"'"*) echo "no apostrophes please: $1" >&2; exit 1 ;; esac
   printf "'%s'" "$1"
@@ -203,8 +206,10 @@ case "${1:-}" in
       || { echo "!! Our screensaver is not installed on this TV: optimize/install.sh saver"; exit 1; }
     printf '%s\n' "settings put secure screensaver_enabled 1" "settings put secure screensaver_components $OURS" \
       "settings put secure screensaver_default_component $OURS" | "$PY" -I optimize/tv.py --batch > /dev/null
+    keeper on
     active ;;
   off)
+    keeper off   # first: the keeper must not put ours back as it goes
     prev=; enabled=
     if [ -f "$BACKUP" ]; then   # what the TV had before setup: components, enabled, screen_off_timeout (backup.sh)
       vals=$(tr -d '\r' < "$BACKUP" | awk '/^== /{s=($2=="screensaver")} s&&!/^==/{print}')

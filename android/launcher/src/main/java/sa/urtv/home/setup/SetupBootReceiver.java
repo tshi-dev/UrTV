@@ -18,6 +18,7 @@ public class SetupBootReceiver extends BroadcastReceiver {
         SetupHook.tellWatch(app);   // 4.4: the add-on's watch knows the person's home after a restart
         SetupHook.roleAtBoot(app);   // 4.4 (R-401): the holder read again and logged; the role given back once, else the home says so once
         SetupHook.reapplyIfLost(app);   // 4.4: the TV took the HOME role back by itself: given back once (after roleAtBoot, which marks its own try: never twice)
+        SaverKeep.atBoot(app);   // 4.4 (R-475): the screensaver the person chose (ours) put back once if the TV reset it, else said once
         bootHome(app);   // 4.4 (R-410): «ابدأ بالرئيسية بعد التشغيل» (on by default on Changhong and Skyworth: they boot into Live TV after a power cut)
         try {   // a planned restart, or (4.3.3) one nobody asked for in the middle of the run: it goes on from its pointer (its own thread; it waits for a pending home first)
             if (SetupRunner.resumeAtBoot(new FileStore(app))) SetupRunner.get().resume(new SetupHost(app));

@@ -50,6 +50,7 @@ fi
 
 optimize/keep.sh || true   # a TV optimized before may have voice, mirroring or updates off
 echo "2/4 The TV's own screensaver…"
+tv "am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.SAVER_KEEP --es mode off" > /dev/null 2>&1 || true   # R-475: the keeper lets the TV's own be
 printf '%s\n' "settings delete secure screensaver_components" "settings delete secure screensaver_default_component" \
   | tv --batch > /dev/null
 # install.sh switched screensaver_enabled on and set ours; backup.sh saved the values from before (null: it was never set)
