@@ -16,12 +16,12 @@ def check(name, ok, detail=""):
 def text(p): return p.read_text(encoding="utf-8") if p.exists() else ""
 
 boot, bh, dock = text(HOME / "setup/SetupBootReceiver.java"), text(HOME / "BootHome.java"), text(ROOT / "optimize/dock.sh")
-check("the boot receiver calls bootHome", "bootHome(app);" in boot)
-b = boot.split("private void bootHome(final Context app) {")[1].split("\n    }\n")[0] if "bootHome(final Context app) {" in boot else ""
+check("the boot receiver calls bootHome (with the boot's shared count: review F133)", "bootHome(app, count);" in boot)
+b = boot.split("private void bootHome(final Context app, final AsyncCount count) {")[1].split("\n    }\n")[0] if "bootHome(final Context app, final AsyncCount count) {" in boot else ""
 check("busy is read only (never resumeAtBoot, which counts a resume)", "resumeAtBoot" not in b and "SetupRunner.awaitingRestart(st) || SetupRunner.cutByRestart(st)" in b)
 check("our home = the setup's word or Android's default home", "SetupEngine.HOME_WANTED" in b and "SetupHook.oursIsDefault(app)" in b)
-check("off: nothing at all (no async, no thread)", b.index("if (!sa.urtv.home.BootHome.on(app)) return;") < b.index("goAsync()"))
-check("after the TV's boot input, on a thread, the boot's pending result finished", "Thread.sleep(sa.urtv.home.BootHome.DELAY_MS)" in b and "pending.finish();" in b)
+check("off: nothing at all (no async, no thread)", b.index("if (!sa.urtv.home.BootHome.on(app)) return;") < b.index("count.hold();") and "goAsync" not in b)   # (F133: the one goAsync is onReceive's; off: no hold, no thread)
+check("after the TV's boot input, on a thread, the boot's pending result finished", "Thread.sleep(sa.urtv.home.BootHome.DELAY_MS)" in b and "count.release();" in b)
 br = bh.split("public static void bring(Context c, boolean oursHome, boolean setupBusy) {")[1].split("\n    }\n")[0]
 check("the add-on's Home first (Android 10+ lets no receiver start a screen), else a direct start", br.index("ExtrasWords.GO_HOME") < br.index("c.startActivity("))
 check("the log has fixed words only", all(" + " not in l.split("Log.i(")[1] for l in br.splitlines() if "Log.i(" in l))
