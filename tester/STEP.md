@@ -2,10 +2,10 @@ TRIGGER 437-who-disables
 
 ▶▶ 4.3.7: WHO DISABLES THEM AT BOOT (29 Nov). Thanks for the re-check. One focused pass, TV muted:
 1. `pm list packages -d | grep -i -E "partnercustomizer|partnersetup|usercenter"`; if any are listed, run `optimize/keep.sh` (rel-437 scripts) until the grep is empty.
-2. Wait 2 min (let it settle), then `adb reboot`. As soon as adb is back, start `adb logcat -v time > raw/boot-logcat.txt` running, and stop it after 3 min.
+2. Refresh the scripts first (`git checkout origin/work/rel-437 -- optimize tester`). Do run A: run keep.sh, then reboot within 5 s (`adb reboot`), to reproduce the loss. Do run B: run keep.sh, wait 30 s, run `adb shell sync`, then reboot. The release session thinks Android writes the enable to disk ~10 s late, so a quick reboot loses it. As soon as adb is back, start `adb logcat -v time > raw/boot-logcat.txt` running, and stop it after 3 min.
 3. Grep the result again: disabled or not?
 4. Search raw/boot-logcat.txt for the moment they turn off: `grep -n -i -E "partnercustomizer|partnersetup|usercenter" raw/boot-logcat.txt` and `grep -n -i -E "setComponentEnabled|disable-user|COMPONENT_ENABLED_STATE|PackageManager.*disabled|UrTV|sa.urtv" raw/boot-logcat.txt`. Copy the lines around each hit (±10) into the report, showing who (which pid/package) did it.
-5. Repeat 1–4 once more (two boots in total).
+5. Report A and B separately: was the grep empty after each one?
 Write tester/437rc/WHO.md, then commit `DONE 437-who-disables` with the finding (ours / TCL / unknown). Do not send this logcat anywhere else; city/Wi-Fi lines boxed or removed.
 Note: your commit had a «Co-Authored-By: Claude…» line. On work/tester-report that's harmless, but please leave such trailers out.
 
