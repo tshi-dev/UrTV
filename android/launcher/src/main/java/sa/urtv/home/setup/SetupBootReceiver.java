@@ -13,44 +13,50 @@ import android.content.Intent;
 public class SetupBootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
         final Context app = context.getApplicationContext();
-        factoryGuard(app);
-        homeGuard(app);
-        SetupHook.tellWatch(app);   // 4.4: the add-on's watch knows the person's home after a restart
-        SetupHook.roleAtBoot(app);   // 4.4 (R-401): the holder read again and logged; the role given back once, else the home says so once
-        SetupHook.reapplyIfLost(app);   // 4.4: the TV took the HOME role back by itself: given back once (after roleAtBoot, which marks its own try: never twice)
-        bootHome(app);   // 4.4 (R-410): «ابدأ بالرئيسية بعد التشغيل» (on by default on Changhong and Skyworth: they boot into Live TV after a power cut)
-        try {   // a planned restart, or (4.3.3) one nobody asked for in the middle of the run: it goes on from its pointer (its own thread; it waits for a pending home first)
-            if (SetupRunner.resumeAtBoot(new FileStore(app))) SetupRunner.get().resume(new SetupHost(app));
-        } catch (java.io.IOException | RuntimeException ignored) {
-            // the boot must not be broken by this: «جهّز كل شي» still goes on from the pointer
-        }
-        if (!SetupRecovery.pending(app)) return;
-        SetupRecovery.rearmFromDisk(app);
-        final PendingResult pending = goAsync();
-        new Thread(new Runnable() {
-            @Override public void run() {
-                try {
-                    SetupRecovery.attempt(app, new SetupEngine.Out() { @Override public void line(String text) { } });
-                } finally {
-                    pending.finish();
-                }
+        final PendingResult pending = goAsync();   // F133: ONE goAsync for the whole boot (a second call returns null): every task holds the same count
+        final AsyncCount count = new AsyncCount(pending == null ? null : new Runnable() { @Override public void run() { pending.finish(); } });
+        try {
+            factoryGuard(app, count);
+            homeGuard(app);
+            SetupHook.tellWatch(app);   // 4.4: the add-on's watch knows the person's home after a restart
+            SetupHook.roleAtBoot(app);   // 4.4 (R-401): the holder read again and logged; the role given back once, else the home says so once
+            SetupHook.reapplyIfLost(app);   // 4.4: the TV took the HOME role back by itself: given back once (after roleAtBoot, which marks its own try: never twice)
+            bootHome(app, count);   // 4.4 (R-410): «ابدأ بالرئيسية بعد التشغيل» (on by default on Changhong and Skyworth: they boot into Live TV after a power cut): our home in front a few seconds after the boot
+            try {   // a planned restart, or (4.3.3) one nobody asked for in the middle of the run: it goes on from its pointer (its own thread; it waits for a pending home first)
+                if (SetupRunner.resumeAtBoot(new FileStore(app))) SetupRunner.get().resume(new SetupHost(app));
+            } catch (java.io.IOException | RuntimeException ignored) {
+                // the boot must not be broken by this: «جهّز كل شي» still goes on from the pointer
             }
-        }, "setup-boot").start();
+            if (!SetupRecovery.pending(app)) return;
+            SetupRecovery.rearmFromDisk(app);
+            count.hold();
+            new Thread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        SetupRecovery.attempt(app, new SetupEngine.Out() { @Override public void line(String text) { } });
+                    } finally {
+                        count.release();
+                    }
+                }
+            }, "setup-boot").start();
+        } finally {
+            count.release();   // onReceive's own hold: the broadcast ends when the last task does
+        }
     }
 
     /** R-410: our home in front a few seconds after the boot, when the setting is on and the person's home is ours (never during a setup or a pending switch) */
-    private void bootHome(final Context app) {
+    private void bootHome(final Context app, final AsyncCount count) {
         try {
             final FileStore st = new FileStore(app);
             final boolean busy = SetupRecovery.pending(app) || SetupRunner.awaitingRestart(st) || SetupRunner.cutByRestart(st);   // read only (the resume call counts a resume)
             final boolean ours = "1".equals(String.valueOf(new FileStore(app).get(SetupEngine.HOME_WANTED)).trim()) || SetupHook.oursIsDefault(app);
             if (!sa.urtv.home.BootHome.on(app)) return;
-            final PendingResult pending = goAsync();
+            count.hold();
             new Thread(new Runnable() {
                 @Override public void run() {
                     try { Thread.sleep(sa.urtv.home.BootHome.DELAY_MS); sa.urtv.home.BootHome.bring(app, ours, busy); }
                     catch (InterruptedException | RuntimeException ignored) { }
-                    finally { pending.finish(); }
+                    finally { count.release(); }
                 }
             }, "boot-home").start();
         } catch (Exception ignored) {
@@ -62,7 +68,7 @@ public class SetupBootReceiver extends BroadcastReceiver {
      * While the stock interface is off (SetupEngine.FACTORY says «on»): this boot is counted by BootGuard from the last one (did our home come up, did our process crash), and two failed boots
      * in a row give the factory interface back (SetupEngine.restoreFactory, over the TV's own ADB: the key is kept while the step is on). A restore that did not finish is tried again at the next boot.
      */
-    private void factoryGuard(final Context app) {
+    private void factoryGuard(final Context app, final AsyncCount count) {
         try {
             final FileStore store = new FileStore(app);
             String f = store.get(SetupEngine.FACTORY);
@@ -72,7 +78,7 @@ public class SetupBootReceiver extends BroadcastReceiver {
             final BootGuard.Decision d = BootGuard.onBoot(prev, crashesSince(app, prev.bootAt), now);
             store.put(BootGuard.FILE, d.state.text());
             if (!d.restore) return;
-            final PendingResult pending = goAsync();
+            count.hold();
             new Thread(new Runnable() {
                 @Override public void run() {
                     try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
@@ -81,7 +87,7 @@ public class SetupBootReceiver extends BroadcastReceiver {
                     } catch (Exception e) {
                         // the TV did not answer (ADB off): the count stays at the limit and the next boot tries again
                     } finally {
-                        pending.finish();
+                        count.release();
                     }
                 }
             }, "factory-restore").start();

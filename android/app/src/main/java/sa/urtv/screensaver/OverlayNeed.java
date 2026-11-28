@@ -10,6 +10,9 @@ package sa.urtv.screensaver;
 final class OverlayNeed {
     private OverlayNeed() { }
 
+    /** review F134: off in 4.4. The permission is not declared (Play Protect, R-274), so no request and no row: the detection below stays for 4.5 (#42) and is read by nothing while this is false */
+    static final boolean ENABLED = false;
+
     /** a dream that ends by itself sooner than this, with no key, is the flash of #42 */
     static final long QUICK_MS = 3000;
     /** that many in a row: the TV needs the permission (one alone may be the TV's own hiccup) */

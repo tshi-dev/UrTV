@@ -6,9 +6,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- only used if the owner allows it for the app: the idle delay row and SaverReceiver's idle -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
-    <!-- 4.4 GitHub #42 (R-473): on some Google TVs (TCL 65C7K) the screensaver only runs while this app may draw over apps. Declared, so the
-         grant survives a reboot (undeclared, Android dropped it at each boot); asked only on a TV that needs it (OverlayNeed), never granted by itself -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- 4.4 review F134: NO SYSTEM_ALERT_WINDOW here: declaring it on every TV is what Play Protect blocked in 4.3.4 (R-274, «sensitive data»). GitHub #42 (the TCL 65C7K whose
+         screensaver only runs while this app may draw over apps) moves to 4.5, gated on a Play Protect scan of the signed APK on a Google TV; OverlayNeed stays dormant (ENABLED = false) -->
 
     <!-- the launcher (same signing key) reads the settings for its home-screen card -->
     <permission

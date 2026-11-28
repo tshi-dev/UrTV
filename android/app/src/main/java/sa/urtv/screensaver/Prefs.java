@@ -124,6 +124,7 @@ final class Prefs {
      * there it is noted (overlayHad), so a grant lost later is known, and the request may open by itself again once.
      */
     boolean overlayNeeded() {
+        if (!OverlayNeed.ENABLED) return false;   // review F134: dormant in 4.4 (the permission is not declared)
         boolean can = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(ctx);
         if (can) {
             if (!sp.getBoolean("overlayHad", false) || sp.getBoolean("overlayAsked", false) || sp.getInt("overlayQuick", 0) != 0)
