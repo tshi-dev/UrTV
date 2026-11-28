@@ -13,6 +13,7 @@ final class ClockCheck {
 
     static final String URL = "http://raw.githubusercontent.com/";
     static final long EVERY_MS = 24 * 3600_000L;
+    static final long WHEN_OFF_MS = 3600_000L;   // F139: an «off» answer is asked again within the hour (a box with no battery clock asks before the network time is in)
     private static volatile int state = -1;
     private static volatile long askedAt;
     private static final String AT = "clockCheckAt", OFF = "clockCheckOff";
@@ -24,8 +25,9 @@ final class ClockCheck {
         final android.content.SharedPreferences sp = c.getApplicationContext().getSharedPreferences("clock_check", android.content.Context.MODE_PRIVATE);
         long now = android.os.SystemClock.elapsedRealtime(), last = sp.getLong(AT, 0), wall = System.currentTimeMillis();
         if (state < 0 && last > 0) state = sp.getInt(OFF, -1);   // the last answer, until it is asked again
-        if (askedAt != 0 && now - askedAt < EVERY_MS) return;
-        if (last > 0 && wall - last >= 0 && wall - last < EVERY_MS) { askedAt = now; return; }   // answered less than a day ago (another process)
+        final long every = state == 1 ? WHEN_OFF_MS : EVERY_MS;
+        if (askedAt != 0 && now - askedAt < every) return;
+        if (last > 0 && wall - last >= 0 && wall - last < every) { askedAt = now; return; }   // answered less than a day ago (another process)
         askedAt = now;
         Thread t = new Thread(() -> {
             try {

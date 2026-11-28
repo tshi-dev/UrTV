@@ -796,6 +796,8 @@ def shot(tv, local):
     """screencap, pulled to local. 4.4 (reports: «Pillow» blamed for a screenshot of 0 bytes): an empty capture (a TV still waking, the
     screencap cut off, a pull that wrote nothing) is taken again, up to 3 times; one that stays empty is not saved, and says so."""
     for i in range(1, SHOT_TRIES + 1):
+        if os.path.exists(local):   # F143: an earlier file is never mistaken for this capture (an empty capture kept the old PNG and said «saved»)
+            os.remove(local)
         tv.shell("screencap -p /sdcard/_shot.png")
         size = tv.shell("wc -c < /sdcard/_shot.png 2> /dev/null || echo 0").strip()
         if size.isdigit() and int(size) > 0:
