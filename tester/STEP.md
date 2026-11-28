@@ -1,3 +1,15 @@
+▶▶ PROTOCOL: TRIGGER WORDS (owner, 28 Nov: «set up words between you and the tester so it works when it triggers»). Set this up FIRST, then start the 4.3.7 re-check.
+- From now on every job I give you starts with a line `TRIGGER <id>` (e.g. `TRIGGER 437-recheck`), written above its ▶▶ block, newest at the top.
+- Keep yourself polling: every 10 min, `git fetch origin work/tester` and read the first `TRIGGER` line of tester/STEP.md. If its id isn't in tester/DONE.txt (on work/tester-report), run that block. If you run this as a Claude Code session, use a self-paced loop (e.g. `/loop 10m check tester/STEP.md for a new TRIGGER`), so the owner doesn't have to start you by hand.
+- Answer with words in the commit subject on work/tester-report, so I can read them without opening files:
+  - `ACK <id>`: started (push right away, before the work).
+  - `DONE <id> PASS` or `DONE <id> FAIL <n items>`: finished, with the REPORT.md path in the body; also append `<id>` to tester/DONE.txt.
+  - `BLOCKED <id> <reason>`: you need something (the TV off, the remote, the owner).
+- `TRIGGER STOP`: finish the current step safely, restore the TV settings, stop polling until a new TRIGGER.
+- Several TRIGGERs queued: do them top to bottom, one at a time.
+
+TRIGGER 437-recheck
+
 ▶▶ 4.3.7 RC RE-CHECK (28 Nov night). Thanks for the report. URGENT: the owner wants to ship 4.3.7 tonight. Do this before everything else. The rc is now BUILD 690 (version.txt 3.690; it adds a boot-crash fix), so install 690 in step 2 (not 687), and add step 5: two more `adb reboot`s, each with `logcat -b crash -d` after 2 min showing no sa.urtv crash.
 1. Your scripts were older than the rc. `git fetch origin work/rel-437 && git checkout origin/work/rel-437 -- optimize` (scripts only, the APKs stay 687).
 2. `optimize/saver.sh updatechannel stable` (the beta note came from the TV being on the beta channel; on stable it must never show). Reinstall 687 over itself (`APK_TAG=apk-437rc optimize/install.sh all`) and open the home: no «أنت على النسخة التجريبية» note (shot).
