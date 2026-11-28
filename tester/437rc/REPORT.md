@@ -13,3 +13,18 @@ TV muted throughout (Muted: true after every step). Wi-Fi/personal data left out
 | 7 | keep.sh | PASS | `keep.sh` → «Protected features: all on.» The `status` argument does not exist (usage: off / restore / unkeep). |
 
 Settings: not changed except idle untouched; TV muted, home in front. `saver.sh show` before: raw saved locally (b687/show-before.txt).
+
+## Re-check (build 690, 29 Nov ~00:40–00:55)
+
+Scripts from origin/work/rel-437. TV muted throughout.
+
+| Step | Result | Notes |
+|------|--------|-------|
+| 1 scripts | done | `git checkout origin/work/rel-437 -- optimize` |
+| 2 channel + reinstall | PASS | `saver.sh updatechannel stable` is **rejected** («one of latest beta next»); used `latest`. rc is 690 (version.txt 3.690): home 690, screensaver 690, rescue 460 (4.3.3, expected). Home opened: **no «أنت على النسخة التجريبية» note** (recheck-home-690.png). |
+| 3 keep.sh | PASS | «Turning back on…» named partnersetup, usercenter, partnercustomizer; then `pm list packages -d` grep was empty. |
+| 3 reboot #1 | **FAIL** | After 3 min: all three were **disabled again** (grep not empty). HOME → our home in front (recheck-reboot1-home.png). Re-running keep.sh turned them back on («Turning back on…» same three). So the TV (or its boot) disabled them once after the enable. |
+| 5 reboot #2 and #3 | PASS | After each (3 min up) the grep was **empty**; `logcat -b crash -d`: only the init SIGABRT at 03:00:03 (pre-clock, pid ~310), **no sa.urtv crash**. (Screen was in the dream at the check because of the 45 s idle; HOME → our home afterwards, recheck-final-home.png.) |
+| channel | restored | `saver.sh updatechannel next` (was `beta` at start); autoupdate true; version 4.3.7 (build 690). |
+
+Open question for the supervisor: why were the three packages off after reboot #1 but stayed on after #2/#3? Possibly the first enable had not been persisted/committed before the reboot, or a one-time TCL boot step. Worth one more pass: keep.sh → wait ~1 min → reboot → grep.
