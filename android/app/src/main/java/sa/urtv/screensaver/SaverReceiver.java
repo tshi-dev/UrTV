@@ -478,16 +478,19 @@ public class SaverReceiver extends BroadcastReceiver {
         if (cdName != null && cd == null) return "error: cdname goes with countdown DATE";
         if (cdName != null && cdName.length() > 40) return "error: cdname is at most 40 characters";
         String idle = i.getStringExtra("idle");
+        boolean gtv = Prefs.googleTv(c);   // 4.4 (R-474): Google TV ignores a delay under 6 minutes: raised to 6 (IdleFloor)
         if (idle != null) {
-            if (!Arrays.asList(Prefs.IDLE_MINUTES).contains(idle))
-                return "error: idle is one of " + Prefs.join(Arrays.asList(Prefs.IDLE_MINUTES), " ");
+            if (!Arrays.asList(Prefs.idleMinutes(c)).contains(idle))
+                return "error: idle is one of " + Prefs.join(Arrays.asList(Prefs.idleMinutes(c)), " ");
+            idle = IdleFloor.clamp(idle, gtv);
             if (!Prefs.canWriteSettings(c))
                 return "error: idle not allowed: this app may not change system settings on this TV"
                     + " (the TV's own screensaver settings can, or the shell: settings put system screen_off_timeout)";
         }
         String idleKept = i.getStringExtra("idlekept");   // R-400: saver.sh set the delay from the shell; only kept here, to put back at boot
-        if (idleKept != null && !Arrays.asList(Prefs.IDLE_MINUTES).contains(idleKept))
-            return "error: idlekept is one of " + Prefs.join(Arrays.asList(Prefs.IDLE_MINUTES), " ");
+        if (idleKept != null && !Arrays.asList(Prefs.idleMinutes(c)).contains(idleKept))
+            return "error: idlekept is one of " + Prefs.join(Arrays.asList(Prefs.idleMinutes(c)), " ");
+        if (idleKept != null) idleKept = IdleFloor.clamp(idleKept, gtv);
         List<String> genres = codes(i.getStringExtra("genres"), Prefs.GENRES);
         List<String> langs = codes(i.getStringExtra("langs"), Prefs.LANGS);
         if (genres != null && genres.contains(null)) return "error: genres are " + names(Prefs.GENRES);

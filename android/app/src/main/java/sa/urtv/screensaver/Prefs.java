@@ -142,14 +142,17 @@ final class Prefs {
     void setOverlayAsked() { sp.edit().putBoolean("overlayAsked", true).apply(); }
     /** a Google TV build (its home, launcherx, is on the TV); asked once per process (a settings redraw reads it) */
     private static Boolean googleTvKnown;
-    private boolean googleTv() {
+    private boolean googleTv() { return googleTv(ctx); }
+    static boolean googleTv(Context c) {
         Boolean g = googleTvKnown;
         if (g == null) {
-            try { ctx.getPackageManager().getPackageInfo("com.google.android.apps.tv.launcherx", 0); g = true; } catch (Exception e) { g = false; }
+            try { c.getPackageManager().getPackageInfo("com.google.android.apps.tv.launcherx", 0); g = true; } catch (Exception e) { g = false; }
             googleTvKnown = g;
         }
         return g;
     }
+    /** the idle minutes this TV offers (IdleFloor: 6 added on a Google TV, R-474) */
+    static String[] idleMinutes(Context c) { return IdleFloor.offered(IDLE_MINUTES, googleTv(c)); }
 
     /** The TV's idle delay in ms; readable without any permission. -1 when the TV does not say. */
     static long idleMs(Context c) {

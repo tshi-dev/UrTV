@@ -395,7 +395,7 @@ if [ "$what" = saver ] || [ "$what" = all ]; then
     # read back: some firmware keeps its own screensaver whatever is written (reset.sh puts back what backup.sh recorded)
     got=$("$PY" -I optimize/tv.py "settings get secure screensaver_components" 2> /dev/null | tr -d '\r' | tail -n 1) || got=""
     case "$got" in
-      *sa.urtv.screensaver/*) ;;
+      *sa.urtv.screensaver/*) "$PY" -I optimize/tv.py "am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.SAVER_KEEP --es mode on" > /dev/null 2>&1 || true ;;   # R-475: the keeper
       *) echo "!! screensaver_components: this TV did not take our screensaver (it says ${got:-nothing}); choose it in the TV's own settings (Settings, Device Preferences, Screen saver)" ;;
     esac
     echo "Screensaver installed and selected. Its settings screen is open on the TV."

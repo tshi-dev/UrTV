@@ -3864,17 +3864,20 @@ public class SettingsActivity extends Activity {
      * own adb link (NowPlayingBridge.setIdle). Without that link: one line that says how, never the maker's settings (they have no such timer).
      */
     private void pickIdle() {
-        String[] labels = new String[Prefs.IDLE_MINUTES.length];
+        final boolean gtv = Prefs.googleTv(this);
+        final String[] offered = Prefs.idleMinutes(this);   // 4.4 (R-474): on a Google TV 6 is offered and the shorter ones are unavailable (IdleFloor)
+        String[] labels = new String[offered.length];
         int sel = -1;
         long now = Prefs.idleMs(this);
         for (int i = 0; i < labels.length; i++) {
-            labels[i] = minutesLabel(Integer.parseInt(Prefs.IDLE_MINUTES[i]));
-            if (Long.parseLong(Prefs.IDLE_MINUTES[i]) * 60000 == now) sel = i;
+            labels[i] = minutesLabel(Integer.parseInt(offered[i])) + (IdleFloor.unavailable(offered[i], gtv) ? "، غير متاح" : "");
+            if (Long.parseLong(offered[i]) * 60000 == now) sel = i;
         }
-        new Dlg(this).setTitle("بدء شاشة التوقف بعد")
+        new Dlg(this).setTitle(gtv ? IdleFloor.LINE : "بدء شاشة التوقف بعد")   // a message would hide the list: on a Google TV the line is the title
             .setSingleChoiceItems(labels, sel, (d, i) -> {
+                if (IdleFloor.unavailable(offered[i], gtv)) { toast(IdleFloor.LINE); return; }   // the dialog stays: a choice this TV ignores is never written
                 d.dismiss();
-                setIdle(Prefs.IDLE_MINUTES[i]);
+                setIdle(offered[i]);
             })
             .show();
     }

@@ -25,6 +25,7 @@ public final class SetupHook {
             clearOldFails(app);
             sa.urtv.home.LiteAutoStore.tellOnce(app);   // 4.4 beta 3: «الوضع الخفيف» came on by itself: said once
             if (sa.urtv.home.RoleBootRule.PENDING.equals(trim(new FileStore(app).get(ROLE_NOTICE)))) sa.urtv.home.RoleNotice.waiting(app);   // R-401: the TV took Home back at a boot
+            SaverKeep.atHomeStart(app);   // 4.4 (R-475): the screensaver keeper: its notice, its observer (once), one read
             endNotSeen(app);   // 4.4 (R2)
             if (!SetupRecovery.pending(app)) { migrate(app); return; }
             SetupRecovery.rearmFromDisk(app);

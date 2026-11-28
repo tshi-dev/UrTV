@@ -482,6 +482,7 @@ public class MainActivity extends Activity {
         }
         Extras.refresh();   // 4.4 (QA-6): the add-on's state, asked on a thread (the screens read the kept answer)
         if (RoleNotice.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::roleNotice);   // 4.4 (R-401): a boot found the TV took Home back
+        if (sa.urtv.home.setup.SaverKeep.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::saverKeepNotice);   // 4.4 (R-475): the TV reset the screensaver
         checkOverlayOffer();   // 4.4: once, for whoever used «فوق تطبيق آخر» on 4.3.x (the settings and the add-on are asked on a thread)
         { final Context app = getApplicationContext(); clockReads.execute(() -> { notices.load(app); doctorFlag.load(app); DoctorOfferStore.keep(app, DoctorOfferRule.fromDoc(doctorFlag.value())); }); }   // 4.4 (QA-10): the notices file, off the UI thread
         sa.urtv.home.phone.PhoneUpdater.homeIsUp(getApplicationContext());   // an update cover waiting in front for this home closes now
@@ -5585,6 +5586,14 @@ public class MainActivity extends Activity {
         if (text == null || !resumed || isDestroyed() || isFinishing()) return;
         if (NowPlaying.adhanLive() || KickoffOverlay.showing() || LiteAutoStore.pending() != null) return;
         if (HomeNotice.show(homeRoot, text, font("regular"), Ram.low(this))) RoleNotice.shown();
+    }
+
+    /** 4.4 (R-475): the TV reset the screensaver the person chose and we may not put it back: said once, as roleNotice */
+    private void saverKeepNotice() {
+        String text = sa.urtv.home.setup.SaverKeep.pending();
+        if (text == null || !resumed || isDestroyed() || isFinishing()) return;
+        if (NowPlaying.adhanLive() || KickoffOverlay.showing() || LiteAutoStore.pending() != null || RoleNotice.pending() != null) return;
+        if (HomeNotice.show(homeRoot, text, font("regular"), Ram.low(this))) sa.urtv.home.setup.SaverKeep.shown();
     }
 
     /** R-412: a HOME start of our home: the kind of app that asked for it (HomeCaller), one fixed-word line */
