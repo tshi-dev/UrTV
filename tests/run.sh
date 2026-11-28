@@ -578,6 +578,11 @@ python3 tests/old_android_test.py   # R-376 Android older than 8 stops at the pr
 python3 tests/find_team_alias_test.py   # R-377 club nicknames and abbreviations
 python3 tests/dock_order_test.py   # R-378 the favourites: the first on the right
 python3 tests/tvs_doc_test.py   # R-379 TVs with no ADB in their menus
+python3 tests/all_apps_home_test.py
+python3 tests/boot_aware_test.py
+python3 tests/boot_recheck_test.py
+python3 tests/long_press_test.py
+python3 tests/receiver_heal_test.py
 # «regressions» (docs/dev/REGRESSIONS.md): the gate's own tests, and any guard of the register this file does not run by name above
 python3 tests/regressions/run.py --rest
 python3 tests/home_caller_test.py   # R-412: each HOME start of our home logs the kind of app that asked (diagnosis for a TCL A11 settings option)
