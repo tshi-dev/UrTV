@@ -98,7 +98,7 @@
 #   optimize/saver.sh minrating 7                  episodes card: lowest rating shown: 0 6 6.5 7 7.5 8
 #   optimize/saver.sh photos 15                    change the photo every N minutes: 1 5 10 15 30 60 (default 30), or 30s (every 30 seconds:
 #                                                  only on a TV with 2 GB of memory; a smaller one refuses it, 1 minute is its shortest)
-#   optimize/saver.sh idle 10                      the TV starts the screensaver after N idle minutes: 1 2 5 10 15 30
+#   optimize/saver.sh idle 10                      the TV starts the screensaver after N idle minutes: 1 2 5 10 15 30 (a Google TV: 6 at least, R-474)
 #                                                  (the TV's own timer; left alone unless you run this)
 #   optimize/saver.sh cardstyle glass1             look of the card beside the clock: current dark1 glass1 dark3 glass3 boxes classic
 #   optimize/saver.sh cardsize l                   the cards' size: s m (default) l
@@ -401,14 +401,21 @@ case "${1:-}" in
   lang)     case "${2:-}" in ar|en) set1 lang "$2" ;; *) echo "usage: optimize/saver.sh lang ar|en"; exit 1 ;; esac ;;
   idle)
     # the app may change the TV's timer only if the owner allowed it; the shell always may
-    v=$(quote "${2:?usage: optimize/saver.sh idle 1|2|5|10|15|30 (minutes)}") || exit 1
+    min="${2:?usage: optimize/saver.sh idle 1|2|5|10|15|30 (minutes; 6 at least on a Google TV)}"
+    v=$(quote "$min") || exit 1   # an apostrophe stops it first, as every value
+    case "$min" in 1|2|5|6|10|15|30) ;; *) echo "error: idle is one of 1 2 5 10 15 30 (6 on a Google TV)"; exit 1 ;; esac
+    # 4.4 (R-474): Google TV ignores a delay under 6 minutes (the screensaver never starts): raised to 6 there, said here
+    gtv=no
+    if "$PY" -I optimize/tv.py "pm list packages com.google.android.apps.tv.launcherx" | tr -d '\r' | grep -x 'package:com.google.android.apps.tv.launcherx' > /dev/null; then gtv=yes; fi
+    if [ "$gtv" = yes ] && [ "$min" -lt 6 ]; then echo "Google TV: the least delay this TV keeps is 6 minutes («أقل وقت في هالتلفزيون ٦ دقايق»); set to 6."; min=6; fi
+    [ "$gtv" = yes ] || [ "$min" != 6 ] || { echo "error: idle is one of 1 2 5 10 15 30"; exit 1; }
+    v=$(quote "$min") || exit 1
     out=$(send SET "--es idle $v") || true
     case "$out" in
       "error: idle not allowed"*)
-        case "$2" in 1|2|5|10|15|30) ;; *) echo "error: idle is one of 1 2 5 10 15 30"; exit 1 ;; esac
-        "$PY" -I optimize/tv.py "settings put system screen_off_timeout $(($2 * 60000))"
+        "$PY" -I optimize/tv.py "settings put system screen_off_timeout $((min * 60000))"
         send SET "--es idlekept $v" >/dev/null || true   # R-400: the app keeps it, to put it back if the firmware resets it to «never» at boot
-        echo "idle: $2 (set from the shell)" ;;
+        echo "idle: $min (set from the shell)" ;;
       error:*) echo "$out"; exit 1 ;;
       *) echo "$out" ;;
     esac ;;
