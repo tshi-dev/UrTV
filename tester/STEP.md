@@ -1,3 +1,7 @@
+TRIGGER doctor-1006
+
+▶▶ NEXT, owner (29 Nov): «let it test it». Run the DOCTOR BETA block below (search for «DOCTOR BETA, FIRST REAL-TV RUN»), version 1.0.0.1006, now. Sending one report is OK (the server may still be the older version; the app filters what it shows anyway). Answer with `DONE doctor-1006 …` and tester/doctor/REPORT.md.
+
 TRIGGER 437-who-disables
 
 ▶▶ 4.3.7: WHO DISABLES THEM AT BOOT (29 Nov). Thanks for the re-check. One focused pass, TV muted:
@@ -34,8 +38,6 @@ Append the results to tester/437rc/REPORT.md as «Re-check» and push. Leave the
 3. If you CANNOT: push tester/usage/now.txt with «cannot read: <why>» and tell nothing else; the owner will tell me by hand.
 
 ▶▶ BETA BACK (28 Nov): next is now 2c220685 (beta 4: fixes A+B+C, setup tools, radio fixes; all CI green). apk-next will rebuild with a number above 687. ONLY AFTER the 4.3.7 rc test, the icons check and the doctor run are done and pushed: `APK_TAG=apk-next optimize/install.sh all` (check version.txt > 3.687 first), then one `tester/auto/round.sh` round on it → tester/beta4-2c22/REPORT.md.
-
-TRIGGER doctor-1006
 
 ▶▶ DOCTOR BETA, FIRST REAL-TV RUN (28 Nov). After the 4.3.7 rc test and the icons check. TV muted. Change nothing on the TV beyond installing this app.
 APK: https://github.com/tshi-dev/urtv-doctor/releases/download/doctor-beta/urtv-doctor.apk  sha256 cdc814c8ea1bcef41a060831a87b961c56803edc2679952b62b21706869af497 (verify it), version 1.0.0.1006 (adds the «الحل لتلفزيونك» card; sending now works: you MAY choose «نعم» to send ONE report from this TV, which runs the full analysis; shot the result card and note its tips), package sa.urtv.doctor. If 1001 is installed, `pm uninstall sa.urtv.doctor` first (the signer changed once), then `adb install -r` it.
