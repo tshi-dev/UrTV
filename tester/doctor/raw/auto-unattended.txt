@@ -1,0 +1,22 @@
+--------- beginning of main
+11-29 18:42:01.692  5470  5470 I UrTVDoctor: run start quick=false
+11-29 18:42:01.701  5470  7351 I UrTVDoctor: check D1 PASS ok
+11-29 18:42:01.707  5470  7351 I UrTVDoctor: check D2 PASS ok
+11-29 18:42:02.905  5470  7351 I UrTVDoctor: check D3 PASS ok
+11-29 18:42:02.911  5470  7351 I UrTVDoctor: check H1 PASS ours
+11-29 18:42:02.945  5470  7351 I UrTVDoctor: check H2 PASS ok
+11-29 18:42:02.948  5470  7351 I UrTVDoctor: check H3 PASS wizard_quiet
+11-29 18:42:02.966  5470  7351 I UrTVDoctor: check H4 PASS stock_off
+11-29 18:42:02.966  5470  7351 I UrTVDoctor: check H5 PASS none
+11-29 18:42:02.969  5470  7351 I UrTVDoctor: check H6 PASS ok
+11-29 18:42:02.970  5470  7351 I UrTVDoctor: check S1 PASS tier_MID
+11-29 18:42:02.971  5470  7351 I UrTVDoctor: check S2 WARN weak_cpu
+11-29 18:42:02.972  5470  7351 I UrTVDoctor: check S3 PASS own_view
+11-29 18:42:02.972  5470  7351 I UrTVDoctor: check S4 PASS ok
+11-29 18:42:02.973  5470  7351 I UrTVDoctor: check S5 PASS ok
+11-29 18:42:02.976  5470  7351 I UrTVDoctor: check S8 PASS ok
+11-29 18:42:05.993  5470  7351 I UrTVDoctor: check S7 PASS smooth
+11-29 18:42:05.995  5470  7351 I UrTVDoctor: check K4 PASS ok
+11-29 18:42:05.997  5470  7351 I UrTVDoctor: check K5 PASS on
+11-29 18:42:05.999  5470  7351 I UrTVDoctor: check N1 FAIL offline
+11-29 18:42:18.017  5470  7351 I UrTVDoctor: check N2 FAIL no_internet

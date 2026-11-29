@@ -1,0 +1,82 @@
+--------- beginning of main
+11-29 18:45:41.068  5470  7351 I UrTVDoctor: check Q1 PASS ok
+11-29 18:45:55.159  5471  5471 I UrTVDoctor: run start quick=false
+11-29 18:45:55.163  5471  9353 I UrTVDoctor: check D1 PASS ok
+11-29 18:45:55.166  5471  9353 I UrTVDoctor: check D2 PASS ok
+11-29 18:45:55.704  5471  9353 I UrTVDoctor: check D3 PASS ok
+11-29 18:45:55.710  5471  9353 I UrTVDoctor: check H1 PASS ours
+11-29 18:45:55.721  5471  9353 I UrTVDoctor: check H2 PASS ok
+11-29 18:45:55.723  5471  9353 I UrTVDoctor: check H3 PASS wizard_quiet
+11-29 18:45:55.726  5471  9353 I UrTVDoctor: check H4 PASS stock_off
+11-29 18:45:55.726  5471  9353 I UrTVDoctor: check H5 PASS none
+11-29 18:45:55.728  5471  9353 I UrTVDoctor: check H6 PASS ok
+11-29 18:45:55.729  5471  9353 I UrTVDoctor: check S1 PASS tier_MID
+11-29 18:45:55.730  5471  9353 I UrTVDoctor: check S2 WARN weak_cpu
+11-29 18:45:55.732  5471  9353 I UrTVDoctor: check S3 PASS own_view
+11-29 18:45:55.732  5471  9353 I UrTVDoctor: check S4 PASS ok
+11-29 18:45:55.732  5471  9353 I UrTVDoctor: check S5 PASS ok
+11-29 18:45:55.736  5471  9353 I UrTVDoctor: check S8 PASS ok
+11-29 18:45:58.766  5471  9353 I UrTVDoctor: check S7 PASS smooth
+11-29 18:45:58.767  5471  9353 I UrTVDoctor: check K4 PASS ok
+11-29 18:45:58.769  5471  9353 I UrTVDoctor: check K5 PASS on
+11-29 18:45:58.770  5471  9353 I UrTVDoctor: check N1 PASS strong
+11-29 18:45:58.997  5471  9353 I UrTVDoctor: check N2 PASS ok
+11-29 18:46:03.943  5471  9353 I UrTVDoctor: check N3 PASS ok
+11-29 18:46:03.946  5471  9353 I UrTVDoctor: check T1 PASS ok
+11-29 18:46:08.366  5471  9353 I UrTVDoctor: check Q1 PASS ok
+11-29 18:46:08.969  5471  9353 I UrTVDoctor: check A1 FAIL other_key:sa.urtv.home
+11-29 18:46:08.994  5471  9353 I UrTVDoctor: check P1 PASS ok
+11-29 18:46:08.998  5471  9353 I UrTVDoctor: check V1 PASS ok
+11-29 18:46:09.012  5471  5471 I UrTVDoctor: keys start
+11-29 18:46:19.213  5471  5471 I UrTVDoctor: key {up=missing, down=none, right=none, left=none, ok=none, back=none, home=none, color=none, app=none, settings=none, voice=none}
+11-29 18:46:29.386  5471  5471 I UrTVDoctor: key {up=missing, down=missing, right=none, left=none, ok=none, back=none, home=none, color=none, app=none, settings=none, voice=none}
+11-29 18:46:39.572  5471  5471 I UrTVDoctor: key {up=missing, down=missing, right=missing, left=none, ok=none, back=none, home=none, color=none, app=none, settings=none, voice=none}
+11-29 18:46:49.733  5471  5471 I UrTVDoctor: key {up=missing, down=missing, right=missing, left=missing, ok=none, back=none, home=none, color=none, app=none, settings=none, voice=none}
+11-29 18:46:59.887  5471  5471 I UrTVDoctor: key {up=missing, down=missing, right=missing, left=missing, ok=missing, back=none, home=none, color=none, app=none, settings=none, voice=none}
+11-29 18:47:00.358  5471  5471 I UrTVDoctor: key {up=missing, down=missing, right=missing, left=missing, ok=missing, back=got, home=none, color=none, app=none, settings=none, voice=none}
+11-29 18:47:10.559  5471  5471 I UrTVDoctor: key {up=missing, down=missing, right=missing, left=missing, ok=missing, back=got, home=missing, color=none, app=none, settings=none, voice=none}
+11-29 18:47:20.741  5471  5471 I UrTVDoctor: key {up=missing, down=missing, right=missing, left=missing, ok=missing, back=got, home=missing, color=missing, app=none, settings=none, voice=none}
+11-29 18:47:30.918  5471  5471 I UrTVDoctor: key {up=missing, down=missing, right=missing, left=missing, ok=missing, back=got, home=missing, color=missing, app=missing, settings=none, voice=none}
+11-29 18:47:41.086  5471  5471 I UrTVDoctor: key {up=missing, down=missing, right=missing, left=missing, ok=missing, back=got, home=missing, color=missing, app=missing, settings=missing, voice=none}
+11-29 18:47:51.243  5471  5471 I UrTVDoctor: key {up=missing, down=missing, right=missing, left=missing, ok=missing, back=got, home=missing, color=missing, app=missing, settings=missing, voice=missing}
+11-29 18:47:59.307  5471  5471 I UrTVDoctor: k2 stalled
+11-29 18:47:59.307  5471  5471 I UrTVDoctor: keys done {"keys":{"app":"missing","back":"got","color":"missing","down":"missing","home":"missing","left":"missing","ok":"missing","right":"missing","settings":"missing","up":"missing","voice":"missing"},"latency_ms":[3],"repeated":0,"stuck":0} {"frame_ms":0,"median_ms":0,"moves":0,"n":0,"unanswered":1,"worst_ms":0}
+11-29 18:47:59.326  5471  5471 I UrTVDoctor: report-begin 3 2150fddd8551d5b7317bd1c3ccfa61acb82fdd3dd2c3e4e74b35cc4f8cbdb184
+11-29 18:47:59.326  5471  5471 I UrTVDoctor: report-part 0 {"app":{"build":1006,"cert":"09f11830c1c83e294b713f462b9588f1b67b8d706f421632a3b250b4cabff010","channel":"doctor-beta","version":"1.0.0"},"checks":[{"id":"D1","raw":{"android":"14","build_id":"UTT2.250416.001","device":"G08","google_tv":true,"leanback":true,"maker":"TCL","model":"SmartTVPro","patch":"2025-12-05","sdk":34},"verdict":"PASS","why":"ok"},{"id":"D2","raw":{"major":158,"pkg":"com.google.android.webview","version":"158.0.8127.36"},"verdict":"PASS","why":"ok"},{"id":"D3","raw":{"all_settled":true,"clamp":true,"error":null,"flat":true,"flex_gap":true,"from_entries":true,"match_all":true,"nullish":true,"opt_chain":true,"replace_all":true},"verdict":"PASS","why":"ok"},{"id":"H1","raw":{"candidates":[{"enabled":false,"kind":"stock","pkg":"unlisted","priority":10,"system":true},{"enabled":false,"kind":"wizard","pkg":"com.google.android.tungsten.setupwraith","priority":4,"system":true},{"enabled":false,"kind":"stock","pkg":"com.google.android.apps.tv.launcherx","priority":2,"system":true},{"enabled":false,"kind":"stock","pkg":"com.google.android.apps.tv.launcherx","priority":2,"system":true},{"enabled":false,"kind":"wizard","pkg":"com.google.android.tungsten.setupwraith","priority":1,"system":true},{"enabled":true,"kind":"ours","pkg":"sa.urtv.home","priority":0,"system":false},{"enabled":false,"kind":"stock","pkg":"unlisted","priority":-100,"system":true}],"default":"sa.urtv.home"},"verdict":"PASS","why":"ours"},{"id":"H2","raw":{"request_screen":true,"role_available":true,"role_ours":null},"verdict":"PASS","why":"ok"},{"id":"H3","raw":{"cast_device":false,"provisioned":1,"setup_complete":1,"wizard":"com.google.android.tungsten.setupwraith","wizard_enabled":false,"wizard_home":false},"verdict":"PASS","why":"wizard_quiet"},{"id":"H4","raw":{"stock":[{"enabled":false,"on_at_boot":null,"ours_off":null,"pkg":"com.google.android.apps.tv.launcherx"},{"enabled":false,"on_at_boot":null,"ours_off":null,"pkg":"com.tcl.tv.tclhome_passive"}]},"verdict":"PASS","why":"stock_off"},{"id":"H5","raw":{"operator":[],"other":0},"verdict":"PASS","why":"none"},{"id":"H6","raw":{"default_apps":true,"home_settings":true},"verdict":"PASS","why":"ok"},{"id":"H7","raw":{"caught_by_addon":null,"pressed":"missing","reached_ours":null},"verdict":"WARN","why":"home_missing"},{"id":"H8","raw":null,"verdict":"SKIP","why":"needs_home_provider"},{"id":"S1","raw":{"avail_mb":889,"lite":null,"lite_auto":null,"low_now":false,"low_ram":false,"mem_class":192,"threshold_mb":144,"tier":"MID","total_mb":2393},"verdict":"PASS","why":"tier_MID"},{"id":"S2","raw":{"abi64":false,"cores":4,"max_mhz":1390},"verdict":"WARN","why":"weak_cpu"},{"id":"S3","raw":{"doctor_procs":1,"extras_alive":null,"home_alive":null,"saver_alive":null},"verdict":"PASS","why":"own_view"},{"id":"S4","raw":{"free_mb":10741,"total_mb":21018},"verdict":"PASS","why":"ok"},{"id":"S5","raw":{"thermal":0},"verdict":"PASS","why":"ok"},{"id":"S6","raw":null,"verdict":"SKIP","why":"needs_home_provider"},{"id":"S7","raw":{"f
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: report-part 1 rames":180,"jank_pct":0,"p90_ms":16,"refresh_hz":60},"verdict":"PASS","why":"smooth"},{"id":"S8","raw":{"animator":0.5,"transition":0.5,"window":0.5},"verdict":"PASS","why":"ok"},{"id":"K1","raw":{"keys":{"app":"missing","back":"got","color":"missing","down":"missing","home":"missing","left":"missing","ok":"missing","right":"missing","settings":"missing","up":"missing","voice":"missing"},"latency_ms":[3],"repeated":0,"stuck":0},"verdict":"FAIL","why":"missing:up"},{"id":"K2","raw":{"frame_ms":0,"median_ms":0,"moves":0,"n":0,"unanswered":1,"worst_ms":0},"verdict":"SKIP","why":"not_run"},{"id":"K3","raw":null,"verdict":"SKIP","why":"no_key"},{"id":"K4","raw":{"others":0,"others_filter_keys":0,"ours":["sa.urtv.extras"],"ours_lost":null},"verdict":"PASS","why":"ok"},{"id":"K5","raw":{"cec":1},"verdict":"PASS","why":"on"},{"id":"N1","raw":{"rssi":-55,"transport":"wifi","validated":true},"verdict":"PASS","why":"strong"},{"id":"N2","raw":{"captive":false,"probe":"204"},"verdict":"PASS","why":"ok"},{"id":"N3","raw":{"hosts":[{"dns_ms":5,"fail":"","h":"raw.githubusercontent.com","http":301,"ms":337,"ok":true},{"dns_ms":4,"fail":"","h":"github.com","http":200,"ms":239,"ok":true},{"dns_ms":5,"fail":"","h":"release-assets.githubusercontent.com","http":404,"ms":416,"ok":true},{"dns_ms":590,"fail":"","h":"api.aladhan.com","http":200,"ms":563,"ok":true},{"dns_ms":1,"fail":"","h":"api.open-meteo.com","http":200,"ms":439,"ok":true},{"dns_ms":1,"fail":"","h":"air-quality-api.open-meteo.com","http":200,"ms":524,"ok":true},{"dns_ms":2,"fail":"","h":"geocoding-api.open-meteo.com","http":404,"ms":608,"ok":true},{"dns_ms":2,"fail":"","h":"www.thesportsdb.com","http":200,"ms":836,"ok":true},{"dns_ms":2,"fail":"","h":"api.tvmaze.com","http":302,"ms":578,"ok":true},{"dns_ms":558,"fail":"","h":"query1.finance.yahoo.com","http":404,"ms":1003,"ok":true},{"dns_ms":3,"fail":"","h":"api.coingecko.com","http":404,"ms":565,"ok":true},{"dns_ms":3,"fail":"","h":"www.wikidata.org","http":301,"ms":361,"ok":true},{"dns_ms":266,"fail":"","h":"archive.org","http":200,"ms":1066,"ok":true},{"dns_ms":329,"fail":"","h":"script.google.com","http":302,"ms":858,"ok":true},{"dns_ms":2,"fail":"","h":"backup.qurango.net","http":200,"ms":2692,"ok":true}],"speed_kbs":null},"verdict":"PASS","why":"ok"},{"id":"T1","raw":{"auto_time":1,"auto_zone":1,"offset_s":2,"zone_same":null},"verdict":"PASS","why":"ok"},{"id":"Q1","raw":{"stations":[{"alt":false,"audio":true,"first_ms":1459,"http":200,"kb16_ms":1463,"n":"Quran-Radio,-Saudi-Arabia","ok":true},{"alt":false,"audio":true,"first_ms":628,"http":200,"kb16_ms":907,"n":"Sheikh-Abu-Bakr-Al-Shatri","ok":true},{"alt":false,"audio":true,"first_ms":568,"http":200,"kb16_ms":696,"n":"Abdulrahman-Al-Sudais","ok":true},{"alt":false,"audio":true,"first_ms":581,"http":200,"kb16_ms":702,"n":"Saud-Al-Shuraim","ok":true},{"alt":false,"audio":true,"first_ms":577,"http":200,"kb16_ms":698,"n":"Maher-Al-Muaiqly","ok":true},{"alt":false,"audio":true,"first_ms":642,"http":20
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: report-part 2 0,"kb16_ms":767,"n":"Mishary-Alafasy","ok":true},{"alt":false,"audio":true,"first_ms":618,"http":200,"kb16_ms":749,"n":"Saad-Al-Ghamdi","ok":true},{"alt":false,"audio":true,"first_ms":539,"http":200,"kb16_ms":660,"n":"Yasser-Al-Dosari","ok":true},{"alt":false,"audio":true,"first_ms":535,"http":200,"kb16_ms":659,"n":"Abdul-Basit-Abdul-Samad","ok":true},{"alt":false,"audio":true,"first_ms":1775,"http":200,"kb16_ms":2057,"n":"Muhammad-Siddiq-Al-Minshawi","ok":true},{"alt":false,"audio":true,"first_ms":623,"http":200,"kb16_ms":746,"n":"Ahmad-Al-Ajmi","ok":true},{"alt":false,"audio":true,"first_ms":658,"http":200,"kb16_ms":785,"n":"Sheikh-Abdullah-Khayyat","ok":true}],"week":null},"verdict":"PASS","why":"ok"},{"id":"A1","raw":{"apps":[{"build":690,"enabled":true,"ours":false,"pkg":"sa.urtv.home","version":"4.3.7"},{"build":690,"enabled":true,"ours":false,"pkg":"sa.urtv.screensaver","version":"4.3.7"},{"build":628,"enabled":true,"ours":false,"pkg":"sa.urtv.extras","version":"4.4"},{"build":460,"enabled":true,"ours":false,"pkg":"sa.urtv.rescue","version":"4.3.3"},{"build":1006,"enabled":true,"ours":true,"pkg":"sa.urtv.doctor","version":"1.0.0"}],"mismatch":"SAME","newest":517},"verdict":"FAIL","why":"other_key:sa.urtv.home"},{"id":"P1","raw":{"accounts_pkgs_on":true,"checked":93,"off_ours":[],"off_tv":2,"off_unknown":["com.google.android.apps.tv.launcherx","com.google.android.tungsten.setupwraith"],"recognizer":true,"speech_activity":true,"visible":33},"verdict":"PASS","why":"ok"},{"id":"V1","raw":{"dream_installed":true,"enabled":1,"idle_set_ms":null,"ours_chosen":true,"readable":true,"timeout_ms":600000},"verdict":"PASS","why":"ok"},{"id":"U1","raw":null,"verdict":"SKIP","why":"not_asked"},{"id":"C1","raw":null,"verdict":"SKIP","why":"needs_home_provider"}],"consent":{"city":false,"send":false},"hash":"2150fddd8551d5b7317bd1c3ccfa61acb82fdd3dd2c3e4e74b35cc4f8cbdb184","home_cause":"signed_other_key","install":"38GRQDEXYBG5G8CHA9AFDYRTW5","schema":"urtv-doctor/1","time":{"net":"2026-11-29T15:46:07Z","offset_s":2,"source":"date-header"},"tv":{"android":"14","build_id":"UTT2.250416.001","device":"G08","google_tv":true,"leanback":true,"maker":"TCL","model":"SmartTVPro","patch":"2025-12-05","sdk":34},"urtv":{"apps":[{"build":690,"enabled":true,"ours":false,"pkg":"sa.urtv.home","version":"4.3.7"},{"build":690,"enabled":true,"ours":false,"pkg":"sa.urtv.screensaver","version":"4.3.7"},{"build":628,"enabled":true,"ours":false,"pkg":"sa.urtv.extras","version":"4.4"},{"build":460,"enabled":true,"ours":false,"pkg":"sa.urtv.rescue","version":"4.3.3"},{"build":1006,"enabled":true,"ours":true,"pkg":"sa.urtv.doctor","version":"1.0.0"}],"installed":true}}
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: report-end D-458F-VQC5
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result D1 PASS ok
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result D2 PASS ok
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result D3 PASS ok
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result H1 PASS ours
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result H2 PASS ok
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result H3 PASS wizard_quiet
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result H4 PASS stock_off
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result H5 PASS none
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result H6 PASS ok
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result S1 PASS tier_MID
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result S2 WARN weak_cpu
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result S3 PASS own_view
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result S4 PASS ok
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result S5 PASS ok
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result S8 PASS ok
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result S7 PASS smooth
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result K4 PASS ok
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result K5 PASS on
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result N1 PASS strong
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result N2 PASS ok
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result N3 PASS ok
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result T1 PASS ok
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result Q1 PASS ok
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result A1 FAIL other_key:sa.urtv.home
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result P1 PASS ok
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result V1 PASS ok
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result H8 SKIP needs_home_provider
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result S6 SKIP needs_home_provider
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result C1 SKIP needs_home_provider
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result K1 FAIL missing:up
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result K2 SKIP not_run
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result K3 SKIP no_key
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result H7 WARN home_missing
+11-29 18:47:59.327  5471  5471 I UrTVDoctor: result U1 SKIP not_asked
