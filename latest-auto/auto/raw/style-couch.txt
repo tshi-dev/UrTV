@@ -1,6 +1,6 @@
 Broadcasting: Intent { act=sa.urtv.screensaver.SET flg=0x400000 cmp=sa.urtv.screensaver/.SaverReceiver (has extras) }
 Broadcast completed: result=0, data="saved
-version: 4.4 (build 28)
+version: 4.4 (build 29)
 city: الرياض (24.6877, 46.7219)
 timezone: Asia/Riyadh
 country: SA
@@ -50,6 +50,7 @@ scenetime: off
 sceneweather: off
 favbar: 5
 matchestoday: off
+teamcap: 40
 pagesdark: on
 adhanbar: on
 adhanlead: 10
@@ -88,9 +89,13 @@ lite: auto (light now: yes)
 lang: ar
 national: auto
 cardstyle: current
+formstyle: dots
+cardstyle: current
 cardsize: m
 cardcorner: style
-sidecards: off
+sidecards: b
+parts off: none
+start: same
 design: info
 bar: none
 barat: bottom

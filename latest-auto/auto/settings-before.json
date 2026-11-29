@@ -10,6 +10,7 @@
   "digits": "hindi",
   "clock_size": "large",
   "card_style": "current",
+  "form_style": "dots",
   "clock24": false,
   "greeting": true,
   "sunrise": false,
