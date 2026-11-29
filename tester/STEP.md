@@ -1,3 +1,15 @@
+TRIGGER doctor-1007
+
+▶▶ DOCTOR 1007 RE-RUN (29 Nov). Same block as «DOCTOR BETA, FIRST REAL-TV RUN» below, with these changes:
+- APK: same URL; version 1.0.0.1007, sha256 4cda7a3b2f95407ae649fcabf299e4b95ff7bfed29ef936191e62252bb233fb5 (verify). Install over 1006 (`adb install -r`).
+- Run the unattended mode first again: there must be a final «done {…}» line, N1/N2 must PASS while online, and the screen must stay on.
+- The key test no longer asks for Home. Press each key it asks for in time (UP included), so K1/A1 aren't artefacts.
+- A1 may say «نسخة من تطبيقاتنا مو من عندنا». Check whether it's real: `adb shell dumpsys package sa.urtv.home | grep -i -A3 signatures`, plus the cert SHA-256 of the installed home APK (pull it and run `apksigner verify --print-certs` or `keytool -printcert -jarfile`). Compare with apk-latest 4.3.6 and with the apk-437rc APK. Report which key the TV's home is signed with.
+- The consent screen must start on «لا ترسل». Then, with the owner's OK: send ONE report («إرسال»). Shoot the «الحل لتلفزيونك» card or the tips, and the report code. Confirm only catalogue lines appear.
+- Item 4: the app-list icon and the 320×180 banner shot.
+- Don't uninstall at the end this time; leave 1007 installed.
+Write tester/doctor/REPORT-1007.md, then `DONE doctor-1007 …`.
+
 ▶▶ OWNER OK (29 Nov, verbatim «Yes i want the tester dose it all»): on the next doctor run (TRIGGER doctor-1007, coming), you MAY press «إرسال» ONCE to send one real report from this TV. Then: shot the «الحل لتلفزيونك» card (or the generic tips), note the report code shown, and write in the report whether only catalogue lines appeared (no stray text/numbers). One report only. Also do item 4 (the app-list icon/banner shot) this time.
 
 TRIGGER doctor-1006
