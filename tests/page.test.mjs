@@ -1243,9 +1243,9 @@ for (const [width, height, style] of [[1920, 1080, ''], [1280, 720, ''], [960, 5
   }
 }
 
-// ---- 40 followed teams (4.4: the ceiling, FollowLimit.MAX_TEAMS; it was 20): the slot pages through all of them, two at a time, and the card pages its rows
+// ---- 40 followed teams (4.4: the screensaver keeps the ceiling, FollowLimit, R-472; the page reads the whole list it is given): the slot pages through all of them, two at a time, and the card pages its rows
 for (const [width, height] of [[1920, 1080], [1280, 720], [960, 540]]) {
-  const ids = Array.from({ length: 42 }, (_, i) => 900100 + i);
+  const ids = Array.from({ length: 40 }, (_, i) => 900100 + i);
   const { p, ctx, errors } = await open('tv.html', 'teams=' + ids.join(',') + '&panel=matches', { width, height });
   const r = await p.evaluate(() => {
     const NAMES = 'Arsenal Barcelona Chelsea Dortmund Everton Fulham Genoa Hertha Inter Juventus Lazio Milan Napoli Osasuna Porto Roma Sevilla Torino Udinese Valencia Ajax Benfica Celtic Dynamo Elche Feyenoord Girona Hamburg Ipswich Jena Kaiserslautern Lille Monaco Nantes Olympiacos PSV Rangers Sporting Twente Utrecht'.split(' ');
@@ -1263,7 +1263,7 @@ for (const [width, height] of [[1920, 1080], [1280, 720], [960, 540]]) {
     }
     return { teams: ids.length, shown: seen.size, bad };
   });
-  check(`40 teams at ${width}x${height}: capped at the ceiling (42 given), all paged through, on screen`,
+  check(`40 teams at ${width}x${height}: all 40 given, all paged through, on screen`,
     !errors.length && r.teams === 40 && r.shown === 40 && !r.bad.length, JSON.stringify(r) + errors.join('; '));
   await ctx.close();
 }
