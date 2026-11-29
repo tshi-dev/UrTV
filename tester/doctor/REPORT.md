@@ -15,3 +15,15 @@ APK sha256 verified (cdc814c8…af497, 232,953 bytes); `pm install -r` OK; versi
 Bugs for the doctor app: (1) unattended run: N1/N2 «offline» while online, no result/done line, screen goes to sleep; (2) consent screen default focus is «إرسال»; (3) results page lists «زر الرئيسية» as a problem because HOME can't be received by an app; (4) results tiles don't say why; (5) possibly missing 320×180 banner.
 
 Waiting for the owner: do you want me to run once more and press «إرسال» (one report)?
+
+## Run 2 — with sending (owner approved in chat, 29 Nov ~19:40)
+
+Reinstalled the same APK (sha cdc814c8…, 1006), full run, one send. TV muted. Uninstalled again at the end; idle restored to 45000.
+
+- Checks + key test took ~84 s (I pressed no keys; the key test timed out on every key).
+- Results page (shots/send-results.png): «فيه ٣ أشياء تبيلها انتباه»: زر الرئيسية، السرعة، تطبيقاتنا; «٨ أشياء تمام». N1/N2/N3 PASS (strong/ok/ok): network verdicts right in the interactive path again.
+- Consent: default focus «إرسال» (shot checked), pressed once.
+- Sending (shots/send-sending-and-result-card.png): «نرسل التقرير…» → **«وصلنا تقريرك، شكرًا — إذا كلمتنا، قل لنا رقم التقرير: D-RS5C-ENKJ»** and a «تم» button. Log: `sent true {"analyse":false,"code":"D-RS5C-ENKJ","fixes":{},"ok":true,"tips":["update"]}` (raw/run2-results.txt). So the server answered ok, **no «الحل لتلفزيونك» card** (analyse:false, fixes empty), one tip: «update».
+- Note: the app logs its own local report code (D-CBB7-HTPT) when the results page opens, and the real server code (D-RS5C-ENKJ) on send: two codes in the log, only the second one is shown to the user.
+- **A1 FAIL other_key:sa.urtv.home** appeared in BOTH runs although I pressed no app key: so it is not an artefact of my testing; it reflects this TV's setup (our home owns the app keys / keyapps). Verdict «تطبيقاتنا» may be a false alarm; the supervisor should decide if «our home handles the app key» is a problem.
+- PSS 39 MB, no crash, `pm list packages` has no doctor.
