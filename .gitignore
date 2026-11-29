@@ -1,6 +1,6 @@
 *.apk
 __pycache__/
-node_modules/
+node_modules
 android/.gradle/
 android/build/
 android/*/build/
