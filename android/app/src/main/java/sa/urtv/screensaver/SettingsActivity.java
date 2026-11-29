@@ -4447,8 +4447,8 @@ public class SettingsActivity extends Activity {
     private Bitmap photo(int sample) {
         try {
             List<String> names = new ArrayList<>();
-            String[] all = getAssets().list("backgrounds");
-            if (all != null) for (String n : all) if (n.endsWith(".jpg")) names.add(n);
+            String[] bgs = getAssets().list("backgrounds");
+            if (bgs != null) for (String n : bgs) if (n.endsWith(".jpg")) names.add(n);
             if (names.isEmpty()) return null;
             java.util.Collections.sort(names);
             InputStream in = getAssets().open("backgrounds/" + names.get((int) ((System.currentTimeMillis() / 86400000L) % names.size())));
