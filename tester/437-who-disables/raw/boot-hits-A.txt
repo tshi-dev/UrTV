@@ -1,0 +1,56 @@
+4681:11-29 03:16:06.575 W/DefaultPermGrantPolicy(  679): Permission not found: com.tcl.usercenter.receiver_broadcast
+4999:11-29 03:16:06.695 D/SystemServerTimingAsync(  679): InitThreadPoolExec:Update app-ops uidState in case package com.tcl.partnercustomizer changed
+5068:11-29 03:16:06.697 D/SystemServerTimingAsync(  679): InitThreadPoolExec:Update app-ops uidState in case package com.google.android.partnersetup changed
+5090:11-29 03:16:06.697 D/SystemServerTimingAsync(  679): InitThreadPoolExec:Update app-ops uidState in case package com.tcl.usercenter changed
+5185:11-29 03:16:06.700 D/SystemServerTimingAsync(  679): InitThreadPoolExec:Update app-ops uidState in case package com.tcl.partnercustomizer changed
+6650:11-29 03:16:08.403 V/StorageManagerService(  679): Package com.google.android.partnersetup does not have legacy storage
+6656:11-29 03:16:08.404 V/StorageManagerService(  679): Package com.tcl.partnercustomizer does not have legacy storage
+6677:11-29 03:16:08.405 V/StorageManagerService(  679): Package com.tcl.usercenter does not have legacy storage
+9934:11-29 03:16:16.903 D/TclProcessStartManager(  679): onStartProcess targetProcessName:com.tcl.usercenter application processName : com.tcl.usercenter ,type: 2 ,tbr: { intent=Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 (has extras) } cu
+9935:11-29 03:16:16.903 D/TclProcessStartManager(  679): onStartProcess by broadcast ProcessName:com.tcl.usercenter
+9936:11-29 03:16:16.903 W/BroadcastQueue(  679): Delay to launch app com.tcl.usercenter for broadcast Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 (has extras) }: schedule by tboost
+10315:11-29 03:16:18.668 D/TclProcessStartManager(  679): onStartProcess targetProcessName:com.google.android.partnersetup application processName : com.google.android.partnersetup ,type: 2 ,tbr: { intent=Intent { act=android.intent.action.BOOT_COMPLETED flg=0
+10316:11-29 03:16:18.668 D/TclProcessStartManager(  679): onStartProcess by broadcast ProcessName:com.google.android.partnersetup
+10317:11-29 03:16:18.668 D/TclProcessStartManager(  679): in whitelist, return  -> com.google.android.partnersetup
+10330:11-29 03:16:18.735 I/am_proc_start(  679): [0,3058,10085,com.google.android.partnersetup,broadcast,{com.google.android.partnersetup/com.google.android.partnersetup.GooglePartnerSetup}]
+10332:11-29 03:16:18.735 I/ActivityManager(  679): Start proc 3058:com.google.android.partnersetup/u0a85 for broadcast {com.google.android.partnersetup/com.google.android.partnersetup.GooglePartnerSetup}
+10357:11-29 03:16:18.964 I/am_proc_bound(  679): [0,3058,com.google.android.partnersetup]
+10748:11-29 03:16:24.495 D/TclProcessStartManager(  679): startDelayProcess lock com.tcl.usercenter type: 2
+10749:11-29 03:16:24.497 D/TclProcessStartManager(  679): onStartProcess targetProcessName:com.tcl.usercenter application processName : com.tcl.usercenter ,type: 2 ,tbr: { intent=Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 (has extras) } c
+10750:11-29 03:16:24.497 D/TclProcessStartManager(  679): onStartProcess by broadcast ProcessName:com.tcl.usercenter
+10751:11-29 03:16:24.497 D/TclProcessStartManager(  679): this is delay start process : com.tcl.usercenter
+10759:11-29 03:16:24.568 I/am_proc_start(  679): [0,3568,10062,com.tcl.usercenter,broadcast,{com.tcl.usercenter/com.tcl.usercenter.background.services.receiver.BootCompletedReceiver}]
+10761:11-29 03:16:24.568 I/ActivityManager(  679): Start proc 3568:com.tcl.usercenter/u0a62 for broadcast {com.tcl.usercenter/com.tcl.usercenter.background.services.receiver.BootCompletedReceiver}
+10765:11-29 03:16:24.631 I/auditd  ( 3568): type=1400 audit(0.0:241): avc:  denied  { search } for  comm=".tcl.usercenter" name="proc" dev="debugfs" ino=8814 scontext=u:r:platform_app:s0:c512,c768 tcontext=u:object_r:debugfs_binder:s0 tclass=dir permissive=0 a
+10766:11-29 03:16:24.649 I/am_proc_bound(  679): [0,3568,com.tcl.usercenter]
+10932:11-29 03:16:25.928 I/ActivityManager(  679): Background started FGS: Allowed [callingPackage: com.tcl.usercenter; callingUid: 10062; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.tcl.usercenter/.background.services.service.BootCompletedService }
+10954:11-29 03:16:26.002 I/am_foreground_service_denied(  679): [0,com.tcl.usercenter/.background.services.service.BootCompletedService,1,BACKGROUND_ACTIVITY_PERMISSION,34,34,0,0,0,0,UNKNOWN,0]
+10956:11-29 03:16:26.034 I/am_foreground_service_denied(  679): [0,com.tcl.usercenter/.background.services.service.BootCompletedService,1,BACKGROUND_ACTIVITY_PERMISSION,34,34,0,0,0,0,UNKNOWN,0]
+11265:11-29 03:16:27.615 D/UserCenter_OverSeas( 3568): [LanguagePresent] onNext: <*cR5zXSlKJgh9DmsZeh9xBWASPF4/TClIOFF/DWgOfBlqAnYZchd5VzVQMV9xPVwyVSBBJkMBZAVrK016SngZfRs*>
+11286:11-29 03:16:27.637 I/UserCenter_OverSeas( 3568): [AIDLManagerd] setsetCountryFlag:SA
+11379:11-29 03:16:27.645 I/UserCenter_OverSeas( 3568): [AIDLManagerd] setissupport:true
+11380:11-29 03:16:27.646 D/UserCenter_OverSeas( 3568): [LanguagePresent] onNext: <*cR5zXSlKJgh9DmsZeh9xBWASPF4/TClIOFF/DWgOfBlqAnYZchd5VzVQMV9xPVwyVSBBJkMBZAVrK00vHi1PdxY*>
+11381:11-29 03:16:27.646 D/UserCenter_OverSeas( 3568): [PhoneUtils] getPhoneConfiguration Success
+11421:11-29 03:16:27.688 I/UserCenter_OverSeas( 3568): [SharedPreferencesUtils] setSPFlag = fileName : phtext , value : false
+11477:11-29 03:16:28.028 D/OemTab  ( 3568): 之前的缓存文件是：/data/user/0/com.tcl.usercenter/files/oemTab.txt
+11478:11-29 03:16:28.029 D/OemTab  ( 3568): 需要写入的新的缓存文件是：/data/user/0/com.tcl.usercenter/files/second_oemTab.txt
+11479:11-29 03:16:28.029 D/OemTab  ( 3568): 开始写入TAB数据到文件：/data/user/0/com.tcl.usercenter/files/second_oemTab.txt
+11487:11-29 03:16:28.086 D/OemTab  ( 3568): 写入TAB数据到文件成功：/data/user/0/com.tcl.usercenter/files/second_oemTab.txt
+11488:11-29 03:16:28.088 D/OemTab  ( 3568): 数据刷新成功，新文件是: /data/user/0/com.tcl.usercenter/files/second_oemTab.txt
+11489:11-29 03:16:28.088 D/UserCenter_OverSeas( 3568): [BootCompletedReceiver] oemTab onSuccess!
+11490:11-29 03:16:28.089 D/UserCenter_OverSeas( 3568): [BootCompletedReceiver] BootCompletedService stopSelf2kill:OemTab onTabonSuccess, stopSelf
+11510:11-29 03:16:28.140 D/UserCenter_OverSeas( 3568): [MemoryCleanTrigger] onTrimMemory: level=40
+11515:11-29 03:16:28.182 D/UserCenter_OverSeas( 3568): [MemoryCleaner] GlideCleanTask success
+11518:11-29 03:16:28.202 D/UserCenter_OverSeas( 3568): [MemoryCleaner] HttpCoreCleanTask success
+12013:11-29 03:16:29.555 I/katniss_interactor_PackageCache( 1917): Apps for Intent { act=android.intent.action.MAIN cat=[android.intent.category.LEANBACK_LAUNCHER] }: [AppInfo(enabled=true, longVersionCode=34402, packageName=com.android.tv.settings, versionCod
+13320:11-29 03:16:37.142 D/ActivityManager(  679): freezing 3058 com.google.android.partnersetup
+13321:11-29 03:16:37.142 I/am_freeze(  679): [3058,com.google.android.partnersetup]
+13333:11-29 03:16:37.184 I/am_compact(  679): [3058,com.google.android.partnersetup,ANON,72172,49016,22164,12216,-3664,0,-3664,3664,41,SOME,0,915,19,80816,0]
+13343:11-29 03:16:38.142 D/ActivityManager(  679): freezing 3568 com.tcl.usercenter
+13344:11-29 03:16:38.142 I/am_freeze(  679): [3568,com.tcl.usercenter]
+13346:11-29 03:16:38.214 I/am_compact(  679): [3568,com.tcl.usercenter,ANON,91292,64452,25828,11872,-7792,0,-7792,7792,71,SOME,0,925,19,80808,-780]
+13964:11-29 03:16:44.747 W/m.tcl.ttvs.core( 3422): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~c5tGY4JPU-hqwQaKA8NhHQ==/com.tcl.partnercustomizer-6BVsOIjv2bWh3rICPk5m5A==/base.apk' with 1 weak references
+14459:11-29 03:16:46.908 I/katniss_search_PackageCache( 4370): Apps for Intent { act=android.intent.action.MAIN cat=[android.intent.category.LEANBACK_LAUNCHER] }: [AppInfo(enabled=true, longVersionCode=34402, packageName=com.android.tv.settings, versionCode=34
+14530:11-29 03:16:47.137 I/am_pss  (  679): [3058,10085,com.google.android.partnersetup,6177792,946176,3970048,71241728,0,19,3]
+15269:11-29 03:17:01.328 I/am_pss  (  679): [3568,10062,com.tcl.usercenter,19064832,9355264,8172544,87052288,0,19,5]
+17859:11-29 03:18:13.740 I/Finsky  ( 4796): [369] AIM: AppInfoManager-Perf > ItemModel > CacheSize=36, cacheHitCount=1, cacheMissCount=34, total appsWithNoServerDataCount=1. Missed  in cache (limit 10) : [com.google.android.youtube.tvmusic, com.netflix.ninja, 

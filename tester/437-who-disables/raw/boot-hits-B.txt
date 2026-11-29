@@ -1,0 +1,116 @@
+5312:11-29 03:20:18.963 W/DefaultPermGrantPolicy(  654): Permission not found: com.tcl.usercenter.receiver_broadcast
+5626:11-29 03:20:19.083 D/SystemServerTimingAsync(  654): InitThreadPoolExec:Update app-ops uidState in case package com.tcl.partnercustomizer changed
+5697:11-29 03:20:19.085 D/SystemServerTimingAsync(  654): InitThreadPoolExec:Update app-ops uidState in case package com.google.android.partnersetup changed
+5719:11-29 03:20:19.089 D/SystemServerTimingAsync(  654): InitThreadPoolExec:Update app-ops uidState in case package com.tcl.usercenter changed
+5810:11-29 03:20:19.092 D/SystemServerTimingAsync(  654): InitThreadPoolExec:Update app-ops uidState in case package com.tcl.partnercustomizer changed
+7297:11-29 03:20:20.569 V/StorageManagerService(  654): Package com.google.android.partnersetup does not have legacy storage
+7303:11-29 03:20:20.569 V/StorageManagerService(  654): Package com.tcl.partnercustomizer does not have legacy storage
+7324:11-29 03:20:20.571 V/StorageManagerService(  654): Package com.tcl.usercenter does not have legacy storage
+11003:11-29 03:20:31.426 D/TclProcessStartManager(  654): onStartProcess targetProcessName:com.tcl.usercenter application processName : com.tcl.usercenter ,type: 2 ,tbr: { intent=Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 (has extras) } c
+11004:11-29 03:20:31.426 D/TclProcessStartManager(  654): onStartProcess by broadcast ProcessName:com.tcl.usercenter
+11005:11-29 03:20:31.426 W/BroadcastQueue(  654): Delay to launch app com.tcl.usercenter for broadcast Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 (has extras) }: schedule by tboost
+11092:11-29 03:20:32.262 D/TclProcessStartManager(  654): onStartProcess targetProcessName:com.google.android.partnersetup application processName : com.google.android.partnersetup ,type: 2 ,tbr: { intent=Intent { act=android.intent.action.BOOT_COMPLETED flg=0
+11093:11-29 03:20:32.262 D/TclProcessStartManager(  654): onStartProcess by broadcast ProcessName:com.google.android.partnersetup
+11094:11-29 03:20:32.262 D/TclProcessStartManager(  654): in whitelist, return  -> com.google.android.partnersetup
+11104:11-29 03:20:32.344 I/am_proc_start(  654): [0,3079,10085,com.google.android.partnersetup,broadcast,{com.google.android.partnersetup/com.google.android.partnersetup.GooglePartnerSetup}]
+11106:11-29 03:20:32.345 I/ActivityManager(  654): Start proc 3079:com.google.android.partnersetup/u0a85 for broadcast {com.google.android.partnersetup/com.google.android.partnersetup.GooglePartnerSetup}
+11114:11-29 03:20:32.465 I/am_proc_bound(  654): [0,3079,com.google.android.partnersetup]
+11932:11-29 03:20:39.584 D/TclProcessStartManager(  654): startDelayProcess lock com.tcl.usercenter type: 2
+11933:11-29 03:20:39.585 D/TclProcessStartManager(  654): onStartProcess targetProcessName:com.tcl.usercenter application processName : com.tcl.usercenter ,type: 2 ,tbr: { intent=Intent { act=android.intent.action.BOOT_COMPLETED flg=0x89000010 (has extras) } c
+11934:11-29 03:20:39.585 D/TclProcessStartManager(  654): onStartProcess by broadcast ProcessName:com.tcl.usercenter
+11935:11-29 03:20:39.585 D/TclProcessStartManager(  654): this is delay start process : com.tcl.usercenter
+11961:11-29 03:20:39.625 I/am_proc_start(  654): [0,3706,10062,com.tcl.usercenter,broadcast,{com.tcl.usercenter/com.tcl.usercenter.background.services.receiver.BootCompletedReceiver}]
+11962:11-29 03:20:39.625 I/ActivityManager(  654): Start proc 3706:com.tcl.usercenter/u0a62 for broadcast {com.tcl.usercenter/com.tcl.usercenter.background.services.receiver.BootCompletedReceiver}
+11974:11-29 03:20:39.679 I/.tcl.usercenter( 3706): Using CollectorTypeCC GC.
+11981:11-29 03:20:39.688 E/.tcl.usercenter( 3706): Not starting debugger since process cannot load the jdwp agent.
+11984:11-29 03:20:39.719 I/auditd  ( 3706): type=1400 audit(0.0:263): avc:  denied  { search } for  comm=".tcl.usercenter" name="proc" dev="debugfs" ino=9824 scontext=u:r:platform_app:s0:c512,c768 tcontext=u:object_r:debugfs_binder:s0 tclass=dir permissive=0 a
+11985:11-29 03:20:39.719 W/.tcl.usercenter( 3706): type=1400 audit(0.0:263): avc:  denied  { search } for  name="proc" dev="debugfs" ino=9824 scontext=u:r:platform_app:s0:c512,c768 tcontext=u:object_r:debugfs_binder:s0 tclass=dir permissive=0 app=com.tcl.userc
+11988:11-29 03:20:39.742 I/am_proc_bound(  654): [0,3706,com.tcl.usercenter]
+12020:11-29 03:20:39.839 D/nativeloader( 3706): Configuring clns-4 for other apk /system/framework/org.apache.http.legacy.jar. target_sdk_version=34, uses_libraries=ALL, library_path=/product/app/UserCenter_OverSeas/lib/arm:/product/app/UserCenter_OverSeas/Use
+12084:11-29 03:20:39.896 W/.tcl.usercenter( 3706): ClassLoaderContext shared library size mismatch. Expected=0, found=1 (PCL[] | PCL[]{PCL[/system/framework/org.apache.http.legacy.jar*1642035867]})
+12099:11-29 03:20:40.040 D/nativeloader( 3706): Configuring product-clns-5 for unbundled product apk /product/app/UserCenter_OverSeas/UserCenter_OverSeas.apk. target_sdk_version=34, uses_libraries=, library_path=/product/app/UserCenter_OverSeas/lib/arm:/produc
+12129:11-29 03:20:40.136 V/GraphicsEnvironment( 3706): ANGLE GameManagerService for com.tcl.usercenter: false
+12130:11-29 03:20:40.136 V/GraphicsEnvironment( 3706): com.tcl.usercenter is not listed in per-application setting
+12142:11-29 03:20:40.152 D/UserCenter_OverSeas( 3706): [TCLUserCenterApplication] attachBaseContext
+12143:11-29 03:20:40.160 D/UserCenter_OverSeas( 3706): [TCLUserCenterApplication] attachBaseContext registerStopSelfReceiver
+12144:11-29 03:20:40.160 D/UserCenter_OverSeas( 3706): [OemTabStopSelfManager] registerStopSelfReceiver
+12149:11-29 03:20:40.178 D/InitTaskManager( 3706): getProcessNameByApplication: com.tcl.usercenter
+12150:11-29 03:20:40.180 D/UserCenter_OverSeas( 3706): [InitTaskManager] InitTask{name=TCLThemeInitTask,isAsync=false}: success, cost(1ms), process(com.tcl.usercenter), thread(main)
+12151:11-29 03:20:40.180 D/UserCenter_OverSeas( 3706): [InitTaskManager] InitTask{name=UtilsCommonInitTask,isAsync=false}: success, cost(0ms), process(com.tcl.usercenter), thread(main)
+12152:11-29 03:20:40.185 D/UserCenter_OverSeas( 3706): [InitTaskManager] InitTask{name=TStartHelperInitTask,isAsync=false}: success, cost(0ms), process(com.tcl.usercenter), thread(main)
+12153:11-29 03:20:40.186 D/UserCenter_OverSeas( 3706): [InitTaskManager] InitTask{name=PlatformInfoInitTask,isAsync=false}: success, cost(1ms), process(com.tcl.usercenter), thread(main)
+12154:11-29 03:20:40.189 D/UserCenter_OverSeas( 3706): [InitTaskManager] InitTask{name=DebugToolsInitTask,isAsync=false}: success, cost(3ms), process(com.tcl.usercenter), thread(main)
+12155:11-29 03:20:40.189 D/UserCenter_OverSeas( 3706): [InitTaskManager] InitTask{name=StrictModeInitTask,isAsync=false}: success, cost(0ms), process(com.tcl.usercenter), thread(main)
+12157:11-29 03:20:40.192 D/UserCenter_OverSeas( 3706): [UserCenter_OverSeas_b] getLanguageBaseUrl
+12174:11-29 03:20:40.280 D/UserCenter_OverSeas( 3706): [InitTaskManager] InitTask{name=HttpCoreInitTask,isAsync=false}: success, cost(90ms), process(com.tcl.usercenter), thread(main)
+12175:11-29 03:20:40.280 D/UserCenter_OverSeas( 3706): [InitTaskManager] InitTask{name=CrashInitTask,isAsync=false}: success, cost(0ms), process(com.tcl.usercenter), thread(main)
+12176:11-29 03:20:40.280 D/UserCenter_OverSeas( 3706): [NetUtils] initNetInterface
+12178:11-29 03:20:40.307 D/UserCenter_OverSeas( 3706): [NetUtils] the_middle_east_country
+12179:11-29 03:20:40.308 D/UserCenter_OverSeas( 3706): [UserCenter_OverSeas_b] getJTBaseUrl
+12191:11-29 03:20:40.328 D/UserCenter_OverSeas( 3706): [EncryptHelper] <*9kv0E4cvyHTnAq830ErOvsupxazP74ThmNWc1ZfetPW7+Z71hOyH7qmQ59eV1IXAhseGyYrLmqLjrueu7K/Ig8CB0JXUuMGozqCT3qbK/bDTu4PvuJfNg+mb9JGn/ayf5Yvxw4LprJ37qsO38ZvWntTmhdeF/M+M/bXevPW3hOPMq/+LudKj6Z/0v/6
+12192:11-29 03:20:40.328 D/UserCenter_OverSeas( 3706): [InitTaskManager] InitTask{name=TclAccountSdkInitTask,isAsync=false}: success, cost(47ms), process(com.tcl.usercenter), thread(main)
+12193:11-29 03:20:40.332 D/UserCenter_OverSeas( 3706): [InitTaskManager] InitTask{name=DataReportInitTask,isAsync=false}: success, cost(4ms), process(com.tcl.usercenter), thread(main)
+12196:11-29 03:20:40.341 I/UserCenter_OverSeas( 3706): [CountryInfoManager] getSPCountryInfo: abbr = SA , phoneCode = 966 , ageLower = 13 , systemCountry = SA , setSPDate = 2026-11-29
+12197:11-29 03:20:40.343 I/UserCenter_OverSeas( 3706): [CountryInfoManager] getSPCountryInfo: curDateBefore10 = 2026-11-19, curDate = 2026-11-29
+12198:11-29 03:20:40.344 I/UserCenter_OverSeas( 3706): [CountryInfoManager] load: getSPCountryInfo Success, return 
+12200:11-29 03:20:40.346 D/UserCenter_OverSeas( 3706): [PhoneUtils] getPhoneNumberPrefix number: +966
+12201:11-29 03:20:40.349 D/UserCenter_OverSeas( 3706): [PhoneUtils] getPhoneConfiguration countryCode: SA
+12202:11-29 03:20:40.350 D/UserCenter_OverSeas( 3706): [LanguagePresent] isSupportLanguage
+12210:11-29 03:20:40.377 D/DeviceAuthen_( 2428): [com.tcl.xian DeviceAuthention-MyContentProvider: ]:queryUid callingPackage = com.tcl.usercenter callingUid = 10062
+12249:11-29 03:20:40.396 D/UserCenter_OverSeas( 3706): [UserCenter_OverSeas_b] getLanguageBaseUrl
+12254:11-29 03:20:40.414 D/UserCenter_OverSeas( 3706): [InitTaskManager] InitTask{name=CountryInfoAndSupportLanguageInitTask,isAsync=false}: success, cost(81ms), process(com.tcl.usercenter), thread(main)
+12255:11-29 03:20:40.421 D/UserCenter_OverSeas( 3706): [InitTaskManager] InitTask{name=MediaCacheInitTask,isAsync=false}: success, cost(6ms), process(com.tcl.usercenter), thread(main)
+12260:11-29 03:20:40.432 D/UserCenter_OverSeas( 3706): [TCLUserCenterApplication] onCreate
+12261:11-29 03:20:40.434 D/UserCenter_OverSeas( 3706): [InitTaskManager] InitTask{name=MemoryCleanInitTask,isAsync=true}: success, cost(0ms), process(com.tcl.usercenter), thread(RxCachedThreadScheduler-2)
+12273:11-29 03:20:40.470 D/UserCenter_OverSeas( 3706): [UserCenter_OverSeas_BootCompletedReceiver] BootCompletedReceiver onReceive()
+12274:11-29 03:20:40.471 I/UserCenter_OverSeas( 3706): [UserCenter_OverSeas_BootCompletedReceiver] startUpgrade
+12276:11-29 03:20:40.473 I/ActivityManager(  654): Background started FGS: Allowed [callingPackage: com.tcl.usercenter; callingUid: 10062; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.tcl.usercenter/.background.services.service.BootCompletedService }
+12285:11-29 03:20:40.539 D/UserCenter_OverSeas( 3706): [UserCenter_OverSeas_BootCompletedReceiver] zone=SA, lang=en
+12286:11-29 03:20:40.539 D/UserCenter_OverSeas( 3706): [AIDLManagerd] isSupportLanguage : usercenter
+12287:11-29 03:20:40.540 D/UserCenter_OverSeas( 3706): [LanguagePresent] isSupportLanguage
+12288:11-29 03:20:40.540 D/UserCenter_OverSeas( 3706): [UserCenter_OverSeas_b] getLanguageBaseUrl
+12290:11-29 03:20:40.544 D/UserCenter_OverSeas( 3706): [AIDLManagerd] languagePresent : usercenter
+12294:11-29 03:20:40.552 I/am_foreground_service_denied(  654): [0,com.tcl.usercenter/.background.services.service.BootCompletedService,1,BACKGROUND_ACTIVITY_PERMISSION,34,34,0,0,0,0,UNKNOWN,0]
+12302:11-29 03:20:40.565 W/System.err( 3706): android.app.MissingForegroundServiceTypeException: Starting FGS without a type  callerApp=ProcessRecord{201c574 3706:com.tcl.usercenter/u0a62} targetSDK=34
+12314:11-29 03:20:40.579 W/System.err( 3706): 	at com.tcl.usercenter.background.services.service.BootCompletedService.d(BootCompletedService.java:5)
+12315:11-29 03:20:40.579 W/System.err( 3706): 	at com.tcl.usercenter.background.services.service.BootCompletedService.c(BootCompletedService.java:2)
+12316:11-29 03:20:40.579 W/System.err( 3706): 	at com.tcl.usercenter.background.services.service.BootCompletedService.onCreate(BootCompletedService.java:2)
+12327:11-29 03:20:40.591 I/am_foreground_service_denied(  654): [0,com.tcl.usercenter/.background.services.service.BootCompletedService,1,BACKGROUND_ACTIVITY_PERMISSION,34,34,0,0,0,0,UNKNOWN,0]
+12328:11-29 03:20:40.595 W/System.err( 3706): android.app.MissingForegroundServiceTypeException: Starting FGS without a type  callerApp=ProcessRecord{201c574 3706:com.tcl.usercenter/u0a62} targetSDK=34
+12339:11-29 03:20:40.596 W/System.err( 3706): 	at com.tcl.usercenter.background.services.service.BootCompletedService.d(BootCompletedService.java:5)
+12340:11-29 03:20:40.596 W/System.err( 3706): 	at com.tcl.usercenter.background.services.service.BootCompletedService.c(BootCompletedService.java:2)
+12341:11-29 03:20:40.596 W/System.err( 3706): 	at com.tcl.usercenter.background.services.service.BootCompletedService.onStartCommand(BootCompletedService.java:1)
+12353:11-29 03:20:40.615 D/UserCenter_OverSeas( 3706): [BootCompletedReceiver] onStartCommand
+12384:11-29 03:20:40.722 D/UserCenter_OverSeas( 3706): [BootCompletedReceiver] refreshToken null
+12385:11-29 03:20:40.723 D/UserCenter_OverSeas( 3706): [BIReporter] report bi -> BICommonState{excontent:<*aUsiUQ5iDWoDbU91E3IebQh1*>,blockName:<*fhF2H3EuXSlIPFk*>,columeName:<*cB9wBFs4VzpKJkM3UjY*>,type:<*IRMqGC8YKWsqHA*>}
+12387:11-29 03:20:40.723 D/UserCenter_OverSeas( 3706): [OemTab] onStartCommand 开始从服务器拉数据
+12427:11-29 03:20:40.754 D/OemTab  ( 3706): 开始从云端请求数据 listener:com.tcl.usercenter.background.services.service.BootCompletedService@29b0912
+12456:11-29 03:20:40.777 W/System.err( 3706): 	at com.tcl.usercenter.background.services.service.BootCompletedService.onStartCommand(BootCompletedService.java:5)
+12476:11-29 03:20:40.784 W/System.err( 3706): 	at com.tcl.usercenter.background.services.service.BootCompletedService.onStartCommand(BootCompletedService.java:5)
+12487:11-29 03:20:40.784 D/UserCenter_OverSeas( 3706): [Utils] tv+B===>>>
+12488:11-29 03:20:40.785 D/UserCenter_OverSeas( 3706): [Utils] old tv+A===>>>com.tcl.waterfall.overseas:11210
+12489:11-29 03:20:40.785 D/UserCenter_OverSeas( 3706): [Utils] packages===>>>com.tcl.waterfall.overseas:11210
+12806:11-29 03:20:40.837 D/UserCenter_OverSeas( 3706): [BIReporter] report bi -> BICommonState{excontent:<*aUsiUQ5iDWoDbU91E3IebQh1*>,blockName:<*fh9qBGcP*>,columeName:<*ZxRxA1w/WjRAJVcIaRlp*>,type:<*IRMqGC8YKWsqHA*>}
+13359:11-29 03:20:42.336 D/OemTab  ( 3706): 开始从云端请求数据 listener1:com.tcl.usercenter.background.services.service.BootCompletedService@29b0912
+13360:11-29 03:20:42.336 D/UserCenter_OverSeas( 3706): [BootCompletedReceiver] oemTab onError!
+13361:11-29 03:20:42.336 D/UserCenter_OverSeas( 3706): [BootCompletedReceiver] BootCompletedService stopSelf2kill:OemTab onTabError, stopSelf
+13367:11-29 03:20:42.339 D/UserCenter_OverSeas( 3706): [LanguagePresent] onNext: <*cR5zXSlKJgh9DmsZeh9xBWASPF4/TClIOFF/DWgOfBlqAnYZchd5VzVQMV9xPVwyVSBBJkMBZAVrK0l6Q3IRd0I*>
+13368:11-29 03:20:42.340 D/UserCenter_OverSeas( 3706): [PhoneUtils] getPhoneConfiguration Success
+13375:11-29 03:20:42.353 I/UserCenter_OverSeas( 3706): [SharedPreferencesUtils] setSPFlag = fileName : phtext , value : false
+13415:11-29 03:20:42.363 D/UserCenter_OverSeas( 3706): [MemoryCleanTrigger] onTrimMemory: level=40
+13424:11-29 03:20:42.386 D/UserCenter_OverSeas( 3706): [MemoryCleaner] GlideCleanTask success
+13425:11-29 03:20:42.389 D/UserCenter_OverSeas( 3706): [LanguagePresent] onNext: <*cR5zXSlKJgh9DmsZeh9xBWASPF4/TClIOFF/DWgOfBlqAnYZchd5VzVQMV9xPVwyVSBBJkMBZAVrKx1+HHgbeB4*>
+13426:11-29 03:20:42.392 D/UserCenter_OverSeas( 3706): [MemoryCleaner] HttpCoreCleanTask success
+13428:11-29 03:20:42.395 I/UserCenter_OverSeas( 3706): [AIDLManagerd] setsetCountryFlag:SA
+13433:11-29 03:20:42.397 I/UserCenter_OverSeas( 3706): [AIDLManagerd] setissupport:true
+15074:11-29 03:20:49.317 D/ActivityManager(  654): freezing 3079 com.google.android.partnersetup
+15075:11-29 03:20:49.318 I/am_freeze(  654): [3079,com.google.android.partnersetup]
+15076:11-29 03:20:49.357 I/am_compact(  654): [3079,com.google.android.partnersetup,ANON,71960,48812,22144,12284,-3700,0,-3700,3700,38,SOME,0,915,19,59060,-136]
+15287:11-29 03:20:52.361 D/ActivityManager(  654): freezing 3706 com.tcl.usercenter
+15288:11-29 03:20:52.362 I/am_freeze(  654): [3706,com.tcl.usercenter]
+15293:11-29 03:20:52.433 I/am_compact(  654): [3706,com.tcl.usercenter,ANON,90804,64584,25196,12028,-7244,0,-7244,7244,71,SOME,0,935,19,59152,-832]
+15428:11-29 03:20:54.398 I/katniss_interactor_PackageCache( 3574): Apps for Intent { act=android.intent.action.MAIN cat=[android.intent.category.LEANBACK_LAUNCHER] }: [AppInfo(enabled=true, longVersionCode=34402, packageName=com.android.tv.settings, versionCod
+15779:11-29 03:20:58.393 W/m.tcl.ttvs.core( 3487): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~c5tGY4JPU-hqwQaKA8NhHQ==/com.tcl.partnercustomizer-6BVsOIjv2bWh3rICPk5m5A==/base.apk' with 1 weak references
+15824:11-29 03:20:59.902 I/am_pss  (  654): [3079,10085,com.google.android.partnersetup,6300672,950272,4017152,70787072,0,19,4]
+16181:11-29 03:21:02.472 I/katniss_search_PackageCache( 4460): Apps for Intent { act=android.intent.action.MAIN cat=[android.intent.category.LEANBACK_LAUNCHER] }: [AppInfo(enabled=true, longVersionCode=34402, packageName=com.android.tv.settings, versionCode=34
+17046:11-29 03:21:13.976 I/am_pss  (  654): [3706,10062,com.tcl.usercenter,18688000,9469952,7626752,86822912,0,19,5]
