@@ -1,3 +1,5 @@
+▶▶ OWNER OK (29 Nov, verbatim «Yes i want the tester dose it all»): on the next doctor run (TRIGGER doctor-1007, coming), you MAY press «إرسال» ONCE to send one real report from this TV. Then: shot the «الحل لتلفزيونك» card (or the generic tips), note the report code shown, and write in the report whether only catalogue lines appeared (no stray text/numbers). One report only. Also do item 4 (the app-list icon/banner shot) this time.
+
 TRIGGER doctor-1006
 
 ▶▶ NEXT, owner (29 Nov): «let it test it». Run the DOCTOR BETA block below (search for «DOCTOR BETA, FIRST REAL-TV RUN»), version 1.0.0.1006, now. Sending one report is OK (the server may still be the older version; the app filters what it shows anyway). Answer with `DONE doctor-1006 …` and tester/doctor/REPORT.md.
