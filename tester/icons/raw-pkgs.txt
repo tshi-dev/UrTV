@@ -1,0 +1,24 @@
+== sa.urtv.screensaver
+sa.urtv.screensaver/.YourTvHubActivity
+    versionName=4.3.7
+package:/data/app/~~E3OARXIsMJdJgupJTwrywg==/sa.urtv.screensaver-HXNf2wzuOQJTxc6UNTFnqw==/base.apk
+== com.urtv.player
+com.urtv.player/.MainActivity
+    versionName=0.9.16-beta17
+package:/data/app/~~AYBMsmF9inI6Ho8EWegBPQ==/com.urtv.player-eXJoYKj0soCZw-aE2EihvQ==/base.apk
+== sa.urtv.extras
+No activity found
+    versionName=4.4
+package:/data/app/~~AWzdlG92KLUj87ZDQ5V2FA==/sa.urtv.extras-UL1cnHRFwgE_GArzFZDFRQ==/base.apk
+== sa.urtv.doctor
+sa.urtv.doctor/.MainActivity
+    versionName=1.0.0
+package:/data/app/~~SSEJu50BDceA8o2yuxMecQ==/sa.urtv.doctor-m3_iC9YkKYn8Be7tYs4Q7Q==/base.apk
+== sa.urtv.rescue
+sa.urtv.rescue/sa.urtv.home.setup.RescueActivity
+    versionName=4.3.3
+package:/data/app/~~8yNqhZVB68Vc3T6gaGx64A==/sa.urtv.rescue-tZP67j_-yOU2QErUaCPWVQ==/base.apk
+== sa.urtv.home
+android/com.android.internal.app.ResolverActivity
+    versionName=4.3.7
+package:/data/app/~~3XUNUYBKHvCJpEhnYvkW2A==/sa.urtv.home-f8r9UKS5HN8XIVKGZWz8mQ==/base.apk
