@@ -1,39 +1,39 @@
 Applications Memory Usage (in Kilobytes):
-Uptime: 738295 Realtime: 738295
+Uptime: 900246 Realtime: 900246
 
-** MEMINFO in pid 11938 [sa.urtv.screensaver] **
+** MEMINFO in pid 12193 [sa.urtv.screensaver] **
                    Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
                  Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
                 ------   ------   ------   ------   ------   ------   ------   ------
-  Native Heap    24695    24652       16       37    25568    41684    16356    15251
-  Dalvik Heap     3030     2964       20       78     3956     8812     4422     4390
- Dalvik Other      895      668        8        0     1480                           
-        Stack      456      456        0        0      460                           
+  Native Heap    22847    22812        4       29    23680    39088    16205    12618
+  Dalvik Heap     3009     2944       20       81     3916     5869     4402     1467
+ Dalvik Other      830      672        8        0     1328                           
+        Stack      444      444        0        0      448                           
        Ashmem        2        0        0        0       12                           
     Other dev       16        0       16        0      232                           
-     .so mmap     3376      176        0        1    35652                           
-    .jar mmap     1871        0       80        0    25856                           
-    .apk mmap      721        0        0        0    24548                           
-    .dex mmap     1721        4     1700        0     1792                           
-    .oat mmap       50        0        0        0     1940                           
-    .art mmap     5559     5304        0       39    12940                           
-   Other mmap      130       36        0        0     1292                           
-      Unknown      310      304        0        1      568                           
-        TOTAL    42988    34564     1840      156    42988    50496    20778    19641
+     .so mmap     3642      172        0        1    35284                           
+    .jar mmap     1915        0        0        0    26004                           
+    .apk mmap      739        0        0        0    24568                           
+    .dex mmap     1793        4     1772        0     1868                           
+    .oat mmap       54        0        0        0     1932                           
+    .art mmap     5579     5304        0       44    12896                           
+   Other mmap      105       36        0        0     1220                           
+      Unknown      286      280        0        1      544                           
+        TOTAL    41417    32668     1820      156    41417    44957    20607    14085
  
  App Summary
                        Pss(KB)                        Rss(KB)
                         ------                         ------
-           Java Heap:     8268                          16896
-         Native Heap:    24652                          25568
-                Code:     1976                          90300
-               Stack:      456                            460
+           Java Heap:     8248                          16812
+         Native Heap:    22812                          23680
+                Code:     1968                          90028
+               Stack:      444                            448
             Graphics:        0                              0
-       Private Other:     1052
-              System:     6584
-             Unknown:                                    3072
+       Private Other:     1016
+              System:     6929
+             Unknown:                                    2964
  
-           TOTAL PSS:    42988            TOTAL RSS:   136296       TOTAL SWAP PSS:      156
+           TOTAL PSS:    41417            TOTAL RSS:   133932       TOTAL SWAP PSS:      156
  
  Objects
                Views:      123         ViewRootImpl:        1

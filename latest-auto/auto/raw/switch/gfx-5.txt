@@ -1,9 +1,9 @@
 Applications Graphics Acceleration Info:
-Uptime: 689855 Realtime: 689855
+Uptime: 851870 Realtime: 851870
 
-** Graphics info for pid 3335 [sa.urtv.home] **
+** Graphics info for pid 3396 [sa.urtv.home] **
 
-Stats since: 686758311995ns
+Stats since: 848745795363ns
 Total frames rendered: 0
 Janky frames: 0 (0.00%)
 50th percentile: 4950ms
@@ -23,39 +23,39 @@ HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms
 99th gpu percentile: 4950ms
 GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 4950ms=0
 Font Cache (CPU):
-  Size: 869.12 kB 
-  Glyph Count: 139 
+  Size: 848.69 kB 
+  Glyph Count: 130 
 CPU Caches:
 GPU Caches:
   Other:
     Other: 0.00 bytes (1 entry)
   Image:
-    Texture: 11.44 MB (30 entries)
+    Texture: 3.04 MB (17 entries)
   Scratch:
-    Texture: 2.00 MB (1 entry)
+    Texture: 3.98 MB (2 entries)
     Buffer Object: 78.00 KB (2 entries)
 Other Caches:
                          Current / Maximum
   Layers Total           0.00 KB (numLayers = 0)
 Total GPU memory usage:
-  14171200 bytes, 13.51 MB (11.44 MB is purgeable)
+  7443184 bytes, 7.10 MB (5.02 MB is purgeable)
 
 
 Pipeline=Skia (OpenGL)
 Profile data in ms:
 
-	sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@e4cc36 (visibility=8)
-	sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@f679737 (visibility=8)
+	sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@f8d1173 (visibility=8)
+	sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@c53a830 (visibility=8)
 View hierarchy:
 
-  sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@e4cc36
-  116 views, 120.49 kB of render nodes
+  sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@f8d1173
+  116 views, 120.43 kB of render nodes
 
-  sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@f679737
-  116 views, 113.55 kB of render nodes
+  sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@c53a830
+  116 views, 112.70 kB of render nodes
 
 
 Total ViewRootImpl   : 2
 Total attached Views : 232
-Total RenderNode     : 234.04 kB (used) / 253.75 kB (capacity)
+Total RenderNode     : 233.13 kB (used) / 248.89 kB (capacity)
 
