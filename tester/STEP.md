@@ -1,3 +1,20 @@
+TRIGGER 44-rc2-rest
+
+▶▶ 4.4 RC2: THE REST, PLUS THE DENSITY QUESTION (30 Nov, owner: «trigger it, make it»). Do it now, keep the TV muted. Box the city in shots, or keep those shots off the push.
+A. DENSITY (find out whether we cause it):
+  1. `adb shell wm density` and `wm size`: there must be no override.
+  2. `tv.py --reboot`, wait 3 min, then `wm density` again. Do NOT run any 720p/density step before this.
+  3. If the override is back (640): it's the TV or our app, not the round. Capture `settings get secure display_density_forced`, `getprop | grep -i density`, and `logcat -d | grep -i -E "density|wm size|DisplayManager"` from the boot.
+  4. If there's no override: run the round's 720p step on its own (`tester/auto/round.sh --only display-720p` or what it uses), then `wm density` straight away, then reboot, then `wm density`. Did the step leave or bring back 640?
+  5. Always finish with `wm density reset; wm size reset`, then check: no override.
+B. THE ITEMS LEFT from 44-rc1:
+  6. Settings at 720p by hand: shots of the settings and the side menu, then reset size/density.
+  7. Football: the club page, the table toggle (الكل / على أرضه / خارج أرضه), and the quick card (OK on a row, ▲▼, Back). «بتوقيت الرياض» must not cover «مباريات اليوم».
+  8. Games: «كيف تلعبون؟» and the room; «الكلمة» with ة; centred letters (close-up shots); «خلية الحروف» choices all start with the letter; «برا السالفة», 3 rounds with the odd one never first.
+  10. Icons: our apps in the TV's app list. The rescue banner must be a clean 16:9.
+  5b. The screensaver delay: this TV is Google TV, so values under 6 minutes must show as unavailable, with «أقل وقت في هالتلفزيون ٦ دقايق».
+Append to tester/44rc1/REPORT.md, then `DONE 44-rc2-rest PASS|FAIL <n>`, with the density answer (ours / round / TV) in the commit body.
+
 TRIGGER doctor-1008
 
 ▶▶ DOCTOR 1008 QUICK CHECK (30 Nov). A short one, about 10 min, TV muted.
