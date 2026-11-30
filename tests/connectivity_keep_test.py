@@ -24,6 +24,11 @@ PATH = ["com.android.wifi.resources", "com.google.android.wifi.resources", "com.
         "com.android.connectivity.resources", "com.android.carrierconfig", "com.mediatek.network", "com.xiaomi.wifiservice", "com.mitv.wifi"]
 missing = [p for p in PATH if not kept(p)]
 check("the connectivity path is never turned off (Wi-Fi, network stack, tethering, captive portal, recommendation, carrier config, vendor)", not missing, missing)
+WIRED = ["com.droidlogic.ethernet", "com.android.ethernet", "com.rockchip.netd", "com.vendor.nsd", "com.vendor.dhcp.service", "com.rockchip.pppoe", "android.ethernet.config"]
+check("the wired side too: Ethernet, netd, nsd, dhcp and pppoe by name, on a box of any maker (a box with no network after an OTA, report)", not [p for p in WIRED if not kept(p)], [p for p in WIRED if not kept(p)])
+check("... and only whole words: a game with netd inside a longer word may still go", not any(kept(p) for p in ("com.netdragon.game", "com.example.minsdk", "com.vendor.mansdale")), "")
+shipped = {l.split("#")[0].split()[0] for f in (ROOT / "optimize/lists").rglob("*.txt") if f.name not in ("core.txt", "keep.txt") for l in f.read_text(encoding="utf-8").splitlines() if l.split("#")[0].strip()}
+check("no shipped list's entry is newly refused by the wired lines (no behaviour change)", not [p for p in shipped if any(re.fullmatch(r, p) for r in core[-2:])], [p for p in shipped if any(re.fullmatch(r, p) for r in core[-2:])])
 check("... while the ordinary packages around it may still go", not any(kept(p) for p in ("com.miui.tv.analytics", "com.xm.webcontent", "com.google.android.feedback",
       "com.mitv.tvhome.michannel", "com.apps.networkspeed")), "")
 lists = [f for f in (ROOT / "optimize/lists/community").glob("xiaomi-*.txt")] + [f for f in (ROOT / "optimize/lists/community").glob("redmi-*.txt")]

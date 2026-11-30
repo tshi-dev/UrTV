@@ -18,3 +18,7 @@ android\.ext\.(services|shared)
 # names: Wi-Fi, connectivity, captive portal login, network recommendation and scoring, carrier config, MediaTek's network service
 .*(wifi|connectivity|captiveportal|networkrecommendation|networkscor|carrierconfig).*
 com\.mediatek\.network
+# 4.4 (a TV box with no network after an OTA, report): the wired side and its helpers by their usual names too: Ethernet, and the dot-separated words
+# netd, nsd (service discovery), dhcp, pppoe (a vendor's box names them so: com.droidlogic.ethernet, com.rockchip.netd); no behaviour change, only more never-off
+.*ethernet.*
+(.*[._])?(netd|nsd|dhcp|pppoe)([._].*)?

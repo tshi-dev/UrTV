@@ -157,6 +157,8 @@ final class SetupLists {
         "android\\.ext\\.(services|shared)",
         ".*(wifi|connectivity|captiveportal|networkrecommendation|networkscor|carrierconfig).*",
         "com\\.mediatek\\.network",
+        ".*ethernet.*",
+        "(.*[._])?(netd|nsd|dhcp|pppoe)([._].*)?",
     };
 
     /** never turned off: the TV's inputs (HDMI, AV, sources, the tuner) and keyboards, regular expressions matched against the whole name (optimize/lists/inputs.txt) */
