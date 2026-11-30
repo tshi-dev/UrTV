@@ -10,3 +10,10 @@ Shots with the city are NOT pushed (no tool here to box it); they stay on the te
 | 4,6,7,10,11 | reboot, 720p, football, icons, doctor card | not done yet |
 
 Auto-round details: tester/44rc1/auto/report.md.
+
+## Update 2 (after the round)
+| 4 | Reboot | **PASS** with one NEW FINDING | After `reboot`: uptime ok, `pm list packages -d` identical to before (same md5), `logcat -b crash` has 0 sa.urtv lines, muted. Home resolves to sa.urtv.home (the TV showed our screensaver first because idle was 45 s; Home key brings sa.urtv.home.MainActivity). |
+| **NEW** | **Density 640 after reboot** | **FAIL (layout broken)** | Before the round: `wm size` override 1920x1080, NO density override (physical 320). After the reboot `wm density` shows **Override density: 640**. At 640 the home is visibly broken (side cards overlap the greeting/date/Wi-Fi icon; shot kept on the tester PC, city in it) and the screensaver is zoomed 2x (clock, weather and the bottom row cut off). `wm density reset` fixes both immediately; I ran it, so the TV is back to the pre-round state. Unknown whether the 640 comes from the round's 720p step (213 then `wm size reset; wm density reset`) or from the TV on boot: please check; worth a boot-time density guard. |
+| 5 | Screensaver by hand | PASS (at density reset) | OURS: clock, date, weather, prayer, hadith card, matches, Ramadan countdown. The saver-delay «أقل وقت ٦ دقايق» (Google TV: `google_tv:true` per doctor D1) was NOT checked: not reached in the UI yet. |
+| 11 | Doctor card on home | PASS | not on the home (seen in the home shots). |
+| 6,7,8,10 | 720p by hand (auto round has display-720p-home/settings PASS), football, games, icons | not done by hand yet |
