@@ -1,6 +1,7 @@
 TRIGGER 44-rc2-rest
 
-▶▶ 4.4 RC2: THE REST, PLUS THE DENSITY QUESTION (30 Nov, owner: «trigger it, make it»). Do it now, keep the TV muted. Box the city in shots, or keep those shots off the push.
+▶▶ 4.4 RC2: THE REST, PLUS THE DENSITY QUESTION (30 Nov, owner: «trigger it, make it»). Do it now, keep the TV muted.
+FIRST (30 Nov 19:20 UTC): rc3 is out. Install apk-next 3.700 (next = 8de65f48; check version.txt says 3.700), then `git fetch origin work/44-beta4 && git checkout origin/work/44-beta4 -- optimize tester` and `APK_TAG=apk-next optimize/install.sh all`. Run everything below on 3.700, and say 3.700 in the report. Box the city in shots, or keep those shots off the push.
 A. DENSITY (find out whether we cause it):
   1. `adb shell wm density` and `wm size`: there must be no override.
   2. `tv.py --reboot`, wait 3 min, then `wm density` again. Do NOT run any 720p/density step before this.
