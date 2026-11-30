@@ -1,3 +1,16 @@
+TRIGGER doctor-shots
+
+▶▶ DOCTOR PHOTOS FOR THE PUBLIC POST (1 Dec). About 15 min, TV muted. Change nothing personal.
+Doctor 1008 is installed. Use tools\tv.cmd.
+1. Shots (1920x1080 PNG, clean: no IP, no city, no Wi-Fi name, no serial anywhere; crop or retake if one shows):
+   a. the doctor's start screen,
+   b. a check running (the progress screen),
+   c. the results page «الحل لتلفزيونك» with a few fixes listed,
+   d. the doctor's icon in the TV's app list,
+   e. UrTV's suggested apps list showing the doctor.
+2. Don't send a report from the doctor.
+3. Push the shots to work/tester-report under tester/doctor-post/ (only clean ones), then `DONE doctor-shots PASS|FAIL`.
+
 TRIGGER 44-rc2-rest
 
 ▶▶ 4.4 RC2: THE REST, PLUS THE DENSITY QUESTION (30 Nov, owner: «trigger it, make it»). Do it now, keep the TV muted.
