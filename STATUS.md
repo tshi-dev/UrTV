@@ -21,12 +21,17 @@ For other work (games, sports, doctor, player), open a new session for the task 
 | Tester on 3.700 | 44-rc2-rest done: PASS 6-min floor, icons, settings at 720p, games' first row. 4 findings go to rc4 (release session): the league table's data, games lobby «نلعب بالريموت», cards over «كل التطبيقات», orange ring on «المباريات». Density 640 = the TV/OS, 4.4.1 |
 | League tables' data (4.4) | `sports/<id>.json` is written only by the release's own generator; master has none, so the TV shows 5 rows. **Owner's decision** (a) dispatch League fixtures from beta 4 now, or (b) after Wed's merge. Step (b) is in docs/dev/RELEASE.md |
 
+## Owner decisions (1 Dec)
+- Small fixes: no OK needed. Anything that reaches users: OK needed.
+- F141: light mode is suggested on weak TVs, never automatic (rc4)
+- Doctor card in 4.3.7: stays off. The doctor is offered only in the suggested apps list
+- Doctor post: make an image with shots of the app, aimed at collecting info (tester trigger doctor-shots)
+- Player: release when it is perfect, after many test rounds with the tester
+- Approval rules: confirmed
+
 ## Waiting on the owner
-- F141: automatic light mode on weak TVs (if no answer: keep it, with a release note)
-- Turn on the doctor card in 4.3.7: needs «شغّل البطاقة» (content/doctor.json on:false)
-- The post text for the doctor (we can draft it)
-- Couch side cards beside a strip card (a 4.5 change)
-- Player: OK to merge fm-channel-seed + icons-family once their builds are green (GitHub minutes reset 1 Dec)
+- League fixtures: run it now from the 4.4 branch (full table before Wednesday), or wait for the merge
+- Couch side cards beside a strip card (4.5)
 
 ## Doctor
 - 1008 is live on doctor-latest and doctor-beta
@@ -40,7 +45,7 @@ F135, F136, F137, F138, F140, F142, the F143 rest, F147 lows, home jank, the emu
 ## 4.5
 tvOS ideas, league home, matchweek strip, «خطوط» clock, #42, repeats, research rest
 
-## Approval rules (draft, the owner confirms)
+## Approval rules (confirmed 1 Dec)
 - Without asking the owner: small fixes on work/ branches, tests, docs, moving `next` (beta) after Checks are green
 - Owner's OK needed: anything that reaches users (master, tags, apk-latest, data content, the doctor card), deleting anything, spending money
 
