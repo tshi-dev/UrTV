@@ -588,7 +588,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
    مثال للوكيل: optimize/saver.sh update
 —— النسخ التجريبية [كل التلفزيون]
    مثال للوكيل: optimize/saver.sh updatechannel beta
-     القيم المقبولة: beta|latest|next   (next is testing only)
+     القيم المقبولة: beta|latest|next   (stable is another word for latest; next is testing only)
 —— أرسل ملاحظة عن النسخة التجريبية [كل التلفزيون]
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 —— إعداد تلفزيوني [كل التلفزيون]
