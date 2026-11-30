@@ -19,3 +19,7 @@ Restore: after the round `saver.sh show` matches the owner's data (the keys list
 Shots pushed: only games-list and radio-4 (no Pillow on this PC for city boxing; full set stays local in tester/auto/out/4.4b4-694 on the PC).
 
 Left from the beta blocks: manual 2b/2c/2e, live channels (30 s), radio re-run after a harness fix.
+
+## Addendum: radio re-run (build 694)
+The 13 radio FAILs were a harness bug (Git Bash default locale: sed `[[:alnum:]]` drops Arabic, so the station name was empty). With `LC_ALL=C.UTF-8` the radio step is **13/13 PASS** (playing, mute unchanged). Rows: auto/report-radio-rerun.md. So the round is: everything PASS except home jank 20.7% (limit 15). Fix for the harness: export LC_ALL=C.UTF-8 in tester/auto/round.sh.
+Settings restored, TV muted, idle 45000.
