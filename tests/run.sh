@@ -583,6 +583,7 @@ python3 tests/boot_aware_test.py
 python3 tests/boot_recheck_test.py
 python3 tests/long_press_test.py
 python3 tests/receiver_heal_test.py
+python3 tests/side_cards_scroll_test.py   # R-510: the side cards leave with the first screen (they lay over the scrolled all-apps grid)
 # «regressions» (docs/dev/REGRESSIONS.md): the gate's own tests, and any guard of the register this file does not run by name above
 python3 tests/regressions/run.py --rest
 python3 tests/home_caller_test.py   # R-412: each HOME start of our home logs the kind of app that asked (diagnosis for a TCL A11 settings option)
