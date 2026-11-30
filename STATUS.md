@@ -1,7 +1,7 @@
 # UrTV status
 
 One page with the state of everything. Every session reads it first and updates it when its work changes.
-Last update: 30 Nov 2026, the supervisor.
+Last update: 30 Nov 2026 23:30 UTC, the supervisor.
 
 ## Sessions (three only)
 | Session | Job |
@@ -29,7 +29,9 @@ For other work (games, sports, doctor, player), open a new session for the task 
 
 ## Doctor
 - 1008 is live on doctor-latest and doctor-beta
-- 1009 (the wake fix) is on main ca8fbed, CI and emulators pass. It isn't cut yet
+- 1009 (the wake fix) is on urtv-doctor main ca8fbed, CI and emulators (Android 8/10/14) pass. It isn't cut yet.
+  To cut: `gh api -X POST repos/tshi-dev/urtv-doctor/actions/workflows/release.yml/dispatches -f ref=main -f 'inputs[channel]=doctor-beta'`, read version.txt and sha256 from doctor-beta, the tester checks it, then run promote.yml with version=<that>.
+- Open: buttons for «الوضع الخفيف»/«حدّث تلفزيونك» need UrTV to open those screens (owner's call, 4.5); FONTS_TOKEN and release-key secrets not set; test row D-XE67-ZCHS may be in the sheet
 
 ## 4.4.1
 F135, F136, F137, F138, F140, F142, the F143 rest, F147 lows, home jank, the emulator radio step (runner has no network)
@@ -40,3 +42,14 @@ tvOS ideas, league home, matchweek strip, «خطوط» clock, #42, repeats, rese
 ## Approval rules (draft, the owner confirms)
 - Without asking the owner: small fixes on work/ branches, tests, docs, moving `next` (beta) after Checks are green
 - Owner's OK needed: anything that reaches users (master, tags, apk-latest, data content, the doctor card), deleting anything, spending money
+
+## Parked branches (archived sessions, all pushed)
+| Area | Branch | Open |
+|---|---|---|
+| Player | UrTV-Player-new work/icons-family bae1b997, work/fm-channel-seed 1636206e | CI blocked by billing; public UrTV-Player needs the same icons |
+| Games | work/44-fold-b5 f67794d4, work/44-games-owner 49a8f644 | centring at 720p goes to the TV test |
+| Sports | work/44-clubs f9b6c5d9, work/44b5-zones 6968264b, work/45-matchweeks a9d84360 (4.5) | matchweek browser test never ran |
+| UI | work/44-rc2-fixes 081bd135 (in rc3) | player icon set in docs/mockups/icons/player/res |
+| Owner items | work/44-owner-items 3161ba6b (keeper, 6-min floor) | |
+| Research fixes | work/44-research-fixes a8774924 | 5 browser tests not run |
+| Research | work/research-launchers b29e9e6c | |
