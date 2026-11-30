@@ -6090,7 +6090,7 @@ function mpKey(e){
   if(MP.view && MP.zone === 'head') MP.zone = 'days';
   if(MP.zone === 'head'){   // 4.3.1 «فرقي»: OK opens the teams chooser of the settings (the page is made again when it comes back), ▼ goes to the days
     if(ok){ e.preventDefault(); return mpGo({k: 'mine'}); }   // 4.3.3 the page's own «فرقي» (the settings' chooser is one of its actions)
-    if(k !== 'ArrowDown') return;
+    if(k !== 'ArrowDown'){ if(k === fwd || k === back || k === 'ArrowUp') e.preventDefault(); return; }   // 4.4 the arrows stay here: a key left to the WebView moved its own focus to the list and ringed it (R-509)
     MP.zone = 'days'; e.preventDefault(); return mpRender();
   }
   if(MP.zone !== 'days' && !MP.rows.length) MP.zone = 'days';   // a day with no game: the days are where the focus is

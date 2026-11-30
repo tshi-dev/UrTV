@@ -334,6 +334,17 @@ const ids = (p, key) => p.evaluate(k => ((MP.leagues.find(x => x.key === k) || {
   await ctx.close();
 }
 
+// R-509: from the first match row, UP, UP, LEFT: the focus sits on a drawn item (the «فرقي» button) and the keys are consumed (a key left to the WebView ringed the whole list)
+{
+  const { p, ctx, errors } = await open('teams=136013&leagues=English Premier League&matchpage=1', { host: true });
+  await p.evaluate(() => { window.__free = []; window.addEventListener('keydown', e => { if (!e.defaultPrevented) window.__free.push(e.key); }); MP.zone = 'rows'; MP.r = 0; mpRender(); });
+  const hasRows = await p.evaluate(() => MP.rows.length > 0);
+  for (const k of ['ArrowUp', 'ArrowUp', 'ArrowLeft']) await p.keyboard.press(k);
+  const r = await p.evaluate(() => ({ zone: MP.zone, f: document.querySelectorAll('#mp li.f, #mp-teams.f').length, free: window.__free, ring: getComputedStyle(document.getElementById('mp-list')).outlineStyle }));
+  check('matches page: UP, UP, LEFT from the first row leaves the focus on a drawn item, the keys consumed, no ring on the list', hasRows && r.zone === 'head' && r.f === 1 && !r.free.length && r.ring === 'none' && !errors.length, JSON.stringify(r) + errors.join(' | '));
+  await ctx.close();
+}
+
 await browser.close();
 if (failed) { console.log(failed + ' failed'); process.exit(1); }
 console.log('all match archive tests passed');
