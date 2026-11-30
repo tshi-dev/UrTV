@@ -1,6 +1,6 @@
 DREAM MANAGER (dumpsys dreams)
 
-mCurrentDreamToken=android.os.Binder@33678ac
+mCurrentDreamToken=android.os.Binder@a080dcf
 mCurrentDreamName=ComponentInfo{com.google.android.backdrop/com.google.android.backdrop.Backdrop}
 mCurrentDreamUserId=0
 mCurrentDreamIsTest=false
@@ -14,13 +14,13 @@ getDozeComponent()=null
 
 Dreamland:
   mCurrentDream:
-    mToken=android.os.Binder@33678ac
+    mToken=android.os.Binder@a080dcf
     mName=ComponentInfo{com.google.android.backdrop/com.google.android.backdrop.Backdrop}
     mIsTest=false
     mCanDoze=false
     mUserId=0
     mBound=true
-    mService=android.service.dreams.IDreamService$Stub$Proxy@7fdf975
+    mService=android.service.dreams.IDreamService$Stub$Proxy@6bd235c
     mSentStartBroadcast=true
     mWakingGently=false
-    mResumedActivity: ActivityRecord{8307b00 u0 com.google.android.backdrop/android.service.dreams.DreamActivity t10}
+    mResumedActivity: ActivityRecord{f7648ae u0 com.google.android.backdrop/android.service.dreams.DreamActivity t10}
