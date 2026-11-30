@@ -111,3 +111,11 @@ The rest are this checklist; the reviewer (step 3) and the supervisor confirm ea
 
 In the same commit as the fix: a row in `docs/dev/REGRESSIONS.md` with the test that fails when the fix is reverted (revert it once and
 see it fail), and, when a person can see it, its row id under a check of `tester/RELEASE-SMOKE.md`.
+
+## After the merge to master: data that the release needs (4.4)
+
+A page or an app that reads files from the `data-archive` branch needs the job that writes them to run from the release's code. The scheduled
+workflows run from master, so a generator that arrived with a release writes nothing until that release is on master. 4.4's league tables
+(`sports/<leagueId>.json`, `.github/tools/sports_files.py`) are the case: until they exist the page shows TheSportsDB's 5-row table.
+Right after the merge to master: dispatch «League fixtures» (archive) by hand, then check that `sports/4328.json` and the Saudi league's file are
+on `data-archive` (`git ls-tree --name-only origin/data-archive sports/`), and only then say the release is done.
