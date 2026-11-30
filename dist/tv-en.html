@@ -730,6 +730,8 @@
   html.off-prayer .p-prayer{display:none}   
   .fwc{display:flex;align-items:center;gap:calc(var(--u)*8);font-size:calc(var(--u)*28*var(--k));color:var(--fs)}
   html.fb-short #fb-wx .fbc{padding-block:calc(var(--u)*10)}
+  
+  html.fb-tall .fws,html.fb-tall .fpn{display:none}
   .fwm{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*16)}
   .fwi{font-size:calc(var(--u)*84*var(--k));color:var(--fam);display:flex}
   .fwt{display:flex;flex-direction:column;align-items:flex-end;min-width:0}
@@ -4841,8 +4843,9 @@ function fbLayout(){
   document.documentElement.style.setProperty('--u', FB_U() + 'px');
   document.documentElement.style.setProperty('--ft', FB.top + '');
   document.documentElement.classList.toggle('fb-short', FB.top > 280);
+  document.documentElement.classList.toggle('fb-tall', FB.top > 320);
 }
-function fbTop(t){ FB.top = Math.max(150, Math.min(320, +t || 216)); fbLayout(); }
+function fbTop(t){ FB.top = Math.max(150, Math.min(360, +t || 216)); fbLayout(); }
 function fbLight(on){ FB.light = !!on; document.documentElement.classList.toggle('fb-light', FB.light); }
 function fbFocus(which){
   FB.focus = ['wx', 'pr', 'mt'].includes(which) ? which : '';
