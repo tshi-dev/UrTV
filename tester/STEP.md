@@ -1,3 +1,15 @@
+TRIGGER 44-tour
+
+▶▶ 4.4 PHOTO TOUR FOR THE OWNER (1 Dec, due 15:00 Riyadh). The owner wants to see EVERYTHING that changed in 4.4, with a picture of each, explained as if he knows nothing. He says you may do anything with his TV for this; still restore his setup at the end (layout, idle, size, saver.sh show).
+Do it after lobby-remote and doctor-shots.
+1. Install the newest apk-next (rc4 if it's out, check version.txt; else 3.700), all four apps.
+2. Read CHANGELOG.md on work/44-beta4: every 4.4 entry a user can see (skip pure internal ones).
+3. For each, take a clean shot showing the change (1920x1080 PNG). Where it helps, a before/after (4.3.7 shots from tester history are fine for "before"). Cover at least: home layouts (couch and others), the side cards, «كل التطبيقات», settings (and at 720p), the screensaver and its delay picker, light mode suggestion, football (club page, table with the toggle, quick card, matches), every game's setup and play screen, the phones room, the icons in the TV app list, rescue, doctor in suggested apps, update notice.
+4. No IP, city, Wi-Fi name, serial or personal account in any pushed shot: crop or retake.
+5. Push to work/tester-report under tester/44-tour/: the shots plus INDEX.md, one line per shot: file | changelog entry (R-/F- number) | what to see, in simple Arabic | PASS or what looks wrong.
+6. If rc4 lands while you work, reshoot only the screens rc4 changed.
+Then `DONE 44-tour PASS|FAIL <n>`.
+
 TRIGGER lobby-remote
 
 ▶▶ GAMES LOBBY «نلعب بالريموت» (1 Dec). 10 min, TV muted, on the build now installed (3.700). Change nothing personal.
