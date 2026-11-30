@@ -1,0 +1,8 @@
+ 01:26:55 up 4 min,  0 users,  load average: 16.87, 10.94, 4.73
+Physical size: 3840x2160
+Override size: 1920x1080
+Physical density: 320
+Override density: 640
+[ro.sf.lcd_density]: [320]
+[vendor.mtk.sf.lcd.density]: [320]
+12-01 01:22:52.055   671   671 D SystemServerTiming: StartDisplayManager
