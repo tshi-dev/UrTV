@@ -24,6 +24,7 @@ public final class SaverHandoff {
             if (off) {
                 String theirs = theirs(new FileStore(c).get("screensaver-before.txt"));
                 if (!ours || theirs == null) return "kept";
+                SaverKeep.setOwned(c, false);   // review F148: the keeper lets the TV's own screensaver be while ours is handed off
                 Settings.Secure.putString(r, "screensaver_components", theirs);
                 sp.edit().putBoolean("handedOff", true).apply();   // ours goes back only when it was ours that was handed off
                 return "theirs";
@@ -33,6 +34,7 @@ public final class SaverHandoff {
             sp.edit().remove("handedOff").apply();
             if (ours) return "kept";
             Settings.Secure.putString(r, "screensaver_components", SetupEngine.OURS_DREAM);
+            SaverKeep.setOwned(c, true);   // review F148: ours is the person's choice again, so a later reset is put back
             return "ours";
         } catch (SecurityException e) {
             Log.i("UrTVParts", "screensaver handoff: no permission to change the TV's screensaver");

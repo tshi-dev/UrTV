@@ -214,7 +214,7 @@ public class ClosestActivity extends GameActivity {
                 hints(S.t("اختيار"), S.t("اللي بعده"), S.t("رجوع"), S.t("إيقاف"));
                 break;
             }
-            default: sync(); podium(score, names, sel);
+            default: if (paper && pg != null) paperSync(); else sync(); podium(score, names, sel);   // F145: a paper game has no `game`
         }
     }
     private String numberText(long v) { return groups(v); }

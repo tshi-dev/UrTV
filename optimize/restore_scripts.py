@@ -150,6 +150,7 @@ def build(run, lists):
     vals = [l for l in section(backup, "screensaver")] if backup else []
     if len(vals) >= 3:
         comps, enabled, timeout = vals[0].strip(), vals[1].strip(), vals[2].strip()
+        ss.append("am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.SAVER_KEEP --es mode off")   # review F148: the keeper lets the TV's own screensaver be (as reset.sh does), or it writes ours back over the blank
         ss.append("settings delete secure screensaver_default_component")
         if comps == "":   # the read failed when the backup was taken: unknown, never «none»
             skipped.append("the screensaver the TV had was not recorded")

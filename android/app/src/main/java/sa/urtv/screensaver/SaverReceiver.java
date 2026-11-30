@@ -70,7 +70,7 @@ import java.util.Locale;
  * "clear"; cdname = its name (up to 40 characters).
  * national = auto (as always from now: the quiet green look on National Day, 21-25 September, and Founding Day, 20-24 February) or off.
  * cardstyle = the look of the card beside the clock (Prefs.CARD_STYLES; current is the plain card).
- * sidecards = off|a|b: «كنبة»'s side cards (4.4 beta 4, off by default: Prefs.SIDE_CARDS_DEFAULT is the owner's pick).
+ * sidecards = off|a|b: «كنبة»'s side cards (4.4 beta 4, «b» by default since the owner's pick of 28 Nov 2026: Prefs.SIDE_CARDS_DEFAULT).
  * formstyle = «شكل آخر المباريات», a club's last five in the league's table (Prefs.FORM_STYLES; dots is the default).
  * cardsize = s|m|l, cardcorner = style|sharp|soft|round: «حجم البطاقات» and «زوايا البطاقات» (4.4 beta 4; m and style change nothing).
  * design = the screensaver's design (Prefs.SAVER_DESIGNS; info is the page as it always was); bar = a centred bar (none, prayers, slot: the left slot's

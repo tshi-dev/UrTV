@@ -154,7 +154,7 @@ public class DominoActivity extends GameActivity {
         if (screen == Screen.PLAY && onPhones() && tb != null) { fromPhone(); sendHand(); }
     }
     private void begin(int people, String[] phoneNames) {
-        int bots = chips.picked("bots");
+        int bots = phoneNames != null ? 0 : chips.picked("bots");   // F146: with phones the «الكمبيوتر» chip is hidden, so no hidden computers join
         if (people + bots > 4 || people + bots < 2) bots = Math.max(0, 2 - people);   // the table is two to four
         int n = people + bots;
         int[] levels = new int[n];

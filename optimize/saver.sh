@@ -329,7 +329,7 @@ case "${1:-}" in
     case "$id" in *[!A-Za-z0-9_-]*|"") echo "!! a reciter id is letters, digits, - and _ (optimize/music.sh reciters lists them)" >&2; exit 2 ;; esac
     out=$("$PY" -I optimize/tv.py "am broadcast -n sa.urtv.home/.tilawah.MusicReceiver -a sa.urtv.home.RECITER_FAV --es op $op --es id $id" | tr -d '\r') || out=""
     case "$out" in *'data="saved'*) echo "reciter-fav $op $id: saved" ;; *error:*) echo "!! $(printf '%s\n' "$out" | sed -n 's/.*data="\(error:[^"]*\)".*/\1/p' | sed -n 1p)"; exit 1 ;; *) echo "!! the home app did not answer (is it installed and up to date?)"; exit 1 ;; esac ;;
-  overlay) case "${2:-}" in   # 4.4 GitHub #42 (R-473): the grant survives a reboot now that the app declares it
+  overlay) case "${2:-}" in   # 4.4 GitHub #42 (R-473): the app declares no such permission (R-473 follow-up, F134), so this appop is not kept across a power cut
       allow) "$PY" -I optimize/tv.py "appops set sa.urtv.screensaver SYSTEM_ALERT_WINDOW allow" > /dev/null || exit 1
              "$PY" -I optimize/tv.py "appops get sa.urtv.screensaver SYSTEM_ALERT_WINDOW" | tr -d '\r' ;;
       ""|status) "$PY" -I optimize/tv.py "appops get sa.urtv.screensaver SYSTEM_ALERT_WINDOW" | tr -d '\r' ;;

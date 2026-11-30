@@ -52,6 +52,7 @@ with tempfile.TemporaryDirectory() as tmp:
         "settings put global window_animation_scale 0.75", "settings put global transition_animation_scale 1.0", "settings delete global animator_duration_scale",
         "settings delete global cached_apps_freezer", "device_config put activity_manager max_cached_processes 64",
         "am set-standby-bucket com.android.vending frequent", "cmd appops set com.android.vending RUN_IN_BACKGROUND ignore",
+        "am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.SAVER_KEEP --es mode off",   # review F148: the keeper lets the TV's own screensaver be
         "settings delete secure screensaver_default_component", "settings put secure screensaver_components com.tv.own/.Saver",
         "settings put secure screensaver_enabled 1", "settings put system screen_off_timeout 600000",
         "am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.FAMILY_DNS --es mode off",
@@ -64,7 +65,7 @@ with tempfile.TemporaryDirectory() as tmp:
     sh, bat = rs.render_sh(sections), rs.render_bat(sections)
     grammar = re.compile(r'^adb shell "(pm enable [\w.]+|cmd role add-role-holder --user 0 android\.app\.role\.HOME [\w.]+|cmd package set-home-activity --user 0 [\w./]+|'
                          r'input keyevent KEYCODE_HOME|settings (put|delete) (global|secure|system) \w+( [A-Za-z0-9_.,:/@=+-]+)?|'
-                         r'am broadcast -n sa\.urtv\.home/\.DockReceiver -a sa\.urtv\.home\.FAMILY_DNS --es mode off|device_config (put|delete) activity_manager max_cached_processes( \d+)?|am set-standby-bucket com\.android\.vending \w+|'
+                         r'am broadcast -n sa\.urtv\.home/\.DockReceiver -a sa\.urtv\.home\.(FAMILY_DNS|SAVER_KEEP) --es mode off|device_config (put|delete) activity_manager max_cached_processes( \d+)?|am set-standby-bucket com\.android\.vending \w+|'
                          r'cmd appops set com\.android\.vending \w+ \w+)"$')
     adb_lines = [l for l in sh.splitlines() if l.startswith("adb ")]
     check("restore.sh: every adb line is one of the known commands, in double quotes, nothing else runs", len(adb_lines) == len(want) and all(grammar.match(l) for l in adb_lines),

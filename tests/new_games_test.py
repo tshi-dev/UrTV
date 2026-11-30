@@ -87,4 +87,8 @@ lo = src("LogicActivity.java")
 check("logic: made by code plus a bundled hand-written bank, nothing from the bank repeats on this TV; both languages are on the TV at once (two lines) and on the phones (two paragraphs); the options are a pick card",
       "LogicItems.generate(" in lo and 'GameBundles.load(this, "logic")' in lo and "GamePrefs.remember(this, id(), r)" in lo and "LogicItems.SEP" in lo and "GamePhoneRoom.PICK" in lo)
 check("the bundled logic puzzles are a bundle", (ROOT / "assets/games/logic.gb").read_bytes()[:3] == b"GB1" and "حفرة".encode() not in (ROOT / "assets/games/logic.gb").read_bytes())
+# review F145 / F146 (final gate of 4.4)
+cl, dom = src("ClosestActivity.java"), src("DominoActivity.java")
+check("closest: a paper game that ends goes to its paper score, never to sync() on a null game (F145)", "default: if (paper && pg != null) paperSync(); else sync(); podium(score, names, sel);" in cl)
+check("domino: with phones there are no hidden computer players (F146)", 'int bots = phoneNames != null ? 0 : chips.picked("bots");' in dom)
 sys.exit(1 if failed else 0)

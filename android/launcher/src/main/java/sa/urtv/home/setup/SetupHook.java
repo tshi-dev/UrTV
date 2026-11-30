@@ -130,6 +130,9 @@ public final class SetupHook {
     /** 4.4 (step 100): this app holds an adb key the TV has let in before (no question pops up) */
     public static boolean hasKey(Context c) { return AdbKeys.exists(c); }
 
+    /** review F147: «جهّز كل شي» is running in this process (in memory only, no disk): the home asks nothing else on top of its screens meanwhile */
+    public static boolean setupRunning() { return SetupRunner.get().running(); }
+
     /**
      * 4.4 (step 100): the safe page's «افتح الشاشة الأصلية» on a TV whose stock home an earlier setup turned off: that one package is turned back on over this
      * app's adb key (no question pops up: only where the key exists), then read back. Only a known stock home (StockHome.KNOWN), never the setup wizard.

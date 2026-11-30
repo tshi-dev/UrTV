@@ -73,6 +73,7 @@ public class StartActivity extends Activity {
             p.setMarginEnd(dp(16));
             grid.addView(t, p);
             if (first == null) first = t;
+            if (!more && !welcome && "full".equals(k)) focus = t;   // F147: a fresh TV: the focus is on «كامل» (it asks which parts to take out first), never on «نظيف», where one reflex OK turned the adhan and the rest off
         }
         page.addView(grid, lp(-1, -2, 28, 0));
         // under the grid: what the focused one turns on, and what it leaves off (to add any time)
