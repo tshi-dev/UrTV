@@ -7,6 +7,24 @@ APK: same doctor-beta URL, version 1.0.0.1008, sha256 4c1d80aa393b39efddb388ffeb
 3. Leave 1008 installed.
 Then push `DONE doctor-1008 PASS|FAIL`.
 
+TRIGGER 44-rc1
+
+▶▶ 4.4 RC1 FULL TEST ON THE OWNER'S TV (30 Nov evening). The final 4.4 ships Wed 2 Dec, so this is the main test. Run it after doctor-1008.
+Wait until apk-next's version.txt is above 3.695 (the rc builds from next = 7b0db208), then `git fetch origin work/44-beta4 && git checkout origin/work/44-beta4 -- optimize tester` and `APK_TAG=apk-next optimize/install.sh all`. Keep the TV muted. Save `saver.sh show` first and restore it at the end. Take shots throughout and box the city. Change nothing personal.
+1. Versions: home, screensaver and rescue are on the rc build (rescue must now be 4.4, no longer 4.3.3).
+2. Update path: the «ابدأ بـ» welcome shows ONCE with the focus on «خلّه مثل ما هو». Press it: nothing changes. Then settings → «ابدأ من جديد» and «أجزاء UrTV» open (shots); turn one part off and on again.
+3. Remote: 30 D-pad keys on the home (focus keeps moving); long-press OK/Back; the colour and app keys (shot after each); Settings and back.
+4. Reboot (`tv.py --reboot`): our home in front; `pm list packages -d` is the same as before; no sa.urtv crash in logcat -b crash.
+5. Screensaver (by hand, because CI shoots the TV's own clock): start it and take a shot. It's OURS: the clock, the cards and the 3 side cards in «كنبة». Then settings → the screensaver delay: on this TV, values under 6 minutes must show as unavailable with «أقل وقت في هالتلفزيون ٦ دقايق» IF the TV is Google TV; otherwise note that it's not GTV.
+6. Settings at 720p, by hand if you can switch the output (otherwise skip): one shot each of the main settings page and the side menu.
+7. Football: the club page, the full table and its toggle «الكل / على أرضه / خارج أرضه», OK on a row opens the quick card (▲▼ steps, Back closes), and the home's «بتوقيت الرياض» doesn't cover «مباريات اليوم».
+8. Games: open «واحد مو معنا». The first row is «كيف تلعبون؟». Choose جوالات: the room shows QR + address + «ناقص…», and «نلعب بالريموت» works. Then «الكلمة»: type a word with ة at the end; the tile shows ة and the colours are right. Every letter sits centred in its box (shot close-ups). «خلية الحروف» with خيارات: all choices start with the cell's letter. «برا السالفة»: play 3 rounds; the odd one is never first.
+9. Radio from the UI: 2 min, then stop.
+10. Icons: our 4 apps in the TV's app list; rescue's banner is now a clean 16:9 card.
+11. The doctor card must NOT show (the flag is off).
+12. Speed: `tester/perf/switch.sh` (3 rounds) and `dumpsys gfxinfo sa.urtv.home` after a 20 s walk.
+Write tester/44rc1/REPORT.md (PASS/FAIL per item, with shots), then `DONE 44-rc1 PASS` or `DONE 44-rc1 FAIL <n>`.
+
 TRIGGER doctor-1007
 
 ▶▶ DOCTOR 1007 RE-RUN (29 Nov). Same block as «DOCTOR BETA, FIRST REAL-TV RUN» below, with these changes:
