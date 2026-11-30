@@ -9,6 +9,14 @@
 
 Looks and ideas the owner chose to do later. Each says what it is, where its mockups are, and what it needs.
 
+## 4.5: repeats the 4.4 rc pass found (docs/ui/SIMPLE.md, «ما تخلي شيء مكرر»; auto round 29, 30 Nov 2026)
+
+- **The scope words:** «كل التلفزيون» ends the line of most settings rows (6 of 9 in «الصلاة والأذان»). Say it once per section, and on a row
+  only where it differs (the owner's S1 rule, made shorter).
+- **The games' tags:** «ريموت أو جوالات» is on 7 of 8 tiles. Tag only the exceptions («جوالات», «ريموت»).
+- **The same icon on every row:** in «كنبة» and «tvOS», each row of «الشكل» has the eye icon. Give each row its own or none.
+- **The games and the TV's font size:** the game screens are sized in design pixels, so a person with large text gets none there.
+
 ## From the launcher research (docs/research/LAUNCHERS-GITHUB.md, 28 Nov 2026)
 
 4.4 took ideas 3 to 7 as fixes (R-500..R-504). Ideas, never copied code: GPL sources give ideas only; MIT/Apache code used later keeps its attribution.
