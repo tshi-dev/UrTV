@@ -9,8 +9,8 @@ Then push `DONE doctor-1008 PASS|FAIL`.
 
 TRIGGER 44-rc1
 
-▶▶ 4.4 RC1 FULL TEST ON THE OWNER'S TV (30 Nov evening). The final 4.4 ships Wed 2 Dec, so this is the main test. Run it after doctor-1008.
-Wait until apk-next's version.txt is above 3.695 (the rc builds from next = 7b0db208), then `git fetch origin work/44-beta4 && git checkout origin/work/44-beta4 -- optimize tester` and `APK_TAG=apk-next optimize/install.sh all`. Keep the TV muted. Save `saver.sh show` first and restore it at the end. Take shots throughout and box the city. Change nothing personal.
+▶▶ 4.4 RC2 FULL TEST ON THE OWNER'S TV (30 Nov evening). The final 4.4 ships Wed 2 Dec, so this is the main test. Run it after doctor-1008.
+Install apk-next 3.699 (rc2, next = 7430e8ca; check version.txt says 3.699), then `git fetch origin work/44-beta4 && git checkout origin/work/44-beta4 -- optimize tester` and `APK_TAG=apk-next optimize/install.sh all`. Keep the TV muted. Save `saver.sh show` first and restore it at the end. Take shots throughout and box the city. Change nothing personal.
 1. Versions: home, screensaver and rescue are on the rc build (rescue must now be 4.4, no longer 4.3.3).
 2. Update path: the «ابدأ بـ» welcome shows ONCE with the focus on «خلّه مثل ما هو». Press it: nothing changes. Then settings → «ابدأ من جديد» and «أجزاء UrTV» open (shots); turn one part off and on again.
 3. Remote: 30 D-pad keys on the home (focus keeps moving); long-press OK/Back; the colour and app keys (shot after each); Settings and back.
