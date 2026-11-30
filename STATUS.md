@@ -18,7 +18,8 @@ For other work (games, sports, doctor, player), open a new session for the task 
 | 4.3.7 | LIVE: v4.3.695, apk-latest 3.695, master 1b14eba7 |
 | 4.4 rc3 | apk-next **3.700**, next = 8de65f48. Checks green, review gate passes |
 | 4.4 final | **Wed 2 Dec**, only after the owner says OK |
-| Tester on 3.700 | Trigger 44-rc2-rest: density, settings at 720p, club page, games, icons, 6-minute floor. **Not started yet** |
+| Tester on 3.700 | 44-rc2-rest done: PASS 6-min floor, icons, settings at 720p, games' first row. 4 findings go to rc4 (release session): the league table's data, games lobby «نلعب بالريموت», cards over «كل التطبيقات», orange ring on «المباريات». Density 640 = the TV/OS, 4.4.1 |
+| League tables' data (4.4) | `sports/<id>.json` is written only by the release's own generator; master has none, so the TV shows 5 rows. **Owner's decision** (a) dispatch League fixtures from beta 4 now, or (b) after Wed's merge. Step (b) is in docs/dev/RELEASE.md |
 
 ## Waiting on the owner
 - F141: automatic light mode on weak TVs (if no answer: keep it, with a release note)
