@@ -322,7 +322,7 @@ case "${1:-}" in
   sceneweather) set1 sceneweather "${2:?usage: optimize/saver.sh sceneweather on|off}" ;;
   adhanbar) set1 adhanbar "${2:?usage: optimize/saver.sh adhanbar on|off}" ;;
   adhanlead) set1 adhanlead "${2:?usage: optimize/saver.sh adhanlead 10|15}" ;;
-  updatechannel) set1 updatechannel "${2:?usage: optimize/saver.sh updatechannel beta|latest|next   (next is testing only)}" ;;
+  updatechannel) ch="${2:?usage: optimize/saver.sh updatechannel beta|latest|next   (stable is another word for latest; next is testing only)}"; [ "$ch" != stable ] || ch=latest; set1 updatechannel "$ch" ;;
   reciter-fav)
     op="${2:?usage: optimize/saver.sh reciter-fav add|remove <reciter id>}"; id="${3:?usage: optimize/saver.sh reciter-fav add|remove <reciter id>}"
     case "$op" in add|remove) ;; *) echo "usage: optimize/saver.sh reciter-fav add|remove <reciter id>" >&2; exit 2 ;; esac

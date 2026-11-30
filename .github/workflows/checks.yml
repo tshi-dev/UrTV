@@ -38,3 +38,5 @@ jobs:
       - run: pip install pyyaml==6.0.3 fonttools==4.68.0 brotli==1.2.1 pillow==13.0.0 cryptography==50.0.2 numpy==2.5.5 scipy==1.18.1 opencv-python-headless==4.14.0.94 -r .github/tools/cities-world/requirements.txt
       - run: npm install --no-save playwright@1.56.1 acorn@8.14.0 && npx playwright install --with-deps chromium   # acorn: tests/js_strip_test.mjs
       - run: tests/run.sh
+        env:
+          URTV_BASE_REF: origin/master   # a release branch of master (4.3.x): the large clock is compared with master's page, not with next's (4.4's)

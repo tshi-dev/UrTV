@@ -815,6 +815,23 @@ def shot(tv, local):
              "video): nothing was saved. Wake the TV or leave that app, then run the same command again.")
 
 
+def settle_before_reboot(dev):
+    """optimize/settle.sh's marker (the time of the last package change by these tools): wait until PACKAGE_SETTLE_S (15) s have passed since,
+    then `sync` on the TV. No marker, or an old one: nothing to wait for."""
+    try:
+        run_dir = os.environ.get("URTV_RUN_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "run")
+        with open(os.path.join(run_dir, ".package-change"), encoding="utf-8") as f:
+            last = int(f.read().strip())
+        left = last + int(os.environ.get("PACKAGE_SETTLE_S", "15")) - int(time.time())
+        if 0 < left <= 60:
+            print(f"(waiting {left} s: Android writes the package state to disk about 10 s after a change)")
+            time.sleep(left)
+        dev.shell("sync", read_timeout_s=20)
+    except Exception:  # noqa: BLE001  (a missing marker or a failed sync never stops the restart)
+        pass
+
+
+
 def main():
     a = sys.argv[1:]
     if a == ["--address-hint"]:   # only looks: prints a line if another device now has ADB open, else nothing
@@ -850,6 +867,7 @@ def main():
             before = boot_marker(dev)   # which boot this is, to know the TV really came back from a new one
         except Exception:  # noqa: BLE001
             before = None
+        settle_before_reboot(dev)   # Android writes the package state ~10 s after a pm enable/disable: a restart before then loses it (4.3.7 review: keep.sh then reboot)
         try:
             dev.shell("reboot", read_timeout_s=10)
         except Exception:  # noqa: BLE001  (the connection drops as the TV goes down)
