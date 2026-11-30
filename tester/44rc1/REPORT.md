@@ -54,3 +54,6 @@ Build: home 4.4 (versionCode 700), saver 4.4 (700), rescue 4.4 (700, installed b
 
 ### State left
 Idle 45000, muted, home in front, density no override (size override 1920x1080 = the owner's), homelayout couch, `saver.sh show` same as before except my temporary idle value.
+
+### Item 6 by hand on 3.700 (added later, 1 Dec): PASS
+At 1280x720 / density 213 the settings page and its side panel (icon + description) fit with no cut text (tester/44rc2rest/shots/settings-720p.png). Restored: size 1920x1080 (the owner's), density reset, idle 45000. So the by-hand count is 6 PASS; the FAIL 1 (item 7) stands.
