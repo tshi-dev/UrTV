@@ -1,3 +1,12 @@
+TRIGGER doctor-1008
+
+▶▶ DOCTOR 1008 QUICK CHECK (30 Nov). A short one, about 10 min, TV muted.
+APK: same doctor-beta URL, version 1.0.0.1008, sha256 4c1d80aa393b39efddb388ffeb624b2eb2aae254b3c3d54b2fe544469ac4fb31 (verify it). Install it over 1007.
+1. Unattended run (`--ez auto true --ez send false`): A1 must PASS now (no «other_key»), and the final `done {…}` line must have apps:ok.
+2. One run by the remote: the results page must not list «تطبيقاتنا»; shoot it. Don't send a report (two have been sent already).
+3. Leave 1008 installed.
+Then push `DONE doctor-1008 PASS|FAIL`.
+
 TRIGGER doctor-1007
 
 ▶▶ DOCTOR 1007 RE-RUN (29 Nov). Same block as «DOCTOR BETA, FIRST REAL-TV RUN» below, with these changes:
