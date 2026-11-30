@@ -775,9 +775,12 @@
   html.off-prayer .p-prayer{display:none}   /* 4.4 «أجزاء UrTV»: the screensaver's next prayer goes with the prayers */
   .fwc{display:flex;align-items:center;gap:calc(var(--u)*8);font-size:calc(var(--u)*28*var(--k));color:var(--fs)}
   html.fb-short #fb-wx .fbc{padding-block:calc(var(--u)*10)}
-  /* 4.4 rc (auto round 29: the header with «بتوقيت الرياض» ends near 354): under a header taller than 320 each card drops its detail line (the weather's
+  /* 4.4 rc (auto round 29: the header with «بتوقيت الرياض» ends near 354): under a header taller than 300 each card drops its detail line (the weather's
      feels-like, humidity and wind; the prayers' time left, the next one stays lit), so the rest keeps its size and its 16 px inside the card */
   html.fb-tall .fws,html.fb-tall .fpn{display:none}
+  /* 4.4 rc2 (auto round 32: two-line names ran into the next game): under it the games' card shows two games, each name whole (the count above
+     still says how many) */
+  html.fb-tall #fb-mt-c li.fln:nth-child(n+3){display:none}
   .fwm{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*16)}
   .fwi{font-size:calc(var(--u)*84*var(--k));color:var(--fam);display:flex}
   .fwt{display:flex;flex-direction:column;align-items:flex-end;min-width:0}
@@ -843,7 +846,7 @@
   /* ---- «المباريات» (#matchpage=1): the light look, sand paper and white cards, a green ring for the focus */
   html.mpage .stage,html.mpage .photo,html.mpage .veil,html.mpage .grain,html.mpage .top-veil,html.mpage .bottom-veil,html.mpage .dimmer,html.mpage #credit,html.mpage .adbar{display:none}
   html.mpage,html.mpage body{background:#F4F2EC}
-  #mp,#mp-detail{--fi:#1B1F1D;--fs:#5E635F;--fgr:#1B8354;--fam:#8A5600;--fring:#1B8354;--fln:#E4E1D8;--fbg:#fff;--chip:#fff;--rowf:#EEF6F1;--dlg:#F7F6F1;--btn:#fff;--pri:#21915F;--veil:rgba(244,242,236,.72);--shd:rgba(40,36,24,.18);--flo:#B3261E;--rln:#D9D5CA;--zeb:#F8F7F3;--mine:#EFEDE6;--fw:#2E9E63;--fd:#C2C5BF}
+  #mp,#mp-detail{--fi:#1B1F1D;--fs:#5E635F;--fgr:#1B8354;--fam:#8A5600;--fring:#1B8354;--fln:#E4E1D8;--fbg:#fff;--chip:#fff;--rowf:#D9EEE1;--dlg:#F7F6F1;--btn:#fff;--pri:#21915F;--veil:rgba(244,242,236,.72);--shd:rgba(40,36,24,.18);--flo:#B3261E;--rln:#D9D5CA;--zeb:#F8F7F3;--mine:#EFEDE6;--fw:#2E9E63;--fd:#C2C5BF}
   #mp{position:fixed;top:0;right:0;bottom:0;left:0;padding:calc(var(--u)*64) calc(var(--u)*120) calc(var(--u)*56);color:var(--fi);display:flex;flex-direction:column;font-size:calc(var(--u)*28)}
   #mp header{display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--u)*24);flex-wrap:wrap}   /* 4.3.2: the source line never touches the title */
   #mp h1{font-size:calc(var(--u)*64);font-weight:700}
@@ -896,6 +899,10 @@
   .mpt li.mine{background:var(--mine)}
   .mpt li.mine .nm{font-weight:700}
   .mpt li.f{position:relative;z-index:1;transform:scale(1.012);box-shadow:0 calc(var(--u)*4) calc(var(--u)*14) var(--shd);background:var(--rowf)}   /* focus: scale and shadow, never an outline (the owner's rule) */
+  /* 4.4 rc2 (the owner: the club pages in dark and light): a crest keeps an edge on the page's own colour, dark on the sand look (a white crest),
+     light on the dark one (a black or navy crest); the picture itself is not changed */
+  #mp img.cr,#mp-detail img.cr,#mp-qv img.cr{filter:drop-shadow(0 0 calc(var(--u)*1.5) rgba(0,0,0,.45))}
+  html.mpdark #mp img.cr,html.mpdark #mp-detail img.cr,html.mpdark #mp-qv img.cr{filter:drop-shadow(0 0 calc(var(--u)*1.5) rgba(255,255,255,.7))}
   .mpt li.th{color:var(--fs);font-size:calc(var(--u)*24)}
   .mpt li.zl{min-height:calc(var(--u)*30);color:var(--fs);font-size:calc(var(--u)*24);padding:0 calc(var(--u)*8)}
   .mpt li.zl span{white-space:nowrap;margin-inline-end:calc(var(--u)*16)}
@@ -1027,7 +1034,7 @@
   .mdn{min-height:calc(var(--u)*36);margin-top:calc(var(--u)*16);text-align:center;color:var(--fgr);font-size:calc(var(--u)*24)}
   /* the dark look (#pagedark=1): GlassStyle.DARK's colours, same sizes and rings */
   html.mpage.mpdark,html.mpage.mpdark body{background:#17181B}
-  html.mpdark #mp,html.mpdark #mp-detail{--fi:#FFFFFF;--fs:#DADCE0;--fgr:#8FE0B4;--fam:#F0B35A;--fring:#8FE0B4;--fln:rgba(255,255,255,.16);--fbg:#202227;--chip:rgba(255,255,255,.08);--rowf:rgba(143,224,180,.14);--dlg:#1D1F24;--btn:#2A2D33;--pri:#1B8354;--veil:rgba(0,0,0,.66);--shd:rgba(0,0,0,.5);--flo:#FF9A8F;--rln:rgba(255,255,255,.24);--zeb:rgba(255,255,255,.035);--mine:rgba(255,255,255,.08);--fw:#1B8354;--fd:#4A4D53}
+  html.mpdark #mp,html.mpdark #mp-detail{--fi:#FFFFFF;--fs:#DADCE0;--fgr:#8FE0B4;--fam:#F0B35A;--fring:#8FE0B4;--fln:rgba(255,255,255,.16);--fbg:#202227;--chip:rgba(255,255,255,.08);--rowf:rgba(143,224,180,.26);--dlg:#1D1F24;--btn:#2A2D33;--pri:#1B8354;--veil:rgba(0,0,0,.66);--shd:rgba(0,0,0,.5);--flo:#FF9A8F;--rln:rgba(255,255,255,.24);--zeb:rgba(255,255,255,.035);--mine:rgba(255,255,255,.08);--fw:#1B8354;--fd:#4A4D53}
 /* #lowram=1 (a weak TV): no transitions, the moves happen at once */
 html.lowram *, html.lowram *::before, html.lowram *::after { transition: none !important; }
 /* …and no animation either: the photo's minute-long settle redraws the whole screen every frame, the cards' fade-ins are the same (a weak TV's CPU stayed busy: reports on C05 and two 1.5 GB sets) */
@@ -5365,7 +5372,7 @@ function fbLayout(){
   // the audit (H2, run auto-25: the weather card's last row, الرياح والرطوبة والمحسوسة, cut at its edge): under a tall header the card is
   // short and its padding does not shrink with --k: under a tall header the card's padding above and below is less, and the three stay inside it
   document.documentElement.classList.toggle('fb-short', FB.top > 280);
-  document.documentElement.classList.toggle('fb-tall', FB.top > 320);
+  document.documentElement.classList.toggle('fb-tall', FB.top > 300);   // 4.4 rc2: from 300, where two-line names already touched the next game
 }
 // called by the launcher
 function fbTop(t){ FB.top = Math.max(150, Math.min(360, +t || 216)); fbLayout(); }

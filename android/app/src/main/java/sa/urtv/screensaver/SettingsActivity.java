@@ -1847,6 +1847,8 @@ public class SettingsActivity extends Activity {
         }
         if (line != null && ((TextView) line).length() > 0) line.setVisibility(has ? View.VISIBLE : View.GONE);
         card.setTranslationZ(has ? 8f : 0f);
+        // 4.4 rc2 (auto round 32: «حول والتحديث», the last, grew past the screen's bottom): once it has grown, the side scrolls to show all of it
+        if (has) card.post(() -> card.requestRectangleOnScreen(new android.graphics.Rect(0, 0, card.getWidth(), card.getHeight()), true));
     }
     private static final String SEC_LINE = "secLine";
 

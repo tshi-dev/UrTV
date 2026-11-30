@@ -114,6 +114,33 @@ for (const [w, h] of [[1280, 720], [960, 540]]) for (const style of ['dots', 'bo
   check('English: the header line in English', /^2nd in .+, 26 points from 11 games, Latest title: .+ 2025-2026$/.test(sub), sub + errors.join('|'));
   await ctx.close();
 }
+// 4.4 rc2 (the owner: the club pages in dark and light): every crest keeps an edge on the page's colour (a white crest on the sand look, a black
+// or navy one on the dark), and the focused row of the table stands clear of the zebra rows in both looks (the focus is a fill, a scale and a shadow)
+for (const dark of [0, 1]) {
+  const { p, ctx } = await open(ALL, [1920, 1080], 'dist/tv.html', dark ? '&pagedark=1' : '');
+  const px = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 4"><rect width="4" height="4" fill="' + (dark ? '#111' : '#fff') + '"/></svg>').toString('base64');
+  await p.evaluate(px => { for (let i = 0; i < 8; i++) CRESTS[String(136000 + i)] = { d: px }; mpRender(); }, px);
+  await p.waitForTimeout(500);
+  const look = dark ? 'dark' : 'sand';
+  const edge = await p.evaluate(() => [...document.querySelectorAll('#mp img.cr')].map(i => getComputedStyle(i).filter));
+  check(`${look}: every crest has its edge (${dark ? 'light on the dark page' : 'dark on the sand page'})`, edge.length > 0
+    && edge.every(f => (dark ? /255, 255, 255/ : /rgba\(0, 0, 0/).test(f) && /drop-shadow/.test(f)), JSON.stringify(edge.slice(0, 2)));
+  await p.evaluate(() => mpGo({ k: 'league', id: '4668' })); await p.waitForTimeout(700);
+  for (let i = 0; i < 3; i++) { await p.keyboard.press('ArrowDown'); await p.waitForTimeout(120); }
+  await p.waitForTimeout(300);
+  const lum = await p.evaluate(() => {
+    const cardBg = getComputedStyle(document.querySelector('ul.mpt')).backgroundColor, rows = [...document.querySelectorAll('ul.mpt li.tr')];
+    const mix = (c, under) => { const m = c.match(/[\d.]+/g).map(Number), u = Array.isArray(under) ? under : under.match(/[\d.]+/g).map(Number), a = m.length > 3 ? m[3] : 1;
+      return [0, 1, 2].map(k => m[k] * a + u[k] * (1 - a)); };
+    const page = getComputedStyle(document.getElementById('mp')).backgroundColor;
+    const base = mix(cardBg, page), L = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+    const f = rows.find(r => r.classList.contains('f')), z = rows.find(r => r.classList.contains('zb') && !r.classList.contains('f') && !r.classList.contains('mine'));
+    const lf = L(mix(getComputedStyle(f).backgroundColor, base)), lz = L(mix(getComputedStyle(z).backgroundColor, base));
+    return (Math.max(lf, lz) + .05) / (Math.min(lf, lz) + .05);
+  });
+  check(`${look}: the focused row stands clear of a zebra row (contrast of their fills at least 1.12)`, lum >= 1.12, lum.toFixed(3));
+  await ctx.close();
+}
 await browser.close();
 if (failed) { console.log(failed + ' failed'); process.exit(1); }
 console.log('all club page tests passed');
