@@ -37,13 +37,18 @@ bash optimize/saver.sh city الرياض || echo "(the city could not be set)"
 
 # the network: no way to a station = radio is left out, and the report says so
 net=0
-for try in 1 2 3 4 5 6; do
-  # the emulator's NAT often drops ICMP while TCP works (run 29 left radio out with the runner online): a ping, else a TCP connect to 443 (the host, then github.com)
+for try in $(seq 1 24); do   # up to about 5 minutes: the emulator's network can come up minutes after the boot (runs 29-31 gave up after about 70 s with the runner online)
+  # the emulator's NAT often drops ICMP while TCP works: a ping, else a TCP connect to 443 (the host, then github.com)
   adb shell "ping -c 1 -W 4 raw.githubusercontent.com" > /dev/null 2>&1 && { net=1; break; }
   adb shell "toybox nc -z -w 4 raw.githubusercontent.com 443" > /dev/null 2>&1 && { net=1; break; }
   adb shell "toybox nc -z -w 4 github.com 443" > /dev/null 2>&1 && { net=1; break; }
-  sleep 8
-done   # (run 22: one lost ping left the whole radio step out; run 29: the ping alone was not enough)
+  sleep 6
+done
+if [ "$net" = 0 ]; then   # what the emulator saw, for the next person who reads this log
+  echo "network check failed: dns=$(adb shell getprop net.dns1 | tr -d '\r') $(adb shell getprop net.dns2 | tr -d '\r')"
+  adb shell "ping -c 1 -W 4 raw.githubusercontent.com" 2>&1 | head -3
+  adb shell "ip route" 2>&1 | head -3
+fi
 if [ "$net" = 0 ]; then
   echo "the emulator has no network: radio is left out"
   SKIP="${SKIP:+$SKIP,}radio"
