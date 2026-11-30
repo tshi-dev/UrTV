@@ -2,24 +2,24 @@ Performing Streamed Install
 Success
 Performing Streamed Install
 Success
-shot home-00-idle 1910552
-shot home-01-top 1905717
-shot home-pill-1 1905717
-shot home-pill-2 1906145
-shot home-pill-3 1901447
-shot home-pill-4 1901174
-shot home-pill-5 1901174
-shot home-pill-6 1901174
-shot home-pill-7 1901174
-shot home-pill-8 1901174
-shot home-pill-left-1 1902960
-shot home-pill-left-2 1902960
-shot home-pill-left-3 1902960
-shot home-pill-left-4 1902960
-shot home-tasks-card-focused 1513524
+shot home-00-idle 1883669
+shot home-01-top 1878502
+shot home-pill-1 1877049
+shot home-pill-2 1877049
+shot home-pill-3 1872301
+shot home-pill-4 1871932
+shot home-pill-5 1871932
+shot home-pill-6 1871932
+shot home-pill-7 1871932
+shot home-pill-8 1871932
+shot home-pill-left-1 1873761
+shot home-pill-left-2 1873761
+shot home-pill-left-3 1873761
+shot home-pill-left-4 1873761
+shot home-tasks-card-focused 3011101
 
 Exception occurred while executing 'start':
-java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.MainActivity } from null (pid=5092, uid=2000) not exported from uid 10077
+java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.MainActivity } from null (pid=5142, uid=2000) not exported from uid 10077
 	at com.android.server.wm.ActivityStackSupervisor.checkStartAnyActivityPermission(ActivityStackSupervisor.java:1032)
 	at com.android.server.wm.ActivityStarter.executeRequest(ActivityStarter.java:1001)
 	at com.android.server.wm.ActivityStarter.execute(ActivityStarter.java:671)
@@ -36,14 +36,14 @@ java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000
 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2883)
 	at android.os.Binder.execTransactInternal(Binder.java:1159)
 	at android.os.Binder.execTransact(Binder.java:1123)
-shot tilawah-01-readers 1513524
-shot tilawah-02-readers-down 1513524
-shot tilawah-03-surah-grid 1513524
-shot tilawah-04-surah-grid-focus 1513524
-shot tilawah-05-player 1513524
+shot tilawah-01-readers 3011101
+shot tilawah-02-readers-down 3011101
+shot tilawah-03-surah-grid 3011101
+shot tilawah-04-surah-grid-focus 3011101
+shot tilawah-05-player 3011101
 
 Exception occurred while executing 'start':
-java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.MainActivity } from null (pid=5327, uid=2000) not exported from uid 10077
+java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.MainActivity } from null (pid=5346, uid=2000) not exported from uid 10077
 	at com.android.server.wm.ActivityStackSupervisor.checkStartAnyActivityPermission(ActivityStackSupervisor.java:1032)
 	at com.android.server.wm.ActivityStarter.executeRequest(ActivityStarter.java:1001)
 	at com.android.server.wm.ActivityStarter.execute(ActivityStarter.java:671)
@@ -60,12 +60,12 @@ java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000
 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2883)
 	at android.os.Binder.execTransactInternal(Binder.java:1159)
 	at android.os.Binder.execTransact(Binder.java:1123)
-shot tilawah-06-stations-or-adhan-tab 1129172
-shot tilawah-07-adhan-tab 1129399
-shot tilawah-08-adhan-volume-row 1209618
+shot tilawah-06-stations-or-adhan-tab 1017814
+shot tilawah-07-adhan-tab 1017357
+shot tilawah-08-adhan-volume-row 1166722
 
 Exception occurred while executing 'start':
-java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.AdhanActivity } from null (pid=5504, uid=2000) not exported from uid 10077
+java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.AdhanActivity } from null (pid=5520, uid=2000) not exported from uid 10077
 	at com.android.server.wm.ActivityStackSupervisor.checkStartAnyActivityPermission(ActivityStackSupervisor.java:1032)
 	at com.android.server.wm.ActivityStarter.executeRequest(ActivityStarter.java:1001)
 	at com.android.server.wm.ActivityStarter.execute(ActivityStarter.java:671)
@@ -82,57 +82,57 @@ java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000
 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2883)
 	at android.os.Binder.execTransactInternal(Binder.java:1159)
 	at android.os.Binder.execTransact(Binder.java:1123)
-shot tilawah-09-adhan-voices 1712296
-shot tilawah-10-adhan-voices-focus 1200137
-shot home-now-playing 1554820
-shot home-now-playing-card-focused 1564228
-shot saver-now-playing 2109228
-shot settings-a-buttons-hub 307963
-shot settings-a-buttons-prayer 466092
-shot settings-a-buttons-photos 435243
-shot settings-a-buttons-look-cards 429010
-shot settings-b-couch-prayer 494256
-shot settings-b-couch-photos 490512
-shot settings-b-couch-look 472855
-shot settings-b-couch-look-cards 469471
-shot settings-b-couch-saver 468491
-shot settings-b-couch-apps 492547
-shot settings-b-couch-matches 480567
-shot settings-b-couch-family 422244
-shot settings-b-couch-lang 477371
-shot settings-b-couch-about 520101
-shot settings-b-couch-search 364386
-shot settings-c-tvos-hub 317695
-shot settings-c-tvos-prayer 453721
-shot couch-none-date 1283393
-shot couch-row-gear 1147993
-shot couch-header 1804157
-shot couch-panel 1416327
-shot couch-panel-settings 1415447
-shot couch-panel-settings-open 498771
-shot home-side-cards-a 1766913
-shot home-side-cards-b 1766724
-buttons	احذف صورة	6	6	OK	احذف صورة الرئيسية وشاشة التوقف ›
+shot tilawah-09-adhan-voices 1650827
+shot tilawah-10-adhan-voices-focus 1310887
+shot home-now-playing 3165478
+shot home-now-playing-card-focused 3175345
+shot saver-now-playing 2395492
+shot settings-a-buttons-hub 564822
+shot settings-a-buttons-prayer 551447
+shot settings-a-buttons-photos 44257
+shot settings-a-buttons-look-cards 2987176
+shot settings-b-couch-prayer 254767
+shot settings-b-couch-photos 264928
+shot settings-b-couch-look 229066
+shot settings-b-couch-look-cards 223604
+shot settings-b-couch-saver 207411
+shot settings-b-couch-apps 263462
+shot settings-b-couch-matches 250323
+shot settings-b-couch-family 182491
+shot settings-b-couch-lang 232878
+shot settings-b-couch-about 274025
+shot settings-b-couch-search 131174
+shot settings-c-tvos-hub 313916
+shot settings-c-tvos-prayer 431248
+shot couch-none-date 1795513
+shot couch-row-gear 1760145
+shot couch-header 1770817
+shot couch-panel 1387994
+shot couch-panel-settings 1388240
+shot couch-panel-settings-open 254767
+shot home-side-cards-a 1742189
+shot home-side-cards-b 1741523
+buttons	احذف صورة	6	6	OK	احذف صورة الرئيسية والتوقف ›
 buttons	أذاني من ملف	5	6	OK	أضف من فلاشة أو التنزيلات يُنسخ الملف إلى التلفزيون ولا يُشغَّل من الفلاشة من ال
 buttons	الأدعية والتذكيرات	6	7	OK	إضافة دعاء أو تذكير صوت من «صوتياتي» سورة الكهف يوم الجمعة جاهز: قارئ من «تلاوة»
 buttons	التطبيقات المخفية	10	12	OK	
-buttons	حجم البطاقات	9	12	OK	أصغر عادي أكبر
+buttons	حجم البطاقات	11	12	OK	أصغر عادي أكبر
 buttons	بحث في الإعدادات	1	2	OK	اكتب كلمة، مثل: صوت، لون، مدينة
-couch	احذف صورة	5	6	OK	احذف صورة الرئيسية وشاشة التوقف
+couch	احذف صورة	5	6	OK	احذف صورة الرئيسية والتوقف
 couch	أذاني من ملف	4	6	OK	أضف من فلاشة أو التنزيلات يُنسخ الملف إلى التلفزيون ولا يُشغَّل من الفلاشة من ال
 couch	الأدعية والتذكيرات	5	7	OK	إضافة دعاء أو تذكير صوت من «صوتياتي» سورة الكهف يوم الجمعة جاهز: قارئ من «تلاوة»
 couch	التطبيقات المخفية	11	12	OK	
-couch	حجم البطاقات	9	12	OK	عادي
+couch	حجم البطاقات	11	12	OK	عادي
 couch	بحث في الإعدادات	2	2	OK	
-tvos	احذف صورة	6	6	OK	احذف صورة الرئيسية وشاشة التوقف ›
+tvos	احذف صورة	6	6	OK	احذف صورة الرئيسية والتوقف ›
 tvos	أذاني من ملف	5	6	OK	أضف من فلاشة أو التنزيلات يُنسخ الملف إلى التلفزيون ولا يُشغَّل من الفلاشة من ال
 tvos	الأدعية والتذكيرات	6	7	OK	إضافة دعاء أو تذكير صوت من «صوتياتي» سورة الكهف يوم الجمعة جاهز: قارئ من «تلاوة»
 tvos	التطبيقات المخفية	12	12	OK	
-tvos	حجم البطاقات	10	12	OK	أصغر عادي أكبر
+tvos	حجم البطاقات	12	12	OK	أصغر عادي أكبر
 tvos	بحث في الإعدادات	1	2	OK	اكتب كلمة، مثل: صوت، لون، مدينة
-shot bug-a-dock-few-apps 1811030
-shot bug-h-sand-reminder 1639047
-shot bug-h-sand-letters 195447
+shot bug-a-dock-few-apps 1807173
+shot bug-h-sand-reminder 1636011
+shot bug-h-sand-letters 197960
 bug-a-dock-few-apps.png
 bug-h-sand-letters.png
 bug-h-sand-reminder.png
