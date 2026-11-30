@@ -775,9 +775,12 @@
   html.off-prayer .p-prayer{display:none}   /* 4.4 «أجزاء UrTV»: the screensaver's next prayer goes with the prayers */
   .fwc{display:flex;align-items:center;gap:calc(var(--u)*8);font-size:calc(var(--u)*28*var(--k));color:var(--fs)}
   html.fb-short #fb-wx .fbc{padding-block:calc(var(--u)*10)}
-  /* 4.4 rc (auto round 29: the header with «بتوقيت الرياض» ends near 354): under a header taller than 320 each card drops its detail line (the weather's
+  /* 4.4 rc (auto round 29: the header with «بتوقيت الرياض» ends near 354): under a header taller than 300 each card drops its detail line (the weather's
      feels-like, humidity and wind; the prayers' time left, the next one stays lit), so the rest keeps its size and its 16 px inside the card */
   html.fb-tall .fws,html.fb-tall .fpn{display:none}
+  /* 4.4 rc2 (auto round 32: two-line names ran into the next game): under it the games' card shows two games, each name whole (the count above
+     still says how many) */
+  html.fb-tall #fb-mt-c li.fln:nth-child(n+3){display:none}
   .fwm{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*16)}
   .fwi{font-size:calc(var(--u)*84*var(--k));color:var(--fam);display:flex}
   .fwt{display:flex;flex-direction:column;align-items:flex-end;min-width:0}
@@ -5369,7 +5372,7 @@ function fbLayout(){
   // the audit (H2, run auto-25: the weather card's last row, الرياح والرطوبة والمحسوسة, cut at its edge): under a tall header the card is
   // short and its padding does not shrink with --k: under a tall header the card's padding above and below is less, and the three stay inside it
   document.documentElement.classList.toggle('fb-short', FB.top > 280);
-  document.documentElement.classList.toggle('fb-tall', FB.top > 320);
+  document.documentElement.classList.toggle('fb-tall', FB.top > 300);   // 4.4 rc2: from 300, where two-line names already touched the next game
 }
 // called by the launcher
 function fbTop(t){ FB.top = Math.max(150, Math.min(360, +t || 216)); fbLayout(); }

@@ -137,7 +137,9 @@ const checkLineGeo = (label, g, sel) => {
   check('football home: five prayers, the next one lit, its time left under them', await p.$$eval('#fb-pr li', l => l.length === 5 && l.filter(x => x.classList.contains('nx')).length === 1) && /بعد/.test(await p.textContent('.fpn')));
   // 4.4 rc (auto round 29: «بتوقيت الرياض» drawn over «مباريات اليوم»): the launcher measures its header with the zone line at about 354; the page
   // took at most 320, so the titles started under the line. Up to 360 is taken now, and the cards still fit: they end by 572, nothing crowded, nothing cut
-  for (const t of [320, 360]) {
+  await p.evaluate(() => { const L = ['نيوكاسل يونايتد جتس', 'شانغهاي إس آي بي جي', 'كونغ آن هانوي', 'سنترال كوست مارينرز']; let k = 0;   // 4.4 rc2: the long names of round 32
+    document.querySelectorAll('#fb-mt-c .fln .nm').forEach(e => { e.dataset.was = e.textContent; e.textContent = L[k++ % 4]; }); });
+  for (const t of [300, 360]) {
     await p.evaluate(t => fbTop(t), t); await p.waitForTimeout(150);
     const g = await p.evaluate(() => ['fb-wx', 'fb-pr', 'fb-mt'].map(id => {
       const w = document.getElementById(id), c = w.querySelector('.fbc'), h = w.querySelector('h3');
@@ -146,13 +148,17 @@ const checkLineGeo = (label, g, sel) => {
     check(`football home under a ${t} header: the titles start below it (taken as is, up to 360)`, g.every(x => x.h3 >= t - .5), JSON.stringify(g));
     check(`football home under a ${t} header: the cards end by 572 and nothing in them is cut`, g.every(x => x.b <= 572.5 && x.cut <= 1), JSON.stringify(g));
     check(`football home under a ${t} header: text at least 16 px inside each card`, !(await crowded(p, '.fbw .fbc', 16)).length, (await crowded(p, '.fbw .fbc', 16)).join(' | '));
-    const det = await p.evaluate(() => [getComputedStyle(document.querySelector('.fws')).display, getComputedStyle(document.querySelector('.fpn')).display, document.querySelectorAll('#fb-pr li.nx').length]);
-    check(`football home under a ${t} header: ${t > 320 ? 'each card drops its detail line (the weather\'s row, the time left), the next prayer still lit' : 'every line shown'}`,
-      t > 320 ? det[0] === 'none' && det[1] === 'none' && det[2] === 1 : det[0] !== 'none' && det[1] !== 'none', JSON.stringify(det));
+    const det = await p.evaluate(() => [getComputedStyle(document.querySelector('.fws')).display, getComputedStyle(document.querySelector('.fpn')).display, document.querySelectorAll('#fb-pr li.nx').length,
+      [...document.querySelectorAll('#fb-mt-c .fln')].filter(l => getComputedStyle(l).display !== 'none').length]);
+    check(`football home under a ${t} header: ${t > 300 ? 'each card drops its detail line (the weather\'s row, the time left), the next prayer still lit, two games' : 'every line shown, three games'}`,
+      t > 300 ? det[0] === 'none' && det[1] === 'none' && det[2] === 1 && det[3] === 2 : det[0] !== 'none' && det[1] !== 'none' && det[3] === 3, JSON.stringify(det));
+    const spill = await p.evaluate(() => [...document.querySelectorAll('#fb-mt-c .fln')].filter(l => getComputedStyle(l).display !== 'none')
+      .map(l => Math.max(...[...l.querySelectorAll('*')].map(x => x.getBoundingClientRect().bottom)) - l.getBoundingClientRect().bottom));
+    check(`football home under a ${t} header: two-line names never run into the next game`, spill.every(x => x <= 1), JSON.stringify(spill));
     if (t === 360) await shot(p, 'football-home-tall-header.png');
   }
   check('football home: a header taller than 360 is taken as 360 (the cards keep their room)', await p.evaluate(() => { fbTop(420); return FB.top === 360; }));
-  await p.evaluate(() => fbTop(216)); await p.waitForTimeout(150);
+  await p.evaluate(() => { fbTop(216); document.querySelectorAll('#fb-mt-c .fln .nm').forEach(e => { if (e.dataset.was) e.textContent = e.dataset.was; }); }); await p.waitForTimeout(150);
   await shot(p, 'football-home.png');
   // the focus on the games: the row opens under the prayers and ends by 824, its first card ringed; ◀ ▶ move along it
   const rects = await p.evaluate(() => fbFocus('mt'));
