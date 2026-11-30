@@ -1,0 +1,7 @@
+11-30 19:38:44.052  1784  1784 I UrTVHome: resume to first photo frame: 0 ms (photo kept), ram tier 0
+11-30 19:40:06.035  1784  1784 I UrTVHome: resume to first photo frame: 0 ms (photo kept), ram tier 0
+11-30 19:40:13.939  1784  1784 I UrTVHome: resume to first photo frame: 167 ms (small copy, disk), ram tier 0
+11-30 19:41:32.664  1784  1784 I UrTVHome: resume to first photo frame: 0 ms (photo kept), ram tier 0
+11-30 19:41:46.454  1784  1784 I UrTVHome: resume to first photo frame: 0 ms (photo kept), ram tier 0
+11-30 19:41:56.901  1784  1784 I UrTVHome: resume to first photo frame: 0 ms (photo kept), ram tier 0
+11-30 19:42:07.436  1784  1784 I UrTVHome: resume to first photo frame: 0 ms (photo kept), ram tier 0

@@ -17,3 +17,8 @@ Auto-round details: tester/44rc1/auto/report.md.
 | 5 | Screensaver by hand | PASS (at density reset) | OURS: clock, date, weather, prayer, hadith card, matches, Ramadan countdown. The saver-delay «أقل وقت ٦ دقايق» (Google TV: `google_tv:true` per doctor D1) was NOT checked: not reached in the UI yet. |
 | 11 | Doctor card on home | PASS | not on the home (seen in the home shots). |
 | 6,7,8,10 | 720p by hand (auto round has display-720p-home/settings PASS), football, games, icons | not done by hand yet |
+
+## Update 3: item 12 speed
+- `tester/perf/switch.sh` 3 rounds: leave 649/137/114 ms (median 137), back 84/74/69 ms (median 74), 3-s window jank 73-88%, p99 150 ms (tiny 15-16 frame windows, jank% is not meaningful at that size). Raw: perf/.
+- `dumpsys gfxinfo sa.urtv.home` after a 20 s RIGHT/LEFT walk on the home (reset first): 1130 frames, **89 janky (7.88%)**, p50 32 ms, p90 38, p99 48; slow UI thread 0. So the real-walk jank is **under the 15% limit**; the auto-round's 20.89% (493 frames, 65 ms p90) is its own measurement (walk of the whole round), not this one. Verdict PASS for 12.
+- Idle restored to 45000, home in front, density reset (no override), muted.

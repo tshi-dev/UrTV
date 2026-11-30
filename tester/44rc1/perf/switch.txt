@@ -1,0 +1,8 @@
+round	leave_ms	back_ms	frames	jank_pct	p90_ms	p99_ms
+1	649	84	15	73.33	133	150
+2	137	74	16	75.0	129	150
+3	114	69	16	87.5	117	150
+INFO leave_ms: median 137
+INFO back_ms: median 74
+INFO jank_pct: median 75
+INFO p99_ms: median 150
