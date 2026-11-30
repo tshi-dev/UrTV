@@ -137,7 +137,7 @@ SAVED_IDLE="" WM_BACK="wm size reset; wm density reset" LAYOUT_BEFORE="" PANEL_B
 restore() {
   trap - EXIT
   echo "putting everything back…"
-  if [ "$DISPLAY_CHANGED" = 1 ]; then tv "$WM_BACK" > /dev/null 2>&1; fi
+  if [ "$DISPLAY_CHANGED" = 1 ]; then tv "$WM_BACK" > /dev/null 2>&1; tv "wm size; wm density" 2> /dev/null | tr -d '\r' > "$OUT/raw/wm-after-exit.txt"; fi
   if [ "$FONT_CHANGED" = 1 ]; then
     if [ -z "$SAVED_FONT" ] || [ "$SAVED_FONT" = null ]; then tv "settings delete system font_scale" > /dev/null 2>&1; else tv "settings put system font_scale $SAVED_FONT" > /dev/null 2>&1; fi
   fi
@@ -358,6 +358,7 @@ if want display; then
   tv "am start --activity-clear-task -n $SAVER_PKG/.SettingsActivity $(rows section | awk -F'\t' '$2 == "pray" {print $4}')" > /dev/null 2>&1
   if on_top "$SAVER_PKG"; then shot display-720p-settings; step "display-720p-settings" PASS "the settings at 720p"; else step "display-720p-settings" FAIL "the settings were not in front at 720p"; fi
   tv "$WM_BACK" > /dev/null 2>&1; DISPLAY_CHANGED=0; nap 4
+  tv "wm size; wm density" 2> /dev/null | tr -d '\r' > "$OUT/raw/wm-after.txt"   # what the TV says after the restore (owner-TV rc2: a density of 640 showed after a reboot; the restore is checked against wm-before.txt)
   key KEYCODE_HOME
 fi
 
