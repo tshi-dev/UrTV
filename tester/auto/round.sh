@@ -11,6 +11,7 @@
 # Stand-ins for a test: ROUND_TV (default «optimize/venv/bin/python -I optimize/tv.py»), ROUND_SAVER, ROUND_MUSIC, ROUND_INSTALL, ROUND_STARTSAVER, ROUND_FAST=1 (no waiting).
 set -uo pipefail
 export PYTHONUTF8=1   # Arabic on a Windows console (cp1252) must not break lib.py (tester b654)
+export LC_ALL=C.UTF-8   # the owner-TV round: radio's station names are Arabic, and a harness in the C locale read them wrong (radio passed 13/13 once this was set)
 cd "$(dirname "$0")/../.."
 PY="${PY:-optimize/venv/bin/python}"
 TV="${ROUND_TV:-$PY -I optimize/tv.py}"
