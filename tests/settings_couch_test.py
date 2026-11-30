@@ -100,4 +100,6 @@ public class Run { public static void main(String[] a) {
               out == "أفق الليل من المغرب إلى الفجر|تتبع مظهر الرئيسية||true|false|false", out)
 else:
     print("NOTE javac not found: CouchText not run here (CI runs it)")
+check("4.4 rc2: a section of the side that grows with the focus is scrolled whole into view (the last one grew past the bottom)",
+      "if (has) card.post(() -> card.requestRectangleOnScreen(new android.graphics.Rect(0, 0, card.getWidth(), card.getHeight()), true));" in st)
 sys.exit(1 if failed else 0)
