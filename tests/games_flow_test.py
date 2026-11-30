@@ -61,7 +61,7 @@ check("the room: «ابدأ» has the focus even while it is grey; «نلعب ب
       'button(S.t("ابدأ"), lobbyBtn == 0)' in lob and "if (!can) go.setAlpha(.55f);" in lob and 'if (way) root.addView(button(S.t("نلعب بالريموت"), lobbyBtn == 1)' in lob and "boolean can = missing <= 0, way = remoteWay() != null;" in lob)
 check("the room's way out: closes the room, remembers the remote for this game, starts the game on it; Back is the other way (the footer says «رجوع» «أغلق الغرفة»: what happens)",
       "closePhones(); go.run();" in base and 'c.get("phones").picked = 0; GamePrefs.saveChips(this, id(), c.save());' in base and 'S.t("رجوع"), S.t("أغلق الغرفة"))' in lob
-      and "else if (!lobbyKey(ok, dx)) onKey(back, ok, dx, dy);" in base)
+      and "else if (!lobbyKey(ok, dx, dy)) onKey(back, ok, dx, dy);" in base and "if (dx == 0) dx = dy;" in base)
 for n in ("Forehead", "Liar", "Closest", "Emoji", "Math", "Logic", "QuranVerse"):
     a = src(n + "Activity.java")
     check(f"{n}: a party game with a one-remote way: «كيف تلعبون؟» first (default «جوالات»), and its room has «نلعب بالريموت»", "modeChip(chips, 1);" in a and "protected Runnable remoteWay()" in a and "protected GameChips lobbyChips() { return chips; }" in a)

@@ -173,7 +173,7 @@ public abstract class GameActivity extends Activity {
         if (namesMode > 0) keyNames(back, ok, dx, dy);
         else if (pauseCard) keyPause(back, ok, dy);
         else if (hand > 0) keyHand(back, ok);
-        else if (!lobbyKey(ok, dx)) onKey(back, ok, dx, dy);
+        else if (!lobbyKey(ok, dx, dy)) onKey(back, ok, dx, dy);
         return true;
     }
 
@@ -780,8 +780,9 @@ public abstract class GameActivity extends Activity {
     /** the focus of the lobby's last line: 0 «ابدأ» (even while it is grey), 1 «نلعب بالريموت» (only for a game that has a remote way) */
     private int lobbyBtn;
     /** the lobby's keys, before the game's own: a step along the last line moves between «ابدأ» and «نلعب بالريموت»; OK on the second closes the room and plays on the remote. True when the key was used. */
-    private boolean lobbyKey(boolean ok, int dx) {
+    private boolean lobbyKey(boolean ok, int dx, int dy) {
         if (!phoneLobby || phones == null || remoteWay() == null) return false;
+        if (dx == 0) dx = dy;   // review rc3 (the tester: «OK does nothing»): ▲ ▼ move between the two buttons as ◀ ▶ do, so the second one is found from any key
         if (dx != 0) { int to = Math.max(0, Math.min(1, lobbyBtn + dx)); if (to != lobbyBtn) { lobbyBtn = to; redraw(); } return true; }
         if (ok && lobbyBtn == 1) {
             Runnable go = remoteWay(); lobbyBtn = 0;
