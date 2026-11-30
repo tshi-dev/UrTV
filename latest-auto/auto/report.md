@@ -1,21 +1,21 @@
-# Automatic round: emulator-29
+# Automatic round: emulator-30
 
 ## Health metrics
 
 | metric | now | limit | previous | change | verdict |
 |---|---|---|---|---|---|
-| switch_leave_ms | 273ms |  |  |  | no limit |
+| switch_leave_ms | 185ms |  |  |  | no limit |
 | switch_back_ms | 0ms |  |  |  | no limit |
 | switch_jank_pct | 0% |  |  |  | no limit |
 | switch_p99_ms | 4950ms |  |  |  | no limit |
-| cold_start_home_ms | 1380ms | max 20000 |  |  | ok |
-| cold_start_saver_ms | 1197ms | max 20000 |  |  | ok |
+| cold_start_home_ms | 896ms | max 20000 |  |  | ok |
+| cold_start_saver_ms | 757ms | max 20000 |  |  | ok |
 | jank_home_frames | 37 |  |  |  | no limit |
 | jank_home_pct | 100.0% | max 100 |  |  | ok |
-| jank_home_p90_ms | 61ms |  |  |  | no limit |
-| jank_home_p99_ms | 69ms |  |  |  | no limit |
-| pss_home_kb | 56683KB | max 350000 |  |  | ok |
-| pss_saver_kb | 39338KB | max 350000 |  |  | ok |
+| jank_home_p90_ms | 40ms |  |  |  | no limit |
+| jank_home_p99_ms | 42ms |  |  |  | no limit |
+| pss_home_kb | 56052KB | max 350000 |  |  | ok |
+| pss_saver_kb | 42881KB | max 350000 |  |  | ok |
 | crashes | 0 | zero 0 |  |  | ok |
 | anrs | 0 | zero 0 |  |  | ok |
 | frozen_lines | 0 | zero 0 |  |  | ok |
@@ -99,7 +99,7 @@
 | adhan-isha-screen | PASS | العشاء: screen |
 | adhan-isha-none | PASS | العشاء: none |
 | games-list | PASS | the games list is on the screen (the badges: look at shots/games-list.png) |
-| switch | PASS | the home out to Settings and back, 5 times: leave_ms: median 273;back_ms: median 0;jank_pct: median 0;p99_ms: median 4950; |
+| switch | PASS | the home out to Settings and back, 5 times: leave_ms: median 185;back_ms: median 0;jank_pct: median 0;p99_ms: median 4950; |
 
 ## Verdict
 

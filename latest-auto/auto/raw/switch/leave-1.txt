@@ -2,6 +2,6 @@ Starting: Intent { act=android.settings.SETTINGS }
 Status: ok
 LaunchState: COLD
 Activity: com.android.tv.settings/.MainSettings
-TotalTime: 617
-WaitTime: 629
+TotalTime: 430
+WaitTime: 434
 Complete

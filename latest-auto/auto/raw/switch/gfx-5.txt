@@ -1,9 +1,9 @@
 Applications Graphics Acceleration Info:
-Uptime: 711188 Realtime: 711188
+Uptime: 745576 Realtime: 745576
 
-** Graphics info for pid 3367 [sa.urtv.home] **
+** Graphics info for pid 3466 [sa.urtv.home] **
 
-Stats since: 707927451719ns
+Stats since: 742427889789ns
 Total frames rendered: 0
 Janky frames: 0 (0.00%)
 50th percentile: 4950ms
@@ -22,24 +22,40 @@ HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms
 95th gpu percentile: 4950ms
 99th gpu percentile: 4950ms
 GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 4950ms=0
-No valid cache instance.
+Font Cache (CPU):
+  Size: 868.28 kB 
+  Glyph Count: 132 
+CPU Caches:
+GPU Caches:
+  Other:
+    Other: 0.00 bytes (1 entry)
+  Image:
+    Texture: 7.76 MB (32 entries)
+  Scratch:
+    Texture: 2.00 MB (1 entry)
+    Buffer Object: 78.00 KB (2 entries)
+Other Caches:
+                         Current / Maximum
+  Layers Total           0.00 KB (numLayers = 0)
+Total GPU memory usage:
+  10317776 bytes, 9.84 MB (7.76 MB is purgeable)
 
 
 Pipeline=Skia (OpenGL)
 Profile data in ms:
 
-	sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@5f30633 (visibility=8)
-	sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@2cf5df0 (visibility=8)
+	sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@e81bd95 (visibility=8)
+	sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@b3f4eaa (visibility=8)
 View hierarchy:
 
-  sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@5f30633
-  116 views, 115.33 kB of render nodes
+  sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@e81bd95
+  116 views, 120.43 kB of render nodes
 
-  sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@2cf5df0
+  sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@b3f4eaa
   116 views, 112.70 kB of render nodes
 
 
 Total ViewRootImpl   : 2
 Total attached Views : 232
-Total RenderNode     : 228.03 kB (used) / 247.73 kB (capacity)
+Total RenderNode     : 233.13 kB (used) / 248.89 kB (capacity)
 
