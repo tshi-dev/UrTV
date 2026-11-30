@@ -25,10 +25,15 @@ a, b = (HOME / "CpuClass.java").read_text(encoding="utf-8"), (APP / "CpuClass.ja
 norm = lambda s: re.sub(r"package [\w.]+;|\(Ram\.tier\)|\(Prefs\.ramTier\)", "", s)
 check("the two apps carry the same CpuClass", norm(a) == norm(b))
 ram, pf = (HOME / "Ram.java").read_text(encoding="utf-8"), (APP / "Prefs.java").read_text(encoding="utf-8")
-for name, src, low, lite in (("home Ram.tier", ram, "LOW", "t = liteTier(t, sp.getString"), ("screensaver Prefs.ramTier", pf, "RAM_LOW", "t = liteTier(t, s.getString")):
-    line = f"if (t != {low} && CpuClass.weak(Runtime.getRuntime().availableProcessors(), CpuClass.maxKhz())) t = {low};"
-    check(f"{name}: a slow processor is LOW, before the person's «الوضع الخفيف» (so «إيقاف» still wins) and the tester's switch",
-          line in src and src.index(line) < src.index(lite))
+for name, src in (("home Ram.tier", ram), ("screensaver Prefs.ramTier", pf)):
+    check(f"{name}: a slow processor no longer puts the TV in «الوضع الخفيف» by itself (the owner, 1 Dec: it is suggested once, review F141)",
+          "CpuClass.weak(" not in src)
+ls, st = (APP / "LiteSuggest.java").read_text(encoding="utf-8"), (APP / "SettingsActivity.java").read_text(encoding="utf-8")
+check("«الوضع الخفيف» on a slow processor is suggested once in the settings: only on «تلقائي», never asked before, not where the memory already makes the TV light; «شغّله» turns it on, «مو الحين» leaves it, neither is asked again",
+      'return "auto".equals(lite) && !asked && !lightByMemory && weakCpu;' in ls and "prefs.setLiteAsked();" in st and 'prefs.setLite("on")' in st.split("private void askLiteSuggest() {", 1)[1].split("\n    }\n", 1)[0]
+      and st.split("private void askLiteSuggest() {", 1)[1].split("\n    }\n", 1)[0].count("setLite(") == 1 and "liteSuggestSoon();" in st)
+check("the processor is read off the UI thread (a sysfs file): in a thread, the question back on the UI thread",
+      "new Thread(() -> {\n            boolean weak = CpuClass.weak(" in st and "runOnUiThread(() -> { if (!isFinishing() && !isDestroyed() && !prefs.liteAsked()) askLiteSuggest(); });" in st)
 check("the add-on (extras) builds with the home's Ram.java, so it copies CpuClass.java too", "'CpuClass.java'" in (ROOT / "android/extras/build.gradle").read_text(encoding="utf-8"))
 dream = (APP / "ScreenDream.java").read_text(encoding="utf-8")
 check("the screensaver logs its share of one core every 10 minutes while it shows, and stops with it", "CPU_EVERY_MS = 10 * 60_000L" in dream

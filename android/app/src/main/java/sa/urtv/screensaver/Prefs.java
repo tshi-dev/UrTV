@@ -140,6 +140,9 @@ final class Prefs {
         int before = sp.getInt("overlayQuick", 0), after = OverlayNeed.afterDream(before, shownMs, keyed, own);
         if (after != before) sp.edit().putInt("overlayQuick", after).apply();
     }
+    /** review F141: «الوضع الخفيف» was suggested to this TV once (LiteSuggest), whatever the answer */
+    boolean liteAsked() { return sp.getBoolean("liteAsked", false); }
+    void setLiteAsked() { sp.edit().putBoolean("liteAsked", true).apply(); }
     boolean overlayAsked() { return sp.getBoolean("overlayAsked", false); }
     void setOverlayAsked() { sp.edit().putBoolean("overlayAsked", true).apply(); }
     /** a Google TV build (its home, launcherx, is on the TV); asked once per process (a settings redraw reads it) */
@@ -710,7 +713,7 @@ final class Prefs {
             boolean flag = false;
             try { flag = ((android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).isLowRamDevice(); } catch (RuntimeException ignored) { }
             int t = ramTier(flag, ramMb(c), Runtime.getRuntime().availableProcessors());
-            if (t != RAM_LOW && CpuClass.weak(Runtime.getRuntime().availableProcessors(), CpuClass.maxKhz())) t = RAM_LOW;   // 4.4 beta 4: a slow processor is LOW too (CpuClass, the home's Ram the same); «إيقاف» below still wins
+            // review F141 (the owner, 1 Dec): a slow processor never turns «الوضع الخفيف» on by itself: it is SUGGESTED once (LiteSuggest, the settings), the person says yes   // 4.4 beta 4: a slow processor is LOW too (CpuClass, the home's Ram the same); «إيقاف» below still wins
             try {
                 android.content.SharedPreferences s = c.getSharedPreferences("settings", Context.MODE_PRIVATE);
                 t = liteTier(t, s.getString("lite", "auto"));   // A14 «الوضع الخفيف»

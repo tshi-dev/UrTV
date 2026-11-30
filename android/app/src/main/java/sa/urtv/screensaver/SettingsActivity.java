@@ -246,6 +246,7 @@ public class SettingsActivity extends Activity {
         render();
         // 4.4 #42 (R-473): a TV that needs «الظهور فوق التطبيقات» for the screensaver is asked once by itself (OverlayNeed), never another TV
         if (OverlayNeed.openByItself(prefs.overlayNeeded(), prefs.overlayAsked())) askSaverOverlay();
+        liteSuggestSoon();   // review F141: «الوضع الخفيف» is suggested once on a slow processor, never turned on by itself
         // the home writes its state a moment after «UrTV النظيف» closes: one more question 1.5 s later, drawn only when the answer differs
         root.postDelayed(() -> { if (!isFinishing() && !isDestroyed()) { cleanAsked = false; homeCleanSeen(); } }, 1500);
     }
@@ -2561,6 +2562,27 @@ public class SettingsActivity extends Activity {
             if (getPackageManager().resolveActivity(i, 0) != null) { startActivity(i); return; }
         } catch (RuntimeException ignored) { }
         toast("هذا التلفزيون يخفي هذا الإذن، فيُعطى من الكمبيوتر");
+    }
+
+    /** review F141: the processor and the memory are read off the UI thread (a sysfs file), the question comes back on it */
+    private void liteSuggestSoon() {
+        final String lite = prefs.lite();
+        if (!"auto".equals(lite) || prefs.liteAsked()) return;
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            boolean weak = CpuClass.weak(Runtime.getRuntime().availableProcessors(), CpuClass.maxKhz());
+            boolean lightByMemory = Prefs.ramTier(app) == Prefs.RAM_LOW;
+            if (!LiteSuggest.suggest(lite, false, lightByMemory, weak)) return;
+            runOnUiThread(() -> { if (!isFinishing() && !isDestroyed() && !prefs.liteAsked()) askLiteSuggest(); });
+        }, "lite-suggest").start();
+    }
+
+    private void askLiteSuggest() {
+        prefs.setLiteAsked();
+        new Dlg(this).setTitle(LiteSuggest.TITLE).setMessage(LiteSuggest.WHY)
+            .setPositiveButton(LiteSuggest.YES, (d, w) -> { prefs.setLite("on"); render(); })
+            .setNegativeButton("مو الحين", null)
+            .show();
     }
 
     /** 4.4 #42 (R-473): the plain request; «اسمح» opens the TV's own screen for this app (a TV that hides it: the computer's command, said) */
