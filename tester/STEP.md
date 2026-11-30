@@ -1,3 +1,12 @@
+TRIGGER lobby-remote
+
+▶▶ GAMES LOBBY «نلعب بالريموت» (1 Dec). 10 min, TV muted, on the build now installed (3.700). Change nothing personal.
+You reported that OK on «نلعب بالريموت» did nothing. Answer three things, with a shot of each step:
+1. Which game was it? Repeat it with «واحد مو معنا» and with one call-aloud game (e.g. the emoji game).
+2. From the phones room, after LEFT (the app is Arabic): does the focus visibly move from the grey «ابدأ» to «نلعب بالريموت»? Shot after each key.
+3. After OK on «نلعب بالريموت»: what shows (nothing, a toast, a setup page, the game)?
+Set «واحد مو معنا» back to ريموت واحد after. Push the answers to tester/44rc1/REPORT.md, then `DONE lobby-remote`.
+
 TRIGGER doctor-shots
 
 ▶▶ DOCTOR PHOTOS FOR THE PUBLIC POST (1 Dec). About 15 min, TV muted. Change nothing personal.
