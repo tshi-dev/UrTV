@@ -33,9 +33,13 @@ final class SideCards {
     /** where the cards strip starts (window px), -1 when there is none (HomeCard.stripTop) */
     interface Strip { int top(); }
 
+    /** how far the home's page is scrolled up (0 on its first screen): the column is part of the first screen only */
+    interface Page { int scrollY(); }
+
     private final Activity activity;
     private final ViewGroup parent;
     private final Strip strip;
+    private final Page page;
     /** the column never runs into the strip (run 22: with the plain clock the strip is higher, and the column's second card lay over it): checked at
      *  every layout of the screen, the column hidden while its whole height does not fit above the strip, never cut */
     private final android.view.ViewTreeObserver.OnGlobalLayoutListener fitter = this::fit;
@@ -43,10 +47,11 @@ final class SideCards {
     private final RenderGuard guard = new RenderGuard();   // a renderer that keeps dying: the column stays away for a while (as HomeCard's card)
     private String shown;   // the page's address now on the screen, null for none
 
-    SideCards(Activity activity, ViewGroup parent, Strip strip) {
+    SideCards(Activity activity, ViewGroup parent, Strip strip, Page page) {
         this.activity = activity;
         this.parent = parent;
         this.strip = strip;
+        this.page = page;
     }
 
     /** the option in a page fragment: "a", "b", or null for off (anything else is off) */
@@ -169,11 +174,20 @@ final class SideCards {
         });
     }
 
-    /** shown only while the column's whole height ends GAP above the strip (or there is no strip) */
+    /** shown only on the home's first screen (not scrolled), and while the column's whole height ends GAP above the strip (or there is no strip).
+     *  4.4 beta 4 (the tester, «كل التطبيقات»): the column is fixed on the window, the page scrolls under it: scrolled down, the grid's first column lay
+     *  under the cards (and with the strip scrolled off its top is negative, read as «no strip»), so a scrolled page hides the column */
+    static boolean fits(int scrollY, int top, int bottomPx) {
+        return scrollY <= 0 && (top < 0 || bottomPx <= top);
+    }
+
+    /** the page scrolled (HomeScrollView.onScrollChanged): the same check at once, not at the next layout */
+    void refit() { fit(); }
+
     private void fit() {
         if (web == null) return;
-        int h = activity.getResources().getDisplayMetrics().heightPixels, top = strip.top();
-        int vis = top < 0 || FavBar.px(BOTTOM + GAP, h) <= top ? View.VISIBLE : View.INVISIBLE;
+        int h = activity.getResources().getDisplayMetrics().heightPixels;
+        int vis = fits(page.scrollY(), strip.top(), FavBar.px(BOTTOM + GAP, h)) ? View.VISIBLE : View.INVISIBLE;
         if (web.getVisibility() != vis) web.setVisibility(vis);
     }
 
