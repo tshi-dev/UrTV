@@ -2315,6 +2315,7 @@ public class SettingsActivity extends Activity {
                     if (isFinishing() || isDestroyed() || java.util.Objects.equals(now, liteLineKnown)) return;
                     liteLineKnown = now;
                     render();
+                    if (now != null && !now.isEmpty() && "auto".equals(prefs.lite()) && !prefs.liteAsked()) askLiteSuggest(LiteSuggest.WHY_SIGNS);   // review F141: the home's signs say this TV lags: suggested once, never turned on by itself
                 });
             }, "lite-line").start();
         }
@@ -2573,13 +2574,13 @@ public class SettingsActivity extends Activity {
             boolean weak = CpuClass.weak(Runtime.getRuntime().availableProcessors(), CpuClass.maxKhz());
             boolean lightByMemory = Prefs.ramTier(app) == Prefs.RAM_LOW;
             if (!LiteSuggest.suggest(lite, false, lightByMemory, weak)) return;
-            runOnUiThread(() -> { if (!isFinishing() && !isDestroyed() && !prefs.liteAsked()) askLiteSuggest(); });
+            runOnUiThread(() -> { if (!isFinishing() && !isDestroyed() && !prefs.liteAsked()) askLiteSuggest(LiteSuggest.WHY); });
         }, "lite-suggest").start();
     }
 
-    private void askLiteSuggest() {
+    private void askLiteSuggest(String why) {
         prefs.setLiteAsked();
-        new Dlg(this).setTitle(LiteSuggest.TITLE).setMessage(LiteSuggest.WHY)
+        new Dlg(this).setTitle(LiteSuggest.TITLE).setMessage(why)
             .setPositiveButton(LiteSuggest.YES, (d, w) -> { prefs.setLite("on"); render(); })
             .setNegativeButton("مو الحين", null)
             .show();

@@ -10,6 +10,7 @@ final class LiteSuggest {
 
     static final String TITLE = "اقتراح: الوضع الخفيف";
     static final String WHY = "هذا التلفزيون بطيء شوي. «الوضع الخفيف» يخفف الحركات والصور حتى يمشي أسرع. تبي نشغّله؟";
+    static final String WHY_SIGNS = "لاحظنا إن التلفزيون يعلّق. «الوضع الخفيف» يخفف الحركات والصور حتى يمشي أسرع. تبي نشغّله؟";
     static final String YES = "شغّله";
 
     /** the rule: the row is on «تلقائي», not asked before, the memory does not already make the TV light, and the processor is the weak class */

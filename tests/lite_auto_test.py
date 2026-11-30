@@ -17,9 +17,8 @@ def text(p): return Path(p).read_text(encoding="utf-8")
 
 ram, main, cls, store, hook, rep, ra = (text(HOME / f) for f in ("Ram.java", "MainActivity.java", "CrashLoopStore.java", "LiteAutoStore.java", "setup/SetupHook.java", "Report.java", "ReportActivity.java"))
 tier = ram[ram.index("public static int tier(Context c) {"):]
-check("Ram.tier: only on «تلقائي», after «تشغيل/إيقاف» (liteTier) and before the tester's forced tier (which wins)",
-      tier.index('t = liteTier(t, sp.getString("lite", "auto"));') < tier.index('LiteAuto.on(sp.getString(LiteAuto.KEY, "")') < tier.index('int f = named(sp.getString("force", ""));')
-      and 'if (t != LOW && "auto".equals(sp.getString("lite", "auto")) && LiteAuto.on(' in tier)
+check("Ram.tier: the weak-TV signs never turn «الوضع الخفيف» on by themselves (the owner, 1 Dec: they are suggested), the person's choice and the tester's forced tier are as before",
+      "LiteAuto.on(" not in tier and 't = liteTier(t, sp.getString("lite", "auto"));' in tier and 'int f = named(sp.getString("force", ""));' in tier)
 check("the signal of memory: onTrimMemory RUNNING_LOW or CRITICAL while the home is in front (not the background trims)",
       "if (resumed && level >= TRIM_MEMORY_RUNNING_LOW && level < TRIM_MEMORY_UI_HIDDEN) LiteAutoStore.note(this, LiteAuto.TRIM);" in main)
 check("the signal of a slow start: the first frame later than LiteAuto.SLOW_MS after the home opened (the crash counter's own times)",
@@ -54,9 +53,9 @@ npp = (ROOT / "android/launcher/src/main/java/sa/urtv/home/tilawah/NowPlayingPro
 sa = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java").read_text(encoding="utf-8")
 nb = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/NowPlayingBridge.java").read_text(encoding="utf-8")
 check("the UI session's wording: the notice and the row's line, one set of reasons, no arrow or dash, tanween on the alif",
-      'S.n("شغّلنا «الوضع الخفيف» تلقائيًا لأن %s مرتين هذا الأسبوع. تقدر تطفيه من الإعدادات في «الوضع الخفيف».")' in store
-      and 'S.n("تلقائي: شغّال الآن لأن %s مرتين هذا الأسبوع")' in store and 'S.n("التشغيل كان بطيئًا")' in store and "←" not in store and "—" not in store)
-check("the row's line: only on «تلقائي» while this TV's signs keep it on, from prefs, the same reasons as the notice",
+      'S.n("لاحظنا إن التلفزيون يعلّق (%s مرتين هذا الأسبوع). نقترح «الوضع الخفيف»: افتح الإعدادات وشغّله، أو اختر «مو الحين».")' in store
+      and 'S.n("نقترح تشغيله: %s مرتين هذا الأسبوع")' in store and 'S.n("التشغيل كان بطيئًا")' in store and "←" not in store and "—" not in store)
+check("the row's line: only on «تلقائي» while this TV's signs say it is weak (a suggestion), from prefs, the same reasons as the notice",
       '"auto".equals(p.getString("lite", "auto"))' in rl and "LiteAuto.on(s, now)" in rl and "String.format(S.tv(ROW), S.tv(why(LiteAuto.reasonKind(s, now))))" in rl)
 check("the screensaver asks the home (lite_line, same key only) on a thread, once per return, and keeps «تلقائي، …» when there is no line",
       '"lite_line".equals(method)' in npp and "LiteAutoStore.rowLine(getContext())" in npp and 'checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING")' in npp.split('"lite_line".equals(method)')[1][:200]

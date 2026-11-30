@@ -32,6 +32,8 @@ ls, st = (APP / "LiteSuggest.java").read_text(encoding="utf-8"), (APP / "Setting
 check("«الوضع الخفيف» on a slow processor is suggested once in the settings: only on «تلقائي», never asked before, not where the memory already makes the TV light; «شغّله» turns it on, «مو الحين» leaves it, neither is asked again",
       'return "auto".equals(lite) && !asked && !lightByMemory && weakCpu;' in ls and "prefs.setLiteAsked();" in st and 'prefs.setLite("on")' in st.split("private void askLiteSuggest() {", 1)[1].split("\n    }\n", 1)[0]
       and st.split("private void askLiteSuggest() {", 1)[1].split("\n    }\n", 1)[0].count("setLite(") == 1 and "liteSuggestSoon();" in st)
+check("the home's weak-TV signs are suggested too, once, by the same question (review F141): the row's line asks it, never turns it on",
+      "askLiteSuggest(LiteSuggest.WHY_SIGNS)" in st and "now != null && !now.isEmpty() && \"auto\".equals(prefs.lite()) && !prefs.liteAsked()" in st and "LiteAuto.on(" not in ram)
 check("the processor is read off the UI thread (a sysfs file): in a thread, the question back on the UI thread",
       "new Thread(() -> {\n            boolean weak = CpuClass.weak(" in st and "runOnUiThread(() -> { if (!isFinishing() && !isDestroyed() && !prefs.liteAsked()) askLiteSuggest(); });" in st)
 check("the add-on (extras) builds with the home's Ram.java, so it copies CpuClass.java too", "'CpuClass.java'" in (ROOT / "android/extras/build.gradle").read_text(encoding="utf-8"))

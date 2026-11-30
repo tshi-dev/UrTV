@@ -12,8 +12,8 @@ public final class LiteAutoStore {
 
     static final String KEY = LiteAuto.KEY, TOLD = "auto_told";
     /** the UI session's wording (4.4 beta 3): the notice once, and the «الوضع الخفيف» row's line; one set of reasons for both */
-    static final String SAID = S.n("شغّلنا «الوضع الخفيف» تلقائيًا لأن %s مرتين هذا الأسبوع. تقدر تطفيه من الإعدادات في «الوضع الخفيف»."),
-            ROW = S.n("تلقائي: شغّال الآن لأن %s مرتين هذا الأسبوع"),
+    static final String SAID = S.n("لاحظنا إن التلفزيون يعلّق (%s مرتين هذا الأسبوع). نقترح «الوضع الخفيف»: افتح الإعدادات وشغّله، أو اختر «مو الحين»."),
+            ROW = S.n("نقترح تشغيله: %s مرتين هذا الأسبوع"),
             WHY_OOM = S.n("النظام أغلق UrTV لنقص الذاكرة"), WHY_TRIM = S.n("ذاكرة التلفزيون امتلأت"), WHY_SLOW = S.n("التشغيل كان بطيئًا");
     private static final java.util.concurrent.ExecutorService BG = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "lite-auto");
