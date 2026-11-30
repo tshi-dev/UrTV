@@ -150,6 +150,12 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     الأصل: تلفزيونك
     مثال للوكيل: optimize/saver.sh homelayout classic  (تلفزيونك, the default)
       القيم المقبولة: classic|couch|football
+——— ابدأ من جديد [كل التلفزيون]
+    مثال للوكيل: optimize/saver.sh start clean  (`full`, `couch`, `prayer`, `sport`, `kids`, `simple`, `same`)
+      القيم المقبولة: clean|full|couch|prayer|sport|kids|simple|same
+——— أجزاء UrTV [كل التلفزيون]
+    مثال للوكيل: optimize/saver.sh part matches off  (`on` brings it back)
+      القيم المقبولة: prayer|tilawah|matches|markets|weather|cards|saver|games|tasks|duas off|on
 ——— الألوان والإضاءة [الرئيسية]
     مثال للوكيل: optimize/saver.sh look navy
       القيم المقبولة: glass|graphite|navy|clean|sand
@@ -238,7 +244,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 —— معاينة الشاشة [شاشة التوقف]
    مثال للوكيل: optimize/shot.sh screensaver
 —— بدء شاشة التوقف بعد [شاشة التوقف]
-   مثال للوكيل: optimize/saver.sh idle <1, 2, 5, 10, 15, 30>  (minutes; the TV's own timer)
+   مثال للوكيل: optimize/saver.sh idle <1, 2, 5, 10, 15, 30>
    صفحة الجوال: saver_idle
 —— إذن شاشة التوقف [شاشة التوقف]
    مثال للوكيل: optimize/saver.sh overlay allow  (only on such a TV whose own screen hides «الظهور فوق التطبيقات»; `overlay` alone says the state)
@@ -454,6 +460,10 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— بطاقة المباريات لليوم فقط [الرئيسية]
     مثال للوكيل: optimize/saver.sh matchestoday on  (`off` = the default: the week's next games, as always)
       القيم المقبولة: on|off
+——— شكل آخر المباريات [الرئيسية وشاشة التوقف]
+    الخيارات: نقاط / مربعات / مربعات بحروف
+    الأصل: نقاط
+    مثال للوكيل: optimize/saver.sh formstyle <dots, boxes, boxes-letters>
 ——— رياضات أخرى [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh events f1,ufc,boxing  (`""` = none)
       القيم المقبولة: f1,ufc,boxing ('' = none)
@@ -578,7 +588,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
    مثال للوكيل: optimize/saver.sh update
 —— النسخ التجريبية [كل التلفزيون]
    مثال للوكيل: optimize/saver.sh updatechannel beta
-     القيم المقبولة: beta|latest|next   (next is testing only)
+     القيم المقبولة: beta|latest|next   (stable is another word for latest; next is testing only)
 —— أرسل ملاحظة عن النسخة التجريبية [كل التلفزيون]
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 —— إعداد تلفزيوني [كل التلفزيون]

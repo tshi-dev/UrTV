@@ -11,6 +11,10 @@ public class TeamCapRun {
             && FollowLimit.check(T, 40, true, 40) == FollowLimit.FULL && FollowLimit.check(T, 39, true, 40) == FollowLimit.ADD);
         check("80: up to 80, the 81st refused", FollowLimit.check(T, 40, true, 80) == FollowLimit.ADD && FollowLimit.check(T, 79, true, 80) == FollowLimit.ADD
             && FollowLimit.check(T, 80, true, 80) == FollowLimit.FULL);
+        check("42 clubs are over the default 40 (the ceiling the receiver holds a list to), within 80 and within none: the page no longer cuts them, so this is where 40 is kept",
+            FollowLimit.teamCeiling(40) == 40 && FollowLimit.teamCeiling(80) == 80 && 42 > FollowLimit.teamCeiling(FollowLimit.teamCap(40))
+            && 42 <= FollowLimit.teamCeiling(80) && 42 <= FollowLimit.teamCeiling(0) && FollowLimit.check(T, 42, true, 40) == FollowLimit.FULL
+            && FollowLimit.check(T, 42, true, 80) == FollowLimit.ADD);
         check("none (0): never full", FollowLimit.check(T, 500, true, 0) == FollowLimit.ADD && FollowLimit.teamCeiling(0) == Integer.MAX_VALUE);
         check("the soft limit's one warning is still asked past 20, whatever the ceiling", FollowLimit.check(T, 20, false, 80) == FollowLimit.WARN
             && FollowLimit.check(T, 20, false, 0) == FollowLimit.WARN);

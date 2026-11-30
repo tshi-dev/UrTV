@@ -170,6 +170,13 @@ public class DockReceiver extends BroadcastReceiver {
                 setResultData("boot-home: " + (BootHome.on(c) ? "on" : "off") + (BootHome.chosen(c) == null ? " (this TV's default)" : ""));
                 return;
             }
+            case "sa.urtv.home.SAVER_KEEP": {   // 4.4 (R-475): the screensaver keeper's «the person chose ours»: on | off | status (saver.sh on/off and install.sh saver set it)
+                String m = String.valueOf(i.getStringExtra("mode"));
+                if (!m.equals("on") && !m.equals("off") && !m.equals("status")) { setResultData("error: add --es mode on|off|status"); return; }
+                if (!m.equals("status")) sa.urtv.home.setup.SaverKeep.setOwned(c, m.equals("on"));
+                setResultData(sa.urtv.home.setup.SaverKeep.status(c));
+                return;
+            }
             case "sa.urtv.home.KEY_FILTER": {   // 4.4 (R-408): «فلتر أزرار الريموت»: the add-on's key filter off for a key remapper the person uses
                 String m = String.valueOf(i.getStringExtra("mode"));
                 if (!m.equals("on") && !m.equals("off") && !m.equals("status")) { setResultData("error: add --es mode on|off|status"); return; }

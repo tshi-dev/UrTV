@@ -34,7 +34,8 @@ final class IdleKeep {
 
     /** at boot, off the main thread (the home's adb link blocks) */
     static void atBoot(Context c) {
-        long ms = IdleRule.reapplyMs(kept(c), Prefs.idleMs(c), Prefs.IDLE_MINUTES);
+        String[] offered = Prefs.idleMinutes(c);   // 4.4 (R-474): a minute kept before, under Google TV's floor, is put back as 6
+        long ms = IdleRule.reapplyMs(IdleFloor.clamp(kept(c), Prefs.googleTv(c)), Prefs.idleMs(c), offered);
         if (ms <= 0) { Log.i(TAG, "boot: nothing to put back"); return; }
         if (Prefs.canWriteSettings(c)) {
             try {

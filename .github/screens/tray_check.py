@@ -448,6 +448,7 @@ def run(out):
     adb("wait-for-device")
     shell("settings put global device_provisioned 1; settings put secure user_setup_complete 1; wm size 1920x1080")
     shell("cmd package set-home-activity sa.urtv.home/.MainActivity")
+    shell("am broadcast -n sa.urtv.screensaver/.SaverReceiver -a sa.urtv.screensaver.SET --es start same")   # 4.4 «ابدأ بـ»: answered before the home's first start, or its chooser stands over every walk
     seed_dock(7)
     for density in (320, 240):
         shell(f"wm density {density}")

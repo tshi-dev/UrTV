@@ -24,7 +24,7 @@ import java.util.Locale;
  *       [--es sunrise on|off] [--es prayerbar on|off] [--es wxmore on|off] [--es months default|levant] [--es verse day|3|10] [--es versekind both|verse|hadith] [--es seconds on|off] [--es backexit press|hold|three] [--es occasion on|off] [--es nightdim on|off] [--es taskspill on|off] [--es backsaver on|off] [--es genres Drama,Comedy] [--es langs English]
  *       [--es photos 30] [--es idle 10] [--es digits hindi|latin] [--es hijrioffset -2..2] [--es hijriline on|off] [--es clock24 on|off] [--es ramtier low|mid|normal|auto] [--es lite auto|on|off] [--es lang ar|en]
  *       [--es design info|clean|big|frame|dayline] [--es bar none|prayers|slot|weather] [--es barat bottom|clock] [--es wx auto|usual|clock|corner|off]
- *       [--es cardstyle current|dark1|glass1|dark3|glass3|boxes] [--es national auto|off] [--es scenepacks saudi,couch] [--es scenestay 10|20|60|300] [--es scenetime on|off] [--es sceneweather on|off] [--es background photos|scenes] [--es clock plain|glass] [--es appsstyle frame|zoom] [--es couch on|off]
+ *       [--es cardstyle current|dark1|glass1|dark3|glass3|boxes] [--es formstyle dots|boxes|boxes-letters] [--es national auto|off] [--es scenepacks saudi,couch] [--es scenestay 10|20|60|300] [--es scenetime on|off] [--es sceneweather on|off] [--es background photos|scenes] [--es clock plain|glass] [--es appsstyle frame|zoom] [--es couch on|off]
  *       [--es markets tasi,gold,btc] [--es mkstyle arrows|prices] [--es mkbar on|off] [--es clocksize large|medium|small] [--es stocks 2222,1120,AAPL] [--es stkchg pct|amount]
  *       [--es leagues 'Saudi-Arabian Pro League,NBA']
  *       [--es prayermethod jafari|gulf|auto]   («طريقة الحساب»: auto = the country's own, gulf = the Gulf method for any place, jafari = Shia Ithna-Ashari)
@@ -71,6 +71,7 @@ import java.util.Locale;
  * national = auto (as always from now: the quiet green look on National Day, 21-25 September, and Founding Day, 20-24 February) or off.
  * cardstyle = the look of the card beside the clock (Prefs.CARD_STYLES; current is the plain card).
  * sidecards = off|a|b: «كنبة»'s side cards (4.4 beta 4, off by default: Prefs.SIDE_CARDS_DEFAULT is the owner's pick).
+ * formstyle = «شكل آخر المباريات», a club's last five in the league's table (Prefs.FORM_STYLES; dots is the default).
  * cardsize = s|m|l, cardcorner = style|sharp|soft|round: «حجم البطاقات» and «زوايا البطاقات» (4.4 beta 4; m and style change nothing).
  * design = the screensaver's design (Prefs.SAVER_DESIGNS; info is the page as it always was); bar = a centred bar (none, prayers, slot: the left slot's
  * item, weather), barat = where it goes (bottom, clock: under the clock); wx = the weather's place (auto: as the design has it).
@@ -360,6 +361,12 @@ public class SaverReceiver extends BroadcastReceiver {
             return "error: surface is quick|cards|tray, a number from 30 to 100, and one of look glass graphite";
         String homeLayout = i.getStringExtra("homelayout");
         String preset = i.getStringExtra("preset");
+        // 4.4 «ابدأ بـ» and «أجزاء UrTV»: start KEY (Parts.STARTS), part ID:off|on
+        String start = i.getStringExtra("start"), part = i.getStringExtra("part");
+        if (start != null && Parts.start(start) == null) return "error: start is one of clean, full, couch, prayer, sport, kids, simple, same";
+        String[] partP = part == null ? null : part.split(":", -1);
+        if (partP != null && !(partP.length == 2 && Parts.known(partP[0]) && ("off".equals(partP[1]) || "on".equals(partP[1]))))
+            return "error: part is one of prayer, tilawah, matches, markets, weather, cards, saver, games, tasks, duas, then :off or :on";
         String lookback = i.getStringExtra("lookback");
         for (String k : new String[] {"lookpanelrow", "lookundo", "smoothlook"}) {   // 4.4 beta 2: the new look items' switches
             String v = i.getStringExtra(k);
@@ -422,6 +429,9 @@ public class SaverReceiver extends BroadcastReceiver {
         String cardStyle = i.getStringExtra("cardstyle");
         if (cardStyle != null && !isChoice(Prefs.CARD_STYLES, cardStyle))
             return "error: cardstyle is one of " + choices(Prefs.CARD_STYLES);
+        String formStyle = i.getStringExtra("formstyle");
+        if (formStyle != null && !isChoice(Prefs.FORM_STYLES, formStyle))
+            return "error: formstyle is one of " + choices(Prefs.FORM_STYLES);
         String cardSize = i.getStringExtra("cardsize"), cardCorner = i.getStringExtra("cardcorner");
         if (cardSize != null && !java.util.Arrays.asList(Prefs.CARD_SIZES).contains(cardSize)) return "error: cardsize is one of s, m, l";
         if (cardCorner != null && !java.util.Arrays.asList(Prefs.CARD_CORNERS).contains(cardCorner)) return "error: cardcorner is one of style, sharp, soft, round";
@@ -472,16 +482,19 @@ public class SaverReceiver extends BroadcastReceiver {
         if (cdName != null && cd == null) return "error: cdname goes with countdown DATE";
         if (cdName != null && cdName.length() > 40) return "error: cdname is at most 40 characters";
         String idle = i.getStringExtra("idle");
+        boolean gtv = Prefs.googleTv(c);   // 4.4 (R-474): Google TV ignores a delay under 6 minutes: raised to 6 (IdleFloor)
         if (idle != null) {
-            if (!Arrays.asList(Prefs.IDLE_MINUTES).contains(idle))
-                return "error: idle is one of " + Prefs.join(Arrays.asList(Prefs.IDLE_MINUTES), " ");
+            if (!Arrays.asList(Prefs.idleMinutes(c)).contains(idle))
+                return "error: idle is one of " + Prefs.join(Arrays.asList(Prefs.idleMinutes(c)), " ");
+            idle = IdleFloor.clamp(idle, gtv);
             if (!Prefs.canWriteSettings(c))
                 return "error: idle not allowed: this app may not change system settings on this TV"
                     + " (the TV's own screensaver settings can, or the shell: settings put system screen_off_timeout)";
         }
         String idleKept = i.getStringExtra("idlekept");   // R-400: saver.sh set the delay from the shell; only kept here, to put back at boot
-        if (idleKept != null && !Arrays.asList(Prefs.IDLE_MINUTES).contains(idleKept))
-            return "error: idlekept is one of " + Prefs.join(Arrays.asList(Prefs.IDLE_MINUTES), " ");
+        if (idleKept != null && !Arrays.asList(Prefs.idleMinutes(c)).contains(idleKept))
+            return "error: idlekept is one of " + Prefs.join(Arrays.asList(Prefs.idleMinutes(c)), " ");
+        if (idleKept != null) idleKept = IdleFloor.clamp(idleKept, gtv);
         List<String> genres = codes(i.getStringExtra("genres"), Prefs.GENRES);
         List<String> langs = codes(i.getStringExtra("langs"), Prefs.LANGS);
         if (genres != null && genres.contains(null)) return "error: genres are " + names(Prefs.GENRES);
@@ -553,6 +566,8 @@ public class SaverReceiver extends BroadcastReceiver {
         if (i.getStringExtra("lookundo") != null) p.setUiUndo("on".equals(i.getStringExtra("lookundo")));
         if (i.getStringExtra("smoothlook") != null) p.setUiSmooth("on".equals(i.getStringExtra("smoothlook")));
         if ("restore".equals(i.getStringExtra("lookback"))) p.restorePreviousLook();   // 4.5 «رجّع الشكل السابق» (optimize/saver.sh lookback)
+        if (start != null) p.applyStart(start);   // a start sets a look and the parts; a row given beside it then changes only that row
+        if (partP != null) p.setPartOff(partP[0], "off".equals(partP[1]));   // the home is told after the flush, below
         if (preset != null) p.setPreset(preset);   // «أشكال جاهزة» before any one row given beside it (that row then makes it «مخصّص»)
         if (couch != null) p.setCouch("on".equals(couch));   // «شكل كنبة» first (it keeps or puts back the four), then any one choice given beside it
         if (homeLayout != null) p.setHomeLayout(homeLayout);
@@ -609,6 +624,7 @@ public class SaverReceiver extends BroadcastReceiver {
         if (lang != null) p.setLang(lang);
         if (national != null) p.setNational(national);
         if (cardStyle != null) p.setCardStyle(cardStyle);
+        if (formStyle != null) p.setFormStyle(formStyle);
         if (cardSize != null) p.setCardSize(cardSize);
         if (cardCorner != null) p.setCardCorner(cardCorner);
         if (sideCards != null) p.setSideCards(sideCards);
@@ -804,8 +820,9 @@ public class SaverReceiver extends BroadcastReceiver {
             + "\nlite: " + p.lite() + " (light now: " + (Prefs.lowRam(c) ? "yes" : "no") + ")"
             + "\nlang: " + p.lang()
             + "\nnational: " + p.national()
+            + "\ncardstyle: " + p.cardStyle() + "\nformstyle: " + p.formStyle()
             + "\ncardstyle: " + p.cardStyle()
-            + "\ncardsize: " + p.cardSize() + "\ncardcorner: " + p.cardCorner() + "\nsidecards: " + p.sideCards()
+            + "\ncardsize: " + p.cardSize() + "\ncardcorner: " + p.cardCorner() + "\nsidecards: " + p.sideCards() + "\nparts off: " + (p.partsOff().isEmpty() ? "none" : p.partsOff()) + "\nstart: " + (p.startSeen() ? (p.start().isEmpty() ? "same" : p.start()) : "not asked yet")
             + "\ndesign: " + p.design() + "\nbar: " + p.bar() + "\nbarat: " + p.barAt() + "\nwx: " + p.wxAt()
             + "\nmarkets: " + (p.marketsOn() ? "" : "off ") + Prefs.join(p.markets(), ",") + "\nclocksize: " + p.clockSize() + "\nmkstyle: " + p.mkStyle()
             + "\nstocks: " + Prefs.join(p.stocks(), ",") + "\nstkchg: " + p.stkChg()

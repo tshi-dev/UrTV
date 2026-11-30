@@ -27,7 +27,7 @@ check("BootReceiver puts the delay back at a real boot only, off the main thread
 ba = keep.split("static boolean bootAction(String action) {")[1].split("\n    }\n")[0] if keep else ""
 check("not at LOCKED_BOOT (the kept file opens later) nor at an update", "BOOT_COMPLETED" in ba and "LOCKED" not in ba and "REPLACED" not in ba)
 at = keep.split("static void atBoot(Context c) {")[1].split("\n    }\n")[0] if keep else ""
-check("at boot: the rule first, then our own write where we may, then the home's adb link", "IdleRule.reapplyMs(kept(c), Prefs.idleMs(c), Prefs.IDLE_MINUTES)" in at
+check("at boot: the rule first, then our own write where we may, then the home's adb link", "IdleRule.reapplyMs(IdleFloor.clamp(kept(c), Prefs.googleTv(c)), Prefs.idleMs(c), offered)" in at and "String[] offered = Prefs.idleMinutes(c);" in at
       and at.index("reapplyMs") < at.index("canWriteSettings") < at.index("NowPlayingBridge.setIdle("))
 logs = [l for l in at.splitlines() if "Log.i(" in l]
 check("the boot log has fixed words only (no value joined in)", len(logs) == 3 and not any(" + " in l.split("Log.i(")[1] for l in logs), logs)

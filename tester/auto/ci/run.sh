@@ -30,12 +30,20 @@ adb shell cmd package set-home-activity sa.urtv.home/.MainActivity || echo "(the
 echo "home resolves to: $(adb shell cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN | tr -d '\r' | tail -n 1)" | tee -a "$OUT/device.txt"
 
 # a city, so the home has its clock, prayers and weather (and the round has a city to box on the shots)
+bash optimize/saver.sh start same || echo "(«ابدأ بـ» could not be answered)"   # 4.4: before the home's first start, or the chooser stands over the round
 python3 -I optimize/tv.py "am start -W -n sa.urtv.home/.MainActivity" > /dev/null
 sleep 15
 bash optimize/saver.sh city الرياض || echo "(the city could not be set)"
 
 # the network: no way to a station = radio is left out, and the report says so
-net=0; for try in 1 2 3 4 5; do adb shell "ping -c 1 -W 4 raw.githubusercontent.com" > /dev/null 2>&1 && { net=1; break; }; sleep 6; done   # (run 22: one lost ping left the whole radio step out: asked up to 5 times)
+net=0
+for try in 1 2 3 4 5 6; do
+  # the emulator's NAT often drops ICMP while TCP works (run 29 left radio out with the runner online): a ping, else a TCP connect to 443 (the host, then github.com)
+  adb shell "ping -c 1 -W 4 raw.githubusercontent.com" > /dev/null 2>&1 && { net=1; break; }
+  adb shell "toybox nc -z -w 4 raw.githubusercontent.com 443" > /dev/null 2>&1 && { net=1; break; }
+  adb shell "toybox nc -z -w 4 github.com 443" > /dev/null 2>&1 && { net=1; break; }
+  sleep 8
+done   # (run 22: one lost ping left the whole radio step out; run 29: the ping alone was not enough)
 if [ "$net" = 0 ]; then
   echo "the emulator has no network: radio is left out"
   SKIP="${SKIP:+$SKIP,}radio"

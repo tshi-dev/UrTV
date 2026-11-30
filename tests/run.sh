@@ -50,6 +50,7 @@ python3 tests/matches_today_test.py   # «بطاقة المباريات لليو
 python3 tests/scene_blank_test.py   # 4.4 beta 4: no scene draws: logged, and the wall photos instead of a black home
 python3 tests/scene_home_test.py   # 4.3.3 «المشاهد»: the scene rules per tier on a JVM, the Saudi pack's files and sizes, the Couch TV download checks, the wiring
 python3 tests/presets_test.py   # 4.4 «أشكال جاهزة»: six looks, the person's own values kept and put back, «مخصّص», the flags, saver.sh preset
+python3 tests/parts_test.py   # 4.4 «ابدأ بـ» and «أجزاء UrTV»: each part off goes everywhere, on comes back as it was
 python3 tests/saver_flush_test.py   # R-305: «saved» only after the settings file is written to the TV's storage (a lost write came back after a power cycle)
 python3 tests/settings_smooth_test.py   # 4.4 «smoother» settings: one section built per render, the side list opens on a rest, focus recolours only, 120 ms scale, live search
 
@@ -188,6 +189,7 @@ python3 tests/league_fixtures_test.py
 python3 tests/match_archive_test.py   # 4.3.1 the match archive: append-only, a corrected score, the live window, the backfill names
 python3 tests/sports_files_test.py   # 4.4 the sports cards' files: sports/<league>.json from the store, f1/next.json once a day
 python3 tests/honours_study_test.py   # 4.5 honours study: a season's champion from our archive only when sure (both legs of a final, never MLS's table leader)
+python3 tests/form_style_test.py   # 4.4 beta 5 «شكل آخر المباريات»: the row, SettingsHub, saver.sh formstyle, export/import, docs
 python3 tests/honours_test.py   # 4.5 honours: champions and top scorers from the archive, Wikidata and Wikipedia, weekly (docs/HONOURS-STUDY.md)
 python3 tests/kickoff_test.py   # 4.4 «تنبيه بداية المباراة»: the rules on a JVM (KickoffRun.java), the whistle, the defaults, the settings, saver.sh and dock.sh overlay
 python3 tests/overlay_offer_test.py   # 4.4 the add-on's «فوق تطبيق آخر» offered once on the first run (rule on a JVM, the bar, the once-flag, the changelog line)
@@ -222,6 +224,7 @@ python3 tests/updates_bell_test.py
 python3 tests/versions_test.py
 python3 tests/version_name_test.py
 python3 tests/home_tile_test.py
+python3 tests/icons_family_test.py   # 4.4 the family's icons: adaptive vectors and the flattened PNGs (docs/mockups/icons)
 python3 tests/back_saver_test.py
 python3 tests/back_saver_row_test.py
 python3 tests/channel_test.py
@@ -373,6 +376,8 @@ python3 tests/apps_look_test.py   # 4.4 «شكل التطبيقات»: بنرا�
 python3 tests/card_focus_grid_test.py   # 4.4 beta 4: the widget focus and the all-apps grid
 python3 tests/banner_fit_test.py   # 4.4 beta 4: a banner of another shape is shown whole on its tile
 python3 tests/tvos_home_test.py   # 4.4 beta 2 the full look «tvOS»: the preset, the layout only through it, the row above the bar, CardFit per slot, the weak TV
+python3 tests/saver_keep_test.py   # 4.4 (R-475): the screensaver keeper: put back once or said once, never against the person's choice
+python3 tests/idle_floor_test.py   # 4.4 (R-474): Google TV's 6-minute floor for the idle delay
 python3 tests/overlay_need_test.py   # 4.4 GitHub #42 (R-473): SYSTEM_ALERT_WINDOW declared, asked only on a TV that needs it
 python3 tests/team_cap_test.py   # 4.4 the owner (R-472): «حد الفرق» 40 by default, 80 or none after the warning; saver.sh teamcap
 python3 tests/side_new_setups_test.py   # 4.4 the owner (R-470): a fresh install opens the settings in «كنبة», an update never switches
@@ -446,6 +451,7 @@ python3 tests/settings_sections_test.py   # 4.3.2 «الإعدادات تكون 
 python3 tests/settings_findability_test.py   # 4.4 beta 4 (the owner, the findability review): one tree in every settings style, every audited row reachable within section ← row ← picker, the hidden features found by their words
 python3 tests/side_cards_test.py   # 4.4 beta 4: «كنبة»'s side cards (A, B) behind sidecards, off by default (the owner's pick)
 python3 tests/layout_bugs_44b4_test.py   # 4.4 beta 4: the known layout bugs a (a few apps, a snug bar), f (the iqama bar over the apps page), h («رملي»)
+python3 tests/audit_44_test.py   # 4.4 beta 4: the owner's standard («ما تخلي شيء مكرر ولا متكرر ولا صعب»), the one-pass audit's fixes (docs/ui/AUDIT-44.md)
 python3 tests/setup_row_test.py   # 4.3.1 «إعداد تلفزيوني» is a row of the settings (Home screen) that always opens the setup, even when UrTV is a
 python3 tests/step46_test.py   # The tester's step 46 findings (build 214, a real TCL), the ones that are pinned in the source: «تطبيقات مقترحة
 python3 tests/step47_test.py   # The tester's step 47 findings (build 222, a real TCL) that are pinned in the source: the update screen opened
@@ -498,6 +504,9 @@ python3 tests/games_data_test.py   # the games' data: the forms, the limits, the
 python3 tests/howto_test.py   # «طريقة اللعب»: the small «!» on a start screen and the panel behind it, the texts of the 19 games (rules on a plain JVM, the three places a text lives, the Android side by its source)
 python3 tests/games_kit_test.py   # the games' kit, the registry and the list, «خمس خانات» and «الكلمة المفقودة» (their rules on a plain JVM)
 python3 tests/games_fixes_test.py   # the tester's ten game bugs of build 629: the tile and setup words, «ابدأ», the Domino backs, the hex letters, «بدون كلام»'s cover, «ه» and the letter names, «خمّن الكلمة», the how-to, the room page, the setup rows
+python3 tests/games_flow_test.py   # the phone / no-phone flow: one mode row on the game's page, no phones filter, the room as one block, the way out to the remote
+python3 tests/glyph_centre_shots.py   # every letter in the middle of its tile: GlyphCentre on a JVM, the ink measuring on drawn images, the glyph views in the word game and «خمس خانات» (CI also measures real shots)
+python3 tests/remote_modes_test.py   # «اللعب بالريموت بس»: «نادوا الجواب» (4 games), «على الظهر», «واحد يكذب» by hands, «أقرب رقم» on paper: the rules on a JVM and the wiring by source
 python3 tests/domino_test.py   # «دومينو»: the rules and the computer players on a plain JVM, whole games from seeds (docs/DOMINO.md)
 #
 python3 tests/tvports_test.py   # BETA LG/Samsung packages: manifests, files, sizes (docs/LG-SAMSUNG.md)
@@ -525,6 +534,8 @@ node tests/football_page.test.mjs   # the football home's widgets and «المب
 node tests/sports_cards.test.mjs   # 4.4 «الرياضة»: the sports cards (dist/sports.js) on the home, the couch row and the screensaver, the takeover, only the page's own build
 node tests/many_follows.test.mjs   # 4.4 40 clubs and 24 leagues in the page: the extra ones asked every 2nd load, files 4 at a time, the bar built once a minute, the warning's two OKs, «فرقي» at 720p
 node tests/sports_hist.test.mjs   # 4.4 the league page's table from the archive first (TheSportsDB's after it, a plain line when neither), the club page's all-time meetings
+node tests/club_page.test.mjs   # 4.4 beta 5 the club page (mockup 6): tabs, its place and latest title, the last five as tiles, the next game, the table round it; nothing the files do not say
+node tests/league_table.test.mjs   # 4.4 beta 5 the league's full table (phase a): movement, zones, form styles, focused mode, live toggle, sizes at 720p and 540p
 node tests/honours.test.mjs   # 4.5 the league page's seasons, «الأبطال», «الهدّافون» with their source, the club page's titles (docs/HONOURS-STUDY.md)
 node tests/sport_tops.test.mjs   # «رياضي»: SPORTS.tops(n), the top of every followed league from the files the TV has, never invented
 node tests/matches_archive.test.mjs   # «المباريات» with the match archive (data-archive): every followed team, yesterday's results, a club, a league, the chooser
@@ -549,6 +560,7 @@ python3 tests/saver_kids_keep_test.py   # 4.4 review: the kids copy keeps its la
 #
 python3 tests/keep_settle_test.py   # R-380 protected features stay on across the restarts (keep.sh marks settle.sh, keep once more after the last restart)
 python3 tests/doctor_offer_test.py
+python3 tests/boot_goasync_test.py
 # 4.4 the PC-side setup fixes (R-363 to R-380): one test per fix
 python3 tests/share_decode_test.py   # R-363 share.py reads the TV as UTF-8 (Windows)
 python3 tests/sigpipe_test.py   # R-364 no exit 141 from an early reader in a pipefail pipeline
@@ -566,6 +578,11 @@ python3 tests/old_android_test.py   # R-376 Android older than 8 stops at the pr
 python3 tests/find_team_alias_test.py   # R-377 club nicknames and abbreviations
 python3 tests/dock_order_test.py   # R-378 the favourites: the first on the right
 python3 tests/tvs_doc_test.py   # R-379 TVs with no ADB in their menus
+python3 tests/all_apps_home_test.py
+python3 tests/boot_aware_test.py
+python3 tests/boot_recheck_test.py
+python3 tests/long_press_test.py
+python3 tests/receiver_heal_test.py
 # «regressions» (docs/dev/REGRESSIONS.md): the gate's own tests, and any guard of the register this file does not run by name above
 python3 tests/regressions/run.py --rest
 python3 tests/home_caller_test.py   # R-412: each HOME start of our home logs the kind of app that asked (diagnosis for a TCL A11 settings option)

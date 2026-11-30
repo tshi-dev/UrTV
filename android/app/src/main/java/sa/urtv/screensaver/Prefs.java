@@ -84,6 +84,8 @@ final class Prefs {
     // look of the card beside the clock (sent to the page as #cardstyle=; current is the plain card it always had)
     static final String[][] CARD_STYLES = {{"current", "الحالية"}, {"dark1", "داكنة"}, {"glass1", "زجاجية"},
         {"dark3", "داكنة بإطار"}, {"glass3", "زجاجية بإطار"}, {"boxes", "مربعات"}, {"classic", "الشكل السابق"}};
+    // 4.4 beta 5 «شكل آخر المباريات»: how a club's last five show in the league's table and on its page (sent as #formstyle=; dots, the default, is not sent)
+    static final String[][] FORM_STYLES = {{"dots", "نقاط"}, {"boxes", "مربعات"}, {"boxes-letters", "مربعات بحروف"}};
 
     // markets at the top left (sent to the page as #markets=, up to MAX_MARKETS, in this order of choice; tasi,spx,btc is what it always showed)
     static final String[][] MARKETS = {
@@ -124,6 +126,7 @@ final class Prefs {
      * there it is noted (overlayHad), so a grant lost later is known, and the request may open by itself again once.
      */
     boolean overlayNeeded() {
+        if (!OverlayNeed.ENABLED) return false;   // review F134: dormant in 4.4 (the permission is not declared)
         boolean can = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(ctx);
         if (can) {
             if (!sp.getBoolean("overlayHad", false) || sp.getBoolean("overlayAsked", false) || sp.getInt("overlayQuick", 0) != 0)
@@ -141,14 +144,17 @@ final class Prefs {
     void setOverlayAsked() { sp.edit().putBoolean("overlayAsked", true).apply(); }
     /** a Google TV build (its home, launcherx, is on the TV); asked once per process (a settings redraw reads it) */
     private static Boolean googleTvKnown;
-    private boolean googleTv() {
+    private boolean googleTv() { return googleTv(ctx); }
+    static boolean googleTv(Context c) {
         Boolean g = googleTvKnown;
         if (g == null) {
-            try { ctx.getPackageManager().getPackageInfo("com.google.android.apps.tv.launcherx", 0); g = true; } catch (Exception e) { g = false; }
+            try { c.getPackageManager().getPackageInfo("com.google.android.apps.tv.launcherx", 0); g = true; } catch (Exception e) { g = false; }
             googleTvKnown = g;
         }
         return g;
     }
+    /** the idle minutes this TV offers (IdleFloor: 6 added on a Google TV, R-474) */
+    static String[] idleMinutes(Context c) { return IdleFloor.offered(IDLE_MINUTES, googleTv(c)); }
 
     /** The TV's idle delay in ms; readable without any permission. -1 when the TV does not say. */
     static long idleMs(Context c) {
@@ -573,6 +579,9 @@ final class Prefs {
     }
 
     String cardStyle() { return sp.getString("cardStyle", "current"); }
+    String formStyle() { String v = sp.getString("formStyle", "dots"); for (String[] f : FORM_STYLES) if (f[0].equals(v)) return v; return "dots"; }
+    void setFormStyle(String v) { sp.edit().putString("formStyle", v).apply(); }
+    static String formStyleLabel(String v) { for (String[] f : FORM_STYLES) if (f[0].equals(v)) return f[1]; return FORM_STYLES[0][1]; }
     void setCardStyle(String v) { sp.edit().putString("cardStyle", v).apply(); }
 
     // 4.4 beta 4 (the owner, the findability review: «شكل البطاقات»): the cards' size, one step either way, and their corners; the defaults change
@@ -587,8 +596,34 @@ final class Prefs {
      * hours' weather) or "b" (and the followed club's next match). SIDE_CARDS_DEFAULT is the owner's pick: changing this one word turns it on for every TV
      * that never chose; one chosen with saver.sh sidecards stays. The home reads it from the page's fragment (#sidecards=), SideCards.
      */
-    static final String SIDE_CARDS_DEFAULT = "off";
+    static final String SIDE_CARDS_DEFAULT = "b";   // the owner (November 2026): B, the three cards, is «كنبة»'s default
     static final String[] SIDE_CARDS = {"off", "a", "b"};
+    /** 4.4 «أجزاء UrTV» (Parts): the parts that are off, "" = all on (the default: an update changes nothing) */
+    String partsOff() { return Parts.clean(sp.getString("partsOff", "")); }
+    boolean partOff(String id) { return Parts.off(partsOff(), id); }
+    /** one part off or on; its own settings are never touched, so on brings it back as it was */
+    void setPartOff(String id, boolean off) { sp.edit().putString("partsOff", Parts.with(partsOff(), id, off)).apply(); }
+    void setPartsOff(String list) { sp.edit().putString("partsOff", Parts.clean(list)).apply(); }
+    /** «ابدأ بـ» was answered (or skipped with «خلّه مثل ما هو»): it never shows by itself again, it stays in «الشكل ← ابدأ من جديد» */
+    boolean startSeen() { return sp.getBoolean("startSeen", false); }
+    void setStartSeen() { sp.edit().putBoolean("startSeen", true).apply(); }
+    /** the start chosen last ("" before any, or after «خلّه مثل ما هو» on a TV that had its own) */
+    String start() { return sp.getString("start", ""); }
+    /**
+     * «ابدأ بـ»: the start's look (Prefs.setPreset, which keeps the person's own values once for «شكلك المعتاد») and its parts; «same» changes
+     * nothing. The city, the teams, the locks and every part's own settings are never touched.
+     */
+    void applyStart(String key) {
+        String[] st = Parts.start(key);
+        if (st == null) return;
+        setStartSeen();
+        if (st[4] == null) return;   // «خلّه مثل ما هو»
+        if (!st[3].isEmpty()) setPreset(st[3]);
+        // «بسيط»: the owner's «never fewer than five apps» holds by itself: the apps bar's smallest choice is five (FAV_BARS)
+        sp.edit().putString("partsOff", Parts.clean(st[4])).putString("start", key).apply();
+        lookChanged();
+    }
+
     String sideCards() { String v = sp.getString("sideCards", SIDE_CARDS_DEFAULT); return java.util.Arrays.asList(SIDE_CARDS).contains(v) ? v : "off"; }
     void setSideCards(String v) { if (java.util.Arrays.asList(SIDE_CARDS).contains(v)) sp.edit().putString("sideCards", v).apply(); }
 
@@ -989,8 +1024,12 @@ final class Prefs {
             + (backSaver() ? "&backsaver=1" : "") + (backTwice() ? "&backtwice=1" : "")
             + (fbHideDone() ? "&fbhide=1" : "") + (kickoff() ? "" : "&ko=0") + (kickoffGoal() ? "&kogoal=1" : "") + (kickoffEnd() ? "&koend=1" : "") + (dateNum() ? "&datenum=1" : "") + (searchPill() ? "&searchpill=1" : "")   // the football home without the games that ended
             + "&cardstyle=" + cardStyle()
+            + ("dots".equals(formStyle()) ? "" : "&formstyle=" + formStyle())
             + ("m".equals(cardSize()) ? "" : "&csize=" + cardSize()) + ("style".equals(cardCorner()) ? "" : "&ccorner=" + cardCorner())
             + ("off".equals(sideCards()) ? "" : "&sidecards=" + sideCards())
+            + (tasksPill() && partOff(Parts.TASKS) ? "&taskspill=0" : "")   // the tasks part off hides the button too
+            + (partsOff().isEmpty() ? "" : "&off=" + partsOff())   // 4.4 «أجزاء UrTV»: the pages leave out what is off (only when one is)
+            + (startSeen() ? "" : "&ask=1")   // 4.4 «ابدأ بـ» not answered yet: the home opens it once
             + "&design=" + design() + "&bar=" + bar() + "&barat=" + barAt() + "&wx=" + wxAt()
             + "&adhanbar=" + (adhanBar() ? "1" : "0") + (adhanLead() == 15 ? "&adhanlead=15" : "")
             + "&yearstrip=" + (yearStrip() ? "1" : "0")

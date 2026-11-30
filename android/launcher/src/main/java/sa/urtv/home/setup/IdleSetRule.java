@@ -13,6 +13,8 @@ final class IdleSetRule {
     private IdleSetRule() { }
 
     static final String[] MINUTES = {"1", "2", "5", "10", "15", "30"};
+    /** 4.4 (R-474): Google TV ignores a delay under 6 minutes, so the screensaver offers 6 there (IdleFloor) */
+    static final String GTV_FLOOR = "6";
 
     /** what the TV keeps now, read first: two lines (the TV's own timer, or null; the screensaver's switch) */
     static final String PROBE = "settings get secure screensaver_timeout; settings get secure screensaver_enabled";
@@ -21,6 +23,7 @@ final class IdleSetRule {
     static long ms(String minutes) {
         if (minutes == null) return -1;
         for (String m : MINUTES) if (m.equals(minutes.trim())) return Long.parseLong(m) * 60000L;
+        if (GTV_FLOOR.equals(minutes.trim())) return 6 * 60000L;   // 4.4 (R-474): the screensaver sends 6 on a Google TV (its least delay, IdleFloor)
         return -1;
     }
 

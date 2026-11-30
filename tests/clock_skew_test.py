@@ -24,7 +24,7 @@ dream = (APP / "ScreenDream.java").read_text(encoding="utf-8")
 check("ClockCheck: plain http to the host the apps use (https cannot tell a clock a year off), through Net, its «date» header", 'URL = "http://raw.githubusercontent.com/"' in cc
       and "Net.get(URL, null," in cc and 'r.headers.get("date")' in cc and "ClockSkew.judge(System.currentTimeMillis()" in cc)
 check("ClockCheck: at most once a day, also across processes (the last answer's time in the app's prefs), on a thread; no network: asked again at the next start",
-      "EVERY_MS = 24 * 3600_000L" in cc and "wall - last < EVERY_MS" in cc and "sp.edit().putLong(AT, System.currentTimeMillis())" in cc and "new Thread(" in cc and "askedAt = 0;" in cc)
+      "EVERY_MS = 24 * 3600_000L" in cc and "wall - last < every" in cc and "WHEN_OFF_MS = 3600_000L" in cc and "state == 1 ? WHEN_OFF_MS : EVERY_MS" in cc and "sp.edit().putLong(AT, System.currentTimeMillis())" in cc and "new Thread(" in cc and "askedAt = 0;" in cc)
 check("ClockCheck sends nothing of the TV: no extra header (Net's generic agent only)", "Net.get(URL, null," in cc)
 check("the dream starts the check", "ClockCheck.start(this);" in dream)
 check("the bridge gives the page \"1\", \"0\" or \"\"", "@JavascriptInterface\n    public String clockOff()" in br and 'return s < 0 ? "" : String.valueOf(s);' in br)

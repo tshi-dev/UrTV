@@ -9,6 +9,33 @@
 
 Looks and ideas the owner chose to do later. Each says what it is, where its mockups are, and what it needs.
 
+## 4.5: repeats the 4.4 rc pass found (docs/ui/SIMPLE.md, «ما تخلي شيء مكرر»; auto round 29, 30 Nov 2026)
+
+- **The scope words:** «كل التلفزيون» ends the line of most settings rows (6 of 9 in «الصلاة والأذان»). Say it once per section, and on a row
+  only where it differs (the owner's S1 rule, made shorter).
+- **The games' tags:** «ريموت أو جوالات» is on 7 of 8 tiles. Tag only the exceptions («جوالات», «ريموت»).
+- **The same icon on every row:** in «كنبة» and «tvOS», each row of «الشكل» has the eye icon. Give each row its own or none.
+- **The games and the TV's font size:** the game screens are sized in design pixels, so a person with large text gets none there.
+
+## From the launcher research (docs/research/LAUNCHERS-GITHUB.md, 28 Nov 2026)
+
+4.4 took ideas 3 to 7 as fixes (R-500..R-504). Ideas, never copied code: GPL sources give ideas only; MIT/Apache code used later keeps its attribution.
+
+**4.5: the «tvOS» ideas (the owner: «the tvOS thing in 4.5»).** The research has no section on tvOS-Launcher (techgenius1, Apache-2.0) yet, only
+its row in the table; read its source first. Candidates that make the home simpler or smoother, each small:
+- Focus motion: one short ease on the focused tile's scale and shadow (Motion's 200 ms curve), the same in every row. Rows keep the fill, tiles keep scale + shadow.
+- Scaling with no parallax and no tilt: the focused tile grows, nothing else moves (lighter on 1-1.5 GB TVs).
+- A «top shelf»: the focused favourite's own content (its TV provider rows) above the dock, only where the app gives rows; nothing when it gives none.
+- Its button mapper and local-ADB self-setup: compare with ours (RemoteButtons, the setup's own adb) before adding anything.
+
+**5.0: a per-model app-key table** (idea 7's `hold:` / `scan:` / `input:` entries, idea 10's per-model profile). Today the remotes' app buttons are a
+table in code (RemoteButtons: thirteen TVs, their keycodes and buttons, with tests). Moving it into one data file read with devices.json means a new
+reader in the home and the add-on, a schema, migration of the R-405/R-406 Xiaomi and TCL rules, and new tests for each model: larger than a 4.4 fix.
+With it: a long-press action per button (`hold:`), a scancode for keys with no keycode (`scan:`, as SCAN_STAR), an HDMI input as a target (`input:`),
+and the homedoctor winners per model (angle, boot delay, key filter yes or no).
+
+**5.0: the baseline profile** (idea 8): `profileinstaller` and a profile generated in CI; not a config-only change.
+
 ## Themes: done in 3.148
 
 The three looks below are now «المظهر ← الشكل» (GlassStyle.GRAPHITE_*, NAVY_*, CLEAN_LIGHT; tests/glass_test.py checks each over

@@ -32,7 +32,7 @@ check("the hub lines never say «تبدأ بعد أبداً»", "تبدأ بعد
 pick = act.split("private void pickIdle() {")[1].split("\n    }\n")[0]
 st = act.split("private void setIdle(final String minutes) {")[1].split("\n    static final String IDLE_NO_LINK")[0]
 check("«تغيير» no longer opens the maker's settings (they have no screensaver timer)", "openDreamSettings" not in pick and "openDreamSettings" not in st)
-check("the list always opens; the choice goes to setIdle", "setIdle(Prefs.IDLE_MINUTES[i]);" in pick and "canWriteSettings" not in pick)
+check("the list always opens; the choice goes to setIdle", "setIdle(offered[i]);" in pick and "final String[] offered = Prefs.idleMinutes(this);" in pick and "canWriteSettings" not in pick)
 check("our own write first where it may, then the home's adb link off the UI thread, then the one line",
       st.index("Prefs.canWriteSettings(this)") < st.index("new Thread(") < st.index("NowPlayingBridge.setIdle(") < st.index("IDLE_NO_LINK"))
 check("the bridge asks the home's provider, no_link when it could not", '"set_idle", minutes, null' in bridge and 'return "no_link"; }' in bridge)

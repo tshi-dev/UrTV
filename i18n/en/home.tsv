@@ -301,6 +301,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 إيقاف التشغيل الآن	Stop now
 يتوقف بعد %1$s دقيقة	Stops in %1$s min
 يمين/يسار بين الأقسام، اختيار للفتح، رجوع للواجهة	Left/right: sections, OK: open, Back: home
+اختيار يشغّل السورة، رجوع للقرّاء	OK: play the surah, Back: the reciters
 اختيار: تشغيل/إيقاف، يمين/يسار: ١٠ ثوانٍ، أسفل مؤقت النوم، رجوع للقائمة	OK: play/pause, Left/right: 10 seconds, Down: sleep timer, Back: list
 اختيار: إيقاف/تشغيل، أسفل مؤقت النوم، رجوع للقائمة	OK: stop/play, Down: sleep timer, Back: list
 رجوع	Back
@@ -681,7 +682,6 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 تلفزيونك	Your TV
 حدّث الآن	Update now
 العب مع العائلة	Play with the family
-الألعاب والمباريات والإعدادات	Games, matches and settings
 حدّث شاشة التوقف عشان تطلع الألعاب والمزايا الجديدة	Update the screensaver app to get the games and the new features
 حدّث الشاشة الرئيسية عشان تعمل مزايا شاشة التوقف الجديدة	Update the home app so the screensaver's new features work
 شكل اللوحة	Panel layout
@@ -987,6 +987,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 صوري ممتلئة: احذف بعضها أولاً	My photos is full: delete some first
 ما قدرنا نضيف هذه الصورة	We could not add this photo
 التلفزيون رجّع زر الرئيسية لشاشته الأصلية. ترجّعه لتلفزيونك من الإعدادات ← «إعداد تلفزيوني».	The TV gave the Home button back to its own home. Set UrTV as home again in Settings → “Your TV setup”.
+التلفزيون رجّع شاشة التوقف لشاشته، ترجّعها من إعداداته	The TV put its own screensaver back; choose ours again in its settings
 ثبّته	Install it
 ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني	Help us improve UrTV: install the TV check, free
 افتح Downloader واكتب الرمز	Open Downloader and enter the code

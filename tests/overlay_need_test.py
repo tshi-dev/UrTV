@@ -37,7 +37,8 @@ if shutil.which("javac") and shutil.which("java"):
 else:
     print("SKIP the JVM part: no javac here")
 man = re.sub(r"<!--.*?-->", "", read(ROOT / "android/app/src/main/AndroidManifest.xml"), flags=re.S)
-check("the screensaver app declares SYSTEM_ALERT_WINDOW (a grant survives a reboot), once", man.count('<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />') == 1)
+check("review F134 (R9): the screensaver app does NOT declare SYSTEM_ALERT_WINDOW (Play Protect blocked 4.3.4 for exactly this, R-274); #42 is 4.5, behind a Play Protect scan of the signed APK", "SYSTEM_ALERT_WINDOW" not in man)
+check("review F134: the detection stays dormant: OverlayNeed.ENABLED is false and Prefs.overlayNeeded answers false first", "static final boolean ENABLED = false;" in read(APP / "OverlayNeed.java") and "if (!OverlayNeed.ENABLED) return false;" in read(APP / "Prefs.java"))
 home = re.sub(r"<!--.*?-->", "", read(ROOT / "android/launcher/src/main/AndroidManifest.xml"), flags=re.S)
 check("the home still has none (Play Protect, R-274)", "SYSTEM_ALERT_WINDOW" not in home)
 prefs, dream, boot, st = read(APP / "Prefs.java"), read(APP / "ScreenDream.java"), read(APP / "BootReceiver.java"), read(APP / "SettingsActivity.java")

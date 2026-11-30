@@ -482,6 +482,7 @@ public class MainActivity extends Activity {
         }
         Extras.refresh();   // 4.4 (QA-6): the add-on's state, asked on a thread (the screens read the kept answer)
         if (RoleNotice.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::roleNotice);   // 4.4 (R-401): a boot found the TV took Home back
+        if (sa.urtv.home.setup.SaverKeep.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::saverKeepNotice);   // 4.4 (R-475): the TV reset the screensaver
         checkOverlayOffer();   // 4.4: once, for whoever used «فوق تطبيق آخر» on 4.3.x (the settings and the add-on are asked on a thread)
         { final Context app = getApplicationContext(); clockReads.execute(() -> { notices.load(app); doctorFlag.load(app); DoctorOfferStore.keep(app, DoctorOfferRule.fromDoc(doctorFlag.value())); }); }   // 4.4 (QA-10): the notices file, off the UI thread
         sa.urtv.home.phone.PhoneUpdater.homeIsUp(getApplicationContext());   // an update cover waiting in front for this home closes now
@@ -492,6 +493,7 @@ public class MainActivity extends Activity {
         backExit.reset(); backGuarded = false;   // «الخروج من تلفزيونك»: a new visit, its count and its hint start again
         sa.urtv.home.tilawah.AdhanFront.home(true);   // «الأذان على شاشة التوقف فقط»: the adhan's alarm asks what is in front
         try { sa.urtv.home.tilawah.MusicService.keepForeground(this); } catch (RuntimeException ignored) { }   // 4.3.3 G1: a surah started from the background gets its foreground notice now
+        ReceiverHeal.onStart(this);   // R-501: our own boot receivers turned off by a TV's startup manager are put back (once per process, then 5 s and 15 s)
         A11yHeal.onStart(this);   // once per process: our accessibility service listed but not bound after an update (see A11yHeal)
         Parental.SESSION.clear();   // the home screen is in front again: an app opened with the PIN asks again next time
         if (control != null) control.forgetLast();   // «مركز التحكم» opens on its first tile again
@@ -982,7 +984,9 @@ public class MainActivity extends Activity {
             @Override public int headerBottom() {
                 View head = clockBlock == null ? null : (View) clockBlock.getParent();
                 if (head == null || head.getHeight() == 0) return bar(192);
-                return head.getTop() + Math.max(clockBlock.getBottom(), pillRow == null ? 0 : pillRow.getBottom()) + bar(24);
+                // the audit (H1, run auto-25: «بتوقيت الرياض» drawn over «مباريات اليوم»): the column's lowest drawn line, its moves counted
+                int column = clockBlock.getTop() + (clockBlock instanceof ViewGroup ? shownBottom((ViewGroup) clockBlock) : clockBlock.getHeight());
+                return head.getTop() + Math.max(column, pillRow == null ? 0 : pillRow.getBottom()) + bar(24);
             }
             @Override public boolean light() { return lightNow; }
             @Override public void focus(View target, String which, boolean has) {
@@ -1159,6 +1163,7 @@ public class MainActivity extends Activity {
         left.addView(weatherLine, sideLlp(-2, -2, dp(4), dp(1), 0, 0));
         weatherLine.addOnLayoutChangeListener((nv, n1, n2, n3, n4, n5, n6, n7, n8) -> keepNudgeClear());   // 4.4: the nudge strip keeps NUDGE_CLEAR_PX from it
         greetingLine = new Greeting(this, greeting, weatherLine, () -> resumed);
+        greetingLine.prayersShown(() -> homeCard != null && homeCard.prayerTimes());   // H5: no «الغروب» beside the prayer card's «المغرب»
 
         LinearLayout clockRow = new LinearLayout(this);
         clockRow.setGravity(Gravity.BOTTOM);
@@ -1603,6 +1608,7 @@ public class MainActivity extends Activity {
     private void updateNowPlaying() {
         if (nowCard == null) return;
         if (cleanShown) { nowCard.setVisibility(View.GONE); return; }   // «UrTV النظيف»
+        if (ConfigSnapshot.ui(this).partOff("tilawah")) { nowCard.setVisibility(View.GONE); return; }   // 4.4 «أجزاء UrTV»: تلاوة وأذان off
         NowPlaying.State s = NowPlaying.read(this);
         long now = System.currentTimeMillis();
         nowPausedSince = NowCardRule.pausedSince(s.show, s.playing, nowPausedSince, now);   // 4.4 beta 4: paused for 10 minutes, the card goes (the clock's tick looks again every minute)
@@ -4658,8 +4664,10 @@ public class MainActivity extends Activity {
         }
         String cal = zone == null ? "" : ClockZone.calendar(zone[1], zone[2]);
         boolean other = zone != null && ClockZone.showLine(ClockZone.differs(tvTz, tz, ms), cal);
+        boolean zoneWas = zoneLine.getVisibility() == View.VISIBLE;
         zoneLine.setVisibility(other ? View.VISIBLE : View.GONE);
         if (other) zoneLine.setText(ClockZone.label(zone[0], cal));
+        if (zoneWas != other && homeCard != null) handler.post(homeCard::fit);   // H1: the football widgets start under the zone line once it shows
         if (gregFormat == null) {
             gregFormat = new SimpleDateFormat("d MMMM y", new Locale("ar"));   // 4.3.3: with the year, as the screensaver's line
             try {
@@ -4697,11 +4705,15 @@ public class MainActivity extends Activity {
         applyTasksPill(cfg.tasksPillOn());
         Dock.followBackSaver(this, cfg.backSaver());   // «الرجوع يفتح شاشة التوقف» changed in the screensaver's settings: read at the next Back
         backTwice = cfg.backTwice();   // 4.4 beta 3 «رجوع مرتين يفتح شاشة التوقف»
+        saverPart(cfg.partOff("saver"));   // 4.4 «أجزاء UrTV»: the TV's own screensaver while ours is off
+        askStart(cfg);   // 4.4 «ابدأ بـ»: once, on a TV that has not answered it
         Dock.followKeyApps(this, cfg.keyApps);   // «أزرار الريموت» changed in the screensaver's settings: read at the next key (and told to the add-on)
         applyUpdateBell(cfg.updateBellOn);   // [updates bell]
         applyBarSize(cfg.favBar);   // «تطبيقات في الشريط»
         hiddenQuick.clear();
         for (String k : new String[] {"markets", "matches", "center", "phone", "inputs"}) if (cfg.pillHidden(k)) hiddenQuick.add(k);
+        if (cfg.partOff("markets")) hiddenQuick.add("markets");
+        if (cfg.partOff("matches")) hiddenQuick.add("matches");
         applyQuickPill(inputsPill, !hiddenQuick.contains("inputs"), tasksPill, tilawahPill, centerPill, marketsPill, matchesPill, searchPill, phonePill, updatePill);   // «زر المصادر» (4.4)
         applyQuickPill(marketsPill, !hiddenQuick.contains("markets"), matchesPill, phonePill, updatePill, tilawahPill);
         applyQuickPill(matchesPill, !hiddenQuick.contains("matches"), phonePill, updatePill, tilawahPill);
@@ -4718,7 +4730,7 @@ public class MainActivity extends Activity {
 
     /** Once a minute with the clock: the bar before the adhan shows in the last 10 minutes, and until the iqama. */
     private void updateAdhanBar(ConfigSnapshot cfg) {
-        String words = AdhanBar.text(this, cfg);
+        String words = cfg.partOff("prayer") ? null : AdhanBar.text(this, cfg);   // 4.4 «أجزاء UrTV»: no prayer part, no bar
         int was = adhanBar.getVisibility(), now = words == null ? View.GONE : View.VISIBLE;
         adhanBar.setVisibility(now);
         View f = getCurrentFocus();   // the bar came (or went) while the apps page's first row is up: the page makes room under it (or takes it back)
@@ -5530,6 +5542,34 @@ public class MainActivity extends Activity {
 
     static final int GOLD = 0xFFD6AF6B;
     static final String SAVER_PKG = "sa.urtv.screensaver";
+
+    /** 4.4 «أجزاء UrTV»: «شاشة التوقف» off hands the TV back its own screensaver (on: ours again, only after our own hand-off); off the UI thread */
+    private Boolean saverPartWas;
+    private void saverPart(boolean off) {
+        Boolean was = saverPartWas;
+        saverPartWas = off;
+        if (was != null ? was == off : !off) return;   // nothing changed (and on, at the first read: nothing to do)
+        final Context app = getApplicationContext();
+        new Thread(() -> android.util.Log.i("UrTVParts", "screensaver part " + (off ? "off: " : "on: ") + sa.urtv.home.setup.SaverHandoff.apply(app, off)), "saver-part").start();
+    }
+
+    /**
+     * 4.4 «ابدأ بـ» (the owner): once on a TV that has not answered it, on the screensaver's own screen: a new TV with the focus on «نظيف», a TV
+     * that got 4.4 as an update as a welcome with the focus on «خلّه مثل ما هو». Never in kids mode or «UrTV النظيف», never twice in a run.
+     */
+    private boolean startAsked;
+    private void askStart(ConfigSnapshot cfg) {
+        if (startAsked || cfg.startSeen() || !resumed || cleanShown || Parental.state(this).kids) return;
+        startAsked = true;
+        boolean fresh;
+        try {
+            android.content.pm.PackageInfo i = getPackageManager().getPackageInfo(getPackageName(), 0);
+            fresh = i.firstInstallTime == i.lastUpdateTime;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) { fresh = false; }
+        // it changes the TV's settings, so it is behind the same family lock as the screensaver's settings (with no lock it just opens)
+        launchGuarded(ParentalPolicy.PILL_SAVER_SETTINGS,
+                new Intent().setClassName(SAVER_PKG, SAVER_PKG + ".StartActivity").putExtra("welcome", !fresh), "ابدأ من جديد");
+    }
     private final Map<String, Typeface> fonts = new HashMap<>();
 
     /** Thmanyah from assets/fonts; any old family name maps to the nearest weight. */
@@ -5547,6 +5587,14 @@ public class MainActivity extends Activity {
         if (text == null || !resumed || isDestroyed() || isFinishing()) return;
         if (NowPlaying.adhanLive() || KickoffOverlay.showing() || LiteAutoStore.pending() != null) return;
         if (HomeNotice.show(homeRoot, text, font("regular"), Ram.low(this))) RoleNotice.shown();
+    }
+
+    /** 4.4 (R-475): the TV reset the screensaver the person chose and we may not put it back: said once, as roleNotice */
+    private void saverKeepNotice() {
+        String text = sa.urtv.home.setup.SaverKeep.pending();
+        if (text == null || !resumed || isDestroyed() || isFinishing()) return;
+        if (NowPlaying.adhanLive() || KickoffOverlay.showing() || LiteAutoStore.pending() != null || RoleNotice.pending() != null) return;
+        if (HomeNotice.show(homeRoot, text, font("regular"), Ram.low(this))) sa.urtv.home.setup.SaverKeep.shown();
     }
 
     /** R-412: a HOME start of our home: the kind of app that asked for it (HomeCaller), one fixed-word line */

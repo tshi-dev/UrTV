@@ -50,6 +50,8 @@ check("saver.sh teamcap 40|80|0 (the warning said to the agent), the receiver ch
       'teamcap) case "${2:-}" in' in sh and "80|0) echo \"Many teams can slow the TV down" in sh and 'set1 teamcap "$2"' in sh
       and 'teamCap.matches("40|80|0")' in rec and "p.setTeamCap(Integer.parseInt(teamCap));" in rec and '"\\nteamcap: " + p.teamCap()' in rec)
 check("saver.sh teams: trimmed to the TV's limit (asked only past 40; an older app: 40)", "sed -n 's/^teamcap: *//p'" in sh and 'case "$cap" in 80|0) ;; *) cap=40 ;; esac' in sh)
+check("saver.sh teams: a list over the ceiling (42 on the default 40) is refused by the receiver, the page no longer cuts it",
+      'if (teams.size() > ceiling) return "error: at most " + ceiling + " teams' in rec and "int ceiling = FollowLimit.teamCeiling(teamCap != null ? Integer.parseInt(teamCap) : p.teamCap());" in rec)
 check("the page reads the whole list (the screensaver keeps the ceiling)", ".slice(0, 40)," not in read(ROOT / "src/template.html").split("teamIds:", 1)[1].split("sportsKey", 1)[0])
 docs = read(ROOT / "docs/SETTINGS.md")
 check("docs/SETTINGS.md has the row and the command", "saver.sh teamcap" in docs and "حد الفرق" in docs and "حد الفرق" in read(ROOT / "docs/SETTINGS-TREE.md"))

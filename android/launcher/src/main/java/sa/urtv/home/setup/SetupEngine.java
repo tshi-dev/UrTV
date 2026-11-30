@@ -340,6 +340,7 @@ final class SetupEngine {
         sh.run("settings put secure screensaver_default_component " + q(OURS_DREAM));
         String got = setting("secure", "screensaver_components");
         if (got == null || !got.contains(SAVER + "/")) return failed("التلفزيون لم يقبل شاشة التوقف؛ اخترها من إعدادات التلفزيون (شاشة التوقف). «تراجع» يرجع ما كان.");
+        store.put("saver-owned.txt", "1");   // 4.4 (R-475, SaverKeep.OWNED; written here as a name: the engine also runs on a plain JVM): our own hand-off: the keeper may put ours back if the TV resets it
         return done("فعّلنا شاشة التوقف.");
     }
 
@@ -1126,6 +1127,7 @@ final class SetupEngine {
                 if (enabled.equals("null")) sh.run("settings delete secure screensaver_enabled");
                 else if (enabled.matches("[01]")) sh.run("settings put secure screensaver_enabled " + enabled);
                 store.put("screensaver-before.txt", "");
+                store.put("saver-owned.txt", "");   // 4.4 (R-475, SaverKeep.OWNED): the TV's own screensaver again: the keeper lets it be
             }
         }
         // the appops: only what we changed, back to the mode it had

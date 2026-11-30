@@ -340,7 +340,7 @@ public class SettingsActivity extends Activity {
         final int wasIndex = had == null ? 0 : before.indexOf(had), scrollY = entering ? 0 : scroll.getScrollY();
         entering = false;
         groupCat = null;
-        hint.setText(Words.of("اختيار يفتح، ورجوع يرجّعك خطوة"));   // 4.3.3: no «•» between the words (the owner)
+        hint.setVisibility(View.GONE);   // the audit: «اختيار يفتح، ورجوع يرجّعك خطوة» on every screen, over the first row (the remote's keys say it)
         list.removeAllViews();
         if (classic) classicHead(tiles); else {
         sidePane();
@@ -363,8 +363,8 @@ public class SettingsActivity extends Activity {
             if (page != null) pageRows(); else searchRows();
             return;
         }
-        if (screen == null || on(SettingsHub.LANG))   // on the categories and on «اللغة والموقع» (the city)
-            if (prefs.cityNoteDue()) line(Location.note(Words.city(prefs.city())), look.accent, dp(14));   // still the install's Riyadh: say where to change it
+        // on the categories only: on «اللغة والموقع» the city's own row is right under it and said it twice (the audit, S14)
+        if (screen == null && prefs.cityNoteDue()) line(Location.note(Words.city(prefs.city())), look.accent, dp(14));   // still the install's Riyadh: say where to change it
         actions.clear();
 
         row("معاينة الشاشة", "شاهد الشاشة الآن", R.drawable.ic_play, new Runnable() { public void run() {
@@ -399,22 +399,25 @@ public class SettingsActivity extends Activity {
         row("الدوريات كاملة", leaguesLabel(), R.drawable.ic_trophy,
             new Runnable() { public void run() { startActivity(new Intent(SettingsActivity.this, LeaguesActivity.class)); } });   // 4.3.1 «اختر دورياتك»: one screen (the older dialogs below stay for saver.sh's sake)
         // «بطاقة المباريات لليوم فقط»: the «المباريات» card (beside the clock, on the home) shows only the games of the city's day; off by default
-        row("بطاقة المباريات لليوم فقط", prefs.matchesToday() ? "يعمل، مباريات اليوم فقط، كل مباراة في يومها" : "متوقف، أقرب مباريات الأسبوع", R.drawable.ic_trophy,
+        row("بطاقة المباريات لليوم فقط", prefs.matchesToday() ? "مفعّل، كل مباراة في يومها" : "متوقف، أقرب مباريات الأسبوع", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setMatchesToday(!prefs.matchesToday()); render(); } });
+        // 4.4 beta 5 «شكل آخر المباريات»: a club's last five in the league's table (the page of «المباريات»): dots, boxes, boxes with ف ت خ
+        row("شكل آخر المباريات", Prefs.formStyleLabel(prefs.formStyle()), R.drawable.ic_eye,
+            new Runnable() { public void run() { pickChoice("شكل آخر المباريات", Prefs.FORM_STYLES, prefs.formStyle(), v -> prefs.setFormStyle(v)); } });
 
         row("رياضات أخرى", labels(Prefs.EVENTS, prefs.list("events"), "بدون"), R.drawable.ic_trophy,
             new Runnable() { public void run() { pickMany("events", "رياضات أخرى", Prefs.EVENTS, "بدون اختيار = بدون"); } });
 
         // 4.4 «تنبيه بداية المباراة» (the home app plays the whistle and draws the notice; this app keeps the choices)
-        row("تنبيه بداية المباراة", prefs.kickoff() ? "يعمل لفرقك" : "متوقف", R.drawable.ic_trophy,
+        row("تنبيه بداية المباراة", prefs.kickoff() ? "مفعّل لفرقك" : "متوقف", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setKickoff(!prefs.kickoff()); render(); } });
-        row("صوت التنبيه", prefs.kickoffWhistle() ? "يعمل" : "متوقف", R.drawable.ic_trophy,
+        row("صوت التنبيه", prefs.kickoffWhistle() ? "مفعّل" : "متوقف", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setKickoffWhistle(!prefs.kickoffWhistle()); render(); } });
-        row("عند الهدف", prefs.kickoffGoal() ? "يعمل" : "متوقف", R.drawable.ic_trophy,
+        row("عند الهدف", prefs.kickoffGoal() ? "مفعّل" : "متوقف", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setKickoffGoal(!prefs.kickoffGoal()); render(); } });
-        row("صافرة النهاية", prefs.kickoffEnd() ? "يعمل" : "متوقف", R.drawable.ic_trophy,
+        row("صافرة النهاية", prefs.kickoffEnd() ? "مفعّل" : "متوقف", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setKickoffEnd(!prefs.kickoffEnd()); render(); } });
-        row("فوق تطبيق آخر", prefs.kickoffOver() ? (Boolean.FALSE.equals(extrasHere) ? "يعمل، لكنه يحتاج «إضافات تلفزيونك»" : extrasHere == null ? "يعمل" : "يعمل لو سمحت للإضافة بالظهور فوق التطبيقات") : "متوقف", R.drawable.ic_trophy,
+        row("فوق تطبيق آخر", prefs.kickoffOver() ? (Boolean.FALSE.equals(extrasHere) ? "مفعّل، لكنه يحتاج «إضافات تلفزيونك»" : extrasHere == null ? "مفعّل" : "مفعّل لو سمحت للإضافة بالظهور فوق التطبيقات") : "متوقف", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setKickoffOver(!prefs.kickoffOver()); render(); if (prefs.kickoffOver()) askOverlay(); } });
         row("جرّب التنبيه", "يظهر الآن بفريقين للتجربة", R.drawable.ic_trophy,
             new Runnable() { public void run() { KickoffTry.show(SettingsActivity.this, prefs.kickoffWhistle()); } });
@@ -431,22 +434,22 @@ public class SettingsActivity extends Activity {
         row("التاريخ الهجري", prefs.hijriShown() ? "مفعّل" : "متوقف", R.drawable.ic_language,
             new Runnable() { public void run() { prefs.setHijriShown(!prefs.hijriShown()); render(); } });
         // OK goes round: on with 10 minutes, on with 15 minutes (4.4 beta 4), off
-        row("تنبيه قبل الأذان", prefs.adhanBar() ? (prefs.adhanLead() == 15 ? "يعمل، شريط في أعلى الشاشة آخر ١٥ دقيقة، ثم حتى الإقامة" : "مفعّل، شريط أعلى الشاشة آخر ١٠ دقائق، ويبقى لين الإقامة") : "متوقف", R.drawable.ic_eye,
+        row("تنبيه قبل الأذان", prefs.adhanBar() ? (prefs.adhanLead() == 15 ? "مفعّل، آخر ١٥ دقيقة قبل الأذان" : "مفعّل، آخر ١٠ دقائق قبل الأذان") : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() {
                 if (!prefs.adhanBar()) { prefs.setAdhanLead(10); prefs.setAdhanBar(true); }
                 else if (prefs.adhanLead() == 10) prefs.setAdhanLead(15);
                 else prefs.setAdhanBar(false);
                 render(); } });
         // from PR #28 and the requests: each off until chosen, OK flips it
-        row("الشروق بعد الفجر", prefs.sunrise() ? "يعمل، بعد إقامة الفجر: كم باقي على الشروق، ثم نصف ساعة بعده" : "متوقف", R.drawable.ic_eye,
+        row("الشروق بعد الفجر", prefs.sunrise() ? "مفعّل، كم باقي على الشروق بعد الفجر" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setSunrise(!prefs.sunrise()); render(); } });
         row("شريط الوقت بين الصلاتين", prefs.prayerBar() ? "مفعّل، خط رفيع تحت الصلاة الجاية يمتلي لين يجي وقتها" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setPrayerBar(!prefs.prayerBar()); render(); } });
-        row("الرطوبة والرياح", prefs.wxMore() ? "يعمل، تحت المدينة أعلى اليسار" : "متوقف", R.drawable.ic_eye,
+        row("الرطوبة والرياح", prefs.wxMore() ? "مفعّل، تحت المدينة أعلى اليسار" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setWxMore(!prefs.wxMore()); render(); } });
         row("أسماء الأشهر الميلادية", Prefs.monthsLabel(prefs.months()), R.drawable.ic_language,
             new Runnable() { public void run() { prefs.setMonths("levant".equals(prefs.months()) ? "default" : "levant"); render(); } });
-        row("شريط السنة تحت الساعة", prefs.yearStrip() ? "يعمل، نقاط السنة تحت الساعة، واليوم يلمع" : "متوقف", R.drawable.ic_eye,
+        row("شريط السنة تحت الساعة", prefs.yearStrip() ? "مفعّل، نقاط السنة واليوم يلمع" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setYearStrip(!prefs.yearStrip()); render(); } });
         // «ألبوم صوري» (the card): how fast the photos change, and the date under each
         row("سرعة ألبوم صوري", "minute".equals(prefs.albumMode()) ? "كل دقيقة" : "ten".equals(prefs.albumMode()) ? "كل ١٠ ثوانٍ" : "كل ٤ ثوانٍ", R.drawable.ic_eye,
@@ -460,7 +463,7 @@ public class SettingsActivity extends Activity {
         row("حجم ألبوم صوري", "tall".equals(prefs.albumSize()) ? "طويل بضعف الارتفاع" : "عادي", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setAlbumSize("tall".equals(prefs.albumSize()) ? "normal" : "tall"); render(); } });
         // «توهّج لون التطبيق»: the wash behind the focused app on the home; off until the person turns it on
-        row("توهّج لون التطبيق", "on".equals(prefs.glowMode()) ? "مفعّل" : "light".equals(prefs.glowMode()) ? "خفيف" : "مطفأ", R.drawable.ic_eye,
+        row("توهّج لون التطبيق", "on".equals(prefs.glowMode()) ? "مفعّل" : "light".equals(prefs.glowMode()) ? "خفيف" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setGlowMode("off".equals(prefs.glowMode()) ? "light" : "light".equals(prefs.glowMode()) ? "on" : "off"); render(); } });
         // A14 «الوضع الخفيف»: auto (a weak TV: little memory or few cores) by default; on and off are the person's. Less motion, slower refresh, smaller photos, no blur
         final String liteLine = "auto".equals(prefs.lite()) ? liteLineSeen() : null;   // 4.4 beta 3: the home's own line when this TV's signs turned it on
@@ -470,9 +473,9 @@ public class SettingsActivity extends Activity {
         row("نص أوضح", prefs.clearText() ? "مفعّل الكلام الرمادي بلون النص الكامل" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setClearText(!prefs.clearText()); render(); } });
         // shown by default as always; OK hides it (and shows it again)
-        row("المناسبة القادمة", prefs.occasion() ? "ظاهرة، تحت في النص: كم باقي على رمضان والأعياد، والإفطار والإمساك في رمضان" : "مخفية، كم باقي على رمضان والأعياد", R.drawable.ic_eye,
+        row("المناسبة القادمة", prefs.occasion() ? "ظاهرة، كم باقي على رمضان والأعياد" : "مخفية، كم باقي على رمضان والأعياد", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setOccasion(!prefs.occasion()); render(); } });
-        row("تعتيم الليل", prefs.nightDim() ? "يعمل، تغمق الشاشة من ٩ مساءً، وأغمق من ١١ إلى ٥ الفجر، وترجع ٧ الصباح" : "متوقف، نفس الإضاءة طول الليل", R.drawable.ic_eye,
+        row("تعتيم الليل", prefs.nightDim() ? "مفعّل، من ٩ مساءً إلى ٧ الصباح" : "متوقف، نفس الإضاءة طول الليل", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setNightDim(!prefs.nightDim()); render(); } });
         row("المناسبات الوطنية", Prefs.nationalLabel(prefs.national()), R.drawable.ic_eye,
             new Runnable() { public void run() { pickNational(); } });
@@ -498,7 +501,7 @@ public class SettingsActivity extends Activity {
         row("فرق التاريخ الهجري", HIJRI_CHOICES[prefs.hijriOffset() + HijriOffset.MAX], R.drawable.ic_clock,
             new Runnable() { public void run() { pickHijri(); } });
         // «إظهار الثواني» (off by default): the seconds on the screensaver's clock, small beside the minutes
-        row("إظهار الثواني", prefs.seconds() ? "يعمل" : "متوقف", R.drawable.ic_eye,
+        row("إظهار الثواني", prefs.seconds() ? "مفعّل" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setSeconds(!prefs.seconds()); render(); } });
         row("الخانة اليسرى", Prefs.slotLabel(prefs.slot()), R.drawable.ic_eye,
             new Runnable() { public void run() { pickSlot(); } });
@@ -512,7 +515,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { openMarkets(); } });
 
         header("الأسواق (أعلى اليسار)");
-        row("شريط الأسواق", prefs.marketsOn() ? "يعمل" : "مخفي، يبقى طقس اليوم فقط", R.drawable.ic_eye,
+        row("شريط الأسواق", prefs.marketsOn() ? "مفعّل" : "مخفي، يبقى طقس اليوم فقط", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setMarketsOn(!prefs.marketsOn()); render(); sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(getPackageName())); } });   // 4.4 beta 4: a screensaver that is up takes it at once (ScreenDream, PagePush)
         row("الأسواق (" + arabicNum(prefs.markets().size()) + "/" + arabicNum(Prefs.MAX_MARKETS) + ")", marketsLabel(),
             R.drawable.ic_trophy, new Runnable() { public void run() { pickMarkets(); } });
@@ -576,6 +579,9 @@ public class SettingsActivity extends Activity {
         if (prefs.uiUndo() && prefs.hasPreviousLook()) row("رجّع الشكل السابق", prefs.previousLookName(), R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.restorePreviousLook(); render(); } });
         row("أشكال جاهزة", prefs.presetLabel(), R.drawable.ic_eye, new Runnable() { public void run() { pickPreset(); } });
+        // 4.4 «ابدأ بـ» and «أجزاء UrTV» (the owner, docs/mockups/start-presets/): the starts again, and each part on or off
+        row("ابدأ من جديد", startLabel(), R.drawable.ic_eye, new Runnable() { public void run() { startActivity(new Intent(SettingsActivity.this, StartActivity.class)); } });
+        row("أجزاء UrTV", partsLabel(), R.drawable.ic_eye, new Runnable() { public void run() { pickParts(); } });
         // 4.4 beta 2 «شكل شاشة الإعدادات» (the owner): the settings' own style, in both screens at the same place, so one can always go back
         row("شكل شاشة الإعدادات", Prefs.settingsStyleLabel(prefs.settingsStyle()), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("شكل شاشة الإعدادات", Prefs.SETTINGS_STYLE_NAMES, java.util.Arrays.asList(Prefs.SETTINGS_STYLES).indexOf(prefs.settingsStyle()), i -> {
@@ -621,7 +627,7 @@ public class SettingsActivity extends Activity {
         row("صفحات الأسهم والمباريات داكنة", prefs.pagesDark() ? "مفعّل، بالمظهر الداكن دائمًا" : "متوقف، تتبع مظهر الرئيسية", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setPagesDark(!prefs.pagesDark()); render(); } });
         // 4.4 beta 2 (the owner, «with a protective way»): the new look items, each its own switch, off by default and after an update
-        row("لوحة المظهر على الرئيسية", prefs.uiPanel() ? "مفعّلة، تشوف الشكل على الرئيسية قبل ما تختار" : "متوقفة", R.drawable.ic_eye,
+        row("لوحة المظهر على الرئيسية", prefs.uiPanel() ? "مفعّل، تشوف الشكل على الرئيسية قبل ما تختار" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setUiPanel(!prefs.uiPanel()); render(); } });
         row("زر رجّع الشكل السابق", prefs.uiUndo() ? "مفعّل، أول صف بعد تغيير الشكل" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setUiUndo(!prefs.uiUndo()); render(); } });
@@ -633,14 +639,14 @@ public class SettingsActivity extends Activity {
             row(HOME_CARD_NAMES[k], Prefs.panelLabel(prefs.homePanelAt(k), "بدون"), R.drawable.ic_eye,
                 new Runnable() { public void run() { pickPanel(place); } });
         }
-        row("التحية والطقس", prefs.greeting() ? "تعمل" : "متوقفة", R.drawable.ic_eye,
+        row("التحية والطقس", prefs.greeting() ? "مفعّل" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setGreeting(!prefs.greeting()); render(); } });
         // PR #45 «اسمك في التحية»: a name after the greeting, empty (the default) is the greeting alone
         row("اسمك في التحية", prefs.greetingName().isEmpty() ? "بدون اسم" : prefs.greetingName(), R.drawable.ic_eye,
             new Runnable() { public void run() { askGreetingName(); } });
         // the adhan's settings (on or off, the voice, the Fajr voice, short, any key stops it, the volume): the same screen as the player's adhan tab,
         // opened through the home (behind its family lock), so they are reachable with the «تلاوة وأذان» button hidden too
-        row("الأذان", "تشغيله وصوته وصوت الفجر والمختصر والإيقاف بأي زر والمستوى", R.drawable.ic_settings,
+        row("الأذان", "تشغيله، والصوت، والإيقاف بأي زر", R.drawable.ic_settings,
             new Runnable() { public void run() { openAdhanSettings(); } });
         // 4.4 beta 4: the sound and the screen of each of the five prayers apart (the home's screen, behind the same lock)
         row("الأذان لكل صلاة", prayersValue(), R.drawable.ic_settings,
@@ -722,7 +728,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { openDockEdit(); } });
         // first in «الجوال والتحديث» (TV6 row 21: a tester did not find it, and phone control stayed on). This app cannot see the home's
         // switch, so the line never says «متوقف»: the screen it opens shows the real state, with «إيقاف التحكم من الجوال» on it
-        row("الجوالات المسموح لها", "التحكم من الجوال: تشغيله وإيقافه وربط جوال، وفي الشاشة حالته الآن", R.drawable.ic_settings,
+        row("الجوالات المسموح لها", "ربط جوال والتحكم منه", R.drawable.ic_settings,
             new Runnable() { public void run() { openPhoneControl(); } });
         // «كل التطبيقات»: the home screen's «تعديل التطبيقات», or the order by name again (what is hidden stays hidden)
         row("ترتيب كل التطبيقات", "تحريكها وإخفاؤها وإرجاع المخفية، أو الرجوع للترتيب الأصلي", R.drawable.ic_star,
@@ -786,7 +792,7 @@ public class SettingsActivity extends Activity {
         // 4.4 beta 4 (the findability review: deleting a photo took ~41 presses, adding one was never said): «صوري والخلفيات» opens with them
         row("أضف صوري من الجوال", "من صفحة الجوال: «صوري»، تضيف وتحذف", R.drawable.ic_phone,
             new Runnable() { public void run() { openPhoneControl(); } });
-        row("احذف صورة", Own.count(this) == 0 ? "ما فيه صور بعد" : "اختر من صورك", R.drawable.ic_eye,
+        row("احذف صورة", Own.count(this) == 0 ? null : "اختر من صورك", R.drawable.ic_eye,
             new Runnable() { public void run() { if (Own.count(SettingsActivity.this) == 0) toast("ما فيه صور بعد: أضفها من الجوال"); else pickOwnToDelete(); } });
         row("صوري (" + arabicNum(Own.count(this)) + "/" + arabicNum(Own.max(this)) + ")", ownLabel(), R.drawable.ic_eye,
             new Runnable() { public void run() { pickOwn(); } });
@@ -799,7 +805,7 @@ public class SettingsActivity extends Activity {
             row("إذن شاشة التوقف", OverlayNeed.WHY, R.drawable.ic_screensaver, new Runnable() { public void run() { askSaverOverlay(); } });
 
         header("التطبيق");
-        View autoRow = row("التحديث التلقائي للصفحة", prefs.autoUpdate() ? "يعمل، عند بدء الشاشة، كل ٦ ساعات" : "متوقف", R.drawable.ic_sync, new Runnable() { public void run() {
+        View autoRow = row("التحديث التلقائي للصفحة", prefs.autoUpdate() ? "مفعّل، كل ٦ ساعات" : "متوقف", R.drawable.ic_sync, new Runnable() { public void run() {
             prefs.setAutoUpdate(!prefs.autoUpdate()); render(); } });
         // a switch that flips with one OK sat right under the «تحديث تلفزيوني» action (the tester flipped it by mistake): a clear gap of 32 above it
         if (autoRow != null && autoRow.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) ((android.view.ViewGroup.MarginLayoutParams) autoRow.getLayoutParams()).topMargin += dp(32);
@@ -807,7 +813,7 @@ public class SettingsActivity extends Activity {
         View last = row("تحديث صفحة شاشة التوقف", "ينزّل أحدث صفحة للشاشة فقط، لتحديث التطبيقين: «تحديث تلفزيوني» في نفس القسم", R.drawable.ic_sync, new Runnable() { public void run() { updateNow(); } });
         if (last.getParent() == list) { TextView ver = note(last, Updater.versionLines(this)); ver.setFocusable(true); ver.setClickable(true); ver.setOnClickListener(v -> versionTap()); }
         // «النسخ التجريبية» (4.3.3): the beta release first, off by default. Off again never downgrades: the newer build stays until the normal one reaches its number
-        row("النسخ التجريبية", prefs.betaOn() ? "تعمل، تجيك التحديثات قبل الكل بعد ما نجربها. ممكن يكون فيها أخطاء بسيطة" : "متوقفة، تجيك التحديثات قبل الكل بعد ما نجربها. ممكن يكون فيها أخطاء بسيطة", R.drawable.ic_sync, new Runnable() { public void run() { toggleBeta(); } });
+        row("النسخ التجريبية", prefs.betaOn() ? "مفعّل، تجيك التحديثات قبل الكل، وفيها أخطاء أحيانًا" : "متوقف، تحديثات قبل الكل، وفيها أخطاء أحيانًا", R.drawable.ic_sync, new Runnable() { public void run() { toggleBeta(); } });
         // only while it is on: the report screen (its QR code carries «channel: beta» and the versions), the person types their words on the phone page
         if (prefs.betaOn()) row("أرسل ملاحظة عن النسخة التجريبية", "رمز QR يفتح صفحة الإرسال في جوالك، وتكتب ملاحظتك هناك", R.drawable.ic_settings,
             new Runnable() { public void run() { openReport(); } });
@@ -854,7 +860,7 @@ public class SettingsActivity extends Activity {
         final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
         final Runnable look_ = () -> {
             rows.clear();
-            rows.addAll(SettingsHub.search(in.getText().toString().trim()));
+            rows.addAll(Parts.visible(SettingsHub.search(in.getText().toString().trim()), prefs.partsOff()));
             adapter.clear();
             for (int i = 0; i < Math.min(rows.size(), 12); i++) adapter.add(conv(rows.get(i)[0]) + S.sep() + conv(SettingsHub.name(rows.get(i)[1])));
         };
@@ -893,7 +899,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void showFound(String query) {
-        final List<String[]> found = SettingsHub.search(query);
+        final List<String[]> found = Parts.visible(SettingsHub.search(query), prefs.partsOff());
         if (found.isEmpty()) { toast("ما فيه صف بهذا الاسم"); return; }
         int n = Math.min(found.size(), 12);
         String[] labels = new String[n];
@@ -919,19 +925,11 @@ public class SettingsActivity extends Activity {
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setPadding(0, 0, 0, dp(16));
         TextView title = new TextView(this);
-        title.setText(Words.of("تلفزيونك"));
+        title.setText(Words.of(screen == null ? "الإعدادات" : SettingsHub.name(screen)));   // the audit: one title (it was «تلفزيونك» over «الإعدادات»)
         title.setTextColor(look.text);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 44);
         title.setTypeface(font("ThmanyahDisplay-Bold"));
         head.addView(title);
-        TextView sub = new TextView(this);
-        sub.setText(Words.of(screen == null ? "الإعدادات" : SettingsHub.name(screen)));
-        sub.setTextColor(look.sub);
-        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-        sub.setTypeface(font("Thmanyah-Regular"));
-        LinearLayout.LayoutParams sp0 = new LinearLayout.LayoutParams(-2, -2);
-        sp0.setMarginStart(dp(20));
-        head.addView(sub, sp0);
         list.addView(head);
     }
 
@@ -1440,7 +1438,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void hub(String want, int wasIndex) {
-        final String[] cats = SettingsHub.tiles(screen);
+        final String[] cats = tiles(screen);
         final boolean wide = SettingsHub.wide(screen);
         final List<View> tiles = new ArrayList<>();
         LinearLayout line = null;
@@ -1602,6 +1600,7 @@ public class SettingsActivity extends Activity {
             t.setPadding(dp(12), 0, dp(12), dp(12));
             side.addView(t);
             for (String cat : SettingsHub.tiles(null)) {
+                if (sectionGone(cat)) continue;
                 View item = sideItem(cat);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
                 lp.bottomMargin = SettingsHub.SEARCH.equals(cat) ? dp(12) : dp(4);
@@ -1796,7 +1795,7 @@ public class SettingsActivity extends Activity {
         side.addView(top);
         sideItems.put(SettingsHub.SEARCH, find);
         for (String cat : SettingsHub.tiles(null)) {
-            if (SettingsHub.SEARCH.equals(cat)) continue;
+            if (SettingsHub.SEARCH.equals(cat) || sectionGone(cat)) continue;
             View item = sideItem(cat);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
             lp.bottomMargin = cs.px(CouchStyle.SEC_GAP);
@@ -2103,7 +2102,7 @@ public class SettingsActivity extends Activity {
         searchFound.removeAllViews();
         String q = searchIn.getText().toString().trim();
         if (q.isEmpty()) return;
-        List<String[]> found = SettingsHub.search(q);
+        List<String[]> found = Parts.visible(SettingsHub.search(q), prefs.partsOff());
         for (int i = 0; i < Math.min(found.size(), 12); i++) {
             final String[] r = found.get(i);
             LinearLayout card = couchCard(tx(r[0]), null, tx(SettingsHub.name(r[1])), CouchStyle.Mark.CHEVRON, null, "found:" + r[0]);
@@ -3100,7 +3099,7 @@ public class SettingsActivity extends Activity {
 
     private String watchNextLabel() {
         if (!prefs.watchNext()) return "متوقف";
-        return homeMayReadWatchNext() ? "يعمل، ما وقفته في نصه، تحت المفضلة" : "يعمل، يحتاج السماح مرة واحدة: اختيار";
+        return homeMayReadWatchNext() ? "مفعّل، ما وقفته في نصه، تحت المفضلة" : "مفعّل، يحتاج السماح مرة واحدة: اختيار";
     }
 
     /** The home app's one question for the TV's list («السماح»); it closes by itself when that is allowed already. */
@@ -3868,17 +3867,20 @@ public class SettingsActivity extends Activity {
      * own adb link (NowPlayingBridge.setIdle). Without that link: one line that says how, never the maker's settings (they have no such timer).
      */
     private void pickIdle() {
-        String[] labels = new String[Prefs.IDLE_MINUTES.length];
+        final boolean gtv = Prefs.googleTv(this);
+        final String[] offered = Prefs.idleMinutes(this);   // 4.4 (R-474): on a Google TV 6 is offered and the shorter ones are unavailable (IdleFloor)
+        String[] labels = new String[offered.length];
         int sel = -1;
         long now = Prefs.idleMs(this);
         for (int i = 0; i < labels.length; i++) {
-            labels[i] = minutesLabel(Integer.parseInt(Prefs.IDLE_MINUTES[i]));
-            if (Long.parseLong(Prefs.IDLE_MINUTES[i]) * 60000 == now) sel = i;
+            labels[i] = minutesLabel(Integer.parseInt(offered[i])) + (IdleFloor.unavailable(offered[i], gtv) ? "، غير متاح" : "");
+            if (Long.parseLong(offered[i]) * 60000 == now) sel = i;
         }
-        new Dlg(this).setTitle("بدء شاشة التوقف بعد")
+        new Dlg(this).setTitle(gtv ? IdleFloor.LINE : "بدء شاشة التوقف بعد")   // a message would hide the list: on a Google TV the line is the title
             .setSingleChoiceItems(labels, sel, (d, i) -> {
+                if (IdleFloor.unavailable(offered[i], gtv)) { toast(IdleFloor.LINE); return; }   // the dialog stays: a choice this TV ignores is never written
                 d.dismiss();
-                setIdle(Prefs.IDLE_MINUTES[i]);
+                setIdle(offered[i]);
             })
             .show();
     }
@@ -4445,8 +4447,8 @@ public class SettingsActivity extends Activity {
     private Bitmap photo(int sample) {
         try {
             List<String> names = new ArrayList<>();
-            String[] all = getAssets().list("backgrounds");
-            if (all != null) for (String n : all) if (n.endsWith(".jpg")) names.add(n);
+            String[] bgs = getAssets().list("backgrounds");
+            if (bgs != null) for (String n : bgs) if (n.endsWith(".jpg")) names.add(n);
             if (names.isEmpty()) return null;
             java.util.Collections.sort(names);
             InputStream in = getAssets().open("backgrounds/" + names.get((int) ((System.currentTimeMillis() / 86400000L) % names.size())));
@@ -4659,6 +4661,7 @@ public class SettingsActivity extends Activity {
         card.setClickable(true);
         card.setTag(FocusKey.key(label));   // which row it is when the list is built again (render keeps the focus on it)
         final String cat = SettingsHub.of(FocusKey.key(label), groupCat);   // its action on every screen (the search runs it), its views only on its own
+        if (Parts.hidesRow(prefs.partsOff(), FocusKey.key(label))) return offscreen();   // 4.4 «أجزاء UrTV»: a part that is off takes its rows with it
         if (onClick != null) actions.put(FocusKey.key(label), onClick);
         if (!on(cat)) return offscreen();   // 4.4 smoother: a row of another section is not built (a section shows about 12 of the 135)
         if (cs != null) {   // «كنبة»: couch-tv's row, the same registry row (its key, its action, its section)
@@ -4695,8 +4698,11 @@ public class SettingsActivity extends Activity {
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, ROW_SP);
         name.setTypeface(font("Thmanyah-Medium"));
         name.setSingleLine(true);
-        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        texts.addView(name, new LinearLayout.LayoutParams(0, -2, 1f));
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);   // only past 60 % of the pane, which no row's name reaches
+        name.setMaxWidth(Math.round((pageWidth - sideWidth) * 0.6f));
+        // the audit (the owner: «ما تخلي شيء صعب»): the name kept its weight and the value up to half the pane, so names were cut («الفرق المتابع…»,
+        // «تحديث تلفزي…»); now the name is whole and the value wraps beside it in what is left
+        texts.addView(name, new LinearLayout.LayoutParams(-2, -2));
         String where = SettingsHub.scopeWords(FocusKey.key(label));   // 4.4 the owner: where the row shows (the home, the screensaver, both, the whole TV)
         String full = value == null ? (where.isEmpty() ? null : where) : where.isEmpty() ? value : value + "، " + where;
         final TextView val = new TextView(this);
@@ -4708,9 +4714,8 @@ public class SettingsActivity extends Activity {
             val.setTypeface(font("Thmanyah-Regular"));
             val.setMaxLines(2);   // a long line wraps to a second one instead of being cut with «..» (tester S7); only a third is cut
             val.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            val.setMaxWidth(Math.round((pageWidth - sideWidth) * 0.5f));
             val.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-            LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);
+            LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(0, -2, 1f);
             vp.setMarginStart(dp(16));
             texts.addView(val, vp);
         }
@@ -4750,6 +4755,52 @@ public class SettingsActivity extends Activity {
      * What row() gives for a row of another section: one view, never added, with the «name» text adjRow looks for. Building every row of every
      * section on each render made about 1,080 views for the 12 or so shown (and the side list rebuilt them on each focus move).
      */
+    /** «شاشة التوقف»'s own section goes with its part (4.4 «أجزاء UrTV») */
+    private boolean sectionGone(String cat) { return SettingsHub.SAVER.equals(cat) && prefs.partOff(Parts.SAVER); }
+    /** the sections shown */
+    private String[] tiles(String at) {
+        List<String> out = new ArrayList<>();
+        for (String c : SettingsHub.tiles(at)) if (!sectionGone(c)) out.add(c);
+        return out.toArray(new String[0]);
+    }
+
+    /** «ابدأ من جديد»'s line: the start chosen, or what it does */
+    private String startLabel() {
+        String[] st = Parts.start(prefs.start());
+        return st == null || st[4] == null ? "نظيف، كامل، كنبة، والمزيد" : st[1];
+    }
+
+    /** «أجزاء UrTV»'s line: all on, or which are off (with the adhan said when the prayers are off: the owner) */
+    private String partsLabel() {
+        String off = prefs.partsOff();
+        if (off.isEmpty()) return "كلها مفعّلة";
+        List<String> names = new ArrayList<>();
+        for (String[] p : Parts.ALL) if (Parts.off(off, p[0])) names.add(p[1]);
+        return String.format(Parts.off(off, Parts.PRAYER) ? "متوقف: %s، والأذان ما يشتغل" : "متوقف: %s", Prefs.join(names, "، "));
+    }
+
+    /** «أجزاء UrTV»: each part ticked while on; OK keeps the list. A part off disappears everywhere, its own settings kept for when it is back. */
+    private void pickParts() {
+        final String[][] all = Parts.ALL;
+        String[] labels = new String[all.length];
+        final boolean[] on = new boolean[all.length];
+        String off = prefs.partsOff();
+        for (int i = 0; i < all.length; i++) {
+            labels[i] = Parts.PRAYER.equals(all[i][0]) ? String.format(java.util.Locale.ROOT, "%s (إيقافها يوقف الأذان)", all[i][1]) : all[i][1];
+            on[i] = !Parts.off(off, all[i][0]);
+        }
+        new Dlg(this).multi(() -> {
+                List<String> v = new ArrayList<>();
+                for (int i = 0; i < all.length; i++) if (!on[i]) v.add(all[i][0]);
+                prefs.setPartsOff(Prefs.join(v, ","));
+                prefs.lookChanged();   // the home and the screensaver read it at once
+                render();
+            })
+            .setTitle("أجزاء UrTV")
+            .setMultiChoiceItems(labels, on, (d, i, checked) -> on[i] = checked)
+            .show();
+    }
+
     private View offscreen() {
         if (offscreenRow == null) {
             LinearLayout v = new LinearLayout(this);

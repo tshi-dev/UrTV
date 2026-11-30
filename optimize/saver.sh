@@ -98,12 +98,18 @@
 #   optimize/saver.sh minrating 7                  episodes card: lowest rating shown: 0 6 6.5 7 7.5 8
 #   optimize/saver.sh photos 15                    change the photo every N minutes: 1 5 10 15 30 60 (default 30), or 30s (every 30 seconds:
 #                                                  only on a TV with 2 GB of memory; a smaller one refuses it, 1 minute is its shortest)
-#   optimize/saver.sh idle 10                      the TV starts the screensaver after N idle minutes: 1 2 5 10 15 30
+#   optimize/saver.sh idle 10                      the TV starts the screensaver after N idle minutes: 1 2 5 10 15 30 (a Google TV: 6 at least, R-474)
 #                                                  (the TV's own timer; left alone unless you run this)
 #   optimize/saver.sh cardstyle glass1             look of the card beside the clock: current dark1 glass1 dark3 glass3 boxes classic
+#   optimize/saver.sh formstyle boxes              «شكل آخر المباريات», a club's last five in the league's table: dots (default) boxes boxes-letters
 #   optimize/saver.sh cardsize l                   the cards' size: s m (default) l
 #   optimize/saver.sh cardcorner soft              the cards' corners: style (default, each card style's own) sharp soft round
-#   optimize/saver.sh sidecards a                  «كنبة»'s small cards on the left: off (default) a (prayer, weather) b (and the next match)
+#   optimize/saver.sh start clean                  4.4 «ابدأ بـ»: how the TV starts: clean (نظيف), full (كامل), couch (كنبة), prayer (مصلّي), sport (رياضة),
+#                                                 kids (للصغار: then dock.sh pin set), simple (بسيط), or same (خلّه مثل ما هو: nothing changes, the welcome is
+#                                                 not shown). A look and the parts; the city, the teams, the locks and each part's own settings are kept
+#   optimize/saver.sh part matches off            4.4 «أجزاء UrTV»: a part off disappears from the home, the screensaver, the settings and their search; on
+#                                                 brings it back as it was. prayer off silences the adhan too; saver off gives the TV its own screensaver
+#   optimize/saver.sh sidecards a                  «كنبة»'s small cards on the left: off, a (prayer, weather) or b (and the next match, the default)
 #   optimize/saver.sh design clean                 the screensaver's design: info (default, as it always was) clean big frame dayline
 #   optimize/saver.sh bar prayers                  a centred bar: none (default) prayers slot (the left slot's item) weather
 #   optimize/saver.sh barat clock                  where the bar goes: bottom (default) clock (under the clock)
@@ -185,6 +191,9 @@ stock_dream() {   # a screensaver this TV lists besides ours: component, or noth
   list=$(grep -v '^sa\.urtv\.' <<< "$raw" || true)
   { grep -iE 'backdrop|dream|ambient|photo' <<< "$list" || true; echo "$list"; } | grep -m1 . || true
 }
+keeper() {   # 4.4 (R-475): the home's screensaver keeper: «the person chose ours» on or off (an older home or none: nothing to tell)
+  "$PY" -I optimize/tv.py "am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.SAVER_KEEP --es mode $1" > /dev/null 2>&1 || true
+}
 quote() {  # one shell-safe argument for the TV's shell
   case "$1" in *"'"*) echo "no apostrophes please: $1" >&2; exit 1 ;; esac
   printf "'%s'" "$1"
@@ -203,8 +212,10 @@ case "${1:-}" in
       || { echo "!! Our screensaver is not installed on this TV: optimize/install.sh saver"; exit 1; }
     printf '%s\n' "settings put secure screensaver_enabled 1" "settings put secure screensaver_components $OURS" \
       "settings put secure screensaver_default_component $OURS" | "$PY" -I optimize/tv.py --batch > /dev/null
+    keeper on
     active ;;
   off)
+    keeper off   # first: the keeper must not put ours back as it goes
     prev=; enabled=
     if [ -f "$BACKUP" ]; then   # what the TV had before setup: components, enabled, screen_off_timeout (backup.sh)
       vals=$(tr -d '\r' < "$BACKUP" | awk '/^== /{s=($2=="screensaver")} s&&!/^==/{print}')
@@ -311,7 +322,7 @@ case "${1:-}" in
   sceneweather) set1 sceneweather "${2:?usage: optimize/saver.sh sceneweather on|off}" ;;
   adhanbar) set1 adhanbar "${2:?usage: optimize/saver.sh adhanbar on|off}" ;;
   adhanlead) set1 adhanlead "${2:?usage: optimize/saver.sh adhanlead 10|15}" ;;
-  updatechannel) set1 updatechannel "${2:?usage: optimize/saver.sh updatechannel beta|latest|next   (next is testing only)}" ;;
+  updatechannel) ch="${2:?usage: optimize/saver.sh updatechannel beta|latest|next   (stable is another word for latest; next is testing only)}"; [ "$ch" != stable ] || ch=latest; set1 updatechannel "$ch" ;;
   reciter-fav)
     op="${2:?usage: optimize/saver.sh reciter-fav add|remove <reciter id>}"; id="${3:?usage: optimize/saver.sh reciter-fav add|remove <reciter id>}"
     case "$op" in add|remove) ;; *) echo "usage: optimize/saver.sh reciter-fav add|remove <reciter id>" >&2; exit 2 ;; esac
@@ -364,9 +375,12 @@ case "${1:-}" in
   minrating)set1 minrating "${2:?usage: optimize/saver.sh minrating 7}" ;;
   photos)   set1 photos "${2:?usage: optimize/saver.sh photos 30s|1|5|10|15|30|60 (minutes; 30s = every 30 seconds)}" ;;
   cardstyle)set1 cardstyle "${2:?usage: optimize/saver.sh cardstyle current|dark1|glass1|dark3|glass3|boxes}" ;;
+  formstyle)set1 formstyle "${2:?usage: optimize/saver.sh formstyle dots|boxes|boxes-letters}" ;;
   cardsize)set1 cardsize "${2:?usage: optimize/saver.sh cardsize s|m|l}" ;;
   cardcorner)set1 cardcorner "${2:?usage: optimize/saver.sh cardcorner style|sharp|soft|round}" ;;
   sidecards)set1 sidecards "${2:?usage: optimize/saver.sh sidecards off|a|b}" ;;
+  start)    set1 start "${2:?usage: optimize/saver.sh start clean|full|couch|prayer|sport|kids|simple|same}" ;;
+  part)     set1 part "${2:?usage: optimize/saver.sh part prayer|tilawah|matches|markets|weather|cards|saver|games|tasks|duas off|on}:${3:?usage: optimize/saver.sh part ID off|on}" ;;
   design)   set1 design "${2:?usage: optimize/saver.sh design info|clean|big|frame|dayline}" ;;
   bar)      set1 bar "${2:?usage: optimize/saver.sh bar none|prayers|slot|weather}" ;;
   barat)    set1 barat "${2:?usage: optimize/saver.sh barat bottom|clock}" ;;
@@ -401,14 +415,21 @@ case "${1:-}" in
   lang)     case "${2:-}" in ar|en) set1 lang "$2" ;; *) echo "usage: optimize/saver.sh lang ar|en"; exit 1 ;; esac ;;
   idle)
     # the app may change the TV's timer only if the owner allowed it; the shell always may
-    v=$(quote "${2:?usage: optimize/saver.sh idle 1|2|5|10|15|30 (minutes)}") || exit 1
+    min="${2:?usage: optimize/saver.sh idle 1|2|5|10|15|30 (minutes; 6 at least on a Google TV)}"
+    v=$(quote "$min") || exit 1   # an apostrophe stops it first, as every value
+    case "$min" in 1|2|5|6|10|15|30) ;; *) echo "error: idle is one of 1 2 5 10 15 30 (6 on a Google TV)"; exit 1 ;; esac
+    # 4.4 (R-474): Google TV ignores a delay under 6 minutes (the screensaver never starts): raised to 6 there, said here
+    gtv=no
+    if "$PY" -I optimize/tv.py "pm list packages com.google.android.apps.tv.launcherx" | tr -d '\r' | grep -x 'package:com.google.android.apps.tv.launcherx' > /dev/null; then gtv=yes; fi
+    if [ "$gtv" = yes ] && [ "$min" -lt 6 ]; then echo "Google TV: the least delay this TV keeps is 6 minutes («أقل وقت في هالتلفزيون ٦ دقايق»); set to 6."; min=6; fi
+    [ "$gtv" = yes ] || [ "$min" != 6 ] || { echo "error: idle is one of 1 2 5 10 15 30"; exit 1; }
+    v=$(quote "$min") || exit 1
     out=$(send SET "--es idle $v") || true
     case "$out" in
       "error: idle not allowed"*)
-        case "$2" in 1|2|5|10|15|30) ;; *) echo "error: idle is one of 1 2 5 10 15 30"; exit 1 ;; esac
-        "$PY" -I optimize/tv.py "settings put system screen_off_timeout $(($2 * 60000))"
+        "$PY" -I optimize/tv.py "settings put system screen_off_timeout $((min * 60000))"
         send SET "--es idlekept $v" >/dev/null || true   # R-400: the app keeps it, to put it back if the firmware resets it to «never» at boot
-        echo "idle: $2 (set from the shell)" ;;
+        echo "idle: $min (set from the shell)" ;;
       error:*) echo "$out"; exit 1 ;;
       *) echo "$out" ;;
     esac ;;

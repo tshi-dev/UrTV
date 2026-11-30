@@ -294,6 +294,8 @@ public class MainActivity extends Activity {
             if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 1) { longFav = true; toggleFavourite(); return true; }
             if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() > 1 && longFav) return true;
             if (event.getAction() == KeyEvent.ACTION_UP && longFav) { longFav = false; return true; }
+            // R-503: a remote that sends no repeats (or TCL Android 12 while a key filter is on): the hold time on the release says it
+            if (event.getAction() == KeyEvent.ACTION_UP && sa.urtv.home.LongPress.onRelease(event.getEventTime(), event.getDownTime(), false)) { toggleFavourite(); return true; }
         }
         // the list swallows «up» even on its first row, so the jump back to the tabs happens here
         if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0
@@ -593,10 +595,8 @@ public class MainActivity extends Activity {
                 // with the next one marked, then the muezzin and the rest
                 PrayerTimes times = PrayerTimes.today(MainActivity.this);
                 PrayerTimes.Next next = PrayerTimes.next(MainActivity.this);
+                // the audit («ما تخلي شيء مكرر»): the switch says on or off; the time left is said once, on the next prayer's own row below it
                 String toggle = prefs.adhanOn() ? getString(R.string.adhan_on) : getString(R.string.adhan_off);
-                if (prefs.adhanOn() && next != null) {
-                    toggle += sa.urtv.home.S.sep() + sa.urtv.home.S.tv(next.name()) + " " + PrayerTimes.remaining(next.at - System.currentTimeMillis());
-                }
                 rows.add(new Row(false, KIND_ADHAN_TOGGLE, getString(R.string.adhan_auto), toggle, -1));
                 if (prefs.adhanOn() && !AdhanScheduler.exactAllowed(MainActivity.this)) {   // the alarm may be minutes late
                     rows.add(new Row(false, KIND_EXACT, getString(R.string.adhan_exact_title), getString(R.string.adhan_exact_detail), -1));
