@@ -41,7 +41,7 @@ For other work (games, sports, doctor, player), open a new session for the task 
 - Open: buttons for «الوضع الخفيف»/«حدّث تلفزيونك» need UrTV to open those screens (owner's call, 4.5); FONTS_TOKEN and release-key secrets not set; test row D-XE67-ZCHS may be in the sheet
 
 ## 4.4.1
-F135, F136, F137, F138, F140, F142, the F143 rest, F147 lows, home jank, the emulator radio step (runner has no network)
+F135, F136, F137, F138, F140, F142, the F143 rest, F147 lows, home jank, the emulator radio step (runner has no network), ui_thread_ipc_test (work/qa-gate), audit of 4.4 UI paths for provider queries beyond UpdateChannel, a density-640 boot guard
 
 ## 4.5
 tvOS ideas, league home, matchweek strip, «خطوط» clock, #42, repeats, research rest
