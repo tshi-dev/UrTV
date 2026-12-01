@@ -556,6 +556,7 @@ node tests/couch_row.test.mjs   # 4.4 the page: «كنبة» (#row=1, the cards 
 node tests/tvos_row.test.mjs   # 4.4 beta 2 «tvOS»: the page's glass row, two cards wide, four days, rowOverflow
 node tests/card_title.test.mjs   # 4.4 the owner: a home card's title clear of its rounded corner and the rule, at the start, in every style and layout
 node tests/photo_mask_page.test.mjs   # 4.4 the phone page «صوري»: a photo with its mask, checked on the phone, previewed, sent after the photo; the page's own CSP
+node tests/photo_full_page.test.mjs   # report 842 (R-560): «صوري» full from the phone says the number (a count, not the space), keeps the ones that arrived, shows the list again
 node tests/reminder_page.test.mjs   # the screensaver's reminder card: its time, «الآن», «تم», the snooze, the keys, the adhan, English
 node tests/tvports_page.test.mjs   # the packaged page with simulated webOS and Tizen keys
 node tests/game_phone_page.test.mjs   # The party games' phone page (assets/quiz/game.html) in a real browser against the REAL room and server (tests/

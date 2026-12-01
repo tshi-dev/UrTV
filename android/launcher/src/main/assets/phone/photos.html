@@ -79,6 +79,7 @@ button.main{background:var(--acc);color:var(--ink);border:0}button.sec{backgroun
     t1: 'My photos on the TV', t2: 'Pick photos from your phone: they are made smaller here before they are sent, without where or when they were taken. The screensaver shows them with «My photos».',
     t3: 'Pick photos', t4: 'Open the phone page and scan the code from the «Phone» button on the TV\'s home screen first.', t5: 'Phone page',
     sending: 'Sending {n} of {all}…', done: '{n} photos are on the TV ✓', full: 'The TV holds as many photos as it can. Delete some on the TV first.',
+    full_n: '«My photos» on this TV keeps {max} photos at most: the limit is how many, not the space. Delete some in the list below first.',
     camera: 'This photo still had its camera data and was not sent.', refused: 'The TV did not take a photo.', failed: 'Not sent: check the Wi-Fi and try again.', no_session: 'The session ended.',
     onTv: 'On the TV: {n} of {max}', del: 'Delete', ask: 'Delete this photo from the TV?', deleted: 'Deleted from the TV ✓', moved: 'The photos changed on the TV: the list is fresh now, try again.',
     m1: 'The clock behind your photo (optional)', m2: 'With «Glass, behind the photo» the buildings, mountains or people in your photo can stand in front of the digits. It needs a mask: a black-and-white image the size of the photo, white for what stands in front of the clock, black for the sky.',
@@ -93,6 +94,7 @@ button.main{background:var(--acc);color:var(--ink);border:0}button.sec{backgroun
     m_edge: 'The photo is on the TV, but not its mask: its top edge is ragged. Ask for «a clean edge along the skyline». The clock shows in front.'
   } : {
     sending: 'يرسل {n} من {all}…', done: 'وصلت {n} صور للتلفزيون ✓', full: 'التلفزيون فيه أكثر عدد يقدر عليه من الصور. احذف بعضها من التلفزيون أولاً.',
+    full_n: '«صوري» على هذا التلفزيون تاخذ {max} صورة بالأكثر: الحد لعدد الصور مو للمساحة. احذف بعضها من القائمة تحت أولاً.',
     camera: 'هذه الصورة فيها بيانات الكاميرا، فما أرسلناها.', refused: 'التلفزيون ما قبل صورة.', failed: 'ما انرسلت: تأكد من الواي فاي وجرّب مرة ثانية.', no_session: 'انتهت الجلسة.',
     onTv: 'على التلفزيون: {n} من {max}', del: 'حذف', ask: 'تحذف هذه الصورة من التلفزيون؟', deleted: 'انحذفت من التلفزيون ✓', moved: 'تغيّرت الصور على التلفزيون: حدّثنا القائمة، جرّب مرة ثانية.',
     k_shape: 'نفس شكل الصورة', k_tones: 'أبيض وأسود', k_size: '١ م.ب بالأكثر',
@@ -110,6 +112,11 @@ button.main{background:var(--acc);color:var(--ink);border:0}button.sec{backgroun
   if (!sess) $('mx').classList.add('hidden');
   var MAX = 1920, LIMIT = 900000;
   function say(t, n, all) { $('state').textContent = t.replace('{n}', n).replace('{all}', all); }
+  // report 842: «full» is the count of «صوري» (Own.max: 10, 25 or 50 by the TV's memory), not its space: say the number, and the ones that did arrive
+  var tvMax = 0;
+  function why(e) {
+    return e === 'photo_full' ? (tvMax ? W.full_n.replace('{max}', tvMax) : W.full) : e === 'photo_camera' ? W.camera : e === 'no_session' ? W.no_session : e === 'photo_refused' ? W.refused : W.failed;
+  }
   // drawn again at 1920 px at most: a new JPEG carries none of the camera's data
   function shrink(file) {
     return createImageBitmap(file).then(function (img) {
@@ -214,7 +221,7 @@ button.main{background:var(--acc);color:var(--ink);border:0}button.sec{backgroun
     say(W.sending, 1, 1);
     shrink(mPhoto).then(function (b) { return !b || b.size > LIMIT ? { ok: false, error: 'photo_refused' } : send(b); }, function () { return { ok: false, error: 'photo_refused' }; })
       .then(function (j) {
-        if (!(j && j.ok)) { var e = j && j.error; say(e === 'photo_full' ? W.full : e === 'photo_camera' ? W.camera : e === 'no_session' ? W.no_session : e === 'photo_refused' ? W.refused : W.failed, 1, 1); return; }
+        if (!(j && j.ok)) { say(why(j && j.error), 1, 1); tvList(); return; }
         if (!withMask) { say(W.done, 1, 1); return; }
         return sendMask().then(function (m) { say(m && m.ok ? W.m_done : m && m.error === 'mask_late' ? W.m_late : m && m.error === 'mask_cover' ? W.m_cover
           : m && m.error === 'mask_edge' ? W.m_edge : W.m_refused, 1, 1); });
@@ -233,6 +240,7 @@ button.main{background:var(--acc);color:var(--ink);border:0}button.sec{backgroun
     fetch('/api/photos', { credentials: 'same-origin', headers: tvHdr(), cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j || !j.ok) return;
       var ids = j.ids || [], grid = $('grid');
+      tvMax = j.max || 0;
       $('tvHead').textContent = W.onTv.replace('{n}', ids.length).replace('{max}', j.max || 0);
       grid.textContent = '';
       ids.forEach(function (id) {
@@ -265,8 +273,8 @@ button.main{background:var(--acc);color:var(--ink);border:0}button.sec{backgroun
         return send(b);
       }, function () { return { ok: false, error: 'photo_refused' }; }).then(function (j) {
         if (j && j.ok) { sent++; next(i + 1); return; }
-        var e = j && j.error;
-        say(e === 'photo_full' ? W.full : e === 'photo_camera' ? W.camera : e === 'no_session' ? W.no_session : e === 'photo_refused' ? W.refused : W.failed, i + 1, files.length);
+        say((sent ? W.done.replace('{n}', sent) + ' ' : '') + why(j && j.error), i + 1, files.length);
+        tvList();
       });
     }
     next(0);
