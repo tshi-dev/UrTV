@@ -1,1 +1,1 @@
-Broadcast completed: result=0, data="whatsnew: asked again: the home offers it at its next start, this build 67"
+Broadcast completed: result=0, data="whatsnew: decided for build 68, this build 68"

@@ -2,24 +2,24 @@ Performing Streamed Install
 Success
 Performing Streamed Install
 Success
-shot home-00-idle 1886541
-shot home-01-top 1880706
-shot home-pill-1 1880706
-shot home-pill-2 1880706
-shot home-pill-3 1880706
-shot home-pill-4 1871786
-shot home-pill-5 1870934
-shot home-pill-6 1870934
-shot home-pill-7 1870934
-shot home-pill-8 1870934
-shot home-pill-left-1 1872252
-shot home-pill-left-2 1872073
-shot home-pill-left-3 1872073
-shot home-pill-left-4 1872073
+shot home-00-idle 1886363
+shot home-01-top 1869795
+shot home-pill-1 1871707
+shot home-pill-2 1870781
+shot home-pill-3 1870781
+shot home-pill-4 1870982
+shot home-pill-5 1870982
+shot home-pill-6 1870982
+shot home-pill-7 1870982
+shot home-pill-8 1870982
+shot home-pill-left-1 1872055
+shot home-pill-left-2 1872055
+shot home-pill-left-3 1872055
+shot home-pill-left-4 1872055
 shot home-tasks-card-focused 2839838
 
 Exception occurred while executing 'start':
-java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.MainActivity } from null (pid=5292, uid=2000) not exported from uid 10077
+java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.MainActivity } from null (pid=5048, uid=2000) not exported from uid 10077
 	at com.android.server.wm.ActivityStackSupervisor.checkStartAnyActivityPermission(ActivityStackSupervisor.java:1032)
 	at com.android.server.wm.ActivityStarter.executeRequest(ActivityStarter.java:1001)
 	at com.android.server.wm.ActivityStarter.execute(ActivityStarter.java:671)
@@ -36,14 +36,14 @@ java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000
 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2883)
 	at android.os.Binder.execTransactInternal(Binder.java:1159)
 	at android.os.Binder.execTransact(Binder.java:1123)
-shot tilawah-01-readers 2930948
+shot tilawah-01-readers 2839838
 shot tilawah-02-readers-down 2930948
 shot tilawah-03-surah-grid 148262
 shot tilawah-04-surah-grid-focus 148262
 shot tilawah-05-player 148262
 
 Exception occurred while executing 'start':
-java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.MainActivity } from null (pid=5517, uid=2000) not exported from uid 10077
+java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.MainActivity } from null (pid=5239, uid=2000) not exported from uid 10077
 	at com.android.server.wm.ActivityStackSupervisor.checkStartAnyActivityPermission(ActivityStackSupervisor.java:1032)
 	at com.android.server.wm.ActivityStarter.executeRequest(ActivityStarter.java:1001)
 	at com.android.server.wm.ActivityStarter.execute(ActivityStarter.java:671)
@@ -65,7 +65,7 @@ shot tilawah-07-adhan-tab 148262
 shot tilawah-08-adhan-volume-row 148262
 
 Exception occurred while executing 'start':
-java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.AdhanActivity } from null (pid=5677, uid=2000) not exported from uid 10077
+java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.AdhanActivity } from null (pid=5462, uid=2000) not exported from uid 10077
 	at com.android.server.wm.ActivityStackSupervisor.checkStartAnyActivityPermission(ActivityStackSupervisor.java:1032)
 	at com.android.server.wm.ActivityStarter.executeRequest(ActivityStarter.java:1001)
 	at com.android.server.wm.ActivityStarter.execute(ActivityStarter.java:671)
@@ -84,9 +84,9 @@ java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000
 	at android.os.Binder.execTransact(Binder.java:1123)
 shot tilawah-09-adhan-voices 148262
 shot tilawah-10-adhan-voices-focus 148262
-shot home-now-playing 3098988
-shot home-now-playing-card-focused 3108551
-shot saver-now-playing 2076647
+shot home-now-playing 3096724
+shot home-now-playing-card-focused 3106077
+shot saver-now-playing 1867384
 shot settings-a-buttons-hub 300476
 shot settings-a-buttons-prayer 293635
 shot settings-a-buttons-photos 44232
@@ -104,14 +104,14 @@ shot settings-b-couch-about 229111
 shot settings-b-couch-search 87211
 shot settings-c-tvos-hub 120589
 shot settings-c-tvos-prayer 224553
-shot couch-none-date 1761413
-shot couch-row-gear 1653630
-shot couch-header 1762220
-shot couch-panel 1378875
-shot couch-panel-settings 1378055
+shot couch-none-date 1771160
+shot couch-row-gear 1675762
+shot couch-header 1778155
+shot couch-panel 1392343
+shot couch-panel-settings 1391439
 shot couch-panel-settings-open 205777
-shot home-side-cards-a 1695307
-shot home-side-cards-b 1690297
+shot home-side-cards-a 1708740
+shot home-side-cards-b 1705763
 buttons	احذف صورة	6	6	OK	احذف صورة الرئيسية والتوقف ›
 buttons	أذاني من ملف	5	6	OK	أضف من فلاشة أو التنزيلات يُنسخ الملف إلى التلفزيون ولا يُشغَّل من الفلاشة من ال
 buttons	الأدعية والتذكيرات	6	7	OK	إضافة دعاء أو تذكير صوت من «صوتياتي» سورة الكهف يوم الجمعة جاهز: قارئ من «تلاوة»
@@ -130,22 +130,22 @@ tvos	الأدعية والتذكيرات	6	7	OK	إضافة دعاء أو تذك�
 tvos	التطبيقات المخفية	12	12	OK	
 tvos	حجم البطاقات	12	12	OK	أصغر عادي أكبر
 tvos	بحث في الإعدادات	1	2	OK	اكتب كلمة، مثل: صوت، لون، مدينة
-shot bug-a-dock-few-apps 1786404
-shot bug-h-sand-reminder 1621674
+shot bug-a-dock-few-apps 1805834
+shot bug-h-sand-reminder 1640953
 shot bug-h-sand-letters 197960
-shot home-rows-00-clean 1708370
+shot home-rows-00-clean 1505931
 shot home-rows-01-first-row 1659579
 shot home-rows-02-next-row 1659579
-shot home-rows-03-back-up 1708651
+shot home-rows-03-back-up 1709526
 shot backup-01-screen 179852
-shot backup-02-saved 197186
-shot backup-03-list 103769
-shot backup-04-what-changes 134492
+shot backup-02-saved 197873
+shot backup-03-list 104433
+shot backup-04-what-changes 135001
 shot backup-05-cancelled 179852
-shot whatsnew-01-offer-dark 1753243
+shot whatsnew-01-offer-dark 1752877
 shot whatsnew-02-page-dark 260545
 shot whatsnew-03-page-end-dark 261292
-shot whatsnew-01-offer-light 1570422
+shot whatsnew-01-offer-light 1569862
 shot whatsnew-02-page-light 380524
 shot whatsnew-03-page-end-light 394523
 backup-01-screen.png
