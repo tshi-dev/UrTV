@@ -17,3 +17,4 @@ player-full
 player-side
 x-draft
 perf-boot
+player-upgrade
