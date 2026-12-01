@@ -57,6 +57,7 @@ https://claude.ai/artifact/Mwz53eZC7a9c8cgHQsPAgS (published 10:30 UTC; add rc7 
 F135, F136, F137, F138, F140, F142, the F143 rest, F147 lows, home jank, the emulator radio step (runner has no network), ui_thread_ipc_test (work/qa-gate), audit of 4.4 UI paths for provider queries beyond UpdateChannel, a density-640 boot guard
 
 ## 4.5
+- User ideas (1 Dec, video of Glassio): (1) glass cards with blur + transparency/colour control on home widgets — dock/pages already have glass(), widgets don't; (2) icon packs, floating icons, size/shape, Apple-TV focus glow+bounce — none yet; (3) hidden rows on ↓ (continue watching, app categories) — watchNext exists, not as a row under the clean home; (4) Home button via accessibility exists (Extras HomeWatch); settings Backup & Restore missing (only TV-state backup at setup). Not for 4.4.
 tvOS ideas, league home, matchweek strip, «خطوط» clock, #42, repeats, research rest
 
 ## Approval rules (confirmed 1 Dec)
