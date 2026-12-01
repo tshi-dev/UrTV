@@ -2643,6 +2643,7 @@ public class MainActivity extends Activity {
     private String kindSig = "";   // what the rows on the screen were built from: the same, nothing is built again (the focus keeps its card)
     private boolean kindRevealed;   // ▼ was pressed below the favourites in this process: the rows follow the apps from now on
     static final String KIND_TAG = "kind-row";
+    private boolean kindToldOnce;   // the «not from the tray» log line, once per screen
 
     /** the setting («صفوف تحت المفضلة», the screensaver's fragment says rows=0 when off), never in «UrTV النظيف» or an edit mode */
     private boolean kindRowsWanted() {
@@ -2656,7 +2657,10 @@ public class MainActivity extends Activity {
         if (from == null || !kindRowsWanted()) return;
         boolean onTray = dockCards.contains(from) || (from == allAppsCard && allAppsCard != null);
         boolean onLastTv = !tvCards.isEmpty() && tvCards.get(tvCards.size() - 1).contains(from);
-        if (!onTray && !onLastTv) { android.util.Log.i("UrTVHome", "kind rows: down not from the tray or the last row above, nothing built"); return; }
+        if (!onTray && !onLastTv) {
+            if (!kindRevealed && !kindToldOnce) { kindToldOnce = true; android.util.Log.i("UrTVHome", "kind rows: down not from the tray or the last row above, nothing built"); }   // once
+            return;
+        }
         kindRevealed = true;
         showKindRows();
         android.util.Log.i("UrTVHome", "kind rows: " + kindCards.size() + " built from " + kindApps.size() + " apps (down from " + (onTray ? "the tray" : "watch next") + ")");   // counts only
