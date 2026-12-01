@@ -308,24 +308,7 @@ final class PrayerTimes {
         }
     }
 
-    /** The Hijri month by the tabular (arithmetic) calendar, in the city's day: it can be a day off Umm al-Qura at a month's turn, never a month. */
-    static int tabularMonth(long millis, String tz) {
-        int a, y, mo, d;
-        try {
-            java.util.TimeZone z = java.util.TimeZone.getTimeZone(tz);
-            Calendar c = Calendar.getInstance(z);
-            c.setTimeInMillis(millis);
-            y = c.get(Calendar.YEAR); mo = c.get(Calendar.MONTH) + 1; d = c.get(Calendar.DAY_OF_MONTH);
-        } catch (RuntimeException e) { return 0; }
-        a = (14 - mo) / 12; y = y + 4800 - a; mo = mo + 12 * a - 3;
-        long jd = d + (153 * mo + 2) / 5 + 365L * y + y / 4 - y / 100 + y / 400 - 32045;
-        long l = jd - 1948440 + 10632;
-        long n = (l - 1) / 10631;
-        l = l - 10631 * n + 354;
-        long j = ((10985 - l) / 5316) * ((50 * l) / 17719) + (l / 5670) * ((43 * l) / 15238);
-        l = l - ((30 - j) / 15) * ((17719 * j) / 50) - (j / 16) * ((15238 * j) / 43) + 29;
-        return (int) ((24 * l) / 709);
-    }
+    static int tabularMonth(long millis, String tz) { return HijriTabular.month(millis, tz); }
 
     // ---------------------------------------------------------------- prefs
 

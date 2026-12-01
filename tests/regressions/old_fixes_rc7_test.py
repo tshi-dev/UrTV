@@ -51,22 +51,17 @@ catch = pt.split("private static int hijriMonth(long millis, String tz) {")[1].s
 check("hijriMonth: an exception falls back to the tabular month, never to 0", "return tabularMonth(millis, tz);" in catch and "return 0;" not in catch)
 
 
-def tabular(y, mo, d):   # the Java's arithmetic, step by step
-    a = (14 - mo) // 12
-    y = y + 4800 - a
-    mo = mo + 12 * a - 3
-    jd = d + (153 * mo + 2) // 5 + 365 * y + y // 4 - y // 100 + y // 400 - 32045
-    l = jd - 1948440 + 10632
-    n = (l - 1) // 10631
-    l = l - 10631 * n + 354
-    j = ((10985 - l) // 5316) * ((50 * l) // 17719) + (l // 5670) * ((43 * l) // 15238)
-    l = l - ((30 - j) // 15) * ((17719 * j) // 50) - (j // 16) * ((15238 * j) // 43) + 29
-    return (24 * l) // 709
-
-
-body = pt.split("static int tabularMonth(long millis, String tz) {")[1].split("\n    }\n")[0]
-check("the tabular month is the same arithmetic as the page's (the constants), and gives Ramadan 1447 in March 2026 and Rajab in January",
-      all(c in body for c in ("10631", "5316", "17719", "5670", "15238", "709")) and tabular(2026, 3, 5) == 9 and tabular(2026, 1, 5) == 7 and tabular(2026, 12, 1) == 6)
+import shutil, subprocess, tempfile
+hj = text("android/launcher/src/main/java/sa/urtv/home/tilawah/HijriTabular.java")
+check("the tabular month is the page's arithmetic (the constants) and PrayerTimes uses it", all(c in hj for c in ("10631", "5316", "17719", "5670", "15238", "709"))
+      and "static int tabularMonth(long millis, String tz) { return HijriTabular.month(millis, tz); }" in pt)
+if shutil.which("javac"):
+    with tempfile.TemporaryDirectory() as tmp:
+        r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "android/launcher/src/main/java/sa/urtv/home/tilawah/HijriTabular.java"), str(ROOT / "tests/HijriTabularRun.java")], capture_output=True, text=True)
+        out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.tilawah.HijriTabularRun"], capture_output=True, text=True).stdout if r.returncode == 0 else r.stderr
+    check("the tabular month on a plain JVM: Ramadan 1447 is 9 from 18 Feb to 19 Mar 2026 (a day early at most), Rajab in January, Jumada II on 1 Dec", out.strip() == "OK", out)
+else:
+    print("SKIP the tabular month's run: no javac")
 
 tpl = text("src/template.html")
 check("F43: the page's counted noun has a dual: 2 days read «يومين», 1 «يوم», 5 «أيام»",
