@@ -861,9 +861,9 @@ public class SettingsActivity extends Activity {
         final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
         final Runnable look_ = () -> {
             rows.clear();
-            rows.addAll(Parts.visible(SettingsHub.search(in.getText().toString().trim()), prefs.partsOff()));
+            rows.addAll(Parts.withLocked(SettingsHub.search(in.getText().toString().trim()), prefs.partsOff()));
             adapter.clear();
-            for (int i = 0; i < Math.min(rows.size(), 12); i++) adapter.add(conv(rows.get(i)[0]) + S.sep() + conv(SettingsHub.name(rows.get(i)[1])));
+            for (int i = 0; i < Math.min(rows.size(), 12); i++) adapter.add(conv(rows.get(i)[0]) + S.sep() + foundWhere(rows.get(i)));
         };
         in.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence c, int a, int b, int d) { }
@@ -875,9 +875,7 @@ public class SettingsActivity extends Activity {
             .setNegativeButton("إلغاء", null).create();
         found.setOnItemClickListener((p, v, i, id) -> {
             dialog.dismiss();
-            hubAt = rows.get(i)[1];
-            forceWant = rows.get(i)[0];
-            open(rows.get(i)[1]);
+            openFound(rows.get(i));
         });
         dialog.setOnDismissListener(d -> h.removeCallbacks(look_));
         dialog.show();
@@ -900,17 +898,26 @@ public class SettingsActivity extends Activity {
     }
 
     private void showFound(String query) {
-        final List<String[]> found = Parts.visible(SettingsHub.search(query), prefs.partsOff());
+        final List<String[]> found = Parts.withLocked(SettingsHub.search(query), prefs.partsOff());
         if (found.isEmpty()) { toast("ما فيه صف بهذا الاسم"); return; }
         int n = Math.min(found.size(), 12);
         String[] labels = new String[n];
-        for (int i = 0; i < n; i++) labels[i] = conv(found.get(i)[0]) + S.sep() + conv(SettingsHub.name(found.get(i)[1]));
+        for (int i = 0; i < n; i++) labels[i] = conv(found.get(i)[0]) + S.sep() + foundWhere(found.get(i));
         new Dlg(this).setTitle("بحث في الإعدادات").setItems(labels, (d, i) -> {
             d.dismiss();
-            hubAt = found.get(i)[1];
-            forceWant = found.get(i)[0];
-            open(found.get(i)[1]);
+            openFound(found.get(i));
         }).show();
+    }
+
+    /** a search result's second half: its section, or «الجزء مقفل، فعّله» when its part is off (Parts.withLocked) */
+    private String foundWhere(String[] r) { return conv(Parts.locked(r) ? Parts.LOCKED : SettingsHub.name(r[1])); }
+
+    /** OK on a search result: its row; a row of a part that is off opens «أجزاء UrTV» to turn the part back on */
+    private void openFound(String[] r) {
+        if (Parts.locked(r)) { pickParts(); return; }
+        hubAt = r[1];
+        forceWant = r[0];
+        open(r[1]);
     }
 
 
@@ -2105,11 +2112,11 @@ public class SettingsActivity extends Activity {
         searchFound.removeAllViews();
         String q = searchIn.getText().toString().trim();
         if (q.isEmpty()) return;
-        List<String[]> found = Parts.visible(SettingsHub.search(q), prefs.partsOff());
+        List<String[]> found = Parts.withLocked(SettingsHub.search(q), prefs.partsOff());
         for (int i = 0; i < Math.min(found.size(), 12); i++) {
             final String[] r = found.get(i);
-            LinearLayout card = couchCard(tx(r[0]), null, tx(SettingsHub.name(r[1])), CouchStyle.Mark.CHEVRON, null, "found:" + r[0]);
-            card.setOnClickListener(v -> { searchIn = null; hubAt = r[1]; forceWant = r[0]; open(r[1]); });
+            LinearLayout card = couchCard(tx(r[0]), null, tx(Parts.locked(r) ? Parts.LOCKED : SettingsHub.name(r[1])), CouchStyle.Mark.CHEVRON, null, "found:" + r[0]);
+            card.setOnClickListener(v -> { if (Parts.locked(r)) { pickParts(); return; } searchIn = null; openFound(r); });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
             lp.bottomMargin = cs.px(CouchStyle.ROW_GAP);
             searchFound.addView(card, lp);

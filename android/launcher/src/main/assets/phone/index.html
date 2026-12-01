@@ -196,7 +196,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 <button id="msgGo" class="gold wide" data-i="send">اعرضها على التلفزيون</button>
 <a class="rw" href="/d" data-i="pen" aria-label="ارسم"><b>ارسم<small>اكتب بإصبعك على الشاشة</small></b></a>
 <a class="rw" href="/u" data-i="img" aria-label="صوري"><b>صوري<small>خلفيات وصور التلفزيون</small></b></a>
-<a class="rw" href="/y" data-i="bell"><b>الأذان لكل صلاة<small>صوت وشاشة</small></b></a>
+<a class="rw" id="aRw" href="/y" data-i="bell"><b>الأذان لكل صلاة<small>صوت وشاشة</small></b></a>
 <a class="rw" href="/a" data-i="img"><b>صوتياتي<small>أدعية وأذاني</small></b></a>
 </div>
 </div>
@@ -253,7 +253,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 <div id="cards"></div>
 <button id="cardsGo" class="gold wide">حفظ البطاقات</button>
 </div>
-<div class="card">
+<div class="card" id="aCd">
 <div class="ch"><span class="ic" data-i="bell"></span><h2>الأذان</h2></div>
 <label class="sw"><span>الأذان في أوقات الصلاة</span><input type="checkbox" id="aOn"></label>
 <p>المؤذن (لغير الفجر)</p><select id="aVoice" aria-label="المؤذن"></select>
@@ -619,6 +619,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		$('phones').textContent = typeof s.phones === 'number' ? 'الجوالات المتصلة: ' + s.phones : '';
 		upText(s.update);
 		$('adbRw').classList.toggle('hidden', !s.adb_pair);
+		['aCd', 'aRw'].forEach(function (i) { $(i).classList.toggle('hidden', !!s.adhan_locked); });
 		if (!full) return;
 		$('cityNow').textContent = s.settings ? 'المدينة الحالية: ' + s.city : 'إعدادات المدينة غير متاحة: حدّث تطبيق «شاشة تلفزيونك».';
 		$('lang').classList.toggle('hidden', !s.lang);

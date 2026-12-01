@@ -55,8 +55,8 @@ check("a part off or on writes «partsOff» only (its own settings stay, so on b
 check("the default is every part on, so an update changes nothing", 'String partsOff() { return Parts.clean(sp.getString("partsOff", "")); }' in prefs)
 
 # ---- the gates
-check("the settings: a part's rows are not built (nor run by the search), its search results are left out, «شاشة التوقف» takes its section",
-      "if (Parts.hidesRow(prefs.partsOff(), FocusKey.key(label))) return offscreen();" in sa and sa.count("Parts.visible(SettingsHub.search(") == 3
+check("the settings: a part's rows are not built (nor run by the search), its search results say «الجزء مقفل، فعّله» (tests/parts_locked_test.py), «شاشة التوقف» takes its section",
+      "if (Parts.hidesRow(prefs.partsOff(), FocusKey.key(label))) return offscreen();" in sa and sa.count("Parts.withLocked(SettingsHub.search(") == 3
       and "private boolean sectionGone(String cat) { return SettingsHub.SAVER.equals(cat) && prefs.partOff(Parts.SAVER); }" in sa)
 check("the pages (the home's cards and the screensaver) are told «&off=» only when a part is off", '(partsOff().isEmpty() ? "" : "&off=" + partsOff())' in prefs)
 check("the home's cards and the football layout follow the parts", "if (panel != null) panel = HomeCardChoice.withoutParts(panel, partsFrag);" in card

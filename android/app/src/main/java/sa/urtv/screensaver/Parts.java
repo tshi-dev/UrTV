@@ -108,6 +108,21 @@ final class Parts {
         return out;
     }
 
+    /** the line a search result carries instead of its section when its part is off (S14 of the design review: the way back to the part) */
+    static final String LOCKED = "الجزء مقفل، فعّله";
+
+    /**
+     * the search's results with every row, a row of a part that is off marked (a third cell, "locked") instead of dropped: «الأذان» searched
+     * after «نظيف» says its part is locked and OK on it opens «أجزاء UrTV» (visible() is the same list without them)
+     */
+    static java.util.List<String[]> withLocked(java.util.List<String[]> found, String partsOff) {
+        java.util.List<String[]> out = new java.util.ArrayList<>();
+        for (String[] r : found) out.add(hidesRow(partsOff, r[0]) ? new String[] {r[0], r[1], "locked"} : r);
+        return out;
+    }
+
+    static boolean locked(String[] r) { return r.length > 2 && "locked".equals(r[2]); }
+
     /** a section whose every row goes with parts that are off (the screensaver's own section, with «شاشة التوقف» off): no tile for it */
     static boolean hidesSection(String partsOff, java.util.List<String> rowsOfSection) {
         if (partsOff == null || partsOff.isEmpty() || rowsOfSection.isEmpty()) return false;
