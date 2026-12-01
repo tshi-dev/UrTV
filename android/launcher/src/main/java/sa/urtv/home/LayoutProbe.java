@@ -38,9 +38,16 @@ final class LayoutProbe {
      * LAYOUT.md §6: the big clock's contrast against what is behind it, as the screen shows it (the window's pixels, PixelCopy): the mean luminance of the
      * digits' own pixels (the big clock's digitMask) against the mean of the rest of their box, as WCAG's ratio. Logged as "clock <ratio>"; ≥ 3 is the rule.
      */
-    static void clockContrast(android.app.Activity a, View clock, android.graphics.Bitmap mask, int[] box) {
-        if (!BuildConfig.DEBUG || clock == null || android.os.Build.VERSION.SDK_INT < 26 || !clock.isShown()) return;
-        if (mask == null || box == null) return;
+    /** the digits' mask as the clock draws them now (asked when the copy is taken, so a new minute never pairs its mask with the old digits) */
+    interface Mask { android.graphics.Bitmap get(); }
+
+    static void clockContrast(android.app.Activity a, View clock, Mask digits, int[] box) {
+        if (!BuildConfig.DEBUG || clock == null || android.os.Build.VERSION.SDK_INT < 26 || !clock.isShown() || box == null) return;
+        clock.postDelayed(() -> copyClock(a, clock, digits.get(), box), 800);   // after the frame that drew them has reached the screen
+    }
+
+    private static void copyClock(android.app.Activity a, View clock, android.graphics.Bitmap mask, int[] box) {
+        if (mask == null || !clock.isShown()) return;
         int[] at = new int[2];
         clock.getLocationInWindow(at);
         android.graphics.Bitmap shot;

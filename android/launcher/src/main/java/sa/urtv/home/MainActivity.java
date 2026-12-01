@@ -815,7 +815,7 @@ public class MainActivity extends Activity {
             SceneClock ck = sc != null && sc.isShown() ? sc.clockNow() : pg != null ? pg.clockNow() : null;
             float seen = 1f;   // a scene fading in or out is no measure of the clock (round 6: 1.07:1 mid cross-fade, 4.57:1 before it)
             for (View v = ck; v != null && v != hero; v = v.getParent() instanceof View ? (View) v.getParent() : null) seen *= v.getAlpha();
-            if (ck != null && seen > 0.99f) LayoutProbe.clockContrast(this, ck, ck.digitMask(), ck.box());
+            if (ck != null && seen > 0.99f) LayoutProbe.clockContrast(this, ck, ck::digitMask, ck.box());
         }
         PackageManager pm = getPackageManager();
         for (int i = 0; i < dockCards.size(); i++) {
