@@ -41,7 +41,7 @@ if shutil.which("javac"):
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(H / "NetGate.java"), str(ROOT / "tests/NetGateRun.java")], check=True)
         out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.NetGateRun", str(ROOT / "tests/netgate_cases.tsv")],
                              check=True, capture_output=True).stdout.decode().split("\n")
-    n = {"allowed": 2, "due": 5, "background": 1}
+    n = {"allowed": 2, "due": 5, "background": 1, "settled": 1, "quiet": 1}
     for c, g in zip(cases, out):
         want = c[1 + n[c[0]]]
         check(f"{c[0]}: {c[2 + n[c[0]]]}", g == want, f"-> {g!r}, wanted {want!r}")
@@ -84,5 +84,22 @@ cid = method(up, "static void checkIfDue(")
 check("Updater.checkIfDue: not with the display off, and before lastCheck is touched", "displayOn(app)" in cid and cid.index("displayOn(app)") < cid.index('"lastCheck"'))
 job = src(A / "UpdateJob.java")
 check("UpdateJob: still only wakes the process (no network)", "return false;" in method(job, "public boolean onStartJob(") and "Updater." not in method(job, "public boolean onStartJob("))
+# ---- docs/dev/PERF-BOOT.md: the boot's first 90 s are quiet for the home's refreshes (a kept copy shows), never for the adhan's alarm
+nga = src(H / "NetGateAndroid.java")
+check("PERF-BOOT: NetGateAndroid.settled reads the uptime (elapsedRealtime: a real boot, not a wake)", "NetGate.settled(android.os.SystemClock.elapsedRealtime())" in nga)
+check("PERF-BOOT: the weather waits for the quiet (counted as not asked: the next tick asks)", "on = NetGateAndroid.displayOn(context) && NetGateAndroid.settled()" in greeting)
+check("PERF-BOOT: the photo list and downloads wait, after the local photo is shown",
+      nxt.index("showWallpaperIfCurrent(bm, gen, key);") < nxt.index("|| !NetGateAndroid.settled()) return;") < nxt.index("refreshPhotoIndex();"))
+check("PERF-BOOT: the photo cut-outs are not downloaded in the quiet (a kept one is used)", main.count("NetGateAndroid.displayOn(this)) && NetGateAndroid.settled())") == 3)
+refresh = method(pt, "static void refresh(final Context c")
+check("PERF-BOOT: the prayer times asked at a boot wait on their own thread, then go (never dropped)",
+      "NetGate.quietLeft(android.os.SystemClock.elapsedRealtime())" in refresh and refresh.index("Thread.sleep(wait)") < refresh.index("refreshNow(c)"))
+check("PERF-BOOT: refreshIfDue does not count a try in the quiet",
+      method(pt, "static void refreshIfDue(").index("NetGateAndroid.settled()") < method(pt, "static void refreshIfDue(").index('"refresh_try"'))
+un = method(src(H / "UpdateNotice.java"), "static void checkIfDue(")
+check("PERF-BOOT: the update check waits, before its time is counted", un.index("NetGateAndroid.settled()") < un.index('putLong("at_" + ch'))
+cf = src(H / "ContentFile.java")
+check("PERF-BOOT: a kept data file is refreshed after the quiet; a missing one is fetched at once", "boolean waits = f.isFile() && !NetGateAndroid.settled();" in cf and "|| waits ||" in cf)
+check("PERF-BOOT: the adhan's prefetch and alarm do not ask the quiet", "settled" not in ad and "settled" not in sch)
 check("docs/NETWORK.md exists and is linked from the README", (ROOT / "docs/NETWORK.md").is_file() and "docs/NETWORK.md" in src(ROOT / "README.md"))
 sys.exit(1 if failed else 0)

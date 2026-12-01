@@ -83,7 +83,7 @@ final class Greeting {
         boolean triedHere = s.lat.equals(sp.getString("triedLat", "")) && s.lon.equals(sp.getString("triedLon", ""));
         // only with the home in front and the display on (NetGate); the next minute tick or the return to the front asks again
         long now = System.currentTimeMillis();
-        boolean front = inFront.getAsBoolean(), on = NetGateAndroid.displayOn(context);
+        boolean front = inFront.getAsBoolean(), on = NetGateAndroid.displayOn(context) && NetGateAndroid.settled();   // PERF-BOOT: not in the boot's first 90 s (the next tick asks)
         if (!fetching && (triedHere ? NetGate.due(front, on, sp.getLong("tried", 0), REFRESH_MS, now) : NetGate.allowed(front, on))) fetch(s);
     }
 

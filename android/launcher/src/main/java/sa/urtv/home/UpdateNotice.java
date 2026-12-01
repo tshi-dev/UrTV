@@ -105,6 +105,7 @@ final class UpdateNotice {
         final String ch = channel(app);
         if (!UpdateNoticeRule.due(sp.getLong("at_" + ch, 0), System.currentTimeMillis())) return;   // per channel: switching to the beta asks at once, not in 6 hours
         if (sa.urtv.home.tilawah.MusicService.carryOurPlaying() || sa.urtv.home.tilawah.NowPlaying.adhanLive()) return;   // never during playback or the adhan: the next start asks
+        if (!NetGateAndroid.settled()) return;   // PERF-BOOT: not in the boot's first 90 s, and not counted: the next minute's read asks
         sp.edit().putLong("at_" + ch, System.currentTimeMillis()).apply();   // asked: the next try is in 6 hours, a failure included
         new Thread(new Runnable() {
             @Override public void run() {

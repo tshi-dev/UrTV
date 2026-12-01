@@ -23,6 +23,24 @@ public final class NetGate {
         return lastFetchAt <= 0 || lastFetchAt > now || now - lastFetchAt >= minGapMs;
     }
 
+    /**
+     * docs/dev/PERF-BOOT.md («لمن أشغل الجهاز صار فيه ثقل»): the first BOOT_QUIET_MS of the TV's uptime (elapsedRealtime, a real boot only; a wake from
+     * standby is long past it) are the system's own busiest seconds, and the home's refreshes wait them out: none of them is needed to draw the home, which
+     * shows its kept copies. Each caller's own retry asks again after it (the minute tick, the next photo, the next read); a fetch of something the TV
+     * does not have yet never waits (ContentFile), and the adhan's alarm never asks.
+     */
+    public static final long BOOT_QUIET_MS = 90_000;
+
+    /** the TV has been up long enough for the home's refreshes ({@code uptimeMs}: SystemClock.elapsedRealtime) */
+    public static boolean settled(long uptimeMs) {
+        return uptimeMs >= BOOT_QUIET_MS;
+    }
+
+    /** how long a refresh asked at {@code uptimeMs} waits for the quiet to end (0: none) */
+    public static long quietLeft(long uptimeMs) {
+        return settled(uptimeMs) ? 0 : BOOT_QUIET_MS - Math.max(0, uptimeMs);
+    }
+
     /** A fetch for something that must be right in the background (the adhan's times): skipped only with the display off, never for another app in front. */
     public static boolean backgroundOk(boolean displayOn) {
         return displayOn;

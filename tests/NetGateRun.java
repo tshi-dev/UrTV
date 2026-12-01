@@ -17,6 +17,8 @@ public final class NetGateRun {
                 case "allowed": r = NetGate.allowed(b(f[1]), b(f[2])); break;   // allowed front display
                 case "due": r = NetGate.due(b(f[1]), b(f[2]), Long.parseLong(f[3]), Long.parseLong(f[4]), Long.parseLong(f[5])); break;   // due front display last gap now
                 case "background": r = NetGate.backgroundOk(b(f[1])); break;
+                case "settled": r = NetGate.settled(Long.parseLong(f[1])); break;   // settled uptimeMs (PERF-BOOT)
+                case "quiet": out.append(NetGate.quietLeft(Long.parseLong(f[1]))).append('\n'); continue;   // quiet uptimeMs -> the ms left
                 default: throw new IllegalArgumentException(f[0]);
             }
             out.append(r ? "yes" : "no").append('\n');

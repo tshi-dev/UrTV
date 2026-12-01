@@ -1,5 +1,5 @@
 # kind, inputs (1/0 flags, ms), expected, note
-# allowed: front display | due: front display lastFetchAt gapMs now | background: display
+# allowed: front display | due: front display lastFetchAt gapMs now | background: display | settled: uptimeMs | quiet: uptimeMs (-> ms left)
 allowed	1	1	yes	home in front, display on
 allowed	1	0	no	home in front, display off
 allowed	0	1	no	another app in front
@@ -14,3 +14,11 @@ due	0	0	1	1800000	99000000000	no	long ago but neither
 due	1	1	9000000	1800000	5000000	yes	the clock was set back: due, not stuck
 background	1	yes	display on, whichever app is in front: the adhan's times
 background	0	no	display off: skipped
+settled	0	no	the boot's first moment: the home's refreshes wait (docs/dev/PERF-BOOT.md)
+settled	45000	no	45 s after the boot: still the system's busy start
+settled	89999	no	just inside the 90 s
+settled	90000	yes	90 s after the boot: refreshes as before
+settled	86400000	yes	a TV up for a day (a wake from standby is long past the quiet)
+quiet	30000	60000	asked 30 s after the boot: waits 60 s more
+quiet	90000	0	after the quiet: no wait
+quiet	-5	90000	a clock that cannot be read as negative: the whole quiet, never more

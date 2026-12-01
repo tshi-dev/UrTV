@@ -196,7 +196,11 @@ final class PrayerTimes {
     static void refresh(final Context c, final Runnable done) {
         // standby: not asked now (the adhan itself rings on the computed times, and the home's minute tick asks when it is back in front)
         if (!sa.urtv.home.NetGate.backgroundOk(sa.urtv.home.NetGateAndroid.displayOn(c))) return;
+        // PERF-BOOT: asked at a boot (AdhanReceiver), the fetch waits out the boot's first 90 s on its own thread, then goes as before (the alarm was already
+        // set from the computed times: it never waits for this)
+        final long wait = sa.urtv.home.NetGate.quietLeft(android.os.SystemClock.elapsedRealtime());
         new Thread(() -> {
+            if (wait > 0) { try { Thread.sleep(wait); } catch (InterruptedException e) { return; } }
             if (refreshNow(c) && done != null) new android.os.Handler(android.os.Looper.getMainLooper()).post(done);
         }, "adhan-times").start();
     }
@@ -207,7 +211,7 @@ final class PrayerTimes {
      */
     static void refreshIfDue(Context c, Place place) {
         if (!PrayerMath.aladhanKnows(place.method)) return;   // Oman's ministry: Aladhan has no such method, the computed times are the times
-        if (!sa.urtv.home.NetGate.backgroundOk(sa.urtv.home.NetGateAndroid.displayOn(c))) return;   // a try is not counted while nothing could be asked
+        if (!sa.urtv.home.NetGate.backgroundOk(sa.urtv.home.NetGateAndroid.displayOn(c)) || !sa.urtv.home.NetGateAndroid.settled()) return;   // a try is not counted while nothing could be asked (standby, the boot's first 90 s)
         Calendar day = Calendar.getInstance(ZoneFix.zone(place.tz), Locale.US);
         String key = key(day, place);
         SharedPreferences sp = prefs(c);

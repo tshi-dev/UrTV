@@ -445,7 +445,7 @@ public class MainActivity extends Activity {
         wallFront.setAlpha(1f);
         wallShownKey = wallKeptKey;
         fullPhotoShown = true;
-        if (photoGlass != null) photoGlass.show(b, wallKeptKey, NetGate.allowed(resumed, NetGateAndroid.displayOn(this)));
+        if (photoGlass != null) photoGlass.show(b, wallKeptKey, NetGate.allowed(resumed, NetGateAndroid.displayOn(this)) && NetGateAndroid.settled());
         android.util.Log.i("UrTVHome", "trim: the kept photo is back at once");
         scheduleWallpaper(WallTurn.left(at, now, WALLPAPER_INTERVAL_MS));
         return true;
@@ -4548,7 +4548,7 @@ public class MainActivity extends Activity {
             sceneBackdrop.addView(photoGlass, sceneBackdrop.indexOfChild(wallFront) + 1, new FrameLayout.LayoutParams(-1, -1));
             photoGlass.place(cards, Dir.rtl(), row);
             Drawable d = wallFront.getDrawable();
-            if (d instanceof BitmapDrawable && ((BitmapDrawable) d).getBitmap() != null) photoGlass.show(((BitmapDrawable) d).getBitmap(), wallShownKey, NetGate.allowed(resumed, NetGateAndroid.displayOn(this)));
+            if (d instanceof BitmapDrawable && ((BitmapDrawable) d).getBitmap() != null) photoGlass.show(((BitmapDrawable) d).getBitmap(), wallShownKey, NetGate.allowed(resumed, NetGateAndroid.displayOn(this)) && NetGateAndroid.settled());
         } else photoGlass.place(cards, Dir.rtl(), row);
         photoGlass.setTime(clock.getText());
         clock.setVisibility(View.INVISIBLE);
@@ -5205,7 +5205,7 @@ public class MainActivity extends Activity {
             if (gen == wallGen) GlassSource.update(this, bm, key);   // the glass look's backdrop: made again only for another photo
             if (gen == wallGen) readGlassBackdrop();   // 4.5 «زجاجي»: the bar's glass follows it
             if (only) return;   // no network while only the owner's photos show
-            if (!NetGate.allowed(resumed, NetGateAndroid.displayOn(this))) return;   // another app came up, or standby: no network; the next rotation on return asks
+            if (!NetGate.allowed(resumed, NetGateAndroid.displayOn(this)) || !NetGateAndroid.settled()) return;   // another app came up, or standby, or the boot's first 90 s (PERF-BOOT): no network; the next rotation asks
             // 2. then the network: the photo list (once a day), the cache pruned, and the hosted photo if it was missing
             refreshPhotoIndex();
             pruneCachedPhotos(remotePhotos());
@@ -5255,7 +5255,7 @@ public class MainActivity extends Activity {
         wallFront.setScaleY(1f);
         wallFront.setTranslationX(0);   // nor its crop (PhotoGlass frames the new one)
         wallFront.setTranslationY(0);
-        if (photoGlass != null) photoGlass.show(bm, key, NetGate.allowed(resumed, NetGateAndroid.displayOn(this)));   // after the swap: its zoom is the new photo's
+        if (photoGlass != null) photoGlass.show(bm, key, NetGate.allowed(resumed, NetGateAndroid.displayOn(this)) && NetGateAndroid.settled());   // after the swap: its zoom is the new photo's
         fullPhotoShown = true;
         logFirstPhoto("full photo");
         if (!sharpLogged) { sharpLogged = true; android.util.Log.i("UrTVHome", "resume to sharp photo: " + (SystemClock.elapsedRealtime() - resumeAt) + " ms"); }

@@ -16,4 +16,9 @@ public final class NetGateAndroid {
             return true;
         }
     }
+
+    /** NetGate.settled on this TV's uptime: false in the first 90 s after a boot (docs/dev/PERF-BOOT.md) */
+    public static boolean settled() {
+        return NetGate.settled(android.os.SystemClock.elapsedRealtime());
+    }
 }

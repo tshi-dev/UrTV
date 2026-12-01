@@ -104,7 +104,7 @@ check("every other use waits for it to exist (the photo shown, the kept photo pu
 users = sorted(p.name for p in HOME.rglob("*.java") if re.search(r"\bPhotoGlass\b", read(p)) and p.name != "PhotoGlass.java")
 check("only the home's screen knows it", users == ["MainActivity.java"], users)
 check("each photo shown passes its key (pack:, photo:, bundled:, own:) and whether the network may be used now",
-      "showWallpaperIfCurrent(bm, gen, key);" in main and "photoGlass.show(bm, key, NetGate.allowed(resumed, NetGateAndroid.displayOn(this)));" in main)
+      "showWallpaperIfCurrent(bm, gen, key);" in main and "photoGlass.show(bm, key, NetGate.allowed(resumed, NetGateAndroid.displayOn(this)) && NetGateAndroid.settled());" in main)
 
 # ---- the cut-out: read, checked, kept
 check("from urtv-data's masks/ (its CDN copy when GitHub's raw host cannot be reached), nowhere else",
