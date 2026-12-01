@@ -1132,6 +1132,65 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   .sd-wx.at-corner{top:4.1vh;left:5.2vh;font-size:2.8vh}
   html.sd-wx-usual .top{display:flex!important}html.sd-wx-usual .top .dates,html.sd-wx-usual .top .mk,html.sd-wx-usual .top .rule{visibility:hidden}
   html.sd-wx-off .top .wx,html.sd-wx-off .top .wxline,html.sd-wx-off .top .wxsub{visibility:hidden}
+
+  /* ---------- docs/design/LAYOUT.md: the home's cards as frosted glass (#frost=1, the launcher's 4.4 layout pass) ----------
+     The launcher draws the glass behind each card itself (CardFrost: the home's photo blurred once, the cards' material over it, a 1 px edge), at the
+     rects this page reports (cardRects()); the page draws only the words. One card anatomy for every kind: a label (24 px at 1080p, the second ink,
+     no hairline, no ornament), the primary line (36 to 44 px), the secondary line (24 px, never under 22). --u is one 1080p pixel in this page's px. */
+  html.frost{--u:.5px;--pad:calc(24*var(--u));--gapu:calc(28*var(--u))}
+  html.frost .week{background:transparent!important;border:none!important;box-shadow:none!important;border-radius:calc(24*var(--u))!important;
+    padding:calc(20*var(--u)) var(--pad)!important;zoom:1!important;transform:none!important;backdrop-filter:none!important}
+  html.frost .week::before,html.frost .week::after,html.frost .week .frm,html.frost .week .dia,html.frost .week .turnmark{display:none!important}
+  html.frost .week .hd{font-size:calc(24*var(--u))!important;font-weight:500!important;line-height:1.25!important;color:var(--hsub,#C4C9D0)!important;
+    margin:0 0 calc(8*var(--u))!important;padding:0!important;gap:calc(12*var(--u))!important;letter-spacing:0!important;justify-content:flex-start!important}
+  html.frost .week .hd::after{display:none!important}
+  html.frost .week .hd .until{font-size:1em!important;color:var(--hsub,#C4C9D0)!important;font-weight:400!important}
+  html.frost .week .hd .until::before{content:'·';margin-inline-end:calc(12*var(--u))}
+  html.frost .week li{font-size:max(calc(22*var(--u)),calc(30*var(--u)*var(--z,1)))!important;border-bottom:none!important;padding:calc(6*var(--u)) 0!important;color:var(--hink,#EEF0F2)!important}
+  html.frost .week li *{font-size:inherit}
+  html.frost .week li.empty{font-size:calc(26*var(--u))!important;color:var(--hsub,#C4C9D0)!important}
+  /* «الصلاة القادمة»: the prayer and its time big, then one line «بعد ٣٨ دقيقة · الإقامة ٥:٢٤ م», then the day's progress */
+  html.frost .week li.np{display:grid!important;grid-template-columns:auto 1fr!important;column-gap:calc(14*var(--u))!important;row-gap:calc(6*var(--u))!important;align-items:baseline!important;padding:0!important}
+  html.frost .week li.np b{font-size:calc(44*var(--u))!important;line-height:1.15!important;color:var(--hacc,#E8C27A)!important;font-weight:500!important}
+  html.frost .week li.np .t{grid-column:2!important;font-size:calc(44*var(--u))!important;line-height:1.15!important;color:var(--hink,#EEF0F2)!important}
+  html.frost .week li.np .r,html.frost .week li.np .iq{font-size:calc(24*var(--u))!important;color:var(--hsub,#C4C9D0)!important;grid-column:1/-1!important;white-space:nowrap!important}
+  html.frost .week li.np .r{grid-row:2!important}
+  html.frost .week li.np .iq{grid-row:3!important;margin-top:calc(-4*var(--u))!important}
+  html.frost .week li.np .pb{grid-column:1/-1!important;grid-row:4!important;height:calc(4*var(--u))!important;border-radius:calc(2*var(--u))!important;margin-top:calc(8*var(--u))!important;background:color-mix(in srgb,var(--hink,#EEF0F2) 14%,transparent)!important}
+  html.frost .week li.np .pb i{background:var(--hacc,#E8C27A)!important;border-radius:inherit!important}
+  /* «الساعات القادمة»: six columns, the hour 22, the sign 32, the degrees 28 */
+  html.frost .week li.hrs{gap:calc(6*var(--u))!important;padding:calc(4*var(--u)) 0 0!important}
+  html.frost .week li.hrs .hc{gap:calc(6*var(--u))!important}
+  html.frost .week li.hrs .hc b{font-size:calc(22*var(--u))!important;color:var(--hsub,#C4C9D0)!important}
+  html.frost .week li.hrs .hc svg{width:calc(34*var(--u))!important;height:calc(34*var(--u))!important;stroke:var(--hacc,#E8C27A)!important}
+  html.frost .week li.hrs .hc i{font-size:calc(28*var(--u))!important;color:var(--hink,#EEF0F2)!important}
+  /* «مباراة فريقك القادمة»: the two clubs on the primary line, the time and «بعد يومين» under them */
+  html.frost .week li.mg{padding:0!important}
+  html.frost .week li.mg .mr{flex-wrap:wrap!important;row-gap:calc(6*var(--u))!important;column-gap:calc(12*var(--u))!important;font-size:calc(32*var(--u))!important;font-weight:500!important}
+  html.frost .week li.mg .mwhen,html.frost .week li.mg .dt{font-size:calc(24*var(--u))!important;color:var(--hsub,#C4C9D0)!important;font-weight:400!important;margin:0!important}
+  html.frost .week li.mg .mwhen{flex-basis:auto!important;order:5}
+  html.frost .week li.mg .dt{order:6}
+  html.frost .week li.mg .dt::before{content:'·';margin-inline-end:calc(12*var(--u))}
+  html.frost .week li.mg .mwhen + .dt{}
+  html.frost .week li.mg .x{color:var(--hsub,#C4C9D0)!important}
+  /* «الأسهم»: one ticker a line, the name, the line of the day, the price and the change on one baseline; never a lone ticker across the screen */
+  html.frost .week li.stk{gap:calc(16*var(--u))!important;font-size:calc(30*var(--u))!important;padding:calc(8*var(--u)) 0!important}
+  html.frost .week li.stk svg{width:calc(96*var(--u))!important;height:calc(30*var(--u))!important}
+  html.frost .week li.stk .px{min-width:0!important;font-weight:500!important}
+  html.frost .week li.stk .chg{min-width:calc(110*var(--u))!important;font-size:calc(24*var(--u))!important;text-align:end!important}
+  html.frost .week li.stk .cl{font-size:calc(22*var(--u))!important}
+  html.frost.hlt .week li.stk .up,html.frost.hlt .week li.stk svg.up{color:#13703A!important}
+  html.frost.hlt .week li.stk .down{color:#A3361B!important}
+  /* the focus: the card's own shape, a 3 px ring inside its edge (THEME.md §4); it never grows out of its place */
+  html.frost .week.lf,html.frost .week.live.lf,html.frost .week.tap.lf{transform:none!important;box-shadow:inset 0 0 0 calc(3*var(--u)) var(--hink,#EEF0F2)!important}
+  /* the side column: the cards fill its width; 24 px between them; the page has no margin of its own (the launcher places it on the grid) */
+  html.frost.side .mid,html.frost.side .mid.n2,html.frost.side .mid.n3{padding:0!important;gap:calc(24*var(--u))!important}
+  html.frost.side .mid .week{zoom:1!important;justify-content:flex-start!important}
+  /* the strip: three slots of the grid, a card as wide as its content needs (cardSlots), from the start edge; no lone card across the screen */
+  html.frost.row .mid,html.frost.row .mid.n2,html.frost.row .mid.n3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:var(--gapu)!important;padding:0!important;min-height:100vh;align-items:stretch!important}
+  html.frost.row .mid .week.s2{grid-column:span 2!important}
+  html.frost.row .mid .week.s3{grid-column:span 3!important}
+  html.frost.widget:not(.row):not(.side) .mid{padding:0!important;gap:var(--gapu)!important}
 @supports not (width:clamp(1px,1px,1px)){html.ck-small{--ckf:9.35vw}#fb{--k:1}}</style>
 </head>
 <body>
@@ -1408,6 +1467,15 @@ const CONFIG = {
   formStyle: (v => ['dots', 'boxes', 'boxes-letters'].includes(v) ? v : 'dots')(_Q.get('formstyle')),   // 4.4 beta 5 «شكل آخر المباريات»: boxes with ف ت خ (the default since 1 Dec), dots, boxes
 };
 const OLD_LOOK = CONFIG.cardStyle === 'classic';   // «شكل البطاقة: الشكل السابق»
+// docs/design/LAYOUT.md (#frost=1, the launcher's layout pass): the cards as frosted glass the launcher draws behind them (CardFrost), sized in 1080p px.
+// #u= is one 1080p pixel in this page's px (the launcher's screen height / 1080 / its density); without it, the screen's own height says it.
+const FROST = CONFIG.widget && _Q.get('frost') === '1';
+if (FROST) {
+  const u = parseFloat(_Q.get('u'));
+  const r = document.documentElement;
+  r.classList.add('frost');
+  r.style.setProperty('--u', (u > 0 && u < 8 ? u : Math.max(.25, (screen.height || 1080) / 1080)) + 'px');
+}
 document.documentElement.style.setProperty('--walldim', (CONFIG.wallDim / 100).toFixed(2));
 (() => {   // the home's cards in the tray's glass (see html.hcard); nothing without the two values, so every other page is as it was
   const ok = v => /^rgba\(\d{1,3},\d{1,3},\d{1,3},(0|1|0?\.\d{1,3})\)$/.test(v || '');
@@ -3589,6 +3657,32 @@ function markLive(){
 function setLiveFocus(on, kind = 'tasks'){
   liveCards().forEach(c => c.el.classList.toggle('lf', !!on && c.kind === kind));
 }
+// LAYOUT.md §6: in the strip a card is as wide as its content needs. The short lists (a few tickers, the next prayer, the next game, the tasks) take one
+// of the three slots; the others share what is left, the first of them taking it all; nothing stretches one card across the screen.
+const SLOT_ONE = ['stocks', 'tasks', 'nextprayer', 'nextmatch', 'matchday', 'livenow'];
+function frostSlots(){
+  if(!FROST || !document.documentElement.classList.contains('row')) return;
+  const n = CARDS.length, narrow = CARDS.filter(c => SLOT_ONE.includes(c.kind) && !(c.kind === 'stocks' && CONFIG.stocks.length > 3)).length;
+  let left = 3 - n;
+  CARDS.forEach(c => {
+    c.el.classList.remove('s2', 's3');
+    if(left <= 0 || (SLOT_ONE.includes(c.kind) && !(c.kind === 'stocks' && CONFIG.stocks.length > 3)) || narrow === n) return;
+    c.el.classList.add('s' + (1 + left)); left = 0;
+  });
+}
+// the cards' places in this page's px, for the launcher's glass behind them (CardFrost) and its layout check (.github/layout/measure.py): "l,t,r,b;l,t,r,b"
+function cardRects(){
+  return CARDS.filter(c => c.el.offsetParent).map(c => { const b = c.el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(v => v.toFixed(1)).join(','); }).join(';');
+}
+let RECTS_SAID = '';
+function sayRects(){   // once a change: the layout check reads it from the log (a WebView's console goes to logcat)
+  if(!FROST) return;
+  const now = cardRects();
+  if(now === RECTS_SAID) return;
+  RECTS_SAID = now;
+  console.info('UrTVRects ' + JSON.stringify({id: CONFIG.football ? 'football' : document.documentElement.classList.contains('side') ? 'side' : document.documentElement.classList.contains('row') ? 'row' : 'cards',
+    dpr: devicePixelRatio, cards: now ? now.split(';').map(x => x.split(',').map(Number)) : []}));
+}
 function liveRect(kind = 'tasks'){
   const c = liveCards().find(x => x.kind === kind);
   if(!c) return '';
@@ -3849,6 +3943,10 @@ function shrinkByContent(c){
 // The screensaver's pair beside the small clock
 // the bottom row down (and keeps 2vh of air)
 function fitCards(){
+  frostSlots();
+  try{ return fitCards0(); }finally{ setTimeout(sayRects, 50); }
+}
+function fitCards0(){
   if(CARDS.length < 2 && !CONFIG.widget) return;   // 4.4 the owner (the stocks card cut at the bottom on the home): a lone card on the launcher is fitted too
   const mid = document.querySelector('.mid');
   const tooTall = CONFIG.widget ? () => mid.getBoundingClientRect().height > innerHeight + .5 : pairTooTall;
