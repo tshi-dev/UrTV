@@ -36,6 +36,11 @@ public class NowPlayingProvider extends ContentProvider {
             k.addRow(new Object[]{sa.urtv.home.KidsNow.on(getContext()) ? 1 : 0});
             return k;
         }
+        if (uri != null && "pin_set".equals(uri.getLastPathSegment())) {   // «ابدأ بـ» «للصغار» waits for a PIN (read only: set or not, never the PIN)
+            MatrixCursor k = new MatrixCursor(new String[]{"set"});
+            k.addRow(new Object[]{sa.urtv.home.KidsNow.pinSet(getContext()) ? 1 : 0});
+            return k;
+        }
         if (uri != null && "setup".equals(uri.getLastPathSegment())) {
             MatrixCursor h = new MatrixCursor(new String[]{"running"});
             if (sa.urtv.home.setup.SetupHold.on()) h.addRow(new Object[]{1});

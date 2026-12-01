@@ -91,7 +91,7 @@ check("the old section keys land in their new section (a stored or passed one ke
       and canon.get("shows") == "content" and canon.get("phone") == "family" and canon.get("parental") == "family" and canon.get("control") == "apps"
       and canon.get("city") == "lang" and canon.get("place") == "lang" and canon.get("buttons") == "apps" and canon.get("adhan") == "pray" and canon.get("report") == "update" and canon.get("look") == "look" and canon.get("nope") == "null", canon)
 check("the activity: a section is opened from a link by its canonical key, and the search opens the row's section with the focus on that row",
-      "SettingsHub.canon(getIntent().getStringExtra(\"screen\"))" in st and "forceWant = found.get(i)[0];" in st and "open(found.get(i)[1]);" in st
+      "SettingsHub.canon(getIntent().getStringExtra(\"screen\"))" in st and "forceWant = r[0];" in st and "open(r[1]);" in st and "openFound(found.get(i));" in st
       and "SettingsHub.search(query)" in st and 'row("بحث في الإعدادات"' in st)
 city = st[st.index("private void cityRow()"):].split("\n    }\n")[0]
 check("4.3.3 the city in one place: every way to it (pickCity from the home's «المدينة», the control center, the question bar; a new intent too) opens «اللغة والموقع» on «المدينة» with its chooser",

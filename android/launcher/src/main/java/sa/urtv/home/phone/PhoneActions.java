@@ -212,6 +212,7 @@ final class PhoneActions implements Actions {
         }
         m.putAll(PhoneBridge.state(app));
         PhoneBridge.addAdhanLive(app, m);
+        m.put("adhan_locked", sa.urtv.home.PartsHome.off(app, "prayer"));   // 4.4 «أجزاء UrTV»: «المواقيت والأذان» off, AdhanReceiver plays nothing: the page leaves the adhan's rows out
         m.put("sleep_timer", PhoneApps.sleep(app));
         m.putAll(sa.urtv.home.GlassSource.phoneState(app));   // the glass look: which backdrop, and the veils it needs (thousandths)
         if (b != null && b.getString("idle") != null) {

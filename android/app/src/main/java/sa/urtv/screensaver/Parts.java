@@ -17,7 +17,7 @@ final class Parts {
     /** key, its name in «أجزاء UrTV», and its line (at most 8 words, docs/ui/SIMPLE.md): what goes with it */
     static final String[][] ALL = {
         {PRAYER, "المواقيت والأذان", "بطاقة الصلاة، والأذان، والإقامة، وتنبيه قبل الأذان"},
-        {TILAWAH, "تلاوة وأذان", "القرّاء والإذاعات، و«يُتلى الآن»"},
+        {TILAWAH, "تلاوة", "القرّاء والإذاعات، و«يُتلى الآن»"},
         {MATCHES, "المباريات والأندية", "مباريات اليوم، وفرقك، وتخطيط كرة القدم"},
         {MARKETS, "الأسواق", "الأسهم، وشريط الأسواق، ومحفظتي"},
         {WEATHER, "الطقس", "الطقس تحت التحية وفي شاشة التوقف"},
@@ -58,7 +58,7 @@ final class Parts {
         {"clean", "نظيف", "الساعة والتطبيقات، وبس", "clean", "cards,matches,markets,tilawah,prayer,saver,games,tasks,duas"},
         {"full", "كامل", "كل شي، وتختار وش تشيل", "tv", ""},
         {"couch", "كنبة", "ساعة كبيرة في الوسط", "couch", "cards,matches"},
-        {"prayer", "مصلّي", "المواقيت والأذان وتلاوة وأذان", "family", "matches,markets,games"},
+        {"prayer", "مصلّي", "المواقيت والأذان وتلاوة", "family", "matches,markets,games"},
         {"sport", "رياضة", "مباريات اليوم وفرقك", "sport", "markets,games,duas"},
         {"kids", "للصغار", "تطبيقاتهم والألعاب، والباقي مقفول", "tv", "markets,matches"},
         {"simple", "بسيط", "ساعة كبيرة وخمس تطبيقات على الأقل", "calm", "cards,matches,markets,tilawah,saver,games,tasks,duas,weather"},
@@ -107,6 +107,21 @@ final class Parts {
         for (String[] r : found) if (!hidesRow(partsOff, r[0])) out.add(r);
         return out;
     }
+
+    /** the line a search result carries instead of its section when its part is off (S14 of the design review: the way back to the part) */
+    static final String LOCKED = "الجزء مقفل، فعّله";
+
+    /**
+     * the search's results with every row, a row of a part that is off marked (a third cell, "locked") instead of dropped: «الأذان» searched
+     * after «نظيف» says its part is locked and OK on it opens «أجزاء UrTV» (visible() is the same list without them)
+     */
+    static java.util.List<String[]> withLocked(java.util.List<String[]> found, String partsOff) {
+        java.util.List<String[]> out = new java.util.ArrayList<>();
+        for (String[] r : found) out.add(hidesRow(partsOff, r[0]) ? new String[] {r[0], r[1], "locked"} : r);
+        return out;
+    }
+
+    static boolean locked(String[] r) { return r.length > 2 && "locked".equals(r[2]); }
 
     /** a section whose every row goes with parts that are off (the screensaver's own section, with «شاشة التوقف» off): no tile for it */
     static boolean hidesSection(String partsOff, java.util.List<String> rowsOfSection) {

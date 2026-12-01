@@ -9,4 +9,9 @@ public final class KidsNow {
     public static boolean on(Context c) {
         try { return Parental.state(c).kids; } catch (RuntimeException e) { return false; }
     }
+
+    /** a PIN is set (the answer only, never the PIN): «ابدأ بـ» applies «للصغار» once there is one, kids mode needs it */
+    public static boolean pinSet(Context c) {
+        try { return Parental.state(c).pinSet; } catch (RuntimeException e) { return false; }
+    }
 }
