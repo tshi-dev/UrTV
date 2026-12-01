@@ -26,11 +26,11 @@ tv() { "$PY" -I optimize/tv.py "$1" 2> /dev/null | tr -d '\r'; }
 say() { echo "$*"; echo "$*" >> "$DIG"; }
 now_ms() { local n; n=$(date +%s%N 2> /dev/null); case "$n" in *N|"") echo $(( $(date +%s) * 1000 )) ;; *) echo $(( n / 1000000 )) ;; esac; }
 
-if ! tv "getprop ro.build.version.sdk" | grep -qE '^[0-9]+$'; then
+if ! tv "getprop ro.build.version.sdk" | grep -E '^[0-9]+$' > /dev/null; then
   echo "!! The TV did not answer over ADB. Check it is on and on Wi-Fi (optimize/find-tv.sh if its address changed), then run the same command again."
   exit 1
 fi
-SDK=$(tv "getprop ro.build.version.sdk" | head -n 1)
+SDK=$(tv "getprop ro.build.version.sdk" | sed -n 1p)
 say "diag-remote: $(tv "getprop ro.product.manufacturer" | head -n 1) $(tv "getprop ro.product.model" | head -n 1), device $(tv "getprop ro.product.device" | head -n 1), Android $(tv "getprop ro.build.version.release" | head -n 1) (SDK $SDK), build $(tv "getprop ro.build.id" | head -n 1)"
 say "versions: home $(tv "dumpsys package sa.urtv.home | grep -m 1 versionCode" | sed 's/^ *//' | cut -d' ' -f1), extras $(tv "dumpsys package sa.urtv.extras | grep -m 1 versionCode" | sed 's/^ *//' | cut -d' ' -f1)"
 
@@ -107,7 +107,7 @@ collect() {   # $1: phase
   say "[$p] accessibility: $(grep -E 'Bound services|Enabled services|KeyEventDispatcher|touchExploration|mIsFilterKeyEventsEnabled|flags=' "$D/$p/accessibility.txt" | sed 's/^ *//' | tr '\n' ';' | head -c 380)"
   say "[$p] TCL processes: $(grep -oE '(com\.tcl|com\.android\.tv|com\.google\.android\.(tvlauncher|leanbacklauncher|tv\.remote))[A-Za-z0-9_.:]*' "$D/$p/ps.txt" | sort -u | tr '\n' ' ')"
   # the home's threads: where its main thread is
-  pid=$(tv "pidof sa.urtv.home" | head -n 1)
+  pid=$(tv "pidof sa.urtv.home" | sed -n 1p)
   if [ -n "$pid" ]; then
     tv "kill -3 $pid" > /dev/null; sleep 3
     tv "ls -l /data/anr" > "$D/$p/anr-list.txt"
