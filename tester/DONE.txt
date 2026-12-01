@@ -18,3 +18,4 @@ player-side
 x-draft
 perf-boot
 player-upgrade
+doctor-1010

@@ -1,0 +1,12 @@
+reboot 22:47:45
+up:  22:58:24 up 4 min,  0 users,  load average: 16.56, 10.70, 4.62
+== 12 min after up 23:10:25
+12-01 22:54:26.617   690   858 D SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package sa.urtv.doctor changed
+12-01 22:54:26.620   690   999 D SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package sa.urtv.doctor changed
+12-01 22:54:28.152   690   690 V StorageManagerService: Package sa.urtv.doctor does not have legacy storage
+12-01 22:54:40.271   690  1372 I TclAppBoot: [TclAppBootManagerImpl]:TclAppBootInfo{callerPkgName = 'android',callerFlag = '537657345',calleePkgName = 'sa.urtv.doctor',calleeComponent = 'sa.urtv.doctor/.AfterBoot',calleeFlag = '0'
+0
+0
+   Muted: true
+1800000
+finished
