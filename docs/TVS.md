@@ -30,6 +30,7 @@ app's preview of the same page and `measure.sh` writes «not measured»). Times 
 | Xiaomi MiTV-AFMU0 | 14 | works | not reported | not reported | Play Protect refused the home APK over ADB at first (`install.sh` now turns that check off for the install only and puts it back); SmartTube (about 25 MB) uploaded to 100%, then the install ended in a read timeout on the TV (slow steps now run in the background on the TV; `SKIP_EXTRAS=1` skips the extras) | not reported |
 | Xiaomi MiTV-AXTU0 | 14 | works | not reported | not reported | – | not reported |
 | Xiaomi MiTV-MZTU0 · 2 reports | 14 | works | not reported | not reported | – | not reported |
+| Xiaomi MiTV-AXFU0 | 14 | skipped: Google TV, Home stayed with launcherx (one report); Home through the add-on | not reported | not reported | the switch ends in «Home switch skipped» there: take the add-on path (`install.sh addon`, `dock.sh extras-setup`, `dock.sh home-watch on`) | not reported |
 | Xiaomi MiTV-MOOQ0 | not reported | not reported | not reported | not reported | – | not reported |
 | Sony BRAVIA 4K UR3 (BRAVIA_UR3) · 5 reports | 10 | works, first time | yes | turn on USB debugging and network debugging first | one TV showed up only as a Cast device until it was unplugged and plugged in again; SmartTube upload over Wi-Fi is slow but completes | 14 min |
 | Sony BRAVIA VH1 | 12 | works | not reported | not reported | SmartTube (about 25 MB) uploaded to 100%, then the install ended in a read timeout on the TV (slow steps now run in the background on the TV; `SKIP_EXTRAS=1` skips the extras) | not reported |
@@ -83,7 +84,7 @@ User reports (and the tester's own TV) since 4.3: on TCL G10/G08, Changhong (And
 is ours, yet the Home key opens Google TV's home (`launcherx`), which the firmware starts by name. The add-on «إضافات تلفزيونك» is the
 answer: its Home watch brings UrTV forward after each Home press («the person's home is ours», set by «جهّز كل شي» or
 `optimize/dock.sh home-watch on`). The in-TV setup's report says `Google TV: Home works through the add-on's watch…` (or that the
-watch is NOT bound). Never turn `launcherx` off (some Google TVs then cannot start). On Xiaomi the add-on's Home key catch is off (R-310: its remote's app buttons and volume), except on the Xiaomi Google TVs listed in `RemoteButtons.XIAOMI_GTV_HOME_CATCH` (MiTV-AFMU0/1, MiTV-AXTU0, MiTV-MZTU0; R-405): add a model there only from a report of that TV.
+watch is NOT bound). Never turn `launcherx` off (some Google TVs then cannot start). On Xiaomi the add-on's Home key catch is off (R-310: its remote's app buttons and volume), except on the Xiaomi Google TVs listed in `RemoteButtons.XIAOMI_GTV_HOME_CATCH` (MiTV-AFMU0/1, MiTV-AXTU0, MiTV-MZTU0, MiTV-AXFU0; R-405, R-566): add a model there only from a report of that TV.
 
 ## When the setup wizard owns the Wi-Fi (TCL G08/G10/G14, Google TV sets)
 
