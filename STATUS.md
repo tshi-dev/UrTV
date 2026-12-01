@@ -1,7 +1,7 @@
 # UrTV status
 
 One page with the state of everything. Every session reads it first and updates it when its work changes.
-Last update: 30 Nov 2026 23:30 UTC, the supervisor.
+Last update: 1 Dec 2026 07:30 UTC, the supervisor.
 
 ## Sessions (three only)
 | Session | Job |
@@ -20,7 +20,8 @@ For other work (games, sports, doctor, player), open a new session for the task 
 | Item | State |
 |---|---|
 | 4.3.7 | LIVE: v4.3.695, apk-latest 3.695, master 1b14eba7 |
-| 4.4 rc3 | apk-next **3.700**, next = 8de65f48. Checks green, review gate passes |
+| 4.4 rc5 | apk-next **3.712**, next = 11279336. Tester round rc5-full running (ACK 05:30 UTC) |
+| 4.4 rc6 | work/44-beta4 **59cde8fe**: Checks #860, Build #714, Screens #44 green; reviewer PASS (work/44-review a29237b7, merged with release's next push). `next` moves to it after rc5-full DONE, then the tester runs rc6 on 3.714 |
 | 4.4 final | **Wed 2 Dec**, only after the owner says OK |
 | Tester on 3.700 | 44-rc2-rest done: PASS 6-min floor, icons, settings at 720p, games' first row. 4 findings go to rc4 (release session): the league table's data, games lobby «نلعب بالريموت», cards over «كل التطبيقات», orange ring on «المباريات». Density 640 = the TV/OS, 4.4.1 |
 | League tables' data (4.4) | `sports/<id>.json` is written only by the release's own generator; master has none, so the TV shows 5 rows. **Owner's decision** (a) dispatch League fixtures from beta 4 now, or (b) after Wed's merge. Step (b) is in docs/dev/RELEASE.md |
@@ -61,7 +62,7 @@ tvOS ideas, league home, matchweek strip, «خطوط» clock, #42, repeats, rese
 ## Parked branches (archived sessions, all pushed)
 | Area | Branch | Open |
 |---|---|---|
-| Player | UrTV-Player-new work/icons-family bae1b997, work/fm-channel-seed 1636206e | CI blocked by billing; public UrTV-Player needs the same icons |
+| Player | UrTV-Player-new **work/player-rc 46f1eb6f** = work/theme-family 12e945fc + work/fm-channel-seed 1636206e (clean merge). CI running. Next: TRIGGER player-full on the TV after the 4.4 rounds, repeat until clean twice, then release | Public UrTV-Player: icons on work/icons-family 778c7e9, CI running |
 | Games | work/44-fold-b5 f67794d4, work/44-games-owner 49a8f644 | centring at 720p goes to the TV test |
 | Sports | work/44-clubs f9b6c5d9, work/44b5-zones 6968264b, work/45-matchweeks a9d84360 (4.5) | matchweek browser test never ran |
 | UI | work/44-rc2-fixes 081bd135 (in rc3) | player icon set in docs/mockups/icons/player/res |
