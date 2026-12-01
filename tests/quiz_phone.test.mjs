@@ -417,9 +417,9 @@ await run('language and theme', async () => {
   check('language: browser Arabic', (await get({ query: '', locale: 'ar-SA' })).startsWith('ar|rtl'));
   check('language: ?l=ar wins over an English browser', (await get({ query: '?l=ar', locale: 'en-US' })).startsWith('ar|rtl'));
   check('name constant gives the title', (await get({ query: '?l=ar' })).endsWith('|الأسرع') && (await get({ query: '?l=en' })).endsWith('|Fastest'));
-  check('theme: ?theme=dark forces the dark paper', (await get({ query: '?theme=dark', theme: 'light' })).includes('rgb(20, 19, 15)'));
+  check('theme: ?theme=dark forces the dark paper (the soft dark ground, docs/design/THEME.md)', (await get({ query: '?theme=dark', theme: 'light' })).includes('rgb(30, 33, 38)'));
   check('theme: ?theme=light forces the light paper', (await get({ query: '?theme=light', theme: 'dark' })).includes('rgb(239, 232, 218)'));
-  check('theme: follows the system without ?theme', (await get({ query: '?l=ar', theme: 'dark' })).includes('rgb(20, 19, 15)') && (await get({ query: '?l=ar', theme: 'light' })).includes('rgb(239, 232, 218)'));
+  check('theme: the soft dark without ?theme, whatever the system (the theme family, docs/design/THEME.md)', (await get({ query: '?l=ar', theme: 'dark' })).includes('rgb(30, 33, 38)') && (await get({ query: '?l=ar', theme: 'light' })).includes('rgb(30, 33, 38)'));
 });
 await run('no code', async () => {
   const { p, ctx } = await open({ url: '/', query: '?l=ar' });
