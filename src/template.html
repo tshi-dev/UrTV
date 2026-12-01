@@ -3988,7 +3988,12 @@ function fitCards(){
 function frostColumn(){
   if(FROST && document.documentElement.classList.contains('row')){   // the strip too: a card taller than the strip (a long verse at the 22 px floor) is left out, never cut through the shelf
     CARDS.forEach(c => c.el.style.removeProperty('display'));
-    CARDS.forEach(c => { const b = c.el.getBoundingClientRect(); if(CARDS.length > 1 && (b.top < -.5 || b.bottom > innerHeight + .5)) c.el.style.setProperty('display', 'none', 'important'); });
+    const shown = CARDS.slice(), out = c => { const b = c.el.getBoundingClientRect(); return b.top < -.5 || b.bottom > innerHeight + .5; };
+    while(shown.length > 1 && shown.some(out)){   // the tallest goes first (one tall card makes the whole row overflow), then the rest is measured again
+      const t = shown.reduce((a, c) => c.el.offsetHeight > a.el.offsetHeight ? c : a);
+      t.el.style.setProperty('display', 'none', 'important');
+      shown.splice(shown.indexOf(t), 1);
+    }
     return;
   }
   if(!FROST || !document.documentElement.classList.contains('side')) return;

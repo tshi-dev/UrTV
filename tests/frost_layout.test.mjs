@@ -62,17 +62,20 @@ for (const file of ['tv.html', 'tv-en.html']) {
   check(`${file} side: cardRects() says where the cards are (the glass and the layout check read it)`, side.rects && side.rects.split(';').length === 3, side.rects);
 
   // the strip beside the column: 9 columns (1250 px), a lone stocks card is one slot at the start edge
-  const strip = await page(file, 1250, 160, `home_panel=stocks&row=1&live=1&stocks=2222&${LIGHT}`);
+  const strip = await page(file, 1250, 208, `home_panel=stocks&row=1&live=1&stocks=2222&${LIGHT}`);
   const slot = (1250 - 2 * 28) / 3;
   const c = strip.cards[0] || [0, 0, 0, 0];
   const start = file === 'tv.html' ? Math.abs(c[2] - 1250) <= 1 : Math.abs(c[0]) <= 1;
   check(`${file} strip: a lone stocks card is one slot (${slot.toFixed(0)} px) at the start edge, never the whole strip`, strip.cards.length === 1 && Math.abs((c[2] - c[0]) - slot) <= 2 && start, JSON.stringify(strip.cards));
-  const two = await page(file, 1250, 160, `home_panel=stocks,verse&row=1&stocks=2222&${LIGHT}`);
+  const two = await page(file, 1250, 208, `home_panel=stocks,verse&row=1&stocks=2222&${LIGHT}`);
   check(`${file} strip: beside it a verse takes the two slots left (the whole strip used, each card its content's size)`, two.cards.length === 2
     && Math.abs((two.cards[1][2] - two.cards[1][0]) - (2 * slot + 28)) <= 2, JSON.stringify(two.cards));
   check(`${file} strip: both cards hug their words (top and bottom within 4 px)`, two.pads && two.pads.every(p => p && Math.abs(p[1] - p[0]) <= 4), JSON.stringify(two.pads));
+  const low = await page(file, 1250, 120, `home_panel=stocks,verse&row=1&stocks=2222&${LIGHT}`);
+  check(`${file} strip too low for the verse: the verse is left out whole, never cut through the shelf; the stocks card stays`, low.cards.length === 1
+    && low.cards[0][3] <= 120 && low.cards[0][1] >= 0, JSON.stringify(low.cards));
   // the focus: a ring inside the edge, the same corners, no growth
-  const foc = await page(file, 1250, 160, `home_panel=stocks&row=1&live=1&stocks=2222&${LIGHT}`, 'stocks');
+  const foc = await page(file, 1250, 208, `home_panel=stocks&row=1&live=1&stocks=2222&${LIGHT}`, 'stocks');
   check(`${file} strip: the focused card keeps its corners and its box (no scale out of its place)`, foc.lf[0] && foc.radius[0] === strip.radius[0]
     && foc.transform[0] === 'none' && JSON.stringify(foc.cards) === JSON.stringify(strip.cards), JSON.stringify([foc.lf, foc.radius, strip.radius, foc.transform, foc.cards, strip.cards]));
 
