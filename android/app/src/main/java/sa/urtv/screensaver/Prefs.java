@@ -1879,9 +1879,19 @@ final class Prefs {
         return new String[] {v.get("layout"), v.get("bg"), v.get("clock"), v.get("apps"), v.get("appearance"), v.get("cards")};
     }
 
+    /** did «الإضاءة» change since the home was last told (kept in our own file; never told means dark, the default) */
+    private boolean appearanceMoved() {
+        String now = appearance(), told = sp.getString("appearanceTold", "dark");   // never told: the default, dark
+        if (now.equals(told)) return false;
+        sp.edit().putString("appearanceTold", now).apply();
+        return true;
+    }
+
     /** the home reads the look now (its LOOK_CHANGED receiver); an older home, or none, simply reads it at its next minute as before */
     void lookChanged() {
-        if (ctx == null || !uiSmooth()) return;   // 4.4 beta 2: only with «تبديل الشكل بلا وميض» on; off, the home reads at its next return or minute, as in 4.4
+        // 4.4 beta 2: only with «تبديل الشكل بلا وميض» on; off, the home reads at its next return or minute, as in 4.4; but a change of «الإضاءة»
+        // (light or dark) is told at once whatever that switch says (rc8: the tester saw every screen stay dark after `saver.sh appearance light`)
+        if (ctx == null || (!uiSmooth() && !appearanceMoved())) return;
         try { ctx.sendBroadcast(new android.content.Intent(LOOK_CHANGED).setPackage("sa.urtv.home"), LOOK_PERMISSION); } catch (RuntimeException e) { }
     }
 

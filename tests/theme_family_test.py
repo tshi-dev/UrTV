@@ -141,8 +141,12 @@ check("settings in light (the owner, 1 Dec): the couch style swaps to THEME.md's
       and "ROW = 0x9EFFFFFF;" in cs and "CouchStyle.apply(look.light);" in text(SAVER / "SettingsActivity.java")
       and "if (base.light) return base;" in ts and "VEIL_PAPER = 0xE6ECEDEF" in ts and "int veil() { return lightLook ?" in ts)
 gl, gp = text(SAVER / "GameLook.java"), text(SAVER / "GamePrefs.java")
-check("the games: never chose «ليلي» = follow «الإضاءة» (the slate look in the dark, the paper in light); a chosen switch keeps its palettes",
-      "static final GameLook SLATE = new GameLook(true, 0xFF1E2126, 0xFFEEF0F2, 0xFF25292F," in gl and "GlassSource.light(c) ? PAPER : SLATE" in gl
+check("the games follow «الإضاءة» (rc8): light = THEME.md's light page (#ECEDEF, ink #14161A), dark = the slate (#1E2126, box #25292F); the night palettes are the person's choice in the dark, and the first one is the slate too",
+      "static final GameLook SLATE = new GameLook(true, 0xFF1E2126, 0xFFEEF0F2, 0xFF25292F," in gl and "if (GlassSource.light(c)) return PAPER;" in gl
+      and "static final GameLook PAPER = new GameLook(false, 0xFFECEDEF, 0xFF14161A, 0xFFFCFCFD," in gl and "new GameLook(true, 0xFF1E2126, 0xFFEEF0F2, 0xFF25292F" in gl.split("NIGHTS = {")[1]
       and "static boolean chose(Context c)" in gp and "GlassSource.light(c) ? NIGHT_OFF : NIGHT_ON" in gp)
 
+pf = text(SAVER / "Prefs.java")
+check("a change of «الإضاءة» is told to the home at once, whatever «تبديل الشكل بلا وميض» says (rc8: the screens stayed dark until a force-stop)",
+      "if (ctx == null || (!uiSmooth() && !appearanceMoved())) return;" in pf and 'sp.getString("appearanceTold", "dark")' in pf and "private boolean appearanceMoved()" in pf)
 sys.exit(1 if failed else 0)

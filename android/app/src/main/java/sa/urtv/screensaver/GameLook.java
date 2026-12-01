@@ -30,10 +30,10 @@ final class GameLook {
     static final int[] SIDES_NIGHT = {0xFF6FA3D4, 0xFFDE7B66, 0xFF7FC08C, 0xFFB195DE, 0xFFE0C06A, 0xFF5BBDB3, 0xFFE0A56E, 0xFF8DBFDE, 0xFFD595B4, 0xFFAEBB72};
 
     /** the day look: the approved paper (design/43 quiz-B*) */
-    static final GameLook PAPER = new GameLook(false, 0xFFEFE8DA, 0xFF16140F, 0xFFFBF8F1, 0xFF0E5A45, 0xFF0A4A39, 0xFFF2A93B, 0xFF16140F, 0xFFFFFFFF, 0xFF17A673, 0xFFE4572E, SIDES);
+    static final GameLook PAPER = new GameLook(false, 0xFFECEDEF, 0xFF14161A, 0xFFFCFCFD, 0xFF0E5A45, 0xFF0A4A39, 0xFFF2A93B, 0xFF16140F, 0xFFFFFFFF, 0xFF17A673, 0xFFE4572E, SIDES);
     /** the night looks (games/design/night-4-palettes.png, games/PLAN-NIGHT-PHONE.md): A warm charcoal (the default), B blue-black, C dim sepia; not pure black on white */
     static final GameLook[] NIGHTS = {
-        new GameLook(true, 0xFF1C1A17, 0xFFECE4D4, 0xFF2B2824, 0xFF11503F, 0xFF0C3C30, 0xFFE3A33F, 0xFF1A160F, 0xFFF4EFE4, 0xFF22755A, 0xFFD9694C, SIDES_NIGHT),
+        new GameLook(true, 0xFF1E2126, 0xFFEEF0F2, 0xFF25292F, 0xFF11503F, 0xFF0C3C30, 0xFFE3A33F, 0xFF1A160F, 0xFFFFFFFF, 0xFF25805F, 0xFFD9694C, SIDES_NIGHT),
         new GameLook(true, 0xFF12161C, 0xFFE6E9EE, 0xFF1E242C, 0xFF0F4D4A, 0xFF0B3A38, 0xFFE0A83E, 0xFF14120E, 0xFFF1F4F7, 0xFF217257, 0xFFD9694C, SIDES_NIGHT),
         new GameLook(true, 0xFF24201A, 0xFFE8DCC4, 0xFF332D25, 0xFF1F5A43, 0xFF174632, 0xFFD99A3A, 0xFF1A1409, 0xFFF3EBDA, 0xFF23785C, 0xFFD2694A, SIDES_NIGHT)};
 
@@ -55,7 +55,7 @@ final class GameLook {
      * (GamePrefs.nightNow); else the paper. It is read when a screen opens, so the switch on the games list redraws that screen and every game opened after it.
      */
     static GameLook of(Context c) {
-        if (!GamePrefs.chose(c)) return GlassSource.light(c) ? PAPER : SLATE;   // never chose: follows «الإضاءة» (the soft dark by default)
-        return GamePrefs.nightNow(c) ? NIGHTS[GamePrefs.palette(c)] : PAPER;
+        if (GlassSource.light(c)) return PAPER;   // «الإضاءة» light: THEME.md's light page (#ECEDEF, ink #14161A), whatever the night switch says
+        return GamePrefs.chose(c) && GamePrefs.nightNow(c) ? NIGHTS[GamePrefs.palette(c)] : SLATE;   // dark: the soft dark, or the night palette the person chose
     }
 }
