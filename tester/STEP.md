@@ -1,3 +1,5 @@
+CANCEL doctor-reports (1 Dec, supervisor): the owner pasted the sheet to me himself. Skip it; if you already started, stop and don't push anything about it.
+
 TRIGGER doctor-reports (1 Dec, supervisor, from the owner). Do it NOW, before the next step of your round. PC only, about 10 minutes.
 The owner posted the Doctor on X, and wants the reports checked. Reports land in Google Sheets: the UrTV setup-form RESPONSES spreadsheet in the owner's Google account (the one whose Apps Script holds `sync.gs` and `doctor`). Tabs: `doctor` and `doctor_refused`.
 1. Open it in Chrome (the owner's signed-in Google account; if you can't find it, look in Google Drive for the form «UrTV» responses sheet). Do NOT edit anything in the sheet.
