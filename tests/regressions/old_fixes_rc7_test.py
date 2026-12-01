@@ -30,6 +30,9 @@ check("install.sh: the rescue app is pushed only when it is installed and older 
       'dumpsys package sa.urtv.rescue | grep -m1 versionCode' in fn and '[ "$r" -lt "$h" ]' in fn and "push_install urtv-rescue.apk sa.urtv.rescue" in fn
       and '[ -n "$r" ]' in fn and "  push_install urtv-home.apk sa.urtv.home\n  update_rescue" in inst)
 
+check("review F157: a failed rescue update only warns (push_install runs in a subshell), the install of the rest goes on",
+      "( push_install urtv-rescue.apk sa.urtv.rescue ) ||" in fn and "if [ -n \"$r\" ]" in fn)
+
 game, words, tsv = text("android/app/src/main/java/sa/urtv/screensaver/GameActivity.java"), text("android/app/src/main/java/sa/urtv/screensaver/Words.java"), text("i18n/en/saver.tsv")
 check("the hand-over line is «سلّموا الريموت إلى %s» in the game, Words.java and the English table, and the old «لـ» form is gone",
       'S.t("سلّموا الريموت إلى %s", handName)' in game and 'S.n("سلّموا الريموت إلى %s")' in words and "سلّموا الريموت إلى %s\tPass the remote to %s" in tsv
