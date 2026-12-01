@@ -6,7 +6,11 @@ small, source or run:
   page that is not the full screensaver);
 - 4.4 F126: a dead side-cards renderer left its layout listener behind (the removal must be in onRenderProcessGone itself);
 - 4.4 F143: an empty screenshot kept the old PNG and said «saved» (tv.shot runs with a stub TV that captures nothing);
-- 4.3.7 F1: a node_modules symlink was tracked (no symlink in the index).
+- 4.3.7 F1: a node_modules symlink was tracked (no symlink in the index);
+- 4.3.5 F10/F11: a hidden page kept ticking the clock and turning the matches (onSecond and turn must skip while hidden);
+- `saver.sh updatechannel stable` set a channel that does not exist (stable is latest);
+- the rescue app's TV banner was its square icon stretched (every app's banner is @drawable/banner, a 16:9 PNG);
+- the owner-TV round read Arabic station names wrong in the C locale (round.sh sets LC_ALL before any sed).
 Run: python3 tests/regressions/old_fixes_44_test.py"""
 import io, os, re, subprocess, sys, tempfile, types
 from contextlib import redirect_stderr, redirect_stdout
@@ -41,6 +45,13 @@ check("F13: the catch-up runs tickDates only on the full screensaver (PAGE_FULL)
       "PAGE_FULL && typeof tickDates === 'function'" in body and not re.search(r"\(\s*typeof tickDates", body))
 check("F13: the catch-up runs applyNight only on the full screensaver (PAGE_FULL)",
       "PAGE_FULL && typeof applyNight === 'function'" in body and not re.search(r"\(\s*typeof applyNight", body))
+
+# 4.3.5 F10/F11: no work while hidden
+check("F10: the clock's second tick only marks the page as skipped while hidden",
+      "const onSecond = () => { if(document.hidden) PAGE_SKIPPED = true; else tickClock();" in page)
+check("F11: the matches turn only marks the page as skipped while hidden",
+      "const turn = () => { if(document.hidden) PAGE_SKIPPED = true; else renderMatches(true);" in page)
+check("F11: the catch-up brings the prayer card back too", "typeof tickPrayer === 'function') tickPrayer();" in body)
 
 # 4.4 F126: SideCards.onRenderProcessGone
 sc = src("android/launcher/src/main/java/**/SideCards.java")
@@ -78,6 +89,31 @@ with tempfile.TemporaryDirectory() as d:
         code = e.code
     check("F143: an empty capture is not reported as «saved»", "saved" not in out.getvalue() and code not in (None, 0), out.getvalue())
     check("F143: the old screenshot is not left to pass for the new one", not os.path.exists(local))
+
+# saver.sh updatechannel stable
+check("`saver.sh updatechannel stable` means latest", '[ "$ch" != stable ] || ch=latest; set1 updatechannel "$ch"' in
+      (ROOT / "optimize/saver.sh").read_text(encoding="utf-8"))
+
+# the TV banners: never the icon, always 16:9
+import struct  # noqa: E402
+bad = []
+for man in sorted(ROOT.glob("android/*/src/main/AndroidManifest.xml")):
+    for b in re.findall(r'android:banner="([^"]+)"', man.read_text(encoding="utf-8")):
+        if b != "@drawable/banner":
+            bad.append(f"{man.parent.parent.parent.name}: {b}")
+pngs = sorted(ROOT.glob("android/*/src/main/res/drawable-*/banner.png"))
+for png in pngs:
+    head = png.read_bytes()[:24]
+    w, h = struct.unpack(">II", head[16:24])
+    if w * 9 != h * 16 or ("xhdpi" in png.parent.name and not "xx" in png.parent.name and (w < 320 or h < 180)):
+        bad.append(f"{png.relative_to(ROOT)}: {w}x{h}")
+check("every app's TV banner is @drawable/banner, a 16:9 PNG (xhdpi at least 320x180), never the stretched icon",
+      not bad and any("rescue" in str(p) for p in pngs), bad)
+
+# the owner-TV round's locale
+rnd = (ROOT / "tester/auto/round.sh").read_text(encoding="utf-8")
+lc, sed = rnd.find("export LC_ALL=C.UTF-8"), re.search(r"\bsed\b", rnd)
+check("tester/auto/round.sh sets LC_ALL=C.UTF-8 before its first sed (Arabic station names)", lc != -1 and sed and lc < sed.start())
 
 # 4.3.7 F1: no symlink is tracked
 ls = subprocess.run(["git", "ls-files", "-s"], cwd=ROOT, capture_output=True, text=True)
