@@ -7,6 +7,10 @@ Last update: 30 Nov 2026 23:30 UTC, the supervisor.
 | Session | Job |
 |---|---|
 | Supervisor `session_01GQfSsAEjLK5e4Q43QBCtQD` | Talks to the owner, moves `next`, keeps this page |
+| Theme (job) `session_01HRGydSmVAtx76kv1pPyDXr` | One light theme across all apps, work/theme-family (4.4) |
+| Games modes (job) `session_01HRGydSpMKVCjJrwXk2j6gc` | Remote/phone play for every game, work/44-games-modes (4.4) |
+| Design review (job) `session_01HRGydRVnLSkJ6jGDQQ76BM` | Critical review: themes, sections, Downloader picker, work/design-review |
+| Old issues (job) `session_01HRGydT5mG8hPi3vgRkqZFw` | Every old user issue fixed and tested in 4.4, work/44-old-issues |
 | Release `session_01HRGydUbBrbEdQqENGhFkSF` | Builds, fixes, merges and tags the release |
 | Reviewer `session_01HRGydVNZNJnoC3KLJUogFq` | Independent review gate (docs/dev/reviews/) |
 
@@ -29,6 +33,8 @@ For other work (games, sports, doctor, player), open a new session for the task 
 - One theme across all apps and install pages: light by default unless switched, same box sizes. Theme session `session_01HRGydSmVAtx76kv1pPyDXr`, branches work/theme-family (likely 4.4.1)
 - Player: release when it is perfect, after many test rounds with the tester
 - Approval rules: confirmed
+- «All in 4.4»: theme and games modes go into 4.4; the date moves if needed, not the content
+- League table data: live (urtv-data 83c955d, data-archive 95a5e4c9)
 
 ## Waiting on the owner
 - League fixtures: run it now from the 4.4 branch (full table before Wednesday), or wait for the merge
