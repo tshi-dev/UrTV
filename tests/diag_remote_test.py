@@ -54,5 +54,8 @@ check("one folder, with each phase and the digest", len(folders) == 1 and all((f
 dig = (folders[0] / "digest.txt").read_text() if folders else ""
 check("the digest counts the remote's presses the kernel saw", "remote key presses the kernel saw" in dig and "KEY_DOWN×1" in dig, dig)
 src = (ROOT / "optimize/diag-remote.sh").read_text(encoding="utf-8")
+check("the screensaver app's version and signer, and its provider asked (timed): the clean-reinstall lead",
+      "dumpsys package sa.urtv.screensaver" in sent and any(c.startswith("content query --uri content://sa.urtv.screensaver.config") for c in sent)
+      and "screensaver provider:" in dig, dig)
 check("no address, serial or Wi-Fi name is asked for", not re.search(r"getprop (ro\.serialno|ro\.boot\.serialno)|ip addr|ifconfig|dumpsys wifi", src))
 sys.exit(1 if bad else 0)
