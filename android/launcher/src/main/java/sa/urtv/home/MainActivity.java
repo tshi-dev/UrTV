@@ -4388,8 +4388,10 @@ public class MainActivity extends Activity {
         title.setShadowLayer(dp(18), 0, 0, p.titleShadow);
         if (zoomName != null) zoomLabel(light);
         for (GradientDrawable e : tileEdges) e.setStroke(Math.max(1, bar(1.5f)), tileEdge(light));
-        if (sceneHome != null) sceneHome.light(light);   // LAYOUT.md: the big clock reads on the light veil too
-        if (photoGlass != null) photoGlass.light(light);
+        SceneHome scenes = sceneHome;   // LAYOUT.md: the big clock reads on the light veil too (only while the layer exists)
+        if (scenes != null) scenes.light(light);
+        PhotoGlass photoClock = photoGlass;
+        if (photoClock != null) photoClock.light(light);
         for (TextView t : new TextView[]{weatherLine, date, prayerLine}) t.setTextColor(p.soft);
         for (TextView t : new TextView[]{greeting, ampm, zoneLine, appsLabel}) t.setTextColor(p.gold);
         for (TextView t : new TextView[]{greeting, weatherLine, clock, ampm, date, zoneLine, prayerLine}) t.setShadowLayer(dp(3), 0, dp(1), p.shadow);
