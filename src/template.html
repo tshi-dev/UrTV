@@ -1151,8 +1151,8 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost .week li.empty{font-size:calc(26*var(--u))!important;color:var(--hsub,#C4C9D0)!important}
   /* «الصلاة القادمة»: the prayer and its time big, then one line «بعد ٣٨ دقيقة · الإقامة ٥:٢٤ م», then the day's progress */
   html.frost .week li.np{display:grid!important;grid-template-columns:auto 1fr!important;column-gap:calc(14*var(--u))!important;row-gap:calc(6*var(--u))!important;align-items:baseline!important;padding:0!important}
-  html.frost .week li.np b{font-size:calc(44*var(--u))!important;line-height:1.15!important;color:var(--hacc,#E8C27A)!important;font-weight:500!important}
-  html.frost .week li.np .t{grid-column:2!important;font-size:calc(44*var(--u))!important;line-height:1.15!important;color:var(--hink,#EEF0F2)!important}
+  html.frost .week li.np b{font-size:calc(40*var(--u))!important;line-height:1.15!important;color:var(--hacc,#E8C27A)!important;font-weight:500!important}
+  html.frost .week li.np .t{grid-column:2!important;font-size:calc(40*var(--u))!important;line-height:1.15!important;color:var(--hink,#EEF0F2)!important}
   html.frost .week li.np .r,html.frost .week li.np .iq{font-size:calc(24*var(--u))!important;color:var(--hsub,#C4C9D0)!important;grid-column:1/-1!important;white-space:nowrap!important}
   html.frost .week li.np .r{grid-row:2!important}
   html.frost .week li.np .iq{grid-row:3!important;margin-top:calc(-4*var(--u))!important}
@@ -1174,20 +1174,23 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost .week li.mg .mwhen + .dt{}
   html.frost .week li.mg .x{color:var(--hsub,#C4C9D0)!important}
   /* «الأسهم»: one ticker a line, the name, the line of the day, the price and the change on one baseline; never a lone ticker across the screen */
-  html.frost .week li.stk{gap:calc(16*var(--u))!important;font-size:calc(30*var(--u))!important;padding:calc(8*var(--u)) 0!important}
-  html.frost .week li.stk svg{width:calc(96*var(--u))!important;height:calc(30*var(--u))!important}
+  html.frost .week li.stk{gap:calc(10*var(--u))!important;font-size:calc(28*var(--u))!important;padding:calc(8*var(--u)) 0!important}
+  html.frost .week li.stk .nm{flex:1 1 auto!important;min-width:0!important;max-width:none!important}
+  html.frost .week li.stk:not(:only-child) svg{display:none!important}   /* a slot holds a ticker's line of the day only when it is alone; with more, the names keep the room */
+  html.frost .week li.stk .cl{display:none!important}   /* one slot has no room for «مغلق» on each line: the label says it when every market is closed */
+  html.frost .week li.stk svg{width:calc(56*var(--u))!important;height:calc(24*var(--u))!important;flex:0 1 auto!important;min-width:0!important}
   html.frost .week li.stk .px{min-width:0!important;font-weight:500!important}
-  html.frost .week li.stk .chg{min-width:calc(110*var(--u))!important;font-size:calc(24*var(--u))!important;text-align:end!important}
+  html.frost .week li.stk .chg{min-width:0!important;font-size:calc(24*var(--u))!important;text-align:end!important}
   html.frost .week li.stk .cl{font-size:calc(22*var(--u))!important}
   html.frost.hlt .week li.stk .up,html.frost.hlt .week li.stk svg.up{color:#13703A!important}
   html.frost.hlt .week li.stk .down{color:#A3361B!important}
   /* the focus: the card's own shape, a 3 px ring inside its edge (THEME.md §4); it never grows out of its place */
   html.frost .week.lf,html.frost .week.live.lf,html.frost .week.tap.lf{transform:none!important;box-shadow:inset 0 0 0 calc(3*var(--u)) var(--hink,#EEF0F2)!important}
   /* the side column: the cards fill its width; 24 px between them; the page has no margin of its own (the launcher places it on the grid) */
-  html.frost.side .mid,html.frost.side .mid.n2,html.frost.side .mid.n3{padding:0!important;gap:calc(24*var(--u))!important}
+  html.frost.side .mid,html.frost.side .mid.n2,html.frost.side .mid.n3{padding:0!important;gap:calc(24*var(--u))!important;grid-auto-rows:auto!important;align-content:start!important;min-height:0!important}
   html.frost.side .mid .week{zoom:1!important;justify-content:flex-start!important}
   /* the strip: three slots of the grid, a card as wide as its content needs (cardSlots), from the start edge; no lone card across the screen */
-  html.frost.row .mid,html.frost.row .mid.n2,html.frost.row .mid.n3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:var(--gapu)!important;padding:0!important;min-height:100vh;align-items:stretch!important}
+  html.frost.row .mid,html.frost.row .mid.n2,html.frost.row .mid.n3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:var(--gapu)!important;padding:0!important;min-height:0!important;align-items:start!important}
   html.frost.row .mid .week.s2{grid-column:span 2!important}
   html.frost.row .mid .week.s3{grid-column:span 3!important}
   html.frost.widget:not(.row):not(.side) .mid{padding:0!important;gap:var(--gapu)!important}

@@ -101,9 +101,9 @@ final class SceneClock extends View {
         m.postTranslate(f[1], f[2]);
         sh.setLocalMatrix(m);
         fill.setShader(sh);
-        fill.setColorFilter(new ColorMatrixColorFilter(frost(dark)));
-        fill.setAlpha(dark ? 0xF0 : 0xE0);   // a little see-through: the scene shows faintly through the frost
-        edge.setColor(0xE6FFFFFF);   // a thin bright rim, on a dark clock too (the fog scene's)
+        fill.setColorFilter(new ColorMatrixColorFilter(light ? ink() : frost(dark)));
+        fill.setAlpha(light ? 0xFF : dark ? 0xF0 : 0xE0);   // a little see-through: the scene shows faintly through the frost (never on the light veil)
+        edge.setColor(light ? 0x9914161A : 0xE6FFFFFF);   // a thin bright rim, on a dark clock too (the fog scene's); the light's own ink round the digits on its veil
         shadow.setColor(0x33000000);
         shadow.setShadowLayer(12 * density, 0, 3 * density, 0x59000000);   // soft: the digits read on a bright sky and a dark one
     }
@@ -119,6 +119,17 @@ final class SceneClock extends View {
         if (dark) lift.setScale(0.42f, 0.42f, 0.42f, 1f);
         else lift.set(new float[] {0.72f, 0, 0, 0, 76, 0, 0.72f, 0, 0, 76, 0, 0, 0.72f, 0, 76, 0, 0, 0, 1, 0});
         cm.postConcat(lift);
+        return cm;
+    }
+
+    /** LAYOUT.md §6: the light home lays its pale veil over the scene and these digits: they are the glass darkened to a deep ink (a quarter of its light,
+     *  greyed), so after the veil they still stand from the sky as dark glass, never the white frost that was the veil's own colour */
+    static ColorMatrix ink() {
+        ColorMatrix cm = new ColorMatrix();
+        cm.setSaturation(0.5f);
+        ColorMatrix down = new ColorMatrix();
+        down.setScale(0.22f, 0.22f, 0.24f, 1f);
+        cm.postConcat(down);
         return cm;
     }
 

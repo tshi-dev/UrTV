@@ -38,7 +38,7 @@ def lines(path):
 def parse(path):
     blocks, webs, rects, focus, rows = {}, {}, {}, [], []
     for ln in lines(path):
-        m = re.search(r"UrTVLayout (.*)$", ln)
+        m = re.search(r"UrTVLayout:? (.*)$", ln)
         if m:
             p = m.group(1).split()
             try:

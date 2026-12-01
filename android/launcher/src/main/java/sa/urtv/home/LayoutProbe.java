@@ -15,6 +15,9 @@ final class LayoutProbe {
 
     private static final java.util.Map<String, String> said = new java.util.HashMap<>();
 
+    /** a new home screen (its activity made again): every block is said again once */
+    static void reset() { said.clear(); }
+
     /** a block's rect in the window, logged when it changed */
     static void block(String name, int l, int t, int r, int b) {
         if (!BuildConfig.DEBUG || r <= l || b <= t) return;

@@ -792,7 +792,8 @@ public class MainActivity extends Activity {
             LayoutProbe.block("pills", r.left - o, r.top - o, r.right + o, r.bottom + o);
         }
         LayoutProbe.block("dock", tray);
-        if (greeting != null && greeting.getParent() instanceof View) LayoutProbe.block("greeting", (View) greeting.getParent());
+        View greetRow = greeting == null ? null : (View) greeting.getParent();   // the greeting's column (its words keep their 4 dp optical inset inside it)
+        if (greetRow != null && greetRow.getParent() instanceof View) LayoutProbe.block("greeting", (View) greetRow.getParent());
     }
 
     private int pillBarBottom() {
@@ -1033,6 +1034,7 @@ public class MainActivity extends Activity {
             }
         });
         hero.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> homeCard.fit());
+        if (BuildConfig.DEBUG) LayoutProbe.reset();
         if (BuildConfig.DEBUG) {   // docs/design/LAYOUT.md's check on the emulator (LayoutProbe, .github/layout/measure.py): where the blocks are, where the focus is drawn
             hero.getViewTreeObserver().addOnGlobalLayoutListener(this::probeLayout);
             hero.getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> {

@@ -23,13 +23,12 @@ shot() {   # name, seconds to wait: the picture, the view tree, and the layout l
   sleep "${2:-1.5}"
   adb exec-out screencap -p > "$OUT/$1.png"
   dump "$1"
-  adb logcat -d -s UrTVLayout:I chromium:I | grep -E "UrTVLayout|UrTVRects" > "$OUT/$1.layout.txt"
-  adb logcat -c
+  adb logcat -d -s UrTVLayout:I chromium:I | grep -E "UrTVLayout|UrTVRects" > "$OUT/$1.layout.txt"   # since the screen was opened (home, settings): the last line of each block is now
   echo "shot $1 $(stat -c %s "$OUT/$1.png" 2>/dev/null)"
 }
 start() { adb shell am start -W --activity-clear-task -n "$1" > /dev/null; }
 saver() { adb shell "am broadcast -n sa.urtv.screensaver/.SaverReceiver -a sa.urtv.screensaver.SET $*" > /dev/null; }
-home() { start sa.urtv.home/.MainActivity; sleep 8; start sa.urtv.home/.MainActivity; adb logcat -c; sleep 6; }   # twice: the big clock is up from the first start
+home() { start sa.urtv.home/.MainActivity; sleep 8; adb logcat -c; start sa.urtv.home/.MainActivity; sleep 6; }   # twice: the big clock is up from the first start
 
 saver --es start same
 saver --es teams 136013:Al-Hilal --es stocks 2222 --es cardstyle glass1
@@ -65,6 +64,7 @@ for mode in light dark; do
   # the settings, every style: the first screen, a row focused (the third), and the list at its end
   for st in buttons couch tvos; do
     saver --es settingsstyle $st
+    adb logcat -c
     start sa.urtv.screensaver/.SettingsActivity
     shot settings-$st-$mode 3
     key DPAD_DOWN DPAD_DOWN
@@ -76,6 +76,7 @@ for mode in light dark; do
   saver --es settingsstyle buttons
   # the owner's TV: an accent of his own and the framed focus, in tvOS (its focused row turned square and brown there)
   saver --es settingsstyle tvos --es accent amber --es focusstyle frame
+  adb logcat -c
   start sa.urtv.screensaver/.SettingsActivity
   key DPAD_DOWN DPAD_DOWN
   shot settings-tvos-$mode-accent 3
