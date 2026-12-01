@@ -50,6 +50,31 @@ public class SettingsActivity extends Activity {
     private EditText searchIn;          // the search's typing box (couch-tv's), kept while the search is shown
 
     /** The settings' scroll: up and down only; nothing can move the page sideways (scrollTo keeps x at 0). */
+    /**
+     * a debug build, for LAYOUT.md's check on the emulator (.github/layout/measure.py, tag UrTVLayout): the corner radius of the row that took the focus
+     * and of the one that left it (the shape never changes on focus), and the focused row as drawn against its list
+     */
+    private void probeFocus(View was, View now) {
+        for (View v : new View[] {was, now}) {
+            if (v == null) continue;
+            android.graphics.drawable.Drawable d = v.getBackground();
+            if (d instanceof android.graphics.drawable.StateListDrawable) d = d.getCurrent();
+            if (d instanceof android.graphics.drawable.GradientDrawable && android.os.Build.VERSION.SDK_INT >= 24)
+                android.util.Log.i("UrTVLayout", "row " + (v == now ? 1 : 0) + " " + ((android.graphics.drawable.GradientDrawable) d).getCornerRadius());
+        }
+        if (now == null || !(now.getParent() instanceof View)) return;
+        final View v = now, p = (View) now.getParent();
+        v.postDelayed(() -> {
+            if (!v.hasFocus()) return;
+            int[] a = new int[2], b = new int[2];
+            v.getLocationInWindow(a);
+            p.getLocationInWindow(b);
+            float sx = v.getScaleX(), sy = v.getScaleY(), w = v.getWidth(), h = v.getHeight(), px = v.getPivotX(), py = v.getPivotY();
+            android.util.Log.i("UrTVLayout", "focus row " + Math.round(a[0] + px - px * sx) + " " + Math.round(a[1] + py - py * sy) + " " + Math.round(a[0] + px + (w - px) * sx) + " "
+                    + Math.round(a[1] + py + (h - py) * sy) + " in " + b[0] + " " + b[1] + " " + (b[0] + p.getWidth()) + " " + (b[1] + p.getHeight()));
+        }, 700);
+    }
+
     static final class UpDownScroll extends ScrollView {
         UpDownScroll(android.content.Context c) { super(c); }
         @Override public void scrollTo(int x, int y) { super.scrollTo(0, y); }
@@ -118,6 +143,11 @@ public class SettingsActivity extends Activity {
         scroll = new UpDownScroll(this);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setHorizontalScrollBarEnabled(false);
+        // docs/design/LAYOUT.md §6: a list that goes on past the screen's edge fades out there (and at the top once scrolled), never a row cut hard
+        // in the middle: the fade is the cue that there is more. Only while there is more that way (the ScrollView's own fading edge).
+        scroll.setVerticalFadingEdgeEnabled(true);
+        scroll.setFadingEdgeLength(dp(56));
+        if (BuildConfig.DEBUG) scroll.getViewTreeObserver().addOnGlobalFocusChangeListener(this::probeFocus);
         FrameLayout frame = new FrameLayout(this);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
