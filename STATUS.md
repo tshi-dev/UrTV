@@ -30,10 +30,12 @@ For other work (games, sports, doctor, player), open a new session for the task 
 - F141: light mode is suggested on weak TVs, never automatic (rc4)
 - Doctor card in 4.3.7: stays off. The doctor is offered only in the suggested apps list
 - Doctor post: make an image with shots of the app (tester trigger doctor-shots). Message: «نختبر التلفزيونات عشان يبقى تطبيقنا هو الواجهة الرئيسية. جرّب «فحص تلفزيونك» وأرسل لنا التشخيص»
-- One theme across all apps and install pages: light by default unless switched, same box sizes. Theme session `session_01HRGydSmVAtx76kv1pPyDXr`, branches work/theme-family (likely 4.4.1)
+- One theme across all apps and install pages: SOFT DARK by default (not too dark), the same everywhere always; light only when switched; same box sizes. Theme session `session_01HRGydSmVAtx76kv1pPyDXr`, branches work/theme-family (likely 4.4.1)
 - Player: release when it is perfect, after many test rounds with the tester
 - Approval rules: confirmed
 - «All in 4.4»: theme and games modes go into 4.4; the date moves if needed, not the content
+- Design review answers: live = red dot + «مباشر»; last five = letters ف ت خ; club page «تابع»/«صفحة الخصم» as buttons; focus ring kept
+- Deep design direction (identity, IA, section redesigns with mockups) requested from the design session; 4.4 gets only the safe parts
 - League table data: live (urtv-data 83c955d, data-archive 95a5e4c9)
 
 ## Waiting on the owner
