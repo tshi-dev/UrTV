@@ -4870,6 +4870,10 @@ function cardBlurNow(){
     img.src = url;
   }catch(e){}
 }
+// LAYOUT.md (#frost=1): the launcher resizes the page as the home settles (the strip narrows when «كنبة»'s side column comes): the cards are fitted
+// again, so a card that fitted the wide strip and no longer fits is left out (frostColumn), never run through the shelf
+let FROST_RESIZE = 0;
+if(FROST) addEventListener('resize', () => { clearTimeout(FROST_RESIZE); FROST_RESIZE = setTimeout(() => { if(typeof fitCards === 'function') fitCards(); }, 150); });
 // a resized screen moves the card over the photo: draw the copy again (at once, the photo has settled)
 let CARD_RESIZE = 0;
 addEventListener('resize', () => {
