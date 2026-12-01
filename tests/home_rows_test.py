@@ -51,10 +51,11 @@ else:
 check("the box is its own, after «كمّل المشاهدة» and before «كل التطبيقات», the same sides and padding; empty when the home is built",
       main.index("content.addView(tvRowsBox") < main.index("content.addView(kindRowsBox") < main.index("content.addView(appsLabel")
       and "kindRowsBox.setPadding(bar(FavBar.PAD_SIDE), 0, bar(FavBar.PAD_SIDE), 0);" in main
-      and main.count("showKindRows();") == 2 and "if (kindRevealed) showKindRows();" in fn(main, "private void showApps(") and "kindRevealed = true;" in fn(main, "private void revealKindRows("))
+      and main.count("showKindRows();") == 2 and "if (kindRevealed) showKindRows();" in fn(main, "private void showApps(") and "kindRevealed = true;" in fn(main, "private boolean revealKindRows("))
 dispatch = fn(main, "private boolean dispatchKey(KeyEvent e)")
 check("built only on ▼ from the favourites (or the last row of «كمّل المشاهدة»), before Android looks for the next focus: the key goes on to them",
-      "if (e.getAction() == KeyEvent.ACTION_DOWN && e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN) revealKindRows(getCurrentFocus());" in dispatch
+      "if (e.getAction() == KeyEvent.ACTION_DOWN && e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && revealKindRows(getCurrentFocus())) return true;" in dispatch
+      and "removeOnGlobalLayoutListener(this);" in fn(main, "private boolean revealKindRows(") and "first.get(Math.min(at, first.size() - 1)).requestFocus();" in fn(main, "private boolean revealKindRows(")
       and dispatch.index("revealKindRows(") < dispatch.rindex("return super.dispatchKeyEvent(e);")
       and "boolean onTray = dockCards.contains(from)" in main and "boolean onLastTv = !tvCards.isEmpty() && tvCards.get(tvCards.size() - 1).contains(from);" in main)
 show = fn(main, "private void showKindRows()")

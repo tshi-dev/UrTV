@@ -2653,17 +2653,34 @@ public class MainActivity extends Activity {
     }
 
     /** ▼ on a favourite, or on the last row of «كمّل المشاهدة»: the rows are built now, so the focus finds them */
-    private void revealKindRows(View from) {
-        if (from == null || !kindRowsWanted()) return;
+    /**
+     * True when this ▼ is taken here: the rows were just built, so the focus moves to them only once they are laid out (a card with no place
+     * yet left the page where it was, the emulator's run 60); the page then slides to them as on any later ▼.
+     */
+    private boolean revealKindRows(View from) {
+        if (from == null || !kindRowsWanted()) return false;
         boolean onTray = dockCards.contains(from) || (from == allAppsCard && allAppsCard != null);
         boolean onLastTv = !tvCards.isEmpty() && tvCards.get(tvCards.size() - 1).contains(from);
         if (!onTray && !onLastTv) {
             if (!kindRevealed && !kindToldOnce) { kindToldOnce = true; android.util.Log.i("UrTVHome", "kind rows: down not from the tray or the last row above, nothing built"); }   // once
-            return;
+            return false;
         }
         kindRevealed = true;
+        boolean had = !kindCards.isEmpty();
         showKindRows();
         android.util.Log.i("UrTVHome", "kind rows: " + kindCards.size() + " built from " + kindApps.size() + " apps (down from " + (onTray ? "the tray" : "watch next") + ")");   // counts only
+        if (had || kindCards.isEmpty() || (onTray && !tvCards.isEmpty())) return false;   // laid out already, nothing to go to, or «كمّل المشاهدة» is the next row
+        final int at = Math.max(0, (onTray ? dockCards : tvCards.get(tvCards.size() - 1)).indexOf(from));
+        kindRowsBox.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override public void onGlobalLayout() {
+                kindRowsBox.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                if (kindCards.isEmpty() || isDestroyed()) return;
+                List<View> first = kindCards.get(0);
+                View f = getCurrentFocus();
+                if (f == from || f == null) first.get(Math.min(at, first.size() - 1)).requestFocus();   // the person has not moved on meanwhile
+            }
+        });
+        return true;   // the focus stays on the tray this one frame; never lost
     }
 
     private void clearKindRows() {
@@ -6039,7 +6056,7 @@ public class MainActivity extends Activity {
             }
         }
         if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && backExitTakes(e)) return true;
-        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN) revealKindRows(getCurrentFocus());   // built now, wired before Android looks for the next focus
+        if (e.getAction() == KeyEvent.ACTION_DOWN && e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && revealKindRows(getCurrentFocus())) return true;   // built now; just built: the focus follows once they are laid out
         return super.dispatchKeyEvent(e);
     }
 
