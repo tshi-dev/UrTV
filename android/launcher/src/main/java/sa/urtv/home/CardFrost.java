@@ -57,7 +57,7 @@ final class CardFrost extends View {
 
     private android.webkit.WebView watched;
     private boolean reading;
-    private int polls;
+    private int polls, waits;
 
     /**
      * Asks the page where its cards are (cardRects()) a few times after it loads (fonts and the first rows settle the sizes), then every 20 s while it is on
@@ -72,7 +72,13 @@ final class CardFrost extends View {
 
     private final Runnable poll = new Runnable() { @Override public void run() {
         android.webkit.WebView w = watched;
-        if (w == null || !isAttachedToWindow()) return;
+        if (w == null) return;
+        if (!isAttachedToWindow()) {   // not in the window yet (made and asked in the same frame): ask again shortly, a few times at most, never a loop
+            if (waits++ < 20) postDelayed(this, 250);
+            else if (BuildConfig.DEBUG) android.util.Log.i(LayoutProbe.TAG, "frost " + id + " never attached");
+            return;
+        }
+        waits = 0;
         Context c = getContext();
         material(GlassStyle.material(GlassSource.lookName(c), GlassSource.light(c), GlassStyle.CARDS));
         Bitmap b = GlassSource.backdropKnown();
@@ -88,7 +94,7 @@ final class CardFrost extends View {
     /** the home went behind an app: no poll while it is not seen (the perf review); resume() asks again at once */
     void pause() { removeCallbacks(poll); }
 
-    void resume() { if (watched != null) { removeCallbacks(poll); polls = 4; post(poll); } }
+    void resume() { if (watched != null) { removeCallbacks(poll); polls = 0; waits = 0; post(poll); } }
 
     /** onTrimMemory: let go of the backdrop and its shader (GlassSource's copy stays the one bitmap; the next poll takes it back if it is still there) */
     void trim() { backdrop = null; shader = null; shaderFor = null; photo.setShader(null); invalidate(); }
