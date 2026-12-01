@@ -33,6 +33,9 @@ final class SideCards {
     /** where the cards strip starts (window px), -1 when there is none (HomeCard.stripTop) */
     interface Strip { int top(); }
 
+    /** the bottom edge (window px) of the quick buttons' bar, 0 when it is not there: the column starts below it (4.4 rc3, «كنبة»: the bar lay 15 px over the first card) */
+    interface Floor { int bottom(); }
+
     /** how far the home's page is scrolled up (0 on its first screen): the column is part of the first screen only */
     interface Page { int scrollY(); }
 
@@ -40,6 +43,7 @@ final class SideCards {
     private final ViewGroup parent;
     private final Strip strip;
     private final Page page;
+    private final Floor floor;
     /** the column never runs into the strip (run 22: with the plain clock the strip is higher, and the column's second card lay over it): checked at
      *  every layout of the screen, the column hidden while its whole height does not fit above the strip, never cut */
     private final android.view.ViewTreeObserver.OnGlobalLayoutListener fitter = this::fit;
@@ -47,11 +51,18 @@ final class SideCards {
     private final RenderGuard guard = new RenderGuard();   // a renderer that keeps dying: the column stays away for a while (as HomeCard's card)
     private String shown;   // the page's address now on the screen, null for none
 
-    SideCards(Activity activity, ViewGroup parent, Strip strip, Page page) {
+    SideCards(Activity activity, ViewGroup parent, Strip strip, Page page, Floor floor) {
         this.activity = activity;
         this.parent = parent;
         this.strip = strip;
         this.page = page;
+        this.floor = floor;
+    }
+
+    /** where the column starts (window px): its place, or GAP under the buttons' bar when that reaches lower; never so low that under 200 (1080p px) of height is left */
+    static int top(int floorPx, int h) {
+        int top = Math.max(FavBar.px(TOP, h), floorPx > 0 ? floorPx + FavBar.px(GAP, h) : 0);
+        return Math.min(top, FavBar.px(BOTTOM - 200, h));
     }
 
     /** the option in a page fragment: "a", "b", or null for off (anything else is off) */
@@ -117,9 +128,10 @@ final class SideCards {
             web.setOverScrollMode(View.OVER_SCROLL_NEVER);
             web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
             int h = activity.getResources().getDisplayMetrics().heightPixels;
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(FavBar.px(W, h), FavBar.px(BOTTOM - TOP, h));
+            int top = top(floor.bottom(), h);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(FavBar.px(W, h), FavBar.px(BOTTOM, h) - top);
             lp.leftMargin = FavBar.px(X, h);   // the screen's left in both directions (the clock is centred, the greeting is on the right)
-            lp.topMargin = FavBar.px(TOP, h);
+            lp.topMargin = top;
             parent.addView(web, lp);
             parent.getViewTreeObserver().addOnGlobalLayoutListener(fitter);
         }
@@ -189,6 +201,9 @@ final class SideCards {
         int h = activity.getResources().getDisplayMetrics().heightPixels;
         int vis = fits(page.scrollY(), strip.top(), FavBar.px(BOTTOM + GAP, h)) ? View.VISIBLE : View.INVISIBLE;
         if (web.getVisibility() != vis) web.setVisibility(vis);
+        int top = top(floor.bottom(), h);   // the buttons' bar moves (a button hidden, the text larger): the column follows, only when it differs
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) web.getLayoutParams();
+        if (lp != null && lp.topMargin != top) { lp.topMargin = top; lp.height = FavBar.px(BOTTOM, h) - top; web.setLayoutParams(lp); }
     }
 
     /** the column goes, page and all */

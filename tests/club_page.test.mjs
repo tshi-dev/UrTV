@@ -96,6 +96,20 @@ const ALL = { 'teams/136001.json': TEAM, 'sports/4668.json': SPORTS, 'h:champion
     && !(await p.evaluate(() => !!document.querySelector('ul.mpt'))) && (await p.evaluate(() => document.querySelectorAll('.mpcl .tl').length)) === 5, sub + ' / ' + tabs + errors.join('|'));
   await ctx.close();
 }
+{   // R-515 (design review S7): a long club name in a last-five tile takes a second line, not «جونبوك هي…»; «تبدأ بعد وقت الظهر بساعة» says the prayer's time, never «after noon»
+  const { p, ctx } = await open(ALL);
+  const cut = await p.evaluate(() => {
+    const s = document.querySelector('.mpcl .tl span'); s.textContent = 'جونبوك هيونداي موترز';
+    return { w: s.scrollWidth - s.clientWidth, h: s.scrollHeight - s.clientHeight, lines: Math.round(s.clientHeight / parseFloat(getComputedStyle(s).lineHeight)) };
+  });
+  check('the last-five tile shows a long club name whole (no ellipsis cut), on two lines', cut.w <= 0 && cut.h <= 0 && cut.lines === 2, JSON.stringify(cut));
+  const line = await p.evaluate(() => {
+    const day = fbDayOf(Date.parse('2026-11-04T09:00:00Z')), dhuhr = fbPrayers(day).find(x => x.name === 'الظهر');
+    return fbSentence({ strTimestamp: new Date(dhuhr.at + 65 * 60000).toISOString().slice(0, 19) });
+  });
+  check('«تبدأ بعد وقت الظهر بساعة و٥ دقائق»: the word «وقت» keeps «after Dhuhr» from reading as «in the afternoon»', line === 'تبدأ بعد وقت الظهر بساعة و٥ دقائق', line);
+  await ctx.close();
+}
 for (const [w, h] of [[1280, 720], [960, 540]]) for (const style of ['dots', 'boxes-letters']) {   // the sizes: nothing under the rows' muted size, the tiles inside the screen
   const { p, ctx, errors } = await open(ALL, [w, h], 'dist/tv.html', '&formstyle=' + style);
   const r = await p.evaluate(() => {
