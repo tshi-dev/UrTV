@@ -1,1 +1,2 @@
 ACK 44-tour 2026-12-01 00:10 UTC
+DONE 44-tour FAIL 2 2026-12-01 00:43 UTC - 66 shots in tester/44-tour/ (INDEX.md); fails: football table (5 rows, no toggle), quick card
