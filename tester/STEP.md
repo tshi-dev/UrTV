@@ -1,3 +1,14 @@
+TRIGGER rc6-full
+
+▶▶ 4.4 RC6 ROUND (1 Dec). Do this BEFORE player-full. Thank you for rc5-full: its 5 FAILs went to the release session for rc7 (not expected fixed in rc6; just note them again if seen).
+0. Wait until apk-next version.txt shows 3.714 or newer (next = 59cde8fe). `git fetch origin work/44-beta4 && git checkout origin/work/44-beta4 -- optimize tester`, install all four apps AND the rescue app. Note versions.
+1. The quick auto round (`tester/auto/round.sh`): counts + every FAIL + jank_home_pct.
+2. OLD ISSUES (priority): `git fetch origin work/44-old-issues && git show origin/work/44-old-issues:tester/OLD-ISSUES-TV.md`; run all 26 checks, PASS/FAIL each with its shot/log. Report to tester/rc6/OLD-ISSUES.md.
+3. The rc5 parts not done: «كامل» at 720p with large text (scrolls, «كمّل» reachable); settings search «الأذان» with the adhan part off shows «الجزء مقفل، فعّله»; light mode: «كل التطبيقات» focus and «ابدأ بـ» rows visible; dialogs, تلاوة, أذان, an install screen: shots in dark (and note which are not slate #1E2126).
+4. rc6 changes: «للصغار» with a PIN set asks the PIN then turns kids mode on; without a PIN nothing breaks; the light-mode suggestion text (only if it appears, never automatic).
+5. Games with phones only if a phone is available (else write NOT TESTED).
+Shots to tester/rc6/ (clean). Report tester/rc6/REPORT.md, then `DONE rc6-full PASS|FAIL <n>`. Restore the owner's setup (and `wm density reset` after any reboot).
+
 TRIGGER player-full
 
 ▶▶ UrTV PLAYER RELEASE ROUND (1 Dec). QUEUED: start only AFTER `DONE rc5-full` AND the rc6 4.4 round (a TRIGGER rc6-full will be added); the 4.4 rounds come first. The owner wants the Player perfect: this round repeats until clean twice in a row. TV muted; restore his setup at the end (layout, idle, size, saver.sh show, his Player sources).
