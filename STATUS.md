@@ -17,6 +17,13 @@ Last update: 1 Dec 2026 11:05 UTC, the supervisor.
 For other work (games, sports, doctor, player), open a new session for the task and archive it when it's done. Its result goes here.
 
 ## Release
+- **1 Dec 23:10 Riyadh round.** next = rc8 c5cd072b (apk-next 3.726). Release still ON HOLD for design.
+  - Design job session_01HRGydUkPW4cQdEmEbeNAtu round 3 (work/44-design-a 83c2c8b9): robots→monogram, stocks align, clock collision/contrast, wide classic hours card, football <22px, light clock veil; + CardFrost BitmapShader & pause poll (perf review). Supervisor must LOOK at shots before the owner.
+  - Backup/rows job session_01HRGydRKWT2dBXoaSWpjamD (work/44-backup-a 7ac66c6e): backup APPROVED; rows rework (no placeholder, ≥3 apps, grid, pill overlap) after merging design.
+  - Perf job session_01HRGydTPV7tKmzFP1BN3T9E (work/44-perf-a 78e08cd7): tester perf-boot = TV memory-starved (2.35/2.4 GB, swap), a11y + WebView card a11y tree cost; fix d4528ba; needs a tester meminfo round.
+  - Doctor 1010 features on main c0c2636, doctor-beta build 1.0.0.1009 (run 46726748541). Owner pastes server/dist/doctor.gs; tester doctor-1010 round ACKed. Then owner OK → promote to latest.
+  - Player v0.11.0-rc1 (public pre-release, 1191, cert = v0.10.0): upgrade over owner's PASS, soak flat 50–58 MB. Fix job session_01HRGydV5PFUSTk78ZEz2Xsp (work/player-rc3): D-pad focus path, text field, faint error behind menu.
+  - Tester queue: doctor-1010 → hdmi-preview.
 - **1 Dec 19:00 Riyadh — RELEASE ON HOLD (owner).** Owner shots of the light home + settings: misaligned edges, template side cards, one-ticker stock slab touching the dock, dock focus escaping its box, settings focus changing shape. Wed release trigger DISABLED.
   - RCA: (1) the 4.4 design/theme work was a colour-token audit (THEME.md has colours, radii, box sizes, but no layout grid or focus-shape rule). (2) Tester checks were pixel samples and «screen in front» = PASS; no one judged the shots as a designer. (3) The supervisor read the shots for colour only and put them in the tour as good. (4) The owner's «design too deep» ask was taken as theme consistency, not craft.
   - Fix: design job session_01HRGydUkPW4cQdEmEbeNAtu (work/44-design-*: LAYOUT.md grid, home cards/stocks/dock/clock, settings focus in every style, glass cards + transparency, dock glow/bounce, measured layout test, per-shot critique LAYOUT-QA.md). Feature job session_01HRGydRKWT2dBXoaSWpjamD (work/44-backup-*: settings backup/restore + rows under the home). Icon packs → 4.5.
