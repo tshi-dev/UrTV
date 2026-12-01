@@ -66,7 +66,7 @@ final class SideCards {
     boolean on() { return web != null && shown != null; }
 
     /** where the column ends (window px) */
-    private int bottom(int h) { int d = dock.top(); return d > 0 ? HomeGrid.aboveDock(d, h) : FavBar.px(BOTTOM, h); }
+    private int bottom(int h) { int d = dock.top(); return d > 0 ? HomeGrid.shelf(d, h) : FavBar.px(BOTTOM, h); }   // the shelf the strip ends on (LAYOUT.md §2)
 
     SideCards(Activity activity, ViewGroup parent, Strip strip, Page page, Floor floor) {
         this.activity = activity;

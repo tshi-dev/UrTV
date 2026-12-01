@@ -220,7 +220,7 @@ check("…a failure waits a day; the Saudi pack shows meanwhile", "RETRY_MS = 24
 # ---- the clock and the layers
 check("the glass clock: the scene's glass copy as a BitmapShader in the digits, frosted (40 % less colour, a white veil, a little see-through: no pink "
       "or washed cast), a thin bright rim and a soft dark shadow; a pale scene a dark fill; the light home deep ink glass with an ink rim (docs/design/LAYOUT.md §6)",
-      "new BitmapShader(glass" in clock and "cm.setSaturation(0.6f);" in clock and "0.72f, 0, 0, 0, 76," in clock and "lift.setScale(0.42f, 0.42f, 0.42f, 1f);" in clock
+      "new BitmapShader(glass" in clock and "cm.setSaturation(0.6f);" in clock and "0.44f, 0, 0, 0, 132," in clock and "lift.setScale(0.42f, 0.42f, 0.42f, 1f);" in clock
       and "fill.setAlpha(light ? 0xFF : dark ? 0xF0 : 0xE0);" in clock and "light ? ink() : frost(dark)" in clock and "edge.setStrokeWidth(0.8f * density);" in clock and "edge.setStyle(Paint.Style.STROKE);" in clock
       and "shadow.setShadowLayer(" in clock and clock.index("c.drawText(text, x, y, shadow);") < clock.index("c.drawText(text, x, y, fill);"))
 check("the layers: the photo, the clock, then the cut-out over the clock; decoded off the UI thread; only the showing and the next scene in memory",

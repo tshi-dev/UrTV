@@ -110,14 +110,14 @@ final class SceneClock extends View {
 
     /**
      * 4.4 the frost (the owner: lighter, crisp, never a pink or washed cast): the glass copy's colour taken 40 % toward grey, then a white veil
-     * (out = in x 0.72 + 30 %); a pale scene's dark clock: the copy darkened instead.
+     * (out = in x 0.44 + 52 %, LAYOUT.md §7: 3:1 at least); a pale scene's dark clock: the copy darkened instead.
      */
     static ColorMatrix frost(boolean dark) {
         ColorMatrix cm = new ColorMatrix();
         cm.setSaturation(0.6f);
         ColorMatrix lift = new ColorMatrix();
         if (dark) lift.setScale(0.42f, 0.42f, 0.42f, 1f);
-        else lift.set(new float[] {0.72f, 0, 0, 0, 76, 0, 0.72f, 0, 0, 76, 0, 0, 0.72f, 0, 76, 0, 0, 0, 1, 0});
+        else lift.set(new float[] {0.44f, 0, 0, 0, 132, 0, 0.44f, 0, 0, 132, 0, 0, 0.44f, 0, 132, 0, 0, 0, 1, 0});   // LAYOUT.md §7: out = in x 0.44 + 52 %, the frost ≥ 3:1 over a night sky (0.72 + 30 % measured 2.55:1)
         cm.postConcat(lift);
         return cm;
     }

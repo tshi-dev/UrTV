@@ -35,6 +35,12 @@ final class HomeGrid {
         return besideColumn ? new int[] {colX(SIDE_COLS), span(COLS - SIDE_COLS)} : new int[] {EDGE, WIDTH};
     }
 
+    /** «كنبة»'s shelf (LAYOUT.md §2): the line the strip and the side column both end on: ROW_GAP above the dock, and never lower than the icons' row's
+     *  room for its focus (CardBox.APPS_FOCUS_TOP - GAP_APPS, 782 at 1080p) */
+    static int shelf(int dockTop, int screenH) {
+        return Math.min(FavBar.px(CardBox.APPS_FOCUS_TOP - CardBox.GAP_APPS, screenH), aboveDock(dockTop, screenH));
+    }
+
     /** the lowest a row of cards may end (screen px): ROW_GAP above the dock's top ({@code dockTop}, screen px; 0 or less: not laid out, the rest place 760) */
     static int aboveDock(int dockTop, int screenH) {
         int top = dockTop > 0 ? dockTop : FavBar.px(1080 - FavBar.REST_BOTTOM - FavBar.TRAY_H, screenH);

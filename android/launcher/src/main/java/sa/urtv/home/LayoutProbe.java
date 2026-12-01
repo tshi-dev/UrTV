@@ -50,17 +50,36 @@ final class LayoutProbe {
         try {
             android.view.PixelCopy.request(a.getWindow(), src, shot, r -> {
                 if (r != android.view.PixelCopy.SUCCESS) return;
+                // the digits' own pixels against the band of the picture right round them (within RING px of a digit): what the eye reads a glyph's edge
+                // against, not the far corners of the box (a building there is no part of the digits' ground)
                 double in = 0, out = 0;
                 int ni = 0, no = 0;
-                for (int y = Math.max(0, box[1]); y < Math.min(shot.getHeight(), box[3]); y += 2) for (int x = Math.max(0, box[0]); x < Math.min(shot.getWidth(), box[2]); x += 2) {
-                    double l = lum(shot.getPixel(x, y));
-                    if (android.graphics.Color.alpha(mask.getPixel(x, y)) > 200) { in += l; ni++; } else if (android.graphics.Color.alpha(mask.getPixel(x, y)) == 0) { out += l; no++; }
+                int w = shot.getWidth(), h = shot.getHeight();
+                for (int y = Math.max(0, box[1]); y < Math.min(h, box[3]); y += 2) for (int x = Math.max(0, box[0]); x < Math.min(w, box[2]); x += 2) {
+                    int al = android.graphics.Color.alpha(mask.getPixel(x, y));
+                    if (al > 200) { in += lum(shot.getPixel(x, y)); ni++; continue; }
+                    if (al != 0) continue;
+                    boolean near = false;
+                    for (int k = 0; k < RING_OFF.length && !near; k += 2) {
+                        int xx = x + RING_OFF[k], yy = y + RING_OFF[k + 1];
+                        near = xx >= 0 && yy >= 0 && xx < w && yy < h && android.graphics.Color.alpha(mask.getPixel(xx, yy)) > 200;
+                    }
+                    if (near) { out += lum(shot.getPixel(x, y)); no++; }
                 }
                 if (ni == 0 || no == 0) return;
                 double li = in / ni, lo = out / no, ratio = (Math.max(li, lo) + 0.05) / (Math.min(li, lo) + 0.05);
                 android.util.Log.i(TAG, "clock " + String.format(java.util.Locale.US, "%.2f %.3f %.3f", ratio, li, lo));
             }, new android.os.Handler(android.os.Looper.getMainLooper()));
         } catch (RuntimeException ignored) { }
+    }
+
+    /** the ring round the digits: points at RING (12 px) in 16 directions */
+    static final int RING = 12;
+    private static final int[] RING_OFF = ring();
+    private static int[] ring() {
+        int[] o = new int[32];
+        for (int i = 0; i < 16; i++) { double a = i * Math.PI / 8; o[2 * i] = (int) Math.round(RING * Math.cos(a)); o[2 * i + 1] = (int) Math.round(RING * Math.sin(a)); }
+        return o;
     }
 
     /** WCAG relative luminance of an sRGB colour */

@@ -68,7 +68,7 @@ final class CardBox {
     static int[] row(int screenW, int screenH, float density, int titleTop, int clockBottom, int dockTop, boolean besideColumn) {
         if (clockBottom >= 0) {   // the big glass clock is on: the strip is between its digits and the dock, on the grid
             int top = clockBottom + FavBar.px(GAP_CLOCK, screenH);
-            int bottom = Math.min(FavBar.px(APPS_FOCUS_TOP - GAP_APPS, screenH), HomeGrid.aboveDock(dockTop, screenH));
+            int bottom = HomeGrid.shelf(dockTop, screenH);   // the shelf the side column ends on too
             int[] x = HomeGrid.strip(besideColumn);
             return new int[]{FavBar.px(x[1], screenH), Math.max(0, bottom - top), Math.max(0, screenH - bottom), FavBar.px(x[0], screenH)};
         }

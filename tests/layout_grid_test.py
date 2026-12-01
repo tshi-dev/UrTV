@@ -81,7 +81,7 @@ check("§1 the header (greeting, buttons' panel) on the grid's edges, the panel'
       "lp(-1, -2, Gravity.TOP, bar(HomeGrid.EDGE), dp(36), bar(HomeGrid.EDGE), 0)" in main and "barLp.setMarginEnd(dp(4));" in main)
 check("§1 the classic cards on the grid's edge, not 48 dp", "Dir.rtl() ? bar(HomeGrid.EDGE) : 0, dp(84), Dir.rtl() ? 0 : bar(HomeGrid.EDGE)" in main)
 check("§1 «كنبة»'s side column: the grid's first three columns, down to the dock's gap; the strip placed beside it from the grid's left",
-      "X = HomeGrid.EDGE, W = HomeGrid.SIDE_COLS * HomeGrid.COL + (HomeGrid.SIDE_COLS - 1) * HomeGrid.GUTTER" in side and "HomeGrid.aboveDock(d, h)" in side
+      "X = HomeGrid.EDGE, W = HomeGrid.SIDE_COLS * HomeGrid.COL + (HomeGrid.SIDE_COLS - 1) * HomeGrid.GUTTER" in side and "HomeGrid.shelf(d, h)" in side
       and "sideCards != null && sideCards.on()" in main and "params.leftMargin = b[3];" in card)
 check("§4 the cards are frosted: the page told (#frost=1 and its 1080p unit), the glass drawn behind the cards' page and the side column, in the cards' material, from the backdrop blurred once",
       '"&frost=1&u="' in card and "CardFrost.behind(web)" in card and "CardFrost.behind(web)" in side and "GlassStyle.material(GlassSource.lookName(c), GlassSource.light(c), GlassStyle.CARDS)" in frost
