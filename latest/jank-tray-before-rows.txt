@@ -1,6 +1,0 @@
-Total frames rendered: 23
-Janky frames: 23 (100.00%)
-90th percentile: 85ms
-99th percentile: 117ms
-90th gpu percentile: 20ms
-99th gpu percentile: 25ms
