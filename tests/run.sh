@@ -53,6 +53,7 @@ python3 tests/presets_test.py   # 4.4 «أشكال جاهزة»: six looks, the 
 python3 tests/parts_test.py   # 4.4 «ابدأ بـ» and «أجزاء UrTV»: each part off goes everywhere, on comes back as it was
 python3 tests/parts_locked_test.py   # 4.4 R-514: a part that is off shows «الجزء مقفل، فعّله» in the settings search; the phone page leaves out the adhan's rows
 python3 tests/kids_start_pin_test.py   # 4.4 R-515: «ابدأ بـ» «للصغار» waits for a PIN (the launcher says set or not), nothing is applied before
+python3 tests/parts_names_test.py   # 4.4 R-516: the adhan is named by one part only («المواقيت والأذان»); the Quran part is «تلاوة»
 python3 tests/saver_flush_test.py   # R-305: «saved» only after the settings file is written to the TV's storage (a lost write came back after a power cycle)
 python3 tests/settings_smooth_test.py   # 4.4 «smoother» settings: one section built per render, the side list opens on a rest, focus recolours only, 120 ms scale, live search
 

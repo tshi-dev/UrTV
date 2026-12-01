@@ -17,7 +17,7 @@ final class Parts {
     /** key, its name in «أجزاء UrTV», and its line (at most 8 words, docs/ui/SIMPLE.md): what goes with it */
     static final String[][] ALL = {
         {PRAYER, "المواقيت والأذان", "بطاقة الصلاة، والأذان، والإقامة، وتنبيه قبل الأذان"},
-        {TILAWAH, "تلاوة وأذان", "القرّاء والإذاعات، و«يُتلى الآن»"},
+        {TILAWAH, "تلاوة", "القرّاء والإذاعات، و«يُتلى الآن»"},
         {MATCHES, "المباريات والأندية", "مباريات اليوم، وفرقك، وتخطيط كرة القدم"},
         {MARKETS, "الأسواق", "الأسهم، وشريط الأسواق، ومحفظتي"},
         {WEATHER, "الطقس", "الطقس تحت التحية وفي شاشة التوقف"},
@@ -58,7 +58,7 @@ final class Parts {
         {"clean", "نظيف", "الساعة والتطبيقات، وبس", "clean", "cards,matches,markets,tilawah,prayer,saver,games,tasks,duas"},
         {"full", "كامل", "كل شي، وتختار وش تشيل", "tv", ""},
         {"couch", "كنبة", "ساعة كبيرة في الوسط", "couch", "cards,matches"},
-        {"prayer", "مصلّي", "المواقيت والأذان وتلاوة وأذان", "family", "matches,markets,games"},
+        {"prayer", "مصلّي", "المواقيت والأذان وتلاوة", "family", "matches,markets,games"},
         {"sport", "رياضة", "مباريات اليوم وفرقك", "sport", "markets,games,duas"},
         {"kids", "للصغار", "تطبيقاتهم والألعاب، والباقي مقفول", "tv", "markets,matches"},
         {"simple", "بسيط", "ساعة كبيرة وخمس تطبيقات على الأقل", "calm", "cards,matches,markets,tilawah,saver,games,tasks,duas,weather"},
