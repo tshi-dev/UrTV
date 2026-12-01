@@ -1,5 +1,0 @@
-12-01 16:22:52.392  3465  3465 I UrTVLayout: block pills 122 64 614 140
-12-01 16:22:52.495  3465  3465 I UrTVLayout: block pills 122 64 314 140
-12-01 16:22:52.880  3465  3465 I chromium: [INFO:CONSOLE(3317)] "UrTVRects {"id":"cards","dpr":2,"cards":[[278.6,0,553,117],[0,0,264.6,98.3],[0,131,553,227]]}", source: file:///android_asset/web/tv.html (3317)
-12-01 16:22:53.192  3465  3465 I UrTVLayout: focus TextView 422 72 574 133 in 322 68 887 137
-12-01 16:22:56.197  3465  3465 I UrTVLayout: focus dock-tile 1434 764 1768 953 in 122 760 1798 986

@@ -1,3 +1,0 @@
-12-01 16:22:13.334  3465  3465 I UrTVLayout: block pills 122 64 614 140
-12-01 16:22:13.514  3465  3465 I UrTVLayout: block pills 122 64 314 140
-12-01 16:22:14.031  3465  3465 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
