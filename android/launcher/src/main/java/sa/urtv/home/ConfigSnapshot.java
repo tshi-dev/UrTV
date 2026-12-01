@@ -50,8 +50,8 @@ final class ConfigSnapshot {
     String matchApp = "auto";   // 4.3 «تطبيق المباريات»: auto (UrTV Player when installed), none, or a package
     boolean pillHidden(String key) { return ("," + pillsHidden + ",").contains("," + key + ","); }
     String tweaks = "";   // «اللون والتحكم» (GlassStyle.setTweaks); an older screensaver says nothing: the look as it is
-    boolean pagesDark = true;   // «صفحات الأسهم والمباريات داكنة»: an older screensaver says nothing: on, the default
-    /** «المظهر»: auto, light or dark (Look.mode); an older screensaver does not say: dark, as the home always was */
+    boolean pagesDark = false;   // «صفحات الأسهم والمباريات داكنة»: an older screensaver says nothing: off, the default (the pages in the home's look, dark unless switched; docs/design/THEME.md)
+    /** «المظهر»: auto, light or dark (Look.mode); an older screensaver does not say: dark, the default of every app (docs/design/THEME.md) */
     private final String appearance;
     private final String look;   // «المظهر ← الشكل» (GlassStyle.look): an older screensaver says nothing: glass
     /** an old copy, handed out because a read failed: fine to show, never to be taken for an answer (see placeFragment) */
@@ -171,7 +171,7 @@ final class ConfigSnapshot {
                 !"0".equals(p.getString("listen_pill", "1")), !"0".equals(p.getString("update_bell", "1")), p.getString("appearance", null),
                 !"0".equals(p.getString("watch_next", "1")), p.getString("look", null), true, 0);
         s.tweaks = p.getString("tweaks", "");
-        s.pagesDark = !"0".equals(p.getString("pages_dark", "1"));
+        s.pagesDark = "1".equals(p.getString("pages_dark", "0"));
         s.matchApp = p.getString("match_app", "auto");
         // 4.4 review: the rest of what the first draw reads (a cold start must not flash the defaults and then rebuild)
         s.favBar = p.getString("fav_bar", "5");
@@ -241,7 +241,7 @@ final class ConfigSnapshot {
         String fragment = null;
         boolean greeting = true, bar = true, listenPill = true, updateBell = true, watchNext = true;
         String appearance = null, look = null, favBar = "5", tweaks = "";
-        boolean pagesDark = true;
+        boolean pagesDark = false;   // an older screensaver does not say: off, the default (docs/design/THEME.md)
         String pillsHidden = "", matchApp = "auto", keyApps = null, greetingName = "";
         boolean cityChosen = true;
         String homeLayout = "classic", scenePacks = "saudi", sceneStay = "20";
@@ -266,7 +266,7 @@ final class ConfigSnapshot {
                 int k = cur.getColumnIndex("look");
                 if (k >= 0) look = cur.getString(k);
                 int pd = cur.getColumnIndex("pages_dark");
-                if (pd >= 0 && "0".equals(cur.getString(pd))) pagesDark = false;
+                if (pd >= 0) pagesDark = "1".equals(cur.getString(pd));
                 int ph = cur.getColumnIndex("pills_hidden");   // an older screensaver does not say: none hidden
                 if (ph >= 0 && cur.getString(ph) != null) pillsHidden = cur.getString(ph);
                 int tw = cur.getColumnIndex("look_tweaks");

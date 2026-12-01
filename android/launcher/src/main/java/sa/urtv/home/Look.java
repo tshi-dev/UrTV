@@ -1,7 +1,7 @@
 package sa.urtv.home;
 
 /**
- * «المظهر» of the home screen (the idea from talkies, MIT: THIRD_PARTY_NOTICES.md): dark as it always was, light, or automatic, light
+ * «المظهر» of the home screen (the idea from talkies, MIT: THIRD_PARTY_NOTICES.md): dark (the default, docs/design/THEME.md), light, or automatic, light
  * from sunrise until Maghrib in the screensaver's city and dark the rest of the day. The two palettes are the home's own colours:
  * the dark one is exactly what the home had, the light one a warm cream veil over the photo with dark text. No Android in here:
  * tests/LookRun.java runs it.
@@ -11,7 +11,7 @@ final class Look {
 
     static final String AUTO = "auto", LIGHT = "light", DARK = "dark";
 
-    /** A setting as the screensaver's provider gives it; anything else (an older screensaver says nothing) is the dark look. */
+    /** A setting as the screensaver's provider gives it; anything else (an older screensaver says nothing) is the dark look, the default (docs/design/THEME.md). */
     static String mode(String raw) {
         return AUTO.equals(raw) || LIGHT.equals(raw) ? raw : DARK;
     }

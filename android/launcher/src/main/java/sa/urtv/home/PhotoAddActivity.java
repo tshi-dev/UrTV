@@ -56,7 +56,7 @@ public final class PhotoAddActivity extends Activity {
         alive = true;
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#17181b"));
+        root.setBackgroundColor(Color.parseColor("#1e2126"));
         root.setPadding(dp(48), dp(32), dp(48), dp(24));
         TextView title = new TextView(this);
         title.setText(S.t("أضف من فلاشة أو التنزيلات"));

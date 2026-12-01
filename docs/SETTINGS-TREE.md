@@ -229,7 +229,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh settingsstyle couch  (or `buttons`, `tvos`)
       القيم المقبولة: buttons|couch|tvos
 ——— صفحات الأسهم والمباريات داكنة [الرئيسية]
-    مثال للوكيل: optimize/saver.sh pagesdark off
+    مثال للوكيل: optimize/saver.sh pagesdark on
       القيم المقبولة: on|off
 ——— لوحة المظهر على الرئيسية [الرئيسية]
     مثال للوكيل: optimize/saver.sh lookpanelrow on  (or `off`)

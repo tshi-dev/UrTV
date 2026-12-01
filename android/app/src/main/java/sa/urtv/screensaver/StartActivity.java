@@ -107,7 +107,7 @@ public class StartActivity extends Activity {
         t.setClickable(true);
         t.setTag(key);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0x14FFFFFF);
+        bg.setColor(look.panel);   // the theme family (docs/design/THEME.md; design review B3): the look's panel, seen in light and dark (8 % white was not)
         bg.setCornerRadius(dp(14));
         t.setBackground(bg);
         t.setClipToOutline(true);
@@ -126,7 +126,7 @@ public class StartActivity extends Activity {
         t.setOnFocusChangeListener((v, has) -> {
             v.animate().cancel();
             v.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).translationZ(has ? dp(12) : 0).setDuration(150).start();
-            ((GradientDrawable) v.getBackground()).setColor(has ? 0x26FFFFFF : 0x14FFFFFF);
+            ((GradientDrawable) v.getBackground()).setColor(has ? look.dialog : look.panel);
             if (has) say(key);
         });
         t.setOnClickListener(v -> choose(key));
@@ -215,10 +215,10 @@ public class StartActivity extends Activity {
         b.setFocusable(true);
         b.setClickable(true);
         final GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0x14FFFFFF);
+        bg.setColor(look.panel);   // the theme family (design review B3): the look's panel at rest, not 8 % white (gone on a light look)
         bg.setCornerRadius(dp(12));
         b.setBackground(bg);
-        b.setOnFocusChangeListener((v, has) -> { bg.setColor(has ? look.focus : 0x14FFFFFF); b.setTextColor(has ? look.onFocus : look.text); });
+        b.setOnFocusChangeListener((v, has) -> { bg.setColor(has ? look.focus : look.panel); b.setTextColor(has ? look.onFocus : look.text); });
         return b;
     }
 

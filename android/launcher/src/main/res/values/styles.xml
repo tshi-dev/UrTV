@@ -6,8 +6,8 @@
         <item name="android:windowAnimationStyle">@android:style/Animation.Activity</item>
     </style>
 
-    <!-- the «تلاوة وأذان» screens: the glass look's colours as theme attributes (attrs.xml); App is the glass look in the dark, the
-         default; Ui.theme picks the theme of «المظهر» (الشكل and الإضاءة) before a screen is drawn -->
+    <!-- the «تلاوة وأذان» screens: the glass look's colours as theme attributes (attrs.xml); App is the glass look in the soft dark, the
+         default of every app (docs/design/THEME.md); Ui.theme picks the theme of «المظهر» (الشكل and الإضاءة) before a screen is drawn -->
     <style name="App" parent="@android:style/Theme.DeviceDefault.NoActionBar">
         <item name="android:windowBackground">?attr/gBg</item>
         <item name="android:colorBackground">?attr/gBg</item>
@@ -16,31 +16,31 @@
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowContentTransitions">true</item>
         <item name="android:colorAccent">?attr/gAccent</item>
-        <item name="gBg">#17181B</item>
-        <item name="gBgFade">#E617181B</item>
-        <item name="gText">#FFFFFF</item>
-        <item name="gSub">#DADCE0</item>
-        <item name="gAccent">#FFFFFF</item>
+        <item name="gBg">#1E2126</item>
+        <item name="gBgFade">#E61E2126</item>
+        <item name="gText">#EEF0F2</item>
+        <item name="gSub">#C4C9D0</item>
+        <item name="gAccent">#EEF0F2</item>
         <item name="gWarn">#FFC2B3</item>
-        <item name="gPanel">#6B14161A</item>
-        <item name="gLine">#24FFFFFF</item>
-        <item name="gDialogSolid">#18191C</item>
-        <item name="gFocus">#F2FFFFFF</item>
-        <item name="gOnFocus">#14161A</item>
+        <item name="gPanel">#8C2A2E35</item>
+        <item name="gLine">#29FFFFFF</item>
+        <item name="gDialogSolid">#25292F</item>
+        <item name="gFocus">#F2EEF0F2</item>
+        <item name="gOnFocus">#1E2126</item>
         <item name="gOnFocusSub">#3A3E46</item>
     </style>
     <style name="Tilawah.Glass.Dark" parent="App">
-        <item name="gBg">#17181B</item>
-        <item name="gBgFade">#E617181B</item>
-        <item name="gText">#FFFFFF</item>
-        <item name="gSub">#DADCE0</item>
-        <item name="gAccent">#FFFFFF</item>
+        <item name="gBg">#1E2126</item>
+        <item name="gBgFade">#E61E2126</item>
+        <item name="gText">#EEF0F2</item>
+        <item name="gSub">#C4C9D0</item>
+        <item name="gAccent">#EEF0F2</item>
         <item name="gWarn">#FFC2B3</item>
-        <item name="gPanel">#6B14161A</item>
-        <item name="gLine">#24FFFFFF</item>
-        <item name="gDialogSolid">#18191C</item>
-        <item name="gFocus">#F2FFFFFF</item>
-        <item name="gOnFocus">#14161A</item>
+        <item name="gPanel">#8C2A2E35</item>
+        <item name="gLine">#29FFFFFF</item>
+        <item name="gDialogSolid">#25292F</item>
+        <item name="gFocus">#F2EEF0F2</item>
+        <item name="gOnFocus">#1E2126</item>
         <item name="gOnFocusSub">#3A3E46</item>
     </style>
     <style name="Tilawah.Glass.Light" parent="App">
