@@ -1,8 +1,8 @@
 --------- beginning of system
 --------- beginning of main
-12-01 19:57:57.167  3188  3188 I UrTVSide: cards=nextprayer,hourly,nextmatch
-12-01 19:59:25.945  3188  3188 I UrTVSide: cards=nextprayer,hourly,nextmatch
-12-01 19:59:27.133  3188  3188 I UrTVSide: cards=nextprayer,hourly
-12-01 19:59:35.657  3188  3188 I UrTVSide: cards=nextprayer,hourly
-12-01 19:59:45.307  3188  3188 I UrTVSide: cards=nextprayer,hourly,nextmatch
-12-01 19:59:53.980  3188  3188 I UrTVSide: cards=nextprayer,hourly,nextmatch
+12-01 22:00:02.453  3286  3286 I UrTVSide: cards=nextprayer,hourly,nextmatch
+12-01 22:01:18.235  3286  3286 I UrTVSide: cards=nextprayer,hourly,nextmatch
+12-01 22:01:19.556  3286  3286 I UrTVSide: cards=nextprayer,hourly
+12-01 22:01:27.756  3286  3286 I UrTVSide: cards=nextprayer,hourly
+12-01 22:01:37.456  3286  3286 I UrTVSide: cards=nextprayer,hourly,nextmatch
+12-01 22:01:46.334  3286  3286 I UrTVSide: cards=nextprayer,hourly,nextmatch
