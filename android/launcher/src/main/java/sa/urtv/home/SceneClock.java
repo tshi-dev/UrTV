@@ -69,10 +69,22 @@ final class SceneClock extends View {
         invalidate();
     }
 
+    /** docs/design/LAYOUT.md: the home is light (its pale veil over the picture): the digits are the dark glass, never the white frost that vanished into it */
+    private boolean light, darkScene;
+
+    void setLight(boolean l) {
+        if (l == light) return;
+        light = l;
+        dark = darkScene || light;
+        shaderFor(getWidth(), getHeight());
+        invalidate();
+    }
+
     void setScene(Bitmap glassCopy, int[] digits, boolean darkClock) {
         glass = glassCopy;
         box = digits;
-        dark = darkClock;
+        darkScene = darkClock;
+        dark = darkClock || light;
         shaderFor(getWidth(), getHeight());
         invalidate();
     }

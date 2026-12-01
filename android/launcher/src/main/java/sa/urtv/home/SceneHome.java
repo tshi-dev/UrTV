@@ -137,6 +137,9 @@ final class SceneHome extends FrameLayout {
     }
 
     /** the time as the home's clock shows it */
+    /** LAYOUT.md: the home's light: the digits dark glass on its pale veil (SceneClock.setLight) */
+    void light(boolean l) { for (Slot s : slots) if (s != null) s.clock.setLight(l); }
+
     void setTime(CharSequence t) {
         time = t == null ? "" : t;
         for (Slot s : slots) s.clock.setTime(time);

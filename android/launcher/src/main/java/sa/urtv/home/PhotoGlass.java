@@ -57,6 +57,9 @@ final class PhotoGlass extends FrameLayout {
 
     void setTime(CharSequence t) { clock.setTime(t); }
 
+    /** LAYOUT.md: the home's light: the digits dark glass on its pale veil (SceneClock.setLight) */
+    void light(boolean l) { clock.setLight(l); }
+
     /** where the digits go follows the cards (beside the clock, or in «كنبة»'s strip under it) and the direction; a change moves them at once */
     void place(boolean cards, boolean rightToLeft, boolean cardsInRow) {
         if (cards == cardsShown && rightToLeft == rtl && cardsInRow == row) return;

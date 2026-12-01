@@ -86,6 +86,8 @@ final class HomeCard {
     private final FrameLayout.LayoutParams params;
     private final Sizer sizer;
     private WebView web;
+    /** LAYOUT.md: the frosted glass behind the cards (null: the page draws its own boxes) */
+    private CardFrost frost;
     private String url;
     private volatile int cards;   // how many the page in `web` shows
     /** how many cards the page shows now (0: none, or the football layout) */
@@ -343,6 +345,7 @@ final class HomeCard {
         if (footballFocus != null) { footballFocus.remove(); footballFocus = null; }
         if (market != null) { parent.removeView(market); market = null; marketParams = null; }
         dropStill();
+        if (frost != null) { parent.removeView(frost); frost = null; }
         parent.removeView(web);
         web.destroy();
         web = null;
@@ -407,7 +410,16 @@ final class HomeCard {
 
     private String withGlass(String u) {
         if (u == null || !u.contains("#") || DebugFlags.on(activity, "nocardglass")) return u;   // (a tester's switch: the cards keep their own look)
-        return u + glassQuery(GlassStyle.material(lookNow, lightNow, GlassStyle.CARDS));
+        return u + glassQuery(GlassStyle.material(lookNow, lightNow, GlassStyle.CARDS)) + frostQuery(activity);
+    }
+
+    /**
+     * docs/design/LAYOUT.md: the cards as frosted glass (CardFrost draws the glass behind them, the page only their words), sized in 1080p px: #u= is one 1080p
+     * pixel in the page's px. The tester's switch «nocardglass» (dock.sh debug) keeps the page's own boxes, as before (withGlass).
+     */
+    static String frostQuery(Activity a) {
+        android.util.DisplayMetrics dm = a.getResources().getDisplayMetrics();
+        return "&frost=1&u=" + String.format(java.util.Locale.US, "%.4f", dm.heightPixels / 1080f / dm.density);
     }
 
     /**
@@ -534,6 +546,7 @@ final class HomeCard {
             params.height = Math.round(FootballFocus.HEIGHT_1080 * dm.heightPixels / 1080f);
         } else place(sizer.box(cards, row));
         parent.addView(web, params);
+        if (!football && u.contains("frost=1")) { frost = CardFrost.behind(web); frost.id = row ? "row" : "cards"; frost.watch(web); }   // LAYOUT.md: the glass behind the cards
         if (football) footballFocus = new FootballFocus(activity, parent, web, params, footballHost);
         if (tasks) addTarget();
         if (stocks) addMarket();
@@ -545,7 +558,12 @@ final class HomeCard {
 
     /** the cards' own place beside the clock, or (row) the strip above the tray: the screen's width less its margins, its distance from the bottom b[2] */
     private void place(int[] b) {
-        if (row) {
+        if (row && b.length > 3) {   // on the home's grid (HomeGrid): from its left edge, whichever way the words run
+            params.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.LEFT;
+            params.rightMargin = params.topMargin = 0;
+            params.leftMargin = b[3];
+            params.bottomMargin = b[2];
+        } else if (row) {
             params.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL;
             params.leftMargin = params.rightMargin = params.topMargin = 0;
             params.bottomMargin = b[2];

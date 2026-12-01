@@ -2,7 +2,7 @@ package sa.urtv.home;
 
 /**
  * The size of the box the home screen's cards (HomeCard's WebView) are drawn in, as plain arithmetic so that
- * tests/card_box_test.py can check it without Android. Everything is in pixels; the box sits dp(48) from the left and dp(84)
+ * tests/card_box_test.py can check it without Android. Everything is in pixels; the box sits on the grid's edge (HomeGrid.EDGE) and dp(84)
  * from the top, left of the greeting and clock block and above the app title and the dock.
  */
 final class CardBox {
@@ -27,12 +27,12 @@ final class CardBox {
     static int[] box(int cards, int screenW, int screenH, float density, int clockLeft, int titleTop, int dockTop, int titleWide) {
         if (cards <= 1) return new int[]{dp(ONE_W, density), dp(ONE_H, density)};
         int w = Math.round(screenW * PAIR_WIDTH), h = Math.round(screenH * PAIR_HEIGHT);
-        int left = dp(LEFT, density), top = dp(TOP, density);
+        int left = FavBar.px(HomeGrid.EDGE, screenH), top = dp(TOP, density);   // LAYOUT.md: the grid's edge
         if (clockLeft > 0) w = Math.min(w, clockLeft - left - dp(16, density));   // clear of the clock block
         if (titleTop > 0) {
             // down to the dock, or only to the app title when the widest title would reach into the box
             int titleLeft = screenW - dp(48, density) - dp(8, density) - titleWide;
-            int limit = titleLeft >= left + w + dp(16, density) ? dockTop - dp(8, density) : titleTop - dp(6, density);
+            int limit = titleLeft >= left + w + dp(16, density) ? HomeGrid.aboveDock(dockTop, screenH) : titleTop - dp(6, density);   // LAYOUT.md: a row's gap above the dock
             h = limit - top;
         }
         return new int[]{Math.max(w, dp(300, density)), Math.max(h, dp(150, density))};
@@ -58,11 +58,19 @@ final class CardBox {
     /** the apps row's top at 1080p with the focused tile's growth (ICON 112 + 2 x PAD_TOP 28 above REST_BOTTOM 94 = 818, less 8 for the 1.14 focus): 810 */
     static final int APPS_FOCUS_TOP = 1080 - FavBar.REST_BOTTOM - (FavBar.ICON + 2 * FavBar.PAD_TOP) - 8;
 
-    static int[] row(int screenW, int screenH, float density, int titleTop, int clockBottom) {
-        if (clockBottom >= 0) {   // the big glass clock is on: the strip is between its digits and the apps row, on the tray's own sides (the UI session's spacing)
+    static int[] row(int screenW, int screenH, float density, int titleTop, int clockBottom) { return row(screenW, screenH, density, titleTop, clockBottom, -1, false); }
+
+    /**
+     * docs/design/LAYOUT.md (the layout pass): the strip on the home's grid (HomeGrid). With the big clock it ends HomeGrid.ROW_GAP above the dock's top
+     * ({@code dockTop}, screen px; the tray of tiles is taller than the icons' row APPS_FOCUS_TOP was made for, and the strip lay over it), and beside
+     * «كنبة»'s side column ({@code besideColumn}) it starts at the column after it. {width, height, distance from the screen's bottom, left}.
+     */
+    static int[] row(int screenW, int screenH, float density, int titleTop, int clockBottom, int dockTop, boolean besideColumn) {
+        if (clockBottom >= 0) {   // the big glass clock is on: the strip is between its digits and the dock, on the grid
             int top = clockBottom + FavBar.px(GAP_CLOCK, screenH);
-            int bottom = FavBar.px(APPS_FOCUS_TOP - GAP_APPS, screenH);
-            return new int[]{screenW - 2 * FavBar.px(FavBar.SIDE, screenH), Math.max(0, bottom - top), Math.max(0, screenH - bottom)};
+            int bottom = Math.min(FavBar.px(APPS_FOCUS_TOP - GAP_APPS, screenH), HomeGrid.aboveDock(dockTop, screenH));
+            int[] x = HomeGrid.strip(besideColumn);
+            return new int[]{FavBar.px(x[1], screenH), Math.max(0, bottom - top), Math.max(0, screenH - bottom), FavBar.px(x[0], screenH)};
         }
         int h = Math.round(screenH * ROW_HEIGHT);
         int end = titleTop > 0 ? titleTop - dp(8, density) : Math.round(screenH * 0.74f);

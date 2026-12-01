@@ -776,6 +776,25 @@ public class MainActivity extends Activity {
     private boolean wallTrimmed;
 
     /** the quick buttons' bar's lower edge in window px (0 while it is hidden or not laid out): the side cards start below it */
+    /** the dock's tray top in the window, 0 while it is not laid out (LAYOUT.md: the rows above it end HomeGrid.ROW_GAP over it) */
+    private int dockTopInWindow() {
+        if (tray == null || tray.getHeight() == 0) return 0;
+        int[] at = new int[2];
+        tray.getLocationInWindow(at);
+        return Math.round(at[1] - tray.getTranslationY());   // its resting place (a lowered tray comes back before anything above it moves)
+    }
+
+    /** a debug build: the home's blocks for the layout check (LayoutProbe logs only what changed) */
+    private void probeLayout() {
+        if (pillBar != null && pillBar.isShown() && pillBar.getWidth() > 0) {
+            android.graphics.Rect r = LayoutProbe.drawn(pillBar);
+            int o = dp(4);   // the panel is drawn 4 dp round the buttons (PillBar.dispatchDraw)
+            LayoutProbe.block("pills", r.left - o, r.top - o, r.right + o, r.bottom + o);
+        }
+        LayoutProbe.block("dock", tray);
+        if (greeting != null && greeting.getParent() instanceof View) LayoutProbe.block("greeting", (View) greeting.getParent());
+    }
+
     private int pillBarBottom() {
         if (pillBar == null || pillBar.getVisibility() != View.VISIBLE || pillBar.getHeight() == 0) return 0;
         int[] at = new int[2];
@@ -786,12 +805,12 @@ public class MainActivity extends Activity {
     /** 4.4 beta 4 SideCards: the screensaver's settings read on the loader, the column placed (or taken away) on the UI thread */
     private void refreshSideCards() {
         if (cleanShown) { if (sideCards != null) sideCards.drop(); return; }   // review F122: «UrTV النظيف» is bare: no side cards
-        if (sideCards == null) sideCards = new SideCards(this, (android.view.ViewGroup) findViewById(android.R.id.content), () -> homeCard == null ? -1 : homeCard.stripTop(), () -> scroll == null ? 0 : scroll.getScrollY(), this::pillBarBottom);
+        if (sideCards == null) sideCards = new SideCards(this, (android.view.ViewGroup) findViewById(android.R.id.content), () -> homeCard == null ? -1 : homeCard.stripTop(), () -> scroll == null ? 0 : scroll.getScrollY(), this::pillBarBottom, this::dockTopInWindow);
         final SideCards side = sideCards;
         if (loader.isShutdown()) return;
         loader.execute(() -> {
             final String u = side.read();
-            runOnUiThread(() -> { if (!isFinishing() && !isDestroyed() && resumed) side.show(u == null || homeCard == null ? u : homeCard.glassed(u)); });   // never after onPause (it resumes the page's timers)
+            runOnUiThread(() -> { if (!isFinishing() && !isDestroyed() && resumed) side.show(u == null || homeCard == null ? u : homeCard.glassed(u)); if (homeCard != null) homeCard.fit(); });   // the strip beside the column or across (HomeGrid.strip)   // never after onPause (it resumes the page's timers)
         });
     }
 
@@ -976,9 +995,9 @@ public class MainActivity extends Activity {
         int screenH = getResources().getDisplayMetrics().heightPixels;
         content.addView(hero, new LinearLayout.LayoutParams(-1, screenH));
 
-        hero.addView(buildHeader(), lp(-1, -2, Gravity.TOP, dp(48), dp(36), dp(48), 0));
+        hero.addView(buildHeader(), lp(-1, -2, Gravity.TOP, bar(HomeGrid.EDGE), dp(36), bar(HomeGrid.EDGE), 0));   // LAYOUT.md: the greeting and the buttons' panel on the grid's edges
         // optional card under the pills, same size as beside the screensaver's clock
-        homeCard = new HomeCard(this, hero, lp(dp(461), dp(250), Dir.end() | Gravity.TOP, Dir.rtl() ? dp(48) : 0, dp(84), Dir.rtl() ? 0 : dp(48), 0), this::homeCardBox, new HomeCard.Live() {
+        homeCard = new HomeCard(this, hero, lp(dp(461), dp(250), Dir.end() | Gravity.TOP, Dir.rtl() ? bar(HomeGrid.EDGE) : 0, dp(84), Dir.rtl() ? 0 : bar(HomeGrid.EDGE), 0), this::homeCardBox, new HomeCard.Live() {   // LAYOUT.md: on the grid's edge
             @Override public void focus(View target, boolean has) {   // «المهام» on the card takes the focus like a pill
                 if (has) { lastFocusedId = target.getId(); glideTo(0); fadeGlow(1f); }
             }
@@ -1014,6 +1033,14 @@ public class MainActivity extends Activity {
             }
         });
         hero.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> homeCard.fit());
+        if (BuildConfig.DEBUG) {   // docs/design/LAYOUT.md's check on the emulator (LayoutProbe, .github/layout/measure.py): where the blocks are, where the focus is drawn
+            hero.getViewTreeObserver().addOnGlobalLayoutListener(this::probeLayout);
+            hero.getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> {
+                if (now == null) return;
+                boolean tile = dockCards.contains(now) || now == settingsCard || now == allAppsCard;
+                LayoutProbe.focus(tile ? "dock-tile" : now.getClass().getSimpleName(), now, tile ? tray : (View) now.getParent());
+            });
+        }
 
         LinearLayout bottom = new LinearLayout(this);
         bottom.setOrientation(LinearLayout.VERTICAL);
@@ -1141,7 +1168,8 @@ public class MainActivity extends Activity {
             for (View c : dockCards) wide = Math.max(wide, Math.round(title.getPaint().measureText(((App) c.getTag()).label)));
         }
         if (row && homeCard != null && homeCard.tvos()) return CardBox.tvosRow(dm.widthPixels, dm.heightPixels, titleTop, getResources().getConfiguration().fontScale);   // «tvOS»: above the bar, its width
-        if (row) return CardBox.row(dm.widthPixels, dm.heightPixels, dm.density, titleTop, bigClockOn ? ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl())[3] : -1);
+        if (row) return CardBox.row(dm.widthPixels, dm.heightPixels, dm.density, titleTop, bigClockOn ? ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl())[3] : -1,
+                dockTop, sideCards != null && sideCards.on());   // LAYOUT.md: on the grid, above the dock, beside «كنبة»'s side column
         return CardBox.box(cards, dm.widthPixels, dm.heightPixels, dm.density, clockLeft, titleTop, dockTop, wide);
     }
 
@@ -1285,7 +1313,9 @@ public class MainActivity extends Activity {
         int hang = dp((NowCard.HEIGHT - Pill.HEIGHT) / 2f);
         right.addView(nowCard, 0, sideLlp(-2, dp(NowCard.HEIGHT), 0, -hang, dp(Pill.GAP), -hang));
         right.mains(centerPill, phonePill, kidsExitPill);   // the row is closed to these until the focus comes in (kids mode: its way out always shows)
-        header.addView(right, new FrameLayout.LayoutParams(-2, -2, Dir.end() | Gravity.TOP));
+        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(-2, -2, Dir.end() | Gravity.TOP);
+        barLp.setMarginEnd(dp(4));   // LAYOUT.md: the bar's panel is drawn 4 dp round its buttons (PillBar): its edge, not the buttons', is on the grid
+        header.addView(right, barLp);
         return header;
     }
 
@@ -1935,7 +1965,7 @@ public class MainActivity extends Activity {
 
         dockRow.removeAllViews();
         grid.removeAllViews();
-        dockCards.clear();
+        dockCards.clear(); tileEdges.clear();
         gridCards.clear();
         gridLabels.clear();
 
@@ -2134,6 +2164,14 @@ public class MainActivity extends Activity {
         shine.setAlpha(0f);
         card.addView(shine, new FrameLayout.LayoutParams(-1, -1));
         addEditMarks(card, ring, shine);   // the × of «تعديل المفضلة» and «تعديل التطبيقات», shown only in the mode
+        if (inDock && !glassy) {   // LAYOUT.md §5: every tile has an edge, so a white tile (Netflix) on the light dock is still a tile
+            GradientDrawable edge = new GradientDrawable();
+            edge.setCornerRadius(corner);
+            edge.setColor(0);
+            edge.setStroke(Math.max(1, bar(1.5f)), tileEdge(lightNow));
+            card.setForeground(edge);
+            tileEdges.add(edge);
+        }
 
         box.addView(card, new LinearLayout.LayoutParams(-1, -2));
 
@@ -2703,6 +2741,9 @@ public class MainActivity extends Activity {
     private TextView editHint, undoChip;
     private final Map<View, TextView> xByCard = new HashMap<>();
     private final Map<View, GradientDrawable> ringByCard = new HashMap<>();
+    /** LAYOUT.md §5: the dock tiles' 1.5 px edges, recoloured with the light (applyLook) */
+    private final List<GradientDrawable> tileEdges = new ArrayList<>();
+    static int tileEdge(boolean light) { return light ? 0x2E14161A : 0x24FFFFFF; }
     private final Map<View, View> shineByCard = new HashMap<>();
     private long lastEditStep;
     private final Runnable undoExpiry = () -> { if (edit != null) { edit.expire(SystemClock.uptimeMillis()); paintEdit(); } };
@@ -3285,7 +3326,7 @@ public class MainActivity extends Activity {
         for (int i = 0; same && i < order.size(); i++) same = ((App) now.get(i).getTag()).pkg.equals(order.get(i));
         if (same) return;
         dockRow.removeAllViews();
-        dockCards.clear();
+        dockCards.clear(); tileEdges.clear();
         for (int i = 0; i < order.size(); i++) {
             View card = cardByPkg.get(order.get(i));
             if (card == null) continue;
@@ -4082,12 +4123,18 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** LAYOUT.md §5: the focused app's name under the tray reads in both modes: the light's ink with a soft white halo, or white with a dark one (it was white on the light veil) */
+    private void zoomLabel(boolean light) {
+        zoomName.setTextColor(light ? palette().ink : Color.WHITE);
+        zoomName.setShadowLayer(dp(light ? 8 : 12), 0, 0, light ? 0xB3FFFFFF : 0x99000000);
+    }
+
     private void placeZoomName(View f) {
         if (f == null) { if (zoomName != null && zoomName.getAlpha() > 0f) zoomName.animate().alpha(0f).setDuration(FavBar.MS).start(); return; }
         if (zoomName == null) {
             zoomName = text(24, "sans-serif-medium", Color.WHITE);
             zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(FavBar.NAME_PX) * 0.8f);
-            zoomName.setShadowLayer(dp(12), 0, 0, 0x99000000);
+            zoomLabel(lightNow);
             zoomName.setSingleLine(true);
             zoomName.setAlpha(0f);
             zoomName.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);   // the tile says its name itself
@@ -4339,6 +4386,10 @@ public class MainActivity extends Activity {
         clock.setTextColor(p.text);
         title.setTextColor(p.ink);
         title.setShadowLayer(dp(18), 0, 0, p.titleShadow);
+        if (zoomName != null) zoomLabel(light);
+        for (GradientDrawable e : tileEdges) e.setStroke(Math.max(1, bar(1.5f)), tileEdge(light));
+        if (sceneHome != null) sceneHome.light(light);   // LAYOUT.md: the big clock reads on the light veil too
+        if (photoGlass != null) photoGlass.light(light);
         for (TextView t : new TextView[]{weatherLine, date, prayerLine}) t.setTextColor(p.soft);
         for (TextView t : new TextView[]{greeting, ampm, zoneLine, appsLabel}) t.setTextColor(p.gold);
         for (TextView t : new TextView[]{greeting, weatherLine, clock, ampm, date, zoneLine, prayerLine}) t.setShadowLayer(dp(3), 0, dp(1), p.shadow);
@@ -4483,6 +4534,7 @@ public class MainActivity extends Activity {
         if (on && sceneHome == null) {   // chosen: the layer is made now, over the photos and under the dimming and the scrims
             sceneBlank = false;   // review F111: a new layer starts not blank
             sceneHome = new SceneHome(this, Ram.tier(this), font("display"));
+            sceneHome.light(lightNow);   // LAYOUT.md: a light home from its first frame
             sceneHome.backdrop(new SceneHome.Backdrop() {   // 4.4 beta 4: no scene draws: the wall photos instead of a black home
                 @Override public void blank() { sceneBlank = true; scenesOn = false; wallBack.setVisibility(View.VISIBLE); wallFront.setVisibility(View.VISIBLE); nextWallpaper(); }
                 @Override public void drawn() { sceneBlank = false; scenesOn = true; handler.removeCallbacks(rotateWallpaper); wallGen++; for (ImageView w : new ImageView[] {wallBack, wallFront}) { w.setImageDrawable(null); w.setVisibility(View.INVISIBLE); } }
@@ -4544,6 +4596,7 @@ public class MainActivity extends Activity {
         boolean row = homeCard != null && homeCard.inRow();
         if (photoGlass == null) {   // over the two photo layers (showWallpaper keeps them at 0 and 1), under the dimming and the scrims
             photoGlass = new PhotoGlass(this, Ram.tier(this), font("display"));
+            photoGlass.light(lightNow);
             photoGlass.onZoom(this::zoomWall);
             sceneBackdrop.addView(photoGlass, sceneBackdrop.indexOfChild(wallFront) + 1, new FrameLayout.LayoutParams(-1, -1));
             photoGlass.place(cards, Dir.rtl(), row);

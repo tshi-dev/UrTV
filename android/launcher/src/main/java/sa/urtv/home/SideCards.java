@@ -27,8 +27,10 @@ import android.widget.FrameLayout;
  */
 final class SideCards {
     private static final Uri CONFIG = Uri.parse("content://sa.urtv.screensaver.config");
-    /** the column in 1080p px (FavBar.px scales it): x 122 to 462 from the screen's left, y 120 to 554 (20 above the strip's top) */
-    static final int X = 122, W = 340, TOP = 120, BOTTOM = 554, GAP = 20;
+    /** the column in 1080p px (FavBar.px scales it): docs/design/LAYOUT.md, the grid's first three columns (HomeGrid: x 122 to 520), from y 120 (or
+     *  GAP under the buttons' bar) down to HomeGrid.ROW_GAP above the dock, beside the strip (which starts at the fourth column); BOTTOM is where it ends
+     *  before the dock is laid out (760 - 32) */
+    static final int X = HomeGrid.EDGE, W = HomeGrid.SIDE_COLS * HomeGrid.COL + (HomeGrid.SIDE_COLS - 1) * HomeGrid.GUTTER, TOP = 120, BOTTOM = 728, GAP = HomeGrid.GAP;
 
     /** where the cards strip starts (window px), -1 when there is none (HomeCard.stripTop) */
     interface Strip { int top(); }
@@ -48,8 +50,23 @@ final class SideCards {
      *  every layout of the screen, the column hidden while its whole height does not fit above the strip, never cut */
     private final android.view.ViewTreeObserver.OnGlobalLayoutListener fitter = this::fit;
     private WebView web;
+    private CardFrost frost;
     private final RenderGuard guard = new RenderGuard();   // a renderer that keeps dying: the column stays away for a while (as HomeCard's card)
     private String shown;   // the page's address now on the screen, null for none
+
+    /** the dock's top (window px, 0 while it is not laid out): the column ends HomeGrid.ROW_GAP above it */
+    private Strip dock = () -> 0;
+
+    SideCards(Activity activity, ViewGroup parent, Strip strip, Page page, Floor floor, Strip dock) {
+        this(activity, parent, strip, page, floor);
+        this.dock = dock;
+    }
+
+    /** the column is on the screen now (the strip then starts beside it: HomeGrid.strip) */
+    boolean on() { return web != null && shown != null; }
+
+    /** where the column ends (window px) */
+    private int bottom(int h) { int d = dock.top(); return d > 0 ? HomeGrid.aboveDock(d, h) : FavBar.px(BOTTOM, h); }
 
     SideCards(Activity activity, ViewGroup parent, Strip strip, Page page, Floor floor) {
         this.activity = activity;
@@ -129,16 +146,19 @@ final class SideCards {
             web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
             int h = activity.getResources().getDisplayMetrics().heightPixels;
             int top = top(floor.bottom(), h);
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(FavBar.px(W, h), FavBar.px(BOTTOM, h) - top);
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(FavBar.px(W, h), bottom(h) - top);
             lp.leftMargin = FavBar.px(X, h);   // the screen's left in both directions (the clock is centred, the greeting is on the right)
             lp.topMargin = top;
             parent.addView(web, lp);
+            frost = CardFrost.behind(web);   // LAYOUT.md: the column's cards as frosted glass
+            frost.id = "side";
             parent.getViewTreeObserver().addOnGlobalLayoutListener(fitter);
         }
         shown = url;
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("[#&]home_panel=([a-z,]*)").matcher(url);
         android.util.Log.i("UrTVSide", "cards=" + (m.find() ? m.group(1) : "?"));   // the cards only (never the address: it holds the city)
         web.loadUrl(url);
+        if (frost != null) frost.watch(web);
         run();
     }
 
@@ -171,7 +191,7 @@ final class SideCards {
             @TargetApi(26)
             @Override
             public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
-                if (v == web) { guard.gone(android.os.SystemClock.elapsedRealtime()); parent.getViewTreeObserver().removeOnGlobalLayoutListener(fitter); parent.removeView(v); web = null; shown = null; }   // review F126: the layout listener goes with the dead renderer (it was added with the page)
+                if (v == web) { guard.gone(android.os.SystemClock.elapsedRealtime()); parent.getViewTreeObserver().removeOnGlobalLayoutListener(fitter); parent.removeView(v); if (frost != null) parent.removeView(frost); frost = null; web = null; shown = null; }   // review F126: the layout listener goes with the dead renderer (it was added with the page)
                 v.destroy();
                 return true;
             }
@@ -199,11 +219,13 @@ final class SideCards {
     private void fit() {
         if (web == null) return;
         int h = activity.getResources().getDisplayMetrics().heightPixels;
-        int vis = fits(page.scrollY(), strip.top(), FavBar.px(BOTTOM + GAP, h)) ? View.VISIBLE : View.INVISIBLE;
+        int vis = fits(page.scrollY(), -1, 0) ? View.VISIBLE : View.INVISIBLE;   // LAYOUT.md: the strip is beside the column now, never under it
         if (web.getVisibility() != vis) web.setVisibility(vis);
+        if (frost != null && frost.getVisibility() != vis) frost.setVisibility(vis);
         int top = top(floor.bottom(), h);   // the buttons' bar moves (a button hidden, the text larger): the column follows, only when it differs
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) web.getLayoutParams();
-        if (lp != null && lp.topMargin != top) { lp.topMargin = top; lp.height = FavBar.px(BOTTOM, h) - top; web.setLayoutParams(lp); }
+        int height = bottom(h) - top;
+        if (lp != null && (lp.topMargin != top || lp.height != height)) { lp.topMargin = top; lp.height = height; web.setLayoutParams(lp); }
     }
 
     /** the column goes, page and all */
@@ -212,6 +234,8 @@ final class SideCards {
         if (web == null) return;
         parent.getViewTreeObserver().removeOnGlobalLayoutListener(fitter);
         parent.removeView(web);
+        if (frost != null) parent.removeView(frost);
+        frost = null;
         web.destroy();
         web = null;
     }

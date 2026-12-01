@@ -19,11 +19,11 @@ final class FavBar {
     /** five tiles show; more scroll inside the tray */
     static final int SHOWN = 5;
     /** the focused tile: 6 up and 1.14 from its centre, in 150 ms (4.4 beta 2: the tray has the room for ROOM_SCALE, the owner's 1.14 with no ring); a tile picked up to move: a little more, still inside */
-    static final float FOCUS_SCALE = 1.14f, LIFTED_SCALE = 1.16f;
+    static final float FOCUS_SCALE = 1.10f, LIFTED_SCALE = 1.16f;   // docs/design/LAYOUT.md §5: 1.10 (it was 1.14: the grown tile came within 9 px of the tray's edge and read as breaking out of it)
     /** the focus the tray is made to hold (tests/fav_bar_test.py): 1.14, the owner's size for a focus with no ring */
     static final float ROOM_SCALE = 1.14f;
     /** 4.4 «شكل التطبيقات: تكبير وظل»: the focused app's size (the ring's look is FOCUS_SCALE) */
-    static final float ZOOM_SCALE = 1.14f;
+    static final float ZOOM_SCALE = 1.10f;   // LAYOUT.md §5, as FOCUS_SCALE
     static final int LIFT = 6, RING = 3, MS = 200;   // 4.4 the same easing everywhere: Motion.MS (plain Java here, tests/fav_bar_test.py runs it)
     /** the app's name: 30 px, its box 56 above the tray's top (about 16 px between its baseline and the tray) */
     static final int NAME_PX = 30, NAME_GAP = 16;
