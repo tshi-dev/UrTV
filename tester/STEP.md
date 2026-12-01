@@ -1,3 +1,8 @@
+TRIGGER table-recheck
+
+▶▶ FULL LEAGUE TABLE (1 Dec). 10 min, TV muted, any build ≥ 3.700. The table data went live at 23:59 UTC 30 Nov.
+Open «الترتيب والنتائج» for روشن and the Premier League. Expect 18 and 20 rows, the «الكل / على أرضه / خارج أرضه» toggle working, played/won/lost columns, and OK on a row opening the quick card (▲▼, أضف/أزل). Shots of each. Put the layout back after. Append to tester/44rc1/REPORT.md, then `DONE table-recheck PASS|FAIL <n>`.
+
 TRIGGER 44-tour
 
 ▶▶ 4.4 PHOTO TOUR FOR THE OWNER (1 Dec, due 15:00 Riyadh). The owner wants to see EVERYTHING that changed in 4.4, with a picture of each, explained as if he knows nothing. He says you may do anything with his TV for this; still restore his setup at the end (layout, idle, size, saver.sh show).
