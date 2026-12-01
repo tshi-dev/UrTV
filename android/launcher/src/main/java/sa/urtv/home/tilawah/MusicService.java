@@ -739,6 +739,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             playRadio(pausedStation);
         } else {
             stopPlayback();
+            if (FocusRule.letGoAfterAdhan(false)) abandonFocus();   // YouTube, Shahid… were paused for a while: they hear it is theirs again
         }
     }
 
@@ -1310,6 +1311,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         resumeOnFocus = false;
         waitingFocus = false;
         endFocusWatch();
+        abandonFocus();   // nothing of ours plays now: the focus is let go (it was kept after a stop, and the other apps never came back)
         stopTick();
         sleepUntil = 0;
         announce();
@@ -1410,11 +1412,15 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
             .build();
     private AudioFocusRequest focusRequest;
+    private int focusGain;   // what focusRequest asks for (FocusRule.gainFor)
 
     private boolean requestFocus() {
         if (audio == null) return false;
+        int want = FocusRule.gainFor(source == Prefs.SOURCE_ADHAN);   // the adhan and the duas: for a while only, so YouTube and the like pause and come back by themselves
+        if (focusRequest != null && focusGain != want) focusRequest = null;   // the same listener: the new request takes the place of the old one in Android's stack (no abandon: that would tell the others we left)
         if (focusRequest == null) {
-            focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            focusGain = want;
+            focusRequest = new AudioFocusRequest.Builder(want)
                     .setAudioAttributes(MEDIA_ATTRS)
                     .setOnAudioFocusChangeListener(this, handler)   // the same listener, now on the main thread's handler as before
                     .build();

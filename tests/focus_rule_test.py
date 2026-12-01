@@ -43,6 +43,18 @@ check("the home and the player ask it again from their onResume",
       "MusicService.keepForeground(this)" in home and "MusicService.keepForeground(this)" in player and "case ACTION_KEEP: break;" in svc)
 check("music.sh status says foreground and focus_wait", "|foreground=" in recv and "|focus_wait=" in recv)
 
+req = svc[svc.index("private boolean requestFocus() {"):]
+req = req[:req.index("\n    }\n")]
+fin = svc[svc.index("private void finishAdhan() {"):]
+fin = fin[:fin.index("\n    }\n")]
+stp = svc[svc.index("void stopPlayback() {"):]
+stp = stp[:stp.index("\n    }\n")]
+check("adhan focus (a user: YouTube never came back after the adhan): the request asks FocusRule.gainFor(source is the adhan), a changed kind builds a new request (the same listener, no abandon), the builder takes that gain, never a fixed AUDIOFOCUS_GAIN",
+      "FocusRule.gainFor(source == Prefs.SOURCE_ADHAN)" in req and "new AudioFocusRequest.Builder(want)" in req and "AUDIOFOCUS_GAIN)" not in req and "focusGain != want" in req and "abandonAudioFocusRequest" not in req)
+check("the adhan's end with nothing of ours to bring back lets the focus go; a stop of ours does too",
+      "if (FocusRule.letGoAfterAdhan(false)) abandonFocus();" in fin and "stopPlayback();\n            if (FocusRule.letGoAfterAdhan(false)) abandonFocus();" in fin and "abandonFocus();" in stp)
+check("our own resume after the adhan keeps working (playSurah/playRadio of what was paused, as before)", "playSurah(pausedReciter, pausedSurah, pausedPosition);" in fin and "playRadio(pausedStation);" in fin)
+
 if not shutil.which("javac"):
     print("SKIP the rule's run: no javac")
 else:
@@ -54,5 +66,5 @@ else:
             for line in out.splitlines():
                 name, res = line.rsplit("\t", 1)
                 check(name, res == "ok")
-            check("every focus case ran", len(out.splitlines()) == 18, len(out.splitlines()))
+            check("every focus case ran", len(out.splitlines()) == 20, len(out.splitlines()))
 sys.exit(1 if failed else 0)

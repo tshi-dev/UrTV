@@ -27,6 +27,11 @@ public class FocusRuleRun {
         out("the adhan brings back a surah paused by another sound (was forgotten before)", FocusRule.onBeforeAdhan(false, false, true));
         out("the adhan does not start what the person paused", !FocusRule.onBeforeAdhan(false, false, false));
 
+        out("the adhan and the duas ask for the focus for a while only (GAIN_TRANSIENT, 2), our surah and radio for good (GAIN, 1)",
+                FocusRule.gainFor(true) == 2 && FocusRule.GAIN_TRANSIENT == 2 && FocusRule.gainFor(false) == 1 && FocusRule.gainFor(false) == FocusRule.GAIN);
+        out("the adhan ends and nothing of ours comes back: the focus is let go; when ours comes back it is not (the surah asks again)",
+                FocusRule.letGoAfterAdhan(false) && !FocusRule.letGoAfterAdhan(true));
+
         out("ours plays without the foreground notice: asked again", FocusRule.promote(true, false));
         out("already foreground, or nothing plays: nothing sent", !FocusRule.promote(true, true) && !FocusRule.promote(false, false));
     }

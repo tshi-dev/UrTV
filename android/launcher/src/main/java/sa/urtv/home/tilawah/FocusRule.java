@@ -18,6 +18,8 @@ final class FocusRule {
 
     // AudioManager's numbers, copied so the rule needs no Android
     static final int GAIN = 1;
+    /** AudioManager.AUDIOFOCUS_GAIN_TRANSIENT: a short sound that gives the focus back (the adhan, a dua, a reminder) */
+    static final int GAIN_TRANSIENT = 2;
     static final int LOSS = -1;
     static final int LOSS_TRANSIENT = -2;
     static final int LOSS_TRANSIENT_CAN_DUCK = -3;
@@ -32,6 +34,16 @@ final class FocusRule {
     static final int QUIET_CHECKS = 2;
     /** the loudness while another sound may duck it */
     static final float DUCK = 0.2f;
+
+    /**
+     * What our request asks for. The adhan, a dua and the reminder sounds are short and the person's own player (YouTube, Shahid…) should come
+     * back after them: they ask for the focus for a while only (GAIN_TRANSIENT), so the other app gets a loss «for a while», pauses, and goes on
+     * by itself when we let go. Our own surah and radio are the person's choice of what to hear: they keep GAIN.
+     */
+    static int gainFor(boolean adhanOrDua) { return adhanOrDua ? GAIN_TRANSIENT : GAIN; }
+
+    /** The adhan ended and nothing of ours comes back after it: the focus is let go now (the other app is told, and goes on), not kept. */
+    static boolean letGoAfterAdhan(boolean resumeOurs) { return !resumeOurs; }
 
     enum Act { PAUSE_UNTIL_GAIN, PAUSE_AND_WATCH, DUCK, GAIN, NOTHING }
 
