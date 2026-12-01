@@ -527,6 +527,7 @@ node tests/page.test.mjs
 node tests/mkbar_push.test.mjs   # 4.4 beta 4: «شريط الأسواق» on or off reaches the running page
 node tests/clock_off.test.mjs   # 4.4 beta 4: a TV clock far off: «ساعة التلفزيون غير مضبوطة» instead of a wrong date
 node tests/photo_log.test.mjs   # 4.4 beta 4: a photo that does not load is said, and a bundled one that loads stands in
+node tests/photo_old_engine.test.mjs   # reports 841/845: without `inset` (WebView 80-86) the photo still covers the screen, a pack's shows, never under a black layer
 node tests/lite_cpu.test.mjs   # 4.4 beta 4: «الوضع الخفيف» stays light (no animation, under 2 % main thread)
 node tests/fb_focus.test.mjs   # 4.4 beta 4: the football widgets' focus is a scale and a shadow
 node tests/pack_fallback.test.mjs   # 4.4 beta 3: a pack or «صوري» photo that does not load never leaves the screensaver black (a bundled photo shows)
