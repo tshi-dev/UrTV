@@ -308,7 +308,7 @@ final class PrayerTimes {
         }
     }
 
-    static int tabularMonth(long millis, String tz) { return HijriTabular.month(millis, tz); }
+    static int tabularMonth(long millis, String tz) { return HijriTabular.month(millis, ZoneFix.zone(tz)); }
 
     // ---------------------------------------------------------------- prefs
 

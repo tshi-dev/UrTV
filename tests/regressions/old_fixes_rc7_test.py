@@ -54,7 +54,7 @@ check("hijriMonth: an exception falls back to the tabular month, never to 0", "r
 import shutil, subprocess, tempfile
 hj = text("android/launcher/src/main/java/sa/urtv/home/tilawah/HijriTabular.java")
 check("the tabular month is the page's arithmetic (the constants) and PrayerTimes uses it", all(c in hj for c in ("10631", "5316", "17719", "5670", "15238", "709"))
-      and "static int tabularMonth(long millis, String tz) { return HijriTabular.month(millis, tz); }" in pt)
+      and "static int tabularMonth(long millis, String tz) { return HijriTabular.month(millis, ZoneFix.zone(tz)); }" in pt and "static int month(long millis, java.util.TimeZone zone)" in hj)
 if shutil.which("javac"):
     with tempfile.TemporaryDirectory() as tmp:
         r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "android/launcher/src/main/java/sa/urtv/home/tilawah/HijriTabular.java"), str(ROOT / "tests/HijriTabularRun.java")], capture_output=True, text=True)

@@ -10,11 +10,11 @@ import java.util.Calendar;
 final class HijriTabular {
     private HijriTabular() { }
 
-    /** 1..12, 0 only when the zone cannot be read */
-    static int month(long millis, String tz) {
+    /** 1..12, 0 only when the zone cannot be read. The caller gives the zone through ZoneFix (Morocco's and the other fixed cases), never the native one. */
+    static int month(long millis, java.util.TimeZone zone) {
         int y, mo, d;
         try {
-            Calendar c = Calendar.getInstance(java.util.TimeZone.getTimeZone(tz));
+            Calendar c = Calendar.getInstance(zone);
             c.setTimeInMillis(millis);
             y = c.get(Calendar.YEAR); mo = c.get(Calendar.MONTH) + 1; d = c.get(Calendar.DAY_OF_MONTH);
         } catch (RuntimeException e) { return 0; }

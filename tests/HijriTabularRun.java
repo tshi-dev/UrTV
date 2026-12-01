@@ -11,10 +11,10 @@ public final class HijriTabularRun {
         int[][] cases = {{2026, 2, 17, 8}, {2026, 2, 18, 9}, {2026, 2, 20, 9}, {2026, 3, 1, 9}, {2026, 3, 19, 9}, {2026, 3, 21, 10}, {2026, 1, 5, 7}, {2026, 12, 1, 6}};
         boolean ok = true;
         for (int[] c : cases) {
-            int m = HijriTabular.month(at(c[0], c[1], c[2]), "Asia/Riyadh");
+            int m = HijriTabular.month(at(c[0], c[1], c[2]), java.util.TimeZone.getTimeZone("Asia/Riyadh"));
             if (m != c[3]) { ok = false; System.out.println("BAD " + c[0] + "-" + c[1] + "-" + c[2] + " got " + m + " want " + c[3]); }
         }
-        if (HijriTabular.month(0, "Not/AZone") < 0) ok = false;
+        if (HijriTabular.month(0, java.util.TimeZone.getTimeZone("Not/AZone")) < 0) ok = false;
         System.out.println(ok ? "OK" : "FAIL");
     }
 }
