@@ -2975,7 +2975,7 @@ public class MainActivity extends Activity {
 
     // ---------------------------------------------------------------- «خلّ تلفزيونك يفتح على UrTV»
 
-    private static final String NUDGE_PREFS = "home_nudge";
+    static final String NUDGE_PREFS = "home_nudge";
     private LinearLayout nudge;
     private TextView nudgeCard, nudgeLater, nudgeAsk;   // nudgeAsk: «وين أنت؟…», the city question's words before its two buttons
 
@@ -3000,6 +3000,7 @@ public class MainActivity extends Activity {
         nudgeCard.setId(View.generateViewId());
         nudgeCard.setOnClickListener(v -> {
             if (nudgeIsNotice) { dismissNotice(); return; }   // 4.3.3: «تم» on a notice
+            if (nudgeIsWhatsNew) { whatsNewAnswered(); guarded(ParentalPolicy.GRID, null, S.t("الجديد في التحديث"), () -> launch(new Intent(this, WhatsNewActivity.class))); return; }   // 4.4 «شوف»: the page (read only: no app of the lists, nothing it locks)
             if (nudgeIsDoctor) { doctorCodeShown = true; updateHomeNudge(false); return; }   // 4.3.7: «ثبّته» says Downloader's code on the same bar (nothing is installed by us)
             if (nudgeIsResume) { guarded(ParentalPolicy.PILL_LISTEN, null, "تلاوة وأذان", () -> { sa.urtv.home.tilawah.MusicService.resumeCutOff(this); updateHomeNudge(false); }); return; }   // goes on only when the person pressed it
             if (nudgeIsUpdate) { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(this, UpdateActivity.class), "تحديث تلفزيوني"); return; }   // 4.3.1: the builds differ
@@ -3091,6 +3092,7 @@ public class MainActivity extends Activity {
     private void snoozeNudge() {
         if (nudgeIsNotice) { if (!noticeFixed) dismissNotice(); return; }   // 4.3.3: Back on a notice is «تم»
         if (nudgeIsDoctor) { DoctorOfferStore.dismiss(this, BuildConfig.VERSION_CODE); doctorCodeShown = false; updateHomeNudge(false); return; }   // 4.3.7: «لاحقاً» = never again for this build
+        if (nudgeIsWhatsNew) { whatsNewAnswered(); return; }   // 4.4 «لاحقاً»: never again for this build; the settings' row stays the way in
         android.content.SharedPreferences sp = getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
         if (nudgeIsResume) { sa.urtv.home.tilawah.MusicService.forgetCutOff(this); updateHomeNudge(false); return; }   // «لاحقاً»: the offer is dropped
         if (nudgeIsOverlay) { overlayAfterOffer(); return; }   // 4.4: «لاحقاً» counts as shown: the offer is made once
@@ -3103,6 +3105,58 @@ public class MainActivity extends Activity {
     }
 
     private boolean nudgeIsDoctor;    // 4.3.7: the bar offers «فحص تلفزيونك» after an update (DoctorOfferRule); OK says Downloader's code
+    private boolean nudgeIsWhatsNew;  // 4.4: the bar offers «الجديد في التحديث» once after an update (WhatsNewRule)
+    private static volatile boolean whatsNewDue;   // decided on a thread (checkWhatsNew), per process
+    private static volatile boolean whatsNewChecked;
+    private static final java.util.concurrent.atomic.AtomicBoolean whatsNewChecking = new java.util.concurrent.atomic.AtomicBoolean();
+
+    /**
+     * 4.4 «الجديد في التحديث»: once per process, on a thread: this build against the one last decided for (WhatsNewRule.decide). An update with a page
+     * offers it; a fresh install, or a version with no page, is only remembered. The build is written as decided when the offer is first SHOWN, so it
+     * is offered on one visit only, whatever the answer.
+     */
+    private void checkWhatsNew() {
+        if (whatsNewChecked || !whatsNewChecking.compareAndSet(false, true)) return;
+        final Context app = getApplicationContext();
+        new Thread(() -> {
+            try {
+                android.content.SharedPreferences np = app.getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
+                int d = WhatsNewRule.decide(np.getInt(WhatsNewRule.KEY, 0), BuildConfig.VERSION_CODE, DoctorOfferStore.updated(app), WhatsNewActivity.page(app, false) != null);
+                whatsNewChecked = true;
+                if (d == WhatsNewRule.RECORD) np.edit().putInt(WhatsNewRule.KEY, BuildConfig.VERSION_CODE).apply();
+                if (d != WhatsNewRule.SHOW) return;
+                whatsNewDue = true;
+                runOnUiThread(() -> { if (!isDestroyed() && !isFinishing() && resumed) updateHomeNudge(false); });
+            } catch (RuntimeException ignored) {
+            } finally { whatsNewChecking.set(false); }
+        }, "whatsnew-check").start();
+    }
+
+    /**
+     * The bar's question about «الجديد في التحديث»: once after an update, only when the bar has nothing else to ask (it waits, unseen: it is marked
+     * seen when it first shows), never in kids mode, over the adhan or the recitation, or during a setup. Starts the decision too (once per process).
+     */
+    private boolean whatsNewAsk(boolean barBusy, boolean kids, boolean quiet) {
+        checkWhatsNew();
+        boolean ask = whatsNewDue && !barBusy && !kids && !quiet && !sa.urtv.home.setup.SetupHold.on();
+        if (ask && !whatsNewOnScreen) { whatsNewOnScreen = true; whatsNewShown(); }
+        return ask;
+    }
+
+    /** the offer is on the screen for the first time: this build is decided (never offered again, whatever the answer) */
+    private void whatsNewShown() {
+        final Context app = getApplicationContext();
+        clockReads.execute(() -> app.getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE).edit().putInt(WhatsNewRule.KEY, BuildConfig.VERSION_CODE).apply());
+    }
+
+    /** «شوف» or «لاحقاً»: the bar lets it go */
+    private void whatsNewAnswered() {
+        whatsNewDue = false;
+        whatsNewOnScreen = false;
+        updateHomeNudge(false);
+    }
+
+    private boolean whatsNewOnScreen;
     private boolean doctorCodeShown;  // «ثبّته» was pressed: the bar says the code
     private final ContentFile.Kept doctorFlag = new ContentFile.Kept(DoctorOfferStore.NAME);   // 4.4 (QA-10): the flag's file, loaded off the UI thread
     private boolean nudgeIsResume;    // the bar offers «كمّل الإذاعة» / «كمّل التلاوة»: the sound was cut off with the home's process (ResumeOffer)
@@ -3250,7 +3304,9 @@ public class MainActivity extends Activity {
         boolean askDoctor = !askStock && !askUpdate && !askExtras && !askOverlay && !askResume && !askCity && !quiet && !cleanShown
             && DoctorOfferRule.show(doctorOn, isInstalled(DoctorOfferRule.PKG), DoctorOfferStore.updated(this), kids, DoctorOfferStore.dismissed(this), BuildConfig.VERSION_CODE);
         // 4.4: no bar asks to make UrTV the home any more (it is not pushed: the settings' row «خلّ UrTV هي الشاشة الرئيسية» is the way in for whoever wants it)
-        boolean show = askStock || askUpdate || askExtras || askOverlay || askResume || askCity || askDoctor;   // never two at once: the stock home back, the update, the add-on, then the city, then the doctor
+        boolean show = askStock || askUpdate || askExtras || askOverlay || askResume || askCity || askDoctor;
+        boolean askWhatsNew = whatsNewAsk(show, kids, quiet);   // 4.4 «الجديد في التحديث»
+        show |= askWhatsNew;   // never two at once: the stock home back, the update, the add-on, then the city, then the doctor
         NoticeRule.Notice notice = show || kids ? null : dueNotice();   // 4.3.3: a notice only when the bar has nothing else to say
         show |= notice != null;
         boolean was = nudge.getVisibility() == View.VISIBLE;
@@ -3261,16 +3317,18 @@ public class MainActivity extends Activity {
         nudgeIsResume = askResume;
         nudgeIsStock = askStock;
         nudgeIsDoctor = askDoctor;
+        nudgeIsWhatsNew = askWhatsNew;
         if (!askDoctor) doctorCodeShown = false;
         nudgeIsNotice = notice != null;
         noticeFixed = notice != null && !notice.dismissible;
-        nudgeCard.setText(notice != null ? S.t("تم") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
+        nudgeCard.setText(notice != null ? S.t("تم") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askWhatsNew ? S.t("شوف") : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
         if (notice != null) nudgeAsk.setText(notice.text(S.en()));
         else if (askStock) nudgeAsk.setText(S.t("تلفزيونك ما فتح بعد آخر تشغيلين للتلفزيون"));
         else if (askResume) nudgeAsk.setText(sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("توقفت الإذاعة فجأة") : S.t("توقفت التلاوة فجأة"));
         else if (askDoctor) nudgeAsk.setText(doctorCodeShown ? S.t("افتح Downloader واكتب الرمز") + " " + doctorOn.code : S.t("ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني"));
+        else if (askWhatsNew) nudgeAsk.setText(S.t("تحدّث تلفزيونك ✨ شوف وش الجديد"));
         else if (askUpdate) nudgeAsk.setText(card.line); else if (askExtras) nudgeAsk.setText(S.tv(ExtrasActivity.STUCK_FIX)); else if (askOverlay) nudgeAsk.setText(S.t("«فوق تطبيق آخر» صار في «إضافات تلفزيونك»: شغّلها ليبقى التنبيه فوق التطبيق")); else if (askCity) nudgeAsk.setText(S.tv(CITY_ASK));
-        nudgeAsk.setVisibility(askStock || askUpdate || askExtras || askOverlay || askResume || askCity || askDoctor || notice != null ? View.VISIBLE : View.GONE);
+        nudgeAsk.setVisibility(askStock || askUpdate || askExtras || askOverlay || askResume || askWhatsNew || askCity || askDoctor || notice != null ? View.VISIBLE : View.GONE);
         nudgeCard.setVisibility(noticeFixed ? View.GONE : View.VISIBLE);
         nudgeLater.setVisibility(notice != null ? View.GONE : View.VISIBLE);
         if (show && !was) {

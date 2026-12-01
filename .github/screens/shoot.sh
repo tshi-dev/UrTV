@@ -235,6 +235,28 @@ shot backup-05-cancelled 2
 key BACK BACK
 saver --es homerows on --es cardstyle glass1
 
+# ---- 4.4 «الجديد في التحديث»: the one-time offer in the top bar (as after an update: dock.sh whatsnew again, then a fresh start of the home) and the
+# page from its settings row, in the dark look and the light one
+for mode in dark light; do
+  saver --es appearance $mode
+  [ "$mode" = light ] && adb shell settings put system font_scale 1.3   # the light pass at the largest text people use: nothing may be cut
+  adb shell "am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.WHATSNEW --es mode again" > /dev/null
+  adb shell am force-stop sa.urtv.home
+  start sa.urtv.home/.MainActivity
+  shot whatsnew-01-offer-$mode 10
+  adb shell "am start -W --activity-clear-task -n sa.urtv.screensaver/.SettingsActivity --es screen update --es hubAt update --es want 'الجديد في التحديث'" > /dev/null
+  sleep 3
+  python3 -c "import sys; sys.path.insert(0, '.github/screens'); import presses; w = presses.Walk(); sys.exit(0 if w.goto('الجديد في التحديث', 30) else 1)"
+  key DPAD_CENTER
+  shot whatsnew-02-page-$mode 3
+  key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
+  shot whatsnew-03-page-end-$mode 1.5
+  key BACK BACK
+done
+adb shell "am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.WHATSNEW --es mode status" | tail -1 > "$OUT/whatsnew-status.txt"
+saver --es appearance dark
+adb shell settings put system font_scale 1.0
+
 adb logcat -d -s AndroidRuntime:E > "$OUT/crashes.txt"
 ls "$OUT"
 exit 0

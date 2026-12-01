@@ -343,6 +343,7 @@ python3 tests/spring_test.py
 python3 tests/look_test.py
 python3 tests/tv_rows_test.py
 python3 tests/home_rows_test.py   # 4.4 «صفوف تحت المفضلة»: the apps by kind under the favourites, built only on ▼, ▲ back, the focus kept, the setting
+python3 tests/whatsnew_test.py   # 4.4 «الجديد في التحديث»: the page per version, one offer after an update (never on a fresh install or a second start), every version from 4.4 has its page
 python3 tests/backup_test.py   # 4.4 «نسخة احتياطية»: both apps' settings to a file or the phone and back through «راح يتغيّر»; an allow-list of the stored types, no secret, no address
 python3 tests/adhan_reply_test.py
 python3 tests/clock_zone_test.py

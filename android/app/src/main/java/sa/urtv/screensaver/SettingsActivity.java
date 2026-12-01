@@ -751,6 +751,8 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { openAppDetails(); } });
         row("تحديث تلفزيوني", "تحديث التطبيقين: يعرض الإصدار ويتحقق من التحديث", R.drawable.ic_sync,
             new Runnable() { public void run() { openUpdate(); } });
+        // 4.4 «الجديد في التحديث»: what changed for the person in this version (the home's WhatsNewActivity; the same page its one-time offer opens)
+        row("الجديد في التحديث", "وش تغيّر في هذا الإصدار، باختصار", R.drawable.ic_sync, new Runnable() { public void run() { openWhatsNew(); } });
         // two buttons of the first screen that do one thing (SettingsHub.direct): the home's «مركز التحكم», and the report's QR code
         row("مركز التحكم", "مؤقت النوم والشبكة والصوت وإعدادات التلفزيون", R.drawable.ic_settings,
             new Runnable() { public void run() { openHome("center"); } });
@@ -3141,6 +3143,15 @@ public class SettingsActivity extends Activity {
     private String watchNextLabel() {
         if (!prefs.watchNext()) return "متوقف";
         return homeMayReadWatchNext() ? "مفعّل، ما وقفته في نصه، تحت المفضلة" : "مفعّل، يحتاج السماح مرة واحدة: اختيار";
+    }
+
+    /** 4.4 «الجديد في التحديث» lives in the home app (the page's file is in its APK). */
+    private void openWhatsNew() {
+        try {
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.WhatsNewActivity"));
+        } catch (RuntimeException e) {   // not installed, or an older home without the page
+            toast("حدّث الواجهة الرئيسية «تلفزيونك» أو ثبّتها أولاً");
+        }
     }
 
     /** 4.4 «نسخة احتياطية» lives in the home app (it has the phone page and both apps' settings). */

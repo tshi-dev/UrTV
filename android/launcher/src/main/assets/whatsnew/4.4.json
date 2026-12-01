@@ -1,0 +1,48 @@
+{
+  "v": 1,
+  "version": "4.4",
+  "ar": {
+    "new": [
+      "«نسخة احتياطية»: احفظ إعداداتك في ملف أو في جوالك، ورجّعها متى ما بغيت",
+      "«صفوف تحت المفضلة»: انزل تحت المفضلة وتلقى تطبيقاتك مرتّبة حسب نوعها",
+      "«الأذان لكل صلاة»: تختار الصوت والشاشة لكل صلاة لحالها",
+      "«أذاني من ملف»: الأذان بالصوت اللي تختاره أنت",
+      "صفحة النادي وجدول الدوري كامل، والمباراة الحية عليها «مباشر»",
+      "تضيف صورك من فلاشة أو من التنزيلات"
+    ],
+    "better": [
+      "الرجوع للرئيسية أسرع وبدون رمشة",
+      "التلاوة والإذاعة ما تتقطع، وأخف على التلفزيون",
+      "تتابع أكثر من ٤٠ فريق، والبحث يفهم ألقاب الأندية",
+      "«تنبيه قبل الأذان» يصير ١٥ دقيقة لو تبي، ورجع الحساب الجعفري"
+    ],
+    "fixed": [
+      "إعداداتك ما تضيع بعد التحديث أو إعادة تثبيت شاشة التوقف",
+      "المدينة ما ترجع الرياض بعد انقطاع الكهرباء",
+      "زر الرئيسية في ريموتات شاومي وTCL يفتح تلفزيونك",
+      "الأذان والتذكيرات تشتغل بعد إعادة تشغيل التلفزيون"
+    ]
+  },
+  "en": {
+    "new": [
+      "Backup: save your settings to a file or your phone, and restore them any time",
+      "Rows under the favorites: go down past them to find your apps by kind",
+      "Adhan for each prayer: pick the sound and the screen for each one",
+      "My own adhan: the adhan in a voice you choose",
+      "The club page and the full league table, with Live on games in play",
+      "Add your photos from a USB stick or the downloads"
+    ],
+    "better": [
+      "Back to the home is faster, with no flicker",
+      "The Quran and the radio no longer cut out, and are lighter on the TV",
+      "Follow more than 40 teams; the search knows the clubs' nicknames",
+      "Alert before the adhan can be 15 minutes, and the Jafari method is back"
+    ],
+    "fixed": [
+      "Your settings stay after an update or a reinstall of the screensaver",
+      "The city no longer goes back to Riyadh after a power cut",
+      "The Home button on Xiaomi and TCL remotes opens your TV",
+      "The adhan and the reminders work after the TV restarts"
+    ]
+  }
+}
