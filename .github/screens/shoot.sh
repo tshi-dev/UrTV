@@ -210,13 +210,14 @@ adb shell dumpsys gfxinfo sa.urtv.home reset > /dev/null; key DPAD_DOWN DPAD_DOW
 adb shell dumpsys gfxinfo sa.urtv.home reset > /dev/null; walk; jank tray-after-rows
 start sa.urtv.home/.MainActivity
 sleep 6
+adb shell "uiautomator dump /sdcard/u.xml > /dev/null 2>&1; cat /sdcard/u.xml" 2> /dev/null | grep -o '<node[^>]*focused="true"[^>]*>' > "$OUT/home-rows-focus-before.txt"   # where ▼ starts from
 key DPAD_DOWN
 shot home-rows-01-first-row 2
 key DPAD_DOWN
 shot home-rows-02-next-row 1.5
 key DPAD_UP DPAD_UP   # the row above, then the favourites (with «كمّل المشاهدة» between: once more)
 shot home-rows-03-back-up 1.5
-adb logcat -d -s UrTVHome:I AndroidRuntime:E > "$OUT/home-rows.txt"
+adb logcat -d -s UrTVHome:I AndroidRuntime:E | grep -E "kind rows|AndroidRuntime|frozen" > "$OUT/home-rows.txt"
 adb shell "am start -W --activity-clear-task -n sa.urtv.screensaver/.SettingsActivity --es screen update --es hubAt update --es want 'نسخة احتياطية'" > /dev/null   # «حول والتحديث», on its row
 sleep 3
 python3 -c "import sys; sys.path.insert(0, '.github/screens'); import presses; w = presses.Walk(); sys.exit(0 if w.goto('نسخة احتياطية', 30) else 1)"

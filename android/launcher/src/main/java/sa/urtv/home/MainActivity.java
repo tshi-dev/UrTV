@@ -2656,9 +2656,10 @@ public class MainActivity extends Activity {
         if (from == null || !kindRowsWanted()) return;
         boolean onTray = dockCards.contains(from) || (from == allAppsCard && allAppsCard != null);
         boolean onLastTv = !tvCards.isEmpty() && tvCards.get(tvCards.size() - 1).contains(from);
-        if (!onTray && !onLastTv) return;
+        if (!onTray && !onLastTv) { android.util.Log.i("UrTVHome", "kind rows: down not from the tray or the last row above, nothing built"); return; }
         kindRevealed = true;
         showKindRows();
+        android.util.Log.i("UrTVHome", "kind rows: " + kindCards.size() + " built from " + kindApps.size() + " apps (down from " + (onTray ? "the tray" : "watch next") + ")");   // counts only
     }
 
     private void clearKindRows() {
