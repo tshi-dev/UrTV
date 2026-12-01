@@ -1,3 +1,10 @@
+TRIGGER doctor-1010b (1 Dec, supervisor). Do it NOW, before player-rc2. The owner pasted the new server script.
+1. Run the Doctor (build 1009 on doctor-beta, already installed) again, interactive, screen awake, SEND on. The OWNER allows the after-restart line on his TV: switch «ونشيك مرتين بعد أول إعادة تشغيل» ON. The result must say the report was sent. Note the code.
+2. Reboot. Wait 12 minutes with the network on. Collect logcat for AfterBoot/AfterJob and the send results.
+3. Record which tabs exist in the sheet and whether the new row, the doctor_after rows and the «daily» tab show up. Use Chrome on this PC (the owner's Google account), read only.
+4. Restore as usual.
+Report tester/doctor-1010/REPORT2.md, then `DONE doctor-1010b PASS n FAIL n (code)`.
+
 TRIGGER player-rc2 (1 Dec, supervisor). Do it NEXT, before hdmi-preview.
 Signed pre-release v0.11.0-rc2 of the Player (same key, versionCode ~1192): https://github.com/tshi-dev/UrTV-Player/releases/download/v0.11.0-rc2/urtv-player-0.11.0-rc2.apk. If it's not there yet, wait for it; check it against the .sha256 next to it. Install it OVER the current Player (`install -r`).
 The fix: one fixed focus path per screen, OK only acts where pressed, the error text hidden behind side menus. Use the public iptv-org sa.m3u list again (add it via the phone page or by typing with the keyboard CLOSED: `adb shell input keyboard text`). Remove it at the end with `pm clear`, as before.
