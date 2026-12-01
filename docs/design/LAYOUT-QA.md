@@ -26,7 +26,7 @@ The rules are measured from what the debug apps log (`LayoutProbe`, the page's `
 | Before | `1201-1615-14b04ad` | base rc8 (a0562984), measuring nothing |
 | Round 1 | `1201-1628-662456c` | the grid, frosted cards, the dock's focus, the settings' fade (the logs were not read yet) |
 | Rounds 2–4 | `…-2f20122`, `…-63f7d55`, `…-592ea92` | cards sized to content, stocks in a slot, the column never cuts a card, the light dock's own tiles |
-| Rounds 5–8 | `…-3baa9ec` to `latest` | the supervisor's list (below): no robots, the owner's graphite TV, cards that hug, the shelf, the clock at 3:1, the classic hours, the football's words |
+| Rounds 5–9 | `…-3baa9ec` to `1201-2003-9c0ec62` (= `latest`) | the supervisor's list (below): no robots, the owner's graphite TV, cards that hug, the shelf, the clock at 3:1, the classic hours, the football's words. **Final: 0 rules broken, 390 checks, 36 shots** |
 
 ## The supervisor's list (1 Dec, 16:33 and 18:19), item by item
 
@@ -43,7 +43,7 @@ The rules are measured from what the debug apps log (`LayoutProbe`, the page's `
 | The dock is centred | Justified in LAYOUT.md §2: the icons row stands on the centred clock's axis, and its band spans 122 to 1798. |
 | The owner's square brown focus | Reproduced with his exact settings (graphite, light, tvOS settings, solid focus, «صوري والخلفيات» focused): `settings-owner-graphite-light-tvos`. On rc8 the brown is graphite light's own focus fill (#8A4F00), and the corners are **rounded**: 28 px focused and unfocused, measured. The square corners were build 3.725's. |
 | The classic hours card, a 1100 px slab | One column, like the two cards above it. |
-| The football home's words under 22 px | Floored at 22 px in the launcher's page (`html.frost #fb`). |
+| The football home's words under 22 px | Floored at 22 px in the launcher's page (`html.frost #fb`). The prayers sit in two columns of three, so all of them fit and a time never breaks from its «ص»/«م». |
 | The light clock under the veil | The veil's middle band is thinned while the big clock is on (`Look.scrim`), and the digits follow the picture. |
 
 ## What a picky designer would still say
@@ -55,5 +55,5 @@ The rules are measured from what the debug apps log (`LayoutProbe`, the page's `
 | `home-classic-*` | The hours card sits under the matches card. The prayers card beside it is taller, so there is a gap under the matches card. | A CSS grid cannot pack it tighter without a masonry layout (none on WebView 66). Noted. |
 | `home-couch-*` in light | With a night scene, the light home's digits are the near-white frost (they follow the picture). | Deliberate (§7): ink digits on a night skyline measured 2.45:1. |
 | Every shot | The icon-less stub is not among the dock's first five, so its monogram shows in «كل التطبيقات», not in the dock's shot. | The monogram's code path and letters are tested (`tests/layout_grid_test.py`, `Monogram`). |
-| `home-football-*` | The football page's own widgets keep their layout; only their words were floored. | Their layout is the football page's (`fb*`), not the cards'. |
+| `home-football-*` | A long club name («نيوكاسل يونايتد جتس») takes two lines in the games widget, and the «TheSportsDB» credit beside its title stays small. | A club's name is never cut (§8). The credit is the data source's attribution, not something a person reads from 3 m. |
 | tvOS as a home layout | Not shot. | It was not one of this job's three layouts. |
