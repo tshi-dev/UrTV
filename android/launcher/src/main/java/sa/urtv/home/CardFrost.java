@@ -78,7 +78,7 @@ final class CardFrost extends View {
         Bitmap b = GlassSource.backdropKnown();
         if (b == null && !reading) { reading = true; new Thread(() -> GlassSource.backdrop(c.getApplicationContext()), "card-frost").start(); }   // read once off the UI thread
         if (b != backdrop || flat != Ram.low(c)) backdrop(b, Ram.low(c));
-        w.evaluateJavascript("typeof cardRects==='function'?cardRects():''", v -> { if (cards(v)) LayoutProbe.frost(CardFrost.this); });
+        w.evaluateJavascript("typeof cardRects==='function'?cardRects():''", v -> { cards(v); LayoutProbe.frost(CardFrost.this); });   // the probe says it once per home screen (LayoutProbe.reset)
         polls++;
         postDelayed(this, polls < 2 ? 400 : polls < 5 ? 1500 : 20_000);
     } };
