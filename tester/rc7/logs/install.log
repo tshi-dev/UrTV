@@ -1,0 +1,32 @@
+timing: download urtv-screensaver.apk 2 s
+Installed urtv-screensaver.apk by streaming it (no copy on the TV).
+timing: install urtv-screensaver.apk streamed 6 s
+timing: install urtv-screensaver.apk 7 s in all
+
+$ settings put secure screensaver_enabled 1
+
+$ settings put secure screensaver_components sa.urtv.screensaver/.ScreenDream
+
+$ settings put secure screensaver_default_component sa.urtv.screensaver/.ScreenDream
+
+$ am start --activity-clear-task -n sa.urtv.screensaver/.SettingsActivity
+Starting: Intent { flg=0x8000 cmp=sa.urtv.screensaver/.SettingsActivity }
+Screensaver installed and selected. Its settings screen is open on the TV.
+Stock home: com.google.android.apps.tv.launcherx/com.google.android.apps.tv.launcherx.home.HomeActivity
+للشخص: بعد لحظات ممكن تطلع على التلفزيون رسالة من Play Protect؛ إذا طلعت اضغط «تثبيت على أي حال» (Install anyway).
+timing: download urtv-home.apk 2 s
+Installed urtv-home.apk by streaming it (no copy on the TV).
+timing: install urtv-home.apk streamed 8 s
+timing: install urtv-home.apk 8 s in all
+
+timing: download urtv-rescue.apk 1 s
+Installed urtv-rescue.apk by streaming it (no copy on the TV).
+timing: install urtv-rescue.apk streamed 5 s
+timing: install urtv-rescue.apk 5 s in all
+
+
+
+Home is already the new launcher: nothing to switch, so no safety switch is started.
+Launcher is home; the stock home and the setup wizard stay on (nothing was turned off). Press Home from inside an app to double-check.
+Undo everything: optimize/reset.sh
+installed

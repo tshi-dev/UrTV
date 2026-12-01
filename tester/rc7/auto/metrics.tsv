@@ -1,0 +1,14 @@
+switch_leave_ms	84	ms
+switch_back_ms	71	ms
+switch_jank_pct	100	%
+switch_p99_ms	57	ms
+cold_start_saver_ms	1018	ms
+jank_home_frames	514	
+jank_home_pct	22.18	%
+jank_home_p90_ms	69	ms
+jank_home_p99_ms	77	ms
+pss_home_kb	55384	KB
+pss_saver_kb	25630	KB
+crashes	0	
+anrs	0	
+frozen_lines	0	
