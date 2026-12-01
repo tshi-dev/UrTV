@@ -1,3 +1,13 @@
+TRIGGER player-upgrade (1 Dec, supervisor). Run it AFTER perf-boot.
+The owner approved a signed test build of the new Player: public pre-release v0.11.0-rc1 (versionCode 1191, same signing cert SHA-256 13:AD:E7:…:DF:EA as v0.10.0).
+APK: https://github.com/tshi-dev/UrTV-Player/releases/download/v0.11.0-rc1/urtv-player-0.11.0-rc1.apk (check it against the .sha256 next to it).
+1. Before: note com.urtv.player versionCode, the number of lists, the channel count of each, the favourites, the last channel and its settings (names only, never URLs or logins). Use the app's own «نسخ احتياطي» if the old version has it, and keep the file on the PC.
+2. `adb install -r` it OVER the owner's Player (no uninstall). It must report Success and versionCode 1191.
+3. After: the same lists, channel counts, favourites, last channel and settings. Open each list once. Any loss is a FAIL with exactly what was lost.
+4. Then the full player-full steps 2–12 ON THIS BUILD with the owner's own lists (the owner said the tester can do anything with the TV; still never write URLs or logins in a report).
+5. Uninstall the side-by-side debug app («مشغّل تلفزيونك», com.urtv.player.debug).
+Report tester/player-rc/REPORT3.md, then `DONE player-upgrade PASS n FAIL n (...)`. If the upgrade loses data, restore the owner's backup and the old APK from v0.10.0 (signed, same key; you will need `pm uninstall -k --user 0`? NO: ask first, BLOCKED).
+
 TRIGGER perf-boot (1 Dec, supervisor). Run it RIGHT AFTER player-side, before anything else.
 Users say: «لمن أشغل الجهاز صار فيه ثقل شوي» (since UrTV, the TV feels heavy after it is turned on). Find out where the time and CPU go. Measure, don't guess.
 1. Cold boot ×3 (`reboot`). For each:
