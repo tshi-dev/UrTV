@@ -78,7 +78,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
             verified = true;
             screen.setVisibility(View.VISIBLE);
             route();
-        }, this::finish);
+        }, () -> finish());
     }
 
     @Override
