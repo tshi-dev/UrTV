@@ -1,0 +1,3 @@
+12-01 19:36:22.279  3261  3261 W UrTVHome: frozen-screen recovered (no frame after a key)
+12-01 19:37:02.389  3261  3261 I UrTVHome: kind rows: 1 built from 3 apps (down from the tray)
+12-01 19:37:34.298  3261  3261 I UrTVHome: kind rows: 1 built from 3 apps (down from the tray)
