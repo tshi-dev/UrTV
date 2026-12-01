@@ -102,7 +102,7 @@ final class SceneClock extends View {
         sh.setLocalMatrix(m);
         fill.setShader(sh);
         fill.setColorFilter(new ColorMatrixColorFilter(light ? ink() : frost(dark)));
-        fill.setAlpha(light ? 0xFF : dark ? 0xF0 : 0xE0);   // a little see-through: the scene shows faintly through the frost (never on the light veil)
+        fill.setAlpha(light || !dark ? 0xFF : 0xF0);   // LAYOUT.md §7: opaque, so the sky behind never thins the digits   // a little see-through: the scene shows faintly through the frost (never on the light veil)
         edge.setColor(light ? 0x9914161A : 0xE6FFFFFF);   // a thin bright rim, on a dark clock too (the fog scene's); the light's own ink round the digits on its veil
         shadow.setColor(0x33000000);
         shadow.setShadowLayer(12 * density, 0, 3 * density, 0x59000000);   // soft: the digits read on a bright sky and a dark one
@@ -117,19 +117,16 @@ final class SceneClock extends View {
         cm.setSaturation(0.6f);
         ColorMatrix lift = new ColorMatrix();
         if (dark) lift.setScale(0.42f, 0.42f, 0.42f, 1f);
-        else lift.set(new float[] {0.44f, 0, 0, 0, 132, 0, 0.44f, 0, 0, 132, 0, 0, 0.44f, 0, 132, 0, 0, 0, 1, 0});   // LAYOUT.md §7: out = in x 0.44 + 52 %, the frost ≥ 3:1 over a night sky (0.72 + 30 % measured 2.55:1)
+        else lift.set(new float[] {0.25f, 0, 0, 0, 190, 0, 0.25f, 0, 0, 190, 0, 0, 0.25f, 0, 190, 0, 0, 0, 1, 0});   // LAYOUT.md §7: out = in x 0.25 + 75 %, a near-white frost ≥ 3:1 over any night sky (0.72 + 30 % measured 2.55:1, 0.44 + 52 % 2.16:1)
         cm.postConcat(lift);
         return cm;
     }
 
     /** LAYOUT.md §6: the light home lays its pale veil over the scene and these digits: they are the glass darkened to a deep ink (a quarter of its light,
      *  greyed), so after the veil they still stand from the sky as dark glass, never the white frost that was the veil's own colour */
-    static ColorMatrix ink() {
+    static ColorMatrix ink() {   // LAYOUT.md §7: a solid deep ink (the light's own #14161A), the picture only a breath in it: ≥ 3:1 on the light veil
         ColorMatrix cm = new ColorMatrix();
-        cm.setSaturation(0.5f);
-        ColorMatrix down = new ColorMatrix();
-        down.setScale(0.22f, 0.22f, 0.24f, 1f);
-        cm.postConcat(down);
+        cm.set(new float[] {0.06f, 0, 0, 0, 16, 0, 0.06f, 0, 0, 18, 0, 0, 0.06f, 0, 22, 0, 0, 0, 1, 0});
         return cm;
     }
 
@@ -179,7 +176,7 @@ final class SceneClock extends View {
                 new int[] {0x8CFFFFFF, 0x00FFFFFF, 0x00FFFFFF, 0x38FFFFFF}, new float[] {0f, 0.38f, 0.7f, 1f}, Shader.TileMode.CLAMP));
         c.drawText(text, x, y, shadow);   // the soft dark shadow under the glass
         c.drawText(text, x, y, fill);
-        c.drawText(text, x, y, sheen);
+        if (!light) c.drawText(text, x, y, sheen);   // the light's digits are solid ink: no white sheen across them (LAYOUT.md §7)
         c.drawText(text, x, y, edge);
     }
 }
