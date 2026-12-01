@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261201003544">
+<meta name="urtv-build" content="20261201004838">
 <title>Your TV Screen</title>
 <style>
   @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -816,6 +816,12 @@
   #mp-days li{padding:calc(var(--u)*16) calc(var(--u)*24);color:var(--fs);border-bottom:calc(var(--u)*4) solid transparent;border-radius:calc(var(--u)*12) calc(var(--u)*12) 0 0;white-space:nowrap}
   #mp-days li.on{color:var(--fgr);font-weight:700;border-bottom-color:var(--fgr)}
   #mp-days li.f{box-shadow:inset 0 0 0 calc(var(--u)*3) var(--fring)}
+  
+  #mp-btns{display:flex;gap:calc(var(--u)*24);margin-top:calc(var(--u)*20)}
+  #mp-btns[hidden]{display:none}
+  #mp-btns button{display:flex;align-items:center;justify-content:center;font:inherit;font-size:calc(var(--u)*26);color:var(--fi);background:var(--btn);border:1px solid var(--fln);border-radius:calc(var(--u)*16);padding:calc(var(--u)*14) calc(var(--u)*36);outline:none;white-space:nowrap}
+  #mp-btns button.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+  #mp-btns button.f{box-shadow:0 0 0 calc(var(--u)*5) var(--fring)}
   .mpb{flex:1;min-height:0;display:flex;gap:calc(var(--u)*32);margin-top:calc(var(--u)*32)}
   #mp-side{list-style:none;flex:none;width:calc(var(--u)*360);align-self:flex-start;background:var(--fbg);border:1px solid var(--fln);border-radius:calc(var(--u)*24);padding:calc(var(--u)*16)}
   #mp-side:empty{display:none}
@@ -938,7 +944,7 @@
   #mp-qv .qb button:focus{outline:none}
   #mp-qv .qb button.f{transform:scale(1.05);box-shadow:0 calc(var(--u)*8) calc(var(--u)*22) var(--shd)}
   #mp-qv .qh{color:var(--fs);font-size:calc(var(--u)*24);text-align:center;margin-top:calc(var(--u)*18)}
-  #mp.mp-focus header,#mp.mp-focus #mp-days,#mp.mp-focus #mp-list h2{display:none}   
+  #mp.mp-focus header,#mp.mp-focus #mp-days,#mp.mp-focus #mp-btns,#mp.mp-focus #mp-list h2{display:none}   
   .mdf{display:flex;align-items:baseline;gap:calc(var(--u)*16)}
   .mdt .rk{color:var(--fs);font-size:calc(var(--u)*24)}
   .mdv{text-align:center;color:var(--fs);margin:calc(var(--u)*-8) 0 calc(var(--u)*20)}   
@@ -4912,7 +4918,7 @@ function bootFootball(){
   reveal();
 }
 
-const MP = {day: '', picked: false, zone: 'rows', d: 1, l: 0, r: 0, detail: null, btn: 0, rows: [], leagues: [], days: [], note: '', view: null, stack: [], saved: null};
+const MP = {day: '', picked: false, zone: 'rows', d: 1, b: 0, btns: null, l: 0, r: 0, detail: null, btn: 0, rows: [], leagues: [], days: [], note: '', view: null, stack: [], saved: null};
 const mpPins = () => mpLeagueIds().map(id => ({key: 'pin' + id, side: lgName(id), games: [], pin: id}));
 function lgName(id){
   const ix = ARCH_C[ARCH_BASE + 'index.json'], l = ix && ix.j && ix.j.leagues && ix.j.leagues[id];
@@ -5136,7 +5142,7 @@ function mpRender(){
   if(!document.getElementById('mp')) return;
   const now = Date.now(), t = cityToday(now), V = MP.view ? mpView(MP.view) : null;
   MP.days = [-1, 0, 1, 2, 3, 4, 5].map(n => fbDayAdd(t, n));
-  MP.tabs = V ? V.tabs : null; MP.only = !!(V && V.only);
+  MP.tabs = V ? V.tabs : null; MP.only = !!(V && V.only); MP.btns = V && V.btns && V.btns.length ? V.btns : null; MP.b = Math.max(0, Math.min(MP.b || 0, (MP.btns ? MP.btns.length : 1) - 1)); if(!MP.btns && MP.zone === 'btns') MP.zone = 'days';
   if(!V && !MP.picked){
     let day = t;
     if(!fbGames().some(ev => fbDayOf(fbKick(ev)) === t)){
@@ -5158,12 +5164,14 @@ function mpRender(){
   setText(document.getElementById('mp-h'), V ? V.title : FB_W.title);
   if(V) setHTML(document.getElementById('mp-age'), MP.note ? esc(MP.note) : V.sub || '', true); else setHTML(document.getElementById('mp-age'), mpAge());
   const tb = document.getElementById('mp-teams'); if(tb){ tb.classList.toggle('f', MP.zone === 'head'); tb.hidden = !!V; }
-  const ring = i => (MP.zone === 'days' || (!MP.rows.length && MP.zone !== 'head')) && i === MP.d ? ' f' : '';
+  const ring = i => (MP.zone === 'days' || (!MP.rows.length && MP.zone !== 'head' && MP.zone !== 'btns')) && i === MP.d ? ' f' : '';
   setHTML(document.getElementById('mp-days'), V ? V.tabs.map((x, i) => `<li class="${x.on ? 'on' : ''}${ring(i)}">${x.input ? '<input id="mp-q" type="search" autocomplete="off" tabindex="-1">' : esc(x.t)}</li>`).join('')
     : MP.days.map((d, i) => {
     const word = i < 3 ? fbDayWord(d) : FMT_WEEKDAY.format(new Date(d + 'T12:00:00Z')) + ' ' + ar(+d.slice(8));
     return `<li class="${d === MP.day ? 'on' : ''}${ring(i)}">${word}</li>`;
   }).join(''));
+  const bx = document.getElementById('mp-btns'); bx.hidden = !MP.btns;
+  setHTML(bx, MP.btns ? MP.btns.map((b, i) => `<button type="button" tabindex="-1" class="${b.pri ? 'pri' : ''}${MP.zone === 'btns' && i === MP.b ? ' f' : ''}" data-b="${i}">${esc(b.t)}</button>`).join('') : '');
   setHTML(document.getElementById('mp-side'), MP.leagues.map((g, i) =>
     `<li class="${(g.pick ? g.sel : i === MP.l) ? 'on' : ''}${g.pin ? ' pin' : ''}${MP.zone === 'leagues' && i === MP.l ? ' f' : ''}"><span>${esc(g.side || g.name)}</span><i>${g.pin ? fbGlyph('star') : g.pick ? esc(g.mark || '') : ar(g.count != null ? g.count : g.games.length)}</i></li>`).join(''));
   let n = 0;
@@ -5433,8 +5441,8 @@ function mpClubView(v){
   const hon = SPORTS && SPORTS.hon ? SPORTS.hon.club(id, j) : [];
   const keys = [0, 1, 2].concat(hon.length ? [3] : [], h2hG ? [4] : []), tab = keys.includes(v.tab || 0) ? v.tab || 0 : 0;
   const tabs = keys.map(k => ({t: FB_W.cTabs.split('|')[k], k, on: k === tab, act: () => { v.tab = k; MP.l = MP.r = 0; mpRender(); }}));
-  tabs.push({t: fw(fbFollowed(id) ? FB_W.unfollowT : FB_W.followT, name), act: () => mpFollowTeam(id)});
-  if(v.vs) tabs.push({t: fw(FB_W.see, teamNameOf(vs)), act: () => { MP.view = {k: 'club', id: vs, vs: id}; MP.zone = 'rows'; MP.d = MP.l = MP.r = 0; MP.note = MP.ask = ''; mpRender(); }});
+  const btns = [{t: fw(fbFollowed(id) ? FB_W.unfollowT : FB_W.followT, name), pri: 1, act: () => mpFollowTeam(id)}];
+  if(v.vs) btns.push({t: fw(FB_W.see, teamNameOf(vs)), act: () => { MP.view = {k: 'club', id: vs, vs: id}; MP.zone = 'rows'; MP.d = MP.l = MP.r = MP.b = 0; MP.note = MP.ask = ''; mpRender(); }});
   const L = mpClubLeague(id, j), t = SPORTS && SPORTS.hon && SPORTS.hon.lastTitle ? SPORTS.hon.lastTitle(id, j) : null, pl = FB_W.places.split('|');
   const sub = [L ? fw(FB_W.standing, L.i < pl.length ? pl[L.i] : fw(FB_W.placeN, ar(L.i + 1)), lgName(L.lg), ar(+L.rows[L.i].pts || 0), ar(+L.rows[L.i].p || 0)) : '',
     t ? fw(FB_W.lastTitle, lgName(t.lg), ar(t.s)) : ''].filter(Boolean).map(esc).join(', ');
@@ -5461,7 +5469,7 @@ function mpClubView(v){
     groups.push({key: 'n', name: FB_W.upcoming, games: coming.slice(0, 4), dated: 1, none: wait(j)});
     groups.push(...hon);
   }
-  return {title: name, tabs, groups, sub, focus};
+  return {title: name, tabs, btns, groups, sub, focus};
 }
 function mpAct(){
   const ev = MP.detail, ringed = document.querySelector('#mp-detail .mdb button.f, #mp-detail .mdq button.f');
@@ -5520,14 +5528,22 @@ function mpKey(e){
     if(k !== 'ArrowDown'){ if(k === fwd || k === back || k === 'ArrowUp') e.preventDefault(); return; }
     MP.zone = 'days'; e.preventDefault(); return mpRender();
   }
-  if(MP.zone !== 'days' && !MP.rows.length) MP.zone = 'days';
+  if(MP.zone !== 'days' && MP.zone !== 'btns' && !MP.rows.length) MP.zone = MP.btns ? 'btns' : 'days';
   if(MP.zone === 'days' && MP.tabs){
     if(e.target && e.target.id === 'mp-q' && !['ArrowDown', 'ArrowUp', 'Enter'].includes(k)) return;
     if(mpQT && e.target && e.target.id === 'mp-q') mpRender();
     if(k === fwd) MP.d = Math.min(MP.tabs.length - 1, MP.d + 1); else if(k === back) MP.d = Math.max(0, MP.d - 1);
+    else if(MP.btns && k === 'ArrowDown'){ MP.zone = 'btns'; MP.b = 0; }
     else if(k === 'ArrowDown' || (k === 'Enter' && e.target && e.target.id === 'mp-q')){ MP.zone = MP.rows.length ? 'rows' : MP.leagues.length ? 'leagues' : 'days'; if(MP.zone === 'rows') MP.fx = 1; }
     else if(ok){ const x = MP.tabs[MP.d]; e.preventDefault(); if(x && x.act) x.act(); return; }
     else if(k !== 'ArrowUp') return;
+  } else if(MP.zone === 'btns'){
+    if(k === fwd) MP.b = Math.min(MP.btns.length - 1, MP.b + 1); else if(k === back) MP.b = Math.max(0, MP.b - 1);
+    else if(k === 'ArrowUp') MP.zone = 'days';
+    else if(k === 'ArrowDown') MP.zone = MP.rows.length ? 'rows' : MP.leagues.length ? 'leagues' : 'btns';
+    else if(ok){ const x = MP.btns[MP.b]; e.preventDefault(); if(x && x.act) x.act(); return; }
+    else return;
+    if(MP.zone === 'rows') MP.fx = 1;
   } else if(MP.zone === 'days'){
     if(k === fwd) MP.d = Math.min(MP.days.length - 1, MP.d + 1); else if(k === back) MP.d = Math.max(0, MP.d - 1);
     else if(k === 'ArrowDown') MP.zone = MP.rows.length ? 'rows' : MP.leagues.length ? 'leagues' : 'days';
@@ -5537,7 +5553,7 @@ function mpKey(e){
   } else if(MP.zone === 'leagues'){
     const pin = MP.leagues[MP.l] && MP.leagues[MP.l].pin;
     if(k === 'ArrowDown') MP.l = Math.min(MP.leagues.length - 1, MP.l + 1);
-    else if(k === 'ArrowUp'){ if(MP.l) MP.l--; else MP.zone = 'days'; }
+    else if(k === 'ArrowUp'){ if(MP.l) MP.l--; else MP.zone = MP.btns ? 'btns' : 'days'; }
     else if(pin && (k === fwd || ok)){ e.preventDefault(); return mpGo({k: 'league', id: pin}); }
     else if(MP.leagues[MP.l] && MP.leagues[MP.l].pick && (k === fwd || ok)){ e.preventDefault(); return MP.leagues[MP.l].pick(); }
     else if(k === fwd || ok){ if(MP.rows.length) MP.zone = 'rows'; }
@@ -5546,7 +5562,7 @@ function mpKey(e){
     else if(MP.zone === 'leagues' || k === fwd || ok){ let n = 0; for(let i = 0; i < MP.l; i++) n += MP.leagues[i].games.length; MP.r = n; }
   } else {
     if(k === 'ArrowDown') MP.r = Math.min(MP.rows.length - 1, MP.r + 1);
-    else if(k === 'ArrowUp'){ if(MP.r) MP.r--; else MP.zone = 'days'; }
+    else if(k === 'ArrowUp'){ if(MP.r) MP.r--; else MP.zone = MP.btns ? 'btns' : 'days'; }
     else if(k === back){ if(MP.leagues.length) MP.zone = 'leagues'; }
     else if(ok){ const x = MP.rows[MP.r]; e.preventDefault(); if(x && x.it){ if(x.act) x.act(); } else if(x) mpOpen(x); return; }
     else return;
@@ -5559,7 +5575,7 @@ function bootMatchPage(){
   document.documentElement.classList.add('mpage');
   document.documentElement.classList.toggle('mpdark', !!CONFIG.pageDark);
   document.body.insertAdjacentHTML('beforeend', `<div id="mp"><header><h1 id="mp-h">${FB_W.title}</h1><span id="mp-age"></span>${window.UrtvMatches && window.UrtvMatches.openTeams ? `<button id="mp-teams" type="button" tabindex="-1">${FB_W.teams}</button>` : ''}</header>`
-    + '<ul id="mp-days"></ul><div class="mpb"><ul id="mp-side"></ul><div id="mp-list"></div></div></div><div id="mp-detail" hidden></div><div id="mp-qv" hidden></div>');
+    + '<ul id="mp-days"></ul><div id="mp-btns" hidden></div><div class="mpb"><ul id="mp-side"></ul><div id="mp-list"></div></div></div><div id="mp-detail" hidden></div><div id="mp-qv" hidden></div>');
   document.documentElement.style.setProperty('--u', (innerWidth / 1920) + 'px');
   addEventListener('resize', () => document.documentElement.style.setProperty('--u', (innerWidth / 1920) + 'px'));
   addEventListener('keydown', mpKey);
