@@ -73,6 +73,9 @@ TV pays nothing per frame), the cards' material over it, and a 1 px edge in its 
   material lies over the photo; with the switch off, «البطاقات» has its own strength and its fill (the look's own, white glass, charcoal), and the
   accent tints the focus. No new setting was added; the glass follows those in both modes.
 * A weak TV («الوضع الخفيف») and a TV with no backdrop yet draw the material alone (flat), as the bar does.
+* It costs nothing per frame (the perf review, work/44-perf-a): no `clipPath` (costly, and not anti-aliased on many TVs' GPUs). The backdrop is a
+  `BitmapShader` under three `drawRoundRect` a card, drawn only when invalidated. It holds no bitmap of its own: GlassSource's one small blurred
+  copy. Its poll stops while the home is behind an app, and the home's `onTrimMemory` lets the cards' pages and their glass go.
 * Light: the light look's panel (white at 62 %) over the photo, dark ink. Dark: the soft dark's slate at 55 %, soft white ink.
 
 ### The stocks card
