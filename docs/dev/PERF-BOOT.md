@@ -109,29 +109,98 @@ these numbers by design: they only show that the walk did not get worse.
    content events, no run-time widening, early returns before anything is read, and no thread or package query on a key's path before its
    decision, so a later change cannot widen it unnoticed.
 
+4. **The card's page out of the accessibility tree unless a screen reader is on** (`HomeCard.hideFromA11y`, from the tester's round below):
+   while any accessibility service is on, Chromium keeps the page's accessibility tree and sends its changes through the home and
+   system_server, for a page nobody can reach (the card is unfocusable; its focus targets «المهام», «الأسواق» and the football widgets are
+   native views with their own names). With a spoken-feedback service or touch exploration on, the page stays readable as before.
+   Test: `tests/perf_boot_test.py`.
+5. **`tests/look_switch_test.py` follows rc8's R-547** (Checks was red on work/44-rc8 itself): the light/dark change is told to the home at
+   once whatever «تبديل الشكل بلا وميض» says; the check now pins that rule.
+
 Not changed, on purpose: the saver's `UpdateJob` (it exists to wake the process after a power cycle on TCL; its run does nothing), the
 data files (`ContentFile`, twin of the saver's), the add-on's key filter (the owner's Home catch, R3; the person's switch exists, R-408),
 and anything in a layout file (the design branches work/44-design-* own them).
 
 ## 4. Before and after
 
-| Number | Base a0562984 | This branch | Where |
-|---|---|---|---|
-| (filled from the CI rounds below) | | | auto-round.yml, emulator |
+### The tester's boot round (tester/perf/REPORT.md on work/tester-report: build 3.725 = before this branch, a TCL G08, 2.4 GB, 4 cores)
 
-## 5. Open: what needs the tester's TV (tester/perf/REPORT.md)
+| Case | idle CPU (of 400 %) | sa.urtv.home | system_server | webview renderer | home jank at 30/60/120 s |
+|---|---|---|---|---|---|
+| base (3 boots) | 335–340 % | 4.1–4.8 % | 8.8–10.7 % | 3.4–4.5 % | 12–15 %, p90 61, p99 69–73; **17.8 % after 10 min** |
+| the add-on's service off | 357 % | **1.4 %** | **7.1 %** | 3.1 % | 12.2 / 16.2 / 12.2 % |
+| no card, plain look | 330 % | **1.8 %** | 9.5 % | — | 12.9 / 12.4 / 12.3 % |
 
-- **The add-on's key filter** is the first suspect for a TV-wide lag (every key through one more process), most of all in the first minute,
-  when that process and the TV are cold. In the bisect: the D-pad feel and `dumpsys input` latency with the service on, with
-  `dock.sh` key filter off (R-408), and off. If the filter alone makes the difference, the next step is moving `filterKeys`' package
-  queries off the add-on's main thread (they run on every change of the app in front) — a change to the Home catch that needs the TV.
-- **The home card**: CPU of the home and of its WebView renderer (`sandboxed_process`) in the first 3 minutes with a card on and off. With
-  this branch the renderer starts about 1.5 s after the home's first frame instead of with it.
-- **The network in the first 90 s**: `logcat -s UrTVNet` after a boot: the home's first line should start after the quiet (the card's page
-  aside).
-- **jank_home_pct 22%** is from the walk after the round's warm-up, not from a boot; the card's page draws in the same window (its live
-  timers), so the bisect with the card off tells how much is the page. **switch_jank_pct 100%** is over the 3 s after a return
-  (tester/perf/switch.sh), in which an idle home draws only a few frames and the first frame after a resume is always counted janky:
-  the frame count of raw/switch/gfx-*.txt is needed before reading it as a problem.
-- **The saver's process at boot** is started by the home's first settings read; its own boot work is light. The CPU table will show
-  whether its start, or the job's, lands in the busy first minute.
+Read together: the card costs the home about 2.4 points only while the service is on (4.2 with both, 1.8 without the card, 1.4 without the
+service), which is the page's accessibility tree, not the page itself: fix 4. The service's own events are already the narrowest (fix 3);
+system_server's 3.5 points are Android's own bookkeeping for an enabled service that can read window content (`canRetrieveWindowContent`,
+needed when a phone types into a field), plus the key filter's round trip per key. The jank is the same in every case: not the card, not
+the service (section 5). The TV is short of memory (2.35 of 2.4 GB used, 300–420 MB of swap right after the boot), not of CPU.
+
+### The CI emulator round (auto-round.yml, steps switch and health; API 29 TV image, software rendering)
+
+| Number | Base work/44-rc8 | This branch (run 46694423221) |
+|---|---|---|
+| verdict | (rc8's run below) | GREEN |
+| cold_start_home_ms | | 1193 |
+| cold_start_saver_ms | | 1107 |
+| pss_home_kb | | 63567 |
+| pss_saver_kb | | 43228 |
+| jank_home_pct / frames | | 100 % of 37 (software rendering: not a jank number) |
+
+The emulator boots long before its walk, so the boot quiet and the card's wait are not in these numbers by design; they show that nothing
+got worse. The boot effects need the TV (section 5).
+
+## 5. Open: what needs the tester's TV
+
+### Steps for the tester (a build of this branch; the same TV, the same settings as the round of 1 Dec)
+
+1. **The boot round again** (tester/perf/perf-boot-measure.sh, 3 boots, base settings: card `stocks`, look `graphite`, the add-on's service
+   on). Expect `sa.urtv.home` near the «no card» line (about 2 %), the webview renderer lower, and `logcat -s UrTVNet` with no line of
+   the home's in the first 90 s of uptime but the card's page. `logcat -s UrTVCard` says «card after the first frame (boot)» once per boot.
+2. **The accessibility check:** `adb shell uiautomator dump` with the card on: the card's page (`android.webkit.WebView`) has no children in
+   the dump; «المهام» and «الأسواق» are still there. With TalkBack on (only if the TV has it): the page is read as before.
+3. **Memory, by category** (RES counts the shared libraries in full, among them Chromium's when a card is on; PSS is the home's real share):
+   `adb shell dumpsys meminfo sa.urtv.home` (the whole output, not `-s`), `adb shell cat /proc/$(adb shell pidof sa.urtv.home)/status |
+   grep -E "VmRSS|RssAnon|RssFile|RssShmem"`, and the same with the card off. What to read: Java Heap, Native Heap, Graphics (the bitmaps
+   and the window's buffers), `.so mmap` (Chromium), `Other mmap`, `EGL mtrack`/`GL mtrack`. RssAnon is what the home can cut; RssFile is
+   mostly shared. The home already lets its photos, card page and side cards go on `onTrimMemory` (LOW behind another app, MID from
+   MODERATE: the G08 is MID).
+4. **The screen's size:** `adb shell wm size; adb shell wm density; adb shell dumpsys display | grep -m3 -E "mBaseDisplayInfo|real"`. The
+   round says the density comes back to 640 after every reboot: if the UI is drawn at 3840×2160, every app fills four times the pixels of
+   1080p on this GPU, which alone would explain a jank of 12–16 % in every case.
+5. **Where a frame's time goes** (on the home, the 20-key walk): `optimize/dock.sh debug keytrace on` logs, per key, the six frames after
+   it (tag `UrTVKeyTrace`: FrameMetrics total, input, animation, measure, draw, sync, command issue, swap, GPU) and what the main thread ran
+   just before. GPU and swap long: fill (the size of step 4, overdraw); measure/draw long: our code. Then the same walk with ONE piece off
+   at a time (docs/SETTINGS.md, «find what makes the home janky»): `debug noglow on` (the full-screen glow repaint on each focus move),
+   `nobackdrop`, `nocardglass`, `traynoglass`, `nopillpanel`, `plainfocus`; `debug all off` after. And one picture of the overdraw:
+   `adb shell setprop debug.hwui.overdraw show`, `am force-stop sa.urtv.home`, Home, a `screencap` at rest and with the tray focused, then
+   `setprop debug.hwui.overdraw false` and force-stop again.
+6. **The add-on's share of system_server:** on the G08 (TCL, Android 11) the add-on never filters keys (any key filter doubles TCL's volume
+   steps), so the 3.5 points there are the enabled service itself: Android's window bookkeeping for a service that may read window content
+   (`canRetrieveWindowContent`, needed only when a phone types into a field) and the apps' accessibility events. The round again with
+   this branch says how much of it was the card's page (fix 4); what is left is the price of «إضافات تلفزيونك» being on.
+
+### Review: CardFrost (work/44-design-a)
+
+It blurs once (GlassSource's backdrop, never a live blur): right. Two costs to fix before it merges: `onDraw` clips each card with an
+anti-aliased `clipPath` (on these GPUs a path clip is a stencil or a mask on every frame the window draws, and a TV without partial
+updates redraws the whole window for each focus move): a `BitmapShader` on the paint and one `drawRoundRect` per card gives the same
+picture with no path clip. And its poll (`evaluateJavascript` every 20 s, `material()` invalidating each time) goes on while the home is
+behind another app (the view stays attached): it should stop in the home's `onPause` and start again in `onResume`, and `material()`
+should invalidate only when the colours changed.
+
+### Still open
+
+- **The add-on's key filter** (on a Google TV, or a TV whose remote buttons were given apps; never on TCL's Android 11): every key goes
+  through one more process. On such a TV: the walk with `optimize/dock.sh debug nokeyfilter on` and off. If it alone makes the
+  difference, the next step is moving `filterKeys`' package queries off the add-on's main thread (they run on every change of the app in
+  front): a change to the Home catch that needs the TV.
+- **The jank (12–16 % in every case, 17.8 % after 10 min):** not the card, not the service (the round). Steps 4 and 5 say whether it is
+  the screen's size, overdraw or our drawing; the rise after 10 minutes with the memory nearly full points to the GC and swap
+  (`dumpsys meminfo` and `logcat | grep -E "GC|lowmemorykiller"` during the 10 minutes). **switch_jank_pct 100 %** is over the 3 s after
+  a return (tester/perf/switch.sh), in which an idle home draws only a few frames and the first frame after a resume is always counted
+  janky: the frame count in raw/switch/gfx-*.txt is needed before reading it as a problem.
+- **The home's memory** (the supervisor's target: under 150 MB RES on a 2 GB TV): step 3 first. RES (~340 MB) and PSS (~55 MB) differ by
+  the shared libraries; until the categories say where the private part is, a cut would be a guess.
+- **The saver's process at boot** is started by the home's first settings read; its own boot work is light.
