@@ -209,7 +209,6 @@ public class HdmiPreviewTestActivity extends Activity {
         @Override public void onContentAllowed(String inputId) { log("onContentAllowed " + inputId); }
         @Override public void onContentBlocked(String inputId, android.media.tv.TvContentRating rating) { log("onContentBlocked " + inputId + " " + (rating == null ? "" : rating.flattenToString())); }
         @Override public void onTimeShiftStatusChanged(String inputId, int status) { log("onTimeShiftStatusChanged " + inputId + " status=" + status); }
-        @Override public void onEvent(String inputId, String eventType, Bundle eventArgs) { log("onEvent " + inputId + " " + eventType + " " + eventArgs); }
     };
 
     /** TvInputManager.VIDEO_UNAVAILABLE_REASON_*, by number (the newer ones are not in every SDK the TV runs). */
