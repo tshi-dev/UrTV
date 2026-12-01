@@ -1,0 +1,426 @@
+home-classic-dark-card
+  ok  left edges 0 px apart: cards:cards 122, dock 122, pills 122
+  ok  right edges 0 px apart: dock 1798, greeting 1798
+  ok  gap above the dock 133 px (24 at least)
+  ok  dock tiles drawn from the system's default icon: none (0 monograms)
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+  ok  focused TextView [422, 72, 574, 133] inside [322, 68, 887, 137]
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+  ok  focused Pill [410, 72, 659, 132] inside [130, 72, 795, 132]
+home-classic-dark
+  ok  left edges 0 px apart: cards:cards 122, dock 122, pills 122
+  ok  right edges 0 px apart: dock 1798, greeting 1798
+  ok  gap above the dock 133 px (24 at least)
+  ok  dock tiles drawn from the system's default icon: none (0 monograms)
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+  ok  focused TextView [422, 72, 574, 133] inside [322, 68, 887, 137]
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+home-classic-light-card
+  ok  left edges 0 px apart: cards:cards 122, dock 122, pills 122
+  ok  right edges 0 px apart: dock 1798, greeting 1798
+  ok  gap above the dock 133 px (24 at least)
+  ok  dock tiles drawn from the system's default icon: none (0 monograms)
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+  ok  focused Pill [410, 72, 659, 132] inside [130, 72, 795, 132]
+home-classic-light
+  ok  left edges 0 px apart: cards:cards 122, dock 122, pills 122
+  ok  right edges 0 px apart: dock 1798, greeting 1798
+  ok  gap above the dock 133 px (24 at least)
+  ok  dock tiles drawn from the system's default icon: none (0 monograms)
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+home-couch-dark-dock3
+  ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
+  ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
+  ok  gap above the dock 32 px (24 at least)
+  BAD the shelf: the strip's cards and the side column's last card end 4 px apart (2 at most)
+  ok  the date's stack ends 24 px above the big clock's digits (12 at least)
+  BAD the big clock's digits against the photo behind them 2.55:1 (3 at least)
+  ok  dock tiles drawn from the system's default icon: none (0 monograms)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card side#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card side#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card side#2: padding top 24 bottom 25 (equal within 4 px)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused TextView [422, 72, 574, 133] inside [322, 68, 887, 137]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+home-couch-dark-strip
+  ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
+  ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
+  ok  gap above the dock 32 px (24 at least)
+  BAD the shelf: the strip's cards and the side column's last card end 4 px apart (2 at most)
+  ok  the date's stack ends 24 px above the big clock's digits (12 at least)
+  BAD the big clock's digits against the photo behind them 2.55:1 (3 at least)
+  ok  dock tiles drawn from the system's default icon: none (0 monograms)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card side#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card side#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card side#2: padding top 24 bottom 25 (equal within 4 px)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused TextView [422, 72, 574, 133] inside [322, 68, 887, 137]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused View [1400, 606, 1798, 728] inside [0, 0, 1920, 1080]
+home-couch-dark
+  ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
+  ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
+  ok  gap above the dock 32 px (24 at least)
+  BAD the shelf: the strip's cards and the side column's last card end 4 px apart (2 at most)
+  ok  the date's stack ends 24 px above the big clock's digits (12 at least)
+  BAD the big clock's digits against the photo behind them 2.55:1 (3 at least)
+  ok  dock tiles drawn from the system's default icon: none (0 monograms)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card side#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card side#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card side#2: padding top 24 bottom 25 (equal within 4 px)
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused TextView [422, 72, 574, 133] inside [322, 68, 887, 137]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+home-couch-light-dock3
+  ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
+  ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
+  ok  gap above the dock 32 px (24 at least)
+  BAD the shelf: the strip's cards and the side column's last card end 4 px apart (2 at most)
+  ok  the date's stack ends 24 px above the big clock's digits (12 at least)
+  BAD the big clock's digits against the photo behind them 1.72:1 (3 at least)
+  ok  dock tiles drawn from the system's default icon: none (0 monograms)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card side#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card side#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card side#2: padding top 24 bottom 25 (equal within 4 px)
+  ok  focused TextView [422, 72, 574, 133] inside [322, 68, 887, 137]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+home-couch-light-strip
+  ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
+  ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
+  ok  gap above the dock 32 px (24 at least)
+  BAD the shelf: the strip's cards and the side column's last card end 4 px apart (2 at most)
+  ok  the date's stack ends 24 px above the big clock's digits (12 at least)
+  BAD the big clock's digits against the photo behind them 1.72:1 (3 at least)
+  ok  dock tiles drawn from the system's default icon: none (0 monograms)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card side#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card side#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card side#2: padding top 24 bottom 25 (equal within 4 px)
+  ok  focused TextView [422, 72, 574, 133] inside [322, 68, 887, 137]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused View [1400, 660, 1798, 782] inside [0, 0, 1920, 1080]
+home-couch-light
+  ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
+  ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
+  ok  gap above the dock 32 px (24 at least)
+  BAD the shelf: the strip's cards and the side column's last card end 4 px apart (2 at most)
+  ok  the date's stack ends 24 px above the big clock's digits (12 at least)
+  BAD the big clock's digits against the photo behind them 1.72:1 (3 at least)
+  ok  dock tiles drawn from the system's default icon: none (0 monograms)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card side#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card side#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card side#2: padding top 24 bottom 25 (equal within 4 px)
+  ok  focused TextView [422, 72, 574, 133] inside [322, 68, 887, 137]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+home-couch2-dark
+  ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
+  ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
+  ok  gap above the dock 32 px (24 at least)
+  BAD the shelf: the strip's cards and the side column's last card end 4 px apart (2 at most)
+  ok  the date's stack ends 24 px above the big clock's digits (12 at least)
+  BAD the big clock's digits against the photo behind them 2.55:1 (3 at least)
+  ok  dock tiles drawn from the system's default icon: none (0 monograms)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card row#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card row#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card side#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card side#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+home-couch2-light
+  ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
+  ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
+  ok  gap above the dock 32 px (24 at least)
+  BAD the shelf: the strip's cards and the side column's last card end 4 px apart (2 at most)
+  ok  the date's stack ends 24 px above the big clock's digits (12 at least)
+  BAD the big clock's digits against the photo behind them 1.72:1 (3 at least)
+  ok  dock tiles drawn from the system's default icon: none (0 monograms)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card row#1: padding top 24 bottom 25 (equal within 4 px)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card row#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card row#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card side#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card side#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+home-football-dark
+  ok  left edges 0 px apart: dock 122, pills 122
+  ok  right edges 0 px apart: dock 1798, greeting 1798
+  ok  dock tiles drawn from the system's default icon: none (0 monograms)
+  ok  focused TextView [422, 72, 574, 133] inside [322, 68, 887, 137]
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+  ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+home-football-light
+  ok  left edges 0 px apart: dock 122, pills 122
+  ok  right edges 0 px apart: dock 1798, greeting 1798
+  ok  dock tiles drawn from the system's default icon: none (0 monograms)
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+  ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+home-owner-graphite-light
+  ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
+  ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
+  ok  gap above the dock 32 px (24 at least)
+  BAD the shelf: the strip's cards and the side column's last card end 4 px apart (2 at most)
+  ok  the date's stack ends 24 px above the big clock's digits (12 at least)
+  BAD the big clock's digits against the photo behind them 1.67:1 (3 at least)
+  ok  dock tiles drawn from the system's default icon: none (0 monograms)
+  ok  card row#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card side#0: padding top 24 bottom 26 (equal within 4 px)
+  ok  card side#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card side#2: padding top 24 bottom 26 (equal within 4 px)
+  ok  card side#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card side#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card side#2: padding top 24 bottom 25 (equal within 4 px)
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+settings-buttons-dark-end
+  ok  focused row [144, 0, 1776, 1048] inside [144, 0, 1776, 1048]
+  ok  focused row [160, 356, 1760, 566] inside [160, 356, 1760, 590]
+  ok  focused row [972, 590, 1760, 800] inside [160, 590, 1760, 824]
+  ok  focused row [972, 726, 1760, 936] inside [160, 726, 1760, 960]
+  ok  focused row [972, 726, 1760, 936] inside [160, 726, 1760, 960]
+  ok  focused row [972, 726, 1760, 936] inside [160, 726, 1760, 960]
+  ok  focused row [972, 782, 1760, 992] inside [160, 782, 1760, 1016]
+  ok  row corners: focused [28.0] unfocused [28.0]
+settings-buttons-dark-row3
+  ok  focused row [144, 0, 1776, 1048] inside [144, 0, 1776, 1048]
+  ok  focused row [160, 356, 1760, 566] inside [160, 356, 1760, 590]
+  ok  focused row [972, 590, 1760, 800] inside [160, 590, 1760, 824]
+  ok  focused row [972, 726, 1760, 936] inside [160, 726, 1760, 960]
+  ok  row corners: focused [28.0] unfocused [28.0]
+settings-buttons-dark
+  ok  focused row [144, 0, 1776, 1048] inside [144, 0, 1776, 1048]
+  ok  focused row [160, 356, 1760, 566] inside [160, 356, 1760, 590]
+settings-buttons-light-end
+  ok  focused row [144, 0, 1776, 1048] inside [144, 0, 1776, 1048]
+  ok  focused row [160, 356, 1760, 566] inside [160, 356, 1760, 590]
+  ok  focused row [972, 590, 1760, 800] inside [160, 590, 1760, 824]
+  ok  focused row [972, 726, 1760, 936] inside [160, 726, 1760, 960]
+  ok  focused row [972, 726, 1760, 936] inside [160, 726, 1760, 960]
+  ok  focused row [972, 726, 1760, 936] inside [160, 726, 1760, 960]
+  ok  focused row [972, 782, 1760, 992] inside [160, 782, 1760, 1016]
+  ok  row corners: focused [28.0] unfocused [28.0]
+settings-buttons-light-row3
+  ok  focused row [144, 0, 1776, 1048] inside [144, 0, 1776, 1048]
+  ok  focused row [160, 356, 1760, 566] inside [160, 356, 1760, 590]
+  ok  focused row [972, 590, 1760, 800] inside [160, 590, 1760, 824]
+  ok  focused row [972, 726, 1760, 936] inside [160, 726, 1760, 960]
+  ok  row corners: focused [28.0] unfocused [28.0]
+settings-buttons-light
+  ok  focused row [144, 0, 1776, 1048] inside [144, 0, 1776, 1048]
+  ok  focused row [160, 356, 1760, 566] inside [160, 356, 1760, 590]
+settings-couch-dark-end
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  focused row [1264, 60, 1840, 1048] inside [80, 60, 1840, 1048]
+  ok  focused row [1264, 223, 1840, 377] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 321, 1840, 475] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 419, 1840, 573] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 517, 1840, 671] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 615, 1840, 769] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 713, 1840, 867] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 811, 1840, 965] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 894, 1840, 1048] inside [1264, 45, 1840, 1168]
+  ok  focused row [1264, 894, 1840, 1048] inside [1264, -53, 1840, 1070]
+  ok  focused row [58, 858, 1200, 936] inside [52, -141, 1228, 1330]
+  ok  focused row [58, 825, 1200, 936] inside [52, -258, 1228, 1213]
+  ok  focused row [80, 779, 1200, 1000] inside [52, -423, 1228, 1048]
+  ok  focused row [1264, 894, 1840, 1048] inside [1264, -53, 1840, 1070]
+  ok  row corners: focused [24.0] unfocused [24.0]
+settings-couch-dark-row3
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  focused row [1264, 60, 1840, 1048] inside [80, 60, 1840, 1048]
+  ok  focused row [1264, 223, 1840, 377] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 321, 1840, 475] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 419, 1840, 573] inside [1264, 60, 1840, 1183]
+  ok  row corners: focused [24.0] unfocused [24.0]
+settings-couch-dark
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  focused row [1264, 60, 1840, 1048] inside [80, 60, 1840, 1048]
+  ok  focused row [1264, 223, 1840, 377] inside [1264, 60, 1840, 1183]
+settings-couch-light-end
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  focused row [1264, 60, 1840, 1048] inside [80, 60, 1840, 1048]
+  ok  focused row [1264, 223, 1840, 377] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 321, 1840, 475] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 419, 1840, 573] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 517, 1840, 671] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 615, 1840, 769] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 713, 1840, 867] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 811, 1840, 965] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 894, 1840, 1048] inside [1264, 45, 1840, 1168]
+  ok  focused row [1264, 894, 1840, 1048] inside [1264, -53, 1840, 1070]
+  ok  focused row [58, 858, 1200, 936] inside [52, -141, 1228, 1330]
+  ok  focused row [58, 825, 1200, 936] inside [52, -258, 1228, 1213]
+  ok  focused row [80, 779, 1200, 1000] inside [52, -423, 1228, 1048]
+  ok  focused row [1264, 894, 1840, 1048] inside [1264, -53, 1840, 1070]
+  ok  row corners: focused [24.0] unfocused [24.0]
+settings-couch-light-row3
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  focused row [1264, 60, 1840, 1048] inside [80, 60, 1840, 1048]
+  ok  focused row [1264, 223, 1840, 377] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 321, 1840, 475] inside [1264, 60, 1840, 1183]
+  ok  focused row [1264, 419, 1840, 573] inside [1264, 60, 1840, 1183]
+  ok  row corners: focused [24.0] unfocused [24.0]
+settings-couch-light
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#0: padding top 24 bottom 25 (equal within 4 px)
+  ok  card cards#1: padding top 24 bottom 24 (equal within 4 px)
+  ok  card cards#2: padding top 24 bottom 24 (equal within 4 px)
+  ok  focused row [1264, 60, 1840, 1048] inside [80, 60, 1840, 1048]
+  ok  focused row [1264, 223, 1840, 377] inside [1264, 60, 1840, 1183]
+settings-owner-graphite-light-tvos
+  BAD the big clock's digits against the photo behind them 1.67:1 (3 at least)
+  ok  focused row [732, 0, 1776, 1048] inside [144, 0, 1776, 1048]
+  ok  focused row [748, 534, 1760, 744] inside [748, 534, 1760, 768]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  row corners: focused [28.0] unfocused [28.0]
+settings-tvos-dark-accent
+  ok  focused row [732, 0, 1776, 1048] inside [144, 0, 1776, 1048]
+  ok  focused row [748, 534, 1760, 744] inside [748, 534, 1760, 768]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  row corners: focused [28.0] unfocused [28.0]
+settings-tvos-dark-end
+  ok  focused row [732, 0, 1776, 1048] inside [144, 0, 1776, 1048]
+  ok  focused row [748, 300, 1760, 510] inside [748, 300, 1760, 534]
+  ok  focused row [748, 534, 1760, 744] inside [748, 534, 1760, 768]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  focused row [748, 782, 1760, 992] inside [748, 782, 1760, 1016]
+  ok  row corners: focused [28.0] unfocused [28.0]
+settings-tvos-dark-row3
+  ok  focused row [732, 0, 1776, 1048] inside [144, 0, 1776, 1048]
+  ok  focused row [748, 300, 1760, 510] inside [748, 300, 1760, 534]
+  ok  focused row [748, 534, 1760, 744] inside [748, 534, 1760, 768]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  row corners: focused [28.0] unfocused [28.0]
+settings-tvos-dark
+  ok  focused row [732, 0, 1776, 1048] inside [144, 0, 1776, 1048]
+  ok  focused row [748, 300, 1760, 510] inside [748, 300, 1760, 534]
+settings-tvos-light-accent
+  ok  focused row [732, 0, 1776, 1048] inside [144, 0, 1776, 1048]
+  ok  focused row [748, 534, 1760, 744] inside [748, 534, 1760, 768]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  row corners: focused [28.0] unfocused [28.0]
+settings-tvos-light-end
+  ok  focused row [732, 0, 1776, 1048] inside [144, 0, 1776, 1048]
+  ok  focused row [748, 300, 1760, 510] inside [748, 300, 1760, 534]
+  ok  focused row [748, 534, 1760, 744] inside [748, 534, 1760, 768]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  focused row [748, 782, 1760, 992] inside [748, 782, 1760, 1016]
+  ok  row corners: focused [28.0] unfocused [28.0]
+settings-tvos-light-row3
+  ok  focused row [732, 0, 1776, 1048] inside [144, 0, 1776, 1048]
+  ok  focused row [748, 300, 1760, 510] inside [748, 300, 1760, 534]
+  ok  focused row [748, 534, 1760, 744] inside [748, 534, 1760, 768]
+  ok  focused row [748, 726, 1760, 936] inside [748, 726, 1760, 960]
+  ok  row corners: focused [28.0] unfocused [28.0]
+settings-tvos-light
+  ok  focused row [732, 0, 1776, 1048] inside [144, 0, 1776, 1048]
+  ok  focused row [748, 300, 1760, 510] inside [748, 300, 1760, 534]
+
+19 rule(s) broken

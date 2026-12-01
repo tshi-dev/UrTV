@@ -1,0 +1,71 @@
+12-01 18:40:58.416  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:41:00.090  3547  3547 I UrTVLayout: clock 1.40 0.090 0.146
+12-01 18:41:01.583  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:41:02.113  3547  3547 I UrTVLayout: block pills 122 64 614 140
+12-01 18:41:02.113  3547  3547 I UrTVLayout: block dock 122 818 1798 986
+12-01 18:41:02.113  3547  3547 I UrTVLayout: block digits 601 266 1319 542
+12-01 18:41:02.113  3547  3547 I UrTVLayout: block datestack 695 192 1226 287
+12-01 18:41:02.113  3547  3547 I UrTVLayout: block greeting 1259 72 1798 427
+12-01 18:41:02.315  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:41:02.316  3547  3547 I UrTVLayout: tile 0 art
+12-01 18:41:02.316  3547  3547 I UrTVLayout: tile 1 art
+12-01 18:41:02.317  3547  3547 I UrTVLayout: tile 2 art
+12-01 18:41:02.317  3547  3547 I UrTVLayout: tile 3 art
+12-01 18:41:02.317  3547  3547 I UrTVLayout: tile 4 art
+12-01 18:41:02.370  3547  3547 I UrTVLayout: block pills 122 64 314 140
+12-01 18:41:02.473  3547  3547 I UrTVLayout: block pills 122 64 614 140
+12-01 18:41:02.563  3547  3547 I UrTVLayout: block pills 122 64 314 140
+12-01 18:41:02.563  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:41:03.062  3547  3547 I UrTVLayout: focus TextView 422 72 574 133 in 322 68 887 137
+12-01 18:41:03.100  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:41:03.232  3547  3547 I chromium: [INFO:CONSOLE(3354)] "UrTVRects {"id":"row","dpr":2,"cards":[[568,43,838,104]]}", source: file:///android_asset/web/tv.html (3354)
+12-01 18:41:03.236  3547  3547 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad row#0 24 25", source: file:///android_asset/web/tv.html (3355)
+12-01 18:41:03.242  3547  3547 I UrTVLayout: block cards:row 1684 660 2224 782
+12-01 18:41:03.291  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:41:03.343  3547  3547 I chromium: [INFO:CONSOLE(3354)] "UrTVRects {"id":"row","dpr":2,"cards":[[426,43,625,104]]}", source: file:///android_asset/web/tv.html (3354)
+12-01 18:41:03.343  3547  3547 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad row#0 24 25", source: file:///android_asset/web/tv.html (3355)
+12-01 18:41:03.347  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:41:04.270  3547  3547 I chromium: [INFO:CONSOLE(3354)] "UrTVRects {"id":"side","dpr":2,"cards":[[0,9.5,199,110.5],[0,122.5,199,219],[0,231,199,315]]}", source: file:///android_asset/web/tv.html (3354)
+12-01 18:41:04.270  3547  3547 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad side#0 24 25", source: file:///android_asset/web/tv.html (3355)
+12-01 18:41:04.270  3547  3547 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad side#1 24 24", source: file:///android_asset/web/tv.html (3355)
+12-01 18:41:04.270  3547  3547 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad side#2 24 25", source: file:///android_asset/web/tv.html (3355)
+12-01 18:41:04.281  3547  3547 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 18:41:04.378  3547  3547 I UrTVLayout: block cards:side 122 175 520 786
+12-01 18:41:04.379  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:41:05.292  3547  3547 I UrTVLayout: block cards:row 1400 660 1798 782
+12-01 18:41:05.966  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:41:06.033  3547  3547 I UrTVLayout: clock 1.72 0.066 0.150
+12-01 18:41:06.268  3547  3547 I UrTVLayout: block pills 122 64 614 140
+12-01 18:41:06.268  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:41:06.283  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:41:06.491  3547  3547 I UrTVLayout: block pills 122 64 314 140
+12-01 18:41:06.491  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:41:06.961  3547  3547 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 18:41:10.651  3547  3547 I UrTVLayout: block pills 122 64 614 140
+12-01 18:41:10.651  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:41:10.773  3547  3547 I UrTVLayout: clock 1.72 0.066 0.150
+12-01 18:41:10.775  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:41:10.916  3547  3547 I UrTVLayout: block pills 122 64 314 140
+12-01 18:41:10.916  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:41:11.342  3547  3547 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 18:41:16.373  3547  3547 I UrTVLayout: block pills 122 64 614 140
+12-01 18:41:16.373  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:41:16.478  3547  3547 I UrTVLayout: clock 1.72 0.066 0.150
+12-01 18:41:16.480  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:41:16.608  3547  3547 I UrTVLayout: block pills 122 64 314 140
+12-01 18:41:16.608  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:41:17.069  3547  3547 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 18:41:20.000  3547  3547 I UrTVLayout: block pills 122 64 614 140
+12-01 18:41:20.000  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:41:20.116  3547  3547 I UrTVLayout: clock 1.72 0.066 0.150
+12-01 18:41:20.117  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:41:20.173  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:41:20.353  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:41:20.407  3547  3547 I UrTVLayout: block pills 122 64 314 140
+12-01 18:41:20.407  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:41:20.863  3547  3547 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 18:41:20.950  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:41:21.617  3547  3547 I UrTVLayout: focus View 1400 660 1798 782 in 0 0 1920 1080
+12-01 18:41:22.352  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:41:26.650  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:41:26.727  3547  3547 I UrTVLayout: clock 1.72 0.066 0.150
