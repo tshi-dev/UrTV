@@ -30,13 +30,19 @@ final class TvosStyle {
 
     float grow() { return light ? 1f : GROW; }
 
-    int veil() { return light ? VEIL_LIGHT : VEIL; }
+    /** rc7: the person switched «الإضاءة» to light: the tvOS screen is the home's light glass (page #ECEDEF, ink words, solid ink focus), not the white-on-dark one */
+    boolean lightLook;
+    static final int VEIL_PAPER = 0xE6ECEDEF;
+
+    int veil() { return lightLook ? VEIL_PAPER : light ? VEIL_LIGHT : VEIL; }
 
     /**
      * The look's colours in the tvOS manner, over the person's look (its warn colour and the page's base kept): white words, glass rows (a
      * white of 8 %, its edge 16 %), a white focused row with dark words. Always on the dark glass: the white focus needs it.
      */
     GlassStyle.Look look(GlassStyle.Look base) {
+        lightLook = base.light;
+        if (base.light) return base;   // THEME.md's light tokens: the glass look's own light side
         return new GlassStyle.Look(false, base.base, 0x0A0C10, light ? 0.45f : 0.30f, 0xFFFFFFFF, 0xA6FFFFFF, 0xFFFFFFFF, base.warn,
                 light ? 0x1AFFFFFF : 0x14FFFFFF, 0x29FFFFFF, 0xF01C1E22, 0xFFFFFFFF, 0xFF111111, 0x8C000000, 0xCC14161A);
     }
@@ -44,9 +50,9 @@ final class TvosStyle {
     /** the glyph's glass square: a flat translucent fill and a 1 px edge (the owner: no gradient, no decoration) */
     Drawable glyphBox(float radius, int stroke) {
         GradientDrawable g = new GradientDrawable();
-        g.setColor(light ? 0x1FFFFFFF : 0x1AFFFFFF);
+        g.setColor(lightLook ? 0x66FFFFFF : light ? 0x1FFFFFFF : 0x1AFFFFFF);
         g.setCornerRadius(radius);
-        g.setStroke(Math.max(1, stroke), light ? 0x1FFFFFFF : 0x38FFFFFF);
+        g.setStroke(Math.max(1, stroke), lightLook ? 0x2914161A : light ? 0x1FFFFFFF : 0x38FFFFFF);
         return g;
     }
 }

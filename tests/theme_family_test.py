@@ -136,6 +136,10 @@ check("a page in the soft dark takes at least a 0.92 veil over the photo (the sl
       and "l.base == SLATE ? Math.max(s, SLATE_VEIL) : s" in gsa and "SLATE_VEIL = 0.92f" in gsa)
 check("the settings' couch and tvOS veils are the slate (#1E2126), not black",
       "VEIL = 0xE61E2126, VEIL_LITE = 0xFF1E2126" in cs and "VEIL = 0xCC1E2126, VEIL_LIGHT = 0xE61E2126" in ts)
+check("settings in light (the owner, 1 Dec): the couch style swaps to THEME.md's light tokens (page #ECEDEF, words #14161A, rows white 62 %, focus an ink fill with white words) and the tvOS style takes the glass look's light side",
+      "static void apply(boolean light)" in cs and "VEIL = 0xE6ECEDEF; VEIL_LITE = 0xFFECEDEF;" in cs and "WHITE = 0xFF14161A; INK = 0xFFFFFFFF; TEXT = 0xEB14161A;" in cs
+      and "ROW = 0x9EFFFFFF;" in cs and "CouchStyle.apply(look.light);" in text(SAVER / "SettingsActivity.java")
+      and "if (base.light) return base;" in ts and "VEIL_PAPER = 0xE6ECEDEF" in ts and "int veil() { return lightLook ?" in ts)
 gl, gp = text(SAVER / "GameLook.java"), text(SAVER / "GamePrefs.java")
 check("the games: never chose «ليلي» = follow «الإضاءة» (the slate look in the dark, the paper in light); a chosen switch keeps its palettes",
       "static final GameLook SLATE = new GameLook(true, 0xFF1E2126, 0xFFEEF0F2, 0xFF25292F," in gl and "GlassSource.light(c) ? PAPER : SLATE" in gl

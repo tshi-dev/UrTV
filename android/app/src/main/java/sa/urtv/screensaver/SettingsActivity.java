@@ -1691,6 +1691,7 @@ public class SettingsActivity extends Activity {
     /** the veil over the home under the settings: couch-tv's rgba(10,8,12,.8) over the blurred home; nearly solid on a weak TV («الوضع الخفيف») */
     private void couchVeil() {
         if (cs == null || root == null) return;
+        CouchStyle.apply(look.light);   // rc7: light when the person switched to light (THEME.md's light tokens), else the soft dark
         boolean lite = "on".equals(prefs.lite()) || ("auto".equals(prefs.lite()) && Prefs.lowRam(this));
         android.graphics.drawable.Drawable bg = root.getBackground();
         android.graphics.drawable.Drawable veil = new android.graphics.drawable.ColorDrawable(lite ? CouchStyle.VEIL_LITE : CouchStyle.VEIL);
