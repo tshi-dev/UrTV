@@ -25,7 +25,7 @@ check("the header has «فرقي» only where the app can open it (the bridge ha
       and "MP.zone === 'head'" in page and "MP.zone = 'days'; e.preventDefault(); return mpRender();" in page)
 check("4.3.3: OK on «فرقي» opens the page's own «فرقي» (the followed teams and leagues, «أضف»); the settings' chooser is its action «إعدادات فرقي»",
       "if(ok){ e.preventDefault(); return mpGo({k: 'mine'}); }" in page and "if(host && host.openTeams) tabs.push({t: FB_W.manage, act: () => { try{ host.openTeams(); }catch(e){} }});" in page)
-check("in the page's zone 'head' the days do not also show the focus when a day has no games", "(!MP.rows.length && MP.zone !== 'head')" in page)
+check("in the page's zone 'head' the days do not also show the focus when a day has no games", "(!MP.rows.length && MP.zone !== 'head' && MP.zone !== 'btns')" in page)
 check("its English word is in the table", "فرقي\tMy teams" in tsv)
 check("the app opens the screensaver's settings on the teams chooser, never in kids mode, and makes the page again on return (the new teams)",
       'putExtra("manageTeams", true)' in act and "Parental.state(this).kids" in act and "if (teamsOpened) { teamsOpened = false; recreate(); }" in act)
