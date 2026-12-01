@@ -1,7 +1,7 @@
 # UrTV status
 
 One page with the state of everything. Every session reads it first and updates it when its work changes.
-Last update: 1 Dec 2026 07:30 UTC, the supervisor.
+Last update: 1 Dec 2026 08:15 UTC, the supervisor.
 
 ## Sessions (three only)
 | Session | Job |
@@ -20,8 +20,9 @@ For other work (games, sports, doctor, player), open a new session for the task 
 | Item | State |
 |---|---|
 | 4.3.7 | LIVE: v4.3.695, apk-latest 3.695, master 1b14eba7 |
-| 4.4 rc5 | apk-next **3.712**, next = 11279336. Tester round rc5-full running (ACK 05:30 UTC) |
-| 4.4 rc6 | work/44-beta4 **59cde8fe**: Checks #860, Build #714, Screens #44 green; reviewer PASS (work/44-review a29237b7, merged with release's next push). `next` moves to it after rc5-full DONE, then the tester runs rc6 on 3.714 |
+| 4.4 rc6 | next = **59cde8fe**, apk-next 3.714. Tester rc5-full on 3.712: 87 PASS auto, 5 FAIL (doctor tile below the fold, light mode gaps, near-black pages, jank 22.4). Tester now on rc6-full (26 old-issue checks, doctor recheck) |
+| 4.4 rc7 | Release branch is now **work/44-rc7 ab77a225** (b6cc3c64 + reviewer record, review_gate PASS). Fixes: doctor first tile R-527, slate pages R-528/529, games + settings follow light R-530. Ram tier NOT changed (LOW is visible; F141); jank stays red, goes in the release note. Rescue stays soft dark in light mode (4.4.1). Next: old-issues port (R-531+) + 5 small fixes |
+| DEAD branches | work/44-beta4 8c630647, work/44-review b22c83a3: hold AI-trailer commit 30e03248. Never merge |
 | 4.4 final | **Wed 2 Dec**, only after the owner says OK |
 | Tester on 3.700 | 44-rc2-rest done: PASS 6-min floor, icons, settings at 720p, games' first row. 4 findings go to rc4 (release session): the league table's data, games lobby «نلعب بالريموت», cards over «كل التطبيقات», orange ring on «المباريات». Density 640 = the TV/OS, 4.4.1 |
 | League tables' data (4.4) | `sports/<id>.json` is written only by the release's own generator; master has none, so the TV shows 5 rows. **Owner's decision** (a) dispatch League fixtures from beta 4 now, or (b) after Wed's merge. Step (b) is in docs/dev/RELEASE.md |
