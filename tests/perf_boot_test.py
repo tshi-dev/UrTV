@@ -41,4 +41,24 @@ check("HomeCard: after the first frame and BOOT_CARD_WAIT_MS, made unless a late
 m = re.search(r"static final long BOOT_CARD_WAIT_MS = (\d+);", card)
 check("HomeCard: the wait is short (at most 3 s after the first frame)", m and 0 < int(m.group(1)) <= 3000, m and m.group(1))
 
+# ---- the add-on's accessibility service: it slows the WHOLE TV if it listens to more than it needs (every app's content changes) or works per key
+X = ROOT / "android/extras/src/main"
+xml = src(X / "res/xml/extras_service.xml")
+types = re.search(r'android:accessibilityEventTypes="([^"]*)"', xml)
+check("add-on: one event type, the window in front (typeWindowStateChanged); no content, focus, scroll or all-events mask",
+      types and types.group(1) == "typeWindowStateChanged", types and types.group(1))
+check("add-on: a short notificationTimeout stays set (events are batched)", 'android:notificationTimeout="100"' in xml)
+svc = src(X / "java/sa/urtv/home/ExtrasA11yService.java")
+check("add-on: the event types are never widened at run time (setServiceInfo only turns the key flag)", "eventTypes" not in svc and "packageNames" not in svc)
+ev = method(svc, "@Override public void onAccessibilityEvent(AccessibilityEvent e)")
+check("add-on: any other event returns at once, before anything is read",
+      ev.index("e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED") < ev.index("String pkg"))
+check("add-on: only a stock home's window reads further (prefs, the role); any other app's window stops there",
+      ev.index("if (!stockPackages.contains(pkg)) return;") < ev.index("watchOn(this)"))
+ke = method(svc, "private boolean keyEvent(KeyEvent e)")
+check("add-on: per key no thread and no package query before the key's decision (a thread only for a key that is ours)",
+      "getPackageManager" not in ke and ke.index("new Thread") > ke.index("settingsKey.decide("))
+check("add-on: the key filter is asked for at run time only while wanted (filterKeys), never in the XML",
+      "canRequestFilterKeyEvents" in xml and "flagRequestFilterKeyEvents" not in xml and "FLAG_REQUEST_FILTER_KEY_EVENTS : info.flags & ~" in svc)
+
 sys.exit(1 if failed else 0)
