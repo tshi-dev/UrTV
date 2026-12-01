@@ -1,0 +1,19 @@
+== t+164s
+Tasks: 410 total,   1 running, 409 sleeping,   0 stopped,   0 zombie
+  Mem:  2451284K total,  2266908K used,   184376K free,     5312K buffers
+ Swap:   917500K total,   349696K used,   567804K free,  1021644K cached
+400%cpu  23%user   0%nice  16%sys 361%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 1995 u0_a35       20   0 2.0G 175M 134M S 18.0   7.2   0:42.05 com.google.android.katniss:interactor
+ 5717 shell        20   0  17M 4.4M 3.4M R  8.0   0.1   0:00.15 top -b -n2 -d1 -m 12
+  479 system       -3   0 107M 7.2M 6.4M S  3.0   0.3   0:09.62 hwcomposer.merak
+ 2304 u0_a107      20   0 1.9G 134M  99M S  2.0   5.6   0:09.43 com.spotify.tv.android
+  649 root         20   0 111M  18M  18M S  2.0   0.7   0:03.91 tcl_tv_display_service
+  548 audioserver  20   0  36M 3.4M 2.9M S  2.0   0.1   0:06.65 voicesdk_server
+  474 audioserver  RT   0 101M 7.8M 6.5M S  2.0   0.3   0:06.54 vendor.mediatek.hardware.audio.service
+  848 root         20   0    0    0    0 D  1.0   0.0   0:00.50 [hdmi ctrl_statu]
+  761 system       18  -2 2.5G 329M 266M S  1.0  13.7   1:40.22 system_server
+  635 wifi         20   0  27M 4.5M 4.1M S  1.0   0.1   0:00.12 wificond
+  511 audioserver  20   0  93M  19M  16M S  1.0   0.7   0:04.28 audioserver
+  453 mediacodec   20   0 104M 6.3M 6.3M S  1.0   0.2   0:02.67 android.hardware.media.c2@1.1-mediatek
+

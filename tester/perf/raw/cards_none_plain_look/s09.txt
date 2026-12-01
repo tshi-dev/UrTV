@@ -1,0 +1,19 @@
+== t+165s
+Tasks: 411 total,   1 running, 410 sleeping,   0 stopped,   0 zombie
+  Mem:  2451284K total,  2287068K used,   164216K free,     7824K buffers
+ Swap:   917500K total,   325632K used,   591868K free,  1013688K cached
+400%cpu  28%user   1%nice  33%sys 338%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 1968 u0_a35       20   0 2.0G 181M 138M S 16.0   7.5   0:42.22 com.google.android.katniss:interactor
+ 5726 shell        20   0  17M 4.4M 3.4M R  8.0   0.1   0:00.16 top -b -n2 -d1 -m 12
+  542 audioserver  20   0  34M 3.9M 3.0M S  3.0   0.1   0:06.56 voicesdk_server
+ 2415 system       20   0 1.2G 118M  85M S  2.0   4.9   0:08.31 com.tcl.ttvs
+ 2311 u0_a107      20   0 1.9G 137M  94M S  2.0   5.7   0:09.83 com.spotify.tv.android
+  491 system       -3   0 107M 7.6M 6.9M S  2.0   0.3   0:09.64 hwcomposer.merak
+  483 audioserver  RT   0 102M 8.2M 6.8M S  2.0   0.3   0:06.65 vendor.mediatek.hardware.audio.service
+ 3186 u0_i9000     10 -10 1.3G 168M 111M S  1.0   7.0   0:09.21 com.google.android.webview:sandboxed_process0:org.chromium.content.app.Sand
+ 1159 wifi         20   0  31M 5.4M 4.8M S  1.0   0.2   0:00.54 wpa_supplicant -g@android:wpa_wlan0 -G1010 -O/data/vendor/wifi/wpa/sockets -Dnl80211 -iwlan0 -c /vendor/etc/wifi/wpa_supplicant.conf -N -Dnl80211 -ip2p0 -c /data/vendor/wifi/wpa/p2p_supplicant.conf -puse_p2p_group_interface=1 -d
+  656 system       18  -2 2.5G 331M 259M S  1.0  13.8   1:39.47 system_server
+  655 root         20   0 111M  18M  18M S  1.0   0.7   0:03.89 tcl_tv_display_service
+  530 audioserver  20   0  92M  19M  16M S  1.0   0.7   0:04.38 audioserver
+

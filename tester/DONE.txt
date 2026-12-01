@@ -16,3 +16,4 @@ rc7-full
 player-full
 player-side
 x-draft
+perf-boot

@@ -1,0 +1,4 @@
+Total frames rendered: 325
+Janky frames: 43 (13.23%)
+90th percentile: 61ms
+99th percentile: 69ms

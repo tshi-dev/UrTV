@@ -1,0 +1,23 @@
+== t+312s
+Tasks: 390 total,   1 running, 389 sleeping,   0 stopped,   0 zombie
+  Mem:  2451284K total,  2319636K used,   131648K free,    16100K buffers
+ Swap:   917500K total,   301824K used,   615676K free,  1109120K cached
+400%cpu  23%user   0%nice  10%sys 366%idle   0%iow   0%irq   1%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 1935 u0_a35       20   0 2.0G 182M 138M S 13.0   7.6   0:52.34 com.google.android.katniss:interactor
+ 6467 shell        20   0  17M 4.4M 3.4M R  7.0   0.1   0:00.14 top -b -n2 -d1 -m 12
+  496 system       -3   0 108M 7.8M 6.5M S  3.0   0.3   0:13.36 hwcomposer.merak
+ 2498 system       20   0 1.2G 116M  86M S  1.0   4.8   0:09.69 com.tcl.ttvs
+  830 root         20   0    0    0    0 D  1.0   0.0   0:00.77 [hdmi ctrl_statu]
+  664 root         20   0 111M  16M  16M S  1.0   0.6   0:05.26 tcl_tv_display_service
+  579 shell        20   0  40M 5.7M 4.1M S  1.0   0.2   0:00.50 adbd --root_seclabel=u:r:su:s0
+  544 audioserver  20   0  35M 3.6M 2.9M S  1.0   0.1   0:04.93 voicesdk_server
+  491 audioserver  RT   0 101M 7.4M 6.3M S  1.0   0.3   0:05.81 vendor.mediatek.hardware.audio.service
+  457 root         RT   0    0    0    0 S  1.0   0.0   0:01.60 [irq/75-DRM_MTK_]
+  456 root         RT   0    0    0    0 S  1.0   0.0   0:03.14 [irq/66-DRM_MTK_]
+  453 mediacodec   20   0 104M 6.0M 6.0M S  1.0   0.2   0:03.64 android.hardware.media.c2@1.1-mediatek
+Total RAM: 2,451,284K (status normal)
+ Free RAM:   981,509K (  328,221K cached pss +   539,368K cached kernel +   113,920K free)
+ Used RAM: 1,559,107K (1,093,727K used pss +   465,380K kernel)
+ Lost RAM:   135,905K
+     ZRAM:    66,868K physical used for   280,064K in swap (  917,500K total swap)

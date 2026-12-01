@@ -1,0 +1,19 @@
+== t+0s
+Tasks: 408 total,   1 running, 407 sleeping,   0 stopped,   0 zombie
+  Mem:  2451284K total,  2338612K used,   112672K free,    13860K buffers
+ Swap:   917500K total,   353536K used,   563964K free,  1070956K cached
+400%cpu  31%user   0%nice  13%sys 353%idle   3%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 1935 u0_a35       20   0 2.0G 182M 138M S 13.0   7.5   0:11.74 com.google.android.katniss:interactor
+ 4754 shell        20   0  18M 4.5M 3.5M R  8.0   0.1   0:00.16 top -b -n2 -d1 -m 12
+ 3014 u0_i9000     10 -10 1.3G 169M 112M S  7.0   7.0   0:06.97 com.google.android.webview:sandboxed_process0:org.chromium.content.app.Sand
+ 1172 u0_a162      10 -10 1.3G 340M 236M S  4.0  14.1   0:08.48 sa.urtv.home
+  496 system       -3   0 108M 7.8M 6.5M S  3.0   0.3   0:04.36 hwcomposer.merak
+ 3367 system       20   0 1.1G  96M  72M S  1.0   4.0   0:00.43 com.tcl.ttvs.core
+ 1330 system        0 -20 1.2G  73M  52M S  1.0   3.0   0:00.96 com.tcl.tvinput
+  827 root         20   0    0    0    0 D  1.0   0.0   0:00.14 [hdmi ctrl_5v_de]
+  664 root         20   0 111M  16M  16M S  1.0   0.6   0:02.31 tcl_tv_display_service
+  600 mdnsr        20   0  17M 2.7M 2.4M S  1.0   0.1   0:00.10 mdnsd
+  544 audioserver  20   0  35M 3.5M 2.9M S  1.0   0.1   0:01.26 voicesdk_server
+  534 system       -3  -8 107M  22M  17M S  1.0   0.9   0:01.79 surfaceflinger
+

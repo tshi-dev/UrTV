@@ -1,0 +1,6 @@
+adb_up_uptime_s=103.27
+1
+12-01 21:39:16.554   656   656 I boot_progress_system_run: 9362
+12-01 21:39:22.617   656   656 I boot_progress_ams_ready: 15426
+12-01 21:39:25.828   656   843 I boot_progress_enable_screen: 18637
+

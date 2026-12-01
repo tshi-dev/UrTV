@@ -1,0 +1,19 @@
+== t+323s
+Tasks: 396 total,   1 running, 395 sleeping,   0 stopped,   0 zombie
+  Mem:  2451284K total,  2302220K used,   149064K free,     9856K buffers
+ Swap:   917500K total,   348928K used,   568572K free,  1029000K cached
+400%cpu  32%user   1%nice  44%sys 323%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  688 system       18  -2 2.5G 323M 258M S 22.0  13.5   2:41.39 system_server
+ 1961 u0_a35       20   0 2.0G 178M 135M S 18.0   7.4   1:07.98 com.google.android.katniss:interactor
+ 2932 u0_i9000     10 -10 1.3G 176M 115M S  9.0   7.3   0:16.16 com.google.android.webview:sandboxed_process0:org.chromium.content.app.Sand
+ 6594 shell        20   0  17M 4.4M 3.4M R  7.0   0.1   0:00.15 top -b -n2 -d1 -m 12
+ 1179 u0_a162      10 -10 1.3G 320M 236M S  3.0  13.3   0:26.94 sa.urtv.home
+  542 audioserver  20   0  35M 3.7M 3.0M S  3.0   0.1   0:10.76 voicesdk_server
+  484 system       -3   0 107M 7.2M 6.5M S  3.0   0.3   0:14.43 hwcomposer.merak
+ 2275 u0_a107      20   0 1.9G 135M  96M S  2.0   5.6   0:12.36 com.spotify.tv.android
+  479 audioserver  RT   0 101M 7.9M 6.7M S  2.0   0.3   0:09.44 vendor.mediatek.hardware.audio.service
+ 2854 u0_a32       20   0 1.2G 102M  73M S  1.0   4.2   0:02.88 com.google.android.apps.mediashell
+ 2465 system       20   0 1.2G 115M  87M S  1.0   4.8   0:09.67 com.tcl.ttvs
+ 2094 u0_a67       20   0 1.1G  75M  50M S  1.0   3.1   0:01.67 com.mediatek.airplaydaemon
+

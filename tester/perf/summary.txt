@@ -1,0 +1,50 @@
+### base1
+adb up at uptime 103.04s; ams_ready 17256 ms; enable_screen 20905 ms; samples 19; avg idle CPU 340% ; swap used 329-416 MB
+top by avg %CPU (of 400%): com.google.android.katniss:interactor 17.1, system_server 10.6, top 7.6, sa.urtv.home 4.2, com.google.android.webview:sandboxed_process0:org.chromium.c 3.4, hwcomposer.merak 2.9, voicesdk_server 2.5
+gfx t+~30s: 12.22% / p90 61 / p99 73
+gfx t+~60s: 12.08% / p90 61 / p99 73
+gfx t+~120s: 13.00% / p90 61 / p99 73
+gfx steady 10min: -
+
+sa.urtv lines in alarm/jobscheduler dumps: 8 / 14 / 
+
+### base2
+adb up at uptime 103.34s; ams_ready 15585 ms; enable_screen 19068 ms; samples 19; avg idle CPU 339% ; swap used 283-404 MB
+top by avg %CPU (of 400%): com.google.android.katniss:interactor 16.9, system_server 8.8, top 7.5, sa.urtv.home 4.8, hwcomposer.merak 2.8, voicesdk_server 2.6, vendor.mediatek.hardware.audio.service 1.8
+gfx t+~30s: 15.00% / p90 61 / p99 73
+gfx t+~60s: 12.96% / p90 61 / p99 73
+gfx t+~120s: 12.50% / p90 61 / p99 73
+gfx steady 10min: -
+
+sa.urtv lines in alarm/jobscheduler dumps: 8 / 14 / 
+
+### base3
+adb up at uptime 104.66s; ams_ready 15903 ms; enable_screen 19424 ms; samples 19; avg idle CPU 335% ; swap used 305-399 MB
+top by avg %CPU (of 400%): com.google.android.katniss:interactor 16.7, system_server 10.7, top 7.6, com.google.android.webview:sandboxed_process0:org.chromium.c 4.5, sa.urtv.home 4.1, hwcomposer.merak 2.9, voicesdk_server 2.6
+gfx t+~30s: 12.54% / p90 61 / p99 69
+gfx t+~60s: 12.69% / p90 61 / p99 69
+gfx t+~120s: 13.23% / p90 61 / p99 69
+gfx steady 10min: 17.80% / p90 69 / p99 73
+
+sa.urtv lines in alarm/jobscheduler dumps: 8 / 14 / 
+
+### a11y_off
+adb up at uptime 103.20s; ams_ready 15723 ms; enable_screen 19053 ms; samples 19; avg idle CPU 357% ; swap used 265-345 MB
+top by avg %CPU (of 400%): com.google.android.katniss:interactor 13.2, top 7.2, system_server 7.1, com.google.android.webview:sandboxed_process0:org.chromium.c 3.1, hwcomposer.merak 2.1, sa.urtv.home 1.4, tcl_tv_display_service 1.2
+gfx t+~30s: 12.22% / p90 57 / p99 73
+gfx t+~60s: 16.20% / p90 65 / p99 73
+gfx t+~120s: 12.23% / p90 61 / p99 69
+gfx steady 10min: -
+
+sa.urtv lines in alarm/jobscheduler dumps: 8 / 14 / 
+
+### cards_none_plain_look
+adb up at uptime 103.27s; ams_ready 15426 ms; enable_screen 18637 ms; samples 19; avg idle CPU 330% ; swap used 307-406 MB
+top by avg %CPU (of 400%): com.google.android.katniss:interactor 16.7, system_server 9.5, top 7.8, voicesdk_server 2.8, hwcomposer.merak 2.4, vendor.mediatek.hardware.audio.service 2.0, sa.urtv.home 1.8
+gfx t+~30s: 12.86% / p90 57 / p99 69
+gfx t+~60s: 12.39% / p90 57 / p99 69
+gfx t+~120s: 12.31% / p90 57 / p99 69
+gfx steady 10min: -
+
+sa.urtv lines in alarm/jobscheduler dumps: 8 / 14 / 
+
