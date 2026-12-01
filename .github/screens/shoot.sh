@@ -237,6 +237,7 @@ saver --es homerows on --es cardstyle glass1
 
 # ---- 4.4 «الجديد في التحديث»: the one-time offer in the top bar (as after an update: dock.sh whatsnew again, then a fresh start of the home) and the
 # page from its settings row, in the dark look and the light one
+saver --es city Riyadh   # a city chosen, as on a TV that was set up: the bar's city question (which comes first) does not stand in front of the offer
 for mode in dark light; do
   saver --es appearance $mode
   [ "$mode" = light ] && adb shell settings put system font_scale 1.3   # the light pass at the largest text people use: nothing may be cut
