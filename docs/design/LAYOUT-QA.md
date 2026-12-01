@@ -9,7 +9,7 @@ both apps' debug builds, the owner's apps as stubs under their real names). They
 | After, round 1 | `data-layout/1201-1628-662456c` | the grid, the frosted cards, the dock, the settings' fade |
 | After, round 2 | `data-layout/1201-1643-2f20122` | the side cards sized to content, the stocks in their slot, the light clock as ink |
 | After, round 4 | `data-layout/1201-1657-63f7d55` | the column never cuts a card; the next game on one line. **0 rules broken (228 checks)** |
-| After, final | `data-layout/latest` | the dock's two own tiles in ink on the light veil |
+| After, final | `data-layout/1201-1710-592ea92` (and `latest`) | the dock's two own tiles in ink on the light veil. **0 rules broken** |
 
 Each shot comes with its measurements in `measure.txt`: the blocks' edges, the gap above the dock, every focused view against its container, and
 the settings rows' corner radius. The before set measured nothing (its apps had no probe). The 1 Dec shots from the owner's TV (build 3.725)
