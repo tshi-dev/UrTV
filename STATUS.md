@@ -17,6 +17,9 @@ Last update: 1 Dec 2026 11:05 UTC, the supervisor.
 For other work (games, sports, doctor, player), open a new session for the task and archive it when it's done. Its result goes here.
 
 ## Release
+- 1 Dec 18:55 Riyadh: rc7-full DONE on 3.725 — FAIL 4: games not slate/light, «تطبيقات مقترحة» page edge near-black, theme switch needs an app restart (both ways); jank 22% + density 640 known. T13 rescue PASS. Sent to release as rc8 (work/44-rc8 from 23ebb24c).
+- Player: player-full BLOCKED (debug pkg can't upgrade; release versionCode = run_number 21 < public 186). Job session_01HRGydUNmjt3w5PEZLVHK4S fixes the code floor on work/player-rc2, no tag. Tester runs player-side (debug app next to the owner's, public iptv-org list).
+- Tour page republished with rc7 shots (light settings, light home, doctor first tile).
 | Item | State |
 |---|---|
 | 4.3.7 | LIVE: v4.3.695, apk-latest 3.695, master 1b14eba7 |
