@@ -1,9 +1,9 @@
 Applications Graphics Acceleration Info:
-Uptime: 337964 Realtime: 337964
+Uptime: 344956 Realtime: 344956
 
-** Graphics info for pid 3302 [sa.urtv.home] **
+** Graphics info for pid 3326 [sa.urtv.home] **
 
-Stats since: 334802333253ns
+Stats since: 341648101363ns
 Total frames rendered: 0
 Janky frames: 0 (0.00%)
 50th percentile: 4950ms
@@ -23,35 +23,35 @@ HISTOGRAM: 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms
 99th gpu percentile: 4950ms
 GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=0 8ms=0 9ms=0 10ms=0 11ms=0 12ms=0 13ms=0 14ms=0 15ms=0 16ms=0 17ms=0 18ms=0 19ms=0 20ms=0 21ms=0 22ms=0 23ms=0 24ms=0 25ms=0 4950ms=0
 Font Cache (CPU):
-  Size: 323.63 kB 
+  Size: 329.75 kB 
   Glyph Count: 41 
 CPU Caches:
 GPU Caches:
   Other:
     Other: 0.00 bytes (1 entry)
   Image:
-    Texture: 7.21 MB (16 entries)
+    Texture: 11.89 MB (22 entries)
   Scratch:
     Texture: 2.00 MB (1 entry)
-    Buffer Object: 48.00 KB (1 entry)
+    Buffer Object: 78.00 KB (2 entries)
 Other Caches:
                          Current / Maximum
   Layers Total           0.00 KB (numLayers = 0)
 Total GPU memory usage:
-  9704912 bytes, 9.26 MB (7.21 MB is purgeable)
+  14647568 bytes, 13.97 MB (11.89 MB is purgeable)
 
 
 Pipeline=Skia (OpenGL)
 Profile data in ms:
 
-	sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@1cbf14f (visibility=8)
-	sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@97600dc (visibility=8)
+	sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@5f65fd3 (visibility=8)
+	sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@b4b4710 (visibility=8)
 View hierarchy:
 
-  sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@1cbf14f
+  sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@5f65fd3
   116 views, 120.49 kB of render nodes
 
-  sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@97600dc
+  sa.urtv.home/sa.urtv.home.MainActivity/android.view.ViewRootImpl@b4b4710
   116 views, 112.70 kB of render nodes
 
 

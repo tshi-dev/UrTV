@@ -1,0 +1,12 @@
+install	SKIP	left out of this round (--skip / ROUND_SKIP)
+layouts	SKIP	left out of this round (--skip / ROUND_SKIP)
+reach	SKIP	left out of this round (--skip / ROUND_SKIP)
+settings	SKIP	left out of this round (--skip / ROUND_SKIP)
+saver	SKIP	left out of this round (--skip / ROUND_SKIP)
+radio	SKIP	left out of this round (--skip / ROUND_SKIP)
+display	SKIP	left out of this round (--skip / ROUND_SKIP)
+font	SKIP	left out of this round (--skip / ROUND_SKIP)
+adhan	SKIP	left out of this round (--skip / ROUND_SKIP)
+games	SKIP	left out of this round (--skip / ROUND_SKIP)
+radio	SKIP	left out of this round (--skip / ROUND_SKIP)
+switch	PASS	the home out to Settings and back, 5 times: leave_ms: median 216;back_ms: median 0;jank_pct: median 0;p99_ms: median 4950;

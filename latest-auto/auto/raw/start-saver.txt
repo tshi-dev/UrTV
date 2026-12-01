@@ -2,6 +2,6 @@ Starting: Intent { cmp=sa.urtv.screensaver/.SettingsActivity }
 Status: ok
 LaunchState: COLD
 Activity: sa.urtv.screensaver/.SettingsActivity
-TotalTime: 1107
-WaitTime: 1110
+TotalTime: 1445
+WaitTime: 1450
 Complete

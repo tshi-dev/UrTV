@@ -3,6 +3,6 @@ Warning: Activity not started, its current task has been brought to the front
 Status: ok
 LaunchState: HOT
 Activity: com.android.tv.settings/.MainSettings
-TotalTime: 104
-WaitTime: 110
+TotalTime: 161
+WaitTime: 165
 Complete
