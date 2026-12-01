@@ -17,6 +17,10 @@ Last update: 1 Dec 2026 11:05 UTC, the supervisor.
 For other work (games, sports, doctor, player), open a new session for the task and archive it when it's done. Its result goes here.
 
 ## Release
+- **1 Dec 19:00 Riyadh — RELEASE ON HOLD (owner).** Owner shots of the light home + settings: misaligned edges, template side cards, one-ticker stock slab touching the dock, dock focus escaping its box, settings focus changing shape. Wed release trigger DISABLED.
+  - RCA: (1) the 4.4 design/theme work was a colour-token audit (THEME.md has colours, radii, box sizes, but no layout grid or focus-shape rule). (2) Tester checks were pixel samples and «screen in front» = PASS; no one judged the shots as a designer. (3) The supervisor read the shots for colour only and put them in the tour as good. (4) The owner's «design too deep» ask was taken as theme consistency, not craft.
+  - Fix: design job session_01HRGydUkPW4cQdEmEbeNAtu (work/44-design-*: LAYOUT.md grid, home cards/stocks/dock/clock, settings focus in every style, glass cards + transparency, dock glow/bounce, measured layout test, per-shot critique LAYOUT-QA.md). Feature job session_01HRGydRKWT2dBXoaSWpjamD (work/44-backup-*: settings backup/restore + rows under the home). Icon packs → 4.5.
+  - New gate: no screen ships until the supervisor has looked at its after shots against LAYOUT.md, both modes.
 - 1 Dec 18:55 Riyadh: rc7-full DONE on 3.725 — FAIL 4: games not slate/light, «تطبيقات مقترحة» page edge near-black, theme switch needs an app restart (both ways); jank 22% + density 640 known. T13 rescue PASS. Sent to release as rc8 (work/44-rc8 from 23ebb24c).
 - Player: player-full BLOCKED (debug pkg can't upgrade; release versionCode = run_number 21 < public 186). Job session_01HRGydUNmjt3w5PEZLVHK4S fixes the code floor on work/player-rc2, no tag. Tester runs player-side (debug app next to the owner's, public iptv-org list).
 - Tour page republished with rc7 shots (light settings, light home, doctor first tile).
