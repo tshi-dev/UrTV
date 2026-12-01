@@ -334,6 +334,10 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
   const heads = await p.$$eval('#mp-list h2', h => h.map(x => x.textContent));
   check('matches page: the followed team first, then the league with its round', heads[0] === 'فرقك' && heads[1] === 'دوري روشن الجولة ١٣', heads.join(','));
   check('matches page: a live game shows its minute and score', /الدقيقة ٦٧/.test(await p.textContent('#mp-list section:first-child')) && /٢ - ١/.test(await p.textContent('#mp-list section:first-child')));
+  // 4.4 owner decision (1 Dec): a live game is a red dot and «مباشر»; green stays for the focus
+  const lv = await p.evaluate(() => { const f = document.querySelector('#mp-list .mpg .flv'); if(!f) return null; const cs = x => getComputedStyle(x), g = document.createElement('i'); g.style.color = cs(document.querySelector('#mp')).getPropertyValue('--fgr'); document.body.appendChild(g); const green = cs(g).color; g.remove();
+    const d = f.querySelector('.fld'); return { text: f.textContent, color: cs(f).color, green, dot: d && cs(d).backgroundColor, round: d && cs(d).borderRadius }; });
+  check('matches page: a live row says «مباشر» with a red dot, and its colour is not the focus green', lv && /^مباشر/.test(lv.text) && /الدقيقة ٦٧/.test(lv.text) && lv.color !== lv.green && lv.dot === lv.color && lv.round !== '0px', JSON.stringify(lv));
   check('matches page: text at least 16 px inside the rows and the leagues', !(await crowded(p, '#mp-list ul, #mp-side', 16)).length, (await crowded(p, '#mp-list ul, #mp-side', 16)).join(' | '));
   check('matches page: the mark on every row of the league', await p.$$eval('#mp-list .mpg .fmk', m => m.length === 4));
   const lg = await lineGeo(p, '#mp-list .mpg');

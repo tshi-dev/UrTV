@@ -1,4 +1,4 @@
-const SP_STAMP = 'SPORTS_BUILD:20261130174254:';
+const SP_STAMP = 'SPORTS_BUILD:20261201002747:';
 const SP_COL = {'136013':['#1E4FA1','#FFFFFF'], '136022':['#F7C600','#1B3A8A'], '136018':['#F2C200','#111111'], '137721':['#0A7A3A','#FFFFFF'],
   '136020':['#FFFFFF','#1A1A1A'], '136017':['#0B8A3E','#D4232B'], '136015':['#C8102E','#F2C200'], '136011':['#1D6B3A','#FFFFFF'], '136012':['#F2C200','#2B5BA8'],
   '139080':['#F2C200','#0A7A3A'], '147445':['#111111','#E2001A'], '136014':['#F28C00','#1A1A1A'], '137852':['#E30613','#111111'], '136200':['#E30613','#FFFFFF'],
@@ -46,6 +46,7 @@ const SPW = {noToday:'لا مباراة لفرقك اليوم', next:'القاد
 .spsec{font-size:.78em;opacity:.8;text-align:start;margin-top:.2em}
 .spbar{height:.28em;border-radius:.14em;background:rgba(255,255,255,.14);margin:.45em 0 .1em;overflow:hidden}.spbar i{display:block;height:100%;background:#E9C46A}
 .splive{color:#FF7A6E;font-weight:700}
+.splive::before{content:"";display:inline-block;width:.5em;height:.5em;border-radius:50%;background:currentColor;margin-inline-end:.35em}
 .week li.spc{display:none}
 html.row .week li.spf{display:none}html.row .week li.spc{display:block;text-align:center}
 .spc b{display:block;font-size:1.2em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

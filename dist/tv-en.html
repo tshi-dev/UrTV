@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261130234845">
+<meta name="urtv-build" content="20261201002747">
 <title>Your TV Screen</title>
 <style>
   @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -663,6 +663,7 @@
   .p-prayer.now .big{color:var(--gold-hi);text-shadow:0 0 40px rgba(var(--gold-rgb),.45)}
   .p-prayer.now .label{color:#F1CF8A}
   .live{color:#EE8B70;font-weight:500}
+  .live::before{content:'';display:inline-block;width:.5em;height:.5em;border-radius:50%;background:#FF5A4F;margin-inline-end:.35em;vertical-align:.05em}   
   
   .adbar{position:fixed;right:0;left:0;top:0;height:2.9vh;min-height:16px;z-index:6;display:flex;align-items:center;justify-content:center;
     background:rgba(var(--gold-rgb),.30);   
@@ -703,8 +704,8 @@
   }
   
   html.fb .stage{display:none}
-  html.fb{--fi:#fff;--fs:rgba(255,255,255,.74);--fgr:#8FE0B4;--fam:#F5C26B;--fbg:rgba(14,16,18,.44);--fln:rgba(255,255,255,.22);--fhl:rgba(255,255,255,.12);--fring:#8FE0B4}
-  html.fb.fb-light{--fi:#1B1F1D;--fs:#4B514D;--fgr:#1B8354;--fam:#8A5600;--fbg:rgba(255,255,255,.80);--fln:rgba(255,255,255,.9);--fhl:rgba(27,31,29,.06);--fring:#1B8354}
+  html.fb{--fi:#fff;--fs:rgba(255,255,255,.74);--fgr:#8FE0B4;--flo:#FFB3AA;--fam:#F5C26B;--fbg:rgba(14,16,18,.44);--fln:rgba(255,255,255,.22);--fhl:rgba(255,255,255,.12);--fring:#8FE0B4}
+  html.fb.fb-light{--fi:#1B1F1D;--fs:#4B514D;--fgr:#1B8354;--flo:#B3261E;--fam:#8A5600;--fbg:rgba(255,255,255,.80);--fln:rgba(255,255,255,.9);--fhl:rgba(27,31,29,.06);--fring:#1B8354}
   #fb{position:fixed;top:0;left:0;bottom:0;right:0;color:var(--fi);font-size:calc(var(--u)*28);--k:min(1,calc((528 - var(--ft,216)) / 312))}
   #fb h3{position:absolute;inset-inline:0;top:calc(var(--u)*-44);height:calc(var(--u)*36);display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--u)*16);
     font-weight:500;font-size:calc(var(--u)*30);line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.35);white-space:nowrap}
@@ -775,7 +776,12 @@
   .fsc{flex:none;font-weight:700}
   .fnote{color:var(--fam);font-size:calc(var(--u)*22);white-space:nowrap;margin-inline-start:auto}
   .fwhen{flex:none;font-size:calc(var(--u)*26);white-space:nowrap}
-  .flv{color:var(--fgr)}
+  
+  .flv{color:var(--flo);display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.25;white-space:nowrap}
+  .flv b{font-weight:700}
+  .flv span{color:var(--fs);font-size:.85em}
+  .fld{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--flo);margin-inline-end:.4em;vertical-align:.04em}
+  .mpt .nm em .fld{margin-inline-end:.3em}
   
   #fb-row{inset-inline:calc(var(--u)*120);top:calc(var(--u)*640);height:calc(var(--u)*184);visibility:hidden;opacity:0;transition:opacity .25s ease-in-out}
   html.fb-open #fb-row{visibility:visible;opacity:1}
@@ -908,7 +914,7 @@
   #mp-qv{--fi:#1B1F1D;--fs:#5E635F;--fgr:#1B8354;--fln:#E4E1D8;--fbg:#fff;--dlg:#F7F6F1;--btn:#fff;--pri:#21915F;--shd:rgba(40,36,24,.18);--flo:#B3261E;--fw:#2E9E63;--fd:#C2C5BF;
     position:fixed;top:calc(var(--u)*36);bottom:calc(var(--u)*36);inset-inline-end:calc(var(--u)*72);width:calc(var(--u)*820);background:var(--dlg);color:var(--fi);border-radius:calc(var(--u)*32);
     box-shadow:0 calc(var(--u)*24) calc(var(--u)*70) var(--shd);padding:calc(var(--u)*44) calc(var(--u)*44);font-size:calc(var(--u)*28);overflow:hidden}
-  html.mpdark #mp-qv{--fi:#FFFFFF;--fs:#DADCE0;--fgr:#8FE0B4;--fln:rgba(255,255,255,.16);--fbg:#202227;--dlg:#1D1F24;--btn:#2A2D33;--pri:#1B8354;--shd:rgba(0,0,0,.5);--flo:#FF9A8F;--fw:#1B8354;--fd:#4A4D53}
+  html.mpdark #mp-qv{--fi:#FFFFFF;--fs:#DADCE0;--fgr:#8FE0B4;--fln:rgba(255,255,255,.16);--fbg:#202227;--dlg:#1D1F24;--btn:#2A2D33;--pri:#1B8354;--shd:rgba(0,0,0,.5);--flo:#FFB3AA;--fw:#1B8354;--fd:#4A4D53}
   #mp-qv h3{font-size:calc(var(--u)*48);font-weight:700}
   #mp-qv .qs{color:var(--fs);margin-top:calc(var(--u)*6)}
   #mp-qv .qc{margin-top:calc(var(--u)*20)}
@@ -963,6 +969,7 @@
   .mdr li.mdp > div{display:flex;justify-content:space-between;gap:calc(var(--u)*24)}
   .mdr li.mdp > div span{font-weight:700}
   .mds{font-style:normal;color:var(--fgr)}
+  .mds.lvs{color:var(--flo)}   
   .mpline{position:relative;height:calc(var(--u)*112);margin:calc(var(--u)*60) calc(var(--u)*8) 0;border-top:calc(var(--u)*2) solid var(--fln)}
   .mpbar{position:absolute;top:calc(var(--u)*-8);height:calc(var(--u)*14);border-radius:calc(var(--u)*7);background:var(--fgr)}
   .mpk{position:absolute;top:calc(var(--u)*-14);transform:translateX(50%);display:flex;flex-direction:column;align-items:center}
@@ -985,7 +992,7 @@
   .mdn{min-height:calc(var(--u)*36);margin-top:calc(var(--u)*16);text-align:center;color:var(--fgr);font-size:calc(var(--u)*24)}
   
   html.mpage.mpdark,html.mpage.mpdark body{background:#17181B}
-  html.mpdark #mp,html.mpdark #mp-detail{--fi:#FFFFFF;--fs:#DADCE0;--fgr:#8FE0B4;--fam:#F0B35A;--fring:#8FE0B4;--fln:rgba(255,255,255,.16);--fbg:#202227;--chip:rgba(255,255,255,.08);--rowf:rgba(143,224,180,.26);--dlg:#1D1F24;--btn:#2A2D33;--pri:#1B8354;--veil:rgba(0,0,0,.66);--shd:rgba(0,0,0,.5);--flo:#FF9A8F;--rln:rgba(255,255,255,.24);--zeb:rgba(255,255,255,.035);--mine:rgba(255,255,255,.08);--fw:#1B8354;--fd:#4A4D53}
+  html.mpdark #mp,html.mpdark #mp-detail{--fi:#FFFFFF;--fs:#DADCE0;--fgr:#8FE0B4;--fam:#F0B35A;--fring:#8FE0B4;--fln:rgba(255,255,255,.16);--fbg:#202227;--chip:rgba(255,255,255,.08);--rowf:rgba(143,224,180,.26);--dlg:#1D1F24;--btn:#2A2D33;--pri:#1B8354;--veil:rgba(0,0,0,.66);--shd:rgba(0,0,0,.5);--flo:#FFB3AA;--rln:rgba(255,255,255,.24);--zeb:rgba(255,255,255,.035);--mine:rgba(255,255,255,.08);--fw:#1B8354;--fd:#4A4D53}
 
 html.lowram *, html.lowram *::before, html.lowram *::after { transition: none !important; }
 
@@ -4769,7 +4776,7 @@ function fbHome(now){
   return list;
 }
 function fbWhen(ev, now){
-  if(fbLive(ev, now)) return `<span class="flv">${fbStatus(ev, now)}</span>`;
+  if(fbLive(ev, now)) return `<span class="flv"><b><i class="fld"></i>${FB_W.live}</b><span>${fbStatus(ev, now)}</span></span>`;
   if(fbDone(ev, now)) return FB_W.ended;
   const d = fbDayOf(fbKick(ev));
   return (d === cityToday(now) ? '' : fbDayWord(d) + ' ') + fbClock(fbKick(ev));
@@ -5041,7 +5048,7 @@ function mptHtml(g, start){
     const gd = (+r.gf || 0) - (+r.ga || 0), mv = r.mv === undefined || r.mv === null || t.past ? '' : +r.mv > 0 ? `<span class="mv up">+${ar(+r.mv)}</span>` : +r.mv < 0 ? `<span class="mv dn">−${ar(-r.mv)}</span>` : '<span class="mv eq">–</span>';
     const crest = CRESTS_ON && CRESTS[r.id] ? `<img class="cr" data-t="${esc(r.id)}" alt="">` : '';
     out += `<li class="tr${place % 2 ? '' : ' zb'}${(t.self ? r.id === t.self : fbFollowed(r.id)) ? ' mine' : ''}${sel(i)}" data-r="${i}"><span class="rk">${ar(place)}</span>${mv || '<span class="mv"></span>'}<span class="bd">${crest}</span>`
-      + `<span class="nm"><span>${esc(x.t)}</span>${r.lv ? `<em>${esc(r.lv)}</em>` : ''}${t.champ === r.id ? `<small>${esc(t.champW || '')}</small>` : ''}</span>`
+      + `<span class="nm"><span>${esc(x.t)}</span>${r.lv ? `<em><i class="fld"></i>${FB_W.live}${SEP}${esc(r.lv)}</em>` : ''}${t.champ === r.id ? `<small>${esc(t.champW || '')}</small>` : ''}</span>`
       + [r.p, r.w, r.d, r.l, r.gf, r.ga].map((v, c) => `<span class="c${c > 3 ? ' gfa' : ''}">${ar(+v || 0)}</span>`).join('')
       + `<span class="c w">${gd > 0 ? '+' + ar(gd) : gd < 0 ? '−' + ar(-gd) : ar(0)}</span><span class="pt${r.lv ? ' ptl' : ''}">${ar(+r.pts || 0)}</span>${formMarks(r.f)}</li>`;
   });
@@ -5220,7 +5227,7 @@ function mpDetailRender(){
     : `<b>${fbClock(k)}</b><i>${fbDayWord(fbDayOf(k))}</i>`;
   const meet = !fbLive(ev, now) && !fbDone(ev, now) && h2hLine(ev);
   const rows = [ev.strVenue ? `<li><span>${FB_W.venue}</span><i>${esc(venueName(ev.strVenue))}</i></li>` : '', m ? `<li><span>${FB_W.channel}</span><i>${esc(m.detail)}</i></li>` : '',
-    `<li class="mdp"><div><span>${FB_W.withPrayer}</span><i class="mds">${esc(fbLive(ev, now) ? fbStatus(ev, now) : fbDone(ev, now) ? FB_W.ended : fbSentence(ev))}</i></div>${mpLine(ev)}</li>`].join('');
+    `<li class="mdp"><div><span>${FB_W.withPrayer}</span><i class="mds${fbLive(ev, now) ? ' lvs' : ''}">${esc(fbLive(ev, now) ? fbStatus(ev, now) : fbDone(ev, now) ? FB_W.ended : fbSentence(ev))}</i></div>${mpLine(ev)}</li>`].join('');
   const btns = mpButtons(ev, now), club = mpHasClub(ev);
   MP.btn = Math.max(-1, Math.min(MP.btn, btns.length + club));
   const hb = big('Home'), ab = big('Away'), tight = hb.includes('class="mdf"') || ab.includes('class="mdf"');
