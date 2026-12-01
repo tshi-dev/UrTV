@@ -98,8 +98,6 @@ check("PERF-BOOT: refreshIfDue does not count a try in the quiet",
       method(pt, "static void refreshIfDue(").index("NetGateAndroid.settled()") < method(pt, "static void refreshIfDue(").index('"refresh_try"'))
 un = method(src(H / "UpdateNotice.java"), "static void checkIfDue(")
 check("PERF-BOOT: the update check waits, before its time is counted", un.index("NetGateAndroid.settled()") < un.index('putLong("at_" + ch'))
-cf = src(H / "ContentFile.java")
-check("PERF-BOOT: a kept data file is refreshed after the quiet; a missing one is fetched at once", "boolean waits = f.isFile() && !NetGateAndroid.settled();" in cf and "|| waits ||" in cf)
 check("PERF-BOOT: the adhan's prefetch and alarm do not ask the quiet", "settled" not in ad and "settled" not in sch)
 check("docs/NETWORK.md exists and is linked from the README", (ROOT / "docs/NETWORK.md").is_file() and "docs/NETWORK.md" in src(ROOT / "README.md"))
 sys.exit(1 if failed else 0)

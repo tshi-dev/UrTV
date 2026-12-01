@@ -86,8 +86,7 @@ final class ContentFile {
 
     private static void fetch(final Context c, final String name, long maxAgeMs, final Fetch how, final Runnable after) {
         final File f = kept(c, name);
-        boolean waits = f.isFile() && !NetGateAndroid.settled();   // PERF-BOOT: a kept copy is refreshed after the boot's first 90 s (the next call); a missing file is fetched at once
-        if ((f.isFile() && System.currentTimeMillis() - f.lastModified() < maxAgeMs) || waits || !fetching.add(name)) { if (after != null) { try { after.run(); } catch (RuntimeException ignored) { } } return; }
+        if ((f.isFile() && System.currentTimeMillis() - f.lastModified() < maxAgeMs) || !fetching.add(name)) { if (after != null) { try { after.run(); } catch (RuntimeException ignored) { } } return; }
         final Context app = c.getApplicationContext();
         new Thread(() -> {
             try {

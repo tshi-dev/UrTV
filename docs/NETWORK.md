@@ -7,9 +7,9 @@ The gate is `NetGate` (pure: `allowed(homeInFront, displayOn)`, `due(..., lastFe
 `NetGateAndroid.displayOn` (`PowerManager.isInteractive()`). Tests: `tests/netgate_test.py`.
 
 The boot's quiet (docs/dev/PERF-BOOT.md): in the first 90 s of the TV's uptime (`NetGate.settled`, `NetGateAndroid.settled()`: a real boot,
-never a wake from standby) the home's refreshes wait: the weather, the photo list and downloads, the photo cut-outs, the update check and the
-refresh of a kept data file are asked again by their own retry after it; the prayer times asked at the boot wait on their thread, then go.
-A data file the TV does not have yet, the adhan's alarm and recordings, and the person's playback never wait. Nothing here sends a name, an account, a serial,
+never a wake from standby) the home's refreshes wait: the weather, the photo list and downloads, the photo cut-outs and the update check are
+asked again by their own retry after it; the prayer times asked at the boot wait on their thread, then go. The small data files (`ContentFile`,
+the twin of the screensaver's), the adhan's alarm and recordings, and the person's playback never wait. Nothing here sends a name, an account, a serial,
 an address of the TV or an advertising id. A request carries the TV's IP address (as any request does) and, where the table says so, the
 **city the owner chose** (its coordinates), never where the TV is.
 
