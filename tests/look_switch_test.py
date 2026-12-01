@@ -126,7 +126,7 @@ for key, getter in (("uiPanel", "uiPanel"), ("uiUndo", "uiUndo"), ("uiSmooth", "
 check("each switch gates its item: the settings screen's style, the panel's row and the panel itself, the undo row (in the settings and the panel), the home's signal",
       'classic = !"couch".equals(prefs.settingsStyle());' in st and 'if (prefs.uiPanel()) row("المظهر على الرئيسية"' in st
       and "if (!new Prefs(from).uiPanel()) return;" in panel and "if (prefs.uiUndo() && prefs.hasPreviousLook()) first = row(" in panel
-      and "if (ctx == null || !uiSmooth()) return;" in lc)
+      and "if (ctx == null || (!uiSmooth() && !appearanceMoved())) return;" in lc)   # rc8 R-547: a change of «الإضاءة» is told at once whatever the switch says
 check("…and on the home, the new cards' page waits for its first frame only with «تبديل الشكل بلا وميض» on (the provider's ui_smooth; an older screensaver: off)",
       '"ui_smooth"' in provider and 'p.uiSmooth() ? "1" : "0"' in provider and "k != null && k.uiSmooth" in au and 'cur.getColumnIndex("ui_smooth")' in snap)
 check("the four switches are rows of «المظهر» with a command each (saver.sh settingsstyle buttons|couch; lookpanelrow, lookundo, smoothlook on|off)",
