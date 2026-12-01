@@ -1,0 +1,52 @@
+12-01 19:11:05.592  3530  3530 I UrTVLayout: block datestack 695 147 1226 242
+12-01 19:11:05.867  3530  3530 I UrTVLayout: clock 4.67 0.634 0.097
+12-01 19:11:06.742  3530  3530 I UrTVLayout: block pills 122 64 614 140
+12-01 19:11:06.742  3530  3530 I UrTVLayout: block datestack 694 147 1225 242
+12-01 19:11:06.759  3530  3530 I UrTVLayout: block datestack 695 147 1226 242
+12-01 19:11:07.025  3530  3530 I UrTVLayout: block pills 122 64 314 140
+12-01 19:11:07.026  3530  3530 I UrTVLayout: block datestack 694 147 1225 242
+12-01 19:11:07.431  3530  3530 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 19:11:10.076  3530  3530 I UrTVLayout: block datestack 695 147 1226 242
+12-01 19:11:10.683  3530  3530 I UrTVLayout: clock 4.67 0.634 0.097
+12-01 19:11:10.778  3530  3530 I UrTVLayout: block pills 122 64 614 140
+12-01 19:11:10.778  3530  3530 I UrTVLayout: block dock 122 818 1798 986
+12-01 19:11:10.778  3530  3530 I UrTVLayout: block digits 601 266 1319 542
+12-01 19:11:10.778  3530  3530 I UrTVLayout: block datestack 695 192 1226 287
+12-01 19:11:10.778  3530  3530 I UrTVLayout: block greeting 1259 72 1798 427
+12-01 19:11:10.923  3530  3530 I UrTVLayout: block pills 122 64 314 140
+12-01 19:11:10.923  3530  3530 I UrTVLayout: block datestack 695 147 1226 242
+12-01 19:11:11.190  3530  3530 I UrTVLayout: tile 0 art
+12-01 19:11:11.190  3530  3530 I UrTVLayout: tile 1 art
+12-01 19:11:11.190  3530  3530 I UrTVLayout: tile 2 art
+12-01 19:11:11.190  3530  3530 I UrTVLayout: tile 3 art
+12-01 19:11:11.190  3530  3530 I UrTVLayout: tile 4 art
+12-01 19:11:11.243  3530  3530 I UrTVLayout: block datestack 694 147 1225 242
+12-01 19:11:11.517  3530  3530 I chromium: [INFO:CONSOLE(3354)] "UrTVRects {"id":"row","dpr":2,"cards":[[426,43,625,104]]}", source: file:///android_asset/web/tv.html (3354)
+12-01 19:11:11.517  3530  3530 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad row#0 25 26", source: file:///android_asset/web/tv.html (3355)
+12-01 19:11:11.519  3530  3530 I chromium: [INFO:CONSOLE(3354)] "UrTVRects {"id":"side","dpr":2,"cards":[[0,7.5,199,108.5],[0,120.5,199,217],[0,229,199,313]]}", source: file:///android_asset/web/tv.html (3354)
+12-01 19:11:11.522  3530  3530 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad side#0 25 26", source: file:///android_asset/web/tv.html (3355)
+12-01 19:11:11.522  3530  3530 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad side#1 25 26", source: file:///android_asset/web/tv.html (3355)
+12-01 19:11:11.522  3530  3530 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad side#2 25 26", source: file:///android_asset/web/tv.html (3355)
+12-01 19:11:11.523  3530  3530 I UrTVLayout: focus HomeScrollView 0 0 1920 1080 in 0 0 1920 1080
+12-01 19:11:11.732  3530  3530 I UrTVLayout: block datestack 695 147 1226 242
+12-01 19:11:11.789  3530  3530 I UrTVLayout: block cards:row 1400 660 1798 782
+12-01 19:11:11.789  3530  3530 I UrTVLayout: block cards:side 122 171 520 782
+12-01 19:11:11.891  3530  3530 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 19:11:14.176  3530  3530 I UrTVLayout: block pills 122 64 614 140
+12-01 19:11:14.176  3530  3530 I UrTVLayout: block datestack 694 147 1225 242
+12-01 19:11:14.434  3530  3530 I UrTVLayout: clock 4.67 0.634 0.097
+12-01 19:11:14.435  3530  3530 I UrTVLayout: block datestack 695 147 1226 242
+12-01 19:11:14.443  3530  3530 I UrTVLayout: block pills 122 64 314 140
+12-01 19:11:14.443  3530  3530 I UrTVLayout: block datestack 694 147 1225 242
+12-01 19:11:14.526  3530  3530 I UrTVLayout: block datestack 695 147 1226 242
+12-01 19:11:14.865  3530  3530 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 19:11:24.176  3530  3530 I UrTVLayout: block pills 122 64 614 140
+12-01 19:11:24.176  3530  3530 I UrTVLayout: block datestack 694 147 1225 242
+12-01 19:11:24.420  3530  3530 I UrTVLayout: clock 4.67 0.634 0.097
+12-01 19:11:24.421  3530  3530 I UrTVLayout: block datestack 695 147 1226 242
+12-01 19:11:24.428  3530  3530 I UrTVLayout: block pills 122 64 314 140
+12-01 19:11:24.428  3530  3530 I UrTVLayout: block datestack 694 147 1225 242
+12-01 19:11:24.869  3530  3530 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 19:11:28.009  3530  3530 I UrTVLayout: block datestack 695 147 1226 242
+12-01 19:11:28.477  3530  3530 I UrTVLayout: clock 4.67 0.634 0.097
+12-01 19:11:28.683  3530  3530 I UrTVLayout: focus View 1400 660 1798 782 in 0 0 1920 1080

@@ -1,0 +1,38 @@
+12-01 19:13:08.044  3530  3530 I UrTVLayout: block cards:cards 122 168 1228 590
+12-01 19:13:08.144  3530  3530 I chromium: [INFO:CONSOLE(3354)] "UrTVRects {"id":"cards","dpr":2,"cards":[[278.6,0,553,100.5],[0,0,264.6,96.3],[278.6,114.5,553,211]]}", source: file:///android_asset/web/tv.html (3354)
+12-01 19:13:08.144  3530  3530 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad cards#0 24 25", source: file:///android_asset/web/tv.html (3355)
+12-01 19:13:08.144  3530  3530 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad cards#1 24 24", source: file:///android_asset/web/tv.html (3355)
+12-01 19:13:08.144  3530  3530 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad cards#2 24 24", source: file:///android_asset/web/tv.html (3355)
+12-01 19:13:08.228  3530  3530 I chromium: [INFO:CONSOLE(3354)] "UrTVRects {"id":"cards","dpr":2,"cards":[[278.6,0,553,119],[0,0,264.6,96.3],[278.6,133,553,229.5]]}", source: file:///android_asset/web/tv.html (3354)
+12-01 19:13:08.228  3530  3530 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad cards#0 24 25", source: file:///android_asset/web/tv.html (3355)
+12-01 19:13:08.228  3530  3530 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad cards#1 24 24", source: file:///android_asset/web/tv.html (3355)
+12-01 19:13:08.228  3530  3530 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad cards#2 24 24", source: file:///android_asset/web/tv.html (3355)
+12-01 19:13:11.459  3505  3505 I UrTVLayout: row 1 24.0
+12-01 19:13:12.113  3505  3505 I UrTVLayout: focus row 1264 60 1840 1048 in 80 60 1840 1048
+12-01 19:13:12.159  3505  3505 I UrTVLayout: focus row 1264 223 1840 377 in 1264 60 1840 1183
+12-01 19:13:16.368  3505  3505 I UrTVLayout: row 0 24.0
+12-01 19:13:17.068  3505  3505 I UrTVLayout: focus row 1264 321 1840 475 in 1264 60 1840 1183
+12-01 19:13:17.477  3505  3505 I UrTVLayout: row 0 24.0
+12-01 19:13:18.178  3505  3505 I UrTVLayout: focus row 1264 419 1840 573 in 1264 60 1840 1183
+12-01 19:13:21.888  3505  3505 I UrTVLayout: row 0 24.0
+12-01 19:13:22.589  3505  3505 I UrTVLayout: focus row 1264 517 1840 671 in 1264 60 1840 1183
+12-01 19:13:23.000  3505  3505 I UrTVLayout: row 0 24.0
+12-01 19:13:23.701  3505  3505 I UrTVLayout: focus row 1264 615 1840 769 in 1264 60 1840 1183
+12-01 19:13:24.109  3505  3505 I UrTVLayout: row 0 24.0
+12-01 19:13:24.810  3505  3505 I UrTVLayout: focus row 1264 713 1840 867 in 1264 60 1840 1183
+12-01 19:13:25.217  3505  3505 I UrTVLayout: row 0 24.0
+12-01 19:13:25.918  3505  3505 I UrTVLayout: focus row 1264 811 1840 965 in 1264 60 1840 1183
+12-01 19:13:26.334  3505  3505 I UrTVLayout: row 0 24.0
+12-01 19:13:27.033  3505  3505 I UrTVLayout: focus row 1264 894 1840 1048 in 1264 45 1840 1168
+12-01 19:13:27.452  3505  3505 I UrTVLayout: row 0 24.0
+12-01 19:13:28.153  3505  3505 I UrTVLayout: focus row 1264 894 1840 1048 in 1264 -53 1840 1070
+12-01 19:13:29.690  3505  3505 I UrTVLayout: row 0 24.0
+12-01 19:13:29.690  3505  3505 I UrTVLayout: row 1 24.0
+12-01 19:13:30.391  3505  3505 I UrTVLayout: focus row 58 858 1200 936 in 52 -141 1228 1330
+12-01 19:13:30.813  3505  3505 I UrTVLayout: row 0 24.0
+12-01 19:13:30.813  3505  3505 I UrTVLayout: row 1 24.0
+12-01 19:13:31.514  3505  3505 I UrTVLayout: focus row 58 825 1200 936 in 52 -258 1228 1213
+12-01 19:13:31.942  3505  3505 I UrTVLayout: row 0 24.0
+12-01 19:13:32.643  3505  3505 I UrTVLayout: focus row 80 779 1200 1000 in 52 -423 1228 1048
+12-01 19:13:33.053  3505  3505 I UrTVLayout: row 1 24.0
+12-01 19:13:33.754  3505  3505 I UrTVLayout: focus row 1264 894 1840 1048 in 1264 -53 1840 1070
