@@ -1,0 +1,23 @@
+== reboot 1:  10:37:21 up 4 min,  0 users,  load average: 16.43, 11.05, 4.86
+0
+      topResumedActivity=ActivityRecord{b57d27e u0 sa.urtv.home/.MainActivity t12713}
+Physical density: 320
+Override density: 640
+Physical size: 3840x2160
+Override size: 1920x1080
+sa.urtv.screensaver/.ScreenDream
+   Muted: true
+   Muted Internally: false
+18
+== reboot 2:  10:48:11 up 4 min,  0 users,  load average: 16.69, 11.03, 4.80
+0
+      topResumedActivity=ActivityRecord{af1d18c u0 sa.urtv.home/.MainActivity t12713}
+Physical density: 320
+Override density: 640
+Physical size: 3840x2160
+Override size: 1920x1080
+sa.urtv.screensaver/.ScreenDream
+   Muted: true
+   Muted Internally: false
+18
+finished
