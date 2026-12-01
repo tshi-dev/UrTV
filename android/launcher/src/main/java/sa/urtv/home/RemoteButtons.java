@@ -198,7 +198,7 @@ final class RemoteButtons {
      * (docs/TVS.md: Android 14 with Google TV's home) get it back; every other Xiaomi keeps R-310's rule (no key filter outside our home: its remote's app
      * buttons and volume). A model is added only from a report of that TV.
      */
-    static final String[] XIAOMI_GTV_HOME_CATCH = {"MiTV-AFMU0", "MiTV-AFMU1", "MiTV-AXTU0", "MiTV-MZTU0"};
+    static final String[] XIAOMI_GTV_HOME_CATCH = {"MiTV-AFMU0", "MiTV-AFMU1", "MiTV-AXTU0", "MiTV-MZTU0", "MiTV-AXFU0"};   // MiTV-AXFU0: report 840 (R-566)
 
     /** a Xiaomi of XIAOMI_GTV_HOME_CATCH (R-406: its buttons' own apps from the add-on, as on a TCL) */
     static boolean xiaomiGtv(int tv, String model) { return xiaomi(tv) && homeCatchSafe(tv, model); }

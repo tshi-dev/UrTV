@@ -15,6 +15,7 @@ public final class XiaomiHomeCatchRun {
         check("MiTV-MZTU0 (Android 14, Google TV) is a Xiaomi of the remote table", RemoteButtons.tv("Xiaomi", "Xiaomi", "MiTV-MZTU0", "x", 34) == RemoteButtons.XIAOMI);
         check("...and its Home catch is on again", safe("MiTV-MZTU0", 34));
         check("MiTV-AFMU0, AFMU1, AXTU0: on", safe("MiTV-AFMU0", 34) && safe("MiTV-AFMU1", 34) && safe("MiTV-AXTU0", 34));
+        check("R-566 (report 840): MiTV-AXFU0 (Android 14, Google TV; the home switch kept launcherx): on", safe("MiTV-AXFU0", 34));
         check("R-310 kept: MiTV-MOOR2 (Android 11, PatchWall remote) stays off", !safe("MiTV-MOOR2", 30));
         check("R-310 kept: MiTV-AFKR0 and MiTV-AXSO2 stay off", !safe("MiTV-AFKR0", 30) && !safe("MiTV-AXSO2", 30));
         check("R-310 kept: a Xiaomi model nobody listed stays off", !safe("MiTV-MXXX9", 34));
