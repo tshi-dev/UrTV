@@ -17,6 +17,12 @@ Looks and ideas the owner chose to do later. Each says what it is, where its moc
 - **The same icon on every row:** in «كنبة» and «tvOS», each row of «الشكل» has the eye icon. Give each row its own or none.
 - **The games and the TV's font size:** the game screens are sized in design pixels, so a person with large text gets none there.
 
+## 4.5: from the reports (rows 832–847, 1 Dec 2026)
+
+- **A news ticker in the screensaver, by category** (report 839): a thin line of headlines (local, sport, economy…), the person picks the categories.
+  Needs: a news source with a licence that allows it and Arabic headlines, a fetch the page can make (docs/NETWORK.md), WebView 66 safe, off by default,
+  never over the adhan or the clock. Not in 4.4 (stable first).
+
 ## From the launcher research (docs/research/LAUNCHERS-GITHUB.md, 28 Nov 2026)
 
 4.4 took ideas 3 to 7 as fixes (R-500..R-504). Ideas, never copied code: GPL sources give ideas only; MIT/Apache code used later keeps its attribution.
