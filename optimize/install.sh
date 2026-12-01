@@ -185,8 +185,8 @@ install_log() {   # $1 apk name, $2 the install's answer
 # the rescue app is pushed only when it is on the TV and older than the home (the builds of one release share their number); a TV without it gets none
 update_rescue() {
   local r h
-  r=$("$PY" -I optimize/tv.py "dumpsys package sa.urtv.rescue | grep -m1 versionCode" 2> /dev/null | tr -d '\r' | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' | head -1) || r=""
-  h=$("$PY" -I optimize/tv.py "dumpsys package sa.urtv.home | grep -m1 versionCode" 2> /dev/null | tr -d '\r' | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' | head -1) || h=""
+  r=$("$PY" -I optimize/tv.py "dumpsys package sa.urtv.rescue | grep -m1 versionCode" 2> /dev/null | tr -d '\r' | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p;q') || r=""
+  h=$("$PY" -I optimize/tv.py "dumpsys package sa.urtv.home | grep -m1 versionCode" 2> /dev/null | tr -d '\r' | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p;q') || h=""
   if [ -n "$r" ] && [ -n "$h" ] && [ "$r" -lt "$h" ]; then
     # review F157: push_install exits on a failed fetch or install; in a subshell that stops only this update, the home's install goes on
     ( push_install urtv-rescue.apk sa.urtv.rescue ) || echo "تنبيه: ما قدرنا نحدّث «إنقاذ تلفزيونك»؛ باقي التثبيت يكمل، وتقدر تعيد المحاولة لاحقاً."
