@@ -100,7 +100,7 @@ public class ParentalActivity extends Activity {
         // review F153: «للصغار» of «ابدأ بـ» comes here with the PIN just asked: kids mode goes on, as the tile promises (once; the same checks as its own switch)
         if (getIntent().getBooleanExtra("start_kids", false)) {
             getIntent().removeExtra("start_kids");
-            if (!Parental.state(this).kids) kids();
+            if (Parental.state(this).pinSet && !Parental.state(this).kids) kids();   // review F155: only with a PIN set (this activity is exported: with none, any app could turn kids mode on)
         }
     }
 
