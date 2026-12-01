@@ -3,8 +3,8 @@ home-classic-dark-card
   ok  right edges 0 px apart: dock 1798, greeting 1798
   ok  gap above the dock 149 px (24 at least)
   ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+  ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
   ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
-  ok  focused TextView [422, 72, 574, 133] inside [322, 68, 887, 137]
   ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
   ok  focused Pill [410, 72, 659, 132] inside [130, 72, 795, 132]
 home-classic-dark
@@ -12,8 +12,8 @@ home-classic-dark
   ok  right edges 0 px apart: dock 1798, greeting 1798
   ok  gap above the dock 149 px (24 at least)
   ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+  ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
   ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
-  ok  focused TextView [422, 72, 574, 133] inside [322, 68, 887, 137]
   ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
 home-classic-light-card
   ok  left edges 0 px apart: cards:cards 122, dock 122, pills 122
@@ -34,6 +34,7 @@ home-couch-dark-dock3
   ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
   ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
   ok  gap above the dock 59 px (24 at least)
+  ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
@@ -44,17 +45,19 @@ home-couch-dark-strip
   ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
   ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
   ok  gap above the dock 59 px (24 at least)
+  ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
-  ok  focused View [1400, 566, 1798, 728] inside [0, 0, 1920, 1080]
+  ok  focused View [1400, 620, 1798, 782] inside [0, 0, 1920, 1080]
 home-couch-dark
   ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
   ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
   ok  gap above the dock 59 px (24 at least)
+  ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
@@ -64,6 +67,8 @@ home-couch-light-dock3
   ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
   ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
   ok  gap above the dock 59 px (24 at least)
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
@@ -73,6 +78,8 @@ home-couch-light-strip
   ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
   ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
   ok  gap above the dock 59 px (24 at least)
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
@@ -83,15 +90,15 @@ home-couch-light
   ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
   ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
   ok  gap above the dock 59 px (24 at least)
-  ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
+  ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
 home-couch2-dark
   ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
   ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
   ok  gap above the dock 48 px (24 at least)
-  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
@@ -100,8 +107,6 @@ home-couch2-light
   ok  left edges 0 px apart: cards:side 122, dock 122, pills 122
   ok  right edges 0 px apart: cards:row 1798, dock 1798, greeting 1798
   ok  gap above the dock 48 px (24 at least)
-  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
-  ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
   ok  focused dock-tile [1348, 828, 1472, 952] inside [122, 818, 1798, 986]
@@ -110,13 +115,11 @@ home-football-dark
   ok  left edges 0 px apart: dock 122, pills 122
   ok  right edges 0 px apart: dock 1798, greeting 1798
   ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
-  ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
-  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
+  ok  focused TextView [422, 72, 574, 133] inside [322, 68, 887, 137]
   ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
 home-football-light
   ok  left edges 0 px apart: dock 122, pills 122
   ok  right edges 0 px apart: dock 1798, greeting 1798
-  ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
   ok  focused HomeScrollView [0, 0, 1920, 1080] inside [0, 0, 1920, 1080]
   ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]
   ok  focused dock-tile [1434, 764, 1768, 953] inside [122, 760, 1798, 986]

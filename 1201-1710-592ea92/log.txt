@@ -1,0 +1,144 @@
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+adb: failed to install stubs/app1.apk: Failure [INSTALL_FAILED_VERSION_DOWNGRADE]
+
+shot home-couch-light 1710344
+shot home-couch-light-dock3 1710201
+shot home-couch-light-strip 1708314
+shot home-couch2-light 1667781
+shot home-classic-light 2667217
+shot home-classic-light-card 2633754
+shot home-football-light 2752727
+shot settings-buttons-light 266498
+shot settings-buttons-light-row3 287339
+shot settings-buttons-light-end 281913
+shot settings-couch-light 208316
+shot settings-couch-light-row3 181087
+shot settings-couch-light-end 230840
+shot settings-tvos-light 130343
+shot settings-tvos-light-row3 154201
+shot settings-tvos-light-end 137978
+shot settings-tvos-light-accent 143568
+shot home-couch-dark 1924641
+shot home-couch-dark-dock3 1924682
+shot home-couch-dark-strip 1923462
+shot home-couch2-dark 1885591
+shot home-classic-dark 2921264
+shot home-classic-dark-card 2893423
+shot home-football-dark 3094952
+shot settings-buttons-dark 193991
+shot settings-buttons-dark-row3 210896
+shot settings-buttons-dark-end 204882
+shot settings-couch-dark 205702
+shot settings-couch-dark-row3 179472
+shot settings-couch-dark-end 226759
+shot settings-tvos-dark 110945
+shot settings-tvos-dark-row3 133938
+shot settings-tvos-dark-end 121083
+shot settings-tvos-dark-accent 134106
+crashes.txt
+home-classic-dark-card.layout.txt
+home-classic-dark-card.png
+home-classic-dark-card.xml
+home-classic-dark.layout.txt
+home-classic-dark.png
+home-classic-dark.xml
+home-classic-light-card.layout.txt
+home-classic-light-card.png
+home-classic-light-card.xml
+home-classic-light.layout.txt
+home-classic-light.png
+home-classic-light.xml
+home-couch-dark-dock3.layout.txt
+home-couch-dark-dock3.png
+home-couch-dark-dock3.xml
+home-couch-dark-strip.layout.txt
+home-couch-dark-strip.png
+home-couch-dark-strip.xml
+home-couch-dark.layout.txt
+home-couch-dark.png
+home-couch-dark.xml
+home-couch-light-dock3.layout.txt
+home-couch-light-dock3.png
+home-couch-light-dock3.xml
+home-couch-light-strip.layout.txt
+home-couch-light-strip.png
+home-couch-light-strip.xml
+home-couch-light.layout.txt
+home-couch-light.png
+home-couch-light.xml
+home-couch2-dark.layout.txt
+home-couch2-dark.png
+home-couch2-dark.xml
+home-couch2-light.layout.txt
+home-couch2-light.png
+home-couch2-light.xml
+home-football-dark.layout.txt
+home-football-dark.png
+home-football-dark.xml
+home-football-light.layout.txt
+home-football-light.png
+home-football-light.xml
+log.txt
+settings-buttons-dark-end.layout.txt
+settings-buttons-dark-end.png
+settings-buttons-dark-end.xml
+settings-buttons-dark-row3.layout.txt
+settings-buttons-dark-row3.png
+settings-buttons-dark-row3.xml
+settings-buttons-dark.layout.txt
+settings-buttons-dark.png
+settings-buttons-dark.xml
+settings-buttons-light-end.layout.txt
+settings-buttons-light-end.png
+settings-buttons-light-end.xml
+settings-buttons-light-row3.layout.txt
+settings-buttons-light-row3.png
+settings-buttons-light-row3.xml
+settings-buttons-light.layout.txt
+settings-buttons-light.png
+settings-buttons-light.xml
+settings-couch-dark-end.layout.txt
+settings-couch-dark-end.png
+settings-couch-dark-end.xml
+settings-couch-dark-row3.layout.txt
+settings-couch-dark-row3.png
+settings-couch-dark-row3.xml
+settings-couch-dark.layout.txt
+settings-couch-dark.png
+settings-couch-dark.xml
+settings-couch-light-end.layout.txt
+settings-couch-light-end.png
+settings-couch-light-end.xml
+settings-couch-light-row3.layout.txt
+settings-couch-light-row3.png
+settings-couch-light-row3.xml
+settings-couch-light.layout.txt
+settings-couch-light.png
+settings-couch-light.xml
+settings-tvos-dark-accent.layout.txt
+settings-tvos-dark-accent.png
+settings-tvos-dark-accent.xml
+settings-tvos-dark-end.layout.txt
+settings-tvos-dark-end.png
+settings-tvos-dark-end.xml
+settings-tvos-dark-row3.layout.txt
+settings-tvos-dark-row3.png
+settings-tvos-dark-row3.xml
+settings-tvos-dark.layout.txt
+settings-tvos-dark.png
+settings-tvos-dark.xml
+settings-tvos-light-accent.layout.txt
+settings-tvos-light-accent.png
+settings-tvos-light-accent.xml
+settings-tvos-light-end.layout.txt
+settings-tvos-light-end.png
+settings-tvos-light-end.xml
+settings-tvos-light-row3.layout.txt
+settings-tvos-light-row3.png
+settings-tvos-light-row3.xml
+settings-tvos-light.layout.txt
+settings-tvos-light.png
+settings-tvos-light.xml

@@ -1,5 +1,5 @@
-12-01 16:53:14.059  3413  3413 I UrTVLayout: block cards:cards 122 168 1228 611
-12-01 16:53:14.187  3413  3413 I chromium: [INFO:CONSOLE(3325)] "UrTVRects {"id":"cards","dpr":2,"cards":[[278.6,0,553,115],[0,0,264.6,98.3],[0,129,553,221.5]]}", source: file:///android_asset/web/tv.html (3325)
-12-01 16:53:17.648  3387  3387 I UrTVLayout: row 1 24.0
-12-01 16:53:18.220  3387  3387 I UrTVLayout: focus row 1264 60 1840 1048 in 80 60 1840 1048
-12-01 16:53:18.348  3387  3387 I UrTVLayout: focus row 1264 223 1840 377 in 1264 60 1840 1183
+12-01 17:06:03.040  3467  3467 I chromium: [INFO:CONSOLE(3325)] "UrTVRects {"id":"cards","dpr":2,"cards":[[278.6,0,553,115],[0,0,264.6,98.3],[0,129,553,221.5]]}", source: file:///android_asset/web/tv.html (3325)
+12-01 17:06:03.053  3467  3467 I UrTVLayout: block cards:cards 122 168 1228 611
+12-01 17:06:06.432  3436  3436 I UrTVLayout: row 1 24.0
+12-01 17:06:07.005  3436  3436 I UrTVLayout: focus row 1264 60 1840 1048 in 80 60 1840 1048
+12-01 17:06:07.132  3436  3436 I UrTVLayout: focus row 1264 223 1840 377 in 1264 60 1840 1183
