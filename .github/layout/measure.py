@@ -36,11 +36,11 @@ def lines(path):
 
 
 def parse(path):
-    blocks, webs, rects, focus, rows = {}, {}, {}, [], []
+    blocks, webs, rects, focus, rows, tiles = {}, {}, {}, [], [], {}
     for ln in lines(path):
         m = re.search(r"UrTVLayout:? (.*)$", ln)
         if m:
-            p = m.group(1).split()
+            p = m.group(1).split('"')[0].split()   # a page's console line ends in '", source: …'
             try:
                 if p[0] == "block":
                     blocks[p[1]] = [int(x) for x in p[2:6]]
@@ -50,6 +50,12 @@ def parse(path):
                     focus.append((p[1], [int(x) for x in p[2:6]], [int(x) for x in p[7:11]]))
                 elif p[0] == "row":
                     rows.append((p[1] == "1", float(p[2])))
+                elif p[0] == "clock":
+                    blocks["_clock"] = float(p[1])
+                elif p[0] == "tile":
+                    tiles[int(p[1])] = p[2]
+                elif p[0] == "pad" and len(p) >= 4:
+                    blocks.setdefault("_pads", []).append((p[1], float(p[2]), float(p[3])))
             except (ValueError, IndexError):
                 pass
             continue
@@ -68,6 +74,7 @@ def parse(path):
         d = float(j.get("dpr", 1))
         cs = [[w[0] + round(c[0] * d), w[1] + round(c[1] * d), w[0] + round(c[2] * d), w[1] + round(c[3] * d)] for c in j["cards"]]
         blocks["cards:" + wid] = [min(c[0] for c in cs), min(c[1] for c in cs), max(c[2] for c in cs), max(c[3] for c in cs)]
+    blocks["_tiles"] = tiles
     return blocks, focus, rows
 
 
@@ -90,6 +97,21 @@ def check(name, blocks, focus, rows):
                 ok = gap >= 24
                 bad += not ok
                 out.append(f"  {'ok ' if ok else 'BAD'} gap above the dock {gap} px (24 at least)")
+    clock = blocks.pop("_clock", None)
+    if clock is not None:
+        ok = clock >= 3
+        bad += not ok
+        out.append(f"  {'ok ' if ok else 'BAD'} the big clock's digits against the photo behind them {clock:.2f}:1 (3 at least)")
+    tiles = blocks.pop("_tiles", {})
+    if tiles:
+        bad_tiles = sorted(i for i, w in tiles.items() if w == "default")
+        ok = not bad_tiles
+        bad += not ok
+        out.append(f"  {'ok ' if ok else 'BAD'} dock tiles drawn from the system's default icon: {bad_tiles or 'none'} ({sum(w == 'monogram' for w in tiles.values())} monograms)")
+    for card, top, bottom in blocks.pop("_pads", []):
+        ok = abs(top - bottom) <= 4
+        bad += not ok
+        out.append(f"  {'ok ' if ok else 'BAD'} card {card}: padding top {top:.0f} bottom {bottom:.0f} (equal within 4 px)")
     for n, r, p in focus:
         ok = r[0] >= p[0] - 0 and r[1] >= p[1] and r[2] <= p[2] and r[3] <= p[3]
         bad += not ok

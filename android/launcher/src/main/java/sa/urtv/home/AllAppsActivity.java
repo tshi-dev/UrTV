@@ -190,7 +190,8 @@ public final class AllAppsActivity extends Activity {
             for (int i = 0; i < got.size() && alive; i++) {
                 Item it = got.get(i);
                 Bitmap own = IconStore.read(this, it.pkg);
-                try { it.icon = new android.graphics.drawable.BitmapDrawable(getResources(), own != null ? own : GlassArt.appIcon(it.ri.loadIcon(pm), size)); }
+                boolean bare = own == null && (AppArt.bare(it.ri) || AppArt.isDefault(pm, it.ri.loadIcon(pm)));   // LAYOUT.md §8: never the robot
+                try { it.icon = new android.graphics.drawable.BitmapDrawable(getResources(), own != null ? own : bare ? GlassArt.appIcon(AppArt.monogram(this, it.label, size, size, light), size) : GlassArt.appIcon(it.ri.loadIcon(pm), size)); }
                 catch (RuntimeException | OutOfMemoryError e) { it.icon = null; }
                 if (i % 10 == 9 || i == got.size() - 1) runOnUiThread(() -> { if (alive) adapter.notifyDataSetChanged(); });
             }

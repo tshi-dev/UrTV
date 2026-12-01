@@ -57,6 +57,9 @@ final class PhotoGlass extends FrameLayout {
 
     void setTime(CharSequence t) { clock.setTime(t); }
 
+    /** the clock over the photo (LayoutProbe.clockContrast) */
+    SceneClock clockNow() { return clock; }
+
     /** LAYOUT.md: the home's light: the digits dark glass on its pale veil (SceneClock.setLight) */
     void light(boolean l) { clock.setLight(l); }
 

@@ -133,6 +133,36 @@ final class SceneClock extends View {
         return cm;
     }
 
+    /**
+     * LAYOUT.md §6's check (a debug build, LayoutProbe.clockContrast): the digits as drawn now, as a mask in this view's coordinates (1 where a digit
+     * is), the box they stand in; null while nothing is drawn
+     */
+    Bitmap digitMask() {
+        if (box == null || text.isEmpty() || getWidth() == 0 || getHeight() == 0) return null;
+        try {
+            Bitmap m = Bitmap.createBitmap(getWidth(), getHeight(), Bitmap.Config.ALPHA_8);
+            Paint p = new Paint(fill);
+            p.setShader(null);
+            p.setColorFilter(null);
+            p.setAlpha(255);
+            int boxH = box[3] - box[1], boxW = box[2] - box[0];
+            p.setTextSize(100);
+            Rect r = new Rect();
+            p.getTextBounds(text, 0, text.length(), r);
+            if (r.height() <= 0 || r.width() <= 0) return null;
+            float size = 100f * boxH / r.height();
+            if (r.width() * size / 100f > boxW) size = 100f * boxW / r.width();
+            p.setTextSize(size);
+            p.getTextBounds(text, 0, text.length(), r);
+            new Canvas(m).drawText(text, box[0] + (boxW - r.width()) / 2f - r.left, box[3] - r.bottom, p);
+            return m;
+        } catch (RuntimeException | OutOfMemoryError e) {
+            return null;
+        }
+    }
+
+    int[] box() { return box; }
+
     @Override protected void onDraw(Canvas c) {
         if (box == null || text.isEmpty() || glass == null) return;
         int boxH = box[3] - box[1], boxW = box[2] - box[0];

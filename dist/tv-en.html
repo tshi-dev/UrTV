@@ -1083,8 +1083,12 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
 
   
   html.frost{--u:.5px;--pad:calc(24*var(--u));--gapu:calc(28*var(--u))}
-  html.frost .week{background:transparent!important;border:none!important;box-shadow:none!important;border-radius:calc(24*var(--u))!important;
-    padding:calc(20*var(--u)) var(--pad)!important;zoom:1!important;transform:none!important;backdrop-filter:none!important}
+  html.frost .week,html.frost[class] .week.stocks{background:transparent!important;border:none!important;box-shadow:none!important;border-radius:calc(24*var(--u))!important;
+    padding:var(--pad)!important;zoom:1!important;transform:none!important;backdrop-filter:none!important}
+  
+  html.frost .week ul{margin:0!important;padding:0!important}
+  html.frost .week li:first-child{padding-top:0!important}
+  html.frost .week li:last-child{padding-bottom:0!important;margin-bottom:0!important}
   html.frost .week::before,html.frost .week::after,html.frost .week .frm,html.frost .week .dia,html.frost .week .turnmark{display:none!important}
   html.frost .week .hd{font-size:calc(24*var(--u))!important;font-weight:500!important;line-height:1.25!important;color:var(--hsub,#C4C9D0)!important;
     margin:0 0 calc(8*var(--u))!important;padding:0!important;gap:calc(12*var(--u))!important;justify-content:flex-start!important}
@@ -1101,8 +1105,7 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost .week li.np .r,html.frost .week li.np .iq{font-size:calc(24*var(--u))!important;color:var(--hsub,#C4C9D0)!important;white-space:nowrap!important}
   html.frost .week li.np .r{flex-basis:100%!important;width:auto!important}
   html.frost .week li.np .r:has(+ .iq){flex-basis:auto!important;margin-inline-end:calc(10*var(--u))}   
-  html.frost .week li.np .pb{flex-basis:100%!important;height:calc(4*var(--u))!important;border-radius:calc(2*var(--u))!important;margin-top:calc(8*var(--u))!important;background:color-mix(in srgb,var(--hink,#EEF0F2) 14%,transparent)!important}
-  html.frost .week li.np .pb i{background:var(--hacc,#E8C27A)!important;border-radius:inherit!important}
+  html.frost .week li.np .pb{display:none!important}   
   
   html.frost .week li.hrs{gap:calc(6*var(--u))!important;padding:calc(4*var(--u)) 0 0!important}
   html.frost .week li.hrs .hc{gap:calc(6*var(--u))!important}
@@ -1125,6 +1128,7 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost .week li.mg img{height:calc(30*var(--u))!important;width:auto!important}
   
   html.frost .week li.stk{gap:calc(10*var(--u))!important;font-size:calc(28*var(--u))!important;padding:calc(8*var(--u)) 0!important}
+  html.frost .week li.stk:first-child{padding-top:0!important}html.frost .week li.stk:last-child{padding-bottom:0!important}
   html.frost .week li.stk .nm{flex:1 1 auto!important;min-width:0!important;max-width:none!important}
   html.frost .week li.stk:not(:only-child) svg{display:none!important}   
   html.frost .week li.stk .cl{display:none!important}   
@@ -1137,13 +1141,14 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   
   html.frost .week.lf,html.frost .week.live.lf,html.frost .week.tap.lf{transform:none!important;box-shadow:inset 0 0 0 calc(3*var(--u)) var(--hink,#EEF0F2)!important}
   
-  html.frost.side .mid,html.frost.side .mid.n2,html.frost.side .mid.n3{padding:0!important;gap:calc(24*var(--u))!important;grid-auto-rows:auto!important;align-content:start!important;min-height:0!important}
+  html.frost.side .mid,html.frost.side .mid.n2,html.frost.side .mid.n3{padding:0!important;gap:calc(24*var(--u))!important;grid-auto-rows:auto!important;align-content:end!important;min-height:100vh!important}
   html.frost.side .mid .week{zoom:1!important;justify-content:flex-start!important}
   
-  html.frost.row .mid,html.frost.row .mid.n2,html.frost.row .mid.n3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:var(--gapu)!important;padding:0!important;min-height:0!important;align-items:start!important}
+  
+  html.frost.row .mid,html.frost.row .mid.n2,html.frost.row .mid.n3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:var(--gapu)!important;padding:0!important;min-height:100vh!important;align-items:end!important;align-content:end!important}
   html.frost.row .mid .week.s2{grid-column:span 2!important}
   html.frost.row .mid .week.s3{grid-column:span 3!important}
-  html.frost.widget:not(.row):not(.side) .mid{padding:0!important;gap:var(--gapu)!important}
+  html.frost.widget:not(.row):not(.side) .mid{padding:0!important;gap:var(--gapu)!important;align-items:start!important}
 @supports not (width:clamp(1px,1px,1px)){html.ck-small{--ckf:9.35vw}#fb{--k:1}}  .clock .ampm{order:1;margin-inline-end:0;margin-inline-start:.25em}
   .week li.quote,.week li.src,.week li.tafsir,.week li.adf .s{direction:rtl}
 </style>
@@ -3319,6 +3324,22 @@ function frostSlots(){
     c.el.classList.add('s' + (1 + left)); left = 0;
   });
 }
+function cardPads(){
+  const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1;
+  return CARDS.filter(c => c.el.offsetParent).map(c => {
+    const b = c.el.getBoundingClientRect(), r = document.createRange();
+    let top = Infinity, bottom = -Infinity;
+    const take = q => { if(q.height > 0 && q.width > 0){ top = Math.min(top, q.top); bottom = Math.max(bottom, q.bottom); } };
+    const w = document.createTreeWalker(c.el, NodeFilter.SHOW_TEXT, {acceptNode: n => n.textContent.trim() && n.parentElement && n.parentElement.offsetParent ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT});
+    for(let n = w.nextNode(); n; n = w.nextNode()){ r.selectNodeContents(n); take(r.getBoundingClientRect()); }
+    c.el.querySelectorAll('*').forEach(e => {
+      if(!(e.offsetParent || e instanceof SVGElement)) return;
+      const bg = getComputedStyle(e).backgroundColor;
+      if(e instanceof SVGElement || e.tagName === 'IMG' || (bg && !/rgba\(.*, 0\)$|transparent/.test(bg))) take(e.getBoundingClientRect());
+    });
+    return top === Infinity ? null : [Math.round((top - b.top) / u), Math.round((b.bottom - bottom) / u)];
+  });
+}
 function cardRects(){
   return CARDS.filter(c => c.el.offsetParent).map(c => { const b = c.el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(v => v.toFixed(1)).join(','); }).join(';');
 }
@@ -3328,8 +3349,9 @@ function sayRects(){
   const now = cardRects();
   if(now === RECTS_SAID) return;
   RECTS_SAID = now;
-  console.info('UrTVRects ' + JSON.stringify({id: CONFIG.football ? 'football' : document.documentElement.classList.contains('side') ? 'side' : document.documentElement.classList.contains('row') ? 'row' : 'cards',
-    dpr: devicePixelRatio, cards: now ? now.split(';').map(x => x.split(',').map(Number)) : []}));
+  const id = CONFIG.football ? 'football' : document.documentElement.classList.contains('side') ? 'side' : document.documentElement.classList.contains('row') ? 'row' : 'cards';
+  console.info('UrTVRects ' + JSON.stringify({id, dpr: devicePixelRatio, cards: now ? now.split(';').map(x => x.split(',').map(Number)) : []}));
+  cardPads().forEach((p, i) => { if(p) console.info('UrTVLayout pad ' + id + '#' + i + ' ' + p[0] + ' ' + p[1]); });
 }
 function liveRect(kind = 'tasks'){
   const c = liveCards().find(x => x.kind === kind);
@@ -3571,10 +3593,8 @@ function fitCards(){
 function frostColumn(){
   if(!FROST || !document.documentElement.classList.contains('side')) return;
   CARDS.forEach(c => c.el.style.removeProperty('display'));
-  let out = false;
-  for(const c of CARDS){
-    if(out || c.el.getBoundingClientRect().bottom > innerHeight + .5){ out = true; c.el.style.setProperty('display', 'none', 'important'); }
-  }
+  const shown = CARDS.slice(), over = () => shown.length && shown[0].el.getBoundingClientRect().top < -.5 || shown.some(c => c.el.getBoundingClientRect().bottom > innerHeight + .5);
+  while(shown.length > 1 && over()) shown.pop().el.style.setProperty('display', 'none', 'important');
 }
 function fitCards0(){
   if(CARDS.length < 2 && !CONFIG.widget) return;

@@ -192,7 +192,8 @@ public final class IconEditorActivity extends Activity {
         setContentView(root);
         worker.execute(() -> {   // the app's icon (and the person's, if kept) off the main thread
             try {
-                Bitmap ic = GlassArt.trim(GlassArt.bitmapOf(getPackageManager().getApplicationIcon(pkg), 256));
+                getPackageManager().getApplicationInfo(pkg, 0);   // gone: the catch below
+                Bitmap ic = GlassArt.trim(GlassArt.bitmapOf(AppArt.icon(this, pkg, null, 256, light), 256));   // LAYOUT.md §8
                 runOnUiThread(() -> { if (!alive) return; appIcon = ic; render(); });
             } catch (PackageManager.NameNotFoundException | RuntimeException e) {
                 runOnUiThread(() -> finish());   // the app is gone: nothing to change

@@ -56,6 +56,27 @@ else:
         if p and p[0] == "focus":
             check(f"§5 {p[1]}p the focused tile stays at least 12 px (1080p) inside the tray, at the sides and the top", int(p[2]) >= 12 and int(p[3]) >= 12, p)
 
+# §8: no placeholder ever: an app with no picture of its own is its monogram, everywhere an app's art is drawn
+if shutil.which("javac"):
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "Monogram.java"), str(ROOT / "tests/MonogramRun.java")], check=True)
+        got = dict(l.split("\t", 1) for l in subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.MonogramRun"], check=True, capture_output=True).stdout.decode("utf-8").splitlines())
+    want = {"الجزيرة": "ج", "شاهد": "ش", "Netflix": "N", "youtube": "Y", "  9Now": "9", "": "•", "★ Fav": "F", "ال": "ا", "قناة الأخبار": "ق"}
+    check("§8 the monogram's letter: the first letter (after «ال»), upper case in Latin, a digit kept, never «؟» or empty", all(got.get(k) == v for k, v in want.items()), got)
+    check("§8 a wide tile carries the name under the letter, a square the letter alone", got.get("wide") == "true\tfalse", got.get("wide"))
+art = read(HOME / "AppArt.java")
+check("§8 the system's robot is never drawn: a bare app (no icon, no banner) or one whose icon is the default is its monogram in the dock, the glass bar, «كل التطبيقات» and every list of apps",
+      "if (banner == null && (AppArt.bare(ri) || AppArt.isDefault(pm, ri.loadIcon(pm)))) return monogramApp(a);" in main
+      and "AppArt.monogram(this, a.label, size, size, lightNow)" in main and "AppArt.monogram(this, it.label, size, size, light)" in read(HOME / "AllAppsActivity.java")
+      and all("AppArt.icon(" in read(HOME / f) and "getApplicationIcon(pkg)" not in read(HOME / f) for f in ("DockActivity.java", "ParentalActivity.java", "PhoneApps.java", "IconEditorActivity.java"))
+      and "AppArt.icon(" in read(HOME / "SuggestedAppsActivity.java") and "pm.getDefaultActivityIcon()" in art and "ai.applicationInfo.icon == 0" in art)
+check("§8 the layout check fails a run on a dock tile drawn from the default icon; the shots' stub apps carry their own icons and banners, and one has none on purpose",
+      'LayoutProbe.tile(i, a.monogram ? "monogram"' in main and 'w == "default"' in read(ROOT / ".github/layout/measure.py")
+      and 'android:banner="@drawable/banner"' in read(ROOT / ".github/layout/stubs.sh") and ':-"; do' in read(ROOT / ".github/layout/stubs.sh"))
+check("§4 a card hugs its content, measured on every card (the same space above its first line and under its last, within 4) and a run fails otherwise",
+      "function cardPads(){" in read(ROOT / "src/template.html") and "abs(top - bottom) <= 4" in read(ROOT / ".github/layout/measure.py") and (ROOT / ".github/layout/require").is_file())
+check("§7 the big clock's contrast, measured as the screen shows it (PixelCopy, its glyph mask), fails a run under 3:1",
+      "android.view.PixelCopy.request(" in probe and "Bitmap digitMask()" in read(HOME / "SceneClock.java") and "clock >= 3" in read(ROOT / ".github/layout/measure.py"))
 check("§1 the header (greeting, buttons' panel) on the grid's edges, the panel's own edge (4 dp round its buttons) on it",
       "lp(-1, -2, Gravity.TOP, bar(HomeGrid.EDGE), dp(36), bar(HomeGrid.EDGE), 0)" in main and "barLp.setMarginEnd(dp(4));" in main)
 check("§1 the classic cards on the grid's edge, not 48 dp", "Dir.rtl() ? bar(HomeGrid.EDGE) : 0, dp(84), Dir.rtl() ? 0 : bar(HomeGrid.EDGE)" in main)

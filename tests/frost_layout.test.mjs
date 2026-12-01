@@ -41,7 +41,8 @@ async function page(file, devW, devH, q, focus) {
       rule: cards.map(c => getComputedStyle(c.querySelector('.hd'), '::after').display),
       border: cards.map(c => getComputedStyle(c).borderTopWidth + ' ' + getComputedStyle(c).backgroundColor),
       radius: cards.map(c => getComputedStyle(c).borderTopLeftRadius), transform: cards.map(c => getComputedStyle(c).transform),
-      lf: cards.map(c => c.classList.contains('lf')), rects: typeof cardRects === 'function' ? cardRects() : null };
+      lf: cards.map(c => c.classList.contains('lf')), rects: typeof cardRects === 'function' ? cardRects() : null,
+      pads: typeof cardPads === 'function' ? cardPads() : null };
   });
   await ctx.close();
   return { ...r, errors };
@@ -57,6 +58,7 @@ for (const file of ['tv.html', 'tv-en.html']) {
   check(`${file} side: nothing under 22 px at 1080p`, !side.small.length, JSON.stringify(side.small));
   check(`${file} side: no hairline after a label, no box of the page's own (the launcher's glass is behind)`, side.rule.every(d => d === 'none')
     && side.border.every(b => /^0px rgba\(0, 0, 0, 0\)/.test(b)), JSON.stringify([side.rule, side.border]));
+  check(`${file} side: every card hugs its words, the same space above its first line and under its last (24 px, within 4)`, side.pads && side.pads.every(p => p && Math.abs(p[0] - 24) <= 4 && Math.abs(p[1] - p[0]) <= 4), JSON.stringify(side.pads));
   check(`${file} side: cardRects() says where the cards are (the glass and the layout check read it)`, side.rects && side.rects.split(';').length === 3, side.rects);
 
   // the strip beside the column: 9 columns (1250 px), a lone stocks card is one slot at the start edge
@@ -68,6 +70,7 @@ for (const file of ['tv.html', 'tv-en.html']) {
   const two = await page(file, 1250, 160, `home_panel=stocks,verse&row=1&stocks=2222&${LIGHT}`);
   check(`${file} strip: beside it a verse takes the two slots left (the whole strip used, each card its content's size)`, two.cards.length === 2
     && Math.abs((two.cards[1][2] - two.cards[1][0]) - (2 * slot + 28)) <= 2, JSON.stringify(two.cards));
+  check(`${file} strip: both cards hug their words (top and bottom within 4 px)`, two.pads && two.pads.every(p => p && Math.abs(p[1] - p[0]) <= 4), JSON.stringify(two.pads));
   // the focus: a ring inside the edge, the same corners, no growth
   const foc = await page(file, 1250, 160, `home_panel=stocks&row=1&live=1&stocks=2222&${LIGHT}`, 'stocks');
   check(`${file} strip: the focused card keeps its corners and its box (no scale out of its place)`, foc.lf[0] && foc.radius[0] === strip.radius[0]

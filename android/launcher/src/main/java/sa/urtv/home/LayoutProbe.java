@@ -26,6 +26,51 @@ final class LayoutProbe {
         android.util.Log.i(TAG, line);
     }
 
+    /** LAYOUT.md §8: what a dock tile is drawn from: "art" (its banner or icon), "monogram" (it has none), "default" (the system's robot: a rule broken) */
+    static void tile(int index, String what) {
+        if (!BuildConfig.DEBUG) return;
+        String line = "tile " + index + " " + what;
+        if (line.equals(said.put("tile" + index, line))) return;
+        android.util.Log.i(TAG, line);
+    }
+
+    /**
+     * LAYOUT.md §6: the big clock's contrast against what is behind it, as the screen shows it (the window's pixels, PixelCopy): the mean luminance of the
+     * digits' own pixels (the big clock's digitMask) against the mean of the rest of their box, as WCAG's ratio. Logged as "clock <ratio>"; ≥ 3 is the rule.
+     */
+    static void clockContrast(android.app.Activity a, View clock, android.graphics.Bitmap mask, int[] box) {
+        if (!BuildConfig.DEBUG || clock == null || android.os.Build.VERSION.SDK_INT < 26 || !clock.isShown()) return;
+        if (mask == null || box == null) return;
+        int[] at = new int[2];
+        clock.getLocationInWindow(at);
+        android.graphics.Bitmap shot;
+        try { shot = android.graphics.Bitmap.createBitmap(clock.getWidth(), clock.getHeight(), android.graphics.Bitmap.Config.ARGB_8888); }
+        catch (OutOfMemoryError e) { return; }
+        android.graphics.Rect src = new android.graphics.Rect(at[0], at[1], at[0] + clock.getWidth(), at[1] + clock.getHeight());
+        try {
+            android.view.PixelCopy.request(a.getWindow(), src, shot, r -> {
+                if (r != android.view.PixelCopy.SUCCESS) return;
+                double in = 0, out = 0;
+                int ni = 0, no = 0;
+                for (int y = Math.max(0, box[1]); y < Math.min(shot.getHeight(), box[3]); y += 2) for (int x = Math.max(0, box[0]); x < Math.min(shot.getWidth(), box[2]); x += 2) {
+                    double l = lum(shot.getPixel(x, y));
+                    if (android.graphics.Color.alpha(mask.getPixel(x, y)) > 200) { in += l; ni++; } else if (android.graphics.Color.alpha(mask.getPixel(x, y)) == 0) { out += l; no++; }
+                }
+                if (ni == 0 || no == 0) return;
+                double li = in / ni, lo = out / no, ratio = (Math.max(li, lo) + 0.05) / (Math.min(li, lo) + 0.05);
+                android.util.Log.i(TAG, "clock " + String.format(java.util.Locale.US, "%.2f %.3f %.3f", ratio, li, lo));
+            }, new android.os.Handler(android.os.Looper.getMainLooper()));
+        } catch (RuntimeException ignored) { }
+    }
+
+    /** WCAG relative luminance of an sRGB colour */
+    static double lum(int c) {
+        double r = lin(android.graphics.Color.red(c)), g = lin(android.graphics.Color.green(c)), b = lin(android.graphics.Color.blue(c));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+
+    private static double lin(int v) { double c = v / 255.0; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+
     /** a view's drawn rect (its scale about its pivot and its translation counted) in the window */
     static Rect drawn(View v) {
         int[] at = new int[2];

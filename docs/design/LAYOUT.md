@@ -38,6 +38,14 @@ the side cards. Without the column the strip is the whole width (three slots of 
 The strip used to end at the icons' row's top (y 782) while the tiles' tray starts at 760: it lay 6 px over the dock. A row now ends `ROW_GAP` above
 the dock's *measured* top (`HomeGrid.aboveDock`).
 
+**«كنبة»'s shelf.** The strip's cards and the side column's last card stand on **one line, 32 above the dock** (both pages align their cards to their
+bottom). Cards are their content's height, so their tops differ; the shared bottom line is what makes them one row, the way apps stand on a shelf.
+The column's cards keep 24 between them and grow upward from that line; the first card's top floats (never higher than 24 under the buttons' panel).
+
+**The dock is centred** in «كنبة» (icons) and on the grid in the other ways (tiles). A row of icons on «كنبة» stands under the big clock, which is centred
+on the screen's axis with the date over it: the row is part of that axis (the owner's 4.4 decision, «the row centred in every way»). Its band, the
+dock block, spans the grid's edges 122 to 1798 (measured), so it shares the edges like every other block; only its icons sit in the middle of it.
+
 ## 3. Type for 3 m
 
 | Role | Size (1080p px) | Ink |
@@ -90,6 +98,7 @@ the photo: empty space is a place, not a gap to fill.
 | **Nothing escapes its container**: a focused view, as drawn (scale included), stays inside its parent with at least 12 px to spare | the focused YouTube tile came within 9 px of the tray's edge, and its shadow was cut there: it read as breaking out |
 | Scale **1.10** for the dock's tiles (`FavBar.FOCUS_SCALE`, `ZOOM_SCALE`; was 1.14), 1.02 for a settings row, 1.035 for a tvOS row | Google TV and tvOS: 1.05 to 1.1 |
 | A card's focus is a **3 px ring inside its edge**, no scale | the strip's 1.03 scale grew out of the WebView's box; inside the edge it can never leave it |
+| **A card hugs its content**: the same 24 px on all four sides, from its edge to its first and last line of words (or picture, or lit box), ±4 | the prayer and hours cards had 70 to 100 px of empty glass under their words (the owner: «Empty spots.»); measured on every card (`cardPads`, `UrTVLayout pad`) |
 | **The label stays readable in both modes** | «يوتيوب» under the tray was white with a dark halo on the light veil; it is now the light's ink with a white halo |
 | Motion: the dock's spring (damping 0.74, a slight bounce) with the soft lift and shadow (`Spring`, `GlowLook`); everything else `Motion.MS` on couch-tv's curve | the Apple TV feel a user asked for; a weak TV moves nothing |
 | Every dock tile has an edge (1.5 px, `MainActivity.tileEdge`) | a white Netflix tile on the white dock had none |
@@ -101,10 +110,34 @@ The dock's icon size (the user's second idea) is «تطبيقات في الشر�
 * A card is sized to its content; no one-item slab (§4).
 * A list that goes on past the screen's edge **fades out** there (56 dp, the scroll view's own fading edge, top and bottom, only while there is more
   that way): never a row cut hard at the bottom edge (the settings, every style).
+## 7. The big clock
+
 * The big glass clock in light mode is **dark glass** on the light veil (`SceneClock.setLight`): the white frost on a pale veil was the veil's own
   colour.
+* **The big clock's digits stand at least 3:1 against the photo behind them**, measured as the screen shows them: the debug build copies the
+  window's pixels (PixelCopy) and compares the digits' own pixels (the clock's glyph mask) with the rest of their box (`LayoutProbe.clockContrast`).
+  The veil over the photo is what sank them (1.45:1 in light, 2.5:1 in dark, measured): while the big clock is on, the veil's middle band, where the
+  digits stand, is thinned to 8 % (`Look.scrim`, `CLOCK_BAND`); the top and the bottom, where the words are, keep their veil.
+* The date, the city's zone line and the prayer line over the big clock end **24 above its digits** as one stack (`applyLift`): «بتوقيت الرياض» ran into
+  them.
 
-## 7. What is not here
+## 8. No placeholder ever reaches the screen
+
+The owner, on the green Android robots in the dock: «Nothing should be like this. Never.»
+
+| Never on the screen | Instead | In code |
+|---|---|---|
+| The system's default app icon (the robot) | the app's **monogram**: its name's first letter (after «ال»), large, in Thmanyah, on the theme's box, its name under it on a wide tile; the same size, corners and focus as every tile, light and dark | `Monogram`, `AppArt` (the dock, «كل التطبيقات», the glass bar, the lists of apps in «المفضلة» and the family's, the suggested apps, the phone page, the icon editor) |
+| An empty square where a picture failed | the monogram, or the theme's box | `AppArt.monogram` |
+| A short name cut with «…» (a ticker, a club, an app) | the name whole: the line of the day gives way first; a name that is long gets a smaller size, never «…» on a monogram | `html.frost li.stk`, `AppArt.monogram` |
+| An empty card, or a card's empty half | the card is its content's size (§4); with nothing to say it says so in one line («لا مباريات هذا الأسبوع»), never a blank box | `cardPads`, the page's empty lines |
+| Placeholder text (lorem, «Stub 1», «TODO») | real words, or nothing | the shots' stub apps carry real names, icons and banners (`.github/layout/stub_art.py`) |
+| A decorative mark that reads as a stray glyph (the «—» under «الإقامة») | removed, or labelled | the day's bar in the next prayer card is gone (`li.np .pb`) |
+
+The layout check fails a run on a dock tile drawn from the default icon (`UrTVLayout tile … default`), and the shots include one app with no icon at all,
+which must show as its monogram.
+
+## 9. What is not here
 
 The football home's three widgets (their page's own layout, `fb*`) were already on the grid's edges in the before shots; their type is still the
 page's (some under 22): listed in LAYOUT-QA.md. «tvOS» (the layout) keeps its own row (`CardBox.tvosRow`). Rows on ↓ and settings backup are another

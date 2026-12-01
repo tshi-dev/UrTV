@@ -1,0 +1,1 @@
+# measure.py --require: a shot that logged nothing fails the run (the supervisor, round 1: «(nothing logged)» proved nothing)

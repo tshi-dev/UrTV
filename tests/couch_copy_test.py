@@ -35,6 +35,6 @@ lift = main[main.index("    private void applyLift() {"):]
 lift = lift[:lift.index("\n    }\n") + 6]
 check("the date centred just above the big clock's digits in «كنبة», with the cards in their row or «بدون» (the tester, build 654: with «بدون» it went up into the weather's column), the zone and prayer lines with it; otherwise no sideways move",
       "if (bigClockOn && homeCard != null && (homeCard.inRow() || homeCard.couch()) && date.getWidth() > 0) {" in lift and "ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl())" in lift
-      and "dx = (box[0] + box[2]) / 2f - date.getWidth() / 2f - x0;" in lift and "dy = box[1] - date.getHeight() - dp(10) - y0;" in lift and "float dy = bigClockOn ?" in lift
+      and "dx = (box[0] + box[2]) / 2f - date.getWidth() / 2f - x0;" in lift and "dy = box[1] - stack - bar(HomeGrid.GAP) - y0;" in lift and "float dy = bigClockOn ?" in lift
       and "v.setTranslationX(dx);" in lift)
 sys.exit(1 if failed else 0)

@@ -98,7 +98,8 @@ public final class PhoneApps {
         if (cached != null && System.currentTimeMillis() - cached.at < ICON_TTL_MS) return cached.png;
         try {
             PackageManager pm = app.getPackageManager();
-            Drawable d = pm.getApplicationIcon(pkg);
+            pm.getApplicationInfo(pkg, 0);   // gone: the catch below, as before
+            Drawable d = AppArt.icon(app, pkg, null, ICON_PX, false);   // LAYOUT.md §8: its monogram when it has no icon (the phone page's dark)
             Bitmap b = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888);
             Canvas cv = new Canvas(b);
             d.setBounds(0, 0, ICON_PX, ICON_PX);

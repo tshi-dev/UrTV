@@ -229,7 +229,8 @@ public class SuggestedAppsActivity extends Activity {
     private android.view.View iconFor(SuggestedApps.App a) {
         try {
             android.widget.ImageView v = new android.widget.ImageView(this);
-            v.setImageDrawable(getPackageManager().getApplicationIcon(a.pkg));
+            getPackageManager().getApplicationInfo(a.pkg, 0);   // on the TV (else the catch below)
+            v.setImageDrawable(AppArt.icon(this, a.pkg, null, Math.round(96 * getResources().getDisplayMetrics().density), GlassSource.light(this)));   // LAYOUT.md §8
             return v;
         } catch (PackageManager.NameNotFoundException e) {
             if (SuggestedApps.PLAYER.equals(a.pkg)) {   // not installed yet: the Player's own icon, bundled (copied from its public repository)

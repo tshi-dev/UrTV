@@ -85,6 +85,7 @@ public class MainActivity extends Activity {
         /** 4.4 beta 2: no banner, so its art is its icon composed on a neutral tile (TileArt), drawn full-bleed like a banner */
         boolean composed;
         boolean iconComposed;   // «أيقونات»: icon is its square composed by TileArt (full-bleed)
+        boolean monogram;   // LAYOUT.md §8: no picture of its own: its monogram (AppArt), never the system's robot
         int color;
     }
 
@@ -784,6 +785,8 @@ public class MainActivity extends Activity {
         return Math.round(at[1] - tray.getTranslationY());   // its resting place (a lowered tray comes back before anything above it moves)
     }
 
+    private long clockProbedAt;
+
     /** a debug build: the home's blocks for the layout check (LayoutProbe logs only what changed) */
     private void probeLayout() {
         if (pillBar != null && pillBar.isShown() && pillBar.getWidth() > 0) {
@@ -792,6 +795,21 @@ public class MainActivity extends Activity {
             LayoutProbe.block("pills", r.left - o, r.top - o, r.right + o, r.bottom + o);
         }
         LayoutProbe.block("dock", tray);
+        long now = android.os.SystemClock.uptimeMillis();
+        if (bigClockOn && now - clockProbedAt > 3000) {   // the big clock's contrast as the screen shows it (LayoutProbe.clockContrast), every few seconds at most
+            clockProbedAt = now;
+            SceneHome sc = sceneHome;
+            PhotoGlass pg = photoGlass;
+            SceneClock ck = sc != null && sc.isShown() ? sc.clockNow() : pg != null ? pg.clockNow() : null;
+            if (ck != null) LayoutProbe.clockContrast(this, ck, ck.digitMask(), ck.box());
+        }
+        PackageManager pm = getPackageManager();
+        for (int i = 0; i < dockCards.size(); i++) {
+            Object t = dockCards.get(i).getTag();
+            if (!(t instanceof App)) continue;
+            App a = (App) t;
+            LayoutProbe.tile(i, a.monogram ? "monogram" : AppArt.isDefault(pm, a.art) || AppArt.isDefault(pm, a.icon == null ? a.art : a.icon) ? "default" : "art");
+        }
         View greetRow = greeting == null ? null : (View) greeting.getParent();   // the greeting's column (its words keep their 4 dp optical inset inside it)
         if (greetRow != null && greetRow.getParent() instanceof View) LayoutProbe.block("greeting", (View) greetRow.getParent());
     }
@@ -1781,7 +1799,8 @@ public class MainActivity extends Activity {
         if (a.icon != null) return;
         Bitmap own = IconStore.read(this, a.pkg);
         int size = FavBar.glassCell(getResources().getDisplayMetrics().heightPixels, 1.5f);   // made once at the biggest size, drawn smaller
-        artCache.put(key, a.icon = new BitmapDrawable(getResources(), own != null ? own : GlassArt.appIcon(ri.loadIcon(pm), size)));
+        boolean bare = own == null && (AppArt.bare(ri) || AppArt.isDefault(pm, ri.loadIcon(pm)));   // LAYOUT.md §8: never the system's robot
+        artCache.put(key, a.icon = new BitmapDrawable(getResources(), own != null ? own : bare ? GlassArt.appIcon(AppArt.monogram(this, a.label, size, size, lightNow), size) : GlassArt.appIcon(ri.loadIcon(pm), size)));
     }
 
     /** One app's name, art and colour (off the main thread for the whole list; on it for the one app «المخفية» brings back). */
@@ -1815,6 +1834,7 @@ public class MainActivity extends Activity {
             if (banner != null) artCache.put("b:" + a.pkg, banner = fitted(banner, true));
         }
         a.isBanner = banner != null;
+        if (banner == null && (AppArt.bare(ri) || AppArt.isDefault(pm, ri.loadIcon(pm)))) return monogramApp(a);   // LAYOUT.md §8: never the system's robot
         Drawable raw = null;
         if (banner != null) a.art = banner;
         else {
@@ -1847,6 +1867,28 @@ public class MainActivity extends Activity {
             }
             if (t != null) { a.art = t; a.composed = true; }
         }
+        return a;
+    }
+
+    /** LAYOUT.md §8: an app with no picture of its own: its monogram on the theme's box, as a 16:9 tile and (for «أيقونات») a square, in the light of now */
+    private App monogramApp(App a) {
+        String key = (lightNow ? "ml:" : "md:") + a.pkg;
+        Drawable t = artCache.get(key);
+        if (t == null) {
+            int w = Math.round(getResources().getDisplayMetrics().widthPixels / (float) MIN_DOCK * 1.12f);
+            artCache.put(key, t = AppArt.monogram(this, a.label, w, w * 9 / 16, lightNow));
+        }
+        a.art = t;
+        a.composed = true;
+        Drawable q = artCache.get("q" + key);
+        if (q == null) {
+            int side = Math.round(getResources().getDisplayMetrics().heightPixels * FavBar.ICON / 1080f * FavBar.ROOM_SCALE);
+            artCache.put("q" + key, q = AppArt.monogram(this, a.label, side, side, lightNow));
+        }
+        a.icon = q;
+        a.iconComposed = true;
+        a.monogram = true;
+        a.color = Monogram.fill(lightNow);
         return a;
     }
 
@@ -4380,6 +4422,16 @@ public class MainActivity extends Activity {
     private int trayRing() { return trayRingColor; }
     private int trayRingW() { return bar(trayRingPx); }
 
+    /**
+     * The veil over the photo (the look's scrim, top to bottom). LAYOUT.md §6 (the supervisor: the clock ≥ 3:1 against the photo behind it, measured): with
+     * the big glass clock on, the band its digits stand in is veiled no more than Look.CLOCK_BAND, so the light's cream no longer greys the dark digits
+     * (1.45:1 measured) and the dark's black no longer sinks them; the top and the bottom, where the words are, keep their veil.
+     */
+    private void paintScrim() {
+        if (scrim == null) return;
+        scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, Look.scrim(palette().scrim, bigClockOn)));
+    }
+
     private void applyLook(boolean light) {
         GlassSource.setHomeLight(this, light);   // «تلقائي» on the other screens follows the home (kept only when it changes)
         String key = lookNow + "|" + GlassStyle.barPercent() + "|" + GlassStyle.dimPercent() + "|" + GlassStyle.focusStyle() + "|" + GlassStyle.of(lookNow, false).accent + "|" + GlassStyle.materialKey();   // a touch of «اللون والتحكم» repaints too
@@ -4394,7 +4446,7 @@ public class MainActivity extends Activity {
         title.setShadowLayer(dp(18), 0, 0, p.titleShadow);
         if (zoomName != null) zoomLabel(light);
         for (GradientDrawable e : tileEdges) e.setStroke(Math.max(1, bar(1.5f)), tileEdge(light));
-        if (lightTurned && (settingsCard != null || allAppsCard != null)) handler.post(this::buildApps);   // their ink is the light's (LAYOUT.md §5): made again once, after this repaint
+        if (lightTurned) handler.post(this::buildApps);   // LAYOUT.md §5, §8: the gear, «كل التطبيقات» and the monograms are in the light's own ink: made again once, after this repaint
         SceneHome scenes = sceneHome;   // LAYOUT.md: the big clock reads on the light veil too (only while the layer exists)
         if (scenes != null) scenes.light(light);
         PhotoGlass photoClock = photoGlass;
@@ -4404,7 +4456,7 @@ public class MainActivity extends Activity {
         for (TextView t : new TextView[]{greeting, weatherLine, clock, ampm, date, zoneLine, prayerLine}) t.setShadowLayer(dp(3), 0, dp(1), p.shadow);
         for (TextView t : gridLabels) t.setTextColor(p.ink);
         for (TextView t : tvNames) { t.setTextColor(p.gold); t.setShadowLayer(dp(3), 0, dp(1), p.shadow); }
-        scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, p.scrim));
+        paintScrim();
         gridShade.setBackgroundColor(p.shade);
         boolean noGlass = DebugFlags.on(this, "traynoglass");   // a tester's switch (dock.sh debug traynoglass): no fill and no line behind the tiles
         GlassStyle.Material m = GlassStyle.material(lookNow, light, GlassStyle.BAR);   // «توحيد المظهر»: the apps bar wears the home's one material, as the upper buttons and the cards do
@@ -4625,7 +4677,7 @@ public class MainActivity extends Activity {
     private boolean bigClockOn;   // the big glass clock is on the screen (the scenes' or the photo's): the cards' strip stays clear of its digits
 
     private void liftDate(boolean up) {
-        if (up != bigClockOn) { bigClockOn = up; if (homeCard != null) handler.post(homeCard::fit); }   // the strip moves clear of the digits (or back)
+        if (up != bigClockOn) { bigClockOn = up; if (homeCard != null) handler.post(homeCard::fit); paintScrim(); }   // the strip moves clear of the digits (or back); the veil's middle (paintScrim)
         if (clock == null || date == null) return;
         if (!liftWatch) {   // 4.4 beta 2 (the owner's TV, build 574: the date drawn over «مساء الخير»): the lift is measured again whenever the lines
             liftWatch = true;   // above it move (the weather line coming, going or wrapping, the greeting row): a lift measured once went stale
@@ -4657,7 +4709,11 @@ public class MainActivity extends Activity {
             date.getLocationInWindow(at);
             float x0 = at[0] - date.getTranslationX(), y0 = at[1] - date.getTranslationY();   // where the date is laid out, before any move
             dx = (box[0] + box[2]) / 2f - date.getWidth() / 2f - x0;
-            dy = box[1] - date.getHeight() - dp(10) - y0;
+            // LAYOUT.md §2 (the supervisor, round 1: «بتوقيت الرياض» ran into the digits): the whole stack under the date (the zone, the prayer line) ends
+            // HomeGrid.GAP above the digits, not the date alone
+            int stack = date.getHeight();
+            for (View v : new View[] {zoneLine, prayerLine}) if (v != null && v.getVisibility() == View.VISIBLE && v.getParent() == date.getParent()) stack = Math.max(stack, v.getBottom() - date.getTop());
+            dy = box[1] - stack - bar(HomeGrid.GAP) - y0;
         }
         for (View v : new View[] {date, zoneLine, prayerLine}) {
             if (v == null) continue;
