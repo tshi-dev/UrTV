@@ -16,7 +16,7 @@ def check(name, ok, detail=""):
 src = lambda p: p.read_text(encoding="utf-8")
 main, prefs, recv, st, saver, tpl = src(HOME / "MainActivity.java"), src(APP / "Prefs.java"), src(APP / "SaverReceiver.java"), src(APP / "SettingsActivity.java"), src(ROOT / "optimize/saver.sh"), src(ROOT / "src/template.html")
 
-check("the home's Gregorian date has the year, in Arabic and English", 'new SimpleDateFormat("d MMMM y", new Locale("ar"))' in main and 'new SimpleDateFormat("d MMMM yyyy", Locale.ENGLISH)' in main)
+check("the home's Gregorian date has the year, in Arabic and English", 'new SimpleDateFormat("d MMMM", new Locale("ar"))' in main and 'gregYear = new SimpleDateFormat("y", new Locale("ar"))' in main and 'new SimpleDateFormat("d MMMM yyyy", Locale.ENGLISH)' in main)
 check("the home reads #datenum=1 from the settings and writes the numbers before arabicDigits (the digits stay the person's)",
       "if (DateNum.on(cfg.fragment)) {" in main and "date.setText(arabicDigits(hijri.isEmpty() ? greg : hijri" in main
       and main.index("if (DateNum.on(cfg.fragment)) {") < main.index("date.setText(arabicDigits(hijri.isEmpty() ? greg : hijri"))

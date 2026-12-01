@@ -775,10 +775,18 @@ public class MainActivity extends Activity {
     /** the photos were let go (onTrimMemory): the next onResume shows one at once */
     private boolean wallTrimmed;
 
+    /** the quick buttons' bar's lower edge in window px (0 while it is hidden or not laid out): the side cards start below it */
+    private int pillBarBottom() {
+        if (pillBar == null || pillBar.getVisibility() != View.VISIBLE || pillBar.getHeight() == 0) return 0;
+        int[] at = new int[2];
+        pillBar.getLocationInWindow(at);
+        return at[1] + pillBar.getHeight();
+    }
+
     /** 4.4 beta 4 SideCards: the screensaver's settings read on the loader, the column placed (or taken away) on the UI thread */
     private void refreshSideCards() {
         if (cleanShown) { if (sideCards != null) sideCards.drop(); return; }   // review F122: «UrTV النظيف» is bare: no side cards
-        if (sideCards == null) sideCards = new SideCards(this, (android.view.ViewGroup) findViewById(android.R.id.content), () -> homeCard == null ? -1 : homeCard.stripTop(), () -> scroll == null ? 0 : scroll.getScrollY());
+        if (sideCards == null) sideCards = new SideCards(this, (android.view.ViewGroup) findViewById(android.R.id.content), () -> homeCard == null ? -1 : homeCard.stripTop(), () -> scroll == null ? 0 : scroll.getScrollY(), this::pillBarBottom);
         final SideCards side = sideCards;
         if (loader.isShutdown()) return;
         loader.execute(() -> {
@@ -4296,7 +4304,7 @@ public class MainActivity extends Activity {
 
     // The two date formats are made once and given the city's zone when it changes: the tick runs every minute.
     private android.icu.text.SimpleDateFormat hijriFormat, hijriWeekday, hijriDay;
-    private SimpleDateFormat gregFormat;
+    private SimpleDateFormat gregFormat, gregYear;
     private String formatZone = "";
 
     /** Between sunrise and Maghrib in the screensaver's city (the prayer times', as the line under the greeting); null when not known. */
@@ -4670,7 +4678,8 @@ public class MainActivity extends Activity {
         if (other) zoneLine.setText(ClockZone.label(zone[0], cal));
         if (zoneWas != other && homeCard != null) handler.post(homeCard::fit);   // H1: the football widgets start under the zone line once it shows
         if (gregFormat == null) {
-            gregFormat = new SimpleDateFormat("d MMMM y", new Locale("ar"));   // 4.3.3: with the year, as the screensaver's line
+            gregFormat = new SimpleDateFormat("d MMMM", new Locale("ar"));   // 4.3.3: with the year, as the screensaver's line; 4.4 rc3: the year apart, joined by GregDate (the space between month and year was lost on «كنبة»)
+            gregYear = new SimpleDateFormat("y", new Locale("ar"));
             try {
                 hijriFormat = new android.icu.text.SimpleDateFormat("EEEE، d MMMM y", new android.icu.util.ULocale("ar_SA@calendar=islamic-umalqura"));
                 hijriDay = new android.icu.text.SimpleDateFormat("d MMMM y", new android.icu.util.ULocale("ar_SA@calendar=islamic-umalqura"));
@@ -4678,6 +4687,7 @@ public class MainActivity extends Activity {
         }
         {   // every tick: ZoneFix's offset (issue #55: the TV's own tz data can be older than the page's) may move with the page's word
             gregFormat.setTimeZone(ZoneFix.zone(tz));
+            gregYear.setTimeZone(ZoneFix.zone(tz));
             if (hijriFormat != null) hijriFormat.setTimeZone(ZoneIcu.of(tz));
             if (hijriDay != null) hijriDay.setTimeZone(ZoneIcu.of(tz));
             formatZone = tz;
@@ -4692,7 +4702,7 @@ public class MainActivity extends Activity {
                 hijri = hijriWeekday.format(now.getTime()) + "، " + hijriDay.format(HijriShift.date(now, shift)).replaceAll("\\s*هـ\\s*$", "") + " هـ";
             }
         } catch (Exception ignored) { }
-        String greg = MonthNames.of(gregFormat.format(now.getTime()), MonthNames.levant(cfg.fragment));   // «تشرين الأول» when chosen
+        String greg = MonthNames.of(GregDate.line(gregFormat.format(now.getTime()), gregYear.format(now.getTime())), MonthNames.levant(cfg.fragment));   // «تشرين الأول» when chosen
         if (DateNum.on(cfg.fragment)) {   // 4.3.3 «التاريخ بالأرقام»: 06/06/1448 هـ and 16/11/2026, in the digits chosen
             String n = numericDates(now, tz, HijriShift.fromFragment(cfg.fragment), DateNum.hijriOff(cfg.fragment));
             if (n != null) { hijri = ""; greg = n; }
