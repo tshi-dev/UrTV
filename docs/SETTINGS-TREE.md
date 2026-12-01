@@ -462,8 +462,8 @@ the phone page's key, «مركز التحكم» the control centre's row that op
       القيم المقبولة: on|off
 ——— شكل آخر المباريات [الرئيسية وشاشة التوقف]
     الخيارات: نقاط / مربعات / مربعات بحروف
-    الأصل: نقاط
-    مثال للوكيل: optimize/saver.sh formstyle <dots, boxes, boxes-letters>
+    الأصل: مربعات بحروف
+    مثال للوكيل: optimize/saver.sh formstyle <boxes-letters, dots, boxes>
 ——— رياضات أخرى [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh events f1,ufc,boxing  (`""` = none)
       القيم المقبولة: f1,ufc,boxing ('' = none)

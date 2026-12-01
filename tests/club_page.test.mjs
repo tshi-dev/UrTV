@@ -54,13 +54,13 @@ const ALL = { 'teams/136001.json': TEAM, 'sports/4668.json': SPORTS, 'h:champion
 {
   const { p, ctx, errors } = await open(ALL);
   const tabs = await p.evaluate(() => [...document.querySelectorAll('#mp-days li')].map(li => li.textContent + (li.classList.contains('on') ? '*' : '')).join('|'));
-  check('the tabs by key: «النادي» (on) «المباريات» «النتائج» «البطولات» (a title is known) «المواجهات» (the next game\'s opponent), then follow', tabs === 'النادي*|المباريات|النتائج|البطولات|المواجهات|ألغِ متابعة النصر', tabs + errors.join('|'));
+  check('the tabs by key: «النادي» (on) «المباريات» «النتائج» «البطولات» (a title is known) «المواجهات» (the next game\'s opponent), then follow (a button, not a tab)', tabs === 'النادي*|المباريات|النتائج|البطولات|المواجهات', tabs + errors.join('|'));
   const sub = await p.textContent('#mp-age');
   check('the header: its place, points and games from the league\'s table file, and its latest title from the honours',
     sub === 'الثاني في دوري روشن، ٢٦ نقطة من ١١ مباراة، آخر بطولة: دوري روشن ٢٠٢٥-٢٠٢٦', sub);
   const tiles = await p.evaluate(() => [...document.querySelectorAll('.mpcl .tl')].map(t => [t.querySelector('b').textContent, t.querySelector('span').textContent, t.querySelector('.fo i').className]));
-  check('the last five as tiles: its goals first, newest at the start, the opponent under, the mark in the dots style',
-    tiles.length === 5 && tiles[0][0] === '٤ : ٠' && tiles[0][1] === 'كلوب ٧' && tiles[0][2] === 'fdot w' && tiles[4][0] === '٢ : ٠' && tiles[3][2] === 'fdot d', JSON.stringify(tiles));
+  check('the last five as tiles: its goals first, newest at the start, the opponent under, the mark in the default style (boxes with letters)',
+    tiles.length === 5 && tiles[0][0] === '٤ : ٠' && tiles[0][1] === 'كلوب ٧' && tiles[0][2] === 'fbox fbl w' && tiles[4][0] === '٢ : ٠' && tiles[3][2] === 'fbox fbl d', JSON.stringify(tiles));
   const nx = await p.evaluate(() => document.querySelector('.mpcl .clnx').innerText.replace(/\s+/g, ' '));
   check('the next game beside them: the round, the two clubs, the day and time', /^المباراة القادمة، .*الجولة ١١ .+ – .+ اليوم /.test(nx), nx);
   const win = await p.evaluate(() => [...document.querySelectorAll('#mp-list ul.mpt li.tr')].map(li => li.querySelector('.rk').textContent + ':' + li.querySelector('.nm span').textContent + (li.classList.contains('mine') ? '*' : '')));
@@ -89,10 +89,30 @@ const ALL = { 'teams/136001.json': TEAM, 'sports/4668.json': SPORTS, 'h:champion
   check('…a scorer with no club in the file: no line (never guessed from the name)', !(await o2.p.evaluate(() => document.getElementById('mp-list').innerText.includes('هدّاف'))));
   await o2.ctx.close();
 }
+{   // 4.4 owner decision (1 Dec): «تابع» is a real button under the tabs, not a tab; the remote reaches it between the tabs and the list
+  const { p, ctx, errors } = await open(ALL);
+  const bt = await p.evaluate(() => [...document.querySelectorAll('#mp-btns button')].map(b => b.textContent + '|' + b.parentElement.id + '|' + getComputedStyle(b).borderRadius + '|' + getComputedStyle(b).backgroundColor));
+  check('«تابع» is a button in #mp-btns, out of the tab row, drawn with a fill and rounded corners like the card\'s buttons', bt.length === 1 && /^ألغِ متابعة النصر\|mp-btns\|[1-9]/.test(bt[0]) && !/rgba\(0, 0, 0, 0\)$/.test(bt[0]), bt.join(' / '));
+  const zone = () => p.evaluate(() => [MP.zone, MP.b, !!document.querySelector('#mp-btns button.f'), !!document.querySelector('#mp-days li.f')].join());
+  await p.evaluate(() => { MP.zone = 'days'; MP.d = 0; mpRender(); });
+  await p.keyboard.press('ArrowDown');
+  const z1 = await zone();
+  await p.keyboard.press('ArrowDown');
+  const z2 = await p.evaluate(() => { const z = MP.zone; MP.r = 0; return z; });
+  await p.keyboard.press('ArrowUp');
+  const z3 = await zone();
+  check('the remote: ▼ from the tabs rings the button, ▼ again the list, ▲ from the first row the button again', z1 === 'btns,0,true,false' && z2 === 'rows' && z3 === 'btns,0,true,false', [z1, z2, z3].join(' / '));
+  await p.keyboard.press('Enter');
+  check('OK on the button asks to unfollow (the same action the tab had)', await p.evaluate(() => MP.zone === 'btns' && /تأكيد|ألغِ|متابعة/.test(document.getElementById('mp-age').textContent + document.getElementById('mp-btns').textContent) && MP.btns.length === 1));
+  await p.keyboard.press('ArrowUp');
+  check('▲ from the button goes back to the tabs', await p.evaluate(() => MP.zone === 'days'));
+  check('no script error', !errors.length, errors.join('|'));
+  await ctx.close();
+}
 {   // nothing invented: no table file, no honours: no place, no title, no window; the tiles and the games stay
   const { p, ctx, errors } = await open({ 'teams/136001.json': TEAM });
   const sub = await p.textContent('#mp-age'), tabs = await p.evaluate(() => [...document.querySelectorAll('#mp-days li')].map(li => li.textContent).join('|'));
-  check('no table file and no title known: no header line, no «البطولات» tab, no table window', sub === '' && tabs === 'النادي|المباريات|النتائج|المواجهات|ألغِ متابعة النصر'
+  check('no table file and no title known: no header line, no «البطولات» tab, no table window', sub === '' && tabs === 'النادي|المباريات|النتائج|المواجهات'
     && !(await p.evaluate(() => !!document.querySelector('ul.mpt'))) && (await p.evaluate(() => document.querySelectorAll('.mpcl .tl').length)) === 5, sub + ' / ' + tabs + errors.join('|'));
   await ctx.close();
 }

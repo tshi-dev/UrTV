@@ -140,9 +140,10 @@ const ids = (p, key) => p.evaluate(k => ((MP.leagues.find(x => x.key === k) || {
   check('A2: a result in the club\'s page says its day, not «انتهت»', /أمس|الإثنين|٢ نوفمبر/.test(await p.textContent('#mp-list section[data-g="last"] li')), await p.textContent('#mp-list section[data-g="last"] li'));
   await p.evaluate(() => { MP.view.tab = 0; mpRender(); });
   const tabs = await p.$$eval('#mp-days li', ls => ls.map(l => l.textContent));
-  check('A2: the strip: the tabs, then follow or unfollow the club, and the other club\'s page', tabs.slice(0, 3).join('|') === 'النادي|المباريات|النتائج' && tabs.includes('المواجهات')
-    && /^ألغِ متابعة الهلال$/.test(tabs[tabs.length - 2]) && /^صفحة /.test(tabs[tabs.length - 1]), tabs.join(' / '));
-  await p.evaluate(n => { MP.zone = 'days'; MP.d = n - 1; mpRender(); }, tabs.length);
+  const bts = await p.$$eval('#mp-btns button', bs => bs.map(b => b.textContent));
+  check('A2: the tabs are the page\'s sections; follow or unfollow the club and the other club\'s page are buttons under them', tabs.slice(0, 3).join('|') === 'النادي|المباريات|النتائج' && tabs.includes('المواجهات')
+    && !tabs.some(t => /متابعة|^صفحة /.test(t)) && bts.length === 2 && /^ألغِ متابعة الهلال$/.test(bts[0]) && /^صفحة /.test(bts[1]), tabs.join(' / ') + ' // ' + bts.join(' / '));
+  await p.evaluate(() => { MP.zone = 'btns'; MP.b = 1; mpRender(); });
   await p.keyboard.press('Enter');
   check('A2: «صفحة …» swaps to the other club, the meetings still there', await p.evaluate(() => MP.view.id === '136011' && MP.view.vs === '136013' && MP.tabs.some(t => t.k === 4)));
   await p.evaluate(() => { MP.zone = 'rows'; MP.r = 0; mpRender(); });
@@ -239,7 +240,7 @@ const ids = (p, key) => p.evaluate(k => ((MP.leagues.find(x => x.key === k) || {
   check('native: the page has it at once (pinned, «دورياتي»)', await p.evaluate(() => CONFIG.ownLeagues.includes('Dutch Eredivisie') && mpPins().some(x => x.pin === '4337')) && await p.textContent('#mp-age') === 'أُضيف الدوري الهولندي إلى دورياتك', await p.textContent('#mp-age'));
   await p.evaluate(() => { MP.zone = 'rows'; MP.r = 1; mpRender(); });
   await p.keyboard.press('Enter');
-  await p.evaluate(() => { MP.zone = 'days'; MP.d = MP.tabs.findIndex(t => !('k' in t)); mpRender(); });   // 4.4 beta 5: follow is after the club page's tabs
+  await p.evaluate(() => { MP.zone = 'btns'; MP.b = 0; mpRender(); });   // 4.4 follow is the club page's first button, under the tabs
   await p.keyboard.press('Enter'); await p.keyboard.press('Enter');
   check('native: a club of the league followed from its page (its English name to the app)', await p.evaluate(() => __calls.includes('follow:133600:Ajax') && CONFIG.teamIds.includes('133600')), await p.evaluate(() => __calls.join()));
   await p.evaluate(() => { mpBack(); mpBack(); MP.zone = 'leagues'; MP.l = 2; mpRender(); });
@@ -296,7 +297,7 @@ const ids = (p, key) => p.evaluate(k => ((MP.leagues.find(x => x.key === k) || {
   await p.evaluate(() => { mpBack(); mpGo({k: 'club', id: '136013'}); });
   await p.waitForTimeout(300);
   const tl = await p.$$eval('.mpcl .tl .fo i', is => is.map(i => i.className).join());   // 4.4 beta 5: the club page's last five are its tiles, in «شكل آخر المباريات»
-  check('form: on the club\'s page, its last results as tiles (a win, then a draw)', tl === 'fdot w,fdot d', tl);
+  check('form: on the club\'s page, its last results as tiles (a win, then a draw)', tl === 'fbox fbl w,fbox fbl d', tl);
   check('form: no script error', !errors.length, errors.join(' | '));
   await ctx.close();
 }

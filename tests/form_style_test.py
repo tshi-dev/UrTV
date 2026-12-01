@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""4.4 beta 5 «شكل آخر المباريات» (docs/research/LEAGUE-V2-PHASE-A-PLAN.md §3a3): dots (the default), boxes, boxes-letters; the row in CONTENT →
+"""4.4 beta 5 «شكل آخر المباريات» (docs/research/LEAGUE-V2-PHASE-A-PLAN.md §3a3): boxes-letters (the default since 1 Dec; dots and boxes are choices); the row in CONTENT →
 «المباريات» right after «الدوريات كاملة», in all five places of SettingsHub, the agent's key (an unknown value refused), the page told by
 #formstyle= (nothing for the default), export / import, the docs. The page's drawing of each style: tests/league_table.test.mjs.
     python3 tests/form_style_test.py"""
@@ -20,10 +20,11 @@ def check(name, ok, detail=""):
 
 rd = lambda p: Path(p).read_text(encoding="utf-8")
 prefs, act, hub, rcv = rd(A / "Prefs.java"), rd(A / "SettingsActivity.java"), rd(A / "SettingsHub.java"), rd(A / "SaverReceiver.java")
-check("Prefs: the three values with their labels, dots the default (an unknown stored value reads as dots)",
+check("Prefs: the three values with their labels, boxes-letters the default (an unknown stored value reads as the letters; a stored dots or boxes stays)",
       'FORM_STYLES = {{"dots", "نقاط"}, {"boxes", "مربعات"}, {"boxes-letters", "مربعات بحروف"}}' in prefs
-      and 'String v = sp.getString("formStyle", "dots"); for (String[] f : FORM_STYLES) if (f[0].equals(v)) return v; return "dots";' in prefs)
-check("the page is told #formstyle= only when it is not the default (the default fragment is unchanged)", '("dots".equals(formStyle()) ? "" : "&formstyle=" + formStyle())' in prefs)
+      and 'String v = sp.getString("formStyle", "boxes-letters"); for (String[] f : FORM_STYLES) if (f[0].equals(v)) return v; return "boxes-letters";' in prefs)
+check("the row's label for an unset value is the letters' («مربعات بحروف»), not the dots'", 'if (f[0].equals(v)) return f[1]; return FORM_STYLES[2][1];' in prefs)
+check("the page is told #formstyle= whenever it is not the default, so an explicit dots still reaches it", '("boxes-letters".equals(formStyle()) ? "" : "&formstyle=" + formStyle())' in prefs)
 i, j, k = act.find('row("الدوريات كاملة"'), act.find('row("شكل آخر المباريات"'), act.find('row("رياضات أخرى"')
 check("the row: right after «الدوريات كاملة», before «رياضات أخرى», a choice list", 0 < i < j < k and 'pickChoice("شكل آخر المباريات", Prefs.FORM_STYLES' in act, (i, j, k))
 for name, pat in (("ROWS", r'static final String\[\]\[\] ROWS = \{'), ("ORDER", r'static final String\[\]\[\] ORDER = \{'),   # 4.4 beta 4: one tree, so no *_432 tables
@@ -41,9 +42,9 @@ mv = rd(ROOT / "optimize/settings_move.py")
 check("export / import carry it (the allow-list, its values)", '"form_style"' in mv and 'FORM_STYLES = ("dots", "boxes", "boxes-letters")' in mv and 'es("formstyle", v)' in mv)
 r = subprocess.run(["bash", "-c", "PY=python3 bash optimize/saver.sh formstyle 2>&1 | head -2"], cwd=ROOT, capture_output=True, text=True, timeout=30)
 check("saver.sh formstyle with no value: its usage", "usage: optimize/saver.sh formstyle dots|boxes|boxes-letters" in r.stdout + r.stderr, r.stdout[-200:])
-check("docs: SETTINGS.md (its command), the tree (made by the tool), FEATURES.md (the agent's line)", "`optimize/saver.sh formstyle <dots, boxes, boxes-letters>`" in rd(ROOT / "docs/SETTINGS.md")
+check("docs: SETTINGS.md (its command), the tree (made by the tool), FEATURES.md (the agent's line)", "`optimize/saver.sh formstyle <boxes-letters, dots, boxes>`" in rd(ROOT / "docs/SETTINGS.md")
       and "——— شكل آخر المباريات" in rd(ROOT / "docs/SETTINGS-TREE.md") and "**الوكيل:** `optimize/saver.sh formstyle boxes`" in rd(ROOT / "docs/FEATURES.md"))
 check("English: the row and its values (i18n/en/saver.tsv)", all(x in rd(ROOT / "i18n/en/saver.tsv") for x in ("شكل آخر المباريات\tRecent form style", "نقاط\tDots", "مربعات بحروف\tBoxes with letters")))
 tpl = rd(ROOT / "src/template.html")
-check("the page: #formstyle= read (anything else is dots)", "formStyle: (v => ['boxes', 'boxes-letters'].includes(v) ? v : 'dots')(_Q.get('formstyle'))" in tpl)
+check("the page: #formstyle= read (dots and boxes are explicit choices; anything else is the letters)", "formStyle: (v => ['dots', 'boxes', 'boxes-letters'].includes(v) ? v : 'boxes-letters')(_Q.get('formstyle'))" in tpl)
 raise SystemExit(1 if failed else 0)

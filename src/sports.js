@@ -54,6 +54,7 @@ const SPW = {noToday:'لا مباراة لفرقك اليوم', next:'القاد
 .spsec{font-size:.78em;opacity:.8;text-align:start;margin-top:.2em}
 .spbar{height:.28em;border-radius:.14em;background:rgba(255,255,255,.14);margin:.45em 0 .1em;overflow:hidden}.spbar i{display:block;height:100%;background:#E9C46A}
 .splive{color:#FF7A6E;font-weight:700}
+.splive::before{content:"";display:inline-block;width:.5em;height:.5em;border-radius:50%;background:currentColor;margin-inline-end:.35em}
 .week li.spc{display:none}
 html.row .week li.spf{display:none}html.row .week li.spc{display:block;text-align:center}
 .spc b{display:block;font-size:1.2em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

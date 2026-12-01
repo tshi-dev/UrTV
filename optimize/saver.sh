@@ -101,7 +101,7 @@
 #   optimize/saver.sh idle 10                      the TV starts the screensaver after N idle minutes: 1 2 5 10 15 30 (a Google TV: 6 at least, R-474)
 #                                                  (the TV's own timer; left alone unless you run this)
 #   optimize/saver.sh cardstyle glass1             look of the card beside the clock: current dark1 glass1 dark3 glass3 boxes classic
-#   optimize/saver.sh formstyle boxes              «شكل آخر المباريات», a club's last five in the league's table: dots (default) boxes boxes-letters
+#   optimize/saver.sh formstyle boxes              «شكل آخر المباريات», a club's last five in the league's table: boxes-letters (default) dots boxes
 #   optimize/saver.sh cardsize l                   the cards' size: s m (default) l
 #   optimize/saver.sh cardcorner soft              the cards' corners: style (default, each card style's own) sharp soft round
 #   optimize/saver.sh start clean                  4.4 «ابدأ بـ»: how the TV starts: clean (نظيف), full (كامل), couch (كنبة), prayer (مصلّي), sport (رياضة),

@@ -69,7 +69,7 @@ const zl = p => p.evaluate(() => [...document.querySelectorAll('#mp-list ul.mpt 
   check('zones only from the file: a named line above the first place of each (no legend), a bare line closing one, none at the card\'s bottom edge',
     (await zl(p)) === 'h Z:دوري أبطال آسيا للنخبة r r r Z:دوري أبطال آسيا ٢ r Z: r r r r r r r r r r r Z:الهبوط r r r', await zl(p));
   check('the zone labels\' numbers follow the digits (٢, not 2)', (await zl(p)).includes('آسيا ٢'));
-  check('the form: five dots (the default), newest first, a text for TalkBack', JSON.stringify(t[0].form) === JSON.stringify(['fdot w', 'fdot w', 'fdot d', 'fdot l', 'fdot w'])
+  check('the form: five boxes with ف ت خ (the default since 1 Dec), newest first, a text for TalkBack', JSON.stringify(t[0].form) === JSON.stringify(['fbox fbl w', 'fbox fbl w', 'fbox fbl d', 'fbox fbl l', 'fbox fbl w'])
     && t[0].say === 'آخر خمس مباريات: فوز، فوز، تعادل، خسارة، فوز', JSON.stringify([t[0].form, t[0].say]));
   const order = await p.evaluate(() => { const li = document.querySelectorAll('ul.mpt li.tr')[0], pt = li.querySelector('.pt').getBoundingClientRect(), d = [...li.querySelectorAll('.fo i')].map(i => i.getBoundingClientRect());
     return [Math.abs(d[0].right - pt.left), Math.abs(d[4].right - pt.left)]; });
@@ -174,14 +174,14 @@ for (const hash of ['', 'formstyle=boxes', 'formstyle=boxes-letters', 'pagedark=
   check('no script error', !errors.length, errors.join('|'));
   await ctx.close();
 }
-for (const [style, cls, n] of [['boxes', 'fbox w', ''], ['boxes-letters', 'fbox fbl w', 'ف']]) {   // «شكل آخر المباريات»
+for (const [style, cls, n] of [['dots', 'fdot w', ''], ['boxes', 'fbox w', ''], ['boxes-letters', 'fbox fbl w', 'ف']]) {   // «شكل آخر المباريات»
   const { p, ctx } = await open('formstyle=' + style + '&teams=' + ID(0));
   const t = await table(p);
   check(`formstyle=${style}: ${cls}, newest first${n ? ', the letters ف ت خ' : ''}`, t[0].form[0] === cls && t[0].form.length === 5
     && (await p.evaluate(() => document.querySelector('ul.mpt li.tr .fo').textContent)) === (n ? 'ففتخف' : ''), JSON.stringify(t[0].form));
   await ctx.close();
 }
-{ const { p, ctx } = await open('formstyle=pills&teams=' + ID(0)); check('formstyle: anything else is dots', (await table(p))[0].form[0] === 'fdot w'); await ctx.close(); }
+{ const { p, ctx } = await open('formstyle=pills&teams=' + ID(0)); check('formstyle: anything else is the default, the letters', (await table(p))[0].form[0] === 'fbox fbl w'); await ctx.close(); }
 // the sizes and the safe area at 1280x720 and 960x540 in the three styles, and the large font (the whole page ×1.15 as the mockups did)
 for (const [w, h] of [[1920, 1080], [1280, 720], [960, 540]]) for (const style of ['dots', 'boxes', 'boxes-letters']) for (const big of [false, true]) {
   if (big && w === 1920) continue;
