@@ -1,3 +1,18 @@
+TRIGGER player-rc2 (1 Dec, supervisor). Do it NEXT, before hdmi-preview.
+Signed pre-release v0.11.0-rc2 of the Player (same key, versionCode ~1192): https://github.com/tshi-dev/UrTV-Player/releases/download/v0.11.0-rc2/urtv-player-0.11.0-rc2.apk. If it's not there yet, wait for it; check it against the .sha256 next to it. Install it OVER the current Player (`install -r`).
+The fix: one fixed focus path per screen, OK only acts where pressed, the error text hidden behind side menus. Use the public iptv-org sa.m3u list again (add it via the phone page or by typing with the keyboard CLOSED: `adb shell input keyboard text`). Remove it at the end with `pm clear`, as before.
+Walk this D-pad map (RTL: Right = toward the start). Mark each line PASS/FAIL with what actually happened:
+• HOME tab: on «الرئيسية», Down → first card of the first row. Left/Right walk the row; nothing happens at the ends. Up from any first-row card → «الرئيسية» (NEVER «خادم المنزل»). Only OK plays.
+• TAB BAR: Right on «الرئيسية» and Up do nothing. Left walks the tabs (the page follows) and ends on «خادم المنزل». Down there does nothing, and focusing it opens nothing.
+• CHANNELS: tab → Down = search → Down = channel 1 → Down walks. Right from a row → the selected group in the rail. Left from the rail → channel 1 of that group. Up from channel 1 → search → Up → «القنوات» tab.
+• GUIDE: tab → Down = NOW on the first channel; Down/Up = next/previous channel; Left later, Right earlier; Up from the first channel → «الدليل».
+• SETTINGS: tab → Down = the selected section; Up/Down walk the sections; Left → the first row of that section; Right from a row → the selected section; Up at the top → «الإعدادات» tab. Do 20 random Down/Up presses: it must NEVER reach Home or start a channel.
+• HOME SERVER: «إضافة خادم» focused; Up → «الرئيسية» pill; «البث المباشر» only opens on OK.
+• ADD LIST: «من الجوال» focused; Left → «رابط M3U»; Down: name → link → guide link → حفظ; nothing happens sideways; Up from the name field → «رابط M3U».
+• PLAYER: open a failing channel (e.g. a geo-blocked one), press Left (options) and OK (channel list): the error text must be gone behind the panel and come back when it closes. OK opening the channel list must not jump to another channel.
+Plus: light mode once, 720p once, a reboot resume, and 15 minutes of live play (PSS samples).
+Report tester/player-rc/REPORT4.md, then `DONE player-rc2 PASS n FAIL n (...)`.
+
 TRIGGER doctor-1010 (1 Dec, supervisor, owner said go). Do it NEXT, before player-upgrade and hdmi-preview.
 Doctor build 1.0.0.1009 on the doctor-beta channel = the 1010 feature set (after-restart check, install card, setup-wizard tip, data fallbacks, perf block, K1 noise fix). https://github.com/tshi-dev/urtv-doctor/releases/download/doctor-beta/urtv-doctor.apk
 1. Install it over the current Doctor (`adb install -r`). versionCode must be 1009.
