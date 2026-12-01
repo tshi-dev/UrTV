@@ -39,6 +39,7 @@ for mode in light dark; do
   saver --es appearance $mode
   # «كنبة», the owner's screen: the big clock over the skyline, the three side cards (B), a strip of one card (the stocks, one ticker), the dock
   saver --es homelayout couch --es couch on --es clock glass --es home_panel stocks --es sidecards b
+  saver --es appearance $mode   # after «كنبة»: the preset is dark by design, and the owner then switched it to light
   home
   shot home-couch-$mode 2
   key DPAD_RIGHT DPAD_RIGHT
@@ -50,7 +51,8 @@ for mode in light dark; do
   home
   shot home-couch2-$mode 2
   # «كلاسيكي»: the cards beside the clock
-  saver --es homelayout classic --es couch off --es clock plain --es home_panel matches,prayerrow,hourly --es sidecards off
+  saver --es homelayout classic --es couch off --es clock plain --es sidecards off
+  saver --es home_panel matches,prayerrow,hourly --es appearance $mode
   home
   shot home-classic-$mode 2
   key DPAD_UP
@@ -72,6 +74,13 @@ for mode in light dark; do
     key BACK BACK BACK
   done
   saver --es settingsstyle buttons
+  # the owner's TV: an accent of his own and the framed focus, in tvOS (its focused row turned square and brown there)
+  saver --es settingsstyle tvos --es accent amber --es focusstyle frame
+  start sa.urtv.screensaver/.SettingsActivity
+  key DPAD_DOWN DPAD_DOWN
+  shot settings-tvos-$mode-accent 3
+  key BACK BACK
+  saver --es settingsstyle buttons --es accent default --es focusstyle solid
 done
 saver --es appearance dark --es homelayout classic --es home_panel matches,prayerrow,hourly --es sidecards off
 adb logcat -d -s AndroidRuntime:E > "$OUT/crashes.txt"
