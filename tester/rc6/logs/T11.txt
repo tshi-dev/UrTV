@@ -1,0 +1,9 @@
+== T11
+Playing station 8.
+playing=1|source=radio|reciter=|reciter_name=|surah=0|surah_name=|station=8|station_name=ياسر الدوسري|pos=87909|dur=0|sleep=0|adhan=off|voice=1|fajr_voice=10|prayer_sound=fajr:,dhuhr:,asr:,
+Playing station 2.
+playing=1|source=radio|reciter=|reciter_name=|surah=0|surah_name=|station=2|station_name=الشيخ أبو بكر الشاطري|pos=17778|dur=0|sleep=0|adhan=off|voice=1|fajr_voice=10|prayer_sound=fa
+playing=1|source=radio|reciter=|reciter_name=|surah=0|surah_name=|station=2|station_name=الشيخ أبو بكر الشاطري|pos=33794|dur=0|sleep=0|adhan=off|voice=1|fajr_voice=10|prayer_sound=fa
+STOP sent.
+   Muted: true
+   Muted Internally: false

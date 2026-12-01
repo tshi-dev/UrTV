@@ -1,0 +1,19 @@
+﻿== versions
+sa.urtv.home     versionCode=715 minSdk=26 targetSdk=34
+sa.urtv.home Failed to write while dumping service package: Broken pipe
+sa.urtv.screensaver     versionCode=715 minSdk=21 targetSdk=34
+sa.urtv.screensaver Failed to write while dumping service package: Broken pipe
+sa.urtv.extras     versionCode=628 minSdk=26 targetSdk=34
+sa.urtv.rescue     versionCode=715 minSdk=21 targetSdk=34
+sa.urtv.doctor     versionCode=1008 minSdk=21 targetSdk=34
+sa.urtv.doctor Failed to write while dumping service package: Broken pipe
+== T13 rescue
+    versionCode=715 minSdk=21 targetSdk=34
+== T2 resume watching
+
+== T12 mute after home restart
+before:    Muted: true
+before:    Muted Internally: false
+after 60s:    Muted: true
+after 60s:    Muted Internally: false
+

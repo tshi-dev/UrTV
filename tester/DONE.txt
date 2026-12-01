@@ -11,3 +11,4 @@ lobby-remote
 44-tour
 table-recheck
 rc5-full
+rc6-full
