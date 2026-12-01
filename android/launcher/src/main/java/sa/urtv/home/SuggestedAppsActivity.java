@@ -88,7 +88,7 @@ public class SuggestedAppsActivity extends Activity {
         for (SuggestedApps.App a : SuggestedApps.forTv(Build.VERSION.SDK_INT)) {
             // a MIRROR app (UrTV Player) gets a tile only once a release of it is really there: never a tile that cannot install
             if (a.kind == SuggestedApps.Kind.MIRROR && !SuggestedApps.mirrorShown(mirrorAnswer(a), System.currentTimeMillis())) continue;
-            if (a.kind == SuggestedApps.Kind.FLAG && !DoctorOfferStore.listed(this)) continue;   // 4.3.7 «فحص تلفزيونك»: only while urtv-data's flag is on
+            // 4.4 (the owner, 1 Dec): «فحص تلفزيونك» is always in this list (its card on the home's top bar still waits for urtv-data's flag)
             shown.add(a);
         }
         for (int i = 0; i < shown.size(); i += 2) {

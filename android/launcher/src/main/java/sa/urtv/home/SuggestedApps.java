@@ -90,7 +90,7 @@ public final class SuggestedApps {
         PLAYER_APP = p;
     }
 
-    /** 4.3.7 «فحص تلفزيونك» (sa.urtv.doctor): the diagnostic app, listed only while the flag is on (the settings' list: DoctorOfferStore.listed); never a box of the setup, nothing of it is installed by us */
+    /** 4.3.7 «فحص تلفزيونك» (sa.urtv.doctor): the diagnostic app, always listed from 4.4 (the home's top-bar offer is what waits for the flag) (the settings' list: DoctorOfferStore.listed); never a box of the setup, nothing of it is installed by us */
     public static final App DOCTOR_APP = settingsOnly(new App("doctor", DOCTOR, "فحص تلفزيونك", "يفحص تلفزيونك ويقول لك وش فيه، مجاني", Kind.FLAG, null, null, 21, false));
 
     /** at most this many IPTV players are ever suggested */

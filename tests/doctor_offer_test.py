@@ -51,14 +51,14 @@ check("the bar asks the rule with: the kept flag (ContentFile.Kept, off the UI t
 check("«لاحقاً» keeps the build (never again for it); «ثبّته» says Downloader's code and installs nothing",
       "DoctorOfferStore.dismiss(this, BuildConfig.VERSION_CODE)" in main and "doctorCodeShown = true" in main and "PackageInstaller" not in store and "REQUEST_INSTALL" not in store)
 check("the flag is urtv-data's release/doctor.json (its main keeps it as content/doctor.json) through ContentFile (kept copy, a background fetch at most every 6 hours, a bad answer keeps the last good one)",
-      'PATH = "release/doctor.json"' in store and "ContentFile.refresh(" in store and "6 * 3600_000L" in store and "DoctorOfferStore.keep(app, DoctorOfferRule.fromDoc(doctorFlag.value()))" in main and "static boolean listed(Context c) { return !listedCode(c).isEmpty(); }" in store and "ContentFile.read" not in store)   # (the list reads a preference the home's tick keeps: no disk work on a UI thread, regressions/ui_thread_ipc_test)
+      'PATH = "release/doctor.json"' in store and "ContentFile.refresh(" in store and "6 * 3600_000L" in store and "DoctorOfferStore.keep(app, DoctorOfferRule.fromDoc(doctorFlag.value()))" in main and "static boolean listed(Context c) { return true; }" in store and "ContentFile.read" not in store)   # (the list reads a preference the home's tick keeps: no disk work on a UI thread, regressions/ui_thread_ipc_test)
 check("the words: «ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني» (7 words), «ثبّته», «لاحقاً»; each has its English",
       all(w in main for w in ("ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني", "ثبّته", "افتح Downloader واكتب الرمز")) and len("ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني".split()) <= 8
       and all(w in (ROOT / "i18n/en/home.tsv").read_text(encoding="utf-8") for w in ("ثبّته\tInstall it", "ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني\t")))
 sug = (HOME / "SuggestedApps.java").read_text(encoding="utf-8")
 act = (HOME / "SuggestedAppsActivity.java").read_text(encoding="utf-8")
 check("the suggested apps list: «فحص تلفزيونك» is a FLAG entry listed only while the flag is on, and the tile says Downloader's code (nothing installed by us); the package name is the rule's",
-      'DOCTOR = "sa.urtv.doctor"' in sug and DOCTOR_PKG_OK(sug) and "a.kind == SuggestedApps.Kind.FLAG && !DoctorOfferStore.listed(this)" in act and "if (a.kind == SuggestedApps.Kind.FLAG) {" in act
+      'DOCTOR = "sa.urtv.doctor"' in sug and DOCTOR_PKG_OK(sug) and "a.kind == SuggestedApps.Kind.FLAG && !DoctorOfferStore.listed(this)" not in act and 'DEFAULT_CODE = "6932655"' in store and "if (a.kind == SuggestedApps.Kind.FLAG) {" in act
       and "static boolean listed(Context c)" in store)
 check("no permission is added for it: a package visibility entry for sa.urtv.doctor and no uses-permission that names it",
       '<package android:name="sa.urtv.doctor" />' in man and not re.search(r"<uses-permission[^>]*doctor", man))

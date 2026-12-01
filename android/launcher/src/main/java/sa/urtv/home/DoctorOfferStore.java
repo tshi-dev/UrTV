@@ -29,10 +29,12 @@ final class DoctorOfferStore {
     }
 
     /** the Downloader code the suggested apps list shows (empty: the tile is hidden, the flag is off or missing) */
-    static String listedCode(Context c) { return prefs(c).getString("listed_code", ""); }
+    /** the Downloader code for «فحص تلفزيونك»: the flag's (urtv-data) when it is on, else the one the owner gave for 4.4 */
+    static final String DEFAULT_CODE = "6932655";
+    static String listedCode(Context c) { String v = prefs(c).getString("listed_code", ""); return v.isEmpty() ? DEFAULT_CODE : v; }
 
-    /** the suggested apps list shows «فحص تلفزيونك» only while the flag is on with a code (hidden while off or missing) */
-    static boolean listed(Context c) { return !listedCode(c).isEmpty(); }
+    /** 4.4 (the owner, 1 Dec): the suggested apps list always shows «فحص تلفزيونك»; the home's top-bar offer is the one that waits for the flag */
+    static boolean listed(Context c) { return true; }
 
     /** the build «لاحقاً» was pressed for, 0 when never */
     static long dismissed(Context c) { return prefs(c).getLong("dismissed_build", 0); }
