@@ -1,3 +1,13 @@
+TRIGGER doctor-1010 (1 Dec, supervisor, owner said go). Do it NEXT, before player-upgrade and hdmi-preview.
+Doctor build 1.0.0.1009 on the doctor-beta channel = the 1010 feature set (after-restart check, install card, setup-wizard tip, data fallbacks, perf block, K1 noise fix). https://github.com/tshi-dev/urtv-doctor/releases/download/doctor-beta/urtv-doctor.apk
+1. Install it over the current Doctor (`adb install -r`). versionCode must be 1009.
+2. Run a full interactive scan with the screen AWAKE, and SEND it this time (we want a real row). On the consent screen, check that the new line «ونشيك مرتين بعد أول إعادة تشغيل» shows and is on. Note the code D-xxxx.
+3. Shots: the consent screen, the results, the K1 key step where you press nothing (it must say «تخطّينا», not a failure), and the privacy screen with the new line. Save them to tester/doctor-1010/.
+4. Reboot the TV. After it's up, wait 12 minutes with the network on. Then check logcat for the Doctor's AfterBoot/AfterJob lines, and whether a send happened (HTTP result).
+5. Ask me (BLOCKED doctor-1010 «sheet?») ONLY if the owner hasn't pasted the new server yet: the after-restart sends need it. Otherwise note what the log says.
+6. Restore: idle 45000, density reset, muted; leave the new Doctor installed.
+Report tester/doctor-1010/REPORT.md, then `DONE doctor-1010 PASS n FAIL n (code D-xxxx)`.
+
 CANCEL doctor-reports (1 Dec, supervisor): the owner pasted the sheet to me himself. Skip it; if you already started, stop and don't push anything about it.
 
 TRIGGER doctor-reports (1 Dec, supervisor, from the owner). Do it NOW, before the next step of your round. PC only, about 10 minutes.
