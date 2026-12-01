@@ -43,7 +43,11 @@ CHANGELOG وملفات المراجعة، قائمة «أخطاء معروفة»
 
 ## The regressions gate
 
-`python3 tests/regressions/run.py --no-browser` on this branch: see «Gate result» at the end.
+- **Local, on the head** (`python3 tests/regressions/run.py --no-browser`):
+  - 293 of 294 files passed in 1404 s.
+  - The one failure, `tests/check.py`, needs the private font files, which are in CI only.
+- **New tests, run on their own:** `dua_usb_pick_test`, `old_fixes_44_test`, `regressions_index_test` and `privacy_test` all pass. Each new check was also run with its fix reverted, and failed as it should.
+- **CI:** «Checks» (the full `tests/run.sh`, with the regressions group and `check.py`) on `2327eafc` passed: https://github.com/tshi-dev/UrTV/actions/runs/46545005013
 
 ## 1. GitHub issues and X reports (rechecked on the head)
 
