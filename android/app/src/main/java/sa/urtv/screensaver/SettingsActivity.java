@@ -75,6 +75,35 @@ public class SettingsActivity extends Activity {
         }, 700);
     }
 
+    private final java.util.Set<String> clipsSaid = new java.util.HashSet<>();
+
+    /**
+     * a debug build, LAYOUT.md §3 (a user on 4.4 beta: «الخط كبير يضيع جزء من النص في المستطيل»): every shown TextView whose words are cut («…», more lines than
+     * it may show, taller than its box) is logged as "clip <class>:<why> l t r b" (tag UrTVLayout), once
+     */
+    private void probeClips() {
+        java.util.ArrayDeque<View> q = new java.util.ArrayDeque<>();
+        q.add(getWindow().getDecorView());
+        while (!q.isEmpty()) {
+            View v = q.poll();
+            if (v.getVisibility() != View.VISIBLE || v.getAlpha() == 0f) continue;
+            if (v instanceof android.view.ViewGroup) { android.view.ViewGroup g = (android.view.ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) q.add(g.getChildAt(i)); continue; }
+            if (!(v instanceof TextView) || !v.isShown() || v.getWidth() == 0 || v.getHeight() == 0) continue;
+            TextView t = (TextView) v;
+            android.text.Layout l = t.getLayout();
+            if (l == null || t.getText().length() == 0) continue;
+            String why = null;
+            for (int i = 0; i < l.getLineCount() && why == null; i++) if (l.getEllipsisCount(i) > 0) why = "ellipsis";
+            if (why == null && t.getMaxLines() > 0 && t.getMaxLines() < Integer.MAX_VALUE && l.getLineCount() > t.getMaxLines()) why = "lines";
+            if (why == null && l.getHeight() + t.getCompoundPaddingTop() + t.getCompoundPaddingBottom() > t.getHeight() + 2) why = "height";
+            if (why == null) continue;
+            int[] a = new int[2];
+            v.getLocationInWindow(a);
+            String line = "clip TextView:" + why + " " + a[0] + " " + a[1] + " " + (a[0] + v.getWidth()) + " " + (a[1] + v.getHeight());
+            if (clipsSaid.add(line)) android.util.Log.i("UrTVLayout", line);
+        }
+    }
+
     static final class UpDownScroll extends ScrollView {
         UpDownScroll(android.content.Context c) { super(c); }
         @Override public void scrollTo(int x, int y) { super.scrollTo(0, y); }
@@ -148,6 +177,7 @@ public class SettingsActivity extends Activity {
         scroll.setVerticalFadingEdgeEnabled(true);
         scroll.setFadingEdgeLength(dp(56));
         if (BuildConfig.DEBUG) scroll.getViewTreeObserver().addOnGlobalFocusChangeListener(this::probeFocus);
+        if (BuildConfig.DEBUG) scroll.getViewTreeObserver().addOnGlobalLayoutListener(this::probeClips);
         FrameLayout frame = new FrameLayout(this);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);

@@ -50,6 +50,8 @@ def parse(path):
                     focus.append((p[1], [int(x) for x in p[2:6]], [int(x) for x in p[7:11]]))
                 elif p[0] == "row":
                     rows.append((p[1] == "1", float(p[2])))
+                elif p[0] == "clip" and len(p) >= 6:
+                    blocks.setdefault("_clips", []).append((p[1], [int(x) for x in p[2:6]]))
                 elif p[0] == "clock":
                     blocks["_clock"] = float(p[1])
                 elif p[0] == "tile":
@@ -107,6 +109,14 @@ def check(name, blocks, focus, rows):
         ok = gap >= 12
         bad += not ok
         out.append(f"  {'ok ' if ok else 'BAD'} the date's stack ends {gap} px above the big clock's digits (12 at least)")
+    clips = blocks.pop("_clips", [])
+    seen = set()
+    for what, r in clips:
+        if r[2] <= 0 or r[0] >= 1920 or r[3] <= 0 or r[1] >= 1080 or (what, tuple(r)) in seen:   # off the screen: not shown
+            continue
+        seen.add((what, tuple(r)))
+        bad += 1
+        out.append(f"  BAD words cut ({what}) at {r} (LAYOUT.md §3: boxes grow, words are never cut)")
     clock = blocks.pop("_clock", None)
     if clock is not None and name.startswith("home-"):   # the home's line only (one can land while the settings open over it)
         ok = clock >= 3

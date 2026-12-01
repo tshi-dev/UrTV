@@ -789,6 +789,7 @@ public class MainActivity extends Activity {
 
     /** a debug build: the home's blocks for the layout check (LayoutProbe logs only what changed) */
     private void probeLayout() {
+        LayoutProbe.clipped(getWindow().getDecorView());   // LAYOUT.md §3: no word cut at the TV's large font
         if (pillBar != null && pillBar.isShown() && pillBar.getWidth() > 0) {
             android.graphics.Rect r = LayoutProbe.drawn(pillBar);
             int o = dp(4);   // the panel is drawn 4 dp round the buttons (PillBar.dispatchDraw)

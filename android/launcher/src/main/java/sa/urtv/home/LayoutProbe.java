@@ -97,6 +97,38 @@ final class LayoutProbe {
 
     private static double lin(int v) { double c = v / 255.0; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
 
+    /**
+     * LAYOUT.md §3 (a user on 4.4 beta: «الخط كبير يضيع جزء من النص في المستطيل»): every word on the screen is whole at the TV's large font. A shown
+     * TextView whose text is cut is logged as "clip <class> l t r b": ended with «…» (getEllipsisCount), more lines than it may show, or taller than its box.
+     */
+    static void clipped(View root) {
+        if (!BuildConfig.DEBUG || root == null) return;
+        java.util.ArrayDeque<View> q = new java.util.ArrayDeque<>();
+        q.add(root);
+        while (!q.isEmpty()) {
+            View v = q.poll();
+            if (v.getVisibility() != View.VISIBLE || v.getAlpha() == 0f) continue;
+            if (v instanceof android.view.ViewGroup) { android.view.ViewGroup g = (android.view.ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) q.add(g.getChildAt(i)); continue; }
+            if (!(v instanceof android.widget.TextView) || !v.isShown() || v.getWidth() == 0 || v.getHeight() == 0) continue;
+            String why = clipOf((android.widget.TextView) v);
+            if (why == null) continue;
+            Rect r = drawn(v);
+            String line = "clip " + v.getClass().getSimpleName() + ":" + why + " " + r.left + " " + r.top + " " + r.right + " " + r.bottom;
+            if (line.equals(said.put("clip" + r.left + "," + r.top, line))) continue;
+            android.util.Log.i(TAG, line);
+        }
+    }
+
+    /** why a TextView's text is cut, or null when it is whole */
+    static String clipOf(android.widget.TextView t) {
+        android.text.Layout l = t.getLayout();
+        if (l == null || t.getText().length() == 0) return null;
+        for (int i = 0; i < l.getLineCount(); i++) if (l.getEllipsisCount(i) > 0) return "ellipsis";
+        if (t.getMaxLines() > 0 && t.getMaxLines() < Integer.MAX_VALUE && l.getLineCount() > t.getMaxLines()) return "lines";
+        if (l.getHeight() + t.getCompoundPaddingTop() + t.getCompoundPaddingBottom() > t.getHeight() + 2) return "height";
+        return null;
+    }
+
     /** a view's drawn rect (its scale about its pivot and its translation counted) in the window */
     static Rect drawn(View v) {
         int[] at = new int[2];

@@ -97,6 +97,29 @@ key DPAD_DOWN DPAD_DOWN
 shot settings-owner-graphite-light-tvos 3
 key BACK BACK
 saver --es look glass --es settingsstyle buttons
+# the TV's large font (a user on 4.4 beta: «الخط كبير يضيع جزء من النص في المستطيل»): 1.3, both modes, the home and every settings style; no word cut
+adb shell settings put system font_scale 1.3
+for mode in light dark; do
+  saver --es appearance dark --es homelayout couch --es couch on --es clock glass --es home_panel stocks --es sidecards b
+  saver --es appearance $mode
+  home
+  shot font13-home-couch-$mode 2
+  saver --es homelayout classic --es couch off --es clock plain --es sidecards off
+  saver --es home_panel matches,prayerrow,hourly --es appearance $mode
+  home
+  shot font13-home-classic-$mode 2
+  for st in buttons couch tvos; do
+    saver --es settingsstyle $st
+    adb logcat -c
+    start sa.urtv.screensaver/.SettingsActivity
+    shot font13-settings-$st-$mode 3
+    key DPAD_DOWN DPAD_DOWN
+    shot font13-settings-$st-$mode-row3 1.5
+    key BACK BACK BACK
+  done
+done
+adb shell settings put system font_scale 1.0
+saver --es settingsstyle buttons
 saver --es appearance dark --es homelayout classic --es home_panel matches,prayerrow,hourly --es sidecards off
 adb logcat -d -s AndroidRuntime:E > "$OUT/crashes.txt"
 ls "$OUT"
