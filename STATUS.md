@@ -1,7 +1,7 @@
 # UrTV status
 
 One page with the state of everything. Every session reads it first and updates it when its work changes.
-Last update: 1 Dec 2026 08:15 UTC, the supervisor.
+Last update: 1 Dec 2026 11:05 UTC, the supervisor.
 
 ## Sessions (three only)
 | Session | Job |
@@ -20,12 +20,15 @@ For other work (games, sports, doctor, player), open a new session for the task 
 | Item | State |
 |---|---|
 | 4.3.7 | LIVE: v4.3.695, apk-latest 3.695, master 1b14eba7 |
-| 4.4 rc6 | next = **59cde8fe**, apk-next 3.714. Tester rc5-full on 3.712: 87 PASS auto, 5 FAIL (doctor tile below the fold, light mode gaps, near-black pages, jank 22.4). Tester now on rc6-full (26 old-issue checks, doctor recheck) |
-| 4.4 rc7 | Release branch is now **work/44-rc7 ab77a225** (b6cc3c64 + reviewer record, review_gate PASS). Fixes: doctor first tile R-527, slate pages R-528/529, games + settings follow light R-530. Ram tier NOT changed (LOW is visible; F141); jank stays red, goes in the release note. Rescue stays soft dark in light mode (4.4.1). Next: old-issues port (R-531+) + 5 small fixes |
-| DEAD branches | work/44-beta4 8c630647, work/44-review b22c83a3: hold AI-trailer commit 30e03248. Never merge |
+| 4.4 rc6 | Tester rc6-full on 3.715: auto 87 PASS; FAIL T4 jank 23.5 (release note), T13 rescue (fixed rc7), T14 density (the TV); old issues 8 PASS, 15 not run |
+| 4.4 rc7 | **next = 23ebb24c** (work/44-rc7), Checks #876 green, reviewer PASS with full suite (work/44-review-rc7f). Adds: doctor first tile, slate pages, games+settings follow light, old-issues port R-531..546 (rescue update, «إلى», F111, F113, Hijri tabular via ZoneFix), F157, sigpipe. Tester rc7-full ACKed, waiting for apk-next > 3.715. Then player-full |
+| DEAD branches | work/44-beta4 8c630647, work/44-review b22c83a3 (AI-trailer 30e03248); work/44-rc7-final 841a8b32. Never merge |
 | 4.4 final | **Wed 2 Dec**, only after the owner says OK |
 | Tester on 3.700 | 44-rc2-rest done: PASS 6-min floor, icons, settings at 720p, games' first row. 4 findings go to rc4 (release session): the league table's data, games lobby «نلعب بالريموت», cards over «كل التطبيقات», orange ring on «المباريات». Density 640 = the TV/OS, 4.4.1 |
 | League tables' data (4.4) | `sports/<id>.json` is written only by the release's own generator; master has none, so the TV shows 5 rows. **Owner's decision** (a) dispatch League fixtures from beta 4 now, or (b) after Wed's merge. Step (b) is in docs/dev/RELEASE.md |
+
+## Owner's tour page
+https://claude.ai/artifact/Mwz53eZC7a9c8cgHQsPAgS (published 10:30 UTC; add rc7 shots of light settings and doctor first tile after rc7-full)
 
 ## Owner decisions (1 Dec)
 - Small fixes: no OK needed. Anything that reaches users: OK needed.
