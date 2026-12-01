@@ -167,7 +167,9 @@ public class StartActivity extends Activity {
                 if (isFinishing()) return;
                 if (Boolean.TRUE.equals(set)) {
                     prefs.applyStart("kids");
-                    startActivity(new Intent(this, SettingsActivity.class).putExtra("screen", SettingsHub.FAMILY).putExtra("hubAt", SettingsHub.FAMILY).putExtra("want", "الرقابة الأبوية"));
+                    // review F153: the family screen asks the PIN and turns kids mode on (the tile says «والباقي مقفول»)
+                    try { startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.ParentalActivity").putExtra("start_kids", true)); }
+                    catch (RuntimeException e) { startActivity(new Intent(this, SettingsActivity.class).putExtra("screen", SettingsHub.FAMILY).putExtra("hubAt", SettingsHub.FAMILY).putExtra("want", "الرقابة الأبوية")); }
                     finish();
                     return;
                 }

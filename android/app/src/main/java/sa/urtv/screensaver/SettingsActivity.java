@@ -2573,9 +2573,11 @@ public class SettingsActivity extends Activity {
     }
 
     /** review F141: the processor and the memory are read off the UI thread (a sysfs file), the question comes back on it */
+    private static boolean liteChecked;
     private void liteSuggestSoon() {
         final String lite = prefs.lite();
-        if (!"auto".equals(lite) || prefs.liteAsked()) return;
+        if (!"auto".equals(lite) || prefs.liteAsked() || liteChecked) return;   // review F154: read once per process, not at every resume of a TV that is not weak
+        liteChecked = true;
         final android.content.Context app = getApplicationContext();
         new Thread(() -> {
             boolean weak = CpuClass.weak(Runtime.getRuntime().availableProcessors(), CpuClass.maxKhz());

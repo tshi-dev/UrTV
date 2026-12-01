@@ -35,7 +35,7 @@ with tempfile.TemporaryDirectory() as tmp:
     r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(APP / "Parts.java"), str(Path(tmp, "LockedRun.java"))], capture_output=True, text=True)
     out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.screensaver.LockedRun"], capture_output=True, text=True).stdout.splitlines() if r.returncode == 0 else []
 check("Parts.withLocked compiles", r.returncode == 0, r.stderr[-600:])
-check("part off: the adhan's row is kept (not dropped) and marked locked, the others are not", out[:1] == ["n=2 first=true second=false label=الأذان section=pray"], out)
+check("part off: the adhan's row is kept (not dropped), marked locked and put LAST (review F154: it never pushes a reachable row out of the search's 12), the others are not", out[:1] == ["n=2 first=false second=true label=مباريات اليوم section=content"], out)
 check("part on: no row is marked", out[1:2] == ["on=2 falsefalse"], out)
 check("the plain filter stays (the rows of a part that is off, taken out)", out[2:3] == ["visible=1"], out)
 check("the line says the part is locked and to turn it on", 'static final String LOCKED = "الجزء مقفل، فعّله";' in parts)

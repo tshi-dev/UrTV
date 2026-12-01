@@ -24,7 +24,7 @@ check("Prefs: the three values with their labels, boxes-letters the default (an 
       'FORM_STYLES = {{"dots", "نقاط"}, {"boxes", "مربعات"}, {"boxes-letters", "مربعات بحروف"}}' in prefs
       and 'String v = sp.getString("formStyle", "boxes-letters"); for (String[] f : FORM_STYLES) if (f[0].equals(v)) return v; return "boxes-letters";' in prefs)
 check("the row's label for an unset value is the letters' («مربعات بحروف»), not the dots'", 'if (f[0].equals(v)) return f[1]; return FORM_STYLES[2][1];' in prefs)
-check("the page is told #formstyle= whenever it is not the default, so an explicit dots still reaches it", '("boxes-letters".equals(formStyle()) ? "" : "&formstyle=" + formStyle())' in prefs)
+check("the page is ALWAYS told #formstyle= (review F151: an older screensaver app omitted «dots», so a page with no value reads «dots», and the new app says the letters itself)", '+ "&formstyle=" + formStyle()' in prefs)
 i, j, k = act.find('row("الدوريات كاملة"'), act.find('row("شكل آخر المباريات"'), act.find('row("رياضات أخرى"')
 check("the row: right after «الدوريات كاملة», before «رياضات أخرى», a choice list", 0 < i < j < k and 'pickChoice("شكل آخر المباريات", Prefs.FORM_STYLES' in act, (i, j, k))
 for name, pat in (("ROWS", r'static final String\[\]\[\] ROWS = \{'), ("ORDER", r'static final String\[\]\[\] ORDER = \{'),   # 4.4 beta 4: one tree, so no *_432 tables
@@ -46,5 +46,5 @@ check("docs: SETTINGS.md (its command), the tree (made by the tool), FEATURES.md
       and "——— شكل آخر المباريات" in rd(ROOT / "docs/SETTINGS-TREE.md") and "**الوكيل:** `optimize/saver.sh formstyle boxes`" in rd(ROOT / "docs/FEATURES.md"))
 check("English: the row and its values (i18n/en/saver.tsv)", all(x in rd(ROOT / "i18n/en/saver.tsv") for x in ("شكل آخر المباريات\tRecent form style", "نقاط\tDots", "مربعات بحروف\tBoxes with letters")))
 tpl = rd(ROOT / "src/template.html")
-check("the page: #formstyle= read (dots and boxes are explicit choices; anything else is the letters)", "formStyle: (v => ['dots', 'boxes', 'boxes-letters'].includes(v) ? v : 'boxes-letters')(_Q.get('formstyle'))" in tpl)
+check("the page: #formstyle= read (a missing or unknown value reads «dots», as the older screensaver apps meant it; the new app always says its own)", "formStyle: (v => ['dots', 'boxes', 'boxes-letters'].includes(v) ? v : 'dots')(_Q.get('formstyle'))" in tpl)
 raise SystemExit(1 if failed else 0)

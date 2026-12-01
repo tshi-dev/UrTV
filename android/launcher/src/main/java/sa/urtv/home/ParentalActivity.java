@@ -97,6 +97,11 @@ public class ParentalActivity extends Activity {
         verified = true;
         screen.setVisibility(View.VISIBLE);
         render(0, 0);
+        // review F153: «للصغار» of «ابدأ بـ» comes here with the PIN just asked: kids mode goes on, as the tile promises (once; the same checks as its own switch)
+        if (getIntent().getBooleanExtra("start_kids", false)) {
+            getIntent().removeExtra("start_kids");
+            if (!Parental.state(this).kids) kids();
+        }
     }
 
     // ---------------------------------------------------------------- list

@@ -46,7 +46,7 @@ async function open(hash, files) {
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
   await p.clock.setFixedTime(NOW);
-  await p.goto('file://' + path.join(ROOT, 'dist/tv.html') + '#gap=0&matchpage=1&' + hash);
+  await p.goto('file://' + path.join(ROOT, 'dist/tv.html') + '#gap=0&matchpage=1&' + (/formstyle=/.test(hash) ? '' : 'formstyle=boxes-letters&') + hash);   // the new screensaver app always sends #formstyle= (review F151): a page with none reads dots, so these pages say the default the app would
   await p.waitForTimeout(1200);
   return { p, ctx, errors, asked };
 }

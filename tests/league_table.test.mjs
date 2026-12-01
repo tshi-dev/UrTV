@@ -44,7 +44,7 @@ async function open(hash, { live = false, size = [1920, 1080], files = {}, page 
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
   await p.clock.setFixedTime(NOW);
-  await p.goto('file://' + path.join(ROOT, page) + '#gap=0&matchpage=1&' + hash);
+  await p.goto('file://' + path.join(ROOT, page) + '#gap=0&matchpage=1&' + (/formstyle=/.test(hash) ? '' : 'formstyle=boxes-letters&') + hash);   // the new screensaver app always sends #formstyle= (review F151): a page with none reads dots, so these pages say the default the app would
   await p.waitForTimeout(900);
   if (live) await p.evaluate(ev => { const n = 'Saudi-Arabian Pro League'; LEAGUE_DATA[n] = { updated: new Date().toISOString(), events: [ev] }; if (!CONFIG.leagues.includes(n)) CONFIG.leagues.push(n); MATCH_REV++; }, LIVE);
   await p.evaluate(() => mpGo({ k: 'league', id: '4668' }));
@@ -181,7 +181,7 @@ for (const [style, cls, n] of [['dots', 'fdot w', ''], ['boxes', 'fbox w', ''], 
     && (await p.evaluate(() => document.querySelector('ul.mpt li.tr .fo').textContent)) === (n ? 'ففتخف' : ''), JSON.stringify(t[0].form));
   await ctx.close();
 }
-{ const { p, ctx } = await open('formstyle=pills&teams=' + ID(0)); check('formstyle: anything else is the default, the letters', (await table(p))[0].form[0] === 'fbox fbl w'); await ctx.close(); }
+{ const { p, ctx } = await open('formstyle=pills&teams=' + ID(0)); check('formstyle: anything else reads «dots» (an older screensaver app never sent it for dots; the new app always sends its own)', (await table(p))[0].form[0] === 'fdot w'); await ctx.close(); }
 // the sizes and the safe area at 1280x720 and 960x540 in the three styles, and the large font (the whole page ×1.15 as the mockups did)
 for (const [w, h] of [[1920, 1080], [1280, 720], [960, 540]]) for (const style of ['dots', 'boxes', 'boxes-letters']) for (const big of [false, true]) {
   if (big && w === 1920) continue;

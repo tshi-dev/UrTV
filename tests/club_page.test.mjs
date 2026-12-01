@@ -43,7 +43,7 @@ async function open(files, size = [1920, 1080], page = 'dist/tv.html', hash = ''
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
   await p.clock.setFixedTime(NOW);
-  await p.goto('file://' + path.join(ROOT, page) + '#gap=0&matchpage=1&teams=' + ID(1) + hash);
+  await p.goto('file://' + path.join(ROOT, page) + '#gap=0&matchpage=1&teams=' + ID(1) + (/formstyle=/.test(hash) ? '' : '&formstyle=boxes-letters') + hash);   // the new screensaver app always sends #formstyle= (review F151): a page with none reads dots, so these pages say the default the app would
   await p.waitForTimeout(900);
   await p.waitForFunction(() => typeof SPORTS !== 'undefined' && SPORTS && SPORTS.hon, null, { timeout: 8000 }).catch(() => {});
   await p.evaluate(id => mpGo({ k: 'club', id }), ID(1));

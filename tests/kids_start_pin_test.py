@@ -26,9 +26,12 @@ check("no start is applied for «kids» outside kidsStart()", start.count('apply
 ks = start[start.index("private void kidsStart()"):].split("\n    }\n", 1)[0]
 check("kidsStart(): asks the launcher on a thread (a query blocks), applies only on a true answer, then opens the family settings for the locks",
       "new Thread(" in ks and "NowPlayingBridge.pinAsk(app)" in ks and "Boolean.TRUE.equals(set)" in ks
-      and ks.index("Boolean.TRUE.equals(set)") < ks.index('prefs.applyStart("kids")') < ks.index("SettingsHub.FAMILY"), ks)
+      and ks.index("Boolean.TRUE.equals(set)") < ks.index('prefs.applyStart("kids")') < ks.index('putExtra("start_kids", true)'), ks)
+check("with a PIN: the family screen of the launcher gets «start_kids» (it asks the PIN, then kids mode goes on: review F153), the screensaver's family settings only if it is missing",
+      'setClassName("sa.urtv.home", "sa.urtv.home.ParentalActivity").putExtra("start_kids", true)' in ks and ks.index('putExtra("start_kids", true)') < ks.index("SettingsHub.FAMILY")
+      and 'getIntent().getBooleanExtra("start_kids", false)' in read(ROOT / "android/launcher/src/main/java/sa/urtv/home/ParentalActivity.java") and "if (!Parental.state(this).kids) kids();" in read(ROOT / "android/launcher/src/main/java/sa/urtv/home/ParentalActivity.java"))
 check("no PIN (or no answer): nothing is applied, the screen stays, a line says why and the launcher's PIN page opens",
-      ks.index('prefs.applyStart("kids")') < ks.index("return;", ks.index('prefs.applyStart("kids")')) < ks.index("Toast.makeText") < ks.index("sa.urtv.home.ParentalActivity")
+      ks.index('prefs.applyStart("kids")') < ks.index("return;", ks.index('prefs.applyStart("kids")')) < ks.index("Toast.makeText") < ks.rindex("sa.urtv.home.ParentalActivity")
       and "finish()" not in ks[ks.index("return;", ks.index('prefs.applyStart("kids")')):], ks)
 check("the line is translated (Words, saver.tsv)", 'S.n("للصغار يحتاج رمزًا: حط الرمز، ثم اختر «للصغار» مرة ثانية")' in read(APP / "Words.java")
       and "للصغار يحتاج رمزًا: حط الرمز، ثم اختر «للصغار» مرة ثانية\t" in read(ROOT / "i18n/en/saver.tsv"))

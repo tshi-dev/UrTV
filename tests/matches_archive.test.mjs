@@ -73,7 +73,7 @@ async function open(hash, { archive = ARCHIVE, host = false } = {}) {
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
   await p.clock.setFixedTime(NOW);
-  await p.goto('file://' + path.join(ROOT, 'dist/tv.html') + '#city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&' + hash + '&gap=0');
+  await p.goto('file://' + path.join(ROOT, 'dist/tv.html') + '#city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&' + (/formstyle=/.test(hash) ? '' : 'formstyle=boxes-letters&') + hash + '&gap=0');   // the new screensaver app always sends #formstyle= (review F151): a page with none reads dots, so these pages say the default the app would
   await p.waitForTimeout(1200);
   return { p, ctx, errors, asked };
 }

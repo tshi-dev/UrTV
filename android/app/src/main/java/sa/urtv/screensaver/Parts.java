@@ -117,7 +117,9 @@ final class Parts {
      */
     static java.util.List<String[]> withLocked(java.util.List<String[]> found, String partsOff) {
         java.util.List<String[]> out = new java.util.ArrayList<>();
-        for (String[] r : found) out.add(hidesRow(partsOff, r[0]) ? new String[] {r[0], r[1], "locked"} : r);
+        java.util.List<String[]> lockedRows = new java.util.ArrayList<>();
+        for (String[] r : found) { if (hidesRow(partsOff, r[0])) lockedRows.add(new String[] {r[0], r[1], "locked"}); else out.add(r); }
+        out.addAll(lockedRows);   // review F154: the locked rows last, so they never push a reachable row out of the 12-row search cap
         return out;
     }
 
