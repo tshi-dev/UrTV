@@ -1,0 +1,41 @@
+12-01 21:13:07.571  3383  3383 I UrTVLayout: block pills 122 64 614 140
+12-01 21:13:07.731  3383  3383 I UrTVLayout: block pills 122 64 314 140
+12-01 21:13:08.262  3383  3383 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 21:13:11.257  3383  3383 I UrTVLayout: clock 4.22 0.773 0.145
+12-01 21:13:11.344  3383  3383 I UrTVLayout: block pills 122 64 614 140
+12-01 21:13:11.344  3383  3383 I UrTVLayout: block dock 122 818 1798 986
+12-01 21:13:11.344  3383  3383 I UrTVLayout: block digits 601 266 1319 542
+12-01 21:13:11.344  3383  3383 I UrTVLayout: block datestack 684 192 1236 287
+12-01 21:13:11.344  3383  3383 I UrTVLayout: block greeting 1238 72 1798 427
+12-01 21:13:11.608  3383  3383 I UrTVLayout: block pills 122 64 314 140
+12-01 21:13:11.608  3383  3383 I UrTVLayout: block datestack 684 147 1236 242
+12-01 21:13:12.306  3383  3383 I UrTVLayout: focus TextView 422 72 574 133 in 322 68 887 137
+12-01 21:13:12.485  3383  3383 I UrTVLayout: block cards:row 1258 660 1798 782
+12-01 21:13:12.587  3383  3383 I chromium: [INFO:CONSOLE(3356)] "UrTVRects {"id":"row","dpr":2,"cards":[[568,43,838,104]]}", source: file:///android_asset/web/tv.html (3356)
+12-01 21:13:12.588  3383  3383 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad row#0 24 25", source: file:///android_asset/web/tv.html (3357)
+12-01 21:13:13.707  3383  3383 I UrTVLayout: tile 0 art
+12-01 21:13:13.707  3383  3383 I UrTVLayout: tile 1 art
+12-01 21:13:13.708  3383  3383 I UrTVLayout: tile 2 art
+12-01 21:13:13.708  3383  3383 I UrTVLayout: tile 3 art
+12-01 21:13:13.708  3383  3383 I UrTVLayout: tile 4 art
+12-01 21:13:13.962  3383  3383 I UrTVLayout: block cards:row 1400 660 1798 782
+12-01 21:13:14.199  3383  3383 I chromium: [INFO:CONSOLE(3356)] "UrTVRects {"id":"row","dpr":2,"cards":[[426,43,625,104]]}", source: file:///android_asset/web/tv.html (3356)
+12-01 21:13:14.199  3383  3383 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad row#0 24 25", source: file:///android_asset/web/tv.html (3357)
+12-01 21:13:14.199  3383  3383 I chromium: [INFO:CONSOLE(3356)] "UrTVRects {"id":"side","dpr":2,"cards":[[0,6.5,199,108.5],[0,120.5,199,217],[0,229,199,313]]}", source: file:///android_asset/web/tv.html (3356)
+12-01 21:13:14.199  3383  3383 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad side#0 24 26", source: file:///android_asset/web/tv.html (3357)
+12-01 21:13:14.199  3383  3383 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad side#1 24 24", source: file:///android_asset/web/tv.html (3357)
+12-01 21:13:14.199  3383  3383 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad side#2 24 26", source: file:///android_asset/web/tv.html (3357)
+12-01 21:13:14.209  3383  3383 I chromium: [INFO:CONSOLE(3356)] "UrTVRects {"id":"side","dpr":2,"cards":[[0,7.5,199,108.5],[0,120.5,199,217],[0,229,199,313]]}", source: file:///android_asset/web/tv.html (3356)
+12-01 21:13:14.209  3383  3383 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad side#0 24 25", source: file:///android_asset/web/tv.html (3357)
+12-01 21:13:14.209  3383  3383 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad side#1 24 24", source: file:///android_asset/web/tv.html (3357)
+12-01 21:13:14.209  3383  3383 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad side#2 24 25", source: file:///android_asset/web/tv.html (3357)
+12-01 21:13:14.395  3383  3383 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 21:13:15.154  3383  3383 I UrTVLayout: clock 4.22 0.773 0.145
+12-01 21:13:16.970  3383  3383 I UrTVLayout: block pills 122 64 614 140
+12-01 21:13:17.147  3383  3383 I UrTVLayout: block pills 122 64 314 140
+12-01 21:13:17.661  3383  3383 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 21:13:22.515  3383  3383 I UrTVLayout: block pills 122 64 614 140
+12-01 21:13:22.769  3383  3383 I UrTVLayout: clock 4.22 0.773 0.145
+12-01 21:13:22.782  3383  3383 I UrTVLayout: block pills 122 64 314 140
+12-01 21:13:23.046  3383  3383 I UrTVLayout: block pills 122 64 614 140
+12-01 21:13:23.214  3383  3383 I UrTVLayout: block pills 122 64 314 140
