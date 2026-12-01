@@ -1,0 +1,6 @@
+﻿ch1  10s-vs-15s=6.7   15s-vs-29s=9.5
+ch2  10s-vs-15s=0   15s-vs-29s=0
+ch3  10s-vs-15s=160.2   15s-vs-29s=138.3
+ch4  10s-vs-15s=105.5   15s-vs-29s=108.9
+ch5  10s-vs-15s=196   15s-vs-29s=128.5
+ch1 vs ch2 (a frames)=652  ch2 vs ch3=328.3

@@ -1,0 +1,45 @@
+reboot start 19:08:26
+ 19:19:20 up 4 min,  0 users,  load average: 16.99, 11.01, 4.78
+Physical density: 320
+Override density: 640
+0
+   Muted: true
+   Muted Internally: false
+resume check shot y1 done 19:19:49
+soak start 19:19:50
+-- min 0 19:19:50
+           TOTAL PSS:    92722            TOTAL RSS:   205164       TOTAL SWAP PSS:       66
+    topResumedActivity=ActivityRecord{181ebfc u0 com.urtv.player.debug/com.urtv.player.MainActivity t12755}
+   Muted: true
+0
+-- min 5 19:24:56
+           TOTAL PSS:   117179            TOTAL RSS:   232084       TOTAL SWAP PSS:       45
+    topResumedActivity=ActivityRecord{181ebfc u0 com.urtv.player.debug/com.urtv.player.MainActivity t12755}
+   Muted: true
+0
+-- min 10 19:30:03
+           TOTAL PSS:   121705            TOTAL RSS:   236780       TOTAL SWAP PSS:       56
+    topResumedActivity=ActivityRecord{181ebfc u0 com.urtv.player.debug/com.urtv.player.MainActivity t12755}
+   Muted: true
+0
+-- min 15 19:35:06
+           TOTAL PSS:   131164            TOTAL RSS:   246492       TOTAL SWAP PSS:       56
+    topResumedActivity=ActivityRecord{181ebfc u0 com.urtv.player.debug/com.urtv.player.MainActivity t12755}
+   Muted: true
+0
+-- min 20 19:40:12
+           TOTAL PSS:   125360            TOTAL RSS:   240688       TOTAL SWAP PSS:       56
+    topResumedActivity=ActivityRecord{181ebfc u0 com.urtv.player.debug/com.urtv.player.MainActivity t12755}
+   Muted: true
+0
+-- min 25 19:45:17
+           TOTAL PSS:   145910            TOTAL RSS:   261224       TOTAL SWAP PSS:       56
+    topResumedActivity=ActivityRecord{181ebfc u0 com.urtv.player.debug/com.urtv.player.MainActivity t12755}
+   Muted: true
+0
+-- min 30 19:50:22
+           TOTAL PSS:   133404            TOTAL RSS:   248736       TOTAL SWAP PSS:       56
+    topResumedActivity=ActivityRecord{181ebfc u0 com.urtv.player.debug/com.urtv.player.MainActivity t12755}
+   Muted: true
+0
+finished 19:50:38
