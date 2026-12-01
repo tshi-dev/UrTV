@@ -1,0 +1,8 @@
+reboot 01:44:13
+up:  01:54:53 up 4 min,  0 users,  load average: 16.90, 10.89, 4.70
+== 12 min after up 02:06:54
+12-02 01:51:09.873   720  1374 I TclAppBoot: [TclAppBootManagerImpl]:TclAppBootInfo{callerPkgName = 'android',callerFlag = '537657345',calleePkgName = 'sa.urtv.doctor',calleeComponent = 'sa.urtv.doctor/.AfterBoot',calleeFlag = '0',bootType = 'broadcast',broadc
+0
+0
+   Muted: true
+finished
