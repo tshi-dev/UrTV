@@ -268,6 +268,7 @@ final class HomeCard {
     private void resumeWeb() {
         web.onResume();
         web.resumeTimers();
+        if (frost != null) frost.resume();
         if (guardNext && android.os.Build.VERSION.SDK_INT >= 23) {
             final WebView w = web;
             w.setAlpha(0f);
@@ -328,6 +329,7 @@ final class HomeCard {
      *  launcher's only WebView (tests/home_card_test.py checks it), so whoever adds a second WebView has to revisit both. */
     void pause() {
         resumed = false;
+        if (frost != null) frost.pause();   // the perf review: no frost poll while an app is in front
         idle.removeCallbacks(kickPull);   // 4.4 the alarms already set cover the next 8 days
         guardNext = web != null;
         keepStill();   // 4.4 beta 3 (users of 4.3.6: «البطاقات تصير صورة سوداء» on the way back): the last frame stays in the card's place

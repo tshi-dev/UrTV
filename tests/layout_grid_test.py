@@ -64,6 +64,10 @@ if shutil.which("javac"):
     want = {"الجزيرة": "ج", "شاهد": "ش", "Netflix": "N", "youtube": "Y", "  9Now": "9", "": "•", "★ Fav": "F", "ال": "ا", "قناة الأخبار": "ق"}
     check("§8 the monogram's letter: the first letter (after «ال»), upper case in Latin, a digit kept, never «؟» or empty", all(got.get(k) == v for k, v in want.items()), got)
     check("§8 a wide tile carries the name under the letter, a square the letter alone", got.get("wide") == "true\tfalse", got.get("wide"))
+check("§4 the frost costs nothing per frame (the perf review): no clipPath, the backdrop a BitmapShader under drawRoundRect, no poll while the home is behind an app, no bitmap of its own",
+      "c.clipPath(" not in frost and "new android.graphics.BitmapShader(backdrop" in frost and "c.drawRoundRect(box, radius, radius, photo);" in frost
+      and "if (frost != null) frost.pause();" in card and "if (frost != null) frost.resume();" in card and "if (frost != null) frost.pause();" in side
+      and "Bitmap.createBitmap" not in frost)
 art = read(HOME / "AppArt.java")
 check("§8 the system's robot is never drawn: a bare app (no icon, no banner) or one whose icon is the default is its monogram in the dock, the glass bar, «كل التطبيقات» and every list of apps",
       "if (banner == null && (AppArt.bare(ri) || AppArt.isDefault(pm, ri.loadIcon(pm)))) return monogramApp(a);" in main

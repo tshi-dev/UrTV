@@ -167,11 +167,13 @@ final class SideCards {
     private void run() {
         web.onResume();
         web.resumeTimers();
+        if (frost != null) frost.resume();
     }
 
     /** the home's onPause, with HomeCard.pause(): no timers or network while an app is in front */
     void pause() {
         if (web != null) { web.onPause(); web.pauseTimers(); }
+        if (frost != null) frost.pause();   // the perf review: no frost poll while an app is in front
     }
 
     /** the page as HomeCard's: its script, its own file and the assets (HomeCard.served), the fonts from the APK, the TV's font size not applied;

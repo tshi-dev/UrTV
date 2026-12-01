@@ -4,8 +4,6 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.Rect;
 import android.graphics.RectF;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,9 +21,7 @@ final class CardFrost extends View {
     private final float density;
     private final Paint photo = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), edge = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path clip = new Path();
     private final RectF box = new RectF();
-    private final Rect src = new Rect();
     private final int[] at = new int[2];
     private float[][] cards = new float[0][];
     private Bitmap backdrop;
@@ -89,6 +85,14 @@ final class CardFrost extends View {
 
     @Override protected void onDetachedFromWindow() { removeCallbacks(poll); super.onDetachedFromWindow(); }
 
+    /** the home went behind an app: no poll while it is not seen (the perf review); resume() asks again at once */
+    void pause() { removeCallbacks(poll); }
+
+    void resume() { if (watched != null) { removeCallbacks(poll); polls = 4; post(poll); } }
+
+    /** onTrimMemory: let go of the backdrop and its shader (GlassSource's copy stays the one bitmap; the next poll takes it back if it is still there) */
+    void trim() { backdrop = null; shader = null; shaderFor = null; photo.setShader(null); invalidate(); }
+
     /** which page this is, for the layout check: side, row, cards */
     String id = "cards";
 
@@ -151,24 +155,31 @@ final class CardFrost extends View {
         return r;
     }
 
+    /**
+     * The perf review (work/44-perf-a): no clipPath (costly, and not anti-aliased on many TVs' GPUs). The backdrop is a BitmapShader placed on the screen once
+     * per draw (a matrix, no copy), and each card is three drawRoundRect: the picture, the material over it, the edge. It draws only when invalidated (a
+     * new report, material or backdrop), never per frame, and holds no bitmap of its own: the backdrop is GlassSource's one small blurred copy.
+     */
+    private android.graphics.BitmapShader shader;
+    private Bitmap shaderFor;
+    private final android.graphics.Matrix place = new android.graphics.Matrix();
+
     @Override protected void onDraw(Canvas c) {
         if (cards.length == 0) return;
         getLocationInWindow(at);
         int sw = getRootView().getWidth(), sh = getRootView().getHeight();
+        boolean picture = backdrop != null && !flat && sw > 0 && sh > 0;
+        if (picture) {
+            if (shaderFor != backdrop) { shader = new android.graphics.BitmapShader(backdrop, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP); shaderFor = backdrop; }
+            place.setScale(sw / (float) backdrop.getWidth(), sh / (float) backdrop.getHeight());   // the backdrop is the whole screen
+            place.postTranslate(-at[0], -at[1]);   // in this view's coordinates
+            shader.setLocalMatrix(place);
+            photo.setShader(shader);
+        }
         for (float[] k : cards) {
             box.set(k[0], k[1], k[2], k[3]);
-            clip.reset();
-            clip.addRoundRect(box, radius, radius, Path.Direction.CW);
-            c.save();
-            c.clipPath(clip);
-            if (backdrop != null && !flat && sw > 0 && sh > 0) {
-                float sx = backdrop.getWidth() / (float) sw, sy = backdrop.getHeight() / (float) sh;
-                src.set(Math.round((at[0] + k[0]) * sx), Math.round((at[1] + k[1]) * sy), Math.round((at[0] + k[2]) * sx), Math.round((at[1] + k[3]) * sy));
-                src.intersect(0, 0, backdrop.getWidth(), backdrop.getHeight());
-                if (!src.isEmpty()) c.drawBitmap(backdrop, src, box, photo);
-            }
-            c.drawRect(box, fill);
-            c.restore();
+            if (picture) c.drawRoundRect(box, radius, radius, photo);
+            c.drawRoundRect(box, radius, radius, fill);
             float w = edge.getStrokeWidth();
             box.inset(w / 2f, w / 2f);
             c.drawRoundRect(box, Math.max(0, radius - w / 2f), Math.max(0, radius - w / 2f), edge);
