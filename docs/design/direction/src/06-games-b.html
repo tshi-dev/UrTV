@@ -1,0 +1,37 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Games B: كم أنتم؟</title><link rel="stylesheet" href="ds.css">
+<style>
+.grid{display:grid;grid-template-columns:760rem 1fr;gap:var(--s8);flex:1;min-height:0}
+.ask{display:flex;flex-direction:column;gap:var(--s6);background:var(--surface);border-radius:var(--r-lg);padding:40rem 44rem}
+.q{display:flex;flex-direction:column;gap:var(--s2)}
+.q .title{font-weight:700}
+.opts{display:flex;gap:var(--s2)}
+.opts span{min-width:104rem;text-align:center;font-size:var(--t-title);font-weight:500;padding:14rem 22rem;border-radius:var(--r-sm);background:var(--raised);color:var(--sub)}
+.opts span.on{color:var(--ink);box-shadow:inset 0 0 0 3rem var(--gold)}
+.opts span.lit{box-shadow:none}
+.sug{display:flex;flex-direction:column;gap:var(--s3)}
+.card{background:var(--surface);border-radius:var(--r-md);padding:24rem 32rem;display:grid;grid-template-columns:1fr auto;gap:6rem 24rem;align-items:center}
+.card .nm{font-size:calc(42rem*var(--fs));font-weight:700}
+.card .why{grid-column:1;font-size:var(--t-sub);color:var(--sub)}
+
+</style></head><body>
+<div class="screen">
+  <div class="head"><div class="h1">الألعاب</div><span class="sub">جاوبوا سؤالين ونقترح عليكم</span></div>
+  <div class="grid">
+    <div class="ask">
+      <div class="q"><span class="title">كم واحد بيلعب؟</span><div class="opts"><span>٢</span><span>٣–٤</span><span class="on lit">٥–٦</span><span>٧ أو أكثر</span></div></div>
+      <div class="q"><span class="title">عندكم جوالات؟</span><div class="opts"><span class="on">لا، ريموت واحد</span><span>نعم</span></div></div>
+      <div class="q"><span class="title">فيه أطفال؟</span><div class="opts"><span class="on">لا</span><span>نعم</span></div></div>
+      <div class="sub" style="margin-top:auto">ولا تبون تجاوبون؟ «كل الألعاب» تحت.</div>
+    </div>
+    <div class="sug">
+      <div class="row" style="justify-content:space-between"><span class="h2">تناسبكم الحين</span><span class="sub">٤ من ١٦</span></div>
+      <div class="card"><span class="nm">واحد مو معنا</span><span class="why">٥–٦ لاعبين، الريموت يدور بينكم</span></div>
+      <div class="card"><span class="nm">بدون كلام</span><span class="why">فريقين من ثلاثة، تمثيل وتخمين</span></div>
+      <div class="card"><span class="nm">خلية الحروف</span><span class="why">فريقين، أسئلة على الحروف</span></div>
+      <div class="card"><span class="nm">خمس خانات</span><span class="why">ورقة وقلم لكل فريق</span></div>
+      <div class="sub" style="font-size:var(--t-body);color:var(--ink);margin-top:var(--s1)">كل الألعاب (١٦) ‹</div>
+    </div>
+  </div>
+</div>
+<div class="note">مثال: الاقتراح يرتب الألعاب حسب العدد والجوالات والأطفال؛ ما يخفي شي.</div>
+</body></html>

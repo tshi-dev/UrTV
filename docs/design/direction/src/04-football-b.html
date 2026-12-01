@@ -1,0 +1,65 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Football B: الجدول أولًا</title><link rel="stylesheet" href="ds.css">
+<style>
+.screen{gap:var(--s3)}
+.grid{display:grid;grid-template-columns:1fr 470rem;gap:var(--s6);flex:1;min-height:0}
+.tbl{display:flex;flex-direction:column;gap:2rem}
+.tr{display:grid;grid-template-columns:44rem 30rem 1fr 54rem 54rem 66rem 54rem 54rem 60rem 70rem 70rem 200rem;align-items:center;gap:6rem;height:40rem;padding:0 18rem;border-radius:10rem;font-size:var(--t-sub);color:var(--sub);position:relative}
+.tr .n{color:var(--ink);font-weight:500;font-size:var(--t-body)}
+.tr .p{color:var(--ink);font-weight:700;font-size:var(--t-body);text-align:center}
+.tr span{text-align:center}.tr .n{text-align:start}
+.tr.h{color:var(--faint);font-size:var(--t-min);height:36rem}
+.tr::before{content:"";position:absolute;inset-inline-start:0;top:6rem;bottom:6rem;width:6rem;border-radius:3rem}
+.tr.z1::before{background:var(--gold)} .tr.z2::before{background:#9C8660} .tr.z3::before{background:var(--red)}
+.tr.mine{background:var(--raised)} .tr.mine .n{font-weight:700} .tr.mine .n::after{content:" ●";color:var(--gold);font-size:16rem}
+.tr.lit .n,.tr.lit .p,.tr.lit span{color:var(--onfocus)}
+.mv{font-size:16rem}.mv.up{color:var(--green)}.mv.dn{color:var(--red)}
+.form.sm i{width:30rem;height:30rem;font-size:calc(18rem*var(--fs));border-radius:6rem}
+.legend{display:flex;gap:var(--s4);font-size:var(--t-min);color:var(--sub);margin-top:8rem}
+.legend b{display:inline-block;width:6rem;height:22rem;border-radius:3rem;margin-inline-end:10rem;vertical-align:-4rem}
+.rail{background:var(--surface);border-radius:var(--r-lg);padding:26rem 28rem;display:flex;flex-direction:column;gap:10rem}
+.fx{display:grid;grid-template-columns:1fr auto;gap:4rem 12rem;padding:12rem 0;border-bottom:2rem solid var(--line)}
+.fx:last-child{border:0}
+.fx .t{font-size:var(--t-body)} .fx .s{font-size:var(--t-sub);color:var(--sub);text-align:left}
+</style></head><body>
+<div class="screen">
+  <div class="head"><div class="h1">دوري روشن</div>
+    <div class="tabs"><span class="tab">اليوم</span><span class="tab on">الجدول</span><span class="tab">النتائج</span><span class="tab">الهدّافون</span><span class="tab">الأبطال</span></div>
+    <span class="sub" style="margin-inline-start:auto">٢٠٢٦–٢٠٢٧، بعد ١١ جولة</span></div>
+  <div class="grid">
+    <div class="col" style="min-width:0">
+      <div class="tbl">
+        <div class="tr h"><span>#</span><span></span><span class="n" style="color:var(--faint);font-size:var(--t-min);font-weight:400">النادي</span><span>لعب</span><span>فاز</span><span>تعادل</span><span>خسر</span><span>له</span><span>عليه</span><span>+/-</span><span>نقاط</span><span>آخر خمس</span></div>
+        <div class="tr z1"><span>١</span><span class="mv"></span><span class="n">الهلال</span><span>١١</span><span>٩</span><span>٢</span><span>٠</span><span>٣٠</span><span>٨</span><span><bdi dir="ltr">+٢٢</bdi></span><span class="p">٢٩</span><span class="form sm"><i class="w">ف</i><i class="w">ف</i><i class="d">ت</i><i class="w">ف</i><i class="w">ف</i></span></div>
+        <div class="tr z1 mine"><span>٢</span><span class="mv"></span><span class="n">النصر</span><span>١١</span><span>٩</span><span>٠</span><span>٢</span><span>٢٩</span><span>٩</span><span><bdi dir="ltr">+٢٠</bdi></span><span class="p">٢٧</span><span class="form sm"><i class="w">ف</i><i class="w">ف</i><i class="w">ف</i><i class="l">خ</i><i class="w">ف</i></span></div>
+        <div class="tr z1"><span>٣</span><span class="mv up">▲</span><span class="n">الاتحاد</span><span>١١</span><span>٨</span><span>٠</span><span>٣</span><span>٢٨</span><span>١٠</span><span><bdi dir="ltr">+١٨</bdi></span><span class="p">٢٤</span><span class="form sm"><i class="w">ف</i><i class="d">ت</i><i class="w">ف</i><i class="w">ف</i><i class="l">خ</i></span></div>
+        <div class="tr z2"><span>٤</span><span class="mv dn">▼</span><span class="n">القادسية</span><span>١١</span><span>٧</span><span>١</span><span>٣</span><span>٢٧</span><span>١١</span><span><bdi dir="ltr">+١٦</bdi></span><span class="p">٢٢</span><span class="form sm"><i class="l">خ</i><i class="w">ف</i><i class="w">ف</i><i class="d">ت</i><i class="w">ف</i></span></div>
+        <div class="tr lit"><span>٥</span><span class="mv up">▲</span><span class="n">الأهلي</span><span>١١</span><span>٧</span><span>٠</span><span>٤</span><span>٢٦</span><span>١٢</span><span><bdi dir="ltr">+١٤</bdi></span><span class="p">٢١</span><span class="form sm"><i class="w">ف</i><i class="l">خ</i><i class="w">ف</i><i class="w">ف</i><i class="d">ت</i></span></div>
+        <div class="tr "><span>٦</span><span class="mv"></span><span class="n">التعاون</span><span>١١</span><span>٦</span><span>١</span><span>٤</span><span>٢٥</span><span>١٣</span><span><bdi dir="ltr">+١٢</bdi></span><span class="p">١٩</span><span class="form sm"><i class="d">ت</i><i class="w">ف</i><i class="l">خ</i><i class="w">ف</i><i class="w">ف</i></span></div>
+        <div class="tr "><span>٧</span><span class="mv dn">▼</span><span class="n">الاتفاق</span><span>١١</span><span>٦</span><span>٠</span><span>٥</span><span>٢٤</span><span>١٤</span><span><bdi dir="ltr">+١٠</bdi></span><span class="p">١٨</span><span class="form sm"><i class="w">ف</i><i class="w">ف</i><i class="l">خ</i><i class="w">ف</i><i class="d">ت</i></span></div>
+        <div class="tr "><span>٨</span><span class="mv"></span><span class="n">الشباب</span><span>١١</span><span>٦</span><span>٠</span><span>٥</span><span>٢٣</span><span>١٥</span><span><bdi dir="ltr">+٨</bdi></span><span class="p">١٨</span><span class="form sm"><i class="l">خ</i><i class="w">ف</i><i class="d">ت</i><i class="w">ف</i><i class="w">ف</i></span></div>
+        <div class="tr "><span>٩</span><span class="mv up">▲</span><span class="n">نيوم</span><span>١١</span><span>٥</span><span>١</span><span>٥</span><span>٢٢</span><span>١٦</span><span><bdi dir="ltr">+٦</bdi></span><span class="p">١٦</span><span class="form sm"><i class="w">ف</i><i class="d">ت</i><i class="l">خ</i><i class="w">ف</i><i class="l">خ</i></span></div>
+        <div class="tr "><span>١٠</span><span class="mv dn">▼</span><span class="n">الفتح</span><span>١١</span><span>٥</span><span>٠</span><span>٦</span><span>٢١</span><span>١٧</span><span><bdi dir="ltr">+٤</bdi></span><span class="p">١٥</span><span class="form sm"><i class="d">ت</i><i class="l">خ</i><i class="w">ف</i><i class="w">ف</i><i class="l">خ</i></span></div>
+        <div class="tr "><span>١١</span><span class="mv"></span><span class="n">الخليج</span><span>١١</span><span>٤</span><span>٢</span><span>٥</span><span>٢٠</span><span>١٨</span><span><bdi dir="ltr">+٢</bdi></span><span class="p">١٤</span><span class="form sm"><i class="l">خ</i><i class="w">ف</i><i class="d">ت</i><i class="l">خ</i><i class="w">ف</i></span></div>
+        <div class="tr "><span>١٢</span><span class="mv"></span><span class="n">الفيحاء</span><span>١١</span><span>٤</span><span>١</span><span>٦</span><span>١٩</span><span>١٩</span><span>٠</span><span class="p">١٣</span><span class="form sm"><i class="d">ت</i><i class="d">ت</i><i class="l">خ</i><i class="w">ف</i><i class="l">خ</i></span></div>
+        <div class="tr "><span>١٣</span><span class="mv up">▲</span><span class="n">الحزم</span><span>١١</span><span>٤</span><span>٠</span><span>٧</span><span>١٨</span><span>٢٠</span><span><bdi dir="ltr">−٢</bdi></span><span class="p">١٢</span><span class="form sm"><i class="l">خ</i><i class="l">خ</i><i class="w">ف</i><i class="d">ت</i><i class="w">ف</i></span></div>
+        <div class="tr "><span>١٤</span><span class="mv dn">▼</span><span class="n">الرياض</span><span>١١</span><span>٣</span><span>٢</span><span>٦</span><span>١٧</span><span>٢١</span><span><bdi dir="ltr">−٤</bdi></span><span class="p">١١</span><span class="form sm"><i class="w">ف</i><i class="l">خ</i><i class="l">خ</i><i class="d">ت</i><i class="l">خ</i></span></div>
+        <div class="tr "><span>١٥</span><span class="mv"></span><span class="n">ضمك</span><span>١١</span><span>٣</span><span>١</span><span>٧</span><span>١٦</span><span>٢٢</span><span><bdi dir="ltr">−٦</bdi></span><span class="p">١٠</span><span class="form sm"><i class="l">خ</i><i class="l">خ</i><i class="w">ف</i><i class="d">ت</i><i class="l">خ</i></span></div>
+        <div class="tr z3"><span>١٦</span><span class="mv"></span><span class="n">الخلود</span><span>١١</span><span>٢</span><span>٢</span><span>٧</span><span>١٥</span><span>٢٣</span><span><bdi dir="ltr">−٨</bdi></span><span class="p">٨</span><span class="form sm"><i class="d">ت</i><i class="l">خ</i><i class="l">خ</i><i class="l">خ</i><i class="w">ف</i></span></div>
+        <div class="tr z3"><span>١٧</span><span class="mv"></span><span class="n">الأخدود</span><span>١١</span><span>٢</span><span>١</span><span>٨</span><span>١٤</span><span>٢٤</span><span><bdi dir="ltr">−١٠</bdi></span><span class="p">٧</span><span class="form sm"><i class="l">خ</i><i class="l">خ</i><i class="l">خ</i><i class="d">ت</i><i class="l">خ</i></span></div>
+        <div class="tr z3"><span>١٨</span><span class="mv"></span><span class="n">النجمة</span><span>١١</span><span>١</span><span>٢</span><span>٨</span><span>١٣</span><span>٢٥</span><span><bdi dir="ltr">−١٢</bdi></span><span class="p">٥</span><span class="form sm"><i class="l">خ</i><i class="l">خ</i><i class="l">خ</i><i class="l">خ</i><i class="d">ت</i></span></div>
+      </div>
+      <div class="legend"><span><b style="background:var(--gold)"></b>أبطال آسيا للنخبة</span><span><b style="background:#9C8660"></b>أبطال آسيا ٢</span><span><b style="background:var(--red)"></b>الهبوط</span><span>● فريقك</span></div>
+    </div>
+    <div class="rail">
+      <div class="row" style="justify-content:space-between"><span class="title" style="font-weight:700">الجولة ١٢</span><span class="min">اليوم وبكرة</span></div>
+      <div class="fx"><span class="t">الهلال ١ – ٠ النصر</span><span class="s live">٦٧</span><span class="min">ثمانية ١</span></div>
+      <div class="fx"><span class="t">القادسية ٠ – ١ الاتفاق</span><span class="s live">٣٤</span><span class="min">SSC ٢</span></div>
+      <div class="fx"><span class="t">الاتحاد ٢ – ٢ الأهلي</span><span class="s">انتهت</span><span class="min">SSC ١</span></div>
+      <div class="fx"><span class="t">الشباب – التعاون</span><span class="s">٧:٠٠ م</span><span class="min">ثمانية ٢</span></div>
+      <div class="fx"><span class="t">نيوم – الفتح</span><span class="s">بكرة ٥:٣٠ م</span><span class="min">SSC ٣</span></div>
+      <div class="fx"><span class="t">الخليج – الرياض</span><span class="s">بكرة ٨:٠٠ م</span><span class="min">SSC ١</span></div>
+    </div>
+  </div>
+</div>
+<div class="note">مثال: الترتيب للتوضيح. أعمدة الجدول تصغر على ٧٢٠ مع الخط الكبير: «له» و«عليه» أول ما يختفي (كما في الكود اليوم).</div>
+</body></html>

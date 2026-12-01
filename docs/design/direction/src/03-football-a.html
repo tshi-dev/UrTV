@@ -1,0 +1,72 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Football A: يوم المباراة</title><link rel="stylesheet" href="ds.css">
+<style>
+.grid{display:grid;grid-template-columns:1fr 600rem;gap:var(--s6);flex:1;min-height:0}
+.hero{background:var(--surface);border-radius:var(--r-lg);padding:30rem 40rem;display:flex;flex-direction:column;gap:12rem}
+.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--s4);margin-top:6rem}
+.teams .t{font-size:calc(50rem*var(--fs));font-weight:700}
+.teams .t.away{text-align:left}
+.teams .sc{font-size:calc(88rem*var(--fs));font-weight:700;line-height:1;letter-spacing:4rem}
+.facts{display:flex;gap:var(--s8);border-top:2rem solid var(--line);padding-top:20rem}
+.facts div{display:flex;flex-direction:column}
+.facts b{font-size:var(--t-title);font-weight:500}
+.btns{display:flex;gap:var(--s3)}
+.btn{font-size:var(--t-body);font-weight:500;padding:12rem 32rem;border-radius:var(--r-sm);background:var(--raised)}
+.list{display:flex;flex-direction:column;gap:8rem}
+.g{display:grid;grid-template-columns:190rem 1fr 150rem 170rem;align-items:center;gap:var(--s3);background:var(--surface);border-radius:var(--r-sm);padding:10rem 28rem;font-size:var(--t-body)}
+.g .st{font-size:var(--t-sub);color:var(--sub)}
+.g .sc{text-align:center;font-weight:700}
+.g .ch{font-size:var(--t-sub);color:var(--sub);text-align:left}
+.side{background:var(--surface);border-radius:var(--r-lg);padding:28rem 32rem;display:flex;flex-direction:column;gap:6rem}
+.tr{display:grid;grid-template-columns:46rem 1fr 60rem 70rem;gap:12rem;align-items:center;padding:10rem 12rem;border-radius:var(--r-sm);font-size:var(--t-sub)}
+.tr .p{text-align:left;font-weight:700;font-size:var(--t-body)}
+.tr.h{color:var(--faint);font-size:var(--t-min)}
+.tr.mine{background:var(--raised)}
+.tr.mine .n{font-weight:700}
+.tr.mine .n::after{content:" ●";color:var(--gold);font-size:18rem}
+.zone{font-size:var(--t-min);color:var(--sub);padding:6rem 12rem 0}
+html.large .list .g:nth-child(n+3){display:none}
+html.large .facts div:nth-child(2){display:none}
+html.large .side .tr:nth-child(n+7),html.large .side .zone{display:none}
+</style></head><body>
+<div class="screen">
+  <div class="head"><div class="h1">المباريات</div>
+    <div class="tabs"><span class="tab on">اليوم</span><span class="tab">الجدول</span><span class="tab">فرقي</span><span class="tab">الدوريات</span></div>
+    <span class="sub" style="margin-inline-start:auto">الثلاثاء ١ ديسمبر، ◀ ▶ لليوم السابق والتالي</span></div>
+  <div class="grid">
+    <div class="col" style="gap:var(--s2);min-width:0">
+      <div class="hero">
+        <div class="row" style="justify-content:space-between"><span class="sub">دوري روشن، الجولة ١٢، فريقك</span><span class="live" style="font-size:var(--t-title)">مباشر، الدقيقة ٦٧</span></div>
+        <div class="teams"><span class="t">الهلال</span><span class="sc">١ – ٠</span><span class="t away">النصر</span></div>
+        <div class="sub" style="text-align:center">مالكوم ٢٤</div>
+        <div class="facts">
+          <div><span class="min">القناة</span><b>ثمانية ١</b></div>
+          <div><span class="min">الملعب</span><b>المملكة أرينا</b></div>
+          <div><span class="min">وقت الصلاة</span><b class="gold">العصر ٢:٥٢، الشوط الثاني</b></div>
+        </div>
+        <div class="btns"><span class="btn lit">شاهد على ثمانية</span><span class="btn">تفاصيل المباراة</span><span class="btn">صفحة الهلال</span></div>
+      </div>
+      <div class="sub" style="font-weight:500;color:var(--ink);font-size:var(--t-title)">باقي اليوم</div>
+      <div class="list">
+        <div class="g"><span class="st">انتهت</span><span>الاتحاد – الأهلي</span><span class="sc">٢ – ٢</span><span class="ch">SSC ١</span></div>
+        <div class="g"><span class="live" style="font-size:var(--t-sub)">٣٤</span><span>القادسية – الاتفاق</span><span class="sc">٠ – ١</span><span class="ch">SSC ٢</span></div>
+        <div class="g"><span class="st">٧:٠٠ م</span><span>الشباب – التعاون</span><span class="sc faint">–</span><span class="ch">ثمانية ٢</span></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="row" style="justify-content:space-between;margin-bottom:6rem"><span class="title" style="font-weight:700">دوري روشن</span><span class="min">بعد ١١ جولة</span></div>
+      <div class="tr h"><span>#</span><span>النادي</span><span>+/-</span><span style="text-align:left">نقاط</span></div>
+      <div class="tr"><span>١</span><span class="n">الهلال</span><span><bdi dir="ltr">+٢٢</bdi></span><span class="p">٢٩</span></div>
+      <div class="tr mine"><span>٢</span><span class="n">النصر</span><span><bdi dir="ltr">+٢٠</bdi></span><span class="p">٢٧</span></div>
+      <div class="tr"><span>٣</span><span class="n">الاتحاد</span><span><bdi dir="ltr">+١٤</bdi></span><span class="p">٢٤</span></div>
+      <div class="zone">دوري أبطال آسيا للنخبة ▲</div>
+      <div class="tr"><span>٤</span><span class="n">القادسية</span><span><bdi dir="ltr">+١١</bdi></span><span class="p">٢٢</span></div>
+      <div class="tr"><span>٥</span><span class="n">الأهلي</span><span><bdi dir="ltr">+٩</bdi></span><span class="p">٢١</span></div>
+      <div class="tr"><span>٦</span><span class="n">التعاون</span><span><bdi dir="ltr">+٥</bdi></span><span class="p">١٩</span></div>
+      <div class="tr"><span>٧</span><span class="n">الاتفاق</span><span><bdi dir="ltr">+٣</bdi></span><span class="p">١٨</span></div>
+      <div class="sub" style="margin-top:auto">الجدول كامل في «الجدول»</div>
+    </div>
+  </div>
+  <div class="keys"><span><b>اختيار</b> يفتح</span><span><b>◀ ▶</b> الأيام</span><span><b>رجوع</b> الرئيسية</span></div>
+</div>
+<div class="note">مثال: النتائج والترتيب للتوضيح. القنوات والملاعب من مصدر البيانات حين تتوفر فقط.</div>
+</body></html>

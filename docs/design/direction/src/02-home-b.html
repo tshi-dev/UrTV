@@ -1,0 +1,51 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Home B: المجلس</title><link rel="stylesheet" href="ds.css">
+<style>
+.photo{filter:saturate(.8)}
+.photo::after{background:linear-gradient(270deg,rgba(30,28,25,.92) 0%,rgba(30,28,25,.7) 38%,rgba(30,28,25,.2) 70%,rgba(30,28,25,.35) 100%)}
+.nav{display:flex;gap:var(--s1);align-items:center}
+.nav span{font-size:var(--t-title);color:var(--sub);padding:10rem 22rem;border-radius:var(--r-sm)}
+.nav span.lit{font-weight:700}
+.main{display:flex;flex-direction:column;gap:18rem;margin-top:60rem;width:980rem}
+.clock{font-size:calc(230rem*var(--fs));font-weight:700;line-height:.9;letter-spacing:-4rem}
+.date{font-size:var(--t-title);color:var(--sub)}
+.times{display:grid;grid-template-columns:repeat(6,1fr);gap:0;margin-top:30rem;border-top:2rem solid rgba(243,238,228,.16)}
+.times div{padding:20rem 0 0;display:flex;flex-direction:column;gap:4rem}
+.times b{font-size:var(--t-sub);font-weight:500;color:var(--sub)}
+.times span{font-size:calc(38rem*var(--fs));font-weight:500}
+.times .past span,.times .past b{color:var(--faint)}
+.times .next{box-shadow:inset 0 4rem 0 var(--gold)}
+.times .next b{color:var(--gold);font-weight:700}
+.times em{font-style:normal;font-size:var(--t-min);color:var(--gold)}
+.line{display:flex;align-items:center;gap:var(--s3);font-size:var(--t-title);background:rgba(39,36,32,.86);border-radius:var(--r-md);padding:20rem 28rem;width:fit-content;margin-top:26rem}
+.dock{display:flex;gap:var(--s4);margin-top:auto;align-items:flex-end}
+.ic{width:120rem;height:120rem;border-radius:28rem;display:grid;place-items:center;font-weight:700;font-size:calc(22rem*var(--fs));color:#fff;direction:ltr}
+.lbl{font-size:var(--t-sub);text-align:center;margin-top:12rem}
+</style></head><body>
+<div class="screen">
+  <div class="photo" style="background-image:url(../../../../photos/WpOMM4uE-F8.jpg)"></div>
+  <div class="over nav"><span class="lit">الرئيسية</span><span>المباريات</span><span>تلاوة</span><span>الألعاب</span><span>الأسواق</span><span>صوري</span></div>
+  <div class="over main">
+    <div class="clock">٢:١٠</div>
+    <div class="date">الثلاثاء ١٠ جمادى الآخرة ١٤٤٨، ١ ديسمبر، ٢٤° صافي</div>
+    <div class="times">
+      <div class="past"><b>الفجر</b><span>٥:١٢</span></div>
+      <div class="past"><b>الشروق</b><span>٦:٣٣</span></div>
+      <div class="past"><b>الظهر</b><span>١١:٥١</span></div>
+      <div class="next"><b>العصر</b><span>٢:٥٢</span><em>بعد ٤٢ دقيقة</em></div>
+      <div><b>المغرب</b><span>٥:١٦</span></div>
+      <div><b>العشاء</b><span>٦:٤٦</span></div>
+    </div>
+    <div class="line"><span class="live">مباشر</span><span>الهلال ١ – ٠ النصر</span><span class="sub">الدقيقة ٦٧، ثمانية</span></div>
+  </div>
+  <div class="over dock">
+    <div><div class="ic" style="background:#C4302B">YouTube</div><div class="lbl">يوتيوب</div></div>
+    <div><div class="ic" style="background:#0E7C6B">شاهد</div><div class="lbl">شاهد</div></div>
+    <div><div class="ic" style="background:#111;color:#E50914">N</div><div class="lbl">نتفليكس</div></div>
+    <div><div class="ic" style="background:#3B2A5E">ثمانية</div><div class="lbl">ثمانية</div></div>
+    <div><div class="ic" style="background:#1DB954;color:#111">Spotify</div><div class="lbl">سبوتيفاي</div></div>
+    <div><div class="ic" style="background:#4F2D7F">stc</div><div class="lbl">stc tv</div></div>
+    <div><div class="ic" style="background:var(--raised);color:var(--ink)"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></div><div class="lbl">الكل</div></div>
+  </div>
+</div>
+<div class="note">مثال: الأوقات والأرقام للتوضيح.</div>
+</body></html>

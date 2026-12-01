@@ -1,0 +1,74 @@
+/* UrTV design direction 4.5: the one token set and the components every mockup uses.
+   1rem = 1 px at 1920x1080 (the root size follows the screen's height), so the same file renders 720p to scale.
+   --fs scales text only (1.3 = the TV's large font). Mockups only: nothing here ships. */
+html{font-size:calc(100vh / 1080);--fs:1}
+html.large{--fs:1.3}
+:root{
+  /* «ليل»: the soft dark, warm charcoal (the games' night A, lifted one step) */
+  --night:#1E1C19; --surface:#272420; --raised:#312D28; --line:#45403A;
+  --ink:#F3EEE4; --sub:#BDB4A5; --faint:#948B7C;
+  /* one accent, the dusk gold of تلاوة; state colours are not accents */
+  --gold:#E2B262; --green:#74C996; --red:#F2735F;
+  /* focus: what has the focus lights up */
+  --focus:#F3EEE4; --onfocus:#1E1C19;
+  --scrim-top:rgba(30,28,25,.55); --scrim-bottom:rgba(30,28,25,.96);
+  /* type: Thmanyah on the TV (IBM Plex Sans Arabic stands in for it here) */
+  --f:'Thmanyah','IBM Plex Sans Arabic',sans-serif;
+  --t-clock:calc(168rem*var(--fs)); --t-h1:calc(60rem*var(--fs)); --t-h2:calc(42rem*var(--fs)); --t-title:calc(34rem*var(--fs));
+  --t-body:calc(30rem*var(--fs)); --t-sub:calc(26rem*var(--fs)); --t-min:calc(24rem*var(--fs));
+  /* space: an 8 px step; the 5 % safe area */
+  --s1:8rem; --s2:16rem; --s3:24rem; --s4:32rem; --s6:48rem; --s8:64rem; --s12:96rem;
+  --safe-x:96rem; --safe-y:54rem;
+  /* three radii, by size of object */
+  --r-sm:12rem; --r-md:20rem; --r-lg:32rem;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100vw;height:100vh;overflow:hidden}
+body{background:var(--night);color:var(--ink);font-family:var(--f);font-size:var(--t-body);line-height:1.45;direction:rtl;font-variant-numeric:tabular-nums}
+.screen{position:relative;width:100vw;height:100vh;padding:var(--safe-y) var(--safe-x);display:flex;flex-direction:column;gap:var(--s4)}
+.photo{position:absolute;inset:0;background-size:cover;background-position:center;z-index:0}
+.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--scrim-top) 0%,rgba(30,28,25,.25) 30%,rgba(30,28,25,.7) 58%,var(--scrim-bottom) 82%)}
+.over{position:relative;z-index:1}
+.h1{font-size:var(--t-h1);font-weight:700;line-height:1.2}
+.h2{font-size:var(--t-h2);font-weight:700;line-height:1.25}
+.title{font-size:var(--t-title);font-weight:500;line-height:1.3}
+.body{font-size:var(--t-body)}
+.sub{font-size:var(--t-sub);color:var(--sub)}
+.min{font-size:var(--t-min);color:var(--sub)}
+.gold{color:var(--gold)} .green{color:var(--green)} .red{color:var(--red)} .faint{color:var(--faint)}
+.row{display:flex;align-items:center;gap:var(--s3)}
+.col{display:flex;flex-direction:column}
+.grow{flex:1;min-width:0}
+.box{background:var(--surface);border-radius:var(--r-md)}
+.lit{background:var(--focus)!important;color:var(--onfocus)!important}
+.lit .sub,.lit .min,.lit .faint,.lit .gold,.lit .green,.lit .red{color:#4A443B!important}
+.ring{outline:4rem solid var(--focus);outline-offset:4rem;transform:scale(1.05);box-shadow:0 18rem 40rem rgba(0,0,0,.55)}
+/* the header of a section: its name and its tabs, the same on every page */
+.head{display:flex;align-items:flex-end;gap:var(--s6)}
+.tabs{display:flex;gap:var(--s1)}
+.tab{font-size:var(--t-title);color:var(--sub);padding:var(--s1) var(--s3);border-radius:var(--r-sm)}
+.tab.on{color:var(--ink);font-weight:700;box-shadow:inset 0 -4rem 0 var(--gold)}
+.tab.lit{box-shadow:none}
+/* live: a red dot and the word, never colour alone */
+.live{display:inline-flex;align-items:center;gap:10rem;color:var(--red);font-weight:700}
+.live::before{content:"";width:16rem;height:16rem;border-radius:50%;background:var(--red)}
+/* form: letters in boxes, ف ت خ */
+.form{display:inline-flex;gap:6rem;direction:rtl}
+.form i{font-style:normal;width:36rem;height:36rem;border-radius:8rem;display:inline-grid;place-items:center;font-size:calc(22rem*var(--fs));font-weight:700;color:#1E1C19}
+.form i.w{background:var(--green)} .form i.d{background:#A79F92} .form i.l{background:var(--red)}
+/* the prayer line: the day as its six times; the identity's one recurring device */
+.pline{position:relative;height:96rem}
+.pline .track{position:absolute;inset-inline:0;top:30rem;height:4rem;background:rgba(243,238,228,.22);border-radius:2rem}
+.pline .done{position:absolute;inset-inline-start:0;top:30rem;height:4rem;background:var(--gold);border-radius:2rem}
+.pline .m{position:absolute;top:18rem;transform:translateX(50%);display:flex;flex-direction:column;align-items:center;gap:6rem;white-space:nowrap}
+.pline .m::before{content:"";width:12rem;height:12rem;border-radius:50%;background:var(--ink);margin-top:2rem;margin-bottom:6rem;box-shadow:0 0 0 4rem var(--night)}
+.pline .m b{font-size:var(--t-min);font-weight:500}
+.pline .m span{font-size:var(--t-min);color:var(--sub)}
+.pline .m.past b,.pline .m.past span{color:var(--faint)}
+.pline .m.next::before{width:20rem;height:20rem;margin-top:-2rem;background:var(--gold)}
+.pline .m.next b{color:var(--gold);font-weight:700}
+.pline .now{position:absolute;top:22rem;width:4rem;height:20rem;background:var(--ink);transform:translateX(50%)}
+.ico{width:44rem;height:44rem;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.keys{display:flex;gap:var(--s4);font-size:var(--t-min);color:var(--sub)}
+.keys b{color:var(--ink);font-weight:500}
+.note{position:absolute;inset-inline-start:var(--safe-x);bottom:14rem;font-size:18rem;color:var(--faint);z-index:3}
