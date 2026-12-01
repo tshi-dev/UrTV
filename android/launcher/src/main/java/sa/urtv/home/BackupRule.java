@@ -333,6 +333,21 @@ public final class BackupRule {
         return out;
     }
 
+    private static final String[] MONTHS = {"يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"};
+
+    /**
+     * The file's date for the confirm screen, on its own line in words (the supervisor's review: «2026-12-01 17:38» beside the file name came out
+     * in the wrong order in a right-to-left line): «١ ديسمبر ٢٠٢٦، ١٧:٣٨»; "" when the file has no date of this shape.
+     */
+    static String madeLine(String made, boolean latin) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{4})-(\\d{2})-(\\d{2})(?: (\\d{2}):(\\d{2}))?").matcher(made == null ? "" : made);
+        if (!m.matches()) return "";
+        int month = Integer.parseInt(m.group(2));
+        if (month < 1 || month > 12) return "";
+        String day = Integer.parseInt(m.group(3)) + " " + MONTHS[month - 1] + " " + m.group(1);
+        return DigitsText.convert(m.group(4) == null ? day : day + "، " + m.group(4) + ":" + m.group(5), latin);
+    }
+
     /** «تغيير واحد»، «تغييران»، «٣ تغييرات»، «١١ تغييرًا» */
     static String count(int n, boolean latin) {
         if (n == 1) return S.n("تغيير واحد");

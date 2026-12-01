@@ -102,6 +102,9 @@ public final class BackupRun {
         put("count_11", BackupRule.count(11, true));
         put("count_103", BackupRule.count(103, true));
         put("same", BackupRule.changes(all, r).size());
+        put("made_ar", BackupRule.madeLine("2026-12-01 17:38", false));
+        put("made_latin", BackupRule.madeLine("2026-03-09", true));
+        put("made_bad", "[" + BackupRule.madeLine("yesterday", false) + BackupRule.madeLine("2026-13-01 10:00", false) + "]");
 
         // the screensaver's copy format, both ways
         String copy = BackupRule.toCopy(BackupRule.toWrite(ch, BackupRule.SAVER));

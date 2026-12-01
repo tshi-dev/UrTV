@@ -40,9 +40,11 @@ else:
     check("then what the app says it is (ApplicationInfo.category): video, game, audio, news, tools; social and no category: no row",
           (v["cat_video"], v["cat_game"], v["cat_audio"], v["cat_news"], v["cat_tools"], v["cat_social"], v["none"], v["null"]) == ("video", "games", "audio", "news", "tools", "null", "null", "null"))
     check("ours and the TV's settings are tools", (v["ours"], v["settings"]) == ("tools", "tools"))
-    check("the rows in one fixed order, each with its apps in the home's order, cut to the cells the tray shows; a kind with no app has no row",
-          v["rows"] == "video,a,c,f | sports,g | kids,b | news,i | tools,e", v["rows"])
-    check("at most five rows; nothing for no kinds or a bad list; an app once", (v["rows_cap"], v["rows_none"], v["rows_bad"], v["rows_dup"]) == ("5", "0", "0", "video,a"))
+    check("the rows in one fixed order, each with its apps in the home's order, cut to the cells the tray shows; a kind of fewer than three apps has no row of its own",
+          v["rows"] == "video,a,c,f | other,g,b,i" and v["rows_wide"] == "video,a,c,f,h | other,g,b,i,e", (v["rows"], v["rows_wide"]))
+    check("the kinds with fewer than three go together into «تطبيقات أخرى» when that makes three; never a row of one or two apps",
+          v["rows_two"] == "other,a,b,c" and v["other_title"] == "تطبيقات أخرى" and "MIN_APPS = 3" in kinds, (v["rows_two"], v["other_title"]))
+    check("at most five rows; nothing for no kinds or a bad list; an app once", (v["rows_cap"], v["rows_none"], v["rows_bad"], v["rows_dup"]) == ("1", "0", "0", "video,a,b,c"))
     check("the rows' names are ours, in Arabic (Saudi, short), English through i18n/en", v["titles"] == "أفلام ومسلسلات,رياضة,للصغار,أدوات", v["titles"])
 
 # ---- the home: lazy, wired, the focus kept
@@ -72,8 +74,8 @@ check("the focus is never lost: a card built again gets it back at its place, ro
       "kindCards.get(hadRow).get(Math.min(hadAt, kindCards.get(hadRow).size() - 1)).requestFocus();" in show
       and "if (had && !dockCards.isEmpty()) dockCards.get(0).requestFocus();" in fn(main, "private void clearKindRows()"))
 card = fn(main, "private View kindCard(App app, String kind)")
-check("a card is as «كمّل المشاهدة»'s (1.12, the lift, the ring), its row's line names the app, OK opens it behind its own lock (as a grid tile)",
-      "scaleTo(v, has ? 1.12f : 1f);" in card and "guarded(ParentalPolicy.GRID, pkg, label," in card and "kindNames.get(at).setText(S.tv(AppKinds.title(kind)) + S.sep() + label);" in card
+check("a card is as «كمّل المشاهدة»'s (1.12, the lift, the ring), its row's label is the kind only, OK opens it behind its own lock (as a grid tile)",
+      "scaleTo(v, has ? 1.12f : 1f);" in card and "guarded(ParentalPolicy.GRID, pkg, label," in card and "kindNames.get(" not in card
       and "scrollToKindRow(line);" in card)
 check("the page slides to a row once it is laid out (a row just built has no place yet)", "if (!line.isLaidOut() || !kindRowsBox.isLaidOut())" in fn(main, "private void scrollToKindRow("))
 check("never in «UrTV النظيف» or an edit mode; the look recolours the names; the margins follow the bar", "cleanShown || edit != null || appsEdit != null" in fn(main, "private boolean kindRowsWanted()")

@@ -230,7 +230,12 @@ public class BackupActivity extends Activity implements PrivateScreen {
     private void showChanges(List<BackupRule.Change> changes, String from, BackupRule.Read r) {
         col.removeAllViews();
         col.addView(text(S.t("راح يتغيّر"), 28, "Medium", TEXT), row(dp(6)));
-        col.addView(text(from + (r.made.isEmpty() ? "" : S.sep() + Digits.of(r.made)), 14, "Regular", DIM), row(dp(16)));
+        // the file's name on its own left-to-right line, its date on its own line in words (never the two in one mixed line)
+        TextView source = text(from, 14, "Regular", DIM);
+        if (from.endsWith(".json")) { source.setTextDirection(View.TEXT_DIRECTION_LTR); source.setGravity(Dir.start()); }
+        String when = BackupRule.madeLine(r.made, Digits.latin());
+        col.addView(source, row(dp(when.isEmpty() ? 16 : 4)));
+        if (!when.isEmpty()) col.addView(text(when, 14, "Regular", DIM), row(dp(16)));
         if (changes.isEmpty()) {
             col.addView(text(S.t("النسخة نفس إعداداتك الحالية، ما فيه شي يتغيّر."), 17, "Regular", TEXT), row(dp(20)));
             View back = card(S.t("رجوع"), v -> first(null));

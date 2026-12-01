@@ -40,10 +40,13 @@ public final class AppKindsRun {
         List<String> pkgs = Arrays.asList("a", "b", "c", "d", "e", "f", "g", "h", "i");
         List<String> kinds = Arrays.asList("video", "kids", "video", null, "tools", "video", "sports", "video", "news");
         put("rows", rows(AppKinds.rows(pkgs, kinds, 3)));
+        put("rows_wide", rows(AppKinds.rows(pkgs, kinds, 6)));   // video has four; sports, kids, tools and news one each: «تطبيقات أخرى»
+        put("rows_two", rows(AppKinds.rows(Arrays.asList("a", "b", "c"), Arrays.asList("video", "video", "kids"), 6)));   // no row of fewer than three
+        put("other_title", AppKinds.title(AppKinds.OTHER));
         put("rows_cap", AppKinds.rows(Arrays.asList("a", "b", "c", "d", "e", "f", "g"), Arrays.asList("video", "sports", "kids", "games", "audio", "news", "tools"), 5).size());
         put("rows_none", AppKinds.rows(Arrays.asList("a"), Arrays.asList((String) null), 5).size());
         put("rows_bad", AppKinds.rows(Arrays.asList("a"), Arrays.asList("video", "video"), 5).size());
-        put("rows_dup", rows(AppKinds.rows(Arrays.asList("a", "a"), Arrays.asList("video", "video"), 5)));
+        put("rows_dup", rows(AppKinds.rows(Arrays.asList("a", "a", "b", "c"), Arrays.asList("video", "video", "video", "video"), 5)));
         put("titles", AppKinds.title("video") + "," + AppKinds.title("sports") + "," + AppKinds.title("kids") + "," + AppKinds.title("tools"));
         System.out.print(out);
     }

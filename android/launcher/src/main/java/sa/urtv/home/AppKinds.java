@@ -23,6 +23,11 @@ final class AppKinds {
     };
     /** at most this many rows (the home stays short: the person came for the favourites) */
     static final int MAX_ROWS = 5;
+    /** 4.4 (the supervisor's review: one app in a row looks empty): a kind row has at least this many apps; the kinds with fewer go together
+     *  into «تطبيقات أخرى» when that makes this many, else they stay in «كل التطبيقات» only */
+    static final int MIN_APPS = 3;
+    static final String OTHER = "other";
+    static final String OTHER_TITLE = S.n("تطبيقات أخرى");
 
     // android.content.pm.ApplicationInfo's CATEGORY_* values (plain Java here, no Android classes)
     static final int CAT_UNDEFINED = -1, CAT_GAME = 0, CAT_AUDIO = 1, CAT_VIDEO = 2, CAT_IMAGE = 3, CAT_SOCIAL = 4, CAT_NEWS = 5, CAT_MAPS = 6,
@@ -80,7 +85,7 @@ final class AppKinds {
     /** a row's name by its key (Arabic; S.tv on the screen) */
     static String title(String kind) {
         for (String[] r : ROWS) if (r[0].equals(kind)) return r[1];
-        return "";
+        return OTHER.equals(kind) ? OTHER_TITLE : "";
     }
 
     /**
@@ -90,13 +95,16 @@ final class AppKinds {
     static List<String[]> rows(List<String> pkgs, List<String> kinds, int perRow) {
         List<String[]> out = new ArrayList<>();
         if (pkgs == null || kinds == null || pkgs.size() != kinds.size() || perRow < 1) return out;
+        List<String> other = new ArrayList<>();
+        other.add(OTHER);
         for (String[] r : ROWS) {
-            if (out.size() >= MAX_ROWS) break;
             List<String> in = new ArrayList<>();
             in.add(r[0]);
             for (int i = 0; i < pkgs.size() && in.size() <= perRow; i++) if (r[0].equals(kinds.get(i)) && !in.contains(pkgs.get(i))) in.add(pkgs.get(i));
-            if (in.size() > 1) out.add(in.toArray(new String[0]));
+            if (in.size() - 1 >= Math.min(MIN_APPS, perRow)) { if (out.size() < MAX_ROWS) out.add(in.toArray(new String[0])); }
+            else for (int k = 1; k < in.size(); k++) if (other.size() <= perRow && !other.contains(in.get(k))) other.add(in.get(k));
         }
+        if (other.size() - 1 >= Math.min(MIN_APPS, perRow) && out.size() < MAX_ROWS) out.add(other.toArray(new String[0]));
         return out;
     }
 }

@@ -72,13 +72,7 @@ final class TvRows {
         row.items.addAll(watchNext(c, counted));
         boolean epg = c.checkSelfPermission(EPG) == PackageManager.PERMISSION_GRANTED;
         android.util.Log.i("UrTVRows", TvRowsPick.logLine(epg, counted[0], row.items.size()));   // #56: what the TV's provider holds, and the permission state
-        if (row.items.isEmpty() && TvRowsPick.nothingShared(counted[1] == 1, counted[0])) {   // nothing is shared by any app: said, not a missing row
-            Item none = new Item();
-            none.title = TvRowsPick.NOTHING_SHARED;
-            none.meta = TvRowsPick.NOTHING_SHARED_LINE;
-            none.empty = true;
-            row.items.add(none);
-        }
+        // 4.4 (the supervisor's review of the rows: «a placeholder»): nothing to show is no row at all; the «ما يشارك» card is gone, the log line above still says why
         if (!row.items.isEmpty()) out.add(row);
         return out;
     }

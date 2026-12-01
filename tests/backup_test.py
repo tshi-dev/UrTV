@@ -117,10 +117,15 @@ else:
           "cityName=String:الرياض" in back and "hijriOffset=Integer:1" in back and "look=String:glass" in back and "greeting_name=String:علاء" in back, back)
     check("the home reads the screensaver's copy: types kept, a set and a bad line left out", v["from_copy"] == "{clock24=true, hijriOffset=-1, cityName=الرياض\tx, long=9, fl=0.5}", v["from_copy"])
 
+    check("the file's date on its own line in words and the TV's digits (never beside the file name in one mixed line)",
+          (v["made_ar"], v["made_latin"], v["made_bad"]) == ("١ ديسمبر ٢٠٢٦، ١٧:٣٨", "9 مارس 2026", "[]"), (v["made_ar"], v["made_latin"], v["made_bad"]))
+
 # ---- the screen on the TV
 check("«راح يتغيّر» first, always: the file is read and compared on the worker, nothing is written before «رجّعها»; the focus starts on «إلغاء»",
       "BackupRule.changes(Backup.now(this), r)" in fn(screen, "private void confirm(") and "no.post(no::requestFocus);" in screen
       and "Backup.restore(this, changes)" in fn(screen, "private void apply(") and screen.count("Backup.restore(") == 1)
+check("«راح يتغيّر»: the file's name on its own left-to-right line, the date on its own line", "source.setTextDirection(View.TEXT_DIRECTION_LTR);" in screen
+      and "BackupRule.madeLine(r.made, Digits.latin())" in screen and "S.sep() + Digits.of(r.made)" not in screen)
 check("a PrivateScreen (a phone's remote keys never reach it: no phone presses «رجّعها» for itself), behind «قفل الإعدادات», nothing left on the screen when it goes",
       "class BackupActivity extends Activity implements PrivateScreen" in screen and "ParentalPolicy.targets(ParentalPolicy.OUR_SETTINGS, null)" in screen
       and "col.removeAllViews();   // the PIN again next time" in screen)

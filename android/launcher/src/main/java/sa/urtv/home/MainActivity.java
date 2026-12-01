@@ -2787,8 +2787,7 @@ public class MainActivity extends Activity {
             lastFocusedId = v.getId();
             fadeGlow(1f);
             View line = (View) box.getParent();
-            int at = kindRowsBox.indexOfChild(line) / 2;   // the box holds each row's name, then its cards
-            if (at >= 0 && at < kindNames.size()) kindNames.get(at).setText(S.tv(AppKinds.title(kind)) + S.sep() + label);
+            // the row's label is its kind only (the supervisor's review: «أفلام ومسلسلات، يوتيوب» repeated the card)
             scrollToKindRow(line);
         });
         return box;
