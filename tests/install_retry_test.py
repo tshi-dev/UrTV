@@ -77,6 +77,7 @@ case "$1" in
     name=${1##*/}; log wc
     if [ "$INSTALL_MODE" = short ] && [ ! -f "$T/shorted" ]; then touch "$T/shorted"; echo 1; else wc -c < "optimize/$name" | tr -d ' '; fi ;;
   "pm install"*)
+    case "$1" in *urtv-rescue.apk*) log rescue-install; [ "$RESCUE_FAIL" = yes ] && { log rescue-fail; echo "Failure [INSTALL_FAILED_INTERNAL_ERROR]"; exit 1; } ;; esac
     [ "$INSTALL_MODE" = silent ] && { log silent; exit 1; }   # tv.py --bg gave up: no output at all
     [ "$INSTALL_MODE" = unopen_once ] && [ ! -f "$T/unopened" ] && { touch "$T/unopened"; log unopen; echo "Failure [Unable to open file: /data/local/tmp/urtv-home.apk]"; exit 1; }
     [ "$INSTALL_MODE" = unopen_always ] && { log unopen; echo "Failure [Unable to open file: /data/local/tmp/urtv-home.apk]"; exit 1; }
@@ -123,6 +124,8 @@ case "$1" in
        echo "${MAKER:-Google}"; echo "${DEVICE:-sabrina}"
        [ "$CAST" = yes ] && echo "    com.google.android.tungsten.setupwraith/com.google.android.libraries.tv.setupwraith.libs.castinfo.CastInfoProvider" ;;
   "pm list packages -d") [ "$CAST_WIZ" = off ] && echo "package:com.google.android.tungsten.setupwraith" ;;
+  "dumpsys package sa.urtv.rescue | grep -m1 versionCode") [ "$RESCUE" = old ] && echo "    versionCode=5 minSdk=21"; exit 0 ;;   # update_rescue's version reads: no rescue app on the fake TV unless RESCUE=old (then older than the home), and no count of the dialog's turns
+  "dumpsys package sa.urtv.home | grep -m1 versionCode") [ "$RESCUE" = old ] && echo "    versionCode=10 minSdk=21"; exit 0 ;;
   *dumpsys*) n=$(( $(cat "$T/dumps" 2>/dev/null || echo 0) + 1 )); echo $n > "$T/dumps"
     if [ "$DIALOG" = yes ] && [ "$n" -le 4 ]; then echo "mResumedActivity: ActivityRecord{x u0 android/com.android.internal.app.ResolverActivity t5}"
     elif [ "$DIALOG" = yes ]; then echo ours > "$T/home"; echo "mResumedActivity: sa.urtv.home"
@@ -152,7 +155,7 @@ while [ $# -gt 0 ]; do [ "$1" = -o ] && : > "$2"; shift; done
 '''
 
 
-def run(name, fail_switches, first_drop, down_polls=0, verify="", verifier=None, curl_mode="", vanish="", illegal="", wraith_home="", wifi="", nohome="", install_mode="",
+def run(name, fail_switches, first_drop, rescue="", rescue_fail="", down_polls=0, verify="", verifier=None, curl_mode="", vanish="", illegal="", wraith_home="", wifi="", nohome="", install_mode="",
         watchdog="", restore_fail="", tcltv="", dialog="", verifier_empty="", pkgs="", stockless="", pkgextra="", query_extra="", seed=None, seed_nostock=False, seed_home="", seed_marker=False, role="", resolve="", script="install.sh", args=("launcher",),
         seed_ask="", wifi_after="", wifi_read="", start="", front="", drop_at="", seed_step=False, disabled="", cast="", cast_wiz="", seed_cast="", wifi_wait=None, maker="", device="", keep=False, seed_off="", factory="", seed_mig=""):
     t = Path(tempfile.mkdtemp())
@@ -190,7 +193,7 @@ def run(name, fail_switches, first_drop, down_polls=0, verify="", verifier=None,
         (bin_ / f).write_text(body); (bin_ / f).chmod(0o755)
     if verifier is not None:
         (t / "verifier").write_text(verifier + "\n")
-    env = dict(os.environ, QUERY_EXTRA=query_extra, PKGS=pkgs, STOCKLESS=stockless, PKGEXTRA=pkgextra, VERIFIER_EMPTY=verifier_empty, DIALOG=dialog, TCLTV=tcltv, RESTORE_FAIL=restore_fail, WATCHDOG=watchdog, ROLE=role, RESOLVE=resolve, INSTALL_MODE=install_mode, NOHOME=nohome, WRAITH_HOME=wraith_home, WIFI=wifi, ILLEGAL=illegal, VERIFY=verify, VANISH=vanish, CURL_MODE=curl_mode, PATH=f"{bin_}:{os.environ['PATH']}", PY=str(bin_ / "py"), T=str(t),
+    env = dict(os.environ, RESCUE=rescue, RESCUE_FAIL=rescue_fail, QUERY_EXTRA=query_extra, PKGS=pkgs, STOCKLESS=stockless, PKGEXTRA=pkgextra, VERIFIER_EMPTY=verifier_empty, DIALOG=dialog, TCLTV=tcltv, RESTORE_FAIL=restore_fail, WATCHDOG=watchdog, ROLE=role, RESOLVE=resolve, INSTALL_MODE=install_mode, NOHOME=nohome, WRAITH_HOME=wraith_home, WIFI=wifi, ILLEGAL=illegal, VERIFY=verify, VANISH=vanish, CURL_MODE=curl_mode, PATH=f"{bin_}:{os.environ['PATH']}", PY=str(bin_ / "py"), T=str(t),
                FAIL_SWITCHES=str(fail_switches), FIRST_DROP=first_drop, DOWN_POLLS=str(down_polls),
                WIFI_AFTER=wifi_after, WIFI_READ=wifi_read, START=start, FRONT=front, DROP_AT=drop_at, DISABLED=disabled, CAST=cast, CAST_WIZ=cast_wiz, MAKER=maker, DEVICE=device, **({"URTV_WIFI_WAIT": wifi_wait} if wifi_wait is not None else {}), URTV_KEEP_STOCK="1" if keep else "0", FACTORY=factory, J=str(tree / "optimize" / "run" / "home-switch.json"))
     r = subprocess.run(["bash", str(tree / "optimize" / script), *args], env=env, capture_output=True, text=True)
@@ -542,6 +545,12 @@ cases += [
      lambda c, o, l: c == 0 and "enable-back" not in l),
     ("keep: Home stays with the firmware's launcher: one plain «skipped», the stock home back as Home, nothing was ever off", run("k11", 0, "", keep=True, nohome="yes"),
      lambda c, o, l: c == 0 and "Home switch skipped" in o and "with them off some TVs cannot start" in o and NO_OFF(l)),
+    ("the rescue app is older than the home: it is installed too (2 installs, after the home), the install finishes", run("rs1", 0, "", rescue="old"),
+     lambda c, o, l: c == 0 and l.count("installed") == 2 and l.count("rescue-install") == 1 and "Launcher is home" in o and "تنبيه" not in o),
+    ("no rescue app on the TV: nothing of it is pushed", run("rs0", 0, ""),
+     lambda c, o, l: c == 0 and "rescue-install" not in l and l.count("installed") == 1),
+    ("the rescue update fails: a warning line, the install still finishes (exit 0, Launcher is home) (review F157)", run("rs2", 0, "", rescue="old", rescue_fail="yes"),
+     lambda c, o, l: c == 0 and "rescue-fail" in l and "تنبيه: ما قدرنا نحدّث «إنقاذ تلفزيونك»" in o and "Launcher is home" in o),
     ("keep: ADB drops in the switch: the TV back, switched again, still nothing off", run("k12", 1, "stock", keep=True),
      lambda c, o, l: c == 0 and AGAIN in o and NO_OFF(l) and "Launcher is home" in o),
 ]
