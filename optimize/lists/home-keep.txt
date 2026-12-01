@@ -1,0 +1,4 @@
+# TVs that keep their own home: the home switch is never made on them, and a TV of this list where ours already holds Home gets its
+# stock home back as the Home (nothing is turned on or off). One entry per line: <ro.product.device>@<ro.build.version.sdk>@<start of ro.build.id>,
+# all three must match. Read by optimize/install.sh launcher and, generated into SetupLists.HOME_KEEP, by the setup on the TV (SetupEngine).
+tcl_eu@26@OTT1                         # TCL «Percee TV» OTT box, Android 8.0: the remote stops answering while another app is the default Home, and comes back with TCL's home (report rows 765, 846; R-549)
