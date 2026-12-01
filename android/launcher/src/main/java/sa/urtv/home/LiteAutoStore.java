@@ -10,7 +10,7 @@ import android.content.SharedPreferences;
 public final class LiteAutoStore {
     private LiteAutoStore() { }
 
-    static final String KEY = LiteAuto.KEY, TOLD = "auto_told";
+    static final String KEY = LiteAuto.KEY, TOLD = "suggest_told";   // review F152: a new key, so a beta TV that was told «شغّلنا تلقائيًا» (auto_told) is told the suggestion once
     /** the UI session's wording (4.4 beta 3): the notice once, and the «الوضع الخفيف» row's line; one set of reasons for both */
     static final String SAID = S.n("لاحظنا إن التلفزيون يعلّق (%s مرتين هذا الأسبوع). نقترح «الوضع الخفيف»: افتح الإعدادات وشغّله، أو اختر «مو الحين»."),
             ROW = S.n("نقترح تشغيله: %s مرتين هذا الأسبوع"),

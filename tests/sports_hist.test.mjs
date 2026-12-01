@@ -58,7 +58,7 @@ const groupsText = p => p.evaluate(() => document.getElementById('mp').innerText
   await p.evaluate(() => mpGo({ k: 'league', id: '4668' }));
   await p.waitForTimeout(800);
   const r = await rows(p);
-  check('(a) the league table from the archive\'s own file: in order, Arabic names, points and games played', !errors.length && /^١ الهلال ١٠ .* ٢٦( ف ت خ)?$/.test(r[0] || '')   // the form after the points: ف ت خ in boxes is the default now (4.4, the owner), the fixture's last three results
+  check('(a) the league table from the archive\'s own file: in order, Arabic names, points and games played', !errors.length && /^١ الهلال ١٠ .* ٢٦ ف ت خ$/.test(r[0] || '')   // the form after the points: ف ت خ in boxes is the default now (4.4, the owner), the fixture's last three results
     && /^٢ النصر /.test(r[1] || '') && r.length === 3, JSON.stringify(r) + errors.join('|'));
   check('(a) …and TheSportsDB\'s table is not asked then', !asked.some(u => u.includes('lookuptable')), asked.filter(u => u.includes('lookup')).join());
   const opened = await p.evaluate(() => { MP.zone = 'rows'; MP.r = 0; const x = MP.rows && MP.rows[0]; if (x && x.act) x.act(); MP.qv.b = 0; dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); return MP.view && MP.view.k + ':' + MP.view.id; });
