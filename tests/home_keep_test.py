@@ -14,8 +14,12 @@ def check(name, ok, detail=""):
         bad.append(name)
 
 src = (ROOT / "optimize/install.sh").read_text(encoding="utf-8")
-m = re.search(r'\n  home_keep=no\n.*?\n  rc=0; if \[ "\$home_keep" = yes \]; then rc=14;[^\n]*\n', src, re.S)
-check("install.sh launcher has the home-keep block right before the switch", m is not None)
+m0 = re.search(r'\n  home_keep=no\n.*?\n  fi\n(?=\n  # The switch ended another way)', src, re.S)
+m1 = re.search(r'\n  rc=0; if \[ "\$home_keep" = yes \]; then rc=14;[^\n]*\n', src)
+check("install.sh launcher has the home-keep block before the switch, and the switch line asks it first", m0 is not None and m1 is not None and m0.end() < m1.start(), (m0, m1))
+class M:   # the block, then the switch line, run together
+    def group(self, _): return m0.group(0) + m1.group(0)
+m = M() if m0 and m1 else None
 check("its result 14 is a plain skip with the Arabic line and home-skipped.txt",
       re.search(r'\n    14\) home_skipped=1\n.*?للشخص: .*?home-skipped\.txt" ;;', src, re.S) is not None)
 

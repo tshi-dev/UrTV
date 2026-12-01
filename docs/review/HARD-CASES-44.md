@@ -172,6 +172,9 @@ build `OTT1…`) is now in `optimize/lists/home-keep.txt`, so the setup keeps TC
 are now one script: `optimize/diag-remote.sh` (UrTV as Home, then TCL's home, then UrTV from its tile with TCL's home; Home back as it was; one
 folder; a problem report previewed). Its two discriminators: keys injected over ADB move the focus fast on our home while the remote's do not
 (the remote's path, not the home), and the TCL processes and services that run only with TCL's home.
+A second user (1 Dec) got the remote back with a clean reinstall, the screensaver app first: the home's UI thread waited behind a worker's query of
+the screensaver's provider (`LastGood`'s lock, and `DuaScheduler` from `AdhanSync`); both fixed (R-549). The script also records both apps' versions
+and signers and times the provider.
 
 **Commands for a tester or the reporter.** Run them in this order, once before the install, once after the freeze, and keep each output in its own
 file. Everything here only reads, except the `pm enable` lines, and those turn on only what the ledger says our setup turned off.

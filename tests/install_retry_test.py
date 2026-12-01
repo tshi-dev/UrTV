@@ -489,7 +489,7 @@ def run_finish(rc, current):
 # home_stop_line on its own (Home answering with ours cannot be reached through a whole run of the stub)
 def stop_line(resolve_ans, disabled_ans, state):
     src = (ROOT / "optimize" / "install.sh").read_text(encoding="utf-8")
-    fn = src[src.index("  home_stop_line() {"):src.index("  rc=0; if [ \"$already\" = yes ]")]
+    fn = src[src.index("  home_stop_line() {"):src.index("  rc=0; if [ \"$home_keep\" = yes ]")]
     d = Path(tempfile.mkdtemp())
     (d / "py").write_text('#!/bin/sh\nshift 2\ncase "$1" in *resolve-activity*) printf "%b" "$RA" ;; "pm list packages -d"*) printf "%b" "$DA" ;; esac\n'); (d / "py").chmod(0o755)
     script = f'PY={d}/py; STOCK=com.google.android.apps.tv.launcherx/x.Home; jget() {{ echo "{state}"; }}\n' + fn + 'home_stop_line 1\n'

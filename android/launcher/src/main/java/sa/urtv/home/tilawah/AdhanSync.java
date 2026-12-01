@@ -23,8 +23,17 @@ public final class AdhanSync {
         if (fragment == null) return;   // a failed read says nothing about the alarm
         SharedPreferences sp = c.getSharedPreferences("tilawah", Context.MODE_PRIVATE);
         if (!SchedIdentity.due(sp.getString("sched_identity", ""), p.identity())) return;
-        AdhanScheduler.schedule(c, p);   // records the identity of the place it is set from
-        DuaScheduler.schedule(c);   // 4.4: a new city, method or minutes move the duas' prayer times too
+        final Context app = c.getApplicationContext();
+        final Place fp = p;
+        Runnable set = new Runnable() {
+            @Override public void run() {
+                AdhanScheduler.schedule(app, fp);   // records the identity of the place it is set from
+                DuaScheduler.schedule(app);   // 4.4: a new city, method or minutes move the duas' prayer times too
+            }
+        };
+        // R-549: the home calls this on its UI thread; DuaScheduler asks the screensaver's provider (DuaDays → Place.get) and is synchronized with the
+        // adhan-times thread, so it is set on a thread of its own there and never holds the remote's keys
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) new Thread(set, "adhan-sync").start(); else set.run();
     }
 
     /** The shell asks: whatever the settings say now, set the alarm for it. */

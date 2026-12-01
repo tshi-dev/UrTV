@@ -105,6 +105,30 @@ public final class PlaceMemoryRun {
         LastGood.Read<String> r4 = lg.read(9000, 3000, () -> box[0]);
         check("LastGood: the next answer replaces it, fresh again", "b".equals(r4.value) && !r4.stale);
 
+        // R-549 (the TCL Percee remote, the clean-reinstall lead): while a worker's query hangs (the screensaver's process cold-starting or crashing),
+        // peek and expire on the UI thread answer at once, never behind it; the query's answer then lands, and an expire during it makes the next read ask
+        final LastGood<String> hang = new LastGood<>();
+        hang.read(0, 3000, () -> "old");
+        final java.util.concurrent.CountDownLatch inQuery = new java.util.concurrent.CountDownLatch(1), release = new java.util.concurrent.CountDownLatch(1);
+        Thread worker = new Thread(() -> hang.read(10_000, 3000, () -> {
+            inQuery.countDown();
+            try { release.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            return "new";
+        }));
+        worker.start();
+        try { inQuery.await(); } catch (InterruptedException e) { throw new RuntimeException(e); }
+        final String[] seen = new String[1];
+        Thread ui = new Thread(() -> { seen[0] = hang.peek(); hang.expire(); });   // the UI thread's side, on a thread so a wait shows as a timeout, not a hang
+        ui.setDaemon(true);
+        ui.start();
+        try { ui.join(1000); } catch (InterruptedException e) { throw new RuntimeException(e); }
+        check("LastGood (R-549): peek and expire never wait for a query in flight", !ui.isAlive() && "old".equals(seen[0]));
+        release.countDown();
+        try { worker.join(5000); } catch (InterruptedException e) { throw new RuntimeException(e); }
+        int[] asked = {0};
+        LastGood.Read<String> after = hang.read(10_001, 3000, () -> { asked[0]++; return "newer"; });
+        check("LastGood (R-549): the hung query's answer lands, and the expire during it makes the next read ask again", asked[0] == 1 && "newer".equals(after.value) && !after.stale);
+
         // 1 (review, high): a stale copy never becomes the place or moves the alarm
         Device d = new Device(new FakeStore());
         d.providerFragment = CAIRO;

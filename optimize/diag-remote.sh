@@ -34,6 +34,19 @@ SDK=$(tv "getprop ro.build.version.sdk" | head -n 1)
 say "diag-remote: $(tv "getprop ro.product.manufacturer" | head -n 1) $(tv "getprop ro.product.model" | head -n 1), device $(tv "getprop ro.product.device" | head -n 1), Android $(tv "getprop ro.build.version.release" | head -n 1) (SDK $SDK), build $(tv "getprop ro.build.id" | head -n 1)"
 say "versions: home $(tv "dumpsys package sa.urtv.home | grep -m 1 versionCode" | sed 's/^ *//' | cut -d' ' -f1), extras $(tv "dumpsys package sa.urtv.extras | grep -m 1 versionCode" | sed 's/^ *//' | cut -d' ' -f1)"
 
+# R-549 (a second user: a clean reinstall, the screensaver app first and the home after, brought the remote back): the two apps' versions, install
+# times and signers, and whether the screensaver's settings provider answers, timed (the home reads it at its start)
+for pkg in sa.urtv.screensaver sa.urtv.home sa.urtv.extras; do
+  tv "dumpsys package $pkg" > "$D/package-$pkg.txt"
+  say "$pkg: $(grep -m 4 -E 'versionCode=|versionName=|firstInstallTime=|lastUpdateTime=' "$D/package-$pkg.txt" | sed 's/^ *//' | tr '\n' ' ' | head -c 240)signer $(grep -m 1 -oE 'signatures=PackageSignatures\{[^}]*\}|Signatures: \[[^]]*\]' "$D/package-$pkg.txt" | grep -oE '[0-9a-f]{6,}' | head -n 1)"
+done
+provider_test() {   # $1: phase. The screensaver's settings provider asked once from the shell, timed (a refusal for the shell is an answer too)
+  local t0 t1 o
+  t0=$(now_ms); o=$(tv "content query --uri content://sa.urtv.screensaver.config 2>&1 | grep -oE '^Row: [0-9]+|SecurityException|Permission Denial|Could not find provider|Exception' | sort | uniq -c | head -n 5"); t1=$(now_ms)
+  say "[$1] screensaver provider: $((t1 - t0)) ms, $(grep -c 'Row:' <<< "$o") rows; $(grep -v 'Row:' <<< "$o" | sed 's/^ *//' | tr '\n' ' ')"   # never the values: they hold the person's settings
+}
+provider_test start
+
 # who has Home now (given back at the end), and the TV's own home: the journal first, else the one app besides ours that answers Home
 START_HOME=$(tv "cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN" | grep -E '^[A-Za-z0-9_.]+/' | tail -n 1)
 STOCK=$(jget stock 2> /dev/null || true)
@@ -123,6 +136,7 @@ echo "(waiting 75 s with UrTV as the Home: the remote moved briefly, then froze)
 sleep "${URTV_DIAG_WAIT:-75}"
 remote_test U 20
 keys_test U
+provider_test U
 collect U
 if [ -n "$STOCK" ]; then
   echo "Phase S: the TV's own home is the Home."

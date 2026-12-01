@@ -59,7 +59,10 @@ check("the ticket travels with the settings read: ConfigSnapshot takes it before
       and "public static DayParts now(Context c, String fragment, long ticket)" in text(T + "DayParts.java") and "onConfig(Context c, String fragment, long ticket)" in text(T + "AdhanSync.java"))
 check("the scheduler runs one at a time", "static synchronized void schedule(Context c, Place place)" in text(T + "AdhanScheduler.java"))
 check("AdhanSync.onConfig: a null fragment (failed read or an old copy) decides nothing about the alarm; a real one is compared with what the alarm was really set from",
-      "if (fragment == null) return;" in on and on.index("if (fragment == null) return;") < on.index("SchedIdentity.due(") and on.index("SchedIdentity.due(") < on.index("AdhanScheduler.schedule(c, p)") and "sched_identity" in on and "putString" not in sync)
+      "if (fragment == null) return;" in on and on.index("if (fragment == null) return;") < on.index("SchedIdentity.due(") and on.index("SchedIdentity.due(") < on.index("AdhanScheduler.schedule(app, fp)") and "sched_identity" in on and "putString" not in sync)
+check("AdhanSync.onConfig (R-549): on the home's UI thread the alarm and the duas are set on a thread of their own (DuaScheduler asks the screensaver's provider)",
+      'if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) new Thread(set, "adhan-sync").start(); else set.run();' in on
+      and on.index("DuaScheduler.schedule(app)") < on.index('new Thread(set, "adhan-sync")'))
 check("the reschedule from the shell and the phone sets the alarm from the place it just read", "AdhanScheduler.schedule(c, Place.get(c));" in sync)
 sch = text(T + "AdhanScheduler.java")
 check("AdhanScheduler.schedule(c, place) is the ONE writer of sched_identity (it records the place it is set from, bundled or not), whoever calls it",
