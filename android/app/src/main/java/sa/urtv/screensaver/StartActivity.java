@@ -148,11 +148,33 @@ public class StartActivity extends Activity {
     private void choose(String key) {
         if ("more".equals(key)) { more = true; draw(); return; }
         if ("full".equals(key)) { full = true; draw(); return; }
+        if ("kids".equals(key)) { kidsStart(); return; }
         prefs.applyStart(key);
-        if ("kids".equals(key)) {   // «للصغار»: the lock needs a PIN: the family settings, on «الرقابة الأبوية»
-            startActivity(new Intent(this, SettingsActivity.class).putExtra("screen", SettingsHub.FAMILY).putExtra("hubAt", SettingsHub.FAMILY).putExtra("want", "الرقابة الأبوية"));
-        }
         finish();
+    }
+
+    /**
+     * «للصغار»: kids mode needs a PIN, so the start waits for it (design review S16): with one set it is applied and the family settings open on
+     * «الرقابة الأبوية» for the locks; with none nothing changes, the launcher's PIN page opens, and this screen stays for the person to choose
+     * «للصغار» again once the PIN is there. The launcher is asked on a thread (a provider query blocks).
+     */
+    private void kidsStart() {
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            final Boolean set = NowPlayingBridge.pinAsk(app);
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                if (Boolean.TRUE.equals(set)) {
+                    prefs.applyStart("kids");
+                    startActivity(new Intent(this, SettingsActivity.class).putExtra("screen", SettingsHub.FAMILY).putExtra("hubAt", SettingsHub.FAMILY).putExtra("want", "الرقابة الأبوية"));
+                    finish();
+                    return;
+                }
+                android.widget.Toast.makeText(this, conv("للصغار يحتاج رمزًا: حط الرمز، ثم اختر «للصغار» مرة ثانية"), android.widget.Toast.LENGTH_LONG).show();
+                try { startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.ParentalActivity")); }
+                catch (RuntimeException e) { android.widget.Toast.makeText(this, conv("ثبّت الواجهة الرئيسية «تلفزيونك» أولاً"), android.widget.Toast.LENGTH_LONG).show(); }
+            });
+        }, "kids-pin").start();
     }
 
     /** «كامل»: every part ticked; OK on one takes it out or puts it back; «كمّل» applies «كامل» with the parts taken out (docs mockup 02) */

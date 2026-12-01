@@ -91,6 +91,20 @@ final class NowPlayingBridge {
         }
     }
 
+    /** a PIN is set in the launcher (the answer only): «ابدأ بـ» «للصغار» waits for it. null when the launcher did not answer (blocks: never on the UI thread). */
+    static Boolean pinAsk(Context c) {
+        Cursor cur = null;
+        try {
+            cur = c.getApplicationContext().getContentResolver().query(Uri.parse("content://sa.urtv.home.nowplaying/pin_set"), null, null, null, null);
+            if (cur == null || cur.getColumnIndex("set") < 0 || !cur.moveToFirst()) return null;
+            return cur.getInt(cur.getColumnIndex("set")) == 1;
+        } catch (Exception ignored) {
+            return null;
+        } finally {
+            if (cur != null) try { cur.close(); } catch (Exception ignored) { }
+        }
+    }
+
     private static volatile boolean kidsBusy;
     /** kids mode as the launcher last said it (a copy kept in hub_seen, like the clean mask): no query, so it is safe on the UI thread (kidsAsk blocks). The first start after the
      *  install, before any answer, takes the safe side (kids); a thread asks the launcher again for the next one. */
