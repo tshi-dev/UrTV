@@ -6,6 +6,16 @@ Do NOT press «Post». Save it as a draft (close the composer → «Save»). Che
 If X is not signed in, or Chrome is not usable from here: BLOCKED x-draft with the reason; don't sign in yourself.
 Report: one line `DONE x-draft` (or BLOCKED) on work/tester-report, with a screenshot of the saved draft at tester/x-draft/draft.png.
 
+TRIGGER hdmi-preview (1 Dec, supervisor). Run it LAST, after player-upgrade.
+A user asked for a small live HDMI picture on the home. This is a feasibility test only.
+Build: UrTV repo, Actions run 46693494891, artifact `apks` → urtv-home.apk (branch work/hdmi-preview-spike 55d7b311). It adds a hidden test screen and nothing else.
+Steps: follow the «Tester steps» at the end of docs/research/HDMI-PREVIEW.md on that branch (1–8), with these notes:
+- First check whether anything with a picture is plugged into an HDMI port (`dumpsys tv_input` / the input list). If nothing is, do steps 4 and 7 only and say so.
+- Volume around 10 before step 5. The TV stays muted otherwise.
+- No phone photo is possible, so describe what you see on screen (screencap can't capture the video layer). Also try `screencap` anyway and note whether the box is black.
+- Afterwards, put the normal home back: install the current apk-next urtv-home.apk (from the next build) over it, and check `dumpsys package sa.urtv.home | grep versionName`.
+Report to tester/hdmi/REPORT.md together with hdmi-preview.log, then `DONE hdmi-preview ...`.
+
 TRIGGER player-upgrade (1 Dec, supervisor). Run it AFTER perf-boot.
 The owner approved a signed test build of the new Player: public pre-release v0.11.0-rc1 (versionCode 1191, same signing cert SHA-256 13:AD:E7:…:DF:EA as v0.10.0).
 APK: https://github.com/tshi-dev/UrTV-Player/releases/download/v0.11.0-rc1/urtv-player-0.11.0-rc1.apk (check it against the .sha256 next to it).
