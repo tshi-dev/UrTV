@@ -1,3 +1,19 @@
+TRIGGER perf-boot (1 Dec, supervisor). Run it RIGHT AFTER player-side, before anything else.
+Users say: «لمن أشغل الجهاز صار فيه ثقل شوي» (since UrTV, the TV feels heavy after it is turned on). Find out where the time and CPU go. Measure, don't guess.
+1. Cold boot ×3 (`reboot`). For each:
+   - boot time to the home drawn (logcat `Displayed sa.urtv.home` / `am_activity_launch_time`, plus sys.boot_completed);
+   - then every 10 s for 3 min: `top -b -n1 -m 15` (CPU of sa.urtv.*, system_server, surfaceflinger) and `dumpsys meminfo -s` totals;
+   - the D-pad on the home at 30 s, 60 s and 120 s after boot: `dumpsys gfxinfo sa.urtv.home reset`, then 20 presses, then `gfxinfo` (janky %, p90, p99).
+2. What wakes at boot: `dumpsys activity broadcasts | grep -A3 BOOT_COMPLETED` (receivers of sa.urtv.*); `dumpsys jobscheduler | grep sa.urtv`; `dumpsys alarm | grep sa.urtv`; network fetches in the first 2 min (logcat tags of sa.urtv).
+3. Bisect one boot each, with only ONE thing changed, back to normal after:
+   a) Extras accessibility service off (`settings put secure enabled_accessibility_services` without the sa.urtv entry; note the original value and put it back);
+   b) home card none (`saver.sh home-card none`) and look glass → a plain look;
+   c) saver app force-stopped / disabled before reboot (`pm disable-user sa.urtv`, re-enable after);
+   d) UrTV not the home (the stock launcher as home for one boot, put ours back after).
+   Same measures as 1 for each.
+4. The same 20-press gfxinfo with the TV running 10 min after boot (steady state), for comparison.
+Report to tester/perf/REPORT.md with a table (case × boot ms, CPU% of the top 5 processes over the 3 min, janky %, p90). Name the biggest cost. Then `DONE perf-boot ...` on work/tester-report. Restore everything.
+
 TRIGGER player-side (1 Dec, supervisor)
 Answer to your player-full BLOCKED. Keep the debug app («مشغّل تلفزيونك», com.urtv.player.debug) installed NEXT TO the owner's Player and test it there. Do not touch the owner's Player or its lists. The in-place upgrade test comes later with a signed build; a job session is preparing it.
 Test list: the public list https://iptv-org.github.io/iptv/countries/sa.m3u. Add it in the debug app with «إضافة قائمة». If it fails, try https://iptv-org.github.io/iptv/languages/ara.m3u. FM: use whatever stations the app offers built in.
