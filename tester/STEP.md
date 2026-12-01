@@ -1,3 +1,17 @@
+TRIGGER doctor-reports (1 Dec, supervisor, from the owner). Do it NOW, before the next step of your round. PC only, about 10 minutes.
+The owner posted the Doctor on X, and wants the reports checked. Reports land in Google Sheets: the UrTV setup-form RESPONSES spreadsheet in the owner's Google account (the one whose Apps Script holds `sync.gs` and `doctor`). Tabs: `doctor` and `doctor_refused`.
+1. Open it in Chrome (the owner's signed-in Google account; if you can't find it, look in Google Drive for the form «UrTV» responses sheet). Do NOT edit anything in the sheet.
+2. Export both tabs as CSV (File → Download → CSV) into the owner's OneDrive «ai folder»/UrTV/doctor-reports/<date>/. The CSVs stay ON THE PC: the UrTV repo is PUBLIC.
+3. Push ONLY a summary to tester/doctor-reports/SUMMARY.md on work/tester-report:
+   - total rows, and rows since 1 Dec 17:00 Riyadh (the post);
+   - per brand/model, Android version and doctor_version;
+   - the verdict/fixes/tips columns grouped by cause, with counts;
+   - doctor_refused: the reasons per day, with counts;
+   - whether the test rows from our own TV (codes D-3NS2-FJBS, D-6VNN-ZWCF, D-XE67-ZCHS) are in it, marked as ours.
+   No install ids, hashes, IPs, network names or any free text a person typed: describe those only in your own words.
+4. `DONE doctor-reports <n> rows (<m> since the post)` on work/tester-report.
+If you can't open the sheet: BLOCKED doctor-reports with the reason.
+
 TRIGGER x-draft (1 Dec, supervisor, from the owner). Do it NOW, between steps of the current round. It's a 5-minute task on the PC, not the TV.
 The owner asked: open Chrome on this PC (his own signed-in X account at https://x.com), and make a post DRAFT:
 - the text: tester/x-draft/post.txt, exactly as written, line breaks included;
