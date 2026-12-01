@@ -94,7 +94,8 @@ check("§5 the shape never changes on focus: a row's focused and resting fills h
       "s.addState(new int[] {android.R.attr.state_focused}, focused(c, l, radiusDp));\n        s.addState(new int[] {}, panel(c, l, radiusDp));" in paint
       and "round(WHITE, radius)" in couch and "round(selected, radius)" in couch and "round(rest, radius)" in couch)
 check("§6 the settings' list fades at an edge with more beyond it (every style: the one scroll view)", "scroll.setVerticalFadingEdgeEnabled(true);" in settings and "scroll.setFadingEdgeLength(dp(56));" in settings)
-check("§6 the big clock is dark glass on the light veil (scenes and the photos' clock)", "dark = darkScene || light;" in read(HOME / "SceneClock.java")
+check("§7 the big clock's digits follow the picture behind them (a pale sky: solid ink; a night sky: an opaque near-white frost), opaque, in both lights",
+      "dark ? ink() : frost(false)" in read(HOME / "SceneClock.java") and "fill.setAlpha(0xFF);" in read(HOME / "SceneClock.java")
       and "scenes.light(light)" in main and "photoClock.light(light)" in main)
 check("the layout check's lines are a debug build's only, positions only", "if (!BuildConfig.DEBUG" in probe and "if (BuildConfig.DEBUG) {   // docs/design/LAYOUT.md's check" in main
       and "if (BuildConfig.DEBUG) scroll.getViewTreeObserver().addOnGlobalFocusChangeListener(this::probeFocus);" in settings)

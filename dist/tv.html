@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261201183435">
+<meta name="urtv-build" content="20261201183709">
 <title>شاشة تلفزيونك</title>
 <style>
   @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -3592,6 +3592,11 @@ function fitCards(){
   try{ return fitCards0(); }finally{ frostColumn(); setTimeout(sayRects, 50); }
 }
 function frostColumn(){
+  if(FROST && document.documentElement.classList.contains('row')){
+    CARDS.forEach(c => c.el.style.removeProperty('display'));
+    CARDS.forEach(c => { const b = c.el.getBoundingClientRect(); if(CARDS.length > 1 && (b.top < -.5 || b.bottom > innerHeight + .5)) c.el.style.setProperty('display', 'none', 'important'); });
+    return;
+  }
   if(!FROST || !document.documentElement.classList.contains('side')) return;
   CARDS.forEach(c => c.el.style.removeProperty('display'));
   const shown = CARDS.slice(), over = () => shown.length && shown[0].el.getBoundingClientRect().top < -.5 || shown.some(c => c.el.getBoundingClientRect().bottom > innerHeight + .5);

@@ -41,6 +41,7 @@ the dock's *measured* top (`HomeGrid.aboveDock`).
 **«كنبة»'s shelf.** The strip's cards and the side column's last card stand on **one line, 32 above the dock** (both pages align their cards to their
 bottom). Cards are their content's height, so their tops differ; the shared bottom line is what makes them one row, the way apps stand on a shelf.
 The column's cards keep 24 between them and grow upward from that line; the first card's top floats (never higher than 24 under the buttons' panel).
+A card that does not fit whole, in the column or in the strip (a long verse at the 22 px floor), is left out, never cut through the shelf (`frostColumn`).
 
 **The dock is centred** in «كنبة» (icons) and on the grid in the other ways (tiles). A row of icons on «كنبة» stands under the big clock, which is centred
 on the screen's axis with the date over it: the row is part of that axis (the owner's 4.4 decision, «the row centred in every way»). Its band, the
@@ -112,10 +113,13 @@ The dock's icon size (the user's second idea) is «تطبيقات في الشر�
   that way): never a row cut hard at the bottom edge (the settings, every style).
 ## 7. The big clock
 
-* The big glass clock in light mode is **dark glass** on the light veil (`SceneClock.setLight`): the white frost on a pale veil was the veil's own
-  colour.
+* The big clock's digits follow **the picture behind them**, not the home's light: on a pale sky they are **solid deep ink** (#14161A with only a
+  breath of the picture, no white sheen: `SceneClock.ink`); on a night sky an **opaque near-white frost** (the picture's colour at a quarter, three
+  quarters white: `frost`). Both are opaque. Measured: the old night frost (72 % picture + 30 % white, see-through) 2.2 to 2.6:1, the dark ink over
+  the night skyline in light mode 2.45:1, the frost 4.67:1.
 * **The big clock's digits stand at least 3:1 against the photo behind them**, measured as the screen shows them: the debug build copies the
-  window's pixels (PixelCopy) and compares the digits' own pixels (the clock's glyph mask) with the rest of their box (`LayoutProbe.clockContrast`).
+  window's pixels (PixelCopy) and compares the digits' own pixels (the clock's glyph mask) with the band of the picture 12 px round them, what the
+  eye reads a glyph's edge against (`LayoutProbe.clockContrast`).
   The veil over the photo is what sank them (1.45:1 in light, 2.5:1 in dark, measured): while the big clock is on, the veil's middle band, where the
   digits stand, is thinned to 8 % (`Look.scrim`, `CLOCK_BAND`); the top and the bottom, where the words are, keep their veil.
 * The date, the city's zone line and the prayer line over the big clock end **24 above its digits** as one stack (`applyLift`): «بتوقيت الرياض» ran into

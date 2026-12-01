@@ -3986,6 +3986,11 @@ function fitCards(){
 }
 // LAYOUT.md §4: «كنبة»'s side column never cuts a card: a card that does not fit whole in it is left out (the first ones stay), never shrunk under 22 px
 function frostColumn(){
+  if(FROST && document.documentElement.classList.contains('row')){   // the strip too: a card taller than the strip (a long verse at the 22 px floor) is left out, never cut through the shelf
+    CARDS.forEach(c => c.el.style.removeProperty('display'));
+    CARDS.forEach(c => { const b = c.el.getBoundingClientRect(); if(CARDS.length > 1 && (b.top < -.5 || b.bottom > innerHeight + .5)) c.el.style.setProperty('display', 'none', 'important'); });
+    return;
+  }
   if(!FROST || !document.documentElement.classList.contains('side')) return;
   CARDS.forEach(c => c.el.style.removeProperty('display'));
   const shown = CARDS.slice(), over = () => shown.length && shown[0].el.getBoundingClientRect().top < -.5 || shown.some(c => c.el.getBoundingClientRect().bottom > innerHeight + .5);

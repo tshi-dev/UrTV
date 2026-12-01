@@ -74,8 +74,8 @@ final class SceneClock extends View {
 
     void setLight(boolean l) {
         if (l == light) return;
-        light = l;
-        dark = darkScene || light;
+        light = l;   // kept for the rim only: the digits follow the picture (LAYOUT.md §7)
+        dark = darkScene;
         shaderFor(getWidth(), getHeight());
         invalidate();
     }
@@ -84,7 +84,7 @@ final class SceneClock extends View {
         glass = glassCopy;
         box = digits;
         darkScene = darkClock;
-        dark = darkClock || light;
+        dark = darkClock;   // LAYOUT.md §7: by the picture behind (a pale sky: the ink; a night sky: the frost), never by the light of the home, whose veil is thin over the digits
         shaderFor(getWidth(), getHeight());
         invalidate();
     }
@@ -101,9 +101,9 @@ final class SceneClock extends View {
         m.postTranslate(f[1], f[2]);
         sh.setLocalMatrix(m);
         fill.setShader(sh);
-        fill.setColorFilter(new ColorMatrixColorFilter(light ? ink() : frost(dark)));
-        fill.setAlpha(light || !dark ? 0xFF : 0xF0);   // LAYOUT.md §7: opaque, so the sky behind never thins the digits   // a little see-through: the scene shows faintly through the frost (never on the light veil)
-        edge.setColor(light ? 0x9914161A : 0xE6FFFFFF);   // a thin bright rim, on a dark clock too (the fog scene's); the light's own ink round the digits on its veil
+        fill.setColorFilter(new ColorMatrixColorFilter(dark ? ink() : frost(false)));   // a pale scene: solid deep ink; else the near-white frost
+        fill.setAlpha(0xFF);   // LAYOUT.md §7: opaque, so the sky behind never thins the digits   // a little see-through: the scene shows faintly through the frost (never on the light veil)
+        edge.setColor(dark ? 0x9914161A : 0xE6FFFFFF);   // a thin bright rim, on a dark clock too (the fog scene's); the light's own ink round the digits on its veil
         shadow.setColor(0x33000000);
         shadow.setShadowLayer(12 * density, 0, 3 * density, 0x59000000);   // soft: the digits read on a bright sky and a dark one
     }
@@ -176,7 +176,7 @@ final class SceneClock extends View {
                 new int[] {0x8CFFFFFF, 0x00FFFFFF, 0x00FFFFFF, 0x38FFFFFF}, new float[] {0f, 0.38f, 0.7f, 1f}, Shader.TileMode.CLAMP));
         c.drawText(text, x, y, shadow);   // the soft dark shadow under the glass
         c.drawText(text, x, y, fill);
-        if (!light) c.drawText(text, x, y, sheen);   // the light's digits are solid ink: no white sheen across them (LAYOUT.md §7)
+        if (!dark) c.drawText(text, x, y, sheen);   // the light's digits are solid ink: no white sheen across them (LAYOUT.md §7)
         c.drawText(text, x, y, edge);
     }
 }
