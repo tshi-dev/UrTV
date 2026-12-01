@@ -288,6 +288,23 @@ final class HomeCard {
         return true;
     }
 
+    /**
+     * docs/dev/PERF-BOOT.md (the tester's boot round on a G08: the home 4.2 % of the CPU, 1.8 % with no card, 1.4 % with the add-on's service off):
+     * while ANY accessibility service is on, Chromium keeps the page's accessibility tree and sends its changes through the home and system_server,
+     * for a page nobody can reach (the card is unfocusable; the focus and OK are the Android side's). The page is left out of the accessibility
+     * tree, so nothing asks Chromium for it, unless a screen reader is on (a spoken-feedback service or touch exploration): then it stays readable
+     * as before. Our add-on never reads the card (it reads the window only when a phone types into a field).
+     */
+    static boolean hideFromA11y(Context c) {
+        try {
+            android.view.accessibility.AccessibilityManager am = (android.view.accessibility.AccessibilityManager) c.getSystemService(Context.ACCESSIBILITY_SERVICE);
+            if (am == null || !am.isEnabled()) return true;
+            return !am.isTouchExplorationEnabled() && am.getEnabledAccessibilityServiceList(android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_SPOKEN).isEmpty();
+        } catch (RuntimeException e) {
+            return false;   // not known: as before
+        }
+    }
+
     /** the page runs again; B7 (first-frame guard): after another app the card flickered (a blank or half-drawn frame before the page painted again): it is shown once the page has drawn its first frame after the return (visual state), at the latest after 700 ms */
     private void resumeWeb() {
         web.onResume();
@@ -497,6 +514,7 @@ final class HomeCard {
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        if (hideFromA11y(activity)) web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);   // PERF-BOOT: see hideFromA11y
         web.setWebViewClient(new WebViewClient() {
             /** The renderer died or was killed for memory: the dead view is thrown away (never reloaded) and, if the home screen is in front, made again at most twice in ten minutes. */
             @Override

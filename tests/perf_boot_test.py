@@ -41,6 +41,17 @@ check("HomeCard: after the first frame and BOOT_CARD_WAIT_MS, made unless a late
 m = re.search(r"static final long BOOT_CARD_WAIT_MS = (\d+);", card)
 check("HomeCard: the wait is short (at most 3 s after the first frame)", m and 0 < int(m.group(1)) <= 3000, m and m.group(1))
 
+# ---- the card's page left out of the accessibility tree unless a screen reader is on (Chromium's tree cost the home and system_server while any service was on)
+cr = method(card, "private boolean create(String u)")
+check("HomeCard: the page is hidden from accessibility when hideFromA11y says so, before it loads",
+      "if (hideFromA11y(activity)) web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);" in cr
+      and cr.index("hideFromA11y(activity)") < cr.index("web.loadUrl(u);"))
+ha = method(card, "static boolean hideFromA11y(Context c)")
+check("HomeCard: a screen reader (spoken feedback or touch exploration) keeps the page readable; not known keeps it as before",
+      "!am.isTouchExplorationEnabled()" in ha and "FEEDBACK_SPOKEN).isEmpty()" in ha and "return false;   // not known: as before" in ha)
+check("HomeCard: the card's own focus targets keep their names (the tester's round reads them)",
+      'target.setContentDescription(S.t("المهام"));' in card and 'market.setContentDescription(S.t("الأسواق"));' in card)
+
 # ---- the add-on's accessibility service: it slows the WHOLE TV if it listens to more than it needs (every app's content changes) or works per key
 X = ROOT / "android/extras/src/main"
 xml = src(X / "res/xml/extras_service.xml")
