@@ -7,6 +7,7 @@ TRIGGER rc6-full
 3. The rc5 parts not done: «كامل» at 720p with large text (scrolls, «كمّل» reachable); settings search «الأذان» with the adhan part off shows «الجزء مقفل، فعّله»; light mode: «كل التطبيقات» focus and «ابدأ بـ» rows visible; dialogs, تلاوة, أذان, an install screen: shots in dark (and note which are not slate #1E2126).
 4. rc6 changes: «للصغار» with a PIN set asks the PIN then turns kids mode on; without a PIN nothing breaks; the light-mode suggestion text (only if it appears, never automatic).
 5. Games with phones only if a phone is available (else write NOT TESTED).
+6. Doctor recheck: `dumpsys package sa.urtv.home | grep versionName` (write it). Open «تطبيقات مقترحة» and SCROLL DOWN to the end: is «فحص تلفزيونك» there (on 3.712/3.714 it is the 5th tile, a row on its own below the fold)? Shot. Do not send a doctor report.
 Shots to tester/rc6/ (clean). Report tester/rc6/REPORT.md, then `DONE rc6-full PASS|FAIL <n>`. Restore the owner's setup (and `wm density reset` after any reboot).
 
 TRIGGER player-full
