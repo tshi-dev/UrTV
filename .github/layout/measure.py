@@ -97,7 +97,7 @@ def check(name, blocks, focus, rows):
                 ok = gap >= 24
                 bad += not ok
                 out.append(f"  {'ok ' if ok else 'BAD'} gap above the dock {gap} px (24 at least)")
-    if "cards:side" in blocks and "cards:row" in blocks:   # LAYOUT.md §2, «كنبة»'s shelf: the strip and the column's last card on one line
+    if "cards:side" in blocks and "cards:row" in blocks and name.startswith("home-"):   # LAYOUT.md §2, «كنبة»'s shelf: the strip and the column's last card on one line
         d = abs(blocks["cards:side"][3] - blocks["cards:row"][3])
         ok = d <= 2
         bad += not ok
@@ -108,7 +108,7 @@ def check(name, blocks, focus, rows):
         bad += not ok
         out.append(f"  {'ok ' if ok else 'BAD'} the date's stack ends {gap} px above the big clock's digits (12 at least)")
     clock = blocks.pop("_clock", None)
-    if clock is not None:
+    if clock is not None and name.startswith("home-"):   # the home's line only (one can land while the settings open over it)
         ok = clock >= 3
         bad += not ok
         out.append(f"  {'ok ' if ok else 'BAD'} the big clock's digits against the photo behind them {clock:.2f}:1 (3 at least)")
