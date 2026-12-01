@@ -1,0 +1,55 @@
+Physical density: 320
+45000
+   Muted: true
+12-01 23:22:07.918 D/TvInputManagerService(  690): createSessionInternalLocked(inputId=com.tcl.tvinput/.TvPassThroughService/HW17, sessionId=eb23e4c2-2f9f-4796-b3f2-687ca1f68818)
+12-01 23:22:07.970 D/TvInputManagerService(  690): onSessionCreated(inputId=com.tcl.tvinput/.TvPassThroughService/HW17)
+12-01 23:22:07.971 D/TvInputManagerService(  690): onVideoUnavailable(0)
+12-01 23:22:07.982 D/TvInputManagerService(  690): notifyCurrentChannelInfosUpdatedLocked
+12-01 23:22:08.104 I/TclHdmiControlService(  690): portSelect:portId=3,getPowerStatus=0,isAddressAllocated=true
+12-01 23:22:08.104 D/TclHdmiControlService(  690): arcPortId=4, selectedPortId=3
+12-01 23:22:08.106 D/TclHdmiControlService(  690): CECDEBUG sendCecCommand:<Routing Change> 0F:80:00:00:30:00
+12-01 23:22:08.259 D/TclHdmiDfx(  690): send:{"objectInstance":"com.android.server.hdmi.TclHdmiControlService@5746e6","className":"TclHdmiControlService","pid":690,"uid":1000,"time":1796156528107,"timeStamp":1796156528107,"mOpcode
+12-01 23:22:08.527 D/TvInputManagerService(  690): onContentAllowed()
+12-01 23:22:08.529 I/UrTV-HDMI( 5094): onContentAllowed com.tcl.tvinput/.TvPassThroughService/HW17
+12-01 23:22:08.547 D/TvInputManagerService(  690): onVideoUnavailable(2)
+12-01 23:22:08.548 I/UrTV-HDMI( 5094): onVideoUnavailable com.tcl.tvinput/.TvPassThroughService/HW17 reason=2 (WEAK_SIGNAL)
+12-01 23:22:08.576 D/TclHdmiControlService(  690): notifyCecGameMasterStatus, on: false
+12-01 23:22:08.576 D/TclHdmiControlService(  690): ArcHandler handleMessage:275
+12-01 23:22:09.109 D/TclHdmiControlService(  690): CECDEBUG sendCecCommand:<Set Stream Path> 0F:86:30:00
+12-01 23:22:09.211 D/TclHdmiDfx(  690): send:{"objectInstance":"com.android.server.hdmi.TclHdmiControlService@5746e6","className":"TclHdmiControlService","pid":690,"uid":1000,"time":1796156529109,"timeStamp":1796156529109,"mOpcode
+12-01 23:22:09.211 D/HeCore_HdmiAnalyse(  670): [handleHdmiMessage] hint:801, flag:0, dataMsg:{"objectInstance":"com.android.server.hdmi.TclHdmiControlService@5746e6","className":"TclHdmiControlService","pid":690,"uid":1000,"time"
+12-01 23:22:46.471 D/TvInputManagerService(  690): notifyCurrentChannelInfosUpdatedLocked
+12-01 23:22:46.472 D/TvPassThroughSession( 1314): onSetSurface()  surface = null isHideTvViewTune = false
+12-01 23:22:46.474 I/UrTV-HDMI( 5094): onStop: reset (session released) com.tcl.tvinput/.TvPassThroughService/HW17
+12-01 23:22:46.482 D/TvInputManagerService(  690): releaseSession(sessionToken=android.os.Binder@99afc79)
+12-01 23:22:46.482 D/TvInputManagerService(  690): notifyCurrentChannelInfosUpdatedLocked
+12-01 23:22:46.506 D/TvPassThroughSession( 1314): onSetSurface()  surface = null isHideTvViewTune = false
+12-01 23:22:46.509 I/TclHdmiControlService(  690): deviceSelect:deviceId=0,getPowerStatus=0,isAddressAllocated=true
+12-01 23:22:46.509 D/TclHdmiControlService(  690): arcPortId=4, selectedPortId=0
+12-01 23:22:46.547 D/TclHdmiControlService(  690): CECDEBUG sendCecCommand:<Active Source> 0F:82:00:00
+12-01 23:22:46.554 D/TclHdmiControlService(  690): notifyCecGameMasterStatus, on: false
+12-01 23:22:46.571 D/HdmiControlService(  690): Switching to full volume behavior
+12-01 23:22:46.572 D/HdmiControlService(  690): Switching to full volume behavior
+12-01 23:22:46.572 D/TclHdmiControlService(  690): ArcHandler handleMessage:275
+12-01 23:22:46.651 D/TclHdmiDfx(  690): send:{"objectInstance":"com.android.server.hdmi.TclHdmiControlService@5746e6","className":"TclHdmiControlService","pid":690,"uid":1000,"time":1796156566548,"timeStamp":1796156566548,"mOpcode
+12-01 23:22:46.652 D/HeCore_HdmiAnalyse(  670): [handleHdmiMessage] hint:801, flag:0, dataMsg:{"objectInstance":"com.android.server.hdmi.TclHdmiControlService@5746e6","className":"TclHdmiControlService","pid":690,"uid":1000,"time"
+12-01 23:22:46.679 W/Binder  (  690): 	at com.android.server.tv.TvInputManagerService$WatchLogHandler.handleMessage(TvInputManagerService.java:4442)
+12-01 23:22:47.509 D/TclHdmiControlService(  690): ArcHandler handleMessage:260
+12-01 23:22:47.509 D/TclHdmiControlService(  690): clear last_deviceselect_physicaladdress
+12-01 23:23:27.299 D/TvInputManagerService(  690): onPackageUpdateFinished(packageName=sa.urtv.home)
+12-01 23:23:27.299 D/TvInputManagerService(  690): buildTvInputList
+12-01 23:23:27.367 D/TvInputManagerService(  690): add com.mediatek.AirplayAPK/.AirPlayTvInputService
+12-01 23:23:27.387 D/TvInputManagerService(  690): add com.movieboxpro.androidtv/com.movieboxpro.android.tvchannel.PreviewVideoInputService
+12-01 23:23:27.388 D/TvInputManagerService(  690): add com.tcl.channelplus/com.tcl.iptv.service.InputService
+12-01 23:23:27.388 D/TvInputManagerService(  690): add com.tcl.tvinput/.TunerInputService/HW2
+12-01 23:23:27.388 D/TvInputManagerService(  690): add com.tcl.tvinput/.TvPassThroughService/HW15
+12-01 23:23:27.388 D/TvInputManagerService(  690): add com.tcl.tvinput/.TvPassThroughService/HW16
+12-01 23:23:27.388 D/TvInputManagerService(  690): add com.tcl.tvinput/.TvPassThroughService/HW17
+12-01 23:23:27.388 D/TvInputManagerService(  690): add com.tcl.tvinput/.TvPassThroughService/HW18
+12-01 23:23:27.388 D/TvInputManagerService(  690): add com.tcl.tvinput/.TvPassThroughService/HW3
+12-01 23:23:27.388 D/TvInputManagerService(  690): add org.videolan.vlc/.PreviewVideoInputService
+12-01 23:23:27.388 D/TvInputManagerService(  690): onSomePackagesChanged()
+12-01 23:23:27.389 D/TvInputManagerService(  690): Skipped building TV input list due to replacing
+12-01 23:23:27.602 D/TvInputManagerService(  690): onPackageUpdateFinished(packageName=sa.urtv.home)
+12-01 23:23:27.602 D/TvInputManagerService(  690): onSomePackagesChanged()
+12-01 23:23:27.602 D/TvInputManagerService(  690): Skipped building TV input list due to replacing

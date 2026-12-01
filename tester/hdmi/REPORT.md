@@ -1,0 +1,16 @@
+# hdmi-preview (1 Dec): feasibility test, spike build `sa.urtv.home` 4.4 versionCode 728 (Actions run 46693494891, branch work/hdmi-preview-spike)
+**Nothing is plugged into any HDMI port** (all 4 ports `cable_connection_status=2` in `dumpsys tv_input`, no CEC device besides the TV itself in `dumpsys hdmi_control`). So, as the trigger says, I did **steps 4 and 7 only**; 5 and 6 (picture, sound, CEC wake of a source) could NOT be tested. Volume untouched, the TV stayed muted.
+- Install: `pm install -r` of the artifact's `urtv-home.apk` over home 725: **Success, versionCode 728** (same signing, no uninstall).
+## Step 4 — the test screen
+`am start -n sa.urtv.home/.HdmiPreviewTestActivity` opens. First log line: `start sdk=34 model=Smart TV Pro live_tv=true leanback=true tvInputManager=true`. Header: **«inputs reported: 10, listed: 5»**. The left list (1-test-screen-inputs.png): `AV [COMPOSITE, passthrough, DISCONNECTED] …/HW3`, then **`HDMI 3 [HDMI, passthrough, CONNECTED_STANDBY] …/HW17`, `HDMI 4 …/HW18`, `HDMI 1 …/HW15` (and HDMI 2 /HW16 below)**: all four HDMI inputs are `CONNECTED_STANDBY` although nothing is plugged in (TCL reports standby, not DISCONNECTED). The 640×360 box is black before any tune.
+## Step 7 — OK on an HDMI port with nothing plugged in (HDMI 3, HW17)
+Callbacks in order (hdmi-preview.log): `tune HDMI 3 …HW17 uri=content://android.media.tv/passthrough/…` → `onVideoUnavailable reason=0 (UNKNOWN)` at +70 ms → `onContentAllowed` at +0.6 s → **`onVideoUnavailable reason=2 (WEAK_SIGNAL)`** at +0.63 s. No `onVideoAvailable`, no `onConnectionFailed`, no `onTracksChanged`.
+CEC side effects even with nothing there: the TV sent **`<Routing Change> 0F:80:00:00:30:00`** and then **`<Set Stream Path> 0F:86:30:00`** (port 3 address 3.0.0.0): the preview tune triggers a CEC routing request, so on a TV with a real source it can wake/switch that source.
+## Other findings
+- **`screencap` returned an EMPTY image 3 times while the HDMI passthrough was tuned** (the video layer / a protected surface): so a screenshot cannot show the preview box (the supervisor already expected this); the box position was not visible to me.
+- **BACK:** the TV stays on the UrTV home (activity `sa.urtv.home/.MainActivity`); the TV re-asserts itself with **`<Active Source> 0F:82:00:00`** at the moment of BACK. No `onStop: reset` line appeared in the filtered log (I did not press «Stop (TvView.reset)»: I could not see the list to reach it without risking the «Sound» row, which unmutes).
+- NOT done: a. picture/fills box, c. sound, CEC wake of a real device, TV's own HDMI input after (steps 5, 6), and the `share.sh` send of step 9 (I did not send anything).
+## Restored
+Normal home: installed the current apk-next `urtv-home.apk` (version.txt **3.729**) over the spike: **versionCode 729**, versionName 4.4 (the other three apps are still 725). Idle 45000, density no override, muted.
+## Verdict
+On this TCL G08 a passthrough `TvView` tune **works** (the TV accepts it and reports the signal state) but with nothing plugged in it ends in `WEAK_SIGNAL`; whether a picture shows in the 640×360 box needs a source and a person looking at the TV. A preview also **sends CEC routing commands**, which may wake or switch real devices.
