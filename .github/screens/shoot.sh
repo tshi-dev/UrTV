@@ -214,12 +214,13 @@ key DPAD_DOWN
 shot home-rows-01-first-row 2
 key DPAD_DOWN
 shot home-rows-02-next-row 1.5
-key DPAD_UP DPAD_UP DPAD_UP
-shot home-rows-03-back-on-tray 1.5
+key DPAD_UP DPAD_UP   # the row above, then the favourites (with «كمّل المشاهدة» between: once more)
+shot home-rows-03-back-up 1.5
 adb logcat -d -s UrTVHome:I AndroidRuntime:E > "$OUT/home-rows.txt"
-start sa.urtv.screensaver/.SettingsActivity
+adb shell "am start -W --activity-clear-task -n sa.urtv.screensaver/.SettingsActivity --es screen update --es hubAt update --es want 'نسخة احتياطية'" > /dev/null   # «حول والتحديث», on its row
 sleep 3
-python3 -c "import sys; sys.path.insert(0, '.github/screens'); import presses; w = presses.Walk(); sys.exit(0 if w.goto('نسخة احتياطية', 60) else 1)" && key DPAD_CENTER
+python3 -c "import sys; sys.path.insert(0, '.github/screens'); import presses; w = presses.Walk(); sys.exit(0 if w.goto('نسخة احتياطية', 30) else 1)"
+key DPAD_CENTER
 shot backup-01-screen 3
 key DPAD_CENTER   # «احفظ نسخة على التلفزيون»
 shot backup-02-saved 3
