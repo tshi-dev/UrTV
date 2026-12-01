@@ -312,6 +312,7 @@ python3 tests/page_stamp_test.py
 python3 tests/greeting_test.py
 python3 tests/greeting_name_test.py
 python3 tests/netgate_test.py
+python3 tests/perf_boot_test.py   # docs/dev/PERF-BOOT.md: after a boot the home card comes after the first frame, the add-on stays light
 python3 tests/clock_text_test.py
 python3 tests/clock_setting_test.py
 python3 tests/saver_clock24_test.py

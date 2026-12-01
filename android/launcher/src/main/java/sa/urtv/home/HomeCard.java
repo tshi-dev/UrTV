@@ -251,6 +251,7 @@ final class HomeCard {
         if (want.equals(url)) return;
         destroy();
         if (!guard.mayCreate(android.os.SystemClock.elapsedRealtime())) return;   // its renderer keeps dying: the cards stay off for now
+        if (bootWait(want)) return;   // PERF-BOOT: the home's first page after a boot comes after the home's first frame
         if (!create(want)) return;   // 4.3.5: no WebView on this TV: the home without its card, never a crash (WebViews)
         web.onResume();
         web.resumeTimers();
@@ -260,6 +261,31 @@ final class HomeCard {
             w.setAlpha(0f);
             w.postDelayed(new Runnable() { @Override public void run() { w.setAlpha(1f); } }, HomeLook.WAIT_MS);   // at the latest
         }
+    }
+
+    /**
+     * docs/dev/PERF-BOOT.md («لمن أشغل الجهاز صار فيه ثقل»): a WebView's first page in a process (Chromium's start, its renderer, the page's
+     * scripts and fetches) is the heaviest thing the home does, and right after a boot it ran during the home's own first frames while the TV was
+     * busiest. The first page of a process started in the boot's quiet (NetGate.settled) is made after the home's first frame and BOOT_CARD_WAIT_MS
+     * more; meanwhile it counts as loading, so the home's last picture (HomeSnapshot) stays over the card as before. Any later page, and a home
+     * started later (an update, a crash, a language change), is made at once as always. True: the page waits (applyUrl stops here).
+     */
+    static final long BOOT_CARD_WAIT_MS = 1500;
+    private static boolean firstPage = true;
+
+    private boolean bootWait(final String want) {
+        boolean first = firstPage;
+        firstPage = false;
+        if (!first || NetGateAndroid.settled()) return false;
+        final int gen = refreshGen;
+        loading = true;
+        android.util.Log.i("UrTVCard", "card after the first frame (boot)");   // fixed words
+        AfterFrame.run(activity.getWindow().getDecorView(), () -> idle.postDelayed(() -> {
+            if (web != null) return;   // a later refresh made it already
+            loading = false;
+            if (gen == refreshGen && resumed && !hidden) applyUrl(want);
+        }, BOOT_CARD_WAIT_MS));
+        return true;
     }
 
     /** the page runs again; B7 (first-frame guard): after another app the card flickered (a blank or half-drawn frame before the page painted again): it is shown once the page has drawn its first frame after the return (visual state), at the latest after 700 ms */
