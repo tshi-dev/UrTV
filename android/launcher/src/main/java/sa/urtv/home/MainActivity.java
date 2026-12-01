@@ -4025,10 +4025,12 @@ public class MainActivity extends Activity {
         });
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(corner);
-        bg.setColor(0x38FFFFFF);
-        bg.setStroke(Math.max(1, bar(1.5f)), 0x59FFFFFF);
+        bg.setColor(lightNow ? 0x1F14161A : 0x38FFFFFF);   // LAYOUT.md §5: on the light veil a quiet ink, not white on white
+        bg.setStroke(Math.max(1, bar(1.5f)), lightNow ? 0x2E14161A : 0x59FFFFFF);
         card.setBackground(bg);
-        card.addView(new AllAppsMark(this), new FrameLayout.LayoutParams(-1, -1));
+        AllAppsMark mark = new AllAppsMark(this);
+        if (lightNow) mark.ink(palette().ink);
+        card.addView(mark, new FrameLayout.LayoutParams(-1, -1));
         card.setOnClickListener(v -> openAllApps());
         card.setOnFocusChangeListener((v, has) -> {
             scaleTo(v, has ? FavBar.ZOOM_SCALE : 1f);   /* the owner (19 Nov, no ring): the size is the focus, also on a weak TV */   // a weak TV: nothing grows
@@ -4064,11 +4066,11 @@ public class MainActivity extends Activity {
         });
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(corner);
-        bg.setColor(0x38FFFFFF);   // a flat frosted fill, no ring (the owner's rule)
+        bg.setColor(lightNow ? 0x1F14161A : 0x38FFFFFF);   // a flat frosted fill, no ring (the owner's rule); LAYOUT.md §5: a quiet ink on the light veil
         card.setBackground(bg);
         ImageView gear = new ImageView(this);
         gear.setImageResource(R.drawable.ic_settings);
-        gear.setColorFilter(Color.WHITE);
+        gear.setColorFilter(lightNow ? palette().ink : Color.WHITE);
         gear.setScaleType(ImageView.ScaleType.FIT_CENTER);
         int pad = Math.round(FavBar.px(FavBar.ICON, sh()) * 0.3f);
         gear.setPadding(pad, pad, pad, pad);
@@ -4116,6 +4118,7 @@ public class MainActivity extends Activity {
     static final class AllAppsMark extends View {
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         AllAppsMark(Context c) { super(c); p.setColor(0xF2FFFFFF); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        void ink(int color) { p.setColor(color); invalidate(); }
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), s = w * 0.17f, g = w * 0.08f, x0 = (w - 2 * s - g) / 2f, y0 = (getHeight() - 2 * s - g) / 2f, r = s * 0.3f;
             for (int i = 0; i < 4; i++) {
@@ -4382,6 +4385,7 @@ public class MainActivity extends Activity {
         String key = lookNow + "|" + GlassStyle.barPercent() + "|" + GlassStyle.dimPercent() + "|" + GlassStyle.focusStyle() + "|" + GlassStyle.of(lookNow, false).accent + "|" + GlassStyle.materialKey();   // a touch of «اللون والتحكم» repaints too
         if (light == lightNow && key.equals(paletteLook)) return;
         applyGlowMode();
+        boolean lightTurned = light != lightNow;
         lightNow = light;
         paletteLook = key;
         Look.Palette p = palette();
@@ -4390,6 +4394,7 @@ public class MainActivity extends Activity {
         title.setShadowLayer(dp(18), 0, 0, p.titleShadow);
         if (zoomName != null) zoomLabel(light);
         for (GradientDrawable e : tileEdges) e.setStroke(Math.max(1, bar(1.5f)), tileEdge(light));
+        if (lightTurned && (settingsCard != null || allAppsCard != null)) handler.post(this::buildApps);   // their ink is the light's (LAYOUT.md §5): made again once, after this repaint
         SceneHome scenes = sceneHome;   // LAYOUT.md: the big clock reads on the light veil too (only while the layer exists)
         if (scenes != null) scenes.light(light);
         PhotoGlass photoClock = photoGlass;
