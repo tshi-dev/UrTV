@@ -1,0 +1,100 @@
+name: Layout shots
+
+# The layout pass (docs/design/LAYOUT.md): the home in «كنبة», «كلاسيكي» and «مباريات» and the settings in every style, light and dark, on an
+# Android TV emulator (1920x1080), measured by .github/layout/measure.py (one left and right edge, nothing outside its container, the same corners on
+# focus). The pictures go to the data-layout branch, one folder per commit plus latest/ (never master or next).
+
+on:
+  push:
+    branches: ['work/44-design-*']
+    paths: ['android/**', 'src/**', '.github/layout/**', '.github/workflows/layout-shots.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: layout-shots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: tshi-dev/urtv-fonts
+          token: ${{ secrets.FONTS_TOKEN }}
+          path: .fonts-private
+      - name: Private fonts
+        run: |
+          cp .fonts-private/web/*.woff2 assets/fonts/
+          mkdir -p android/launcher/src/main/assets/fonts
+          cp .fonts-private/android/*.otf android/launcher/src/main/assets/fonts/
+          rm -rf .fonts-private
+      - name: Build the page
+        run: python3 src/build.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APKs
+        env:
+          URTV_BRANCH: ${{ github.ref_name }}
+        run: gradle -p android assembleDebug --no-daemon
+      - name: The owner's apps as stubs
+        run: bash .github/layout/stubs.sh stubs
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Take the pictures on an Android TV emulator
+        timeout-minutes: 50
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash .github/layout/shoot.sh android/app/build/outputs/apk/debug/app-debug.apk android/launcher/build/outputs/apk/debug/launcher-debug.apk layout-out
+      - name: Measure
+        id: measure
+        continue-on-error: true
+        run: |
+          req=""; [ -f .github/layout/require ] && req="--require"
+          python3 .github/layout/measure.py layout-out $req | tee -a "$GITHUB_STEP_SUMMARY"; exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: layout
+          path: layout-out
+      - name: Publish to data-layout
+        if: always()
+        run: |
+          set -e
+          dir="$(date -u +%m%d-%H%M)-${GITHUB_SHA::7}"
+          work=$(mktemp -d)
+          git clone --quiet --depth 5 --branch data-layout "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "$work" || {
+            git init --quiet "$work"; git -C "$work" checkout --quiet -b data-layout
+            git -C "$work" remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"; }
+          cd "$work"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ls -d [0-9]*-* 2>/dev/null | sort | head -n -7 | xargs -r rm -rf
+          rm -rf latest "$dir"; mkdir -p "$dir"
+          cp "$GITHUB_WORKSPACE"/layout-out/*.png "$GITHUB_WORKSPACE"/layout-out/*.txt "$dir"/ 2>/dev/null || true
+          cp -r "$dir" latest
+          git add -A
+          git commit --quiet -m "Layout shots of ${GITHUB_SHA::7} (run ${GITHUB_RUN_NUMBER})" || true
+          git push --force origin data-layout
+      - name: The rules
+        if: steps.measure.outcome == 'failure'
+        run: exit 1
