@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""The play modes of every game (docs/games/PLAY-MODES.md, the owner's rule of 1 Dec 2026): every game can be played with phones (the QR room); the
+lobby's «نلعب بالريموت» is there only for a game that can really be played with one remote; a game where a player holds a secret (a word, a role, a hand,
+who wrote what) puts it on that player's own phone only, never on the TV, and with one remote passes it round behind «غطّوا عيونكم» or a cover.
+One check per game and mode, by the source (the rules of GameRegistry.remote / secret run on a JVM in tests/GamesKitTest.java), and the table of the doc
+is the registry's. No Android needed."""
+import re, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+APP = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
+failed = 0
+def check(what, ok, extra=""):
+    global failed
+    print(("PASS " if ok else "FAIL ") + what + ("" if ok else "  -> " + str(extra)))
+    if not ok: failed += 1
+def src(n): return (APP / n).read_text(encoding="utf-8")
+def code(s): return re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
+def strings(name, text):
+    m = re.search(r"static final String\[\] " + name + r" = \{([^}]*)\};", text)
+    return re.findall(r'"([^"]+)"', m.group(1)) if m else []
+
+reg = src("GameRegistry.java")
+games = [(m.group(1), m.group(2), m.group(3), m.group(4) == "true") for m in re.finditer(r'new Game\("([^"]+)", "([^"]+)", "[^"]*", "(\w+)", (true|false), (?:true|false)\)', reg)]
+phone_list, remote_way, secret = strings("PHONE_GAMES", reg), strings("REMOTE_WAY", reg), strings("SECRET", reg)
+check("the registry is read: 20 rows (19 games and «حزم المحتوى»)", len(games) == 20 and games[-1][0] == "packs", [g[0] for g in games])
+GAMES = [g for g in games if g[0] != "packs"]
+def remote(gid, phones_only): return gid in remote_way if phones_only else gid in phone_list   # GameRegistry.remote, the same rule
+
+# what keeps each secret safe, by game: the phone road (the player's own seat only) and, where there is one, the remote road
+SECRET_PHONE = {
+    "odd-one": ("OddOneActivity.java", ['phones.room.card(p, GamePhoneRoom.SECRET, names[p], w == null ? S.t("أنت برا السالفة") : w.text(en)', 'S.t("شوفوا كلماتكم في جوالاتكم")']),
+    "charades": ("CharadesActivity.java", ['phones.room.card(actor, GamePhoneRoom.SECRET, S.t("الكلمة لك وحدك"), game.word.text(en)', "if (onPhones()) return; game.peek();"]),
+    "domino": ("DominoActivity.java", ["phones.room.card(p, GamePhoneRoom.PICK, names[p], S.t(\"دورك: اختر حجرًا\")", "// the hands are on the phones, never on the TV"]),
+    "forehead": ("ForeheadActivity.java", ["phones.room.card(seat, GamePhoneRoom.TILT, names[game.team()], game.word", 'S.t("الكلمة على الجوال فقط")']),
+    "liar": ("LiarActivity.java", ['phones.room.card(i, GamePhoneRoom.SECRET, names[i], S.t("اكذب: اخترع قصة")', 'phones.room.card(i, GamePhoneRoom.SECRET, names[i], S.t("احكِ قصة حقيقية")']),
+    "link": ("LinkActivity.java", ["phones.room.card(s, GamePhoneRoom.KEY, names[team - 1], game.keyString()"]),
+    "night": ("NightActivity.java", ["phones.room.card(i, GamePhoneRoom.SECRET, names[i], text, note, null, null, -1);", "phones.room.card(p, GamePhoneRoom.SECRET, names[p], w ?"]),
+    "draw": ("DrawActivity.java", ["if (i == d) phones.room.card(i, GamePhoneRoom.DRAW, S.t(\"ارسم\"), w.text(en)"]),
+    "author": ("AuthorActivity.java", ['S.t("اكتب إجابة قصيرة، ولا أحد يعرف أنها لك")']),
+}
+SECRET_REMOTE = {
+    "odd-one": ("OddOneActivity.java", ['handOver(names[p], w == null ? S.t("أنت برا السالفة") : w.text(en)']),
+    "charades": ("CharadesActivity.java", ["handOver(names[team], g.word.text(en)", "game.coverNext = !onPhones();"]),
+    "domino": ("DominoActivity.java", ['S.t("الباقين: غطّوا عيونكم")', "if (st == DominoTable.State.HANDOVER) {   // no hand on the screen until its owner says so"]),
+    "forehead": ("ForeheadActivity.java", ['putExtra("behind", true)']),   # the word is on the TV for the describers, the guesser's back is to it
+    "liar": ("LiarActivity.java", ["handOver(names[p], game.liarIs(p) ?"]),
+}
+
+for gid, name, act, phones_only in GAMES:
+    a = src(act + ".java"); ca = code(a)
+    # phones: every game; its phone room is the lobby of the kit (QuizActivity has its own room)
+    room = "drawPhoneLobby(" in ca and "openPhones()" in ca and "phones.room.start();" in ca if gid != "quiz" else "openRoom()" in ca and "drawLobby()" in ca
+    check(f"{gid} ({name}): can be played with phones (in PHONE_GAMES, opens the QR room)", gid in phone_list and room)
+    # the remote: «نلعب بالريموت» in the room iff the game can be played with one remote
+    rem = remote(gid, phones_only)
+    has_way = "protected Runnable remoteWay()" in ca
+    check(f"{gid} ({name}): «نلعب بالريموت» {'shows' if rem else 'does not show'} in its room (remoteWay {'overridden' if rem else 'left null'})", has_way == rem and (not rem or "lobbyChips()" in ca))
+    if rem and phones_only:
+        check(f"{gid} ({name}): the party game asks «كيف تلعبون؟» with «جوالات» first, and «ريموت واحد» takes its remote road", "modeChip(chips, 1);" in ca and "remoteOn(chips)" in ca)
+    elif rem:
+        check(f"{gid} ({name}): the older game asks «كيف تلعبون؟» («ريموت واحد» first) and its start opens the room only on «جوالات»", "modeChip(chips);" in ca and 'chips.picked("phones") == 1' in ca and "closePhones();" in ca)
+    # the secret: on the player's own phone; with one remote, behind the hand-over or a cover; a secret game with no safe remote way has none
+    if gid in secret:
+        f, need = SECRET_PHONE[gid]; t = src(f)
+        check(f"{gid} ({name}): its secret goes to the player's own phone only (a card for that seat), the TV says to look at the phone", all(n in t for n in need), [n for n in need if n not in t])
+        if rem:
+            f, need = SECRET_REMOTE[gid]; t = src(f)
+            check(f"{gid} ({name}): with one remote the secret goes round behind «غطّوا عيونكم» or a cover", all(n in t for n in need), [n for n in need if n not in t])
+        else:
+            check(f"{gid} ({name}): a secret game with no safe remote way stays phones only", phones_only and gid not in remote_way)
+check("every secret game is known here, and every game this file knows of is a secret game", set(secret) == set(SECRET_PHONE) and set(SECRET_REMOTE) <= set(secret))
+check("most games can be played with one remote", sum(remote(g, p) for g, _, _, p in GAMES) * 2 > len(GAMES))
+
+# the phone room's way out: the button follows remoteWay (no list of its own), and the kit's hand-over is the one cover for a secret on the TV
+base = src("GameActivity.java")
+check("the room shows «نلعب بالريموت» only when the game has a remote way, and OK on it takes that way",
+      "boolean can = missing <= 0, way = remoteWay() != null;" in base and 'if (way) root.addView(button(S.t("نلعب بالريموت")' in base and "Runnable go = remoteWay();" in base and "protected Runnable remoteWay() { return null; }" in base)
+check("the engine games (from the release file) are played with phones only: no remote way, the room as every game",
+      "protected Runnable remoteWay()" not in src("EngineGameActivity.java") and "drawPhoneLobby(" in src("EngineGameActivity.java"))
+ca = src("CallAloudActivity.java")
+check("«نادوا الجواب» (the remote of emoji, logic, verses, sums) is plainly a new page: its own small line and the focus on «الفرق», the one choice the phone game had not",
+      '@Override protected String setupLine() { return S.t("بالريموت: كم فريق يلعب؟"); }' in ca and 'chips.row = chips.rows.indexOf(chips.get("sides")); chips.col = chips.picked("sides");' in ca
+      and "title(gameName(), setupLine());" in base and 'protected String setupLine() { return S.t("جهّز اللعبة"); }' in base)
+check("its words have their mark and their English", 'S.n("بالريموت: كم فريق يلعب؟")' in src("Words.java") and "بالريموت: كم فريق يلعب؟\tOn the remote: how many teams?" in (ROOT / "i18n/en/saver.tsv").read_text(encoding="utf-8"))
+
+# the doc's table is the registry's
+doc = (ROOT / "docs/games/PLAY-MODES.md").read_text(encoding="utf-8")
+rows = {}
+for line in doc.splitlines():
+    m = re.match(r"\|\s*`([a-z0-9-]+)`\s*\|[^|]*\|\s*(نعم|لا)\s*\|\s*(نعم|لا)\s*\|\s*(نعم|لا)\s*\|", line)
+    if m: rows[m.group(1)] = (m.group(2) == "نعم", m.group(3) == "نعم", m.group(4) == "نعم")
+want = {g: (remote(g, p), g in phone_list, g in secret) for g, _, _, p in GAMES}
+check("docs/games/PLAY-MODES.md: one row per game, its remote / phones / secret columns as the registry says", rows == want, {k: (rows.get(k), v) for k, v in want.items() if rows.get(k) != v})
+print("failed" if failed else "ok"); sys.exit(1 if failed else 0)

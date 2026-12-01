@@ -123,6 +123,18 @@ public class GamesKitTest {
         for (GameRegistry.Game g : GameRegistry.ALL) { ids.add(g.id); acts.add(g.activity); if (g.phones) phones++; }
         check("registry: ids and activities unique, «الأسرع» needs phones (so does every game added for phones only)", ids.size() == GameRegistry.ALL.length && acts.size() == GameRegistry.ALL.length && phones >= 1 && GameRegistry.byId("quiz").phones && GameRegistry.byId("quiz").ready);
         check("registry: every game has a name and one line, no «·» or «•» in them", Arrays.stream(GameRegistry.ALL).allMatch(g -> !g.name.isEmpty() && !g.line.isEmpty() && !(g.name + g.line).matches(".*[·•].*")));
+        {   // the play modes (docs/games/PLAY-MODES.md): every game on phones, the remote where it can be played with one, the secret games on phones
+            boolean phonesAll = true, remoteRight = true, secretOk = true; int remotes = 0;
+            for (GameRegistry.Game g : GameRegistry.ALL) {
+                if (g.id.equals("packs")) continue;
+                phonesAll &= GameRegistry.inPhones(g.id);
+                if (GameRegistry.remote(g.id)) remotes++;
+                remoteRight &= GameRegistry.remote(g.id) == (!g.phones || GameRegistry.remoteWay(g.id));
+                if (GameRegistry.secret(g.id)) secretOk &= GameRegistry.inPhones(g.id);
+            }
+            check("play modes: every game can be played with phones, the remote ones are the older games and REMOTE_WAY, most games have the remote, a secret game always has phones, «حزم المحتوى» is neither",
+                phonesAll && remoteRight && remotes * 2 > GameRegistry.ALL.length - 1 && secretOk && !GameRegistry.remote("packs") && !GameRegistry.remote("nothing") && GameRegistry.remote("odd-one") && !GameRegistry.remote("night") && GameRegistry.secret("odd-one") && !GameRegistry.secret("word5"));
+        }
         int f = GameRegistry.firstFocus("");
         check("registry: the list's focus starts on the game played last, else on the first ready game with no phones (else the first)",
             GameRegistry.firstFocus("quiz") == 0 && (GameRegistry.ALL[f].ready && !GameRegistry.ALL[f].phones || f == 0) && GameRegistry.firstFocus("nothing") == f && GameRegistry.byId("nothing") == null);

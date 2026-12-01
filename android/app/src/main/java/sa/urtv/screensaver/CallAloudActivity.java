@@ -30,6 +30,7 @@ public class CallAloudActivity extends GameActivity {
 
     @Override protected String id() { return src + "-remote"; }
     @Override protected String lastId() { return src; }
+    @Override protected String setupLine() { return S.t("بالريموت: كم فريق يلعب؟"); }
     @Override protected String gameName() { GameRegistry.Game g = GameRegistry.byId(src); return g == null ? "" : S.tv(g.name); }
     @Override protected boolean inPlay() { return screen == Screen.ASK || screen == Screen.REVEAL || screen == Screen.PICK; }
     @Override protected String namesKind() { return "teams"; }
@@ -53,6 +54,7 @@ public class CallAloudActivity extends GameActivity {
         remembered(soundChip(chips));
         android.content.Intent in = getIntent();   // the choices of the phone game's setup page go along
         for (String k : new String[] {"count", "time", "kids", "level"}) { GameChips.Row r = chips.get(k); int v = in == null ? -1 : in.getIntExtra(k, -1); if (r != null && v >= 0 && v < r.opts.length) r.picked = v; }
+        chips.row = chips.rows.indexOf(chips.get("sides")); chips.col = chips.picked("sides");   // the one choice the phone game did not have: the focus starts on it, so the page is plainly a new one (else it looks like the page just left, and OK on «نلعب بالريموت» seems to do nothing)
     }
     @Override protected void onPause() { super.onPause(); keep(); }
     /** what was asked waits in the next games on this TV (the same list as the phone game's); a made-up logic puzzle is not kept, as there */
