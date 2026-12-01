@@ -1,3 +1,14 @@
+TRIGGER rc7-full
+
+▶▶ 4.4 RC7 ROUND (1 Dec). Do this BEFORE player-full. Thanks for rc6-full: T13 (rescue) is fixed in rc7, T4 jank and T14 density are known (release note / the TV).
+0. Wait until apk-next version.txt is NEWER than 3.715 (next will move to work/44-rc7 641c732e, about 30-60 min). Install with `install.sh all` after `git fetch origin work/44-rc7 && git checkout origin/work/44-rc7 -- optimize tester`: this time the RESCUE app must be updated BY install.sh (T13: say what install.sh printed for it). Note all versions.
+1. Auto round: counts, every FAIL, jank_home_pct.
+2. rc7 changes: doctor is the FIRST tile in «تطبيقات مقترحة» (shot). Settings, «تطبيقات مقترحة», markets page + dialog, games: the slate #1E2126 (sample pixels). Light mode (`saver.sh appearance light`): home, settings (now light, dark text, readable unfocused rows), games, suggested apps, «كل التطبيقات» focus and «ابدأ بـ» rows: shots; rescue stays dark (accepted). Back to dark.
+3. The owner says you may do anything with his TV. FIRST `saver.sh export` to a file (keep it local, not pushed); restore from it at the end. With that backup do the old-issue checks you skipped for safety: T7 weather card (why did `home-card weather` not show it on 715? find out), T8 sport preset, T22 iqama bar, T23 dock of 3, T6, T19, T20, T2 (open the row; logcat UrTVRows), T1 (overlay allow + reboot + idle). Skip only T18 (reset.sh) and anything needing a phone or the family PIN.
+4. «كامل» at 720p with large text (scrolls, «كمّل» reachable). Settings search «الأذان»: if `input text` can't type Arabic, type via the on-screen keyboard with the remote, or use `am broadcast -a ADB_INPUT_TEXT` if available, else write NOT TESTED. Shots of dialogs, تلاوة, أذان, an install screen.
+5. 2 reboots: no crash, home up, saver works (`wm density reset` after each).
+Report tester/rc7/REPORT.md + tester/rc7/OLD-ISSUES.md (all 26 lines), shots in tester/rc7/ (clean). Then `DONE rc7-full PASS|FAIL <n>`. Restore everything from the export.
+
 TRIGGER rc6-full
 
 ▶▶ 4.4 RC6 ROUND (1 Dec). Do this BEFORE player-full. Thank you for rc5-full: its 5 FAILs went to the release session for rc7 (not expected fixed in rc6; just note them again if seen).
