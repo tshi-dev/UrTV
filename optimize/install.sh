@@ -182,6 +182,15 @@ install_log() {   # $1 apk name, $2 the install's answer
   printf '%s %s: %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$1" "$(tr -d '\r' <<< "$2" | tr '\n' ' ' | sed 's/ *$//')" >> "${URTV_RUN_DIR:-optimize/run}/install.log" 2> /dev/null || true
 }
 
+# the rescue app is pushed only when it is on the TV and older than the home (the builds of one release share their number); a TV without it gets none
+update_rescue() {
+  local r h
+  r=$("$PY" -I optimize/tv.py "dumpsys package sa.urtv.rescue | grep -m1 versionCode" 2> /dev/null | tr -d '\r' | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' | head -1) || r=""
+  h=$("$PY" -I optimize/tv.py "dumpsys package sa.urtv.home | grep -m1 versionCode" 2> /dev/null | tr -d '\r' | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' | head -1) || h=""
+  if [ -n "$r" ] && [ -n "$h" ] && [ "$r" -lt "$h" ]; then push_install urtv-rescue.apk sa.urtv.rescue; fi
+  return 0
+}
+
 push_install() {   # $1 apk name, $2 package
   if [ "$2" = sa.urtv.home ]; then   # the home app targets an older SDK than Play Protect likes (seen on Android 12-14)
     echo "للشخص: بعد لحظات ممكن تطلع على التلفزيون رسالة من Play Protect؛ إذا طلعت اضغط «تثبيت على أي حال» (Install anyway)."
@@ -538,6 +547,7 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
 
   # 1. The new home must be installed and working BEFORE anything is disabled.
   push_install urtv-home.apk sa.urtv.home
+  update_rescue   # old-issues audit: «إنقاذ تلفزيونك» was never updated by install.sh (the doctor then said «تطبيقاتنا» behind)
   "$PY" -I optimize/tv.py "pm grant sa.urtv.home android.permission.ACCESS_FINE_LOCATION" || true
   # exact alarms for the adhan (Android 12 and newer; older TVs need nothing)
   # (this operation exists from Android 12, SDK 31; older Android prints «Unknown operation string» and needs nothing)

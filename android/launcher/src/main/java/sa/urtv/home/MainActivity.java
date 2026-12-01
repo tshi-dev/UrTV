@@ -4481,6 +4481,7 @@ public class MainActivity extends Activity {
         photoGlassTick(cfg, !on && glass);
         if (!on && sceneHome == null && !scenesOn) return;   // the home as it was (the default): nothing of the scenes is made, read, timed or downloaded
         if (on && sceneHome == null) {   // chosen: the layer is made now, over the photos and under the dimming and the scrims
+            sceneBlank = false;   // review F111: a new layer starts not blank
             sceneHome = new SceneHome(this, Ram.tier(this), font("display"));
             sceneHome.backdrop(new SceneHome.Backdrop() {   // 4.4 beta 4: no scene draws: the wall photos instead of a black home
                 @Override public void blank() { sceneBlank = true; scenesOn = false; wallBack.setVisibility(View.VISIBLE); wallFront.setVisibility(View.VISIBLE); nextWallpaper(); }
@@ -4505,6 +4506,7 @@ public class MainActivity extends Activity {
             sceneHome.shutdown();
             sceneBackdrop.removeView(sceneHome);
             sceneHome = null;
+            sceneBlank = false;   // review F111: the layer is gone, so is its blank
         }
         if (on != scenesOn && !sceneBlank) {   // (blank: the wall photos stand in until a scene draws)
             scenesOn = on;

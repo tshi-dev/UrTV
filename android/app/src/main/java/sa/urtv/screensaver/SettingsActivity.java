@@ -235,6 +235,7 @@ public class SettingsActivity extends Activity {
         final String back = launchedRow;   // read before render() builds the rows again
         launchedRow = null;
         adhanAsked = false;
+        prayersAsked = false; homeAsked.clear();   // review F113: «الأذان لكل صلاة», «المؤذن», «الأدعية والتذكيرات» are asked again on each return
         cleanAsked = false;   // asked again each time the settings come to the front (it was asked once per visit: the row said «مفعّل» only after reopening)
         homeKeyAsked = false;   // 4.4 (QA-7): the same for «زر الرئيسية يفتح تلفزيونك مباشرة»
         liteLineAsked = false;   // 4.4 beta 3: the same for «الوضع الخفيف»'s line from the home

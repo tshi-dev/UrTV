@@ -59,7 +59,7 @@ check("the screen stays on while a game is open (the window flag, again after ev
 check("Back is the game's to answer with the pause card (متابعة، إنهاء الجولة، الرئيسية); the card stops the clocks; HOME in a round leaves the card up",
       'S.t("متابعة"), S.t("إنهاء الجولة"), S.t("الرئيسية")' in base and "onPauseChanged(true, System.currentTimeMillis());" in base and "if (inPlay() && !pauseCard && hand == 0) openPause();" in base)
 check("the hand-over: pass screen, a 2 s count, the secret alone; Back hides it first; it hides by itself after 20 s and when the app leaves the front",
-      "HAND_HIDE_MS = 20000, HAND_COUNT_MS = 2000" in base and 'S.t("سلّموا الريموت لـ %s", handName)' in base and 'S.t("الباقين: غطّوا عيونكم")' in base and "if (back) { hand = 1; redraw(); }" in base
+      "HAND_HIDE_MS = 20000, HAND_COUNT_MS = 2000" in base and 'S.t("سلّموا الريموت إلى %s", handName)' in base and 'S.t("الباقين: غطّوا عيونكم")' in base and "if (back) { hand = 1; redraw(); }" in base
       and "if (now - handAt >= HAND_HIDE_MS) { hand = 1; redraw(); }" in base and "if (hand > 1) { hand = 1; handCount = null; }" in base.split("protected void onPause()")[1][:300])
 check("low-RAM TVs and reduced motion: no animation; a mid TV keeps the small moves and drops the confetti (Prefs.ramTier, the animator scale)",
       "tier = Prefs.ramTier(this);" in base and "ANIMATOR_DURATION_SCALE" in base and "animate = tier != Prefs.RAM_LOW && anim > 0f;" in base and "confetti = animate && tier == Prefs.RAM_NORMAL;" in base)

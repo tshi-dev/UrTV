@@ -244,7 +244,7 @@ public abstract class GameActivity extends Activity {
             return;
         }
         root.setBackgroundColor(L.deep);
-        root.addView(centered(S.t("سلّموا الريموت لـ %s", handName), 128, L.onDeep, true), at(1728, 180, 96, 220));
+        root.addView(centered(S.t("سلّموا الريموت إلى %s", handName), 128, L.onDeep, true), at(1728, 180, 96, 220));
         root.addView(centered(S.t("الباقين: غطّوا عيونكم"), 72, L.saff, true), at(1728, 110, 96, 430));
         if (hand == 2) { handCount = centered(num(HAND_COUNT_MS / 1000), 200, L.onDeep, true); root.addView(handCount, at(1728, 260, 96, 600)); }
         else root.addView(focusCard(S.t("أنا جاهز"), 44, true), at(640, 120, 640, 660));
