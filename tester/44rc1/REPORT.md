@@ -57,3 +57,15 @@ Idle 45000, muted, home in front, density no override (size override 1920x1080 =
 
 ### Item 6 by hand on 3.700 (added later, 1 Dec): PASS
 At 1280x720 / density 213 the settings page and its side panel (icon + description) fit with no cut text (tester/44rc2rest/shots/settings-720p.png). Restored: size 1920x1080 (the owner's), density reset, idle 45000. So the by-hand count is 6 PASS; the FAIL 1 (item 7) stands.
+
+## lobby-remote (1 Dec, build 3.700): «نلعب بالريموت» works; my earlier "nothing" was my mistake in where the focus was
+The game was «واحد مو معنا». Repeated on «واحد مو معنا», «خلية الحروف» (answers called aloud) and «اقرأ الإيموجي» (shots in tester/lobby-remote/; the address and the QR are covered, they show the LAN address).
+1. **Which game / repeat:** all three, with the phones mode chosen and the room started («ابدأ» in the setup).
+2. **Focus in the phones room:** when the room opens, the focus is on the grey «ابدأ» (it is disabled: «ناقص ٢/٣»), shot `*-room-start`. LEFT (the app is Arabic): **yes, the focus visibly moves** to «نلعب بالريموت» (it turns cream, «ابدأ» becomes an outline, and the hint bar says «اختيار: نلعب بالريموت»), shots `*-room-after-LEFT`. Same in all three.
+3. **After OK on «نلعب بالريموت»:**
+   - «واحد مو معنا»: the game starts («سلّموا الريموت لـ لاعب ١», «أنا جاهز»).
+   - «خلية الحروف»: the game starts (the hex grid, «دور النجوم»).
+   - «اقرأ الإيموجي»: goes **back to the setup page in remote mode** (badge «ريموت» top-left, rows الأسئلة / الوقت / الفرق / للأطفال / الصوت, «الأسماء», «ابدأ»): it does not start the game; one more OK on «ابدأ» is needed (not tested). Different from the other two.
+   - OK pressed while the focus is still on the grey «ابدأ» (my earlier test): nothing shows.
+**So my earlier "it did nothing" was OK on the disabled «ابدأ», not a broken button.** The real problem is the **initial focus**: the room opens with the focus on a disabled button, so a person who presses OK sees nothing. Suggest: when «ابدأ» is disabled, put the first focus on «نلعب بالريموت». The emoji game's different behaviour (back to setup instead of start) is a second small inconsistency.
+Restored: «واحد مو معنا» (and «خلية الحروف», «اقرأ الإيموجي») are on «ريموت واحد» (shots *-restored-remote.png). Idle 45000 to be put back.
