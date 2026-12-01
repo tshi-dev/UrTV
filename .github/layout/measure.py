@@ -75,7 +75,7 @@ def check(name, blocks, focus, rows):
     out, bad = [], 0
     if name.startswith("home-"):
         # the start-side edge every block shares (left) and the end edge the full-width ones share (right)
-        lefts = {k: v[0] for k, v in blocks.items() if k in ("pills", "dock", "cards:side", "cards:cards", "cards:football") or (k == "cards:row" and v[0] < 960)}
+        lefts = {k: v[0] for k, v in blocks.items() if k in ("pills", "dock", "cards:side", "cards:cards", "cards:football") or (k == "cards:row" and v[0] < 960 and "cards:side" not in blocks)}   # beside the side column the strip starts at the 4th column (LAYOUT.md §1)
         rights = {k: v[2] for k, v in blocks.items() if k in ("dock", "cards:row", "cards:football", "greeting")}
         for side, d in (("left", lefts), ("right", rights)):
             if len(d) >= 2:

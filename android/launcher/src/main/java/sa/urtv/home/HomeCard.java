@@ -345,8 +345,8 @@ final class HomeCard {
         if (footballFocus != null) { footballFocus.remove(); footballFocus = null; }
         if (market != null) { parent.removeView(market); market = null; marketParams = null; }
         dropStill();
-        if (frost != null) { parent.removeView(frost); frost = null; }
         parent.removeView(web);
+        if (frost != null) { parent.removeView(frost); frost = null; }
         web.destroy();
         web = null;
         url = null;
