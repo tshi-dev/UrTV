@@ -13,7 +13,7 @@ if not shutil.which("javac"):
     print("SKIP card box: no javac here")
     sys.exit(0)
 with tempfile.TemporaryDirectory() as tmp:
-    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "android/launcher/src/main/java/sa/urtv/home/CardBox.java"), str(ROOT / "android/launcher/src/main/java/sa/urtv/home/FavBar.java"),
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "android/launcher/src/main/java/sa/urtv/home/CardBox.java"), str(ROOT / "android/launcher/src/main/java/sa/urtv/home/FavBar.java"), str(ROOT / "android/launcher/src/main/java/sa/urtv/home/HomeGrid.java"),
                     str(ROOT / "tests/CardBoxRun.java")], check=True)
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.CardBoxRun"], check=True, capture_output=True, text=True).stdout
 rows = [l.split() for l in out.splitlines() if not l.startswith('strip ')]
@@ -40,10 +40,10 @@ for kind, d, n, w, h, *rest in rows:
         check(f"{tag}: {want[0]} x {want[1]} dp", abs(wdp - want[0]) <= 1 and abs(hdp - want[1]) <= 1, (wdp, hdp, want))
         continue
     clock_left, title_top, dock_top = map(int, rest)
-    check(f"{tag}: clear of the greeting and clock block", dp(48) + w <= clock_left - dp(16) + 1, (dp(48) + w, clock_left))
+    check(f"{tag}: clear of the greeting and clock block (from the grid's edge, docs/design/LAYOUT.md)", 122 + w <= clock_left - dp(16) + 1, (122 + w, clock_left))
     wide = round((200 if kind == "short" else 420) * d)
-    reaches = 1920 - dp(56) - wide < dp(48) + w + dp(16)   # the widest title would run into the box: it ends above the title
-    limit = (title_top - dp(6)) if reaches else (dock_top - dp(8))
+    reaches = 1920 - dp(56) - wide < 122 + w + dp(16)   # the widest title would run into the box: it ends above the title
+    limit = (title_top - dp(6)) if reaches else (dock_top - 32)   # LAYOUT.md §2: 32 above the dock
     check(f"{tag}: ends {'above the app title' if reaches else 'above the dock'}", dp(84) + h <= limit + 1 or h == dp(150),
           (dp(84) + h, limit))
     check(f"{tag}: room for a third card (150 dp at least)", h >= dp(150), hdp)

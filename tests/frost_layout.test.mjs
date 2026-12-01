@@ -1,0 +1,79 @@
+// docs/design/LAYOUT.md, the cards' page's part (#frost=1, the launcher's frosted cards), measured on the rendered page at the TV's density (2):
+//   the side column's cards fill its width (so their edges are the grid's, where the launcher puts the column), 24 px apart;
+//   in the strip a lone stocks card is one of three slots, at the start edge (never the whole strip);
+//   nothing a person reads is under 22 px at 1080p; no hairline after a label; the focus keeps the card's corners and box.
+// Offline, the page's clock pinned.   node tests/frost_layout.test.mjs
+import { chromium } from 'playwright';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + detail)); if (!ok) failed++; };
+const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const AT = Date.parse('2026-11-18T07:30:00Z');
+const U = 0.5;   // one 1080p px in the page's px at density 2 (1080 / 1080 / 2)
+const LIGHT = 'hpanel=rgba(255,255,255,0.62)&hline=rgba(20,22,26,0.12)&hink=rgba(20,22,26,1)&hsub=rgba(58,62,70,1)&hacc=rgba(20,22,26,1)';
+
+// devW x devH: the WebView's size in the TV's px
+async function page(file, devW, devH, q, focus) {
+  const ctx = await browser.newContext({ viewport: { width: devW / 2, height: devH / 2 }, deviceScaleFactor: 2 });
+  await ctx.route(/^https?:/, r => r.abort());
+  const p = await ctx.newPage();
+  await p.clock.setFixedTime(AT);
+  const errors = [];
+  p.on('pageerror', e => errors.push(e.message));
+  await p.goto('file://' + path.join(ROOT, 'dist', file) + `#lat=24.7&lon=46.7&city=x&widget=1&frost=1&u=${U}&` + q);
+  await p.waitForSelector('.week li', { timeout: 8000 });
+  await p.waitForTimeout(700);
+  if (focus) await p.evaluate(k => setLiveFocus(true, k), focus);
+  await p.waitForTimeout(100);
+  const r = await p.evaluate(() => {
+    const box = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(v => Math.round(v * 2)); };   // the TV's px
+    const cards = [...document.querySelectorAll('.week')].filter(e => e.getClientRects().length);
+    const small = [];
+    for (const c of cards) for (const e of c.querySelectorAll('*')) {
+      if (!e.getClientRects().length || ![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+      const px = parseFloat(getComputedStyle(e).fontSize) * 2;   // in the TV's px, 1080p
+      if (px < 21.5) small.push(e.className + ':' + e.textContent.trim().slice(0, 20) + ':' + px.toFixed(1));
+    }
+    return { cls: document.documentElement.className, cards: cards.map(box), small,
+      rule: cards.map(c => getComputedStyle(c.querySelector('.hd'), '::after').display),
+      border: cards.map(c => getComputedStyle(c).borderTopWidth + ' ' + getComputedStyle(c).backgroundColor),
+      radius: cards.map(c => getComputedStyle(c).borderTopLeftRadius), transform: cards.map(c => getComputedStyle(c).transform),
+      lf: cards.map(c => c.classList.contains('lf')), rects: typeof cardRects === 'function' ? cardRects() : null };
+  });
+  await ctx.close();
+  return { ...r, errors };
+}
+
+for (const file of ['tv.html', 'tv-en.html']) {
+  // «كنبة»'s side column: three columns of the grid (398 px), down to 32 above the dock
+  const side = await page(file, 398, 580, `home_panel=nextprayer,hourly,nextmatch&side=1&${LIGHT}`);
+  check(`${file} side: frosted (html.frost), three cards, no error`, side.cls.includes('frost') && side.cards.length === 3 && !side.errors.length, JSON.stringify([side.cls, side.cards.length, side.errors]));
+  check(`${file} side: every card fills the column's width (its edges are the grid's)`, side.cards.every(b => b[0] === 0 && Math.abs(b[2] - 398) <= 1), JSON.stringify(side.cards));
+  const gaps = side.cards.slice(1).map((b, i) => b[1] - side.cards[i][3]);
+  check(`${file} side: 24 px between the cards`, gaps.every(g => Math.abs(g - 24) <= 1), JSON.stringify(gaps));
+  check(`${file} side: nothing under 22 px at 1080p`, !side.small.length, JSON.stringify(side.small));
+  check(`${file} side: no hairline after a label, no box of the page's own (the launcher's glass is behind)`, side.rule.every(d => d === 'none')
+    && side.border.every(b => /^0px rgba\(0, 0, 0, 0\)/.test(b)), JSON.stringify([side.rule, side.border]));
+  check(`${file} side: cardRects() says where the cards are (the glass and the layout check read it)`, side.rects && side.rects.split(';').length === 3, side.rects);
+
+  // the strip beside the column: 9 columns (1250 px), a lone stocks card is one slot at the start edge
+  const strip = await page(file, 1250, 160, `home_panel=stocks&row=1&live=1&stocks=2222&${LIGHT}`);
+  const slot = (1250 - 2 * 28) / 3;
+  const c = strip.cards[0] || [0, 0, 0, 0];
+  const start = file === 'tv.html' ? Math.abs(c[2] - 1250) <= 1 : Math.abs(c[0]) <= 1;
+  check(`${file} strip: a lone stocks card is one slot (${slot.toFixed(0)} px) at the start edge, never the whole strip`, strip.cards.length === 1 && Math.abs((c[2] - c[0]) - slot) <= 2 && start, JSON.stringify(strip.cards));
+  const two = await page(file, 1250, 160, `home_panel=stocks,verse&row=1&stocks=2222&${LIGHT}`);
+  check(`${file} strip: beside it a verse takes the two slots left (the whole strip used, each card its content's size)`, two.cards.length === 2
+    && Math.abs((two.cards[1][2] - two.cards[1][0]) - (2 * slot + 28)) <= 2, JSON.stringify(two.cards));
+  // the focus: a ring inside the edge, the same corners, no growth
+  const foc = await page(file, 1250, 160, `home_panel=stocks&row=1&live=1&stocks=2222&${LIGHT}`, 'stocks');
+  check(`${file} strip: the focused card keeps its corners and its box (no scale out of its place)`, foc.lf[0] && foc.radius[0] === strip.radius[0]
+    && foc.transform[0] === 'none' && JSON.stringify(foc.cards) === JSON.stringify(strip.cards), JSON.stringify([foc.lf, foc.radius, strip.radius, foc.transform, foc.cards, strip.cards]));
+
+}
+await browser.close();
+console.log(failed ? `${failed} failed` : 'all passed');
+process.exit(failed ? 1 : 0);

@@ -34,6 +34,7 @@ python3 tests/homedoctor_test.py   # 4.4 the Home doctor (optimize/homedoctor.py
 python3 tests/home_fix2_test.py   # 4.4 steps 87-88: the watch counts one bring per press, wanted, the dialog, the language, R3 off
 python3 tests/home_fix3_test.py   # 4.4 step 88 (build 386): R2g, never skip the home step, TCL appops, the result page, «تراجع»
 python3 tests/compact_test.py   # 4.4 compact: every size of the setup, update, install, rescue and add-on screens
+python3 tests/layout_grid_test.py   # docs/design/LAYOUT.md: one grid for the home, the gap above the dock, the dock's focus inside its tray, the settings' fade
 python3 tests/home_fix_test.py   # 4.4 step 86 B: the switch survives, the Home watch, one ADB key, «إلغاء» on the prompt, the small setup window
 python3 tests/home_update_key_test.py   # 4.4 beta 2: the first Home after an update of the home opens ours (the add-on's catch judged again)
 python3 tests/pair_commands_test.py   # 4.4 beta 3: the paired route only for our home with our certificate, and only the setup's own commands (by shape)
@@ -474,6 +475,7 @@ python3 tests/run_list_test.py   # every test file is run by this script (CI run
 node tests/crest_keep.test.mjs   # 4.4 beta 4: the crest cache never throws out a club that is on the page
 node tests/es2017_parse.test.mjs   # #19: the built pages parse as ES2017 (Android 9 TVs stuck on WebView 66)
 node tests/date_num.test.mjs   # «التاريخ بالأرقام» on the screensaver page: day/month/year in the digits chosen
+node tests/frost_layout.test.mjs   # docs/design/LAYOUT.md: the frosted cards on the grid, one slot a short list, nothing under 22 px, the focus keeps its shape
 node tests/wx_icon.test.mjs   # the screensaver's weather line: the condition's icon beside the temperature
 node tests/js_strip_test.mjs   # the pages ship without the script's comments: the same program (acorn trees), 50 KB smaller
 python3 tests/ui_thread_channel_test.py   # 4.3.3 hotfix: no query to the screensaver on the home's UI thread (the TCL remote froze)

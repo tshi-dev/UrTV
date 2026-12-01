@@ -1,0 +1,111 @@
+# Layout: the grid, the rhythm and the focus of the 10-foot screens
+
+> The owner, 1 Dec 2026, with two shots of build 3.725 in light mode: they look like AI slop. [THEME.md](THEME.md) holds the colours, corners and
+> box sizes, and the theme audit checked those. Nobody had checked the screens as a designer would: alignment, hierarchy, density, focus. This page
+> is the rules THEME.md lacks. Every rule here is measured on the emulator by `.github/layout/measure.py` (the «Layout shots» workflow) or held by
+> `tests/layout_grid_test.py` and `tests/frost_layout.test.mjs`. The shots and the critique of each are in [LAYOUT-QA.md](LAYOUT-QA.md).
+
+The numbers are pixels of the 1920 × 1080 screen ("1080p px"). The home scales them with the screen's height (`FavBar.px`), the cards' page with
+`--u` (one 1080p px in its own px, `#u=` from the launcher). They come from the conventions of the TV launchers people already know: Android TV's
+5 % overscan-safe area and 48 dp side margins, Google TV's and tvOS's focus scale of about 1.05 to 1.1, and 10-foot legibility (text read from 3 m on
+a 55" panel: about 22 px at 1080p is the floor for anything a person must read; under it a line is decoration).
+
+## 1. One grid
+
+| Rule | Value | In code |
+|---|---|---|
+| Safe area | 96 px each side, 54 top and bottom (5 %): nothing a person must see outside it | `FavBar.BOTTOM` |
+| **The edge** | **x 122 and x 1798** (6.4 %): the safe area and 26 px to spare for a focus | `HomeGrid.EDGE` = `FavBar.SIDE` |
+| Columns | 12 columns of 114 with gutters of 28 (12 × 114 + 11 × 28 = 1676, the dock's width) | `HomeGrid.COLS`, `COL`, `GUTTER` |
+| A card | 3 columns: **398 px** wide | `HomeGrid.span(3)` |
+
+**Every block starts on one left edge and ends on one right edge**, within 2 px: the buttons' panel and the greeting (the header), «كنبة»'s side
+column, the strip of cards, the classic cards, the dock. The *panel's* edge is on the grid, not the buttons inside it (the panel is drawn 4 dp round
+them: `PillBar`). A block is sized to its content; sharing an edge does not mean sharing a width (the buttons' panel is as wide as its two buttons).
+
+In «كنبة» the side column is columns 1 to 3 (x 122 to 520) and the strip is columns 4 to 12 (x 548 to 1798): three slots of 398, the same width as
+the side cards. Without the column the strip is the whole width (three slots of 540).
+
+## 2. Vertical rhythm
+
+| Between | Gap |
+|---|---|
+| cards in a column | **24** (`HomeGrid.GAP`) |
+| rows (the buttons' panel and the column; the strip and the dock; the classic cards and the dock) | **32** (`HomeGrid.ROW_GAP`) |
+| the big clock's digits and the strip | 32 (`CardBox.GAP_CLOCK`) |
+| inside a card: its edge and its words | 24 at the sides, 20 above and below (`HomeGrid.PAD`) |
+
+The strip used to end at the icons' row's top (y 782) while the tiles' tray starts at 760: it lay 6 px over the dock. A row now ends `ROW_GAP` above
+the dock's *measured* top (`HomeGrid.aboveDock`).
+
+## 3. Type for 3 m
+
+| Role | Size (1080p px) | Ink |
+|---|---|---|
+| Card label («الصلاة القادمة») | 24, medium | the second ink (`sub`), never the accent, no rule beside it |
+| Primary (the prayer and its time, the clubs, a ticker) | 30 to 44 | `text`; a name may take the accent |
+| Secondary («بعد ٣٨ دقيقة»، «الإقامة ٥:٢٤ م»، «بعد يومين») | 24 | `sub` |
+| Anything a person reads | **never under 22** | |
+
+The page's shrink-to-fit (`fitCards`, the `--z` steps) still pages a long list, but a frosted card's rows have a floor of 22 (`max(22u, …)`): a
+card shows fewer rows rather than smaller ones. Before this, the side cards' secondary lines were 11 to 13 px at 1080p (the side column's page used
+`vw` of a 340 px view).
+
+## 4. A card
+
+One anatomy for every kind: **label, primary, secondary**. No hairline after the label (it was a gold rule running across the card), no corner
+diamonds, no frame inside the edge: the card's edge is the only line.
+
+**Material: frosted glass** (a user who compared us with Glassio and Projectivy; the owner's own «زجاجي» bar). Behind each card the launcher draws
+`CardFrost`: the piece of the home's photo behind it from the backdrop blurred once (`GlassSource`, as the «زجاجي» bar: never a live blur, so a weak
+TV pays nothing per frame), the cards' material over it, and a 1 px edge in its line colour. The page draws only the words (`html.frost`).
+
+* Transparency and tint are **the settings that already exist** under «المظهر ← توحيد المظهر»: «شفافية الشريط» (30 to 100) sets how much of the
+  material lies over the photo; with the switch off, «البطاقات» has its own strength and its fill (the look's own, white glass, charcoal), and the
+  accent tints the focus. No new setting was added; the glass follows those in both modes.
+* A weak TV («الوضع الخفيف») and a TV with no backdrop yet draw the material alone (flat), as the bar does.
+* Light: the light look's panel (white at 62 %) over the photo, dark ink. Dark: the soft dark's slate at 55 %, soft white ink.
+
+### The stocks card
+
+A card is sized to its content. **The stocks card is one slot** (one third of the strip, 398 px beside the side column), the same size as the other
+cards, from the strip's start edge. It used to be the whole strip (1640 × 180) holding one ticker: the name floating in the middle, the price 1000 px
+away from it, a sea of empty glass. One slot holds the label and up to three tickers, a line each: name, the day's line, price, change, on one
+baseline. More than three tickers: the card is no longer a short list and takes the slots left (`frostSlots`), and still pages through the rest as before.
+
+The alternative, a compact multi-ticker band across the strip, was rejected: with one or two tickers (the common case: the default list is one) it
+is the same slab again, and it would make the stocks card the only card of a different size.
+
+### The strip
+
+The strip has three slots. A short list (`stocks` with up to three tickers, `tasks`, `nextprayer`, `nextmatch`, `matchday`, `livenow`) takes one;
+the first card that is not one takes the slots left; nothing stretches one card across the screen (`frostSlots`). Empty slots at the end edge show
+the photo: empty space is a place, not a gap to fill.
+
+## 5. Focus
+
+| Rule | Why |
+|---|---|
+| **The shape never changes on focus**: the same radius, the same box; focus is a fill, a scale or a ring (THEME.md §4) | a row that turns square when focused looks like a different control |
+| **Nothing escapes its container**: a focused view, as drawn (scale included), stays inside its parent with at least 12 px to spare | the focused YouTube tile came within 9 px of the tray's edge, and its shadow was cut there: it read as breaking out |
+| Scale **1.10** for the dock's tiles (`FavBar.FOCUS_SCALE`, `ZOOM_SCALE`; was 1.14), 1.02 for a settings row, 1.035 for a tvOS row | Google TV and tvOS: 1.05 to 1.1 |
+| A card's focus is a **3 px ring inside its edge**, no scale | the strip's 1.03 scale grew out of the WebView's box; inside the edge it can never leave it |
+| **The label stays readable in both modes** | «يوتيوب» under the tray was white with a dark halo on the light veil; it is now the light's ink with a white halo |
+| Motion: the dock's spring (damping 0.74, a slight bounce) with the soft lift and shadow (`Spring`, `GlowLook`); everything else `Motion.MS` on couch-tv's curve | the Apple TV feel a user asked for; a weak TV moves nothing |
+| Every dock tile has an edge (1.5 px, `MainActivity.tileEdge`) | a white Netflix tile on the white dock had none |
+
+The dock's icon size (the user's second idea) is «تطبيقات في الشريط» (5 to 10, or all) already; icon packs are 4.5 (noted, not done).
+
+## 6. Empty space and edges
+
+* A card is sized to its content; no one-item slab (§4).
+* A list that goes on past the screen's edge **fades out** there (56 dp, the scroll view's own fading edge, top and bottom, only while there is more
+  that way): never a row cut hard at the bottom edge (the settings, every style).
+* The big glass clock in light mode is **dark glass** on the light veil (`SceneClock.setLight`): the white frost on a pale veil was the veil's own
+  colour.
+
+## 7. What is not here
+
+The football home's three widgets (their page's own layout, `fb*`) were already on the grid's edges in the before shots; their type is still the
+page's (some under 22): listed in LAYOUT-QA.md. «tvOS» (the layout) keeps its own row (`CardBox.tvosRow`). Rows on ↓ and settings backup are another
+session's.
