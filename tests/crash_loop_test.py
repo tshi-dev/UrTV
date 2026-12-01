@@ -111,5 +111,16 @@ check("4.4 beta 3: how the last process ended is asked of Android (ApplicationEx
 check("4.4 beta 3: only a low-memory kill of the home's own process; each once (the last judged is kept); in front it counts toward safe mode, in front or perceptible it feeds «الوضع الخفيف»",
       "REASON_LOW_MEMORY" in ex and '"sa.urtv.home".equals(e.getProcessName())' in ex and 'sp.getLong("oom_seen", 0)' in ex and 'sp.edit().putLong("oom_seen", latest).commit();' in ex
       and "step(app, s -> s.lowMemoryKill(at, front, now));" in ex and "LiteAutoStore.noteAt(app, LiteAuto.OOM, at);" in ex and "final boolean front = k[1] <= FOREGROUND;" in ex)
+# R-567 (reports 832/833: a black screen, restarted more than once; «the system crashes sometimes and comes back"): a throw in HomeApp.onCreate comes before any
+# screen opened, so CrashLoop never counts it (review F3) and the safe page never comes: every call after the hook is held on its own
+body = oncreate.split("\n    }\n")[0]
+after = [ln.strip() for ln in body.split("CrashLoopStore.hook(this);", 1)[1].split("\n")[1:] if ln.strip() and not ln.strip().startswith("//")]
+calls = [ln for ln in after if "(this)" in ln or "strict()" in ln]
+check("R-567: every start step after the hook that can throw is in its own try (the home starts without that part, never dies before its screen)",
+      len(calls) >= 6 and all(ln.startswith("try { ") and "} catch (RuntimeException e) { startStep(" in ln for ln in calls), [ln for ln in calls if not ln.startswith("try { ")])
+check("R-567: the rest are plain field assignments (cannot throw)", all(ln.startswith("try { ") or " = " in ln.split("//")[0] and "(" not in ln.split("=")[0] for ln in after), after)
+ss = app.split("private static void startStep(String step, RuntimeException e) {")[1].split("\n    }\n")[0] if "private static void startStep(" in app else ""
+check("R-567: a failed step logs the step and the class name only (never the message), and the log itself cannot throw",
+      'e.getClass().getName()' in ss and "getMessage" not in ss and "catch (RuntimeException ignored)" in ss)
 print("FAILED" if failed else "all passed")
 sys.exit(1 if failed else 0)
