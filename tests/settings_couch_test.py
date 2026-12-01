@@ -40,7 +40,7 @@ check("couch-tv's sizes, in its rem (a 120th of the screen's width): the safe ar
       and (num("SAFE_X"), num("SAFE_Y"), num("SIDE"), num("GAP"), num("SEC_H"), num("ROW_H"), num("ROW_RADIUS"), num("SEC_RADIUS")) == (5, 3.75, 36, 4, 4.75, 4.75, 1.5, 1.5)
       and (num("TITLE"), num("SEC_TEXT"), num("ROW_TEXT"), num("ROW_SUB"), num("HEAD"), num("SHEAD"), num("SEC_ICON_BOX"), num("BOX")) == (2.875, 1.75, 1.75, 1.25, 2.375, 1.25, 3.25, 2.25))
 check("…its colours: the veil rgba(10,8,12,.8), the rows 8 % white, the value 62 %, the focus white with #111, the toggle's green #30d158",
-      "VEIL = 0xCC0A080C" in cs and "ROW = 0x14FFFFFF" in cs and "VALUE = 0x9EFFFFFF" in cs and "INK = 0xFF111111" in cs and "GREEN = 0xFF30D158" in cs)
+      "VEIL = 0xE61E2126" in cs and "ROW = 0x14FFFFFF" in cs and "VALUE = 0x9EFFFFFF" in cs and "INK = 0xFF111111" in cs and "GREEN = 0xFF30D158" in cs)
 check("…its focus: a section x1.04, a row x1.02, in 200 ms on cubic-bezier(.2,.8,.2,1)",
       "SEC_SCALE = 1.04f, ROW_SCALE = 1.02f;" in cs and "static final long MS = Motion.MS;" in cs and "return Motion.ease();" in cs
       and "static final long MS = 200;" in (APP / "Motion.java").read_text(encoding="utf-8") and "new PathInterpolator(0.2f, 0.8f, 0.2f, 1f)" in (APP / "Motion.java").read_text(encoding="utf-8"))

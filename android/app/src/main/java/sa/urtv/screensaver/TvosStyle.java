@@ -19,7 +19,7 @@ final class TvosStyle {
     TvosStyle(Context c) { light = Motion.lite(c); }
 
     /** the veil over the blurred home: a dark one, stronger on a weak TV (so the flat rows read the same over any photo) */
-    static final int VEIL = 0x4D0A0C10, VEIL_LIGHT = 0x730A0C10;
+    static final int VEIL = 0xCC1E2126, VEIL_LIGHT = 0xE61E2126;
 
     /** the focused row's growth (none on a weak TV) */
     static final float GROW = 1.035f;

@@ -25,7 +25,7 @@ final class CouchStyle {
     int px(float r) { return Math.round(r * rem); }
 
     // the screen: the home under a dark veil (blurred: the backdrop is the home's photo made small and blurred); a weak TV a nearly solid one
-    static final int VEIL = 0xCC0A080C, VEIL_LITE = 0xF20A080C;
+    static final int VEIL = 0xE61E2126, VEIL_LITE = 0xFF1E2126;
     // sizes, in rem
     static final float SAFE_X = 5f, SAFE_Y = 3.75f, SIDE = 36f, GAP = 4f;
     static final float TITLE = 2.875f, TITLE_LINE = 3.75f, TITLE_TOP = 2.25f, TITLE_BOTTOM = 2.5f, TITLE_SIDE = 1.25f, FIND = 3.75f;

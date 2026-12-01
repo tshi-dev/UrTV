@@ -128,4 +128,17 @@ check("B3: «ابدأ بـ», «كل التطبيقات», the icon editor and �
       and "0xE6FFFFFF" not in allapps and "on.setStroke(Math.max(2, dp(2)), look.focus);" in allapps
       and not re.search(r"0x(24|26|40|4D|E6)FFFFFF", icons) and "0xF2161210" not in settings)
 
+# ---- rc7 (the tester's rc5 round): a page in the soft dark is the slate, not the photo's tint; the games follow «الإضاءة» until the person chose
+gsl, gsa = text(HOME / "GlassSource.java"), text(SAVER / "GlassSource.java")
+cs, ts = text(SAVER / "CouchStyle.java"), text(SAVER / "TvosStyle.java")
+check("a page in the soft dark takes at least a 0.92 veil over the photo (the slate shows, 14,17,18 was the photo), in both apps",
+      "l.base == 0xFF1E2126 ? Math.max(s, 0.92f) : s" in gsl and "GlassPaint.page(a, known, l, pageScrim(a, l))" in gsl
+      and "l.base == SLATE ? Math.max(s, SLATE_VEIL) : s" in gsa and "SLATE_VEIL = 0.92f" in gsa)
+check("the settings' couch and tvOS veils are the slate (#1E2126), not black",
+      "VEIL = 0xE61E2126, VEIL_LITE = 0xFF1E2126" in cs and "VEIL = 0xCC1E2126, VEIL_LIGHT = 0xE61E2126" in ts)
+gl, gp = text(SAVER / "GameLook.java"), text(SAVER / "GamePrefs.java")
+check("the games: never chose «ليلي» = follow «الإضاءة» (the slate look in the dark, the paper in light); a chosen switch keeps its palettes",
+      "static final GameLook SLATE = new GameLook(true, 0xFF1E2126, 0xFFEEF0F2, 0xFF25292F," in gl and "GlassSource.light(c) ? PAPER : SLATE" in gl
+      and "static boolean chose(Context c)" in gp and "GlassSource.light(c) ? NIGHT_OFF : NIGHT_ON" in gp)
+
 sys.exit(1 if failed else 0)

@@ -85,9 +85,15 @@ public final class GlassSource {
      * decodes the file: the file is read on a thread, and when it brings another picture (the first screen of a process, or the home changed
      * its photo) the background is painted again under the same look.
      */
+    /** rc7: a page in the soft dark is the slate (docs/design/THEME.md), not the photo's tint: the veil is at least this over the photo */
+    static float pageScrim(Context c, GlassStyle.Look l) {
+        float s = scrim(c, l);
+        return l.base == 0xFF1E2126 ? Math.max(s, 0.92f) : s;
+    }
+
     private static void paint(final Activity a, final View root, final GlassStyle.Look l) {
         final Bitmap known = backdropKnown();
-        root.setBackground(GlassPaint.page(a, known, l, scrim(a, l)));
+        root.setBackground(GlassPaint.page(a, known, l, pageScrim(a, l)));
         final Context app = a.getApplicationContext();
         new Thread(new Runnable() {
             @Override public void run() {
@@ -97,7 +103,7 @@ public final class GlassSource {
                 a.runOnUiThread(new Runnable() {
                     @Override public void run() {
                         if (a.isDestroyed() || a.isFinishing()) return;
-                        root.setBackground(GlassPaint.page(a, now, l, scrim(a, l)));
+                        root.setBackground(GlassPaint.page(a, now, l, pageScrim(a, l)));
                     }
                 });
             }
