@@ -1206,7 +1206,9 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost.widget:not(.row):not(.side) .mid{padding:0!important;gap:var(--gapu)!important;align-items:start!important}
   html.frost.widget:not(.row):not(.side) .mid .week.w3{grid-column:auto!important}
   /* the football home's widgets (#fb): their words scale with the room (--k) but never under 22 px at 1080p (LAYOUT.md §3; the prayer list read at 16) */
-  html.frost #fb .fpl li{font-size:calc(var(--u)*22)!important;font-size:max(calc(var(--u)*22),calc(var(--u)*28*var(--k)))!important;height:auto!important;min-height:calc(var(--u)*34);padding-block:calc(var(--u)*2)}
+  html.frost #fb .fpl{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,auto);column-gap:calc(var(--u)*12);row-gap:calc(var(--u)*6)!important}   /* six prayers at 22 px in two columns of three: all of them, never the last cut off (round 7) */
+  html.frost #fb .fpl li{font-size:calc(var(--u)*22)!important;height:auto!important;min-height:calc(var(--u)*34);padding-inline:calc(var(--u)*10)!important;gap:calc(var(--u)*8)!important}
+  html.frost #fb .fpl li,html.frost #fb .fpl li *{white-space:nowrap!important}   /* a time never breaks from its «ص»/«م» */
   html.frost #fb .fwc{font-size:calc(var(--u)*22)!important;font-size:max(calc(var(--u)*22),calc(var(--u)*28*var(--k)))!important}
   html.frost #fb .fwt i,html.frost #fb .fpi{font-size:calc(var(--u)*22)!important;font-size:max(calc(var(--u)*22),calc(var(--u)*26*var(--k)))!important}
   html.frost #fb .fws i{font-size:calc(var(--u)*22)!important}

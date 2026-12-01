@@ -1,52 +1,59 @@
 # Layout QA: every shot of the layout pass, and what a picky designer would still say
 
-The rules are [LAYOUT.md](LAYOUT.md). The shots are the «Layout shots» workflow's (`.github/workflows/layout-shots.yml`, emulator 1920 × 1080,
-both apps' debug builds, the owner's apps as stubs under their real names). They are on the `data-layout` branch, one folder per commit:
+The rules are [LAYOUT.md](LAYOUT.md). The shots come from the «Layout shots» workflow (`.github/workflows/layout-shots.yml`): an emulator at
+1920 × 1080, both apps' debug builds, and the owner's apps as stubs under their real names with their own icons and TV banners
+(`.github/layout/stub_art.py`). They are on the `data-layout` branch, one folder per commit, with `latest/` the newest. Each shot comes with its
+measurements in `measure.txt`. **A run fails** when a rule is broken or when a shot logged nothing (`.github/layout/require`).
 
-| Set | Folder | What it is |
+The rules are measured from what the debug apps log (`LayoutProbe`, the page's `cardRects` and `cardPads`):
+
+| Rule | Measured as |
+|---|---|
+| one left and one right edge (§1) | every block's edge, ±2 px |
+| a row's gap above the dock (§2) | ≥ 24 px |
+| «كنبة»'s shelf (§2) | the strip's cards and the side column's last card end within 2 px |
+| a card hugs its content (§4) | the space above its first line equals the space under its last, ±4 px, on every card |
+| nothing escapes its container (§5) | each focused view as drawn, scale included, inside its parent |
+| the shape never changes on focus (§5) | the settings row's corner radius, focused against unfocused |
+| the date's stack clear of the big clock (§7) | ≥ 12 px above the digits |
+| the big clock's contrast (§7) | ≥ 3:1: the digits' own pixels against the 12 px band round them, from the screen's pixels (PixelCopy) |
+| no placeholder (§8) | a dock tile drawn from the system's default icon fails the run |
+
+## The sets
+
+| Set | Folder | What changed |
 |---|---|---|
-| Before | `data-layout/1201-1615-14b04ad` | base rc8 (a0562984) with only the workflow added |
-| After, round 1 | `data-layout/1201-1628-662456c` | the grid, the frosted cards, the dock, the settings' fade |
-| After, round 2 | `data-layout/1201-1643-2f20122` | the side cards sized to content, the stocks in their slot, the light clock as ink |
-| After, round 4 | `data-layout/1201-1657-63f7d55` | the column never cuts a card; the next game on one line. **0 rules broken (228 checks)** |
-| After, final | `data-layout/1201-1710-592ea92` (and `latest`) | the dock's two own tiles in ink on the light veil. **0 rules broken** |
+| Before | `1201-1615-14b04ad` | base rc8 (a0562984), measuring nothing |
+| Round 1 | `1201-1628-662456c` | the grid, frosted cards, the dock's focus, the settings' fade (the logs were not read yet) |
+| Rounds 2–4 | `…-2f20122`, `…-63f7d55`, `…-592ea92` | cards sized to content, stocks in a slot, the column never cuts a card, the light dock's own tiles |
+| Rounds 5–8 | `…-3baa9ec` to `latest` | the supervisor's list (below): no robots, the owner's graphite TV, cards that hug, the shelf, the clock at 3:1, the classic hours, the football's words |
 
-Each shot comes with its measurements in `measure.txt`: the blocks' edges, the gap above the dock, every focused view against its container, and
-the settings rows' corner radius. The before set measured nothing (its apps had no probe). The 1 Dec shots from the owner's TV (build 3.725)
-match the before set.
+## The supervisor's list (1 Dec, 16:33 and 18:19), item by item
 
-Each critique below is what is left after the last round. "Deliberate" marks something that was weighed and kept, with the reason.
+| Item | Where it stands, measured |
+|---|---|
+| The measurements did not land | They land on every shot; a run with a silent shot fails. |
+| The Android robots in the dock and the wide robot banners | Gone. An app with no picture of its own is its **monogram** (§8) everywhere app art is drawn. The stubs have real icons and banners, and the run fails on a default-icon tile (0 in every shot). |
+| Cards with empty bottoms; the stray «—» | Every card has 24 px top and bottom, within 4, measured on every card in every shot. The progress dash is gone. |
+| The stocks card lines up with nothing | «كنبة»'s shelf: the strip's cards and the column's last card end on one line (0 px apart, measured). The column grows up from it in 24 px steps. |
+| «أ...» cut | The ticker's name is whole; the line of the day gives way first (§8). |
+| «بتوقيت الرياض» on the digits | The date's stack ends 24 px above them (measured ≥ 12 in every couch shot). |
+| The clock's contrast | Measured from the screen in every couch shot. Before: 1.45 to 2.6:1. Now: the digits follow the picture behind them (§7), at 4 to 4.7:1. |
+| The light dock's own tiles white on white | They are in the light's ink. |
+| The dock is centred | Justified in LAYOUT.md §2: the icons row stands on the centred clock's axis, and its band spans 122 to 1798. |
+| The owner's square brown focus | Reproduced with his exact settings (graphite, light, tvOS settings, solid focus, «صوري والخلفيات» focused): `settings-owner-graphite-light-tvos`. On rc8 the brown is graphite light's own focus fill (#8A4F00), and the corners are **rounded**: 28 px focused and unfocused, measured. The square corners were build 3.725's. |
+| The classic hours card, a 1100 px slab | One column, like the two cards above it. |
+| The football home's words under 22 px | Floored at 22 px in the launcher's page (`html.frost #fb`). |
+| The light clock under the veil | The veil's middle band is thinned while the big clock is on (`Look.scrim`), and the digits follow the picture. |
 
-## The home, «كنبة» (couch), light and dark
+## What a picky designer would still say
 
-| Shot | Before | After: what a picky designer would still say |
+| Shot | Still to say | Why it stays |
 |---|---|---|
-| `home-couch-light`, `-dark` | Four left edges (112, 125, 140, 123). The stocks slab was 1640 × 180 holding one ticker. The side cards had 11 to 13 px secondary lines and gold hairlines. **The light mode did not even apply** (the «كنبة» preset set dark again), and on the owner's TV it was pale digits on a pale veil. | Every block is on 122 / 1798 (measured 0 px apart). The column is three frosted cards with type at 24 to 40 px. The stocks card is one slot. The light clock is dark glass. **Still to say:** the column ends at y ≈ 800 while the strip's lone card ends at ≈ 760, so the two bottoms differ. *Deliberate:* each card is its content's height (§4), and stretching the stocks card to the column's bottom would give back the empty slab. |
-| `home-couch-light-strip` | The 1.03 scale grew the slab out of its box. | The focused stocks card keeps its corners and box; its ring is 3 px inside its edge. **Still to say:** the ring is the ink colour on a light glass card, readable but quiet. *Deliberate:* THEME.md §4 sets the focus colour; a card is not a tile, and it does not grow. |
-| `home-couch-light-dock3`, `-dark-dock3` | The focused tile came within 9 px of the tray's edge, its shadow cut there. «يوتيوب» was white on the light veil. | Focus 1.10, at least 12 px clear (measured: inside its tray in every shot). The name is the light's ink with a white halo. **Still to say:** «كنبة» shows the dock as icons (no tray), so «nothing escapes its container» is measured against the icons row there. On the owner's TV (banners, «تكبير») it is the tray; `home-classic-*` measures that one. |
-| `home-couch2-light`, `-dark` (two cards in the strip, the column's A option) | The verse and the stocks were two equal halves of a 1640 px strip, and the stocks half was mostly empty. | The stocks card is one slot and the verse takes the other two, both on the grid. **Still to say:** the verse's text is centred while the label is at the start. *Deliberate:* that is the verse card's own rule (a quotation is centred), kept across every layout. |
-| all couch shots | The big clock's digits are 680 to 1240 px wide over the skyline. | **Still to say:** in light, the clock is now dark glass under the veil, readable but mid-grey, not black, because the veil lies over the scene layer that draws the digits. Drawing the clock above the veil would need the scene's cut-out (the scenery in front of the digits) moved too: noted, not done. |
-
-## The home, «كلاسيكي» (classic) and «مباريات» (football)
-
-| Shot | Before | After: what a picky designer would still say |
-|---|---|---|
-| `home-classic-light`, `-dark`, `-card` | The card box started 96 px from the edge (48 dp) and ended 8 px above the tray. | The cards are on 122 (`CardBox`, `HomeCard`), 32 px above the tray, frosted. The tray's tiles have a 1.5 px edge (the white Netflix and YouTube tiles on the light tray). **Still to say:** the prayer row card's six times are 22 to 24 px, at the floor. *Deliberate:* six columns in one card. |
-| `home-football-light`, `-dark` | The widgets were on the edges already. | Unchanged (its page's own `fb*` widgets, not cards). **Still to say:** the prayer-times widget's rows are about 16 px, under the 22 px floor, and the source credit «TheSportsDB · مباريات» sits close to the next widget's title. **Open point:** the football page's widgets need the same type pass. |
-
-## The settings: «أزرار» (buttons), «كنبة» (couch), tvOS; light and dark
-
-| Shot | Before | After: what a picky designer would still say |
-|---|---|---|
-| `settings-*-row3` | On rc8, every style already kept the focused row's corners (the owner's square brown row was build 3.725). Measured now, focused against unfocused: buttons 28/28, couch 24/24, tvOS 28/28 px. | No change needed; the check now holds it. |
-| `settings-tvos-*-accent` (the owner's amber accent with the framed focus) | — | Rounded, a 4 dp accent frame round the solid focus. **Still to say:** the frame is brown on the light glass, the owner's chosen accent. |
-| `settings-*-end`, `settings-*-row3` | The last row was cut hard at the screen's bottom. | The list fades over 56 dp where more is beyond, at the top once scrolled; at the list's real end it does not fade (nothing more). **Still to say:** «كنبة»'s side list (the sections) is not a scroll view and keeps its own end; it fits the screen today. |
-
-## What is left (open points)
-
-1. The football home's widgets: type under 22 px, the credit's place (above).
-2. The big clock in light mode: drawing it above the light veil (above).
-3. «tvOS» as a home layout keeps its own row (`CardBox.tvosRow`). It was not in this job's three layouts and was not shot.
-4. The stocks card in one slot hides the per-line «مغلق» when the markets are mixed (the label says it when every market is closed), and with more
-   than one ticker it drops the day's line to keep the names whole.
-5. The dock's icon size: «تطبيقات في الشريط» (5 to 10). Icon packs are 4.5.
+| `home-couch-*` | The column's first card starts lower than the buttons' panel's rhythm would put it: it floats above the shelf. | Deliberate. The shelf is the line the whole row shares; the column's top follows its content (§2). |
+| `home-couch2-*` | On the TV's full verse list, the long verse is left out of the strip when it cannot fit whole at 22 px. | Deliberate (§2, §8): a card is never cut through the shelf. The verse shows in «كلاسيكي», which has the room. |
+| `home-classic-*` | The hours card sits under the matches card. The prayers card beside it is taller, so there is a gap under the matches card. | A CSS grid cannot pack it tighter without a masonry layout (none on WebView 66). Noted. |
+| `home-couch-*` in light | With a night scene, the light home's digits are the near-white frost (they follow the picture). | Deliberate (§7): ink digits on a night skyline measured 2.45:1. |
+| Every shot | The icon-less stub is not among the dock's first five, so its monogram shows in «كل التطبيقات», not in the dock's shot. | The monogram's code path and letters are tested (`tests/layout_grid_test.py`, `Monogram`). |
+| `home-football-*` | The football page's own widgets keep their layout; only their words were floored. | Their layout is the football page's (`fb*`), not the cards'. |
+| tvOS as a home layout | Not shot. | It was not one of this job's three layouts. |

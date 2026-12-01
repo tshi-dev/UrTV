@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261201191820">
+<meta name="urtv-build" content="20261201193255">
 <title>شاشة تلفزيونك</title>
 <style>
   @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -1151,7 +1151,9 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost.widget:not(.row):not(.side) .mid{padding:0!important;gap:var(--gapu)!important;align-items:start!important}
   html.frost.widget:not(.row):not(.side) .mid .week.w3{grid-column:auto!important}
   
-  html.frost #fb .fpl li{font-size:calc(var(--u)*22)!important;font-size:max(calc(var(--u)*22),calc(var(--u)*28*var(--k)))!important;height:auto!important;min-height:calc(var(--u)*34);padding-block:calc(var(--u)*2)}
+  html.frost #fb .fpl{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,auto);column-gap:calc(var(--u)*12);row-gap:calc(var(--u)*6)!important}   
+  html.frost #fb .fpl li{font-size:calc(var(--u)*22)!important;height:auto!important;min-height:calc(var(--u)*34);padding-inline:calc(var(--u)*10)!important;gap:calc(var(--u)*8)!important}
+  html.frost #fb .fpl li,html.frost #fb .fpl li *{white-space:nowrap!important}   
   html.frost #fb .fwc{font-size:calc(var(--u)*22)!important;font-size:max(calc(var(--u)*22),calc(var(--u)*28*var(--k)))!important}
   html.frost #fb .fwt i,html.frost #fb .fpi{font-size:calc(var(--u)*22)!important;font-size:max(calc(var(--u)*22),calc(var(--u)*26*var(--k)))!important}
   html.frost #fb .fws i{font-size:calc(var(--u)*22)!important}
