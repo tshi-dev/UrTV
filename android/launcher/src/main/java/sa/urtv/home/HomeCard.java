@@ -563,7 +563,7 @@ final class HomeCard {
     /** the cards' own place beside the clock, or (row) the strip above the tray: the screen's width less its margins, its distance from the bottom b[2] */
     private void place(int[] b) {
         if (row && b.length > 3) {   // on the home's grid (HomeGrid): from its left edge, whichever way the words run
-            params.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.LEFT;
+            params.gravity = android.view.Gravity.BOTTOM | (Dir.rtl() ? Dir.end() : Dir.start());   // the screen's left either way (the grid is the screen's)
             params.rightMargin = params.topMargin = 0;
             params.leftMargin = b[3];
             params.bottomMargin = b[2];

@@ -26,11 +26,13 @@ check("the agent's way: saver.sh sidecards off|a|b, checked, and `show` says it"
       and 'p.setSideCards(sideCards)' in recv and '"\\nsidecards: " + p.sideCards()' in recv)
 check("A is the next prayer and the hours' weather, B adds the next match", 'return "a".equals(option) ? "nextprayer,hourly" : "b".equals(option) ? "nextprayer,hourly,nextmatch" : null;' in side)
 check("only in «كنبة», and nothing at all when off (no view, no page)", 'if (opt == null || !"couch".equals(layout)) return null;' in side and 'if (url == null) { drop(); return; }' in side)
-check("the column is the mockup's: x 122, 340 wide, y 120 to 554 at 1080p (20 above the strip), scaled with the screen",
-      "static final int X = 122, W = 340, TOP = 120, BOTTOM = 554, GAP = 20;" in side and "FavBar.px(W, h), FavBar.px(BOTTOM, h) - top" in side)
-check("it never runs into the cards strip (run 22: with the plain clock the strip is higher): checked at every layout, hidden while its whole height does not end 20 above the strip, never cut",
+check("the column is on the home's grid (docs/design/LAYOUT.md): x 122, three columns (398) wide, from y 120 down to 32 above the dock (728 before it is laid out), 24 between its cards, scaled with the screen",
+      "static final int X = HomeGrid.EDGE, W = HomeGrid.SIDE_COLS * HomeGrid.COL + (HomeGrid.SIDE_COLS - 1) * HomeGrid.GUTTER, TOP = 120, BOTTOM = 728, GAP = HomeGrid.GAP;" in side
+      and "FavBar.px(W, h), bottom(h) - top" in side and "return d > 0 ? HomeGrid.aboveDock(d, h) : FavBar.px(BOTTOM, h);" in side)
+check("it never runs into the cards strip (run 22): LAYOUT.md puts the strip beside it (from the fourth column) while it is on; checked at every layout, hidden on a scrolled page; the page leaves out a card that does not fit whole, never cut",
       "parent.getViewTreeObserver().addOnGlobalLayoutListener(fitter);" in side and "parent.getViewTreeObserver().removeOnGlobalLayoutListener(fitter);" in side
-      and "return scrollY <= 0 && (top < 0 || bottomPx <= top);" in side and "FavBar.px(BOTTOM + GAP, h)" in side
+      and "return scrollY <= 0 && (top < 0 || bottomPx <= top);" in side and "fits(page.scrollY(), -1, 0)" in side and "sideCards != null && sideCards.on()" in main
+      and "function frostColumn(){" in (ROOT / "src/template.html").read_text(encoding="utf-8")
       and "() -> homeCard == null ? -1 : homeCard.stripTop()" in main and "int stripTop() {" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/HomeCard.java").read_text(encoding="utf-8"))
 check("it never takes the focus (the D-pad's ways on the home are unchanged)", "web.setFocusable(false);" in side and "FOCUS_BLOCK_DESCENDANTS" in side)
 check("the settings are read on the loader, the view placed on the UI thread, with the home card's refreshes; dropped on destroy",

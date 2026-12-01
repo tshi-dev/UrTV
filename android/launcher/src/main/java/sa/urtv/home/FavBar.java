@@ -174,7 +174,7 @@ final class FavBar {
     }
 
     /** what the focused icon grows on each side (ZOOM_SCALE about its centre), kept free above and below the bar */
-    static int glassGrow(int screenH, float k) { return (int) Math.ceil(glassCell(screenH, k) * (ZOOM_SCALE - 1f) / 2f); }
+    static int glassGrow(int screenH, float k) { return (int) Math.ceil(glassCell(screenH, k) * (Math.max(ZOOM_SCALE, ROOM_SCALE) - 1f) / 2f); }   // the room the bar keeps: for ROOM_SCALE, as before LAYOUT.md's 1.10
 
     /** the bar's width for {@code n} icons in {@code rows} rows */
     static int glassBarW(int screenH, float k, int rows, int n) {
