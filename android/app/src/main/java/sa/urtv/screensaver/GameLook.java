@@ -37,6 +37,9 @@ final class GameLook {
         new GameLook(true, 0xFF12161C, 0xFFE6E9EE, 0xFF1E242C, 0xFF0F4D4A, 0xFF0B3A38, 0xFFE0A83E, 0xFF14120E, 0xFFF1F4F7, 0xFF217257, 0xFFD9694C, SIDES_NIGHT),
         new GameLook(true, 0xFF24201A, 0xFFE8DCC4, 0xFF332D25, 0xFF1F5A43, 0xFF174632, 0xFFD99A3A, 0xFF1A1409, 0xFFF3EBDA, 0xFF23785C, 0xFFD2694A, SIDES_NIGHT)};
 
+    /** rc7 (the owner: one theme everywhere): the games' default when the person never chose «ليلي» — the soft dark of docs/design/THEME.md (slate #1E2126, box #25292F, soft white), with «الإضاءة» light giving the paper; not one of the three night palettes of the picker */
+    static final GameLook SLATE = new GameLook(true, 0xFF1E2126, 0xFFEEF0F2, 0xFF25292F, 0xFF11503F, 0xFF0C3C30, 0xFFE3A33F, 0xFF1A160F, 0xFFFFFFFF, 0xFF25805F, 0xFFD9694C, SIDES_NIGHT);
+
     /** the colour an engine game names for its accent («saff», «ok», «pink», «deep», «ink», «side0» to «side9») in this look */
     static int accent(GameLook l, String name) {
         switch (name) { case "ok": return l.ok; case "pink": return l.pink; case "deep": return l.deep; case "ink": return l.ink; case "saff": return l.saff; default: }
@@ -51,5 +54,8 @@ final class GameLook {
      * The set for this TV, in ONE place: the night look (the palette the person chose) when «وضع ليلي» is on, or automatic and the sun is down at the TV's city
      * (GamePrefs.nightNow); else the paper. It is read when a screen opens, so the switch on the games list redraws that screen and every game opened after it.
      */
-    static GameLook of(Context c) { return GamePrefs.nightNow(c) ? NIGHTS[GamePrefs.palette(c)] : PAPER; }
+    static GameLook of(Context c) {
+        if (!GamePrefs.chose(c)) return GlassSource.light(c) ? PAPER : SLATE;   // never chose: follows «الإضاءة» (the soft dark by default)
+        return GamePrefs.nightNow(c) ? NIGHTS[GamePrefs.palette(c)] : PAPER;
+    }
 }

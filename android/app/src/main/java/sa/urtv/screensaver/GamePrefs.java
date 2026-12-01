@@ -28,7 +28,9 @@ final class GamePrefs {
 
     /** the night look: 0 off (the default), 1 on. There is no automatic state: dark or light, the person chooses (an old «automatic» value reads as off). */
     static final int NIGHT_OFF = 0, NIGHT_ON = 1, PALETTES = 3;
-    static int night(Context c) { return sp(c).getInt("night", NIGHT_OFF) == NIGHT_ON ? NIGHT_ON : NIGHT_OFF; }
+    /** did the person ever switch «ليلي» (on or off) here: if not, the games follow «الإضاءة» (GameLook.of) */
+    static boolean chose(Context c) { return sp(c).contains("night"); }
+    static int night(Context c) { return chose(c) ? (sp(c).getInt("night", NIGHT_OFF) == NIGHT_ON ? NIGHT_ON : NIGHT_OFF) : (GlassSource.light(c) ? NIGHT_OFF : NIGHT_ON); }
     static void setNight(Context c, int v) { sp(c).edit().putInt("night", v).apply(); }
     /** the filter of the games list: 0 all the games (the default), 1 only the ones that can be played with phones */
     static int filter(Context c) { return sp(c).getInt("filter", 0) == 1 ? 1 : 0; }

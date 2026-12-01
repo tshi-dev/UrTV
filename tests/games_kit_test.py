@@ -70,7 +70,7 @@ check("«إنهاء الجولة» while a hand-over is up drops it (cancelHandO
       and len(re.findall(r"0xFF[0-9A-F]{6}", look.split("SIDES = {")[1].split("}")[0])) == 10 and "tiny ? 72 : small ? 90 : 142" in base and 236 + 9 * 72 + 64 <= 960 and 236 + 7 * 90 + 80 <= 960)
 check("the sounds are the existing tones (QuizSound), behind the one sound switch", "QuizSound.play(sound, which)" in base and "AudioTrack" not in base)
 check("one look: the paper by day and three night palettes, decided in one place (GamePrefs.nightNow); a game writes no colour of its own",
-      "static final GameLook PAPER" in look and "NIGHTS = {" in look and look.count("new GameLook(true") == 3 and "static GameLook of(Context c)" in look and "GamePrefs.nightNow(c) ? NIGHTS[GamePrefs.palette(c)] : PAPER" in look
+      "static final GameLook PAPER" in look and "NIGHTS = {" in look and look.count("new GameLook(true") == 4 and "static GameLook of(Context c)" in look and "return GamePrefs.nightNow(c) ? NIGHTS[GamePrefs.palette(c)] : PAPER;" in look and "static final GameLook SLATE" in look and "GlassSource.light(c) ? PAPER : SLATE" in look
       and all(not re.search(r"0xFF[0-9A-Fa-f]{6}", code(src(f"{g[3]}.java"))) for g in games if g[5] == "true" and g[4] == "false"))
 check("data: the kept copy must pass the published check, the starter its own; a download goes through Net with a size cap (urtv-data first, DataHost), is checked whole, written beside and renamed, the last good copy stays",
       "published.parse(Bounded.readAll(in, GameDataCheck.BYTES_MAX))" in data and "starter.parse(Bounded.readAll(in, GameDataCheck.BYTES_MAX))" in data and "DataHost.get(BASE + name + \".json\", 15000, 20000, Math.min(maxBytes, GameDataCheck.BYTES_MAX))" in data
@@ -91,8 +91,8 @@ for night, paper, ink, tile, deep, tick, saff, on_saff, on_deep, ok, pink in set
     if night == "true": floors += [_ratio(saff, paper) >= 4.5, _ratio(ok, paper) >= 3, _ratio(on_deep, pink) >= 3]
 sides_night = re.findall(r"0xFF(\w{6})", look.split("SIDES_NIGHT = {")[1].split("}")[0])
 floors += [len(set(sides_night)) == 10] + [_ratio(c, p[1]) >= 5 for c in sides_night for p in sets if p[0] == "true"]
-check("night mode: all four sets meet the contrast floors (words 7:1, words on the green block and on saffron 4.5:1, the right answer's words 4.5:1 at night, saffron and the right green 3:1 or more on the night ground) and the ten dimmed team colours are ten different ones, each at least 5:1 on every night ground",
-      len(sets) == 4 and all(floors), (len(sets), floors))
+check("night mode: all five sets meet the contrast floors (words 7:1, words on the green block and on saffron 4.5:1, the right answer's words 4.5:1 at night, saffron and the right green 3:1 or more on the night ground) and the ten dimmed team colours are ten different ones, each at least 5:1 on every night ground",
+      len(sets) == 5 and all(floors), (len(sets), floors))
 sw = src("QuizGamesActivity.java"); pf = src("GamePrefs.java")
 check("night mode: the switch is at the top of the games list (dark or light only, no automatic state; the three palettes), remembered per TV; the shared views read the same colours",
       "headerButtons()" in sw and "GamePrefs.setNight(this, GamePrefs.night(this) == GamePrefs.NIGHT_ON ? GamePrefs.NIGHT_OFF : GamePrefs.NIGHT_ON)" in sw and "NIGHT_AUTO" not in pf and "NIGHT_AUTO" not in sw and "SunPos" not in pf and "تلقائي بعد المغرب" not in sw and "QuizActivity.applyLook(L)" in base and "applyLook(GameLook.of(this))" in src("QuizActivity.java")

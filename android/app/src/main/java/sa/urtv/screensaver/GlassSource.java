@@ -83,6 +83,15 @@ final class GlassSource {
 
     /** the veil this look needs over this backdrop; an older home app gives only the glass look's two, any other look the strongest (the lock is held) */
     private static float scrim(GlassStyle.Look l) {
+        float s = rawScrim(l);
+        return l.base == SLATE ? Math.max(s, SLATE_VEIL) : s;   // rc7: a page in the soft dark is the slate, not the photo's tint (docs/design/THEME.md)
+    }
+
+    /** the soft dark's page colour and the least veil a page of it takes over the photo */
+    private static final int SLATE = 0xFF1E2126;
+    private static final float SLATE_VEIL = 0.92f;
+
+    private static float rawScrim(GlassStyle.Look l) {
         return bounded ? GlassStyle.scrimAlpha(hi, lo, l) : l == GlassStyle.DARK ? scrimDark : l == GlassStyle.LIGHT ? scrimLight : 0.95f;
     }
 

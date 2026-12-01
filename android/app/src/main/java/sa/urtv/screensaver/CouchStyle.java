@@ -20,12 +20,13 @@ import android.view.View;
 final class CouchStyle {
     final float rem;   // px of one couch-tv rem on this screen
 
-    CouchStyle(Context c) { rem = c.getResources().getDisplayMetrics().widthPixels / 120f; }
+    /** the dark one: the colours are the soft dark's (apply(false)) until the screen says its look is light */
+    CouchStyle(Context c) { rem = c.getResources().getDisplayMetrics().widthPixels / 120f; apply(false); }
 
     int px(float r) { return Math.round(r * rem); }
 
     // the screen: the home under a dark veil (blurred: the backdrop is the home's photo made small and blurred); a weak TV a nearly solid one
-    static final int VEIL = 0xCC0A080C, VEIL_LITE = 0xF20A080C;
+    static int VEIL = 0xE61E2126, VEIL_LITE = 0xFF1E2126;
     // sizes, in rem
     static final float SAFE_X = 5f, SAFE_Y = 3.75f, SIDE = 36f, GAP = 4f;
     static final float TITLE = 2.875f, TITLE_LINE = 3.75f, TITLE_TOP = 2.25f, TITLE_BOTTOM = 2.5f, TITLE_SIDE = 1.25f, FIND = 3.75f;
@@ -35,9 +36,27 @@ final class CouchStyle {
     static final float SHEAD = 1.25f, SHEAD_TOP = 1.125f, HINT = 1.4375f, BOX = 2.25f, MARK = 1.875f, THUMB_W = 5.5f, THUMB_H = 3.125f, THUMB_RADIUS = 0.625f;
     static final float TYPE_TEXT = 2.25f, TYPE_LABEL = 1.3125f;
     // colours
-    static final int WHITE = 0xFFFFFFFF, INK = 0xFF111111, TEXT = 0xEBFFFFFF, SEC = 0xC2FFFFFF, VALUE = 0x9EFFFFFF, SUB = 0x99FFFFFF, DIM = 0x80FFFFFF,
+    static int WHITE = 0xFFFFFFFF, INK = 0xFF111111, TEXT = 0xEBFFFFFF, SEC = 0xC2FFFFFF, VALUE = 0x9EFFFFFF, SUB = 0x99FFFFFF, DIM = 0x80FFFFFF,
         ROW = 0x14FFFFFF, SEC_ON = 0x21FFFFFF, ICON_BOX = 0x1AFFFFFF, ICON_BOX_FOCUS = 0x12000000, INK_SUB = 0x99000000, TYPE_BG = 0x1FFFFFFF,
-        GREEN = 0xFF30D158, RING = 0x6BFFFFFF, RING_FOCUS = 0x52000000;
+        GREEN = 0xFF30D158, RING = 0x6BFFFFFF, RING_FOCUS = 0x52000000;   // GREEN never changes
+    /**
+     * rc7 (the owner: light when switched, the same everywhere): the settings' colours of one side. Dark is the soft dark above; light is THEME.md's light tokens: the
+     * page #ECEDEF, words #14161A, rows white at 62 %, the focus a solid ink fill (#14161A) with white words (WHITE is both the brightest word and the focus
+     * fill, INK the word on that fill, so in light they swap). Set when the settings draw (SettingsActivity.couchVeil); the look panel is always the dark one.
+     */
+    static void apply(boolean light) {
+        if (light) {
+            VEIL = 0xE6ECEDEF; VEIL_LITE = 0xFFECEDEF;
+            WHITE = 0xFF14161A; INK = 0xFFFFFFFF; TEXT = 0xEB14161A; SEC = 0xC214161A; VALUE = 0xB314161A; SUB = 0xB814161A; DIM = 0x9E14161A;
+            ROW = 0x9EFFFFFF; SEC_ON = 0xE6FFFFFF; ICON_BOX = 0x66FFFFFF; ICON_BOX_FOCUS = 0x1FFFFFFF; INK_SUB = 0xB3FFFFFF; TYPE_BG = 0xFFFFFFFF;
+            RING = 0x6B14161A; RING_FOCUS = 0x66FFFFFF;
+        } else {
+            VEIL = 0xE61E2126; VEIL_LITE = 0xFF1E2126;
+            WHITE = 0xFFFFFFFF; INK = 0xFF111111; TEXT = 0xEBFFFFFF; SEC = 0xC2FFFFFF; VALUE = 0x9EFFFFFF; SUB = 0x99FFFFFF; DIM = 0x80FFFFFF;
+            ROW = 0x14FFFFFF; SEC_ON = 0x21FFFFFF; ICON_BOX = 0x1AFFFFFF; ICON_BOX_FOCUS = 0x12000000; INK_SUB = 0x99000000; TYPE_BG = 0x1FFFFFFF;
+            RING = 0x6BFFFFFF; RING_FOCUS = 0x52000000;
+        }
+    }
     static final float SEC_SCALE = 1.04f, ROW_SCALE = 1.02f;
     /** 4.4 beta 2 «كنبة» v2 (docs/mockups/settings-style/couch-v2-*): a taller bar per section, no icon; the focused one grows by its words, its name
      *  large and its one line under it (never by a scale), so nothing moves on a weak TV */

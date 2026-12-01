@@ -98,9 +98,11 @@ public final class SuggestedApps {
 
     /** the catalog with UrTV Player after the others */
     public static List<App> all() {
-        List<App> out = new ArrayList<>(java.util.Arrays.asList(ALL));
-        out.add(PLAYER_APP);
+        // 4.4 (rc7): «فحص تلفزيونك» is the first tile: the third row of a 720p TV is below the fold, and the tester did not scroll to it (R-527)
+        List<App> out = new ArrayList<>();
         out.add(DOCTOR_APP);
+        out.addAll(java.util.Arrays.asList(ALL));
+        out.add(PLAYER_APP);
         return out;
     }
 
