@@ -1,3 +1,11 @@
+TRIGGER x-draft (1 Dec, supervisor, from the owner). Do it NOW, between steps of the current round. It's a 5-minute task on the PC, not the TV.
+The owner asked: open Chrome on this PC (his own signed-in X account at https://x.com), and make a post DRAFT:
+- the text: tester/x-draft/post.txt, exactly as written, line breaks included;
+- the image: tester/x-draft/doctor-post.png (1920×1080).
+Do NOT press «Post». Save it as a draft (close the composer → «Save»). Check it shows under Drafts with the image and the full text.
+If X is not signed in, or Chrome is not usable from here: BLOCKED x-draft with the reason; don't sign in yourself.
+Report: one line `DONE x-draft` (or BLOCKED) on work/tester-report, with a screenshot of the saved draft at tester/x-draft/draft.png.
+
 TRIGGER player-upgrade (1 Dec, supervisor). Run it AFTER perf-boot.
 The owner approved a signed test build of the new Player: public pre-release v0.11.0-rc1 (versionCode 1191, same signing cert SHA-256 13:AD:E7:…:DF:EA as v0.10.0).
 APK: https://github.com/tshi-dev/UrTV-Player/releases/download/v0.11.0-rc1/urtv-player-0.11.0-rc1.apk (check it against the .sha256 next to it).
