@@ -1,3 +1,17 @@
+TRIGGER rc5-full
+
+▶▶ 4.4 RC5 FULL ROUND (1 Dec). The main test before Wednesday. You may do anything with the owner's TV; restore his setup at the end (layout, idle, size, saver.sh show). TV muted.
+0. Wait until apk-next version.txt is NEWER than 3.700 (next = 11279336 is building; about 20 min). Install all four apps with `APK_TAG=apk-next optimize/install.sh all` after `git fetch origin work/44-beta4 && git checkout origin/work/44-beta4 -- optimize tester`. Note the version.
+1. Auto round: the full `tester/auto/round.sh` on this build. Report PASS/FAIL counts and every FAIL.
+2. Theme (new in rc5): everything is a soft dark (slate #1E2126, soft-white text), not black: home, settings, every dialog, تلاوة/أذان, matches/league pages, games, rescue, install/add-on screens, the phone pages. Focus is a clear fill or ring everywhere (league table rows included). Switch «الإضاءة» to light: everything goes light and readable (All Apps focus, «ابدأ بـ» rows visible); switch back. Shots of each.
+3. Football: league table (روشن, EPL: full rows, الكل/على أرضه/خارج أرضه, ف ت خ letters in boxes for the last five), quick card, club page with «تابع»/«صفحة الخصم» as buttons, a live game (if any today) with the red dot and «مباشر».
+4. Games: «نلعب بالريموت» shows only on remote games; on emoji the page says «بالريموت: كم فريق يلعب؟». With 2+ phones (use the owner's phone only if available, else note it): «واحد مو معنا» each phone its own word, nothing secret on the TV.
+5. Doctor «فحص تلفزيونك» shows in the suggested apps list with code 6932655. Do NOT send a doctor report.
+6. Design fixes: couch home (the pill doesn't overlap «الصلاة القادمة»; the date has a space before the year); «كل التطبيقات» scrolled (side cards don't cover the first column); «كامل» at 720p with large text (scrolls, «كمّل» reachable); settings search «الأذان» with the adhan part off shows «الجزء مقفل، فعّله»; light mode suggestion text if it appears.
+7. Reboot twice; after each, no sa.urtv crash (`logcat -b crash -d`), home comes up, screensaver works.
+8. If tester/OLD-ISSUES-TV.md exists on work/44-old-issues, run its steps too.
+Push shots to tester/rc5/ (clean: no IP/city/Wi-Fi/serial), the report to tester/rc5/REPORT.md, then `DONE rc5-full PASS|FAIL <n>`.
+
 TRIGGER table-recheck
 
 ▶▶ FULL LEAGUE TABLE (1 Dec). 10 min, TV muted, any build ≥ 3.700. The table data went live at 23:59 UTC 30 Nov.
