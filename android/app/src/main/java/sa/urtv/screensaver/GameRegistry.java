@@ -85,6 +85,13 @@ final class GameRegistry {
     /** the party games that also have a one-remote way (they ask «كيف تلعبون؟», and their room has «نلعب بالريموت»; docs/GAMES-REMOTE.md) */
     static final String[] REMOTE_WAY = {"forehead", "closest", "liar", "emoji", "quran-verse", "maths", "logic"};
     static boolean remoteWay(String id) { for (String g : REMOTE_WAY) if (g.equals(id)) return true; return false; }
+    /** the game can be played with ONE remote (docs/games/PLAY-MODES.md): an older game (it has «كيف تلعبون؟» with «ريموت واحد») or a party game of REMOTE_WAY. These, and only these, have
+     *  «نلعب بالريموت» in their phone room (their activity overrides GameActivity.remoteWay; tests/play_modes_test.py keeps the two the same). «حزم المحتوى» is not a game. */
+    static boolean remote(String id) { Game g = byId(id); return g != null && (g.phones ? remoteWay(id) : inPhonesList(id)); }
+    /** the games where a player holds something the others must not see (a word, a role, a hand, who wrote what): on phones it is on that player's phone only, never on the TV;
+     *  with one remote it goes round behind «غطّوا عيونكم» (the kit's hand-over) or a cover, or the game has no remote way (docs/games/PLAY-MODES.md) */
+    static final String[] SECRET = {"odd-one", "charades", "domino", "forehead", "liar", "link", "night", "draw", "author"};
+    static boolean secret(String id) { for (String g : SECRET) if (g.equals(id)) return true; return false; }
     static boolean held(String id) { for (String g : HELD) if (g.equals(id)) return true; return false; }
 
     static Game byId(String id) { for (Game g : ALL) if (g.id.equals(id)) return g; return null; }

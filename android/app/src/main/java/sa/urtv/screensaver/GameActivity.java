@@ -272,6 +272,8 @@ public abstract class GameActivity extends Activity {
     protected final String num(int v) { return DigitsText.convert(String.valueOf(v), latin); }
     /** an Arabic text of the data in the person's digits (the English text is left as it is) */
     protected final String digits(String s) { return en ? s : DigitsText.convert(s, latin); }
+    /** the small line of the setup page's title: «جهّز اللعبة»; a screen that a game opens for its remote way says that instead (docs/games/PLAY-MODES.md) */
+    protected String setupLine() { return S.t("جهّز اللعبة"); }
     protected String gameName() { GameRegistry.Game g = GameRegistry.byId(id()); return g == null ? "" : S.tv(g.name); }
     protected final void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
     /** one of the existing tones (QuizSound.TICK, CHIME, LOW, FANFARE), when the sound chip is on */
@@ -599,7 +601,7 @@ public abstract class GameActivity extends Activity {
     protected final void setup(GameChips c, String startLabel) {
         c.hasHelp = howtoContent() != null;
         titleInset = (c.hasHelp ? 80 : 0) + 168;   // the small line makes room for the «!» at the end corner
-        title(gameName(), S.t("جهّز اللعبة"));
+        title(gameName(), setupLine());
         titleInset = 0;
         if (c.hasHelp) {   // the «!»: a small mark at the top end corner, quiet like a hint key; with the focus the same size in a saffron ring
             if (c.help) root.addView(box(0, L.saff, 6, false), atEnd(64, 64, 88, 62));
