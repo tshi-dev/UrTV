@@ -452,6 +452,7 @@ python3 tests/settings_findability_test.py   # 4.4 beta 4 (the owner, the findab
 python3 tests/side_cards_test.py   # 4.4 beta 4: «كنبة»'s side cards (A, B) behind sidecards, off by default (the owner's pick)
 python3 tests/side_cards_floor_test.py   # R-514: the side column starts below the quick buttons bar
 python3 tests/gregdate_test.py   # R-514: a space between the month and the year on the home
+python3 tests/start_full_scroll_test.py   # R-516: «كامل»'s parts list scrolls and «كمّل» stays pinned
 python3 tests/layout_bugs_44b4_test.py   # 4.4 beta 4: the known layout bugs a (a few apps, a snug bar), f (the iqama bar over the apps page), h («رملي»)
 python3 tests/audit_44_test.py   # 4.4 beta 4: the owner's standard («ما تخلي شيء مكرر ولا متكرر ولا صعب»), the one-pass audit's fixes (docs/ui/AUDIT-44.md)
 python3 tests/setup_row_test.py   # 4.3.1 «إعداد تلفزيوني» is a row of the settings (Home screen) that always opens the setup, even when UrTV is a

@@ -14,6 +14,7 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -181,8 +182,17 @@ public class StartActivity extends Activity {
             (i % 2 == 0 ? a : c).addView(row, lp(-1, -2, 0, 10));
             if (first == null) first = row;
         }
-        page.addView(cols, lp(-1, -2, 24, 0));
-        page.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
+        // R-516 (the design review S19): the list scrolls in the room between the title and «كمّل», which stays pinned under it; at 720p with large
+        // text ten rows are taller than the screen, and «كمّل» was pushed off it (the D-pad cannot reach what is not drawn)
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(false);
+        scroll.setFocusable(false);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.addView(cols, new ScrollView.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, 0, 1f);
+        sp.topMargin = dp(24);
+        sp.bottomMargin = dp(12);
+        page.addView(scroll, sp);
         TextView go = button("كمّل");
         go.setOnClickListener(v -> {
             prefs.applyStart("full");
