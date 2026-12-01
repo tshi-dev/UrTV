@@ -9,7 +9,6 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -75,14 +74,6 @@ public class ExtrasActivity extends Activity {
         return t;
     }
 
-    private static GradientDrawable box(int fill, int line, float radius) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(fill);
-        g.setCornerRadius(radius);
-        if (line != 0) g.setStroke(2, line);
-        return g;
-    }
-
     /** the line that names what asked for the add-on */
     static String lead(String what) {
         String f = "sleep".equals(what) ? S.t("«إطفاء الشاشة»") : "type".equals(what) ? S.t("«الكتابة من الجوال»") : "keys".equals(what) ? S.t("«أزرار الجوال داخل التطبيقات»") : "overlay".equals(what) ? S.t("«فوق تطبيق آخر»") : S.t("هذه الميزة");
@@ -95,28 +86,30 @@ public class ExtrasActivity extends Activity {
         super.onCreate(b);
         int start = Dir.start();
         // 4.4 (the owner: «ONE BOX for everything»): the same box as the setup's (Box), the offer's words scrolling inside it, read before the buttons
-        Box page = Box.make(this, box(0xFF1A1C20, 0xFF3A3D44, dp(22)), 0xFFECEFF3, 0xFF9AA1AB, font("Thmanyah-Medium"), Dir.layout());
-        page.page.setBackgroundColor(0xF0151619);
+        // the theme family (docs/design/THEME.md): the look of now, the soft dark unless the person switched, as the setup's and the update's box
+        final GlassStyle.Look look = GlassSource.look(this);
+        Box page = Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), Theme.RADIUS_BOX_DP, look.line), look.text, look.sub, font("Thmanyah-Medium"), Dir.layout());
+        page.page.setBackgroundColor((look.base & 0x00FFFFFF) | 0xF0000000);
         page.title.setText(S.t("إضافات تلفزيونك"));
         LinearLayout col = page.content;
         forOverlay = getIntent() != null && "overlay".equals(getIntent().getStringExtra(EXTRA_FOR));
-        col.addView(text(lead(getIntent() == null ? null : getIntent().getStringExtra(EXTRA_FOR)), 17, 0xFFECEFF3, "Thmanyah-Medium", start), lp(10));
+        col.addView(text(lead(getIntent() == null ? null : getIntent().getStringExtra(EXTRA_FOR)), 17, look.text, "Thmanyah-Medium", start), lp(10));
         col.addView(text(S.t("١. زر الرئيسية يرجّعك لتلفزيونك لو فتح التلفزيون شاشته الأصلية (أجهزة Google TV).") + "\n"
             + S.t("٢. الكتابة من الجوال داخل التطبيقات الثانية، ومؤقت النوم يطفي الشاشة.") + "\n"
             + S.t("٣. زر الإعدادات في الريموت يشتغل وأنت تشاهد فيديو HDR.") + "\n"
-            + S.t("٤. تنبيه المباراة والإقامة يظهر فوق التطبيق الذي تشاهده."), 17, 0xFFD6DAE0, "Thmanyah-Regular", start), lp(10));
+            + S.t("٤. تنبيه المباراة والإقامة يظهر فوق التطبيق الذي تشاهده."), 17, look.text, "Thmanyah-Regular", start), lp(10));
         TextView warn = text(S.t("عند التثبيت ممكن يقول Play Protect إن التطبيق «يطلب بيانات حساسة». هذا لأن الإضافة تستخدم «تسهيل الاستخدام» لتعرف أي تطبيق قدامك فقط: ما تقرأ اللي تكتبه ولا ترسل شيئاً. اضغط «تثبيت على أي حال»."),
-            17, 0xFFD6DAE0, "Thmanyah-Regular", start);
-        warn.setBackground(box(0xFF1C1E22, 0xFF3A3D44, dp(16)));
+            17, look.text, "Thmanyah-Regular", start);
+        warn.setBackground(GlassPaint.fill(this, look.panel, Theme.RADIUS_BUTTON_DP, look.line));
         warn.setPadding(dp(16), dp(10), dp(16), dp(10));
         col.addView(warn, lp(16));
-        col.addView(text(S.t("بعد التثبيت نفتح لك «تسهيل الاستخدام» لتشغّل «إضافات تلفزيونك». تقدر تحذفها متى ما تبي، وتلفزيونك يشتغل بدونها."), 17, 0xFF9AA1AB, "Thmanyah-Regular", start), lp(10));
-        state = text("", 17, 0xFFD6AF6B, "Thmanyah-Regular", start);
+        col.addView(text(S.t("بعد التثبيت نفتح لك «تسهيل الاستخدام» لتشغّل «إضافات تلفزيونك». تقدر تحذفها متى ما تبي، وتلفزيونك يشتغل بدونها."), 17, look.sub, "Thmanyah-Regular", start), lp(10));
+        state = text("", 17, look.accent, "Thmanyah-Regular", start);
         col.addView(state, lp(10));
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        button = text(S.t("ثبّت الإضافة"), 17, 0xFF151619, "Thmanyah-Medium", Gravity.CENTER);
-        TextView later = text(S.t("ليس الآن"), 17, 0xFFECEFF3, "Thmanyah-Medium", Gravity.CENTER);
+        button = text(S.t("ثبّت الإضافة"), 17, look.text, "Thmanyah-Medium", Gravity.CENTER);
+        TextView later = text(S.t("ليس الآن"), 17, look.text, "Thmanyah-Medium", Gravity.CENTER);
         for (TextView t : new TextView[] {button, later}) {
             t.setFocusable(true);
             t.setClickable(true);
@@ -124,10 +117,8 @@ public class ExtrasActivity extends Activity {
             p.setMargins(dp(8), 0, dp(8), 0);
             row.addView(t, p);
         }
-        button.setOnFocusChangeListener((v, has) -> button.setBackground(box(0xFFF2F2F2, has ? 0xFF7FB2FF : 0, dp(16))));
-        later.setOnFocusChangeListener((v, has) -> later.setBackground(box(has ? 0xFF2A2D33 : 0x00000000, has ? 0xFF7FB2FF : 0xFF3A3D44, dp(16))));
-        button.setBackground(box(0xFFF2F2F2, 0, dp(16)));
-        later.setBackground(box(0x00000000, 0xFF3A3D44, dp(16)));
+        GlassPaint.card(button, look, Theme.RADIUS_BUTTON_DP);   // both: the panel, the solid focus fill and its ink while focused
+        GlassPaint.card(later, look, Theme.RADIUS_BUTTON_DP);
         button.setOnClickListener(v -> act());
         later.setOnClickListener(v -> finish());
         LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, -2);

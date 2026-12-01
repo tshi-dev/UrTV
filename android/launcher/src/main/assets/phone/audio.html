@@ -10,8 +10,8 @@
 /* 4.4 «صوتياتي» from the phone: its own page, like «صوري». A sound file (mp3, m4a, ogg, wav) is sent in pieces of 512 KB to /api/audio_piece;
    the TV checks its size before the first piece is kept and its kind when the last arrives, and keeps it in the app. Then the person picks what it
    is for. Only a phone the owner allowed (the session of the main page) can send one. «اللغة» English: the TV sends <html lang="en">. */
-:root { --bg:#17181b; --card:rgba(30,33,39,.92); --line:rgba(255,255,255,.12); --acc:#54c08a; --text:#fff; --dim:#dadce0; --ink:#14161a; --bad:#ff8a80 }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#f6f4ef; --card:#fff; --line:#e3dfd5; --acc:#166a45; --text:#1b1f1d; --dim:#545a57; --ink:#fff; --bad:#b3261e } }
+:root { --bg:#1e2126; --card:rgba(42,46,53,.92); --line:rgba(255,255,255,.12); --acc:#54c08a; --text:#eef0f2; --dim:#c4c9d0; --ink:#1e2126; --bad:#ff8a80 }
+/* the theme family (docs/design/THEME.md): the soft dark whatever the phone is set to; light only by the person's switch (urtvTheme) */
 :root[data-theme="light"] { --bg:#f6f4ef; --card:#fff; --line:#e3dfd5; --acc:#166a45; --text:#1b1f1d; --dim:#545a57; --ink:#fff; --bad:#b3261e }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 @font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}

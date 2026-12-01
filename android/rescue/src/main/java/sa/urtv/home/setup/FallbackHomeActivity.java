@@ -43,15 +43,11 @@ public class FallbackHomeActivity extends Activity {
     }
 
     private TextView button(String s, View.OnClickListener click) {
-        TextView b = text(s, 17, 0xFF151619, true);
+        TextView b = text(s, 17, T.text, true);
         b.setGravity(Gravity.CENTER);
         b.setFocusable(true);
         b.setClickable(true);
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(0xFFF2F2F2);
-        g.setCornerRadius(dp(12));
-        b.setBackground(g);
-        b.setOnFocusChangeListener((v, has) -> g.setStroke(has ? dp(4) : 0, 0xFF7FB2FF));
+        RescueActivity.themed(b);
         b.setOnClickListener(click);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(44));
         p.topMargin = dp(12);
@@ -59,24 +55,27 @@ public class FallbackHomeActivity extends Activity {
         return b;
     }
 
+    private static final sa.urtv.home.Theme.Colors T = RescueActivity.T;
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         GradientDrawable face = new GradientDrawable();
-        face.setColor(0xFF1A1C20);
-        face.setCornerRadius(dp(22));
-        sa.urtv.home.Box page = sa.urtv.home.Box.make(this, face, 0xFFECEFF3, 0xFF9AA1AB, Typeface.DEFAULT_BOLD, View.LAYOUT_DIRECTION_RTL);
-        page.page.setBackgroundColor(0xFF151619);
+        face.setColor(T.box);   // the theme family (docs/design/THEME.md): the soft dark, as every app by default; the rescue has no switch of its own
+        face.setStroke(Math.max(1, dp(1)), T.line);
+        face.setCornerRadius(dp(sa.urtv.home.Theme.RADIUS_BOX_DP));
+        sa.urtv.home.Box page = sa.urtv.home.Box.make(this, face, T.text, T.sub, Typeface.DEFAULT_BOLD, View.LAYOUT_DIRECTION_RTL);
+        page.page.setBackgroundColor(T.page);
         page.title.setText("تلفزيونك بدون شاشة رئيسية");
         col = page.content;
-        col.addView(text("الشاشة الرئيسية الأصلية لتلفزيونك موقوفة، وUrTV ما عاد موجوداً. هذي الشاشة الاحتياطية من «إنقاذ تلفزيونك» حتى ترجّعها.", 17, 0xFFD6DAE0, false));
+        col.addView(text("الشاشة الرئيسية الأصلية لتلفزيونك موقوفة، وUrTV ما عاد موجوداً. هذي الشاشة الاحتياطية من «إنقاذ تلفزيونك» حتى ترجّعها.", 17, T.text, false));
         TextView first = button("رجّع واجهة المصنع", v -> open(new Intent(this, RescueActivity.class)));
         col.addView(first);
         col.addView(button("افتح الإعدادات", v -> open(new Intent(Settings.ACTION_SETTINGS))));
-        col.addView(text("بدون كمبيوتر: الإعدادات ← التطبيقات ← كل التطبيقات (أو «إظهار تطبيقات النظام») ← الشاشة الرئيسية الأصلية (Google TV أو Android TV Home أو شاشة الشركة) ← تفعيل، ثم اضغط زر الرئيسية.", 14, 0xFFD6AF6B, false));
+        col.addView(text("بدون كمبيوتر: الإعدادات ← التطبيقات ← كل التطبيقات (أو «إظهار تطبيقات النظام») ← الشاشة الرئيسية الأصلية (Google TV أو Android TV Home أو شاشة الشركة) ← تفعيل، ثم اضغط زر الرئيسية.", 14, T.warn, false));
         if (ours() != null) col.addView(button("افتح UrTV", v -> open(ours())));
         List<Intent> apps = apps();
         if (!apps.isEmpty()) {
-            TextView h = text("تطبيقات التلفزيون", 17, 0xFFECEFF3, true);
+            TextView h = text("تطبيقات التلفزيون", 17, T.text, true);
             LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-1, -2);
             hp.topMargin = dp(16);
             col.addView(h, hp);

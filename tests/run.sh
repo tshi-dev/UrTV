@@ -61,6 +61,7 @@ python3 tests/webview66_test.py   # #19 WebView 66: a fallback before each inset
 python3 tests/tafsir_timer_test.py   # 4.4 review: a redraw of another card does not stop the paged tafsir (the timer is per list)
 python3 tests/motion_test.py   # 4.4 the same easing everywhere (Motion: 200 ms, couch-tv's curve; a fade with «الوضع الخفيف»)
 python3 tests/sweep_test.py   # 4.4 the consistency sweep: what it fixed stays fixed
+python3 tests/theme_family_test.py   # the theme family (docs/design/THEME.md): light by default everywhere, one box, one token set
 python3 tests/separators_test.py   # 4.4 no «·» or «•» on a screen, in either language (S.sep)
 python3 tests/settings_couch_test.py   # 4.4 «كنبة»: the settings in couch-tv's style (its numbers, row kinds, pages, search, thumbnails), every registry row, Arabic mirrored
 python3 tests/settings_one_form_test.py   # 4.5 one settings form for every look (Prefs.ONE_FORM): every row and tile of the 4.3.2 hub listed with its new place

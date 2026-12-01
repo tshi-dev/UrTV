@@ -92,7 +92,7 @@ check("once by itself: a new TV with the focus on «كامل» (F147: not on «�
       'putExtra("welcome", !fresh)' in main and "if (startAsked || cfg.startSeen() || !resumed || cleanShown || Parental.state(this).kids || sa.urtv.home.setup.SetupHook.setupRunning()) return;" in main and '"full".equals(k)) focus = t;' in start
       and 'choose("same");   // Back' in start and '(startSeen() ? "" : "&ask=1")' in prefs)
 check("focus: tiles grow with a shadow; rows and buttons take the look's fill (docs/ui/SIMPLE.md), no ring",
-      "scaleX(has ? 1.06f : 1f)" in start and "bg.setColor(has ? look.focus : 0x14FFFFFF)" in start and "setStroke" not in start)
+      "scaleX(has ? 1.06f : 1f)" in start and "bg.setColor(has ? look.focus : look.panel)" in start and "0x14FFFFFF" not in start and "setStroke" not in start)
 check("the agent's words: saver.sh start KEY and part ID off|on, said by «show»", 'set1 start "${2:?' in read(ROOT / "optimize/saver.sh")
       and 'String start = i.getStringExtra("start"), part = i.getStringExtra("part");' in recv and '"\\nparts off: "' in recv)
 check("no setup check ever meets the chooser: install.sh answers «خلّه مثل ما هو» before its home check when nothing was said; the CI and the round do too",

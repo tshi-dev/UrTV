@@ -45,7 +45,9 @@ public class MatchesActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         ConfigSnapshot cfg = ConfigSnapshot.ui(this);
-        final int ground = cfg.pagesDark ? Color.rgb(0x17, 0x18, 0x1B) : Color.rgb(0xF4, 0xF2, 0xEC);   // the page's own ground (dark, or sand), before its first frame
+        // the theme family (docs/design/THEME.md): the page in the home's look, dark unless the person switched to light; «صفحات الأسهم والمباريات داكنة» keeps it dark always
+        final boolean dark = cfg.pagesDark || !GlassSource.light(this);
+        final int ground = dark ? Color.rgb(0x1E, 0x21, 0x26) : Color.rgb(0xF4, 0xF2, 0xEC);   // the page's own ground (the soft dark, or sand), before its first frame
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(ground));   // and the window's, so no other colour shows while the view is not yet drawn
         web = WebViews.make(this);
         if (web == null) {   // 4.3.5: no WebView on this TV: say so and go back, never a crash
@@ -106,7 +108,7 @@ public class MatchesActivity extends Activity {
         String frag = HomeFollows.fragment(this, cfg.fragment);   // …and what it still keeps joins the page's lists
         // 4.4 QA-12: the freshest copy of the page (a question to the screensaver and, when it carries a newer one, a file copy) is found on a thread;
         // the page loads when it is here, over the ground the screen already shows (the window and the web view are in the page's own ground colour)
-        final String wanted = HomeCardChoice.matchesUrl(frag, event) + (cfg.pagesDark ? "&pagedark=1" : "");   // «صفحات الأسهم والمباريات داكنة»: the page in its dark theme
+        final String wanted = HomeCardChoice.matchesUrl(frag, event) + (dark ? "&pagedark=1" : "");   // «صفحات الأسهم والمباريات داكنة»: the page in its dark theme
         new Thread(() -> {
             final String url = HomePage.fresh(syncApp, wanted);
             runOnUiThread(() -> { if (web != null && !isDestroyed()) web.loadUrl(url); });

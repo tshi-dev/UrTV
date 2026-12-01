@@ -9,9 +9,8 @@
      account), a row in the author's sheet. -->
 <style>
   :root { --bg: #f6f4ef; --card: #fff; --ink: #1c1b19; --muted: #6b665d; --line: #e4dfd5; --accent: #0f6b4f; --on-accent: #fff; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #151513; --card: #1f1e1b; --ink: #f1eee7; --muted: #a9a398; --line: #34322d; --accent: #3fae86; --on-accent: #0c1712; }
-  }
+  /* the theme family (docs/design/THEME.md): the soft dark whatever the phone is set to; the light above stays for data-theme="light" */
+  :root:not([data-theme="light"]) { --bg: #1e2126; --card: #2a2e35; --ink: #eef0f2; --muted: #c4c9d0; --line: rgba(255,255,255,.16); --accent: #3fae86; --on-accent: #0c1712; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }   /* .go sets display: block, which would beat it */
   body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
