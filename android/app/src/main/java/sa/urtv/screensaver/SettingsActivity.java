@@ -1214,7 +1214,7 @@ public class SettingsActivity extends Activity {
             panel.setOrientation(LinearLayout.VERTICAL);
             panel.setLayoutDirection(Dir.layout());
             panel.setPadding(dp(22), dp(16), dp(22), dp(18));
-            panel.setBackground(GlassPaint.fill(SettingsActivity.this, 0xF2161210, 22, 0x1FFFFFFF));
+            panel.setBackground(GlassPaint.fill(SettingsActivity.this, GlassStyle.over(look.dialog, look.base), 22, look.line));   // the theme family (design review B3): its words are look.text, so the look's own dialog glass, not a fixed dark panel
             TextView h = new TextView(SettingsActivity.this);
             h.setText(conv("تركيبات مقترحة"));
             h.setTextColor(look.text);

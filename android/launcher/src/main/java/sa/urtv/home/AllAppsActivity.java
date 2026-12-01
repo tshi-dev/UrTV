@@ -85,7 +85,7 @@ public final class AllAppsActivity extends Activity {
         GradientDrawable glass = new GradientDrawable();
         glass.setCornerRadius(dp(28));
         glass.setColor(light ? 0x8CFFFFFF : 0x2EFFFFFF);
-        glass.setStroke(Math.max(1, dp(1)), 0x4DFFFFFF);
+        glass.setStroke(Math.max(1, dp(1)), light ? look.line : 0x4DFFFFFF);   // the theme family: a white line vanishes on the light glass
         panel.setBackground(glass);
         root.addView(panel, new FrameLayout.LayoutParams(Math.round(dm.widthPixels * 0.78f), Math.round(dm.heightPixels * 0.86f), Gravity.CENTER));
 
@@ -243,8 +243,9 @@ public final class AllAppsActivity extends Activity {
     private StateListDrawable frame() {
         GradientDrawable on = new GradientDrawable();
         on.setCornerRadius(dp(16));
-        on.setColor(0x26FFFFFF);
-        on.setStroke(Math.max(2, dp(2)), 0xE6FFFFFF);
+        // the theme family (docs/design/THEME.md; design review B3): the look's focus colour (ink in light, white in dark), not white on a white panel
+        on.setColor((look.focus & 0x00FFFFFF) | 0x26000000);
+        on.setStroke(Math.max(2, dp(2)), look.focus);
         StateListDrawable s = new StateListDrawable();
         s.addState(new int[] {android.R.attr.state_selected}, on);
         s.addState(new int[] {android.R.attr.state_focused}, on);
@@ -257,8 +258,8 @@ public final class AllAppsActivity extends Activity {
     private StateListDrawable field() {
         GradientDrawable rest = new GradientDrawable(), on = new GradientDrawable();
         for (GradientDrawable g : new GradientDrawable[] {rest, on}) { g.setCornerRadius(dp(8)); g.setColor(0x1FFFFFFF); }
-        rest.setStroke(Math.max(1, dp(1)), 0x40FFFFFF);
-        on.setStroke(Math.max(2, dp(2)), 0xE6FFFFFF);
+        rest.setStroke(Math.max(1, dp(1)), light ? look.line : 0x40FFFFFF);   // the theme family (design review B3): seen on the light glass too
+        on.setStroke(Math.max(2, dp(2)), look.focus);
         StateListDrawable s = new StateListDrawable();
         s.addState(new int[] {android.R.attr.state_focused}, on);
         s.addState(new int[] {}, rest);

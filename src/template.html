@@ -899,6 +899,9 @@
   .mpt li.mine{background:var(--mine)}
   .mpt li.mine .nm{font-weight:700}
   .mpt li.f{position:relative;z-index:1;transform:scale(1.012);box-shadow:0 calc(var(--u)*4) calc(var(--u)*14) var(--shd);background:var(--rowf)}   /* focus: scale and shadow, never an outline (the owner's rule) */
+  /* the theme family (docs/design/THEME.md; design review B2): the fill alone was 1.22:1 in light, so a 6 px bar in the focus green at the row's start edge, as the match rows' ring; not an outline or a border */
+  .mpt li.f::before{content:'';position:absolute;top:0;bottom:0;right:0;width:calc(var(--u)*6);background:var(--fring)}
+  html[dir=ltr] .mpt li.f::before{right:auto;left:0}
   /* 4.4 rc2 (the owner: the club pages in dark and light): a crest keeps an edge on the page's own colour, dark on the sand look (a white crest),
      light on the dark one (a black or navy crest); the picture itself is not changed */
   #mp img.cr,#mp-detail img.cr,#mp-qv img.cr{filter:drop-shadow(0 0 calc(var(--u)*1.5) rgba(0,0,0,.45))}

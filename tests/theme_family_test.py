@@ -104,4 +104,16 @@ os_follow = [str(p.relative_to(ROOT)) for p in list(PHONE.glob("*.html")) + [ROO
              if "prefers-color-scheme" in text(p)]
 check("no page of ours follows the phone's own dark mode (the phone pages, the party games, the share page)", not os_follow, os_follow)
 
+# ---- the design review (docs/design/REVIEW-44.md on work/design-review): B2 and B3
+tpl = text(ROOT / "src/template.html")
+check("B2: a league table row's focus has a 6 px bar in the focus green at its start edge (the fill alone was 1.22:1 in light), still no outline or border",
+      ".mpt li.f::before{content:'';position:absolute;top:0;bottom:0;right:0;width:calc(var(--u)*6);background:var(--fring)}" in tpl
+      and "html[dir=ltr] .mpt li.f::before{right:auto;left:0}" in tpl)
+start, allapps, icons = text(SAVER / "StartActivity.java"), text(HOME / "AllAppsActivity.java"), text(HOME / "IconEditorActivity.java")
+settings = text(SAVER / "SettingsActivity.java")
+check("B3: «ابدأ بـ», «كل التطبيقات», the icon editor and «تركيبات مقترحة» take the look's panel, line and focus, not white on a light page",
+      "0x14FFFFFF" not in start and "0x26FFFFFF" not in start and "bg.setColor(look.panel);" in start
+      and "0xE6FFFFFF" not in allapps and "on.setStroke(Math.max(2, dp(2)), look.focus);" in allapps
+      and not re.search(r"0x(24|26|40|4D|E6)FFFFFF", icons) and "0xF2161210" not in settings)
+
 sys.exit(1 if failed else 0)
