@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261201163255">
+<meta name="urtv-build" content="20261201164633">
 <title>شاشة تلفزيونك</title>
 <style>
   @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -1111,13 +1111,18 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost .week li.hrs .hc i{font-size:calc(26*var(--u))!important;color:var(--hink,#EEF0F2)!important}
   
   html.frost .week li.mg{padding:0!important}
-  html.frost .week li.mg .mr{flex-wrap:wrap!important;row-gap:calc(6*var(--u))!important;column-gap:calc(12*var(--u))!important;font-size:calc(32*var(--u))!important;font-weight:500!important}
+  html.frost .week li.mg .mr{flex-wrap:wrap!important;row-gap:calc(6*var(--u))!important;column-gap:calc(10*var(--u))!important;font-weight:500!important}
   html.frost .week li.mg .mwhen,html.frost .week li.mg .dt{font-size:calc(24*var(--u))!important;color:var(--hsub,#C4C9D0)!important;font-weight:400!important;margin:0!important}
   html.frost .week li.mg .mwhen{flex-basis:auto!important;order:5}
   html.frost .week li.mg .dt{order:6}
   html.frost .week li.mg .dt::before{content:'·';margin-inline-end:calc(12*var(--u))}
   html.frost .week li.mg .mwhen + .dt{}
   html.frost .week li.mg .x{color:var(--hsub,#C4C9D0)!important}
+  
+  html.frost .week.nm1 li.mg .mr .tm .nm,html.frost .week.nm1 li.mg .mr .x,html.frost .week.nm1 li.mg .sc{font-size:calc(30*var(--u))!important}
+  html.frost .week.nm1 li.mg .mr .mwhen,html.frost .week.nm1 li.mg .mr .dt{font-size:calc(24*var(--u))!important;flex:0 0 auto!important}
+  html.frost .week li.mg .mr{font-size:calc(30*var(--u))!important}
+  html.frost .week li.mg img{height:calc(30*var(--u))!important;width:auto!important}
   
   html.frost .week li.stk{gap:calc(10*var(--u))!important;font-size:calc(28*var(--u))!important;padding:calc(8*var(--u)) 0!important}
   html.frost .week li.stk .nm{flex:1 1 auto!important;min-width:0!important;max-width:none!important}
