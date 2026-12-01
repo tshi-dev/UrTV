@@ -35,6 +35,7 @@ public final class PhoneControl {
         default String audioHtml() { return null; }
         default String adbHtml() { return null; }
         default String prayersHtml() { return null; }   // 4.4 beta 4 «الأذان لكل صلاة»
+        default String backupHtml() { return null; }   // 4.4 «نسخة احتياطية»
     }
 
     public enum Start { OK, NO_WIFI, FAILED, ALREADY_ON }

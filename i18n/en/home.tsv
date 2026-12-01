@@ -993,3 +993,43 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 افتح Downloader واكتب الرمز	Open Downloader and enter the code
 فحص تلفزيونك	UrTV Doctor
 يفحص تلفزيونك ويقول لك وش فيه، مجاني	Checks your TV and tells you what is wrong, free
+# 4.4 «صفوف تحت المفضلة» (AppKinds) and «نسخة احتياطية» (BackupActivity, BackupRule)
+أفلام ومسلسلات	Films and series
+ألعاب	Games
+صوتيات	Sound
+أخبار	News
+أدوات	Tools
+نسخة احتياطية	Backup
+النسخة من جوالك	The backup from your phone
+تحفظ إعداداتك كلها: الشكل والمفضلة وترتيبها، والمدينة والأذان، وشاشة التوقف والمباريات. ترجّعها هنا أو على تلفزيون ثاني. ما فيها رمز الرقابة ولا صورك ولا مهامك.	Saves all your settings: the look, the favorites and their order, the city and the adhan, the screensaver and the matches. Restore them here or on another TV. No family PIN, no photos, no tasks in it.
+احفظ نسخة على التلفزيون	Save a backup on the TV
+احفظها في جوالك	Save it on your phone
+رجّع نسخة من التلفزيون	Restore a backup from the TV
+رجّع نسخة من جوالك	Restore a backup from your phone
+جارٍ الحفظ…	Saving…
+ما انحفظت: مساحة التلفزيون ما تكفي أو التخزين مقفل.	Not saved: the TV is out of space or its storage is locked.
+انحفظت في %s	Saved in %s
+ما قدرنا نفتح صفحة الجوال.	Could not open the phone page.
+اختر النسخة	Pick the backup
+ما فيه نسخ محفوظة على هذا التلفزيون. احفظ وحدة أول، أو رجّعها من جوالك.	No backups on this TV. Save one first, or restore one from your phone.
+ما قدرنا نقرأ الملف.	Could not read the file.
+جارٍ القراءة…	Reading…
+هذي النسخة من إصدار أحدث: حدّث تطبيقات تلفزيونك أول.	This backup is from a newer version: update the TV apps first.
+الملف كبير، وما هو نسخة من تلفزيونك.	The file is too big to be a backup of your TV.
+النسخة فاضية: ما فيها إعدادات نعرفها.	The backup is empty: no settings we know.
+هذا الملف مو نسخة احتياطية من تلفزيونك.	This file is not a backup of your TV.
+راح يتغيّر	What will change
+النسخة نفس إعداداتك الحالية، ما فيه شي يتغيّر.	The backup is the same as your settings now: nothing changes.
+تطبيق شاشة التوقف مو مثبّت: إعداداتها ما راح ترجع.	The screensaver app is not installed: its settings will not come back.
+رجّعها	Restore
+جارٍ الإرجاع…	Restoring…
+رجعت إعداداتك ✓	Your settings are back ✓
+ما رجعت: شاشة التوقف ما ردّت. حدّثها وجرّب مرة ثانية.	Not restored: the screensaver did not answer. Update it and try again.
+ما رجعت: ما قدرنا نكتب الإعدادات.	Not restored: the settings could not be written.
+المدينة والموقع	City and location
+المفضلة وترتيب التطبيقات	Favorites and the apps order
+الشكل والشاشة الرئيسية	Look and home screen
+تغيير واحد	one change
+تغييران	two changes
+تغييرات	changes
+تغييرًا	changes

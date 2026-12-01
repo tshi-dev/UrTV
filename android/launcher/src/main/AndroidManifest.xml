@@ -363,6 +363,17 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <!-- 4.4 «نسخة احتياطية»: save the settings to a file or the phone and take them back (always through «راح يتغيّر»); opened from the screensaver's
+             settings row and by the phone page's /api/restore, behind the same signature permission as PhoneActivity; asks for the PIN itself -->
+        <activity
+            android:name=".BackupActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_PHONE"
+            android:label="نسخة احتياطية"
+            android:launchMode="singleTop"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- «UrTV النظيف»: the description, the confirmation and «تخصيص». Exported only so the screensaver's settings can open it, behind a signature permission (same key) -->
         <activity
             android:name=".CleanActivity"

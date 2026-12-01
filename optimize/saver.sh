@@ -23,6 +23,8 @@
 #                                                  any-key stop, the «يُتلى الآن» card and the Quran stay; the screen opens from the app menu (long OK on an app) or the card
 #   optimize/saver.sh watchnext off                home screen: «كمّل المشاهدة» under the favourites: on (default) or off. It shows once the home app may
 #                                                  read the TV's Watch Next list (the owner allows it once from the settings row)
+#   optimize/saver.sh homerows off                 home screen: «صفوف تحت المفضلة», the apps by kind (video, sports, kids…) that ▼ past the favourites
+#                                                  shows: on (default) or off. Built only when ▼ is pressed there; ▲ goes back to the favourites
 #   optimize/saver.sh updatebell off               home screen: the «جرس التحديثات» bell: on (default) or off. It shows only while the Play Store has app updates waiting;
 #                                                  off removes only the bell
 #   optimize/saver.sh pillshidden markets,matches   home screen: hide quick buttons at the top (markets, matches, center, phone, inputs; a comma list), or none (default)
@@ -280,6 +282,7 @@ case "${1:-}" in
   listenpill) set1 listenpill "${2:?usage: optimize/saver.sh listenpill on|off}" ;;
   updatebell) set1 updatebell "${2:?usage: optimize/saver.sh updatebell on|off}" ;;
   watchnext) set1 watchnext "${2:?usage: optimize/saver.sh watchnext on|off}" ;;
+  homerows) set1 homerows "${2:?usage: optimize/saver.sh homerows on|off}" ;;
   pillshidden) set1 pillshidden "${2:?usage: optimize/saver.sh pillshidden markets,matches,center,phone,inputs | none}" ;;
   homephotos) set1 homephotos "${2:?usage: optimize/saver.sh homephotos same|own}" ;;
   homepacks) set1 homepacks "${2:?usage: optimize/saver.sh homepacks nature,sea | none   (pack ids: docs/PHOTO-PACKS.md; a pack is downloaded on the TV)}" ;;

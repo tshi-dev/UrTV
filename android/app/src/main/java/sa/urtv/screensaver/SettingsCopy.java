@@ -78,6 +78,39 @@ final class SettingsCopy {
         t.start();
     }
 
+    /** keys a backup never writes here, whatever the home sends: the copy's own NEVER, the tasks, the updates' own */
+    static final Set<String> BACKUP_NEVER = new java.util.LinkedHashSet<>(java.util.Arrays.asList("tasks", "taskSeq", "autoUpdate", "latestChannel", "latestVersion"));
+
+    /**
+     * 4.4 «نسخة احتياطية»: the values the person confirmed on the home's screen (ConfigProvider «phone_backup_restore», PHONE_SETTINGS: our signature
+     * only). Taken whole or not at all (one commit); a key stored here with another type, a NEVER key, the tasks and the updates' keys are left out.
+     * The written count, or -1 when nothing was (no copy, a bad one, the write failed).
+     */
+    static int applyBackup(Context c, String text) {
+        Map<String, Object> vals = SettingsCopyRule.decode(text);
+        if (vals == null) return -1;
+        SharedPreferences sp = c.getSharedPreferences("settings", Context.MODE_PRIVATE);
+        Map<String, ?> have = sp.getAll();
+        SharedPreferences.Editor e = sp.edit();
+        int n = 0;
+        for (Map.Entry<String, Object> v : vals.entrySet()) {
+            String k = v.getKey();
+            Object x = v.getValue(), old = have.get(k);
+            if (SettingsCopyRule.NEVER.contains(k) || BACKUP_NEVER.contains(k) || x instanceof Set || old != null && old.getClass() != x.getClass()) continue;
+            if (x instanceof Boolean) e.putBoolean(k, (Boolean) x);
+            else if (x instanceof Integer) e.putInt(k, (Integer) x);
+            else if (x instanceof Long) e.putLong(k, (Long) x);
+            else if (x instanceof Float) e.putFloat(k, (Float) x);
+            else if (x instanceof String) e.putString(k, (String) x);
+            else continue;
+            n++;
+        }
+        if (!e.commit()) return -1;
+        android.util.Log.i("UrTVSaver", "settings restored from a backup: " + n + " values");
+        c.sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(c.getPackageName()));   // a dream or a page already up starts over with them
+        return n;
+    }
+
     /** the provider is the home's, and the home is signed with our key (a squatting app cannot hand us settings) */
     static boolean homeIsOurs(Context c) {
         try {

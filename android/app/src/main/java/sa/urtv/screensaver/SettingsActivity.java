@@ -557,6 +557,8 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { if (!isHome) openSetup(); } });
         // «إعداد تلفزيوني» (4.3.1): always there, even when UrTV is already the home, to run «جهّز كل شي» again (after a system update) or «تراجع»
         row("إعداد تلفزيوني", "شغّل الإعداد من جديد، أو رجّع اللي غيّره", R.drawable.ic_eye, new Runnable() { public void run() { openSetup(); } });
+        // 4.4 «نسخة احتياطية»: every setting of both apps to a file on the TV or to the phone, and back (the home's BackupActivity)
+        row("نسخة احتياطية", "احفظ إعداداتك في ملف أو في جوالك، ورجّعها", R.drawable.ic_settings, new Runnable() { public void run() { openBackup(); } });
         // «تخلّص من واجهة المصنع»: who the TV's home screen is (the launcher's FactoryActivity: the checks, two confirmations, the PIN); «رجّع واجهة المصنع» while it is on
         homeCleanSeen();
         final boolean factoryOn = Boolean.TRUE.equals(factorySeen);
@@ -724,6 +726,9 @@ public class SettingsActivity extends Activity {
                 prefs.setWatchNext(!prefs.watchNext());
                 if (prefs.watchNext() && !homeMayReadWatchNext()) openWatchNextPermission();
                 render(); } });
+        // 4.4 «صفوف تحت المفضلة»: ▼ past the favourites shows the apps by kind (video, sports, kids…); the home stays as it is until then
+        row("صفوف تحت المفضلة", prefs.homeRows() ? "مفعّل، تظهر لما تنزل تحت المفضلة" : "متوقف", R.drawable.ic_star,
+            new Runnable() { public void run() { prefs.setHomeRows(!prefs.homeRows()); render(); } });
         row("أسماء المصادر", "غيّر اسم كل مصدر، مثل PS5", R.drawable.ic_settings,
             new Runnable() { public void run() { openInputNames(); } });
         row("تعديل المفضلة", "تحريك التطبيقات على الشاشة الرئيسية وحذفها", R.drawable.ic_star,
@@ -3136,6 +3141,15 @@ public class SettingsActivity extends Activity {
     private String watchNextLabel() {
         if (!prefs.watchNext()) return "متوقف";
         return homeMayReadWatchNext() ? "مفعّل، ما وقفته في نصه، تحت المفضلة" : "مفعّل، يحتاج السماح مرة واحدة: اختيار";
+    }
+
+    /** 4.4 «نسخة احتياطية» lives in the home app (it has the phone page and both apps' settings). */
+    private void openBackup() {
+        try {
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.BackupActivity"));
+        } catch (RuntimeException e) {   // not installed, or an older home without the screen
+            toast("حدّث الواجهة الرئيسية «تلفزيونك» أو ثبّتها أولاً");
+        }
     }
 
     /** The home app's one question for the TV's list («السماح»); it closes by itself when that is allowed already. */

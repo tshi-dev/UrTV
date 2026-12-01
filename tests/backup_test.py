@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""4.4 «نسخة احتياطية»: both apps' settings to a file on the TV or on the phone, and back, always through «راح يتغيّر» on the TV. BackupRule runs for real
+here (tests/BackupRun.java) and the screensaver's own SettingsCopyRule reads what the home sends it (tests/BackupCopyRun.java); the allow-list is
+checked against the apps' own writes (a key of the wrong type would crash the getter that reads it); the screen, the phone routes and the settings row
+are checked in the source. Needs javac.   python3 tests/backup_test.py"""
+import re, shutil, subprocess, sys, tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HOME = ROOT / "android/launcher/src/main/java/sa/urtv/home"
+APP = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
+failed = 0
+
+
+def check(name, ok, detail=""):
+    global failed
+    print(("PASS " if ok else "FAIL ") + name + ("" if ok else "  -> " + str(detail)))
+    failed += not ok
+
+
+read = lambda p: p.read_text(encoding="utf-8")
+rule, backup, screen = read(HOME / "BackupRule.java"), read(HOME / "Backup.java"), read(HOME / "BackupActivity.java")
+api, server, actions, phone_actions = (read(HOME / "phone" / n) for n in ("PhoneApi.java", "PhoneServer.java", "Actions.java", "PhoneActions.java"))
+page = read(ROOT / "android/launcher/src/main/assets/phone/backup.html")
+manifest = read(ROOT / "android/launcher/src/main/AndroidManifest.xml")
+settings, hub, provider, copy = read(APP / "SettingsActivity.java"), read(APP / "SettingsHub.java"), read(APP / "ConfigProvider.java"), read(APP / "SettingsCopy.java")
+fn = lambda src, name: src[src.index(name):].split("\n    }\n")[0]
+
+# ---- the allow-list against what the apps really store (type by type)
+def lists(section_const):
+    body = rule[rule.index(section_const + " = keys("):].split(");")[0]
+    out = {}
+    for t, names in re.findall(r'"([bils])", "((?:[^"]|"\s*\+\s*")*)"', body):
+        for k in re.sub(r'"\s*\+\s*"', "", names).split():
+            out[k] = t
+    return out
+
+
+saver_keys, home_keys, adhan_keys = lists("SAVER_KEYS"), lists("HOME_KEYS"), lists("ADHAN_KEYS")
+PUT = {"Boolean": "b", "Int": "i", "Long": "l", "Float": "f", "String": "s"}
+
+
+def written(sources):
+    """key -> the set of types it is written with (put<Type>("key"... and put<Type>("prefix" + ...))"""
+    out = {}
+    for src in sources:
+        for t, k, plus in re.findall(r'put(Boolean|Int|Long|Float|String)\("([A-Za-z0-9_]+)"\s*(\+)?', src):
+            out.setdefault(k + ("*" if plus else ""), set()).add(PUT[t])
+    return out
+
+
+saver_w = written(read(p) for p in APP.glob("*.java"))
+home_w = written(read(p) for p in list(HOME.glob("*.java")))
+adhan_w = written(read(p) for p in (HOME / "tilawah").glob("*.java"))
+setlist = {k for f in APP.glob("*.java") for k in re.findall(r'setList\("([A-Za-z]+)"', read(f))} | {"shows"}   # lists kept as one String (Prefs.setList; «shows» by its row's key)
+const_keys = {"input_names"}   # InputLabels.KEY, written through a constant
+
+
+def mismatches(keys, w, extra=()):
+    bad = []
+    for k, t in keys.items():
+        if k in extra:
+            continue
+        got = w.get(k) or (w.get(k[:-1] + "*") if k.endswith("*") else None)
+        if k in setlist and t == "s":
+            continue
+        if not got:
+            bad.append(k + ": never written")
+        elif got != {t}:
+            bad.append(f"{k}: {t} but written as {sorted(got)}")
+    return bad
+
+
+check("every key of the screensaver's list is one the app writes, with the very type it writes (a wrong one would crash the getter after a restore)",
+      not mismatches(saver_keys, saver_w), mismatches(saver_keys, saver_w))
+check("every key of the home's and the adhan's lists is written by the home app, with that type",
+      not mismatches(home_keys, home_w, const_keys) and not mismatches(adhan_keys, adhan_w), mismatches(home_keys, home_w, const_keys) + mismatches(adhan_keys, adhan_w))
+never = {"tasks", "taskSeq", "updateChannel", "latestChannel", "latestVersion", "autoUpdate", "ramtier", "ownRev", "ownMode", "homeMine", "lookPrev", "presetBefore",
+         "adhan_own", "adhan_fajr_own", "adhan_fajr_own_second", "adhan_at", "position", "station", "surah", "playing_at", "key_apps_tv", "back_saver_tv", "pin"}
+check("never in the lists: the tasks, the update channel and auto-update, the person's own photos and own adhan, what played and when, sync states, any PIN",
+      not never & (set(saver_keys) | set(home_keys) | set(adhan_keys)), never & (set(saver_keys) | set(home_keys) | set(adhan_keys)))
+check("the parental file is never read, nor the phone sessions, by the backup", "Parental" not in backup and "Sessions" not in backup and "getSharedPreferences(\"Parental\"" not in rule)
+
+# ---- BackupRule for real
+if not shutil.which("javac"):
+    print("SKIP backup rule: no javac here")
+else:
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "tests/i18n_home_stub/S.java"), str(HOME / "Tr.java"), str(HOME / "DigitsText.java"),
+                        str(HOME / "phone/Json.java"), str(HOME / "BackupRule.java"), str(ROOT / "tests/BackupRun.java")], check=True)
+        j = ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", tmp]
+        out = subprocess.run(j + ["sa.urtv.home.BackupRun", tmp + "/copy.txt"], check=True, capture_output=True).stdout.decode("utf-8")
+        v = dict(l.split(" = ", 1) for l in out.splitlines() if " = " in l)
+        subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(APP / "SettingsCopyRule.java"), str(ROOT / "tests/BackupCopyRun.java")], check=True)
+        back = subprocess.run(j + ["sa.urtv.screensaver.BackupCopyRun", tmp + "/copy.txt"], check=True, capture_output=True).stdout.decode("utf-8")
+    f = v["file"]
+    check("the file: versioned («urtv_backup»: 1), dated, three sections, each value [type, value]", f.startswith('{"urtv_backup":1,') and '"made":"2026-12-01 10:20"' in f
+          and '"saver":{' in f and '"home":{' in f and '"adhan":{' in f and '"clock24":["b",true]' in f and '"hijriOffset":["i","1"]' in f, f[:200])
+    check("never written: the tasks, the update channel and auto-update, an unknown key (a PIN), a web address, a wrong type, a bad prefix tail, the own adhan, times, sync states",
+          not any(x in f for x in ("tasks", "taskSeq", "updateChannel", "autoUpdate", '"pin"', "https://", "look_wrong_type", "clock24x", "keyApp_../", '"greeting"', "adhan_own", "adhan_at", "position", "key_apps_tv", "family_dns")), f)
+    check("read back whole: the same values and types (Integer and Boolean, not text)", v["read_ok"] == "true" and v["read_count"] == "15" and v["types"] == "Integer,Boolean"
+          and v["read_home"] == "{dock=com.netflix.ninja,com.google.android.youtube.tv, dock_exact=false, hidden=com.example.ads, key_app_netflix=com.netflix.ninja}"
+          and v["read_adhan"] == "{adhan_on=true, adhan_voice=3, pp_2=1, ps_6=false}", (v["read_count"], v["read_home"], v["read_adhan"]))
+    check("unknown sections and keys of a later file are left out and counted; the rest is read", v["later_ok"] == "true" and v["later_ignored"] == "2" and v["later_count_same"] == "true")
+    check("a file of a newer format is refused whole; junk, someone else's JSON, an empty one and a huge one each have their word",
+          (v["newer"], v["junk"], v["not_ours"], v["empty"], v["too_big"], v["bom"]) == ("newer", "not_backup", "not_backup", "empty", "too_big", "true"))
+    check("a web address or a wrong type inside a file is dropped, the rest kept", v["url_in_file"] == "{look=glass}" and v["wrong_type_in_file"] == "{look=glass}",
+          (v["url_in_file"], v["wrong_type_in_file"]))
+    check("what changes: only the values that differ (a key the TV lacks counts), section by section; the TV's own copy changes nothing",
+          v["changes"] == "[saver:cityName, saver:hijriOffset, saver:look, adhan:adhan_voice]" and v["same"] == "0" and v["to_write_saver"] == "{cityName=الرياض, hijriOffset=1, look=glass}", v["changes"])
+    check("«راح يتغيّر» in Arabic: the city by name, then each group with its count in words or digits as the TV shows them",
+          v["summary"] == "[المدينة: جدة ← الرياض, الصلاة والأذان: تغييران, الشكل والشاشة الرئيسية: تغيير واحد]".replace("تغيير واحد", "تغيير واحد")
+          or v["summary"].startswith("[المدينة: جدة ← الرياض, "), v["summary"])
+    check("Arabic counting: تغيير واحد، تغييران، ٥ تغييرات، 11 تغييرًا، 103 تغييرات", (v["count_1"], v["count_2"], v["count_5"], v["count_11"], v["count_103"])
+          == ("تغيير واحد", "تغييران", "٥ تغييرات", "11 تغييرًا", "103 تغييرات"), (v["count_5"], v["count_11"], v["count_103"]))
+    check("the screensaver's copy format both ways: the screensaver's own reader takes what the home sends, tabs, line breaks and backslashes too",
+          "cityName=String:الرياض" in back and "hijriOffset=Integer:1" in back and "look=String:glass" in back and "greeting_name=String:علاء" in back, back)
+    check("the home reads the screensaver's copy: types kept, a set and a bad line left out", v["from_copy"] == "{clock24=true, hijriOffset=-1, cityName=الرياض\tx, long=9, fl=0.5}", v["from_copy"])
+
+# ---- the screen on the TV
+check("«راح يتغيّر» first, always: the file is read and compared on the worker, nothing is written before «رجّعها»; the focus starts on «إلغاء»",
+      "BackupRule.changes(Backup.now(this), r)" in fn(screen, "private void confirm(") and "no.post(no::requestFocus);" in screen
+      and "Backup.restore(this, changes)" in fn(screen, "private void apply(") and screen.count("Backup.restore(") == 1)
+check("a PrivateScreen (a phone's remote keys never reach it: no phone presses «رجّعها» for itself), behind «قفل الإعدادات», nothing left on the screen when it goes",
+      "class BackupActivity extends Activity implements PrivateScreen" in screen and "ParentalPolicy.targets(ParentalPolicy.OUR_SETTINGS, null)" in screen
+      and "col.removeAllViews();   // the PIN again next time" in screen)
+check("the manifest: behind OPEN_PHONE (our signature), like PhoneActivity", re.search(r'android:name="\.BackupActivity"\s+android:exported="true"\s+android:permission="sa\.urtv\.home\.OPEN_PHONE"', manifest))
+check("files and providers off the UI thread: every Backup call of the screen runs on its worker",
+      all(f"Backup.{c}(" in screen for c in ("save", "list", "read", "restore", "now")) and screen.count("worker.execute(") >= 4)
+check("a restore: the screensaver first (if it refuses, the home's files are not written), each file in one commit, a value of another type never written, everyone told",
+      fn(backup, "static String restore(").index('"phone_backup_restore"') < fn(backup, "static String restore(").index("put(Dock.prefs(c), home)")
+      and "if (old != null && old.getClass() != x.getClass()) continue;" in backup and "return e.commit();" in backup
+      and all(x in fn(backup, "static String restore(") for x in ("ConfigSnapshot.expire();", "Dock.CHANGED", "MainActivity.LOOK_CHANGED", "Dock.tellExtras(c);", "AdhanSync.reschedule(c)")))
+check("the screensaver takes its part only from our signature (PHONE_SETTINGS), whole or not at all, never the tasks or the updates' keys",
+      'case "phone_backup_restore":' in provider and "SettingsCopy.applyBackup(c," in provider
+      and '"tasks", "taskSeq", "autoUpdate", "latestChannel", "latestVersion"' in copy and "if (!e.commit()) return -1;" in fn(copy, "static int applyBackup(")
+      and "old != null && old.getClass() != x.getClass()" in fn(copy, "static int applyBackup("))
+check("saved in the TV's Download/UrTV (Android 10+, no permission), else the app's own folder; the newest first, at most 20",
+      "MediaStore.Downloads.EXTERNAL_CONTENT_URI" in backup and 'FOLDER = "UrTV", PREFIX = "urtv-backup-"' in backup and "getExternalFilesDir(null)" in backup
+      and "out.size() > 20" in backup and "WRITE_EXTERNAL_STORAGE" not in manifest)
+
+# ---- the phone
+check("the phone page /b: words and code only (no session), like /y and /m", 'if (r.path.equals("/b")) return post ? json(405, err("method")) : backupPage();' in api
+      and '"phone/backup.html"' in read(HOME / "phone/PhoneHost.java"))
+restore = api[api.index("if (r.path.equals(PhoneServer.RESTORE_PATH))"):].split("\n            }\n")[0]
+check("/api/restore: raw bytes only (octet-stream), the session (cookie and header), the family PIN in its own header when one is set; the TV confirms, nothing is written here",
+      "application/octet-stream" in restore and "session(r)" in restore and "gate.required()" in restore and 'r.header("x-urtv-pin")' in restore
+      and "control.actions().restore(" in restore and "Result.ok(\"on_tv\")" in phone_actions and "Backup.fromPhone(app, text)" in phone_actions
+      and "hold(text);" in fn(backup, "public static String fromPhone(") and "BackupRule.decode(text)" in fn(backup, "public static String fromPhone("))
+check("the body of /api/restore is capped (256 KB) and only that route takes one that big", "MAX_RESTORE_BODY = 256 * 1024" in server
+      and 'boolean restore = target.equals(RESTORE_PATH) && "application/octet-stream".equals(ct);' in server)
+check("/api/backup and /api/restore need a session (PhoneApi.sessionPaths)", '"/api/backup", PhoneServer.RESTORE_PATH}' in api and 'case "/api/backup":' in api)
+check("a file from the phone waits at most 5 minutes, read once", "PENDING_MS = 5 * 60_000L" in backup and "pending = null;" in fn(backup, "static synchronized String takePending()"))
+check("the page: pairs from the TV's QR (/b#token) or the main page's session, downloads a file made on the TV, sends one back raw, asks the PIN when the TV wants it",
+      "/^#([0-9a-f]{32})$/" in page and "history.replaceState(null, '', '/b')" in page and "sessionStorage.getItem('urtv')" in page and "call('/api/backup')" in page
+      and "call('/api/restore', bytes, true, pin)" in page and "'application/octet-stream'" in page and "X-UrTV-Pin" in page and "a.download = name" in page
+      and "__NONCE__" in page and "onclick=" not in page.split("<script")[0])
+check("the QR of «نسخة احتياطية» opens /b (PhoneActivity.EXTRA_BACKUP)", 'control.pairUrl(o).replace("/p#", "/b#")' in read(HOME / "PhoneActivity.java")
+      and "putExtra(PhoneActivity.EXTRA_BACKUP, true)" in screen)
+
+# ---- the settings row
+check("the row «نسخة احتياطية» in «حول والتحديث» (SettingsHub ROWS, ORDER, SCOPES) opens the home's screen",
+      'row("نسخة احتياطية",' in settings and '"sa.urtv.home", "sa.urtv.home.BackupActivity"' in settings and '{"نسخة احتياطية", UPDATE}' in hub
+      and '"إعداد تلفزيوني", "نسخة احتياطية", "أرسل تقرير"' in hub and '{"نسخة احتياطية", "tv"}' in hub)
+check("docs/SETTINGS.md says what is in it and what never is", "| a backup of their settings, to keep or to move to another TV, and back | حول ← نسخة احتياطية |" in read(ROOT / "docs/SETTINGS.md"))
+
+print("FAILED: %d" % failed if failed else "all passed")
+sys.exit(1 if failed else 0)

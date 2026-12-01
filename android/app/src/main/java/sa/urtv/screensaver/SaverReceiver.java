@@ -50,6 +50,7 @@ import java.util.Locale;
  * matchestoday = the «المباريات» card shows only today's games, in the city's day (on), or the week's as always (off, the default).
  * pagesdark = the home's markets and matches pages in the dark look (on, the default) or in the home's look (off).
  * watchnext = «كمّل المشاهدة» under the home screen's favourites (on, the default, or off); it needs the home app's TV listings permission.
+ * homerows = 4.4 «صفوف تحت المفضلة»: ▼ past the favourites shows rows of the apps by kind (on, the default, or off).
  * updatebell = the «جرس التحديثات» on the home screen (on, the default, or off: only the bell goes; it shows only while the Play Store has updates waiting).
  * greetingname = a name after the home's greeting («صباح الخير، علاء»), at most 30 letters on one line, or off (the default: the greeting alone).
  * greeting = the greeting and the weather line above the home screen's clock (on, the default, or off: the plain good-morning).
@@ -332,6 +333,9 @@ public class SaverReceiver extends BroadcastReceiver {
         String watchNext = i.getStringExtra("watchnext");
         if (watchNext != null && !"on".equals(watchNext) && !"off".equals(watchNext))
             return "error: watchnext is one of on off";
+        String homeRows = i.getStringExtra("homerows");
+        if (homeRows != null && !"on".equals(homeRows) && !"off".equals(homeRows))
+            return "error: homerows is one of on off";
         String matchesToday = i.getStringExtra("matchestoday");
         if (matchesToday != null && !"on".equals(matchesToday) && !"off".equals(matchesToday))
             return "error: matchestoday is one of on off";
@@ -552,6 +556,7 @@ public class SaverReceiver extends BroadcastReceiver {
         if (albumDate != null) p.setAlbumDate("on".equals(albumDate));
         if (updateBell != null) p.setUpdateBell("on".equals(updateBell));
         if (watchNext != null) p.setWatchNext("on".equals(watchNext));
+        if (homeRows != null) p.setHomeRows("on".equals(homeRows));
         if (appearance != null) p.setAppearance(appearance);
         if (look != null) p.setLook(look);
         if (accentX != null) p.setAccent("default".equals(accentX) ? "" : accentX);
@@ -788,6 +793,7 @@ public class SaverReceiver extends BroadcastReceiver {
             + "\npillshidden: " + (p.pillsHidden().isEmpty() ? "none" : p.pillsHidden()) + "\nmatchapp: " + p.matchApp() + "\nkeyapps: " + p.keyApps()
             + "\nupdatebell: " + (p.updateBell() ? "on" : "off")
             + "\nwatchnext: " + (p.watchNext() ? "on" : "off")
+            + "\nhomerows: " + (p.homeRows() ? "on" : "off")
             + "\nappearance: " + p.appearance()
             + "\nlook: " + p.look()
             + "\naccent: " + (p.accent().isEmpty() ? "default" : p.accent()) + "\nbaropacity: " + p.barPercent() + "\nwalldim: " + p.wallDim() + "\nfocusstyle: " + p.focusStyle()

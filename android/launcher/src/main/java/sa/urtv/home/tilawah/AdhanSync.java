@@ -27,8 +27,8 @@ public final class AdhanSync {
         DuaScheduler.schedule(c);   // 4.4: a new city, method or minutes move the duas' prayer times too
     }
 
-    /** The shell asks: whatever the settings say now, set the alarm for it. */
-    static void reschedule(Context c) {
+    /** The shell asks (and 4.4 «نسخة احتياطية» after a restore): whatever the settings say now, set the alarm for it. */
+    public static void reschedule(Context c) {
         AdhanScheduler.schedule(c, Place.get(c));
         DuaScheduler.schedule(c);
     }
