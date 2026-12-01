@@ -44,7 +44,7 @@
 #   optimize/saver.sh albumdate off                «ألبوم صوري»: the day each photo was added, under it: on (default) or off
 #   optimize/saver.sh homeours off                 home screen, with homephotos own: «صورنا» among its photos: on (default) or off
 #   optimize/saver.sh homemine only                home screen: «صوري» with ours (mix), only them (only), none (off), or as the screensaver's (same, the default)
-#   optimize/saver.sh appearance auto              home screen: «المظهر ← الإضاءة», dark (default), light, or auto (light from sunrise until Maghrib in the city)
+#   optimize/saver.sh appearance auto              home screen: «المظهر ← الإضاءة», light (default), dark, or auto (light from sunrise until Maghrib in the city)
 #   optimize/saver.sh look navy                    all our screens: «المظهر ← الشكل», glass (default), graphite, navy, clean, or sand
 #   optimize/saver.sh preset family               4.4 «المظهر ← أشكال جاهزة»: tv (شكلك المعتاد: the person's own values back, the default), couch (كنبة),
 #                                                 clean (صورة فقط), family (مواقيت يومي), sport (مباريات اليوم) or calm (ليل هادئ); show says "preset: family" or
@@ -69,7 +69,7 @@
 #   optimize/saver.sh teamcap 80                  «حد الفرق»: how many teams can be followed: 40 (the default), 80, or 0 = no limit. Only when the person asked,
 #                                                  after telling them «كثرة الفرق ممكن تبطّئ التلفزيون» (many teams can slow the TV down); going back down removes no team
 #   optimize/saver.sh matchestoday on             «بطاقة المباريات لليوم فقط»: the «المباريات» card shows only today's games (off, the default: the week's)
-#   optimize/saver.sh pagesdark off               «صفحات الأسهم والمباريات داكنة» (الشاشة الرئيسية): the home's markets and matches pages in the dark look (on, the default) or in the home's look (off)
+#   optimize/saver.sh pagesdark off               «صفحات الأسهم والمباريات داكنة» (الشاشة الرئيسية): the home's markets and matches pages in the dark look (on) or in the home's look (off, the default)
 #   optimize/saver.sh favbar 7                    the favourites bar's size («التطبيقات والمفضلة ← تطبيقات في الشريط»): how many apps show whole at once, 5 (default) to 10, or all (every favourite, 8 in view and the rest scroll); 9 and 10 are taken as 8
 #   optimize/saver.sh yearstrip on                 the slim year strip under the screensaver's clock (365 dots in 7 rows, today lit, no words): on or off (default)
 #   optimize/saver.sh sunrise on                   the prayer panel counts to the sunrise after Fajr's iqama, and tells it for 30 minutes: on or off (default)

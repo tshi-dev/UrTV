@@ -11,7 +11,8 @@
    screen; «امسح» clears both; the TV lets the drawing fade 8 s after the last stroke, and so does this page. Only a phone the owner allowed (the
    session of the main page) can draw. «اللغة» English: the TV sends <html lang="en"> and the words below switch. */
 :root { --bg:#17181b; --card:#22252b; --line:rgba(255,255,255,.12); --acc:#54c08a; --text:#fff; --dim:#dadce0; --ink:#14161a }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#f6f4ef; --card:#2a2d33; --line:#e3dfd5; --acc:#166a45; --text:#1b1f1d; --dim:#545a57; --ink:#fff } }
+/* the theme family (docs/design/THEME.md): light whatever the phone is set to; dark only when the person switches it (urtvTheme) */
+:root:not([data-theme="dark"]) { --bg:#f6f4ef; --card:#2a2d33; --line:#e3dfd5; --acc:#166a45; --text:#1b1f1d; --dim:#545a57; --ink:#fff }
 :root[data-theme="light"] { --bg:#f6f4ef; --card:#2a2d33; --line:#e3dfd5; --acc:#166a45; --text:#1b1f1d; --dim:#545a57; --ink:#fff }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 @font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}

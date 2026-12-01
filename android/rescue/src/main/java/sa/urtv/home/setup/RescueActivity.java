@@ -50,33 +50,49 @@ public class RescueActivity extends Activity {
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
+    /** the theme family's colours (docs/design/THEME.md): light */
+    static final sa.urtv.home.Theme.Colors T = sa.urtv.home.Theme.of(sa.urtv.home.Theme.DEFAULT_LIGHT);
+
+    /** a button of the theme family: the glass at rest with its hairline, the solid focus fill and its ink while focused (as the home's GlassPaint.card) */
+    static void themed(TextView b) {
+        float d = b.getResources().getDisplayMetrics().density;
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(Math.round(sa.urtv.home.Theme.RADIUS_BUTTON_DP * d));
+        g.setColor(T.button);
+        g.setStroke(Math.max(1, Math.round(d)), T.line);
+        b.setBackground(g);
+        b.setTextColor(T.text);
+        b.setOnFocusChangeListener((v, has) -> {
+            g.setColor(has ? T.focus : T.button);
+            g.setStroke(Math.max(1, Math.round(d)), has ? T.focus : T.line);
+            b.setTextColor(has ? T.onFocus : T.text);
+        });
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         // 4.4 (the owner: «ONE BOX for everything»): the same box as UrTV's setup (sa.urtv.home.Box, copied in), its words read before the button
         GradientDrawable face = new GradientDrawable();
-        face.setColor(0xFF1A1C20);
-        face.setCornerRadius(dp(22));
-        sa.urtv.home.Box page = sa.urtv.home.Box.make(this, face, 0xFFECEFF3, 0xFF9AA1AB, Typeface.DEFAULT_BOLD, View.LAYOUT_DIRECTION_RTL);
-        page.page.setBackgroundColor(0xFF151619);
+        face.setColor(T.box);   // the theme family (docs/design/THEME.md): light, as every app by default; the rescue has no switch of its own
+        face.setStroke(Math.max(1, dp(1)), T.line);
+        face.setCornerRadius(dp(sa.urtv.home.Theme.RADIUS_BOX_DP));
+        sa.urtv.home.Box page = sa.urtv.home.Box.make(this, face, T.text, T.sub, Typeface.DEFAULT_BOLD, View.LAYOUT_DIRECTION_RTL);
+        page.page.setBackgroundColor(T.page);
         page.title.setText("إنقاذ تلفزيونك");
         LinearLayout col = page.content;
-        col.addView(text("يرجّع التلفزيون كما كان قبل UrTV: يشغّل الشاشة الأصلية ووسيط الإعداد وكل ما أوقفه إعدادنا، ويرجّع زر الرئيسية للشاشة الأصلية، ويطفي «إضافات تلفزيونك». ما يحذف شيئاً.", 17, 0xFFD6DAE0, false));
-        col.addView(text("يحتاج «تصحيح USB» مفعّلاً (الإعدادات ← تفضيلات الجهاز ← حول ← اضغط «Build» سبع مرات ← خيارات المطوّر ← تصحيح USB). لما يسألك التلفزيون «السماح بتصحيح USB؟» اختر «السماح دائماً».", 14, 0xFFD6AF6B, false));
-        col.addView(text(String.join("\n", DEV_HELP), 14, 0xFFD6DAE0, false));   // 4.4: where the build number is, per brand (the setup screen has the same lines)
-        button = text("رجّع التلفزيون كما كان", 17, 0xFF151619, true);
+        col.addView(text("يرجّع التلفزيون كما كان قبل UrTV: يشغّل الشاشة الأصلية ووسيط الإعداد وكل ما أوقفه إعدادنا، ويرجّع زر الرئيسية للشاشة الأصلية، ويطفي «إضافات تلفزيونك». ما يحذف شيئاً.", 17, T.text, false));
+        col.addView(text("يحتاج «تصحيح USB» مفعّلاً (الإعدادات ← تفضيلات الجهاز ← حول ← اضغط «Build» سبع مرات ← خيارات المطوّر ← تصحيح USB). لما يسألك التلفزيون «السماح بتصحيح USB؟» اختر «السماح دائماً».", 14, T.warn, false));
+        col.addView(text(String.join("\n", DEV_HELP), 14, T.sub, false));   // 4.4: where the build number is, per brand (the setup screen has the same lines)
+        button = text("رجّع التلفزيون كما كان", 17, T.text, true);
         button.setGravity(Gravity.CENTER);
         button.setFocusable(true);
         button.setClickable(true);
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(0xFFF2F2F2);
-        g.setCornerRadius(dp(12));
-        button.setBackground(g);
-        button.setOnFocusChangeListener((v, has) -> { g.setStroke(has ? dp(4) : 0, 0xFF7FB2FF); });
+        themed(button);
         button.setOnClickListener(v -> start());
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, dp(44));   // 4.4 compact: 44 dp, 18 sp
         bp.topMargin = dp(16);
         col.addView(button, bp);
-        state = text("", 17, 0xFFECEFF3, false);
+        state = text("", 17, T.text, false);
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
         sp.topMargin = dp(12);
         col.addView(state, sp);

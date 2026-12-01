@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""The theme family (the owner, 1 Dec 2026; docs/design/THEME.md): every app and page is light by default, dark only when the person switches it,
+and the install, setup, update, add-on and rescue screens share one box (size, corners, colours). This holds the token set (Theme.java and THEME.md)
+to the home's own numbers (GlassStyle, Compact) and checks each default.   Run: python3 tests/theme_family_test.py"""
+import re, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HOME = ROOT / "android/launcher/src/main/java/sa/urtv/home"
+SAVER = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
+RESCUE = ROOT / "android/rescue/src/main/java/sa/urtv/home/setup"
+PHONE = ROOT / "android/launcher/src/main/assets/phone"
+failed = 0
+
+
+def check(name, ok, detail=""):
+    global failed
+    print(("PASS " if ok else "FAIL ") + name + ("" if ok else f"  -> {detail}"))
+    failed += not ok
+
+
+def text(p):
+    return Path(p).read_text(encoding="utf-8")
+
+
+def ints(src):
+    return [int(x, 16) & 0xFFFFFFFF for x in re.findall(r"0x([0-9A-Fa-f]{6,8})", src)]
+
+
+def over(top, under):
+    a = (top >> 24) / 255
+    ch = lambda s: round(((top >> s) & 255) * a + ((under >> s) & 255) * (1 - a))
+    return 0xFF000000 | (ch(16) << 16) | (ch(8) << 8) | ch(0)
+
+
+theme, glass, compact = text(HOME / "Theme.java"), text(HOME / "GlassStyle.java"), text(HOME / "Compact.java")
+doc = text(ROOT / "docs/design/THEME.md")
+
+# ---- the default: light, everywhere
+prefs, look, cfg = text(SAVER / "Prefs.java"), text(HOME / "Look.java"), text(HOME / "ConfigSnapshot.java")
+check("the token set says light is the default", "public static final boolean DEFAULT_LIGHT = true;" in theme)
+check("the screensaver keeps «الإضاءة» light unless the person chose another", 'sp.getString("appearance", "light")' in prefs and ': "light"; }' in prefs)
+check("the home: a setting it does not know (an older screensaver says nothing) is light", "return AUTO.equals(raw) || DARK.equals(raw) ? raw : LIGHT;" in look)
+check("the markets and matches pages follow the home's look by default (light), dark only with the switch",
+      'sp.getBoolean("pagesDark", false)' in prefs and "boolean pagesDark = false;" in cfg and '"1".equals(p.getString("pages_dark", "0"))' in cfg
+      and 'if (pd >= 0) pagesDark = "1".equals(cur.getString(pd));' in cfg)
+til, styles = text(HOME / "tilawah/Ui.java"), text(ROOT / "android/launcher/src/main/res/values/styles.xml")
+app = styles[styles.index('<style name="App"'):styles.index("</style>", styles.index('<style name="App"'))]
+check("«تلاوة وأذان»: light when the look cannot be read, and its base theme is the light glass (no dark flash before the look)",
+      'catch (RuntimeException e) { look = "glass"; light = true; }' in til and '<item name="gBg">#ECEDEF</item>' in app and '<item name="gText">#14161A</item>' in app)
+
+# ---- the colours: Theme's are GlassStyle's light and dark glass, the box the dialog glass over the page
+def look_ints(name):
+    m = re.search(r"public static final Look " + name + r" = new Look\((.*?)\);", glass, re.S)
+    return ints(m.group(1))  # base, scrim, text, sub, accent, warn, panel, line, dialog, focus, onFocus, onFocusSub, hint
+
+
+def theme_ints(name):
+    m = re.search(r"public static final Colors " + name + r" = new Colors\((.*?)\);", theme, re.S)
+    return ints(m.group(1))  # page, box, line, text, sub, accent, warn, button, focus, onFocus
+
+
+for side in ("LIGHT", "DARK"):
+    g, t = look_ints(side), theme_ints(side)
+    base, _scrim, txt, sub, acc, warn, panel, line, dialog, focus, on_focus = g[:11]
+    want = [base, over(dialog, base), line, txt, sub, acc, warn, panel, focus, on_focus]
+    check(f"Theme.{side} is GlassStyle.{side} (page, box = dialog over page, line, text, sub, accent, warn, button = panel, focus, its ink)",
+          t == want, [hex(x) for x in t] + ["!="] + [hex(x) for x in want])
+    for v in want:
+        if f"#{v & 0xFFFFFF:06X}" not in doc.upper():
+            check(f"THEME.md lists {side} #{v & 0xFFFFFF:06X}", False, "missing")
+            break
+    else:
+        check(f"THEME.md lists every {side} colour", True)
+
+# ---- the box: one size, one set of corners
+box_w, box_h = (int(x) for x in re.search(r"BOX_W_DP = (\d+), BOX_H_DP = (\d+);", compact).groups())
+check("one box: 560 x 600 dp (Compact), and THEME.md says the same", (box_w, box_h) == (560, 600) and "560 × 600 dp" in doc, (box_w, box_h))
+outer, inner = (int(x) for x in re.search(r"RADIUS_OUTER = (\d+), RADIUS_INNER = (\d+);", glass).groups())
+check("the corners: the home's surface and tile (GlassStyle) are Theme's, the box 22 dp and a button 14 dp",
+      f"RADIUS_SURFACE_PX = {outer}, RADIUS_TILE_PX = {inner};" in theme and "RADIUS_BOX_DP = 22, RADIUS_BUTTON_DP = 14;" in theme
+      and "22 dp" in doc and "14 dp" in doc and f"{outer} px" in doc and f"{inner} px" in doc)
+screens = {"SetupActivity": HOME / "setup/SetupActivity.java", "UpdateActivity": HOME / "UpdateActivity.java", "FactoryActivity": HOME / "setup/FactoryActivity.java",
+           "InstallSaverActivity": HOME / "InstallSaverActivity.java", "ExtrasActivity": HOME / "ExtrasActivity.java",
+           "RescueActivity": RESCUE / "RescueActivity.java", "FallbackHomeActivity": RESCUE / "FallbackHomeActivity.java"}
+src = {k: text(v) for k, v in screens.items()}
+check("every install, setup, update, add-on and rescue screen is in the one box (Box.make)", all("Box.make(" in s for s in src.values()),
+      [k for k, s in src.items() if "Box.make(" not in s])
+dark_literals = ("0xFF1A1C20", "0xF0101216", "0xF0151619", "0xFF151619", "0xFF7FB2FF")
+left = {k: [d for d in dark_literals if d in s] for k, s in src.items()}
+left["InstallPlayerActivity"] = [d for d in dark_literals if d in text(HOME / "InstallPlayerActivity.java")]
+check("no screen of the box keeps the old fixed dark colours (they take the look of now, or Theme in the rescue app)", not any(left.values()),
+      {k: v for k, v in left.items() if v})
+check("the launcher's install and add-on screens take the look of now (light unless switched), the box as the setup's",
+      all("GlassSource.look(this)" in text(HOME / f) for f in ("InstallSaverActivity.java", "ExtrasActivity.java", "InstallPlayerActivity.java"))
+      and all("GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), Theme.RADIUS_BOX_DP, look.line)" in src[k] for k in ("InstallSaverActivity", "ExtrasActivity")))
+check("the rescue app: Theme light (it has no switch), copied in with Box and Compact",
+      "sa.urtv.home.Theme.of(sa.urtv.home.Theme.DEFAULT_LIGHT)" in src["RescueActivity"] and "'Theme.java'" in text(ROOT / "android/rescue/build.gradle"))
+
+# ---- the web pages: light whatever the phone is set to, dark only by the person's switch
+check("the phone page starts light and keeps the person's switch (urtvTheme)",
+      all('data-theme="light">' in text(PHONE / f) and "theme(localStorage.getItem('urtvTheme') || 'light')" in text(PHONE / f) for f in ("index.html", "index.en.html")))
+os_follow = [str(p.relative_to(ROOT)) for p in list(PHONE.glob("*.html")) + [ROOT / "assets/quiz/game.html", ROOT / "assets/quiz/play.html", ROOT / "docs/share/index.html"]
+             if "prefers-color-scheme" in text(p)]
+check("no page of ours follows the phone's own dark mode (the phone pages, the party games, the share page)", not os_follow, os_follow)
+
+sys.exit(1 if failed else 0)

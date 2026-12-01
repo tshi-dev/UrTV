@@ -466,7 +466,7 @@ await T('themes', async () => {
     check(`${scheme}: main text vs background >= 4.5`, ratio(c.text, c.bg) >= 4.5, ratio(c.text, c.bg).toFixed(2));
     check(`${scheme}: secondary text and headings >= 4.5`, ratio(c.dim, c.bg) >= 4.5 && ratio(c.h2, c.bg) >= 4.5 && ratio(c.famDim, c.card) >= 4.5, [ratio(c.dim, c.bg), ratio(c.h2, c.bg), ratio(c.famDim, c.card)].map(x => x.toFixed(2)).join('/'));
     check(`${scheme}: gold button label >= 4.5`, ratio(c.ink, c.gold) >= 4.5, ratio(c.ink, c.gold).toFixed(2));
-    check(`phone set to ${scheme}: the page is dark by default (one look on every screen, whatever the phone is set to)`, lum(c.bg) < 0.1);
+    check(`phone set to ${scheme}: the page is light by default (the theme family, docs/design/THEME.md: one look on every screen, whatever the phone is set to)`, lum(c.bg) > 0.5);
     // every screen has the very same colours
     const looks = [];
     for (const name of ['remote', 'apps', 'now', 'settings']) {
@@ -477,15 +477,15 @@ await T('themes', async () => {
     // the toggle switches ALL screens together and remembers it
     await S.p.click('#theme'); await sleep(100);
     const flipped = await S.p.evaluate(() => [document.documentElement.getAttribute('data-theme'), localStorage.getItem('urtvTheme')]);
-    check(`phone set to ${scheme}: the toggle goes to light and remembers it`, flipped[0] === 'light' && flipped[1] === 'light', flipped.join());
+    check(`phone set to ${scheme}: the toggle goes to dark and remembers it`, flipped[0] === 'dark' && flipped[1] === 'dark', flipped.join());
     const lights = [];
     for (const name of ['remote', 'apps', 'now', 'settings']) {
       await tab(S, name);
       lights.push(await S.p.evaluate(() => (getComputedStyle(document.body).backgroundColor === 'rgba(0, 0, 0, 0)' ? getComputedStyle(document.documentElement).backgroundColor : getComputedStyle(document.body).backgroundColor)));
     }
-    check(`phone set to ${scheme}: after the toggle all four screens are light together`, new Set(lights).size === 1 && lum(lights[0].match(/[\d.]+/g).slice(0, 3).map(Number)) > 0.5, lights.join(' / '));
+    check(`phone set to ${scheme}: after the toggle all four screens are dark together`, new Set(lights).size === 1 && lum(lights[0].match(/[\d.]+/g).slice(0, 3).map(Number)) < 0.1, lights.join(' / '));
     const lc = await S.p.evaluate(() => { const rgb = e => getComputedStyle(e).color.match(/[\d.]+/g).slice(0, 3).map(Number); const bg = (getComputedStyle(document.body).backgroundColor === 'rgba(0, 0, 0, 0)' ? getComputedStyle(document.documentElement).backgroundColor : getComputedStyle(document.body).backgroundColor).match(/[\d.]+/g).slice(0, 3).map(Number); return { bg, text: rgb(document.body), dim: rgb(document.querySelector('#t-settings p')), h2: rgb(document.querySelector('#t-settings h2')) }; });
-    check(`light after the toggle: text, secondary text and headings >= 4.5`, ratio(lc.text, lc.bg) >= 4.5 && ratio(lc.dim, lc.bg) >= 4.5 && ratio(lc.h2, lc.bg) >= 4.5, [ratio(lc.text, lc.bg), ratio(lc.dim, lc.bg), ratio(lc.h2, lc.bg)].join());
+    check(`dark after the toggle: text, secondary text and headings >= 4.5`, ratio(lc.text, lc.bg) >= 4.5 && ratio(lc.dim, lc.bg) >= 4.5 && ratio(lc.h2, lc.bg) >= 4.5, [ratio(lc.text, lc.bg), ratio(lc.dim, lc.bg), ratio(lc.h2, lc.bg)].join());
     await S.p.reload(); await sleep(300);
     await S.ctx.close();
   }
@@ -611,7 +611,7 @@ for (const scheme of ['dark', 'light']) await T(`switches ${scheme}`, async () =
   const S = await boot({ w: 390, h: 844, scheme, state: () => NEW({ adhan: { on: true, voice: 1, fajr_voice: 2, short: tv.short, stopkey: true, volume: 60 } }) });
   const { p } = S;
   await tab(S, 'settings');
-  if (scheme === 'light') await p.click('#theme');
+  if (scheme === 'dark') await p.click('#theme');   // light is the default (docs/design/THEME.md); dark by the switch
   await sleep(300);
   const look = id => p.evaluate(id => {
     const e = document.getElementById(id), b = e.getBoundingClientRect(), mk = getComputedStyle(e, '::before'), wd = getComputedStyle(e, '::after');
@@ -752,7 +752,7 @@ await T('text field above the bar', async () => {
 for (const scheme of ['dark', 'light']) for (const w of [320, 360]) await T(`on the screen ${scheme} ${w}`, async () => {
   const S = await boot({ w, h: 740, scheme, state: NEW({ lang: 'ar' }) });
   const { p } = S;
-  if (scheme === 'light') { await tab(S, 'settings'); await p.click('#theme'); await tab(S, 'remote'); }
+  if (scheme === 'dark') { await tab(S, 'settings'); await p.click('#theme'); await tab(S, 'remote'); }   // light is the default (docs/design/THEME.md)
   const box = sel => p.evaluate(sel => [...document.querySelectorAll(sel)].map(e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e);
     return { href: e.getAttribute('href'), w: b.width, h: b.height, l: b.left, r: b.right, radius: c.borderTopLeftRadius, svg: e.querySelectorAll('svg').length, text: e.textContent, deco: c.textDecorationLine, chev: getComputedStyle(e, '::after').width }; }), sel);
   const card = await p.evaluate(() => { const c = document.getElementById('msgCard'); return { head: c.querySelector('h2').textContent, kids: [...c.children].map(e => e.id || e.className), ph: document.getElementById('msgT').placeholder, in: c.closest('#t-remote') !== null }; });

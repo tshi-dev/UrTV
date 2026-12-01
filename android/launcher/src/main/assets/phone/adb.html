@@ -10,7 +10,8 @@
 /* The wireless-debugging pairing's code row (4.3.1): its own small page, like «صوري» (the main phone page keeps its 64 KB). The TV's page «تخلّص من واجهة المصنع» arms it; this page only types the six digits
    the TV shows in «إقران الجهاز برمز الإقران» (Settings stays open on the TV) and shows the result. The code goes to /api/adb_pair behind the session of the main page and is kept nowhere. «اللغة» English: the TV sends <html lang="en">. */
 :root { --bg:#17181b; --card:rgba(30,33,39,.92); --line:rgba(255,255,255,.1); --acc:#54c08a; --text:#fff; --dim:#dadce0; --ink:#14161a; --tile:rgba(255,255,255,.07) }
-@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#f6f4ef; --card:#fff; --line:#e3dfd5; --acc:#166a45; --text:#1b1f1d; --dim:#545a57; --ink:#fff; --tile:#fff } }
+/* the theme family (docs/design/THEME.md): light whatever the phone is set to; dark only when the person switches it (urtvTheme) */
+:root:not([data-theme="dark"]) { --bg:#f6f4ef; --card:#fff; --line:#e3dfd5; --acc:#166a45; --text:#1b1f1d; --dim:#545a57; --ink:#fff; --tile:#fff }
 :root[data-theme="light"] { --bg:#f6f4ef; --card:#fff; --line:#e3dfd5; --acc:#166a45; --text:#1b1f1d; --dim:#545a57; --ink:#fff; --tile:#fff }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 @font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}

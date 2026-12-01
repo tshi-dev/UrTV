@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -343,7 +343,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		b.lastChild.data = l ? 'Dark mode' : 'Light mode';
 		if (b.firstChild === b.lastChild) b.setAttribute('data-i', i); else b.replaceChild(icon(i), b.firstChild);
 	}
-	try { theme(localStorage.getItem('urtvTheme')); } catch (e) { theme(); }
+	try { theme(localStorage.getItem('urtvTheme') || 'light'); } catch (e) { theme('light'); }
 	$('theme').onclick = function () {
 		var dark = document.documentElement.getAttribute('data-theme') !== 'light';
 		var n = dark ? 'light' : 'dark'; theme(n);
