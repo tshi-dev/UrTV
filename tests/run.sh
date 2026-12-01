@@ -25,6 +25,7 @@ python3 tests/photo_log_test.py   # 4.4 beta 4: photo load errors in the log, a 
 python3 tests/upload_test.py
 python3 tests/photo_twin_test.py   # 4.4 beta 4: the same photo is kept once
 python3 tests/install_extras_test.py
+python3 tests/extras_install_test.py   # R-562 report 837: «ثبّت الإضافة» finds the add-on in apk-latest, apk-beta or apk-next; the installer's refusal in words
 python3 tests/share_test.py
 python3 tests/install_versions_test.py
 python3 tests/install_retry_test.py

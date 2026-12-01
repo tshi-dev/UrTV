@@ -59,7 +59,7 @@ public class ExtrasActivity extends Activity {
                 return;
             }
             if (status == PackageInstaller.STATUS_SUCCESS) { working = false; runOnUiThread(ExtrasActivity.this::refresh); return; }
-            failed();
+            failed(SaverInstallRule.installFailed(sa.urtv.home.phone.UpdateFlow.failure(status)));   // R-562: what stopped it and what to do, not only «جرّب مرة ثانية»
         }
     };
 
@@ -140,7 +140,9 @@ public class ExtrasActivity extends Activity {
 
     private void say(String s) { runOnUiThread(() -> state.setText(s)); }
 
-    private void failed() { working = false; runOnUiThread(() -> { state.setText(S.t("ما قدرنا نثبّتها. جرّب مرة ثانية")); button.setText(S.t("جرّب مرة ثانية")); }); }
+    private void failed() { failed(S.t("ما قدرنا نثبّتها. جرّب مرة ثانية")); }
+
+    private void failed(String why) { working = false; runOnUiThread(() -> { state.setText(why); button.setText(S.t("جرّب مرة ثانية")); }); }
 
     @Override protected void onResume() {
         super.onResume();
@@ -216,8 +218,12 @@ public class ExtrasActivity extends Activity {
         new Thread(() -> {
             File f = new File(getCacheDir(), "extras-install.apk");
             try {
-                String sha = MirrorInstall.download(ExtrasWords.URL, f);
-                if (sha == null) { working = false; say(S.t("ما قدرنا ننزّلها. جرّب مرة ثانية")); return; }
+                String sha = null;
+                for (String u : ExtrasWords.URLS) {   // R-562: the first release that holds the file (apk-latest had none: a 404 every time)
+                    try { sha = MirrorInstall.download(u, f); } catch (java.io.IOException e) { Log.w(TAG, "download: " + e.getClass().getSimpleName()); }
+                    if (sha != null) break;
+                }
+                if (sha == null) { f.delete(); working = false; say(S.t("ما قدرنا ننزّلها: تأكد أن التلفزيون متصل بالإنترنت وجرّب مرة ثانية")); return; }
                 int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_SIGNATURES : PackageManager.GET_SIGNATURES;
                 PackageInfo info = getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(), flags);
                 Set<String> signers = new HashSet<>();
