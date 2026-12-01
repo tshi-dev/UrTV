@@ -64,7 +64,7 @@ if "SaverReceiver" in cmd and cmd.endswith(".GET"):
         "teams: " + ", ".join(s["teams"]), f"panel: {s['panel']}", f"home_panel: {s['home_panel']}",
         f"greeting: {s['greeting']}", f"listenpill: {s['listenpill']}", f"updatebell: {s['updatebell']}", f"adhanbar: {s['adhanbar']}", "yearstrip: off", f"prayermethod: {s['prayermethod']}",
         f"prayeradj: {s['prayeradj']} {adj}", f"hijrioffset: {s['hijri']}", "minrating: 0", "photos: 30", f"digits: {s['digits']}",
-        f"clock24: {s['clock24']}", "national: auto", f"cardstyle: {s['cardstyle']}", f"formstyle: {s.get('formstyle', 'dots')}",
+        f"clock24: {s['clock24']}", "national: auto", f"cardstyle: {s['cardstyle']}", f"formstyle: {s.get('formstyle', 'boxes-letters')}",
         "markets: " + ("" if s["mkbar"] == "on" else "off ") + ",".join(s["markets"]), f"clocksize: {s['clocksize']}",
         f"mkstyle: {s['mkstyle']}", "stocks: 2222", "slot: matches", "countdown: none", "idle: 10", "genres: ", "langs: ", "events: ",
         "leagues: ", "autoupdate: on", "pin: 4321", "wifi: HomeNet", "tasks: buy milk", "updatechannel: " + s.get("updatechannel", "stable"), "favbar: " + s.get("favbar", "5")]

@@ -84,7 +84,7 @@ final class Prefs {
     // look of the card beside the clock (sent to the page as #cardstyle=; current is the plain card it always had)
     static final String[][] CARD_STYLES = {{"current", "الحالية"}, {"dark1", "داكنة"}, {"glass1", "زجاجية"},
         {"dark3", "داكنة بإطار"}, {"glass3", "زجاجية بإطار"}, {"boxes", "مربعات"}, {"classic", "الشكل السابق"}};
-    // 4.4 beta 5 «شكل آخر المباريات»: how a club's last five show in the league's table and on its page (sent as #formstyle=; dots, the default, is not sent)
+    // 4.4 beta 5 «شكل آخر المباريات»: how a club's last five show in the league's table and on its page (sent as #formstyle=; boxes-letters, the default, is not sent; an explicit dots or boxes is)
     static final String[][] FORM_STYLES = {{"dots", "نقاط"}, {"boxes", "مربعات"}, {"boxes-letters", "مربعات بحروف"}};
 
     // markets at the top left (sent to the page as #markets=, up to MAX_MARKETS, in this order of choice; tasi,spx,btc is what it always showed)
@@ -582,9 +582,9 @@ final class Prefs {
     }
 
     String cardStyle() { return sp.getString("cardStyle", "current"); }
-    String formStyle() { String v = sp.getString("formStyle", "dots"); for (String[] f : FORM_STYLES) if (f[0].equals(v)) return v; return "dots"; }
+    String formStyle() { String v = sp.getString("formStyle", "boxes-letters"); for (String[] f : FORM_STYLES) if (f[0].equals(v)) return v; return "boxes-letters"; }   // 4.4 the default is the letters; a stored dots or boxes is an explicit choice and stays
     void setFormStyle(String v) { sp.edit().putString("formStyle", v).apply(); }
-    static String formStyleLabel(String v) { for (String[] f : FORM_STYLES) if (f[0].equals(v)) return f[1]; return FORM_STYLES[0][1]; }
+    static String formStyleLabel(String v) { for (String[] f : FORM_STYLES) if (f[0].equals(v)) return f[1]; return FORM_STYLES[2][1]; }
     void setCardStyle(String v) { sp.edit().putString("cardStyle", v).apply(); }
 
     // 4.4 beta 4 (the owner, the findability review: «شكل البطاقات»): the cards' size, one step either way, and their corners; the defaults change
@@ -1027,7 +1027,7 @@ final class Prefs {
             + (backSaver() ? "&backsaver=1" : "") + (backTwice() ? "&backtwice=1" : "")
             + (fbHideDone() ? "&fbhide=1" : "") + (kickoff() ? "" : "&ko=0") + (kickoffGoal() ? "&kogoal=1" : "") + (kickoffEnd() ? "&koend=1" : "") + (dateNum() ? "&datenum=1" : "") + (searchPill() ? "&searchpill=1" : "")   // the football home without the games that ended
             + "&cardstyle=" + cardStyle()
-            + ("dots".equals(formStyle()) ? "" : "&formstyle=" + formStyle())
+            + ("boxes-letters".equals(formStyle()) ? "" : "&formstyle=" + formStyle())
             + ("m".equals(cardSize()) ? "" : "&csize=" + cardSize()) + ("style".equals(cardCorner()) ? "" : "&ccorner=" + cardCorner())
             + ("off".equals(sideCards()) ? "" : "&sidecards=" + sideCards())
             + (tasksPill() && partOff(Parts.TASKS) ? "&taskspill=0" : "")   // the tasks part off hides the button too

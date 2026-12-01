@@ -59,8 +59,8 @@ const ALL = { 'teams/136001.json': TEAM, 'sports/4668.json': SPORTS, 'h:champion
   check('the header: its place, points and games from the league\'s table file, and its latest title from the honours',
     sub === 'الثاني في دوري روشن، ٢٦ نقطة من ١١ مباراة، آخر بطولة: دوري روشن ٢٠٢٥-٢٠٢٦', sub);
   const tiles = await p.evaluate(() => [...document.querySelectorAll('.mpcl .tl')].map(t => [t.querySelector('b').textContent, t.querySelector('span').textContent, t.querySelector('.fo i').className]));
-  check('the last five as tiles: its goals first, newest at the start, the opponent under, the mark in the dots style',
-    tiles.length === 5 && tiles[0][0] === '٤ : ٠' && tiles[0][1] === 'كلوب ٧' && tiles[0][2] === 'fdot w' && tiles[4][0] === '٢ : ٠' && tiles[3][2] === 'fdot d', JSON.stringify(tiles));
+  check('the last five as tiles: its goals first, newest at the start, the opponent under, the mark in the default style (boxes with letters)',
+    tiles.length === 5 && tiles[0][0] === '٤ : ٠' && tiles[0][1] === 'كلوب ٧' && tiles[0][2] === 'fbox fbl w' && tiles[4][0] === '٢ : ٠' && tiles[3][2] === 'fbox fbl d', JSON.stringify(tiles));
   const nx = await p.evaluate(() => document.querySelector('.mpcl .clnx').innerText.replace(/\s+/g, ' '));
   check('the next game beside them: the round, the two clubs, the day and time', /^المباراة القادمة، .*الجولة ١١ .+ – .+ اليوم /.test(nx), nx);
   const win = await p.evaluate(() => [...document.querySelectorAll('#mp-list ul.mpt li.tr')].map(li => li.querySelector('.rk').textContent + ':' + li.querySelector('.nm span').textContent + (li.classList.contains('mine') ? '*' : '')));

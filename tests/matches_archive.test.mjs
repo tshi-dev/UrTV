@@ -296,7 +296,7 @@ const ids = (p, key) => p.evaluate(k => ((MP.leagues.find(x => x.key === k) || {
   await p.evaluate(() => { mpBack(); mpGo({k: 'club', id: '136013'}); });
   await p.waitForTimeout(300);
   const tl = await p.$$eval('.mpcl .tl .fo i', is => is.map(i => i.className).join());   // 4.4 beta 5: the club page's last five are its tiles, in «شكل آخر المباريات»
-  check('form: on the club\'s page, its last results as tiles (a win, then a draw)', tl === 'fdot w,fdot d', tl);
+  check('form: on the club\'s page, its last results as tiles (a win, then a draw)', tl === 'fbox fbl w,fbox fbl d', tl);
   check('form: no script error', !errors.length, errors.join(' | '));
   await ctx.close();
 }

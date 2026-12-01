@@ -1396,7 +1396,7 @@ const CONFIG = {
   matchPage: _Q.get('matchpage') === '1',
   // #pagedark=1 with #matchpage=1: the dark theme
   pageDark: _Q.get('pagedark') === '1',
-  formStyle: (v => ['boxes', 'boxes-letters'].includes(v) ? v : 'dots')(_Q.get('formstyle')),   // 4.4 beta 5 «شكل آخر المباريات»: dots (the default), boxes, boxes with ف ت خ
+  formStyle: (v => ['dots', 'boxes', 'boxes-letters'].includes(v) ? v : 'boxes-letters')(_Q.get('formstyle')),   // 4.4 beta 5 «شكل آخر المباريات»: boxes with ف ت خ (the default since 1 Dec), dots, boxes
 };
 const OLD_LOOK = CONFIG.cardStyle === 'classic';   // «شكل البطاقة: الشكل السابق»
 document.documentElement.style.setProperty('--walldim', (CONFIG.wallDim / 100).toFixed(2));
@@ -5544,7 +5544,7 @@ function formOf(id){
 }
 // …as marks: ف (win) ت (draw) خ (loss), each in its colour, no box round them
 const formHtml = f => f.length ? `<span class="fm">${f.map(x => `<i class="fm-${x}">${FB_W.marks['wdl'.indexOf(x)]}</i>`).join('')}</span>` : '';
-// 4.4 beta 5 «شكل آخر المباريات» (#formstyle=): dots (the default, colour only), boxes, or boxes with ف ت خ; newest first, next to the points;
+// 4.4 beta 5 «شكل آخر المباريات» (#formstyle=): boxes with ف ت خ (the default), dots (colour only, a choice), or boxes; newest first, next to the points;
 // each set says its results for TalkBack
 const formMarks = f => { f = (Array.isArray(f) ? f : String(f || '').split('')).filter(x => 'wdl'.includes(x) && x).slice(0, 5);
   const say = fw(FB_W.fSay, f.map(x => FB_W.fWords.split('|')['wdl'.indexOf(x)]).join('، ')), st = CONFIG.formStyle;
