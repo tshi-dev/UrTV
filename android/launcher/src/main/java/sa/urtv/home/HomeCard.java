@@ -410,7 +410,11 @@ final class HomeCard {
 
     private String withGlass(String u) {
         if (u == null || !u.contains("#") || DebugFlags.on(activity, "nocardglass")) return u;   // (a tester's switch: the cards keep their own look)
-        return u + glassQuery(GlassStyle.material(lookNow, lightNow, GlassStyle.CARDS)) + frostQuery(activity);
+        return material(u) + frostQuery(activity);   // LAYOUT.md: and frosted, sized in 1080p px
+    }
+
+    private String material(String u) {
+        return u + glassQuery(GlassStyle.material(lookNow, lightNow, GlassStyle.CARDS));
     }
 
     /**
