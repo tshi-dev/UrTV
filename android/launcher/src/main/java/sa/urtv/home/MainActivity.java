@@ -1947,6 +1947,10 @@ public class MainActivity extends Activity {
         applyTrayHeight();
         appsLabel.setVisibility(rest.isEmpty() ? View.GONE : View.VISIBLE);
         wireFocus();
+        if (IconsNote.due(Dock.prefs(this).getBoolean(IconsNote.KEY, false), resumed && !isFinishing(), homeGrid(), rest.size())) {   // report 847: once, where the other apps went
+            Dock.prefs(this).edit().putBoolean(IconsNote.KEY, true).apply();
+            Toast.makeText(this, S.t("باقي تطبيقاتك في «كل التطبيقات» آخر الصف"), Toast.LENGTH_LONG).show();
+        }
         if (!dock.isEmpty()) { title.setText(dock.get(0).label); setGlow(dock.get(0).color); }
         focusPkgAfter = keepPkg;   // FocusKeep: the same app gets the focus back once its tile exists (a grid app comes with its row, addGridRows)
         View last = lastFocusedId == View.NO_ID || !keyedSinceHome ? null : findViewById(lastFocusedId);
