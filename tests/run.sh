@@ -150,6 +150,7 @@ python3 tests/key_home_test.py
 python3 tests/dock_names_test.py
 python3 tests/dock_input_names_test.py
 python3 tests/input_names_test.py
+python3 tests/hdmi_preview_test.py   # spike: the hidden HDMI preview test screen (docs/research/HDMI-PREVIEW.md) stays behind DUMP, muted, released on stop
 python3 tests/input_fav_test.py
 python3 tests/look_panel_affinity_test.py
 python3 tests/audio_adhan_thread_test.py

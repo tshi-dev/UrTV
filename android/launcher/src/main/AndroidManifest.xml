@@ -291,6 +291,17 @@
             </intent-filter>
         </receiver>
 
+        <!-- spike (docs/research/HDMI-PREVIEW.md): a hidden test screen for a small live HDMI picture. No launcher entry; exported only behind
+             DUMP, which the shell and the system hold and no app can: `adb shell am start -n sa.urtv.home/.HdmiPreviewTestActivity` -->
+        <activity
+            android:name=".HdmiPreviewTestActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- «ترتيب المفضلة»: the favourites as a list; also opened from the screensaver's settings -->
         <!-- 4.5 «زجاجي»: «كل التطبيقات» as a glass window, and «تغيير الأيقونة»; only the home opens them (not exported) -->
         <activity
