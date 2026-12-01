@@ -4,38 +4,40 @@ Performing Streamed Install
 Success
 adb: failed to install stubs/app1.apk: Failure [INSTALL_FAILED_VERSION_DOWNGRADE]
 
-shot home-couch-light 1875226
-shot home-couch-light-dock3 1867369
-shot home-couch-light-strip 1861214
-shot home-couch2-light 1895582
-shot home-classic-light 1308761
-shot home-classic-light-card 1304850
-shot home-football-light 1264066
-shot settings-buttons-light 253091
-shot settings-buttons-light-row3 272345
-shot settings-buttons-light-end 296296
-shot settings-couch-light 207871
-shot settings-couch-light-row3 180979
-shot settings-couch-light-end 233151
-shot settings-tvos-light 132156
-shot settings-tvos-light-row3 155839
-shot settings-tvos-light-end 151599
-shot home-couch-dark 1860260
-shot home-couch-dark-dock3 1860190
-shot home-couch-dark-strip 1854213
-shot home-couch2-dark 1879164
-shot home-classic-dark 1440979
-shot home-classic-dark-card 1435332
-shot home-football-dark 1465359
-shot settings-buttons-dark 177433
-shot settings-buttons-dark-row3 192676
-shot settings-buttons-dark-end 215548
-shot settings-couch-dark 205777
-shot settings-couch-dark-row3 179777
-shot settings-couch-dark-end 230535
-shot settings-tvos-dark 121443
-shot settings-tvos-dark-row3 144118
-shot settings-tvos-dark-end 138685
+shot home-couch-light 1680066
+shot home-couch-light-dock3 1700663
+shot home-couch-light-strip 1698247
+shot home-couch2-light 1648116
+shot home-classic-light 2661535
+shot home-classic-light-card 2628303
+shot home-football-light 2752872
+shot settings-buttons-light 266498
+shot settings-buttons-light-row3 287339
+shot settings-buttons-light-end 282118
+shot settings-couch-light 208316
+shot settings-couch-light-row3 181087
+shot settings-couch-light-end 231029
+shot settings-tvos-light 130343
+shot settings-tvos-light-row3 154201
+shot settings-tvos-light-end 138221
+shot settings-tvos-light-accent 143568
+shot home-couch-dark 1900852
+shot home-couch-dark-dock3 1900882
+shot home-couch-dark-strip 1899747
+shot home-couch2-dark 1875910
+shot home-classic-dark 2916132
+shot home-classic-dark-card 2887937
+shot home-football-dark 3095076
+shot settings-buttons-dark 193991
+shot settings-buttons-dark-row3 210896
+shot settings-buttons-dark-end 205061
+shot settings-couch-dark 205702
+shot settings-couch-dark-row3 179472
+shot settings-couch-dark-end 227000
+shot settings-tvos-dark 110945
+shot settings-tvos-dark-row3 133938
+shot settings-tvos-dark-end 121292
+shot settings-tvos-dark-accent 134106
 crashes.txt
 home-classic-dark-card.layout.txt
 home-classic-dark-card.png
@@ -116,6 +118,9 @@ settings-couch-light-row3.xml
 settings-couch-light.layout.txt
 settings-couch-light.png
 settings-couch-light.xml
+settings-tvos-dark-accent.layout.txt
+settings-tvos-dark-accent.png
+settings-tvos-dark-accent.xml
 settings-tvos-dark-end.layout.txt
 settings-tvos-dark-end.png
 settings-tvos-dark-end.xml
@@ -125,6 +130,9 @@ settings-tvos-dark-row3.xml
 settings-tvos-dark.layout.txt
 settings-tvos-dark.png
 settings-tvos-dark.xml
+settings-tvos-light-accent.layout.txt
+settings-tvos-light-accent.png
+settings-tvos-light-accent.xml
 settings-tvos-light-end.layout.txt
 settings-tvos-light-end.png
 settings-tvos-light-end.xml

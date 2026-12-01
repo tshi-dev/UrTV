@@ -1,0 +1,3 @@
+12-01 16:25:36.014  3465  3465 I UrTVLayout: block pills 122 64 614 140
+12-01 16:25:36.232  3465  3465 I UrTVLayout: block pills 122 64 314 140
+12-01 16:25:36.704  3465  3465 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986

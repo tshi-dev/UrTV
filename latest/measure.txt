@@ -50,11 +50,15 @@ settings-couch-light-row3
   (nothing logged)
 settings-couch-light
   (nothing logged)
+settings-tvos-dark-accent
+  (nothing logged)
 settings-tvos-dark-end
   (nothing logged)
 settings-tvos-dark-row3
   (nothing logged)
 settings-tvos-dark
+  (nothing logged)
+settings-tvos-light-accent
   (nothing logged)
 settings-tvos-light-end
   (nothing logged)

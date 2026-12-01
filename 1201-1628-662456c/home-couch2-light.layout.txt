@@ -1,0 +1,9 @@
+12-01 16:22:32.375  3465  3465 I UrTVLayout: block pills 122 64 614 140
+12-01 16:22:32.607  3465  3465 I UrTVLayout: block pills 122 64 314 140
+12-01 16:22:33.175  3465  3465 I UrTVLayout: focus HomeScrollView 0 0 1920 1080 in 0 0 1920 1080
+12-01 16:22:33.611  3465  3465 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 16:22:33.933  3465  3465 I chromium: [INFO:CONSOLE(3317)] "UrTVRects {"id":"row","dpr":2,"cards":[[426,0,625,104],[0,0,412,104]]}", source: file:///android_asset/web/tv.html (3317)
+12-01 16:22:34.095  3465  3465 I chromium: [INFO:CONSOLE(3317)] "UrTVRects {"id":"side","dpr":2,"cards":[[0,0,199,151.5],[0,163.5,199,315]]}", source: file:///android_asset/web/tv.html (3317)
+12-01 16:22:35.882  3465  3465 I UrTVLayout: block pills 122 64 614 140
+12-01 16:22:36.082  3465  3465 I UrTVLayout: block pills 122 64 314 140
+12-01 16:22:36.575  3465  3465 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
