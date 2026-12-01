@@ -69,3 +69,11 @@ The game was «واحد مو معنا». Repeated on «واحد مو معنا»,
    - OK pressed while the focus is still on the grey «ابدأ» (my earlier test): nothing shows.
 **So my earlier "it did nothing" was OK on the disabled «ابدأ», not a broken button.** The real problem is the **initial focus**: the room opens with the focus on a disabled button, so a person who presses OK sees nothing. Suggest: when «ابدأ» is disabled, put the first focus on «نلعب بالريموت». The emoji game's different behaviour (back to setup instead of start) is a second small inconsistency.
 Restored: «واحد مو معنا» (and «خلية الحروف», «اقرأ الإيموجي») are on «ريموت واحد» (shots *-restored-remote.png). Idle 45000 to be put back.
+
+## table-recheck (1 Dec, build 3.700): PASS
+The full league tables are there now (the earlier FAIL was before the data went live). Shots in tester/table-recheck/ (no city, IP or Wi-Fi in them).
+- **روشن:** 18 rows (15 + the «الهبوط» line + 3 relegation rows, 16-18), columns # / النادي / لعب / فاز / تعادل / خسر / له / عليه / الفارق / نقاط / آخر خمس مباريات (1, 2). The toggle row «الكل / على أرضه / خارج أرضه» is on top: OK on it moves to «على أرضه» (rows re-sorted, last-5 column empty, 6-7 games each) (3) and again to «خارج أرضه» (4). A third OK goes back to «الكل» (the same sequence; the focus sits on the toggle after the first OK).
+- **الدوري الإنجليزي:** 20 rows, the same columns and toggle (8, 9: last row كريستال بالاس with the «الهبوط» line above 18-20).
+- **OK on a row** (القادسية, row 2) opens the quick card on the left: name, «المركز ٢، ٣١ نقطة، لعب ١٣», فاز/تعادل/خسر/له/عليه, the next match (النصر – القادسية), the last 3 results with green/red dots, buttons «صفحة النادي / المواجهات / أضف لفرقي». The hint line says «أعلى وأسفل: النادي الذي فوقه وتحته، رجوع: الجدول». **▼ moves to the club below (النصر), card updated (6). Back closes the card and the table stays (7).**
+- Small notes: the quick card shows «أضف لفرقي» only (the club is not in the owner's teams); I did not press it. The «مع المباريات الجارية» extra toggle is not shown (no live matches now).
+Restored: the home layout was switched to football to reach the page and is back on «couch» (`saver.sh show` same as before), idle 45000, muted, density no override.
