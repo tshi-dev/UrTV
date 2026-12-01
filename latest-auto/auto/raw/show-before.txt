@@ -1,4 +1,4 @@
-version: 4.4 (build 32)
+version: 4.4 (build 36)
 city: الرياض (24.6877, 46.7219)
 timezone: Asia/Riyadh
 country: SA
@@ -49,7 +49,7 @@ sceneweather: off
 favbar: 5
 matchestoday: off
 teamcap: 40
-pagesdark: on
+pagesdark: off
 adhanbar: on
 adhanlead: 10
 updatechannel: latest
@@ -87,7 +87,7 @@ lite: auto (light now: yes)
 lang: ar
 national: auto
 cardstyle: current
-formstyle: dots
+formstyle: boxes-letters
 cardstyle: current
 cardsize: m
 cardcorner: style

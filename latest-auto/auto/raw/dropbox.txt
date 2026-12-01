@@ -4,9 +4,9 @@ Low priority rate limit period: 2000 ms
 Low priority tags: {data_app_wtf, keymaster, system_server_wtf, system_app_strictmode, system_app_wtf, system_server_strictmode, data_app_strictmode, netstats}
 
 ========================================
-2026-11-30 14:48:38 system_server_wtf (text, 1416 bytes)
+2026-12-01 16:50:05 system_server_wtf (text, 1416 bytes)
 Process: system_server
-PID: 472
+PID: 470
 UID: 1000
 Flags: 0x30c8be09
 Package: android v30 (11)
@@ -31,7 +31,7 @@ android.util.Log$TerribleFailure: Shared lib without setting: SharedLibraryInfo{
 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:925)
 
 ========================================
-2026-11-30 14:48:38 system_server_wtf (text, 1217 bytes)
+2026-12-01 16:50:06 system_server_wtf (text, 1217 bytes)
 Process: system_server
 Subject: TrustManagerService
 Build: google/sdk_google_atv_x86/generic_x86:11/RTU1.221129.002/9351025:user/dev-keys
@@ -53,7 +53,7 @@ android.util.Log$TerribleFailure: EXTRA_USER_HANDLE missing or invalid, value=0
 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:925)
 
 ========================================
-2026-11-30 14:48:39 system_server_wtf (text, 1214 bytes)
+2026-12-01 16:50:06 system_server_wtf (text, 1214 bytes)
 Process: system_server
 Subject: UserspaceRebootLogger
 Build: google/sdk_google_atv_x86/generic_x86:11/RTU1.221129.002/9351025:user/dev-keys
@@ -74,14 +74,14 @@ android.util.Log$TerribleFailure: Userspace reboot is not supported.
 	at com.android.server.ServiceThread.run(ServiceThread.java:44)
 
 ========================================
-2026-11-30 14:48:39 system_app_wtf (text, 1411 bytes)
+2026-12-01 16:50:07 system_app_wtf (text, 1412 bytes)
 Process: com.android.bluetooth
-PID: 665
+PID: 662
 UID: 1002
 Flags: 0x30c8be45
 Package: com.android.bluetooth v30 (11)
 Foreground: No
-Process-Runtime: 649
+Process-Runtime: 1101
 Subject: HeadsetSystemInterface
 Build: google/sdk_google_atv_x86/generic_x86:11/RTU1.221129.002/9351025:user/dev-keys
 
@@ -103,7 +103,7 @@ android.util.Log$TerribleFailure: Could not bind to IBluetoothHeadsetPhone Servi
 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
 
 ========================================
-2026-11-30 14:48:43 system_server_wtf (text, 1242 bytes)
+2026-12-01 16:50:11 system_server_wtf (text, 1242 bytes)
 Process: system_server
 Subject: ActivityManager
 Build: google/sdk_google_atv_x86/generic_x86:11/RTU1.221129.002/9351025:user/dev-keys
@@ -124,11 +124,7 @@ Caused by: java.lang.Throwable
 	... 7 more
 
 ========================================
-2026-11-30 14:48:46 event_log (text, 34 bytes)
-1796050125762,0,0,event_log_start
-
-========================================
-2026-11-30 14:48:46 SYSTEM_BOOT (text, 547 bytes)
+2026-12-01 16:50:14 SYSTEM_BOOT (text, 547 bytes)
 isPrevious: false
 Build: google/sdk_google_atv_x86/generic_x86:11/RTU1.221129.002/9351025:user/dev-keys
 Hardware: goldfish_x86
@@ -139,12 +135,16 @@ Kernel: Linux version 5.4.86-android11-2-00040-g29b2beadc627-ab7157994 (build-us
 
 
 ========================================
-2026-11-30 14:48:57 system_server_wtf (text, 895 bytes)
+2026-12-01 16:50:18 event_log (text, 34 bytes)
+1796143818233,0,0,event_log_start
+
+========================================
+2026-12-01 16:50:28 system_server_wtf (text, 895 bytes)
 Process: system_server
 Subject: ActivityManager
 Build: google/sdk_google_atv_x86/generic_x86:11/RTU1.221129.002/9351025:user/dev-keys
 
-android.util.Log$TerribleFailure: Timeout waiting for provider com.google.android.tv/10052 for provider com.google.android.tv.common.preferences providerRunning=false caller=unknown/10052
+android.util.Log$TerribleFailure: Timeout waiting for provider com.google.android.tv/10054 for provider com.google.android.tv.common.preferences providerRunning=false caller=unknown/10054
 	at android.util.Log.wtf(Log.java:313)
 	at android.util.Slog.wtf(Slog.java:94)
 	at com.android.server.am.ActivityManagerService.getContentProviderImpl(ActivityManagerService.java:7487)
