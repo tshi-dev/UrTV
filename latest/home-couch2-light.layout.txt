@@ -1,42 +1,62 @@
-12-01 18:41:32.388  3547  3547 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
-12-01 18:41:35.683  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
-12-01 18:41:36.003  3547  3547 I UrTVLayout: clock 1.72 0.066 0.150
-12-01 18:41:36.159  3547  3547 I UrTVLayout: block pills 122 64 614 140
-12-01 18:41:36.159  3547  3547 I UrTVLayout: block dock 122 818 1798 986
-12-01 18:41:36.159  3547  3547 I UrTVLayout: block digits 601 266 1319 542
-12-01 18:41:36.159  3547  3547 I UrTVLayout: block datestack 695 192 1226 287
-12-01 18:41:36.159  3547  3547 I UrTVLayout: block greeting 1259 72 1798 427
-12-01 18:41:36.251  3547  3547 I UrTVLayout: block pills 122 64 314 140
-12-01 18:41:36.251  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
-12-01 18:41:36.889  3547  3547 I UrTVLayout: block cards:row 548 590 2224 782
-12-01 18:41:36.999  3547  3547 I chromium: [INFO:CONSOLE(3354)] "UrTVRects {"id":"row","dpr":2,"cards":[[568,43,838,104],[0,8,554,104]]}", source: file:///android_asset/web/tv.html (3354)
-12-01 18:41:36.999  3547  3547 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad row#0 24 25", source: file:///android_asset/web/tv.html (3355)
-12-01 18:41:36.999  3547  3547 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad row#1 24 25", source: file:///android_asset/web/tv.html (3355)
-12-01 18:41:37.037  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
-12-01 18:41:37.042  3547  3547 I UrTVLayout: tile 0 art
-12-01 18:41:37.043  3547  3547 I UrTVLayout: tile 1 art
-12-01 18:41:37.043  3547  3547 I UrTVLayout: tile 2 art
-12-01 18:41:37.043  3547  3547 I UrTVLayout: tile 3 art
-12-01 18:41:37.043  3547  3547 I UrTVLayout: tile 4 art
-12-01 18:41:37.078  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
-12-01 18:41:37.291  3547  3547 I chromium: [INFO:CONSOLE(3354)] "UrTVRects {"id":"row","dpr":2,"cards":[[426,66.5,625,127.5],[0,0,412,127.5]]}", source: file:///android_asset/web/tv.html (3354)
-12-01 18:41:37.396  3547  3547 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad row#0 24 25", source: file:///android_asset/web/tv.html (3355)
-12-01 18:41:37.396  3547  3547 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad row#1 24 24", source: file:///android_asset/web/tv.html (3355)
-12-01 18:41:37.603  3547  3547 I chromium: [INFO:CONSOLE(3354)] "UrTVRects {"id":"row","dpr":2,"cards":[[426,43,625,104],[0,8,412,104]]}", source: file:///android_asset/web/tv.html (3354)
-12-01 18:41:37.603  3547  3547 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad row#0 24 25", source: file:///android_asset/web/tv.html (3355)
-12-01 18:41:37.603  3547  3547 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad row#1 24 24", source: file:///android_asset/web/tv.html (3355)
-12-01 18:41:37.763  3547  3547 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
-12-01 18:41:37.909  3547  3547 I chromium: [INFO:CONSOLE(3354)] "UrTVRects {"id":"side","dpr":2,"cards":[[0,105.5,199,206.5],[0,218.5,199,315]]}", source: file:///android_asset/web/tv.html (3354)
-12-01 18:41:37.913  3547  3547 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad side#0 24 25", source: file:///android_asset/web/tv.html (3355)
-12-01 18:41:37.914  3547  3547 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad side#1 24 24", source: file:///android_asset/web/tv.html (3355)
-12-01 18:41:37.916  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
-12-01 18:41:38.699  3547  3547 I UrTVLayout: block cards:row 548 590 1798 782
-12-01 18:41:38.910  3547  3547 I UrTVLayout: block cards:side 122 367 520 786
-12-01 18:41:39.799  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
-12-01 18:41:39.946  3547  3547 I UrTVLayout: clock 1.72 0.066 0.150
-12-01 18:41:40.034  3547  3547 I UrTVLayout: block pills 122 64 614 140
-12-01 18:41:40.034  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
-12-01 18:41:40.066  3547  3547 I UrTVLayout: block datestack 695 147 1226 242
-12-01 18:41:40.325  3547  3547 I UrTVLayout: block pills 122 64 314 140
-12-01 18:41:40.325  3547  3547 I UrTVLayout: block datestack 694 147 1225 242
-12-01 18:41:40.719  3547  3547 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 18:54:51.548  3378  3378 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:54:52.048  3378  3378 I UrTVLayout: clock 1.46 0.072 0.128
+12-01 18:54:52.172  3378  3378 I UrTVLayout: block pills 122 64 614 140
+12-01 18:54:52.172  3378  3378 I UrTVLayout: block dock 122 818 1798 986
+12-01 18:54:52.172  3378  3378 I UrTVLayout: block digits 601 266 1319 542
+12-01 18:54:52.172  3378  3378 I UrTVLayout: block datestack 695 192 1226 287
+12-01 18:54:52.172  3378  3378 I UrTVLayout: block greeting 1259 72 1798 427
+12-01 18:54:52.316  3378  3378 I UrTVLayout: block pills 122 64 314 140
+12-01 18:54:52.316  3378  3378 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:54:52.497  3378  3378 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:54:52.568  3378  3378 I UrTVLayout: block datestack 694 171 1225 266
+12-01 18:54:52.569  3378  3378 I UrTVLayout: tile 0 art
+12-01 18:54:52.569  3378  3378 I UrTVLayout: tile 1 art
+12-01 18:54:52.570  3378  3378 I UrTVLayout: tile 2 art
+12-01 18:54:52.570  3378  3378 I UrTVLayout: tile 3 art
+12-01 18:54:52.570  3378  3378 I UrTVLayout: tile 4 art
+12-01 18:54:52.626  3378  3378 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:54:52.783  3378  3378 I chromium: [INFO:CONSOLE(3354)] "UrTVRects {"id":"row","dpr":2,"cards":[[426,66.5,625,127.5],[0,0,412,127.5]]}", source: file:///android_asset/web/tv.html (3354)
+12-01 18:54:52.783  3378  3378 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad row#0 24 25", source: file:///android_asset/web/tv.html (3355)
+12-01 18:54:52.783  3378  3378 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad row#1 24 24", source: file:///android_asset/web/tv.html (3355)
+12-01 18:54:52.783  3378  3378 I UrTVLayout: block cards:row 548 590 2224 782
+12-01 18:54:52.894  3378  3378 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:54:52.900  3378  3378 I UrTVLayout: focus HomeScrollView 0 0 1920 1080 in 0 0 1920 1080
+12-01 18:54:52.964  3378  3378 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:54:53.043  3378  3378 I chromium: [INFO:CONSOLE(3354)] "UrTVRects {"id":"row","dpr":2,"cards":[[426,43,625,104],[0,8,412,104]]}", source: file:///android_asset/web/tv.html (3354)
+12-01 18:54:53.043  3378  3378 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad row#0 24 25", source: file:///android_asset/web/tv.html (3355)
+12-01 18:54:53.043  3378  3378 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad row#1 24 24", source: file:///android_asset/web/tv.html (3355)
+12-01 18:54:53.143  3378  3378 I UrTVLayout: block cards:row 548 590 1798 782
+12-01 18:54:53.428  3378  3378 I chromium: [INFO:CONSOLE(3354)] "UrTVRects {"id":"side","dpr":2,"cards":[[0,103.5,199,204.5],[0,216.5,199,313]]}", source: file:///android_asset/web/tv.html (3354)
+12-01 18:54:53.428  3378  3378 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad side#0 25 26", source: file:///android_asset/web/tv.html (3355)
+12-01 18:54:53.428  3378  3378 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad side#1 25 26", source: file:///android_asset/web/tv.html (3355)
+12-01 18:54:53.428  3378  3378 I chromium: [INFO:CONSOLE(3354)] "UrTVRects {"id":"side","dpr":2,"cards":[[0,102.5,199,204.5],[0,216.5,199,313]]}", source: file:///android_asset/web/tv.html (3354)
+12-01 18:54:53.428  3378  3378 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad side#0 24 26", source: file:///android_asset/web/tv.html (3355)
+12-01 18:54:53.428  3378  3378 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad side#1 24 24", source: file:///android_asset/web/tv.html (3355)
+12-01 18:54:53.429  3378  3378 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 18:54:53.429  3378  3378 I UrTVLayout: block cards:side 122 363 520 782
+12-01 18:54:53.652  3378  3378 I chromium: [INFO:CONSOLE(3354)] "UrTVRects {"id":"side","dpr":2,"cards":[[0,103.5,199,204.5],[0,216.5,199,313]]}", source: file:///android_asset/web/tv.html (3354)
+12-01 18:54:53.652  3378  3378 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad side#0 24 25", source: file:///android_asset/web/tv.html (3355)
+12-01 18:54:53.652  3378  3378 I chromium: [INFO:CONSOLE(3355)] "UrTVLayout pad side#1 24 24", source: file:///android_asset/web/tv.html (3355)
+12-01 18:54:55.294  3378  3378 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:54:55.458  3378  3378 I UrTVLayout: clock 1.46 0.072 0.128
+12-01 18:54:55.562  3378  3378 I UrTVLayout: block pills 122 64 614 140
+12-01 18:54:55.562  3378  3378 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:54:55.578  3378  3378 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:54:55.795  3378  3378 I UrTVLayout: block pills 122 64 314 140
+12-01 18:54:55.796  3378  3378 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:54:56.250  3378  3378 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 18:54:58.794  3378  3378 I UrTVLayout: block pills 122 64 614 140
+12-01 18:54:58.794  3378  3378 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:54:59.082  3378  3378 I UrTVLayout: clock 1.46 0.072 0.128
+12-01 18:54:59.083  3378  3378 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:54:59.137  3378  3378 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:54:59.242  3378  3378 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:54:59.414  3378  3378 I UrTVLayout: block pills 122 64 314 140
+12-01 18:54:59.414  3378  3378 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:54:59.831  3378  3378 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
+12-01 18:55:00.997  3378  3378 I UrTVLayout: block pills 122 64 614 140
+12-01 18:55:00.997  3378  3378 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:55:01.033  3378  3378 I UrTVLayout: block datestack 694 147 1225 242
+12-01 18:55:01.190  3378  3378 I UrTVLayout: block pills 122 64 314 140
+12-01 18:55:01.191  3378  3378 I UrTVLayout: block datestack 695 147 1226 242
+12-01 18:55:01.694  3378  3378 I UrTVLayout: focus dock-tile 1348 828 1472 952 in 122 818 1798 986
