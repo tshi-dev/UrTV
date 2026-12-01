@@ -795,6 +795,18 @@ public class MainActivity extends Activity {
             LayoutProbe.block("pills", r.left - o, r.top - o, r.right + o, r.bottom + o);
         }
         LayoutProbe.block("dock", tray);
+        if (bigClockOn) {   // LAYOUT.md §7: the date's stack (the date, the zone, the prayer line) and the digits' box, for the gap between them
+            android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+            int[] box = ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl());
+            if (homeCard != null && (homeCard.inRow() || homeCard.couch())) LayoutProbe.block("digits", box[0], box[1], box[2], box[3]);
+            int l = Integer.MAX_VALUE, t = Integer.MAX_VALUE, r = Integer.MIN_VALUE, b = Integer.MIN_VALUE;
+            for (View v : new View[] {date, zoneLine, prayerLine}) {
+                if (v == null || !v.isShown() || v.getWidth() == 0) continue;
+                android.graphics.Rect d = LayoutProbe.drawn(v);
+                l = Math.min(l, d.left); t = Math.min(t, d.top); r = Math.max(r, d.right); b = Math.max(b, d.bottom);
+            }
+            if (r > l) LayoutProbe.block("datestack", l, t, r, b);
+        }
         long now = android.os.SystemClock.uptimeMillis();
         if (bigClockOn && now - clockProbedAt > 3000) {   // the big clock's contrast as the screen shows it (LayoutProbe.clockContrast), every few seconds at most
             clockProbedAt = now;

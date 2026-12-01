@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261201164712">
+<meta name="urtv-build" content="20261201183435">
 <title>شاشة تلفزيونك</title>
 <style>
   @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -1149,6 +1149,13 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost.row .mid .week.s2{grid-column:span 2!important}
   html.frost.row .mid .week.s3{grid-column:span 3!important}
   html.frost.widget:not(.row):not(.side) .mid{padding:0!important;gap:var(--gapu)!important;align-items:start!important}
+  html.frost.widget:not(.row):not(.side) .mid .week.w3{grid-column:auto!important}
+  
+  html.frost #fb .fpl li{font-size:calc(var(--u)*22)!important;font-size:max(calc(var(--u)*22),calc(var(--u)*28*var(--k)))!important;height:auto!important;min-height:calc(var(--u)*34);padding-block:calc(var(--u)*2)}
+  html.frost #fb .fwc{font-size:calc(var(--u)*22)!important;font-size:max(calc(var(--u)*22),calc(var(--u)*28*var(--k)))!important}
+  html.frost #fb .fwt i,html.frost #fb .fpi{font-size:calc(var(--u)*22)!important;font-size:max(calc(var(--u)*22),calc(var(--u)*26*var(--k)))!important}
+  html.frost #fb .fws i{font-size:calc(var(--u)*22)!important}
+  html.frost #fb .fws b{font-size:calc(var(--u)*22)!important;font-size:max(calc(var(--u)*22),calc(var(--u)*24*var(--k)))!important}
 @supports not (width:clamp(1px,1px,1px)){html.ck-small{--ckf:9.35vw}#fb{--k:1}}</style>
 </head>
 <body>

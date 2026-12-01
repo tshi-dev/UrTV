@@ -83,6 +83,20 @@ for mode in light dark; do
   key BACK BACK
   saver --es settingsstyle buttons --es accent default --es focusstyle solid
 done
+# the owner's TV exactly (the tester's saver.sh show, the supervisor's message): graphite, light, tvOS settings, solid focus, the cards glass, zoom apps;
+# his focused row was «صوري والخلفيات» (the third), brown and square-cornered on build 3.725
+saver --es look graphite --es accent default --es focusstyle solid --es baropacity 100 --es looksync on --es appsstyle zoom --es favbar 5 --es cardstyle glass1
+saver --es homelayout couch --es couch on --es clock glass --es home_panel stocks --es sidecards b
+saver --es look graphite --es appearance light
+home
+shot home-owner-graphite-light 2
+saver --es settingsstyle tvos
+adb logcat -c
+start sa.urtv.screensaver/.SettingsActivity
+key DPAD_DOWN DPAD_DOWN
+shot settings-owner-graphite-light-tvos 3
+key BACK BACK
+saver --es look glass --es settingsstyle buttons
 saver --es appearance dark --es homelayout classic --es home_panel matches,prayerrow,hourly --es sidecards off
 adb logcat -d -s AndroidRuntime:E > "$OUT/crashes.txt"
 ls "$OUT"
