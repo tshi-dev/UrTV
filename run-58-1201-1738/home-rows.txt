@@ -1,0 +1,59 @@
+--------- beginning of system
+--------- beginning of main
+12-01 17:31:23.351  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 3000 ms
+12-01 17:31:23.353  3316  3316 I UrTVHome: snapshot overlay: picture shown
+12-01 17:31:23.353  3316  3316 I UrTVHome: resume to first photo frame: 104 ms (small copy, disk), ram tier 0
+12-01 17:31:23.684  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 10000 ms
+12-01 17:31:23.814  3316  3316 I UrTVHome: snapshot overlay: gone after 461 ms
+12-01 17:31:26.355  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 30000 ms
+12-01 17:32:02.409  3316  3316 I UrTVHome: snapshot overlay: picture shown
+12-01 17:32:02.409  3316  3316 I UrTVHome: resume to first photo frame: 64 ms (small copy, disk), ram tier 0
+12-01 17:32:02.409  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 3000 ms
+12-01 17:32:02.634  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 10000 ms
+12-01 17:32:03.470  3316  3316 I UrTVHome: snapshot overlay: gone after 1060 ms
+12-01 17:32:05.416  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 30000 ms
+12-01 17:33:43.646  3316  3316 I UrTVHome: snapshot overlay: picture shown
+12-01 17:33:43.848  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 3000 ms
+12-01 17:33:43.851  3316  3316 I UrTVHome: resume to first photo frame: 355 ms (small copy, disk), ram tier 0
+12-01 17:33:44.137  3316  3316 I UrTVHome: snapshot overlay: gone after 491 ms
+12-01 17:33:46.852  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 10000 ms
+12-01 17:34:08.726  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 3000 ms
+12-01 17:34:08.940  3316  3316 I UrTVHome: snapshot overlay: picture shown
+12-01 17:34:08.940  3316  3316 I UrTVHome: resume to first photo frame: 347 ms (small copy, disk), ram tier 0
+12-01 17:34:08.948  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 10000 ms
+12-01 17:34:09.421  3316  3316 I UrTVHome: snapshot overlay: gone after 481 ms
+12-01 17:34:11.730  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 30000 ms
+12-01 17:34:50.061  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 3000 ms
+12-01 17:34:50.073  3316  3316 I UrTVHome: snapshot overlay: picture shown
+12-01 17:34:50.199  3316  3316 I UrTVHome: resume to first photo frame: 169 ms (small copy, disk), ram tier 0
+12-01 17:34:50.303  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 10000 ms
+12-01 17:34:51.148  3316  3316 I UrTVHome: snapshot overlay: gone after 1075 ms
+12-01 17:34:53.066  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 30000 ms
+12-01 17:35:48.777  3316  3316 I UrTVHome: snapshot overlay: picture shown
+12-01 17:35:48.796  3316  3316 I UrTVHome: resume to first photo frame: 191 ms (small copy, disk), ram tier 0
+12-01 17:35:48.915  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 3000 ms
+12-01 17:35:49.225  3316  3316 I UrTVHome: snapshot overlay: gone after 449 ms
+12-01 17:35:51.920  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 10000 ms
+12-01 17:36:00.025  3316  3316 I UrTVHome: snapshot overlay: none (no usable picture)
+12-01 17:36:00.113  3316  3316 I UrTVHome: resume to first photo frame: 108 ms (small copy, disk), ram tier 0
+12-01 17:36:00.128  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 3000 ms
+12-01 17:36:03.134  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 10000 ms
+12-01 17:36:12.425  3316  3316 I UrTVHome: snapshot overlay: none (no usable picture)
+12-01 17:36:12.425  3316  3316 I UrTVHome: resume to first photo frame: 133 ms (small copy, disk), ram tier 0
+12-01 17:36:12.432  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 3000 ms
+12-01 17:36:15.436  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 10000 ms
+12-01 17:36:25.438  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 30000 ms
+12-01 17:36:31.617  3316  3316 W UrTVHome: frozen-screen recovered (no frame after a key)
+12-01 17:36:39.038  3316  3316 I UrTVHome: resume to first photo frame: 0 ms (photo kept), ram tier 0
+12-01 17:36:41.801  3316  3316 I UrTVHome: snapshot overlay: none (no usable picture)
+12-01 17:36:42.067  3316  3316 I UrTVHome: resume to first photo frame: 375 ms (small copy, disk), ram tier 0
+12-01 17:36:42.068  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 3000 ms
+12-01 17:36:45.070  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 10000 ms
+12-01 17:36:55.074  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 30000 ms
+12-01 17:37:25.076  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 60000 ms
+12-01 17:37:33.857  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 3000 ms
+12-01 17:37:34.145  3316  3316 I UrTVHome: snapshot overlay: picture shown
+12-01 17:37:34.145  3316  3316 I UrTVHome: resume to first photo frame: 383 ms (small copy, disk), ram tier 0
+12-01 17:37:34.675  3316  3316 I UrTVHome: snapshot overlay: gone after 531 ms
+12-01 17:37:36.858  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 10000 ms
+12-01 17:37:46.863  3316  3316 I UrTVHome: favourites: 1 of 7 found, building the row again in 30000 ms
