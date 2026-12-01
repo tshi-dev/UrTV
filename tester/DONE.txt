@@ -20,3 +20,4 @@ perf-boot
 player-upgrade
 doctor-1010
 hdmi-preview
+player-rc2
