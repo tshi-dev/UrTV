@@ -484,7 +484,7 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
       }
       return bad;
     });
-    check('matches page, dark: the dark theme is on (#17181B page, white text), no script error', await pd.evaluate(() => document.documentElement.classList.contains('mpdark') && getComputedStyle(document.body).backgroundColor === 'rgb(23, 24, 27)' && getComputedStyle(document.querySelector('#mp')).color === 'rgb(255, 255, 255)') && !ed.length, ed.join(' | '));
+    check('matches page, dark: the soft dark is on (#1E2126 page, soft white text; docs/design/THEME.md), no script error', await pd.evaluate(() => document.documentElement.classList.contains('mpdark') && getComputedStyle(document.body).backgroundColor === 'rgb(30, 33, 38)' && getComputedStyle(document.querySelector('#mp')).color === 'rgb(238, 240, 242)') && !ed.length, ed.join(' | '));
     const lowList = await contrast();
     check('matches page, dark: every text of the list keeps 4.5:1 against what it stands on', !lowList.length, lowList.join(' | '));
     check('matches page, dark: the focused row is ringed in the dark look\'s green (#8FE0B4)', await pd.evaluate(() => { const f = document.querySelector('.mpg.f'); return !!f && getComputedStyle(f).boxShadow.includes('rgb(143, 224, 180)'); }));

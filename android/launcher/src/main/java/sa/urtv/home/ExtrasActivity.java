@@ -86,7 +86,7 @@ public class ExtrasActivity extends Activity {
         super.onCreate(b);
         int start = Dir.start();
         // 4.4 (the owner: «ONE BOX for everything»): the same box as the setup's (Box), the offer's words scrolling inside it, read before the buttons
-        // the theme family (docs/design/THEME.md): the look of now, light unless the person switched, as the setup's and the update's box
+        // the theme family (docs/design/THEME.md): the look of now, the soft dark unless the person switched, as the setup's and the update's box
         final GlassStyle.Look look = GlassSource.look(this);
         Box page = Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), Theme.RADIUS_BOX_DP, look.line), look.text, look.sub, font("Thmanyah-Medium"), Dir.layout());
         page.page.setBackgroundColor((look.base & 0x00FFFFFF) | 0xF0000000);

@@ -51,8 +51,8 @@ check("8: the setting: Prefs (off by default since the theme family, docs/design
 cfg, gs = text(HOME / "ConfigSnapshot.java"), text(HOME / "GlassSource.java")
 check("8: the home reads it (off for an older screensaver, the default); Markets uses the dark look (GlassStyle.DARK over the same backdrop) while on, else the home's look; the matches page gets #pagedark=1",
       "boolean pagesDark = false;" in cfg and 'cur.getColumnIndex("pages_dark")' in cfg and "GlassStyle.Look l = GlassStyle.DARK;" in gs and "if (!ConfigSnapshot.ui(a).pagesDark) return page(a, root);" in gs
-      and "GlassSource.pageFor(this, root)" in text(HOME / "MarketsActivity.java") and '(cfg.pagesDark ? "&pagedark=1" : "")' in text(HOME / "MatchesActivity.java"))
-check("8: the page has its dark theme (#pagedark=1 → html.mpdark), the sand look is the default of the page without it", "pageDark: _Q.get('pagedark') === '1'," in tpl and "html.mpage.mpdark,html.mpage.mpdark body{background:#17181B}" in tpl
+      and "GlassSource.pageFor(this, root)" in text(HOME / "MarketsActivity.java") and '(dark ? "&pagedark=1" : "")' in text(HOME / "MatchesActivity.java"))
+check("8: the page has its dark theme (#pagedark=1 → html.mpdark), the sand look is the default of the page without it", "pageDark: _Q.get('pagedark') === '1'," in tpl and "html.mpage.mpdark,html.mpage.mpdark body{background:#1E2126}" in tpl
       and "classList.toggle('mpdark', !!CONFIG.pageDark)" in tpl)
 sh = text(ROOT / "optimize/saver.sh")
 check("8: saver.sh pagesdark on|off, and the export / import carry it (settings_move.py: SWITCHES, the allow-list, the import)", 'pagesdark) set1 pagesdark' in sh
@@ -117,8 +117,8 @@ check("31-4: a live tick that says the same header text draws nothing", "if (!sh
 # step 32
 mt = text(HOME / "MatchesActivity.java")
 sv = text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/ScreenView.java")
-check("32: the matches page opens in its own ground (dark #17181B or sand) in the view and the window, and is shown only once its first frame is painted (visual-state callback, 2 s fallback)",
-      "cfg.pagesDark ? Color.rgb(0x17, 0x18, 0x1B)" in mt and "getWindow().setBackgroundDrawable" in mt and "web.setAlpha(0f);" in mt and "postVisualStateCallback" in mt and "web.postDelayed(reveal, 1500)" in mt)
+check("32: the matches page opens in its own ground (the soft dark #1E2126 or sand, as the home's look) in the view and the window, and is shown only once its first frame is painted (visual-state callback, 2 s fallback)",
+      "final boolean dark = cfg.pagesDark || !GlassSource.light(this);" in mt and "dark ? Color.rgb(0x1E, 0x21, 0x26)" in mt and "getWindow().setBackgroundDrawable" in mt and "web.setAlpha(0f);" in mt and "postVisualStateCallback" in mt and "web.postDelayed(reveal, 1500)" in mt)
 check("32: the screensaver's page is shown only once painted, on a dream window of its own ground", "if (hold) w.setAlpha(0f);" in sv and "postVisualStateCallback" in sv
       and "0xFF040E09" in text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/ScreenDream.java"))
 

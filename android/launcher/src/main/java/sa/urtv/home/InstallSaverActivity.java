@@ -69,7 +69,7 @@ public class InstallSaverActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         // 4.4 (the owner: «ONE BOX for everything»): the same box as the setup's (Box), in the 5 % safe area
-        // the theme family (docs/design/THEME.md): the look of now, light unless the person switched, as the setup's and the update's box
+        // the theme family (docs/design/THEME.md): the look of now, the soft dark unless the person switched, as the setup's and the update's box
         GlassStyle.Look look = GlassSource.look(this);
         Box box = Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), Theme.RADIUS_BOX_DP, look.line), look.text, look.sub, font("Thmanyah-Medium"), Dir.layout());
         box.page.setBackgroundColor((look.base & 0x00FFFFFF) | 0xF0000000);

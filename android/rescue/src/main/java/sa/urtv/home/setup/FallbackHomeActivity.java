@@ -60,7 +60,7 @@ public class FallbackHomeActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         GradientDrawable face = new GradientDrawable();
-        face.setColor(T.box);   // the theme family (docs/design/THEME.md): light, as every app by default; the rescue has no switch of its own
+        face.setColor(T.box);   // the theme family (docs/design/THEME.md): the soft dark, as every app by default; the rescue has no switch of its own
         face.setStroke(Math.max(1, dp(1)), T.line);
         face.setCornerRadius(dp(sa.urtv.home.Theme.RADIUS_BOX_DP));
         sa.urtv.home.Box page = sa.urtv.home.Box.make(this, face, T.text, T.sub, Typeface.DEFAULT_BOLD, View.LAYOUT_DIRECTION_RTL);

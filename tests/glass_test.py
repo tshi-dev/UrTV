@@ -68,7 +68,7 @@ for name in ("MainActivity.java", "SurahActivity.java", "PlayerActivity.java", "
           re.search(r"protected void onCreate\(Bundle state\) \{\n        setTheme\(Ui\.theme\(this\)\);", t) is not None and "Ui.glassPage(this, R.id.bg);" in t)
 ui = read(TIL / "Ui.java")
 check("«تلاوة وأذان»: «الشكل» and «الإضاءة» from GlassSource (glass when anything fails), not the TV's own night mode; the old photo layer is let go",
-      "look = sa.urtv.home.GlassSource.lookName(c); light = sa.urtv.home.GlassSource.light(c);" in ui and 'catch (RuntimeException e) { look = "glass"; light = true; }' in ui
+      "look = sa.urtv.home.GlassSource.lookName(c); light = sa.urtv.home.GlassSource.light(c);" in ui and 'catch (RuntimeException e) { look = "glass"; light = false; }' in ui
       and "UI_MODE_NIGHT" not in ui and "setImageDrawable(null)" in ui and not (lres_ := ROOT / "android/launcher/src/main/res/values-night").exists())
 lres = ROOT / "android/launcher/src/main/res"
 greens = [p.name for p in (lres / "drawable").glob("*.xml") if re.search(r"#(2E3F7A5C|1A123A28|4D9C9A5E|33467A52|733F7A5C|661A4630|8C2F6B4C|8C0F2D1F|26DCB86F|40DCB86F|00040E09|E6040E09)", read(p), re.I)]

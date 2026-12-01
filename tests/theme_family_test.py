@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The theme family (the owner, 1 Dec 2026; docs/design/THEME.md): every app and page is light by default, dark only when the person switches it,
-and the install, setup, update, add-on and rescue screens share one box (size, corners, colours). This holds the token set (Theme.java and THEME.md)
+"""The theme family (the owner, 1 Dec 2026; docs/design/THEME.md): every app and page is the same soft dark by default (slate, not black), light
+only when the person switches it, and the install, setup, update, add-on and rescue screens share one box (size, corners, colours). This holds the token set (Theme.java and THEME.md)
 to the home's own numbers (GlassStyle, Compact) and checks each default.   Run: python3 tests/theme_family_test.py"""
 import re, sys
 from pathlib import Path
@@ -36,18 +36,24 @@ def over(top, under):
 theme, glass, compact = text(HOME / "Theme.java"), text(HOME / "GlassStyle.java"), text(HOME / "Compact.java")
 doc = text(ROOT / "docs/design/THEME.md")
 
-# ---- the default: light, everywhere
+# ---- the default: the soft dark, everywhere; light only by the switch
 prefs, look, cfg = text(SAVER / "Prefs.java"), text(HOME / "Look.java"), text(HOME / "ConfigSnapshot.java")
-check("the token set says light is the default", "public static final boolean DEFAULT_LIGHT = true;" in theme)
-check("the screensaver keeps «الإضاءة» light unless the person chose another", 'sp.getString("appearance", "light")' in prefs and ': "light"; }' in prefs)
-check("the home: a setting it does not know (an older screensaver says nothing) is light", "return AUTO.equals(raw) || DARK.equals(raw) ? raw : LIGHT;" in look)
-check("the markets and matches pages follow the home's look by default (light), dark only with the switch",
+check("the token set says the soft dark is the default", "public static final boolean DEFAULT_LIGHT = false;" in theme)
+check("the screensaver keeps «الإضاءة» dark unless the person chose another", 'sp.getString("appearance", "dark")' in prefs and ': "dark"; }' in prefs)
+check("the home: a setting it does not know (an older screensaver says nothing) is dark", "return AUTO.equals(raw) || LIGHT.equals(raw) ? raw : DARK;" in look)
+mt = text(HOME / "MatchesActivity.java")
+check("the matches page follows the home's look: the soft dark unless the person switched to light (or «داكنة» always)",
+      "final boolean dark = cfg.pagesDark || !GlassSource.light(this);" in mt and '(dark ? "&pagedark=1" : "")' in mt)
+check("the markets and matches pages follow the home's look by default, dark always only with «صفحات الأسهم والمباريات داكنة»",
       'sp.getBoolean("pagesDark", false)' in prefs and "boolean pagesDark = false;" in cfg and '"1".equals(p.getString("pages_dark", "0"))' in cfg
       and 'if (pd >= 0) pagesDark = "1".equals(cur.getString(pd));' in cfg)
 til, styles = text(HOME / "tilawah/Ui.java"), text(ROOT / "android/launcher/src/main/res/values/styles.xml")
 app = styles[styles.index('<style name="App"'):styles.index("</style>", styles.index('<style name="App"'))]
-check("«تلاوة وأذان»: light when the look cannot be read, and its base theme is the light glass (no dark flash before the look)",
-      'catch (RuntimeException e) { look = "glass"; light = true; }' in til and '<item name="gBg">#ECEDEF</item>' in app and '<item name="gText">#14161A</item>' in app)
+check("«تلاوة وأذان»: dark when the look cannot be read, and its base theme is the soft dark glass",
+      'catch (RuntimeException e) { look = "glass"; light = false; }' in til and '<item name="gBg">#1E2126</item>' in app and '<item name="gText">#EEF0F2</item>' in app)
+dark = look_src = text(HOME / "GlassStyle.java")
+check("the soft dark: a slate page and veil (#1E2126, not black), soft white words (#EEF0F2, no glare), the same in both apps",
+      "Look DARK = new Look(false, 0xFF1E2126, 0x1E2126, 0.30f, 0xFFEEF0F2," in look_src and text(SAVER / "GlassStyle.java").count("Look DARK = new Look(false, 0xFF1E2126, 0x1E2126, 0.30f, 0xFFEEF0F2,") == 1)
 
 # ---- the colours: Theme's are GlassStyle's light and dark glass, the box the dialog glass over the page
 def look_ints(name):
@@ -98,8 +104,14 @@ check("the rescue app: Theme light (it has no switch), copied in with Box and Co
       "sa.urtv.home.Theme.of(sa.urtv.home.Theme.DEFAULT_LIGHT)" in src["RescueActivity"] and "'Theme.java'" in text(ROOT / "android/rescue/build.gradle"))
 
 # ---- the web pages: light whatever the phone is set to, dark only by the person's switch
-check("the phone page starts light and keeps the person's switch (urtvTheme)",
-      all('data-theme="light">' in text(PHONE / f) and "theme(localStorage.getItem('urtvTheme') || 'light')" in text(PHONE / f) for f in ("index.html", "index.en.html")))
+check("the phone page starts in the soft dark (#1e2126, #eef0f2) and keeps the person's switch (urtvTheme)",
+      all('data-theme="light">' not in text(PHONE / f) and "theme(localStorage.getItem('urtvTheme'))" in text(PHONE / f) and "--bg:#1e2126" in text(PHONE / f) for f in ("index.html", "index.en.html")))
+subs = [f for f in PHONE.glob("*.html") if not f.name.startswith("index")]
+check("the phone sub-pages: the soft dark at the root, light only with data-theme=\"light\"",
+      all(":root:not([data-theme=\"dark\"])" not in text(f) and "--bg:#1e2126" in text(f) and ':root[data-theme="light"]' in text(f) for f in subs), [f.name for f in subs])
+check("the party games' page and the share page: dark unless light is asked for",
+      all(':root:not([data-theme="light"]){--bg:#1E2126' in text(ROOT / f"assets/quiz/{n}.html") for n in ("game", "play"))
+      and ':root:not([data-theme="light"]) { --bg: #1e2126;' in text(ROOT / "docs/share/index.html"))
 os_follow = [str(p.relative_to(ROOT)) for p in list(PHONE.glob("*.html")) + [ROOT / "assets/quiz/game.html", ROOT / "assets/quiz/play.html", ROOT / "docs/share/index.html"]
              if "prefers-color-scheme" in text(p)]
 check("no page of ours follows the phone's own dark mode (the phone pages, the party games, the share page)", not os_follow, os_follow)

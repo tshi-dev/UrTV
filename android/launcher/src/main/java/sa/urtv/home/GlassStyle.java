@@ -51,9 +51,9 @@ public final class GlassStyle {
         }
     }
 
-    /** smoked glass: white text over a dark veil and dark panels; the focused tile is solid white */
-    public static final Look DARK = new Look(false, 0xFF17181B, 0x000000, 0.30f, 0xFFFFFFFF, 0xFFDADCE0, 0xFFFFFFFF, 0xFFFFC2B3,
-            0x6B14161A, 0x24FFFFFF, 0xB318191D, 0xF2FFFFFF, 0xFF14161A, 0xFF3A3E46, 0xCC14161A);
+    /** the soft dark, the default of every app (docs/design/THEME.md): slate glass, not black; soft white words over a slate veil; the focused tile is solid soft white */
+    public static final Look DARK = new Look(false, 0xFF1E2126, 0x1E2126, 0.30f, 0xFFEEF0F2, 0xFFC4C9D0, 0xFFEEF0F2, 0xFFFFC2B3,
+            0x8C2A2E35, 0x29FFFFFF, 0xD9262A30, 0xF2EEF0F2, 0xFF1E2126, 0xFF3A3E46, 0xCC1E2126);
 
     /** frosted white glass: dark ink over a white veil and white panels; the focused tile is solid ink */
     public static final Look LIGHT = new Look(true, 0xFFECEDEF, 0xF5F6F8, 0.40f, 0xFF14161A, 0xFF3A3E46, 0xFF14161A, 0xFF8E2A10,

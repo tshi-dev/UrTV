@@ -1374,9 +1374,9 @@ final class Prefs {
         setHomePanels(v);
     }
 
-    /** «المظهر» of the launcher's home screen: light (the default: docs/design/THEME.md, light everywhere unless the person switches), dark, or auto (light from sunrise until Maghrib). */
+    /** «المظهر» of the launcher's home screen: dark (the default: the soft dark of docs/design/THEME.md, every app the same unless the person switches), light, or auto (light from sunrise until Maghrib). */
     static final String[] APPEARANCES = {"dark", "light", "auto"};
-    String appearance() { String v = sp.getString("appearance", "light"); return java.util.Arrays.asList(APPEARANCES).contains(v) ? v : "light"; }
+    String appearance() { String v = sp.getString("appearance", "dark"); return java.util.Arrays.asList(APPEARANCES).contains(v) ? v : "dark"; }
     void setAppearance(String v) { if (java.util.Arrays.asList(APPEARANCES).contains(v)) sp.edit().putString("appearance", v).apply(); }
     static String appearanceLabel(String v) {
         return "light".equals(v) ? "فاتح" : "auto".equals(v) ? "تلقائي، فاتح من الشروق إلى المغرب، وداكن بعده" : "داكن";
@@ -1948,7 +1948,7 @@ final class Prefs {
     void setFavBar(String v) { v = favBarFix(v); if (java.util.Arrays.asList(FAV_BARS).contains(v)) sp.edit().putString("favBar", v).apply(); }
     /** the choice as the settings row says it */
     static String favBarLabel(String v) { return "all".equals(v) ? "كل المفضلة" : v; }
-    /** «صفحات الأسهم والمباريات داكنة»: the home's markets and matches pages in the dark look whatever the home's look (on), or in the home's look (off, the default: docs/design/THEME.md) */
+    /** «صفحات الأسهم والمباريات داكنة»: the home's markets and matches pages in the dark look whatever the home's look (on), or in the home's look (off, the default: the soft dark unless the person switched, docs/design/THEME.md) */
     boolean pagesDark() { return sp.getBoolean("pagesDark", false); }
     void setPagesDark(boolean v) { sp.edit().putBoolean("pagesDark", v).apply(); }
     boolean watchNext() { return sp.getBoolean("watchNext", true); }

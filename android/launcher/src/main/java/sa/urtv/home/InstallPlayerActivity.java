@@ -54,7 +54,7 @@ public class InstallPlayerActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         FrameLayout frame = new FrameLayout(this);
-        GlassStyle.Look look = GlassSource.look(this);   // the theme family (docs/design/THEME.md): light unless the person switched
+        GlassStyle.Look look = GlassSource.look(this);   // the theme family (docs/design/THEME.md): the soft dark unless the person switched
         frame.setBackgroundColor((look.base & 0x00FFFFFF) | 0xF0000000);
         line = new TextView(this);
         line.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);

@@ -20,8 +20,8 @@ prefs, provider, recv, settings = read(APP / "Prefs.java"), read(APP / "ConfigPr
 saver = read(ROOT / "optimize/saver.sh")
 
 # ---- the setting, end to end
-check("Prefs: dark, light or auto; light by default and for anything unknown (the theme family, docs/design/THEME.md)", 'static final String[] APPEARANCES = {"dark", "light", "auto"};' in prefs
-      and 'sp.getString("appearance", "light")' in prefs and ': "light"; }' in prefs)
+check("Prefs: dark, light or auto; dark by default and for anything unknown", 'static final String[] APPEARANCES = {"dark", "light", "auto"};' in prefs
+      and 'sp.getString("appearance", "dark")' in prefs and ': "dark"; }' in prefs)
 check("the provider gives it to the launcher as a column of its own", '"update_channel", "appearance"' in provider and "p.updateChannel(), p.appearance()" in provider)
 check("the receiver takes --es appearance dark|light|auto, refuses anything else, and show says it",
       'i.getStringExtra("appearance")' in recv and 'return "error: appearance is one of "' in recv and "p.setAppearance(appearance);" in recv
@@ -69,8 +69,8 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "Look.java"), str(HOME / "GlassStyle.java"), str(ROOT / "tests/LookRun.java")], check=True)
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.LookRun"], check=True, capture_output=True).stdout.decode().split("\n")
 modes = {l.split(" = ")[0][5:]: l.split(" = ")[1] for l in out if l.startswith("mode ")}
-check("a setting is auto, light or dark; anything else (an older screensaver, a typo) is light, the default (docs/design/THEME.md)",
-      modes == {"auto": "auto", "light": "light", "dark": "dark", "": "light", "night": "light", "null": "light"}, modes)
+check("a setting is auto, light or dark; anything else (an older screensaver, a typo) is dark",
+      modes == {"auto": "auto", "light": "light", "dark": "dark", "": "dark", "night": "dark", "null": "dark"}, modes)
 lit = {tuple(l[6:].split(" = ")[0].split(" ")): l.split(" = ")[1] == "1" for l in out if l.startswith("light ")}
 check("light is always light, dark always dark, whatever the sun and the hour",
       all(v for (m, _, _), v in lit.items() if m == "light") and not any(v for (m, _, _), v in lit.items() if m == "dark"))

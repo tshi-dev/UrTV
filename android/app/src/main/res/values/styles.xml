@@ -4,13 +4,13 @@
          look, frosted white glass with dark ink in the light one. SettingsActivity.Dlg picks the one of now and puts Thmanyah on their words. -->
     <style name="UrDialog" parent="android:Theme.Material.Dialog.Alert">
         <item name="android:windowBackground">@drawable/glass_dialog</item>
-        <item name="android:textColorPrimary">#FFFFFF</item>
-        <item name="android:textColorSecondary">#DADCE0</item>
+        <item name="android:textColorPrimary">#EEF0F2</item>
+        <item name="android:textColorSecondary">#C4C9D0</item>
         <item name="android:textColorAlertDialogListItem">@color/glass_item</item>
         <item name="android:backgroundDimAmount">0.4</item>   <!-- darker behind: white words only gain -->
-        <item name="android:colorAccent">#FFFFFF</item>
-        <item name="android:colorControlActivated">#FFFFFF</item>
-        <item name="android:colorControlNormal">#DADCE0</item>
+        <item name="android:colorAccent">#EEF0F2</item>
+        <item name="android:colorControlActivated">#EEF0F2</item>
+        <item name="android:colorControlNormal">#C4C9D0</item>
         <item name="android:listChoiceBackgroundIndicator">@drawable/glass_choice</item>
     </style>
     <style name="UrDialogLight" parent="android:Theme.Material.Light.Dialog.Alert">

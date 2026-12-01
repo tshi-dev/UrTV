@@ -50,8 +50,8 @@ final class ConfigSnapshot {
     String matchApp = "auto";   // 4.3 «تطبيق المباريات»: auto (UrTV Player when installed), none, or a package
     boolean pillHidden(String key) { return ("," + pillsHidden + ",").contains("," + key + ","); }
     String tweaks = "";   // «اللون والتحكم» (GlassStyle.setTweaks); an older screensaver says nothing: the look as it is
-    boolean pagesDark = false;   // «صفحات الأسهم والمباريات داكنة»: an older screensaver says nothing: off, the default (the pages in the home's look; docs/design/THEME.md)
-    /** «المظهر»: auto, light or dark (Look.mode); an older screensaver does not say: light, the default of every app (docs/design/THEME.md) */
+    boolean pagesDark = false;   // «صفحات الأسهم والمباريات داكنة»: an older screensaver says nothing: off, the default (the pages in the home's look, dark unless switched; docs/design/THEME.md)
+    /** «المظهر»: auto, light or dark (Look.mode); an older screensaver does not say: dark, the default of every app (docs/design/THEME.md) */
     private final String appearance;
     private final String look;   // «المظهر ← الشكل» (GlassStyle.look): an older screensaver says nothing: glass
     /** an old copy, handed out because a read failed: fine to show, never to be taken for an answer (see placeFragment) */

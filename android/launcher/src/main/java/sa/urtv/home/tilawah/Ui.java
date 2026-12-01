@@ -39,7 +39,7 @@ final class Ui {
         String look;
         boolean light;
         try { look = sa.urtv.home.GlassSource.lookName(c); light = sa.urtv.home.GlassSource.light(c); }
-        catch (RuntimeException e) { look = "glass"; light = true; }   // the default: light (docs/design/THEME.md)
+        catch (RuntimeException e) { look = "glass"; light = false; }   // the default: the soft dark (docs/design/THEME.md)
         switch (look) {
             case "graphite": return light ? sa.urtv.home.R.style.Tilawah_Graphite_Light : sa.urtv.home.R.style.Tilawah_Graphite_Dark;
             case "navy": return light ? sa.urtv.home.R.style.Tilawah_Navy_Light : sa.urtv.home.R.style.Tilawah_Navy_Dark;
