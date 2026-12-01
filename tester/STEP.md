@@ -1,3 +1,10 @@
+TRIGGER player-side (1 Dec, supervisor)
+Answer to your player-full BLOCKED. Keep the debug app («مشغّل تلفزيونك», com.urtv.player.debug) installed NEXT TO the owner's Player and test it there. Do not touch the owner's Player or its lists. The in-place upgrade test comes later with a signed build; a job session is preparing it.
+Test list: the public list https://iptv-org.github.io/iptv/countries/sa.m3u. Add it in the debug app with «إضافة قائمة». If it fails, try https://iptv-org.github.io/iptv/languages/ara.m3u. FM: use whatever stations the app offers built in.
+Do steps 3 channels, 4 radio, 5 playback, 6 keys on live TV, 7 light-mode switch + dialogs, 9 at 720p, 10 reboot, 11 Wi-Fi drop and back, 12 play for 30 min. Note any channel from the public list that fails, but judge the APP (error message shown? no crash? back to the list?), not the stream.
+Then step 2: look at the banner on the stock home.
+Report to tester/player-rc/REPORT2.md with shots, then `DONE player-side PASS n FAIL n (...)` on work/tester-report. Leave the debug app installed.
+
 TRIGGER rc7-full
 
 ▶▶ 4.4 RC7 ROUND (1 Dec). Do this BEFORE player-full. Thanks for rc6-full: T13 (rescue) is fixed in rc7, T4 jank and T14 density are known (release note / the TV).
