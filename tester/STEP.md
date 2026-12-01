@@ -1,3 +1,21 @@
+TRIGGER player-full
+
+▶▶ UrTV PLAYER RELEASE ROUND (1 Dec). QUEUED: start only AFTER `DONE rc5-full` AND the rc6 4.4 round (a TRIGGER rc6-full will be added); the 4.4 rounds come first. The owner wants the Player perfect: this round repeats until clean twice in a row. TV muted; restore his setup at the end (layout, idle, size, saver.sh show, his Player sources).
+Build: tshi-dev/UrTV-Player-new, GitHub Actions run 46596796604 (work/player-rc 46f1eb6f), artifact «urtv-player-debug». Note its versionCode. Back up the Player's settings first (its own export, or the source NAMES only; never URLs or logins in the report).
+1. Upgrade: install it OVER the Player that is on the TV now. Sources, favourites, settings kept; the new look shows. Then a FRESH install (uninstall, install, set up again from the backup): first-run screens in the soft dark.
+2. Icon and banner: the TV app list shows the new launcher icon and the «مشغّل تلفزيونك» banner (shot).
+3. Channels: the live list opens; 5 channels for 30 s each, video plays (screenshot + media_session); channel up/down, the info banner names the new channel, no frozen old picture.
+4. FM / radio channels (new seed): the radio list is there, 3 stations play sound (volume at 1, not muted for this step only, then mute again), stop/start works.
+5. Playback: a film or episode: start, pause/resume, seek ±, Back, resume from where it stopped; subtitles if offered.
+6. Remote keys: D-pad, OK, Back, Home, play/pause, number keys on live TV, long-press OK. Nothing stuck, focus always visible.
+7. Theme: soft dark (#1E2126 slate, not black) everywhere: home, lists, player panels, settings, every dialog; a clear focus ring. Switch to light in the Player's appearance: all readable; switch back.
+8. Phone page via the QR (owner's phone only if available, else note it): opens, matches the theme, does what it says.
+9. 720p: set the TV to 720p (or the Player's large text), home and settings fit, nothing cut, everything reachable. Put it back.
+10. Reboot: the Player opens, last channel resume works, no crash (`logcat -b crash -d | grep -i urtv`).
+11. Wi-Fi drop: during live play turn Wi-Fi off 60 s and back on: a clear message, then playback recovers by itself (or with one OK).
+12. 30 MINUTES continuous live play: no freeze, no drift, no crash; note memory (`dumpsys meminfo com.urtv.player | grep TOTAL`) at 0 and 30 min.
+Shots to tester/player-rc/ (clean: no IP, city, Wi-Fi name, serial, source URLs or logins). Report tester/player-rc/REPORT.md: a table step | PASS/FAIL | note, then each FAIL with steps to repeat. Then `DONE player-full PASS|FAIL <n>`.
+
 TRIGGER rc5-full
 
 ▶▶ 4.4 RC5 FULL ROUND (1 Dec). The main test before Wednesday. You may do anything with the owner's TV; restore his setup at the end (layout, idle, size, saver.sh show). TV muted.
