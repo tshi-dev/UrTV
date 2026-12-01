@@ -20,6 +20,15 @@ Walk this D-pad map (RTL: Right = toward the start). Mark each line PASS/FAIL wi
 Plus: light mode once, 720p once, a reboot resume, and 15 minutes of live play (PSS samples).
 Report tester/player-rc/REPORT4.md, then `DONE player-rc2 PASS n FAIL n (...)`.
 
+TRIGGER adhan-youtube (2 Dec, supervisor). Run it right AFTER player-rc2.
+apk-next moved to the adhan-focus fix (3.730). Install it with install.sh as usual. Then tester/RELEASE-SMOKE.md S-63:
+1. Play a Quran video on YouTube with the sound on, at a LOW volume (~10).
+2. `optimize/music.sh adhan now`.
+3. YouTube must pause during the adhan, and play again BY ITSELF within 3 s of the adhan ending. Measure it.
+4. Start a surah in «تلاوة وأذان», trigger the adhan: the surah comes back after it, as before.
+5. `dumpsys audio | grep -i focus`: nothing held by sa.urtv.home after the adhan.
+Report tester/adhan/REPORT.md, then `DONE adhan-youtube PASS n FAIL n`. Mute the TV again after.
+
 TRIGGER doctor-1010 (1 Dec, supervisor, owner said go). Do it NEXT, before player-upgrade and hdmi-preview.
 Doctor build 1.0.0.1009 on the doctor-beta channel = the 1010 feature set (after-restart check, install card, setup-wizard tip, data fallbacks, perf block, K1 noise fix). https://github.com/tshi-dev/urtv-doctor/releases/download/doctor-beta/urtv-doctor.apk
 1. Install it over the current Doctor (`adb install -r`). versionCode must be 1009.
