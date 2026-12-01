@@ -16,6 +16,15 @@ public final class ExtrasWords {
     public static final String PERMISSION = "sa.urtv.permission.EXTRAS";
     /** the release file (the same release as the home and the screensaver) */
     public static final String URL = "https://github.com/tshi-dev/UrTV/releases/download/apk-latest/urtv-extras.apk";
+    /**
+     * R-562 (report 837, a beta TV): where the home's «ثبّت الإضافة» looks for the file, in order. apk-latest held no urtv-extras.apk (a 404), so the button
+     * said «ما قدرنا ننزّلها» every time; then the beta release, then apk-next (the setup's own fallback). Every file is still checked: our package, our key.
+     */
+    public static final String[] URLS = {
+        URL,
+        "https://github.com/tshi-dev/UrTV/releases/download/apk-beta/urtv-extras.apk",
+        "https://github.com/tshi-dev/UrTV/releases/download/apk-next/urtv-extras.apk",
+    };
 
     // the add-on's calls (the home asks)
     public static final String STATUS = "status", TYPE = "type", PRESS = "press", SLEEP = "sleep", GO_HOME = "go_home", WATCH = "watch";

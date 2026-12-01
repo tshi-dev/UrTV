@@ -724,7 +724,13 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 لإطفاء الشاشة: «إضافات تلفزيونك»	To turn the screen off: “UrTV Extras”
 ليس الآن	Not now
 ما قدرنا نثبّتها. جرّب مرة ثانية	We could not install it. Try again
-ما قدرنا ننزّلها. جرّب مرة ثانية	We could not download it. Try again
+ما قدرنا ننزّلها: تأكد أن التلفزيون متصل بالإنترنت وجرّب مرة ثانية	We could not download it: check that the TV is online and try again
+انلغى التثبيت. اضغط «جرّب مرة ثانية» واختر «تثبيت»	The install was cancelled. Press “Try again” and choose “Install”
+التلفزيون منع التثبيت: اسمح لـ UrTV بتثبيت التطبيقات (مصادر غير معروفة) في إعدادات التلفزيون، ولو سأل Play Protect اختر «تثبيت على أي حال»	The TV blocked the install: let UrTV install apps (unknown sources) in the TV's settings, and if Play Protect asks, choose “Install anyway”
+مساحة التلفزيون ما تكفي: احذف تطبيقاً لا تستخدمه وجرّب مرة ثانية	The TV is out of space: remove an app you do not use and try again
+على التلفزيون نسخة ثانية منها بتوقيع غير توقيعنا، فما ثبّتنا فوقها	The TV has another copy of it signed by someone else, so we did not install over it
+هذا التطبيق ما يناسب نظام هذا التلفزيون	This app does not fit this TV's system
+الملف وصل ناقصاً. جرّب مرة ثانية	The file arrived incomplete. Try again
 هذه الميزة	This feature
 وافق على التثبيت في الشاشة التي ظهرت، ولو قال Play Protect شيئاً اضغط «تثبيت على أي حال»	Accept the install on the screen that came up; if Play Protect says something, press “Install anyway”
 ١. زر الرئيسية يرجّعك لتلفزيونك لو فتح التلفزيون شاشته الأصلية (أجهزة Google TV).	1. The Home button brings you back to UrTV if the TV opens its own home (Google TV sets).

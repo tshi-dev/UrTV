@@ -14,6 +14,7 @@ import java.nio.file.Paths;
  *   layout     W H DENSITY N               -> "cols rows tileW tileH panelW panelH compact tiny" of the panel's tiles on that screen
  *   mirror     PKG,PKG,...                 -> the mirroring app «انعكاس الشاشة» opens when the TV can open those packages, or "none"
  *   bluetooth  ACTION,ACTION,...           -> the action «البلوتوث» opens when the TV can open those actions, or "none"
+ *   bluetoothtries ACTION,ACTION,...       -> R-563: what OK on «البلوتوث» tries, in order, joined with ">" (the TV's settings last)
  */
 public final class ControlTextRun {
     public static void main(String[] args) throws IOException {
@@ -55,6 +56,11 @@ public final class ControlTextRun {
                     final java.util.Set<String> has = new java.util.HashSet<>(java.util.Arrays.asList(f[1].split(",")));
                     String a = ControlText.bluetoothAction(has::contains);
                     out.append(a == null ? "none" : a);
+                    break;
+                }
+                case "bluetoothtries": {
+                    final java.util.Set<String> has = new java.util.HashSet<>(java.util.Arrays.asList(f[1].split(",")));
+                    out.append(String.join(">", ControlText.bluetoothTries(has::contains)));
                     break;
                 }
                 case "apps": {

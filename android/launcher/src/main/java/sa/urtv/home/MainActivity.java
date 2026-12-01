@@ -1586,6 +1586,7 @@ public class MainActivity extends Activity {
     private ControlCenter.Host controlHost() {
         return new ControlCenter.Host() {
             @Override public void launchGuarded(int path, Intent i, String name) { MainActivity.this.launchGuarded(path, i, name); }
+            @Override public void launchFirstGuarded(int path, java.util.List<Intent> tries, String name) { MainActivity.this.launchFirstGuarded(path, tries, name); }
             @Override public void openSaver() { guarded(ParentalPolicy.PILL_SAVER, SAVER_PKG, "شاشة التوقف", MainActivity.this::startSaver); }   // OK starts it, as optimize/start-saver.sh --preview does
             @Override public void openSaverSettings() { guarded(ParentalPolicy.PILL_SAVER_SETTINGS, SAVER_PKG, "شاشة التوقف", () -> openPackage(SAVER_PKG)); }   // a long OK: its settings
             @Override public void openOurSettings() { MainActivity.this.openOurSettings(false); }
@@ -5459,6 +5460,15 @@ public class MainActivity extends Activity {
     /** An intent behind a pill or the menu: locked by the pill's own name, or by the app it opens. */
     private void launchGuarded(int path, Intent i, String name) {
         guarded(path, packageOf(i), name, () -> launch(i));
+    }
+
+    /**
+     * R-563 (report 837): the first of these that starts. launch() swallows a refusal (an activity that resolves but is not exported, or has no
+     * CATEGORY_DEFAULT: ActivityNotFoundException / SecurityException), so the tile did nothing; now the next one is tried. Locked as launchGuarded locks the first.
+     */
+    private void launchFirstGuarded(int path, java.util.List<Intent> tries, String name) {
+        if (tries == null || tries.isEmpty()) return;
+        guarded(path, packageOf(tries.get(0)), name, () -> { for (Intent i : tries) if (launch(i)) return; });
     }
 
     private String packageOf(Intent i) {

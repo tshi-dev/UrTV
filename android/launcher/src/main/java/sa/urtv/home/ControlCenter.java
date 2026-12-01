@@ -50,6 +50,8 @@ final class ControlCenter {
     /** What the panel asks of the home screen: its locks, its fonts, and the two popups it already has. */
     interface Host {
         void launchGuarded(int path, Intent i, String name);
+        /** R-563: the first of these that starts (one that throws: the next), locked as launchGuarded locks the first */
+        void launchFirstGuarded(int path, java.util.List<Intent> tries, String name);
         void openSaver();           // the screensaver pill's OK, locked by «@saver»
         void openSaverSettings();   // its long OK
         void openGames();           // 4.3.1 «الألعاب»: the games list of the screensaver app
@@ -196,9 +198,9 @@ final class ControlCenter {
         Item net = tile("net", S.t("الشبكة"), networkLine(), R.drawable.ic_wifi, () -> { dismiss(); host.launchGuarded(ParentalPolicy.PILL_WIFI, new Intent(Settings.ACTION_WIFI_SETTINGS), "واي فاي"); });
         // «البلوتوث»: the TV's remotes-and-accessories screen, only when an action for it resolves; locked as the TV's settings are
         final Intent bluetooth = bluetoothIntent();
-        if (bluetooth != null)
+        if (bluetooth != null)   // R-563: OK tries each Bluetooth screen that resolves, then the TV's settings: one that refuses to start is not the end
             tile("bluetooth", ControlText.BLUETOOTH, ControlText.BLUETOOTH_HINT, R.drawable.ic_bluetooth,
-                    () -> { dismiss(); host.launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, bluetooth, ControlText.BLUETOOTH); });
+                    () -> { dismiss(); host.launchFirstGuarded(ParentalPolicy.PILL_TV_SETTINGS, bluetoothTries(), ControlText.BLUETOOTH); });
         tile("sound", S.t("مخرج الصوت"), outputLine(), R.drawable.ic_sound, () -> {
             dismiss();
             try {
@@ -949,6 +951,16 @@ final class ControlCenter {
             try { return pm.resolveActivity(new Intent(a), 0) != null; } catch (RuntimeException e) { return false; }
         });
         return action == null ? null : new Intent(action);
+    }
+
+    /** R-563: the tile's tries (ControlText.bluetoothTries): each Bluetooth action that resolves, then the TV's settings */
+    private java.util.List<Intent> bluetoothTries() {
+        android.content.pm.PackageManager pm = act.getPackageManager();
+        java.util.List<Intent> out = new java.util.ArrayList<>();
+        for (String a : ControlText.bluetoothTries(x -> {
+            try { return pm.resolveActivity(new Intent(x), 0) != null; } catch (RuntimeException e) { return false; }
+        })) out.add(new Intent(a));
+        return out;
     }
 
     /** the first apps screen this TV can open (ControlText.appsAction), or null when none resolves */
