@@ -71,9 +71,9 @@ for (const file of ['tv.html', 'tv-en.html']) {
   check(`${file} strip: beside it a verse takes the two slots left (the whole strip used, each card its content's size)`, two.cards.length === 2
     && Math.abs((two.cards[1][2] - two.cards[1][0]) - (2 * slot + 28)) <= 2, JSON.stringify(two.cards));
   check(`${file} strip: both cards hug their words (top and bottom within 4 px)`, two.pads && two.pads.every(p => p && Math.abs(p[1] - p[0]) <= 4), JSON.stringify(two.pads));
-  const low = await page(file, 1250, 120, `home_panel=stocks,verse&row=1&stocks=2222&${LIGHT}`);
+  const low = await page(file, 1250, 140, `home_panel=stocks,verse&row=1&stocks=2222&${LIGHT}`);
   check(`${file} strip too low for the verse: the verse is left out whole, never cut through the shelf; the stocks card stays`, low.cards.length === 1
-    && low.cards[0][3] <= 120 && low.cards[0][1] >= 0, JSON.stringify(low.cards));
+    && low.cards[0][3] <= 140 && low.cards[0][1] >= 0, JSON.stringify(low.cards));
   // the focus: a ring inside the edge, the same corners, no growth
   const foc = await page(file, 1250, 208, `home_panel=stocks&row=1&live=1&stocks=2222&${LIGHT}`, 'stocks');
   check(`${file} strip: the focused card keeps its corners and its box (no scale out of its place)`, foc.lf[0] && foc.radius[0] === strip.radius[0]
