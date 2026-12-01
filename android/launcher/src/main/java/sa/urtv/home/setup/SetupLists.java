@@ -182,4 +182,9 @@ final class SetupLists {
         "com.google.android.leanbacklauncher.recommendations",
     };
 
+    /** TVs that keep their own home, device@sdk@start of the build id (optimize/lists/home-keep.txt, HomeKeep) */
+    static final String[] HOME_KEEP = {
+        "tcl_eu@26@OTT1",
+    };
+
 }

@@ -1,0 +1,58 @@
+"""R-549: optimize/diag-remote.sh (the TCL Percee remote) against a made-up TV. It must only read, except the Home: UrTV, then the TV's own home,
+then back to whoever had Home at the start; nothing turned on or off, nothing installed or removed; one folder; the digest into a problem report
+that is only previewed (never sent by the script). No TV needed.
+
+    python3 tests/diag_remote_test.py
+"""
+import os, re, subprocess, sys, tempfile
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+bad = []
+def check(name, ok, detail=""):
+    print(("PASS " if ok else "FAIL ") + name + ("" if ok else f"  -> {str(detail)[:1500]}"))
+    if not ok:
+        bad.append(name)
+
+d = Path(tempfile.mkdtemp())
+log, state = d / "log", d / "home"
+state.write_text("com.tcl.home/.Home\n")
+fake = d / "fakepy"
+fake.write_text(f"""#!/usr/bin/env bash
+if [ "$2" = optimize/share.py ]; then shift 2; printf 'SHARE %s\\n' "$*" >> "{log}"; echo "NOT sent."; exit 0; fi
+if [ "$3" = --batch ]; then while read -r l; do echo "$l" >> "{log}"; case "$l" in "cmd package set-home-activity"*) echo "${{l##* }}" > "{state}" ;; esac; done; exit 0; fi
+if [ "$3" = --pull ]; then echo "PULL $4" >> "{log}"; exit 1; fi
+c="$3"; echo "$c" >> "{log}"
+case "$c" in
+  "getprop ro.build.version.sdk") echo 26 ;;
+  "getprop ro.product.device") echo tcl_eu ;;
+  "getprop ro.build.id") echo OTT1.180130.001 ;;
+  getprop*) echo X ;;
+  "cmd package resolve-activity"*) cat "{state}" ;;
+  "cmd package query-activities"*) printf 'Activity #0:\\n    com.tcl.home/.Home\\nActivity #1:\\n    sa.urtv.home/.MainActivity\\n' ;;
+  "pidof sa.urtv.home") echo 1234 ;;
+  "cat /data/local/tmp/urtv-ge.txt"*) printf 'add device 1: /dev/input/event0\\n  name:     "RC"\\n[ 1.0] /dev/input/event0: EV_KEY KEY_DOWN DOWN\\n' ;;
+  "ps -A") echo "u0_a1 1 1 com.tcl.keyservice" ;;
+esac
+""")
+fake.chmod(0o755)
+env = dict(os.environ, PY=str(fake), URTV_RUN_DIR=str(d / "run"), URTV_DIAG_WAIT="0")
+r = subprocess.run(["bash", "optimize/diag-remote.sh", "--owner", "الريموت يوقف"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)
+out = r.stdout + r.stderr
+check("it runs to the end", r.returncode == 0 and "optimize/share.sh --send" in out, out)
+sent = log.read_text().splitlines() if log.exists() else []
+changes = [c for c in sent if re.match(r"(pm (disable|enable|uninstall|install|clear|hide|unhide|grant|revoke)|settings put|settings delete|cmd role remove|rm -rf|reboot|svc |wm |setprop)", c)]
+check("nothing is turned on or off, installed, removed or set (only the Home)", not changes, changes)
+homes = [c.split()[-1] for c in sent if c.startswith("cmd package set-home-activity")]
+check("Home: UrTV, then the TV's own home, then back to the one at the start", homes == ["sa.urtv.home/.MainActivity", "com.tcl.home/.Home", "com.tcl.home/.Home"], homes)
+check("UrTV is opened from its tile while the TV's own home is the Home (phase T)", "am start -n sa.urtv.home/.HomeTile" in sent, sent)
+check("the remote's keys are read (getevent) and the home's threads asked for (kill -3)", any(c.startswith("getevent -lt") for c in sent) and "kill -3 1234" in sent, sent)
+shares = [c for c in sent if c.startswith("SHARE")]
+check("the digest goes to ONE problem report, previewed only, with the person's words", len(shares) == 1 and shares[0].startswith("SHARE --preview --problem --owner الريموت يوقف diag-remote (R-549): ")
+      and "--send" not in shares[0], shares)
+folders = list((d / "run").glob("diag-remote-*"))
+check("one folder, with each phase and the digest", len(folders) == 1 and all((folders[0] / p / "input.txt").exists() for p in ("U", "S", "T")) and (folders[0] / "digest.txt").exists(), folders)
+dig = (folders[0] / "digest.txt").read_text() if folders else ""
+check("the digest counts the remote's presses the kernel saw", "remote key presses the kernel saw" in dig and "KEY_DOWN×1" in dig, dig)
+src = (ROOT / "optimize/diag-remote.sh").read_text(encoding="utf-8")
+check("no address, serial or Wi-Fi name is asked for", not re.search(r"getprop (ro\.serialno|ro\.boot\.serialno)|ip addr|ifconfig|dumpsys wifi", src))
+sys.exit(1 if bad else 0)

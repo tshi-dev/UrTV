@@ -21,6 +21,7 @@ public class SetupEngineRun {
         String stockPkg = "com.google.android.apps.tv.launcherx";
         String webview = "Current WebView package (name, version): (com.google.android.webview, 120.0.6099.144)";
         String sdk = "34";
+        String device = "testdevice", buildId = "TEST.1234";   // R-549: home-keep.txt matches these
         boolean silent, dashFailsMarker, wizardAnswersHome, wizardOwnsWifi, castInWizard, nokia, refuseSwitch, noRoleManager, emptyResolve;
         boolean roleRejected, homeRejected, ignoreRoleBack, appopRefused;
         String exactAlarm = "default";
@@ -94,7 +95,8 @@ public class SetupEngineRun {
             if (c.startsWith("dumpsys activity settings")) return "";
             if (c.startsWith("getprop ro.product.model")) return "Test TV\n";
             if (c.startsWith("getprop ro.product.manufacturer") || c.startsWith("getprop ro.product.brand")) return maker + "\n";
-            if (c.startsWith("getprop ro.product.device")) return "testdevice\n";
+            if (c.startsWith("getprop ro.product.device")) return device + "\n";
+            if (c.startsWith("getprop ro.build.id")) return buildId + "\n";
             if (c.startsWith("getprop ro.build.version.release")) return "14\n";
             if (c.startsWith("getprop ro.build.type")) return "user\n";
             if (c.startsWith("getprop persist.adb.tcp.port")) return adbPort + "\n";
@@ -179,7 +181,10 @@ public class SetupEngineRun {
                 roleHolder = who;
                 return "";
             }
-            if (c.startsWith("cmd package set-home-activity")) return "";
+            if (c.startsWith("cmd package set-home-activity")) {   // Android 9 and older have no role: the home activity is who answers Home (R-549's give-back)
+                if (Integer.parseInt(sdk) < 29) { String comp = c.substring(c.lastIndexOf(' ') + 1).replace("'", ""); roleHolder = comp.substring(0, comp.indexOf('/')); }
+                return "";
+            }
             if (c.startsWith("cmd package resolve-activity")) return home() + "\n";
             if (c.startsWith("cmd package query-activities")) return "2 activities found:\n  Activity #0:\n    priority=0\n    " + stockPkg + "/.home.HomeActivity\n"
                 + (wizardAnswersHome ? "  Activity #1:\n    com.google.android.tungsten.setupwraith/.RecoveryActivity\n" : "") + otherHomes
@@ -509,6 +514,22 @@ public class SetupEngineRun {
         // 4.3.3 (A17): the wizard owns the saved Wi-Fi: nothing says so on the start screen, and «تخلّص من واجهة المصنع» is offered (the wizard is never turned off)
         FakeTv s7 = factoryTv(); s7.wizardAnswersHome = true; s7.wizardOwnsWifi = true; SetupEngine se7 = engine(s7, factoryMem(), new Dead(), new ArrayList<>());
         SetupEngine.FactoryOffer fo7 = se7.factoryOffer();
+        // R-549: a TCL Percee OTT box (home-keep.txt): the switch is never made; where ours holds Home already, the stock home gets it back; another device on 8.0 is switched
+        boolean keptStock = SetupEngine.KEEP_STOCK_ON; SetupEngine.KEEP_STOCK_ON = true;   // the switch every build makes
+        FakeTv pk = tv(); pk.sdk = "26"; pk.device = "tcl_eu"; pk.buildId = "OTT1.180130.001"; Dead pd = new Dead();
+        SetupEngine.Result pr = engine(pk, new Mem(), pd, new ArrayList<>()).home();
+        line("PK " + pr.status + " " + pr.message.equals(HomeKeep.LINE) + " home=" + pk.home() + " armed=" + pd.armed + " off=" + pk.off.contains("com.google.android.apps.tv.launcherx"));
+        FakeTv pb = tv(); pb.sdk = "26"; pb.device = "tcl_eu"; pb.buildId = "OTT1.180130.001"; pb.roleHolder = "sa.urtv.home";
+        SetupEngine.Result pbr = engine(pb, new Mem(), new Dead(), new ArrayList<>()).home();
+        line("PB " + pbr.status + " home=" + pb.home());
+        FakeTv po = tv(); po.sdk = "26"; po.device = "other_eu"; po.buildId = "OTT1.180130.001";
+        SetupEngine.Result por = engine(po, new Mem(), new Dead(), new ArrayList<>()).home();
+        line("PO " + por.status + " home=" + po.home());
+        SetupEngine.KEEP_STOCK_ON = keptStock;
+        String[] hk = {"tcl_eu@26@OTT1", "bad", "@26@X", "x@26@"};
+        line("PR " + HomeKeep.listed(hk, "tcl_eu", 26, "OTT1.180130.001") + " " + HomeKeep.listed(hk, "tcl_eu", 28, "OTT1.180130.001") + " " + HomeKeep.listed(hk, "tcl_eu", 26, "PPR1.1")
+            + " " + HomeKeep.listed(hk, "tcl_eu2", 26, "OTT1.1") + " " + HomeKeep.listed(hk, "", 26, "X") + " " + HomeKeep.listed(hk, "x", 26, "") + " " + HomeKeep.listed(null, "tcl_eu", 26, "OTT1")
+            + " " + HomeKeep.listed(SetupLists.HOME_KEEP, " tcl_eu ", 26, "OTT1.180130.001 "));
         line("S7 owns=" + se7.wizardOwnsWifi() + " refusal=" + (fo7.refusal == null ? "none" : "yes") + " wizardInPlan=" + fo7.packages.contains(WR) + " wizardOff=" + s7.off.contains(WR));
     }
 }

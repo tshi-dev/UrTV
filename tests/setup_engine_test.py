@@ -203,4 +203,14 @@ check("the switch's code: KEEP_STOCK_ON leaves the wizard, the stock home and th
       and "Result factoryOff() throws IOException" in src)
 check("the migration runs at a start of the home when nothing is being recovered, behind the files' own check, on a background thread, and tells the person with a toast",
       "if (!SetupRecovery.pending(app)) { migrate(app); return; }" in hook and "StockMigration.due(" in hook and 'new Thread(' in hook and "Toast.makeText(app, StockMigration.NOTICE" in hook)
+# R-549: the TCL Percee OTT box keeps its own home (optimize/lists/home-keep.txt)
+check("PK (R-549): a TV of home-keep.txt (tcl_eu, Android 8.0, OTT1 firmware) is never switched: skipped with the one line, the stock home stays Home, no safety switch, nothing off",
+      got.get("PK") == "PK SKIPPED true home=com.google.android.apps.tv.launcherx/.home.HomeActivity armed=0 off=false", got.get("PK"))
+check("PB (R-549): on such a TV where ours already holds Home, the stock home gets Home back (the remote comes back), and the step is skipped",
+      got.get("PB") == "PB SKIPPED home=com.google.android.apps.tv.launcherx/.home.HomeActivity", got.get("PB"))
+check("PO (R-549): another device on the same Android 8.0 and firmware prefix is switched as before",
+      (got.get("PO") or "").startswith("PO DONE home=sa.urtv.home/"), got.get("PO"))
+check("PR (R-549): the rule matches the device, the SDK and the build id's start, all three; malformed entries and blanks never match; the shipped list has the Percee",
+      got.get("PR") == "PR true false false false false false false true", got.get("PR"))
+
 sys.exit(1 if failed else 0)
