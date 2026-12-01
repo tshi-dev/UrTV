@@ -13,3 +13,4 @@ table-recheck
 rc5-full
 rc6-full
 rc7-full
+player-full
