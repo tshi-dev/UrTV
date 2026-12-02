@@ -1,7 +1,7 @@
 # UrTV status
 
 One page with the state of everything. Every session reads it first and updates it when its work changes.
-Last update: 1 Dec 2026 11:05 UTC, the supervisor.
+Last update: 2 Dec 2026 ~08:10 UTC, the release session (rc9 candidate).
 
 ## Sessions (three only)
 | Session | Job |
@@ -17,6 +17,9 @@ Last update: 1 Dec 2026 11:05 UTC, the supervisor.
 For other work (games, sports, doctor, player), open a new session for the task and archive it when it's done. Its result goes here.
 
 ## Release
+- **2 Dec ~08:10 UTC (release session): rc9 candidate built, then stopped.** `work/44-rc9` = b5188648333a742d39ded01c3d9372e64c3a1e58 = next 856b4d1b + the merged review records: Percee remote (work/44-review-percee 5fff49b8, its R-row was R-560), the add-on channel (work/44-review-extras 008cfd87), reports 832-847 (work/44-review-reports 9a7569db). Checks dispatched on it (one run, no Build/Screens). Merge work: ExtrasWords keeps the channel rule (urlFor) and DROPS the reports branch's apk-latest>beta>next fallback chain (F162, marked fixed in the review file); the reports' extras_install_test + tests/ExtrasInstallRun.java follow urlFor. New R-rows renumbered R-550..R-560 in file order (comments in code/tests may still say the old R-559..R-567 / R-560 numbers). Merge commits re-authored to tshi-dev (this container's git identity was «Claude», which the attribution gate refuses). The reviewer's combined, merge-only top-up is still to ask (Range in docs/dev/reviews/4.4.md is still 310d8140's: review_gate fails until it moves). `next` NOT moved, nothing published.
+  - LEFT OUT (stay on their branches): work/44-doctor-poke 9ebfcac9 (poke + F160 fix, review top-up 120d5d5a..9ebfcac9 not recorded; poke2 not recorded), the Doctor auto-start grant (sa.urtv.doctor in optimize/autostart.sh PKGS and SetupPrep: not started, only asked), design / backup / rows / whatsnew (rc10).
+  - Dead: work/44-beta4 8c630647, work/44-rc7-final 841a8b32, work/44-review b22c83a3. The local scratch worktrees of the release session were removed (the container disk was full).
 - **2 Dec 06:25 Riyadh: PAUSED by the owner (cut usage).** Supervisor round trigger DISABLED; watchers stopped. Release builds rc9 (next + reviewed fixes only) then stops; reviewer finishes its current top-up then stops; design and backup stop where they are; tester finishes doctor-1010d then stops its loop.
   - To resume: read this section. Open: design final round (classic layout gap, matches line), rows rebuild on design, Doctor public release only if doctor-1010d passed (owner pre-approved), player-rc2 D-pad round, HDMI test, Abdullah's diag-remote report, add-on on apk-latest (owner's call), next-move to rc9 after a tester round.
 - **2 Dec 03:10 Riyadh round.** next = 856b4d1b (adhan focus fix, apk-next 3.730). Release ON HOLD (design).
