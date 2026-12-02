@@ -76,6 +76,7 @@ public final class PairCommandShapes {
         "echo '== screensaver'; settings get secure screensaver_components; settings get secure screensaver_enabled; settings get system screen_off_timeout",
         "echo '== tweaks'; for k in window_animation_scale transition_animation_scale animator_duration_scale cached_apps_freezer; do echo \"$k=$(settings get global $k)\"; done; echo \"max_cached_processes=$(device_config get activity_manager max_cached_processes)\"",
         "getprop P",
+        "getprop P; echo '|'; getprop P; echo '|'; getprop P",
         "getprop P; getprop P; dumpsys package P N> /dev/null | grep -m N P",
         "getprop P; getprop P; pm list packages P.",
         "getprop P; grep -h -s -E '^(persist|service)\\.adb\\.tcp\\.port=N$' /system/P /vendor/P /product/P /odm/P N> /dev/null",

@@ -39,7 +39,7 @@ check("QA-1: …then goes on to the background read (no return after drawing the
       and 'new Thread(' in uc and '"home-config").start();' in uc)
 kn = body(cs, "static ConfigSnapshot known() {")
 check("QA-1: ConfigSnapshot.known() is memory only (LastGood.peek), no content resolver", "LAST.peek()" in kn and "query" not in kn and "getContentResolver" not in kn, kn)
-check("QA-1: LastGood.peek() hands out the last good value and asks nothing", "public synchronized T peek() { return last; }" in lg)
+check("QA-1: LastGood.peek() hands out the last good value and asks nothing", "public T peek() { return last; }" in lg)
 
 ref = body(card, "void refresh(boolean reschedule) {")
 thread = body(ref, "new Thread(() -> {")

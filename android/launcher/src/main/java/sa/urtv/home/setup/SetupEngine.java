@@ -369,6 +369,15 @@ final class SetupEngine {
         if (j != null && j.contains("  \"step\": \"")) store.put("home-switch.json", j.replaceAll("(?m)^  \"step\": \"[^\"]*\"", "  \"step\": \"" + step + "\""));
     }
 
+    /** R-560: this TV is in optimize/lists/home-keep.txt (device, SDK and the start of the build id, as the TV says them) */
+    boolean keepsOwnHome() throws IOException {
+        String[] p = (text("getprop ro.product.device; echo '|'; getprop ro.build.version.sdk; echo '|'; getprop ro.build.id") + "\n").split("\\|", -1);
+        if (p.length < 3) return false;
+        String n = p[1].replaceAll("[^0-9]", "");
+        if (n.isEmpty() || n.length() > 4) return false;
+        return HomeKeep.listed(SetupLists.HOME_KEEP, p[0].trim(), Integer.parseInt(n), p[2].trim());
+    }
+
     private void journalState(String state) throws IOException {
         String j = store.get("home-switch.json");
         if (j != null) store.put("home-switch.json", j.replaceAll("(?m)^  \"state\": \".*\",", "  \"state\": \"" + state + "\","));
@@ -554,6 +563,15 @@ final class SetupEngine {
         if (stock == null) return skipped("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فتركناها كما هي (ما غيّرنا شيئاً). تلفزيونك يشتغل كتطبيق.");
         String stockPkg = stock.substring(0, stock.indexOf('/'));
         String res = resolveHome();
+        if (keepsOwnHome()) {   // R-560: a TV of home-keep.txt (the TCL Percee OTT box) never gets the switch; if ours holds Home already, the stock home gets it back
+            if (res.startsWith(SELF + "/")) {
+                if (sdk >= 29) sh.run("cmd role add-role-holder --user 0 android.app.role.HOME " + stockPkg);
+                sh.run("cmd package set-home-activity --user 0 " + q(stock));
+                sh.run("input keyevent KEYCODE_HOME");
+                journalState("restored");
+            }
+            return skipped(HomeKeep.LINE);
+        }
         if (res.startsWith(SELF + "/") && !"switching".equals(journal("state"))) return done("تلفزيونك هو الشاشة الرئيسية أصلاً.");
         boolean wizardListed = false, safeOrder = false;
         String wifiBefore = null, asked = store.get(WIFI_ASK);

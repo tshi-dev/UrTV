@@ -902,6 +902,31 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
     already=yes
     echo "Home is already the new launcher: nothing to switch, so no safety switch is started."
   fi
+  # R-560: a TV of optimize/lists/home-keep.txt (the TCL «Percee TV» OTT box on Android 8.0: its remote stops answering while another app is the
+  # default Home) keeps its own home: the switch is never made, and where ours already holds Home the stock home gets it back (nothing is turned
+  # on or off). The same list and rule as the setup on the TV (SetupEngine.keepsOwnHome, HomeKeep).
+  home_keep=no
+  keep_props=$("$PY" -I optimize/tv.py "getprop ro.product.device; echo '|'; getprop ro.build.version.sdk; echo '|'; getprop ro.build.id" 2> /dev/null | tr -d '\r\n') || keep_props=""
+  if [ -n "$keep_props" ] && [ -f optimize/lists/home-keep.txt ]; then
+    IFS='|' read -r kdev ksdk kbuild <<< "$keep_props" || true
+    while read -r kent; do
+      IFS='@' read -r edev esdk ebuild <<< "$kent" || true
+      if [ -n "$edev" ] && [ -n "$ebuild" ] && [ "$edev" = "$kdev" ] && [ "$esdk" = "$ksdk" ] && [[ "$kbuild" == "$ebuild"* ]]; then home_keep=yes; fi
+    done < <(grep -vE '^[[:space:]]*(#|$)' optimize/lists/home-keep.txt | awk '{print $1}')
+  fi
+  if [ "$home_keep" = yes ] && [ "$already" = yes ] && [ -n "$STOCK" ]; then
+    kcmds=()
+    [ "${ksdk:-0}" -lt 29 ] 2> /dev/null || kcmds+=("cmd role add-role-holder --user 0 android.app.role.HOME ${STOCK%%/*}")
+    kcmds+=("cmd package set-home-activity --user 0 $STOCK" "input keyevent KEYCODE_HOME")
+    if printf '%s\n' "${kcmds[@]}" | "$PY" -I optimize/tv.py --batch > /dev/null; then
+      [ ! -f "$(jfile)" ] || jstate restored
+      echo "Home given back to the stock home ${STOCK%%/*} (this TV keeps its own home, R-560); nothing was turned on or off."
+    else
+      echo "!! The TV did not answer while Home was given back to its own home. Check it is on and on Wi-Fi, then run the same command again."
+      exit 1
+    fi
+  fi
+
   # The switch ended another way than the cases below name (3: the safety switch fired first; or ADB dropped twice): the line is
   # worded from what is TRUE now, never assumed: who answers Home, whether the stock home is enabled, and the journal. «The safety
   # switch put the stock home back» only when Home answers with the stock home, it is enabled, and the journal says restored
@@ -926,7 +951,7 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
       echo "!! The home switch stopped (code $code) and the TV did not say enough to tell where Home is (Home: ${res:-no answer}; the stock home: $stk; the journal: ${st:-nothing}). Wait 5 minutes (a safety switch running on the TV puts the stock home back), press Home on the remote; if it is not the new launcher or the stock home, run optimize/restore-home.sh, then the same command again."
     fi
   }
-  rc=0; if [ "$already" = yes ]; then :; elif [ "$stock_unreadable" = yes ]; then rc=8; elif [ -z "$STOCK" ]; then rc=7; else switch_home || rc=$?; fi
+  rc=0; if [ "$home_keep" = yes ]; then rc=14; elif [ "$already" = yes ]; then :; elif [ "$stock_unreadable" = yes ]; then rc=8; elif [ -z "$STOCK" ]; then rc=7; else switch_home || rc=$?; fi
   if [ "$rc" = 1 ]; then   # ADB dropped: wait for the TV, see what Home is now, and go on or start the switch again
     back=no; last_hint=""
     for n in $(seq 60); do   # every 10 s, 10 minutes; the same address and port as before (tv.py keeps the remembered one)
@@ -980,6 +1005,11 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
        echo "Home switch skipped: this TV refuses to turn its own home screen off («This command is illegal», seen on a Nokia Streaming Box 8000). It keeps its own home; the stock home is back as it was. The screensaver and the rest of the setup work without it."
        mkdir -p "${URTV_RUN_DIR:-optimize/run}"
        echo "Home switch: skipped, this TV refuses to turn its own home screen off" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
+    14) home_skipped=1
+        echo "Home switch skipped: this TV keeps its own home screen (optimize/lists/home-keep.txt: a TCL OTT box on Android 8.0 whose remote stops answering while another app is the default Home, R-560). UrTV works as an app from its «تلفزيونك» tile and as the screensaver. This is not an error, and trying again will not change it."
+        echo "للشخص: هذا الجهاز يفقد الريموت إذا صارت شاشة غير شاشة TCL هي الرئيسية، فتركنا شاشته الرئيسية كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات، وزر الرجوع يرجّعك لشاشة TCL."
+        mkdir -p "${URTV_RUN_DIR:-optimize/run}"
+        echo "Home switch: skipped, this TV keeps its own home screen (its remote needs it, R-560; open UrTV from its «تلفزيونك» tile in the apps row)" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
     10) exit 1 ;;   # the line was printed where it happened
     9) echo "!! Could not tell which app is the TV's home now, so the home was NOT switched (undoing it could not put the right one back). Run the same command again."
        exit 1 ;;
