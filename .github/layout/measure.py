@@ -109,6 +109,13 @@ def check(name, blocks, focus, rows):
         ok = gap >= 12
         bad += not ok
         out.append(f"  {'ok ' if ok else 'BAD'} the date's stack ends {gap} px above the big clock's digits (12 at least)")
+    if "datestack" in blocks and "greetnear" in blocks and (name.startswith("home-") or name.startswith("font13-home")):
+        d, g = blocks["datestack"], blocks["greetnear"]   # the greeting's lines that stand on the date's lines
+        if d[1] < g[3] and g[1] < d[3]:
+            gap = max(g[0] - d[2], d[0] - g[2])
+            ok = gap >= 32
+            bad += not ok
+            out.append(f"  {'ok ' if ok else 'BAD'} the date's stack {gap} px from the greeting's column on the same lines (32 at least)")
     clips = blocks.pop("_clips", [])
     seen = set()
     for what, r in clips:

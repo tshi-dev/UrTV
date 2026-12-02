@@ -1584,9 +1584,7 @@ public class SettingsActivity extends Activity {
             v.setTextColor(look.sub);
             v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             v.setTypeface(font("Thmanyah-Regular"));
-            v.setSingleLine(true);
-            v.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            v.setTextDirection(Dir.text());
+            v.setTextDirection(Dir.text());   // docs/design/LAYOUT.md §3: the line wraps and the button grows, never «…» (it cut «ما تشتغل: … آية أو …»)
             texts.addView(v);
         }
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1f);

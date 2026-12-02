@@ -787,6 +787,23 @@ public class MainActivity extends Activity {
 
     private long clockProbedAt;
 
+    /** the greeting column's lines (the greeting, the weather, the sun) that stand on the lines top..bottom (window px), as one rect; null for none */
+    private int[] greetLinesBeside(int top, int bottom) {
+        View row = greeting == null ? null : (View) greeting.getParent();
+        if (row == null || !(row.getParent() instanceof ViewGroup)) return null;
+        ViewGroup col = (ViewGroup) row.getParent();
+        int[] u = null, at = new int[2];
+        for (int i = 0; i < col.getChildCount(); i++) {
+            View v = col.getChildAt(i);
+            if (v.getVisibility() != View.VISIBLE || v.getWidth() == 0 || v == date || v == zoneLine || v == prayerLine || v == clock.getParent()) continue;
+            v.getLocationInWindow(at);
+            if (at[1] >= bottom || at[1] + v.getHeight() <= top) continue;
+            if (u == null) u = new int[] {at[0], at[1], at[0] + v.getWidth(), at[1] + v.getHeight()};
+            else { u[0] = Math.min(u[0], at[0]); u[1] = Math.min(u[1], at[1]); u[2] = Math.max(u[2], at[0] + v.getWidth()); u[3] = Math.max(u[3], at[1] + v.getHeight()); }
+        }
+        return u;
+    }
+
     /** a debug build: the home's blocks for the layout check (LayoutProbe logs only what changed) */
     private void probeLayout() {
         LayoutProbe.clipped(getWindow().getDecorView());   // LAYOUT.md §3: no word cut at the TV's large font
@@ -807,6 +824,8 @@ public class MainActivity extends Activity {
                 l = Math.min(l, d.left); t = Math.min(t, d.top); r = Math.max(r, d.right); b = Math.max(b, d.bottom);
             }
             if (r > l) LayoutProbe.block("datestack", l, t, r, b);
+            int[] near = r > l ? greetLinesBeside(t, b) : null;   // the greeting's lines on the same lines as the date's stack (LAYOUT.md §3)
+            if (near != null) LayoutProbe.block("greetnear", near[0], near[1], near[2], near[3]);
         }
         long now = android.os.SystemClock.uptimeMillis();
         if (bigClockOn && now - clockProbedAt > 3000) {   // the big clock's contrast as the screen shows it (LayoutProbe.clockContrast), every few seconds at most
@@ -4729,6 +4748,14 @@ public class MainActivity extends Activity {
             int stack = date.getHeight();
             for (View v : new View[] {zoneLine, prayerLine}) if (v != null && v.getVisibility() == View.VISIBLE && v.getParent() == date.getParent()) stack = Math.max(stack, v.getBottom() - date.getTop());
             dy = box[1] - stack - bar(HomeGrid.GAP) - y0;
+            // LAYOUT.md §3 (the TV's large font, a user's report): the centred date grows toward the greeting's column on the same lines; it keeps
+            // HomeGrid.ROW_GAP clear of it, moved toward the screen's middle (or the other way in English), never under it
+            int[] near = greetLinesBeside(Math.round(y0 + dy), Math.round(y0 + dy + stack));
+            if (near != null) {
+                float left = x0 + dx, right = left + date.getWidth(), gap = bar(HomeGrid.ROW_GAP);
+                if (Dir.rtl() && right > near[0] - gap) dx -= right - (near[0] - gap);
+                else if (!Dir.rtl() && left < near[2] + gap) dx += near[2] + gap - left;
+            }
         }
         for (View v : new View[] {date, zoneLine, prayerLine}) {
             if (v == null) continue;
