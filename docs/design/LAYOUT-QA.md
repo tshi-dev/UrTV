@@ -60,3 +60,15 @@ The rules are measured from what the debug apps log (`LayoutProbe`, the page's `
 | Every shot | The icon-less stub is not among the dock's first five, so its monogram shows in «كل التطبيقات», not in the dock's shot. | The monogram's code path and letters are tested (`tests/layout_grid_test.py`, `Monogram`). |
 | `home-football-*` | A long club name («نيوكاسل يونايتد جتس») takes two lines in the games widget, and the «TheSportsDB» credit beside its title stays small. | A club's name is never cut (§8). The credit is the data source's attribution, not something a person reads from 3 m. |
 | tvOS as a home layout | Not shot. | It was not one of this job's three layouts. |
+
+## Open when the work stopped (2 Dec, the owner asked to cut usage)
+
+The head's code was measured green: Layout shots 0 rules broken on e9aa9049, Checks green on 1f39384. Screens was re-dispatched for
+1f39384 after another session's run cancelled the first; its result is not in this record. Left open, from the supervisor's last review of
+`1201-2148-fcf0688`:
+
+1. **Classic: an empty quadrant** (x 122–660, y 370–630) under the prayers card and beside the hours card. Either the hours card takes the
+   width under both cards, or the prayers card's column continues. Not done.
+2. **Classic: the matches card's second lines.** «· بعد يوم» and «· بعد ٥ أيام» stand on their own row with a leading dot, away from the date at
+   the far end. Each fixture should have one secondary line, «غداً ٨:٣٠ م · بعد يوم», at the start edge. Not done.
+3. The points under «What a picky designer would still say» above.
