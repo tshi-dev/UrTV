@@ -17,6 +17,8 @@ Last update: 1 Dec 2026 11:05 UTC, the supervisor.
 For other work (games, sports, doctor, player), open a new session for the task and archive it when it's done. Its result goes here.
 
 ## Release
+- **2 Dec 06:25 Riyadh: PAUSED by the owner (cut usage).** Supervisor round trigger DISABLED; watchers stopped. Release builds rc9 (next + reviewed fixes only) then stops; reviewer finishes its current top-up then stops; design and backup stop where they are; tester finishes doctor-1010d then stops its loop.
+  - To resume: read this section. Open: design final round (classic layout gap, matches line), rows rebuild on design, Doctor public release only if doctor-1010d passed (owner pre-approved), player-rc2 D-pad round, HDMI test, Abdullah's diag-remote report, add-on on apk-latest (owner's call), next-move to rc9 after a tester round.
 - **2 Dec 03:10 Riyadh round.** next = 856b4d1b (adhan focus fix, apk-next 3.730). Release ON HOLD (design).
   - Live jobs: design session_01HRGydUkPW4cQdEmEbeNAtu (round 3 + fontScale 1.3); backup/rows/whatsnew session_01HRGydRKWT2dBXoaSWpjamD (waits for design head); Percee remote session_01HRGydUunJd7Ko7weYa93xB (Checks on ee506c5; saver-first install order lead); reports 832–847 session_01HRGydV8Yke947HyY8MBeTA (Checks running); perf session_01HRGydTPV7tKmzFP1BN3T9E (needs meminfo tester round); Player rc3 done → public pre-release v0.11.0-rc2 (1192).
   - Release session: work/44-doctor-poke a046087d (home pokes Doctor after boot), reviewer top-up asked.
