@@ -1,7 +1,11 @@
-12-02 00:01:33.637  3408  3408 I chromium: [INFO:CONSOLE(3356)] "UrTVRects {"id":"cards","dpr":2,"cards":[[234.9,0,464,119],[0,0,220.9,89.5],[234.9,133,464,229.5]]}", source: file:///android_asset/web/tv.html (3356)
-12-02 00:01:33.638  3408  3408 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad cards#0 24 25", source: file:///android_asset/web/tv.html (3357)
-12-02 00:01:33.638  3408  3408 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad cards#1 24 24", source: file:///android_asset/web/tv.html (3357)
-12-02 00:01:33.638  3408  3408 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad cards#2 24 24", source: file:///android_asset/web/tv.html (3357)
-12-02 00:01:36.838  3383  3383 I UrTVLayout: row 1 24.0
-12-02 00:01:37.482  3383  3383 I UrTVLayout: focus row 1264 60 1840 1048 in 80 60 1840 1048
-12-02 00:01:37.538  3383  3383 I UrTVLayout: focus row 1264 223 1840 377 in 1264 60 1840 1183
+12-02 00:23:55.073  3389  3389 I chromium: [INFO:CONSOLE(3356)] "UrTVRects {"id":"cards","dpr":2,"cards":[[234.9,0,464,119],[0,0,220.9,86.4],[234.9,133,464,229.5]]}", source: file:///android_asset/web/tv.html (3356)
+12-02 00:23:55.073  3389  3389 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad cards#0 24 26", source: file:///android_asset/web/tv.html (3357)
+12-02 00:23:55.073  3389  3389 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad cards#1 24 24", source: file:///android_asset/web/tv.html (3357)
+12-02 00:23:55.073  3389  3389 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad cards#2 24 24", source: file:///android_asset/web/tv.html (3357)
+12-02 00:23:55.159  3389  3389 I chromium: [INFO:CONSOLE(3356)] "UrTVRects {"id":"cards","dpr":2,"cards":[[234.9,0,464,119],[0,0,220.9,89.5],[234.9,133,464,229.5]]}", source: file:///android_asset/web/tv.html (3356)
+12-02 00:23:55.159  3389  3389 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad cards#0 24 25", source: file:///android_asset/web/tv.html (3357)
+12-02 00:23:55.159  3389  3389 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad cards#1 24 24", source: file:///android_asset/web/tv.html (3357)
+12-02 00:23:55.159  3389  3389 I chromium: [INFO:CONSOLE(3357)] "UrTVLayout pad cards#2 24 24", source: file:///android_asset/web/tv.html (3357)
+12-02 00:23:58.749  3363  3363 I UrTVLayout: row 1 24.0
+12-02 00:23:59.391  3363  3363 I UrTVLayout: focus row 1264 60 1840 1048 in 80 60 1840 1048
+12-02 00:23:59.449  3363  3363 I UrTVLayout: focus row 1264 223 1840 377 in 1264 60 1840 1183
