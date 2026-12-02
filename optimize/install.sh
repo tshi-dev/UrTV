@@ -902,7 +902,7 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
     already=yes
     echo "Home is already the new launcher: nothing to switch, so no safety switch is started."
   fi
-  # R-549: a TV of optimize/lists/home-keep.txt (the TCL «Percee TV» OTT box on Android 8.0: its remote stops answering while another app is the
+  # R-560: a TV of optimize/lists/home-keep.txt (the TCL «Percee TV» OTT box on Android 8.0: its remote stops answering while another app is the
   # default Home) keeps its own home: the switch is never made, and where ours already holds Home the stock home gets it back (nothing is turned
   # on or off). The same list and rule as the setup on the TV (SetupEngine.keepsOwnHome, HomeKeep).
   home_keep=no
@@ -920,7 +920,7 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
     kcmds+=("cmd package set-home-activity --user 0 $STOCK" "input keyevent KEYCODE_HOME")
     if printf '%s\n' "${kcmds[@]}" | "$PY" -I optimize/tv.py --batch > /dev/null; then
       [ ! -f "$(jfile)" ] || jstate restored
-      echo "Home given back to the stock home ${STOCK%%/*} (this TV keeps its own home, R-549); nothing was turned on or off."
+      echo "Home given back to the stock home ${STOCK%%/*} (this TV keeps its own home, R-560); nothing was turned on or off."
     else
       echo "!! The TV did not answer while Home was given back to its own home. Check it is on and on Wi-Fi, then run the same command again."
       exit 1
@@ -1006,10 +1006,10 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
        mkdir -p "${URTV_RUN_DIR:-optimize/run}"
        echo "Home switch: skipped, this TV refuses to turn its own home screen off" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
     14) home_skipped=1
-        echo "Home switch skipped: this TV keeps its own home screen (optimize/lists/home-keep.txt: a TCL OTT box on Android 8.0 whose remote stops answering while another app is the default Home, R-549). UrTV works as an app from its «تلفزيونك» tile and as the screensaver. This is not an error, and trying again will not change it."
+        echo "Home switch skipped: this TV keeps its own home screen (optimize/lists/home-keep.txt: a TCL OTT box on Android 8.0 whose remote stops answering while another app is the default Home, R-560). UrTV works as an app from its «تلفزيونك» tile and as the screensaver. This is not an error, and trying again will not change it."
         echo "للشخص: هذا الجهاز يفقد الريموت إذا صارت شاشة غير شاشة TCL هي الرئيسية، فتركنا شاشته الرئيسية كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات، وزر الرجوع يرجّعك لشاشة TCL."
         mkdir -p "${URTV_RUN_DIR:-optimize/run}"
-        echo "Home switch: skipped, this TV keeps its own home screen (its remote needs it, R-549; open UrTV from its «تلفزيونك» tile in the apps row)" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
+        echo "Home switch: skipped, this TV keeps its own home screen (its remote needs it, R-560; open UrTV from its «تلفزيونك» tile in the apps row)" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
     10) exit 1 ;;   # the line was printed where it happened
     9) echo "!! Could not tell which app is the TV's home now, so the home was NOT switched (undoing it could not put the right one back). Run the same command again."
        exit 1 ;;

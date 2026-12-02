@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# «الريموت ما يستجيب وتلفزيونك هو الشاشة الرئيسية» (R-549, report rows 765 and 846: a TCL «Percee TV» OTT box on Android 8.0). One run, about 6 minutes,
+# «الريموت ما يستجيب وتلفزيونك هو الشاشة الرئيسية» (R-560, report rows 765 and 846: a TCL «Percee TV» OTT box on Android 8.0). One run, about 6 minutes,
 # the TV on and on ADB, the person at the TV pressing the remote's arrows and OK now and then the whole time.
 # It only READS, except the Home: it makes UrTV the Home (phase U), then the TV's own home (phase S, where UrTV is also opened from its tile: phase T),
-# and at the end gives Home back to whichever app had it when the run started. Nothing is turned on or off, nothing is installed or removed.
+# and at the end gives Home back to whichever app had it when the run started (the TV's own home when that was ours or unknown), also when the
+# run is stopped half way (a trap). Nothing is turned on or off, nothing is installed or removed.
 # Each phase keeps: who has the focus and what the input dispatcher waits for (dumpsys input / window), the activities, the accessibility services,
 # the TCL processes that run, keys injected over ADB (timed) against the keys the remote really sends (getevent), the home's threads (kill -3,
 # /data/anr when the TV lets it be read) and the logs. Everything goes to one folder optimize/run/diag-remote-<time>/, and a short digest of it
@@ -34,7 +35,7 @@ SDK=$(tv "getprop ro.build.version.sdk" | sed -n 1p)
 say "diag-remote: $(tv "getprop ro.product.manufacturer" | head -n 1) $(tv "getprop ro.product.model" | head -n 1), device $(tv "getprop ro.product.device" | head -n 1), Android $(tv "getprop ro.build.version.release" | head -n 1) (SDK $SDK), build $(tv "getprop ro.build.id" | head -n 1)"
 say "versions: home $(tv "dumpsys package sa.urtv.home | grep -m 1 versionCode" | sed 's/^ *//' | cut -d' ' -f1), extras $(tv "dumpsys package sa.urtv.extras | grep -m 1 versionCode" | sed 's/^ *//' | cut -d' ' -f1)"
 
-# R-549 (a second user: a clean reinstall, the screensaver app first and the home after, brought the remote back): the two apps' versions, install
+# R-560 (a second user: a clean reinstall, the screensaver app first and the home after, brought the remote back): the two apps' versions, install
 # times and signers, and whether the screensaver's settings provider answers, timed (the home reads it at its start)
 for pkg in sa.urtv.screensaver sa.urtv.home sa.urtv.extras; do
   tv "dumpsys package $pkg" > "$D/package-$pkg.txt"
@@ -57,6 +58,13 @@ if [ -z "$STOCK" ]; then
   [ "$(grep -c . <<< "$STOCK")" = 1 ] || STOCK=""
 fi
 say "Home at the start: ${START_HOME:-none}; the TV's own home: ${STOCK:-not found}"
+# R-560: where Home goes back, written down before anything changes: the Home at the start, never ours (on this box ours as Home loses the
+# remote); else the TV's own home. A run stopped half way (Ctrl+C, a closed window, a crash) still puts it back (the trap below), and
+# optimize/restore-home.sh reads this file when there is no journal of a home switch.
+BACK_HOME=$START_HOME
+case "$BACK_HOME" in ""|sa.urtv.*) BACK_HOME=$STOCK ;; esac
+printf 'start=%s\nstock=%s\nback=%s\n' "$START_HOME" "$STOCK" "$BACK_HOME" > "$D/start-home.txt"
+printf '%s\n' "$BACK_HOME" > "${URTV_RUN_DIR:-optimize/run}/diag-remote-home.txt"
 tv "pm list packages -d" > "$D/disabled.txt"
 say "off now (TCL and Google): $(grep -E 'com\.(tcl|google)' "$D/disabled.txt" | sed 's/package://' | tr '\n' ' ')"
 tv "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME" > "$D/home-answerers.txt"
@@ -80,7 +88,7 @@ remote_test() {   # $1: phase, $2: seconds. What the remote really sends while t
   local p=$1 s=$2 n names
   mkdir -p "$D/$p"
   echo ">>> [$p] الحين اضغط الأسهم و OK في الريموت كم مرة ($s ثانية) / press the remote's arrows and OK now ($s s)"
-  tv "getevent -lt > /data/local/tmp/urtv-ge.txt 2>&1 & p=\$!; sleep $s; kill \$p" > /dev/null
+  tv "getevent -lt > /data/local/tmp/urtv-ge.txt 2>&1 & p=\$!; sleep $s; kill \$p" > /dev/null & WAITING=$!; wait $WAITING
   tv "cat /data/local/tmp/urtv-ge.txt; rm -f /data/local/tmp/urtv-ge.txt" > "$D/$p/getevent.txt"
   n=$(grep -c 'EV_KEY.*DOWN' "$D/$p/getevent.txt" || true)
   names=$(grep 'EV_KEY.*DOWN' "$D/$p/getevent.txt" | awk '{for (i = 1; i <= NF; i++) if ($i == "EV_KEY") print $(i + 1)}' | sort | uniq -c | awk '{printf "%s×%s ", $2, $1}')
@@ -109,7 +117,7 @@ collect() {   # $1: phase
   # the home's threads: where its main thread is
   pid=$(tv "pidof sa.urtv.home" | sed -n 1p)
   if [ -n "$pid" ]; then
-    tv "kill -3 $pid" > /dev/null; sleep 3
+    tv "kill -3 $pid" > /dev/null; pause 3
     tv "ls -l /data/anr" > "$D/$p/anr-list.txt"
     tv "cat /data/anr/traces.txt" > "$D/$p/traces.txt"
     [ -s "$D/$p/traces.txt" ] || "$PY" -I optimize/tv.py --pull /data/anr "$D/$p/anr" > /dev/null 2>&1 || true
@@ -127,25 +135,39 @@ logs() {   # the system's logs around it: ANRs, focus, processes that died, key 
   say "main: $(grep -iE 'InputDispatcher|Input event|ANR in|Application is not responding|dropping|tclremote|keycustom|partnercustomizer|rcservice|remote' "$D/main.txt" | tail -n 14 | cut -c 19- | tr '\n' ';' | head -c 1400)"
 }
 
+RESTORED=no
+restore() {   # Home back to BACK_HOME, once, whatever stopped the run
+  [ "$RESTORED" = no ] || return 0
+  RESTORED=yes
+  if [ -n "$BACK_HOME" ] && set_home "$BACK_HOME"; then
+    say "Home at the end: $(tv "cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN" | grep -E '^[A-Za-z0-9_.]+/' | tail -n 1) (given back to $BACK_HOME)"
+  else
+    echo "!! Home could not be given back (the TV did not answer, or its own home is not known). Run optimize/restore-home.sh now, the TV on and on Wi-Fi."
+  fi
+}
+trap restore EXIT
+WAITING=
+trap '[ -z "$WAITING" ] || kill "$WAITING" 2> /dev/null; restore; exit 130' INT TERM HUP
+pause() { sleep "$1" & WAITING=$!; wait $WAITING; }   # a stop signal ends the wait at once (a foreground sleep would hold the trap until it ends)
 echo "للشخص: خلّ الريموت في يدك، وطول التشغيل (حوالي 6 دقايق) اضغط الأسهم و OK كل شوي، خصوصاً لما يطلع سطر يبدأ بـ >>>."
 echo "Phase U: UrTV is the Home."
-set_home "$OURS"; sleep 5
+set_home "$OURS"; pause 5
 keys_test U-start
 remote_test U-start 15
 echo "(waiting 75 s with UrTV as the Home: the remote moved briefly, then froze)"
-sleep "${URTV_DIAG_WAIT:-75}"
+pause "${URTV_DIAG_WAIT:-75}"
 remote_test U 20
 keys_test U
 provider_test U
 collect U
 if [ -n "$STOCK" ]; then
   echo "Phase S: the TV's own home is the Home."
-  set_home "$STOCK"; sleep 8
+  set_home "$STOCK"; pause 8
   remote_test S 15
   keys_test S
   collect S
   echo "Phase T: UrTV opened from its tile, the TV's own home still the Home."
-  tv "am start -n $TILE" > /dev/null; sleep 6
+  tv "am start -n $TILE" > /dev/null; pause 6
   remote_test T 20
   keys_test T
   collect T
@@ -157,11 +179,9 @@ else
 fi
 logs
 
-# Home back to whoever had it at the start
-if [ -n "$START_HOME" ]; then set_home "$START_HOME"; fi
-say "Home at the end: $(tv "cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN" | grep -E '^[A-Za-z0-9_.]+/' | tail -n 1) (as at the start)"
+restore   # Home back now (the trap does it too if the run stops before)
 echo
 echo "Everything is in $D (only on this computer). The digest goes into a problem report, NOT sent yet:"
-bash optimize/share.sh --preview --problem --owner "$OWNER" "diag-remote (R-549): $(tr '\n' ' ' < "$DIG")"
+bash optimize/share.sh --preview --problem --owner "$OWNER" "diag-remote (R-560): $(tr '\n' ' ' < "$DIG")"
 echo
 echo "Show the person the text above. Only on their word: optimize/share.sh --send"

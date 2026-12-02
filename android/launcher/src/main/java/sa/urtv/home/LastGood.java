@@ -14,7 +14,7 @@ public final class LastGood<T> {
         Read(T value, boolean stale) { this.value = value; this.stale = stale; }
     }
 
-    // R-549: peek and expire never wait. The query (a cross-process call to the screensaver's provider, which may have to cold-start or keep
+    // R-560: peek and expire never wait. The query (a cross-process call to the screensaver's provider, which may have to cold-start or keep
     // crashing on a weak TV) runs under `asking` only; peek and expire take no lock, so the UI thread (ConfigSnapshot.ui / known / expire, on every
     // start, return, tick and some keys) never waits behind a worker's query. Readers still go one at a time and share an answer inside shareMs.
     private final Object asking = new Object();

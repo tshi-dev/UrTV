@@ -1,7 +1,7 @@
 package sa.urtv.home.setup;
 
 /**
- * R-549: TVs that keep their own home (optimize/lists/home-keep.txt, SetupLists.HOME_KEEP). On a TCL «Percee TV» OTT box (Android 8.0) the remote
+ * R-560: TVs that keep their own home (optimize/lists/home-keep.txt, SetupLists.HOME_KEEP). On a TCL «Percee TV» OTT box (Android 8.0) the remote
  * stops answering while another app is the default Home and comes back with TCL's home (report rows 765 and 846), so the switch is never made there
  * and UrTV runs from its «تلفزيونك» tile. optimize/install.sh launcher reads the same list with the same rule. No Android in here: tests/HomeKeepRun.java.
  */

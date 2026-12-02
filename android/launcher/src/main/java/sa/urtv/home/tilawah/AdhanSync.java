@@ -31,7 +31,7 @@ public final class AdhanSync {
                 DuaScheduler.schedule(app);   // 4.4: a new city, method or minutes move the duas' prayer times too
             }
         };
-        // R-549: the home calls this on its UI thread; DuaScheduler asks the screensaver's provider (DuaDays → Place.get) and is synchronized with the
+        // R-560: the home calls this on its UI thread; DuaScheduler asks the screensaver's provider (DuaDays → Place.get) and is synchronized with the
         // adhan-times thread, so it is set on a thread of its own there and never holds the remote's keys
         if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) new Thread(set, "adhan-sync").start(); else set.run();
     }
