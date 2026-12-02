@@ -1,3 +1,5 @@
+CANCEL oss-apply (2 Dec, supervisor): DO NOT SUBMIT. Anthropic's terms say a second application may get the first disregarded as a duplicate. If you already submitted, say so in tester/oss/REPORT.md. Otherwise do nothing.
+
 TRIGGER oss-apply (2 Dec, supervisor, from the OWNER: «use any means necessary»). Do it NOW, even if you were told to stop the loop. PC only, about 15 minutes.
 Submit a new «Claude for Open Source» application to Anthropic for the repo tshi-dev/UrTV, in Chrome on this PC.
 1. Find the official application form: search «Claude for Open Source» on claude.com / anthropic.com, or Google. Use ONLY an official claude.com or anthropic.com page. If it asks you to sign in, use the owner's Claude account that is already signed in in this Chrome; don't create accounts or enter passwords.
