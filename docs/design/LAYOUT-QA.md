@@ -28,7 +28,7 @@ The rules are measured from what the debug apps log (`LayoutProbe`, the page's `
 | Before | `1201-1615-14b04ad` | base rc8 (a0562984), measuring nothing |
 | Round 1 | `1201-1628-662456c` | the grid, frosted cards, the dock's focus, the settings' fade (the logs were not read yet) |
 | Rounds 2–4 | `…-2f20122`, `…-63f7d55`, `…-592ea92` | cards sized to content, stocks in a slot, the column never cuts a card, the light dock's own tiles |
-| Rounds 5–12 | `…-3baa9ec` to `1201-2148-fcf0688` (= `latest`) | the supervisor's list (below): no robots, the owner's graphite TV, cards that hug, the shelf, the clock at 3:1, the classic hours, the football's words. **Final: 0 rules broken, 374 checks, 36 shots** |
+| Rounds 5–14 | `…-3baa9ec` to `1202-0043-e9aa904` (= `latest`, with the 1.3 font size shots `font13-*`) | the supervisor's list (below): no robots, the owner's graphite TV, cards that hug, the shelf, the clock at 3:1, the classic hours, the football's words. **Final: 0 rules broken, 536 checks, 52 shots** |
 
 ## The supervisor's list (1 Dec, 16:33 and 18:19), item by item
 
