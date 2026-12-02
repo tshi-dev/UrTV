@@ -1,3 +1,17 @@
+TRIGGER doctor-1010c (2 Dec, supervisor). Do it NEXT (before player-rc2). Owner said: if all good, release.
+New Doctor beta, build 1010 (doctor-beta channel; wait until version.txt says 1.0.0.1010): https://github.com/tshi-dev/urtv-doctor/releases/download/doctor-beta/urtv-doctor.apk
+The after-restart check no longer relies on the boot broadcast: a persisted job, plus a poke. All lines are under tag UrTVDoctor.
+1. `adb install -r urtv-doctor.apk` (same key as 1009), then `adb logcat -c`.
+2. Run the full check, keep «ونشيك مرتين بعد أول إعادة تشغيل» ON, send. Expect «sent true …», «after armed D-… boot_count N», «after job scheduled in 300 s ok».
+3. `adb shell dumpsys jobscheduler | grep -A12 "sa.urtv.doctor/.AfterJob"`: listed and PERSISTED.
+4. `adb reboot`, then wait for the TV to come up and keep it on.
+5. Right away: the same dumpsys line. The job must still be listed.
+6. Within ~5 min, `adb logcat -s UrTVDoctor:I | grep after`: «after entry job», «after look 1 via job …», «after waits 540 s …» (or «after entry receiver … BOOT_COMPLETED» via boot).
+7. ~9 min later: «after look 2 via job», «after sent 1», «after sent 2», «after done».
+8. Poke test, SEPARATELY on a second reboot only if 6/7 failed: right after boot, `adb shell content call --uri content://sa.urtv.doctor.after --method after_boot`. Expect «after entry poke after_boot».
+9. Grep logcat for TclAppBootManagerImpl lines naming sa.urtv.doctor (AfterJob/AfterPoke/AfterBoot) and record whether TCL held anything back.
+Restore as usual. Report tester/doctor-1010/REPORT3.md, then `DONE doctor-1010c PASS n FAIL n (code)`.
+
 TRIGGER doctor-1010b (1 Dec, supervisor). Do it NOW, before player-rc2. The owner pasted the new server script.
 1. Run the Doctor (build 1009 on doctor-beta, already installed) again, interactive, screen awake, SEND on. The OWNER allows the after-restart line on his TV: switch «ونشيك مرتين بعد أول إعادة تشغيل» ON. The result must say the report was sent. Note the code.
 2. Reboot. Wait 12 minutes with the network on. Collect logcat for AfterBoot/AfterJob and the send results.
