@@ -1,0 +1,19 @@
+12-02 00:34:33.331  3432  3432 I UrTVLayout: block pills 122 64 614 140
+12-02 00:34:33.331  3432  3432 I UrTVLayout: block dock 122 760 1798 986
+12-02 00:34:33.331  3432  3432 I UrTVLayout: block greeting 1238 72 1798 351
+12-02 00:34:33.517  3432  3432 I UrTVLayout: block pills 122 64 314 140
+12-02 00:34:33.517  3432  3432 I UrTVLayout: tile 0 art
+12-02 00:34:33.518  3432  3432 I UrTVLayout: tile 1 art
+12-02 00:34:33.518  3432  3432 I UrTVLayout: tile 2 art
+12-02 00:34:33.518  3432  3432 I UrTVLayout: tile 3 art
+12-02 00:34:33.518  3432  3432 I UrTVLayout: tile 4 art
+12-02 00:34:33.518  3432  3432 I UrTVLayout: block greeting 1238 72 1798 340
+12-02 00:34:33.521  3432  3432 I UrTVLayout: block greeting 1238 72 1798 351
+12-02 00:34:33.529  3432  3432 I UrTVLayout: block greeting 1238 72 1798 340
+12-02 00:34:33.550  3432  3432 I UrTVLayout: block greeting 1238 72 1798 351
+12-02 00:34:34.006  3432  3432 I UrTVLayout: block greeting 1238 72 1798 340
+12-02 00:34:34.011  3432  3432 I UrTVLayout: focus HomeScrollView 0 0 1920 1080 in 0 0 1920 1080
+12-02 00:34:34.694  3432  3432 I UrTVLayout: focus dock-tile 1434 764 1768 953 in 122 760 1798 986
+12-02 00:34:37.004  3432  3432 I UrTVLayout: block pills 122 64 614 140
+12-02 00:34:37.170  3432  3432 I UrTVLayout: block pills 122 64 314 140
+12-02 00:34:37.703  3432  3432 I UrTVLayout: focus dock-tile 1434 764 1768 953 in 122 760 1798 986
