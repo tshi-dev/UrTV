@@ -30,6 +30,21 @@ if shutil.which("javac") and shutil.which("java"):
 else:
     print("SKIP the Java cases: no javac")
 
+if shutil.which("javac") and shutil.which("java"):
+    with tempfile.TemporaryDirectory() as tmp:
+        r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "phone/UpdateRules.java"), str(HOME / "ExtrasWords.java"), str(ROOT / "tests/ExtrasChannelRun.java")], capture_output=True, text=True)
+        check("ExtrasWords.urlFor compiles on a plain JVM", r.returncode == 0, r.stderr)
+        if r.returncode == 0:
+            out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.ExtrasChannelRun"], capture_output=True, text=True).stdout
+            for l in out.splitlines():
+                if l.startswith(("ok ", "BAD ")): check("add-on file by channel: " + l.split(" ", 1)[1], l.startswith("ok "))
+            check("every add-on channel case ran", "ALL PASS" in out, out[-300:])
+act_ = (HOME / "ExtrasActivity.java").read_text(encoding="utf-8")
+inst_ = act_[act_.index("private void install() {"):]
+check("the add-on's download takes the TV's channel (UpdateChannel.read, on the install thread, never the fixed apk-latest file) (report 837)",
+      "MirrorInstall.download(ExtrasWords.urlFor(sa.urtv.home.phone.UpdateChannel.read(getApplicationContext())), f)" in inst_ and "MirrorInstall.download(ExtrasWords.URL" not in act_
+      and inst_.index("new Thread(() -> {") < inst_.index("UpdateChannel.read("))
+
 man, xman = text(ROOT / "android/launcher/src/main/AndroidManifest.xml"), text(EXT / "AndroidManifest.xml")
 svc, prov = text(EXT / "java/sa/urtv/home/ExtrasA11yService.java"), text(EXT / "java/sa/urtv/home/ExtrasCallProvider.java")
 words, ext, bridge, act = text(HOME / "ExtrasWords.java"), text(HOME / "Extras.java"), text(HOME / "ExtrasBridge.java"), text(HOME / "ExtrasActivity.java")
