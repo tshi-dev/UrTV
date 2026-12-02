@@ -1,4 +1,4 @@
-"""R-549: a TV of optimize/lists/home-keep.txt keeps its own home (the TCL «Percee TV» OTT box on Android 8.0, report rows 765 and 846: its remote
+"""R-560: a TV of optimize/lists/home-keep.txt keeps its own home (the TCL «Percee TV» OTT box on Android 8.0, report rows 765 and 846: its remote
 stops answering while another app is the default Home and comes back with TCL's home). install.sh launcher's block is taken out and run against a
 made-up TV (a fake tv.py); the setup on the TV has the same rule (tests/setup_engine_test.py, PK/PB/PO/PR). No TV needed.
 

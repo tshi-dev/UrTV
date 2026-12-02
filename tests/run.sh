@@ -581,8 +581,8 @@ python3 tests/shot_empty_test.py   # R-370 an empty screenshot taken again; the 
 python3 tests/standby_wake_test.py   # R-371 WAKEUP after a restart, «press Power»
 python3 tests/pip_wheels_test.py   # R-372 cryptography with wheels, --prefer-binary
 python3 tests/home_skip_line_test.py   # R-373 the report's «Home switch: skipped» rewritten
-python3 tests/home_keep_test.py          # R-549 a TV of home-keep.txt (TCL Percee OTT box) keeps its own home; ours given back
-python3 tests/diag_remote_test.py        # R-549 diag-remote.sh reads only (Home switched and given back), previews one problem report
+python3 tests/home_keep_test.py          # R-560 a TV of home-keep.txt (TCL Percee OTT box) keeps its own home; ours given back
+python3 tests/diag_remote_test.py        # R-560 diag-remote.sh reads only (Home switched and given back), previews one problem report
 python3 tests/props_retry_test.py   # R-374 empty properties read again
 python3 tests/old_android_test.py   # R-376 Android older than 8 stops at the precheck
 python3 tests/find_team_alias_test.py   # R-377 club nicknames and abbreviations

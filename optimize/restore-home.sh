@@ -16,6 +16,11 @@ if [ -f "$(jfile)" ] && [ -z "$(jget stock)" ]; then
 elif [ -f "$(jfile)" ]; then
   jrestore full || { echo "!! The TV did not answer. Check it is on and on Wi-Fi (optimize/find-tv.sh if its address changed), then run the same command again."; exit 1; }
   echo "Restored from the journal. Press Home on the remote. The home switch can be done again with optimize/install.sh launcher."
+elif dh=$(sed -n 1p "${URTV_RUN_DIR:-optimize/run}/diag-remote-home.txt" 2> /dev/null) && [[ "$dh" =~ ^[A-Za-z0-9_.]+/[A-Za-z0-9_.\$]+$ ]] && [[ "$dh" != sa.urtv.* ]]; then
+  # R-560: no journal, but optimize/diag-remote.sh wrote down the Home it found (never ours): Home goes back to it, nothing turned on or off
+  printf '%s\n' "cmd role add-role-holder --user 0 android.app.role.HOME ${dh%%/*}" "cmd package set-home-activity --user 0 $dh" "input keyevent KEYCODE_HOME" \
+    | "$PY" -I optimize/tv.py --batch > /dev/null || { echo "!! The TV did not answer. Check it is on and on Wi-Fi (optimize/find-tv.sh if its address changed), then run the same command again."; exit 1; }
+  echo "Home given back to $dh (as optimize/diag-remote.sh found it). Press Home on the remote."
 else
   echo "No journal of a home switch here: restoring the way optimize/restore.sh does."
   exec bash optimize/restore.sh
