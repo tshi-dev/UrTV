@@ -1,3 +1,13 @@
+TRIGGER doctor-1010d (2 Dec, supervisor). Do it NEXT, before player-rc2. Owner: if all good, release.
+New Doctor beta build 1011 (doctor-beta; wait for version.txt to say 1.0.0.1011). Install it OVER 1010 with `install -r`, and do NOT clear its data: the leftover state is the point. Then `adb logcat -c`.
+Part A (no appops):
+1. Full check, send, «ونشيك مرتين» ON. `adb logcat -s UrTVDoctor:I | grep after` must show: «after arm arm (was armed …)», «after armed D-… boot_count N», «after job scheduled in 300 s ok», «after: a TCL (auto-start control)…». If instead you see «after not armed: …», copy that line.
+2. `dumpsys jobscheduler | grep -A12 "sa.urtv.doctor/.AfterJob"`: listed and PERSISTED.
+3. Reboot, wait for the home. The job is still listed.
+4. Within ~5 min: «after entry job», «after look 1 via job», «after waits 540 s». ~9 min later: «after look 2», «after sent 1», «after sent 2», «after done». Note any TclAppBoot line naming sa.urtv.doctor.
+Part B (the owner allows this on his TV): `adb shell appops set sa.urtv.doctor AUTO_START allow; adb shell appops set sa.urtv.doctor APP_AUTO_START allow; adb shell appops set sa.urtv.doctor ASSOC_START allow; adb shell appops write-settings` (ignore errors for an unknown op). Then a fresh report (steps 1–4). This time also expect «after entry receiver android.intent.action.BOOT_COMPLETED».
+Restore idle/density/mute. Report tester/doctor-1010/REPORT4.md, then `DONE doctor-1010d PASS n FAIL n (codes)`.
+
 TRIGGER doctor-1010c (2 Dec, supervisor). Do it NEXT (before player-rc2). Owner said: if all good, release.
 New Doctor beta, build 1010 (doctor-beta channel; wait until version.txt says 1.0.0.1010): https://github.com/tshi-dev/urtv-doctor/releases/download/doctor-beta/urtv-doctor.apk
 The after-restart check no longer relies on the boot broadcast: a persisted job, plus a poke. All lines are under tag UrTVDoctor.
