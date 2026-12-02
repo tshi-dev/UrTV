@@ -116,6 +116,11 @@ def check(name, blocks, focus, rows):
             ok = gap >= 32
             bad += not ok
             out.append(f"  {'ok ' if ok else 'BAD'} the date's stack {gap} px from the greeting's column on the same lines (32 at least)")
+    if "datestack" in blocks and "pillsbottom" in blocks and (name.startswith("home-") or name.startswith("font13-home")) and "pills" in blocks:
+        gap = blocks["datestack"][1] - blocks["pillsbottom"][3]   # the date's stack under the buttons' panel's line, at least 16 px clear
+        ok = gap >= 16
+        bad += not ok
+        out.append(f"  {'ok ' if ok else 'BAD'} the date's stack {gap} px under the buttons' panel (16 at least)")
     clips = blocks.pop("_clips", [])
     seen = set()
     for what, r in clips:

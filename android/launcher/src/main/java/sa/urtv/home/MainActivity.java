@@ -825,6 +825,8 @@ public class MainActivity extends Activity {
             }
             if (r > l) LayoutProbe.block("datestack", l, t, r, b);
             int[] near = r > l ? greetLinesBeside(t, b) : null;   // the greeting's lines on the same lines as the date's stack (LAYOUT.md §3)
+            int pb = pillBarBottom();
+            if (r > l && pb > 0) LayoutProbe.block("pillsbottom", 0, pb - 1, 1, pb);
             if (near != null) LayoutProbe.block("greetnear", near[0], near[1], near[2], near[3]);
         }
         long now = android.os.SystemClock.uptimeMillis();
@@ -4757,9 +4759,31 @@ public class MainActivity extends Activity {
                 else if (!Dir.rtl() && left < near[2] + gap) dx += near[2] + gap - left;
             }
         }
+        // LAYOUT.md §3 (the TV's large font): with the big clock the stack must fit between the buttons' panel (16 under it) and the digits (12 over them);
+        // when it does not, it is drawn smaller as one block (never under 0.75; its words stay whole), its bottom on the line over the digits
+        float k = 1f;
+        int stackH = 0;
+        if (bigClockOn && homeCard != null && (homeCard.inRow() || homeCard.couch()) && date.getWidth() > 0 && pillBarBottom() > 0) {
+            for (View v : new View[] {date, zoneLine, prayerLine}) if (v != null && v.getVisibility() == View.VISIBLE && v.getParent() == date.getParent()) stackH = Math.max(stackH, v.getBottom() - date.getTop());
+            android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+            int[] box = ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl());
+            int[] at = new int[2];
+            date.getLocationInWindow(at);
+            float y0 = at[1] - date.getTranslationY();
+            float room = box[1] - bar(12) - (pillBarBottom() + bar(16));
+            if (stackH > 0 && y0 + dy < pillBarBottom() + bar(16)) {   // the stack would reach the panel: closer to the digits first, then smaller
+                dy = box[1] - bar(12) - stackH - y0;
+                if (y0 + dy < pillBarBottom() + bar(16)) k = Math.max(0.75f, room / stackH);
+            }
+        }
         for (View v : new View[] {date, zoneLine, prayerLine}) {
             if (v == null) continue;
-            if (v.getTranslationY() != dy) v.setTranslationY(dy);
+            float o = v.getParent() == date.getParent() ? v.getTop() - date.getTop() : 0;
+            float ty = k < 1f ? dy + (1f - k) * (stackH - o) : dy;   // each line keeps its place in the block, the block's bottom fixed
+            v.setPivotY(0);
+            v.setPivotX(date.getWidth() / 2f - (v.getLeft() - date.getLeft()));   // about the date's centre
+            if (v.getScaleX() != k) { v.setScaleX(k); v.setScaleY(k); }
+            if (v.getTranslationY() != ty) v.setTranslationY(ty);
             if (v.getTranslationX() != dx) v.setTranslationX(dx);
         }
     }
