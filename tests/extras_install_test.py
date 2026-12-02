@@ -33,7 +33,7 @@ if shutil.which("javac") and shutil.which("java"):
     urls = [l.split(" ", 2)[2] for l in out.splitlines() if l.startswith("url ")]
     words = {int(l.split(" ", 2)[1]): l.split(" ", 2)[2] for l in out.splitlines() if l.startswith("status ")}
     base = "https://github.com/tshi-dev/UrTV/releases/download/"
-    check("the add-on is looked for in apk-latest first, then apk-beta, then apk-next (apk-latest has no urtv-extras.apk: a 404 every time)",
+    check("the add-on is looked for at the TV's own channel: stable apk-latest, beta apk-beta, test apk-next (never a chain over the others)",
           urls == [base + "apk-latest/urtv-extras.apk", base + "apk-beta/urtv-extras.apk", base + "apk-next/urtv-extras.apk"], urls)
     check("each refusal of Android's installer has its own line (blocked, cancelled, broken file, another key, no space, incompatible), none the bare «جرّب مرة ثانية»",
           len({words.get(s) for s in (2, 3, 4, 5, 6, 7)}) == 6 and all(words.get(s) and words[s] != GEN for s in (2, 3, 4, 5, 6, 7)), words)
@@ -43,9 +43,8 @@ if shutil.which("javac") and shutil.which("java"):
 else:
     print("SKIP the JVM half: no javac")
 
-check("ExtrasActivity downloads through the list, the first file that comes wins, and a network error on one goes on to the next",
-      "for (String u : ExtrasWords.URLS)" in act and "MirrorInstall.download(u, f)" in act and "MirrorInstall.download(ExtrasWords.URL," not in act
-      and "catch (java.io.IOException e)" in act and "if (sha != null) break;" in act)
+check("ExtrasActivity downloads the file of the TV's own update channel (ExtrasWords.urlFor), never a chain over the other channels (a stable TV must not get a newer beta add-on; review F162)",
+      "MirrorInstall.download(ExtrasWords.urlFor(sa.urtv.home.phone.UpdateChannel.read(getApplicationContext())), f)" in act and "ExtrasWords.URLS" not in act and "MirrorInstall.download(ExtrasWords.URL," not in act)
 check("…nothing downloaded: the line says to check the internet",
       'S.t("ما قدرنا ننزّلها: تأكد أن التلفزيون متصل بالإنترنت وجرّب مرة ثانية")' in act)
 check("the installer's answer is read into words: failed(SaverInstallRule.installFailed(UpdateFlow.failure(status)))",
