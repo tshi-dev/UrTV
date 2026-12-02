@@ -17,6 +17,12 @@ Last update: 1 Dec 2026 11:05 UTC, the supervisor.
 For other work (games, sports, doctor, player), open a new session for the task and archive it when it's done. Its result goes here.
 
 ## Release
+- **2 Dec 03:10 Riyadh round.** next = 856b4d1b (adhan focus fix, apk-next 3.730). Release ON HOLD (design).
+  - Live jobs: design session_01HRGydUkPW4cQdEmEbeNAtu (round 3 + fontScale 1.3); backup/rows/whatsnew session_01HRGydRKWT2dBXoaSWpjamD (waits for design head); Percee remote session_01HRGydUunJd7Ko7weYa93xB (Checks on ee506c5; saver-first install order lead); reports 832–847 session_01HRGydV8Yke947HyY8MBeTA (Checks running); perf session_01HRGydTPV7tKmzFP1BN3T9E (needs meminfo tester round); Player rc3 done → public pre-release v0.11.0-rc2 (1192).
+  - Release session: work/44-doctor-poke a046087d (home pokes Doctor after boot), reviewer top-up asked.
+  - Doctor: main 85ffa1f (persisted after-restart job + poke) → doctor-beta build 1010; owner pre-approved public release IF tester doctor-1010c passes (send + 2 after looks). Owner pasted server 1010 (1010b adds an optional `via` column).
+  - Tester queue: doctor-1010c → player-rc2 (D-pad map) → adhan-youtube → hdmi-preview.
+  - Owner wants: «الجديد في التحديث» page (in backup session); X replies drafted for STC TV, adhan/YouTube, Netflix removal (4.5 option), Khalid (install order + big font).
 - **1 Dec 23:10 Riyadh round.** next = rc8 c5cd072b (apk-next 3.726). Release still ON HOLD for design.
   - Design job session_01HRGydUkPW4cQdEmEbeNAtu round 3 (work/44-design-a 83c2c8b9): robots→monogram, stocks align, clock collision/contrast, wide classic hours card, football <22px, light clock veil; + CardFrost BitmapShader & pause poll (perf review). Supervisor must LOOK at shots before the owner.
   - Backup/rows job session_01HRGydRKWT2dBXoaSWpjamD (work/44-backup-a 7ac66c6e): backup APPROVED; rows rework (no placeholder, ≥3 apps, grid, pill overlap) after merging design.
