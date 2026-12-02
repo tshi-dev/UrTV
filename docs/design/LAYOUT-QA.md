@@ -63,8 +63,8 @@ The rules are measured from what the debug apps log (`LayoutProbe`, the page's `
 
 ## Open when the work stopped (2 Dec, the owner asked to cut usage)
 
-The head's code was measured green: Layout shots 0 rules broken on e9aa9049, Checks green on 1f39384. Screens was re-dispatched for
-1f39384 after another session's run cancelled the first; its result is not in this record. Left open, from the supervisor's last review of
+The head's code was measured green: Layout shots 0 rules broken and Favourites tray green on e9aa9049; Checks and Screens green on 1f39384
+(this section is docs only). Left open, from the supervisor's last review of
 `1201-2148-fcf0688`:
 
 1. **Classic: an empty quadrant** (x 122–660, y 370–630) under the prayers card and beside the hours card. Either the hours card takes the
