@@ -2,24 +2,24 @@ Performing Streamed Install
 Success
 Performing Streamed Install
 Success
-shot home-00-idle 1888250
-shot home-01-top 1882156
-shot home-pill-1 1882156
-shot home-pill-2 1882156
-shot home-pill-3 1882156
-shot home-pill-4 1882156
-shot home-pill-5 1871555
-shot home-pill-6 1873391
-shot home-pill-7 1872476
-shot home-pill-8 1872476
-shot home-pill-left-1 1874811
-shot home-pill-left-2 1874811
-shot home-pill-left-3 1874811
-shot home-pill-left-4 1874811
-shot home-tasks-card-focused 2997722
+shot home-00-idle 1900548
+shot home-01-top 1891459
+shot home-pill-1 1891459
+shot home-pill-2 1881917
+shot home-pill-3 1881209
+shot home-pill-4 1881209
+shot home-pill-5 1881209
+shot home-pill-6 1881209
+shot home-pill-7 1881209
+shot home-pill-8 1881209
+shot home-pill-left-1 1882379
+shot home-pill-left-2 1882379
+shot home-pill-left-3 1882379
+shot home-pill-left-4 1882533
+shot home-tasks-card-focused 2991127
 
 Exception occurred while executing 'start':
-java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.MainActivity } from null (pid=4382, uid=2000) not exported from uid 10077
+java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.MainActivity } from null (pid=5178, uid=2000) not exported from uid 10077
 	at com.android.server.wm.ActivityStackSupervisor.checkStartAnyActivityPermission(ActivityStackSupervisor.java:1032)
 	at com.android.server.wm.ActivityStarter.executeRequest(ActivityStarter.java:1001)
 	at com.android.server.wm.ActivityStarter.execute(ActivityStarter.java:671)
@@ -36,14 +36,14 @@ java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000
 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2883)
 	at android.os.Binder.execTransactInternal(Binder.java:1159)
 	at android.os.Binder.execTransact(Binder.java:1123)
-shot tilawah-01-readers 2997722
-shot tilawah-02-readers-down 2997722
-shot tilawah-03-surah-grid 2997722
-shot tilawah-04-surah-grid-focus 2997722
-shot tilawah-05-player 2997722
+shot tilawah-01-readers 2991127
+shot tilawah-02-readers-down 2991127
+shot tilawah-03-surah-grid 2991127
+shot tilawah-04-surah-grid-focus 2991127
+shot tilawah-05-player 3059860
 
 Exception occurred while executing 'start':
-java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.MainActivity } from null (pid=4531, uid=2000) not exported from uid 10077
+java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.MainActivity } from null (pid=5386, uid=2000) not exported from uid 10077
 	at com.android.server.wm.ActivityStackSupervisor.checkStartAnyActivityPermission(ActivityStackSupervisor.java:1032)
 	at com.android.server.wm.ActivityStarter.executeRequest(ActivityStarter.java:1001)
 	at com.android.server.wm.ActivityStarter.execute(ActivityStarter.java:671)
@@ -60,12 +60,12 @@ java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000
 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2883)
 	at android.os.Binder.execTransactInternal(Binder.java:1159)
 	at android.os.Binder.execTransact(Binder.java:1123)
-shot tilawah-06-stations-or-adhan-tab 714965
-shot tilawah-07-adhan-tab 715012
-shot tilawah-08-adhan-volume-row 701967
+shot tilawah-06-stations-or-adhan-tab 922191
+shot tilawah-07-adhan-tab 922202
+shot tilawah-08-adhan-volume-row 1124250
 
 Exception occurred while executing 'start':
-java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.AdhanActivity } from null (pid=4717, uid=2000) not exported from uid 10077
+java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000 cmp=sa.urtv.home/.tilawah.AdhanActivity } from null (pid=5558, uid=2000) not exported from uid 10077
 	at com.android.server.wm.ActivityStackSupervisor.checkStartAnyActivityPermission(ActivityStackSupervisor.java:1032)
 	at com.android.server.wm.ActivityStarter.executeRequest(ActivityStarter.java:1001)
 	at com.android.server.wm.ActivityStarter.execute(ActivityStarter.java:671)
@@ -82,36 +82,36 @@ java.lang.SecurityException: Permission Denial: starting Intent { flg=0x10008000
 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2883)
 	at android.os.Binder.execTransactInternal(Binder.java:1159)
 	at android.os.Binder.execTransact(Binder.java:1123)
-shot tilawah-09-adhan-voices 701967
-shot tilawah-10-adhan-voices-focus 701967
-shot home-now-playing 3098007
-shot home-now-playing-card-focused 3107529
-shot saver-now-playing 1862208
-shot settings-a-buttons-hub 300476
-shot settings-a-buttons-prayer 293635
+shot tilawah-09-adhan-voices 1490371
+shot tilawah-10-adhan-voices-focus 1268286
+shot home-now-playing 3137889
+shot home-now-playing-card-focused 3146657
+shot saver-now-playing 1615488
+shot settings-a-buttons-hub 300990
+shot settings-a-buttons-prayer 291745
 shot settings-a-buttons-photos 44232
-shot settings-a-buttons-look-cards 3008450
-shot settings-b-couch-prayer 205777
-shot settings-b-couch-photos 214348
-shot settings-b-couch-look 180782
-shot settings-b-couch-look-cards 177749
-shot settings-b-couch-saver 159866
-shot settings-b-couch-apps 211421
-shot settings-b-couch-matches 203448
+shot settings-a-buttons-look-cards 3059860
+shot settings-b-couch-prayer 205702
+shot settings-b-couch-photos 212717
+shot settings-b-couch-look 180599
+shot settings-b-couch-look-cards 171369
+shot settings-b-couch-saver 159841
+shot settings-b-couch-apps 211067
+shot settings-b-couch-matches 203714
 shot settings-b-couch-family 134355
-shot settings-b-couch-lang 184102
-shot settings-b-couch-about 218771
+shot settings-b-couch-lang 184081
+shot settings-b-couch-about 219386
 shot settings-b-couch-search 87211
-shot settings-c-tvos-hub 120589
-shot settings-c-tvos-prayer 224553
-shot couch-none-date 1779728
-shot couch-row-gear 1755470
-shot couch-header 1778026
-shot couch-panel 1393801
-shot couch-panel-settings 1392899
-shot couch-panel-settings-open 205777
-shot home-side-cards-a 1707857
-shot home-side-cards-b 1700882
+shot settings-c-tvos-hub 110945
+shot settings-c-tvos-prayer 206431
+shot couch-none-date 1832664
+shot couch-row-gear 1797124
+shot couch-header 1810661
+shot couch-panel 1411274
+shot couch-panel-settings 1410083
+shot couch-panel-settings-open 205702
+shot home-side-cards-a 1784836
+shot home-side-cards-b 1784811
 buttons	احذف صورة	6	6	OK	احذف صورة الرئيسية والتوقف ›
 buttons	أذاني من ملف	5	6	OK	أضف من فلاشة أو التنزيلات يُنسخ الملف إلى التلفزيون ولا يُشغَّل من الفلاشة من ال
 buttons	الأدعية والتذكيرات	6	7	OK	إضافة دعاء أو تذكير صوت من «صوتياتي» سورة الكهف يوم الجمعة جاهز: قارئ من «تلاوة»
@@ -127,11 +127,11 @@ couch	بحث في الإعدادات	2	2	OK
 tvos	احذف صورة	6	6	OK	احذف صورة الرئيسية والتوقف ›
 tvos	أذاني من ملف	5	6	OK	أضف من فلاشة أو التنزيلات يُنسخ الملف إلى التلفزيون ولا يُشغَّل من الفلاشة من ال
 tvos	الأدعية والتذكيرات	6	7	OK	إضافة دعاء أو تذكير صوت من «صوتياتي» سورة الكهف يوم الجمعة جاهز: قارئ من «تلاوة»
-tvos	التطبيقات المخفية	12	12	OK	
-tvos	حجم البطاقات	12	12	OK	أصغر عادي أكبر
+tvos	التطبيقات المخفية	13	12	OVER	
+tvos	حجم البطاقات	13	12	OVER	أصغر عادي أكبر
 tvos	بحث في الإعدادات	1	2	OK	اكتب كلمة، مثل: صوت، لون، مدينة
-shot bug-a-dock-few-apps 1804776
-shot bug-h-sand-reminder 1639807
+shot bug-a-dock-few-apps 1851023
+shot bug-h-sand-reminder 1684394
 shot bug-h-sand-letters 197960
 bug-a-dock-few-apps.png
 bug-h-sand-letters.png
