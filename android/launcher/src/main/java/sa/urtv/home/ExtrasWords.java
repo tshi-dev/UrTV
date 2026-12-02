@@ -16,6 +16,14 @@ public final class ExtrasWords {
     public static final String PERMISSION = "sa.urtv.permission.EXTRAS";
     /** the release file (the same release as the home and the screensaver) */
     public static final String URL = "https://github.com/tshi-dev/UrTV/releases/download/apk-latest/urtv-extras.apk";
+    /**
+     * The add-on's file at the TV's own update channel, the same rule as the updater (UpdateRules.baseFor): stable = apk-latest, «النسخ التجريبية» = apk-beta,
+     * the test channel = apk-next. A beta TV took the add-on from apk-latest, which holds no add-on file before 4.4 (user report 837: a 404 for every beta tester).
+     */
+    public static String urlFor(String channel) {
+        String tag = "next".equals(channel) ? "apk-next" : "beta".equals(channel) ? "apk-beta" : "apk-latest";   // UpdateRules.baseFor's three (kept equal by tests/extras_test.py); no dependency: other builds and tests compile this file alone
+        return "https://github.com/tshi-dev/UrTV/releases/download/" + tag + "/urtv-extras.apk";
+    }
 
     // the add-on's calls (the home asks)
     public static final String STATUS = "status", TYPE = "type", PRESS = "press", SLEEP = "sleep", GO_HOME = "go_home", WATCH = "watch";
