@@ -1,0 +1,9 @@
+Error while accessing provider:sa.urtv.doctor.after
+java.lang.IllegalStateException: Could not find provider: sa.urtv.doctor.after
+	at com.android.commands.content.Content$Command.execute(Content.java:519)
+	at com.android.commands.content.Content.main(Content.java:735)
+	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:359)
+0
+12-02 04:00:59.080   666  2611 W ContentProviderHelper: [TclAppBoot]:forbid start Provider cpi = ContentProviderInfo{name=sa.urtv.doctor.after className=sa.urtv.doctor.AfterPoke}
+12-02 04:00:59.080   666  1357 I TclAppBoot: [TclAppBootManagerImpl]:TclAppBootInfo{callerPkgName = 'android',callerFlag = '1',calleePkgName = 'sa.urtv.doctor',calleeComponent = 'sa.urtv.doctor/.AfterPoke',calleeFlag = '16',bootType = 'content_provider',broadcastAction = '',time = '1796173259079',is

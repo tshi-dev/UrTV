@@ -1,0 +1,12 @@
+reboot 03:42:45
+restarting the TV…
+TV is back (0 s)
+up 03:46:12:  03:46:12 up 3 min,  0 users,  load average: 16.92, 9.62, 3.93
+== step5 job right after up 03:46:13
+0
+== 5 min after up 03:50:44
+0
+== 15 min after up 04:00:45
+12-02 03:43:19.969   666  1357 I TclAppBoot: [TclAppBootManagerImpl]:TclAppBootInfo{callerPkgName = 'android',callerFlag = '537395201',calleePkgName = 'sa.urtv.doctor',calleeComponent = 'sa.urtv.doctor/.AfterBoot',calleeFlag = '0',bootType = 'broadcast',broadc
+0
+FINISHED5
