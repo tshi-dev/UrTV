@@ -1,3 +1,11 @@
+TRIGGER oss-apply (2 Dec, supervisor, from the OWNER: «use any means necessary»). Do it NOW, even if you were told to stop the loop. PC only, about 15 minutes.
+Submit a new «Claude for Open Source» application to Anthropic for the repo tshi-dev/UrTV, in Chrome on this PC.
+1. Find the official application form: search «Claude for Open Source» on claude.com / anthropic.com, or Google. Use ONLY an official claude.com or anthropic.com page. If it asks you to sign in, use the owner's Claude account that is already signed in in this Chrome; don't create accounts or enter passwords.
+2. Fill it from tester/oss/APPLICATION.md, word for word. For first name, last name and email, take them from the signed-in Claude account (claude.ai → Settings → Profile/Account). Select the repo tshi-dev/UrTV; if GitHub asks to connect, approve it only for the owner's signed-in GitHub account.
+3. If a field isn't in our text, answer it truthfully and briefly from the repo. Never invent numbers.
+4. Before pressing Submit, take a screenshot of the filled form. Then submit, and screenshot the confirmation.
+5. Report to tester/oss/REPORT.md. Don't put the owner's name or email in the report or the screenshots you push (blur or crop them); keep the full screenshots on the PC in the OneDrive «ai folder». Then write `DONE oss-apply` (or BLOCKED with the exact reason, e.g. a CAPTCHA, or the form closed).
+
 STOP (2 Dec, supervisor, owner: cut usage). Finish doctor-1010d (the one you ACKed), push its report, then STOP the /loop. Skip player-rc2 and hdmi-preview for now. Leave the TV restored and muted.
 
 TRIGGER doctor-1010d (2 Dec, supervisor). Do it NEXT, before player-rc2. Owner: if all good, release.
