@@ -18,6 +18,8 @@ The rules are measured from what the debug apps log (`LayoutProbe`, the page's `
 | the date's stack clear of the big clock (§7) | ≥ 12 px above the digits |
 | the big clock's contrast (§7) | ≥ 3:1: the digits' own pixels against the 12 px band round them, from the screen's pixels (PixelCopy) |
 | no placeholder (§8) | a dock tile drawn from the system's default icon fails the run |
+| no word cut, at font size 1.0 and 1.3 (§3) | any shown TextView ended with «…», with lines hidden, or taller than its box fails the run |
+| the date's stack at the large font (§3) | ≥ 16 px under the buttons' panel, ≥ 32 px from the greeting's lines beside it |
 
 ## The sets
 
@@ -44,6 +46,7 @@ The rules are measured from what the debug apps log (`LayoutProbe`, the page's `
 | The owner's square brown focus | Reproduced with his exact settings (graphite, light, tvOS settings, solid focus, «صوري والخلفيات» focused): `settings-owner-graphite-light-tvos`. On rc8 the brown is graphite light's own focus fill (#8A4F00), and the corners are **rounded**: 28 px focused and unfocused, measured. The square corners were build 3.725's. |
 | The classic hours card, a 1100 px slab | One column, like the two cards above it. |
 | The football home's words under 22 px | Floored at 22 px in the launcher's page (`html.frost #fb`). The prayers sit in two columns of three, so all of them fit and a time never breaks from its «ص»/«م». |
+| The TV's large font (a user's report, the 22:22 message) | Shots at font size 1.3 in both modes (the home and every settings style), with any cut word failing the run. At 1.0 the «أزرار» hub summary ended in «…»: it wraps now. At 1.3 the date over the big clock ran into the weather lines and up to the buttons' panel: it keeps 32 px and 16 px, drawn smaller as one block only when it must. |
 | The light clock under the veil | The veil's middle band is thinned while the big clock is on (`Look.scrim`), and the digits follow the picture. |
 
 ## What a picky designer would still say

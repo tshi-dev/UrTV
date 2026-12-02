@@ -60,6 +60,17 @@ The page's shrink-to-fit (`fitCards`, the `--z` steps) still pages a long list, 
 card shows fewer rows rather than smaller ones. Before this, the side cards' secondary lines were 11 to 13 px at 1080p (the side column's page used
 `vw` of a 340 px view).
 
+### The TV's large font
+
+A user on 4.4 beta: «الخط كبير يضيع جزء من النص في المستطيل». Every card, row, button and tile fits its words **at the TV's font size 1.15 and
+1.3**: no word cut, no «…» on a label, no line hidden; **the box grows instead** (a settings button's summary wraps to more lines). The cards'
+page keeps its own sizes (the WebView's text zoom is 100); the native screens scale with the font. The shots run at 1.3 in both modes, and a
+debug build logs any shown TextView whose text is cut (`LayoutProbe.clipped`, `SettingsActivity.probeClips`), which fails the run.
+
+With the big clock, the date's stack (the date, the zone line, the prayer line) must fit between the buttons' panel (16 under it) and the digits
+(12 over them, 24 when there is room), and keep 32 clear of the greeting's lines beside it. When the font is so large that it cannot, the stack is
+drawn smaller as one block (never under 0.75, every word whole) rather than cutting or overlapping anything (`applyLift`, measured).
+
 ## 4. A card
 
 One anatomy for every kind: **label, primary, secondary**. No hairline after the label (it was a gold rule running across the card), no corner
