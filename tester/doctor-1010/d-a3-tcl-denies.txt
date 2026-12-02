@@ -1,0 +1,6 @@
+==TCL
+calleeComponent = 'sa.urtv.doctor/.AfterBoot',calleeFlag = '0',bootType = 'broadcast',broadcastAction = 'android.intent.action.BOOT_COMPLETED',time = '1796181927620',isAutoStart = 'true',isAllow = 'false',reason = 'callee_does't_have_OP_AUTO_START_permission.',count = '1'}
+calleeComponent = 'sa.urtv.doctor/.AfterJob',calleeFlag = '16',bootType = 'bind_service_form_job',broadcastAction = '',time = '1796182233360',isAutoStart = 'true',isAllow = 'false',reason = 'callee_does't_have_OP_AUTO_START_permission.',count = '1'}
+calleeComponent = 'sa.urtv.doctor/.AfterJob',calleeFlag = '16',bootType = 'bind_service_form_job',broadcastAction = '',time = '1796182233366',isAutoStart = 'true',isAllow = 'false',reason = 'callee_does't_have_OP_AUTO_START_permission.',count = '1'}
+==JOB
+4

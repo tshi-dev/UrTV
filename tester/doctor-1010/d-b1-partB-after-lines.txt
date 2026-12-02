@@ -1,0 +1,21 @@
+12-02 06:43:14.581  6061  6061 I UrTVDoctor: after entry job
+12-02 06:43:14.595  6061  6084 I UrTVDoctor: after job: restarted true taken 0 sent 0 up 1093 s -> look 1
+12-02 06:43:14.612  6061  6084 I UrTVDoctor: after look 1 via job took_over none up 1093 s
+12-02 06:43:20.523  6061  6084 I UrTVDoctor: after sent 1
+12-02 06:43:20.523  6061  6084 I UrTVDoctor: after waits 534 s in this run for look 2
+12-02 06:45:26.902  6061  6061 I UrTVDoctor: report-part 2 n":"Maher-Al-Muaiqly","ok":true},{"alt":false,"audio":true,"first_ms":805,"http":200,"kb16_ms":1087,"n":"Yasser-Al-Dosari","ok":true},{"alt":false,"audio":true,"first_ms":300,"http"
+12-02 06:45:33.037  6061  6061 I UrTVDoctor: sent true {"analyse":false,"code":"D-4CKX-SQ79","fixes":{},"ok":true,"tips":["lite_on"]}
+12-02 06:45:33.037  6061  6061 I UrTVDoctor: after arm keep (was armed true used false taken 1 sent 1)
+12-02 06:45:33.041  6061  6061 I UrTVDoctor: after job scheduled in 0 s ok
+12-02 06:45:33.047  6061  6061 I UrTVDoctor: after job stopped by the system
+12-02 06:45:35.527  6061  6084 I UrTVDoctor: after: the job was stopped before look 2
+12-02 06:46:12.096  6061  6061 I UrTVDoctor: after entry job
+12-02 06:46:12.097  6061  6385 I UrTVDoctor: after job: restarted true taken 1 sent 1 up 1270 s
+12-02 06:46:12.097  6061  6385 I UrTVDoctor: after waits 362 s in this run for look 2
+12-02 06:52:14.606  6061  6385 I UrTVDoctor: after job: restarted true taken 1 sent 1 up 1633 s -> look 2
+12-02 06:52:14.621  6061  6385 I UrTVDoctor: after look 2 via job took_over none up 1633 s
+12-02 06:52:22.695  6061  6385 I UrTVDoctor: after sent 2
+12-02 06:52:22.695  6061  6385 I UrTVDoctor: after done
+12-02 06:52:22.700  6061  6061 I UrTVDoctor: after job stopped by the system
+12-02 06:52:22.700  6061  6385 I UrTVDoctor: after off
+12-02 06:52:22.701  6061  6385 I UrTVDoctor: after next none

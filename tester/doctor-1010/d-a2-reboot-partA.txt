@@ -1,0 +1,31 @@
+reboot 06:24:52
+restarting the TV…
+TV is back (0 s)
+up 06:28:19:  06:28:19 up 3 min,  0 users,  load average: 17.45, 9.71, 3.95
+== step5 job right after up 06:28:20
+3
+  JOB #u0a84/1010: cf54089 sa.urtv.doctor/.AfterJob
+    u0a84 tag=*job*/sa.urtv.doctor/.AfterJob#1010
+    Source: uid=u0a84 user=0 pkg=sa.urtv.doctor
+    JobInfo:
+      Service: sa.urtv.doctor/.AfterJob
+      PERSISTED
+      Priority: 300 [DEFAULT]
+      Requires: charging=false batteryNotLow=false deviceIdle=false
+      Minimum latency: +3m11s692ms
+      Max execution delay: +4m11s692ms
+      Backoff: policy=0 initial=+1m0s0ms
+      Has early constraint
+      Has late constraint
+    Required constraints: TIMING_DELAY DEADLINE [0xc0000000]
+    Preferred constraints:
+    Dynamic constraints:
+    Satisfied constraints: DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED TARE_WEALTH WITHIN_QUOTA [0xb400000]
+== 5 min after up 06:32:51
+3
+== 15 min after up 06:42:53
+12-02 06:25:27.621   678  1359 I TclAppBoot: [TclAppBootManagerImpl]:TclAppBootInfo{callerPkgName = 'android',callerFlag = '537657345',calleePkgName = 'sa.urtv.doctor',calleeComponent = 'sa.urtv.doctor/.AfterBoot',calleeFlag = '0',bootType = 'broadcast',broadc
+12-02 06:30:33.361   678  1359 I TclAppBoot: [TclAppBootManagerImpl]:TclAppBootInfo{callerPkgName = 'android',callerFlag = '536870913',calleePkgName = 'sa.urtv.doctor',calleeComponent = 'sa.urtv.doctor/.AfterJob',calleeFlag = '16',bootType = 'bind_service_form
+12-02 06:30:33.366   678  1359 I TclAppBoot: [TclAppBootManagerImpl]:TclAppBootInfo{callerPkgName = 'android',callerFlag = '536870913',calleePkgName = 'sa.urtv.doctor',calleeComponent = 'sa.urtv.doctor/.AfterJob',calleeFlag = '16',bootType = 'bind_service_form
+3
+FINISHED5

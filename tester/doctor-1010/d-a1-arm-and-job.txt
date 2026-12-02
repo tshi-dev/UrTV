@@ -1,0 +1,24 @@
+12-02 06:23:18.306  5004  5004 I UrTVDoctor: report-part 2 rahman-Al-Sudais","ok":true},{"alt":false,"audio":true,"first_ms":285,"http":200,"kb16_ms":406,"n":"Maher-Al-Muaiqly","ok":true},{"alt":false,"audio":true,"first_ms":565,"http":200,"kb16_ms":687,"n":"Y
+12-02 06:23:26.417  5004  5004 I UrTVDoctor: sent true {"analyse":false,"code":"D-TEH3-7KEC","fixes":{},"ok":true,"tips":["lite_on"]}
+12-02 06:23:26.418  5004  5004 I UrTVDoctor: after arm arm (was armed true used false taken 0 sent 0)
+12-02 06:23:26.427  5004  5004 I UrTVDoctor: after armed D-TEH3-7KEC boot_count 274
+12-02 06:23:26.432  5004  5004 I UrTVDoctor: after job scheduled in 300 s ok
+12-02 06:23:26.432  5004  5004 I UrTVDoctor: after: a TCL (auto-start control): the persisted job is the way in
+==JOB
+  JOB #u0a84/1010: ddd9c1a sa.urtv.doctor/.AfterJob
+    u0a84 tag=*job*/sa.urtv.doctor/.AfterJob#1010
+    Source: uid=u0a84 user=0 pkg=sa.urtv.doctor
+    JobInfo:
+      Service: sa.urtv.doctor/.AfterJob
+      PERSISTED
+      Priority: 300 [DEFAULT]
+      Requires: charging=false batteryNotLow=false deviceIdle=false
+      Minimum latency: +5m0s0ms
+      Max execution delay: +6m0s0ms
+      Backoff: policy=0 initial=+1m0s0ms
+      Has early constraint
+      Has late constraint
+    Required constraints: TIMING_DELAY DEADLINE [0xc0000000]
+    Preferred constraints:
+    Dynamic constraints:
+    Satisfied constraints: DEVICE_NOT_DOZING BACKGROUND_NOT_RESTRICTED TARE_WEALTH WITHIN_QUOTA [0xb400000]

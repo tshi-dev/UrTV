@@ -1,0 +1,9 @@
+AUTO_START: ignore; rejectTime=+12m36s360ms ago
+AUTO_START rc=0
+Error: Unknown operation string: APP_AUTO_START
+APP_AUTO_START rc=255
+ASSOC_START rc=0
+Current settings written.
+---
+AUTO_START: allow; rejectTime=+12m36s565ms ago
+ASSOC_START: allow
