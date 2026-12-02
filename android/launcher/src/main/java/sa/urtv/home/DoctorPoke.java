@@ -18,6 +18,20 @@ final class DoctorPoke {
     static final String PKG = "sa.urtv.doctor", AUTHORITY = "content://sa.urtv.doctor.after", METHOD = "after_boot",
             ACTION = "sa.urtv.doctor.AFTER_BOOT", RECEIVER = "sa.urtv.doctor.AfterBoot", TAG = "UrTVDoctorPoke";
 
+    /**
+     * The nudge on a thread of its own, a daemon one (review F160): the caller never waits for the Doctor, and a Doctor that hangs only costs this
+     * thread (never the home's broadcast, never the main thread). One per process (afterBoot keeps it).
+     */
+    static void afterBootAsync(final Context c) {
+        try {
+            Thread t = new Thread(() -> afterBoot(c.getApplicationContext()), "doctor-poke");
+            t.setDaemon(true);
+            t.start();
+        } catch (RuntimeException e) {
+            Log.w(TAG, "after boot: not started");
+        }
+    }
+
     private static final java.util.concurrent.atomic.AtomicBoolean ASKED = new java.util.concurrent.atomic.AtomicBoolean();
 
     /** nudge the Doctor once per process (the boot looks come twice: the first one asks); true when a nudge was sent. Off the main thread only (it does nothing on it). */

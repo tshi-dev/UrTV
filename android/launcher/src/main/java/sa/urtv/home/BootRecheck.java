@@ -49,7 +49,7 @@ public final class BootRecheck {
                 } finally {
                     if (pending != null) pending.finish();   // the broadcast is released first: a slow Doctor can never hold it into an ANR (review F160)
                 }
-                DoctorPoke.afterBoot(app);   // then, once (the first look; DoctorPoke keeps it): the Doctor's after-restart check, TCL holds its own BOOT_COMPLETED back
+                DoctorPoke.afterBootAsync(app);   // then, once, on a thread of its own (the first look; DoctorPoke keeps it): the Doctor's after-restart check, TCL holds its own BOOT_COMPLETED back
 
             }, "boot-recheck").start();
         } catch (RuntimeException e) {
