@@ -22,3 +22,4 @@ doctor-1010
 hdmi-preview
 player-rc2
 doctor-1010b
+adhan-youtube

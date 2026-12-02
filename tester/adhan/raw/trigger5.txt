@@ -1,0 +1,7 @@
+Playing surah 36 by sudais.
+PAUSE sent.
+id.media.AudioTrack u/pid:10162/5060 state:paused attr:AudioAttributes: usage=USA
+id.media.AudioTrack u/pid:10064/6675 state:started attr:AudioAttributes: usage=US
+trig 03:33:57
+Adhan playing.
+FIN5
