@@ -90,6 +90,20 @@ final class ControlText {
         return null;
     }
 
+    /** the TV's own settings: the Bluetooth tile's last try */
+    static final String TV_SETTINGS = "android.settings.SETTINGS";
+
+    /**
+     * R-563 (report 837: «البلوتوث» opened nothing): what the tile tries on OK, in order: each of BLUETOOTH_ACTIONS this TV resolves, then the TV's own
+     * settings. An answer that resolves but will not start (not exported, no CATEGORY_DEFAULT, a vendor's stub) throws, and the next is tried, never nothing.
+     */
+    static java.util.List<String> bluetoothTries(Opens tv) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (String a : BLUETOOTH_ACTIONS) if (tv.opens(a)) out.add(a);
+        out.add(TV_SETTINGS);
+        return out;
+    }
+
     /** The action the «إدارة التطبيقات» tile opens: the first of APPS_ACTIONS this TV can open, or null (then there is no tile). */
     static String appsAction(Opens tv) {
         for (String a : APPS_ACTIONS) if (tv.opens(a)) return a;

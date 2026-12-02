@@ -16,4 +16,18 @@ final class OverlayOfferRule {
     static boolean due(boolean kickoffOn, boolean overOtherApps, boolean canDraw, boolean kids, boolean setupRunning, int shownVersion) {
         return kickoffOn && overOtherApps && !canDraw && !kids && !setupRunning && shownVersion < VERSION;
     }
+
+    /**
+     * R-564 (report 843: the remote's Settings key works on our home, not inside YouTube): outside our home only the add-on's service catches that key
+     * (SettingsKey, Android 9 and newer). The same bar, once (its own versioned flag, never at every boot), tells whoever has the add-on missing or off.
+     */
+    static final int KEY_VERSION = 1;
+    static final String KEY_KEY = "settings_key_offer_v";
+    /** SettingsKey.MIN_FILTER_SDK: below Android 9 the add-on never catches a key, so there is nothing to offer */
+    static final int KEY_MIN_SDK = 28;
+
+    /** the Settings-key offer is due: Android 9+, the add-on not installed or its service off, no stock home answering the key itself, not kids, no setup, not shown yet */
+    static boolean keyDue(int sdk, boolean addonOn, boolean stockHome, boolean kids, boolean setupRunning, int shownVersion) {
+        return sdk >= KEY_MIN_SDK && !addonOn && !stockHome && !kids && !setupRunning && shownVersion < KEY_VERSION;
+    }
 }

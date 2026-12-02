@@ -1025,6 +1025,11 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
        elif [ "$WIZARD_KEPT" = yes ]; then why="Its setup wizard must stay on to keep the saved Wi-Fi password, and Home still goes to the stock home"
        else why="Home did not open the new launcher after the role and the home activity were asked twice (some firmware pins Home to its own launcher)"; fi
        echo "Home switch skipped: this TV keeps its own home screen. $why ($DIAG). UrTV works as an app and as the screensaver; the stock home is back as it was. This is not an error, and trying again will not change it."
+       # R-565 (report 840, a Xiaomi Google TV): on a Google TV this end is expected since 4.3 and the add-on is how Home opens ours; the line said only
+       # «the tile», so the run stopped there. Said here, where it happens (docs/SETUP-PROMPT.md step 6); never on a Chromecast (dock.sh cast is its answer)
+       if [ "${STOCK%%/*}" = com.google.android.apps.tv.launcherx ] && [ "$CAST_KEPT" != yes ]; then
+         echo "Google TV (the stock home is launcherx): this is expected, the Home key goes to Google TV's home whatever the role says. Home opens UrTV through the add-on: optimize/install.sh addon, optimize/dock.sh extras-setup, optimize/dock.sh home-watch on, then optimize/check-home.sh (docs/SETUP-PROMPT.md, step 6). Do not run the launcher switch again and never turn launcherx off."
+       fi
        echo "للشخص: تلفزيونك ما صار الشاشة الرئيسية في هذا التلفزيون، لكنه يشتغل من أيقونة «تلفزيونك» في صف التطبيقات."
        mkdir -p "${URTV_RUN_DIR:-optimize/run}"
        echo "Home switch: skipped, this TV keeps its own home screen (open UrTV from its «تلفزيونك» tile in the apps row)" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;

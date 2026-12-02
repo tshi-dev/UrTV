@@ -126,9 +126,18 @@ check("…each one in the manifest's <queries> (Android 11+ resolves only what i
 check("the tile is there only when one resolves, opens it behind the TV's settings' lock, and has its own icon",
       "final Intent bluetooth = bluetoothIntent();" in center and "if (bluetooth != null)" in center
       and "pm.resolveActivity(new Intent(a), 0) != null" in center
-      and "host.launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, bluetooth, ControlText.BLUETOOTH)" in center
+      and "host.launchFirstGuarded(ParentalPolicy.PILL_TV_SETTINGS, bluetoothTries(), ControlText.BLUETOOTH)" in center
       and 'BLUETOOTH = S.n("البلوتوث")' in text and 'BLUETOOTH_HINT = S.n("الريموت والملحقات")' in text
       and (ROOT / "android/launcher/src/main/res/drawable/ic_bluetooth.xml").exists())
+# R-563 (report 837: the tile opened nothing): an answer that resolves but will not start (not exported, no CATEGORY_DEFAULT) threw inside launch() and was
+# swallowed; OK now tries each Bluetooth action that resolves, then the TV's settings (the cases: bluetoothtries in tests/control_center_cases.tsv)
+lfg = main[main.find("private void launchFirstGuarded("):][:400]
+check("R-563: OK on «البلوتوث» tries each Bluetooth screen that resolves, then the TV's settings, the next one whenever a start throws",
+      "ControlText.bluetoothTries(" in center and 'TV_SETTINGS = "android.settings.SETTINGS"' in text and "out.add(TV_SETTINGS);" in text
+      and "void launchFirstGuarded(int path, java.util.List<Intent> tries, String name);" in center
+      and "MainActivity.this.launchFirstGuarded(path, tries, name)" in main
+      and "guarded(path, packageOf(tries.get(0)), name, () -> { for (Intent i : tries) if (launch(i)) return; });" in lfg
+      and "} catch (RuntimeException e) {\n            return false;" in main[main.find("private boolean launch(Intent i) {"):][:400], lfg)
 apps_block = text[text.index("static final String[] APPS_ACTIONS = {"):text.index("};", text.index("static final String[] APPS_ACTIONS = {"))]
 check("PR #18 «إدارة التطبيقات»: the apps actions in order, each in the manifest's <queries>, the tile only when one resolves, behind the TV settings' lock, unticked by default and for anyone who saved the editor before it existed",
       re.findall(r'"([A-Za-z0-9_.]+)"', apps_block) == ["android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS", "android.settings.MANAGE_APPLICATIONS_SETTINGS", "android.settings.APPLICATION_SETTINGS"]

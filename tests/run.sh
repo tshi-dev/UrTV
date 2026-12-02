@@ -25,6 +25,7 @@ python3 tests/photo_log_test.py   # 4.4 beta 4: photo load errors in the log, a 
 python3 tests/upload_test.py
 python3 tests/photo_twin_test.py   # 4.4 beta 4: the same photo is kept once
 python3 tests/install_extras_test.py
+python3 tests/extras_install_test.py   # R-562 report 837: «ثبّت الإضافة» finds the add-on in apk-latest, apk-beta or apk-next; the installer's refusal in words
 python3 tests/share_test.py
 python3 tests/install_versions_test.py
 python3 tests/install_retry_test.py
@@ -436,6 +437,7 @@ python3 tests/clean_prayer_card_test.py   # «UrTV النظيف»'s prayer card 
 python3 tests/clear_text_test.py   # «نص أوضح» (4.3.1): one setting that makes the grey words and numbers of the home and the screensaver as clear
 python3 tests/control_shape_test.py   # 4.3.1 «شكل لوحة التحكم»: the control center is the tall panel (default, as 4.3) or a wide page; both fit 1080p
 python3 tests/dock_retry_test.py   # Hotfix 4.3: after a cold start the favourites row showed only five apps (two users, 4.2 and 4.3). showApps() f
+python3 tests/icons_note_test.py   # rc8 report 847: «أيقونات» leaves the other apps in «كل التطبيقات»; the home says so once
 python3 tests/factory_test.py   # «تخلّص من واجهة المصنع» (its own row in the settings): the engine on SetupEngineRun's fake TV (the offer and i
 python3 tests/rescue_home_test.py   # 4.4 (R7): the rescue's fallback home: armed before the stock home goes, off when it is back; the factory step only where needed; a PC-switched TV gets its stock home back
 python3 tests/fragment_keep_test.py   # 4.3.2 (a user's adhan times and prayer card disappeared after 4.3.1): the home keeps the screensaver's last RE
@@ -526,6 +528,7 @@ node tests/page.test.mjs
 node tests/mkbar_push.test.mjs   # 4.4 beta 4: «شريط الأسواق» on or off reaches the running page
 node tests/clock_off.test.mjs   # 4.4 beta 4: a TV clock far off: «ساعة التلفزيون غير مضبوطة» instead of a wrong date
 node tests/photo_log.test.mjs   # 4.4 beta 4: a photo that does not load is said, and a bundled one that loads stands in
+node tests/photo_old_engine.test.mjs   # reports 841/845: without `inset` (WebView 80-86) the photo still covers the screen, a pack's shows, never under a black layer
 node tests/lite_cpu.test.mjs   # 4.4 beta 4: «الوضع الخفيف» stays light (no animation, under 2 % main thread)
 node tests/fb_focus.test.mjs   # 4.4 beta 4: the football widgets' focus is a scale and a shadow
 node tests/pack_fallback.test.mjs   # 4.4 beta 3: a pack or «صوري» photo that does not load never leaves the screensaver black (a bundled photo shows)
@@ -554,6 +557,7 @@ node tests/couch_row.test.mjs   # 4.4 the page: «كنبة» (#row=1, the cards 
 node tests/tvos_row.test.mjs   # 4.4 beta 2 «tvOS»: the page's glass row, two cards wide, four days, rowOverflow
 node tests/card_title.test.mjs   # 4.4 the owner: a home card's title clear of its rounded corner and the rule, at the start, in every style and layout
 node tests/photo_mask_page.test.mjs   # 4.4 the phone page «صوري»: a photo with its mask, checked on the phone, previewed, sent after the photo; the page's own CSP
+node tests/photo_full_page.test.mjs   # report 842 (R-560): «صوري» full from the phone says the number (a count, not the space), keeps the ones that arrived, shows the list again
 node tests/reminder_page.test.mjs   # the screensaver's reminder card: its time, «الآن», «تم», the snooze, the keys, the adhan, English
 node tests/tvports_page.test.mjs   # the packaged page with simulated webOS and Tizen keys
 node tests/game_phone_page.test.mjs   # The party games' phone page (assets/quiz/game.html) in a real browser against the REAL room and server (tests/

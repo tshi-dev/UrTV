@@ -59,7 +59,7 @@ public class ExtrasActivity extends Activity {
                 return;
             }
             if (status == PackageInstaller.STATUS_SUCCESS) { working = false; runOnUiThread(ExtrasActivity.this::refresh); return; }
-            failed();
+            failed(SaverInstallRule.installFailed(sa.urtv.home.phone.UpdateFlow.failure(status)));   // R-562: what stopped it and what to do, not only «جرّب مرة ثانية»
         }
     };
 
@@ -76,7 +76,7 @@ public class ExtrasActivity extends Activity {
 
     /** the line that names what asked for the add-on */
     static String lead(String what) {
-        String f = "sleep".equals(what) ? S.t("«إطفاء الشاشة»") : "type".equals(what) ? S.t("«الكتابة من الجوال»") : "keys".equals(what) ? S.t("«أزرار الجوال داخل التطبيقات»") : "overlay".equals(what) ? S.t("«فوق تطبيق آخر»") : S.t("هذه الميزة");
+        String f = "sleep".equals(what) ? S.t("«إطفاء الشاشة»") : "type".equals(what) ? S.t("«الكتابة من الجوال»") : "keys".equals(what) ? S.t("«أزرار الجوال داخل التطبيقات»") : "overlay".equals(what) ? S.t("«فوق تطبيق آخر»") : "settingskey".equals(what) ? S.t("«زر الإعدادات داخل التطبيقات»") : S.t("هذه الميزة");
         return S.t("%s تحتاج إضافة صغيرة منّا اسمها «إضافات تلفزيونك». فيها أربع ميزات:", f);
     }
 
@@ -140,7 +140,9 @@ public class ExtrasActivity extends Activity {
 
     private void say(String s) { runOnUiThread(() -> state.setText(s)); }
 
-    private void failed() { working = false; runOnUiThread(() -> { state.setText(S.t("ما قدرنا نثبّتها. جرّب مرة ثانية")); button.setText(S.t("جرّب مرة ثانية")); }); }
+    private void failed() { failed(S.t("ما قدرنا نثبّتها. جرّب مرة ثانية")); }
+
+    private void failed(String why) { working = false; runOnUiThread(() -> { state.setText(why); button.setText(S.t("جرّب مرة ثانية")); }); }
 
     @Override protected void onResume() {
         super.onResume();
@@ -217,7 +219,7 @@ public class ExtrasActivity extends Activity {
             File f = new File(getCacheDir(), "extras-install.apk");
             try {
                 String sha = MirrorInstall.download(ExtrasWords.urlFor(sa.urtv.home.phone.UpdateChannel.read(getApplicationContext())), f);   // off the UI thread (this is the install thread): the TV's channel, not always apk-latest (report 837)
-                if (sha == null) { working = false; say(S.t("ما قدرنا ننزّلها. جرّب مرة ثانية")); return; }
+                if (sha == null) { f.delete(); working = false; say(S.t("ما قدرنا ننزّلها: تأكد أن التلفزيون متصل بالإنترنت وجرّب مرة ثانية")); return; }   // report 837: the words of the reports branch
                 int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_SIGNATURES : PackageManager.GET_SIGNATURES;
                 PackageInfo info = getPackageManager().getPackageArchiveInfo(f.getAbsolutePath(), flags);
                 Set<String> signers = new HashSet<>();

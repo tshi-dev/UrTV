@@ -36,6 +36,9 @@ bluetooth	com.google.android.intent.action.CONNECT_INPUT				com.google.android.i
 bluetooth	android.settings.BLUETOOTH_SETTINGS				android.settings.BLUETOOTH_SETTINGS	only the Bluetooth settings
 bluetooth	android.settings.SETTINGS				none	neither resolves: no tile (the TV's settings have their own)
 bluetooth					none	nothing resolves: no tile
+bluetoothtries	android.settings.BLUETOOTH_SETTINGS,com.google.android.intent.action.CONNECT_INPUT				android.settings.BLUETOOTH_SETTINGS>com.google.android.intent.action.CONNECT_INPUT>android.settings.SETTINGS	R-563: OK tries the Bluetooth settings, then the accessories action, then the TV's settings
+bluetoothtries	com.google.android.intent.action.CONNECT_INPUT				com.google.android.intent.action.CONNECT_INPUT>android.settings.SETTINGS	R-563: only the accessories action resolves: it, then the TV's settings
+bluetoothtries	android.settings.BLUETOOTH_SETTINGS				android.settings.BLUETOOTH_SETTINGS>android.settings.SETTINGS	R-563: the Bluetooth settings resolve but may refuse to start: the TV's settings after them, never nothing
 mirror	com.tcl.miracast				com.tcl.miracast	a TCL: its own «عرض الشاشة»
 mirror	com.mediatek.wfd,com.tcl.miracast				com.tcl.miracast	TCL's first, whatever else is there
 mirror	com.homwee.mmp.screenshare				com.homwee.mmp.screenshare	a CHiQ / Homwee board

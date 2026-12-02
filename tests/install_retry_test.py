@@ -545,6 +545,13 @@ cases += [
      lambda c, o, l: c == 0 and "enable-back" not in l),
     ("keep: Home stays with the firmware's launcher: one plain «skipped», the stock home back as Home, nothing was ever off", run("k11", 0, "", keep=True, nohome="yes"),
      lambda c, o, l: c == 0 and "Home switch skipped" in o and "with them off some TVs cannot start" in o and NO_OFF(l)),
+    ("R-565 (report 840, a Xiaomi Google TV): Home stays with launcherx: the skip line points to the add-on path (addon, extras-setup, home-watch on), no !!",
+     run("k11g", 0, "", keep=True, nohome="yes"),
+     lambda c, o, l: c == 0 and "Google TV (the stock home is launcherx): this is expected" in o and "optimize/install.sh addon, optimize/dock.sh extras-setup, optimize/dock.sh home-watch on" in o
+     and "never turn launcherx off" in o and "!!" not in o and NO_OFF(l)),
+    ("R-565: another maker's home keeps Home: the same plain skip, but no Google TV line (its add-on path is not named there)",
+     run("k11o", 0, "", keep=True, nohome="yes", stockless="yes", pkgextra="com.acme.home", query_extra="com.acme.home/.Main"),
+     lambda c, o, l: c == 0 and "Home switch skipped" in o and "Stock home: com.acme.home/.Main" in o and "Google TV (the stock home is launcherx)" not in o and NO_OFF(l)),
     ("the rescue app is older than the home: it is installed too (2 installs, after the home), the install finishes", run("rs1", 0, "", rescue="old"),
      lambda c, o, l: c == 0 and l.count("installed") == 2 and l.count("rescue-install") == 1 and "Launcher is home" in o and "تنبيه" not in o),
     ("no rescue app on the TV: nothing of it is pushed", run("rs0", 0, ""),

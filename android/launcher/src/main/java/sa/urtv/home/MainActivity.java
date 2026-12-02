@@ -1586,6 +1586,7 @@ public class MainActivity extends Activity {
     private ControlCenter.Host controlHost() {
         return new ControlCenter.Host() {
             @Override public void launchGuarded(int path, Intent i, String name) { MainActivity.this.launchGuarded(path, i, name); }
+            @Override public void launchFirstGuarded(int path, java.util.List<Intent> tries, String name) { MainActivity.this.launchFirstGuarded(path, tries, name); }
             @Override public void openSaver() { guarded(ParentalPolicy.PILL_SAVER, SAVER_PKG, "شاشة التوقف", MainActivity.this::startSaver); }   // OK starts it, as optimize/start-saver.sh --preview does
             @Override public void openSaverSettings() { guarded(ParentalPolicy.PILL_SAVER_SETTINGS, SAVER_PKG, "شاشة التوقف", () -> openPackage(SAVER_PKG)); }   // a long OK: its settings
             @Override public void openOurSettings() { MainActivity.this.openOurSettings(false); }
@@ -1947,6 +1948,10 @@ public class MainActivity extends Activity {
         applyTrayHeight();
         appsLabel.setVisibility(rest.isEmpty() ? View.GONE : View.VISIBLE);
         wireFocus();
+        if (IconsNote.due(Dock.prefs(this).getBoolean(IconsNote.KEY, false), resumed && !isFinishing(), homeGrid(), rest.size())) {   // report 847: once, where the other apps went
+            Dock.prefs(this).edit().putBoolean(IconsNote.KEY, true).apply();
+            Toast.makeText(this, S.t("باقي تطبيقاتك في «كل التطبيقات» آخر الصف"), Toast.LENGTH_LONG).show();
+        }
         if (!dock.isEmpty()) { title.setText(dock.get(0).label); setGlow(dock.get(0).color); }
         focusPkgAfter = keepPkg;   // FocusKeep: the same app gets the focus back once its tile exists (a grid app comes with its row, addGridRows)
         View last = lastFocusedId == View.NO_ID || !keyedSinceHome ? null : findViewById(lastFocusedId);
@@ -2763,7 +2768,7 @@ public class MainActivity extends Activity {
                 else guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("إعداد تلفزيوني"), () -> launch(new Intent(this, sa.urtv.home.setup.SetupActivity.class)));
                 return;
             }
-            if (nudgeIsOverlay) { launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, Extras.intent(this, "overlay"), "إضافات تلفزيونك"); overlayAfterOffer(); return; }   // 4.4: the add-on's own offer for «فوق تطبيق آخر»; the bar is done either way
+            if (nudgeIsOverlay) { launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, Extras.intent(this, overlayForKey ? "settingskey" : "overlay"), "إضافات تلفزيونك"); overlayAfterOffer(); return; }   // 4.4: the add-on's own offer for «فوق تطبيق آخر»; the bar is done either way
             if (nudgeIsExtras) {   // 4.4: we heal it where we may write the list; else the TV's accessibility settings, behind the sleep lock
                 if (A11yHeal.canHeal(this)) { A11yHeal.check(getApplicationContext(), "fix-nudge"); android.widget.Toast.makeText(this, S.t("شغّلنا «إضافات تلفزيونك» من جديد"), android.widget.Toast.LENGTH_LONG).show(); handler.postDelayed(() -> updateHomeNudge(false), 4000); return; }
                 android.widget.Toast.makeText(this, S.tv(ExtrasActivity.STUCK_FIX), android.widget.Toast.LENGTH_LONG).show();
@@ -2864,6 +2869,7 @@ public class MainActivity extends Activity {
     private boolean nudgeIsOverlay;   // 4.4: the bar offers the add-on for «فوق تطبيق آخر» once (OverlayOfferRule)
     private static volatile boolean overlayDue;   // set on a thread (checkOverlayOffer); read on the UI thread by the bar; per process, so a recreated home still shows it
     private static volatile boolean overlayChecked;   // a real answer was got in this process: not asked again
+    private static volatile boolean overlayForKey;   // R-564 (report 843): the bar's offer is for the remote's Settings key inside other apps, not «فوق تطبيق آخر»
     private static final java.util.concurrent.atomic.AtomicBoolean overlayChecking = new java.util.concurrent.atomic.AtomicBoolean();
     private long overlayShownAt;   // when this visit first showed the bar (elapsedRealtime)
     private boolean overlayOnScreen;   // this visit shows the offer (it was marked seen as it first appeared)
@@ -2945,18 +2951,41 @@ public class MainActivity extends Activity {
         new Thread(() -> {   // its own thread: a cold start of the saver's or the add-on's process must not hold up the clock and the photo queued on the home's reads thread
             try {
                 int shown = app.getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE).getInt(OverlayOfferRule.KEY, 0);
-                if (shown >= OverlayOfferRule.VERSION) { overlayChecked = true; return; }   // the cheap check first: no IPC for a TV that was offered
-                boolean[] set = KickoffReceiver.settings(app);
+                int keyShown = app.getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE).getInt(OverlayOfferRule.KEY_KEY, 0);
+                if (shown >= OverlayOfferRule.VERSION && keyShown >= OverlayOfferRule.KEY_VERSION) { overlayChecked = true; return; }   // the cheap check first: no IPC for a TV that was offered
                 boolean kids = Parental.state(app).kids, setup = sa.urtv.home.setup.SetupHold.on();
-                Boolean known = set[0] && set[2] && !kids && !setup ? Extras.canDrawKnown() : Boolean.FALSE;
-                if (known == null) return;   // the add-on gave no answer: not «cannot draw»; asked again at the next return
+                boolean overlay = false;
+                if (shown < OverlayOfferRule.VERSION) {
+                    boolean[] set = KickoffReceiver.settings(app);
+                    Boolean known = set[0] && set[2] && !kids && !setup ? Extras.canDrawKnown() : Boolean.FALSE;
+                    if (known == null) return;   // the add-on gave no answer: not «cannot draw»; asked again at the next return
+                    overlay = OverlayOfferRule.due(set[0], set[2], known, kids, setup, shown);
+                }
+                if (!overlay) {   // R-564 (report 843): else, once, the remote's Settings key inside other apps needs the add-on
+                    Boolean on = keyShown < OverlayOfferRule.KEY_VERSION && !kids && !setup && android.os.Build.VERSION.SDK_INT >= OverlayOfferRule.KEY_MIN_SDK ? Extras.askNow() : Boolean.TRUE;
+                    if (on == null) return;   // no real answer from the add-on yet: asked again at the next return
+                    overlayChecked = true;
+                    if (!OverlayOfferRule.keyDue(android.os.Build.VERSION.SDK_INT, on, stockHomeOn(app), kids, setup, keyShown)) return;
+                    overlayForKey = true;
+                }
                 overlayChecked = true;
-                if (!OverlayOfferRule.due(set[0], set[2], known, kids, setup, shown)) return;
                 overlayDue = true;
                 runOnUiThread(() -> { if (!isDestroyed() && !isFinishing() && resumed) updateHomeNudge(false); });
             } catch (RuntimeException ignored) {
             } finally { overlayChecking.set(false); }
         }, "overlay-offer").start();
+    }
+
+    /** R-564: a stock home of the TV is on: it answers the Settings key itself (SettingsKey passes it), so the add-on is not needed for it; unsure reads as «on» */
+    private static boolean stockHomeOn(Context c) {
+        try {
+            List<String> pkgs = new ArrayList<>();
+            for (ResolveInfo ri : c.getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0))
+                if (ri.activityInfo != null) pkgs.add(ri.activityInfo.packageName);
+            return SettingsKey.stockHomeOn(pkgs, c.getPackageName());
+        } catch (RuntimeException e) {
+            return true;
+        }
     }
 
     /** the offer was answered («شغّلها» or «لاحقاً»): never again for this version */
@@ -2969,7 +2998,12 @@ public class MainActivity extends Activity {
 
     private void markOverlayOffered() {
         final Context app = getApplicationContext();
-        clockReads.execute(() -> app.getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE).edit().putInt(OverlayOfferRule.KEY, OverlayOfferRule.VERSION).apply());
+        final boolean forKey = overlayForKey;   // R-564: the Settings-key offer keeps its own flag
+        clockReads.execute(() -> {
+            android.content.SharedPreferences.Editor e = app.getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE).edit();
+            if (forKey) e.putInt(OverlayOfferRule.KEY_KEY, OverlayOfferRule.KEY_VERSION).apply();
+            else e.putInt(OverlayOfferRule.KEY, OverlayOfferRule.VERSION).apply();
+        });
     }
 
     /** as the home comes to the front: show or hide the bar; {@code takeFocus} puts the focus on it the first time it appears (after the home has laid out and put its own focus), so OK is all it takes */
@@ -3021,7 +3055,7 @@ public class MainActivity extends Activity {
         else if (askStock) nudgeAsk.setText(S.t("تلفزيونك ما فتح بعد آخر تشغيلين للتلفزيون"));
         else if (askResume) nudgeAsk.setText(sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("توقفت الإذاعة فجأة") : S.t("توقفت التلاوة فجأة"));
         else if (askDoctor) nudgeAsk.setText(doctorCodeShown ? S.t("افتح Downloader واكتب الرمز") + " " + doctorOn.code : S.t("ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني"));
-        else if (askUpdate) nudgeAsk.setText(card.line); else if (askExtras) nudgeAsk.setText(S.tv(ExtrasActivity.STUCK_FIX)); else if (askOverlay) nudgeAsk.setText(S.t("«فوق تطبيق آخر» صار في «إضافات تلفزيونك»: شغّلها ليبقى التنبيه فوق التطبيق")); else if (askCity) nudgeAsk.setText(S.tv(CITY_ASK));
+        else if (askUpdate) nudgeAsk.setText(card.line); else if (askExtras) nudgeAsk.setText(S.tv(ExtrasActivity.STUCK_FIX)); else if (askOverlay) nudgeAsk.setText(overlayForKey ? S.t("زر الإعدادات في الريموت داخل التطبيقات (مثل يوتيوب) يحتاج «إضافات تلفزيونك»") : S.t("«فوق تطبيق آخر» صار في «إضافات تلفزيونك»: شغّلها ليبقى التنبيه فوق التطبيق")); else if (askCity) nudgeAsk.setText(S.tv(CITY_ASK));
         nudgeAsk.setVisibility(askStock || askUpdate || askExtras || askOverlay || askResume || askCity || askDoctor || notice != null ? View.VISIBLE : View.GONE);
         nudgeCard.setVisibility(noticeFixed ? View.GONE : View.VISIBLE);
         nudgeLater.setVisibility(notice != null ? View.GONE : View.VISIBLE);
@@ -5455,6 +5489,15 @@ public class MainActivity extends Activity {
     /** An intent behind a pill or the menu: locked by the pill's own name, or by the app it opens. */
     private void launchGuarded(int path, Intent i, String name) {
         guarded(path, packageOf(i), name, () -> launch(i));
+    }
+
+    /**
+     * R-563 (report 837): the first of these that starts. launch() swallows a refusal (an activity that resolves but is not exported, or has no
+     * CATEGORY_DEFAULT: ActivityNotFoundException / SecurityException), so the tile did nothing; now the next one is tried. Locked as launchGuarded locks the first.
+     */
+    private void launchFirstGuarded(int path, java.util.List<Intent> tries, String name) {
+        if (tries == null || tries.isEmpty()) return;
+        guarded(path, packageOf(tries.get(0)), name, () -> { for (Intent i : tries) if (launch(i)) return; });
     }
 
     private String packageOf(Intent i) {
