@@ -4,43 +4,107 @@ Performing Streamed Install
 Success
 adb: failed to install stubs/app1.apk: Failure [INSTALL_FAILED_VERSION_DOWNGRADE]
 
-shot home-couch-light 1836221
-shot home-couch-light-dock3 1836159
-shot home-couch-light-strip 1834084
-shot home-couch2-light 1801644
-shot home-classic-light 2730530
-shot home-classic-light-card 2696489
-shot home-football-light 2760304
+shot home-couch-light 1832679
+shot home-couch-light-dock3 1832516
+shot home-couch-light-strip 1830091
+shot home-couch2-light 1777275
+shot home-classic-light 2730156
+shot home-classic-light-card 2696156
+shot home-football-light 2759234
 shot settings-buttons-light 266498
 shot settings-buttons-light-row3 287339
-shot settings-buttons-light-end 282362
+shot settings-buttons-light-end 282335
 shot settings-couch-light 208316
 shot settings-couch-light-row3 181087
-shot settings-couch-light-end 231336
+shot settings-couch-light-end 231263
 shot settings-tvos-light 130343
 shot settings-tvos-light-row3 154201
-shot settings-tvos-light-end 138442
+shot settings-tvos-light-end 138470
 shot settings-tvos-light-accent 143568
-shot home-couch-dark 1982108
-shot home-couch-dark-dock3 1982101
-shot home-couch-dark-strip 1980598
-shot home-couch2-dark 1954119
-shot home-classic-dark 1474394
-shot home-classic-dark-card 1472285
-shot home-football-dark 1475236
+shot home-couch-dark 1984239
+shot home-couch-dark-dock3 1984262
+shot home-couch-dark-strip 1980741
+shot home-couch2-dark 1929088
+shot home-classic-dark 1473344
+shot home-classic-dark-card 1470804
+shot home-football-dark 1473626
 shot settings-buttons-dark 184740
 shot settings-buttons-dark-row3 197088
-shot settings-buttons-dark-end 190023
+shot settings-buttons-dark-end 190026
 shot settings-couch-dark 205702
 shot settings-couch-dark-row3 179472
-shot settings-couch-dark-end 227328
+shot settings-couch-dark-end 227286
 shot settings-tvos-dark 111912
 shot settings-tvos-dark-row3 133415
-shot settings-tvos-dark-end 120203
+shot settings-tvos-dark-end 120185
 shot settings-tvos-dark-accent 133601
-shot home-owner-graphite-light 1741297
+shot home-owner-graphite-light 1724678
 shot settings-owner-graphite-light-tvos 132007
+shot font13-home-couch-light 1826685
+shot font13-home-classic-light 1691783
+shot font13-settings-buttons-light 273763
+shot font13-settings-buttons-light-row3 288911
+shot font13-settings-couch-light 208316
+shot font13-settings-couch-light-row3 181087
+shot font13-settings-tvos-light 143949
+shot font13-settings-tvos-light-row3 167758
+shot font13-home-couch-dark 1967756
+shot font13-home-classic-dark 2330605
+shot font13-settings-buttons-dark 180065
+shot font13-settings-buttons-dark-row3 207931
+shot font13-settings-couch-dark 205702
+shot font13-settings-couch-dark-row3 179472
+shot font13-settings-tvos-dark 129513
+shot font13-settings-tvos-dark-row3 162016
 crashes.txt
+font13-home-classic-dark.layout.txt
+font13-home-classic-dark.png
+font13-home-classic-dark.xml
+font13-home-classic-light.layout.txt
+font13-home-classic-light.png
+font13-home-classic-light.xml
+font13-home-couch-dark.layout.txt
+font13-home-couch-dark.png
+font13-home-couch-dark.xml
+font13-home-couch-light.layout.txt
+font13-home-couch-light.png
+font13-home-couch-light.xml
+font13-settings-buttons-dark-row3.layout.txt
+font13-settings-buttons-dark-row3.png
+font13-settings-buttons-dark-row3.xml
+font13-settings-buttons-dark.layout.txt
+font13-settings-buttons-dark.png
+font13-settings-buttons-dark.xml
+font13-settings-buttons-light-row3.layout.txt
+font13-settings-buttons-light-row3.png
+font13-settings-buttons-light-row3.xml
+font13-settings-buttons-light.layout.txt
+font13-settings-buttons-light.png
+font13-settings-buttons-light.xml
+font13-settings-couch-dark-row3.layout.txt
+font13-settings-couch-dark-row3.png
+font13-settings-couch-dark-row3.xml
+font13-settings-couch-dark.layout.txt
+font13-settings-couch-dark.png
+font13-settings-couch-dark.xml
+font13-settings-couch-light-row3.layout.txt
+font13-settings-couch-light-row3.png
+font13-settings-couch-light-row3.xml
+font13-settings-couch-light.layout.txt
+font13-settings-couch-light.png
+font13-settings-couch-light.xml
+font13-settings-tvos-dark-row3.layout.txt
+font13-settings-tvos-dark-row3.png
+font13-settings-tvos-dark-row3.xml
+font13-settings-tvos-dark.layout.txt
+font13-settings-tvos-dark.png
+font13-settings-tvos-dark.xml
+font13-settings-tvos-light-row3.layout.txt
+font13-settings-tvos-light-row3.png
+font13-settings-tvos-light-row3.xml
+font13-settings-tvos-light.layout.txt
+font13-settings-tvos-light.png
+font13-settings-tvos-light.xml
 home-classic-dark-card.layout.txt
 home-classic-dark-card.png
 home-classic-dark-card.xml

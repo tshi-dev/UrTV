@@ -1,0 +1,216 @@
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+adb: failed to install stubs/app1.apk: Failure [INSTALL_FAILED_VERSION_DOWNGRADE]
+
+shot home-couch-light 1832679
+shot home-couch-light-dock3 1832516
+shot home-couch-light-strip 1830091
+shot home-couch2-light 1777275
+shot home-classic-light 2730156
+shot home-classic-light-card 2696156
+shot home-football-light 2759234
+shot settings-buttons-light 266498
+shot settings-buttons-light-row3 287339
+shot settings-buttons-light-end 282335
+shot settings-couch-light 208316
+shot settings-couch-light-row3 181087
+shot settings-couch-light-end 231263
+shot settings-tvos-light 130343
+shot settings-tvos-light-row3 154201
+shot settings-tvos-light-end 138470
+shot settings-tvos-light-accent 143568
+shot home-couch-dark 1984239
+shot home-couch-dark-dock3 1984262
+shot home-couch-dark-strip 1980741
+shot home-couch2-dark 1929088
+shot home-classic-dark 1473344
+shot home-classic-dark-card 1470804
+shot home-football-dark 1473626
+shot settings-buttons-dark 184740
+shot settings-buttons-dark-row3 197088
+shot settings-buttons-dark-end 190026
+shot settings-couch-dark 205702
+shot settings-couch-dark-row3 179472
+shot settings-couch-dark-end 227286
+shot settings-tvos-dark 111912
+shot settings-tvos-dark-row3 133415
+shot settings-tvos-dark-end 120185
+shot settings-tvos-dark-accent 133601
+shot home-owner-graphite-light 1724678
+shot settings-owner-graphite-light-tvos 132007
+shot font13-home-couch-light 1826685
+shot font13-home-classic-light 1691783
+shot font13-settings-buttons-light 273763
+shot font13-settings-buttons-light-row3 288911
+shot font13-settings-couch-light 208316
+shot font13-settings-couch-light-row3 181087
+shot font13-settings-tvos-light 143949
+shot font13-settings-tvos-light-row3 167758
+shot font13-home-couch-dark 1967756
+shot font13-home-classic-dark 2330605
+shot font13-settings-buttons-dark 180065
+shot font13-settings-buttons-dark-row3 207931
+shot font13-settings-couch-dark 205702
+shot font13-settings-couch-dark-row3 179472
+shot font13-settings-tvos-dark 129513
+shot font13-settings-tvos-dark-row3 162016
+crashes.txt
+font13-home-classic-dark.layout.txt
+font13-home-classic-dark.png
+font13-home-classic-dark.xml
+font13-home-classic-light.layout.txt
+font13-home-classic-light.png
+font13-home-classic-light.xml
+font13-home-couch-dark.layout.txt
+font13-home-couch-dark.png
+font13-home-couch-dark.xml
+font13-home-couch-light.layout.txt
+font13-home-couch-light.png
+font13-home-couch-light.xml
+font13-settings-buttons-dark-row3.layout.txt
+font13-settings-buttons-dark-row3.png
+font13-settings-buttons-dark-row3.xml
+font13-settings-buttons-dark.layout.txt
+font13-settings-buttons-dark.png
+font13-settings-buttons-dark.xml
+font13-settings-buttons-light-row3.layout.txt
+font13-settings-buttons-light-row3.png
+font13-settings-buttons-light-row3.xml
+font13-settings-buttons-light.layout.txt
+font13-settings-buttons-light.png
+font13-settings-buttons-light.xml
+font13-settings-couch-dark-row3.layout.txt
+font13-settings-couch-dark-row3.png
+font13-settings-couch-dark-row3.xml
+font13-settings-couch-dark.layout.txt
+font13-settings-couch-dark.png
+font13-settings-couch-dark.xml
+font13-settings-couch-light-row3.layout.txt
+font13-settings-couch-light-row3.png
+font13-settings-couch-light-row3.xml
+font13-settings-couch-light.layout.txt
+font13-settings-couch-light.png
+font13-settings-couch-light.xml
+font13-settings-tvos-dark-row3.layout.txt
+font13-settings-tvos-dark-row3.png
+font13-settings-tvos-dark-row3.xml
+font13-settings-tvos-dark.layout.txt
+font13-settings-tvos-dark.png
+font13-settings-tvos-dark.xml
+font13-settings-tvos-light-row3.layout.txt
+font13-settings-tvos-light-row3.png
+font13-settings-tvos-light-row3.xml
+font13-settings-tvos-light.layout.txt
+font13-settings-tvos-light.png
+font13-settings-tvos-light.xml
+home-classic-dark-card.layout.txt
+home-classic-dark-card.png
+home-classic-dark-card.xml
+home-classic-dark.layout.txt
+home-classic-dark.png
+home-classic-dark.xml
+home-classic-light-card.layout.txt
+home-classic-light-card.png
+home-classic-light-card.xml
+home-classic-light.layout.txt
+home-classic-light.png
+home-classic-light.xml
+home-couch-dark-dock3.layout.txt
+home-couch-dark-dock3.png
+home-couch-dark-dock3.xml
+home-couch-dark-strip.layout.txt
+home-couch-dark-strip.png
+home-couch-dark-strip.xml
+home-couch-dark.layout.txt
+home-couch-dark.png
+home-couch-dark.xml
+home-couch-light-dock3.layout.txt
+home-couch-light-dock3.png
+home-couch-light-dock3.xml
+home-couch-light-strip.layout.txt
+home-couch-light-strip.png
+home-couch-light-strip.xml
+home-couch-light.layout.txt
+home-couch-light.png
+home-couch-light.xml
+home-couch2-dark.layout.txt
+home-couch2-dark.png
+home-couch2-dark.xml
+home-couch2-light.layout.txt
+home-couch2-light.png
+home-couch2-light.xml
+home-football-dark.layout.txt
+home-football-dark.png
+home-football-dark.xml
+home-football-light.layout.txt
+home-football-light.png
+home-football-light.xml
+home-owner-graphite-light.layout.txt
+home-owner-graphite-light.png
+home-owner-graphite-light.xml
+log.txt
+settings-buttons-dark-end.layout.txt
+settings-buttons-dark-end.png
+settings-buttons-dark-end.xml
+settings-buttons-dark-row3.layout.txt
+settings-buttons-dark-row3.png
+settings-buttons-dark-row3.xml
+settings-buttons-dark.layout.txt
+settings-buttons-dark.png
+settings-buttons-dark.xml
+settings-buttons-light-end.layout.txt
+settings-buttons-light-end.png
+settings-buttons-light-end.xml
+settings-buttons-light-row3.layout.txt
+settings-buttons-light-row3.png
+settings-buttons-light-row3.xml
+settings-buttons-light.layout.txt
+settings-buttons-light.png
+settings-buttons-light.xml
+settings-couch-dark-end.layout.txt
+settings-couch-dark-end.png
+settings-couch-dark-end.xml
+settings-couch-dark-row3.layout.txt
+settings-couch-dark-row3.png
+settings-couch-dark-row3.xml
+settings-couch-dark.layout.txt
+settings-couch-dark.png
+settings-couch-dark.xml
+settings-couch-light-end.layout.txt
+settings-couch-light-end.png
+settings-couch-light-end.xml
+settings-couch-light-row3.layout.txt
+settings-couch-light-row3.png
+settings-couch-light-row3.xml
+settings-couch-light.layout.txt
+settings-couch-light.png
+settings-couch-light.xml
+settings-owner-graphite-light-tvos.layout.txt
+settings-owner-graphite-light-tvos.png
+settings-owner-graphite-light-tvos.xml
+settings-tvos-dark-accent.layout.txt
+settings-tvos-dark-accent.png
+settings-tvos-dark-accent.xml
+settings-tvos-dark-end.layout.txt
+settings-tvos-dark-end.png
+settings-tvos-dark-end.xml
+settings-tvos-dark-row3.layout.txt
+settings-tvos-dark-row3.png
+settings-tvos-dark-row3.xml
+settings-tvos-dark.layout.txt
+settings-tvos-dark.png
+settings-tvos-dark.xml
+settings-tvos-light-accent.layout.txt
+settings-tvos-light-accent.png
+settings-tvos-light-accent.xml
+settings-tvos-light-end.layout.txt
+settings-tvos-light-end.png
+settings-tvos-light-end.xml
+settings-tvos-light-row3.layout.txt
+settings-tvos-light-row3.png
+settings-tvos-light-row3.xml
+settings-tvos-light.layout.txt
+settings-tvos-light.png
+settings-tvos-light.xml
