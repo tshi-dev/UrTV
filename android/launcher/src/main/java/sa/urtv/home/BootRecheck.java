@@ -44,12 +44,13 @@ public final class BootRecheck {
                     sa.urtv.home.setup.SetupHook.roleAtBoot(app);
                     A11yHeal.rearm(app, "boot-late");
                     A11yHeal.check(app, "boot");
-                    DoctorPoke.afterBoot(app);   // the Doctor's after-restart check: TCL holds its own BOOT_COMPLETED back (this thread is off the main one)
                 } catch (RuntimeException e) {
                     Log.w(A11yHeal.TAG, "boot recheck: failed");
                 } finally {
-                    if (pending != null) pending.finish();
+                    if (pending != null) pending.finish();   // the broadcast is released first: a slow Doctor can never hold it into an ANR (review F160)
                 }
+                DoctorPoke.afterBoot(app);   // then, once (the first look; DoctorPoke keeps it): the Doctor's after-restart check, TCL holds its own BOOT_COMPLETED back
+
             }, "boot-recheck").start();
         } catch (RuntimeException e) {
             if (pending != null) pending.finish();

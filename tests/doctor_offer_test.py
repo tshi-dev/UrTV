@@ -70,8 +70,8 @@ check("the Doctor's after-boot nudge (TCL holds its BOOT_COMPLETED back): only w
       body.index("getMainLooper()) return false;") < body.index("getPackageInfo(PKG, 0)") < body.index("getContentResolver().call(Uri.parse(AUTHORITY), METHOD, null, null)") < body.index("sendBroadcast(new Intent(ACTION).setClassName(PKG, RECEIVER)")
       and 'AUTHORITY = "content://sa.urtv.doctor.after"' in poke and 'METHOD = "after_boot"' in poke and 'ACTION = "sa.urtv.doctor.AFTER_BOOT"' in poke and 'RECEIVER = "sa.urtv.doctor.AfterBoot"' in poke
       and "FLAG_INCLUDE_STOPPED_PACKAGES" in poke)
-check("…and it is called only from the boot look's own thread (BootRecheck.look), never from arm() or a receiver's main thread",
-      "DoctorPoke.afterBoot(app);" in thread and rec.count("DoctorPoke.afterBoot(") == 1 and "DoctorPoke" not in rec.split("static void look(")[0]
+check("…and it is called only from the boot look's own thread (BootRecheck.look), never from arm() or a receiver's main thread, AFTER the broadcast is released (pending.finish()) and once (review F160)",
+      "DoctorPoke.afterBoot(app);" in thread and thread.index("pending.finish()") < thread.index("DoctorPoke.afterBoot(app);") and "ASKED.compareAndSet(false, true)" in poke and rec.count("DoctorPoke.afterBoot(") == 1 and "DoctorPoke" not in rec.split("static void look(")[0]
       and not any("DoctorPoke" in f.read_text(encoding="utf-8") for f in HOME.glob("*.java") if f.name not in ("DoctorPoke.java", "BootRecheck.java")))
 
 sys.exit(1 if failed else 0)

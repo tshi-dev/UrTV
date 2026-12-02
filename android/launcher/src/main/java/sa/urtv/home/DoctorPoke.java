@@ -18,9 +18,12 @@ final class DoctorPoke {
     static final String PKG = "sa.urtv.doctor", AUTHORITY = "content://sa.urtv.doctor.after", METHOD = "after_boot",
             ACTION = "sa.urtv.doctor.AFTER_BOOT", RECEIVER = "sa.urtv.doctor.AfterBoot", TAG = "UrTVDoctorPoke";
 
-    /** nudge the Doctor once; true when a nudge was sent. Off the main thread only (it does nothing on it). */
+    private static final java.util.concurrent.atomic.AtomicBoolean ASKED = new java.util.concurrent.atomic.AtomicBoolean();
+
+    /** nudge the Doctor once per process (the boot looks come twice: the first one asks); true when a nudge was sent. Off the main thread only (it does nothing on it). */
     static boolean afterBoot(Context c) {
         if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return false;
+        if (!ASKED.compareAndSet(false, true)) return false;
         try {
             c.getPackageManager().getPackageInfo(PKG, 0);
         } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException e) {
