@@ -62,4 +62,16 @@ check("the suggested apps list: «فحص تلفزيونك» is a FLAG entry list
       and "static boolean listed(Context c)" in store)
 check("no permission is added for it: a package visibility entry for sa.urtv.doctor and no uses-permission that names it",
       '<package android:name="sa.urtv.doctor" />' in man and not re.search(r"<uses-permission[^>]*doctor", man))
+poke = (HOME / "DoctorPoke.java").read_text(encoding="utf-8")
+rec = (HOME / "BootRecheck.java").read_text(encoding="utf-8")
+body = poke[poke.index("static boolean afterBoot(Context c) {"):]
+thread = rec[rec.index("new Thread(() -> {"):rec.index('}, "boot-recheck")')]
+check("the Doctor's after-boot nudge (TCL holds its BOOT_COMPLETED back): only when it is installed (getPackageInfo first), a provider call else its receiver by name, and it does nothing on the main thread",
+      body.index("getMainLooper()) return false;") < body.index("getPackageInfo(PKG, 0)") < body.index("getContentResolver().call(Uri.parse(AUTHORITY), METHOD, null, null)") < body.index("sendBroadcast(new Intent(ACTION).setClassName(PKG, RECEIVER)")
+      and 'AUTHORITY = "content://sa.urtv.doctor.after"' in poke and 'METHOD = "after_boot"' in poke and 'ACTION = "sa.urtv.doctor.AFTER_BOOT"' in poke and 'RECEIVER = "sa.urtv.doctor.AfterBoot"' in poke
+      and "FLAG_INCLUDE_STOPPED_PACKAGES" in poke)
+check("…and it is called only from the boot look's own thread (BootRecheck.look), never from arm() or a receiver's main thread",
+      "DoctorPoke.afterBoot(app);" in thread and rec.count("DoctorPoke.afterBoot(") == 1 and "DoctorPoke" not in rec.split("static void look(")[0]
+      and not any("DoctorPoke" in f.read_text(encoding="utf-8") for f in HOME.glob("*.java") if f.name not in ("DoctorPoke.java", "BootRecheck.java")))
+
 sys.exit(1 if failed else 0)

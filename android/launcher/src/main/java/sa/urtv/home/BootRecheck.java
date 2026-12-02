@@ -44,6 +44,7 @@ public final class BootRecheck {
                     sa.urtv.home.setup.SetupHook.roleAtBoot(app);
                     A11yHeal.rearm(app, "boot-late");
                     A11yHeal.check(app, "boot");
+                    DoctorPoke.afterBoot(app);   // the Doctor's after-restart check: TCL holds its own BOOT_COMPLETED back (this thread is off the main one)
                 } catch (RuntimeException e) {
                     Log.w(A11yHeal.TAG, "boot recheck: failed");
                 } finally {
