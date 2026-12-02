@@ -1,3 +1,5 @@
+STOP (2 Dec, supervisor, owner: cut usage). Finish doctor-1010d (the one you ACKed), push its report, then STOP the /loop. Skip player-rc2 and hdmi-preview for now. Leave the TV restored and muted.
+
 TRIGGER doctor-1010d (2 Dec, supervisor). Do it NEXT, before player-rc2. Owner: if all good, release.
 New Doctor beta build 1011 (doctor-beta; wait for version.txt to say 1.0.0.1011). Install it OVER 1010 with `install -r`, and do NOT clear its data: the leftover state is the point. Then `adb logcat -c`.
 Part A (no appops):
