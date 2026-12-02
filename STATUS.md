@@ -102,3 +102,11 @@ tvOS ideas, league home, matchweek strip, «خطوط» clock, #42, repeats, rese
 | Owner items | work/44-owner-items 3161ba6b (keeper, 6-min floor) | |
 | Research fixes | work/44-research-fixes a8774924 | 5 browser tests not run |
 | Research | work/research-launchers b29e9e6c | |
+
+## Standing goal: Claude for Open Source (owner, 2 Dec)
+Applied once on 2 Dec for tshi-dev/UrTV (Ecosystem Impact route). NEVER re-apply while pending (duplicates are disregarded); only after 6 months of silence, once.
+Work toward a clear track on every run, honestly (inflated metrics = disqualified):
+- 20+ unique OUTSIDE contributors with MERGED PRs in 12 months (now ~3): review open community PRs every round, merge the good ones with credit (fix-ups on top, never rewriting their commits), reply to the rest kindly with what's needed.
+- Keep a few real «good first issue» / «help wanted» issues open with clear Arabic+English steps; CONTRIBUTING up to date.
+- Public OSS activity every week (commits, releases, reviews) on the OSI-licensed repos.
+- Ecosystem impact: make urtv-data easy to reuse (README, licence, stable URLs) and note real reuse by other projects.
