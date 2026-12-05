@@ -1,0 +1,155 @@
+{
+ "updated": "2026-12-05T09:11:24Z",
+ "events": 29034,
+ "new": 0,
+ "updated_events": 8,
+ "pruned": 0,
+ "leagues": 31,
+ "seasons": 110,
+ "teams": 824,
+ "pairs": 5969,
+ "bytes": 17214769,
+ "seconds": 1.01,
+ "problems": [],
+ "last_live": "2026-12-04T16:20:59Z",
+ "live_requests": 5,
+ "backfill": {
+  "games": 12866,
+  "names_not_found": 2
+ },
+ "followed": {
+  "4668": {
+   "name": "Saudi Pro League",
+   "last_result": "2026-12-04T17:30:00Z",
+   "games_10d": 16,
+   "results_10d": 16,
+   "without_result": 0
+  },
+  "4339": {
+   "name": "Turkish Super Lig",
+   "last_result": "2026-12-04T17:00:00Z",
+   "games_10d": 10,
+   "results_10d": 10,
+   "without_result": 0
+  },
+  "4480": {
+   "name": "UEFA Champions League",
+   "last_result": "2026-11-25T20:00:00Z",
+   "games_10d": 9,
+   "results_10d": 9,
+   "without_result": 0
+  },
+  "4719": {
+   "name": "AFC Champions League Elite",
+   "last_result": "2026-12-02T12:15:00Z",
+   "games_10d": 10,
+   "results_10d": 10,
+   "without_result": 0
+  },
+  "4829": {
+   "name": "Egyptian Premier League",
+   "last_result": "2026-11-25T18:00:00Z",
+   "games_10d": 3,
+   "results_10d": 3,
+   "without_result": 0
+  },
+  "5649": {
+   "name": "Saudi King Cup",
+   "last_result": "2026-05-08T18:00:00Z",
+   "games_10d": 0,
+   "results_10d": 0,
+   "without_result": 0
+  },
+  "4663": {
+   "name": "Qatar Stars League",
+   "last_result": "2026-12-04T15:30:00Z",
+   "games_10d": 10,
+   "results_10d": 10,
+   "without_result": 0
+  },
+  "4678": {
+   "name": "UAE Pro League",
+   "last_result": "2026-12-04T15:25:00Z",
+   "games_10d": 5,
+   "results_10d": 5,
+   "without_result": 0
+  },
+  "5056": {
+   "name": "Iraqi Premier League",
+   "last_result": "2026-12-04T15:30:00Z",
+   "games_10d": 16,
+   "results_10d": 16,
+   "without_result": 0
+  },
+  "4520": {
+   "name": "Moroccan Championship",
+   "last_result": "2026-11-30T20:00:00Z",
+   "games_10d": 4,
+   "results_10d": 4,
+   "without_result": 0
+  },
+  "4346": {
+   "name": "American Major League Soccer",
+   "last_result": "2026-12-03T03:00:00Z",
+   "games_10d": 11,
+   "results_10d": 11,
+   "without_result": 0
+  },
+  "5627": {
+   "name": "Saudi First Division League",
+   "last_result": "2026-12-01T14:30:00Z",
+   "games_10d": 12,
+   "results_10d": 12,
+   "without_result": 0
+  },
+  "4328": {
+   "name": "English Premier League",
+   "last_result": "2026-12-03T20:00:00Z",
+   "games_10d": 20,
+   "results_10d": 20,
+   "without_result": 0
+  },
+  "4335": {
+   "name": "Spanish La Liga",
+   "last_result": "2026-12-04T20:00:00Z",
+   "games_10d": 13,
+   "results_10d": 13,
+   "without_result": 0
+  },
+  "4332": {
+   "name": "Italian Serie A",
+   "last_result": "2026-12-04T19:45:00Z",
+   "games_10d": 11,
+   "results_10d": 11,
+   "without_result": 0
+  },
+  "4331": {
+   "name": "German Bundesliga",
+   "last_result": "2026-12-04T19:30:00Z",
+   "games_10d": 10,
+   "results_10d": 10,
+   "without_result": 0
+  },
+  "4334": {
+   "name": "French Ligue 1",
+   "last_result": "2026-12-04T19:45:00Z",
+   "games_10d": 10,
+   "results_10d": 10,
+   "without_result": 0
+  },
+  "4344": {
+   "name": "Portuguese Primeira Liga",
+   "last_result": "2026-12-04T20:15:00Z",
+   "games_10d": 10,
+   "results_10d": 10,
+   "without_result": 0
+  },
+  "4337": {
+   "name": "Dutch Eredivisie",
+   "last_result": "2026-12-04T19:00:00Z",
+   "games_10d": 10,
+   "results_10d": 10,
+   "without_result": 0
+  }
+ }
+}
