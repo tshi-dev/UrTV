@@ -29,5 +29,19 @@ check("... while the ordinary packages around it may still go", not any(kept(p) 
 lists = [f for f in (ROOT / "optimize/lists/community").glob("xiaomi-*.txt")] + [f for f in (ROOT / "optimize/lists/community").glob("redmi-*.txt")]
 named = sorted({l.split()[0] for f in lists for l in f.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#") and kept(l.split()[0])})
 print("NOTE Xiaomi community entries now refused by core.txt:", ", ".join(named) or "none")
+# 4.3.8 (reports 858, 859): the setup wizard owns the saved Wi-Fi on Google TV sets: only install.sh launcher may turn it off, behind its Wi-Fi guard
+import importlib.util
+WRAITH = "com.google.android.tungsten.setupwraith"
+keep = [l.split()[0] for l in (ROOT / "optimize/lists/keep.txt").read_text(encoding="utf-8").splitlines() if l.strip() and not l.lstrip().startswith("#")]
+check("the setup wizard is on keep.txt (no list turns it off; only install.sh launcher, behind its Wi-Fi guard)", WRAITH in keep)
+check("... and on the TV's own KEEP (SetupLists)", WRAITH in java.split("KEEP", 1)[1])
+spec = importlib.util.spec_from_file_location("community", ROOT / "optimize/community.py")
+com = importlib.util.module_from_spec(spec); spec.loader.exec_module(com)
+hit = {f.name for f in (ROOT / "optimize/lists/community").glob("*.txt") if not f.name.startswith("LICENSE") and WRAITH in com.packages(str(f), set(keep))}
+check("no community list (tcl-*, sony-*, …), after our filters, turns the setup wizard off", not hit, sorted(hit)[:5])
+check("our own lists do not name it", all(WRAITH not in (ROOT / "optimize/lists" / n).read_text(encoding="utf-8") for n in ("tcl-safe.txt", "tcl-optional.txt", "home-replaced.txt")))
+check("restore.sh turns the setup wizard back on", f"pm enable {WRAITH}" in (ROOT / "optimize/restore.sh").read_text(encoding="utf-8"))
+dis = (ROOT / "optimize/disable.sh").read_text(encoding="utf-8")
+check("disable.sh turns back on a connectivity package an earlier run turned off (the ledger)", "netback=" in dis and "carrierconfig" in dis)
 check("tests/run.sh runs this test", "tests/connectivity_keep_test.py" in (ROOT / "tests/run.sh").read_text(encoding="utf-8"))
 sys.exit(1 if failed else 0)

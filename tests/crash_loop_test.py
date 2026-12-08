@@ -95,5 +95,16 @@ check("4.3.5 review F4: MainActivity's safe() reads the state in memory, never t
       "static boolean safe(Context c) { CrashLoop s = state; return (s != null ? s : read(c)).safe(System.currentTimeMillis()); }" in store)
 check("F8: a second home screen in the same process is judged on its own first frame (opened() lets drew() mark again)",
       store.split("static void opened(Context c) {")[1].split("}")[0].lstrip().startswith("drewMarked = false;"))
+# R-567 (4.4, backported in 4.3.8; reports 832/833: a black screen, restarted more than once): a throw in HomeApp.onCreate comes before any screen opened, so
+# CrashLoop never counts it and the safe page never comes: every call after the hook is held on its own
+body = oncreate.split("\n    }\n")[0]
+after = [ln.strip() for ln in body.split("CrashLoopStore.hook(this);", 1)[1].split("\n")[1:] if ln.strip() and not ln.strip().startswith("//")]
+calls = [ln for ln in after if "(this)" in ln or "strict()" in ln]
+check("R-567: every start step after the hook that can throw is in its own try (the home starts without that part, never dies before its screen)",
+      len(calls) >= 2 and all(ln.startswith("try { ") and "} catch (RuntimeException e) { startStep(" in ln for ln in calls), [ln for ln in calls if not ln.startswith("try { ")])
+check("R-567: the rest are plain field assignments (cannot throw)", all(ln.startswith("try { ") or " = " in ln.split("//")[0] and "(" not in ln.split("=")[0] for ln in after), after)
+ss = app.split("private static void startStep(String step, RuntimeException e) {")[1].split("\n    }\n")[0] if "private static void startStep(" in app else ""
+check("R-567: a failed step logs the step and the class name only (never the message), and the log itself cannot throw",
+      'e.getClass().getName()' in ss and "getMessage" not in ss and "catch (RuntimeException ignored)" in ss)
 print("FAILED" if failed else "all passed")
 sys.exit(1 if failed else 0)

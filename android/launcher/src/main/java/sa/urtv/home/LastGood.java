@@ -14,16 +14,23 @@ public final class LastGood<T> {
         Read(T value, boolean stale) { this.value = value; this.stale = stale; }
     }
 
-    private T last;
-    private long lastAt;
+    // 4.3.8 (the TCL Percee remote freeze, R-549/R-560 of 4.4): peek never waits. The query (a cross-process call to the screensaver's provider, which may have
+    // to cold-start or keep crashing on a weak TV) runs under `asking` only; peek takes no lock, so the UI thread (ConfigSnapshot.known, on every start, return,
+    // tick and some keys) never waits behind a worker's query. Readers still go one at a time and share an answer inside shareMs.
+    private final Object asking = new Object();
+    private volatile T last;
+    private volatile long lastAt;
 
-    /** the last good value, never a query (null when there was none) */
-    public synchronized T peek() { return last; }
+    /** the last good value, never a query and never a wait (null when there was none) */
+    public T peek() { return last; }
 
-    public synchronized Read<T> read(long now, long shareMs, Query<T> query) {
-        if (last != null && now - lastAt >= 0 && now - lastAt < shareMs) return new Read<>(last, false);
-        T v = query.ask();
-        if (v != null) { last = v; lastAt = now; return new Read<>(v, false); }
-        return new Read<>(last, true);   // the last good one (null when there never was one)
+    public Read<T> read(long now, long shareMs, Query<T> query) {
+        synchronized (asking) {
+            T l = last;
+            if (l != null && now - lastAt >= 0 && now - lastAt < shareMs) return new Read<>(l, false);
+            T v = query.ask();
+            if (v != null) { lastAt = now; last = v; return new Read<>(v, false); }
+            return new Read<>(last, true);   // the last good one (null when there never was one)
+        }
     }
 }

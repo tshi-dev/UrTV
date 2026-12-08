@@ -72,6 +72,18 @@ if [ -s "$LEDGER" ]; then
     mv "$LEDGER.tmp" "$LEDGER"
   fi
 fi
+# 4.3.8 (reports 858, 859: «the Wi-Fi turns itself off», «Play Store says there is no Wi-Fi though the Wi-Fi works»): a package of the connectivity path
+# (core.txt: Wi-Fi, connectivity, captive portal, network recommendation and scoring, carrier config; SetupEngine.healed does the same on the TV) that a setup before
+# 4.3.7 turned off is turned back on and leaves the ledger. Only what the ledger holds and the TV says is off now.
+if [ -s "$LEDGER" ]; then
+  netback=$(grep -E '^[A-Za-z0-9_.]+$' "$LEDGER" | grep -E '^(.*(wifi|connectivity|captiveportal|networkrecommendation|networkscor|carrierconfig).*|com\.mediatek\.network)$' | grep -Fx -f <(printf '%s\n' "$was_off" | grep . || echo '#none#') || true)
+  if [ -n "$netback" ]; then
+    echo "Turned back on, they are the Wi-Fi and connectivity path (never turned off now): $(paste -sd' ' - <<< "$netback")" >&2
+    printf '%s\n' "$netback" | awk '{print "pm enable --user 0 " $1}' | "$PY" -I optimize/tv.py --batch
+    grep -Fxv -f <(printf '%s\n' "$netback") "$LEDGER" > "$LEDGER.tmp" || true
+    mv "$LEDGER.tmp" "$LEDGER"
+  fi
+fi
 # The TV's own answer: a package that asks for TV_INPUT_HARDWARE (its own «requested permissions» block, not a shared user's), or serves
 # android.media.tv.TvInputService or an input method, stays on whatever its name. From Android 6 (SDK 23) a readable dump with no permission block
 # asks for nothing, so it passes; an older one, or a dump that cannot be read, stays on (NOCHK). «hung system process» is Android's watchdog

@@ -148,9 +148,10 @@ while [ $# -gt 0 ]; do [ "$1" = -o ] && : > "$2"; shift; done
 '''
 
 
+ASKED3 = "asked a\nasked b\nasked c"   # 4.3.8: three asks used: nothing more is asked
 def run(name, fail_switches, first_drop, down_polls=0, verify="", verifier=None, curl_mode="", vanish="", illegal="", wraith_home="", wifi="", nohome="", install_mode="",
         watchdog="", restore_fail="", tcltv="", dialog="", verifier_empty="", pkgs="", stockless="", pkgextra="", query_extra="", seed=None, seed_nostock=False, seed_home="", seed_marker=False, role="", resolve="", script="install.sh", args=("launcher",),
-        seed_ask="", wifi_after="", wifi_read="", start="", front="", drop_at="", seed_step=False, disabled="", cast="", cast_wiz="", seed_cast="", wifi_wait=None, maker="", device=""):
+        seed_ask="", wifi_after="", wifi_read="", start="", front="", drop_at="", seed_step=False, disabled="", cast="", cast_wiz="", seed_cast="", wifi_wait=None, maker="", device="", wifi_keep=None):
     t = Path(tempfile.mkdtemp())
     tree, bin_ = t / "tree", t / "bin"
     (tree / "optimize" / "lists").mkdir(parents=True); bin_.mkdir()
@@ -183,7 +184,7 @@ def run(name, fail_switches, first_drop, down_polls=0, verify="", verifier=None,
         (t / "verifier").write_text(verifier + "\n")
     env = dict(os.environ, QUERY_EXTRA=query_extra, PKGS=pkgs, STOCKLESS=stockless, PKGEXTRA=pkgextra, VERIFIER_EMPTY=verifier_empty, DIALOG=dialog, TCLTV=tcltv, RESTORE_FAIL=restore_fail, WATCHDOG=watchdog, ROLE=role, RESOLVE=resolve, INSTALL_MODE=install_mode, NOHOME=nohome, WRAITH_HOME=wraith_home, WIFI=wifi, ILLEGAL=illegal, VERIFY=verify, VANISH=vanish, CURL_MODE=curl_mode, PATH=f"{bin_}:{os.environ['PATH']}", PY=str(bin_ / "py"), T=str(t),
                FAIL_SWITCHES=str(fail_switches), FIRST_DROP=first_drop, DOWN_POLLS=str(down_polls),
-               WIFI_AFTER=wifi_after, WIFI_READ=wifi_read, START=start, FRONT=front, DROP_AT=drop_at, DISABLED=disabled, CAST=cast, CAST_WIZ=cast_wiz, MAKER=maker, DEVICE=device, **({"URTV_WIFI_WAIT": wifi_wait} if wifi_wait is not None else {}), J=str(tree / "optimize" / "run" / "home-switch.json"))
+               WIFI_AFTER=wifi_after, WIFI_READ=wifi_read, START=start, FRONT=front, DROP_AT=drop_at, DISABLED=disabled, CAST=cast, CAST_WIZ=cast_wiz, MAKER=maker, DEVICE=device, **({"URTV_WIFI_WAIT": wifi_wait} if wifi_wait is not None else {}), **({"URTV_WIFI_KEEP": wifi_keep} if wifi_keep is not None else {}), J=str(tree / "optimize" / "run" / "home-switch.json"))
     r = subprocess.run(["bash", str(tree / "optimize" / script), *args], env=env, capture_output=True, text=True)
     log = (t / "log").read_text().split() if (t / "log").exists() else []
     af = tree / "optimize" / "run" / "wifi-ask.txt"
@@ -267,10 +268,10 @@ cases = [
     ("not a Chromecast: the cast check changes nothing (the wizard off as before)",
      run("cc6", 0, "", wraith_home="yes", wifi="other"),
      lambda c, o, l: c == 0 and l.count("wraith-off") == 1 and "cast credentials" not in o),
-    ("the wizard owns the Wi-Fi, the person was asked and the network did not move: it stays on and the switch goes on without it, as before", run("s", 0, "", wraith_home="yes", wifi="owned", seed_ask="asked x"),
+    ("the wizard owns the Wi-Fi, the person was asked and the network did not move: it stays on and the switch goes on without it, as before", run("s", 0, "", wraith_home="yes", wifi="owned", seed_ask=ASKED3),
      lambda c, o, l: c == 0 and "wraith-off" not in l and "Launcher is home" in o and "stays on" in o and "was not forgotten and joined again" in o and "!!" not in o and "ask-none" in l),
     ("Home never opens ours and the wizard owns the Wi-Fi (it must stay on): the stock home is put back at once, and it says plainly that this TV keeps its own home (not an error)",
-     run("u", 0, "", wraith_home="yes", wifi="owned", nohome="yes", seed_ask="asked x"),
+     run("u", 0, "", wraith_home="yes", wifi="owned", nohome="yes", seed_ask=ASKED3),
      lambda c, o, l: c == 0 and "wraith-off" not in l and "restore-stock" in l and "keeps its own home screen" in o and "!!" not in o and "Launcher is home" not in o and "أيقونة «تلفزيونك»" in o),
     ("Home does not open ours the first time and does at the second ask: no rollback, the switch is confirmed",
      run("ua", 0, "", nohome="once"),
@@ -408,12 +409,25 @@ cases += [
      and "Launcher is home" in o),
     ("URTV_WIFI_WAIT=0: no wait, the pause stops at once as before (exit 5)",
      run("w1c", 0, "", wraith_home="yes", wifi="owned", wifi_wait="0"),
-     lambda c, o, l: c == 5 and "Waiting up to" not in o and "After «كمّل»" in o and l.count("wifi-owner-read") == 1),
+     lambda c, o, l: c == 5 and "Waiting up to" not in o and "After «كمّل»" in o and l.count("wifi-owner-read") == 2),   # the owner read + the count for the ask line
     ("the pause is said only once: asked before, the network still the wizard's: no second stop (it goes on as before)",
-     run("w2", 0, "", wraith_home="yes", wifi="owned", seed_ask="asked x"),
+     run("w2", 0, "", wraith_home="yes", wifi="owned", seed_ask=ASKED3),
+     lambda c, o, l: c == 0 and "Home switch paused" not in o and "arm" in l and "wraith-off" not in l),
+    ("4.3.8 (reports 856, 869, 873): asked ONCE before (an older run), the network is still the wizard's: it asks AGAIN (ask 2 of 3, the count of networks), changes nothing, exit 5",
+     run("w7", 0, "", wraith_home="yes", wifi="owned", seed_ask="asked x", wifi_wait="0"),
+     lambda c, o, l: c == 5 and "Home switch paused, nothing was changed" in o and ASK_AR in o and "المرة 2 من 3" in o and "1 من 1" in o
+     and "installed" not in l and "wraith-off" not in l and "switch" not in l),
+    ("4.3.8: asked once, the person forgot and joined again while it waits: it reads the owner again and goes on in the safe order",
+     run("w8", 0, "", wraith_home="yes", wifi="moves", seed_ask="asked x"),
+     lambda c, o, l: c == 0 and "المرة 2 من 3" in o and "the home switch goes on now, in the safe order" in o and "Launcher is home" in o),
+    ("4.3.8: the third ask is the last: asked twice, still the wizard's: asks (3 of 3); asked three times: goes on as before",
+     run("w9", 0, "", wraith_home="yes", wifi="owned", seed_ask="asked x\nasked y", wifi_wait="0"),
+     lambda c, o, l: c == 5 and "المرة 3 من 3" in o),
+    ("4.3.8: URTV_WIFI_KEEP=1 (the person does not want to): no ask, the wizard stays on and the switch goes on as before",
+     run("w10", 0, "", wraith_home="yes", wifi="owned", seed_ask="asked x", wifi_keep="1"),
      lambda c, o, l: c == 0 and "Home switch paused" not in o and "arm" in l and "wraith-off" not in l),
     ("asked, the network did not move, and Home stays with the stock home: as today, ONE plain line and the «تلفزيونك» tile, the wizard never off",
-     run("w3", 0, "", wraith_home="yes", wifi="owned", seed_ask="asked x", nohome="yes"),
+     run("w3", 0, "", wraith_home="yes", wifi="owned", seed_ask=ASKED3, nohome="yes"),
      lambda c, o, l: c == 0 and "!!" not in o and "wraith-off" not in l and "keeps its own home screen" in o and "أيقونة «تلفزيونك»" in o and "restore-stock" in l and "wizard-on" in l),
     ("the wizard does not own the Wi-Fi from the start (never asked): no pause, the usual switch (the wizard in the batch)",
      run("w4", 0, "", wraith_home="yes", wifi="other"),

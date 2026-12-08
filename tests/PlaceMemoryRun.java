@@ -105,6 +105,28 @@ public final class PlaceMemoryRun {
         LastGood.Read<String> r4 = lg.read(9000, 3000, () -> box[0]);
         check("LastGood: the next answer replaces it, fresh again", "b".equals(r4.value) && !r4.stale);
 
+        // 4.3.8 (the TCL Percee remote freeze): while a worker's query hangs (the screensaver's process cold-starting or crashing), peek on the UI thread
+        // answers at once, never behind it; the query's answer then lands
+        final LastGood<String> hang = new LastGood<>();
+        hang.read(0, 3000, () -> "old");
+        final java.util.concurrent.CountDownLatch inQuery = new java.util.concurrent.CountDownLatch(1), release = new java.util.concurrent.CountDownLatch(1);
+        Thread worker = new Thread(() -> hang.read(10_000, 3000, () -> {
+            inQuery.countDown();
+            try { release.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            return "new";
+        }));
+        worker.start();
+        try { inQuery.await(); } catch (InterruptedException e) { throw new RuntimeException(e); }
+        final String[] seen = new String[1];
+        Thread ui = new Thread(() -> { seen[0] = hang.peek(); });   // the UI thread's side, on a thread so a wait shows as a timeout, not a hang
+        ui.setDaemon(true);
+        ui.start();
+        try { ui.join(1000); } catch (InterruptedException e) { throw new RuntimeException(e); }
+        check("LastGood (Percee freeze): peek never waits for a query in flight", !ui.isAlive() && "old".equals(seen[0]));
+        release.countDown();
+        try { worker.join(5000); } catch (InterruptedException e) { throw new RuntimeException(e); }
+        check("LastGood (Percee freeze): the hung query's answer lands", "new".equals(hang.peek()));
+
         // 1 (review, high): a stale copy never becomes the place or moves the alarm
         Device d = new Device(new FakeStore());
         d.providerFragment = CAIRO;

@@ -160,7 +160,7 @@ check("R26: safe order, the Wi-Fi went with the wizard: everything put back (wiz
       got.get("R26") == "R26 home=home:FAILED stockEverOff=false wizardOn=true roleBack=com.google.android.apps.tv.launcherx journal=restored steps=[armed, wizard_off, wifi_check] never=true disarmed=true said=1", got.get("R26"))
 check("R27: safe order, our home not in front when started: put back, the stock home never off, «تُرك» (not an error)",
       got.get("R27") == "R27 home=home:SKIPPED stockEverOff=false wizardOn=true journal=restored steps=[armed, wizard_off, wifi_check, home_start]", got.get("R27"))
-check("R28: the network was not moved («كمّل» anyway): not asked again, the switch as before with the wizard left on", got.get("R28") == "R28 went-on wizardEverOff=false steps=[armed, switch, verify] said=1 true", got.get("R28"))
+check("R28: the network was not moved («كمّل» anyway): asked 3 times in all (4.3.8), then not asked again, the switch as before with the wizard left on", got.get("R28") == "R28 went-on wizardEverOff=false steps=[armed, switch, verify] said=1 true", got.get("R28"))
 check("R29: a TCL with only the home app: every step in the plan's order, the screensaver from apk-latest installed and set, auto-start (and ASSOC_START) for both apps, our Home; "
       "then the undo: the TV as it was, what the run installed removed, this app kept",
       got.get("R29") == "R29 true order=true during=true/sa.urtv.screensaver/.ScreenDream/allow/allow/sa.urtv.home/.MainActivity downloads=true undo:DONE same=true home=com.google.android.apps.tv.launcherx/.home.HomeActivity self=true", got.get("R29"))

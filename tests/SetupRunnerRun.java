@@ -442,10 +442,12 @@ public class SetupRunnerRun {
         String st27 = states(r27);
         line("R27 home=" + st27.substring(st27.indexOf("home:"), st27.indexOf(",", st27.indexOf("home:"))) + " stockEverOff=" + t27.log.contains("pm disable-user --user 0 com.google.android.apps.tv.launcherx")
             + " wizardOn=" + !t27.off.contains("com.google.android.tungsten.setupwraith") + " journal=" + new SetupEngine(t27, m27, x -> { }, h27.dead, ms -> { }, "").journal("state") + " steps=" + m27.steps);
-        // 28. the person did not forget the network («كمّل» anyway): not asked again, the switch as before with the wizard left on
+        // 28. the person did not forget the network («كمّل» anyway): asked 3 times in all (4.3.8), then not asked again, the switch as before with the wizard left on
         SetupEngineRun.FakeTv t28 = SetupEngineRun.tv(); t28.wizardAnswersHome = true; t28.wizardOwnsWifi = true;
         StepMem m28 = new StepMem(); Host h28 = new Host(t28, m28);
         go(new SetupRunner(), h28, SetupRunner.Kind.FULL, new SetupRunner.Options());
+        go(new SetupRunner(), h28, SetupRunner.Kind.FULL, new SetupRunner.Options());   // 4.3.8: asked again (2 of 3)
+        go(new SetupRunner(), h28, SetupRunner.Kind.FULL, new SetupRunner.Options());   // and again (3 of 3)
         SetupRunner r28 = new SetupRunner();
         go(r28, h28, SetupRunner.Kind.FULL, new SetupRunner.Options());
         line("R28 " + (r28.end().wifi ? "paused-again" : "went-on") + " wizardEverOff=" + t28.log.contains("pm disable-user --user 0 com.google.android.tungsten.setupwraith")

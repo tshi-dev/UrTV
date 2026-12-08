@@ -289,6 +289,8 @@ final class SetupEngine {
     static List<String> healed(List<String> ledger, Set<String> off) {
         List<String> back = new ArrayList<>();
         for (String p : ledger) if (contains(HEAL, p) && contains(SetupLists.KEEP, p) && off.contains(p) && !back.contains(p)) back.add(p);
+        // 4.3.8 (reports 858, 859): the connectivity path (core.txt's pattern) that a setup before 4.3.7 turned off
+        for (String p : ledger) if (p.matches("(.*(wifi|connectivity|captiveportal|networkrecommendation|networkscor|carrierconfig).*|com\\.mediatek\\.network)") && off.contains(p) && !back.contains(p)) back.add(p);
         return back;
     }
 
@@ -480,9 +482,20 @@ final class SetupEngine {
      * person is asked ONCE to forget the network and join it again in the TV's Settings (wifi-ask.txt says it was asked; never twice). True: ask now
      * (the run pauses; nothing was changed). We never forget, delete or change a network ourselves.
      */
+    /** 4.3.8: how many times the person was asked (the lines «asked …» of wifi-ask.txt); asking ends at 3, or at «wifi-changed». */
+    static int asks(String asked) {
+        if (asked == null) return 0;
+        int n = 0;
+        for (String l : asked.split("\n")) if (l.startsWith("asked")) n++;
+        return n;
+    }
+
+    /** 4.3.8 (reports 856, 869, 873): a person who forgot only the network in use left the wizard its network and the first ask was the only one: ask again, up to 3 asks. */
+    static boolean askOpen(String asked) { return asks(asked) < 3 && (asked == null || !asked.contains("wifi-changed")); }
+
     boolean askWifi() throws IOException {
         String asked = store.get(WIFI_ASK);
-        if (asked != null && !asked.trim().isEmpty()) return false;
+        if (!askOpen(asked)) return false;
         Set<String> pk = packages("pm list packages");
         if (pk == null || !(pk.contains(LAUNCHERX) || pk.contains(TVLAUNCHER))) return false;
         String res = resolveHome();
@@ -490,15 +503,15 @@ final class SetupEngine {
         if (!wraithAnswersHome() || castKeepsWizard()) return false;   // a Chromecast keeps its wizard anyway
         int[] own = wifiOwners();
         if (own[0] == 0) return false;
-        store.put(WIFI_ASK, "asked " + stamp + " owned=" + own[0] + "/" + own[1] + "\n");
+        store.put(WIFI_ASK, (asked == null ? "" : asked) + "asked " + stamp + " owned=" + own[0] + "/" + own[1] + "\n");
+        if (asks(asked) > 0) out.line("المرة " + (asks(asked) + 1) + " من 3: الشبكة ما زالت باسم «وسيط الإعداد». غالباً بقيت شبكة محفوظة ما انسيتها: انسَ كل واحدة في القائمة، لا المتصل فيها بس.");
         out.line(ownersLine(own[0], own[1]));
         return true;
     }
 
     /** For the start screen: will the home switch ask the person about the Wi-Fi first? (the same reads as askWifi, nothing written) */
     boolean wizardOwnsWifi() throws IOException {
-        String asked = store.get(WIFI_ASK);
-        if (asked != null && !asked.trim().isEmpty()) return false;
+        if (!askOpen(store.get(WIFI_ASK))) return false;
         String res = resolveHome();
         return !res.isEmpty() && !res.startsWith(SELF + "/") && wraithAnswersHome() && wifiOwner().equals("owned") && !castKeepsWizard();
     }
