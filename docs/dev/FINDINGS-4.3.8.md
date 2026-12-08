@@ -31,3 +31,35 @@ The reports carry no TV model or version (owner's words only), so this is from t
   or the person's updates were installed by a file manager / Downloader as separate APK files. No code change made: removing or
   renaming the alias would change which entries a stock home shows on every TV, which is not a safe change in a hotfix.
 - To settle it, ask the person for a screenshot of the apps row and `pm list packages | grep urtv` from the TV (the reports page has no photo upload yet).
+
+## «اليوم» shows «انتهت» with no score (Saudi Roshn), «أمس» shows it
+
+- «اليوم» and «أمس» are the same list (`mpRender` ← `fbGames` ← `matchEvents`, league files `data-leagues/*.json`, 6-hourly, plus `LIVE_PATCH`).
+  A game past its end that the file still holds without a score was drawn as «انتهت» with «×». «أمس» looks right later because the
+  file was refreshed by then (a followed team's games get a `lookupevent` every 2 min while live; a league's other games only when
+  they fall in `LEAGUE_LIVE_MAX`, and one with no result after 6 h). No page reads the archive (`data-archive`), so «من الأرشيف» is not available there.
+- **Fixed:** `fbWhen` and the detail line say «النتيجة قريباً» (EN «Result soon») when a finished game has no score; test in `football_page.test.mjs`.
+- **Proposal (not done, a behaviour change):** ask `lookupevent` for a league game 30 min after its end when it still has no score, or read
+  `data-archive/results/<league>.json` once a page shows an unscored finished game.
+
+## Problem report «يطردني وحده» · setup 871/872 «stuck at 26 then kicks out» (TCL / TV boxes)
+
+- The TV side (`ReportActivity`) sends nothing: it shows the lines and a QR code. No `finish()` but «رجوع», no `System.exit`. The only
+  paths that end it are an uncaught exception in `onCreate` (then the system shows it as being thrown out) or an ANR. Candidates found: `recentErrors()` runs
+  `logcat -d` on the UI thread (a slow logcat on a TV box can pass 5 s), and `webView()`/`GlassSource` on a TV with no or a broken WebView.
+  Neither is proven; the reports carry no model or version. The phone page has no report flow.
+- 871/872: not the same code. The setup (`SetupRunner`) restarts the TV on purpose for the memory measurement (`SetupMeasure`) and the run resumes
+  from `SetupBootReceiver`; a TV that does not keep ADB on port 5555 after the restart, or kills the boot receiver (TCL), would look like
+  «stuck, then thrown out». Not proven: `steps.log` of those reports would say which step is 26.
+- **Proposal:** read logcat on a background thread in `ReportActivity` and wrap `refresh` in a catch that shows the lines without the QR code;
+  for the setup, ask the person for `optimize/share.sh --preview --problem` output from the TV after the restart. No change made: unproven.
+
+## Apps on different builds (15 of 60 TVs)
+
+- Causes found: (1) the rescue app was never updated by anything (a fixed Downloader link only); `install.sh` and the in-app updater
+  (`UpdateRules.APKS`) cover the screensaver and the home only. (2) `install.sh saver` alone, or an in-app update where the second confirm
+  («تحديث الواجهة الرئيسية») was declined, leaves the two apart; the updater already names the failed step (`UpdateText.failedStep`).
+- **Fixed (install.sh):** the rescue app is updated with the others when installed, and a mismatch or a release without the rescue file is said in Arabic; `tests/install_together_test.py`.
+- **Proposal (in-app updater, not done):** add `sa.urtv.rescue`/`urtv-rescue.apk` to `UpdateRules.APKS` and first in `UpdateOrder`, but as
+  OPTIONAL (a missing file in apk-next/apk-beta, a failed download or a signer mismatch skips it with a line, never blocks the home). It
+  touches `UpdateFlow.files`, the queue and its tests (`UpdateRun.java`), so it is left for a release with a device test.

@@ -503,6 +503,14 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
   check('English football home: the row\'s fade is at its right end (to right), the first card starts at the row\'s left edge, not shifted', /to right/.test(g.mask) && !/to left/.test(g.mask) && Math.abs(g.first - g.view) < 1, JSON.stringify(g));
   await ctx.close();
 }
+// 4.3.8: a game over with no score yet (the league file lags) says «النتيجة قريباً», never a bare «انتهت»; with a score, «انتهت» as before
+{
+  const { p, ctx } = await open('teams=136013&widget=1&football=1', { rows: ROWS });
+  const w = await p.evaluate(() => { const o = { idEvent: 'x', strSport: 'Soccer', strStatus: 'FT', strTimestamp: '2026-11-03T15:00:00', dateEvent: '2026-11-03', strTime: '15:00:00' };
+    return [fbWhen(o, Date.now()), fbWhen(Object.assign({}, o, { intHomeScore: '1', intAwayScore: '0' }), Date.now())]; });
+  check('a finished game with no score says «النتيجة قريباً»; with a score «انتهت»', w[0] === 'النتيجة قريباً' && w[1] === 'انتهت', JSON.stringify(w));
+  await ctx.close();
+}
 await browser.close();
 console.log(failed ? `${failed} failed` : 'all football page tests passed');
 process.exit(failed ? 1 : 0);

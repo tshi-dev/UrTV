@@ -4114,7 +4114,7 @@ function nowPlayingTick(){
 // The launcher owns the focus (FootballFocus.java)
 const FB_W = {
   weather:'Weather', prayers:'Prayer times', today:'Today’s matches', upcoming:'Upcoming matches', title:'Matches', teams:'My teams', yours:'Your teams', none:'No matches today', noneTomorrow:'No matches tomorrow', noneYesterday:'No matches yesterday', noneDay:'No matches', back:'Back',
-  feels:'Feels like', hum:'Humidity', wind:'Wind', kmh:'%s km/h', pct:'%s%%', live:'Live', ended:'Final', vs:'×',
+  feels:'Feels like', hum:'Humidity', wind:'Wind', kmh:'%s km/h', pct:'%s%%', live:'Live', ended:'Final', soon:'Result soon', vs:'×',
   yesterday:'Yesterday', tday:'Today', tomorrow:'Tomorrow', g1:'1 match', g2:'2 matches', gFew:'%s matches', gMany:'%s matches',
   allOn:'all on %s', round:'Round %s', venue:'Venue', channel:'Channel', withPrayer:'With the prayers', game:'Match',
   remind:'Remind me 30 min before', reminded:'Added to your tasks', follow:'Add %s to my teams', unfollow:'Remove %s from my teams', followed:'%s was added to your teams', unfollowed:'%s was removed from your teams', watch:'Watch on %s', player:'Watch the match', install:'Install UrTV Player to watch', more:'Today and tomorrow', failed:'That didn’t work, try again', sure:'Press again to confirm',
@@ -4258,7 +4258,7 @@ function fbHome(now){   // today's games, the followed teams' first; with none t
 }
 function fbWhen(ev, now){   // the time column: the minute of a live game
   if(fbLive(ev, now)) return `<span class="flv">${fbStatus(ev, now)}</span>`;
-  if(fbDone(ev, now)) return FB_W.ended;
+  if(fbDone(ev, now)) return fbScored(ev) ? FB_W.ended : FB_W.soon;   // over with no score yet (the league file lags): never a bare «انتهت»
   const d = fbDayOf(fbKick(ev));
   return (d === cityToday(now) ? '' : fbDayWord(d) + ' ') + fbClock(fbKick(ev));
 }
@@ -4510,7 +4510,7 @@ function mpDetailRender(){
   const mid = (fbLive(ev, now) || fbDone(ev, now)) && fbScored(ev) ? `<b>${ar(+ev.intHomeScore)} - ${ar(+ev.intAwayScore)}</b><i>${fbWhen(ev, now)}</i>`
     : `<b>${fbClock(k)}</b><i>${fbDayWord(fbDayOf(k))}</i>`;
   const rows = [ev.strVenue ? `<li><span>${FB_W.venue}</span><i>${esc(venueName(ev.strVenue))}</i></li>` : '', m ? `<li><span>${FB_W.channel}</span><i>${esc(m.detail)}</i></li>` : '',
-    `<li class="mdp"><div><span>${FB_W.withPrayer}</span><i class="mds">${esc(fbLive(ev, now) ? fbStatus(ev, now) : fbDone(ev, now) ? FB_W.ended : fbSentence(ev))}</i></div>${mpLine(ev)}</li>`].join('');
+    `<li class="mdp"><div><span>${FB_W.withPrayer}</span><i class="mds">${esc(fbLive(ev, now) ? fbStatus(ev, now) : fbDone(ev, now) ? (fbScored(ev) ? FB_W.ended : FB_W.soon) : fbSentence(ev))}</i></div>${mpLine(ev)}</li>`].join('');
   const btns = mpButtons(ev, now);
   MP.btn = Math.max(-1, Math.min(MP.btn, btns.length));   // btns.length is «رجوع», the row under the actions
   setHTML(document.getElementById('mp-detail'), `<div class="mdx${MP.btn < 0 ? ' f' : ''}"><div class="mdh"><span>${fbRoundHtml(ev)}</span>${fbMarkChip(ev)}</div>`

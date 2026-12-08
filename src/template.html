@@ -4138,7 +4138,7 @@ function nowPlayingTick(){
 // The launcher owns the focus (FootballFocus.java)
 const FB_W = {
   weather:'الطقس', prayers:'أوقات الصلاة', today:'مباريات اليوم', upcoming:'المباريات القادمة', title:'المباريات', teams:'فرقي', yours:'فرقك', none:'لا مباريات اليوم', noneTomorrow:'لا مباريات غدًا', noneYesterday:'لا مباريات أمس', noneDay:'لا مباريات', back:'رجوع',
-  feels:'المحسوسة', hum:'الرطوبة', wind:'الرياح', kmh:'%s كم/س', pct:'٪%s', live:'مباشر', ended:'انتهت', vs:'×',
+  feels:'المحسوسة', hum:'الرطوبة', wind:'الرياح', kmh:'%s كم/س', pct:'٪%s', live:'مباشر', ended:'انتهت', soon:'النتيجة قريباً', vs:'×',
   yesterday:'أمس', tday:'اليوم', tomorrow:'غدًا', g1:'مباراة واحدة', g2:'مباراتان', gFew:'%s مباريات', gMany:'%s مباراة',
   allOn:'كلها على %s', round:'الجولة %s', venue:'الملعب', channel:'القناة', withPrayer:'مع الصلاة', game:'المباراة',
   remind:'ذكّرني قبلها بنصف ساعة', reminded:'أُضيفت إلى المهام', follow:'أضف %s لفرقي', unfollow:'أزل %s من فرقي', followed:'أُضيف %s إلى فرقك', unfollowed:'أُزيل %s من فرقك', watch:'شاهد على %s', player:'شاهد المباراة', install:'ثبّت UrTV Player للمشاهدة', more:'مباريات اليوم وبكرة', failed:'ما قدرنا، جرّب مرة ثانية', sure:'اضغط مرة ثانية للتأكيد',
@@ -4282,7 +4282,7 @@ function fbHome(now){   // today's games, the followed teams' first; with none t
 }
 function fbWhen(ev, now){   // the time column: the minute of a live game
   if(fbLive(ev, now)) return `<span class="flv">${fbStatus(ev, now)}</span>`;
-  if(fbDone(ev, now)) return FB_W.ended;
+  if(fbDone(ev, now)) return fbScored(ev) ? FB_W.ended : FB_W.soon;   // over with no score yet (the league file lags): never a bare «انتهت»
   const d = fbDayOf(fbKick(ev));
   return (d === cityToday(now) ? '' : fbDayWord(d) + ' ') + fbClock(fbKick(ev));
 }
@@ -4534,7 +4534,7 @@ function mpDetailRender(){
   const mid = (fbLive(ev, now) || fbDone(ev, now)) && fbScored(ev) ? `<b>${ar(+ev.intHomeScore)} - ${ar(+ev.intAwayScore)}</b><i>${fbWhen(ev, now)}</i>`
     : `<b>${fbClock(k)}</b><i>${fbDayWord(fbDayOf(k))}</i>`;
   const rows = [ev.strVenue ? `<li><span>${FB_W.venue}</span><i>${esc(venueName(ev.strVenue))}</i></li>` : '', m ? `<li><span>${FB_W.channel}</span><i>${esc(m.detail)}</i></li>` : '',
-    `<li class="mdp"><div><span>${FB_W.withPrayer}</span><i class="mds">${esc(fbLive(ev, now) ? fbStatus(ev, now) : fbDone(ev, now) ? FB_W.ended : fbSentence(ev))}</i></div>${mpLine(ev)}</li>`].join('');
+    `<li class="mdp"><div><span>${FB_W.withPrayer}</span><i class="mds">${esc(fbLive(ev, now) ? fbStatus(ev, now) : fbDone(ev, now) ? (fbScored(ev) ? FB_W.ended : FB_W.soon) : fbSentence(ev))}</i></div>${mpLine(ev)}</li>`].join('');
   const btns = mpButtons(ev, now);
   MP.btn = Math.max(-1, Math.min(MP.btn, btns.length));   // btns.length is «رجوع», the row under the actions
   setHTML(document.getElementById('mp-detail'), `<div class="mdx${MP.btn < 0 ? ' f' : ''}"><div class="mdh"><span>${fbRoundHtml(ev)}</span>${fbMarkChip(ev)}</div>`

@@ -830,6 +830,26 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
   echo "Undo everything: optimize/reset.sh"
 fi
 
+# 4.3.8: the apps of one release stay on one build. The rescue app (only a TV that has it; not every release carries it) is updated with the
+# others, and a TV whose apps still differ is told so in Arabic (the Doctor found 15 of 60 TVs with home, screensaver and rescue on different builds).
+if [ "$what" = saver ] || [ "$what" = launcher ] || [ "$what" = all ]; then
+  if "$PY" -I optimize/tv.py "pm list packages sa.urtv.rescue" 2> /dev/null | tr -d '\r' | grep -qx "package:sa.urtv.rescue"; then
+    if curl_get -fsI -o /dev/null "$REL/urtv-rescue.apk"; then
+      push_install urtv-rescue.apk sa.urtv.rescue
+    else
+      echo "تنبيه: «إنقاذ تلفزيونك» مثبّت لكن النسخة ${APK_TAG:-apk-latest} ما فيها ملفه، فبقي على نسخته. حدّثه من رابط Downloader الثابت (docs/RESCUE.md)."
+    fi
+  fi
+  codes=""
+  for pkg in sa.urtv.home sa.urtv.screensaver sa.urtv.rescue; do
+    c=$("$PY" -I optimize/tv.py "dumpsys package $pkg 2> /dev/null | grep versionCode= | sed -n 1p" 2> /dev/null | sed -n 's/.*versionCode=\([0-9][0-9]*\).*/\1/p' | sed -n 1p) || c=""
+    [ -z "$c" ] || codes="$codes $pkg=$c"
+  done
+  if [ "$(printf '%s\n' $codes | sed 's/.*=//' | sort -u | wc -l)" -gt 1 ]; then
+    echo "تنبيه: تطبيقات تلفزيونك على نسخ مختلفة:$codes. شغّل optimize/install.sh all مرة ثانية؛ إذا بقي الاختلاف قل للشخص أن يحدّث من «تحديث تلفزيوني» في التلفزيون."
+  fi
+fi
+
 # The report's «Versions:» line was written by run.sh before this install: say what is on the TV now, so run.sh's report
 # and share.sh agree. (Only when the report exists; no report, nothing to correct.)
 if [ "$what" != extras ] && [ -f "${URTV_RUN_DIR:-optimize/run}/report.md" ]; then
