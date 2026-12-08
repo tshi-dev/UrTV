@@ -37,3 +37,15 @@ The old "tester" loop (work/tester STEP.md / work/tester-report) is no longer ne
 
 ## 5. 4.5 list (not now)
 Icon packs; HDMI live preview (spike: work/hdmi-preview-spike); news ticker in the screensaver; option to switch off Netflix/YouTube in setup; home jank deeper work.
+
+## 6. New setup reports 848–877 (triaged 8 Dec), in priority order
+1. **Setup wizard owns the saved Wi-Fi → the home switch is skipped or reverts** (850, 852, 853, 856, 864, 869, 873; also 848/849). Workaround that worked: forget the wizard-created network / re-save Wi-Fi from TV Settings, then switch. Fix: make the setup detect it and walk the person through it (or do it safely), then retry the switch.
+2. **Wi-Fi turns itself off / Play Store says no Wi-Fi** (858, 859): check whether our setup disabled something Wi-Fi depends on (setupwraith, network packages) on those TVs. Highest risk.
+3. **Five copies of the app after updates** (868): find how an update adds a new copy (package/variant/launcher alias) and clean up.
+4. **Club crests missing on the matches card** (860 Sharp, 864 Sony): image loading on those TVs.
+5. **Adhan can't be stopped from the remote; screensaver never starts by itself** (862); screensaver not auto (865); prayer times not showing (867).
+6. **On-TV setup app (beta)**: fails on Xiaomi (871), stuck at step 26 then kicked out on TV boxes/TCL (872).
+7. **Kids mode has no exit without ADB; Sources key ends in TV settings** (855).
+8. **Player**: seasons list focus skips the middle seasons (877): check the rc3 FocusGraph.
+9. **Ideas**: move cards (851), tafsir under verses/hadith (854, data exists), a way to support the project (854), kids-safe YouTube list (864), Google Home features (857), screensaver tile in the control centre (866), photo upload in reports (868).
+Also: Android 14 Google TV wireless-debugging pairing fails on macOS (870): a doc note.
