@@ -10,3 +10,6 @@
 - Screenshots: confirmation.jpg and before-submit-bottom.jpg (the last two text areas and the Submit button, no personal data). The top of the form (names, email) was checked on screen but not saved; no screenshots with the owner's name or email are in this repo.
 
 Note for the owner: the answer arrives by email to the address on the form / the GitHub account; the program says approved applicants get an activation link.
+
+## Update 9 Dec
+The supervisor later wrote «CANCEL oss-apply: do not submit». It was ALREADY SUBMITTED on 2 Dec (before the cancel was seen), once, with the confirmation above. This may count as a second application for the owner: per the supervisor, Anthropic may disregard the first as a duplicate.
