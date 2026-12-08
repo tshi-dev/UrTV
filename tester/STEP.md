@@ -1,3 +1,19 @@
+TRIGGER 438-test (8 Dec, supervisor; the OWNER chose to test 4.3.8 on his own TV, then put 4.4 back). Do the whole thing in one go. The TV runs 4.4 (apk-next 3.730); 4.3.8 has OLDER version codes, so Android refuses a plain install: this needs an uninstall, so BACK UP FIRST.
+A. BEFORE
+ 1. `saver.sh export` to the PC (OneDrive «ai folder»), plus `saver.sh show` to a file, plus `dumpsys package` versionCode/versionName and signing cert of sa.urtv.home, .screensaver, .rescue, .extras, .doctor. Screenshot the home.
+ 2. Get the 4.3.8 APKs: UrTV repo, Actions run 48167042558 (branch work/438-hotfix, head ce2b9e69), artifact `apks` (urtv-home.apk, urtv-screensaver.apk, maybe urtv-rescue.apk). Check each APK's signing cert against the installed ones. If it does NOT match the installed cert, that is fine for an uninstall+install, but note it.
+B. INSTALL 4.3.8
+ 3. Uninstall sa.urtv.home and sa.urtv.screensaver (NOT rescue, NOT doctor). Install the new ones (adb install; or optimize/install.sh from the branch if it takes a local folder, read its header first). Make home the default again as the setup does (or run `install.sh launcher` from the branch). If a wizard-ownership pause appears, report the wording and what you did.
+ 4. Test and report each as PASS/FAIL with a shot:
+   a. versionName is 4.3.8 on home and saver; the three apps' versionCodes (rescue stays at the 4.4 one if newer: say what the script printed about versions).
+   b. Home is in front; 20 arrow presses on the remote path (adb input) all move focus; settings opens; the saver starts (`saver.sh` start/preview); Back works.
+   c. Matches page: «اليوم» and «أمس» tabs. A finished game with no score must say «النتيجة قريباً», never «انتهت ×».
+   d. One reboot: home back in front, no crash (`logcat -b crash`), remote still responds.
+   e. Wi-Fi still works the whole time (ping + Play Store opens).
+C. PUT 4.4 BACK (always, even if a test failed)
+ 5. Reinstall 4.4 the usual way (apk-next, install.sh all; expect 3.730), `saver.sh import` of the backup, then `saver.sh show` must match the file from step 1 (appearance, look, cards, home layout). Restore idle 45000, density reset, muted, home in front, the owner's Doctor/Player untouched.
+Report tester/438/REPORT.md with the shots, then `DONE 438-test PASS n FAIL n (...)`. If a step is blocked or risky, stop AFTER restoring 4.4 and write BLOCKED with the reason.
+
 CANCEL oss-apply (2 Dec, supervisor): DO NOT SUBMIT. Anthropic's terms say a second application may get the first disregarded as a duplicate. If you already submitted, say so in tester/oss/REPORT.md. Otherwise do nothing.
 
 TRIGGER oss-apply (2 Dec, supervisor, from the OWNER: «use any means necessary»). Do it NOW, even if you were told to stop the loop. PC only, about 15 minutes.
