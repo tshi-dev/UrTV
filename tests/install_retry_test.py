@@ -64,6 +64,7 @@ case "$1" in
   "settings put global verifier_verify_adb_installs"*) log "put-${1##* }"; echo "${1##* }" > "$T/verifier" ;;
   "settings delete global verifier_verify_adb_installs") log delete; rm -f "$T/verifier" ;;
   "pm install -i com.android.vending"*) log vending; touch "$T/stays"; echo Success ;;
+  "pm list packages sa.urtv.rescue") ;;   # this TV has no rescue app: the «update the rescue app too» step does nothing
   "pm list packages sa.urtv."*)
     pkg=${1##* }
     if [ -n "$VANISH" ] && { [ "$VANISH" = always ] || [ ! -f "$T/stays" ]; }; then log gone; else echo "package:$pkg"; fi ;;
