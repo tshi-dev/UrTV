@@ -1141,7 +1141,7 @@ public class MainActivity extends Activity {
             for (View c : dockCards) wide = Math.max(wide, Math.round(title.getPaint().measureText(((App) c.getTag()).label)));
         }
         if (row && homeCard != null && homeCard.tvos()) return CardBox.tvosRow(dm.widthPixels, dm.heightPixels, titleTop, getResources().getConfiguration().fontScale);   // «tvOS»: above the bar, its width
-        if (row) return CardBox.row(dm.widthPixels, dm.heightPixels, dm.density, titleTop, bigClockOn ? ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl())[3] : -1);
+        if (row) return CardBox.row(dm.widthPixels, dm.heightPixels, dm.density, titleTop, bigClockOn ? ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl())[3] : -1, appsRowH());
         return CardBox.box(cards, dm.widthPixels, dm.heightPixels, dm.density, clockLeft, titleTop, dockTop, wide);
     }
 
@@ -2035,11 +2035,15 @@ public class MainActivity extends Activity {
 
     private int lift() { return FavBar.lift(getResources().getDisplayMetrics().heightPixels, barShown()); }
 
+    private int appsRowH() {
+        int sh = getResources().getDisplayMetrics().heightPixels;
+        return glassWay() ? FavBar.glassRowH(sh, glassK, glassRowsN, dockRow == null ? 1 : dockRow.getChildCount()) : FavBar.rowH(appsLook, sh, barShown());
+    }
+
     /** the tray is as high as its tiles with the same 24 above and below them (FavBar.trayH): its bottom stays where it was, its top follows */
     private void applyTrayHeight() {
         if (tray == null) return;
-        int h = glassWay() ? FavBar.glassRowH(getResources().getDisplayMetrics().heightPixels, glassK, glassRowsN, dockRow == null ? 1 : dockRow.getChildCount())
-                : FavBar.rowH(appsLook, getResources().getDisplayMetrics().heightPixels, barShown());
+        int h = appsRowH();
         android.view.ViewGroup.LayoutParams lp = tray.getLayoutParams();
         if (lp != null && lp.height != h) { lp.height = h; tray.setLayoutParams(lp); }
     }
