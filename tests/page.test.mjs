@@ -2213,11 +2213,11 @@ for (const [width, height] of [[1920, 1080], [1280, 720], [960, 540]]) {
       rows[2].startsWith('الأهلي ٣ - ١ الخليج') && rows[2].includes('انتهت'), rows.slice(0, 4).join(' | '));
     await o.ctx.close();
   }
-  {   // 4.5 h after kick-off (Thursday 22:30 UTC): shown with no score, not asked for yet (under 6 h)
+  {   // 4.5 h after kick-off (Thursday 22:30 UTC): shown with no score, asked for at once (4.3.9: no 6 h wait)
     const o = await open2(new Date('2026-10-22T22:30:00Z'), { strStatus: 'NS' });
     const rows = await rowsOf(o.p);
-    check('a past game still «NS» under 6 h after kick-off: shown with no score, no lookup yet',
-      rows.some(t => t.startsWith('الأهلي × الخليج') && !/بعد|[٠-٩] - [٠-٩]/.test(t)) && !o.asked.length, o.asked.join() + ' / ' + rows.slice(0, 4).join(' | '));
+    check('a past game still «NS» 4.5 h after kick-off: shown with no score, and asked for now (not after 6 h)',
+      rows.some(t => t.startsWith('الأهلي × الخليج') && !/بعد|[٠-٩] - [٠-٩]/.test(t)) && o.asked.join() === GAME, o.asked.join() + ' / ' + rows.slice(0, 4).join(' | '));
     await o.ctx.close();
   }
   {   // the order: results, the unscored past game, live, then the rest by time
