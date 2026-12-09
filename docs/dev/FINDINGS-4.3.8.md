@@ -38,9 +38,20 @@ The reports carry no TV model or version (owner's words only), so this is from t
   A game past its end that the file still holds without a score was drawn as «انتهت» with «×». «أمس» looks right later because the
   file was refreshed by then (a followed team's games get a `lookupevent` every 2 min while live; a league's other games only when
   they fall in `LEAGUE_LIVE_MAX`, and one with no result after 6 h). No page reads the archive (`data-archive`), so «من الأرشيف» is not available there.
-- **Fixed:** `fbWhen` and the detail line say «النتيجة قريباً» (EN «Result soon») when a finished game has no score; test in `football_page.test.mjs`.
-- **Proposal (not done, a behaviour change):** ask `lookupevent` for a league game 30 min after its end when it still has no score, or read
-  `data-archive/results/<league>.json` once a page shows an unscored finished game.
+- **Why (evidence, files read on 2026-12-08/09):** `data-leagues/leagues/*.json` carry `updated 2026-12-08T18:49:41Z` for every league, the
+  run being `23 */6 * * *` (00:23, 06:23, 12:23, 18:23 UTC) plus about 45 min of API pace. A game that ends after the run read its league holds
+  no score there until the next run (up to ~7 h). The archive is fresher (`data-archive/results/5627.json`: `updated 20:01Z`, and its
+  commits every ~15 min), but it is made from the same TheSportsDB data and no page reads it. In the page, `loadLive` asked `lookupevent` for a
+  game only from 5 min before the kick-off until its end (`durMs`), and for a finished game with no score once, **6 h after its kick-off**: a
+  TV opened after the whistle showed «انتهت» + «×» for hours. Games the file had (e.g. Saudi First Division 2548411 `FT 3-2`, 14:50Z) show.
+- **Fixed in the app (4.3.9):** a game over with no score is asked (`lookupevent`, the call the live games already use) as soon as it is over and
+  again every 10 min (6 at most per tick, a day at most) until it has a score; meanwhile it says «انتهت» with an empty middle (no «×»,
+  no «النتيجة قريباً»; the 4.3.8 placeholder is gone). Test in `football_page.test.mjs`. Not proven: that TheSportsDB's `lookupevent`
+  has the final score minutes after the whistle for every league (the archive's own live window relies on the same call, 30 min after the end).
+- **Data-side proposal (not applied):** in `league-fixtures.yml` the league files come only from `23 */6 * * *`. Make the live window
+  (`*/15`, `match_archive.py live`) also rewrite the `events` of `data-leagues/leagues/<league>.json` whose game ended with a score
+  (merge by `idEvent`, keep `updated`), or add a `41 * * * *` run of `league_fixtures.py` limited to «last day» leagues. That makes the file
+  itself carry tonight's results within ~30 min for every TV, without a per-TV lookup. A data-leagues push reaches users at once: owner's decision.
 
 ## Problem report «يطردني وحده» · setup 871/872 «stuck at 26 then kicks out» (TCL / TV boxes)
 

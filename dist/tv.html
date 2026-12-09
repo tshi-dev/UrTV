@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261128113946">
+<meta name="urtv-build" content="20261208195556">
 <title>شاشة تلفزيونك</title>
 <style>
   @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -2025,7 +2025,7 @@ const LEAGUE_BASE = 'https://raw.githubusercontent.com/tshi-dev/UrTV/data-league
 const LEAGUE_LIVE_MAX = 6;
 const leagueSlug = n => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');   // team_ids.slug()
 let LEAGUE_DATA = (()=>{ try{ return JSON.parse(localStorage.getItem('leagueData') || '{}') || {}; }catch(e){ return {}; } })();   // name -> its file
-const STALE_ASK_H = 6, STALE_ASKED = new Set();   // a past game with no result: asked for once, 6 h after its kick-off
+const STALE_RETRY_MS = 10 * 60000, STALE_ASKED = {};   // a past game with no result: asked for as soon as it is over, again every 10 min until it has one (the league's file only every 6 h)
 let LIVE_PATCH = {};   // idEvent -> {at, ev}: lookupevent's newer word on a game, used while newer than the league's file
 const catId = name => (/^id(\d{1,6})$/.exec(name) || [])[1];   // a catalogue league: its TheSportsDB id
 // 4.3 a catalogue league (#leagues=id…): its next and last games from TheSportsDB, one request after the other (step: the queue's
@@ -2119,9 +2119,9 @@ const loadLive = guarded('live', async function(){
     }catch(e){ return null; }
   };
   const theirs = CONFIG.leagues.length ? leagueGames().filter(ev => live(ev) && !own.has(ev.idEvent)).slice(0, LEAGUE_LIVE_MAX) : [];
-  // a game 6 h past kick-off with no result: ask once
-  const stale = matchEvents().filter(ev => !STALE_ASKED.has(ev.idEvent) && now - toDate(ev).getTime() > STALE_ASK_H * 3600000 && pendingResult(ev, now)).slice(0, LEAGUE_LIVE_MAX);
-  stale.forEach(ev => STALE_ASKED.add(ev.idEvent));
+  // a game over with no result yet: ask now, and again every 10 min
+  const stale = matchEvents().filter(ev => now - (STALE_ASKED[ev.idEvent] || 0) > STALE_RETRY_MS && pendingResult(ev, now)).slice(0, LEAGUE_LIVE_MAX);
+  stale.forEach(ev => STALE_ASKED[ev.idEvent] = now);
   const jobs = [   // one lookup at a time, a pause between
     ...Object.entries(MATCHES).map(([id, ev]) => async () => {
       if(!live(ev)) return;
@@ -4107,7 +4107,7 @@ function nowPlayingTick(){
 // The launcher owns the focus (FootballFocus.java)
 const FB_W = {
   weather:'الطقس', prayers:'أوقات الصلاة', today:'مباريات اليوم', upcoming:'المباريات القادمة', title:'المباريات', teams:'فرقي', yours:'فرقك', none:'لا مباريات اليوم', noneTomorrow:'لا مباريات غدًا', noneYesterday:'لا مباريات أمس', noneDay:'لا مباريات', back:'رجوع',
-  feels:'المحسوسة', hum:'الرطوبة', wind:'الرياح', kmh:'%s كم/س', pct:'٪%s', live:'مباشر', ended:'انتهت', soon:'النتيجة قريباً', vs:'×',
+  feels:'المحسوسة', hum:'الرطوبة', wind:'الرياح', kmh:'%s كم/س', pct:'٪%s', live:'مباشر', ended:'انتهت', vs:'×',
   yesterday:'أمس', tday:'اليوم', tomorrow:'غدًا', g1:'مباراة واحدة', g2:'مباراتان', gFew:'%s مباريات', gMany:'%s مباراة',
   allOn:'كلها على %s', round:'الجولة %s', venue:'الملعب', channel:'القناة', withPrayer:'مع الصلاة', game:'المباراة',
   remind:'ذكّرني قبلها بنصف ساعة', reminded:'أُضيفت إلى المهام', follow:'أضف %s لفرقي', unfollow:'أزل %s من فرقي', followed:'أُضيف %s إلى فرقك', unfollowed:'أُزيل %s من فرقك', watch:'شاهد على %s', player:'شاهد المباراة', install:'ثبّت UrTV Player للمشاهدة', more:'مباريات اليوم وبكرة', failed:'ما قدرنا، جرّب مرة ثانية', sure:'اضغط مرة ثانية للتأكيد',
@@ -4204,7 +4204,7 @@ function fbSentence(ev){
 }
 const fbStatus = (ev, now) => fbLive(ev, now) ? liveStatus(ev, fbClock(fbKick(ev))) : '';
 const fbMid = (ev, now) => (fbLive(ev, now) || fbDone(ev, now)) && fbScored(ev)
-  ? `<b class="fsc">${ar(+ev.intHomeScore)} - ${ar(+ev.intAwayScore)}</b>` : `<i class="fx">${FB_W.vs}</i>`;
+  ? `<b class="fsc">${ar(+ev.intHomeScore)} - ${ar(+ev.intAwayScore)}</b>` : `<i class="fx">${fbDone(ev, now) ? '' : FB_W.vs}</i>`;   // over with no score yet: «انتهت», no × (the score is asked for every 10 min)
 const fbTeam = (ev, side) => {
   const id = ev['id' + side + 'Team'];
   return `<span class="ftm${fbFollowed(id) ? ' me' : ''}">${crestImg(ev, side) || '<span class="crgap"></span>'}<span class="nm">${esc(nbName(teamAr(ev['str' + side + 'Team'], id)))}</span></span>`;
@@ -4251,7 +4251,7 @@ function fbHome(now){   // today's games, the followed teams' first; with none t
 }
 function fbWhen(ev, now){   // the time column: the minute of a live game
   if(fbLive(ev, now)) return `<span class="flv">${fbStatus(ev, now)}</span>`;
-  if(fbDone(ev, now)) return fbScored(ev) ? FB_W.ended : FB_W.soon;   // over with no score yet (the league file lags): never a bare «انتهت»
+  if(fbDone(ev, now)) return FB_W.ended;
   const d = fbDayOf(fbKick(ev));
   return (d === cityToday(now) ? '' : fbDayWord(d) + ' ') + fbClock(fbKick(ev));
 }
@@ -4503,7 +4503,7 @@ function mpDetailRender(){
   const mid = (fbLive(ev, now) || fbDone(ev, now)) && fbScored(ev) ? `<b>${ar(+ev.intHomeScore)} - ${ar(+ev.intAwayScore)}</b><i>${fbWhen(ev, now)}</i>`
     : `<b>${fbClock(k)}</b><i>${fbDayWord(fbDayOf(k))}</i>`;
   const rows = [ev.strVenue ? `<li><span>${FB_W.venue}</span><i>${esc(venueName(ev.strVenue))}</i></li>` : '', m ? `<li><span>${FB_W.channel}</span><i>${esc(m.detail)}</i></li>` : '',
-    `<li class="mdp"><div><span>${FB_W.withPrayer}</span><i class="mds">${esc(fbLive(ev, now) ? fbStatus(ev, now) : fbDone(ev, now) ? (fbScored(ev) ? FB_W.ended : FB_W.soon) : fbSentence(ev))}</i></div>${mpLine(ev)}</li>`].join('');
+    `<li class="mdp"><div><span>${FB_W.withPrayer}</span><i class="mds">${esc(fbLive(ev, now) ? fbStatus(ev, now) : fbDone(ev, now) ? FB_W.ended : fbSentence(ev))}</i></div>${mpLine(ev)}</li>`].join('');
   const btns = mpButtons(ev, now);
   MP.btn = Math.max(-1, Math.min(MP.btn, btns.length));   // btns.length is «رجوع», the row under the actions
   setHTML(document.getElementById('mp-detail'), `<div class="mdx${MP.btn < 0 ? ' f' : ''}"><div class="mdh"><span>${fbRoundHtml(ev)}</span>${fbMarkChip(ev)}</div>`
