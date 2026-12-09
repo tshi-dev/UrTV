@@ -1,3 +1,5 @@
+STOP ALL (9 Dec, owner). Do nothing more: end the /loop, leave the TV restored (4.4 test build, idle 45000, density reset, muted).
+
 TRIGGER 438-test (8 Dec, supervisor; the OWNER chose to test 4.3.8 on his own TV, then put 4.4 back). Do the whole thing in one go. The TV runs 4.4 (apk-next 3.730); 4.3.8 has OLDER version codes, so Android refuses a plain install: this needs an uninstall, so BACK UP FIRST.
 A. BEFORE
  1. `saver.sh export` to the PC (OneDrive «ai folder»), plus `saver.sh show` to a file, plus `dumpsys package` versionCode/versionName and signing cert of sa.urtv.home, .screensaver, .rescue, .extras, .doctor. Screenshot the home.
