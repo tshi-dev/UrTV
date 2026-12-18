@@ -55,6 +55,8 @@ check("free space, Wi-Fi or Ethernet, and the signer are all checked before «av
       "getUsableSpace()" in upd and "TRANSPORT_WIFI" in upd and "TRANSPORT_ETHERNET" in upd and "UpdateRules.verify(" in upd, "")
 check("install does nothing unless the checks ran and passed (state «available» with files ready)",
       re.search(r'if \(!found && \(!state\.equals\("available"\) \|\| ready\.isEmpty\(\)\)\) return status\(\);', upd) is not None, "")
+check("Rescue is visible and requires an existing installation", '<package android:name="sa.urtv.rescue" />' in manifest
+      and "UpdateOrder.eligible(base, apk[0], code)" in upd and "UpdateOrder.RESCUE.equals(pkg) ? PackageInstaller.SessionParams.MODE_INHERIT_EXISTING" in install_next)
 check("the file is checked again right before its own turn", "verify(c, pkg, file)" in install_next, "")
 begin = install_next.find("UpdateRecords.begin(")
 commit = install_next.find("session.commit(")
@@ -76,6 +78,8 @@ check("only the update's own downloaded files are deleted, inside its own folder
 
 # ---- the screens
 act = text(JAVA / "UpdateActivity.java")
+check("the update screen warns about different installed builds outside an active update", "!PhoneUpdater.isBusy() && UpdateOrder.buildsDiffer(" in act
+      and "PhoneUpdater.installedCode(this, UpdateOrder.RESCUE)" in act and "PhoneUpdater.installedCode(this, UpdateOrder.SAVER)" in act)
 check("the screen is in the manifest, exported like the other settings screens", re.search(r'android:name="\.UpdateActivity"\s+(?:android:launchMode="singleTop"\s+)?android:exported="true"', manifest) is not None, "")
 check("the screen shows the installed version and the button «تحقق من التحديث»", "UpdateText.installed(" in act and "UpdateText.CHECK" in act, "")
 check("every branch has its sentence: up to date, offline, available, permission, blocked, failed, done",

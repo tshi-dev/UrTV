@@ -25,6 +25,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -165,7 +166,8 @@ public final class PhoneUpdater {
         if (v.result == UpdateFlow.Result.UP_TO_DATE) { set("uptodate", "", ""); return; }
         if (v.result == UpdateFlow.Result.OFFLINE) { set("error", "offline", ""); return; }
         if (v.result == UpdateFlow.Result.CANNOT) { cannot(v.reason); return; }
-        v = UpdateFlow.first(newest, lowestInstalled(c), canInstall(c));
+        Map<String, Long> installed = installedBuilds(c, base);
+        v = UpdateFlow.first(newest, installed.isEmpty() ? 0 : Collections.min(installed.values()), canInstall(c));
         switch (v.result) {
             case OFFLINE: set("error", "offline", ""); return;
             case UP_TO_DATE: set("uptodate", "", ""); return;
@@ -184,9 +186,9 @@ public final class PhoneUpdater {
      */
     private static boolean downloadAndVerify(Context c, boolean thenInstall) throws Exception {
         final String base = releaseBase;
-        List<String> have = new ArrayList<>();
-        for (String[] apk : UpdateRules.APKS) if (installedCode(c, apk[0]) >= 0) have.add(apk[0]);
-        List<String> order = UpdateOrder.order(have);
+        Map<String, Long> installed = installedBuilds(c, base);
+        Long home = installed.get(UpdateOrder.LAUNCHER);
+        List<String> order = UpdateOrder.pending(installed, build);
         long[] sizes = new long[order.size()];
         long sum = 0;
         boolean known = true;
@@ -226,7 +228,7 @@ public final class PhoneUpdater {
             verdicts.put(pkg, why);
             if (why == null) { files.add(f); pkgs.add(pkg); }
         }
-        v = UpdateFlow.files(verdicts);
+        v = UpdateFlow.files(verdicts, home != null && home >= build);
         if (v.result != UpdateFlow.Result.AVAILABLE) { clean(dir); cannot(v.reason); return false; }
         synchronized (PhoneUpdater.class) {
             ready.clear();
@@ -517,14 +519,13 @@ public final class PhoneUpdater {
     /** The version of this app as the screen and the phone page name it: «4.0» (the VERSION file's name; the build, the versionCode, is in the status). */
     public static String installedName(Context c) { return UpdateText.versionOf(BuildConfig.MARKETING, BuildConfig.VERSION_CODE); }
 
-    /** The lowest build among our apps that are installed: the TV is up to date only when all of them are. */
-    private static long lowestInstalled(Context c) {
-        long low = Long.MAX_VALUE;
+    private static Map<String, Long> installedBuilds(Context c, String base) {
+        Map<String, Long> installed = new LinkedHashMap<>();
         for (String[] apk : UpdateRules.APKS) {
-            long k = installedCode(c, apk[0]);
-            if (k >= 0 && k < low) low = k;
+            long code = installedCode(c, apk[0]);
+            if (UpdateOrder.eligible(base, apk[0], code)) installed.put(apk[0], code);
         }
-        return low == Long.MAX_VALUE ? 0 : low;
+        return installed;
     }
 
     private static Set<String> signers(PackageInfo i) throws Exception {
@@ -594,7 +595,8 @@ public final class PhoneUpdater {
         int id = -1;
         try {
             installer = c.getPackageManager().getPackageInstaller();
-            PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
+                    UpdateOrder.RESCUE.equals(pkg) ? PackageInstaller.SessionParams.MODE_INHERIT_EXISTING : PackageInstaller.SessionParams.MODE_FULL_INSTALL);
             params.setAppPackageName(pkg);
             id = installer.createSession(params);
             PackageInstaller.Session session = installer.openSession(id);

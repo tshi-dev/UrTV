@@ -96,20 +96,20 @@ public final class UpdateFlow {
     /**
      * After downloading: the answer of UpdateRules.verify for each package, in install order (null = may be installed). A package that is not
      * newer is skipped (it is already up to date), except the launcher: a launcher file that is not newer than the installed one, though
-     * version.txt said so, is refused. Any other word (other_key, other_app, unsigned, unreadable) refuses the whole update.
+     * version.txt said so, is refused. Home may be omitted only when already current. Any other word (other_key, other_app, unsigned, unreadable) refuses the whole update.
      */
-    public static Verdict files(Map<String, String> verifyByPackage) {
+    public static Verdict files(Map<String, String> verifyByPackage, boolean homeCurrent) {
         if (verifyByPackage == null || verifyByPackage.isEmpty()) return cannot("nothing");
-        boolean launcher = false;
+        boolean launcher = false, any = false;
         for (Map.Entry<String, String> e : verifyByPackage.entrySet()) {
             String why = e.getValue();
             boolean isLauncher = UpdateOrder.LAUNCHER.equals(e.getKey());
             if (isLauncher) launcher = true;
-            if (why == null) continue;
+            if (why == null) { any = true; continue; }
             if ("not_newer".equals(why) && !isLauncher) continue;
             return cannot(why);
         }
-        if (!launcher) return cannot("nothing");
+        if (!any || (!launcher && !homeCurrent)) return cannot("nothing");
         return of(Result.AVAILABLE);
     }
 

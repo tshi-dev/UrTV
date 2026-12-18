@@ -133,6 +133,7 @@
         <package android:name="org.droidtv.playtv" />
         <package android:name="com.google.android.tv" />
         <package android:name="sa.urtv.screensaver" />
+        <package android:name="sa.urtv.rescue" />
         <!-- «انعكاس الشاشة» in «مركز التحكم»: the TVs' mirroring apps (ControlText.MIRROR_APPS), seen even when one has no launcher entry -->
         <package android:name="com.tcl.miracast" />
         <package android:name="com.softwinner.miracastReceiver" />

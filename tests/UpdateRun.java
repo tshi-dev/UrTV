@@ -58,25 +58,54 @@ public final class UpdateRun {
         check("room: both APKs twice must fit (139 MB refused, 140 MB allowed)", "space".equals(UpdateFlow.room(true, 139_999_999L, sizes).reason)
             && UpdateFlow.room(true, 140_000_000L, sizes).result == UpdateFlow.Result.CONTINUE, "");
         check("room: no space at all is refused", UpdateFlow.room(true, 0, sizes).result == UpdateFlow.Result.CANNOT, "");
-        check("every check passes: «AVAILABLE»", UpdateFlow.files(verdicts(null, null)).result == UpdateFlow.Result.AVAILABLE, "");
-        check("the screensaver already current is skipped, the launcher still updates", UpdateFlow.files(verdicts("not_newer", null)).result == UpdateFlow.Result.AVAILABLE, "");
-        check("a launcher file that is not newer is refused, though version.txt said so", "not_newer".equals(UpdateFlow.files(verdicts(null, "not_newer")).reason)
-            && UpdateFlow.files(verdicts(null, "not_newer")).result == UpdateFlow.Result.CANNOT, "");
+        check("every check passes: «AVAILABLE»", UpdateFlow.files(verdicts(null, null), false).result == UpdateFlow.Result.AVAILABLE, "");
+        check("the screensaver already current is skipped, the launcher still updates", UpdateFlow.files(verdicts("not_newer", null), false).result == UpdateFlow.Result.AVAILABLE, "");
+        check("a launcher file that is not newer is refused, though version.txt said so", "not_newer".equals(UpdateFlow.files(verdicts(null, "not_newer"), false).reason)
+            && UpdateFlow.files(verdicts(null, "not_newer"), false).result == UpdateFlow.Result.CANNOT, "");
         Map<String, String> onlySaver = new LinkedHashMap<>();
         onlySaver.put(UpdateOrder.SAVER, null);
-        check("no launcher in the plan, or nothing at all, is refused", UpdateFlow.files(onlySaver).result == UpdateFlow.Result.CANNOT
-            && UpdateFlow.files(new LinkedHashMap<String, String>()).result == UpdateFlow.Result.CANNOT && UpdateFlow.files(null).result == UpdateFlow.Result.CANNOT, "");
+        check("a missing launcher when behind, or nothing at all, is refused", UpdateFlow.files(onlySaver, false).result == UpdateFlow.Result.CANNOT
+            && UpdateFlow.files(new LinkedHashMap<String, String>(), false).result == UpdateFlow.Result.CANNOT && UpdateFlow.files(null, false).result == UpdateFlow.Result.CANNOT, "");
+
+        Map<String, Long> installed = new LinkedHashMap<>();
+        installed.put(UpdateOrder.LAUNCHER, 52L);
+        installed.put(UpdateOrder.SAVER, 52L);
+        check("absent Rescue is ignored, including for the warning",
+            !UpdateOrder.eligible(UpdateRules.BASE, UpdateOrder.RESCUE, -1) && !UpdateOrder.buildsDiffer(52, 52, -1)
+            && UpdateOrder.pending(installed, 52).isEmpty(), "");
+        installed.put(UpdateOrder.RESCUE, 51L);
+        Map<String, String> rescue = new LinkedHashMap<>();
+        rescue.put(UpdateOrder.RESCUE, null);
+        check("old Rescue alone can catch up without replacing Home",
+            UpdateOrder.eligible(UpdateRules.BASE, UpdateOrder.RESCUE, 51) && UpdateOrder.buildsDiffer(52, 52, 51)
+            && UpdateOrder.pending(installed, 52).equals(Arrays.asList(UpdateOrder.RESCUE))
+            && UpdateFlow.files(rescue, true).result == UpdateFlow.Result.AVAILABLE, "");
+        check("channels without Rescue never request it", !UpdateOrder.eligible(UpdateRules.BETA_BASE, UpdateOrder.RESCUE, 51)
+            && !UpdateOrder.eligible(UpdateRules.NEXT_BASE, UpdateOrder.RESCUE, 51), "");
+        rescue.put(UpdateOrder.RESCUE, "other_key");
+        check("a wrong Rescue signer stops the repair", UpdateFlow.files(rescue, true).result == UpdateFlow.Result.CANNOT, "");
+        check("all three behind: Home last", UpdateOrder.pending(installed, 53).equals(Arrays.asList(UpdateOrder.SAVER, UpdateOrder.RESCUE, UpdateOrder.LAUNCHER)), "");
+        installed.remove(UpdateOrder.RESCUE);
+        installed.put(UpdateOrder.LAUNCHER, 51L);
+        check("interrupted after screensaver: only Home remains", UpdateOrder.buildsDiffer(51, 52, -1)
+            && UpdateOrder.pending(installed, 52).equals(Arrays.asList(UpdateOrder.LAUNCHER)), "");
+        installed.put(UpdateOrder.LAUNCHER, 52L);
+        installed.put(UpdateOrder.SAVER, 51L);
+        check("Home already current: only screensaver remains", UpdateOrder.buildsDiffer(52, 51, -1)
+            && UpdateOrder.pending(installed, 52).equals(Arrays.asList(UpdateOrder.SAVER))
+            && UpdateFlow.files(onlySaver, true).result == UpdateFlow.Result.AVAILABLE, "");
+        check("matching installed builds clear the warning", !UpdateOrder.buildsDiffer(52, 52, 52), "");
 
         // ---- the signer
         HashSet<String> mine = new HashSet<>(Arrays.asList("a".repeat(64))), other = new HashSet<>(Arrays.asList("b".repeat(64)));
         String refused = UpdateRules.verify("sa.urtv.home", "sa.urtv.home", 51, 52, mine, other);
         check("another signer is refused by the rules", "other_key".equals(refused), String.valueOf(refused));
-        check("and by the decision: «CANNOT», with the reason", UpdateFlow.files(verdicts(null, refused)).result == UpdateFlow.Result.CANNOT
-            && "other_key".equals(UpdateFlow.files(verdicts(null, refused)).reason), "");
+        check("and by the decision: «CANNOT», with the reason", UpdateFlow.files(verdicts(null, refused), false).result == UpdateFlow.Result.CANNOT
+            && "other_key".equals(UpdateFlow.files(verdicts(null, refused), false).reason), "");
         check("a signer refusal on the screensaver app refuses the whole update, the launcher is not touched",
-            UpdateFlow.files(verdicts("other_key", null)).result == UpdateFlow.Result.CANNOT, "");
+            UpdateFlow.files(verdicts("other_key", null), false).result == UpdateFlow.Result.CANNOT, "");
         for (String why : new String[] {"other_app", "unsigned", "unreadable"}) {
-            check("«" + why + "» refuses the update", UpdateFlow.files(verdicts(null, why)).result == UpdateFlow.Result.CANNOT, "");
+            check("«" + why + "» refuses the update", UpdateFlow.files(verdicts(null, why), false).result == UpdateFlow.Result.CANNOT, "");
         }
         check("same signer, newer build: the rules allow it", UpdateRules.verify("sa.urtv.home", "sa.urtv.home", 51, 52, mine, new HashSet<>(mine)) == null, "");
 
@@ -85,7 +114,7 @@ public final class UpdateRun {
         UpdateFlow.Verdict v = UpdateFlow.first(52, 51, true);
         boolean ok = v.result == UpdateFlow.Result.CONTINUE;
         ok &= UpdateFlow.room(true, 1L << 40, sizes).result == UpdateFlow.Result.CONTINUE;
-        ok &= UpdateFlow.files(verdicts(null, null)).result == UpdateFlow.Result.AVAILABLE;
+        ok &= UpdateFlow.files(verdicts(null, null), false).result == UpdateFlow.Result.AVAILABLE;
         check("branch: update available (newer, permission, room, network, signer, newer files)", ok, "");
 
         // ---- the installer's answers
@@ -109,7 +138,8 @@ public final class UpdateRun {
             && !UpdateRules.answerIsOurs("", "sa.urtv.home", null) && !UpdateRules.answerIsOurs(null, "sa.urtv.home", null)
             && !UpdateRules.answerIsOurs("sa.urtv.screensaver", "sa.urtv.home", null) && !UpdateRules.answerIsOurs("sa.urtv.home", null, null)
             && !UpdateRules.answerIsOurs("sa.urtv.home", "sa.urtv.home", "com.evil.app"), "");
-        check("the order is the one of UpdateRules.APKS (screensaver, then home)", UpdateRules.APKS[0][0].equals(UpdateOrder.SAVER) && UpdateRules.APKS[1][0].equals(UpdateOrder.LAUNCHER), "");
+        check("the order is the one of UpdateRules.APKS (screensaver, Rescue, then home)", UpdateRules.APKS[0][0].equals(UpdateOrder.SAVER) && UpdateRules.APKS[1][0].equals(UpdateOrder.RESCUE)
+            && UpdateRules.isReleaseUrl(UpdateRules.BASE + "urtv-rescue.apk") && UpdateRules.APKS[2][0].equals(UpdateOrder.LAUNCHER), "");
 
         // ---- the record: written before the launcher is replaced, read after the restart
         Mem disk = new Mem();

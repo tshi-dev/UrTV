@@ -55,6 +55,7 @@ public class UpdateActivity extends Activity {
         S.n("تم التحديث ✓ %s"),
         S.n("الخطوة: %s"),
         S.n("تحديث تطبيق الحافظة"),
+        S.n("تحديث تطبيق الإنقاذ"),
         S.n("تحديث الواجهة الرئيسية"),
         S.n("التحقق من الملفات"),
     };
@@ -126,6 +127,10 @@ public class UpdateActivity extends Activity {
         col.removeAllViews();
         col.addView(text(S.tv(UpdateText.TITLE), 28, "Medium", TEXT, Dir.start()), right(dp(8)));
         col.addView(text(UpdateText.installed(PhoneUpdater.installedName(this), S::tv), 16, "Regular", DIM, Dir.start()), right(dp(24)));
+        if (!PhoneUpdater.isBusy() && UpdateOrder.buildsDiffer(BuildConfig.VERSION_CODE,
+                PhoneUpdater.installedCode(this, UpdateOrder.SAVER), PhoneUpdater.installedCode(this, UpdateOrder.RESCUE))) {
+            col.addView(text(S.t("تطبيقات تلفزيونك على إصدارات مختلفة"), 15, "Regular", GOLD, Dir.start()), right(dp(14)));
+        }
         View focus;
         if (result != null) {
             focus = renderRecord();
