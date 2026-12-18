@@ -440,7 +440,7 @@ final class SetupRunner {
      * or the done screen (step 27). The runner raises this when the switch is done and when a full run ends; our home, when it comes in front (a visible
      * window may start an activity, a service may not), takes it ONCE and opens the screen again; the screen clears it when it is shown.
      */
-    private boolean reopen, checkedSavedRun;
+    private boolean reopen, checkedSavedRun, offered;
     synchronized void wantScreen() { reopen = true; }
     synchronized void screenShown() { reopen = false; checkedSavedRun = true; }
     /** true once: and the flag is down (the home opens the screen now) */
@@ -448,8 +448,14 @@ final class SetupRunner {
         // After process death only the checkpoint survives. Leave planned restarts and Wi-Fi pauses to their own paths.
         if (!checkedSavedRun && !running && kind == null) {
             checkedSavedRun = true;
-            Map<String, String> saved = readState(store);
-            if (resumable(saved) && !saved.containsKey("await")) reopen = true;
+            String checkpoint = store.get(STATE_FILE);
+            Map<String, String> saved = parseState(checkpoint);
+            if (resumable(saved) && !saved.containsKey("await") && !saved.containsKey("offered")) {
+                try {
+                    store.put(STATE_FILE, checkpoint + "\noffered=1\n");
+                    reopen = true;
+                } catch (IOException ignored) { }   // manual continue still works
+            }
         }
         boolean show = reopen;
         reopen = false;
@@ -490,7 +496,7 @@ final class SetupRunner {
         changed();
     }
 
-    private void changed() {
+    void changed() {
         Runnable r;
         synchronized (this) { r = listener; }
         if (r != null) {
@@ -525,6 +531,7 @@ final class SetupRunner {
         synchronized (this) {
             if (running) return Start.BUSY;
             running = true;
+            offered = false;
             kind = k;
             end = null;
             preview = null;
@@ -560,6 +567,7 @@ final class SetupRunner {
         synchronized (this) {
             if (running) return false;
             running = true;
+            offered = saved.containsKey("offered");
             kind = Kind.FULL;
             end = null;
             preview = null;
@@ -592,6 +600,7 @@ final class SetupRunner {
 
     private static boolean resumable(Map<String, String> s) {
         if (!"FULL".equals(s.get("kind")) || s.get("at") == null || s.get("at").isEmpty()) return false;
+        if ("precheck".equals(s.get("at")) && "started".equals(s.get("phase"))) return false;
         try { return Math.abs(System.currentTimeMillis() - Long.parseLong(s.get("time"))) < 24L * 3600_000L; } catch (NumberFormatException e) { return false; }
     }
 
@@ -609,8 +618,11 @@ final class SetupRunner {
     static boolean awaiting(SetupEngine.Store store) { return awaitingRestart(store) || awaitingWifi(store); }
 
     static Map<String, String> readState(SetupEngine.Store store) {
+        return parseState(store.get(STATE_FILE));
+    }
+
+    private static Map<String, String> parseState(String t) {
         Map<String, String> out = new LinkedHashMap<>();
-        String t = store.get(STATE_FILE);
         if (t == null) return out;
         for (String l : t.split("\n")) {
             int eq = l.indexOf('=');
@@ -622,6 +634,7 @@ final class SetupRunner {
     /** The pointer and every finished step, written before a step starts and after it ends (all or nothing: FileStore). */
     private void writeState(SetupEngine.Store store, Options o, String at, String phase) throws IOException {
         StringBuilder b = new StringBuilder("kind=FULL\nextras=" + (o.extras ? "1" : "0") + (o.picks == null ? "" : "\npicks=" + sa.urtv.home.SuggestedApps.join(o.picks)) + "\nat=" + at + "\nphase=" + phase + "\ntime=" + System.currentTimeMillis() + "\n");
+        if (offered) b.append("offered=1\n");
         for (Step s : steps()) {
             if (s.state == State.DONE || s.state == State.SKIPPED || s.state == State.FAILED) b.append("s.").append(s.id).append('=').append(s.state).append('\t').append(oneLine(s.reason)).append('\n');
         }
@@ -753,7 +766,7 @@ final class SetupRunner {
     static String outcome(String id, SetupEngine.Result r) {
         if (r.status == SetupEngine.Status.DONE) return "done " + id;
         // Only the app's opening clause. Package lists, permission names and installer output follow : or (.
-        String reason = r.message.split("[،؛.:(\\r\\n]", 2)[0].trim();
+        String reason = r.message.split("[،,؛.:(\\r\\n]", 2)[0].trim();
         return r.status.name().toLowerCase(java.util.Locale.ROOT) + " " + id
             + " (" + reason.substring(0, Math.min(80, reason.length())) + ")";
     }
@@ -794,12 +807,21 @@ final class SetupRunner {
         throw new IOException("the TV did not come back after the restart" + (last == null ? "" : ": " + last.getMessage()));
     }
 
-    static String homeNotice(List<Step> steps, java.util.function.Function<String, String> tr) {
+    static String homeNotice(List<Step> steps, SetupEngine.Store store, java.util.function.Function<String, String> tr) {
         for (Step s : steps) {
             if (gate(s.id) && s.state != State.DONE) return "";
             if ("home".equals(s.id) && (s.state == State.FAILED || s.state == State.SKIPPED)) {
+                String reason = s.reason;
+                // Only reconcile an unfinished switch. Earlier refusals may have an old journal.
+                int pending = reason.indexOf("ما تأكدنا أي شاشة");
+                if (pending >= 0 || reason.startsWith("انقطعت هذه الخطوة")) {
+                    String journal = store.get("home-switch.json");
+                    if (journal != null && journal.contains("\"state\": \"done\"")) reason = "تلفزيونك صار الشاشة الرئيسية. اضغط زر الرئيسية في الريموت للتأكد.";
+                    if (journal != null && journal.contains("\"state\": \"restored\"")) reason = reason.substring(0, Math.max(0, pending))
+                            + "رجّعنا الشاشة السابقة وتأكدنا أن «تلفزيونك» مو الشاشة الرئيسية. افتح «تلفزيونك» من صف التطبيقات.";
+                }
                 StringBuilder text = new StringBuilder();
-                for (String sentence : s.reason.split("(?<=\\.) ")) {
+                for (String sentence : reason.split("(?<=\\.) ")) {
                     if (text.length() > 0) text.append(' ');
                     text.append(tr.apply(sentence));
                 }

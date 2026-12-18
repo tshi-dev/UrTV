@@ -42,7 +42,7 @@ public class SetupActivity extends Activity {
     private LinearLayout body, col;
     private FrameLayout.LayoutParams colLp;
     private int screenW;
-    private TextView status, detail, start, undo;
+    private TextView homeNotice, status, detail, start, undo;
     private boolean running;     // a run is shown as going (this screen's thread only)
     private boolean extras = true;
     /** 4.3 «تطبيقات مقترحة»: the ticked boxes (SuggestedApps ids), SmartTube and TV Bro at first as before */
@@ -118,6 +118,7 @@ public class SetupActivity extends Activity {
         if (!want.equals(mode)) {
             mode = want;
             body.removeAllViews();
+            homeNotice = null;
             progress = null;
             clock.removeCallbacks(secondTick);
             ticking = false;
@@ -130,7 +131,7 @@ public class SetupActivity extends Activity {
             else if (want.equals("wifi")) buildWifi();
             else if (want.equals("done")) buildDone(r);
             else buildStart(r);
-        }
+        } else if (homeNotice != null) homeNotice.setText(digits(SetupRunner.homeNotice(r.steps(), new FileStore(this), TR)));
         if (mode.equals("progress")) updateProgress(r);
         busy(r.running());
     }
@@ -458,6 +459,9 @@ public class SetupActivity extends Activity {
 
     // Home results are translated one sentence at a time, including after a restart.
     static final String[] HOME_WORDS = {
+        S.n("تلفزيونك صار الشاشة الرئيسية."),
+        S.n("اضغط «جهّز كل شي» لإكمالها."),
+        S.n("انقطعت هذه الخطوة (أُعيد تشغيل التلفزيون أو أُغلق التطبيق) فما أعدناها وحدها."),
         S.n("لم يقل التلفزيون قائمة تطبيقاته، فما بدّلنا الشاشة الرئيسية."),
         S.n("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فتركناها كما هي."),
         S.n("لم نعرف أي تطبيق هو الشاشة الرئيسية الآن، فما بدّلناها."),
@@ -530,12 +534,15 @@ public class SetupActivity extends Activity {
         add(text(digits(S.t("2. اختر «إلغاء تراخيص تصحيح USB».")), 14, "Regular", TEXT), dp(4));
         add(text(digits(S.t("3. أطفئ «تصحيح USB». («تراجع» من هنا يحتاجه مفعّلاً.)")), 14, "Regular", TEXT), dp(12));
         add(text(S.t("لو صار شي:"), 15, "Medium", TEXT), dp(4));
-        String home = r.kind() == SetupRunner.Kind.FULL ? SetupRunner.homeNotice(r.steps(), TR) : "";
+        String home = r.kind() == SetupRunner.Kind.FULL ? SetupRunner.homeNotice(r.steps(), new FileStore(this), TR) : "";
         if (home.isEmpty()) add(text(digits(S.t("• الشاشة الرئيسية ما فتحت تلفزيونك: انتظر 5 دقائق ترجع الأصلية وحدها، أو اضغط «تراجع».")), 14, "Regular", TEXT), dp(4));
         add(text(S.t("• تطبيق تحتاجه صار موقوفاً: «تراجع» يرجّع كل ما أوقفناه."), 14, "Regular", TEXT), dp(4));
         add(text(S.t("• انقطع الواي فاي: اتصل به من إعدادات التلفزيون ← الشبكة."), 14, "Regular", TEXT), dp(4));
         add(text(S.t("• تبي التلفزيون كما كان: فعّل «تصحيح USB» واضغط «تراجع»."), 14, "Regular", TEXT), dp(12));
-        if (!home.isEmpty()) add(text(digits(home), 16, "Medium", GOLD), dp(12));
+        if (!home.isEmpty()) {
+            homeNotice = text(digits(home), 16, "Medium", GOLD);
+            add(homeNotice, dp(12));
+        }
         final TextView ok = button(S.t("تم"));
         ok.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {

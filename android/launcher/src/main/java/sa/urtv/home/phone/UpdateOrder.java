@@ -24,8 +24,8 @@ public final class UpdateOrder {
         return order(older);
     }
 
-    public static boolean buildsDiffer(long home, long saver, long rescue) {
-        return home >= 0 && ((saver >= 0 && saver != home) || (rescue >= 0 && rescue != home));
+    public static boolean buildsDiffer(String base, long home, long saver, long rescue) {
+        return home >= 0 && ((saver >= 0 && saver != home) || (eligible(base, RESCUE, rescue) && rescue != home));
     }
 
     public static List<String> order(Collection<String> packages) {

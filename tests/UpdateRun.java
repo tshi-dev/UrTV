@@ -71,13 +71,13 @@ public final class UpdateRun {
         installed.put(UpdateOrder.LAUNCHER, 52L);
         installed.put(UpdateOrder.SAVER, 52L);
         check("absent Rescue is ignored, including for the warning",
-            !UpdateOrder.eligible(UpdateRules.BASE, UpdateOrder.RESCUE, -1) && !UpdateOrder.buildsDiffer(52, 52, -1)
+            !UpdateOrder.eligible(UpdateRules.BASE, UpdateOrder.RESCUE, -1) && !UpdateOrder.buildsDiffer(UpdateRules.BASE, 52, 52, -1)
             && UpdateOrder.pending(installed, 52).isEmpty(), "");
         installed.put(UpdateOrder.RESCUE, 51L);
         Map<String, String> rescue = new LinkedHashMap<>();
         rescue.put(UpdateOrder.RESCUE, null);
         check("old Rescue alone can catch up without replacing Home",
-            UpdateOrder.eligible(UpdateRules.BASE, UpdateOrder.RESCUE, 51) && UpdateOrder.buildsDiffer(52, 52, 51)
+            UpdateOrder.eligible(UpdateRules.BASE, UpdateOrder.RESCUE, 51) && UpdateOrder.buildsDiffer(UpdateRules.BASE, 52, 52, 51)
             && UpdateOrder.pending(installed, 52).equals(Arrays.asList(UpdateOrder.RESCUE))
             && UpdateFlow.files(rescue, true).result == UpdateFlow.Result.AVAILABLE, "");
         check("channels without Rescue never request it", !UpdateOrder.eligible(UpdateRules.BETA_BASE, UpdateOrder.RESCUE, 51)
@@ -87,14 +87,19 @@ public final class UpdateRun {
         check("all three behind: Home last", UpdateOrder.pending(installed, 53).equals(Arrays.asList(UpdateOrder.SAVER, UpdateOrder.RESCUE, UpdateOrder.LAUNCHER)), "");
         installed.remove(UpdateOrder.RESCUE);
         installed.put(UpdateOrder.LAUNCHER, 51L);
-        check("interrupted after screensaver: only Home remains", UpdateOrder.buildsDiffer(51, 52, -1)
+        check("interrupted after screensaver: only Home remains", UpdateOrder.buildsDiffer(UpdateRules.BASE, 51, 52, -1)
             && UpdateOrder.pending(installed, 52).equals(Arrays.asList(UpdateOrder.LAUNCHER)), "");
         installed.put(UpdateOrder.LAUNCHER, 52L);
         installed.put(UpdateOrder.SAVER, 51L);
-        check("Home already current: only screensaver remains", UpdateOrder.buildsDiffer(52, 51, -1)
+        check("Home already current: only screensaver remains", UpdateOrder.buildsDiffer(UpdateRules.BASE, 52, 51, -1)
             && UpdateOrder.pending(installed, 52).equals(Arrays.asList(UpdateOrder.SAVER))
             && UpdateFlow.files(onlySaver, true).result == UpdateFlow.Result.AVAILABLE, "");
-        check("matching installed builds clear the warning", !UpdateOrder.buildsDiffer(52, 52, 52), "");
+        for (String channel : new String[] {"beta", "next"}) {
+            String base = UpdateRules.baseFor(channel);
+            check(channel + ": only Home and saver count", !UpdateOrder.buildsDiffer(base, 52, 52, 51)
+                    && UpdateOrder.buildsDiffer(base, 52, 51, 51), "");
+        }
+        check("matching installed builds clear the warning", !UpdateOrder.buildsDiffer(UpdateRules.BASE, 52, 52, 52), "");
 
         // ---- the signer
         HashSet<String> mine = new HashSet<>(Arrays.asList("a".repeat(64))), other = new HashSet<>(Arrays.asList("b".repeat(64)));

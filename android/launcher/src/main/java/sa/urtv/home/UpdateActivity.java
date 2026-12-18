@@ -18,7 +18,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 import sa.urtv.home.phone.PhoneUpdater;
+import sa.urtv.home.phone.UpdateChannel;
 import sa.urtv.home.phone.UpdateOrder;
+import sa.urtv.home.phone.UpdateRules;
 import sa.urtv.home.phone.UpdateRecords;
 import sa.urtv.home.phone.UpdateStore;
 import sa.urtv.home.phone.UpdateText;
@@ -127,7 +129,7 @@ public class UpdateActivity extends Activity {
         col.removeAllViews();
         col.addView(text(S.tv(UpdateText.TITLE), 28, "Medium", TEXT, Dir.start()), right(dp(8)));
         col.addView(text(UpdateText.installed(PhoneUpdater.installedName(this), S::tv), 16, "Regular", DIM, Dir.start()), right(dp(24)));
-        if (!PhoneUpdater.isBusy() && UpdateOrder.buildsDiffer(BuildConfig.VERSION_CODE,
+        if (!PhoneUpdater.isBusy() && UpdateOrder.buildsDiffer(UpdateRules.baseFor(UpdateChannel.cached()), BuildConfig.VERSION_CODE,
                 PhoneUpdater.installedCode(this, UpdateOrder.SAVER), PhoneUpdater.installedCode(this, UpdateOrder.RESCUE))) {
             col.addView(text(S.t("تطبيقات تلفزيونك على إصدارات مختلفة"), 15, "Regular", GOLD, Dir.start()), right(dp(14)));
         }

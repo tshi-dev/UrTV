@@ -42,6 +42,7 @@ final class SetupRecovery {
             SetupEngine.Result r = s.engine.recoverIfCutOff();
             if (r != null && !pending(c)) {
                 try { store.put("home-retries.txt", ""); } catch (java.io.IOException ignored) { }
+                SetupRunner.get().changed();
                 SetupSession.deleteKeyIfFinished(c);
             }
             return r;

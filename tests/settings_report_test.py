@@ -20,12 +20,18 @@ spec.loader.exec_module(share)
 src = (HOME / "Report.java").read_text(encoding="utf-8")
 act = (HOME / "ReportActivity.java").read_text(encoding="utf-8")
 opening = act.split("private String topic")[0]
-check("the report and QR appear before the worker reads logcat",
-      opening.count("recentErrors()") == 1 and re.search(
-          r"refresh\[0\]\.run\(\);.*setContentView\(scroll\);.*new Thread\(\(\) -> \{\s*List<String> recent = recentErrors\(\);", opening, re.S))
-check("only a live screen accepts the result and refreshes the report and QR on the UI thread",
-      re.search(r"runOnUiThread\(\(\) -> \{\s*if \(isFinishing\(\) \|\| isDestroyed\(\)\) return;"
-                r"\s*errors.clear\(\);\s*errors.addAll\(recent\);\s*refresh\[0\].run\(\);", opening))
+check("loading blocks QR even on topic changes until the worker finishes or times out",
+      re.search(r'if \(loading\) \{\s*shown.setText.*?return;.*?Report.lines.*?QrCode.encodeLarge.*?refresh\[0\].run.*?setContentView.*?logRead.start', opening, re.S)
+      and "private boolean loading = true;" in opening and "main.postDelayed(timeout, 1500)" in opening
+      and "timeout = () -> finish(new ArrayList<>())" in opening)
+check("only a live screen accepts one result on the main thread",
+      "new Handler(Looper.getMainLooper())" in opening and "main.post(() -> finish(recent))" in opening
+      and "if (callback == null) return;" in opening and "cancel();\n            ready.accept(recent);" in opening
+      and re.search(r"if \(isFinishing\(\) \|\| isDestroyed\(\)\) return;\s*loading = false;.*?errors.addAll\(recent\);.*?refresh\[0\].run", opening, re.S))
+check("the background log reader detaches on close and destroys logcat even on late start",
+      "static final class LogRead" in opening and "onDestroy()" in opening and "logRead.cancel();" in opening
+      and "callback = null;" in opening and "main.removeCallbacks(timeout)" in opening
+      and re.search(r"new Thread.*?recent = recentErrors\(\).*?void cancel.*?destroyForcibly.*?new ProcessBuilder.*?if \(cancelled\) return out;.*?finally.*?destroyForcibly", opening, re.S))
 check("its page is share.py's PAGE", f'PAGE = "{share.PAGE}"' in src)
 code = re.sub(r"/\*.*?\*/|//[^\n]*", "", act + src, flags=re.S)   # the code, without its comments
 check("nothing personal is read: no location, account, network, serial or the screensaver's settings",

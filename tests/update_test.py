@@ -78,7 +78,7 @@ check("only the update's own downloaded files are deleted, inside its own folder
 
 # ---- the screens
 act = text(JAVA / "UpdateActivity.java")
-check("the update screen warns about different installed builds outside an active update", "!PhoneUpdater.isBusy() && UpdateOrder.buildsDiffer(" in act
+check("the update screen warns about different installed builds outside an active update", "!PhoneUpdater.isBusy() && UpdateOrder.buildsDiffer(UpdateRules.baseFor(UpdateChannel.cached())," in act
       and "PhoneUpdater.installedCode(this, UpdateOrder.RESCUE)" in act and "PhoneUpdater.installedCode(this, UpdateOrder.SAVER)" in act)
 check("the screen is in the manifest, exported like the other settings screens", re.search(r'android:name="\.UpdateActivity"\s+(?:android:launchMode="singleTop"\s+)?android:exported="true"', manifest) is not None, "")
 check("the screen shows the installed version and the button «تحقق من التحديث»", "UpdateText.installed(" in act and "UpdateText.CHECK" in act, "")

@@ -238,6 +238,9 @@ public class SetupRunnerRun {
         m7.put(SetupRunner.STATE_FILE, "kind=FULL\nextras=0\nat=home\nphase=started\ntime=" + System.currentTimeMillis() + "\ns.precheck=DONE\tok\ns.grants=DONE\tok\ns.safe=DONE\tok\ns.screensaver=DONE\tok\n");
         boolean resumable = SetupRunner.resumable(m7);
         SetupRunner.Start s7 = go(r7, h7, SetupRunner.Kind.FULL, new SetupRunner.Options());
+        m7.put("home-switch.json", "{\n  \"state\": \"done\",\n}\n");
+        if (!SetupRunner.homeNotice(r7.steps(), m7, word -> word).startsWith("تلفزيونك صار الشاشة الرئيسية."))
+            throw new AssertionError("interrupted Home recovered");
         line("R7 " + resumable + " " + s7 + " " + states(r7) + " roleAdds=" + t7.count("cmd role add-role-holder") + " disables=" + t7.count("pm disable-user")
             + " extras=" + r7.options().extras + " cleared=" + "".equals(m7.get(SetupRunner.STATE_FILE)) + " resumableAfter=" + SetupRunner.resumable(m7) + " opens=" + h7.opens);
         // 8. a full run cut in the middle of the safe list: that step runs again (its ledger is written before it acts), the ledger is the same
@@ -266,6 +269,12 @@ public class SetupRunnerRun {
         int disabled = tv.count("pm disable-user");
         SetupRunner cold = new SetupRunner();
         boolean offer = cold.takeReopen(disk) && !cold.takeReopen(disk);
+        if (new SetupRunner().takeReopen(disk) || !SetupRunner.resumable(disk)) throw new AssertionError("repeat offer");
+        SetupEngineRun.Mem plan = new SetupEngineRun.Mem();
+        plan.put(SetupRunner.STATE_FILE, "kind=FULL\nat=precheck\nphase=started\ntime=" + System.currentTimeMillis() + "\n");
+        if (new SetupRunner().takeReopen(plan) || SetupRunner.resumable(plan)) throw new AssertionError("unconfirmed plan");
+        SetupEngine.Result comma = new SetupEngine.Result(SetupEngine.Status.FAILED, "reason, details");
+        if (!"failed home (reason)".equals(SetupRunner.outcome("home", comma))) throw new AssertionError("comma");
         SetupRunner shown = new SetupRunner();
         shown.screenShown();
         line("Rcut " + checkpoint.contains("at=tweaks\nphase=started\n") + " live=" + cut.takeReopen(disk)

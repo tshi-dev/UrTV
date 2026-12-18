@@ -25,6 +25,11 @@ need += lit(run[run.index("static List<String> planLines(Preview p, java"):run.i
 for n in ("PROMPT_LINE", "PROMPT_LATE", "NOT_STARTED"):
     need += lit(re.search(n + r" = (.*?);\n", run).group(1))
 need.append("".join(re.findall(r'"((?:[^"\\]|\\.)*)"', re.search(r"WIFI_ASK_TEXT = (.*?);\n", run, re.S).group(1))))
+interrupted = re.search(r'String why = "(انقطعت هذه الخطوة.*?)";', run).group(1)
+need += re.split(r"(?<=\.) ", interrupted)
+check("recovery notifies the setup screen and updates the visible Home notice",
+      "SetupRunner.get().changed();" in (D / "SetupRecovery.java").read_text(encoding="utf-8")
+      and "homeNotice.setText(digits(SetupRunner.homeNotice(r.steps(), new FileStore(this), TR)))" in act)
 missing = [w for w in need if w not in words]
 check("every fixed sentence of SetupRunner's labels, plan, extras line and prompt/Wi-Fi texts is in SetupActivity.WORDS", not missing, missing[:3])
 check("the screen shows them through the table", all(x in act for x in ("S.tv(SetupRunner.label(now.id))", "S.tv(SetupRunner.PROMPT_LATE)", "S.tv(SetupRunner.PROMPT_LINE)",
