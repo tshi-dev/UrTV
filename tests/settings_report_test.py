@@ -19,6 +19,13 @@ share = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(share)
 src = (HOME / "Report.java").read_text(encoding="utf-8")
 act = (HOME / "ReportActivity.java").read_text(encoding="utf-8")
+opening = act.split("private String topic")[0]
+check("the report and QR appear before the worker reads logcat",
+      opening.count("recentErrors()") == 1 and re.search(
+          r"refresh\[0\]\.run\(\);.*setContentView\(scroll\);.*new Thread\(\(\) -> \{\s*List<String> recent = recentErrors\(\);", opening, re.S))
+check("only a live screen accepts the result and refreshes the report and QR on the UI thread",
+      re.search(r"runOnUiThread\(\(\) -> \{\s*if \(isFinishing\(\) \|\| isDestroyed\(\)\) return;"
+                r"\s*errors.clear\(\);\s*errors.addAll\(recent\);\s*refresh\[0\].run\(\);", opening))
 check("its page is share.py's PAGE", f'PAGE = "{share.PAGE}"' in src)
 code = re.sub(r"/\*.*?\*/|//[^\n]*", "", act + src, flags=re.S)   # the code, without its comments
 check("nothing personal is read: no location, account, network, serial or the screensaver's settings",

@@ -50,9 +50,9 @@ public class ReportActivity extends Activity {
         col.addView(text(S.tv(Report.HOW), 17, "Regular", look.sub), lp(dp(22)));
         long saver = PhoneUpdater.installedCode(this, "sa.urtv.screensaver");   // the build of each app, written as everywhere (UpdateText.versionOf)
         final String homeV = PhoneUpdater.installedName(this), saverV = saver < 0 ? null : UpdateText.versionOf(BuildConfig.MARKETING, (int) saver);
-        final List<String> errors = recentErrors();
+        final List<String> errors = new ArrayList<>();
         String crashed = getIntent().getStringExtra("error");   // BetaNotes: the class name of the crash that restarted the home (Report.name cleans it again)
-        if (crashed != null && !crashed.isEmpty() && !errors.contains(crashed)) errors.add(crashed);
+        if (crashed != null && !crashed.isEmpty()) errors.add(crashed);
         // what it is about: one pick from a short list, so a report is never empty (a short row each; OK picks)
         col.addView(text(S.tv(Report.ABOUT), 16, "Medium", look.accent), lp(dp(6)));
         final TextView[] rowsOf = new TextView[Report.TOPICS.length];
@@ -102,6 +102,17 @@ public class ReportActivity extends Activity {
         row.addView(qrBox, qp);
         setContentView(scroll);
         rowsOf[0].post(rowsOf[0]::requestFocus);
+        new Thread(() -> {
+            List<String> recent = recentErrors();
+            if (recent.isEmpty()) return;
+            if (crashed != null && !crashed.isEmpty() && !recent.contains(crashed)) recent.add(crashed);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                errors.clear();
+                errors.addAll(recent);
+                refresh[0].run();
+            });
+        }, "report-logcat").start();
     }
 
     private String topic = "other";   // the pick; «غير ذلك» until the person chooses

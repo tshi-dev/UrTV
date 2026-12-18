@@ -44,7 +44,7 @@ The reports carry no TV model or version (owner's words only), so this is from t
   commits every ~15 min), but it is made from the same TheSportsDB data and no page reads it. In the page, `loadLive` asked `lookupevent` for a
   game only from 5 min before the kick-off until its end (`durMs`), and for a finished game with no score once, **6 h after its kick-off**: a
   TV opened after the whistle showed «انتهت» + «×» for hours. Games the file had (e.g. Saudi First Division 2548411 `FT 3-2`, 14:50Z) show.
-- **Fixed in the app (4.3.9):** a game over with no score is asked (`lookupevent`, the call the live games already use) as soon as it is over and
+- **Fixed in the app (4.3.8):** a game over with no score is asked (`lookupevent`, the call the live games already use) as soon as it is over and
   again every 10 min (6 at most per tick, a day at most) until it has a score; meanwhile it says «انتهت» with an empty middle (no «×»,
   no «النتيجة قريباً»; the 4.3.8 placeholder is gone). Test in `football_page.test.mjs`. Not proven: that TheSportsDB's `lookupevent`
   has the final score minutes after the whistle for every league (the archive's own live window relies on the same call, 30 min after the end).

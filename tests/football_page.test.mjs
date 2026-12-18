@@ -503,7 +503,7 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
   check('English football home: the row\'s fade is at its right end (to right), the first card starts at the row\'s left edge, not shifted', /to right/.test(g.mask) && !/to left/.test(g.mask) && Math.abs(g.first - g.view) < 1, JSON.stringify(g));
   await ctx.close();
 }
-// 4.3.9: a game over with no score yet (the league file lags) says «انتهت» with no × and no placeholder; a score shows as before; a game not begun keeps its ×
+// 4.3.8: a game over with no score yet (the league file lags) says «انتهت» with no × and no placeholder; a score shows as before; a game not begun keeps its ×
 {
   const { p, ctx } = await open('teams=136013&widget=1&football=1', { rows: ROWS });
   const w = await p.evaluate(() => { const o = { idEvent: 'x', strSport: 'Soccer', strStatus: 'FT', strTimestamp: '2026-11-03T15:00:00', dateEvent: '2026-11-03', strTime: '15:00:00' };
