@@ -30,7 +30,7 @@ final class SetupReport {
         "UrTV (problem|setup) report, |UrTV Player (problem report|feature request), |TV: |Computer: |Steps, minutes:seconds:$|Memory:$|Checks:$|Setup results: |ADB: "
         + "|channel: (beta|latest|next)$|Protected features on: |(Device|WebView|Home|Home switch|Screensaver|Versions|Extras):|Auto-start|Optional picks|!! |- |  (off|on): "
         + "|home hides|[\\w-]+: \\d+ off, |\\(no steps\\.log: an older run\\.sh\\)$|\\(not measured\\)$|\\(no report\\.md yet: the setup didn't finish\\)$|\\d+ min in all$|\\[\\d+:\\d\\d until it was run again\\]$"
-        + "|[A-Za-z0-9_.-]+ \\d+:\\d\\d( STOPPED.*)?(, [A-Za-z0-9_.-]+ \\d+:\\d\\d( STOPPED.*)?)*(, \\[.*\\])?$");
+        + "|[A-Za-z0-9_.-]+ \\d+:\\d\\d( (STOPPED|FAILED|SKIPPED|PAUSED)[^,]*)?(, ([A-Za-z0-9_.-]+ \\d+:\\d\\d( (STOPPED|FAILED|SKIPPED|PAUSED)[^,]*)?|\\[\\d+:\\d\\d until it was run again\\]))*$");
     static final String[] PROTECTED = {"com.tcl.airplay2", "com.google.android.apps.mediashell", "com.tcl.miracast", "com.google.android.katniss", "com.tcl.tvinput", "com.android.vending", "com.google.android.gms"};
     static final String[] OFF_BY_DESIGN = {"com.google.android.apps.tv.launcherx", "com.google.android.tvlauncher", "com.google.android.tungsten.setupwraith", "com.tcl.keycustomfunctionservice"};
 
@@ -99,7 +99,7 @@ final class SetupReport {
         List<String> out = new ArrayList<>();
         if (log == null || log.isEmpty()) { out.add("(no steps.log: an older run.sh)"); return out; }
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT);
-        Pattern row = Pattern.compile("(\\S+ \\S+) (start|done|stopped) (\\S+)(.*)");
+        Pattern row = Pattern.compile("(\\S+ \\S+) (start|done|stopped|failed|skipped|paused) (\\S+)(.*)");
         List<String> lines = new ArrayList<>();
         Map<String, Long> started = new LinkedHashMap<>();
         Long first = null, last = null, stoppedAt = null;
@@ -120,13 +120,22 @@ final class SetupReport {
                 }
             } else if (started.containsKey(step)) {
                 long took = Math.max(0, t - started.remove(step));
-                lines.add(step + " " + took / 60 + ":" + two(took % 60) + (what.equals("done") ? "" : " STOPPED" + m.group(4)));
-                stoppedAt = what.equals("stopped") ? t : null;
+                lines.add(step + " " + took / 60 + ":" + two(took % 60) + (what.equals("done") ? "" : " " + what.toUpperCase(Locale.ROOT) + m.group(4)));
+                stoppedAt = what.equals("stopped") || what.equals("paused") ? t : null;
             }
         }
         String total = first != null ? (last - first) / 60 + " min in all" : "";
-        if (!lines.isEmpty()) { out.add(String.join(", ", lines)); out.add(total); }
-        else out.add(total);
+        // Keep later steps intact when restrict() caps each line at 400 characters.
+        String timings = "";
+        for (String entry : lines) {
+            if (timings.startsWith("[") || (!timings.isEmpty() && timings.length() + 2 + entry.length() > 400)) {
+                out.add(timings);
+                timings = "";
+            }
+            timings += (timings.isEmpty() ? "" : ", ") + entry;
+        }
+        if (!timings.isEmpty()) out.add(timings);
+        out.add(total);
         return out;
     }
 

@@ -428,6 +428,7 @@ public class SetupRunnerRun {
         t26.wizardOwnsWifi = false;
         SetupRunner r26 = new SetupRunner();
         go(r26, h26, SetupRunner.Kind.FULL, new SetupRunner.Options());
+        java.nio.file.Files.write(java.nio.file.Paths.get(System.getProperty("out"), "report26.md"), m26.get("report.md").getBytes(java.nio.charset.StandardCharsets.UTF_8));
         String st26 = states(r26);
         line("R26 home=" + st26.substring(st26.indexOf("home:"), st26.indexOf(",", st26.indexOf("home:"))) + " stockEverOff=" + t26.log.contains("pm disable-user --user 0 com.google.android.apps.tv.launcherx")
             + " wizardOn=" + !t26.off.contains("com.google.android.tungsten.setupwraith") + " roleBack=" + t26.roleHolder + " journal=" + new SetupEngine(t26, m26, x -> { }, h26.dead, ms -> { }, "").journal("state")
@@ -439,6 +440,7 @@ public class SetupRunnerRun {
         t27.wizardOwnsWifi = false;
         SetupRunner r27 = new SetupRunner();
         go(r27, h27, SetupRunner.Kind.FULL, new SetupRunner.Options());
+        java.nio.file.Files.write(java.nio.file.Paths.get(System.getProperty("out"), "report27.md"), m27.get("report.md").getBytes(java.nio.charset.StandardCharsets.UTF_8));
         String st27 = states(r27);
         line("R27 home=" + st27.substring(st27.indexOf("home:"), st27.indexOf(",", st27.indexOf("home:"))) + " stockEverOff=" + t27.log.contains("pm disable-user --user 0 com.google.android.apps.tv.launcherx")
             + " wizardOn=" + !t27.off.contains("com.google.android.tungsten.setupwraith") + " journal=" + new SetupEngine(t27, m27, x -> { }, h27.dead, ms -> { }, "").journal("state") + " steps=" + m27.steps);

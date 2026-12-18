@@ -694,6 +694,7 @@ final class SetupRunner {
                     line(why);
                     set(d.id, State.FAILED, why, host);
                     writeState(host.store(), o, d.id, "done");
+                    stamp(host, "failed " + d.id + " (interrupted)");
                     continue;
                 }
                 if (stopped()) {
@@ -724,12 +725,23 @@ final class SetupRunner {
                     throw e;
                 }
                 set(d.id, r.status == SetupEngine.Status.DONE ? State.DONE : r.status == SetupEngine.Status.SKIPPED ? State.SKIPPED : State.FAILED, r.message, host);
-                if (k == Kind.FULL) { writeState(host.store(), o, d.id, "done"); stamp(host, "done " + d.id); }
+                if (k == Kind.FULL) {
+                    writeState(host.store(), o, d.id, "done");   // resume past any returned result
+                    stamp(host, outcome(d.id, r));
+                }
             }
         } finally {
             s.close();
         }
         return endOf(k, steps());
+    }
+
+    static String outcome(String id, SetupEngine.Result r) {
+        if (r.status == SetupEngine.Status.DONE) return "done " + id;
+        // Only the app's opening clause. Package lists, permission names and installer output follow : or (.
+        String reason = r.message.split("[،؛.:(\\r\\n]", 2)[0].trim();
+        return r.status.name().toLowerCase(java.util.Locale.ROOT) + " " + id
+            + " (" + reason.substring(0, Math.min(80, reason.length())) + ")";
     }
 
     /** run.sh's steps.log: when each step started, ended or stopped (the report turns it into how long each took). A new full run starts it afresh. */
