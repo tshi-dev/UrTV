@@ -1,5 +1,7 @@
 package sa.urtv.home.setup;
 
+import android.content.Context;
+
 /**
  * «إعداد تلفزيوني» left behind: after the home switch the stock home came in front and then ours, and the family never saw the run's progress or the
  * done screen (step 27). Our home asks this when it comes in front; true once when the runner says the screen should be opened again (the switch is
@@ -8,5 +10,5 @@ package sa.urtv.home.setup;
 public final class SetupReopen {
     private SetupReopen() { }
 
-    public static boolean take() { return SetupRunner.get().takeReopen(); }
+    public static boolean take(Context context) { return SetupRunner.get().takeReopen(new FileStore(context)); }
 }

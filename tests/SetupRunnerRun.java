@@ -42,7 +42,7 @@ public class SetupRunnerRun {
             final SetupEngine e = new SetupEngine(tv, store, out, dead, ms -> { }, "2026-10-29 12:00:00");
             return new SetupRunner.Session() {
                 public SetupEngine engine() { return e; }
-                public SetupEngine.Shell shell() { return tv; }
+                public SetupEngine.Shell shell() { return Host.this.shell(); }
                 public String exec(String command, java.io.InputStream data, long size) throws IOException {
                     execs.add(command);
                     long n = 0;
@@ -57,6 +57,7 @@ public class SetupRunnerRun {
                 public void close() { }
             };
         }
+        SetupEngine.Shell shell() { return tv; }
         public SetupEngine.Store store() { return store; }
         public void spawn(Runnable job) { if (inline) job.run(); else held.add(job); }
         public void finished() { finished++; }
@@ -178,9 +179,9 @@ public class SetupRunnerRun {
         line("R1 " + s + " " + states(r) + " running=" + r.running() + " finished=" + h.finished + " bad=" + r.end().bad + " listened=" + (calls[0] > 5));
         line("R1end " + r.end().text);
         // step 27: the home switch left the setup screen behind: the runner asks the home to open it again, once, and the screen being shown cancels the ask
-        boolean ro1 = r.takeReopen(), ro2 = r.takeReopen();
+        boolean ro1 = r.takeReopen(m), ro2 = r.takeReopen(m);
         r.wantScreen(); r.screenShown();
-        line("R1reopen " + ro1 + " " + ro2 + " " + r.takeReopen());
+        line("R1reopen " + ro1 + " " + ro2 + " " + r.takeReopen(m));
         // tester step 18: the second run did not ask: a key a run kept is let go again BEFORE a fresh run and an undo (when nothing is pending)
         SetupRunner rk = new SetupRunner(); Host hk = new Host(SetupEngineRun.tv(), new SetupEngineRun.Mem());
         go(rk, hk, SetupRunner.Kind.FULL, new SetupRunner.Options());
@@ -248,6 +249,44 @@ public class SetupRunnerRun {
         m8.put(SetupRunner.STATE_FILE, "kind=FULL\nextras=1\nat=safe\nphase=started\ntime=" + System.currentTimeMillis() + "\ns.precheck=DONE\tok\ns.grants=DONE\tok\n");
         go(r8, h8, SetupRunner.Kind.FULL, new SetupRunner.Options());
         line("R8 " + states(r8) + " sameLedger=" + ledger1.equals(m8.get("disabled-by-us.txt")));
+        // Drop ADB in tweaks after the safe list. A fresh process has only the saved state.
+        SetupEngineRun.FakeTv tv = SetupEngineRun.tv();
+        SetupEngineRun.Mem disk = new SetupEngineRun.Mem();
+        SetupRunner cut = new SetupRunner();
+        Host lost = new Host(tv, disk) {
+            @Override SetupEngine.Shell shell() {
+                return cmd -> {
+                    if (states(cut).contains("tweaks:RUNNING")) throw new IOException("connection lost");
+                    return tv.run(cmd);
+                };
+            }
+        };
+        go(cut, lost, SetupRunner.Kind.FULL, new SetupRunner.Options());
+        String checkpoint = disk.get(SetupRunner.STATE_FILE);
+        int disabled = tv.count("pm disable-user");
+        SetupRunner cold = new SetupRunner();
+        boolean offer = cold.takeReopen(disk) && !cold.takeReopen(disk);
+        SetupRunner shown = new SetupRunner();
+        shown.screenShown();
+        line("Rcut " + checkpoint.contains("at=tweaks\nphase=started\n") + " live=" + cut.takeReopen(disk)
+            + " cold=" + offer + " shown=" + shown.takeReopen(disk) + " disabled=" + (disabled > 0));
+        go(cold, new Host(tv, disk), SetupRunner.Kind.FULL, new SetupRunner.Options());
+        line("Rcontinue " + states(cold) + " prompt=" + (count(cold.linesSince(0), SetupRunner.PROMPT_LINE) == 1)
+            + " safeOnce=" + (disk.get(SetupReport.STEPS).split("start safe", -1).length == 2));
+        // Kill the process just after the home switch was saved, before the next step started.
+        SetupEngineRun.Mem killed = new SetupEngineRun.Mem();
+        killed.put(SetupRunner.STATE_FILE, "kind=FULL\nat=home\nphase=done\ntime=" + System.currentTimeMillis() + "\n"
+            + checkpoint.substring(checkpoint.indexOf("s.precheck=")) + "s.tweaks=DONE\ns.install-saver=DONE\ns.screensaver=DONE\ns.extras=DONE\ns.autostart=DONE\ns.home=DONE\n");
+        SetupRunner restarted = new SetupRunner();
+        boolean offered = restarted.takeReopen(killed);
+        int switches = tv.count("cmd role add-role-holder");
+        go(restarted, new Host(tv, killed), SetupRunner.Kind.FULL, new SetupRunner.Options());
+        line("Rkilled " + offered + " " + states(restarted) + " first=" + killed.get(SetupReport.STEPS).split("\n")[0].endsWith("start after")
+            + " homeOnce=" + (switches > 0 && switches == tv.count("cmd role add-role-holder")));
+        for (String wait : new String[] {"restart", "wifi"}) {
+            killed.put(SetupRunner.STATE_FILE, checkpoint + "await=" + wait + "\n");
+            line("Rwait" + wait + " " + new SetupRunner().takeReopen(killed));
+        }
         // 9. while a home switch is still «switching» after the restart, the resumed run waits (the boot path puts the stock home back first)
         SetupEngineRun.FakeTv t9 = SetupEngineRun.tv(); SetupEngineRun.Mem m9 = new SetupEngineRun.Mem(); Host h9 = new Host(t9, m9);
         m9.put("home-switch.json", "{\n  \"state\": \"switching\",\n}\n");
@@ -257,7 +296,7 @@ public class SetupRunnerRun {
         line("R9 waited=" + (h9.sleeps >= SetupRunner.RESUME_TRIES) + " " + states(r9));
         // 10. the TV does not come back after the restart: tried for ten minutes, then said; the pointer is kept for «ابدأ»
         SetupEngineRun.Mem m10 = new SetupEngineRun.Mem(); Host h10 = new Host(SetupEngineRun.tv(), m10); h10.refuse = "debugging is off on the TV (port 5555 closed)";
-        m10.put(SetupRunner.STATE_FILE, "kind=FULL\nextras=1\nat=safe\nphase=started\ntime=" + System.currentTimeMillis() + "\ns.precheck=DONE\t\n");
+        m10.put(SetupRunner.STATE_FILE, "await=restart\nkind=FULL\nextras=1\nat=safe\nphase=started\ntime=" + System.currentTimeMillis() + "\ns.precheck=DONE\t\n");
         SetupRunner r10 = new SetupRunner();
         resume(r10, h10);
         line("R10 opens=" + h10.opens + " " + r10.end().bad + " " + r10.end().text.startsWith("ما رجع الاتصال") + " kept=" + SetupRunner.resumable(m10) + " auto=" + SetupRunner.awaitingRestart(m10));

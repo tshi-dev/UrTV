@@ -440,11 +440,21 @@ final class SetupRunner {
      * or the done screen (step 27). The runner raises this when the switch is done and when a full run ends; our home, when it comes in front (a visible
      * window may start an activity, a service may not), takes it ONCE and opens the screen again; the screen clears it when it is shown.
      */
-    private boolean reopen;
+    private boolean reopen, checkedSavedRun;
     synchronized void wantScreen() { reopen = true; }
-    synchronized void screenShown() { reopen = false; }
+    synchronized void screenShown() { reopen = false; checkedSavedRun = true; }
     /** true once: and the flag is down (the home opens the screen now) */
-    synchronized boolean takeReopen() { boolean r = reopen; reopen = false; return r; }
+    synchronized boolean takeReopen(SetupEngine.Store store) {
+        // After process death only the checkpoint survives. Leave planned restarts and Wi-Fi pauses to their own paths.
+        if (!checkedSavedRun && !running && kind == null) {
+            checkedSavedRun = true;
+            Map<String, String> saved = readState(store);
+            if (resumable(saved) && !saved.containsKey("await")) reopen = true;
+        }
+        boolean show = reopen;
+        reopen = false;
+        return show;
+    }
     synchronized Options options() {
         Options o = new Options(); o.extras = options.extras; o.answers.putAll(options.answers);
         o.picks = options.picks == null ? null : new java.util.ArrayList<>(options.picks);
@@ -577,7 +587,10 @@ final class SetupRunner {
 
     /** True when a full run was cut off within the last day (runner.txt has a step pointer): «جهّز كل شي» goes on from there. */
     static boolean resumable(SetupEngine.Store store) {
-        Map<String, String> s = readState(store);
+        return resumable(readState(store));
+    }
+
+    private static boolean resumable(Map<String, String> s) {
         if (!"FULL".equals(s.get("kind")) || s.get("at") == null || s.get("at").isEmpty()) return false;
         try { return Math.abs(System.currentTimeMillis() - Long.parseLong(s.get("time"))) < 24L * 3600_000L; } catch (NumberFormatException e) { return false; }
     }
@@ -666,7 +679,8 @@ final class SetupRunner {
     private End runSteps(Kind k, Options o, Host host, String[] resumeAt) throws IOException {
         SetupEngine.Out out = this::line;
         Session s;
-        if (resumeAt == null) {
+        // A cut run releases its ADB key. Give the person the normal approval prompt when continuing it.
+        if (resumeAt == null || !awaiting(host.store())) {
             try {
                 s = host.open(180_000, () -> {
                     line(PROMPT_LINE);
@@ -846,6 +860,7 @@ final class SetupRunner {
 
     /** For the tests: a fresh runner state (the process-wide one is never reset on the TV). */
     synchronized void resetForTest() {
+        reopen = checkedSavedRun = false;
         ring.clear(); seq = 0; steps = new ArrayList<>(); kind = null; running = false; end = null; listener = null; options = new Options();
         live = null; preview = null; awaitingConfirm = false; confirmed = null; promptSince = 0; promptLate = false;
     }

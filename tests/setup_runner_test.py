@@ -86,7 +86,7 @@ check("a fresh full run and an undo first let go of a key a run before kept (whe
       got.get("RK") == "RK 1 2 2", got.get("RK"))
 check("step 27: a full run asks the home to open the setup screen again (once), and the screen being shown takes the ask back", got.get("R1reopen") == "R1reopen true false false", got.get("R1reopen"))
 hm = (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8")
-check("step 27: our home, when it comes in front, opens the setup screen once if it was left behind (a window in front may start an activity)", "SetupReopen.take()" in hm.split("protected void onResume()")[1][:600] and "FLAG_ACTIVITY_REORDER_TO_FRONT" in hm.split("SetupReopen.take()")[1][:400])
+check("step 27: our home, when it comes in front, opens the setup screen once if it was left behind (a window in front may start an activity)", "SetupReopen.take(this)" in hm.split("protected void onResume()")[1][:600] and "FLAG_ACTIVITY_REORDER_TO_FRONT" in hm.split("SetupReopen.take(this)")[1][:400])
 check("the home switch step raises the ask after it ran", "c.runner.wantScreen();" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupRunner.java").read_text(encoding="utf-8"))
 check("the setup screen is the first to cancel the ask (onResume and show)", "SetupRunner.get().screenShown();" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupActivity.java").read_text(encoding="utf-8"))
 check("the setup screen\'s end is its own sentence"[:0] or "R1: the end is the setup screen's own sentence", (got.get("R1end") or "").startswith("R1end انتهى الإعداد. اضغط زر الرئيسية في الريموت."), got.get("R1end"))
@@ -103,6 +103,15 @@ check("R7: a full run cut in the middle of the home switch: after the restart th
       got.get("R7") == "R7 true STARTED " + FULL_DONE.replace("home:DONE", "home:FAILED").replace("extras:DONE", "extras:SKIPPED") + " roleAdds=0 disables=0 extras=false cleared=true resumableAfter=false opens=1", got.get("R7"))
 check("R8: a full run cut in the middle of the safe list runs that step again (its ledger was written first): the same ledger, done",
       got.get("R8") == f"R8 {FULL_DONE} sameLedger=true", got.get("R8"))
+check("a dropped connection offers the start button once, including after process death",
+      got.get("Rcut") == "Rcut true live=true cold=true shown=false disabled=true"
+      and '(!ran(r) || SetupRunner.resumable(new FileStore(this)))) return "start"' in act, got.get("Rcut"))
+check("manual continuation asks for ADB again, finishes tweaks and never repeats the completed safe list",
+      got.get("Rcontinue") == f"Rcontinue {FULL_DONE} prompt=true safeOnce=true", got.get("Rcontinue"))
+check("after process death a completed home switch is never repeated and the next measurement runs first",
+      got.get("Rkilled") == f"Rkilled true {FULL_DONE} first=true homeOnce=true", got.get("Rkilled"))
+check("planned restarts and Wi-Fi pauses do not trigger a recovery offer",
+      got.get("Rwaitrestart") == "Rwaitrestart false" and got.get("Rwaitwifi") == "Rwaitwifi false")
 check("R9: a resumed run waits while the home switch is still «switching» (the boot path puts the stock home back first)", (got.get("R9") or "").startswith("R9 waited=true"), got.get("R9"))
 check("R10: the TV does not come back after the restart: ten minutes of tries, then said in red; the pointer stays for «ابدأ», nothing resumes by itself",
       got.get("R10") == "R10 opens=40 true true kept=true auto=false", got.get("R10"))

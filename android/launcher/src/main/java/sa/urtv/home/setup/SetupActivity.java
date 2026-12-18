@@ -140,7 +140,7 @@ public class SetupActivity extends Activity {
         SetupRunner.End e = r.end();
         if ((e != null && e.wifi) || (e == null && SetupRunner.awaitingWifi(new FileStore(this)))) return "wifi";
         if (e == null || e == dismissed || SetupRunner.NOT_STARTED.equals(e.text)) return "start";
-        if (r.kind() == SetupRunner.Kind.FULL && !ran(r)) return "start";   // it ended before any step (the prompt, the connection): said on the start screen
+        if (r.kind() == SetupRunner.Kind.FULL && (!ran(r) || SetupRunner.resumable(new FileStore(this)))) return "start";
         return "done";
     }
 
