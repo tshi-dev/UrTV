@@ -67,7 +67,7 @@
   }
 
   .photo{
-    position:fixed;inset:0;z-index:0;
+    position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;
     background-image:none;
     background-color:#040E09;
     background-size:cover;
@@ -76,9 +76,9 @@
     transform:scale(1.03);   /* edges stay covered while it settles */
   }
   /* each photo's darkness as a plain black layer: same look as filter:brightness, nothing to recompute */
-  .photo::after{content:'';position:absolute;inset:0;background:#000;opacity:calc(1 - (1 - var(--pdim,0)) * (1 - var(--walldim,0)))}   /* «تعتيم الخلفية»: 0 leaves the photo's own dimming exactly as it was */
+  .photo::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:#000;opacity:calc(1 - (1 - var(--pdim,0)) * (1 - var(--walldim,0)))}/* «تعتيم الخلفية»: 0 leaves the photo's own dimming exactly as it was */
   .veil{
-    position:fixed;inset:0;z-index:1;
+    position:fixed;top:0;right:0;bottom:0;left:0;z-index:1;
     background:
       linear-gradient(180deg,rgba(3,10,7,.62) 0%,rgba(3,10,7,.30) 22%,rgba(3,10,7,.12) 46%,rgba(3,10,7,.42) 74%,rgba(2,6,4,.88) 100%),
       radial-gradient(120% 85% at 22% 34%,rgba(3,14,9,.42) 0%,rgba(3,14,9,0) 58%);
@@ -90,7 +90,7 @@
     color:rgba(246,239,224,.30);pointer-events:none;
   }
   .grain{
-    position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.05;
+    position:fixed;top:0;right:0;bottom:0;left:0;z-index:2;pointer-events:none;opacity:.05;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.55'/></svg>");
   }
   .top-veil{
@@ -418,6 +418,12 @@
   /* the three sizes as 1 : .75 : .55 of the large clock's clamp(120px, min(17vw, 31vh), 345px): a size you can tell apart */
   html.ck-medium .clock{font-size:clamp(90px,min(12.75vw,23.25vh),259px)}
   html.ck-small{--ckf:clamp(66px,min(9.35vw,17.05vh),190px);--ckc:calc(var(--ckf) * var(--ckk,3.26))}   /* --ckk: the widest time, in ems (boot) */
+  /* WebView 66 ignores inset, min and clamp. */@supports not (font-size:clamp(1px,2vw,3px)){
+    .clock{font-size:17vw}
+    html.ck-medium .clock{font-size:12.75vw}
+    html.ck-small{--ckf:9.35vw}
+    .week{width:48vw;font-size:1.5vw}
+  }
   html.ck-small .clock{font-size:var(--ckf)}
   html.ck-medium .mid{gap:3.6vw}
   html.ck-medium .mid > .clockwrap,html.ck-small .mid > .clockwrap{justify-self:start;align-items:flex-start}
@@ -592,7 +598,7 @@
   .rm-b{flex:1;display:flex;align-items:center;justify-content:center;gap:.5em;font:inherit;font-weight:500;color:#1C2420;background:#fff;border:2px solid #D8DDD9;border-radius:.6em;padding:.7em .6em;cursor:pointer}
   .rm-b.on{outline:3px solid #1F8A5B;outline-offset:2px}
   .rm-b.go{background:#23996B;border-color:#23996B;color:#fff}
-  .dimmer{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:30;transition:opacity 6s linear}
+  .dimmer{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;opacity:0;pointer-events:none;z-index:30;transition:opacity 6s linear}
   .stage{transition:transform 3s ease}
   .sc{color:var(--gold-3);letter-spacing:0}
 
@@ -868,10 +874,7 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
 </main>
 
 <script>
-// 4.4 (a black-video report): a page left behind another app (a WebView we did not free, or a TV that keeps it) must not keep working for
-// hours: while the page is hidden every interval's work is skipped (the clock, the album, the panels, the photos, saveSnap, the fetches);
-// back in view, the clock and the panels catch up at once. The timers stay, so nothing has to be started again.
-// Object.fromEntries is Chrome 73: on WebView 66-72 (Android 9 TVs) and Tizen the first call stopped the whole script (report rows 140, 644, 707, 711, 762...)
+// Pause intervals behind another app and catch up when visible. WebView 66 needs Object.fromEntries.
 if (!Object.fromEntries) Object.fromEntries = function(it){ const o = {}; for(const e of it) o[e[0]] = e[1]; return o; };
 let PAGE_SKIPPED = false, PAGE_FULL = false;   // PAGE_FULL: the full screensaver (boot) runs, not the home's cards or a page of its own
 (function(){
@@ -3038,7 +3041,15 @@ function renderPanel(animate, ...kinds){
   if(CONFIG.matchPage) mpRender();
 }
 
+let cardError = false;
 function renderCard(card, animate, keepSize){
+  try{ drawCard(card, animate, keepSize); }
+  catch(e){
+    if(!cardError) console.error('UrTV card ' + card.kind);
+    cardError = true;
+  }
+}
+function drawCard(card, animate, keepSize){
   const ul = card.ul, hd = card.hd;
   const was = card.eff;
   card.eff = card.kind === 'smart' ? smartKind() : card.kind;

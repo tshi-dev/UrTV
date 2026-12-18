@@ -48,6 +48,31 @@ async function open(file, hash, { width = 1920, height = 1080, seed = true, net 
   return { p, ctx, errors };
 }
 
+// WebView 66 lacks Object.fromEntries and ignores inset. A broken card must not stop its neighbour or reveal private text.
+for(const file of ['tv.html', 'tv-en.html']){
+  const {p, ctx, errors} = await open(file, 'clocksize=small&panel=verse&panel2=year');
+  const logs = [];
+  p.on('console', m => { if(m.text().startsWith('UrTV card ')) logs.push(m.text()); });
+  await p.addInitScript(() => { delete Object.fromEntries; });
+  await p.reload();
+  await p.waitForSelector('html.ready');
+  const ok = await p.evaluate(() => {
+    const photo = document.querySelector('.photo');
+    const style = document.querySelector('style');
+    style.textContent = style.textContent.replace(/inset:[^;}]+/g, '');
+    quoteOfDay = () => { throw new Error('private'); };
+    CARDS[1].ul.textContent = '';
+    CARDS[1].ul.__h = null;
+    renderPanel(false);
+    renderPanel(false);
+    return photo.offsetWidth === innerWidth && photo.offsetHeight === innerHeight && !!photo.style.backgroundImage &&
+      !!CARDS[1].ul.textContent.trim();
+  });
+  check(file + ': old WebView photo covers screen, next card draws, first error only', ok && !errors.length &&
+    logs.join() === 'UrTV card verse', JSON.stringify({ok, logs, errors}));
+  await ctx.close();
+}
+
 // A restart of the page, for the tests of what the page keeps in localStorage. Chromium writes a page's storage out a moment after
 // the write and, now and then (about one run in ten, on the branch before these tests were added too), starts the reloaded page
 // before that: it finds nothing. What the browser keeps is not what is tested, so the keys are carried over by hand, as the TV's
