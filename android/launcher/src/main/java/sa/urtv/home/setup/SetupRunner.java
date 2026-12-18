@@ -780,6 +780,21 @@ final class SetupRunner {
         throw new IOException("the TV did not come back after the restart" + (last == null ? "" : ": " + last.getMessage()));
     }
 
+    static String homeNotice(List<Step> steps, java.util.function.Function<String, String> tr) {
+        for (Step s : steps) {
+            if (gate(s.id) && s.state != State.DONE) return "";
+            if ("home".equals(s.id) && (s.state == State.FAILED || s.state == State.SKIPPED)) {
+                StringBuilder text = new StringBuilder();
+                for (String sentence : s.reason.split("(?<=\\.) ")) {
+                    if (text.length() > 0) text.append(' ');
+                    text.append(tr.apply(sentence));
+                }
+                return text.toString();
+            }
+        }
+        return "";
+    }
+
     /** The sentence at the end, exactly the one the setup screen always showed. */
     static End endOf(Kind k, List<Step> steps) {
         if (k == Kind.ANSWERS) {

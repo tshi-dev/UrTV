@@ -518,21 +518,25 @@ final class SetupEngine {
 
     private boolean ours(String top) { return top.contains(SELF + "/") && top.contains("MainActivity"); }
 
+    private static final String CHECK_HOME = " اضغط زر الرئيسية في الريموت للتأكد.";
+
     Result home() throws IOException {
         Set<String> pk = packages("pm list packages");
-        if (pk == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فما بدّلنا الشاشة الرئيسية.");
+        if (pk == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فما بدّلنا الشاشة الرئيسية." + CHECK_HOME);
         String stock = pk.contains(LAUNCHERX) ? LAUNCHERX_HOME : pk.contains(TVLAUNCHER) ? TVLAUNCHER_HOME : otherHome(pk);
-        if (stock == null) return skipped("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فتركناها كما هي (ما غيّرنا شيئاً). تلفزيونك يشتغل كتطبيق.");
+        if (stock == null) return skipped("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فتركناها كما هي." + CHECK_HOME);
         String stockPkg = stock.substring(0, stock.indexOf('/'));
         String res = resolveHome();
         if (res.startsWith(SELF + "/") && !"switching".equals(journal("state"))) return done("تلفزيونك هو الشاشة الرئيسية أصلاً.");
         boolean wizardListed = false, safeOrder = false;
         String wifiBefore = null, asked = store.get(WIFI_ASK);
+        String wifiNote = "";
         boolean wasAsked = asked != null && !asked.trim().isEmpty();
         if (castKeepsWizard()) {
             out.line("وسيط الإعداد في هذا الجهاز يحمل شهادة البث (Chromecast)، فنتركه شغّالاً كي يشتغل البث من الجوال وريموت Google Home، ونحاول نخلي تلفزيونك الشاشة الرئيسية.");
         } else if (wraithAnswersHome()) {
             String owner = wifiOwner();
+            if (owner.equals("owned")) wifiNote = " تركنا وسيط الإعداد شغّالاً عشان ما تضيع شبكة الواي فاي المحفوظة باسمه.";
             if (owner.equals("other")) {
                 wizardListed = true;
                 // the network moved off the wizard after the person was asked: the safe order, if the Wi-Fi can be read
@@ -556,7 +560,7 @@ final class SetupEngine {
         String holder = roleHolder();
         if (holder.equals(SELF) || holder.isEmpty()) holder = journalHolder();
         if (holder.isEmpty()) {
-            if (res.isEmpty()) return failed("لم نعرف أي تطبيق هو الشاشة الرئيسية الآن، فما بدّلناها (لن نقدر نرجع الصحيح). جرّب مرة ثانية.");
+            if (res.isEmpty()) return failed("لم نعرف أي تطبيق هو الشاشة الرئيسية الآن، فما بدّلناها." + CHECK_HOME);
             String pkg = res.contains("/") ? res.substring(0, res.indexOf('/')) : "";
             holder = pkg.equals(stockPkg) ? pkg : "";   // only the stock home counts as «before»; anything else: a restore goes to the stock home
         }
@@ -571,30 +575,30 @@ final class SetupEngine {
         if (!deadman.arm(SAFETY_SECONDS)) {
             clearDeadline();
             journalState("aborted");
-            return failed("ما قدرنا نضبط مفتاح الأمان (منبّه الرجوع للشاشة الأصلية)، فما بدّلنا الشاشة الرئيسية. ما غيّرنا شيئاً.");
+            return failed("ما قدرنا نضبط مفتاح الأمان، فما بدّلنا الشاشة الرئيسية." + CHECK_HOME);
         }
         if (!deadman.exact()) out.line("مفتاح الأمان قد يتأخر بضع دقائق على هذا التلفزيون (لا إذن للمنبّهات الدقيقة)، فلا تطفئه أثناء الإعداد.");
         out.line("الشاشة الأصلية سترجع وحدها بعد 5 دقائق إن لم تنجح الشاشة الجديدة.");
         if (safeOrder) {
             Result r = safeSwitch(stock, stockPkg, holder, wifiBefore);
             if (r != null) return r;
-            return verifyAndFinish(stock, stockPkg, holder, pk, true);
+            return verifyAndFinish(stock, stockPkg, holder, pk, true, wifiNote);
         }
         journalStep("switch");
         AdbClient.Result role = sh.run("cmd role add-role-holder --user 0 android.app.role.HOME " + SELF);
         AdbClient.Result setHome = sh.run("cmd package set-home-activity --user 0 " + q(HOME_ACTIVITY));
         boolean roleOk = role.code == 0 || (sdk > 0 && sdk < 29);    // Android 9 and older have no `cmd role`
-        if (!roleOk || setHome.code != 0) return abort(stock, stockPkg, holder, "ما قبل التلفزيون تعيين شاشتنا شاشةً رئيسية، فما عطّلنا الأصلية.", false);
+        if (!roleOk || setHome.code != 0) return abort(stock, stockPkg, holder, "ما قبل التلفزيون تعيين «تلفزيونك» شاشة رئيسية." + wifiNote, false);
         if (wizardListed) sh.run("pm disable-user --user 0 " + WRAITH);
         AdbClient.Result disable = sh.run("pm disable-user --user 0 " + stockPkg);
         if (disable.output.toLowerCase().contains("illegal")) {   // Nokia Streaming Box 8000: no switch there
-            return abort(stock, stockPkg, holder, "هذا الجهاز لا يسمح بإيقاف شاشته الرئيسية الأصلية («This command is illegal»)، فبقيت كما هي. بقية الإعداد لا تحتاجها.", true);
+            return abort(stock, stockPkg, holder, "هذا الجهاز لا يسمح بإيقاف شاشته الرئيسية الأصلية." + wifiNote, true);
         }
-        if (disable.code != 0) return abort(stock, stockPkg, holder, "ما قبل التلفزيون إيقاف الشاشة الرئيسية الأصلية.", false);
+        if (disable.code != 0) return abort(stock, stockPkg, holder, "ما قبل التلفزيون إيقاف الشاشة الرئيسية الأصلية." + wifiNote, false);
         sh.run("cmd package set-home-activity --user 0 " + q(HOME_ACTIVITY));
         sh.run("am force-stop com.android.tv.settings");
         sh.run("input keyevent KEYCODE_HOME");
-        return verifyAndFinish(stock, stockPkg, holder, pk, false);
+        return verifyAndFinish(stock, stockPkg, holder, pk, false, wifiNote);
     }
 
     /**
@@ -615,7 +619,7 @@ final class SetupEngine {
         if (!wok) {
             String a = store.get(WIFI_ASK);
             store.put(WIFI_ASK, (a == null ? "" : a) + "wifi-changed " + stamp + "\n");   // the next run keeps the wizard on, as before, never this order again
-            return abort(stock, stockPkg, holder, "الواي فاي ما بقي كما كان بعد إيقاف وسيط الإعداد، فأوقفنا التبديل وشغّلنا الوسيط من جديد. إن انقطع الواي فاي فاتصل به من إعدادات التلفزيون ← الشبكة.", false);
+            return abort(stock, stockPkg, holder, "الواي فاي ما بقي كما كان بعد إيقاف وسيط الإعداد، فأوقفنا التبديل.", false, " إن انقطع الواي فاي فاتصل به من إعدادات التلفزيون ← الشبكة.");
         }
         journalStep("home_start");
         String started = text("am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n " + q(HOME_ACTIVITY));
@@ -627,25 +631,25 @@ final class SetupEngine {
             }
         }
         if (!front) {
-            return abort(stock, stockPkg, holder, "تلفزيونك ما ظهر في الواجهة لما شغّلناه، فما أوقفنا الشاشة الأصلية، ورجّعنا وسيط الإعداد. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات.", true);
+            return abort(stock, stockPkg, holder, "تلفزيونك ما ظهر في الواجهة لما شغّلناه.", true);
         }
         journalStep("stock_off");
         AdbClient.Result disable = sh.run("pm disable-user --user 0 " + stockPkg);
         if (disable.output.toLowerCase().contains("illegal")) {
-            return abort(stock, stockPkg, holder, "هذا الجهاز لا يسمح بإيقاف شاشته الرئيسية الأصلية («This command is illegal»)، فبقيت كما هي. بقية الإعداد لا تحتاجها.", true);
+            return abort(stock, stockPkg, holder, "هذا الجهاز لا يسمح بإيقاف شاشته الرئيسية الأصلية.", true);
         }
         if (disable.code != 0) return abort(stock, stockPkg, holder, "ما قبل التلفزيون إيقاف الشاشة الرئيسية الأصلية.", false);
         AdbClient.Result role = sh.run("cmd role add-role-holder --user 0 android.app.role.HOME " + SELF);
         AdbClient.Result setHome = sh.run("cmd package set-home-activity --user 0 " + q(HOME_ACTIVITY));
         boolean roleOk = role.code == 0 || (sdk > 0 && sdk < 29);
-        if (!roleOk || setHome.code != 0) return abort(stock, stockPkg, holder, "ما قبل التلفزيون تعيين شاشتنا شاشةً رئيسية، فرجّعنا الأصلية.", false);
+        if (!roleOk || setHome.code != 0) return abort(stock, stockPkg, holder, "ما قبل التلفزيون تعيين «تلفزيونك» شاشة رئيسية.", false);
         sh.run("am force-stop com.android.tv.settings");
         sh.run("input keyevent KEYCODE_HOME");
         return null;
     }
 
     /** Step 4 of the switch: Home really opens ours (two rounds), then the safety switch is disarmed; else everything is put back. */
-    private Result verifyAndFinish(String stock, String stockPkg, String holder, Set<String> pk, boolean safeOrder) throws IOException {
+    private Result verifyAndFinish(String stock, String stockPkg, String holder, Set<String> pk, boolean safeOrder, String wifiNote) throws IOException {
         journalStep("verify");
         boolean ok = verifyHome();
         if (!ok) {
@@ -655,7 +659,7 @@ final class SetupEngine {
             sh.run("input keyevent KEYCODE_HOME");
             ok = verifyHome();
         }
-        if (!ok) return abort(stock, stockPkg, holder, "الشاشة الرئيسية لم تفتح تلفزيونك.", false);
+        if (!ok) return abort(stock, stockPkg, holder, "الشاشة الرئيسية لم تفتح تلفزيونك." + wifiNote, false);
         deadman.disarm();
         clearDeadline();
         journalState("done");
@@ -670,13 +674,18 @@ final class SetupEngine {
      * disarmed; if Home cannot be confirmed, both stay, so the safety switch keeps trying by itself.
      */
     private Result abort(String stock, String stockPkg, String holder, String why, boolean skipOnly) throws IOException {
+        return abort(stock, stockPkg, holder, why, skipOnly, " افتح «تلفزيونك» من صف التطبيقات.");
+    }
+
+    private Result abort(String stock, String stockPkg, String holder, String why, boolean skipOnly, String action) throws IOException {
         if (putStockBack(stock, stockPkg, holder, false)) {
             deadman.disarm();
             clearDeadline();
             journalState("restored");
-            return skipOnly ? skipped(why) : failed(why + " رجّعنا الشاشة الأصلية وتأكدنا منها. ما ضاع شيء.");
+            String message = why + " رجّعنا الشاشة السابقة وتأكدنا أن «تلفزيونك» مو الشاشة الرئيسية." + action;
+            return skipOnly ? skipped(message) : failed(message);
         }
-        return failed(why + " حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ مفتاح الأمان سيعيد المحاولة تلقائياً. إن لم تظهر فاضغط «تراجع».");
+        return failed(why + " ما تأكدنا أي شاشة تفتح الآن، ومفتاح الأمان بيحاول يرجّع السابقة. انتظر 5 دقائق ثم اضغط زر الرئيسية في الريموت.");
     }
 
     private void clearDeadline() throws IOException { store.put("home-deadline.txt", ""); }

@@ -79,6 +79,23 @@ check("R: Android 12+ without the exact-alarm permission: the screen says the sa
 check("S: the safety switch retries with a growing wait, 30 s doubling, ten minutes at most", got.get("S") == "S 30 60 240 600 600", got.get("S"))
 check("T: putStockBack checks Home once before its first wait (a quick TV costs no sleep)", got.get("T") == "T sleeps=0", got.get("T"))
 check("H3: the journal says switching but ours is Home: confirmed done, the alarm cancelled", got.get("H3") == "H3 DONE done disarmed=2", got.get("H3"))
+restored = " رجّعنا الشاشة السابقة وتأكدنا أن «تلفزيونك» مو الشاشة الرئيسية. افتح «تلفزيونك» من صف التطبيقات."
+verify = "الشاشة الرئيسية لم تفتح تلفزيونك."
+translations = (ROOT / "i18n/en/setup.tsv").read_text(encoding="utf-8")
+for key, expected in {
+    "RoleNotice": "ما قبل التلفزيون تعيين «تلفزيونك» شاشة رئيسية." + restored,
+    "RollbackNotice": verify + restored,
+    "SkipNotice": "هذا الجهاز لا يسمح بإيقاف شاشته الرئيسية الأصلية." + restored,
+    "UnknownNotice": verify + " ما تأكدنا أي شاشة تفتح الآن، ومفتاح الأمان بيحاول يرجّع السابقة. انتظر 5 دقائق ثم اضغط زر الرئيسية في الريموت.",
+    "MissingNotice": "لم نعرف أي تطبيق هو الشاشة الرئيسية الآن، فما بدّلناها. اضغط زر الرئيسية في الريموت للتأكد.",
+    "OwnedNotice": verify + " تركنا وسيط الإعداد شغّالاً عشان ما تضيع شبكة الواي فاي المحفوظة باسمه." + restored,
+    "RetryNotice": verify + restored,
+    "SuccessNotice": "[]",
+}.items():
+    check("done screen: " + key, got.get(key) == key + " " + expected, got.get(key))
+    if expected != "[]":
+        check("English: " + key, all(part + "\t" in translations for part in re.split(r"(?<=\.) ", expected)))
+
 check("I: the app that answers Home is the «before» only when it is the stock home; nothing readable at all stops before any change", got.get("I") == "I com.google.android.apps.tv.launcherx FAILED changes=0 files=[]", got.get("I"))
 check("J: the safe list holds nothing from keep.txt or core.txt", got.get("J") == f"J 0 {len(safe)} {len(safe)}" and not set(safe) & set(keep), got.get("J"))
 check("K: lists need their end marker; WebView and ledger parsing", got.get("K") == "K true 1 true 120 -1 [a.b, e.f]", got.get("K"))
