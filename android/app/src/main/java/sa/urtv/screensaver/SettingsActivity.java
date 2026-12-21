@@ -237,6 +237,7 @@ public class SettingsActivity extends Activity {
         adhanAsked = false;
         prayersAsked = false; homeAsked.clear();   // review F113: «الأذان لكل صلاة», «المؤذن», «الأدعية والتذكيرات» are asked again on each return
         cleanAsked = false;   // asked again each time the settings come to the front (it was asked once per visit: the row said «مفعّل» only after reopening)
+        taughtAsked = false;   // 4.4: the same for the taught buttons of «أزرار الريموت»
         homeKeyAsked = false;   // 4.4 (QA-7): the same for «زر الرئيسية يفتح تلفزيونك مباشرة»
         liteLineAsked = false;   // 4.4 beta 3: the same for «الوضع الخفيف»'s line from the home
         extrasLook();   // 4.4 review: «فوق تطبيق آخر» says whether the add-on is here; asked on a thread, once per return
@@ -700,10 +701,16 @@ public class SettingsActivity extends Activity {
             row("إخفاء المباريات المنتهية", prefs.fbHideDone() ? "مفعّل" : "متوقف", R.drawable.ic_eye,
                 new Runnable() { public void run() { prefs.setFbHideDone(!prefs.fbHideDone()); render(); } });
         // «أزرار الريموت»: which app the remote's YouTube, Netflix and Prime Video keys open (the home follows it: Dock.followKeyApps)
-        // only the buttons this TV's remote was read to send (RemoteButtons): a brand nobody has read gets no row
+        // only the buttons this TV's remote was read to send (RemoteButtons); then the ones the person taught, and «علّم زر جديد», on every TV
+        // the add-on first: without it most TVs keep these buttons from any app (the quiet, permanent way to it; the home's hint comes once)
+        row("إضافات تلفزيونك", extrasOn() ? "شغّالة" : "يوتيوب ونتفليكس والإعدادات في الريموت تحتاجها. اضغط لتشغيلها", R.drawable.ic_settings,
+            new Runnable() { public void run() { openHome("extras"); } });
         for (final RemoteButtons.Button k : RemoteButtons.buttons(Prefs.remoteTv())) {
             row(k.title, keyAppLabel(k.id), R.drawable.ic_play, new Runnable() { public void run() { pickKeyApp(k.id, k.title); } });
         }
+        for (final String[] k : taughtSeen())   // the name and what it opens, as the home says them
+            row(k[1], k[2], R.drawable.ic_play, new Runnable() { public void run() { openTeach(k[0]); } });
+        row("علّم زر جديد", "اضغط أي زر في الريموت، واختر وش يفتح", R.drawable.ic_settings, new Runnable() { public void run() { openTeach(null); } });
         // «الخروج من تلفزيونك»: only where the TV keeps its own home (ours opened from its tile); one Back as always, a long Back or three
         row("الخروج من تلفزيونك", HomeExit.label(prefs.homeExit()), R.drawable.ic_eye,
             new Runnable() { public void run() { pickHomeExit(); } });
@@ -2329,6 +2336,35 @@ public class SettingsActivity extends Activity {
             }, "lite-line").start();
         }
         return liteLineKnown;
+    }
+
+    private boolean taughtAsked;
+    private List<String[]> taughtKnown = new ArrayList<>();
+
+    /** the taught buttons as the home last said (asked once per return, on a thread; the rows are drawn again when it answers) */
+    private List<String[]> taughtSeen() {
+        if (!taughtAsked) {
+            taughtAsked = true;
+            final android.content.Context app = getApplicationContext();
+            new Thread(() -> {
+                final List<String[]> now = NowPlayingBridge.taughtKeys(app);
+                runOnUiThread(() -> {
+                    if (now == null || isFinishing() || isDestroyed() || java.util.Arrays.deepEquals(now.toArray(), taughtKnown.toArray())) return;
+                    taughtKnown = now;
+                    render();
+                });
+            }, "taught-keys").start();
+        }
+        return taughtKnown;
+    }
+
+    /** «علّم زر»: the home's screen, behind «قفل الإعدادات»; key: a taught button's "CODE:SCAN", null for a new one */
+    private void openTeach(String key) {
+        try {
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.MainActivity").putExtra("open", "teach").putExtra("key", key));
+        } catch (RuntimeException e) {
+            toast("ثبّت الواجهة الرئيسية «تلفزيونك» أولاً");
+        }
     }
 
     private Boolean homeKeySeen() {
