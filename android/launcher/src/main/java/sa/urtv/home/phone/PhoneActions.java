@@ -386,6 +386,17 @@ final class PhoneActions implements Actions {
 
     private static final PhoneMessage MESSAGES = PhoneMessage.limiter();
 
+    // 4.4 «نسخة احتياطية» (sa.urtv.home.Backup): the file for the phone to save, and a file from it shown on the TV to confirm
+    @Override public String[] backup() {
+        String text = sa.urtv.home.Backup.file(app);
+        return text == null ? null : new String[] {sa.urtv.home.Backup.newName(), text};
+    }
+
+    @Override public Result restore(String text) {
+        String why = sa.urtv.home.Backup.fromPhone(app, text);
+        return why == null ? Result.ok("on_tv") : Result.fail(why);
+    }
+
     @Override public Result adbPair(String code) {
         String r = sa.urtv.home.setup.PairBridge.submit(app, code);
         return "ok".equals(r) ? Result.ok("pairing") : Result.fail(r);

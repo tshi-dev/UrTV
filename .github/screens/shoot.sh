@@ -197,6 +197,67 @@ shot bug-h-sand-letters 3
 key BACK BACK
 saver --es look glass --es home_panel matches,prayerrow,hourly
 
+# ---- 4.4 «صفوف تحت المفضلة»: nothing under the tray until ▼; ▼ again is the next row; ▲ ▲ back to the favourites. Then «نسخة احتياطية» from its settings row
+saver --es homelayout classic --es appsstyle frame --es home_panel matches,prayerrow,hourly --es homerows on
+start sa.urtv.home/.MainActivity
+shot home-rows-00-clean 10
+# docs/PERF.md D (the tray walk) before any row exists, then the same walk once they were built, then the reveal itself: gfxinfo of each (an
+# emulator's software GPU inflates every number, docs/PERF.md; read them against each other, never against a TV's)
+jank() { adb shell dumpsys gfxinfo sa.urtv.home | grep -E "Total frames rendered|Janky frames|90th|99th" > "$OUT/jank-$1.txt"; }
+walk() { for r in 1 2; do key DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_RIGHT DPAD_LEFT DPAD_LEFT DPAD_LEFT DPAD_LEFT; done; }
+adb shell dumpsys gfxinfo sa.urtv.home reset > /dev/null; walk; jank tray-before-rows
+adb shell dumpsys gfxinfo sa.urtv.home reset > /dev/null; key DPAD_DOWN DPAD_DOWN DPAD_UP DPAD_UP DPAD_UP; jank reveal
+adb shell dumpsys gfxinfo sa.urtv.home reset > /dev/null; walk; jank tray-after-rows
+start sa.urtv.home/.MainActivity
+sleep 6
+adb shell "uiautomator dump /sdcard/u.xml > /dev/null 2>&1; cat /sdcard/u.xml" 2> /dev/null | grep -o '<node[^>]*focused="true"[^>]*>' > "$OUT/home-rows-focus-before.txt"   # where ▼ starts from
+key DPAD_DOWN
+shot home-rows-01-first-row 2
+key DPAD_DOWN
+shot home-rows-02-next-row 1.5
+key DPAD_UP DPAD_UP   # the row above, then the favourites (with «كمّل المشاهدة» between: once more)
+shot home-rows-03-back-up 1.5
+adb logcat -d -s UrTVHome:I AndroidRuntime:E | grep -E "kind rows|AndroidRuntime|frozen" > "$OUT/home-rows.txt"
+adb shell "am start -W --activity-clear-task -n sa.urtv.screensaver/.SettingsActivity --es screen update --es hubAt update --es want 'نسخة احتياطية'" > /dev/null   # «حول والتحديث», on its row
+sleep 3
+python3 -c "import sys; sys.path.insert(0, '.github/screens'); import presses; w = presses.Walk(); sys.exit(0 if w.goto('نسخة احتياطية', 30) else 1)"
+key DPAD_CENTER
+shot backup-01-screen 3
+key DPAD_CENTER   # «احفظ نسخة على التلفزيون»
+shot backup-02-saved 3
+saver --es homerows off --es cardstyle dark1   # two changes since the copy: «راح يتغيّر» has something to say
+key DPAD_DOWN DPAD_DOWN DPAD_CENTER   # «رجّع نسخة من التلفزيون»
+shot backup-03-list 3
+key DPAD_CENTER   # the newest copy
+shot backup-04-what-changes 4
+key DPAD_CENTER   # the focus is on «إلغاء»: nothing is written
+shot backup-05-cancelled 2
+key BACK BACK
+saver --es homerows on --es cardstyle glass1
+
+# ---- 4.4 «الجديد في التحديث»: the one-time offer in the top bar (as after an update: dock.sh whatsnew again, then a fresh start of the home) and the
+# page from its settings row, in the dark look and the light one
+saver --es city Riyadh   # a city chosen, as on a TV that was set up: the bar's city question (which comes first) does not stand in front of the offer
+for mode in dark light; do
+  saver --es appearance $mode
+  [ "$mode" = light ] && adb shell settings put system font_scale 1.3   # the light pass at the largest text people use: nothing may be cut
+  adb shell "am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.WHATSNEW --es mode again" > /dev/null
+  adb shell am force-stop sa.urtv.home
+  start sa.urtv.home/.MainActivity
+  shot whatsnew-01-offer-$mode 10
+  adb shell "am start -W --activity-clear-task -n sa.urtv.screensaver/.SettingsActivity --es screen update --es hubAt update --es want 'الجديد في التحديث'" > /dev/null
+  sleep 3
+  python3 -c "import sys; sys.path.insert(0, '.github/screens'); import presses; w = presses.Walk(); sys.exit(0 if w.goto('الجديد في التحديث', 30) else 1)"
+  key DPAD_CENTER
+  shot whatsnew-02-page-$mode 3
+  key DPAD_DOWN DPAD_DOWN DPAD_DOWN DPAD_DOWN
+  shot whatsnew-03-page-end-$mode 1.5
+  key BACK BACK
+done
+adb shell "am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.WHATSNEW --es mode status" | tail -1 > "$OUT/whatsnew-status.txt"
+saver --es appearance dark
+adb shell settings put system font_scale 1.0
+
 adb logcat -d -s AndroidRuntime:E > "$OUT/crashes.txt"
 ls "$OUT"
 exit 0

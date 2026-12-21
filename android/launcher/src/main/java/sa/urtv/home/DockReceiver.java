@@ -263,6 +263,15 @@ public class DockReceiver extends BroadcastReceiver {
                 setResultData("debug: " + DebugFlags.describe(c) + " (the home starts over)");
                 return;
             }
+            case "sa.urtv.home.WHATSNEW": {   // 4.4 «الجديد في التحديث»: a tester asks for the offer once more (as after an update), or reads its state
+                String m = String.valueOf(i.getStringExtra("mode"));
+                android.content.SharedPreferences np = c.getSharedPreferences(MainActivity.NUDGE_PREFS, Context.MODE_PRIVATE);
+                if (m.equals("again")) np.edit().putInt(WhatsNewRule.KEY, -1).commit();
+                else if (!m.equals("status")) { setResultData("error: add --es mode again|status"); return; }
+                int seen = np.getInt(WhatsNewRule.KEY, 0);
+                setResultData("whatsnew: " + (seen < 0 ? "asked again: the home offers it at its next start" : seen == 0 ? "not decided yet" : "decided for build " + seen) + ", this build " + BuildConfig.VERSION_CODE);
+                return;
+            }
             case "sa.urtv.home.LITE_SIGNALS": {   // 4.4 beta 3: the tester puts the TV back exactly after forcing the notice
                 String m = String.valueOf(i.getStringExtra("mode"));
                 if (!m.equals("clear") && !m.equals("status")) { setResultData("error: add --es mode clear|status"); return; }

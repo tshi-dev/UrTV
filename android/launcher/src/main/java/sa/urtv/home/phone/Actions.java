@@ -100,4 +100,8 @@ public interface Actions {
 
     /** 4.4 beta 3, wireless debugging: the six digits from the phone page (only while the TV's factory page armed it): "pairing", else "not_armed", "busy", "bad_code" or "no_addon". */
     default Result adbPair(String code) { return Result.fail("not_armed"); }
+    /** 4.4 «نسخة احتياطية»: the TV's settings as a backup file: {its name, its text}, or null when they could not be read */
+    default String[] backup() { return null; }
+    /** 4.4: a backup file the phone sent (its text): checked, then shown on the TV for the person to confirm («on_tv»); nothing is written from here */
+    default Result restore(String text) { return Result.fail("failed"); }
 }

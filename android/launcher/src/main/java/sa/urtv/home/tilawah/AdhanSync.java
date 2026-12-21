@@ -36,8 +36,8 @@ public final class AdhanSync {
         if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) new Thread(set, "adhan-sync").start(); else set.run();
     }
 
-    /** The shell asks: whatever the settings say now, set the alarm for it. */
-    static void reschedule(Context c) {
+    /** The shell asks (and 4.4 «نسخة احتياطية» after a restore): whatever the settings say now, set the alarm for it. */
+    public static void reschedule(Context c) {
         AdhanScheduler.schedule(c, Place.get(c));
         DuaScheduler.schedule(c);
     }

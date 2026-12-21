@@ -37,6 +37,8 @@ final class ConfigSnapshot {
         for (String k : m.group(1).split(",")) if (k.equals(id)) return true;
         return false;
     }
+    /** 4.4 «صفوف تحت المفضلة»: on unless the screensaver's fragment says «&rows=0» (an older screensaver says nothing: on) */
+    boolean rowsOn() { return fragment == null || !java.util.regex.Pattern.compile("(?:^|&)rows=0(?:&|$)").matcher(fragment).find(); }
     /** 4.4 «ابدأ بـ» was answered on this TV: the fragment says «&ask=1» until it is (an older screensaver says nothing: no welcome then) */
     boolean startSeen() { return fragment == null || !java.util.regex.Pattern.compile("(?:^|&)ask=1(?:&|$)").matcher(fragment).find(); }
     /** 4.4 beta 2 «تبديل الشكل بلا وميض» (the screensaver's switch, off by default; an older screensaver says nothing: off) */
