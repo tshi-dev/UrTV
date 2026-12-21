@@ -45,6 +45,13 @@ public static void main(String[] a) {
   o("the strip starts 32 under the digits and ends 28 over the apps row (growth 8 included), at 1080p and at 720p", fits);
   int[] r1080 = CardBox.row(1920, 1080, 2f, -1, 542), r720 = CardBox.row(1280, 720, 1.331f, -1, ScenePlan.fixedBox(1280, 720, false, true)[3]);
   o("on the tray's own sides (SIDE 122), 208 high and 298 from the bottom at 1080p, 139 high and 199 at 720p", exact && r1080[1] == 208 && r1080[2] == 298 && r720[1] == 139 && r720[2] == 199 && r1080[0] == 1920 - 244);
+  boolean clear = true;
+  for (int[] sc : screens) {
+    int tray = FavBar.rowH(FavBar.TILES, sc[1], 5);
+    int[] t = CardBox.row(sc[0], sc[1], sc[2] / 1000f, -1, ScenePlan.fixedBox(sc[0], sc[1], false, true)[3], tray);
+    clear &= sc[1] - t[2] <= sc[1] - FavBar.px(FavBar.REST_BOTTOM, sc[1]) - tray - FavBar.px(28, sc[1]) && t[1] > 0;
+  }
+  o("over the tiles' tray too (taller than the icons' row): the strip ends above it, never under it", clear);
   o("«الساعة: عادية»: never the glass clock, with or without cards", !GlassClockRule.glass("plain", false, true) && !GlassClockRule.glass("plain", true, true) && !GlassClockRule.glass(null, false, false));
 } }"""
 with tempfile.TemporaryDirectory() as tmp:
@@ -56,5 +63,5 @@ with tempfile.TemporaryDirectory() as tmp:
         for line in out.splitlines():
             n, res = line.rsplit("\t", 1)
             check(n, res == "ok")
-        check("every case ran", len(out.splitlines()) == 7, len(out.splitlines()))
+        check("every case ran", len(out.splitlines()) == 8, len(out.splitlines()))
 sys.exit(1 if failed else 0)
