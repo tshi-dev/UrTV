@@ -70,10 +70,11 @@ check("R-564: a stock home that is on answers the key itself: it reads the enabl
       "return SettingsKey.stockHomeOn(pkgs, c.getPackageName());" in main and "catch (RuntimeException e) {\n            return true;" in main[main.find("private static boolean stockHomeOn(Context c)"):][:700])
 check("R-564: seen (answered, «لاحقاً», or 4 s on screen) writes the Settings-key flag, not the overlay's",
       "if (forKey) e.putInt(OverlayOfferRule.KEY_KEY, OverlayOfferRule.KEY_VERSION).apply();" in main and "final boolean forKey = overlayForKey;" in main)
+# 4.4: the same offer now names every button the add-on is needed for (YouTube, Netflix, Settings), not the Settings key alone
 check("R-564: the bar's words, the offer screen's lead, and their English",
-      'overlayForKey ? S.t("زر الإعدادات في الريموت داخل التطبيقات (مثل يوتيوب) يحتاج «إضافات تلفزيونك»")' in main
-      and '"settingskey".equals(what) ? S.t("«زر الإعدادات داخل التطبيقات»")' in read(HOME / "ExtrasActivity.java")
-      and "زر الإعدادات في الريموت داخل التطبيقات (مثل يوتيوب) يحتاج «إضافات تلفزيونك»\t" in read(ROOT / "i18n/en/home.tsv"))
+      'overlayForKey ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج «إضافات تلفزيونك»")' in main
+      and '"settingskey".equals(what) ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات)")' in read(HOME / "ExtrasActivity.java")
+      and "أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج «إضافات تلفزيونك»\t" in read(ROOT / "i18n/en/home.tsv"))
 cl = read(ROOT / "CHANGELOG.md")
 sec = cl[cl.index("## 4.4"):cl.index("## 4.3.5")]
 check("the 4.4 changelog says whoever used «فوق تطبيق آخر» must turn «إضافات تلفزيونك» on again, and where, in Arabic then English",

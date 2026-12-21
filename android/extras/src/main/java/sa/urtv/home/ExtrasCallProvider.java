@@ -26,6 +26,7 @@ public class ExtrasCallProvider extends ContentProvider {
             case ExtrasWords.STATUS:
                 out.putBoolean(ExtrasWords.ON, ExtrasA11yService.enabled());
                 out.putBoolean(ExtrasWords.WATCH, ExtrasA11yService.watchOn(getContext()));
+                out.putBoolean(ExtrasWords.KEYS_OVER, ExtrasA11yService.keysOver(getContext()));   // 4.4 «علّم زر»: a taught button works over other apps here
                 out.putBoolean(ExtrasWords.CAN_DRAW, ExtrasNotice.canDraw(getContext()));   // 4.4: the TV lets this app draw over apps (no service needed for that)
                 break;
             case ExtrasWords.NOTICE:   // 4.4 «فوق تطبيق آخر»: the corner notice over the app in front
@@ -88,6 +89,10 @@ public class ExtrasCallProvider extends ContentProvider {
             case ExtrasWords.PAIR_FORGET: sa.urtv.home.pair.PairHost.forget(getContext()); break;
             case ExtrasWords.KEY_APPS:   // «أزرار الريموت»: the home's choices changed
                 ExtrasA11yService.keyApps(getContext(), arg);
+                ExtrasA11yService.keyExtras(getContext(), extras);   // 4.4: the taught buttons and the locked apps (an older home sends none)
+                break;
+            case ExtrasWords.TEACH:   // 4.4 «علّم زر»: the next press goes to the home, for a few seconds
+                out.putString(ExtrasWords.RESULT, ExtrasA11yService.teach(getContext(), "on".equals(arg)) ? ExtrasWords.TEACH_ON : ExtrasWords.TEACH_NOT);
                 break;
             default:
                 break;

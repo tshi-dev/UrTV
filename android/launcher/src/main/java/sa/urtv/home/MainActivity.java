@@ -293,6 +293,7 @@ public class MainActivity extends Activity {
             phoneRequested(getIntent());   // the phone remote's «افتح»
             settingsKeyRequested(getIntent());   // the Settings key outside the home, when the TV's settings need the PIN
             keyAppRequested(getIntent());   // «أزرار الريموت» over another app, when the button's app needs the PIN
+            keyTargetRequested(getIntent());   // 4.4: a taught button that opens one of our screens
         }
         wantEdit = getIntent() != null && getIntent().getBooleanExtra(EXTRA_EDIT, false);   // the settings' «تعديل المفضلة»
         if (b == null) appsRequested(getIntent());   // the settings' «ترتيب كل التطبيقات» (not again after a restore)
@@ -855,6 +856,7 @@ public class MainActivity extends Activity {
         phoneRequested(intent);   // the phone remote opened an app that asks for the PIN, or one of the pills
         settingsKeyRequested(intent);   // the Settings key outside the home, when the TV's settings need the PIN
         keyAppRequested(intent);   // «أزرار الريموت» over another app, when the button's app needs the PIN
+        keyTargetRequested(intent);   // 4.4: a taught button that opens one of our screens
         // Home pressed while already home: jump back to the first dock app.
         if (inputsPopup != null) inputsPopup.dismiss();
         if (control != null) { control.dismiss(); control.forgetLast(); }
@@ -1326,6 +1328,15 @@ public class MainActivity extends Activity {
                     handler.post(() -> launchGuarded(ParentalPolicy.PILL_LISTEN, new Intent(this, sa.urtv.home.tilawah.AudioActivity.class)
                         .putExtra(sa.urtv.home.tilawah.AudioActivity.EXTRA_USE, "own"), S.t("أذاني من ملف")));
                 break;
+            case "teach": {   // 4.4 the settings' «علّم زر جديد» and the taught buttons' rows (key = "CODE:SCAN"), behind «قفل الإعدادات»; never in kids mode
+                final Intent teach = new Intent(this, TeachKeyActivity.class).putExtra(TeachKeyActivity.EXTRA_KEY, i.getStringExtra("key"));
+                i.removeExtra("key");
+                if (!Parental.state(this).kids) handler.post(() -> launchGuarded(ParentalPolicy.OUR_SETTINGS, teach, "أزرار الريموت"));
+                break;
+            }
+            case "extras":   // 4.4 the settings' «إضافات تلفزيونك» under «أزرار الريموت»: the add-on's own screen, behind the same lock as the home's hint
+                if (!Parental.state(this).kids) handler.post(() -> launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, Extras.intent(this, "settingskey"), "إضافات تلفزيونك"));
+                break;
             case "listen":   // the settings' «تلاوة وأذان» ← «افتح تلاوة وأذان»: the same as the button
                 if (getResources().getBoolean(R.bool.show_listening))
                     handler.post(() -> launchGuarded(ParentalPolicy.PILL_LISTEN, new Intent(this, sa.urtv.home.tilawah.MainActivity.class), "تلاوة وأذان"));
@@ -1377,14 +1388,42 @@ public class MainActivity extends Activity {
 
     /**
      * «أزرار الريموت» over another app: the add-on found the button's app behind the family PIN and opened the home with it; asked here, as for its tile,
-     * then opened. Only an app the owner gave one of this remote's buttons (an intent with any other package does nothing).
+     * then opened. Only an app one of this remote's buttons opens (given, taught, or its own), or a locked one that came to the front past us (PinWatch); an
+     * intent with any other package does nothing.
      */
     private void keyAppRequested(Intent i) {
         final String pkg = i == null ? null : i.getStringExtra(ExtrasWords.EXTRA_KEY_APP);
         if (pkg == null) return;
         i.removeExtra(ExtrasWords.EXTRA_KEY_APP);
-        if (!KeyApps.chosen(pkg) || !Dock.keyApps(this).containsValue(pkg) || !ParentalPolicy.visible(Parental.state(this), pkg)) return;
+        if (!KeyApps.chosen(pkg) || !keyAppKnown(pkg) || !ParentalPolicy.visible(Parental.state(this), pkg)) return;
         handler.post(() -> guarded(ParentalPolicy.REMOTE_APP, pkg, labelOf(pkg), () -> openPackage(pkg)));
+    }
+
+    private boolean keyAppKnown(String pkg) {
+        if (Dock.keyApps(this).containsValue(pkg) || ParentalPolicy.lockedApps(Parental.state(this)).contains(pkg)) return true;
+        for (TaughtKeys.Key k : Dock.taught(this)) if (pkg.equals(k.target)) return true;
+        return Arrays.asList(RemoteKeys.PACKAGES).contains(pkg);
+    }
+
+    /** 4.4 «علّم زر»: a taught button over another app that opens one of our screens; only a target some taught button has */
+    private void keyTargetRequested(Intent i) {
+        final String t = i == null ? null : i.getStringExtra(ExtrasWords.EXTRA_KEY_TARGET);
+        if (t == null) return;
+        i.removeExtra(ExtrasWords.EXTRA_KEY_TARGET);
+        for (TaughtKeys.Key k : Dock.taught(this)) if (k.target.equals(t)) { handler.post(() -> openTaught(t)); return; }
+    }
+
+    /** what a taught button opens, behind the same locks as its tile or its pill; kids mode: its apps only, as on the home */
+    private void openTaught(String t) {
+        boolean kids = Parental.state(this).kids;
+        switch (t) {
+            case TaughtKeys.NONE: case TaughtKeys.HOME: return;   // on our home already
+            case TaughtKeys.SETTINGS: if (!kids) launchGuarded(ParentalPolicy.REMOTE_SETTINGS, Extras.tvSettingsIntent(this), "إعدادات التلفزيون"); return;
+            case TaughtKeys.CENTER: if (!kids && control != null && centerPill != null) guarded(ParentalPolicy.PILL_CENTER, null, ControlText.NAME, () -> control.open(centerPill)); return;
+            case TaughtKeys.INPUTS: if (!kids && inputsAnchor() != null) showInputs(inputsAnchor(), ParentalPolicy.PILL_INPUTS); return;
+            default:
+                if (isInstalled(t) && ParentalPolicy.visible(Parental.state(this), t)) guarded(ParentalPolicy.REMOTE_APP, t, labelOf(t), () -> openPackage(t));
+        }
     }
 
     private void settingsKeyRequested(Intent i) {
@@ -2976,6 +3015,9 @@ public class MainActivity extends Activity {
         }, "overlay-offer").start();
     }
 
+    /** our home became the person's while this process ran (the setup turned the stock home off): the offer's conditions are looked at again, once */
+    static void offerAgain() { overlayChecked = false; }
+
     /** R-564: a stock home of the TV is on: it answers the Settings key itself (SettingsKey passes it), so the add-on is not needed for it; unsure reads as «on» */
     private static boolean stockHomeOn(Context c) {
         try {
@@ -3055,7 +3097,7 @@ public class MainActivity extends Activity {
         else if (askStock) nudgeAsk.setText(S.t("تلفزيونك ما فتح بعد آخر تشغيلين للتلفزيون"));
         else if (askResume) nudgeAsk.setText(sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("توقفت الإذاعة فجأة") : S.t("توقفت التلاوة فجأة"));
         else if (askDoctor) nudgeAsk.setText(doctorCodeShown ? S.t("افتح Downloader واكتب الرمز") + " " + doctorOn.code : S.t("ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني"));
-        else if (askUpdate) nudgeAsk.setText(card.line); else if (askExtras) nudgeAsk.setText(S.tv(ExtrasActivity.STUCK_FIX)); else if (askOverlay) nudgeAsk.setText(overlayForKey ? S.t("زر الإعدادات في الريموت داخل التطبيقات (مثل يوتيوب) يحتاج «إضافات تلفزيونك»") : S.t("«فوق تطبيق آخر» صار في «إضافات تلفزيونك»: شغّلها ليبقى التنبيه فوق التطبيق")); else if (askCity) nudgeAsk.setText(S.tv(CITY_ASK));
+        else if (askUpdate) nudgeAsk.setText(card.line); else if (askExtras) nudgeAsk.setText(S.tv(ExtrasActivity.STUCK_FIX)); else if (askOverlay) nudgeAsk.setText(overlayForKey ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج «إضافات تلفزيونك»") : S.t("«فوق تطبيق آخر» صار في «إضافات تلفزيونك»: شغّلها ليبقى التنبيه فوق التطبيق")); else if (askCity) nudgeAsk.setText(S.tv(CITY_ASK));
         nudgeAsk.setVisibility(askStock || askUpdate || askExtras || askOverlay || askResume || askCity || askDoctor || notice != null ? View.VISIBLE : View.GONE);
         nudgeCard.setVisibility(noticeFixed ? View.GONE : View.VISIBLE);
         nudgeLater.setVisibility(notice != null ? View.GONE : View.VISIBLE);
@@ -5729,6 +5771,26 @@ public class MainActivity extends Activity {
         if (a != null && a.resumed && !a.isDestroyed()) a.dispatchKeyEvent(e);
     }
 
+    /** `dock.sh key learn`: the teach screen over this home, behind «قفل الإعدادات» as from the settings; false: this home is not in front, or kids mode is on */
+    static boolean openTeach() {
+        final MainActivity a = front.get();
+        if (a == null || !a.resumed || a.isDestroyed() || Parental.state(a).kids) return false;
+        a.handler.post(() -> a.launchGuarded(ParentalPolicy.OUR_SETTINGS, new Intent(a, TeachKeyActivity.class), "أزرار الريموت"));
+        return true;
+    }
+
+    /** 4.4 «علّم زر»: the add-on saw a taught button while this home is in front: one press on our own key path. False: another screen of ours is in front. */
+    static boolean pressFromService(int code, int scan) {
+        final MainActivity a = front.get();
+        if (a == null || !a.resumed || a.isDestroyed()) return false;
+        final long t = SystemClock.uptimeMillis();
+        a.handler.post(() -> {
+            keyFromService(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0, 0, -1, scan));
+            keyFromService(new KeyEvent(t, t, KeyEvent.ACTION_UP, code, 0, 0, -1, scan));
+        });
+        return true;
+    }
+
     /**
      * 4.4 beta 4 (the tester: `wm size 1280x720` at runtime left the home with only the clock and the weather; the app row and the card were laid out in
      * the old size, off the new screen): the home declares configChanges for the screen's size and density, so Android does not make it again; the
@@ -5775,6 +5837,18 @@ public class MainActivity extends Activity {
             }
             if (k != KeyApps.PASS) return true;
         }
+        // 4.4 «علّم زر»: a button the person taught, before the shortcut keys' own answers. One whose app is gone does what it did before
+        TaughtKeys.Key taught = e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && KeyButton.refusal(e) == TaughtKeys.OK
+                ? TaughtKeys.find(Dock.taught(this), e.getKeyCode(), e.getScanCode()) : null;
+        if (taught != null && TaughtKeys.isApp(taught.target) && !isInstalled(taught.target)) taught = null;
+        int tk = taughtPress.decide(taught != null, e.getKeyCode(), e.getScanCode(), e.getAction(), e.getRepeatCount(), e.getEventTime(), KeyButton.burstMs());
+        if (tk == TaughtKeys.ACT) {
+            if (edit != null) leaveEdit();
+            if (appsEdit != null) leaveAppsEdit();
+            android.util.Log.i("UrTVKeys", "taught key=" + e.getKeyCode() + " scan=" + e.getScanCode());   // codes only
+            openTaught(taught.target);
+        }
+        if (tk != TaughtKeys.PASS) return true;
         RemoteKeys.Decision key = remoteKeys.decide(e.getKeyCode(), e.getScanCode(), e.getAction(), e.getRepeatCount(), e.getEventTime() - e.getDownTime(),
                 RemoteKeys.opensApp(e.getKeyCode()) ? remoteInstalled() : Collections.<String>emptySet());
         if (key.kind == RemoteKeys.PASS && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && RemoteKeys.unmapped(e.getKeyCode()))
@@ -5881,6 +5955,7 @@ public class MainActivity extends Activity {
 
     private final RemoteKeys remoteKeys = new RemoteKeys();
     private final KeyApps.Outside homeButtons = new KeyApps.Outside();
+    private final TaughtKeys.Press taughtPress = new TaughtKeys.Press();
 
     /** The apps a shortcut key opens that are installed, and that kids mode shows (one it hides counts as not there: the key then does nothing). */
     private Set<String> remoteInstalled() {

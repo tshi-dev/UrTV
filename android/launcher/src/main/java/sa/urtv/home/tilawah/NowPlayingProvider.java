@@ -129,6 +129,13 @@ public class NowPlayingProvider extends ContentProvider {
             if (on != null) b.putBoolean("on", on);
             return b;
         }
+        // 4.4 «علّم زر» in the screensaver's settings (same key only): the taught buttons' rows, "CODE:SCAN<tab>name<tab>what it opens" a line; "" for none
+        if ("taught_keys".equals(method) && getContext() != null
+                && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
+            Bundle b = new Bundle();
+            b.putString("rows", sa.urtv.home.TeachKeyActivity.rows(getContext()));
+            return b;
+        }
         // 4.4 beta 3 «الوضع الخفيف» in the screensaver's settings (same key only): the row's line when this TV's own signs turned it on, "" otherwise
         if ("lite_line".equals(method) && getContext() != null
                 && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {

@@ -145,6 +145,10 @@ public class ParentalActivity extends Activity {
             list.addView(row(pillName(pill), null, toggle(s.locked.contains(pill), S.t("مقفل"), S.t("مفتوح"), on -> Parental.setLocked(this, pill, on))), rowParams());
         }
         list.addView(header(S.t("التطبيقات")));
+        // 4.4 (PinWatch): the TV can open an app past our home (a remote button, its inputs panel); only the add-on sees that, so the page says it needs it
+        list.addView(text(S.t("أزرار الريموت ولوحة المصادر ممكن تفتح التطبيق المقفل بدون رمز. «إضافات تلفزيونك» تخلّيها تطلب الرمز."), 12, "Regular", DIM), right(dp(8)));
+        if (!Extras.enabled())
+            list.addView(row(S.t("إضافات تلفزيونك"), null, button(Extras.installed(this) ? S.t("شغّل الإضافة") : S.t("ثبّت الإضافة"), v -> startActivity(Extras.intent(this, "pin")))), rowParams());
         appsRow = rows.size();
         for (Map.Entry<String, String> e : apps.entrySet()) {
             String pkg = e.getKey();

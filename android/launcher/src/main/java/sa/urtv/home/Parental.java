@@ -63,7 +63,7 @@ final class Parental {
 
     // ---------------------------------------------------------------- what the owner set
 
-    static void setLocked(Context c, String target, boolean on) { toggle(c, "locked", target, on); }
+    static void setLocked(Context c, String target, boolean on) { toggle(c, "locked", target, on); Dock.tellExtras(c); }   // 4.4: the add-on's PIN watch follows the locks
 
     static void setAllowed(Context c, String pkg, boolean on) {
         toggle(c, "allowed", pkg, on);
@@ -90,6 +90,7 @@ final class Parental {
         if (!PinCrypto.valid(pin)) return "error: a PIN is exactly 4 digits";
         pin(c).set(pin);
         SESSION.clear();
+        Dock.tellExtras(c);
         return status(c);
     }
 
@@ -98,6 +99,7 @@ final class Parental {
         pin(c).clear();
         prefs(c).edit().putBoolean("kids", false).commit();
         SESSION.clear();
+        Dock.tellExtras(c);   // no PIN: the add-on watches nothing
         changed(c);
         return status(c);
     }
@@ -112,6 +114,7 @@ final class Parental {
         Portfolio.wipe(c);
         HomeSnapshot.clear(c);   // the home's last picture may show what was wiped
         SESSION.clear();
+        Dock.tellExtras(c);
         changed(c);
         return status(c);
     }
@@ -222,6 +225,7 @@ final class Parental {
                     }
                     WORK.execute(() -> {
                         pin(a).set(first);
+                        Dock.tellExtras(a);
                         a.runOnUiThread(() -> {
                             if (a.isFinishing() || a.isDestroyed()) return;
                             SESSION.clear();

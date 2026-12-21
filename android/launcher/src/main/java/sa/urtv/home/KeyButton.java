@@ -17,8 +17,7 @@ final class KeyButton {
 
     /** the button's id (RemoteButtons.idOf), or null: any other key, a gamepad's, or another remote's on onn and the Chromecast */
     static String of(KeyEvent e) {
-        int src = e.getSource();
-        boolean pad = (src & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD || (src & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
+        boolean pad = gamepad(e);
         int vendor = -1, product = -1;
         if (TV == RemoteButtons.ONN || TV == RemoteButtons.SABRINA) {
             InputDevice d = InputDevice.getDevice(e.getDeviceId());
@@ -26,6 +25,30 @@ final class KeyButton {
         }
         return RemoteButtons.idOf(TV, e.getKeyCode(), e.getScanCode(), pad, vendor, product);
     }
+
+    /** a controller's key, never a remote's */
+    static boolean gamepad(KeyEvent e) {
+        int src = e.getSource();
+        return (src & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD || (src & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
+    }
+
+    /** 4.4 «علّم زر»: a button this remote's table has already (it has a row of its own in the settings): by its numbers alone, as the add-on hands them */
+    static boolean known(int code, int scan) {
+        return RemoteButtons.idOf(TV, code, scan, false, TV == RemoteButtons.ONN ? 0x0957 : 0x18d1, TV == RemoteButtons.ONN ? 0x0031 : 0x9450) != null;
+    }
+
+    /** 4.4 «علّم زر»: why this key cannot be taught (TaughtKeys.OK: it can) */
+    static int refusal(KeyEvent e) {
+        return TaughtKeys.refusal(e.getKeyCode(), e.getScanCode(), gamepad(e), RemoteButtons.homeKey(e.getKeyCode(), Build.MANUFACTURER, Build.BRAND));
+    }
+
+    private static final boolean XIAOMI = TaughtKeys.xiaomi(Build.MANUFACTURER, Build.BRAND);
+
+    /** the add-on may listen for taught buttons on this TV (TaughtKeys.filterAllowed) */
+    static boolean taughtAllowed() { return TaughtKeys.filterAllowed(Build.VERSION.SDK_INT, filterSafe(), XIAOMI); }
+
+    /** 4.4: a remote nobody has read (RemoteButtons.NONE), not a Xiaomi: Android's own numbers for YouTube and Netflix (KeyApps.referenceOwn) */
+    static boolean referenceTv() { return TV == RemoteButtons.NONE && !XIAOMI && Build.VERSION.SDK_INT >= SettingsKey.MIN_FILTER_SDK; }
 
     /** Xiaomi's burst window (one press arrives as 5 to 8), 0 elsewhere */
     static long burstMs() { return TV == RemoteButtons.XIAOMI ? RemoteButtons.XIAOMI_BURST_MS : 0; }

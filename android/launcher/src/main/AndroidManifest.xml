@@ -344,6 +344,15 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <!-- 4.4 «علّم زر»: one press of any button of the remote, then what it opens; the home opens it (behind «قفل الإعدادات»), never another app -->
+        <activity
+            android:name=".TeachKeyActivity"
+            android:exported="false"
+            android:label="علّم زر"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- «حماية العائلة (DNS)»: Private DNS to AdGuard Family, opened from the screensaver's settings -->
         <activity
             android:name=".FamilyDnsActivity"

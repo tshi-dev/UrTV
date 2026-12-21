@@ -40,6 +40,7 @@ import java.util.Map;
  *   am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.HOME_KEY --es mode on|off|status   4.4 R3 (on by default on a Google TV): the add-on catches
  *      the remote's Home key itself and opens our home (docs/HOMEDOCTOR.md); answers "home-key: on|off"
  *   am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.BACK_SAVER --es mode on|off|status   «الرجوع يفتح شاشة التوقف» (off by default)
+ *   am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.KEY_TEACH --es op list|learn|forget [--es key CODE:SCAN] [--es app PKG|@settings|@center|@inputs|@home|@none]   4.4 «علّم زر»
  *   am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.KEY_APP [--es key youtube|netflix|prime --es app PKG|default]   «أزرار الريموت»:
  *      the app a remote key opens (on our home and, with the typing service on, over other apps); answers "key-apps: youtube=…, netflix=…, prime=…"
  *   am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.SLEEP_TV [--ei minutes 30 | 0 = cancel]   «مؤقت النوم» for the whole TV
@@ -147,6 +148,35 @@ public class DockReceiver extends BroadcastReceiver {
                     String v = Dock.keyApp(c, x.id);
                     b.append(' ').append(x.id).append('=').append(v.isEmpty() ? "default" : v).append(x == all.get(all.size() - 1) ? "" : ",");
                 }
+                setResultData(b.toString());
+                return;
+            }
+            case "sa.urtv.home.KEY_TEACH": {   // 4.4 «علّم زر»: --es op list | learn [--es key CODE:SCAN --es app PKG|@settings|@center|@inputs|@home|@none] | forget --es key CODE:SCAN|all
+                String op = String.valueOf(i.getStringExtra("op")), k = i.getStringExtra("key"), a = i.getStringExtra("app");
+                int[] id = TaughtKeys.ids(k);
+                java.util.List<TaughtKeys.Key> keys = Dock.taught(c);
+                if (op.equals("learn") && k == null) {   // the TV's own screen; only over our home (Android lets no app in the background open one)
+                    setResultData(MainActivity.openTeach() ? "taught-keys: the TV waits 10 seconds: press the button on the remote, then choose on the TV what it opens"
+                        : "error: UrTV's home is not in front, or kids mode is on (press Home on the TV, then again)");
+                    return;
+                }
+                if (op.equals("learn")) {
+                    if (id == null) { setResultData("error: the button is CODE:SCAN, two numbers (adb logcat -s UrTVKeys prints them at a press)"); return; }
+                    if (TaughtKeys.refusal(id[0], id[1], false, RemoteButtons.homeKey(id[0], android.os.Build.MANUFACTURER, android.os.Build.BRAND)) != TaughtKeys.OK) { setResultData("error: this button is never taught (Home, Back, OK, arrows, volume, mute, power, digits, menu, voice)"); return; }
+                    if (KeyButton.known(id[0], id[1])) { setResultData("error: this remote's table has this button already (optimize/dock.sh key)"); return; }
+                    if (!TaughtKeys.validTarget(a)) { setResultData("error: it opens a package name, @settings, @center, @inputs, @home or @none"); return; }
+                    if (TaughtKeys.isApp(a) && !Dock.installed(c, a)) { setResultData("error: " + a + " is not installed"); return; }
+                    keys = TaughtKeys.with(keys, id[0], id[1], a);
+                    if (keys == null) { setResultData("error: " + TaughtKeys.MAX + " buttons are taught already, the most there can be (optimize/dock.sh key forget CODE:SCAN)"); return; }
+                    Dock.setTaught(c, keys);
+                } else if (op.equals("forget")) {
+                    if (!"all".equals(k) && (id == null || TaughtKeys.find(keys, id[0], id[1]) == null)) { setResultData("error: no such taught button (optimize/dock.sh key list)"); return; }
+                    keys = "all".equals(k) ? new java.util.ArrayList<>() : TaughtKeys.without(keys, id[0], id[1]);
+                    Dock.setTaught(c, keys);
+                } else if (!op.equals("list")) { setResultData("error: --es op is list, learn or forget"); return; }
+                StringBuilder b = new StringBuilder("taught-keys:");
+                if (keys.isEmpty()) b.append(" none");
+                for (TaughtKeys.Key x : keys) b.append(' ').append(x.id()).append('=').append(x.target).append(x == keys.get(keys.size() - 1) ? "" : ",");
                 setResultData(b.toString());
                 return;
             }

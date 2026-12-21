@@ -47,6 +47,15 @@ public class ExtrasBridge extends ContentProvider {
             }
             case ExtrasWords.KEY_APPS:   // «أزرار الريموت»: the add-on starts and asks the owner's choices
                 out.putString(ExtrasWords.RESULT, Dock.keyAppsLine(c));
+                Dock.keyExtras(c, out);   // 4.4: the taught buttons and the locked apps, beside the line
+                break;
+            case ExtrasWords.TAUGHT_KEY:   // 4.4 «علّم زر»: the button just pressed, while the teach screen waits for it (nothing otherwise)
+                if (extras != null) TeachKeyActivity.pressed(extras.getInt(ExtrasWords.CODE), extras.getInt(ExtrasWords.SCAN));
+                break;
+            case ExtrasWords.TAUGHT_PRESS:   // a taught button (or Android's own YouTube and Netflix numbers) while our home is in front: our own key path (the adhan and a reminder first)
+                out.putBoolean(ExtrasWords.RESULT, extras != null
+                    && (KeyApps.reference(extras.getInt(ExtrasWords.CODE)) || TaughtKeys.find(Dock.taught(c), extras.getInt(ExtrasWords.CODE), extras.getInt(ExtrasWords.SCAN)) != null)
+                    && MainActivity.pressFromService(extras.getInt(ExtrasWords.CODE), extras.getInt(ExtrasWords.SCAN)));
                 break;
             case ExtrasWords.KEY_APP_CHECK: {   // a button over another app opens this one: kids mode hides it, or the family PIN keeps it (as its tile)
                 String pkg = arg;

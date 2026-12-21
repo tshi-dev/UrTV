@@ -38,6 +38,8 @@ import java.util.Set;
  * - «أزرار الريموت» over other apps (KeyApps, RemoteButtons; GitHub #59): only while some button of this remote was given an app, and never on TCL's
  *   Android 11 (any key filter doubles its volume steps there); a chosen button's press opens its app (the family lock as its tile, the home asks), its
  *   repeats and release are eaten; every other key, and a button on its default, goes back at once, untouched;
+ * - 4.4 «علّم زر» (TaughtKeys): a button the person taught opens what they chose; the next press while one is being taught (a few seconds, the home asked);
+ * - 4.4 the family PIN over any way in (PinWatch): only with a PIN set and an app locked, a locked app that comes to the front brings our home to ask it;
  * - the Home button on a Google TV (HomeWatch): of the window that comes to the front it reads its package and class only, to bring our home back when
  *   the stock home's HOME screen comes up while our home is the chosen one.
  *
@@ -64,6 +66,15 @@ public class ExtrasA11yService extends AccessibilityService {
     private final KeyApps.Outside keyApps = new KeyApps.Outside();
     /** «أزرار الريموت»: the owner's choices (the home tells us when they change, and we ask it when we start); kept so a restart needs no home */
     private volatile java.util.Map<String, String> keyChoices = new java.util.HashMap<>();
+    /** 4.4 «علّم زر»: the buttons the person taught, one press of them, and until when the next press is the one being taught (0: none is) */
+    private volatile List<TaughtKeys.Key> taught = new ArrayList<>();
+    private final TaughtKeys.Press taughtPress = new TaughtKeys.Press();
+    private volatile long teachUntil;
+    /** the button just taught: its repeats and release are kept too */
+    private int teachCode = -1, teachScan = -1;
+    static final long TEACH_MS = 12_000;
+    /** 4.4: the family PIN for a locked app however it came to the front; on the main thread only */
+    private final PinWatch pinWatch = new PinWatch();
     /** 4.4: the stock homes' packages (only their windows are looked at further) */
     private Set<String> stockPackages = new HashSet<>();
 
@@ -106,14 +117,36 @@ public class ExtrasA11yService extends AccessibilityService {
         stockHomes = stockHomeActivities(this);
         keyChoices = KeyApps.parse(getSharedPreferences("extras", MODE_PRIVATE).getString(ExtrasWords.KEY_APPS, ""));
         stockPackages = HomeWatch.packages(stockHomes);
+        keepExtras();
         watchLog(watchOn(this) ? (wanted(this) ? 1 : 2) : 3);
         watchLog(stockHomes.isEmpty() ? 4 : 5);
         filterKeys();
+        askChoices();
+    }
+
+    private void askChoices() {
         new Thread(() -> {   // the home's choices now (it may have changed them while we were off); quiet when it does not answer
             Bundle b = askHome(this, ExtrasWords.KEY_APPS, null, null);
             String line = b == null ? null : b.getString(ExtrasWords.RESULT);
-            if (line != null) keyApps(this, line);
+            if (line != null) { keyApps(this, line); keyExtras(this, b); }
         }, "extras-key-apps").start();
+    }
+
+    /** 4.4: the taught buttons and the locked apps, as the home sends them beside the choices; a home that does not know them sends none, and both are off */
+    static void keyExtras(Context c, Bundle b) {
+        String t = b == null ? null : b.getString(ExtrasWords.TAUGHT), l = b == null ? null : b.getString(ExtrasWords.LOCKS);
+        c.getSharedPreferences("extras", MODE_PRIVATE).edit().putString(ExtrasWords.TAUGHT, TaughtKeys.line(TaughtKeys.parse(t))).putString(ExtrasWords.LOCKS, l == null ? "" : l).apply();
+        ExtrasA11yService s = running;
+        if (s != null) s.main.post(() -> { s.keepExtras(); s.filterKeys(); });
+    }
+
+    /** the kept ones, on the main thread */
+    private void keepExtras() {
+        SharedPreferences sp = getSharedPreferences("extras", MODE_PRIVATE);
+        taught = TaughtKeys.parse(sp.getString(ExtrasWords.TAUGHT, ""));
+        List<String> locks = new ArrayList<>();
+        for (String p : sp.getString(ExtrasWords.LOCKS, "").split(",")) if (KeyApps.chosen(p)) locks.add(p);
+        pinWatch.locked(locks, locks.isEmpty() ? null : packageOf(this, SettingsKey.TV_SETTINGS_ACTIONS[0]));
     }
 
     /** «أزرار الريموت»: the home's choices ("youtube=PKG,netflix=,…"), kept and applied (the filter on or off) */
@@ -162,7 +195,7 @@ public class ExtrasA11yService extends AccessibilityService {
 
     /** after our home's install: the windows of the install have come and gone */
     static final long REARM_MS = 1_500;
-    private final Runnable rearm = () -> { filterKeys(); refreshRole(); };
+    private final Runnable rearm = () -> { filterKeys(); refreshRole(); askChoices(); };   // the new home may know more than the one before it (the taught buttons, the locks)
 
     /** beta 2: our home's answer to «do you hold the HOME role» (ExtrasWords.ROLE_*), asked off the main thread; null until it answered */
     private volatile String roleAnswer;
@@ -216,6 +249,10 @@ public class ExtrasA11yService extends AccessibilityService {
             return;
         }
         boolean front = pkg.equals(HOME_PKG);
+        if (pinWatch.on() && !pkg.equals(getPackageName())) {   // 4.4: no PIN or no locked app: nothing here
+            if (front) pinWatch.home();
+            else if (pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);
+        }
         if (front != homeFront) {
             homeFront = front;
             if (!front) keyApps.leftHome(android.os.SystemClock.uptimeMillis(), KeyButton.burstMs());   // Xiaomi: the rest of the press our home answered
@@ -239,6 +276,34 @@ public class ExtrasA11yService extends AccessibilityService {
             broughtAt = System.currentTimeMillis();
             broughtAgain = false;
             pressedOver = before != null && !before.equals(HOME_PKG) ? before : null;
+        }
+    }
+
+    /** 4.4: a locked app is in front: the home says (on a thread) whether its PIN was just given; if not, the home comes and asks it (PinWatch decides) */
+    private void askPin(final String pkg) {
+        new Thread(() -> {
+            Bundle b = askHome(this, ExtrasWords.KEY_APP_CHECK, pkg, null);
+            final Boolean needs = b == null || !b.containsKey(ExtrasWords.NEEDS_PIN) ? null : b.getBoolean(ExtrasWords.NEEDS_PIN);
+            main.post(() -> pinAnswer(pkg, needs));
+        }, "extras-pin").start();
+    }
+
+    private void pinAnswer(final String pkg, Boolean needs) {
+        if (running != this) return;
+        int d = pinWatch.answer(pkg, needs, android.os.SystemClock.elapsedRealtime());
+        if (d == PinWatch.NO_ANSWER) log("pin watch=noanswer");   // fail safe: the app stays
+        else if (d == PinWatch.STUCK) log("pin watch=stuck");
+        else if (d == PinWatch.WAIT || d == PinWatch.BRING) {
+            if (d == PinWatch.WAIT) log("pin watch=wait");
+            else {
+                try {
+                    startActivity(new Intent().setClassName(HOME_PKG, HOME_PKG + ".MainActivity").putExtra(ExtrasWords.EXTRA_KEY_APP, pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    log("pin watch=ask");
+                } catch (RuntimeException e) {
+                    log("pin watch=failed");
+                }
+            }
+            main.postDelayed(() -> { if (running == this && pinWatch.again(pkg) == PinWatch.ASK) askPin(pkg); }, d == PinWatch.WAIT ? PinWatch.WAIT_MS : PinWatch.RECHECK_MS);
         }
     }
 
@@ -429,6 +494,8 @@ public class ExtrasA11yService extends AccessibilityService {
                 || KeyApps.filterWanted(front, KeyApps.anyChosen(keyChoices), KeyButton.filterSafe())   // «أزرار الريموت»: only for a button given an app
                 || KeyApps.globalWanted(KeyButton.TV, wanted(this) || oursChosen(), KeyButton.filterSafe())   // beta 3: a TCL's YouTube, Netflix, Prime buttons (R-406)
                 || KeyApps.xiaomiGtvWanted(KeyButton.xiaomiGtv(), wanted(this) || oursChosen())   // R-406: a Xiaomi Google TV's YouTube button
+                || KeyApps.referenceWanted(KeyButton.referenceTv(), wanted(this) || oursChosen(), stockHome, KeyButton.filterSafe(), lowRam)   // 4.4: a remote nobody has read: YouTube and Netflix by Android's own numbers
+                || TaughtKeys.filterWanted(KeyButton.taughtAllowed(), lowRam, front, !taught.isEmpty(), teaching())   // 4.4 «علّم زر»: only for a taught button, or while one is being taught
                 || SettingsKey.lowRamCatch(front, stockHome, lowRam, stockOff, Build.VERSION.SDK_INT)   // R-407: a weak TV whose stock home is off: its Settings key opens Android's settings
                 || homeKeyActive());   // 4.4 R3: the Home key caught here (on by default on a Google TV, only while the person's home is ours; never on Xiaomi: homeKeyActive)
             want = KeyFilterSwitch.want(keyFilter(this), want);   // R-408: the person turned our key filter off (a key remapper of theirs)
@@ -465,9 +532,11 @@ public class ExtrasA11yService extends AccessibilityService {
 
     private boolean keyEvent(KeyEvent e) {
         if (VoiceKeys.is(e.getKeyCode())) return false;   // 4.4 (R-404): the voice / search key goes back at once, untouched (never the Home catch, an app button or the Settings key)
+        if (teachKey(e)) return true;   // 4.4 «علّم زر»: the press being taught
         if (e.getKeyCode() == KeyEvent.KEYCODE_HOME && homeKeyActive()) return homeKeyCaught(e);   // 4.4 R3: on by default on a Google TV, the person's home ours
         if (e.getKeyCode() != KeyEvent.KEYCODE_HOME && RemoteButtons.homeKey(e.getKeyCode(), Build.MANUFACTURER, Build.BRAND) && homeKeyActive()) return homeKeyCaught(e);   // R-504: a Xiaomi remote's Home sends ALL_APPS
         if (appKey(e)) return true;   // «أزرار الريموت»: a button the owner gave an app; every other key goes on below, untouched
+        if (taughtKey(e)) return true;   // 4.4 «علّم زر»: before the Settings key, which a person may teach too
         Boolean lost = homeKeyLost;
         int d = settingsKey.decide(e.getKeyCode(), e.getAction(), e.getRepeatCount(), homeFront, stockHome, lost != null && lost);
         if (d == SettingsKey.PASS) return false;
@@ -489,7 +558,8 @@ public class ExtrasA11yService extends AccessibilityService {
         if (KeyButton.xiaomiGtv()) return xiaomiGtvKey(e);   // R-406: a Xiaomi Google TV: only its buttons' own apps (owner choices stay off on Xiaomi, R-310)
         if (!KeyButton.filterSafe()) return false;   // TCL's Android 11: never (the filter is not asked for there either)
         String id = KeyButton.of(e);
-        if (id == null) return false;   // every other key: untouched, nothing read or kept
+        if (id == null && !KeyButton.referenceTv()) return false;   // every other key: untouched, nothing read or kept
+        if (id == null) return referenceKey(e);
         String choice = keyChoices.get(id);
         boolean global = false;
         if (!KeyApps.chosen(choice)) {   // beta 3: a TCL's YouTube button is a global key no window gets while our home is the home: its own app from here (R-406: Netflix, Prime too)
@@ -523,6 +593,111 @@ public class ExtrasA11yService extends AccessibilityService {
             new Thread(() -> openKeyApp(pkg), "extras-key-app").start();
         }
         return k != KeyApps.PASS;
+    }
+
+    /** 4.4: a remote nobody has read: YouTube and Netflix by Android's own numbers, while our home is the person's and no stock home is on (KeyApps.referenceOwn); a taught button wins */
+    private boolean referenceKey(KeyEvent e) {
+        String own = KeyApps.referenceOwn(!stockHome, e.getKeyCode(), KeyButton.gamepad(e));
+        if (own == null || TaughtKeys.find(taught, e.getKeyCode(), e.getScanCode()) != null) return false;
+        if (!(wanted(this) || oursChosen()) || e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && launchIntent(this, own) == null) own = "";   // not on this TV: the key goes on
+        int k = keyApps.decide("reference", e.getKeyCode(), e.getAction(), e.getRepeatCount(), e.getEventTime(), false, own, 0);
+        if (k == KeyApps.OPEN) {
+            final String pkg = keyApps.pkg;
+            pressed(e, "extras-key-app", () -> openKeyApp(pkg));
+        }
+        return k != KeyApps.PASS;
+    }
+
+    /** a press we kept, on a thread: with our home in front the home answers it on its own key path (the adhan and its cards first), else {@code open} */
+    private void pressed(KeyEvent e, String thread, final Runnable open) {
+        final boolean front = homeFront;
+        final Bundle b = codes(e);
+        new Thread(() -> {
+            if (front) {
+                Bundle r = askHome(this, ExtrasWords.TAUGHT_PRESS, null, b);
+                if (r != null && r.getBoolean(ExtrasWords.RESULT, false)) { log("taught key=home"); return; }
+            }
+            open.run();
+        }, thread).start();
+    }
+
+    // ---------------------------------------------------------------- 4.4 «علّم زر» (TaughtKeys)
+
+    private boolean teaching() { return teachUntil != 0 && android.os.SystemClock.uptimeMillis() < teachUntil; }
+
+    /** the home's teach screen: listen for the next press (at most TEACH_MS), or stop; false: this TV gets no filter for it, the person's switch is off, or the service is */
+    static boolean teach(Context c, boolean on) {
+        final ExtrasA11yService s = running;
+        if (s == null || on && !(KeyButton.taughtAllowed() && keyFilter(c))) return false;
+        s.teachUntil = on ? android.os.SystemClock.uptimeMillis() + TEACH_MS : 0;
+        s.main.post(() -> {
+            if (on) s.teachCode = s.teachScan = -1;
+            s.filterKeys();
+            if (on) s.main.postDelayed(s::filterKeys, TEACH_MS + 50);   // the home went away: off by itself
+        });
+        return true;
+    }
+
+    /** a taught button works over other apps on this TV now (TaughtKeys.overApps); asked on the provider's thread */
+    static boolean keysOver(Context c) {
+        ExtrasA11yService s = running;
+        if (s == null || !keyFilter(c)) return false;
+        boolean low = Ram.low(c);
+        return TaughtKeys.overApps(KeyButton.taughtAllowed(), low,
+            low && (SettingsKey.lowRamCatch(false, stockHomeOn(c), true, stockHomeOff(c), Build.VERSION.SDK_INT) || s.homeKeyActive()));
+    }
+
+    /** a press while one is being taught goes to the home (its numbers only); a key that is never taught goes on untouched */
+    private boolean teachKey(KeyEvent e) {
+        boolean first = e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0;
+        if (e.getKeyCode() == teachCode && e.getScanCode() == teachScan) {
+            if (!first || teaching()) { if (e.getAction() == KeyEvent.ACTION_UP && !teaching()) teachCode = teachScan = -1; return true; }
+            teachCode = teachScan = -1;
+        }
+        if (!first || !teaching() || KeyButton.refusal(e) != TaughtKeys.OK) return false;
+        teachCode = e.getKeyCode();
+        teachScan = e.getScanCode();
+        final Bundle b = codes(e);
+        new Thread(() -> askHome(this, ExtrasWords.TAUGHT_KEY, null, b), "extras-teach").start();
+        log("teach key=seen");
+        return true;
+    }
+
+    private static Bundle codes(KeyEvent e) {
+        Bundle b = new Bundle();
+        b.putInt(ExtrasWords.CODE, e.getKeyCode());
+        b.putInt(ExtrasWords.SCAN, e.getScanCode());
+        return b;
+    }
+
+    /** a taught button: while our home is in front the home answers it (its adhan and its cards first), over another app this service */
+    private boolean taughtKey(KeyEvent e) {
+        if (taught.isEmpty() && !taughtPress.holding()) return false;
+        TaughtKeys.Key k = !KeyButton.taughtAllowed() || KeyButton.refusal(e) != TaughtKeys.OK ? null : TaughtKeys.find(taught, e.getKeyCode(), e.getScanCode());
+        if (k != null && e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && TaughtKeys.isApp(k.target) && launchIntent(this, k.target) == null) { log("taught key=noapp"); k = null; }
+        int d = taughtPress.decide(k != null, e.getKeyCode(), e.getScanCode(), e.getAction(), e.getRepeatCount(), e.getEventTime(), KeyButton.burstMs());
+        if (d == TaughtKeys.ACT) {
+            final String target = k.target;
+            pressed(e, "extras-taught", () -> openTaught(target));
+        }
+        return d != TaughtKeys.PASS;
+    }
+
+    private void openTaught(String target) {
+        switch (target) {
+            case TaughtKeys.NONE: log("taught key=nothing"); return;
+            case TaughtKeys.SETTINGS: openTvSettings(); return;
+            case TaughtKeys.HOME: main.post(() -> bringOurs(21)); return;
+            case TaughtKeys.CENTER: case TaughtKeys.INPUTS:
+                try {
+                    startActivity(new Intent().setClassName(HOME_PKG, HOME_PKG + ".MainActivity").putExtra(ExtrasWords.EXTRA_KEY_TARGET, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    log("taught key=screen");
+                } catch (RuntimeException e) {
+                    log("taught key=failed");
+                }
+                return;
+            default: openKeyApp(target);
+        }
     }
 
     private static Intent launchIntent(Context c, String pkg) {

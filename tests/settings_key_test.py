@@ -73,7 +73,7 @@ check("the home answers EXTRA_SETTINGS_KEY once, through launchGuarded(REMOTE_SE
       "i.removeExtra(EXTRA_SETTINGS_KEY);" in skr and "launchGuarded(ParentalPolicy.REMOTE_SETTINGS, tv," in skr
       and main.count("settingsKeyRequested(getIntent());") == 1 and main.count("settingsKeyRequested(intent);") == 1)
 logs = re.findall(r'\blog\(([^;]*)\);', ts.split("// ---------------------------------------------------------------- the remote's Settings key")[1].split("// ---------------------------------------------------------------- typing from the phone")[0])
-check("the Settings key's and the remote buttons' («أزرار الريموت») log lines are fixed words only (no key code, no package)", logs and all(re.fullmatch(r'"(settings key|key app)=[a-z]+"', l) for l in logs), logs)
+check("the Settings key's, the remote buttons' («أزرار الريموت») and the taught ones' (4.4 «علّم زر») log lines are fixed words only (no key code, no package)", logs and all(re.fullmatch(r'"(settings key|key app|taught key|teach key)=[a-z]+"', l) for l in logs), logs)
 ev = ts.split("public void onAccessibilityEvent(AccessibilityEvent e) {")[1].split("\n    }\n")[0]
 check("the service tells from the window that comes to the front whether our home is in front (its package only), and sets the filter again when it changes",
       "boolean front = pkg.equals(HOME_PKG);" in ev and "if (front != homeFront) {" in ev and "homeFront = front;" in ev and ev.index("homeFront = front;") < ev.index("filterKeys();"))
