@@ -1,0 +1,151 @@
+// 4.4 «كنبة» (#couch=1, docs/design/LAYOUT.md §10): every kind of card in the one low form of the couch row (a label, one strong line, two short lines
+// beside it, or a short text), in both languages, with data and without, one to three cards, at 1080p and 720p: never empty, never left out,
+// nothing outside its card and nothing over anything else. Offline.
+//   node tests/couch_form.test.mjs      (SHOTS=<dir> writes a picture of each)
+import { chromium } from 'playwright';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { existsSync } from 'node:fs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), DIST = process.env.URTV_DIST || path.join(ROOT, 'dist');
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + detail)); if (!ok) failed++; };
+const NOW = Date.parse('2026-11-05T14:00:00Z');   // Thursday 17:00 in Riyadh
+const iso = ms => new Date(ms).toISOString().slice(0, 19);
+const H = 3600000;
+const ev = (id, h, hn, a, an, at, extra = {}) => ({ idEvent: id, idLeague: '4668', strLeague: 'Saudi-Arabian Pro League', idHomeTeam: h, idAwayTeam: a, strHomeTeam: hn, strAwayTeam: an,
+  strStatus: 'NS', strTimestamp: iso(at), dateEvent: iso(at).slice(0, 10), strTime: iso(at).slice(11), strSport: 'Soccer', strSeason: '2026-2027', intRound: '11', ...extra });
+const g = (id, h, hn, a, an, at, hs = null, as = null) => ({ id, lg: '4668', t: iso(at) + 'Z', r: '11', h, a, hn, an, hs, as, st: hs == null ? 'NS' : 'FT' });
+const T = { hilal: ['136013', 'Al-Hilal'], nassr: ['136022', 'Al-Nassr'], ittihad: ['136018', 'Al-Ittihad'], shabab: ['136020', 'Al-Shabab'], ahli: ['137721', 'Al-Ahli'],
+  ettifaq: ['136017', 'Al-Ettifaq'], fateh: ['136011', 'Al-Fateh'], qadsiah: ['136015', 'Al-Qadsiah'] };
+const row = (k, pts, f) => ({ id: T[k][0], n: T[k][1], ar: '', p: 10, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts, f });
+const SPORTS = { v: 1, id: '4668', en: 'Saudi-Arabian Pro League', ar: 'دوري روشن السعودي', season: '2026-2027', updated: '2026-11-05T00:00:00Z',
+  table: [row('hilal', 30, 'wwdww'), row('nassr', 26, 'wdwlw'), row('ittihad', 24, 'wwlwd'), row('ahli', 22, 'dwwlw'), row('qadsiah', 18, 'lwdwl'), row('fateh', 17, 'wlldw'), row('ettifaq', 16, 'dlwdw'), row('shabab', 12, 'llldw')],
+  last: [g('y1', ...T.ittihad, ...T.shabab, NOW - 22 * H, '0', '0'), g('y2', ...T.ahli, ...T.ettifaq, NOW - 20 * H, '3', '1')],
+  next: [g('w1', ...T.ittihad, ...T.shabab, NOW + 1 * H), g('w2', ...T.ahli, ...T.fateh, NOW + 27 * H), g('w3', ...T.ettifaq, ...T.qadsiah, NOW + 51 * H)] };
+// the cup files as sports_files.cup writes them: the knockout rounds with their ties (two legs, the aggregate), the league phase as groups
+const tie = (a, an, b, bn, legs, ag) => ({ a, b, an, bn, legs, ...(ag ? { ag } : {}) });
+const CUP = { v: 1, id: '4719', en: 'AFC Champions League Elite', ar: 'دوري أبطال آسيا للنخبة', season: '2025-2026', updated: 'x', table: [], last: [], next: [],
+  cup: { rounds: [
+    { r: '16', ar: 'دور الـ١٦', games: [], ties: [tie(T.hilal[0], T.hilal[1], '134000', 'Sepahan', [g('c1', ...T.hilal, '134000', 'Sepahan', NOW - 200 * H, '3', '1'), g('c1b', '134000', 'Sepahan', ...T.hilal, NOW - 30 * H, '1', '1')], [4, 2]),
+      tie('134002', 'Al-Duhail', '134003', 'Persepolis', [], null)] },
+    { r: '125', ar: 'ربع النهائي', games: [], ties: [tie('134001', 'Al-Sadd', T.hilal[0], T.hilal[1], [g('c2', '134001', 'Al-Sadd', ...T.hilal, NOW + 300 * H)], null)] }] } };
+const row2 = (id, n, pts, f) => ({ id, n, ar: '', p: 4, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts, f });
+const PHASE = { v: 1, id: '4480', en: 'UEFA Champions League', ar: 'دوري أبطال أوروبا', season: '2026-2027', updated: 'x', table: [], last: [], next: [],
+  cup: { phase: { md: 4, of: 8, groups: [[row2('1', 'A', 12, 'wwww'), row2('2', 'B', 10, 'wwdw'), row2('3', 'C', 9, 'wwwl'), row2('4', 'D', 9, 'wlww'), row2('5', 'E', 8, 'wwdl'),
+    row2(T.nassr[0], T.nassr[1], 7, 'wdwl'), row2('7', 'G', 6, 'lwlw')], [row2('8', 'H', 12, 'wwww'), row2('9', 'I', 3, 'llwl')]] } } };
+const INDEX = { v: 1, updated: 'x', leagues: { '4719': { en: 'AFC Champions League', ar: 'دوري أبطال آسيا للنخبة' } }, teams: { [T.hilal[0]]: { en: 'Al-Hilal', ar: 'الهلال', leagues: ['4668', '4719'] },
+  [T.nassr[0]]: { en: 'Al-Nassr', ar: 'النصر', leagues: ['4668', '4480'] } } };
+const F1 = { v: 1, updated: 'x', season: '2026', round: '24', name: 'Abu Dhabi Grand Prix', ar: 'جائزة أبوظبي الكبرى', circuit: 'Yas Marina Circuit', country: 'UAE',
+  sessions: [{ k: 'fp1', t: '2026-12-04T09:30:00Z' }, { k: 'q', t: '2026-12-05T14:00:00Z' }, { k: 'race', t: '2026-12-06T13:00:00Z' }] };
+const H2H = { v: 1, pair: '136013-136022', meetings: [g('m1', ...T.hilal, ...T.nassr, NOW - 900 * H, '2', '1'), g('m2', ...T.nassr, ...T.hilal, NOW - 1900 * H, '1', '1')] };
+const KSA = { v: 1, id: '136137', en: 'Saudi Arabia', ar: 'السعودية', next: [{ id: 'n1', lg: '4500', s: '2026', t: iso(NOW + 100 * H) + 'Z', home: true, vs: '140000', vsn: 'Jordan', gf: null, ga: null, st: 'NS', r: '' }], last: [] };
+const GAME = { before: ev('d1', ...T.hilal, ...T.nassr, NOW + 27.5 * H), live: ev('d1', ...T.hilal, ...T.nassr, NOW - 60 * 60000, { strStatus: '2H', intHomeScore: '2', intAwayScore: '1', strProgress: '60' }) };
+const DAY = 864e5, day = k => new Date(NOW + 3 * H + k * DAY).toISOString().slice(0, 10);
+const METEO = { current: { temperature_2m: 14.2, weather_code: 0, is_day: 1, relative_humidity_2m: 40, wind_speed_10m: 5 },
+  daily: { time: [0, 1, 2, 3, 4, 5].map(day), weather_code: [0, 2, 61, 0, 3, 95], temperature_2m_max: [21, 22, 19, 20, 24, 23], temperature_2m_min: [9, 10, 8, 7, 11, 12] },
+  hourly: { time: Array.from({ length: 48 }, (_, i) => day(Math.floor(i / 24)) + 'T' + String(i % 24).padStart(2, '0') + ':00'), weather_code: Array(48).fill(1), temperature_2m: Array.from({ length: 48 }, (_, i) => 10 + i % 12) } };
+const SHOW = (id, name, when, ep) => ({ id, season: 2, number: ep, airdate: when, airstamp: when + 'T20:00:00+00:00', name: 'x', show: { id, name, type: 'Scripted', language: 'English', genres: ['Drama'], rating: { average: 8.4 }, premiered: '2024-01-01' } });
+const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
+const json = (r, j) => r.fulfill({ json: j, headers: { 'Access-Control-Allow-Origin': '*' } });
+const STOCKS = { '2222': { p: 27.45, v: 27.1, c: [27, 27.2, 27.45], at: NOW }, AAPL: { p: 231.4, v: 233, c: [233, 232, 231.4], at: NOW }, '1120': { p: 98.6, v: 98.6, c: [98, 98.6], at: NOW } };
+async function open(file, kinds, { data = true, state = 'before', width = 1548, u = 1, extra = '', at = NOW } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: Math.round(width * u), height: Math.round(128 * u) }, deviceScaleFactor: 1, timezoneId: 'Asia/Riyadh' });
+  if (data) await ctx.addInitScript(s => { try { localStorage.setItem('stocks:1120,2222,AAPL', JSON.stringify(s)); } catch (e) {} }, STOCKS);
+  await ctx.route(/^https?:/, r => {
+    const x = r.request().url();
+    if (x.endsWith('/master/dist/sports.js') || x.endsWith('/master/dist/sports-en.js')) return r.fulfill({ path: path.join(DIST, x.split('/').pop()), headers: { 'Access-Control-Allow-Origin': '*' } });
+    if (/Thmanyah[\w-]+\.woff2$/.test(x) && existsSync(path.join(ROOT, 'assets/fonts', x.split('/').pop()))) return r.fulfill({ path: path.join(ROOT, 'assets/fonts', x.split('/').pop()), headers: { 'Access-Control-Allow-Origin': '*' } });   // the real font where there is a copy
+    if (!data) return r.abort();
+    if (/api\.open-meteo\.com/.test(x)) return json(r, METEO);
+    if (/api\.tvmaze\.com\/schedule\/web/.test(x)) return json(r, [SHOW(1, 'The Lord of the Rings: The Rings of Power', day(0), 3), SHOW(2, 'Slow Horses', day(1), 5)]);
+    if (/api\.tvmaze\.com/.test(x)) return json(r, []);
+    const a = /\/data-archive\/(.+)$/.exec(x), files = { 'sports/4668.json': SPORTS, 'sports/4719.json': CUP, 'sports/4480.json': PHASE, 'index.json': INDEX, 'f1/next.json': F1, 'h2h/136013-136022.json': H2H, 'teams/136137.json': KSA };
+    if (a) return files[a[1]] ? json(r, files[a[1]]) : r.fulfill({ status: 404, body: '' });
+    if (/eventsnext\.php\?id=136013/.test(x)) return json(r, { events: [GAME[state]] });
+    if (/events|lookup/.test(x)) return json(r, { results: null, events: null, table: null });
+    return r.abort();
+  });
+  const p = await ctx.newPage(), errors = [];
+  p.on('pageerror', e => errors.push(e.message));
+  p.on('console', m => { if (m.type() === 'error' && /UrTV card/.test(m.text())) errors.push(m.text()); });
+  await p.clock.setFixedTime(at);
+  await p.goto('file://' + path.join(DIST, file) + `#city=${file === 'tv.html' ? 'الرياض' : 'Riyadh'}&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&widget=1&live=1&row=1&couch=1&u=${u}&hink=rgba(255,255,255,1)&hsub=rgba(255,255,255,0.8)&gap=0`
+    + `&home_panel=${kinds}${data ? '&teams=136013&leagues=Saudi-Arabian Pro League&stocks=2222,AAPL,1120&tasks=' + encodeURIComponent(TASKS.join('\n')) : ''}` + extra);
+  await p.waitForFunction(() => document.querySelector('html.ready'), null, { timeout: 8000 }).catch(() => {});
+  await p.waitForTimeout(data ? 1100 : 600);
+  await p.evaluate(() => { renderPanel(false); });
+  await p.waitForTimeout(120);
+  const cards = await p.evaluate(() => {
+    const out = [];
+    for (const w of document.querySelectorAll('.mid .week')) {
+      if (!w.getClientRects().length) continue;
+      const b = w.getBoundingClientRect(), leaf = [];
+      const walk = document.createTreeWalker(w, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        if (!n.textContent.trim() || !n.parentElement.getClientRects().length) continue;
+        const g = document.createRange(); g.selectNodeContents(n);
+        leaf.push([n.parentElement.className, ...['left', 'top', 'right', 'bottom'].map(k => +g.getBoundingClientRect()[k].toFixed(1))]);
+      }
+      const t = q => { const e = w.querySelector(q); return e ? e.textContent.trim() : ''; };
+      const cfa = w.querySelector('.cfa'), cfs = w.querySelector('.cfs');
+      out.push({ box: [b.left, b.top, b.right, b.bottom].map(v => +v.toFixed(1)), leaf, l: t('.cfl'), m: t('.cfm'), s: [...w.querySelectorAll('.cfs div')].map(e => e.textContent), cut: [...w.querySelectorAll('li, li *')].filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1 || e.className === 'cfm' && e.scrollHeight > e.clientHeight + 2).map(e => e.className + ' ' + e.textContent), size: parseFloat(getComputedStyle(w.querySelector('.cfm') || w).fontSize),
+        album: w.classList.contains('cfalb'), a: cfa && cfa.getBoundingClientRect().toJSON(), sd: cfs && cfs.getBoundingClientRect().toJSON() });
+    }
+    return out;
+  });
+  return { p, ctx, errors, cards };
+}
+const TASKS = ['موعد الأسنان الساعة ٥', 'شراء هدية لأم خالد من السوق قبل العشاء'];
+function whole(c, u) {   // every word inside the card with air round it, the side lines clear of the strong one
+  const [l, t, r, b] = c.box, e = 1, pad = 16 * u;
+  const out = c.leaf.filter(x => x[1] < l + pad - e || x[3] > r - pad + e || x[2] < t - e || x[4] > b + e);
+  const over = c.a && c.sd && c.a.left < c.sd.right - e && c.sd.left < c.a.right - e;
+  return !out.length && !over && !c.cut.length ? '' : JSON.stringify([c.box, out, over, c.cut]);
+}
+const KINDS = ['nextprayer', 'nextmatch', 'hourly', 'prayers', 'prayerrow', 'forecast', 'matches', 'stocks', 'tasks', 'shows', 'today', 'year', 'smart', 'verse', 'hadith', 'wisdom', 'adhkar',
+  'matchday', 'livenow', 'minitable', 'nextmatches', 'yesterday', 'weekend', 'cuppath', 'formula', 'national', 'album'];
+const SHOTS = process.env.SHOTS, shot = async (p, n) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, n + '.png'), omitBackground: true }); };
+const only = process.env.ONLY ? process.env.ONLY.split(',') : KINDS;
+for (const file of ['tv.html', 'tv-en.html']) for (const data of [true, false]) for (const [u, tag] of data ? [[1, '1080'], [2 / 3, '720']] : [[1, '1080']]) {
+  for (let i = 0; i < only.length; i += 3) {
+    const set = only.slice(i, i + 3), { p, ctx, errors, cards } = await open(file, set.join(','), { data, u, width: set.length > 1 ? 1548 / 3 * set.length - (set.length < 3 ? 9.33 * (3 - set.length) : 0) : 497 });
+    const name = `${file} ${tag} ${data ? 'data' : 'nothing loaded'}`;
+    check(`${name}: ${set.join(' ')}: ${set.length} cards, no script error`, cards.length === set.length && !errors.length, cards.length + ' ' + errors.join(' | '));
+    cards.forEach((c, k) => {
+      if (process.env.SAY) console.log('   ', set[k], '|', c.l, '|', c.m, '|', c.s.join(' / '), '|', c.size);
+      check(`${name}: ${set[k]}: a label, a line, at most two beside it, all inside the card`, (c.album || c.l && c.m) && c.s.length <= 2 && !whole(c, u) && (c.album || c.size >= 22 * u - .1), JSON.stringify([c.l, c.m, c.s, c.size]) + whole(c, u));
+    });
+    await shot(p, `${file.replace('.html', '')}-${tag}-${data ? 'data' : 'empty'}-${set[0]}`);
+    await ctx.close();
+  }
+}
+// a game under way: the score and the minute; one card alone; two; the row with a place kept for a notice; a click target's ring
+{
+  const { ctx, cards } = await open('tv.html', 'nextmatch', { state: 'live', width: 497 });
+  check('a live game: the score between the names, «مباشر» and the minute beside it', /الهلال ٢ - ١ النصر/.test(cards[0].m) && cards[0].s[0] === 'مباشر' && /٦٠/.test(cards[0].s[1]), JSON.stringify(cards[0]));
+  await ctx.close();
+}
+{
+  const { ctx, cards } = await open('tv.html', 'nextprayer', { width: 497 });
+  check('one card alone: the whole page is its place', cards.length === 1 && Math.abs(cards[0].box[2] - cards[0].box[0] - 497) < 1, JSON.stringify(cards.map(c => c.box)));
+  await ctx.close();
+}
+{
+  const { p, ctx, cards } = await open('tv.html', 'nextprayer,nextmatch,hourly', { width: 1022.67 });
+  const seen = await p.evaluate(() => { const at = () => CARDS.filter(c => c.el.offsetParent).map(c => c.kind).join(); const a = at(); COUCH_TURN++; couchRow(); couchCards(); return [a, at()]; });
+  check('a place kept for a notice: two places, the cards over it take turns in the second', cards.length === 2 && seen[0] === 'nextprayer,nextmatch' && seen[1] === 'nextprayer,hourly', JSON.stringify(seen));
+  await ctx.close();
+}
+{
+  const { p, ctx, cards } = await open('tv.html', 'nextprayer,nextmatch,hourly');
+  check('three cards: equal, 28 px apart, the first at the right (the tray’s own edges)', cards.length === 3 && Math.abs(cards[0].box[2] - 1548) < 1 && Math.abs(cards[2].box[0]) < 1 && Math.abs(cards[0].box[0] - cards[1].box[2] - 28) < 1, JSON.stringify(cards.map(c => c.box)));
+  check('the approved words: the next prayer, the match, the weather', cards[0].l === 'الصلاة القادمة' && /^\S+ [٠-٩:]+$/.test(cards[0].m) && /^بعد/.test(cards[0].s[0]) && cards[1].l === 'مباراة فريقك' && cards[1].m === 'الهلال × النصر' && cards[1].s[0] === 'غداً'
+    && cards[2].l === 'الرياض' && cards[2].m === '١٤° صافي' && cards[2].s.join() === 'العظمى ٢١°,الصغرى ٩°', JSON.stringify(cards.map(c => [c.l, c.m, c.s])));
+  const bg = await p.evaluate(() => [...document.querySelectorAll('.mid .week')].map(w => getComputedStyle(w).backgroundColor + getComputedStyle(w).backdropFilter));
+  check('no glass of the page’s own (the launcher draws it once)', bg.every(b => /rgba\(0, 0, 0, 0\)/.test(b) && !/blur/.test(b)), bg.join());
+  await ctx.close();
+}
+await browser.close();
+console.log(failed ? failed + ' failed' : 'all passed');
+process.exit(failed ? 1 : 0);
