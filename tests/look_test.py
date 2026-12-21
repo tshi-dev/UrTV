@@ -45,9 +45,12 @@ apply = main[main.index("private void applyLook(boolean light)"):].split("\n    
 check("the look is applied only when it changes; the home is built in the dark look and starts there (dark is exactly as it was)",
       "if (light == lightNow && key.equals(paletteLook)) return;" in apply and "private boolean lightNow;" in main)
 for part in ("clock.setTextColor(p.text)", "title.setTextColor(p.ink)", "t.setTextColor(p.soft)", "t.setTextColor(p.gold)", "t.setShadowLayer(dp(3), 0, dp(1), p.shadow)",
-             "for (TextView t : gridLabels) t.setTextColor(p.ink);", "scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, p.scrim));",
+             "for (TextView t : gridLabels) t.setTextColor(p.ink);", "paintScrim();",
              "gridShade.setBackgroundColor(p.shade);", "GlassStyle.Material m = GlassStyle.material(lookNow, light, GlassStyle.BAR);", "dockBand.setColor(noGlass ? 0 : m.fill);"):
     check(f"the light and dark looks recolour: {part}", part in apply)
+check("the veil is the look's scrim (paintScrim), its middle band thinned only while the big clock is on (docs/design/LAYOUT.md §7)",
+      "scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, Look.scrim(palette().scrim, bigClockOn)));" in main
+      and "static int[] scrim(int[] stops, boolean bigClock) {" in look and "if (!bigClock || stops == null || stops.length != 5) return stops;" in look)
 check("a grid name made while the light look is on is made in it, and the list is emptied when the grid is built again",
       "if (lightNow || \"sand\".equals(lookNow)) label.setTextColor(palette().ink);" in main and "gridCards.clear();\n        gridLabels.clear();" in main)
 ints = lambda s: [int(x, 16) for x in re.findall(r"0x([0-9A-F]{8})", s)]

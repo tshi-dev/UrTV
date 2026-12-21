@@ -50,6 +50,60 @@ public class SettingsActivity extends Activity {
     private EditText searchIn;          // the search's typing box (couch-tv's), kept while the search is shown
 
     /** The settings' scroll: up and down only; nothing can move the page sideways (scrollTo keeps x at 0). */
+    /**
+     * a debug build, for LAYOUT.md's check on the emulator (.github/layout/measure.py, tag UrTVLayout): the corner radius of the row that took the focus
+     * and of the one that left it (the shape never changes on focus), and the focused row as drawn against its list
+     */
+    private void probeFocus(View was, View now) {
+        for (View v : new View[] {was, now}) {
+            if (v == null) continue;
+            android.graphics.drawable.Drawable d = v.getBackground();
+            if (d instanceof android.graphics.drawable.StateListDrawable) d = d.getCurrent();
+            if (d instanceof android.graphics.drawable.GradientDrawable && android.os.Build.VERSION.SDK_INT >= 24)
+                android.util.Log.i("UrTVLayout", "row " + (v == now ? 1 : 0) + " " + ((android.graphics.drawable.GradientDrawable) d).getCornerRadius());
+        }
+        if (now == null || !(now.getParent() instanceof View)) return;
+        final View v = now, p = (View) now.getParent();
+        v.postDelayed(() -> {
+            if (!v.hasFocus()) return;
+            int[] a = new int[2], b = new int[2];
+            v.getLocationInWindow(a);
+            p.getLocationInWindow(b);
+            float sx = v.getScaleX(), sy = v.getScaleY(), w = v.getWidth(), h = v.getHeight(), px = v.getPivotX(), py = v.getPivotY();
+            android.util.Log.i("UrTVLayout", "focus row " + Math.round(a[0] + px - px * sx) + " " + Math.round(a[1] + py - py * sy) + " " + Math.round(a[0] + px + (w - px) * sx) + " "
+                    + Math.round(a[1] + py + (h - py) * sy) + " in " + b[0] + " " + b[1] + " " + (b[0] + p.getWidth()) + " " + (b[1] + p.getHeight()));
+        }, 700);
+    }
+
+    private final java.util.Set<String> clipsSaid = new java.util.HashSet<>();
+
+    /**
+     * a debug build, LAYOUT.md §3 (a user on 4.4 beta: «الخط كبير يضيع جزء من النص في المستطيل»): every shown TextView whose words are cut («…», more lines than
+     * it may show, taller than its box) is logged as "clip <class>:<why> l t r b" (tag UrTVLayout), once
+     */
+    private void probeClips() {
+        java.util.ArrayDeque<View> q = new java.util.ArrayDeque<>();
+        q.add(getWindow().getDecorView());
+        while (!q.isEmpty()) {
+            View v = q.poll();
+            if (v.getVisibility() != View.VISIBLE || v.getAlpha() == 0f) continue;
+            if (v instanceof android.view.ViewGroup) { android.view.ViewGroup g = (android.view.ViewGroup) v; for (int i = 0; i < g.getChildCount(); i++) q.add(g.getChildAt(i)); continue; }
+            if (!(v instanceof TextView) || !v.isShown() || v.getWidth() == 0 || v.getHeight() == 0) continue;
+            TextView t = (TextView) v;
+            android.text.Layout l = t.getLayout();
+            if (l == null || t.getText().length() == 0) continue;
+            String why = null;
+            for (int i = 0; i < l.getLineCount() && why == null; i++) if (l.getEllipsisCount(i) > 0) why = "ellipsis";
+            if (why == null && t.getMaxLines() > 0 && t.getMaxLines() < Integer.MAX_VALUE && l.getLineCount() > t.getMaxLines()) why = "lines";
+            if (why == null && l.getHeight() + t.getCompoundPaddingTop() + t.getCompoundPaddingBottom() > t.getHeight() + 2) why = "height";
+            if (why == null) continue;
+            int[] a = new int[2];
+            v.getLocationInWindow(a);
+            String line = "clip TextView:" + why + " " + a[0] + " " + a[1] + " " + (a[0] + v.getWidth()) + " " + (a[1] + v.getHeight());
+            if (clipsSaid.add(line)) android.util.Log.i("UrTVLayout", line);
+        }
+    }
+
     static final class UpDownScroll extends ScrollView {
         UpDownScroll(android.content.Context c) { super(c); }
         @Override public void scrollTo(int x, int y) { super.scrollTo(0, y); }
@@ -118,6 +172,12 @@ public class SettingsActivity extends Activity {
         scroll = new UpDownScroll(this);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setHorizontalScrollBarEnabled(false);
+        // docs/design/LAYOUT.md §6: a list that goes on past the screen's edge fades out there (and at the top once scrolled), never a row cut hard
+        // in the middle: the fade is the cue that there is more. Only while there is more that way (the ScrollView's own fading edge).
+        scroll.setVerticalFadingEdgeEnabled(true);
+        scroll.setFadingEdgeLength(dp(56));
+        if (BuildConfig.DEBUG) scroll.getViewTreeObserver().addOnGlobalFocusChangeListener(this::probeFocus);
+        if (BuildConfig.DEBUG) scroll.getViewTreeObserver().addOnGlobalLayoutListener(this::probeClips);
         FrameLayout frame = new FrameLayout(this);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -1524,9 +1584,7 @@ public class SettingsActivity extends Activity {
             v.setTextColor(look.sub);
             v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             v.setTypeface(font("Thmanyah-Regular"));
-            v.setSingleLine(true);
-            v.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            v.setTextDirection(Dir.text());
+            v.setTextDirection(Dir.text());   // docs/design/LAYOUT.md §3: the line wraps and the button grows, never «…» (it cut «ما تشتغل: … آية أو …»)
             texts.addView(v);
         }
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1f);

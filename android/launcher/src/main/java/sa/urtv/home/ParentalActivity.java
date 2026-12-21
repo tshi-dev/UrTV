@@ -277,9 +277,9 @@ public class ParentalActivity extends Activity {
         if (pkg != null) {
             ImageView ic = new ImageView(this);
             try {
-                Drawable d = getPackageManager().getApplicationIcon(pkg);
+                Drawable d = AppArt.icon(this, pkg, null, dp(60), GlassSource.light(this));   // LAYOUT.md §8: its monogram when it has no icon
                 ic.setImageDrawable(d);
-            } catch (PackageManager.NameNotFoundException ignored) { }
+            } catch (RuntimeException ignored) { }
             LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(30), dp(30));
             ip.setMarginStart(dp(12));
             r.addView(ic, ip);
