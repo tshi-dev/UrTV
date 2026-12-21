@@ -183,6 +183,7 @@ public class ExtrasA11yService extends AccessibilityService {
                 watch.reset();
                 main.removeCallbacks(rearm);
                 main.postDelayed(rearm, REARM_MS);
+                main.postDelayed(ExtrasA11yService.this::askChoices, REARM_MS);   // 4.4: the new home may know more than the one before it (the taught buttons, the locks)
             }
         };
         IntentFilter f = new IntentFilter();
@@ -195,7 +196,7 @@ public class ExtrasA11yService extends AccessibilityService {
 
     /** after our home's install: the windows of the install have come and gone */
     static final long REARM_MS = 1_500;
-    private final Runnable rearm = () -> { filterKeys(); refreshRole(); askChoices(); };   // the new home may know more than the one before it (the taught buttons, the locks)
+    private final Runnable rearm = () -> { filterKeys(); refreshRole(); };
 
     /** beta 2: our home's answer to «do you hold the HOME role» (ExtrasWords.ROLE_*), asked off the main thread; null until it answered */
     private volatile String roleAnswer;
