@@ -46,6 +46,13 @@ public class TeachKeyActivity extends Activity {
     private Box box;
     private TextView count, said;
     private AlertDialog editor;
+    /** the fixed button under the box's words (a mouse has no Back); the page's number: what a thread brings for an earlier page is dropped */
+    private TextView foot;
+    private int pageNo;
+    /** a question asked before the last pause is not for this screen any more */
+    private int asks;
+    /** the add-on's «listen» and «stop», in the order they were asked */
+    private static final java.util.concurrent.ExecutorService TEACH = java.util.concurrent.Executors.newSingleThreadExecutor(r -> new Thread(r, "teach"));
     private int state = LOOKING, left;
     private int code, scan;
     /** the add-on listens too in this wait; it is on; a taught button works over other apps */
@@ -81,6 +88,7 @@ public class TeachKeyActivity extends Activity {
 
     @Override protected void onPause() {
         super.onPause();
+        asks++;
         PinPrompt.dismiss(this);
         if (editor != null) editor.dismiss();
         if (state == WAITING) { stopWaiting(); state = LOOKING; }   // something came over the screen: nothing is taught behind it
@@ -94,11 +102,12 @@ public class TeachKeyActivity extends Activity {
     /** the add-on asked on a thread, then the page: the taught button's, the add-on's offer, or the wait */
     private void look() {
         final boolean fresh = state == LOOKING;
+        final int ask = ++asks;
         if (fresh) page(S.t("علّم زر جديد"));
         new Thread(() -> {
             final boolean on = Boolean.TRUE.equals(Extras.askNow()), o = on && Extras.keysOver(this);
             runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed() || current.get() != this) return;
+                if (isFinishing() || isDestroyed() || current.get() != this || ask != asks) return;   // paused meanwhile: onResume asks again
                 addonOn = on;
                 over = o;
                 if (!fresh) { if (state == SHOWN && count == null && TaughtKeys.find(Dock.taught(this), code, scan) != null) result(); return; }
@@ -123,6 +132,7 @@ public class TeachKeyActivity extends Activity {
                 startActivity(Extras.intent(this, "settingskey"));
             }, () -> { }));
         button(S.t("كمّل بدونها"), () -> { without = true; await(); });
+        cancel(true);
         box.focusFirst(first);
     }
 
@@ -147,10 +157,14 @@ public class TeachKeyActivity extends Activity {
         left = SECONDS;
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, 1000);
-        if (addonOn) new Thread(() -> {
-            final boolean l = Extras.teach(getApplicationContext(), true);
-            runOnUiThread(() -> { if (state == WAITING) listening = l; else stopListening(); });
-        }, "teach-on").start();
+        cancel(false);   // a click only: with the focus on it, OK would look like the way out, and OK is a key we read here
+        if (addonOn) {
+            final int ask = asks, no = pageNo;
+            TEACH.execute(() -> {
+                final boolean l = Extras.teach(getApplicationContext(), true);
+                runOnUiThread(() -> { if (state == WAITING && ask == asks && no == pageNo) listening = l; });   // else a stop is behind it in the line already
+            });
+        }
     }
 
     private final Runnable tick = new Runnable() {
@@ -167,7 +181,7 @@ public class TeachKeyActivity extends Activity {
         stopListening();
     }
 
-    private void stopListening() { if (addonOn) new Thread(() -> Extras.teach(getApplicationContext(), false), "teach-off").start(); }
+    private void stopListening() { if (addonOn) TEACH.execute(() -> Extras.teach(getApplicationContext(), false)); }
 
     /** ten seconds and no key: said as it is */
     private void nothing() {
@@ -206,20 +220,31 @@ public class TeachKeyActivity extends Activity {
         state = SHOWN;
         page(S.t("وصل الزر. وش يفتح؟"));
         TaughtKeys.Key now = TaughtKeys.find(Dock.taught(this), code, scan);
+        final String was = now == null ? null : now.target;
         View first = null, picked = null;
-        List<String> targets = new ArrayList<>(java.util.Arrays.asList(TaughtKeys.SCREENS));
-        Map<String, String> apps = Dock.launchable(this);
-        List<String> pkgs = new ArrayList<>(apps.keySet());
-        java.util.Collections.sort(pkgs, (x, y) -> apps.get(x).compareToIgnoreCase(apps.get(y)));
-        targets.addAll(pkgs);
-        for (final String t : targets) {
-            if (!TaughtKeys.validTarget(t)) continue;
-            View v = button(apps.containsKey(t) ? apps.get(t) : Dock.taughtWhat(this, t), () -> save(t));
+        for (final String t : TaughtKeys.SCREENS) {
+            View v = button(Dock.taughtWhat(this, t), () -> save(t));
             if (first == null) first = v;
-            if (now != null && now.target.equals(t)) picked = v;
+            if (t.equals(was)) picked = v;
         }
+        cancel(true);
         final View f = picked != null ? picked : first;
-        if (f != null) f.post(f::requestFocus);
+        f.post(f::requestFocus);
+        // the TV's apps after our screens, read on a thread: the page is there at once, also on a weak TV with many apps
+        final int no = pageNo;
+        new Thread(() -> {
+            final Map<String, String> apps = Dock.launchable(this);
+            final List<String> pkgs = new ArrayList<>(apps.keySet());
+            java.util.Collections.sort(pkgs, (x, y) -> apps.get(x).compareToIgnoreCase(apps.get(y)));
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed() || no != pageNo) return;
+                for (final String t : pkgs) {
+                    if (!TaughtKeys.validTarget(t)) continue;
+                    View v = button(apps.get(t), () -> save(t));
+                    if (t.equals(was) && f.isFocused()) v.post(v::requestFocus);   // what it opens now, unless the person moved meanwhile
+                }
+            });
+        }, "teach-apps").start();
     }
 
     private void save(String target) {
@@ -310,6 +335,8 @@ public class TeachKeyActivity extends Activity {
     // ---------------------------------------------------------------- helpers
 
     private void page(String title) {
+        pageNo++;
+        if (foot != null) { box.box.removeView(foot); foot = null; }
         count = null;
         box.title.setText(title);
         box.content.removeAllViews();
@@ -323,7 +350,15 @@ public class TeachKeyActivity extends Activity {
         return t;
     }
 
-    private View button(String s, final Runnable act) {
+    /** «إلغاء» under the box's words, always in sight: nothing is changed. {@code focus}: the D-pad reaches it too */
+    private void cancel(boolean focus) {
+        foot = button(S.t("إلغاء"), this::finish);
+        box.content.removeView(foot);
+        foot.setFocusable(focus);
+        box.box.addView(foot, row(8));
+    }
+
+    private TextView button(String s, final Runnable act) {
         TextView t = text(s, Compact.BODY_SP, look.text, "Thmanyah-Medium");
         t.setGravity(Gravity.CENTER_VERTICAL | Dir.start());
         t.setPadding(dp(16), dp(8), dp(16), dp(8));
