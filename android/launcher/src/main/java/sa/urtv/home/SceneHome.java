@@ -92,7 +92,7 @@ final class SceneHome extends FrameLayout {
         setVisibility(VISIBLE);
         final int g = ++gen;
         io.execute(() -> {
-            final List<ScenePlan.Scene> all = load(packs);
+            final List<ScenePlan.Scene> all = load(app, packs);
             ui.post(() -> { if (g != gen) return; this.all = all; scenes = ScenePlan.choose(all, byTime, night, byWeather, fog); index = -1; if (running) show(); });
         });
         for (String p : ScenePlan.packs(packs))   // the files not in the app, once; when they arrive the scenes are read again
@@ -288,13 +288,13 @@ final class SceneHome extends FrameLayout {
      * The packs' scenes, in order: the Saudi pack's scene in the app (Riyadh) and its four others when they were downloaded; the Couch TV pack when it
      * was. Nothing downloaded yet: the scene in the app.
      */
-    private List<ScenePlan.Scene> load(String setting) {
+    static List<ScenePlan.Scene> load(Context app, String setting) {
         List<ScenePlan.Scene> all = new ArrayList<>();
         for (String p : ScenePlan.packs(setting)) {
-            if (ScenePlan.SAUDI.equals(p)) all.addAll(ScenePlan.parse(p, readAsset("scenes/saudi/scenes.tsv")));
+            if (ScenePlan.SAUDI.equals(p)) all.addAll(ScenePlan.parse(p, readAsset(app, "scenes/saudi/scenes.tsv")));
             if (SceneDownload.have(app, p)) all.addAll(ScenePlan.parse(p, readFile(new File(SceneDownload.dir(app, p), "scenes.tsv"))));
         }
-        if (all.isEmpty()) all.addAll(ScenePlan.parse(ScenePlan.SAUDI, readAsset("scenes/saudi/scenes.tsv")));
+        if (all.isEmpty()) all.addAll(ScenePlan.parse(ScenePlan.SAUDI, readAsset(app, "scenes/saudi/scenes.tsv")));
         return all;
     }
 
@@ -305,11 +305,11 @@ final class SceneHome extends FrameLayout {
         return app.getAssets().open("scenes/" + pack + "/" + name);
     }
 
-    private String readAsset(String path) {
+    private static String readAsset(Context app, String path) {
         try (InputStream in = app.getAssets().open(path)) { return text(in); } catch (Exception e) { return null; }
     }
 
-    private String readFile(File f) {
+    private static String readFile(File f) {
         try (InputStream in = new FileInputStream(f)) { return text(in); } catch (Exception e) { return null; }
     }
 

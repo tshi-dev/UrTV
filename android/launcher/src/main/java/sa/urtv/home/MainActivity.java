@@ -115,6 +115,7 @@ public class MainActivity extends Activity {
     private ImageView wallBack, wallFront;
     private boolean scenesOn;   // 4.3.3: the scene home is showing: the ordinary photos are not decoded (their memory is the scene's)
     private SceneHome sceneHome;   // 4.4 «الآفاق»: the scene backdrop with the glass clock behind its scenery; made only while chosen (null otherwise: nothing of it exists)
+    private CouchHome couch;   // 4.4 the look «كنبة» (LAYOUT.md §10): its backdrop, clock, header and glass; null in every other look
     private PhotoGlass photoGlass;   // 4.4 «الساعة: زجاجية» over the home's own photos: made only while chosen (null otherwise: no cut-out is read or downloaded)
     private String wallShownKey;   // the home's key of the photo on the screen (pack:, photo:, bundled:, own:), for its cut-out
     private FrameLayout sceneBackdrop;   // where it goes when chosen: over the photos, under the dimming and the scrims
@@ -446,6 +447,7 @@ public class MainActivity extends Activity {
         wallFront.setAlpha(1f);
         wallShownKey = wallKeptKey;
         fullPhotoShown = true;
+        if (couch != null) couch.stage.wall(b);
         if (photoGlass != null) photoGlass.show(b, wallKeptKey, NetGate.allowed(resumed, NetGateAndroid.displayOn(this)));
         android.util.Log.i("UrTVHome", "trim: the kept photo is back at once");
         scheduleWallpaper(WallTurn.left(at, now, WALLPAPER_INTERVAL_MS));
@@ -474,6 +476,7 @@ public class MainActivity extends Activity {
         super.onResume();
         resumed = true;
         if (sceneHome != null) sceneHome.start();
+        if (couch != null) couch.stage.start();
         if (resumeAt == 0) resumeAt = SystemClock.elapsedRealtime();
         firstFrameWallpaper();   // (a return that did not restart: the photo may have been let go by onTrimMemory)
         if (LiteAutoStore.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::liteNotice);   // 4.4 beta 3: «الوضع الخفيف» came on by itself
@@ -544,6 +547,7 @@ public class MainActivity extends Activity {
             overlayOnScreen = false;
         }
         noticeOnScreen = null;   // 4.3.3: a notice was seen on this visit; it does not come back
+        if (couch != null) couch.stop();
         if (sceneHome != null) sceneHome.stop();   // no timer and no fade while another screen is in front
         updateCardOnScreen = -1;   // 4.4: the same for the card «في تحديث لـ …»
         UpdateCarry.homeShown = false;   // a slow photo check that answers now must not start the 10-minute rotation again
@@ -576,6 +580,7 @@ public class MainActivity extends Activity {
         if (resumed || !Ram.trimNow(Ram.tier(this), level)) return;   // only when the system really asks (LOW: behind another app; MID: MODERATE and worse; NORMAL: never)
         homeCard.destroy();
         if (sideCards != null) sideCards.drop();   // review F121: «كنبة»'s side cards are a second page in memory: let go with the first (onResume makes it again)
+        if (couch != null) couch.stage.trim();
         if (sceneHome != null) sceneHome.trim();   // the scene not showing lets its pictures go
         if (!WallKeep.keep(level)) { wallKept = null; wallKeptKey = null; }   // 4.4 beta 4: the photo's bitmap stays through a light trim (WallKeep), for an instant return
         thinWallpaper();   // the photos go, one tiny stand-in stays so the way back is not black until the next photo decodes
@@ -815,7 +820,7 @@ public class MainActivity extends Activity {
         LayoutProbe.block("dock", tray);
         if (bigClockOn) {   // LAYOUT.md §7: the date's stack (the date, the zone, the prayer line) and the digits' box, for the gap between them
             android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-            int[] box = ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl());
+            int[] box = couch != null ? couch.stage.digits() : ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl());
             if (homeCard != null && (homeCard.inRow() || homeCard.couch())) LayoutProbe.block("digits", box[0], box[1], box[2], box[3]);
             int l = Integer.MAX_VALUE, t = Integer.MAX_VALUE, r = Integer.MIN_VALUE, b = Integer.MIN_VALUE;
             for (View v : new View[] {date, zoneLine, prayerLine}) {
@@ -859,7 +864,7 @@ public class MainActivity extends Activity {
 
     /** 4.4 beta 4 SideCards: the screensaver's settings read on the loader, the column placed (or taken away) on the UI thread */
     private void refreshSideCards() {
-        if (cleanShown) { if (sideCards != null) sideCards.drop(); return; }   // review F122: «UrTV النظيف» is bare: no side cards
+        if (cleanShown || couch != null) { if (sideCards != null) sideCards.drop(); return; }   // review F122: «UrTV النظيف» is bare: no side cards
         if (sideCards == null) sideCards = new SideCards(this, (android.view.ViewGroup) findViewById(android.R.id.content), () -> homeCard == null ? -1 : homeCard.stripTop(), () -> scroll == null ? 0 : scroll.getScrollY(), this::pillBarBottom, this::dockTopInWindow);
         final SideCards side = sideCards;
         if (loader.isShutdown()) return;
@@ -889,6 +894,7 @@ public class MainActivity extends Activity {
         clockReads.shutdownNow();
         homeCard.destroy();
         if (photoGlass != null) photoGlass.shutdown();
+        if (couch != null) couch.stage.shutdown();
         super.onDestroy();
     }
 
@@ -1191,6 +1197,7 @@ public class MainActivity extends Activity {
             }
             @Override public int[] bigClock() {
                 if (!bigClockOn) return null;
+                if (couch != null) return couch.stage.digits();
                 android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
                 boolean beside = homeCard != null && homeCard.shownCards() > 0 && !homeCard.inRow();
                 return ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, beside, Dir.rtl());
@@ -1223,6 +1230,7 @@ public class MainActivity extends Activity {
             dockTop = titleTop + tray.getTop();   // the tray's top (FavBar): the cards above end before it
             for (View c : dockCards) wide = Math.max(wide, Math.round(title.getPaint().measureText(((App) c.getTag()).label)));
         }
+        if (couch != null) { couch.row(); if (row) return couch.pageBox(); }
         if (row && homeCard != null && homeCard.tvos()) return CardBox.tvosRow(dm.widthPixels, dm.heightPixels, titleTop, getResources().getConfiguration().fontScale);   // «tvOS»: above the bar, its width
         if (row) return CardBox.row(dm.widthPixels, dm.heightPixels, dm.density, titleTop, bigClockOn ? ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl())[3] : -1,
                 dockTop, sideCards != null && sideCards.on());   // LAYOUT.md: on the grid, above the dock, beside «كنبة»'s side column
@@ -2137,6 +2145,7 @@ public class MainActivity extends Activity {
             p.setMarginEnd(i == n - 1 ? 0 : g - g / 2);
             return p;
         }
+        if (couch != null && way.equals(appsLook)) gap = bar(CouchPlan.tray(n, couch.cardsInRow())[2]);   // «كنبة»: the icons spread over the tray's width
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(FavBar.cellW(way, h, FavBar.shown(barSetting, favs), i), -2);
         p.setMarginStart(i == 0 ? 0 : gap / 2);
         p.setMarginEnd(i == n - 1 ? 0 : gap - gap / 2);
@@ -2152,6 +2161,7 @@ public class MainActivity extends Activity {
 
     private int appsRowH() {
         int sh = getResources().getDisplayMetrics().heightPixels;
+        if (couch != null) return bar(CouchPlan.TRAY_H);
         return glassWay() ? FavBar.glassRowH(sh, glassK, glassRowsN, dockRow == null ? 1 : dockRow.getChildCount()) : FavBar.rowH(appsLook, sh, barShown());
     }
 
@@ -2204,7 +2214,7 @@ public class MainActivity extends Activity {
         if (icons) card.ratio = FavBar.aspect(FavBar.ICONS);
         final boolean glassy = inDock && glassWay() && app.icon != null;   // 4.5 «زجاجي»: the squircle made off the main thread (appOf), drawn whole
         if (glassy) card.ratio = 1f;
-        final int corner = glassy ? FavBar.glassRadius(getResources().getDisplayMetrics().heightPixels, glassK) : inDock ? FavBar.radius(icons ? FavBar.ICONS : FavBar.TILES, getResources().getDisplayMetrics().heightPixels) : dp(10);
+        final int corner = couch != null && inDock ? bar(CouchPlan.ICON_RADIUS) : glassy ? FavBar.glassRadius(getResources().getDisplayMetrics().heightPixels, glassK) : inDock ? FavBar.radius(icons ? FavBar.ICONS : FavBar.TILES, getResources().getDisplayMetrics().heightPixels) : dp(10);
         card.setId(View.generateViewId());
         card.setFocusable(true);
         card.setClickable(true);
@@ -2249,11 +2259,11 @@ public class MainActivity extends Activity {
         ring.setOrientation(GradientDrawable.Orientation.TL_BR);
         ring.setColor(0);   // the ring only (the owner, 19 Nov: no glow, no decoration)
         View shine = new View(this);
-        shine.setBackground(ring);   // shown only while an app is carried in «تعديل المفضلة» (liftCard), never as the focus: the owner, «no outline»
+        shine.setBackground(couch != null && inDock ? couchRing() : ring);   // shown only while an app is carried in «تعديل المفضلة» (liftCard), never as the focus: the owner, «no outline»
         shine.setAlpha(0f);
         card.addView(shine, new FrameLayout.LayoutParams(-1, -1));
         addEditMarks(card, ring, shine);   // the × of «تعديل المفضلة» and «تعديل التطبيقات», shown only in the mode
-        if (inDock && !glassy) {   // LAYOUT.md §5: every tile has an edge, so a white tile (Netflix) on the light dock is still a tile
+        if (inDock && !glassy && couch == null) {   // LAYOUT.md §5: every tile has an edge, so a white tile (Netflix) on the light dock is still a tile
             GradientDrawable edge = new GradientDrawable();
             edge.setCornerRadius(corner);
             edge.setColor(0);
@@ -2281,6 +2291,7 @@ public class MainActivity extends Activity {
                 .setComponent(app.component)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))));
         card.setOnFocusChangeListener((v, has) -> {
+            if (couch != null && inDock) { couchFocus(v, shine, has); if (has) { optionsHint(false); title.setText(app.label); } return; }
             final int dbg = dbgFocus;   // 0 normally: every switch below is off (dock.sh debug nolift|noglow|noshine|noscale|notitle|plainfocus)
             final boolean zoom = inDock && appsZoom;   // 4.4 «شكل التطبيقات: تكبير وظل»: larger with a soft shadow, no ring, the name under it
             float s = has ? (inDock ? (zoom ? FavBar.ZOOM_SCALE : FavBar.FOCUS_SCALE) : 1.1f) : 1f;   // the owner (19 Nov): the focus is the size, also on a weak TV and in «tvOS» (no ring); a weak TV sets it at once (Motion)
@@ -2324,6 +2335,30 @@ public class MainActivity extends Activity {
         return box;
     }
 
+    /** «كنبة»: the focused icon grows, comes up a little and has a white ring; its name under the tray (LAYOUT.md §10) */
+    private void couchFocus(View v, View ring, boolean has) {
+        long ms = Motion.move(this) == 0 || !motionOn() ? 0 : CouchPlan.FOCUS_MS;
+        float s = has ? CouchPlan.FOCUS : 1f;
+        v.animate().scaleX(s).scaleY(s).translationY(has ? -bar(CouchPlan.LIFT) : 0).translationZ(has ? dp(2 * GlowLook.LIFT_DP) : 0)
+                .setInterpolator(Motion.ease()).setStartDelay(0).setDuration(ms).withEndAction(has ? this::placeName : null).start();
+        ring.animate().alpha(has ? 1f : 0f).setDuration(ms).start();
+        if (!has) return;
+        lastFocusedId = v.getId();
+        nameCard = v;
+        fadeGlow(0.35f);
+        glideTo(0);
+        placeName();
+    }
+
+    /** the white ring of a focused icon of «كنبة» (drawn inside the icon's edge: the tray's clip never cuts it) */
+    private GradientDrawable couchRing() {
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(bar(CouchPlan.ICON_RADIUS));
+        g.setColor(0);
+        g.setStroke(bar(CouchPlan.RING), 0xEBFFFFFF);
+        return g;
+    }
+
     /** Explicit D-pad targets: one row per press, ends of rows and of the top bar don't wrap. */
     private int dbgFocus;
     private int lastPillId = View.NO_ID;
@@ -2356,7 +2391,8 @@ public class MainActivity extends Activity {
         if (!onHome) appsLabel.setVisibility(View.GONE);
         int d = dockCards.size(), g = onHome ? gridCards.size() : 0;
         // the «المهام» card (and the stocks card), when among the home cards, is a stop between the pills and the dock
-        List<View> targets = homeCard == null ? Collections.<View>emptyList() : homeCard.targets();
+        List<View> targets = homeCard == null ? new ArrayList<View>() : new ArrayList<>(homeCard.targets());
+        if (couch != null && nudge != null && nudge.getVisibility() == View.VISIBLE) for (View v : new View[] {nudgeCard, nudgeLater}) if (v.getVisibility() == View.VISIBLE) targets.add(v);   // «كنبة»: the notice is the row's last card
         View card = targets.isEmpty() ? null : targets.get(0);
         int dockId = d > 0 ? dockCards.get(Math.min(d - 1, d / 2)).getId() : View.NO_ID;
         // the football home (FootballFocus): the games at the start side, then the prayers, then the weather; ▼ from any of them is the tray,
@@ -2940,7 +2976,7 @@ public class MainActivity extends Activity {
      * from it, at most NUDGE_MAX of the screen wide (a longer notice wraps to two lines), and never over the weather line or the clock beside it.
      */
     private void keepNudgeClear() {
-        if (nudge == null) return;
+        if (nudge == null || couch != null) return;   // «كنبة»: a card of the row (CouchHome)
         if (nudge.getTranslationX() != 0f) nudge.setTranslationX(0f);
         if (nudge.getTranslationY() != 0f) nudge.setTranslationY(0f);
         if (nudge.getVisibility() != View.VISIBLE || nudge.getWidth() == 0) return;
@@ -3043,6 +3079,7 @@ public class MainActivity extends Activity {
             : m == VersionMismatchRule.HOME_OLDER ? S.t("حدّث الشاشة الرئيسية عشان تعمل مزايا شاشة التوقف الجديدة") : null;
     }
     private boolean cityChosenNow = true;   // from the screensaver's last answer: true when it said nothing, so nobody is asked
+    private boolean couchLeft;   // the notice went back to its bar from «كنبة»: its look again
     private boolean nudgeFocused;   // the bar took the focus once in this run of the home
 
     /**
@@ -3051,9 +3088,12 @@ public class MainActivity extends Activity {
      */
     private void wireNudge() {
         if (nudge == null || pills == null || pills.isEmpty()) return;
+        if (couch != null) return;   // a card of the row: wireFocus
         boolean on = nudge.getVisibility() == View.VISIBLE && !noticeFixed;   // a notice without a button: nothing up there to reach
         for (View p : pills) p.setNextFocusUpId(on ? nudgeCard.getId() : p.getId());
         int pill0 = pills.get(0).getId();
+        nudgeCard.setOnKeyListener(null);
+        nudgeLater.setOnKeyListener(null);
         nudgeCard.setNextFocusUpId(nudgeCard.getId());
         nudgeLater.setNextFocusUpId(nudgeLater.getId());
         nudgeCard.setNextFocusDownId(pill0);
@@ -3134,7 +3174,7 @@ public class MainActivity extends Activity {
     /** as the home comes to the front: show or hide the bar; {@code takeFocus} puts the focus on it the first time it appears (after the home has laid out and put its own focus), so OK is all it takes */
     private void updateHomeNudge(boolean takeFocus) {
         if (nudge == null) return;
-        if (cleanShown) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // «UrTV النظيف»: no notices
+        if (cleanShown) { nudge.setVisibility(View.GONE); if (couch != null) couch.row(); wireNudge(); return; }   // «UrTV النظيف»: no notices
         android.content.SharedPreferences np = getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
         long nowMs = System.currentTimeMillis();
         boolean kids = Parental.state(this).kids;
@@ -3184,7 +3224,9 @@ public class MainActivity extends Activity {
         nudgeAsk.setVisibility(askStock || askUpdate || askExtras || askOverlay || askResume || askCity || askDoctor || notice != null ? View.VISIBLE : View.GONE);
         nudgeCard.setVisibility(noticeFixed ? View.GONE : View.VISIBLE);
         nudgeLater.setVisibility(notice != null ? View.GONE : View.VISIBLE);
-        if (show && !was) {
+        if (couch != null) { nudge.setBackground(null); couch.noticeWords(nudgeAsk, nudgeCard, nudgeLater); }
+        else if (show && !was || show && couchLeft) {
+            couchLeft = false;
             GlassStyle.Look l = homeGlass();
             // 4.4 the owner (no pills): ONE glass strip, plain words in it; only the focused choice has a fill (the focus ring), none a capsule
             nudge.setBackground(GlassPaint.fill(this, opaque(l.dialog), NUDGE_RADIUS, l.line));
@@ -3196,7 +3238,8 @@ public class MainActivity extends Activity {
             nudgeLater.setTextColor(GlassPaint.focusColors(l.text, l.onFocus));
         }
         nudge.setVisibility(show ? View.VISIBLE : View.GONE);
-        wireNudge();
+        if (couch != null) { couch.row(); wireFocus(); }
+        else wireNudge();
         if (show && takeFocus && !nudgeFocused && notice == null) nudge.post(() -> { if (nudge.getVisibility() == View.VISIBLE && !nudgeFocused) { nudgeFocused = true; nudgeCard.requestFocus(); } });
         else if (!show && was && (nudgeCard.hasFocus() || nudgeLater.hasFocus()) && !dockCards.isEmpty()) dockCards.get(0).requestFocus();
     }
@@ -3996,7 +4039,7 @@ public class MainActivity extends Activity {
         boolean inBar = f != null && (dockCards.contains(f) || f == allAppsCard || f == settingsCard) && edit == null;
         // 4.4 beta 4 (the supervisor, run 23: «يوتيوب» drawn over the match card): with the big clock the strip comes down to the apps row, over the place
         // of the name above the tray, so the name goes under the tile as in «تكبير وظل»
-        boolean under = appsZoom || (bigClockOn && homeCard != null && homeCard.inRow());
+        boolean under = couch != null || appsZoom || (bigClockOn && homeCard != null && homeCard.inRow());
         placeZoomName(under && inBar ? f : null);
         if (under) inBar = false;   // «تكبير وظل»: the name is under the tile, not above the tray
         // this runs on every step of the tray's scroll: a new animator each step (cancel and restart, an invalidation each) is exactly what makes a scroll janky;
@@ -4020,7 +4063,9 @@ public class MainActivity extends Activity {
     /** A and B have no tray (the row stands on the photo); C wears the home's material as always; the row's height is the way's own */
     private void applyAppsLook() {
         if (tray == null) return;
-        tray.setBackground(FavBar.TILES.equals(appsLook) ? dockBand : null);
+        tray.setBackground(couch != null ? couch.tray(tray) : FavBar.TILES.equals(appsLook) ? dockBand : null);
+        tray.setClipToOutline(couch == null);   // «كنبة»: the ring of the first icon comes near the tray's corner; the tray's own bounds clip what scrolls
+        couchTray();
         int side = FavBar.padSide(appsLook, getResources().getDisplayMetrics().heightPixels);
         int sh = getResources().getDisplayMetrics().heightPixels;
         if (dockRow != null && glassWay()) {   // 4.5 «زجاجي»: the glass round the icons, room for the focused one to grow, the grid's rows
@@ -4034,6 +4079,7 @@ public class MainActivity extends Activity {
         } else if (dockRow != null) {
             dockRow.glass(null, 1, 0, 0, 0);
             dockRow.setPadding(side, bar(FavBar.PAD_TOP), side, bar(FavBar.PAD_TOP));
+            if (couch != null) dockRow.setPadding(bar(CouchPlan.TRAY_X), bar(CouchPlan.TRAY_Y), bar(CouchPlan.TRAY_X), bar(CouchPlan.TRAY_Y));
         }
         applyTrayHeight();
         fitTray();
@@ -4048,6 +4094,7 @@ public class MainActivity extends Activity {
      */
     private String appsAlignNow = "center";
     private void alignApps(String align) {
+        if (couch != null) align = "center";   // «كنبة»: one axis, the clock's
         if (dockRow == null || align == null || align.equals(appsAlignNow)) return;
         appsAlignNow = align;
         dockRow.setGravity(FavBar.alignGravity(align));
@@ -4077,13 +4124,14 @@ public class MainActivity extends Activity {
             }
             if (w > dockRow.getPaddingLeft() + dockRow.getPaddingRight() && w < room) want = w;
         }
+        if (couch != null && dockRow.getChildCount() > 0) { want = Math.min(room, bar(CouchPlan.tray(dockRow.getChildCount(), couch.cardsInRow())[1])); if (want >= room) want = -1; }
         int g = FavBar.alignGravity(appsAlignNow) & Gravity.HORIZONTAL_GRAVITY_MASK;
         if (lp.width != want || lp.gravity != g) { lp.width = want; lp.gravity = g; tray.setLayoutParams(lp); }
         if (tvRowsBox != null && tvRowsBox.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {   // the row under it, the bar's own start and end
             int free = want < 0 ? 0 : Math.max(0, room - want);
             int left = FavBar.alignedLeft(appsAlignNow) ? 0 : FavBar.alignedRight(appsAlignNow) ? free : free / 2;   // the screen's own left and right (absolute, as alignGravity): named by FavBar, not written as a side here
             ViewGroup.MarginLayoutParams t = (ViewGroup.MarginLayoutParams) tvRowsBox.getLayoutParams();
-            int l = bar(FavBar.SIDE) + left, r = bar(FavBar.SIDE) + free - left;
+            int out = bar(couch != null ? CouchPlan.SIDE : FavBar.SIDE), l = out + left, r = out + free - left;
             if (t.leftMargin != l || t.rightMargin != r) { t.leftMargin = l; t.rightMargin = r; tvRowsBox.setLayoutParams(t); }
         }
     }
@@ -4108,6 +4156,17 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** the tray's place on the screen: «كنبة»'s own edges and height over the screen's bottom, or the home's as it was */
+    private void couchTray() {
+        if (bottomBlock == null || !(bottomBlock.getLayoutParams() instanceof FrameLayout.LayoutParams)) return;
+        int side = bar(couch != null ? CouchPlan.SIDE : FavBar.SIDE), under = bar(couch != null ? CouchPlan.TRAY_BOTTOM : FavBar.REST_BOTTOM);
+        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) bottomBlock.getLayoutParams();
+        if (p.leftMargin == side && p.rightMargin == side && p.bottomMargin == under) return;
+        p.leftMargin = p.rightMargin = side;
+        p.bottomMargin = under;
+        bottomBlock.setLayoutParams(p);
+    }
+
     /** every cell of the row its place again (the last has no end margin) */
     private void relayDock() {
         int n = dockRow.getChildCount();
@@ -4126,7 +4185,7 @@ public class MainActivity extends Activity {
         boolean gear = icons || appsCouch;
         if (!glassWay() && !gear) return;
         int sh = getResources().getDisplayMetrics().heightPixels;
-        int corner = icons ? FavBar.radius(FavBar.ICONS, sh) : glassWay() ? FavBar.glassRadius(sh, glassK) : FavBar.radius(appsLook, sh);
+        int corner = couch != null ? bar(CouchPlan.ICON_RADIUS) : icons ? FavBar.radius(FavBar.ICONS, sh) : glassWay() ? FavBar.glassRadius(sh, glassK) : FavBar.radius(appsLook, sh);
         if (gear) addSettingsTile(corner, glassWay() ? 1f : FavBar.aspect(appsLook));
         if (!glassWay() && !icons) { relayDock(); return; }   // «كل التطبيقات» stays the glass's and the icons' own
         AspectFrame card = new AspectFrame(this);
@@ -4145,10 +4204,14 @@ public class MainActivity extends Activity {
         bg.setStroke(Math.max(1, bar(1.5f)), lightNow ? 0x2E14161A : 0x59FFFFFF);
         card.setBackground(bg);
         AllAppsMark mark = new AllAppsMark(this);
+        mark.dots = couch != null;
+        if (couch != null) { bg.setColor(0x21FFFFFF); bg.setStroke(0, 0); }
         if (lightNow) mark.ink(palette().ink);
         card.addView(mark, new FrameLayout.LayoutParams(-1, -1));
         card.setOnClickListener(v -> openAllApps());
+        final View ring = couchMark(card);
         card.setOnFocusChangeListener((v, has) -> {
+            if (couch != null) { couchFocus(v, ring, has); return; }
             scaleTo(v, has ? FavBar.ZOOM_SCALE : 1f);   /* the owner (19 Nov, no ring): the size is the focus, also on a weak TV */   // a weak TV: nothing grows
             v.animate().translationZ(has ? dp(2 * GlowLook.LIFT_DP) : 0).setInterpolator(Motion.ease()).setDuration(Motion.move(MainActivity.this)).start();
             if (!has) return;
@@ -4192,7 +4255,10 @@ public class MainActivity extends Activity {
         gear.setPadding(pad, pad, pad, pad);
         card.addView(gear, new FrameLayout.LayoutParams(-1, -1));
         card.setOnClickListener(v -> openSettingsScreen());
+        if (couch != null) { bg.setColor(0x21FFFFFF); gear.setPadding(bar(32), bar(32), bar(32), bar(32)); }
+        final View ring = couchMark(card);
         card.setOnFocusChangeListener((v, has) -> {
+            if (couch != null) { couchFocus(v, ring, has); return; }
             scaleTo(v, has ? FavBar.ZOOM_SCALE : 1f);
             v.animate().translationZ(has ? dp(2 * GlowLook.LIFT_DP) : 0).setInterpolator(Motion.ease()).setDuration(Motion.move(MainActivity.this)).start();
             if (has) { lastFocusedId = v.getId(); nameCard = v; title.setText(S.t("الإعدادات")); placeName(); }   // the name above the tray is its own (run 21: the last app's stayed)
@@ -4205,6 +4271,16 @@ public class MainActivity extends Activity {
         settingsBox = box;
         settingsCard = card;
         dockRow.addView(box);
+    }
+
+    /** the focus ring of «كنبة» on one of the row's own two tiles; null in the other looks */
+    private View couchMark(FrameLayout card) {
+        if (couch == null) return null;
+        View v = new View(this);
+        v.setBackground(couchRing());
+        v.setAlpha(0f);
+        card.addView(v, new FrameLayout.LayoutParams(-1, -1));
+        return v;
     }
 
     private int sh() { return getResources().getDisplayMetrics().heightPixels; }
@@ -4235,7 +4311,13 @@ public class MainActivity extends Activity {
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         AllAppsMark(Context c) { super(c); p.setColor(0xF2FFFFFF); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
         void ink(int color) { p.setColor(color); invalidate(); }
+        boolean dots;   // «كنبة»: three dots in a row
         @Override protected void onDraw(Canvas c) {
+            if (dots) {
+                float s = getWidth() / 112f, y = getHeight() / 2f;
+                for (int i = -1; i <= 1; i++) c.drawCircle(getWidth() / 2f + i * 12 * s, y, 4 * s, p);
+                return;
+            }
             float w = getWidth(), s = w * 0.17f, g = w * 0.08f, x0 = (w - 2 * s - g) / 2f, y0 = (getHeight() - 2 * s - g) / 2f, r = s * 0.3f;
             for (int i = 0; i < 4; i++) {
                 float x = x0 + (i % 2) * (s + g), y = y0 + (i / 2) * (s + g);
@@ -4272,6 +4354,8 @@ public class MainActivity extends Activity {
         if (tag instanceof App) zoomName.setText(((App) tag).label);
         else if (f == allAppsCard) zoomName.setText(S.t("كل التطبيقات"));
         else if (f == settingsCard) zoomName.setText(S.t("الإعدادات"));
+        zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(couch != null ? CouchPlan.NAME * CouchHome.big(getResources().getConfiguration().fontScale) : FavBar.NAME_PX * 0.8f));
+        zoomName.setIncludeFontPadding(couch == null);
         zoomName.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         int[] a = new int[2], h = new int[2], t = new int[2];
         f.getLocationInWindow(a);
@@ -4280,7 +4364,7 @@ public class MainActivity extends Activity {
         float centre = a[0] + f.getWidth() * f.getScaleX() / 2f;   // the tile grows about its centre
         zoomName.setX(centre - h[0] - zoomName.getMeasuredWidth() / 2f);   // its place on the screen, whichever side it starts from
         if (glassWay()) zoomName.setTranslationY(t[1] - h[1] + FavBar.glassGrow(getResources().getDisplayMetrics().heightPixels, glassK) - zoomName.getMeasuredHeight() - bar(10));   // «زجاجي»: over the bar, alone
-        else zoomName.setTranslationY(t[1] - h[1] + tray.getHeight() + bar(8));
+        else zoomName.setTranslationY(t[1] - h[1] + tray.getHeight() + bar(couch != null ? CouchPlan.NAME_GAP : 8));
         if (zoomName.getAlpha() < 1f) zoomName.animate().alpha(1f).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
     }
 
@@ -4503,12 +4587,18 @@ public class MainActivity extends Activity {
      */
     private void paintScrim() {
         if (scrim == null) return;
+        if (couch != null) {   // the scene's own dark, at the top and the bottom only, the same in light and dark (never a white wash over the photo)
+            scrim.setBackground(new CouchShade(couch.glass.tint()));
+            return;
+        }
         scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, Look.scrim(palette().scrim, bigClockOn)));
     }
 
     private void applyLook(boolean light) {
         GlassSource.setHomeLight(this, light);   // «تلقائي» on the other screens follows the home (kept only when it changes)
-        String key = lookNow + "|" + GlassStyle.barPercent() + "|" + GlassStyle.dimPercent() + "|" + GlassStyle.focusStyle() + "|" + GlassStyle.of(lookNow, false).accent + "|" + GlassStyle.materialKey();   // a touch of «اللون والتحكم» repaints too
+        String key = lookNow + "|" + GlassStyle.barPercent() + "|" + GlassStyle.dimPercent() + "|" + GlassStyle.focusStyle() + "|" + GlassStyle.of(lookNow, false).accent + "|" + GlassStyle.materialKey() + (couch == null ? "" : "|couch" + light);   // a touch of «اللون والتحكم» repaints too
+        final boolean cardsLight = light;
+        if (couch != null) { couch.light(light); light = false; }   // LAYOUT.md §10: only its glass turns light; the photo, the clock and the words over it stay
         if (light == lightNow && key.equals(paletteLook)) return;
         applyGlowMode();
         boolean lightTurned = light != lightNow;
@@ -4540,7 +4630,7 @@ public class MainActivity extends Activity {
         trayRingColor = m.ring; trayRingPx = m.ringWidth;
         if (wallDimView != null) wallDimView.setAlpha(GlassStyle.dimPercent() / 100f);
         for (View c : dockCards) { GradientDrawable r = ringByCard.get(c); if (r != null) r.setStroke(trayRingW(), trayRing()); }
-        if (homeCard != null) { homeCard.look(lookNow); homeCard.light(light); if (resumed) homeCard.refresh(); }   // the cards' page takes the new material now (its address changed), not at the next return   // the football home's widgets: the same light or dark glass
+        if (homeCard != null) { homeCard.look(lookNow); homeCard.light(cardsLight); if (resumed) homeCard.refresh(); }   // the cards' page takes the new material now (its address changed), not at the next return   // the football home's widgets: the same light or dark glass
         updateNetIcon();   // its colour is the look's secondary ink
     }
 
@@ -4658,7 +4748,85 @@ public class MainActivity extends Activity {
 
     private boolean sceneBlank;   // no scene could be drawn: the wall photos are shown under the scene layer (SceneHome.Backdrop)
 
+    /**
+     * The layout is «كنبة» (or no longer): its whole look made or taken away (CouchHome), before anything of this tick is drawn. The old header (the greeting's
+     * column with the small clock) stays laid out and unseen under it: the minute's text is read from it.
+     */
+    private boolean couchTick(ConfigSnapshot cfg) {
+        boolean want = "couch".equals(cfg.homeLayout);
+        if (want == (couch != null) || hero == null || sceneBackdrop == null) return false;
+        if (want) {
+            if (sceneHome != null) { sceneHome.shutdown(); sceneBackdrop.removeView(sceneHome); sceneHome = null; scenesOn = false; }
+            if (photoGlass != null) { photoGlass.shutdown(); sceneBackdrop.removeView(photoGlass); photoGlass = null; }
+            sceneBlank = false;
+            couch = new CouchHome(this, hero, sceneBackdrop, sceneBackdrop.indexOfChild(wallFront) + 1, font("light"), font("regular"), font("medium"), new CouchHome.Host() {
+                @Override public void none(boolean none) { couchNone(none); }
+                @Override public void shade(int tint) { paintScrim(); }
+                @Override public void rowChanged() { handler.post(() -> { if (couch == null || isDestroyed()) return; if (homeCard != null) homeCard.fit(); if (dockRow != null) relayDock(); fitTray(); wireFocus(); }); }
+                @Override public int cards() { return homeCard == null || cleanShown ? 0 : homeCard.shownCards(); }
+            });
+            couch.noticeIn(nudge);
+            Drawable d = wallFront.getDrawable();
+            if (d instanceof BitmapDrawable && ((BitmapDrawable) d).getBitmap() != null) couch.stage.wall(((BitmapDrawable) d).getBitmap());
+        } else {
+            couch.shutdown();
+            couch = null;
+            couchLeft = true;
+            scenesOn = false;
+            wallBack.setVisibility(View.VISIBLE);
+            wallFront.setVisibility(View.VISIBLE);
+            if (wallFront.getDrawable() == null) nextWallpaper();
+        }
+        clockBlock.setVisibility(want ? View.INVISIBLE : View.VISIBLE);
+        pillBar.couch(want ? couch.glass : null, centerPill, sh());
+        bigClockOn = want;
+        paletteLook = "";   // every colour again
+        if (sideCards != null) sideCards.drop();
+        updateHomeNudge(false);
+        if (homeCard != null) handler.post(homeCard::fit);
+        return true;
+    }
+
+    /** {it is night by the city's Maghrib and Fajr, there is fog}: only what the two settings ask */
+    private boolean[] sceneMood(ConfigSnapshot cfg) {
+        boolean night = false, fog = false;
+        if (cfg.sceneByTime) try {   // the city's Maghrib to its Fajr (the same prayer times as the adhan)
+            sa.urtv.home.tilawah.DayParts d = sa.urtv.home.tilawah.DayParts.now(this, cfg.placeFragment(), cfg.placeTicket());
+            long t = System.currentTimeMillis();
+            night = t >= d.maghrib || t < d.fajr;
+        } catch (RuntimeException ignored) { }
+        if (cfg.sceneByWeather) {   // the greeting's last weather answer (kept 30 minutes; none while the greeting is off)
+            android.content.SharedPreferences g = getSharedPreferences("greeting", MODE_PRIVATE);
+            fog = System.currentTimeMillis() - g.getLong("at", 0) < 2 * 60 * 60 * 1000L && ScenePlan.fog(g.getInt("code", -1));
+        }
+        return new boolean[] {night, fog};
+    }
+
+    /** no scene of «كنبة» can be drawn: the home's own photos under its clock, until one can */
+    private void couchNone(boolean none) {
+        sceneBlank = none;
+        scenesOn = !none;
+        for (ImageView w : new ImageView[] {wallBack, wallFront}) w.setVisibility(none ? View.VISIBLE : View.INVISIBLE);
+        if (none) nextWallpaper(); else { handler.removeCallbacks(rotateWallpaper); wallGen++; }
+    }
+
+    /** «كنبة»'s minute: the scenes (or the home's own photos), the digits, the date and the greeting */
+    private void couchMinute(ConfigSnapshot cfg) {
+        boolean on = "scenes".equals(cfg.homeBg);
+        couch.stage.setTime(clock.getText());
+        couch.stage.set(on, cfg.scenePacks, ScenePlan.stay(cfg.sceneStay));
+        if (on) { boolean[] m = sceneMood(cfg); couch.stage.mood(cfg.sceneByTime, m[0], cfg.sceneByWeather, m[1]); }
+        if (on != scenesOn && !(on && sceneBlank)) {
+            scenesOn = on;
+            sceneBlank = false;
+            if (on) { handler.removeCallbacks(rotateWallpaper); wallGen++; for (ImageView w : new ImageView[] {wallBack, wallFront}) w.setImageDrawable(null); } else nextWallpaper();
+        }
+        for (ImageView w : new ImageView[] {wallBack, wallFront}) w.setVisibility(on && !sceneBlank ? View.INVISIBLE : View.VISIBLE);
+        if (resumed) couch.stage.start();
+    }
+
     private void sceneTick(ConfigSnapshot cfg) {
+        if (couch != null) { couchMinute(cfg); return; }
         boolean on = "scenes".equals(cfg.homeBg);   // 4.4 «الخلفية ← الآفاق» (any layout); the glass clock is «الساعة»'s own choice
         // 4.4 the owner (sweep 2, option 2; sweep 3: every layout): the cards (the couch strip under the clock, or the box beside it, which can reach
         // the glass clock's box) would sit over the glass clock, so while any card shows the header's regular clock takes its place (the scene stays);
@@ -4678,17 +4846,8 @@ public class MainActivity extends Activity {
         }
         if (on) {
             sceneHome.set(true, cfg.scenePacks, ScenePlan.stay(cfg.sceneStay), homeCard != null && homeCard.shownCards() > 0 && !homeCard.inRow(), homeCard != null && homeCard.inRow(), Dir.rtl(), glass);   // «كنبة»: the cards are under it, the clock in the middle
-            boolean night = false, fog = false;
-            if (cfg.sceneByTime) try {   // the city's Maghrib to its Fajr (the same prayer times as the adhan)
-                sa.urtv.home.tilawah.DayParts d = sa.urtv.home.tilawah.DayParts.now(this, cfg.placeFragment(), cfg.placeTicket());
-                long t = System.currentTimeMillis();
-                night = t >= d.maghrib || t < d.fajr;
-            } catch (RuntimeException ignored) { }
-            if (cfg.sceneByWeather) {   // the greeting's last weather answer (kept 30 minutes; none while the greeting is off)
-                android.content.SharedPreferences g = getSharedPreferences("greeting", MODE_PRIVATE);
-                fog = System.currentTimeMillis() - g.getLong("at", 0) < 2 * 60 * 60 * 1000L && ScenePlan.fog(g.getInt("code", -1));
-            }
-            sceneHome.mood(cfg.sceneByTime, night, cfg.sceneByWeather, fog);
+            boolean[] mood = sceneMood(cfg);
+            sceneHome.mood(cfg.sceneByTime, mood[0], cfg.sceneByWeather, mood[1]);
         } else if (sceneHome != null) {   // turned off: the layer goes whole (its views, its pictures, its timer and its thread)
             sceneHome.shutdown();
             sceneBackdrop.removeView(sceneHome);
@@ -4766,7 +4925,7 @@ public class MainActivity extends Activity {
 
     /** the lines under the header clock at the clock's own row while the big clock is on (never above it: the greeting and the weather stay clear), else in place */
     private void applyLift() {
-        if (clock == null || date == null) return;
+        if (clock == null || date == null || couch != null) return;   // «كنبة» has its own date over the digits (CouchHome)
         // 4.4 beta 4 (the tester, build 629, «بدون» as the home card: the date drawn over «مساء الخير» and the Wi-Fi icon): the clock is in its own row
         // (clockRow), the date in the column: the clock's top in the column's own measure is its row's top plus its own, never its own alone (that was 0, so
         // the date went up to the top of the column, over the greeting)
@@ -4859,6 +5018,7 @@ public class MainActivity extends Activity {
         greetingLine.update(h, cfg);
         footballHeader();
         lookNow = cfg.look();
+        boolean couchTurned = couchTick(cfg);
         applyLook(Look.light(cfg.appearance(), dayBySun(cfg), h * 60 + now.get(Calendar.MINUTE)));
         GlassStyle.Look glassNow = homeGlass();
         for (Pill p : new Pill[] {inputsPill, tasksPill, tilawahPill, centerPill, marketsPill, matchesPill, searchPill, phonePill, updatePill, bellPill}) if (p != null) p.look(glassNow);   // «رملي»: its own buttons
@@ -4870,8 +5030,8 @@ public class MainActivity extends Activity {
         ampm.setVisibility(h24 ? View.GONE : View.VISIBLE);
         sceneTick(cfg);
         alignApps(cfg.appsAlign);   // 4.4 beta 2 «محاذاة التطبيقات»
-        String wayNow = FavBar.look(cfg.appsStyle);
-        boolean couchNow = homeCard != null && homeCard.couch();
+        String wayNow = couch != null ? FavBar.ICONS : FavBar.look(cfg.appsStyle);   // «كنبة»: one glass tray of icons, whatever the other looks' way is
+        boolean couchNow = couch != null;
         boolean gearNew = couchNow != appsCouch;   // the layout turned «كنبة» (or left it): «الإعدادات» joins the row's end (or leaves it)
         appsCouch = couchNow;
         float kNow = FavBar.glassK(cfg.glassSize);
@@ -4879,6 +5039,7 @@ public class MainActivity extends Activity {
         boolean glassNew = FavBar.GLASS.equals(wayNow) && wayNow.equals(appsLook) && (kNow != glassK || rowsNow != glassRowsN);   // 4.5 «زجاجي»: another size or rows
         glassK = kNow;
         glassRowsN = rowsNow;
+        if (couchTurned) appsLook = "";   // the row, its tray and its place made again
         if (glassNew) {
             applyAppsLook();
             buildApps();
@@ -4934,6 +5095,10 @@ public class MainActivity extends Activity {
         if (DateNum.hijriOff(cfg.fragment)) hijri = "";   // GitHub #15 «التاريخ الهجري» off: the Gregorian date alone
         date.setText(arabicDigits(hijri.isEmpty() ? greg : hijri + "  –  " + greg));
         if (S.en()) date.setText(arabicDigits(englishDate(now, tz, HijriShift.fromFragment(cfg.fragment), DateNum.on(cfg.fragment), DateNum.hijriOff(cfg.fragment))));   // the same line in English (MonthNames.hijriEn)
+        if (couch != null) {
+            String day = DateNum.on(cfg.fragment) ? date.getText().toString() : arabicDigits(CouchDate.line(now, tz, HijriShift.fromFragment(cfg.fragment), MonthNames.levant(cfg.fragment), DateNum.hijriOff(cfg.fragment), S.en()));
+            couch.tick(clock.getText(), day, greeting.getText(), greeting.getVisibility() == View.VISIBLE);
+        }
         updateAdhanBar(cfg);
         updatePrayerLine();
         applyListenPill(cfg.listenPillOn);
@@ -5477,6 +5642,7 @@ public class MainActivity extends Activity {
         wallFront.setScaleY(1f);
         wallFront.setTranslationX(0);   // nor its crop (PhotoGlass frames the new one)
         wallFront.setTranslationY(0);
+        if (couch != null) couch.stage.wall(bm);
         if (photoGlass != null) photoGlass.show(bm, key, NetGate.allowed(resumed, NetGateAndroid.displayOn(this)));   // after the swap: its zoom is the new photo's
         fullPhotoShown = true;
         logFirstPhoto("full photo");

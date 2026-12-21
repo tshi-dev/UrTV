@@ -1,0 +1,49 @@
+package sa.urtv.home;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * 4.4 «كنبة»: where the clock stands in each scene, decided once, in the app's own scenes/couch-clock.tsv, and proven on the PC for every minute of the day in
+ * both kinds of digits (tests/couch_clock_test.py): nothing is weighed on the TV. One line a scene: pack, id, the photo file's size in bytes (another photo
+ * under the same name is not the one that was checked: the clock in front of it), the digits' top (px of 1080), and the scenery's cut-out (a file beside the
+ * table and its box "x,y,w,h" in px of 1920 x 1080), or "-" when no scenery reaches the digits there. No Android in here.
+ */
+final class CouchDepth {
+    final int top;
+    final String cut;    // the cut-out's file; null: none
+    final int[] at;      // its box
+    private final long bytes;
+
+    private CouchDepth(long bytes, int top, String cut, int[] at) { this.bytes = bytes; this.top = top; this.cut = cut; this.at = at; }
+
+    /** the clock in front of the picture, at its usual height: a photo of the person's own, a scene the table does not know */
+    static final CouchDepth FRONT = new CouchDepth(0, CouchPlan.CLOCK_TOP, null, null);
+
+    static Map<String, CouchDepth> parse(String tsv) {
+        Map<String, CouchDepth> m = new HashMap<>();
+        if (tsv == null) return m;
+        for (String line : tsv.split("\n")) {
+            if (line.startsWith("#") || line.trim().isEmpty()) continue;
+            String[] f = line.trim().split("\t");
+            if (f.length < 6) continue;
+            try {
+                int[] at = null;
+                if (!"-".equals(f[4])) {
+                    String[] b = f[5].split(",");
+                    at = new int[] {Integer.parseInt(b[0]), Integer.parseInt(b[1]), Integer.parseInt(b[2]), Integer.parseInt(b[3])};
+                }
+                m.put(f[0] + "/" + f[1], new CouchDepth(Long.parseLong(f[2]), Integer.parseInt(f[3]), at == null ? null : f[4], at));
+            } catch (RuntimeException e) {
+                // left out: the clock in front
+            }
+        }
+        return m;
+    }
+
+    /** the scene's line, when the photo is the one that was checked */
+    static CouchDepth of(Map<String, CouchDepth> table, ScenePlan.Scene s, long photoBytes) {
+        CouchDepth d = table.get(s.pack + "/" + s.id);
+        return d == null || d.bytes != photoBytes ? FRONT : d;
+    }
+}

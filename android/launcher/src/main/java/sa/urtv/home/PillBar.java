@@ -46,6 +46,40 @@ final class PillBar extends LinearLayout {
     /** the buttons that stay when the row is closed */
     void mains(View... v) { for (View x : v) if (x != null) mains.add(x); }
 
+    private CouchGlass.Pane couch;   // 4.4 «كنبة» (LAYOUT.md §10): one round glass button at the grid's corner; the others come out beside it as before
+    private View only;
+    private int screenH;
+
+    /** the look «كنبة» (its glass), with the one button that stays; null: the bar as it was */
+    void couch(CouchGlass glass, View button, int screenH) {
+        couch = glass == null ? null : glass.pane(this, CouchPlan.ROUND, 0);
+        only = button;
+        this.screenH = screenH;
+        if (glass == null) { setScaleX(1f); setScaleY(1f); setTranslationX(0f); setTranslationY(0f); }
+        apply();
+    }
+
+    /** «كنبة»: its size and its corner of the screen, whatever the header's own margins are */
+    private void corner() {
+        if (couch == null) return;
+        float k = CouchPlan.px(CouchPlan.BUTTON, screenH) / (float) Math.round(dp * Pill.HEIGHT);
+        boolean rtl = Dir.rtl();
+        setPivotX(rtl ? 0 : getWidth());
+        setPivotY(0);
+        setScaleX(k);
+        setScaleY(k);
+        float in = CouchPlan.px(CouchPlan.SIDE, screenH) - CouchPlan.px(HomeGrid.EDGE, screenH) - Math.round(4 * dp);
+        setTranslationX(rtl ? in : -in);
+        setTranslationY(CouchPlan.px(CouchPlan.BUTTON_TOP, screenH) - Math.round(36 * dp));
+    }
+
+    @Override protected void onLayout(boolean changed, int l, int t, int r, int b) { super.onLayout(changed, l, t, r, b); corner(); }
+
+    private boolean stays(View v) {
+        if (couch == null || only == null || only.getParent() != this || only.getVisibility() != VISIBLE) return mains.contains(v);
+        return v == only;
+    }
+
     /** a part of the bar that is not a Pill (the network status): drawn on the bar, always shown */
     void member(View v) { members.add(v); }
 
@@ -84,13 +118,13 @@ final class PillBar extends LinearLayout {
 
     /** one Pill at the openness of now: not a main one, not a member */
     private void shape(View v) {
-        if (!(v instanceof Pill) || mains.contains(v) || members.contains(v)) return;
+        if (!(v instanceof Pill) || members.contains(v) || stays(v) && margins.get(v) == null) return;
         ViewGroup.LayoutParams raw = v.getLayoutParams();
         if (!(raw instanceof LinearLayout.LayoutParams)) return;
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) raw;
         int[] m = margins.get(v);
         if (m == null) { m = new int[] {lp.getMarginStart(), lp.getMarginEnd()}; margins.put(v, m); }
-        if (open >= 1f) { lp.width = ViewGroup.LayoutParams.WRAP_CONTENT; lp.setMarginStart(m[0]); lp.setMarginEnd(m[1]); v.setAlpha(1f); v.setFocusable(true); return; }
+        if (open >= 1f || stays(v)) { lp.width = ViewGroup.LayoutParams.WRAP_CONTENT; lp.setMarginStart(m[0]); lp.setMarginEnd(m[1]); v.setAlpha(1f); v.setFocusable(true); return; }
         lp.width = Math.round(dp * Pill.HEIGHT * open);
         lp.setMarginStart(Math.round(m[0] * open));
         lp.setMarginEnd(Math.round(m[1] * open));
@@ -128,7 +162,11 @@ final class PillBar extends LinearLayout {
             if (!(v instanceof Pill || members.contains(v)) || v.getVisibility() != VISIBLE || v.getWidth() == 0) continue;
             l = Math.min(l, v.getLeft()); t = Math.min(t, v.getTop()); rt = Math.max(rt, v.getRight()); b = Math.max(b, v.getBottom());
         }
-        if (l < rt) {
+        if (l < rt && couch != null) {
+            r.set(l, t, rt, b);
+            float round = (b - t) / 2f, panel = CouchPlan.px(20, screenH);   // alone a round button; open a panel, never a capsule round the row
+            couch.draw(c, r, round + (panel - round) * open);
+        } else if (l < rt) {
             r.set(l - 4 * dp, t - 4 * dp, rt + 4 * dp, b + 4 * dp);
             c.drawRoundRect(r, radius, radius, fill);
             c.drawRoundRect(r, radius, radius, line);

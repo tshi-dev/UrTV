@@ -1,0 +1,157 @@
+package sa.urtv.home;
+
+import android.animation.ValueAnimator;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapShader;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.drawable.Drawable;
+import android.view.View;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 4.4 «كنبة» (docs/design/LAYOUT.md §10): the look's one glass, for the cards, the tray and the round button. The scene is made small, shaded as the photo is and
+ * blurred ONCE when it comes (bake(), off the UI thread), and every pane draws its own piece of that one small picture under the look's tint and a fine
+ * line; nothing is blurred again while a scene stays. When the scene changes the panes fade with it. A weak TV: a flat tint, no picture at all.
+ */
+final class CouchGlass {
+    /** a scene's glass: its small blurred picture (null on a weak TV) and its own dark */
+    static final class Baked {
+        final Bitmap blur;
+        final int tint;
+        Baked(Bitmap blur, int tint) { this.blur = blur; this.tint = tint; }
+    }
+
+    private final boolean flat;
+    private final List<Pane> panes = new ArrayList<>();
+    private Baked now = new Baked(null, CouchPlan.tint(null)), was;
+    private Shader nowShader, wasShader;
+    private float mix = 1f;
+    private boolean light;
+    private ValueAnimator fade;
+
+    CouchGlass(boolean weak) { flat = weak; }
+
+    /** off the UI thread: the photo as the screen shows it, small, under the look's shade, blurred once */
+    static Baked bake(Bitmap photo, boolean weak) {
+        if (photo == null) return new Baked(null, CouchPlan.tint(null));
+        try {
+            int w = GlassStyle.W, h = GlassStyle.H;
+            Bitmap small = Bitmap.createScaledBitmap(photo, w * 2, h * 2, true);
+            int[] px = new int[w * 2 * h * 2];
+            small.getPixels(px, 0, w * 2, 0, 0, w * 2, h * 2);
+            if (small != photo) small.recycle();
+            px = GlassStyle.downscale(px, w * 2, h * 2);
+            int tint = CouchPlan.tint(px);
+            if (weak) return new Baked(null, tint);
+            int[] shade = CouchPlan.shade(tint);
+            for (int y = 0; y < h; y++) {
+                float at = (y + 0.5f) / h;
+                float a = at < CouchPlan.SHADE_AT[1] ? (shade[0] >>> 24) / 255f * (1 - at / CouchPlan.SHADE_AT[1])
+                        : at < CouchPlan.SHADE_AT[2] ? 0f : (shade[3] >>> 24) / 255f * (at - CouchPlan.SHADE_AT[2]) / (1 - CouchPlan.SHADE_AT[2]);
+                if (a <= 0f) continue;
+                int over = Math.round(a * 255) << 24 | tint;
+                for (int x = 0; x < w; x++) px[y * w + x] = Look.over(over, px[y * w + x]);
+            }
+            return new Baked(Bitmap.createBitmap(GlassStyle.blur(px, w, h), w, h, Bitmap.Config.ARGB_8888), tint);
+        } catch (RuntimeException | OutOfMemoryError e) {
+            return new Baked(null, CouchPlan.tint(null));
+        }
+    }
+
+    int tint() { return now.tint; }
+
+    /** a new scene (or photo): the panes take its glass, fading as long as the scene does (0: at once) */
+    void scene(Baked b, long ms) {
+        if (b == null || b == now) return;
+        if (fade != null) fade.cancel();
+        was = now;
+        wasShader = nowShader;
+        now = b;
+        nowShader = shader(b);
+        mix = 1f;
+        if (ms > 0 && !flat && was.blur != null) {
+            mix = 0f;
+            fade = ValueAnimator.ofFloat(0f, 1f);
+            fade.setDuration(ms);
+            fade.addUpdateListener(a -> { mix = (float) a.getAnimatedValue(); if (mix >= 1f) { was = null; wasShader = null; } redraw(); });
+            fade.start();
+        } else { was = null; wasShader = null; }
+        redraw();
+    }
+
+    private Shader shader(Baked b) { return b.blur == null || flat ? null : new BitmapShader(b.blur, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); }
+
+    void light(boolean on) { if (on != light) { light = on; redraw(); } }
+
+    /** the home goes behind an app: a fade on its way ends now */
+    void still() { if (fade != null) fade.end(); }
+
+    private void redraw() { for (Pane p : panes) p.invalidateSelf(); }
+
+    /** the glass behind {@code host} (its background), a rounded box of the look; {@code radius} in screen px */
+    Pane pane(View host, int kind, float radius) {
+        Pane p = new Pane(host, kind, radius);
+        panes.add(p);
+        return p;
+    }
+
+    final class Pane extends Drawable {
+        private final View host;
+        private final int kind;
+        private final float radius, stroke;
+        private final Paint picture = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG), fill = new Paint(Paint.ANTI_ALIAS_FLAG), edge = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF box = new RectF();
+        private final Matrix place = new Matrix();
+        private final int[] at = new int[2];
+
+        Pane(View host, int kind, float radius) {
+            this.host = host;
+            this.kind = kind;
+            this.radius = radius;
+            Context c = host.getContext();
+            stroke = Math.max(1f, c.getResources().getDisplayMetrics().heightPixels / 1080f);
+            edge.setStyle(Paint.Style.STROKE);
+            edge.setStrokeWidth(stroke);
+        }
+
+        @Override public void draw(Canvas c) { box.set(getBounds()); draw(c, box, radius); }
+
+        /** the glass in {@code r} (the host's own px) */
+        void draw(Canvas c, RectF r, float radius) {
+            if (nowShader != null) {
+                host.getLocationInWindow(at);
+                if (wasShader != null && mix < 1f) picture(c, r, radius, wasShader, was.blur, 255);
+                picture(c, r, radius, nowShader, now.blur, wasShader == null ? 255 : Math.round(255 * mix));
+            }
+            fill.setColor(nowShader == null ? CouchPlan.flat(kind, now.tint, light) : CouchPlan.fill(kind, now.tint, light));
+            c.drawRoundRect(r, radius, radius, fill);
+            edge.setColor(CouchPlan.line(light));
+            float in = stroke / 2f;
+            c.drawRoundRect(r.left + in, r.top + in, r.right - in, r.bottom - in, radius - in, radius - in, edge);
+        }
+
+        private void picture(Canvas c, RectF r, float radius, Shader s, Bitmap b, int alpha) {
+            View root = host.getRootView();
+            place.setScale(root.getWidth() / (float) b.getWidth(), root.getHeight() / (float) b.getHeight());
+            place.postTranslate(-at[0], -at[1]);
+            s.setLocalMatrix(place);
+            picture.setShader(s);
+            picture.setAlpha(alpha);
+            c.drawRoundRect(r, radius, radius, picture);
+        }
+
+        @Override public void invalidateSelf() { super.invalidateSelf(); host.invalidate(); }
+        @Override public void setAlpha(int a) { }
+        @Override public void setColorFilter(ColorFilter f) { }
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+}

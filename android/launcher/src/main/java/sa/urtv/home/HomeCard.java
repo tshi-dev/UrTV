@@ -249,7 +249,7 @@ final class HomeCard {
     private volatile boolean hidden;
 
     private void applyUrl(String want) {
-        if (want == null || hidden) { destroy(); return; }
+        if (want == null || hidden) { destroy(); if (couch || hidden) sizer.box(0, false); return; }   // «كنبة»: the row's glass goes with the last card
         if (want.equals(url)) return;
         destroy();
         if (!guard.mayCreate(android.os.SystemClock.elapsedRealtime())) return;   // its renderer keeps dying: the cards stay off for now
@@ -400,6 +400,7 @@ final class HomeCard {
         stocksFirst = HomeCardChoice.stocksFirst(choice);
         String u = HomePage.fresh(activity, HomeCardChoice.liveUrl(choice));   // the screensaver's newer page when it has one
         if (tvos && u != null && u.contains("#")) u = u + "&tvos=1&fit=" + android.net.Uri.encode(fit) + "&slots=" + tvosSlots();   // the page's tvOS glass, how each slot fits, and how many show
+        if (couch && u != null && u.contains("#")) return u + "&row=1" + couchQuery(activity, lightNow);
         return withGlass(row && u != null && u.contains("#") ? u + "&row=1" : u);
     }
 
@@ -413,6 +414,12 @@ final class HomeCard {
     private String withGlass(String u) {
         if (u == null || !u.contains("#") || DebugFlags.on(activity, "nocardglass")) return u;   // (a tester's switch: the cards keep their own look)
         return material(u) + frostQuery(activity);   // LAYOUT.md: and frosted, sized in 1080p px
+    }
+
+    /** 4.4 «كنبة» (LAYOUT.md §10): the page writes the words only (html.couch), in the look's ink; the glass under them is the home's own (CouchHome) */
+    static String couchQuery(Activity a, boolean light) {
+        android.util.DisplayMetrics dm = a.getResources().getDisplayMetrics();
+        return "&couch=1&u=" + String.format(java.util.Locale.US, "%.4f", dm.heightPixels / 1080f / dm.density) + "&hink=" + GlassStyle.rgba(CouchPlan.ink(light)) + "&hsub=" + GlassStyle.rgba(CouchPlan.soft(light));
     }
 
     private String material(String u) {
