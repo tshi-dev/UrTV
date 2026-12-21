@@ -709,7 +709,7 @@ public class SettingsActivity extends Activity {
             row(k.title, keyAppLabel(k.id), R.drawable.ic_play, new Runnable() { public void run() { pickKeyApp(k.id, k.title); } });
         }
         for (final String[] k : taughtSeen())   // the name and what it opens, as the home says them
-            row(k[1], k[2], R.drawable.ic_play, new Runnable() { public void run() { openTeach(k[0]); } });
+            taughtRow(k);
         row("علّم زر جديد", "اضغط أي زر في الريموت، واختر وش يفتح", R.drawable.ic_settings, new Runnable() { public void run() { openTeach(null); } });
         // «الخروج من تلفزيونك»: only where the TV keeps its own home (ours opened from its tile); one Back as always, a long Back or three
         row("الخروج من تلفزيونك", HomeExit.label(prefs.homeExit()), R.drawable.ic_eye,
@@ -1998,7 +1998,7 @@ public class SettingsActivity extends Activity {
         String where = SettingsHub.scopeWords(key);   // 4.4 the owner: where the row shows, after its value
         if (!where.isEmpty()) val = val == null || val.isEmpty() ? where : val + "، " + where;
         if (val != null && val.isEmpty()) val = null;
-        final LinearLayout card = couchCard(tx(label), sub == null ? null : tx(sub), val == null ? null : tx(val), mark, null, key);
+        final LinearLayout card = couchCard(rowTitle != null ? rowTitle : tx(label), sub == null ? null : tx(sub), val == null ? null : tx(val), mark, null, key);
         if (onClick != null) card.setOnClickListener(v -> { launchedRow = key; onClick.run(); });
         return card;
     }
@@ -2336,6 +2336,15 @@ public class SettingsActivity extends Activity {
             }, "lite-line").start();
         }
         return liteLineKnown;
+    }
+
+    /** the row's name when its label is only its identity (a taught button's: FocusKey.taught); taken by the next row() */
+    private String rowTitle;
+
+    private void taughtRow(final String[] k) {
+        rowTitle = k[1];
+        row(FocusKey.taught(k[0]), k[2], R.drawable.ic_play, new Runnable() { public void run() { openTeach(k[0]); } });
+        rowTitle = null;
     }
 
     private boolean taughtAsked;
@@ -4771,7 +4780,7 @@ public class SettingsActivity extends Activity {
         texts.setGravity(Gravity.CENTER_VERTICAL);
         final TextView name = new TextView(this);
         name.setTag("name");   // adjRow changes it in place
-        name.setText(noConv ? Words.of(label) : conv(label));
+        name.setText(rowTitle != null ? rowTitle : noConv ? Words.of(label) : conv(label));
         name.setTextColor(look.text);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, ROW_SP);
         name.setTypeface(font("Thmanyah-Medium"));

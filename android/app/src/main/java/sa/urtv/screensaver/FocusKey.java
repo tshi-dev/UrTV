@@ -16,6 +16,13 @@ final class FocusKey {
         return label.replaceAll("[0-9٠-٩+\\-−()/٪%]", " ").replaceAll("\\s+", " ").trim();
     }
 
+    /** 4.4 «علّم زر»: a taught button's row, by its "CODE:SCAN" and never by the name the person gave it (another row may have that name); letters only, so key() keeps it */
+    static String taught(String id) {
+        StringBuilder b = new StringBuilder("taught_");
+        for (char c : id.toCharArray()) b.append(c >= '0' && c <= '9' ? (char) ('a' + c - '0') : '_');
+        return b.toString();
+    }
+
     /** The index to focus in the rebuilt list: the row with that key, else the one at the old index (or the last), -1 for none. */
     static int pick(List<String> keys, String want, int wasIndex) {
         if (keys.isEmpty()) return -1;
