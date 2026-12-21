@@ -14,8 +14,8 @@ def check(n, ok):
 check("SideCards.fits: shown only when the page is not scrolled and the strip is absent or below the column",
       "static boolean fits(int scrollY, int top, int bottomPx) {\n        return scrollY <= 0 && (top < 0 || bottomPx <= top);" in sc)
 fit = sc.split("private void fit() {")[1].split("\n    }\n")[0]
-check("fit() asks fits() with the page's scroll", "fits(page.scrollY(), strip.top()," in fit)
+check("fit() asks fits() with the page's scroll (LAYOUT.md: the strip is beside the column, so only the scroll hides it)", "fits(page.scrollY(), -1, 0)" in fit)
 check("the page's scroll is read from the home's ScrollView (no disk, no IPC)", "() -> scroll == null ? 0 : scroll.getScrollY()" in ma)
 check("every scroll of the home re-checks the column at once", "scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> { if (sideCards != null) sideCards.refit(); });" in ma)
-check("the default look is untouched: the column's place and size", "X = 122, W = 340, TOP = 120, BOTTOM = 554, GAP = 20;" in sc)
+check("the column's place and size are the home's grid (docs/design/LAYOUT.md: x 122, three columns, down to the dock's gap)", "X = HomeGrid.EDGE, W = HomeGrid.SIDE_COLS * HomeGrid.COL + (HomeGrid.SIDE_COLS - 1) * HomeGrid.GUTTER, TOP = 120, BOTTOM = 728, GAP = HomeGrid.GAP;" in sc)
 sys.exit(1 if failed else 0)

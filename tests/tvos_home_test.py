@@ -52,7 +52,7 @@ if not shutil.which("javac"):
     print("SKIP the geometry: no javac here")
 else:
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "FavBar.java"), str(HOME / "CardBox.java"), str(ROOT / "tests/TvosRowRun.java")], check=True, capture_output=True)
+        subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "FavBar.java"), str(HOME / "HomeGrid.java"), str(HOME / "CardBox.java"), str(ROOT / "tests/TvosRowRun.java")], check=True, capture_output=True)
         out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.TvosRowRun"], check=True, capture_output=True).stdout.decode().split("\n")
     rows = {(int(l.split()[1]), float(l.split()[2])): [int(x) for x in l.split()[3:]] for l in out if l.startswith("row ")}
     for (h, f), (w, rh, bottom, title, side, gap, slots) in rows.items():

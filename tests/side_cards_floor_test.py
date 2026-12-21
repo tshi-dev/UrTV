@@ -18,8 +18,8 @@ def check(name, ok, detail=""):
 check("the column's top is the larger of its own place and the bar's bottom plus GAP, never leaving under 200 px of height",
       "static int top(int floorPx, int h) {" in side and "Math.max(FavBar.px(TOP, h), floorPx > 0 ? floorPx + FavBar.px(GAP, h) : 0)" in side
       and "Math.min(top, FavBar.px(BOTTOM - 200, h))" in side)
-check("the view is made at that top and ends where it always did (BOTTOM)", "int top = top(floor.bottom(), h);" in side and "FavBar.px(BOTTOM, h) - top" in side and "lp.topMargin = top;" in side)
-check("every layout moves it when the bar moved, and only then", "if (lp != null && lp.topMargin != top) { lp.topMargin = top; lp.height = FavBar.px(BOTTOM, h) - top; web.setLayoutParams(lp); }" in side)
+check("the view is made at that top and ends 32 above the dock (LAYOUT.md; BOTTOM before the dock is laid out)", "int top = top(floor.bottom(), h);" in side and "bottom(h) - top" in side and "lp.topMargin = top;" in side)
+check("every layout moves it when the bar or the dock moved, and only then", "if (lp != null && (lp.topMargin != top || lp.height != height)) { lp.topMargin = top; lp.height = height; web.setLayoutParams(lp); }" in side)
 check("the home tells it where the bar ends (window px; 0 while hidden)", "this::pillBarBottom" in main and "private int pillBarBottom() {" in main
       and "pillBar.getLocationInWindow(at);" in main and "return at[1] + pillBar.getHeight();" in main)
 sys.exit(1 if failed else 0)

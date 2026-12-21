@@ -1,0 +1,99 @@
+package sa.urtv.home;
+
+import android.content.Context;
+import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+
+/**
+ * docs/design/LAYOUT.md §8: an app's picture for every place the home draws one (the dock, «كل التطبيقات», the favourites' and the family's lists,
+ * the suggested apps, the phone page). An app that ships no icon and no banner would be drawn as the system's default robot: it is its monogram
+ * instead (Monogram: its first letter, large, in Thmanyah, and on a wide tile its name under it, on the theme's box). Never the robot, never empty.
+ */
+final class AppArt {
+    private AppArt() { }
+
+    /** debug: how many tiles of the screen were monograms, and whether any default icon got through (LayoutProbe reads it) */
+    static volatile int monograms;
+
+    /** the app has no picture of its own: no icon on its activity or its application (Android then hands out its default robot) */
+    static boolean bare(ActivityInfo ai) {
+        return ai != null && ai.icon == 0 && ai.banner == 0 && (ai.applicationInfo == null || (ai.applicationInfo.icon == 0 && ai.applicationInfo.banner == 0));
+    }
+
+    static boolean bare(ResolveInfo ri) { return ri != null && ri.getIconResource() == 0 && bare(ri.activityInfo); }
+
+    /** the drawable is the system's default activity icon itself (an app can also name it as its own) */
+    static boolean isDefault(PackageManager pm, Drawable d) {
+        if (d == null) return true;
+        try {
+            Drawable def = pm.getDefaultActivityIcon();
+            return def != null && d.getConstantState() != null && d.getConstantState().equals(def.getConstantState());
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** an installed app's icon by its package, or its monogram (the lists that showed getApplicationIcon) */
+    static Drawable icon(Context c, String pkg, String label, int size, boolean light) {
+        PackageManager pm = c.getPackageManager();
+        try {
+            ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
+            Drawable d = pm.getApplicationIcon(ai);
+            if (ai.icon != 0 && !isDefault(pm, d)) return d;
+            return monogram(c, label != null ? label : String.valueOf(pm.getApplicationLabel(ai)), size, size, light);
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+            return monogram(c, label != null ? label : pkg, size, size, light);
+        }
+    }
+
+    private static Typeface face;
+
+    private static Typeface face(Context c) {
+        if (face == null) {
+            try { face = Typeface.createFromAsset(c.getAssets(), "fonts/Thmanyah-Medium.otf"); }
+            catch (RuntimeException e) { face = Typeface.create("sans-serif-medium", Typeface.NORMAL); }
+        }
+        return face;
+    }
+
+    /** the monogram tile, w x h px: the theme's box, the letter large in the middle, and on a wide tile the name under it (one line, never cut by «…»: it shrinks) */
+    static Drawable monogram(Context c, String label, int w, int h, boolean light) {
+        w = Math.max(8, w); h = Math.max(8, h);
+        try {
+            Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            Canvas cv = new Canvas(b);
+            cv.drawColor(Monogram.fill(light));
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+            p.setTypeface(face(c));
+            p.setTextAlign(Paint.Align.CENTER);
+            p.setColor(Monogram.ink(light));
+            boolean named = Monogram.withName(w, h) && label != null && !label.trim().isEmpty();
+            p.setTextSize(h * Monogram.LETTER);
+            Paint.FontMetrics fm = p.getFontMetrics();
+            float letterY = (named ? h * 0.44f : h / 2f) - (fm.ascent + fm.descent) / 2f;
+            cv.drawText(Monogram.letter(label), w / 2f, letterY, p);
+            if (named) {
+                Paint n = new Paint(p);
+                n.setColor(Monogram.sub(light));
+                float size = h * Monogram.NAME;
+                n.setTextSize(size);
+                String name = label.trim();
+                while (n.measureText(name) > w * 0.86f && size > h * 0.07f) { size *= 0.92f; n.setTextSize(size); }   // smaller, never «…»
+                Paint.FontMetrics nm = n.getFontMetrics();
+                cv.drawText(name, w / 2f, h * 0.80f - (nm.ascent + nm.descent) / 2f, n);
+            }
+            monograms++;
+            return new BitmapDrawable(c.getResources(), b);
+        } catch (RuntimeException | OutOfMemoryError e) {
+            return new android.graphics.drawable.ColorDrawable(Monogram.fill(light));
+        }
+    }
+}

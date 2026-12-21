@@ -51,6 +51,17 @@ final class Look {
 
     static Palette of(boolean light) { return light ? LIGHT_LOOK : DARK_LOOK; }
 
+    /** LAYOUT.md §6: the most alpha the veil has at its middle stops (25 % and 50 % of the height, the big clock's band) while the big clock is on */
+    static final int CLOCK_BAND = 0x14;
+
+    /** the veil's stops, with the big clock's band thinned to CLOCK_BAND (the first and the last two stops, where the words are, as they were) */
+    static int[] scrim(int[] stops, boolean bigClock) {
+        if (!bigClock || stops == null || stops.length != 5) return stops;
+        int[] s = stops.clone();
+        for (int i = 1; i <= 2; i++) s[i] = (Math.min(s[i] >>> 24, CLOCK_BAND) << 24) | (s[i] & 0x00FFFFFF);
+        return s;
+    }
+
     /**
      * «رملي» (GlassStyle's sand look, docs/UX-REVIEW.md): in the light the photo shows at the top and fades into sand toward the apps, with
      * ink for the words and the darker flag green (#166A45) where the other looks have gold; in the dark the home as it always was, its

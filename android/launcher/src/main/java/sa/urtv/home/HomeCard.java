@@ -86,6 +86,8 @@ final class HomeCard {
     private final FrameLayout.LayoutParams params;
     private final Sizer sizer;
     private WebView web;
+    /** LAYOUT.md: the frosted glass behind the cards (null: the page draws its own boxes) */
+    private CardFrost frost;
     private String url;
     private volatile int cards;   // how many the page in `web` shows
     /** how many cards the page shows now (0: none, or the football layout) */
@@ -266,6 +268,7 @@ final class HomeCard {
     private void resumeWeb() {
         web.onResume();
         web.resumeTimers();
+        if (frost != null) frost.resume();
         if (guardNext && android.os.Build.VERSION.SDK_INT >= 23) {
             final WebView w = web;
             w.setAlpha(0f);
@@ -326,6 +329,7 @@ final class HomeCard {
      *  launcher's only WebView (tests/home_card_test.py checks it), so whoever adds a second WebView has to revisit both. */
     void pause() {
         resumed = false;
+        if (frost != null) frost.pause();   // the perf review: no frost poll while an app is in front
         idle.removeCallbacks(kickPull);   // 4.4 the alarms already set cover the next 8 days
         guardNext = web != null;
         keepStill();   // 4.4 beta 3 (users of 4.3.6: «البطاقات تصير صورة سوداء» on the way back): the last frame stays in the card's place
@@ -344,6 +348,7 @@ final class HomeCard {
         if (market != null) { parent.removeView(market); market = null; marketParams = null; }
         dropStill();
         parent.removeView(web);
+        if (frost != null) { parent.removeView(frost); frost = null; }
         web.destroy();
         web = null;
         url = null;
@@ -407,7 +412,20 @@ final class HomeCard {
 
     private String withGlass(String u) {
         if (u == null || !u.contains("#") || DebugFlags.on(activity, "nocardglass")) return u;   // (a tester's switch: the cards keep their own look)
+        return material(u) + frostQuery(activity);   // LAYOUT.md: and frosted, sized in 1080p px
+    }
+
+    private String material(String u) {
         return u + glassQuery(GlassStyle.material(lookNow, lightNow, GlassStyle.CARDS));
+    }
+
+    /**
+     * docs/design/LAYOUT.md: the cards as frosted glass (CardFrost draws the glass behind them, the page only their words), sized in 1080p px: #u= is one 1080p
+     * pixel in the page's px. The tester's switch «nocardglass» (dock.sh debug) keeps the page's own boxes, as before (withGlass).
+     */
+    static String frostQuery(Activity a) {
+        android.util.DisplayMetrics dm = a.getResources().getDisplayMetrics();
+        return "&frost=1&u=" + String.format(java.util.Locale.US, "%.4f", dm.heightPixels / 1080f / dm.density);
     }
 
     /**
@@ -534,6 +552,7 @@ final class HomeCard {
             params.height = Math.round(FootballFocus.HEIGHT_1080 * dm.heightPixels / 1080f);
         } else place(sizer.box(cards, row));
         parent.addView(web, params);
+        if (!football && u.contains("frost=1")) { frost = CardFrost.behind(web); frost.id = row ? "row" : "cards"; frost.watch(web); }   // LAYOUT.md: the glass behind the cards
         if (football) footballFocus = new FootballFocus(activity, parent, web, params, footballHost);
         if (tasks) addTarget();
         if (stocks) addMarket();
@@ -545,7 +564,12 @@ final class HomeCard {
 
     /** the cards' own place beside the clock, or (row) the strip above the tray: the screen's width less its margins, its distance from the bottom b[2] */
     private void place(int[] b) {
-        if (row) {
+        if (row && b.length > 3) {   // on the home's grid (HomeGrid): from its left edge, whichever way the words run
+            params.gravity = android.view.Gravity.BOTTOM | (Dir.rtl() ? Dir.end() : Dir.start());   // the screen's left either way (the grid is the screen's)
+            params.rightMargin = params.topMargin = 0;
+            params.leftMargin = b[3];
+            params.bottomMargin = b[2];
+        } else if (row) {
             params.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL;
             params.leftMargin = params.rightMargin = params.topMargin = 0;
             params.bottomMargin = b[2];

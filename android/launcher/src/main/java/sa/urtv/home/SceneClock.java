@@ -69,10 +69,22 @@ final class SceneClock extends View {
         invalidate();
     }
 
+    /** docs/design/LAYOUT.md: the home is light (its pale veil over the picture): the digits are the dark glass, never the white frost that vanished into it */
+    private boolean light, darkScene;
+
+    void setLight(boolean l) {
+        if (l == light) return;
+        light = l;   // kept for the rim only: the digits follow the picture (LAYOUT.md §7)
+        dark = darkScene;
+        shaderFor(getWidth(), getHeight());
+        invalidate();
+    }
+
     void setScene(Bitmap glassCopy, int[] digits, boolean darkClock) {
         glass = glassCopy;
         box = digits;
-        dark = darkClock;
+        darkScene = darkClock;
+        dark = darkClock;   // LAYOUT.md §7: by the picture behind (a pale sky: the ink; a night sky: the frost), never by the light of the home, whose veil is thin over the digits
         shaderFor(getWidth(), getHeight());
         invalidate();
     }
@@ -89,26 +101,64 @@ final class SceneClock extends View {
         m.postTranslate(f[1], f[2]);
         sh.setLocalMatrix(m);
         fill.setShader(sh);
-        fill.setColorFilter(new ColorMatrixColorFilter(frost(dark)));
-        fill.setAlpha(dark ? 0xF0 : 0xE0);   // a little see-through: the scene shows faintly through the frost
-        edge.setColor(0xE6FFFFFF);   // a thin bright rim, on a dark clock too (the fog scene's)
+        fill.setColorFilter(new ColorMatrixColorFilter(dark ? ink() : frost(false)));   // a pale scene: solid deep ink; else the near-white frost
+        fill.setAlpha(0xFF);   // LAYOUT.md §7: opaque, so the sky behind never thins the digits   // a little see-through: the scene shows faintly through the frost (never on the light veil)
+        edge.setColor(dark ? 0x9914161A : 0xE6FFFFFF);   // a thin bright rim, on a dark clock too (the fog scene's); the light's own ink round the digits on its veil
         shadow.setColor(0x33000000);
         shadow.setShadowLayer(12 * density, 0, 3 * density, 0x59000000);   // soft: the digits read on a bright sky and a dark one
     }
 
     /**
      * 4.4 the frost (the owner: lighter, crisp, never a pink or washed cast): the glass copy's colour taken 40 % toward grey, then a white veil
-     * (out = in x 0.72 + 30 %); a pale scene's dark clock: the copy darkened instead.
+     * (out = in x 0.44 + 52 %, LAYOUT.md §7: 3:1 at least); a pale scene's dark clock: the copy darkened instead.
      */
     static ColorMatrix frost(boolean dark) {
         ColorMatrix cm = new ColorMatrix();
         cm.setSaturation(0.6f);
         ColorMatrix lift = new ColorMatrix();
         if (dark) lift.setScale(0.42f, 0.42f, 0.42f, 1f);
-        else lift.set(new float[] {0.72f, 0, 0, 0, 76, 0, 0.72f, 0, 0, 76, 0, 0, 0.72f, 0, 76, 0, 0, 0, 1, 0});
+        else lift.set(new float[] {0.25f, 0, 0, 0, 190, 0, 0.25f, 0, 0, 190, 0, 0, 0.25f, 0, 190, 0, 0, 0, 1, 0});   // LAYOUT.md §7: out = in x 0.25 + 75 %, a near-white frost ≥ 3:1 over any night sky (0.72 + 30 % measured 2.55:1, 0.44 + 52 % 2.16:1)
         cm.postConcat(lift);
         return cm;
     }
+
+    /** LAYOUT.md §6: the light home lays its pale veil over the scene and these digits: they are the glass darkened to a deep ink (a quarter of its light,
+     *  greyed), so after the veil they still stand from the sky as dark glass, never the white frost that was the veil's own colour */
+    static ColorMatrix ink() {   // LAYOUT.md §7: a solid deep ink (the light's own #14161A), the picture only a breath in it: ≥ 3:1 on the light veil
+        ColorMatrix cm = new ColorMatrix();
+        cm.set(new float[] {0.06f, 0, 0, 0, 16, 0, 0.06f, 0, 0, 18, 0, 0, 0.06f, 0, 22, 0, 0, 0, 1, 0});
+        return cm;
+    }
+
+    /**
+     * LAYOUT.md §6's check (a debug build, LayoutProbe.clockContrast): the digits as drawn now, as a mask in this view's coordinates (1 where a digit
+     * is), the box they stand in; null while nothing is drawn
+     */
+    Bitmap digitMask() {
+        if (box == null || text.isEmpty() || getWidth() == 0 || getHeight() == 0) return null;
+        try {
+            Bitmap m = Bitmap.createBitmap(getWidth(), getHeight(), Bitmap.Config.ALPHA_8);
+            Paint p = new Paint(fill);
+            p.setShader(null);
+            p.setColorFilter(null);
+            p.setAlpha(255);
+            int boxH = box[3] - box[1], boxW = box[2] - box[0];
+            p.setTextSize(100);
+            Rect r = new Rect();
+            p.getTextBounds(text, 0, text.length(), r);
+            if (r.height() <= 0 || r.width() <= 0) return null;
+            float size = 100f * boxH / r.height();
+            if (r.width() * size / 100f > boxW) size = 100f * boxW / r.width();
+            p.setTextSize(size);
+            p.getTextBounds(text, 0, text.length(), r);
+            new Canvas(m).drawText(text, box[0] + (boxW - r.width()) / 2f - r.left, box[3] - r.bottom, p);
+            return m;
+        } catch (RuntimeException | OutOfMemoryError e) {
+            return null;
+        }
+    }
+
+    int[] box() { return box; }
 
     @Override protected void onDraw(Canvas c) {
         if (box == null || text.isEmpty() || glass == null) return;
@@ -126,7 +176,7 @@ final class SceneClock extends View {
                 new int[] {0x8CFFFFFF, 0x00FFFFFF, 0x00FFFFFF, 0x38FFFFFF}, new float[] {0f, 0.38f, 0.7f, 1f}, Shader.TileMode.CLAMP));
         c.drawText(text, x, y, shadow);   // the soft dark shadow under the glass
         c.drawText(text, x, y, fill);
-        c.drawText(text, x, y, sheen);
+        if (!dark) c.drawText(text, x, y, sheen);   // the light's digits are solid ink: no white sheen across them (LAYOUT.md §7)
         c.drawText(text, x, y, edge);
     }
 }
