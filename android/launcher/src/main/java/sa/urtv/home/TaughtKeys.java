@@ -156,14 +156,6 @@ final class TaughtKeys {
 
     // ---------------------------------------------------------------- where a taught button works, and the key filter
 
-    /** made by Xiaomi: its remotes' app buttons and volume went wrong under any key filter outside our home (R-310, R-405, R-406), whatever the model */
-    static boolean xiaomi(String manufacturer, String brand) {
-        return "Xiaomi".equalsIgnoreCase(manufacturer) || "Xiaomi".equalsIgnoreCase(brand) || "Redmi".equalsIgnoreCase(brand);
-    }
-
-    /** the add-on may listen for taught buttons on this TV at all: Android 9+, not TCL's Android 11 (its volume doubles), not a Xiaomi */
-    static boolean filterAllowed(int sdk, boolean filterSafe, boolean xiaomi) { return sdk >= SettingsKey.MIN_FILTER_SDK && filterSafe && !xiaomi; }
-
     /**
      * a taught button works over other apps here. On a weak TV (a filtered key lags in the app in front) the add-on never listens there for these buttons, so only
      * on our home; unless it listens there already for another reason ({@code listening}: the Settings key of a TV with its stock home off, R-407; the Home catch)

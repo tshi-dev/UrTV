@@ -96,7 +96,7 @@ public class ExtrasActivity extends Activity {
         col.addView(text(lead(getIntent() == null ? null : getIntent().getStringExtra(EXTRA_FOR)), 17, look.text, "Thmanyah-Medium", start), lp(10));
         col.addView(text(S.t("١. زر الرئيسية يرجّعك لتلفزيونك لو فتح التلفزيون شاشته الأصلية (أجهزة Google TV).") + "\n"
             + S.t("٢. الكتابة من الجوال داخل التطبيقات الثانية، ومؤقت النوم يطفي الشاشة.") + "\n"
-            + S.t("٣. زر الإعدادات في الريموت يشتغل وأنت تشاهد فيديو HDR.") + "\n"
+            + (KeyButton.mayFilter() ? S.t("٣. زر الإعدادات في الريموت يشتغل وأنت تشاهد فيديو HDR.") : S.t("٣. التطبيق المقفل يطلب الرمز لو فتحه زر في الريموت.")) + "\n"
             + S.t("٤. تنبيه المباراة والإقامة يظهر فوق التطبيق الذي تشاهده."), 17, look.text, "Thmanyah-Regular", start), lp(10));
         TextView warn = text(S.t("عند التثبيت ممكن يقول Play Protect إن التطبيق «يطلب بيانات حساسة». هذا لأن الإضافة تستخدم «تسهيل الاستخدام» لتعرف أي تطبيق قدامك فقط: ما تقرأ اللي تكتبه ولا ترسل شيئاً. اضغط «تثبيت على أي حال»."),
             17, look.text, "Thmanyah-Regular", start);

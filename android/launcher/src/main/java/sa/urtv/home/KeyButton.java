@@ -42,21 +42,22 @@ final class KeyButton {
         return TaughtKeys.refusal(e.getKeyCode(), e.getScanCode(), gamepad(e), RemoteButtons.homeKey(e.getKeyCode(), Build.MANUFACTURER, Build.BRAND));
     }
 
-    private static final boolean XIAOMI = TaughtKeys.xiaomi(Build.MANUFACTURER, Build.BRAND);
+    /** may the add-on ask for this TV's remote keys for this use (KeyFilterRule: the one rule, asked by every path) */
+    private static boolean may(int use) { return KeyFilterRule.may(use, TV, Build.MANUFACTURER, Build.BRAND, Build.MODEL, Build.VERSION.SDK_INT); }
 
-    /** the add-on may listen for taught buttons on this TV (TaughtKeys.filterAllowed) */
-    static boolean taughtAllowed() { return TaughtKeys.filterAllowed(Build.VERSION.SDK_INT, filterSafe(), XIAOMI); }
+    /** a key filter may be on at all on this TV: only one on the list */
+    static boolean mayFilter() { return KeyFilterRule.tv(TV, Build.MANUFACTURER, Build.BRAND, Build.MODEL, Build.VERSION.SDK_INT); }
 
-    /** 4.4: a remote nobody has read (RemoteButtons.NONE), not a Xiaomi: Android's own numbers for YouTube and Netflix (KeyApps.referenceOwn) */
-    static boolean referenceTv() { return TV == RemoteButtons.NONE && !XIAOMI && Build.VERSION.SDK_INT >= SettingsKey.MIN_FILTER_SDK; }
+    /** the add-on may listen for taught buttons, and to teach one, on this TV; else they work on our home only */
+    static boolean taughtAllowed() { return may(KeyFilterRule.TAUGHT); }
 
     /** Xiaomi's burst window (one press arrives as 5 to 8), 0 elsewhere */
     static long burstMs() { return TV == RemoteButtons.XIAOMI ? RemoteButtons.XIAOMI_BURST_MS : 0; }
 
-    /** a key filter is safe here (not TCL's Android 11, where any filter doubles the volume steps: Free My TV #325) */
-    static boolean filterSafe() { return RemoteButtons.filterSafe(TV, Build.VERSION.SDK_INT); }
+    /** a key filter for the remote's app buttons is safe here (a TV on the list, not TCL's Android 11, where any filter doubles the volume steps: Free My TV #325) */
+    static boolean filterSafe() { return may(KeyFilterRule.APP_BUTTON); }
     /** the Home key's catch may filter keys on this TV (off on Xiaomi only, but its Google TVs on RemoteButtons.XIAOMI_GTV_HOME_CATCH: R-405) */
-    static boolean homeCatchSafe() { return RemoteButtons.homeCatchSafe(TV, Build.MODEL); }
+    static boolean homeCatchSafe() { return may(KeyFilterRule.HOME_CATCH); }
     /** a Xiaomi Google TV of RemoteButtons.XIAOMI_GTV_HOME_CATCH (R-406) */
-    static boolean xiaomiGtv() { return RemoteButtons.xiaomiGtv(TV, Build.MODEL); }
+    static boolean xiaomiGtv() { return may(KeyFilterRule.XIAOMI_GTV_BUTTON); }
 }

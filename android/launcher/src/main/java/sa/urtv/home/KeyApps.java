@@ -93,25 +93,6 @@ final class KeyApps {
         return oursHome && filterSafe && tv == RemoteButtons.TCL;
     }
 
-    /**
-     * 4.4: a TV whose remote nobody has read (cheap boxes: Skyworth, Changhong, HKC, Amlogic): Android's reference remote sends BUTTON_3 for YouTube and BUTTON_4
-     * for Netflix, and Android hands both to the stock launcher only. With our home the person's and the stock home off they reached nobody; the add-on opens
-     * their apps. Never a gamepad's, never with a stock home on (it answers them itself). null: not such a button here.
-     */
-    static String referenceOwn(boolean on, int keyCode, boolean gamepad) {
-        return !on || gamepad ? null : keyCode == 190 ? RemoteButtons.YOUTUBE_APP : keyCode == 191 ? RemoteButtons.NETFLIX_APP : null;
-    }
-
-    static boolean reference(int keyCode) { return keyCode == 190 || keyCode == 191; }
-
-    /**
-     * ... and whether the add-on asks Android for the keys for these two alone. Not on a weak TV: every key of the remote would go through our main thread in every
-     * app (the lag of a 4.1 report, R-407's rule); there the person teaches the button instead («علّم زر»).
-     */
-    static boolean referenceWanted(boolean referenceTv, boolean oursHome, boolean stockHomeOn, boolean filterSafe, boolean lowRam) {
-        return referenceTv && oursHome && !stockHomeOn && filterSafe && !lowRam;
-    }
-
     /** the button goes on as it would have */
     static final int PASS = 0;
     /** the repeats and the release of a press that acted, and the rest of a Xiaomi burst */

@@ -185,6 +185,9 @@ public final class Extras {
         }
     }
 
+    /** the Home key's catch can be on at all on this TV (KeyFilterRule); else its row is not shown */
+    public static boolean homeCatchHere() { return KeyButton.homeCatchSafe(); }
+
     /** 4.4 R3 (on by default on a Google TV): the add-on catches the Home key itself; "on", "off" or null to read; null when the add-on did not answer */
     public static Boolean homeKey(Context c, String set) {
         Bundle b = ExtrasTrust.call(c, ExtrasWords.WATCH, "on".equals(set) ? ExtrasWords.HOME_KEY_ON : "off".equals(set) ? ExtrasWords.HOME_KEY_OFF : null, null);

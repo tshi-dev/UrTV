@@ -604,7 +604,8 @@ python3 tests/home_caller_test.py   # R-412: each HOME start of our home logs th
 python3 tests/prefs_migration_test.py   # R-411: every preference key 4.3.6 wrote is still read by 4.4 with its type, and none is newly removed
 python3 tests/boot_home_test.py   # R-410: «ابدأ بالرئيسية بعد التشغيل»: our home in front after a boot, on by default on Changhong and Skyworth only
 python3 tests/wizard_home_test.py   # R-409: the setup wizard keeps Home: the add-on's Home key catch on by default, said plainly in the result and the report
-python3 tests/taught_keys_test.py   # R-580, R-581: «علّم زر» (any button, any remote) and YouTube and Netflix on a remote nobody has read
+python3 tests/taught_keys_test.py   # R-580: «علّم زر»: any button of any remote
+python3 tests/key_filter_rule_test.py   # R-581: a key filter only on a TV of the list (KeyFilterRule, asked by every path)
 python3 tests/pin_watch_test.py   # R-582: a locked app that came to the front past our home asks the family PIN; no loop
 python3 tests/key_filter_switch_test.py   # R-408: «فلتر أزرار الريموت»: dock.sh key-filter off and the add-on never filters the remote's keys (a key remapper)
 python3 tests/settings_low_ram_test.py   # R-407: a weak TV whose stock home is off: its Settings key opens Android's settings over other apps

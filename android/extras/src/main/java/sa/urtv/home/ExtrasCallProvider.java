@@ -51,7 +51,7 @@ public class ExtrasCallProvider extends ContentProvider {
                 out.putBoolean(ExtrasWords.WATCH, ExtrasA11yService.watchOn(getContext()));
                 out.putBoolean(ExtrasWords.WANTED, ExtrasA11yService.wanted(getContext()));
                 if (ExtrasWords.HOME_KEY_ON.equals(arg) || ExtrasWords.HOME_KEY_OFF.equals(arg)) ExtrasA11yService.setHomeKey(getContext(), ExtrasWords.HOME_KEY_ON.equals(arg));   // 4.4 R3
-                out.putBoolean(ExtrasWords.HOME_KEY, ExtrasA11yService.homeKey(getContext()));
+                out.putBoolean(ExtrasWords.HOME_KEY, ExtrasA11yService.homeKey(getContext()) && KeyButton.homeCatchSafe());   // never «on» where this TV gets no filter (KeyFilterRule)
                 if (ExtrasWords.KEY_FILTER_ON.equals(arg) || ExtrasWords.KEY_FILTER_OFF.equals(arg)) ExtrasA11yService.setKeyFilter(getContext(), ExtrasWords.KEY_FILTER_ON.equals(arg));   // R-408
                 out.putBoolean(ExtrasWords.KEY_FILTER, ExtrasA11yService.keyFilter(getContext()));
                 break;

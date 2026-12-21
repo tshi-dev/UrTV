@@ -56,6 +56,9 @@ import java.util.Map;
  * (DockActivity) instead.
  */
 public class DockReceiver extends BroadcastReceiver {
+    /** KeyFilterRule: said beside the switch, which changes nothing there */
+    private static final String NOT_LISTED = " (not used on this TV: the add-on never listens to its remote for this, docs/TVS.md)";
+
     @Override
     public void onReceive(Context c, Intent i) {
         String action = String.valueOf(i.getAction());
@@ -190,7 +193,7 @@ public class DockReceiver extends BroadcastReceiver {
                 String m = String.valueOf(i.getStringExtra("mode"));
                 if (!m.equals("on") && !m.equals("off") && !m.equals("status")) { setResultData("error: add --es mode on|off|status"); return; }
                 Boolean on = Extras.homeKey(c, m.equals("status") ? null : m);
-                setResultData(on == null ? "home-key: the add-on did not answer (install it and turn it on: optimize/dock.sh extras-setup)" : "home-key: " + (on ? "on" : "off"));
+                setResultData(on == null ? "home-key: the add-on did not answer (install it and turn it on: optimize/dock.sh extras-setup)" : "home-key: " + (on ? "on" : "off") + (KeyButton.homeCatchSafe() ? "" : NOT_LISTED));
                 return;
             }
             case "sa.urtv.home.BOOT_HOME": {   // 4.4 (R-410): «ابدأ بالرئيسية بعد التشغيل»: on | off | status (on by default on Changhong and Skyworth)
@@ -211,7 +214,7 @@ public class DockReceiver extends BroadcastReceiver {
                 String m = String.valueOf(i.getStringExtra("mode"));
                 if (!m.equals("on") && !m.equals("off") && !m.equals("status")) { setResultData("error: add --es mode on|off|status"); return; }
                 Boolean on = Extras.keyFilter(c, m.equals("status") ? null : m);
-                setResultData(on == null ? "key-filter: the add-on did not answer (an older add-on, or not installed: optimize/install.sh addon)" : "key-filter: " + (on ? "on" : "off"));
+                setResultData(on == null ? "key-filter: the add-on did not answer (an older add-on, or not installed: optimize/install.sh addon)" : "key-filter: " + (on ? "on" : "off") + (KeyButton.mayFilter() ? "" : NOT_LISTED));
                 return;
             }
             case "sa.urtv.home.BACK_SAVER": {   // «الرجوع يفتح شاشة التوقف»: on | off | status; read at each Back, nothing to redraw

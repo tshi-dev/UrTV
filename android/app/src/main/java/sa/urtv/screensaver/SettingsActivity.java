@@ -703,7 +703,7 @@ public class SettingsActivity extends Activity {
         // «أزرار الريموت»: which app the remote's YouTube, Netflix and Prime Video keys open (the home follows it: Dock.followKeyApps)
         // only the buttons this TV's remote was read to send (RemoteButtons); then the ones the person taught, and «علّم زر جديد», on every TV
         // the add-on first: without it most TVs keep these buttons from any app (the quiet, permanent way to it; the home's hint comes once)
-        row("إضافات تلفزيونك", extrasOn() ? "شغّالة" : "يوتيوب ونتفليكس والإعدادات في الريموت تحتاجها. اضغط لتشغيلها", R.drawable.ic_settings,
+        row("إضافات تلفزيونك", extrasOn() ? "شغّالة" : keysNeedExtras() ? "يوتيوب ونتفليكس والإعدادات في الريموت تحتاجها. اضغط لتشغيلها" : "عشان التطبيق المقفل يطلب الرمز من أي زر. اضغط لتشغيلها", R.drawable.ic_settings,
             new Runnable() { public void run() { openHome("extras"); } });
         for (final RemoteButtons.Button k : RemoteButtons.buttons(Prefs.remoteTv())) {
             row(k.title, keyAppLabel(k.id), R.drawable.ic_play, new Runnable() { public void run() { pickKeyApp(k.id, k.title); } });
@@ -4120,6 +4120,12 @@ public class SettingsActivity extends Activity {
         if (!RemoteButtons.filterSafe(Prefs.remoteTv(), android.os.Build.VERSION.SDK_INT)) return name + "، على الشاشة الرئيسية فقط في هذا التلفزيون";
         if (!extrasOn()) return name + "، على الشاشة الرئيسية فقط (وفوق التطبيقات مع «إضافات تلفزيونك»)";
         return name;
+    }
+
+    /** the add-on can answer the remote's buttons here at all (the home's KeyFilterRule: a TV on the list, Android 9+, no Xiaomi of Android 11); only for the row's words */
+    private static boolean keysNeedExtras() {
+        int sdk = android.os.Build.VERSION.SDK_INT, tv = Prefs.remoteTv();
+        return sdk >= 28 && tv != RemoteButtons.NONE && !(sdk == 30 && RemoteButtons.xiaomi(tv));
     }
 
     /** «إضافات تلفزيونك» is installed and Android runs its service (it answers the buttons over other apps); only read, from Android's own list */

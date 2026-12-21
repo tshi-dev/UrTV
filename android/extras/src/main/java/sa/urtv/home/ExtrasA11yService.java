@@ -495,10 +495,10 @@ public class ExtrasA11yService extends AccessibilityService {
                 || KeyApps.filterWanted(front, KeyApps.anyChosen(keyChoices), KeyButton.filterSafe())   // «أزرار الريموت»: only for a button given an app
                 || KeyApps.globalWanted(KeyButton.TV, wanted(this) || oursChosen(), KeyButton.filterSafe())   // beta 3: a TCL's YouTube, Netflix, Prime buttons (R-406)
                 || KeyApps.xiaomiGtvWanted(KeyButton.xiaomiGtv(), wanted(this) || oursChosen())   // R-406: a Xiaomi Google TV's YouTube button
-                || KeyApps.referenceWanted(KeyButton.referenceTv(), wanted(this) || oursChosen(), stockHome, KeyButton.filterSafe(), lowRam)   // 4.4: a remote nobody has read: YouTube and Netflix by Android's own numbers
                 || TaughtKeys.filterWanted(KeyButton.taughtAllowed(), lowRam, front, !taught.isEmpty(), teaching())   // 4.4 «علّم زر»: only for a taught button, or while one is being taught
                 || SettingsKey.lowRamCatch(front, stockHome, lowRam, stockOff, Build.VERSION.SDK_INT)   // R-407: a weak TV whose stock home is off: its Settings key opens Android's settings
                 || homeKeyActive());   // 4.4 R3: the Home key caught here (on by default on a Google TV, only while the person's home is ours; never on Xiaomi: homeKeyActive)
+            want = want && KeyButton.mayFilter();   // 4.4: never, for any of these, on a TV that is not on the list (KeyFilterRule: cheap boxes whose remote died under a filter)
             want = KeyFilterSwitch.want(keyFilter(this), want);   // R-408: the person turned our key filter off (a key remapper of theirs)
             AccessibilityServiceInfo info = getServiceInfo();
             if (info == null) return;
@@ -523,6 +523,7 @@ public class ExtrasA11yService extends AccessibilityService {
     @Override protected boolean onKeyEvent(KeyEvent e) {
         try {   // 4.3.6: never throws into Android's key dispatch; anything unexpected gives the key back untouched
             if (running != this) return false;   // R-500: a locked boot, not started yet: the key goes on untouched (our settings are not readable yet)
+            if (!KeyButton.mayFilter()) return false;   // not a TV on the list: no key is ours
             if (!keyFilter(this)) return false;   // R-408: off, every key goes on untouched (a key that came while the switch turned)
             return keyEvent(e);
         } catch (Throwable t) {
@@ -559,8 +560,7 @@ public class ExtrasA11yService extends AccessibilityService {
         if (KeyButton.xiaomiGtv()) return xiaomiGtvKey(e);   // R-406: a Xiaomi Google TV: only its buttons' own apps (owner choices stay off on Xiaomi, R-310)
         if (!KeyButton.filterSafe()) return false;   // TCL's Android 11: never (the filter is not asked for there either)
         String id = KeyButton.of(e);
-        if (id == null && !KeyButton.referenceTv()) return false;   // every other key: untouched, nothing read or kept
-        if (id == null) return referenceKey(e);
+        if (id == null) return false;   // every other key: untouched, nothing read or kept
         String choice = keyChoices.get(id);
         boolean global = false;
         if (!KeyApps.chosen(choice)) {   // beta 3: a TCL's YouTube button is a global key no window gets while our home is the home: its own app from here (R-406: Netflix, Prime too)
@@ -592,19 +592,6 @@ public class ExtrasA11yService extends AccessibilityService {
         if (k == KeyApps.OPEN) {
             final String pkg = keyApps.pkg;
             new Thread(() -> openKeyApp(pkg), "extras-key-app").start();
-        }
-        return k != KeyApps.PASS;
-    }
-
-    /** 4.4: a remote nobody has read: YouTube and Netflix by Android's own numbers, while our home is the person's and no stock home is on (KeyApps.referenceOwn); a taught button wins */
-    private boolean referenceKey(KeyEvent e) {
-        String own = KeyApps.referenceOwn(!stockHome, e.getKeyCode(), KeyButton.gamepad(e));
-        if (own == null || TaughtKeys.find(taught, e.getKeyCode(), e.getScanCode()) != null) return false;
-        if (!(wanted(this) || oursChosen()) || e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && launchIntent(this, own) == null) own = "";   // not on this TV: the key goes on
-        int k = keyApps.decide("reference", e.getKeyCode(), e.getAction(), e.getRepeatCount(), e.getEventTime(), false, own, 0);
-        if (k == KeyApps.OPEN) {
-            final String pkg = keyApps.pkg;
-            pressed(e, "extras-key-app", () -> openKeyApp(pkg));
         }
         return k != KeyApps.PASS;
     }

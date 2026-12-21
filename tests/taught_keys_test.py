@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""4.4 «علّم زر» (R-580) and the reference buttons (R-581): any button of any remote is taught by one press, then opens an app or one of our screens. The rules run in Java
-(TaughtKeys: what can be taught, the kept line, the key filter TV by TV, one press; KeyApps.reference…); then the wiring is read from the source: an older add-on or home
+"""4.4 «علّم زر» (R-580): any button of any remote is taught by one press, then opens an app or one of our screens. The rules run in Java
+(TaughtKeys: what can be taught, the kept line, when the filter is wanted, one press; where it may be: key_filter_rule_test); then the wiring is read from the source: an older add-on or home
 reads KEY_APPS as before, codes only in the log, the locks of a tile, the settings' rows, dock.sh.   Run: python3 tests/taught_keys_test.py"""
 import re, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -59,7 +59,6 @@ for bad in (["key", "learn", "4:158", "x;reboot"], ["key", "learn", "a:b", "@hom
     r = subprocess.run(["bash", "optimize/dock.sh", *bad], cwd=ROOT, capture_output=True, text=True)
     check("dock.sh refuses " + " ".join(bad), r.returncode == 1 and "usage" in r.stdout, (r.returncode, r.stdout, r.stderr))
 check("the hint after the setup names the buttons, and is looked at again once our home is the person's", "أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج «إضافات تلفزيونك»" in main and "MainActivity.offerAgain();" in extras)
-check("the reference buttons never win over a taught one, and wait for our home and no stock home", "TaughtKeys.find(taught, e.getKeyCode(), e.getScanCode()) != null) return false;" in svc and "KeyApps.referenceOwn(!stockHome, " in svc and "wanted(this) || oursChosen()" in svc)
 
 if not shutil.which("javac"):
     print("SKIP taught keys: no javac here")
@@ -69,6 +68,6 @@ with tempfile.TemporaryDirectory() as tmp:
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.TaughtKeysRun"], check=True, capture_output=True).stdout.decode("utf-8").splitlines()
 print("\n".join(out))
 failed += sum(not l.startswith("PASS ") for l in out)
-check("every rule ran", len(out) > 80, len(out))
+check("every rule ran", len(out) > 75, len(out))
 print("ALL PASS" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)

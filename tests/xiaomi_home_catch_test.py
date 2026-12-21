@@ -21,7 +21,8 @@ models = re.findall(r'"([^"]+)"', m.group(1)) if m else []
 check("the allow-list is there", len(models) >= 1, models)
 for x in models:
     check(x + " is a Xiaomi of docs/TVS.md", x in tvs or x.replace("AFMU1", "AFMU0/1").split("-")[1] in tvs)
-check("the add-on asks with the TV's model", "RemoteButtons.homeCatchSafe(TV, Build.MODEL)" in kb)
+# 4.4: through KeyFilterRule, the one rule of every key filter (never on a Xiaomi of Android 11; tests/key_filter_rule_test.py)
+check("the add-on asks with the TV's model", "return may(KeyFilterRule.HOME_CATCH);" in kb and "Build.MODEL" in kb and "RemoteButtons.homeCatchSafe(tv, model)" in (HOME / "KeyFilterRule.java").read_text(encoding="utf-8"))
 if not shutil.which("javac"):
     print("SKIP XiaomiHomeCatchRun: no javac"); sys.exit(1 if failed else 0)
 with tempfile.TemporaryDirectory() as tmp:

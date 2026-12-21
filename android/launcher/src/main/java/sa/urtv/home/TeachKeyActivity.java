@@ -142,6 +142,7 @@ public class TeachKeyActivity extends Activity {
         count.setGravity(Gravity.CENTER);
         box.content.addView(count, row(16));
         said = words("", look.text);
+        if (!KeyButton.taughtAllowed()) words(S.t("في هذا التلفزيون يشتغل على الشاشة الرئيسية فقط."), look.sub);   // no key filter here (KeyFilterRule): said before the press
         words(S.t("زر الرجوع يلغي."), look.sub);
         left = SECONDS;
         handler.removeCallbacks(tick);

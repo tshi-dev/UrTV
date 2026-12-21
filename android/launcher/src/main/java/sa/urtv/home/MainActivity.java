@@ -1335,7 +1335,7 @@ public class MainActivity extends Activity {
                 break;
             }
             case "extras":   // 4.4 the settings' «إضافات تلفزيونك» under «أزرار الريموت»: the add-on's own screen, behind the same lock as the home's hint
-                if (!Parental.state(this).kids) handler.post(() -> launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, Extras.intent(this, "settingskey"), "إضافات تلفزيونك"));
+                if (!Parental.state(this).kids) handler.post(() -> launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, Extras.intent(this, KeyButton.mayFilter() ? "settingskey" : "pin"), "إضافات تلفزيونك"));
                 break;
             case "listen":   // the settings' «تلاوة وأذان» ← «افتح تلاوة وأذان»: the same as the button
                 if (getResources().getBoolean(R.bool.show_listening))
@@ -3001,7 +3001,7 @@ public class MainActivity extends Activity {
                     overlay = OverlayOfferRule.due(set[0], set[2], known, kids, setup, shown);
                 }
                 if (!overlay) {   // R-564 (report 843): else, once, the remote's Settings key inside other apps needs the add-on
-                    Boolean on = keyShown < OverlayOfferRule.KEY_VERSION && !kids && !setup && android.os.Build.VERSION.SDK_INT >= OverlayOfferRule.KEY_MIN_SDK ? Extras.askNow() : Boolean.TRUE;
+                    Boolean on = keyShown < OverlayOfferRule.KEY_VERSION && !kids && !setup && android.os.Build.VERSION.SDK_INT >= OverlayOfferRule.KEY_MIN_SDK && KeyButton.mayFilter() ? Extras.askNow() : Boolean.TRUE;
                     if (on == null) return;   // no real answer from the add-on yet: asked again at the next return
                     overlayChecked = true;
                     if (!OverlayOfferRule.keyDue(android.os.Build.VERSION.SDK_INT, on, stockHomeOn(app), kids, setup, keyShown)) return;

@@ -3,7 +3,7 @@ package sa.urtv.home;
 import java.util.ArrayList;
 import java.util.List;
 
-/** For tests/taught_keys_test.py: TaughtKeys (4.4 «علّم زر») and KeyApps' reference buttons, one "PASS|FAIL name" line per check. */
+/** For tests/taught_keys_test.py: TaughtKeys (4.4 «علّم زر»), one "PASS|FAIL name" line per check. */
 public final class TaughtKeysRun {
     private static void ok(String name, boolean got) { System.out.println((got ? "PASS " : "FAIL ") + name); }
 
@@ -51,12 +51,7 @@ public final class TaughtKeysRun {
         ok("a new button takes the first free number", TaughtKeys.names(kept, TaughtKeys.parse("191:0=@none,192:0=@none")).get("192:0").equals("#1"));
         ok("a long name is cut", TaughtKeys.cleanName(new String(new char[60]).replace('\0', 'x')).length() == TaughtKeys.NAME_MAX);
 
-        // the key filter, TV by TV
-        ok("allowed: Android 14", TaughtKeys.filterAllowed(34, true, false));
-        ok("not allowed: Android 8 (no filter below 28)", !TaughtKeys.filterAllowed(26, true, false) && TaughtKeys.filterAllowed(28, true, false));
-        ok("not allowed: TCL Android 11", !TaughtKeys.filterAllowed(30, RemoteButtons.filterSafe(RemoteButtons.TCL, 30), false) && TaughtKeys.filterAllowed(34, RemoteButtons.filterSafe(RemoteButtons.TCL, 34), false));
-        ok("not allowed: any Xiaomi, by its maker or its brand", TaughtKeys.xiaomi("Xiaomi", "x") && TaughtKeys.xiaomi("x", "xiaomi") && TaughtKeys.xiaomi("x", "Redmi") && !TaughtKeys.xiaomi("TCL", "TCL")
-            && !TaughtKeys.filterAllowed(34, true, true));
+        // when the key filter is wanted (where it may be: KeyFilterRuleRun)
         ok("nothing taught: never a filter", !TaughtKeys.filterWanted(true, false, true, false, false) && !TaughtKeys.filterWanted(true, false, false, false, false) && !TaughtKeys.filterWanted(true, true, true, false, false));
         ok("taught: home and apps", TaughtKeys.filterWanted(true, false, true, true, false) && TaughtKeys.filterWanted(true, false, false, true, false));
         ok("taught on a weak TV: our home only", TaughtKeys.filterWanted(true, true, true, true, false) && !TaughtKeys.filterWanted(true, true, false, true, false));
@@ -71,13 +66,5 @@ public final class TaughtKeysRun {
         ok("a release alone passes", p.decide(true, 190, 5, 1, 0, 120, 0) == TaughtKeys.PASS);
         ok("the next press acts again", p.decide(true, 190, 5, 0, 0, 200, 0) == TaughtKeys.ACT);
         ok("a burst is one press", p.decide(true, 190, 5, 0, 0, 210, 500) == TaughtKeys.EAT && p.decide(true, 190, 5, 0, 0, 900, 500) == TaughtKeys.ACT);
-
-        // YouTube and Netflix of a remote nobody has read
-        ok("BUTTON_3 is YouTube, BUTTON_4 Netflix", "com.google.android.youtube.tv".equals(KeyApps.referenceOwn(true, 190, false)) && "com.netflix.ninja".equals(KeyApps.referenceOwn(true, 191, false)));
-        ok("never a gamepad's, never another key, never when off", KeyApps.referenceOwn(true, 190, true) == null && KeyApps.referenceOwn(true, 191, true) == null && KeyApps.referenceOwn(true, 192, false) == null
-            && KeyApps.referenceOwn(false, 190, false) == null);
-        ok("listened for only on such a TV, our home the person's, no stock home, a safe filter, not weak", KeyApps.referenceWanted(true, true, false, true, false) && !KeyApps.referenceWanted(false, true, false, true, false)
-            && !KeyApps.referenceWanted(true, false, false, true, false) && !KeyApps.referenceWanted(true, true, true, true, false) && !KeyApps.referenceWanted(true, true, false, false, false)
-            && !KeyApps.referenceWanted(true, true, false, true, true));
     }
 }
