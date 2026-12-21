@@ -122,9 +122,9 @@ public final class Extras {
     }
 
     /** «أزرار الريموت»: the owner's choices to the add-on (it filters keys over other apps only for a button given an app); quiet without the add-on */
-    static void keyApps(Context c, String line) {
+    static void keyApps(Context c) {
         Bundle more = new Bundle();
-        Dock.keyExtras(c, more);
+        String line = Dock.keySnapshot(c, more);
         ExtrasTrust.call(c, ExtrasWords.KEY_APPS, line, more);   // no add-on, not trusted, or another key: the home answers its own buttons
     }
 

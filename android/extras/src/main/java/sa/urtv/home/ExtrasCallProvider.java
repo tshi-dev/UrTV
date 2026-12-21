@@ -88,8 +88,7 @@ public class ExtrasCallProvider extends ContentProvider {
             case ExtrasWords.PAIR_CLOSE: sa.urtv.home.pair.PairHost.close(extras == null ? null : extras.getString(ExtrasWords.PAIR_ID)); break;
             case ExtrasWords.PAIR_FORGET: sa.urtv.home.pair.PairHost.forget(getContext()); break;
             case ExtrasWords.KEY_APPS:   // «أزرار الريموت»: the home's choices changed
-                ExtrasA11yService.keyApps(getContext(), arg);
-                ExtrasA11yService.keyExtras(getContext(), extras);   // 4.4: the taught buttons and the locked apps (an older home sends none)
+                ExtrasA11yService.fromHome(getContext(), arg, extras);   // 4.4: with the taught buttons and the locked apps (an older home sends none)
                 break;
             case ExtrasWords.TEACH:   // 4.4 «علّم زر»: the next press goes to the home, for a few seconds
                 out.putString(ExtrasWords.RESULT, ExtrasA11yService.teach(getContext(), "on".equals(arg)) ? ExtrasWords.TEACH_ON : ExtrasWords.TEACH_NOT);

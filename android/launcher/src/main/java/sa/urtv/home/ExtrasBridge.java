@@ -46,8 +46,7 @@ public class ExtrasBridge extends ContentProvider {
                 break;
             }
             case ExtrasWords.KEY_APPS:   // «أزرار الريموت»: the add-on starts and asks the owner's choices
-                out.putString(ExtrasWords.RESULT, Dock.keyAppsLine(c));
-                Dock.keyExtras(c, out);   // 4.4: the taught buttons and the locked apps, beside the line
+                out.putString(ExtrasWords.RESULT, Dock.keySnapshot(c, out));   // 4.4: the taught buttons and the locked apps beside the line, and when they were read
                 break;
             case ExtrasWords.TAUGHT_KEY:   // 4.4 «علّم زر»: the button just pressed, while the teach screen waits for it (nothing otherwise)
                 if (extras != null) TeachKeyActivity.pressed(extras.getInt(ExtrasWords.CODE), extras.getInt(ExtrasWords.SCAN));
@@ -63,6 +62,10 @@ public class ExtrasBridge extends ContentProvider {
                 out.putBoolean(ExtrasWords.NEEDS_PIN, pkg == null || Parental.needsPin(c, ParentalPolicy.targets(ParentalPolicy.REMOTE_APP, pkg)));
                 break;
             }
+            case ExtrasWords.SESSION_END:   // 4.4 (PinWatch): the screen went off, or a locked app was installed again
+                Parental.SESSION.clear();
+                out.putBoolean(ExtrasWords.RESULT, true);
+                break;
             case ExtrasWords.HOME_ROLE:   // 4.4 beta 2: the add-on's Home key catch and watch follow the role, not the resolver
                 out.putString(ExtrasWords.RESULT, Extras.homeRole(c));
                 break;

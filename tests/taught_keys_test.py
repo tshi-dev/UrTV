@@ -26,15 +26,16 @@ gradle = read(ROOT / "android/extras/build.gradle")
 
 check("the add-on has the same rules file, with no Android in it", "'TaughtKeys.java'" in gradle and "import android" not in read(HOME / "TaughtKeys.java"))
 check("version mismatch: the taught line travels beside KEY_APPS' line, never inside it (an older add-on ignores it, an older home sends none and both are off)",
-      "ExtrasTrust.call(c, ExtrasWords.KEY_APPS, line, more);" in extras and "out.putString(ExtrasWords.TAUGHT" in dock and "Dock.keyExtras(c, out);" in bridge
+      "ExtrasTrust.call(c, ExtrasWords.KEY_APPS, line, more);" in extras and "out.putString(ExtrasWords.TAUGHT" in dock and "Dock.keySnapshot(c, out)" in bridge and "keyExtras(c, out);" in dock
       and "b == null ? null : b.getString(ExtrasWords.TAUGHT)" in svc and "{ return KeyApps.line(keyApps(c)); }" in dock)
-check("the add-on reads the kept ones when it starts and asks again when the home is updated", "        keepExtras();\n        watchLog(" in svc and "        filterKeys();\n        askChoices();\n    }" in svc and "main.postDelayed(ExtrasA11yService.this::askChoices, REARM_MS);" in svc)
+check("the add-on reads the kept ones when it starts and asks again when the home is updated", "        keepExtras();\n        watchChanges();\n        watchLog(" in svc and "        filterKeys();\n        askChoices();\n    }" in svc and "main.postDelayed(ExtrasA11yService.this::askChoices, REARM_MS);" in svc)
 check("the filter: only for a taught button or while one is being taught, at most a few seconds, off by itself",
       "TaughtKeys.filterWanted(KeyButton.taughtAllowed(), lowRam, front, !taught.isEmpty(), teaching())" in svc and re.search(r"TEACH_MS = 12_000", svc) and "s.main.postDelayed(s::filterKeys, TEACH_MS + 50)" in svc)
 check("the person's «key-filter off» wins", "!(KeyButton.taughtAllowed() && keyFilter(c))" in svc and "!keyFilter(c)) return false" in svc)
 check("a refused key is never kept while teaching, nor answered later", "KeyButton.refusal(e) != TaughtKeys.OK) return false;" in svc and "KeyButton.refusal(e) != TaughtKeys.OK ? null : TaughtKeys.find(" in svc)
 check("the voice key passes before anything of this (R-404)", svc.index("VoiceKeys.is(") < svc.index("if (teachKey(e)) return true;") < svc.index("if (taughtKey(e)) return true;"))
-check("over apps a taught app opens as a button's app does (hidden, PIN), the settings as the Settings key does", "default: openKeyApp(target);" in svc and "case TaughtKeys.SETTINGS: openTvSettings(); return;" in svc)
+check("over apps a taught app opens as a button's app does (hidden, PIN); the settings, the control center and the inputs by our home, so kids mode and the locks hold there too", "default: openKeyApp(target);" in svc
+      and "case TaughtKeys.SETTINGS: case TaughtKeys.CENTER: case TaughtKeys.INPUTS:" in svc and svc.count("case TaughtKeys.SETTINGS") == 1 and "TaughtKeys.SETTINGS" in main)
 check("the log has the button's numbers only: no target, no name", 'Log.i(TAG, "teach key=" + c + " scan=" + s);' in teach and 'Log.i("UrTVKeys", "taught key=" + e.getKeyCode() + " scan=" + e.getScanCode());' in main
       and not re.search(r"Log\.\w\([^;]*(target|name)", teach))
 own = main[main.index("private void openTaught(String t)"):main.index("static void offerAgain()")]
@@ -45,6 +46,20 @@ check("another app's intent opens nothing a person did not teach", "if (k.target
 check("the teach screen is not exported and is opened behind «قفل الإعدادات», never in kids mode",
       re.search(r'TeachKeyActivity"[^>]*android:exported="false"', read(ROOT / "android/launcher/src/main/AndroidManifest.xml"), re.S)
       and 'if (!Parental.state(this).kids) handler.post(() -> launchGuarded(ParentalPolicy.OUR_SETTINGS, teach, "أزرار الريموت"));' in main)
+check("the lines are read in one go with their time, sent one after the other, and an older one is not kept over a newer",
+      "synchronized (TELL)" in dock and "out.putLong(ExtrasWords.READ_AT" in dock and "TELL.execute(() -> Extras.keyApps(app));" in dock and "newSingleThreadExecutor" in dock
+      and "NEWEST.take(" in svc and "ExtrasA11yService.fromHome(getContext(), arg, extras);" in prov and "fromHome(this, line, b);" in svc)
+tk = svc[svc.index("private boolean taughtKey("):svc.index("private void openTaught(")]
+check("no app is looked up while a key waits, and the picker is there before the TV's apps are read", "launchIntent(" not in tk and "gone.contains(k.target)" in tk and "LOOKS.execute(" in svc
+      and '}, "teach-apps").start();' in teach and teach.index("cancel(true);\n        final View f") < teach.index("Dock.launchable(this)"))
+wait, pick, offer = (teach[teach.index(f"private void {a}()"):teach.index(f"private {b}")] for a, b in (("await", "final Runnable tick"), ("choose", "void save("), ("addon", "void full()")))
+foot = teach[teach.index("private void cancel(boolean focus)"):teach.index("private TextView button(")]
+check("a mouse alone is enough: every page has a button that leaves it, «إلغاء» always in sight (under the scroll), and OK never lands on it while it waits",
+      "cancel(false);" in wait and "cancel(true);" in pick and "cancel(true);" in offer and "box.box.addView(foot" in foot and "this::finish" in foot and "foot.setFocusable(focus);" in foot
+      and "if (foot != null) { box.box.removeView(foot); foot = null; }" in teach and teach.count('button(S.t("تم"), this::finish)') == 3 and "t.setClickable(true);" in teach)
+check("an answer that comes after the screen was left starts nothing, and «stop» follows «listen» on one thread", "asks++;" in teach[teach.index("void onPause()"):teach.index("void onStop()")]
+      and "|| ask != asks) return;" in teach and teach.count("TEACH.execute(") == 2 and "ask == asks && no == pageNo" in teach)
+check("a taught button's row is known by its numbers, never by the name a person gave it", "row(FocusKey.taught(k[0]), k[2]," in sa and "rowTitle = k[1];" in sa and sa.count("rowTitle != null ? rowTitle") == 2)
 check("ten seconds, Back leaves, nothing came is said as it is and changes nothing", "SECONDS = 10" in teach and "k == KeyEvent.KEYCODE_BACK" in teach
       and "وما تغيّر أي شيء." in teach and "setTaught" not in teach[teach.index("private void nothing()"):teach.index("private void came(")])
 check("without the add-on it goes on, and says «على الشاشة الرئيسية فقط»", "كمّل بدونها" in teach and "يشتغل على الشاشة الرئيسية فقط" in teach)

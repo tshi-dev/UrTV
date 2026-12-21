@@ -35,6 +35,10 @@ public final class ExtrasWords {
      * in the home's answer to the add-on's.
      */
     public static final String TAUGHT = "taught", LOCKS = "locks";
+    /** beside them, both ways: when the home read them (elapsedRealtimeNanos, 0 from an older home). The add-on keeps the newest only (TaughtKeys.Newest) */
+    public static final String READ_AT = "read_at";
+    /** the add-on saw the screen go off, or a locked app installed again: what the PIN opened is closed (Parental.SESSION) */
+    public static final String SESSION_END = "session_end";
     /**
      * TEACH (arg "on" or "off"): the add-on listens for the next press for a few seconds; RESULT TEACH_ON, or TEACH_NOT (never a key filter on this TV, or the person's
      * switch is off). It hands the button to the home with TAUGHT_KEY (CODE, SCAN). STATUS answers KEYS_OVER: a taught button works over other apps on this TV.

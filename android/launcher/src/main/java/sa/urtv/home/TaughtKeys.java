@@ -54,6 +54,8 @@ final class TaughtKeys {
             case 3: case 4: case 66: case 82: case 91: case 111: case 160: case 164:   // Home, Back, Enter, Menu, mic mute, Escape, pad Enter, mute
             case 177: case 179: case 181: case 223: case 224: case 276:   // TV, set-top box and receiver power, sleep, wake up, soft sleep
                 return BASIC;
+            case 96: case 97:   // a gamepad's A and B: Android takes them for OK and Back (our own cards A too: AdhanKeys, ReminderKeys), and a remote may send them so
+                return BASIC;
             case 0: break;
             default: return OK;
         }
@@ -61,8 +63,8 @@ final class TaughtKeys {
         switch (scan) {
             case 0: return NO_NUMBER;
             case 217: case 582: return VOICE;   // KEY_SEARCH, KEY_VOICECOMMAND
-            case 1: case 28: case 102: case 103: case 105: case 106: case 108: case 113: case 114: case 115: case 116: case 139: case 142: case 143: case 158: case 172: case 352: case 353:
-                return BASIC;   // Esc, Enter, Home, the arrows, mute, volume, power, menu, sleep, wake up, back, homepage, OK, select
+            case 1: case 28: case 102: case 103: case 105: case 106: case 108: case 113: case 114: case 115: case 116: case 139: case 142: case 143: case 158: case 172: case 304: case 305: case 352: case 353:
+                return BASIC;   // Esc, Enter, Home, the arrows, mute, volume, power, menu, sleep, wake up, back, homepage, A, B, OK, select
             default: return scan >= 2 && scan <= 11 || scan >= 512 && scan <= 521 ? BASIC : OK;   // the digits
         }
     }
@@ -121,6 +123,19 @@ final class TaughtKeys {
         List<Key> out = new ArrayList<>();
         for (Key k : keys) if (k.code != code || k.scan != scan) out.add(k);
         return out;
+    }
+
+    /** the home's lines come on several threads (its push, its answer to our question): one read earlier than what we keep is thrown away */
+    static final class Newest {
+        private long last;
+
+        /** {@code readAt}: ExtrasWords.READ_AT, 0 from an older home (always taken, as before) */
+        boolean take(long readAt) {
+            if (readAt == 0) return true;
+            if (readAt < last) return false;
+            last = readAt;
+            return true;
+        }
     }
 
     // ---------------------------------------------------------------- the names (in the home only, never handed to the add-on)

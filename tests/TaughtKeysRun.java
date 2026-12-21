@@ -18,6 +18,9 @@ public final class TaughtKeysRun {
         for (int s : new int[] {102, 172, 158, 28, 353, 103, 108, 105, 106, 113, 114, 115, 116, 2, 11, 512, 521}) ok("key code 0, never taught by its scan code " + s, no(0, s) == TaughtKeys.BASIC);
         ok("key code 0, the voice scan codes", no(0, 217) == TaughtKeys.VOICE && no(0, 582) == TaughtKeys.VOICE);
         ok("no number at all", no(0, 0) == TaughtKeys.NO_NUMBER);
+        ok("A and B are OK and Back on a remote that sends them (Codex, 22 December): never taught, by code or by scan", TaughtKeys.refusal(96, 304, false, false) == TaughtKeys.BASIC
+            && TaughtKeys.refusal(96, 0, false, false) == TaughtKeys.BASIC && TaughtKeys.refusal(97, 305, false, false) == TaughtKeys.BASIC && TaughtKeys.refusal(0, 304, false, false) == TaughtKeys.BASIC
+            && TaughtKeys.refusal(0, 305, false, false) == TaughtKeys.BASIC && TaughtKeys.parse("96:304=@home").isEmpty());
         ok("a gamepad's button is never taught", TaughtKeys.refusal(190, 304, true, false) == TaughtKeys.GAMEPAD);
         ok("this TV's own Home key by another number is never taught", TaughtKeys.refusal(4000, 0, false, true) == TaughtKeys.BASIC);
         ok("targets", TaughtKeys.validTarget("@settings") && TaughtKeys.validTarget("@none") && TaughtKeys.validTarget("com.x.y") && !TaughtKeys.validTarget("@rm")
@@ -39,6 +42,11 @@ public final class TaughtKeysRun {
         ok("damaged parts are left out", TaughtKeys.line(TaughtKeys.parse("x,=,190=com.x.y,190:1=,4:158=com.x.y,24:0=@none,191:0=com.a.b,191:0=@home,9999999:1=@home")).equals("191:0=com.a.b"));
         ok("no line: nothing taught", TaughtKeys.parse(null).isEmpty() && TaughtKeys.parse("").isEmpty());
         ok("KEY_APPS' own line is not read as taught, nor the other way", TaughtKeys.parse("youtube=com.x.y,netflix=").isEmpty() && KeyApps.parse("190:55=com.x.y,0:578=@settings").isEmpty());
+
+        // the home's lines, on several threads
+        TaughtKeys.Newest nw = new TaughtKeys.Newest();
+        ok("the newest reading is kept, an older one that comes late is not", nw.take(100) && nw.take(200) && !nw.take(150) && nw.take(200) && nw.take(201));
+        ok("an older home sends no time: taken, as before, and the newest stays known", nw.take(0) && !nw.take(150));
 
         // the names
         List<TaughtKeys.Key> two = TaughtKeys.parse("190:0=@home,191:0=@none");

@@ -50,8 +50,18 @@ final class Dock {
     /** the add-on (over other apps) takes the choices now, off the caller's thread */
     static void tellExtras(Context c) {
         final Context app = c.getApplicationContext();
-        final String line = keyAppsLine(app);
-        new Thread(() -> Extras.keyApps(app, line), "key-apps").start();
+        TELL.execute(() -> Extras.keyApps(app));   // one after the other, each reading what is kept when its turn comes: the last one sent is the newest
+    }
+
+    private static final java.util.concurrent.ExecutorService TELL = java.util.concurrent.Executors.newSingleThreadExecutor(r -> new Thread(r, "key-apps"));
+
+    /** what the add-on is told, read in one go with its time (ExtrasWords.READ_AT): the choices' line, and beside it the taught buttons and the locks */
+    static String keySnapshot(Context c, android.os.Bundle out) {
+        synchronized (TELL) {
+            out.putLong(ExtrasWords.READ_AT, android.os.SystemClock.elapsedRealtimeNanos());
+            keyExtras(c, out);
+            return keyAppsLine(c);
+        }
     }
 
     /** 4.4 «علّم زر»: the buttons the person taught (TaughtKeys: numbers and targets only) and, for our screens alone, their names */

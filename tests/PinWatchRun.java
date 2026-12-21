@@ -24,39 +24,39 @@ public final class PinWatchRun {
         ok("on with one locked app", w.on());
         ok("an app that is not locked is not asked about", w.window(NF) == PinWatch.NOTHING);
         ok("a locked one is asked about once, not for its next windows", w.window(YT) == PinWatch.ASK && w.window(YT) == PinWatch.NOTHING);
-        ok("it needs the PIN: our home is brought", w.answer(YT, true, 0) == PinWatch.BRING);
+        ok("it needs the PIN: our home is brought", w.answer(YT, w.visit(), true, 0) == PinWatch.BRING);
         w.home();
-        ok("the PIN was right: the home opens it, and it stays", w.window(YT) == PinWatch.ASK && w.answer(YT, false, 5000) == PinWatch.NOTHING && w.again(YT) == PinWatch.NOTHING);
+        ok("the PIN was right: the home opens it, and it stays", w.window(YT) == PinWatch.ASK && w.answer(YT, w.visit(), false, 5000) == PinWatch.NOTHING && w.again(YT, w.visit()) == PinWatch.NOTHING);
         ok("open until our home is in front: another app and back asks nothing", w.window(NF) == PinWatch.NOTHING && w.window(YT) == PinWatch.NOTHING);
         w.home();
         ok("after our home it is asked about again", w.window(YT) == PinWatch.ASK);
 
         w = watch(YT);
         w.window(YT);
-        ok("the home does not answer: nothing is done but the word", w.answer(YT, null, 0) == PinWatch.NO_ANSWER);
-        ok("... and the look a moment later may ask once more", w.again(YT) == PinWatch.ASK);
+        ok("the home does not answer: nothing is done but the word", w.answer(YT, w.visit(), null, 0) == PinWatch.NO_ANSWER);
+        ok("... and the look a moment later may ask once more", w.again(YT, w.visit()) == PinWatch.ASK);
         w.window(NF);
-        ok("an answer that comes after the app left does nothing", w.answer(YT, true, 0) == PinWatch.NOTHING && w.again(YT) == PinWatch.NOTHING);
+        ok("an answer that comes after the app left does nothing", w.answer(YT, w.visit(), true, 0) == PinWatch.NOTHING && w.again(YT, w.visit()) == PinWatch.NOTHING);
 
         // no loop: an app that comes back by itself each time
         w = watch(YT);
         int brings = 0, waits = 0;
         for (int t = 0; t < 7000; t += 500) {
             if (w.window(YT) != PinWatch.ASK) continue;
-            int d = w.answer(YT, true, t);
+            int d = w.answer(YT, w.visit(), true, t);
             if (d == PinWatch.BRING) brings++;
             if (d == PinWatch.WAIT) waits++;
             w.home();
         }
         ok("an app that starts itself again: three brings in 8 seconds, then a pause", brings == PinWatch.MAX_BRINGS && waits > 0);
         w.window(YT);
-        ok("after the 8 seconds it is held back again", w.answer(YT, true, 9000) == PinWatch.BRING);
+        ok("after the 8 seconds it is held back again", w.answer(YT, w.visit(), true, 9000) == PinWatch.BRING);
 
         // our home never gets to the front
         w = watch(YT);
         w.window(YT);
         int last = 0, n = 0;
-        for (long t = 0; t < 600_000; t += 1500) { if (w.again(YT) != PinWatch.ASK) break; last = w.answer(YT, true, t); if (last == PinWatch.BRING) n++; if (last == PinWatch.STUCK) break; }
+        for (long t = 0; t < 600_000; t += 1500) { if (w.again(YT, w.visit()) != PinWatch.ASK) break; last = w.answer(YT, w.visit(), true, t); if (last == PinWatch.BRING) n++; if (last == PinWatch.STUCK) break; }
         ok("our home never comes: it ends after three", last == PinWatch.STUCK && n == PinWatch.STUCK_MAX);
         w.window(NF);
         ok("... until the app leaves and comes back", w.window(YT) == PinWatch.ASK);
@@ -64,12 +64,35 @@ public final class PinWatchRun {
         w = watch(YT);
         w.window(YT);
         w.locked(Collections.<String>emptyList(), SET);
-        ok("the lock went meanwhile (no PIN any more): nothing", !w.on() && w.answer(YT, true, 0) == PinWatch.NOTHING);
+        ok("the lock went meanwhile (no PIN any more): nothing", !w.on() && w.answer(YT, w.visit(), true, 0) == PinWatch.NOTHING);
         w = watch(YT);
         w.window(YT);
-        w.answer(YT, false, 0);
+        w.answer(YT, w.visit(), false, 0);
         w.locked(Collections.<String>emptyList(), SET);
         w.locked(Arrays.asList(YT), SET);
-        ok("locked again: what was open before is asked about", w.again(YT) == PinWatch.ASK);
+        ok("locked again: what was open before is asked about, at its next window", w.window(YT) == PinWatch.ASK);
+
+        // each stay in front is its own (Codex, 22 December): an answer of the visit before is not for this one
+        w = watch(YT);
+        w.window(YT);
+        int first = w.visit();
+        w.window(NF);
+        ok("the same app again is another visit, asked about again", w.window(YT) == PinWatch.ASK && w.visit() != first);
+        ok("a late answer of the visit before opens nothing, brings nothing", w.answer(YT, first, false, 0) == PinWatch.NOTHING && w.answer(YT, first, true, 0) == PinWatch.NOTHING
+            && w.again(YT, w.visit()) == PinWatch.ASK);
+        ok("... nor its second look", w.again(YT, first) == PinWatch.NOTHING);
+        ok("this visit's own answer opens it", w.answer(YT, w.visit(), false, 0) == PinWatch.NOTHING && w.again(YT, w.visit()) == PinWatch.NOTHING);
+
+        // the PIN's word ends with the screen, and with the app itself
+        first = w.visit();
+        w.sleep();
+        ok("the screen went off: an answer on its way is dropped", w.answer(YT, first, false, 0) == PinWatch.NOTHING);
+        ok("... and the app in front when it comes on is asked about", w.window(YT) == PinWatch.ASK);
+        w.answer(YT, w.visit(), false, 0);
+        w.replaced(NF);
+        ok("another app installed: nothing changes", w.window(YT) == PinWatch.NOTHING && w.again(YT, w.visit()) == PinWatch.NOTHING);
+        w.replaced(YT);
+        ok("the app itself installed again: asked about", w.window(YT) == PinWatch.ASK);
+        ok("it knows its locked apps", w.locks(YT) && !w.locks(NF));
     }
 }
