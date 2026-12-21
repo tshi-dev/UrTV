@@ -83,7 +83,7 @@ check("the screensaver's settings have an «الأذان» row that brings the h
 # ---- nothing else depends on the button
 others = [f.name for f in sorted(list(HOME.rglob("*.java")) + list(APP.glob("*.java"))) if "listenPill" in text(f) or "listen_pill" in text(f) or "tilawahPill" in text(f)]
 check("only the setting's own files and the home screen know about the button: not the adhan, its alarm or bar, the stop key or the card",
-      set(others) == {"Prefs.java", "SaverReceiver.java", "ConfigProvider.java", "SettingsActivity.java", "ConfigSnapshot.java", "MainActivity.java"}, others)
+      set(others) == {"Prefs.java", "SaverReceiver.java", "ConfigProvider.java", "SettingsActivity.java", "ConfigSnapshot.java", "MainActivity.java", "BackupRule.java"}, others)   # BackupRule: the setting is one of the backup's allowed keys (4.4 «نسخة احتياطية»)
 adhan_bar = text(HOME / "AdhanBar.java") + text(HOME / "AdhanKeys.java") + text(HOME / "NowCard.java")
 check("the adhan bar, the any-key stop and the card never look at it", "listenPill" not in adhan_bar and "tilawahPill" not in adhan_bar, "")
 

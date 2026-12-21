@@ -1033,6 +1033,7 @@ final class Prefs {
             + (tasksPill() && partOff(Parts.TASKS) ? "&taskspill=0" : "")   // the tasks part off hides the button too
             + (partsOff().isEmpty() ? "" : "&off=" + partsOff())   // 4.4 «أجزاء UrTV»: the pages leave out what is off (only when one is)
             + (startSeen() ? "" : "&ask=1")   // 4.4 «ابدأ بـ» not answered yet: the home opens it once
+            + (homeRows() ? "" : "&rows=0")   // 4.4 «صفوف تحت المفضلة» off: only then, so the page's address is as before
             + "&design=" + design() + "&bar=" + bar() + "&barat=" + barAt() + "&wx=" + wxAt()
             + "&adhanbar=" + (adhanBar() ? "1" : "0") + (adhanLead() == 15 ? "&adhanlead=15" : "")
             + "&yearstrip=" + (yearStrip() ? "1" : "0")
@@ -1966,6 +1967,9 @@ final class Prefs {
     void setPagesDark(boolean v) { sp.edit().putBoolean("pagesDark", v).apply(); }
     boolean watchNext() { return sp.getBoolean("watchNext", true); }
     void setWatchNext(boolean v) { sp.edit().putBoolean("watchNext", v).apply(); }
+    /** 4.4 «صفوف تحت المفضلة»: ▼ past the favourites shows rows of the apps by kind (the home's AppKinds); on by default, the home's fragment says «rows=0» only when off */
+    boolean homeRows() { return sp.getBoolean("homeRows", true); }
+    void setHomeRows(boolean v) { sp.edit().putBoolean("homeRows", v).apply(); }
     void setUpdateBell(boolean v) { sp.edit().putBoolean("updateBell", v).apply(); }
 
     List<String> teamIds() {

@@ -44,6 +44,7 @@ import java.util.List;
  *   phone_set  extras city, home_panel, idle, lang -> ok (and idle_denied when the TV does not let this app change the idle time), the same checks as SaverReceiver SET (it is that code)
  *              also stocks and markets: the home's «الأسواق» page («أضف إلى قائمتي», «أظهره في شريط الأسواق»); the phone's API never sends them
  *   phone_cities  arg = words           -> cities: the built-in names that match (at most 20)
+ *   phone_backup_restore  extras copy (SettingsCopyRule's text) -> written: how many values were written, -1 for none (4.4 «نسخة احتياطية»)
  * Nothing else can be set this way.
  */
 public class ConfigProvider extends ContentProvider {
@@ -113,6 +114,10 @@ public class ConfigProvider extends ContentProvider {
         Prefs p = new Prefs(c);
         Bundle out = new Bundle();
         switch (method) {
+            case "phone_backup_restore": {   // 4.4 «نسخة احتياطية»: what the person confirmed on the home's screen (SettingsCopy.applyBackup)
+                out.putInt("written", SettingsCopy.applyBackup(c, extras == null ? null : extras.getString("copy")));
+                return out;
+            }
             case "phone_photo_add": {   // 4.3: «صوري» from a paired phone (the launcher's /api/photo): a JPEG the phone re-encoded
                 byte[] jpeg = extras == null ? null : JpegMeta.strip(extras.getByteArray("jpeg"));
                 String why = jpeg == null || jpeg.length == 0 ? "no photo" : jpeg.length > Own.MAX_BYTES ? "too large"
