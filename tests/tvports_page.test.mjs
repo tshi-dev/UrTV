@@ -90,7 +90,7 @@ for (const platform of ['webos', 'tizen']) {
     const hijri = await text(p, '#hijri'), greg = await text(p, '#greg');
     check(L('the Hijri and the Gregorian date show'), /هـ/.test(hijri || '') && (greg || '').length > 5, hijri + ' | ' + greg);
     const prayer = await text(p, '#prayer-name'), count = await text(p, '#prayer-count');
-    check(L('the next prayer and the time left show (computed offline)'), /الفجر|الظهر|العصر|المغرب|العشاء/.test(prayer || '') && /بعد/.test(count || ''), prayer + ' | ' + count);
+    check(L('the next prayer and the time left show (computed offline)'), /الفجر|الظهر|الجمعة|العصر|المغرب|العشاء/.test(prayer || '') && /بعد/.test(count || ''), prayer + ' | ' + count);
     check(L('the city is Riyadh by default and says so under the clock'), /الرياض/.test((await text(p, '#clock-sub')) || ''));
     check(L('a card beside the clock'), await p.evaluate(() => document.querySelectorAll('.week').length >= 1));
     check(L('a photo behind, from the package (not GitHub)'), await p.evaluate(() => /bg\//.test(document.querySelector('.photo').getAttribute('style') || '') || /bg\//.test(getComputedStyle(document.querySelector('.photo')).backgroundImage)),

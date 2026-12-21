@@ -155,3 +155,23 @@ TCL: الإعدادات ← النظام ← حول ← «إصدار نظام An
 ٤. ارجع هنا بزر الرجوع: يكمل الفحص وحده.	4. Come back here with Back: the check goes on by itself.
 ابدأ الإقران	Start pairing
 افتح خيارات المطوّر	Open Developer options
+لم يقل التلفزيون قائمة تطبيقاته، فما بدّلنا الشاشة الرئيسية.	The TV did not list its apps, so we left Home unchanged.
+ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فتركناها كما هي.	We could not identify the original home screen, so we left Home unchanged.
+لم نعرف أي تطبيق هو الشاشة الرئيسية الآن، فما بدّلناها.	We could not tell which app handles Home, so we left it unchanged.
+ما قدرنا نضبط مفتاح الأمان، فما بدّلنا الشاشة الرئيسية.	We could not set the safety switch, so we left Home unchanged.
+ما قبل التلفزيون تعيين «تلفزيونك» شاشة رئيسية.	The TV refused to set UrTV as Home.
+هذا الجهاز لا يسمح بإيقاف شاشته الرئيسية الأصلية.	This device does not allow its original home screen to be turned off.
+ما قبل التلفزيون إيقاف الشاشة الرئيسية الأصلية.	The TV refused to turn off its original home screen.
+الشاشة الرئيسية لم تفتح تلفزيونك.	Home did not open UrTV.
+الواي فاي ما بقي كما كان بعد إيقاف وسيط الإعداد، فأوقفنا التبديل.	Wi-Fi changed when the setup helper was turned off, so we stopped the switch.
+تلفزيونك ما ظهر في الواجهة لما شغّلناه.	UrTV did not come to the front when we opened it.
+تركنا وسيط الإعداد شغّالاً عشان ما تضيع شبكة الواي فاي المحفوظة باسمه.	We kept the setup helper on to protect the Wi-Fi network saved under its name.
+رجّعنا الشاشة السابقة وتأكدنا أن «تلفزيونك» مو الشاشة الرئيسية.	We restored the previous home screen and confirmed that UrTV is not Home.
+ما تأكدنا أي شاشة تفتح الآن، ومفتاح الأمان بيحاول يرجّع السابقة.	We could not confirm which screen opens now. The safety switch will try to restore the previous one.
+افتح «تلفزيونك» من صف التطبيقات.	Open UrTV from the apps row.
+اضغط زر الرئيسية في الريموت للتأكد.	Press Home on the remote to check.
+انتظر 5 دقائق ثم اضغط زر الرئيسية في الريموت.	Wait 5 minutes, then press Home on the remote.
+إن انقطع الواي فاي فاتصل به من إعدادات التلفزيون ← الشبكة.	If Wi-Fi disconnected, reconnect in TV Settings → Network.
+انقطعت هذه الخطوة (أُعيد تشغيل التلفزيون أو أُغلق التطبيق) فما أعدناها وحدها.	This step was interrupted (the TV restarted or the app closed), so we did not repeat it automatically.
+اضغط «جهّز كل شي» لإكمالها.	Press “Set everything up” to finish it.
+تلفزيونك صار الشاشة الرئيسية.	Your TV is now the Home screen.

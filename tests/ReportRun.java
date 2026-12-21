@@ -12,6 +12,7 @@ public class ReportRun {
             case "quote": System.out.print(SetupReport.quote(t)); break;
             case "url": System.out.print(String.valueOf(SetupReport.shareUrl(t))); break;
             case "restrict": System.out.print(SetupReport.restrict(t)); break;
+            case "failure": System.out.print(SetupRunner.outcome("install-saver", new SetupEngine.Result(SetupEngine.Status.FAILED, t))); break;
             case "steps": System.out.print(String.join("\n", SetupReport.steps(t))); break;
             case "memory": System.out.print(String.join("\n", SetupReport.memory(t, new String(Files.readAllBytes(Paths.get(a[2])), StandardCharsets.UTF_8)))); break;
             default: throw new IllegalArgumentException(a[0]);

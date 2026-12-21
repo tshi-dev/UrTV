@@ -1,0 +1,1 @@
+Source: https://github.com/DietrichGebert/ponytail (MIT). Added at the owner's request (8 Dec 2026): every Claude session in this repo works in ponytail mode, the smallest complete change; never cut validation, safety, accessibility or tests.

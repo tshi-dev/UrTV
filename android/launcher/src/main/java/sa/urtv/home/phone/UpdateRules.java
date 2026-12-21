@@ -16,8 +16,8 @@ public final class UpdateRules {
     public static final String NEXT_BASE = RELEASES + "apk-next/";
     /** The beta channel («النسخ التجريبية»): the apk-beta release, where the owner's promote-beta workflow copies an approved apk-next build. */
     public static final String BETA_BASE = RELEASES + "apk-beta/";
-    /** package, file: the screensaver first, «إضافات تلفزيونك» (4.3.3, only where it is installed), the home screen last (installing it restarts this app). */
-    public static final String[][] APKS = {{"sa.urtv.screensaver", "urtv-screensaver.apk"}, {"sa.urtv.extras", "urtv-extras.apk"}, {"sa.urtv.home", "urtv-home.apk"}};
+    /** package, file: the screensaver first, «إضافات تلفزيونك» (4.3.3) and «إنقاذ تلفزيونك» (4.3.9) only where they are installed, the home screen last (installing it restarts this app). */
+    public static final String[][] APKS = {{"sa.urtv.screensaver", "urtv-screensaver.apk"}, {"sa.urtv.extras", "urtv-extras.apk"}, {"sa.urtv.rescue", "urtv-rescue.apk"}, {"sa.urtv.home", "urtv-home.apk"}};
     public static final long MAX_APK_BYTES = 80_000_000L;
 
     /** PhoneUpdater.sizeOf's answer for a file the release does not hold (HTTP 404); -1 stays «not known» (a network error, no size given). */
@@ -26,7 +26,7 @@ public final class UpdateRules {
     private UpdateRules() { }
 
     /**
-     * R-288: the home and the screensaver are required (the update fails without their files); every other package (the add-on, «إضافات تلفزيونك») is optional:
+     * R-288: the home and the screensaver are required (the update fails without their files); every other package (the add-on, «إضافات تلفزيونك», and «إنقاذ تلفزيونك») is optional:
      * a release may not hold its file (apk-beta did not), and then it is skipped, never a failure.
      */
     public static boolean isRequired(String pkg) { return "sa.urtv.home".equals(pkg) || "sa.urtv.screensaver".equals(pkg); }
@@ -58,7 +58,7 @@ public final class UpdateRules {
     /** Where the files are for a channel: "next" is the test release, "beta" the beta one, anything else (nothing, an unknown word) the latest. */
     public static String baseFor(String channel) { return "next".equals(channel) ? NEXT_BASE : "beta".equals(channel) ? BETA_BASE : BASE; }
 
-    /** Exactly version.txt or one of our APKs, in one of our two releases, nothing else (the check every download goes through). */
+    /** Exactly version.txt or one of our APKs, in one of our releases, nothing else (the check every download goes through). */
     public static boolean isReleaseUrl(String url) {
         if (url == null) return false;
         for (String base : new String[] {BASE, NEXT_BASE, BETA_BASE}) {

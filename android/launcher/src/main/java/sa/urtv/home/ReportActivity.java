@@ -5,6 +5,8 @@ import android.content.pm.PackageInfo;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -50,9 +52,9 @@ public class ReportActivity extends Activity {
         col.addView(text(S.tv(Report.HOW), 17, "Regular", look.sub), lp(dp(22)));
         long saver = PhoneUpdater.installedCode(this, "sa.urtv.screensaver");   // the build of each app, written as everywhere (UpdateText.versionOf)
         final String homeV = PhoneUpdater.installedName(this), saverV = saver < 0 ? null : UpdateText.versionOf(BuildConfig.MARKETING, (int) saver);
-        final List<String> errors = new java.util.ArrayList<>();
-        final String crashed = getIntent().getStringExtra("error");   // BetaNotes: the class name of the crash that restarted the home (Report.name cleans it again)
-        if (crashed != null && !crashed.isEmpty()) errors.add(crashed);   // the log's own classes come after (recentErrors, on a thread below)
+        final List<String> errors = new ArrayList<>();
+        String crashed = getIntent().getStringExtra("error");   // BetaNotes: the class name of the crash that restarted the home (Report.name cleans it again)
+        if (crashed != null && !crashed.isEmpty()) errors.add(crashed);
         // what it is about: one pick from a short list, so a report is never empty (a short row each; OK picks)
         col.addView(text(S.tv(Report.ABOUT), 16, "Medium", look.accent), lp(dp(6)));
         final TextView[] rowsOf = new TextView[Report.TOPICS.length];
@@ -74,6 +76,10 @@ public class ReportActivity extends Activity {
         }
         refresh[0] = () -> {
             for (int i = 0; i < rowsOf.length; i++) rowsOf[i].setText((Report.TOPICS[i][0].equals(topic) ? "✓ " : "") + S.tv(Report.TOPICS[i][1]));
+            if (loading) {
+                shown.setText(S.t("جارٍ التحميل…"));
+                return;
+            }
             List<String> lines = Report.lines(homeV, saverV, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, webView(), topic,
                     GlassSource.lookName(this), GlassSource.light(this) ? "light" : "dark", HomeCard.footballShown ? "football" : "standard", LiteAutoStore.report(this), errors);   // (the «ram» preferences Ram.tier already holds in memory)
             lines = Report.withChannel(lines, sa.urtv.home.phone.UpdateChannel.cached());   // 4.3.3 hotfix: the kept word, no query on the UI thread; «channel: beta|latest»: the nightly analysis splits the two
@@ -87,17 +93,6 @@ public class ReportActivity extends Activity {
             }
         };
         refresh[0].run();
-        // 4.4 QA-13: logcat of this process is read on a thread (a child process: never on the UI thread); the report's lines are drawn again with the classes it names
-        new Thread(() -> {
-            final List<String> found = new ArrayList<>(recentErrors());
-            runOnUiThread(() -> {
-                if (isDestroyed() || isFinishing()) return;
-                if (crashed != null && !crashed.isEmpty() && !found.contains(crashed)) found.add(crashed);
-                errors.clear();
-                errors.addAll(found);
-                refresh[0].run();
-            });
-        }, "report-errors").start();
         col.addView(text(S.tv(Report.WHAT), 16, "Medium", look.accent), lp(dp(6)));
         col.addView(shown, lp(dp(24)));
         TextView back = text(S.tv(Report.BACK), 18, "Medium", look.text);
@@ -113,25 +108,87 @@ public class ReportActivity extends Activity {
         row.addView(qrBox, qp);
         setContentView(scroll);
         rowsOf[0].post(rowsOf[0]::requestFocus);
+        // 4.4 QA-13, 4.3.9: logcat of this process is read on a thread (a child process: never on the UI thread), 1.5 s at most; the lines and the code come after it
+        logRead = new LogRead(recent -> {
+            if (isFinishing() || isDestroyed()) return;
+            loading = false;
+            if (!recent.isEmpty()) {
+                if (crashed != null && !crashed.isEmpty() && !recent.contains(crashed)) recent.add(crashed);
+                errors.clear();
+                errors.addAll(recent);
+            }
+            refresh[0].run();
+        });
+        logRead.start();
+    }
+
+    private boolean loading = true;
+    private LogRead logRead;
+
+    @Override protected void onDestroy() {
+        if (logRead != null) logRead.cancel();
+        super.onDestroy();
+    }
+
+    /** Only the main thread owns the callback. A slow start may return after cancellation. */
+    private static final class LogRead {
+        private final Handler main = new Handler(Looper.getMainLooper());
+        private final Runnable timeout = () -> finish(new ArrayList<>());
+        private java.util.function.Consumer<List<String>> callback;
+        private volatile Process process;
+        private volatile boolean cancelled;
+
+        LogRead(java.util.function.Consumer<List<String>> callback) { this.callback = callback; }
+
+        void start() {
+            main.postDelayed(timeout, 1500);
+            new Thread(() -> {
+                List<String> recent = recentErrors();
+                main.post(() -> finish(recent));
+            }, "report-logcat").start();
+        }
+
+        private void finish(List<String> recent) {
+            if (callback == null) return;
+            java.util.function.Consumer<List<String>> ready = callback;
+            cancel();
+            ready.accept(recent);
+        }
+
+        void cancel() {
+            callback = null;
+            main.removeCallbacks(timeout);
+            cancelled = true;
+            Process p = process;
+            if (p != null) p.destroyForcibly();
+        }
+
+        /** the exception class names this app's own log shows (logcat of our own process needs no permission), at most five, nothing else of any line */
+        private List<String> recentErrors() {
+            List<String> out = new ArrayList<>();
+            try {
+                if (cancelled) return out;
+                Process p = process = new ProcessBuilder("logcat", "-d", "-t", "400", "--pid=" + android.os.Process.myPid(), "*:E").redirectErrorStream(true).start();
+                if (cancelled) return out;
+                java.util.regex.Pattern n = java.util.regex.Pattern.compile("\\b([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*(?:Exception|Error))\\b");
+                try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream(), "UTF-8"))) {
+                    for (String line; (line = r.readLine()) != null; ) {
+                        java.util.regex.Matcher m = n.matcher(line);
+                        while (m.find()) { String c = m.group(1); if (!out.contains(c)) out.add(c); }
+                    }
+                }
+            } catch (Exception | Error ignored) {
+            } finally {
+                Process p = process;
+                if (p != null) p.destroyForcibly();
+                process = null;
+            }
+            return out.size() > 5 ? out.subList(out.size() - 5, out.size()) : out;
+        }
+
     }
 
     private String topic = "other";   // the pick; «غير ذلك» until the person chooses
-
-    /** the exception class names this app's own log shows (logcat of our own process needs no permission), at most five, nothing else of any line */
-    private static List<String> recentErrors() {
-        List<String> out = new ArrayList<>();
-        try {
-            Process p = new ProcessBuilder("logcat", "-d", "-t", "400", "--pid=" + android.os.Process.myPid(), "*:E").redirectErrorStream(true).start();
-            java.util.regex.Pattern n = java.util.regex.Pattern.compile("\\b([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*(?:Exception|Error))\\b");
-            try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream(), "UTF-8"))) {
-                for (String line; (line = r.readLine()) != null; ) {
-                    java.util.regex.Matcher m = n.matcher(line);
-                    while (m.find()) { String c = m.group(1); if (!out.contains(c)) out.add(c); }
-                }
-            }
-        } catch (Exception | Error ignored) { }
-        return out.size() > 5 ? out.subList(out.size() - 5, out.size()) : out;
-    }
 
     private static String webView() {
         try {

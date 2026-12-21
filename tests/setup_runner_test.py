@@ -88,7 +88,7 @@ check("4.4 F20: the runner tells the host to delete the ADB key once the undo is
       got.get("RKD") == "RKD 0 1 1", got.get("RKD"))
 check("step 27: a full run asks the home to open the setup screen again (once), and the screen being shown takes the ask back", got.get("R1reopen") == "R1reopen true false false", got.get("R1reopen"))
 hm = (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8")
-check("step 27: our home, when it comes in front, opens the setup screen once if it was left behind (a window in front may start an activity)", "SetupReopen.take()" in hm.split("protected void onResume()")[1][:600] and "FLAG_ACTIVITY_REORDER_TO_FRONT" in hm.split("SetupReopen.take()")[1][:400])
+check("step 27: our home, when it comes in front, opens the setup screen once if it was left behind (a window in front may start an activity)", "SetupReopen.take(this)" in hm.split("protected void onResume()")[1][:600] and "FLAG_ACTIVITY_REORDER_TO_FRONT" in hm.split("SetupReopen.take(this)")[1][:400])
 check("the home switch step raises the ask after it ran", "c.runner.wantScreen();" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupRunner.java").read_text(encoding="utf-8"))
 check("the setup screen is the first to cancel the ask (onResume and show)", "SetupRunner.get().screenShown();" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupActivity.java").read_text(encoding="utf-8"))
 check("the setup screen\'s end is its own sentence"[:0] or "R1: the end is the setup screen's own sentence", (got.get("R1end") or "").startswith("R1end انتهى الإعداد. اضغط زر الرئيسية في الريموت."), got.get("R1end"))
@@ -114,6 +114,15 @@ check("R7: a full run cut in the middle of the home switch: after the restart th
       got.get("R7") == "R7 true STARTED " + FULL_DONE.replace("home:DONE", "home:FAILED").replace("extras:DONE", "extras:SKIPPED") + " roleAdds=0 disables=0 extras=false cleared=true resumableAfter=false opens=1", got.get("R7"))
 check("R8: a full run cut in the middle of the safe list runs that step again (its ledger was written first): the same ledger, done",
       got.get("R8") == f"R8 {FULL_DONE} sameLedger=true", got.get("R8"))
+check("a dropped connection offers the start button once, including after process death",
+      got.get("Rcut") == "Rcut true live=true cold=true shown=false disabled=true"
+      and 'if ((r.kind() == SetupRunner.Kind.FULL || r.kind() == null) && SetupRunner.resumable(new FileStore(this))) return "start"' in act, got.get("Rcut"))
+check("manual continuation asks for ADB again, finishes tweaks and never repeats the completed safe list",
+      got.get("Rcontinue") == f"Rcontinue {FULL_DONE} prompt=true safeOnce=true", got.get("Rcontinue"))
+check("after process death a completed home switch is never repeated and the next measurement runs first",
+      got.get("Rkilled") == f"Rkilled true {FULL_DONE} first=true homeOnce=true", got.get("Rkilled"))
+check("planned restarts and Wi-Fi pauses do not trigger a recovery offer",
+      got.get("Rwaitrestart") == "Rwaitrestart false" and got.get("Rwaitwifi") == "Rwaitwifi false")
 check("R9: a resumed run waits while the home switch is still «switching» (the boot path puts the stock home back first)", (got.get("R9") or "").startswith("R9 waited=true"), got.get("R9"))
 check("R10: the TV does not come back after the restart: ten minutes of tries, then said in red; the pointer stays for «ابدأ», nothing resumes by itself",
       got.get("R10") == "R10 opens=40 true true kept=true auto=false", got.get("R10"))
@@ -188,7 +197,7 @@ check("R26: safe order, the Wi-Fi went with the wizard: everything put back (wiz
       got.get("R26") == "R26 home=home:FAILED stockEverOff=false wizardOn=true roleBack=com.google.android.apps.tv.launcherx journal=restored steps=[armed, wizard_off, wifi_check] never=true disarmed=true said=1", got.get("R26"))
 check("R27: safe order, our home not in front when started: put back, the stock home never off, «تُرك» (not an error)",
       got.get("R27") == "R27 home=home:SKIPPED stockEverOff=false wizardOn=true journal=restored steps=[armed, wizard_off, wifi_check, home_start]", got.get("R27"))
-check("R28: the network was not moved («كمّل» anyway): not asked again, the switch as before with the wizard left on", got.get("R28") == "R28 went-on wizardEverOff=false steps=[armed, switch, verify] said=1 true", got.get("R28"))
+check("R28: the network was not moved («كمّل» anyway): asked 3 times in all (4.3.8), then not asked again, the switch as before with the wizard left on", got.get("R28") == "R28 went-on wizardEverOff=false steps=[armed, switch, verify] said=1 true", got.get("R28"))
 check("R29: a TCL with only the home app: every step in the plan's order, the screensaver from apk-latest installed and set, auto-start (and ASSOC_START) for both apps, our Home; "
       "then the undo: the TV as it was, what the run installed removed, this app kept",
       got.get("R29") == "R29 true order=true during=true/sa.urtv.screensaver/.ScreenDream/allow/allow/sa.urtv.home/.MainActivity downloads=true undo:DONE same=true home=com.google.android.apps.tv.launcherx/.home.HomeActivity self=true", got.get("R29"))
@@ -200,8 +209,10 @@ check("R12: the backup is the full run's gate: a nearly empty package list saves
 # ---- 4.3.3: a drop of the TV's adb in a step that may run twice; a restart nobody asked for
 check("R33: the adb drops in the precheck: one new connection, the step again (said on screen and in steps.log), the run ends well",
       got.get("R33") == "R33 opens=2 done=true said=true stamped=true bad=false", got.get("R33"))
-check("R33b: it keeps dropping: two new connections at most, then it stops as before; the pointer stays for «جهّز كل شي» and no boot resumes it",
-      got.get("R33b") == "R33b opens=3 bad=true pointer=true boot=false", got.get("R33b"))
+check("a run cut by the TV's own restart: left to the start's own resume first, offered once after that; a run of this start (only the app died) is offered at once",
+      got.get("Rboot") == "Rboot early=false untouched=true later=true again=false sinceBoot=true", got.get("Rboot"))
+check("R33b: it keeps dropping: two new connections at most, then it stops as before; cut in the very first step nothing was done, so nothing is offered to continue (4.3.9) and no boot resumes it",
+      got.get("R33b") == "R33b opens=3 bad=true pointer=false boot=false", got.get("R33b"))
 check("R33c: a drop in the home switch is never run again by itself", got.get("R33c") == "R33c true reconnects=false", got.get("R33c"))
 check("R34: a run a restart cut in the middle is resumed by the boot twice at most; one that ended (no live) or waits for the Wi-Fi is not; the key stays only for a cut one",
       got.get("R34") == "R34 true true false keyKept=false/false ended=false wifi=false", got.get("R34"))

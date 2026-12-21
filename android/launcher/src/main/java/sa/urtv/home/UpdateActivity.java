@@ -18,7 +18,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 import sa.urtv.home.phone.PhoneUpdater;
+import sa.urtv.home.phone.UpdateChannel;
 import sa.urtv.home.phone.UpdateOrder;
+import sa.urtv.home.phone.UpdateRules;
 import sa.urtv.home.phone.UpdateRecords;
 import sa.urtv.home.phone.UpdateStore;
 import sa.urtv.home.phone.UpdateText;
@@ -71,6 +73,7 @@ public class UpdateActivity extends Activity {
         S.n("الملف يتعارض مع نسخة مثبّتة"),
         S.n("الملف لا يناسب هذا الجهاز"),
         S.n("تحديث تطبيق الحافظة"),
+        S.n("تحديث تطبيق الإنقاذ"),
         S.n("تحديث الواجهة الرئيسية"),
         S.n("تحديث إضافات تلفزيونك"),
         S.n("التحقق من الملفات"),
@@ -137,6 +140,10 @@ public class UpdateActivity extends Activity {
         col.removeAllViews();
         box.scroll.scrollTo(0, 0);
         col.addView(text(UpdateText.installed(PhoneUpdater.installedName(this), S::tv), 17, "Regular", DIM, Dir.start()), right(dp(24)));
+        if (!PhoneUpdater.isBusy() && UpdateOrder.buildsDiffer(UpdateRules.baseFor(UpdateChannel.cached()), BuildConfig.VERSION_CODE,
+                PhoneUpdater.installedCode(this, UpdateOrder.SAVER), PhoneUpdater.installedCode(this, UpdateOrder.RESCUE), PhoneUpdater.installedCode(this, UpdateOrder.EXTRAS))) {
+            col.addView(text(S.t("تطبيقات تلفزيونك على إصدارات مختلفة"), 14, "Regular", GOLD, Dir.start()), right(dp(16)));
+        }
         View focus;
         if (result != null) {
             focus = renderRecord();

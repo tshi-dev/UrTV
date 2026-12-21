@@ -551,6 +551,16 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
   check('without it the football home is as it was: today\'s games, ended ones too', r.shown[0] === '1,2,3,4' && r.shown[1] === '1,2,3,4', JSON.stringify(r));
   await ctx.close();
 }
+// 4.3.8: a game over with no score yet (the league file lags) says «انتهت» with no × and no placeholder; a score shows as before; a game not begun keeps its ×
+{
+  const { p, ctx } = await open('teams=136013&widget=1&football=1', { rows: ROWS });
+  const w = await p.evaluate(() => { const o = { idEvent: 'x', strSport: 'Soccer', strStatus: 'FT', strTimestamp: '2026-11-03T15:00:00', dateEvent: '2026-11-03', strTime: '15:00:00' };
+    const sc = Object.assign({}, o, { intHomeScore: '1', intAwayScore: '0' }), now = Date.now(), ns = Object.assign({}, o, { strStatus: 'NS', strTimestamp: '2999-01-01T15:00:00', dateEvent: '2999-01-01' });
+    return [fbWhen(o, now), fbMid(o, now), fbWhen(sc, now), fbMid(sc, now), fbMid(ns, now)]; });
+  check('a finished game with no score: «انتهت», empty middle (no ×, no «قريباً»)', w[0] === 'انتهت' && !/×|قريباً/.test(w[1]) && /fx/.test(w[1]), JSON.stringify(w));
+  check('with a score «انتهت» and the score; a game not begun keeps ×', w[2] === 'انتهت' && /١ - ٠/.test(w[3]) && /×/.test(w[4]), JSON.stringify(w));
+  await ctx.close();
+}
 await browser.close();
 console.log(failed ? `${failed} failed` : 'all football page tests passed');
 process.exit(failed ? 1 : 0);

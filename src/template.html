@@ -1218,10 +1218,7 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
 </main>
 
 <script>
-// 4.4 (a black-video report): a page left behind another app (a WebView we did not free, or a TV that keeps it) must not keep working for
-// hours: while the page is hidden every interval's work is skipped (the clock, the album, the panels, the photos, saveSnap, the fetches);
-// back in view, the clock and the panels catch up at once. The timers stay, so nothing has to be started again.
-// Object.fromEntries is Chrome 73: on WebView 66-72 (Android 9 TVs) and Tizen the first call stopped the whole script (report rows 140, 644, 707, 711, 762...)
+// Pause intervals behind another app and catch up when visible. WebView 66 needs Object.fromEntries.
 if (!Object.fromEntries) Object.fromEntries = function(it){ const o = {}; for(const e of it) o[e[0]] = e[1]; return o; };
 let PAGE_SKIPPED = false, PAGE_FULL = false;   // PAGE_FULL: the full screensaver (boot) runs, not the home's cards or a page of its own
 (function(){
@@ -2589,7 +2586,7 @@ const LEAGUE_BASE = 'https://raw.githubusercontent.com/tshi-dev/UrTV/data-league
 const LEAGUE_LIVE_MAX = 6;
 const leagueSlug = n => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');   // team_ids.slug()
 let LEAGUE_DATA = (()=>{ try{ return JSON.parse(localStorage.getItem('leagueData') || '{}') || {}; }catch(e){ return {}; } })();   // name -> its file
-const STALE_ASK_H = 6, STALE_ASKED = new Set();   // a past game with no result: asked for once, 6 h after its kick-off
+const STALE_RETRY_MS = 10 * 60000, STALE_ASKED = {};   // a past game with no result: asked for as soon as it is over, again every 10 min until it has one (the league's file only every 6 h)
 let LIVE_PATCH = {};   // idEvent -> {at, ev}: lookupevent's newer word on a game, used while newer than the league's file
 // 4.4 beta 3 («heavy after a week»): a patch older than LIVE_PATCH_KEEP_MS is older than any league file the page still reads: let go (the page runs for days)
 const LIVE_PATCH_KEEP_MS = 3 * 86400000;
@@ -2686,9 +2683,9 @@ const loadLive = guarded('live', async function(){
     }catch(e){ return null; }
   };
   const theirs = CONFIG.leagues.length ? leagueGames().filter(ev => live(ev) && !own.has(ev.idEvent)).slice(0, LEAGUE_LIVE_MAX) : [];
-  // a game 6 h past kick-off with no result: ask once
-  const stale = matchEvents().filter(ev => !STALE_ASKED.has(ev.idEvent) && now - toDate(ev).getTime() > STALE_ASK_H * 3600000 && pendingResult(ev, now)).slice(0, LEAGUE_LIVE_MAX);
-  stale.forEach(ev => STALE_ASKED.add(ev.idEvent));
+  // a game over with no result yet: ask now, and again every 10 min
+  const stale = matchEvents().filter(ev => now - (STALE_ASKED[ev.idEvent] || 0) > STALE_RETRY_MS && pendingResult(ev, now)).slice(0, LEAGUE_LIVE_MAX);
+  stale.forEach(ev => STALE_ASKED[ev.idEvent] = now);
   pruneLivePatch(now);
   const jobs = [   // one lookup at a time, a pause between
     ...Object.entries(MATCHES).map(([id, ev]) => async () => {
@@ -3716,7 +3713,15 @@ function renderPanel(animate, ...kinds){
   if(CONFIG.matchPage) mpRender();
 }
 
+let cardError = false;
 function renderCard(card, animate, keepSize){
+  try{ drawCard(card, animate, keepSize); }
+  catch(e){
+    if(!cardError) console.error('UrTV card ' + card.kind);
+    cardError = true;
+  }
+}
+function drawCard(card, animate, keepSize){
   const ul = card.ul, hd = card.hd;
   const was = card.eff;
   card.eff = card.kind === 'smart' ? smartKind() : card.kind === 'nextmatch' ? 'matches' : card.kind;   // 4.3.3 «مباراة فريقك القادمة»: the games' card, one game
@@ -5258,7 +5263,7 @@ function fbSentence(ev){
 }
 const fbStatus = (ev, now) => fbLive(ev, now) ? liveStatus(ev, fbClock(fbKick(ev))) : '';
 const fbMid = (ev, now) => (fbLive(ev, now) || fbDone(ev, now)) && fbScored(ev)
-  ? `<b class="fsc">${ar(+ev.intHomeScore)} - ${ar(+ev.intAwayScore)}</b>` : `<i class="fx">${FB_W.vs}</i>`;
+  ? `<b class="fsc">${ar(+ev.intHomeScore)} - ${ar(+ev.intAwayScore)}</b>` : `<i class="fx">${fbDone(ev, now) ? '' : FB_W.vs}</i>`;   // over with no score yet: «انتهت», no × (the score is asked for every 10 min)
 const fbTeam = (ev, side) => {
   const id = ev['id' + side + 'Team'];
   return `<span class="ftm${fbFollowed(id) ? ' me' : ''}">${crestImg(ev, side) || '<span class="crgap"></span>'}<span class="nm">${esc(nbName(teamAr(ev['str' + side + 'Team'], id)))}</span></span>`;

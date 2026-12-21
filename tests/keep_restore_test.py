@@ -138,6 +138,17 @@ check("R-450: the partner setup, the TCL account and a sync adapter the ledger h
       "Refusing" not in r.stdout + r.stderr and all(f"pm enable --user 0 {p}" in log.read_text() and "-" + p not in state.read_text().split() and p not in left for p in back)
       and "com.tcl.bi" in left, r.stdout + r.stderr + log.read_text() + str(left))
 
+# ---- 4.3.8 (reports 858, 859: the Wi-Fi turns itself off / Play says no Wi-Fi): the connectivity path an earlier run turned off comes back on
+(runs / "disabled-by-us.txt").write_text("com.sony.dtv.networkrecommendation\ncom.android.carrierconfig\ncom.mediatek.network\ncom.amazon.wifilocker\ncom.tcl.bi\n")
+tvstate("-com.sony.dtv.networkrecommendation", "-com.android.carrierconfig", "-com.mediatek.network", "-com.maker.wifioff", "-com.tcl.bi", "com.tcl.messagebox")
+r = subprocess.run(["bash", str(ROOT / "optimize/disable.sh"), "optimize/lists/tcl-safe.txt"], capture_output=True, text=True, env={**env(), "URTV_RUN_DIR": str(runs)}, cwd=ROOT)
+left = (runs / "disabled-by-us.txt").read_text().split()
+back = ("com.sony.dtv.networkrecommendation", "com.android.carrierconfig", "com.mediatek.network")
+check("4.3.8: the connectivity packages the ledger holds are turned back on and leave it; one the TV did not have off is not touched; the rest of the ledger stays",
+      all(f"pm enable --user 0 {p}" in log.read_text() and "-" + p not in state.read_text().split() and p not in left for p in back)
+      and "pm enable --user 0 com.amazon.wifilocker" not in log.read_text() and "-com.maker.wifioff" in state.read_text().split() and "com.tcl.bi" in left,
+      r.stdout + r.stderr + log.read_text() + str(left))
+
 # ---- offlist directly
 r = lambda *a: subprocess.run([sys.executable, "-I", str(ROOT / "optimize/offlist.py"), *a], capture_output=True, text=True, env=env())
 check("name of an unknown app is its last word", r("name", "com.some.brandapp").stdout.strip() == "brandapp")

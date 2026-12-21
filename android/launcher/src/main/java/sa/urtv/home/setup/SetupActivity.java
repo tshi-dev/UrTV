@@ -43,7 +43,7 @@ public class SetupActivity extends Activity {
     /** 4.4: the one box (sa.urtv.home.Box) */
     private sa.urtv.home.Box page;
     private int screenW;
-    private TextView status, detail, start, undo;
+    private TextView homeNotice, status, detail, start, undo;
     private boolean running;     // a run is shown as going (this screen's thread only)
     private boolean extras = true;
     /** 4.3 «تطبيقات مقترحة»: the ticked boxes (SuggestedApps ids), SmartTube and TV Bro at first as before */
@@ -119,6 +119,7 @@ public class SetupActivity extends Activity {
         if (!want.equals(mode)) {
             mode = want;
             body.removeAllViews();
+            homeNotice = null;
             progress = null;
             clock.removeCallbacks(secondTick);
             ticking = false;
@@ -129,7 +130,7 @@ public class SetupActivity extends Activity {
             else if (want.equals("wifi")) buildWifi();
             else if (want.equals("done")) buildDone(r);
             else buildStart(r);
-        }
+        } else if (homeNotice != null) homeNotice.setText(digits(SetupRunner.homeNotice(r.steps(), new FileStore(this), TR)));
         if (mode.equals("progress")) updateProgress(r);
         busy(r.running());
     }
@@ -140,6 +141,7 @@ public class SetupActivity extends Activity {
         if ((e != null && e.wifi) || (e == null && SetupRunner.awaitingWifi(new FileStore(this)))) return "wifi";
         if (e == null || e == dismissed || SetupRunner.NOT_STARTED.equals(e.text)) return "start";
         if (r.kind() == SetupRunner.Kind.FULL && !ran(r)) return "start";   // it ended before any step (the prompt, the connection): said on the start screen
+        if ((r.kind() == SetupRunner.Kind.FULL || r.kind() == null) && SetupRunner.resumable(new FileStore(this))) return "start";   // 4.3.9: cut in the middle (also kept from before the app closed: restoreEnd): continue it
         return "done";
     }
 
@@ -577,6 +579,30 @@ public class SetupActivity extends Activity {
         S.n("قبل تبديل الشاشة الرئيسية: شبكة الواي فاي محفوظة باسم «وسيط الإعداد» في هذا التلفزيون، وإيقافه يمسحها. افتح إعدادات التلفزيون ← الشبكة، واختر «انسَ الشبكة»، ثم اتصل بها من جديد بنفس كلمة المرور (خلّها قدامك قبل). ما ظهر «انسَ الشبكة» أو ما رضي (مجرّبة على شاومي)؟ اتصل أول بنقطة اتصال من جوالك، بعدها انسَ شبكة البيت وارجع اتصل بها من الإعدادات. بعدها ارجع هنا واضغط «كمّل». ما تبي؟ اضغط «كمّل» بدونها، ونكمل والوسيط شغّال."),
     };
 
+    // Home results are translated one sentence at a time, including after a restart.
+    static final String[] HOME_WORDS = {
+        S.n("تلفزيونك صار الشاشة الرئيسية."),
+        S.n("اضغط «جهّز كل شي» لإكمالها."),
+        S.n("انقطعت هذه الخطوة (أُعيد تشغيل التلفزيون أو أُغلق التطبيق) فما أعدناها وحدها."),
+        S.n("لم يقل التلفزيون قائمة تطبيقاته، فما بدّلنا الشاشة الرئيسية."),
+        S.n("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فتركناها كما هي."),
+        S.n("لم نعرف أي تطبيق هو الشاشة الرئيسية الآن، فما بدّلناها."),
+        S.n("ما قدرنا نضبط مفتاح الأمان، فما بدّلنا الشاشة الرئيسية."),
+        S.n("ما قبل التلفزيون تعيين «تلفزيونك» شاشة رئيسية."),
+        S.n("هذا الجهاز لا يسمح بإيقاف شاشته الرئيسية الأصلية."),
+        S.n("ما قبل التلفزيون إيقاف الشاشة الرئيسية الأصلية."),
+        S.n("الشاشة الرئيسية لم تفتح تلفزيونك."),
+        S.n("الواي فاي ما بقي كما كان بعد إيقاف وسيط الإعداد، فأوقفنا التبديل."),
+        S.n("تلفزيونك ما ظهر في الواجهة لما شغّلناه."),
+        S.n("تركنا وسيط الإعداد شغّالاً عشان ما تضيع شبكة الواي فاي المحفوظة باسمه."),
+        S.n("رجّعنا الشاشة السابقة وتأكدنا أن «تلفزيونك» مو الشاشة الرئيسية."),
+        S.n("ما تأكدنا أي شاشة تفتح الآن، ومفتاح الأمان بيحاول يرجّع السابقة."),
+        S.n("افتح «تلفزيونك» من صف التطبيقات."),
+        S.n("اضغط زر الرئيسية في الريموت للتأكد."),
+        S.n("انتظر 5 دقائق ثم اضغط زر الرئيسية في الريموت."),
+        S.n("إن انقطع الواي فاي فاتصل به من إعدادات التلفزيون ← الشبكة."),
+    };
+
     /** The ends SetupRunner.endOf says in fixed words, marked for the table (the done screen shows them with S.tv; tests/tester_fixes_test.py). */
     static final String[] ENDS = {
         S.n("تم الرجوع. أطفئ «تصحيح USB» من خيارات المطوّر، واختر «إلغاء تراخيص تصحيح USB» لتنظيف التلفزيون."),
@@ -646,10 +672,15 @@ public class SetupActivity extends Activity {
         add(text(digits(S.t("2. اختر «إلغاء تراخيص تصحيح USB».")), 14, "Regular", TEXT), dp(4));
         add(text(digits(S.t("3. أطفئ «تصحيح USB». («تراجع» من هنا يحتاجه مفعّلاً.)")), 14, "Regular", TEXT), dp(12));
         add(text(S.t("لو صار شي:"), 17, "Medium", TEXT), dp(4));
-        add(text(digits(S.t("الشاشة الرئيسية ما فتحت تلفزيونك: انتظر 5 دقائق ترجع الأصلية وحدها، أو اضغط «تراجع».")), 14, "Regular", TEXT), dp(4));
+        String home = r.kind() == SetupRunner.Kind.FULL ? SetupRunner.homeNotice(r.steps(), new FileStore(this), TR) : "";
+        if (home.isEmpty()) add(text(digits(S.t("الشاشة الرئيسية ما فتحت تلفزيونك: انتظر 5 دقائق ترجع الأصلية وحدها، أو اضغط «تراجع».")), 14, "Regular", TEXT), dp(4));
         add(text(S.t("تطبيق تحتاجه صار موقوفاً: «تراجع» يرجّع كل ما أوقفناه."), 14, "Regular", TEXT), dp(4));
         add(text(S.t("انقطع الواي فاي: اتصل به من إعدادات التلفزيون ← الشبكة."), 14, "Regular", TEXT), dp(4));
         add(text(S.t("تبي التلفزيون كما كان: فعّل «تصحيح USB» واضغط «تراجع»."), 14, "Regular", TEXT), dp(12));
+        if (!home.isEmpty()) {
+            homeNotice = text(digits(home), 17, "Medium", GOLD);
+            add(homeNotice, dp(12));
+        }
         final TextView ok = button(S.t("تم"));
         ok.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {

@@ -163,7 +163,7 @@ check("QA-13: the last-picture overlay is decoded on clockReads and put over the
 check("QA-13: the model's defaults file is read on clockReads", "clockReads.execute(() -> DeviceDefaults.apply(app))" in main)
 rp = src(HOME / "ReportActivity.java")
 check("QA-13: the report's logcat classes are read on a thread and the lines drawn again with them",
-      '"report-errors").start();' in rp and "recentErrors()" in rp.split('"report-errors"')[0].split("new Thread(")[-1] and "= recentErrors();" not in rp)
+      '"report-logcat").start();' in rp and rp.count("recentErrors()") == 2 and "recentErrors()" in rp.split('"report-logcat"')[0].split("new Thread(")[-1])   # 4.3.9's bounded reader (LogRead)
 
 # QA-2 and the screensaver's QA-12 / QA-13
 cm = src(APP / "CleanMask.java")

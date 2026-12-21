@@ -28,6 +28,7 @@ python3 tests/install_extras_test.py
 python3 tests/extras_install_test.py   # R-562 report 837: «ثبّت الإضافة» finds the add-on in apk-latest, apk-beta or apk-next; the installer's refusal in words
 python3 tests/share_test.py
 python3 tests/install_versions_test.py
+python3 tests/install_together_test.py
 python3 tests/install_retry_test.py
 python3 tests/install_stream_test.py   # 4.3.3: the APK streamed to `cmd package install -S`, else the file as before
 python3 tests/rescue_test.py   # 4.4 «إنقاذ تلفزيونك» and the other ways back with no computer

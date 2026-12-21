@@ -51,6 +51,14 @@ check("the steps' times are share.py's format (and the run is in it)", re.search
       or re.search(r"^precheck \d+:\d\d, ", rep, re.M) is not None, rep)
 check("a reading without the restart says «بدون إعادة تشغيل»; one after the restart does not", "- before (بدون إعادة تشغيل): " in rep_now and "- after (بدون إعادة تشغيل): " in rep_now
       and "بدون إعادة تشغيل" not in rep, rep_now)
+check("both measurement stops and resumes survive the report filter", rep.count("STOPPED (the TV restarts for the measurement)") == 2
+      and rep.count("until it was run again") == 2 and "after " in rep)
+for run, outcome in [(26, "FAILED (الواي فاي ما بقي كما كان بعد إيقاف وسيط الإعداد)"),
+                     (27, "SKIPPED (تلفزيونك ما ظهر في الواجهة لما شغّلناه)")]:
+    report = (OUT / f"report{run}.md").read_text(encoding="utf-8")
+    check(f"R{run}: paused home resumes with its real outcome, then after succeeds",
+          re.search(r"home \d+:\d\d PAUSED .*?until it was run again.*?home \d+:\d\d " + re.escape(outcome)
+                    + r"(?:, |\n)after \d+:\d\d\n", report, re.S) and share.restrict(report) == report)
 PERSONAL = [r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])", r"(?i)serial", r"(?i)ssid|wi-?fi name", r"[\w.-]+@[\w-]+\.\w+", r"(?i)([0-9a-f]{2}:){5}[0-9a-f]{2}",
             r"(?i)riyadh|jeddah|mecca|makkah|medina|dammam|الرياض|جدة|مكة|المدينة|الدمام", r"(?i)hilal|nassr|ittihad|ahli|الهلال|النصر|الاتحاد|الأهلي", r"/home/|/Users/"]
 for name, text in (("restart", rep), ("no restart", rep_now)):
@@ -107,6 +115,20 @@ try:
 finally:
     share.RUN = saved
 check("the steps' times: share.py's steps() on the same steps.log", jr("steps", log).split("\n") == want_steps, (jr("steps", log), want_steps))
+log.write_text("لم يقبل التلفزيون تثبيت شاشة التوقف: raw output\nmore output", encoding="utf-8")
+check("raw installer output stays out of the stamp", jr("failure", log) == "failed install-saver (لم يقبل التلفزيون تثبيت شاشة التوقف)")
+log.write_text(("2026-10-29 10:00:00 start home\n2026-10-29 10:00:05 paused home (waiting)\n" * 7)
+               + "2026-10-29 10:00:10 start home\n2026-10-29 10:00:11 failed home (role refused)\n"
+               "2026-10-29 10:00:12 start after\n2026-10-29 10:00:13 skipped after (measurement unavailable)\n")
+share.RUN = OUT
+try:
+    timings = jr("steps", log)
+    check("long paused runs keep the final failure and skip in both reports",
+          timings.splitlines() == share.steps() and timings.count("PAUSED") == 7
+          and "home 0:01 FAILED (role refused)" in timings and "after 0:01 SKIPPED (measurement unavailable)" in timings
+          and share.restrict(timings) == timings)
+finally:
+    share.RUN = saved
 (OUT / "kinds").write_text("")
 check("memory: share.py's memory() on the same summary.md", jr("memory", OUT / "summary.md", OUT / "kinds").split("\n") == want_mem, (jr("memory", OUT / "summary.md", OUT / "kinds"), want_mem))
 

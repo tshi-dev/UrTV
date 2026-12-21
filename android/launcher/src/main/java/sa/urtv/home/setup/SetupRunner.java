@@ -512,11 +512,36 @@ final class SetupRunner {
      * or the done screen (step 27). The runner raises this when the switch is done and when a full run ends; our home, when it comes in front (a visible
      * window may start an activity, a service may not), takes it ONCE and opens the screen again; the screen clears it when it is shown.
      */
-    private boolean reopen;
+    private boolean reopen, checkedSavedRun, offered;
     synchronized void wantScreen() { reopen = true; }
-    synchronized void screenShown() { reopen = false; }
+    synchronized void screenShown() { reopen = false; checkedSavedRun = true; }
     /** true once: and the flag is down (the home opens the screen now) */
-    synchronized boolean takeReopen() { boolean r = reopen; reopen = false; return r; }
+    boolean takeReopen(SetupEngine.Store store) { return takeReopen(store, 0); }
+
+    /** bootedAt: when the TV started, given only while the boot path may still resume the run by itself ({@link #cutByRestart}); 0 after that, or when not known */
+    synchronized boolean takeReopen(SetupEngine.Store store, long bootedAt) {
+        // After process death only the checkpoint survives. Leave planned restarts and Wi-Fi pauses to their own paths.
+        if (!checkedSavedRun && !running && kind == null) {
+            String checkpoint = store.get(STATE_FILE);
+            Map<String, String> saved = parseState(checkpoint);
+            // 4.4: the TV went down in the middle and its start is about to go on with the run (SetupBootReceiver): not offered now, looked at again later
+            if (bootedAt > 0 && cutByRestart(saved) && Long.parseLong(saved.get("time")) < bootedAt) return takeFlag();
+            checkedSavedRun = true;
+            if (resumable(saved) && !saved.containsKey("await") && !saved.containsKey("offered")) {
+                try {
+                    store.put(STATE_FILE, checkpoint + "\noffered=1\n");
+                    reopen = true;
+                } catch (IOException ignored) { }   // manual continue still works
+            }
+        }
+        return takeFlag();
+    }
+
+    private boolean takeFlag() {
+        boolean show = reopen;
+        reopen = false;
+        return show;
+    }
     synchronized Options options() {
         Options o = new Options(); o.extras = options.extras; o.answers.putAll(options.answers); o.fullMeasure = options.fullMeasure;
         o.picks = options.picks == null ? null : new java.util.ArrayList<>(options.picks);
@@ -552,7 +577,7 @@ final class SetupRunner {
         changed();
     }
 
-    private void changed() {
+    void changed() {
         Runnable r;
         synchronized (this) { r = listener; }
         if (r != null) {
@@ -583,10 +608,11 @@ final class SetupRunner {
      * stopped. The undo abandons a full run that was cut off or paused: after it, «جهّز كل شي» starts afresh.
      */
     Start start(Kind k, Options o, Host host) {
-        if (k == Kind.FULL && resumable(host.store())) return resume(host) ? Start.STARTED : Start.BUSY;
+        if (k == Kind.FULL && resumable(host.store())) return resume(host, true) ? Start.STARTED : Start.BUSY;
         synchronized (this) {
             if (running) return Start.BUSY;
             running = true;
+            offered = false;
             kind = k;
             end = null;
             preview = null;
@@ -609,12 +635,15 @@ final class SetupRunner {
         if (k == Kind.FULL || k == Kind.UNDO) {
             try { host.freshKey(); } catch (RuntimeException ignored) { }
         }
-        host.spawn(() -> run(k, opts, host, null));
+        host.spawn(() -> run(k, opts, host, null, true));
         return Start.STARTED;
     }
 
     /** At the TV's start (and when «جهّز كل شي» is pressed with a full run cut off): a full run goes on from runner.txt. False when one is running. */
-    boolean resume(Host host) {
+    boolean resume(Host host) { return resume(host, false); }
+
+    /** byPerson: «جهّز كل شي» was pressed, so somebody is there to answer the TV's prompt (a cut run's key may have been let in once only) */
+    private boolean resume(Host host, boolean byPerson) {
         Map<String, String> saved = readState(host.store());
         if (!"FULL".equals(saved.get("kind"))) return false;
         Options o = new Options();
@@ -624,6 +653,7 @@ final class SetupRunner {
         synchronized (this) {
             if (running) return false;
             running = true;
+            offered = saved.containsKey("offered");
             kind = Kind.FULL;
             end = null;
             preview = null;
@@ -645,14 +675,19 @@ final class SetupRunner {
         }
         changed();
         final String at = saved.get("at"), phase = saved.get("phase");
-        host.spawn(() -> run(Kind.FULL, o, host, new String[] {at, phase}));
+        final boolean ask = byPerson && !awaitingRestart(host.store()) && !awaitingWifi(host.store());
+        host.spawn(() -> run(Kind.FULL, o, host, new String[] {at, phase}, ask));
         return true;
     }
 
     /** True when a full run was cut off within the last day (runner.txt has a step pointer): «جهّز كل شي» goes on from there. */
     static boolean resumable(SetupEngine.Store store) {
-        Map<String, String> s = readState(store);
+        return resumable(readState(store));
+    }
+
+    private static boolean resumable(Map<String, String> s) {
         if (!"FULL".equals(s.get("kind")) || s.get("at") == null || s.get("at").isEmpty()) return false;
+        if ("precheck".equals(s.get("at")) && "started".equals(s.get("phase"))) return false;
         try { return Math.abs(System.currentTimeMillis() - Long.parseLong(s.get("time"))) < 24L * 3600_000L; } catch (NumberFormatException e) { return false; }
     }
 
@@ -666,9 +701,10 @@ final class SetupRunner {
      * resumed it {@link #AUTO_RESUMES} times already: the TV restarted by itself in the middle (IRIS TV and others stopped at 20 to 26 % and restarted),
      * so the boot resumes it. A run that ended (done, or stopped by a cut connection the person was told about) has no «live» and waits for «جهّز كل شي».
      */
-    static boolean cutByRestart(SetupEngine.Store store) {
-        Map<String, String> s = readState(store);
-        if (!resumable(store) || !"1".equals(s.get("live")) || s.get("await") != null) return false;
+    static boolean cutByRestart(SetupEngine.Store store) { return cutByRestart(readState(store)); }
+
+    private static boolean cutByRestart(Map<String, String> s) {
+        if (!resumable(s) || !"1".equals(s.get("live")) || s.get("await") != null) return false;
         int n;
         try { n = Integer.parseInt(s.getOrDefault("auto", "0")); } catch (NumberFormatException e) { n = AUTO_RESUMES; }
         return n < AUTO_RESUMES;
@@ -697,8 +733,11 @@ final class SetupRunner {
     static boolean awaiting(SetupEngine.Store store) { return awaitingRestart(store) || awaitingWifi(store) || cutByRestart(store); }
 
     static Map<String, String> readState(SetupEngine.Store store) {
+        return parseState(store.get(STATE_FILE));
+    }
+
+    private static Map<String, String> parseState(String t) {
         Map<String, String> out = new LinkedHashMap<>();
-        String t = store.get(STATE_FILE);
         if (t == null) return out;
         for (String l : t.split("\n")) {
             int eq = l.indexOf('=');
@@ -712,6 +751,7 @@ final class SetupRunner {
         String auto = readState(store).get("auto");   // how many times a boot resumed this run by itself (kept across the run's writes)
         StringBuilder b = new StringBuilder("kind=FULL\nextras=" + (o.extras ? "1" : "0") + (o.fullMeasure ? "\nmeasure=1" : "") + (o.picks == null ? "" : "\npicks=" + sa.urtv.home.SuggestedApps.join(o.picks)) + "\nat=" + at + "\nphase=" + phase + "\ntime=" + System.currentTimeMillis() + "\nlive=1\n"
             + (auto == null || auto.isEmpty() ? "" : "auto=" + auto + "\n"));
+        if (offered) b.append("offered=1\n");
         for (Step s : steps()) {
             if (s.state == State.DONE || s.state == State.SKIPPED || s.state == State.FAILED) b.append("s.").append(s.id).append('=').append(s.state).append('\t').append(oneLine(s.reason)).append('\n');
         }
@@ -722,11 +762,11 @@ final class SetupRunner {
 
     // ---- the run ------------------------------------------------------------------------------------------------------------------
 
-    private void run(Kind k, Options o, Host host, String[] resumeAt) {
+    private void run(Kind k, Options o, Host host, String[] resumeAt, boolean ask) {
         End e;
         boolean complete = false;
         try {
-            e = runSteps(k, o, host, resumeAt);
+            e = runSteps(k, o, host, resumeAt, ask);
             complete = true;
         } catch (Restarting r) {
             e = null;   // the TV is restarting on purpose: the run goes on after the boot (runner.txt says where), nothing ends here
@@ -774,10 +814,11 @@ final class SetupRunner {
         changed();
     }
 
-    private End runSteps(Kind k, Options o, Host host, String[] resumeAt) throws IOException {
+    private End runSteps(Kind k, Options o, Host host, String[] resumeAt, boolean ask) throws IOException {
         SetupEngine.Out out = this::line;
         Session s;
-        if (resumeAt == null) {
+        // The person continues a run that was cut: the normal approval prompt again (4.3.9). The TV's start (nobody may be there, its adb takes minutes) tries quietly
+        if (ask) {
             try {
                 s = host.open(180_000, new AdbClient.Approval() {
                     @Override public void waiting() {
@@ -808,6 +849,7 @@ final class SetupRunner {
                     line(why);
                     set(d.id, State.FAILED, why, host);
                     writeState(host.store(), o, d.id, "done");
+                    stamp(host, "failed " + d.id + " (interrupted)");
                     continue;
                 }
                 if (stopped()) {
@@ -854,12 +896,23 @@ final class SetupRunner {
                 }
                 }
                 set(d.id, r.status == SetupEngine.Status.DONE ? State.DONE : r.status == SetupEngine.Status.SKIPPED ? State.SKIPPED : State.FAILED, r.message, host);
-                if (k == Kind.FULL) { writeState(host.store(), o, d.id, "done"); stamp(host, "done " + d.id); }
+                if (k == Kind.FULL) {
+                    writeState(host.store(), o, d.id, "done");   // resume past any returned result
+                    stamp(host, outcome(d.id, r));
+                }
             }
         } finally {
             s.close();
         }
         return endOf(k, steps());
+    }
+
+    static String outcome(String id, SetupEngine.Result r) {
+        if (r.status == SetupEngine.Status.DONE) return "done " + id;
+        // Only the app's opening clause. Package lists, permission names and installer output follow : or (.
+        String reason = r.message.split("[،,؛.:(\\r\\n]", 2)[0].trim();
+        return r.status.name().toLowerCase(java.util.Locale.ROOT) + " " + id
+            + " (" + reason.substring(0, Math.min(80, reason.length())) + ")";
     }
 
     /** run.sh's steps.log: when each step started, ended or stopped (the report turns it into how long each took). A new full run starts it afresh. */
@@ -896,6 +949,32 @@ final class SetupRunner {
             }
         }
         throw new IOException("the TV did not come back after the restart" + (last == null ? "" : ": " + last.getMessage()));
+    }
+
+    static String homeNotice(List<Step> steps, SetupEngine.Store store, java.util.function.Function<String, String> tr) {
+        for (Step s : steps) {
+            if (gate(s.id) && s.state != State.DONE) return "";
+            if ("home".equals(s.id) && (s.state == State.FAILED || s.state == State.SKIPPED)) {
+                String reason = s.reason;
+                // Only reconcile an unfinished switch. Earlier refusals may have an old journal.
+                int pending = reason.indexOf("ما تأكدنا أي شاشة");
+                if (pending >= 0 || reason.startsWith("انقطعت هذه الخطوة")) {
+                    String journal = store.get("home-switch.json");
+                    if (journal != null && journal.contains("\"state\": \"done\"")) reason = "تلفزيونك صار الشاشة الرئيسية. اضغط زر الرئيسية في الريموت للتأكد.";
+                    if (journal != null && journal.contains("\"state\": \"restored\"")) reason = reason.substring(0, Math.max(0, pending))
+                            + "رجّعنا الشاشة السابقة وتأكدنا أن «تلفزيونك» مو الشاشة الرئيسية. افتح «تلفزيونك» من صف التطبيقات.";
+                }
+                String whole = tr.apply(reason);   // 4.4: a reason said in fixed words as one text (the add-on's watch, HomeKeep, WizardHome)
+                if (!whole.equals(reason)) return whole;
+                StringBuilder text = new StringBuilder();
+                for (String sentence : reason.split("(?<=\\.) ")) {
+                    if (text.length() > 0) text.append(' ');
+                    text.append(tr.apply(sentence));
+                }
+                return text.toString();
+            }
+        }
+        return "";
     }
 
     /** The sentence at the end, exactly the one the setup screen always showed. */
@@ -975,6 +1054,7 @@ final class SetupRunner {
 
     /** For the tests: a fresh runner state (the process-wide one is never reset on the TV). */
     synchronized void resetForTest() {
+        reopen = checkedSavedRun = false;
         ring.clear(); seq = 0; steps = new ArrayList<>(); kind = null; running = false; end = null; listener = null; options = new Options();
         live = null; preview = null; awaitingConfirm = false; confirmed = null; promptSince = 0; promptLate = false; promptClosedAt = 0; promptCovered = false; promptAbort = null;
     }

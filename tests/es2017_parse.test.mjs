@@ -40,7 +40,7 @@ const where = (src, e) => {
   return `${e.message}: …${l.slice(Math.max(0, e.loc.column - 50), e.loc.column + 30)}…`;
 };
 
-for(const f of ['dist/tv.html', 'dist/tv-en.html']){
+for(const f of ['dist/tv.html', 'dist/tv-en.html', 'dist/urtv.html']){
   const p = path.join(ROOT, f);
   check(`${f} is built`, existsSync(p), 'run python3 src/build.py');
   if(!existsSync(p)) continue;

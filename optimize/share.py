@@ -61,7 +61,7 @@ ALLOWED_LINE = re.compile(
     r"UrTV (problem|setup) report, |UrTV Player (problem report|feature request), |TV: |Computer: |Steps, minutes:seconds:$|Memory:$|Checks:$|Setup results: |ADB: "
     r"|channel: (beta|latest|next)$|Protected features on: |(Device|WebView|Home|Home switch|Screensaver|Versions|Extras|Screen|Screen picture):|Auto-start|Optional picks|!! |- |  (off|on): "
     r"|home hides|[\w-]+: \d+ off, |\(no steps\.log: an older run\.sh\)$|\(not measured\)$|\(no report\.md yet: the setup didn't finish\)$|\d+ min in all$|\[\d+:\d\d until it was run again\]$"
-    r"|[A-Za-z0-9_.-]+ \d+:\d\d( STOPPED.*)?(, [A-Za-z0-9_.-]+ \d+:\d\d( STOPPED.*)?)*(, \[.*\])?$")
+    r"|[A-Za-z0-9_.-]+ \d+:\d\d( (STOPPED|FAILED|SKIPPED|PAUSED)[^,]*)?(, ([A-Za-z0-9_.-]+ \d+:\d\d( (STOPPED|FAILED|SKIPPED|PAUSED)[^,]*)?|\[\d+:\d\d until it was run again\]))*$")
 MAX_LINE = 400
 # The `!! ` lines (and the `- !! ` ones of the problems list) carry what the scripts printed: free text. They pass the
 # allowlist by their start only, so they are scrubbed here, visibly, and the scrub is their one real net.
@@ -340,7 +340,7 @@ def steps():
         return ["(no steps.log: an older run.sh)"]
     lines, started, first, last, stopped_at = [], {}, None, None, None
     for row in log.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"(\S+ \S+) (start|done|stopped) (\S+)(.*)", row)
+        m = re.match(r"(\S+ \S+) (start|done|stopped|failed|skipped|paused) (\S+)(.*)", row)
         if not m:
             continue
         t = datetime.datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S")
@@ -355,10 +355,16 @@ def steps():
                 stopped_at = None
         elif step in started:
             took = max(0, int((t - started.pop(step)).total_seconds()))
-            lines.append(f"{step} {took // 60}:{took % 60:02d}" + ("" if what == "done" else f" STOPPED{m.group(4)}"))
-            stopped_at = t if what == "stopped" else None
+            lines.append(f"{step} {took // 60}:{took % 60:02d}" + ("" if what == "done" else f" {what.upper()}{m.group(4)}"))
+            stopped_at = t if what in ("stopped", "paused") else None
     total = f"{int((last - first).total_seconds()) // 60} min in all" if first else ""
-    return [", ".join(lines), total] if lines else [total]
+    out = []
+    for entry in lines:
+        if out and not out[-1].startswith("[") and len(out[-1]) + 2 + len(entry) <= MAX_LINE:
+            out[-1] += ", " + entry
+        else:
+            out.append(entry)
+    return out + [total]
 
 
 def memory(summary):   # summary.md's table as short lines: they read better in a message and fit a QR code

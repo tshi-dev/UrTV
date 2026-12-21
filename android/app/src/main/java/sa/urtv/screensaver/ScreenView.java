@@ -5,7 +5,9 @@ import android.content.Context;
 import android.view.View;
 import android.view.ViewGroup;
 import android.annotation.TargetApi;
+import android.webkit.ConsoleMessage;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -81,6 +83,20 @@ final class ScreenView {
         s.setTextZoom(100);
         if (android.os.Build.VERSION.SDK_INT >= 23 && screen) s.setOffscreenPreRaster(true);   // draw before it is shown
         if (screen) w.addJavascriptInterface(new NowPlayingBridge(c), "UrtvNative");   // the «يُتلى الآن» card
+        if (screen) w.setWebChromeClient(new WebChromeClient() {
+            private boolean logged;
+
+            @Override public boolean onConsoleMessage(ConsoleMessage message) {
+                if (logged || message.messageLevel() != ConsoleMessage.MessageLevel.ERROR) return false;
+                String text = message.message();
+                // Never log the URL fragment or arbitrary exception text from the page.
+                boolean card = text.matches("UrTV card [a-z]{1,16}");
+                if (!card && !text.startsWith("Uncaught ")) return false;
+                logged = true;
+                android.util.Log.w("UrTVSaver", (card ? text : "page script") + " failed at line " + message.lineNumber());
+                return true;
+            }
+        });
         w.loadUrl(url);
         if (hold) {
             final WebView late = w;

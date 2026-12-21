@@ -72,6 +72,18 @@ if [ -s "$LEDGER" ]; then
     mv "$LEDGER.tmp" "$LEDGER"
   fi
 fi
+# 4.3.8 (reports 858, 859: «the Wi-Fi turns itself off», «Play Store says there is no Wi-Fi though the Wi-Fi works»): a package of the connectivity path
+# (core.txt: Wi-Fi, connectivity, captive portal, network recommendation and scoring, carrier config; SetupEngine.healed does the same on the TV) that a setup before
+# 4.3.7 turned off is turned back on and leaves the ledger. Only what the ledger holds and the TV says is off now.
+if [ -s "$LEDGER" ]; then
+  netback=$(grep -E '^[A-Za-z0-9_.]+$' "$LEDGER" | grep -E '^(.*(wifi|connectivity|captiveportal|networkrecommendation|networkscor|carrierconfig).*|com\.mediatek\.network)$' | grep -Fx -f <(printf '%s\n' "$was_off" | grep . || echo '#none#') || true)
+  if [ -n "$netback" ]; then
+    echo "Turned back on, they are the Wi-Fi and connectivity path (never turned off now): $(paste -sd' ' - <<< "$netback")" >&2
+    printf '%s\n' "$netback" | awk '{print "pm enable --user 0 " $1}' | "$PY" -I optimize/tv.py --batch
+    grep -Fxv -f <(printf '%s\n' "$netback") "$LEDGER" > "$LEDGER.tmp" || true
+    mv "$LEDGER.tmp" "$LEDGER"
+  fi
+fi
 # 4.3.3: whatever a list says, an app that answers Home on this TV (its stock home, the setup wizard, a maker's home) stays on: with it off some
 # TVs cannot start (a blank screen and a restart loop; couch-tv's TROUBLESHOOTING.md, github.com/Seagey/couch-tv, MIT). keep.txt names the Google
 # ones; this asks the TV for the rest. Ours (sa.urtv.*) is never in a list. If the TV does not say, keep.txt and core.txt still hold.

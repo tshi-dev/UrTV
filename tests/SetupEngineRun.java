@@ -258,6 +258,17 @@ public class SetupEngineRun {
 
     static String roleHolderOf(FakeTv t) { return t.roleHolder; }
 
+    static String notice(SetupEngine.Result result) {
+        return notice(result, new Mem());
+    }
+
+    static String notice(SetupEngine.Result result, Mem store) {
+        SetupRunner.Step step = new SetupRunner.Step("home");
+        step.state = SetupRunner.State.valueOf(result.status.name());
+        step.reason = result.message;
+        return SetupRunner.homeNotice(Arrays.asList(step), store, text -> text);
+    }
+
     static void line(String s) { System.out.println(s); }
 
     public static void main(String[] a) throws Exception {
@@ -387,6 +398,10 @@ public class SetupEngineRun {
         tn.ignoreRoleBack = false; tn.refuseSwitch = false; tn.roleHolder = "com.google.android.tungsten.setupwraith";
         SetupEngine.Result rn2 = en.recoverIfCutOff();
         line("N2 " + (rn2 == null ? "null" : rn2.status) + " state=" + en.journal("state") + " disarmed=" + dn.disarmed + " deadline=" + en.deadline() + " " + tn.roleHolder);
+        if (!notice(rn, mn).contains("رجّعنا الشاشة السابقة") || notice(rn, mn).contains("5 دقائق"))
+            throw new AssertionError("restored Home");
+        mn.put("home-switch.json", "{\n  \"state\": \"done\",\n}\n");
+        if (!notice(rn, mn).startsWith("تلفزيونك صار الشاشة الرئيسية.")) throw new AssertionError("confirmed Home");
         // O: a journal value is never a shell word: a holder that is not a package name falls back to the stock home; a `$Inner` component is quoted
         FakeTv to = tv(); Mem mo = new Mem(); Dead dno = new Dead(); SetupEngine eo = engine(to, mo, dno, new ArrayList<>());
         eo.home();
@@ -436,6 +451,19 @@ public class SetupEngineRun {
         engine(ti, mi, new Dead(), new ArrayList<>()).home();
         FakeTv tj = tv(); tj.noRoleManager = true; tj.emptyResolve = true; Mem mj = new Mem();
         SetupEngine.Result rj = engine(tj, mj, new Dead(), new ArrayList<>()).home();
+        line("RoleNotice " + notice(rm));
+        line("RollbackNotice " + notice(rd));
+        line("SkipNotice " + notice(re));
+        line("UnknownNotice " + notice(rn));
+        line("MissingNotice " + notice(rj));
+        FakeTv retry = tv();
+        retry.wizardAnswersHome = retry.wizardOwnsWifi = retry.refuseSwitch = true;
+        SetupEngine attempts = engine(retry, new Mem(), new Dead(), new ArrayList<>());
+        line("OwnedNotice " + notice(attempts.home()));
+        retry.wizardOwnsWifi = false;
+        line("RetryNotice " + notice(attempts.home()));
+        retry.refuseSwitch = false;
+        line("SuccessNotice [" + notice(attempts.home()) + "]");
         line("I " + new SetupEngine(ti, mi, s -> { }, new Dead(), ms2 -> { }, "x").journal("role_holder_before") + " " + rj.status + " changes=" + (tj.count("cmd role add") + tj.count("pm disable-user")) + " files=" + mj.files.keySet());
         line("S " + SetupEngine.backoffSeconds(0) + " " + SetupEngine.backoffSeconds(1) + " " + SetupEngine.backoffSeconds(3) + " " + SetupEngine.backoffSeconds(5) + " " + SetupEngine.backoffSeconds(50));
         // T: a quick TV is checked at once: putStockBack waits for nothing when Home is already the stock one

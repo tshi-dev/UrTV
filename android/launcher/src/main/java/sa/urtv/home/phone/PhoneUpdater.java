@@ -25,6 +25,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -184,11 +185,13 @@ public final class PhoneUpdater {
      */
     private static boolean downloadAndVerify(Context c, boolean thenInstall) throws Exception {
         final String base = releaseBase;
-        List<String> have = new ArrayList<>();
-        for (String[] apk : UpdateRules.APKS) if (installedCode(c, apk[0]) >= 0) have.add(apk[0]);
+        Map<String, Long> installed = new LinkedHashMap<>();
+        for (String[] apk : UpdateRules.APKS) if (installedCode(c, apk[0]) >= 0) installed.put(apk[0], installedCode(c, apk[0]));
         Set<String> missing = missingOptional(c, base);   // R-288: an optional file the release does not hold is skipped, not a failure
-        for (String pkg : have) if (missing.contains(pkg)) Log.i(TAG, "skipped " + fileOf(pkg) + ": not in this release");
-        List<String> order = UpdateOrder.order(UpdateRules.wanted(have, missing));
+        for (String pkg : installed.keySet()) if (missing.contains(pkg)) Log.i(TAG, "skipped " + fileOf(pkg) + ": not in this release");
+        installed.keySet().retainAll(UpdateRules.wanted(installed.keySet(), missing));
+        Long home = installed.get(UpdateOrder.LAUNCHER);
+        List<String> order = UpdateOrder.pending(installed, build);   // 4.3.9: only what is behind (an update stopped in the middle goes on with the rest)
         long[] sizes = new long[order.size()];
         long sum = 0;
         boolean known = true;
@@ -228,7 +231,7 @@ public final class PhoneUpdater {
             verdicts.put(pkg, why);
             if (why == null) { files.add(f); pkgs.add(pkg); }
         }
-        v = UpdateFlow.files(verdicts);
+        v = UpdateFlow.files(verdicts, home != null && home >= build);
         if (v.result != UpdateFlow.Result.AVAILABLE) { clean(dir); cannot(v.reason); return false; }
         synchronized (PhoneUpdater.class) {
             ready.clear();
@@ -610,7 +613,8 @@ public final class PhoneUpdater {
         int id = -1;
         try {
             installer = c.getPackageManager().getPackageInstaller();
-            PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
+                    UpdateOrder.RESCUE.equals(pkg) ? PackageInstaller.SessionParams.MODE_INHERIT_EXISTING : PackageInstaller.SessionParams.MODE_FULL_INSTALL);
             params.setAppPackageName(pkg);
             id = installer.createSession(params);
             PackageInstaller.Session session = installer.openSession(id);
