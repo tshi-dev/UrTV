@@ -271,7 +271,7 @@ public class MainActivity extends Activity {
         FamilyDnsAndroid.status(this);   // first use in this process: undoes a Family DNS check that a crash cut short
         sa.urtv.home.setup.SetupHook.atHomeStart(this);   // a home switch that was cut off is put back (it never throws)
         Digits.init(this);   // the screensaver's «الأرقام» setting, for every number this screen writes
-        { final Context app = getApplicationContext(); clockReads.execute(() -> DeviceDefaults.apply(app)); }   // 4.3.3: this model's published defaults, only where nothing is set (devices.json); 4.4 QA-13: its file is read on a thread
+        { final Context app = getApplicationContext(); clockReads.execute(() -> DeviceDefaults.apply(app)); clockReads.execute(() -> { for (String[] f : HomeDrawn.FILES) app.getSharedPreferences(f[0], MODE_PRIVATE).getAll(); }); }   // the second: our settings files in memory before the first ownSettings(); 4.3.3: this model's published defaults, only where nothing is set (devices.json); 4.4 QA-13: its file is read on a thread
         langBuilt = S.lang();   // the language this screen is built in (updateClock rebuilds it when «اللغة» changes)
         dockApps = loadDock();
         // G4: the TV's live TV app and source picker are not looked for here (a dozen package manager calls on the main thread before the first frame): the inputs list and «التلفزيون» ask each time they open
@@ -559,7 +559,7 @@ public class MainActivity extends Activity {
         if (appsEdit != null) leaveAppsEdit();   // the same for «تعديل التطبيقات»
         handler.removeCallbacks(rotateWallpaper);
         handler.removeCallbacks(snapTick);
-        if (snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(fullPhotoShown, appsShown, wallTrimmed) && snapSettled() && !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this, homeRoot, snapState(), null);   // the picture the next cold start draws first: never one without the photo or the apps bar
+        if (snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled() && !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this, homeRoot, snapState(), null);   // the picture the next cold start draws first: never one without the photo or the apps bar
         unregisterReceiver(tick);
         if (inputsPopup != null) inputsPopup.dismiss();
         if (control != null) control.dismiss();   // its speed test stops with it
@@ -597,6 +597,8 @@ public class MainActivity extends Activity {
     }
     private String drawnWith;   // our own settings (HomeDrawn) as they were when the home was last drawn from them (updateClock)
     private String ownSettings() { return HomeDrawn.word(f -> getSharedPreferences(f, MODE_PRIVATE).getAll()); }
+    /** the photo in full, or a scene in its place: a start straight into the scenes never shows a photo (snapSettled waits for the scene's own picture) */
+    private boolean backShown() { return fullPhotoShown || scenesOn && sceneHome != null; }
     /** nothing on the screen is on its way: a picture taken in the middle of a change would stand for the finished home for ten minutes */
     private boolean snapSettled() {
         boolean back = scenesOn && sceneHome != null ? sceneHome.settled() : wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f;   // the fade is over
@@ -608,7 +610,7 @@ public class MainActivity extends Activity {
     private long snapShownAt;
     private final Runnable snapTick = new Runnable() {   // while the home is in front and idle: a fresh picture every ten minutes
         @Override public void run() {
-            if (resumed && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(fullPhotoShown, appsShown, wallTrimmed) && snapSettled()) HomeSnapshot.capture(MainActivity.this, homeRoot, snapState(), null);
+            if (resumed && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled()) HomeSnapshot.capture(MainActivity.this, homeRoot, snapState(), null);
             handler.postDelayed(this, HomeSnapshot.IDLE_MS);
         }
     };
@@ -5403,6 +5405,7 @@ public class MainActivity extends Activity {
             final String line = CleanKeep.LINE.equals(mode) ? sa.urtv.home.tilawah.NowPlaying.nextPrayerLine(app) : "";
             final String[] five = CleanKeep.CARD.equals(mode) ? sa.urtv.home.tilawah.NowPlaying.todayCard(app) : null;
             runOnUiThread(() -> {
+                if (asked != prayerAsked) return;   // an older answer that comes late
                 prayerDrawn = asked;
                 if (!cleanShown || isFinishing() || isDestroyed() || !mode.equals(CleanMode.prayer(this))) return;
                 if (CleanKeep.LINE.equals(mode)) {

@@ -45,7 +45,7 @@ for p, t in code.items():
     own = {**names, **{m[1]: m[2] for m in re.finditer(r'\b(PREFS) = "(\w+)"', t)}}
     for a in re.findall(r"getSharedPreferences\(\s*([^,]+?)\s*,", t):
         a = a.split(".")[-1]
-        if p.name == "MainActivity.java" and a == "f": continue   # HomeDrawn's own files
+        if p.name == "MainActivity.java" and a in ("f", "f[0]"): continue   # HomeDrawn's own files
         opened.add(a.strip('"') if a.startswith('"') else own.get(a, "?" + a))
 drawn = read("HomeDrawn.java").split("FILES = {")[1].split("\n    };")[0]
 whole = [re.findall(r'"(\w+)"', x) for x in re.findall(r"\{([^{}]*)\}", re.sub(r"//[^\n]*", "", drawn))]
@@ -60,6 +60,8 @@ check("both pictures wait for a settled home (WallFirstFrame.snapshotSettled)", 
 check("settled: the photo's fade is over (its layer is opaque), or the scene's; no cover; the cards' page and the side cards painted; the asked apps and prayer line drawn", all(x in ready for x in (
       "scenesOn && sceneHome != null ? sceneHome.settled()", "wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f", "homeLook.busy()", "snapGoing.getParent() != null", "homeCard.settled()", "sideCards.settled()",
       "appsSettled()", "prayerDrawn == prayerAsked", "ownSettings().equals(drawnWith)")), ready)
+check("a start straight into the scenes keeps a picture too; an old prayer answer that comes late is dropped; our files are read on a thread first", "return fullPhotoShown || scenesOn && sceneHome != null;" in main
+      and "if (asked != prayerAsked) return;" in main.split("prayerDrawn = asked;")[0][-120:] and "clockReads.execute(() -> { for (String[] f : HomeDrawn.FILES) app.getSharedPreferences(f[0], MODE_PRIVATE).getAll(); });" in main)
 card, side, scene = read("HomeCard.java"), read("SideCards.java"), read("SceneHome.java")
 check("the cards' page let go while it loaded is not «loading» for ever (the clean home could never keep a picture)", "loading = false;" in card.split("    void destroy() {")[1].split("\n    }\n")[0])
 check("the side cards: asked and answered, their page painted", "asked == answered && !(web != null && loading)" in side and side.count("loading = true;") == 1 and "if (v == web) loading = false;" in side and "side.answered(asked);" in main)

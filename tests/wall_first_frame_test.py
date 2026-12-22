@@ -26,7 +26,7 @@ check("the first frame: the small copy is put in the photo view at the start, on
 check("a trim keeps the small copy as the stand-in (480 px) when there is one, and the full photo is marked gone", "Bitmap thumb = smallPhoto;" in main and "fullPhotoShown = false;" in main)
 check("every photo shown makes the small copy off the main thread (480 px wide, WebP, in files/ beside the other photos)", 'new Thread(() -> saveSmallPhoto(forSmall, photo), "wall-small")' in main and "WALL_SMALL = \"wall-small.webp\"" in main
       and "WallFirstFrame.SMALL_W" in main)
-check("the picture of the home (HomeSnapshot) is taken only with the full photo and the apps bar: onPause and the idle tick", main.count("WallFirstFrame.snapshotWorthKeeping(fullPhotoShown, appsShown, wallTrimmed)") == 2)
+check("the picture of the home (HomeSnapshot) is taken only with the full photo and the apps bar: onPause and the idle tick", main.count("WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed)") == 2)
 check("the timing line: resume to the first photo frame, under UrTVHome, once per return, with the RAM tier", 'android.util.Log.i("UrTVHome", "resume to first photo frame: "' in main and "photoLogged" in main and "Ram.tier(this)" in main)
 check("the scrims and the apps bar are not behind the photo: they are in the backdrop and the root with the look's solid colour (never black), as before", "root.setBackgroundColor(GlassSource.look(this).base);" in main and "backdrop.addView(scrim" in main)
 main_src = main
