@@ -21,7 +21,8 @@ check("UpdateActivity is created once: singleTop, the result's intent singleTop 
 check("the clean-mode screens (CleanActivity, FactoryActivity) are out of recents and finish when Home is pressed (nothing stale to come back to the front when Settings opens later)",
       'android:name=".CleanActivity"' in man and man.split('android:name=".CleanActivity"')[1].split("/>")[0].count('android:excludeFromRecents="true"') == 1
       and man.split('android:name=".setup.FactoryActivity"')[1].split("/>")[0].count('android:excludeFromRecents="true"') == 1
-      and "protected void onUserLeaveHint()" in src("android/launcher/src/main/java/sa/urtv/home/CleanActivity.java") and "finish();" in src("android/launcher/src/main/java/sa/urtv/home/CleanActivity.java").split("protected void onUserLeaveHint()")[1][:120]
+      and all(f"class {x} extends MiniPage" in src(f"android/launcher/src/main/java/sa/urtv/home/{x}.java") and man.split(f'android:name=".{x}"')[1].split("/>")[0].count('android:excludeFromRecents="true"') == 1 for x in ("CleanActivity", "LayoutsActivity", "CardsActivity"))   # 4.4: the three pages share MiniPage
+      and "protected void onUserLeaveHint()" in src("android/launcher/src/main/java/sa/urtv/home/MiniPage.java") and "finish();" in src("android/launcher/src/main/java/sa/urtv/home/MiniPage.java").split("protected void onUserLeaveHint()")[1][:120]
       and "protected void onUserLeaveHint()" in src("android/launcher/src/main/java/sa/urtv/home/setup/FactoryActivity.java"))
 st = src("android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java")
 prov = src("android/launcher/src/main/java/sa/urtv/home/tilawah/NowPlayingProvider.java")
