@@ -55,7 +55,7 @@ async function open(file, kinds, { data = true, state = 'before', width = 1548, 
   await ctx.route(/^https?:/, r => {
     const x = r.request().url();
     if (x.endsWith('/master/dist/sports.js') || x.endsWith('/master/dist/sports-en.js')) return r.fulfill({ path: path.join(DIST, x.split('/').pop()), headers: { 'Access-Control-Allow-Origin': '*' } });
-    if (/Thmanyah[\w-]+\.woff2$/.test(x) && existsSync(path.join(ROOT, 'assets/fonts', x.split('/').pop()))) return r.fulfill({ path: path.join(ROOT, 'assets/fonts', x.split('/').pop()), headers: { 'Access-Control-Allow-Origin': '*' } });   // the real font where there is a copy
+    if (/(Thmanyah|Uthmanic)[\w-]+\.woff2$/.test(x) && existsSync(path.join(ROOT, 'assets/fonts', x.split('/').pop()))) return r.fulfill({ path: path.join(ROOT, 'assets/fonts', x.split('/').pop()), headers: { 'Access-Control-Allow-Origin': '*' } });   // the real font where there is a copy
     if (!data) return r.abort();
     if (/api\.open-meteo\.com/.test(x)) return json(r, METEO);
     if (/api\.tvmaze\.com\/schedule\/web/.test(x)) return json(r, [SHOW(1, 'The Lord of the Rings: The Rings of Power', day(0), 3), SHOW(2, 'Slow Horses', day(1), 5)]);
@@ -119,6 +119,14 @@ for (const file of ['tv.html', 'tv-en.html']) for (const data of [true, false]) 
     await shot(p, `${file.replace('.html', '')}-${tag}-${data ? 'data' : 'empty'}-${set[0]}`);
     await ctx.close();
   }
+}
+// the Quran's words are drawn in their own face only (assets/fonts/UthmanicHafs-NOTICE.txt), and measured in it
+{
+  const { p, ctx } = await open('tv.html', 'verse', { width: 497 });
+  const r = await p.evaluate(() => { const q = document.querySelector('.cfm.quran .qt'); return q && { fam: getComputedStyle(q).fontFamily, in: document.fonts.check('20px UthmanicHafs', q.textContent), st: [...document.fonts].filter(f => /Uthmanic/.test(f.family)).map(f => f.status) }; });
+  check('the verse is in the Quran face, and that face is loaded', r && /^"?UthmanicHafs/.test(r.fam) && r.in && r.st.includes('loaded'), JSON.stringify(r));
+  await shot(p, 'verse-alone');
+  await ctx.close();
 }
 // a game under way: the score and the minute; one card alone; two; the row with a place kept for a notice; a click target's ring
 {
