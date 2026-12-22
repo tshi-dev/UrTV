@@ -965,12 +965,19 @@ public class MainActivity extends Activity {
         launch(new Intent(this, SafeActivity.class));
     }
 
+    /** only this screen, never an address from outside: the new one asks the family lock itself, as at any start */
+    private void askSelfAgain(Intent asked) {
+        Intent again = new Intent(asked).setClass(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        again.setSelector(null);
+        launch(again);
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
         if (safeRedirect) {   // 4.4: Home pressed twice at a cold start: this one drew nothing and is closing; what it opened (the door, the safe page) answers the press
-            if (intent != null && !intent.hasCategory(Intent.CATEGORY_HOME)) launch(new Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));   // a screen that was asked for by name is asked for again
+            if (intent != null && !intent.hasCategory(Intent.CATEGORY_HOME)) askSelfAgain(intent);   // what was asked of this screen is asked again
             return;
         }
         if (sa.urtv.home.setup.HomeDoor.handled(this, intent)) return;   // 4.4: passed on to the TV's own home
@@ -1128,6 +1135,7 @@ public class MainActivity extends Activity {
         });
         homeCard.football(new FootballFocus.Host() {   // «المظهر ← الواجهة ← كرة القدم» (docs/PROPOSALS-NOV2.md §1)
             @Override public int headerBottom() {
+                if (date.getLineCount() > 1 && zoneLine.getVisibility() == View.VISIBLE) { zoneLine.setVisibility(View.GONE); handler.post(homeCard::fit); }   // as updateClock says it, before its next minute
                 View head = clockBlock == null ? null : (View) clockBlock.getParent();
                 if (head == null || head.getHeight() == 0) return bar(192);
                 // the audit (H1, run auto-25: «بتوقيت الرياض» drawn over «مباريات اليوم»): the column's lowest drawn line, its moves counted
@@ -5646,6 +5654,7 @@ public class MainActivity extends Activity {
         String cal = zone == null ? "" : ClockZone.calendar(zone[1], zone[2]);
         boolean other = zone != null && ClockZone.showLine(ClockZone.differs(tvTz, tz, ms), cal);
         boolean zoneWas = zoneLine.getVisibility() == View.VISIBLE;
+        if (other && homeCard != null && homeCard.isFootball() && date.getLineCount() > 1) other = false;   // football with large text, the date on two lines: no room for a third line over the widgets
         zoneLine.setVisibility(other ? View.VISIBLE : View.GONE);
         if (other) zoneLine.setText(ClockZone.label(zone[0], cal));
         if (zoneWas != other && homeCard != null) handler.post(homeCard::fit);   // H1: the football widgets start under the zone line once it shows
