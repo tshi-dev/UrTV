@@ -326,6 +326,7 @@ public class SettingsActivity extends Activity {
             root.addView(adLine, ZadhmLine.place(adLine));
             adWay();
             adLine.come();
+            Counts.add(this, "ad.zadhm.shown", 1);
         });
     }
 
@@ -1023,6 +1024,8 @@ public class SettingsActivity extends Activity {
         // only while it is on: the report screen (its QR code carries «channel: beta» and the versions), the person types their words on the phone page
         if (prefs.betaOn()) row("أرسل ملاحظة عن النسخة التجريبية", "رمز QR يفتح صفحة الإرسال في جوالك، وتكتب ملاحظتك هناك", R.drawable.ic_settings,
             new Runnable() { public void run() { openReport(); } });
+        row("إحصائية الاستخدام", Counts.on(this) ? "مفعّل، كم مرة انلعبت كل لعبة وانفتح الإعلان، بدون أي شي عنك" : "متوقف، ما ينرسل شي", R.drawable.ic_settings,
+            new Runnable() { public void run() { Counts.setOn(SettingsActivity.this, !Counts.on(SettingsActivity.this)); render(); } });
         arrange();   // the rows in their section's order, with its headers
         if (tiles && ts != null) { tvosHub(want, wasIndex); return; }   // «tvOS»: its own first screen
         if (tiles) { hub(want, wasIndex); return; }   // 4.3.2: a screen of buttons, after the rows were made (none of them is shown on it)

@@ -557,6 +557,7 @@ public class QuizActivity extends Activity {
         screen = Screen.LOBBY;
         if (qs.isEmpty() || !room.start(qs)) { Toast.makeText(this, S.t("ابدأ (لاعبان على الأقل)"), Toast.LENGTH_SHORT).show(); show(Screen.LOBBY); return; }
         asked = picks;
+        Counts.played(this, "quiz", room.players().size());
         QuizBank.remember(this, picks);
         QuizBank.playing = true;   // a round is on: the background bank download waits
         shownPhase = null;   // step() draws the first question

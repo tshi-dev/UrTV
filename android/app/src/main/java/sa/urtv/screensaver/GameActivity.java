@@ -141,8 +141,10 @@ public abstract class GameActivity extends Activity {
     }
 
     /** draw again: the pause card, the hand-over, or the game's own screen */
+    private boolean counted;   // this round is in the day's sums (Counts)
     protected final void redraw() {
         if (root == null) return;
+        if (inPlay() != counted) { counted = !counted; if (counted) Counts.played(this, id(), phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY ? phones.room.count() : 0); }
         scene.stop(); look(); onColour = false; hintsAt = 96;
         if (howtoOpen) { showHowTo(); return; }
         root.removeAllViews(); handCount = null;

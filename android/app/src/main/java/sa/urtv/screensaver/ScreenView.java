@@ -105,6 +105,7 @@ final class ScreenView {
         if (screen) {
             UpdateJob.schedule(c);
             Updater.checkIfDue(c);   // the page and version check, at most every 6 hours, here and not on a timer
+            Counts.sendIfDue(c);
         }
         return w;
     }

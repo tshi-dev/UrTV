@@ -40,7 +40,7 @@ public class TakkaActivity extends Activity {
             names.card(new AdKit.Card(s, paper, 22, 5, ink, 7, mint), at[i][0], at[i][1], at[i][2], 79.4f).word(pictures[i], ink, at[i][3], at[i][4], at[i][5], at[i][6]);
         final View more = page.word(R.drawable.ad_takka_more, 0xFF1F6F5C, 116.2f, 861.1f, 244.1f, 51.3f);
         final AdKit.Box code = page.card(new AdKit.Card(s, ink, 44, 0, 0, 14, saffron), 1080, 150, 640, 800);
-        final QrCode q = QrCode.encode(URL);
+        final QrCode q = QrCode.encode(Counts.link(this, "takka", URL));
         code.card(new AdKit.Card(s, 0xFFFFFFFF, 28, 0, 0, 0, 0), 70, 70, 500, 500).put(AdKit.qr(this, q.size, q::dark, ink), 0, 0, 500, 500);
         code.word(R.drawable.ad_takka_scan, paper, 109.2f, 604.4f, 421.6f, 53.8f);
         code.word(R.drawable.ad_takka_site, saffron, 145.4f, 702, 349.3f, 41.8f);
@@ -58,6 +58,7 @@ public class TakkaActivity extends Activity {
         setContentView(page);
         AdKit.close(page, new AdKit.Card(s, saffron, 24, 6, ink, 6, ink, AdKit.Card.room(6)).ring(ink), ink, 7.3f, S.t("إغلاق"), v -> finish());
         move.hold();
+        if (b == null) Counts.add(this, "ad.takka.open", 1);
     }
 
     /** the lock and kids mode are asked at every return, not at the first opening only: closed at once when the page may no longer be here */

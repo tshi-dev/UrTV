@@ -88,7 +88,7 @@ public class QuizGamesActivity extends Activity {
     }
     /** the page's light: the drawing's sand, or the person's own night look when they switched it on */
     private void light() { dark = GamePrefs.chose(this) && GamePrefs.nightNow(this); L = dark ? GameLook.of(this) : GameLook.PAPER; root.setBackgroundColor(dark ? L.paper : GameLook.SAND); }
-    @Override protected void onResume() { super.onResume(); boolean back = !front; front = true; scene.wake(); releaseChanged(); if (back && drawn > 0) { scene.on(!GamePrefs.simple(this)); draw(); } adAsk(); }
+    @Override protected void onResume() { super.onResume(); Counts.sendIfDue(this); boolean back = !front; front = true; scene.wake(); releaseChanged(); if (back && drawn > 0) { scene.on(!GamePrefs.simple(this)); draw(); } adAsk(); }
     /** another screen is in front: nothing moves behind it */
     @Override protected void onPause() { front = false; scene.rest(); super.onPause(); }
     @Override protected void onDestroy() { drawn = -1; painter.shutdownNow(); page.removeAllViews(); scene.close(); super.onDestroy(); }
@@ -99,6 +99,7 @@ public class QuizGamesActivity extends Activity {
             if (!a.takka) { if (ad != null) { ad = null; banner(null, null); } return; }
             if (!front || ad != null) return;
             ad = new TakkaStrip(this, display, medium);
+            Counts.add(this, "ad.takka.shown", 1);
             banner(ad, () -> startActivity(new Intent(this, TakkaActivity.class)));
         });
     }
