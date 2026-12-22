@@ -117,6 +117,7 @@ public class MainActivity extends Activity {
     private boolean scenesOn;   // 4.3.3: the scene home is showing: the ordinary photos are not decoded (their memory is the scene's)
     private SceneHome sceneHome;   // 4.4 «الآفاق»: the scene backdrop with the glass clock behind its scenery; made only while chosen (null otherwise: nothing of it exists)
     private PhotoGlass photoGlass;   // 4.4 «الساعة: زجاجية» over the home's own photos: made only while chosen (null otherwise: no cut-out is read or downloaded)
+    private String wallShownRev = "";   // the packs' word when that photo was shown (HomeSnapshot)
     private String wallShownKey;   // the home's key of the photo on the screen (pack:, photo:, bundled:, own:), for its cut-out
     private FrameLayout sceneBackdrop;   // where it goes when chosen: over the photos, under the dimming and the scrims
     private View gridShade;
@@ -227,7 +228,7 @@ public class MainActivity extends Activity {
         @Override public void onReceive(Context c, Intent i) { updateSleepPill(); }
     };
     private final BroadcastReceiver packages = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { PhoneApps.invalidate(); if (!resumed) { appsStale = true; return; } buildApps(); }   // P2: while another app is in front the rows are built at the return, once; buildApps ends «تعديل المفضلة» and «تعديل التطبيقات» without saving: what they edit is stale
+        @Override public void onReceive(Context c, Intent i) { AskOnce.PACKAGES.forget(); PhoneApps.invalidate(); if (!resumed) { appsStale = true; return; } buildApps(); }   // P2: while another app is in front the rows are built at the return, once; buildApps ends «تعديل المفضلة» and «تعديل التطبيقات» without saving: what they edit is stale
     };
     /** the apps changed while the home was not in front: the rows are built again at the return (P2) */
     private boolean appsStale;
@@ -244,7 +245,7 @@ public class MainActivity extends Activity {
 
     // the cards were changed from the phone while the home screen is in front: follow now, not at the next return
     private final BroadcastReceiver cardsChanged = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { if (resumed) { homeCard.refresh(); refreshSideCards(); wireFocus(); } }
+        @Override public void onReceive(Context c, Intent i) { ConfigSnapshot.expire(); if (resumed) { homeCard.refresh(); refreshSideCards(); wireFocus(); } }
     };
 
     // ---------------------------------------------------------------- lifecycle
@@ -270,7 +271,7 @@ public class MainActivity extends Activity {
         FamilyDnsAndroid.status(this);   // first use in this process: undoes a Family DNS check that a crash cut short
         sa.urtv.home.setup.SetupHook.atHomeStart(this);   // a home switch that was cut off is put back (it never throws)
         Digits.init(this);   // the screensaver's «الأرقام» setting, for every number this screen writes
-        { final Context app = getApplicationContext(); clockReads.execute(() -> DeviceDefaults.apply(app)); }   // 4.3.3: this model's published defaults, only where nothing is set (devices.json); 4.4 QA-13: its file is read on a thread
+        { final Context app = getApplicationContext(); clockReads.execute(() -> DeviceDefaults.apply(app)); clockReads.execute(() -> { for (String[] f : HomeDrawn.FILES) app.getSharedPreferences(f[0], MODE_PRIVATE).getAll(); }); }   // the second: our settings files in memory before the first ownSettings(); 4.3.3: this model's published defaults, only where nothing is set (devices.json); 4.4 QA-13: its file is read on a thread
         langBuilt = S.lang();   // the language this screen is built in (updateClock rebuilds it when «اللغة» changes)
         dockApps = loadDock();
         // G4: the TV's live TV app and source picker are not looked for here (a dozen package manager calls on the main thread before the first frame): the inputs list and «التلفزيون» ask each time they open
@@ -299,6 +300,7 @@ public class MainActivity extends Activity {
         }
         wantEdit = getIntent() != null && getIntent().getBooleanExtra(EXTRA_EDIT, false);   // the settings' «تعديل المفضلة»
         if (b == null) appsRequested(getIntent());   // the settings' «ترتيب كل التطبيقات» (not again after a restore)
+        firstLook();
         buildApps();
 
         IntentFilter pf = new IntentFilter();
@@ -506,6 +508,7 @@ public class MainActivity extends Activity {
         tf.addAction(Intent.ACTION_TIMEZONE_CHANGED);
         tf.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);
         registerReceiver(tick, tf);
+        ConfigSnapshot.expire(); AskOnce.PACKAGES.forget();   // 4.4 speed 6, 7: a return asks once, fresh, and all share it
         if (appsStale) { appsStale = false; buildApps(); }   // an app was installed, removed or the favourites changed while another app was in front
         updateClock();
         updateNowPlaying();
@@ -556,7 +559,7 @@ public class MainActivity extends Activity {
         if (appsEdit != null) leaveAppsEdit();   // the same for «تعديل التطبيقات»
         handler.removeCallbacks(rotateWallpaper);
         handler.removeCallbacks(snapTick);
-        if (snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(fullPhotoShown, appsShown, wallTrimmed)) HomeSnapshot.capture(this, homeRoot, null);   // the picture the next cold start draws first: never one without the photo or the apps bar
+        if (snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled() && !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this, homeRoot, snapState(), null);   // the picture the next cold start draws first: never one without the photo or the apps bar
         unregisterReceiver(tick);
         if (inputsPopup != null) inputsPopup.dismiss();
         if (control != null) control.dismiss();   // its speed test stops with it
@@ -587,11 +590,27 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------- the last picture (HomeSnapshot)
 
     private FrameLayout homeRoot;
+    /** what the home shows now, for SnapFresh: another word, another picture (this screen, its favourites as built, the photo or the scene, the cards' pages, the screensaver's settings, our own (HomeDrawn), the views that show) */
+    private String snapState() {
+        return HomeSnapshot.key(this, homeRoot.getWidth(), homeRoot.getHeight()) + "|" + System.identityHashCode(this) + "|" + appsShownGen + "|" + wallShownKey + "|" + wallShownRev + "|" + (sceneHome == null ? "" : sceneHome.word()) + "|" + homeCard.shownUrl() + "|" + (sideCards == null ? "" : sideCards.word())
+                + "|" + (lastCfg == null ? "" : lastCfg.fragment + "|" + lastCfg.values()) + "|" + cleanShown + "|" + Ram.tier(this) + "|" + drawnWith + "|" + HomeSnapshot.shape(homeRoot, 1);
+    }
+    private String drawnWith;   // our own settings (HomeDrawn) as they were when the home was last drawn from them (updateClock)
+    private String ownSettings() { return HomeDrawn.word(f -> getSharedPreferences(f, MODE_PRIVATE).getAll()); }
+    /** the photo in full, or a scene in its place: a start straight into the scenes never shows a photo (snapSettled waits for the scene's own picture) */
+    private boolean backShown() { return fullPhotoShown || scenesOn && sceneHome != null; }
+    /** nothing on the screen is on its way: a picture taken in the middle of a change would stand for the finished home for ten minutes */
+    private boolean snapSettled() {
+        boolean back = scenesOn && sceneHome != null ? sceneHome.settled() : wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f;   // the fade is over
+        return WallFirstFrame.snapshotSettled(homeLook != null && homeLook.busy() || snapGoing != null && snapGoing.getParent() != null, back, homeCard.settled(), sideCards == null || sideCards.settled(),
+                appsSettled() && prayerDrawn == prayerAsked, ownSettings().equals(drawnWith));
+    }
+    private View snapGoing;   // it fades out: still over the live views while it has a parent
     private View snapOverlay;   // the picture or skeleton in front while the live views load
     private long snapShownAt;
     private final Runnable snapTick = new Runnable() {   // while the home is in front and idle: a fresh picture every ten minutes
         @Override public void run() {
-            if (resumed && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(fullPhotoShown, appsShown, wallTrimmed)) HomeSnapshot.capture(MainActivity.this, homeRoot, null);
+            if (resumed && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed) && snapSettled()) HomeSnapshot.capture(MainActivity.this, homeRoot, snapState(), null);
             handler.postDelayed(this, HomeSnapshot.IDLE_MS);
         }
     };
@@ -641,6 +660,7 @@ public class MainActivity extends Activity {
         final View v = snapOverlay;
         if (v == null) return;
         snapOverlay = null;
+        snapGoing = v;
         android.util.Log.i("UrTVHome", "snapshot overlay: gone after " + (android.os.SystemClock.elapsedRealtime() - snapShownAt) + " ms");
         v.animate().alpha(0f).setDuration(HomeSnapshot.FADE_MS).withEndAction(() -> { if (homeRoot != null) homeRoot.removeView(v); }).start();
         // 4.4 beta 3: the fade's end may never come (no frames: the screen off, a stalled start); the picture goes anyway, a little after it
@@ -692,6 +712,7 @@ public class MainActivity extends Activity {
     private boolean fullPhotoShown, photoLogged, sharpLogged;
     private long resumeAt;
     private static final String WALL_SMALL = "wall-small.webp";
+    private volatile String smallOf;   // the photo the small copy on the disk is of (null: not known in this process)
 
     private void firstFrameWallpaper() {
         if (wallFront == null) return;
@@ -736,14 +757,16 @@ public class MainActivity extends Activity {
     }
 
     /** the small copy of a photo just shown, made off the main thread */
-    private void saveSmallPhoto(Bitmap src) {
+    private synchronized void saveSmallPhoto(Bitmap src, String photo) {
+        if (!WallFirstFrame.smallDue(photo, smallOf, smallPhoto != null)) return;   // the same photo again: every return on a weak TV
         try {
+            smallOf = null;
             int w = WallFirstFrame.SMALL_W, h = WallFirstFrame.smallHeight(src.getWidth(), src.getHeight());
             Bitmap small = Bitmap.createScaledBitmap(src, w, h, true);
             smallPhoto = small;
             java.io.File tmp = new java.io.File(getFilesDir(), WALL_SMALL + ".tmp");
             try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) { small.compress(Bitmap.CompressFormat.WEBP, 80, out); }
-            if (!tmp.renameTo(new java.io.File(getFilesDir(), WALL_SMALL))) tmp.delete();
+            if (tmp.renameTo(new java.io.File(getFilesDir(), WALL_SMALL))) smallOf = photo; else tmp.delete();
         } catch (Exception | OutOfMemoryError ignored) { }
     }
 
@@ -865,9 +888,10 @@ public class MainActivity extends Activity {
         if (sideCards == null) sideCards = new SideCards(this, (android.view.ViewGroup) findViewById(android.R.id.content), () -> homeCard == null ? -1 : homeCard.stripTop(), () -> scroll == null ? 0 : scroll.getScrollY(), this::pillBarBottom, this::dockTopInWindow);
         final SideCards side = sideCards;
         if (loader.isShutdown()) return;
+        final int asked = side.ask();
         loader.execute(() -> {
             final String u = side.read();
-            runOnUiThread(() -> { if (!isFinishing() && !isDestroyed() && resumed) side.show(u == null || homeCard == null ? u : homeCard.glassed(u)); if (homeCard != null) homeCard.fit(); });   // the strip beside the column or across (HomeGrid.strip)   // never after onPause (it resumes the page's timers)
+            runOnUiThread(() -> { if (!isFinishing() && !isDestroyed() && resumed) side.show(u == null || homeCard == null ? u : homeCard.glassed(u)); side.answered(asked); if (homeCard != null) homeCard.fit(); });   // the strip beside the column or across (HomeGrid.strip)   // never after onPause (it resumes the page's timers)
         });
     }
 
@@ -1781,7 +1805,7 @@ public class MainActivity extends Activity {
 
     /** One small thread loads the apps' names, banners and glow colours, so the first frame (the clock, the pills, the wallpaper) never waits for them. */
     private final java.util.concurrent.ExecutorService loader = java.util.concurrent.Executors.newSingleThreadExecutor();
-    private int appsGen;   // each buildApps() is a new generation: an older load that finishes late is dropped
+    private volatile int appsGen;   // (read by the loader too) each buildApps() is a new generation: an older load that finishes late is dropped
     private boolean appsShown, entranceDue;
     static final int BATCH_ROWS = 2;   // grid rows added per pass of the UI thread
 
@@ -1804,18 +1828,37 @@ public class MainActivity extends Activity {
         if (loader.isShutdown()) return;
         loader.execute(() -> {
             if (FavBar.ICONS.equals(appsLook)) loadFaces(getPackageManager());   // 4.4 beta 4: couch-tv's faces, once, here on the loader
-            final List<App> all = loadApps(wanted);
+            final List<App> all = loadApps(wanted, gen);
+            if (all == null) return;   // a newer build was asked meanwhile: it is next on this thread
             runOnUiThread(() -> { if (gen == appsGen && !isDestroyed()) showApps(all, wanted, gen); });
         });
     }
 
-    /** Off the main thread: every launchable app with its label, art and colour (nothing here touches a view). */
-    private List<App> loadApps(String[] wanted) {
+    /**
+     * 4.4 speed 2: the apps' way, the light and the layout the first build is made for, from the answer in memory or the one kept on disk (never a query), before
+     * it is asked: the first updateClock then finds nothing changed and the row is built once, not again for the way, the glass bar's size, the light and «كنبة»'s gear.
+     */
+    private void firstLook() {
+        ConfigSnapshot k = ConfigSnapshot.known();
+        if (k == null) k = ConfigSnapshot.ui(this);
+        lookNow = k.look();
+        lightNow = GlassSource.light(this);   // what the home last showed; applyLook still paints everything (paletteLook is null) and builds again only if it was wrong
+        appsCouch = "couch".equals(k.homeLayout);
+        glassK = FavBar.glassK(k.glassSize);
+        glassRowsN = FavBar.glassRowsFit(getResources().getDisplayMetrics().heightPixels, glassK, FavBar.glassRows(k.glassRows));
+        appsZoom = FavBar.zoom(k.appsStyle);
+        appsLook = FavBar.look(k.appsStyle);
+        if (!FavBar.TILES.equals(appsLook)) applyAppsLook();
+    }
+
+    /** Off the main thread: every launchable app with its label, art and colour (nothing here touches a view); null when a newer build was asked meanwhile. */
+    private List<App> loadApps(String[] wanted, int gen) {
         PackageManager pm = getPackageManager();
         List<App> out = new ArrayList<>();
         Map<String, String> given = AppNames.given(this);   // names the owner's agent set (dock.sh name)
         ParentalPolicy.State family = Parental.state(this);   // «وضع الأطفال»: only the allowed apps, when it is on
         for (ResolveInfo ri : Dock.catalogue(this)) {
+            if (gen != appsGen) return null;   // its result would be dropped: the newer build starts now, not after this one
             ActivityInfo ai = ri.activityInfo;
             if (!ParentalPolicy.visible(family, ai.packageName)) continue;
             App app = appOf(ri, pm, given);   // its art only for an app that shows
@@ -2345,7 +2388,7 @@ public class MainActivity extends Activity {
                         .setInterpolator(Motion.ease()).setStartDelay(wait).setDuration(Motion.move(MainActivity.this)).start();
                 else v.animate().translationZ(z).setInterpolator(Motion.ease()).setDuration(Motion.move(MainActivity.this)).start();
                 if ((dbg & DebugFlags.SHINE) == 0) shine.setAlpha(0f);   // the owner (19 Nov): no outline, the focus is the size, the lift and the shadow
-                label.animate().alpha(has ? 1f : 0f).translationY(has ? dp(4) : 0).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
+                if (!inDock) label.animate().alpha(has ? 1f : 0f).translationY(has ? dp(4) : 0).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
             } else if ((dbg & DebugFlags.SHINE) == 0) shine.setAlpha(0f);
             if (glassy && Ram.low(MainActivity.this)) { v.animate().cancel(); v.setScaleX(s); v.setScaleY(s); }   // 4.4 beta 2 (the owner: no outline): on a weak TV the tvOS icon grows too, set at once (nothing else shows the focus)
             if (!has) return;
@@ -2354,15 +2397,15 @@ public class MainActivity extends Activity {
             if (inDock) {
                 nameCard = v;
                 if ((dbg & DebugFlags.TITLE) == 0) {
-                    title.setText(app.label);
+                    nameSet(app.label);
                     placeName();
-                    title.animate().alpha(1f).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
+                    fadeTitle(1f);
                 }
                 if ((dbg & DebugFlags.GLOW) == 0) { animateGlow(app.color); fadeGlow(1f); }
                 if ((dbg & DebugFlags.PLAIN) == 0) glideTo(0);
             } else {
                 if ((dbg & DebugFlags.GLOW) == 0) fadeGlow(0.35f);
-                if ((dbg & DebugFlags.TITLE) == 0) title.animate().alpha(0f).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
+                if ((dbg & DebugFlags.TITLE) == 0) fadeTitle(0f);
                 scrollToRow(box);
             }
         });
@@ -4338,6 +4381,18 @@ public class MainActivity extends Activity {
     /** The name (and the hint beside it) centred over the focused favourite, as it scrolls too; hidden when the focus is not in the bar. */
     private boolean nameShown;   // what the name row is fading to (placeName)
     private boolean nameHiding;  // the row is fading out now (placeName runs on every scroll step: one fade, not one per step)
+    private float titleTo = 1f;   // where the name's fade goes (or stands)
+
+    /** 4.4 speed 3: the name's fade starts only when it goes somewhere else: from favourite to favourite it was a whole animation from 1 to 1 at each key */
+    private void fadeTitle(float to) {
+        if (titleTo == to) return;
+        titleTo = to;
+        title.animate().alpha(to).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
+    }
+
+    /** the same name again (back from the top row, the row built again) asks no new layout */
+    private void nameSet(String name) { if (!name.contentEquals(title.getText())) title.setText(name); }
+
     private void placeName() {
         if (nameRow == null || nameRow.getWidth() == 0) return;
         View f = getCurrentFocus();
@@ -5225,7 +5280,7 @@ public class MainActivity extends Activity {
         sceneTick(cfg);
         alignApps(cfg.appsAlign);   // 4.4 beta 2 «محاذاة التطبيقات»
         String wayNow = FavBar.look(cfg.appsStyle);
-        boolean couchNow = homeCard != null && homeCard.couch();
+        boolean couchNow = homeCard != null && (homeCard.layoutRead() ? homeCard.couch() : appsCouch);   // not read yet: as firstLook kept it
         boolean gearNew = couchNow != appsCouch;   // the layout turned «كنبة» (or left it): «الإعدادات» joins the row's end (or leaves it)
         appsCouch = couchNow;
         float kNow = FavBar.glassK(cfg.glassSize);
@@ -5316,6 +5371,7 @@ public class MainActivity extends Activity {
         sa.urtv.home.tilawah.AdhanSync.onConfig(this, cfg.placeFragment(), cfg.placeTicket());   // «تعديل وقت الصلاة» changed on the TV: the alarm follows
         updateSleepPill();
         applyClean();   // «UrTV النظيف» (a mask over what the settings above just applied)
+        drawnWith = ownSettings();
     }
 
     /** Once a minute with the clock: the bar before the adhan shows in the last 10 minutes, and until the iqama. */
@@ -5335,6 +5391,8 @@ public class MainActivity extends Activity {
      * «UrTV النظيف»: «بطاقة الصلاة»: the next prayer as one line under the date, or today's five as one strip placed by PrayerCardBox («مكان البطاقة»), or nothing; never both. Read off the UI thread
      * (it asks the screensaver for the place), on the minute tick; the strip is one view that is filled again, nothing is drawn per frame.
      */
+    private int prayerAsked, prayerDrawn;   // the prayer line or card asked last is on the screen when they are the same (snapSettled)
+
     private void updatePrayerLine() {
         if (prayerLine == null) return;
         final String mode = cleanShown ? CleanMode.prayer(this) : CleanKeep.NONE;
@@ -5342,10 +5400,13 @@ public class MainActivity extends Activity {
         if (!CleanKeep.CARD.equals(mode)) { if (prayerCard != null) prayerCard.setVisibility(View.GONE); }
         if (CleanKeep.NONE.equals(mode)) return;
         final android.content.Context app = getApplicationContext();
+        final int asked = ++prayerAsked;
         new Thread(() -> {
             final String line = CleanKeep.LINE.equals(mode) ? sa.urtv.home.tilawah.NowPlaying.nextPrayerLine(app) : "";
             final String[] five = CleanKeep.CARD.equals(mode) ? sa.urtv.home.tilawah.NowPlaying.todayCard(app) : null;
             runOnUiThread(() -> {
+                if (asked != prayerAsked) return;   // an older answer that comes late
+                prayerDrawn = asked;
                 if (!cleanShown || isFinishing() || isDestroyed() || !mode.equals(CleanMode.prayer(this))) return;
                 if (CleanKeep.LINE.equals(mode)) {
                     prayerLine.setText(arabicDigits(line));
@@ -5647,9 +5708,13 @@ public class MainActivity extends Activity {
         }
         o.inJustDecodeBounds = false;
         o.inSampleSize = Bounded.sampleSize(o.outWidth, getResources().getDisplayMetrics().widthPixels);
+        int[] to = Ram.low(this) ? WallFirstFrame.decodeTo(o.outWidth, o.inSampleSize, PhotoShrink.LOW) : null;   // 4.4 speed 4, «الوضع الخفيف»: 1280 wide at most, as the hosted photos are kept there
+        if (to != null) { o.inScaled = true; o.inDensity = to[0]; o.inTargetDensity = to[1]; }
         o.inPreferredConfig = Bitmap.Config.RGB_565;
         try (java.io.InputStream in = source.open()) {
-            return in == null ? null : BitmapFactory.decodeStream(in, null, o);
+            Bitmap b = in == null ? null : BitmapFactory.decodeStream(in, null, o);
+            if (b != null && to != null) b.setDensity(getResources().getDisplayMetrics().densityDpi);   // its density was only the way to scale it: drawn px for px as before
+            return b;
         }
     }
 
@@ -5819,6 +5884,7 @@ public class MainActivity extends Activity {
     private void showWallpaper(Bitmap bm, String key) {
         if (bm == null || isDestroyed()) return;
         wallShownKey = key;
+        wallShownRev = prefs().getString("homePacksRev", "");   // a pack's photo keeps its number when the pack changes
         wallKept = bm; wallKeptKey = key;   // 4.4 beta 4: kept for the return after a light trim (WallKeep)
         // Swap roles: the old front becomes the back, the new photo fades in on top.
         final ImageView old = wallFront;
@@ -5837,7 +5903,8 @@ public class MainActivity extends Activity {
         logFirstPhoto("full photo");
         if (!sharpLogged) { sharpLogged = true; android.util.Log.i("UrTVHome", "resume to sharp photo: " + (SystemClock.elapsedRealtime() - resumeAt) + " ms"); }
         final Bitmap forSmall = bm;
-        new Thread(() -> saveSmallPhoto(forSmall), "wall-small").start();
+        final String photo = key == null ? null : key + "|" + prefs().getString("homePacksRev", "");   // a pack's photo keeps its number when the pack changes
+        if (WallFirstFrame.smallDue(photo, smallOf, smallPhoto != null)) new Thread(() -> saveSmallPhoto(forSmall, photo), "wall-small").start();
         wallFront.setAlpha(0f);
         final ImageView shown = wallFront;
         shown.animate().alpha(1f).setDuration(firstWallpaper ? 600 : 2000).withEndAction(() -> {
@@ -5917,6 +5984,7 @@ public class MainActivity extends Activity {
         header.setTranslationY(-dp(12));
         header.animate().alpha(1f).translationY(0).setDuration(500).setStartDelay(80).start();
         title.setAlpha(0f);
+        titleTo = 1f;
         title.animate().alpha(1f).setDuration(500).setStartDelay(200).start();
         for (int i = 0; i < dockRow.getChildCount(); i++) {
             View t = dockRow.getChildAt(i);

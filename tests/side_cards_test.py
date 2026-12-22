@@ -54,7 +54,8 @@ if shutil.which("javac"):
 else:
     print("SKIP SideTopics run: no javac here"); failed += 1   # a missing javac is a failure, as in the other tests (review F128)
 check("the column reads the strip's cards as HomeCard does (home_panels over the first) and passes them; the strip's material is put on its page",
-      'String cards = SideTopics.beside(cards(opt), strip);' in side and 'int all = c.getColumnIndex("home_panels");' in side and "String u = url(frag, layout, strip);" in side
+      'String cards = SideTopics.beside(cards(opt), strip);' in side and 'String panels() { return homePanels != null ? homePanels : homePanel; }' in (ROOT / "android/launcher/src/main/java/sa/urtv/home/ConfigSnapshot.java").read_text(encoding="utf-8")
+      and "String u = url(cfg.fragment, cfg.layoutSaid(), cfg.panels());" in side and "if (!cfg.real()) return null;" in side
       and "side.show(u == null || homeCard == null ? u : homeCard.glassed(u));" in main and "String glassed(String u) { return withGlass(u); }" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/HomeCard.java").read_text(encoding="utf-8"))
 check("the column's cards shrink together until all of them fit (runs 22-26: B's third card stood below the column's edge), in one frame, never under 0.55",
       "html.side .mid .week{zoom:var(--sidez,1)}" in page and "while(z > 0.55 && mid.scrollHeight > innerHeight + 1)" in page and "requestAnimationFrame(fitSide)" in page)

@@ -32,11 +32,13 @@ if shutil.which("javac") and shutil.which("java"):
     tmp = Path(tempfile.mkdtemp())
     (tmp / "android/content/pm").mkdir(parents=True)
     (tmp / "android/content/Intent.java").write_text("package android.content; public class Intent { public static final String ACTION_ASSIST = \"android.intent.action.ASSIST\"; public static final int FLAG_ACTIVITY_NEW_TASK = 1; public Intent(String a) {} public Intent addFlags(int f) { return this; } }")
+    (tmp / "android/os").mkdir()
+    (tmp / "android/os/SystemClock.java").write_text("package android.os; public class SystemClock { public static long elapsedRealtime() { return 1; } }")
     (tmp / "android/content/pm/PackageManager.java").write_text("package android.content.pm; public class PackageManager { public static final int MATCH_DEFAULT_ONLY = 1; public Object resolveActivity(android.content.Intent i, int f) { return null; } }")
     (tmp / "Run.java").write_text('package sa.urtv.home; public final class Run { public static void main(String[] a) { System.out.println('
         'GlobalSearch.wanted("city=x&searchpill=1", false, false) + " " + GlobalSearch.wanted("searchpill=1", true, false) + " " + GlobalSearch.wanted("searchpill=1", false, true) + " " '
         '+ GlobalSearch.wanted("city=x", false, false) + " " + GlobalSearch.wanted("searchpill=10", false, false) + " " + GlobalSearch.wanted(null, false, false)); } }')
-    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(tmp / "out"), str(tmp / "android/content/Intent.java"), str(tmp / "android/content/pm/PackageManager.java"), str(HOME / "GlobalSearch.java"), str(tmp / "Run.java")], capture_output=True, text=True)
+    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(tmp / "out"), str(tmp / "android/content/Intent.java"), str(tmp / "android/content/pm/PackageManager.java"), str(tmp / "android/os/SystemClock.java"), str(HOME / "AskOnce.java"), str(HOME / "GlobalSearch.java"), str(tmp / "Run.java")], capture_output=True, text=True)
     check("GlobalSearch compiles", r.returncode == 0, r.stderr[-400:])
     if r.returncode == 0:
         got = subprocess.run(["java", "-cp", str(tmp / "out"), "sa.urtv.home.Run"], capture_output=True, text=True).stdout.strip()

@@ -247,6 +247,7 @@ public class SettingsActivity extends Activity {
         root.addView(hint, hintAt);
         setContentView(root);
         render();
+        justMade = true;
         if (askCity) root.post(new Runnable() { public void run() { pickCity(); } });
         if (askTeams) root.post(new Runnable() { public void run() { manageTeams(); } });
     }
@@ -274,7 +275,7 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        prefs.lookChanged();   // 4.5: whatever was changed here (the colours, the cards…), the home reads it now, while it is still behind this screen
+        prefs.lookChangedOnce();   // 4.5: whatever was changed here (the colours, the cards…), the home reads it now, while it is still behind this screen
     }
 
     @Override
@@ -294,14 +295,18 @@ public class SettingsActivity extends Activity {
         super.onResume();
         final String back = launchedRow;   // read before render() builds the rows again
         launchedRow = null;
+        final boolean first = justMade;   // 4.4 speed 9: onCreate drew the page and asked the home a moment ago: neither again for the same opening
+        justMade = false;
+        if (!first) {
         adhanAsked = false;
         prayersAsked = false; homeAsked.clear();   // review F113: «الأذان لكل صلاة», «المؤذن», «الأدعية والتذكيرات» are asked again on each return
         cleanAsked = false;   // asked again each time the settings come to the front (it was asked once per visit: the row said «مفعّل» only after reopening)
         taughtAsked = false;   // 4.4: the same for the taught buttons of «أزرار الريموت»
         homeKeyAsked = false;   // 4.4 (QA-7): the same for «زر الرئيسية يفتح تلفزيونك مباشرة»
         liteLineAsked = false;   // 4.4 beta 3: the same for «الوضع الخفيف»'s line from the home
+        }
         extrasLook();   // 4.4 review: «فوق تطبيق آخر» says whether the add-on is here; asked on a thread, once per return
-        look =GlassSource.page(this, root); couchVeil(); tvosVeil();   // the home's photo or «المظهر» may have changed meanwhile
+        if (!first) { look =GlassSource.page(this, root); couchVeil(); tvosVeil(); }   // the home's photo or «المظهر» may have changed meanwhile
         hint.setTextColor(look.sub);
         if (back != null) { returnWant = back; returnUntil = System.currentTimeMillis() + 4000; }   // the home answers a moment later and the list is built again: that build keeps the focus on this row too, until a key is pressed (it landed on the row above)
         forceWant = back;   // back from another screen: the focus goes to the row or button that opened it, in the SAME render that builds the list again (it landed on the one above)
@@ -382,10 +387,22 @@ public class SettingsActivity extends Activity {
      * list stays where it was scrolled to. A screen just opened starts at its top: the first row, or on the categories the tile last
      * opened (the first one the first time).
      */
+    // 4.4 speed 9: the home's late answers (the adhan, its prayers, «UrTV النظيف», the taught buttons…) come together, and each built the whole list again:
+    // those that came by the next frame are one build. A press's own build stays at once (render).
+    private boolean justMade, renderDue;
+    private final Runnable renderNow = () -> { renderDue = false; if (!isFinishing() && !isDestroyed()) render(); };
+
+    private void renderSoon() {
+        if (renderDue) return;
+        renderDue = true;
+        root.postOnAnimation(renderNow);
+    }
+
     private final OkHold okHold = new OkHold();   // 4.3.4: a build while OK is held waits for its release (the first press was lost)
 
     private void render() {
         if (okHold.defer(android.os.SystemClock.uptimeMillis())) return;   // done at OK's release, after its click (dispatchKeyEvent)
+        if (renderDue) { renderDue = false; root.removeCallbacks(renderNow); }   // this build has the late answers in it
         latinDigits = DigitsText.isLatin(prefs.digits());
         String fitNote = prefs.takeFitNote();   // 4.4 a home card swapped for one that suits the new look: say so once
         if (fitNote != null) notice(fitNote);
@@ -443,7 +460,7 @@ public class SettingsActivity extends Activity {
         row("تعديل وقت الصلاة", prefs.prayerAdjOn() ? "مفعّل، لكل صلاة دقائقها من −٢٠ إلى +٢٠ (الشروق ثابت)" : "متوقف، الأوقات كما تُحسب", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setPrayerAdjOn(!prefs.prayerAdjOn()); render(); } });
         if (prefs.prayerAdjOn()) for (int k = 0; k < PrayerAdj.COUNT; k++) adjRow(k);
-        String fixed = PrayerFix.applied(prefs.prayerAdjOn(), prefs.prayerAdj(), prefs.prayerFixKnown(() -> { if (!isFinishing() && !isDestroyed()) render(); }));   // 4.3.3: never silent
+        String fixed = PrayerFix.applied(prefs.prayerAdjOn(), prefs.prayerAdj(), prefs.prayerFixKnown(() -> { if (!isFinishing() && !isDestroyed()) renderSoon(); }));   // 4.3.3: never silent
         if (!fixed.isEmpty()) { line("تصحيح منشور لأوقات اليوم، وتعديلك لأي صلاة يبقى هو المعتمد", look.sub, 0); line(fixed, look.sub, 0); }
         if (on(SettingsHub.LANG) || on(SettingsHub.PRAY)) line(Location.HELP, look.sub, 0);
 
@@ -2264,7 +2281,7 @@ public class SettingsActivity extends Activity {
                     boolean changed = !java.util.Objects.equals(now, adhanSeen);
                     adhanSeen = now;
                     getSharedPreferences("hub_seen", MODE_PRIVATE).edit().putInt("adhan_on", now == null ? -1 : now ? 1 : 0).apply();
-                    if (changed) render();
+                    if (changed) renderSoon();
                 });
             }, "hub-adhan").start();
         }
@@ -2293,7 +2310,7 @@ public class SettingsActivity extends Activity {
                     boolean changed = !answer.equals(prayersSeen);
                     prayersSeen = answer;
                     getSharedPreferences("hub_seen", MODE_PRIVATE).edit().putString("adhan_prayers", answer).apply();
-                    if (changed) render();
+                    if (changed) renderSoon();
                 });
             }, "hub-prayers").start();
         }
@@ -2326,7 +2343,7 @@ public class SettingsActivity extends Activity {
                     boolean changed = !answer.equals(homeSeen.get(path));
                     homeSeen.put(path, answer);
                     getSharedPreferences("hub_seen", MODE_PRIVATE).edit().putString("home_" + path, answer).apply();
-                    if (changed) render();
+                    if (changed) renderSoon();
                 });
             }, "hub-" + path).start();
         }
@@ -2370,7 +2387,7 @@ public class SettingsActivity extends Activity {
                     cleanSeen = answer;
                     factorySeen = factAnswer;
                     getSharedPreferences("hub_seen", MODE_PRIVATE).edit().putInt("clean_on", answer == null ? -1 : answer ? 1 : 0).putInt("factory_on", factAnswer == null ? -1 : factAnswer ? 1 : 0).apply();
-                    if (changed) render();
+                    if (changed) renderSoon();
                 });
             }, "hub-clean").start();
         }
@@ -2425,7 +2442,7 @@ public class SettingsActivity extends Activity {
                 runOnUiThread(() -> {
                     if (now == null || isFinishing() || isDestroyed() || java.util.Arrays.deepEquals(now.toArray(), taughtKnown.toArray())) return;
                     taughtKnown = now;
-                    render();
+                    renderSoon();
                 });
             }, "taught-keys").start();
         }
@@ -2450,7 +2467,7 @@ public class SettingsActivity extends Activity {
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed() || java.util.Objects.equals(now, homeKeyKnown)) return;
                     homeKeyKnown = now;
-                    render();
+                    renderSoon();
                 });
             }, "home-key").start();
         }
@@ -2738,7 +2755,7 @@ public class SettingsActivity extends Activity {
                 if (isFinishing() || isDestroyed()) return;
                 Boolean was = extrasHere;
                 extrasHere = here;
-                if (was == null || was != here) render();
+                if (was == null || was != here) renderSoon();
             });
         }, "extras-look").start();
     }

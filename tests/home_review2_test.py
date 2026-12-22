@@ -17,12 +17,14 @@ def body(s, head):
 
 # F1: the kept copy restores what the first draw reads
 cs = src(HOME / "ConfigSnapshot.java")
+values = body(cs, "String values() {")   # the signature, one word of every value (4.4: the cold-start picture asks it too)
 kept, kv = body(cs, "private static ConfigSnapshot kept(Context c) {"), body(cs, "private static void keepValues(Context c, ConfigSnapshot s) {")
 for field, key in [("favBar", "fav_bar"), ("pillsHidden", "pills_hidden"), ("homeLayout", "home_layout"), ("scenePacks", "scene_packs"), ("sceneStay", "scene_stay"),
                    ("sceneByTime", "scene_time"), ("sceneByWeather", "scene_weather"), ("homeBg", "home_bg"), ("homeClock", "home_clock"),
-                   ("appsStyle", "apps_style"), ("greetingName", "greeting_name"), ("cityChosen", "city_chosen")]:
+                   ("appsStyle", "apps_style"), ("greetingName", "greeting_name"), ("cityChosen", "city_chosen"),
+                   ("glassSize", "glass_size"), ("glassRows", "glass_rows"), ("appsAlign", "apps_align"), ("uiSmooth", "ui_smooth")]:
     check(f"F1: {field} is read back in kept(), written in keepValues and part of its signature",
-          f's.{field} =' in kept and f'"{key}"' in kept and f'"{key}"' in kv and f"s.{field}" in kv.split(".edit()")[0], field)
+          f's.{field} =' in kept and f'"{key}"' in kept and f'"{key}"' in kv and "String sig = s.values();" in kv and re.search(rf"\b{field}\b", values), field)
 
 # F2: the tasks list's late render keeps the focus in the text field while the person types
 ta = src(HOME / "TasksActivity.java")

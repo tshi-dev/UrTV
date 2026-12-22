@@ -22,9 +22,14 @@ final class GlobalSearch {
 
     /** the first of ACTIONS this TV opens, or null (then there is no button) */
     static Intent intent(PackageManager pm) {
+        String action = AskOnce.PACKAGES.get("search", android.os.SystemClock.elapsedRealtime(), () -> action(pm));   // 4.4 speed 7: not each minute
+        return action == null ? null : new Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    }
+
+    private static String action(PackageManager pm) {
         for (String a : ACTIONS) {
             Intent i = new Intent(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            try { if (pm.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY) != null) return i; } catch (RuntimeException ignored) { }
+            try { if (pm.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY) != null) return a; } catch (RuntimeException ignored) { }
         }
         return null;
     }

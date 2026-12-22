@@ -59,7 +59,8 @@ check("on the signal the home reads fresh (ConfigSnapshot.expire, not the 3-seco
       re.search(r"private void lookChangedNow\(\) \{.*?ConfigSnapshot\.expire\(\);.*clockReads\.execute\(.*ConfigSnapshot\.read\(app\).*runOnUiThread\(.*showLook\(got\)", main, re.S) is not None
       and "static void expire() { LAST.expire(); }" in snap)
 check("every look row of the settings writes through setLookPart (the layout, the background, the clock, the apps' way) and leaving the settings tells the home",
-      all(f'prefs.setLookPart("{f}"' in st for f in ("layout", "bg", "clock", "apps")) and re.search(r"protected void onPause\(\) \{\s*super\.onPause\(\);\s*prefs\.lookChanged\(\);", st))
+      all(f'prefs.setLookPart("{f}"' in st for f in ("layout", "bg", "clock", "apps")) and re.search(r"protected void onPause\(\) \{\s*super\.onPause\(\);\s*prefs\.lookChangedOnce\(\);", st)
+      and "void lookChangedOnce() { if (LOOK_TOLD.due(sp.getAll())) lookChanged(); }" in prefs)
 
 # ---- the home: whole, behind a still picture, one fade
 sl = body(main, "    private void showLook(final ConfigSnapshot cfg) {")

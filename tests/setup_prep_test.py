@@ -52,17 +52,36 @@ tweaks_case("(the Play Store's bucket and appops cannot be read: left alone)", f
 tweaks_case("(the TV refuses an animation value)", files=anim, REFUSE="window_animation_scale")
 tweaks_case("(a test build keeps its own bucket)", files=anim, REFUSE="standby_bucket", BUILD_TYPE="userdebug")
 p = tweaks_case("(an animation the TV does not say: never recorded as null, not changed)", files=anim, EMPTYREAD="transition_animation_scale")
-# our two apps compiled ahead of time (cmd package compile -m speed-profile, Android 7 and newer), journaled, undone with --reset
+# our two apps compiled ahead of time (cmd package compile -m speed with 1 GB free or more, else -m speed-profile; Android 7 and newer), journaled, undone with --reset
 OURS = ["sa.urtv.home", "sa.urtv.screensaver"]
 p = Pair(files=anim)
 p.shell("tweaks.sh", "apply"); p.java("tweaks-apply")
 j = p.file("java", "tweaks-journal.txt") or ""
-check("compile: apply compiles both our apps from their profile, the same commands from the script and the app, and journals each",
-      all(f"cmd package compile -m speed-profile -f {o}" in p.changes("sh") for o in OURS) and p.same()
-      and all(f"compiled_{o}=speed-profile" in j.splitlines() for o in OURS) and j == p.file("sh", "tweaks-journal.txt"), (p.diff(), j))
+check("compile: apply compiles both our apps whole, the same commands from the script and the app, and journals each",
+      all(p.changes("sh").count(f"cmd package compile -m speed -f {o}") == 1 for o in OURS) and p.same()
+      and all(f"compiled_{o}=speed" in j.splitlines() for o in OURS) and j == p.file("sh", "tweaks-journal.txt"), (p.diff(), j))
 p.shell("tweaks.sh", "restore"); p.java("tweaks-restore")
 check("compile: the undo puts both back to «as installed» (--reset), the same from the script and the app",
       all(f"cmd package compile --reset {o}" in p.changes("java") for o in OURS) and p.same(), p.diff())
+# 4.4 speed 10: the compiled code takes room: under 1 GB free (or when the TV does not say) only what the profile names, as before; the limit itself is enough
+for what, env, mode in (("under 1 GB free", {"DF_AVAIL": 1048575}, "speed-profile"), ("exactly 1 GB free", {"DF_AVAIL": 1048576}, "speed"), ("the TV does not say its room", {"DF_AVAIL": "x"}, "speed-profile")):
+    p = Pair(files=anim, **env)
+    p.shell("tweaks.sh", "apply"); p.java("tweaks-apply")
+    j = p.file("java", "tweaks-journal.txt") or ""
+    check(f"compile: {what}: -m {mode}, from the script and the app, and the journal says which",
+          all(p.changes("java").count(f"cmd package compile -m {mode} -f {o}") == 1 and f"compiled_{o}={mode}" in j.splitlines() for o in OURS) and p.same() and j == p.file("sh", "tweaks-journal.txt"), (p.diff(), j))
+    p.shell("tweaks.sh", "restore"); p.java("tweaks-restore")
+    check(f"compile: {what}: the same undo (--reset)", all(f"cmd package compile --reset {o}" in p.changes("java") for o in OURS) and p.same(), p.diff())
+_tw, _sh = (SETUP / "SetupTweaks.java").read_text(encoding="utf-8"), (ROOT / "optimize/tweaks.sh").read_text(encoding="utf-8")
+check("compile: the whole app may take over a minute, and a command silent for 60 s is cut off: a dot every 5 s while it runs, its own answer kept (wait), and never waited for over 90 s (the paired route ends a command at 120 s)",
+      "n=0; while kill -0 $p 2> /dev/null; do n=$((n+1)); [ $n -le 18 ] || { kill $p; echo Still; break; }; echo .; sleep 5; done; wait $p" in _tw and "n=0; while kill -0 \\$p 2> /dev/null; do n=\\$((n+1)); [ \\$n -le 18 ] || { kill \\$p; echo Still; break; }; echo .; sleep 5; done; wait \\$p" in _sh)
+p = Pair(files=anim, COMPILE_SLOW="yes")
+rc, out = p.shell("tweaks.sh", "apply"); res, jout = p.java("tweaks-apply")
+check("compile: a TV that takes longer: the waiting ends, said as such, and journaled so that the undo resets it", rc == 0 and res == "DONE" and "the TV finishes it by itself" in out and "يكمل تجهيز" in jout and p.same()
+      and all(f"compiled_{o}=speed" in (p.file("java", "tweaks-journal.txt") or "").splitlines() for o in OURS) and p.file("sh", "tweaks-journal.txt") == p.file("java", "tweaks-journal.txt"), (res, out, jout, p.diff()))
+p.shell("tweaks.sh", "restore"); p.java("tweaks-restore")
+check("compile: and it is reset by the undo", all(f"cmd package compile --reset {o}" in p.changes("java") for o in OURS) and p.same(), p.diff())
+check("compile: an add-on older than the home refuses the longer command: the one it knows is sent instead", "catch (IOException e) {" in _tw and "if (!whole) throw e;" in _tw and "r = tv.text(compileCmd(p, false));" in _tw)
 p = Pair(packages=[x for x in PKGS if x != "sa.urtv.screensaver"], files=anim)
 p.shell("tweaks.sh", "apply"); p.java("tweaks-apply")
 check("compile: an app that is not on the TV is not compiled nor journaled",

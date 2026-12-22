@@ -26,7 +26,7 @@ check("at the release: the click first (the row that saw the press), then the wa
       "super.dispatchKeyEvent(e)" in due and "render()" in due and due.index("super.dispatchKeyEvent(e)") < due.index("render()"))
 check("…never on a closing screen", "if (!isFinishing() && !isDestroyed()) render();" in due)
 check("the late answers that build the list are still there (what this guards against)",
-      "if (changed) render();" in s and "homeCleanSeen(); } }, 1500);" in s)
+      "if (changed) renderSoon();" in s and "homeCleanSeen(); } }, 1500);" in s)
 
 if not shutil.which("javac"):
     print("SKIP the rule on a JVM: no javac")

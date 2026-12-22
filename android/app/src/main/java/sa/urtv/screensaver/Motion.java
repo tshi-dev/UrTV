@@ -13,7 +13,8 @@ final class Motion {
 
     static final long MS = 200;
 
-    static Interpolator ease() { return new PathInterpolator(0.2f, 0.8f, 0.2f, 1f); }
+    private static final Interpolator EASE = new PathInterpolator(0.2f, 0.8f, 0.2f, 1f);   // one for every move (it keeps no state): it was made again at each focus, several times a key
+    static Interpolator ease() { return EASE; }
 
     static boolean lite(Context c) { Prefs p = new Prefs(c); return "on".equals(p.lite()) || ("auto".equals(p.lite()) && Prefs.lowRam(c)); }
 

@@ -22,7 +22,7 @@ final class CardFrost extends View {
     private final Paint photo = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), edge = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF box = new RectF();
-    private final int[] at = new int[2];
+    private final int[] at = new int[2], drawnAt = new int[2];   // drawnAt: where the last drawing stood in the window
     private float[][] cards = new float[0][];
     private Bitmap backdrop;
     private boolean flat;
@@ -84,6 +84,8 @@ final class CardFrost extends View {
         Bitmap b = GlassSource.backdropKnown();
         if (b == null && !reading) { reading = true; new Thread(() -> GlassSource.backdrop(c.getApplicationContext()), "card-frost").start(); }   // read once off the UI thread
         if (b != backdrop || flat != Ram.low(c)) backdrop(b, Ram.low(c));
+        getLocationInWindow(at);
+        if (at[0] != drawnAt[0] || at[1] != drawnAt[1]) invalidate();   // moved with no layout (a slide of its parent): the photo behind it is another piece
         w.evaluateJavascript("typeof cardRects==='function'?cardRects():''", v -> { cards(v); LayoutProbe.frost(CardFrost.this); });   // the probe says it once per home screen (LayoutProbe.reset)
         polls++;
         postDelayed(this, polls < 2 ? 400 : polls < 5 ? 1500 : 20_000);
@@ -118,6 +120,7 @@ final class CardFrost extends View {
 
     /** the cards' material: its fill and line (GlassStyle.material, CARDS) */
     void material(GlassStyle.Material m) {
+        if (fill.getColor() == m.fill && edge.getColor() == m.line) return;   // 4.4 speed 8: said again at each poll (every 20 s): drawn again only when it changed
         fill.setColor(m.fill);
         edge.setColor(m.line);
         invalidate();
@@ -173,6 +176,8 @@ final class CardFrost extends View {
     @Override protected void onDraw(Canvas c) {
         if (cards.length == 0) return;
         getLocationInWindow(at);
+        drawnAt[0] = at[0];
+        drawnAt[1] = at[1];
         int sw = getRootView().getWidth(), sh = getRootView().getHeight();
         boolean picture = backdrop != null && !flat && sw > 0 && sh > 0;
         if (picture) {
