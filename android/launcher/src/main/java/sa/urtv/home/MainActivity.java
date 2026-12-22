@@ -227,7 +227,7 @@ public class MainActivity extends Activity {
         @Override public void onReceive(Context c, Intent i) { updateSleepPill(); }
     };
     private final BroadcastReceiver packages = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { PhoneApps.invalidate(); if (!resumed) { appsStale = true; return; } buildApps(); }   // P2: while another app is in front the rows are built at the return, once; buildApps ends «تعديل المفضلة» and «تعديل التطبيقات» without saving: what they edit is stale
+        @Override public void onReceive(Context c, Intent i) { AskOnce.PACKAGES.forget(); PhoneApps.invalidate(); if (!resumed) { appsStale = true; return; } buildApps(); }   // P2: while another app is in front the rows are built at the return, once; buildApps ends «تعديل المفضلة» and «تعديل التطبيقات» without saving: what they edit is stale
     };
     /** the apps changed while the home was not in front: the rows are built again at the return (P2) */
     private boolean appsStale;
@@ -476,6 +476,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        AskOnce.PACKAGES.forget();   // 4.4 speed 7: apps may have changed while another was in front
         ConfigSnapshot.expire();   // 4.4 speed 6: a return asks the screensaver once, and really (a setting saved a second ago shows now); the clock, the cards and the side cards share that answer
         if (sceneHome != null) sceneHome.start();
         if (resumeAt == 0) resumeAt = SystemClock.elapsedRealtime();
