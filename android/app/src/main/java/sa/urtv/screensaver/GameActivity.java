@@ -1051,6 +1051,7 @@ public abstract class GameActivity extends Activity {
      * The points between rounds and at the end: the winner stands large beside the list, every player's row has their character (the simple look: their colour), what they just won and
      * their total. `who`: the character of each player; `btn` 0 or more: the three buttons of the end, that one with the focus.
      */
+    protected boolean calm;   // a game about the Quran: the characters stay calm, nobody jumps, nothing falls from above
     protected final void scores(String head, String sub, GameScore s, String[] names, int[] who, boolean withLast, int btn) {
         boolean full = scene.on(), end = btn >= 0; int[] order = s.ranked(); int n = order.length, best = s.nobody() ? -1 : order[0];
         root.addView(text(head, fitSize(head, 92, full ? 1150 : 1728, 130, 1), GameLook.WHITE, true), at(full ? 1180 : 1728, 134, 96, full ? 92 : 60));
@@ -1060,7 +1061,7 @@ public abstract class GameActivity extends Activity {
             int p = order[i], rank = s.rank(p); boolean first = rank == 1 && best >= 0; float y = top + i * step; int words = first ? GameLook.WORD : GameLook.WHITE;
             FrameLayout row = new FrameLayout(this); row.setLayoutDirection(Dir.layout()); row.setBackground(round(first ? GameLook.GOLD : GameLook.soft(GameLook.WORD, 0x66), Math.min(26, h * .3f)));
             TextView rk = centered(num(rank), size, words, true); row.addView(rk, new FrameLayout.LayoutParams(px(84), -1, Gravity.START));
-            android.graphics.Bitmap face = full ? scene.art().person(who[p], first ? GamePeople.WON : GamePeople.CALM, px(h * 1.1f)) : null;
+            android.graphics.Bitmap face = full ? scene.art().person(who[p], first && !calm ? GamePeople.WON : GamePeople.CALM, px(h * 1.1f)) : null;
             FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(px(h * 1.2f), px(full ? h : h * .5f), Gravity.START | Gravity.CENTER_VERTICAL); fp.setMarginStart(px(84));
             if (face != null) { android.widget.ImageView v = new android.widget.ImageView(this); v.setImageBitmap(face); v.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); row.addView(v, fp); }
             else if (!full) { View c = new View(this); c.setBackground(round(GameLook.SIDES[(phones != null && p < phones.room.count() ? phones.room.color(p) : p) % GameLook.SIDES.length], 12)); fp.width = px(h * .5f); fp.setMarginStart(px(96)); row.addView(c, fp); }
@@ -1073,11 +1074,11 @@ public abstract class GameActivity extends Activity {
         }
         if (full) {   // the winner, large; with nobody ahead everyone's place stays the list
             int show = best >= 0 ? best : order[0]; float mw = 500;
-            scene.man(who[show], best >= 0 ? GamePeople.WON : GamePeople.THINK, 120, 250, mw, best >= 0 ? GameScene.ACT : GameScene.BOB);
+            scene.man(who[show], calm ? GamePeople.CALM : best >= 0 ? GamePeople.WON : GamePeople.THINK, 120, 250, mw, calm ? GameScene.STILL : best >= 0 ? GameScene.ACT : GameScene.BOB);
             root.addView(plate(names[show], 60, best >= 0, 460), scene.box(460, 100, 140, 800));
         }
         if (end) { String[] l = endLabels(); float bw = full ? 366 : 560; for (int i = 0; i < l.length; i++) root.addView(pill(l[i], fitLine(l[i], 42, bw - 60), btn == i, i == 0), at(bw, 108, 96 + i * (bw + 16), 838)); }
-        if (end && confetti && !s.nobody()) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));
+        if (end && confetti && !calm && !s.nobody()) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));
     }
 
     /** a bar that empties with the time, red in its last five seconds with the tick sound */
