@@ -33,6 +33,10 @@ A switch beside the page's title: ▲ from the games reaches it, it is never the
 - With one remote: the team cards stand at the two sides, the one whose turn it is lit, the others dim. Someone alone stands beside the question.
 - On the phone: the question at the top, four big answers at the bottom where the thumb is. Green ground and a check for right, brick ground and a cross for wrong: never the colour alone.
 
+## «خمّن الكلمة» (`Word5Activity`)
+- The board at the start side, the keyboard at the end side, on the game's own green. In its place: leaf green; elsewhere in the word: saffron; not in it: dark. `cell(fill, focus, radius)` draws a square of a board or a keyboard.
+- With phones the faces of everyone who writes stand over the keyboard, and the one who has just written pops.
+
 ## A phone never gives its owner away
 What a phone shows in secret has one look for every player: the same colours, sizes, lines and buttons, whatever the word or the role. Every secret game follows it, and the page's test compares the outsider's open card with another player's.
 

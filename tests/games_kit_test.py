@@ -119,11 +119,11 @@ tsv = {l.split("\t")[0]: l.split("\t")[1] for l in (ROOT / "i18n/en/saver.tsv").
 check("every game's English name is at most 14 characters and its English line at most 60 (a tile is 344 design pixels wide inside)",
       all(len(tsv.get(g[1], g[1])) <= 14 and len(tsv.get(g[2], g[2])) <= 60 for g in re.findall(r'new Game\("([a-z0-9-]+)", "([^"]+)", "([^"]+)"', src("GameRegistry.java"))), [(g[1], tsv.get(g[1])) for g in re.findall(r'new Game\("([a-z0-9-]+)", "([^"]+)", "([^"]+)"', src("GameRegistry.java")) if len(tsv.get(g[1], g[1])) > 14])
 check("«إنهاء الجولة» ends the GAME in every game (the result screen), «خمّن الكلمة» shows the word first; a double OK on «أخفِ الكلمة» cannot count a word",
-      "game.finish(); next();" in od and "onEndRound() { screen = Screen.END; sel = 0; }" in w5 and "guardUntil = clock.now() + GUARD_MS;   // the second press" in (APP / "games/charades/CharadesGame.java").read_text(encoding="utf-8"))
+      "game.finish(); next();" in od and "onEndRound() { ended(); }" in w5 and "screen = Screen.END; sel = 0; more = null;" in w5 and "guardUntil = clock.now() + GUARD_MS;   // the second press" in (APP / "games/charades/CharadesGame.java").read_text(encoding="utf-8"))
 check("a key press redraws only what it changes: «خمّن الكلمة» repaints the keys and the typed row, «خلية الحروف» only the honeycomb (the whole screen was rebuilt per key: 46 % and 19 % janky frames)",
       "drawKey(was); drawKey(keys.key());" in w5 and "private void typedChanged()" in w5 and "hexBoard.invalidate(); return;" in lh)
 
-check("«خمّن الكلمة»: ة ى ء are spellings of ه ي ا, one letter for the rules: their keys take the colour of their letter, and the tile shows what was typed", "int c = game.key(letterOf(k));" in w5 and "game.typingShown()" in w5 and "game.guessShown(r)" in w5)
+check("«خمّن الكلمة»: ة ى ء are spellings of ه ي ا, one letter for the rules: their keys take the colour of their letter, and the tile shows what was typed", "game.key(letterOf(k));" in w5 and "game.typingShown()" in w5 and "game.guessShown(r)" in w5)
 
 # ---- names written by the people playing (4.3.3)
 _ga = (APP / "GameActivity.java").read_text(encoding="utf-8")

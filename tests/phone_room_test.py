@@ -45,7 +45,7 @@ check("the base opens a room only on the person's switch, closes it with the scr
 check("the games list: no phones filter and no extra: the tile says «ريموت», «جوالات» or «ريموت أو جوالات», and the choice is the game's first row",
       'PHONE_GAMES = {"quiz", "khanat", "missing-word", "letter-hive", "word5", "odd-one", "charades", "domino"' in reg and "filter" not in gl and 'putExtra("phones"' not in gl and "GameRegistry.way(g.id)" in gl)
 check("the phone page: no outside address, no innerHTML or eval, text built with text nodes; it talks only to /api/",
-      not __import__("re").search(r"https?://(?!www\.w3\.org)", page) and "innerHTML" not in page and "eval(" not in page and page.count("/api/") == 10 and "createTextNode" in page)
+      not __import__("re").search(r"https?://(?!www\.w3\.org)", page) and "innerHTML" not in page and "eval(" not in page and page.count("/api/") == 11 and "createTextNode" in page)
 check("the game-only server holds no game rules: it routes a PhoneRoom (the quiz's room and this one) and nothing else", "private final PhoneRoom room;" in src("QuizServer.java") and "implements PhoneRoom" in src("QuizRoom.java") and "implements PhoneRoom" in src("GamePhoneRoom.java"))
 check("docs/GAMES-PHONES.md says the switch is off by default and what is not in phase 1", "FIRST row" in (ROOT / "docs/GAMES-PHONES.md").read_text(encoding="utf-8") and "Not in phase 1" in (ROOT / "docs/GAMES-PHONES.md").read_text(encoding="utf-8"))
 mw = src("MissingWordActivity.java")
@@ -61,8 +61,9 @@ check("letter-hive: every phone has the buzzer while a question is open, the fir
 w5 = src("Word5Activity.java")
 check("word5: the switch is off unless the phones' view opened the game and is never kept; off, the room is closed and the game is the remote's",
       'getBooleanExtra("phones"' not in w5 and "modeChip(chips);" in w5 and "} else closePhones();   // the switch is off" in w5 and w5.index("modeChip(chips)") < w5.index("remembered(soundChip(chips))"))
-check("word5: everyone types the guess on their own phone, the first one in is entered by the game's own rules (unknown or short words cost no try), the TV keyboard stays",
-      "phones.room.firstReplied()" in w5 and "Word5Text.normalize(" in w5 and "game.enter()" in w5 and "GamePhoneRoom.TEXT" in w5 and "keys.move(" in w5)
+# the owner, 23 Dec 2026: together on one board, no turns (it was: the first phone that sent a whole guess)
+check("word5: one line for everyone: a tap on any phone goes through the same `press` as the remote's keyboard, every phone gets the line back, a new row is a new card, the TV keyboard stays",
+      "phones.room.take(i)) {" in w5 and "press(k, false)" in w5 and "press(keys.key(), true);" in w5 and "phones.room.more(i, x)" in w5 and "game.enter()" in w5 and "GamePhoneRoom.KEYS" in w5 and "keys.move(" in w5 and "firstReplied" not in w5)
 kh = src("KhanatActivity.java")
 check("khanat: the switch is off unless the phones' view opened the game and is never kept; off, the room is closed and the game is the remote's",
       'getBooleanExtra("phones"' not in kh and "modeChip(chips);" in kh and "closePhones();   // the switch is off" in kh and kh.index("modeChip(chips)") < kh.index("remembered(soundChip(chips))"))

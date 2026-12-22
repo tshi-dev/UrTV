@@ -80,7 +80,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 2. حرّكوا الإطار على لوحة الحروف بالأسهم و«اختيار» للكتابة. «حذف» يمسح حرفًا، «إدخال» يرسل التخمين. / Move over the letter keyboard with the arrows and OK to type; «حذف» deletes, «إدخال» sends.
 3. بعد كل تخمين: أخضر = الحرف في مكانه، أصفر = في الكلمة في مكان آخر، رمادي = ليس فيها. / After each guess: green = right place, yellow = in the word elsewhere, grey = not in it.
 4. كلمة غير معروفة تقول «ما نعرف هذي الكلمة» ولا تُحسب محاولة. / An unknown word says so and costs no try.
-**بالجوالات** يكتب كل جوال التخمين، والتلفزيون يعرض اللوحة؛ أول من يرسل تخمينه يُدخل. / Phones type the guess and the TV shows the board; the first to send is entered.
+**بالجوالات** لوحة وحدة للكل: كل الجوالات تكتب في نفس السطر، والتلفزيون يعرض كل حرف أول ما ينكتب. يكفي جوال واحد يكتب والباقين يشوفون التلفزيون. / One board for everyone: all the phones write in the same line and the TV shows each letter as it comes. One phone can also write while the rest look at the TV.
 **النقاط** لا نقاط. / No points.
 **النهاية** تفوزون إن عرفتم الكلمة، وتُعرض الكلمة بعد الفوز أو الخسارة. / You win if you find the word; the word is shown after a win or a loss.
 
