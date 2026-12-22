@@ -82,7 +82,11 @@ public final class RemoteProof {
         if (field(m, 41) == null) throw new IOException("not paired");
         s.close(); say("PAIRED");
 
-        final SSLSocket r = open(c, host, 6466); final InputStream rin = r.getInputStream(); final OutputStream rout = r.getOutputStream();
+        // the TV's service starts its key door again after a pairing: asked until it answers
+        SSLSocket first = null; long began = System.nanoTime();
+        for (int i = 0; first == null; i++) try { first = open(c, host, 6466); } catch (IOException e) { say("6466, try " + (i + 1) + ": " + e); if (i == 14) throw e; Thread.sleep(1500); }
+        say("6466 answered " + (System.nanoTime() - began) / 1000000 + " ms after the pairing");
+        final SSLSocket r = first; final InputStream rin = r.getInputStream(); final OutputStream rout = r.getOutputStream();
         final boolean[] on = { false };
         Thread t = new Thread(() -> {
             try { while (true) {

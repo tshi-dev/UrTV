@@ -21,7 +21,7 @@ print(next((s for s in w if re.fullmatch('[0-9A-Fa-f]{6}',s)), j if len(j)==6 el
 P
 ); echo "code read: ${code:-none}"
   [ -n "$code" ] && adb shell "echo $code > $T/code" || adb shell uiautomator dump /dev/tty | head -c 3000
-  for i in $(seq 25); do grep -qE 'REMOTE READY|no start|FAILED' $O/proof-$n.txt && break; sleep 1; done
+  for i in $(seq 60); do grep -qE 'REMOTE READY|no start|FAILED' $O/proof-$n.txt && break; sleep 1; done
   if grep -q 'REMOTE READY' $O/proof-$n.txt; then
     foc() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -oE '<node[^>]*focused="true"[^>]*>' | grep -oE 'bounds="[^"]*"' | tail -1; }
     win() { adb shell dumpsys window | grep -m1 mCurrentFocus; }
@@ -33,4 +33,4 @@ P
   fi
   adb shell "echo end >> $T/keys"; sleep 2; kill $pid 2>/dev/null; cat $O/proof-$n.txt
 done
-adb logcat -d | grep -iE 'remote.service|atvremote|polo|AtvRemote' | tail -150 > $O/logcat.txt; exit 0
+adb shell dumpsys package $P | grep -iE 'INJECT_EVENTS|uid='; adb logcat -d | grep -iE 'remote.service|atvremote|polo|AtvRemote' | tail -150 > $O/logcat.txt; exit 0
