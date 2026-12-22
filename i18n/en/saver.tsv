@@ -1503,12 +1503,6 @@
 في الليل: الذئاب يختارون من يخرج من القرية، والحارس يحمي واحدًا (ليس نفسه الليلتين متتاليتين)، والعرّاف يسأل عن واحد فيسمع «ذئب» أو «ليس ذئبًا».	At night the wolves choose who leaves, the guard protects one, the seer asks about one.
 في الصباح تُعلن النتيجة ويظهر دور من خرج، ثم تتكلمون 90 ثانية.	In the morning the result and the role of whoever left show, then 90 seconds of talk.
 ثم تصوّتون من جوالاتكم؛ التعادل لا يُخرج أحدًا.	Then vote on your phones; a tie sends nobody away.
-ارسم الكلمة بإصبعك، والباقون يخمّنونها.	Draw the word with a finger; the others guess it.
-أول تخمين صحيح 3، الثاني 2، الباقي 1؛ والرسّام يأخذ 1 عن كل تخمين صحيح.	First right guess 3, second 2, the rest 1; the drawer gets 1 for each right guess.
-كل لاعب يرسم مرة أو مرتين، وتنتهي الجولة أبكر إذا خمّن الجميع.	Each player draws once or twice; a round ends sooner when everyone is right.
-من 3 إلى 10 جوالات. جوال واحد يستلم كلمة ويرسمها (60 أو 90 أو 120 ثانية).	3 to 10 phones; one phone gets a word and draws it.
-يرى التلفزيون الخطوط وهي تُرسم.	The TV shows the strokes as they are drawn.
-الباقون يكتبون تخميناتهم في جوالاتهم (لا حروف ولا أرقام في الرسم).	The others type guesses on their phones (no letters or numbers in the drawing).
 أكمل الآية باختيار تمامها من أربعة.	Finish the verse by picking its end from four.
 احسب المسألة قبل الباقين.	Work out the sum before the others.
 فكّروا وحلّوا اللغز قبل الباقين.	Think and solve the puzzle before the others.
@@ -1990,3 +1984,12 @@ tvOS	tvOS
 بريموت واحد: الكابتن ياخذ الريموت والباقي يغطّون عيونهم، يشوف المفتاح ويحدد العدد ويخفيه.	One remote: the captain takes it while the rest cover their eyes, sees the key, picks the number and hides it.
 الكابتن يقول كلمة وحدة وكم كلمة تربط، والفريق يختار من اللوحة. «أنهينا» يوقف الدور.	The captain says one word and how many words it links, and the team picks from the board. We are done ends the turn.
 كلمتكم: كمّلوا. كلمة ما هي لأحد أو للفريق الثاني: يخلص دوركم.	Your word: go on. A word of nobody or of the other team: your turn ends.
+الرسم عند %s	%s is drawing
+%s للرسم: %s	%s, for the drawing: %s
+ارسموا الكلمة بالإصبع، والباقي يخمّنها.	Draw the word with a finger, and the others guess it.
+من 3 إلى 10 جوالات. الجوال هو القلم، والكلمة على جوال من يرسم وحده.	3 to 10 phones. The phone is the pen, and the word is only on the phone of whoever draws.
+أول تخمين صح 3، الثاني 2، والباقي 1. ومن يرسم له نقطة عن كل تخمين صح.	3 for the first right guess, 2 for the second, 1 for the rest. Whoever draws gets a point for each right guess.
+كل واحد يرسم مرة أو مرتين، ويفوز الأعلى.	Everyone draws once or twice, and the highest score wins.
+جوال واحد يستلم كلمة ويرسمها، والرسم يطلع على التلفزيون أول بأول.	One phone gets a word and draws it, and the drawing shows on the TV as it goes.
+الباقي يكتبون تخمينهم في جوالاتهم. بدون حروف ولا أرقام في الرسم.	The others type their guesses on their phones. No letters or numbers in the drawing.
+يخلص الدور إذا خمّن الكل أو خلص الوقت، وتقدرون تلعبون بدون وقت.	The turn ends when everyone has guessed or the time is over, and you can play without time.

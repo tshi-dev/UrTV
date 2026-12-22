@@ -167,14 +167,15 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النقاط** لا نقاط. / No points.
 **النهاية** تفوز القرية حين يخرج آخر ذئب، ويفوز الذئاب حين يصبحون بعدد الباقين. / The village wins when the last wolf is out; the wolves win when they are as many as the rest.
 
-## 16. ارسم وخمّن (Draw and Guess): phones only
-**الهدف** ارسم الكلمة بإصبعك، والباقون يخمّنونها. / Draw the word with a finger; the others guess it.
+## 16. ارسم وخمّن (Draw and Guess)
+**الهدف** ارسموا الكلمة بالإصبع، والباقي يخمّنها. / Draw the word with a finger, and the others guess it.
 **كيف تلعب**
-1. من 3 إلى 10 جوالات. جوال واحد يستلم كلمة ويرسمها (60 أو 90 أو 120 ثانية). / 3 to 10 phones; one phone gets a word and draws it.
-2. يرى التلفزيون الخطوط وهي تُرسم. / The TV shows the strokes as they are drawn.
-3. الباقون يكتبون تخميناتهم في جوالاتهم (لا حروف ولا أرقام في الرسم). / The others type guesses on their phones (no letters or numbers in the drawing).
-**النقاط** أول تخمين صحيح 3، الثاني 2، الباقي 1؛ والرسّام يأخذ 1 عن كل تخمين صحيح. / First right guess 3, second 2, the rest 1; the drawer gets 1 for each right guess.
-**النهاية** كل لاعب يرسم مرة أو مرتين، وتنتهي الجولة أبكر إذا خمّن الجميع. / Each player draws once or twice; a round ends sooner when everyone is right.
+1. من 3 إلى 10 جوالات. الجوال هو القلم، والكلمة على جوال من يرسم وحده. / 3 to 10 phones. The phone is the pen, and the word is only on the phone of whoever draws.
+2. جوال واحد يستلم كلمة ويرسمها، والرسم يطلع على التلفزيون أول بأول. / One phone gets a word and draws it, and the drawing shows on the TV as it goes.
+3. الباقي يكتبون تخمينهم في جوالاتهم. بدون حروف ولا أرقام في الرسم. / The others type their guesses on their phones. No letters or numbers in the drawing.
+4. يخلص الدور إذا خمّن الكل أو خلص الوقت، وتقدرون تلعبون بدون وقت. / The turn ends when everyone has guessed or the time is over, and you can play without time.
+**النقاط** أول تخمين صح 3، الثاني 2، والباقي 1. ومن يرسم له نقطة عن كل تخمين صح. / 3 for the first right guess, 2 for the second, 1 for the rest. Whoever draws gets a point for each right guess.
+**النهاية** كل واحد يرسم مرة أو مرتين، ويفوز الأعلى. / Everyone draws once or twice, and the highest score wins.
 
 ## 17. كمّل الآية (Finish the Verse)
 **الهدف** أكمل الآية باختيار تمامها من أربعة. / Complete the verse by picking its ending from four.

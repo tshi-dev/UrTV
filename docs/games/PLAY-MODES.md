@@ -26,7 +26,7 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | `emoji` | اقرأ الإيموجي | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the puzzle belongs to one side | 1 to 10 phones, four answers on each; one phone alone plays for its own best | — |
 | `link` | اربط الكلمات | نعم | نعم | نعم | the captain takes the remote while the others cover their eyes, sees the colour key alone, picks the number and hides it | the colour key is on the two captains' phones only | 4 to 10 people: two captains and at least one who guesses for each, so 4 is its real least. The switch keeps the board. |
 | `night` | ليل القرية | لا | نعم | نعم | — | the roles, and the seer's answer, on each phone; the night choices are made on the phones | No remote: every night step would need the room's eyes closed and the remote passed in silence. Not made safe for 4.4. |
-| `draw` | ارسم وخمّن | لا | نعم | نعم | — | the word is on the drawer's phone only; you draw with a finger | No remote: you cannot draw with a remote. |
+| `draw` | ارسم وخمّن | لا | نعم | نعم | — | the word is on the drawer's phone only; you draw with a finger | No remote: the phone is the pen, and a remote cannot draw. 3 people are enough. |
 | `quran-verse` | كمّل الآية | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the verse belongs to one side | 1 to 10 phones, four endings on each; one phone alone plays for its own best | — |
 | `maths` | سباق الحساب | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the sum belongs to one side, with four answers | 1 to 8 phones, each has a number pad; one phone alone plays for its own best | — |
 | `logic` | ألغاز المنطق | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the puzzle belongs to one side | 1 to 8 phones, four answers on each; one phone alone plays for its own best | — |
@@ -43,6 +43,7 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | «سباق الحساب»، «ألغاز المنطق»، «اقرأ الإيموجي»، «كمّل الآية»، «أقرب رقم» | 1 | three people in turns on the remote, or three phones |
 | «بدون كلام»، «على جبيني» | 2 | «كلكم سوا»: one acts (or guesses), the others guess (or describe) against the clock, in turns; the TV keeps their best result |
 | «واحد يكذب» | 3 | all three tell, and all three vote |
+| «ارسم وخمّن» | 3 | three phones: one draws, two guess |
 | «من كاتبها؟» | 3 | three phones: two guess, the third wrote it |
 
 The engine games (ids `e:…`, turned on by the release file) are played with phones only. They have no remote way, so their room has no «نلعب بالريموت».

@@ -37,7 +37,7 @@ Two to ten phones. A topic is shown («فواكه»); each phone bids a number f
 
 ## ارسم وخمّن (Draw & Guess)
 
-Three to ten phones. One phone draws a word (the charades bank) with a finger; the TV shows the strokes as they arrive; the others type guesses on their phones (spelling is forgiving; the English word counts too). The first right guess scores 3, the second 2, the rest 1; the drawer gets 1 for each right guess. Each player draws once or twice. 60, 90 or 120 seconds a round, sooner when everyone is right. Nothing repeats on this TV.
+3 to 10 phones, no remote way: the phone is the pen. One phone draws a word (the charades bank) with a finger; the TV shows the strokes as they arrive on a square paper, as on the phone; the others type guesses on their phones (spelling is forgiving; the English word counts too). The first right guess scores 3, the second 2, the rest 1; the drawer gets 1 for each right guess. Each player draws once or twice. 60, 90 or 120 seconds a round, or no time; sooner when everyone is right. A drawer whose phone leaves ends the round and has no more turns; a phone that left is not waited for. The drawing stays up with the word, then the points. Nothing repeats on this TV.
 
 The phone server grows its body limit for this one route only:
 - `POST /api/draw` takes up to 8 KB (every other route still 1 KB, anything bigger is refused with 413 before it is read).
