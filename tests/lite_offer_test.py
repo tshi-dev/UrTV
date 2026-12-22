@@ -38,7 +38,7 @@ check("the answer is kept before anything can fail, and written to the screensav
 check("the screensaver takes it, and says when its own question was answered; a choice in the row is an answer too",
       '"1".equals(extras.getString("lite_asked"))' in cp and '{"stocks", "markets", "lite"}' in cp and '"apps_align", "lite_asked"}' in cp and cs.count("LiteOfferStore.answered(c)") == 2)
 check("who already has it keeps it: decided once from the install and update times, the same in both apps, in a file no backup carries",
-      all(re.search(r'contains\("kept"\).*?i\.lastUpdateTime > i\.firstInstallTime.*?putBoolean\("kept", was\)', s, re.S) for s in (ram, pf)) and 'getSharedPreferences("ram"' in body(pf, "private static boolean liteKept(Context c) {"))
+      all(re.search(r'contains\("kept"\).*?' + how + r'.*?putBoolean\("kept", was\)', s, re.S) for s, how in ((ram, r"i\.lastUpdateTime > i\.firstInstallTime"), (pf, r"was = !FreshInstall\.is\(c\);"))) and 'getSharedPreferences("ram"' in body(pf, "private static boolean liteKept(Context c) {"))
 check("a weak TV that waits for a yes still gives its memory back early (Ram.memory)", "Ram.trimNow(Ram.memory(this), level)" in ma)
 hometsv = {l.split("\t")[0] for l in text(ROOT / "i18n/en/home.tsv").splitlines()}
 check("its five lines have their English", all(w in hometsv for w in re.findall(r'S\.n\("([^"]+)"\)', st)), [w for w in re.findall(r'S\.n\("([^"]+)"\)', st) if w not in hometsv])

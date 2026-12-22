@@ -703,11 +703,7 @@ final class Prefs {
     private static boolean liteKept(Context c) {
         android.content.SharedPreferences s = c.getSharedPreferences("ram", Context.MODE_PRIVATE);
         if (s.contains("kept")) return s.getBoolean("kept", false);
-        boolean was = false;
-        try {
-            android.content.pm.PackageInfo i = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
-            was = i.lastUpdateTime > i.firstInstallTime;
-        } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException ignored) { }
+        boolean was = !FreshInstall.is(c);
         s.edit().putBoolean("kept", was).apply();
         return was;
     }
