@@ -22,6 +22,9 @@ final class HomeTrust {
     final State state;
     private final Map<String, String> f;
 
+    /** the name of the last line (not a preference: the sleep timer has one of the same name) */
+    private static final String LAST = "end";
+
     private HomeTrust(State s, Map<String, String> f) { state = s; this.f = f; }
 
     static HomeTrust of(State s) { return new HomeTrust(s, new LinkedHashMap<>()); }
@@ -39,7 +42,7 @@ final class HomeTrust {
     /** the file's text; its last line says it is whole */
     String text() {
         StringBuilder b = new StringBuilder("state=").append(state).append('\n');
-        for (Map.Entry<String, String> e : f.entrySet()) if (!e.getKey().equals("state") && !e.getKey().equals("end")) b.append(e.getKey()).append('=').append(e.getValue()).append('\n');
+        for (Map.Entry<String, String> e : f.entrySet()) if (!e.getKey().equals("state") && !e.getKey().equals(LAST)) b.append(e.getKey()).append('=').append(e.getValue()).append('\n');
         return b.append("end=1\n").toString();
     }
 
@@ -50,7 +53,7 @@ final class HomeTrust {
         for (String l : text.split("\n")) { int eq = l.indexOf('='); if (eq > 0) m.put(l.substring(0, eq), l.substring(eq + 1)); }
         State s;
         try { s = State.valueOf(m.getOrDefault("state", "")); } catch (IllegalArgumentException e) { return of(State.SAFE); }
-        m.remove("state"); m.remove("end");
+        m.remove("state"); m.remove(LAST);
         return new HomeTrust(s, m);
     }
 
