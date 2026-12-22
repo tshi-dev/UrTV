@@ -115,6 +115,9 @@ final class HomeCard {
     private volatile boolean row;
     /** «كنبة» (not the football home): the big clock is in its fixed box whether a card is shown or not */
     private volatile boolean couch;
+    /** the layout was read at least once: until then couch() is not an answer (MainActivity.firstLook has the kept one) */
+    private volatile boolean layoutRead;
+    boolean layoutRead() { return layoutRead; }
     /** 4.4 beta 2 the full look «tvOS» (layout tvos): the row above the tvOS bar, its cards as glass (the page's html.tvos), each slot's CardFit decision */
     private volatile boolean tvos;
     boolean tvos() { return tvos && cards > 0; }
@@ -391,9 +394,10 @@ final class HomeCard {
         football = HomeCardChoice.football(layout, choice) && footballHost != null;   // 4.3.4: «بدون» turns the football home's widgets off too
         footballShown = football;   // «أرسل تقرير» says which layout the home had
         prayerTimes = football || HomeCardChoice.hasPrayerTimes(choice);
-        if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; tvos = false; return withGlass(HomePage.fresh(activity, HomeCardChoice.footballUrl(choice))); }
+        if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; layoutRead = true; tvos = false; return withGlass(HomePage.fresh(activity, HomeCardChoice.footballUrl(choice))); }
         row = "couch".equals(layout);
         couch = row;
+        layoutRead = true;
         tvos = "tvos".equals(layout);
         if (tvos) row = true;   // «tvOS»: a row too, above the tvOS bar (CardBox.tvosRow)
         cards = HomeCardChoice.count(choice);

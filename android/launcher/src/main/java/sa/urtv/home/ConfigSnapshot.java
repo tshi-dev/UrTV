@@ -187,6 +187,11 @@ final class ConfigSnapshot {
         s.homeClock = p.getString("home_clock", "plain");
         s.appsStyle = p.getString("apps_style", "frame");
         s.greetingName = p.getString("greeting_name", "");
+        // 4.4 speed 2: without them the first real answer looked like a change and the apps row was built again
+        s.glassSize = p.getString("glass_size", "100");
+        s.glassRows = p.getString("glass_rows", "1");
+        s.appsAlign = p.getString("apps_align", "center");
+        s.uiSmooth = "1".equals(p.getString("ui_smooth", "0"));
         s.cityChosen = !"0".equals(p.getString("city_chosen", "1"));
         GlassStyle.setTweaks(s.tweaks);
         return s;
@@ -216,7 +221,9 @@ final class ConfigSnapshot {
                     .putString("scene_packs", s.scenePacks).putString("scene_stay", s.sceneStay)
                     .putString("scene_time", s.sceneByTime ? "1" : "0").putString("scene_weather", s.sceneByWeather ? "1" : "0")
                     .putString("home_bg", s.homeBg).putString("home_clock", s.homeClock).putString("apps_style", s.appsStyle)
-                    .putString("greeting_name", s.greetingName).putString("city_chosen", s.cityChosen ? "1" : "0").apply();
+                    .putString("greeting_name", s.greetingName).putString("city_chosen", s.cityChosen ? "1" : "0")
+                    .putString("glass_size", s.glassSize).putString("glass_rows", s.glassRows).putString("apps_align", s.appsAlign)
+                    .putString("ui_smooth", s.uiSmooth ? "1" : "0").apply();
         } catch (RuntimeException ignored) { }
     }
 

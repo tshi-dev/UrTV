@@ -299,6 +299,7 @@ public class MainActivity extends Activity {
         }
         wantEdit = getIntent() != null && getIntent().getBooleanExtra(EXTRA_EDIT, false);   // the settings' «تعديل المفضلة»
         if (b == null) appsRequested(getIntent());   // the settings' «ترتيب كل التطبيقات» (not again after a restore)
+        firstLook();
         buildApps();
 
         IntentFilter pf = new IntentFilter();
@@ -1786,7 +1787,7 @@ public class MainActivity extends Activity {
 
     /** One small thread loads the apps' names, banners and glow colours, so the first frame (the clock, the pills, the wallpaper) never waits for them. */
     private final java.util.concurrent.ExecutorService loader = java.util.concurrent.Executors.newSingleThreadExecutor();
-    private int appsGen;   // each buildApps() is a new generation: an older load that finishes late is dropped
+    private volatile int appsGen;   // (read by the loader too) each buildApps() is a new generation: an older load that finishes late is dropped
     private boolean appsShown, entranceDue;
     static final int BATCH_ROWS = 2;   // grid rows added per pass of the UI thread
 
@@ -1809,18 +1810,37 @@ public class MainActivity extends Activity {
         if (loader.isShutdown()) return;
         loader.execute(() -> {
             if (FavBar.ICONS.equals(appsLook)) loadFaces(getPackageManager());   // 4.4 beta 4: couch-tv's faces, once, here on the loader
-            final List<App> all = loadApps(wanted);
+            final List<App> all = loadApps(wanted, gen);
+            if (all == null) return;   // a newer build was asked meanwhile: it is next on this thread
             runOnUiThread(() -> { if (gen == appsGen && !isDestroyed()) showApps(all, wanted, gen); });
         });
     }
 
-    /** Off the main thread: every launchable app with its label, art and colour (nothing here touches a view). */
-    private List<App> loadApps(String[] wanted) {
+    /**
+     * 4.4 speed 2: the apps' way, the light and the layout the first build is made for, from the answer in memory or the one kept on disk (never a query), before
+     * it is asked: the first updateClock then finds nothing changed and the row is built once, not again for the way, the glass bar's size, the light and «كنبة»'s gear.
+     */
+    private void firstLook() {
+        ConfigSnapshot k = ConfigSnapshot.known();
+        if (k == null) k = ConfigSnapshot.ui(this);
+        lookNow = k.look();
+        lightNow = GlassSource.light(this);   // what the home last showed; applyLook still paints everything (paletteLook is null) and builds again only if it was wrong
+        appsCouch = "couch".equals(k.homeLayout);
+        glassK = FavBar.glassK(k.glassSize);
+        glassRowsN = FavBar.glassRowsFit(getResources().getDisplayMetrics().heightPixels, glassK, FavBar.glassRows(k.glassRows));
+        appsZoom = FavBar.zoom(k.appsStyle);
+        appsLook = FavBar.look(k.appsStyle);
+        if (!FavBar.TILES.equals(appsLook)) applyAppsLook();
+    }
+
+    /** Off the main thread: every launchable app with its label, art and colour (nothing here touches a view); null when a newer build was asked meanwhile. */
+    private List<App> loadApps(String[] wanted, int gen) {
         PackageManager pm = getPackageManager();
         List<App> out = new ArrayList<>();
         Map<String, String> given = AppNames.given(this);   // names the owner's agent set (dock.sh name)
         ParentalPolicy.State family = Parental.state(this);   // «وضع الأطفال»: only the allowed apps, when it is on
         for (ResolveInfo ri : Dock.catalogue(this)) {
+            if (gen != appsGen) return null;   // its result would be dropped: the newer build starts now, not after this one
             ActivityInfo ai = ri.activityInfo;
             if (!ParentalPolicy.visible(family, ai.packageName)) continue;
             App app = appOf(ri, pm, given);   // its art only for an app that shows
@@ -5230,7 +5250,7 @@ public class MainActivity extends Activity {
         sceneTick(cfg);
         alignApps(cfg.appsAlign);   // 4.4 beta 2 «محاذاة التطبيقات»
         String wayNow = FavBar.look(cfg.appsStyle);
-        boolean couchNow = homeCard != null && homeCard.couch();
+        boolean couchNow = homeCard != null && (homeCard.layoutRead() ? homeCard.couch() : appsCouch);   // not read yet: as firstLook kept it
         boolean gearNew = couchNow != appsCouch;   // the layout turned «كنبة» (or left it): «الإعدادات» joins the row's end (or leaves it)
         appsCouch = couchNow;
         float kNow = FavBar.glassK(cfg.glassSize);
