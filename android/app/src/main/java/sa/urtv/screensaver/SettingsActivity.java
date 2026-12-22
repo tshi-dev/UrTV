@@ -4958,7 +4958,21 @@ public class SettingsActivity extends Activity {
         final View card = row(PrayerAdj.label(k, prefs.prayerAdj()[k]), "يسار +، يمين −، موافق للتصفير", R.drawable.ic_eye, null);
         final TextView name = (TextView) card.findViewWithTag("name");
         final Runnable show = new Runnable() { public void run() { name.setText(conv(PrayerAdj.label(k, prefs.prayerAdj()[k]))); } };
-        card.setOnClickListener(v -> { int[] a = prefs.prayerAdj(); a[k] = 0; prefs.setPrayerAdj(a); show.run(); });
+        final int[] tapped = {0};   // a finger or a mouse (Professor-uae's idea): a tap on the card's left or right half is that arrow; 0: the click is OK's
+        card.setOnTouchListener((v, ev) -> {
+            if (ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) tapped[0] = 0;
+            if (ev.getActionMasked() == android.view.MotionEvent.ACTION_UP)
+                tapped[0] = (ev.getX() < v.getWidth() / 2f ? android.view.KeyEvent.KEYCODE_DPAD_LEFT : android.view.KeyEvent.KEYCODE_DPAD_RIGHT) == Dir.forwardKey() ? 1 : -1;
+            return false;
+        });
+        card.setOnClickListener(v -> {
+            int[] a = prefs.prayerAdj();
+            a[k] = tapped[0] == 0 ? 0 : PrayerAdj.step(a[k], tapped[0]);
+            tapped[0] = 0;
+            prefs.setPrayerAdj(a);
+            show.run();
+        });
+        card.setOnLongClickListener(v -> { tapped[0] = 0; int[] a = prefs.prayerAdj(); a[k] = 0; prefs.setPrayerAdj(a); show.run(); return true; });   // by touch the way back to zero
         card.setOnKeyListener((v, code, ev) -> {
             int d = code == Dir.forwardKey() ? 1 : code == Dir.backKey() ? -1 : 0;
             if (d == 0) return false;

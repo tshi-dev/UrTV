@@ -176,6 +176,24 @@ public class DockActivity extends Activity {
     }
 
     /** A row card: badge (number or +) on the right (the left in English), then the icon and name; pkg null = a text button. */
+    /** ▲ or ▼ on the lifted card: a label for the remote; a tap on it (a finger, a mouse) moves the app one place (Professor-uae's idea). Never focusable: the keys stay the card's */
+    private View arrow(String mark, int by) {
+        TextView a = text(mark, 14, "Medium", INK);
+        a.setOnClickListener(v -> shift(by));
+        a.setFocusable(false);
+        if (list.isInTouchMode()) { a.setGravity(Gravity.CENTER); a.setMinWidth(dp(52)); a.setMinHeight(dp(44)); a.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18); }
+        return a;
+    }
+
+    /** the lifted app one place up (-1) or down (1); at an end nothing */
+    private void shift(int by) {
+        int to = moving + by;
+        if (moving < 0 || to < 0 || to >= row.size()) return;
+        Collections.swap(row, moving, to);
+        moving = to;
+        render(moving);
+    }
+
     private View card(String pkg, String badge, boolean lifted, View.OnClickListener click) {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.HORIZONTAL);
@@ -185,8 +203,7 @@ public class DockActivity extends Activity {
         c.setClickable(true);
         c.setId(View.generateViewId());
 
-        final TextView arrows = text(lifted ? "▲▼" : "", 14, "Medium", INK);
-        c.addView(arrows, new LinearLayout.LayoutParams(-2, -2));
+        if (lifted) { c.addView(arrow("▲", -1), new LinearLayout.LayoutParams(-2, -2)); c.addView(arrow("▼", 1), new LinearLayout.LayoutParams(-2, -2)); }
         c.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
         final TextView name = text(pkg == null ? badge : apps.get(pkg), 17, "Medium", TEXT);
         name.setSingleLine(true);
@@ -260,15 +277,9 @@ public class DockActivity extends Activity {
         if (moving < 0) return super.dispatchKeyEvent(e);
         if (!FavEdit.owns(k)) return super.dispatchKeyEvent(e);   // 4.3.4 QA-5: while moving, only the keys the move uses are ours; a remote's app, colour and media keys go on
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
-        if (k == KeyEvent.KEYCODE_DPAD_UP && moving > 0) {
-            Collections.swap(row, moving, moving - 1);
-            moving--;
-            render(moving);
-        } else if (k == KeyEvent.KEYCODE_DPAD_DOWN && moving < row.size() - 1) {
-            Collections.swap(row, moving, moving + 1);
-            moving++;
-            render(moving);
-        } else if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_BACK) {
+        if (k == KeyEvent.KEYCODE_DPAD_UP) shift(-1);
+        else if (k == KeyEvent.KEYCODE_DPAD_DOWN) shift(1);
+        else if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_BACK) {
             swallowUp = k;
             drop();
         }

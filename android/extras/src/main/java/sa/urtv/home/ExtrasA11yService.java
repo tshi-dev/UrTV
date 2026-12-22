@@ -1145,6 +1145,12 @@ public class ExtrasA11yService extends AccessibilityService {
         return s != null && Build.VERSION.SDK_INT >= 28 && s.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
     }
 
+    /** the TV's own power menu («إعادة التشغيل» is there on most TVs) */
+    static boolean powerMenu() {
+        ExtrasA11yService s = running;
+        return s != null && s.performGlobalAction(GLOBAL_ACTION_POWER_DIALOG);
+    }
+
     static boolean goHome() {
         ExtrasA11yService s = running;
         return s != null && s.performGlobalAction(GLOBAL_ACTION_HOME);

@@ -7,7 +7,7 @@ import android.net.Uri;
 import android.os.Bundle;
 
 /**
- * «إضافات تلفزيونك»: what the home asks of the add-on (ExtrasWords): status, type, press, sleep, go_home, watch, notice (the corner notice over another app). Calls only (no rows); the manifest
+ * «إضافات تلفزيونك»: what the home asks of the add-on (ExtrasWords): status, type, press, sleep, power_menu, go_home, watch, notice (the corner notice over another app). Calls only (no rows); the manifest
  * guards it with ExtrasWords.PERMISSION, a signature permission: only our home (our key) gets in. Each answer is one fixed word or flag.
  */
 public class ExtrasCallProvider extends ContentProvider {
@@ -41,6 +41,9 @@ public class ExtrasCallProvider extends ContentProvider {
                 break;
             case ExtrasWords.SLEEP:
                 out.putBoolean(ExtrasWords.RESULT, ExtrasA11yService.sleepNow());
+                break;
+            case ExtrasWords.POWER_MENU:   // «إعادة التشغيل» in «مركز التحكم»: the TV's own power menu
+                out.putBoolean(ExtrasWords.RESULT, ExtrasA11yService.powerMenu());
                 break;
             case ExtrasWords.GO_HOME:
                 out.putBoolean(ExtrasWords.RESULT, ExtrasA11yService.goHome());

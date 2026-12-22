@@ -1437,6 +1437,19 @@ public class MainActivity extends Activity {
         nowCard.setVisibility(View.GONE);
         nowCard.setOnClickListener(v -> NowPlaying.toggle(this));   // OK: pause or play
         nowCard.setOnLongClickListener(v -> { launchGuarded(ParentalPolicy.PILL_LISTEN, NowPlaying.player(this), "تلاوة وأذان"); return true; });   // a long OK: the player, behind the same lock as the «تلاوة وأذان» pill
+        final float[] nowDown = {0f};
+        nowCard.setOnTouchListener((v, ev) -> {   // a finger or a mouse has no ◀ ▶: a swipe does what they do on this card (Professor-uae's idea); a tap still pauses or plays
+            if (ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) nowDown[0] = ev.getX();
+            if (ev.getActionMasked() != android.view.MotionEvent.ACTION_UP) return false;
+            float dx = ev.getX() - nowDown[0];
+            if (Math.abs(dx) < dp(48)) return false;
+            NowPlaying.State s = NowPlaying.read(this);
+            if (!s.show || s.radio) return false;
+            v.cancelLongPress();
+            v.setPressed(false);
+            if ((dx > 0 ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT) == Dir.backKey()) NowPlaying.prev(this); else NowPlaying.next(this);
+            return true;   // a swipe, not a tap
+        });
         nowCard.setOnKeyListener((v, code, ev) -> {   // 4.4 #62: the menu key on the card: «شاشة سوداء», behind the same lock
             if (code != KeyEvent.KEYCODE_MENU) return false;
             if (ev.getAction() == KeyEvent.ACTION_UP) launchGuarded(ParentalPolicy.PILL_LISTEN, sa.urtv.home.tilawah.BlackScreenActivity.open(this), "تلاوة وأذان");
