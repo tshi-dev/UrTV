@@ -66,7 +66,10 @@ check("the ads' names", names == {"ad.takka.shown", "ad.takka.open", "ad.zadhm.s
 plays = sorted(p.stem for p in A.rglob("*.java") if "Counts.played(" in code(p))
 check("a game is counted in one place for all, and in «الأسرع», which has its own screen", plays == ["GameActivity", "QuizActivity"], plays)
 game = code(A / "GameActivity.java")
-check("once a round: when it begins, not at each drawing", "if (inPlay() != counted) { counted = !counted; if (counted) Counts.played(this, id()," in game)
+check("once a round: when it begins, not at each drawing", "if (gameOn() != counted) { counted = !counted; if (counted) Counts.played(this, countId()," in game)
+for n in ("SETUP", "LOBBY", "END"): check(f"«على جبيني»: the pause between two players is the same game ({n})", f"screen != Screen.{n}" in re.search(r"boolean gameOn\(\) \{(.*?)\}", code(A / "ForeheadActivity.java")).group(1))
+check("the remote ways are counted under their game", "return lastId();" in game and 'behind ? "forehead" : id()' in code(A / "CharadesActivity.java") and "return src;" in code(A / "CallAloudActivity.java"))
+check("the switch during a send: nothing goes out, nothing new is taken away", "turn++" in counts and "con.connect();\n            if (!still(mine)) return -1;" in counts and "if (mine != turn) return;" in counts)
 ids = [i for i in re.findall(r'new Game\("([^"]+)"', code(A / "GameRegistry.java")) if i != "packs"]
 check("every game's id is a name the bag takes", ids and all(re.fullmatch(r"[a-z][a-z0-9.-]{0,32}", i) for i in ids), ids)
 

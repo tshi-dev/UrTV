@@ -21,11 +21,17 @@ final class Counts {
     private static final String ON = "on", BAG = "bag", DAY = "day", TRY = "try", ZADHM_SHOWN = "zshown", ZADHM_OPEN = "zopen", ZADHM_NEW = "zfrom";
     private static final Object LOCK = new Object();
     private static final AtomicBoolean BUSY = new AtomicBoolean();
+    private static int turn;   // each touch of the switch: what was on its way before it neither goes out nor takes anything from the new sums
+    private static boolean still(int mine) { synchronized (LOCK) { return mine == turn; } }
 
     private static SharedPreferences sp(Context c) { return c.getApplicationContext().getSharedPreferences("counts", Context.MODE_PRIVATE); }
     static boolean on(Context c) { return sp(c).getBoolean(ON, true); }
     static void setOn(Context c, boolean on) {
-        synchronized (LOCK) { sp(c).edit().putBoolean(ON, on).remove(BAG).putBoolean(ZADHM_NEW, true).apply(); }   // what the home app counted meanwhile is not taken afterwards
+        synchronized (LOCK) { turn++; sp(c).edit().putBoolean(ON, on).remove(BAG).putBoolean(ZADHM_NEW, true).apply(); }   // what the home app counted while it was off is not taken afterwards
+        if (!on) return;
+        final Context app = c.getApplicationContext();
+        Thread t = new Thread(() -> zadhm(app, sp(app)), "counts");
+        t.setDaemon(true); t.start();
     }
     private static long today() { long now = System.currentTimeMillis(); return CountRule.day(now, java.util.TimeZone.getDefault().getOffset(now)); }
 
@@ -41,7 +47,7 @@ final class Counts {
         }
     }
     /** a game began; `phones`: how many phones are in it, 0 with the remote alone */
-    static void played(Context c, String game, int phones) { add(c, "play." + game, 1); add(c, "people." + game, phones); }
+    static void played(Context c, String game, int phones) { synchronized (LOCK) { add(c, "play." + game, 1); add(c, "people." + game, phones); } }
     /** where an ad's QR code leads: our service counts the scan and sends the phone on to the website; with the switch off, the website itself */
     static String link(Context c, String ad, String site) { return on(c) ? HOST + "/a/" + ad : site; }
 
@@ -58,15 +64,17 @@ final class Counts {
     private static void send(Context app) {
         SharedPreferences sp = sp(app);
         zadhm(app, sp);
-        Map<String, Integer> bag;
+        Map<String, Integer> bag; final int mine;
         synchronized (LOCK) {
             if (!on(app)) return;
+            mine = turn;
             sp.edit().putLong(TRY, System.currentTimeMillis()).apply();
             bag = CountRule.read(sp.getString(BAG, ""));
         }
-        int code = bag.isEmpty() ? 204 : post(CountRule.body(bag));
+        int code = bag.isEmpty() ? 204 : post(CountRule.body(bag), mine);
         if (code != 204 && code != 400 && code != 413) return;   // it stays, for the next try; a bag the service will never take does not
         synchronized (LOCK) {
+            if (mine != turn) return;
             Map<String, Integer> now = CountRule.read(sp.getString(BAG, ""));
             CountRule.take(now, bag);
             sp.edit().putString(BAG, CountRule.write(now)).putLong(DAY, today()).remove(TRY).apply();
@@ -87,7 +95,7 @@ final class Counts {
             }
         } catch (RuntimeException ignored) { }   // no home app, or an older one
     }
-    private static int post(String body) {
+    private static int post(String body, int mine) {
         HttpURLConnection con = null;
         try {
             con = (HttpURLConnection) new URL(HOST + "/c").openConnection();
@@ -98,6 +106,8 @@ final class Counts {
             con.setRequestMethod("POST"); con.setDoOutput(true); con.setFixedLengthStreamingMode(b.length);
             con.setRequestProperty("Content-Type", "application/json");
             con.setRequestProperty("User-Agent", "urtv/2 (Android TV)");   // not the TV's own: that one names its model
+            con.connect();
+            if (!still(mine)) return -1;
             try (java.io.OutputStream o = con.getOutputStream()) { o.write(b); }
             return con.getResponseCode();
         } catch (Exception e) {

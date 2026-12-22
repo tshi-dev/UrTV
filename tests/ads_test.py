@@ -143,8 +143,8 @@ for n, s in src.items(): check(f"no network, no website, no sound: {n}", not re.
 check("an ad's button is silent", "setSoundEffectsEnabled(false)" in kit)
 urls = {n: re.findall(r'"(https?://[^"]+)"', s) for n, s in src.items() if '"http' in s}
 check("the two addresses, for the QR codes only", urls == {"screensaver/TakkaActivity": ["https://takkagames.com"], "home/ZadhmActivity": ["https://zadhm.com"]} 
-      and 'QrCode.encode(Counts.link(this, "takka", URL))' in src["screensaver/TakkaActivity"] and src["screensaver/TakkaActivity"].count("URL") == 2
-      and "Ads.link(app, URL) : URL" in src["home/ZadhmActivity"] and "QrCode.encode(to)" in src["home/ZadhmActivity"] and src["home/ZadhmActivity"].count("URL") == 3, urls)
+      and 'code(Counts.link(this, "takka", URL));' in body(src["screensaver/TakkaActivity"], "void onResume()") and src["screensaver/TakkaActivity"].count("URL") == 2
+      and "Ads.link(app, URL) : URL" in src["home/ZadhmActivity"] and "if (mine == asked) code(to);" in src["home/ZadhmActivity"] and "        code(URL);" in src["home/ZadhmActivity"] and src["home/ZadhmActivity"].count("URL") == 4, urls)
 am, hm = read(AM / "AndroidManifest.xml"), read(HM / "AndroidManifest.xml")
 def act(m, n): return re.search(r"<activity(?:(?!/?>).)*?" + re.escape(f'"{n}"') + r".*?>", m, re.S).group(0)
 check("Takka's page is ours alone", 'android:exported="false"' in act(am, ".TakkaActivity"))

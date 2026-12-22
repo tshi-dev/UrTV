@@ -75,6 +75,9 @@ public abstract class GameActivity extends Activity {
     protected void onEndRound() { }
     /** true while a round is being played: HOME then leaves the pause card up for the return */
     protected boolean inPlay() { return false; }
+    /** a game is on, from its first screen to its result: also between two turns, where nothing has to be paused. It is counted once (Counts), under the name of the game in the list */
+    protected boolean gameOn() { return inPlay(); }
+    protected String countId() { return lastId(); }
 
     // ---------------------------------------------------------------- the activity
 
@@ -144,7 +147,7 @@ public abstract class GameActivity extends Activity {
     private boolean counted;   // this round is in the day's sums (Counts)
     protected final void redraw() {
         if (root == null) return;
-        if (inPlay() != counted) { counted = !counted; if (counted) Counts.played(this, id(), phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY ? phones.room.count() : 0); }
+        if (gameOn() != counted) { counted = !counted; if (counted) Counts.played(this, countId(), phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY ? phones.room.count() : 0); }
         scene.stop(); look(); onColour = false; hintsAt = 96;
         if (howtoOpen) { showHowTo(); return; }
         root.removeAllViews(); handCount = null;

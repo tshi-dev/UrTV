@@ -15,7 +15,15 @@ import sa.urtv.home.phone.QrCode;
  */
 public class ZadhmActivity extends Activity {
     static final String URL = "https://zadhm.com";
-    private AdKit.Box square;
+    private AdKit.Box square; private String shown = "";
+    /** the website's own code at once, ours when the screensaver app answers that the sums are on (docs/COUNTS.md) */
+    private void code(String to) {
+        if (to.equals(shown)) return;
+        shown = to; square.removeAllViews();
+        final QrCode q = QrCode.encode(to);
+        square.put(AdKit.qr(this, q.size, q::dark, 0xFF14261C), 0, 0, 396, 396);
+    }
+    private int asked;   // the newest question only: a slow answer from before the switch changes nothing
     private AdKit.Move move; private boolean played, front; private final Runnable begin = this::begin;
 
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
@@ -38,7 +46,8 @@ public class ZadhmActivity extends Activity {
         gold.setPivotX(Dir.rtl() ? page.px(220) : 0);
         final View about = page.word(R.drawable.ad_zadhm_about, 0xFF53665B, 112.7f, 644.7f, 530.4f, 148.9f), facts = page.word(R.drawable.ad_zadhm_facts, 0, 112, 871.6f, 349.4f, 81.6f);
         final AdKit.Box code = page.card(new AdKit.Card(s, 0xFFF7FAF8, 28, 2, line, 0, 0), 1290, 200, 500, 700);
-        square = code.card(new AdKit.Card(s, 0xFFFFFFFF, 18, 2, line, 0, 0), 52, 52, 396, 396);   // the code comes with the family's answer (onResume)
+        square = code.card(new AdKit.Card(s, 0xFFFFFFFF, 18, 2, line, 0, 0), 52, 52, 396, 396);
+        code(URL);
         code.word(R.drawable.ad_zadhm_scan, ink, 83.2f, 481.9f, 332.6f, 44);
         code.card(new AdKit.Card(s, green, 10, 0, 0, 0, 0), 52, 574, 396, 82).word(R.drawable.ad_zadhm_site, 0xFFFFFFFF, 101.8f, 21.5f, 192.4f, 25);
         page.card(new AdKit.Card(s, 0, 8, 2, green, 0, 0), 1675, 76, 72.6f, 36).word(R.drawable.ad_zadhm_tag, green, 15, 7.5f, 42.3f, 18.5f);
@@ -60,14 +69,14 @@ public class ZadhmActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         front = true;
-        final Context app = getApplicationContext();
+        final Context app = getApplicationContext(); final int mine = ++asked;
         Thread t = new Thread(() -> {
             final boolean may = Ads.zadhm(app);
             final String to = may ? Ads.link(app, URL) : URL;
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 if (!may) { finish(); return; }
-                if (square != null) { final QrCode q = QrCode.encode(to); square.put(AdKit.qr(this, q.size, q::dark, 0xFF14261C), 0, 0, 396, 396); square = null; }
+                if (mine == asked) code(to);
                 if (front && !played) { played = true; getWindow().getDecorView().post(begin); }
             });
         }, "ad-page");

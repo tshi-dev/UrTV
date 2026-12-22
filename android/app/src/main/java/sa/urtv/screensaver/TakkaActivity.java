@@ -14,6 +14,14 @@ import android.view.animation.PathInterpolator;
 public class TakkaActivity extends Activity {
     static final String URL = "https://takkagames.com";
     private static final Interpolator ASIDE = new PathInterpolator(.5f, 0f, .2f, 1f), THROW = new PathInterpolator(.15f, .7f, .4f, 1f);
+    private AdKit.Box square; private String shown = "";
+    /** the code, drawn again when «إحصائية الاستخدام» was switched meanwhile */
+    private void code(String to) {
+        if (to.equals(shown)) return;
+        shown = to; square.removeAllViews();
+        final QrCode q = QrCode.encode(to);
+        square.put(AdKit.qr(this, q.size, q::dark, TakkaLogo.INK), 0, 0, 500, 500);
+    }
     private AdKit.Move move; private boolean played, front; private final Runnable begin = this::begin;
 
     @Override protected void attachBaseContext(Context base) { super.attachBaseContext(S.wrap(base)); }
@@ -40,8 +48,7 @@ public class TakkaActivity extends Activity {
             names.card(new AdKit.Card(s, paper, 22, 5, ink, 7, mint), at[i][0], at[i][1], at[i][2], 79.4f).word(pictures[i], ink, at[i][3], at[i][4], at[i][5], at[i][6]);
         final View more = page.word(R.drawable.ad_takka_more, 0xFF1F6F5C, 116.2f, 861.1f, 244.1f, 51.3f);
         final AdKit.Box code = page.card(new AdKit.Card(s, ink, 44, 0, 0, 14, saffron), 1080, 150, 640, 800);
-        final QrCode q = QrCode.encode(Counts.link(this, "takka", URL));
-        code.card(new AdKit.Card(s, 0xFFFFFFFF, 28, 0, 0, 0, 0), 70, 70, 500, 500).put(AdKit.qr(this, q.size, q::dark, ink), 0, 0, 500, 500);
+        square = code.card(new AdKit.Card(s, 0xFFFFFFFF, 28, 0, 0, 0, 0), 70, 70, 500, 500);
         code.word(R.drawable.ad_takka_scan, paper, 109.2f, 604.4f, 421.6f, 53.8f);
         code.word(R.drawable.ad_takka_site, saffron, 145.4f, 702, 349.3f, 41.8f);
         tag(page, 1622, 68);
@@ -73,6 +80,7 @@ public class TakkaActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         front = true;
+        code(Counts.link(this, "takka", URL));
         AdGate.ask(this, a -> {
             if (!a.takka) { finish(); return; }
             if (front && !played) { played = true; getWindow().getDecorView().post(begin); }
