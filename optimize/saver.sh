@@ -107,8 +107,10 @@
 #   optimize/saver.sh formstyle boxes              «شكل آخر المباريات», a club's last five in the league's table: boxes-letters (default) dots boxes
 #   optimize/saver.sh cardsize l                   the cards' size: s m (default) l
 #   optimize/saver.sh cardcorner soft              the cards' corners: style (default, each card style's own) sharp soft round
-#   optimize/saver.sh start clean                  4.4 «ابدأ بـ»: how the TV starts: clean (نظيف), full (كامل), couch (كنبة), prayer (مصلّي), sport (رياضة),
-#                                                 kids (للصغار: then dock.sh pin set), simple (بسيط), or same (خلّه مثل ما هو: nothing changes, the welcome is
+#   optimize/saver.sh simple on|off|status          4.4 «الوضع البسيط»: a clock and the apps; off = the person's own home exactly as it was. What stays and how many apps:
+#   optimize/saver.sh simple extras prayer,weather,match,scenes|none      optimize/saver.sh simple apps 3|5|7
+#   optimize/saver.sh start full                   4.4 «ابدأ بـ»: how the TV starts: clean or simple (= simple on), full (كامل), couch (كنبة), prayer (مصلّي), sport (رياضة),
+#                                                 kids (للصغار: then dock.sh pin set), or same (خلّه مثل ما هو: nothing changes, the welcome is
 #                                                 not shown). A look and the parts; the city, the teams, the locks and each part's own settings are kept
 #   optimize/saver.sh part matches off            4.4 «أجزاء UrTV»: a part off disappears from the home, the screensaver, the settings and their search; on
 #                                                 brings it back as it was. prayer off silences the adhan too; saver off gives the TV its own screensaver
@@ -157,6 +159,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PY:-optimize/venv/bin/python}"
+simple() {   # $1 extras; «الوضع البسيط» lives in the home app
+  local out
+  out=$("$PY" -I optimize/tv.py "am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.SIMPLE $1" | tr -d '\r' | sed -n 's/.*data="\(.*\)".*/\1/p') || out=""
+  [ -n "$out" ] || { echo "!! saver.sh: no answer from the TV's home app (it is not installed, or older than 4.4)" >&2; return 1; }
+  echo "$out"
+  [[ "$out" != error:* ]]
+}
 send() {   # $1 action, $2 extras; prints the receiver's answer (the "data" of am broadcast); exit 1 on "error:" or when there is no answer
   local raw out
   raw=$("$PY" -I optimize/tv.py "am broadcast -n sa.urtv.screensaver/.SaverReceiver -a sa.urtv.screensaver.$1 ${2:-}" | tr -d '\r') || raw=""
@@ -384,7 +393,19 @@ case "${1:-}" in
   cardsize)set1 cardsize "${2:?usage: optimize/saver.sh cardsize s|m|l}" ;;
   cardcorner)set1 cardcorner "${2:?usage: optimize/saver.sh cardcorner style|sharp|soft|round}" ;;
   sidecards)set1 sidecards "${2:?usage: optimize/saver.sh sidecards off|a|b}" ;;
-  start)    set1 start "${2:?usage: optimize/saver.sh start clean|full|couch|prayer|sport|kids|simple|same}" ;;
+  start)    case "${2:-}" in
+              clean|simple) [ $# -eq 2 ] || { echo "usage: optimize/saver.sh start clean|full|couch|prayer|sport|kids|simple|same"; exit 1; }
+                            simple "--es mode on" || exit 1; set1 start same > /dev/null ;;   # «الوضع البسيط» is the home's; and the first screen is not shown again
+              *) set1 start "${2:?usage: optimize/saver.sh start clean|full|couch|prayer|sport|kids|simple|same}" ;;
+            esac ;;
+  simple)   # 4.4 «الوضع البسيط»: the home's switch (DockReceiver checks every word before it writes)
+    case "${2:-}:$#" in
+      on:2|off:2|status:2) simple "--es mode $2" ;;
+      apps:3) case "$3" in 3|5|7) simple "--es mode status --es apps $3" ;; *) echo "usage: optimize/saver.sh simple apps 3|5|7"; exit 1 ;; esac ;;
+      extras:3) [[ "$3" =~ ^[a-z,]+$ ]] || { echo "usage: optimize/saver.sh simple extras prayer,weather,match,scenes|none"; exit 1; }
+                simple "--es mode status --es extras $3" ;;
+      *) echo "usage: optimize/saver.sh simple on|off|status | extras prayer,weather,match,scenes|none | apps 3|5|7"; exit 1 ;;
+    esac ;;
   part)     set1 part "${2:?usage: optimize/saver.sh part prayer|tilawah|matches|markets|weather|cards|saver|games|tasks|duas off|on}:${3:?usage: optimize/saver.sh part ID off|on}" ;;
   design)   set1 design "${2:?usage: optimize/saver.sh design info|clean|big|frame|dayline}" ;;
   bar)      set1 bar "${2:?usage: optimize/saver.sh bar none|prayers|slot|weather}" ;;

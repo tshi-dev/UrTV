@@ -138,9 +138,8 @@ public class MainActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable rotateWallpaper = this::nextWallpaper;
     static final long WALLPAPER_INTERVAL_MS = 10 * 60 * 1000;
-    private LinearLayout prayerCard;   // «UrTV النظيف»: today's five in one strip, built on first use
     private boolean dateLines;   // the two dates on two lines (English with a large font)
-    private TextView greeting, weatherLine, clock, ampm, date, zoneLine, title, appsLabel, prayerLine;   // prayerLine: «UrTV النظيف»'s next-prayer line under the date
+    private TextView greeting, weatherLine, clock, ampm, date, zoneLine, title, appsLabel;
     private String langBuilt;   // S.lang() when this screen was built
     // «المظهر» (Look): the parts a light look recolours; built in the dark look's colours, so dark is exactly as it was
     private View scrim;
@@ -325,6 +324,7 @@ public class MainActivity extends Activity {
         pf.addAction(Intent.ACTION_PACKAGE_CHANGED);
         pf.addDataScheme("package");
         registerReceiver(packages, pf);
+        CleanMode.listen(this, simpleChanged, true);
         InternalReceivers.register(this, dockChanged, new IntentFilter(Dock.CHANGED));
         InternalReceivers.register(this, debugChanged, new IntentFilter(DebugFlags.CHANGED));
         InternalReceivers.register(this, cardsChanged, new IntentFilter(HomeCard.CHANGED));
@@ -539,7 +539,7 @@ public class MainActivity extends Activity {
         updateNowPlaying();
         homeCard.refresh();
         refreshSideCards();
-        applyClean();   // «UrTV النظيف» changed while another screen was in front (after the card refresh: applyClean may hide the card)
+        applyClean();   // «الوضع البسيط» changed while another screen was in front (after the card refresh: applyClean may hide the card)
         if (reminder != null) reminder.refresh(true);   // a card that came due while another app was in front; the alarm follows the tasks (both off the UI thread: QA-3)
         readAnimationScale();
         loadTvRows();   // what one watched since: «كمّل المشاهدة» moves on
@@ -632,7 +632,7 @@ public class MainActivity extends Activity {
     private boolean snapSettled() {
         boolean back = stage() != null && (scenesOn || !ownSettled()) ? ownSettled() : scenesOn && sceneHome != null ? sceneHome.settled() : wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f;   // the fade is over
         return WallFirstFrame.snapshotSettled(homeLook != null && homeLook.busy() || snapGoing != null && snapGoing.getParent() != null, back, homeCard.settled(), sideCards == null || sideCards.settled(),
-                appsSettled() && prayerDrawn == prayerAsked, ownSettings().equals(drawnWith));
+                appsSettled() && simpleDrawn == simpleAsked, ownSettings().equals(drawnWith));
     }
     private View snapGoing;   // it fades out: still over the live views while it has a parent
     private View snapOverlay;   // the picture or skeleton in front while the live views load
@@ -851,7 +851,7 @@ public class MainActivity extends Activity {
         int[] u = null, at = new int[2];
         for (int i = 0; i < col.getChildCount(); i++) {
             View v = col.getChildAt(i);
-            if (v.getVisibility() != View.VISIBLE || v.getWidth() == 0 || v == date || v == zoneLine || v == prayerLine || v == clock.getParent()) continue;
+            if (v.getVisibility() != View.VISIBLE || v.getWidth() == 0 || v == date || v == zoneLine || v == clock.getParent()) continue;
             v.getLocationInWindow(at);
             if (at[1] >= bottom || at[1] + v.getHeight() <= top) continue;
             if (u == null) u = new int[] {at[0], at[1], at[0] + v.getWidth(), at[1] + v.getHeight()};
@@ -874,7 +874,7 @@ public class MainActivity extends Activity {
             int[] box = couch != null ? couch.stage.digits() : ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl());
             if (homeCard != null && (homeCard.inRow() || homeCard.couch())) LayoutProbe.block("digits", box[0], box[1], box[2], box[3]);
             int l = Integer.MAX_VALUE, t = Integer.MAX_VALUE, r = Integer.MIN_VALUE, b = Integer.MIN_VALUE;
-            for (View v : new View[] {date, zoneLine, prayerLine}) {
+            for (View v : new View[] {date, zoneLine}) {
                 if (v == null || !v.isShown() || v.getWidth() == 0) continue;
                 android.graphics.Rect d = LayoutProbe.drawn(v);
                 l = Math.min(l, d.left); t = Math.min(t, d.top); r = Math.max(r, d.right); b = Math.max(b, d.bottom);
@@ -915,7 +915,7 @@ public class MainActivity extends Activity {
 
     /** 4.4 beta 4 SideCards: the screensaver's settings read on the loader, the column placed (or taken away) on the UI thread */
     private void refreshSideCards() {
-        if (cleanShown) { if (sideCards != null) sideCards.drop(); return; }   // review F122: «UrTV النظيف» is bare: no side cards
+        if (cleanShown) { if (sideCards != null) sideCards.drop(); return; }   // review F122: «الوضع البسيط» is bare: no side cards
         if (stage() != null) { if (sideCards != null) sideCards.drop(); return; }   // LAYOUT.md §10: «كنبة» has one row of cards, no side column
         if (sideCards == null) sideCards = new SideCards(this, (android.view.ViewGroup) findViewById(android.R.id.content), () -> homeCard == null ? -1 : homeCard.stripTop(), () -> scroll == null ? 0 : scroll.getScrollY(), this::pillBarBottom, this::dockTopInWindow);
         final SideCards side = sideCards;
@@ -923,7 +923,7 @@ public class MainActivity extends Activity {
         final int asked = side.ask();
         loader.execute(() -> {
             final String u = side.read();
-            runOnUiThread(() -> { if (stage() != null || cleanShown) side.drop();   // «كنبة» or «النظيف» came while the settings were read: a late answer never puts the column over them
+            runOnUiThread(() -> { if (stage() != null || cleanShown) side.drop();   // «كنبة» or «الوضع البسيط» came while the settings were read: a late answer never puts the column over them
                 else if (!isFinishing() && !isDestroyed() && resumed) side.show(u == null || homeCard == null ? u : homeCard.glassed(u)); side.answered(asked); if (homeCard != null) homeCard.fit(); });   // the strip beside the column or across (HomeGrid.strip)   // never after onPause (it resumes the page's timers)
         });
     }
@@ -933,6 +933,7 @@ public class MainActivity extends Activity {
         if (safeRedirect) { super.onDestroy(); return; }   // nothing of the screen was made (CrashLoop)
         if (sideCards != null) sideCards.drop();
         unregisterReceiver(packages);
+        CleanMode.listen(this, simpleChanged, false);
         KeyTrace.release();
         unregisterReceiver(dockChanged);
         try { unregisterReceiver(debugChanged); } catch (IllegalArgumentException ignored) { }
@@ -1133,7 +1134,7 @@ public class MainActivity extends Activity {
                 launchGuarded(ParentalPolicy.CARD_TASKS, new Intent(MainActivity.this, TasksActivity.class).putExtra(TasksActivity.EXTRA_MIC, true), S.t("المهام"));
             }
             @Override public void markets() {   // OK on the stocks card: «الأسواق» («محفظتي» there has its own lock)
-                if (!cleanShown) launch(new Intent(MainActivity.this, MarketsActivity.class));   // «UrTV النظيف»: no way into the markets page
+                if (!cleanShown) launch(new Intent(MainActivity.this, MarketsActivity.class));   // «الوضع البسيط»: no way into the markets page
             }
             @Override public void turned() { wireFocus(); }   // «كنبة»: another card has its turn: the arrows lead to the cards that show
             @Override public void lost() { if (isDestroyed()) return; View to = dockCards.isEmpty() ? upPill() : dockCards.get(0); if (to != null) to.requestFocus(); }   // «tvOS»: the card that had the focus is gone
@@ -1155,7 +1156,7 @@ public class MainActivity extends Activity {
                 lowerTray(FootballFocus.MT.equals(which));   // the games open into a row: the tray makes room, the other widgets need none
             }
             @Override public void open(String which, String eventId) {
-                if (cleanShown && FootballFocus.MT.equals(which)) return;   // «UrTV النظيف»: no way into the games page
+                if (cleanShown && FootballFocus.MT.equals(which)) return;   // «الوضع البسيط»: no way into the games page
                 if (FootballFocus.MT.equals(which)) {
                     Intent games = new Intent(MainActivity.this, MatchesActivity.class).putExtra(MatchesActivity.EXTRA_EVENT, eventId);
                     guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("المباريات"), () -> launch(games));   // our own page: no app of the lists
@@ -1365,13 +1366,9 @@ public class MainActivity extends Activity {
         zoneLine.setSingleLine(true);
         zoneLine.setVisibility(View.GONE);
         left.addView(zoneLine, sideLlp(-2, -2, dp(4), dp(1), 0, 0));
-        prayerLine = text(14, "regular", 0xFFC6BBA4);   // «UrTV النظيف»: the next prayer, one line under the date (only while the mask is on and the tick is kept)
-        prayerLine.setSingleLine(true);
-        prayerLine.setVisibility(View.GONE);
-        left.addView(prayerLine, sideLlp(-2, -2, dp(4), dp(2), 0, 0));
-        for (TextView t : new TextView[]{greeting, weatherLine, clock, ampm, date, zoneLine, prayerLine}) t.setShadowLayer(dp(3), 0, dp(1), 0x80000000);
+        for (TextView t : new TextView[]{greeting, weatherLine, clock, ampm, date, zoneLine}) t.setShadowLayer(dp(3), 0, dp(1), 0x80000000);
         left.setGravity(Dir.start());
-        for (TextView t : new TextView[]{greeting, weatherLine, date, zoneLine, prayerLine}) t.setGravity(Dir.start());
+        for (TextView t : new TextView[]{greeting, weatherLine, date, zoneLine}) t.setGravity(Dir.start());
         header.addView(left, new FrameLayout.LayoutParams(-2, -2, Dir.start() | Gravity.TOP));
         clockBlock = left;
 
@@ -1392,7 +1389,7 @@ public class MainActivity extends Activity {
         control = new ControlCenter(this, controlHost());
         centerPill = pill(ControlText.NAME, R.drawable.ic_center);
         centerPill.setOnClickListener(v -> {
-            if (cleanShown) openOurSettings(false);   // «UrTV النظيف»: the one button that stays is the settings
+            if (cleanShown) openOurSettings(false);   // «الوضع البسيط»: the one button that stays is the settings
             else guarded(ParentalPolicy.PILL_CENTER, null, ControlText.NAME, () -> control.open(v));
         });
         // 4.4 beta 3: kids mode shows its way out where the control centre was: «الرقابة الأبوية» (it asks the PIN when one is set)
@@ -1827,7 +1824,7 @@ public class MainActivity extends Activity {
     /** Shows or hides the «يُتلى الآن» card by what «تلاوة» is doing: a surah or a station (playing or paused), else nothing. */
     private void updateNowPlaying() {
         if (nowCard == null) return;
-        if (cleanShown) { nowCard.setVisibility(View.GONE); return; }   // «UrTV النظيف»
+        if (cleanShown) { nowCard.setVisibility(View.GONE); return; }   // «الوضع البسيط»
         if (ConfigSnapshot.ui(this).partOff("tilawah")) { nowCard.setVisibility(View.GONE); return; }   // 4.4 «أجزاء UrTV»: تلاوة وأذان off
         NowPlaying.State s = NowPlaying.read(this);
         long now = System.currentTimeMillis();
@@ -1894,6 +1891,10 @@ public class MainActivity extends Activity {
     private void firstLook() {
         ConfigSnapshot k = ConfigSnapshot.known();
         if (k == null) k = ConfigSnapshot.ui(this);
+        k = simple(k);
+        cleanShown = k.simple;   // the row is built once, for this home, and the cards' page is never made
+        simpleApps = k.simple ? CleanMode.apps(this) : 0;
+        if (cleanShown && homeCard != null) homeCard.hide(true);
         lookNow = k.look();
         lightNow = GlassSource.light(this);   // what the home last showed; applyLook still paints everything (paletteLook is null) and builds again only if it was wrong
         appsCouch = "couch".equals(k.homeLayout);
@@ -2187,6 +2188,12 @@ public class MainActivity extends Activity {
             for (App x : rest) other.add(x.pkg);
             for (String p : AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), tv != null ? TvosPlan.TILES : MIN_DOCK))) for (App x : new ArrayList<>(rest)) if (x.pkg.equals(p)) { rest.remove(x); dock.add(x); }   // AppsEdit.topUp: by package, not by label
         }
+        dockAll = new ArrayList<>();
+        for (App d : dock) dockAll.add(d.pkg);
+        if (simpleApps > 0 && dock.size() > simpleApps) {   // «الوضع البسيط»: the first of them; the others stay favourites and are in «كل التطبيقات»
+            rest.addAll(dock.subList(simpleApps, dock.size()));
+            dock = new ArrayList<>(dock.subList(0, simpleApps));
+        }
         rest = inSavedOrder(rest);   // «تعديل التطبيقات»: the owner's order, new apps at the end; nothing saved, by name as always
 
         dockRow.removeAllViews();
@@ -2203,7 +2210,7 @@ public class MainActivity extends Activity {
         applyTrayHeight();
         appsLabel.setVisibility(rest.isEmpty() || tv != null ? View.GONE : View.VISIBLE);
         wireFocus();
-        if (IconsNote.due(Dock.prefs(this).getBoolean(IconsNote.KEY, false), resumed && !isFinishing(), homeGrid(), rest.size())) {   // report 847: once, where the other apps went
+        if (simpleApps == 0 && IconsNote.due(Dock.prefs(this).getBoolean(IconsNote.KEY, false), resumed && !isFinishing(), homeGrid(), rest.size())) {   // report 847: once, where the other apps went
             Dock.prefs(this).edit().putBoolean(IconsNote.KEY, true).apply();
             Toast.makeText(this, S.t("باقي تطبيقاتك في «كل التطبيقات» آخر الصف"), Toast.LENGTH_LONG).show();
         }
@@ -2760,7 +2767,7 @@ public class MainActivity extends Activity {
 
     /** The rows' words first (quick), shown; then their pictures as they come, within TV_PICTURES_MS. */
     private void loadTvRows() {
-        if (tvRowsBox == null || cleanShown) return;   // «UrTV النظيف»: no extra rows
+        if (tvRowsBox == null || cleanShown) return;   // «الوضع البسيط»: no extra rows
         final int gen = ++tvRowsGen;
         if (tvLoader.isShutdown()) return;
         tvLoader.execute(() -> {
@@ -2955,7 +2962,7 @@ public class MainActivity extends Activity {
     static final String KIND_TAG = "kind-row";
     private boolean kindToldOnce;   // the «not from the tray» log line, once per screen
 
-    /** the setting («صفوف تحت المفضلة», the screensaver's fragment says rows=0 when off), never in «UrTV النظيف» or an edit mode */
+    /** the setting («صفوف تحت المفضلة», the screensaver's fragment says rows=0 when off), never in «الوضع البسيط» or an edit mode */
     private boolean kindRowsWanted() {
         if (kindRowsBox == null || cleanShown || edit != null || appsEdit != null) return false;
         ConfigSnapshot s = ConfigSnapshot.known();   // never a query: this is the key's own thread
@@ -3691,7 +3698,7 @@ public class MainActivity extends Activity {
     /** as the home comes to the front: show or hide the bar; {@code takeFocus} puts the focus on it the first time it appears (after the home has laid out and put its own focus), so OK is all it takes */
     private void updateHomeNudge(boolean takeFocus) {
         if (nudge == null) return;
-        if (cleanShown) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // «UrTV النظيف»: no notices
+        if (cleanShown) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // «الوضع البسيط»: no notices
         android.content.SharedPreferences np = getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
         long nowMs = System.currentTimeMillis();
         boolean kids = Parental.state(this).kids;
@@ -3853,8 +3860,9 @@ public class MainActivity extends Activity {
         shineByCard.put(card, shine);
     }
 
-    /** The favourites as the row shows them now, by package. */
+    /** The favourites, by package: as the row shows them now. */
     private List<String> dockPackages() {
+        if (simpleApps > 0) return new ArrayList<>(dockAll);   // «الوضع البسيط» shows a few: what is saved from here never loses the others
         List<String> out = new ArrayList<>();
         for (View c : dockCards) out.add(((App) c.getTag()).pkg);
         return out;
@@ -3862,7 +3870,7 @@ public class MainActivity extends Activity {
 
     /** «تعديل المفضلة» from the long-press menu (on the app that was pressed) or from the settings (pkg null). The family lock asks first. */
     private void beginEdit(String pkg) {
-        if (kidsNoEdit()) return;
+        if (kidsNoEdit() || simpleNoEdit()) return;
         guarded(ParentalPolicy.MENU_ARRANGE, null, S.t("تعديل المفضلة"), () -> startEdit(pkg));
     }
 
@@ -3873,6 +3881,13 @@ public class MainActivity extends Activity {
     private boolean kidsNoEdit() {
         if (AppsEdit.allowed(Parental.state(this).kids)) return false;
         Toast.makeText(this, S.t("ما فيه تعديل في وضع الأطفال"), Toast.LENGTH_SHORT).show();
+        return true;
+    }
+
+    /** «الوضع البسيط» shows a few of the apps: an order is made on the whole row, not on them */
+    private boolean simpleNoEdit() {
+        if (simpleApps == 0) return false;
+        Toast.makeText(this, S.t("أطفئ الوضع البسيط أول، ثم رتّب تطبيقاتك"), Toast.LENGTH_LONG).show();
         return true;
     }
 
@@ -4096,7 +4111,7 @@ public class MainActivity extends Activity {
     /** «تعديل التطبيقات» from the long-press menu (on the app that was pressed) or from the settings (pkg null). The family lock asks first. */
     private void beginAppsEdit(String pkg) {
         if (pkg != null) wantHiddenList = false;   // 4.3.4 review F1: a settings ask for the hidden list that a PIN or kids mode stopped is not the long press's
-        if (kidsNoEdit()) return;
+        if (kidsNoEdit() || simpleNoEdit()) return;
         guarded(ParentalPolicy.MENU_ARRANGE, null, S.t("تعديل التطبيقات"), () -> startAppsEdit(pkg));
     }
 
@@ -4464,7 +4479,8 @@ public class MainActivity extends Activity {
         boolean kids = Parental.state(this).kids;
         AppOptions.Spec o = new AppOptions.Spec();
         if (!kids) {
-            o.move = () -> { if (inDock) beginEdit(pkg); else beginAppsEdit(pkg); };
+            if (simpleApps > 0) o.allApps = this::openAllApps;   // «الوضع البسيط»: the way to the others
+            else o.move = () -> { if (inDock) beginEdit(pkg); else beginAppsEdit(pkg); };
             o.hide = () -> {
                 if (inDock && dock.size() <= MIN_DOCK) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
                 if (inDock) { dock.remove(pkg); saveDock(dock, dock.isEmpty() ? null : dock.get(Math.max(0, i - 1))); }
@@ -4608,7 +4624,7 @@ public class MainActivity extends Activity {
     private void applyAppsLook() {
         if (tray == null) return;
         tray.setBackground(FavBar.TILES.equals(appsLook) ? dockBand : null);
-        if (couch != null) tray.setBackground(couch.tray(tray));
+        if (couch != null) tray.setBackground(simpleApps > 0 ? null : couch.tray(tray));   // «الوضع البسيط»: the icons stand on the picture
         if (tv != null) tray.setBackground(tv.tray(tray));
         tray.invalidateOutline();
         tray.setClipToOutline(couch == null);   // «tvOS» too: the focused tile's shadow stays inside the round corner. «كنبة»: the ring of the first icon comes near the tray's corner; the tray's own bounds clip what scrolls
@@ -4689,6 +4705,9 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** «الوضع البسيط»: how many of the favourites show (0: it is off, all of them); the favourites themselves stay as they are (dockAll) */
+    private int simpleApps;
+    private List<String> dockAll = new ArrayList<>();
     private volatile float glassK = 1f;
     private int glassRowsN = 1;
     private final GlassBar glassBar = new GlassBar();
@@ -4742,7 +4761,7 @@ public class MainActivity extends Activity {
         int sh = getResources().getDisplayMetrics().heightPixels;
         int corner = couch != null ? bar(CouchPlan.ICON_RADIUS) : icons ? FavBar.radius(FavBar.ICONS, sh) : glassWay() ? FavBar.glassRadius(sh, glassK) : FavBar.radius(appsLook, sh);
         if (gear) addSettingsTile(corner, glassWay() ? 1f : FavBar.aspect(appsLook));
-        if (!glassWay() && !icons) { relayDock(); return; }   // «كل التطبيقات» stays the glass's and the icons' own
+        if (simpleApps > 0 || !glassWay() && !icons) { relayDock(); return; }   // «كل التطبيقات» stays the glass's and the icons' own
         AspectFrame card = new AspectFrame(this);
         card.ratio = 1f;
         card.setId(View.generateViewId());
@@ -5162,9 +5181,9 @@ public class MainActivity extends Activity {
         if (scenes != null) scenes.light(light);
         PhotoGlass photoClock = photoGlass;
         if (photoClock != null) photoClock.light(light);
-        for (TextView t : new TextView[]{weatherLine, date, prayerLine}) t.setTextColor(p.soft);
+        for (TextView t : new TextView[]{weatherLine, date}) t.setTextColor(p.soft);
         for (TextView t : new TextView[]{greeting, ampm, zoneLine, appsLabel}) t.setTextColor(p.gold);
-        for (TextView t : new TextView[]{greeting, weatherLine, clock, ampm, date, zoneLine, prayerLine}) t.setShadowLayer(dp(3), 0, dp(1), p.shadow);
+        for (TextView t : new TextView[]{greeting, weatherLine, clock, ampm, date, zoneLine}) t.setShadowLayer(dp(3), 0, dp(1), p.shadow);
         for (TextView t : gridLabels) t.setTextColor(p.ink);
         for (TextView t : tvNames) { t.setTextColor(p.gold); t.setShadowLayer(dp(3), 0, dp(1), p.shadow); }
         for (TextView t : kindNames) { t.setTextColor(p.gold); t.setShadowLayer(dp(3), 0, dp(1), p.shadow); }
@@ -5182,74 +5201,38 @@ public class MainActivity extends Activity {
         updateNetIcon();   // its colour is the look's secondary ink
     }
 
-    // ---------------------------------------------------------------- «UrTV النظيف» (CleanMode)
+    // ---------------------------------------------------------------- «الوضع البسيط» (CleanMode)
 
-    private boolean cleanShown;   // the mask is on the screen now
+    private boolean cleanShown, cleanAsked;   // the mask is on the screen now; this screen is being built again for the other home
+
+    /** the switch or what stays was changed (its page, the computer): drawn now when the home is in front, else at the return */
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener simpleChanged = (p, key) -> handler.post(() -> { if (this.resumed && !isDestroyed()) updateClock(); });
 
     /**
-     * «UrTV النظيف»: the home shows the essentials only, as a mask over what is there (nothing is deleted or written over): the clock, the date and the apps bar always;
-     * by the person's «تخصيص» one card, the Wi-Fi mark, the greeting and the settings button. Off: every one of them comes back as the person had it. Idempotent.
+     * «الوضع البسيط»: the home is a clock and a few apps, as a mask over what is there (nothing is deleted or written over). The clock, the background and the apps' row come from
+     * ConfigSnapshot.simple; here the rest is hidden: the buttons, the greeting, the notices, the extra rows and every card (their pages are not even made). A screen is built for
+     * one of the two homes (cleanShown, firstLook): the switch builds it again (updateClock), so off is the very home a start draws, not one put back piece by piece. Idempotent.
      */
     private void applyClean() {
-        boolean on = CleanMode.on(this);
-        if (!on && !cleanShown) return;
-        boolean was = cleanShown;
-        cleanShown = on;
-        java.util.Set<String> keep = CleanMode.keep(this);
-        if (pillBar != null) pillBar.lock(on);   // the row stays closed: only the one button
-        maskVis(phonePill, on ? View.GONE : null);
-        if (nowCard != null && on) maskVis(nowCard, View.GONE);
-        if (centerPill != null) {   // the control center's pill is the settings button while the mask is on
-            centerPill.setIcon(on ? R.drawable.ic_settings : R.drawable.ic_center);
-            centerPill.setLabel(on ? S.t("الإعدادات") : ControlText.NAME);
-            maskVis(centerPill, on && !keep.contains(CleanMode.SETTINGS) ? View.GONE : (on ? View.VISIBLE : null));
-        }
-        maskVis(netIcon, on && !keep.contains(CleanMode.WIFI) ? View.GONE : (on ? View.VISIBLE : null));
-        if (on) {
-            maskVis(weatherLine, View.GONE);
-            maskVis(zoneLine, View.GONE);
-            maskVis(nudge, View.GONE);
-            footballHeader();
-        }
-        maskVis(tvRowsBox, on ? View.GONE : null);
-        if (on) tvMinute(lastCfg);
-        if (on) clearKindRows();   // «UrTV النظيف»: no extra rows; ▼ builds them again once the mask is off
-        updatePrayerLine();   // its own view: shown only while the mask is on and the tick is kept, hidden otherwise
-        if (homeCard != null) homeCard.hide(on);   // «UrTV النظيف»: the home's own card never shows (the prayer card below is the one card)
-        refreshSideCards();   // review F122: nor the side cards (dropped while the mask is on, drawn again when it goes)
-        if (was && !on) {   // back to the full home: what the mask hid is drawn again from the person's own settings
-            restoreClean();
-            updateClock();
-            loadTvRows();
-            updateHomeNudge(false);
-            updateNowPlaying();
-            wireFocus();
-        } else if (!was) wireFocus();   // the mask just hid buttons that ▲ pointed to
-    }
-
-    /** what every view the mask touches showed before it: put back exactly (not «visible» by default: a button the person had hidden stays hidden), so the home is as it was */
-    private final java.util.Map<View, Integer> cleanWas = new java.util.LinkedHashMap<>();
-
-    /** hide or show a view for the mask (vis != null), remembering what it showed the first time; null = leave it (restoreClean puts it back) */
-    private void maskVis(View v, Integer vis) {
-        if (v == null || vis == null) return;
-        if (!cleanWas.containsKey(v)) cleanWas.put(v, v.getVisibility());
-        v.setVisibility(vis);
-    }
-
-    /** the mask comes off: every view as it was before, the quick-button bar measured again (its width is its buttons' own) */
-    private void restoreClean() {
-        for (java.util.Map.Entry<View, Integer> e : cleanWas.entrySet()) e.getKey().setVisibility(e.getValue());
-        cleanWas.clear();
-        if (pillBar != null) { pillBar.lock(false); pillBar.requestLayout(); }
-        if (pillRow != null) pillRow.requestLayout();
+        if (!cleanShown) return;
+        boolean wire = pillBar != null && pillBar.getVisibility() != View.GONE;
+        if (pillBar != null) pillBar.lock(true);
+        for (View v : new View[] {pillBar, phonePill, nowCard, netIcon, weatherLine, zoneLine, nudge, tvRowsBox}) if (v != null) v.setVisibility(View.GONE);
+        footballHeader();
+        tvMinute(lastCfg);
+        clearKindRows();
+        if (homeCard != null) homeCard.hide(true);   // no card, and no page for one in memory
+        if (couch != null) couch.row();
+        refreshSideCards();   // review F122: nor the side cards
+        if (wire) wireFocus();   // the mask just hid buttons that ▲ pointed to
+        updateSimpleLines(lastCfg);
     }
 
     /** The football home: the weather has its own card and the clock sits higher, so the greeting and its weather line are not shown. */
     private void footballHeader() {
         if (greeting == null) return;
-        if (cleanShown) {   // «UrTV النظيف»: the greeting only when the person kept it, never its weather line
-            greeting.setVisibility(CleanMode.keep(this).contains(CleanMode.GREETING) ? View.VISIBLE : View.GONE);
+        if (cleanShown) {   // «الوضع البسيط»: no greeting; its weather is in the clock's line
+            greeting.setVisibility(View.GONE);
             weatherLine.setVisibility(View.GONE);
             return;
         }
@@ -5455,7 +5438,7 @@ public class MainActivity extends Activity {
     private void couchMinute(ConfigSnapshot cfg) {
         boolean on = "scenes".equals(cfg.homeBg);
         if (couch != null) couch.stage.setTime(clock.getText());
-        stage().set(on, cfg.scenePacks, ScenePlan.stay(cfg.sceneStay));
+        stage().set(on, cfg.scenePacks, cfg.still ? CouchShow.HOLD : ScenePlan.stay(cfg.sceneStay));
         if (on) { boolean[] m = sceneMood(cfg); stage().mood(cfg.sceneByTime, m[0], cfg.sceneByWeather, m[1]); }
         if (on != scenesOn && !(on && sceneBlank)) {
             scenesOn = on;
@@ -5466,7 +5449,7 @@ public class MainActivity extends Activity {
         if (resumed) ownStart();
     }
 
-    /** «tvOS»'s minute: its clock and its temperature (none under «UrTV النظيف»), and the page is asked again where its words are */
+    /** «tvOS»'s minute: its clock and its temperature (none under «الوضع البسيط»), and the page is asked again where its words are */
     private void tvMinute(ConfigSnapshot cfg) {
         if (tv == null) return;
         tv.tick(clock.getText(), cleanShown || cfg == null ? null : greetingLine.now(cfg));
@@ -5595,7 +5578,7 @@ public class MainActivity extends Activity {
             // LAYOUT.md §2 (the supervisor, round 1: «بتوقيت الرياض» ran into the digits): the whole stack under the date (the zone, the prayer line) ends
             // HomeGrid.GAP above the digits, not the date alone
             int stack = date.getHeight();
-            for (View v : new View[] {zoneLine, prayerLine}) if (v != null && v.getVisibility() == View.VISIBLE && v.getParent() == date.getParent()) stack = Math.max(stack, v.getBottom() - date.getTop());
+            for (View v : new View[] {zoneLine}) if (v != null && v.getVisibility() == View.VISIBLE && v.getParent() == date.getParent()) stack = Math.max(stack, v.getBottom() - date.getTop());
             dy = box[1] - stack - bar(HomeGrid.GAP) - y0;
             // LAYOUT.md §3 (the TV's large font, a user's report): the centred date grows toward the greeting's column on the same lines; it keeps
             // HomeGrid.ROW_GAP clear of it, moved toward the screen's middle (or the other way in English), never under it
@@ -5611,7 +5594,7 @@ public class MainActivity extends Activity {
         float k = 1f;
         int stackH = 0;
         if (bigClockOn && homeCard != null && (homeCard.inRow() || homeCard.couch()) && date.getWidth() > 0 && pillBarBottom() > 0) {
-            for (View v : new View[] {date, zoneLine, prayerLine}) if (v != null && v.getVisibility() == View.VISIBLE && v.getParent() == date.getParent()) stackH = Math.max(stackH, v.getBottom() - date.getTop());
+            for (View v : new View[] {date, zoneLine}) if (v != null && v.getVisibility() == View.VISIBLE && v.getParent() == date.getParent()) stackH = Math.max(stackH, v.getBottom() - date.getTop());
             android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
             int[] box = ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl());
             int[] at = new int[2];
@@ -5623,7 +5606,7 @@ public class MainActivity extends Activity {
                 if (y0 + dy < pillBarBottom() + bar(16)) k = Math.max(0.75f, room / stackH);
             }
         }
-        for (View v : new View[] {date, zoneLine, prayerLine}) {
+        for (View v : new View[] {date, zoneLine}) {
             if (v == null) continue;
             float o = v.getParent() == date.getParent() ? v.getTop() - date.getTop() : 0;
             float ty = k < 1f ? dy + (1f - k) * (stackH - o) : dy;   // each line keeps its place in the block, the block's bottom fixed
@@ -5647,9 +5630,20 @@ public class MainActivity extends Activity {
         wallFront.setTranslationY(f[2]);
     }
 
+    /** «الوضع البسيط» is on: the settings as its home reads them (ConfigSnapshot.simple); off: as they are */
+    private ConfigSnapshot simple(ConfigSnapshot cfg) {
+        if (!CleanMode.on(this)) return cfg;
+        java.util.Set<String> keep = CleanMode.keep(this);
+        return cfg.simple(keep.contains(CleanKeep.WEATHER), keep.contains(CleanKeep.SCENES));
+    }
+
     private void updateClock(ConfigSnapshot cfg) {
+        if (CleanMode.on(this) != cleanShown) {   // «الوضع البسيط» was turned on or off: the other home, built as a start builds it; nothing of this one changes on the way
+            if (!cleanAsked) { cleanAsked = true; recreate(); }
+            return;
+        }
         if (lookPreview != null && cfg != null) cfg = cfg.withLook(lookPreview[0], lookPreview[1], lookPreview[2], lookPreview[3], lookPreview[4]);   // 4.5 «المظهر»: what is under the focus, never saved
-        cfg = nightTick(cfg);
+        cfg = nightTick(simple(cfg));
         lastCfg = cfg;   // «مركز التحكم»'s «الأذان والإقامة» reads the times from it
         long ms = System.currentTimeMillis();
         clockDrawnAt = ms;
@@ -5696,7 +5690,10 @@ public class MainActivity extends Activity {
         glassK = kNow;
         glassRowsN = rowsNow;
         if (couchTurned) appsLook = "";   // the row, its tray and its place made again
-        if (glassNew) {
+        int few = cfg.simple ? CleanMode.apps(this) : 0;   // «الوضع البسيط» came, went or has another number of apps
+        boolean fewNew = few != simpleApps;
+        simpleApps = few;
+        if (glassNew || fewNew && wayNow.equals(appsLook)) {
             applyAppsLook();
             buildApps();
         } else if (gearNew && wayNow.equals(appsLook)) {
@@ -5753,12 +5750,11 @@ public class MainActivity extends Activity {
         date.setText(arabicDigits(hijri.isEmpty() ? greg : hijri + "  –  " + greg));
         if (S.en()) date.setText(arabicDigits(englishDate(now, tz, HijriShift.fromFragment(cfg.fragment), DateNum.on(cfg.fragment), DateNum.hijriOff(cfg.fragment))).replace("  –  ", couch != null ? "  –  " : dateLines ? "\n" : "  –  "));   // the same line in English (MonthNames.hijriEn)
         if (couch != null) {
-            String day = DateNum.on(cfg.fragment) ? date.getText().toString() : arabicDigits(CouchDate.line(now, tz, HijriShift.fromFragment(cfg.fragment), MonthNames.levant(cfg.fragment), DateNum.hijriOff(cfg.fragment), S.en()));
-            couch.tick(clock.getText(), day, greeting.getText(), greeting.getVisibility() == View.VISIBLE);
+            String day = DateNum.on(cfg.fragment) ? date.getText().toString() : arabicDigits(CouchDate.line(now, tz, HijriShift.fromFragment(cfg.fragment), MonthNames.levant(cfg.fragment), DateNum.hijriOff(cfg.fragment) || cfg.simple && CleanMode.shortDay(this), S.en()));
+            couch.tick(clock.getText(), day, greeting.getText(), !cfg.simple && greeting.getVisibility() == View.VISIBLE);
         }
         tvMinute(cfg);
         updateAdhanBar(cfg);
-        updatePrayerLine();
         applyListenPill(cfg.listenPillOn);
         applyTasksPill(cfg.tasksPillOn());
         Dock.followBackSaver(this, cfg.backSaver());   // «الرجوع يفتح شاشة التوقف» changed in the screensaver's settings: read at the next Back
@@ -5784,7 +5780,7 @@ public class MainActivity extends Activity {
         applyCenterPill();   // kids mode may have been turned on or off, or the button hidden
         sa.urtv.home.tilawah.AdhanSync.onConfig(this, cfg.placeFragment(), cfg.placeTicket());   // «تعديل وقت الصلاة» changed on the TV: the alarm follows
         updateSleepPill();
-        applyClean();   // «UrTV النظيف» (a mask over what the settings above just applied)
+        applyClean();   // «الوضع البسيط» (a mask over what the settings above just applied)
         drawnWith = ownSettings();
     }
 
@@ -5802,111 +5798,27 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * «UrTV النظيف»: «بطاقة الصلاة»: the next prayer as one line under the date, or today's five as one strip placed by PrayerCardBox («مكان البطاقة»), or nothing; never both. Read off the UI thread
-     * (it asks the screensaver for the place), on the minute tick; the strip is one view that is filled again, nothing is drawn per frame.
+     * «الوضع البسيط»: its lines, each only when it is asked for: the next prayer and the weather after the day, the team's match over the apps. The prayer and the match are read off
+     * the UI thread (they ask the screensaver), once a minute with the clock; a line that is off asks nobody anything.
      */
-    private int prayerAsked, prayerDrawn;   // the prayer line or card asked last is on the screen when they are the same (snapSettled)
+    private int simpleAsked, simpleDrawn;   // the lines asked last are on the screen when they are the same (snapSettled)
 
-    private void updatePrayerLine() {
-        if (prayerLine == null) return;
-        final String mode = cleanShown ? CleanMode.prayer(this) : CleanKeep.NONE;
-        if (!CleanKeep.LINE.equals(mode)) prayerLine.setVisibility(View.GONE);
-        if (!CleanKeep.CARD.equals(mode)) { if (prayerCard != null) prayerCard.setVisibility(View.GONE); }
-        if (CleanKeep.NONE.equals(mode)) return;
+    private void updateSimpleLines(final ConfigSnapshot cfg) {
+        if (couch == null) return;
+        final java.util.Set<String> keep = cleanShown && cfg != null ? CleanMode.keep(this) : java.util.Collections.<String>emptySet();
+        final boolean prayer = keep.contains(CleanKeep.PRAYER), match = keep.contains(CleanKeep.MATCH);
+        final String[] wx = keep.contains(CleanKeep.WEATHER) ? greetingLine.now(cfg) : null;
+        final int asked = ++simpleAsked;
+        if (!prayer && !match) { couch.lines(null, SimpleLines.weather(wx), null); simpleDrawn = asked; return; }
         final android.content.Context app = getApplicationContext();
-        final int asked = ++prayerAsked;
         new Thread(() -> {
-            final String line = CleanKeep.LINE.equals(mode) ? sa.urtv.home.tilawah.NowPlaying.nextPrayerLine(app) : "";
-            final String[] five = CleanKeep.CARD.equals(mode) ? sa.urtv.home.tilawah.NowPlaying.todayCard(app) : null;
+            final String p = prayer ? sa.urtv.home.tilawah.NowPlaying.nextPrayer(app) : null, m = match ? SimpleLines.match(app) : null;
             runOnUiThread(() -> {
-                if (asked != prayerAsked) return;   // an older answer that comes late
-                prayerDrawn = asked;
-                if (!cleanShown || isFinishing() || isDestroyed() || !mode.equals(CleanMode.prayer(this))) return;
-                if (CleanKeep.LINE.equals(mode)) {
-                    prayerLine.setText(arabicDigits(line));
-                    prayerLine.setVisibility(line.isEmpty() ? View.GONE : View.VISIBLE);
-                } else showPrayerCard(five);
+                if (asked != simpleAsked) return;   // an older answer that comes late
+                simpleDrawn = asked;
+                if (cleanShown && couch != null && !isFinishing() && !isDestroyed()) couch.lines(p == null ? null : arabicDigits(p), SimpleLines.weather(wx), m);
             });
-        }, "clean-prayer").start();
-    }
-
-    private final TextView[] cardNames = new TextView[5], cardTimes = new TextView[5];
-
-    private void showPrayerCard(String[] five) {
-        if (five == null) { if (prayerCard != null) prayerCard.setVisibility(View.GONE); return; }
-        if (prayerCard == null) {
-            prayerCard = new LinearLayout(this);
-            prayerCard.setOrientation(LinearLayout.HORIZONTAL);
-            prayerCard.setLayoutDirection(Dir.layout());
-            prayerCard.setGravity(Gravity.CENTER);
-            prayerCard.setPadding(dp(8), dp(8), dp(8), dp(8));
-            GradientDrawable bg = new GradientDrawable();
-            bg.setColor(0x66000000);
-            bg.setCornerRadius(dp(16));
-            prayerCard.setBackground(bg);
-            for (int k = 0; k < 5; k++) {
-                LinearLayout cell = new LinearLayout(this);
-                cell.setOrientation(LinearLayout.VERTICAL);
-                cell.setGravity(Gravity.CENTER);
-                cardNames[k] = text(12, "regular", 0xFFC6BBA4);
-                cardTimes[k] = text(15, "sans-serif-medium", 0xFFFFFFFF);
-                cardNames[k].setGravity(Gravity.CENTER);
-                cardTimes[k].setGravity(Gravity.CENTER);
-                cardNames[k].setSingleLine(true);
-                cardTimes[k].setSingleLine(true);
-                cell.addView(cardNames[k]);
-                cell.addView(cardTimes[k]);
-                prayerCard.addView(cell, new LinearLayout.LayoutParams(0, -2, 1f));
-            }
-            prayerCard.setFocusable(false);
-            hero.addView(prayerCard, new FrameLayout.LayoutParams(dp(PrayerCardBox.W), dp(PrayerCardBox.H), Gravity.TOP | (Dir.rtl() ? Gravity.RIGHT : Gravity.LEFT)));
-            hero.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> placePrayerCard());
-        }
-        int next = Integer.parseInt(five[10]);
-        for (int k = 0; k < 5; k++) {   // the next one in the gold, the others quiet
-            cardNames[k].setText(five[2 * k]);
-            cardTimes[k].setText(arabicDigits(five[2 * k + 1]));
-            cardNames[k].setTextColor(k == next ? GOLD : 0xFFC6BBA4);
-            cardTimes[k].setTextColor(k == next ? GOLD : 0xFFFFFFFF);
-        }
-        prayerCard.setVisibility(View.VISIBLE);
-        placePrayerCard();
-    }
-
-    /** a view's box in the hero's coordinates {left, top, right, bottom}, or null when it is not under the hero */
-    private int[] boxInHero(View v) {
-        int l = 0, t = 0;
-        View at = v;
-        while (at != hero) {
-            l += at.getLeft(); t += at.getTop();
-            if (!(at.getParent() instanceof View)) return null;
-            at = (View) at.getParent();
-        }
-        return new int[] {l, t, l + v.getWidth(), t + v.getHeight()};
-    }
-
-    /** the strip's place from the clock block's real box and the app title's top (PrayerCardBox); only when it moved */
-    private void placePrayerCard() {
-        if (prayerCard == null || prayerCard.getVisibility() != View.VISIBLE || clockBlock == null || bottomBlock == null || clockBlock.getWidth() == 0) return;
-        View header = (View) clockBlock.getParent();
-        int[] clockBox = {header.getLeft() + clockBlock.getLeft(), header.getTop() + clockBlock.getTop(), header.getLeft() + clockBlock.getRight(), header.getTop() + clockBlock.getBottom()};
-        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        // everything else on the top of the home that the strip must clear: the quick buttons (the settings button, the Wi-Fi mark), the Wi-Fi mark when it stands apart, the adhan bar
-        java.util.List<int[]> others = new java.util.ArrayList<>();
-        for (View v : new View[] {pillBar, pillRow, netIcon}) {
-            int[] b = v == null || v.getVisibility() != View.VISIBLE || v.getWidth() == 0 ? null : boxInHero(v);
-            if (b != null && b[3] > 0 && b[1] < bottomBlock.getTop()) others.add(b);
-        }
-        if (adhanBar.getVisibility() == View.VISIBLE) others.add(new int[] {0, 0, dm.widthPixels, dp(26)});   // the bar before the adhan, over the top edge
-        int[] r = PrayerCardBox.place(CleanMode.place(this), Dir.rtl(), dm.widthPixels, dm.heightPixels, dm.density, clockBox, others.toArray(new int[0][]), bottomBlock.getTop());
-        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) prayerCard.getLayoutParams();
-        int edge = Dir.rtl() ? dm.widthPixels - r[2] : r[0];   // the margin from the side the card is pinned to
-        if ((Dir.rtl() ? p.rightMargin : p.leftMargin) == edge && p.topMargin == r[1] && p.width == r[2] - r[0]) return;
-        if (Dir.rtl()) p.rightMargin = edge; else p.leftMargin = edge;
-        p.topMargin = r[1];
-        p.width = r[2] - r[0];
-        p.height = r[3] - r[1];
-        prayerCard.setLayoutParams(p);
+        }, "simple-lines").start();
     }
 
     private static String arabicDigits(String s) { return Digits.of(s); }   // the setting's digits (hindi or latin)
@@ -6315,7 +6227,7 @@ public class MainActivity extends Activity {
 
     /** Decode the next photo off the main thread, then crossfade it in over the current one (the same one again after returnWallpaper). */
     private void nextWallpaper() {
-        final boolean stay = wallStay;
+        final boolean stay = wallStay || lastCfg != null && lastCfg.still;   // «الوضع البسيط» without «تبديل المنظر»: the same photo
         wallStay = false;
         handler.removeCallbacks(rotateWallpaper);
         if (scenesOn) return;   // 4.3.3 «الآفاق»: no ordinary photo is decoded while the scene home shows
@@ -6458,6 +6370,7 @@ public class MainActivity extends Activity {
     private void scheduleWallpaper(long delay) {
         handler.removeCallbacks(rotateWallpaper);
         if (!resumed) return;
+        if (lastCfg != null && lastCfg.still) return;   // «الوضع البسيط» without «تبديل المنظر»
         handler.postDelayed(rotateWallpaper, Math.max(1000, delay));
     }
 
@@ -6759,7 +6672,7 @@ public class MainActivity extends Activity {
 
     /**
      * 4.4 «ابدأ بـ» (the owner): once on a TV that has not answered it, on the screensaver's own screen: a new TV with the focus on «كامل» (review F147: one OK on «نظيف» turned the adhan and more off), a TV
-     * that got 4.4 as an update as a welcome with the focus on «خلّه مثل ما هو». Never in kids mode or «UrTV النظيف», never twice in a run.
+     * that got 4.4 as an update as a welcome with the focus on «خلّه مثل ما هو». Never in kids mode or «الوضع البسيط», never twice in a run.
      */
     private boolean startAsked;
     private void askStart(ConfigSnapshot cfg) {

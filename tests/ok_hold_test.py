@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """4.3.4: «each setting needs two presses before it runs». The settings build their whole list again when a late answer comes (the home's
-«UrTV النظيف» question on each return, and again 1.5 s later; «النسخ التجريبية»'s check). A row built again between OK's press and its release
+«الوضع البسيط» question on each return, and again 1.5 s later; «النسخ التجريبية»'s check). A row built again between OK's press and its release
 is a new view that never saw the press, so the first press did nothing (slow answers on a TCL make it likely). OkHold: while OK is held a build
 waits, the pressed row takes its click at the release, then the list is built; never longer than 1 s. The rule runs on a JVM; the screen is
 checked to use it.

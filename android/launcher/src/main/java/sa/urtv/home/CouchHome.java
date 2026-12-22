@@ -128,14 +128,44 @@ final class CouchHome {
         v.setEllipsize(android.text.TextUtils.TruncateAt.END);
     }
 
+    // ---- «الوضع البسيط»: the lines the person kept (MainActivity.updateSimpleLines)
+
+    private String day = "", after = "";
+    private TextView match;
+
+    /** the next prayer and the weather go on after the day in its own line, the team's match is one small glass line over the apps; null: not there */
+    void lines(String prayer, String weather, String game) {
+        String more = SimpleLines.after(prayer, weather);
+        if (!more.equals(after)) { after = more; say(); }
+        if (game == null || game.isEmpty()) { if (match != null) match.setVisibility(View.GONE); return; }
+        if (match == null) {
+            match = line(hello.getTypeface(), 0xFFFFFFFF);
+            match.setGravity(Gravity.CENTER);
+            match.setShadowLayer(0, 0, 0, 0);
+            match.setPadding(px(30), 0, px(30), 0);
+            match.setBackground(glass.pane(match, CouchPlan.CARD, px(CouchPlan.LINE_H / 2f)));
+            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2, px(CouchPlan.LINE_H), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+            p.bottomMargin = px(CouchPlan.CARD_BOTTOM + 12);
+            hero.addView(match, p);
+        }
+        match.setText(game);
+        match.setTextColor(CouchPlan.ink(light));
+        match.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(CouchPlan.LINE) * big(a.getResources().getConfiguration().fontScale));
+        fit(match, sw - 2 * px(CouchPlan.SIDE));
+        match.setVisibility(View.VISIBLE);
+    }
+
+    private void say() { date.setText(day + after); words(); }
+
     /** the minute: the clock's digits, the date over them, the greeting */
     void tick(CharSequence time, CharSequence day, CharSequence greeting, boolean greetingShown) {
         stage.setTime(time);
         CharSequence g = greeting == null ? "" : greeting;
-        boolean same = day.toString().contentEquals(date.getText()) && g.toString().contentEquals(hello.getText());
-        date.setText(day);
+        this.day = day.toString();
+        boolean same = (this.day + after).contentEquals(date.getText()) && g.toString().contentEquals(hello.getText());
+        date.setText(this.day + after);
         hello.setText(g);
-        date.setContentDescription(time + "، " + day);   // the big clock is a picture: a screen reader hears the time with the date
+        date.setContentDescription(time + "، " + day + after);   // the big clock is a picture: a screen reader hears the time with the date
         hello.setVisibility(greetingShown && g.length() > 0 ? View.VISIBLE : View.GONE);
         if (!same) words();
     }
@@ -144,6 +174,7 @@ final class CouchHome {
     void light(boolean on) {
         light = on;
         glass.light(on);
+        if (match != null) match.setTextColor(CouchPlan.ink(on));
         if (notice != null) paintNotice();
     }
 
@@ -156,6 +187,7 @@ final class CouchHome {
         backdrop.removeView(stage);
         hero.removeView(cards);
         hero.removeView(date);
+        if (match != null) hero.removeView(match);
         hero.removeView(hello);
     }
 

@@ -148,6 +148,18 @@ final class CouchClock {
         return b;
     }
 
+    /** the finished clock on a canvas of {@code w} x {@code h}, the dark over its bright sky under it (HomeMini; the home's own is Face) */
+    static void paint(Canvas c, Art art, int w, int h) {
+        if (art == null || art.bm == null) return;
+        if (art.dim != 0) {
+            float k = h / 1080f;
+            Paint sky = new Paint(Paint.DITHER_FLAG);
+            sky.setShader(new LinearGradient(0, CouchPlan.DIM_FOOT * k, 0, CouchPlan.DIM_END * k, art.dim, art.dim & 0xFFFFFF, Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, CouchPlan.DIM_END * k, sky);
+        }
+        c.drawBitmap(art.bm, art.left, art.top, null);
+    }
+
     /** the view: the finished bitmap copied at its place; the one before stays until the next is given */
     static final class Face extends View {
         private Art art;

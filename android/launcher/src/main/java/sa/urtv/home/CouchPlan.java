@@ -21,6 +21,9 @@ final class CouchPlan {
     // ---- the cards
     static final int CARD_H = 128, CARD_GAP = 28, CARD_RADIUS = 28, CARD_BOTTOM = 242, CARDS = 3;
 
+    /** «الوضع البسيط»: the team's match, one line in its own small glass where the cards would be */
+    static final int LINE = 30, LINE_H = 64;
+
     // ---- the top
     static final int DATE = 34, DATE_TOP = 60, HELLO = 28, HELLO_TOP = 62, BUTTON = 72, BUTTON_TOP = 50;
 

@@ -369,6 +369,7 @@ public class SaverReceiver extends BroadcastReceiver {
         // 4.4 «ابدأ بـ» and «أجزاء UrTV»: start KEY (Parts.STARTS), part ID:off|on
         String start = i.getStringExtra("start"), part = i.getStringExtra("part");
         if (start != null && Parts.start(start) == null) return "error: start is one of clean, full, couch, prayer, sport, kids, simple, same";
+        if ("clean".equals(start) || "simple".equals(start)) return "error: that start is «الوضع البسيط», the home's own switch: optimize/saver.sh simple on";
         String[] partP = part == null ? null : part.split(":", -1);
         if (partP != null && !(partP.length == 2 && Parts.known(partP[0]) && ("off".equals(partP[1]) || "on".equals(partP[1]))))
             return "error: part is one of prayer, tilawah, matches, markets, weather, cards, saver, games, tasks, duas, then :off or :on";

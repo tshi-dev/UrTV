@@ -6,38 +6,38 @@ import android.content.SharedPreferences;
 import java.util.Set;
 
 /**
- * «UrTV النظيف»: one switch that shows the essentials only. It is a MASK over the home: nothing is deleted and none of the person's own choices (the cards, the
- * buttons, the greeting) is written over; the home reads this and hides, so turning it off brings every one of them back exactly as it was. What stays is always the clock, the
- * date and the apps bar, and, by the person's «تخصيص», the Wi-Fi mark, the greeting and the settings button, and the prayer line or card. Only CleanActivity writes it, after a description and an
- * explicit confirmation (and the family PIN when one is set). The rules are plain Java (parse, join, defaults); the two reads touch only this app's own preferences.
+ * «الوضع البسيط» (until 4.3 «UrTV النظيف»; one switch): a clock and your apps. It is a MASK over the home, kept in this file of its own: not one of the person's settings (the look,
+ * the layout, the cards, the parts that are off, the buttons, the favourites) is written over, so there is nothing to put back: the home reads this and draws another home
+ * (ConfigSnapshot.simple), and with the switch off it draws the person's own again, after an update or a restart too, with whatever was changed in the settings meanwhile.
+ * Written by CleanActivity (the family PIN first when one is set) and by the computer's command (DockReceiver SIMPLE, optimize/saver.sh simple). The rules are plain Java (CleanKeep).
  */
 final class CleanMode {
     private CleanMode() { }
 
-    static final String PREFS = "clean_mode", ON = "on", KEEP = "keep";
-    static final String WIFI = CleanKeep.WIFI, GREETING = CleanKeep.GREETING, SETTINGS = CleanKeep.SETTINGS;
-    static final String PRAYER = "prayer", PLACE = "place";   // «بطاقة الصلاة» and «مكان البطاقة»
-
-    static Set<String> parse(String csv) { return CleanKeep.parse(csv); }
-
-    static String join(Set<String> keep) { return CleanKeep.join(keep); }
+    static final String PREFS = "clean_mode", ON = "on", KEEP = "extras", APPS = "apps";
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
     static boolean on(Context c) { return prefs(c).getBoolean(ON, false); }
 
-    static Set<String> keep(Context c) { return parse(prefs(c).getString(KEEP, null)); }
+    static Set<String> keep(Context c) {
+        String v = prefs(c).getString(KEEP, null);
+        return CleanKeep.parse(v != null ? v : CleanKeep.from43(prefs(c).getString("prayer", null)));
+    }
 
-    static String prayer(Context c) { return CleanKeep.prayer(prefs(c).getString(PRAYER, null)); }
+    static int apps(Context c) { return CleanKeep.apps(prefs(c).getInt(APPS, CleanKeep.DEFAULT_APPS)); }
 
-    static String place(Context c) { return CleanKeep.place(prefs(c).getString(PLACE, null)); }
+    /** the day over the clock without its Hijri date while the next prayer stands beside it (the approved picture: one short line) */
+    static boolean shortDay(Context c) { return keep(c).contains(CleanKeep.PRAYER); }
 
-    static void setPrayer(Context c, String v) { prefs(c).edit().putString(PRAYER, CleanKeep.prayer(v)).apply(); }
+    /** the home hears every change of it at once, whoever made it (the page or the computer); it keeps {@code l} itself (the listeners are held weakly) */
+    static void listen(Context c, SharedPreferences.OnSharedPreferenceChangeListener l, boolean yes) {
+        if (yes) prefs(c).registerOnSharedPreferenceChangeListener(l); else prefs(c).unregisterOnSharedPreferenceChangeListener(l);
+    }
 
-    static void setPlace(Context c, String v) { prefs(c).edit().putString(PLACE, CleanKeep.place(v)).apply(); }
-
-    /** only CleanActivity calls these, behind its confirmation */
     static void setOn(Context c, boolean on) { prefs(c).edit().putBoolean(ON, on).apply(); }
 
-    static void setKeep(Context c, Set<String> keep) { prefs(c).edit().putString(KEEP, join(keep)).apply(); }
+    static void setKeep(Context c, Set<String> keep) { prefs(c).edit().putString(KEEP, CleanKeep.join(keep)).apply(); }
+
+    static void setApps(Context c, int n) { prefs(c).edit().putInt(APPS, CleanKeep.apps(n)).apply(); }
 }

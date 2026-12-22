@@ -21,10 +21,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 4.4 «ابدأ بـ» (the owner, docs/mockups/start-presets/ 01, 02, 08, 09): how the TV starts. Four tiles, the owner's three («نظيف», «كامل», «كنبة»)
- * and «المزيد» (the other four); under them what the focused one turns on and off. OK applies it (Prefs.applyStart); «كامل» first asks which parts
+ * 4.4 «ابدأ بـ» (the owner, docs/mockups/start-presets/ 01, 02, 08, 09): how the TV starts. Four tiles, the owner's three («الوضع البسيط», «كامل», «كنبة»)
+ * and «المزيد» (the other three); under them what the focused one turns on and off. OK applies it (Prefs.applyStart); «كامل» first asks which parts
  * to take out (02); Back is «خلّه مثل ما هو» (nothing changes). A TV that got 4.4 as an update sees it once as a welcome, the focus on «خلّه مثل
- * ما هو» (EXTRA_WELCOME); a new TV on «نظيف». After that it lives in «الإعدادات ← الشكل ← ابدأ من جديد». The pictures are small JPGs in the
+ * ما هو» (EXTRA_WELCOME); a new TV on «كامل». After that it lives in «الإعدادات ← الشكل ← ابدأ من جديد». The pictures are small JPGs in the
  * app (assets/starts), decoded once, off nothing heavy: a screen opened by a person, not the home.
  */
 public class StartActivity extends Activity {
@@ -74,7 +74,7 @@ public class StartActivity extends Activity {
         LinearLayout grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.HORIZONTAL);
         grid.setLayoutDirection(Dir.layout());
-        String[] keys = more ? new String[] {"prayer", "sport", "kids", "simple"} : new String[] {"clean", "full", "couch", "more"};
+        String[] keys = more ? new String[] {"prayer", "sport", "kids"} : new String[] {"clean", "full", "couch", "more"};
         View first = null, focus = null;
         for (String k : keys) {
             View t = tile(k);
@@ -82,8 +82,11 @@ public class StartActivity extends Activity {
             p.setMarginEnd(dp(16));
             grid.addView(t, p);
             if (first == null) first = t;
-            if (!more && !welcome && "full".equals(k)) focus = t;   // F147: a fresh TV: the focus is on «كامل» (it asks which parts to take out first), never on «نظيف», where one reflex OK turned the adhan and the rest off
+            if (!more && !welcome && "full".equals(k)) focus = t;   // F147: a fresh TV: the focus is on «كامل» (it asks which parts to take out first), never on «نظيف» (now «الوضع البسيط»), where one reflex OK turned the adhan and the rest off
         }
+        grid.setClipChildren(false);   // the focused tile grows past the page's edge: whole, not cut there
+        page.setClipChildren(false);
+        page.setClipToPadding(false);
         page.addView(grid, lp(-1, -2, 28, 0));
         // under the grid: what the focused one turns on, and what it leaves off (to add any time)
         LinearLayout what = new LinearLayout(this);
@@ -92,6 +95,7 @@ public class StartActivity extends Activity {
         on = text("", 15, look.text, "Regular");
         offLine = text("", 15, look.text, "Regular");
         what.addView(on, new LinearLayout.LayoutParams(0, -2, 1f));
+        offLine.setPaddingRelative(dp(24), 0, 0, 0);
         what.addView(offLine, new LinearLayout.LayoutParams(0, -2, 1f));
         page.addView(what, lp(-1, -2, 24, 0));
         page.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
@@ -149,7 +153,7 @@ public class StartActivity extends Activity {
         TextView name = text(st == null ? "المزيد" : st[1], 22, look.text, "Bold");
         name.setPadding(dp(14), dp(10), dp(14), 0);
         t.addView(name);
-        TextView line = text(st == null ? "مصلّي، رياضة، للصغار، بسيط" : st[2], 14, look.sub, "Regular");
+        TextView line = text(st == null ? "مصلّي، رياضة، للصغار" : st[2], 14, look.sub, "Regular");
         line.setPadding(dp(14), dp(2), dp(14), dp(12));
         t.addView(line);
         t.setOnFocusChangeListener((v, has) -> {
@@ -165,8 +169,13 @@ public class StartActivity extends Activity {
     /** under the grid: «يشتغل» and «ما يشتغل، وتضيفه متى ما تبي» for the focused start */
     private void say(String key) {
         if (on == null) return;
-        if ("more".equals(key)) { on.setText(conv("أربع بدايات ثانية")); offLine.setText(""); return; }
+        if ("more".equals(key)) { on.setText(conv("ثلاث بدايات ثانية")); offLine.setText(""); return; }
         String[] st = Parts.start(key);
+        if (SIMPLE.equals(key)) {   // no part is turned off: the mode only hides, and its page says the rest
+            on.setText(conv("يبقى: الساعة والتاريخ وتطبيقاتك، ومعها الصلاة والطقس لو تبي"));
+            offLine.setText(conv("ينطفي في أي وقت، وترجع شاشتك مثل ما كانت"));
+            return;
+        }
         if (st == null || st[4] == null) { on.setText(""); offLine.setText(""); return; }
         List<String> yes = new ArrayList<>(), no = new ArrayList<>();
         for (String[] p : Parts.ALL) (Parts.off(st[4], p[0]) ? no : yes).add(p[1]);
@@ -174,11 +183,27 @@ public class StartActivity extends Activity {
         offLine.setText(no.isEmpty() ? "" : conv(String.format(java.util.Locale.ROOT, "ما يشتغل، وتضيفه متى ما تبي: %s", Prefs.join(no, "، "))));   // «المواقيت والأذان» in it says the adhan
     }
 
+    private static final String SIMPLE = "clean";   // the start that is «الوضع البسيط»
+
+    /** another start chosen while the simple mode is on: it is kept, and seen once the mode is off, so its page comes with the words for it (the family PIN is asked there) */
+    private boolean simpleOn(String key) {
+        if ("same".equals(key) || CleanMask.state(this) == CleanMask.OFF) return false;
+        android.widget.Toast.makeText(this, conv("انحفظ. يظهر على شاشتك لما تطفّي «الوضع البسيط»"), android.widget.Toast.LENGTH_LONG).show();
+        return true;
+    }
+
+    /** the switch, what stays and the picture of the home: the launcher's page (CleanActivity) */
+    private void simplePage() {
+        try { startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.CleanActivity")); }
+        catch (RuntimeException e) { android.widget.Toast.makeText(this, conv("حدّث الواجهة الرئيسية «تلفزيونك» أو ثبّتها أولاً"), android.widget.Toast.LENGTH_LONG).show(); }
+    }
+
     private void choose(String key) {
         if ("more".equals(key)) { more = true; draw(); return; }
         if ("full".equals(key)) { full = true; draw(); return; }
         if ("kids".equals(key)) { kidsStart(); return; }
         prefs.applyStart(key);
+        if (SIMPLE.equals(key) || simpleOn(key)) simplePage();
         finish();
     }
 
@@ -250,6 +275,7 @@ public class StartActivity extends Activity {
             prefs.applyStart("full");
             prefs.setPartsOff(Prefs.join(off, ","));
             prefs.lookChanged();
+            if (simpleOn("full")) simplePage();
             finish();
         });
         page.addView(go, lp(dp(300), -2, 0, 0));

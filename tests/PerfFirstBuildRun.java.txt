@@ -3,6 +3,7 @@ package sa.urtv.home;
 /** Filled by tests/perf_first_build_test.py with the home's own code (firstLook and updateClock's part about the apps row): counts the times the row is built at a cold start. */
 public final class PerfFirstBuildRun {
     static final class ConfigSnapshot {
+        boolean simple;   // «الوضع البسيط» off: its own test is clean_mode_test.py
         String homeLayout, glassSize, glassRows, appsStyle; boolean light;
         static ConfigSnapshot kept;
         ConfigSnapshot(String s) { String[] p = s.split(","); appsStyle = p[0]; homeLayout = p[1]; glassSize = p[2]; glassRows = p[3]; light = "l".equals(p[4]); }
@@ -10,8 +11,11 @@ public final class PerfFirstBuildRun {
         static ConfigSnapshot ui(Object c) { return kept; }
         String look() { return "glass"; }
     }
+    static final class CleanMode { static int apps(Object c) { return 5; } }
+    ConfigSnapshot simple(ConfigSnapshot k) { return k; }
+    int simpleApps; boolean cleanShown;
     static final class GlassSource { static boolean light(Object c) { return ConfigSnapshot.kept.light; } }
-    static final class HomeCard { boolean read, couch; boolean layoutRead() { return read; } boolean couch() { return couch; } }
+    static final class HomeCard { boolean read, couch; boolean layoutRead() { return read; } boolean couch() { return couch; } void hide(boolean on) { } }
     static final class View { interface F { void onFocusChange(View v, boolean h); } F getOnFocusChangeListener() { return null; } }
     static final class Dm { int heightPixels = 1080; }
     static final class Res { Dm getDisplayMetrics() { return new Dm(); } }

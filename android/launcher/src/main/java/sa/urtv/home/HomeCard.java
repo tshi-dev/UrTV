@@ -339,7 +339,7 @@ final class HomeCard {
         }
     };
 
-    /** «UrTV النظيف» without the card: its page is not made (and the one that was is let go) */
+    /** «الوضع البسيط» without the card: its page is not made (and the one that was is let go) */
     void hide(boolean on) { hidden = on; if (on) destroy(); }
     private volatile boolean hidden;
 

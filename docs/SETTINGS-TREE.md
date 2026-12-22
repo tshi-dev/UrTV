@@ -17,6 +17,11 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ```text
 الإعدادات
 — بحث في الإعدادات
+— الوضع البسيط
+—— الوضع البسيط [الرئيسية وشاشة التوقف]
+   مثال للوكيل: optimize/saver.sh simple on  (`off`, `status`)
+   مثال للوكيل: optimize/saver.sh simple extras prayer,weather,match,scenes  (or `none`)
+   مثال للوكيل: optimize/saver.sh simple apps 5  (`3`, `7`)
 — الصلاة والأذان
 —— الأذان [كل التلفزيون]
    مثال للوكيل: optimize/music.sh adhan
@@ -151,8 +156,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh homelayout classic  (تلفزيونك, the default)
       القيم المقبولة: classic|couch|football
 ——— ابدأ من جديد [كل التلفزيون]
-    مثال للوكيل: optimize/saver.sh start clean  (`full`, `couch`, `prayer`, `sport`, `kids`, `simple`, `same`)
-      القيم المقبولة: clean|full|couch|prayer|sport|kids|simple|same
+    مثال للوكيل: optimize/saver.sh start full  (`couch`, `prayer`, `sport`, `kids`, `same`; `clean` and `simple` are `simple on`)
 ——— أجزاء UrTV [كل التلفزيون]
     مثال للوكيل: optimize/saver.sh part matches off  (`on` brings it back)
       القيم المقبولة: prayer|tilawah|matches|markets|weather|cards|saver|games|tasks|duas off|on
@@ -319,8 +323,6 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 ——— قبل ما تحذف التطبيق… [كل التلفزيون]
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
-——— ⁦UrTV⁩ النظيف [الرئيسية وشاشة التوقف]
-    من التلفزيون فقط (بلا أمر، عن قصد)
 ——— الخروج من تلفزيونك [كل التلفزيون]
     مثال للوكيل: optimize/saver.sh backexit hold  (a long Back, about a second, leaves)
       القيم المقبولة: press|hold|three

@@ -659,8 +659,6 @@
 اختر فرقك	Pick your teams
 فرقك أولًا	Your teams first
 تعذّر الفتح	Couldn't open it
-⁦UrTV⁩ النظيف	Clean UrTV
-الأساسيات فقط، وبضغطة ترجع الشاشة الكاملة	The essentials only; one press brings the full screen back
 بدون صوري	No photos of mine
 الأسرع	Fastest
 صامت	Off
@@ -720,7 +718,7 @@
 الأسهم بين الألعاب، اختيار لفتح اللعبة، رجوع للأقسام	Arrows between games, OK opens a game, Back for the sections
 انقطعت الشبكة، أُغلقت الغرفة	The network is gone, the room is closed
 جارٍ تنزيل قائمة الدوريات…	Downloading the list of leagues…
-مفعّل، الأساسيات بس، وبضغطة ترجع الشاشة كاملة	On: the essentials only, one press brings the full screen back
+مفعّل، وبضغطة ترجع شاشتك مثل ما كانت	On; one press brings your screen back as it was
 صوري في شاشة التوقف	My photos on the screensaver
 صوري فقط في شاشة التوقف	My photos only on the screensaver
 صوري مع صورنا في شاشة التوقف	My photos with ours on the screensaver
@@ -1025,7 +1023,7 @@
 التحديث وحول	Update & about
 بحث في الإعدادات	Search the settings
 الشكل والألوان والإضاءة، والخلفية والصور، وشكل الساعة والبطاقات، والنص الأوضح وتوهّج التطبيق.	The look, colours and light, the background and photos, the clock and the cards, clearer text and the app glow.
-بطاقاتها وأزرارها، والتطبيقات المفضلة وترتيبها، وواجهة المصنع، وUrTV النظيف.	Its cards and buttons, the favourite apps and their order, the factory interface, and clean UrTV.
+بطاقاتها وأزرارها، والتطبيقات المفضلة وترتيبها، وواجهة المصنع، والوضع البسيط.	Its cards and buttons, the favourite apps and their order, the factory interface, and Simple mode.
 ما يظهر على شاشة التوقف: الساعة والبطاقة بجانبها، ومتى تبدأ.	What the screensaver shows: the clock, the card beside it, and when it starts.
 الأذان وتنبيهاته، وطريقة حساب المواقيت، وشاشة التلاوة.	The adhan and its alerts, how prayer times are worked out, and the recitation screen.
 ما تعرضه البطاقات: فرقك ودورياتك، والأسواق والأسهم، وجديد المسلسلات.	What the cards show: your teams and leagues, the markets and stocks, and new series.
@@ -1714,7 +1712,7 @@ tvOS	tvOS
 من فلاشة أو التنزيلات أو الجوال، ويصير هو الأذان	From a USB stick, Downloads or the phone; it becomes the adhan
 ابدأ من جديد	Start over
 أجزاء UrTV	UrTV's parts
-نظيف، كامل، كنبة، والمزيد	Clean, Full, Couch, and more
+بسيط، كامل، كنبة، والمزيد	Simple, Full, Couch, and more
 كلها مفعّلة	All on
 الجزء مقفل، فعّله	This part is off: turn it on
 للصغار يحتاج رمزًا: حط الرمز، ثم اختر «للصغار» مرة ثانية	Kids needs a PIN: set the PIN, then choose Kids again
@@ -1733,7 +1731,11 @@ tvOS	tvOS
 زر المهام، والتذكير على الشاشة بوقته	The tasks button, and the reminder on screen on time
 الأدعية	Duas
 الأدعية والتذكيرات بأوقاتها	Duas and reminders at their times
-الساعة والتطبيقات، وبس	The clock and the apps, that's all
+ساعة وتطبيقاتك، وبس	A clock and your apps, that's all
+يبقى: الساعة والتاريخ وتطبيقاتك، ومعها الصلاة والطقس لو تبي	Stays: the clock, the date and your apps, with the prayer and the weather if you like
+ينطفي في أي وقت، وترجع شاشتك مثل ما كانت	Turn it off any time and your screen is back as it was
+انحفظ. يظهر على شاشتك لما تطفّي «الوضع البسيط»	Saved. It shows on your screen once Simple mode is off
+طفّ «الوضع البسيط» أول، عشان تشوف الأشكال على شاشتك	Turn off Simple mode first, to see the looks on your screen
 كامل	Full
 كل شي، وتختار وش تشيل	Everything, and you choose what to remove
 ساعة كبيرة في الوسط	A big clock in the middle
@@ -1742,15 +1744,14 @@ tvOS	tvOS
 مباريات اليوم وفرقك	Today's matches and your teams
 للصغار	For kids
 تطبيقاتهم والألعاب، والباقي مقفول	Their apps and games, the rest locked
-ساعة كبيرة وخمس تطبيقات على الأقل	A big clock and at least five apps
 خلّه مثل ما هو	Keep it as it is
 ما يتغيّر شي	Nothing changes
 ابدأ بـ	Start with
 اختر كيف يبدأ تلفزيونك. تقدر تغيّره بعدين.	Choose how your TV starts. You can change it later.
 رجوع يخلّي تلفزيونك مثل ما هو. وتلقى هذي الشاشة في الإعدادات ← الشكل ← ابدأ من جديد	Back keeps your TV as it is. This screen is in Settings ← Look ← Start over
 رجوع يرجّعك للبدايات الثلاث	Back returns to the three starts
-أربع بدايات ثانية	Four more starts
-مصلّي، رياضة، للصغار، بسيط	Prayer, Sport, For kids, Simple
+ثلاث بدايات ثانية	Three more starts
+مصلّي، رياضة، للصغار	Prayer, Sport, For kids
 كامل: وش تبي فيه؟	Full: what do you want in it?
 شيل الصح عن اللي ما تبيه. يختفي من كل مكان، وإعداداته تبقى لو رجّعته.	Untick what you don't want. It disappears everywhere, and its settings stay if you bring it back.
 يشتغل: %s	On: %s
@@ -1839,8 +1840,8 @@ tvOS	tvOS
 صورك أو مناظر السعودية ورا الرئيسية.	Your photos or scenes of Saudi Arabia behind the home.
 وصور شاشة التوقف من هنا.	The screensaver's photos are here too.
 الوضع البسيط	Simple mode
-الأساسيات بس على الرئيسية.	Only the essentials on the home.
-وبضغطة ترجع الشاشة كاملة.	One press brings the full screen back.
+ساعة وتطبيقاتك، وبس.	A clock and your apps, that's all.
+وبضغطة ترجع شاشتك مثل ما كانت.	One press brings your screen back as it was.
 الأذان والمؤذن والتنبيهات.	The adhan, its voice and the reminders.
 ومواقيت مدينتك وطريقة حسابها.	Your city's times and how they are worked out.
 المباريات والأسهم	Matches and stocks

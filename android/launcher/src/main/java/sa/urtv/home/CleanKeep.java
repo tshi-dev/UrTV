@@ -3,28 +3,26 @@ package sa.urtv.home;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/** «UrTV النظيف»'s list of what stays, as plain rules (no Android: tests/CleanKeepRun.java runs it): the names, their order, the default, parse and join. */
+/**
+ * «الوضع البسيط»: what stays beside the clock, the date, the apps and the settings, as plain rules (no Android: tests/CleanKeepRun.java runs it): the extras' names, their
+ * order on the page, the default, parse and join, and how many apps. The clock, the date, the apps and the settings are not here: they always stay.
+ */
 final class CleanKeep {
     private CleanKeep() { }
 
-    /** what the person may keep, in the order of the customise sheet; the clock, the date and the apps bar are not here: they always stay. There is no card choice: the home's own card is never shown in clean mode (the prayer card below is the only one) */
-    static final String WIFI = "wifi", GREETING = "greeting", SETTINGS = "settings";
-    static final String[] OPTIONS = {WIFI, GREETING, SETTINGS};
-    /** before the person chooses: the Wi-Fi mark and the settings button; the greeting goes */
-    static final String DEFAULT_KEEP = "wifi,settings";
-    /** «بطاقة الصلاة»: none / the next-prayer line under the date (the default) / one card of today's five (PrayerCardBox says where: «مكان البطاقة») */
-    static final String NONE = "none", LINE = "line", CARD = "card", DEFAULT_PRAYER = LINE;
-    static final String[] PRAYER_MODES = {NONE, LINE, CARD}, PRAYER_PLACES = {PrayerCardBox.CENTER, PrayerCardBox.BELOW, PrayerCardBox.OPPOSITE};
+    /** the next prayer, the weather and the team's match, each one line; and «تبديل المنظر», the scenes (or photos) taking turns */
+    static final String PRAYER = "prayer", WEATHER = "weather", MATCH = "match", SCENES = "scenes";
+    static final String[] OPTIONS = {PRAYER, WEATHER, MATCH, SCENES};
+    /** before the person chooses: the approved picture */
+    static final String DEFAULT_KEEP = PRAYER + "," + SCENES;
+    /** «عدد التطبيقات» */
+    static final int[] APPS = {3, 5, 7};
+    static final int DEFAULT_APPS = 5;
 
-    static String prayer(String v) { return NONE.equals(v) || CARD.equals(v) ? v : DEFAULT_PRAYER; }
-
-    static String place(String v) { return PrayerCardBox.pos(v); }
-
-    /** "card,wifi" → {card, wifi}: only the known names, in the order of OPTIONS; null (never set) is the default */
+    /** «prayer,match» as a set: only the known names, in the order of OPTIONS; null (never set) is the default */
     static Set<String> parse(String csv) {
-        String v = csv == null ? DEFAULT_KEEP : csv;
         Set<String> given = new LinkedHashSet<>();
-        for (String s : v.split(",")) given.add(s.trim());
+        for (String s : (csv == null ? DEFAULT_KEEP : csv).split(",")) given.add(s.trim());
         Set<String> out = new LinkedHashSet<>();
         for (String o : OPTIONS) if (given.contains(o)) out.add(o);
         return out;
@@ -36,4 +34,15 @@ final class CleanKeep {
         return b.toString();
     }
 
+    /** a TV that had «UrTV النظيف» (4.3) and never saw this page: its own answer about the prayer («none», «line» or «card») decides the prayer line */
+    static String from43(String prayer) { return "none".equals(prayer) ? SCENES : DEFAULT_KEEP; }
+
+    static int apps(int n) { for (int a : APPS) if (a == n) return n; return DEFAULT_APPS; }
+
+    /** only names the page has, for the computer's command: null when one is unknown */
+    static Set<String> strict(String csv) {
+        Set<String> out = parse(csv);
+        for (String s : csv.split(",")) if (!s.trim().isEmpty() && !out.contains(s.trim())) return null;
+        return out;
+    }
 }

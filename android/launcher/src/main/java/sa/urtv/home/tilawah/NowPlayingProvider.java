@@ -57,11 +57,10 @@ public class NowPlayingProvider extends ContentProvider {
             a.addRow(new Object[]{new Prefs(getContext()).adhanOn() ? 1 : 0});
             return a;
         }
-        if (uri != null && "clean_on".equals(uri.getLastPathSegment())) {   // the settings' «UrTV النظيف» row says when it is on (read only; CleanActivity changes it)
+        if (uri != null && "clean_on".equals(uri.getLastPathSegment())) {   // the settings' «الوضع البسيط» row says when it is on (read only; CleanActivity changes it)
             MatrixCursor a = new MatrixCursor(new String[]{"on", "factory", "prayer"});
-            a.addRow(new Object[]{getContext().getSharedPreferences("clean_mode", android.content.Context.MODE_PRIVATE).getBoolean("on", false) ? 1 : 0   /* CleanMode.PREFS / ON, read only */,
-                    sa.urtv.home.setup.SetupHook.factoryOff(getContext()) ? 1 : 0,
-                    "none".equals(getContext().getSharedPreferences("clean_mode", android.content.Context.MODE_PRIVATE).getString("prayer", "line")) ? 0 : 1   /* CleanMode.PRAYER, read only: the saver's page keeps its next-prayer line unless «بطاقة الصلاة» is «بدون» */});
+            a.addRow(new Object[]{sa.urtv.home.SimpleNow.on(getContext()) ? 1 : 0, sa.urtv.home.setup.SetupHook.factoryOff(getContext()) ? 1 : 0,
+                    sa.urtv.home.SimpleNow.prayer(getContext()) ? 1 : 0});   // the saver's page keeps its next-prayer line when the home does
             return a;
         }
         if (uri != null && "adhan_prayers".equals(uri.getLastPathSegment())) {

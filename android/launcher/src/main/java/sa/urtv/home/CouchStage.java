@@ -145,7 +145,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         final int g = ++packGen;
         final String want = packs;
         io.execute(() -> {
-            table = CouchDepth.parse(asset("scenes/couch-clock.tsv"));
+            table = CouchDepth.parse(asset(app, "scenes/couch-clock.tsv"));
             final List<ScenePlan.Scene> found = SceneHome.load(app, want);
             ui.post(() -> { if (g == packGen && scenesOn && !over) { reading = false; all = found; turns(); } });
         });
@@ -202,6 +202,50 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
     /** the next photo takes a scene's place with no fade and {@code then} is run (the home came back at night: nothing bright shows before it) */
     void atOnce(Runnable then) { atOnce = then; }
 
+    /** one of the home's own photos with its glass and its clock, for a screen of w x h. Off the UI thread */
+    private static Picture photo(Context app, Baker bare, Bitmap photo, String t, boolean dark, Typeface face, int w, int h) {
+        Picture p = new Picture();
+        p.night = dark;
+        p.depth = CouchDepth.FRONT;
+        if (bare == null) try {
+            Bitmap small = Bitmap.createScaledBitmap(photo, GlassStyle.W, GlassStyle.H, true);
+            int[] px = new int[GlassStyle.W * GlassStyle.H];
+            small.getPixels(px, 0, GlassStyle.W, 0, 0, GlassStyle.W, GlassStyle.H);
+            p.pale = !dark && PhotoGlassPlan.pale(px, GlassStyle.W, GlassStyle.H, CouchPlan.clockBox(1920, 1080), 1920, 1080);
+            p.glass = Bitmap.createBitmap(GlassStyle.blur(px, GlassStyle.W, GlassStyle.H), GlassStyle.W, GlassStyle.H, Bitmap.Config.ARGB_8888);
+        } catch (RuntimeException | OutOfMemoryError e) { /* the plain light digits */ }
+        p.baked = bare != null ? bare.bake(photo) : CouchGlass.bake(photo, p.glass, p.pale, p.depth.top, Ram.low(app), -1, dark);
+        p.baked.night = dark;
+        p.time = t;
+        p.art = bare != null ? CouchClock.Art.NONE : art(p, t, face, w, h);
+        return p;
+    }
+
+    /** a picture of this look, small, for the pages that show the home before it is chosen (HomeMini): the photo, its shade, glass and clock */
+    static final class Still {
+        final Bitmap photo;
+        final CouchGlass.Baked baked;
+        final CouchClock.Art art;
+        Still(Bitmap photo, Picture p) { this.photo = photo; baked = p.baked; art = p.art; }
+    }
+
+    /** the first of the scenes that opens, or {@code own} (the home's own photo) when it is not null, w x h px; null: neither. Off the UI thread */
+    static Still still(Context c, ConfigSnapshot cfg, boolean night, Bitmap own, String time, Typeface face, int w, int h) {
+        Context app = c.getApplicationContext();
+        if (own != null) return new Still(own, photo(app, null, own, time, night, face, w, h));
+        Map<String, CouchDepth> table = CouchDepth.parse(asset(app, "scenes/couch-clock.tsv"));
+        List<ScenePlan.Scene> list = new ArrayList<>(ScenePlan.choose(SceneHome.load(app, cfg.scenePacks), cfg.sceneByTime, night, false, false));
+        final String last = Dock.prefs(app).getString("glass_key", "");   // the one that was on the home when it was left (keepForSettings) comes first
+        java.util.Collections.sort(list, (a, b) -> Boolean.compare(last.equals("scene:" + b.pack + "/" + b.id), last.equals("scene:" + a.pack + "/" + a.id)));
+        for (ScenePlan.Scene s : list) {
+            Picture p = new Picture();
+            p.scene = s;
+            p = whole(app, table, ScenePlan.LOW, s, time, face, w, h, p);
+            if (p != null) return new Still(p.photo, p);
+        }
+        return null;
+    }
+
     /** the home shows one of its own photos: the clock in front of it, in its colours. A scene that was there leaves now, not before: the new picture is whole */
     void wall(final Bitmap photo) {
         if (photo == null || over || covers() && !wantsPhoto()) return;
@@ -211,20 +255,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         final String t = time;
         final boolean dark = softWords;
         io.execute(() -> {
-            final Picture p = new Picture();
-            p.night = dark;
-            p.depth = CouchDepth.FRONT;
-            if (bare == null) try {
-                Bitmap small = Bitmap.createScaledBitmap(photo, GlassStyle.W, GlassStyle.H, true);
-                int[] px = new int[GlassStyle.W * GlassStyle.H];
-                small.getPixels(px, 0, GlassStyle.W, 0, 0, GlassStyle.W, GlassStyle.H);
-                p.pale = !dark && PhotoGlassPlan.pale(px, GlassStyle.W, GlassStyle.H, CouchPlan.clockBox(1920, 1080), 1920, 1080);
-                p.glass = Bitmap.createBitmap(GlassStyle.blur(px, GlassStyle.W, GlassStyle.H), GlassStyle.W, GlassStyle.H, Bitmap.Config.ARGB_8888);
-            } catch (RuntimeException | OutOfMemoryError e) { /* the plain light digits */ }
-            p.baked = bare != null ? bare.bake(photo) : CouchGlass.bake(photo, p.glass, p.pale, p.depth.top, Ram.low(app), -1, dark);
-            p.baked.night = dark;
-            p.time = t;
-            p.art = art(p, t);
+            final Picture p = photo(app, bare, photo, t, dark, face, w, h);
             ui.post(() -> {
                 if (g != wallGen || over || covers() && !wantsPhoto()) return;   // (the scenes came back meanwhile)
                 if (p.art == null) return;   // the clock that is there stays
@@ -305,7 +336,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         Picture p = new Picture();
         p.scene = s;
         if (bare != null) {   // the photo alone
-            byte[] b = bytes(s, ".jpg");
+            byte[] b = bytes(app, s, ".jpg");
             p.photo = b == null ? null : decode(b, ScenePlan.decodeWidth(tier, w), tier != ScenePlan.NORMAL);
             if (p.photo == null) return miss(s, b == null ? "file" : "decode");
             p.depth = CouchDepth.FRONT;
@@ -314,7 +345,12 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
             p.art = CouchClock.Art.NONE;
             return p;
         }
-        byte[] photo = bytes(s, ".jpg"), glass = bytes(s, "-glass.jpg");
+        return whole(app, table, tier, s, t, face, w, h, p);
+    }
+
+    /** the scene, its glass and its finished clock for a screen of w x h, in {@code p}; null when one of them cannot be made. Off the UI thread */
+    private static Picture whole(Context app, Map<String, CouchDepth> table, int tier, ScenePlan.Scene s, String t, Typeface face, int w, int h, Picture p) {
+        byte[] photo = bytes(app, s, ".jpg"), glass = bytes(app, s, "-glass.jpg");
         if (photo == null || glass == null) return miss(s, "file");
         p.photo = decode(photo, ScenePlan.decodeWidth(tier, w), tier != ScenePlan.NORMAL);
         p.glass = decode(glass, 480, false);
@@ -333,16 +369,18 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         p.pale = s.dark;
         p.baked = CouchGlass.bake(p.photo, p.glass, p.pale, p.depth.top, Ram.low(app), p.depth.tint, false);
         p.time = t;
-        p.art = art(p, t);
+        p.art = art(p, t, face, w, h);
         return p.art == null ? miss(s, "clock") : p;
     }
 
-    private static CouchShow.Shot miss(ScenePlan.Scene s, String what) {
+    private static Picture miss(ScenePlan.Scene s, String what) {
         Log.w("CouchStage", "scene " + s.pack + "/" + s.id + ": no " + what);
         return null;
     }
 
-    private CouchClock.Art art(Picture p, String t) { return bare != null ? CouchClock.Art.NONE : CouchClock.draw(t, face, p.glass, p.pale, p.baked.tint, p.baked.lift, p.depth.top, p.cut, w, h, p.night); }
+    private CouchClock.Art art(Picture p, String t) { return bare != null ? CouchClock.Art.NONE : art(p, t, face, w, h); }
+
+    private static CouchClock.Art art(Picture p, String t, Typeface face, int w, int h) { return CouchClock.draw(t, face, p.glass, p.pale, p.baked.tint, p.baked.lift, p.depth.top, p.cut, w, h, p.night); }
 
     @Override public CouchShow.Shot again(CouchShow.Shot of, String t) {
         CouchClock.Art a = art((Picture) of, t);
@@ -396,7 +434,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
 
     // ---------------------------------------------------------------- the files
 
-    private byte[] bytes(ScenePlan.Scene s, String suffix) {
+    private static byte[] bytes(Context app, ScenePlan.Scene s, String suffix) {
         File f = new File(SceneDownload.dir(app, s.pack), s.id + suffix);
         try (InputStream in = f.isFile() ? new FileInputStream(f) : app.getAssets().open("scenes/" + s.pack + "/" + s.id + suffix)) {
             return Bounded.readAll(in, 4 * 1024 * 1024);
@@ -405,7 +443,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         }
     }
 
-    private String asset(String path) {
+    private static String asset(Context app, String path) {
         try (InputStream in = app.getAssets().open(path)) { return new String(Bounded.readAll(in, 64 * 1024), "UTF-8"); } catch (IOException | RuntimeException e) { return null; }
     }
 

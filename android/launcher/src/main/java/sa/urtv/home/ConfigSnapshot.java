@@ -40,6 +40,7 @@ final class ConfigSnapshot {
     String cardFit() { return cardFit == null ? "" : cardFit; }
     /** 4.4 «أجزاء UrTV»: a part is off (the screensaver's fragment carries «&off=a,b» only when one is) */
     boolean partOff(String id) {
+        if (simple && "weather".equals(id)) return !weatherLine;   // «الوضع البسيط» has its own answer: asked for or not at all
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?:^|&)off=([a-z,]*)").matcher(fragment == null ? "" : fragment);
         if (!m.find()) return false;
         for (String k : m.group(1).split(",")) if (k.equals(id)) return true;
@@ -112,11 +113,35 @@ final class ConfigSnapshot {
      * the background, the clock, the apps' way and the light (null: the saved one). A copy marked as the answer it was made from (not stale).
      */
     ConfigSnapshot withLook(String layout, String bg, String clock, String apps, String light) {
-        ConfigSnapshot c = new ConfigSnapshot(fragment, greetingOn, adhanBarOn, listenPillOn, updateBellOn, light != null ? light : appearance, watchNextOn, look, stale, placeTicket); c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.keyApps = keyApps; c.greetingName = greetingName;
+        ConfigSnapshot c = with(new ConfigSnapshot(fragment, greetingOn, adhanBarOn, listenPillOn, updateBellOn, light != null ? light : appearance, watchNextOn, look, stale, placeTicket));
         if (layout != null) c.homeLayout = layout;
         if (bg != null) c.homeBg = bg;
         if (clock != null) c.homeClock = clock;
         if (apps != null) c.appsStyle = apps;
+        return c;
+    }
+
+    /** the values that are not the constructor's, in another copy */
+    private ConfigSnapshot with(ConfigSnapshot c) {
+        c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.keyApps = keyApps; c.greetingName = greetingName;
+        c.simple = simple; c.still = still; c.weatherLine = weatherLine;
+        return c;
+    }
+
+    /** «الوضع البسيط» (CleanMode): this is its home; {@code still}: «تبديل المنظر» is off; {@code weatherLine}: its weather line is asked for */
+    boolean simple, still;
+    private boolean weatherLine;
+
+    /**
+     * «الوضع البسيط»: the same answer with the home it draws: the clock in the middle over the person's own background, the apps as icons, nothing else. A copy, never saved: the
+     * person's look, cards, buttons and parts stay as they are in the screensaver's settings, so the switch off is the home as it was. The adhan, its bar, the tasks and the TV's
+     * screensaver follow the person's own parts here too.
+     */
+    ConfigSnapshot simple(boolean weather, boolean scenes) {
+        ConfigSnapshot c = with(new ConfigSnapshot(fragment, weather, adhanBarOn, listenPillOn, updateBellOn, appearance, watchNextOn, look, stale, placeTicket));
+        c.homeLayout = "couch"; c.homeClock = "glass"; c.appsStyle = "icons";
+        c.simple = true; c.still = !scenes; c.weatherLine = weather;
+        if (!scenes) c.sceneByTime = c.sceneByWeather = false;
         return c;
     }
 
@@ -213,7 +238,7 @@ final class ConfigSnapshot {
         return appearance + "|" + look + "|" + tweaks + "|" + pagesDark + "|" + matchApp + "|" + greetingOn + adhanBarOn + listenPillOn + updateBellOn + watchNextOn
                 + "|" + favBar + "|" + pillsHidden + "|" + homeLayout + "|" + scenePacks + "|" + sceneStay + "|" + sceneByTime + sceneByWeather
                 + "|" + homeBg + "|" + homeClock + "|" + appsStyle + "|" + greetingName + "|" + cityChosen
-                + "|" + glassSize + "|" + glassRows + "|" + appsAlign + "|" + uiSmooth;
+                + "|" + glassSize + "|" + glassRows + "|" + appsAlign + "|" + uiSmooth + "|" + simple + still + weatherLine;
     }
 
     /** the values a screen's first draw needs, kept beside the fragment when they change (a real answer only) */

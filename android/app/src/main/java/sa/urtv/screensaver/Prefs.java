@@ -620,9 +620,8 @@ final class Prefs {
         String[] st = Parts.start(key);
         if (st == null) return;
         setStartSeen();
-        if (st[4] == null) return;   // «خلّه مثل ما هو»
+        if (st[4] == null) return;   // «خلّه مثل ما هو»; and «الوضع البسيط», which the home holds (StartActivity opens its page)
         if (!st[3].isEmpty()) setPreset(st[3]);
-        // «بسيط»: the owner's «never fewer than five apps» holds by itself: the apps bar's smallest choice is five (FAV_BARS)
         sp.edit().putString("partsOff", Parts.clean(st[4])).putString("start", key).apply();
         lookChanged();
     }
@@ -991,7 +990,7 @@ final class Prefs {
      * cards never show it.
      */
     String screenUrl(Context c, boolean start) {
-        String url = dashboardUrl(c) + CleanMask.fragment(CleanMask.state(c))   // «UrTV النظيف»: the page shows the photo and the clock only
+        String url = dashboardUrl(c) + CleanMask.fragment(CleanMask.state(c))   // «الوضع البسيط»: the page shows the photo and the clock only
             + (kickoff() && NowPlayingBridge.kidsOn(c) ? "&kids=1" : "");   // 4.4 kids mode: no kick-off notice over the screensaver
         if (!cityNoteDue()) return url;
         if (start) sp.edit().putInt("cityNoteShown", sp.getInt("cityNoteShown", 0) + 1).apply();

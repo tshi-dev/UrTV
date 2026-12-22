@@ -54,6 +54,8 @@ final class CouchShow {
     /** the set asked last has a picture on the screen, and its digits say the minute of now */
     boolean settled() { return shown != null && index >= 0 && !blank && shown.time().equals(time); }
 
+    /** how long a scene stays; HOLD: it stays for good («الوضع البسيط» without «تبديل المنظر») */
+    static final int HOLD = -1;
     void stay(int seconds) { if (seconds != stay) { stay = seconds; if (running && !loading) wait4(); } }
 
     /** the scenes that take turns now: another set starts at once, over the picture that is showing */
@@ -102,9 +104,11 @@ final class CouchShow {
         });
     }
 
+    private long every() { return ScenePlan.stayMs(tier, stay == HOLD ? ScenePlan.STAY_S : stay); }
+
     private void wait4() {
         hands.stopLater();
-        if (running && (scenes.size() > 1 || waiting())) hands.later(ScenePlan.stayMs(tier, stay), this::next);
+        if (running && (scenes.size() > 1 && stay != HOLD || waiting())) hands.later(every(), this::next);
     }
 
     private void next() {
@@ -130,7 +134,7 @@ final class CouchShow {
                 if (++misses < scenes.size()) { next(); return; }
                 misses = 0;   // not one of them: the home's own photos, and a look again later
                 if (!blank) { blank = true; hands.none(true); }
-                if (running) hands.later(ScenePlan.stayMs(tier, stay), this::next);
+                if (running) hands.later(every(), this::next);
             });
         });
     }

@@ -1,52 +1,121 @@
 package sa.urtv.home;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Outline;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
- * «UrTV النظيف»: the screen the settings' row opens. It says first, in plain words, what will be hidden, what stays, that nothing is deleted and that one press brings everything
- * back; only «فعّل» on it turns the mask on, with the family PIN when one is set, and the focus starts on «إلغاء». When it is on, the same screen says so and brings the full home
- * back (the PIN again when one is set). «تخصيص» is the sheet of what stays (CleanMode.OPTIONS). Nothing here writes over the person's own settings: CleanMode is only read by the home.
+ * «الوضع البسيط» (the approved picture, Dec 2026): one big switch with the focus on it, under it what stays beside the clock and the apps, and beside them the home as it will be,
+ * drawn from this TV's own picture and apps (HomeMini) and drawn again at every press. The family PIN is asked for the switch when one is set. Opened by the first row of the settings,
+ * by the first setup's «بسيط» and by nothing outside our two apps (a signature permission). It writes CleanMode only: none of the person's settings is touched.
  */
 public class CleanActivity extends Activity {
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
 
+    /** px of the approved 1920 x 1080 picture */
+    private static final int EDGE = 98, TITLE_EDGE = 122, TOP = 230, ROWS_W = 680, SWITCH_H = 112, ROW_H = 84, GAP = 10, SHOT_W = 920, SHOT_H = 518;
+
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
     private GlassStyle.Look look;
-    private LinearLayout col;
-    private boolean customising;
+    private Typeface regular, medium;
+    private float big;
+    private Row main;
+    private TextView note;
+    private ImageView shot;
+    private volatile HomeMini mini;
+    private volatile List<Bitmap> icons;
+    private volatile int asked;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Digits.init(this);
-        ScrollView scroll = new ScrollView(this);
-        look = GlassSource.page(this, scroll);
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.setFillViewport(true);
-        FrameLayout frame = new FrameLayout(this);
-        scroll.addView(frame, new FrameLayout.LayoutParams(-1, -1));
-        int w = getResources().getDisplayMetrics().widthPixels, h = getResources().getDisplayMetrics().heightPixels;
-        frame.setPadding(Math.round(w * 0.05f), Math.round(h * 0.05f) + dp(16), Math.round(w * 0.05f), Math.round(h * 0.05f) + dp(16));   // inside the 5 % safe area
-        col = new LinearLayout(this);
+        regular = HomeMini.font(this, "Regular");
+        medium = HomeMini.font(this, "Medium");
+        big = Math.max(1f, Math.min(1.3f, getResources().getConfiguration().fontScale));
+        FrameLayout root = new FrameLayout(this);
+        look = GlassSource.page(this, root);
+        setContentView(root);
+
+        TextView title = text(S.t("الوضع البسيط"), 46, medium, look.text), sub = text(S.t("ساعة وتطبيقاتك، وبس"), 26, regular, look.sub);
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.VERTICAL);
+        head.setLayoutDirection(Dir.layout());
+        head.addView(title);
+        head.addView(sub);
+        root.addView(head, at(-2, -2, Dir.start(), TITLE_EDGE, 62));
+
+        final int top = TOP + Math.round(130 * (big - 1f));   // large text: the title's two lines are taller, so what is under them starts lower
+        LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutDirection(Dir.layout());
-        col.setPadding(dp(40), dp(32), dp(40), dp(32));
-        col.setBackground(GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), 22, look.line));
-        frame.addView(col, new FrameLayout.LayoutParams(Math.min(dp(880), w - 2 * Math.round(w * 0.05f)), -2, Gravity.CENTER));
-        if (BuildConfig.DEBUG && "customise".equals(getIntent().getStringExtra("preview"))) customising = true;   // CI's picture of the sheet (DebugCleanShot)
-        setContentView(scroll);
-        render();
+        col.setPadding(px(24), 0, px(24), px(40));   // the focused row's shadow is inside the list
+        col.setClipToPadding(false);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setClipToPadding(false);
+        scroll.setFocusable(false);
+        scroll.addView(col, new FrameLayout.LayoutParams(-1, -2));
+        FrameLayout.LayoutParams sp = at(ROWS_W + 48, -1, Dir.start(), EDGE - 24, top);
+        root.addView(scroll, sp);
+
+        main = new Row(36, SWITCH_H);
+        main.setOnClickListener(v -> pin(() -> { CleanMode.setOn(this, !CleanMode.on(this)); say(); }));
+        col.addView(main, row(SWITCH_H, 26));
+        TextView keep = text(S.t("وش تبي يبقى معها"), 24, regular, look.sub);
+        LinearLayout.LayoutParams kp = new LinearLayout.LayoutParams(-1, -2);
+        kp.setMarginStart(px(26));
+        kp.bottomMargin = px(12);
+        col.addView(keep, kp);
+        for (final String o : CleanKeep.OPTIONS) {
+            if (CleanKeep.SCENES.equals(o)) col.addView(apps(), row(ROW_H, GAP));   // the approved order: «عدد التطبيقات» before «تبديل المنظر»
+            final Row r = new Row(30, ROW_H);
+            r.label.setText(name(o));
+            r.on(CleanMode.keep(this).contains(o));
+            r.setOnClickListener(v -> {
+                Set<String> now = new LinkedHashSet<>(CleanMode.keep(this));
+                if (!now.remove(o)) now.add(o);
+                CleanMode.setKeep(this, now);
+                r.on(now.contains(o));
+                draw();
+            });
+            col.addView(r, row(ROW_H, GAP));
+        }
+
+        shot = new ImageView(this);
+        shot.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        shot.setBackground(GlassPaint.fill(this, look.panel, 0, 0));
+        shot.setOutlineProvider(new ViewOutlineProvider() { @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), px(28)); } });
+        shot.setClipToOutline(true);
+        shot.setContentDescription(S.t("شكل شاشتك في الوضع البسيط"));
+        root.addView(shot, at(SHOT_W, SHOT_H, Dir.end(), TITLE_EDGE, top));
+        note = text("", 26, regular, look.sub);
+        note.setGravity(Gravity.CENTER_HORIZONTAL);
+        note.setLineSpacing(px(6), 1f);
+        root.addView(note, at(SHOT_W, -2, Dir.end(), TITLE_EDGE, top + SHOT_H + 22));
+        say();
+        main.requestFocus();
+        draw();
     }
 
     /** Home pressed (or another app asked for): this screen is done, not left behind the home to come back to the front when Settings opens later (step 47) */
@@ -55,149 +124,202 @@ public class CleanActivity extends Activity {
         finish();
     }
 
-    @Override
-    public void onBackPressed() {
-        if (customising) { customising = false; render(); return; }   // Back from the sheet goes back to the description
-        super.onBackPressed();
+    @Override protected void onDestroy() {
+        super.onDestroy();
+        io.shutdownNow();
     }
 
-    private void render() {
-        col.removeAllViews();
-        if (customising) { sheet(); return; }
-        final boolean on = CleanMode.on(this);
-        col.addView(text(on ? S.t("\u2066UrTV\u2069 النظيف مفعّل") : S.t("تفعيل UrTV النظيف؟"), 30, "Medium", look.text), lp(dp(16)));
-        for (String line : on ? new String[] {S.t("الشاشة الرئيسية وشاشة التوقف و«تلفزيونك» تعرض الأساسيات فقط الآن."), S.t("ضغطة وحدة على «رجّع الشاشة الكاملة» ترجّع كل شيء كما اخترته أنت.")}
-                : new String[] {S.t("يبقى: الساعة والتاريخ وشريط التطبيقات، وزر الإعدادات، وسطر الصلاة القادمة (أو بطاقة الصلاة) إن اخترته."), S.t("يختفي: الأزرار الإضافية ومركز التحكم والتنبيهات والصفوف الزائدة."),
-                                S.t("شاشة التوقف: الصورة والساعة فقط، وسطر الصلاة القادمة إن اخترته. بدون بطاقات ولا أسواق ولا مباريات ولا مهام ولا حديث."),
-                                S.t("«تلفزيونك»: يفتح على الإعدادات مباشرة، بدون الألعاب والأسواق والمباريات."),
-                                S.t("يبقى شغّالًا كما ضبطته: الأذان والتذكيرات والقفل العائلي والتحديثات."),
-                                S.t("ما يُحذف شيء، وما يتغيّر شيء من إعداداتك. كل ما أخفيناه يرجع بضغطة وحدة من نفس هالشاشة.")})
-            col.addView(text(line, 20, "Regular", look.sub), lp(dp(12)));
-        LinearLayout buttons = new LinearLayout(this);
-        buttons.setOrientation(LinearLayout.HORIZONTAL);
-        buttons.setLayoutDirection(Dir.layout());
-        LinearLayout.LayoutParams top = lp(0);
-        top.topMargin = dp(16);
-        col.addView(buttons, top);
-        View cancel;
-        if (on) {
-            View back = button(S.t("رجّع الشاشة الكاملة"), v -> pin(() -> { CleanMode.setOn(this, false); finish(); }));
-            buttons.addView(back, bw(false));
-            buttons.addView(button(S.t("تخصيص"), v -> { customising = true; render(); }), bw(true));
-            buttons.addView(button(S.t("تم"), v -> finish()), bw(true));
-            cancel = back;   // the focus of an «on» screen starts on the way back
-        } else {
-            View turnOn = button(S.t("فعّل"), v -> pin(() -> { CleanMode.setOn(this, true); finish(); }));
-            buttons.addView(turnOn, bw(false));
-            buttons.addView(button(S.t("تخصيص"), v -> { customising = true; render(); }), bw(true));
-            cancel = button(S.t("إلغاء"), v -> finish());
-            buttons.addView(cancel, bw(true));
+    /** the switch's own words and the lines under the picture */
+    private void say() {
+        boolean on = CleanMode.on(this);
+        main.label.setText(on ? S.t("الوضع البسيط شغّال") : S.t("شغّل الوضع البسيط"));
+        main.on(on);
+        StringBuilder b = new StringBuilder(S.t("أطفئه في أي وقت، وترجع شاشتك مثل ما كانت"));
+        if (sa.urtv.home.tilawah.NowPlaying.adhanOn(this)) b.append('\n').append(S.t("الأذان يبقى شغّال مثل ما ضبطته"));
+        b.append('\n').append(S.t("باقي تطبيقاتك: اضغط مطوّل على أي تطبيق، ثم «كل التطبيقات»"));
+        String wait = missing;
+        if (wait != null) b.append('\n').append(wait);
+        note.setText(b);
+    }
+
+    private volatile String missing;   // a line that was asked for and has nothing to say now: said here, never drawn with words that are not the person's
+
+    /** the picture again, for what is chosen now; an answer that comes after a newer press is dropped */
+    private void draw() {
+        final int g = ++asked;
+        final Set<String> keep = CleanMode.keep(this);
+        final int n = CleanMode.apps(this);
+        final android.content.Context app = getApplicationContext();
+        io.execute(() -> {
+            try {
+                ConfigSnapshot cfg = ConfigSnapshot.read(app);
+                if (mini == null) mini = new HomeMini(app, cfg);
+                if (icons == null) icons = HomeMini.icons(app, CleanKeep.APPS[CleanKeep.APPS.length - 1], px(CouchPlan.ICON), GlassSource.light(app));
+                String prayer = keep.contains(CleanKeep.PRAYER) ? sa.urtv.home.tilawah.NowPlaying.nextPrayer(app) : null;
+                String weather = keep.contains(CleanKeep.WEATHER) ? SimpleLines.weather(Greeting.now(app, cfg.simple(true, true))) : null;
+                String match = keep.contains(CleanKeep.MATCH) ? SimpleLines.match(app) : null;
+                final String wait = match == null && keep.contains(CleanKeep.MATCH) ? S.t("سطر المباراة يظهر لما تقرب مباراة لفريق تتابعه")
+                        : weather == null && keep.contains(CleanKeep.WEATHER) ? S.t("سطر الطقس يظهر أول ما يوصل") : null;
+                final Bitmap b = g != asked ? null : mini.simple(SimpleLines.after(prayer == null ? null : Digits.of(prayer), weather), match, icons.subList(0, Math.min(n, icons.size())));
+                runOnUiThread(() -> {
+                    if (g != asked || b == null || isDestroyed()) return;
+                    missing = wait;
+                    shot.setImageBitmap(b);
+                    say();
+                });
+            } catch (RuntimeException | OutOfMemoryError e) { android.util.Log.w("UrTVHome", "simple preview", e); }   // no picture on this TV: the switches work without it
+        });
+    }
+
+    /** «عدد التطبيقات»: three numbers in one row; OK goes to the next, ◀ ▶ to the one beside it */
+    private Row apps() {
+        final Row r = new Row(30, ROW_H);
+        r.label.setText(S.t("عدد التطبيقات"));
+        final TextView[] cells = new TextView[CleanKeep.APPS.length];
+        LinearLayout seg = new LinearLayout(this);
+        seg.setLayoutDirection(Dir.layout());
+        for (int i = 0; i < cells.length; i++) {
+            cells[i] = text(Digits.of(String.valueOf(CleanKeep.APPS[i])), 28, medium, look.text);
+            cells[i].setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(Math.round(px(58) * big), Math.round(px(52) * big));
+            if (i > 0) p.setMarginStart(px(8));
+            seg.addView(cells[i], p);
         }
-        final View first = cancel;
-        first.post(first::requestFocus);   // the focus starts on «إلغاء» (when it is on: on the way back)
-    }
-
-    /** «تخصيص»: one tick per thing that may stay; the clock, the date and the apps bar always do */
-    private void sheet() {
-        col.addView(text(S.t("تخصيص UrTV النظيف"), 30, "Medium", look.text), lp(dp(8)));
-        col.addView(text(S.t("اختر القليل اللي يبقى. الساعة والتاريخ وشريط التطبيقات دائمًا."), 20, "Regular", look.sub), lp(dp(16)));
-        final Set<String> keep = new LinkedHashSet<>(CleanMode.keep(this));
-        View firstRow = null;
-        // «بطاقة الصلاة» (none / the line / the card) and, with the card, «مكان البطاقة»: one press goes to the next choice
-        final TextView prayerRow = button("", null), placeRow = button("", null);
-        final Runnable fill = () -> {
-            prayerRow.setText(S.t("بطاقة الصلاة") + ": " + modeName(CleanMode.prayer(this)));
-            placeRow.setText(S.t("مكان البطاقة") + ": " + placeName(CleanMode.place(this)));
-            placeRow.setVisibility(CleanKeep.CARD.equals(CleanMode.prayer(this)) ? View.VISIBLE : View.GONE);
+        r.end(seg);
+        r.paint = () -> {
+            int now = CleanMode.apps(this);
+            boolean f = r.isFocused();
+            for (int i = 0; i < cells.length; i++) {
+                boolean on = CleanKeep.APPS[i] == now;
+                int ink = f ? look.onFocus : look.text, paper = f ? look.focus : look.base;
+                cells[i].setBackground(GlassPaint.fill(this, on ? 0xFF000000 | ink : ink & 0xFFFFFF | 0x16000000, 7, 0));
+                cells[i].setTextColor(on ? 0xFF000000 | paper : ink);
+                cells[i].setSelected(on);
+            }
+            r.setContentDescription(S.t("عدد التطبيقات") + ": " + Digits.of(String.valueOf(now)));
         };
-        prayerRow.setOnClickListener(v -> { CleanMode.setPrayer(this, next(CleanKeep.PRAYER_MODES, CleanMode.prayer(this))); fill.run(); });
-        placeRow.setOnClickListener(v -> { CleanMode.setPlace(this, next(CleanKeep.PRAYER_PLACES, CleanMode.place(this))); fill.run(); });
-        fill.run();
-        col.addView(prayerRow, lp(dp(8)));
-        col.addView(placeRow, lp(dp(8)));
-        firstRow = prayerRow;
-        for (final String o : CleanKeep.OPTIONS) {
-            final TextView row = button(mark(keep.contains(o)) + name(o), null);
-            row.setOnClickListener(v -> {
-                if (keep.contains(o)) keep.remove(o); else keep.add(o);
-                CleanMode.setKeep(this, keep);
-                row.setText(mark(keep.contains(o)) + name(o));
-            });
-            col.addView(row, lp(dp(8)));
-        }
-        LinearLayout.LayoutParams dp = lp(0);
-        dp.topMargin = dp(16);
-        col.addView(button(S.t("تم"), v -> { customising = false; render(); }), dp);
-        final View f = firstRow;
-        f.post(f::requestFocus);
+        r.setOnClickListener(v -> step(r, 1, true));
+        r.setOnKeyListener((v, code, e) -> {
+            if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) return false;
+            if (e.getAction() == KeyEvent.ACTION_DOWN) step(r, code == Dir.forwardKey() ? 1 : -1, false);
+            return true;
+        });
+        r.paint.run();
+        return r;
     }
 
-    private static String next(String[] all, String now) {
-        for (int i = 0; i < all.length; i++) if (all[i].equals(now)) return all[(i + 1) % all.length];
-        return all[0];
+    private void step(Row r, int d, boolean round) {
+        int i = 0, n = CleanKeep.APPS.length;
+        while (i < n - 1 && CleanKeep.APPS[i] != CleanMode.apps(this)) i++;
+        int to = round ? (i + d) % n : Math.max(0, Math.min(n - 1, i + d));
+        if (to == i) return;
+        CleanMode.setApps(this, CleanKeep.APPS[to]);
+        r.paint.run();
+        draw();
     }
-
-    private String modeName(String m) {
-        return CleanKeep.CARD.equals(m) ? S.t("بطاقة") : CleanKeep.NONE.equals(m) ? S.t("بدون") : S.t("سطر تحت التاريخ");
-    }
-
-    private String placeName(String p) {
-        return PrayerCardBox.BELOW.equals(p) ? S.t("تحت الساعة") : PrayerCardBox.OPPOSITE.equals(p) ? S.t("الجهة المقابلة للساعة") : S.t("وسط الشاشة");
-    }
-
-    private static String mark(boolean on) { return on ? "✓  " : "▢  "; }
 
     private String name(String o) {
         switch (o) {
-            case CleanMode.WIFI: return S.t("علامة الواي فاي");
-            case CleanMode.GREETING: return S.t("التحية");
-            default: return S.t("زر الإعدادات");
+            case CleanKeep.PRAYER: return S.t("الصلاة القادمة");
+            case CleanKeep.WEATHER: return S.t("الطقس");
+            case CleanKeep.MATCH: return S.t("مباراة فريقك");
+            default: return S.t("تبديل المنظر");
         }
     }
 
     /** the family PIN first when one is set; then {@code go} (a wrong or cancelled PIN leaves everything as it was) */
     private void pin(final Runnable go) {
         if (!Parental.state(this).pinSet) { go.run(); return; }
-        Parental.confirm(this, Parental.adhanFirst(this), S.tv("\u2066UrTV\u2069 النظيف"), go, () -> { });
+        Parental.confirm(this, Parental.adhanFirst(this), S.tv("الوضع البسيط"), go, () -> { });
     }
 
     // ---------------------------------------------------------------- pieces
 
-    private TextView button(String label, View.OnClickListener click) {
-        TextView t = text(label, 22, "Medium", look.text);
-        t.setGravity(Gravity.CENTER_VERTICAL | Dir.start());
-        t.setPadding(dp(24), dp(16), dp(24), dp(16));
-        t.setFocusable(true);
-        t.setClickable(true);
-        t.setId(View.generateViewId());
-        if (click != null) t.setOnClickListener(click);
-        GlassPaint.card(t, look, 14);
-        return t;
+    /** a row of the page: its words at the start, a switch (or its own piece) at the end; white under the focus */
+    private final class Row extends LinearLayout {
+        final TextView label;
+        private final Switch sw;
+        Runnable paint = () -> { };
+
+        Row(int size, int h) {
+            super(CleanActivity.this);
+            setOrientation(HORIZONTAL);
+            setLayoutDirection(Dir.layout());
+            setGravity(Gravity.CENTER_VERTICAL);
+            setPadding(px(26), 0, px(26), 0);
+            setFocusable(true);
+            setClickable(true);
+            setId(View.generateViewId());
+            label = text("", size, size > 30 ? medium : regular, look.text);
+            addView(label, new LayoutParams(0, -2, 1f));
+            sw = new Switch();
+            addView(sw, new LayoutParams(px(74), px(42)));
+            dress(false);
+        }
+
+        void end(View v) { sw.setVisibility(GONE); addView(v); }
+
+        void on(boolean on) {
+            sw.on = on;
+            sw.invalidate();
+            setSelected(on);
+            setContentDescription(label.getText() + ": " + (on ? S.t("شغّال") : S.t("مطفأ")));
+        }
+
+        private void dress(boolean has) {
+            setBackground(GlassPaint.fill(CleanActivity.this, has ? look.focus : look.light ? 0x1414161A : 0x16FFFFFF, 11, 0));
+            label.setTextColor(has ? look.onFocus : look.text);
+            sw.off = (has ? look.onFocus : look.text) & 0xFFFFFF | 0x47000000;
+            sw.invalidate();
+            setElevation(has ? px(16) : 0);
+        }
+
+        @Override protected void onFocusChanged(boolean has, int dir, android.graphics.Rect from) {
+            super.onFocusChanged(has, dir, from);
+            dress(has);
+            paint.run();
+        }
     }
 
-    private LinearLayout.LayoutParams bw(boolean gap) {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1f);
-        if (gap) p.setMarginStart(dp(16));
+    /** green when on, its knob at the end side of the reading; the state is in the knob's place too, not in the colour alone */
+    private final class Switch extends View {
+        boolean on;
+        int off;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Switch() { super(CleanActivity.this); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
+        @Override protected void onDraw(Canvas c) {
+            float h = getHeight(), w = getWidth(), in = h * 4 / 42;
+            p.setColor(on ? 0xFF2FB958 : off);
+            c.drawRoundRect(0, 0, w, h, h / 2, h / 2, p);
+            p.setColor(0xFFFFFFFF);
+            boolean right = on != Dir.rtl();
+            c.drawCircle(right ? w - h / 2 : h / 2, h / 2, h / 2 - in, p);
+        }
+    }
+
+    private LinearLayout.LayoutParams row(int h, int under) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, px(h));
+        p.bottomMargin = px(under);
         return p;
     }
 
-    private TextView text(String s, float sp, String weight, int color) {
+    private FrameLayout.LayoutParams at(int w, int h, int side, int edge, int top) {
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(w > 0 ? px(w) : w, h > 0 ? px(h) : h, Gravity.TOP | side);
+        p.leftMargin = p.rightMargin = px(edge);
+        p.topMargin = px(top);
+        return p;
+    }
+
+    private TextView text(String s, float size, Typeface face, int color) {
         TextView t = new TextView(this);
         t.setText(s);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(size) * big);
         t.setTextColor(color);
+        t.setTypeface(face);
         t.setGravity(Dir.start());
-        t.setLineSpacing(dp(4), 1f);
-        try { t.setTypeface(Typeface.createFromAsset(getAssets(), "fonts/Thmanyah-" + weight + ".otf")); }
-        catch (RuntimeException ignored) { }
+        t.setTextDirection(Dir.text());
         return t;
     }
 
-    private LinearLayout.LayoutParams lp(int bottom) {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-        p.bottomMargin = bottom;
-        return p;
-    }
-
-    private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+    private int px(float v) { return CouchPlan.px(v, getResources().getDisplayMetrics().heightPixels); }
 }

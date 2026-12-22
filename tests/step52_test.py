@@ -45,7 +45,7 @@ check("home card: the card styles' drop shadow is off on the home (a straight-ed
 check("the idle page: the 60 s render covers only the adhkar and stocks, 7 s off the 15 s beat (the two ran in one frame with the clock's minute: the once-a-minute spike)",
       "setTimeout(() => setInterval(() => renderPanel(false, 'adhkar', 'stocks'), 60*1000), 7000);" in tpl)
 st = src(SAVER / "SettingsActivity.java")
-check("settings: the «UrTV النظيف» row is asked again at each return and 1.5 s later (it said «مفعّل» only after reopening); the auto-update switch has a 32 px gap above it",
+check("settings: the «الوضع البسيط» row is asked again at each return and 1.5 s later (it said «مفعّل» only after reopening); the auto-update switch has a 32 px gap above it",
       "cleanAsked = false;   // asked again each time" in st and "root.postDelayed(() -> { if (!isFinishing() && !isDestroyed()) { cleanAsked = false; homeCleanSeen(); } }, 1500);" in st
       and "topMargin += dp(32)" in st and 'View autoRow = row("التحديث التلقائي للصفحة"' in st)
 

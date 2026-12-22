@@ -79,8 +79,8 @@ check("a card is as «كمّل المشاهدة»'s (1.12, the lift, the ring), 
       "scaleTo(v, has ? 1.12f : 1f);" in card and "guarded(ParentalPolicy.GRID, pkg, label," in card and "kindNames.get(" not in card
       and "scrollToKindRow(line);" in card)
 check("the page slides to a row once it is laid out (a row just built has no place yet)", "if (!line.isLaidOut() || !kindRowsBox.isLaidOut())" in fn(main, "private void scrollToKindRow("))
-check("never in «UrTV النظيف» or an edit mode; the look recolours the names; the margins follow the bar", "cleanShown || edit != null || appsEdit != null" in fn(main, "private boolean kindRowsWanted()")
-      and "if (on) clearKindRows();" in main and "for (TextView t : kindNames)" in main and "kindRowsBox.setLayoutParams(k);" in main)
+check("never in «الوضع البسيط» or an edit mode; the look recolours the names; the margins follow the bar", "cleanShown || edit != null || appsEdit != null" in fn(main, "private boolean kindRowsWanted()")
+      and "if (on) {" in main and "clearKindRows();   // no extra rows" in main and "for (TextView t : kindNames)" in main and "kindRowsBox.setLayoutParams(k);" in main)
 check("the inputs (a favourite HDMI) are not apps of a kind", "InputFav.isInput(a.pkg)" in show)
 check("the app's own category is read on the loading thread with the rest", "a.kind = ai.applicationInfo.category;" in fn(main, "private App appOf("))
 check("«كمّل المشاهدة» is as it was: its own row, its wiring, its loader", "c.setNextFocusDownId(!tvCards.isEmpty() ? tvCards.get(0).get(" in fn(main, "private void wireFocus()")

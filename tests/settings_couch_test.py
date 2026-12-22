@@ -27,11 +27,11 @@ check("the side is a plain list: the name alone in one size (no icon, no bar mar
 short = dict(zip(re.findall(r"\w+", hub.split("static final String[] SHORT_KEYS = {")[1].split("};")[0]),
                  re.findall(r'"([^"]+)"', hub.split("static final String[] SHORT_LINES = {")[1].split("};")[0])))
 check("v2: every section has its line (search aside), plain words: no «*», no «·», no marks",
-      set(short) == {"PRAY", "PHOTOS", "LOOK", "SAVER", "APPS", "CONTENT", "FAMILY", "LANG", "UPDATE"}
+      set(short) == {"SIMPLE", "PRAY", "PHOTOS", "LOOK", "SAVER", "APPS", "CONTENT", "FAMILY", "LANG", "UPDATE"}
       and not any(ch in v for v in short.values() for ch in "*·✦•★") and short["PHOTOS"] == "أضف صورك أو احذفها، والخلفيات", short)
-check("the approved picture's numbers in rem (a 120th of the screen's width; 1 rem = 16 px at 1080p): the edges 98, the side 560, the gap 78, the first row at 186, a section 78 with 8 between, a row 86 with 10, radius 22",
+check("the approved picture's numbers in rem (a 120th of the screen's width; 1 rem = 16 px at 1080p): the edges 98, the side 560, the gap 78, the first row at 186, a section 72 with 4 between (4.4: ten of them since «الوضع البسيط»; nine were 78 with 8, the tenth was under the edge), a row 86 with 10, radius 22",
       "rem = c.getResources().getDisplayMetrics().widthPixels / 120f;" in cs
-      and [num(k) * 16 for k in ("SAFE_X", "SIDE", "GAP", "TOP", "SEC_H", "SEC_GAP", "ROW_H", "ROW_GAP", "ROW_RADIUS", "SEC_RADIUS")] == [98, 560, 78, 186, 78, 8, 86, 10, 22, 22]
+      and [num(k) * 16 for k in ("SAFE_X", "SIDE", "GAP", "TOP", "SEC_H", "SEC_GAP", "ROW_H", "ROW_GAP", "ROW_RADIUS", "SEC_RADIUS")] == [98, 560, 78, 186, 72, 4, 86, 10, 22, 22]
       and [num(k) * 16 for k in ("TITLE", "HEAD", "SEC_TEXT", "ROW_TEXT", "ROW_VALUE", "SHEAD", "HINT", "BOX", "THUMB_W", "THUMB_H", "THUMB_RADIUS", "HINT_BOTTOM", "PAD")] == [46, 38, 30, 30, 26, 24, 24, 40, 104, 58, 12, 58, 24])
 check("…its colours: the home's scene blurred under a veil that leaves a third of its light, rows 8.5 % white, the shown section 15 %, the value 70 %, the focus white with #16141c, the toggle's green #32c75f",
       "SHEET = 0xA8100E14" in cs and "ROW = 0x16FFFFFF" in cs and "SEC_ON = 0x26FFFFFF" in cs and "VALUE = 0xB3FFFFFF" in cs and "INK = 0xFF16141C" in cs and "GREEN = 0xFF32C75F" in cs)

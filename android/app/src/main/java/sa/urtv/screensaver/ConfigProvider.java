@@ -37,6 +37,8 @@ import java.util.List;
  *
  * 4.3: query .../homepacks gives the packs the home's wallpaper rotates (id, n, ours, rev; id "" and n 0 when none); openFile .../homepack/ID/N opens photo N of one of them, read only.
  *
+ * .../nextmatch: one row (line) with the followed teams' next match, none when there is none (the home's «الوضع البسيط»).
+ *
  * .../dreaming: one row (dreaming 1|0), whether the dream or its preview is on the screen (the home's «الأذان على شاشة التوقف فقط»).
  *
  * «تحكم من الجوال» (the launcher's phone control) uses call(), and only with PHONE_SETTINGS (signature, same key):
@@ -69,6 +71,12 @@ public class ConfigProvider extends ContentProvider {
             if (set.isEmpty()) h.addRow(new Object[] {"", 0, p.homeOurs() ? 1 : 0, rev});
             for (java.util.Map.Entry<String, Integer> e : set.entrySet()) h.addRow(new Object[] {e.getKey(), e.getValue(), p.homeOurs() ? 1 : 0, rev});
             return h;
+        }
+        if (uri != null && uri.getPathSegments().size() == 1 && "nextmatch".equals(uri.getPathSegments().get(0))) {   // «الوضع البسيط»: the followed teams' next match in one line, asked only while its switch is on
+            MatrixCursor m = new MatrixCursor(new String[] {"line"});
+            String line = NextMatch.cached(getContext(), p, null);
+            if (line != null) m.addRow(new Object[] {line});
+            return m;
         }
         if (isOwn(uri)) {
             MatrixCursor o = new MatrixCursor(new String[] {"n", "mode", "rev", "dates", "home", "dark"});

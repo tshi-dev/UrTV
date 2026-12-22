@@ -88,9 +88,12 @@ final class Greeting {
     }
 
     /** «tvOS» (TvosHome): {the temperature, a short word, the city}, by the same rules as the line: null when it is turned off, not known or too old. The digits are the clock's beside it (Digits) */
-    String[] now(ConfigSnapshot snap) {
+    String[] now(ConfigSnapshot snap) { return now(context, snap); }
+
+    /** the same for a page that has no greeting (CleanActivity's preview): the last answer that is kept, nothing asked */
+    static String[] now(Context c, ConfigSnapshot snap) {
         Config s = Config.of(snap);
-        SharedPreferences sp = prefs();
+        SharedPreferences sp = c.getSharedPreferences("greeting", Context.MODE_PRIVATE);
         boolean here = s.lat.equals(sp.getString("lat", "")) && s.lon.equals(sp.getString("lon", ""));
         if (!s.on || snap.partOff("weather") || !here || !sp.contains("code") || System.currentTimeMillis() - sp.getLong("at", 0) >= STALE_MS) return null;
         return new String[] {GreetingText.digits(Math.round(sp.getFloat("temp", 0)) + "°", Digits.latin()), GreetingText.brief(sp.getInt("code", -1), GreetingText.seenDust(sp.getFloat("dust", 0), sp.getFloat("vis", -1))), S.tv(s.city)};
