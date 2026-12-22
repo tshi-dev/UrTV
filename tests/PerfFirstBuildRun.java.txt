@@ -27,8 +27,18 @@ public final class PerfFirstBuildRun {
     /** applyLook's part that builds again */
     void light(boolean l) { if (l != lightNow) buildApps(); lightNow = l; }
 @FIRSTLOOK@
+    /** couchTick: «كنبة» comes or goes with the layout; true when it turned */
+    static final class Couch { void light(boolean l) { } }
+    Couch couch;
+    boolean couchTick(ConfigSnapshot k) {
+        boolean want = "couch".equals(k.homeLayout);
+        if (want == (couch != null)) return false;
+        couch = want ? new Couch() : null;
+        return true;
+    }
     void row(ConfigSnapshot cfg) {
-        light(cfg.light);
+        boolean couchTurned = couchTick(cfg);
+        light(couch == null && cfg.light);   // «كنبة» has its own light mode: the rest of the home stays dark under it (applyLook)
 @ROW@
     }
     public static void main(String[] a) {   // "kept fresh": each "way,layout,size,rows,l|d"

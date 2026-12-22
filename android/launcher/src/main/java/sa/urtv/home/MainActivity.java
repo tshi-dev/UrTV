@@ -3480,7 +3480,7 @@ public class MainActivity extends Activity {
      */
     private void wireNudge() {
         if (nudge == null || pills == null || pills.isEmpty()) return;
-        if (couch != null) return;   // a card of the row: wireFocus
+        if (couch != null) { couch.row(); return; }   // a card of the row: its glass and place here, its arrows in wireFocus
         boolean on = nudge.getVisibility() == View.VISIBLE && !noticeFixed;   // a notice without a button: nothing up there to reach
         for (View p : pills) p.setNextFocusUpId(on ? nudgeCard.getId() : p.getId());
         int pill0 = pills.get(0).getId();
@@ -3569,7 +3569,6 @@ public class MainActivity extends Activity {
     /** as the home comes to the front: show or hide the bar; {@code takeFocus} puts the focus on it the first time it appears (after the home has laid out and put its own focus), so OK is all it takes */
     private void updateHomeNudge(boolean takeFocus) {
         if (nudge == null) return;
-        if (cleanShown && couch != null) { nudge.setVisibility(View.GONE); couch.row(); }
         if (cleanShown) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // «UrTV النظيف»: no notices
         android.content.SharedPreferences np = getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
         long nowMs = System.currentTimeMillis();
