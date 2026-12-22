@@ -22,8 +22,8 @@ with tempfile.TemporaryDirectory() as t:
             if l.startswith(("PASS", "FAIL")): print(l); failed += l.startswith("FAIL")
         check("the JVM test ran to the end", r.returncode == 0 or "FAIL" in r.stdout, r.stderr[-400:])
 def src(n):
-    """a screen's source; a question game's with the screens it is built on (AskActivity, PickActivity)"""
-    t = (APP / n).read_text(encoding="utf-8"); m = re.search(r"class \w+ extends (AskActivity|PickActivity)\b", t)
+    """a screen's source; a question game's with the screens it is built on (AskActivity, PickActivity, PartyActivity)"""
+    t = (APP / n).read_text(encoding="utf-8"); m = re.search(r"class \w+ extends (AskActivity|PickActivity|PartyActivity)\b", t)
     return t + (src(m.group(1) + ".java") if m else "")
 reg, gl, room, page = src("GameRegistry.java"), src("QuizGamesActivity.java"), src("GamePhoneRoom.java"), (ROOT / "assets/quiz/game.html").read_text(encoding="utf-8")
 manifest = (ROOT / "android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
@@ -32,7 +32,7 @@ for gid, act in GAMES.items():
     a = src(act + ".java")
     check(f"{gid}: in the registry (needs phones), in the filter's list, in the manifest (not exported, landscape), and a GameActivity",
           re.search(r'new Game\("%s", "[^"]+", "[^"]+", "%s", true, true\)' % (gid, act), reg) is not None and f'"{gid}"' in reg.split("PHONE_GAMES = {")[1].split("}")[0]
-          and re.search(r'android:name="\.%s"\s+android:exported="false"\s+android:screenOrientation="landscape"' % act, manifest) is not None and re.search(rf"class {act} extends (GameActivity|AskActivity|PickActivity)\b", a) is not None and "extends GameActivity" in a)
+          and re.search(r'android:name="\.%s"\s+android:exported="false"\s+android:screenOrientation="landscape"' % act, manifest) is not None and re.search(rf"class {act} extends (GameActivity|AskActivity|PickActivity|PartyActivity)\b", a) is not None and "extends GameActivity" in a)
     check(f"{gid}: opens the phone room itself (the phones are the game), takes no socket of its own, writes no colour of its own",
           "openPhones()" in a and not re.search(r"ServerSocket|QuizServer|QuizRoom(?!\.Q\b)|java\.net\.", a) and not re.search(r"0x[0-9A-Fa-f]{8}|Color\.parseColor", a))
 fh = src("ForeheadActivity.java")
@@ -50,8 +50,8 @@ check("closest: the items come from the bundled bank, nothing repeats on this TV
       'GameBundles.load(this, "closest")' in cl and "GamePrefs.remember(this, id(), r)" in cl and "GamePhoneRoom.TEXT" in cl and "unit.isEmpty() ? S.t(\"رقم\") : unit}, null, 1)" in cl and "game.give(p, -1, t[0], now)" in cl and "ClosestGame.options(it.value, rnd)" in cl and "ClosestGame.nearest(o, it.value)" in cl and "inputmode', 'numeric'" in page)
 check("the bundled closest bank is a bundle (no readable Arabic, no JSON)", (ROOT / "assets/games/closest.gb").read_bytes()[:3] == b"GB1" and "مساحة".encode() not in (ROOT / "assets/games/closest.gb").read_bytes())
 li = src("LiarActivity.java")
-check("liar: the roles go only to the tellers' own phones (a secret card), the others hear the three names; the vote is a pick card; nothing on the TV names the liar before the reveal; nothing repeats on this TV",
-      "GamePhoneRoom.SECRET, names[i]" in li and "game.liarIs(i)" in li and li.count("liarIs(") == 2 and "handOver(names[p], game.liarIs(p)" in li and "game.liar()" in li and li.index("case REVEAL: {") < li.index("game.liar()") and "GamePhoneRoom.PICK" in li and "GamePrefs.remember(this, id(), r)" in li and 'GameBundles.load(this, "liar")' in li)
+check("liar: the roles go only to the tellers' own phones (a secret card), the others hear the three names; the vote is the same pick card on every phone, never offering yourself; nothing on the TV names the liar before the reveal; nothing repeats on this TV",
+      "GamePhoneRoom.SECRET, names[i], game.liarIs(i)" in li and li.count("liarIs(") == 2 and "handOver(names[p], game.liarIs(p)" in li and "if (t[j] != i) acts[k++] = j;" in li and li.count("game.liar()") == 2 and "game.reveal(); int l = game.liar();" in li and "case REVEAL: {\n                gameGround(); int l = game.liar();" in li and "GamePrefs.remember(this, id(), r)" in li and 'GameBundles.load(this, "liar")' in li)
 check("the bundled liar topics are a bundle", (ROOT / "assets/games/liar.gb").read_bytes()[:3] == b"GB1" and "موقف".encode() not in (ROOT / "assets/games/liar.gb").read_bytes())
 em = src("EmojiActivity.java")
 check("emoji: the puzzles come from the bundled bank, nothing repeats on this TV; the options are a pick card of four, the time of each answer is the room's own clock (repliedAt)",

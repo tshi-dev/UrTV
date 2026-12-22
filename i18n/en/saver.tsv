@@ -1510,13 +1510,6 @@
 من 3 إلى 10 جوالات. يظهر سؤال على التلفزيون.	3 to 10 phones; a question shows on the TV.
 كل لاعب يكتب إجابة قصيرة (30 حرفًا) في جواله، ولا أحد يعرف لمن هي.	Each types a short answer (30 characters); nobody knows whose.
 تظهر الإجابات واحدة واحدة بلا أسماء، ويصوّت الجميع على كاتبها، إلا كاتبها نفسه.	Answers come up one at a time without names; everyone but the writer votes who wrote it.
-اكشفوا الكذّاب بين ثلاثة يحكون قصصهم.	Find the liar among three storytellers.
-كشف الكذّاب: نقطتان. الكذّاب: نقطة عن كل مصوّت انخدع.	Finding the liar: 2. The liar: 1 for every voter fooled.
-بعد 3 أو 5 أو 6 جولات يفوز الأعلى.	After 3, 5 or 6 rounds the highest wins.
-من 4 إلى 10 جوالات. يسمّي التلفزيون ثلاثة لاعبين وموضوعًا.	4 to 10 phones; the TV names three players and a topic.
-كل واحد من الثلاثة يشوف سرًّا على جواله: «احكِ قصة حقيقية» (اثنان) أو «اكذب» (واحد).	Each of the three sees a secret: tell a true story (two) or lie (one).
-يحكون قصصهم (60 أو 90 أو 120 ثانية) والباقون يسألون.	They tell their stories and the others question them.
-يصوّت الباقون من جوالاتهم: من كذب؟	The others vote on their phones: who lied?
 اعرف الكلمة اللي يدل عليها سطر الإيموجي قبل الباقين.	Work out the word a line of emoji stands for, before the others.
 يلمّح قائدكم بكلمة واحدة تربط كلمات فريقكم على اللوحة، فتكشفونها قبل الفريق الآخر.	Your captain gives a one-word clue that links your team's words; uncover them before the other team.
 أول فريق يكشف كل كلماته يفوز، ويُظهر التلفزيون المفتاح في النهاية.	The first team to uncover all its words wins; the TV shows the key at the end.
@@ -1946,3 +1939,19 @@ tvOS	tvOS
 كل واحد يكتب رقمه في جواله، ويكفي جوال واحد.	Everyone types their number on their phone; one phone is enough.
 بريموت واحد: نقطة لأقرب رقم من الأربعة. بالجوالات: الأقرب 3 (5 إذا كان بالضبط)، ثم 2، ثم 1.	One remote: a point for the nearest of the four numbers. Phones: 3 for the nearest (5 if it is exact), then 2, then 1.
 بعد كل سؤال يظهر الرقم الصحيح. ولحالك بالجوال: نقطة إذا كان رقمك قريب.	After each question the right number shows. On your own with a phone: a point when your number is near.
+شوفوا سركم في جوالاتكم	See your secret on your phones
+واحد من الثلاثة يكذب	One of the three is lying
+احكوا قصصكم، والباقي يسألون	Tell your stories, the others ask
+كشفتوا الكذّاب! نقطة للباقين	You found the liar! A point for everyone else
+ما أحد كشف الكذّاب. نقطتين لـ %s	Nobody found the liar. Two points for %s
+كشف الكذّاب: %s	Found by: %s
+كشف الكذّاب: %s. ونقطتين لـ %s	Found by: %s. Two points for %s
+الكذّاب: %s	The liar: %s
+ثلاثة يحكون قصصهم وواحد منهم يكذب. اكشفوه.	Three tell their stories and one of them is lying. Find them.
+كل واحد يشوف سره في جواله، ويصوّت منه.	Everyone sees their secret on their phone, and votes there.
+اللي يكشف الكذّاب له نقطة. وإذا كشفه أقل من نص اللاعبين، للكذّاب نقطتين.	Finding the liar is 1 point. If fewer than half of the players find them, the liar gets 2.
+بعد آخر جولة يفوز الأعلى نقاطًا.	After the last round the highest score wins.
+من 3 إلى 10 لاعبين، بريموت واحد أو بالجوالات.	3 to 10 players, with one remote or with phones.
+التلفزيون يختار ثلاثة وموضوع. كل واحد منهم يشوف سره وحده: «احكِ قصة حقيقية» أو «اكذب».	The TV picks three players and a topic. Each of them sees their secret alone: “Tell a true story” or “Lie”.
+بريموت واحد: الريموت يمر عليهم، والباقين يغطون عيونهم.	One remote: it goes round to them while the others cover their eyes.
+يحكون، والباقي يسألون. بعدها الكل يصوّت، حتى اللي حكوا.	They tell, the others ask. Then everyone votes, the tellers too.

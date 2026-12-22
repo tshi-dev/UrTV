@@ -6,206 +6,169 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Random;
-
-import sa.urtv.screensaver.games.liar.LiarRemote;
 
 import sa.urtv.screensaver.games.author.AuthorGame;
 import sa.urtv.screensaver.games.liar.LiarGame;
 
 /**
- * «واحد يكذب» (docs/GAMES-NEW.md): three players tell a short story on one topic, one of the three is made up; the others question them and vote on the liar. The
- * phones carry the secret roles (a true story, or «اكذب»). 4 to 10 phones. The rules are LiarGame (no Android); the topics are the bundled bank assets/games/liar.gb.
+ * «واحد يكذب» (docs/GAMES-NEW.md): three players tell a short story on one topic, one of the three is made up; everyone votes on the liar. 3 to 10 people, with phones (the secret on each
+ * teller's own phone, a vote on every phone) or one remote (the remote goes round for the secret, the room points and the host marks it). The switch between the two keeps the points and the
+ * round. The rules are LiarGame (no Android); the topics are the bundled bank assets/games/liar.gb.
  */
-public class LiarActivity extends GameActivity {
-    private enum Screen { SETUP, LOBBY, DEAL, TELL, VOTE, REVEAL, END }
-    static final long VOTE_MS = 30_000, REVEAL_MS = 9_000, DEAL_MS = 25_000;
+public class LiarActivity extends PartyActivity {
+    private enum Screen { SETUP, LOBBY, DEAL, TELL, VOTE, REVEAL, BOARD, END }
+    static final long VOTE_MS = 45_000, REVEAL_MS = 9_000, BOARD_MS = 6_000, DEAL_MS = 30_000;
     private Screen screen = Screen.SETUP;
-    private GameChips chips; private List<AuthorGame.Prompt> bank; private LiarGame game; private GameScore score; private String[] names = new String[0];
-    private boolean remote; private int dealK, voteSel;   // «ريموت واحد»: the remote goes to each teller (hand-over), the vote is a show of hands
-    private long phaseAt, tellMs, pausedAt; private TickTimer timer; private int sel; private final Random rnd = new Random();
+    private List<AuthorGame.Prompt> bank; private LiarGame game; private long tellMs; private int dealt, seen; private boolean rang;
 
     @Override protected String id() { return "liar"; }
-    @Override protected String namesKind() { return remoteOn(chips) ? "players" : null; }
-    @Override protected int namesCount() { return LiarRemote.MIN_PLAYERS + chips.picked("players"); }
-    @Override protected boolean inPlay() { return screen == Screen.DEAL || screen == Screen.TELL || screen == Screen.VOTE || screen == Screen.REVEAL; }
+    @Override protected String namesKind() { return "players"; }
+    @Override protected int namesCount() { return LiarGame.MIN_PLAYERS + chips.picked("players"); }
+    @Override protected String[] phoneHidden() { return new String[] {"players"}; }
+    @Override protected boolean inPlay() { return screen != Screen.SETUP && screen != Screen.LOBBY && screen != Screen.END; }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         bank = AuthorGame.parse(GameBundles.load(this, "liar"));
-        String[] rs = new String[LiarGame.ROUNDS.length], secs = new String[LiarGame.TELL_SECONDS.length];
-        for (int i = 0; i < rs.length; i++) rs[i] = num(LiarGame.ROUNDS[i]);
-        for (int i = 0; i < secs.length; i++) secs[i] = S.t("%s ثانية", num(LiarGame.TELL_SECONDS[i]));
-        String[] ps = new String[LiarGame.MAX_PLAYERS - LiarRemote.MIN_PLAYERS + 1]; for (int i = 0; i < ps.length; i++) ps[i] = num(LiarRemote.MIN_PLAYERS + i);
-        chips = new GameChips().add("rounds", S.t("الجولات"), rs, 1).add("time", S.t("وقت الحكاية"), secs, 1).add("kids", S.t("للأطفال"), new String[]{S.tv(ON_OFF[0]), S.tv(ON_OFF[1])}, 0).add("players", S.t("اللاعبون"), ps, 0);
+        String[] ps = new String[LiarGame.MAX_PLAYERS - LiarGame.MIN_PLAYERS + 1]; for (int i = 0; i < ps.length; i++) ps[i] = num(LiarGame.MIN_PLAYERS + i);
+        chips = new GameChips().add("players", S.t("اللاعبين"), ps, 1).add("rounds", S.t("الجولات"), nums(LiarGame.ROUNDS), 1).add("time", S.t("وقت الحكاية"), seconds(LiarGame.TELL_SECONDS), 1).add("kids", S.t("للأطفال"), onOff(), 0);
         modeChip(chips, 1);
         remembered(soundChip(chips));
     }
     @Override protected void onPause() { super.onPause(); keep(); }
     private void keep() { if (game != null) { List<String> r = new ArrayList<>(game.asked()); Collections.reverse(r); GamePrefs.remember(this, id(), r); } }
-    private boolean onPhones() { return phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
+    private void go(Screen s) { screen = s; mark(); redraw(); }
 
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
-    @Override protected GameChips lobbyChips() { return chips; }
     private void start() {
-        if (bank == null) { toast(S.t("قريبًا")); return; }
+        keep(); game = null; closePhones();
+        if (bank == null) { toast(S.t("قريبًا")); go(Screen.SETUP); return; }
         if (remoteOn(chips)) { startRemote(); return; }
-        remote = false;
-        if (!openPhones()) return;
-        screen = Screen.LOBBY; phoneLobby = true; redraw();
+        if (!openPhones()) { go(Screen.SETUP); return; }
+        phoneLobby = true; go(Screen.LOBBY);
     }
     private void startWithPhones() {
         String[] in = takeSeats(LiarGame.MIN_PLAYERS, LiarGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in == null) return;
-        int n = in.length; names = in;
-        List<AuthorGame.Prompt> picks = AuthorGame.pick(bank, LiarGame.ROUNDS[chips.picked("rounds")], chips.picked("kids") == 1, new HashSet<>(GamePrefs.recent(this, id())), rnd);
-        game = new LiarGame(n, picks, rnd); score = new GameScore(n);
-        tellMs = LiarGame.TELL_SECONDS[chips.picked("time")] * 1000L;
-        toDeal();
+        names = in; who = cast(in.length, true); begin();
     }
-    /** one remote: the players are numbered (or named by the people), the remote goes round for the secret roles, the room votes by hands */
-    private void startRemote() {
-        int n = LiarRemote.MIN_PLAYERS + chips.picked("players"); remote = true; closePhones();
-        names = playerNames(n);
+    /** one remote: the players have the names people wrote, or their numbers; the remote goes round for the secret, the room votes by pointing */
+    private void startRemote() { int n = namesCount(); names = playerNames(n); people(n); begin(); }
+    private void people(int n) { who = new int[n][1]; for (int i = 0; i < n; i++) who[i][0] = GamePeople.seat(i); }
+    private void begin() {
         List<AuthorGame.Prompt> picks = AuthorGame.pick(bank, LiarGame.ROUNDS[chips.picked("rounds")], chips.picked("kids") == 1, new HashSet<>(GamePrefs.recent(this, id())), rnd);
-        game = new LiarGame(n, picks, rnd); score = new GameScore(n);
-        tellMs = LiarGame.TELL_SECONDS[chips.picked("time")] * 1000L;
-        toDeal();
+        game = new LiarGame(names.length, picks, rnd); score = new GameScore(names.length); tellMs = LiarGame.TELL_SECONDS[chips.picked("time")] * 1000L; deal();
     }
-    /** the remote goes to each of the three tellers in turn: the role is shown to that player alone, then the telling starts */
+
+    // ---- the switch: the same people, points and round; the secret is given again the new way
+    @Override protected int[] goesOnWith(boolean toPhones) { return game == null ? null : new int[] {game.players, game.players}; }
+    @Override protected String placeFor(int i) { return i < names.length ? names[i] : null; }
+    @Override protected void onSwitched(String[] seats) {
+        if (seats != null) { names = seats; who = cast(seats.length, true); }
+        if (screen == Screen.DEAL) deal(); else if (screen == Screen.TELL) tellCards(); else if (screen == Screen.VOTE) { sel = 0; voteCards(); } else if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون"));
+    }
+
+    // ---- a round
+    /** the three get their secret alone: a card on their own phone, or the remote in their hand while the others cover their eyes */
+    private void deal() {
+        if (game.phase == LiarGame.Phase.END) { over(); return; }
+        dealt = seen = 0; go(Screen.DEAL); if (!onPhones()) { dealNext(); return; }
+        String topic = S.t("الموضوع: %s", game.topic().text(en));
+        for (int i = 0; i < game.players; i++) {
+            if (!game.isTeller(i)) phones.room.hold(i, S.t("%s يحكون، استعدوا للأسئلة", tellers()));
+            else phones.room.card(i, GamePhoneRoom.SECRET, names[i], game.liarIs(i) ? S.t("اكذب: اخترع قصة") : S.t("احكِ قصة حقيقية"), topic, null, null, -1);
+        }
+    }
     private void dealNext() {
-        if (game == null || game.phase != LiarGame.Phase.DEAL) return;
-        int[] t = game.tellers();
-        if (dealK >= t.length) { toTell(); return; }
-        final int p = t[dealK];
-        handOver(names[p], game.liarIs(p) ? S.t("اكذب: اخترع قصة") : S.t("احكِ قصة حقيقية"), S.t("الموضوع: %s", game.topic().text(en)), () -> { dealK++; dealNext(); });
+        if (game == null || game.phase != LiarGame.Phase.DEAL || onPhones()) return;
+        int[] t = game.tellers(); if (dealt >= t.length) { tell(); return; }
+        final LiarGame g = game; final int p = t[dealt];
+        handOver(names[p], game.liarIs(p) ? S.t("اكذب: اخترع قصة") : S.t("احكِ قصة حقيقية"), S.t("الموضوع: %s", game.topic().text(en)), () -> { if (g != game) return; dealt++; dealNext(); });
     }
-    private void sync() { for (int i = 0; i < game.players; i++) score.points[i] = game.score[i]; }
-
-    /** the three tellers get their secret on their own phone (a true story, or «اكذب»); the others wait */
-    private void toDeal() {
-        if (game.phase == LiarGame.Phase.END) { toEnd(); return; }
-        screen = Screen.DEAL; phaseAt = System.currentTimeMillis();
-        if (remote) { dealK = 0; dealNext(); redraw(); return; }
-        String topic = game.topic().text(en);
-        for (int i = 0; i < game.players; i++) {
-            if (!game.isTeller(i)) phones.room.hold(i, S.t("%s يحكون، استعدوا للأسئلة", tellersText()));
-            else if (game.liarIs(i)) phones.room.card(i, GamePhoneRoom.SECRET, names[i], S.t("اكذب: اخترع قصة"), S.t("الموضوع: %s", topic), null, null, -1);
-            else phones.room.card(i, GamePhoneRoom.SECRET, names[i], S.t("احكِ قصة حقيقية"), S.t("الموضوع: %s", topic), null, null, -1);
-        }
-        redraw();
-    }
-    private String tellersText() { StringBuilder b = new StringBuilder(); for (int t : game.tellers()) b.append(b.length() > 0 ? (en ? ", " : "، ") : "").append(names[t]); return b.toString(); }
-    private void toTell() {
-        game.startTelling(); screen = Screen.TELL; phaseAt = System.currentTimeMillis();
-        if (!remote) for (int i = 0; i < game.players; i++) phones.room.hold(i, game.isTeller(i) ? S.t("احكِ قصتك، وجاوب على الأسئلة") : S.t("اسألوهم، ومن يكذب؟"));
-        redraw();
-    }
-    private void toVote() {
-        game.endTelling(); screen = Screen.VOTE; phaseAt = System.currentTimeMillis();
-        if (remote) { voteSel = 0; redraw(); return; }
+    private String tellers() { List<Integer> v = new ArrayList<>(); for (int t : game.tellers()) v.add(t); return join(v); }
+    private void tell() { rang = false; game.startTelling(); tellCards(); go(Screen.TELL); }
+    private void tellCards() { if (onPhones()) for (int i = 0; i < game.players; i++) phones.room.hold(i, game.isTeller(i) ? S.t("احكِ قصتك، وجاوب على الأسئلة") : S.t("اسألوهم، ومن يكذب؟")); }
+    private void vote() { game.endTelling(); seen = 0; voteCards(); go(Screen.VOTE); }
+    /** every phone gets the same card, the liar's too, so no phone says whose it is; nobody can name themselves */
+    private void voteCards() {
+        if (!onPhones()) return;
         int[] t = game.tellers(); String[] opts = new String[3]; for (int i = 0; i < 3; i++) opts[i] = names[t[i]];
-        for (int i = 0; i < game.players; i++) {
-            if (game.isTeller(i)) { phones.room.hold(i, S.t("الجميع يصوّت عليكم")); continue; }
-            // the pick card offers the three tellers: their numbers in the names list are the options 0 to 2, mapped back to players on the TV
-            phones.room.card(i, GamePhoneRoom.PICK, "", S.t("مين يكذب؟"), "", opts, new int[] {0, 1, 2}, -1);
-        }
-        redraw();
+        for (int i = 0; i < game.players; i++) { int k = 0; int[] acts = new int[game.isTeller(i) ? 2 : 3]; for (int j = 0; j < 3; j++) if (t[j] != i) acts[k++] = j; phones.room.card(i, GamePhoneRoom.PICK, "", S.t("مين يكذب؟"), "", opts, acts, -1); }
     }
-    private void toReveal() {
-        game.reveal(); sync(); screen = Screen.REVEAL; phaseAt = System.currentTimeMillis(); play(QuizSound.CHIME);
-        if (phones != null) phones.room.waitAll(S.t("شوفوا التلفزيون")); redraw();
+    private void reveal() {
+        game.reveal(); int l = game.liar(); for (int i = 0; i < game.players; i++) { score.points[i] = game.score[i]; score.last[i] = game.gained[i]; }
+        play(game.caught ? QuizSound.CHIME : QuizSound.LOW);
+        if (onPhones()) for (int i = 0; i < game.players; i++) phoneSay(i, S.t("الكذّاب: %s", names[l]), pointsWord(game.gained[i]), "", null, null, l, game.caught ? GamePeople.LOST : GamePeople.WINK);
+        go(Screen.REVEAL);
     }
-    private void toEnd() { keep(); sync(); screen = Screen.END; sel = 0; play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); redraw(); }
-
-    @Override protected void onPauseChanged(boolean paused, long now) { if (paused) pausedAt = now; else if (pausedAt != 0) { phaseAt += now - pausedAt; pausedAt = 0; } }
-    @Override protected void onEndRound() { if (game != null) { game.finish(); toEnd(); } }
+    private void onward() { if (screen == Screen.REVEAL) { go(Screen.BOARD); return; } game.next(); deal(); }
+    private void over() { keep(); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); go(Screen.END); }
+    @Override protected void onEndRound() { if (game != null) { game.finish(); over(); } }
 
     @Override protected void onTick(long now) {
-        if (game == null) return;
-        if (remote) { if (screen == Screen.TELL) { long left = tellMs - (System.currentTimeMillis() - phaseAt); if (left <= 0) { toVote(); return; } if (timer != null) timer.set((int) ((left + 999) / 1000)); } return; }
+        if (game == null) return; long age = age();
+        if (screen == Screen.TELL) {   // the phones go on by themselves; with one remote the time is a guide: one soft tone, the host moves on
+            if (bar != null) bar.set(Math.max(0, tellMs - age));
+            if (tellMs > 0 && age >= tellMs) { if (onPhones()) vote(); else if (!rang) { rang = true; play(QuizSound.LOW); } }
+            return;
+        }
         if (!onPhones()) return;
-        long age = now - phaseAt;
-        if (screen == Screen.DEAL) {
-            boolean all = true;
-            for (int t : game.tellers()) all &= phones.room.replied(t);
-            if (all || age >= DEAL_MS) toTell();
-        } else if (screen == Screen.TELL) {
-            if (age >= tellMs) { toVote(); return; }
-            if (timer != null) timer.set((int) ((tellMs - age + 999) / 1000));
-        } else if (screen == Screen.VOTE) {
-            int[] t = game.tellers();
-            for (int p = 0; p < game.players; p++) if (!game.isTeller(p)) { int a = phones.room.reply(p); if (a >= 0 && a < 3) game.vote(p, t[a]); }
-            if (game.allVoted() || age >= VOTE_MS) toReveal();
-        } else if (screen == Screen.REVEAL && age >= REVEAL_MS) { game.next(); toDeal(); }
+        if (screen == Screen.DEAL) { boolean all = true; int n = 0; for (int t : game.tellers()) { all &= phones.room.replied(t) || away(t); if (phones.room.replied(t)) n++; } if (all || age >= DEAL_MS) tell(); else if (n != seen) { seen = n; redraw(); } }
+        else if (screen == Screen.VOTE) {
+            int[] t = game.tellers(); boolean all = true;
+            for (int p = 0; p < game.players; p++) { int a = phones.room.reply(p); if (a >= 0 && a < 3) game.vote(p, t[a]); all &= game.voteOf(p) >= 0 || away(p); }
+            if (all || age >= VOTE_MS) reveal(); else if (game.votes() != seen) { seen = game.votes(); redraw(); }
+        } else if (screen == Screen.REVEAL && age >= REVEAL_MS || screen == Screen.BOARD && age >= BOARD_MS) onward();
     }
 
     @Override protected void onKey(boolean back, boolean ok, int dx, int dy) {
-        switch (screen) {
-            case SETUP: if (keySetup(chips, back, ok, dx, dy)) start(); return;
-            case LOBBY: if (back) { closePhones(); screen = Screen.SETUP; redraw(); } else if (ok) startWithPhones(); return;
-            case DEAL: if (back) openPause(); else if (ok) toTell(); return;
-            case TELL: if (back) openPause(); else if (ok) toVote(); return;
-            case VOTE:
-                if (back) openPause();
-                else if (remote) {   // the room points on the count; the host picks the teller they chose, or «ما اتفقنا»
-                    if (ok) { int[] t = game.tellers(); LiarRemote.applyRoom(game, voteSel < 3 ? t[voteSel] : -1); toReveal(); }
-                    else if (dx != 0) { voteSel = Math.max(0, Math.min(3, voteSel + dx)); redraw(); }
-                } else if (ok) toReveal();
-                return;
-            case REVEAL: if (back) openPause(); else if (ok) { game.next(); toDeal(); } return;
-            default: {
-                if (back) { finish(); return; }
-                int v = keyButtons(sel, 3, ok, dx);
-                if (v >= 0) { if (v != sel) { sel = v; redraw(); } return; }
-                if (v == -1) { closePhones(); game = null; screen = Screen.SETUP; start(); } else if (v == -2) { closePhones(); game = null; screen = Screen.SETUP; redraw(); } else finish();
-            }
+        if (screen == Screen.SETUP) { if (keySetup(chips, back, ok, dx, dy)) start(); return; }
+        if (screen == Screen.LOBBY) { if (back) { closePhones(); go(Screen.SETUP); } else if (ok) startWithPhones(); return; }
+        if (screen == Screen.END) { keyEnd(back, ok, dx, this::start, () -> { game = null; go(Screen.SETUP); }); return; }
+        if (back) { openPause(); return; }
+        if (screen == Screen.VOTE && !onPhones()) {   // the room points on three; the host marks who has the most fingers, or «ما اتفقنا»
+            if (ok) { game.room(sel < 3 ? game.tellers()[sel] : -1); reveal(); return; }
+            int to = dy > 0 ? 3 : dy < 0 && sel == 3 ? 1 : dx != 0 && sel < 3 ? Math.max(0, Math.min(2, sel + dx)) : sel; if (to != sel) { sel = to; redraw(); }
+            return;
         }
+        if (!ok) return;
+        switch (screen) { case DEAL: if (onPhones()) tell(); else dealNext(); break; case TELL: vote(); break; case VOTE: reveal(); break; default: onward(); }
     }
 
+    // ---- the screens
+    private String round() { return S.t("الجولة %s من %s", num(game.index + 1), num(game.total)); }
+    /** the topic on its card and the three who tell */
+    private void three(String line, char face, java.util.function.IntPredicate lit) {
+        gameGround(); head(line, round()); String t = game.topic().text(en);
+        root.addView(card(t, 76, GameLook.CARD, 1728, 210, 2), at(1728, 210, 96, 196));
+        people(game.tellers(), 210, 1500, 790, 300, face, lit, null, null);
+    }
     @Override protected void draw() {
-        timer = null;
+        bar = null;
         switch (screen) {
-            case SETUP: setup(chips, S.t("ابدأ")); break;
-            case LOBBY: drawPhoneLobby(LiarGame.MIN_PLAYERS, LiarGame.MAX_PLAYERS); break;
+            case SETUP: setup(chips, chips.picked("phones") == 1 ? S.t("افتح الغرفة") : S.t("ابدأ")); return;
+            case LOBBY: drawPhoneLobby(LiarGame.MIN_PLAYERS, LiarGame.MAX_PLAYERS); return;
             case DEAL:
-                question(S.t("الجولة %s من %s", num(game.index + 1), num(game.total)), game.topic().text(en), 480);
-                root.addView(centered(tellersText(), 72, L.ink, true), at(1728, 110, 96, 540));
-                root.addView(centered(S.t("شوفوا أدواركم في جوالاتكم، واحد منكم يكذب"), 52, L.ink(0xCC), true), at(1728, 80, 96, 680));
-                hints(S.t("اختيار"), S.t("ابدأوا الحكي"), S.t("رجوع"), S.t("إيقاف"));
-                break;
+                three(onPhones() ? S.t("شوفوا سركم في جوالاتكم") : S.t("واحد من الثلاثة يكذب"), GamePeople.CALM, p -> onPhones() && phones.room.replied(p));
+                hints(S.t("اختيار"), S.t("ابدأوا الحكي"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             case TELL:
-                question(S.t("الجولة %s من %s", num(game.index + 1), num(game.total)), game.topic().text(en), 480);
-                timer = new TickTimer((int) (tellMs / 1000), 428); timer.set((int) ((tellMs - (System.currentTimeMillis() - phaseAt) + 999) / 1000));
-                root.addView(centered(tellersText(), 72, L.ink, true), at(1728, 110, 96, 540));
-                root.addView(centered(S.t("كل واحد يحكي قصته، والباقي يسألون"), 56, L.ink(0xCC), true), at(1728, 80, 96, 680));
-                scoreBar(score, names, -1, 820);
-                hints(S.t("اختيار"), S.t("نصوّت"), S.t("رجوع"), S.t("إيقاف"));
-                break;
-            case VOTE:
-                if (remote) {
-                    root.addView(centered(S.t("مين اللي يكذب؟"), 88, L.ink, true), at(1728, 150, 96, 96));
-                    root.addView(centered(S.t("على العدّ، الكل يشير للي يظنه. المضيف يختار الأكثر إشارة."), 48, L.ink(0xCC), false), at(1728, 90, 96, 250));
-                    int[] tl = game.tellers(); float cw = 480;
-                    for (int i = 0; i < 3; i++) root.addView(focusCard(names[tl[i]], 64, voteSel == i), at(cw, 240, 192 + i * (cw + 48), 420));
-                    root.addView(focusCard(S.t("ما اتفقنا"), 52, voteSel == 3), at(672, 112, 624, 740));
-                    hints("◀ ▶", S.t("اختاروا"), S.t("اختيار"), S.t("هذا اللي اخترناه"), S.t("رجوع"), S.t("إيقاف"));
-                    break;
-                }
-                question(S.t("مين يكذب؟"), tellersText(), 330);
-                root.addView(centered(S.t("صوّت %s من %s", num(game.votes()), num(game.players - 3)), 64, L.ink, true), at(1728, 90, 96, 460));
-                hints(S.t("اختيار"), S.t("اكشف الكذّاب"), S.t("رجوع"), S.t("إيقاف"));
-                break;
+                three(S.t("احكوا قصصكم، والباقي يسألون"), GamePeople.CALM, p -> true); time(96, 1728, 424, tellMs);
+                hints(S.t("اختيار"), S.t("نصوّت"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
+            case VOTE: voting(); return;
             case REVEAL: {
-                question(S.t("الكذّاب"), names[game.liar()], 330);
-                StringBuilder got = new StringBuilder();
-                for (int p = 0; p < game.players; p++) if (game.voteOf(p) == game.liar()) got.append(got.length() > 0 ? (en ? ", " : "، ") : "").append(names[p]);
-                root.addView(centered(got.length() == 0 ? S.t("ما أحد عرفه") : S.t("عرفوه: %s", got.toString()), 60, L.ink, true), at(1728, 90, 96, 460));
-                root.addView(centered(S.t("%s للكذّاب", "\u2066+" + num(game.gained[game.liar()]) + "\u2069"), 52, L.ink(0xCC), true), at(1728, 80, 96, 580));
-                scoreBar(score, names, -1, 820);
-                hints(S.t("اختيار"), S.t("اللي بعده"), S.t("رجوع"), S.t("إيقاف"));
-                break;
+                gameGround(); int l = game.liar(); List<Integer> got = new ArrayList<>(); for (int p = 0; p < game.players; p++) if (p != l && game.voteOf(p) == l) got.add(p);
+                String sub = !onPhones() && got.size() > 0 ? S.t("كشفتوا الكذّاب! نقطة للباقين") : got.isEmpty() ? S.t("ما أحد كشف الكذّاب. نقطتين لـ %s", names[l]) : game.caught ? S.t("كشف الكذّاب: %s", join(got)) : S.t("كشف الكذّاب: %s. ونقطتين لـ %s", join(got), names[l]);
+                moment(S.t("الكذّاب"), names[l], sub, who[l][0], game.caught ? GamePeople.LOST : GamePeople.WINK, names[l]);
+                hints(S.t("اختيار"), S.t("الترتيب"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             }
-            default: sync(); podium(score, names, sel);
+            case BOARD: points(S.t("الترتيب"), round()); hints(S.t("اختيار"), game.index + 1 >= game.total ? S.t("النتيجة النهائية") : S.t("الجولة الجاية"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
+            default: finale(score, names, who, null, sel);
         }
+    }
+    private void voting() {
+        gameGround(); boolean ph = onPhones(); head(S.t("مين يكذب؟"), ph ? S.t("صوّت %s من %s", num(game.votes()), num(game.players)) : S.t("أشّروا كلكم على ثلاثة"));
+        people(game.tellers(), 210, 1500, ph ? 590 : 640, ph ? 330 : 380, GamePeople.THINK, p -> !ph && sel < 3 && game.tellers()[sel] == p, null, null);
+        if (ph) { row(p -> game.voteOf(p) >= 0); hints(S.t("اختيار"), S.t("اكشف الكذّاب"), S.t("رجوع"), S.t("إيقاف مؤقت")); return; }
+        String none = S.t("ما اتفقنا"); root.addView(pill(none, fitLine(none, 48, 460), sel == 3, false), scene.box(560, 116, 680, 804));
+        hints("◀ ▶ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("اللي عليه أكثر الأصابع"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
 }

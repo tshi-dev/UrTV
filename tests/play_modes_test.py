@@ -15,8 +15,8 @@ def check(what, ok, extra=""):
     print(("PASS " if ok else "FAIL ") + what + ("" if ok else "  -> " + str(extra)))
     if not ok: failed += 1
 def src(n):
-    """a screen's source; a question game's with the screens it is built on (AskActivity, PickActivity)"""
-    t = (APP / n).read_text(encoding="utf-8"); m = re.search(r"class \w+ extends (AskActivity|PickActivity)\b", t)
+    """a screen's source; a question game's with the screens it is built on (AskActivity, PickActivity, PartyActivity)"""
+    t = (APP / n).read_text(encoding="utf-8"); m = re.search(r"class \w+ extends (AskActivity|PickActivity|PartyActivity)\b", t)
     return t + (src(m.group(1) + ".java") if m else "")
 def code(s): return re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
 def strings(name, text):
@@ -36,7 +36,7 @@ SECRET_PHONE = {
     "charades": ("CharadesActivity.java", ['phones.room.card(actor, GamePhoneRoom.SECRET, S.t("الكلمة لك وحدك"), game.word.text(en)', "if (onPhones()) return; game.peek();"]),
     "domino": ("DominoActivity.java", ["phones.room.card(i, GamePhoneRoom.TILES,", "// the hands are on the phones, never on the TV"]),
     "forehead": ("ForeheadActivity.java", ["phones.room.card(seat, GamePhoneRoom.TILT, names[game.team()], game.word", 'S.t("الكلمة على الجوال فقط")']),
-    "liar": ("LiarActivity.java", ['phones.room.card(i, GamePhoneRoom.SECRET, names[i], S.t("اكذب: اخترع قصة")', 'phones.room.card(i, GamePhoneRoom.SECRET, names[i], S.t("احكِ قصة حقيقية")']),
+    "liar": ("LiarActivity.java", ['if (!game.isTeller(i)) phones.room.hold(i,', 'else phones.room.card(i, GamePhoneRoom.SECRET, names[i], game.liarIs(i) ? S.t("اكذب: اخترع قصة") : S.t("احكِ قصة حقيقية")']),
     "link": ("LinkActivity.java", ["phones.room.card(s, GamePhoneRoom.KEY, names[team - 1], game.keyString()"]),
     "night": ("NightActivity.java", ["phones.room.card(i, GamePhoneRoom.SECRET, names[i], text, note, null, null, -1);", "phones.room.card(p, GamePhoneRoom.SECRET, names[p], w ?"]),
     "draw": ("DrawActivity.java", ["if (i == d) phones.room.card(i, GamePhoneRoom.DRAW, S.t(\"ارسم\"), w.text(en)"]),

@@ -131,12 +131,11 @@ public final class NewGamesTest {
         check("liar: three different tellers, exactly one of them the liar; the TV does not know the liar before the reveal",
             t.length == 3 && t[0] != t[1] && t[1] != t[2] && t[0] != t[2] && java.util.stream.IntStream.of(t).filter(g::liarIs).count() == 1 && g.liar() == -1 && g.phase == LiarGame.Phase.DEAL);
         g.startTelling(); check("liar: the telling is on", g.phase == LiarGame.Phase.TELL && !g.vote(0, t[0])); g.endTelling();
-        int voter1 = -1, voter2 = -1; for (int p = 0; p < 5; p++) if (!g.isTeller(p)) { if (voter1 < 0) voter1 = p; else voter2 = p; }
-        int liarP = -1; for (int x : t) if (g.liarIs(x)) liarP = x; int other = -1; for (int x : t) if (x != liarP) other = x;
-        check("liar: a teller cannot vote, a vote must name one of the three, once each", !g.vote(t[0], t[1]) && !g.vote(voter1, voter1) && g.vote(voter1, liarP) && !g.vote(voter1, other));
-        g.vote(voter2, other); check("liar: all voted (the five minus the three)", g.allVoted());
+        int v1 = -1, v2 = -1; for (int p = 0; p < 5; p++) if (!g.isTeller(p)) { if (v1 < 0) v1 = p; else v2 = p; }
+        int liarP = -1, h1 = -1, h2 = -1; for (int x : t) if (g.liarIs(x)) liarP = x; else if (h1 < 0) h1 = x; else h2 = x;
+        check("liar: everyone votes, the tellers too, once each, for one of the three and never for themselves", !g.vote(h1, h1) && !g.vote(v1, v2) && g.vote(v1, liarP) && !g.vote(v1, h1) && g.vote(h1, liarP) && g.vote(v2, h1) && g.vote(h2, h1) && !g.allVoted() && g.vote(liarP, h1) && g.allVoted());
         g.reveal();
-        check("liar: finding the liar scores 2, each wrong vote scores 1 for the liar; the liar is named only now", g.liar() == liarP && g.gained[voter1] == 2 && g.gained[liarP] == 1 && g.gained[voter2] == 0);
+        check("liar: finding the liar is 1 point; found by half of the others or more, the liar gets nothing and their own vote counts for nothing; the liar is named only now", g.liar() == liarP && g.caught && g.gained[v1] == 1 && g.gained[h1] == 1 && g.gained[v2] == 0 && g.gained[h2] == 0 && g.gained[liarP] == 0);
         int[] before = g.told.clone(); g.next();
         int[] t2 = g.tellers(); boolean fresh = true; for (int x : t2) fresh &= before[x] == 1 || before[x] == 0;
         check("liar: the next round's tellers are the players who have told the fewest times", g.phase == LiarGame.Phase.DEAL && g.index == 1 && fresh);
@@ -145,8 +144,15 @@ public final class NewGamesTest {
         for (int r = 0; r < 4; r++) { for (int x : h.tellers()) counts[x]++; h.startTelling(); h.endTelling(); h.reveal(); h.next(); }
         int mn = 99, mx = 0; for (int c : counts) { mn = Math.min(mn, c); mx = Math.max(mx, c); }
         check("liar: over four rounds of six players everyone has told at least once and nobody more than twice", mn >= 1 && mx <= 3 && h.phase == LiarGame.Phase.END);
-        boolean threw = false; try { new LiarGame(3, prompts(60), new Random(1)); } catch (IllegalArgumentException e) { threw = true; }
-        check("liar: three players are refused (four to ten)", threw);
+        LiarGame three = new LiarGame(3, prompts(60).subList(0, 3), new Random(2)); int[] all = three.tellers(); int l = -1; for (int x : all) if (three.liarIs(x)) l = x;
+        three.startTelling(); three.endTelling(); for (int x : all) three.vote(x, x == l ? (l + 1) % 3 : 3 - x - l); three.reveal();
+        check("liar with three: all of them tell; when neither of the two finds the liar, the liar gets 2", three.phase == LiarGame.Phase.REVEAL && !three.caught && three.score[l] == LiarGame.HIDDEN && three.score[(l + 1) % 3] == 0);
+        three.next(); three.startTelling(); three.endTelling(); all = three.tellers(); for (int x : all) if (three.liarIs(x)) l = x; int before3 = three.score[l]; three.room(l); three.reveal();
+        check("liar on one remote: the room found them: a point for everyone else", three.caught && three.score[l] == before3 && three.gained[(l + 1) % 3] == 1 && three.gained[(l + 2) % 3] == 1);
+        three.next(); three.startTelling(); three.endTelling(); for (int x : three.tellers()) if (three.liarIs(x)) l = x; three.room(-1); three.reveal();
+        check("liar on one remote: «ما اتفقنا» is not found: 2 for the liar", !three.caught && three.gained[l] == 2 && three.gained[(l + 1) % 3] == 0);
+        boolean threw = false; try { new LiarGame(2, prompts(60), new Random(1)); } catch (IllegalArgumentException e) { threw = true; }
+        check("liar: two players are refused (three to ten: three is enough since everyone votes, the owner, 23 Dec 2026)", threw);
         byte[] json = GameBundle.open("liar", java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(bundleFile)));
         List<AuthorGame.Prompt> real = json == null ? null : AuthorGame.parse(MiniJson.parse(new String(json, java.nio.charset.StandardCharsets.UTF_8)));
         check("liar: the bundled topics open and parse (" + (real == null ? 0 : real.size()) + ", at least 80), each with an English text", real != null && real.size() >= 80 && real.stream().allMatch(p -> !p.q[1].isEmpty()));

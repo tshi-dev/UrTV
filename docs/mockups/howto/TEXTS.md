@@ -124,15 +124,16 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النقاط** بريموت واحد: نقطة لأقرب رقم من الأربعة. بالجوالات: الأقرب 3 (5 إذا كان بالضبط)، ثم 2، ثم 1. / One remote: a point for the nearest of the four numbers. Phones: 3 for the nearest (5 if it is exact), then 2, then 1.
 **النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
 
-## 12. واحد يكذب (One Is Lying): phones only
-**الهدف** اكشفوا الكذّاب بين ثلاثة يحكون قصصهم. / Find the liar among three storytellers.
+## 12. واحد يكذب (One Is Lying)
+**الهدف** ثلاثة يحكون قصصهم وواحد منهم يكذب. اكشفوه. / Three tell their stories and one of them is lying. Find them.
 **كيف تلعب**
-1. من 4 إلى 10 جوالات. يسمّي التلفزيون ثلاثة لاعبين وموضوعًا. / 4 to 10 phones; the TV names three players and a topic.
-2. كل واحد من الثلاثة يشوف سرًّا على جواله: «احكِ قصة حقيقية» (اثنان) أو «اكذب» (واحد). / Each of the three sees a secret: tell a true story (two) or lie (one).
-3. يحكون قصصهم (60 أو 90 أو 120 ثانية) والباقون يسألون. / They tell their stories and the others question them.
-4. يصوّت الباقون من جوالاتهم: من كذب؟ / The others vote on their phones: who lied?
-**النقاط** كشف الكذّاب: نقطتان. الكذّاب: نقطة عن كل مصوّت انخدع. / Finding the liar: 2. The liar: 1 for every voter fooled.
-**النهاية** بعد 3 أو 5 أو 6 جولات يفوز الأعلى. / After 3, 5 or 6 rounds the highest wins.
+1. من 3 إلى 10 لاعبين، بريموت واحد أو بالجوالات. / 3 to 10 players, with one remote or with phones.
+2. التلفزيون يختار ثلاثة وموضوع. كل واحد منهم يشوف سره وحده: «احكِ قصة حقيقية» أو «اكذب». / The TV picks three players and a topic. Each of them sees their secret alone: “Tell a true story” or “Lie”.
+3. بريموت واحد: الريموت يمر عليهم، والباقين يغطون عيونهم. / One remote: it goes round to them while the others cover their eyes.
+4. يحكون، والباقي يسألون. بعدها الكل يصوّت، حتى اللي حكوا. / They tell, the others ask. Then everyone votes, the tellers too.
+**بالجوالات** كل واحد يشوف سره في جواله، ويصوّت منه. / Everyone sees their secret on their phone, and votes there.
+**النقاط** اللي يكشف الكذّاب له نقطة. وإذا كشفه أقل من نص اللاعبين، للكذّاب نقطتين. / Finding the liar is 1 point. If fewer than half of the players find them, the liar gets 2.
+**النهاية** بعد آخر جولة يفوز الأعلى نقاطًا. / After the last round the highest score wins.
 
 ## 13. اقرأ الإيموجي (Read the Emoji)
 **الهدف** اعرف الكلمة اللي يدل عليها سطر الإيموجي قبل الباقين. / Work out the word that the line of emoji stands for.
