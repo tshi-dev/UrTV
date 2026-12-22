@@ -244,7 +244,7 @@ public class MainActivity extends Activity {
 
     // the cards were changed from the phone while the home screen is in front: follow now, not at the next return
     private final BroadcastReceiver cardsChanged = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { if (resumed) { homeCard.refresh(); refreshSideCards(); wireFocus(); } }
+        @Override public void onReceive(Context c, Intent i) { ConfigSnapshot.expire(); if (resumed) { homeCard.refresh(); refreshSideCards(); wireFocus(); } }
     };
 
     // ---------------------------------------------------------------- lifecycle
@@ -476,6 +476,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        ConfigSnapshot.expire();   // 4.4 speed 6: a return asks the screensaver once, and really (a setting saved a second ago shows now); the clock, the cards and the side cards share that answer
         if (sceneHome != null) sceneHome.start();
         if (resumeAt == 0) resumeAt = SystemClock.elapsedRealtime();
         firstFrameWallpaper();   // (a return that did not restart: the photo may have been let go by onTrimMemory)

@@ -624,4 +624,5 @@ python3 tests/perf_snapshot_test.py   # 4.4 speed 1: one cold-start picture per 
 python3 tests/perf_first_build_test.py   # 4.4 speed 2: a cold start builds the apps row once
 python3 tests/perf_focus_test.py   # 4.4 speed 3: a key along the favourites starts nothing that nobody sees
 python3 tests/perf_saver_snapshot_test.py   # 4.4 speed 5: the screensaver makes one picture of itself for a start
+python3 tests/perf_config_once_test.py   # 4.4 speed 6: a return asks the screensaver for its settings once, and a change shows at once
 python3 tests/idle_keep_test.py   # R-400: the idle delay the person chose goes back at boot when the firmware reset it to «never» (Skyworth A11)

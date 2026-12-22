@@ -35,7 +35,6 @@ import java.util.Collections;
  * OK opens «الأسواق» (Live.markets()).
  */
 final class HomeCard {
-    private static final Uri CONFIG = Uri.parse("content://sa.urtv.screensaver.config");
     private static final String PREFS = "homecard";   // the last settings read from the screensaver
     /** «ألبوم صوري»: not a real address; the page asks for N.jpg?s=900 and dates.json here and the screensaver app's provider answers (READ_CONFIG, read-only) */
     private static final String OWN_BASE = "https://own.urtv.invalid/";
@@ -361,20 +360,13 @@ final class HomeCard {
 
     private String readUrl() {
         String frag = null, panel = null, layout = null, fit = "";
-        try (Cursor c = activity.getContentResolver().query(CONFIG, null, null, null, null)) {
-            if (c != null && c.moveToFirst()) {
-                frag = c.getString(0);
-                panel = c.getString(1);
-                int all = c.getColumnIndex("home_panels");   // "a,b,c": every card; an older screensaver has only the first
-                if (all >= 0 && c.getString(all) != null) panel = c.getString(all);
-                int l = c.getColumnIndex("home_layout");   // «المظهر ← الواجهة»; an older screensaver says nothing: classic
-                layout = l >= 0 && c.getString(l) != null ? c.getString(l) : "classic";
-                int cf = c.getColumnIndex("card_fit");   // 4.4 beta 2: each slot's decision (CardFit: "", wide, row4, picks, no); an older screensaver has none
-                if (cf >= 0 && c.getString(cf) != null) fit = c.getString(cf);
-            }
-        } catch (RuntimeException e) {
-            // the screensaver's settings are out of reach
-        }
+        ConfigSnapshot cfg = ConfigSnapshot.read(activity.getApplicationContext());   // 4.4 speed 6: the return's one answer, shared with the clock and the side cards
+        if (cfg.real()) {
+            frag = cfg.fragment;
+            panel = cfg.panels();   // "a,b,c": every card; an older screensaver has only the first
+            layout = cfg.layoutSaid() != null ? cfg.layoutSaid() : "classic";   // «المظهر ← الواجهة»; an older screensaver says nothing: classic
+            fit = cfg.cardFit();   // 4.4 beta 2: each slot's decision (CardFit: "", wide, row4, picks, no); an older screensaver has none
+        }   // else: the screensaver's settings are out of reach
         SharedPreferences sp = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (frag != null && panel != null) {   // remember what was read, for when it can't be read; P6: written only when it changed, not at every return
             if (!frag.equals(sp.getString("frag", null)) || !panel.equals(sp.getString("panel", null)) || (layout != null && !layout.equals(sp.getString("layout", null))))
