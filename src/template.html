@@ -3541,6 +3541,7 @@ const loadWeek = guarded('week', async function(){
     WEEK_FAIL_AT = Date.now();
     if(!WEEK_OK_AT) setTimeout(loadWeek, firstRetryMs(++WEEK_FAILS));   // a first load that failed tries again soon
     renderPanel(false, 'shows');
+  return got > 0;
     return;
   }
   WEEK_POOL = out.sort((a,b)=> (b.picked - a.picked) || (b.prem - a.prem) || a.date.localeCompare(b.date)).slice(0, 50);
@@ -5895,9 +5896,9 @@ function mpLine(ev){   // «مع الصلاة»: the prayers around the game on 
   const from = Math.min(k - 30 * 60000, ...(before.length ? [before[0].at - 10 * 60000] : [])), to = k + FB_DUR + 60 * 60000;
   const pos = ms => ((ms - from) / (to - from) * 100).toFixed(2) + '%';
   const marks = list.filter(p => p.at >= from && p.at <= to).map(p =>
-    `<span class="mpk" style="inset-inline-start:${pos(p.at)}"><i></i><b>${esc(p.name)} ${fmtTime(p.h, p.mi)}</b></span>`).join('');
-  return `<div class="mpline"><span class="mpbar" style="inset-inline-start:${pos(k)};width:${((FB_DUR) / (to - from) * 100).toFixed(2)}%"></span>${marks}`
-    + `<span class="mpgl" style="inset-inline-start:${pos(k + FB_DUR / 2)}">${FB_W.game} ${fbClock(k)} – ${fbClock(k + FB_DUR)}</span></div>`;
+    `<span class="mpk" style="${side}:${pos(p.at)}"><i></i><b>${esc(p.name)} ${fmtTime(p.h, p.mi)}</b></span>`).join('');
+  return `<div class="mpline"><span class="mpbar" style="${side}:${pos(k)};width:${((FB_DUR) / (to - from) * 100).toFixed(2)}%"></span>${marks}`
+    + `<span class="mpgl" style="${side}:${pos(k + FB_DUR / 2)}">${FB_W.game} ${fbClock(k)} – ${fbClock(k + FB_DUR)}</span></div>`;
 }
 // the line's words never overlap: the game's range sits in a row of its own above the bar; the prayers' names are below it, and one that would touch another goes to a second row (checked on the real boxes)
 function mpFixLine(root){
