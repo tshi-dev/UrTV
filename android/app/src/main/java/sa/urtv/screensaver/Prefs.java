@@ -626,6 +626,13 @@ final class Prefs {
         lookChanged();
     }
 
+    /** 4.4 «ترتيب الشاشة» (the owner's «yes» on four pictures, 22 Dec): where «كنبة»'s cards are; the home's CouchPlan.PLACES. Another look keeps its own place for them */
+    static final String[] CARDS_PLACES = {"row", "one", "side", "none"};
+    static final String[] CARDS_PLACE_NAMES = {"صف بطاقات", "بطاقة كبيرة", "بطاقات على الجنب", "بلا بطاقات"};
+    String cardsPlace() { String v = sp.getString("cardsPlace", CARDS_PLACES[0]); return java.util.Arrays.asList(CARDS_PLACES).contains(v) ? v : CARDS_PLACES[0]; }
+    void setCardsPlace(String v) { if (java.util.Arrays.asList(CARDS_PLACES).contains(v)) sp.edit().putString("cardsPlace", v).apply(); }
+    static String cardsPlaceLabel(String v) { return CARDS_PLACE_NAMES[Math.max(0, java.util.Arrays.asList(CARDS_PLACES).indexOf(v))]; }
+
     String sideCards() { String v = sp.getString("sideCards", SIDE_CARDS_DEFAULT); return java.util.Arrays.asList(SIDE_CARDS).contains(v) ? v : "off"; }
     void setSideCards(String v) { if (java.util.Arrays.asList(SIDE_CARDS).contains(v)) sp.edit().putString("sideCards", v).apply(); }
 

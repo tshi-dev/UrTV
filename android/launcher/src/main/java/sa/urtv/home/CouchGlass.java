@@ -67,8 +67,8 @@ final class CouchGlass {
     Baked now() { return now; }
 
     /** off the UI thread: the photo as the screen shows it, small, under the look's shade, blurred once; {@code own}: the scene's own dark (-1: from its colours);
-     *  {@code fill}: the blurred copy the digits are filled with, {@code pale} and {@code digitsTop}: how and where they are drawn */
-    static Baked bake(Bitmap photo, Bitmap fill, boolean pale, int digitsTop, boolean weak, int own, boolean night) {
+     *  {@code fill}: the blurred copy the digits are filled with, {@code pale}, {@code digitsTop} and {@code aside}: how and where they are drawn */
+    static Baked bake(Bitmap photo, Bitmap fill, boolean pale, int digitsTop, boolean weak, int own, boolean night, int aside) {
         if (photo == null) return new Baked(null, CouchPlan.tint(null));
         try {
             int w = GlassStyle.W, h = GlassStyle.H;
@@ -84,7 +84,7 @@ final class CouchGlass {
                 f.getPixels(in = new int[w * h], 0, w, 0, 0, w, h);
                 if (f != fill) f.recycle();
             }
-            float[] sky = CouchPlan.sky(px, in, w, h, tint, digitsTop, pale, Dir.rtl(), night);
+            float[] sky = CouchPlan.sky(px, in, w, h, tint, digitsTop, pale, Dir.rtl(), night, aside);
             if (weak) return new Baked(null, tint, sky);
             px = CouchPlan.dimmed(px, w, h, tint, sky[0]);
             int[] shade = CouchPlan.shade(tint, sky[2]);

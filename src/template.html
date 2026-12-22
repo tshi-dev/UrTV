@@ -86,6 +86,16 @@
   html.couch .week.cfalb li.alb .af{width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border-radius:calc(16*var(--u))!important}
   html.couch .week.cfalb li.alb .ac{display:none!important}
   html.couch .week.cfalb li.alb.none{font-size:calc(22*var(--u));white-space:normal}
+  /* «ترتيب الشاشة»: a column of cards at the side (#col=1), or the first card big with the others as small facts at its end, on one glass (#big=1) */
+  html.couch.col .mid,html.couch.col .mid.n2,html.couch.col .mid.n3{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(0,1fr)!important;gap:calc(22*var(--u))!important}
+  html.couch.col .mid .week{grid-row:auto!important;height:100%!important}
+  html.couch.big .mid,html.couch.big .mid.n2,html.couch.big .mid.n3{display:flex!important;align-items:stretch;gap:calc(56*var(--u))!important;padding:0 calc(40*var(--u))!important;box-sizing:border-box}
+  html.couch.big .mid .week{flex:1 1 0;width:auto!important;min-width:0}
+  html.couch.big .mid .week.fact{flex:0 0 auto;max-width:calc(320*var(--u))!important}
+  html.couch.big .week li.cf{padding:0!important}
+  html.couch.big li.cf .cfl{font-size:calc(24*var(--u)*var(--cl,1))}
+  html.couch.big .week.fact li.cf .cfl{font-size:calc(22*var(--u)*var(--cl,1))}
+  html.couch.big li.cf .cfm em{font-style:normal;font-weight:400;font-size:calc(28*var(--u));margin-inline-start:calc(28*var(--u));color:var(--hsub,rgba(255,255,255,.86))}
   html.couch .week.lf{box-shadow:inset 0 0 0 calc(4*var(--u)) var(--hink,#fff)!important}
   /* 4.4 «tvOS» (#hero=1, LAYOUT.md §11): one card at a time, its words alone on the photo at the start side; the shade under them is the launcher's (TvosShade). Sizes in
      1080p px (--u), the approved pictures' own; heroFit() steps them down, nothing is cut */
@@ -4194,15 +4204,18 @@ function couchBuild(){
 }
 // how many cards the page has room for (the launcher keeps a place for a notice); the ones over take turns in the last place. Whose turn it is the launcher
 // says (couchTurn): its focus targets are the cards that show (HomeCard, CouchPlan.places and shown: the same two rules)
+const BIG = COUCH && !HERO && _Q.get('big') === '1', COL = COUCH && !HERO && !BIG && _Q.get('col') === '1';
 const COUCH_CARD = 497.33, COUCH_GAP = 28;
 let COUCH_TURN = 0;
 function couchPlaces(width, n){   // width in 1080p px
+  if(COL) return Math.min(n, 3);
   return Math.max(1, Math.min(n, 3, n > 1 ? Math.round((width + COUCH_GAP) / (COUCH_CARD + COUCH_GAP)) : 1));
 }
 function couchRow(){
   if(HERO){ heroShow(); return; }
   const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1, k = couchPlaces(innerWidth / u, CARDS.length);
   document.documentElement.style.setProperty('--cn', k);
+  if(BIG) CARDS.forEach((c, i) => c.el.classList.toggle('fact', i > 0));
   const over = CARDS.length > k;
   CARDS.forEach((c, i) => c.el.classList.toggle('coff', over && i !== k - 1 + COUCH_TURN % (CARDS.length - k + 1) && i >= k - 1));
 }
@@ -4264,6 +4277,15 @@ function couchForm(c){
   const parts = [...li.children].map(x => x.textContent.trim()).filter(Boolean);
   return {l: hd || l, m: parts[0] || li.textContent.trim(), s: parts.slice(1, 3)};
 }
+// a card as a small fact beside the big one: its label and one strong line; a text (a verse, a dhikr) by its name and where it is from, never a piece of it
+const couchFact = (c, f) => f.t ? {l: PANEL_TITLE[c.eff] || '', m: txt(c.ul, '.src') || PANEL_TITLE[c.eff] || f.l, s: []} : {l: f.l, m: f.m, short: f.short, s: []};
+// what the cards say now, for the small pictures of the home (HomeMini): kind, label, strong line, side lines; a text as its fact
+function cardWords(){
+  return JSON.stringify(CARDS.filter(c => c.eff && c.ul && !c.ul.querySelector('li.empty') && c.ul.firstElementChild).map(c => {
+    let f; try{ f = couchForm(c); if(f.t) f = {...couchFact(c, f)}; }catch(e){ return null; }
+    return f && f.m ? {k: c.kind, l: f.l, m: f.short || f.m, s: (f.s || []).filter(Boolean).slice(0, 2)} : null;
+  }).filter(Boolean));
+}
 const COUCH_LONG = ['verse', 'hadith', 'wisdom', 'adhkar'];
 function couchCards(){
   if(HERO){ heroCards(); return; }
@@ -4273,8 +4295,9 @@ function couchCards(){
     for(let k = 0; k < 14; k++){
       let f;
       try{ f = couchForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'لا تتوفر بيانات الآن', s: []}; }
+      if(BIG) f = CARDS.indexOf(c) ? couchFact(c, f) : {...f, em: (f.s || []).filter(Boolean).slice(0, 2).join(' '), s: []};
       const s = (f.s || []).filter(Boolean).slice(0, 2);
-      const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}</div></div>${s.length ? `<div class="cfs">${s.map(x => `<div dir="auto">${esc(x)}</div>`).join('')}</div>` : ''}</li>`;
+      const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}${f.em && !f.t ? `<em dir="auto">${esc(f.em)}</em>` : ''}</div></div>${s.length ? `<div class="cfs">${s.map(x => `<div dir="auto">${esc(x)}</div>`).join('')}</div>` : ''}</li>`;
       if(!setHTML(c.out, html) && c.fitW === innerWidth && c.fitted) break;
       if(!c.el.offsetParent){ c.fitted = false; break; }
       c.fitW = innerWidth;
@@ -4293,9 +4316,14 @@ function couchFit(li, f, floor = 22){
   const step = (hi, lo) => { for(let z = hi; z >= lo; z -= 2){ set('--cm', z); if(wide(m) && tall()) return true; } return false; };
   set('--cs', 24); set('--cl', 1);
   if(!wide(l)) for(let z = .95; z >= .75 && !wide(l); z -= .05) set('--cl', z.toFixed(2));
+  if(BIG && !li.closest('.fact')){   // the big card: 52 down to a row card's own size, then like it
+    if(step(f.t ? 44 : 52, f.t ? floor : 34)) return true;
+    if(f.t) return false;
+  }
   if(f.t) return step(30, floor);
+  if(li.closest('.fact') && step(30, 24)) return true;
   if(step(34, 26)) return true;
-  if(f.short && f.short !== f.m){ setText(m, f.short); if(step(34, 26)) return true; }
+  if(f.short && f.short !== f.m){ m.firstChild.data = f.short; if(step(34, 26)) return true; }
   set('--cs', 22);
   if(step(28, 24)) return true;
   m.classList.add('two');
@@ -6919,6 +6947,7 @@ function addCardStyle(){
 // The launcher's cards: the chosen ones only
 function bootWidget(){
   document.documentElement.classList.add('widget');
+  if(COUCH && !HERO) for(const k of ['big', 'col']) if(_Q.get(k) === '1') document.documentElement.classList.add(k);   // «ترتيب الشاشة»: one big card, or a column
   if(_Q.get('row') === '1') document.documentElement.classList.add('row');   // 4.4 «التخطيط: كنبة»: the cards in one row above the apps tray
   if(_Q.get('side') === '1') {   // 4.4 beta 4: «كنبة»'s side cards (SideCards): one narrow column
     document.documentElement.classList.add('side');

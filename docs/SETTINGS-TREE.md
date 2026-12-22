@@ -155,6 +155,9 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     الأصل: تلفزيونك
     مثال للوكيل: optimize/saver.sh homelayout classic  (تلفزيونك, the default)
       القيم المقبولة: classic|couch|football
+——— ترتيب الشاشة [الرئيسية]
+    مثال للوكيل: optimize/saver.sh cards-place row  («صف بطاقات», the default: as it was)
+      القيم المقبولة: row|one|side|none
 ——— ابدأ من جديد [كل التلفزيون]
     مثال للوكيل: optimize/saver.sh start full  (`couch`, `prayer`, `sport`, `kids`, `same`; `clean` and `simple` are `simple on`)
 ——— أجزاء UrTV [كل التلفزيون]

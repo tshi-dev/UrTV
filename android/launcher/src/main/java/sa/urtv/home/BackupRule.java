@@ -40,7 +40,7 @@ public final class BackupRule {
 
     private static final Map<String, Character> SAVER_KEYS = keys(
         "s", "accent appearance appsAlign appsStyle albumFit albumMode albumSize bar barAt cardCorner cardSize cardStyle cd cdName cityCountry cityLat cityLon cityName cityTz"
-            + " clockSize design digits favBar focusStyle formStyle glassRows glassSize glowMode greeting_name homeBg homeClock homeExit homeLayout homePacksOn homePanel"
+            + " cardsPlace clockSize design digits favBar focusStyle formStyle glassRows glassSize glowMode greeting_name homeBg homeClock homeExit homeLayout homePacksOn homePanel"
             + " homePanelHidden homePanelMine lang lite look matchApp minRating mkStyle months national packShares packsOn pageZone panel panel2 partsOff photoMinutes"
             + " pillsHidden prayerAdj prayerMethod preset presetCombo quoteEvery sceneStay settingsStyle sideCards slot stkChg verseKind wxAt"
             + " events genres langs leagues markets scenePacks shows stocks teams tournamentsOff keyApp_* surfaceFill*",

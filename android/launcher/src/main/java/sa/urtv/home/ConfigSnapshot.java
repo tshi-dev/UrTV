@@ -24,6 +24,8 @@ final class ConfigSnapshot {
     String pillsHidden = "";   // the quick buttons hidden in the settings (#52): markets, matches, center
     /** 4.3.3 «الواجهة» (classic, football, scenes) and «حزم الآفاق» ("saudi", "couch" or both); an older screensaver says nothing: classic, saudi */
     String homeLayout = "classic", scenePacks = "saudi", sceneStay = "20";
+    /** 4.4 «ترتيب الشاشة»: where «كنبة»'s cards are (CouchPlan.PLACES); an older screensaver says nothing: the row, as it was */
+    String cardsPlace = CouchPlan.ROW;
     /** 4.4 «الخلفية» (photos, scenes) and «الساعة» (plain, glass): an older screensaver says nothing: photos and plain, the home as it was */
     String homeBg = "photos", homeClock = "plain", appsStyle = "frame";
     /** 4.5 «زجاجي»: the bar's size (50..150) and rows (1..3), FavBar.glassK and glassRows read them */
@@ -85,7 +87,7 @@ final class ConfigSnapshot {
     }
 
     /** The same values with another fragment (the one kept on disk). */
-    private ConfigSnapshot withFragment(String f) { ConfigSnapshot c = new ConfigSnapshot(f, greetingOn, adhanBarOn, listenPillOn, updateBellOn, appearance, watchNextOn, look, stale, placeTicket); c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.greetingName = greetingName; return c; }
+    private ConfigSnapshot withFragment(String f) { ConfigSnapshot c = new ConfigSnapshot(f, greetingOn, adhanBarOn, listenPillOn, updateBellOn, appearance, watchNextOn, look, stale, placeTicket); c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.cardsPlace = cardsPlace; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.greetingName = greetingName; return c; }
 
     private static volatile String savedFragment;   // what this process last wrote (or read) of the kept fragment
 
@@ -103,7 +105,7 @@ final class ConfigSnapshot {
     }
 
     /** The same values, marked as an old copy. */
-    ConfigSnapshot asStale() { ConfigSnapshot c = new ConfigSnapshot(fragment, greetingOn, adhanBarOn, listenPillOn, updateBellOn, appearance, watchNextOn, look, true, placeTicket); c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.keyApps = keyApps; c.greetingName = greetingName; return c; }
+    ConfigSnapshot asStale() { ConfigSnapshot c = new ConfigSnapshot(fragment, greetingOn, adhanBarOn, listenPillOn, updateBellOn, appearance, watchNextOn, look, true, placeTicket); c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.cardsPlace = cardsPlace; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.keyApps = keyApps; c.greetingName = greetingName; return c; }
 
     /** 4.4 «صور ليلية» while it is night (NightPics): the same home in its dark light, on our dark photos; never saved */
     ConfigSnapshot atNight() { return withLook(null, "photos", null, null, Look.DARK); }
@@ -121,9 +123,20 @@ final class ConfigSnapshot {
         return c;
     }
 
+    /** «ترتيب الشاشة»'s pictures: the same values in «كنبة» with the cards in that place; a copy, never saved */
+    ConfigSnapshot placed(String place) { ConfigSnapshot c = withLook("couch", null, null, null, null); c.cardsPlace = place; return c; }
+
+    /** the cards the home shows, without those of a part that is off */
+    java.util.List<String> cards() {
+        java.util.List<String> l = new java.util.ArrayList<>();
+        String p = HomeCardChoice.withoutParts(panels(), fragment);
+        if (p != null) for (String s : p.split(",")) if (!s.trim().isEmpty() && !"none".equals(s.trim())) l.add(s.trim());
+        return l;
+    }
+
     /** the values that are not the constructor's, in another copy */
     private ConfigSnapshot with(ConfigSnapshot c) {
-        c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.keyApps = keyApps; c.greetingName = greetingName;
+        c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.cardsPlace = cardsPlace; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.keyApps = keyApps; c.greetingName = greetingName;
         c.simple = simple; c.still = still; c.weatherLine = weatherLine;
         return c;
     }
@@ -139,7 +152,7 @@ final class ConfigSnapshot {
      */
     ConfigSnapshot simple(boolean weather, boolean scenes) {
         ConfigSnapshot c = with(new ConfigSnapshot(fragment, weather, adhanBarOn, listenPillOn, updateBellOn, appearance, watchNextOn, look, stale, placeTicket));
-        c.homeLayout = "couch"; c.homeClock = "glass"; c.appsStyle = "icons";
+        c.homeLayout = "couch"; c.cardsPlace = CouchPlan.ROW; c.homeClock = "glass"; c.appsStyle = "icons";
         c.simple = true; c.still = !scenes; c.weatherLine = weather;
         if (!scenes) c.sceneByTime = c.sceneByWeather = false;
         return c;
@@ -215,6 +228,7 @@ final class ConfigSnapshot {
         s.favBar = p.getString("fav_bar", "5");
         s.pillsHidden = p.getString("pills_hidden", "");
         s.homeLayout = p.getString("home_layout", "classic");
+        s.cardsPlace = CouchPlan.place(p.getString("cards_place", null));
         s.scenePacks = p.getString("scene_packs", "saudi");
         s.sceneStay = p.getString("scene_stay", "20");
         s.sceneByTime = "1".equals(p.getString("scene_time", "0"));
@@ -238,7 +252,7 @@ final class ConfigSnapshot {
         return appearance + "|" + look + "|" + tweaks + "|" + pagesDark + "|" + matchApp + "|" + greetingOn + adhanBarOn + listenPillOn + updateBellOn + watchNextOn
                 + "|" + favBar + "|" + pillsHidden + "|" + homeLayout + "|" + scenePacks + "|" + sceneStay + "|" + sceneByTime + sceneByWeather
                 + "|" + homeBg + "|" + homeClock + "|" + appsStyle + "|" + greetingName + "|" + cityChosen
-                + "|" + glassSize + "|" + glassRows + "|" + appsAlign + "|" + uiSmooth + "|" + simple + still + weatherLine;
+                + "|" + glassSize + "|" + glassRows + "|" + appsAlign + "|" + uiSmooth + "|" + simple + still + weatherLine + "|" + cardsPlace;
     }
 
     /** the values a screen's first draw needs, kept beside the fragment when they change (a real answer only) */
@@ -253,7 +267,7 @@ final class ConfigSnapshot {
                     .putString("greeting", s.greetingOn ? "1" : "0").putString("adhan_bar", s.adhanBarOn ? "1" : "0")
                     .putString("listen_pill", s.listenPillOn ? "1" : "0").putString("update_bell", s.updateBellOn ? "1" : "0")
                     .putString("watch_next", s.watchNextOn ? "1" : "0")
-                    .putString("fav_bar", s.favBar).putString("pills_hidden", s.pillsHidden).putString("home_layout", s.homeLayout)
+                    .putString("fav_bar", s.favBar).putString("pills_hidden", s.pillsHidden).putString("home_layout", s.homeLayout).putString("cards_place", s.cardsPlace)
                     .putString("scene_packs", s.scenePacks).putString("scene_stay", s.sceneStay)
                     .putString("scene_time", s.sceneByTime ? "1" : "0").putString("scene_weather", s.sceneByWeather ? "1" : "0")
                     .putString("home_bg", s.homeBg).putString("home_clock", s.homeClock).putString("apps_style", s.appsStyle)
@@ -295,7 +309,7 @@ final class ConfigSnapshot {
         boolean pagesDark = false;   // an older screensaver does not say: off, the default (docs/design/THEME.md)
         String pillsHidden = "", matchApp = "auto", keyApps = null, greetingName = "";
         boolean cityChosen = true;
-        String homeLayout = "classic", scenePacks = "saudi", sceneStay = "20";
+        String homeLayout = "classic", scenePacks = "saudi", sceneStay = "20", cardsPlace = CouchPlan.ROW;
         boolean sceneByTime = false, sceneByWeather = false;
         String homeBg = "photos", homeClock = "plain", appsStyle = "frame", glassSize = "100", glassRows = "1", appsAlign = "center";
         boolean uiSmooth = false;
@@ -345,6 +359,8 @@ final class ConfigSnapshot {
                 if (la >= 0 && "1".equals(cur.getString(la))) LiteOfferStore.answered(c);
                 int hl = cur.getColumnIndex("home_layout");
                 if (hl >= 0 && cur.getString(hl) != null) homeLayout = cur.getString(hl);
+                int cp = cur.getColumnIndex("cards_place");
+                if (cp >= 0) cardsPlace = CouchPlan.place(cur.getString(cp));
                 int sp = cur.getColumnIndex("scene_packs");
                 if (sp >= 0 && cur.getString(sp) != null) scenePacks = cur.getString(sp);
                 int ss = cur.getColumnIndex("scene_stay");
@@ -387,6 +403,7 @@ final class ConfigSnapshot {
         made.matchApp = matchApp;
         made.cityChosen = cityChosen;
         made.homeLayout = homeLayout;
+        made.cardsPlace = cardsPlace;
         made.scenePacks = scenePacks;
         made.sceneStay = sceneStay;
         made.sceneByTime = sceneByTime;

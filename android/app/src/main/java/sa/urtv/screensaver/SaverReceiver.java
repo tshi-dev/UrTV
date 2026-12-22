@@ -441,6 +441,8 @@ public class SaverReceiver extends BroadcastReceiver {
         String cardSize = i.getStringExtra("cardsize"), cardCorner = i.getStringExtra("cardcorner");
         if (cardSize != null && !java.util.Arrays.asList(Prefs.CARD_SIZES).contains(cardSize)) return "error: cardsize is one of s, m, l";
         if (cardCorner != null && !java.util.Arrays.asList(Prefs.CARD_CORNERS).contains(cardCorner)) return "error: cardcorner is one of style, sharp, soft, round";
+        String cardsPlace = i.getStringExtra("cards_place");
+        if (cardsPlace != null && !java.util.Arrays.asList(Prefs.CARDS_PLACES).contains(cardsPlace)) return "error: cards_place is one of " + Prefs.join(java.util.Arrays.asList(Prefs.CARDS_PLACES), " ");
         String sideCards = i.getStringExtra("sidecards");
         if (sideCards != null && !java.util.Arrays.asList(Prefs.SIDE_CARDS).contains(sideCards)) return "error: sidecards is one of off, a, b";
         String design = i.getStringExtra("design"), bar = i.getStringExtra("bar"), barAt = i.getStringExtra("barat"), wxAt = i.getStringExtra("wx");
@@ -635,6 +637,10 @@ public class SaverReceiver extends BroadcastReceiver {
         if (formStyle != null) p.setFormStyle(formStyle);
         if (cardSize != null) p.setCardSize(cardSize);
         if (cardCorner != null) p.setCardCorner(cardCorner);
+        if (cardsPlace != null) {
+            if (!"couch".equals(p.homeLayout())) p.setPreset("couch");   // the four are «كنبة»'s: the page says so before one is chosen
+            p.setCardsPlace(cardsPlace);
+        }
         if (sideCards != null) p.setSideCards(sideCards);
         if (design != null) p.setDesign(design);
         if (bar != null) p.setBar(bar);
@@ -831,7 +837,7 @@ public class SaverReceiver extends BroadcastReceiver {
             + "\nnational: " + p.national()
             + "\ncardstyle: " + p.cardStyle() + "\nformstyle: " + p.formStyle()
             + "\ncardstyle: " + p.cardStyle()
-            + "\ncardsize: " + p.cardSize() + "\ncardcorner: " + p.cardCorner() + "\nsidecards: " + p.sideCards() + "\nparts off: " + (p.partsOff().isEmpty() ? "none" : p.partsOff()) + "\nstart: " + (p.startSeen() ? (p.start().isEmpty() ? "same" : p.start()) : "not asked yet")
+            + "\ncardsize: " + p.cardSize() + "\ncardcorner: " + p.cardCorner() + "\ncards_place: " + p.cardsPlace() + "\nsidecards: " + p.sideCards() + "\nparts off: " + (p.partsOff().isEmpty() ? "none" : p.partsOff()) + "\nstart: " + (p.startSeen() ? (p.start().isEmpty() ? "same" : p.start()) : "not asked yet")
             + "\ndesign: " + p.design() + "\nbar: " + p.bar() + "\nbarat: " + p.barAt() + "\nwx: " + p.wxAt()
             + "\nmarkets: " + (p.marketsOn() ? "" : "off ") + Prefs.join(p.markets(), ",") + "\nclocksize: " + p.clockSize() + "\nmkstyle: " + p.mkStyle()
             + "\nstocks: " + Prefs.join(p.stocks(), ",") + "\nstkchg: " + p.stkChg()

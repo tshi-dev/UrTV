@@ -1,13 +1,11 @@
 package sa.urtv.home;
 
-import android.app.Activity;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.os.Bundle;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -21,24 +19,16 @@ import android.widget.TextView;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
  * «الوضع البسيط» (the approved picture, Dec 2026): one big switch with the focus on it, under it what stays beside the clock and the apps, and beside them the home as it will be,
  * drawn from this TV's own picture and apps (HomeMini) and drawn again at every press. The family PIN is asked for the switch when one is set. Opened by the first row of the settings,
  * by the first setup's «بسيط» and by nothing outside our two apps (a signature permission). It writes CleanMode only: none of the person's settings is touched.
  */
-public class CleanActivity extends Activity {
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
-
+public class CleanActivity extends MiniPage {
     /** px of the approved 1920 x 1080 picture */
-    private static final int EDGE = 98, TITLE_EDGE = 122, TOP = 230, ROWS_W = 680, SWITCH_H = 112, ROW_H = 84, GAP = 10, SHOT_W = 920, SHOT_H = 518;
+    private static final int EDGE = 98, TOP = 230, ROWS_W = 680, SWITCH_H = 112, ROW_H = 84, GAP = 10, SHOT_W = 920, SHOT_H = 518;
 
-    private final ExecutorService io = Executors.newSingleThreadExecutor();
-    private GlassStyle.Look look;
-    private Typeface regular, medium;
-    private float big;
     private Row main;
     private TextView note;
     private ImageView shot;
@@ -49,23 +39,9 @@ public class CleanActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        Digits.init(this);
-        regular = HomeMini.font(this, "Regular");
-        medium = HomeMini.font(this, "Medium");
-        big = Math.max(1f, Math.min(1.3f, getResources().getConfiguration().fontScale));
-        FrameLayout root = new FrameLayout(this);
-        look = GlassSource.page(this, root);
-        setContentView(root);
+        head(S.t("الوضع البسيط"), S.t("ساعة وتطبيقاتك، وبس"));
 
-        TextView title = text(S.t("الوضع البسيط"), 46, medium, look.text), sub = text(S.t("ساعة وتطبيقاتك، وبس"), 26, regular, look.sub);
-        LinearLayout head = new LinearLayout(this);
-        head.setOrientation(LinearLayout.VERTICAL);
-        head.setLayoutDirection(Dir.layout());
-        head.addView(title);
-        head.addView(sub);
-        root.addView(head, at(-2, -2, Dir.start(), TITLE_EDGE, 62));
-
-        final int top = TOP + Math.round(130 * (big - 1f));   // large text: the title's two lines are taller, so what is under them starts lower
+        final int top = TOP + lower();
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutDirection(Dir.layout());
@@ -116,17 +92,6 @@ public class CleanActivity extends Activity {
         say();
         main.requestFocus();
         draw();
-    }
-
-    /** Home pressed (or another app asked for): this screen is done, not left behind the home to come back to the front when Settings opens later (step 47) */
-    @Override protected void onUserLeaveHint() {
-        super.onUserLeaveHint();
-        finish();
-    }
-
-    @Override protected void onDestroy() {
-        super.onDestroy();
-        io.shutdownNow();
     }
 
     /** the switch's own words and the lines under the picture */
@@ -302,24 +267,4 @@ public class CleanActivity extends Activity {
         p.bottomMargin = px(under);
         return p;
     }
-
-    private FrameLayout.LayoutParams at(int w, int h, int side, int edge, int top) {
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(w > 0 ? px(w) : w, h > 0 ? px(h) : h, Gravity.TOP | side);
-        p.leftMargin = p.rightMargin = px(edge);
-        p.topMargin = px(top);
-        return p;
-    }
-
-    private TextView text(String s, float size, Typeface face, int color) {
-        TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(size) * big);
-        t.setTextColor(color);
-        t.setTypeface(face);
-        t.setGravity(Dir.start());
-        t.setTextDirection(Dir.text());
-        return t;
-    }
-
-    private int px(float v) { return CouchPlan.px(v, getResources().getDisplayMetrics().heightPixels); }
 }

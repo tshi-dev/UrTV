@@ -50,18 +50,30 @@ final class Greeting {
         this.weather = weather;
     }
 
+    /** the greeting of the day's part ({@code d} null: by the hour alone), with the person's name */
+    private static String words(DayParts d, int hour, ConfigSnapshot snap) {
+        return GreetingText.withName(d == null ? (hour < 4 || hour >= 22 ? S.t("تصبح على خير") : hour < 12 ? S.t("صباح الخير") : S.t("مساء الخير"))
+                : GreetingText.greeting(GreetingText.part(System.currentTimeMillis(), d.fajr, d.dhuhr, d.asr, d.isha)), snap.greetingName);
+    }
+
+    /** the greeting as the home says it now, for a picture of it (HomeMini) */
+    static String words(Context c, ConfigSnapshot snap, int hour) {
+        DayParts d = null;
+        if (Config.of(snap).on) try { d = DayParts.now(c, snap.placeFragment(), snap.placeTicket()); } catch (RuntimeException ignored) { }
+        return words(d, hour, snap);
+    }
+
     /** Called with the clock (every minute, and on resume). hour: the TV's hour, for the plain greeting. */
     void update(int hour, ConfigSnapshot snap) {
         Config s = Config.of(snap);
         if (!s.on) {
-            greeting.setText(GreetingText.withName(hour < 4 || hour >= 22 ? S.t("تصبح على خير") : hour < 12 ? S.t("صباح الخير") : S.t("مساء الخير"), snap.greetingName));
+            greeting.setText(words(null, hour, snap));
             weather.setVisibility(android.view.View.GONE);
             return;
         }
         DayParts d = null;
         try { d = DayParts.now(context, snap.placeFragment(), snap.placeTicket()); } catch (RuntimeException ignored) { }
-        greeting.setText(GreetingText.withName(d == null ? (hour < 4 || hour >= 22 ? S.t("تصبح على خير") : hour < 12 ? S.t("صباح الخير") : S.t("مساء الخير"))
-                : GreetingText.greeting(GreetingText.part(System.currentTimeMillis(), d.fajr, d.dhuhr, d.asr, d.isha)), snap.greetingName));
+        greeting.setText(words(d, hour, snap));
 
         SharedPreferences sp = prefs();
         long at = sp.getLong("at", 0);

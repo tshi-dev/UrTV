@@ -135,7 +135,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (Path(tmp) / "ConfigSnapshot.java").write_text("package sa.urtv.home;\n" + top + "\n" + body(cfg, "    String values() {") + "}\n", encoding="utf-8")
     (Path(tmp) / "Look.java").write_text("package sa.urtv.home; final class Look { static String mode(String v) { return v; } } final class GlassStyle { static String look(String v) { return v; } }", encoding="utf-8")   # both only clean a word
     (Path(tmp) / "SimpleRound.java").write_text(RUN, encoding="utf-8")
-    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "CleanKeep.java"), str(ROOT / "tests/CleanKeepRun.java"), tmp + "/ConfigSnapshot.java", tmp + "/Look.java", tmp + "/SimpleRound.java"], capture_output=True, text=True)
+    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "CleanKeep.java"), str(HOME / "CouchPlan.java"), str(HOME / "NightPics.java"), str(ROOT / "tests/CleanKeepRun.java"), tmp + "/ConfigSnapshot.java", tmp + "/Look.java", tmp + "/SimpleRound.java"], capture_output=True, text=True)
     check("the home's own lines compile here", r.returncode == 0, r.stderr[-900:])
     if r.returncode: sys.exit(1)
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.CleanKeepRun"], check=True, capture_output=True, text=True).stdout.split("\n")
@@ -143,7 +143,7 @@ with tempfile.TemporaryDirectory() as tmp:
 last = trip.split("\n")[-1].split(" ", 2) if trip else ["0", "1", ""]
 check(f"on and off for every ready look ({len(PRESETS)}), photos and scenes, every weather and scenes choice: the person's own values are never written over, the copy has every one of them",
       len(PRESETS) >= 7 and last[0] == str(len(PRESETS) * 8) and last[1] == "0", trip[-900:])
-check("and what the mode's home reads otherwise is only: the layout, the clock, the apps' way, the greeting, the scenes' turns, and its own three", last[2] == "[appsStyle, greetingOn, homeClock, homeLayout, sceneByTime, sceneByWeather, simple, still, weatherLine]", last[2])
+check("and what the mode's home reads otherwise is only: the layout, the cards' place, the clock, the apps' way, the greeting, the scenes' turns, and its own three", last[2] == "[appsStyle, cardsPlace, greetingOn, homeClock, homeLayout, sceneByTime, sceneByWeather, simple, still, weatherLine]", last[2])
 check("the rules: never set = the next prayer and the scenes; set to nothing = nothing; unknown names go, the page's order, no repeats; 4.3's own answer about the prayer holds; 3, 5 or 7 apps; the computer's unknown word is refused",
       out[:9] == ["prayer,scenes", "", "prayer,match", "weather,scenes", "scenes", "prayer,scenes", "prayer,scenes", "3 5 7 5 5", "prayer,match null "], out)
 sys.exit(1 if failed else 0)

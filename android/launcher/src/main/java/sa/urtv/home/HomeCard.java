@@ -113,6 +113,7 @@ final class HomeCard {
     private volatile boolean football;
     /** 4.4 «التخطيط: كنبة»: the cards in one low strip above the apps tray, the screen's width (the page's #row=1); the big clock is then alone in the middle */
     private volatile boolean row;
+    private volatile String place = CouchPlan.ROW;
     /** «كنبة» (not the football home): the big clock is in its fixed box whether a card is shown or not */
     private volatile boolean couch;
     /** the layout was read at least once: until then couch() is not an answer (MainActivity.firstLook has the kept one) */
@@ -223,7 +224,7 @@ final class HomeCard {
     private void startTurns() { idle.removeCallbacks(turning); if (couch) idle.postDelayed(turning, TURN_MS); }
 
     /** the places the strip has now, as the page counts them */
-    private int places() { return CouchPlan.places(params.width * 1080f / activity.getResources().getDisplayMetrics().heightPixels, cards); }
+    private int places() { return CouchPlan.SIDES.equals(place) ? cards : CouchPlan.places(params.width * 1080f / activity.getResources().getDisplayMetrics().heightPixels, cards); }
 
     /** for HomeSnapshot: whose turn it is among more cards than places */
     int turnNow() { return hero != null ? hero.now() : couch && cards > places() ? turn % (cards - places() + 1) : 0; }
@@ -430,11 +431,19 @@ final class HomeCard {
         idle.removeCallbacks(kickPull);   // 4.4 the alarms already set cover the next 8 days
         idle.removeCallbacks(turning);
         guardNext = web != null;
+        keepWords();
         keepStill();   // 4.4 beta 3 (users of 4.3.6: «البطاقات تصير صورة سوداء» on the way back): the last frame stays in the card's place
         if (web != null) { web.onPause(); web.pauseTimers(); }
         if (web != null && Ram.tight(activity)) idle.postDelayed(drop, IDLE_DROP_MS);   // P9: a weak TV does not keep a page it is not showing for long
         idle.removeCallbacks(night);
         if (web != null) idle.post(night);   // NightRebuild: asked now, then every half hour while away
+    }
+
+    /** what the cards say now, kept for the small pictures of the home (HomeMini): asked once as the home goes behind, never on a timer */
+    private void keepWords() {
+        if (web == null || loading || football) return;
+        final Context app = activity.getApplicationContext();
+        web.evaluateJavascript("typeof cardWords==='function'?cardWords():''", v -> CardWords.keep(app, v));
     }
 
     void destroy() {
@@ -486,6 +495,7 @@ final class HomeCard {
         if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; layoutRead = true; tvos = false; return withGlass(HomePage.fresh(activity, HomeCardChoice.footballUrl(choice))); }
         row = "couch".equals(layout);
         couch = row;
+        place = couch ? cfg.cardsPlace : CouchPlan.ROW;   // 4.4 «ترتيب الشاشة»
         layoutRead = true;
         tvos = "tvos".equals(layout);
         cards = HomeCardChoice.count(choice);
@@ -494,9 +504,10 @@ final class HomeCard {
         stocksFirst = HomeCardChoice.stocksFirst(choice);
         tasksAt = HomeCardChoice.place(choice, "tasks");
         stocksAt = HomeCardChoice.place(choice, "stocks");
+        if (CouchPlan.NONE.equals(place)) { cards = 0; tasks = stocks = false; return null; }   // «بلا بطاقات»: no page is made; the cards chosen are kept in the settings
         String u = HomePage.fresh(activity, HomeCardChoice.liveUrl(choice));   // the screensaver's newer page when it has one
         if (tvos && u != null && u.contains("#")) return u + heroQuery(activity);
-        if (couch && u != null && u.contains("#")) return u + "&row=1" + couchQuery(activity, lightNow);
+        if (couch && u != null && u.contains("#")) return u + "&row=1" + (CouchPlan.ONE.equals(place) ? "&big=1" : CouchPlan.SIDES.equals(place) ? "&col=1" : "") + couchQuery(activity, lightNow);
         return withGlass(row && u != null && u.contains("#") ? u + "&row=1" : u);
     }
 

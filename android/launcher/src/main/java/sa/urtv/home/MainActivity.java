@@ -2592,22 +2592,24 @@ public class MainActivity extends Activity {
             nowCard.setNextFocusRightId(nowCard.getId());
             nowCard.setNextFocusDownId(card != null ? card.getId() : dockId != View.NO_ID ? dockId : nowCard.getId());
         }
+        final boolean column = couch != null && CouchPlan.SIDES.equals(couch.place);
         for (int i = 0; i < targets.size(); i++) {
             View t = targets.get(i);
             // the next card in reading order with the arrow that goes on (left in Arabic), the one before with the other; at an end: stay on it
             View next = i + 1 < targets.size() ? targets.get(i + 1) : t, prev = i > 0 ? targets.get(i - 1) : t;
             if (Dir.rtl()) { t.setNextFocusLeftId(next.getId()); t.setNextFocusRightId(prev.getId()); }
             else { t.setNextFocusRightId(next.getId()); t.setNextFocusLeftId(prev.getId()); }
-            t.setNextFocusUpId(upPill().getId());   // a pill's own focus moves this to that pill, see pill()
+            final View above = column && i > 0 && t != nudgeCard && t != nudgeLater ? prev : null;   // «بطاقات على الجنب»: one under the other
+            t.setNextFocusUpId(above != null ? above.getId() : upPill().getId());   // a pill's own focus moves this to that pill, see pill()
             t.setOnKeyListener((v, keyCode, ev) -> {   // ▲ from a home card is a pill that is on screen: the pill it last came from may be gone (the bell leaves the row), and the focus then stayed on the card (step 28b)
                 if (keyCode != KeyEvent.KEYCODE_DPAD_UP) return false;
                 if (ev.getAction() != KeyEvent.ACTION_DOWN) return true;
-                View to = null;
-                for (View pv : pills) if (pv.isShown() && pv.isFocusable() && pv.getId() == lastPillId) { to = pv; break; }
+                View to = above;
+                if (to == null) for (View pv : pills) if (pv.isShown() && pv.isFocusable() && pv.getId() == lastPillId) { to = pv; break; }
                 if (to == null) to = upPill();
                 return to != null && to.requestFocus();
             });
-            t.setNextFocusDownId(dockId != View.NO_ID ? dockId : t.getId());
+            t.setNextFocusDownId(column && next != t ? next.getId() : dockId != View.NO_ID ? dockId : t.getId());
             if (tv != null) for (int dir : new int[] {View.FOCUS_LEFT, View.FOCUS_RIGHT, View.FOCUS_UP, View.FOCUS_DOWN}) if (FocusLoop.id(t, dir) == t.getId()) FocusLoop.id(t, dir, View.NO_ID);   // «tvOS»: no arrow to itself; its left and right are its own turns (dispatchKeyEvent)
         }
         for (int i = 0; i < d; i++) {
@@ -5288,8 +5290,10 @@ public class MainActivity extends Activity {
      */
     private boolean couchTick(ConfigSnapshot cfg) {
         boolean want = "couch".equals(cfg.homeLayout), wantTv = "tvos".equals(cfg.homeLayout);
-        if (hero == null || sceneBackdrop == null || want == (couch != null) && wantTv == (tv != null)) return false;
-        if (couch != null && wantTv || tv != null && want) { ownLeave(cfg); sceneFrom = null; }
+        final int aside = want ? CouchPlan.aside(cfg.cardsPlace, cfg.simple ? 0 : cfg.cards().size(), Dir.rtl()) : 0;
+        boolean moved = want && couch != null && !(couch.place.equals(cfg.cardsPlace) && couch.aside == aside);   // «ترتيب الشاشة»: another place for the cards, the look made again for it
+        if (hero == null || sceneBackdrop == null || want == (couch != null) && wantTv == (tv != null) && !moved) return false;
+        if (couch != null && (wantTv || moved) || tv != null && want) { ownLeave(cfg); sceneFrom = null; }
         if (want || wantTv) {
             if (sceneHome != null) {   // its last picture stays, as a photo, until the first one of this look is whole: never a black home between the two
                 Bitmap last = sceneHome.picture();
@@ -5302,7 +5306,7 @@ public class MainActivity extends Activity {
             }
             if (photoGlass != null) { photoGlass.shutdown(); sceneBackdrop.removeView(photoGlass); photoGlass = null; }
             sceneBlank = false;
-            if (wantTv) tvEnter(); else couch = new CouchHome(this, hero, sceneBackdrop, sceneBackdrop.indexOfChild(wallFront) + 1, font("light"), font("regular"), font("medium"), new CouchHome.Host() {
+            if (wantTv) tvEnter(); else couch = new CouchHome(this, hero, sceneBackdrop, sceneBackdrop.indexOfChild(wallFront) + 1, font("light"), font("regular"), font("medium"), cfg.cardsPlace, aside, new CouchHome.Host() {
                 @Override public void photos(boolean wanted) { couchPhotos(wanted); }
                 @Override public void digitsMoved() { if (couch != null && pillBar != null) pillBar.digits(couch.stage.digits()); }
                 @Override public void rowChanged() { handler.post(() -> { if (couch == null || isDestroyed()) return; if (homeCard != null) homeCard.fit(); if (dockRow != null) relayDock(); fitTray(); wireFocus(); }); }

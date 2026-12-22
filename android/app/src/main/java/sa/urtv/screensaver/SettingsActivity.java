@@ -801,6 +801,10 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.restoreHiddenCards(); String n = prefs.takeFitNote(); render(); if (n != null) notice(n); } });
         if (!Prefs.PRESETS_REPLACE_COUCH) row("شكل كنبة", prefs.couchLabel(), R.drawable.ic_eye, new Runnable() { public void run() { flipCouch(); } });
         row("التخطيط", Prefs.homeLayoutLabel(prefs.homeLayout()), R.drawable.ic_eye, new Runnable() { public void run() { pickHomeLayout(); } });
+        // 4.4 «ترتيب الشاشة»: where the cards are, by picture (the home's page: LayoutsActivity)
+        row("ترتيب الشاشة", "couch".equals(prefs.homeLayout()) ? Prefs.cardsPlaceLabel(prefs.cardsPlace()) : "صف بطاقات أو بطاقة كبيرة أو على الجنب", R.drawable.ic_eye, new Runnable() { public void run() {
+            if (Boolean.TRUE.equals(homeCleanSeen())) { toast("طفّ «الوضع البسيط» أول، عشان تشوف الأشكال على شاشتك"); openClean(); return; }
+            openHomePage("LayoutsActivity"); } });
         row("الخلفية", Prefs.homeBgLabel(prefs.homeBg()), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("الخلفية", Prefs.HOME_BG_NAMES, java.util.Arrays.asList(Prefs.HOME_BGS).indexOf(prefs.homeBg()), i -> prefs.setLookPart("bg", Prefs.HOME_BGS[i])); } });
         row("الساعة", Prefs.homeClockLabel(prefs.homeClock()) + couchFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
@@ -3590,9 +3594,12 @@ public class SettingsActivity extends Activity {
     }
 
     /** «الوضع البسيط» lives in the launcher (it holds the home it masks and the family PIN) */
-    private void openClean() {
+    private void openClean() { openHomePage("CleanActivity"); }
+
+    /** a page of ours that lives in the home (it draws the home in small) */
+    private void openHomePage(String page) {
         try {
-            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.CleanActivity"));
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home." + page));
         } catch (RuntimeException e) {
             toast("حدّث الواجهة الرئيسية «تلفزيونك» أو ثبّتها أولاً");
         }

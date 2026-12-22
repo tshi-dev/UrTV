@@ -448,6 +448,16 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <!-- «ترتيب الشاشة»: where the cards are, by picture; a row of the screensaver's settings, behind the same signature permission -->
+        <activity
+            android:name=".LayoutsActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="ترتيب الشاشة"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- «تخلّص من واجهة المصنع»: its own row in the screensaver's settings, so exported only behind the same signature permission (same key) -->
         <activity
             android:name=".setup.FactoryActivity"

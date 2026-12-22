@@ -35,7 +35,8 @@ final class HomeMini {
     private final Typeface light, regular, medium;
     private final boolean pale;   // the home is in its light
     private final CouchStage.Still still;
-    private final String day, shortDay;   // with the Hijri date, and without it
+    private final int aside;   // CouchPlan.aside
+    private final String hello, day, shortDay;   // with the Hijri date, and without it
 
     /** reads the picture and makes the clock; off the UI thread */
     HomeMini(Context context, ConfigSnapshot cfg) {
@@ -49,9 +50,11 @@ final class HomeMini {
         Calendar now = ClockZone.at(System.currentTimeMillis(), tz);
         String time = ClockText.face(now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), cfg.clock24(), Digits.latin());
         boolean photos = !"scenes".equals(cfg.homeBg);
-        still = CouchStage.still(c, cfg, false, photos ? photo() : null, time, light, W, H);
+        aside = CouchPlan.aside(cfg.cardsPlace, cfg.simple ? 0 : cfg.cards().size(), Dir.rtl());
+        still = CouchStage.still(c, cfg, false, photos ? photo() : null, time, light, W, H, aside);
         day = day(now, tz, DateNum.hijriOff(cfg.fragment));
         shortDay = day(now, tz, true);
+        hello = cfg.greetingOn && !cfg.simple ? Greeting.words(c, cfg, now.get(Calendar.HOUR_OF_DAY)) : null;
     }
 
     /** Thmanyah in Light, Regular or Medium, for the pages drawn here */
@@ -110,6 +113,86 @@ final class HomeMini {
         return b;
     }
 
+    /** «ترتيب الشاشة»: «كنبة» with its cards in {@code place} (one whose clock stands where this one's does), each saying what it said last ({@code words}); {@code icons}: the favourites, more than the tray holds are left out */
+    Bitmap home(String place, List<Bitmap> icons, Map<String, CardWords> words) {
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        Canvas g = new Canvas(b);
+        back(g);
+        words(g, day);
+        if (hello != null) {
+            boolean dark = still != null && still.baked.dark;
+            Paint p = ink(medium, CouchPlan.HELLO, dark ? 0xFF000000 | CouchPlan.INK : 0xEBFFFFFF);
+            p.setTextAlign(Dir.rtl() ? Paint.Align.RIGHT : Paint.Align.LEFT);
+            Paint.FontMetrics m = p.getFontMetrics();
+            g.drawText(hello, (Dir.rtl() ? 1920 - CouchPlan.SIDE : CouchPlan.SIDE) * K, (CouchPlan.HELLO_TOP + CouchPlan.HELLO / 2f) * K - (m.ascent + m.descent) / 2, p);
+        }
+        List<String> cards = CouchPlan.NONE.equals(place) ? new ArrayList<>() : cfg.cards();
+        int n = Math.min(CouchPlan.CARDS, cards.size());
+        int[][] panes = CouchPlan.panes(place, n, false, Dir.rtl());
+        for (int[] r : panes) glass(g, new RectF(r[0] * K, r[1] * K, (r[0] + r[2]) * K, (r[1] + r[3]) * K), (r[3] == CouchPlan.BIG_H ? CouchPlan.BIG_RADIUS : CouchPlan.CARD_RADIUS) * K, CouchPlan.CARD);
+        if (CouchPlan.ONE.equals(place) && n > 0) big(g, panes[0], cards.subList(0, n), words);
+        else for (int i = 0; i < n; i++) card(g, panes[i], words.get(cards.get(i)), 28);
+        int over = CouchPlan.over(place, n, false), room = (CouchPlan.WIDTH - 2 * CouchPlan.TRAY_X + CouchPlan.ICON_GAP) / (CouchPlan.ICON + CouchPlan.ICON_GAP) - 2;
+        row(g, icons.subList(0, Math.min(room, icons.size())), over, true);
+        return b;
+    }
+
+    /** a card's words in its glass {@code r} (px of 1920): the label, the strong line, two short lines at its end; {@code w} null (it has not said anything yet): two soft bars in their place */
+    void card(Canvas g, int[] r, CardWords w, int pad) {
+        float l = (r[0] + pad) * K, rt = (r[0] + r[2] - pad) * K, mid = (r[1] + r[3] / 2f) * K;
+        if (w == null) { bars(g, l, rt, mid); return; }
+        Paint small = ink(regular, 24, CouchPlan.soft(pale));
+        float side = 0;
+        for (String s : w.side) side = Math.max(side, small.measureText(s));
+        for (int i = 0; i < w.side.length; i++) line(g, w.side[i], l, rt, mid + (w.side.length == 1 ? 0 : (i == 0 ? -18 : 18) * K), small, false, 1e9f);
+        float room = rt - l - (side > 0 ? side + 20 * K : 0);
+        line(g, w.label, l, rt, mid - 25 * K, ink(regular, 22, CouchPlan.soft(pale)), true, room);
+        line(g, w.main, l, rt, mid + 19 * K, ink(medium, 34, CouchPlan.ink(pale)), true, room);
+    }
+
+    /** the first card big, the others as its small facts at the end */
+    private void big(Canvas g, int[] r, List<String> cards, Map<String, CardWords> words) {
+        float l = (r[0] + 40) * K, rt = (r[0] + r[2] - 40) * K, mid = (r[1] + r[3] / 2f) * K;
+        for (int i = cards.size() - 1; i > 0; i--) {   // from the end edge inwards
+            CardWords w = words.get(cards.get(i));
+            if (w == null) continue;
+            Paint a = ink(regular, 22, CouchPlan.soft(pale)), b = ink(medium, 30, CouchPlan.ink(pale));
+            float wide = Math.min(320 * K, Math.max(a.measureText(w.label), b.measureText(w.main)));
+            float x0 = Dir.rtl() ? l : rt - wide, x1 = x0 + wide;
+            line(g, w.label, x0, x1, mid - 22 * K, a, true, wide);
+            line(g, w.main, x0, x1, mid + 17 * K, b, true, wide);
+            if (Dir.rtl()) l += wide + 56 * K; else rt -= wide + 56 * K;
+        }
+        CardWords w = words.get(cards.get(0));
+        if (w == null) { bars(g, l, rt, mid); return; }
+        Paint strong = ink(medium, 52, CouchPlan.ink(pale));
+        line(g, w.label, l, rt, mid - 33 * K, ink(regular, 24, CouchPlan.soft(pale)), true, rt - l);
+        float used = line(g, w.main, l, rt, mid + 17 * K, strong, true, rt - l) + 28 * K;
+        String more = String.join(" ", w.side);
+        if (!more.isEmpty() && used < rt - l) line(g, more, Dir.rtl() ? l : l + used, Dir.rtl() ? rt - used : rt, mid + 22 * K, ink(regular, 28, CouchPlan.soft(pale)), true, rt - l - used);
+    }
+
+    /** one line, its middle at {@code y}, from the start side ({@code start}) or against the end one, smaller until {@code room} holds it; answers how wide it is */
+    private static float line(Canvas g, String s, float l, float r, float y, Paint p, boolean start, float room) {
+        float w = p.measureText(s);
+        if (w > room && room > 0) { p.setTextSize(p.getTextSize() * Math.max(.6f, room / w)); w = p.measureText(s); }
+        if (w > room && room > 0) { s = android.text.TextUtils.ellipsize(s, new android.text.TextPaint(p), room, android.text.TextUtils.TruncateAt.END).toString(); w = p.measureText(s); }
+        boolean right = start == Dir.rtl();
+        p.setTextAlign(right ? Paint.Align.RIGHT : Paint.Align.LEFT);
+        Paint.FontMetrics m = p.getFontMetrics();
+        g.drawText(s, right ? r : l, y - (m.ascent + m.descent) / 2, p);
+        return w;
+    }
+
+    private void bars(Canvas g, float l, float r, float mid) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(CouchPlan.soft(pale) & 0xFFFFFF | 0x38000000);
+        for (int i = 0; i < 2; i++) {
+            float w = (i == 0 ? 130 : 260) * K, h = (i == 0 ? 14 : 22) * K, x = Dir.rtl() ? r - w : l, y = mid + (i == 0 ? -34 : 6) * K;
+            g.drawRoundRect(x, y, x + w, y + h, h / 2, h / 2, p);
+        }
+    }
+
     /** the picture, the clock in it and the shades: what every layout stands on */
     private void back(Canvas g) {
         if (still == null) { g.drawColor(0xFF1E2126); return; }
@@ -144,7 +227,7 @@ final class HomeMini {
         boolean dark = still != null && still.baked.dark;
         Paint p = ink(regular, CouchPlan.DATE, dark ? 0xFF000000 | CouchPlan.INK : 0xFFFFFFFF);
         p.setShadowLayer(12 * K, 0, dark ? 0 : 2 * K, dark ? 0x66FFFFFF : 0x73000000);
-        middle(g, line, W / 2f, (CouchPlan.DATE_TOP + CouchPlan.DATE / 2f) * K, p);
+        middle(g, line, W / 2f + aside * K, (CouchPlan.DATE_TOP + CouchPlan.DATE / 2f) * K, p);
     }
 
     private void glass(Canvas g, RectF r, float radius, int kind) {
@@ -170,7 +253,7 @@ final class HomeMini {
 
     /** the apps and the settings' gear, the first of them under the focus as the home starts */
     private void row(Canvas g, List<Bitmap> icons, int cards, boolean tray) {
-        int n = icons.size() + 1;
+        int n = icons.size() + (tray ? 2 : 1), gear = icons.size();   // «كل التطبيقات» after the gear, as the home's own tray
         int[] t = CouchPlan.tray(n, cards);
         float top = H - (CouchPlan.TRAY_BOTTOM + CouchPlan.TRAY_H) * K, w = n * CouchPlan.ICON + (n - 1) * t[2];
         if (tray) glass(g, new RectF(t[0] * K, top, (t[0] + t[1]) * K, top + CouchPlan.TRAY_H * K), CouchPlan.TRAY_RADIUS * K, CouchPlan.TRAY);
@@ -182,7 +265,7 @@ final class HomeMini {
                 r.inset(-grow, -grow);
                 r.offset(0, -CouchPlan.LIFT * K);
             }
-            if (i == n - 1) gear(g, r); else icon(g, icons.get(i), r, i == 0);
+            if (i >= gear) gear(g, r, i == gear); else icon(g, icons.get(i), r, i == 0);
         }
     }
 
@@ -205,10 +288,15 @@ final class HomeMini {
         g.drawRoundRect(new RectF(r.left + in, r.top + in, r.right - in, r.bottom - in), radius - in, radius - in, p);
     }
 
-    private void gear(Canvas g, RectF r) {
+    private void gear(Canvas g, RectF r, boolean settings) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(CouchPlan.tile(pale));
         g.drawRoundRect(r, CouchPlan.ICON_RADIUS * K, CouchPlan.ICON_RADIUS * K, p);
+        if (!settings) {   // three dots
+            p.setColor(CouchPlan.ink(pale));
+            for (int i = -1; i <= 1; i++) g.drawCircle(r.centerX() + i * 14 * K, r.centerY(), 4.5f * K, p);
+            return;
+        }
         Drawable d = c.getDrawable(R.drawable.ic_settings).mutate();
         d.setTint(CouchPlan.ink(pale));
         int in = Math.round(32 * K);

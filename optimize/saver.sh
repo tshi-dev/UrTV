@@ -114,6 +114,7 @@
 #                                                 not shown). A look and the parts; the city, the teams, the locks and each part's own settings are kept
 #   optimize/saver.sh part matches off            4.4 «أجزاء UrTV»: a part off disappears from the home, the screensaver, the settings and their search; on
 #                                                 brings it back as it was. prayer off silences the adhan too; saver off gives the TV its own screensaver
+#   optimize/saver.sh cards-place one              «ترتيب الشاشة»: «كنبة»'s cards in a row (row, the default), one big card (one), at the side (side) or not there (none); another look turns to «كنبة»
 #   optimize/saver.sh sidecards a                  «كنبة»'s small cards on the left: off, a (prayer, weather) or b (and the next match, the default)
 #   optimize/saver.sh design clean                 the screensaver's design: info (default, as it always was) clean big frame dayline
 #   optimize/saver.sh bar prayers                  a centred bar: none (default) prayers slot (the left slot's item) weather
@@ -392,6 +393,7 @@ case "${1:-}" in
   formstyle)set1 formstyle "${2:?usage: optimize/saver.sh formstyle dots|boxes|boxes-letters}" ;;
   cardsize)set1 cardsize "${2:?usage: optimize/saver.sh cardsize s|m|l}" ;;
   cardcorner)set1 cardcorner "${2:?usage: optimize/saver.sh cardcorner style|sharp|soft|round}" ;;
+  cards-place) set1 cards_place "${2:?usage: optimize/saver.sh cards-place row|one|side|none}" ;;
   sidecards)set1 sidecards "${2:?usage: optimize/saver.sh sidecards off|a|b}" ;;
   start)    case "${2:-}" in
               clean|simple) [ $# -eq 2 ] || { echo "usage: optimize/saver.sh start clean|full|couch|prayer|sport|kids|simple|same"; exit 1; }

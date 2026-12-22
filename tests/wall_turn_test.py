@@ -34,7 +34,7 @@ check("returnWallpaper: due -> the next photo; else the same one (wallStay) and 
 check("nextWallpaper: a stay keeps the index (and writes no new time); a turn moves it and starts the interval",
       "if (!stay || wallIndex < 0) {" in nxt and "} else wallIndex %= total * 4096;" in nxt
       and 'if (!stay) prefs().edit().putLong("wallpaperAt", System.currentTimeMillis()).apply();' in nxt
-      and nxt.index("final boolean stay = wallStay;") < nxt.index("new Thread("))
+      and nxt.index("final boolean stay = wallStay ||") < nxt.index("new Thread("))
 check("the timer itself still moves the photo on", "private final Runnable rotateWallpaper = this::nextWallpaper;" in main)
 
 if not shutil.which("javac"):
