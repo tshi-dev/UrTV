@@ -47,6 +47,7 @@ python3 tests/cast_test.py   # «البث من الجوال»: a Chromecast keep
 python3 tests/step52_test.py   # the tester's step 52 findings in the source: the saver's first frame, the debug switches, the top row's layout, the dark patch, the clean row
 python3 tests/party_games_test.py   # «واحد مو معنا» and «بدون كلام / وصّف»: the rules on a plain JVM, the bundled word files
 python3 tests/ram_tier_test.py   # the three memory tiers (LOW under 2000 MB, MID under 2600, NORMAL), one rule per app, the test switch
+python3 tests/night_pics_test.py   # 4.4 «صور ليلية»: the rule, the photos' light, the wiring
 python3 tests/lite_offer_test.py   # 4.4: «الوضع الخفيف» never on by itself: one small message on the home offers it, twice at most, never after an answer
 python3 tests/lite_auto_test.py   # 4.4 beta 3: «الوضع الخفيف» تلقائي also from what this TV shows (memory low in front, a slow first frame, a low-memory kill): said once, never on the UI thread
 python3 tests/cpu_class_test.py   # 4.4 beta 4: the processor's class turns lite mode on
@@ -551,6 +552,7 @@ node tests/fb_focus.test.mjs   # 4.4 beta 4: the football widgets' focus is a sc
 node tests/pack_fallback.test.mjs   # 4.4 beta 3: a pack or «صوري» photo that does not load never leaves the screensaver black (a bundled photo shows)
 node tests/tafsir.test.mjs   # «التفسير الميسر» (#tafsir=1): every verse of the deck has its tafsir, whole, in pages of three lines at most, never «…»
 node tests/saver_designs.test.mjs   # 4.4 the screensaver's designs (the owner approved them): each shows what it should; a prayer's name and time never touch
+node tests/night_pics_page.test.mjs   # 4.4 «صور ليلية» on the page: Isha, Fajr, the first frame, never with the dimming
 node tests/screen_fit_page.test.mjs   # 4.4 the page of a TV that says twice its density: every box where the usual TV has it
 node tests/lone_card_fit.test.mjs   # 4.4 the owner: a lone card on the launcher is fitted to its box, never a row cut at the bottom
 node tests/saver_depth.test.mjs   # 4.4 «نظيفة» with depth on the screensaver: the photo's own cut-out, never off its pixels, never over unreadable digits

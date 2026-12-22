@@ -18,7 +18,7 @@ def check(name, ok, detail=""):
 
 
 with tempfile.TemporaryDirectory() as tmp:
-    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *(str(HOME / f) for f in ("CouchPlan.java", "CouchDepth.java", "ScenePlan.java")), str(ROOT / "tests/CouchPlanRun.java")], check=True)
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *(str(HOME / f) for f in ("CouchPlan.java", "NightPics.java", "CouchDepth.java", "ScenePlan.java")), str(ROOT / "tests/CouchPlanRun.java")], check=True)
     out = subprocess.run(["java", "-Dstdout.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.CouchPlanRun", str(MAIN / "assets/scenes/couch-clock.tsv"), str(ROOT / "tests/couch_ink_bands.png"), str(ROOT / "tests/couch_ink_bands.tsv"), str(ROOT / "tests/couch_digits_zone.png")], check=True, capture_output=True, encoding="utf-8").stdout
 rows = [l.split("\t") for l in out.splitlines()]
 get = lambda k: [r[1:] for r in rows if r[0] == k]

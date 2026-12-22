@@ -202,6 +202,9 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— نص أوضح [الرئيسية]
     مثال للوكيل: optimize/saver.sh cleartext on  (`off` = the default)
       القيم المقبولة: on|off
+——— صور ليلية [الرئيسية وشاشة التوقف]
+    مثال للوكيل: optimize/saver.sh nightpics on  (`off` = the default)
+      القيم المقبولة: on|off
 ——— تعتيم الليل [شاشة التوقف]
     مثال للوكيل: optimize/saver.sh nightdim off  (`on` = the default, as always: darker from 21:00, the most from 23:00 to 05:00, normal again at 07:00, by the city's clock)
       القيم المقبولة: on|off

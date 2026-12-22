@@ -46,7 +46,7 @@ check("page: #occasion=0 and #nightdim=0 only; anything else as always",
 check("page: the occasion's place stays (visibility, not display), so the prayer and the slot do not move",
       "html.occ-off .p-mid{visibility:hidden}" in tpl and "if(!CONFIG.occasion) document.documentElement.classList.add('occ-off');" in tpl)
 night = tpl[tpl.index("function applyNight(){"):].split("\n}\n")[0]
-check("page: with night dimming off the dimmer stays clear, before any time is read", night.index("if(!CONFIG.nightDim)") < night.index("riyadhParts()"))
+check("page: with night dimming off the dimmer stays clear, before any time is read", night.index("if(!CONFIG.nightDim || CONFIG.nightPics)") < night.index("riyadhParts()"))
 
 check("home: an older screensaver (or none) says nothing: the button is shown",
       'boolean tasksPillOn() { return fragment == null || !(fragment.contains("&taskspill=0") || fragment.startsWith("taskspill=0")); }' in snap)
