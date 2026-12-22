@@ -46,6 +46,9 @@ import java.util.List;
  *   phone_cities  arg = words           -> cities: the built-in names that match (at most 20)
  *   phone_backup_restore  extras copy (SettingsCopyRule's text) -> written: how many values were written, -1 for none (4.4 «نسخة احتياطية»)
  * Nothing else can be set this way.
+ *
+ * 4.4, for the move to one app (MoveExportRule; nothing calls it yet): call «move_export» -> list (JSON), then openFile .../move/NAME for a listed NAME,
+ * read only. Both need READ_CONFIG and a caller signed with our key.
  */
 public class ConfigProvider extends ContentProvider {
     @Override public boolean onCreate() { return true; }
@@ -105,6 +108,13 @@ public class ConfigProvider extends ContentProvider {
                 throw new SecurityException("the home only");
             Bundle out = new Bundle();
             out.putString("copy", SettingsCopy.export(c));
+            return out;
+        }
+        if ("move_export".equals(method)) {
+            Context c = getContext();
+            if (c == null || !MoveExport.callerAllowed(c)) throw new SecurityException("our apps only");
+            Bundle out = new Bundle();
+            out.putString("list", MoveExport.list(c));
             return out;
         }
         if (method == null || !method.startsWith("phone_")) return super.call(method, arg, extras);
@@ -248,6 +258,11 @@ public class ConfigProvider extends ContentProvider {
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
         Context c = getContext();
         java.util.List<String> seg = uri.getPathSegments();
+        if (seg.size() >= 2 && "move".equals(seg.get(0))) {
+            File f = "r".equals(mode) && MoveExport.callerAllowed(c) ? MoveExport.open(android.text.TextUtils.join("/", seg.subList(1, seg.size()))) : null;
+            if (f == null) throw new FileNotFoundException();
+            return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
+        }
         if (seg.size() == 2 && "own".equals(seg.get(0)) && "r".equals(mode)) {
             int n;
             try { n = Integer.parseInt(seg.get(1)); } catch (NumberFormatException e) { throw new FileNotFoundException(); }
