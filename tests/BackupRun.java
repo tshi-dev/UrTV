@@ -11,6 +11,59 @@ public final class BackupRun {
 
     static void put(String k, Object v) { out.append(k).append(" = ").append(String.valueOf(v).replace("\n", "\\n")).append('\n'); }
 
+    /** the sections added later: «مركز التحكم», the duas, the games, the taught buttons, the reciter and station, the phone message */
+    static void later(Map<String, Map<String, ?>> old) {
+        Map<String, Map<String, ?>> all = new LinkedHashMap<>();
+        all.put(BackupRule.HOME, map("phone_message", false, "phone_message_over_apps", false));
+        all.put(BackupRule.ADHAN, map("reciter", "afasy", "station", 3, "station_order", 2, "surah", 18));
+        all.put(BackupRule.CONTROL, map("rows", "games,net", "off", "speed", "known", "apps", "layout", "tall", "sound_t", 5L));
+        String duas = "[{\"id\":1,\"name\":\"" + new String(new char[9000]).replace('\0', 'x') + "\"}]";
+        all.put(BackupRule.DUAS, map("items", duas));
+        all.put(BackupRule.GAMES, map("sound", false, "night", 1, "chips_missing-word", "a=1", "packMode_quiz-a", 1, "names_teams", "x"));
+        all.put(BackupRule.TAUGHT, map("model", "TCL A", "keys", "190:55=@settings", "names", "190:55=#1"));
+        String file = BackupRule.encode(all, "", "");
+        BackupRule.Read r = BackupRule.decode(file);
+        put("new_read", r.ok() && r.ignored == 0);
+        put("new_control", r.values.get(BackupRule.CONTROL));
+        put("new_games", r.values.get(BackupRule.GAMES));
+        put("new_adhan", r.values.get(BackupRule.ADHAN));
+        put("new_home", r.values.get(BackupRule.HOME));
+        put("new_duas_whole", duas.equals(r.values.get(BackupRule.DUAS).get("items")));
+        put("new_same", BackupRule.changes(all, r).size());
+
+        Map<String, Map<String, ?>> fresh = new LinkedHashMap<>();
+        fresh.put(BackupRule.TAUGHT, map("model", "TCL A", "keys", "", "names", ""));
+        fresh.put(BackupRule.GAMES, map());
+        List<BackupRule.Change> same = BackupRule.changes(fresh, r);
+        put("same_model", BackupRule.toWrite(same, BackupRule.TAUGHT).keySet() + " " + BackupRule.otherModel(fresh, r));
+        put("new_summary", BackupRule.summary(same, true));
+        fresh.put(BackupRule.TAUGHT, map("model", "Sony B", "keys", "", "names", ""));
+        put("other_model", BackupRule.toWrite(BackupRule.changes(fresh, r), BackupRule.TAUGHT) + " " + BackupRule.otherModel(fresh, r));
+        fresh.remove(BackupRule.GAMES);
+        put("old_saver_games", BackupRule.toWrite(BackupRule.changes(fresh, r), BackupRule.GAMES));
+
+        Map<String, Map<String, ?>> none = new LinkedHashMap<>();
+        none.put(BackupRule.DUAS, map("items", ""));
+        none.put(BackupRule.TAUGHT, map("model", "TCL A", "keys", "", "names", ""));
+        none.put(BackupRule.HOME, map("dock", "a.b"));
+        String bare = BackupRule.encode(none, "", "");
+        put("none_left_out", !bare.contains("\"duas\"") && !bare.contains("\"taught\""));
+        BackupRule.Read before = BackupRule.decode("{\"urtv_backup\":1,\"home\":{\"dock\":[\"s\",\"a.b\"]}}");
+        put("older_file", before.ok() + " " + before.values.keySet() + " " + BackupRule.otherModel(fresh, before));
+
+        Map<Integer, String> here = new LinkedHashMap<>();
+        here.put(3, "other");
+        here.put(7, "mine");
+        put("dua_sounds", BackupRule.duaSound("a:7", "mine", here) + "," + BackupRule.duaSound("a:3", "mine", here) + ",[" + BackupRule.duaSound("a:3", "gone", here)
+                + "]," + BackupRule.duaSound("q:afasy:18", "", here));
+    }
+
+    static Map<String, Object> map(Object... kv) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        for (int i = 0; i + 1 < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]);
+        return m;
+    }
+
     public static void main(String[] args) throws Exception {
         Map<String, Object> saver = new LinkedHashMap<>();
         saver.put("look", "glass");
@@ -105,6 +158,8 @@ public final class BackupRun {
         put("made_ar", BackupRule.madeLine("2026-12-01 17:38", false));
         put("made_latin", BackupRule.madeLine("2026-03-09", true));
         put("made_bad", "[" + BackupRule.madeLine("yesterday", false) + BackupRule.madeLine("2026-13-01 10:00", false) + "]");
+
+        later(all);
 
         // the screensaver's copy format, both ways
         String copy = BackupRule.toCopy(BackupRule.toWrite(ch, BackupRule.SAVER));

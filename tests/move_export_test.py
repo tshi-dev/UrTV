@@ -33,12 +33,16 @@ for f in APP.glob("*.java"):
         continue
     src = read(f)
     for arg in re.findall(r"getSharedPreferences\(\s*([^,]+?)\s*,", src):
+        if f.name == "ConfigProvider.java" and arg in ("f", "file.getKey()"):   # GamesCopy.FILES, checked below
+            continue
         if arg.startswith('"'):
             names.add(arg.strip('"'))
         else:
             m = re.search(r'\b%s\s*=\s*"([^"]+)"' % re.escape(arg), src)
             names.add(m.group(1) if m else f"? {f.name} {arg}")
 carried = set(re.findall(r'"([a-z_]+)"', rule.split("String[] PREFS = {")[1].split("}")[0]))
+games = set(re.findall(r'"([a-z_]+)"', read(APP / "GamesCopy.java").split("String[] FILES = {")[1].split("}")[0]))
+check("the files «games_copy» reads are carried ones", games and games <= carried, games)
 left = set(re.findall(r'"prefs/([a-z_]+)"', rule))
 check("every settings file of the screensaver is carried or named as left (a new one must be put in one list)", names == carried | left and not carried & left,
       (sorted(names - carried - left), sorted((carried | left) - names)))

@@ -40,12 +40,22 @@ public final class Backup {
     static final String SAVER_AUTHORITY = "sa.urtv.screensaver.config", SAVER_PKG = "sa.urtv.screensaver";
     static final String FOLDER = "UrTV", PREFIX = "urtv-backup-", MIME = "application/json";
 
-    /** the three sections as this TV has them now; the screensaver's is missing (null) when it did not answer or is not ours */
+    /** the sections as this TV has them now; the screensaver's two are missing (null) when it did not answer, is not ours or is older */
     static Map<String, Map<String, ?>> now(Context c) {
         Map<String, Map<String, ?>> m = new LinkedHashMap<>();
         m.put(BackupRule.SAVER, saver(c));
         m.put(BackupRule.HOME, Dock.prefs(c).getAll());
+        sa.urtv.home.tilawah.BackupTilawah.migrate(c);
         m.put(BackupRule.ADHAN, c.getSharedPreferences("tilawah", Context.MODE_PRIVATE).getAll());
+        m.put(BackupRule.CONTROL, c.getSharedPreferences("control", Context.MODE_PRIVATE).getAll());
+        m.put(BackupRule.DUAS, Collections.singletonMap("items", sa.urtv.home.tilawah.BackupTilawah.duas(c)));
+        m.put(BackupRule.GAMES, games(c));
+        List<TaughtKeys.Key> keys = Dock.taught(c);
+        Map<String, Object> taught = new LinkedHashMap<>();
+        taught.put("model", Build.MANUFACTURER + " " + Build.MODEL);
+        taught.put("keys", TaughtKeys.line(keys));
+        taught.put("names", TaughtKeys.namesLine(TaughtKeys.names(Dock.prefs(c).getString("taught_names", ""), keys)));
+        m.put(BackupRule.TAUGHT, taught);
         return m;
     }
 
@@ -61,6 +71,19 @@ public final class Backup {
         try {
             Bundle b = c.getContentResolver().call(Uri.parse("content://" + SAVER_AUTHORITY), "settings_copy", null, null);
             return BackupRule.fromCopy(b == null ? null : b.getString("copy"));
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** the games' settings (the screensaver's «games_copy»), or null: no answer, or a screensaver older than that call */
+    private static Map<String, Object> games(Context c) {
+        if (!saverIsOurs(c)) return null;
+        try {
+            Bundle b = c.getContentResolver().call(Uri.parse("content://" + SAVER_AUTHORITY), "games_copy", null, null);
+            if (b == null || b.getString("copy") == null) return null;
+            Map<String, Object> m = BackupRule.fromCopy(b.getString("copy"));
+            return m != null ? m : new LinkedHashMap<String, Object>();   // nothing chosen yet
         } catch (RuntimeException e) {
             return null;
         }
@@ -84,25 +107,40 @@ public final class Backup {
     static String restore(Context c, List<BackupRule.Change> changes) {
         Map<String, Object> saver = BackupRule.toWrite(changes, BackupRule.SAVER), home = BackupRule.toWrite(changes, BackupRule.HOME),
                 adhan = BackupRule.toWrite(changes, BackupRule.ADHAN);
-        if (!saver.isEmpty()) {
-            if (!saverIsOurs(c)) return "saver";
-            try {
-                Bundle in = new Bundle();
-                in.putString("copy", BackupRule.toCopy(saver));
-                Bundle out = c.getContentResolver().call(Uri.parse("content://" + SAVER_AUTHORITY), "phone_backup_restore", null, in);
-                if (out == null || out.getInt("written", -1) < 0) return "saver";
-            } catch (RuntimeException e) {
-                return "saver";
-            }
-        }
+        if (!saver.isEmpty() && !send(c, "phone_backup_restore", saver)) return "saver";
+        Map<String, Object> games = BackupRule.toWrite(changes, BackupRule.GAMES);
+        if (!games.isEmpty() && !send(c, "phone_games_restore", games)) return "saver";
         if (!put(Dock.prefs(c), home) || !put(c.getSharedPreferences("tilawah", Context.MODE_PRIVATE), adhan)) return "home";
+        if (!put(c.getSharedPreferences("control", Context.MODE_PRIVATE), BackupRule.toWrite(changes, BackupRule.CONTROL))) return "home";
+        Object duas = BackupRule.toWrite(changes, BackupRule.DUAS).get("items");
+        if (duas != null && !sa.urtv.home.tilawah.BackupTilawah.restoreDuas(c, (String) duas, BackupRule::duaSound)) return "home";
+        Map<String, Object> taught = BackupRule.toWrite(changes, BackupRule.TAUGHT);   // only for the same model of TV (BackupRule.changes)
+        if (!taught.isEmpty()) {
+            List<TaughtKeys.Key> keys = taught.containsKey("keys") ? TaughtKeys.parse((String) taught.get("keys")) : Dock.taught(c);
+            String names = taught.containsKey("names") ? (String) taught.get("names") : Dock.prefs(c).getString("taught_names", "");
+            if (!Dock.prefs(c).edit().putString("taught_keys", TaughtKeys.line(keys))
+                    .putString("taught_names", TaughtKeys.namesLine(TaughtKeys.names(names, keys))).commit()) return "home";
+        }
         // everything that reads them, told once
         ConfigSnapshot.expire();
         c.sendBroadcast(new Intent(Dock.CHANGED).setPackage(c.getPackageName()));   // the favourites, the order, the hidden apps
         c.sendBroadcast(new Intent(MainActivity.LOOK_CHANGED).setPackage(c.getPackageName()), MainActivity.LOOK_PERMISSION);   // the look, at once
-        if (!home.isEmpty()) Dock.tellExtras(c);   // the remote's buttons, to the add-on
+        if (!home.isEmpty() || !taught.isEmpty()) Dock.tellExtras(c);   // the remote's buttons, to the add-on
         if (!adhan.isEmpty() || saver.containsKey("cityName") || saver.containsKey("prayerMethod")) sa.urtv.home.tilawah.AdhanSync.reschedule(c);
         return null;
+    }
+
+    /** values to the screensaver, in its copy format; false when it did not take them */
+    private static boolean send(Context c, String method, Map<String, Object> vals) {
+        if (!saverIsOurs(c)) return false;
+        try {
+            Bundle in = new Bundle();
+            in.putString("copy", BackupRule.toCopy(vals));
+            Bundle out = c.getContentResolver().call(Uri.parse("content://" + SAVER_AUTHORITY), method, null, in);
+            return out != null && out.getInt("written", -1) >= 0;
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     private static boolean put(SharedPreferences sp, Map<String, Object> vals) {
