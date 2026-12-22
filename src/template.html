@@ -1616,13 +1616,20 @@ const CLAMP_OK = !!(window.CSS && CSS.supports && CSS.supports('width','clamp(1p
   const soon = () => { if(!due) due = setTimeout(fix, 300); };
   document.addEventListener('DOMContentLoaded', () => { fix(); new MutationObserver(soon).observe(document.body, {childList:true, subtree:true}); });
 })();
-const HIJRI_OK = (() => { try{ return parseInt(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {year:'numeric'}).format(new Date())) < 1600; }catch(e){ return false; } })();
+// 4.4 (Android 8 and 9: «١٣ يوليو ١٤٤٨»: the day and the year right, the month a Gregorian name): every Hijri date is worked out here from Umm al-Qura's
+// own months, 1446 to 1460, with our month names, never left to Intl alone. Outside those years Intl's numbers, on an engine whose known day is
+// right in all three; else the tabular calendar, a day or two off at times. The city's day (riyadhParts), whatever the TV's own zone is.
 const HIJRI_MONTHS = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
-// Umm al-Qura's months 1446 to 1460 (a bit each, set for 30 days) from the day number of 1 Muharram 1446; outside them the tabular calendar
-// (Kuwaiti, a day or two off at times). Only where the engine has no Umm al-Qura.
+// the months' lengths (a bit each, set for 30 days) from the day number of 1 Muharram 1446
 const UQ = ['764baa5b52b6a56e4db25b52b6a5ad2ae92f49764b6a5', 2460499];
-function tabHijri(d){
-  const jd = Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5) + 2440588;
+const HIJRI_INTL = (() => { try{
+  const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {timeZone:'UTC', year:'numeric', month:'numeric', day:'numeric'});
+  const of = t => { const p = f.formatToParts(t).reduce((a, x) => (a[x.type] = parseInt(x.value, 10), a), {}); return {y:p.year, m:p.month, d:p.day}; };
+  const k = of(Date.UTC(2026, 11, 22, 12)), l = of(Date.UTC(2027, 1, 8, 12));   // 13 Rajab 1448, 1 Ramadan 1448
+  return k.y === 1448 && k.m === 7 && k.d === 13 && l.y === 1448 && l.m === 9 && l.d === 1 ? of : null;
+}catch(e){ return null; } })();
+function hijriDay(y, mo, d){   // the Hijri {y, m, d} of a Gregorian day
+  const at = Date.UTC(y, mo - 1, d, 12), jd = Math.floor(at / 864e5) + 2440588;
   let k = jd - UQ[1];
   if(k >= 0) for(let i = 0; i < 180; i++){
     const len = (parseInt(UQ[0][i >> 2], 16) >> (3 - (i & 3))) & 1 ? 30 : 29;
@@ -1673,12 +1680,14 @@ function timeParts(h, mi){
   if(CONFIG.clock24) return {t: `${ar(pad(h))}:${ar(pad(mi))}`, u: ''};
   const h12 = h % 12 === 0 ? 12 : h % 12;
   return {t: `${ar(h12)}:${ar(pad(mi))}`, u: h < 12 ? 'ص' : 'م', h: ar(h12)};
+  if(HIJRI_INTL) return HIJRI_INTL(at);
 }
 function fmtTime(h, mi){
   const x = timeParts(h, mi);
   return x.u ? x.t + ' ' + x.u : x.t;
 }
 
+const hijriOf = d => { const p = riyadhParts(d); return hijriDay(p.y, p.mo, p.d); };   // … of a moment, in the city
 // An identical write still restyles and repaints, so the timers below write only what changed.
 function setText(el, v){ if(el.textContent !== v) el.textContent = v; }
 function setHTML(el, h, force){ if(force || el.__h !== h){ el.__h = h; el.innerHTML = h; return true; } return false; }
@@ -1750,22 +1759,8 @@ function tickDates(){
   document.documentElement.classList.toggle('nat', !!nat);
   nl.hidden = !nat;
   if(nat) setText(nl, nat.name + ' ' + ar(nat.n) + nat.unit);
-  try{
-    const hf = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-' + NU,{
-      timeZone: CONFIG.timezone, weekday:'long', day:'numeric', month:'long', year:'numeric'
-    });
-    let h;
-    if(!CONFIG.hijri) h = hf.format(now);
-    else{   // the day, month and year move; the weekday is today's
-      const wd = hf.formatToParts(now).find(x => x.type === 'weekday');
-      h = hf.formatToParts(hijriAt(now)).map(x => x.type === 'weekday' && wd ? wd.value : x.value).join('');
-    }
-    h = h.replace(/\s*هـ\s*$/,'').replace(/،\s*$/,'');
-    setText(document.getElementById('hijri'), h + ' هـ');
-  }catch(e){}
-  // #19: an engine without Umm al-Qura gave a Gregorian month as Hijri: the date worked out here instead (the English page: its own month names)
-  if(!HIJRI_OK && !CONFIG.dateNum) try{
-    const t = tabHijri(CONFIG.hijri ? hijriAt(now) : now), en = typeof HIJRI_EN !== 'undefined';
+  try{   // the day, month and year move with «فرق التاريخ الهجري»; the weekday is today's
+    const t = hijriOf(hijriAt(now)), en = typeof HIJRI_EN !== 'undefined';   // the English page: its own month names
     setText(document.getElementById('hijri'), FMT_WEEKDAY.format(now) + (en ? ', ' : '، ') + ar(t.d) + ' ' + (en ? HIJRI_EN : HIJRI_MONTHS)[t.m - 1] + ' ' + ar(t.y) + (en ? ' AH' : ' هـ'));
   }catch(e){}
   try{
@@ -1774,7 +1769,7 @@ function tickDates(){
     }).format(now));
   }catch(e){}
   if(CONFIG.dateNum) try{
-    const n = (c, d) => { if(c !== 'gregory' && !HIJRI_OK){ const t = tabHijri(d); return ar(('0' + t.d).slice(-2) + '/' + ('0' + t.m).slice(-2) + '/' + t.y); } const p = new Intl.DateTimeFormat('en-u-ca-' + c + '-nu-latn', {timeZone: CONFIG.timezone, day:'2-digit', month:'2-digit', year:'numeric'})
+    const n = (c, d) => { if(c !== 'gregory'){ const t = hijriOf(d); return ar(('0' + t.d).slice(-2) + '/' + ('0' + t.m).slice(-2) + '/' + t.y); } const p = new Intl.DateTimeFormat('en-u-ca-' + c + '-nu-latn', {timeZone: CONFIG.timezone, day:'2-digit', month:'2-digit', year:'numeric'})
       .formatToParts(d).reduce((a, x) => (a[x.type] = x.value, a), {}); return ar(p.day + '/' + p.month + '/' + parseInt(p.year)); };
     const wd = new Intl.DateTimeFormat(GREG, {timeZone: CONFIG.timezone, weekday:'long'}).format(now) + '، ';
     setText(document.getElementById('hijri'), wd + n('islamic-umalqura', hijriAt(now)) + ' هـ');
@@ -2235,20 +2230,18 @@ let OCC_CACHE = {day:'', val:null};
 function occasionNow(){
   const dayKey = FMT_DATE.format(new Date());
   if(OCC_CACHE.day === dayKey) return OCC_CACHE.val;
-  const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{timeZone:CONFIG.timezone,year:'numeric',month:'numeric',day:'numeric'});
-  const hijri = d => fmt.formatToParts(hijriAt(d)).reduce((a,x) => (a[x.type] = +x.value.replace(/[^0-9]/g,''), a), {});
   const base = Date.now();
   let val = null, found = {};
   for(let i = 0; i < 400 && !val; i++){
-    const d = new Date(base + i*86400000), h = hijri(d);
+    const d = new Date(base + i*86400000), h = hijriOf(hijriAt(d));
     if(i === 0){
-      const o = OCCASIONS.find(o => h.month === o.hm && h.day >= o.hd && h.day < o.hd + o.days);
-      if(o){ val = {o, today:true, hy:h.year}; break; }
+      const o = OCCASIONS.find(o => h.m === o.hm && h.d >= o.hd && h.d < o.hd + o.days);
+      if(o){ val = {o, today:true, hy:h.y}; break; }
     }
     OCCASIONS.forEach(o => {
-      if(i > 0 && h.month === o.hm && h.day === o.hd && !found[o.name]){
+      if(i > 0 && h.m === o.hm && h.d === o.hd && !found[o.name]){
         const p = riyadhParts(d);
-        found[o.name] = {o, days:i, hy:h.year, y:p.y, mo:p.mo, d:p.d};
+        found[o.name] = {o, days:i, hy:h.y, y:p.y, mo:p.mo, d:p.d};
       }
     });
     if(Object.keys(found).length === OCCASIONS.length) break;
@@ -2259,26 +2252,7 @@ function occasionNow(){
 }
 
 // `raw`: the calendar's own month, without «فرق التاريخ الهجري»
-function hijriMonthNow(raw){
-  const at = raw ? new Date() : hijriAt(new Date());
-  try{
-    const m = +new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{timeZone:CONFIG.timezone,month:'numeric'}).format(at).replace(/[^0-9]/g,'');
-    if(m >= 1 && m <= 12) return m;
-  }catch(e){}
-  return tabularHijriMonth(at);   // fail closed: no Umm al-Qura calendar here is not «not Ramadan»
-}
-// The Hijri month by the tabular (arithmetic) Islamic calendar, for a browser without Umm al-Qura's
-// then the civil Hijri date. It can be a day off Umm al-Qura at a month's turn, never a month.
-function tabularHijriMonth(d){
-  const p = riyadhParts(d), a = Math.floor((14 - p.mo) / 12), y = p.y + 4800 - a, mo = p.mo + 12 * a - 3;
-  const jd = p.d + Math.floor((153 * mo + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
-  let l = jd - 1948440 + 10632;
-  const n = Math.floor((l - 1) / 10631);
-  l = l - 10631 * n + 354;
-  const j = Math.floor((10985 - l) / 5316) * Math.floor(50 * l / 17719) + Math.floor(l / 5670) * Math.floor(43 * l / 15238);
-  l = l - Math.floor((30 - j) / 15) * Math.floor(17719 * j / 50) - Math.floor(j / 16) * Math.floor(15238 * j / 43) + 29;
-  return Math.floor(24 * l / 709);
-}
+const hijriMonthNow = raw => hijriOf(raw ? new Date() : hijriAt(new Date())).m;
 function tickOccasion(){
   const elL=document.getElementById('occ-label'),
         elD=document.getElementById('occ-days'),
@@ -3218,16 +3192,15 @@ function fastReasons(hm, hd, wd){
   if(hm === 10 && hd >= 2) out.push('shawwal');
   return out;
 }
-const FAST_HIJRI = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {timeZone:'UTC', month:'numeric', day:'numeric'});
 // The next day to fast from `now`: {key, days (0 = today), day (Hijri), wd, date (UTC noon)}, or null.
 function fastingNext(now){
   const p = riyadhParts(now), base = Date.UTC(p.y, p.mo - 1, p.d, 12);
   for(let i = 0; i < 12; i++){
     const date = new Date(base + i*86400000);
-    const h = FAST_HIJRI.formatToParts(hijriUtc(date)).reduce((a, x) => (a[x.type] = +x.value.replace(/[^0-9]/g, ''), a), {});
-    const why = fastReasons(h.month, h.day, date.getUTCDay());
+    const u = hijriUtc(date), h = hijriDay(u.getUTCFullYear(), u.getUTCMonth() + 1, u.getUTCDate());
+    const why = fastReasons(h.m, h.d, date.getUTCDay());
     if(!why.length || (i === 0 && p.h >= FAST_TODAY_UNTIL && why[0] !== 'ramadan')) continue;
-    return {key:why[0], days:i, day:h.day, wd:date.getUTCDay(), date};
+    return {key:why[0], days:i, day:h.d, wd:date.getUTCDay(), date};
   }
   return null;
 }

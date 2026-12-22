@@ -3539,8 +3539,8 @@ for (const panel of ['shows', 'prayers', 'forecast', 'hourly', 'prayerrow', 'nex
   await ctx.close();
 }
 
-// ---- a browser without the Umm al-Qura calendar is not «not Ramadan»: the month comes from the tabular Islamic calendar (fail closed)
-for (const [now, want, why] of [['2026-02-25T09:00:00Z', 9, 'Ramadan 1447'], ['2026-10-22T09:00:00Z', 5, 'Jumada al-Ula 1448'], ['2026-03-25T09:00:00Z', 10, 'Shawwal 1447']]) {
+// ---- a browser without the Umm al-Qura calendar is not «not Ramadan»: the month comes from the page's own table, outside its years from the tabular calendar (fail closed)
+for (const [now, want, why] of [['2026-02-25T09:00:00Z', 9, 'Ramadan 1447'], ['2040-10-20T09:00:00Z', 10, 'Shawwal 1462, after the table'], ['2026-10-22T09:00:00Z', 5, 'Jumada al-Ula 1448'], ['2026-03-25T09:00:00Z', 10, 'Shawwal 1447']]) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   await ctx.route(/^https?:/, r => r.abort());
   await ctx.addInitScript(() => {   // as on a stripped WebView: no Islamic calendar
@@ -3553,14 +3553,14 @@ for (const [now, want, why] of [['2026-02-25T09:00:00Z', 9, 'Ramadan 1447'], ['2
   await pg.clock.setFixedTime(new Date(now));
   await pg.goto(page('tv.html') + '#gap=0');
   await pg.waitForTimeout(400);
-  const r = await pg.evaluate(() => ({ raw: hijriMonthNow(true), shown: hijriMonthNow(), tab: tabularHijriMonth(new Date()) }));
+  const r = await pg.evaluate(() => ({ raw: hijriMonthNow(true), shown: hijriMonthNow() }));
   check(`Hijri month with no Umm al-Qura calendar, ${now.slice(0, 10)}: ${want} (${why}), not 0`, r.raw === want && r.shown === want, JSON.stringify(r) + errors.join('; '));
   await ctx.close();
 }
-{   // and where the calendar is there, the tabular one agrees with it on those days (it is only the fallback)
+{   // and where the calendar is there, the month is the same
   const { p, ctx } = await open('tv.html', '', { now: new Date('2026-02-25T09:00:00Z') });
-  const r = await p.evaluate(() => [hijriMonthNow(true), tabularHijriMonth(new Date())]);
-  check('Hijri month: the tabular fallback agrees with Umm al-Qura in mid-month', r[0] === 9 && r[1] === 9, JSON.stringify(r));
+  const r = await p.evaluate(() => hijriMonthNow(true));
+  check('Hijri month: the same where the engine has Umm al-Qura', r === 9, String(r));
   await ctx.close();
 }
 
