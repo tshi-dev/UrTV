@@ -67,6 +67,10 @@ public class CharadesActivity extends GameActivity {
 
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
     @Override protected GameChips lobbyChips() { return chips; }
+    /** «على جبيني» goes on with the phones on its own screen */
+    @Override protected Runnable phonesWay() {
+        return !behind ? super.phonesWay() : () -> { startActivity(new android.content.Intent(this, ForeheadActivity.class).putExtra("room", true)); finish(); };
+    }
     private void start() {
         if (words == null) { toast(S.t("قريبًا")); return; }
         if (chips.picked("phones") == 1) { if (!openPhones()) return; screen = Screen.LOBBY; phoneLobby = true; redraw(); return; }

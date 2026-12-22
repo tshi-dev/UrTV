@@ -31,6 +31,7 @@ A game implements:
     protected void onTick(long now)                         // optional: 10 times a second, not while the pause card or the hand-over is up
     protected void onPauseChanged(boolean paused, long now) // optional: stop and resume its GameClock
     protected void onEndRound()                             // optional: «إنهاء الجولة» was chosen on the pause card
+    protected int[] goesOnWith(boolean toPhones)           // optional: {least, most} phones the round goes on with after the pause card's switch (null: it starts again); then onSwitched(seats)
     protected boolean inPlay()                              // optional: true during a round (HOME then leaves the pause card up)
     protected void onChips(GameChips c)                     // optional: a chip was picked (switch off what cannot be offered)
 

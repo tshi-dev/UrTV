@@ -22,7 +22,7 @@ public class ForeheadActivity extends GameActivity {
     private CharadesWords.Deck deck; private int sel, seat; private TickTimer timer; private final Random rnd = new Random();
 
     @Override protected String id() { return "forehead"; }
-    @Override protected boolean inPlay() { return screen == Screen.COUNT || screen == Screen.PLAY; }
+    @Override protected boolean inPlay() { return screen != Screen.SETUP && screen != Screen.LOBBY && screen != Screen.END; }   // every screen of the round: with every phone gone, each one of them offers the remote
     @Override protected String namesKind() { return "teams"; }
     @Override protected int namesCount() { return ForeheadGame.MIN_TEAMS + chips.picked("teams"); }
 

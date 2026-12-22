@@ -115,6 +115,7 @@ public abstract class GameActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         h.removeCallbacks(loop); h.post(loop); scene.wake();
         redraw();
+        if (getIntent() != null && getIntent().getBooleanExtra("room", false)) { getIntent().removeExtra("room"); phonesPicked(1); if (phonesWay() != null) phonesWay().run(); }   // another screen of the same game sent the people here to play with the phones
     }
     /** HOME or another app in front: a round is paused, and a secret on the screen goes back behind its pass screen */
     @Override protected void onPause() {
@@ -126,6 +127,8 @@ public abstract class GameActivity extends Activity {
 
     private void step() {
         long now = System.currentTimeMillis();
+        if (joining) { if (phones != null && phones.room.version() != phoneSeen) redraw(); return; }
+        anyPhone(now);
         if (pauseCard || howtoOpen) return;
         if (hand == 2) {
             long left = HAND_COUNT_MS - (now - handAt);
@@ -147,7 +150,7 @@ public abstract class GameActivity extends Activity {
         if (howtoOpen) { showHowTo(); return; }
         root.removeAllViews(); handCount = null;
         root.setBackgroundColor(L.paper);
-        if (namesMode > 0) drawNames(); else if (pauseCard) drawPause(); else if (hand > 0) drawHand(); else draw();
+        if (namesMode > 0) drawNames(); else if (joining) { int[] n = goesOnWith(true); drawPhoneLobby(n[0], n[1]); } else if (pauseCard) drawPause(); else if (hand > 0) drawHand(); else draw();
     }
 
     /** «الشكل البسيط» as it is saved now, for this screen and for the phones that are in: read at every drawing, so a change reaches both; the seats keep their characters */
@@ -176,6 +179,7 @@ public abstract class GameActivity extends Activity {
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;   // the key is ours whole: its release never reaches another screen
         if (howtoOpen) { if (back) closeHowTo(); else if (dy != 0 && howtoView != null) howtoView.scroll(dy); return true; }   // the panel: Back closes, ▲ ▼ scroll
         if (namesMode > 0) keyNames(back, ok, dx, dy);
+        else if (joining) keyJoining(back, ok, dx != 0 ? dx : dy);
         else if (pauseCard) keyPause(back, ok, dy);
         else if (hand > 0) keyHand(back, ok);
         else if (!lobbyKey(ok, dx, dy)) onKey(back, ok, dx, dy);
@@ -207,21 +211,77 @@ public abstract class GameActivity extends Activity {
         redraw();
     }
     protected final boolean paused() { return pauseCard; }
-    private void closePause() { pauseCard = false; onPauseChanged(false, System.currentTimeMillis()); redraw(); }
+    private void closePause() { pauseCard = gone = false; goneAt = 0; onPauseChanged(false, System.currentTimeMillis()); redraw(); }
 
+    /** the card's lines: go on, the switch between the phones and the remote (a game that has both), end the round, home */
+    private static final int GO_ON = 0, SWITCH = 1, END_ROUND = 2, HOME = 3;
+    private int[] pauseRows() { return otherWay() == null ? new int[] {GO_ON, END_ROUND, HOME} : new int[] {GO_ON, SWITCH, END_ROUND, HOME}; }
     private void drawPause() {
-        title(S.t("اللعبة متوقفة"), gameName());
-        String[] labels = {S.t("متابعة"), S.t("إنهاء الجولة"), S.t("الرئيسية")};
-        for (int i = 0; i < 3; i++) root.addView(button(labels[i], pauseSel == i), at(640, 104, 96, 260 + i * 128));
+        title(gone ? S.t("ما بقي جوال في اللعبة") : S.t("اللعبة متوقفة"), gameName());
+        String[] labels = {S.t("متابعة"), S.t("إنهاء الجولة"), S.t("الرئيسية")}; int[] rows = pauseRows();
+        for (int i = 0; i < rows.length; i++) {
+            float y = 260 + i * 128; int k = rows[i];
+            root.addView(button(k == SWITCH ? phones != null ? S.t("كمّلوا بالريموت") : S.t("كمّلوا بالجوالات") : labels[k == GO_ON ? 0 : k - 1], pauseSel == i), at(640, 104, 96, y));
+            if (k == SWITCH) { TextView t = text(goesOnWith(phones == null) != null ? S.t("بنفس النقاط") : S.t("الجولة تبدأ من جديد"), 44, L.ink(0xCC), false); t.setGravity(Gravity.CENTER_VERTICAL); root.addView(t, at(900, 104, 776, y)); }
+        }
         hints("▲ ▼", S.t("الاختيار"), S.t("رجوع"), S.t("متابعة"));
     }
     private void keyPause(boolean back, boolean ok, int dy) {
         if (back) { closePause(); return; }
-        if (dy != 0) { pauseSel = Math.max(0, Math.min(2, pauseSel + dy)); redraw(); return; }
+        int[] rows = pauseRows();
+        if (dy != 0) { pauseSel = Math.max(0, Math.min(rows.length - 1, pauseSel + dy)); redraw(); return; }
         if (!ok) return;
-        if (pauseSel == 0) closePause();
-        else if (pauseSel == 1) { pauseCard = false; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); onEndRound(); redraw(); }   // a hand-over that was up goes with the round
+        int k = rows[Math.min(pauseSel, rows.length - 1)];
+        if (k == GO_ON) closePause();
+        else if (k == SWITCH) switchWay();
+        else if (k == END_ROUND) { gone = pauseCard = false; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); onEndRound(); redraw(); }   // a hand-over that was up goes with the round
         else finish();
+    }
+
+    // ---------------------------------------------------------------- the switch between the phones and the remote (docs/games/PLAY-MODES.md)
+
+    /**
+     * What a game says to go on with the same round after the switch: the least and the most phones that fit it ({1, 12}; toPhones false: any two numbers), or null (the default) when
+     * the round has to start again, which the pause card says in one line. A game that answers here gets `onSwitched` and asks only the question in hand again.
+     */
+    protected int[] goesOnWith(boolean toPhones) { return null; }
+    /** the round goes on the other way: `seats` are the names on the phones, seat by seat, or null when the remote plays now (the room is closed). Its points, sides and questions are the game's own to keep. */
+    protected void onSwitched(String[] seats) { }
+    /** whose place the free seat `i` is while phones come into a round that is being played (a team's name); null: «مكانك» */
+    protected String placeFor(int i) { return null; }
+    /** how the same game starts again on the phones; by default as `remoteWay`, whose start reads the row «كيف تلعبون؟». Null: this screen has no phones. */
+    protected Runnable phonesWay() { GameChips c = lobbyChips(); return c != null && c.get("phones") != null ? remoteWay() : null; }
+    private Runnable otherWay() { return phones != null ? remoteWay() : phonesWay(); }
+    private void phonesPicked(int v) { GameChips c = lobbyChips(); if (c != null && c.get("phones") != null) { c.get("phones").picked = v; GamePrefs.saveChips(this, id(), c.save()); } }   // remembered, as if it was chosen on the setup page
+
+    /** the room is open over the paused round: who comes in goes on with it */
+    private boolean joining;
+    private void switchWay() {
+        Runnable again = otherWay(); boolean toPhones = phones == null;
+        if (toPhones && QuizActivity.lanAddress() == null) { toast(S.t("لا توجد شبكة محلية. وصّل التلفزيون بالواي فاي")); return; }   // the round is still there
+        if (goesOnWith(toPhones) == null) { gone = pauseCard = false; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); phonesPicked(toPhones ? 1 : 0); if (!toPhones) closePhones(); again.run(); return; }
+        if (!toPhones) onRemote(); else if (openPhones()) { joining = phoneLobby = true; lobbyBtn = 0; redraw(); }
+    }
+    private void onRemote() { phonesPicked(0); closePhones(); goOn(null); }
+    private void goOn(String[] seats) { joining = pauseCard = gone = false; goneAt = 0; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); onSwitched(seats); redraw(); }
+    private void keyJoining(boolean back, boolean ok, int d) {
+        if (back) { joining = false; closePhones(); redraw(); return; }   // to the pause card, the round as it was
+        if (d != 0) { lobbyBtn = Math.max(0, Math.min(1, lobbyBtn + d)); redraw(); return; }
+        if (!ok) return;
+        if (lobbyBtn == 1) { onRemote(); return; }
+        int[] n = goesOnWith(true); String[] in = takeSeats(n[0], n[1], null);
+        if (in != null) { phonesPicked(1); goOn(in); }
+    }
+
+    /** every phone out of a round is no dead end: at once when they all left, after a minute when they are only silent (asleep), the pause card comes up by itself on «كمّلوا بالريموت»; a phone that comes back closes it */
+    static final long GONE_MS = 60000;
+    private boolean gone; private long goneAt;
+    private void anyPhone(long now) {
+        if (phones == null || phoneLobby || remoteWay() == null || !(inPlay() || gone) || phones.room.phase() != GamePhoneRoom.Phase.PLAY) { goneAt = 0; return; }
+        boolean here = false; for (int i = 0; i < phones.room.count(); i++) here |= phones.room.connected(i);
+        if (here) { goneAt = 0; if (gone && pauseCard) closePause(); gone = false; return; }
+        if (goneAt == 0) goneAt = now;
+        if (!pauseCard && !howtoOpen && (phones.room.active() == 0 || now - goneAt >= GONE_MS)) { gone = true; openPause(); pauseSel = 1; redraw(); }
     }
 
     // ---------------------------------------------------------------- the hand-over («غطّوا عيونكم»)
@@ -784,7 +844,7 @@ public abstract class GameActivity extends Activity {
         if (phones == null) { toast(S.t("ما انفتحت الغرفة")); return false; }
         return true;
     }
-    protected final void closePhones() { phoneLobby = false; lobbyBtn = 0; seated.clear(); if (phones != null) { phones.close(); phones = null; } }
+    protected final void closePhones() { phoneLobby = joining = false; lobbyBtn = 0; seated.clear(); if (phones != null) { phones.close(); phones = null; } }
     @Override protected void onDestroy() { closePhones(); if (root != null) root.removeAllViews(); if (scene != null) scene.close(); super.onDestroy(); }
 
     /**
@@ -833,6 +893,7 @@ public abstract class GameActivity extends Activity {
         int missing = min - here; boolean can = missing <= 0, way = remoteWay() != null;
         if (!way) lobbyBtn = 0;
         String word = can ? S.t("ابدأ") : missing == 1 ? S.t("ناقص لاعب") : S.t("ناقص %s", num(missing));
+        if (can && joining) word = S.t("كمّلوا");
         if (scene.on()) {
             root.addView(pill(word, fitLine(word, can ? 60 : 46, 350), lobbyBtn == 0, can), scene.box(426, way ? 118 : 130, 1347, way ? 790 : 830));
             if (way) root.addView(pill(S.t("نلعب بالريموت"), fitLine(S.t("نلعب بالريموت"), 40, 350), lobbyBtn == 1, false), scene.box(426, 96, 1347, 928));
@@ -859,10 +920,11 @@ public abstract class GameActivity extends Activity {
                 if (!phones.room.connected(in[i])) { if (m != null) m.setAlpha(.45f); p.setAlpha(.6f); }
             } else {
                 scene.piece("ghost", 200, 226, mid - man / 2, y, man);
-                if (i == here) root.addView(centered(S.t("مكانك"), fitLine(S.t("مكانك"), size, man * .62f), GameLook.WHITE, true), scene.box(step - 20, rows == 1 ? 68 : 52, mid - step / 2 + 10, plateY - (rows == 1 ? 48 : 34)));   // on the empty seat's chest, clear of its dashes
+                if (i == here) root.addView(centered(freeSeat(i, "مكانك"), fitLine(freeSeat(i, "مكانك"), size, man * .62f), GameLook.WHITE, true), scene.box(step - 20, rows == 1 ? 68 : 52, mid - step / 2 + 10, plateY - (rows == 1 ? 48 : 34)));   // on the empty seat's chest, clear of its dashes
             }
         }
     }
+    private String freeSeat(int i, String word) { String p = joining ? placeFor(i) : null; return p != null ? p : word.equals("مكانك") ? S.t("مكانك") : S.t("باقي مكان"); }
     /** the simple look: a name on its own colour, two in a row, three from the fifth on */
     private void tags(int[] in, java.util.List<String> names, int here, int shown) {
         root.addView(text(gameName(), fitSize(gameName(), 104, 960, 140, 1), GameLook.WHITE, true), scene.box(970, 150, 110, 70));
@@ -875,7 +937,7 @@ public abstract class GameActivity extends Activity {
                 if (seated.add(names.get(i) + in[i])) scene.pop(t);
                 root.addView(t, scene.box(w, h, x, y));
             } else {
-                TextView t = centered(i == here ? S.t("باقي مكان") : "", Math.min(40, size), GameLook.WHITE, false);
+                TextView t = centered(i == here ? freeSeat(i, "باقي مكان") : "", Math.min(40, size), GameLook.WHITE, false);
                 GradientDrawable g = round(0, h * .24f); g.setStroke(px(4), GameLook.soft(GameLook.WHITE, 0x66), px(14), px(10)); t.setBackground(g);
                 root.addView(t, scene.box(w, h, x, y));
             }

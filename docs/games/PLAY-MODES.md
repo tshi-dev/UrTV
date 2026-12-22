@@ -44,4 +44,13 @@ OK on the button closes the room. Then the game goes its remote way:
 - **«على جبيني»** opens «بدون كلام» behind the cover.
 - **The four call-aloud games** open the «نادوا الجواب» setup page, because the number of teams is a new choice there. That page used to look like the one just left: the same title and «جهّز اللعبة». The tester reported that OK «seemed to do nothing». The page now says «بالريموت: كم فريق يلعب؟», and its focus starts on «الفرق».
 
+## The switch while playing (the owner, 23 Dec 2026)
+
+The phones and the remote are changed in one way everywhere: the first row of the setup page, «نلعب بالريموت» in the room, and the pause card (Back while playing): «كمّلوا بالريموت» or «كمّلوا بالجوالات». The choice is remembered like the setup row. It is all in `GameActivity`; a game with `remoteWay()` and `lobbyChips()` has the line with nothing more to write.
+
+- **By default the round starts again**, and the card says so beside the button: «الجولة تبدأ من جديد».
+- **A game that can keep its round** answers `goesOnWith(toPhones)` with the least and the most phones that fit it. The card then says «بنفس النقاط», and `onSwitched(seats)` is called with the names on the phones (null: the remote). The game keeps its points, sides and questions there and asks only the question in hand again. Going to the phones opens the room over the paused round (`placeFor(i)` names the side a free seat is for); Back returns to the round as it was.
+- **Every phone gone is no dead end**: when they all left, or are silent for a minute, the card opens by itself on «كمّلوا بالريموت». It closes by itself when a phone is back.
+- **A remote way on a screen of its own** (`CallAloudActivity`, «على جبيني») gives `phonesWay()`, which opens the game with the extra `room`.
+
 The phone room on a phone is per token: a phone gets only its own seat's card (`GamePhoneRoom.stateFor`), so a player cannot read another player's secret.

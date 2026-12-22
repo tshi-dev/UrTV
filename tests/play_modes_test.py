@@ -76,6 +76,13 @@ check("most games can be played with one remote", sum(remote(g, p) for g, _, _, 
 base = src("GameActivity.java")
 check("the room shows «نلعب بالريموت» only when the game has a remote way, and OK on it takes that way",
       "boolean can = missing <= 0, way = remoteWay() != null;" in base and 'if (way) root.addView(pill(S.t("نلعب بالريموت")' in base and "Runnable go = remoteWay();" in base and "protected Runnable remoteWay() { return null; }" in base)
+check("the switch while playing (the owner, 23 Dec 2026): the pause card has «كمّلوا بالريموت» / «كمّلوا بالجوالات» only for a game that has the other way, says whether the points stay, and remembers the choice",
+      "otherWay() == null ? new int[] {GO_ON, END_ROUND, HOME} : new int[] {GO_ON, SWITCH, END_ROUND, HOME}" in base and 'phones != null ? S.t("كمّلوا بالريموت") : S.t("كمّلوا بالجوالات")' in base and 'S.t("بنفس النقاط") : S.t("الجولة تبدأ من جديد")' in base
+      and "private Runnable otherWay() { return phones != null ? remoteWay() : phonesWay(); }" in base and "phonesPicked(toPhones ? 1 : 0)" in base and base.count("phonesPicked(") >= 5)
+check("no dead end: with every phone out of a round (all left, or silent for a minute) the pause card opens by itself on «كمّلوا بالريموت», and closes by itself when a phone is back; no network leaves the round as it is",
+      "phones.room.active() == 0 || now - goneAt >= GONE_MS" in base and "gone = true; openPause(); pauseSel = 1; redraw();" in base and "if (gone && pauseCard) closePause();" in base and "if (toPhones && QuizActivity.lanAddress() == null)" in base)
+check("a remote screen that is a page of its own («نادوا الجواب», «على جبيني» behind the back) goes back to its game's phone room",
+      all('putExtra("room", true)' in src(f) and "protected Runnable phonesWay()" in src(f) for f in ("CallAloudActivity.java", "CharadesActivity.java")) and 'getBooleanExtra("room", false)' in base)
 check("the engine games (from the release file) are played with phones only: no remote way, the room as every game",
       "protected Runnable remoteWay()" not in src("EngineGameActivity.java") and "drawPhoneLobby(" in src("EngineGameActivity.java"))
 ca = src("CallAloudActivity.java")
