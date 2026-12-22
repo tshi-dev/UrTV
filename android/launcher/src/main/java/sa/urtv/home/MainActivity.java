@@ -32,6 +32,7 @@ import android.util.LruCache;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
@@ -464,6 +465,7 @@ public class MainActivity extends Activity {
     protected void onStop() {
         shown = false;
         if (homeLook != null) homeLook.finishNow();   // a cover still up when the screen was left: the change is complete, nothing to fade
+        if (!safeRedirect) sa.urtv.home.setup.SetupHook.homeLeft(this);
         super.onStop();
     }
 
@@ -3187,6 +3189,7 @@ public class MainActivity extends Activity {
             if (nudgeIsResume) { guarded(ParentalPolicy.PILL_LISTEN, null, "تلاوة وأذان", () -> { sa.urtv.home.tilawah.MusicService.resumeCutOff(this); updateHomeNudge(false); }); return; }   // goes on only when the person pressed it
             if (nudgeIsUpdate) { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(this, UpdateActivity.class), "تحديث تلفزيوني"); return; }   // 4.3.1: the builds differ
             if (nudgeIsCity) { openCity(); return; }   // 4.3.1: the same bar asks for the city while it is due
+            if (nudgeIsRemote) { sa.urtv.home.setup.RescueActivity.open(this); return; }   // 4.4 (R-594): its page asks first
             if (nudgeIsStock) {   // 4.4: the TV's own «Home app» choice (no adb needed); where the TV has none, «إعداد تلفزيوني» and its «تراجع»
                 sa.urtv.home.setup.SetupHook.stockTaken(this);   // review A2-F1: HOME_WANTED goes too
                 Intent hs = new Intent(android.provider.Settings.ACTION_HOME_SETTINGS);
@@ -3278,6 +3281,7 @@ public class MainActivity extends Activity {
         android.content.SharedPreferences sp = getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
         if (nudgeIsResume) { sa.urtv.home.tilawah.MusicService.forgetCutOff(this); updateHomeNudge(false); return; }   // «لاحقاً»: the offer is dropped
         if (nudgeIsOverlay) { overlayAfterOffer(); return; }   // 4.4: «لاحقاً» counts as shown: the offer is made once
+        if (nudgeIsRemote) { sp.edit().putBoolean("remote_no", true).apply(); remoteAsk = false; updateHomeNudge(false); return; }
         if (nudgeIsStock) { sa.urtv.home.setup.SetupHook.clearStockBackOffer(this); updateHomeNudge(false); return; }   // 4.4: «لاحقاً»: not asked again until two more bad boots
         if (nudgeIsUpdate) { updateCardOnScreen = -1; updateHomeNudge(false); return; }   // 4.4: the card was shown once; «لاحقاً» hides it (it comes back for a newer build or after 3 days)
         String k = nudgeIsCity ? "city_" : nudgeIsExtras ? "extras_" : "";   // the city question and the add-on's fix wait on their own counts
@@ -3344,6 +3348,30 @@ public class MainActivity extends Activity {
     private boolean nudgeIsResume;    // the bar offers «كمّل الإذاعة» / «كمّل التلاوة»: the sound was cut off with the home's process (ResumeOffer)
     private boolean nudgeIsCity;      // the bar is asking for the city (CityAskRule), not for «إعداد تلفزيوني»
     private boolean nudgeIsUpdate;    // 4.4: the bar is the card «في تحديث لـ …» (UpdateNotice.card); OK opens «تحديث تلفزيوني»
+    private boolean nudgeIsRemote;    // 4.4 (R-594): the bar offers the TV's own home to a person who has only a mouse
+    private static boolean remoteKeyed;    // a key came to our home in this process
+    private static long mouseAt;           // the first mouse move on it (elapsedRealtime)
+    private static boolean remoteAsk;
+
+    /** 4.4 (R-594): a mouse is used on our home. Looked at once more later: still no key, and ours is the TV's home = the bar asks */
+    private void mouseUsed(MotionEvent e) {
+        if (remoteKeyed || mouseAt != 0 || !e.isFromSource(android.view.InputDevice.SOURCE_MOUSE)) return;
+        mouseAt = Math.max(1, SystemClock.elapsedRealtime());
+        handler.postDelayed(() -> {
+            if (remoteKeyed) return;
+            if (!resumed) { mouseAt = 0; return; }   // they left: the next move starts again
+            final Context app = getApplicationContext();
+            new Thread(() -> {
+                boolean ask = HomeNudgeRule.remoteDead(mouseAt, remoteKeyed, app.getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE).getBoolean("remote_no", false), SystemClock.elapsedRealtime()) && sa.urtv.home.setup.HomeState.mayTake(app);
+                if (ask) runOnUiThread(() -> { remoteAsk = true; if (resumed && !isDestroyed()) updateHomeNudge(false); });
+            }, "remote-ask").start();
+        }, HomeNudgeRule.MOUSE_ONLY_MS + 500);
+    }
+
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent e) { mouseUsed(e); return super.dispatchGenericMotionEvent(e); }
+
+    @Override public boolean dispatchTouchEvent(MotionEvent e) { mouseUsed(e); return super.dispatchTouchEvent(e); }
+
     private boolean nudgeIsStock;     // 4.4: the bar offers «رجّع الواجهة الأصلية» after two bad boots of ours (SetupHook.stockBackOffered)
     private boolean nudgeIsOverlay;   // 4.4: the bar offers the add-on for «فوق تطبيق آخر» once (OverlayOfferRule)
     private static volatile boolean overlayDue;   // set on a thread (checkOverlayOffer); read on the UI thread by the bar; per process, so a recreated home still shows it
@@ -3501,6 +3529,8 @@ public class MainActivity extends Activity {
         boolean quiet = sa.urtv.home.tilawah.MusicService.carryOurPlaying() || sa.urtv.home.tilawah.NowPlaying.adhanLive();
         // 4.4: after two bad boots of ours in a row (SetupBootReceiver.homeGuard) «رجّع الواجهة الأصلية» comes first, before anything else the bar has to say
         boolean askStock = sa.urtv.home.setup.SetupHook.stockBackOffered(this);
+        nudgeIsRemote = remoteAsk && !remoteKeyed;   // 4.4 (R-594): a mouse, and no key ever: the same bar and place, its own words and page
+        askStock |= nudgeIsRemote;
         UpdateNotice.Card card = kids || quiet || askStock ? null : UpdateNotice.card(this, updateCardOnScreen, nowMs);
         boolean askUpdate = card != null;
         if (card != null && updateCardOnScreen != card.target) { updateCardOnScreen = card.target; UpdateNotice.shown(this, card.target, nowMs); }
@@ -3537,6 +3567,7 @@ public class MainActivity extends Activity {
         noticeFixed = notice != null && !notice.dismissible;
         nudgeCard.setText(notice != null ? S.t("تم") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askWhatsNew ? S.t("شوف") : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
         if (notice != null) nudgeAsk.setText(notice.text(S.en()));
+        else if (nudgeIsRemote) nudgeAsk.setText(S.t("ريموتك ما يشتغل؟"));
         else if (askStock) nudgeAsk.setText(S.t("تلفزيونك ما فتح بعد آخر تشغيلين للتلفزيون"));
         else if (askResume) nudgeAsk.setText(sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("توقفت الإذاعة فجأة") : S.t("توقفت التلاوة فجأة"));
         else if (askDoctor) nudgeAsk.setText(doctorCodeShown ? S.t("افتح Downloader واكتب الرمز") + " " + doctorOn.code : S.t("ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني"));
@@ -6324,6 +6355,7 @@ public class MainActivity extends Activity {
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) watchKey();   // 4.4 beta 3: the frozen-screen watchdog
         sa.urtv.home.setup.HomeState.startIsFine(this);   // 4.4: a key came: this start of the TV is not a short one (ShortStarts)
+        if (!remoteKeyed) { remoteKeyed = true; if (nudgeIsRemote) updateHomeNudge(false); }   // 4.4 (R-594): a key came: the remote lives
         if (e.getAction() == KeyEvent.ACTION_DOWN) keyedSinceHome = true;   // the person has moved: their place is kept from now on
         if (e.getAction() != KeyEvent.ACTION_DOWN || !DebugFlags.on(this, "keytrace")) return dispatchKey(e);
         KeyTrace trace = KeyTrace.begin(this, e);   // debug only: where the time of this key goes (dock.sh debug keytrace on)

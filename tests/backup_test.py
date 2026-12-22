@@ -166,7 +166,7 @@ check("the QR of «نسخة احتياطية» opens /b (PhoneActivity.EXTRA_BAC
 # ---- the settings row
 check("the row «نسخة احتياطية» in «حول والتحديث» (SettingsHub ROWS, ORDER, SCOPES) opens the home's screen",
       'row("نسخة احتياطية",' in settings and '"sa.urtv.home", "sa.urtv.home.BackupActivity"' in settings and '{"نسخة احتياطية", UPDATE}' in hub
-      and '"إعداد تلفزيوني", "نسخة احتياطية", "أرسل تقرير"' in hub and '{"نسخة احتياطية", "tv"}' in hub)
+      and '"إعداد تلفزيوني", "ريموتي ما يشتغل", "نسخة احتياطية", "أرسل تقرير"' in hub and '{"نسخة احتياطية", "tv"}' in hub)
 check("docs/SETTINGS.md says what is in it and what never is", "| a backup of their settings, to keep or to move to another TV, and back | حول ← نسخة احتياطية |" in read(ROOT / "docs/SETTINGS.md"))
 
 print("FAILED: %d" % failed if failed else "all passed")

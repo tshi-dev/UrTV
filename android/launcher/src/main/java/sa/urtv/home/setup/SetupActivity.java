@@ -88,9 +88,13 @@ public class SetupActivity extends Activity {
         page.content.addView(status, right(dp(8)));
         detail = text("", 14, "Regular", DIM);
         page.content.addView(detail, right(0));
+        TextView dead = quiet(S.t("ريموتي ما يشتغل"));   // 4.4 (R-594): on every page of the setup, for a mouse too
+        dead.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { deadRemote(); } });
+        page.content.addView(dead, right(dp(8)));
         FrameLayout frame = page.page;
         setContentView(frame);
         show();
+        if (b == null && getIntent().getBooleanExtra("deadRemote", false)) deadRemote();   // the settings' row «ريموتي ما يشتغل»
         if (SetupRecovery.pending(this) && SetupRecovery.gaveUp(this)) {
             say(SetupRecovery.GAVE_UP_NOTICE + ": اضغط «تراجع».", RED);
         } else if (SetupRecovery.pending(this) && !SetupRunner.get().running()) {
@@ -107,6 +111,16 @@ public class SetupActivity extends Activity {
                 }
             }, "setup-recover").start();
         }
+    }
+
+    /** «ريموتي ما يشتغل»: in the trial it ends the trial (the TV's own home comes back); else the rescue's page, which asks first */
+    private void deadRemote() {
+        if (HomeTrial.LIVE.live()) HomeTrial.LIVE.no(); else RescueActivity.open(this);
+    }
+
+    @Override protected void onNewIntent(android.content.Intent i) {
+        super.onNewIntent(i);
+        if (i != null && i.getBooleanExtra("deadRemote", false)) deadRemote();
     }
 
     // ---- what the screen shows ----------------------------------------------------------------------------------------------------

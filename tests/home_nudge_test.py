@@ -33,7 +33,7 @@ main = (HOME / "MainActivity.java").read_text(encoding="utf-8")
 tsv = (ROOT / "i18n/en/home.tsv").read_text(encoding="utf-8")
 check("4.4: the bar is built and asked from onResume, but it NEVER asks to make UrTV the home any more (not pushed; the settings' row stays the way in); «لاحقاً» still snoozes what it shows",
       "buildHomeNudge(root);" in main and "updateHomeNudge(true);" in main and "HomeNudgeRule.show(isDefaultHome()" not in main and "isDefaultHome(), kids" not in main
-      and "sa.urtv.home.setup.SetupActivity.class" in main.split("private void buildHomeNudge", 1)[1][:2500] and "HomeNudgeRule.laterUntil(System.currentTimeMillis(), presses)" in main)
+      and "sa.urtv.home.setup.SetupActivity.class" in main.split("private void buildHomeNudge", 1)[1][:2700] and "HomeNudgeRule.laterUntil(System.currentTimeMillis(), presses)" in main)
 check("its words are in the English table, and the bar is ONE short line in the top-centre slot (it never covers a card: the first version was a two-line card with a button under it)",
       all(w in tsv for w in ("خلّ تلفزيونك يفتح على UrTV\t", "لاحقاً\t")) and "lp(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 0, dp(30), 0, 0));" in main.split("private void buildHomeNudge", 1)[1][:6000]
       and "nudgeCard.setSingleLine(true);" in main and "nudge.setOrientation(LinearLayout.HORIZONTAL);" in main and "dp(48)" not in main.split("private void buildHomeNudge", 1)[1][:2000])
@@ -55,7 +55,7 @@ check("settings: «خلّ UrTV هي الشاشة الرئيسية» opens the la
       'row("خلّ UrTV هي الشاشة الرئيسية", isHome ? "✓ UrTV هو الشاشة الرئيسية"' in saver and '"sa.urtv.home.setup.SetupActivity"' in saver and "if (!isHome) openSetup();" in saver
       and "android.intent.category.HOME" in (ROOT / "android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8"))
 # ---- 4.3.1 the city question: the same bar, one at a time
-tail = main.split("private void updateHomeNudge", 1)[1][:4200]
+tail = main.split("private void updateHomeNudge", 1)[1][:4600]
 cc = (HOME / "ControlCenter.java").read_text(encoding="utf-8")
 if shutil.which("javac") and shutil.which("java"):
     with tempfile.TemporaryDirectory() as tmp:

@@ -28,6 +28,18 @@ public final class RoleBootRule {
         return told ? NONE : NOTICE;
     }
 
+    public static final long SETTLED_MS = 10 * 60_000L;
+
+    /**
+     * 4.4 (R-592): is the other home the person's own choice? Then it is never taken back. Yes for an app somebody installed (a TV puts back only its own), and for the TV's own home
+     * when ours was seen as Home in this same start of the TV and it is long on: a TV takes the role back while it starts, a person does it in the settings later.
+     * @param oursSeen ours was Home at a look since this start of the TV   @param upMs how long the TV is on
+     */
+    public static boolean persons(String holder, String cls, String self, boolean systemApp, boolean oursSeen, long upMs) {
+        if (holder == null || holder.isEmpty() || holder.equals(self) || !StockHome.real(holder, cls)) return false;
+        return !systemApp || oursSeen && upMs >= SETTLED_MS;
+    }
+
     /** the log's word for the holder: ours, the setup wizard, a settings stand-in, a known stock home by its package, another app, none (never an app the person installed by name) */
     public static String holderWord(String pkg, String cls, String self) {
         if (pkg == null || pkg.isEmpty()) return "none";

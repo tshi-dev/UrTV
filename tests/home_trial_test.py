@@ -24,7 +24,7 @@ trial, act, runner, host = code(read("HomeTrial.java")), code(read("TrialActivit
 check("the trial sends no key and never opens a screen by adb while the remote is asked", "keyevent" not in trial and "keyevent" not in act)
 check("a mouse cannot do a square: they take keys, and the start needs OK", "setOnClickListener" not in act.split("class Grid")[1].split("private int dp")[0] and "SystemClock.uptimeMillis() - okAt < OK_CLICK_MS" in act and "HomeTrial.LIVE.byMouse()" in act)
 check("every stage after the switch has the way out for a mouse", 'S.t("ريموتي ما يشتغل"), v -> HomeTrial.LIVE.no()' in act)
-check("the screensaver does not start over it", "FLAG_KEEP_SCREEN_ON" in act)
+check("the screensaver does not start over it", "PowerManager.SCREEN_BRIGHT_WAKE_LOCK" in read("SetupService.java"))   # the setup's service holds the screen for the whole run (fix7_test: no window flag of its own)
 check("a TV whose firmware is not on the tested list keeps its own home; only a tester's switch over adb offers the trial there", 'return tested || sa.urtv.home.DebugFlags.on(app, "hometrial");' in host)
 check("the setup's home step: a TV that did not prove itself goes to the trial, never to the switch", re.search(r'if \(!c\.engine\.trust\(\)\.mayTake\(\)\) return HomeTrial\.LIVE\.run\(c\);\s*SetupEngine\.Result r = c\.engine\.home\(\);', runner))
 plan = re.findall(r'new Def\("([a-z-]+)"', runner[runner.index("static List<Def> fullPlan()"):])

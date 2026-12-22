@@ -618,6 +618,8 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { if (!isHome) openSetup(); } });
         // «إعداد تلفزيوني» (4.3.1): always there, even when UrTV is already the home, to run «جهّز كل شي» again (after a system update) or «تراجع»
         row("إعداد تلفزيوني", "شغّل الإعداد من جديد، أو رجّع اللي غيّره", R.drawable.ic_eye, new Runnable() { public void run() { openSetup(); } });
+        // 4.4 (R-594): the TV's own home back, with a mouse too; the page asks first (the home's RescueActivity, opened through its setup screen)
+        row("ريموتي ما يشتغل", "رجّع شاشة التلفزيون الأصلية", R.drawable.ic_settings, new Runnable() { public void run() { openDeadRemote(); } });
         // 4.4 «نسخة احتياطية»: every setting of both apps to a file on the TV or to the phone, and back (the home's BackupActivity)
         row("نسخة احتياطية", "احفظ إعداداتك في ملف أو في جوالك، ورجّعها", R.drawable.ic_settings, new Runnable() { public void run() { openBackup(); } });
         // «تخلّص من واجهة المصنع»: who the TV's home screen is (the launcher's FactoryActivity: the checks, two confirmations, the PIN); «رجّع واجهة المصنع» while it is on
@@ -3177,9 +3179,13 @@ public class SettingsActivity extends Activity {
     }
 
     /** «إعداد تلفزيوني» is the launcher's screen; the home switch is its step, so the run is the full setup (nothing here touches the TV's settings) */
-    private void openSetup() {
+    private void openSetup() { openSetup(false); }
+
+    private void openDeadRemote() { openSetup(true); }
+
+    private void openSetup(boolean deadRemote) {
         try {
-            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.setup.SetupActivity"));
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.setup.SetupActivity").putExtra("deadRemote", deadRemote));
         } catch (SecurityException | ActivityNotFoundException e) {
             toast("ثبّت الواجهة الرئيسية «تلفزيونك» أولاً");
         } catch (RuntimeException e) {

@@ -14,7 +14,6 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -27,7 +26,7 @@ import sa.urtv.home.S;
  * 4.4: the page of the home trial (HomeTrial runs it on the setup's thread). It says before anything happens what will happen, starts only with OK from the remote, and then
  * asks for the moving squares, Home, and the squares again. The squares take keys only; the buttons take a mouse and a remote.
  */
-public final class TrialActivity extends Activity {
+public final class TrialActivity extends Activity implements sa.urtv.home.phone.PrivateScreen {   // a phone's keys never reach it: they prove nothing about the remote
     /** our real home stays in front this long after the person's Home, before this page comes back over it */
     static final int HOME_SHOWN_MS = 6_000;
     private static final long OK_CLICK_MS = 1_500;
@@ -41,6 +40,9 @@ public final class TrialActivity extends Activity {
     private long okAt;
 
     @Override protected void attachBaseContext(Context b) { super.attachBaseContext(S.wrap(b)); }
+
+    /** the trial of the TV's own remote goes on */
+    public static boolean live() { return HomeTrial.LIVE.live(); }
 
     static void open(Activity a) {
         try { a.startActivity(new Intent(a, TrialActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)); } catch (RuntimeException ignored) { }
@@ -56,7 +58,6 @@ public final class TrialActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         Digits.init(this);
         build();
     }

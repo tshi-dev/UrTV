@@ -27,6 +27,12 @@ public final class RoleBootRun {
         check("a settings stand-in is «settings»", RoleBootRule.holderWord("com.android.tv.settings", null, "sa.urtv.home").equals("settings")
               && RoleBootRule.holderWord("com.android.settings", "com.android.settings.FallbackHome", "sa.urtv.home").equals("settings"));
         check("an app the person installed is never named in the log", RoleBootRule.holderWord("com.example.mylauncher", null, "sa.urtv.home").equals("another app"));
+        long min = 60_000L; String me = "sa.urtv.home";
+        check("R-592: a home somebody installed is the person's choice, at once and at a start of the TV", RoleBootRule.persons("com.example.mylauncher", "x.Main", me, false, false, min));
+        check("R-592: the TV's own home, ours seen in this start and the TV long on: the person's choice", RoleBootRule.persons(g, "x.Main", me, true, true, 11 * min));
+        check("R-592: the TV's own home while the TV starts, or ours not seen since: the TV took it", !RoleBootRule.persons(g, "x.Main", me, true, true, 2 * min) && !RoleBootRule.persons(g, "x.Main", me, true, false, 60 * min));
+        check("R-592: ours, the setup wizard, a settings stand-in, nobody: no choice", !RoleBootRule.persons(me, "x.Main", me, false, true, 60 * min) && !RoleBootRule.persons(w, "x.Main", me, true, true, 60 * min)
+              && !RoleBootRule.persons("com.android.settings", "com.android.settings.FallbackHome", me, true, true, 60 * min) && !RoleBootRule.persons(null, null, me, false, true, 60 * min));
         System.out.println(failed == 0 ? "ALL PASS" : "FAILED " + failed);
         if (failed != 0) System.exit(1);
     }

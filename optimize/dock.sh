@@ -52,7 +52,7 @@
 #                                          (as after an update), status = what was decided and for which build. A tester's switch; nothing else changes
 #   optimize/dock.sh lite-signals clear|status   4.4 beta 3: the signs of a weak TV that turn «الوضع الخفيف» on by itself on «تلقائي» (clear: forgotten, and the
 #                                          notice may be said again; the TV exactly as before a test); counts from the next start of the home
-#   optimize/dock.sh debug traynoglass|nopillpanel|nowifimark|nosnapshot|nocardglass|nokeyfilter|hometrial|keytrace|nolift|noglow|noshine|noscale|notitle|plainfocus|nobackdrop|radioslow|fullmeasure [on|off]   a tester's switch: one piece of the home's drawing off (on is the default word); `debug all off` puts every one back, `debug show` lists them; the home starts over at each change
+#   optimize/dock.sh debug traynoglass|nopillpanel|nowifimark|nosnapshot|nocardglass|nokeyfilter|keytrace|hometrial|nolift|noglow|noshine|noscale|notitle|plainfocus|nobackdrop|radioslow|fullmeasure [on|off]   a tester's switch: one piece of the home's drawing off (on is the default word); `debug all off` puts every one back, `debug show` lists them; the home starts over at each change
 # The home screen redraws at once; the sleep timer's pill too. Only ADB can do this (sa.urtv.home/.DockReceiver needs the shell's DUMP).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -81,12 +81,12 @@ case "${1:-}:$#" in
   whatsnew:*) echo "usage: optimize/dock.sh whatsnew again|status"; exit 1 ;;
   lite-signals:2) case "$2" in clear|status) send LITE_SIGNALS "--es mode $2" ;; *) echo "usage: optimize/dock.sh lite-signals clear|status"; exit 1 ;; esac ;;
   lite-signals:*) echo "usage: optimize/dock.sh lite-signals clear|status"; exit 1 ;;
-  debug:1) echo "usage: optimize/dock.sh debug traynoglass|nopillpanel|nowifimark|nosnapshot|nocardglass|nokeyfilter|hometrial|keytrace|nolift|noglow|noshine|noscale|notitle|plainfocus|nobackdrop|radioslow|fullmeasure [on|off] | all off | show"; exit 1 ;;
+  debug:1) echo "usage: optimize/dock.sh debug traynoglass|nopillpanel|nowifimark|nosnapshot|nocardglass|nokeyfilter|keytrace|hometrial|nolift|noglow|noshine|noscale|notitle|plainfocus|nobackdrop|radioslow|fullmeasure [on|off] | all off | show"; exit 1 ;;
   debug:*) case "$2" in
       show) send DEBUG "--es flag show" ;;
       all) [ "${3:-}" = off ] || { echo "usage: optimize/dock.sh debug all off"; exit 1; }; send DEBUG "--es flag all --es value off" ;;
-      traynoglass|nopillpanel|nowifimark|nosnapshot|nocardglass|nokeyfilter|hometrial|keytrace|nolift|noglow|noshine|noscale|notitle|plainfocus|nobackdrop|radioslow|fullmeasure) case "${3:-on}" in on|off) send DEBUG "--es flag $2 --es value ${3:-on}" ;; *) echo "usage: optimize/dock.sh debug $2 on|off"; exit 1 ;; esac ;;
-      *) echo "usage: optimize/dock.sh debug traynoglass|nopillpanel|nowifimark|nosnapshot|nocardglass|nokeyfilter|hometrial|keytrace|nolift|noglow|noshine|noscale|notitle|plainfocus|nobackdrop|radioslow|fullmeasure [on|off] | all off | show"; exit 1 ;;
+      traynoglass|nopillpanel|nowifimark|nosnapshot|nocardglass|nokeyfilter|keytrace|hometrial|nolift|noglow|noshine|noscale|notitle|plainfocus|nobackdrop|radioslow|fullmeasure) case "${3:-on}" in on|off) send DEBUG "--es flag $2 --es value ${3:-on}" ;; *) echo "usage: optimize/dock.sh debug $2 on|off"; exit 1 ;; esac ;;
+      *) echo "usage: optimize/dock.sh debug traynoglass|nopillpanel|nowifimark|nosnapshot|nocardglass|nokeyfilter|keytrace|hometrial|nolift|noglow|noshine|noscale|notitle|plainfocus|nobackdrop|radioslow|fullmeasure [on|off] | all off | show"; exit 1 ;;
     esac ;;
   hidden:*) send HIDDEN ;;
   hide:*|show:*)

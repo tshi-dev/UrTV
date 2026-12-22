@@ -68,9 +68,10 @@ check("the home's own check: two boots in a row where our home (the TV's Home) n
       and "boolean askStock = sa.urtv.home.setup.SetupHook.stockBackOffered(this);" in main and 'askStock ? S.t("رجّع الواجهة الأصلية")' in main
       and "Settings.ACTION_HOME_SETTINGS" in main and "clearStockBackOffer" in main and "BootGuard.homeUp(g)" in hook)
 eng = text(SETUP / "SetupEngine.java")
-home = eng[eng.index("    private Result homeSwitch() throws IOException {"):eng.index("    // ---- 4.4: the Home key, checked the person's way")]
+home = eng[eng.index("    private Result homeSwitch(boolean trial) throws IOException {"):eng.index("    // ---- 4.4: the Home key, checked the person's way")]
 check("the 5-minute safety switch is armed on every path of the switch before the role is touched, and the switch does not start without it",
-      home.index("deadman.arm(SAFETY_SECONDS)") < home.index('sh.run("cmd role add-role-holder --user 0 android.app.role.HOME " + SELF)') and "if (!deadman.arm(SAFETY_SECONDS))" in home
+      home.index("deadman.arm(SAFETY_SECONDS)") < home.index('sh.run("cmd role add-role-holder --user 0 android.app.role.HOME " + SELF)') and "if (!trial && !deadman.arm(SAFETY_SECONDS))" in home   # (4.4: a trial is armed before the switch, HomeTrial: tests/home_trial_test.py)
+     
       and "SAFETY_SECONDS = 300" in eng.replace(" ", " "))
 st = hook[hook.index("public static void stockTaken"):][:400]
 check("4.4 review A2-F1: the stock-home bar clears HOME_WANTED and tells the add-on at once; reapplyIfLost waits while the offer is up (else the rescue is undone at the next boot)",
