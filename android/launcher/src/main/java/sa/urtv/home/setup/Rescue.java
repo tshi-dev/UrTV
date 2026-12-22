@@ -7,7 +7,7 @@ import android.os.SystemClock;
  * 4.4: the remote did not prove itself, or the person says it is dead: this TV goes back to its own home. Runs in the rescue's own process (HomeStateProvider, the alarm's
  * SetupRevertReceiver, RescueBootReceiver), so a home of ours that hangs cannot hold it. In this order, each outside call on a thread of its own, so a stuck one never
  * holds the next:
- * 1. FAILED is written: from here every Home press that reaches our home is passed on (HomeDoor), and nothing takes Home again until the person starts a new trial;
+ * 1. FAILED was written before anything here (HomeBook: with the next alarm set first, so a rescue that is killed at any point is called again): from here every Home press that reaches our home is passed on (HomeDoor), and nothing takes Home again until the person starts a new trial;
  * 2. the add-on drops its key filter, watch and catch;
  * 3. the TV's own home is opened (that also wakes a maker's remote helper that only it starts); a home of ours that hangs is ended first;
  * 4. over the TV's adb, when it answers: Home given back and read back, the apps our setup turned off on again (SetupRecovery, with its retries).
@@ -16,21 +16,14 @@ final class Rescue {
     private Rescue() { }
 
     private static final String TAG = "UrTVRescue";
-    /** the give-back over adb is still owed: «why»; emptied when Home was read back as the TV's own */
-    static final String OWED = HomeTrust.OWED;
+    /** a receiver may work for 60 s; the rescue's receivers end before that, whatever does not answer. What is not done by then is the next alarm's (it is set before each try) */
     static final int ADB_MS = 45_000;
 
     /** {@code byHome}: our own screen asked for it (it is alive). {@code done}: run once, after the last step or its time limit */
-    static void start(final Context c, final String why, final boolean byHome, final Runnable done) {
+    static void go(final Context c, final boolean byHome, final Runnable done) {
         final Context app = c.getApplicationContext() != null ? c.getApplicationContext() : c;
-        HomeTrust was = HomeState.read(app);
-        FileStore f = new FileStore(app);
-        try { f.put(OWED, (why == null || why.isEmpty() ? "?" : why) + "\n"); f.put("home-retries.txt", ""); } catch (java.io.IOException ignored) { }
-        boolean wrote = HomeStateProvider.write(app, HomeTrust.of(HomeTrust.State.FAILED).with("why", why == null ? "" : why).with("step", was.get("step")).with("watch", was.get("watch"))
-            .with("old", was.get("old")).with("build", sa.urtv.home.BuildConfig.VERSION_CODE).with("fw", android.os.Build.FINGERPRINT).with("at", System.currentTimeMillis()), true, false);
-        android.util.Log.w(TAG, wrote ? "rescue: failed is written" : "rescue: failed could not be written");
-        try { f.put(SetupEngine.HOME_WANTED, ""); } catch (java.io.IOException ignored) { }
-        new SetupDeadman(app).arm(SetupRecovery.wait(0));   // the next try is set before this one starts
+        android.util.Log.w(TAG, "rescue: failed is written");
+        try { new FileStore(app).put(SetupEngine.HOME_WANTED, ""); } catch (java.io.IOException ignored) { }
         tellAddon(app);
         final Thread open = thread("rescue-open", new Runnable() { @Override public void run() {
             openStock(app);
@@ -75,8 +68,8 @@ final class Rescue {
 
     /** the add-on asks the state again; until it has a yes its filter, watch and catch are off. No answer: go on (it asks by itself at its start) */
     static void tellAddon(final Context c) {
-        thread("rescue-addon", new Runnable() { @Override public void run() { sa.urtv.home.Extras.trustChanged(c); } });
+        thread("rescue-addon", new Runnable() { @Override public void run() {
+            for (int i = 0; i < 3 && !sa.urtv.home.Extras.trustChanged(c); i++) SystemClock.sleep(2_000);   // it did not hear it: once more; its yes also ends by itself (TrustLease)
+        } });
     }
-
-    static boolean owed(FileStore f) { return !SetupHook.trim(f.get(OWED)).isEmpty(); }
 }

@@ -14,7 +14,7 @@ final class HomeTrial {
 
     static final HomeTrial LIVE = new HomeTrial();
 
-    static final int POLL_MS = 500, ASK_MS = 180_000, KEYS_MS = 120_000, HOME_MS = 120_000, MORE_MS = 120_000, WAIT_MS = 60_000, WATCH_MS = 240_000;
+    static final int POLL_MS = 500, ASK_MS = 180_000, KEYS_MS = 120_000, ASK_HAND_MS = 90_000, HOME_MS = 120_000, MORE_MS = 120_000, WAIT_MS = 60_000, WATCH_MS = 240_000;
     /** the rescue comes this long after a stage's own end, when nobody ended it */
     static final int SPARE_MS = 45_000;
     /** Home was pressed and another screen is in front: ours has this long to come */
@@ -31,13 +31,17 @@ final class HomeTrial {
     private Stage stage = Stage.NONE;
     private Answer answer;
     private long left, awayFor = -1;
-    private boolean moreUsed;
+    private boolean moreUsed, hand;
+    /** this trial's number (HomeBook): every word about it carries it, so a word that comes late counts for no other trial. Only the trial's own thread uses it */
+    private String id = "";
     private Runnable listener;
 
     synchronized Stage stage() { return stage; }
     synchronized int secondsLeft() { return (int) (left / 1000); }
     synchronized boolean moreLeft() { return !moreUsed && stage != Stage.ASK && stage != Stage.WAIT && stage != Stage.WORKING && stage != Stage.NONE; }
     synchronized boolean live() { return stage != Stage.NONE; }
+    /** the person picked our home by hand in the TV's settings; this is no part of a setup */
+    synchronized boolean byHand() { return hand; }
     synchronized void setListener(Runnable r) { listener = r; }
 
     /** the person did what this stage asks; a late word of an earlier stage counts for nothing */
@@ -62,8 +66,8 @@ final class HomeTrial {
     }
 
     private Answer wait(Stage s, long ms, SetupRunner.Host h, boolean arm) throws IOException {
-        if (arm && !h.trialArm(ms + SPARE_MS)) throw new IOException("the trial's safety switch");
-        if (arm) h.trialNote("step", s.name());
+        if (arm && !h.trialArm(id, ms + SPARE_MS)) throw new IOException("the trial's safety switch");
+        if (arm) h.trialNote(id, "step", s.name());
         set(s, ms);
         boolean more = false;
         while (true) {
@@ -76,7 +80,7 @@ final class HomeTrial {
                 rearm = arm && moreUsed && !more;
                 now = left;
             }
-            if (rearm) { more = true; if (!h.trialArm(now + SPARE_MS)) throw new IOException("the trial's safety switch"); }
+            if (rearm) { more = true; if (!h.trialArm(id, now + SPARE_MS)) throw new IOException("the trial's safety switch"); }
             h.sleep(POLL_MS);
             synchronized (this) { left -= POLL_MS; if (awayFor >= 0) awayFor += POLL_MS; }
         }
@@ -93,54 +97,93 @@ final class HomeTrial {
         if (!h.trialOffered(c.engine.testedFirmware())) return said(c, SetupEngine.Status.DONE, NOT_OFFERED);
         if (!c.engine.stockSeen()) return said(c, SetupEngine.Status.SKIPPED, NO_STOCK);
         boolean armed = false;
-        synchronized (this) { moreUsed = false; }
+        synchronized (this) { moreUsed = false; hand = false; }
         try {
             Answer a = wait(Stage.ASK, ASK_MS, h, false);
             if (a == Answer.MOUSE) return said(c, SetupEngine.Status.SKIPPED, BY_MOUSE);
             if (a != Answer.DONE) return said(c, SetupEngine.Status.SKIPPED, NOT_STARTED);
             set(Stage.WORKING, 0);
+            id = h.trialStart(WATCH_MS);   // the one place of a setup that starts a trial: after the person's OK
+            if (id.isEmpty()) return said(c, SetupEngine.Status.SKIPPED, NOT_ARMED);   // nothing was written, nothing is switched
             armed = true;   // from here every way out but a pass is the rescue
-            if (!h.trialArm(WATCH_MS)) return failed(c, "arm", NOT_ARMED);
-            SetupEngine.Result sw = c.engine.trialSwitch();
+            SetupEngine.Result sw = c.engine.trialSwitch(id);
             if (sw.status != SetupEngine.Status.DONE || !c.engine.trust().mayAnswer()) return failed(c, "switch", BACK);
-            if (wait(Stage.KEYS, KEYS_MS, h, true) != Answer.DONE) return failed(c, "keys", BACK);
-            a = wait(Stage.HOME, HOME_MS, h, true);
-            if (a == Answer.NO_HOME) {   // the TV sends Home to its own home (Google TV): the add-on's watch, or the wizard's catch, then the person presses again
-                set(Stage.WORKING, 0);
-                if (!h.trialArm(WATCH_MS)) return failed(c, "arm", BACK);
-                if (!watch(c)) return failed(c, "watch", BACK);
-                c.engine.backToSetup();   // that page opens the trial's again
-                a = wait(Stage.HOME_AGAIN, HOME_MS, h, true);
-            }
-            if (a != Answer.DONE) return failed(c, a == Answer.NO_HOME ? "home" : "home_key", BACK);
-            if (wait(Stage.KEYS_AFTER, KEYS_MS, h, true) != Answer.DONE) return failed(c, "keys_after_home", BACK);
-            if (wait(Stage.WAIT, WAIT_MS, h, true) == Answer.NO) return failed(c, "keys_late", BACK);
-            if (wait(Stage.KEYS_LATE, KEYS_MS, h, true) != Answer.DONE) return failed(c, "keys_late", BACK);
-            if (!h.trialPass()) return failed(c, "save", BACK);
+            String broke = proof(h, c);
+            if (broke != null) return failed(c, broke, BACK);
             armed = false;
             c.engine.confirmTrial();
             c.runner.wantScreen();
             return said(c, SetupEngine.Status.DONE, PASSED);
         } catch (IOException | RuntimeException e) {
-            if (armed) h.trialFail("adb");
+            if (armed) h.trialFail(id, "adb");
             throw e;
         } finally {
             set(Stage.NONE, 0);
         }
     }
 
+    /** what the person does with the remote, from the squares to the last ones. null: all of it, and PASSED is written; else the step where it ended. {@code c} null: no setup (byHand) */
+    private String proof(SetupRunner.Host h, SetupRunner.Context c) throws IOException {
+        if (wait(Stage.KEYS, KEYS_MS, h, true) != Answer.DONE) return "keys";
+        Answer a = wait(Stage.HOME, HOME_MS, h, true);
+        if (a == Answer.NO_HOME && c != null) {   // the TV sends Home to its own home (Google TV): the add-on's watch, or the wizard's catch, then the person presses again
+            set(Stage.WORKING, 0);
+            if (!h.trialArm(id, WATCH_MS)) return "arm";
+            if (!watch(c)) return "watch";
+            c.engine.backToSetup();   // that page opens the trial's again
+            a = wait(Stage.HOME_AGAIN, HOME_MS, h, true);
+        }
+        if (a != Answer.DONE) return a == Answer.NO_HOME ? "home" : "home_key";
+        if (wait(Stage.KEYS_AFTER, KEYS_MS, h, true) != Answer.DONE) return "keys_after_home";
+        if (wait(Stage.WAIT, WAIT_MS, h, true) == Answer.NO) return "keys_late";
+        if (wait(Stage.KEYS_LATE, KEYS_MS, h, true) != Answer.DONE) return "keys_late";
+        return h.trialPass(id) ? null : "save";
+    }
+
+    /** the page of {@link #runByHand} may open: false when a trial goes on already */
+    synchronized boolean takeHand() {
+        if (stage != Stage.NONE) return false;
+        hand = true; moreUsed = false; stage = Stage.ASK; answer = null; left = ASK_HAND_MS; awayFor = -1;
+        return true;
+    }
+
+    /**
+     * The person picked our home by hand in the TV's settings, and this TV's remote was never tried with it: the same proof, with nothing to switch (Home is ours already) and no adb
+     * needed. Not started (no answer, «افتح الشاشة الأصلية», a mouse): from then on a Home press is passed on to the TV's own home. Failed: the rescue. After {@link #takeHand}. True: passed.
+     */
+    boolean runByHand(SetupRunner.Host h) {
+        id = "";
+        try {
+            if (wait(Stage.ASK, ASK_HAND_MS, h, false) == Answer.DONE) {
+                set(Stage.WORKING, 0);
+                id = h.trialStart(WATCH_MS);
+                if (!id.isEmpty()) {
+                    String broke = proof(h, null);
+                    if (broke != null) h.trialFail(id, broke);
+                    return broke == null;
+                }
+            }
+            h.trialNotTaken();
+        } catch (IOException | RuntimeException e) {
+            if (id.isEmpty()) h.trialNotTaken(); else h.trialFail(id, "error");
+        } finally {
+            set(Stage.NONE, 0);
+        }
+        return false;
+    }
+
     /** «إضافات تلفزيونك» on and allowed for the rest of the trial; where the setup wizard keeps Home, its Home catch too (R-409) */
-    private static boolean watch(SetupRunner.Context c) throws IOException {
+    private boolean watch(SetupRunner.Context c) throws IOException {
         SetupEngine.Result on = SetupRunner.install(c).addon();
         if (on.status == SetupEngine.Status.DONE) on = c.engine.enableWatch();
-        if (on.status != SetupEngine.Status.DONE || !c.engine.boundWithin(SetupEngine.BOUND_WAIT_MS) || !c.host.trialNote("watch", "1")) return false;
+        if (on.status != SetupEngine.Status.DONE || !c.engine.boundWithin(SetupEngine.BOUND_WAIT_MS) || !c.host.trialNote(id, "watch", "1")) return false;
         c.host.homeWanted(true);
         if (c.engine.wizardHoldsHome()) c.host.homeCatchOn();
         return true;
     }
 
-    private static SetupEngine.Result failed(SetupRunner.Context c, String step, String why) throws IOException {
-        c.host.trialFail(step);            // FAILED is written, the add-on told, the TV's own home opened, and the rescue goes on by itself from here
+    private SetupEngine.Result failed(SetupRunner.Context c, String step, String why) throws IOException {
+        c.host.trialFail(id, step);            // FAILED is written, the add-on told, the TV's own home opened, and the rescue goes on by itself from here
         c.runner.wantScreen();
         c.engine.rescueBack();             // the same give-back at once over the connection that is open now
         return said(c, SetupEngine.Status.FAILED, why);

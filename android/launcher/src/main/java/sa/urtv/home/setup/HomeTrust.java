@@ -17,8 +17,6 @@ final class HomeTrust {
     /** written with the first state: from then on a missing {@link #FILE} is a loss (SAFE), not a TV that never had one */
     static final String KNOWN = "home-trial-known.txt";
 
-    static final String OWED = "home-rescue.txt";   // Rescue: the give-back over adb that is still to do
-
     enum State { EXISTING, TRIAL, PASSED, FAILED, NONE, SAFE }
 
     final State state;
@@ -56,6 +54,12 @@ final class HomeTrust {
         return new HomeTrust(s, m);
     }
 
+    /** the trial with this number is the one that goes on */
+    boolean live(String id) { return state == State.TRIAL && id != null && !id.isEmpty() && id.equals(get("id")); }
+
+    /** the rescue still has to give Home back over adb, or to turn on again what our setup turned off */
+    boolean owed() { return state == State.FAILED && "1".equals(get("owed")); }
+
     /** our home may take Home, keep it, take it back, and bring itself to the front */
     boolean mayTake() { return state == State.EXISTING || state == State.PASSED; }
 
@@ -79,28 +83,35 @@ final class HomeTrust {
     static final long MAX_LIFE_MS = 15 * 60_000L;
 
     /**
-     * The first look on a TV (no file, and never one): EXISTING only with a proof that ours was the home before 4.4: this install is an update, no switch is half done, and
-     * ours holds Home now, or the switch was finished and the TV took the role back by itself (journal «done» and the person's word). A half-done old switch is the rescue's.
+     * The first look on a TV (no file, and never one): EXISTING only when this install is an update, no switch is half done, and ours holds Home NOW. A finished switch whose Home is
+     * another's now is not one: nothing an older version wrote says whether the TV took it or the person chose it, so it is left there («lost»: our app says one line and may offer the
+     * trial). A half-done old switch is the rescue's. null: a finished switch, but Android does not say who Home is yet (in the middle of an update): asked again later.
      */
-    static HomeTrust first(boolean updated, boolean oursHome, String journalState, boolean wanted) {
+    static HomeTrust first(boolean updated, Holder home, String journalState) {
         if ("switching".equals(journalState)) return of(State.FAILED).with("why", "old_switch").with("old", updated ? 1 : 0);
-        if (updated && (oursHome || wanted && "done".equals(journalState))) return of(State.EXISTING);
-        return updated ? of(State.NONE).with("old", 1) : of(State.NONE);
+        if (!updated) return of(State.NONE);
+        if (home == Holder.OURS) return of(State.EXISTING);
+        boolean done = "done".equals(journalState);
+        if (home == Holder.UNKNOWN && done) return null;
+        return done ? of(State.NONE).with("old", 1).with("lost", 1) : of(State.NONE).with("old", 1);
     }
+
+    /** who holds Home: UNKNOWN is Android's chooser, or no answer */
+    enum Holder { OURS, OTHER, UNKNOWN }
 
     /**
      * The reports' line (R-595): fixed words and numbers only: the state, the last step of the trial, what ended it, whether the add-on was needed for Home, the starts of the TV that
      * ended at once, and whether the give-back over adb is still owed.
      */
-    static String reportLine(HomeTrust t, String shortStarts, String owed) {
+    static String reportLine(HomeTrust t, String shortStarts) {
         return "- Home trial: " + t.state + ", last step " + word(t.get("step")) + ", ended by " + word(t.get("why")) + ", add-on for Home " + ("1".equals(t.get("watch")) ? "yes" : "no")
-            + ", short starts " + ShortStarts.parse(shortStarts).shorts + ", give-back " + (owed == null || owed.trim().isEmpty() ? "nothing owed" : "owed");
+            + ", short starts " + ShortStarts.parse(shortStarts).shorts + ", give-back " + (t.owed() ? "owed" : "nothing owed");
     }
 
     private static String word(String s) { return s.matches("[A-Za-z_]{1,24}") ? s : "none"; }
 
-    /** what a read of the disk means: {@code known}: a state was written here before */
-    static HomeTrust read(String text, boolean known, HomeTrust first) { return text == null && !known ? first : parse(text); }
+    /** what a read of the disk means («wait»: nothing written yet, and Android does not say who Home is: nothing is taken and nothing is passed on): {@code known}: a state was written here before */
+    static HomeTrust read(String text, boolean known, HomeTrust first) { return text != null || known ? parse(text) : first != null ? first : of(State.NONE).with("wait", 1); }
 
     /**
      * May this change be written? Only the rescue says FAILED; FAILED goes only by a new trial; PASSED comes only from a trial that lives. EXISTING and NONE only as the

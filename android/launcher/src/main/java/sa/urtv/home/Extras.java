@@ -151,7 +151,11 @@ public final class Extras {
     }
 
     /** 4.4: whether our home may be the TV's home changed (HomeTrust): the add-on turns its filter, watch and catch off and asks again */
-    public static void trustChanged(Context c) { ExtrasTrust.call(c, ExtrasWords.TRUST, null, null); }
+    public static boolean trustChanged(Context c) {
+        android.content.pm.ProviderInfo pi = null;
+        try { pi = c.getPackageManager().resolveContentProvider(ExtrasWords.EXTRAS_AUTHORITY, 0); } catch (RuntimeException ignored) { }
+        return pi == null || ExtrasTrust.call(c, ExtrasWords.TRUST, null, null) != null;   // no add-on: nobody to tell
+    }
 
     /**
      * 4.4 beta 2 (the tester, build 525: the FIRST Home press after an update of this app opened the stock home): while this app was being replaced, the

@@ -28,17 +28,28 @@ public final class RoleBootRule {
         return told ? NONE : NOTICE;
     }
 
-    public static final long SETTLED_MS = 10 * 60_000L;
+    /** a look at the start of the TV: nobody has been in its settings yet */
+    public static final long START_MS = 3 * 60_000L;
+
+    /** who took Home from ours: nobody real holds it (the chooser, the setup wizard, a settings stand-in), the person, the TV, or it is not known */
+    public static final int NOBODY = 0, PERSON = 1, TV = 2, DOUBT = 3;
 
     /**
-     * 4.4 (R-592): is the other home the person's own choice? Then it is never taken back. Yes for an app somebody installed (a TV puts back only its own), and for the TV's own home
-     * when ours was seen as Home in this same start of the TV and it is long on: a TV takes the role back while it starts, a person does it in the settings later.
-     * @param oursSeen ours was Home at a look since this start of the TV   @param upMs how long the TV is on
+     * 4.4 (R-592): a home the person chose always wins, however short the TV is on, so Home is taken back only with a proof that the TV took it. The proof is that the person had no way
+     * to: our home was the TV's home and in front, and was never left for another screen until this look (in the same start of the TV); or the TV went off like that and this is the
+     * first look of its next start. An app somebody installed is the person's. All else is DOUBT: it is left as it is, and our app says one line.
+     * @param last what the looks wrote down ({@link #seen})   @param boot this start's number   @param upMs how long the TV is on
      */
-    public static boolean persons(String holder, String cls, String self, boolean systemApp, boolean oursSeen, long upMs) {
-        if (holder == null || holder.isEmpty() || holder.equals(self) || !StockHome.real(holder, cls)) return false;
-        return !systemApp || oursSeen && upMs >= SETTLED_MS;
+    public static int took(String holder, String cls, String self, boolean systemApp, String last, long boot, long upMs) {
+        if (holder == null || holder.isEmpty() || holder.equals(self) || !StockHome.real(holder, cls)) return NOBODY;
+        if (!systemApp) return PERSON;
+        if (boot < 0) return DOUBT;
+        if (seen(boot, true).equals(last) || seen(boot - 1, true).equals(last) && upMs <= START_MS) return TV;
+        return DOUBT;
     }
+
+    /** the line of a look that found ours as Home: in front (nobody can be in the TV's settings), or not */
+    public static String seen(long boot, boolean front) { return boot + (front ? " front" : " left"); }
 
     /** the log's word for the holder: ours, the setup wizard, a settings stand-in, a known stock home by its package, another app, none (never an app the person installed by name) */
     public static String holderWord(String pkg, String cls, String self) {

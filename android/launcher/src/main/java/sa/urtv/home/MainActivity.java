@@ -465,7 +465,6 @@ public class MainActivity extends Activity {
     protected void onStop() {
         shown = false;
         if (homeLook != null) homeLook.finishNow();   // a cover still up when the screen was left: the change is complete, nothing to fade
-        if (!safeRedirect) sa.urtv.home.setup.SetupHook.homeLeft(this);
         super.onStop();
     }
 
@@ -555,6 +554,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         resumed = false;
+        sa.urtv.home.setup.SetupHook.homeLeft(this);   // 4.4: here, not in onStop: a TV's settings may open beside our home, over a part of it
         if (overlayOnScreen) {   // it was on the screen: after a few seconds it counts as seen (once); sooner, it comes again at the next visit
             if (android.os.SystemClock.elapsedRealtime() - overlayShownAt >= 4000) { overlayDue = false; markOverlayOffered(); }
             overlayOnScreen = false;

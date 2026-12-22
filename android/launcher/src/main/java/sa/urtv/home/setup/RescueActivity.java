@@ -90,12 +90,15 @@ public final class RescueActivity extends Activity {
     private void rescue() {
         state.setText(S.t("نرجّع الشاشة الأصلية…"));
         final Context app = getApplicationContext();
-        new Thread(() -> HomeState.fail(app, "person"), "rescue-asked").start();
+        new Thread(() -> HomeState.failByPerson(app), "rescue-asked").start();
         handler.postDelayed(() -> { if (!isFinishing()) state.setText(S.t("إذا ما ظهرت الشاشة الأصلية، اضغط «إعدادات الشاشة الرئيسية» واخترها.")); }, SETTLE_MS);
     }
 
     private void openStock() {
-        ComponentName s = HomeDoor.stock(this);
+        new Thread(() -> { final ComponentName s = HomeDoor.stock(getApplicationContext()); runOnUiThread(() -> { if (!isFinishing()) openStock(s); }); }, "rescue-stock").start();
+    }
+
+    private void openStock(ComponentName s) {
         try {
             if (s != null) { startActivity(HomeDoor.intent(s)); return; }
         } catch (RuntimeException ignored) { }

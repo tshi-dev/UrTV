@@ -36,7 +36,14 @@ final class SetupEngine {
     /** Runs one command in the TV's shell (an {@link AdbClient} on the TV, a fake in the tests). */
     interface Shell { AdbClient.Result run(String command) throws IOException; }
     /** Small text files: the ledger and the journals (files in the app's private folder on the TV). */
-    interface Store { String get(String name); void put(String name, String text) throws IOException; }
+    interface Store {
+        String get(String name);
+        void put(String name, String text) throws IOException;
+        /** 4.4: one at a time, also between our two processes (HomeLock): «state» around a change of HomeTrust, «home» around every command that gives Home to anybody. null: not got in time */
+        default java.io.Closeable lock(String name, long ms) { return () -> { }; }
+        /** the state as it counts at this moment (a trial past its time is a failed one) */
+        default HomeTrust trust() { return HomeTrust.parse(get(HomeTrust.FILE)); }
+    }
     /** One line for the screen (never a name of a network, a serial or an address). */
     interface Out { void line(String text); }
     /**
@@ -383,7 +390,41 @@ final class SetupEngine {
     boolean testedFirmware() throws IOException { return HomeKeep.listed(HomeKeep.tested, HomeKeep.props(text(HomeKeep.PROPS)), null); }
 
     /** 4.4: may our home be this TV's home (HomeTrust); every step that takes or keeps Home asks it first */
-    HomeTrust trust() { return HomeTrust.parse(store.get(HomeTrust.FILE)); }
+    HomeTrust trust() { return store.trust(); }
+
+    /** the trial this engine switches for; "" outside a trial */
+    private String trialId = "";
+    private boolean mayGive() { HomeTrust t = trust(); return trialId.isEmpty() ? t.mayTake() : t.live(trialId); }
+
+    /** how long a command that gives Home waits for the rescue's, and the rescue's for ours */
+    static final int LOCK_MS = 15_000;
+    static final String US_ROLE = "cmd role add-role-holder --user 0 android.app.role.HOME " + SELF, US_HOME = "cmd package set-home-activity --user 0 '" + HOME_ACTIVITY + "'";
+
+    enum Give { OURS, REFUSED, STOPPED }
+
+    /**
+     * The ONE way Home is given to ours: under the lock the rescue takes too, the state is read right before each command and once more after the last. STOPPED: ours may not be
+     * the home (any more); what was sent already is given back. REFUSED: the TV did not take it (Android 9 and older have no `cmd role`: only the second command counts there).
+     */
+    private Give giveUs() throws IOException {
+        boolean ok = true, sent = false, may = false;
+        try (java.io.Closeable l = store.lock("home", LOCK_MS)) {
+            if (l == null) return Give.STOPPED;
+            for (String c : new String[] {US_ROLE, US_HOME}) {
+                may = mayGive();
+                if (!may) break;
+                sent = true;
+                int code = sh.run(c).code;
+                if (code != 0 && !(c.equals(US_ROLE) && sdk > 0 && sdk < 29)) ok = false;
+            }
+            may = may && mayGive();
+        }
+        if (may) return ok ? Give.OURS : Give.REFUSED;
+        if (sent || !KEEP_STOCK_ON) rescueBack();   // (the old switch has the stock home off by now)
+        return Give.STOPPED;
+    }
+
+    private Result stopped() { return failed("توقف تبديل الشاشة الرئيسية، والشاشة الأصلية للتلفزيون هي اللي تبقى."); }
 
     static final String NEEDS_TRIAL = "الشاشة الأصلية بقيت كما هي: تلفزيونك ما يصير الشاشة الرئيسية إلا بعد تجربة الريموت. افتحه من أيقونته في صف التطبيقات.";
 
@@ -401,17 +442,21 @@ final class SetupEngine {
         return otherHome(text("cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2> /dev/null"), installed);
     }
 
+    /** a home a person can use: not ours, the setup wizard, the settings apps, a bare FallbackHome or Android's core (its chooser) */
+    static boolean realHome(String s) {
+        if (!COMPONENT.matcher(s).matches()) return false;
+        String pkg = s.substring(0, s.indexOf('/'));
+        if (pkg.startsWith("sa.urtv.") || pkg.equals(WRAITH) || pkg.equals("com.android.settings") || pkg.equals("com.android.tv.settings")) return false;
+        if (s.matches(".*/([A-Za-z0-9_.]*\\.)?FallbackHome")) return false;
+        for (String c : SetupLists.CORE) if (pkg.matches(c)) return false;
+        return true;
+    }
+
     static String otherHome(String query, Set<String> installed) {
         Set<String> cand = new java.util.TreeSet<>();
         for (String l : (query == null ? "" : query).split("\n")) {
             String s = l.trim();
-            if (!COMPONENT.matcher(s).matches()) continue;
-            String pkg = s.substring(0, s.indexOf('/'));
-            if (pkg.startsWith("sa.urtv.") || pkg.equals(WRAITH) || pkg.equals("com.android.settings") || pkg.equals("com.android.tv.settings")) continue;
-            if (s.matches(".*/([A-Za-z0-9_.]*\\.)?FallbackHome")) continue;
-            boolean core = false;
-            for (String c : SetupLists.CORE) if (pkg.matches(c)) { core = true; break; }
-            if (!core) cand.add(s);
+            if (realHome(s)) cand.add(s);
         }
         if (cand.size() != 1) return null;
         String only = cand.iterator().next();
@@ -582,7 +627,12 @@ final class SetupEngine {
      * 4.4: the switch of a trial (HomeTrial): Home is given to ours with no key sent by us, the journal stays «switching» and the safety switch stays set: the person's own
      * remote decides (HomeStateProvider PASS, or the rescue). Only while the state says TRIAL. DONE: ours answers Home now.
      */
-    Result trialSwitch() throws IOException { homeAttempted = false; watchFor = null; return homeSwitch(true); }
+    Result trialSwitch(String id) throws IOException {
+        homeAttempted = false; watchFor = null;
+        if (id == null || id.isEmpty()) return done(NEEDS_TRIAL);
+        trialId = id;
+        try { return homeSwitch(true); } finally { trialId = ""; }
+    }
 
     private Result homeSwitch(boolean trial) throws IOException {
         Set<String> pk = packages("pm list packages");
@@ -592,15 +642,10 @@ final class SetupEngine {
         String stockPkg = stock.substring(0, stock.indexOf('/'));
         String res = resolveHome();
         if (keepsOwnHome()) {   // R-560: a TV of home-keep.txt (the TCL Percee OTT box) never gets the switch; if ours holds Home already, the stock home gets it back
-            if (res.startsWith(SELF + "/")) {
-                if (sdk >= 29) sh.run("cmd role add-role-holder --user 0 android.app.role.HOME " + stockPkg);
-                sh.run("cmd package set-home-activity --user 0 " + q(stock));
-                sh.run("input keyevent KEYCODE_HOME");
-                journalState("restored");
-            }
-            return skipped(HomeKeep.LINE);
+            // 4.4: where ours holds Home already and works (an update of a TV set up before the list knew it), nothing is moved: on such a TV the switch itself is the danger
+            return res.startsWith(SELF + "/") && trust().mayTake() ? done(HomeKeep.OURS_STAYS) : skipped(HomeKeep.LINE);
         }
-        if (trial ? trust().state != HomeTrust.State.TRIAL : !trust().mayTake()) return done(NEEDS_TRIAL);   // 4.4: only the trial switches such a TV (trialSwitch)
+        if (!mayGive()) return done(NEEDS_TRIAL);   // 4.4: only the trial switches such a TV (trialSwitch)
         if (!trial && res.startsWith(SELF + "/") && !"switching".equals(journal("state"))) return done("تلفزيونك هو الشاشة الرئيسية أصلاً.");
         boolean wizardListed = false, safeOrder = false;
         String wifiBefore = null, asked = store.get(WIFI_ASK);
@@ -662,13 +707,11 @@ final class SetupEngine {
             return verifyAndFinish(stock, stockPkg, holder, pk, true, wifiNote);
         }
         journalStep("switch");
-        AdbClient.Result role = sh.run("cmd role add-role-holder --user 0 android.app.role.HOME " + SELF);
-        AdbClient.Result setHome = sh.run("cmd package set-home-activity --user 0 " + q(HOME_ACTIVITY));
-        boolean roleOk = role.code == 0 || (sdk > 0 && sdk < 29);    // Android 9 and older have no `cmd role`
-        if (!roleOk || setHome.code != 0) return abort(stock, stockPkg, holder, "ما قبل التلفزيون تعيين «تلفزيونك» شاشة رئيسية." + wifiNote, false);
+        Give given = giveUs();
+        if (given == Give.STOPPED) return stopped();
+        if (given == Give.REFUSED) return abort(stock, stockPkg, holder, "ما قبل التلفزيون تعيين «تلفزيونك» شاشة رئيسية." + wifiNote, false);
         if (trial) { journalStep("trial"); return new Result(Status.DONE, "trial"); }
         if (KEEP_STOCK_ON) {   // ours holds Home; the stock home and the wizard are left as they are
-            sh.run("cmd package set-home-activity --user 0 " + q(HOME_ACTIVITY));
             sh.run("am force-stop com.android.tv.settings");
             sh.run("input keyevent KEYCODE_HOME");
             // 4.4: the check is the person's: another app in front, the Home key, then who is in front. With the stock home on, Google TV's launcherx keeps the Home key
@@ -686,7 +729,7 @@ final class SetupEngine {
             return abort(stock, stockPkg, holder, "هذا الجهاز لا يسمح بإيقاف شاشته الرئيسية الأصلية." + wifiNote, true);
         }
         if (disable.code != 0) return abort(stock, stockPkg, holder, "ما قبل التلفزيون إيقاف الشاشة الرئيسية الأصلية." + wifiNote, false);
-        sh.run("cmd package set-home-activity --user 0 " + q(HOME_ACTIVITY));
+        if (giveUs() == Give.STOPPED) return stopped();
         sh.run("am force-stop com.android.tv.settings");
         sh.run("input keyevent KEYCODE_HOME");
         return verifyAndFinish(stock, stockPkg, holder, pk, false, wifiNote);
@@ -730,10 +773,9 @@ final class SetupEngine {
             return abort(stock, stockPkg, holder, "هذا الجهاز لا يسمح بإيقاف شاشته الرئيسية الأصلية.", true);
         }
         if (disable.code != 0) return abort(stock, stockPkg, holder, "ما قبل التلفزيون إيقاف الشاشة الرئيسية الأصلية.", false);
-        AdbClient.Result role = sh.run("cmd role add-role-holder --user 0 android.app.role.HOME " + SELF);
-        AdbClient.Result setHome = sh.run("cmd package set-home-activity --user 0 " + q(HOME_ACTIVITY));
-        boolean roleOk = role.code == 0 || (sdk > 0 && sdk < 29);
-        if (!roleOk || setHome.code != 0) return abort(stock, stockPkg, holder, "ما قبل التلفزيون تعيين «تلفزيونك» شاشة رئيسية.", false);
+        Give given = giveUs();
+        if (given == Give.STOPPED) return stopped();
+        if (given == Give.REFUSED) return abort(stock, stockPkg, holder, "ما قبل التلفزيون تعيين «تلفزيونك» شاشة رئيسية.", false);
         sh.run("am force-stop com.android.tv.settings");
         sh.run("input keyevent KEYCODE_HOME");
         return null;
@@ -758,7 +800,7 @@ final class SetupEngine {
         Set<String> after = packages("pm list packages -d");
         if (after == null) return null;
         for (String p : turn) if (after.contains(p)) return failed("ما قبل التلفزيون تشغيل بعض ما أوقفه الإعداد القديم؛ نجرّب مرة ثانية عند التشغيل القادم.");
-        sh.run("cmd role add-role-holder --user 0 android.app.role.HOME " + SELF);   // ours stays Home
+        if (trust().mayTake()) giveUs();   // ours stays Home
         sh.run(RescueHome.DISARM);   // 4.4 (R7): the stock home is back
         store.put(StockMigration.MARK, "done " + stamp + "\n");
         return done(StockMigration.NOTICE);
@@ -783,8 +825,7 @@ final class SetupEngine {
         sh.run("pm enable " + stockPkg);
         Set<String> after = packages("pm list packages -d");
         if (after == null || after.contains(stockPkg)) return null;   // tried again at the next start
-        sh.run("cmd role add-role-holder --user 0 android.app.role.HOME " + SELF);   // ours stays Home
-        sh.run("cmd package set-home-activity --user 0 " + q(HOME_ACTIVITY));
+        if (trust().mayTake()) giveUs();   // ours stays Home
         sh.run(RescueHome.DISARM);
         store.put(StockMigration.MARK, "done " + stamp + "\n");
         return done(StockMigration.NOTICE);
@@ -871,8 +912,7 @@ final class SetupEngine {
      */
     boolean reapplyHomeRole() throws IOException {
         if (!trust().mayTake()) return false;
-        sh.run("cmd role add-role-holder --user 0 android.app.role.HOME " + SELF);
-        sh.run("cmd package set-home-activity --user 0 " + q(HOME_ACTIVITY));
+        if (giveUs() == Give.STOPPED) return false;
         store.put(HOME_REAPPLIED, String.valueOf(now()));
         return resolveHome().startsWith(SELF + "/");
     }
@@ -889,7 +929,7 @@ final class SetupEngine {
      */
     static boolean confirmDrawn(Store store, Deadman deadman) throws IOException {
         String j = store.get("home-switch.json");
-        if (j == null || !j.contains("  \"state\": \"switching\",") || !HomeTrust.parse(store.get(HomeTrust.FILE)).mayTake()) return false;
+        if (j == null || !j.contains("  \"state\": \"switching\",") || !store.trust().mayTake()) return false;
         store.put("home-switch.json", j.replaceAll("(?m)^  \"state\": \".*\",", "  \"state\": \"done\","));
         store.put("home-deadline.txt", "");
         store.put(HOME_WANTED, "1");
@@ -997,8 +1037,7 @@ final class SetupEngine {
         boolean ok = verifyHome();
         if (!ok) {
             out.line("الشاشة الرئيسية لم تفتح تلفزيونك: نسأل مرة ثانية.");
-            sh.run("cmd role add-role-holder --user 0 android.app.role.HOME " + SELF);
-            sh.run("cmd package set-home-activity --user 0 " + q(HOME_ACTIVITY));
+            if (giveUs() == Give.STOPPED) return stopped();
             sh.run("input keyevent KEYCODE_HOME");
             ok = verifyHome();
         }
@@ -1070,14 +1109,25 @@ final class SetupEngine {
     /**
      * The stock home (or the app that held Home before) is given Home again, and then CHECKED: Home must resolve to it. withHelpers: the stock
      * home's helpers come back too (the undo). Returns whether Home is confirmed; nothing says «restored» before this is true.
+     * 4.4: before Home is moved the TV's own home must be on and seen in front; else ours stays where it is (never a TV with no home that works) and {@link #notBack} says so.
      */
+    private String notBack = "";
+    static final String STOCK_NOT_SEEN = "الشاشة الأصلية للتلفزيون ما انفتحت، فتركنا تلفزيونك مكانها عشان ما يبقى التلفزيون بدون شاشة رئيسية. بنعيد المحاولة تلقائياً.";
+
     private boolean putStockBack(String stock, String stockPkg, String holder, boolean withHelpers) throws IOException {
+        try (java.io.Closeable l = store.lock("home", LOCK_MS)) { return moveToStock(stock, stockPkg, holder, withHelpers); }
+    }
+
+    private boolean moveToStock(String stock, String stockPkg, String holder, boolean withHelpers) throws IOException {
         String back = holder.isEmpty() || holder.equals(SELF) || !PKG.matcher(holder).matches() ? stockPkg : holder;
         if (withHelpers) for (String h : SetupLists.HOME_HELPERS) sh.run("pm enable " + h);
         sh.run("pm enable " + WRAITH);
         sh.run("pm enable " + stockPkg);
-        sh.run(RescueHome.DISARM);   // 4.4 (R7): the stock home is back, the fallback home is not needed
         if (!back.equals(stockPkg)) sh.run("pm enable " + back);
+        notBack = "";
+        Set<String> off = packages("pm list packages -d");
+        if (off == null || off.contains(back) || !resolveHome().startsWith(back + "/") && !opens(back, stock)) { notBack = STOCK_NOT_SEEN; return false; }
+        sh.run(RescueHome.DISARM);   // 4.4 (R7): the stock home is back, the fallback home is not needed
         sh.run("cmd role add-role-holder --user 0 android.app.role.HOME " + back);
         if (back.equals(stockPkg)) sh.run("cmd package set-home-activity --user 0 " + q(stock));
         if (stockPkg.equals(LAUNCHERX)) sh.run("cmd notification allow_listener " + NOTIFICATION_LISTENER);
@@ -1132,15 +1182,23 @@ final class SetupEngine {
         Set<String> off = packages("pm list packages -d");
         if (off == null) return false;
         if (off.contains(pkg)) sh.run("pm enable " + pkg);
-        sh.run("am start -a android.intent.action.MAIN -c android.intent.category.HOME -n " + q(stock));
-        boolean seen = false;
-        for (int i = 0; i < 4 && !seen; i++) {
-            sleeper.sleep(2500);
-            seen = text("dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -n 1").contains(" " + pkg + "/");
-        }
+        boolean seen = opens(pkg, stock);
         backToSetup();
         return seen;
     }
+
+    /** a home that is on is opened (by its component when that is known) and seen in front */
+    private boolean opens(String pkg, String component) throws IOException {
+        sh.run("am start -a android.intent.action.MAIN -c android.intent.category.HOME " + (component.startsWith(pkg + "/") ? "-n " + q(component) : "-p " + pkg));
+        for (int i = 0; i < 4; i++) {
+            sleeper.sleep(2500);
+            if (text("dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -n 1").contains(" " + pkg + "/")) return true;
+        }
+        return false;
+    }
+
+    /** rescueBack when there is nothing to give back: ours may be the home now */
+    static final String NOT_OWED = "not owed";
 
     /** the TV's own home as a component: what the switch wrote down, else what is known or answers Home on this TV; "" when not known */
     String stockHome() throws IOException {
@@ -1154,24 +1212,37 @@ final class SetupEngine {
 
     /**
      * 4.4, the rescue's part over adb (Rescue): the TV's own home gets Home back and is read back, and every app our setup turned off is turned on again. DONE only when both
-     * were read back; anything else is tried again (SetupRecovery).
+     * were read back; anything else is tried again (SetupRecovery): an app that does not come on again stays in the list until it does or is gone from the TV. Home is moved only once:
+     * a later try that finds the TV's own home in its place goes on with the rest. Where ours may be the home meanwhile (a new trial, a pass), nothing is moved.
      */
     Result rescueBack() throws IOException {
+        if (trust().mayAnswer()) return skipped(NOT_OWED);
         String stock = stockHome();
         if (stock.isEmpty()) return failed("ما عرفنا الشاشة الرئيسية الأصلية لهذا التلفزيون. افتح إعدادات التلفزيون، التطبيقات، ثم التطبيقات الافتراضية.");
-        if (!putStockBack(stock, stock.substring(0, stock.indexOf('/')), journalHolder(), true)) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
+        String stockPkg = stock.substring(0, stock.indexOf('/'));
+        try (java.io.Closeable l = store.lock("home", LOCK_MS)) {   // not got in time: a home of ours that hangs with it does not hold the rescue
+            if (trust().mayAnswer()) return skipped(NOT_OWED);
+            Set<String> offNow = packages("pm list packages -d");
+            boolean back = offNow != null && realHome(resolveHome());   // a home that is not ours (the TV's own, or one the person chose meanwhile) stays where it is
+            if (back && offNow.contains(stockPkg)) sh.run("pm enable " + stockPkg);
+            if (!back && !moveToStock(stock, stockPkg, journalHolder(), true))
+                return failed(notBack.isEmpty() ? "حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً." : notBack);
+        }
         clearFile(HOME_WANTED);
         List<String> ledger = ledgerNames(store.get("disabled-by-us.txt"));
         for (String p : ledgerNames(store.get("community-applied.txt"))) if (!ledger.contains(p)) ledger.add(p);
         for (String p : ledger) sh.run("pm enable " + p);
         Set<String> off = ledger.isEmpty() ? new HashSet<>() : packages("pm list packages -d");
+        if (off != null) for (String p : ledger) if (off.contains(p)) sh.run("pm enable --user 0 " + p);
+        if (off != null && !ledger.isEmpty()) off = packages("pm list packages -d");
         if (off == null) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
         ledger.retainAll(off);
         store.put("disabled-by-us.txt", ledger.isEmpty() ? "" : String.join("\n", ledger) + "\n");
-        clearFile("community-applied.txt");
-        deadman.disarm();
+        clearFile("community-applied.txt");   // what is left of it is in the list above
         clearDeadline();
         journalState("restored");
+        if (!ledger.isEmpty()) return failed("رجعت الشاشة الأصلية، وباقي " + ledger.size() + " تطبيقاً ما رجع يشتغل؛ سنعيد المحاولة تلقائياً.");
+        deadman.disarm();
         return done("رجّعنا الشاشة الأصلية للتلفزيون وتأكدنا منها.");
     }
 

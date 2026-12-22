@@ -41,6 +41,15 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
 
     @Override protected void attachBaseContext(Context b) { super.attachBaseContext(S.wrap(b)); }
 
+    /** the person picked our home by hand on a TV whose remote was never tried with it (HomeDoor): the trial's page, and its thread */
+    static void byHand(final Activity from) {
+        if (HomeTrial.LIVE.takeHand()) {
+            final Context app = from.getApplicationContext();
+            new Thread(new Runnable() { @Override public void run() { if (HomeTrial.LIVE.runByHand(new SetupHost(app))) SetupHook.oursChosen(app); } }, "hand-trial").start();
+        }
+        from.startActivity(new Intent(from, TrialActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
     /** the trial of the TV's own remote goes on */
     public static boolean live() { return HomeTrial.LIVE.live(); }
 
@@ -96,12 +105,13 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
         View first = null;
         switch (s) {
             case ASK: {
-                col.addView(text(S.t("نجرّب الريموت"), 26));
-                col.addView(text(S.t("بنخلي تلفزيونك الشاشة الرئيسية كم دقيقة، وتجرّب الريموت معه: أسهم و«اختيار» وزر الرئيسية."), 18));
+                boolean hand = HomeTrial.LIVE.byHand();
+                col.addView(text(hand ? S.t("خلّنا نتأكد من ريموتك") : S.t("نجرّب الريموت"), 26));
+                col.addView(text(hand ? S.t("اخترت تلفزيونك شاشة رئيسية. جرّب الريموت معه أول: أسهم و«اختيار» وزر الرئيسية.") : S.t("بنخلي تلفزيونك الشاشة الرئيسية كم دقيقة، وتجرّب الريموت معه: أسهم و«اختيار» وزر الرئيسية."), 18));
                 col.addView(text(S.t("إذا ما اشتغل الريموت أو ما كملت التجربة، ترجع الشاشة الأصلية وحدها. خلّك قدام التلفزيون."), 18));
                 Button go = button(S.t("ابدأ التجربة (اضغط «اختيار» من الريموت)"), v -> { if (SystemClock.uptimeMillis() - okAt < OK_CLICK_MS) HomeTrial.LIVE.done(HomeTrial.Stage.ASK); else HomeTrial.LIVE.byMouse(); });
                 col.addView(go);
-                col.addView(button(S.t("لا، خلّ الشاشة الأصلية"), v -> HomeTrial.LIVE.no()));
+                col.addView(button(hand ? S.t("افتح الشاشة الأصلية") : S.t("لا، خلّ الشاشة الأصلية"), v -> HomeTrial.LIVE.no()));
                 first = go;
                 break;
             }

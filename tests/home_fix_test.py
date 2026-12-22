@@ -43,9 +43,9 @@ ra = hook[hook.index("public static void reapplyIfLost"):hook.index("private sta
 check("1. the TV took the role back by itself: given back ONCE (the time kept), logged; a second loss logged and left; never during a run or a pending switch",
       '"1".equals(trim(store.get(SetupEngine.HOME_WANTED)))' in ra and "oursIsDefault(app)) return;" in ra and "s.engine.reapplyHomeRole()" in ra
       and "lost again after one re-apply; left as it is" in ra and "re-applied once" in ra and "10 * 60_000L" in ra
-      and "store.put(HOME_REAPPLIED, String.valueOf(now()));" in eng and "SetupHook.reapplyIfLost(app);" in boot and "reapplyIfLost(c);" in hook)
+      and "store.put(HOME_REAPPLIED, String.valueOf(now()));" in eng and "SetupHook.reapplyIfLost(app);" in boot and "try { reapplyIfLost(app); noteOurs(app, now); }" in hook)
 rr = eng[eng.index("boolean reapplyHomeRole()"):eng.index("boolean reapplyHomeRole()") + 500]
-check("1. the re-apply only gives the role and the home activity to ours; nothing is turned off", "add-role-holder" in rr and "set-home-activity" in rr and "disable" not in rr)
+check("1. the re-apply only gives the role and the home activity to ours; nothing is turned off", "if (giveUs() == Give.STOPPED) return false;" in rr and "add-role-holder" in eng[eng.index("US_ROLE = "):][:120] and "set-home-activity" in eng[eng.index("US_HOME = "):][:120] and "disable" not in rr)
 check("1. «تراجع» and a stock home put back clear HOME_WANTED (nothing brings ours back after the person's own choice)",
       "clearFile(HOME_WANTED);" in eng[eng.index("Result undo()"):] and eng.count('store.put(HOME_WANTED, "");') >= 2)
 # 2. the watch

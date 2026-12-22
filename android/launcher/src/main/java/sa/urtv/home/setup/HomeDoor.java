@@ -5,37 +5,89 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ResolveInfo;
+import android.os.SystemClock;
 
 import sa.urtv.home.StockHome;
 
 /**
  * 4.4, the pass-through: MainActivity stays the HOME entry (nothing of ours is ever turned off, so an update is not touched), but while our home may not be the TV's home
  * (HomeTrust) a press of Home that reaches it opens the TV's own home by its name, at once: nothing drawn, no WebView, no adb and no permission needed.
+ *
+ * Our home's own screen asks only what is kept in memory: it is read when the process starts, and again whenever the state is written (the rescue's process says so) or our home
+ * comes back. Anything but a clear yes there goes to DoorActivity, an empty page that reads the disk on a thread and decides.
  */
 public final class HomeDoor {
     private HomeDoor() { }
 
     static final String TRIES = "home-pass.txt";
+    /** Android's own mark on a HOME that the remote's button started (Android 10 and newer, not on every TV) */
+    private static final String FROM_KEY = "android.intent.extra.FROM_HOME_KEY";
 
-    private static boolean homePress(Intent i) { return i != null && Intent.ACTION_MAIN.equals(i.getAction()) && i.hasCategory(Intent.CATEGORY_HOME); }
+    /** what one read of the disk said */
+    static final class Look {
+        HomeTrust t;
+        boolean held, broken;
+        long boot;
+        ComponentName stock;
+        int decide(boolean homePress) { return PassRule.decide(homePress, t.at(boot, SystemClock.elapsedRealtime()), held && SystemClock.elapsedRealtime() < ShortStarts.LONG_ENOUGH_MS, stock != null, broken); }
+    }
 
-    /** true: this start of our home was answered elsewhere, and the caller draws nothing */
-    public static boolean handled(Activity a, Intent i) {
+    private static volatile Look last;
+
+    static boolean homePress(Intent i) { return i != null && Intent.ACTION_MAIN.equals(i.getAction()) && i.hasCategory(Intent.CATEGORY_HOME); }
+    static boolean marked(Intent i) { return i != null && i.getBooleanExtra(FROM_KEY, false); }
+
+    /** at the start of the home's process: the first read, on a thread, and the ear for later changes */
+    public static void warm(Context c) {
+        final Context app = c.getApplicationContext();
+        new Thread(new Runnable() { @Override public void run() {
+            read(app);
+            try {
+                app.getContentResolver().registerContentObserver(android.net.Uri.parse("content://" + HomeState.AUTHORITY), true, new android.database.ContentObserver(null) {
+                    @Override public void onChange(boolean self) { refresh(app); }
+                });
+            } catch (RuntimeException ignored) { }   // every return of our home reads it again anyway
+            try { HomeState.settle(app); } catch (RuntimeException ignored) { }
+        } }, "home-door-first").start();
+    }
+
+    static void refresh(Context c) {
+        final Context app = c.getApplicationContext();
+        new Thread(new Runnable() { @Override public void run() { read(app); } }, "home-door-read").start();
+    }
+
+    /** reads the disk (never on the UI thread) and keeps it. Where ours may be the home nothing more is asked, so a slow TV's first screen does not wait for the list of its homes */
+    static Look read(Context c) {
+        Look l = new Look();
         try {
-            HomeTrust t = HomeState.read(a);
-            HomeState.settleSoon(a);
-            FileStore f = new FileStore(a);
-            if (t.state == HomeTrust.State.FAILED && HomeTrust.parse(f.get(HomeTrust.FILE)).state == HomeTrust.State.TRIAL) failSoon(a, t.get("why"));   // a trial nobody finished: the rescue says so
-            ComponentName stock = stock(a);
-            long now = android.os.SystemClock.elapsedRealtime();
-            int tries = PassRule.tries(f.get(TRIES), now);
-            int d = PassRule.decide(homePress(i), t, t.mayTake() && HomeState.held(a), stock != null, tries);
-            if (d == PassRule.SHOW) return false;
-            if (d == PassRule.PASS) {
-                try { f.put(TRIES, PassRule.after(tries, now)); } catch (java.io.IOException ignored) { }
-                try { a.startActivity(intent(stock)); return true; } catch (RuntimeException e) { d = PassRule.PAGE; }   // it cannot be opened: the page
+            FileStore f = new FileStore(c);
+            l.boot = HomeState.boot(c);
+            l.t = HomeState.read(c);
+            l.held = HomeState.held(c);
+            if (!l.t.mayAnswer() || l.held) {
+                l.broken = PassRule.broken(f.get(TRIES));
+                l.stock = stock(c);
+                HomeTrust raw = HomeTrust.parse(f.get(HomeTrust.FILE));
+                if (l.t.state == HomeTrust.State.FAILED && raw.state == HomeTrust.State.TRIAL) HomeState.due(c, raw.get("id"));   // a trial nobody finished: the rescue says so
             }
-            a.startActivity(new Intent(a, RescueActivity.class).putExtra(RescueActivity.WHY, d == PassRule.HELD ? RescueActivity.STARTS : RescueActivity.NO_STOCK).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (RuntimeException e) {
+            l.t = HomeTrust.of(HomeTrust.State.SAFE);   // no home of the TV known: ours stays usable
+        }
+        last = l;
+        return l;
+    }
+
+    /** UI thread, nothing read: true: this start of our home is answered elsewhere, and the caller draws nothing */
+    public static boolean handled(Activity a, Intent i) {
+        if (!homePress(i)) return false;   // our tile, the setup, a notification: our home, always
+        Look l = last;
+        if (l != null && l.decide(true) == PassRule.SHOW) return false;
+        return door(a, i);
+    }
+
+    private static boolean door(Activity a, Intent i) {
+        try {
+            a.startActivity(new Intent(a, DoorActivity.class).putExtra(DoorActivity.MARKED, marked(i)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
             return true;
         } catch (RuntimeException e) {
             return false;   // the home screen comes first
@@ -44,20 +96,19 @@ public final class HomeDoor {
 
     /** our home is in front again: the state is read on a thread, and only when ours may not be the home (or is held back) is the press looked at as in onCreate */
     public static void resumed(final Activity a, final java.util.function.BooleanSupplier still) {
+        final Context app = a.getApplicationContext();
         new Thread(new Runnable() { @Override public void run() {
-            try { if (HomeState.mayTake(a) && !HomeState.held(a)) return; } catch (RuntimeException e) { return; }
+            if (read(app).decide(true) == PassRule.SHOW) return;
             a.runOnUiThread(new Runnable() { @Override public void run() { if (still.getAsBoolean() && !a.isFinishing()) handled(a, a.getIntent()); } });
         } }, "home-door").start();
     }
 
     /** our home died twice right after starting (CrashLoop): in a trial, that trial failed */
     public static void crashed(Context c) {
-        try { if (HomeState.read(c).state == HomeTrust.State.TRIAL) failSoon(c, "crash"); } catch (RuntimeException ignored) { }
-    }
-
-    private static void failSoon(Context c, final String why) {
         final Context app = c.getApplicationContext();
-        new Thread(new Runnable() { @Override public void run() { HomeState.fail(app, why); } }, "home-rescue").start();
+        new Thread(new Runnable() { @Override public void run() {
+            try { HomeTrust t = HomeState.read(app); if (t.state == HomeTrust.State.TRIAL) HomeState.fail(app, t.get("id"), "crash"); } catch (RuntimeException ignored) { }
+        } }, "home-rescue").start();
     }
 
     static Intent intent(ComponentName stock) {

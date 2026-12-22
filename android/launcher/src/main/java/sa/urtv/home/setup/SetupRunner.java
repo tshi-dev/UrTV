@@ -106,11 +106,15 @@ final class SetupRunner {
         /** 4.4, the home trial (HomeTrial): may it be offered on this TV ({@code tested}: its firmware is on tested-tvs.txt); no = the TV keeps its own home */
         default boolean trialOffered(boolean tested) { return false; }
         /** the trial goes on for at most {@code ms}; then the rescue comes by itself, also when this process is gone. False: it could not be set */
-        default boolean trialArm(long ms) { return false; }
-        default boolean trialNote(String key, String value) { return false; }
-        default boolean trialPass() { return false; }
+        default boolean trialArm(String id, long ms) { return false; }
+        /** a new trial, right after the person's OK: its number for every other word here; "" when it could not be written or its alarm not set */
+        default String trialStart(long ms) { return ""; }
+        default boolean trialNote(String id, String key, String value) { return false; }
+        default boolean trialPass(String id) { return false; }
+        /** the trial offered to the person who picked our home by hand was not taken */
+        default void trialNotTaken() { }
         /** the rescue, now */
-        default void trialFail(String step) { }
+        default void trialFail(String id, String step) { }
         /** 4.4 (R-409): the setup wizard owns Home here: «إضافات تلفزيونك»'s Home key catch turned on (true when the add-on said on); quiet without it */
         default boolean homeCatchOn() { return false; }
         void sleep(int ms) throws IOException;

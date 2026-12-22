@@ -40,7 +40,7 @@ of = eng[eng.index("FactoryOffer factoryOffer()"):eng.index("boolean factoryIsOf
 check("the offer: only where the switch failed (HomeFails) and only with the rescue app installed, both before anything is asked of the person",
       "HomeFails.count(store.get(HomeFails.FILE)) < 1) return new FactoryOffer(RescueHome.NOT_NEEDED" in of and "!pk.contains(RescueHome.PKG)) return new FactoryOffer(RescueHome.NEED" in of
       and of.index("RescueHome.NOT_NEEDED") < of.index("wizardOwnsWifi()"))
-psb = eng[eng.index("private boolean putStockBack("):]
+psb = eng[eng.index("private boolean moveToStock("):]
 psb = psb[:psb.index("\n    }\n")]
 rf = eng[eng.index("Result restoreFactory()"):]
 ms = eng[eng.index("Result migrateStockHome()"):eng.index("Result migrateStockNoJournal()")]

@@ -224,8 +224,8 @@ check("the migration runs at a start of the home when nothing is being recovered
 # R-560: the TCL Percee OTT box keeps its own home (optimize/lists/home-keep.txt)
 check("PK (R-560): a TV of home-keep.txt (tcl_eu, Android 8.0, OTT1 firmware) is never switched: skipped with the one line, the stock home stays Home, no safety switch, nothing off",
       got.get("PK") == "PK SKIPPED true home=com.google.android.apps.tv.launcherx/.home.HomeActivity armed=0 off=false", got.get("PK"))
-check("PB (R-560): on such a TV where ours already holds Home, the stock home gets Home back (the remote comes back), and the step is skipped",
-      got.get("PB") == "PB SKIPPED home=com.google.android.apps.tv.launcherx/.home.HomeActivity", got.get("PB"))
+check("PB (R-560, 4.4): on such a TV where ours already holds Home and works, it stays so: Home is never handed to a home nobody has seen open",
+      got.get("PB") == "PB DONE home=sa.urtv.home/.MainActivity", got.get("PB"))
 check("PO (R-560): another device on the same Android 8.0 and firmware prefix is switched as before",
       (got.get("PO") or "").startswith("PO DONE home=sa.urtv.home/"), got.get("PO"))
 check("PR (R-560): the rule matches the device, the SDK and the build id's start, all three; malformed entries and blanks never match; the shipped list has the Percee",

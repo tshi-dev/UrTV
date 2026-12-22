@@ -18,23 +18,28 @@ final class SetupDeadman implements SetupEngine.Deadman {
 
     SetupDeadman(Context c) { context = c.getApplicationContext(); }
 
-    private PendingIntent intent() {
-        Intent i = new Intent(context, SetupRevertReceiver.class);
-        return PendingIntent.getBroadcast(context, 71, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    /** 4.4: the trial's own time limit is another alarm than the give-back's, so ending one never ends the other; it carries the number of the trial it was set for */
+    static final String TRIAL = "trial";
+
+    private PendingIntent intent(String trial) {
+        Intent i = new Intent(context, SetupRevertReceiver.class).putExtra(TRIAL, trial);
+        return PendingIntent.getBroadcast(context, trial.isEmpty() ? 71 : 72, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     /** False when no alarm could be set at all: the home switch then does not start. */
-    @Override public boolean arm(int seconds) {
+    @Override public boolean arm(int seconds) { return arm(seconds, ""); }
+
+    boolean arm(int seconds, String trial) {
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return false;
         long at = System.currentTimeMillis() + seconds * 1000L;
         try {
             if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
                 exact = false;   // Android 12 and newer without the exact-alarm permission: it can be minutes late
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent());
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent(trial));
             } else {
                 exact = true;
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent());
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent(trial));
             }
             return true;
         } catch (RuntimeException e) {
@@ -46,6 +51,11 @@ final class SetupDeadman implements SetupEngine.Deadman {
 
     @Override public void disarm() {
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
-        if (am != null) am.cancel(intent());
+        if (am != null) am.cancel(intent(""));
+    }
+
+    void disarmTrial() {
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) am.cancel(intent("x"));   // extras do not count for which alarm it is
     }
 }

@@ -281,6 +281,16 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <!-- 4.4: the empty page behind a press of Home that our home may not answer by itself (HomeDoor) -->
+        <activity
+            android:name=".setup.DoorActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- a setup run holds the process while it goes (it outlives the setup screen); not exported, it stops itself at the end -->
         <service android:name=".setup.SetupService" android:exported="false" android:foregroundServiceType="specialUse">
             <property

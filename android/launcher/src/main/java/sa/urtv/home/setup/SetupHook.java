@@ -208,7 +208,7 @@ public final class SetupHook {
             final Context app = c.getApplicationContext();
             final FileStore store = new FileStore(app);
             if (!"1".equals(trim(store.get(SetupEngine.HOME_WANTED))) || !HomeState.mayTake(app) || stockBackOffered(app) || SetupRecovery.pending(app) || SetupRunner.get().running() || oursIsDefault(app)) return;
-            if (personsHome(app)) { personTookHome(app); return; }
+            if (leftToThem(app)) return;
             if (!trim(store.get(SetupEngine.HOME_REAPPLIED)).isEmpty()) {
                 if (reapplyTried == 0) { reapplyTried = 1; android.util.Log.i(TAG, "home role: lost again after one re-apply; left as it is"); }
                 return;
@@ -237,40 +237,84 @@ public final class SetupHook {
     /** looks after our home was left: the person may be in the TV's settings, choosing another home */
     private static final long[] LEFT_LOOKS_MS = {60_000L, 5 * 60_000L};
 
-    /** 4.4 (R-592): our home was left: who is Home is looked at a little later, so a choice made in the TV's settings is known before the next start of the TV */
+    /** 4.4 (R-592): another screen came over our home: who is Home is looked at once more and written down, then again a little later. The screen going off is no leaving */
     public static void homeLeft(Context c) {
         final Context app = c.getApplicationContext();
+        android.os.PowerManager p = (android.os.PowerManager) app.getSystemService(Context.POWER_SERVICE);
+        if (p != null && !p.isInteractive()) return;
+        front = false;
+        look(app);
         android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
-        for (long ms : LEFT_LOOKS_MS) h.postDelayed(new Runnable() { @Override public void run() { homeUp(app); } }, ms);
+        for (long ms : LEFT_LOOKS_MS) h.postDelayed(new Runnable() { @Override public void run() { later(app); } }, ms);
     }
 
-    /** ours is Home now: written once per start of the TV */
-    private static void noteOurs(Context app) {
+    /** the looks one after another, in the order they were asked: what the last one wrote is this one's proof */
+    private static final java.util.concurrent.ExecutorService LOOKS = java.util.concurrent.Executors.newSingleThreadExecutor(r -> new Thread(r, "home-look"));
+
+    /** our home is the screen in front now */
+    private static volatile boolean front;
+    /** the TV's home that was proved to have taken Home by itself, while this process lives: adb may answer only later */
+    private static volatile String tvTook;
+
+    private static void look(final Context app) {
+        final boolean now = front;
+        LOOKS.execute(() -> { try { reapplyIfLost(app); noteOurs(app, now); } catch (RuntimeException ignored) { } });
+    }
+
+    /** written down: ours is Home now and our home is the screen in front (the proof RoleBootRule.took needs), or not */
+    private static void noteOurs(Context app, boolean front) {
         try {
             FileStore f = new FileStore(app);
-            String boot = String.valueOf(HomeState.boot(app));
-            if (oursIsDefault(app) && !boot.equals(trim(f.get(OURS_SEEN)))) f.put(OURS_SEEN, boot);
+            boolean ours = oursIsDefault(app);
+            String now = sa.urtv.home.RoleBootRule.seen(HomeState.boot(app), front && ours);
+            if (ours && WANTED_BEFORE.equals(trim(f.get(SetupEngine.HOME_WANTED))) && HomeState.mayTake(app)) oursChosen(app);
+            if (!now.equals(trim(f.get(OURS_SEEN)))) f.put(OURS_SEEN, now);
         } catch (Exception ignored) { }
     }
 
-    /** the home that is not ours now is the person's own choice (RoleBootRule.persons) */
-    private static boolean personsHome(Context app) {
+    /** who took Home from ours (RoleBootRule) */
+    private static int took(Context app) {
         try {
             android.content.pm.ResolveInfo ri = app.getPackageManager().resolveActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN)
                 .addCategory(android.content.Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
-            if (ri == null || ri.activityInfo == null || "android".equals(ri.activityInfo.packageName)) return false;   // the chooser: nobody chose yet
-            long boot = HomeState.boot(app);
-            boolean seen = boot >= 0 && String.valueOf(boot).equals(trim(new FileStore(app).get(OURS_SEEN)));
+            if (ri == null || ri.activityInfo == null || "android".equals(ri.activityInfo.packageName)) return sa.urtv.home.RoleBootRule.NOBODY;   // the chooser: nobody chose yet
             boolean system = (ri.activityInfo.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
-            return sa.urtv.home.RoleBootRule.persons(ri.activityInfo.packageName, ri.activityInfo.name, app.getPackageName(), system, seen, android.os.SystemClock.elapsedRealtime());
+            if (ri.activityInfo.packageName.equals(tvTook)) return sa.urtv.home.RoleBootRule.TV;
+            int who = sa.urtv.home.RoleBootRule.took(ri.activityInfo.packageName, ri.activityInfo.name, app.getPackageName(), system, trim(new FileStore(app).get(OURS_SEEN)), HomeState.boot(app),
+                android.os.SystemClock.elapsedRealtime());
+            tvTook = who == sa.urtv.home.RoleBootRule.TV ? ri.activityInfo.packageName : null;
+            return who;
         } catch (RuntimeException e) {
-            return false;
+            return sa.urtv.home.RoleBootRule.DOUBT;
         }
     }
 
+    /** true: Home is not to be taken back: the person's own choice, or nobody knows. Then our wish for it ends here; in doubt our app says so in one line */
+    private static boolean leftToThem(Context app) {
+        int who = took(app);
+        if (who != sa.urtv.home.RoleBootRule.PERSON && who != sa.urtv.home.RoleBootRule.DOUBT) return false;
+        personTookHome(app);
+        if (who == sa.urtv.home.RoleBootRule.DOUBT) homeLost(app);
+        return true;
+    }
+
+    /** the home's next start says once that Home opens another screen, and the way back */
+    static void homeLost(Context app) {
+        try { FileStore f = new FileStore(app); if (trim(f.get(ROLE_NOTICE)).isEmpty()) f.put(ROLE_NOTICE, sa.urtv.home.RoleBootRule.PENDING); } catch (Exception ignored) { }
+    }
+
+    /** the person's own choice in the TV's settings, and the remote passed its trial: ours is wanted, as after a switch of the setup */
+    static void oursChosen(Context app) {
+        try { FileStore f = new FileStore(app); f.put(SetupEngine.HOME_WANTED, "1"); f.put(SetupEngine.HOME_REAPPLIED, ""); f.put(ROLE_NOTICE, ""); } catch (Exception e) { return; }
+        tellWatchNow(app);
+    }
+
+    /** HOME_WANTED's word (not a yes) after another home was found in our place: ours is wanted again when the person puts it back */
+    private static final String WANTED_BEFORE = "before";
+
     /** the person chose another home: our wish for the home ends here (no give-back, no watch, no notice), until they choose ours again */
     private static void personTookHome(Context app) {
-        try { new FileStore(app).put(SetupEngine.HOME_WANTED, ""); } catch (Exception e) { return; }
+        try { new FileStore(app).put(SetupEngine.HOME_WANTED, WANTED_BEFORE); } catch (Exception e) { return; }
         android.util.Log.i(TAG, "home role: the person chose another home; left as it is");
         tellWatchNow(app);
     }
@@ -343,9 +387,9 @@ public final class SetupHook {
             android.util.Log.i(TAG, "home role at boot: holder " + sa.urtv.home.RoleBootRule.holderWord(pkg, cls, app.getPackageName()) + ", role " + role
                 + (wanted ? ", the person's home is ours" : ", the person's home is not ours"));
             String notice = trim(store.get(ROLE_NOTICE));
-            if (ours) { if (!notice.isEmpty()) store.put(ROLE_NOTICE, ""); return; }
+            if (ours) { if (!notice.isEmpty()) store.put(ROLE_NOTICE, ""); if (!trim(store.get(OURS_SEEN)).startsWith(HomeState.boot(app) + " ")) noteOurs(app, false); return; }
             boolean busy = stockBackOffered(app) || SetupRecovery.pending(app) || SetupRunner.get().running();
-            if (wanted && !busy && personsHome(app)) { personTookHome(app); return; }
+            if (wanted && !busy && leftToThem(app)) return;
             int d = sa.urtv.home.RoleBootRule.decide(wanted, false, pkg, !trim(store.get(SetupEngine.HOME_REAPPLIED)).isEmpty(), notice, busy);
             if (d == sa.urtv.home.RoleBootRule.NOTICE) {
                 store.put(ROLE_NOTICE, sa.urtv.home.RoleBootRule.PENDING);
@@ -444,7 +488,9 @@ public final class SetupHook {
     }
 
     /** Our home reached the screen (MainActivity.onResume): this boot is fine and BootGuard's count starts again (the factory step's, and 4.4 the home's own). One small read; a write only when it changes. */
-    public static void homeUp(final Context c) {
+    public static void homeUp(final Context c) { front = true; later(c); }
+
+    private static void later(final Context c) {
         // 4.4 QA-13: on a thread of its own (the ledger's files, the journal, the guard), one at a time; the home's return never reads them
         if (!homeUpRunning.compareAndSet(false, true)) return;
         final Context app = c.getApplicationContext();
@@ -458,9 +504,8 @@ public final class SetupHook {
     private static final java.util.concurrent.atomic.AtomicBoolean homeUpRunning = new java.util.concurrent.atomic.AtomicBoolean();
 
     private static void homeUpNow(Context c) {
-        noteOurs(c.getApplicationContext());
+        look(c.getApplicationContext());
         confirmIfDrawn(c);
-        reapplyIfLost(c);
         tellWatch(c);
         try {
             FileStore store = new FileStore(c.getApplicationContext());

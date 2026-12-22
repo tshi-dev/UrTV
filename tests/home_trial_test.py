@@ -25,7 +25,7 @@ check("the trial sends no key and never opens a screen by adb while the remote i
 check("a mouse cannot do a square: they take keys, and the start needs OK", "setOnClickListener" not in act.split("class Grid")[1].split("private int dp")[0] and "SystemClock.uptimeMillis() - okAt < OK_CLICK_MS" in act and "HomeTrial.LIVE.byMouse()" in act)
 check("every stage after the switch has the way out for a mouse", 'S.t("ريموتي ما يشتغل"), v -> HomeTrial.LIVE.no()' in act)
 check("the screensaver does not start over it", "PowerManager.SCREEN_BRIGHT_WAKE_LOCK" in read("SetupService.java"))   # the setup's service holds the screen for the whole run (fix7_test: no window flag of its own)
-check("a TV whose firmware is not on the tested list keeps its own home; only a tester's switch over adb offers the trial there", 'return tested || sa.urtv.home.DebugFlags.on(app, "hometrial");' in host)
+check("a TV whose firmware is not on the tested list keeps its own home; only a tester's switch over adb, or our home that was the home before, offers the trial there", 'return tested || sa.urtv.home.DebugFlags.on(app, "hometrial") || HomeState.wasHome(app);' in host)
 check("the setup's home step: a TV that did not prove itself goes to the trial, never to the switch", re.search(r'if \(!c\.engine\.trust\(\)\.mayTake\(\)\) return HomeTrial\.LIVE\.run\(c\);\s*SetupEngine\.Result r = c\.engine\.home\(\);', runner))
 plan = re.findall(r'new Def\("([a-z-]+)"', runner[runner.index("static List<Def> fullPlan()"):])
 check("what changes more of the TV than our apps comes after the home step", plan.index("home") < min(plan.index(x) for x in ("safe", "community", "tweaks", "extras")) and plan.index("screensaver") < plan.index("home"), plan)
@@ -39,13 +39,19 @@ if not shutil.which("javac"):
 with tempfile.TemporaryDirectory() as tmp:
     H = SETUP.parent
     pure = [p for p in sorted(SETUP.glob("*.java")) if "import android." not in p.read_text(encoding="utf-8")] + [H / "phone/UpdateRules.java"] + [H / f"{n}.java" for n in ("SuggestedApps", "ExtrasWords", "KeyFilterRule", "RemoteButtons", "SettingsKey")]
-    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, pure), *[str(ROOT / f"tests/{n}.java") for n in ("SetupEngineRun", "SetupRunnerRun", "AdbClientRun", "KeyFilterProbe", "HomeTrialRun")]], capture_output=True, text=True)
+    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, pure), *[str(ROOT / f"tests/{n}.java") for n in ("SetupEngineRun", "SetupRunnerRun", "AdbClientRun", "KeyFilterProbe", "HomeTrialRun", "HomeBookRun")]], capture_output=True, text=True)
     check("the trial and its fake TV compile", r.returncode == 0, r.stderr[-1500:])
     if r.returncode:
         sys.exit(1)
     run = subprocess.run(["java", "-Dassets=" + str(ROOT / "android/launcher/src/main/assets"), "-cp", tmp, "sa.urtv.home.setup.HomeTrialRun"], capture_output=True, text=True, timeout=600, encoding="utf-8")
     if run.returncode:
         print(run.stderr[-2000:])
+    race = Path(tmp) / "race"; race.mkdir()
+    jvm = lambda *a: ["java", "-Xshare:auto", "-cp", tmp, "sa.urtv.home.setup.HomeBookRun", *a]
+    dead = subprocess.run(jvm("held", str(race), "0"), capture_output=True, text=True, timeout=60)
+    second = subprocess.Popen(jvm("fail", str(race), "300"), stdout=subprocess.DEVNULL)
+    race_out = subprocess.run(jvm("pass", str(race), "300"), capture_output=True, text=True, timeout=300).stdout.strip()
+    second.wait(timeout=60)
 got = {l.split()[0]: l.split(" ", 1)[1] for l in run.stdout.splitlines() if " " in l}
 g = lambda k: got.get(k, "")
 check("a TV that is fine: squares, Home, squares, a minute, squares; then ours is the home. No key was sent by us and nothing of the TV was turned off",
@@ -65,11 +71,11 @@ fine = lambda t: set(t) <= {"stock", "pass", "ours"} and t
 for k, what in WHAT.items():
     s = g(k)
     f = dict(x.split("=", 1) for x in re.findall(r"(\w+=(?:\{[^}]*\}|\S+))", s))
-    t = {c: dict(x.split("=") for x in f.get(c, "{}").strip("{}").split(",") if x) for c in ("adb", "kill", "power")}
+    t = {c: dict(x.split("=") for x in f.get(c, "{}").strip("{}").split(",") if x) for c in ("adb", "kill", "power", "rescue")}
     broken = k in ("K1_HELPER", "K2_FILTER", "K3_AFTER_HOME", "K4_CHOOSER", "K5_HANG")
     want = "stock" if broken else "later" if k == "K8_LATER" else "ours"
     check(f"{k} ({what}): by itself the TV ends with {want}, also when a mouse says so", f.get("alone") == want and f.get("mouse") == want, s)
-    check(f"{k}: the adb gone, our process killed or the power pulled at each of {f.get('points')} points: never a dead remote, now and after two more starts", all(fine(v) for v in t.values()) and int(f.get("points", 0)) > 100 and not (broken and any("ours" in v for v in t.values())), s)
+    check(f"{k}: the adb gone, our process killed, the power pulled, or the rescue in the other process ending the trial, at each of {f.get('points')} points: never a dead remote, now and after two more starts", all(fine(v) for v in t.values()) and int(f.get("points", 0)) > 100 and not (broken and any("ours" in v for v in t.values())), s)
     check(f"{k}: nothing of the TV is turned off before the remote proved itself", f.get("vendorOff") == "0", s)
     print(f"     {k}: " + "; ".join(f"{c} {v}" for c, v in t.items()))
 check("K8, an hour after a passed trial: three short starts bring the plain page, its button gives the TV's own home back", g("LATE") == "dead held_after=3 page=true then=FAILED home=true front=true", g("LATE"))
@@ -77,5 +83,20 @@ check("... and with the adb gone: ours holds Home and passes the press on", g("L
 for v in ("4.3.8", "rc9"):
     check(f"an update from {v} with ours as Home: left alone, no trial, not one change", re.match(r"EXISTING DONE armed=0 changes=0 ours$", g("UPDATE_" + v)), g("UPDATE_" + v))
 check("the squares need all four arrows and OK, and OK elsewhere counts for nothing", g("SQUARES") == "allArrows=true edge=true stays=true", g("SQUARES"))
+check("two real processes write at once, 300 trials: exactly one word counts for each, and the file says that one; a process that died with the lock does not hold it", dead.returncode == 9 and "HELD" in dead.stdout and race_out == "RACE both=0 none=0 wrong=0 mixed=true", (dead.stdout, race_out))
+check("the alarm of a trial that passed changes nothing, now or an hour later: no word, no command", g("LATE_ALARM") == "same=true commands=0 ours", g("LATE_ALARM"))
+check("a word or an alarm of an older trial counts for nothing while a new one lives", g("OLD_ALARM") == "differ=true live=true oldPass=false oldExtend=false oldFail=false pass=true again=false PASSED", g("OLD_ALARM"))
+check("a trial past its time, or failed, is never given more time: only a new one from the person's OK", g("TIME_OUT") == "extend=false pass=false due=RESCUE extendFailed=false FAILED owed=true alarm=true", g("TIME_OUT"))
+check("the rescue's process ended at each of its own commands: the alarm stays set and the debt written, and the next alarm finishes", re.fullmatch(r"\{=(\d+),stock=\1\} points=true", g("RESCUE_KILLED")), g("RESCUE_KILLED"))
+cap = int(re.search(r"GIVE_UP_AFTER = (\d+);", read("SetupRecovery.java")).group(1))
+check("an app the TV does not turn on again: the debt and the alarm stay, Home is moved once, the tries end at the cap", g("DEBT_stuck") == f"after1=true tries={cap + 1} owed=true alarm=false moves=1 stock", g("DEBT_stuck"))
+check("... paid when it comes on, or is gone from the TV", all(g("DEBT_" + k) == "after1=true tries=2 owed=false alarm=false moves=1 stock" for k in ("comes", "gone")), (g("DEBT_comes"), g("DEBT_gone")))
+check("the TV's own home is on but does not open: ours keeps Home, nothing says «restored», tried again; and given back when it opens", g("STOCK_SHUT") == "ours,owed,alarm,journal=true,true,true,done later=stock journal=restored", g("STOCK_SHUT"))
+check("a home the person chose after a failed trial is not moved by a late try", g("PERSONS_HOME") == "com.other.home owed=false", g("PERSONS_HOME"))
+check("a 4.3.x TV with its own home off and adb off: ours goes on after the update; the remote dies: a page of ours, never no home; adb answers: all given back", g("OLD_STOCK_OFF") == "update=EXISTING,true,ours dead=FAILED,true,true,true adb=stock off=false", g("OLD_STOCK_OFF"))
+check("a model of home-keep.txt where ours was the home before: a setup moves nothing", g("BLOCKED") == "DONE true moves=0 journal=true ours", g("BLOCKED"))
+check("ours picked by hand on a TV that never tried its remote: the trial is offered, and passes", g("HAND_FINE_does") == "ask=true true PASSED again=false ours", g("HAND_FINE_does"))
+check("... ignored, or started with a mouse: Home is passed on from then, and it is not asked again", all(g(f"HAND_FINE_{k}") == "ask=true false NONE again=false pass" for k in ("ignores", "mouse")), g("HAND_FINE_ignores"))
+check("... the remote dies in it: the TV's own home", all(g(f"HAND_{k}_does") == "ask=true false FAILED again=false stock" for k in ("K1_HELPER", "K3_AFTER_HOME")), g("HAND_K1_HELPER_does"))
 print("ALL PASS" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)

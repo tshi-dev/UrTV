@@ -52,11 +52,13 @@ final class SetupHost implements SetupRunner.Host {
 
     @Override public void undone() { HomeState.clear(app); SetupSession.dropKey(app); }
 
-    @Override public boolean trialOffered(boolean tested) { return tested || sa.urtv.home.DebugFlags.on(app, "hometrial"); }
-    @Override public boolean trialArm(long ms) { return HomeState.arm(app, ms); }
-    @Override public boolean trialNote(String key, String value) { return HomeState.field(app, key, value); }
-    @Override public boolean trialPass() { return HomeState.pass(app); }
-    @Override public void trialFail(String step) { HomeState.fail(app, step); }
+    @Override public boolean trialOffered(boolean tested) { return tested || sa.urtv.home.DebugFlags.on(app, "hometrial") || HomeState.wasHome(app); }
+    @Override public boolean trialArm(String id, long ms) { return HomeState.extend(app, id, ms); }
+    @Override public String trialStart(long ms) { return HomeState.begin(app, ms); }
+    @Override public boolean trialNote(String id, String key, String value) { return HomeState.field(app, id, key, value); }
+    @Override public boolean trialPass(String id) { return HomeState.pass(app, id); }
+    @Override public void trialFail(String id, String step) { HomeState.fail(app, id, step); }
+    @Override public void trialNotTaken() { HomeState.asked(app); Rescue.openStock(app); }
 
     @Override public void homeWanted(boolean wanted) { sa.urtv.home.Extras.homeWanted(app, wanted); }
     @Override public boolean homeCatchOn() { return Boolean.TRUE.equals(sa.urtv.home.Extras.homeKey(app, "on")); }   // R-409

@@ -32,23 +32,33 @@ app = code(read(HOME / "HomeApp.java"))
 check("none of the home's start-up work runs in the rescue's process", app.index("if (rescue()) return;") < app.index("CrashLoopStore.hook(this)"))
 
 prov, resc, state = code(read(SETUP / "HomeStateProvider.java")), code(read(SETUP / "Rescue.java")), code(read(SETUP / "HomeState.java"))
+book, eng_ = code(read(SETUP / "HomeBook.java")), code(read(SETUP / "SetupEngine.java"))
 puts = [p.name for p in HOME.rglob("*.java") if re.search(r"put\(HomeTrust\.(FILE|KNOWN)", code(read(p)))]
-check("the state file has one writer", puts == ["HomeStateProvider.java"], puts)
-fails = [p.name for p in HOME.rglob("*.java") if re.search(r"HomeStateProvider\.write\(", code(read(p)))]
-check("... and only the rescue writes FAILED", fails == ["Rescue.java"] and "HomeTrust.of(HomeTrust.State.FAILED)" in resc and "State.FAILED)" not in prov.replace("t.state != HomeTrust.State.FAILED)", ""), fails)
+check("the state file has one writer", puts == ["HomeBook.java"], puts)
+uses = sorted(p.name for p in HOME.rglob("*.java") if re.search(r"HomeState\.book\(|new HomeBook\(", code(read(p))) and p.name != "HomeState.java")
+check("... used only by the parts of the rescue's process", uses == ["HomeStateProvider.java", "RescueBootReceiver.java", "SetupRevertReceiver.java"], uses)
+words = re.split(r"\n    (?=(?:boolean|String|Due) \w+\()", book)[1:]
+check("every word of it is a comparison and a write under the one lock", len(words) == 10 and all("= lock();" in w and "finally { free(l); }" in w for w in words), [w[:40] for w in words])
 check("the add-on may only ask; every other word is this app's own", prov.index("HomeState.TRUST.equals(method)") < prov.index("Binder.getCallingUid() != Process.myUid()") < prov.index("switch (method)"))
-order = [resc.index(x) for x in ("State.FAILED)", ".arm(SetupRecovery.wait(0))", "tellAddon(app);", 'thread("rescue-open"', 'thread("rescue-adb"')]
-check("the rescue: FAILED first, its next try set, the add-on told, the TV's home opened, then adb", order == sorted(order), order)
+f_ = book[book.index("private boolean failNow("):]
+check("a failure: the next alarm is set before the word is written, so a rescue killed at any point is called again", f_.index("tv.armRecovery(") < f_.index("save(f)"))
+order = [resc.index(x) for x in ('put(SetupEngine.HOME_WANTED, "")', "tellAddon(app);", 'thread("rescue-open"', 'thread("rescue-adb"')]
+check("the rescue: the add-on told, the TV's home opened, then adb", order == sorted(order), order)
 check("each outside call on a thread of its own", all(f'thread("{n}"' in resc for n in ("rescue-open", "rescue-adb", "rescue-addon")) and "endHome(app);" in resc)
-arm = prov[prov.index("case HomeState.ARM"):prov.index("case HomeState.FIELD")]
-check("a trial is written and its alarm set, or it is not armed", "write(c, t, false, false) && new SetupDeadman(c).arm(" in arm)
-boot = code(read(SETUP / "RescueBootReceiver.java"))
-check("a trial found at the TV's start is the rescue's", "raw.state == HomeTrust.State.TRIAL && now.state == HomeTrust.State.FAILED" in boot and "Rescue.start(app" in boot)
+rec, boot = code(read(SETUP / "SetupRevertReceiver.java")), code(read(SETUP / "RescueBootReceiver.java"))
+hold = int(re.search(r"HOLD_MS = ([\d_]+)", rec).group(1).replace("_", "")); adb = int(re.search(r"ADB_MS = ([\d_]+)", resc).group(1).replace("_", ""))
+check("the alarm's and the start's broadcast is held until the rescue is done, for a bounded time under Android's 60 s", "goAsync()" in rec and "pending.finish()" in rec and "work(this," in rec and "SetupRevertReceiver.work(this," in boot and "Rescue.go(app, false, end)" in rec
+      and "Rescue.go(app, false, end)" in boot and "join(adb, ADB_MS); done.run();" in resc and adb < hold < 60_000)
+check("a trial found at the TV's start is the rescue's", 'due("") == HomeBook.Due.RESCUE' in boot)
+dead = code(read(SETUP / "SetupDeadman.java"))
+check("the trial's alarm and the give-back's are two, and the trial's carries its number", "trial.isEmpty() ? 71 : 72" in dead and "putExtra(TRIAL, trial)" in dead and ".due(trial)" in rec)
 
 main = code(read(HOME / "MainActivity.java"))
 cr = main[main.index("protected void onCreate(Bundle b)"):]
 check("our home asks first in onCreate, before the crash page, the setup's checks and any view", cr.index("HomeDoor.handled(this, getIntent())") < cr.index("CrashLoopStore.safe(this)") < cr.index("SetupHook.atHomeStart") < cr.index("setContentView("))
 ni = main[main.index("protected void onNewIntent(Intent intent)"):][:400]
+check("the UI thread reads nothing for it: only what is kept in memory", not re.search(r"FileStore|HomeState\.|getPackageManager|read\(", re.search(r"static boolean handled\(.*?\n    }\n", code(read(SETUP / "HomeDoor.java")), re.S).group(0)) and "HomeDoor.warm(" in read(HOME / "HomeApp.java")
+      and "new Thread(" in code(read(SETUP / "DoorActivity.java")).split("private void ask()")[1][:600], "")
 check("... in onNewIntent and in onResume", "if (sa.urtv.home.setup.HomeDoor.handled(this, intent)) return;" in ni and "HomeDoor.resumed(this, () -> resumed);" in main[main.index("protected void onResume()"):][:600] and "handled(a, a.getIntent());" in read(SETUP / "HomeDoor.java").split("void resumed(")[1][:700])
 door = code(read(SETUP / "HomeDoor.java"))
 check("the pass-through needs no adb and turns nothing on or off", not re.search(r"SetupSession|AdbClient|setComponentEnabledSetting", door) and "setComponent(stock)" in door)
@@ -58,9 +68,9 @@ body = lambda s, sig: s[s.index(sig):].split("\n    }\n")[0]
 gates = {
     "confirmOurs": "if (!trust().mayTake()) return;" in body(eng, "private void confirmOurs()"),
     "reapplyHomeRole": "if (!trust().mayTake()) return false;" in body(eng, "boolean reapplyHomeRole()"),
-    "confirmDrawn": "HomeTrust.parse(store.get(HomeTrust.FILE)).mayTake()" in body(eng, "static boolean confirmDrawn("),
+    "confirmDrawn": "store.trust().mayTake()" in body(eng, "static boolean confirmDrawn("),
     "recoverIfCutOff": body(eng, "Result recoverIfCutOff()").index("if (!trust().mayTake()) return rescueBack();") < body(eng, "Result recoverIfCutOff()").index("confirmOurs()"),
-    "homeSwitch": "trial ? trust().state != HomeTrust.State.TRIAL : !trust().mayTake()" in body(eng, "private Result homeSwitch(boolean trial)"),
+    "homeSwitch": "if (!mayGive()) return done(NEEDS_TRIAL);" in body(eng, "private Result homeSwitch(boolean trial)"),
     "confirmIfDrawn": "!HomeState.mayTake(app)" in body(hook, "static void confirmIfDrawn("),
     "reapplyIfLost": "!HomeState.mayTake(app)" in body(hook, "public static void reapplyIfLost("),
     "tellWatch": "&& HomeState.mayTake(app)" in body(hook, "static void tellWatch("),
@@ -68,16 +78,20 @@ gates = {
     "bootHome": "&& HomeState.mayTake(app)" in body(code(read(SETUP / "SetupBootReceiver.java")), "private void bootHome("),
 }
 check("every path that takes or keeps Home asks the state", all(gates.values()), [k for k, v in gates.items() if not v])
+gives = re.findall(r'sh\.run\([^;]*(?:add-role-holder|set-home-activity)[^;]*;', eng)
+give = body(eng, "private Give giveUs()")
+check("Home is given to ours in one place only: under the lock, the state read right before each command and after the last, and undone", not [g for g in gives if "SELF" in g or "HOME_ACTIVITY" in g or "US_" in g] and give.count("mayGive()") == 2 and 'store.lock("home"' in give
+      and "for (String c : new String[] {US_ROLE, US_HOME})" in give and "rescueBack()" in give and eng.count("US_ROLE") == 3, gives)
 trial = eng[eng.index("if (trial) { journalStep(\"trial\");"):][:120]
 check("the switch of a trial sends no key and confirms nothing", "return new Result(Status.DONE, \"trial\")" in trial and "KEYCODE_HOME" not in trial)
 
 svc = code(read(ROOT / "android/extras/src/main/java/sa/urtv/home/ExtrasA11yService.java"))
 ask = body(svc, "private void askTrust(")
-check("the add-on: off at its start and until a yes came; no answer in time is a no; asked again", "mayTake = mayFilter = false;" in body(svc, "protected void onServiceConnected()") and "private volatile boolean mayTake, mayFilter;" in svc
-      and "if (ask == trustAsk) trusted(false, false); }, TRUST_ANSWER_MS" in ask and "HOME_PKG.equals(pi.packageName)" in ask and "TRUST_AGAIN_MS[again]" in ask)
-check("... its watch, its catch, its filter and a key already on the way ask it", "watchOn(this) && mayTake" in svc and "return mayTake && homeKey(this)" in svc and "want = want && mayFilter;" in svc and "if (!mayFilter || !KeyFilterRule.now(" in svc
-      and "if (owed && mayTake " in svc and "if (mayTake) bringOurs(22);" in svc)
-check("... and a change while it runs turns them off before it asks", "s.trusted(false, false); s.askTrust(0);" in svc)
+check("the add-on: off at its start and until a yes came; a question has a number and a time; asked only of our own app", "trust.off();" in body(svc, "protected void onServiceConnected()") and "trust.ask()" in ask and "trust.late(ask)" in ask and "TrustLease.ANSWER_MS" in ask
+      and "trust.answer(ask," in ask and "HOME_PKG.equals(pi.packageName)" in ask)
+check("... its watch, its catch, its filter and a key already on the way ask it", "watchOn(this) && mayTake()" in svc and "return mayTake() && homeKey(this)" in svc and "want = want && mayFilter();" in svc and "if (!mayFilter() || !KeyFilterRule.now(" in svc
+      and "if (owed && mayTake() " in svc and "if (mayTake()) bringOurs(22);" in svc)
+check("... and a change while it runs turns them off before it asks", "s.trust.off(); s.trusted(); s.askTrust(0);" in svc)
 check("three short starts hold the add-on back in the same answer", prov.count("&& !held") == 2)
 
 if not shutil.which("javac"):
@@ -85,9 +99,11 @@ if not shutil.which("javac"):
     sys.exit(1 if failed else 0)
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *[str(SETUP / f"{n}.java") for n in ("HomeTrust", "PassRule", "ShortStarts")], str(ROOT / "tests/HomeTrustRun.java")], check=True)
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "android/extras/src/main/java/sa/urtv/home/TrustLease.java"), str(ROOT / "tests/TrustLeaseRun.java")], check=True)
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.setup.HomeTrustRun"], check=True, capture_output=True).stdout.decode("utf-8").splitlines()
+    out += subprocess.run(["java", "-cp", tmp, "sa.urtv.home.TrustLeaseRun"], check=True, capture_output=True).stdout.decode("utf-8").splitlines()
 print("\n".join(out))
 failed += sum(not l.startswith("PASS ") for l in out)
-check("every rule ran", len(out) == 35, len(out))
+check("every rule ran", len(out) == 44, len(out))
 print("ALL PASS" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)

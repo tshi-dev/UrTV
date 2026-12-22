@@ -214,6 +214,11 @@ public class SetupEngineRun {
                 if (!stockNeverShows && installed.contains(comp.substring(0, comp.indexOf('/'))) && !off.contains(comp.substring(0, comp.indexOf('/')))) top = comp;
                 return "Starting: Intent { act=android.intent.action.MAIN }\n";
             }
+            if (c.startsWith("am start -a android.intent.action.MAIN -c android.intent.category.HOME -p ")) {   // the same, when only the package is known (the home that held Home before)
+                String p = c.substring(c.lastIndexOf(' ') + 1);
+                if (!stockNeverShows && installed.contains(p) && !off.contains(p)) top = p + "/.Home";
+                return "";
+            }
             if (c.startsWith("am start -W")) {
                 if (!homeNotInFront) top = "sa.urtv.home/.MainActivity";
                 return "Starting: Intent { act=android.intent.action.MAIN }\nStatus: ok\nLaunchState: COLD\n";

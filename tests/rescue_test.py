@@ -70,7 +70,7 @@ check("the home's own check: two boots in a row where our home (the TV's Home) n
 eng = text(SETUP / "SetupEngine.java")
 home = eng[eng.index("    private Result homeSwitch(boolean trial) throws IOException {"):eng.index("    // ---- 4.4: the Home key, checked the person's way")]
 check("the 5-minute safety switch is armed on every path of the switch before the role is touched, and the switch does not start without it",
-      home.index("deadman.arm(SAFETY_SECONDS)") < home.index('sh.run("cmd role add-role-holder --user 0 android.app.role.HOME " + SELF)') and "if (!trial && !deadman.arm(SAFETY_SECONDS))" in home   # (4.4: a trial is armed before the switch, HomeTrial: tests/home_trial_test.py)
+      home.index("deadman.arm(SAFETY_SECONDS)") < home.index("giveUs()") and "if (!trial && !deadman.arm(SAFETY_SECONDS))" in home   # (4.4: a trial is armed before the switch, HomeTrial: tests/home_trial_test.py)
      
       and "SAFETY_SECONDS = 300" in eng.replace(" ", " "))
 st = hook[hook.index("public static void stockTaken"):][:400]

@@ -27,12 +27,18 @@ public final class RoleBootRun {
         check("a settings stand-in is «settings»", RoleBootRule.holderWord("com.android.tv.settings", null, "sa.urtv.home").equals("settings")
               && RoleBootRule.holderWord("com.android.settings", "com.android.settings.FallbackHome", "sa.urtv.home").equals("settings"));
         check("an app the person installed is never named in the log", RoleBootRule.holderWord("com.example.mylauncher", null, "sa.urtv.home").equals("another app"));
-        long min = 60_000L; String me = "sa.urtv.home";
-        check("R-592: a home somebody installed is the person's choice, at once and at a start of the TV", RoleBootRule.persons("com.example.mylauncher", "x.Main", me, false, false, min));
-        check("R-592: the TV's own home, ours seen in this start and the TV long on: the person's choice", RoleBootRule.persons(g, "x.Main", me, true, true, 11 * min));
-        check("R-592: the TV's own home while the TV starts, or ours not seen since: the TV took it", !RoleBootRule.persons(g, "x.Main", me, true, true, 2 * min) && !RoleBootRule.persons(g, "x.Main", me, true, false, 60 * min));
-        check("R-592: ours, the setup wizard, a settings stand-in, nobody: no choice", !RoleBootRule.persons(me, "x.Main", me, false, true, 60 * min) && !RoleBootRule.persons(w, "x.Main", me, true, true, 60 * min)
-              && !RoleBootRule.persons("com.android.settings", "com.android.settings.FallbackHome", me, true, true, 60 * min) && !RoleBootRule.persons(null, null, me, false, true, 60 * min));
+        long min = 60_000L; String me = "sa.urtv.home", front = RoleBootRule.seen(7, true), left = RoleBootRule.seen(7, false);
+        check("R-592: a home somebody installed is the person's choice, whenever it is seen", RoleBootRule.took("com.example.mylauncher", "x.Main", me, false, front, 7, min) == RoleBootRule.PERSON);
+        boolean early = true;
+        for (long up = min; up <= 12 * min; up += min) early &= RoleBootRule.took(g, "x.Main", me, true, left, 7, up) != RoleBootRule.TV;
+        check("R-592: the TV's own home chosen in the TV's settings, one to twelve minutes after the start: never called the TV's doing", early && RoleBootRule.took(g, "x.Main", me, true, left, 7, 2 * min) == RoleBootRule.DOUBT);
+        check("R-592: ours was the home and in front and was never left: the TV took it", RoleBootRule.took(g, "x.Main", me, true, front, 7, 60 * min) == RoleBootRule.TV);
+        check("R-592: ... and the TV went off like that: the first look of its next start, not a late one, not two starts later", RoleBootRule.took(g, "x.Main", me, true, front, 8, 2 * min) == RoleBootRule.TV
+              && RoleBootRule.took(g, "x.Main", me, true, front, 8, 9 * min) == RoleBootRule.DOUBT && RoleBootRule.took(g, "x.Main", me, true, front, 9, min) == RoleBootRule.DOUBT);
+        check("R-592: nothing written down, or a TV that does not number its starts: not known", RoleBootRule.took(g, "x.Main", me, true, "", 7, min) == RoleBootRule.DOUBT && RoleBootRule.took(g, "x.Main", me, true, RoleBootRule.seen(-1, true), -1, min) == RoleBootRule.DOUBT);
+        check("R-592: ours, the chooser, the setup wizard, a settings stand-in, nobody: nobody took it", RoleBootRule.took(me, "x.Main", me, false, left, 7, min) == RoleBootRule.NOBODY && RoleBootRule.took(w, "x.Main", me, true, left, 7, min) == RoleBootRule.NOBODY
+              && RoleBootRule.took("android", "com.android.internal.app.ResolverActivity", me, true, left, 7, min) == RoleBootRule.NOBODY
+              && RoleBootRule.took("com.android.settings", "com.android.settings.FallbackHome", me, true, left, 7, min) == RoleBootRule.NOBODY && RoleBootRule.took(null, null, me, false, left, 7, min) == RoleBootRule.NOBODY);
         System.out.println(failed == 0 ? "ALL PASS" : "FAILED " + failed);
         if (failed != 0) System.exit(1);
     }
