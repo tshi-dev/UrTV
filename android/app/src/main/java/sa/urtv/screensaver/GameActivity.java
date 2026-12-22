@@ -843,7 +843,7 @@ public abstract class GameActivity extends Activity {
             if (i < here) {
                 boolean fresh = seated.add(names.get(i) + i);
                 View m = scene.man(phones.room.person(i), 'n', mid - man / 2, y, man, GameScene.BOB);
-                TextView p = plate(clip(names.get(i), size, pw - 30), size, false);
+                TextView p = plate(names.get(i), size, false, pw);
                 root.addView(p, scene.box(pw, ph, mid - pw / 2, plateY));
                 if (fresh) { scene.pop(m); scene.pop(p); }
                 if (!phones.room.connected(i)) { if (m != null) m.setAlpha(.45f); p.setAlpha(.6f); }
@@ -900,9 +900,14 @@ public abstract class GameActivity extends Activity {
         d.setLayerInset(1, 0, 0, 0, px(foot)); return d;
     }
     private static int shade(int c) { return 0xFF000000 | ((c >> 16 & 255) * 68 / 100) << 16 | ((c >> 8 & 255) * 68 / 100) << 8 | (c & 255) * 68 / 100; }
+    /** a name on one line of `w`: smaller first (down to two thirds), cut with «…» only after that */
+    protected final TextView nameIn(String name, float size, float w, int colour) { float f = size; while (f > size * .66f && measure(name, f) > w) f -= 2; TextView v = centered(clip(name, f, w), f, colour, true); v.setSingleLine(true); return v; }
     /** a player's name under their character; saffron when it is their turn */
     protected final TextView plate(String name, float size, boolean turn) {
-        TextView v = centered(name, size, GameLook.WORD, true); v.setSingleLine(true); v.setBackground(raised(turn ? GameLook.GOLD : GameLook.CARD, 20, 6)); v.setPadding(px(8), 0, px(8), px(6)); return v;
+        return plate(name, size, turn, 10000);
+    }
+    protected final TextView plate(String name, float size, boolean turn, float w) {
+        TextView v = nameIn(name, size, w - 28, GameLook.WORD); v.setBackground(raised(turn ? GameLook.GOLD : GameLook.CARD, 20, 6)); v.setPadding(px(8), 0, px(8), px(6 + size * .18f)); return v;
     }
     /** a button of the new look: saffron when it leads on, else paper; a white ring with a dark gap says it has the focus */
     protected final TextView pill(String label, float size, boolean focused, boolean lead) {
@@ -922,8 +927,8 @@ public abstract class GameActivity extends Activity {
     protected final FrameLayout seatCard(String name, String sub, boolean turn, float w, float hgt) {
         boolean full = scene.on(); int words = turn || full ? GameLook.WORD : GameLook.WHITE; boolean low = hgt < 100; float a = low ? hgt * .42f : Math.min(hgt * .46f, 84), b = low ? 25 : Math.max(26, Math.min(hgt * .24f, 40));
         FrameLayout f = new FrameLayout(this); f.setBackground(full ? raised(turn ? GameLook.GOLD : GameLook.CARD, 20, 6) : round(turn ? GameLook.GOLD : GameLook.FELT_DARK, hgt * .24f));
-        TextView n = centered(clip(name, a, w - 28), a, words, true); n.setSingleLine(true);
-        FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-1, px(low ? hgt - 38 : hgt * .6f), Gravity.TOP); np.topMargin = px(hgt * .02f); f.addView(n, np);
+        TextView n = nameIn(name, a, w - 28, words);
+        float more = hgt * .16f; FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-1, px((low ? hgt - 38 : hgt * .6f) + 2 * more), Gravity.TOP); np.topMargin = px(hgt * .02f - more);   // `more` over and under the line: the dots of a last «ي» f.addView(n, np);
         TextView s = centered(sub, b, words, false); s.setSingleLine(true);
         FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(-1, px(low ? 34 : hgt * .34f), Gravity.BOTTOM); sp.bottomMargin = px(full ? 8 : 4); f.addView(s, sp);
         f.setContentDescription(name + ": " + sub);
@@ -960,7 +965,7 @@ public abstract class GameActivity extends Activity {
             else if (!full) { View c = new View(this); c.setBackground(round(GameLook.SIDES[(phones != null && p < phones.room.count() ? phones.room.color(p) : p) % GameLook.SIDES.length], 12)); fp.width = px(h * .5f); fp.setMarginStart(px(96)); row.addView(c, fp); }
             TextView nm = text(clip(names[p], size, w - 560), size, words, true); nm.setSingleLine(true); nm.setGravity(Gravity.CENTER_VERTICAL);
             FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(px(w - 540), -1, Gravity.START); np.setMarginStart(px(100 + h * 1.2f)); row.addView(nm, np);
-            if (withLast && s.last[p] > 0) { TextView d = centered("+" + num(s.last[p]), size * .8f, first ? GameLook.WORD : GameLook.LAMP, true); d.setTextDirection(View.TEXT_DIRECTION_LTR); FrameLayout.LayoutParams dp = new FrameLayout.LayoutParams(px(150), -1, Gravity.END); dp.setMarginEnd(px(190)); row.addView(d, dp); }
+            if (withLast && s.last[p] > 0) { TextView d = centered("+" + num(s.last[p]), size * .8f, first ? GameLook.WORD : GameLook.LAMP, false); d.setTextDirection(View.TEXT_DIRECTION_LTR); FrameLayout.LayoutParams dp = new FrameLayout.LayoutParams(px(150), -1, Gravity.END); dp.setMarginEnd(px(190)); row.addView(d, dp); }
             TextView sc = centered(num(s.points[p]), size * 1.1f, words, true); sc.setTextDirection(View.TEXT_DIRECTION_LTR); FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(px(170), -1, Gravity.END); cp.setMarginEnd(px(20)); row.addView(sc, cp);
             row.setContentDescription(num(rank) + ", " + names[p] + ": " + num(s.points[p]));
             root.addView(row, at(w, h, 96, y));
@@ -968,9 +973,36 @@ public abstract class GameActivity extends Activity {
         if (full) {   // the winner, large; with nobody ahead everyone's place stays the list
             int show = best >= 0 ? best : order[0]; float mw = 500;
             scene.man(who[show], best >= 0 ? GamePeople.WON : GamePeople.THINK, 120, 250, mw, best >= 0 ? GameScene.ACT : GameScene.BOB);
-            root.addView(plate(clip(names[show], 60, 420), 60, best >= 0), scene.box(460, 100, 140, 800));
+            root.addView(plate(names[show], 60, best >= 0, 460), scene.box(460, 100, 140, 800));
         }
         if (end) { String[] l = endLabels(); float bw = full ? 366 : 560; for (int i = 0; i < l.length; i++) root.addView(pill(l[i], fitLine(l[i], 42, bw - 60), btn == i, i == 0), at(bw, 108, 96 + i * (bw + 16), 838)); }
         if (end && confetti && !s.nobody()) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    /** a bar that empties with the time, red in its last five seconds with the tick sound */
+    protected final class TimeBar {
+        private final View fill; private final long total; private int shown = -1; private boolean red;
+        TimeBar(float w, float h, FrameLayout.LayoutParams where, int ground, long totalMs) {
+            total = totalMs; FrameLayout f = new FrameLayout(GameActivity.this); f.setBackground(round(ground, h / 2)); f.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            fill = new View(GameActivity.this); fill.setBackground(round(GameLook.GOLD, h / 2)); f.addView(fill, new FrameLayout.LayoutParams(px(w), px(h), Gravity.TOP | (rtl ? Gravity.RIGHT : Gravity.LEFT))); root.addView(f, where);
+        }
+        void set(long leftMs) {
+            FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) fill.getLayoutParams(); int full = ((View) fill.getParent()).getLayoutParams().width, w = Math.round(full * Math.min(1f, leftMs / (float) total));
+            if (w != p.width) { p.width = w; fill.setLayoutParams(p); }
+            int s = (int) ((leftMs + 999) / 1000); if (s == shown) return; shown = s;
+            if (red != (s <= 5)) { red = s <= 5; fill.setBackground(round(red ? L.pink : GameLook.GOLD, p.height / scale / 2)); }
+            if (s > 0 && s <= 5) play(QuizSound.TICK);
+        }
+    }
+    /**
+     * One moment told large: a small line, the big words and a line under them, with one character standing beside them (`who` -1: nobody, the words take the whole width). The simple look has
+     * the words alone. Returns the height where the words end.
+     */
+    protected final void moment(String small, String big, String sub, int who, char look, String name) {
+        boolean man = scene.on() && who >= 0; float w = man ? 1080 : 1728;
+        if (man) { scene.man(who, look, 150, 210, 560, look == GamePeople.WON ? GameScene.ACT : GameScene.BOB); if (name != null) root.addView(plate(name, 64, true, 540), scene.box(540, 110, 160, 806)); }
+        if (small != null) root.addView(text(small, fitLine(small, 60, w), GameLook.LAMP, true), at(w, 92, 96, 190));
+        TextView b = text(big, fitSize(big, 150, w, 380, 2), GameLook.WHITE, true); b.setMaxLines(2); b.setGravity(Gravity.CENTER_VERTICAL); root.addView(b, at(w, 460, 96, 250));   // 40 px over and under the lines: the dots of a last «ي» hang below them
+        if (sub != null) { TextView s = text(sub, fitSize(sub, 56, w, 150, 2), GameLook.WHITE, false); s.setMaxLines(2); root.addView(s, at(w, 150, 96, 690)); }
     }
 }

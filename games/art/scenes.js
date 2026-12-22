@@ -98,6 +98,7 @@ export const places = {
   domino: '<rect width="1920" height="1080" fill="url(#wall)"/>' + stars(0, 76, 1920, 420, 160, .1) + sadu(0, 0, 1920, 76) + lamp(90, 120, 84) + lamp(918, 120, 84) + lamp(1746, 120, 84),
   room: '<rect width="1920" height="1080" fill="url(#wall)"/>' + stars(0, 76, 1920, 1004, 160, .1) + sadu(0, 0, 1920, 76) + lamp(60, 120, 84) + lamp(520, 90, 84),
   table: table(410, 700) + dallah(120, 780, 170) + cup(320, 900, 88) + cup(440, 930, 80) + dates(1560, 900, 250),
+  hall: '<rect width="1920" height="1080" fill="url(#room)"/>' + stars(0, 76, 1920, 1004, 150, .12) + sadu(0, 0, 1920, 76),
   low: table(196, 1000),
   majlis: '<rect width="1920" height="1080" fill="url(#room)"/>' + stars(0, 76, 1920, 664, 150, .12) + arch(300) + arch(1360) + sadu(0, 0, 1920, 76) + lamp(918, 110, 84) + [0, 1, 2, 3, 4, 5].map(i => cush(i * 326 - 10, 560, 316, 190, CUSH[1 + i % 2])).join(''),
   floor: '<rect y="740" width="1920" height="340" fill="#6E211B"/>' + sadu(0, 740, 1920, 64),
