@@ -40,7 +40,7 @@ SECRET_PHONE = {
     "link": ("LinkActivity.java", ["phones.room.card(s, GamePhoneRoom.KEY, names[team - 1], game.keyString()"]),
     "night": ("NightActivity.java", ["phones.room.card(i, GamePhoneRoom.SECRET, names[i], text, note, null, null, -1);", "phones.room.card(p, GamePhoneRoom.SECRET, names[p], w ?"]),
     "draw": ("DrawActivity.java", ["if (i == d) phones.room.card(i, GamePhoneRoom.DRAW, S.t(\"ارسم\"), w.text(en)"]),
-    "author": ("AuthorActivity.java", ['S.t("اكتب إجابة قصيرة، ولا أحد يعرف أنها لك")']),
+    "author": ("AuthorActivity.java", ['S.t("اكتب إجابة قصيرة، ولا أحد يعرف أنها لك")', 'S.t("الإجابة لك؟ اختر أي اسم، وما ينحسب")']),
 }
 SECRET_REMOTE = {
     "odd-one": ("OddOneActivity.java", ['handOver(names[p], w == null ? S.t("أنت برا السالفة") : w.text(en)']),

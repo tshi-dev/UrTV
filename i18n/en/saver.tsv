@@ -1496,12 +1496,6 @@
 الريموت يمشي بين اللاعبين: «أظهر أحجاري» ثم ◀ ▶ لاختيار حجر و«اختيار» لوضعه.	The remote goes round: show your tiles, then ◀ ▶ picks a tile and OK places it.
 إذا صلح الحجر على الطرفين اختر الطرف بـ◀ ▶.	If it fits both ends, pick the end with ◀ ▶.
 بلا حجر مناسب: «سحب» من المخزون حتى يصلح حجر، ثم «تمرير» إذا انتهى المخزون.	No tile fits: draw until one does, then pass when the boneyard is empty.
-اكتب إجابة مضحكة، ثم خمّن من كتب كل إجابة.	Write an answer, then guess who wrote each one.
-من يخمّن صحيحًا: نقطة له. كل تخمين خاطئ: نقطة لكاتب الإجابة.	A right guess: 1 to the voter. Every wrong guess: 1 to the writer.
-بعد 6 أو 8 أو 10 أسئلة يفوز الأعلى.	After 6, 8 or 10 questions the highest wins.
-من 3 إلى 10 جوالات. يظهر سؤال على التلفزيون.	3 to 10 phones; a question shows on the TV.
-كل لاعب يكتب إجابة قصيرة (30 حرفًا) في جواله، ولا أحد يعرف لمن هي.	Each types a short answer (30 characters); nobody knows whose.
-تظهر الإجابات واحدة واحدة بلا أسماء، ويصوّت الجميع على كاتبها، إلا كاتبها نفسه.	Answers come up one at a time without names; everyone but the writer votes who wrote it.
 اعرف الكلمة اللي يدل عليها سطر الإيموجي قبل الباقين.	Work out the word a line of emoji stands for, before the others.
 يلمّح قائدكم بكلمة واحدة تربط كلمات فريقكم على اللوحة، فتكشفونها قبل الفريق الآخر.	Your captain gives a one-word clue that links your team's words; uncover them before the other team.
 أول فريق يكشف كل كلماته يفوز، ويُظهر التلفزيون المفتاح في النهاية.	The first team to uncover all its words wins; the TV shows the key at the end.
@@ -1960,3 +1954,16 @@ tvOS	tvOS
 «اختيار» = صح والكلمة اللي بعدها. ◀ = تخطّي.	OK = right and the next word. ◀ = skip.
 ضع الجوال على جبينك واضغط «جاهز»	Hold the phone to your forehead and press “Ready”
 ثبّتوا الجوال على الجبين	Hold the phone to the forehead
+الإجابة لك؟ اختر أي اسم، وما ينحسب	Is it yours? Pick any name, it does not count
+خمّنوا من كتبها في جوالاتكم	Guess who wrote it on your phones
+كتبها: %s	Written by: %s
+ما أحد عرف. النقاط للكاتب: %s	Nobody knew. Points for the writer: %s
+عرفها: %s	Known by: %s
+اكتب إجابة مضحكة، وخمّن مين كتب كل إجابة.	Write a funny answer, and guess who wrote each one.
+تخمين صح: نقطة لك. تخمين غلط: نقطة للكاتب.	A right guess: a point for you. A wrong guess: a point for the writer.
+بعد آخر سؤال يفوز الأعلى نقاطًا.	After the last question the highest score wins.
+من 3 إلى 10 لاعبين، كل واحد بجواله. هاللعبة بالجوالات بس، لأن كل واحد يكتب بالسر.	3 to 10 players, each with a phone. This game is phones only, because everyone writes in secret.
+التلفزيون يعرض سؤال، وكل واحد يكتب إجابة قصيرة.	The TV shows a question, and everyone writes a short answer.
+تطلع الإجابات وحدة وحدة بدون أسماء، وتخمّنون الكاتب.	The answers come up one by one with no names, and you guess the writer.
+إذا كانت إجابتك، اختر أي اسم. ما ينحسب، وما أحد يدري.	If it is your own answer, pick any name. It does not count, and nobody knows.
+الإجابة الجاية	The next answer

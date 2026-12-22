@@ -41,8 +41,8 @@ check("forehead: the word is only ever on the phone (a tilt card), never drawn o
 check("the phone page: a tilt card with tilt down = right, up = skip, the two buttons too, permission asked on a tap (iOS); the room answers a tilt card as an action card",
       "c.kind === 'tilt'" in page and "z <= -7" in page and "z >= 7" in page and "requestPermission" in page and "case ACT: case TILT:" in room)
 au = src("AuthorActivity.java")
-check("author: the prompts come from the bundled bank (GameBundles), nothing repeats on this TV; the answers are typed on the phones (a text card), the votes are a pick card that never offers your own name, and the writer's phone is told not to vote",
-      'GameBundles.load(this, "author")' in au and "GamePrefs.remember(this, id(), r)" in au and "GamePhoneRoom.TEXT" in au and "GamePhoneRoom.PICK" in au and "if (j != i) acts[k++] = j;" in au and 'S.t("هذي إجابتك، لا تصوّت")' in au)
+check("author: the prompts come from the bundled bank (GameBundles), nothing repeats on this TV; the answers are typed on the phones (a text card); the vote is the same pick card on every phone, the writer's too, and never offers your own name",
+      'GameBundles.load(this, "author")' in au and "GamePrefs.remember(this, id(), r)" in au and "GamePhoneRoom.TEXT" in au and "GamePhoneRoom.PICK" in au and "if (j != i) acts[k++] = j;" in au and "shownWriter" not in au and 'S.t("الإجابة لك؟ اختر أي اسم، وما ينحسب")' in au)
 check("the bundled banks are bundles, not plain text: assets/games/author.gb has no readable Arabic and no JSON",
       all(("سمك".encode() not in (ROOT / "assets/games" / f).read_bytes()) and (ROOT / "assets/games" / f).read_bytes()[:3] == b"GB1" for f in ("author.gb",)))
 cl = src("ClosestActivity.java")

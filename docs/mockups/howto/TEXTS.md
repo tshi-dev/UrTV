@@ -105,14 +105,15 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النقاط** نقطة لكل كلمة صح. التخطّي ما يخصم شيء. / A point for each right word. Skipping costs nothing.
 **النهاية** بعد آخر دور يفوز الأعلى. و«كلكم سوا»: التلفزيون يحفظ أفضل نتيجة لكم. / After the last turn the highest score wins. “All together”: the TV keeps your best result.
 
-## 10. من كاتبها؟ (Who Wrote It?): phones only
-**الهدف** اكتب إجابة مضحكة، ثم خمّن من كتب كل إجابة. / Write an answer, then guess who wrote each one.
+## 10. من كاتبها؟ (Who Wrote It?)
+**الهدف** اكتب إجابة مضحكة، وخمّن مين كتب كل إجابة. / Write a funny answer, and guess who wrote each one.
 **كيف تلعب**
-1. من 3 إلى 10 جوالات. يظهر سؤال على التلفزيون. / 3 to 10 phones; a question shows on the TV.
-2. كل لاعب يكتب إجابة قصيرة (30 حرفًا) في جواله، ولا أحد يعرف لمن هي. / Each types a short answer (30 characters); nobody knows whose.
-3. تظهر الإجابات واحدة واحدة بلا أسماء، ويصوّت الجميع على كاتبها، إلا كاتبها نفسه. / Answers come up one at a time without names; everyone but the writer votes who wrote it.
-**النقاط** من يخمّن صحيحًا: نقطة له. كل تخمين خاطئ: نقطة لكاتب الإجابة. / A right guess: 1 to the voter. Every wrong guess: 1 to the writer.
-**النهاية** بعد 6 أو 8 أو 10 أسئلة يفوز الأعلى. / After 6, 8 or 10 questions the highest wins.
+1. من 3 إلى 10 لاعبين، كل واحد بجواله. هاللعبة بالجوالات بس، لأن كل واحد يكتب بالسر. / 3 to 10 players, each with a phone. This game is phones only, because everyone writes in secret.
+2. التلفزيون يعرض سؤال، وكل واحد يكتب إجابة قصيرة. / The TV shows a question, and everyone writes a short answer.
+3. تطلع الإجابات وحدة وحدة بدون أسماء، وتخمّنون الكاتب. / The answers come up one by one with no names, and you guess the writer.
+4. إذا كانت إجابتك، اختر أي اسم. ما ينحسب، وما أحد يدري. / If it is your own answer, pick any name. It does not count, and nobody knows.
+**النقاط** تخمين صح: نقطة لك. تخمين غلط: نقطة للكاتب. / A right guess: a point for you. A wrong guess: a point for the writer.
+**النهاية** بعد آخر سؤال يفوز الأعلى نقاطًا. / After the last question the highest score wins.
 
 ## 11. أقرب رقم (Closest Number)
 **الهدف** سؤال جوابه رقم: جيبوا أقرب رقم له. / The answer is a number: get the nearest one to it.

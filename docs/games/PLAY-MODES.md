@@ -20,7 +20,7 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | `word5` | خمّن الكلمة | نعم | نعم | لا | the letter board on the TV, together or alone (the fewest tries are kept as your best) | one board for everyone: every phone writes in the same line; the switch keeps the board | — (the TV picks the word and nobody sees it) |
 | `domino` | دومينو | نعم | نعم | نعم | the hand-over: «الباقين: غطّوا عيونكم», then «أظهر أحجاري» | each hand is on its own phone, all the time; the TV shows the table and how many tiles each one holds | — |
 | `forehead` | على جبيني | نعم | نعم | نعم | 2 to 4 teams, or everyone together: a mode of «بدون كلام»: the guesser turns their back, the word is on the TV for the describers | one phone is enough: the word is on the guesser's phone, on their forehead; the TV says «الكلمة على الجوال فقط» | — |
-| `author` | من كاتبها؟ | لا | نعم | نعم | — | each phone writes alone; the answers are shown without names | No remote: writing in secret needs a screen for each player. |
+| `author` | من كاتبها؟ | لا | نعم | نعم | — | 3 to 10 phones, each writes alone; the answers are shown without names, and every phone votes on the same card | No remote: everyone writes in secret at the same time, which needs a screen for each of them. |
 | `closest` | أقرب رقم | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the question belongs to one side, which picks the nearest of four numbers | 1 to 10 phones, each types its number; one phone alone plays for its own best | — |
 | `liar` | واحد يكذب | نعم | نعم | نعم | 3 to 10 people: the remote goes round to the three tellers (hand-over), everyone points on three and the host marks it | 3 to 10 phones: the secret on each teller's own phone, a vote on every phone; the switch keeps the points and the round | — |
 | `emoji` | اقرأ الإيموجي | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the puzzle belongs to one side | 1 to 10 phones, four answers on each; one phone alone plays for its own best | — |
@@ -43,6 +43,7 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | «سباق الحساب»، «ألغاز المنطق»، «اقرأ الإيموجي»، «كمّل الآية»، «أقرب رقم» | 1 | three people in turns on the remote, or three phones |
 | «بدون كلام»، «على جبيني» | 2 | «كلكم سوا»: one acts (or guesses), the others guess (or describe) against the clock, in turns; the TV keeps their best result |
 | «واحد يكذب» | 3 | all three tell, and all three vote |
+| «من كاتبها؟» | 3 | three phones: two guess, the third wrote it |
 
 The engine games (ids `e:…`, turned on by the release file) are played with phones only. They have no remote way, so their room has no «نلعب بالريموت».
 

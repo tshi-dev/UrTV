@@ -62,14 +62,14 @@ public final class NewGamesTest {
         check("author: all four answered", g.allSubmitted() && g.submitted() == 4);
         g.endWrite();
         int w = g.shownWriter();
-        check("author: the answers are shown without a writer; the writer is not known before the reveal; the writer cannot vote, nobody votes for themselves, a vote is once",
-            g.phase == AuthorGame.Phase.VOTE && g.writer() == -1 && !g.vote(w, (w + 1) % 4) && !g.vote((w + 1) % 4, (w + 1) % 4) && g.vote((w + 1) % 4, w) && !g.vote((w + 1) % 4, (w + 2) % 4));
+        check("author: the answers are shown without a writer; the writer is not known before the reveal; nobody votes for themselves, a vote is once",
+            g.phase == AuthorGame.Phase.VOTE && g.writer() == -1 && !g.vote(w, w) && !g.vote((w + 1) % 4, (w + 1) % 4) && g.vote((w + 1) % 4, w) && !g.vote((w + 1) % 4, (w + 2) % 4));
         int a1 = (w + 2) % 4, a2 = (w + 3) % 4;
         g.vote(a1, a2);   // a wrong guess: the writer scores
         check("author: not all voted yet", !g.allVoted() && g.votes() == 2); g.vote(a2, w);
-        check("author: all voted (every player but the writer)", g.allVoted());
+        check("author: the writer votes too, so no phone says whose answer it is", !g.allVoted() && g.vote(w, a1) && g.allVoted());
         g.reveal();
-        check("author: a right guess scores 1 for the voter, each wrong guess 1 for the writer", g.phase == AuthorGame.Phase.REVEAL && g.writer() == w && g.score[(w + 1) % 4] == 1 && g.score[a2] == 1 && g.score[w] == 1 && g.score[a1] == 0);
+        check("author: a right guess scores 1 for the voter, each wrong guess 1 for the writer, whose own vote counts for nothing", g.phase == AuthorGame.Phase.REVEAL && g.writer() == w && g.score[(w + 1) % 4] == 1 && g.score[a2] == 1 && g.score[w] == 1 && g.score[a1] == 0);
         int shownBefore = g.shown; g.next();
         check("author: the next answer is shown, votes and the gains start again", g.phase == AuthorGame.Phase.VOTE && g.shown == shownBefore + 1 && g.votes() == 0);
         for (int i = 0; i < 6; i++) { if (g.phase == AuthorGame.Phase.VOTE) g.reveal(); if (g.phase == AuthorGame.Phase.REVEAL) g.next(); if (g.phase == AuthorGame.Phase.WRITE) { g.submit(0, "x"); g.endWrite(); } }
