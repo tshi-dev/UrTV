@@ -40,6 +40,7 @@ import java.util.Map;
  *   am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.HOME_KEY --es mode on|off|status   4.4 R3 (on by default on a Google TV): the add-on catches
  *      the remote's Home key itself and opens our home (docs/HOMEDOCTOR.md); answers "home-key: on|off"
  *   am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.BACK_SAVER --es mode on|off|status   «الرجوع يفتح شاشة التوقف» (off by default)
+ *   am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.KEY_TEACH --es op list|learn|forget [--es key CODE:SCAN] [--es app PKG|@settings|@center|@inputs|@home|@none]   4.4 «علّم زر»
  *   am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.KEY_APP [--es key youtube|netflix|prime --es app PKG|default]   «أزرار الريموت»:
  *      the app a remote key opens (on our home and, with the typing service on, over other apps); answers "key-apps: youtube=…, netflix=…, prime=…"
  *   am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.SLEEP_TV [--ei minutes 30 | 0 = cancel]   «مؤقت النوم» for the whole TV
@@ -55,6 +56,9 @@ import java.util.Map;
  * (DockActivity) instead.
  */
 public class DockReceiver extends BroadcastReceiver {
+    /** KeyFilterRule: said beside the switch, which changes nothing there */
+    private static final String NOT_LISTED = " (not used on this TV: the add-on never listens to its remote for this, docs/TVS.md)";
+
     @Override
     public void onReceive(Context c, Intent i) {
         String action = String.valueOf(i.getAction());
@@ -150,6 +154,35 @@ public class DockReceiver extends BroadcastReceiver {
                 setResultData(b.toString());
                 return;
             }
+            case "sa.urtv.home.KEY_TEACH": {   // 4.4 «علّم زر»: --es op list | learn [--es key CODE:SCAN --es app PKG|@settings|@center|@inputs|@home|@none] | forget --es key CODE:SCAN|all
+                String op = String.valueOf(i.getStringExtra("op")), k = i.getStringExtra("key"), a = i.getStringExtra("app");
+                int[] id = TaughtKeys.ids(k);
+                java.util.List<TaughtKeys.Key> keys = Dock.taught(c);
+                if (op.equals("learn") && k == null) {   // the TV's own screen; only over our home (Android lets no app in the background open one)
+                    setResultData(MainActivity.openTeach() ? "taught-keys: the TV waits 10 seconds: press the button on the remote, then choose on the TV what it opens"
+                        : "error: UrTV's home is not in front, or kids mode is on (press Home on the TV, then again)");
+                    return;
+                }
+                if (op.equals("learn")) {
+                    if (id == null) { setResultData("error: the button is CODE:SCAN, two numbers (adb logcat -s UrTVKeys prints them at a press)"); return; }
+                    if (TaughtKeys.refusal(id[0], id[1], false, RemoteButtons.homeKey(id[0], android.os.Build.MANUFACTURER, android.os.Build.BRAND)) != TaughtKeys.OK) { setResultData("error: this button is never taught (Home, Back, OK, arrows, volume, mute, power, digits, menu, voice)"); return; }
+                    if (KeyButton.known(id[0], id[1])) { setResultData("error: this remote's table has this button already (optimize/dock.sh key)"); return; }
+                    if (!TaughtKeys.validTarget(a)) { setResultData("error: it opens a package name, @settings, @center, @inputs, @home or @none"); return; }
+                    if (TaughtKeys.isApp(a) && !Dock.installed(c, a)) { setResultData("error: " + a + " is not installed"); return; }
+                    keys = TaughtKeys.with(keys, id[0], id[1], a);
+                    if (keys == null) { setResultData("error: " + TaughtKeys.MAX + " buttons are taught already, the most there can be (optimize/dock.sh key forget CODE:SCAN)"); return; }
+                    Dock.setTaught(c, keys);
+                } else if (op.equals("forget")) {
+                    if (!"all".equals(k) && (id == null || TaughtKeys.find(keys, id[0], id[1]) == null)) { setResultData("error: no such taught button (optimize/dock.sh key list)"); return; }
+                    keys = "all".equals(k) ? new java.util.ArrayList<>() : TaughtKeys.without(keys, id[0], id[1]);
+                    Dock.setTaught(c, keys);
+                } else if (!op.equals("list")) { setResultData("error: --es op is list, learn or forget"); return; }
+                StringBuilder b = new StringBuilder("taught-keys:");
+                if (keys.isEmpty()) b.append(" none");
+                for (TaughtKeys.Key x : keys) b.append(' ').append(x.id()).append('=').append(x.target).append(x == keys.get(keys.size() - 1) ? "" : ",");
+                setResultData(b.toString());
+                return;
+            }
             case "sa.urtv.home.HOME_WANTED": {   // 4.4 the Home doctor (optimize/homedoctor.py, angles D and F): --es mode on|off|status, the person's chosen home is ours
                 String m = String.valueOf(i.getStringExtra("mode"));
                 if (!m.equals("on") && !m.equals("off") && !m.equals("status")) { setResultData("error: add --es mode on|off|status"); return; }
@@ -160,7 +193,7 @@ public class DockReceiver extends BroadcastReceiver {
                 String m = String.valueOf(i.getStringExtra("mode"));
                 if (!m.equals("on") && !m.equals("off") && !m.equals("status")) { setResultData("error: add --es mode on|off|status"); return; }
                 Boolean on = Extras.homeKey(c, m.equals("status") ? null : m);
-                setResultData(on == null ? "home-key: the add-on did not answer (install it and turn it on: optimize/dock.sh extras-setup)" : "home-key: " + (on ? "on" : "off"));
+                setResultData(on == null ? "home-key: the add-on did not answer (install it and turn it on: optimize/dock.sh extras-setup)" : "home-key: " + (on ? "on" : "off") + (KeyButton.homeCatchSafe() ? "" : NOT_LISTED));
                 return;
             }
             case "sa.urtv.home.BOOT_HOME": {   // 4.4 (R-410): «ابدأ بالرئيسية بعد التشغيل»: on | off | status (on by default on Changhong and Skyworth)
@@ -181,7 +214,7 @@ public class DockReceiver extends BroadcastReceiver {
                 String m = String.valueOf(i.getStringExtra("mode"));
                 if (!m.equals("on") && !m.equals("off") && !m.equals("status")) { setResultData("error: add --es mode on|off|status"); return; }
                 Boolean on = Extras.keyFilter(c, m.equals("status") ? null : m);
-                setResultData(on == null ? "key-filter: the add-on did not answer (an older add-on, or not installed: optimize/install.sh addon)" : "key-filter: " + (on ? "on" : "off"));
+                setResultData(on == null ? "key-filter: the add-on did not answer (an older add-on, or not installed: optimize/install.sh addon)" : "key-filter: " + (on ? "on" : "off") + (KeyButton.mayFilter() ? "" : NOT_LISTED));
                 return;
             }
             case "sa.urtv.home.BACK_SAVER": {   // «الرجوع يفتح شاشة التوقف»: on | off | status; read at each Back, nothing to redraw

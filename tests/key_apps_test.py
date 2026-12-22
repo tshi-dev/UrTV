@@ -37,9 +37,9 @@ check("the add-on (over other apps) asks for keys only while a button was given 
 check("over other apps: kids mode's hidden app stays closed, the PIN or a home that does not answer opens our home (which asks the PIN, then opens the app, only a chosen one)",
       'r.getBoolean(ExtrasWords.HIDDEN, true)) { log("key app=hidden"); return; }' in ts and "if (r == null || r.getBoolean(ExtrasWords.NEEDS_PIN, true))" in ts
       and "putExtra(ExtrasWords.EXTRA_KEY_APP, pkg)" in ts and "ParentalPolicy.targets(ParentalPolicy.REMOTE_APP, pkg)" in bridge
-      and "!Dock.keyApps(this).containsValue(pkg) || !ParentalPolicy.visible(Parental.state(this), pkg)" in main)
+      and "!keyAppKnown(pkg) || !ParentalPolicy.visible(Parental.state(this), pkg)" in main and "if (Dock.keyApps(this).containsValue(pkg) || ParentalPolicy.lockedApps" in main)   # 4.4 (PinWatch): also an app a button opens by itself, a taught one, or a locked one
 check("the home tells the add-on when the choices change, and the add-on asks when it starts (kept for a restart)",
-      "tellExtras(c);" in dock and "Extras.keyApps(app, line)" in dock and "case ExtrasWords.KEY_APPS:" in bridge
+      "tellExtras(c);" in dock and "Extras.keyApps(app)" in dock and "case ExtrasWords.KEY_APPS:" in bridge
       and "askHome(this, ExtrasWords.KEY_APPS, null, null)" in ts and "case ExtrasWords.KEY_APPS:" in (EX / "src/main/java/sa/urtv/home/ExtrasCallProvider.java").read_text(encoding="utf-8")
       and all(f in (EX / "build.gradle").read_text(encoding="utf-8") for f in ("'KeyApps.java'", "'RemoteButtons.java'", "'KeyButton.java'")))
 check("no new permission for the home (Play Protect): the add-on only sees launchable apps (queries), the screensaver only the add-on's package",

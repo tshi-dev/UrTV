@@ -50,8 +50,61 @@ final class Dock {
     /** the add-on (over other apps) takes the choices now, off the caller's thread */
     static void tellExtras(Context c) {
         final Context app = c.getApplicationContext();
-        final String line = keyAppsLine(app);
-        new Thread(() -> Extras.keyApps(app, line), "key-apps").start();
+        TELL.execute(() -> Extras.keyApps(app));   // one after the other, each reading what is kept when its turn comes: the last one sent is the newest
+    }
+
+    private static final java.util.concurrent.ExecutorService TELL = java.util.concurrent.Executors.newSingleThreadExecutor(r -> new Thread(r, "key-apps"));
+
+    /** what the add-on is told, read in one go with its time (ExtrasWords.READ_AT): the choices' line, and beside it the taught buttons and the locks */
+    static String keySnapshot(Context c, android.os.Bundle out) {
+        synchronized (TELL) {
+            out.putLong(ExtrasWords.READ_AT, android.os.SystemClock.elapsedRealtimeNanos());
+            keyExtras(c, out);
+            return keyAppsLine(c);
+        }
+    }
+
+    /** 4.4 «علّم زر»: the buttons the person taught (TaughtKeys: numbers and targets only) and, for our screens alone, their names */
+    static List<TaughtKeys.Key> taught(Context c) { return TaughtKeys.parse(prefs(c).getString("taught_keys", "")); }
+
+    static void setTaught(Context c, List<TaughtKeys.Key> keys) {
+        String names = TaughtKeys.namesLine(TaughtKeys.names(prefs(c).getString("taught_names", ""), keys));
+        prefs(c).edit().putString("taught_keys", TaughtKeys.line(keys)).putString("taught_names", names).commit();
+        tellExtras(c);
+    }
+
+    static String taughtName(Context c, TaughtKeys.Key k) {
+        String n = TaughtKeys.names(prefs(c).getString("taught_names", ""), taught(c)).get(k.id());
+        return n == null ? "" : n.matches("#[0-9]+") ? S.t("زر %s", Digits.of(n.substring(1))) : n;
+    }
+
+    /** an empty name: «زر ١» again */
+    static void renameTaught(Context c, TaughtKeys.Key k, String name) {
+        java.util.Map<String, String> m = TaughtKeys.names(prefs(c).getString("taught_names", ""), taught(c));
+        if (TaughtKeys.cleanName(name).isEmpty()) m.remove(k.id()); else m.put(k.id(), TaughtKeys.cleanName(name));
+        prefs(c).edit().putString("taught_names", TaughtKeys.namesLine(m)).commit();
+    }
+
+    /** what a taught button opens, in words */
+    static String taughtWhat(Context c, String target) {
+        switch (target) {
+            case TaughtKeys.SETTINGS: return S.t("إعدادات التلفزيون");
+            case TaughtKeys.CENTER: return S.tv(ControlText.NAME);
+            case TaughtKeys.INPUTS: return S.t("المصادر");
+            case TaughtKeys.HOME: return S.t("شاشة UrTV الرئيسية");
+            case TaughtKeys.NONE: return S.t("ولا شيء");
+            default:
+                try { return String.valueOf(c.getPackageManager().getApplicationLabel(c.getPackageManager().getApplicationInfo(target, 0))); }
+                catch (PackageManager.NameNotFoundException e) { return target; }
+        }
+    }
+
+    /** what the add-on keeps beside {@link #keyAppsLine}: the taught buttons, and the apps the family PIN locks (PinWatch; none without a PIN) */
+    static void keyExtras(Context c, android.os.Bundle out) {
+        List<TaughtKeys.Key> keys = taught(c);   // read, never the raw line: a button that is refused now is left out
+        out.putString(ExtrasWords.TAUGHT, TaughtKeys.line(TaughtKeys.forOlder(keys)));
+        out.putString(ExtrasWords.TAUGHT_ALL, TaughtKeys.line(keys));
+        out.putString(ExtrasWords.LOCKS, String.join(",", ParentalPolicy.lockedApps(Parental.state(c))));
     }
 
     /** the package is on this TV and enabled */

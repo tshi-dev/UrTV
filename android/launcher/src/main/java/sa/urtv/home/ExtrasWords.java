@@ -30,6 +30,27 @@ public final class ExtrasWords {
     /** «أزرار الريموت»: both ways. The home tells the add-on the owner's choices when they change ("youtube=PKG,netflix=,…", KeyApps.line); the add-on asks the home for them when it starts */
     public static final String KEY_APPS = "key_apps";
     /**
+     * 4.4 «علّم زر» and the PIN over any way in, beside KEY_APPS' line and never in it (an app that does not know them reads the line as before): TAUGHT, the buttons
+     * the person taught (TaughtKeys.line), and LOCKS, the apps the family PIN locks ("" with no PIN: PinWatch is off). In the extras of the home's KEY_APPS call, and
+     * in the home's answer to the add-on's.
+     */
+    public static final String TAUGHT = "taught", LOCKS = "locks";
+    /** the taught buttons whole; TAUGHT then holds what an older add-on may have (TaughtKeys.forOlder), and an add-on that knows this one reads it first */
+    public static final String TAUGHT_ALL = "taught_all";
+    /** beside them, both ways: when the home read them (elapsedRealtimeNanos, 0 from an older home). The add-on keeps the newest only (TaughtKeys.Newest) */
+    public static final String READ_AT = "read_at";
+    /** the add-on saw the screen go off, or a locked app installed again: what the PIN opened is closed (Parental.SESSION) */
+    public static final String SESSION_END = "session_end";
+    /**
+     * TEACH (arg "on" or "off"): the add-on listens for the next press for a few seconds; RESULT TEACH_ON, or TEACH_NOT (never a key filter on this TV, or the person's
+     * switch is off). It hands the button to the home with TAUGHT_KEY (CODE, SCAN). STATUS answers KEYS_OVER: a taught button works over other apps on this TV.
+     */
+    public static final String TEACH = "teach", TEACH_ON = "on", TEACH_NOT = "not", TAUGHT_KEY = "taught_key", KEYS_OVER = "keys_over";
+    /** a taught button pressed while our home is in front (CODE, SCAN): RESULT true when the home took it */
+    public static final String TAUGHT_PRESS = "taught_press";
+    /** the add-on opens the home with this extra (TaughtKeys' «@» targets) for a taught button that opens one of our screens */
+    public static final String EXTRA_KEY_TARGET = "sa.urtv.home.KEY_TARGET";
+    /**
      * 4.4 beta 2 (the owner's Google TV: Google TV's home stays on, and Android's HOME resolver names it the default even while our home holds the HOME
      * role): the add-on asks the home whether it holds the role; RESULT is ROLE_OURS, ROLE_NOT or ROLE_UNKNOWN (no role before Android 10, or no answer)
      */

@@ -37,6 +37,11 @@
 #                                          gets them all; the Home catch, the Settings key outside the home and the remote buttons over apps stop; on is the default)
 #   optimize/dock.sh key                   «أزرار الريموت»: this remote's app buttons (YouTube, Netflix…: the ones its brand has) and the app each opens
 #   optimize/dock.sh key BUTTON PKG        give one of this remote's buttons (the ids `key` lists: youtube, netflix…) another app; `default` = as before. Over other apps with «إضافات تلفزيونك» (extras-setup)
+#   optimize/dock.sh key list              4.4 «علّم زر»: the buttons the person taught, CODE:SCAN=what each opens
+#   optimize/dock.sh key learn             the TV waits 10 seconds for a press («اضغط الزر»), then the person chooses on the TV what it opens
+#   optimize/dock.sh key learn CODE:SCAN TARGET   the same from here: a package, @settings (the TV's), @center, @inputs, @home or @none. At most 12; never Home, Back, OK,
+#                                          the arrows, volume, power, digits, voice or a game controller. Over other apps with «إضافات تلفزيونك» (extras-setup)
+#   optimize/dock.sh key forget CODE:SCAN|all   the button is as before
 #   optimize/dock.sh pin set 1234         «الرقابة الأبوية»: the master PIN (4 digits), set or changed from here without the old one; never printed back
 #   optimize/dock.sh pin lock PKG          lock one app (its package, e.g. com.netflix.ninja), a pill (@inputs @wifi @tvsettings @tasks @saver @listen @sleep @center) or @urtv (our settings); `pin unlock PKG` opens it again
 #   optimize/dock.sh pin status            what is set: PIN or not, what is locked, kids mode, wrong tries (never the PIN)
@@ -96,7 +101,26 @@ case "${1:-}:$#" in
     for p in "$@"; do [[ "$p" =~ ^[A-Za-z0-9_.]+$ ]] || { echo "not a package name: $p"; exit 1; }; done
     send SET_DOCK "--es apps $(IFS=,; echo "$*")" ;;
   key:1) send KEY_APP ;;
+  key:2)
+    case "$2" in
+      list) send KEY_TEACH "--es op list" ;;
+      learn)
+        # the TV's own screen waits for the press: our home comes to the front first (Android lets no app in the background open a screen)
+        "$PY" -I optimize/tv.py "am start -n sa.urtv.home/.MainActivity" > /dev/null 2>&1 || true
+        sleep "${DOCK_WAIT:-2}"
+        send KEY_TEACH "--es op learn" ;;
+      *) echo "usage: optimize/dock.sh key [BUTTON PKG|default] | key list | key learn [CODE:SCAN TARGET] | key forget CODE:SCAN|all"; exit 1 ;;
+    esac ;;
+  key:4)
+    usage="usage: optimize/dock.sh key learn CODE:SCAN PKG|@settings|@center|@inputs|@home|@none (the numbers: \`adb logcat -s UrTVKeys\` prints them at a press)"
+    [[ "$2" == learn && "$3" =~ ^[0-9]{1,5}:[0-9]{1,5}$ ]] || { echo "$usage"; exit 1; }
+    [[ "$4" =~ ^@(settings|center|inputs|home|none)$ || "$4" =~ ^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$ ]] || { echo "$usage"; exit 1; }
+    send KEY_TEACH "--es op learn --es key $3 --es app $4" ;;
   key:3)
+    if [[ "$2" == forget ]]; then
+      [[ "$3" == all || "$3" =~ ^[0-9]{1,5}:[0-9]{1,5}$ ]] || { echo "usage: optimize/dock.sh key forget CODE:SCAN|all (from optimize/dock.sh key list)"; exit 1; }
+      send KEY_TEACH "--es op forget --es key $3"; exit
+    fi
     [[ "$2" =~ ^[a-z]+$ ]] || { echo "usage: optimize/dock.sh key [BUTTON PKG|default] (BUTTON from optimize/dock.sh key)"; exit 1; }
     [[ "$3" == default || "$3" =~ ^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$ ]] || { echo "usage: optimize/dock.sh key $2 PKG|default (PKG from optimize/dock.sh apps)"; exit 1; }
     send KEY_APP "--es key $2 --es app $3" || exit 1
