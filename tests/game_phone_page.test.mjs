@@ -1,5 +1,6 @@
 // The party games' phone page (assets/quiz/game.html) in a real browser against the REAL room and server (tests/PhoneRoomTest.java `serve`, on the loopback):
-// join, the lobby, a secret card seen by its own phone only, a vote, an actor's buttons.
+// join with a character, the lobby, a secret card seen by its own phone only, a vote, an actor's buttons, a hand of dominoes and its two ends, the word under the finger,
+// the vote by faces, the simple look switched on the TV, the phone reloaded into the same seat.
 //
 //   NODE_PATH=$(npm root -g) CHROMIUM=/opt/pw-browsers/chromium node tests/game_phone_page.test.mjs
 import { chromium } from 'playwright';
@@ -15,8 +16,8 @@ let failed = 0;
 const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + detail)); if (!ok) failed++; };
 
 const out = mkdtempSync(path.join(tmpdir(), 'gamephone-'));
-execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', out, ...['PhoneRoom', 'GamePhoneRoom', 'QuizRoom', 'QuizServer', 'DigitsText'].map(n => path.join(APP, n + '.java')), path.join(ROOT, 'tests/PhoneRoomTest.java')], { stdio: 'pipe' });
-const jv = spawn('java', ['-cp', out, 'sa.urtv.screensaver.PhoneRoomTest', 'serve', path.join(ROOT, 'assets/quiz/game.html')]);
+execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', out, ...['PhoneRoom', 'GamePhoneRoom', 'GamePeople', 'QuizRoom', 'QuizServer', 'DigitsText'].map(n => path.join(APP, n + '.java')), path.join(ROOT, 'tests/PhoneRoomTest.java')], { stdio: 'pipe' });
+const jv = spawn('java', ['-cp', out, 'sa.urtv.screensaver.PhoneRoomTest', 'serve', path.join(ROOT, 'assets/quiz/game.html'), path.join(ROOT, 'assets/art/people.json')]);
 let buf = '';
 const waiters = [];
 jv.stdout.on('data', d => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); const w = waiters.shift(); if (w) w(l); } });
@@ -27,20 +28,33 @@ const port = (await nextLine()).split(' ')[1];
 
 const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), args: ['--no-proxy-server'] });   // the loopback is never behind a proxy
 const url = `http://127.0.0.1:${port}/4321?l=ar`;
-const phone = async (name) => {
+const phone = async (name, who, wait = true) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 780 } });
   const pg = await ctx.newPage();
   const errs = [];
   pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(url);
+  pg.on('request', r => { if (!r.url().startsWith(`http://127.0.0.1:${port}/`)) errs.push('outside: ' + r.url()); });
   await pg.fill('#nm', name);
+  if (who) await pg.click(`.pc[data-v="${who}"]`);
   await pg.click('#go');
-  await pg.waitForSelector('[data-s="lobby"]', { timeout: 5000 });
+  if (wait) await pg.waitForSelector('[data-s="lobby"]', { timeout: 5000 });
   return { pg, errs };
 };
 try {
-  const a = await phone('Sara'), b = await phone('Omar');
-  check('join: two phones reach the lobby and are two seats', (await ask('count')) === 'COUNT 2');
+  const a = await phone('Sara', 'reem'), b = await phone('Omar', 'reem', false);
+  // two people on the same character: the second one is told, and the taken one is off
+  await b.pg.waitForFunction(() => document.querySelector('.oops') && document.querySelector('.oops').textContent, null, { timeout: 5000 });
+  check('join: all 32 characters are offered; one that is taken says so and is off, and another one is chosen already', (await b.pg.$$('.pc')).length === 32 && await b.pg.$eval('.pc[data-v="reem"]', x => x.disabled) && (await b.pg.$eval('.pc[aria-checked="true"]', x => x.dataset.v)) !== 'reem' && (await b.pg.inputValue('#nm')) === 'Omar');
+  const ids = await b.pg.evaluate(() => { const v = [...document.querySelectorAll('svg [id]')].map(e => e.id); const used = [...document.querySelectorAll('svg *')].flatMap(e => [...e.attributes].map(a => (a.value.match(/^url\(#(.+)\)$/) || [])[1]).filter(Boolean)); return { n: v.length, u: new Set(v).size, lost: used.filter(x => !v.includes(x)).length }; });
+  check('join: every pattern and gradient id is there once on the page, and every one that is used exists', ids.n > 0 && ids.n === ids.u && ids.lost === 0, JSON.stringify(ids));
+  await b.pg.click('.pc[data-v="qattu"]'); const none = await b.pg.isVisible('#tones'); await b.pg.click('.pc[data-v="fahd"]');
+  const own = await b.pg.$eval('.big1', x => x.innerHTML); await b.pg.click('.tn[data-v="5"]'); const deep = await b.pg.$eval('.big1', x => x.innerHTML);
+  check('skin tone: seven to choose from (the first is the character\'s own) and none for the cat; a tap changes the big picture at once', !none && (await b.pg.$$('.tn')).length === 7 && own !== deep && deep.includes('data-p="fahd.5"') && (await b.pg.$$('.tn[aria-checked="true"]')).length === 1, deep.slice(0, 200));
+  if (process.env.SHOT) { await b.pg.waitForTimeout(300); await b.pg.screenshot({ path: process.env.SHOT }); }
+  await b.pg.click('#go'); await b.pg.waitForSelector('[data-s="lobby"]', { timeout: 5000 }); await b.pg.waitForSelector('.big1 .man');
+  check('skin tone: it is in the lobby after joining, and the phone keeps it for the next game', (await b.pg.getAttribute('.big1 .man', 'data-p')) === 'fahd.5' && JSON.parse(await b.pg.evaluate(() => localStorage.getItem('urtv.quiz.me'))).s === 5);
+  check('join: two phones reach the lobby and are two seats, each with its character', (await ask('count')) === 'COUNT 2' && (await ask('person 0')).startsWith('PERSON reem') && (await ask('person 1')).startsWith('PERSON fahd'));
   await a.pg.waitForFunction(() => document.querySelector('.app').textContent.includes('٢'), null, { timeout: 5000 });
   check('lobby: the phone says it is in, with the number of players', true);
   send('start'); send('secret 0 وردة'); send('wait 1 انتظر');
@@ -90,6 +104,72 @@ try {
   await a.pg.click('#ordsend');
   await a.pg.waitForSelector('.msg', { timeout: 5000 });
   check('order: the order arrives as one post 2,1,0', (await ask('typed 0')).startsWith('TYPED 2,1,0'));
+  // ---- the whole domino hand
+  const small = p => p.evaluate(() => ({ tap: [...document.querySelectorAll('button:not([disabled]),[role=button]')].map(e => e.getBoundingClientRect()).filter(r => r.width < 48 || r.height < 48).length,
+    text: [...document.querySelectorAll('.app *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && !e.closest('svg') && parseFloat(getComputedStyle(e).fontSize) < 16).length, wide: document.documentElement.scrollWidth > innerWidth }));
+  const good = s => s.tap === 0 && s.text === 0 && !s.wide;
+  const X = o => JSON.stringify(o);
+  await a.pg.waitForTimeout(1100);
+  send('tiles 0 دورك~~~0,5,6,12~' + X({ w: 'reem', f: 'n', k: 1, on: 1, l: 6, r: 3, h: [[6, 6, 4], [3, 6, 3], [1, 1, 0], [3, 5, 2]] }));
+  send('tiles 1 دور Sara~~~~' + X({ w: 'reem', f: 't', k: 1, on: 0, l: 6, r: 3, h: [[2, 2, 0], [4, 5, 0]] }));
+  await a.pg.waitForSelector('#hand .tl', { timeout: 5000 }); await b.pg.waitForSelector('#hand .tl', { timeout: 5000 });
+  const st = await a.pg.$$eval('#hand .tl', xs => xs.map(x => [x.classList.contains('up'), x.disabled]));
+  check('tiles: the whole hand is there, the ones that fit light up and the others are off', JSON.stringify(st) === '[[true,false],[true,false],[false,true],[true,false]]', JSON.stringify(st));
+  check('tiles: a waiting phone keeps its tiles in front of it, none can be tapped', (await b.pg.$$eval('#hand .tl', xs => xs.length === 2 && xs.every(x => x.disabled))));
+  const other = await ask('state 1'), page1 = await b.pg.evaluate(() => document.documentElement.outerHTML);
+  check('tiles: what the TV sends the other phone holds none of this hand', !other.includes('[6,6') && !other.includes('[3,6') && !other.includes('[3,5') && !page1.includes('"[6,6'));
+  let s1 = await small(a.pg); check('tiles: every tap is 48 px or more, words 16 px or more, nothing is wider than the phone', good(s1), JSON.stringify(s1));
+  await a.pg.click('#hand .tl[data-i="1"]'); await a.pg.waitForSelector('.endb', { timeout: 5000 });
+  check('tiles: a tile that fits both ends asks which, and nothing is sent yet', (await a.pg.$$('.endb')).length === 2 && (await ask('reply 0')) === 'REPLY -1');
+  s1 = await small(a.pg); check('tiles: the question about the ends has the same sizes', good(s1), JSON.stringify(s1));
+  await a.pg.click('#backt'); check('tiles: back from the question to the hand', (await a.pg.$$('#hand .tl')).length === 4);
+  await a.pg.click('#hand .tl[data-i="1"]'); await a.pg.dblclick('.endb[data-e="2"]').catch(() => {});
+  await a.pg.waitForTimeout(400); check('tiles: the end that was tapped is the answer, once, also on a double tap', (await ask('take 0')) === 'TAKE [6]');
+  // ---- asleep, the Wi-Fi gone, and back
+  await a.pg.context().setOffline(true); await a.pg.waitForFunction(() => getComputedStyle(document.getElementById('net')).display === 'block', null, { timeout: 20000 });
+  check('net: the phone says that the connection is lost', true);
+  send('tiles 0 دورك~~~1000~' + X({ w: 'reem', f: 'n', k: 1, on: 1, l: 6, r: 3, b: 'سحب', h: [[1, 1, 0]] }));
+  await a.pg.context().setOffline(false); await a.pg.waitForSelector('#press', { timeout: 10000 });
+  check('net: back on the Wi-Fi it is in the same seat with the card of now', (await ask('count')) === 'COUNT 2' && (await a.pg.textContent('#press')) === 'سحب');
+  await a.pg.reload(); await a.pg.waitForSelector('#press', { timeout: 10000 });
+  check('rejoin: the page opened again is in the same seat, with no name to type', (await ask('count')) === 'COUNT 2' && (await a.pg.$$('#hand .tl')).length === 1);
+  await a.pg.click('#press'); await a.pg.waitForTimeout(400); check('tiles: «سحب» is its own answer', (await ask('reply 0')) === 'REPLY 1000');
+  // ---- the word under the finger
+  send('hold 0 Sara~برتقالة~~~' + X({ s: 'لا تبيّن!' })); send('hold 1 Omar~أنت اللي مو معنا~~~' + X({ s: 'لا تبيّن!' }));
+  await a.pg.waitForSelector('#pad', { timeout: 5000 }); await b.pg.waitForSelector('#pad', { timeout: 5000 });
+  const has = p => p.evaluate(() => document.documentElement.outerHTML.includes('برتقالة'));
+  check('hold: the word is nowhere in the page until the finger holds the box, and «شفتها» is off', !(await has(a.pg)) && await a.pg.$eval('#seen', x => x.disabled));
+  const box = await (await a.pg.$('#pad')).boundingBox(); await a.pg.mouse.move(box.x + 60, box.y + 60); await a.pg.mouse.down();
+  check('hold: under the finger the word shows', await has(a.pg) && (await a.pg.textContent('#pad .w')) === 'برتقالة');
+  s1 = await small(a.pg); check('hold: the sizes hold here too', good(s1), JSON.stringify(s1));
+  { const bx = await (await b.pg.$('#pad')).boundingBox(); await b.pg.mouse.move(bx.x + 60, bx.y + 60); await b.pg.mouse.down();
+    const look = p => p.evaluate(() => { const o = [document.body, document.getElementById('pad'), ...document.querySelectorAll('#pad *')].map(e => { const s = getComputedStyle(e); return [e.className, s.backgroundColor, s.backgroundImage, s.color, s.fontSize, s.boxShadow, e.className === "w" ? Math.round(e.getBoundingClientRect().height) : 0].join('|'); }); o.push(document.querySelector('#pad .q').textContent, Math.round(document.getElementById('pad').getBoundingClientRect().height)); return JSON.stringify(o); });
+    const la = await look(a.pg), lb = await look(b.pg); check('hold: a glance tells nothing: the outsider\'s open card has the same colours, sizes and line as everyone\'s', la === lb, la + ' / ' + lb); await b.pg.mouse.up(); }
+  await a.pg.mouse.up(); check('hold: the finger lifts and the word is gone from the page', !(await has(a.pg)) && !(await a.pg.$eval('#seen', x => x.disabled)));
+  await a.pg.mouse.down(); await a.pg.evaluate(() => window.dispatchEvent(new Event('blur'))); check('hold: the phone asleep or another app in front hides it too', !(await has(a.pg))); await a.pg.mouse.up();
+  check('hold: the other phone never has the word, and this one never learns who is out', !(await has(b.pg)) && !(await ask('state 1')).includes('برتقالة'));
+  await a.pg.click('#seen'); await a.pg.waitForTimeout(400); check('hold: «شفتها» reaches the TV', (await ask('reply 0')) === 'REPLY 0');
+  // ---- the talk: buttons with their own words, the own word still under the finger
+  await a.pg.waitForTimeout(1100);
+  send('say 0 اسأل Omar~بصوت عالي~وين تلقاه؟,تحبه؟,خلصنا~10,13,9~' + X({ w: 'fahd', f: 'n', k: 2, gr: 'brick', my: { t: 'برتقالة', o: 0 } }));
+  await a.pg.waitForSelector('[data-a="13"]', { timeout: 5000 });
+  check('say: the questions and «خلصنا» are buttons and the own word is only a box to hold', (await a.pg.$$('[data-a]')).length === 3 && !(await has(a.pg)) && !!(await a.pg.$('#pad')));
+  s1 = await small(a.pg); check('say: the sizes hold here too', good(s1), JSON.stringify(s1));
+  await a.pg.click('[data-a="13"]'); await a.pg.waitForTimeout(400); check('say: a question\'s own number is the answer', (await ask('reply 0')) === 'REPLY 13');
+  // ---- the vote by faces
+  await a.pg.waitForTimeout(1100);
+  send('faces 0 ~مين اللي مو معنا؟~Sara,Omar~~' + X({ who: ['reem', 'fahd'], ks: [1, 2] })); await a.pg.waitForSelector('.fc', { timeout: 5000 });
+  check('faces: everyone but yourself, and nothing is sent before «صوّت»', (await a.pg.$$('.fc')).length === 1 && await a.pg.$eval('#vote', x => x.disabled));
+  await a.pg.click('.fc[data-v="1"]'); check('faces: a tap marks a face only', (await ask('reply 0')) === 'REPLY -1' && !(await a.pg.$eval('#vote', x => x.disabled)));
+  await a.pg.click('#vote'); await a.pg.waitForTimeout(400); check('faces: «صوّت» sends it', (await ask('reply 0')) === 'REPLY 1');
+  // ---- «الشكل البسيط» switched on the TV while the phones are in
+  send('say 0 دورك~x~كمّل~1~' + X({ w: 'fahd', f: 'n', k: 2, gr: 'felt' })); await a.pg.waitForSelector('[data-a="1"]', { timeout: 5000 });
+  const full = (await a.pg.$$('.big1 svg')).length; send('simple 1'); await a.pg.waitForFunction(() => document.documentElement.className === 'sm', null, { timeout: 5000 });
+  const plain = await a.pg.evaluate(() => [...document.querySelectorAll('.big1 svg')].filter(e => e.getBoundingClientRect().width > 0).length);
+  check('simple: the phone follows the TV at once: the character is gone, the same card and its button stay', full === 1 && plain === 0 && !!(await a.pg.$('[data-a="1"]')), full + ' ' + plain);
+  send('simple 0'); await a.pg.waitForFunction(() => document.documentElement.className === '', null, { timeout: 5000 });
+  check('simple: switched back, the character is the same one', (await a.pg.$$('.big1 svg')).length === 1 && (await ask('person 0')).startsWith('PERSON reem'));
+  await a.pg.setViewportSize({ width: 800, height: 390 }); s1 = await small(a.pg); check('turned: the phone on its side has the same sizes and no sideways scroll', good(s1), JSON.stringify(s1));
   check('no script error on either phone', a.errs.length === 0 && b.errs.length === 0, a.errs.concat(b.errs).join('|'));
   const html = await a.pg.content();
   check('the page loads nothing from outside and builds text with text nodes only', !/https?:\/\/(?!127)/.test(html.replace(/http:\/\/www\.w3\.org\/2000\/svg/g, '')) && !/innerHTML|eval\(/.test(html));

@@ -314,7 +314,7 @@ await run('lost connection', async () => {
   const { p, ctx, server } = await open({});
   await p.fill('#nm', 'Reem'); await p.click('#go'); server.set('lobby'); await at(p, 'lobby');
   server.fail = true;
-  await p.waitForFunction(() => { const n = document.getElementById('net'); return n.style.display === 'block' && n.textContent === 'انقطع'; }, null, { timeout: 5000 });
+  await p.waitForFunction(() => { const n = document.getElementById('net'); return n.style.display === 'block' && n.textContent.startsWith('انقطع'); }, null, { timeout: 5000 });
   check('lost: banner says انقطع', true);
   const a = await audit(p); check('lost: banner passes the audit', !a.length, a.join('; '));
   const n0 = server.of('/api/state').length; await p.waitForTimeout(1500);

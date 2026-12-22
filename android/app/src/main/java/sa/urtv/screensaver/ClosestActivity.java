@@ -57,11 +57,8 @@ public class ClosestActivity extends GameActivity {
         screen = Screen.LOBBY; phoneLobby = true; redraw();
     }
     private void startWithPhones() {
-        int n = phones.room.count();
-        if (n < ClosestGame.MIN_PLAYERS) return;
-        if (n > ClosestGame.MAX_PLAYERS) { toast(S.t("اللعبة تاخذ لين عشرة لاعبين")); return; }
-        phones.room.start(); phoneLobby = false;
-        names = phones.room.names().toArray(new String[0]);
+        String[] in = takeSeats(ClosestGame.MIN_PLAYERS, ClosestGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in == null) return;
+        int n = in.length; names = in;
         List<ClosestGame.Item> picks = ClosestGame.pick(bank, ClosestGame.QUESTIONS[chips.picked("count")], chips.picked("kids") == 1, new HashSet<>(GamePrefs.recent(this, id())), rnd);
         game = new ClosestGame(n, picks); score = new GameScore(n);
         askMs = ClosestGame.SECONDS[chips.picked("time")] * 1000L;

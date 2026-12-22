@@ -16,13 +16,14 @@ final class PhonePlay {
     private PhonePlay(GamePhoneRoom room, QuizServer server, String url) { this.room = room; this.server = server; this.url = url; this.code = room.code; }
 
     /** null when the TV has no local network address or the server cannot open */
-    static PhonePlay open(final Context ctx) {
+    static PhonePlay open(final Context ctx, final String game) {
         InetAddress lan = QuizActivity.lanAddress();
         if (lan == null) return null;
         Random rnd = new java.security.SecureRandom();   // the room code and the tokens are not guessable from a seed
         GamePhoneRoom room = new GamePhoneRoom(QuizRoom.freshCode(rnd, System.currentTimeMillis()), System::currentTimeMillis, rnd);
+        room.simple(GamePrefs.simple(ctx));
         QuizServer server = new QuizServer(room, new QuizServer.Assets() {
-            @Override public byte[] page() { return asset(ctx, "quiz/game.html"); }
+            @Override public byte[] page() { return GamePeople.page(asset(ctx, "quiz/game.html"), asset(ctx, "art/people.json"), GamePrefs.simple(ctx), game); }
             @Override public byte[] font(String n) { return asset(ctx, "fonts/" + n + ".woff2"); }
         }, true);
         try {

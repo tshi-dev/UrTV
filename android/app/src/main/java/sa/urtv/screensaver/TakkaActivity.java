@@ -22,9 +22,9 @@ public class TakkaActivity extends Activity {
         super.onCreate(b);
         getWindow().setWindowAnimations(0);
         setTitle(S.t("إعلان: تكّة، العاب تفهمك"));
-        final int ink = TakkaLogo.INK, saffron = TakkaLogo.SAFFRON, paper = TakkaBanner.PAPER, mint = TakkaBanner.MINT;
+        final int ink = TakkaLogo.INK, saffron = TakkaLogo.SAFFRON, paper = TakkaLogo.PAPER, mint = TakkaLogo.MINT;
         final AdKit.Box page = new AdKit.Box(this);
-        page.setBackgroundColor(TakkaBanner.PALE);
+        page.setBackgroundColor(TakkaLogo.PALE);
         final float s = page.scale;
         final AdKit.Box big = page.put(new AdKit.Box(this), 110, 70, 700, 260);
         final TakkaLogo logo = big.put(new TakkaLogo(this, 150 * s, 196 * s, 134.6f * s), 0, 0, 700, 260);
@@ -44,7 +44,7 @@ public class TakkaActivity extends Activity {
         code.card(new AdKit.Card(s, 0xFFFFFFFF, 28, 0, 0, 0, 0), 70, 70, 500, 500).put(AdKit.qr(this, q.size, q::dark, ink), 0, 0, 500, 500);
         code.word(R.drawable.ad_takka_scan, paper, 109.2f, 604.4f, 421.6f, 53.8f);
         code.word(R.drawable.ad_takka_site, saffron, 145.4f, 702, 349.3f, 41.8f);
-        TakkaBanner.tag(page, 1622, 68);
+        tag(page, 1622, 68);
         move = new AdKit.Move(page, 3500, AdGate.quiet(this), ms -> {
             logo.intro(ms);
             float a = 1f - AdKit.part(ms, 2400, 600, ASIDE), z = 1f + .7f * a;
@@ -61,6 +61,14 @@ public class TakkaActivity extends Activity {
     }
 
     /** the lock and kids mode are asked at every return, not at the first opening only: closed at once when the page may no longer be here */
+    /** «إعلان» on its saffron label */
+    private static AdKit.Box tag(AdKit.Box in, float x, float y) {
+        AdKit.Box t = in.card(new AdKit.Card(in.scale, TakkaLogo.SAFFRON, 14, 5, TakkaLogo.INK, 0, 0), x, y, 117.3f, 51.8f);
+        t.word(R.drawable.ad_takka_tag, TakkaLogo.INK, 26, 11.9f, 65.3f, 28.1f);
+        t.setRotation(-3);
+        return t;
+    }
+
     @Override protected void onResume() {
         super.onResume();
         front = true;
@@ -75,7 +83,7 @@ public class TakkaActivity extends Activity {
     /** the website's burst of small squares when the bells ring: a few small views, each only moved, turned and faded */
     private static final class Confetti {
         static final int MANY = 12;
-        private static final int[] COLOURS = {TakkaLogo.SAFFRON, 0xFF1F6F5C, TakkaBanner.MINT, TakkaLogo.INK};
+        private static final int[] COLOURS = {TakkaLogo.SAFFRON, 0xFF1F6F5C, TakkaLogo.MINT, TakkaLogo.INK};
         private final View[] bits = new View[MANY]; private final float s;
         /** all of them in the middle of the logo, unseen */
         Confetti(AdKit.Box page) {

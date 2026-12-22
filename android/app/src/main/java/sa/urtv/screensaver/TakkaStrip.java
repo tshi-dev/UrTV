@@ -32,9 +32,9 @@ final class TakkaStrip extends AdKit.Box {
         round.setBackgroundColor(TakkaLogo.INK);
         round.setOutlineProvider(new ViewOutlineProvider() { @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), px(RADIUS)); } });
         round.setClipToOutline(true);
-        round.put(new View(c), 0, 0, PANEL, H).setBackgroundColor(TakkaBanner.PALE);
+        round.put(new View(c), 0, 0, PANEL, H).setBackgroundColor(TakkaLogo.PALE);
         word(R.drawable.ad_takka_name, TakkaLogo.INK, Dir.rtl() ? NAME_X : PANEL - NAME_X - NAME_W, NAME_Y, NAME_W, NAME_H);
-        words("العاب تفهمك", display, 44, TakkaBanner.PAPER, Gravity.START | Gravity.CENTER_VERTICAL, 334, 34, 300, 57.2f);
+        words("العاب تفهمك", display, 44, TakkaLogo.PAPER, Gravity.START | Gravity.CENTER_VERTICAL, 334, 34, 300, 57.2f);
         GradientDrawable line = new GradientDrawable();
         line.setCornerRadius(px(10)); line.setStroke(px(3), TakkaLogo.SAFFRON);
         words("إعلان", medium, 24, TakkaLogo.SAFFRON, Gravity.CENTER, W - 22 - TAG_W, 44, TAG_W, 40).setBackground(line);

@@ -14,11 +14,11 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | `quiz` | الأسرع | لا | نعم | لا | — | each phone answers against the clock | No remote: the game is answering on your own phone. It could become a source of «نادوا الجواب» later (not in 4.4). |
 | `khanat` | خمس خانات | نعم | نعم | لا | answers on paper or aloud, the host marks | each phone types its boxes | — |
 | `missing-word` | الكلمة المفقودة | نعم | نعم | لا | teams say the word aloud, the host judges | each team phone types the word | — |
-| `odd-one` | واحد مو معنا | نعم | نعم | نعم | the remote goes round, «غطّوا عيونكم» before each word (`handOver`); the vote is by hands | each phone gets its own word, or «أنت برا السالفة»; the TV says «شوفوا كلماتكم في جوالاتكم»; the vote is from the phones | — |
+| `odd-one` | واحد مو معنا | نعم | نعم | نعم | the remote goes round, «غطّوا عيونكم» before each word (`handOver`); the vote is by hands | each phone gets its own word under the finger, or «أنت اللي مو معنا»; the questions; the TV says «شوفوا كلماتكم في جوالاتكم»; the vote is from the phones | — |
 | `charades` | بدون كلام | نعم | نعم | نعم | the actor takes the remote; the next word waits behind a cover | the word is on the actor's phone only, and ▲ never shows it on the TV | — |
 | `letter-hive` | خلية الحروف | نعم | نعم | لا | answers aloud, the host picks who | the buzzer on the phones | — |
 | `word5` | خمّن الكلمة | نعم | نعم | لا | the letter board on the TV | each phone types a guess | — (the TV picks the word and nobody sees it) |
-| `domino` | دومينو | نعم | نعم | نعم | the hand-over: «الباقين: غطّوا عيونكم», then «أظهر أحجاري» | each hand is on its own phone; the TV shows «العب من جوالك» | — |
+| `domino` | دومينو | نعم | نعم | نعم | the hand-over: «الباقين: غطّوا عيونكم», then «أظهر أحجاري» | each hand is on its own phone, all the time; the TV shows the table and how many tiles each one holds | — |
 | `forehead` | على جبيني | نعم | نعم | نعم | a mode of «بدون كلام»: the guesser turns their back, the word is on the TV for the describers | the word is on the guesser's phone, on their forehead; the TV says «الكلمة على الجوال فقط» | — |
 | `author` | من كاتبها؟ | لا | نعم | نعم | — | each phone writes alone; the answers are shown without names | No remote: writing in secret needs a screen for each player. |
 | `closest` | أقرب رقم | نعم | نعم | لا | on paper: the host picks the closest three | each phone types its number | — |

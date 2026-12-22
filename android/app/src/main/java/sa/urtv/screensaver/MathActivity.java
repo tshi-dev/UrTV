@@ -41,11 +41,8 @@ public class MathActivity extends GameActivity {
         screen = Screen.LOBBY; phoneLobby = true; redraw();
     }
     private void startWithPhones() {
-        int n = phones.room.count();
-        if (n < MathGame.MIN_PLAYERS) return;
-        if (n > MathGame.MAX_PLAYERS) { toast(S.t("اللعبة تتسع لثمانية لاعبين")); return; }
-        phones.room.start(); phoneLobby = false;
-        names = phones.room.names().toArray(new String[0]);
+        String[] in = takeSeats(MathGame.MIN_PLAYERS, MathGame.MAX_PLAYERS, S.t("اللعبة تتسع لثمانية لاعبين")); if (in == null) return;
+        int n = in.length; names = in;
         game = new MathGame(n, MathGame.generate(chips.picked("level") + 1, MathGame.QUESTIONS[chips.picked("count")], rnd)); score = new GameScore(n);
         askMs = MathGame.SECONDS[chips.picked("time")] * 1000L;
         toAsk();

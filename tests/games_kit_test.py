@@ -47,11 +47,11 @@ for gid, name, line, act, phones, ready in games:
         check(f"{gid}: ready, so its activity {act} exists, is in the manifest, not exported, landscape", (APP / f"{act}.java").is_file() and re.search(r'android:name="\.%s"\s+android:exported="false"\s+android:screenOrientation="landscape"' % act, manifest) is not None)
         if phones == "false":
             check(f"{gid}: played with one remote: it extends GameActivity and opens no server and no socket", f"class {act} extends GameActivity" in src(f"{act}.java") and not re.search(r"ServerSocket|QuizServer|QuizRoom|java\.net\.", src(f"{act}.java")))
-check("the list reads the registry: tiles four to a line, «قريبًا» for a game that is not ready, each tile says how the game is played in a word, one quiet outlined tag for all («ريموت», «جوالات», «ريموت أو جوالات»: GameRegistry.way), no sentence in the header",
-      "GameRegistry.ALL" in hub and "COLS = 4" in hub and 'if (!live) {' in hub and "GameRegistry.way(g.id)" in hub and "GameActivity.wayWord(way)" in hub and 'text(S.t("بالجوالات")' not in hub and 'بدون جوالات' not in hub and "mark.setBackground(mb)" in hub and "mb.setColor(0)" in hub and "GameRegistry.firstFocus(shown(), GamePrefs.last(this))" in hub)
+check("the list reads the registry: one row of cards that moves with the focus, «قريبًا» for a game that is not ready, the big scene says how many play and with what («ريموت», «جوالات», «ريموت أو جوالات»: GameRegistry.way), no sentence in the header",
+      "GameRegistry.ALL" in hub and "static int first(int sel, int n)" in hub and 'if (!live) {' in hub and "GameRegistry.way(g.id)" in hub and "GameActivity.wayWord(way)" in hub and "GameRegistry.players(g.id)" in hub and 'text(S.t("بالجوالات")' not in hub and 'بدون جوالات' not in hub and "GameRegistry.firstFocus(shown(), GamePrefs.last(this))" in hub)
 check("the list opens a ready game by its registry line, and a game whose screen is missing says «قريبًا» instead of stopping the app", 'setClassName(this, getClass().getPackage().getName() + "." + g.activity)' in hub and "catch (RuntimeException notThere)" in hub)
 shown = code(hub + base + "".join(src(f"{g[3]}.java") for g in games if g[5] == "true" and g[4] == "false"))
-check("no «·» or «•» separator in what the games show, no rounded (pill) shape", not re.search("[·•]", shown) and "setCornerRadius" not in shown and "setCornerRadii" not in shown)
+check("no «·» or «•» separator in what the games show (the rounded cards are the drawing the owner approved, docs/GAMES-LOOK.md)", not re.search("[·•]", shown))
 
 # ---- the base activity: what every game gets
 look = src("GameLook.java"); data = src("GameData.java"); prefs = src("GamePrefs.java")
@@ -75,7 +75,7 @@ check("one look: the paper by day and three night palettes, decided in one place
 check("data: the kept copy must pass the published check, the starter its own; a download goes through Net with a size cap (urtv-data first, DataHost), is checked whole, written beside and renamed, the last good copy stays",
       "published.parse(Bounded.readAll(in, GameDataCheck.BYTES_MAX))" in data and "starter.parse(Bounded.readAll(in, GameDataCheck.BYTES_MAX))" in data and "DataHost.get(BASE + name + \".json\", 15000, 20000, Math.min(maxBytes, GameDataCheck.BYTES_MAX))" in data
       and "r.status != 200" in data and "if (published.parse(b) == null) return;" in data and "tmp.renameTo(f)" in data and "data-games/games/" in data and "org.json" not in data)
-check("nothing about the people playing is stored but the team and player names they chose to write (this TV only, «أسماء جديدة» forgets them): chips, the last game, the sound switch, the night look and its palette, the list's filter, and item ids", set(re.findall(r'put\w+\("([\w.]+)"', prefs)) == {"chips.", "last", "sound", "recent.", "night", "palette", "filter", "names.", "names.asked."} and "FileOutputStream" not in base)
+check("nothing about the people playing is stored but the team and player names they chose to write (this TV only, «أسماء جديدة» forgets them): chips, the last game, the sound switch, the night look and its palette, the simple look, the list's filter, and item ids", set(re.findall(r'put\w+\("([\w.]+)"', prefs)) == {"chips.", "last", "sound", "recent.", "night", "palette", "simple", "filter", "names.", "names.asked."} and "FileOutputStream" not in base)
 # the night look: contrast floors in every set, the switch and the sun
 def _lum(h):
     r, g, b = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -95,7 +95,7 @@ check("night mode: all five sets meet the contrast floors (words 7:1, words on t
       len(sets) == 5 and all(floors), (len(sets), floors))
 sw = src("QuizGamesActivity.java"); pf = src("GamePrefs.java")
 check("night mode: the switch is at the top of the games list (dark or light only, no automatic state; the three palettes), remembered per TV; the shared views read the same colours",
-      "headerButtons()" in sw and "GamePrefs.setNight(this, GamePrefs.night(this) == GamePrefs.NIGHT_ON ? GamePrefs.NIGHT_OFF : GamePrefs.NIGHT_ON)" in sw and "NIGHT_AUTO" not in pf and "NIGHT_AUTO" not in sw and "SunPos" not in pf and "تلقائي بعد المغرب" not in sw and "QuizActivity.applyLook(L)" in base and "applyLook(GameLook.of(this))" in src("QuizActivity.java")
+      "headerButtons()" in sw and "GamePrefs.setNight(this, dark ? GamePrefs.NIGHT_OFF : GamePrefs.NIGHT_ON)" in sw and "dark = GamePrefs.chose(this) && GamePrefs.nightNow(this)" in sw and "NIGHT_AUTO" not in pf and "NIGHT_AUTO" not in sw and "SunPos" not in pf and "تلقائي بعد المغرب" not in sw and "QuizActivity.applyLook(L)" in base and "applyLook(GameLook.of(this))" in src("QuizActivity.java")
       and not re.search(r"0xFF(EFE8DA|16140F|FBF8F1|0E5A45)", code(src("QuizActivity.java")).split("static void applyLook")[1]) and "GameLook.SIDES[" not in "".join(code(src(g[3] + ".java")) for g in games if g[5] == "true" and g[3] != "QuizActivity"))
 lim = json.loads(json.dumps({"khanat": 200_000, "missing-word": 300_000}))
 check("the app's limits are docs/GAMES-DATA.md's: khanat 200 KB, 200 to 4,000 samples of 24; missing-word 300 KB, 100 to 5,000 items, 90 characters",
@@ -113,8 +113,8 @@ check("letter hive: after «اكشف الجواب» the host says who answered (
       "judge(who)" in lh and 'S.t("ما أحد")' in lh and 'add("next"' in lh and "s.alternate = chips.picked(\"next\") == 1" in lh and "S.t(\"صح\")" not in lh)
 check("the kit fits the question block's words to their box (fitSize: the size comes down until no line is taller than the box; a TextView clips what is taller, which cut the dots of a big letter and the line above the time bar)",
       "protected final float fitSize(" in ga and "fitSize(words, sizeFor(s, 104, 88, 72, 40, 70)" in ga and "fitSize(game.letter, 300, 360, 336, 1)" in kh and 'question(turn, S.t("الكلمة لك وحدك"), 340)' in ch and "TickTimer((int) (game.turnMs() / 1000), 288)" in ch)
-check("the games list fits each tile's title (two lines at most) and its line (three) by lowering the size before cutting; the English names are short",
-      "fit(display, title, 56, inner - 8, 112, 2, 1.15f)" in qg and "name.setIncludeFontPadding(true); name.setLineSpacing(0, 1.15f); name.setPadding(0, 0, 0, px(10))" in qg and "fit(medium, about, 30, inner, 96, 3, 1.1f)" in qg and "setSingleLine" not in qg.split("TextView name")[1].split("tile.addView(name")[0])
+check("the games list fits every word by lowering the size before cutting (the big title, its line, the way, the card's name), the name's box is taller than its line so the dots of a last «ي» stay; the English names are short",
+      "fit(display, title, 124, w - 10, 170, 1, 1f)" in qg and "fit(medium, about, 38, full ? 750 : w, 56, 1, 1f)" in qg and "fit(medium, how, 34, w - 256, 60, 1, 1f)" in qg and "fit(display, title, 44, w - 28, 72, 1, 1f)" in qg and "px(full ? 112 : 84), Gravity.BOTTOM" in qg)
 tsv = {l.split("\t")[0]: l.split("\t")[1] for l in (ROOT / "i18n/en/saver.tsv").read_text(encoding="utf-8").splitlines() if "\t" in l}
 check("every game's English name is at most 14 characters and its English line at most 60 (a tile is 344 design pixels wide inside)",
       all(len(tsv.get(g[1], g[1])) <= 14 and len(tsv.get(g[2], g[2])) <= 60 for g in re.findall(r'new Game\("([a-z0-9-]+)", "([^"]+)", "([^"]+)"', src("GameRegistry.java"))), [(g[1], tsv.get(g[1])) for g in re.findall(r'new Game\("([a-z0-9-]+)", "([^"]+)", "([^"]+)"', src("GameRegistry.java")) if len(tsv.get(g[1], g[1])) > 14])
@@ -139,11 +139,11 @@ check("the night colours start on the third palette (dim beige); a stored choice
       "PALETTE_DEFAULT = 2" in prefs and 'getInt("palette", PALETTE_DEFAULT)' in prefs and "? PALETTE_DEFAULT : v" in prefs)
 # ---- the owner's notes on the games list (build 413)
 gi = src("GameIcons.java")
-check("the two header buttons are pictures only (a moon, a palette; the phone filter is gone: the way is chosen on the game's own page), the state is the picture (filled = on, dots = the palette), TalkBack gets the words; no word is drawn on them",
-      "GameIcons.MOON" in qg and "GameIcons.PALETTE" in qg and "GameIcons.PHONE" not in qg and "setContentDescription(label[i])" in qg and 'text(label[i]' not in qg and "static final int PHONE = 0, PALETTE = 1, MOON = 2" in gi and "Path.Op.DIFFERENCE" in gi
+check("the night's two header buttons are pictures only (a moon, a palette; the phone filter is gone: the way is chosen on the game's own page), the state is the picture (filled = on, dots = the palette), TalkBack gets the words; no word is drawn on them",
+      "GameIcons.MOON" in qg and "GameIcons.PALETTE" in qg and "GameIcons.PHONE" not in qg and "setContentDescription(label[h == MOON ? 0 : 1])" in qg and 'text(label[' not in qg and "static final int PHONE = 0, PALETTE = 1, MOON = 2" in gi and "Path.Op.DIFFERENCE" in gi
       and not re.search(r"0x[0-9A-Fa-f]{8}|Color\.parseColor", gi))
-check("the header has no explaining line any more (the buttons are 72 px at y 64), and the page title and the tile titles keep a taller line and a bottom padding so the tail of «ع» is not cut",
-      "TextView mode" not in qg and "float size = 72" in qg and "p.topMargin = px(64)" in qg and "page.setLineSpacing(0, 1.15f); page.setPadding(0, 0, 0, px(14))" in qg)
+check("the header has no explaining line (the title, the switch of the simple look, the night's buttons, the banner's place), and the page title's box is taller than its line so the tail of «ع» is not cut",
+      "TextView mode" not in qg and 'text(S.t("الألعاب"), 96, L.ink, true)' in qg and "page.addView(name, at(440, 140, 96, 36))" in qg and "page.addView(sw, at(416, 96, 432, 62))" in qg)
 check("the list has no phones filter (the games' own first row «كيف تلعبون؟» chooses): no filter, no phones extra; every game that has a phone mode is still in PHONE_GAMES, only the packs page is not",
       "filter" not in qg and 'putExtra("phones"' not in qg and "FILTER_WORDS" not in qg
       and {"quiz", "khanat", "missing-word", "letter-hive", "word5", "odd-one", "charades", "domino"} <= set(re.findall(r'"([a-z0-9-]+)"', re.search(r"PHONE_GAMES = \{([^}]*)\}", src("GameRegistry.java")).group(1)))

@@ -81,8 +81,7 @@ public class Word5Activity extends GameActivity {
         if (screen == Screen.PLAY && onPhones() && game != null && !game.over()) { int b = phones.room.firstReplied(); if (b >= 0) phoneGuess(b); }
     }
     private void startWithPhones() {
-        if (phones.room.count() < 1) return;
-        phones.room.start(); phoneLobby = false;
+        if (takeSeats(1, GamePhoneRoom.MAX_PLAYERS, null) == null) return;
         begin();
     }
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }

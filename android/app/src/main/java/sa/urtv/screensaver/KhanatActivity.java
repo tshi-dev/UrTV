@@ -99,11 +99,8 @@ public class KhanatActivity extends GameActivity {
         }
     }
     private void startWithPhones() {
-        int n = phones.room.count();
-        if (n < 2) return;
-        if (n > GameScore.MAX) { toast(S.t("اللعبة تاخذ لين عشرة لاعبين")); return; }
-        phones.room.start(); phoneLobby = false;
-        begin(n, phones.room.names().toArray(new String[0]));
+        String[] in = takeSeats(2, GameScore.MAX, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in == null) return;
+        begin(in.length, in);
     }
 
     @Override protected String[] phoneHidden() { return new String[] {"count"}; }
@@ -132,8 +129,8 @@ public class KhanatActivity extends GameActivity {
     private void beginWriting() {
         game.write();
         clock.start(SECONDS[chips.picked("time")] * 1000L, System.currentTimeMillis());
-        go(Screen.WRITING);
         sendForms();
+        go(Screen.WRITING);
     }
 
     // ---------------------------------------------------------------- the clock
@@ -255,7 +252,7 @@ public class KhanatActivity extends GameActivity {
         int secs = SECONDS[chips.picked("time")];
         if (secs > 0) { timer = new TickTimer(secs, 452); timer.set(clock.leftSeconds(System.currentTimeMillis())); }
         boxTiles(568, 200, -1);
-        if (onPhones() && firstSeat >= 0) root.addView(centered(S.t("%s خلّص، باقي الباقين ثواني", phones.room.name(firstSeat)), 56, L.ink, true), at(1728, 80, 96, 690));
+        if (onPhones() && firstSeat >= 0) root.addView(centered(S.t("أول جواب من %s، وباقي ثواني", phones.room.name(firstSeat)), 56, L.ink, true), at(1728, 80, 96, 690));
         sidesBar(game.score, names, -1, 800);
         hints(S.t("اختيار"), S.t("خلّصنا"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
@@ -324,7 +321,7 @@ public class KhanatActivity extends GameActivity {
     private void drawScore() {
         title(S.t("النتيجة"), roundLine());
         board(game.score, names, true);
-        if (game.bonusGiven && game.finisher >= 0) root.addView(text((solo() ? S.t("%s خلّص أول: %s نقاط زيادة", names[game.finisher], num(KhanatEngine.FIRST_BONUS)) : S.t("%s خلّصوا أول: %s نقاط زيادة", names[game.finisher], num(KhanatEngine.FIRST_BONUS))), 44, L.ink, true), at(1728, 64, 96, 880));
+        if (game.bonusGiven && game.finisher >= 0) root.addView(text((solo() ? S.t("الأول %s: %s نقاط زيادة", names[game.finisher], num(KhanatEngine.FIRST_BONUS)) : S.t("%s خلّصوا أول: %s نقاط زيادة", names[game.finisher], num(KhanatEngine.FIRST_BONUS))), 44, L.ink, true), at(1728, 64, 96, 880));
         boolean tieNext = !game.tiebreak && game.lastRound() && game.score.tie();
         hints(S.t("اختيار"), tieNext ? S.t("جولة فاصلة") : game.lastRound() ? S.t("النتيجة النهائية") : S.t("الجولة التالية"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }

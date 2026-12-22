@@ -107,6 +107,9 @@ public final class QuizTest {
         r = room();
         for (int i = 0; i < 12; i++) join(r, "p" + i);
         check("join: at most 12 players", "full".equals(r.join("1234", "late", 0, null).error));
+        r = room(); QuizRoom.Player gone = join(r, "first"); for (int i = 0; i < 11; i++) join(r, "p" + i);
+        r.leave(gone.token); join(r, "last");
+        check("join: a phone that left the lobby does not come back over the limit when someone took the last place", "full".equals(r.join("1234", "first", 0, gone.token).error) && r.activeCount() == 12);
         r = room();
         int ok = 0; for (int i = 0; i < 25; i++) if (r.join("1234", "n" + i, 0, null).ok) ok++;
         check("join: at most 20 join attempts a minute for the whole room (and 12 players)", ok == 12 && "rate".equals(r.join("1234", "z", 0, null).error));

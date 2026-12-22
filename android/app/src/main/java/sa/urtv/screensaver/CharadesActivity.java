@@ -75,8 +75,8 @@ public class CharadesActivity extends GameActivity {
     }
     /** the lobby's start: the phones that came in are the actors' phones, in turn (two at least, so there is someone else to guess) */
     private void startWithPhones() {
-        if (phones.room.count() < 2) return;
-        phones.room.start(); phoneLobby = false; passes = 0;
+        if (takeSeats(2, GamePhoneRoom.MAX_PLAYERS, null) == null) return;
+        passes = 0;
         begin();
     }
     private boolean onPhones() { return phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }

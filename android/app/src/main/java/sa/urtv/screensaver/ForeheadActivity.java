@@ -59,8 +59,7 @@ public class ForeheadActivity extends GameActivity {
     }
     private boolean onPhones() { return phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
     private void startWithPhones() {
-        if (phones.room.count() < teamCount()) return;   // at least a phone for every team
-        phones.room.start(); phoneLobby = false;
+        if (takeSeats(teamCount(), GamePhoneRoom.MAX_PLAYERS, null) == null) return;   // at least a phone for every team
         begin();
     }
     private void begin() {

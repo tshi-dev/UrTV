@@ -40,6 +40,12 @@ final class GameLook {
     /** rc7 (the owner: one theme everywhere): the games' default when the person never chose «ليلي» — the soft dark of docs/design/THEME.md (slate #1E2126, box #25292F, soft white), with «الإضاءة» light giving the paper; not one of the three night palettes of the picker */
     static final GameLook SLATE = new GameLook(true, 0xFF1E2126, 0xFFEEF0F2, 0xFF25292F, 0xFF11503F, 0xFF0C3C30, 0xFFE3A33F, 0xFF1A160F, 0xFFFFFFFF, 0xFF25805F, 0xFFD9694C, SIDES_NIGHT);
 
+    /** the approved look of the page, the joining and the whole-phone games (docs/GAMES-LOOK.md): the same by day and by night, a place has its own light */
+    static final int SAND = 0xFFEFE8DA, CARD = 0xFFFBF8F1, WORD = 0xFF16140F, GOLD = 0xFFF2A93B, WHITE = 0xFFFFFFFF, FELT = 0xFF14735A, FELT_DARK = 0xFF0F5B47, PALE = 0xFFD6EBE2, STONE = 0xFFE4DAC6,
+        BRICK = 0xFFB8432E, BRICK_DARK = 0xFF8F3120, FLOOR = 0xFF6E211B, NIGHT_GROUND = 0xFF24201A, SWITCH_ON = 0xFF1F7A5C, LAMP = 0xFFFFD15C, FOOT = 0xFFCFC4AC, PIN = 0xFFC98A1E;
+    /** a colour with an alpha 0..255 */
+    static int soft(int c, int alpha) { return (c & 0x00FFFFFF) | (alpha << 24); }
+
     /** the colour an engine game names for its accent («saff», «ok», «pink», «deep», «ink», «side0» to «side9») in this look */
     static int accent(GameLook l, String name) {
         switch (name) { case "ok": return l.ok; case "pink": return l.pink; case "deep": return l.deep; case "ink": return l.ink; case "saff": return l.saff; default: }

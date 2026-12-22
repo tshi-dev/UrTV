@@ -702,7 +702,7 @@
 لا فائز هذه المرة	No winner this time
 تعادل في المركز الأول	A tie for first place
 خلصت اللعبة	Game over
-الفائز: %s	Winner: %s
+الفوز لـ %s	Winner: %s
 العب مرة أخرى	Play again
 تغيير الإعدادات	Change the settings
 خروج	Leave
@@ -746,7 +746,6 @@
 %s نقطة	%s points
 ريموت واحد يدور بينكم، إلا اللي عليها «جوال»	One remote, passed around, except the games marked «Phones»
 افتح اللعبة	Open the game
-افتح الإعلان	Open the ad
 إعلان: تكّة، العاب تفهمك	Ad: Takka, games that get you
 إعلان: زادهم، مكتبة باسم من تحب	Ad: Zadhm, a library in the name of someone you love
 الأقسام	Sections
@@ -761,7 +760,7 @@
 خمّن الكلمة	Word Guess
 كلمة من خمسة حروف في ست محاولات	A five-letter word in six tries
 دومينو	Dominoes
-الدومينو كما تعرفونه، بالريموت	Dominoes as you know it, with the remote
+أحجارك في جوالك، والطاولة على التلفزيون	Your tiles on your phone, the table on the TV
 # ---- «واحد مو معنا» and «بدون كلام / وصّف» (docs/GAMES-PARTY.md)
 اللاعبين	Players
 الجولات	Rounds
@@ -787,20 +786,20 @@
 اخترتوا %s	You chose %s
 مين كان اللي مو معنا؟	Who was the odd one?
 اكشف	Reveal
-كشفتوه	Caught
-ما انكشف	Got away
+كشفتوا السر	You found out
+ما كشفتوا السر	You did not find out
 اللي مو معنا: %s	The odd one: %s
-باقي له فرصة: يخمّن الكلمة	One chance left: guess the word
-له نقطتين	Two points to the odd one
+باقي فرصة: تخمين الكلمة	One chance left: guess the word
+نقطتين لـ %s	2 points to %s
 كمّل	Continue
 خمّن الكلمة بصوت عالي	Guess the word out loud
 اكشف الكلمة	Show the word
 الكلمة	The word
-هل خمّنها %s؟	Did %s guess it?
+تخمين %s صح؟	Is %s's guess right?
 صح	Right
 خطأ	Wrong
 تأكيد	Confirm
-انكشف وعرف الكلمة	Caught, but guessed the word
+كشفتوا السر، والكلمة انعرفت	You found out, but the word was guessed
 الكلمة: %s	The word: %s
 الجولة الجاية	Next round
 الطريقة	Mode
@@ -864,7 +863,7 @@
 تلميح	Hint
 خطف %s	Steal: %s
 هل قلتم الكلمة؟ صح بـ %s نقاط	Did you say the word? Right is worth %s points
-هل قالها %s؟ صح بـ %s نقاط	Did %s say it? Right is worth %s points
+جواب %s صحيح؟ صح بـ %s نقاط	Is %s's answer right? Right is worth %s points
 
 الشهب	Meteors
 الروّاد	Pioneers
@@ -874,7 +873,7 @@
 فرق	Teams
 أفراد	Individuals
 العدد	How many
-%s خلّص أول: %s نقاط زيادة	%s finished first: %s extra points
+الأول %s: %s نقاط زيادة	%s was first: %s extra points
 اتفقوا بصوت عالٍ، ثم علّموا كل لاعب: صحيحة، مكررة مع لاعب آخر، أو بدون	Agree aloud, then mark each player: right, the same as another player's, or none
 # ---- «خلية الحروف» and «خمّن الكلمة» (LetterHiveActivity, Word5Activity)
 أطفال	Kids
@@ -927,8 +926,8 @@
 تمرير	Pass
 لا حجر يناسب، اسحب حجرًا	No tile fits, draw one
 لا حجر يناسب ولا سحب، مرّر الدور	No tile fits and nothing to draw, pass
-مرّر %s الدور	%s passed
-سحب %s من السحب	%s drew a tile
+تمرير الدور: %s	Passed: %s
+سحب حجر: %s	Drew a tile: %s
 الهدف: %s	Target: %s
 السحب: %s	Boneyard: %s
 يلعب %s	%s is playing
@@ -939,8 +938,8 @@
 تخطَّ	Skip
 الإيقاف	Pause
 انتهت الجولة	Round over
-فاز %s بالجولة	%s won the round
-مقفلة: فاز %s بأقل مجموع	Blocked: %s won on the lowest count
+الجولة لـ %s	The round goes to %s
+مقفلة، والجولة لـ %s بأقل مجموع	Blocked: the round goes to %s on the lowest count
 مقفلة بالتعادل: لا نقاط	Blocked and tied: no points
 # 4.3 «توحيد المظهر» (AppearanceActivity, GlassStyle.material)
 توحيد المظهر	Match the design
@@ -997,18 +996,18 @@
 مسافة	Space
 اكتبوا الكلمة الناقصة	Type the missing word
 اللعبة تتسع لأربعة فرق	The game has room for four teams
-%s يكتب الكلمة في جواله	%s is typing the word on their phone
-كتب %s: %s	%s typed: %s
+الكلمة تنكتب في جوال %s	The word is being typed on %s's phone
+جواب %s: %s	%s's answer: %s
 اختاروا حرفًا من الخلية	Pick a letter on the board
 أنت أول واحد! جاوب بصوت عالٍ	You were first! Answer out loud
-%s ضغط أولًا	%s buzzed first
-%s ضغط أولًا: %s	%s buzzed first: %s
+أول ضغطة من %s	%s buzzed first
+أول ضغطة من %s: %s	%s buzzed first: %s
 حرف %s	Letter %s
 خمسة حروف	Five letters
 %s: الكلمة خمسة حروف	%s: the word has five letters
 %s: ما نعرف هذي الكلمة	%s: we don't know that word
 خمّن الكلمة: %s من %s	Guess the word: %s of %s
-%s خلّص، باقي الباقين ثواني	%s is done, the others have a few seconds
+أول جواب من %s، وباقي ثواني	First answer from %s, a few seconds left
 كلمة لكل خانة تبدأ بحرف %s	A word for every box starting with %s
 أي طرف؟	Which end?
 العب من جوالك	Play from your phone
@@ -1264,8 +1263,7 @@
 تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة	A one-word clue links your team's words on the board
 باقي %s	%s left
 دور %s: الكابتن يعطي التلميح	%s's turn: the captain gives the clue
-فاز %s: الكلمة الأخيرة وقعت على الثاني	%s won: the other team touched the ending word
-فاز %s	%s won
+الفوز لـ %s: الكلمة الأخيرة وقعت على الثاني	%s won: the other team touched the ending word
 فريقك يخمّن، باقي %s	Your team is guessing, %s left
 دور %s: باقي %s	%s's turn: %s left
 أنهِ الدور	End the turn
@@ -1308,11 +1306,11 @@
 ذئاب بين القرويين، من يكشفهم؟	Wolves among villagers, who finds them?
 %s ذئب	%s is a wolf
 %s لاعبين، منهم %s ذئاب	%s players, %s of them wolves
-%s ليس ذئبًا	%s is not a wolf
+%s مو ذئب	%s is not a wolf
 الليلة %s	Night %s
 باقي في القرية: %s	Left in the village: %s
-طلع من القرية: %s	Left the village: %s
-كان %s	Was %s
+خارج القرية: %s	Out of the village: %s
+الدور: %s	Was %s
 معك: %s	With you: %s
 أعلى مزايدة، يكتب أسماءه في جواله	The top bid types the names on their phone
 أغلق المزايدة	Close the bids
@@ -1320,9 +1318,9 @@
 ما أحد قدّم رقمًا	Nobody bid
 كم تقدر؟	How Many?
 من يسمّي أكثر في الموضوع؟	Who can name the most on a topic?
-%s سمّى %s من %s	%s named %s of %s
-%s يسمّي %s	%s names %s
-%s يكتب الآن	%s is typing now
+جواب %s: %s من %s	%s: %s of %s
+على %s تسمية %s	%s has to name %s
+الكتابة الآن عند %s	%s is typing now
 اكتب %s من: %s	Write %s of: %s
 كم تقدر تسمّي؟ من ١ إلى %s	How many can you name? From 1 to %s
 ما نجح: كل البقية +%s	Missed: everyone else +%s
@@ -1339,7 +1337,7 @@
 ليست هذه، جرّب غيرها	Not that one, try another
 ما أحد خمّن	Nobody guessed
 ما أحد خمّن بعد	Nobody has guessed yet
-%s يرسم، والباقي يخمّن	%s draws, the rest guess
+الرسم عند %s، والباقي يخمّن	%s draws, the rest guess
 الدور %s من %s	Turn %s of %s
 خمّنوا: %s	Guessed: %s
 صح! %s	Right! %s
@@ -1427,7 +1425,7 @@
 اضغط ما يناسب كل واحد بالترتيب: %s	Tap the match for each one in turn: %s
 اختر اللاعب الأنسب	Pick the player who fits best
 جاوب بصوت عالٍ	Answer out loud
-%s يجاوب	%s is answering
+الجواب عند %s	%s has the answer
 جاوبت غلط، انتظر الباقين	Wrong, wait for the others
 تلميح: %s	Hint: %s
 كفاية، نشوف النتيجة	Enough, show the result
@@ -1832,6 +1830,59 @@ tvOS	tvOS
 علّم زر جديد	Teach a new button
 اضغط أي زر في الريموت، واختر وش يفتح	Press any button on the remote and choose what it opens
 عشان التطبيق المقفل يطلب الرمز من أي زر. اضغط لتشغيلها	So a locked app asks for the PIN whatever button opens it. Press to turn it on
+دورك يا %s	Your turn, %s
+ما عندك حجر يركب، اسحب	None of your tiles fits, draw one
+ما عندك حجر يركب، مرّر	None of your tiles fits, pass
+اضغط حجر مضوّي	Tap a lit tile
+الدور الجاي لك	You are next
+أحجارك قدامك	Your tiles are in front of you
+أنت الأول	You came first
+مركزك %s	Your place: %s
+تعادل	A tie
+كسبت الجولة	You won the round
+نقاطك: %s	Your points: %s
+حجر واحد	1 tile
+حجرين	2 tiles
+%s أحجار	%s tiles
+%s حجر	%s tiles
+اللعب لـ %s	Playing to %s
+جوال %s مو متصل، خلّ الكمبيوتر يلعب الدور	%s's phone is not connected, let the computer play this turn
+وين تلقاه؟	Where do you find it?
+متى آخر مرة شفته؟	When did you last see it?
+عندك منه في البيت؟	Do you have it at home?
+تحبه؟	Do you like it?
+غالي ولا رخيص؟	Expensive or cheap?
+وش أول شي يجي في بالك عنه؟	What comes to mind first?
+تشوفه كل يوم؟	Do you see it every day?
+مين يحبه أكثر، الصغار ولا الكبار؟	Who likes it more, kids or adults?
+كم حجمه؟	How big is it?
+أنت اللي مو معنا	You are the odd one
+لا تبيّن!	Don't show it!
+خلصنا	Done
+اسأل %s	Ask %s
+بصوت عالي، أو اختر سؤالًا	Out loud, or pick a question
+السؤال لك من %s	A question for you from %s
+سؤال من %s إلى %s	A question from %s to %s
+جاوب بصوت عالي	Answer out loud
+اسمعوا الجواب زين	Listen well to the answer
+كسبت نقطة	You won a point
+كسبت نقطتين	You won 2 points
+الجولة الجاية لك	The next round is yours
+التخمين الحين عند %s	%s's turn to guess the word
+سؤال	asks
+الجاي	Next
+افتح	Open
+%s إلى %s لاعبًا	%s to %s players
+%s إلى %s لاعبين	%s to %s players
+الشكل البسيط	Simple look
+مكانك	Your seat
+باقي مكان	A free seat
+صوّروا الكود	Scan the code
+الجوالات على نفس الواي فاي	Phones on the same Wi-Fi
+أو اكتب العنوان في المتصفح	Or type the address in the browser
+كل الجوالات على نفس واي فاي التلفزيون	Every phone on the same Wi-Fi as the TV
+كل الجوالات على واي فاي البيت نفسه	Every phone on the same home Wi-Fi
+ما فتحت الصفحة؟ طفّ بيانات الجوال والـVPN	Page not opening? Turn off mobile data and VPN
 غيّر شكل الرئيسية والبطاقات والمناظر.	Change the look of the home, its cards and scenes.
 تشوف التغيير هنا قبل ما تعتمده.	You see the change here before you keep it.
 اختر وش يظهر على الرئيسية.	Choose what shows on the home.

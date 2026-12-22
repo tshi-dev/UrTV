@@ -77,8 +77,7 @@ public class LetterHiveActivity extends GameActivity {
     /** a phone's team: the phones take the two teams in turn (first phone team 1, second team 2, third team 1 ...) */
     private int teamOf(int seat) { return seat % 2; }
     private void startWithPhones() {
-        if (phones.room.count() < 2) return;
-        phones.room.start(); phoneLobby = false;
+        if (takeSeats(2, GamePhoneRoom.MAX_PLAYERS, null) == null) return;
         begin();
     }
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
@@ -179,7 +178,7 @@ public class LetterHiveActivity extends GameActivity {
             int b = phones.room.firstReplied();
             if (b >= 0) {   // the first phone to buzz: its team answers; the other phones are told
                 buzzed = b; play(QuizSound.CHIME);
-                for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.WAIT, names[teamOf(i)], i == b ? S.t("أنت أول واحد! جاوب بصوت عالٍ") : S.t("%s ضغط أولًا", phones.room.name(b)), "", null, null, -1);
+                for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.WAIT, names[teamOf(i)], i == b ? S.t("أنت أول واحد! جاوب بصوت عالٍ") : S.t("أول ضغطة من %s", phones.room.name(b)), "", null, null, -1);
                 redraw();
             }
         }
@@ -215,7 +214,7 @@ public class LetterHiveActivity extends GameActivity {
             root.addView(tile, at(PANEL_W, 144, x, 208 + t * 160));
         }
         if (won) {
-            TextView w = text(S.t("الفائز: %s", names[game.winner() - 1]), 56, L.ink, true); w.setMaxLines(2);
+            TextView w = text(S.t("الفوز لـ %s", names[game.winner() - 1]), 56, L.ink, true); w.setMaxLines(2);
             root.addView(w, at(PANEL_W, 124, x, 540));
             String[] labels = endLabels();
             for (int i = 0; i < 3; i++) root.addView(button(labels[i], sel == i), at(PANEL_W, 88, x, 672 + i * 96));
@@ -255,7 +254,7 @@ public class LetterHiveActivity extends GameActivity {
         } else if (judge && q.kind == HiveGame.Kind.BANK) {
             root.addView(answer(letter, digits(q.item.a[en ? 1 : 0]), STAMP_RIGHT), at(1728, 200, 96, 544));
         } else {
-            String line = !judge ? (buzzed >= 0 && onPhones() ? S.t("%s ضغط أولًا: %s", phones.room.name(buzzed), names[teamOf(buzzed)]) : S.t("جاوبوا بصوت مسموع")) : S.t("الحكم لكم: أي جواب صحيح يُحسب");
+            String line = !judge ? (buzzed >= 0 && onPhones() ? S.t("أول ضغطة من %s: %s", phones.room.name(buzzed), names[teamOf(buzzed)]) : S.t("جاوبوا بصوت مسموع")) : S.t("الحكم لكم: أي جواب صحيح يُحسب");
             root.addView(text(line, 64, L.ink, true), at(1728, 96, 96, 536));
             if (judge && q.kind == HiveGame.Kind.CATEGORY) {
                 TextView ex = text(S.t("أمثلة: %s", android.text.TextUtils.join(en ? ", " : "، ", q.hints)), 48, L.ink(0xCC), false); ex.setMaxLines(2);

@@ -17,7 +17,9 @@ Every family game but «الأسرع» is played with **one remote and no phones
 | `GamePrefs` | yes | what is remembered: each game's chips, the game opened last, the sound switch, the last 100 item ids of a game. Never a name or a score |
 | `GameLook` | yes | the colours: `paper, ink, tile, deep, tickOff, saff, onSaff, onDeep, onInk, ok, pink`, `ink(alpha)`, `SIDES[10]`; two sets, `PAPER` and `NIGHT` |
 | `GameActivity` | yes | the base class a game extends: the screen, the keys, the pause card, the hand-over, and the drawing blocks |
-| `QuizGamesActivity` | yes | the games list (the hub's «الألعاب» window): the registry as tiles |
+| `QuizGamesActivity` | yes | the games page (the hub's «الألعاب» window): the big scene of the game in focus and the row of cards (docs/GAMES-LOOK.md) |
+| `GamePeople` | no | the 20 characters' ids, who is free, the phone page with the drawings in it |
+| `GameArt`, `GameScene` | yes | the drawings as bitmaps; the one layer of places, characters and moves that «الشكل البسيط» leaves out |
 
 ## GameActivity: what a game writes and what it gets
 
@@ -68,7 +70,7 @@ Colours come only from `L` (`L.paper`, `L.ink`, `L.deep`, `L.saff`…): a game w
 6. **The tests**: add the engine to `ENGINES` in `tests/games_kit_test.py` and its checks to `tests/GamesKitTest.java` (or a test of its own, listed in `tests/run.sh` under the games block). `KhanatActivity` and `MissingWordActivity` are the two examples: one with a clock and marking, one with items, turns and a verdict.
 
 ## Night mode (4.3.3)
-Three picture buttons at the top of the games list (no words; TalkBack reads them): a moon, «وضع ليلي», dark or light only (off is the default; there is no automatic state, an old «automatic» value reads as off); a palette, «ألوان الليل», shown only while the night is on: three palettes (A «فحم دافئ», B «ليل أزرق», C «بيج خافت» the default; games/design/night-4-palettes.png). It is remembered per TV (`GamePrefs`: `night`, `palette`). `GameLook.of` decides in one place and every game, the list, the podium and the TV side of «الأسرع» read the colours from `GameLook` (the shared views through `QuizActivity.applyLook`); a phone's page follows the phone's own setting. `tests/games_kit_test.py` pins the contrast floors of every set (words 7:1; words on the green block and on saffron 4.5:1; the ten dimmed team colours 5:1 on every night ground) and `SunPos` against Riyadh and Mecca sunsets.
+Picture buttons at the top of the games list, beside the switch «الشكل البسيط» (no words; TalkBack reads them): a moon, «وضع ليلي», dark or light only (off is the default; there is no automatic state, an old «automatic» value reads as off); a palette, «ألوان الليل», shown only while the night is on: three palettes (A «فحم دافئ», B «ليل أزرق», C «بيج خافت» the default; games/design/night-4-palettes.png). It is remembered per TV (`GamePrefs`: `night`, `palette`). `GameLook.of` decides in one place and every game, the list, the podium and the TV side of «الأسرع» read the colours from `GameLook` (the shared views through `QuizActivity.applyLook`); a phone's page follows the phone's own setting. `tests/games_kit_test.py` pins the contrast floors of every set (words 7:1; words on the green block and on saffron 4.5:1; the ten dimmed team colours 5:1 on every night ground) and `SunPos` against Riyadh and Mecca sunsets.
 
 ## Two rules the games share since 4.3.2
 
@@ -83,7 +85,7 @@ Three picture buttons at the top of the games list (no words; TalkBack reads the
 
 - **Dark and light.** `GameLook` has the two sets and every block draws from it, but `GameLook.of` gives `PAPER` to every UrTV look for now: «الأسرع» has shipped on paper under the dark home, and the owner approved that look. Switching the dark looks to `NIGHT` is that one line (the quiz keeps its own constants and would stay on paper).
 - **«الأسرع» is not refactored onto the kit.** Its drawing code is pinned line by line in `tests/quiz_test.py` and `tests/step52_test.py`; the kit reuses its `InkLetter`, `CheckView`, `ConfettiView` and `QuizSound` instead of moving them. It is in the registry like the others.
-- **The games list** keeps the class name `QuizGamesActivity` (the hub and its tests point at it). Takka's banner has its first line's place while the first games are on the screen ([ADS.md](ADS.md)); the first focus is still a game.
+- **The games list** keeps the class name `QuizGamesActivity` (the hub and its tests point at it). Takka's small banner stands beside its title.md](ADS.md)); the first focus is still a game.
 - **Seven rows of chips at most** fit the setup screen (from the seventh the rows are 76 px instead of 88); a game with more settings groups them.
 
 ## What needs a real TV
@@ -97,11 +99,11 @@ The night colours start on **dim beige** (the third palette, the owner's choice)
 
 ## The games list (owner's notes on build 413)
 
-- The two header buttons are pictures only (`GameIcons`): a moon (filled = night on) and a palette (1 to 3 dots filled = the palette). There is no sentence under the title and no phones filter: how a game is played is chosen on the game's own page. The page title and the tile titles have a taller line and a bottom padding so the tail of «ع» and «ر» is never cut.
-- A game's tile carries one quiet outlined tag, the same for all: «ريموت» (one remote), «جوالات» (phones only: `GameRegistry.needsPhones`) or «ريموت أو جوالات» (the older games, which have both: «واحد مو معنا», «بدون كلام», «الكلمة المفقودة», «خلية الحروف», «خمّن الكلمة», «خمس خانات», دومينو; `PHONE_GAMES` and `GameRegistry.way`). Those seven games ask «كيف تلعبون؟» (ريموت واحد / جوالات) as the FIRST row of their setup page, kept per game (`modeChip`); with phones the rows the phones decide (the number of players) and «الأسماء» are not shown (`phoneHidden`, `GameChips.hide`).
+- The two header buttons are pictures only (`GameIcons`): a moon (filled = night on) and a palette (1 to 3 dots filled = the palette). There is no sentence under the title and no phones filter: how a game is played is chosen on the game's own page. Every name is lowered to fit before it is cut, in a box taller than its line, so the dots of a last «ي» stay whole.
+- The big scene says in a few words how many play and with what: «ريموت» (one remote), «جوالات» (phones only: `GameRegistry.needsPhones`) or «ريموت أو جوالات» (the older games, which have both: «واحد مو معنا», «بدون كلام», «الكلمة المفقودة», «خلية الحروف», «خمّن الكلمة», «خمس خانات», دومينو; `PHONE_GAMES` and `GameRegistry.way`). Those seven games ask «كيف تلعبون؟» (ريموت واحد / جوالات) as the FIRST row of their setup page, kept per game (`modeChip`); with phones the rows the phones decide (the number of players) and «الأسماء» are not shown (`phoneHidden`, `GameChips.hide`).
 - A setup page lists only the rows that fit above the start button; with more rows the list scrolls with the focus and shows ▲ or ▼.
 - «ابدأ» always starts the game. The names are the optional «الأسماء» button beside it (the page keeps them per TV); nothing asks for them first.
-- Every tile and every setup page says in a word how the game is played (the tag above; the setup page's corner shows «جوالات» or «ريموت» as the first row is picked). Every row of a setup page fits above the start button (88 down to 56 px a row), so «الصوت» is never under the fold. The phone room is one block: the QR and the address in Latin digits (the code is inside it), the phones as name tiles, «ناقص لاعب» / «ناقص ٢» only while players are missing, «ابدأ» with the focus (grey until enough have come) and, for a game that has a remote way (`remoteWay()`), «نلعب بالريموت» beside it; no «أغلق الغرفة» button (Back is the key).
+- Every tile and every setup page says in a word how the game is played (the big scene, not the small card; the setup page's corner shows «جوالات» or «ريموت» as the first row is picked). Every row of a setup page fits above the start button (88 down to 56 px a row), so «الصوت» is never under the fold. The phone room is the tent of docs/GAMES-LOOK.md: the seats, the code with its address, «ابدأ».
 
 ## «طريقة اللعب»: the small «!» and the panel behind it (4.4)
 Every game has a **«!»**, a small mark (48 x 48) at the top end corner of its start screen, quiet like a hint key. **Up** from the first row of chips reaches it (a saffron ring, the same size), **OK** opens «طريقة اللعب», **down** leaves it. **Menu** opens the panel from the start screen, and in a round pauses the game first (the clocks stop; a secret on the screen or the names page keeps it closed). **Back** or Menu closes it, **▲ ▼** scroll (▲ ▼ show at the edges when there is more). «الأسرع» (its own screen, `QuizActivity`) has the same «!» on its setup.
