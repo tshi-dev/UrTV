@@ -31,6 +31,7 @@ public final class PairGuardRun {
             for (String m : IdleSetRule.MINUTES) cmds.addAll(IdleSetRule.commands(IdleSetRule.ms(m), "600000\n0"));
             cmds.add("cmd package install -r -S 12345678");                          // SetupInstall.stream (the exec path)
             cmds.add("cmd package install -i com.android.vending -r -S 12345678");
+            cmds.add("cmd package compile -m speed-profile -f sa.urtv.home 2>&1");   // SetupTweaks.compileCmd with under 1 GB free (the fake TVs of the scenarios have more)
             TreeSet<String> out = new TreeSet<>();
             for (String c : cmds) if (c.indexOf('\n') < 0) out.add(PairGuard.shape(c));   // a command of several lines is never sent over the paired route
             for (String s : out) System.out.println(s);

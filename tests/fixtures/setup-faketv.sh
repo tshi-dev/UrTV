@@ -3,7 +3,7 @@
 # (as `$PY -I optimize/tv.py <command>` and `--batch`) and the app's Java steps (tests/SetupParityRun.java, one command per call) talk to this one
 # TV, so their effects can be compared. The TV's commands are shell functions over files in $T/tv; a command line is run with eval, so
 # `a; b`, `2> /dev/null`, `| grep` and `echo` work as on the TV. Every change is written to $T/changes, one line each.
-#   env: T (the folder), SDK (34), COMPILE_FAIL=yes (cmd package compile fails), MAKER (TCL), RCMODE=1 (exit with the command's own code: the Java side reads it as AdbClient.run does)
+#   env: T (the folder), SDK (34), COMPILE_FAIL=yes (cmd package compile fails), COMPILE_SLOW=yes (it takes long), MAKER (TCL), RCMODE=1 (exit with the command's own code: the Java side reads it as AdbClient.run does)
 shift 2   # -I optimize/tv.py
 S="$T/tv"; mkdir -p "$S"
 change() { echo "$*" >> "$T/changes"; }
@@ -83,7 +83,7 @@ cmd() {
     appops) shift; appops "$@" ;;
     package) case "$2" in
                resolve-activity) echo "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false"; echo "${HOME_NOW:-com.google.android.apps.tv.launcherx/.home.HomeActivity}" ;;
-               compile) change "cmd package ${*:2}"; if [ "${COMPILE_FAIL:-}" = yes ]; then echo "Failure: dex2oat failed"; else echo Success; fi ;;
+               compile) change "cmd package ${*:2}"; if [ "${COMPILE_SLOW:-}" = yes ] && [ "$3" != --reset ]; then exec sleep 20; fi; if [ "${COMPILE_FAIL:-}" = yes ]; then echo "Failure: dex2oat failed"; else echo Success; fi ;;
                query-activities)   # SETTINGS_ACTS answer android.settings.SETTINGS, TV_ACTS a channel/input VIEW or SETUP_INPUTS (NO_SETTINGS=yes: none)
                  case "$*" in
                    *android.settings.SETTINGS*) [ "${NO_SETTINGS:-}" = yes ] && return 0; printf '%s\n' ${SETTINGS_ACTS:-com.android.tv.settings/.MainSettings} | sed 's/^/    /' ;;
@@ -129,6 +129,7 @@ ps() { seq 1 "${PROCS:-300}"; }
 top() { echo "Tasks: 300 total"; echo "400%cpu  10%user   0%nice   8%sys 350%idle   0%iow"; }
 df() { echo "Filesystem 1K-blocks Used Available Use% Mounted on"; echo "/dev/block/dm-5 ${DF_TOTAL:-16777216} 4194304 ${DF_AVAIL:-12582912} 25% /data"; }
 sync() { :; }
+sleep() { command sleep 0.02; }   # the dots beside a long command (tweaks: compile) without its waits
 input() { :; }
 
 if [ "${1:-}" = --batch ]; then

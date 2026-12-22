@@ -39,6 +39,7 @@ public final class PairCommandShapes {
         "cmd appops set P RUN_IN_BACKGROUND default",
         "cmd appops set P RUN_IN_BACKGROUND deny",
         "cmd notification allow_listener P",
+        "cmd package compile -m speed -f P N>&N & p=$!; n=N; while kill -N $p N> /dev/null; do n=$((n+N)); [ $n -le N ] || { kill $p; echo Still; break; }; echo .; sleep N; done; wait $p",
         "cmd package compile -m speed-profile -f P N>&N",
         "cmd package install -i P -r -S N",
         "cmd package install -r -S N",

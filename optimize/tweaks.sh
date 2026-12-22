@@ -5,8 +5,10 @@
 #                                  normally; on one set its idle CPU fell 31% -> 6%)
 #                                - app caches trimmed, only when the free storage is low (under 1 GB or 10%): the
 #                                  caches (thumbnails, app data to load) are useful while there is room
-#                                - our two apps compiled ahead of time from their profile (cmd package compile -m speed-profile,
-#                                  Android 7 and newer): a sideloaded app runs on the JIT until Android's idle job compiles it
+#                                - our two apps compiled ahead of time (cmd package compile, Android 7 and newer): a sideloaded
+#                                  app runs on the JIT until Android's idle job compiles it. Whole (-m speed) with 1 GB free or
+#                                  more, else only from their profile (-m speed-profile), which is empty right after an install.
+#                                  What it gains is not measured yet (docs/PERF.md B, before and after)
 #   optimize/tweaks.sh restore   back to the values the TV had before (the journal optimize/run/tweaks-journal.txt, written
 #                                by the first apply: a value that was not set is deleted, not written); a TV with no journal
 #                                gets Android's defaults
@@ -161,7 +163,9 @@ if [ "$1" = apply ]; then
   # trimming throws away every app's cache (thumbnails, things apps would load again): only worth it when storage is short
   space=$("$PY" -I optimize/tv.py "df -k /data 2> /dev/null | tail -n 1" | tr -d '\r' | awk '{print $2, $4}') || space=""
   read -r total avail <<< "$space" || true
+  room=no
   if [[ "${total:-}" =~ ^[0-9]+$ && "${avail:-}" =~ ^[0-9]+$ && "$total" -gt 0 ]]; then
+    [ "$avail" -lt 1048576 ] || room=yes   # for our apps' compiled code, below
     if [ "$avail" -lt 1048576 ] || [ $((avail * 10)) -lt "$total" ]; then
       cmds+=("pm trim-caches 999G")
       echo "Free storage is low ($((avail / 1024)) MB of $((total / 1024)) MB): app caches trimmed."
@@ -212,15 +216,20 @@ for kv in "${pswant[@]+"${pswant[@]}"}"; do   # the standby bucket is the system
     else echo "!! ${kv%%=*}: this TV did not take the value (asked for ${kv#*=}, it says $got)"; bad=1; fi
   fi
 done
-# Our two apps, compiled ahead of time from their profile (Android 7 / SDK 24 and newer; the same commands as SetupTweaks.java). Only an app that
-# is on the TV, and only a «Success» is journaled; anything else is said and left to Android's own idle job (nothing to put back).
+# Our two apps, compiled ahead of time (Android 7 / SDK 24 and newer; the same commands as SetupTweaks.java). Only an app that
+# is on the TV, and only a «Success» (or a compile still going, below) is journaled; anything else is said and left to Android's own idle job (nothing to put back).
+# The whole app can take minutes, and a command silent for 60 s is cut off (tv.py): a dot is printed every 5 s meanwhile, and after 90 s only the
+# waiting ends («Still»): the TV's package service goes on by itself.
 if [ "$1" = apply ]; then
   if [ "$SDK" -lt 24 ]; then echo "Our apps: not compiled ahead of time (cmd package compile needs Android 7; this TV is SDK $SDK_SAY)"
   else
     for p in $OURS; do
       "$PY" -I optimize/tv.py "pm list packages $p" 2> /dev/null | tr -d '\r' | grep -x "package:$p" > /dev/null || continue
-      r=$("$PY" -I optimize/tv.py "cmd package compile -m speed-profile -f $p 2>&1" 2> /dev/null | tr -d '\r') || r=""
-      if grep -qx Success <<< "$r"; then jset "compiled_$p" speed-profile; echo "Compiled ahead of time: $p"
+      if [ "$room" = yes ]; then m=speed; c="cmd package compile -m speed -f $p 2>&1 & p=\$!; n=0; while kill -0 \$p 2> /dev/null; do n=\$((n+1)); [ \$n -le 18 ] || { kill \$p; echo Still; break; }; echo .; sleep 5; done; wait \$p"
+      else m=speed-profile; c="cmd package compile -m speed-profile -f $p 2>&1"; fi
+      r=$("$PY" -I optimize/tv.py "$c" 2> /dev/null | tr -d '\r') || r=""
+      if grep -qx Success <<< "$r"; then jset "compiled_$p" "$m"; echo "Compiled ahead of time: $p"
+      elif grep -qx Still <<< "$r"; then jset "compiled_$p" "$m"; echo "Compiling ahead of time: $p (more than 90 s: the TV finishes it by itself)"
       else echo "info: $p was not compiled ahead of time (the TV said: $(tail -n 1 <<< "${r:-nothing}")); Android compiles it later by itself"; fi
     done
   fi
