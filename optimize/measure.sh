@@ -150,7 +150,7 @@ frames() {   # dumpsys gfxinfo's summary as one phrase; nothing when it drew not
 }
 speed_of_home() {
   local i r starts="" returns="" g line="" shown
-  tv "pm path $H" 2> /dev/null | grep -q '^package:' || { echo "speed: our home is not on this TV"; return 0; }
+  tv "pm path $H" 2> /dev/null | grep '^package:' > /dev/null || { echo "speed: our home is not on this TV"; return 0; }
   if [ "$speed" = yes ] && [ "$mode" != --screensaver ]; then
     echo "measuring the home's speed (about 2 minutes): please leave the remote…"
     for i in 1 2 3; do
