@@ -39,7 +39,7 @@ async function open(files, size = [1920, 1080], page = 'dist/tv.html', hash = ''
     if (/thesportsdb/.test(u)) return ok({ events: null, results: null, table: null });
     return r.abort();
   });
-  const p = await ctx.newPage();
+  const p = (await ctx.route(/\/assets\/fonts\/[^/]*$/, r => r.fulfill({ path: path.join(ROOT, 'assets/fonts', r.request().url().split('/').pop()), headers: { 'Access-Control-Allow-Origin': '*' } }).catch(() => r.abort())), await ctx.newPage());
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
   await p.clock.setFixedTime(NOW);

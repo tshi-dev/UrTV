@@ -76,7 +76,7 @@ check("every key of the screensaver's list is one the app writes, with the very 
 check("every key of the home's and the adhan's lists is written by the home app, with that type",
       not mismatches(home_keys, home_w, const_keys) and not mismatches(adhan_keys, adhan_w), mismatches(home_keys, home_w, const_keys) + mismatches(adhan_keys, adhan_w))
 never = {"tasks", "taskSeq", "updateChannel", "latestChannel", "latestVersion", "autoUpdate", "ramtier", "ownRev", "ownMode", "homeMine", "lookPrev", "presetBefore",
-         "adhan_own", "adhan_fajr_own", "adhan_fajr_own_second", "adhan_at", "position", "station", "surah", "playing_at", "key_apps_tv", "back_saver_tv", "pin"}
+         "adhan_own", "adhan_fajr_own", "adhan_fajr_own_second", "adhan_at", "position", "surah", "playing_at", "key_apps_tv", "back_saver_tv", "pin"}
 check("never in the lists: the tasks, the update channel and auto-update, the person's own photos and own adhan, what played and when, sync states, any PIN",
       not never & (set(saver_keys) | set(home_keys) | set(adhan_keys)), never & (set(saver_keys) | set(home_keys) | set(adhan_keys)))
 check("the parental file is never read, nor the phone sessions, by the backup", "Parental" not in backup and "Sessions" not in backup and "getSharedPreferences(\"Parental\"" not in rule)
@@ -120,9 +120,34 @@ else:
     check("the file's date on its own line in words and the TV's digits (never beside the file name in one mixed line)",
           (v["made_ar"], v["made_latin"], v["made_bad"]) == ("١ ديسمبر ٢٠٢٦، ١٧:٣٨", "9 مارس 2026", "[]"), (v["made_ar"], v["made_latin"], v["made_bad"]))
 
+    check("the later sections read back whole: control centre, duas (longer than any other value), games, reciter and station, phone message; no play state, no names",
+          v["new_read"] == "true" and v["new_duas_whole"] == "true" and v["new_same"] == "0"
+          and v["new_control"] == "{known=apps, layout=tall, off=speed, rows=games,net}" and v["new_games"] == "{chips_missing-word=a=1, night=1, packMode_quiz-a=1, sound=false}"
+          and v["new_adhan"] == "{reciter=afasy, station=3, station_order=2}" and v["new_home"] == "{phone_message=false, phone_message_over_apps=false}",
+          (v["new_read"], v["new_duas_whole"], v["new_same"], v["new_control"], v["new_games"], v["new_adhan"], v["new_home"]))
+    check("taught buttons: taken on the same TV model, skipped on another (and said so); games skipped when the screensaver is too old to take them",
+          v["same_model"] == "[keys, names] false" and v["other_model"] == "{} true" and v["old_saver_games"] == "{}", (v["same_model"], v["other_model"], v["old_saver_games"]))
+    check("each new part has its own line, the taught buttons count once", all(x in v["new_summary"] for x in ("مركز التحكم", "الأدعية والتذكيرات", "الألعاب", "أزرار الريموت: تغيير واحد")), v["new_summary"])
+    check("an empty duas list or no taught button is not written (never takes the other TV's away); an older file still restores",
+          v["none_left_out"] == "true" and v["older_file"] == "true [home] false", (v["none_left_out"], v["older_file"]))
+    check("a dua with the person's own sound keeps it only for a file of the same name here", v["dua_sounds"] == "a:7,a:7,[],q:afasy:18", v["dua_sounds"])
+
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(APP / "GamesCopy.java"), str(ROOT / "tests/GamesCopyRun.java")], check=True)
+        r = subprocess.run(["java", "-cp", tmp, "sa.urtv.screensaver.GamesCopyRun"], capture_output=True, text=True)
+        print(r.stdout, end="")
+        failed += r.returncode != 0 or r.stdout.count("PASS ") != 2
+
+center = lists("CONTROL_KEYS")
+center_w = written([read(HOME / "ControlCenter.java")])
+check("«مركز التحكم»'s keys are the ones it writes", not mismatches(center, center_w), mismatches(center, center_w))
+check("the taught buttons and the duas come back through their own checks", "TaughtKeys.parse((String) taught.get(\"keys\"))" in backup
+      and "BackupTilawah.restoreDuas(c, (String) duas, BackupRule::duaSound)" in backup and "BackupRule.otherModel(here, r)" in screen
+      and 'case "phone_games_restore":' in provider and '"games_copy".equals(method)' in provider)
+
 # ---- the screen on the TV
 check("«راح يتغيّر» first, always: the file is read and compared on the worker, nothing is written before «رجّعها»; the focus starts on «إلغاء»",
-      "BackupRule.changes(Backup.now(this), r)" in fn(screen, "private void confirm(") and "no.post(no::requestFocus);" in screen
+      "here = r.ok() ? Backup.now(this)" in fn(screen, "private void confirm(") and "BackupRule.changes(here, r)" in fn(screen, "private void confirm(") and "no.post(no::requestFocus);" in screen
       and "Backup.restore(this, changes)" in fn(screen, "private void apply(") and screen.count("Backup.restore(") == 1)
 check("«راح يتغيّر»: the file's name on its own left-to-right line, the date on its own line", "source.setTextDirection(View.TEXT_DIRECTION_LTR);" in screen
       and "BackupRule.madeLine(r.made, Digits.latin())" in screen and "S.sep() + Digits.of(r.made)" not in screen)

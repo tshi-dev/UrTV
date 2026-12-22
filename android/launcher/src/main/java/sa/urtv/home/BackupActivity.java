@@ -15,6 +15,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -208,12 +209,14 @@ public class BackupActivity extends Activity implements PrivateScreen {
         col.addView(text(S.t("جارٍ القراءة…"), 18, "Medium", TEXT), row(0));
         worker.execute(() -> {
             BackupRule.Read r = BackupRule.decode(text);
-            List<BackupRule.Change> changes = r.ok() ? BackupRule.changes(Backup.now(this), r) : null;
+            Map<String, Map<String, ?>> here = r.ok() ? Backup.now(this) : null;
+            List<BackupRule.Change> changes = r.ok() ? BackupRule.changes(here, r) : null;
+            boolean otherTv = r.ok() && BackupRule.otherModel(here, r);
             main.post(() -> {
                 busy = false;
                 if (isDestroyed()) return;
                 if (!r.ok()) { first(why(r.error)); return; }
-                showChanges(changes, from, r);
+                showChanges(changes, from, r, otherTv);
             });
         });
     }
@@ -227,7 +230,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
         }
     }
 
-    private void showChanges(List<BackupRule.Change> changes, String from, BackupRule.Read r) {
+    private void showChanges(List<BackupRule.Change> changes, String from, BackupRule.Read r, boolean otherTv) {
         col.removeAllViews();
         col.addView(text(S.t("راح يتغيّر"), 28, "Medium", TEXT), row(dp(6)));
         // the file's name on its own left-to-right line, its date on its own line in words (never the two in one mixed line)
@@ -236,6 +239,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
         String when = BackupRule.madeLine(r.made, Digits.latin());
         col.addView(source, row(dp(when.isEmpty() ? 16 : 4)));
         if (!when.isEmpty()) col.addView(text(when, 14, "Regular", DIM), row(dp(16)));
+        if (otherTv) col.addView(text(S.t("الأزرار اللي علّمتها ما ترجع: هذا تلفزيون من نوع ثاني."), 14, "Regular", DIM), row(dp(16)));
         if (changes.isEmpty()) {
             col.addView(text(S.t("النسخة نفس إعداداتك الحالية، ما فيه شي يتغيّر."), 17, "Regular", TEXT), row(dp(20)));
             View back = card(S.t("رجوع"), v -> first(null));

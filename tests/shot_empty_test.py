@@ -6,7 +6,7 @@ empty; optimize/png_small.py makes the 960 px copy with the standard library whe
 
     python3 tests/shot_empty_test.py          (no TV needed)
 """
-import io, os, random, shutil, struct, subprocess, sys, tempfile, types, zlib
+import io, os, random, shlex, shutil, struct, subprocess, sys, tempfile, types, zlib
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 for name in ["adb_shell", "adb_shell.adb_device", "adb_shell.auth", "adb_shell.auth.keygen", "adb_shell.auth.sign_pythonrsa"]:
@@ -96,7 +96,7 @@ def shot_sh(capture, pillow):
     py.write_text(f"""#!/usr/bin/env bash
 if [ "$2" = optimize/tv.py ]; then [ "$3" = --shot ] && cp "{t}/cap.png" "$4"; exit 0; fi
 case "$*" in *"import PIL"*) [ "{pillow}" = yes ] || exit 1 ;; esac
-exec {sys.executable} "$@"
+exec {shlex.quote(sys.executable)} "$@"
 """)
     py.chmod(0o755)
     r = subprocess.run(["bash", str(tree / "optimize/shot.sh"), "now", "x"], env=dict(os.environ, PY=str(py)), capture_output=True, text=True, cwd=tree)
