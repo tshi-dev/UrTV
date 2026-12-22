@@ -32,9 +32,11 @@ public final class TrustLeaseRun {
         HeldKey k = new HeldKey(); int home = 3; long end = TrustLease.GOOD_MS;
         TrustLease y = new TrustLease(); y.answer(y.ask(), true, true, true, 0);
         boolean down = !k.ours(home, true, end - 50) && y.take(end - 50); k.down(home, true, true, end - 50);
-        ok("add-on: Home pressed just before the yes ends and let go just after it: the UP is ours too, and the filter waits for it", down && !y.take(end + 50) && k.held(end + 50) && k.ours(home, false, end + 50) && k.home() && k.up(home) && !k.held(end + 60) && !k.ours(home, false, end + 60));
+        ok("add-on: Home pressed just before the yes ends and let go just after it: the UP is ours too, and the filter waits for it", down && !y.take(end + 50) && k.held(end + 50) && k.ours(home, false, end + 50) && k.home(home) && k.up(home) && !k.held(end + 60) && !k.ours(home, false, end + 60));
         k.down(home, true, true, 0);
         ok("add-on: a new press is judged afresh, another key is not ours, an UP that never comes holds nothing longer than ten seconds", !k.ours(4, false, 10) && !k.held(HeldKey.LONGEST_MS) && !k.ours(home, false, HeldKey.LONGEST_MS) && !k.ours(home, true, 20) && !k.held(20));
+        k.down(home, true, true, 0); k.ours(20, true, 5); k.down(20, true, false, 5);
+        ok("add-on: another button taken while Home is held: each UP is its own press's, and the filter waits for both", k.ours(20, false, 6) && !k.home(20) && k.up(20) && k.held(7) && k.ours(home, false, 7) && k.home(home) && k.up(home) && !k.held(8));
         k.down(home, false, false, 30);
         ok("add-on: a press we let through stays the TV's", !k.held(31) && !k.ours(home, false, 31));
         ok("add-on: a no is a no at once", d.answer(d.ask(), true, false, false, 2) && !d.filter(2) && d.left(2) == 0);

@@ -31,6 +31,7 @@ public final class HomeBookRun {
         public boolean armTrial(int s, String id) { return true; }
         public void disarmTrial() { }
         public boolean armRecovery(int s, String word) { return true; }
+        public void disarmRecovery() { }
     }
 
     private static String until(Files2 f, String name) throws Exception {

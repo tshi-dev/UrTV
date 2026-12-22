@@ -1,0 +1,145 @@
+package sa.urtv.home.setup;
+
+import java.io.IOException;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+
+/**
+ * 4.4, the remote's safety: the ONE place of this app that runs a command which changes who holds Home: given to ours, given back, the TV's own home turned off (tests/home_trust_test.py
+ * fails when another one appears). Every one runs under the lock of Home, kept for the whole of it, and right before each command, inside the lock, everything the caller decided on is read
+ * again: the state with its trial and its debt, who holds Home, and the person's choice. One of them is another: nothing (more) is run, and the caller is told. No lock: nothing is run.
+ */
+final class HomeSwitch {
+    static final int LOCK_MS = 15_000;
+    static final String US_ROLE = "cmd role add-role-holder --user 0 android.app.role.HOME " + SetupEngine.SELF, US_HOME = "cmd package set-home-activity --user 0 '" + SetupEngine.HOME_ACTIVITY + "'";
+
+    /** written while a command gives ours Home: found by a give-back, its writer died in the middle, and the command may still land on the TV within {@link #LANDS_MS} */
+    static final String GIVING = "home-giving.txt";
+    static final int LANDS_MS = 20_000;
+
+    /** what the caller decided on, taken before anything waits */
+    static final class Seen {
+        final HomeTrust trust;
+        final String home;             // who held Home then (a component, or its package); "": a home that is not ours is never touched, also when it is the TV's own
+        final BooleanSupplier still;   // more of the caller's own: the person's choice
+        Seen(HomeTrust trust, String home, BooleanSupplier still) { this.trust = trust; this.home = home; this.still = still; }
+        Seen(HomeTrust trust, String home) { this(trust, home, () -> true); }
+    }
+
+    /** OURS; REFUSED: the TV did not take it; STOPPED: something changed and nothing was run; CUT: it changed when a command had run already */
+    enum Give { OURS, REFUSED, STOPPED, CUT }
+    private enum Now { AS_SEEN, THEIRS, CHANGED }
+
+    private final SetupEngine e;
+    private final SetupEngine.Store store;
+    /** the TV's own home was not seen to open, so ours was left in its place */
+    boolean stockShut;
+
+    HomeSwitch(SetupEngine e, SetupEngine.Store store) { this.e = e; this.store = store; }
+
+    /** the check inside the lock. {@code to}: who gets Home; THEIRS: a home somebody chose since */
+    private Now now(Seen s, String to) throws IOException {
+        String h = e.resolveHome();
+        if (!s.trust.same(store.trust()) || !s.still.getAsBoolean()) return Now.CHANGED;
+        if (h.isEmpty() && !s.home.isEmpty()) return Now.CHANGED;   // the TV does not say
+        return SetupEngine.realHome(h) && !pkg(h).equals(pkg(s.home)) && !pkg(h).equals(to) ? Now.THEIRS : Now.AS_SEEN;
+    }
+
+    private static String pkg(String component) { int i = component.indexOf('/'); return i < 0 ? component : component.substring(0, i); }
+
+    /** Home is given to ours. Android 9 and older have no `cmd role`: only the second command counts there */
+    Give give(Seen s, boolean noRole) throws IOException {
+        try (java.io.Closeable l = store.lock("home", LOCK_MS)) {
+            if (l == null) return Give.STOPPED;
+            store.put(GIVING, "1\n");
+            boolean ok = true;
+            Give stop = Give.STOPPED;
+            for (String c : new String[] {US_ROLE, US_HOME}) {
+                if (now(s, SetupEngine.SELF) != Now.AS_SEEN) { store.put(GIVING, ""); return stop; }
+                stop = Give.CUT;
+                if (e.run(c).code != 0 && !(noRole && c.equals(US_ROLE))) ok = false;
+                if (c.equals(US_ROLE) && e.resolveHome().startsWith(SetupEngine.SELF + "/")) s = new Seen(s.trust, SetupEngine.HOME_ACTIVITY, s.still);   // ours has it: another home from here on is somebody's choice
+            }
+            store.put(GIVING, "");
+            return !s.trust.same(store.trust()) ? Give.CUT : ok ? Give.OURS : Give.REFUSED;
+        }
+    }
+
+    /** the TV's own home is turned off; null: something changed, nothing was run */
+    AdbClient.Result stockOff(Seen s, String stockPkg) throws IOException {
+        try (java.io.Closeable l = store.lock("home", LOCK_MS)) {
+            return l == null || now(s, SetupEngine.SELF) != Now.AS_SEEN ? null : e.run("pm disable-user --user 0 " + stockPkg);
+        }
+    }
+
+    /**
+     * The TV's own home (or {@code holder}, who held Home before the switch) gets Home back. True only when no command that gives ours Home still runs and Home was read back after the
+     * last one: the records of the switch say so then, still under the lock. A home the person chose since stays. {@code helpers}: the stock home's helpers are turned on too.
+     */
+    boolean back(Seen s, String stock, String holder, boolean helpers) throws IOException {
+        stockShut = false;
+        try (java.io.Closeable l = store.lock("home", LOCK_MS)) {
+            if (l == null || !move(s, stock, holder, helpers)) return false;
+            if (String.valueOf(store.get(GIVING)).startsWith("1")) {
+                e.sleep(LANDS_MS);
+                if (!move(s, stock, holder, helpers)) return false;
+                store.put(GIVING, "");
+            }
+            e.restored();
+            return true;
+        }
+    }
+
+    private boolean move(Seen s, String stock, String holder, boolean helpers) throws IOException {
+        if (!s.trust.same(store.trust())) return false;
+        String stockPkg = pkg(stock), back = holder.isEmpty() ? stockPkg : holder;
+        if (helpers) for (String h : SetupLists.HOME_HELPERS) e.run("pm enable " + h);
+        e.run("pm enable " + SetupEngine.WRAITH);
+        e.run("pm enable " + stockPkg);
+        if (!back.equals(stockPkg)) e.run("pm enable " + back);
+        Set<String> off = e.packages("pm list packages -d");
+        if (off == null) return false;
+        String h = e.resolveHome();
+        if (SetupEngine.realHome(h) && !pkg(h).equals(pkg(s.home)) && (s.home.isEmpty() || !pkg(h).equals(back))) return !off.contains(stockPkg);   // not ours: it stays
+        // before Home is moved the TV's own home must be on and seen in front; else ours stays where it is (never a TV with no home that works)
+        if (off.contains(back) || !pkg(h).equals(back) && !e.opens(back, stock)) { stockShut = true; return false; }
+        e.run(RescueHome.DISARM);   // 4.4 (R7): the stock home is back, the fallback home is not needed
+        String[] cmds = {"cmd role add-role-holder --user 0 android.app.role.HOME " + back, back.equals(stockPkg) ? "cmd package set-home-activity --user 0 " + SetupEngine.q(stock) : null};
+        for (String c : cmds) {
+            if (c == null) continue;
+            Now n = now(s, back);
+            if (n != Now.AS_SEEN) return n == Now.THEIRS;
+            e.run(c);
+        }
+        if (stockPkg.equals(SetupEngine.LAUNCHERX)) e.run("cmd notification allow_listener " + SetupEngine.NOTIFICATION_LISTENER);
+        for (int i = 0; ; i++) {
+            e.run("input keyevent KEYCODE_HOME");
+            if (e.resolveHome().startsWith(back + "/")) return true;   // a quick TV is checked at once, before any wait
+            if (i == 3) return false;
+            e.sleep(3000);
+            if (e.resolveHome().startsWith(back + "/")) return true;
+        }
+    }
+
+    /** what Android itself says, with no adb */
+    interface Tv {
+        /** who holds Home, as a component; "" not known */
+        String home();
+        /** it is on the TV and turned on */
+        boolean on(String pkg);
+    }
+
+    /**
+     * The ONE place that pays the debt of a rescue, whoever restored the TV (the alarm, a start of the TV, «تراجع», a computer): under the lock of Home, with no command of ours that may still
+     * land, a home that is not ours holds Home, and everything our setup turned off is on. False: it is not so (yet)
+     */
+    static boolean pay(SetupEngine.Store store, HomeBook book, Tv tv) {
+        if (!store.trust().owed()) return true;
+        try (java.io.Closeable l = store.lock("home", 5_000)) {
+            HomeTrust t = store.trust();
+            if (l == null || String.valueOf(store.get(GIVING)).startsWith("1") || !SetupEngine.realHome(tv.home())) return false;
+            for (String p : SetupEngine.turnedOff(store)) if (!tv.on(p)) return false;
+            return !t.owed() || book.paid(t.get("id"));
+        } catch (IOException ex) { return false; }
+    }
+}

@@ -66,6 +66,7 @@ public final class HomeDoor {
             l.t = HomeTrial.LIVE.asked(t);
             if (l.t != t) HomeState.asked(c);   // the person's no is not on the disk yet: written again
             l.held = HomeState.held(c);
+            if (f.get(HomeTrust.FILE) == null && !"1".equals(t.get("wait"))) HomeState.settle(c);   // Android says now who Home is
             if (!l.t.mayAnswer() || l.held) {
                 l.broken = PassRule.broken(f.get(TRIES));
                 l.stock = stock(c);

@@ -50,7 +50,7 @@ final class SetupHost implements SetupRunner.Host {
         SetupHook.tellWatchNow(app);   // 4.4 (step 88): after every end the add-on hears HOME_WANTED as it is now (set by a confirmed switch, cleared by «تراجع»)
     }
 
-    @Override public void undone() { HomeState.clear(app); SetupSession.dropKey(app); }
+    @Override public void undone() { HomeState.paid(app); HomeState.clear(app); SetupSession.dropKey(app); }
 
     @Override public boolean trialOffered(boolean tested) { return tested || sa.urtv.home.DebugFlags.on(app, "hometrial") || HomeState.wasHome(app); }
     @Override public boolean trialArm(String id, long ms) { return HomeState.extend(app, id, ms); }

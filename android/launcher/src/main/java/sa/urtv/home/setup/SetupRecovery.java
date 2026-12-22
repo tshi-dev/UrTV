@@ -31,12 +31,12 @@ final class SetupRecovery {
     static SetupEngine.Result attempt(Context c, SetupEngine.Out out) {
         FileStore store = new FileStore(c);
         if (!pending(c)) { new SetupDeadman(c).disarm(); return null; }
-        String id = HomeState.read(c).get("id");
-        int wait = TRIES.next(store, id);
+        HomeSwitch.Seen was = new HomeSwitch.Seen(store.trust(), "");
+        int wait = TRIES.next(store, was.trust.get("id"));
         if (wait >= 0) new SetupDeadman(c).arm(wait); else new SetupDeadman(c).disarm();    // the next try is set before this one starts
         try (SetupSession s = SetupSession.openAny(c, 0, null, out)) {
-            SetupEngine.Result r = HomeState.read(c).mayTake() ? s.engine.recoverIfCutOff() : s.engine.rescueBack();
-            if (r != null && r.status == SetupEngine.Status.DONE) HomeState.paid(c, id);
+            SetupEngine.Result r = was.trust.mayTake() ? s.engine.recoverIfCutOff() : s.engine.rescueBack(was);
+            if (r != null && r.status == SetupEngine.Status.DONE) HomeState.paid(c);
             if (r != null && !pending(c)) {
                 new SetupDeadman(c).disarm();   // only now: a give-back that is not written as paid is tried again
                 TRIES.over(store);

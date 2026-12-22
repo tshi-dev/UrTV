@@ -44,7 +44,7 @@ public final class HomeStateProvider extends ContentProvider {
             case HomeState.PASS: ok = book.pass(arg); break;
             case HomeState.FAIL: ok = Rescue.on(c, book.fail(arg, x.getString(HomeState.VALUE, "")), true, null); break;
             case HomeState.DUE: ok = Rescue.on(c, book.due(arg), true, null); break;
-            case HomeState.PAID: ok = book.paid(arg); break;
+            case HomeState.PAID: ok = HomeState.pay(c); break;
             case HomeState.ASKED: ok = book.asked(); break;
             case HomeState.CLEAR: ok = book.clear(); break;
             default: return out;
@@ -60,10 +60,10 @@ public final class HomeStateProvider extends ContentProvider {
         try { c.getContentResolver().notifyChange(Uri.parse("content://" + HomeState.AUTHORITY), null); } catch (RuntimeException ignored) { }
     }
 
-    /** the first state on this TV; an old switch that was cut in the middle is the rescue's */
+    /** the first state on this TV; an old switch that was cut in the middle is the rescue's. Later: a debt that somebody settled meanwhile (a computer) */
     static void settle(Context c) {
         FileStore f = new FileStore(c);
-        if (f.get(HomeTrust.FILE) != null) return;
+        if (f.get(HomeTrust.FILE) != null) { if (f.trust().owed() && HomeState.pay(c)) changed(c); return; }
         HomeTrust t = HomeState.first(c, f);
         if (Rescue.on(c, HomeState.book(c).settle(t), false, null)) return;
         if (t != null && "1".equals(t.get("lost"))) SetupHook.homeLost(c);

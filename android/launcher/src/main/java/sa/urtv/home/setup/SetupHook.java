@@ -219,8 +219,7 @@ public final class SetupHook {
             new Thread(new Runnable() {
                 @Override public void run() {
                     try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
-                        if (leftToThem(app)) return;   // our home was left while adb was opened
-                        boolean ok = s.engine.reapplyHomeRole();
+                        boolean ok = s.engine.reapplyHomeRole(() -> !leftToThem(app));
                         android.util.Log.i(TAG, "home role: the TV took it back; re-applied once: " + (ok ? "ours again" : "not ours"));
                     } catch (Exception e) {
                         android.util.Log.i(TAG, "home role: the TV took it back; re-apply waits (adb did not answer)");
@@ -411,10 +410,9 @@ public final class SetupHook {
             new Thread(new Runnable() {
                 @Override public void run() {
                     try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
-                        if (leftToThem(app)) return;   // our home was left while adb was opened
-                        boolean ok = s.engine.reapplyHomeRole();
+                        boolean ok = s.engine.reapplyHomeRole(() -> !leftToThem(app));
                         android.util.Log.i(TAG, "home role at boot: given back once: " + (ok ? "ours again" : "not ours"));
-                        if (!ok) store.put(ROLE_NOTICE, sa.urtv.home.RoleBootRule.PENDING);
+                        if (!ok && "1".equals(trim(store.get(SetupEngine.HOME_WANTED)))) store.put(ROLE_NOTICE, sa.urtv.home.RoleBootRule.PENDING);
                     } catch (Exception e) {
                         reapplyTried = 0;   // adb not up yet: the home's start tries again (reapplyIfLost)
                         android.util.Log.i(TAG, "home role at boot: not ours; adb did not answer yet");

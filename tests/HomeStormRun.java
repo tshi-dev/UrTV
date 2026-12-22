@@ -17,12 +17,13 @@ import java.util.concurrent.Semaphore;
  */
 public final class HomeStormRun {
     static final long FAR = Long.MAX_VALUE / 4;
+    static final int SHOW = Integer.getInteger("show", 10);
     static final String US = "sa.urtv.home", OTHER = "com.other.home";
 
     /** a process of ours; what is running in it ends where it stands when it is killed */
     static final class Proc { boolean dead; final HomeTrial trial = new HomeTrial(); HomeBook book; final HomeBook.Tries tries = new HomeBook.Tries(); boolean opened; }
     static final class Killed extends Error { final Proc p; Killed(Proc p) { super("killed", null, false, false); this.p = p; } }
-    static final class Actor { final Semaphore go = new Semaphore(0); final ArrayDeque<Proc> in = new ArrayDeque<>(); long wake; }
+    static final class Actor { final Semaphore go = new Semaphore(0); final ArrayDeque<Proc> in = new ArrayDeque<>(); long wake, began; String op = ""; boolean may, sees; String saw = ""; }
     static class Event { long at; Runnable what; Event(long at, Runnable what) { this.at = at; this.what = what; } }
     static final class Alarm { long at; String word; Alarm(long at, String word) { this.at = at; this.word = word; } }
 
@@ -50,7 +51,7 @@ public final class HomeStormRun {
         static boolean LOG;
 
         // what a replay asks for, once each
-        String stallCmd, stallPut, killPut;
+        String stallCmd, stallPut, killPut, stallLock;
         long stallMs;
         Runnable whenStalled, whenLanded;
 
@@ -98,7 +99,7 @@ public final class HomeStormRun {
 
         void spawn(Proc p, String name, Runnable what) {
             Actor a = new Actor();
-            a.in.push(p); a.wake = now;
+            a.in.push(p); a.wake = now; a.began = now; a.op = name;
             actors.add(a);
             POOL.execute(() -> {
                 a.go.acquireUninterruptibly();
@@ -138,14 +139,19 @@ public final class HomeStormRun {
                 if (!disk) HomeStormRun.<RuntimeException>raise(new IOException("no space"));
                 super.put(name, text);
                 if (name.startsWith("home-trial") || name.startsWith("home-debt")) say(name + " " + text.replace('\n', ' '));
+                if (name.equals(HomeTrust.FILE) || name.equals(HomeTrust.DEBT)) stateAt = now;
                 pause(1);
             }
+            /** a wait at each edge of a lock: before it is asked for, while it is held, and after it is let go */
             public java.io.Closeable lock(String name, long ms) {
+                if (name.equals(stallLock)) { stallLock = null; whenStalled.run(); pause(stallMs); }
+                if (chance(0.1)) pause(some(60_000));
                 long end = now + ms;
                 while (locks.containsKey(name)) { if (now >= end) return null; pause(Math.min(500, end - now)); }
                 Proc p = cur.in.peek();
                 locks.put(name, p);
-                return () -> { if (locks.get(name) == p && !p.dead) locks.remove(name); };
+                if (chance(0.03)) pause(some(20_000));
+                return () -> { if (locks.get(name) == p && !p.dead) locks.remove(name); if (chance(0.05)) pause(some(20_000)); };
             }
             public HomeTrust trust() { return Tv.this.trust(); }
         };
@@ -162,6 +168,7 @@ public final class HomeStormRun {
                 public String firmware() { return "fw"; }
                 public boolean armTrial(int s, String id) { ofTrial = alarm(s, id); return true; }
                 public void disarmTrial() { ofTrial = null; }
+                public void disarmRecovery() { giveBack = null; }
                 public boolean armRecovery(int s, String word) { giveBack = alarm(s, word); return true; }
             });
             return p.book;
@@ -185,17 +192,42 @@ public final class HomeStormRun {
             });
         }
 
+        // ---- what may never happen on the way: a command that moves Home on what was true before a wait
+        /** (a person who goes away from a home and back to the same one is not told from one who never moved)   no check is newer than this when its command goes: the answer of one adb read */
+        static final long GAP = 1_500;
+        long stateAt = -FAR, pickedAt = -FAR; String picked = "", moved = "";
+        boolean tvTook;
+        /** the person picks another home in the TV's settings */
+        void pick(String pkg) { if (tv.roleHolder.equals(pkg)) return; tv.roleHolder = front = picked = pkg; pickedAt = now; tvTook = false; say("picked " + pkg); }
+        private void judge(String cmd) {
+            Actor a = cur;
+            if (!cmd.contains("add-role-holder") && !cmd.contains("set-home-activity")) return;
+            boolean us = cmd.contains(US), changed = stateAt >= now - GAP;
+            HomeTrust t = trust();
+            HomeTrust raw = HomeTrust.parse(disks.get(HomeTrust.FILE));
+            if (raw.state == HomeTrust.State.TRIAL && t.state != raw.state && raw.number("until") >= now - bootAt - GAP) changed = true;   // its time ended just now
+            String w = "";
+            if (us && !t.mayAnswer() && !changed) w = "gives ours Home while " + t.state;
+            if (!us && a.op.equals("attempt") && !a.may && t.mayAnswer() && !changed) w = "an old rescue takes Home from " + t.state;
+            if (tv.roleHolder.equals(picked) && !cmd.contains(picked) && pickedAt < now - GAP && (a.op.equals("attempt") || pickedAt > a.began && !picked.equals(a.saw))) w = "moves Home from the person's later choice";
+            if (!w.isEmpty() && moved.isEmpty()) { moved = a.op + " " + w; say(moved); }
+        }
+
         // ---- the TV's adb
         static class Landing extends Event { AdbClient.Result got; Landing(long at) { super(at, null); } }
         SetupEngine.Shell adb() {
             return cmd -> {
+                judge(cmd);
+                Actor me = cur;
+                boolean first = me.sees && cmd.startsWith("cmd package resolve-activity");   // what this run decides on is what this answer says
+                if (first) { me.sees = false; me.began = now; }
                 boolean asked = stallCmd != null && cmd.startsWith(stallCmd);
                 if (!adb) { pause(200); throw new IOException("Connection refused"); }
                 long takes = asked ? stallMs : chance(0.01) ? some(90_000) : 50;
                 if (takes == 50 && !wild) { pause(50); return tv.run(cmd); }
                 Landing l = new Landing(now + takes);
                 Runnable after = asked ? whenLanded : null;
-                l.what = () -> { l.got = tv.run(cmd); if (cmd.contains(US)) say("landed " + cmd); if (after != null) after.run(); };
+                l.what = () -> { l.got = tv.run(cmd); if (first) { me.began = now; me.saw = tv.roleHolder; } if (cmd.contains(US)) say("landed " + cmd); if (after != null) after.run(); };
                 events.add(l);
                 if (asked) { stallCmd = null; if (whenStalled != null) whenStalled.run(); }
                 try {
@@ -220,7 +252,7 @@ public final class HomeStormRun {
             if (d == HomeBook.Due.RESCUE) {
                 try { disks.put(SetupEngine.HOME_WANTED, ""); } catch (RuntimeException e) { if (!((Throwable) e instanceof IOException)) throw e; } catch (Throwable e) { if (e instanceof Error) throw (Error) e; }
                 openStock();
-                spawn(cur.in.peek(), "rescue", this::attempt);
+                spawn(cur.in.peek(), "attempt", this::attempt);
                 return true;
             }
             if (d == HomeBook.Due.LATER && (byHome || !cur.in.peek().opened && !trust().mayAnswer())) { cur.in.peek().opened = true; openStock(); }
@@ -229,19 +261,45 @@ public final class HomeStormRun {
         void openStock() { if (!tv.off.contains(tv.stockPkg)) front = tv.stockPkg; }
         boolean pending() { HomeTrust t = trust(); return t.state != HomeTrust.State.TRIAL && (t.owed() || String.valueOf(disks.get("home-switch.json")).contains("\"state\": \"switching\"")); }
         void attempt() {
+            cur.op = "attempt"; cur.may = trust().mayAnswer();
             if (!pending()) { giveBack = null; return; }
-            String id = trust().get("id");
-            int wait = cur.in.peek().tries.next(disks, id);
+            HomeSwitch.Seen was = new HomeSwitch.Seen(trust(), "");
+            int wait = cur.in.peek().tries.next(disks, was.trust.get("id"));
             if (wait >= 0) dead.arm(wait); else dead.disarm();
             try {
-                pause(some(3_000));
+                pause(some(chance(0.1) ? 90_000 : 3_000));
+                settle();   // SetupSession.openAny
                 if (!adb) return;
-                SetupEngine.Result x = trust().mayTake() ? engine().recoverIfCutOff() : engine().rescueBack();
-                if (x != null && x.status == SetupEngine.Status.DONE) ask(false, () -> book().paid(id));
+                SetupEngine.Result x = was.trust.mayTake() ? engine().recoverIfCutOff() : engine().rescueBack(was);
+                if (x != null && x.status == SetupEngine.Status.DONE) ask(false, this::pay);
                 if (x != null && !pending()) { giveBack = null; cur.in.peek().tries.over(disks); }
             } catch (IOException | RuntimeException noAnswer) { }
         }
-        void settle() { if (disks.get(HomeTrust.FILE) == null) on(book().settle(first), false); }
+        void settle() { if (disks.get(HomeTrust.FILE) == null) on(book().settle(first), false); pay(); }
+        // what this build does (the replays of a review run the same orders on the build it was made on)
+        boolean pay() {
+            return HomeSwitch.pay(disks, book(), new HomeSwitch.Tv() {
+                public String home() { return tv.roleHolder + "/.Home"; }
+                public boolean on(String p) { return !tv.off.contains(p); }
+            });
+        }
+        @Override public void undone() { pay(); book().clear(); }
+        boolean reapply() throws IOException { return engine().reapplyHomeRole(() -> tvTook); }
+
+        /** «تراجع» */
+        void undo() {
+            Proc p = home;
+            for (Actor a : actors) if (a.in.peek() == p && (a.op.equals("undo") || a.op.equals("setup"))) return;   // SetupRunner: one run at a time
+            spawn(p, "undo", () -> { cur.sees = true; try { if (engine().undo().status == SetupEngine.Status.DONE) ask(0, () -> { undone(); return 1; }); } catch (IOException | RuntimeException gone) { } });
+        }
+        /** the TV took Home by itself: SetupHook gives it back once, unless the person chose */
+        void lost() {
+            if (!oursHolds() || !trust().mayTake()) return;
+            tv.roleHolder = front = tv.stockPkg; tvTook = true;
+            spawn(home, "reapply", () -> { pause(some(chance(0.3) ? 60_000 : 3_000)); if (tvTook) try { reapply(); } catch (IOException | RuntimeException gone) { } });
+        }
+        /** optimize/restore-home.sh on the computer */
+        void computer() { tv.off.clear(); tv.roleHolder = front = tv.stockPkg; tvTook = false; }
         HomeTrust first = HomeTrust.of(HomeTrust.State.NONE);
 
         /** Home: Android opens who holds it; ours asks HomeDoor */
@@ -268,7 +326,7 @@ public final class HomeStormRun {
 
         // ---- SetupHost
         @Override public boolean trialOffered(boolean t) { return true; }
-        @Override public String trialStart(long ms) { return ask("", () -> book().start(ms)); }
+        @Override public String trialStart(long ms) { cur.sees = true; return ask("", () -> book().start(ms)); }
         @Override public boolean trialArm(String id, long ms) { return ask(false, () -> book().extend(id, ms)); }
         @Override public boolean trialNote(String id, String k, String v) { return ask(false, () -> book().field(id, k, v)); }
         @Override public boolean trialPass(String id) { return ask(false, () -> book().pass(id)); }
@@ -279,8 +337,10 @@ public final class HomeStormRun {
         /** the setup's home step, in the home's process */
         void setup() {
             Proc p = home;
+            for (Actor a : actors) if (a.in.peek() == p && (a.op.equals("undo") || a.op.equals("setup"))) return;
             if (p.trial.stage() != HomeTrial.Stage.NONE) return;
             spawn(p, "setup", () -> {
+                cur.sees = true;
                 SetupEngine e = engine();
                 SetupRunner.Context c = new SetupRunner.Context(e, adb(), disks, new SetupRunner.Options(), x -> { }, new SetupRunner(), this);
                 try { if (trust().mayTake()) e.home(); else p.trial.run(c); } catch (IOException | RuntimeException gone) { }
@@ -309,6 +369,10 @@ public final class HomeStormRun {
         /** "" or what is wrong */
         String wrong() {
             if (broke != null) { java.io.StringWriter w = new java.io.StringWriter(); broke.printStackTrace(new java.io.PrintWriter(w)); return "broke " + w; }
+            if (!moved.isEmpty()) return moved;
+            if (giveBack != null || ofTrial != null) return "an alarm that never ends, word=" + (giveBack != null ? giveBack.word : ofTrial.word);
+            spawn(rescue, "start", this::settle); calm();   // the next start of our app
+            if (trust().owed() && !oursHolds() && java.util.Collections.disjoint(tv.off, java.util.Arrays.asList(tv.stockPkg, "com.vendor.keys"))) return "the TV is as it was and the debt is open";
             door = -1; press(); pause(5_000);
             if (door == PassRule.ASK) { pause(1_800_000); calm(); press(); pause(5_000); }   // ours was picked by hand and never tried: the trial is offered once, to its end
             HomeTrust t = trust();
@@ -339,7 +403,7 @@ public final class HomeStormRun {
         for (int i = 3 + w.r.nextInt(8); i > 0; i--) {
             long t = w.some(w.r.nextInt(3) == 0 ? 60_000 : 900_000);
             last = Math.max(last, t);
-            int what = w.r.nextInt(13);
+            int what = w.r.nextInt(17);
             w.at(t, () -> {
                 w.say("event " + what);
                 switch (what) {
@@ -349,11 +413,14 @@ public final class HomeStormRun {
                     case 3: w.adb = false; w.at(w.some(600_000), () -> w.adb = true); break;
                     case 4: w.disk = false; w.at(w.some(200_000), () -> w.disk = true); break;
                     case 5: case 6: w.person("person"); break;
-                    case 7: w.tv.roleHolder = OTHER; w.front = OTHER; break;
-                    case 8: if (!w.tv.off.contains(w.tv.stockPkg)) w.tv.roleHolder = w.front = w.tv.stockPkg; break;
+                    case 7: w.pick(OTHER); break;
+                    case 8: if (!w.tv.off.contains(w.tv.stockPkg)) w.pick(w.tv.stockPkg); break;
                     case 9: w.press(); break;
                     case 10: w.setup(); break;
-                    case 11: w.spawn(w.home, "reapply", () -> { try { w.engine().reapplyHomeRole(); } catch (IOException | RuntimeException e) { } }); break;   // the home takes Home back
+                    case 11: case 12: w.lost(); break;
+                    case 13: w.undo(); break;
+                    case 14: w.computer(); break;
+                    case 15: if (w.oursHolds()) { w.lost(); w.at(w.some(20_000), () -> w.pick(OTHER)); } break;
                     default: if (w.ofTrial != null) w.fire(w.ofTrial.word); else if (w.giveBack != null) w.fire(w.giveBack.word); break;   // early
                 }
             });
@@ -378,7 +445,7 @@ public final class HomeStormRun {
         for (String how : new String[] {"at", "before"}) {
             Tv w = new Tv(1, false);
             w.disks.files.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.NONE).text());
-            w.stallCmd = SetupEngine.US_ROLE; w.stallMs = 60_000;
+            w.stallCmd = HomeSwitch.US_ROLE; w.stallMs = 60_000;
             w.whenStalled = () -> { w.at(1_000, () -> w.person("person")); if (how.equals("before")) w.at(2_000, () -> w.kill(w.home)); };
             w.whenLanded = () -> w.kill(w.home);
             w.setup(); w.pause(600_000); w.calm();
@@ -423,6 +490,20 @@ public final class HomeStormRun {
         // found by the storm: an alarm came, and the process is killed before the next one is set
         Tv q = passed(true); q.adb = false; q.person("person"); q.pause(20_000); q.killPut = "home-retries.txt"; q.pause(60_000); q.calm();
         System.out.println("R10 " + q.trust().state + " ours=" + q.oursHolds() + " owed=" + q.trust().owed());
+        // the tries ran out; then «تراجع» restores the TV, or a computer does and our app starts: a new trial may start
+        for (String how : new String[] {"undo", "computer"}) {
+            Tv u = passed(true); u.adb = false; u.person("person"); u.pause(48 * 3_600_000L);
+            boolean out = u.giveBack == null && u.trust().owed(); String[] idu = {""};
+            u.adb = true; if (how.equals("undo")) u.undo(); else { u.computer(); u.spawn(u.rescue, "start", u::settle); }
+            u.pause(120_000); u.spawn(u.rescue, "trial", () -> idu[0] = u.book().start(60_000)); u.pause(1_000);
+            System.out.println("R11_" + how + " out=" + out + " trial=" + !idu[0].isEmpty() + " tries=" + String.valueOf(u.disks.get("home-retries.txt")).trim());
+        }
+        // a failure's alarm that comes after its trial passed; and the person's own word, after a new trial passed
+        Tv m = new Tv(1, false); String[] idm = {""};
+        m.disks.files.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.NONE).text());
+        m.spawn(m.rescue, "trial", () -> { idm[0] = m.book().start(60_000); m.book().pass(idm[0]); }); m.pause(1_000);
+        m.alarms = 0; m.fire(HomeBook.FAIL + idm[0]); m.pause(3_600_000); int one = m.alarms;
+        System.out.println("R12 alarms=" + one + " set=" + (m.giveBack != null) + " " + m.trust().state);
         // 9: no to the trial by hand, and the disk takes no word; Home again; then the disk is well
         Tv n = new Tv(1, false);
         n.disks.files.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.NONE).text()); n.tv.roleHolder = US; n.disk = false;
@@ -442,7 +523,7 @@ public final class HomeStormRun {
             Tv w = storm(s);
             String e = w.wrong();
             if (Tv.LOG) System.out.println(w.log);
-            if (!e.isEmpty() && bad++ < 10) System.out.println("BAD seed " + s + ": " + e);
+            if (!e.isEmpty() && bad++ < SHOW) System.out.println("BAD seed " + s + ": " + e);
             ends.merge(w.trust().state + (w.oursHolds() ? "/ours" : "/other"), 1, Integer::sum);
         }
         System.out.println("STORM seeds " + from + " to " + (from + count - 1) + " orders=" + count + " bad=" + bad + " " + ends);

@@ -42,9 +42,9 @@ public final class HomeTrustRun {
         ok("a TV set up from the PC (no journal on it) with ours as Home: EXISTING", HomeTrust.first(true, us, "").state == HomeTrust.State.EXISTING);
         HomeTrust gone = HomeTrust.first(true, them, "done");
         ok("a finished switch, but another home holds Home now (the TV took it, or the person chose it): never EXISTING; left there, said once", gone.state == HomeTrust.State.NONE && gone.get("lost").equals("1") && gone.get("old").equals("1") && !gone.mayTake());
-        ok("a finished switch, and Android does not say who Home is yet: nothing is decided, nothing taken, nothing passed on", HomeTrust.first(true, nobody, "done") == null && !HomeTrust.read(null, null, null).mayTake()
+        ok("an update of any kind, and Android does not say who Home is yet: nothing is decided, taught buttons go on, nothing taken, nothing passed on", HomeTrust.first(true, nobody, "done") == null && HomeTrust.first(true, nobody, "") == null && HomeTrust.first(true, nobody, "restored") == null && HomeTrust.read(null, null, null).mayFilter() && !HomeTrust.read(null, null, null).mayTake()
             && PassRule.decide(true, HomeTrust.read(null, null, null), false, true, false) == PassRule.SHOW);
-        ok("an update where ours was never Home: NONE, as an old one", HomeTrust.first(true, them, "").state == HomeTrust.State.NONE && HomeTrust.first(true, nobody, "restored").get("old").equals("1") && HomeTrust.first(true, them, "").get("lost").isEmpty());
+        ok("an update where ours was never Home: NONE, as an old one", HomeTrust.first(true, them, "").state == HomeTrust.State.NONE && HomeTrust.first(true, them, "restored").get("old").equals("1") && HomeTrust.first(true, them, "").get("lost").isEmpty());
         ok("a new install that holds Home (chosen by hand, or half a PC setup): NONE", HomeTrust.first(false, us, "").state == HomeTrust.State.NONE);
         ok("an old switch cut in the middle: the rescue's, also when ours holds Home", HomeTrust.first(true, us, "switching").state == HomeTrust.State.FAILED);
         ok("nothing written yet: the first look counts; a file that is there and cannot be read: SAFE, never EXISTING again", HomeTrust.read(null, "?", of(HomeTrust.State.EXISTING)).state == HomeTrust.State.SAFE && HomeTrust.read(null, null, of(HomeTrust.State.EXISTING)).state == HomeTrust.State.EXISTING);

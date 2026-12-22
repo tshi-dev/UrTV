@@ -57,6 +57,9 @@ final class HomeTrust {
     /** the trial with this number is the one that goes on */
     boolean live(String id) { return state == State.TRIAL && id != null && !id.isEmpty() && id.equals(get("id")); }
 
+    /** nothing that a switch of Home is decided on changed: the state, its trial or failure, and the debt */
+    boolean same(HomeTrust o) { return state == o.state && get("id").equals(o.get("id")) && owed() == o.owed(); }
+
     /** the rescue still has to give Home back over adb, or to turn on again what our setup turned off */
     boolean owed() { return state == State.FAILED && "1".equals(get("owed")); }
 
@@ -85,18 +88,17 @@ final class HomeTrust {
     /**
      * The first look on a TV (no file, and never one): EXISTING only when this install is an update, no switch is half done, and ours holds Home NOW. A finished switch whose Home is
      * another's now is not one: nothing an older version wrote says whether the TV took it or the person chose it, so it is left there («lost»: our app says one line and may offer the
-     * trial). A half-done old switch is the rescue's. null: a finished switch, but Android does not say who Home is yet (in the middle of an update): asked again later.
+     * trial). A half-done old switch is the rescue's. null: an update, and Android does not say who Home is yet: nothing is decided before it does.
      */
     static HomeTrust first(boolean updated, Holder home, String journalState) {
         if ("switching".equals(journalState)) return of(State.FAILED).with("why", "old_switch").with("old", updated ? 1 : 0);
         if (!updated) return of(State.NONE);
         if (home == Holder.OURS) return of(State.EXISTING);
-        boolean done = "done".equals(journalState);
-        if (home == Holder.UNKNOWN && done) return null;
-        return done ? of(State.NONE).with("old", 1).with("lost", 1) : of(State.NONE).with("old", 1);
+        if (home == Holder.UNKNOWN) return null;
+        return "done".equals(journalState) ? of(State.NONE).with("old", 1).with("lost", 1) : of(State.NONE).with("old", 1);
     }
 
-    /** who holds Home: UNKNOWN is Android's chooser, or no answer */
+    /** who holds Home: UNKNOWN is Android's chooser, a stand-in (the TV's settings, the setup wizard), or no answer */
     enum Holder { OURS, OTHER, UNKNOWN }
 
     /**
@@ -118,7 +120,7 @@ final class HomeTrust {
      */
     static HomeTrust read(String debt, String text, HomeTrust first) {
         if (open(debt)) { HomeTrust d = parse(debt); return (d.state == State.FAILED ? d : of(State.FAILED)).with("owed", 1); }
-        return text != null ? parse(text) : first != null ? first : of(State.NONE).with("wait", 1);
+        return text != null ? parse(text) : first != null ? first : of(State.NONE).with("old", 1).with("wait", 1);
     }
 
     /**

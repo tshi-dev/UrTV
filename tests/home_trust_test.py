@@ -42,7 +42,7 @@ words = [w for w in words if "lock();" in w[:1200]]
 check("every word of it is a comparison and a write under the one lock, and none goes on without it", len(words) == 10 and all(re.search(r"if \(l == null\) return (\"\"|false|later\(.*?\)|Due\.NOTHING);", w) and "finally { free(l); }" in w for w in words) and book.count("= lock();") == 10, [w[:40] for w in words])
 check("the add-on may only ask; every other word is this app's own", prov.index("HomeState.TRUST.equals(method)") < prov.index("Binder.getCallingUid() != Process.myUid()") < prov.index("switch (method)"))
 f_ = book[book.index("private Due failNow("):]
-check("a failure: the next alarm is set before the word is written, so a rescue killed at any point is called again", f_.index("again(0, FAIL + id)") < f_.index("save(HomeTrust.DEBT"))
+check("a failure: the next alarm is set before the word is written, so a rescue killed at any point is called again", f_.index("again(0, word)") < f_.index("save(HomeTrust.DEBT"))
 order = [resc.index(x) for x in ('put(SetupEngine.HOME_WANTED, "")', "tellAddon(app);", 'thread("rescue-open"', 'thread("rescue-adb"')]
 check("the rescue: the add-on told, the TV's home opened, then adb", order == sorted(order), order)
 check("each outside call on a thread of its own", all(f'thread("{n}"' in resc for n in ("rescue-open", "rescue-adb", "rescue-addon")) and "endHome(app);" in resc)
@@ -68,10 +68,10 @@ eng, hook = code(read(SETUP / "SetupEngine.java")), code(read(SETUP / "SetupHook
 body = lambda s, sig: s[s.index(sig):].split("\n    }\n")[0]
 gates = {
     "confirmOurs": "if (!trust().mayTake()) return;" in body(eng, "private void confirmOurs()"),
-    "reapplyHomeRole": "if (!trust().mayTake()) return false;" in body(eng, "boolean reapplyHomeRole()"),
+    "reapplyHomeRole": "giveUs(new HomeSwitch.Seen(trust(), resolveHome(), still))" in body(eng, "boolean reapplyHomeRole(") and hook.count("reapplyHomeRole(() -> !leftToThem(app))") == 2,
     "confirmDrawn": "store.trust().mayTake()" in body(eng, "static boolean confirmDrawn("),
-    "recoverIfCutOff": body(eng, "Result recoverIfCutOff()").index("if (!trust().mayTake()) return rescueBack();") < body(eng, "Result recoverIfCutOff()").index("confirmOurs()"),
-    "homeSwitch": "if (!mayGive()) return done(NEEDS_TRIAL);" in body(eng, "private Result homeSwitch(boolean trial)"),
+    "recoverIfCutOff": body(eng, "Result recoverIfCutOff()").index("if (!was.trust.mayTake()) return rescueBack(was);") < body(eng, "Result recoverIfCutOff()").index("confirmOurs()"),
+    "homeSwitch": "if (!(trial ? seen.trust.live(trialId) : seen.trust.mayTake())) return done(NEEDS_TRIAL);" in body(eng, "private Result homeSwitch(boolean trial)"),
     "confirmIfDrawn": "!HomeState.mayTake(app)" in body(hook, "static void confirmIfDrawn("),
     "reapplyIfLost": "!HomeState.mayTake(app)" in body(hook, "public static void reapplyIfLost("),
     "tellWatch": "&& HomeState.mayTake(app)" in body(hook, "static void tellWatch("),
@@ -79,10 +79,19 @@ gates = {
     "bootHome": "&& HomeState.mayTake(app)" in body(code(read(SETUP / "SetupBootReceiver.java")), "private void bootHome("),
 }
 check("every path that takes or keeps Home asks the state", all(gates.values()), [k for k, v in gates.items() if not v])
-gives = re.findall(r'sh\.run\([^;]*(?:add-role-holder|set-home-activity)[^;]*;', eng)
-give = body(eng, "private Give giveUs()")
-check("Home is given to ours in one place only: under the lock, the state read right before each command and after the last, and undone", not [g for g in gives if "SELF" in g or "HOME_ACTIVITY" in g or "US_" in g] and give.count("mayGive()") == 2 and 'store.lock("home"' in give
-      and "for (String c : new String[] {US_ROLE, US_HOME})" in give and "rescueBack()" in give and eng.count("US_ROLE") == 3 and give.index("store.put(GIVING") < give.index("sh.run(c)") < give.index("clearFile(GIVING)"), gives)
+# who holds Home changes in one place. The other two names: PairCommandShapes is the list the paired route is checked against, and RescuePlan is «إنقاذ تلفزيونك», another app on another
+# key, where the person pressed the button; it gives Home to the TV's own home only
+MOVES = re.compile(r"(?:add|remove)-role-holder|clear-role-holders|set-home-activity|disable-user --user 0 \" \+ (?:stock|LAUNCHERX|TVLAUNCHER)")
+movers = sorted({p.name for d in ("launcher", "extras", "app", "rescue") for p in (ROOT / f"android/{d}/src/main").rglob("*.java") if MOVES.search(code(read(p)))})
+check("a command that changes who holds Home is written in one place of the app (HomeSwitch)", movers == ["HomeSwitch.java", "PairCommandShapes.java", "RescuePlan.java"], movers)
+sw = code(read(SETUP / "HomeSwitch.java"))
+check("... and its words are used nowhere else", [p.name for p in HOME.rglob("*.java") if re.search(r"\bUS_(?:ROLE|HOME)\b", code(read(p)))] == ["HomeSwitch.java"])
+runs = [m.start() for m in re.finditer(r"e\.run\((?:c\)|\"pm disable-user)", sw)]
+check("... each one behind the check inside the lock: who holds Home, then the state and the person's choice, with nothing between it and the command", len(runs) == 3 and all("now(s, " in sw[r - 260:r] and "sleep" not in sw[r - 200:r] for r in runs)
+      and body(sw, "private Now now(").index("e.resolveHome()") < body(sw, "private Now now(").index("s.trust.same(store.trust())") < body(sw, "private Now now(").index("s.still.getAsBoolean()"))
+check("... and none without the lock", sw.count('store.lock("home"') == 4 and all(x in sw for x in ("if (l == null) return Give.STOPPED;", "return l == null || now(", "if (l == null || !move(", "if (l == null || String.valueOf(store.get(GIVING))")))
+pays = sorted(p.name for p in HOME.rglob("*.java") if re.search(r"\bbook(?:\(\w*\))?\.paid\(", code(read(p))))
+check("the debt is paid in one place, after a check that asks Android itself", pays == ["HomeSwitch.java"] and "HomeState.paid(app); HomeState.clear(app);" in read(SETUP / "SetupHost.java") and "f.trust().owed() && HomeState.pay(c)" in prov, pays)
 trial = eng[eng.index("if (trial) { journalStep(\"trial\");"):][:120]
 check("the switch of a trial sends no key and confirms nothing", "return new Result(Status.DONE, \"trial\")" in trial and "KEYCODE_HOME" not in trial)
 
@@ -95,8 +104,8 @@ check("... its watch, its catch, its filter and a key already on the way ask it"
 check("... and a change while it runs turns them off before it asks", "s.trust.off(); s.trusted(); s.askTrust(0);" in svc)
 check("rule F: a press it took is its own until the UP: asked before every other gate, and the filter is not dropped under it; no answer: asked again without end", svc.index("if (held.ours(") < svc.index("if (!KeyButton.mayFilter()) return false;") and "if (has && held.held(" in svc
       and "Math.min(again, TRUST_AGAIN_MS.length - 1)" in svc and "if (!said || left > 0)" in svc)
-back = body(eng, "private boolean putStockBack(")
-check("rule B: a give-back is over only with the lock of Home, and read back once more when a command that gives Home was cut", 'store.lock("home"' in back and "if (!back || l == null) return false;" in back and back.index("sleeper.sleep(LANDS_MS)") < back.index("clearFile(GIVING)") and "if (!trust().owed()) deadman.disarm();" in body(eng, "Result rescueBack()"))
+back = body(sw, "boolean back(")
+check("rule B: a give-back is over only with the lock of Home, and read back once more when a command that gives Home was cut", back.index("if (l == null || !move(") < back.index("e.sleep(LANDS_MS)") < back.index('store.put(GIVING, "")') < back.index("e.restored()") and "if (!trust().owed()) deadman.disarm();" in body(eng, "void restored()"))
 check("three short starts hold the add-on back in the same answer", prov.count("&& !held") == 2)
 
 if not shutil.which("javac"):
@@ -109,6 +118,6 @@ with tempfile.TemporaryDirectory() as tmp:
     out += subprocess.run(["java", "-cp", tmp, "sa.urtv.home.TrustLeaseRun"], check=True, capture_output=True).stdout.decode("utf-8").splitlines()
 print("\n".join(out))
 failed += sum(not l.startswith("PASS ") for l in out)
-check("every rule ran", len(out) == 48, len(out))
+check("every rule ran", len(out) == 49, len(out))
 print("ALL PASS" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)

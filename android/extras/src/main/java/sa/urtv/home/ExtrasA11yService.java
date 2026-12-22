@@ -792,7 +792,7 @@ public class ExtrasA11yService extends AccessibilityService {
             long now = android.os.SystemClock.uptimeMillis();
             boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
             if (held.ours(e.getKeyCode(), down && e.getRepeatCount() == 0, now)) {
-                if (held.home()) homeKeyCaught(e); else keyEvent(e);
+                if (held.home(e.getKeyCode())) homeKeyCaught(e); else keyEvent(e);
                 if (!down && held.up(e.getKeyCode())) main.post(this::filterKeys);
                 return true;
             }

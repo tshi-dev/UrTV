@@ -1,6 +1,7 @@
 """4.4, the remote's safety: the orders that broke the second round, played by hand, and 24,000 random ones (tests/HomeStormRun.java: the real HomeBook, HomeTrial, SetupEngine and
 PassRule; writes and commands that stand still, processes killed, the power cut, alarms early, late or twice, a person who passes, refuses or picks another home, the adb gone and
-back, a disk that takes no word). When all is quiet two things must hold: a home that works is in front, and ours does not hold Home after FAILED.
+back, a disk that takes no word, a wait at every edge of a lock, «تراجع», a restore from a computer, the TV taking Home). When all is quiet: a home that works is in front, ours
+does not hold Home after FAILED, no alarm goes on, no debt is open on a restored TV. On the way: no command moves Home on what was true before a wait (judge).
 
 Usage: python3 tests/home_storm_test.py [FIRST_SEED [ORDERS]]     one order with its story: python3 tests/home_storm_test.py SEED 1
 """
@@ -38,8 +39,11 @@ check("8: the counter cannot be written and the adb is gone: the tries end at th
 check("8: no word of a failure can be written at all: the alarms end too, and ours answers no Home", g("R8b") == "began=true bounded=true set=false mayAnswer=false", g("R8b"))
 check("9: a no to the trial by hand counts at once, also when the disk does not take it; written when it does", g("R9") == "first=true again=false written=true front=true", g("R9"))
 check("found by the storm (seeds 198888, 249810, 290044 of the first try): the rescue is killed between its alarm and the next one: it is called again", g("R10") == "FAILED ours=false owed=false", g("R10"))
+for how, who in (("undo", "«تراجع»"), ("computer", "a computer, and the next start of our app")):
+    check(f"the tries ran out, then {who} restored the TV: the debt is paid and a new trial starts", g("R11_" + how) == "out=true trial=true tries=", g("R11_" + how))
+check("a failure's alarm that comes after its trial passed: once, never set again", g("R12") == "alarms=1 set=false PASSED", g("R12"))
 last = s.stdout.strip().splitlines()[-1] if s.stdout.strip() else s.stderr[-600:]
-check(f"{orders} random orders from seed {seed}: a home that works in front, ours never the home after FAILED", s.returncode == 0 and f"orders={orders} bad=0 " in last, s.stdout[-3000:])
+check(f"{orders} random orders from seed {seed}: a home that works in front, ours never the home after FAILED, nothing moved on an old check, no endless alarm, no debt left", s.returncode == 0 and f"orders={orders} bad=0 " in last, s.stdout[-3000:])
 print("     " + last)
 if orders == "1":
     print(s.stdout)

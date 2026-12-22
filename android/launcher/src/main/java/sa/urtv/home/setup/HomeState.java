@@ -45,7 +45,7 @@ public final class HomeState {
         if (SetupHook.oursIsDefault(c) || sa.urtv.home.ExtrasWords.ROLE_OURS.equals(sa.urtv.home.Extras.homeRole(c))) return HomeTrust.Holder.OURS;
         try {
             android.content.pm.ResolveInfo r = c.getPackageManager().resolveActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
-            return r == null || r.activityInfo == null || "android".equals(r.activityInfo.packageName) ? HomeTrust.Holder.UNKNOWN : HomeTrust.Holder.OTHER;
+            return r == null || r.activityInfo == null || !SetupEngine.realHome(r.activityInfo.packageName + "/" + r.activityInfo.name) ? HomeTrust.Holder.UNKNOWN : HomeTrust.Holder.OTHER;
         } catch (RuntimeException e) { return HomeTrust.Holder.UNKNOWN; }
     }
 
@@ -60,10 +60,10 @@ public final class HomeState {
         try { FileStore f = new FileStore(c); return HomeTrust.reportLine(read(c), f.get(ShortStarts.FILE)); } catch (RuntimeException e) { return "- Home trial: not readable"; }
     }
 
-    /** the first look is written down, once; blocks (never on the UI thread) */
+    /** the first look is written down, once, and a debt that somebody settled is paid; blocks (never on the UI thread) */
     static void settle(Context c) {
         FileStore f = new FileStore(c);
-        if (f.get(HomeTrust.FILE) == null) call(c, SETTLE, null, null);
+        if (f.get(HomeTrust.FILE) == null || f.trust().owed()) call(c, SETTLE, null, null);
     }
 
     private static HomeBook book;
@@ -81,6 +81,19 @@ public final class HomeState {
             @Override public boolean armTrial(int seconds, String id) { return new SetupDeadman(app).armTrial(seconds, id); }
             @Override public void disarmTrial() { new SetupDeadman(app).disarmTrial(); }
             @Override public boolean armRecovery(int seconds, String word) { return new SetupDeadman(app).armRecovery(seconds, word); }
+            @Override public void disarmRecovery() { new SetupDeadman(app).disarm(); }
+        });
+    }
+
+    /** the rescue's process: HomeSwitch.pay with what Android says here. An app this one may not see counts as off: the give-back over adb takes it out of the list */
+    static boolean pay(final Context c) {
+        final android.content.pm.PackageManager pm = c.getPackageManager();
+        return HomeSwitch.pay(new FileStore(c), book(c), new HomeSwitch.Tv() {
+            @Override public String home() {
+                android.content.pm.ResolveInfo r = pm.resolveActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+                return r == null || r.activityInfo == null ? "" : r.activityInfo.packageName + "/" + r.activityInfo.name;
+            }
+            @Override public boolean on(String pkg) { try { return pm.getApplicationInfo(pkg, 0).enabled; } catch (android.content.pm.PackageManager.NameNotFoundException e) { return false; } }
         });
     }
 
@@ -110,7 +123,8 @@ public final class HomeState {
     /** a trial that nobody finished was found: the rescue, if it is still so */
     static boolean due(Context c, String id) { return ok(call(c, DUE, id, null)); }
 
-    static boolean paid(Context c, String id) { return ok(call(c, PAID, id, null)); }
+    /** the TV was restored: the debt is paid when the check says so */
+    static boolean paid(Context c) { return ok(call(c, PAID, null, null)); }
 
     static boolean asked(Context c) { return ok(call(c, ASKED, null, null)); }
 

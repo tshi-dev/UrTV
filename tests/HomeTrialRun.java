@@ -45,6 +45,7 @@ public final class HomeTrialRun {
         public String firmware() { return "fw"; }
         public boolean armTrial(int seconds, String id) { trialAlarm = id; return true; }
         public void disarmTrial() { trialAlarm = ""; }
+        @Override public void disarmRecovery() { retry = false; }
         public boolean armRecovery(int seconds, String w) { retry = true; word = w; return true; }
         HomeTrial trial = new HomeTrial();
         HomeTrial.Stage last = HomeTrial.Stage.NONE;
@@ -155,10 +156,17 @@ public final class HomeTrialRun {
             tries++;
             SetupEngine.Result r = null;
             try { r = new SetupEngine(rescueShell(), store, x -> { }, dead, ms -> { }, "x").rescueBack(); } catch (IOException noAnswer) { }
-            if (r != null && r.status == SetupEngine.Status.DONE && book.paid(t.get("id"))) retry = false;
+            if (r != null && r.status == SetupEngine.Status.DONE && pay()) retry = false;
             return r;
         }
         int tries;
+        /** HomeSwitch.pay with what Android says on this TV */
+        boolean pay() {
+            return HomeSwitch.pay(store, book, new HomeSwitch.Tv() {
+                @Override public String home() { return tv.home(); }
+                @Override public boolean on(String p) { return tv.installed.contains(p) && !tv.off.contains(p); }
+            });
+        }
 
         /** an alarm of the rescue's process: SetupRevertReceiver */
         void alarm(String id) {
@@ -289,7 +297,7 @@ public final class HomeTrialRun {
             World w = switched(HomeTrust.State.PASSED); w.tv.sdk = "28"; w.tv.roleHolder = w.tv.stockPkg;
             World r = new World(Kind.FINE, Cut.RESCUE, at, w.tv, w.store);
             String how;
-            try { how = String.valueOf(r.open(0, null, x -> { }).engine().reapplyHomeRole()); } catch (IOException e) { how = "io"; }
+            try { how = String.valueOf(r.open(0, null, x -> { }).engine().reapplyHomeRole(() -> true)); } catch (IOException e) { how = "io"; }
             back.merge(r.struck + "," + (oursHolds(r) ? "ours" : "stock"), 1, Integer::sum);
         }
         line("REAPPLY_STRUCK " + back.toString().replace(" ", ""));
