@@ -14,7 +14,7 @@ if [ -f "$(jfile)" ] && [ -z "$(jget stock)" ]; then
   echo "The journal $(jfile) has no stock home in it: restoring the way optimize/restore.sh does."
   exec bash optimize/restore.sh
 elif [ -f "$(jfile)" ]; then
-  jrestore full || { echo "!! The TV did not answer. Check it is on and on Wi-Fi (optimize/find-tv.sh if its address changed), then run the same command again."; exit 1; }
+  jrestore full || { echo "!! The TV did not answer, or did not take its home back. Check it is on and on Wi-Fi (optimize/find-tv.sh if its address changed), then run the same command again."; exit 1; }
   echo "Restored from the journal. Press Home on the remote. The home switch can be done again with optimize/install.sh launcher."
 elif dh=$(sed -n 1p "${URTV_RUN_DIR:-optimize/run}/diag-remote-home.txt" 2> /dev/null) && [[ "$dh" =~ ^[A-Za-z0-9_.]+/[A-Za-z0-9_.\$]+$ ]] && [[ "$dh" != sa.urtv.* ]]; then
   # R-560: no journal, but optimize/diag-remote.sh wrote down the Home it found (never ours): Home goes back to it, nothing turned on or off

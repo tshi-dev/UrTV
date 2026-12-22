@@ -663,12 +663,11 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
     [ "$c0" != yes ] || [ "$c1" = yes ] || return 1
     [[ "$n1" =~ ^[0-9]+$ ]] && [[ "$n0" =~ ^[0-9]+$ ]] && [ "$n1" -ge "$n0" ] && [ "$n1" -ge 1 ]
   }
-  # put the stock home and the wizard back while the stock home is still on (a safe-order step before stock_off stopped)
-  safe_putback() {
-    printf '%s\n' "pm enable $WRAITH" "pm enable ${STOCK%%/*}" \
-      "cmd role add-role-holder --user 0 android.app.role.HOME ${STOCK%%/*}" "cmd package set-home-activity --user 0 $STOCK" \
-      "touch /data/local/tmp/home_ok.$NONCE" "input keyevent KEYCODE_HOME" | "$PY" -I optimize/tv.py --batch > /dev/null || return 1
-    jstate restored
+  # the stock home (and the wizard) back, now, not when the safety switch comes: a restart in between would stop that one. 0 only when the TV was read back so (jback)
+  stock_back() {
+    printf '%s\n' "pm enable ${STOCK%%/*}" "pm enable $WRAITH" "cmd role add-role-holder --user 0 android.app.role.HOME ${STOCK%%/*}" \
+      "cmd package set-home-activity --user 0 $STOCK" "input keyevent KEYCODE_HOME" | "$PY" -I optimize/tv.py --batch > /dev/null || return 1
+    jback "${STOCK%%/*}" front
   }
   DIAG=
   home_diag() {   # why Home does not open ours: who holds the role, what Home resolves to, what is on screen after Home
@@ -789,7 +788,7 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
           if wifi_same "$WIFI_BEFORE" "$now"; then wok=yes; break; fi
         done
         if [ "$wok" != yes ]; then
-          safe_putback || return 1
+          stock_back || return 1
           echo "wifi-changed $(date '+%Y-%m-%d %H:%M:%S')" >> "$ASKF"   # the next run keeps the wizard on (as before), never this order again
           WIFI_NOW=$now
           return 11
@@ -811,7 +810,7 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
         fi
         if [ "$front" != yes ]; then
           DIAG="am start: $(tr -d '\r' <<< "$res" | grep -iE 'Status|Error' | sed -n 1,2p | tr '\n' ' ')"
-          safe_putback || return 1
+          stock_back || return 1
           return 12
         fi
         # d. only then the stock home off, and the HOME role and the home activity ours.
@@ -845,11 +844,7 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
       # Nokia Streaming Box 8000 answers «This command is illegal» to pm disable-user for its own launcher: no switch there.
       # Put the stock home back as it was and stop the switch (4); nothing else of the setup depends on it.
       if grep -A2 -F "pm disable-user --user 0 ${STOCK%%/*}" <<< "$stepout" | grep -i 'illegal' > /dev/null; then
-        printf '%s\n' "cmd role add-role-holder --user 0 android.app.role.HOME ${STOCK%%/*}" \
-          "cmd package set-home-activity --user 0 $STOCK" "pm enable com.google.android.tungsten.setupwraith" \
-          "touch /data/local/tmp/home_ok.$NONCE" "input keyevent KEYCODE_HOME" | "$PY" -I optimize/tv.py --batch > /dev/null \
-          || return 1   # the put-back did not go through (ADB dropped): the retry path decides, the journal stays «switching»
-        jstate restored
+        stock_back || return 1   # it did not go through: the retry path decides
         return 4
       fi
     fi
@@ -890,26 +885,15 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
     fi
     if [ "$ours" != yes ]; then
       home_diag   # the reason goes into the message below
-      # the stock home back now, not in 5 minutes: a restart in between would stop the safety switch and could leave the
-      # wizard's recovery screen as Home (seen on a TCL G07 with the stock home off and the wizard on)
-      printf '%s\n' "pm enable ${STOCK%%/*}" "pm enable $WRAITH" \
-        "cmd role add-role-holder --user 0 android.app.role.HOME ${STOCK%%/*}" "cmd package set-home-activity --user 0 $STOCK" \
-        "touch /data/local/tmp/home_ok.$NONCE" "input keyevent KEYCODE_HOME" | "$PY" -I optimize/tv.py --batch > /dev/null \
-        || return 1   # the stock home is NOT confirmed back (ADB dropped): the retry path decides; never say «put back» then
-      jstate restored
+      # now, not in 5 minutes: with the stock home off and the wizard on, a restart could leave the wizard's recovery screen as Home (seen on a TCL G07)
+      stock_back || return 1   # NOT confirmed back: the retry path decides; never say «put back» then
       # the setup wizard had to stay on (it owns the Wi-Fi password) and Home still goes to the stock home: this TV keeps its own home
       [ "$WIZARD_KEPT" = yes ] && return 6
       return 2
     fi
     # 5. The TV took its yes back meanwhile (its rescue ran while this switch did), or does not give it any more: its own home goes back. The safety switch on the TV stays
     #    armed until that went through.
-    home_trusted || { sleep 3; home_trusted; } || {
-      printf '%s\n' "pm enable ${STOCK%%/*}" "pm enable $WRAITH" \
-        "cmd role add-role-holder --user 0 android.app.role.HOME ${STOCK%%/*}" "cmd package set-home-activity --user 0 $STOCK" \
-        "touch /data/local/tmp/home_ok.$NONCE" "input keyevent KEYCODE_HOME" | "$PY" -I optimize/tv.py --batch > /dev/null || return 1
-      jstate restored
-      return 15
-    }
+    home_trusted || { sleep 3; home_trusted; } || { stock_back || return 1; return 15; }
     "$PY" -I optimize/tv.py "touch /data/local/tmp/home_ok.$NONCE" || return 1
     # the switch may have fired already if ADB was very slow: then the stock home is back
     # an empty answer is «the TV did not say», not «Home is not ours»: asked again; only a real answer that is not ours means the switch fired

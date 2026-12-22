@@ -29,9 +29,29 @@ jsafety() {   # armed | unavailable: whether a safety switch could be kept runni
 
 # Put the home back as the journal says. $1 full: also the stock home's helpers (restore-home.sh); anything else: only what
 # the switch itself changed. The setup wizard is only ever turned ON here, never off.
+# «restored» only after the TV was read back (a command that went through proves nothing): PKG is on and holds Home, and with «front» is on the screen too. Then the safety
+# switch goes off and the journal says so. Else 1: the journal stays as it is and the switch stays armed.
+jback() {
+  local pkg=$1 nonce o n
+  nonce=$(jget nonce)
+  for n in 1 2 3; do
+    sleep 3
+    o=$("$PY" -I optimize/tv.py "echo BACK_LIST; pm list packages -d; echo BACK_OFF; cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN; echo BACK_HOLDS; dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity'; echo BACK_END" 2> /dev/null | tr -d '\r') || return 1
+    if grep -qx BACK_END <<< "$o" && ! grep -qxF "package:$pkg" <<< "$o" && sed '1,/^BACK_OFF$/d; /^BACK_HOLDS$/,$d' <<< "$o" | grep -F "$pkg/" > /dev/null \
+      && { [ "${2:-}" != front ] || sed '1,/^BACK_HOLDS$/d' <<< "$o" | grep -F " $pkg/" > /dev/null; }; then
+      [ -z "$nonce" ] || "$PY" -I optimize/tv.py "touch $TV_TMP/home_ok.$nonce" > /dev/null || return 1
+      jstate restored
+      return 0
+    fi
+    "$PY" -I optimize/tv.py "input keyevent KEYCODE_HOME" > /dev/null || return 1
+  done
+  echo "!! $pkg was asked back as the home, but the TV does not show it so yet: nothing is written as restored, and a safety switch on the TV stays on."
+  return 1
+}
+
 jrestore() {
-  local stock pkg holder nonce cmds=() l
-  stock=$(jget stock); nonce=$(jget nonce); holder=$(jget role_holder_before); pkg=${stock%%/*}
+  local stock pkg holder cmds=() l
+  stock=$(jget stock); holder=$(jget role_holder_before); pkg=${stock%%/*}
   [ -n "$stock" ] || { echo "!! The journal $(jfile) has no stock home in it: use optimize/restore.sh"; return 1; }
   { [ -n "$holder" ] && [ "$holder" != sa.urtv.home ]; } || holder=$pkg
   cmds=("pm enable $pkg" "pm enable com.google.android.tungsten.setupwraith")
@@ -41,10 +61,9 @@ jrestore() {
   [ "$holder" = "$pkg" ] || cmds+=("pm enable $holder")   # another launcher that was home before
   cmds+=("cmd role add-role-holder --user 0 android.app.role.HOME $holder")
   [ "$holder" != "$pkg" ] || cmds+=("cmd package set-home-activity --user 0 $stock")
-  [ -z "$nonce" ] || cmds+=("touch $TV_TMP/home_ok.$nonce")   # a safety switch still running stops
   cmds+=("input keyevent KEYCODE_HOME")
   printf '%s\n' "${cmds[@]}" | "$PY" -I optimize/tv.py --batch > /dev/null || return 1
-  jstate restored
+  jback "$holder"
 }
 
 # At the start of install.sh and run.sh: a switch that was cut off (the TV or this computer restarted in the middle) is undone

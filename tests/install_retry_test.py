@@ -50,8 +50,10 @@ case "$1" in
         [ "$NOHOME" = once ] && { echo stock > "$T/home"; exit 0; }   # Home only goes to ours at the second ask
         echo ours > "$T/home" ;;
       *"add-role-holder --user 0 android.app.role.HOME sa.urtv.home"*"input keyevent KEYCODE_HOME"*) log retry; [ "$NOHOME" = once ] && echo ours > "$T/home" ;;
-      *"pm enable"*"touch /data/local/tmp/home_ok"*) [ "$RESTORE_FAIL" = yes ] && { log restore-fail; exit 1; }
-        log restore-stock; echo stock > "$T/home"; rm -f "$T/front"
+      *"pm enable"*"add-role-holder"*"input keyevent KEYCODE_HOME"*) [ "$RESTORE_FAIL" = yes ] && { log restore-fail; exit 1; }
+        log restore-stock; rm -f "$T/front"
+        case "$in" in *home_ok*) log disarmed-unseen ;; esac
+        [ -n "$BACK_FAILS" ] || { echo stock > "$T/home"; echo "$in" | sed -n 's/.*add-role-holder --user 0 android.app.role.HOME //p' > "$T/holder"; }   # BACK_FAILS: the commands go through and print something, and the TV did not do it
         case "$in" in *"pm enable com.google.android.tungsten.setupwraith"*) log wizard-on; rm -f "$T/wraith_off" ;; esac
         case "$in" in *"add-role-holder --user 0 android.app.role.HOME other.launcher"*) log holder-other ;; esac
         case "$in" in *"pm enable com.old.helper"*) log helpers ;; esac
@@ -63,6 +65,12 @@ case "$1" in
     exit 0 ;;
 esac
 case "$1" in
+  "echo BACK_LIST; pm list packages -d; echo BACK_OFF; "*)   # the read-back of a give-back: what is off, who holds Home, who is in front
+    log read-back; echo BACK_LIST; h=sa.urtv.home; [ "$(cat "$T/home" 2>/dev/null)" = ours ] || h=$(cat "$T/holder" 2>/dev/null || echo com.google.android.apps.tv.launcherx)
+    [ "$BACK_FAILS" = off ] && { echo "package:com.google.android.apps.tv.launcherx"; h=com.google.android.apps.tv.launcherx; }
+    echo BACK_OFF; echo "priority=0 isDefault=true"; echo "$h/.Home"; echo BACK_HOLDS
+    [ "$BACK_FAILS" = front ] && echo "mResumedActivity: ActivityRecord{x u0 sa.urtv.home/.MainActivity t3}" || echo "mResumedActivity: ActivityRecord{x u0 $h/.Home t3}"
+    echo BACK_END ;;
   "pm list packages")   # PKGS=none: the TV answered nothing; STOCKLESS=yes: neither Google launcher is installed; PKGEXTRA: more packages
     [ "$PKGS" = none ] && exit 0
     echo "package:android"; echo "package:com.android.settings"
@@ -166,7 +174,7 @@ while [ $# -gt 0 ]; do [ "$1" = -o ] && : > "$2"; shift; done
 ASKED3 = "asked a\nasked b\nasked c"   # 4.3.8: three asks used: nothing more is asked
 def run(name, fail_switches, first_drop, rescue="", rescue_fail="", down_polls=0, verify="", verifier=None, curl_mode="", vanish="", illegal="", wraith_home="", wifi="", nohome="", install_mode="",
         watchdog="", restore_fail="", tcltv="", dialog="", verifier_empty="", pkgs="", stockless="", pkgextra="", query_extra="", seed=None, seed_nostock=False, seed_home="", seed_marker=False, role="", resolve="", script="install.sh", args=("launcher",),
-        seed_ask="", wifi_after="", wifi_read="", start="", front="", drop_at="", seed_step=False, disabled="", cast="", cast_wiz="", seed_cast="", wifi_wait=None, maker="", device="", keep=False, seed_off="", factory="", seed_mig="", wifi_keep=None, taken_back=""):
+        seed_ask="", wifi_after="", wifi_read="", start="", front="", drop_at="", seed_step=False, disabled="", cast="", cast_wiz="", seed_cast="", wifi_wait=None, maker="", device="", keep=False, seed_off="", factory="", seed_mig="", wifi_keep=None, taken_back="", back_fails=""):
     t = Path(tempfile.mkdtemp())
     tree, bin_ = t / "tree", t / "bin"
     (tree / "optimize" / "lists").mkdir(parents=True); bin_.mkdir()
@@ -203,7 +211,7 @@ def run(name, fail_switches, first_drop, rescue="", rescue_fail="", down_polls=0
     if verifier is not None:
         (t / "verifier").write_text(verifier + "\n")
     env = dict(os.environ, RESCUE=rescue, RESCUE_FAIL=rescue_fail, QUERY_EXTRA=query_extra, PKGS=pkgs, STOCKLESS=stockless, PKGEXTRA=pkgextra, VERIFIER_EMPTY=verifier_empty, DIALOG=dialog, TCLTV=tcltv, RESTORE_FAIL=restore_fail, WATCHDOG=watchdog, ROLE=role, RESOLVE=resolve, INSTALL_MODE=install_mode, NOHOME=nohome, WRAITH_HOME=wraith_home, WIFI=wifi, ILLEGAL=illegal, VERIFY=verify, VANISH=vanish, CURL_MODE=curl_mode, PATH=f"{bin_}:{os.environ['PATH']}", PY=str(bin_ / "py"), T=str(t),
-               FAIL_SWITCHES=str(fail_switches), TAKEN_BACK=taken_back, FIRST_DROP=first_drop, DOWN_POLLS=str(down_polls),
+               FAIL_SWITCHES=str(fail_switches), TAKEN_BACK=taken_back, BACK_FAILS=back_fails, FIRST_DROP=first_drop, DOWN_POLLS=str(down_polls),
                WIFI_AFTER=wifi_after, WIFI_READ=wifi_read, START=start, FRONT=front, DROP_AT=drop_at, DISABLED=disabled, CAST=cast, CAST_WIZ=cast_wiz, MAKER=maker, DEVICE=device, **({"URTV_WIFI_WAIT": wifi_wait} if wifi_wait is not None else {}), **({"URTV_WIFI_KEEP": wifi_keep} if wifi_keep is not None else {}), URTV_KEEP_STOCK="1" if keep else "0", FACTORY=factory, J=str(tree / "optimize" / "run" / "home-switch.json"))
     r = subprocess.run(["bash", str(tree / "optimize" / script), *args], env=env, capture_output=True, text=True)
     log = (t / "log").read_text().split() if (t / "log").exists() else []
@@ -584,6 +592,9 @@ cases += [
      lambda c, o, l: c == 0 and "asked-on-tv" in l and "ours-unasked" not in l),
     ("4.4: the TV's own rescue ran while the switch did (its word is no at the end): the stock home is put back, the journal says restored, a plain skip", run("tb1", 0, "", keep=True, taken_back="switch"),
      lambda c, o, l: c == 0 and "restore-stock" in l and l[-1] == "journal-restored" and "Home switch skipped: the TV's own home stays, because its remote has not been tested" in o and "Launcher is home" not in o),
+    *[(f"4.4: the give-back's commands go through, but {what}: never «restored», the safety switch stays on, and it is said", run(f"tb2{b}", 0, "", keep=True, taken_back="switch", back_fails=b),
+     lambda c, o, l: c == 1 and "restore-stock" in l and "read-back" in l and "disarm" not in l and "disarmed-unseen" not in l and l[-1] == "journal-switching" and "does not show it so yet" in o and "Home switch skipped" not in o and "Launcher is home" not in o)
+      for b, what in (("home", "Home stays with ours"), ("off", "the stock home stays off"), ("front", "ours stays in front"))],
     ("keep: ADB drops in the switch: the TV back, switched again, still nothing off", run("k12", 1, "stock", keep=True),
      lambda c, o, l: c == 0 and AGAIN in o and NO_OFF(l) and "Launcher is home" in o),
 ]
