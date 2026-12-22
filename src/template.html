@@ -96,7 +96,11 @@
   html.couch.big li.cf .cfl{font-size:calc(24*var(--u)*var(--cl,1))}
   html.couch.big .week.fact li.cf .cfl{font-size:calc(22*var(--u)*var(--cl,1))}
   html.couch.big li.cf .cfm em{font-style:normal;font-weight:400;font-size:calc(28*var(--u));margin-inline-start:calc(28*var(--u));color:var(--hsub,rgba(255,255,255,.86))}
-  html.couch .week.lf{box-shadow:inset 0 0 0 calc(4*var(--u)) var(--hink,#fff)!important}
+  html.couch.widget .mid .week.lf{box-shadow:inset 0 0 0 calc(4*var(--u)) var(--hink,#fff)!important}
+  html.couch.big.widget .mid .week.lf{box-shadow:none!important;z-index:0;overflow:visible!important}
+  html.couch.big .week.lf::before{display:block!important;z-index:-1!important;content:'';position:absolute;inset:calc(14*var(--u)) calc(-20*var(--u));border:0;border-radius:calc(22*var(--u));background:none;box-shadow:inset 0 0 0 calc(4*var(--u)) var(--hink,#fff)}
+  html.couch .mid .week.held{background:rgba(128,128,128,.34)!important;border-radius:calc(28*var(--u))}
+  html.couch.big .mid .week.held{background:none!important}html.couch.big .mid .week.held.lf::before{background:rgba(128,128,128,.34)}
   /* 4.4 «tvOS» (#hero=1, LAYOUT.md §11): one card at a time, its words alone on the photo at the start side; the shade under them is the launcher's (TvosShade). Sizes in
      1080p px (--u), the approved pictures' own; heroFit() steps them down, nothing is cut */
   html.hero .mid,html.hero .mid.n2,html.hero .mid.n3{display:block!important;height:100vh!important;min-height:0!important;padding:0!important;margin:0!important}
@@ -1645,7 +1649,7 @@ const clockSubText = () => 'بتوقيت ' + CONFIG.city + (CAL_LABEL[CONFIG.pra
 CONFIG.panel2 = (p => CARD_KINDS.includes(p) && p !== 'nextprayer' && p !== CONFIG.panel ? p : 'none')(_Q.get('panel2') || '');
 const PAIR = !CONFIG.widget && CONFIG.clockSize === 'small' && CONFIG.panel !== 'none' && CONFIG.panel2 !== 'none';
 CONFIG.cards = (CONFIG.widget && _Q.has('home_panel') ? _list('home_panel') : PAIR ? [CONFIG.panel, CONFIG.panel2] : [CONFIG.panel])
-  .filter((k, i, a) => CARD_KINDS.includes(k) && a.indexOf(k) === i).slice(0, 3);
+  .filter((k, i, a) => CARD_KINDS.includes(k) && a.indexOf(k) === i).slice(0, CONFIG.widget && _Q.get('gallery') === '1' ? CARD_KINDS.length : 3);   // #gallery=1: «بطاقاتك» asks every card for its words (cardWords), nobody sees this page
 // 4.4 «أجزاء UrTV» (#off=a,b, only when one is off): a part that is off leaves this page entirely; its settings stay as they are
 const PARTS_OFF = new Set((_Q.get('off') || '').split(',').filter(Boolean));
 const CARD_PART = {prayers: 'prayer', prayerrow: 'prayer', nextprayer: 'prayer', forecast: 'weather', hourly: 'weather', matches: 'matches',
@@ -3821,9 +3825,9 @@ function rowOverflow(slots){
 // ("left,top,width,height" in CSS px, '' when no card is live) so the launcher can put its focus target over it.
 // The stocks card too (tap: OK opens «الأسواق»; the ring, no mark): (on, 'stocks'), ('stocks'). No kind: «المهام».
 const MIC_MARK = '<span class="micmark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></span>';
-const liveCards = () => CONFIG.widget && CONFIG.live ? CARDS.filter(c => c.kind === 'tasks' || c.kind === 'stocks') : [];
+const liveCards = () => COUCH && !HERO ? CARDS : CONFIG.widget && CONFIG.live ? CARDS.filter(c => c.kind === 'tasks' || c.kind === 'stocks') : [];   // «كنبة»: every card of the row takes the focus (4.4: OK opens its place in «بطاقاتك», held it moves)
 function markLive(){
-  liveCards().forEach(c => c.kind === 'stocks' ? c.el.classList.add('tap') : (c.el.classList.add('live'), c.el.insertAdjacentHTML('beforeend', MIC_MARK)));
+  liveCards().forEach(c => c.kind === 'stocks' ? c.el.classList.add('tap') : c.kind === 'tasks' && (c.el.classList.add('live'), c.el.insertAdjacentHTML('beforeend', MIC_MARK)));
 }
 function setLiveFocus(on, kind = 'tasks'){
   liveCards().forEach(c => c.el.classList.toggle('lf', !!on && c.kind === kind));
@@ -4219,6 +4223,17 @@ function couchRow(){
   const over = CARDS.length > k;
   CARDS.forEach((c, i) => c.el.classList.toggle('coff', over && i !== k - 1 + COUCH_TURN % (CARDS.length - k + 1) && i >= k - 1));
 }
+// «بطاقاتك»: two cards change places while the launcher moves one (HomeCard.moveStep); held: the card in the hand
+function couchSwap(a, b){
+  const i = CARDS.findIndex(c => c.kind === a), j = CARDS.findIndex(c => c.kind === b);
+  if(i < 0 || j < 0 || i === j) return;
+  const x = CARDS[i].el, y = CARDS[j].el, mark = document.createComment('');
+  x.replaceWith(mark); y.replaceWith(x); mark.replaceWith(y);
+  [CARDS[i], CARDS[j]] = [CARDS[j], CARDS[i]];
+  CARDS.forEach((c, k) => { c.i = k; c.fitted = false; });
+  couchRow(); couchCards();
+}
+function couchHold(kind){ CARDS.forEach(c => c.el.classList.toggle('held', c.kind === kind)); }
 function couchTurn(n){ COUCH_TURN = n; couchRow(); couchCards(); }
 const txt = (el, q) => { const e = el && el.querySelector(q); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
 // «غداً ٨:٣٠ م» in two lines: the day, the time
@@ -4278,10 +4293,13 @@ function couchForm(c){
   return {l: hd || l, m: parts[0] || li.textContent.trim(), s: parts.slice(1, 3)};
 }
 // a card as a small fact beside the big one: its label and one strong line; a text (a verse, a dhikr) by its name and where it is from, never a piece of it
-const couchFact = (c, f) => f.t ? {l: PANEL_TITLE[c.eff] || '', m: txt(c.ul, '.src') || PANEL_TITLE[c.eff] || f.l, s: []} : {l: f.l, m: f.m, short: f.short, s: []};
+const couchFact = (c, f) => f.t ? {l: (c.hd.querySelector('span') || c.hd).textContent.trim(), m: txt(c.ul, '.src') || f.l, s: []} : {l: f.l, m: f.m, short: f.short, s: []};
 // what the cards say now, for the small pictures of the home (HomeMini): kind, label, strong line, side lines; a text as its fact
 function cardWords(){
-  return JSON.stringify(CARDS.filter(c => c.eff && c.ul && !c.ul.querySelector('li.empty') && c.ul.firstElementChild).map(c => {
+  const none = c => c.kind === 'tasks' ? !CONFIG.tasks.length : !!c.ul.querySelector('li.spc') && !c.ul.querySelector('li.spc b');   // the card said that it has nothing: what it said before goes too
+  return JSON.stringify(CARDS.filter(c => c.eff && c.kind !== 'album' && c.ul).map(c => {
+    if(none(c)) return {k: c.kind, none: 1};
+    if(c.ul.querySelector('li.empty') || !c.ul.firstElementChild) return null;   // not yet, or no network: what was kept stays
     let f; try{ f = couchForm(c); if(f.t) f = {...couchFact(c, f)}; }catch(e){ return null; }
     return f && f.m ? {k: c.kind, l: f.l, m: f.short || f.m, s: (f.s || []).filter(Boolean).slice(0, 2)} : null;
   }).filter(Boolean));
@@ -4289,7 +4307,8 @@ function cardWords(){
 const COUCH_LONG = ['verse', 'hadith', 'wisdom', 'adhkar'];
 function couchCards(){
   if(HERO){ heroCards(); return; }
-  for(const c of CARDS){
+  const wide = c => BIG ? c.el.offsetWidth : innerWidth;
+  for(const c of BIG ? CARDS.slice(1).concat(CARDS.slice(0, 1)) : CARDS){   // the big card has what its facts leave: they first
     if(c.kind === 'album' && CONFIG.own){ setText(c.hd, CONFIG.albumTitle ? PANEL_TITLE.album : ''); continue; }
     if(!c.eff) continue;
     for(let k = 0; k < 14; k++){
@@ -4298,10 +4317,10 @@ function couchCards(){
       if(BIG) f = CARDS.indexOf(c) ? couchFact(c, f) : {...f, em: (f.s || []).filter(Boolean).slice(0, 2).join(' '), s: []};
       const s = (f.s || []).filter(Boolean).slice(0, 2);
       const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}${f.em && !f.t ? `<em dir="auto">${esc(f.em)}</em>` : ''}</div></div>${s.length ? `<div class="cfs">${s.map(x => `<div dir="auto">${esc(x)}</div>`).join('')}</div>` : ''}</li>`;
-      if(!setHTML(c.out, html) && c.fitW === innerWidth && c.fitted) break;
+      if(!setHTML(c.out, html) && c.fitW === wide(c) && c.fitted) break;
       if(!c.el.offsetParent){ c.fitted = false; break; }
-      c.fitW = innerWidth;
       c.fitted = couchFit(c.out.firstElementChild, f);
+      c.fitW = wide(c);
       if(c.fitted || !COUCH_LONG.includes(c.eff) || !f.t) break;
       c.maxLen = Math.floor((c.maxLen ? Math.min(c.maxLen, c.len || f.t.length) : c.len || f.t.length) * .85);   // a shorter text of the same kind, never a cut one
       renderCard(c, false, true);
@@ -4407,7 +4426,7 @@ function heroTurn(step, held){
   HERO_AT = l[i].c;
   heroShow();
   if(was !== HERO_AT || step) heroCards();
-  return JSON.stringify({n, i, k: HERO_AT.eff || HERO_AT.kind, say: heroSay(), r: heroRects()});
+  return JSON.stringify({n, i, k: HERO_AT.eff || HERO_AT.kind, c: HERO_AT.kind, say: heroSay(), r: heroRects()});
 }
 function heroSay(){   // its lines as they are read, one after another
   const s = e => e.textContent.replace(/\s+/g, ' ').trim();

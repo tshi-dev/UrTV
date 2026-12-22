@@ -458,6 +458,16 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <!-- «بطاقاتك»: the cards of the home, by picture; a row of the settings and OK on a card, behind the same signature permission -->
+        <activity
+            android:name=".CardsActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="بطاقاتك"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- «تخلّص من واجهة المصنع»: its own row in the screensaver's settings, so exported only behind the same signature permission (same key) -->
         <activity
             android:name=".setup.FactoryActivity"

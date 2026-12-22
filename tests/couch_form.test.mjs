@@ -49,8 +49,8 @@ const SHOW = (id, name, when, ep) => ({ id, season: 2, number: ep, airdate: when
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const json = (r, j) => r.fulfill({ json: j, headers: { 'Access-Control-Allow-Origin': '*' } });
 const STOCKS = { '2222': { p: 27.45, v: 27.1, c: [27, 27.2, 27.45], at: NOW }, AAPL: { p: 231.4, v: 233, c: [233, 232, 231.4], at: NOW }, '1120': { p: 98.6, v: 98.6, c: [98, 98.6], at: NOW } };
-async function open(file, kinds, { data = true, state = 'before', width = 1548, u = 1, extra = '', at = NOW } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: Math.round(width * u), height: Math.round(128 * u) }, deviceScaleFactor: 1, timezoneId: 'Asia/Riyadh' });
+async function open(file, kinds, { data = true, state = 'before', width = 1548, height = 128, u = 1, extra = '', at = NOW } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: Math.round(width * u), height: Math.round(height * u) }, deviceScaleFactor: 1, timezoneId: 'Asia/Riyadh' });
   if (data) await ctx.addInitScript(s => { try { localStorage.setItem('stocks:1120,2222,AAPL', JSON.stringify(s)); } catch (e) {} }, STOCKS);
   await ctx.route(/^https?:/, r => {
     const x = r.request().url();
@@ -153,6 +153,40 @@ for (const file of ['tv.html', 'tv-en.html']) for (const data of [true, false]) 
   const bg = await p.evaluate(() => [...document.querySelectorAll('.mid .week')].map(w => getComputedStyle(w).backgroundColor + getComputedStyle(w).backdropFilter));
   check('no glass of the page’s own (the launcher draws it once)', bg.every(b => /rgba\(0, 0, 0, 0\)/.test(b) && !/blur/.test(b)), bg.join());
   await ctx.close();
+}
+// 4.4 «ترتيب الشاشة» and «بطاقاتك»: the big card with its small facts, the column, the cards' own words for the launcher's pictures, a card moved by hand
+const spill = () => CARDS.filter(c => c.el.offsetParent).map(c => { const b = c.el.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(c.el.querySelector('.cfa')); const t = r.getBoundingClientRect();
+  return t.left < b.left - 1 || t.right > b.right + 1 || t.top < -1 || t.bottom > innerHeight + 1 ? c.kind : ''; }).filter(Boolean).join();
+for (const [file, kinds] of [['tv.html', 'nextprayer,nextmatch,hourly'], ['tv-en.html', 'nextmatch,verse,stocks'], ['tv.html', 'hadith,tasks,minitable']]) {
+  const { p, ctx } = await open(file, kinds, { extra: '&big=1', height: 168 });
+  const q = await p.evaluate(spill), n = await p.evaluate(() => [CARDS[0].el.offsetWidth, ...CARDS.slice(1).map(c => c.el.offsetWidth), ...CARDS.slice(1).map(c => +!!c.el.querySelector('.cfs')), +!!CARDS[1].el.querySelector('.txt')]);
+  check(`${file} one big card, ${kinds}: every word inside, the first is the wide one, a fact has two lines and never a piece of a text`, !q && n[0] > 2 * Math.max(n[1], n[2]) && Math.max(n[1], n[2]) <= 321 && !n[3] && !n[4] && !n[5], q + JSON.stringify(n));
+  await ctx.close();
+}
+{
+  const { p, ctx } = await open('tv.html', 'nextprayer,nextmatch,hourly', { width: 430, height: 428, extra: '&col=1' });
+  const q = await p.evaluate(spill), b = await p.evaluate(() => CARDS.map(c => { const r = c.el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }));
+  check('the column: three cards one under the other, 128 high and 22 apart, every word inside', !q && JSON.stringify(b) === '[[0,0,430,128],[0,150,430,128],[0,300,430,128]]', q + JSON.stringify(b));
+  await ctx.close();
+}
+{
+  const { p, ctx } = await open('tv.html', 'nextprayer,nextmatch,hourly', {});
+  const r = await p.evaluate(() => { const o = () => CARDS.map(c => c.kind + ':' + c.i + ':' + liveRect(c.kind).split(',')[0]).join(' '); setLiveFocus(true, 'nextmatch'); couchHold('nextmatch'); const ring = getComputedStyle(CARDS[1].el).boxShadow, a = o(); couchSwap('nextmatch', 'hourly'); couchSwap('nextmatch', 'nobody'); const b = o(), held = document.querySelectorAll('.held.lf').length; couchHold(''); return { ring, a, b, held, left: document.querySelectorAll('.held').length }; });
+  const x = s => s.split(' ').map(v => v.split(':')[2]).join();
+  check('every card takes the focus, its ring drawn (inset, 4 px)', /inset/.test(r.ring) && /4px/.test(r.ring), r.ring);
+  check('a card in the hand changes places with the next one: the places stay, the words and the focus go with their card', r.a.startsWith('nextprayer:0:') && r.b.replace(/:[^ ]*/g, '') === 'nextprayer hourly nextmatch' && / hourly:1:.* nextmatch:2:/.test(r.b) && x(r.a) === x(r.b) && r.held === 1 && r.left === 0, JSON.stringify(r));
+  await ctx.close();
+}
+for (const file of ['tv.html', 'tv-en.html']) {
+  const all = ['nextprayer', 'prayers', 'prayerrow', 'verse', 'hadith', 'adhkar', 'wisdom', 'nextmatch', 'matches', 'nextmatches', 'matchday', 'livenow', 'minitable', 'yesterday', 'weekend', 'cuppath', 'national', 'formula', 'hourly', 'forecast', 'stocks', 'tasks', 'today', 'smart', 'album', 'shows', 'year'];
+  const { p, ctx } = await open(file, all.join(), { extra: '&gallery=1' });
+  const w = await p.evaluate(() => JSON.parse(cardWords())), said = w.filter(x => !x.none);
+  check(`${file} «بطاقاتك»: every card says its words, the photo album aside (${said.length} with words, ${w.length - said.length} with nothing to say)`, w.length === all.length - 1 && w.every(x => x.none || x.l && x.m && x.s.length <= 2), JSON.stringify(all.filter(k => !w.some(x => x.k === k)).concat(w.filter(x => !x.none && !(x.l && x.m)))));
+  check(`${file} a card with nothing says so, and no word of it is given`, w.filter(x => x.none).every(x => ['livenow', 'matchday'].includes(x.k) && !x.m), JSON.stringify(w.filter(x => x.none)));
+  await ctx.close();
+  const q = await open(file, 'nextprayer,nextmatch,hourly,verse', {});
+  check(`${file} without #gallery=1 there are three cards, as always`, q.cards.length === 3, String(q.cards.length));
+  await q.ctx.close();
 }
 await browser.close();
 console.log(failed ? failed + ' failed' : 'all passed');

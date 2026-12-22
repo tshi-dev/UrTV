@@ -141,13 +141,7 @@ final class HomeMini {
     void card(Canvas g, int[] r, CardWords w, int pad) {
         float l = (r[0] + pad) * K, rt = (r[0] + r[2] - pad) * K, mid = (r[1] + r[3] / 2f) * K;
         if (w == null) { bars(g, l, rt, mid); return; }
-        Paint small = ink(regular, 24, CouchPlan.soft(pale));
-        float side = 0;
-        for (String s : w.side) side = Math.max(side, small.measureText(s));
-        for (int i = 0; i < w.side.length; i++) line(g, w.side[i], l, rt, mid + (w.side.length == 1 ? 0 : (i == 0 ? -18 : 18) * K), small, false, 1e9f);
-        float room = rt - l - (side > 0 ? side + 20 * K : 0);
-        line(g, w.label, l, rt, mid - 25 * K, ink(regular, 22, CouchPlan.soft(pale)), true, room);
-        line(g, w.main, l, rt, mid + 19 * K, ink(medium, 34, CouchPlan.ink(pale)), true, room);
+        CardFace.draw(g, l, rt, mid, w, regular, medium, CouchPlan.ink(pale), CouchPlan.soft(pale), K);
     }
 
     /** the first card big, the others as its small facts at the end */
@@ -159,29 +153,17 @@ final class HomeMini {
             Paint a = ink(regular, 22, CouchPlan.soft(pale)), b = ink(medium, 30, CouchPlan.ink(pale));
             float wide = Math.min(320 * K, Math.max(a.measureText(w.label), b.measureText(w.main)));
             float x0 = Dir.rtl() ? l : rt - wide, x1 = x0 + wide;
-            line(g, w.label, x0, x1, mid - 22 * K, a, true, wide);
-            line(g, w.main, x0, x1, mid + 17 * K, b, true, wide);
+            CardFace.line(g, w.label, x0, x1, mid - 22 * K, a, true, wide);
+            CardFace.line(g, w.main, x0, x1, mid + 17 * K, b, true, wide);
             if (Dir.rtl()) l += wide + 56 * K; else rt -= wide + 56 * K;
         }
         CardWords w = words.get(cards.get(0));
         if (w == null) { bars(g, l, rt, mid); return; }
         Paint strong = ink(medium, 52, CouchPlan.ink(pale));
-        line(g, w.label, l, rt, mid - 33 * K, ink(regular, 24, CouchPlan.soft(pale)), true, rt - l);
-        float used = line(g, w.main, l, rt, mid + 17 * K, strong, true, rt - l) + 28 * K;
+        CardFace.line(g, w.label, l, rt, mid - 33 * K, ink(regular, 24, CouchPlan.soft(pale)), true, rt - l);
+        float used = CardFace.line(g, w.main, l, rt, mid + 17 * K, strong, true, rt - l) + 28 * K;
         String more = String.join(" ", w.side);
-        if (!more.isEmpty() && used < rt - l) line(g, more, Dir.rtl() ? l : l + used, Dir.rtl() ? rt - used : rt, mid + 22 * K, ink(regular, 28, CouchPlan.soft(pale)), true, rt - l - used);
-    }
-
-    /** one line, its middle at {@code y}, from the start side ({@code start}) or against the end one, smaller until {@code room} holds it; answers how wide it is */
-    private static float line(Canvas g, String s, float l, float r, float y, Paint p, boolean start, float room) {
-        float w = p.measureText(s);
-        if (w > room && room > 0) { p.setTextSize(p.getTextSize() * Math.max(.6f, room / w)); w = p.measureText(s); }
-        if (w > room && room > 0) { s = android.text.TextUtils.ellipsize(s, new android.text.TextPaint(p), room, android.text.TextUtils.TruncateAt.END).toString(); w = p.measureText(s); }
-        boolean right = start == Dir.rtl();
-        p.setTextAlign(right ? Paint.Align.RIGHT : Paint.Align.LEFT);
-        Paint.FontMetrics m = p.getFontMetrics();
-        g.drawText(s, right ? r : l, y - (m.ascent + m.descent) / 2, p);
-        return w;
+        if (!more.isEmpty() && used < rt - l) CardFace.line(g, more, Dir.rtl() ? l : l + used, Dir.rtl() ? rt - used : rt, mid + 22 * K, ink(regular, 28, CouchPlan.soft(pale)), true, rt - l - used);
     }
 
     private void bars(Canvas g, float l, float r, float mid) {
@@ -207,13 +189,7 @@ final class HomeMini {
         shade.draw(g);
     }
 
-    private Paint ink(Typeface t, float size, int color) {
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-        p.setTypeface(t);
-        p.setTextSize(size * K);
-        p.setColor(color);
-        return p;
-    }
+    private Paint ink(Typeface t, float size, int color) { return CardFace.ink(t, size, color, K); }
 
     /** one line, its middle at (x, y) */
     private static void middle(Canvas g, String s, float x, float y, Paint p) {

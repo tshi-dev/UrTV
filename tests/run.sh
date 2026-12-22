@@ -328,6 +328,7 @@ python3 tests/tile_art_test.py   # 4.4 beta 2 (the owner's test of 525): an app'
 python3 tests/couch_faces_test.py   # 4.4 beta 4: couch-tv's app faces for «أيقونات» (one table, MIT notice, the marks listed)
 python3 tests/couch_plan_test.py   # 4.4 «كنبة»: where everything stands (one to three cards, 5 to 14 apps, nothing cut or overlapping, 1080 and 720)
 python3 tests/cards_place_test.py   # 4.4 «ترتيب الشاشة»: a row, one big card, a column or none; clear of the clock and the tray, the row as it was
+python3 tests/cards_pick_test.py   # 4.4 «بطاقاتك»: a place and its card by picture, a card moved on the home by hand
 python3 tests/tvos_plan_test.py   # 4.4 «tvOS» (LAYOUT.md §11): the approved numbers, every word readable on all 16 scenes and any sky, whose turn it is among the cards
 python3 tests/couch_clock_test.py   # 4.4 «كنبة»: the clock behind the scenery stays readable in every minute of the day, on every cut-out scene
 python3 tests/couch_show_test.py   # 4.4 «كنبة»: clock and mountain are one finished picture after any order of events

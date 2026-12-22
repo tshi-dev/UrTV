@@ -29,7 +29,8 @@ final class CardWords {
             JSONObject all = all(c);
             for (int i = 0; i < now.length(); i++) {
                 JSONObject w = now.getJSONObject(i);
-                if (w.optString("k").matches("[a-z0-9]{2,20}")) all.put(w.getString("k"), w);
+                if (!w.optString("k").matches("[a-z0-9]{2,20}")) continue;
+                if (w.has("none")) all.remove(w.getString("k")); else all.put(w.getString("k"), w);   // it has nothing to say now: not what it said last week
             }
             sp(c).edit().putString("words", all.toString()).apply();
         } catch (JSONException e) { /* not the page's answer: what was kept stays */ }

@@ -592,6 +592,8 @@ public class MainActivity extends Activity {
         if (inputsPopup != null) inputsPopup.dismiss();
         if (control != null) control.dismiss();   // its speed test stops with it
         if (appOptions != null) { appOptions.dismiss(); appOptions = null; }
+        if (homeCard.holding()) putCardDown();   // an app comes in front of a card in the hand: it stays where it stands
+        cardUp = false;
         homeCard.pause();
         if (sideCards != null) sideCards.pause();
         if (reminder != null) reminder.hide();
@@ -1138,6 +1140,8 @@ public class MainActivity extends Activity {
             }
             @Override public void turned() { wireFocus(); }   // «كنبة»: another card has its turn: the arrows lead to the cards that show
             @Override public void lost() { if (isDestroyed()) return; View to = dockCards.isEmpty() ? upPill() : dockCards.get(0); if (to != null) to.requestFocus(); }   // «tvOS»: the card that had the focus is gone
+            @Override public void place(int at) { openCards(at); }
+            @Override public void hold(View v) { holdCard(v); }
             @Override public void changed() { if (!isDestroyed()) wireFocus(); }   // the cards come after onResume's own wiring (their address is read on a thread): the new ones had no ▲ of theirs
         });
         homeCard.football(new FootballFocus.Host() {   // «المظهر ← الواجهة ← كرة القدم» (docs/PROPOSALS-NOV2.md §1)
@@ -2584,7 +2588,7 @@ public class MainActivity extends Activity {
             p.setNextFocusDownId(card != null ? card.getId() : dockId != View.NO_ID ? dockId : p.getId());
         }
         wireNudge();   // the bar above the top row (when it shows): UP from the buttons reaches it
-        int topId = card != null ? card.getId() : upPill().getId();
+        int topId = card == null ? upPill().getId() : couch != null && CouchPlan.SIDES.equals(couch.place) ? targets.get(targets.size() - 1).getId() : card.getId();   // a column: up from the apps is its lowest card
         if (fMt != null && fPr != null && fWx != null) topId = fMt.getId();   // the football home: ▲ from the tray is the games
         if (nowCard != null) {   // the «يُتلى الآن» card: down to the cards or the dock, left and up to the pills (right: the end of the row)
             nowCard.setNextFocusLeftId(pills.isEmpty() ? View.NO_ID : pills.get(0).getId());   // every button can be hidden: the home crashed here, with or without the card on screen
@@ -4948,6 +4952,65 @@ public class MainActivity extends Activity {
     /** the app's options while they show (closed when the home goes) */
     private PopupWindow appOptions;
 
+    // ---- 4.4 «بطاقاتك»: the cards of the home by picture (CardsActivity), and a card moved on the home itself
+
+    private void openCards(int at) {
+        if (cleanShown || Parental.state(this).kids) return;
+        launchGuarded(ParentalPolicy.MENU, new Intent(this, CardsActivity.class).putExtra(CardsActivity.PLACE, at), S.t("بطاقاتك"));
+    }
+
+    private java.util.List<String> cardsBefore;   // as they stood when one was taken in the hand
+    private boolean cardUp;   // the press that put it down is still held: its release is not a click
+
+    /** OK held on a card: it is in the hand (the arrows move it, OK puts it down); a card that has nothing to change places with: its place in «بطاقاتك» */
+    private void holdCard(final View v) {
+        if (cleanShown || Parental.state(this).kids) return;
+        guarded(ParentalPolicy.MENU, null, S.t("بطاقاتك"), () -> {
+            if (homeCard == null || couch == null) return;
+            cardsBefore = homeCard.order();
+            if (!homeCard.take(v)) { openCards(homeCard.placeOf(v)); return; }
+            v.requestFocus();
+            toast(CouchPlan.SIDES.equals(couch.place) ? S.t("فوق وتحت يحرّكها، وموافق يثبتها") : S.t("يمين ويسار يحرّكها، وموافق يثبتها"));
+        });
+    }
+
+    /** the keys while a card is in the hand; the release of the very press that took it goes on to its view */
+    private boolean cardKey(KeyEvent e) {
+        int k = e.getKeyCode();
+        boolean ok = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER, back = k == KeyEvent.KEYCODE_BACK, down = e.getAction() == KeyEvent.ACTION_DOWN;
+        if (cardUp && (ok || back)) { if (!down) cardUp = false; return true; }
+        if (homeCard == null || !homeCard.holding()) return false;
+        if (ok || back) {
+            if (!down || e.getRepeatCount() > 0) return back;
+            cardUp = true;
+            putCardDown();
+            return true;
+        }
+        if (k != KeyEvent.KEYCODE_DPAD_LEFT && k != KeyEvent.KEYCODE_DPAD_RIGHT && k != KeyEvent.KEYCODE_DPAD_UP && k != KeyEvent.KEYCODE_DPAD_DOWN) return false;
+        boolean column = couch != null && CouchPlan.SIDES.equals(couch.place), side = k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT;
+        if (down && column != side && (e.getRepeatCount() == 0 || e.getEventTime() - lastSideMove >= 2 * SIDE_REPEAT_MS)) {
+            lastSideMove = e.getEventTime();
+            homeCard.moveStep(column ? k == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : -1 : (k == KeyEvent.KEYCODE_DPAD_LEFT) == Dir.rtl() ? 1 : -1);
+        }
+        return true;
+    }
+
+    /** put down where it stands: the settings app is told, and the page stays as it is */
+    private void putCardDown() {
+        final java.util.List<String> now = homeCard.drop(), was = cardsBefore;
+        if (now.equals(was)) return;
+        final android.content.Context app = getApplicationContext();
+        final HomeCard card = homeCard;
+        new Thread(() -> {
+            final boolean ok = LayoutsActivity.write(app, "home_panel", CardsPlan.said(now, CardsPlan.list(ConfigSnapshot.read(app).panels()), was));
+            ConfigSnapshot.expire();
+            runOnUiThread(() -> {
+                if (isDestroyed()) return;
+                if (ok) card.moved(); else { toast(S.t("ما انحفظ. حدّث «شاشة التوقف» وجرّب مرة ثانية")); card.undo(); }
+            });
+        }, "cards-order").start();
+    }
+
     private void toast(String text) { Toast.makeText(this, text, Toast.LENGTH_SHORT).show(); }
 
     /** Small focusable popup in the same style as the Inputs menu. */
@@ -6840,6 +6903,7 @@ public class MainActivity extends Activity {
         // while the adhan plays: OK on its bar stops it, and with «إيقاف الأذان بأي زر» any key does; that press is consumed whole
         if (adhanTakes(e)) return true;
         if (reminder != null && reminder.key(e)) return true;   // a reminder's card is up: the first press is the card's
+        if (cardKey(e)) return true;   // «كنبة»: a card is in the hand
         if (tv != null) homeCard.keyed();   // «tvOS»: a pressed key gives the card another whole turn
         if (VoiceKeys.is(e.getKeyCode())) return super.dispatchKeyEvent(e);   // 4.4 (R-404): the voice / search key is Android's, untouched by everything below
         // the remote's shortcut keys (YouTube, Netflix, Settings, the star): with the stock launcher off nothing else answers them

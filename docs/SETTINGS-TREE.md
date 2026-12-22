@@ -169,6 +169,8 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh appearance auto
       القيم المقبولة: dark|light|auto
 —— البطاقات
+——— بطاقاتك [الرئيسية]
+    مثال للوكيل: optimize/saver.sh home-card nextprayer,nextmatch,hourly  (the same list as the three rows «البطاقة الأولى، الثانية، الثالثة»)
 ——— شكل البطاقة [الرئيسية وشاشة التوقف]
     الخيارات: الحالية / داكنة / زجاجية / داكنة بإطار / زجاجية بإطار / مربعات / الشكل السابق
     الأصل: الحالية

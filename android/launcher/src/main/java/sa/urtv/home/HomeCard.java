@@ -79,7 +79,9 @@ final class HomeCard {
 
     /** What the home screen does with the «المهام» card (and the stocks card): it gained or lost the focus, OK was pressed on it. */
     /** changed(): the focus targets are other views now (or none): the home wires its ways to them again. turned(): «كنبة», another card has its turn. lost(): «tvOS», the card in focus is no longer one to stand on. */
-    interface Live { void focus(View target, boolean has); void open(); default void markets() { } default void changed() { } default void turned() { } default void lost() { } }
+    interface Live { void focus(View target, boolean has); void open(); default void markets() { } default void changed() { } default void turned() { } default void lost() { }
+        /** «كنبة» and «tvOS» (4.4): OK on a card that opens nothing of its own (its place in «بطاقاتك»); OK held on any card (it is taken in the hand) */
+        default void place(int at) { } default void hold(View target) { } }
 
     private final Activity activity;
     private final ViewGroup parent;
@@ -202,7 +204,105 @@ final class HomeCard {
         if (hero != null) { if (hero.target.getVisibility() == View.VISIBLE) l.add(hero.target); return l; }
         if (target != null && target.getVisibility() == View.VISIBLE) l.add(target);
         if (market != null && market.getVisibility() == View.VISIBLE) l.add(stocksFirst ? 0 : l.size(), market);
-        return l;
+        if (spots.isEmpty()) return l;
+        java.util.List<View> all = new java.util.ArrayList<>();   // «كنبة»: every card that shows, in their order
+        for (String k : kinds) { View v = viewOf(k); if (v != null && v.getVisibility() == View.VISIBLE) all.add(v); }
+        return all;
+    }
+
+    // ---- «كنبة» (4.4 «بطاقاتك»): every card of the row takes the focus, like «المهام» and the stocks card always did: OK opens its place in «بطاقاتك», OK held takes it in the
+    // hand, the arrows then move it and OK puts it down. The page moves the words at once (couchSwap); the settings app is told when it is put down.
+
+    /** the cards the page shows, in order (a kind each) */
+    private volatile java.util.List<String> kinds = java.util.Collections.emptyList();
+    private static final class Spot { String kind; View view; FrameLayout.LayoutParams at; }
+    private final java.util.List<Spot> spots = new java.util.ArrayList<>();
+    private String held;   // the card in the hand
+    private int again = -1;   // the place that had the focus as its page went (another card was chosen in «بطاقاتك»)
+
+    private View viewOf(String kind) {
+        if ("tasks".equals(kind)) return target;
+        if ("stocks".equals(kind)) return market;
+        for (Spot s : spots) if (s.kind.equals(kind)) return s.view;
+        return null;
+    }
+    private String kindOf(View v) {
+        if (v == null) return null;
+        if (v == target) return "tasks";
+        if (v == market) return "stocks";
+        for (Spot s : spots) if (s.view == v) return s.kind;
+        return null;
+    }
+
+    private void addSpots() {
+        for (final String k : kinds) {
+            if ("tasks".equals(k) || "stocks".equals(k)) continue;
+            final Spot s = new Spot();
+            s.kind = k;
+            s.view = new View(activity);
+            s.view.setId(View.generateViewId());
+            s.view.setFocusable(true);
+            s.view.setContentDescription(S.tv(CardExamples.name(k)));
+            s.view.setOnFocusChangeListener((v, has) -> {
+                if (web != null) web.evaluateJavascript("setLiveFocus(" + has + ",'" + k + "')", null);
+                if (has) placeSpots();
+                live.focus(v, has);
+            });
+            s.view.setOnClickListener(v -> live.place(kinds.indexOf(k)));
+            s.view.setOnLongClickListener(v -> { live.hold(v); return true; });
+            s.at = new FrameLayout.LayoutParams(params);
+            parent.addView(s.view, s.at);
+            spots.add(s);
+        }
+        for (View v : new View[] {target, market}) if (v != null) v.setOnLongClickListener(x -> { live.hold(x); return true; });
+    }
+
+    private void placeSpots() { if (web != null) for (Spot s : spots) place(s.view, s.at, "liveRect('" + s.kind + "')"); }
+
+    /** the card under that focus target is in the hand; false: it is no card, or there is nothing to change places with */
+    boolean take(View v) {
+        String k = kindOf(v);
+        if (k == null || !couch || web == null || loading || targets().size() < 2) return false;
+        held = k;
+        web.evaluateJavascript("typeof couchHold==='function'&&couchHold('" + k + "')", null);
+        return true;
+    }
+    boolean holding() { return held != null; }
+    java.util.List<String> order() { return kinds; }
+    int placeOf(View v) { return Math.max(0, kinds.indexOf(kindOf(v))); }
+
+    /** the card in the hand one place on ({@code step} 1) or back among those that show; false at an end */
+    boolean moveStep(int step) {
+        java.util.List<View> l = targets();
+        int i = l.indexOf(viewOf(held)), to = i + step;
+        if (i < 0 || to < 0 || to >= l.size()) return false;
+        String other = kindOf(l.get(to));
+        kinds = CardsPlan.swap(kinds, held, other);
+        tasksAt = kinds.indexOf("tasks");
+        stocksAt = kinds.indexOf("stocks");
+        stocksFirst = stocksAt >= 0 && (tasksAt < 0 || stocksAt < tasksAt);
+        web.evaluateJavascript("typeof couchSwap==='function'&&couchSwap('" + held + "','" + other + "')", null);
+        placeTarget();
+        placeMarket();
+        placeSpots();
+        live.changed();
+        return true;
+    }
+
+    /** put down: the page keeps running with the cards as they stand; {@code panels} is what was written (null: nothing was) */
+    java.util.List<String> drop() {
+        held = null;
+        if (web != null) web.evaluateJavascript("typeof couchHold==='function'&&couchHold('')", null);
+        return kinds;
+    }
+
+    /** it was not written: the page is made again in the order that is kept */
+    void undo() { url = ""; refresh(); }
+
+    /** the new order was written: the page on the screen already has it, so its next address is not a reason to load it again */
+    void moved() {
+        final int gen = refreshGen;
+        new Thread(() -> { final String now = readUrl(); activity.runOnUiThread(() -> { if (web != null && now != null && gen == refreshGen) url = now; }); }, "homecard-moved").start();
     }
 
     // ---- «كنبة»: more cards than places (a notice took one): they take turns in the last place. The turn is told from here (couchTurn in the page), so the
@@ -232,7 +332,11 @@ final class HomeCard {
     private boolean on(int at, int turn) { return at >= 0 && CouchPlan.shown(at, cards, places(), turn); }
 
     /** at that turn the card in focus, if one is, is still there */
-    private boolean held(int turn) { return !(target != null && target.hasFocus() && !on(tasksAt, turn)) && !(market != null && market.hasFocus() && !on(stocksAt, turn)); }
+    private boolean held(int turn) { 
+        if (held != null) return false;   // nothing moves under the hand
+        for (Spot s : spots) if (s.view.hasFocus() && !on(kinds.indexOf(s.kind), turn)) return false;
+        return !(target != null && target.hasFocus() && !on(tasksAt, turn)) && !(market != null && market.hasFocus() && !on(stocksAt, turn));
+    }
 
     private void turn(int to) {
         turn = to;
@@ -240,6 +344,7 @@ final class HomeCard {
         if (shownTargets()) live.turned();
         placeTarget();
         placeMarket();
+        placeSpots();
     }
 
     /** the strip got wider or narrower: the card in focus stays among those that show */
@@ -253,9 +358,11 @@ final class HomeCard {
     /** the focus targets follow the cards that show; true when one came or went. One that goes points nowhere: Android 8.0 follows a hidden view's own arrows round for ever */
     private boolean shownTargets() {
         boolean changed = false;
-        for (View v : new View[] {target, market}) {
+        java.util.List<View> each = new java.util.ArrayList<>(java.util.Arrays.asList(target, market));
+        for (Spot s : spots) each.add(s.view);
+        for (View v : each) {
             if (v == null) continue;
-            int want = !couch || on(v == target ? tasksAt : stocksAt, turn) ? View.VISIBLE : View.GONE;
+            int want = !couch || on(v == target ? tasksAt : v == market ? stocksAt : kinds.indexOf(kindOf(v)), turn) ? View.VISIBLE : View.GONE;
             if (v.getVisibility() == want) continue;
             if (want == View.GONE) pointNowhere(v);
             v.setVisibility(want);
@@ -451,7 +558,13 @@ final class HomeCard {
         idle.removeCallbacks(younger);
         idle.removeCallbacks(kickPull);
         idle.removeCallbacks(night);
+        again = -1;
+        java.util.List<View> were = couch ? targets() : java.util.Collections.<View>emptyList();
+        for (int i = 0; i < were.size(); i++) if (were.get(i).hasFocus()) again = i;   // the next page's card in that place takes it back
+        for (Spot s : spots) { pointNowhere(s.view); parent.removeView(s.view); }
+        spots.clear();
         if (target != null) { parent.removeView(target); target = null; targetParams = null; }
+        held = null;
         if (footballFocus != null) { footballFocus.remove(); footballFocus = null; }
         if (hero != null) { TvosCards h = hero; hero = null; h.remove(); }
         if (market != null) { parent.removeView(market); market = null; marketParams = null; }
@@ -504,6 +617,7 @@ final class HomeCard {
         stocksFirst = HomeCardChoice.stocksFirst(choice);
         tasksAt = HomeCardChoice.place(choice, "tasks");
         stocksAt = HomeCardChoice.place(choice, "stocks");
+        kinds = (couch || tvos) && choice != null ? CardsPlan.list(choice[1]) : java.util.Collections.<String>emptyList();
         if (CouchPlan.NONE.equals(place)) { cards = 0; tasks = stocks = false; return null; }   // «بلا بطاقات»: no page is made; the cards chosen are kept in the settings
         String u = HomePage.fresh(activity, HomeCardChoice.liveUrl(choice));   // the screensaver's newer page when it has one
         if (tvos && u != null && u.contains("#")) return u + heroQuery(activity);
@@ -638,6 +752,8 @@ final class HomeCard {
                 }
                 if (hero != null) { young = 0; askYoung(); return; }
                 if (couch && turn > 0) v.evaluateJavascript("typeof couchTurn==='function'&&couchTurn(" + turn + ")", null);   // the turn moved while the page was coming
+                v.postDelayed(HomeCard.this::placeSpots, 300);
+                v.postDelayed(HomeCard.this::placeSpots, 2500);
                 if (target == null && market == null) return;
                 // the page has laid its cards out; they may still be filling (fonts, the first rows): ask again a little later
                 v.postDelayed(HomeCard.this::placeTarget, 300);
@@ -683,11 +799,15 @@ final class HomeCard {
                 @Override public void open(String kind) { if ("stocks".equals(kind)) live.markets(); else live.open(); }
                 @Override public void changed() { live.changed(); }
                 @Override public void lost() { live.lost(); }
+                @Override public void hold(String card) { live.place(Math.max(0, kinds.indexOf(card))); }
             });
             hero.front(resumed);
         }
         if (tasks && !tvos) addTarget();
         if (stocks && !tvos) addMarket();
+        if (couch) addSpots();
+        if (couch && again >= 0 && !targets().isEmpty()) { java.util.List<View> l = targets(); l.get(Math.min(again, l.size() - 1)).requestFocus(); }
+        again = -1;
         turn = 0;
         shownTargets();
         startTurns();
