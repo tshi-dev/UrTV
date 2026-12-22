@@ -22,9 +22,14 @@ def run():
                 shot(f"2-{name.replace(' ', '-')}-later")
                 empty = [w for w in empty if sum(w in t + d for t, d, *_ in dump(f"2-{name.replace(' ', '-')}-later"))]
             result(f"2 {name}: numbers on the card", "FAIL" if empty else "PASS", "online, and the card still says it has no data" if empty else "no empty card text on the screen")
+    # Android 8 froze here once (a key held 40 s on the way up to the cards): up and down between the dock and the three cards, four times 40 keys
+    saver("--es stocks 2222,1120 --es home_panel stocks,hourly,verse")
+    for n in range(1, 5):
+        open_home(6)
+        judge(f"2 up and down the cards, round {n}", walk(40, order=("UP", "UP", "LEFT", "DOWN", "UP", "RIGHT", "DOWN", "DOWN", "UP", "UP", "DOWN", "LEFT")))
     for look in ("couch", "football"):
         saver(f"--es homelayout {look} --es home_panel stocks,hourly,verse")
-        open_home(12)
+        open_home(30)
         v = shot(f"2-layout-{look}")
         result(f"2 layout {look}", "FAIL" if blank(v) else "PASS", f"{v[0]:.0%} black, {v[1]} colours")
     saver("--es homelayout classic --es home_panel stocks,hourly,verse")
@@ -32,4 +37,4 @@ def run():
     time.sleep(20)
     v = shot("2-screensaver")
     result("2 the screensaver's page", "FAIL" if blank(v) else "PASS", f"{front()} in front, {v[0]:.0%} black, {v[1]} colours")
-    key("HOME")
+    go_home()

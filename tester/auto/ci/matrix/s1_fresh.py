@@ -10,7 +10,10 @@ def run():
     w = walk(20, own=False)
     STATE["baseline_max"], STATE["baseline_med"] = w["max"], w["med"]
     result("1 system app", "INFO", f"{comp}: {w['n']} keys, moved {w['moves']}, slowest {w['max']:.1f} s, middle {w['med']:.1f} s")
-    key("HOME")
+    key("HOME")   # before UrTV is there: does this image answer the Home key at all?
+    time.sleep(4)
+    STATE["home_key"] = not front().startswith("com.android.tv.settings/")
+    result("1 the Home key without UrTV", "INFO", "works" if STATE["home_key"] else "this image does not answer it, with its own home: the Home intent is sent instead from here on")
     for apk in ("app-debug.apk", "launcher-debug.apk"):   # no -g: a person's install gives no permission
         ok, o = install(apk)
         if not ok:

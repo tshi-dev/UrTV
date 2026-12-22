@@ -4,7 +4,7 @@ from tvlib import *
 
 
 def back(name, full):
-    key("HOME")
+    go_home()
     took = wait_front(HOME, 30)
     time.sleep(10)
     look = shot(name.replace(" ", "-"))
