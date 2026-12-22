@@ -698,6 +698,7 @@ public class MainActivity extends Activity {
     private boolean fullPhotoShown, photoLogged, sharpLogged;
     private long resumeAt;
     private static final String WALL_SMALL = "wall-small.webp";
+    private volatile String smallOf;   // the photo the small copy on the disk is of (null: not known in this process)
 
     private void firstFrameWallpaper() {
         if (wallFront == null) return;
@@ -742,14 +743,16 @@ public class MainActivity extends Activity {
     }
 
     /** the small copy of a photo just shown, made off the main thread */
-    private void saveSmallPhoto(Bitmap src) {
+    private synchronized void saveSmallPhoto(Bitmap src, String photo) {
+        if (!WallFirstFrame.smallDue(photo, smallOf, smallPhoto != null)) return;   // the same photo again: every return on a weak TV
         try {
+            smallOf = null;
             int w = WallFirstFrame.SMALL_W, h = WallFirstFrame.smallHeight(src.getWidth(), src.getHeight());
             Bitmap small = Bitmap.createScaledBitmap(src, w, h, true);
             smallPhoto = small;
             java.io.File tmp = new java.io.File(getFilesDir(), WALL_SMALL + ".tmp");
             try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) { small.compress(Bitmap.CompressFormat.WEBP, 80, out); }
-            if (!tmp.renameTo(new java.io.File(getFilesDir(), WALL_SMALL))) tmp.delete();
+            if (tmp.renameTo(new java.io.File(getFilesDir(), WALL_SMALL))) smallOf = photo; else tmp.delete();
         } catch (Exception | OutOfMemoryError ignored) { }
     }
 
@@ -5684,9 +5687,13 @@ public class MainActivity extends Activity {
         }
         o.inJustDecodeBounds = false;
         o.inSampleSize = Bounded.sampleSize(o.outWidth, getResources().getDisplayMetrics().widthPixels);
+        int[] to = Ram.low(this) ? WallFirstFrame.decodeTo(o.outWidth, o.inSampleSize, PhotoShrink.LOW) : null;   // 4.4 speed 4, «الوضع الخفيف»: 1280 wide at most, as the hosted photos are kept there
+        if (to != null) { o.inScaled = true; o.inDensity = to[0]; o.inTargetDensity = to[1]; }
         o.inPreferredConfig = Bitmap.Config.RGB_565;
         try (java.io.InputStream in = source.open()) {
-            return in == null ? null : BitmapFactory.decodeStream(in, null, o);
+            Bitmap b = in == null ? null : BitmapFactory.decodeStream(in, null, o);
+            if (b != null && to != null) b.setDensity(getResources().getDisplayMetrics().densityDpi);   // its density was only the way to scale it: drawn px for px as before
+            return b;
         }
     }
 
@@ -5874,7 +5881,8 @@ public class MainActivity extends Activity {
         logFirstPhoto("full photo");
         if (!sharpLogged) { sharpLogged = true; android.util.Log.i("UrTVHome", "resume to sharp photo: " + (SystemClock.elapsedRealtime() - resumeAt) + " ms"); }
         final Bitmap forSmall = bm;
-        new Thread(() -> saveSmallPhoto(forSmall), "wall-small").start();
+        final String photo = key == null ? null : key + "|" + prefs().getString("homePacksRev", "");   // a pack's photo keeps its number when the pack changes
+        if (WallFirstFrame.smallDue(photo, smallOf, smallPhoto != null)) new Thread(() -> saveSmallPhoto(forSmall, photo), "wall-small").start();
         wallFront.setAlpha(0f);
         final ImageView shown = wallFront;
         shown.animate().alpha(1f).setDuration(firstWallpaper ? 600 : 2000).withEndAction(() -> {
