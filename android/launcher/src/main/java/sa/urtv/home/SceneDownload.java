@@ -13,7 +13,8 @@ import java.util.zip.ZipInputStream;
  * choice to keep the APK light), downloaded once, the first time the scenes are shown, from the data repository tshi-dev/urtv-data (branch data,
  * scenes/; the same host as DataHost, the jsDelivr copy of it when GitHub's raw host cannot be reached). scenes/<pack>.json says the zip's version,
  * sha256 and size; scenes/<pack>.zip is checked against them before anything is opened, unpacked into a work folder and moved into place whole.
- * A name in the zip that is not a scene file, a wrong digest or size, or a zip over 12 MB: nothing is kept. A failure waits a day before the next
+ * A name in the zip that is not a scene file, a wrong digest or size, a zip over 12 MB, a list, a picture or the credits missing or not readable (good()):
+ * nothing is kept, not even the work folder. A failure waits a day before the next
  * try; the scenes the app has show meanwhile (SceneHome.load).
  */
 final class SceneDownload {
@@ -84,6 +85,7 @@ final class SceneDownload {
 
     /** true: the pack's files came now */
     private static boolean work(Context app, String pack) {
+        delete(part(app, pack));   // the TV was unplugged half way through the last one
         if (whole(folder(app.getFilesDir(), pack, data(pack)))) { older(app, pack); here.add(pack); return false; }
         android.content.SharedPreferences sp = app.getSharedPreferences("scenes", Context.MODE_PRIVATE);
         if (System.currentTimeMillis() - sp.getLong("failedAt:" + pack, 0) < RETRY_MS) return false;
@@ -108,6 +110,42 @@ final class SceneDownload {
         return null;
     }
 
+    /**
+     * The pack just unpacked is whole: every line of its list is a scene, each scene's pictures are there and open (the photo, the glass copy, and the
+     * cut-out where the list names one), each says whose it is, and the credits came with them. The digest only says the zip is the one that was made.
+     */
+    static boolean good(File folder, String pack) throws java.io.IOException {
+        String list = text(new File(folder, "scenes.tsv")), credits = text(new File(folder, "CREDITS.txt"));
+        if (list == null || credits == null || credits.trim().isEmpty()) return false;
+        int lines = 0;
+        for (String l : list.split("\n")) if (!l.trim().isEmpty() && !l.startsWith("#")) lines++;
+        java.util.List<ScenePlan.Scene> scenes = ScenePlan.parse(pack, list);
+        if (lines == 0 || scenes.size() != lines) return false;
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        for (ScenePlan.Scene s : scenes) {
+            if (!ids.add(s.id) || s.credit.trim().isEmpty() || !opens(new File(folder, s.id + ".jpg")) || !opens(new File(folder, s.id + "-glass.jpg"))) return false;
+            if (s.mask != null && !opens(new File(folder, s.id + "-fg.webp"))) return false;
+        }
+        return true;
+    }
+
+    private static String text(File f) throws java.io.IOException {
+        if (!f.isFile()) return null;
+        try (java.io.InputStream in = new java.io.FileInputStream(f)) { return new String(Bounded.readAll(in, 64 * 1024), "UTF-8"); }
+    }
+
+    /** the picture is read from its first byte to its last, small (an eighth): one at a time, a few KB of memory */
+    private static boolean opens(File f) {
+        android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+        o.inSampleSize = 8;
+        android.graphics.Bitmap b = f.isFile() ? android.graphics.BitmapFactory.decodeFile(f.getPath(), o) : null;
+        if (b == null) return false;
+        b.recycle();
+        return true;
+    }
+
+    private static File part(Context app, String pack) { return new File(app.getFilesDir(), "scenes/" + pack + ".part"); }
+
     private static boolean fetch(Context app, String pack) throws Exception {
         byte[] idx = get(pack + ".json", 16 * 1024);
         String[] want = index(idx == null ? null : new String(idx, "UTF-8"), least(pack));
@@ -115,19 +153,23 @@ final class SceneDownload {
         byte[] zip = get(pack + ".zip", MAX_BYTES);
         if (zip == null || zip.length != Integer.parseInt(want[1])) return false;
         if (!hex(MessageDigest.getInstance("SHA-256").digest(zip)).equals(want[0])) return false;
-        File work = new File(app.getFilesDir(), "scenes/" + pack + ".part");
+        File work = part(app, pack);
+        try { return unpack(app, pack, zip, work); } finally { delete(work); }   // moved into place, or nothing of it stays (a full disk stops half way)
+    }
+
+    private static boolean unpack(Context app, String pack, byte[] zip, File work) throws Exception {
         delete(work);
         if (!work.mkdirs()) return false;
         try (ZipInputStream z = new ZipInputStream(new java.io.ByteArrayInputStream(zip))) {
             for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
-                if (e.isDirectory() || !allowed(e.getName())) { delete(work); return false; }
+                if (e.isDirectory() || !allowed(e.getName())) return false;
                 try (FileOutputStream out = new FileOutputStream(new File(work, e.getName()))) {
                     byte[] buf = new byte[16384];
                     for (int n; (n = z.read(buf)) > 0; ) out.write(buf, 0, n);
                 }
             }
         }
-        if (!new File(work, "scenes.tsv").isFile()) { delete(work); return false; }
+        if (!good(work, pack)) return false;
         File done = folder(app.getFilesDir(), pack, data(pack));
         delete(done);
         return work.renameTo(done);

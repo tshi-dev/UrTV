@@ -16,6 +16,27 @@ public final class SceneDownloadRun {
         return b.toByteArray();
     }
 
+    static byte[] jpg() throws Exception {
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(64, 36, java.awt.image.BufferedImage.TYPE_INT_RGB), "jpg", b);
+        return b.toByteArray();
+    }
+
+    static String scene(String id, String mask, String credit) { return id + "\tاسم\tName\t266\t542\t" + mask + "\t0\t" + credit + "\t\t960\t-\t-\n"; }
+
+    /** two scenes as the real pack has them (one with a cut-out), with {@code changes}: a file's name and its bytes, or null: it is not in the zip */
+    static byte[] pack(Object... changes) throws Exception {
+        java.util.Map<String, byte[]> m = new java.util.LinkedHashMap<>();
+        m.put("scenes.tsv", ("# id\tname\n" + scene("najran", "-", "Someone, CC BY 2.0") + scene("fog", "0,486,1920,292", "Someone else, MIT")).getBytes("UTF-8"));
+        m.put("CREDITS.txt", "najran  Someone. CC BY 2.0.\nfog  Someone else. MIT.\n".getBytes("UTF-8"));
+        for (String n : new String[] {"najran.jpg", "najran-glass.jpg", "fog.jpg", "fog-glass.jpg"}) m.put(n, jpg());
+        m.put("fog-fg.webp", "RIFFxxxxWEBP".getBytes("UTF-8"));   // (the stub's BitmapFactory opens this one by its head)
+        for (int i = 0; i < changes.length; i += 2) if (changes[i + 1] == null) m.remove(changes[i]); else m.put((String) changes[i], (byte[]) changes[i + 1]);
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        try (ZipOutputStream z = new ZipOutputStream(b)) { for (java.util.Map.Entry<String, byte[]> e : m.entrySet()) { z.putNextEntry(new ZipEntry(e.getKey())); z.write(e.getValue()); } }
+        return b.toByteArray();
+    }
+
     static void host(String pack, int v, byte[] zip) throws Exception {
         Net.files.put(pack + ".json", ("{\n \"v\": " + v + ",\n \"sha256\": \"" + SceneDownload.hex(MessageDigest.getInstance("SHA-256").digest(zip)) + "\",\n \"bytes\": " + zip.length + "\n}").getBytes("UTF-8"));
         Net.files.put(pack + ".zip", zip);
@@ -43,7 +64,7 @@ public final class SceneDownloadRun {
 
     public static void main(String[] a) throws Exception {
         File root = new File(a[0]);
-        byte[] z = zip("scenes.tsv", "CREDITS.txt", "najran.jpg", "najran-glass.jpg");
+        byte[] z = pack();
         host("saudi", 6, z);
         System.out.println("empty\t" + run(root, "empty", "saudi"));
         System.out.println("old\t" + run(root, "old", "saudi", "saudi.2"));
@@ -53,6 +74,19 @@ public final class SceneDownloadRun {
         System.out.println("stale\t" + run(root, "stale", "saudi", "saudi.2"));
         host("saudi", 6, zip("scenes.tsv", "../x.jpg"));
         System.out.println("badname\t" + run(root, "badname", "saudi", "saudi.2"));
+        byte[] bad = "not a picture".getBytes("UTF-8");
+        String good = scene("najran", "-", "Someone, CC BY 2.0");
+        Object[][] broken = {{"no list", pack("scenes.tsv", null)}, {"an empty list", pack("scenes.tsv", "# id\n".getBytes("UTF-8"))}, {"a line that is not a scene", pack("scenes.tsv", (good + "fog\tx\n").getBytes("UTF-8"))},
+            {"a scene twice", pack("scenes.tsv", (good + good).getBytes("UTF-8"))}, {"a scene with no credit", pack("scenes.tsv", scene("najran", "-", " ").getBytes("UTF-8"))},
+            {"no credits", pack("CREDITS.txt", null)}, {"empty credits", pack("CREDITS.txt", "\n".getBytes("UTF-8"))}, {"a photo missing", pack("fog.jpg", null)}, {"a glass copy missing", pack("najran-glass.jpg", null)},
+            {"a cut-out missing", pack("fog-fg.webp", null)}, {"a photo that does not open", pack("najran.jpg", bad)}, {"a glass copy that does not open", pack("fog-glass.jpg", bad)}, {"a cut-out that does not open", pack("fog-fg.webp", bad)},
+            {"the unpacking stops half way", java.util.Arrays.copyOf(z, z.length / 2)}};
+        for (int i = 0; i < broken.length; i++) {
+            host("saudi", 6, (byte[]) broken[i][1]);
+            System.out.println("broken " + broken[i][0] + "\t" + run(root, "broken" + i, "saudi", "saudi.2"));
+        }
+        host("saudi", 6, z);
+        System.out.println("unplugged\t" + run(root, "unplugged", "saudi", "saudi.3", "saudi.part"));
         host("couch", 4, z);
         System.out.println("couch\t" + run(root, "couch", "couch", "couch.2"));
         Net.files.clear();

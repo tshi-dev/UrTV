@@ -217,25 +217,33 @@ if shutil.which("javac"):
                                                   "public SharedPreferences putLong(String k, long v) { return this; } public void apply() { } }",
         "sa/urtv/home/Net.java": "package sa.urtv.home; final class Net { static final java.util.Map<String, byte[]> files = new java.util.HashMap<>(); static final class Reply { int status; byte[] body; } "
                                  "static Reply get(String u, String t, int a, int b, int max) throws java.io.IOException { Reply r = new Reply(); r.body = files.get(u.substring(u.lastIndexOf('/') + 1)); "
-                                 "r.status = r.body == null ? 404 : 200; return r; } }"}
+                                 "r.status = r.body == null ? 404 : 200; return r; } }",
+        "android/graphics/Bitmap.java": "package android.graphics; public class Bitmap { public void recycle() { } }",
+        "android/graphics/BitmapFactory.java": "package android.graphics; public class BitmapFactory { public static class Options { public int inSampleSize; } "
+                                               "public static Bitmap decodeFile(String p, Options o) { try { java.io.File f = new java.io.File(p); byte[] b = java.nio.file.Files.readAllBytes(f.toPath()); "
+                                               "return b[0] == 'R' && b[1] == 'I' || javax.imageio.ImageIO.read(f) != null ? new Bitmap() : null; } catch (java.io.IOException e) { return null; } } }"}
     with tempfile.TemporaryDirectory() as tmp:
         for n, code in STUBS.items():
             (Path(tmp) / "src" / n).parent.mkdir(parents=True, exist_ok=True)
             (Path(tmp) / "src" / n).write_text(code, encoding="utf-8")
-        subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", tmp + "/out", *(str(Path(tmp) / "src" / n) for n in STUBS), str(HOME / "SceneDownload.java"), str(HOME / "ScenePlan.java"),
+        subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", tmp + "/out", *(str(Path(tmp) / "src" / n) for n in STUBS), str(HOME / "SceneDownload.java"), str(HOME / "ScenePlan.java"), str(HOME / "Bounded.java"),
                         str(ROOT / "tests/SceneDownloadRun.java")], check=True, capture_output=True)
         got = dict(l.split("\t", 1) for l in subprocess.run(["java", "-cp", tmp + "/out", "sa.urtv.home.SceneDownloadRun", tmp + "/tv"], check=True, capture_output=True, encoding="utf-8").stdout.splitlines())
     check("…a TV with no pack takes it; one with an older pack takes the new one once, the home is told, and the old folder goes the next time the app opens",
           (got["empty"], got["old"], got["again"], got["first"]) == ("saudi.3\tsaudi.3\ttrue", "saudi.2,saudi.3\tsaudi.3\ttrue", "saudi.3\tsaudi.3\tfalse", "saudi,saudi.3\tsaudi.3\ttrue"), got)
     check("…offline, a host that still has the old files (v 5), a zip with a wrong name: nothing new is kept and the old pack's scenes stay",
           got["offline"] == got["stale"] == got["badname"] == "saudi.2\tsaudi.2\tfalse", got)
+    broken = {k: v for k, v in got.items() if k.startswith("broken ")}
+    check(f"…a pack that is not whole though its digest is right ({len(broken)} kinds: its list, its credits, a picture missing or not opening, the unpacking stopped half way): the old scenes stay and nothing of it is left on the disk",
+          len(broken) == 14 and set(broken.values()) == {"saudi.2\tsaudi.2\tfalse"}, {k: v for k, v in broken.items() if v != "saudi.2\tsaudi.2\tfalse"})
+    check("…a work folder left by a power cut goes the next time", got["unplugged"] == "saudi.3\tsaudi.3\tfalse", got["unplugged"])
     check("…the Couch TV pack is not downloaded again", got["couch"] == "couch.2\tcouch.2\tfalse", got)
 else:
     print("SKIP the packs on their way to a TV: no javac here")
 check("…its size and sha256 from the index checked before the zip is opened; a name that is not a scene file, nothing kept; 12 MB at most; moved into place whole",
       "zip.length != Integer.parseInt(want[1])" in dl and 'hex(MessageDigest.getInstance("SHA-256").digest(zip)).equals(want[0])' in dl
-      and dl.index("MessageDigest.getInstance") < dl.index("new ZipInputStream") and "if (e.isDirectory() || !allowed(e.getName())) { delete(work); return false; }" in dl
-      and "MAX_BYTES = 12 * 1024 * 1024" in dl and "work.renameTo(done)" in dl and r'"[a-z][a-z0-9-]{1,23}(\\.jpg|-glass\\.jpg|-fg\\.webp)"' in dl)
+      and dl.index("MessageDigest.getInstance") < dl.index("new ZipInputStream") and "if (e.isDirectory() || !allowed(e.getName())) return false;" in dl and "try { return unpack(app, pack, zip, work); } finally { delete(work); }" in dl
+      and "MAX_BYTES = 12 * 1024 * 1024" in dl and dl.index("if (!good(work, pack)) return false;") < dl.index("work.renameTo(done)") and r'"[a-z][a-z0-9-]{1,23}(\\.jpg|-glass\\.jpg|-fg\\.webp)"' in dl)
 check("…a failure waits a day; the Saudi pack shows meanwhile", "RETRY_MS = 24L * 60 * 60 * 1000" in dl
       and "if (all.isEmpty()) all.addAll(ScenePlan.parse(ScenePlan.SAUDI" in scene)
 
