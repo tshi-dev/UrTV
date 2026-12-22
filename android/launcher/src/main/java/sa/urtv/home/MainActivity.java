@@ -897,7 +897,8 @@ public class MainActivity extends Activity {
         final int asked = side.ask();
         loader.execute(() -> {
             final String u = side.read();
-            runOnUiThread(() -> { if (!isFinishing() && !isDestroyed() && resumed) side.show(u == null || homeCard == null ? u : homeCard.glassed(u)); side.answered(asked); if (homeCard != null) homeCard.fit(); });   // the strip beside the column or across (HomeGrid.strip)   // never after onPause (it resumes the page's timers)
+            runOnUiThread(() -> { if (couch != null || cleanShown) side.drop();   // «كنبة» or «النظيف» came while the settings were read: a late answer never puts the column over them
+                else if (!isFinishing() && !isDestroyed() && resumed) side.show(u == null || homeCard == null ? u : homeCard.glassed(u)); side.answered(asked); if (homeCard != null) homeCard.fit(); });   // the strip beside the column or across (HomeGrid.strip)   // never after onPause (it resumes the page's timers)
         });
     }
 
