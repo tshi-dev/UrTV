@@ -481,6 +481,7 @@ python3 tests/rescue_code_test.py   # the rescue app's Downloader code: the same
 python3 tests/run_list_test.py   # every test file is run by this script (CI runs nothing else)
 
 node tests/crest_keep.test.mjs   # 4.4 beta 4: the crest cache never throws out a club that is on the page
+node tests/old_webview.test.mjs   # 4.4: no CSS or function newer than Chrome 58 in the built pages without a fallback or a reason (tests/fixtures/chrome58.tsv)
 node tests/es2017_parse.test.mjs   # #19: the built pages parse as ES2017 (Android 9 TVs stuck on WebView 66)
 node tests/date_num.test.mjs   # «التاريخ بالأرقام» on the screensaver page: day/month/year in the digits chosen
 node tests/frost_layout.test.mjs   # docs/design/LAYOUT.md: the frosted cards on the grid, one slot a short list, nothing under 22 px, the focus keeps its shape
@@ -533,6 +534,7 @@ node tests/prayer_crosscheck_page.mjs
 node tests/prayer_crosscheck_world_page.mjs
 node tests/hijri_crosscheck_page.mjs
 node tests/page.test.mjs
+node tests/old_webview_page.test.mjs   # 4.4 Android 8 to 10: the page without AbortController, inset-inline, clamp and a right Hijri Intl; a failed load asked again soon
 node tests/mkbar_push.test.mjs   # 4.4 beta 4: «شريط الأسواق» on or off reaches the running page
 node tests/clock_off.test.mjs   # 4.4 beta 4: a TV clock far off: «ساعة التلفزيون غير مضبوطة» instead of a wrong date
 node tests/photo_log.test.mjs   # 4.4 beta 4: a photo that does not load is said, and a bundled one that loads stands in

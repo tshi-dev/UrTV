@@ -1588,8 +1588,46 @@ const LS = {
 // every number on the screen goes through ar() or a formatter built on NU, so CONFIG.digits decides them all
 const LATIN = CONFIG.digits === 'latin', NU = LATIN ? 'latn' : 'arab';
 // WebView 66 (#19, omarghxd-art): no clamp() before Chrome 79, no flex gap before 84, maybe no Umm al-Qura. A style set from here gets a plain value,
-// the gaps become margins, and the Hijri date is worked out (the tabular calendar, our month names) when the engine gives a Gregorian one.
+// the gaps become margins; the Hijri date is worked out in the page (hijriDay).
+// 4.4 (Android 8 to 10): what the sheet writes in newer CSS, in the words an engine before Chrome 87 has. The sheet is rewritten once, before anything shows;
+// from 87 on it is not touched. tests/old_webview.test.mjs goes through every property, function and selector of it, so a newer one fails there.
+const OLD_CSS = !(window.CSS && CSS.supports && CSS.supports('inset-inline', '0'));
+// clamp(), min() and max() (Chrome 79) of plain lengths, worked out for this window: '13px'
+const oldLen = v => {
+  const px = x => { const n = parseFloat(x); return /vw$/.test(x) ? n * innerWidth / 100 : /vh$/.test(x) ? n * innerHeight / 100 : n; };
+  for(let was = ''; was !== v && innerWidth > 0;){
+    was = v;
+    v = v.replace(/(^|[^\w-])(clamp|min|max)\((\s*-?[\d.]+(?:px|vw|vh)\s*(?:,\s*-?[\d.]+(?:px|vw|vh)\s*)*)\)/g, (m, b, f, a) => {
+      const n = a.split(',').map(x => px(x.trim()));
+      return b + +(f === 'clamp' ? Math.max(n[0], Math.min(n[1], n[2])) : Math[f](...n)).toFixed(2) + 'px';
+    });
+  }
+  return v;
+};
+function oldSheet(css, noClamp){
+  const two = v => { const out = ['']; let n = 0; for(const c of v){ if(c === '(') n++; if(c === ')') n--; if(c === ' ' && !n) out.push(''); else out[out.length - 1] += c; } return [out[0], out[1] || out[0]]; };
+  return css.replace(/\/\*[^]*?\*\//g, '').replace(/([{;]\s*)([a-z][a-z-]*)\s*:\s*([^;{}]*)(?=[;}])/g, (all, pre, p, val) => {
+    if(noClamp){ const w = oldLen(val); if(w !== val){ val = w; all = `${pre}${p}:${val}`; } }
+    if(noClamp && /(^|[^\w-])(clamp|min|max)\(/.test(val)) return pre;   // one with a var() in it: the plain value before it stands
+    const imp = /\s*!important\s*$/.test(val) ? '!important' : '', v = val.replace(/\s*!important\s*$/, '').trim();
+    const m = /^(margin|padding)-(inline|block)$/.exec(p), q = /^(margin|padding|border)-inline-(start|end)$/.exec(p);
+    if(m){ const [a, b] = two(v), w = m[2] === 'block' ? [m[1] + '-top', m[1] + '-bottom'] : ['-webkit-' + m[1] + '-start', '-webkit-' + m[1] + '-end']; return `${pre}${w[0]}:${a}${imp};${w[1]}:${b}${imp}`; }
+    if(q) return `${pre}-webkit-${q[1]}-${q[2]}:${v}${imp}`;   // margin-inline-start and the like: Chrome 69
+    if(p === 'gap' || p === 'row-gap' || p === 'column-gap') return `${pre}grid-${p}:${v}${imp}`;   // 66; the flex ones become margins below
+    if(/^(align|justify)-(items|content|self)$/.test(p) && /^(start|end)$/.test(v)) return `${pre}${p}:flex-${v}${imp}`;
+    if(v === 'space-evenly') return `${pre}${p}:space-around${imp}`;   // 60
+    if(p === 'overflow-wrap' && v === 'anywhere') return `${pre}${p}:break-word${imp}`;   // 80
+    return all;
+  });
+}
 const CLAMP_OK = !!(window.CSS && CSS.supports && CSS.supports('width','clamp(1px,1px,1px)'));
+function oldStyle(st){
+  if(!OLD_CSS) return;
+  const src = st.textContent, put = () => { st.textContent = oldSheet(src, !CLAMP_OK); };
+  put();
+  if(!CLAMP_OK) addEventListener('resize', put);
+}
+document.querySelectorAll('style').forEach(oldStyle);
 (function(){
   const t = document.createElement('div');
   t.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
@@ -1602,19 +1640,25 @@ const CLAMP_OK = !!(window.CSS && CSS.supports && CSS.supports('width','clamp(1p
     for(const el of document.querySelectorAll('body *')){
       const cs = getComputedStyle(el);
       if(cs.display.indexOf('flex') < 0) continue;
-      const cg = parseFloat(cs.columnGap) || 0, rg = parseFloat(cs.rowGap) || 0;
+      // before Chrome 66 only a grid has a gap: oldSheet() wrote it as grid-gap, which any element reads back
+      const cg = parseFloat(cs.columnGap) || parseFloat(cs.gridColumnGap) || 0, rg = parseFloat(cs.rowGap) || parseFloat(cs.gridRowGap) || 0;
       if(!cg && !rg) continue;
-      const col = cs.flexDirection.indexOf('column') === 0, side = cs.direction === 'rtl' ? 'marginRight' : 'marginLeft';
+      const dir = cs.flexDirection, col = dir.indexOf('column') === 0, gap = col ? rg : cg;
+      const side = col ? (dir === 'column' ? 'marginTop' : 'marginBottom') : (cs.direction === 'rtl') === (dir === 'row') ? 'marginRight' : 'marginLeft';
       let first = true;
       for(const c of el.children){
-        if(c.hidden || getComputedStyle(c).position === 'absolute') continue;
-        if(first){ first = false; continue; }
-        if(col){ if(rg) c.style.marginTop = rg + 'px'; } else if(cg) c.style[side] = cg + 'px';
+        const cc = getComputedStyle(c);
+        if(cc.display === 'none' || cc.position === 'absolute' || cc.position === 'fixed') continue;
+        if(first){ first = false; if(c.__gap){ c.style[side] = ''; c.__gap = 0; } continue; }
+        if(!gap || c.__gap) continue;
+        const own = parseFloat(cc[side]) || 0;   // its own margin stays, the gap on top; one wider than two gaps is an auto margin's room
+        if(own > 2 * gap) continue;
+        c.style[side] = (own + gap) + 'px'; c.__gap = gap;
       }
     }
   };
   const soon = () => { if(!due) due = setTimeout(fix, 300); };
-  document.addEventListener('DOMContentLoaded', () => { fix(); new MutationObserver(soon).observe(document.body, {childList:true, subtree:true}); });
+  document.addEventListener('DOMContentLoaded', () => { fix(); new MutationObserver(soon).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['class', 'hidden']}); });
 })();
 // 4.4 (Android 8 and 9: «١٣ يوليو ١٤٤٨»: the day and the year right, the month a Gregorian name): every Hijri date is worked out here from Umm al-Qura's
 // own months, 1446 to 1460, with our month names, never left to Intl alone. Outside those years Intl's numbers, on an engine whose known day is
@@ -1636,12 +1680,14 @@ function hijriDay(y, mo, d){   // the Hijri {y, m, d} of a Gregorian day
     if(k < len) return {y: 1446 + Math.floor(i / 12), m: i % 12 + 1, d: k + 1};
     k -= len;
   }
+  if(HIJRI_INTL) return HIJRI_INTL(at);
   const l0 = jd - 1948440 + 10632, n = Math.floor((l0 - 1) / 10631), l1 = l0 - 10631 * n + 354;
   const j = Math.floor((10985 - l1) / 5316) * Math.floor(50 * l1 / 17719) + Math.floor(l1 / 5670) * Math.floor(43 * l1 / 15238);
   const l2 = l1 - Math.floor((30 - j) / 15) * Math.floor(17719 * j / 50) - Math.floor(j / 16) * Math.floor(15238 * j / 43) + 29;
   const m = Math.floor(24 * l2 / 709);
   return {y: 30 * n + j - 30, m: m, d: l2 - Math.floor(709 * m / 24)};
 }
+const hijriOf = d => { const p = riyadhParts(d); return hijriDay(p.y, p.mo, p.d); };   // … of a moment, in the city
 const GREG = 'ar-SA-u-ca-gregory-nu-' + NU;
 const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 const ar = s => LATIN ? String(s) : String(s).replace(/[0-9]/g, d => AR[+d]);
@@ -1680,14 +1726,12 @@ function timeParts(h, mi){
   if(CONFIG.clock24) return {t: `${ar(pad(h))}:${ar(pad(mi))}`, u: ''};
   const h12 = h % 12 === 0 ? 12 : h % 12;
   return {t: `${ar(h12)}:${ar(pad(mi))}`, u: h < 12 ? 'ص' : 'م', h: ar(h12)};
-  if(HIJRI_INTL) return HIJRI_INTL(at);
 }
 function fmtTime(h, mi){
   const x = timeParts(h, mi);
   return x.u ? x.t + ' ' + x.u : x.t;
 }
 
-const hijriOf = d => { const p = riyadhParts(d); return hijriDay(p.y, p.mo, p.d); };   // … of a moment, in the city
 // An identical write still restyles and repaints, so the timers below write only what changed.
 function setText(el, v){ if(el.textContent !== v) el.textContent = v; }
 function setHTML(el, h, force){ if(force || el.__h !== h){ el.__h = h; el.innerHTML = h; return true; } return false; }
@@ -2351,6 +2395,21 @@ const spread = ms => Math.floor(JITTER_MS * Math.min(ms, 30*60000) / (30*60000))
 const OFF = new Set();
 addEventListener('online', () => { OFF.forEach(f => f()); OFF.clear(); });
 const periodic = (fn, ms) => { const g = () => navigator.onLine === false ? OFF.add(fn) : fn(); setTimeout(() => { g(); setInterval(g, ms); }, ms + spread(ms)); };   // the first periodic run is late by the offset
+// 4.4 (a card just added said «no data» until the next turn, 30 to 59 minutes on): a load that got no answer is asked again after 5 seconds, then slower;
+// an answer puts it back to its own beat. fn gives false when it got nothing
+const AGAIN_MS = [5000, 10000, 20000, 40000, 60000, 120000, 300000];
+const keepAsking = fn => {
+  let n = 0, t = 0, on = null;
+  const run = async () => {
+    let ok = false;
+    try{ ok = await fn() !== false; }catch(e){}
+    on = null;
+    if(ok){ n = 0; return; }
+    t = setTimeout(() => navigator.onLine === false ? OFF.add(go) : go(), AGAIN_MS[Math.min(n++, AGAIN_MS.length - 1)]);
+  };
+  const go = () => { clearTimeout(t); return on || (on = run()); };   // one run at a time
+  return go;
+};
 const later = fn => setTimeout(fn, JITTER_MS);   // the same offset for the refresh at midnight
 const fmtAgo = ms => { const p = riyadhParts(new Date(ms)); return 'آخر تحديث ' + fmtTime(p.h, p.mi); };
 
@@ -3046,16 +3105,16 @@ function shortenRows(ul){
 // width, so every date is centred in the same place (in em, so the card's size steps keep it); a row it would push out keeps its own
 function alignGames(card){
   const rows = OLD_LOOK || card.el.classList.contains('nm1') ? [] : [...card.ul.querySelectorAll('li.mg > .mr')].filter(r => r.querySelector('.mwhen'));
-  rows.forEach(r => { r.children[2].style.marginInlineEnd = ''; r.lastElementChild.style.minWidth = ''; });
+  rows.forEach(r => { r.children[2].style.webkitMarginEnd = ''; r.lastElementChild.style.minWidth = ''; });
   if(rows.length < 2) return;
   const rtl = getComputedStyle(rows[0]).direction === 'rtl', edge = (r, e) => { const a = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return rtl ? a.right - b.left : b.right - a.left; };
   const clubs = rows.map(r => edge(r, r.children[2])), when = rows.map(r => r.lastElementChild.getBoundingClientRect().width);
   const W = Math.max(...clubs), D = Math.max(...when);
   rows.forEach((r, i) => {
     const em = parseFloat(getComputedStyle(r).fontSize) || 16;
-    r.children[2].style.marginInlineEnd = ((W - clubs[i]) / em).toFixed(3) + 'em';
+    r.children[2].style.webkitMarginEnd = ((W - clubs[i]) / em).toFixed(3) + 'em';
     r.lastElementChild.style.minWidth = (D / parseFloat(getComputedStyle(r.lastElementChild).fontSize || em)).toFixed(3) + 'em';
-    if(!fits(r)){ r.children[2].style.marginInlineEnd = ''; r.lastElementChild.style.minWidth = ''; }   // to the fraction: scrollWidth let 1-2 px past the card
+    if(!fits(r)){ r.children[2].style.webkitMarginEnd = ''; r.lastElementChild.style.minWidth = ''; }   // to the fraction: scrollWidth let 1-2 px past the card
   });
 }
 
@@ -3332,12 +3391,15 @@ function paintMkUp(){
 // so a server that sends headers and then stalls ends in an error like a slow one
 // ok, status, json(), text(), blob().
 async function fetchT(url, ms){
-  const c = new AbortController(); const id = setTimeout(()=>c.abort(), ms||12000);
-  let r;
-  try{ r = await fetch(url,{cache:'no-cache', signal:c.signal}); }   // G3: asked again each time, with the ETag or date of the copy: an unchanged file is a 304
+  // 4.4 (Android 8: no live data at all): AbortController is Chrome 66. Without it the answer that comes too late is left, and the caller still gets its error in time
+  const c = window.AbortController ? new AbortController() : null;
+  let id, r;
+  const late = new Promise((_, no) => { id = setTimeout(() => { const e = new Error('timeout'); e.name = 'AbortError'; no(e); if(c) c.abort(); }, ms||12000); });
+  late.catch(() => {});
+  try{ r = await Promise.race([fetch(url, c ? {cache:'no-cache', signal:c.signal} : {cache:'no-cache'}), late]); }   // G3: asked again each time, with the ETag or date of the copy: an unchanged file is a 304
   catch(e){ clearTimeout(id); throw e; }
   if(!r.ok) clearTimeout(id);   // nobody reads the body of an error
-  const body = kind => async () => { try{ return await r[kind](); }finally{ clearTimeout(id); } };
+  const body = kind => async () => { try{ return await Promise.race([r[kind](), late]); }finally{ clearTimeout(id); } };
   return {ok:r.ok, status:r.status, json:body('json'), text:body('text'), blob:body('blob')};
 }
 
@@ -3446,7 +3508,7 @@ window.urtvMkBar = on => {
   if(CONFIG.mkBar) try{ Promise.resolve(loadMarkets()).catch(() => {}); }catch(e){}   // its prices now (a run under way is not doubled: guarded)
   return true;
 };
-const loadMarkets = guarded('markets', async function(){
+const loadMarkets = keepAsking(async function(){
   const jobs = new Map();   // Yahoo symbol -> {key, cg, intra, tk: its markets, sk: its stocks}
   const job = (key, cg, intra) => {
     let j = jobs.get(key);
@@ -3458,10 +3520,11 @@ const loadMarkets = guarded('markets', async function(){
   if(USES('stocks')) CONFIG.stocks.forEach(k => job(isSA(k) ? k + '.SR' : k, null, true).sk.push(k));
   if(!jobs.size) return;
   await loadMarketFile();
-  let asked = 0;
+  let asked = 0, got = 0;
   for(const j of jobs.values()){
     let q = fileQuote(j.key);
     if(!q){ if(asked++) await sleep(CONFIG.queueGapMs); q = await directQuote(j) || fileQuote(j.key, 1); }
+    if(q) got++;
     for(const t of j.tk){
       if(q) paintMarket(t, typeof q.p === 'number' ? q.p * (t.mul || 1) : null,
         typeof q.pct === 'number' ? q.pct : q.v ? (q.p - q.v) / q.v * 100 : null, q.at);
@@ -3478,6 +3541,7 @@ const loadMarkets = guarded('markets', async function(){
     renderPanel(false, 'stocks');
   }
   if(WITH_LINE){ saveMarkets(); paintMkUp(); if(CONFIG.slot === 'markets') renderSlot(); }
+  return got > 0;
 });
 const loadStocks = loadMarkets, loadTickers = loadMarkets;
 
@@ -3541,7 +3605,6 @@ const loadWeek = guarded('week', async function(){
     WEEK_FAIL_AT = Date.now();
     if(!WEEK_OK_AT) setTimeout(loadWeek, firstRetryMs(++WEEK_FAILS));   // a first load that failed tries again soon
     renderPanel(false, 'shows');
-  return got > 0;
     return;
   }
   WEEK_POOL = out.sort((a,b)=> (b.picked - a.picked) || (b.prem - a.prem) || a.date.localeCompare(b.date)).slice(0, 50);
@@ -4366,7 +4429,7 @@ const TADAWUL_MORE = {
 const isSA = k => /^\d/.test(k);
 const stockName = k => isSA(k) ? (TADAWUL[k] || TADAWUL_MORE[k] || ar(k)) : k;
 // The exchanges keep their own hours whatever the city
-const NY_CLOCK = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', weekday:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+const NY_CLOCK = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', weekday:'short', hour:'2-digit', minute:'2-digit', hour12:false});
 function marketOpen(sa, ms = Date.now()){
   if(sa){ const d = new Date(ms + 3*3600000), day = d.getUTCDay(), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return day <= 4 && m >= 600 && m < 900; }
   const p = NY_CLOCK.formatToParts(new Date(ms)).reduce((a, x) => (a[x.type] = x.value, a), {}), m = (+p.hour % 24) * 60 + +p.minute;
@@ -4479,7 +4542,7 @@ function fitTafsir(ul){
     return CONFIG.widget ? mid.getBoundingClientRect().height > innerHeight + .5 : c.height > .42 * innerHeight || c.bottom > bar.getBoundingClientRect().top - 4; };
   tt.style.minHeight = ''; setText(tp, '');
   for(const k of [1, .9, .82]){
-    el.style.fontSize = k === 1 ? '' : 'calc(' + (CLAMP_OK ? 'clamp(11px,.92vw,17px)' : '.92vw') + '*var(--z,1)*' + k + ')';
+    el.style.fontSize = k === 1 ? '' : 'calc(' + (CLAMP_OK ? 'clamp(11px,.92vw,17px)' : oldLen('clamp(11px,.92vw,17px)')) + '*var(--z,1)*' + k + ')';
     setText(tt, full);
     if(lines() <= 3 && !crowded()){ el.__pages = [full]; return; }
   }
@@ -4646,7 +4709,7 @@ function wxSource(){
   setText(more, parts.join('، '));
   more.hidden = !parts.length;
 }
-async function loadWeather(){
+const loadWeather = keepAsking(async function(){
   const q = `latitude=${CONFIG.latitude}&longitude=${CONFIG.longitude}&timezone=${encodeURIComponent(CONFIG.timezone)}`;
   try{
     // the hours card asks in the same request: its hourly values, and sunrise and sunset for the day or night icon
@@ -4683,7 +4746,7 @@ async function loadWeather(){
     }
     renderPanel(false, 'forecast', 'hourly');
     if(slotNow() === 'weather') renderSlot();
-  }catch(e){ return; }   // keep the last reading; with none only the city shows
+  }catch(e){ return false; }   // keep the last reading; with none only the city shows
 
   // the dust is told beside the condition (never instead of it): PM10 in µg/m³
   try{
@@ -4693,7 +4756,7 @@ async function loadWeather(){
     WX.pm = Math.max(c.pm10 || 0, c.dust || 0); WX.pmAt = Date.now(); saveWx();
   }catch(e){}                                  // no answer: the last dust reading stands, not a clear sky
   setText(document.getElementById('wx-dust'), Date.now() - WX.pmAt < WX_STALE_MS ? dustWord(WX.pm, WX.vis) : '');
-}
+});
 // The air-quality model (CAMS) can put thousands of µg/m³ of dust over Riyadh for days while the sky is clear and the visibility is
 // 20 km (issue #29): the dust is said only when the visibility agrees, under 10 km for «غبار» and under 3 km for «غبار كثيف».
 // No visibility in the answer: the thresholds alone, as before.
@@ -5554,7 +5617,7 @@ function fbRects(){   // "wx:l,t,w,h;pr:…;mt:…" in CSS px, the matches' the 
   const r = id => { const b = document.getElementById(id).getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(v => v.toFixed(1)).join(','); };
   return `wx:${r('fb-wx')};pr:${r('fb-pr')};mt:${r(FB.open ? 'fb-row' : 'fb-mt')}`;
 }
-const loadFbWeather = guarded('fbwx', async function(){
+const loadFbWeather = keepAsking(async function(){
   const q = `latitude=${CONFIG.latitude}&longitude=${CONFIG.longitude}&timezone=${encodeURIComponent(CONFIG.timezone)}`;
   try{
     const r = await fetchT(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day`, 12000);
@@ -5564,7 +5627,7 @@ const loadFbWeather = guarded('fbwx', async function(){
     FB.wx = {at: Date.now(), temp: c.temperature_2m, feels: c.apparent_temperature, hum: c.relative_humidity_2m, wind: c.wind_speed_10m, code: c.weather_code, day: c.is_day !== 0};
     try{ localStorage.setItem('fbWx', JSON.stringify(FB.wx)); }catch(e){}
     fbRender();
-  }catch(e){}
+  }catch(e){ return false; }
 });
 function bootFootball(){
   document.documentElement.classList.add('widget', 'fb');
@@ -5894,6 +5957,7 @@ function mpLine(ev){   // «مع الصلاة»: the prayers around the game on 
   const k = fbKick(ev), list = fbPrayers(fbDayOf(k));
   const before = list.filter(p => p.at <= k && p.at > k - 4 * 3600000);
   const from = Math.min(k - 30 * 60000, ...(before.length ? [before[0].at - 10 * 60000] : [])), to = k + FB_DUR + 60 * 60000;
+  const side = document.documentElement.dir === 'ltr' ? 'left' : 'right';   // plain sides: inset-inline is Chrome 87
   const pos = ms => ((ms - from) / (to - from) * 100).toFixed(2) + '%';
   const marks = list.filter(p => p.at >= from && p.at <= to).map(p =>
     `<span class="mpk" style="${side}:${pos(p.at)}"><i></i><b>${esc(p.name)} ${fmtTime(p.h, p.mi)}</b></span>`).join('');
@@ -5957,7 +6021,6 @@ function mpOpen(ev){ MP.detail = ev; MP.btn = mpButtons(ev, Date.now())[0] && /^
    MP.note = ''; mpDetailRender(); }
 function mpBack(){   // the launcher's Back: closes the card first, then a view (the one under it, at last the day as it was); 'out' when there is nothing to close
   if(MP.detail){ MP.detail = null; document.getElementById('mp-detail').hidden = true; mpRender(); return 'closed'; }
-  const side = document.documentElement.dir === 'ltr' ? 'left' : 'right';   // plain sides: inset-inline is Chrome 87
   if(MP.qv){ MP.qv = null; mpRender(); return 'closed'; }   // 4.4 the quick view, then focused mode
   if(MP.fx){ MP.fx = 0; MP.zone = 'days'; mpRender(); return 'closed'; }   // 4.4 beta 5 the card, then focused mode, then the view under it
   if(!MP.view) return 'out';
