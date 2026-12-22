@@ -40,12 +40,13 @@ prov = (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupStateProv
 check("the app answers with the state's one word, read only", '"home-trust".equals(uri.getLastPathSegment())' in prov and "HomeState.read(getContext()).state.name()" in prov)
 
 # the last look of the switch: a home the person picked meanwhile stays; the stock home or the chooser means the safety switch fired
+stays = re.search(r"\n  THEIR_PICK=.*?\n  their_stays\(\) \{\n.*?\n  \}\n", src, re.S).group(0)
 their = re.search(r"\n  their_home\(\) \{\n.*?\n  \}\n", src, re.S).group(0)
 tail = re.search(r'\n    if their_home "\$res"; then.*?\n    jstate done\n', src, re.S).group(0)
 def last(res, py="cat > \"$D/ran\""):
     d = Path(tempfile.mkdtemp()); fake = d / "py"; fake.write_text("#!/usr/bin/env bash\n" + py + "\n"); fake.chmod(0o755)
     script = (f'set -uo pipefail\nPY="{fake}"\nSTOCK=com.stock.tv/.Home\nWRAITH=com.google.android.tungsten.setupwraith\njstate() {{ echo "J=$1"; }}\nstock_back() {{ echo STOCK_BACK; }}\n'
-              + their + "\nf() {\nlocal res=$1\n" + tail + "\n}\nf \"$1\"; echo \"RC=$?\"\n")
+              + stays + their + "\nf() {\nlocal res=$1\n" + tail + "\n}\nf \"$1\"; echo \"RC=$?\"; echo \"PICK=$THEIR_PICK\"\n")
     r = subprocess.run(["bash", "-c", script, "x", res], capture_output=True, text=True, env={"PATH": "/usr/bin:/bin", "D": str(d)})
     ran = d / "ran"
     return r.stdout + r.stderr, ran.read_text() if ran.exists() else ""
@@ -53,7 +54,9 @@ for h in ("com.spocky.projengmenu/.ui.home.MainActivity", "ca.dstudio.atvlaunche
     out, ran = last(h)
     check(f"{h.split('/')[0]} picked while the switch ended: it stays, what was turned off is on again", "STOCK_BACK" not in out and "RC=17" in out and "J=done" in out and ran == "pm enable com.stock.tv\npm enable com.google.android.tungsten.setupwraith\n", (out, ran))
 out, _ = last("com.spocky.projengmenu/.ui.home.MainActivity", "cat > /dev/null; exit 1")
-check("the TV did not answer then: not called done", "RC=1\n" in out and "J=" not in out, out)
+check("the TV did not answer then: not called done, and the pick is remembered", "RC=1\n" in out and "J=" not in out and "PICK=com.spocky" in out, out)
+drop = src[src.index('echo "ADB dropped during the switch; the TV is back, trying') - 900:src.index('echo "ADB dropped during the switch; the TV is back, trying')]
+check("ADB dropped just then: the retry only turns things on again, it never switches over the pick", 'if [ -n "$THEIR_PICK" ]; then\n      their_stays || rc=$?\n    elif' in drop, drop)
 for h in ("com.stock.tv/.Home", "android/com.android.internal.app.ResolverActivity", "com.google.android.tungsten.setupwraith/.Recovery", "com.android.tv.settings/.system.FallbackHome", "com.android.settings/.FallbackHome"):
     out, ran = last(h)
     check(f"{h}: the stock home goes back, checked", "STOCK_BACK" in out and "RC=3" in out and not ran, out)

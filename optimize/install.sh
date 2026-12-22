@@ -675,6 +675,12 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
     [[ "$1" =~ ^[A-Za-z0-9_.]+/[A-Za-z0-9_.]+$ ]] || return 1
     case "$1" in sa.urtv.*|"${STOCK%%/*}"/*|"$WRAITH"/*|*FallbackHome|*ResolverActivity|*ChooserActivity|android/*|com.android.*|com.google.android.permissioncontroller/*|com.google.android.packageinstaller/*|com.google.android.tv.settings/*|com.google.android.tvsettings/*|com.google.android.gms/*|com.google.android.gsf/*) return 1 ;; esac
   }
+  THEIR_PICK=   # the home the person picked while the switch ended: kept through an ADB drop, so the retry never switches over it
+  # only what the switch turned off goes on again; Home is not moved. Never returns 0: 17 when it is done, 1 when the TV did not answer
+  their_stays() {
+    printf '%s\n' "pm enable ${STOCK%%/*}" "pm enable $WRAITH" | "$PY" -I optimize/tv.py --batch > /dev/null || return 1
+    jstate done; return 17
+  }
   DIAG=
   home_diag() {   # why Home does not open ours: who holds the role, what Home resolves to, what is on screen after Home
     local holders res top
@@ -912,10 +918,7 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
       echo "!! The TV did not say what Home is now; the safety switch is already off. Press Home on the remote; if it is not the new launcher, run optimize/restore-home.sh."
       return 10   # its own code: ADB is up (it answered the touch), so this is not «ADB dropped» and nothing is retried
     fi
-    if their_home "$res"; then   # ours was confirmed, and somebody picked another home since: it stays. Only what the switch turned off goes on again
-      printf '%s\n' "pm enable ${STOCK%%/*}" "pm enable $WRAITH" | "$PY" -I optimize/tv.py --batch > /dev/null || return 1
-      jstate done; return 17
-    fi
+    if their_home "$res"; then THEIR_PICK=$res; their_stays || return $?; fi   # ours was confirmed, and somebody picked another home since: it stays
     grep -q sa.urtv.home <<< "$res" || { stock_back || return $?; return 3; }   # the safety switch fired, or the chooser or the wizard took Home: the stock home, checked
     jstate done
   }
@@ -1031,7 +1034,9 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
     esac
     res=$("$PY" -I optimize/tv.py "cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN" 2> /dev/null) || res=""
     rc=0
-    if grep -q sa.urtv.home <<< "$res"; then
+    if [ -n "$THEIR_PICK" ]; then
+      their_stays || rc=$?
+    elif grep -q sa.urtv.home <<< "$res"; then
       echo "ADB dropped during the switch; the TV is back and the new home is already set: checking it"
       switch_home verify || rc=$?
     else
@@ -1067,7 +1072,7 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
         mkdir -p "${URTV_RUN_DIR:-optimize/run}"
         echo "Home switch: skipped, the remote has not been tested with UrTV on this TV yet (open UrTV from its «تلفزيونك» tile in the apps row)" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
     17) home_skipped=1
-        echo "Home switch: another home was picked on the TV while the switch ended (${res%%/*}), so it stays, and what the switch had turned off is on again. UrTV works as an app from its «تلفزيونك» tile and as the screensaver. This is not an error."
+        echo "Home switch: another home was picked on the TV while the switch ended (${THEIR_PICK%%/*}), so it stays, and what the switch had turned off is on again. UrTV works as an app from its «تلفزيونك» tile and as the screensaver. This is not an error."
         echo "للشخص: اخترت شاشة رئيسية ثانية، فتركناها لك. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات."
         mkdir -p "${URTV_RUN_DIR:-optimize/run}"
         echo "Home switch: skipped, another home was picked on the TV (open UrTV from its «تلفزيونك» tile in the apps row)" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
