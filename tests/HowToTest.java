@@ -10,20 +10,20 @@ public final class HowToTest {
     public static void main(String[] a) {
         // the registry's table
         Set<String> ids = new HashSet<>(); for (GameRegistry.Game g : GameRegistry.ALL) ids.add(g.id);
-        boolean rows = GameRegistry.HOWTO.length == 20, ok = true, phonesOk = true, limits = true, packs = GameRegistry.howto("packs") == null && GameRegistry.howto("nothing") == null;
+        boolean rows = GameRegistry.HOWTO.length == 21, ok = true, phonesOk = true, limits = true, packs = GameRegistry.howto("packs") == null && GameRegistry.howto("nothing") == null;
         Set<String> seen = new HashSet<>();
         for (String[] r : GameRegistry.HOWTO) {
             if (!ids.contains(r[0]) || r[0].equals("packs") || !seen.add(r[0])) ok = false;
             GameHowTo.Content c = GameHowTo.of(r);
             if (c == null) { ok = false; continue; }
             if (c.steps.size() < 3 || c.steps.size() > 5 || c.scoring.isEmpty() || c.end.isEmpty()) ok = false;
-            if (c.hasPhones() != Arrays.asList("quiz", "khanat", "missing-word", "odd-one", "charades", "letter-hive", "word5", "domino", "reciter").contains(r[0])) phonesOk = false;
+            if (c.hasPhones() != Arrays.asList("quiz", "khanat", "missing-word", "odd-one", "charades", "letter-hive", "word5", "domino", "reciter", "who-said").contains(r[0])) phonesOk = false;
             for (String t : r) if (t.length() > GameHowTo.TEXT_MAX || t.matches(".*[·•].*")) limits = false;
         }
-        check("howto: 20 rows, one for each of the games of the list but «حزم المحتوى», each with a goal, 3 to 5 steps, the points and the end; the packs and an unknown game have none", rows && ok && packs);
-        check("howto: «بالجوالات» is there for «الأسرع» and the seven older games (which can also be played with one remote), for «من القارئ؟» (its phones and its remote count the points differently), and not for the ten party games (played with phones only: their steps say it); no text is over 400 characters, none has «·» or «•»", phonesOk && limits);
+        check("howto: 21 rows, one for each of the games of the list but «حزم المحتوى», each with a goal, 3 to 5 steps, the points and the end; the packs and an unknown game have none", rows && ok && packs);
+        check("howto: «بالجوالات» is there for «الأسرع» and the seven older games (which can also be played with one remote), for «من القارئ؟» and «من قالها؟» (their phones and their remote count the points differently), and not for the ten party games (played with phones only: their steps say it); no text is over 400 characters, none has «·» or «•»", phonesOk && limits);
         int listed = 0; for (GameRegistry.Game g : GameRegistry.ALL) if (GameRegistry.howto(g.id) != null) listed++;
-        check("howto: every ready game of the registry has its row (20 of the 21 entries)", listed == 20 && GameRegistry.ALL.length == 21);
+        check("howto: every ready game of the registry has its row (21 of the 22 entries)", listed == 21 && GameRegistry.ALL.length == 22);
         // GameHowTo.of
         check("howto: a row without a goal or without a step is no content", GameHowTo.of(new String[]{"x", "", "p", "s", "e", "one"}) == null && GameHowTo.of(new String[]{"x", "goal", "p", "s", "e"}) == null && GameHowTo.of(null) == null && GameHowTo.of(new String[]{"x", "g", "", "", "", "one"}) != null);
         GameHowTo.Content c = GameHowTo.of(new String[]{"x", "g", "", "s", "e", "a", "b"});

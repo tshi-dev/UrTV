@@ -1938,7 +1938,7 @@ tvOS	tvOS
 التلاوات من mp3quran.net	Recitations from mp3quran.net
 فريق %s	Team %s
 أنت	You
-اختيار أغلب الفريق هو جوابكم	Your team's answer is what most of you pick
+اختيار أغلب الفريق هو جوابكم	Your team goes with the most picks
 الجواب بعد ما تخلص الآية	The answer comes after the verse
 جاوبت %s من %s	You got %s of %s
 فريقكم الأول	Your team came first
@@ -2000,3 +2000,30 @@ tvOS	tvOS
 %s نقاط	%s points
 نقطة وحدة	1 point
 %s مقطع	%s clips
+من قالها؟	Who Said It?
+كلمة مشهورة أو بيت شعر، مين قائلها؟	A famous saying or verse: who said it?
+كلمة مشهورة أو بيت شعر أو مثل، وتعرفون من قائلها من بين أربعة أسماء.	A famous saying, a line of verse or a proverb: who said it, out of four names?
+بعد آخر سؤال يفوز الأعلى. بالريموت وعند التعادل: سؤال زيادة لكل فريق متعادل.	After the last question the highest wins. On the remote a draw gives each tied team one more question.
+بعدها اختاروا وش تبون: كلمات سعودية، شعر، أمثال، من العالم، أو خلطة من كل شي.	Then choose what you want: Saudi sayings, poetry, proverbs, the world, or a mix of everything.
+الكلمة تطلع على التلفزيون، والأسماء الأربعة على الجوالات. والمثل نسأل عن أول من يقال إنه قاله.	The words show on the TV and the four names on the phones. For a proverb we ask who is said to have said it first.
+بالريموت كل سؤال لفريق: «اختيار» مرة تعلّم الجواب، ومرة ثانية تأكده.	On the remote each question is one team's: OK marks the answer, a second OK confirms it.
+بعد الجواب يطلع الاسم الصحيح ومعلومة قصيرة عن الكلمة.	The answer shows the right name and a short line about the words.
+خلطة	A mix
+من كل شي	A bit of everything
+كلمات سعودية	Saudi sayings
+ملوك وقادة ومشاهير	Kings, leaders and well-known people
+شعر وقصائد	Poetry
+أبيات مشهورة	Famous lines
+أمثال وحكم	Proverbs
+من العالم	The world
+قادة وعلماء وأدباء	Leaders, scientists and writers
+من قائل البيت؟	Whose verse is it?
+من كتب الكلمات؟	Who wrote the words?
+قالها	Said by
+قائل البيت	The poet
+يقال إن أول من قالها	Said to be the first to say it
+كتب الكلمات	The words are by
+كتبها	Written by
+وش تبون؟	What would you like?
+الكلمات والأبيات بالعربي	The sayings are in Arabic
+تعادل! سؤال زيادة: %s	A draw! One more question: %s

@@ -46,7 +46,7 @@ check("the base: the first row, kept per game (a default per game: «ريموت 
 check("the list: no filter, no phones extra, no sentence in the header, the way to play is said in the big scene",
       "filter" not in hub and 'putExtra("phones"' not in hub and "TextView mode" not in hub and "GameRegistry.way(g.id)" in hub)
 check("the registry says how a game can be played: 2 phones only, 1 both (the older games and the party games with a one-remote way: REMOTE_WAY), 0 the remote",
-      "static int way(String id) { return needsPhones(id) ? (remoteWay(id) ? 1 : 2) : inPhones(id) ? 1 : 0; }" in reg and '{"forehead", "closest", "liar", "emoji", "quran-verse", "reciter", "maths", "logic"}' in reg)
+      "static int way(String id) { return needsPhones(id) ? (remoteWay(id) ? 1 : 2) : inPhones(id) ? 1 : 0; }" in reg and '{"forehead", "closest", "liar", "emoji", "quran-verse", "reciter", "who-said", "maths", "logic"}' in reg)
 check("the tag's three words", all(w in base for w in ('S.t("جوالات")', 'S.t("ريموت أو جوالات")', 'S.t("ريموت")')))
 lob = base[base.index("protected final void drawPhoneLobby"):]
 check("the room: no «أغلق الغرفة» BUTTON (only the footer names what Back does), no heading, no code box, the address is Latin and the code is inside it",
@@ -62,7 +62,7 @@ check("the room: «ابدأ» has the focus even while it is grey; «نلعب ب
 check("the room's way out: closes the room, remembers the remote for this game, starts the game on it; Back is the other way",
       "closePhones(); go.run();" in base and 'c.get("phones").picked = 0; GamePrefs.saveChips(this, id(), c.save());' in base
       and "else if (!lobbyKey(ok, dx, dy)) onKey(back, ok, dx, dy);" in base and "if (dx == 0) dx = dy;" in base)
-for n in ("Forehead", "Liar", "Closest", "Emoji", "Math", "Logic", "QuranVerse", "QuranReciter"):
+for n in ("Forehead", "Liar", "Closest", "Emoji", "Math", "Logic", "QuranVerse", "QuranReciter", "WhoSaid"):
     a = src(n + "Activity.java")
     check(f"{n}: a party game with a one-remote way: «كيف تلعبون؟» first (default «جوالات»), and its room has «نلعب بالريموت»", "modeChip(chips, 1);" in a and "protected Runnable remoteWay()" in a and "protected GameChips lobbyChips() { return chips; }" in a)
 for n in ("Night", "Draw", "Link", "Author", "Guess", "EngineGame"):

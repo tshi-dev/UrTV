@@ -21,6 +21,7 @@ night | pending | 4.4 ships it held (the owner, 18 Nov: open only through the re
 draw | pending | 4.4 ships it held (the owner, 18 Nov: open only through the release switch, group B first)
 quran-verse | pending | 4.4 ships it held (the owner, 18 Nov: open only through the release switch, group B first)
 reciter | pending | «من القارئ؟», new in 4.4 (23 Dec), open for everyone on next; waits for the owner's OK before a release
+who-said | pending | «من قالها؟», new in 4.4 (23 Dec), open for everyone on next; waits for the owner's OK before a release
 maths | pending | 4.4 ships it held (the owner, 18 Nov: open only through the release switch, group B first)
 logic | pending | 4.4 ships it held (the owner, 18 Nov: open only through the release switch, group B first)
 packs | always | «حزم المحتوى»: not a game, the packs screen (the owner, 18 Nov)
