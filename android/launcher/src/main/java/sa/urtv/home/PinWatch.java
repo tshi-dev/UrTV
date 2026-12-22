@@ -41,6 +41,7 @@ final class PinWatch {
     private boolean open;
     /** the times the home's session had to end, and the last of them it is known to have ended at */
     private int ends, ended;
+    private int wake;
 
     /** the locked apps now (none: no PIN, or no app locked); {@code settings}: the package of the TV's settings, never held back */
     void locked(Collection<String> pkgs, String settings) {
@@ -62,7 +63,13 @@ final class PinWatch {
     void home() { leave(); }
 
     /** the screen went off, or our home was installed again: whoever comes next gives the PIN again */
-    void sleep() { leave(); ends++; }
+    void sleep() { leave(); ends++; wake++; }
+
+    /** the screen came on: the app in front is looked at as if it just came (a window that came while it was dark was left alone); the number of this wake, for {@link #still} */
+    int woke() { leave(); return ++wake; }
+
+    /** a look planned at that wake is still wanted: the screen did not go off or on since */
+    boolean still(int since) { return since == wake; }
 
     /** this app was installed, replaced or removed: what the PIN opened was the one before */
     void replaced(String pkg) { ends++; if (pkg != null && pkg.equals(front)) leave(); }

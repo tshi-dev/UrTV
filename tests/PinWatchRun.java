@@ -126,6 +126,12 @@ public final class PinWatchRun {
         ok("another locked app updated during a film: the film goes on", w.window(YT) == PinWatch.NOTHING && w.again(YT, w.visit()) == PinWatch.NOTHING);
         w = watch(YT);
         w.window(YT);
+        int wk = w.woke();
+        ok("the screen came on: a look of this wake, and the app in front is asked about", w.still(wk) && w.window(YT) == PinWatch.ASK);
+        w.sleep();
+        ok("off again before the look: it is not done", !w.still(wk));
+        int wk2 = w.woke();
+        ok("... nor at the next wake, which has its own", !w.still(wk) && w.still(wk2));
         ok("it knows its locked apps", w.locks(YT) && !w.locks(NF));
     }
 }

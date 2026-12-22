@@ -187,8 +187,13 @@ public class ExtrasA11yService extends AccessibilityService {
         changes = new android.content.BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
                 String a = i == null ? null : i.getAction();
-                if (Intent.ACTION_SCREEN_OFF.equals(a)) { pinWatch.sleep(); endSession(); return; }
-                if (Intent.ACTION_SCREEN_ON.equals(a)) { for (int ms : SCREEN_ON_LOOKS) main.postDelayed(ExtrasA11yService.this::lookFront, ms); return; }
+                if (Intent.ACTION_SCREEN_OFF.equals(a)) { main.removeCallbacksAndMessages(WAKE_LOOK); pinWatch.sleep(); endSession(); return; }
+                if (Intent.ACTION_SCREEN_ON.equals(a)) {
+                    main.removeCallbacksAndMessages(WAKE_LOOK);
+                    final int wake = pinWatch.woke();
+                    for (int ms : SCREEN_ON_LOOKS) main.postAtTime(() -> lookFront(wake), WAKE_LOOK, android.os.SystemClock.uptimeMillis() + ms);
+                    return;
+                }
                 android.net.Uri d = i == null ? null : i.getData();
                 String pkg = d == null ? null : d.getSchemeSpecificPart();
                 if (pkg == null) return;
@@ -221,9 +226,25 @@ public class ExtrasA11yService extends AccessibilityService {
 
     /** after the screen came on, twice: a slow TV has no window yet at the first */
     private static final int[] SCREEN_ON_LOOKS = {500, 2000};
+    private static final Object WAKE_LOOK = new Object();
+    /** the stock home came while the screen was off: ours comes when it is on, if the stock one is still in front */
+    private boolean owed;
 
-    private void lookFront() {
-        if (running != this || !pinWatch.on()) return;
+    /** the screen is on (a screensaver counts): our home is never brought to the front of a TV that sleeps, some wake up for it */
+    private boolean screenOn() {
+        try {
+            android.os.PowerManager p = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            return p == null || p.isInteractive();
+        } catch (RuntimeException e) {
+            return true;
+        }
+    }
+
+    private void lookFront(int wake) {
+        if (running != this || !pinWatch.still(wake) || !screenOn()) return;
+        if (owed && lastPkg != null && stockPackages.contains(lastPkg)) bringOurs(21);
+        owed = false;
+        if (!pinWatch.on()) return;
         String pkg = lastPkg;   // what was in front before, when Android does not say
         try {
             android.view.accessibility.AccessibilityNodeInfo root = getRootInActiveWindow();   // its package only
@@ -245,6 +266,7 @@ public class ExtrasA11yService extends AccessibilityService {
     @Override public boolean onUnbind(Intent i) {
         running = null;
         if (unlock != null) { try { unregisterReceiver(unlock); } catch (RuntimeException ignored) { } unlock = null; }
+        main.removeCallbacksAndMessages(WAKE_LOOK);
         if (changes != null) { try { unregisterReceiver(changes); } catch (RuntimeException ignored) { } changes = null; }
         if (replaced != null) { try { unregisterReceiver(replaced); } catch (RuntimeException ignored) { } replaced = null; }
         return super.onUnbind(i);
@@ -390,7 +412,7 @@ public class ExtrasA11yService extends AccessibilityService {
     private static final java.util.concurrent.ExecutorService PINS = java.util.concurrent.Executors.newSingleThreadExecutor(r -> new Thread(r, "extras-pin"));
 
     private void pinAnswer(final String pkg, final int visit, Boolean needs) {
-        if (running != this) return;
+        if (running != this || !screenOn()) return;   // it is looked at again when the screen comes on
         int d = pinWatch.answer(pkg, visit, needs, android.os.SystemClock.elapsedRealtime());
         if (d == PinWatch.NO_ANSWER) log("pin watch=noanswer");   // fail safe: the app stays
         else if (d == PinWatch.STUCK) log("pin watch=stuck");
@@ -410,6 +432,7 @@ public class ExtrasA11yService extends AccessibilityService {
 
     /** our home in front; {@code said}: the watchLog line on success */
     private boolean bringOurs(int said) {
+        if (!screenOn()) { owed = true; Log.i("UrTVWatch", "screen off left"); return false; }
         try {
             startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(new ComponentName(HOME_PKG, HOME_PKG + ".MainActivity"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
@@ -502,6 +525,7 @@ public class ExtrasA11yService extends AccessibilityService {
 
     private boolean homeKeyCaught(KeyEvent e) {
         if (e.getAction() != KeyEvent.ACTION_UP) return true;
+        if (!screenOn()) { Log.i("UrTVWatch", "home key caught screen off"); return true; }
         try {
             startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(new ComponentName(HOME_PKG, HOME_PKG + ".MainActivity"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
