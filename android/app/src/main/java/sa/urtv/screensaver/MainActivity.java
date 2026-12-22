@@ -56,10 +56,15 @@ public class MainActivity extends Activity {
     };
 
     private final android.os.Handler snapHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private int snapTries;
     private final Runnable snapTick = new Runnable() {
         @Override public void run() {
-            if (!alive) return;
-            if (web != null && !NowPlayingBridge.reminderCard() && SaverSnapshot.capture(MainActivity.this, getWindow(), shownUrl, web)) return;   // the picture for the next start (the dream's too: one page), one for this start
+            if (!alive || ++snapTries > SaverSnapshot.TRIES) return;
+            if (web != null && !NowPlayingBridge.reminderCard() && SaverSnapshot.capture(MainActivity.this, getWindow(), shownUrl, web, ok -> {
+                if (ok || !alive) return;
+                snapHandler.removeCallbacks(this);
+                snapHandler.postDelayed(this, SaverSnapshot.AGAIN_MS);   // nothing was saved: again, TRIES at most
+            })) return;   // the picture for the next start (the dream's too: one page), one for this start
             snapHandler.postDelayed(this, SaverSnapshot.AGAIN_MS);
         }
     };
@@ -85,6 +90,7 @@ public class MainActivity extends Activity {
             @Override public boolean alive() { return alive && !isFinishing() && gate.current(token); }
         }, shownUrl, () -> {
             snapHandler.removeCallbacks(snapTick);
+            snapTries = 0;
             snapHandler.postDelayed(snapTick, SaverSnapshot.FIRST_MS);
         });
     }

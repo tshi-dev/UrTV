@@ -4,18 +4,21 @@ package sa.urtv.screensaver;
 public final class PerfSaverRun {
     static final class SaverSnapshot {
         @CONST@
-        static int asked, made;
-        static boolean capture(Object c, Object win, String url, Object page) { asked++; if (now < paintedAt) return false; made++; return true; }
+        interface Saved { void kept(boolean ok); }
+        static int asked, made, bad;
+        static boolean capture(Object c, Object win, String url, Object page, Saved done) { asked++; if (now < paintedAt) return false; boolean ok = asked > bad; if (ok) made++; done.kept(ok); return true; }
     }
     static final class NowPlayingBridge { static boolean reminderCard() { return now < cardUntil; } }
     static long now, paintedAt, cardUntil;
     static final class Handler {
         Runnable next; long at;
+        void removeCallbacks(Runnable r) { next = null; }
         void postDelayed(Runnable r, long ms) { next = r; at = now + ms; }
         void run(long until) { while (next != null && at <= until) { now = at; Runnable r = next; next = null; r.run(); } now = until; }
     }
     static class @SCREEN@ {
         final Handler snapHandler = new Handler();
+        int snapTries;   // each start puts it back to 0
         boolean attached = true, alive = true; Object web = this; String shownUrl = "";
         Object getWindow() { return this; }
         @TICK@
@@ -32,6 +35,9 @@ public final class PerfSaverRun {
         System.out.println("day=" + day(2_000, 0, false));
         System.out.println("slow=" + day(35_000, 0, false));
         System.out.println("card=" + day(2_000, 60_000, false));
+        SaverSnapshot.bad = 1; System.out.println("flat=" + day(2_000, 0, false));
+        SaverSnapshot.bad = 99_999; System.out.println("never=" + day(2_000, 0, false));
+        SaverSnapshot.bad = 0; System.out.println("blank=" + day(Long.MAX_VALUE, 0, false));
         System.out.println("left=" + day(2_000, 0, true));
     }
 }

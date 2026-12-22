@@ -166,10 +166,16 @@ public class ScreenDream extends DreamService {
     };
 
     private final android.os.Handler snapHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private int snapTries;
     private final Runnable snapTick = new Runnable() {
         @Override public void run() {
             // not while a reminder's card is up (it would come back with the next start's first frame)
-            if (!attached || web != null && !NowPlayingBridge.reminderCard() && SaverSnapshot.capture(ScreenDream.this, getWindow(), shownUrl, web)) return;   // one for this start
+            if (!attached || ++snapTries > SaverSnapshot.TRIES) return;
+            if (web != null && !NowPlayingBridge.reminderCard() && SaverSnapshot.capture(ScreenDream.this, getWindow(), shownUrl, web, ok -> {
+                if (ok || !attached) return;
+                snapHandler.removeCallbacks(this);
+                snapHandler.postDelayed(this, SaverSnapshot.AGAIN_MS);   // nothing was saved: again, TRIES at most
+            })) return;   // one for this start
             snapHandler.postDelayed(this, SaverSnapshot.AGAIN_MS);
         }
     };
@@ -191,6 +197,7 @@ public class ScreenDream extends DreamService {
             @Override public boolean alive() { return attached && gate.current(token); }
         }, shownUrl, () -> {
             snapHandler.removeCallbacks(snapTick);
+            snapTries = 0;
             snapHandler.postDelayed(snapTick, SaverSnapshot.FIRST_MS);   // the picture for the next start, taken from the window while the page shows
         });
     }
