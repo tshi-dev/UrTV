@@ -1,0 +1,244 @@
+package sa.urtv.screensaver;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Outline;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.text.TextUtils;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.io.InputStream;
+
+/**
+ * 4.4 «tvOS»'s settings (the owner approved the picture tvos-set.jpg, 22 Dec 2026; docs/design/LAYOUT.md §11): one list of plain rows in groups, a name and what
+ * is set now, the focused one white and a step larger; beside it the home as it is now, with one title and two short lines about the row in focus. This holds
+ * the picture's numbers (px of 1920 x 1080) and makes its views; SettingsActivity says what the rows are and does what they do. On «الشكل» the same list
+ * shows the ready looks, each one's picture beside it before it is chosen.
+ */
+final class TvosHub {
+    static final int WIDTH = 1676, LIST = 860, PREVIEW = 760, TITLE = 44, TITLE_TOP = 64, LIST_TOP = 158, PREVIEW_TOP = 236;
+    static final int ROW = 74, GAP = 8, GROUP = 16, PAD = 28, NAME = 30, VALUE = 26, CHEVRON = 26, RADIUS = 20;
+    static final int PICTURE_RADIUS = 30, HEAD = 42, HEAD_TOP = 38, LINE = 27, LINE_TOP = 8, ICON = 150;
+
+    /** a row of the first screen: its key, its name, the section it opens, the row it opens there ("": the section's first), a new group begins with it, and the two lines beside it */
+    static final class Row {
+        final String key, name, section, at, one, two;
+        final boolean group, picture;
+        Row(String key, String name, String section, String at, boolean group, boolean picture, String one, String two) {
+            this.key = key; this.name = name; this.section = section; this.at = at; this.group = group; this.picture = picture; this.one = one; this.two = two;
+        }
+    }
+
+    static final String CARDS = "cards", CLEAN = "clean", REMOTE = "remote";
+
+    /** the approved groups; after them the three sections the picture has no place for, so nothing of the settings is without a way in */
+    static final Row[] ROWS = {
+        new Row(SettingsHub.LOOK, "الشكل", SettingsHub.LOOK, "", false, true, "غيّر شكل الرئيسية والبطاقات والمناظر.", "تشوف التغيير هنا قبل ما تعتمده."),
+        new Row(CARDS, "البطاقات", SettingsHub.LOOK, "البطاقة الأولى", false, true, "اختر وش يظهر على الرئيسية.", "المباراة المباشرة والصلاة القريبة تجي أول."),
+        new Row(SettingsHub.PHOTOS, "الصور والمناظر", SettingsHub.PHOTOS, "", false, true, "صورك أو مناظر السعودية ورا الرئيسية.", "وصور شاشة التوقف من هنا."),
+        new Row(CLEAN, "الوضع البسيط", SettingsHub.APPS, "\u2066UrTV\u2069 النظيف", false, true, "الأساسيات بس على الرئيسية.", "وبضغطة ترجع الشاشة كاملة."),
+        new Row(SettingsHub.PRAY, "الصلاة والأذان", SettingsHub.PRAY, "", true, true, "الأذان والمؤذن والتنبيهات.", "ومواقيت مدينتك وطريقة حسابها."),
+        new Row(SettingsHub.CONTENT, "المباريات والأسهم", SettingsHub.CONTENT, "", false, true, "فرقك ودورياتك وأسهمك.", "وتنبيه بداية المباراة والأهداف."),
+        new Row(SettingsHub.APPS, "التطبيقات", SettingsHub.APPS, "", false, true, "المفضلة وترتيبها، والتطبيقات المخفية.", "وقفل التطبيقات اللي تبيها."),
+        new Row(SettingsHub.FAMILY, "العائلة والقفل", SettingsHub.FAMILY, "", true, false, "رمز يقفل التطبيقات والإعدادات.", "ووضع الأطفال، والجوالات المسموح لها."),
+        new Row(REMOTE, "الريموت والأزرار", SettingsHub.APPS, "مركز التحكم", false, false, "الأزرار السريعة فوق الرئيسية.", "وأزرار الريموت وش تفتح."),
+        new Row(SettingsHub.LANG, "اللغة والمدينة", SettingsHub.LANG, "", false, false, "العربية أو الإنجليزية، والأرقام.", "ومدينتك للطقس ومواقيت الصلاة."),
+        new Row(SettingsHub.SAVER, "شاشة التوقف", SettingsHub.SAVER, "", true, false, "متى تبدأ، وتصميمها.", "ووش يظهر بجانب الساعة."),
+        new Row(SettingsHub.UPDATE, "حول والتحديث", SettingsHub.UPDATE, "", false, false, "الإصدار والتحديث والنسخة الاحتياطية.", "وإرسال تقرير."),
+        new Row(SettingsHub.SEARCH, "بحث في الإعدادات", SettingsHub.SEARCH, "", false, false, "اكتب كلمة، مثل: صوت، لون، مدينة.", "وتوصل للصف على طول."),
+    };
+
+    static Row of(String key) { for (Row r : ROWS) if (r.key.equals(key)) return r; return null; }
+
+    /** «٣ بطاقات» */
+    static String cards(int n, String digits) { return n == 0 ? "بدون" : n == 1 ? "بطاقة واحدة" : n == 2 ? "بطاقتين" : String.format(java.util.Locale.ROOT, "%s بطاقات", digits); }
+
+    private final Context c;
+    private final int sh;
+    private final float big;
+    private final boolean still;
+    private final Typeface regular, medium;
+    GlassStyle.Look look;
+
+    TvosHub(Context c, GlassStyle.Look look, boolean still, Typeface regular, Typeface medium) {
+        this.c = c;
+        this.look = look;
+        this.still = still;
+        this.regular = regular;
+        this.medium = medium;
+        sh = c.getResources().getDisplayMetrics().heightPixels;
+        big = Math.max(1f, Math.min(1.15f, c.getResources().getConfiguration().fontScale));
+        CouchStyle.apply(look.light);   // one ink, one focus and one chevron for the two new looks' settings
+    }
+
+    int px(float v) { return Math.round(v * sh / 1080f); }
+
+    TextView text(CharSequence s, Typeface t, float size, int color) {
+        TextView v = new TextView(c);
+        v.setText(s);
+        v.setTypeface(t);
+        v.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(size) * big);
+        v.setTextColor(color);
+        v.setTextDirection(Dir.text());
+        return v;
+    }
+
+    /** the screen's name, in the middle over its list */
+    TextView title(CharSequence s) {
+        TextView t = text(s, medium, TITLE, CouchStyle.TEXT);
+        t.setGravity(Gravity.CENTER);
+        t.setIncludeFontPadding(false);
+        t.setMinHeight(px(LIST_TOP - TITLE_TOP));
+        t.setPadding(0, 0, 0, px(24));
+        return t;
+    }
+
+    /** one row: its name, what is set now, the chevron; {@code tag} is the key the focus is kept by */
+    LinearLayout card(CharSequence name, CharSequence value, String tag) {
+        LinearLayout card = new LinearLayout(c);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setLayoutDirection(Dir.layout());
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(px(PAD), 0, px(PAD), 0);
+        card.setMinimumHeight(px(ROW));
+        card.setFocusable(true);
+        card.setClickable(true);
+        card.setId(View.generateViewId());
+        card.setTag(tag);
+        android.graphics.drawable.StateListDrawable bg = new android.graphics.drawable.StateListDrawable();
+        bg.addState(new int[] {android.R.attr.state_focused}, box(CouchStyle.WHITE));
+        bg.addState(new int[] {}, box(look.light ? CouchStyle.ROW : 0x1AFFFFFF));
+        card.setBackground(bg);
+        TextView n = text(name, regular, NAME, 0);
+        n.setTextColor(CouchStyle.ink(CouchStyle.TEXT, CouchStyle.TEXT, CouchStyle.INK));
+        n.setDuplicateParentStateEnabled(true);
+        n.setPadding(0, px(8), 0, px(8));
+        card.addView(n, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView v = text(value, regular, VALUE, 0);
+        v.setTextColor(CouchStyle.ink(CouchStyle.VALUE, CouchStyle.VALUE, look.light ? CouchStyle.INK_SUB : 0xBF16141C));
+        v.setDuplicateParentStateEnabled(true);
+        v.setSingleLine(true);
+        v.setEllipsize(TextUtils.TruncateAt.END);
+        v.setMaxWidth(px(LIST * 0.5f));
+        LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);
+        vp.setMarginStart(px(20));
+        card.addView(v, vp);
+        CouchStyle.Mark go = new CouchStyle.Mark(c, CouchStyle.Mark.CHEVRON, Dir.rtl());
+        LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(px(CHEVRON), px(CHEVRON));
+        gp.setMarginStart(px(14));
+        card.addView(go, gp);
+        return card;
+    }
+
+    private GradientDrawable box(int color) { GradientDrawable g = new GradientDrawable(); g.setColor(color); g.setCornerRadius(px(RADIUS)); return g; }
+
+    LinearLayout.LayoutParams place(boolean group) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.topMargin = group ? px(GROUP) : 0;
+        p.bottomMargin = px(GAP);
+        return p;
+    }
+
+    /** the focus: white (the row's own state) and a step larger, over its neighbours */
+    void focus(View v, boolean has) {
+        float s = has && !still ? TvosStyle.GROW : 1f;
+        v.setTranslationZ(has && !still ? px(8) : 0);
+        v.animate().scaleX(s).scaleY(s).setDuration(still ? 0 : Motion.MS).setInterpolator(Motion.ease()).start();
+    }
+
+    // ---------------------------------------------------------------- the preview
+
+    private FrameLayout frame;
+    private ImageView picture;
+    private TextView head, lines;
+    private Bitmap home;   // the home as it was last seen (its own picture, GlassProvider); null: none
+    private String shown = "";
+
+    /** the preview's views into {@code side} (the pane beside the list); {@code top}: its first px from the screen's top is the pane's own */
+    void preview(LinearLayout side, int top) {
+        side.setGravity(Gravity.CENTER_HORIZONTAL);
+        side.setPadding(0, px(top), 0, px(24));
+        frame = new FrameLayout(c);
+        frame.setBackground(null);
+        GradientDrawable g = new GradientDrawable();
+        g.setCornerRadius(px(PICTURE_RADIUS));
+        g.setColor(look.light ? 0x66FFFFFF : 0x1AFFFFFF);
+        frame.setBackground(g);
+        frame.setClipToOutline(true);
+        frame.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), px(PICTURE_RADIUS)); }
+        });
+        if (!still) frame.setElevation(px(20));
+        picture = new ImageView(c);
+        picture.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        frame.addView(picture, new FrameLayout.LayoutParams(-1, -1));
+        side.addView(frame, new LinearLayout.LayoutParams(px(PREVIEW), px(PREVIEW * 9f / 16f)));
+        head = text("", medium, HEAD, CouchStyle.TEXT);
+        head.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-1, -2);
+        hp.topMargin = px(HEAD_TOP - 12);
+        side.addView(head, hp);
+        lines = text("", regular, LINE, CouchStyle.VALUE);
+        lines.setGravity(Gravity.CENTER);
+        lines.setLineSpacing(0, 1.18f);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = px(LINE_TOP - 4);
+        side.addView(lines, lp);
+    }
+
+    void words(CharSequence title, CharSequence about) { if (head == null) return; head.setText(title); lines.setText(about); }
+
+    /** a section with no picture of its own: its mark, large, on the same glass */
+    void icon(int res) {
+        if (picture == null) return;
+        shown = "icon";
+        android.graphics.drawable.Drawable d = c.getDrawable(res).mutate();
+        d.setTint(CouchStyle.TEXT);
+        int air = px((PREVIEW * 9f / 16f - ICON) / 2f);
+        picture.setPadding(air, air, air, air);
+        picture.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        picture.setImageDrawable(d);
+    }
+
+    interface Asset { void into(ImageView v, String path); }
+
+    /** the home as it is: its own last picture, or, before there is one (or after the look changed), the ready look's */
+    void home(Asset assets, String preset) {
+        if (home != null) { fill(); if (!"home".equals(shown)) { shown = "home"; picture.setImageBitmap(home); } }
+        else asset(assets, preset);
+    }
+
+    void asset(Asset assets, String preset) {
+        if (picture == null || preset.equals(shown)) return;
+        fill();
+        shown = preset;
+        assets.into(picture, "presets/" + preset + ".jpg");
+    }
+
+    private void fill() { picture.setPadding(0, 0, 0, 0); picture.setScaleType(ImageView.ScaleType.CENTER_CROP); }
+
+    void keep(Bitmap b) { home = b; }
+    void forget() { shown = ""; if (picture != null) picture.setImageDrawable(null); }
+
+    static final Uri HOME = Uri.parse("content://sa.urtv.home.glass/home");
+
+    /** off the UI thread: the home's own picture (kept by the home app for its next start), when it was taken after {@code since}; null for none, or from an older home app */
+    static Bitmap homePicture(Context c, long since) {
+        try (android.database.Cursor q = c.getContentResolver().query(HOME, null, null, null, null)) {
+            if (q == null || !q.moveToFirst() || q.getLong(0) <= since) return null;
+        } catch (RuntimeException e) { return null; }
+        try (InputStream in = c.getContentResolver().openInputStream(HOME)) { return in == null ? null : BitmapFactory.decodeStream(in); }
+        catch (java.io.IOException | RuntimeException | OutOfMemoryError e) { return null; }
+    }
+}

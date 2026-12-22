@@ -78,8 +78,8 @@ final class HomeCard {
     interface Sizer { int[] box(int cards, boolean row); }
 
     /** What the home screen does with the «المهام» card (and the stocks card): it gained or lost the focus, OK was pressed on it. */
-    /** changed(): the focus targets are other views now (or none): the home wires its ways to them again. turned(): «كنبة», another card has its turn. */
-    interface Live { void focus(View target, boolean has); void open(); default void markets() { } default void changed() { } default void turned() { } }
+    /** changed(): the focus targets are other views now (or none): the home wires its ways to them again. turned(): «كنبة», another card has its turn. lost(): «tvOS», the card in focus is no longer one to stand on. */
+    interface Live { void focus(View target, boolean has); void open(); default void markets() { } default void changed() { } default void turned() { } default void lost() { } }
 
     private final Activity activity;
     private final ViewGroup parent;
@@ -118,15 +118,21 @@ final class HomeCard {
     /** the layout was read at least once: until then couch() is not an answer (MainActivity.firstLook has the kept one) */
     private volatile boolean layoutRead;
     boolean layoutRead() { return layoutRead; }
-    /** 4.4 beta 2 the full look «tvOS» (layout tvos): the row above the tvOS bar, its cards as glass (the page's html.tvos), each slot's CardFit decision */
+    /** 4.4 the look «tvOS» (layout tvos, LAYOUT.md §11): the page shows one card at a time, large (its #hero=1), and TvosCards says whose turn it is */
     private volatile boolean tvos;
-    boolean tvos() { return tvos && cards > 0; }
-
-    /** «tvOS»: three cards across; two at 720p with the TV's large font (the third takes turns in the second slot, the page's rowOverflow) */
-    private int tvosSlots() {
-        android.util.DisplayMetrics dm = activity.getResources().getDisplayMetrics();
-        return CardBox.tvosSlots(dm.heightPixels, activity.getResources().getConfiguration().fontScale);
+    private TvosCards.Around around;   // the home's side of that look (TvosHome), while it is on
+    private TvosCards hero;   // its cards' turns, while there is a page
+    void around(TvosCards.Around a) {
+        around = a;
+        if (a != null && tvos && web != null && hero == null) { destroy(); if (resumed) refresh(); }   // the page came before its home did: made again with its turns
     }
+    /** «tvOS»'s one focus target is among targets(): the arrows on it turn the card */
+    boolean turns(View v) { return hero != null && hero.target == v; }
+    void turnCard(int step) { if (hero != null) hero.ask(step); }
+    /** the minute turned: the words may have moved, a prayer may be near */
+    void minute() { if (hero != null && !loading) hero.ask(0); }
+    /** a key was pressed anywhere on the home */
+    void keyed() { if (hero != null) hero.keyed(); }
     /** the cards are in the strip above the tray (not beside the clock) */
     boolean inRow() { return row && cards > 0; }
     /** «كنبة», with cards or «بدون» */
@@ -184,6 +190,7 @@ final class HomeCard {
     /** The cards' focus targets in the cards' order (none, one or two): of the cards that are on the screen now, never of one whose turn is over. */
     java.util.List<View> targets() {
         java.util.List<View> l = new java.util.ArrayList<>();
+        if (hero != null) { if (hero.target.getVisibility() == View.VISIBLE) l.add(hero.target); return l; }
         if (target != null && target.getVisibility() == View.VISIBLE) l.add(target);
         if (market != null && market.getVisibility() == View.VISIBLE) l.add(stocksFirst ? 0 : l.size(), market);
         return l;
@@ -211,7 +218,7 @@ final class HomeCard {
     private int places() { return CouchPlan.places(params.width * 1080f / activity.getResources().getDisplayMetrics().heightPixels, cards); }
 
     /** for HomeSnapshot: whose turn it is among more cards than places */
-    int turnNow() { return couch && cards > places() ? turn % (cards - places() + 1) : 0; }
+    int turnNow() { return hero != null ? hero.now() : couch && cards > places() ? turn % (cards - places() + 1) : 0; }
 
     private boolean on(int at, int turn) { return at >= 0 && CouchPlan.shown(at, cards, places(), turn); }
 
@@ -258,6 +265,7 @@ final class HomeCard {
     /** The screen was laid out again (the dock's names, the clock's width): the box may have to move. */
     void fit() {
         if (web == null) return;
+        if (tvos) return;   // its place never moves
         if (footballFocus != null) { footballFocus.fit(); return; }   // the widgets' box is the screen's width, always: only where they start moves
         int[] b = sizer.box(cards, row);
         if (b[0] == params.width && b[1] == params.height && (!row || b[2] == params.bottomMargin)) return;
@@ -278,6 +286,7 @@ final class HomeCard {
         idle.removeCallbacks(drop);
         idle.removeCallbacks(night);   // in use again: never let go now
         startTurns();
+        if (hero != null) { hero.front(true); if (!loading) hero.ask(0); }
         if (web != null && !loading) { idle.removeCallbacks(kickPull); idle.postDelayed(kickPull, 5_000); }
         if (web != null) resumeWeb();
         final int gen = ++refreshGen;
@@ -407,6 +416,7 @@ final class HomeCard {
      *  launcher's only WebView (tests/home_card_test.py checks it), so whoever adds a second WebView has to revisit both. */
     void pause() {
         resumed = false;
+        if (hero != null) hero.front(false);
         if (frost != null) frost.pause();   // the perf review: no frost poll while an app is in front
         idle.removeCallbacks(kickPull);   // 4.4 the alarms already set cover the next 8 days
         idle.removeCallbacks(turning);
@@ -424,6 +434,7 @@ final class HomeCard {
         idle.removeCallbacks(night);
         if (target != null) { parent.removeView(target); target = null; targetParams = null; }
         if (footballFocus != null) { footballFocus.remove(); footballFocus = null; }
+        if (hero != null) { TvosCards h = hero; hero = null; h.remove(); }
         if (market != null) { parent.removeView(market); market = null; marketParams = null; }
         dropStill();
         parent.removeView(web);
@@ -467,7 +478,6 @@ final class HomeCard {
         couch = row;
         layoutRead = true;
         tvos = "tvos".equals(layout);
-        if (tvos) row = true;   // «tvOS»: a row too, above the tvOS bar (CardBox.tvosRow)
         cards = HomeCardChoice.count(choice);
         tasks = HomeCardChoice.hasTasks(choice);
         stocks = HomeCardChoice.hasStocks(choice);
@@ -475,7 +485,7 @@ final class HomeCard {
         tasksAt = HomeCardChoice.place(choice, "tasks");
         stocksAt = HomeCardChoice.place(choice, "stocks");
         String u = HomePage.fresh(activity, HomeCardChoice.liveUrl(choice));   // the screensaver's newer page when it has one
-        if (tvos && u != null && u.contains("#")) u = u + "&tvos=1&fit=" + android.net.Uri.encode(fit) + "&slots=" + tvosSlots();   // the page's tvOS glass, how each slot fits, and how many show
+        if (tvos && u != null && u.contains("#")) return u + heroQuery(activity);
         if (couch && u != null && u.contains("#")) return u + "&row=1" + couchQuery(activity, lightNow);
         return withGlass(row && u != null && u.contains("#") ? u + "&row=1" : u);
     }
@@ -496,6 +506,13 @@ final class HomeCard {
     static String couchQuery(Activity a, boolean light) {
         android.util.DisplayMetrics dm = a.getResources().getDisplayMetrics();
         return "&couch=1&u=" + String.format(java.util.Locale.US, "%.4f", dm.heightPixels / 1080f / dm.density) + "&hink=" + GlassStyle.rgba(CouchPlan.ink(light)) + "&hsub=" + GlassStyle.rgba(CouchPlan.soft(light));
+    }
+
+    /** 4.4 «tvOS» (LAYOUT.md §11): one card at a time, its words alone on the photo; with Android's animations off a card comes with no fade */
+    static String heroQuery(Activity a) {
+        android.util.DisplayMetrics dm = a.getResources().getDisplayMetrics();
+        boolean moves = android.provider.Settings.Global.getFloat(a.getContentResolver(), android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f;
+        return "&hero=1&u=" + String.format(java.util.Locale.US, "%.4f", dm.heightPixels / 1080f / dm.density) + (moves ? "" : "&still=1");
     }
 
     private String material(String u) {
@@ -598,6 +615,7 @@ final class HomeCard {
                     v.postDelayed(() -> { if (footballFocus != null) footballFocus.fit(); }, 1500);
                     return;
                 }
+                if (hero != null) { for (long ms : new long[] {0, 300, 2500, 8000}) v.postDelayed(HomeCard.this::minute, ms); return; }   // the fonts and the first answers come one after another
                 if (couch && turn > 0) v.evaluateJavascript("typeof couchTurn==='function'&&couchTurn(" + turn + ")", null);   // the turn moved while the page was coming
                 if (target == null && market == null) return;
                 // the page has laid its cards out; they may still be filling (fonts, the first rows): ask again a little later
@@ -638,8 +656,17 @@ final class HomeCard {
         parent.addView(web, params);
         if (!football && u.contains("frost=1")) { frost = CardFrost.behind(web); frost.id = row ? "row" : "cards"; frost.watch(web); }   // LAYOUT.md: the glass behind the cards
         if (football) footballFocus = new FootballFocus(activity, parent, web, params, footballHost);
-        if (tasks) addTarget();
-        if (stocks) addMarket();
+        if (tvos && around != null) {
+            hero = new TvosCards(activity, parent, web, params.leftMargin, params.topMargin, around, new TvosCards.Home() {
+                @Override public void focus(View t, boolean has) { live.focus(t, has); }
+                @Override public void open(String kind) { if ("stocks".equals(kind)) live.markets(); else live.open(); }
+                @Override public void changed() { live.changed(); }
+                @Override public void lost() { live.lost(); }
+            });
+            hero.front(resumed);
+        }
+        if (tasks && !tvos) addTarget();
+        if (stocks && !tvos) addMarket();
         turn = 0;
         shownTargets();
         startTurns();
@@ -651,6 +678,17 @@ final class HomeCard {
 
     /** the cards' own place beside the clock, or (row) the strip above the tray: the screen's width less its margins, its distance from the bottom b[2] */
     private void place(int[] b) {
+        if (tvos) {   // «tvOS»: at the start side, always the same place
+            android.util.DisplayMetrics dm = activity.getResources().getDisplayMetrics();
+            int h = dm.heightPixels, w = CouchPlan.px(TvosPlan.CARD_W, h);
+            params.gravity = android.view.Gravity.TOP | (Dir.rtl() ? Dir.end() : Dir.start());   // the screen's left either way
+            params.leftMargin = Dir.rtl() ? dm.widthPixels - CouchPlan.px(TvosPlan.SIDE, h) - w : CouchPlan.px(TvosPlan.SIDE, h);
+            params.topMargin = CouchPlan.px(TvosPlan.CARD_TOP, h);
+            params.rightMargin = params.bottomMargin = 0;
+            params.width = w;
+            params.height = CouchPlan.px(TvosPlan.CARD_H, h);
+            return;
+        }
         if (row && b.length > 3) {   // on the home's grid (HomeGrid): from its left edge, whichever way the words run
             params.gravity = android.view.Gravity.BOTTOM | (Dir.rtl() ? Dir.end() : Dir.start());   // the screen's left either way (the grid is the screen's)
             params.rightMargin = params.topMargin = 0;
