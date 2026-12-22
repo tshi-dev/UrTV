@@ -5,8 +5,7 @@ Every ad says «إعلان». Nothing is fetched, counted or sent for them: the 
 
 | Where | What | Code |
 |---|---|---|
-| The games list (`QuizGamesActivity`) | Takka's banner in the first line's place, the games under it | `TakkaBanner`, `TakkaLogo` |
-| The new games page (not in yet) | Takka's small banner beside the title, 800 x 128, still | `TakkaStrip` |
+| The games page (`QuizGamesActivity`) | Takka's small banner beside the title, 800 x 128, still | `TakkaStrip` |
 | OK on it | Takka's page: the logo's intro, the slogan, five games' names, the QR code | `TakkaActivity` |
 | «تلاوة» (`tilawah.MainActivity`) | Zadhm's banner in the empty corner | `ZadhmBanner` |
 | The settings (4.3.2, football, «كنبة», «tvOS») | Zadhm's thin line over everything | `ZadhmLine` (screensaver app) |
@@ -40,7 +39,7 @@ and no button there names itself: at an edge the way is empty and the key ends (
 
 ## Movement
 
-`AdKit.Move` is the one clock. It sets places, sizes, turns and alpha only. Takka's logo comes once, then its clock turns and rings (in silence) every nine seconds; Zadhm comes once and stands still.
+`AdKit.Move` is the one clock. It sets places, sizes, turns and alpha only. Takka's logo comes once on its page (the small banner stands still); Zadhm comes once and stands still.
 
 - only while the screen is in front and the view is on it: `onPause` stops it and takes back a start that still waits, and so does leaving the window;
 - not when the TV's animations are off, not with «الوضع الخفيف» or on a weak TV, not while the Quran, the radio or an adhan plays: the finished picture stands there instead;
@@ -58,9 +57,9 @@ In English the layout mirrors; the ads' own Arabic words stay, and TalkBack read
 
 There the line is a row of that screen: its width (the list and the preview together), a row's height and glass, white with dark words in focus, dark in its day look. The title, the list and the preview start 92 lower.
 
-## The small banner for the new games page
+## The small banner on the games page
 
-`TakkaStrip(context, display, medium)` takes the page's two fonts. Put it at the drawn place less `PAD` on each side, `W + 2 * PAD` by `H + 2 * PAD` (its ring needs the room), only when `AdGate.ask` answered `takka`.
-The page keeps the keys: `focus(has, ring)` shows the ring, and OK opens `TakkaActivity`. It never moves.
+`TakkaStrip(context, display, medium)` takes the page's two fonts. It stands at the drawn place less `PAD` on each side, `W + 2 * PAD` by `H + 2 * PAD` (its ring needs the room), only when `AdGate.ask` answered `takka`.
+It is the last of the title's buttons: up from the games, then along the line. The page keeps the keys: `focus(has, ring)` shows the ring, and OK opens `TakkaActivity`. It never moves.
 
 Test: `python3 tests/ads_test.py`.

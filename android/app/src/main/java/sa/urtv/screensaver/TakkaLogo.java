@@ -15,7 +15,7 @@ import android.widget.FrameLayout;
  * size `f`), each moving part a view of its own so a turn costs no drawing. The word stays on the clock's right in English too: it is one Arabic word.
  */
 final class TakkaLogo extends FrameLayout {
-    static final int INK = 0xFF10302A, SAFFRON = 0xFFFFB020;
+    static final int INK = 0xFF10302A, SAFFRON = 0xFFFFB020, MINT = 0xFF9FE1CB, PAPER = 0xFFF7FBF8, PALE = 0xFFE6F2EC;
     /** the website's moves: the hands and the bells once more, the whole logo from nothing */
     static final float AGAIN_MS = 1600, INTRO_MS = 2150;
     private static final float A = .36f, O = .08f, HOUR = -115, MINUTE = 90, HALF = .66f, WIDE = 2.32f;   // the clock's radius and line, where the hands rest, half of the clock's square, the word's room

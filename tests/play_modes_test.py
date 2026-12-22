@@ -29,9 +29,9 @@ def remote(gid, phones_only): return gid in remote_way if phones_only else gid i
 
 # what keeps each secret safe, by game: the phone road (the player's own seat only) and, where there is one, the remote road
 SECRET_PHONE = {
-    "odd-one": ("OddOneActivity.java", ['phones.room.card(p, GamePhoneRoom.SECRET, names[p], w == null ? S.t("أنت برا السالفة") : w.text(en)', 'S.t("شوفوا كلماتكم في جوالاتكم")']),
+    "odd-one": ("OddOneActivity.java", ["phones.room.card(p, GamePhoneRoom.HOLD, names[p], secretWord(p)", 'S.t("شوفوا كلماتكم في جوالاتكم")']),
     "charades": ("CharadesActivity.java", ['phones.room.card(actor, GamePhoneRoom.SECRET, S.t("الكلمة لك وحدك"), game.word.text(en)', "if (onPhones()) return; game.peek();"]),
-    "domino": ("DominoActivity.java", ["phones.room.card(p, GamePhoneRoom.PICK, names[p], S.t(\"دورك: اختر حجرًا\")", "// the hands are on the phones, never on the TV"]),
+    "domino": ("DominoActivity.java", ["phones.room.card(i, GamePhoneRoom.TILES,", "// the hands are on the phones, never on the TV"]),
     "forehead": ("ForeheadActivity.java", ["phones.room.card(seat, GamePhoneRoom.TILT, names[game.team()], game.word", 'S.t("الكلمة على الجوال فقط")']),
     "liar": ("LiarActivity.java", ['phones.room.card(i, GamePhoneRoom.SECRET, names[i], S.t("اكذب: اخترع قصة")', 'phones.room.card(i, GamePhoneRoom.SECRET, names[i], S.t("احكِ قصة حقيقية")']),
     "link": ("LinkActivity.java", ["phones.room.card(s, GamePhoneRoom.KEY, names[team - 1], game.keyString()"]),
@@ -50,7 +50,7 @@ SECRET_REMOTE = {
 for gid, name, act, phones_only in GAMES:
     a = src(act + ".java"); ca = code(a)
     # phones: every game; its phone room is the lobby of the kit (QuizActivity has its own room)
-    room = "drawPhoneLobby(" in ca and "openPhones()" in ca and "phones.room.start();" in ca if gid != "quiz" else "openRoom()" in ca and "drawLobby()" in ca
+    room = "drawPhoneLobby(" in ca and "openPhones()" in ca and "takeSeats(" in ca if gid != "quiz" else "openRoom()" in ca and "drawLobby()" in ca
     check(f"{gid} ({name}): can be played with phones (in PHONE_GAMES, opens the QR room)", gid in phone_list and room)
     # the remote: «نلعب بالريموت» in the room iff the game can be played with one remote
     rem = remote(gid, phones_only)
@@ -75,7 +75,7 @@ check("most games can be played with one remote", sum(remote(g, p) for g, _, _, 
 # the phone room's way out: the button follows remoteWay (no list of its own), and the kit's hand-over is the one cover for a secret on the TV
 base = src("GameActivity.java")
 check("the room shows «نلعب بالريموت» only when the game has a remote way, and OK on it takes that way",
-      "boolean can = missing <= 0, way = remoteWay() != null;" in base and 'if (way) root.addView(button(S.t("نلعب بالريموت")' in base and "Runnable go = remoteWay();" in base and "protected Runnable remoteWay() { return null; }" in base)
+      "boolean can = missing <= 0, way = remoteWay() != null;" in base and 'if (way) root.addView(pill(S.t("نلعب بالريموت")' in base and "Runnable go = remoteWay();" in base and "protected Runnable remoteWay() { return null; }" in base)
 check("the engine games (from the release file) are played with phones only: no remote way, the room as every game",
       "protected Runnable remoteWay()" not in src("EngineGameActivity.java") and "drawPhoneLobby(" in src("EngineGameActivity.java"))
 ca = src("CallAloudActivity.java")

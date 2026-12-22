@@ -26,6 +26,10 @@ final class GamePrefs {
     static boolean sound(Context c) { return sp(c).getBoolean("sound", true); }
     static void setSound(Context c, boolean on) { sp(c).edit().putBoolean("sound", on).apply(); }
 
+    /** the simple look of the games (docs/GAMES-LOOK.md): the same screens without the scenes, the characters and the decoration (GameScene leaves them out) */
+    static boolean simple(Context c) { return sp(c).getBoolean("simple", false); }
+    static void setSimple(Context c, boolean on) { sp(c).edit().putBoolean("simple", on).apply(); }
+
     /** the night look: 0 off (the default), 1 on. There is no automatic state: dark or light, the person chooses (an old «automatic» value reads as off). */
     static final int NIGHT_OFF = 0, NIGHT_ON = 1, PALETTES = 3;
     /** did the person ever switch «ليلي» (on or off) here: if not, the games follow «الإضاءة» (GameLook.of) */

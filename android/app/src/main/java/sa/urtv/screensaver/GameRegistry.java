@@ -23,7 +23,7 @@ final class GameRegistry {
         new Game("charades", "بدون كلام", "مثّل الكلمة وفريقك يخمّنها", "CharadesActivity", false, true),
         new Game("letter-hive", "خلية الحروف", "فريقان يتسابقان على وصل الخلية", "LetterHiveActivity", false, true),
         new Game("word5", "خمّن الكلمة", "كلمة من خمسة حروف في ست محاولات", "Word5Activity", false, true),
-        new Game("domino", "دومينو", "الدومينو كما تعرفونه، بالريموت", "DominoActivity", false, true),
+        new Game("domino", "دومينو", "أحجارك في جوالك، والطاولة على التلفزيون", "DominoActivity", false, true),
         new Game("forehead", "على جبيني", "الجوال على جبينك، والفريق يوصف لك الكلمة", "ForeheadActivity", true, true),
         new Game("author", "من كاتبها؟", "الكل يكتب إجابة، وتخمّنون من كتبها", "AuthorActivity", true, true),
         new Game("closest", "أقرب رقم", "خمّنوا الرقم، والأقرب يكسب", "ClosestActivity", true, true),
@@ -37,6 +37,22 @@ final class GameRegistry {
         new Game("logic", "ألغاز المنطق", "فكّروا قبل لا يسبقكم غيركم", "LogicActivity", true, true),
         new Game("packs", "حزم المحتوى", "حجم ما حمّلتموه من الألعاب، واحتفظوا به أو احذفوه", "GamePacksActivity", false, true),
     };
+
+    /** how many play it, {least, most}, for the games page; null: nothing is said (the packs, an engine game). tests/games_kit_test.py keeps it the same as the games' own numbers */
+    static int[] players(String id) {
+        switch (id) {
+            case "quiz": case "word5": return new int[] {1, 12};
+            case "charades": case "letter-hive": case "forehead": return new int[] {2, 12};
+            case "khanat": case "closest": case "emoji": case "quran-verse": return new int[] {2, 10};
+            case "maths": case "logic": return new int[] {2, 8};
+            case "missing-word": return new int[] {1, 4};
+            case "domino": return new int[] {2, 4};
+            case "odd-one": case "author": case "draw": return new int[] {3, 10};
+            case "liar": case "link": return new int[] {4, 10};
+            case "night": return new int[] {6, 10};
+            default: return null;
+        }
+    }
 
     /** the games that can be played with the phones (every game that has a phone mode: «الأسرع», the party games and the older games' phase 1): the list's tag and the «بالجوالات» filter use this list, so every game with the phone picture stays when the list is filtered; a game whose phone mode is added later goes here */
     static final String[] PHONE_GAMES = {"quiz", "khanat", "missing-word", "letter-hive", "word5", "odd-one", "charades", "domino", "forehead", "author", "closest", "liar", "emoji", "link", "night", "draw", "quran-verse", "maths", "logic"};

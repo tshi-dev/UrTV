@@ -45,11 +45,8 @@ public class GuessActivity extends GameActivity {
         screen = Screen.LOBBY; phoneLobby = true; redraw();
     }
     private void startWithPhones() {
-        int n = phones.room.count();
-        if (n < GuessGame.MIN_PLAYERS) return;
-        if (n > GuessGame.MAX_PLAYERS) { toast(S.t("اللعبة تاخذ لين عشرة لاعبين")); return; }
-        phones.room.start(); phoneLobby = false;
-        names = phones.room.names().toArray(new String[0]);
+        String[] in = takeSeats(GuessGame.MIN_PLAYERS, GuessGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in == null) return;
+        int n = in.length; names = in;
         List<GuessGame.Topic> picks = GuessGame.pick(bank, GuessGame.ROUNDS[chips.picked("count")], chips.picked("kids") == 1, new HashSet<>(GamePrefs.recent(this, id())), rnd);
         game = new GuessGame(n, picks, rnd); score = new GameScore(n);
         bidMs = GuessGame.BID_SECONDS[1] * 1000L; answerMs = GuessGame.ANSWER_SECONDS[chips.picked("time")] * 1000L;
@@ -71,7 +68,7 @@ public class GuessActivity extends GameActivity {
         String[] f = new String[game.topBid]; for (int i = 0; i < f.length; i++) f[i] = num(i + 1);
         for (int i = 0; i < game.players; i++) {
             if (i == game.winner) phones.room.card(i, GamePhoneRoom.TEXT, "", S.t("اكتب %s من: %s", num(game.topBid), game.topic().text(en)), "", f, null, -1);
-            else phones.room.hold(i, S.t("%s يكتب الآن", names[game.winner]));
+            else phones.room.hold(i, S.t("الكتابة الآن عند %s", names[game.winner]));
         }
         redraw();
     }
@@ -129,7 +126,7 @@ public class GuessActivity extends GameActivity {
                 hints(S.t("اختيار"), S.t("أغلق المزايدة"), S.t("رجوع"), S.t("إيقاف"));
                 break;
             case ANSWER:
-                question(game.topic().text(en), S.t("%s يسمّي %s", names[game.winner], num(game.topBid)), 480);
+                question(game.topic().text(en), S.t("على %s تسمية %s", names[game.winner], num(game.topBid)), 480);
                 timer = new TickTimer((int) (answerMs / 1000), 428); timer.set((int) ((answerMs - (System.currentTimeMillis() - phaseAt) + 999) / 1000));
                 root.addView(centered(S.t("أعلى مزايدة، يكتب أسماءه في جواله"), 60, L.ink, true), at(1728, 90, 96, 540));
                 hints(S.t("اختيار"), "", S.t("رجوع"), S.t("إيقاف"));
@@ -137,7 +134,7 @@ public class GuessActivity extends GameActivity {
             case REVEAL: {
                 if (game.winner < 0) { question(game.topic().text(en), S.t("ما أحد قدّم رقمًا"), 330); }
                 else {
-                    question(game.topic().text(en), S.t("%s سمّى %s من %s", names[game.winner], num(game.counted), num(game.topBid)), 330);
+                    question(game.topic().text(en), S.t("جواب %s: %s من %s", names[game.winner], num(game.counted), num(game.topBid)), 330);
                     root.addView(centered(game.succeeded() ? S.t("نجح: +%s", num(game.topBid)) : S.t("ما نجح: كل البقية +%s", num(GuessGame.FAIL_POINTS)), 64, L.ink, true), at(1728, 90, 96, 420));
                     StringBuilder b = new StringBuilder();
                     for (int i = 0; i < typed.length && i < game.topBid; i++) b.append(b.length() > 0 ? (en ? ",  " : "،  ") : "").append(typed[i].isEmpty() ? "-" : typed[i]).append(game.valid(i) ? " ✓" : " ✗");

@@ -72,11 +72,8 @@ public class MissingWordActivity extends GameActivity {
         begin(TEAMS[chips.picked("teams")], null);
     }
     private void startWithPhones() {
-        int n = phones.room.count();
-        if (n < 1) return;
-        if (n > TEAMS[TEAMS.length - 1]) { toast(S.t("اللعبة تتسع لأربعة فرق")); return; }
-        phones.room.start(); phoneLobby = false;
-        begin(n, phones.room.names().toArray(new String[0]));
+        String[] in = takeSeats(1, TEAMS[TEAMS.length - 1], S.t("اللعبة تتسع لأربعة فرق")); if (in == null) return;
+        begin(in.length, in);
     }
     private void begin(int teams, String[] phoneNames) {
         boolean kids = chips.picked("kids") == 1;
@@ -178,7 +175,7 @@ public class MissingWordActivity extends GameActivity {
             TextView hint = button(game.hinted ? S.t("أول حرف ظاهر") : S.t("تلميح بنصف النقاط"), sel == 1);
             if (game.hinted) hint.setAlpha(.5f);
             root.addView(hint, at(560, 104, 96 + 560 + 24, 572));
-            String line = onPhones() ? (timeUp ? S.t("انتهى الوقت") : S.t("%s يكتب الكلمة في جواله", team)) : timeUp ? S.t("انتهى الوقت") : game.score.n == 1 ? S.t("قولوا الكلمة بصوت عالٍ") : S.t("دور %s: قولوا الكلمة بصوت عالٍ", team);
+            String line = onPhones() ? (timeUp ? S.t("انتهى الوقت") : S.t("الكلمة تنكتب في جوال %s", team)) : timeUp ? S.t("انتهى الوقت") : game.score.n == 1 ? S.t("قولوا الكلمة بصوت عالٍ") : S.t("دور %s: قولوا الكلمة بصوت عالٍ", team);
             root.addView(text(line, 56, timeUp ? L.pink : L.ink, true), at(1728, 80, 96, 712));
             hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), sel == 0 ? S.t("اكشف الكلمة") : S.t("تلميح"), S.t("رجوع"), S.t("إيقاف مؤقت"));
         } else {
@@ -186,9 +183,9 @@ public class MissingWordActivity extends GameActivity {
                 ? new String[]{S.t("صح"), S.t("خطف %s", names[game.stealer()]), S.t("خطأ")}
                 : new String[]{S.t("صح"), S.t("خطأ")};
             buttons(labels, sel, game.canSteal() ? 480 : 560, 572);
-            String line = game.score.n == 1 ? S.t("هل قلتم الكلمة؟ صح بـ %s نقاط", num(game.worth())) : S.t("هل قالها %s؟ صح بـ %s نقاط", team, num(game.worth()));
+            String line = game.score.n == 1 ? S.t("هل قلتم الكلمة؟ صح بـ %s نقاط", num(game.worth())) : S.t("جواب %s صحيح؟ صح بـ %s نقاط", team, num(game.worth()));
             root.addView(text(line, 56, L.ink, true), at(1728, 80, 96, 712));
-            if (typed != null) root.addView(text(S.t("كتب %s: %s", team, typed), 44, L.ink(0xCC), false), at(1728, 56, 96, 792));
+            if (typed != null) root.addView(text(S.t("جواب %s: %s", team, typed), 44, L.ink(0xCC), false), at(1728, 56, 96, 792));
             hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("إيقاف مؤقت"));
         }
         sidesBar(game.score, names, game.turn, 836);

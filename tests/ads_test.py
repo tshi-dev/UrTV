@@ -24,7 +24,7 @@ def body(s, head):
         n += (s[k] == "{") - (s[k] == "}")
         if n == 0: return s[i:k + 1]
 
-OURS = [A / f"{n}.java" for n in ("AdKit", "AdGate", "TakkaLogo", "TakkaBanner", "TakkaStrip", "TakkaActivity", "ZadhmLine")] + [H / f"{n}.java" for n in ("AdKit", "AdRule", "Ads", "ZadhmBanner", "ZadhmActivity")]
+OURS = [A / f"{n}.java" for n in ("AdKit", "AdGate", "TakkaLogo", "TakkaStrip", "TakkaActivity", "ZadhmLine")] + [H / f"{n}.java" for n in ("AdKit", "AdRule", "Ads", "ZadhmBanner", "ZadhmActivity")]
 src = {p.parent.name + "/" + p.stem: code(p) for p in OURS}
 
 # ---- who may see them
@@ -62,9 +62,9 @@ check("Zadhm's switch", len(re.findall(r"static final boolean ZADHM = (?:true|fa
 check("a page whose ad is off closes itself", "if (!a.takka) { finish(); return; }" in src["screensaver/TakkaActivity"] and "final boolean may = Ads.zadhm(app);" in src["home/ZadhmActivity"] and "if (!may) { finish(); return; }" in src["home/ZadhmActivity"])
 
 # ---- «إعلان», the words, the languages
-for n, pic in (("screensaver/TakkaBanner", "ad_takka_tag"), ("screensaver/ZadhmLine", "ad_zadhm_tag"), ("home/ZadhmBanner", "ad_zadhm_tag"), ("home/ZadhmActivity", "ad_zadhm_tag")):
+for n, pic in (("screensaver/ZadhmLine", "ad_zadhm_tag"), ("home/ZadhmBanner", "ad_zadhm_tag"), ("home/ZadhmActivity", "ad_zadhm_tag")):
     check(f"«إعلان» is on it: {n}", "R.drawable." + pic in src[n] and 'S.t("إعلان: ' in src[n])
-check("«إعلان» is on it: screensaver/TakkaActivity", "TakkaBanner.tag(page" in src["screensaver/TakkaActivity"] and 'S.t("إعلان: ' in src["screensaver/TakkaActivity"])
+check("«إعلان» is on it: screensaver/TakkaActivity", "tag(page" in src["screensaver/TakkaActivity"] and 'S.t("إعلان: ' in src["screensaver/TakkaActivity"])
 tags = [p for m in (AM, HM) for p in (m / "res/drawable").glob("ad_*_tag.xml")]
 check("the label's picture is the word «إعلان»", len(tags) == 3 and all("«إعلان»" in read(p).split("\n")[0] for p in tags), tags)
 en = {m: dict(l.split("\t", 1) for l in read(ROOT / f"i18n/en/{m}.tsv").split("\n") if "\t" in l) for m in ("saver", "home")}
@@ -81,11 +81,12 @@ check("AdKit is one file in both apps", read(A / "AdKit.java").replace("package 
 for n, s in src.items(): check(f"no view names a next focus: {n}", not re.search(r"setNextFocus|nextFocus", s))
 kit = src["screensaver/AdKit"]
 games = code(A / "QuizGamesActivity.java"); sett = code(A / "SettingsActivity.java"); til = code(H / "tilawah/MainActivity.java")
-check("the games list starts on a game", "sel = GameRegistry.firstFocus(shown(), GamePrefs.last(this));" in games and "head = AD" not in body(games, "protected void onResume"))
-key = body(games, "public boolean dispatchKeyEvent")
-check("games: up reaches the banner, down leaves it, a held OK opens nothing twice",
-      "if (dy < 0 && sel < COLS) { head = adMay && adHere() ? AD : 1;" in key and "if (dy != 0) { head = dy > 0 ? 0 : 1;" in key and "if (e.getRepeatCount() == 0) startActivity(new Intent(this, TakkaActivity.class))" in key)
-check("games: never pushed in under the hand", "if (a.takka && !was && keyed) return;" in games)
+ask = body(games, "private void adAsk()")
+check("the games page starts on a game", "sel = GameRegistry.firstFocus(shown(), GamePrefs.last(this));" in games and "head =" not in body(games, "protected void onResume") + ask)
+check("games: Takka's small banner is asked for at every return, comes only with a yes while the page is in front, and goes with a no",
+      "adAsk();" in body(games, "protected void onResume") and "if (!a.takka) { if (ad != null) { ad = null; banner(null, null); } return; }" in ask and "if (!front || ad != null) return;" in ask and "front = false;" in body(games, "protected void onPause"))
+check("games: the last of the title's buttons, so it moves nothing under the hand; down leaves it, a held OK opens nothing twice",
+      games.count("BANNER}") == 2 and "if (dy > 0) { head = TILES; draw(); }" in body(games, "public boolean dispatchKeyEvent") and "else if (ok && e.getRepeatCount() == 0) press();" in games and "ad.focus(head == BANNER, L.ink)" in games)
 check("settings: never pushed in under the hand", "if (!front || adLine != null || (!adRoomOn && keyed)) return;" in sett)
 check("settings: down goes back, the other arrows stay", "KEYCODE_DPAD_DOWN) { if (e.getAction() == android.view.KeyEvent.ACTION_DOWN) adDown(); return true; }" in sett)
 check("settings: a list built again neither gives the line the focus nor takes it", "adLine.setFocusable(false)" in body(sett, "private void render()") and "if (adHas()) { pendingFocus = null; return; }" in sett)
@@ -131,12 +132,10 @@ check("the confetti: a few small views, only moved, turned and faded", 0 < int((
 strip = src["screensaver/TakkaStrip"]
 check("the small banner of the new games page: its size, «إعلان», no movement", "W = 800, H = 128" in strip and 'words("إعلان"' in strip and "Move" not in strip)
 check("no confetti on a TV with little memory", "Prefs.ramTier(this) == Prefs.RAM_NORMAL ?" in src["screensaver/TakkaActivity"])
-ban = src["screensaver/TakkaBanner"]
-check("Takka's clock again every nine seconds, while in front", "EVERY_MS = 9000" in ban and "if (!on) { intro.stop(); again.stop(); return; }" in ban and "removeCallbacks(turn)" in ban and "front(false)" in body(ban, "protected void onDetachedFromWindow"))
-for n, s, stop in (("games", games, "ad.front(false)"), ("settings", sett, "adLine.stop()"), ("«تلاوة»", til, "ad.stop()"), ("Takka's page", src["screensaver/TakkaActivity"], "move.stop()"), ("Zadhm's page", src["home/ZadhmActivity"], "move.stop()")):
+for n, s, stop in (("settings", sett, "adLine.stop()"), ("«تلاوة»", til, "ad.stop()"), ("Takka's page", src["screensaver/TakkaActivity"], "move.stop()"), ("Zadhm's page", src["home/ZadhmActivity"], "move.stop()")):
     check(f"onPause stops it: {n}", stop in body(s, "void onPause()"))
 check("the Quran, the radio and the adhan are asked: home", all("Ads.QUIET" in src[n] for n in ("home/ZadhmBanner", "home/ZadhmActivity")) and "h.heard(MusicService.carryOurPlaying())" in ads)
-check("the Quran, the radio and the adhan are asked: screensaver", all("quiet(" in src[n] for n in ("screensaver/TakkaActivity", "screensaver/ZadhmLine")) and "AdGate.quiet(this)" in games)
+check("the Quran, the radio and the adhan are asked: screensaver", all("quiet(" in src[n] for n in ("screensaver/TakkaActivity", "screensaver/ZadhmLine")))
 
 # ---- nothing leaves the TV, no sound
 BAD = r"java\.net|HttpURL|openConnection|WebView|ACTION_VIEW|Uri\.parse\(\"http|MediaPlayer|SoundPool|AudioTrack|ToneGenerator|playSoundEffect|Socket|sendBroadcast|Log\."
