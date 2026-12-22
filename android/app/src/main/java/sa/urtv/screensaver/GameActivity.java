@@ -852,7 +852,7 @@ public abstract class GameActivity extends Activity {
             scene.piece(CUSHIONS[i % 4], 250, 230, mid - cush / 2, y + (rows == 1 ? 40 : 22), cush);
             if (i < here) {
                 boolean fresh = seated.add(names.get(i) + in[i]);
-                View m = scene.man(phones.room.person(in[i]), 'n', mid - man / 2, y, man, GameScene.BOB);
+                View m = scene.man(phones.room.look(in[i]), 'n', mid - man / 2, y, man, GameScene.BOB);
                 TextView p = plate(names.get(i), size, false, pw);
                 root.addView(p, scene.box(pw, ph, mid - pw / 2, plateY));
                 if (fresh) { scene.pop(m); scene.pop(p); }
@@ -954,7 +954,7 @@ public abstract class GameActivity extends Activity {
         phones.room.card(seat, GamePhoneRoom.SAY, title, words, note, opts, acts, -1, who < 0 ? "" : "{" + phonePerson(who, face) + "}");
     }
     /** "w", "f", "k" and "gr" of a card: whose picture, with which face, their colour for the simple look, and the page's ground */
-    protected final String phonePerson(int seat, char face) { return "\"w\":\"" + GamePeople.IDS[phones.room.person(seat)] + "\",\"f\":\"" + face + "\",\"k\":" + phones.room.color(seat) + ",\"gr\":\"" + phoneGround() + "\""; }
+    protected final String phonePerson(int seat, char face) { return "\"w\":\"" + GamePeople.id(phones.room.look(seat)) + "\",\"f\":\"" + face + "\",\"k\":" + phones.room.color(seat) + ",\"gr\":\"" + phoneGround() + "\""; }
     /** the colour of the phones' page in this game: night, felt or brick */
     protected String phoneGround() { return "night"; }
 

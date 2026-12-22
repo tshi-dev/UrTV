@@ -48,7 +48,12 @@ try {
   check('join: all 32 characters are offered; one that is taken says so and is off, and another one is chosen already', (await b.pg.$$('.pc')).length === 32 && await b.pg.$eval('.pc[data-v="reem"]', x => x.disabled) && (await b.pg.$eval('.pc[aria-checked="true"]', x => x.dataset.v)) !== 'reem' && (await b.pg.inputValue('#nm')) === 'Omar');
   const ids = await b.pg.evaluate(() => { const v = [...document.querySelectorAll('svg [id]')].map(e => e.id); const used = [...document.querySelectorAll('svg *')].flatMap(e => [...e.attributes].map(a => (a.value.match(/^url\(#(.+)\)$/) || [])[1]).filter(Boolean)); return { n: v.length, u: new Set(v).size, lost: used.filter(x => !v.includes(x)).length }; });
   check('join: every pattern and gradient id is there once on the page, and every one that is used exists', ids.n > 0 && ids.n === ids.u && ids.lost === 0, JSON.stringify(ids));
-  await b.pg.click('.pc[data-v="fahd"]'); await b.pg.click('#go'); await b.pg.waitForSelector('[data-s="lobby"]', { timeout: 5000 });
+  await b.pg.click('.pc[data-v="qattu"]'); const none = await b.pg.isVisible('#tones'); await b.pg.click('.pc[data-v="fahd"]');
+  const own = await b.pg.$eval('.big1', x => x.innerHTML); await b.pg.click('.tn[data-v="5"]'); const deep = await b.pg.$eval('.big1', x => x.innerHTML);
+  check('skin tone: seven to choose from (the first is the character\'s own) and none for the cat; a tap changes the big picture at once', !none && (await b.pg.$$('.tn')).length === 7 && own !== deep && deep.includes('data-p="fahd.5"') && (await b.pg.$$('.tn[aria-checked="true"]')).length === 1, deep.slice(0, 200));
+  if (process.env.SHOT) { await b.pg.waitForTimeout(300); await b.pg.screenshot({ path: process.env.SHOT }); }
+  await b.pg.click('#go'); await b.pg.waitForSelector('[data-s="lobby"]', { timeout: 5000 }); await b.pg.waitForSelector('.big1 .man');
+  check('skin tone: it is in the lobby after joining, and the phone keeps it for the next game', (await b.pg.getAttribute('.big1 .man', 'data-p')) === 'fahd.5' && JSON.parse(await b.pg.evaluate(() => localStorage.getItem('urtv.quiz.me'))).s === 5);
   check('join: two phones reach the lobby and are two seats, each with its character', (await ask('count')) === 'COUNT 2' && (await ask('person 0')).startsWith('PERSON reem') && (await ask('person 1')).startsWith('PERSON fahd'));
   await a.pg.waitForFunction(() => document.querySelector('.app').textContent.includes('٢'), null, { timeout: 5000 });
   check('lobby: the phone says it is in, with the number of players', true);

@@ -186,7 +186,7 @@ public class DominoActivity extends GameActivity {
         }
         tb = new DominoTable(levels, DominoGame.TARGETS[chips.picked("target")], new Random(), new Random());
         score = new GameScore(n);
-        who = new int[n]; for (int i = 0; i < n; i++) who[i] = phoneNames != null ? phones.room.person(i) : i < people ? GamePeople.seat(i) : GamePeople.bot(i - people);
+        who = new int[n]; for (int i = 0; i < n; i++) who[i] = phoneNames != null ? phones.room.look(i) : i < people ? GamePeople.seat(i) : GamePeople.bot(i - people);
         freshHands(); goneShown = false;
         screen = Screen.PLAY;
         redraw();

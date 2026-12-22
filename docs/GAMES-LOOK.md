@@ -4,9 +4,10 @@ The owner approved one drawing for the games page, the room, «دومينو» an
 
 ## Where the drawings come from
 - `games/art/people.js` is the ONE source of the characters: id, Arabic and English name, colour, five faces (calm `n`, won `h`, thinking `t`, lost `s`, a wink `w`). `things.js` and `scenes.js` hold the places, the cards and the signs.
-- `node games/art/make_art.mjs` writes `assets/art/people.json` and `assets/art/scenes.json`: plain drawing steps (a path, a colour, a line's width). `--check` fails when they are not what the source gives. About 90 KB in the APK, no picture files.
+- `node games/art/make_art.mjs` writes `assets/art/people.json` and `assets/art/scenes.json`: plain drawing steps (a path, a colour, a line's width). `--check` fails when they are not what the source gives. About 95 KB in the APK, no picture files.
 - The TV draws them with Canvas (`GameArt`) into bitmaps at the size they are shown and keeps a few; the phone page draws the same steps as SVG, with an id of its own for every pattern and gradient. The TV puts `people.json` into the page it serves (`GamePeople.page`), so the phone asks for nothing else.
 - **Adding a character**: in `people.js` before the falcon (the three animals and the computer stay last), its id at the same place in `GamePeople.IDS`, then run `make_art.mjs`. An id is never renamed: phones remember theirs.
+- **Skin tone**: a phone chooses one of six tones or keeps the character's own. `make_art.mjs` draws each person in every tone and writes which colours change (`k`, one row per tone); a skin colour that is also a colour of the clothes stops it. On the wire it is `saad.3`; on the TV `GamePeople.look` holds both in one number. Two players cannot be the same character in two tones.
 - A player with no character (an older phone page, an unknown id) gets the first free one. With the remote, people get theirs by their place, the computer players get the computer and the animals.
 
 ## One layer for everything that is only decoration

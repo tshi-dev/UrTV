@@ -26,6 +26,11 @@ check("the drawings are the ones games/art writes from its one source (make_art.
 check("every character has an Arabic and an English name of its own, its colour, an outline and the five faces, and every face's parts exist",
       all(re.search("[ء-ي]", p["n"]) and re.fullmatch(r"[A-Za-z ]+", p["en"]) and re.fullmatch(r"#[0-9A-Fa-f]{6}", p["b"]) and p["sil"] and set(p["e"]) == set("nhtsw") and all(e and max(e) < len(p["o"]) for e in p["e"].values()) for p in data["people"])
       and len({p["n"] for p in data["people"]}) == 32 and len({p["en"] for p in data["people"]}) == 32)
+java = re.search(r"TONES = (\d+)", people)
+check("the skin tones: six for the TV and the phone, every person has its skin's colours in each of them (none is also a colour of the clothes: make_art.mjs stops there), the animals and the computer have none",
+      java and int(java.group(1)) == len(data["tones"]) == 6 and all(("k" in p) == (p["id"] not in ("saqr", "jamal", "qattu", "computer")) for p in data["people"])
+      and all(len(p["k"]) == 7 and len({len(r) for r in p["k"]}) == 1 and len(p["k"][0]) >= 5 and len({json.dumps(r) for r in p["k"][1:]}) == 6 for p in data["people"] if "k" in p))
+check("the TV draws the tone a phone chose everywhere it draws that player (look, not person)", all("phones.room.person(" not in src(f + ".java") for f in ("GameActivity", "DominoActivity", "OddOneActivity")))
 check("the five faces of a character are five different drawings", all(len({json.dumps(e) for e in p["e"].values()}) == 5 for p in data["people"]))
 raw = (ROOT / "assets/art/people.json").read_text(encoding="utf-8")
 check("the drawings can stand inside the phone page: no «<» in them, no address, nothing outside the colours and paths", "<" not in raw and "http" not in raw and "url(" not in raw)

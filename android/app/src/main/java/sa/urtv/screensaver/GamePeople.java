@@ -18,8 +18,18 @@ final class GamePeople {
     /** where the phone page takes the drawings */
     static final String MARK = "\"@people@\"", ROOM = "\"@room@\"";
 
+    /** the skin tones a phone can choose besides the character's own (0); the colours are in people.json */
+    static final int TONES = 6;
+    /** a character with its tone in one number, as the screens hand it to GameArt; on the wire it is «saad.3», and «saad» in its own colour */
+    static int look(int who, int tone) { return who < 0 ? who : who + tone * 100; }
+    static int who(int look) { return look < 0 ? look : look % 100; }
+    static int tone(int look) { return look < 0 ? 0 : look / 100; }
+    static String id(int look) { return IDS[who(look)] + (tone(look) > 0 ? "." + tone(look) : ""); }
+    /** the tone in a phone's word, 0 for none or for anything that is not one of ours */
+    static int tone(String id) { int n = id == null ? -1 : id.length() - 2; if (n < 1 || id.charAt(n) != '.') return 0; int t = id.charAt(n + 1) - '0'; return t >= 1 && t <= TONES ? t : 0; }
+
     /** the place of an id, -1 for anything else (an older phone, no choice, another word) */
-    static int index(String id) { if (id != null) for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return i; return -1; }
+    static int index(String id) { if (tone(id) > 0) id = id.substring(0, id.length() - 2); if (id != null) for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return i; return -1; }
 
     /** the first character nobody in `used` has (the computer last of all); with more people than characters, one is used again */
     static int free(int[] used) {

@@ -27,7 +27,7 @@ final class GamePhoneRoom implements PhoneRoom {
 
     private static final class Seat {
         final QuizRoom.Player who; long lastSeen; boolean left;
-        int cardId; String kind = WAIT, title = "", text = "", note = ""; String[] opts = new String[0]; int[] acts = new int[0]; int self = -1; String more = ""; int person;
+        int cardId; String kind = WAIT, title = "", text = "", note = ""; String[] opts = new String[0]; int[] acts = new int[0]; int self = -1; String more = ""; int person, tone;
         long firstAt; final ArrayDeque<Integer> inbox = new ArrayDeque<>(); final ArrayDeque<String> posted = new ArrayDeque<>(); final ArrayDeque<Long> sent = new ArrayDeque<>(); final ArrayDeque<Long> drawSent = new ArrayDeque<>(); final java.util.List<int[]> strokes = new java.util.ArrayList<>(); int drawPoints, drawRev;
         Seat(QuizRoom.Player who) { this.who = who; }
     }
@@ -63,7 +63,7 @@ final class GamePhoneRoom implements PhoneRoom {
         wrongCodes = 0;
         Seat known = byToken(token);
         if (known != null && known.left && phase == Phase.LOBBY && active() >= limit) return new QuizRoom.Result(false, "full", null);   // it left, and someone else took the last place meanwhile
-        if (known != null) { known.left = false; known.lastSeen = now; version++; if (sitsElse(known)) known.person = GamePeople.free(people()); return new QuizRoom.Result(true, null, known.who); }   // the same phone coming back keeps its seat
+        if (known != null) { known.left = false; known.lastSeen = now; version++; if (sitsElse(known)) known.person = GamePeople.free(people()); if (GamePeople.index(person) == known.person) known.tone = GamePeople.tone(person); return new QuizRoom.Result(true, null, known.who); }   // the same phone coming back keeps its seat
         if (phase != Phase.LOBBY) return new QuizRoom.Result(false, "closed", null);   // a game in play takes no one new
         String n = QuizRoom.cleanName(name);
         if (n.isEmpty()) return new QuizRoom.Result(false, "name", null);
@@ -71,7 +71,7 @@ final class GamePhoneRoom implements PhoneRoom {
         int who = GamePeople.index(person);
         if (who >= 0 && sits(who)) return new QuizRoom.Result(false, "taken", null);   // two people on the same character: the second one chooses again
         QuizRoom.Player p = new QuizRoom.Player(newToken(), unique(n), colour(color, who >= 0), seats.size());
-        Seat s = new Seat(p); s.lastSeen = now; s.person = who >= 0 ? who : GamePeople.free(people()); seats.add(s); version++;
+        Seat s = new Seat(p); s.lastSeen = now; s.person = who >= 0 ? who : GamePeople.free(people()); s.tone = GamePeople.tone(person); seats.add(s); version++;
         return new QuizRoom.Result(true, null, p);
     }
 
@@ -81,7 +81,7 @@ final class GamePhoneRoom implements PhoneRoom {
         if (s == null) return gone.contains(token) ? "{\"ok\":false,\"e\":\"gone\"}" : "{\"ok\":false,\"e\":\"token\"}";
         s.lastSeen = clock.getAsLong();
         StringBuilder b = new StringBuilder("{\"ok\":true,\"v\":").append(version).append(",\"ph\":\"").append(phase == Phase.LOBBY ? "lobby" : "play")
-            .append("\",\"me\":{\"n\":").append(QuizRoom.esc(s.who.name)).append(",\"k\":").append(s.who.color).append(",\"p\":").append(QuizRoom.esc(GamePeople.IDS[s.person])).append("},\"pl\":").append(active());
+            .append("\",\"me\":{\"n\":").append(QuizRoom.esc(s.who.name)).append(",\"k\":").append(s.who.color).append(",\"p\":").append(QuizRoom.esc(GamePeople.id(GamePeople.look(s.person, s.tone)))).append("},\"pl\":").append(active());
         if (simple) b.append(",\"sm\":1");
         b.append(",\"card\":{\"id\":").append(s.cardId).append(",\"kind\":").append(QuizRoom.esc(s.kind)).append(",\"title\":").append(QuizRoom.esc(s.title))
             .append(",\"text\":").append(QuizRoom.esc(s.text)).append(",\"note\":").append(QuizRoom.esc(s.note)).append(",\"self\":").append(s.self).append(",\"opts\":[");
@@ -184,6 +184,8 @@ final class GamePhoneRoom implements PhoneRoom {
     synchronized String name(int seat) { return seats.get(seat).who.name; }
     /** the character of a seat (GamePeople.IDS), and of every seat that is still here */
     synchronized int person(int seat) { return seats.get(seat).person; }
+    /** the same with the skin tone its phone chose (GamePeople.look): what the pictures are drawn from */
+    synchronized int look(int seat) { Seat s = seats.get(seat); return GamePeople.look(s.person, s.tone); }
     /** the colour a phone asked for; one that chose a character never chose a colour, so it gets a free one (the simple look tells the players apart by it) */
     private int colour(int c, boolean any) {
         if (c < 0 || c >= QuizRoom.COLORS) c = seats.size() % QuizRoom.COLORS;

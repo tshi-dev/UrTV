@@ -84,7 +84,7 @@ public class OddOneActivity extends GameActivity {
         names = new String[game.players];
         String[] own = phoneNames != null ? phoneNames : playerNames(names.length);   // the phones' own names, else what the people wrote, else «لاعب 1»
         System.arraycopy(own, 0, names, 0, names.length);
-        who = new int[names.length]; for (int i = 0; i < who.length; i++) who[i] = phoneNames != null ? phones.room.person(i) : GamePeople.seat(i);
+        who = new int[names.length]; for (int i = 0; i < who.length; i++) who[i] = phoneNames != null ? phones.room.look(i) : GamePeople.seat(i);
         deal();
     }
     /** the remote goes round: each player's own hand-over; under it waits the talk */
@@ -192,7 +192,7 @@ public class OddOneActivity extends GameActivity {
     /** with phones: the vote cards go out, one name each (not your own), «ما أدري» last */
     private void voteOnPhones() {
         StringBuilder w = new StringBuilder(), k = new StringBuilder();   // the picture and the colour of every name on the card
-        for (int i = 0; i < game.players; i++) { w.append(i > 0 ? "," : "").append(GamePhoneRoom.esc(GamePeople.IDS[phones.room.person(i)])); k.append(i > 0 ? "," : "").append(phones.room.color(i)); }
+        for (int i = 0; i < game.players; i++) { w.append(i > 0 ? "," : "").append(GamePhoneRoom.esc(GamePeople.id(phones.room.look(i)))); k.append(i > 0 ? "," : "").append(phones.room.color(i)); }
         for (int i = 0; i < game.players; i++) phones.room.card(i, GamePhoneRoom.VOTE, "", S.t("مين اللي مو معنا؟"), "", names, null, i, "{\"who\":[" + w + "],\"ks\":[" + k + "]}");
         voted = 0;
     }

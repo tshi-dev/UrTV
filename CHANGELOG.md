@@ -4,7 +4,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 
 ## 4.4
 
-- **«الألعاب» شكلها جديد كامل:** مشهد كبير للعبة اللي أنت عليها وتحته صف الألعاب، و٣٢ شخصية تختار منها (منهم المهندس والفنان والصياد والمعلمة ورائدة الفضاء). اللي يدخل من جواله يجلس في الخيمة على طول. (A new look for the games: a big scene for each game, 32 characters, and a tent where each player sits down as they join.)
+- **«الألعاب» شكلها جديد كامل:** مشهد كبير للعبة اللي أنت عليها وتحته صف الألعاب، و٣٢ شخصية تختار منها (منهم المهندس والفنان والصياد والمعلمة ورائدة الفضاء) وتغيّر لون بشرتها من جوالك. اللي يدخل من جواله يجلس في الخيمة على طول. (A new look for the games: a big scene for each game, 32 characters whose skin tone you can change on your phone, and a tent where each player sits down as they join.)
 - **«دومينو» كاملة على الجوال:** أحجارك قدامك طول الجولة، واللي يركب يضوّي، والحجر اللي يركب على الطرفين يسألك أي طرف. التلفزيون للطاولة، وأحجارك ما يشوفها غيرك. الأحجار على الطاولة تبدأ كبيرة وتصغر بهدوء كل ما طالت السلسلة. (The whole domino hand is on your phone; the TV shows the table and never your tiles. The tiles start large and shrink smoothly as the chain grows.)
 - **«واحد مو معنا» كاملة على الجوال:** كلمتك تطلع لما تضغط عليها بإصبعك وتختفي لما ترفعه، ومعها أسئلة جاهزة، والتصويت بالوجوه. (The word shows only under your finger, with ready questions and a vote by faces.)
 - **«الشكل البسيط» للألعاب:** زر فوق جنب العنوان يشيل الرسومات والشخصيات ويخلي الكلام أكبر، والجوالات تتبعه. الأصل الشكل الكامل. (A switch beside the title leaves out the drawings and the characters; the phones follow it.)

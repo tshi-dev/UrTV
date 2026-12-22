@@ -31,7 +31,7 @@ final class GameArt {
 
     /** one step: a path with its fill and its line, or a word */
     private static final class Step { Path path; Object fill, line; float w; boolean cap, join; float[] dash; String text; float x, y, size, turn; }
-    private static final class Person { int back; List<Step> edge = new ArrayList<>(); Map<Character, List<Step>> faces = new HashMap<>(); }
+    private static final class Person { int back; List<int[]> tones = new ArrayList<>(); List<Step> edge = new ArrayList<>(); Map<Character, List<Step>> faces = new HashMap<>(); }
     private static final class Weave { float size, turn; List<Step> steps; }
     /** a game's card and big scene */
     static final class Game { int colour, top, low; List<Step> card, front, sign, big; List<Object[]> people = new ArrayList<>(), faces = new ArrayList<>(); }
@@ -50,23 +50,34 @@ final class GameArt {
 
     // ---------------------------------------------------------------- the bitmaps
 
-    /** the character `who` with a face, `w` pixels for the 200 units of the drawing; null when the drawings cannot be read */
+    /** the character `who` (GamePeople.look: with its skin tone) with a face, `w` pixels for the 200 units of the drawing; null when the drawings cannot be read */
     synchronized Bitmap person(int who, char look, int w) {
         if (closed || w < 8) return null;
         String key = "p" + who + look + w; Bitmap b = kept.get(key);
         if (b != null) return b;
-        Data d = data();
+        Data d = data(); int tone = GamePeople.tone(who); who = GamePeople.who(who);
         if (d == null || who < 0 || who >= d.people.size()) return null;
         Person p = d.people.get(who); List<Step> steps = p.faces.get(look);
         if (steps == null) steps = p.faces.get('n');
+        if (tone > 0 && tone < p.tones.size()) steps = tinted(steps, p.tones.get(0), p.tones.get(tone));
         float k = w / 200f;
         b = blank(Math.round(BOX_W * k), Math.round(BOX_H * k), true); if (b == null) return null;
         Canvas c = new Canvas(b); c.scale(k, k); c.translate(-BOX_X, 0);
         draw(c, p.edge, k); draw(c, steps, k);
         return keep(key, b);
     }
+    /** the same steps with the skin's colours in another tone; the paths are shared */
+    private static List<Step> tinted(List<Step> steps, int[] own, int[] tone) {
+        List<Step> r = new ArrayList<>(steps.size());
+        for (Step s : steps) {
+            Object f = tint(s.fill, own, tone), l = tint(s.line, own, tone); if (f == s.fill && l == s.line) { r.add(s); continue; }
+            Step t = new Step(); t.path = s.path; t.fill = f; t.line = l; t.w = s.w; t.cap = s.cap; t.join = s.join; t.dash = s.dash; t.text = s.text; t.x = s.x; t.y = s.y; t.size = s.size; t.turn = s.turn; r.add(t);
+        }
+        return r;
+    }
+    private static Object tint(Object c, int[] own, int[] tone) { if (c instanceof Integer) for (int i = 0; i < own.length; i++) if (own[i] == (Integer) c) return tone[i]; return c; }
     /** the colour behind a character */
-    synchronized int back(int who) { Data d = data(); return d == null || who < 0 || who >= d.people.size() ? 0xFF55585E : d.people.get(who).back; }
+    synchronized int back(int who) { Data d = data(); who = GamePeople.who(who); return d == null || who < 0 || who >= d.people.size() ? 0xFF55585E : d.people.get(who).back; }
 
     /** a whole place, its layers one over the other; `flip`: seen from the other side (English); not kept: the screen holds it */
     synchronized Bitmap place(int w, int h, boolean flip, boolean solid, String... names) {
@@ -230,6 +241,7 @@ final class GameArt {
         for (Object x : (List<?>) all.get("people")) {
             Map<?, ?> v = (Map<?, ?>) x; Person p = new Person(); p.back = parse((String) v.get("b"));
             for (Object y : (List<?>) v.get("sil")) { Step s = new Step(); s.path = path((String) ((List<?>) y).get(0)); s.w = num(((List<?>) y).get(1)); s.fill = s.line = 0xFFFFFDF7; s.cap = s.join = true; p.edge.add(s); }
+            if (v.get("k") instanceof List) for (Object row : (List<?>) v.get("k")) { List<?> l = (List<?>) row; int[] c = new int[l.size()]; for (int i = 0; i < c.length; i++) c[i] = parse((String) l.get(i)); p.tones.add(c); }
             List<Step> own = steps(v.get("o"));
             for (Map.Entry<?, ?> f : ((Map<?, ?>) v.get("e")).entrySet()) { List<Step> l = new ArrayList<>(); for (Object n : (List<?>) f.getValue()) l.add(own.get(((Number) n).intValue())); p.faces.put(((String) f.getKey()).charAt(0), l); }
             d.people.add(p);
