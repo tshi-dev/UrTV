@@ -1,0 +1,231 @@
+package sa.urtv.home;
+
+import android.view.*;
+import android.widget.ScrollView;
+import java.lang.reflect.*;
+import java.util.*;
+
+/** Android 8.0's own View, ViewGroup, ScrollView and FocusFinder (Robolectric's android-all, not a copy) on a plain JVM: the views are made without
+ *  their constructors, with only the fields the focus chain reads. args[0]: "8.0", "later" (the framework of Android 9, which sees a circle) or "off". */
+public final class FocusLoopRun {
+    static final int UP = View.FOCUS_UP, DOWN = View.FOCUS_DOWN, LEFT = View.FOCUS_LEFT, RIGHT = View.FOCUS_RIGHT;
+    static int failed;
+    static Object unsafe;
+    static Method allocate, chain, step;
+    static final List<Runnable> posted = new ArrayList<>();
+    static Object attach;
+
+    static void check(String name, boolean ok) { System.out.println((ok ? "PASS " : "FAIL ") + name); if (!ok) failed++; }
+
+    @SuppressWarnings("unchecked") static <T> T alloc(Class<T> c) throws Exception { return (T) allocate.invoke(unsafe, c); }
+
+    static void set(Object o, Class<?> c, String f, Object v) throws Exception { Field x = c.getDeclaredField(f); x.setAccessible(true); x.set(o, v); }
+
+    /** the window's handler: what is posted waits until the key is done */
+    static class Later extends android.os.Handler {
+        Later() { super(null, false); }
+        @Override public boolean sendMessageAtTime(android.os.Message m, long t) { posted.add(m.getCallback()); return true; }
+    }
+
+    static <T extends View> T view(Class<T> c, int id, boolean shown, boolean focusable) throws Exception {
+        T v = alloc(c);
+        set(v, View.class, "mID", id);
+        set(v, View.class, "mViewFlags", (shown ? 0 : View.GONE) | (focusable ? 1 : 0));
+        for (String s : new String[] {"Left", "Right", "Up", "Down", "Forward"}) set(v, View.class, "mNextFocus" + s + "Id", View.NO_ID);
+        set(v, View.class, "mAttachInfo", attach);
+        if (v instanceof ViewGroup) set(v, ViewGroup.class, "mChildren", new View[64]);
+        if (v instanceof ScrollView) set(v, ScrollView.class, "mTempRect", new android.graphics.Rect());
+        return v;
+    }
+    static View pill(int id, boolean open) throws Exception { return view(View.class, id, true, open); }
+
+    static void add(ViewGroup g, View... vs) throws Exception {
+        Field cf = ViewGroup.class.getDeclaredField("mChildren"), nf = ViewGroup.class.getDeclaredField("mChildrenCount");
+        cf.setAccessible(true); nf.setAccessible(true);
+        for (View v : vs) { int n = nf.getInt(g); ((View[]) cf.get(g))[n] = v; nf.setInt(g, n + 1); set(v, View.class, "mParent", g); }
+    }
+
+    static void focus(ViewGroup root, View v) throws Exception {
+        Field pf = View.class.getDeclaredField("mPrivateFlags"); pf.setAccessible(true);
+        pf.setInt(v, pf.getInt(v) | 2);   // PFLAG_FOCUSED
+        for (View at = v; at != root; ) { ViewGroup p = (ViewGroup) at.getParent(); set(p, ViewGroup.class, "mFocused", at); at = p; }
+    }
+
+    static final Object HANGS = new Object() { @Override public String toString() { return "HANGS"; } };
+    interface Call { Object run() throws Exception; }
+    static Object timed(Call c) throws Exception {
+        final Object[] r = {HANGS};
+        Thread t = new Thread(() -> { try { r[0] = c.run(); } catch (Throwable e) { r[0] = e instanceof InvocationTargetException ? e.getCause() : e; } });
+        t.setDaemon(true); t.start(); t.join(1500);
+        return r[0];
+    }
+    /** the framework's own chain */
+    static Object framework(ViewGroup root, View f, int dir) throws Exception { return timed(() -> chain.invoke(FocusFinder.getInstance(), root, f, dir)); }
+
+    static KeyEvent down(int code) { return new KeyEvent(KeyEvent.ACTION_DOWN, code); }
+    static void done() { for (Runnable r : new ArrayList<>(posted)) r.run(); posted.clear(); }
+
+    public static void main(String[] a) throws Exception {
+        boolean old = !a[0].equals("later");
+        Class<?> u = Class.forName("sun.misc.Unsafe");
+        Field f = u.getDeclaredField("theUnsafe"); f.setAccessible(true); unsafe = f.get(null);
+        allocate = u.getMethod("allocateInstance", Class.class);
+        chain = FocusFinder.class.getDeclaredMethod("findNextUserSpecifiedFocus", ViewGroup.class, View.class, int.class); chain.setAccessible(true);
+        step = View.class.getDeclaredMethod("findUserSetNextFocus", View.class, int.class); step.setAccessible(true);
+        Class<?> ai = Class.forName("android.view.View$AttachInfo");
+        attach = alloc(ai);
+        set(attach, ai, "mHandler", alloc(Later.class));
+
+        if (a[0].equals("off")) {   // Android 8.1 (the property sdk=27): nothing is wrapped, nothing is asked
+            Window w = (Window) alloc(Class.forName("com.android.internal.policy.PhoneWindow"));
+            Asked d = alloc(Asked.class);
+            set(d, android.app.Dialog.class, "mWindow", w); w.setCallback(d); FocusGuard.dialog(d);
+            View x = pill(1, true);
+            check("on any other Android nothing is wrapped", !FocusGuard.ON && w.getCallback() == d && FocusGuard.box(x) == x);
+            System.out.println(failed == 0 ? "ALL PASS" : "FAILED"); System.exit(failed == 0 ? 0 : 1);
+        }
+
+        // 1 one closed view that points to itself
+        ViewGroup root = view(ViewGroupPlain.class, 1, true, false);
+        View card = pill(10, true), closed = pill(11, false);
+        add(root, card, closed); focus(root, card);
+        card.setNextFocusUpId(11); closed.setNextFocusUpId(11);
+        Object r = framework(root, card, UP);
+        if (!old) {
+            check("Android 9's own FocusFinder sees the circle and gives the chain up", r == null);
+            System.out.println(failed == 0 ? "ALL PASS" : "FAILED"); System.exit(failed == 0 ? 0 : 1);
+        }
+        check("Android 8.0's own FocusFinder never comes back from a closed view that points to itself (" + r + ")", r == HANGS);
+        check("FocusLoop sees that circle", FocusLoop.circles(root, card, UP));
+        FocusGuard.key(root, down(KeyEvent.KEYCODE_DPAD_UP));
+        check("after the guard the framework comes back, with no chain", framework(root, card, UP) == null);
+        check("the id is cut for this key only", card.getNextFocusUpId() == View.NO_ID && posted.size() == 1);
+        done();
+        check("and is back after it", card.getNextFocusUpId() == 11);
+        FocusGuard.key(root, new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_UP));
+        FocusGuard.key(root, down(KeyEvent.KEYCODE_DPAD_LEFT));
+        FocusGuard.key(root, down(KeyEvent.KEYCODE_BACK));
+        check("a release, another arrow or another key changes nothing", card.getNextFocusUpId() == 11 && posted.isEmpty());
+
+        // the button opens before the id is put back: the id set meanwhile wins
+        FocusGuard.key(root, down(KeyEvent.KEYCODE_DPAD_UP)); card.setNextFocusUpId(12); done();
+        check("a new id given during the key is kept", card.getNextFocusUpId() == 12);
+
+        // 2 two that point to each other, after three hidden ones
+        root = view(ViewGroupPlain.class, 1, true, false);
+        View[] v = new View[6];
+        for (int i = 0; i < 6; i++) { v[i] = i == 0 ? pill(20, true) : view(View.class, 20 + i, i % 2 == 0, i % 2 == 1); add(root, v[i]); }
+        for (int i = 0; i < 5; i++) v[i].setNextFocusDownId(21 + i);
+        v[5].setNextFocusDownId(24); focus(root, v[0]);
+        check("a circle of two after a tail: Android 8.0 hangs", framework(root, v[0], DOWN) == HANGS);
+        FocusGuard.key(root, down(KeyEvent.KEYCODE_DPAD_DOWN));
+        check("a circle of two after a tail: cut", framework(root, v[0], DOWN) == null); done();
+
+        // 3 forty hidden ones, then one that is there: untouched
+        root = view(ViewGroupPlain.class, 1, true, false);
+        View first = pill(100, true); add(root, first);
+        for (int i = 1; i <= 40; i++) { View x = pill(100 + i, i == 40); add(root, x); x.setNextFocusRightId(i == 40 ? 140 : 101 + i); }
+        first.setNextFocusRightId(101); focus(root, first);
+        FocusGuard.key(root, down(KeyEvent.KEYCODE_DPAD_RIGHT));
+        check("a long chain that ends well is left as it is", posted.isEmpty() && first.getNextFocusRightId() == 101 && framework(root, first, RIGHT) == root.findViewById(140));
+
+        // 4 the focused view that stays put by pointing to itself (every edge of our screens): untouched
+        first.setNextFocusLeftId(100);
+        FocusGuard.key(root, down(KeyEvent.KEYCODE_DPAD_LEFT));
+        check("a focused view that points to itself stays put", posted.isEmpty() && framework(root, first, LEFT) == first);
+        first.setNextFocusUpId(999);
+        check("an id that is nowhere ends the chain", !FocusLoop.circles(root, first, UP) && framework(root, first, UP) == null);
+
+        // 5 the home of 4.3.8: UP from the favourites was the first button, closed, whose UP is itself; and the home of now
+        for (boolean now : new boolean[] {false, true}) {
+            root = view(ViewGroupPlain.class, 1, true, false);
+            ScrollView scroll = view(ScrollView.class, 2, true, false);
+            ViewGroup bar = view(ViewGroupPlain.class, View.NO_ID, true, false);
+            View inputs = pill(30, false), center = pill(31, true), games = pill(32, false), app = pill(40, true);
+            add(root, scroll); ViewGroup page = view(ViewGroupPlain.class, View.NO_ID, true, false); add(scroll, page); add(page, bar, app); add(bar, inputs, center, games);
+            for (View p : new View[] {inputs, center, games}) { p.setNextFocusUpId(p.getId()); p.setNextFocusDownId(40); }
+            app.setNextFocusUpId(now ? center.getId() : inputs.getId()); focus(root, app);
+            if (now) { check("the home of now: UP from the favourites is the control center's button", framework(root, app, UP) == center); continue; }
+            final ScrollView s = scroll;
+            check("4.3.8, a home with the usual card: UP from the favourites hangs Android 8.0", framework(root, app, UP) == HANGS);
+            check("the same through the real ScrollView.arrowScroll, as in the emulator's stack", timed(() -> s.arrowScroll(UP)) == HANGS);
+            FocusGuard.key(root, down(KeyEvent.KEYCODE_DPAD_UP));
+            check("guarded: the chain gives up, from the window and from inside the ScrollView", framework(root, app, UP) == null && framework(scroll, app, UP) == null); done();
+        }
+
+        // 6 a new card that was never wired: only the button that had the focus last gave it an UP, and that button is closed by now
+        root = view(ViewGroupPlain.class, 1, true, false);
+        View market = pill(50, true), last = pill(51, false);
+        add(root, market, last); last.setNextFocusUpId(51); market.setNextFocusUpId(51); focus(root, market);
+        check("a card whose UP is a closed button: Android 8.0 hangs", framework(root, market, UP) == HANGS);
+        FocusGuard.key(root, down(KeyEvent.KEYCODE_DPAD_UP));
+        check("a card whose UP is a closed button: cut", framework(root, market, UP) == null); done();
+
+        // 7 touch mode: focusable, but not by touch, is not a place to land
+        Field tm = ai.getDeclaredField("mInTouchMode"); tm.setAccessible(true); tm.setBoolean(attach, true);
+        market.setNextFocusLeftId(50);
+        check("in touch mode a view that points to itself is a circle for both", FocusLoop.circles(root, market, LEFT) && framework(root, market, LEFT) == HANGS);
+        tm.setBoolean(attach, false);
+
+        // 8 any graph: the same answer as the framework's own step, walked with a set of the views seen; one id twice (the nearest wins)
+        Random rnd = new Random(80);
+        int circles = 0, wrong = 0, late = 0;
+        for (int n = 0; n < 4000; n++) {
+            root = view(ViewGroupPlain.class, 1, true, false);
+            List<View> all = new ArrayList<>(); List<ViewGroup> groups = new ArrayList<>(); groups.add(root);
+            for (int i = 0; i < 12; i++) {
+                View x = rnd.nextInt(3) == 0 ? view(ViewGroupPlain.class, 2 + rnd.nextInt(9), rnd.nextInt(3) > 0, rnd.nextInt(4) == 0) : view(View.class, 2 + rnd.nextInt(9), rnd.nextInt(3) > 0, rnd.nextInt(4) == 0);
+                add(groups.get(rnd.nextInt(groups.size())), x); all.add(x);
+                if (x instanceof ViewGroup) groups.add((ViewGroup) x);
+                x.setNextFocusUpId(rnd.nextInt(8) == 0 ? View.NO_ID : 2 + rnd.nextInt(10));
+            }
+            View from = all.get(rnd.nextInt(all.size()));
+            Set<View> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+            View at = (View) step.invoke(from, root, UP);
+            boolean round = false;
+            while (at != null && !(at.isFocusable() && at.getVisibility() == View.VISIBLE)) { if (!seen.add(at)) { round = true; break; } at = (View) step.invoke(at, root, UP); }
+            if (round) circles++;
+            if (FocusLoop.circles(root, from, UP) != round) wrong++;
+            else if (!round && chain.invoke(FocusFinder.getInstance(), root, from, UP) != at) late++;
+        }
+        check("4000 random screens (" + circles + " with a circle): the same answer as the framework's own steps", wrong == 0 && late == 0 && circles > 300 && circles < 3700);
+        // 9 the net itself: a real PhoneWindow with a real DecorView, and a dialog as its callback
+        Class<?> pw = Class.forName("com.android.internal.policy.PhoneWindow");
+        for (boolean closedLast : new boolean[] {true, false}) {
+            final Window w = (Window) alloc(pw);
+            @SuppressWarnings("unchecked") final ViewGroup decor = (ViewGroup) view((Class<View>) Class.forName("com.android.internal.policy.DecorView"), View.NO_ID, true, false);
+            set(w, pw, "mDecor", decor);
+            final View on = pill(60, true), shut = pill(61, !closedLast);
+            add(decor, on, shut); on.setNextFocusUpId(61); shut.setNextFocusUpId(61); focus(decor, on);
+            Asked d = alloc(Asked.class);
+            set(d, android.app.Dialog.class, "mWindow", w); w.setCallback(d);
+            d.answer = () -> framework(decor, on, UP);
+            boolean same = FocusGuard.dialog(d) == d;
+            Window.Callback cb = w.getCallback();
+            FocusGuard.dialog(d);
+            check("a dialog's window is wrapped once", same && cb != d && w.getCallback() == cb);
+            check("a key through the window: " + (closedLast ? "the circle is cut before the dialog has it" : "an open button is reached"), cb.dispatchKeyEvent(down(KeyEvent.KEYCODE_DPAD_UP)) && d.got == (closedLast ? null : shut));
+            done(); check("and the ways are as they were", on.getNextFocusUpId() == 61);
+            d.answer = () -> { throw new IllegalStateException("its own"); };
+            String said = ""; try { cb.dispatchKeyEvent(down(KeyEvent.KEYCODE_DPAD_UP)); } catch (IllegalStateException e) { said = e.getMessage(); }
+            check("the screen's own exception comes out as it is", said.equals("its own")); done();
+        }
+        check("a text field's OK goes down on its release too", FocusLoop.direction(KeyEvent.KEYCODE_ENTER, KeyEvent.ACTION_UP) == DOWN && FocusLoop.direction(KeyEvent.KEYCODE_DPAD_UP, KeyEvent.ACTION_UP) == 0);
+        System.out.println(failed == 0 ? "ALL PASS" : "FAILED");
+        System.exit(failed == 0 ? 0 : 1);   // the threads that hang are left behind
+    }
+
+    static class Asked extends android.app.Dialog {
+        Call answer; Object got = HANGS;
+        Asked() { super(null); }
+        @Override public boolean dispatchKeyEvent(KeyEvent e) {
+            try { got = answer.run(); } catch (RuntimeException x) { throw x; } catch (Exception x) { got = x; }
+            return true;
+        }
+    }
+
+    public static class ViewGroupPlain extends ViewGroup {
+        ViewGroupPlain() { super(null); }
+        @Override protected void onLayout(boolean c, int l, int t, int r, int b) { }
+    }
+}

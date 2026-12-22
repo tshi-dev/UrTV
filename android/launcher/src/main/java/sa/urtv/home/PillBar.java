@@ -46,6 +46,9 @@ final class PillBar extends LinearLayout {
     /** the buttons that stay when the row is closed */
     void mains(View... v) { for (View x : v) if (x != null) mains.add(x); }
 
+    /** one of the buttons that stay when the row is closed */
+    boolean stays(View v) { return mains.contains(v); }
+
     /** a part of the bar that is not a Pill (the network status): drawn on the bar, always shown */
     void member(View v) { members.add(v); }
 
