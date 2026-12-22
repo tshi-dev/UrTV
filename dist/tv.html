@@ -3,9 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+ 
+(function(){ var f = +(/[#&]fit=([\d.]+)/.exec(location.hash) || [])[1], s = f / devicePixelRatio;
+  if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').content = 'width=device-width, initial-scale=' + s + ', minimum-scale=' + s + ', maximum-scale=' + s; })();
+</script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261222125448">
+<meta name="urtv-build" content="20261222152138">
 <title>شاشة تلفزيونك</title>
 <style>
   @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -747,6 +752,15 @@
   .rm-b{flex:1;display:flex;align-items:center;justify-content:center;gap:.5em;font:inherit;font-weight:500;color:#1C2420;background:#fff;border:2px solid #D8DDD9;border-radius:.6em;padding:.7em .6em;cursor:pointer}
   .rm-b.on{outline:3px solid #1F8A5B;outline-offset:2px}
   .rm-b.go{background:#23996B;border-color:#23996B;color:#fff}
+  
+  html.nt body{--sand:#C9C1B4;--dim:#B8B0A3;--gold:#C9C1B4;--gold-2:#C9C1B4;--gold-3:#C9C1B4;--gold-hi:#C9C1B4;--gold-rgb:201,193,180;--hink:#C9C1B4;--hsub:#B8B0A3;--hacc:#C9C1B4;--haccrgb:201,193,180}
+  html.nt.hero .week li.hf,html.nt.hero .week.cfalb > .hd{color:#C9C1B4!important}html.nt.hero li.hf .hx .on b{border-bottom-color:#C9C1B4}
+  html.nt body .clock,html.nt body .clock .d,html.nt body .m span:not(.delta),html.nt body .subline,html.nt body .subline span,html.nt body #wx-temp,html.nt body .quote,html.nt body .quote .qt,html.nt body .src,html.nt body .big,html.nt body .big .num,html.nt body #prayer-count .sub,html.nt body #prayer-count b{color:#C9C1B4}
+  html.nt[class*="sd-"] .clock,html.nt .sd-line,html.nt .sd-line .n,html.nt .sd-line .n b,html.nt .sd-big-d,html.nt .sd-fdate,html.nt .sd-verse,html.nt .sd-verse .o,html.nt .sd-verse .s,html.nt .sd-dl .p,html.nt .sd-dl .p i,html.nt .sd-dl .p.next b,html.nt .sd-dl .p.next i,html.nt .sd-dl .left,
+  html.nt .sd-bar,html.nt .sd-bar .c b,html.nt .sd-bar .one .k,html.nt .sd-bar .one .r,html.nt .sd-wx,html.nt .sd-wx span{color:#C9C1B4}
+  html.nt .sd-bar .c.past b,html.nt .sd-bar .c.past i{color:#B8B0A3}html.nt .sd-bar .c.next{background:#C9C1B4}html.nt .sd-bar .c.next b{color:#1A1409}
+  html.nt .sd-dl .done,html.nt .sd-dl .now{background:#C9C1B4}
+  html.nt.sd-glass .clock{background:none;-webkit-text-stroke:0;filter:none}html.nt.sd-glass .clock *{color:#C9C1B4!important}
   .dimmer{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;opacity:0;pointer-events:none;z-index:30;transition:opacity 6s linear}
   .stage{transition:transform 3s ease}
   .sc{color:var(--gold-3);letter-spacing:0}
@@ -1334,6 +1348,14 @@ const BGS = [
   {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/backgrounds/LAj90eAXOZA.jpg", c:"NEOM · Unsplash", d:0.96},
   {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/backgrounds/f5ZB0LHwi0s.jpg", c:"Hala AlGhanim · Unsplash", d:0.88}
 ];
+const NIGHTS = [
+  {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/night/rVC6O_gDE0Q.jpg", c:"NEOM · Unsplash", d:1},
+  {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/night/0rvKw0fDiHk.jpg", c:"NEOM · Unsplash", d:0.85},
+  {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/night/yUcH008GS6A.jpg", c:"NEOM · Unsplash", d:0.42},
+  {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/night/uqAUg1zvMXQ.jpg", c:"NEOM · Unsplash", d:0.36},
+  {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/night/seX13AzLqls.jpg", c:"NEOM · Unsplash", d:1},
+  {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/night/D1RR-UEnsjw.jpg", c:"BASHAER 🌟 · Unsplash", d:1}
+];
 const _Q = new URLSearchParams((location.hash || '').replace(/^#/, ''));
 if(_Q.get('clean'))document.documentElement.classList.add('clean','cl'+_Q.get('clean'));
 const _list = k => (_Q.get(k) || '').split(',').map(x=>x.trim()).filter(Boolean);
@@ -1404,6 +1426,8 @@ const CONFIG = {
   cdSchool: _Q.get('cd') === 'school',
   occasion: _Q.get('occasion') !== '0',
   nightDim: _Q.get('nightdim') !== '0',
+  nightPics: ['1', '2'].includes(_Q.get('nightpics')) ? _Q.get('nightpics') : '',
+  ownDark: _list('owndark').map(Number),
   verseMin: ({3:3, 10:10})[_Q.get('versemin')] || 0,
   verseKind: (v => v === 'verse' || v === 'hadith' ? v : 'both')(_Q.get('versekind')),
   lowram: _Q.get('lowram') === '1',
@@ -4627,8 +4651,35 @@ function dustWord(pm, vis){
   return pm >= 400 && vis < 3000 ? 'غبار كثيف' : 'غبار';
 }
 
+function nightNow(){
+  if(!CONFIG.nightPics) return false;
+  const p = riyadhParts(), now = p.h * 60 + p.mi, t = DAY_TIMES || nightTimes(p), at = k => { const v = t && t[k]; if(!v) return -1; const [h, m] = String(v).split(':').map(Number); return h * 60 + m; };
+  const fajr = at('Fajr'), isha = at('Isha');
+  if(CONFIG.nightPics === '1' && fajr > 0 && isha > fajr) return now < fajr || now >= isha;
+  return now >= 20 * 60 || now < 5 * 60;
+}
+let NIGHT_DAY = '', NIGHT_TIMES = null;
+function nightTimes(p){
+  const day = p.y + '-' + p.mo + '-' + p.d;
+  if(day !== NIGHT_DAY){ NIGHT_DAY = day; try{ NIGHT_TIMES = adjustedTimes(computePrayers()); }catch(e){ NIGHT_TIMES = null; } }
+  return NIGHT_TIMES;
+}
+let NIGHT_ON = false;
+function nightTick(){
+  const on = nightNow();
+  if(on === NIGHT_ON) return;
+  NIGHT_ON = on;
+  document.documentElement.classList.toggle('nt', on);
+  if(PAGE_FULL) applyBackground(true);
+}
+if(CONFIG.nightPics && !CONFIG.matchPage){
+  setInterval(nightTick, 5000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) nightTick(); });
+}
+
 function applyNight(){
-  if(!CONFIG.nightDim){ const el = document.getElementById('dimmer'); if(el && el.style.opacity !== '0') el.style.opacity = '0'; return; }
+  if(CONFIG.nightPics) nightTick();
+  if(!CONFIG.nightDim || CONFIG.nightPics){ const el = document.getElementById('dimmer'); if(el && el.style.opacity !== '0') el.style.opacity = '0'; return; }
   const p = riyadhParts();
   const h = p.h + p.mi/60;
   const MAX = 0.46;
@@ -4800,8 +4851,9 @@ const PHOTO_GUARD_MS = 8000;
 function photoGuard(){
   if(CONFIG.widget) return;
   const bundled = k => {
-    if(k >= BGS.length){ photoLog('bundled', ''); return; }
-    const b = BGS[k], img = new Image();
+    const all = NIGHT_ON ? NIGHTS : BGS;
+    if(k >= all.length){ photoLog('bundled', ''); return; }
+    const b = all[k], img = new Image();
     img.onload = () => showBackground(b.u, b);
     img.onerror = () => bundled(k + 1);
     img.src = b.u;
@@ -4837,12 +4889,13 @@ function applyBackground(force){
     const slot = riyadhDayNumber() * (86400 / slotSec) + Math.floor((p.h * 3600 + p.mi * 60 + (p.s || 0)) / slotSec);
     if(slot === BG_SLOT && !force) return;
     BG_SLOT = slot; BG_TURN++;
-    const only = OWN_ONLY(), own = CONFIG.ownMode === 'album' ? [] : ownPhotos(), packs = only ? [] : packPhotos(), mine = own.concat(packs);
-    const set = !only && REMOTE_BGS.length ? photoSet(REMOTE_BGS.length).map(k => REMOTE_BGS[k]) : [];
-    const local = BGS[slot % BGS.length];
+    const night = NIGHT_ON, all = CONFIG.ownMode === 'album' ? [] : ownPhotos(), own = night ? all.filter((x, k) => CONFIG.ownDark.includes(k + 1)) : all, LOCAL = night ? NIGHTS : BGS;
+    const only = OWN_ONLY() && (!night || own.length > 0 && (own.length >= 3 || own.length === all.length)), packs = only || night ? [] : packPhotos(), mine = own.concat(packs);
+    const set = !only && !night && REMOTE_BGS.length ? photoSet(REMOTE_BGS.length).map(k => REMOTE_BGS[k]) : [];
+    const local = LOCAL[slot % LOCAL.length];
     let pool = own;
     if(!only){
-      const ours = !CONFIG.ours ? [] : set.length ? set.map(b => ({url: PHOTO_BASE + b.f, b})) : mine.length ? BGS.map(b => ({url: b.u, b, bundled: true})) : [];
+      const ours = night ? NIGHTS.map(b => ({url: b.u, b, bundled: true})) : !CONFIG.ours ? [] : set.length ? set.map(b => ({url: PHOTO_BASE + b.f, b})) : mine.length ? BGS.map(b => ({url: b.u, b, bundled: true})) : [];
       pool = ours.concat(mine);
     }
     if(!pool.length){ showBackground(local.u, local); return; }
@@ -4854,7 +4907,7 @@ function applyBackground(force){
     const fallback = () => { if(!done && !document.querySelector('.photo').style.backgroundImage) showBackground(local.u, local); };
     const t = setTimeout(fallback, 1200);
     const img = new Image();
-    img.onload = () => { done = true; clearTimeout(t); showBackground(url, b); };
+    img.onload = () => { done = true; clearTimeout(t); if(NIGHT_ON === night) showBackground(url, b); };
     img.onerror = () => { photoLog('hosted', url); clearTimeout(t); fallback(); done = true; };
     img.src = url;
     if(!PREFETCHED && set.length){ PREFETCHED = true; setTimeout(() => set.forEach(x => { new Image().src = PHOTO_BASE + x.f; }), 20000); }
@@ -6274,6 +6327,7 @@ document.addEventListener('keydown', e=>{
   }
 });
 
+if(CONFIG.nightPics && !CONFIG.matchPage && nightNow()){ NIGHT_ON = true; document.documentElement.classList.add('nt'); }
 boot();
 </script>
 </body>
