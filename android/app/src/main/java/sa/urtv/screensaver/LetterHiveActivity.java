@@ -251,7 +251,7 @@ public class LetterHiveActivity extends GameActivity {
         HiveGame.Phase ph = game.phase();
         drawn = ph; drawnUp = game.timeUp();
         boolean judge = ph == HiveGame.Phase.JUDGE, first = buzzed >= 0 && onPhones();
-        String who = names[game.answering() - 1], letter = String.valueOf(q.letter); float x = MID_X, w = MID_W;
+        String who = names[first ? teamOf(buzzed) : game.answering() - 1], letter = String.valueOf(q.letter); float x = MID_X, w = MID_W;
         String meta = judge ? S.t("حرف %s، من جاوب؟", letter) : game.timeUp() ? S.t("انتهى الوقت") : ph == HiveGame.Phase.STEAL ? S.t("حرف %s، فرصة %s", letter, who) : S.t("حرف %s، دور %s", letter, who);
         String words = q.kind == HiveGame.Kind.BANK ? digits(q.item.q[en ? 1 : 0])
             : q.kind == HiveGame.Kind.CATEGORY ? S.t("اذكر دولة أو مدينة أو حيوانًا يبدأ بحرف %s", letter) : S.t("اذكر اسمًا يبدأ بحرف %s", letter);
