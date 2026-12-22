@@ -5557,9 +5557,9 @@ const loadFbWeather = guarded('fbwx', async function(){
   const q = `latitude=${CONFIG.latitude}&longitude=${CONFIG.longitude}&timezone=${encodeURIComponent(CONFIG.timezone)}`;
   try{
     const r = await fetchT(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day`, 12000);
-    if(!r.ok) return;
+    if(!r.ok) return false;
     const c = (await r.json()).current || {};
-    if(typeof c.temperature_2m !== 'number') return;
+    if(typeof c.temperature_2m !== 'number') return false;
     FB.wx = {at: Date.now(), temp: c.temperature_2m, feels: c.apparent_temperature, hum: c.relative_humidity_2m, wind: c.wind_speed_10m, code: c.weather_code, day: c.is_day !== 0};
     try{ localStorage.setItem('fbWx', JSON.stringify(FB.wx)); }catch(e){}
     fbRender();
