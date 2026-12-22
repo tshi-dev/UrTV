@@ -28,18 +28,16 @@ import sa.urtv.screensaver.games.remote.TeamTurns;
  * Three ways to play, one state: on the phones everyone alone or in two teams (ReciterGame), on one remote teams in turns (TeamTurns, drawn by TeamTurnView), and someone alone with either. `score`, the sides and
  * the question in hand belong to this class, so the pause card's switch goes on with them.
  */
-public class QuranReciterActivity extends GameActivity {
+public class QuranReciterActivity extends ChoiceActivity {
     private enum Screen { OFFER, LOAD, SETUP, LOBBY, LISTEN, ANSWER, END, FINISHED }
     private static final int DARK = GameLook.GREEN_DEEP, GO = 20, AGAIN = 21;
     private static final long RETRY_MS = 20_000;
 
-    private Screen screen = Screen.SETUP; private int sel;
+    private Screen screen = Screen.SETUP;
     private ReciterStore store; private Map<Integer, String[]> surahs = Collections.emptyMap(); private GameChips chips; private final Random rnd = new Random();
     private ReciterVoice voice;
-    // the round: one of the two engines, the sides (teams or people) with their names, characters and points
-    private TeamTurns turns; private ReciterGame game; private TeamTurnView view; private GameScore score; private String[] names = new String[0]; private int[][] men = new int[0][]; private boolean people;
     private ReciterGame.Question q; private String lastReciter = "";
-    private boolean heard, repeated, replay; private long askMs, heardAt, pausedAt; private int right, total;   // right: of someone alone
+    private boolean heard, repeated, replay; private long askMs, heardAt, pausedAt;
     private Runnable waiting; private int need;   // what starts when enough clips have come
     private int seen; private long triedAt; private boolean renewing;
     private Wave wave; private TimeBar bar; private String sent = ""; private int answers = -1; private VerseGate.State drawnState; private boolean drawnAdhan, cut, newBest; private int best;
@@ -107,11 +105,6 @@ public class QuranReciterActivity extends GameActivity {
         waiting = go; screen = Screen.LOAD; sel = 0; if (p.paused()) p.accept(System.currentTimeMillis()); triedAt = 0; redraw();
     }
 
-    private String side(String team) { return team.startsWith("فريق") || team.toLowerCase(java.util.Locale.ROOT).startsWith("team") ? team : S.t("فريق %s", team); }
-    private void sides(int n) {   // the teams of the TV: their names, three characters each
-        String[] t = teamNames(n); names = new String[n]; men = new int[n][]; people = false;
-        for (int i = 0; i < n; i++) { names[i] = side(t[i]); men[i] = new int[] {GamePeople.seat(i * 3), GamePeople.seat(i * 3 + 1), GamePeople.seat(i * 3 + 2)}; }
-    }
     private void beginRemote(int n) {
         sides(n); if (n == 1) { names[0] = S.t("أنت"); men[0] = new int[] {GamePeople.seat(0)}; people = true; }
         int each = n == 1 ? need : Math.max(1, Math.min(ReciterGame.EACH[chips.picked("each")], need / n));
@@ -119,16 +112,11 @@ public class QuranReciterActivity extends GameActivity {
         ask(null);
     }
     private void round() { askMs = ReciterGame.SECONDS[chips.picked("time")] * 1000L; right = 0; sent = ""; newBest = false; lastReciter = ""; score = new GameScore(names.length); }
-    private void toTurns(TeamTurns t) { turns = t; game = null; total = t.total(); view = new TeamTurnView(this, names, men, DARK); }
     private void beginPhones(String[] in) {
         boolean team = chips.picked("teams") == 1 && in.length > 1;
         if (team) sides(2); else { names = in; people = true; men = new int[in.length][]; for (int i = 0; i < in.length; i++) men[i] = new int[] {phones.room.look(i)}; }
         round(); toPhones(new ReciterGame(in.length, team ? 2 : 0, Math.min(need, Math.max(1, store.pack.coming(easy()))), null, 0));
         ask(null);
-    }
-    private void toPhones(ReciterGame g) {
-        game = g; turns = null; view = null; total = g.total;
-        if (g.teams > 0) for (int s = 0; s < g.sides; s++) { int k = 0; for (int t : g.team) if (t == s) k++; men[s] = new int[k]; k = 0; for (int p = 0; p < g.players; p++) if (g.team[p] == s) men[s][k++] = phones.room.look(p); }
     }
     private void startWithPhones() {
         String[] in = takeSeats(ReciterGame.MIN_PLAYERS, ReciterGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in != null) beginPhones(in);
@@ -141,7 +129,6 @@ public class QuranReciterActivity extends GameActivity {
         if (!toPhones) return new int[] {1, ReciterGame.MAX_PLAYERS};
         return people ? new int[] {names.length, names.length} : new int[] {names.length, ReciterGame.MAX_PLAYERS};
     }
-    @Override protected String placeFor(int i) { return names.length < 2 ? null : names[i % names.length]; }
     @Override protected void onSwitched(String[] seats) {
         boolean done = screen == Screen.ANSWER; int n = names.length;
         if (seats != null) {
@@ -158,7 +145,6 @@ public class QuranReciterActivity extends GameActivity {
 
     // ---------------------------------------------------------------- a question
 
-    private boolean alone() { return names.length == 1; }
     private String reciter(String id) { return store.reciters.get(id).name(en); }
     private void ask(ReciterGame.Question again) {
         if (again == null) {
@@ -168,7 +154,7 @@ public class QuranReciterActivity extends GameActivity {
         } else q = again;
         repeated = replay = false; screen = Screen.LISTEN; sel = 0; answers = -1;
         if (turns != null) { turns.ask(q.options.size(), q.right, true); view.sel = 0; }
-        else { game.ask(q); cards(); }
+        else { game.ask(q.options.size(), q.right, true); cards(); }
         verse(); redraw();
     }
     /** the verse from its beginning; whatever is pressed, the answer waits for its end */
@@ -185,7 +171,6 @@ public class QuranReciterActivity extends GameActivity {
         if (turns != null) { turns.release(); if (turns.phase == TeamTurns.Phase.ANSWER) { answered(); return; } } else { game.heard(true); if (everyoneIn()) { reveal(); return; } }
         redraw();
     }
-    private boolean everyoneIn() { int n = 0; for (int p = 0; p < game.players; p++) { if (game.answered(p)) n++; else if (phones.room.connected(p)) return false; } return n > 0; }
     private void reveal() { if (game.reveal()) answered(); }
     /** the answer comes: only now does the clip count as played */
     private void answered() {
@@ -209,7 +194,6 @@ public class QuranReciterActivity extends GameActivity {
 
     // ---------------------------------------------------------------- the phones
 
-    private boolean onPhones() { return game != null && phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
     /** the same card for everyone: their own character, the four names; what was chosen stays lit until the answer */
     private void cards() {
         String[] o = new String[q.options.size()]; int[] a = new int[o.length]; for (int i = 0; i < o.length; i++) { o[i] = reciter(q.options.get(i)); a[i] = i; }
@@ -280,19 +264,12 @@ public class QuranReciterActivity extends GameActivity {
 
     // ---------------------------------------------------------------- drawing
 
-    /** the game's green, the woven band over it, quiet stars: the approved picture; the simple look is the green alone */
-    private void ground() {
-        onGround(GameLook.FELT_DARK); root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {GameLook.GREEN_TOP, GameLook.GREEN_LOW}));
-        View stars = scene.weave("stars", 150), band = scene.weave("sadu", 60);
-        if (stars != null) { stars.setAlpha(.09f); root.addView(stars, new FrameLayout.LayoutParams(-1, -1)); }
-        if (band != null) root.addView(band, at(-1, 60, 0, 0));
-    }
-    private TextView line(String s, float size, int colour, boolean heavy, float w, float h, float x, float y) { TextView v = centered(s, fitLine(s, size, w), colour, heavy); v.setSingleLine(true); root.addView(v, scene.box(w, h, x, y)); return v; }
+    private void green() { ground(GameLook.FELT_DARK, GameLook.GREEN_TOP, GameLook.GREEN_LOW); }
+    @Override protected int dark() { return DARK; }
     private String round1() { return S.t("المقطع %s من %s", num(Math.min(total, (turns != null ? turns.asked : game.index) + 1)), num(total)); }
     private void badge() {
         if (turns != null && turns.draw()) return;
-        String s = round1(); TextView v = centered(s, 40, GameLook.WORD, true); v.setSingleLine(true); v.setBackground(round(GameLook.GOLD, 22)); v.setPadding(px(30), 0, px(30), px(8));
-        FrameLayout.LayoutParams p = atEnd(10, 76, 96, 104); p.width = -2; root.addView(v, p);
+        badge(round1());
     }
     /** what everyone should do now, in a few words */
     private String now() {
@@ -323,18 +300,8 @@ public class QuranReciterActivity extends GameActivity {
         }
         drawnState = voice.state(); drawnAdhan = voice.adhan();
     }
-    /** the two teams under the tent: who sits in which, from the moment they come in */
-    private void legend() {
-        String[] t = teamNames(2); int[] in = phones.room.sitting(); float w = scene.on() ? 560 : 475, y = scene.on() ? 954 : 986;
-        for (int s = 0; s < 2; s++) {
-            StringBuilder b = new StringBuilder(); for (int i = s; i < in.length; i += 2) b.append(b.length() == 0 ? "" : en ? ", " : "، ").append(phones.room.name(in[i]));
-            String all = side(t[s]) + (b.length() == 0 ? "" : ": " + b); boolean one = measure(all, 30) <= w - 40; TextView v = centered(all, one ? fitLine(all, 36, w - 40) : 26, GameLook.WORD, true); v.setMaxLines(one ? 1 : 2); v.setEllipsize(android.text.TextUtils.TruncateAt.END); v.setLineSpacing(0, .92f); float h = one ? 72 : 92; v.setBackground(round(s == 0 ? GameLook.GOLD : GameLook.CARD, 20)); v.setPadding(px(16), 0, px(16), px(6));
-            root.addView(v, scene.box(w, h, (scene.on() ? 1240 : 1080) - w - s * (w + 20), y - (h - 72)));
-        }
-    }
-
     private void turnsAsk() {
-        ground(); String[] o = new String[q.options.size()]; for (int i = 0; i < o.length; i++) o[i] = reciter(q.options.get(i));
+        green(); String[] o = new String[q.options.size()]; for (int i = 0; i < o.length; i++) o[i] = reciter(q.options.get(i));
         String head = alone() ? S.t("من القارئ؟") : turns.draw() ? S.t("تعادل! مقطع زيادة: %s", names[turns.turn]) : TeamTurnView.to(people ? "المقطع لـ %s" : "السؤال لـ %s", names[turns.turn]);
         view.ask(turns, head, o, now(), heard && !repeated ? S.t("نعيدها") : null);
         waveAt(560, 128, 680, 276);
@@ -345,76 +312,34 @@ public class QuranReciterActivity extends GameActivity {
     }
     private String where() { String[] s = surahs.get(q.clip.surah); return S.t("سورة %s، الآية %s", s == null ? num(q.clip.surah) : s[en ? 1 : 0], num(q.clip.ayah)); }
     private void turnsAnswer() {
-        ground(); int to = turns.after(); boolean ok = turns.wasRight();
+        green(); int to = turns.after(); boolean ok = turns.wasRight();
         String head = alone() ? ok ? S.t("جوابك صح") : S.t("القارئ هو") : ok ? TeamTurnView.to("صح، نقطة لـ %s", names[turns.turn]) : S.t("ما صابت، القارئ هو");
         view.answer(turns, head, reciter(q.clip.reciter), where(), alone() || to < 0 ? null : TeamTurnView.to("السؤال الجاي لـ %s", names[to]), to < 0 ? S.t("النتيجة") : S.t("كمّل"), repeated ? null : S.t("نعيدها"));
         hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("إيقاف"));
     }
 
     private void phonesAsk() {
-        ground(); badge();
+        green(); badge();
         line(S.t("من القارئ؟"), 120, GameLook.WHITE, true, 1000, 180, 460, 88); line(now(), 46, GameLook.LAMP, false, 1200, 70, 360, 270);
         if (heard) waveAt(680, 116, 620, 356); else waveAt(800, 170, 560, 366);
         if (heard) { two(S.t("الجواب"), repeated ? null : S.t("نعيدها"), 494); timeAt(640, 634); }
-        everyone(680);
+        everyone(680, screen == Screen.ANSWER);
         if (heard) hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("إيقاف")); else hints(S.t("رجوع"), S.t("إيقاف"));
     }
     private void phonesAnswer() {
-        ground(); boolean silent = replay && !heard; String who = reciter(q.clip.reciter);
+        green(); boolean silent = replay && !heard; String who = reciter(q.clip.reciter);
         line(S.t("القارئ"), 54, GameLook.LAMP, false, 800, 80, 560, 92); line(who, 132, GameLook.WHITE, true, 1700, 250, 110, 146); line(where(), 54, GameLook.LAMP, false, 1500, 84, 210, 392);
         if (silent) waveAt(560, 110, 680, 496); else two(S.t("كمّل"), repeated ? null : S.t("نعيدها"), 496);
-        everyone(680);
+        everyone(680, screen == Screen.ANSWER);
         if (silent) hints(S.t("رجوع"), S.t("إيقاف")); else hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("إيقاف"));
     }
-    private void two(String a, String b, float y) {
-        root.addView(pill(a, fitLine(a, 46, 300), sel == 0 || b == null, true), scene.box(380, 112, b == null ? 770 : 970, y));
-        if (b != null) root.addView(pill(b, fitLine(b, 46, 300), sel == 1, false), scene.box(380, 112, 570, y));
-    }
-    /** who plays, at the foot: the two teams on their cards, or everyone with their name; a name turns saffron when its phone has answered, and on the answer when it was right */
-    private void everyone(float y) {
-        boolean show = screen == Screen.ANSWER;
-        if (game.teams > 0) {
-            int n = game.sides; float gap = 40, w = (1728 - (n - 1) * gap) / n, h = 276;
-            for (int s = 0; s < n; s++) {
-                float x = 1824 - w - s * (w + gap); boolean won = show && game.gained[s] > 0; String pts = TeamTurnView.points(this, score.points[s]);
-                if (scene.on()) {
-                    FrameLayout card = new FrameLayout(this); card.setBackground(round(DARK, 40)); root.addView(card, scene.box(w, h, x, y));
-                    int k = men[s].length; float mw = Math.min(150, (w - 40) / Math.max(1, k) - 8); for (int i = 0; i < k; i++) scene.manBehind(men[s][i], GamePeople.CALM, x + w / 2 + (k * (mw + 8)) / 2 - (i + 1) * (mw + 8) + 4, y + 14 + (150 - mw) * .8f, mw, y + h - 88, GameScene.STILL);
-                }
-                FrameLayout foot = new FrameLayout(this); GradientDrawable g = round(won ? GameLook.GOLD : GameLook.CARD, 0); float r = px(40); boolean f = scene.on(); g.setCornerRadii(new float[] {f ? 0 : r, f ? 0 : r, f ? 0 : r, f ? 0 : r, r, r, r, r}); foot.setBackground(g); float fh = f ? 92 : 170, fy = f ? y + h - 92 : y + 50;
-                root.addView(foot, scene.box(w, fh, x, fy)); foot.setContentDescription(names[s] + ": " + pts);
-                float pw = Math.min(260, w * .38f); TextView nm = nameIn(names[s], f ? 44 : 60, w - pw - 70, GameLook.WORD); root.addView(nm, scene.box(w - pw - 50, fh, x + pw + 30, fy - 4));
-                TextView pt = centered(pts, fitLine(pts, 36, pw - 40), GameLook.WORD, true); pt.setSingleLine(true); pt.setBackground(round(won ? GameLook.CARD : GameLook.GOLD, 18)); pt.setPadding(px(12), 0, px(12), px(6)); root.addView(pt, scene.box(pw, 62, x + 24, fy + (fh - 62) / 2));
-            }
-            return;
-        }
-        int n = game.players, rows = n > 5 ? 2 : 1, cols = (n + rows - 1) / rows; float cw = Math.min(400, 1728f / cols), ch = 280f / rows;
-        for (int i = 0; i < n; i++) {
-            int c = i % cols, r = i / cols, in = Math.min(cols, n - r * cols); float x = 960 + (in / 2f - c - 1) * cw, top = y + r * ch; boolean on = show ? game.gained[i] > 0 : game.answered(i);
-            String name = show && game.gained[i] > 0 ? names[i] + " +" + num(game.gained[i]) : names[i];
-            if (scene.on() && rows == 1) { float mw = 150; scene.man(men[i][0], GamePeople.CALM, x + (cw - mw) / 2, top, mw, GameScene.STILL); TextView p = plate(name, 40, on, cw - 24); root.addView(p, scene.box(cw - 24, 78, x + 12, top + 176)); }
-            else if (scene.on()) { float mw = 96; scene.man(men[i][0], GamePeople.CALM, x + cw - mw - 4, top + 4, mw, GameScene.STILL); TextView p = plate(name, 34, on, cw - mw - 20); root.addView(p, scene.box(cw - mw - 20, 72, x + 8, top + 38)); }
-            else { float h = rows == 1 ? 150 : 110; TextView t = tag(clip(name, fitLine(name, 48, cw - 60), cw - 60), fitLine(name, 48, cw - 60), on ? GameLook.GOLD : GameLook.soft(GameLook.WHITE, 0x24), on ? GameLook.WORD : GameLook.WHITE, h); root.addView(t, scene.box(cw - 24, h, x + 12, top + 10)); }
-        }
-    }
-
-    private void end() {
-        if (!alone()) {
-            ground(); int[] best = score.ranked(); int[] face = new int[names.length]; for (int i = 0; i < face.length; i++) face[i] = men[i].length > 0 ? men[i][0] : GamePeople.seat(i);
-            scores(S.t("خلصت اللعبة"), score.nobody() ? S.t("لا فائز هذه المرة") : score.tie() ? S.t("تعادل في المركز الأول") : TeamTurnView.to("الفوز لـ %s", names[best[0]]), score, names, face, false, sel);
-        } else {
-            ground(); String sub = newBest ? S.t("هذي أفضل نتيجة لك") : S.t("أفضل نتيجة لك: %s من %s", num(best), num(total));
-            moment(S.t("عرفت"), S.t("%s من %s", num(right), num(total)), sub, men[0][0], GamePeople.CALM, null);
-            String[] l = endLabels(); float bw = scene.on() ? 366 : 560; for (int i = 0; i < l.length; i++) root.addView(pill(l[i], fitLine(l[i], 42, bw - 60), sel == i, i == 0), at(bw, 108, 96 + i * (bw + 16), 838));
-        }
-        hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
-    }
+    private void end() { green(); endScreen(newBest, best, GamePeople.CALM); }
 
     // ---------------------------------------------------------------- the clips: asking first, the progress, a new hundred
 
     private String mb(long bytes) { return num(Math.max(1, Math.round(bytes / 1e6f))); }
     private void card(String title, String head, String one, String two, String a, String b) {
-        ground(); line(title, 110, GameLook.WHITE, true, 1700, 170, 110, 110);
+        green(); line(title, 110, GameLook.WHITE, true, 1700, 170, 110, 110);
         View c = new View(this); c.setBackground(round(GameLook.CARD, 48)); root.addView(c, scene.box(1360, 560, 280, 330));
         line(head, 70, GameLook.WORD, true, 1240, 116, 340, 356); line(one, 42, GameLook.WORD, false, 1260, 70, 330, 486); if (two != null) line(two, 42, GameLook.WORD, false, 1260, 70, 330, 556);
         String[] l = b == null ? new String[] {a} : new String[] {a, b};
@@ -440,7 +365,7 @@ public class QuranReciterActivity extends GameActivity {
     private boolean stopped() { return store.pack.paused() || (!store.loading() && store.last() != null && store.last() != ReciterPack.Stop.STOPPED && store.last() != ReciterPack.Stop.DONE); }
     private void loading() {
         ReciterPack p = store.pack; int n = Math.max(1, p.size()), c = renewing ? 0 : p.count(); boolean room = store.last() == ReciterPack.Stop.NO_ROOM && !store.loading(), net = store.last() == ReciterPack.Stop.NO_NETWORK && !store.loading();
-        ground(); line(waiting != null ? S.t("نجهّز المقاطع") : S.t("ننزّل المقاطع"), 110, GameLook.WHITE, true, 1700, 170, 110, 110);
+        green(); line(waiting != null ? S.t("نجهّز المقاطع") : S.t("ننزّل المقاطع"), 110, GameLook.WHITE, true, 1700, 170, 110, 110);
         line(S.t("نزل %s من %s", num(c), num(n)), 76, GameLook.LAMP, true, 1200, 120, 360, 340);
         FrameLayout f = new FrameLayout(this); f.setBackground(round(GameLook.soft(GameLook.WHITE, 0x33), 18)); f.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); View in = new View(this); in.setBackground(round(GameLook.GOLD, 18)); f.addView(in, new FrameLayout.LayoutParams(px(1200f * c / n), -1, rtl ? android.view.Gravity.RIGHT : android.view.Gravity.LEFT)); root.addView(f, scene.box(1200, 36, 360, 486));
         String s = room ? S.t("المساحة ما تكفي على التلفزيون") : net ? p.finished() ? S.t("ما فيه نت. المقاطع القديمة باقية") : S.t("انقطع النت، ويكمّل من نفس المكان") : p.paused() ? S.t("التنزيل واقف") : waiting != null ? S.t("تبدأ اللعبة أول ما يجهز %s مقطع", num(need)) : S.t("%s من %s ميجا", num(Math.round(p.onDisk() / 1e6f)), mb(p.onDisk() + p.missingBytes()));

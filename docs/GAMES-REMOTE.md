@@ -15,13 +15,15 @@ Look: the score is in its own cell with a «نقطة» label (`GameActivity.scor
 
 ## Teams in turns: `TeamTurns` and `TeamTurnView` (4.4)
 
-For a game with a few answers to choose from. «من القارئ؟» is the first; the next one uses the two classes as they are.
+For a game with a few answers to choose from. «من القارئ؟» and «من قالها؟» (docs/GAMES-WHO-SAID.md) use it.
 
 - **The rules** (`games/remote/TeamTurns`, plain Java): the sides take turns, one question each, the same number for every side. Right is one point, wrong is nothing. The first OK marks an answer and a second OK on the same one confirms it: no extra window opens, and a slip costs nothing. When the time is over what was marked counts. A draw for the first place: one more question for each of the tied, once. One side alone has no draw.
 - **An answer that has to wait**: `ask(options, right, true)` holds the answer (a verse that is still heard), `release()` lets it come, `hold()` holds it again.
 - **The picture** (`TeamTurnView`): the sides at the two edges with their characters, the one whose question it is lit, the others dim; the head line, up to four options, one line that says what to do, one extra button. The game draws its ground and its own piece between `TOP` and `FOOT`, then calls `ask(...)` or `answer(...)`, and gives its keys to `keyAsk` / `keyAnswer`.
 - **The switch** (docs/games/PLAY-MODES.md): `new TeamTurns(sides, each, points, first)` starts from the points the phones had.
-- Test: `tests/reciter_test.py`.
+- **The same game on phones** (`games/remote/PhoneChoice`, plain Java): everyone answers on their own phone, alone (3, 2, 1 for the quickest right ones) or in two teams (the answer most chose, one point).
+- **The screens' shared part** (`ChoiceActivity`): the sides, the two rule engines and the move from one to the other, who plays at the foot, the end page. A new game of four choices extends it.
+- Tests: `tests/reciter_test.py`, `tests/who_said_test.py`.
 
 ## Draft: «طريقة اللعب» for the remote modes (for the owner to approve; NOT wired into the app yet)
 

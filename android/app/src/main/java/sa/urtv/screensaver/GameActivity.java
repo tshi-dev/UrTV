@@ -416,6 +416,8 @@ public abstract class GameActivity extends Activity {
     protected final float measure(String s, float size) { android.graphics.Paint paint = new android.graphics.Paint(); paint.setTypeface(display()); paint.setTextSize(size * scale); return paint.measureText(s) / scale; }
     /** the biggest size from `size` down (never under 24) at which `s` stands on one line of `w` design pixels */
     protected final float fitLine(String s, float size, float w) { float f = size; while (f > 24 && measure(s, f) > w) f -= 2; return f; }
+    /** one line, made smaller until it stands in `w` design pixels in its OWN face: `fitLine` measures the heavy one, and the light one can be wider */
+    protected final TextView oneLine(TextView v, float w) { v.setSingleLine(true); float f = v.getTextSize(), least = 24 * scale; while (f > least && v.getPaint().measureText(v.getText().toString()) > w * scale) v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, f -= 2 * scale); return v; }
     /** a size by length: `big` up to `a` characters, `mid` up to `b`, else `small` */
     protected final int sizeFor(String s, int big, int mid, int small, int a, int b) { return s.length() <= a ? big : s.length() <= b ? mid : small; }
 

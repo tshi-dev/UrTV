@@ -94,8 +94,8 @@ final class TeamTurnView {
     void answer(TeamTurns t, String head, String right, String note, String next, String go, String extra) {
         sides(t); head(head);
         FrameLayout f = new FrameLayout(a); f.setBackground(a.round(GameLook.GOLD, 40)); TextView v = a.centered(right, a.fitSize(right, 100, MID_W - 80, 190, 1), GameLook.WORD, true); v.setMaxLines(1); f.addView(v, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER)); a.root.addView(f, a.scene.box(MID_W, 210, MID_X, 262));
-        if (note != null) { TextView s = a.centered(note, a.fitLine(note, 56, MID_W), GameLook.LAMP, false); s.setSingleLine(true); a.root.addView(s, a.scene.box(MID_W, 84, MID_X, 496)); }
-        if (next != null) { TextView s = a.centered(next, a.fitLine(next, 48, MID_W), GameLook.WHITE, false); s.setSingleLine(true); a.root.addView(s, a.scene.box(MID_W, 76, MID_X, 610)); }
+        if (note != null) { TextView s = a.oneLine(a.centered(note, a.fitLine(note, 56, MID_W), GameLook.LAMP, false), MID_W); a.root.addView(s, a.scene.box(MID_W, 84, MID_X, 496)); }
+        if (next != null) { TextView s = a.oneLine(a.centered(next, a.fitLine(next, 48, MID_W), GameLook.WHITE, false), MID_W); a.root.addView(s, a.scene.box(MID_W, 76, MID_X, 610)); }
         a.root.addView(a.pill(go, a.fitLine(go, 48, 400), sel == 0, true), a.scene.box(470, 126, MID_X + (extra == null ? 299 : 546), 744));
         if (extra != null) a.root.addView(a.pill(extra, a.fitLine(extra, 48, 400), sel == 1, false), a.scene.box(470, 126, MID_X + 52, 744));
     }

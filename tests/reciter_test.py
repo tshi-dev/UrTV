@@ -37,7 +37,7 @@ check("one remote: the turns are the shared part, which knows nothing of reciter
 if not shutil.which("javac"):
     print("SKIP reciter: no javac"); sys.exit(1)
 with tempfile.TemporaryDirectory() as tmp:
-    files = [APP / n for n in ("Net.java", "NetLog.java", "ReciterFetch.java", "games/remote/TeamTurns.java")] + sorted((APP / "games/reciter").glob("*.java")) + [ROOT / "tests/ReciterTest.java"]
+    files = [APP / n for n in ("Net.java", "NetLog.java", "ReciterFetch.java", "games/remote/TeamTurns.java", "games/remote/PhoneChoice.java")] + sorted((APP / "games/reciter").glob("*.java")) + [ROOT / "tests/ReciterTest.java"]
     c = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", tmp, *map(str, files)], capture_output=True, text=True)
     check("the rules compile on a plain JVM", c.returncode == 0, c.stderr[-1500:])
     if c.returncode == 0:
