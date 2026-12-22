@@ -71,7 +71,7 @@
   html.row .week.turn{transition:opacity .25s cubic-bezier(.2,.8,.2,1)}
   html.row .week.turnoff{opacity:0;pointer-events:none}
   html.row.lowram .week.turn{transition:none}
-  html.row .week .turnmark{position:absolute;bottom:.5em;inset-inline-end:.9em;font-size:.8em;color:rgba(255,255,255,.62)}
+  html.row .week .turnmark{position:absolute;bottom:.5em;left:.9em;font-size:.8em;color:rgba(255,255,255,.62)}
   /* 4.4 beta 4 (the owner, «شكل البطاقات»): one size step either way (the cards' own fit, fitCards, still keeps them inside their box on the home),
      and three corners that override the card style's own radius; the roundest is 26 px, so a card is never a pill */
   html.csz-s .week{zoom:.88}html.csz-l .week{zoom:1.12}
@@ -751,16 +751,16 @@
   html.fb{--fi:#fff;--fs:rgba(255,255,255,.74);--fgr:#8FE0B4;--flo:#FFB3AA;--fam:#F5C26B;--fbg:rgba(14,16,18,.44);--fln:rgba(255,255,255,.22);--fhl:rgba(255,255,255,.12);--fring:#8FE0B4}
   html.fb.fb-light{--fi:#1B1F1D;--fs:#4B514D;--fgr:#1B8354;--flo:#B3261E;--fam:#8A5600;--fbg:rgba(255,255,255,.80);--fln:rgba(255,255,255,.9);--fhl:rgba(27,31,29,.06);--fring:#1B8354}
   #fb{position:fixed;top:0;right:0;bottom:0;left:0;color:var(--fi);font-size:calc(var(--u)*28);--k:min(1,calc((528 - var(--ft,216)) / 312))}
-  #fb h3{position:absolute;inset-inline:0;top:calc(var(--u)*-44);height:calc(var(--u)*36);display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--u)*16);
+  #fb h3{position:absolute;left:0;right:0;top:calc(var(--u)*-44);height:calc(var(--u)*36);display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--u)*16);
     font-weight:500;font-size:calc(var(--u)*30);line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.35);white-space:nowrap}
   html.fb-light #fb h3{text-shadow:none}
   #fb .fbn{font-weight:400;font-size:calc(var(--u)*22);color:var(--fs);overflow:hidden;text-overflow:ellipsis}
   .fbw,#fb-row{position:absolute}
   .fbw{top:calc(var(--u)*(var(--ft,216) + 44));height:calc(var(--u)*(572 - 44 - var(--ft,216)))}
-  #fb-mt{inset-inline-start:calc(var(--u)*120);width:calc(var(--u)*830)}
+  #fb-mt{right:calc(var(--u)*120);width:calc(var(--u)*830)}
   #fb-mt h3{padding-inline-end:calc(var(--u)*24)}
-  #fb-pr{inset-inline-start:calc(var(--u)*974);width:calc(var(--u)*420)}
-  #fb-wx{inset-inline-start:calc(var(--u)*1418);width:calc(var(--u)*382)}
+  #fb-pr{right:calc(var(--u)*974);width:calc(var(--u)*420)}
+  #fb-wx{right:calc(var(--u)*1418);width:calc(var(--u)*382)}
   .fbc{height:100%;background:var(--fbg);border:1px solid var(--fln);border-radius:calc(var(--u)*28);box-shadow:inset 0 1px 0 var(--fhl),0 20px 50px rgba(0,0,0,.18);
     padding:calc(var(--u)*24);overflow:hidden;transition:box-shadow .15s ease-out}
   /* 4.4 beta 4 (a user: the card looked smaller with the focus): the owner's focus is the size and a shadow, no ring; an inset ring took 3 units
@@ -831,7 +831,7 @@
   .fld{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--flo);margin-inline-end:.4em;vertical-align:.04em}
   .mpt .nm em .fld{margin-inline-end:.3em}
   /* open: the row of cards, under the prayers, above the tray (which moves 40 px down) */
-  #fb-row{inset-inline:calc(var(--u)*120);top:calc(var(--u)*640);height:calc(var(--u)*184);visibility:hidden;opacity:0;transition:opacity .25s ease-in-out}
+  #fb-row{left:calc(var(--u)*120);right:calc(var(--u)*120);top:calc(var(--u)*640);height:calc(var(--u)*184);visibility:hidden;opacity:0;transition:opacity .25s ease-in-out}
   html.fb-open #fb-row{visibility:visible;opacity:1}
   html.fb-open #fb-mt{visibility:hidden}
   .fbv{height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}
@@ -970,7 +970,7 @@
   .mpcl .clnx em{display:block;font-style:normal;color:var(--fgr);font-size:calc(var(--u)*26);min-height:calc(var(--u)*34)}
   /* 4.4 a club's quick view (mockup 4): a sheet at the table's end side, the table and its lit row stay in sight; focus is scale and shadow */
   #mp-qv{--fi:#1B1F1D;--fs:#5E635F;--fgr:#1B8354;--fln:#E4E1D8;--fbg:#fff;--dlg:#F7F6F1;--btn:#fff;--pri:#21915F;--shd:rgba(40,36,24,.18);--flo:#B3261E;--fw:#2E9E63;--fd:#C2C5BF;
-    position:fixed;top:calc(var(--u)*36);bottom:calc(var(--u)*36);inset-inline-end:calc(var(--u)*72);width:calc(var(--u)*820);background:var(--dlg);color:var(--fi);border-radius:calc(var(--u)*32);
+    position:fixed;top:calc(var(--u)*36);bottom:calc(var(--u)*36);left:calc(var(--u)*72);width:calc(var(--u)*820);background:var(--dlg);color:var(--fi);border-radius:calc(var(--u)*32);
     box-shadow:0 calc(var(--u)*24) calc(var(--u)*70) var(--shd);padding:calc(var(--u)*44) calc(var(--u)*44);font-size:calc(var(--u)*28);overflow:hidden}
   html.mpdark #mp-qv{--fi:#EEF0F2;--fs:#C4C9D0;--fgr:#8FE0B4;--fln:rgba(255,255,255,.16);--fbg:#2A2E35;--dlg:#25292F;--btn:#2A2D33;--pri:#1B8354;--shd:rgba(0,0,0,.5);--flo:#FFB3AA;--fw:#1B8354;--fd:#4A4D53}
   #mp-qv h3{font-size:calc(var(--u)*48);font-weight:700}
@@ -5957,6 +5957,7 @@ function mpOpen(ev){ MP.detail = ev; MP.btn = mpButtons(ev, Date.now())[0] && /^
    MP.note = ''; mpDetailRender(); }
 function mpBack(){   // the launcher's Back: closes the card first, then a view (the one under it, at last the day as it was); 'out' when there is nothing to close
   if(MP.detail){ MP.detail = null; document.getElementById('mp-detail').hidden = true; mpRender(); return 'closed'; }
+  const side = document.documentElement.dir === 'ltr' ? 'left' : 'right';   // plain sides: inset-inline is Chrome 87
   if(MP.qv){ MP.qv = null; mpRender(); return 'closed'; }   // 4.4 the quick view, then focused mode
   if(MP.fx){ MP.fx = 0; MP.zone = 'days'; mpRender(); return 'closed'; }   // 4.4 beta 5 the card, then focused mode, then the view under it
   if(!MP.view) return 'out';
