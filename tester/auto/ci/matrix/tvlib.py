@@ -200,6 +200,9 @@ def shot(name):
         with open(f"{OUT}/shots/{name}.png", "wb") as f:
             f.write(png)
         raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
+        if len(raw) < 20:   # a busy emulator gave nothing: asked once more, or a good screen is called black
+            time.sleep(3)
+            raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
     except subprocess.TimeoutExpired:
         return 1.0, 0
     if len(raw) < 20:

@@ -60,6 +60,15 @@ def run():
         key("BACK")
         time.sleep(3)
         f += f"; a real Back key then gives {front()}"
+        # the same mouse Back in the TV's own settings: if they stay open too, it is this Android's way with an injected mouse Back, not ours
+        out("am start -W -a android.settings.SETTINGS")
+        time.sleep(4)
+        s1 = front()
+        out("input mouse keyevent KEYCODE_BACK")
+        time.sleep(3)
+        s2 = front()
+        f += f"; the TV's own settings on a mouse Back: {s1} -> {s2} ({'they stay too' if s1 == s2 else 'they close'})"
+        go_home()
     shot("6-back-home")
     result("6 mouse: back on the home", "PASS" if f.startswith(HOME + "/") else "FAIL", f"{f} in front")
     saver("--es homelayout classic --es couch off --es look glass --es accent default --es appearance dark")
