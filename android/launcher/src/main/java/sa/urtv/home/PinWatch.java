@@ -11,10 +11,11 @@ import java.util.Set;
  * comes to the front: a locked one the home has not just opened with the PIN brings our home, which asks it (ExtrasWords.EXTRA_KEY_APP); a wrong PIN or Back
  * leaves the person on our home.
  *
- * Off, with nothing looked at, until a PIN is set and an app is locked ({@link #on}). The home is asked once each time a locked app comes to the front,
- * never for the app's own next windows; an app the PIN opened stays open until our home is in front again (the home's own rule, Parental.SESSION; also when
- * the home's process died meanwhile, so a weak TV does not ask twice in one film), the screen goes off, or the app is installed again. Each time an app comes
- * to the front is a visit with its own number: an answer or a second look of an earlier visit does nothing. The home does not answer: nothing is done.
+ * Off, with nothing looked at, until a PIN is set and an app is locked ({@link #on}). Each time an app comes to the front is a visit with its own number: a
+ * locked one is asked about once in it, never for the app's own next windows, and an answer or a second look of an earlier visit does nothing. What the PIN
+ * opened is kept by the home alone (Parental.SESSION: until our home is in front, the screen goes off, an install, or the home's process ends); here only that
+ * this visit is open. So another app and back asks nothing of the person while the home still knows, and a home that died is a home that asks the PIN, but
+ * never in the middle of a visit. The home does not answer: nothing is done.
  * Never a loop: MAX_BRINGS in WINDOW_MS, then a pause; and STUCK_MAX brings that never got our home to the front end it until the app leaves.
  *
  * The same file is in the add-on (android/extras/build.gradle). No Android in here: tests/PinWatchRun.java.
@@ -32,20 +33,21 @@ final class PinWatch {
         return false;
     }
 
-    private final Set<String> locked = new HashSet<>(), passed = new HashSet<>();
+    private final Set<String> locked = new HashSet<>();
     private final ArrayDeque<Long> brings = new ArrayDeque<>();
     private String front;
     private int stuck, visit;
+    /** the home said, in this visit, that the PIN is not needed */
+    private boolean open;
 
     /** the locked apps now (none: no PIN, or no app locked); {@code settings}: the package of the TV's settings, never held back */
     void locked(Collection<String> pkgs, String settings) {
         locked.clear();
         for (String p : pkgs) if (!exempt(p) && !p.equals(settings)) locked.add(p);
-        passed.retainAll(locked);
         if (front != null && !locked.contains(front)) leave();   // its lock went: when it is locked again, its next window is asked about
     }
 
-    private void leave() { front = null; stuck = 0; visit++; }
+    private void leave() { front = null; open = false; stuck = 0; visit++; }
 
     /** the number of the app's stay in front now: handed to {@link #again} and {@link #answer} with what was asked in it */
     int visit() { return visit; }
@@ -55,30 +57,31 @@ final class PinWatch {
     boolean locks(String pkg) { return locked.contains(pkg); }
 
     /** our home came to the front: what the PIN opened is closed again */
-    void home() { passed.clear(); leave(); }
+    void home() { leave(); }
 
     /** the screen went off, or our home was installed again: whoever comes next gives the PIN again */
     void sleep() { home(); }
 
     /** this app was installed, replaced or removed: what the PIN opened was the one before */
-    void replaced(String pkg) { passed.remove(pkg); if (pkg != null && pkg.equals(front)) leave(); }
+    void replaced(String pkg) { if (pkg != null && pkg.equals(front)) leave(); }
 
     /** another app's window came to the front */
     int window(String pkg) {
         if (pkg == null || pkg.equals(front)) return NOTHING;
         front = pkg;
+        open = false;
         stuck = 0;
         return again(pkg, ++visit);
     }
 
     /** a while after a bring or a wait: is it still in front since then, and still not opened with the PIN */
-    int again(String pkg, int since) { return since == visit && pkg.equals(front) && locked.contains(pkg) && !passed.contains(pkg) ? ASK : NOTHING; }
+    int again(String pkg, int since) { return since == visit && pkg.equals(front) && locked.contains(pkg) && !open ? ASK : NOTHING; }
 
     /** the home's answer for {@code pkg} (null: none), asked in the visit {@code since} */
     int answer(String pkg, int since, Boolean needsPin, long now) {
         if (again(pkg, since) != ASK) return NOTHING;   // it left the front meanwhile, or the lock went
         if (needsPin == null) return NO_ANSWER;
-        if (!needsPin) { passed.add(pkg); return NOTHING; }
+        if (!needsPin) { open = true; return NOTHING; }
         if (stuck >= STUCK_MAX) return STUCK;
         while (!brings.isEmpty() && now - brings.peekFirst() >= WINDOW_MS) brings.pollFirst();
         if (brings.size() >= MAX_BRINGS) return WAIT;

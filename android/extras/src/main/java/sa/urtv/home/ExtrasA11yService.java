@@ -220,7 +220,7 @@ public class ExtrasA11yService extends AccessibilityService {
             android.view.accessibility.AccessibilityNodeInfo root = getRootInActiveWindow();   // its package only
             if (root != null && root.getPackageName() != null) pkg = root.getPackageName().toString();
         } catch (RuntimeException ignored) { }
-        if (pkg == null || pkg.equals("com.android.systemui") || pkg.equals("android") || pkg.equals(HOME_PKG) || pkg.equals(getPackageName())) return;
+        if (pkg == null || pkg.equals("com.android.systemui") || pkg.equals("android") || keyboard(pkg) || pkg.equals(HOME_PKG) || pkg.equals(getPackageName())) return;
         if (pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);
     }
 
@@ -317,7 +317,8 @@ public class ExtrasA11yService extends AccessibilityService {
         if (running != this) return;   // R-500: a locked boot, not started yet (nothing read before the unlock)
         String pkg = e.getPackageName().toString(), cls = e.getClassName() == null ? null : e.getClassName().toString();
         if (pkg.equals("com.android.systemui") || pkg.equals("android")) return;   // a volume bar or a system dialog over the app: the app in front did not change
-        lastPkg = pkg;
+        boolean keyboard = pinWatch.on() && keyboard(pkg);
+        if (!keyboard) lastPkg = pkg;
         String before = prevPkg;   // 4.4 R2g: the app in front before this window (kept in memory only, never logged)
         if (!stockPackages.contains(pkg)) prevPkg = pkg;
         long t = System.currentTimeMillis();
@@ -327,7 +328,7 @@ public class ExtrasA11yService extends AccessibilityService {
             return;
         }
         boolean front = pkg.equals(HOME_PKG);
-        if (pinWatch.on() && !pkg.equals(getPackageName())) {   // 4.4: no PIN or no locked app: nothing here
+        if (pinWatch.on() && !keyboard && !pkg.equals(getPackageName())) {   // 4.4: no PIN or no locked app: nothing here
             if (front) pinWatch.home();
             else if (pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);
         }
@@ -355,6 +356,12 @@ public class ExtrasA11yService extends AccessibilityService {
             broughtAgain = false;
             pressedOver = before != null && !before.equals(HOME_PKG) ? before : null;
         }
+    }
+
+    /** the TV's keyboard over an app is not another app: typing in a search is not a new visit (PinWatch) */
+    private boolean keyboard(String pkg) {
+        String ime = android.provider.Settings.Secure.getString(getContentResolver(), android.provider.Settings.Secure.DEFAULT_INPUT_METHOD);
+        return ime != null && ime.startsWith(pkg + "/");
     }
 
     /** 4.4: a locked app is in front: the home says (on a thread) whether its PIN was just given; if not, the home comes and asks it (PinWatch decides) */

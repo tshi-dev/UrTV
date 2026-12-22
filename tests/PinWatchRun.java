@@ -27,7 +27,10 @@ public final class PinWatchRun {
         ok("it needs the PIN: our home is brought", w.answer(YT, w.visit(), true, 0) == PinWatch.BRING);
         w.home();
         ok("the PIN was right: the home opens it, and it stays", w.window(YT) == PinWatch.ASK && w.answer(YT, w.visit(), false, 5000) == PinWatch.NOTHING && w.again(YT, w.visit()) == PinWatch.NOTHING);
-        ok("open until our home is in front: another app and back asks nothing", w.window(NF) == PinWatch.NOTHING && w.window(YT) == PinWatch.NOTHING);
+        ok("another app and back: the home is asked, it still knows, and nothing is asked of the person", w.window(NF) == PinWatch.NOTHING && w.window(YT) == PinWatch.ASK
+            && w.answer(YT, w.visit(), false, 6000) == PinWatch.NOTHING && w.window(YT) == PinWatch.NOTHING);
+        ok("the home's process ended meanwhile: the next visit needs the PIN, this one is left alone", w.again(YT, w.visit()) == PinWatch.NOTHING && w.window(NF) == PinWatch.NOTHING
+            && w.window(YT) == PinWatch.ASK && w.answer(YT, w.visit(), true, 7000) == PinWatch.BRING);
         w.home();
         ok("after our home it is asked about again", w.window(YT) == PinWatch.ASK);
 
