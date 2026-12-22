@@ -32,6 +32,11 @@ def run():
     time.sleep(2)
     go_home()
     home_ok("7 force-stopped")
+    for gap in ("0", "0.1", "0.2", "0.3", "0.5", "0.8", "1.2", "0.4"):   # Home twice at a cold start: the second press may reach a start that is closing (its crash shows in 9)
+        h = f"am start -a android.intent.action.MAIN -c android.intent.category.HOME -n {HOME_ACT}"
+        out(f"am force-stop {HOME}; {h}; sleep {gap}; {h}", 60)
+        time.sleep(4)
+    home_ok("7 Home twice at a cold start")
     out("for i in 1 2 3 4 5 6 7 8 9 10; do input keyevent KEYCODE_HOME; done", 90)
     go_home()
     home_ok("7 Home ten times fast")
