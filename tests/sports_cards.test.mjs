@@ -63,7 +63,7 @@ async function open(hash, { state = 'before', size = [461, 250], sportsJs = null
       : r.fulfill({ path: path.join(ROOT, 'dist/sports.js'), headers: { 'Access-Control-Allow-Origin': '*' } });   // the test's browser reads no file: XHR (the TV's WebView does)
     return r.abort();
   });
-  const p = await ctx.newPage();
+  const p = (await ctx.route(/\/assets\/fonts\/[^/]*$/, r => r.fulfill({ path: path.join(ROOT, 'assets/fonts', r.request().url().split('/').pop()), headers: { 'Access-Control-Allow-Origin': '*' } }).catch(() => r.abort())), await ctx.newPage());
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
   await p.clock.setFixedTime(NOW);
