@@ -295,6 +295,7 @@ public class MainActivity extends Activity {
                 View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                         | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
         setContentView(buildUi());
+        nightPeek();   // 4.4 «صور ليلية»: which half of the day the first pictures are of
         showSnapshot();   // a cold start: the home's last picture when there is a good one, at once; it fades out when the live views have painted. Never a skeleton, never black blocks
         resumeAt = SystemClock.elapsedRealtime();
         firstFrameWallpaper();   // the small copy of the last photo in the first frame
@@ -448,6 +449,7 @@ public class MainActivity extends Activity {
         super.onStart();
         shown = true;
         SaverSettingsCopy.refreshSoon(this);   // 4.4: the copy of the screensaver's settings kept fresh, at most every 30 min, on a thread
+        nightPeek();
         if (wallTrimmed) { wallTrimmed = false; if (!showKept()) returnWallpaper(); }   // 4.4 beta 4: the photo kept through a light trim, back before the first frame (WallKeep)
     }
 
@@ -746,6 +748,7 @@ public class MainActivity extends Activity {
         boolean has = wallFront.getDrawable() != null;
         // 4.4 QA-13: only the copy in memory is drawn in the first frame; the copy on disk is decoded on a thread and drawn when it is here (the
         // look's colour stays behind it meanwhile, never black), and only when no photo has come in the view by then
+        if (!has && prefs().getBoolean("wallSmallNight", false) != nightOn) { logFirstPhoto("none, the look's colour"); return; }   // «صور ليلية»: the small copy is of the other half of the day
         int how = WallFirstFrame.source(has, smallPhoto != null, true);
         if (how == WallFirstFrame.MEMORY) {
             Bitmap b = smallPhoto;
@@ -791,6 +794,7 @@ public class MainActivity extends Activity {
             int w = WallFirstFrame.SMALL_W, h = WallFirstFrame.smallHeight(src.getWidth(), src.getHeight());
             Bitmap small = Bitmap.createScaledBitmap(src, w, h, true);
             smallPhoto = small;
+            if (nightOn || prefs().contains("wallSmallNight")) prefs().edit().putBoolean("wallSmallNight", photo != null && nightOn).apply();
             java.io.File tmp = new java.io.File(getFilesDir(), WALL_SMALL + ".tmp");
             try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) { small.compress(Bitmap.CompressFormat.WEBP, 80, out); }
             if (tmp.renameTo(new java.io.File(getFilesDir(), WALL_SMALL))) smallOf = photo; else tmp.delete();
@@ -2210,6 +2214,7 @@ public class MainActivity extends Activity {
         kindApps.addAll(rest);
         if (kindRevealed) showKindRows();   // revealed once: they follow the apps (built again only when what they show changed)
         addGridRows(rest, 0, gen);
+        nightTiles();
     }
 
     private void addGridRows(List<App> rest, int from, int gen) {
@@ -2233,6 +2238,7 @@ public class MainActivity extends Activity {
             handler.post(() -> addGridRows(rest, to, gen));
             return;
         }
+        if (from > 0) nightTiles();
         // Pad the last row so tiles keep their width.
         if (row != null) for (int i = rest.size() % cols; i != 0 && i < cols; i++) row.addView(new View(this), rowCell(i, cols, 1));
         wireFocus();
@@ -2421,7 +2427,7 @@ public class MainActivity extends Activity {
         if (!inDock) {
             box.addView(label, llp(-1, -2, 0, dp(10), 0, 0));
             gridLabels.add(label);
-            if (lightNow || "sand".equals(lookNow)) label.setTextColor(palette().ink);
+            if (lightNow || nightOn || "sand".equals(lookNow)) label.setTextColor(palette().ink);
         }
 
         if (InputFav.isInput(app.pkg)) card.setOnClickListener(v -> openFavouriteInput(app));   // a favourite input (InputFav): switch to it
@@ -2822,7 +2828,7 @@ public class MainActivity extends Activity {
         int n = Math.min(barShown(), TvRowsPick.cells(dockCards.size(), MIN_DOCK));   // never one cell (TvRowsPick.cells); at most the cells a tray shows: no scroll here, no card cut
         tvCells = n;
         for (TvRows.Row r : rows) {
-            TextView name = text(11, "sans-serif-medium", lightNow || "sand".equals(lookNow) ? palette().gold : GOLD);
+            TextView name = text(11, "sans-serif-medium", lightNow || nightOn || "sand".equals(lookNow) ? palette().gold : GOLD);
             name.setShadowLayer(dp(3), 0, dp(1), palette().shadow);   // a halo in the light look, as the clock's lines
             name.setText(S.tv(TvRowsPick.WATCH_NEXT_TITLE));   // our words, whatever the apps call it
             tvNames.add(name);
@@ -3017,7 +3023,7 @@ public class MainActivity extends Activity {
         kindCards.clear();
         kindNames.clear();
         for (String[] r : rows) {
-            TextView name = text(11, "sans-serif-medium", lightNow || "sand".equals(lookNow) ? palette().gold : GOLD);
+            TextView name = text(11, "sans-serif-medium", lightNow || nightOn || "sand".equals(lookNow) ? palette().gold : GOLD);
             name.setShadowLayer(dp(3), 0, dp(1), palette().shadow);   // as «كمّل المشاهدة»'s name
             name.setText(S.tv(AppKinds.title(r[0])));
             kindNames.add(name);
@@ -3037,6 +3043,7 @@ public class MainActivity extends Activity {
             kindRowsBox.addView(line, llp(-1, -2, 0, 0, 0, tv != null ? bar(TvosPlan.TILE_GAP) : 0));   // «tvOS»: the other apps follow with no name over them
             kindCards.add(cards);
         }
+        nightTiles();
         wireFocus();
         if (hadRow >= 0) {   // the card had the focus and was built again: the same place, or the nearest one left
             if (hadRow < kindCards.size()) kindCards.get(hadRow).get(Math.min(hadAt, kindCards.get(hadRow).size() - 1)).requestFocus();
@@ -4195,6 +4202,7 @@ public class MainActivity extends Activity {
         View added = tile(app, true);   // tile() puts it in dockCards and cardByPkg
         View endFirst = settingsBox != null && settingsBox.getParent() == dockRow ? settingsBox : allAppsBox;   // before the end tiles
         dockRow.addView(added, endFirst != null && endFirst.getParent() == dockRow ? dockRow.indexOfChild(endFirst) : dockRow.getChildCount());   // before «كل التطبيقات» of «زجاجي»
+        nightTiles();
         for (int i = 0; i < dockRow.getChildCount(); i++) dockRow.getChildAt(i).setLayoutParams(dockCell(i, dockRow.getChildCount()));
         Toast.makeText(this, S.t("أُضيف إلى المفضلة: %s", app.label), Toast.LENGTH_SHORT).show();
     }
@@ -4813,7 +4821,7 @@ public class MainActivity extends Activity {
 
     /** LAYOUT.md §5: the focused app's name under the tray reads in both modes: the light's ink with a soft white halo, or white with a dark one (it was white on the light veil) */
     private void zoomLabel(boolean light) {
-        zoomName.setTextColor(light ? palette().ink : Color.WHITE);
+        zoomName.setTextColor(light || nightOn ? palette().ink : Color.WHITE);
         zoomName.setShadowLayer(dp(light ? 8 : 12), 0, 0, light ? 0xB3FFFFFF : 0x99000000);
     }
 
@@ -5057,7 +5065,7 @@ public class MainActivity extends Activity {
 
     /** The home in the light or the dark look; nothing is touched while the look stays the same. */
     /** the home's own colours now: the light or the dark, and «رملي»'s own pair when that look is chosen (Look.of) */
-    private Look.Palette palette() { return Look.of(lookNow, lightNow); }
+    private Look.Palette palette() { Look.Palette p = Look.of(lookNow, lightNow); return nightOn ? Look.night(p) : p; }
     /** the look applyLook last painted (a change of look repaints even when the light stays) */
     private String paletteLook = "";
 
@@ -5085,6 +5093,7 @@ public class MainActivity extends Activity {
         GlassSource.setHomeLight(this, light);   // «تلقائي» on the other screens follows the home (kept only when it changes)
         String key = lookNow + "|" + GlassStyle.barPercent() + "|" + GlassStyle.dimPercent() + "|" + GlassStyle.focusStyle() + "|" + GlassStyle.of(lookNow, false).accent + "|" + GlassStyle.materialKey();   // a touch of «اللون والتحكم» repaints too
         if (stage() != null) key += (tv != null ? "|tvos" : "|couch") + light;
+        if (nightOn) key += "|night";
         final boolean cardsLight = light;
         if (stage() != null) { if (ownLight() != light) { ownLight(light); handler.post(this::buildApps); } light = false; }   // LAYOUT.md §10: only its glass turns light; the photo, the clock and the words over it stay
         if (light == lightNow && key.equals(paletteLook)) return;
@@ -5422,6 +5431,7 @@ public class MainActivity extends Activity {
         boolean glass = glassClock(cfg.homeClock, homeCard != null && homeCard.shownCards() > 0, homeCard != null && homeCard.inRow());
         photoGlassTick(cfg, !on && glass);
         if (!on && sceneHome == null && !scenesOn) return;   // the home as it was (the default): nothing of the scenes is made, read, timed or downloaded
+        if (on && sceneHome == null && nightGen >= 0 && wallFront.getDrawable() instanceof BitmapDrawable) sceneFrom = ((BitmapDrawable) wallFront.getDrawable()).getBitmap();   // the morning after «صور ليلية»: over its photo
         if (on && sceneHome == null) {   // chosen: the layer is made now, over the photos and under the dimming and the scrims
             sceneBlank = false;   // review F111: a new layer starts not blank
             sceneHome = new SceneHome(this, Ram.tier(this), font("display"));
@@ -5438,6 +5448,7 @@ public class MainActivity extends Activity {
             boolean[] mood = sceneMood(cfg);
             sceneHome.mood(cfg.sceneByTime, mood[0], cfg.sceneByWeather, mood[1]);
         } else if (sceneHome != null) {   // turned off: the layer goes whole (its views, its pictures, its timer and its thread)
+            if (nightOn) photoStays(sceneHome.picture());   // «صور ليلية»: the scene stays as a photo until the dark one is here, never a black home between
             sceneHome.shutdown();
             sceneBackdrop.removeView(sceneHome);
             sceneHome = null;
@@ -5588,6 +5599,7 @@ public class MainActivity extends Activity {
 
     private void updateClock(ConfigSnapshot cfg) {
         if (lookPreview != null && cfg != null) cfg = cfg.withLook(lookPreview[0], lookPreview[1], lookPreview[2], lookPreview[3], lookPreview[4]);   // 4.5 «المظهر»: what is under the focus, never saved
+        cfg = nightTick(cfg);
         lastCfg = cfg;   // «مركز التحكم»'s «الأذان والإقامة» reads the times from it
         long ms = System.currentTimeMillis();
         clockDrawnAt = ms;
@@ -5608,8 +5620,10 @@ public class MainActivity extends Activity {
         footballHeader();
         lookNow = cfg.look();
         boolean couchTurned = couchTick(cfg);
+        if (stage() != null) stage().night(nightOn);
         applyLook(Look.light(cfg.appearance(), dayBySun(cfg), h * 60 + now.get(Calendar.MINUTE)));
         GlassStyle.Look glassNow = ownLight() ? GlassStyle.of(lookNow, true) : homeGlass();   // «كنبة» in light: dark marks on its light button
+        glassNow = nightGlass(glassNow);
         for (Pill p : new Pill[] {inputsPill, tasksPill, tilawahPill, centerPill, marketsPill, matchesPill, searchPill, phonePill, updatePill, bellPill}) if (p != null) p.look(glassNow);   // «رملي»: its own buttons
         if (pillBar != null) pillBar.look(GlassStyle.material(glassNow, lookNow, GlassStyle.QUICK));
         for (View v : pills) if (v instanceof Pill) ((Pill) v).look(glassNow);   // and every pill of the row, whatever else is added to it: six buttons, one style (step 28: two stayed grey circles)
@@ -5618,6 +5632,8 @@ public class MainActivity extends Activity {
         ampm.setText(ClockText.suffix(h, h24));
         ampm.setVisibility(h24 ? View.GONE : View.VISIBLE);
         if (stage() != null) couchMinute(cfg); else sceneTick(cfg);
+        if (photoGlass != null) photoGlass.soft(nightOn ? NightPics.INK : 0);
+        if (nightGen >= 0) { if (!scenesOn && nightGen == wallGen && wallFront != null) nextWallpaper(); nightGen = -1; }   // it turned and nothing asked for the other photos yet
         alignApps(cfg.appsAlign);   // 4.4 beta 2 «محاذاة التطبيقات»
         String wayNow = ownWay(cfg);   // «كنبة»: one glass tray of icons, whatever the other looks' way is
         boolean couchNow = couch != null;
@@ -5948,6 +5964,111 @@ public class MainActivity extends Activity {
         if (tv != null) tv.tray(tray).dim(shade > 0f ? palette().shade : 0);
     }
 
+    // ---------------------------------------------------------------- 4.4 «صور ليلية» (NightPics): dark photos and soft words from Isha to Fajr
+
+    private boolean nightOn;   // it is night now and the setting is on; false for everyone who never turned it on
+    private int nightGen = -1;   // the night came or went and its photo is still to be asked for: wallGen as it was then
+
+    /** is it night by this settings fragment? {@code place}, {@code ticket}: as for the prayer times (ConfigSnapshot.placeFragment); off: nothing is worked out */
+    private boolean nightNow(String fragment, String place, long ticket) {
+        String said = NightPics.said(fragment);
+        if (said == null) return false;
+        long now = System.currentTimeMillis(), fajr = 0, isha = 0;
+        if (NightPics.TIMES.equals(said)) try {
+            sa.urtv.home.tilawah.DayParts d = sa.urtv.home.tilawah.DayParts.now(this, place, ticket);
+            fajr = d.fajr;
+            isha = d.isha;
+        } catch (RuntimeException ignored) { }   // its times are not known: by the clock
+        String[] zone = ClockZone.parse(fragment);
+        Calendar c = ClockZone.at(now, zone == null ? java.util.TimeZone.getDefault().getID() : zone[1]);
+        return NightPics.night(said, now, fajr, isha, c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE));
+    }
+
+    /** before a return or a start draws anything: by the settings as this process last knew them */
+    private void nightPeek() { String f = ConfigSnapshot.lastFragment(this); nightSet(nightNow(f, null, 0)); }
+
+    private void nightSet(boolean on) {
+        if (on == nightOn) return;
+        nightOn = on;
+        HomeSnapshot.night = on;
+        nightGen = wallGen;
+        wallKept = null; wallKeptKey = null;   // a photo kept for the return is the other half of the day's
+        CouchRing.ink(on ? NightPics.INK : 0xFFFFFFFF);
+        nightTiles();
+        // the home was not in front (it slept, the clock moved, another app was up): nothing bright is shown first, the backdrop comes with its dark photo
+        boolean bright = wallFront != null && (wallFront.getDrawable() != null || stage() != null && stage().covers() || sceneHome != null);
+        if (on && !resumed && bright && sceneBackdrop != null) {
+            nightQuick = true;
+            sceneBackdrop.setAlpha(0f);
+            if (stage() != null) stage().atOnce(this::nightReady);
+            handler.postDelayed(nightShown, 3000);
+        }
+    }
+
+    private boolean nightQuick;
+    /** the backdrop back, with the dark photo on it (or without one after 3 s: never hidden for good) */
+    private final Runnable nightShown = () -> { nightQuick = false; if (sceneBackdrop != null) sceneBackdrop.setAlpha(1f); };
+    private void nightReady() { if (nightQuick) { handler.removeCallbacks(nightShown); nightShown.run(); } }
+
+    /** the minute: the settings the home is drawn from now, at night on dark photos and in the dark light */
+    private ConfigSnapshot nightTick(ConfigSnapshot cfg) {
+        nightSet(nightNow(cfg.fragment, cfg.placeFragment(), cfg.placeTicket()));
+        return nightOn ? cfg.atNight() : cfg;
+    }
+
+    /** the apps' tiles at 72 percent of their light at night, whole again by day; asked again when a row was built */
+    private final java.util.Map<View, Drawable> nightShades = new java.util.WeakHashMap<>();
+    private void nightTiles() {
+        if (!nightOn && nightShades.isEmpty()) return;
+        for (Map.Entry<View, Drawable> e : nightShades.entrySet()) if (e.getKey() != null) e.getKey().getOverlay().remove(e.getValue());
+        nightShades.clear();
+        if (nightOn) for (View box : new View[] {dockRow, grid, kindRowsBox}) if (box != null) nightTiles(box);
+    }
+    private void nightTiles(View v) {
+        if (v.getClipToOutline() && v.isFocusable()) {   // a tile: the shade in its overlay is cut by its own rounded edge
+            Drawable d = new android.graphics.drawable.ColorDrawable(NightPics.TILE);
+            d.setBounds(0, 0, 4000, 4000);
+            v.getOverlay().add(d);
+            nightShades.put(v, d);
+        } else if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) nightTiles(((ViewGroup) v).getChildAt(i));
+    }
+
+    /** the quick buttons' look with the soft words */
+    private GlassStyle.Look nightGlass(GlassStyle.Look l) {
+        return !nightOn ? l : new GlassStyle.Look(l.light, l.base, l.scrim, l.scrimMin, NightPics.INK, NightPics.SOFT, NightPics.INK, l.warn, l.panel, l.line, l.dialog, l.focus, l.onFocus, l.onFocusSub, l.hint, l.ring);
+    }
+
+    /** nextWallpaper at night: our dark photos (in the app) and the person's own that are dark; theirs alone when they asked for theirs only and enough are (NightPics.alone) */
+    private void nightWallpaper(int gen, boolean stay) {
+        new Thread(() -> {
+            Object[] own = ownInfo();
+            prefs().edit().putLong("ownRev", (Long) own[2]).putString("homePacksRev", (String) homePackInfo()[2]).apply();   // seen (checkOwnChanged)
+            if (wallIndex < 0) wallIndex = Math.max(0, prefs().getInt("wallpaper", 0));   // the day's turn, kept for the morning
+            int all = (Integer) own[0];
+            int[] dark = NightPics.numbers((String) own[3], all);
+            List<String> ours = new ArrayList<>();
+            try { for (String f : getAssets().list("night")) if (f.endsWith(".jpg")) ours.add("night/" + f); } catch (java.io.IOException ignored) { }
+            int base = NightPics.alone(dark.length, all, "only".equals(own[1])) ? 0 : ours.size(), total = base + dark.length;
+            if (total == 0) return;
+            int at = prefs().getInt("wallNight", -1);
+            at = at < 0 ? 0 : (stay ? at : at + 1) % (total * 4096);
+            prefs().edit().putInt("wallNight", at).apply();
+            int idx = WallShuffle.of(total, at / total)[at % total];
+            Bitmap bm = null;
+            String key = null;
+            if (idx >= base) {
+                int n = dark[idx - base];
+                try { bm = decode(() -> getContentResolver().openInputStream(OWN.buildUpon().appendPath(String.valueOf(n)).build())); key = "own:" + n + ":" + own[2]; } catch (java.io.IOException | RuntimeException ignored) { }
+            }
+            for (int i = 0; bm == null && i < ours.size(); i++) {
+                String f = ours.get((idx + i) % ours.size());
+                try { bm = decode(() -> getAssets().open(f)); key = "bundled:" + f; } catch (java.io.IOException | RuntimeException ignored) { }
+            }
+            showWallpaperIfCurrent(bm, gen, key);
+            if (gen == wallGen && bm != null) { GlassSource.update(this, bm, key); readGlassBackdrop(); }
+        }, "night-photo").start();
+    }
+
     // ---------------------------------------------------------------- wallpaper
 
     private ImageView wallpaperLayer() {
@@ -6068,17 +6189,18 @@ public class MainActivity extends Activity {
     // The owner's own photos («صوري»), read from the screensaver app's ConfigProvider (READ_CONFIG, read only).
     static final Uri OWN = Uri.parse("content://sa.urtv.screensaver.config/own");
 
-    /** {how many, mode, rev}: none, mix and 0 when the screensaver app has none or does not answer */
+    /** {how many, mode, rev, the dark ones' numbers}: none, mix and 0 when the screensaver app has none or does not answer */
     private Object[] ownInfo() {
-        try (Cursor c = getContentResolver().query(OWN, new String[] {"n", "mode", "rev", "home"}, null, null, null)) {   // no "dates": the screensaver app does not stat every photo for the home's wallpaper
+        try (Cursor c = getContentResolver().query(OWN, new String[] {"n", "mode", "rev", "home", "dark"}, null, null, null)) {   // no "dates": the screensaver app does not stat every photo for the home's wallpaper
             // an older screensaver app answers any path with its settings instead: no "n" column, no photos
             if (c != null && c.getColumnIndex("n") == 0 && c.moveToFirst()) {
                 int h = c.getColumnIndex("home");   // the home's own choice for «صوري» («مع صورنا», «فقط», «بدون»); an older screensaver says only the mode
                 String home = h >= 0 && c.getString(h) != null ? c.getString(h) : c.getString(1);
-                return new Object[] {"off".equals(home) ? 0 : c.getInt(0), "off".equals(home) ? "mix" : home, c.getLong(2)};
+                int d = c.getColumnIndex("dark");   // 4.4 «صور ليلية»: the numbers of the dark ones; an older screensaver says nothing: none
+                return new Object[] {"off".equals(home) ? 0 : c.getInt(0), "off".equals(home) ? "mix" : home, c.getLong(2), d >= 0 ? c.getString(d) : ""};
             }
         } catch (RuntimeException ignored) { }
-        return new Object[] {0, "mix", 0L};
+        return new Object[] {0, "mix", 0L, ""};
     }
 
     // 4.3: the packs the home's wallpaper rotates (the screensaver app's «المظهر والخلفيات»): which packs and how many photos each, whether «صورنا» is in, and a revision
@@ -6136,6 +6258,7 @@ public class MainActivity extends Activity {
         if (wallpapers.length == 0) return;
         if (!stay) prefs().edit().putLong("wallpaperAt", System.currentTimeMillis()).apply();   // the interval starts now (on this thread: the return's check sees it at once)
         final int gen = ++wallGen;   // a photo that arrives after a newer request is not shown
+        if (nightOn) { nightWallpaper(gen, stay); scheduleWallpaper(WALLPAPER_INTERVAL_MS); return; }
         new Thread(() -> {
             // 4.3.1 hotfix: what is on the device (the screensaver app's provider, the disk) is read HERE, off the main thread: a dead screensaver process cold-starts for the first query and used to block the home's return
             final Object[] own = ownInfo();
@@ -6255,11 +6378,12 @@ public class MainActivity extends Activity {
         if (WallFirstFrame.smallDue(photo, smallOf, smallPhoto != null)) new Thread(() -> saveSmallPhoto(forSmall, photo), "wall-small").start();
         wallFront.setAlpha(0f);
         final ImageView shown = wallFront;
-        shown.animate().alpha(1f).setDuration(firstWallpaper ? 600 : 2000).withEndAction(() -> {
+        shown.animate().alpha(1f).setDuration(nightQuick ? 0 : firstWallpaper ? 600 : 2000).withEndAction(() -> {
             // release the previous photo: the view this fade was above, not whichever is behind by now (a newer photo may have swapped them)
             if (old != wallFront && old != shown) old.setImageDrawable(null);
         }).start();
         firstWallpaper = false;
+        if (stage() == null) nightReady();   // (a look with its own stage: when its picture is whole)
         if (stage() != null && stage().covers()) { shown.animate().cancel(); shown.setAlpha(1f); old.setImageDrawable(null); }   // «كنبة»: a scene is over it and fades out itself: never two half pictures over black
     }
 

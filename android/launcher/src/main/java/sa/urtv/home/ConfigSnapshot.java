@@ -104,6 +104,9 @@ final class ConfigSnapshot {
     /** The same values, marked as an old copy. */
     ConfigSnapshot asStale() { ConfigSnapshot c = new ConfigSnapshot(fragment, greetingOn, adhanBarOn, listenPillOn, updateBellOn, appearance, watchNextOn, look, true, placeTicket); c.favBar = favBar; c.tweaks = tweaks; c.pagesDark = pagesDark; c.pillsHidden = pillsHidden; c.matchApp = matchApp; c.cityChosen = cityChosen; c.homeLayout = homeLayout; c.scenePacks = scenePacks; c.sceneStay = sceneStay; c.sceneByTime = sceneByTime; c.sceneByWeather = sceneByWeather; c.homeBg = homeBg; c.homeClock = homeClock; c.appsStyle = appsStyle; c.glassSize = glassSize; c.glassRows = glassRows; c.appsAlign = appsAlign; c.uiSmooth = uiSmooth; c.homePanel = homePanel; c.homePanels = homePanels; c.layoutSaid = layoutSaid; c.cardFit = cardFit; c.keyApps = keyApps; c.greetingName = greetingName; return c; }
 
+    /** 4.4 «صور ليلية» while it is night (NightPics): the same home in its dark light, on our dark photos; never saved */
+    ConfigSnapshot atNight() { return withLook(null, "photos", null, null, Look.DARK); }
+
     /**
      * 4.5 «المظهر»'s preview (LookPreview): the same values with the look's parts a choice under the focus would give, never saved: the layout,
      * the background, the clock, the apps' way and the light (null: the saved one). A copy marked as the answer it was made from (not stale).

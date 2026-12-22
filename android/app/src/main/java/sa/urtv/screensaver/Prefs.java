@@ -791,6 +791,20 @@ final class Prefs {
     void setOccasion(boolean v) { sp.edit().putBoolean("occasion", v).apply(); }
     boolean nightDim() { return sp.getBoolean("nightDim", true); }
     void setNightDim(boolean v) { sp.edit().putBoolean("nightDim", v).apply(); }
+    /** 4.4 «صور ليلية» (NightPics): dark pictures and soft words from Isha to Fajr, on the home and the screensaver; off by default. While it is on «تعتيم الليل» does not dim */
+    boolean nightPics() { return sp.getBoolean("nightPics", false); }
+    void setNightPics(boolean v) { sp.edit().putBoolean("nightPics", v).apply(); if (v) OwnDark.soon(ctx, null); }
+    /** the row's own line: from when to when, and what happens to the person's own photos */
+    String nightPicsLabel() {
+        if (!nightPics()) return "متوقف";
+        int all = Own.count(ctx), dark = NightPics.numbers(OwnDark.known(ctx), all).length;
+        boolean home = !"off".equals(homeMineEffective()) && !Own.ALBUM.equals(homeMineEffective()), saver = !Own.ALBUM.equals(Own.mode(ctx));
+        boolean theirs = all > 0 && (home || saver), only = Own.ONLY.equals(homeMineEffective()) || Own.ONLY.equals(Own.mode(ctx));
+        if (cityChosen()) return !theirs ? "من العشاء إلى الفجر، صور غامقة بدل خلفيتك" : dark == 0 ? "من العشاء إلى الفجر، صورنا بدل صورك الفاتحة"
+                : NightPics.alone(dark, all, only) ? "من العشاء إلى الفجر، الغامق من صورك" : "من العشاء إلى الفجر، صورك الغامقة وصورنا";
+        return !theirs ? "من ٨ مساءً إلى ٥ الفجر، صور غامقة" : dark == 0 ? "من ٨ مساءً إلى ٥ الفجر، صورنا الغامقة"
+                : NightPics.alone(dark, all, only) ? "من ٨ مساءً إلى ٥ الفجر، صورك الغامقة" : "من ٨ مساءً إلى ٥ الفجر، صورك الغامقة وصورنا";
+    }
     boolean tasksPill() { return sp.getBoolean("tasksPill", true); }
     void setTasksPill(boolean v) { sp.edit().putBoolean("tasksPill", v).apply(); }
 
@@ -1023,7 +1037,7 @@ final class Prefs {
             + (clearText() ? "&clear=1" : "")   // «نص أوضح»: the page rewrites its greys to full ink
             + (lowRam(ctx) ? "&lowram=1" : midRam(ctx) ? "&midram=1" : "")   // a weak TV (a user report on 4.1, lag): the page's slower timers, no seconds, no transitions
             + HomeExit.fragment(homeExit())
-            + (occasion() ? "" : "&occasion=0") + (nightDim() ? "" : "&nightdim=0") + (tasksPill() ? "" : "&taskspill=0")
+            + (occasion() ? "" : "&occasion=0") + (nightDim() ? "" : "&nightdim=0") + (nightPics() ? "&nightpics=" + (cityChosen() ? NightPics.TIMES : NightPics.CLOCK) : "") + (tasksPill() ? "" : "&taskspill=0")
             + (backSaver() ? "&backsaver=1" : "") + (backTwice() ? "&backtwice=1" : "")
             + (fbHideDone() ? "&fbhide=1" : "") + (kickoff() ? "" : "&ko=0") + (kickoffGoal() ? "&kogoal=1" : "") + (kickoffEnd() ? "&koend=1" : "") + (dateNum() ? "&datenum=1" : "") + (searchPill() ? "&searchpill=1" : "")   // the football home without the games that ended
             + "&cardstyle=" + cardStyle()
@@ -1070,7 +1084,8 @@ final class Prefs {
     /** The owner's own photos: how many and mix/only; nothing at all while there are none, so the page is as before. «ألبوم صوري» adds its two choices only when they are not the defaults. */
     private String ownParam() {
         int n = Own.count(ctx);
-        return n == 0 ? "" : "&own=" + n + "&ownmode=" + Own.mode(ctx) + albumParam();
+        if (n > 0 && nightPics()) OwnDark.soon(ctx, null);   // a photo added since: known at the next start
+        return n == 0 ? "" : "&own=" + n + "&ownmode=" + Own.mode(ctx) + (nightPics() ? "&owndark=" + OwnDark.known(ctx) : "") + albumParam();
     }
 
     /** «ألبوم صوري» (card album): a photo every 4 s with a crossfade (the default) or one a minute; the photo's date under it (on by default). */

@@ -91,7 +91,20 @@ final class SceneClock extends View {
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) { shaderFor(w, h); }
 
+    /** 4.4 «صور ليلية»: the digits in one soft colour (0: the glass) */
+    private int soft;
+    void setSoft(int color) { if (color != soft) { soft = color; shaderFor(getWidth(), getHeight()); invalidate(); } }
+
     private void shaderFor(int w, int h) {
+        if (soft != 0) {
+            fill.setShader(null);
+            fill.setColorFilter(null);
+            fill.setColor(soft);
+            edge.setColor(0);
+            shadow.setColor(0x33000000);
+            shadow.setShadowLayer(12 * density, 0, 3 * density, 0x59000000);
+            return;
+        }
         if (glass == null || w == 0 || h == 0) { fill.setShader(null); return; }
         BitmapShader sh = new BitmapShader(glass, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
         Matrix m = new Matrix();

@@ -797,6 +797,14 @@
   .rm-b{flex:1;display:flex;align-items:center;justify-content:center;gap:.5em;font:inherit;font-weight:500;color:#1C2420;background:#fff;border:2px solid #D8DDD9;border-radius:.6em;padding:.7em .6em;cursor:pointer}
   .rm-b.on{outline:3px solid #1F8A5B;outline-offset:2px}
   .rm-b.go{background:#23996B;border-color:#23996B;color:#fff}
+  /* 4.4 «صور ليلية» (nightTick): the clock and the words in a soft warm white over the dark photos; the cards on the home take the same two inks */
+  html.nt body{--sand:#C9C1B4;--dim:#B8B0A3;--gold:#C9C1B4;--gold-2:#C9C1B4;--gold-3:#C9C1B4;--gold-hi:#C9C1B4;--gold-rgb:201,193,180;--hink:#C9C1B4;--hsub:#B8B0A3;--hacc:#C9C1B4;--haccrgb:201,193,180}
+  html.nt.hero .week li.hf,html.nt.hero .week.cfalb > .hd{color:#C9C1B4!important}html.nt.hero li.hf .hx .on b{border-bottom-color:#C9C1B4}
+  html.nt[class*="sd-"] .clock,html.nt .sd-line,html.nt .sd-line .n,html.nt .sd-line .n b,html.nt .sd-big-d,html.nt .sd-fdate,html.nt .sd-verse,html.nt .sd-verse .o,html.nt .sd-verse .s,html.nt .sd-dl .p,html.nt .sd-dl .p i,html.nt .sd-dl .p.next b,html.nt .sd-dl .p.next i,html.nt .sd-dl .left,
+  html.nt .sd-bar,html.nt .sd-bar .c b,html.nt .sd-bar .one .k,html.nt .sd-bar .one .r,html.nt .sd-wx,html.nt .sd-wx span{color:#C9C1B4}
+  html.nt .sd-bar .c.past b,html.nt .sd-bar .c.past i{color:#B8B0A3}html.nt .sd-bar .c.next{background:#C9C1B4}html.nt .sd-bar .c.next b{color:#1A1409}
+  html.nt .sd-dl .done,html.nt .sd-dl .now{background:#C9C1B4}
+  html.nt.sd-glass .clock{background:none;-webkit-text-stroke:0;filter:none}html.nt.sd-glass .clock *{color:#C9C1B4!important}
   .dimmer{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;opacity:0;pointer-events:none;z-index:30;transition:opacity 6s linear}
   .stage{transition:transform 3s ease}
   .sc{color:var(--gold-3);letter-spacing:0}
@@ -1394,6 +1402,10 @@ let PAGE_SKIPPED = false, PAGE_FULL = false;   // PAGE_FULL: the full screensave
 const BGS = [
 __BG_SET__
 ];
+// 4.4 «صور ليلية»: our photos that are dark themselves (assets/night)
+const NIGHTS = [
+__NIGHT_SET__
+];
 // the app passes the chosen city in the URL fragment: #city=..&lat=..&lon=..&tz=..
 const _Q = new URLSearchParams((location.hash || '').replace(/^#/, ''));
 if(_Q.get('clean'))document.documentElement.classList.add('clean','cl'+_Q.get('clean'));
@@ -1499,6 +1511,9 @@ const CONFIG = {
   // suhoor; the place stays, so nothing else moves) and #nightdim=0 keeps the night as bright as the day (no dimmer)
   occasion: _Q.get('occasion') !== '0',
   nightDim: _Q.get('nightdim') !== '0',
+  // «صور ليلية» #nightpics=1 (Isha to Fajr by the city's times) or 2 (no city was chosen: 20:00 to 05:00); #owndark=1,4: which of their own photos are dark (NightPics)
+  nightPics: ['1', '2'].includes(_Q.get('nightpics')) ? _Q.get('nightpics') : '',
+  ownDark: _list('owndark').map(Number),
   // «تبديل الآية والحديث»: #versemin=3 or 10 minutes
   verseMin: ({3:3, 10:10})[_Q.get('versemin')] || 0,
   // «الآية والحديث»: #versekind=verse only verses, #versekind=hadith only hadith
@@ -5121,9 +5136,32 @@ function dustWord(pm, vis){
   return pm >= 400 && vis < 3000 ? 'غبار كثيف' : 'غبار';
 }
 
+// 4.4 «صور ليلية» (off by default): is it night now? The launcher's NightPics.night is the same rule
+function nightNow(){
+  if(!CONFIG.nightPics) return false;
+  const p = riyadhParts(), now = p.h * 60 + p.mi, at = k => { const v = DAY_TIMES && DAY_TIMES[k]; if(!v) return -1; const [h, m] = String(v).split(':').map(Number); return h * 60 + m; };
+  const fajr = at('Fajr'), isha = at('Isha');
+  if(CONFIG.nightPics === '1' && fajr > 0 && isha > fajr) return now < fajr || now >= isha;
+  return now >= 20 * 60 || now < 5 * 60;
+}
+let NIGHT_ON = false;
+// the words turn with a class and the photo as every photo changes (the next one is loaded first): nothing is built again, nothing is black between
+function nightTick(){
+  const on = nightNow();
+  if(on === NIGHT_ON) return;
+  NIGHT_ON = on;
+  document.documentElement.classList.toggle('nt', on);
+  if(PAGE_FULL) applyBackground(true);
+}
+if(CONFIG.nightPics && !CONFIG.matchPage){
+  setInterval(nightTick, 5000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) nightTick(); });
+}
+
 // night dimming: transparent by day, dark after 21:00 and before 07:00
 function applyNight(){
-  if(!CONFIG.nightDim){ const el = document.getElementById('dimmer'); if(el && el.style.opacity !== '0') el.style.opacity = '0'; return; }   // #nightdim=0
+  if(CONFIG.nightPics) nightTick();   // dark pictures in place of the dimming, never both
+  if(!CONFIG.nightDim || CONFIG.nightPics){ const el = document.getElementById('dimmer'); if(el && el.style.opacity !== '0') el.style.opacity = '0'; return; }   // #nightdim=0
   const p = riyadhParts();
   const h = p.h + p.mi/60;
   const MAX = 0.46;
@@ -5319,8 +5357,9 @@ const PHOTO_GUARD_MS = 8000;
 function photoGuard(){
   if(CONFIG.widget) return;   // the launcher's card: no photo of its own
   const bundled = k => {
-    if(k >= BGS.length){ photoLog('bundled', ''); return; }
-    const b = BGS[k], img = new Image();
+    const all = NIGHT_ON ? NIGHTS : BGS;
+    if(k >= all.length){ photoLog('bundled', ''); return; }
+    const b = all[k], img = new Image();
     img.onload = () => showBackground(b.u, b);
     img.onerror = () => bundled(k + 1);
     img.src = b.u;
@@ -5356,13 +5395,15 @@ function applyBackground(force){
     const slot = riyadhDayNumber() * (86400 / slotSec) + Math.floor((p.h * 3600 + p.mi * 60 + (p.s || 0)) / slotSec);
     if(slot === BG_SLOT && !force) return;
     BG_SLOT = slot; BG_TURN++;   // a photo of theirs still on its way for an earlier turn is dropped
-    const only = OWN_ONLY(), own = CONFIG.ownMode === 'album' ? [] : ownPhotos(), packs = only ? [] : packPhotos(), mine = own.concat(packs);   // theirs: their own photos, then the packs'
-    const set = !only && REMOTE_BGS.length ? photoSet(REMOTE_BGS.length).map(k => REMOTE_BGS[k]) : [];
-    const local = BGS[slot % BGS.length];
+    // «صور ليلية»: at night ours are the dark set, theirs the dark ones of their own (alone when they asked for theirs only and enough are dark); the packs rest
+    const night = NIGHT_ON, all = CONFIG.ownMode === 'album' ? [] : ownPhotos(), own = night ? all.filter((x, k) => CONFIG.ownDark.includes(k + 1)) : all, LOCAL = night ? NIGHTS : BGS;
+    const only = OWN_ONLY() && (!night || own.length > 0 && (own.length >= 3 || own.length === all.length)), packs = only || night ? [] : packPhotos(), mine = own.concat(packs);   // theirs: their own photos, then the packs'
+    const set = !only && !night && REMOTE_BGS.length ? photoSet(REMOTE_BGS.length).map(k => REMOTE_BGS[k]) : [];
+    const local = LOCAL[slot % LOCAL.length];
     // what rotates: ours (the hosted set, else the bundled photos once the owner has some), then the owner's
     let pool = own;
     if(!only){
-      const ours = !CONFIG.ours ? [] : set.length ? set.map(b => ({url: PHOTO_BASE + b.f, b})) : mine.length ? BGS.map(b => ({url: b.u, b, bundled: true})) : [];
+      const ours = night ? NIGHTS.map(b => ({url: b.u, b, bundled: true})) : !CONFIG.ours ? [] : set.length ? set.map(b => ({url: PHOTO_BASE + b.f, b})) : mine.length ? BGS.map(b => ({url: b.u, b, bundled: true})) : [];
       pool = ours.concat(mine);
     }
     if(!pool.length){ showBackground(local.u, local); return; }
@@ -5377,7 +5418,7 @@ function applyBackground(force){
     const fallback = () => { if(!done && !document.querySelector('.photo').style.backgroundImage) showBackground(local.u, local); };
     const t = setTimeout(fallback, 1200);
     const img = new Image();
-    img.onload = () => { done = true; clearTimeout(t); showBackground(url, b); };
+    img.onload = () => { done = true; clearTimeout(t); if(NIGHT_ON === night) showBackground(url, b); };
     img.onerror = () => { photoLog('hosted', url); clearTimeout(t); fallback(); done = true; };
     img.src = url;
     // fetch the rest of the set once, quietly, so the app has each one on disk before its turn

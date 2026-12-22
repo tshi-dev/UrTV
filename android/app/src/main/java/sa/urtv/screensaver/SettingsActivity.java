@@ -579,7 +579,11 @@ public class SettingsActivity extends Activity {
         // shown by default as always; OK hides it (and shows it again)
         row("المناسبة القادمة", prefs.occasion() ? "ظاهرة، كم باقي على رمضان والأعياد" : "مخفية، كم باقي على رمضان والأعياد", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setOccasion(!prefs.occasion()); render(); } });
-        row("تعتيم الليل", prefs.nightDim() ? "مفعّل، من ٩ مساءً إلى ٧ الصباح" : "متوقف، نفس الإضاءة طول الليل", R.drawable.ic_eye,
+        // 4.4 «صور ليلية»: dark pictures and soft words from Isha to Fajr, on the home and the screensaver, in place of the dimming (NightPics)
+        if (prefs.nightPics()) OwnDark.soon(this, () -> runOnUiThread(() -> { if (!isDestroyed()) render(); }));
+        row("صور ليلية", prefs.nightPicsLabel(), R.drawable.ic_eye,
+            new Runnable() { public void run() { prefs.setNightPics(!prefs.nightPics()); render(); } });
+        row("تعتيم الليل", prefs.nightPics() ? "«صور ليلية» تعمل بدله" : prefs.nightDim() ? "مفعّل، من ٩ مساءً إلى ٧ الصباح" : "متوقف، نفس الإضاءة طول الليل", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setNightDim(!prefs.nightDim()); render(); } });
         row("المناسبات الوطنية", Prefs.nationalLabel(prefs.national()), R.drawable.ic_eye,
             new Runnable() { public void run() { pickNational(); } });

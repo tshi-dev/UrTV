@@ -52,7 +52,7 @@ final class CouchHome {
         sh = r.getDisplayMetrics().heightPixels;
         glass = new CouchGlass(Ram.low(a));
         stage = new CouchStage(a, Ram.tier(a), digits, new CouchStage.Home() {
-            @Override public void glass(CouchGlass.Baked b, long ms) { glass.scene(b, ms); shade.set(b.tint, b.top, ms); ink(b.dark, ms); }
+            @Override public void glass(CouchGlass.Baked b, long ms) { glass.scene(b, ms); shade.set(b.tint, b.top, ms); ink(b.dark, b.night, ms); }
             @Override public void photos(boolean wanted) { host.photos(wanted); }
             @Override public void moved() { host.digitsMoved(); }
         });
@@ -81,15 +81,16 @@ final class CouchHome {
         return v;
     }
 
-    private boolean darkInk;
+    private boolean darkInk, nightInk;
     private android.animation.ValueAnimator inking;
 
     /** the date and the greeting: white, or dark over a pale sky, whichever reads (CouchPlan.top measured it on this photo); they turn as the scenes fade */
-    private void ink(boolean dark, long ms) {
-        if (dark == darkInk) return;
+    private void ink(boolean dark, boolean night, long ms) {
+        if (dark == darkInk && night == nightInk) return;
         darkInk = dark;
+        nightInk = night;   // 4.4 «صور ليلية»: the soft white, turning with its photo
         if (inking != null) inking.cancel();
-        inking = android.animation.ValueAnimator.ofObject(new android.animation.ArgbEvaluator(), date.getCurrentTextColor(), dark ? 0xFF000000 | CouchPlan.INK : 0xFFFFFFFF);
+        inking = android.animation.ValueAnimator.ofObject(new android.animation.ArgbEvaluator(), date.getCurrentTextColor(), dark ? 0xFF000000 | CouchPlan.INK : night ? NightPics.INK : 0xFFFFFFFF);
         inking.setDuration(Math.max(0, ms));
         inking.addUpdateListener(v -> { int c = (int) v.getAnimatedValue(); date.setTextColor(c); hello.setTextColor(dark ? c : c & 0xEBFFFFFF); });
         inking.start();

@@ -45,7 +45,7 @@ public final class BackupRule {
             + " pillsHidden prayerAdj prayerMethod preset presetCombo quoteEvery sceneStay settingsStyle sideCards slot stkChg verseKind wxAt"
             + " events genres langs leagues markets scenePacks shows stocks teams tournamentsOff keyApp_* surfaceFill*",
         "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum fbHideDone greeting hijriShown homeOursOn homeRows homeSame"
-            + " kickoff kickoffEnd kickoffGoal kickoffOver kickoffWhistle listenPill lookSync marketsOn matchesToday nightDim occasion oursOn pagesDark prayerAdjOn prayerBar"
+            + " kickoff kickoffEnd kickoffGoal kickoffOver kickoffWhistle listenPill lookSync marketsOn matchesToday nightDim nightPics occasion oursOn pagesDark prayerAdjOn prayerBar"
             + " searchPill seconds sceneByTime sceneByWeather startSeen sunrise tasksPill tournaments uiPanel uiSmooth uiUndo updateBell watchNext wxMore yearStrip",
         "i", "adhanLead barPercent hijriOffset teamCap wallDim surfacePercent*");
     private static final Map<String, Character> HOME_KEYS = keys(
@@ -357,7 +357,7 @@ public final class BackupRule {
         {S.n("المفضلة وترتيب التطبيقات"), "dock dock_exact apps_order hidden shown names input_names favBar"},
         {S.n("أزرار الريموت"), "key_app_* keyApp_* back_saver backSaver backTwice homeExit"},
         {S.n("المباريات والأسواق"), "teams leagues tournaments tournamentsOff teamCap matchApp matchesToday kickoff* formStyle fbHideDone markets stocks marketsOn mkStyle stkChg shows events genres langs minRating"},
-        {S.n("شاشة التوقف"), "design bar barAt wxAt clockSize panel panel2 slot cd cdName yearStrip occasion national quoteEvery verseKind nightDim showWeek photoMinutes packsOn packShares oursOn wxMore"},
+        {S.n("شاشة التوقف"), "design bar barAt wxAt clockSize panel panel2 slot cd cdName yearStrip occasion national quoteEvery verseKind nightDim nightPics showWeek photoMinutes packsOn packShares oursOn wxMore"},
         {S.n("مركز التحكم"), ""},
         {S.n("الأدعية والتذكيرات"), ""},
         {S.n("الألعاب"), ""},

@@ -660,6 +660,9 @@ def main():
         for bg in bgs:
             u = data_uri(bg_dir / bg["file"], "image/jpeg") if inline else REPO + "assets/backgrounds/" + bg["file"]
             entries.append(f'  {{u:"{u}", c:{js_json(bg["credit"])}, d:{bg["brightness"]}}}')
+        nights = [f'  {{u:"{REPO}assets/night/{n["file"]}", c:{js_json(n["credit"])}, d:1}}'   # «صور ليلية»: never inline (the one-file page has no such setting)
+                  for n in json.loads((ROOT / "assets/night/night.json").read_text(encoding="utf-8"))]
+        page = page.replace("__NIGHT_SET__", ",\n".join(nights))
         out = Path(os.environ.get("URTV_DIST") or ROOT / "dist") / name   # URTV_DIST, URTV_JS_COMMENTS=keep: tests/js_strip_test.mjs's copy with the comments
         out.parent.mkdir(exist_ok=True)
         keep = os.environ.get("URTV_JS_COMMENTS") == "keep"

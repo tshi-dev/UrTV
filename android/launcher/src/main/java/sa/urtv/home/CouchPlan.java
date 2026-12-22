@@ -119,6 +119,8 @@ final class CouchPlan {
     static float lum(int rgb) { return 0.2126f * LINEAR[(rgb >> 16) & 255] + 0.7152f * LINEAR[(rgb >> 8) & 255] + 0.0722f * LINEAR[rgb & 255]; }
     private static final float[] LINEAR = new float[256];
     static { for (int c = 0; c < 256; c++) { float v = c / 255f; LINEAR[c] = v <= 0.03928f ? v / 12.92f : (float) Math.pow((v + 0.055f) / 1.055f, 2.4f); } }
+    /** 4.4 «صور ليلية»: its soft words need this much more from what is behind them than white ones do for the same contrast */
+    static final float NIGHT_ASK = 1.05f / (lum(NightPics.INK) + 0.05f);
     static float contrast(float a, float b) { return (Math.max(a, b) + 0.05f) / (Math.min(a, b) + 0.05f); }
 
     /** where those words are (px of 1920 x 1080): the date in the middle, the greeting at the start side; {left, right}, both between WORDS_TOP and WORDS_END */
@@ -147,14 +149,14 @@ final class CouchPlan {
     private static int mix(int under, int over, float a) { return Math.round((under & 255) * (1 - a) + (over & 255) * a); }
 
     /** the ink of the words at the top and how strong the shade behind them is, for this photo: {1 dark or 0 white, the shade's strength at the very top} */
-    static float[] top(int[] px, int w, int h, int tint, boolean rtl) { return top(px, w, h, tint, rtl, true); }
+    static float[] top(int[] px, int w, int h, int tint, boolean rtl) { return top(px, w, h, tint, rtl, true, 1f); }
 
     /** {@code dark}: dark words may be taken; over a sky that is made darker for the digits (sky()) they are white like the digits */
-    private static float[] top(int[] px, int w, int h, int tint, boolean rtl, boolean dark) {
-        if (px == null || px.length < w * h || reads(px, w, h, tint, rtl, false, SHADE_TOP) >= CONTRAST_WHITE) return new float[] {0, SHADE_TOP};   // as the approved pictures
+    private static float[] top(int[] px, int w, int h, int tint, boolean rtl, boolean dark, float ask) {
+        if (px == null || px.length < w * h || reads(px, w, h, tint, rtl, false, SHADE_TOP) >= CONTRAST_WHITE * ask) return new float[] {0, SHADE_TOP};   // as the approved pictures
         if (dark && reads(px, w, h, tint, rtl, true, 0f) >= CONTRAST) return new float[] {1, 0f};   // a pale sky: dark words on the sky itself
         float a = SHADE_TOP;
-        while (a < 0.95f && reads(px, w, h, tint, rtl, false, a) < CONTRAST_WHITE) a += 0.03f;   // half sky, half rock: white, on as much more shade as it takes
+        while (a < 0.95f && reads(px, w, h, tint, rtl, false, a) < CONTRAST_WHITE * ask) a += 0.03f;   // half sky, half rock: white, on as much more shade as it takes
         return new float[] {0, Math.min(0.95f, a)};
     }
 
@@ -206,14 +208,15 @@ final class CouchPlan {
      * The least contrast any part of any digit has: the clock's whole width is looked at (every minute is somewhere in it), a small piece
      * (PART_W x PART_H) at a time. {@code glass}: the blurred copy the digits are filled with; {@code shade}: the top shade's strength, which lies over both.
      */
-    static float digitsRead(int[] px, int[] glass, int w, int h, int tint, int top, boolean pale, float lift, float shade) {
+    static float digitsRead(int[] px, int[] glass, int w, int h, int tint, int top, boolean pale, float lift, float shade) { return digitsRead(px, glass, w, h, tint, top, pale, lift, shade, false); }
+    static float digitsRead(int[] px, int[] glass, int w, int h, int tint, int top, boolean pale, float lift, float shade, boolean night) {
         int x0 = 580 * w / 1920, x1 = 1340 * w / 1920, y0 = top * h / 1080, y1 = Math.min(h, (top + DIGIT) * h / 1080), cols = x1 - x0, rows = y1 - y0;
         float[] ink = new float[cols * rows], sky = new float[cols * rows];
         for (int y = 0; y < rows; y++) {
             float at = (y + y0 + 0.5f) * 1080 / h, u = Math.max(0f, Math.min(1f, (at - top) / DIGIT)), dim = dimAt(at, lift), s = shade * Math.max(0f, 1f - at / 1080 / SHADE_AT[1]);
             for (int x = 0; x < cols; x++) {
                 int i = (y + y0) * w + x + x0, back = over(over(px[i], tint, dim), pale ? 0xFFFFFF : tint, (pale ? 0.16f : shadow(lift)) * SHADOW_EDGE);
-                ink[y * cols + x] = lum(over(digit(glass[i], u, pale, lift), tint, s));
+                ink[y * cols + x] = lum(over(night ? NightPics.INK : digit(glass[i], u, pale, lift), tint, s));
                 sky[y * cols + x] = lum(over(back, tint, s));
             }
         }
@@ -228,11 +231,13 @@ final class CouchPlan {
     }
 
     /** a scene's three numbers at the top, for this photo: {how much the digits need (lift), the words' ink, the shade behind them} (top()) */
-    static float[] sky(int[] px, int[] glass, int w, int h, int tint, int digitsTop, boolean pale, boolean rtl) {
+    static float[] sky(int[] px, int[] glass, int w, int h, int tint, int digitsTop, boolean pale, boolean rtl) { return sky(px, glass, w, h, tint, digitsTop, pale, rtl, false); }
+    /** {@code night}: 4.4 «صور ليلية», the digits and the words in the soft warm white, never dark */
+    static float[] sky(int[] px, int[] glass, int w, int h, int tint, int digitsTop, boolean pale, boolean rtl, boolean night) {
         for (int step = 0; ; step++) {
             float lift = step / 20f;
-            float[] t = top(dimmed(px, w, h, tint, lift), w, h, tint, rtl, lift <= 0f);
-            if (pale || step == 20 || glass == null || digitsRead(px, glass, w, h, tint, digitsTop, false, lift, t[1]) >= DIGITS_ASK) return new float[] {lift, t[0], t[1]};
+            float[] t = top(dimmed(px, w, h, tint, lift), w, h, tint, rtl, lift <= 0f && !night, night ? NIGHT_ASK : 1f);
+            if (pale || step == 20 || glass == null || digitsRead(px, glass, w, h, tint, digitsTop, false, lift, t[1], night) >= DIGITS_ASK) return new float[] {lift, t[0], t[1]};
         }
     }
 
