@@ -4999,9 +4999,9 @@ public class MainActivity extends Activity {
         if (to != null) to.requestFocus();
     }
 
-    /** The page itself never keeps the focus (it took the window's first one when the apps were built before the window was there, and ▲ then went by place, to the top row) */
+    /** «كنبة» (the other looks stay as 4.3): the page itself never keeps the focus (it took the window's first one when the apps were built before the window was there, and ▲ then went by place, to the top row) */
     private void offScroll() {
-        if (isDestroyed() || !scroll.isFocused() || dockCards.isEmpty() || edit != null || appsEdit != null) return;
+        if (couch == null || isDestroyed() || !scroll.isFocused() || dockCards.isEmpty() || edit != null || appsEdit != null) return;
         View last = lastFocusedId == View.NO_ID || !keyedSinceHome ? null : findViewById(lastFocusedId);
         if (last == null || !last.requestFocus()) dockCards.get(0).requestFocus();
     }

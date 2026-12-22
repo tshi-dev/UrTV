@@ -68,6 +68,6 @@ check("▲ pressed before the cards are there waits for them, in «كنبة» on
 check("it waits only while the first cards are being read, and goes when they landed", "web == null && appliedGen != refreshGen" in card and card.index("if (web != before) live.changed();") < card.index("if (gen == refreshGen) live.landed();") and "void landed() { upGo(); }" in main)
 check("another key forgets it, its own release goes nowhere, and it never waits for ever or after the home is left", "if (down) { upFrom = null;" in early and "upHeld = false; return ours;" in early and "postDelayed(upLate, UP_WAIT_MS)" in early and "upFrom = null; upHeld = false; handler.removeCallbacks(upLate);" in main)
 check("it goes where ▲ leads now, only from where it was pressed; with no card, the button", "now != from" in go and "getNextFocusUpId()" in go and "to = upPill()" in go)
-check("the page itself never keeps the focus: the app that had it, or the first", "if (has) handler.post(this::offScroll);" in main and "!scroll.isFocused()" in off and "dockCards.get(0).requestFocus()" in off)
+check("the page itself never keeps the focus: the app that had it, or the first", "if (has) handler.post(this::offScroll);" in main and "couch == null ||" in off and "!scroll.isFocused()" in off and "dockCards.get(0).requestFocus()" in off)
 print("all passed" if not failed else f"{failed} failed")
 sys.exit(bool(failed))
