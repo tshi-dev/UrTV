@@ -211,7 +211,7 @@ public class QuizGamesActivity extends Activity {
         String title = S.tv(g.name), about = S.tv(g.line); float w = full ? 850 : 880;
         TextView n = text(title, fit(display, title, 124, w - 10, 170, 1, 1f), GameLook.WHITE, true); n.setSingleLine(true); n.setGravity(Gravity.CENTER_VERTICAL);
         words.addView(n, at(w, 172, 0, full ? 62 : 46));
-        TextView line = text(about, fit(medium, about, 38, w, 56, 1, 1f), full ? 0xFFF3DFC6 : GameLook.soft(GameLook.WHITE, 0xE6), false); line.setMaxLines(2); line.setGravity(Gravity.CENTER_VERTICAL);
+        TextView line = text(about, fit(medium, about, 38, full ? 750 : w, 56, 1, 1f), full ? 0xFFF3DFC6 : GameLook.soft(GameLook.WHITE, 0xE6), false); line.setMaxLines(2); line.setGravity(Gravity.CENTER_VERTICAL);
         words.addView(line, at(w, 64, 2, 232));
         boolean packs = g.id.equals("packs");
         TextView go = text(g.ready ? (packs ? S.t("افتح") : S.t("ابدأ")) : S.t("قريبًا"), 44, GameLook.WORD, true); go.setGravity(Gravity.CENTER); go.setTextAlignment(View.TEXT_ALIGNMENT_CENTER); go.setSingleLine(true); go.setBackground(round(g.ready ? GameLook.GOLD : GameLook.STONE, 22));

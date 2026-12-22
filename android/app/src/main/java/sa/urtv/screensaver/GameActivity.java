@@ -838,7 +838,7 @@ public abstract class GameActivity extends Activity {
         float step = rows == 1 ? 280 : 1130f / cols, cush = rows == 1 ? 250 : Math.min(230, step - 14), man = rows == 1 ? 212 : Math.min(158, step - 24), size = rows == 1 ? 42 : 32;
         for (int i = 0; i < shown; i++) {
             int c = i % cols, r = i / cols;
-            float mid = rows == 1 ? 1060 - c * step : 1205 - step / 2 - c * step, y = rows == 1 ? 650 : 494 + r * 214, plateY = rows == 1 ? 866 : y + 146, pw = rows == 1 ? 210 : Math.min(236, step - 24), ph = rows == 1 ? 68 : 52;
+            float mid = rows == 1 ? 1060 - c * step : 1205 - step / 2 - c * step, y = rows == 1 ? 650 : 494 + r * 214, plateY = rows == 1 ? 862 : y + 144, pw = rows == 1 ? 210 : Math.min(236, step - 24), ph = rows == 1 ? 80 : 60;   // taller than the line: the dots of a last «ي»
             scene.piece(CUSHIONS[i % 4], 250, 230, mid - cush / 2, y + (rows == 1 ? 40 : 22), cush);
             if (i < here) {
                 boolean fresh = seated.add(names.get(i) + i);
@@ -849,7 +849,7 @@ public abstract class GameActivity extends Activity {
                 if (!phones.room.connected(i)) { if (m != null) m.setAlpha(.45f); p.setAlpha(.6f); }
             } else {
                 scene.piece("ghost", 200, 226, mid - man / 2, y, man);
-                if (i == here) root.addView(centered(S.t("مكانك"), size, GameLook.WHITE, true), scene.box(step - 20, ph, mid - step / 2 + 10, plateY - (rows == 1 ? 52 : 36)));   // on the empty seat's chest, clear of its dashes
+                if (i == here) root.addView(centered(S.t("مكانك"), fitLine(S.t("مكانك"), size, man * .62f), GameLook.WHITE, true), scene.box(step - 20, rows == 1 ? 68 : 52, mid - step / 2 + 10, plateY - (rows == 1 ? 48 : 34)));   // on the empty seat's chest, clear of its dashes
             }
         }
     }
@@ -925,7 +925,7 @@ public abstract class GameActivity extends Activity {
     protected final TextView white(String s, float size, boolean display) { return centered(s, size, GameLook.WHITE, display); }
     /** a player's place: the name and a smaller line under it (tiles left, points), on a raised plate in the full look and on a flat tag in the simple one; saffron = their turn */
     protected final FrameLayout seatCard(String name, String sub, boolean turn, float w, float hgt) {
-        boolean full = scene.on(); int words = turn || full ? GameLook.WORD : GameLook.WHITE; boolean low = hgt < 100; float a = low ? hgt * .42f : Math.min(hgt * .46f, 84), b = low ? 25 : Math.max(26, Math.min(hgt * .24f, 40));
+        boolean full = scene.on(); int words = turn || full ? GameLook.WORD : GameLook.WHITE; boolean low = hgt < 100; float a = low ? hgt * .42f : Math.min(hgt * (full ? .4f : .46f), 84), b = low ? 25 : Math.max(26, Math.min(hgt * .24f, 40));
         FrameLayout f = new FrameLayout(this); f.setBackground(full ? raised(turn ? GameLook.GOLD : GameLook.CARD, 20, 6) : round(turn ? GameLook.GOLD : GameLook.FELT_DARK, hgt * .24f));
         TextView n = nameIn(name, a, w - 28, words);
         float more = hgt * .16f; FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-1, px((low ? hgt - 38 : hgt * .6f) + 2 * more), Gravity.TOP); np.topMargin = px(hgt * .02f - more); f.addView(n, np);   // `more` over and under the line: the dots of a last «ي»
