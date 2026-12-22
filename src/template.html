@@ -107,7 +107,7 @@
   html.hero li.hf .hm .orn{font-family:'NotoMarks','Noto Naskh Arabic',serif}
   html.hero li.hf .hs{font-weight:400;font-size:calc(var(--hs,30)*var(--u));line-height:1.35;margin-top:calc(12*var(--u));opacity:.86;white-space:nowrap}
   html.hero li.hf .hs.two{white-space:normal}
-  html.hero li.hf .brk,html.hero li.hf .brk span{word-wrap:break-word!important;overflow-wrap:break-word!important}   /* a word longer than the place itself */
+  html.hero li.hf .brk,html.hero li.hf .brk span{overflow-wrap:break-word!important}   /* a word longer than the place itself */
   html.hero li.hf .hdot{font-size:0}
   html.hero li.hf .hdot::before{content:'';display:inline-block;width:calc(5*var(--u));height:calc(5*var(--u));margin:0 calc(9*var(--u));border-radius:50%;background:currentColor;vertical-align:calc(8*var(--u))}
   html.hero li.hf .hx{display:flex;margin-top:calc(18*var(--u));width:max-content}
@@ -829,13 +829,13 @@
   html.fb .stage{display:none}
   html.fb{--fi:#fff;--fs:rgba(255,255,255,.74);--fgr:#8FE0B4;--flo:#FFB3AA;--fam:#F5C26B;--fbg:rgba(14,16,18,.44);--fln:rgba(255,255,255,.22);--fhl:rgba(255,255,255,.12);--fring:#8FE0B4}
   html.fb.fb-light{--fi:#1B1F1D;--fs:#4B514D;--fgr:#1B8354;--flo:#B3261E;--fam:#8A5600;--fbg:rgba(255,255,255,.80);--fln:rgba(255,255,255,.9);--fhl:rgba(27,31,29,.06);--fring:#1B8354}
-  #fb{position:fixed;top:0;right:0;bottom:0;left:0;color:var(--fi);font-size:calc(var(--u)*28);--k:min(1,calc((528 - var(--ft,216)) / 312))}
+  #fb{position:fixed;top:0;right:0;bottom:0;left:0;color:var(--fi);font-size:calc(var(--u)*28);--k:min(1,calc((528 - var(--fh,216)) / 312))}
   #fb h3{position:absolute;left:0;right:0;top:calc(var(--u)*-44);height:calc(var(--u)*36);display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--u)*16);
     font-weight:500;font-size:calc(var(--u)*30);line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.35);white-space:nowrap}
   html.fb-light #fb h3{text-shadow:none}
   #fb .fbn{font-weight:400;font-size:calc(var(--u)*22);color:var(--fs);overflow:hidden;text-overflow:ellipsis}
   .fbw,#fb-row{position:absolute}
-  .fbw{top:calc(var(--u)*(var(--ft,216) + 44));height:calc(var(--u)*(572 - 44 - var(--ft,216)))}
+  .fbw{top:calc(var(--u)*(var(--ft,216) + 44));height:calc(var(--u)*(572 - 44 - var(--fh,216)))}   /* --fh: the header's end up to 360; from there to 420 (large text) the cards move down whole and end by 632, over the opened row */
   #fb-mt{right:calc(var(--u)*120);width:calc(var(--u)*830)}
   #fb-mt h3{padding-inline-end:calc(var(--u)*24)}
   #fb-pr{right:calc(var(--u)*974);width:calc(var(--u)*420)}
@@ -1288,6 +1288,12 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost #fb .fpl{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,auto);column-gap:calc(var(--u)*12);row-gap:calc(var(--u)*6)!important}   /* six prayers at 22 px in two columns of three: all of them, never the last cut off (round 7) */
   html.frost #fb .fpl li{font-size:calc(var(--u)*22)!important;height:auto!important;min-height:calc(var(--u)*34);padding-inline:calc(var(--u)*10)!important;gap:calc(var(--u)*8)!important}
   html.frost #fb .fpl li,html.frost #fb .fpl li *{white-space:nowrap!important}   /* a time never breaks from its «ص»/«م» */
+  /* 4.4: «PM» is wider than «م»: in English the two columns drop the icons, and a game's day and time get a wider, smaller column (both came up cut) */
+  html[dir=ltr].frost #fb .fpl{column-gap:calc(var(--u)*4)}
+  html[dir=ltr].frost #fb .fpl li{padding-inline:calc(var(--u)*6)!important}
+  html[dir=ltr].frost #fb .fpl .fpi{display:none}
+  html[dir=ltr] #fb .fln{grid-template-columns:calc(var(--u)*256) minmax(0,1fr) auto minmax(0,1fr) var(--zw)}
+  html[dir=ltr] #fb .fln .mlw{font-size:calc(var(--u)*24)}
   html.frost #fb .fwc{font-size:calc(var(--u)*22)!important;font-size:max(calc(var(--u)*22),calc(var(--u)*28*var(--k)))!important}
   html.frost #fb .fwt i,html.frost #fb .fpi{font-size:calc(var(--u)*22)!important;font-size:max(calc(var(--u)*22),calc(var(--u)*26*var(--k)))!important}
   html.frost #fb .fws i{font-size:calc(var(--u)*22)!important}
@@ -5990,13 +5996,14 @@ const FB_U = () => innerWidth / 1920;
 function fbLayout(){
   document.documentElement.style.setProperty('--u', FB_U() + 'px');
   document.documentElement.style.setProperty('--ft', FB.top + '');
+  document.documentElement.style.setProperty('--fh', Math.min(360, FB.top) + '');
   // the audit (H2, run auto-25: the weather card's last row, الرياح والرطوبة والمحسوسة, cut at its edge): under a tall header the card is
   // short and its padding does not shrink with --k: under a tall header the card's padding above and below is less, and the three stay inside it
   document.documentElement.classList.toggle('fb-short', FB.top > 280);
   document.documentElement.classList.toggle('fb-tall', FB.top > 300);   // 4.4 rc2: from 300, where two-line names already touched the next game
 }
 // called by the launcher
-function fbTop(t){ FB.top = Math.max(150, Math.min(360, +t || 216)); fbLayout(); }
+function fbTop(t){ FB.top = Math.max(150, Math.min(420, +t || 216)); fbLayout(); }
 function fbLight(on){ FB.light = !!on; document.documentElement.classList.toggle('fb-light', FB.light); }
 function fbFocus(which){
   FB.focus = ['wx', 'pr', 'mt'].includes(which) ? which : '';

@@ -139,14 +139,14 @@ const checkLineGeo = (label, g, sel) => {
   // took at most 320, so the titles started under the line. Up to 360 is taken now, and the cards still fit: they end by 572, nothing crowded, nothing cut
   await p.evaluate(() => { const L = ['نيوكاسل يونايتد جتس', 'شانغهاي إس آي بي جي', 'كونغ آن هانوي', 'سنترال كوست مارينرز']; let k = 0;   // 4.4 rc2: the long names of round 32
     document.querySelectorAll('#fb-mt-c .fln .nm').forEach(e => { e.dataset.was = e.textContent; e.textContent = L[k++ % 4]; }); });
-  for (const t of [300, 360]) {
+  for (const t of [300, 360, 420]) {   // 420: the TV's large text (font 1.3: the line under the clock ended at 395 and the titles stood on it, on every such fake TV)
     await p.evaluate(t => fbTop(t), t); await p.waitForTimeout(150);
     const g = await p.evaluate(() => ['fb-wx', 'fb-pr', 'fb-mt'].map(id => {
       const w = document.getElementById(id), c = w.querySelector('.fbc'), h = w.querySelector('h3');
       return { id, h3: h.getBoundingClientRect().top, b: w.getBoundingClientRect().bottom, cut: c.scrollHeight - c.clientHeight };
     }));
-    check(`football home under a ${t} header: the titles start below it (taken as is, up to 360)`, g.every(x => x.h3 >= t - .5), JSON.stringify(g));
-    check(`football home under a ${t} header: the cards end by 572 and nothing in them is cut`, g.every(x => x.b <= 572.5 && x.cut <= 1), JSON.stringify(g));
+    check(`football home under a ${t} header: the titles start below it (taken as is, up to 420)`, g.every(x => x.h3 >= t - .5), JSON.stringify(g));
+    check(`football home under a ${t} header: the cards end by ${t > 360 ? 632 : 572} and nothing in them is cut`, g.every(x => x.b <= (t > 360 ? 632.5 : 572.5) && x.cut <= 1), JSON.stringify(g));
     check(`football home under a ${t} header: text at least 16 px inside each card`, !(await crowded(p, '.fbw .fbc', 16)).length, (await crowded(p, '.fbw .fbc', 16)).join(' | '));
     const det = await p.evaluate(() => [getComputedStyle(document.querySelector('.fws')).display, getComputedStyle(document.querySelector('.fpn')).display, document.querySelectorAll('#fb-pr li.nx').length,
       [...document.querySelectorAll('#fb-mt-c .fln')].filter(l => getComputedStyle(l).display !== 'none').length]);
@@ -157,7 +157,7 @@ const checkLineGeo = (label, g, sel) => {
     check(`football home under a ${t} header: two-line names never run into the next game`, spill.every(x => x <= 1), JSON.stringify(spill));
     if (t === 360) await shot(p, 'football-home-tall-header.png');
   }
-  check('football home: a header taller than 360 is taken as 360 (the cards keep their room)', await p.evaluate(() => { fbTop(420); return FB.top === 360; }));
+  check('football home: a header taller than 420 is taken as 420 (the cards keep their room, over the opened row)', await p.evaluate(() => { fbTop(480); return FB.top === 420; }));
   await p.evaluate(() => { fbTop(216); document.querySelectorAll('#fb-mt-c .fln .nm').forEach(e => { if (e.dataset.was) e.textContent = e.dataset.was; }); }); await p.waitForTimeout(150);
   await shot(p, 'football-home.png');
   // the focus on the games: the row opens under the prayers and ends by 824, its first card ringed; ◀ ▶ move along it
@@ -532,6 +532,16 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
   await p.waitForTimeout(500);
   const g = await p.evaluate(() => ({ mask: getComputedStyle(document.querySelector('.fbv')).maskImage, first: document.querySelector('.fcd').getBoundingClientRect().left, view: document.querySelector('.fbv').getBoundingClientRect().left }));
   check('English football home: the row\'s fade is at its right end (to right), the first card starts at the row\'s left edge, not shifted', /to right/.test(g.mask) && !/to left/.test(g.mask) && Math.abs(g.first - g.view) < 1, JSON.stringify(g));
+  // 4.4 (fake TV, Android 8 in English): «PM» was cut off in the prayers' second column and in a game's day and time
+  const cut = await p.evaluate(() => {
+    document.documentElement.classList.add('frost');
+    document.querySelectorAll('#fb .fpt').forEach(e => { e.textContent = '12:58 PM'; });
+    const t = document.querySelector('#fb-mt-c .fln .mlw'); if(t) t.textContent = 'Wednesday 10:30 PM';
+    const card = document.getElementById('fb-pr-c').getBoundingClientRect(), li = [...document.querySelectorAll('#fb .fpl li')];
+    return { n: li.length, game: !!t && t.scrollWidth <= t.clientWidth, out: li.filter(l => { const r = l.getBoundingClientRect(), x = l.querySelector('.fpt').getBoundingClientRect(), b = l.querySelector('b');
+      return x.right > r.right + .5 || r.right > card.right || b.scrollWidth > b.clientWidth + 1; }).map(l => l.textContent) };
+  });
+  check('English football home: every prayer time and the game\'s day and time are whole, «PM» too', cut.n >= 5 && !cut.out.length && cut.game, JSON.stringify(cut));
   await ctx.close();
 }
 {
