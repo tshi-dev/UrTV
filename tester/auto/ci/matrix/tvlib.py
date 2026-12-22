@@ -174,7 +174,8 @@ VIEW = re.compile(r"^\s*(\S+)\{([0-9a-f]+) (\S{9}) (\S{8}) (\S+)(.*)\}")
 def focus(comp=None):
     """a name for the focused view: its class, its own number and its place; empty when none has it"""
     last = ""
-    for line in tree(comp).split("\n"):
+    STATE["tree"] = t = tree(comp)
+    for line in t.split("\n"):
         m = VIEW.match(line)
         if m and m.group(4)[1] == "F":
             last = f"{m.group(1).split('.')[-1]}@{m.group(2)}"   # the deepest one
@@ -265,6 +266,8 @@ def walk(n, own=True, order=ORDER):
         times.append(key("DPAD_" + d, 8))
         if times[-1] >= 8:   # still held: the stacks now, while it stands still, then how long it goes on
             t0 = time.monotonic()
+            with open(f"{OUT}/tree-before-held-key.txt", "w", encoding="utf-8") as f:
+                f.write(f"the key: {d}\n" + STATE.get("tree", ""))   # the views as they stood before this key
             stacks(f"held-{STATE['tag']}-{time.strftime('%H%M%S')}")
             while time.monotonic() - t0 < 50 and sh("input keyevent KEYCODE_UNKNOWN", 5)[1] == "TIMEOUT":
                 pass

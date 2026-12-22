@@ -16,12 +16,13 @@ def run():
             result(f"2 {name} on the screen", "FAIL", f"{look[0]:.0%} black, {look[1]} colours")
         judge(f"2 remote, 40 keys, {name}", walk(40))
         if cards != "none" and wait_online(20):
-            empty = [w for w in (words("لا تتوفر بيانات الآن"),) if sum(w in t + d for t, d, *_ in dump(f"2-{name.replace(' ', '-')}"))]
+            seen = dump(f"2-{name.replace(' ', '-')}")
+            empty = [w for w in (words("لا تتوفر بيانات الآن"),) if sum(w in t + d for t, d, *_ in seen)]
             if empty:   # the first answer can be late: a minute more before it counts
                 time.sleep(60)
                 shot(f"2-{name.replace(' ', '-')}-later")
                 empty = [w for w in empty if sum(w in t + d for t, d, *_ in dump(f"2-{name.replace(' ', '-')}-later"))]
-            result(f"2 {name}: numbers on the card", "FAIL" if empty else "PASS", "online, and the card still says it has no data" if empty else "no empty card text on the screen")
+            result(f"2 {name}: numbers on the card", "FAIL" if empty else "PASS" if len(seen) > 5 else "SKIP", "online, and the card still says it has no data" if empty else "no empty card text on the screen" if len(seen) > 5 else "the screen's text could not be read")
     # Android 8 froze here once (a key held 40 s on the way up to the cards): up and down between the dock and the three cards, four times 40 keys
     saver("--es stocks 2222,1120 --es home_panel stocks,hourly,verse")
     for n in range(1, 5):
