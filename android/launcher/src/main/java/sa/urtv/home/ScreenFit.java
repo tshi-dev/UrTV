@@ -59,6 +59,7 @@ public final class ScreenFit {
         float d = web.getResources().getDisplayMetrics().density;
         android.content.Context app = web.getContext().getApplicationContext();
         if (app == null || wanted(app) == app.getResources().getConfiguration().densityDpi) return url;
+        web.getSettings().setTextZoom(100);   // as every page of ours: never the TV's font size
         web.getSettings().setUseWideViewPort(true);
         return url + (url.indexOf('#') < 0 ? "#" : "&") + "fit=" + d;
     }

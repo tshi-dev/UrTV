@@ -12,7 +12,7 @@ final class LiteOfferStore {
     private LiteOfferStore() { }
 
     static final String SHOWN = "offer_shown", SHOWN_AT = "offer_at", ANSWERED = "offer_answered";
-    static final String ASK = S.n("تلفزيونك بطيء شوي؟ «الوضع الخفيف» يخفّف الحركات والصور"), YES = S.n("شغّله"), NO = S.n("مو الحين"),
+    static final String ASK = S.n("تلفزيونك بطيء؟ جرّب «الوضع الخفيف»"), YES = S.n("شغّله"), NO = S.n("مو الحين"),
             DONE = S.n("شغّلنا «الوضع الخفيف». تطفيه من الإعدادات"), FAILED = S.n("ما اشتغل «الوضع الخفيف»: شغّله من الإعدادات");
 
     private static SharedPreferences sp(Context c) { return c.getApplicationContext().getSharedPreferences("ram", Context.MODE_PRIVATE); }

@@ -5663,6 +5663,7 @@ public class MainActivity extends Activity {
         lookNow = cfg.look();
         boolean couchTurned = couchTick(cfg);
         if (stage() != null) stage().night(nightOn);
+        nightVeil(nightOn && stage() == null);
         applyLook(Look.light(cfg.appearance(), dayBySun(cfg), h * 60 + now.get(Calendar.MINUTE)));
         GlassStyle.Look glassNow = ownLight() ? GlassStyle.of(lookNow, true) : homeGlass();   // «كنبة» in light: dark marks on its light button
         glassNow = nightGlass(glassNow);
@@ -6073,6 +6074,17 @@ public class MainActivity extends Activity {
             v.getOverlay().add(d);
             nightShades.put(v, d);
         } else if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) nightTiles(((ViewGroup) v).getChildAt(i));
+    }
+
+    /** the classic home's cards have no glass of their own: at night a shade over the photo behind them, so a starry sky keeps the soft words at 4.5 to 1 */
+    private Drawable nightVeil;
+    private void nightVeil(boolean on) {
+        if (on == (nightVeil != null) || sceneBackdrop == null) return;
+        if (!on) { sceneBackdrop.getOverlay().remove(nightVeil); nightVeil = null; return; }
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        nightVeil = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0x80000000, 0x80000000, 0x80000000, 0x00000000});
+        nightVeil.setBounds(0, 0, dm.widthPixels, Math.round(dm.heightPixels * 0.85f));
+        sceneBackdrop.getOverlay().add(nightVeil);
     }
 
     /** the quick buttons' look with the soft words */
