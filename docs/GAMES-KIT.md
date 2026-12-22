@@ -83,7 +83,7 @@ Three picture buttons at the top of the games list (no words; TalkBack reads the
 
 - **Dark and light.** `GameLook` has the two sets and every block draws from it, but `GameLook.of` gives `PAPER` to every UrTV look for now: «الأسرع» has shipped on paper under the dark home, and the owner approved that look. Switching the dark looks to `NIGHT` is that one line (the quiz keeps its own constants and would stay on paper).
 - **«الأسرع» is not refactored onto the kit.** Its drawing code is pinned line by line in `tests/quiz_test.py` and `tests/step52_test.py`; the kit reuses its `InkLetter`, `CheckView`, `ConfettiView` and `QuizSound` instead of moving them. It is in the registry like the others.
-- **The games list** keeps the class name `QuizGamesActivity` (the hub and its tests point at it).
+- **The games list** keeps the class name `QuizGamesActivity` (the hub and its tests point at it). Takka's banner has its first line's place while the first games are on the screen ([ADS.md](ADS.md)); the first focus is still a game.
 - **Seven rows of chips at most** fit the setup screen (from the seventh the rows are 76 px instead of 88); a game with more settings groups them.
 
 ## What needs a real TV

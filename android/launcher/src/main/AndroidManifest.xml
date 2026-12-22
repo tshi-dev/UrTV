@@ -605,6 +605,16 @@
         <!-- the «تلاوة» screens: the Quran recitations and the radio, inside the home screen (the «تلاوة» pill).
              Not exported and with no launcher category on purpose: it must not show up among the apps. -->
 
+        <!-- Zadhm's page (docs/ADS.md): from its banner in «تلاوة», and from its line in the screensaver app's settings (same key: READ_NOW_PLAYING) -->
+        <activity
+            android:name=".ZadhmActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.READ_NOW_PLAYING"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|density" />
+
         <activity
             android:name=".tilawah.MainActivity"
             android:exported="false"

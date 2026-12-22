@@ -1517,6 +1517,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         String now = source + "|" + playing + "|" + buffering + "|" + reciter + "|" + surah + "|" + station + "|" + error + "|" + (sleepUntil / 60_000);   // 4.4: a new sleep time is said at once (the card)
         if (now.equals(announced)) return;
         announced = now;
+        sa.urtv.home.Ads.playbackChanged(this);   // docs/ADS.md: a moving ad stops now
         sendBroadcast(new Intent(NowPlaying.CHANGED).setPackage(getPackageName()));
     }
 

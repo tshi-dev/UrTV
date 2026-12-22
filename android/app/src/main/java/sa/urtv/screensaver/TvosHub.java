@@ -117,17 +117,14 @@ final class TvosHub {
         card.setClickable(true);
         card.setId(View.generateViewId());
         card.setTag(tag);
-        android.graphics.drawable.StateListDrawable bg = new android.graphics.drawable.StateListDrawable();
-        bg.addState(new int[] {android.R.attr.state_focused}, box(CouchStyle.WHITE));
-        bg.addState(new int[] {}, box(look.light ? CouchStyle.ROW : 0x1AFFFFFF));
-        card.setBackground(bg);
+        card.setBackground(wide());
         TextView n = text(name, regular, NAME, 0);
-        n.setTextColor(CouchStyle.ink(CouchStyle.TEXT, CouchStyle.TEXT, CouchStyle.INK));
+        n.setTextColor(ink(false));
         n.setDuplicateParentStateEnabled(true);
         n.setPadding(0, px(8), 0, px(8));
         card.addView(n, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView v = text(value, regular, VALUE, 0);
-        v.setTextColor(CouchStyle.ink(CouchStyle.VALUE, CouchStyle.VALUE, look.light ? CouchStyle.INK_SUB : 0xBF16141C));
+        v.setTextColor(ink(true));
         v.setDuplicateParentStateEnabled(true);
         v.setSingleLine(true);
         v.setEllipsize(TextUtils.TruncateAt.END);
@@ -140,6 +137,18 @@ final class TvosHub {
         gp.setMarginStart(px(14));
         card.addView(go, gp);
         return card;
+    }
+
+    /** a wide card over the list and the preview, in the rows' own colours (ZadhmLine) */
+    android.graphics.drawable.Drawable wide() {
+        android.graphics.drawable.StateListDrawable bg = new android.graphics.drawable.StateListDrawable();
+        bg.addState(new int[] {android.R.attr.state_focused}, box(CouchStyle.WHITE));
+        bg.addState(new int[] {}, box(look.light ? CouchStyle.ROW : 0x1AFFFFFF));
+        return bg;
+    }
+    /** a row's words: its name, or what is set now */
+    android.content.res.ColorStateList ink(boolean value) {
+        return value ? CouchStyle.ink(CouchStyle.VALUE, CouchStyle.VALUE, look.light ? CouchStyle.INK_SUB : 0xBF16141C) : CouchStyle.ink(CouchStyle.TEXT, CouchStyle.TEXT, CouchStyle.INK);
     }
 
     private GradientDrawable box(int color) { GradientDrawable g = new GradientDrawable(); g.setColor(color); g.setCornerRadius(px(RADIUS)); return g; }
@@ -168,9 +177,14 @@ final class TvosHub {
             t.setNextFocusDownId(last ? View.NO_ID : rows.get(i + 1).getId());
             t.setNextFocusLeftId(View.NO_ID);
             t.setNextFocusRightId(View.NO_ID);
-            t.setOnKeyListener((v, code, e) -> code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
-                    || code == KeyEvent.KEYCODE_DPAD_UP && first || code == KeyEvent.KEYCODE_DPAD_DOWN && last);
+            ends(t);
         }
+    }
+
+    /** an arrow that names no next view ends at this one: asked at the key, so a way given later (the line over the settings) is open */
+    static void ends(View t) {
+        t.setOnKeyListener((v, code, e) -> code == KeyEvent.KEYCODE_DPAD_UP && v.getNextFocusUpId() == View.NO_ID || code == KeyEvent.KEYCODE_DPAD_DOWN && v.getNextFocusDownId() == View.NO_ID
+                || code == KeyEvent.KEYCODE_DPAD_LEFT && v.getNextFocusLeftId() == View.NO_ID || code == KeyEvent.KEYCODE_DPAD_RIGHT && v.getNextFocusRightId() == View.NO_ID);
     }
 
     // ---------------------------------------------------------------- the preview
