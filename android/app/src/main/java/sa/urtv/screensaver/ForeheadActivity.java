@@ -1,181 +1,154 @@
 package sa.urtv.screensaver;
 
 import android.os.Bundle;
+import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
 
 import sa.urtv.screensaver.games.charades.CharadesWords;
 import sa.urtv.screensaver.games.forehead.ForeheadGame;
 
 /**
- * «على جبيني» (docs/GAMES-NEW.md): the phone is the card. One player holds it to the forehead, the team describes the word on it; tilt down is «صح», up is «تخطّي».
- * Needs phones (they are the game), so «ابدأ» opens the lobby. The TV never shows the word. The rules are ForeheadGame (no Android); the words are the charades
- * bank (the «وصّف» words, nothing repeats on this TV).
+ * «على جبيني» (docs/GAMES-NEW.md): a player holds the phone to the forehead, the others describe the word on it without saying it; tilt down = right, tilt up = skip, two buttons do the same.
+ * Two to four teams, or everyone together against the clock; one phone is enough. The TV shows the turn, the clock and the points, never the word. The rules are ForeheadGame (no Android); the
+ * words are the «وصّف» words of «بدون كلام». «ريموت واحد» is a mode of «بدون كلام»: the word on the TV, the guesser's back to it.
  */
-public class ForeheadActivity extends GameActivity {
+public class ForeheadActivity extends PartyActivity {
     private enum Screen { SETUP, LOBBY, READY, COUNT, PLAY, TURN_END, END }
+    /** the last: everyone together (CharadesActivity has the same row) */
+    private static final int[] TEAMS = {2, 3, 4, 1};
     private Screen screen = Screen.SETUP;
-    private GameChips chips; private List<CharadesWords.Word> words; private ForeheadGame game; private GameScore score; private String[] names = new String[0];
-    private CharadesWords.Deck deck; private int sel, seat; private TickTimer timer; private final Random rnd = new Random();
+    private List<CharadesWords.Word> words; private ForeheadGame game; private CharadesWords.Deck deck; private int seat; private TextView secs; private String more;
 
     @Override protected String id() { return "forehead"; }
     @Override protected boolean inPlay() { return screen != Screen.SETUP && screen != Screen.LOBBY && screen != Screen.END; }   // every screen of the round: with every phone gone, each one of them offers the remote
-    @Override protected String namesKind() { return "teams"; }
-    @Override protected int namesCount() { return ForeheadGame.MIN_TEAMS + chips.picked("teams"); }
+    private int teams() { return TEAMS[chips.picked("teams")]; }
+    @Override protected String namesKind() { return teams() == 1 ? null : "teams"; }
+    @Override protected int namesCount() { return teams(); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         words = GameData.load(this, "charades", CharadesActivity.PUBLISHED, CharadesActivity.STARTER);
         GameData.refresh(this, "charades", CharadesActivity.PUBLISHED, CharadesActivity.BYTES_MAX);
-        String[] secs = new String[ForeheadGame.SECONDS.length], turns = new String[ForeheadGame.TURNS.length];
-        for (int i = 0; i < secs.length; i++) secs[i] = S.t("%s ثانية", num(ForeheadGame.SECONDS[i]));
-        for (int i = 0; i < turns.length; i++) turns[i] = num(ForeheadGame.TURNS[i]);
-        chips = new GameChips().add("teams", S.t("الفرق"), new String[]{num(2), num(3), num(4)}, 0).add("time", S.t("الوقت"), secs, 1)
-            .add("turns", S.t("أدوار كل فريق"), turns, 1).add("kids", S.t("للأطفال"), new String[]{S.tv(ON_OFF[0]), S.tv(ON_OFF[1])}, 0);
+        chips = new GameChips().add("teams", S.t("الفرق"), new String[]{num(2), num(3), num(4), S.t("كلكم سوا")}, 0).add("time", S.t("الوقت"), seconds(ForeheadGame.SECONDS), 1)
+            .add("turns", S.t("أدوار كل فريق"), nums(ForeheadGame.TURNS), 1).add("kids", S.t("للأطفال"), onOff(), 0);
         modeChip(chips, 1);
         remembered(soundChip(chips));
     }
     @Override protected void onPause() { super.onPause(); keep(); }
-    private void keep() {
-        if (deck == null) return;
-        List<String> r = deck.recent(); Collections.reverse(r);
-        GamePrefs.remember(this, id(), r);
-    }
+    private void keep() { if (deck != null) { List<String> r = deck.recent(); Collections.reverse(r); GamePrefs.remember(this, id(), r); } }
+    private void go(Screen s) { screen = s; mark(); redraw(); }
 
-    private int teamCount() { return ForeheadGame.MIN_TEAMS + chips.picked("teams"); }
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
-    @Override protected GameChips lobbyChips() { return chips; }
     private void start() {
         if (words == null) { toast(S.t("قريبًا")); return; }
         if (remoteOn(chips)) {   // «ريموت واحد»: «على جبيني» is a mode of «بدون كلام»: the word on the TV, the guesser's back to it
             startActivity(new android.content.Intent(this, CharadesActivity.class).putExtra("behind", true).putExtra("teams", chips.picked("teams")).putExtra("time", chips.picked("time")).putExtra("kids", chips.picked("kids")));
             finish(); return;
         }
-        if (!openPhones()) return;
-        screen = Screen.LOBBY; phoneLobby = true; redraw();
+        keep(); game = null; closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
+        phoneLobby = true; go(Screen.LOBBY);
     }
-    private boolean onPhones() { return phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
     private void startWithPhones() {
-        if (takeSeats(teamCount(), GamePhoneRoom.MAX_PLAYERS, null) == null) return;   // at least a phone for every team
-        begin();
-    }
-    private void begin() {
-        int teams = teamCount();
-        names = teamNames(teams);
+        if (takeSeats(1, GamePhoneRoom.MAX_PLAYERS, null) == null) return;   // one phone goes from forehead to forehead
+        int n = teams(); names = n == 1 ? new String[] {S.t("كلكم سوا")} : teamNames(n); who = cast(n, false); more = null;
         List<String> recent = new ArrayList<>(GamePrefs.recent(this, id())); Collections.reverse(recent);
         deck = new CharadesWords.Deck(words, true, chips.picked("kids") == 1, recent, rnd);
-        game = new ForeheadGame(teams, ForeheadGame.TURNS[chips.picked("turns")], ForeheadGame.SECONDS[chips.picked("time")],
+        game = new ForeheadGame(n, ForeheadGame.TURNS[chips.picked("turns")], ForeheadGame.SECONDS[chips.picked("time")],
             () -> { CharadesWords.Word w = deck.draw(); return w == null ? "" : w.text(en); }, System::currentTimeMillis);
-        score = new GameScore(teams);
-        toReady();
+        score = new GameScore(n); ready();
     }
-    /** the phones of a team take the turns in turn: the first phone of the team plays the team's first turn, the next phone its second ... */
+    private boolean together() { return game.teams == 1; }
+    /** the phones of a team take its turns in turn; a team with no phone in the room uses the first one that is here */
     private int playerSeat() {
-        int team = game.team(), n = phones.room.count(), mine = 0;
-        for (int s = team; s < n; s += game.teams) mine++;
-        int k = game.round() % Math.max(1, mine);
-        return team + k * game.teams;
+        int team = game.team(), n = phones.room.count(); List<Integer> mine = new ArrayList<>(); for (int s = team; s < n; s += game.teams) if (!phones.room.left(s)) mine.add(s);
+        return mine.isEmpty() ? host() : mine.get(game.round() % mine.size());
     }
+    private boolean own() { return seat % game.teams == game.team() && phones.room.active() > 1; }
+    private String turnLine() { return together() ? S.t("الدور %s من %s", num(game.turn + 1), num(game.turns())) : S.t("دور %s", names[game.team()]); }
     private void sync() { for (int i = 0; i < game.teams; i++) score.points[i] = game.score[i]; }
 
-    private void toReady() {
-        screen = Screen.READY; sel = 0; seat = playerSeat();
-        String who = phones.room.name(seat);
-        for (int i = 0; i < phones.room.count(); i++) phones.room.hold(i, S.t("دور %s: %s", names[game.team()], who));
-        phones.room.card(seat, GamePhoneRoom.ACT, names[game.team()], S.t("ضع الجوال على جبينك، ثم اضغط جاهز"), "", null, new int[] {GamePhoneRoom.ACT_READY}, -1);
-        redraw();
+    private void ready() {
+        seat = playerSeat();
+        for (int i = 0; i < phones.room.count(); i++) if (i != seat) phones.room.hold(i, own() ? turnLine() + ": " + phones.room.name(seat) : turnLine());
+        phones.room.card(seat, GamePhoneRoom.ACT, turnLine(), S.t("ضع الجوال على جبينك، ثم اضغط جاهز"), "", null, new int[] {GamePhoneRoom.ACT_READY}, -1);
+        go(Screen.READY);
     }
-    private void sendWord() {
-        if (game.word.isEmpty()) return;
-        phones.room.card(seat, GamePhoneRoom.TILT, names[game.team()], game.word, "", null, new int[] {GamePhoneRoom.ACT_OK, GamePhoneRoom.ACT_SKIP}, -1);
+    private void count() {
+        game.ready(); for (int i = 0; i < phones.room.count(); i++) phones.room.hold(i, i == seat ? S.t("ثبّت الجوال على جبينك") : S.t("استعدوا، الوقت يبدأ"));
+        go(Screen.COUNT);
+    }
+    private void sendWord() { if (!game.word.isEmpty()) phones.room.card(seat, GamePhoneRoom.TILT, turnLine(), game.word, "", null, new int[] {GamePhoneRoom.ACT_OK, GamePhoneRoom.ACT_SKIP}, -1); }
+    private void ended() {
+        keep(); sync(); if (together() && game.turn >= game.turns()) more = bestLine("together." + game.turnsEach + "." + game.turnMs / 1000 + "." + chips.picked("kids"), score.points[0], null);   // a game that was cut short is not a result
+        play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); go(Screen.END);
     }
 
-    @Override protected void onPauseChanged(boolean paused, long now) { if (game != null) { if (paused) game.pause(); else game.resume(); } }
-    @Override protected void onEndRound() { if (game != null) { game.finish(); keep(); screen = Screen.END; sel = 0; if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); redraw(); } }
+    @Override protected void onPauseChanged(boolean paused, long now) { super.onPauseChanged(paused, now); if (game != null) { if (paused) game.pause(); else game.resume(); } }
+    @Override protected void onEndRound() { if (game != null) { game.finish(); ended(); } }
 
     @Override protected void onTick(long now) {
         if (game == null || !onPhones()) return;
-        if (screen == Screen.READY && phones.room.replied(seat)) {
-            game.ready(); screen = Screen.COUNT;
-            for (int i = 0; i < phones.room.count(); i++) phones.room.hold(i, i == seat ? S.t("ثبّت الجوال على جبينك") : S.t("استعدوا، الوقت يبدأ"));
-            redraw(); return;
+        if (screen == Screen.READY) { if (away(seat) && phones.room.active() > 0) ready(); else if (phones.room.replied(seat)) count(); return; }
+        if (screen != Screen.COUNT && screen != Screen.PLAY) return;
+        ForeheadGame.Phase was = game.phase; game.tick();
+        if (was == ForeheadGame.Phase.COUNT && game.phase == ForeheadGame.Phase.PLAY) { sendWord(); for (int i = 0; i < phones.room.count(); i++) if (i != seat) phones.room.hold(i, S.t("وصّفوا الكلمة بدون ما تقولوها")); go(Screen.PLAY); return; }
+        if (game.phase == ForeheadGame.Phase.TURN_END) { sync(); play(QuizSound.CHIME); phones.room.waitAll(S.t("شوفوا التلفزيون")); go(Screen.TURN_END); return; }
+        if (screen != Screen.PLAY) return;
+        if (away(seat) && phones.room.active() > 0) { seat = playerSeat(); sendWord(); }   // the turn goes on with another phone
+        boolean changed = false;
+        for (int a : phones.room.take(seat)) {
+            if (a == GamePhoneRoom.ACT_OK && game.right()) { changed = true; play(QuizSound.CHIME); }
+            else if (a == GamePhoneRoom.ACT_SKIP && game.skip()) changed = true;
         }
-        if (screen == Screen.COUNT || screen == Screen.PLAY) {
-            ForeheadGame.Phase was = game.phase;
-            game.tick();
-            if (was == ForeheadGame.Phase.COUNT && game.phase == ForeheadGame.Phase.PLAY) {
-                screen = Screen.PLAY; sendWord();
-                for (int i = 0; i < phones.room.count(); i++) if (i != seat) phones.room.hold(i, S.t("وصّفوا الكلمة بدون ما تقولوها"));
-                redraw(); return;
-            }
-            if (game.phase == ForeheadGame.Phase.TURN_END) { sync(); screen = Screen.TURN_END; sel = 0; play(QuizSound.CHIME); phones.room.waitAll(S.t("شوفوا التلفزيون")); redraw(); return; }
-            if (screen == Screen.PLAY) {
-                boolean changed = false;
-                for (int a : phones.room.take(seat)) {
-                    if (a == GamePhoneRoom.ACT_OK && game.right()) { changed = true; play(QuizSound.CHIME); }
-                    else if (a == GamePhoneRoom.ACT_SKIP && game.skip()) changed = true;
-                }
-                if (changed) { sync(); sendWord(); redraw(); }
-                else if (timer != null) timer.set((int) ((game.leftMs() + 999) / 1000));
-            }
-        }
+        if (changed) { sync(); sendWord(); redraw(); } else setTime();
     }
 
     @Override protected void onKey(boolean back, boolean ok, int dx, int dy) {
-        switch (screen) {
-            case SETUP: if (keySetup(chips, back, ok, dx, dy)) start(); return;
-            case LOBBY: if (back) { closePhones(); screen = Screen.SETUP; redraw(); } else if (ok) startWithPhones(); return;
-            case READY: if (back) { openPause(); } else if (ok) { game.ready(); screen = Screen.COUNT; redraw(); } return;   // the host can start the count for a player
-            case COUNT: case PLAY: if (back) openPause(); return;
-            case TURN_END:
-                if (back) { openPause(); return; }
-                if (ok) { game.nextTurn(); if (game.phase == ForeheadGame.Phase.END) { keep(); screen = Screen.END; sel = 0; play(QuizSound.FANFARE); phones.room.waitAll(S.t("شوفوا التلفزيون")); redraw(); } else toReady(); }
-                return;
-            default: {
-                if (back) { finish(); return; }
-                int v = keyButtons(sel, 3, ok, dx);
-                if (v >= 0) { if (v != sel) { sel = v; redraw(); } return; }
-                if (v == -1) { closePhones(); screen = Screen.SETUP; game = null; start(); } else if (v == -2) { closePhones(); screen = Screen.SETUP; game = null; redraw(); } else finish();
-            }
-        }
+        if (screen == Screen.SETUP) { if (keySetup(chips, back, ok, dx, dy)) start(); return; }
+        if (screen == Screen.LOBBY) { if (back) { closePhones(); go(Screen.SETUP); } else if (ok) startWithPhones(); return; }
+        if (screen == Screen.END) { keyEnd(back, ok, dx, this::start, () -> { game = null; go(Screen.SETUP); }); return; }
+        if (back) { openPause(); return; }
+        if (!ok) return;
+        if (screen == Screen.READY) count();   // the host can start the count for a player
+        else if (screen == Screen.TURN_END) { game.nextTurn(); if (game.phase == ForeheadGame.Phase.END) ended(); else ready(); }
     }
 
+    // ---- the screens
+    private void setTime() { if (bar == null) return; bar.set(game.leftMs()); int n = (int) ((game.leftMs() + 999) / 1000); String v = num(n); if (!v.contentEquals(secs.getText())) { secs.setText(v); secs.setTextColor(n <= 5 ? L.pink : GameLook.WHITE); } }
     @Override protected void draw() {
-        timer = null;
+        bar = null; secs = null;
+        if (screen == Screen.SETUP) { setup(chips, chips.picked("phones") == 1 ? S.t("افتح الغرفة") : S.t("ابدأ")); return; }
+        if (screen == Screen.LOBBY) { drawPhoneLobby(1, GamePhoneRoom.MAX_PLAYERS); return; }
+        if (screen == Screen.END) { finale(score, names, who, more, sel); return; }
+        sync(); boolean end = screen == Screen.TURN_END, man = scene.on(); float[] m = middle(end ? S.t("انتهى الوقت") : turnLine(), score, names, who, game.team(), end ? game.got > 0 ? GamePeople.WON : GamePeople.LOST : GamePeople.THINK); float x = m[0], w = m[1], mid = 1920 - x - w / 2, half = (w - 24) / 2;
         switch (screen) {
-            case SETUP: setup(chips, S.t("ابدأ")); break;
-            case LOBBY: drawPhoneLobby(teamCount(), 12); break;
-            case READY:
-                question(S.t("الجولة %s من %s", num(game.round() + 1), num(game.turnsEach)), S.t("دور %s", names[game.team()]), 420);
-                root.addView(centered(S.t("الجوال على جبين %s", phones.room.name(seat)), 96, L.ink, true), at(1728, 150, 96, 500));
-                root.addView(centered(S.t("الفريق يوصف الكلمة بدون ما يقولها"), 52, L.ink(0xCC), true), at(1728, 90, 96, 690));
-                sidesBar(score, names, game.team(), 800);
-                hints(S.t("اختيار"), S.t("ابدأ العدّ"), S.t("رجوع"), S.t("إيقاف"));
-                break;
-            case COUNT: {
-                root.setBackgroundColor(L.deep);
-                root.addView(centered(S.t("ثبّتوا الجوال على الجبين"), 96, L.onDeep, true), at(1728, 140, 96, 300));
-                root.addView(centered(S.t("الوقت يبدأ بعد لحظات"), 64, L.saff, true), at(1728, 100, 96, 520));
-                break;
+            case READY: {
+                root.addView(card(S.t("ضع الجوال على جبينك واضغط «جاهز»"), 80, GameLook.CARD, w, 200, 2), at(w, 200, x, 196));
+                boolean own = own(); String name = own ? phones.room.name(seat) : S.t("اللي عليه الدور"), say = S.t("الباقين يوصفون الكلمة بدون ما يقولونها");
+                if (man) scene.man(own ? phones.room.look(seat) : who[game.team()][0], GamePeople.WINK, mid - 160, 416, 320, GameScene.BOB);
+                root.addView(plate(name, 72, true, 640), scene.box(640, 120, mid - 320, man ? 742 : 540));
+                root.addView(centered(say, fitLine(say, 48, w), GameLook.LAMP, true), at(w, 74, x, 868));
+                hints(S.t("اختيار"), S.t("ابدأ العدّ"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             }
-            case PLAY:
-                question(S.t("دور %s", names[game.team()]), S.t("جبتوا %s", num(game.got)), 420);
-                timer = new TickTimer((int) (game.turnMs / 1000), 360); timer.set((int) ((game.leftMs() + 999) / 1000));
-                root.addView(centered(S.t("تخطّينا %s", num(game.skipped)), 56, L.ink(0xCC), true), at(1728, 80, 96, 500));
-                root.addView(centered(S.t("الكلمة على الجوال فقط"), 60, L.ink, true), at(1728, 90, 96, 640));
-                sidesBar(score, names, game.team(), 800);
-                hints(S.t("رجوع"), S.t("إيقاف"));
-                break;
-            case TURN_END:
-                title(S.t("انتهى الوقت"), names[game.team()]);
-                root.addView(centered(S.t("جبتوا %s", num(game.got)), 144, L.ink, true), at(1728, 200, 96, 330));
-                sidesBar(score, names, game.team(), 640);
-                hints(S.t("اختيار"), game.turn + 1 >= game.turns() ? S.t("النتيجة النهائية") : S.t("الدور الجاي"), S.t("رجوع"), S.t("إيقاف"));
-                break;
-            default: sync(); podium(score, names, sel);
+            case COUNT:
+                root.addView(card(S.t("ثبّتوا الجوال على الجبين"), 120, GameLook.GOLD, w, 330, 2), at(w, 330, x, 280));
+                root.addView(centered(S.t("الوقت يبدأ بعد لحظات"), 64, GameLook.WHITE, true), at(w, 110, x, 660));
+                hints(S.t("رجوع"), S.t("إيقاف مؤقت")); return;
+            case PLAY: {
+                root.addView(card(S.t("الكلمة على الجوال فقط"), 84, GameLook.CARD, w, 200, 2), at(w, 200, x, 196));
+                bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 420), GameLook.soft(GameLook.WORD, 0x66), game.turnMs);
+                android.widget.FrameLayout t = cell(GameLook.soft(GameLook.WORD, 0x80), false, 36); secs = centered("", 210, GameLook.WHITE, true); t.addView(secs, new android.widget.FrameLayout.LayoutParams(-1, -1)); root.addView(t, at(half, 330, x + half + 24, 462));
+                root.addView(card(S.t("جبتوا %s", num(game.got)), 110, GameLook.GOLD, half, 330, 1), at(half, 330, x, 462));
+                String say = game.skipped > 0 ? S.t("تخطّيتوا %s", num(game.skipped)) : S.t("وصّفوا الكلمة بدون ما تقولوها"); root.addView(centered(say, fitLine(say, 52, w), GameLook.LAMP, true), at(w, 84, x, 830));
+                setTime(); hints(S.t("رجوع"), S.t("إيقاف مؤقت")); return;
+            }
+            default: {
+                TextView got = card(S.t("جبتوا %s", num(game.got)), 150, GameLook.GOLD, w, 400, 1); root.addView(got, at(w, 400, x, 300)); scene.pop(got);
+                hints(S.t("اختيار"), game.turn + 1 >= game.turns() ? S.t("النتيجة النهائية") : S.t("الدور الجاي"), S.t("رجوع"), S.t("إيقاف مؤقت"));
+            }
         }
     }
 }

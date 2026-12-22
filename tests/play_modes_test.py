@@ -35,7 +35,7 @@ SECRET_PHONE = {
     "odd-one": ("OddOneActivity.java", ["phones.room.card(p, GamePhoneRoom.HOLD, names[p], secretWord(p)", 'S.t("شوفوا كلماتكم في جوالاتكم")']),
     "charades": ("CharadesActivity.java", ['phones.room.card(actor, GamePhoneRoom.SECRET, S.t("الكلمة لك وحدك"), game.word.text(en)', "if (onPhones()) return; game.peek();"]),
     "domino": ("DominoActivity.java", ["phones.room.card(i, GamePhoneRoom.TILES,", "// the hands are on the phones, never on the TV"]),
-    "forehead": ("ForeheadActivity.java", ["phones.room.card(seat, GamePhoneRoom.TILT, names[game.team()], game.word", 'S.t("الكلمة على الجوال فقط")']),
+    "forehead": ("ForeheadActivity.java", ["phones.room.card(seat, GamePhoneRoom.TILT, turnLine(), game.word", 'S.t("الكلمة على الجوال فقط")']),
     "liar": ("LiarActivity.java", ['if (!game.isTeller(i)) phones.room.hold(i,', 'else phones.room.card(i, GamePhoneRoom.SECRET, names[i], game.liarIs(i) ? S.t("اكذب: اخترع قصة") : S.t("احكِ قصة حقيقية")']),
     "link": ("LinkActivity.java", ["phones.room.card(s, GamePhoneRoom.KEY, names[team - 1], game.keyString()"]),
     "night": ("NightActivity.java", ["phones.room.card(i, GamePhoneRoom.SECRET, names[i], text, note, null, null, -1);", "phones.room.card(p, GamePhoneRoom.SECRET, names[p], w ?"]),
@@ -44,7 +44,7 @@ SECRET_PHONE = {
 }
 SECRET_REMOTE = {
     "odd-one": ("OddOneActivity.java", ['handOver(names[p], w == null ? S.t("أنت برا السالفة") : w.text(en)']),
-    "charades": ("CharadesActivity.java", ["handOver(names[team], g.word.text(en)", "game.coverNext = !onPhones();"]),
+    "charades": ("CharadesActivity.java", ["S.t(\"اللي عليه الدور\") : names[team], g.word.text(en)", "game.coverNext = !onPhones();"]),
     "domino": ("DominoActivity.java", ['S.t("الباقين: غطّوا عيونكم")', "if (st == DominoTable.State.HANDOVER) {   // no hand on the screen until its owner says so"]),
     "forehead": ("ForeheadActivity.java", ['putExtra("behind", true)']),   # the word is on the TV for the describers, the guesser's back is to it
     "liar": ("LiarActivity.java", ["handOver(names[p], game.liarIs(p) ?"]),

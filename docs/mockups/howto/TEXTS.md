@@ -54,12 +54,12 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 ## 5. بدون كلام (Charades)
 **الهدف** مثّل الكلمة (أو وصّفها) ليخمّنها فريقك قبل انتهاء الوقت. / Act (or describe) the word so your team guesses it before time is up.
 **كيف تلعب**
-1. اختاروا الطريقة («بدون كلام» أو «وصّف»)، الفرق (2 إلى 4)، الوقت (45 أو 60 أو 90 ثانية) ثم «ابدأ». / Pick the mode, teams (2 to 4) and time, then start.
+1. اختاروا الطريقة («بدون كلام» أو «وصّف»)، الفرق (2 إلى 4، أو «كلكم سوا» إذا كنتم قليل)، الوقت (45 أو 60 أو 90 ثانية) ثم «ابدأ». / Choose the way (“No talking” or “Describe”), the teams (2 to 4, or “All together” when you are few), the time (45, 60 or 90 seconds), then “Start”.
 2. من يمثّل يستلم الريموت ويشوف الكلمة وحده، ثم «اختيار» لإخفائها وبدء الوقت. / The actor takes the remote, sees the word alone, then OK hides it and starts the clock.
 3. «اختيار» = صح والكلمة التالية. ◀ = تخطّي (3 مرات في الدور). ▲ تُظهر الكلمة 3 ثوانٍ. ▼ = مخالفة (في «وصّف» عند تفعيلها). / OK = right and next word. ◀ = skip (3 a turn). ▲ shows the word for 3 seconds. ▼ = foul (in «وصّف» when on).
 **بالجوالات** الكلمة تظهر على جوال الممثل فقط، والتلفزيون لا يعرضها أبدًا. / The word shows only on the actor's phone, never on the TV.
 **النقاط** نقطة لكل كلمة صحيحة، والمخالفة تخصم نقطة (ليست أقل من صفر). / 1 per right word; a foul takes 1 off (never below 0).
-**النهاية** كل فريق يلعب 3 أدوار. التعادل في الصدارة: كلمة واحدة لكل فريق متعادل في 30 ثانية. / Each team plays 3 turns. A tie for first: one word each in 30 seconds.
+**النهاية** كل فريق يلعب 3 أدوار. التعادل في الصدارة: كلمة واحدة لكل فريق متعادل في 30 ثانية. و«كلكم سوا»: ثلاثة أدوار، والتلفزيون يحفظ أفضل نتيجة لكم. / Each team plays 3 turns. A tie for first: one word each in 30 seconds. “All together”: three turns, and the TV keeps your best result.
 
 ## 6. خلية الحروف (Letter Hive)
 **الهدف** صلوا الجهتين المخصصتين لفريقكم على لوحة الخلايا السداسية قبل الفريق الآخر. / Connect your team's two sides of the hexagon board before the other team.
@@ -95,15 +95,15 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النقاط** من يلعب كل أحجاره يأخذ مجموع نقاط أحجار الباقين. في الجولة المسدودة يفوز الأقل نقاطًا ويأخذ مجموع الباقين. / Going out scores the pips left in the others' hands; in a blocked round the lowest count wins and scores the others' pips.
 **النهاية** أول من يصل إلى الهدف يفوز. / The first to reach the target wins.
 
-## 9. على جبيني (On My Forehead): phones only
-**الهدف** يصف فريقك الكلمة التي على جبينك دون أن يقولها لتخمّنها. / Your team describes the word on your forehead without saying it.
+## 9. على جبيني (On My Forehead)
+**الهدف** خمّن الكلمة اللي على جبينك، والباقين يوصفونها بدون ما يقولونها. / Guess the word on your forehead while the others describe it without saying it.
 **كيف تلعب**
-1. فريقان إلى أربعة، وجوال لكل لاعب على الأقل (12 كحد أقصى). / Two to four teams, at least one phone a team (12 at most).
-2. ضع الجوال على جبينك واضغط «جاهز»، وبعد عدّ ثلاثة تظهر الكلمة. / Hold the phone to your forehead and press ready; after a count of three the word shows.
-3. أنزل الجوال (أو «صح») لنقطة وكلمة جديدة. ارفعه (أو «تخطّي») لكلمة جديدة بلا نقطة. / Tilt down (or press right) for a point and a new word; tilt up (or skip) for a new word, no point.
-4. التلفزيون لا يعرض الكلمة أبدًا. / The TV never shows the word.
-**النقاط** نقطة لكل كلمة صحيحة. الدور 45 أو 60 أو 90 ثانية. / One point per right word; a turn is 45, 60 or 90 seconds.
-**النهاية** كل فريق يلعب 2 أو 3 أو 4 أدوار، ويفوز الأعلى نقاطًا. / Each team plays 2, 3 or 4 turns; most points wins.
+1. اختاروا ريموت واحد أو جوالات، وفريقين إلى أربعة، أو «كلكم سوا» إذا كنتم قليل. / Pick one remote or phones, and two to four teams, or “All together” when you are few.
+2. بريموت واحد: اللي يخمّن يعطي ظهره للتلفزيون، والكلمة على الشاشة للباقين. / One remote: the one who guesses turns their back to the TV, and the word is on the screen for the others.
+3. «اختيار» = صح والكلمة اللي بعدها. ◀ = تخطّي. / OK = right and the next word. ◀ = skip.
+**بالجوالات** ضع الجوال على جبينك واضغط «جاهز». نزّله: صح. ارفعه: تخطّي. ويكفي جوال واحد. / Hold the phone to your forehead and press “Ready”. Tilt it down: right. Tilt it up: skip. One phone is enough.
+**النقاط** نقطة لكل كلمة صح. التخطّي ما يخصم شيء. / A point for each right word. Skipping costs nothing.
+**النهاية** بعد آخر دور يفوز الأعلى. و«كلكم سوا»: التلفزيون يحفظ أفضل نتيجة لكم. / After the last turn the highest score wins. “All together”: the TV keeps your best result.
 
 ## 10. من كاتبها؟ (Who Wrote It?): phones only
 **الهدف** اكتب إجابة مضحكة، ثم خمّن من كتب كل إجابة. / Write an answer, then guess who wrote each one.

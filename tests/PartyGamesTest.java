@@ -203,7 +203,7 @@ public final class PartyGamesTest {
         for (int game = 0; game < 4; game++) { CharadesWords.Deck x = new CharadesWords.Deck(words, false, false, recent, new Random(game)); for (int i = 0; i < 30; i++) fresh &= !recent.contains(x.draw().id); recent = x.recent(); }
         check("charades deck: across games the last 200 words played on this TV wait until the rest is used (4 games of 30 words, none twice)", fresh && recent.size() == 120);
         CharadesGame g = new CharadesGame(new CharadesWords.Deck(new ArrayList<CharadesWords.Word>(), false, false, null, new Random(1)), false, 2, 60, 1, false, () -> now[0]); g.ready();
-        check("charades: no words at all → the game ends instead of showing an empty card; teams are kept to 2 to 4", g.phase == CharadesGame.Phase.END && cha(false, 9, 60, 1, false, 1).teams == 4 && cha(false, 1, 60, 1, false, 1).teams == 2);
+        check("charades: no words at all → the game ends instead of showing an empty card; teams are kept to 1 to 4 (1: everyone together, the owner, 23 Dec 2026)", g.phase == CharadesGame.Phase.END && cha(false, 9, 60, 1, false, 1).teams == 4 && cha(false, 1, 60, 1, false, 1).teams == 1);
         }
         {
         OddOneGame g = odd(4, 3, false, 9); deal(g); String w = g.word.id; int o = g.odd; g.redeal();

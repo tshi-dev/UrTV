@@ -1188,7 +1188,6 @@
 استعدوا، الوقت يبدأ	Get ready, the time starts
 الفريق يوصف الكلمة بدون ما يقولها	The team describes the word without saying it
 ثبّت الجوال على جبينك	Hold the phone to your forehead
-ثبّتوا الجوال على الجبين	Hold the phone to the forehead
 ضع الجوال على جبينك، ثم اضغط جاهز	Put the phone to your forehead, then press Ready
 وصّفوا الكلمة بدون ما تقولوها	Describe the word without saying it
 الكلمة على الجوال فقط	The word is on the phone only
@@ -1468,8 +1467,8 @@
 مثّل الكلمة (أو وصّفها) ليخمّنها فريقك قبل انتهاء الوقت.	Act (or describe) the word so your team guesses it before time is up.
 الكلمة تظهر على جوال الممثل فقط، والتلفزيون لا يعرضها أبدًا.	The word shows only on the actor's phone, never on the TV.
 نقطة لكل كلمة صحيحة، والمخالفة تخصم نقطة (ليست أقل من صفر).	1 per right word; a foul takes 1 off (never below 0).
-كل فريق يلعب 3 أدوار. التعادل في الصدارة: كلمة واحدة لكل فريق متعادل في 30 ثانية.	Each team plays 3 turns. A tie for first: one word each in 30 seconds.
-اختاروا الطريقة («بدون كلام» أو «وصّف»)، الفرق (2 إلى 4)، الوقت (45 أو 60 أو 90 ثانية) ثم «ابدأ».	Pick the mode, teams (2 to 4) and time, then start.
+كل فريق يلعب 3 أدوار. التعادل في الصدارة: كلمة واحدة لكل فريق متعادل في 30 ثانية. و«كلكم سوا»: ثلاثة أدوار، والتلفزيون يحفظ أفضل نتيجة لكم.	Each team plays 3 turns. A tie for first: one word each in 30 seconds. “All together”: three turns, and the TV keeps your best result.
+اختاروا الطريقة («بدون كلام» أو «وصّف»)، الفرق (2 إلى 4، أو «كلكم سوا» إذا كنتم قليل)، الوقت (45 أو 60 أو 90 ثانية) ثم «ابدأ».	Choose the way (“No talking” or “Describe”), the teams (2 to 4, or “All together” when you are few), the time (45, 60 or 90 seconds), then “Start”.
 من يمثّل يستلم الريموت ويشوف الكلمة وحده، ثم «اختيار» لإخفائها وبدء الوقت.	The actor takes the remote, sees the word alone, then OK hides it and starts the clock.
 «اختيار» = صح والكلمة التالية. ◀ = تخطّي (3 مرات في الدور). ▲ تُظهر الكلمة 3 ثوانٍ. ▼ = مخالفة (في «وصّف» عند تفعيلها).	OK = right and next word. ◀ = skip (3 a turn). ▲ shows the word for 3 seconds. ▼ = foul (in «Describe It» when on).
 صلوا الجهتين المخصصتين لفريقكم على لوحة الخلايا السداسية قبل الفريق الآخر.	Connect your team's two sides of the hexagon board before the other team.
@@ -1497,13 +1496,6 @@
 الريموت يمشي بين اللاعبين: «أظهر أحجاري» ثم ◀ ▶ لاختيار حجر و«اختيار» لوضعه.	The remote goes round: show your tiles, then ◀ ▶ picks a tile and OK places it.
 إذا صلح الحجر على الطرفين اختر الطرف بـ◀ ▶.	If it fits both ends, pick the end with ◀ ▶.
 بلا حجر مناسب: «سحب» من المخزون حتى يصلح حجر، ثم «تمرير» إذا انتهى المخزون.	No tile fits: draw until one does, then pass when the boneyard is empty.
-يصف فريقك الكلمة التي على جبينك دون أن يقولها لتخمّنها.	Your team describes the word on your forehead without saying it.
-نقطة لكل كلمة صحيحة. الدور 45 أو 60 أو 90 ثانية.	One point per right word; a turn is 45, 60 or 90 seconds.
-كل فريق يلعب 2 أو 3 أو 4 أدوار، ويفوز الأعلى نقاطًا.	Each team plays 2, 3 or 4 turns; most points wins.
-فريقان إلى أربعة، وجوال لكل لاعب على الأقل (12 كحد أقصى).	Two to four teams, at least one phone a team (12 at most).
-ضع الجوال على جبينك واضغط «جاهز»، وبعد عدّ ثلاثة تظهر الكلمة.	Hold the phone to your forehead and press ready; after a count of three the word shows.
-أنزل الجوال (أو «صح») لنقطة وكلمة جديدة. ارفعه (أو «تخطّي») لكلمة جديدة بلا نقطة.	Tilt down (or press right) for a point and a new word; tilt up (or skip) for a new word, no point.
-التلفزيون لا يعرض الكلمة أبدًا.	The TV never shows the word.
 اكتب إجابة مضحكة، ثم خمّن من كتب كل إجابة.	Write an answer, then guess who wrote each one.
 من يخمّن صحيحًا: نقطة له. كل تخمين خاطئ: نقطة لكاتب الإجابة.	A right guess: 1 to the voter. Every wrong guess: 1 to the writer.
 بعد 6 أو 8 أو 10 أسئلة يفوز الأعلى.	After 6, 8 or 10 questions the highest wins.
@@ -1955,3 +1947,16 @@ tvOS	tvOS
 التلفزيون يختار ثلاثة وموضوع. كل واحد منهم يشوف سره وحده: «احكِ قصة حقيقية» أو «اكذب».	The TV picks three players and a topic. Each of them sees their secret alone: “Tell a true story” or “Lie”.
 بريموت واحد: الريموت يمر عليهم، والباقين يغطون عيونهم.	One remote: it goes round to them while the others cover their eyes.
 يحكون، والباقي يسألون. بعدها الكل يصوّت، حتى اللي حكوا.	They tell, the others ask. Then everyone votes, the tellers too.
+كلكم سوا	All together
+اللي عليه الدور	whoever’s turn it is
+الباقين يوصفون الكلمة بدون ما يقولونها	The others describe the word without saying it
+تخطّيتوا %s	Skipped %s
+خمّن الكلمة اللي على جبينك، والباقين يوصفونها بدون ما يقولونها.	Guess the word on your forehead while the others describe it without saying it.
+ضع الجوال على جبينك واضغط «جاهز». نزّله: صح. ارفعه: تخطّي. ويكفي جوال واحد.	Hold the phone to your forehead and press “Ready”. Tilt it down: right. Tilt it up: skip. One phone is enough.
+نقطة لكل كلمة صح. التخطّي ما يخصم شيء.	A point for each right word. Skipping costs nothing.
+بعد آخر دور يفوز الأعلى. و«كلكم سوا»: التلفزيون يحفظ أفضل نتيجة لكم.	After the last turn the highest score wins. “All together”: the TV keeps your best result.
+اختاروا ريموت واحد أو جوالات، وفريقين إلى أربعة، أو «كلكم سوا» إذا كنتم قليل.	Pick one remote or phones, and two to four teams, or “All together” when you are few.
+بريموت واحد: اللي يخمّن يعطي ظهره للتلفزيون، والكلمة على الشاشة للباقين.	One remote: the one who guesses turns their back to the TV, and the word is on the screen for the others.
+«اختيار» = صح والكلمة اللي بعدها. ◀ = تخطّي.	OK = right and the next word. ◀ = skip.
+ضع الجوال على جبينك واضغط «جاهز»	Hold the phone to your forehead and press “Ready”
+ثبّتوا الجوال على الجبين	Hold the phone to the forehead
