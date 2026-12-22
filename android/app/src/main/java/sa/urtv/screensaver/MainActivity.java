@@ -59,8 +59,8 @@ public class MainActivity extends Activity {
     private final Runnable snapTick = new Runnable() {
         @Override public void run() {
             if (!alive) return;
-            if (web != null && !NowPlayingBridge.reminderCard()) SaverSnapshot.capture(MainActivity.this, getWindow(), shownUrl, web);   // the picture for the next start (the dream's too: one page)
-            snapHandler.postDelayed(this, SaverSnapshot.EVERY_MS);
+            if (web != null && !NowPlayingBridge.reminderCard() && SaverSnapshot.capture(MainActivity.this, getWindow(), shownUrl, web)) return;   // the picture for the next start (the dream's too: one page), one for this start
+            snapHandler.postDelayed(this, SaverSnapshot.AGAIN_MS);
         }
     };
 

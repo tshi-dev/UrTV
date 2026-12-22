@@ -18,8 +18,12 @@ final class SaverSnapshot {
 
     static final long MAX_AGE_MS = 24L * 60 * 60 * 1000;
     static final int MAX_BYTES = 300 * 1024, FADE_MS = 220, LIVE_WAIT_MS = (int) CoverWait.WAIT_MS;   // 4.4 beta 4: 1.5 s, was 3 s (CoverWait)
-    /** the first picture 10 s after the page is live, then one every 3 minutes while it shows */
-    static final long FIRST_MS = 10_000, EVERY_MS = 3 * 60 * 1000;
+    /**
+     * 4.4 speed 5: ONE picture for a start, 10 s after it; a try that could not be made (the page not painted yet, a reminder's card up) is made again after
+     * AGAIN_MS. There was one every 3 minutes while it showed, about 480 a day (a copy of the window, up to 5 WebP tries, a write), and a picture is drawn only
+     * in the very minute it was made (usable).
+     */
+    static final long FIRST_MS = 10_000, AGAIN_MS = 30_000;
     static final long SAME_MINUTE_MS = 60_000;
     static final float SCALE = 0.5f;
     private static final String DIR = "saver_snapshot", FILE = "saver.webp", META = "saver.key";
@@ -28,7 +32,7 @@ final class SaverSnapshot {
 
     static boolean usable(String madeKey, long madeAt, String nowKey, long now) {
         // 4.4 beta 1: the picture carries the clock, so an older one shows an OLD time for the 0.8 s before the live page paints; it is drawn only when it was made in
-        // the very minute that is now (the picture is taken every 3 minutes, so after any idle wait the ground colour stands in instead)
+        // the very minute that is now (one picture for a start, so after any longer time the ground colour stands in instead)
         return madeKey != null && madeKey.equals(nowKey) && madeAt > 0 && now - madeAt >= 0 && now - madeAt <= MAX_AGE_MS && madeAt / SAME_MINUTE_MS == now / SAME_MINUTE_MS;
     }
 
@@ -68,12 +72,13 @@ final class SaverSnapshot {
      * The picture of the dream's window NOW, half size, while the page is showing (PixelCopy from the window, as the home's does), kept for the next start; a copy that
      * fails or is one flat colour (nothing painted) keeps the old picture. It was taken at the end of the dream before (View.draw of the WebView in onDetachedFromWindow):
      * by then the dream's window is gone, a detached Chromium view draws nothing into a software canvas, so what was kept was a blank, never the page: the tester's TV
-     * showed the dark ground for 1 to 3 s at every start. Called a few seconds after the page is live and every few minutes while it shows (ScreenDream).
+     * showed the dark ground for 1 to 3 s at every start. Called a few seconds after the start (ScreenDream).
+     * @return false when it could not be tried now (nothing painted yet): the caller asks again
      */
-    static void capture(final Context c, android.view.Window win, final String url, View page) {
+    static boolean capture(final Context c, android.view.Window win, final String url, View page) {
         final int w = page.getWidth(), h = page.getHeight();
-        if (win == null || w <= 0 || h <= 0 || page.getAlpha() < 1f || !page.isShown()) { android.util.Log.i("UrTVSaver", "snapshot: not taken (window " + (win != null) + ", " + w + "x" + h + ", alpha " + page.getAlpha() + ", shown " + page.isShown() + ")"); return; }
-        if (android.os.Build.VERSION.SDK_INT < 26) return;
+        if (win == null || w <= 0 || h <= 0 || page.getAlpha() < 1f || !page.isShown()) { android.util.Log.i("UrTVSaver", "snapshot: not taken (window " + (win != null) + ", " + w + "x" + h + ", alpha " + page.getAlpha() + ", shown " + page.isShown() + ")"); return false; }
+        if (android.os.Build.VERSION.SDK_INT < 26) return true;
         final Context app = c.getApplicationContext();
         try {
             final Bitmap b = Bitmap.createBitmap(Math.round(w * SCALE), Math.round(h * SCALE), Bitmap.Config.ARGB_8888);
@@ -84,6 +89,7 @@ final class SaverSnapshot {
                 else b.recycle();
             }, new android.os.Handler(android.os.Looper.getMainLooper()));
         } catch (RuntimeException | OutOfMemoryError ignored) { }
+        return true;
     }
 
     /** one flat colour in a grid of 64 samples: nothing was painted (a failed copy of a window with no content) */

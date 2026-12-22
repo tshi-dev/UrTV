@@ -169,8 +169,8 @@ public class ScreenDream extends DreamService {
     private final Runnable snapTick = new Runnable() {
         @Override public void run() {
             // not while a reminder's card is up (it would come back with the next start's first frame)
-            if (attached && web != null && !NowPlayingBridge.reminderCard()) SaverSnapshot.capture(ScreenDream.this, getWindow(), shownUrl, web);
-            if (attached) snapHandler.postDelayed(this, SaverSnapshot.EVERY_MS);
+            if (!attached || web != null && !NowPlayingBridge.reminderCard() && SaverSnapshot.capture(ScreenDream.this, getWindow(), shownUrl, web)) return;   // one for this start
+            snapHandler.postDelayed(this, SaverSnapshot.AGAIN_MS);
         }
     };
 
