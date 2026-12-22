@@ -105,7 +105,10 @@ check("▲ from below is never a button that closes: «مركز التحكم», 
       "if (onTopRow(centerPill)) return centerPill;" in up and "if (onTopRow(p) && pillBar.stays(p)) return p;" in up and "return pillRow;" in up and "pills.get(" not in up
       and "boolean stays(View v) { return mains.contains(v); }" in bar and "pillRow.setId(" not in main and "right.setId(" not in main)
 first = [l.strip() for l in main.split("\n") if re.search(r"setNextFocus\w+Id\([^;]*pills\.get\(0\)|= pills\.get\(0\)\.getId\(\)", l)]
-check("the first button (closed as a rule) is a way only from its neighbour «يُتلى الآن», where the row is open", first == ["nowCard.setNextFocusLeftId(pills.get(0).getId());"], first)
+check("the first button (closed as a rule) is a way only from its neighbour «يُتلى الآن», where the row is open", len(first) == 1 and first[0].startswith("nowCard.setNextFocusLeftId("), first)
+check("with every button hidden the row is empty: nothing asks an empty list for its first button (the home crashed)",
+      "nowCard.setNextFocusLeftId(pills.isEmpty() ? View.NO_ID : pills.get(0).getId());" in main
+      and all("isEmpty()" in l or "isEmpty()" in p for p, l in zip([""] + main.split("\n"), main.split("\n")) if re.search(r"(?<!\w)pills\.get\(0\)", l)), [l.strip()[:120] for l in main.split("\n") if "pills.get(0)" in l and "isEmpty()" not in l])
 check("a card's ▲ is the button it came from only when that one stays", "pillBar.stays(v)) for (View card : homeCard.targets()) card.setNextFocusUpId(v.getId());" in main)
 ref = card[card.index("    void refresh() {"):]; ref = ref[:ref.index("\n    }\n")]
 check("the cards come on a later turn than onResume's wiring: the home is told, and wires the new ones (they had no ▲ of their own)",
