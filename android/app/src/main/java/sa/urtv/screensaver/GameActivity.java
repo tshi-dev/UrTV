@@ -905,7 +905,7 @@ public abstract class GameActivity extends Activity {
         FrameLayout f = new FrameLayout(this); f.setBackground(round(GameLook.GOLD, 32));
         FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(px(96), px(96), Gravity.CENTER_VERTICAL | (en ? Gravity.LEFT : Gravity.RIGHT)); ip.leftMargin = ip.rightMargin = px(28);
         f.addView(new WifiMark(this), ip);
-        String a = QuizActivity.onCable() ? S.t("كل الجوالات على واي فاي البيت نفسه") : S.t("كل الجوالات على نفس واي فاي التلفزيون"), b = S.t("ما فتحت الصفحة؟ طفّ بيانات الجوال والـVPN وشبكة الضيوف");
+        String a = QuizActivity.onCable() ? S.t("كل الجوالات على واي فاي البيت نفسه") : S.t("كل الجوالات على نفس واي فاي التلفزيون"), b = S.t("ما فتحت الصفحة؟ طفّ بيانات الجوال والـVPN");
         float in = w - 152 - 28;
         band(f, text(a, fitLine(a, 52, in - 8), GameLook.WORD, true), in, 82, h / 2 - 78); band(f, text(b, fitLine(b, 34, in * .84f), GameLook.WORD, false), in, 58, h / 2 + 10);
         f.setContentDescription(a + ". " + b);

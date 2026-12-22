@@ -90,7 +90,7 @@ check("9: the lobby says it in two short lines on the code's own card («صوّ�
 check("9: its words have their English", all(tsv.get(w) for w in ("صوّروا الكود", "أو اكتب العنوان في المتصفح")))
 
 check("9: the Wi-Fi rule has a band of its own in both looks, with what to do when the page does not open, and all of it has its English",
-      "lobbyWifi(scene.on());" in lob and all(f'S.t("{w}")' in lob and tsv.get(w) for w in ("كل الجوالات على نفس واي فاي التلفزيون", "كل الجوالات على واي فاي البيت نفسه", "ما فتحت الصفحة؟ طفّ بيانات الجوال والـVPN وشبكة الضيوف")))
+      "lobbyWifi(scene.on());" in lob and all(f'S.t("{w}")' in lob and tsv.get(w) for w in ("كل الجوالات على نفس واي فاي التلفزيون", "كل الجوالات على واي فاي البيت نفسه", "ما فتحت الصفحة؟ طفّ بيانات الجوال والـVPN")))
 
 # 10: the rows are never under the fold
 su = base[base.index("protected final void setup("):base.index("private float chipRow")]
