@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.Executor;
 
 /**
  * The hundred clips of «من القارئ؟» on this TV (docs/GAMES-QURAN.md; no Android, tests/ReciterTest.java runs it against a small server): which hundred, what has come, what was played. Nothing is downloaded before
@@ -38,7 +39,10 @@ public final class ReciterPack {
     private boolean accepted, paused, keep; private long lastUsed;
     private volatile boolean stop;
 
-    public ReciterPack(File dir, List<ReciterClips.Clip> all, Random rnd) { this.dir = dir; this.all = all; this.rnd = rnd; byId = ReciterClips.byId(all); load(); }
+    private final Executor disk;   // writes the small state file: on the TV a thread of its own, one write after the other, so no key waits for the disk
+
+    public ReciterPack(File dir, List<ReciterClips.Clip> all, Random rnd) { this(dir, all, rnd, Runnable::run); }
+    public ReciterPack(File dir, List<ReciterClips.Clip> all, Random rnd, Executor disk) { this.disk = disk; this.dir = dir; this.all = all; this.rnd = rnd; byId = ReciterClips.byId(all); load(); }
 
     // ---------------------------------------------------------------- the state on the disk: one small file of ids
 
@@ -75,9 +79,9 @@ public final class ReciterPack {
     }
     private void save() {
         dir.mkdirs();
-        String t = "pack:" + String.join(" ", pack) + "\nnext:" + String.join(" ", next) + "\nplayed:" + String.join(" ", played) + "\nused:" + String.join(" ", used) + "\nbad:" + String.join(" ", bad)
+        final String t = "pack:" + String.join(" ", pack) + "\nnext:" + String.join(" ", next) + "\nplayed:" + String.join(" ", played) + "\nused:" + String.join(" ", used) + "\nbad:" + String.join(" ", bad)
             + "\non:" + (accepted ? "a" : "") + (paused ? "p" : "") + (keep ? "k" : "") + "\nat:" + lastUsed + "\n";
-        write(state(), t.getBytes(StandardCharsets.UTF_8));
+        disk.execute(() -> write(state(), t.getBytes(StandardCharsets.UTF_8)));
     }
     private static boolean write(File f, byte[] b) {
         File tmp = new File(f.getPath() + ".tmp");

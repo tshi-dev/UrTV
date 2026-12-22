@@ -29,7 +29,7 @@ final class ReciterStore {
         try {
             Map<String, Reciter> r = reciters(MiniJson.parse(asset(c, "quran/reciters.json", 1_000_000)));
             List<ReciterClips.Clip> all = clips(asset(c, "quran/reciter-clips.txt", 200_000), r);
-            return all == null ? null : (one = new ReciterStore(c.getApplicationContext(), new ReciterPack(dir(c), all, new Random()), all, r));
+            return all == null ? null : (one = new ReciterStore(c.getApplicationContext(), new ReciterPack(dir(c), all, new Random(), java.util.concurrent.Executors.newSingleThreadExecutor(r1 -> { Thread t = new Thread(r1, "reciter-state"); t.setDaemon(true); return t; })), all, r));
         } catch (Exception e) { return null; }
     }
     private ReciterStore(Context app, ReciterPack pack, List<ReciterClips.Clip> clips, Map<String, Reciter> reciters) { this.app = app; this.pack = pack; this.clips = clips; this.reciters = reciters; }
@@ -70,5 +70,5 @@ final class ReciterStore {
         version++;
     }
     /** the clips nobody played for 14 days go with the packs (the games' list calls it); nothing is read when there are none */
-    static void sweep(Context c) { if (!new File(dir(c), "state.txt").isFile()) return; ReciterStore s = of(c); if (s != null) s.pack.sweep(System.currentTimeMillis()); }
+    static void sweep(Context c) { final Context app = c.getApplicationContext(); Thread t = new Thread(() -> { if (!new File(dir(app), "state.txt").isFile()) return; ReciterStore s = of(app); if (s != null) s.pack.sweep(System.currentTimeMillis()); }, "reciter-sweep"); t.setDaemon(true); t.start(); }
 }
