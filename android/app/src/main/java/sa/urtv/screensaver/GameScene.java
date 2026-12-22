@@ -73,6 +73,17 @@ final class GameScene {
         if (move != STILL) sway(v, move, who);
         return v;
     }
+    /** the same, sitting behind something whose edge is at `edge`: the drawing ends there, also while the character moves; the box to take away when the screen changes */
+    View manBehind(int who, char look, float x, float y, float w, float edge, int move) {
+        if (!on) return null;
+        Bitmap b = art.person(who, look, px(w)); if (b == null) return null;
+        ImageView v = picture(b); float k = w / 200, over = 40;   // room above for a jump
+        FrameLayout f = new FrameLayout(ctx); f.setClipChildren(true); f.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(GameArt.BOX_W * k), px(GameArt.BOX_H * k), Gravity.LEFT | Gravity.TOP); p.topMargin = px(over); p.bottomMargin = -px(GameArt.BOX_H * k);
+        f.addView(v, p); root.addView(f, box(GameArt.BOX_W * k, edge - y + over, x + GameArt.BOX_X * k, y - over));
+        if (move != STILL) sway(v, move, who);
+        return f;
+    }
     /** a cushion c0 to c3 or the empty seat, `uw` x `uh` units */
     View piece(String name, float uw, float uh, float x, float y, float w) {
         if (!on) return null;

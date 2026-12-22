@@ -42,7 +42,7 @@ final class GameLook {
 
     /** the approved look of the page, the joining and the whole-phone games (docs/GAMES-LOOK.md): the same by day and by night, a place has its own light */
     static final int SAND = 0xFFEFE8DA, CARD = 0xFFFBF8F1, WORD = 0xFF16140F, GOLD = 0xFFF2A93B, WHITE = 0xFFFFFFFF, FELT = 0xFF14735A, FELT_DARK = 0xFF0F5B47, PALE = 0xFFD6EBE2, STONE = 0xFFE4DAC6,
-        BRICK = 0xFFB8432E, BRICK_DARK = 0xFF8F3120, FLOOR = 0xFF6E211B, NIGHT_GROUND = 0xFF24201A, SWITCH_ON = 0xFF1F7A5C, LAMP = 0xFFFFD15C;
+        BRICK = 0xFFB8432E, BRICK_DARK = 0xFF8F3120, FLOOR = 0xFF6E211B, NIGHT_GROUND = 0xFF24201A, SWITCH_ON = 0xFF1F7A5C, LAMP = 0xFFFFD15C, FOOT = 0xFFCFC4AC, PIN = 0xFFC98A1E;
     /** a colour with an alpha 0..255 */
     static int soft(int c, int alpha) { return (c & 0x00FFFFFF) | (alpha << 24); }
 
