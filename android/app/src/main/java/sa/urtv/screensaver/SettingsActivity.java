@@ -123,6 +123,8 @@ public class SettingsActivity extends Activity {
     /** 4.4 the owner: «شكل كنبة» off = the 4.3.2 settings screen (a first screen of big buttons, «البطاقات» and «المزيد» screens of buttons, Back up a
      *  screen); on = the side list. The same rows either way (render builds each once); SettingsHub says where they sit in the layout chosen. */
     private boolean classic;
+    private ZadhmLine adLine;        // Zadhm's thin line over everything (docs/ADS.md), or null
+    private String adFromRow, adFromSide;   // what had the focus before the line: a row by its key, or a section of the side list
     private View sideBox;            // the side's scroll view: the side list, or (classic) a section's title, hidden on a screen of buttons
     private String forceWant;   // the key the next render() puts the focus on (the row or button that opened another screen), whatever has the focus when the list is built
     private String returnWant; private long returnUntil;   // the row the focus came back to: kept for the next builds of the list until a key is pressed
@@ -262,11 +264,89 @@ public class SettingsActivity extends Activity {
             hintAt.setMarginStart(cs.px(CouchStyle.SAFE_X + CouchStyle.SIDE + CouchStyle.GAP + CouchStyle.PAD));
         }
         root.addView(hint, hintAt);
+        settingsColumn = column;
+        root.getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> {
+            if (now == null || now != adLine || was == null) return;
+            adFromRow = rows().contains(was) ? (String) was.getTag() : null;
+            adFromSide = null;
+            for (java.util.Map.Entry<String, View> i : sideItems.entrySet()) if (i.getValue() == was) adFromSide = i.getKey();
+        });
+        if (AdGate.last(this).zadhm) adRoom(true);   // its place is kept while the home app is asked (onResume)
         setContentView(root);
         render();
         justMade = true;
         if (askCity) root.post(new Runnable() { public void run() { pickCity(); } });
         if (askTeams) root.post(new Runnable() { public void run() { manageTeams(); } });
+    }
+
+    // ---- Zadhm's line at the top of the settings (docs/ADS.md): shown once the home app says it may be, over the side list and the rows of every style
+
+    private LinearLayout settingsColumn; private boolean adRoomOn, front;
+
+    /** the settings start lower, and nothing scrolls under the line */
+    private void adRoom(boolean on) {
+        if (on == adRoomOn) return;
+        adRoomOn = on;
+        float s = getResources().getDisplayMetrics().widthPixels / 1920f;
+        int room = Math.round(ZadhmLine.ROOM * s), under = Math.round((ZadhmLine.Y + ZadhmLine.H + 8) * s);   // the couch settings have 64 of their own over them
+        if (ts != null) under = Math.round((ZadhmLine.Y + ZadhmLine.TV_H + 8) * s);
+        settingsColumn.setPadding(0, !on ? 0 : cs != null ? room : under, 0, 0);
+        if (cs != null) return;
+        int own = adOwn();
+        list.setPadding(list.getPaddingLeft(), list.getPaddingTop() + (on ? -own : own), list.getPaddingRight(), list.getPaddingBottom());
+        side.setPadding(side.getPaddingLeft(), side.getPaddingTop() + (on ? -own : own), side.getPaddingRight(), side.getPaddingBottom());
+        FrameLayout.LayoutParams h = (FrameLayout.LayoutParams) hint.getLayoutParams();
+        h.topMargin += on ? room : -room;
+        hint.setLayoutParams(h);
+    }
+
+    /** the 4.3.2 screen and «tvOS» have a space of their own inside the two panes: that much less of it under the line («tvOS»: its title and rows go 92 down, as the others) */
+    private int adOwn() { return ts == null ? dp(24) : th.px(ZadhmLine.Y + ZadhmLine.TV_H + 8 - ZadhmLine.ROOM); }
+
+    private void adAsk() {
+        AdGate.ask(this, a -> {
+            if (!a.zadhm) {
+                boolean had = adHas();
+                if (adLine != null) { root.removeView(adLine); adLine = null; }
+                adRoom(false);
+                if (had) adDown();
+                return;
+            }
+            if (!front || adLine != null || (!adRoomOn && keyed)) return;   // never pushed in under the person's hand: from the next opening on
+            adRoom(true);
+            adLine = new ZadhmLine(this, th, v -> {
+                try { startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.ZadhmActivity")); }
+                catch (RuntimeException e) { toast("تعذّر الفتح"); }
+            });
+            adLine.setId(R.id.ad_line);
+            adLine.setOnKeyListener((v, code, e) -> {   // down goes back to where the person was; the other arrows stay
+                if (code == android.view.KeyEvent.KEYCODE_DPAD_DOWN) { if (e.getAction() == android.view.KeyEvent.ACTION_DOWN) adDown(); return true; }
+                return code == android.view.KeyEvent.KEYCODE_DPAD_LEFT || code == android.view.KeyEvent.KEYCODE_DPAD_RIGHT || code == android.view.KeyEvent.KEYCODE_DPAD_UP;
+            });
+            root.addView(adLine, ZadhmLine.place(adLine));
+            adWay();
+            adLine.come();
+        });
+    }
+
+    private boolean adHas() { return adLine != null && adLine.hasFocus(); }
+
+    /** from the line back to the row (or the side list's item) the person came from, else the first row, else the section's item */
+    private void adDown() {
+        View to = adFromSide == null ? null : sideItems.get(adFromSide);
+        List<View> now = rows();
+        if (adFromRow != null) for (View r : now) if (adFromRow.equals(r.getTag())) to = r;
+        if (to == null && !now.isEmpty()) to = now.get(0);
+        if (to == null) to = sideItems.get(screen);
+        if (to != null) to.requestFocus();
+    }
+
+    /** the 4.3.2 and the «tvOS» first screens name each button's ways and end the others there (TvosHub.ends): their top buttons lead up to the line while it is there */
+    private void adWay() {
+        if (!classic || !SettingsHub.hasTiles(screen)) return;
+        for (View t : rows())
+            if (adLine != null && t.getNextFocusUpId() == View.NO_ID) t.setNextFocusUpId(R.id.ad_line);
+            else if (adLine == null && t.getNextFocusUpId() == R.id.ad_line) t.setNextFocusUpId(View.NO_ID);
     }
 
     @Override protected void onNewIntent(Intent in) {   // 4.3.1: «المدينة» of the home again while the settings are already open
@@ -293,6 +373,8 @@ public class SettingsActivity extends Activity {
     protected void onPause() {
         super.onPause();
         prefs.lookChangedOnce();   // 4.5: whatever was changed here (the colours, the cards…), the home reads it now, while it is still behind this screen
+        front = false;
+        if (adLine != null) adLine.stop();
     }
 
     @Override
@@ -330,9 +412,12 @@ public class SettingsActivity extends Activity {
         render();
         // 4.4 #42 (R-473): a TV that needs «الظهور فوق التطبيقات» for the screensaver is asked once by itself (OverlayNeed), never another TV
         if (OverlayNeed.openByItself(prefs.overlayNeeded(), prefs.overlayAsked())) askSaverOverlay();
+        front = true;
+        adAsk();
         liteSuggestSoon();   // review F141: «الوضع الخفيف» is suggested once on a slow processor, never turned on by itself
         // the home writes its state a moment after «UrTV النظيف» closes: one more question 1.5 s later, drawn only when the answer differs
         root.postDelayed(() -> { if (!isFinishing() && !isDestroyed()) { cleanAsked = false; homeCleanSeen(); } }, 1500);
+        root.postDelayed(() -> { if (front && adLine != null) adAsk(); }, 1500);   // and Zadhm's line goes with it
     }
 
     /** Back on a category's rows (or on «البطاقات», «المزيد») goes back to the screen its button is on, the focus on that button; on the first screen it leaves. */
@@ -425,6 +510,8 @@ public class SettingsActivity extends Activity {
         latinDigits = DigitsText.isLatin(prefs.digits());
         String fitNote = prefs.takeFitNote();   // 4.4 a home card swapped for one that suits the new look: say so once
         if (fitNote != null) notice(fitNote);
+        final boolean adHad = adHas();
+        if (adLine != null && !adHad) { adLine.setFocusable(false); root.post(() -> { if (adLine != null) adLine.setFocusable(true); }); }   // the rows go for a moment: the focus never falls on the ad meanwhile
         List<View> before = rows();
         View had = entering ? null : focusedRow();
         // 4.4 beta 4: a render while no row has the focus (the home's answer about the adhan arriving just after the settings open on «الصلاة
@@ -942,7 +1029,7 @@ public class SettingsActivity extends Activity {
         if (sideFocus) {   // the focus stays on (or goes to) the section's item in the side list: the rows are only shown
             sideFocus = false;
             final View item = sideItems.get(screen);
-            if (item != null && !item.hasFocus()) item.post(item::requestFocus);
+            if (item != null && !item.hasFocus() && !adHad) item.post(item::requestFocus);
         } else restoreFocus(want, wasIndex, scrollY);   // a section just opened: its first row (or the row last focused in it)
     }
 
@@ -1592,13 +1679,17 @@ public class SettingsActivity extends Activity {
         final int left = Dir.rtl() ? 2 : 3, right = Dir.rtl() ? 3 : 2;
         for (int i = 0; i < tiles.size(); i++) {   // explicit ways (SettingsHub.next): nothing wraps, and right is right in the RTL rows
             View t = tiles.get(i);
-            t.setNextFocusUpId(tiles.get(SettingsHub.next(i, tiles.size(), 0, wide)).getId());
-            t.setNextFocusDownId(tiles.get(SettingsHub.next(i, tiles.size(), 1, wide)).getId());
-            t.setNextFocusLeftId(tiles.get(SettingsHub.next(i, tiles.size(), left, wide)).getId());
-            t.setNextFocusRightId(tiles.get(SettingsHub.next(i, tiles.size(), right, wide)).getId());
+            t.setNextFocusUpId(way(tiles, SettingsHub.next(i, tiles.size(), 0, wide)));
+            t.setNextFocusDownId(way(tiles, SettingsHub.next(i, tiles.size(), 1, wide)));
+            t.setNextFocusLeftId(way(tiles, SettingsHub.next(i, tiles.size(), left, wide)));
+            t.setNextFocusRightId(way(tiles, SettingsHub.next(i, tiles.size(), right, wide)));
+            TvosHub.ends(t);   // at an edge the key ends there: no button names itself (Android 8.0 follows such an arrow for ever once it is hidden)
         }
+        adWay();
         restoreFocus(want, wasIndex, 0);
     }
+
+    private static int way(List<View> tiles, int to) { return to == SettingsHub.NONE ? View.NO_ID : tiles.get(to).getId(); }
 
     private View tile(final String cat, String name, int icon, String summary) {
         final LinearLayout card = new LinearLayout(this);
@@ -1846,7 +1937,8 @@ public class SettingsActivity extends Activity {
             scroll.requestLayout();
         }
         th.forget();
-        th.preview(side, TvosHub.PREVIEW_TOP);
+        if (adLine != null) adLine.colours();
+        th.preview(side, TvosHub.PREVIEW_TOP - (adRoomOn ? ZadhmLine.Y + ZadhmLine.TV_H + 8 - ZadhmLine.ROOM : 0));
         if (!homeRead) {
             homeRead = true;
             final long since = prefs.previousLookAt();
@@ -1904,6 +1996,7 @@ public class SettingsActivity extends Activity {
             if (want == null || !want.startsWith(LOOKS_ROW)) want = LOOKS_ROW + prefs.preset();
         }
         TvosHub.column(cards);
+        adWay();
         restoreFocus(want, wasIndex, 0);
     }
 
@@ -2176,7 +2269,7 @@ public class SettingsActivity extends Activity {
             if (i == (p.at >= 0 ? p.at : Math.max(0, p.checked))) first = card;
         }
         final View f = first;
-        if (f != null) f.post(f::requestFocus);
+        if (f != null && !adHas()) f.post(f::requestFocus);
     }
 
     /** couch-tv has no search: ours opens from the round button, in its typing box, the rows found as the words are typed */
@@ -2607,6 +2700,7 @@ public class SettingsActivity extends Activity {
             int at = want == null ? (now.isEmpty() ? -1 : 0) : FocusKey.pick(keys, want, wasIndex);   // nothing kept: the first
             if (at < 0) return;
             scroll.scrollTo(0, scrollY);
+            if (adHas()) { pendingFocus = null; return; }   // a list built again under the ad: the person is on it
             now.get(at).requestFocus();
             if (hasWindowFocus()) pendingFocus = null;   // done; with a dialog still open, again when the window has the focus back
         });

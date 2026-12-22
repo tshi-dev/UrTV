@@ -212,6 +212,8 @@ Newest first. `next` is where changes land first; a release is what was tested t
 - **شاشة التوقف:** الصور تبقى ظاهرة على نسخ WebView القديمة، ولو تعطّلت بطاقة ما توقف الباقي.
 - **تحديث التطبيقات:** إذا «إنقاذ تلفزيونك» مثبّت، التحديث من التلفزيون يحدّثه قبل الواجهة الرئيسية وينبّهك إذا اختلفت نسخ التطبيقات.
 - **«أرسل تقرير»:** الشاشة تفتح على طول وتعرض الرمز بعد ما تجهز أسماء الأخطاء أو بعد انتظار قصير، عشان ما يعلّق التلفزيون وهو يقرأ السجل.
+- **إعلانان صغيران لموقعين:** «تكّة» فوق قائمة الألعاب، و«زادهم» في زاوية «تلاوة وأذان» وسطر فوق الإعدادات. كل واحد مكتوب عليه «إعلان»، بدون صوت، وما يرسل ولا يحمّل أي شي؛ تفتحه بزر اختيار ويطلع لك كود تصوّره بجوالك. (Two small ads, for Takka over the games list and Zadhm in the corner of Quran and Adhan and over the settings. Each says «إعلان», makes no sound, and fetches and sends nothing; OK shows a QR code for your phone.)
+- **الإعلان ما يضايقك:** الريموت يبدأ من نفس المكان اللي تعوّدت عليه، وما يظهر الإعلان في وضع الأطفال ولا إذا الألعاب أو «تلاوة» مقفلة بالرمز، ويوقف عن الحركة أول ما يشتغل القرآن أو الراديو أو الأذان. ومع «UrTV النظيف» ما يطلع سطر «زادهم» فوق الإعدادات. (The remote starts where it always did; no ad in kids mode or where the family lock closes the games or the Quran, and it stops moving the moment the Quran, the radio or an adhan starts. With Clean UrTV on, the settings have no Zadhm line.)
 
 ## 4.3.8
 

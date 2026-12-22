@@ -259,3 +259,16 @@ No file of these was copied; the checks were written again for UrTV after readin
 - Free My TV (https://github.com/simbasjungles/free-my-tv): the CVTE boot flag, the TVs that keep their own home, keeping whoever handles the inputs;
 - Afnon (https://github.com/egyjs/afnon-android-tv-launcher): a firmware that runs the remote's buttons itself (`HOTKEYSERVICE`);
 - Aerial TV: notes on key filters, mice and TVs that do not wake.
+
+## The two ads (4.4): Takka, Zadhm, and the fonts of their words
+
+The ads of takkagames.com and zadhm.com (`docs/ADS.md`) show those websites' own names, logos, slogans and, for Zadhm, a picture of its app
+(`android/launcher/src/main/res/drawable-nodpi/ad_zadhm_phone.webp`). They belong to their owners, are shown only as their ads, and are not part of UrTV's
+own license. They go on request with one constant each (`AdGate.TAKKA`, `AdRule.ZADHM`) and their files (`ad_takka_*`, `ad_zadhm_*`).
+
+No font is shipped for them. The outlines of the few words were made into vector pictures by `.github/tools/make_ad_words.py` from three fonts under the SIL Open
+Font License 1.1 (https://openfontlicense.org):
+
+- **Lemonada**, Copyright 2011 The Lemonada Project Authors (https://github.com/Gue3bara/Lemonada): the word in Takka's logo;
+- **Zain**, Copyright 2024 The Zain Project Authors (https://github.com/googlefonts/zain): Takka's words;
+- **Tajawal**, (c) 2017 by Boutros International: Zadhm's words.

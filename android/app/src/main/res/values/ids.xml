@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="ad_line" type="id" />   <!-- Zadhm's line over the settings (docs/ADS.md): the top buttons name it as the way up -->
+</resources>

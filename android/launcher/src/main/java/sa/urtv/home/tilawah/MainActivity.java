@@ -49,6 +49,7 @@ public class MainActivity extends Activity {
     private RowsAdapter adapter;
     private View lastSelected;
     private boolean focusedOnce;
+    private sa.urtv.home.ZadhmBanner ad;   // 4.4 Zadhm's banner in the empty corner (docs/ADS.md), or null
 
     /** singleTop: the settings' «الأذان» row asked again while this is already open: show the adhan tab. */
     @Override protected void onNewIntent(Intent intent) {
@@ -66,9 +67,11 @@ public class MainActivity extends Activity {
         Ui.glassPage(this, R.id.bg);   // the glass page
         cat = Catalog.get(this);
         prefs = new Prefs(this);
+        ad = sa.urtv.home.ZadhmBanner.in((android.widget.FrameLayout) findViewById(R.id.bg).getParent());
 
         Ui.text((TextView) findViewById(R.id.title), "ThmanyahDisplay-Bold.otf", 44, R.color.sand);
         Ui.text((TextView) findViewById(R.id.tagline), "Thmanyah-Regular.otf", 17, R.color.dim);
+        besideAd();
         Ui.text((TextView) findViewById(R.id.hint), "Thmanyah-Regular.otf", 14, R.color.dim);
 
         list = findViewById(R.id.list);
@@ -203,6 +206,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        if (ad != null && !sa.urtv.home.Ads.zadhm(this)) { ((ViewGroup) ad.getParent()).removeView(ad); ad = null; besideAd(); }   // kids mode or a lock came meanwhile
         adapter.rebuild();
         int target;
         if (!focusedOnce) {
@@ -217,7 +221,25 @@ public class MainActivity extends Activity {
         while (target < adapter.getCount() && adapter.rows.get(target).header) target++;
         if (target >= adapter.getCount()) target = 0;
         focusList(target);
+        front = true;
+        if (ad != null) list.post(adReady);   // after the list has the focus
     }
+    private boolean front;
+    private final Runnable adReady = () -> { if (front && ad != null) ad.ready(); };
+
+    /** the name and its line end before the ad's corner: a long name («Quran and Adhan») is a little smaller, a line with no room left is not shown */
+    private void besideAd() {
+        TextView name = findViewById(R.id.title), line = findViewById(R.id.tagline);
+        name.setTextSize(44);
+        line.setVisibility(View.VISIBLE);
+        if (ad == null) return;
+        float room = ad.roomBeside(), wide = name.getPaint().measureText(name.getText().toString());
+        if (wide > room) { name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, name.getTextSize() * room / wide * .99f); wide = room; }
+        int between = ((ViewGroup.MarginLayoutParams) line.getLayoutParams()).getMarginStart();
+        if (wide + between + line.getPaint().measureText(line.getText().toString()) > room) line.setVisibility(View.GONE);
+    }
+
+    @Override protected void onPause() { front = false; list.removeCallbacks(adReady); if (ad != null) ad.stop(); super.onPause(); }
 
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
@@ -277,6 +299,7 @@ public class MainActivity extends Activity {
 
     private void focusList(int position) {
         list.setSelection(position);
+        if (ad != null && ad.hasFocus()) return;   // back from the ad's page, or the times came: the person is on the banner
         list.post(() -> {
             list.requestFocus();
             int selected = list.getSelectedItemPosition();
@@ -309,6 +332,10 @@ public class MainActivity extends Activity {
     }
 
     @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (ad != null && ad.hasFocus()) {   // the ad over the tabs: down goes back to them, the other arrows stay
+            if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) { tabViews[tab].requestFocus(); return true; }
+            if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) return true;
+        }
         // on «صوت الأذان» left/right are the volume: left louder, right quieter (the bar fills from the right, like the page); English mirrored
         if ((keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) && list.hasFocus()
                 && tab == TAB_ADHAN && selectedKind() == KIND_VOLUME) {
@@ -341,7 +368,7 @@ public class MainActivity extends Activity {
                 focusList(firstSelectable());
                 return true;
             }
-            if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
+            if (keyCode == KeyEvent.KEYCODE_DPAD_UP) { if (ad != null) ad.requestFocus(); return true; }
         }
         // up from the first row lands on the tab bar instead of doing nothing
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP && list.hasFocus()
