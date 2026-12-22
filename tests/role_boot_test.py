@@ -36,7 +36,8 @@ check("R-592: a home the person chose is never taken back: asked before the give
       and 'put(SetupEngine.HOME_WANTED, WANTED_BEFORE);' in hook.split("private static void personTookHome(")[1][:300] and "tellWatchNow(app);" in hook.split("private static void personTookHome(")[1][:500])
 check("in doubt it is left as it is, and our app says one line", "if (who == sa.urtv.home.RoleBootRule.DOUBT) homeLost(app);" in hook and "RoleBootRule.PENDING" in hook.split("static void homeLost(")[1][:300])
 check("R-592: looked at when our home is left, also for a settings page beside it; a screen that goes off is no leaving", "SetupHook.homeLeft(this);" in main.split("protected void onPause() {")[1][:300]
-      and hook.split("public static void homeLeft(")[1].index("!p.isInteractive()) return;") < hook.split("public static void homeLeft(")[1].index("front = false;"))
+      and hook.split("public static void homeLeft(")[1].index("!p.isInteractive()) return;") < hook.split("public static void homeLeft(")[1].index("PROOF.left();"))
+check("rule D: asked once more when the adb is open, right before Home is taken", hook.count("if (leftToThem(app)) return;   // our home was left while adb was opened\n                        boolean ok = s.engine.reapplyHomeRole();") == 2)
 check("the home's start reads the waiting notice", "RoleBootRule.PENDING.equals(trim(new FileStore(app).get(ROLE_NOTICE)))) sa.urtv.home.RoleNotice.waiting(app);" in hook)
 check("the home shows it after its first frame, never over the adhan, a kick-off or the lite line, and marks it told",
       "if (RoleNotice.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::roleNotice);" in main

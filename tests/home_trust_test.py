@@ -33,25 +33,26 @@ check("none of the home's start-up work runs in the rescue's process", app.index
 
 prov, resc, state = code(read(SETUP / "HomeStateProvider.java")), code(read(SETUP / "Rescue.java")), code(read(SETUP / "HomeState.java"))
 book, eng_ = code(read(SETUP / "HomeBook.java")), code(read(SETUP / "SetupEngine.java"))
-puts = [p.name for p in HOME.rglob("*.java") if re.search(r"put\(HomeTrust\.(FILE|KNOWN)", code(read(p)))]
+puts = [p.name for p in HOME.rglob("*.java") if re.search(r"put\(HomeTrust\.(FILE|DEBT)|save\(HomeTrust\.", code(read(p)))]
 check("the state file has one writer", puts == ["HomeBook.java"], puts)
 uses = sorted(p.name for p in HOME.rglob("*.java") if re.search(r"HomeState\.book\(|new HomeBook\(", code(read(p))) and p.name != "HomeState.java")
 check("... used only by the parts of the rescue's process", uses == ["HomeStateProvider.java", "RescueBootReceiver.java", "SetupRevertReceiver.java"], uses)
 words = re.split(r"\n    (?=(?:boolean|String|Due) \w+\()", book)[1:]
-check("every word of it is a comparison and a write under the one lock", len(words) == 10 and all("= lock();" in w and "finally { free(l); }" in w for w in words), [w[:40] for w in words])
+words = [w for w in words if "lock();" in w[:1200]]
+check("every word of it is a comparison and a write under the one lock, and none goes on without it", len(words) == 10 and all(re.search(r"if \(l == null\) return (\"\"|false|later\(.*?\)|Due\.NOTHING);", w) and "finally { free(l); }" in w for w in words) and book.count("= lock();") == 10, [w[:40] for w in words])
 check("the add-on may only ask; every other word is this app's own", prov.index("HomeState.TRUST.equals(method)") < prov.index("Binder.getCallingUid() != Process.myUid()") < prov.index("switch (method)"))
-f_ = book[book.index("private boolean failNow("):]
-check("a failure: the next alarm is set before the word is written, so a rescue killed at any point is called again", f_.index("tv.armRecovery(") < f_.index("save(f)"))
+f_ = book[book.index("private Due failNow("):]
+check("a failure: the next alarm is set before the word is written, so a rescue killed at any point is called again", f_.index("tv.armRecovery(") < f_.index("save(HomeTrust.DEBT"))
 order = [resc.index(x) for x in ('put(SetupEngine.HOME_WANTED, "")', "tellAddon(app);", 'thread("rescue-open"', 'thread("rescue-adb"')]
 check("the rescue: the add-on told, the TV's home opened, then adb", order == sorted(order), order)
 check("each outside call on a thread of its own", all(f'thread("{n}"' in resc for n in ("rescue-open", "rescue-adb", "rescue-addon")) and "endHome(app);" in resc)
 rec, boot = code(read(SETUP / "SetupRevertReceiver.java")), code(read(SETUP / "RescueBootReceiver.java"))
 hold = int(re.search(r"HOLD_MS = ([\d_]+)", rec).group(1).replace("_", "")); adb = int(re.search(r"ADB_MS = ([\d_]+)", resc).group(1).replace("_", ""))
-check("the alarm's and the start's broadcast is held until the rescue is done, for a bounded time under Android's 60 s", "goAsync()" in rec and "pending.finish()" in rec and "work(this," in rec and "SetupRevertReceiver.work(this," in boot and "Rescue.go(app, false, end)" in rec
-      and "Rescue.go(app, false, end)" in boot and "join(adb, ADB_MS); done.run();" in resc and adb < hold < 60_000)
-check("a trial found at the TV's start is the rescue's", 'due("") == HomeBook.Due.RESCUE' in boot)
+check("the alarm's and the start's broadcast is held until the rescue is done, for a bounded time under Android's 60 s", "goAsync()" in rec and "pending.finish()" in rec and "work(this," in rec and "SetupRevertReceiver.work(this," in boot and "Rescue.on(app, due, false, end)" in rec
+      and "Rescue.on(app, due, false, end)" in boot and "if (done != null) done.run();" in resc and "join(adb, ADB_MS); done.run();" in resc and adb < hold < 60_000)
+check("a trial found at the TV's start is the rescue's", 'due("")' in boot and "if (due == HomeBook.Due.RESCUE)" in resc)
 dead = code(read(SETUP / "SetupDeadman.java"))
-check("the trial's alarm and the give-back's are two, and the trial's carries its number", "trial.isEmpty() ? 71 : 72" in dead and "putExtra(TRIAL, trial)" in dead and ".due(trial)" in rec)
+check("the trial's alarm and the give-back's are two, and the trial's carries its number", "GIVE_BACK = 71, OF_TRIAL = 72" in dead and "putExtra(TRIAL, word)" in dead and ".due(trial)" in rec)
 
 main = code(read(HOME / "MainActivity.java"))
 cr = main[main.index("protected void onCreate(Bundle b)"):]
@@ -81,7 +82,7 @@ check("every path that takes or keeps Home asks the state", all(gates.values()),
 gives = re.findall(r'sh\.run\([^;]*(?:add-role-holder|set-home-activity)[^;]*;', eng)
 give = body(eng, "private Give giveUs()")
 check("Home is given to ours in one place only: under the lock, the state read right before each command and after the last, and undone", not [g for g in gives if "SELF" in g or "HOME_ACTIVITY" in g or "US_" in g] and give.count("mayGive()") == 2 and 'store.lock("home"' in give
-      and "for (String c : new String[] {US_ROLE, US_HOME})" in give and "rescueBack()" in give and eng.count("US_ROLE") == 3, gives)
+      and "for (String c : new String[] {US_ROLE, US_HOME})" in give and "rescueBack()" in give and eng.count("US_ROLE") == 3 and give.index("store.put(GIVING") < give.index("sh.run(c)") < give.index("clearFile(GIVING)"), gives)
 trial = eng[eng.index("if (trial) { journalStep(\"trial\");"):][:120]
 check("the switch of a trial sends no key and confirms nothing", "return new Result(Status.DONE, \"trial\")" in trial and "KEYCODE_HOME" not in trial)
 
@@ -92,6 +93,10 @@ check("the add-on: off at its start and until a yes came; a question has a numbe
 check("... its watch, its catch, its filter and a key already on the way ask it", "watchOn(this) && mayTake()" in svc and "return mayTake() && homeKey(this)" in svc and "want = want && mayFilter();" in svc and "if (!mayFilter() || !KeyFilterRule.now(" in svc
       and "if (owed && mayTake() " in svc and "if (mayTake()) bringOurs(22);" in svc)
 check("... and a change while it runs turns them off before it asks", "s.trust.off(); s.trusted(); s.askTrust(0);" in svc)
+check("rule F: a press it took is its own until the UP: asked before every other gate, and the filter is not dropped under it; no answer: asked again without end", svc.index("if (held.ours(") < svc.index("if (!KeyButton.mayFilter()) return false;") and "if (has && held.held(" in svc
+      and "Math.min(again, TRUST_AGAIN_MS.length - 1)" in svc and "if (!said || left > 0)" in svc)
+back = body(eng, "private boolean putStockBack(")
+check("rule B: a give-back is over only with the lock of Home, and read back once more when a command that gives Home was cut", 'store.lock("home"' in back and "if (!back || l == null) return false;" in back and back.index("sleeper.sleep(LANDS_MS)") < back.index("clearFile(GIVING)") and "if (!trust().owed()) deadman.disarm();" in body(eng, "Result rescueBack()"))
 check("three short starts hold the add-on back in the same answer", prov.count("&& !held") == 2)
 
 if not shutil.which("javac"):
@@ -99,11 +104,11 @@ if not shutil.which("javac"):
     sys.exit(1 if failed else 0)
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *[str(SETUP / f"{n}.java") for n in ("HomeTrust", "PassRule", "ShortStarts")], str(ROOT / "tests/HomeTrustRun.java")], check=True)
-    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "android/extras/src/main/java/sa/urtv/home/TrustLease.java"), str(ROOT / "tests/TrustLeaseRun.java")], check=True)
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "android/extras/src/main/java/sa/urtv/home/HeldKey.java"), str(ROOT / "android/extras/src/main/java/sa/urtv/home/TrustLease.java"), str(ROOT / "tests/TrustLeaseRun.java")], check=True)
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.setup.HomeTrustRun"], check=True, capture_output=True).stdout.decode("utf-8").splitlines()
     out += subprocess.run(["java", "-cp", tmp, "sa.urtv.home.TrustLeaseRun"], check=True, capture_output=True).stdout.decode("utf-8").splitlines()
 print("\n".join(out))
 failed += sum(not l.startswith("PASS ") for l in out)
-check("every rule ran", len(out) == 44, len(out))
+check("every rule ran", len(out) == 48, len(out))
 print("ALL PASS" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)

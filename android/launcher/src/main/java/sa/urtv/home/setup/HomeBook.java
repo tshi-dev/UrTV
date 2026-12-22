@@ -124,6 +124,10 @@ final class HomeBook {
     /** an alarm came ({@code word}: the trial it was set for, a failure to write, "" the give-back's own) or the TV started */
     Due due(String word) {
         String w = word == null ? "" : word;
+        HomeTrust found = raw();   // the alarm that came is used up: whoever is killed from here on is called again
+        if (found.owed()) tv.armRecovery(SetupEngine.backoffSeconds(0), "");
+        else if (w.startsWith(FAIL)) tv.armRecovery(SetupEngine.backoffSeconds(0), w);
+        else if (found.state == HomeTrust.State.TRIAL) tv.armTrial(SetupEngine.backoffSeconds(0), found.get("id"));
         java.io.Closeable l = lock();
         if (l == null) return later(w);
         try {
@@ -132,9 +136,8 @@ final class HomeBook {
             if (raw.owed()) return Due.RECOVER;
             if (w.startsWith(FAIL)) return failNow(raw, w.substring(FAIL.length()), "late");
             if (raw.state != HomeTrust.State.TRIAL) return w.isEmpty() ? Due.RECOVER : Due.NOTHING;
-            if (!w.isEmpty() && !w.equals(raw.get("id"))) return Due.NOTHING;
             if (t.state != HomeTrust.State.TRIAL) return failNow(raw, raw.get("id"), t.get("why"));
-            tv.armTrial(seconds(Math.max(1_000, t.number("until") - tv.elapsed())), raw.get("id"));   // it was given more time since that alarm was set
+            tv.armTrial(seconds(Math.max(1_000, t.number("until") - tv.elapsed())), raw.get("id"));   // another trial, or more time, since that alarm was set
             return Due.LIVE;
         } finally { free(l); }
     }
@@ -161,15 +164,19 @@ final class HomeBook {
         static int written(SetupEngine.Store s) { try { return Integer.parseInt(String.valueOf(s.get(FILE)).trim()); } catch (NumberFormatException e) { return 0; } }
 
         /** the wait before the try after this one, in seconds; -1: that was the last */
-        synchronized int next(SetupEngine.Store s, String id) {
-            n = Math.max(id.equals(debt) ? n : 0, written(s));
-            debt = id;
-            if (n >= CAP) return -1;
-            try { s.put(FILE, (n + 1) + "\n"); } catch (IOException ignored) { }
-            return SetupEngine.backoffSeconds(n++);
+        int next(SetupEngine.Store s, String id) {
+            int before;
+            synchronized (this) {
+                before = Math.max(id.equals(debt) ? n : 0, written(s));
+                debt = id;
+                n = Math.min(CAP, before + 1);
+            }
+            if (before >= CAP) return -1;
+            try { s.put(FILE, (before + 1) + "\n"); } catch (IOException ignored) { }
+            return SetupEngine.backoffSeconds(before);
         }
 
-        synchronized void over(SetupEngine.Store s) { n = 0; try { s.put(FILE, ""); } catch (IOException ignored) { } }
+        void over(SetupEngine.Store s) { synchronized (this) { n = 0; } try { s.put(FILE, ""); } catch (IOException ignored) { } }
     }
 
     /** the person who picked ours by hand did not take the trial: from now on a Home press is passed on */
