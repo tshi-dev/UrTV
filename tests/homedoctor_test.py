@@ -2,7 +2,7 @@
 """optimize/homedoctor.py (4.4, the Home doctor): its parsing of the TV's answers (sample dumpsys text), its verdict per angle, the plan, the
 commands it must never send, and a whole run on a fake Google TV that takes the role back (angles A to C fail, D passes; everything put back).
     python3 tests/homedoctor_test.py"""
-import importlib.util, json, os, re, sys, tempfile
+import importlib.util, json, os, re, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -48,6 +48,21 @@ check("D passes with the role elsewhere (the watch brings UrTV back); B and E to
 ok, why = hd.verdict([ours, them, ours], LX, ["sa.urtv.home"], "A")
 check("fails: a press landed on launcherx, and two minutes later too; the why names it", not ok and LX + " at 6 s" in why and "two minutes later Home opened " + LX in why, why)
 check("no presses (the TV did not answer): fails", not hd.verdict([], "", [], "A")[0])
+# ---- the TVs that keep their own home: one list, one rule in the app, install.sh and here
+java = (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/HomeKeep.java").read_text(encoding="utf-8")
+props = "".join(re.findall(r'"((?:[^"\\\\]|\\\\.)*)"', java[java.index("PROPS = "):java.index(";\n", java.index("PROPS = "))]))
+inst = (ROOT / "optimize/install.sh").read_text(encoding="utf-8")
+check("the same question as the app's and install.sh's, to the letter", hd.KEEP_PROPS == props and props in inst)
+g = re.search(r"  ours_if\(\) \{.*\}\n", inst).group(0)
+shell = subprocess.run(["bash", "-c", g + 'ours_if "do it"'], capture_output=True, text=True).stdout
+check("... and the same guard around a command that gives UrTV Home", shell == hd.ours_if("do it"), (shell, hd.ours_if("do it")))
+KEEP = hd.keep_entries((ROOT / "optimize/lists/home-keep.txt").read_text(encoding="utf-8"))
+p8 = lambda *v: "|\r\n".join(x + "\r\n" for x in v)
+CASES = [(p8("tcl_eu", "26", "OTT1.1", "", "", "", "", ""), (), True), (p8("tcl_eu", "28", "OTT1.1", "", "", "", "", ""), (), False), (p8("other", "26", "OTT1.1", "", "", "", "", ""), (), False),
+         (p8("d", "33", "T", "a", "b", "c", "d", "1"), (), True), (p8("d", "33", "T", "x", "HUAWEI", "m", "", ""), (), True), (p8("d", "33", "T", "x", "Xiaomi", "MiTV-MOSR4", "", ""), (), True),
+         (p8("d", "33", "T", "x", "y", "z", "", ""), ("com.xgimi.home",), True), (p8("d", "33", "T", "Vision", "Vision", "", "", ""), (), True), (p8("d", "30", "T", "Vision", "Vision", "", "", ""), (), False),
+         (p8("d", "33", "T", "TCL", "TCL", "Smart TV Pro", "merak", "0"), ("com.tcl.home",), False), ("", (), False), (p8("", "", "", "", "", "", "", ""), (), False), (p8("ay30a2", "30", "T", "", "", "Redmi Projector 2", "", ""), (), True)]
+check("the list's TVs are known here as there (the cases of tests/home_keep_test.py)", all(hd.keep_listed(KEEP, a, set(i)) == want for a, i, want in CASES), [(a, w) for a, i, w in CASES if hd.keep_listed(KEEP, a, set(i)) != w])
 # ---- the plan and the guard
 p = "\n".join(hd.plan())
 check("--dry-run: the plan names the six angles in order, the test, the stop and what is never done", all(f"angle {a}:" in p for a in "ABCDEF") and p.index("angle A") < p.index("angle F")
@@ -61,7 +76,7 @@ for bad in ("pm disable-user --user 0 " + LX, "pm disable com.google.android.tun
         check(f"refuses: {bad}", "never send" in str(e))
 src = (ROOT / "optimize/homedoctor.py").read_text(encoding="utf-8")
 check("R-593: it tries an angle only where the app says UrTV may be the home", hd.trusted("Row: 0 state=PASSED\r\n") and hd.trusted("Row: 0 state=EXISTING\n")
-      and not any(hd.trusted(x) for x in ("", None, "No result found.", "Row: 0 state=FAILED", "Row: 0 state=TRIAL", "Row: 0 state=PASSED_NOT")) and src.index("if not trusted(") < src.index("doc.run("))
+      and not any(hd.trusted(x) for x in ("", None, "No result found.", "Row: 0 state=FAILED", "Row: 0 state=TRIAL", "Row: 0 state=PASSED_NOT")) and src.index("why = doc.refused()") < src.index("doc.run("))
 sent = re.findall(r'sh\(f?"([^"]+)"', src)
 check("nothing it sends is forbidden (disable, uninstall, factory, PIN)", sent and not [c for c in sent if hd.FORBIDDEN.search(c)], [c for c in sent if hd.FORBIDDEN.search(c)])
 check("it restarts the TV only through tv.py --reboot (never a plain reboot)", '"--reboot"' in src and not re.search(r'sh\(f?"reboot', src))
@@ -69,7 +84,8 @@ check("it restarts the TV only through tv.py --reboot (never a plain reboot)", '
 
 # ---- a whole run on a fake Google TV that takes the role back after a while; the watch (D) brings UrTV
 class FakeTv:
-    def __init__(self, extras=True):
+    def __init__(self, extras=True, props="", trust="PASSED"):
+        self.props, self.trust = props, trust
         self.role, self.home_act, self.front, self.clock = LX, f"{LX}/.home.HomeActivity", "", 0
         self.a11y, self.switch, self.wanted, self.extras, self.sent, self.reboots, self.asked = "null", "0", False, extras, [], 0, 0
         self.granted_at = None
@@ -82,6 +98,18 @@ class FakeTv:
         assert not hd.FORBIDDEN.search(cmd), cmd
         self.sent.append(cmd)
         self._settle()
+        if cmd == hd.TRUST:
+            return f"Row: 0 state={self.trust}\r\n"
+        if cmd == hd.KEEP_PROPS:
+            return self.props
+        m = re.fullmatch(re.escape("if " + hd.TRUST) + r" 2> /dev/null \| tr -d '\\r' \| grep -qE 'state=\(PASSED\|EXISTING\)\$'; then (.*); else echo HOME_NOT_TRUSTED; fi", cmd)
+        if m:
+            if self.trust not in ("PASSED", "EXISTING"):
+                return "HOME_NOT_TRUSTED\n"
+            cmd = m.group(1)
+            self.guarded = getattr(self, "guarded", 0) + 1
+        elif "sa.urtv.home" in cmd and ("add-role-holder" in cmd or "set-home-activity" in cmd):
+            self.bare = cmd
         if cmd.startswith("cmd role get-role-holders"):
             return self.role + "\n"
         if cmd.startswith("cmd role add-role-holder"):
@@ -168,6 +196,23 @@ with tempfile.TemporaryDirectory() as tmp:
     check("report.json and report.md: the winner, per angle applied, result and why, the TV's model and Android (no address or serial)",
           data["winner"] == "D" and [r["angle"] for r in data["angles"]] == list("ABCD") and "**Winner: angle D" in md and "## Angle A" in md and "applied: yes" in md
           and "Android 12 (SDK 31)" in md and not re.search(r"\b\d{1,3}(\.\d{1,3}){3}\b", md))
+    check("every command that gives UrTV Home asks the TV's own word right before it, on the TV", tv.guarded >= 3 and not hasattr(tv, "bare"), getattr(tv, "bare", ""))
+    # a TV that keeps its own home, and one whose word is no (also when it changes between two angles): nothing is moved
+    HUAWEI = "d|\n33|\nTP1A|\nx|\nHUAWEI|\nm|\n|\n"
+    gives = lambda t: [c for c in t.sent if "sa.urtv.home" in c and ("add-role-holder" in c or "set-home-activity" in c) or "remove-role-holder" in c]
+    for name, t, word in (("a TV of home-keep.txt whose app says PASSED", FakeTv(props=HUAWEI), "keeps its own home"), ("a TV whose trial failed", FakeTv(trust="FAILED"), "has not been tested")):
+        r, w = hd.Doctor(t, tmp, log=lambda s: None).run(list("ABCDEF"))
+        check(name + ": no angle is tried, one by one refused with the reason", w is None and not any(x["applied"] for x in r) and all(word in x["why"] for x in r) and not gives(t) and t.role == LX, (gives(t), r[0]["why"]))
+    late = FakeTv()
+    late.test = lambda angle: None
+    d = hd.Doctor(late, tmp, log=lambda s: None)
+    d.test = lambda a: setattr(late, "trust", "FAILED") or {"passed": a == "C", "why": "x", "presses": []}
+    r, w = d.run(["A", "C"], keep=True)
+    check("the app takes its yes back during angle A: angle C is refused, and Home goes back", [x["applied"] for x in r] == [True, False] and late.role == LX, r)
+    d2tv = FakeTv(); d2 = hd.Doctor(d2tv, tmp, log=lambda s: None)
+    d2.test = lambda a: setattr(d2tv, "trust", "FAILED") or {"passed": True, "why": "x", "presses": []}
+    d2.run(["A"], keep=True)
+    check("--keep, but the app took its yes back meanwhile: not kept", d2tv.role == LX)
     # --keep: the angle that passed stays
     tv2 = FakeTv()
     hd.Doctor(tv2, tmp, log=lambda s: None).run(["D"], keep=True)

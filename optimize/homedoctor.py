@@ -60,6 +60,45 @@ LOG_KEEP = re.compile(r"RoleService|RoleController|RoleManager|ActivityTaskManag
 FORBIDDEN = re.compile(r"\bpm (disable|disable-user|uninstall|clear)\b|factory|master_clear|wipe|recovery|\bPIN_|\bpin (set|reset|off)\b", re.I)
 
 
+# ---- may UrTV be this TV's home at all? (pure; the rule and the command are the TV's and install.sh's: HomeKeep.java, tests/homedoctor_test.py holds the three together)
+KEEP_LIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lists", "home-keep.txt")
+KEEP_PROPS = ("getprop ro.product.device; echo '|'; getprop ro.build.version.sdk; echo '|'; getprop ro.build.id; echo '|'; getprop ro.product.manufacturer; echo '|'; "
+              "getprop ro.product.brand; echo '|'; getprop ro.product.model; echo '|'; getprop ro.board.platform; echo '|'; getprop ro.CVT_EN_COMMON_HOME_INTENT")
+TRUST = "content query --uri content://sa.urtv.home.setupstate/home-trust"
+
+
+def ours_if(cmd):
+    """CMD, sent so that the TV runs it only while the app still says UrTV may be the home (install.sh's ours_if)"""
+    return f"if {TRUST} 2> /dev/null | tr -d '\\r' | grep -qE 'state=(PASSED|EXISTING)$'; then {cmd}; else echo HOME_NOT_TRUSTED; fi"
+
+
+def keep_entries(text):
+    return [l.split()[0] for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")]
+
+
+def keep_listed(entries, answer, installed=()):
+    """Does this TV (KEEP_PROPS' answer) match an entry of home-keep.txt? device@sdk@build-id start, or key=value rules joined with +"""
+    p = [x.strip() for x in (answer or "").replace("\r", "").split("|")]
+    p += [""] * (8 - len(p))
+    low = [x.lower() for x in p]
+    sp = [x.replace("_", " ") for x in low]
+    for e in entries:
+        if "=" not in e:
+            f = e.split("@")
+            if len(f) == 3 and f[0] and f[2] and f[0] == p[0] and f[1] == p[1] and p[2].startswith(f[2]):
+                return True
+            continue
+        for part in e.split("+"):
+            key, _, raw = part.partition("=")
+            want = raw.replace("_", " ").lower()
+            if not raw or not {"maker": want in low[3:5], "device": want == sp[0], "sdk": want == low[1], "model": sp[5].startswith(want), "board": want == sp[6],
+                               "cvte": want == low[7], "app": raw in installed}.get(key, False):
+                break
+        else:
+            return True
+    return False
+
+
 # ---- parsing (pure; tests/homedoctor_test.py)
 
 def role_holders(text):
@@ -213,23 +252,38 @@ class Doctor:
     def wanted(self, on):
         return self.tv.sh(f"am broadcast -n {SELF}/.DockReceiver -a {SELF}.HOME_WANTED --es mode {'on' if on else 'off'}")
 
+    def refused(self):
+        """why UrTV may not be this TV's home now ('' when it may): the TVs that keep their own home, then the app's own word"""
+        with open(KEEP_LIST, encoding="utf-8") as f:
+            entries = keep_entries(f.read())
+        pkgs = {l.strip()[8:] for l in self.tv.sh("pm list packages").splitlines() if l.startswith("package:")}
+        if keep_listed(entries, self.tv.sh(KEEP_PROPS), pkgs):
+            return "this TV keeps its own home (optimize/lists/home-keep.txt: on such TVs the remote stops answering, or the TV does not start well, with another home)"
+        if not trusted(self.tv.sh(TRUST)):
+            return ("this TV's own remote has not been tested with UrTV as the home (the app passes Home on to the TV's own home until then, so every angle would fail). "
+                    "On the TV, with its remote: «إعداد تلفزيوني» › «جهّز كل شي»")
+        return ""
+
     def role_to_us(self):
-        out = self.tv.sh(f"cmd role add-role-holder --user 0 --flags 1 {ROLE} {SELF}")
+        out = self.tv.sh(ours_if(f"cmd role add-role-holder --user 0 --flags 1 {ROLE} {SELF}"))
         if "rror" in out or "nknown" in out:
-            out += self.tv.sh(f"cmd role add-role-holder --user 0 {ROLE} {SELF}")
+            out += self.tv.sh(ours_if(f"cmd role add-role-holder --user 0 {ROLE} {SELF}"))
         return out
 
     def apply(self, a):
         """returns (applied, note)"""
+        why = self.refused()   # asked before every angle: the TV may have taken its yes back since the last one
+        if why:
+            return False, why
         if a == "A":
             return True, self.role_to_us()
         if a == "B":
-            return True, self.tv.sh(f"cmd package set-home-activity --user 0 {HOME_ACTIVITY}")
+            return True, self.tv.sh(ours_if(f"cmd package set-home-activity --user 0 {HOME_ACTIVITY}"))
         if a == "C":
             out = ""
             for h in role_holders(self.tv.sh(f"cmd role get-role-holders --user 0 {ROLE}")):
                 if h != SELF:
-                    out += self.tv.sh(f"cmd role remove-role-holder --user 0 {ROLE} {h}")
+                    out += self.tv.sh(ours_if(f"cmd role remove-role-holder --user 0 {ROLE} {h}"))
             out += self.tv.sh(f"cmd package clear-package-preferred-activities {LAUNCHERX}")   # an unknown command on some TVs: said, nothing else
             return True, out + self.role_to_us()
         if a == "D":
@@ -319,7 +373,7 @@ class Doctor:
             done = True
             return results, winner
         finally:   # an error or Ctrl-C mid-run puts the TV back too; --keep keeps only a finished, passed run
-            if not (done and winner is not None and keep):
+            if not (done and winner is not None and keep and not self.refused()):
                 self.restore()
 
 
@@ -369,11 +423,11 @@ def main(argv=None):
     out_dir = os.path.join(os.environ.get("URTV_RUN_DIR") or os.path.join(here, "run"), "homedoctor", time.strftime("%Y%m%d-%H%M%S"))
     os.makedirs(out_dir, exist_ok=True)
     tv = Tv()
-    if not trusted(tv.sh("content query --uri content://sa.urtv.home.setupstate/home-trust")):
-        print("Nothing was tried: this TV's own remote has not been tested with UrTV as the home (the app passes Home on to the TV's own home until then, so every angle would fail). "
-              "On the TV, with its remote: «إعداد تلفزيوني» › «جهّز كل شي».")
-        return 2
     doc = Doctor(tv, out_dir)
+    why = doc.refused()
+    if why:
+        print(f"Nothing was tried: {why}.")
+        return 2
     results, winner = doc.run([a.angle] if a.angle else list(ANGLES), reboot=a.reboot, keep=a.keep)
     report(results, winner, props_of(tv), out_dir)
     print(f"✓ report: {os.path.relpath(os.path.join(out_dir, 'report.md'))}" + (f" (winner: angle {winner})" if winner else " (no angle passed)"))
