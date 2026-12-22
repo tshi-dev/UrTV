@@ -14,6 +14,9 @@ def back(name, full):
 
 
 def run():
+    out(f"am force-stop {HOME}")   # what a start alone builds: the rows opened with the remote before are made again only when they are asked for
+    open_home(20)
+    fresh = views()
     open_home(12)
     full = views()
     shot("8-before")
@@ -40,6 +43,6 @@ def run():
     if pid(HOME):
         how = kill9(HOME)
         time.sleep(2)
-    back("8 back after the kill", full)
+    back("8 back after the kill", fresh)
     judge(f"8 after the kill ({how}): remote, 12 keys", walk(12))
     result("8 memory", "INFO", f"home {m[0]} MB in front, {m[1]} MB after the trims behind an app, {pss(HOME)} MB after the kill")
