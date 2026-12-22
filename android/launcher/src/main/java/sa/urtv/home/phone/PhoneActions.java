@@ -96,6 +96,7 @@ final class PhoneActions implements Actions {
         main.post(new Runnable() {
             @Override public void run() {
                 long t = SystemClock.uptimeMillis();
+                sa.urtv.home.FocusGuard.key(a.getWindow().peekDecorView(), new KeyEvent(KeyEvent.ACTION_DOWN, code));   // straight to the screen, past the window's own guard
                 a.dispatchKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0));
                 a.dispatchKeyEvent(new KeyEvent(t, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, code, 0));
             }

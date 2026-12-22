@@ -302,7 +302,7 @@ public class TeachKeyActivity extends Activity {
             .create();
         editor.setOnDismissListener(d -> editor = null);
         editor.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
-        editor.show();
+        FocusGuard.dialog(editor).show();
         in.requestFocus();
     }
 

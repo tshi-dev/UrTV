@@ -126,7 +126,7 @@ final class AppOptions {
         int margin = px(16, d);
         int w = OptionsFit.width(Math.round(card.getWidth() * scale), widest + 2 * pad, screenW, margin);
         int h = 2 * pad + (rows.size() + 1) * rowH + rows.size() * px(GAP, d);
-        PopupWindow p = new PopupWindow(box, w, h, true);
+        PopupWindow p = new PopupWindow(FocusGuard.box(box), w, h, true);
         pw[0] = p;
         p.setOutsideTouchable(true);
         p.setElevation(px(12, d));

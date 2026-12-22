@@ -1843,7 +1843,7 @@ public class MarketsActivity extends Activity {
     private final List<Dialog> dialogs = new ArrayList<>();
 
     private Dialog dialog() {
-        Dialog d = new Dialog(this);
+        Dialog d = FocusGuard.dialog(new Dialog(this));
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         for (int i = dialogs.size() - 1; i >= 0; i--) if (!dialogs.get(i).isShowing()) dialogs.remove(i);
         dialogs.add(d);

@@ -280,7 +280,7 @@ final class ControlCenter {
         final boolean rtl = Dir.rtl();
 
         // the popup is the whole screen, clear: the panel slides across it from its own edge, a press outside closes it
-        FrameLayout root = new FrameLayout(act);
+        FrameLayout root = FocusGuard.frame(act);
         root.setLayoutDirection(Dir.layout());   // the home is built in code: the popup's own window has no direction either
         root.setOnClickListener(v -> dismiss());
         LinearLayout panel = new LinearLayout(act);

@@ -45,7 +45,7 @@ final class BetaNotes {
             if (what.isEmpty() || a.isFinishing()) return;
             final boolean crashed = "crash".equals(what);
             final String error = crash;
-            new AlertDialog.Builder(a)
+            FocusGuard.dialog(new AlertDialog.Builder(a)
                 .setMessage(crashed ? S.t("صار خطأ، تبي ترسل تقرير؟") : S.t("انت على النسخة التجريبية، إذا شفت شي غريب أرسل ملاحظة"))
                 .setPositiveButton(crashed ? S.t("أرسل تقرير") : S.t("أرسل ملاحظة"), (d, w) -> {
                     Intent i = new Intent(a, ReportActivity.class);
@@ -53,7 +53,7 @@ final class BetaNotes {
                     a.startActivity(i);
                 })
                 .setNegativeButton(crashed ? S.t("لا") : S.t("تمام"), null)
-                .show();
+                .show());
         } catch (RuntimeException ignored) { }
     }
 }

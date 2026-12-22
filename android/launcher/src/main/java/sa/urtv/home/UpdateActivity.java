@@ -161,7 +161,7 @@ public class UpdateActivity extends Activity {
 
     private void askBeta() {
         if (isFinishing() || isDestroyed()) return;
-        new android.app.AlertDialog.Builder(this)
+        FocusGuard.dialog(new android.app.AlertDialog.Builder(this)
             .setTitle(S.tv(BETA_TITLE))
             .setMessage(S.tv(BETA_TEXT))
             .setPositiveButton(S.tv(BETA_YES), (d, w) -> { PhoneUpdater.betaAnswer(this, true); installGuarded(); })
@@ -172,7 +172,7 @@ public class UpdateActivity extends Activity {
                 PhoneUpdater.check(this);   // again without this build: an official update, or «لا يوجد أحدث»
                 render();
             })
-            .show();
+            .show());
     }
 
     /** with a family PIN set and «قفل الإعدادات» on, an install from the TV's own screen asks for it too (the phone's does, PhoneApi) */
