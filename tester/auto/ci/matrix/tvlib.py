@@ -195,6 +195,7 @@ def views(comp=None):
 def shot(name):
     """a picture in OUT/shots, and how it looks: (share of black, how many different colours in a coarse sample)"""
     os.makedirs(f"{OUT}/shots", exist_ok=True)
+    png = b""
     try:
         png = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout
         with open(f"{OUT}/shots/{name}.png", "wb") as f:
@@ -204,9 +205,9 @@ def shot(name):
             time.sleep(3)
             raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
     except subprocess.TimeoutExpired:
-        return 1.0, 0
-    if len(raw) < 20:
-        return 1.0, 0
+        raw = b""
+    if len(raw) < 20:   # no raw picture: the PNG's size says it (a black 1080p one is under 40 kB)
+        return (0.0, 999) if len(png) > 150_000 else (1.0, 0)
     w, h = struct.unpack("<II", raw[:8])
     head = len(raw) - w * h * 4
     if head not in (12, 16):
