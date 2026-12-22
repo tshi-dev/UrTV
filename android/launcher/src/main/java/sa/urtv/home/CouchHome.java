@@ -98,7 +98,7 @@ final class CouchHome {
         if (inking != null) inking.cancel();
         inking = android.animation.ValueAnimator.ofObject(new android.animation.ArgbEvaluator(), date.getCurrentTextColor(), dark ? 0xFF000000 | CouchPlan.INK : night ? NightPics.INK : 0xFFFFFFFF);
         inking.setDuration(Math.max(0, ms));
-        inking.addUpdateListener(v -> { int c = (int) v.getAnimatedValue(); date.setTextColor(c); hello.setTextColor(dark ? c : c & 0xEBFFFFFF); });
+        inking.addUpdateListener(v -> { int c = (int) v.getAnimatedValue(); date.setTextColor(c); hello.setTextColor(dark ? c : c & 0xEBFFFFFF); if (net != null && netInk == 0) net.setColorFilter(hello.getCurrentTextColor()); });
         inking.start();
         for (TextView v : new TextView[] {date, hello}) v.setShadowLayer(px(12), 0, dark ? 0 : px(2), dark ? 0x66FFFFFF : 0x73000000);
     }
@@ -161,6 +161,29 @@ final class CouchHome {
         match.setVisibility(View.VISIBLE);
     }
 
+    private android.widget.ImageView net;
+    private int netInk;
+
+    /** «الوضع البسيط»: the Wi-Fi mark at the start edge, after the greeting when that was kept too; {@code ink} 0: the greeting's own; {@code d} null: not there */
+    void net(android.graphics.drawable.Drawable d, int ink) {
+        if (d == null) { if (net != null) net.setVisibility(View.GONE); return; }
+        int size = px(CouchPlan.HELLO + 8);
+        netInk = ink;
+        if (net == null) {
+            net = new android.widget.ImageView(a);
+            net.setContentDescription(S.t("الاتصال بالشبكة"));
+            hero.addView(net, new FrameLayout.LayoutParams(size, size, Dir.start() | Gravity.TOP));
+        }
+        net.setImageDrawable(d.getConstantState() == null ? d : d.getConstantState().newDrawable(a.getResources()).mutate());
+        net.setColorFilter(ink != 0 ? ink : hello.getCurrentTextColor());
+        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) net.getLayoutParams();
+        hello.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        p.leftMargin = p.rightMargin = px(CouchPlan.SIDE) + (hello.getVisibility() == View.VISIBLE ? hello.getMeasuredWidth() + px(16) : 0);
+        p.topMargin = px(CouchPlan.HELLO_TOP + 1 + CouchPlan.HELLO / 2f) - size / 2;
+        net.setLayoutParams(p);
+        net.setVisibility(View.VISIBLE);
+    }
+
     boolean matchShown() { return match != null && match.getVisibility() == View.VISIBLE; }
 
     private void say() { date.setText(day + after); words(); }
@@ -197,6 +220,7 @@ final class CouchHome {
         hero.removeView(date);
         if (match != null) hero.removeView(match);
         hero.removeView(hello);
+        if (net != null) hero.removeView(net);
     }
 
     /** the home goes behind an app: no timer, no fade; the photo of now is kept for the other screens' and the settings' glass (GlassSource) */

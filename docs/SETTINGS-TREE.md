@@ -23,6 +23,8 @@ the phone page's key, «مركز التحكم» the control centre's row that op
    مثال للوكيل: optimize/saver.sh simple extras weather,match,scenes  (or `none`)
    مثال للوكيل: optimize/saver.sh simple prayer line  (`none`, or `card center|below|opposite`: today's five in one strip, 4.3's «بطاقة الصلاة» with its place; a TV that chose it in 4.3 keeps it)
    مثال للوكيل: optimize/saver.sh simple apps 5  (`3`, `7`)
+   مثال للوكيل: optimize/saver.sh simple ticks wifi,greeting,settings  (or `none`)
+   مثال للوكيل: optimize/saver.sh simple look new  (ساعة كبيرة)
 — الصلاة والأذان
 —— الأذان [كل التلفزيون]
    مثال للوكيل: optimize/music.sh adhan

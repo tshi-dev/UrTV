@@ -227,21 +227,26 @@ public class DockReceiver extends BroadcastReceiver {
                 return;
             }
             case "sa.urtv.home.SIMPLE": {   // «الوضع البسيط»: everything is checked before anything is written (the home hears of it itself: MainActivity.simpleChanged)
-                String m = String.valueOf(i.getStringExtra("mode")), x = i.getStringExtra("extras"), n = i.getStringExtra("apps"), y = i.getStringExtra("prayer"), w = i.getStringExtra("place");
+                String m = String.valueOf(i.getStringExtra("mode")), x = i.getStringExtra("extras"), n = i.getStringExtra("apps"), y = i.getStringExtra("prayer"), w = i.getStringExtra("place"), t = i.getStringExtra("ticks"), l = i.getStringExtra("look");
                 if (!m.equals("on") && !m.equals("off") && !m.equals("status")) { setResultData("error: add --es mode on|off|status"); return; }
                 java.util.Set<String> keep = x == null ? null : CleanKeep.strict(x.equals("none") ? "" : x);
                 if (x != null && keep == null) { setResultData("error: extras is none, or some of " + String.join(",", CleanKeep.OPTIONS)); return; }
                 if (n != null && !n.matches("[357]")) { setResultData("error: apps is 3, 5 or 7"); return; }
                 if (y != null && !CleanKeep.one(CleanKeep.PRAYER_MODES, y)) { setResultData("error: prayer is " + String.join(", ", CleanKeep.PRAYER_MODES)); return; }
                 if (w != null && !CleanKeep.one(CleanKeep.PRAYER_PLACES, w)) { setResultData("error: place is " + String.join(", ", CleanKeep.PRAYER_PLACES)); return; }
+                java.util.Set<String> ticks = t == null ? null : CleanKeep.strict(CleanKeep.TICKS, t.equals("none") ? "" : t);
+                if (t != null && ticks == null) { setResultData("error: ticks is none, or some of " + String.join(",", CleanKeep.TICKS)); return; }
+                if (l != null && !CleanKeep.one(CleanKeep.LOOKS, l)) { setResultData("error: look is " + String.join(", ", CleanKeep.LOOKS)); return; }
+                if (l != null) CleanMode.setLook(c, l);
+                if (ticks != null) CleanMode.setTicks(c, ticks);
                 if (y != null) CleanMode.setPrayer(c, y);
                 if (w != null) CleanMode.setPlace(c, w);
                 if (keep != null) CleanMode.setKeep(c, keep);
                 if (n != null) CleanMode.setApps(c, Integer.parseInt(n));
                 if (!m.equals("status")) CleanMode.setOn(c, m.equals("on"));
-                String now = CleanKeep.join(CleanMode.keep(c));
+                String now = CleanKeep.join(CleanMode.keep(c)), kept = CleanKeep.join(CleanKeep.TICKS, CleanMode.ticks(c));
                 setResultData("simple: " + (CleanMode.on(c) ? "on" : "off") + ", extras " + (now.isEmpty() ? "none" : now) + ", apps " + CleanMode.apps(c)
-                        + ", prayer " + CleanMode.prayer(c) + (CleanKeep.CARD.equals(CleanMode.prayer(c)) ? " " + CleanMode.place(c) : ""));
+                        + ", prayer " + CleanMode.prayer(c) + (CleanKeep.CARD.equals(CleanMode.prayer(c)) ? " " + CleanMode.place(c) : "") + ", look " + CleanMode.look(c) + ", ticks " + (kept.isEmpty() ? "none" : kept));
                 return;
             }
             case "sa.urtv.home.PHONE_MESSAGE": {   // 4.3 #53 «رسائل الجوال»: --es mode on|off|status, --es overapps on|off

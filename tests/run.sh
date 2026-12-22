@@ -449,6 +449,7 @@ python3 tests/run_resume_test.py
 python3 tests/prefetch_test.py
 # 4.4: tests that existed but CI never ran (all pass on next; about 50 s together)
 python3 tests/adhan_late_test.py   # Hotfix 4.3 «الأذان الساعة 12 الليل»: an adhan alarm that arrives late, early, with no prayer time or not near
+python3 tests/clean_update_43_test.py   # a TV that used 4.3's «UrTV النظيف»: every choice of it is there after the update, on and off
 python3 tests/clean_mode_test.py   # 4.4 «الوضع البسيط» (until 4.3 «UrTV النظيف»): a mask over the home; off is the home as it was, for every look; three presses from a fresh TV
 python3 tests/clean_prayer_card_test.py   # the prayer card of «الوضع البسيط» (4.3's «UrTV النظيف») («بطاقة الصلاة»: بدون / سطر تحت التاريخ / بطاقة; «مكان البطاقة»: وسط / تحت الساعة
 python3 tests/clear_text_test.py   # «نص أوضح» (4.3.1): one setting that makes the grey words and numbers of the home and the screensaver as clear

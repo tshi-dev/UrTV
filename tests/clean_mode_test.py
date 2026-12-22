@@ -25,9 +25,9 @@ saver, hub, tvos, parts, start, prefsj, mask = app("SettingsActivity.java"), app
 
 # ---- one switch, and nothing of the person's behind it
 check("only its page and the computer's command write the switch; the home and the settings only read it",
-      sorted(f.name for f in HOME.glob("**/*.java") if re.search(r"CleanMode\.set(On|Keep|Apps|Prayer|Place)\(", f.read_text(encoding="utf-8"))) == ["CleanActivity.java", "DockReceiver.java"] and "CleanMode" not in saver + start)
+      sorted(f.name for f in HOME.glob("**/*.java") if re.search(r"CleanMode\.set(On|Keep|Apps|Prayer|Place|Ticks|Look)\(", f.read_text(encoding="utf-8"))) == ["CleanActivity.java", "DockReceiver.java"] and "CleanMode" not in saver + start)
 check("it writes its own file only (clean_mode), never a setting of the person's: there is nothing to put back", 'PREFS = "clean_mode"' in mode and mode.count("getSharedPreferences(") == 1
-      and "getSharedPreferences(" not in act and "sendBroadcast" not in act and mode.count(".edit()") == 5)
+      and "getSharedPreferences(" not in act and "sendBroadcast" not in act and mode.count(".edit()") == 1 and len(re.findall(r"static void set\w+\(Context c, [^{]+\{ edit\(c\)\.put", mode)) == 7)   # one door for the seven: the first write also notes which home the TV has
 check("one mode: «نظيف» and «بسيط» of the first screen are this one (no look, no part turned off), the page opens; no other «النظيف» or «بسيط» start is left",
       '{"clean", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null}' in parts and '{"simple", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null}' in parts
       and "if (SIMPLE.equals(key) || simpleOn(key)) simplePage();" in start and '"sa.urtv.home.CleanActivity"' in start)
@@ -58,13 +58,16 @@ check("from a fresh TV (the first screen is open, the focus on «كامل») at 
 cmd = dock.split('case "sa.urtv.home.SIMPLE": {')[1].split("\n            }\n")[0]
 sh = (ROOT / "optimize/saver.sh").read_text(encoding="utf-8")
 check("the computer: every word is checked before anything is written; behind DUMP; «saver.sh simple on|off|status, extras, apps», and «start clean» is the same",
-      max(cmd.index('"error: ' + w) for w in ("add", "extras", "apps", "prayer", "place")) < min(cmd.index("CleanMode.set" + w) for w in ("Keep", "Apps", "Prayer", "Place", "On")) and '<action android:name="sa.urtv.home.SIMPLE" />' in man
-      and "clean|simple)" in sh and 'on:2|off:2|status:2) simple "--es mode $2" ;;' in sh)
+      max(cmd.index('"error: ' + w) for w in ("add", "extras", "apps", "prayer", "place", "ticks", "look")) < min(cmd.index("CleanMode.set" + w) for w in ("Keep", "Apps", "Prayer", "Place", "Ticks", "Look", "On")) and '<action android:name="sa.urtv.home.SIMPLE" />' in man
+      and "clean|simple)" in sh and 'on:2|off:2|status:2) simple "--es mode $2" ;;' in sh
+      and 'simple "--es mode status --es ticks $3"' in sh and 'simple "--es mode status --es look $3"' in sh)
 
 # ---- the home under it
 clean = body(main, "private void applyClean()")
-check("no buttons, greeting, «يُتلى الآن», Wi-Fi mark, notices, continue-watching or rows of kinds",
-      "pillBar.lock(true);" in clean and "for (View v : new View[] {pillBar, phonePill, nowCard, netIcon, weatherLine, zoneLine, nudge, tvRowsBox}) if (v != null) v.setVisibility(View.GONE);" in clean and "clearKindRows();" in clean
+check("no «يُتلى الآن», notices, continue-watching or rows of kinds; the buttons, the greeting and the Wi-Fi mark only by their ticks (4.3's, back in 4.4), and then the settings button alone",
+      "pillBar.lock(true);" in clean and "for (View v : new View[] {phonePill, nowCard, weatherLine, zoneLine, nudge, tvRowsBox}) if (v != null) v.setVisibility(View.GONE);" in clean and
+      "pillBar.setVisibility(bar ? View.VISIBLE : View.GONE);" in clean and "centerPill.setVisibility(gear ? View.VISIBLE : View.GONE);" in clean and "netIcon.setVisibility(wifi ? View.VISIBLE : View.GONE);" in clean
+      and "greeting.setVisibility(CleanMode.ticks(this).contains(CleanKeep.GREETING) ? View.VISIBLE : View.GONE);" in body(main, "private void footballHeader()") and "clearKindRows();" in clean
       and "void lock(boolean on)" in bar and "if (locked) return;" in bar)
 check("no card and no page for one: the cards' WebView is let go, not hidden, and the side cards with it", "homeCard.hide(true);" in clean and "if (want == null || hidden)" in card and "refreshSideCards();" in clean
       and "if (tvRowsBox == null || cleanShown) return;" in main)
@@ -77,8 +80,9 @@ check("home: no way into the markets, matches or games pages while it is on", "i
       and "if (!cleanShown) guarded(ParentalPolicy.WIDGET_MATCHES" in main and "if (!cleanShown) launchGuarded(ParentalPolicy.WIDGET_MATCHES" in main)
 tick = body(main, "private void updateClock(ConfigSnapshot cfg)")
 check("on or off: the home is built again, once, as a start builds it, before anything of this one is touched, so off is the very home there was (not one put back piece by piece)",
-      tick.index("if (CleanMode.on(this) != cleanShown) {") < tick.index("simple(cfg)") and "if (!cleanAsked) { cleanAsked = true; recreate(); }\n            return;" in tick
-      and clean.split("{\n", 1)[1].lstrip().startswith("if (!cleanShown) return;") and main.count("cleanShown = ") == 1 and "cleanShown = k.simple;" in main)
+      tick.index("if (CleanMode.on(this) != cleanShown || cleanShown && cfg != null && CleanKeep.masks(CleanMode.look(this), cfg.homeLayout) != cleanOwn) {") < tick.index("simple(cfg)") and "if (!cleanAsked) { cleanAsked = true; recreate(); }\n            return;" in tick
+      and clean.split("{\n", 1)[1].lstrip().startswith("if (!cleanShown) return;") and main.count("cleanShown = ") == 1 and "cleanShown = CleanMode.on(this);" in main and main.count("cleanOwn = ") == 1 and "cleanOwn = cleanShown && !k.simple;" in main)
+check("▲ from the apps never lands on a button in a row the mask hid", "(pillBar == null || pillBar.getVisibility() == View.VISIBLE) && p.getVisibility() == View.VISIBLE" in body(main, "private boolean onTopRow(View p)"))
 
 # ---- the screensaver, its page and the hub, through the provider
 tmpl = (ROOT / "src/template.html").read_text(encoding="utf-8")

@@ -37,6 +37,7 @@ final class HomeMini {
     private final CouchStage.Still still;
     private final int aside;   // CouchPlan.aside
     private final String hello, day, shortDay;   // with the Hijri date, and without it
+    private final int hour;
 
     /** reads the picture and makes the clock; off the UI thread */
     HomeMini(Context context, ConfigSnapshot cfg) {
@@ -54,6 +55,7 @@ final class HomeMini {
         still = CouchStage.still(c, cfg, false, photos ? photo() : null, time, light, W, H, aside);
         day = day(now, tz, DateNum.hijriOff(cfg.fragment));
         shortDay = day(now, tz, true);
+        hour = now.get(Calendar.HOUR_OF_DAY);
         hello = cfg.greetingOn && !cfg.simple ? Greeting.words(c, cfg, now.get(Calendar.HOUR_OF_DAY)) : null;
     }
 
@@ -97,7 +99,7 @@ final class HomeMini {
     }
 
     /** «الوضع البسيط»: the clock, the day with what was kept, {@code icons} and the settings' gear; {@code match}: the line over them (null: none); {@code five}: today's prayers in one strip (NowPlaying.todayCard; null: none) in {@code place} */
-    Bitmap simple(String after, String match, List<Bitmap> icons, String[] five, String place) {
+    Bitmap simple(String after, String match, List<Bitmap> icons, String[] five, String place, java.util.Set<String> ticks) {
         Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas g = new Canvas(b);
         back(g);
@@ -111,7 +113,34 @@ final class HomeMini {
             middle(g, match, W / 2f, r.centerY(), p);
         }
         if (five != null) strip(g, five, place, match != null);
+        if (!ticks.isEmpty()) top(g, ticks);
         return b;
+    }
+
+    /** 4.3's ticks on the big clock's home: the greeting and the Wi-Fi mark at the start edge, the settings button at the end */
+    private void top(Canvas g, java.util.Set<String> ticks) {
+        boolean dark = still != null && still.baked.dark;
+        int color = dark ? 0xFF000000 | CouchPlan.INK : 0xEBFFFFFF;
+        float x = CouchPlan.SIDE * K, y = (CouchPlan.HELLO_TOP + CouchPlan.HELLO / 2f) * K;
+        if (ticks.contains(CleanKeep.GREETING)) {
+            String s = Greeting.words(c, cfg.simple(false, true), hour);
+            Paint p = ink(medium, CouchPlan.HELLO, color);
+            float w = p.measureText(s);
+            middle(g, s, Dir.rtl() ? W - x - w / 2 : x + w / 2, y, p);
+            x += w + 16 * K;
+        }
+        if (ticks.contains(CleanKeep.WIFI)) mark(g, R.drawable.ic_wifi, Dir.rtl() ? W - x - (CouchPlan.HELLO + 8) * K / 2 : x + (CouchPlan.HELLO + 8) * K / 2, y, (CouchPlan.HELLO + 8) * K, color);
+        if (!ticks.contains(CleanKeep.SETTINGS)) return;
+        float d = CouchPlan.BUTTON * K, bx = Dir.rtl() ? CouchPlan.SIDE * K + d / 2 : W - CouchPlan.SIDE * K - d / 2, by = CouchPlan.BUTTON_TOP * K + d / 2;
+        glass(g, new RectF(bx - d / 2, by - d / 2, bx + d / 2, by + d / 2), d / 2, CouchPlan.ROUND);
+        mark(g, R.drawable.ic_settings, bx, by, d * 0.45f, CouchPlan.ink(pale));
+    }
+
+    private void mark(Canvas g, int res, float x, float y, float size, int color) {
+        android.graphics.drawable.Drawable d = c.getDrawable(res).mutate();
+        d.setTint(color);
+        d.setBounds(Math.round(x - size / 2), Math.round(y - size / 2), Math.round(x + size / 2), Math.round(y + size / 2));
+        d.draw(g);
     }
 
     /** today's five as the home's strip (MainActivity.showPrayerCard), by the same rule (PrayerCardBox) on the TV's own screen */

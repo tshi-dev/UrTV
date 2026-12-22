@@ -65,7 +65,7 @@ public class CleanActivity extends MiniPage {
         col.addView(keep, kp);
         prayers(col);
         for (final String o : CleanKeep.OPTIONS) {
-            if (CleanKeep.SCENES.equals(o)) col.addView(apps(), row(ROW_H, GAP));   // the approved order: «عدد التطبيقات» before «تبديل المنظر»
+            if (CleanKeep.SCENES.equals(o)) { Row n = apps(); bigRows.add(n); col.addView(n, row(ROW_H, GAP)); }   // the approved order: «عدد التطبيقات» before «تبديل المنظر»
             final Row r = new Row(30, ROW_H);
             r.label.setText(name(o));
             r.on(CleanMode.keep(this).contains(o));
@@ -76,8 +76,10 @@ public class CleanActivity extends MiniPage {
                 r.on(now.contains(o));
                 draw();
             });
+            bigRows.add(r);
             col.addView(r, row(ROW_H, GAP));
         }
+        others(col);
 
         shot = new ImageView(this);
         shot.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -90,9 +92,60 @@ public class CleanActivity extends MiniPage {
         note.setGravity(Gravity.CENTER_HORIZONTAL);
         note.setLineSpacing(px(6), 1f);
         root.addView(note, at(SHOT_W, -2, Dir.end(), TITLE_EDGE, top + SHOT_H + 22));
+        looks();
         say();
         main.requestFocus();
         draw();
+    }
+
+    private final List<View> bigRows = new java.util.ArrayList<>();   // the rows that are the big clock's home only
+    private String layout;   // the person's own look
+
+    private boolean mine() { return CleanKeep.masks(CleanMode.look(this), layout); }
+
+    /** «أشياء ثانية», closed until OK: which home it draws, and 4.3's three ticks (the Wi-Fi mark, the greeting, the settings button) */
+    private void others(LinearLayout col) {
+        layout = ConfigSnapshot.ui(this).homeLayout;
+        final Row more = new Row(30, ROW_H);
+        more.bare(S.t("أشياء ثانية"));
+        col.addView(more, row(ROW_H, GAP));
+        final List<Row> in = new java.util.ArrayList<>(), ticks = new java.util.ArrayList<>();
+        if (CleanKeep.masks(CleanKeep.OWN, layout)) {   // «كنبة» and «tvOS» have the one home
+            Row r = new Row(30, ROW_H);
+            choice(r, ROWS_W, S.t("الشكل"), () -> CleanKeep.LOOKS, () -> CleanMode.look(this), v -> { CleanMode.setLook(this, v); for (int i = 0; i < ticks.size(); i++) ticks.get(i).on(CleanMode.ticks(this).contains(CleanKeep.TICKS[i])); looks(); draw(); },
+                    v -> CleanKeep.OWN.equals(v) ? S.t("شكل شاشتي") : S.t("ساعة كبيرة"));
+            in.add(r);
+        }
+        for (final String o : CleanKeep.TICKS) {
+            final Row r = new Row(30, ROW_H);
+            r.label.setText(CleanKeep.WIFI.equals(o) ? S.t("علامة الواي فاي") : CleanKeep.GREETING.equals(o) ? S.t("التحية") : S.t("زر الإعدادات"));
+            r.on(CleanMode.ticks(this).contains(o));
+            r.setOnClickListener(v -> {
+                Set<String> now = new LinkedHashSet<>(CleanMode.ticks(this));
+                if (!now.remove(o)) now.add(o);
+                CleanMode.setTicks(this, now);
+                r.on(now.contains(o));
+                draw();
+            });
+            ticks.add(r);
+            in.add(r);
+        }
+        for (Row r : in) { r.setVisibility(View.GONE); col.addView(r, row(ROW_H, GAP)); }
+        more.setOnClickListener(v -> {
+            boolean open = in.get(0).getVisibility() != View.VISIBLE;
+            for (Row r : in) r.setVisibility(open ? View.VISIBLE : View.GONE);
+            if (open) in.get(0).post(() -> in.get(0).requestFocus());
+        });
+    }
+
+    /** the person's own look has no big clock's rows and no picture of one */
+    private void looks() {
+        boolean own = mine();
+        for (View v : bigRows) v.setVisibility(own ? View.GONE : View.VISIBLE);
+        shot.setVisibility(own ? View.GONE : View.VISIBLE);
+        ((FrameLayout.LayoutParams) note.getLayoutParams()).topMargin = px(TOP + lower() + (own ? 0 : SHOT_H + 22));
+        note.requestLayout();
+        say();
     }
 
     /** the switch's own words and the lines under the picture */
@@ -100,11 +153,11 @@ public class CleanActivity extends MiniPage {
         boolean on = CleanMode.on(this);
         main.label.setText(on ? S.t("الوضع البسيط شغّال") : S.t("شغّل الوضع البسيط"));
         main.on(on);
-        StringBuilder b = new StringBuilder(S.t("أطفئه في أي وقت، وترجع شاشتك مثل ما كانت"));
+        StringBuilder b = new StringBuilder(mine() ? S.t("شاشتك بشكلها، بدون الأزرار والبطاقات") + "\n" : "").append(S.t("أطفئه في أي وقت، وترجع شاشتك مثل ما كانت"));
         if (sa.urtv.home.tilawah.NowPlaying.adhanOn(this)) b.append('\n').append(S.t("الأذان يبقى شغّال مثل ما ضبطته"));
-        b.append('\n').append(S.t("باقي تطبيقاتك: اضغط مطوّل على أي تطبيق، ثم «كل التطبيقات»"));
+        if (!mine()) b.append('\n').append(S.t("باقي تطبيقاتك: اضغط مطوّل على أي تطبيق، ثم «كل التطبيقات»"));
         String wait = missing;
-        if (wait != null) b.append('\n').append(wait);
+        if (!mine() && wait != null) b.append('\n').append(wait);
         note.setText(b);
     }
 
@@ -113,6 +166,8 @@ public class CleanActivity extends MiniPage {
     /** the picture again, for what is chosen now; an answer that comes after a newer press is dropped */
     private void draw() {
         final int g = ++asked;
+        if (mine()) return;
+        final Set<String> ticks = CleanMode.ticks(this);
         final Set<String> keep = CleanMode.keep(this);
         final int n = CleanMode.apps(this);
         final android.content.Context app = getApplicationContext();
@@ -127,7 +182,7 @@ public class CleanActivity extends MiniPage {
                 String match = keep.contains(CleanKeep.MATCH) ? SimpleLines.match(app) : null;
                 final String wait = match == null && keep.contains(CleanKeep.MATCH) ? S.t("سطر المباراة يظهر لما تقرب مباراة لفريق تتابعه")
                         : weather == null && keep.contains(CleanKeep.WEATHER) ? S.t("سطر الطقس يظهر أول ما يوصل") : null;
-                final Bitmap b = g != asked ? null : mini.simple(SimpleLines.after(prayer == null ? null : Digits.of(prayer), weather), match, icons.subList(0, Math.min(n, icons.size())), five, CleanMode.place(app));
+                final Bitmap b = g != asked ? null : mini.simple(SimpleLines.after(prayer == null ? null : Digits.of(prayer), weather), match, icons.subList(0, Math.min(n, icons.size())), five, CleanMode.place(app), ticks);
                 runOnUiThread(() -> {
                     if (g != asked || b == null || isDestroyed()) return;
                     missing = wait;

@@ -110,6 +110,8 @@
 #   optimize/saver.sh simple on|off|status          4.4 «الوضع البسيط»: a clock and the apps; off = the person's own home exactly as it was. What stays and how many apps:
 #   optimize/saver.sh simple extras weather,match,scenes|none      optimize/saver.sh simple apps 3|5|7
 #   optimize/saver.sh simple prayer none|line|card [center|below|opposite]    «الصلاة القادمة»: nothing, one line, or today's five in one strip and where it is
+#   optimize/saver.sh simple ticks wifi,greeting,settings|none     4.3's three ticks («أشياء ثانية»): the Wi-Fi mark, the greeting, the settings button
+#   optimize/saver.sh simple look new|own          «الشكل»: the big clock, or the person's own look without its buttons and cards (4.3's «UrTV النظيف»)
 #   optimize/saver.sh start full                   4.4 «ابدأ بـ»: how the TV starts: clean or simple (= simple on), full (كامل), couch (كنبة), prayer (مصلّي), sport (رياضة),
 #                                                 kids (للصغار: then dock.sh pin set), or same (خلّه مثل ما هو: nothing changes, the welcome is
 #                                                 not shown). A look and the parts; the city, the teams, the locks and each part's own settings are kept
@@ -409,7 +411,10 @@ case "${1:-}" in
                 simple "--es mode status --es extras $3" ;;
       prayer:3|prayer:4) case "$3:${4:-center}" in none:center|line:center|card:center|card:below|card:opposite) simple "--es mode status --es prayer $3${4:+ --es place $4}" ;;
                          *) echo "usage: optimize/saver.sh simple prayer none|line|card [center|below|opposite]"; exit 1 ;; esac ;;
-      *) echo "usage: optimize/saver.sh simple on|off|status | extras weather,match,scenes|none | apps 3|5|7 | prayer none|line|card [center|below|opposite]"; exit 1 ;;
+      ticks:3) [[ "$3" =~ ^[a-z,]+$ ]] || { echo "usage: optimize/saver.sh simple ticks wifi,greeting,settings|none"; exit 1; }
+               simple "--es mode status --es ticks $3" ;;
+      look:3) case "$3" in new|own) simple "--es mode status --es look $3" ;; *) echo "usage: optimize/saver.sh simple look new|own"; exit 1 ;; esac ;;
+      *) echo "usage: optimize/saver.sh simple on|off|status | extras weather,match,scenes|none | apps 3|5|7 | prayer none|line|card [center|below|opposite] | ticks wifi,greeting,settings|none | look new|own"; exit 1 ;;
     esac ;;
   part)     set1 part "${2:?usage: optimize/saver.sh part prayer|tilawah|matches|markets|weather|cards|saver|games|tasks|duas off|on}:${3:?usage: optimize/saver.sh part ID off|on}" ;;
   design)   set1 design "${2:?usage: optimize/saver.sh design info|clean|big|frame|dayline}" ;;

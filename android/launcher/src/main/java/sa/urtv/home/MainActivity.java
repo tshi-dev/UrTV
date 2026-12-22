@@ -139,7 +139,7 @@ public class MainActivity extends Activity {
     private final Runnable rotateWallpaper = this::nextWallpaper;
     static final long WALLPAPER_INTERVAL_MS = 10 * 60 * 1000;
     private boolean dateLines;   // the two dates on two lines (English with a large font)
-    private TextView greeting, weatherLine, clock, ampm, date, zoneLine, title, appsLabel;
+    private TextView greeting, weatherLine, clock, ampm, date, zoneLine, title, appsLabel, prayerLine;   // prayerLine: 4.3's next prayer under the date («الوضع البسيط» over the person's own look)
     private String langBuilt;   // S.lang() when this screen was built
     // «المظهر» (Look): the parts a light look recolours; built in the dark look's colours, so dark is exactly as it was
     private View scrim;
@@ -854,7 +854,7 @@ public class MainActivity extends Activity {
         int[] u = null, at = new int[2];
         for (int i = 0; i < col.getChildCount(); i++) {
             View v = col.getChildAt(i);
-            if (v.getVisibility() != View.VISIBLE || v.getWidth() == 0 || v == date || v == zoneLine || v == clock.getParent()) continue;
+            if (v.getVisibility() != View.VISIBLE || v.getWidth() == 0 || v == date || v == zoneLine || v == prayerLine || v == clock.getParent()) continue;
             v.getLocationInWindow(at);
             if (at[1] >= bottom || at[1] + v.getHeight() <= top) continue;
             if (u == null) u = new int[] {at[0], at[1], at[0] + v.getWidth(), at[1] + v.getHeight()};
@@ -877,7 +877,7 @@ public class MainActivity extends Activity {
             int[] box = couch != null ? couch.stage.digits() : ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl());
             if (homeCard != null && (homeCard.inRow() || homeCard.couch())) LayoutProbe.block("digits", box[0], box[1], box[2], box[3]);
             int l = Integer.MAX_VALUE, t = Integer.MAX_VALUE, r = Integer.MIN_VALUE, b = Integer.MIN_VALUE;
-            for (View v : new View[] {date, zoneLine}) {
+            for (View v : new View[] {date, zoneLine, prayerLine}) {
                 if (v == null || !v.isShown() || v.getWidth() == 0) continue;
                 android.graphics.Rect d = LayoutProbe.drawn(v);
                 l = Math.min(l, d.left); t = Math.min(t, d.top); r = Math.max(r, d.right); b = Math.max(b, d.bottom);
@@ -1373,9 +1373,13 @@ public class MainActivity extends Activity {
         zoneLine.setSingleLine(true);
         zoneLine.setVisibility(View.GONE);
         left.addView(zoneLine, sideLlp(-2, -2, dp(4), dp(1), 0, 0));
-        for (TextView t : new TextView[]{greeting, weatherLine, clock, ampm, date, zoneLine}) t.setShadowLayer(dp(3), 0, dp(1), 0x80000000);
+        prayerLine = text(14, "regular", 0xFFC6BBA4);   // 4.3: the next prayer, one line under the date (only while 4.3's mask is on and «سطر» is chosen)
+        prayerLine.setSingleLine(true);
+        prayerLine.setVisibility(View.GONE);
+        left.addView(prayerLine, sideLlp(-2, -2, dp(4), dp(2), 0, 0));
+        for (TextView t : new TextView[]{greeting, weatherLine, clock, ampm, date, zoneLine, prayerLine}) t.setShadowLayer(dp(3), 0, dp(1), 0x80000000);
         left.setGravity(Dir.start());
-        for (TextView t : new TextView[]{greeting, weatherLine, date, zoneLine}) t.setGravity(Dir.start());
+        for (TextView t : new TextView[]{greeting, weatherLine, date, zoneLine, prayerLine}) t.setGravity(Dir.start());
         header.addView(left, new FrameLayout.LayoutParams(-2, -2, Dir.start() | Gravity.TOP));
         clockBlock = left;
 
@@ -1899,7 +1903,8 @@ public class MainActivity extends Activity {
         ConfigSnapshot k = ConfigSnapshot.known();
         if (k == null) k = ConfigSnapshot.ui(this);
         k = simple(k);
-        cleanShown = k.simple;   // the row is built once, for this home, and the cards' page is never made
+        cleanShown = CleanMode.on(this);
+        cleanOwn = cleanShown && !k.simple;   // the row is built once, for this home, and the cards' page is never made
         simpleApps = k.simple ? CleanMode.apps(this) : 0;
         if (cleanShown && homeCard != null) homeCard.hide(true);
         lookNow = k.look();
@@ -2551,7 +2556,7 @@ public class MainActivity extends Activity {
     }
 
     private boolean onTopRow(View p) {
-        return p != null && pills.contains(p) && p.getParent() == pillRow && p.getVisibility() == View.VISIBLE && p.isFocusable();
+        return p != null && pills.contains(p) && p.getParent() == pillRow && (pillBar == null || pillBar.getVisibility() == View.VISIBLE) && p.getVisibility() == View.VISIBLE && p.isFocusable();   // in a row the mask hid there is no button to go to
     }
 
     private void wireFocus() {
@@ -5293,9 +5298,9 @@ public class MainActivity extends Activity {
         if (scenes != null) scenes.light(light);
         PhotoGlass photoClock = photoGlass;
         if (photoClock != null) photoClock.light(light);
-        for (TextView t : new TextView[]{weatherLine, date}) t.setTextColor(p.soft);
+        for (TextView t : new TextView[]{weatherLine, date, prayerLine}) t.setTextColor(p.soft);
         for (TextView t : new TextView[]{greeting, ampm, zoneLine, appsLabel}) t.setTextColor(p.gold);
-        for (TextView t : new TextView[]{greeting, weatherLine, clock, ampm, date, zoneLine}) t.setShadowLayer(dp(3), 0, dp(1), p.shadow);
+        for (TextView t : new TextView[]{greeting, weatherLine, clock, ampm, date, zoneLine, prayerLine}) t.setShadowLayer(dp(3), 0, dp(1), p.shadow);
         for (TextView t : gridLabels) t.setTextColor(p.ink);
         for (TextView t : tvNames) { t.setTextColor(p.gold); t.setShadowLayer(dp(3), 0, dp(1), p.shadow); }
         for (TextView t : kindNames) { t.setTextColor(p.gold); t.setShadowLayer(dp(3), 0, dp(1), p.shadow); }
@@ -5315,6 +5320,7 @@ public class MainActivity extends Activity {
 
     // ---------------------------------------------------------------- «الوضع البسيط» (CleanMode)
 
+    private boolean cleanOwn;   // the mode is on, and it is 4.3's mask over the person's own look (CleanKeep.masks)
     private boolean cleanShown, cleanAsked;   // the mask is on the screen now; this screen is being built again for the other home
 
     /** the switch or what stays was changed (its page, the computer): drawn now when the home is in front, else at the return */
@@ -5325,11 +5331,23 @@ public class MainActivity extends Activity {
      * ConfigSnapshot.simple; here the rest is hidden: the buttons, the greeting, the notices, the extra rows and every card (their pages are not even made). A screen is built for
      * one of the two homes (cleanShown, firstLook): the switch builds it again (updateClock), so off is the very home a start draws, not one put back piece by piece. Idempotent.
      */
+    private boolean cleanWired;   // the arrows were set for what the mask leaves
+
     private void applyClean() {
         if (!cleanShown) return;
-        boolean wire = pillBar != null && pillBar.getVisibility() != View.GONE;
-        if (pillBar != null) pillBar.lock(true);
-        for (View v : new View[] {pillBar, phonePill, nowCard, netIcon, weatherLine, zoneLine, nudge, tvRowsBox}) if (v != null) v.setVisibility(View.GONE);
+        java.util.Set<String> ticks = CleanMode.ticks(this);
+        boolean gear = ticks.contains(CleanKeep.SETTINGS), wifi = ticks.contains(CleanKeep.WIFI), bar = cleanOwn || gear && centerPill != null && centerPill.getParent() == pillRow;
+        boolean wire = pillBar != null && (pillBar.getVisibility() != (bar ? View.VISIBLE : View.GONE) || bar && centerPill != null && centerPill.getVisibility() != (gear ? View.VISIBLE : View.GONE) || !cleanWired);
+        cleanWired = true;
+        if (pillBar != null) { pillBar.lock(true); pillBar.setVisibility(bar ? View.VISIBLE : View.GONE); }   // the row stays closed: only the one button
+        if (centerPill != null) {   // the control centre's button is the settings button here
+            centerPill.setIcon(R.drawable.ic_settings);
+            centerPill.setLabel(S.t("الإعدادات"));
+            centerPill.setVisibility(gear ? View.VISIBLE : View.GONE);
+        }
+        for (View v : new View[] {phonePill, nowCard, weatherLine, zoneLine, nudge, tvRowsBox}) if (v != null) v.setVisibility(View.GONE);
+        if (netIcon != null) netIcon.setVisibility(wifi ? View.VISIBLE : View.GONE);
+        if (couch != null) couch.net(wifi && netIcon != null ? netIcon.getDrawable() : null, netShown == 0 ? NET_OFFLINE : 0);
         footballHeader();
         tvMinute(lastCfg);
         clearKindRows();
@@ -5343,8 +5361,8 @@ public class MainActivity extends Activity {
     /** The football home: the weather has its own card and the clock sits higher, so the greeting and its weather line are not shown. */
     private void footballHeader() {
         if (greeting == null) return;
-        if (cleanShown) {   // «الوضع البسيط»: no greeting; its weather is in the clock's line
-            greeting.setVisibility(View.GONE);
+        if (cleanShown) {   // «الوضع البسيط»: the greeting only when the person kept it, never its weather line (the new look has the weather in the clock's line)
+            greeting.setVisibility(CleanMode.ticks(this).contains(CleanKeep.GREETING) ? View.VISIBLE : View.GONE);
             weatherLine.setVisibility(View.GONE);
             return;
         }
@@ -5692,7 +5710,7 @@ public class MainActivity extends Activity {
             // LAYOUT.md §2 (the supervisor, round 1: «بتوقيت الرياض» ran into the digits): the whole stack under the date (the zone, the prayer line) ends
             // HomeGrid.GAP above the digits, not the date alone
             int stack = date.getHeight();
-            for (View v : new View[] {zoneLine}) if (v != null && v.getVisibility() == View.VISIBLE && v.getParent() == date.getParent()) stack = Math.max(stack, v.getBottom() - date.getTop());
+            for (View v : new View[] {zoneLine, prayerLine}) if (v != null && v.getVisibility() == View.VISIBLE && v.getParent() == date.getParent()) stack = Math.max(stack, v.getBottom() - date.getTop());
             dy = box[1] - stack - bar(HomeGrid.GAP) - y0;
             // LAYOUT.md §3 (the TV's large font, a user's report): the centred date grows toward the greeting's column on the same lines; it keeps
             // HomeGrid.ROW_GAP clear of it, moved toward the screen's middle (or the other way in English), never under it
@@ -5708,7 +5726,7 @@ public class MainActivity extends Activity {
         float k = 1f;
         int stackH = 0;
         if (bigClockOn && homeCard != null && (homeCard.inRow() || homeCard.couch()) && date.getWidth() > 0 && pillBarBottom() > 0) {
-            for (View v : new View[] {date, zoneLine}) if (v != null && v.getVisibility() == View.VISIBLE && v.getParent() == date.getParent()) stackH = Math.max(stackH, v.getBottom() - date.getTop());
+            for (View v : new View[] {date, zoneLine, prayerLine}) if (v != null && v.getVisibility() == View.VISIBLE && v.getParent() == date.getParent()) stackH = Math.max(stackH, v.getBottom() - date.getTop());
             android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
             int[] box = ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl());
             int[] at = new int[2];
@@ -5720,7 +5738,7 @@ public class MainActivity extends Activity {
                 if (y0 + dy < pillBarBottom() + bar(16)) k = Math.max(0.75f, room / stackH);
             }
         }
-        for (View v : new View[] {date, zoneLine}) {
+        for (View v : new View[] {date, zoneLine, prayerLine}) {
             if (v == null) continue;
             float o = v.getParent() == date.getParent() ? v.getTop() - date.getTop() : 0;
             float ty = k < 1f ? dy + (1f - k) * (stackH - o) : dy;   // each line keeps its place in the block, the block's bottom fixed
@@ -5746,13 +5764,13 @@ public class MainActivity extends Activity {
 
     /** «الوضع البسيط» is on: the settings as its home reads them (ConfigSnapshot.simple); off: as they are */
     private ConfigSnapshot simple(ConfigSnapshot cfg) {
-        if (!CleanMode.on(this)) return cfg;
+        if (!CleanMode.on(this) || CleanKeep.masks(CleanMode.look(this), cfg.homeLayout)) return cfg;   // 4.3's mask: the person's own look, as it is
         java.util.Set<String> keep = CleanMode.keep(this);
         return cfg.simple(keep.contains(CleanKeep.WEATHER), keep.contains(CleanKeep.SCENES));
     }
 
     private void updateClock(ConfigSnapshot cfg) {
-        if (CleanMode.on(this) != cleanShown) {   // «الوضع البسيط» was turned on or off: the other home, built as a start builds it; nothing of this one changes on the way
+        if (CleanMode.on(this) != cleanShown || cleanShown && cfg != null && CleanKeep.masks(CleanMode.look(this), cfg.homeLayout) != cleanOwn) {   // «الوضع البسيط» was turned on or off, or draws its other look: the other home, built as a start builds it; nothing of this one changes on the way
             if (!cleanAsked) { cleanAsked = true; recreate(); }
             return;
         }
@@ -5865,7 +5883,7 @@ public class MainActivity extends Activity {
         if (S.en()) date.setText(arabicDigits(englishDate(now, tz, HijriShift.fromFragment(cfg.fragment), DateNum.on(cfg.fragment), DateNum.hijriOff(cfg.fragment))).replace("  –  ", couch != null ? "  –  " : dateLines ? "\n" : "  –  "));   // the same line in English (MonthNames.hijriEn)
         if (couch != null) {
             String day = DateNum.on(cfg.fragment) ? date.getText().toString() : arabicDigits(CouchDate.line(now, tz, HijriShift.fromFragment(cfg.fragment), MonthNames.levant(cfg.fragment), DateNum.hijriOff(cfg.fragment) || cfg.simple && CleanMode.shortDay(this), S.en()));
-            couch.tick(clock.getText(), day, greeting.getText(), !cfg.simple && greeting.getVisibility() == View.VISIBLE);
+            couch.tick(clock.getText(), day, greeting.getText(), greeting.getVisibility() == View.VISIBLE);
         }
         tvMinute(cfg);
         updateAdhanBar(cfg);
@@ -5918,7 +5936,7 @@ public class MainActivity extends Activity {
     private int simpleAsked, simpleDrawn;   // the lines asked last are on the screen when they are the same (snapSettled)
 
     private void updateSimpleLines(final ConfigSnapshot cfg) {
-        if (couch == null) return;
+        if (couch == null) { updatePrayerLine(); return; }   // 4.3's mask: its own line, or the strip
         final java.util.Set<String> keep = cleanShown && cfg != null ? CleanMode.keep(this) : java.util.Collections.<String>emptySet();
         final boolean prayer = cleanShown && cfg != null && CleanKeep.LINE.equals(CleanMode.prayer(this)), match = keep.contains(CleanKeep.MATCH);
         updatePrayerLine();
@@ -5942,19 +5960,27 @@ public class MainActivity extends Activity {
      */
     private int prayerAsked, prayerDrawn;   // the strip asked last is on the screen when they are the same (snapSettled)
     private LinearLayout prayerCard;   // today's five in one strip, built on first use
-    /** 4.3's dark strip, a little darker: here it lies over the scene itself, with no shade of the home's under it */
-    static final int STRIP = 0xB3000000;
+    /** 4.3's dark strip; in the new look a little darker: there it lies over the scene itself, with no shade of the home's under it */
+    static final int STRIP_43 = 0x66000000, STRIP = 0xB3000000;
 
     private void updatePrayerLine() {
         final int asked = ++prayerAsked;
-        if (!cleanShown || !CleanKeep.CARD.equals(CleanMode.prayer(this))) { if (prayerCard != null) prayerCard.setVisibility(View.GONE); prayerDrawn = asked; return; }
+        final String mode = cleanShown ? CleanMode.prayer(this) : CleanKeep.NONE;
+        final boolean card = CleanKeep.CARD.equals(mode), under = cleanOwn && CleanKeep.LINE.equals(mode);
+        if (!under) prayerLine.setVisibility(View.GONE);
+        if (!card && prayerCard != null) prayerCard.setVisibility(View.GONE);
+        if (!card && !under) { prayerDrawn = asked; return; }
         final android.content.Context app = getApplicationContext();
         new Thread(() -> {
-            final String[] five = sa.urtv.home.tilawah.NowPlaying.todayCard(app);
+            final String line = under ? sa.urtv.home.tilawah.NowPlaying.nextPrayerLine(app) : "";
+            final String[] five = card ? sa.urtv.home.tilawah.NowPlaying.todayCard(app) : null;
             runOnUiThread(() -> {
                 if (asked != prayerAsked) return;   // an older answer that comes late
                 prayerDrawn = asked;
-                if (cleanShown && couch != null && !isFinishing() && !isDestroyed()) showPrayerCard(five);
+                if (!cleanShown || isFinishing() || isDestroyed() || !mode.equals(CleanMode.prayer(this))) return;
+                if (card) { showPrayerCard(five); return; }
+                prayerLine.setText(arabicDigits(line));
+                prayerLine.setVisibility(line.isEmpty() ? View.GONE : View.VISIBLE);
             });
         }, "clean-prayer").start();
     }
@@ -5970,7 +5996,7 @@ public class MainActivity extends Activity {
             prayerCard.setGravity(Gravity.CENTER);
             prayerCard.setPadding(dp(8), dp(8), dp(8), dp(8));
             GradientDrawable bg = new GradientDrawable();
-            bg.setColor(STRIP);
+            bg.setColor(cleanOwn ? STRIP_43 : STRIP);
             bg.setCornerRadius(dp(16));
             prayerCard.setBackground(bg);
             for (int k = 0; k < 5; k++) {
@@ -6019,14 +6045,20 @@ public class MainActivity extends Activity {
 
     /** the strip's place (PrayerCardBox) between the clock and the apps of «الوضع البسيط»: the digits' own box, the line over the clock, the match's line and the bar before the adhan; only when it moved */
     private void placePrayerCard() {
-        if (prayerCard == null || prayerCard.getVisibility() != View.VISIBLE || couch == null) return;
+        if (prayerCard == null || prayerCard.getVisibility() != View.VISIBLE || clockBlock == null || bottomBlock == null || clockBlock.getWidth() == 0) return;
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
         int h = dm.heightPixels;
         java.util.List<int[]> others = new java.util.ArrayList<>();
-        int[] day = boxInHero(couch.date);
-        if (day != null && couch.date.getWidth() > 0) others.add(day);
+        // what stands on the top of the home, which the strip must clear: the day over the big clock, the settings button, the Wi-Fi mark
+        for (View v : couch != null ? new View[] {couch.date, pillBar} : new View[] {pillBar, pillRow, netIcon}) {
+            int[] b = v == null || v.getVisibility() != View.VISIBLE || v.getWidth() == 0 ? null : boxInHero(v);
+            if (b != null && b[3] > 0 && b[1] < bottomBlock.getTop()) others.add(b);
+        }
+        View header = (View) clockBlock.getParent();
+        int[] clockBox = couch != null ? CouchPlan.clockBox(dm.widthPixels, h)
+                : new int[] {header.getLeft() + clockBlock.getLeft(), header.getTop() + clockBlock.getTop(), header.getLeft() + clockBlock.getRight(), header.getTop() + clockBlock.getBottom()};
         if (adhanBar.getVisibility() == View.VISIBLE) others.add(new int[] {0, 0, dm.widthPixels, dp(26)});   // the bar before the adhan, over the top edge
-        int[] r = PrayerCardBox.place(CleanMode.place(this), Dir.rtl(), dm.widthPixels, h, dm.density, CouchPlan.clockBox(dm.widthPixels, h), others.toArray(new int[0][]), CouchPlan.linesFoot(h, couch.matchShown()));
+        int[] r = PrayerCardBox.place(CleanMode.place(this), Dir.rtl(), dm.widthPixels, h, dm.density, clockBox, others.toArray(new int[0][]), couch != null ? CouchPlan.linesFoot(h, couch.matchShown()) : bottomBlock.getTop());
         FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) prayerCard.getLayoutParams();
         int edge = Dir.rtl() ? dm.widthPixels - r[2] : r[0];   // the margin from the side the card is pinned to
         if ((Dir.rtl() ? p.rightMargin : p.leftMargin) == edge && p.topMargin == r[1] && p.width == r[2] - r[0]) return;
