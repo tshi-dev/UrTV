@@ -47,12 +47,7 @@ def run():
     else:
         out(f"cmd alarm set-time {(real + 60) * 1000}")
     out("cmd connectivity airplane-mode disable; svc wifi enable; svc data enable; settings put global auto_time 1")
-    back = False
-    for _ in range(12):
-        if online():
-            back = True
-            break
-        time.sleep(5)
+    back = wait_online(90)
     if not back:
         result("5 internet back", "SKIP", "the emulator's internet did not come back: the machine, not the app")
     # the home is not restarted here: it has to find the right time and the internet by itself

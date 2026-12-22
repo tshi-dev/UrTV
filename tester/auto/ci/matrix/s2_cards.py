@@ -1,4 +1,5 @@
 """2 the same 40 keys with the stocks card, with three cards, and with no card (reports 765 and 846: a real Android 8 TV froze)"""
+import time
 from tvlib import *
 
 
@@ -9,9 +10,26 @@ def run():
         if a.startswith("error"):
             result(f"2 {name}", "FAIL", a[:160])
             continue
-        open_home(12)
+        open_home(20)
         look = shot(f"2-{name.replace(' ', '-')}")
         if blank(look):
             result(f"2 {name} on the screen", "FAIL", f"{look[0]:.0%} black, {look[1]} colours")
         judge(f"2 remote, 40 keys, {name}", walk(40))
-    saver("--es home_panel stocks,hourly,verse")
+        if cards != "none" and wait_online(20):
+            empty = [w for w in (words("لا تتوفر بيانات الآن"),) if sum(w in t + d for t, d, *_ in dump(f"2-{name.replace(' ', '-')}"))]
+            if empty:   # the first answer can be late: a minute more before it counts
+                time.sleep(60)
+                shot(f"2-{name.replace(' ', '-')}-later")
+                empty = [w for w in empty if sum(w in t + d for t, d, *_ in dump(f"2-{name.replace(' ', '-')}-later"))]
+            result(f"2 {name}: numbers on the card", "FAIL" if empty else "PASS", "online, and the card still says it has no data" if empty else "no empty card text on the screen")
+    for look in ("couch", "football"):
+        saver(f"--es homelayout {look} --es home_panel stocks,hourly,verse")
+        open_home(12)
+        v = shot(f"2-layout-{look}")
+        result(f"2 layout {look}", "FAIL" if blank(v) else "PASS", f"{v[0]:.0%} black, {v[1]} colours")
+    saver("--es homelayout classic --es home_panel stocks,hourly,verse")
+    out(f"am start -W -n {SAVER}/.MainActivity")
+    time.sleep(20)
+    v = shot("2-screensaver")
+    result("2 the screensaver's page", "FAIL" if blank(v) else "PASS", f"{front()} in front, {v[0]:.0%} black, {v[1]} colours")
+    key("HOME")

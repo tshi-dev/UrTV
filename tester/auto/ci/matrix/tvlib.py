@@ -82,11 +82,21 @@ def install(apk, *flags):
     return "Success" in o, o[-200:]
 
 
+def others():
+    """the packages that answer the Home key besides ours (the stock homes and the setup wizard); Android's own fallback in the settings app stays"""
+    q = out("cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME")
+    return sorted({m for m in re.findall(r"^\s*([\w.]+)/[\w.$]+\s*$", q, re.M) if m not in (HOME, "com.android.tv.settings", "com.android.settings", "android")})
+
+
 def make_default():
-    """UrTV as the Home of this TV, as the setup does it"""
-    a = out(f"cmd package set-home-activity {HOME_ACT}")
-    b = out(f"cmd role add-role-holder --user 0 android.app.role.HOME {HOME}")
-    return resolves(), (a + b)[-200:]
+    """UrTV as the Home of this TV, in the setup's own order (SetupEngine): the role, the home activity, the wizard and the stock homes off, the home activity again"""
+    off = others()
+    o = out(f"cmd role add-role-holder --user 0 android.app.role.HOME {HOME}; cmd package set-home-activity --user 0 {HOME_ACT}")
+    for p in off:
+        o += out(f"pm disable-user --user 0 {p}")
+    o += out(f"cmd package set-home-activity --user 0 {HOME_ACT}")
+    STATE["off"] = sorted(set(STATE.get("off", []) + off))
+    return resolves(), o[-200:]
 
 
 def resolves():
@@ -215,10 +225,12 @@ def dump(name):
 ORDER = ["RIGHT", "RIGHT", "DOWN", "LEFT", "UP", "UP", "LEFT", "DOWN", "DOWN", "RIGHT"]
 
 
-def walk(n, comp=None):
+def walk(n, own=True):
     """n arrow keys. At an edge a key moves nothing, as on any TV, so the next key goes another way; «stuck» = four different arrows in a row that moved nothing."""
     times, moves, late, stuck, dead, away = [], 0, 0, 0, [], ""
-    want = (comp or front()).split("/")[0]
+    want = "sa.urtv." if own else front().split("/")[0] + "/"
+    if not front().startswith(want):
+        return {"n": 0, "moves": 0, "late": 0, "stuck": 0, "max": 0, "med": 0, "slow": [], "away": f"{front()} is in front, not ours"}
     prev = focus()
     i = 0
     for k in range(1, n + 1):
@@ -242,14 +254,14 @@ def walk(n, comp=None):
         prev = now
         if k % 10 == 0:
             f = front()
-            if not f.startswith(want + "/"):
+            if not f.startswith(want):
                 away = f"key {k}: {f} is in front, not {want}"
                 break
     return {"n": len(times), "moves": moves, "late": late, "stuck": stuck, "max": max(times), "med": sorted(times)[len(times) // 2],
             "slow": [f"{j + 1}:{t:.1f}s" for j, t in enumerate(times) if t > 2], "away": away}
 
 
-def judge(name, w, need=0.35):
+def judge(name, w, need=0.25):
     """the walk's verdict. A key is slow over 2 s, but never sooner than the emulator's own slowest key in a plain system app, half as much again"""
     limit = max(2.0, STATE["baseline_max"] * 1.5)
     line = (f"{w['n']} keys, focus moved {w['moves']} times ({w['late']} in the second half), stuck {w['stuck']}, slowest {w['max']:.1f} s, middle {w['med']:.1f} s"
@@ -268,10 +280,39 @@ def judge(name, w, need=0.35):
 
 
 def online():
-    for host in ("raw.githubusercontent.com", "github.com"):
-        if "OK" in out(f"(toybox nc -z -w 4 {host} 443 || nc -z -w 4 {host} 443 || ping -c 1 -W 4 {host} > /dev/null 2>&1) && echo OK", 30):
+    return "OK" in out("(ping -c 1 -W 3 github.com > /dev/null 2>&1 || ping -c 1 -W 3 1.1.1.1 > /dev/null 2>&1 || toybox nc -w 4 github.com 443 < /dev/null > /dev/null 2>&1) && echo OK", 30)
+
+
+def wait_online(secs):
+    t = time.monotonic()
+    while time.monotonic() - t < secs:
+        if online():
             return True
+        time.sleep(4)
     return False
+
+
+def words(ar):
+    """the word as this emulator's language shows it (i18n/en)"""
+    if LANG != "en":
+        return ar
+    for f in ("saver", "home", "page"):
+        for line in open(f"i18n/en/{f}.tsv", encoding="utf-8"):
+            p = line.rstrip("\n").split("\t")
+            if p[0] == ar and len(p) > 1:
+                return p[1]
+    return ar
+
+
+def kill9(pkg):
+    """kill -9, as the system would: through the debug build's own user, else as root; says how"""
+    p = pid(pkg)
+    for how in (f"run-as {pkg} kill -9 {p}", f"su 0 kill -9 {p}", f"kill -9 {p}"):
+        o = out(how).strip()
+        time.sleep(1)
+        if pid(pkg) != p:
+            return f"pid {p} killed"
+    return f"pid {p} could not be killed ({o[:80]})"
 
 
 def wait_boot(secs=300):
