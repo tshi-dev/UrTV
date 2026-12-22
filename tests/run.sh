@@ -197,6 +197,7 @@ python3 tests/match_archive_test.py   # 4.3.1 the match archive: append-only, a 
 python3 tests/sports_files_test.py   # 4.4 the sports cards' files: sports/<league>.json from the store, f1/next.json once a day
 python3 tests/honours_study_test.py   # 4.5 honours study: a season's champion from our archive only when sure (both legs of a final, never MLS's table leader)
 python3 tests/form_style_test.py   # 4.4 beta 5 «شكل آخر المباريات»: the row, SettingsHub, saver.sh formstyle, export/import, docs
+python3 tests/move_export_test.py   # 4.4: the settings export for the one app (4.5): who may ask for it, and every settings file is carried or named as left
 python3 tests/honours_test.py   # 4.5 honours: champions and top scorers from the archive, Wikidata and Wikipedia, weekly (docs/HONOURS-STUDY.md)
 python3 tests/kickoff_test.py   # 4.4 «تنبيه بداية المباراة»: the rules on a JVM (KickoffRun.java), the whistle, the defaults, the settings, saver.sh and dock.sh overlay
 python3 tests/overlay_offer_test.py   # 4.4 the add-on's «فوق تطبيق آخر» offered once on the first run (rule on a JVM, the bar, the once-flag, the changelog line)
@@ -423,6 +424,7 @@ python3 tests/i18n_test.py   # «اللغة»: the translation table, its comple
 python3 tests/ar_style_test.py   # docs/STYLE-AR.md: the Arabic wording check warns (never fails), the approved Saudi wording is in the app
 # English phase 1 (the screensaver app): its new tests go right under this line
 python3 tests/i18n_saver_test.py   # the settings in English (Words, WordMatch, Places), Arabic as it was, «اللغة» in «المزيد»
+python3 tests/joined_words_test.py   # 4.4: every value a settings row can have is English whole; nothing is joined before it is put into English
 python3 tests/text_scale_test.py   # 4.4 beta 4: the settings' words scaled to the screen (720p and 1080p)
 #
 # English phase 2 (the page): its new tests go right under this line
@@ -443,6 +445,7 @@ python3 tests/adhan_late_test.py   # Hotfix 4.3 «الأذان الساعة 12 �
 python3 tests/clean_mode_test.py   # «UrTV النظيف» part A (the clean home): it is a MASK over the home (nothing deleted, none of the person's choic
 python3 tests/clean_prayer_card_test.py   # «UrTV النظيف»'s prayer card («بطاقة الصلاة»: بدون / سطر تحت التاريخ / بطاقة; «مكان البطاقة»: وسط / تحت الساعة
 python3 tests/clear_text_test.py   # «نص أوضح» (4.3.1): one setting that makes the grey words and numbers of the home and the screensaver as clear
+python3 tests/start_fit_test.py   # 4.4: the first screen ends on the screen with the TV's font at 1.3
 python3 tests/control_shape_test.py   # 4.3.1 «شكل لوحة التحكم»: the control center is the tall panel (default, as 4.3) or a wide page; both fit 1080p
 python3 tests/dock_retry_test.py   # Hotfix 4.3: after a cold start the favourites row showed only five apps (two users, 4.2 and 4.3). showApps() f
 python3 tests/icons_note_test.py   # rc8 report 847: «أيقونات» leaves the other apps in «كل التطبيقات»; the home says so once
@@ -482,6 +485,7 @@ python3 tests/rescue_code_test.py   # the rescue app's Downloader code: the same
 python3 tests/run_list_test.py   # every test file is run by this script (CI runs nothing else)
 
 node tests/crest_keep.test.mjs   # 4.4 beta 4: the crest cache never throws out a club that is on the page
+node tests/old_webview.test.mjs   # 4.4: no CSS or function newer than Chrome 58 in the built pages without a fallback or a reason (tests/fixtures/chrome58.tsv)
 node tests/es2017_parse.test.mjs   # #19: the built pages parse as ES2017 (Android 9 TVs stuck on WebView 66)
 node tests/date_num.test.mjs   # «التاريخ بالأرقام» on the screensaver page: day/month/year in the digits chosen
 node tests/frost_layout.test.mjs   # docs/design/LAYOUT.md: the frosted cards on the grid, one slot a short list, nothing under 22 px, the focus keeps its shape
@@ -534,6 +538,7 @@ node tests/prayer_crosscheck_page.mjs
 node tests/prayer_crosscheck_world_page.mjs
 node tests/hijri_crosscheck_page.mjs
 node tests/page.test.mjs
+node tests/old_webview_page.test.mjs   # 4.4 Android 8 to 10: the page without AbortController, inset-inline, clamp and a right Hijri Intl; a failed load asked again soon
 node tests/mkbar_push.test.mjs   # 4.4 beta 4: «شريط الأسواق» on or off reaches the running page
 node tests/clock_off.test.mjs   # 4.4 beta 4: a TV clock far off: «ساعة التلفزيون غير مضبوطة» instead of a wrong date
 node tests/photo_log.test.mjs   # 4.4 beta 4: a photo that does not load is said, and a bundled one that loads stands in
@@ -633,4 +638,5 @@ python3 tests/perf_ask_once_test.py   # 4.4 speed 7: the minute tick does not as
 python3 tests/perf_frost_test.py   # 4.4 speed 8: an idle home does not draw the frost behind its cards every 20 seconds
 python3 tests/perf_settings_test.py   # 4.4 speed 9: the settings build their list once for the late answers, and tell the home only what changed
 python3 tests/measure_speed_test.py   # 4.4: measure.sh gives the home's start, return and frames, so every TV has a before and an after
+python3 tests/focus_loop_test.py   # 4.4 Android 8.0: a focus chain that goes round froze the home (its own FocusFinder run here); the guard in both apps
 python3 tests/idle_keep_test.py   # R-400: the idle delay the person chose goes back at boot when the firmware reset it to «never» (Skyworth A11)

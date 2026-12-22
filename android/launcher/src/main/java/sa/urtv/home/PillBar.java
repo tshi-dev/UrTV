@@ -108,7 +108,8 @@ final class PillBar extends LinearLayout {
         date.setAlpha(over ? 1f - open : 1f);
     }
 
-    private boolean stays(View v) {
+    /** one of the buttons that stay when the row is closed */
+    boolean stays(View v) {
         if (couch == null) return mains.contains(v);
         View a = anchor();
         return v == a || a != only && mains.contains(v);

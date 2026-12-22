@@ -32,6 +32,15 @@ public final class ControlShapeRun {
             for (boolean s : seen) reach &= s;
         }
         check("every row is reachable from the first with the D-pad, for 1 to 8 rows", reach);
+        // 4.4 the TV's font at 1.3: names of the tall panel's rows were cut
+        boolean same = ControlShape.grow(1f, false) == 1f && ControlShape.grow(0.85f, false) == 1f && ControlShape.grow(1.3f, true) == 1f;
+        check("the normal font, a smaller one and the wide page: the panel is as it was", same);
+        boolean room = true;
+        for (int[] s : screens) for (float f : new float[] {1.15f, 1.3f, 1.5f, 2f}) {
+            int w = Math.round(ControlShape.size(s[0], s[1], false)[0] * ControlShape.grow(f, false));
+            room &= w <= s[0] / 2 + 1 && (f > 1.5f || w >= ControlShape.size(s[0], s[1], false)[0] * f - 1);
+        }
+        check("a large font: the tall panel is as much wider as its words, never over half the screen", room);
         System.out.println(failed == 0 ? "ALL PASS" : "FAILED " + failed);
         if (failed != 0) System.exit(1);
     }

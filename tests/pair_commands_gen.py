@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / "android/launcher/src/main/java/sa/urtv/home"
 OUT = HOME / "PairCommandShapes.java"
-SCENARIOS = ["setup_engine_test", "setup_runner_test", "factory_test", "rescue_home_test", "safe_stock_test"]
+SCENARIOS = ["setup_engine_test", "setup_runner_test", "factory_test", "rescue_home_test", "safe_stock_test", "home_trial_test"]
 
 
 def java_str(s):

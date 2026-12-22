@@ -43,7 +43,8 @@ def run(ip, answer):
     return code, out.getvalue()
 
 
-real = socket.create_connection
+real, real_box = socket.create_connection, ft.in_container
+ft.in_container = lambda: False
 try:
     # home Wi-Fi: the router answers on 80, unused ports are refused or silent, other ranges time out
     home = lambda h, p: "open" if (h, p) == ("192.168.1.1", 80) else "refused" if h.startswith("192.168.1.") else "timeout"
@@ -60,8 +61,14 @@ try:
     # a cloud container: not a home address at all
     code, out = run("192.0.2.2", lambda h, p: "open")
     check("cloud container address: not OK", code == 1 and "not a home network address" in out, out)
+    # inside Docker on a computer at home: the container network's own router answers, the TV is not on that network
+    ft.in_container = lambda: True
+    code, out = run("172.31.0.5", lambda h, p: "open" if (h, p) == ("172.31.0.1", 80) else "refused" if h.startswith("172.31.") else "timeout")
+    check("a container's own network: not OK, and how to go on with the TV's address", code == 1 and "container" in out and "find-tv.sh use <IP>" in out and "OK:" not in out, out)
+    code, out = run("192.168.1.23", home)
+    check("a container on the home network itself (host network): OK", code == 0, out)
 finally:
-    socket.create_connection = real
+    socket.create_connection, ft.in_container = real, real_box
 
 # ---- scan(): which device is the TV
 import tempfile

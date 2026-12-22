@@ -25,20 +25,27 @@ check("its result 14 is a plain skip with the Arabic line and home-skipped.txt",
 
 entries = [l.split()[0] for l in (ROOT / "optimize/lists/home-keep.txt").read_text(encoding="utf-8").splitlines() if l.strip() and not l.lstrip().startswith("#")]
 check("home-keep.txt lists the Percee (device@sdk@build-id start)", "tcl_eu@26@OTT1" in entries, entries)
-check("every entry has three non-empty parts and a numeric SDK", all(len(e.split("@")) == 3 and all(e.split("@")) and e.split("@")[1].isdigit() for e in entries), entries)
+KEYS = {"maker", "model", "device", "sdk", "board", "app", "cvte"}
+check("every entry is device@sdk@build (a numeric SDK) or known key=value rules", all((len(e.split("@")) == 3 and all(e.split("@")) and e.split("@")[1].isdigit()) if "=" not in e
+      else all(len(r.split("=")) == 2 and r.split("=")[0] in KEYS and r.split("=")[1] for r in e.split("+")) for e in entries), entries)
+java = (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/HomeKeep.java").read_text(encoding="utf-8")
+props = "".join(re.findall(r'"((?:[^"\\\\]|\\\\.)*)"', java[java.index("PROPS = "):java.index(";\n", java.index("PROPS = "))]))
+check("the setup on the TV asks the same properties with the same command", props and props in src, props)
 
-def run(device, sdk, build, already, stock="com.tcl.home/.Home", journal=False):
+def run(device, sdk, build, already, stock="com.tcl.home/.Home", journal=False, more=(), pkgs=()):
     d = Path(tempfile.mkdtemp())
     log = d / "log"
     fake = d / "fakepy"
     fake.write_text("#!/usr/bin/env bash\n"
                     f'if [ "$3" = --batch ]; then cat >> "{log}"; exit 0; fi\n'
-                    f'case "$3" in getprop*) printf "%s\\r\\n|\\r\\n%s\\r\\n|\\r\\n%s\\r\\n" "{device}" "{sdk}" "{build}" ;; esac\n')
+                    f'case "$3" in getprop*) printf "%s\\r\\n|\\r\\n%s\\r\\n|\\r\\n%s\\r\\n" "{device}" "{sdk}" "{build}"; '
+                    + "".join(f'printf "|\\r\\n%s\\r\\n" "{x}"; ' for x in more) + ';; "pm list packages"*) printf "package:%s\\r\\n" ' + " ".join(pkgs or ["android"]) + " ;; esac\n")
     fake.chmod(0o755)
     if journal:
         (d / "home-switch.json").write_text('{\n  "state": "done",\n}\n')
     script = (f'set -euo pipefail\ncd "{ROOT}"\nPY="{fake}"\nURTV_RUN_DIR="{d}"\nSTOCK="{stock}"\nalready={already}\nstock_unreadable=no\n'
               f'jfile() {{ echo "{d}/home-switch.json"; }}\njstate() {{ echo "JSTATE $1" >> "{log}"; }}\n'
+              f'home_trusted() {{ return 0; }}\n'   # 4.4 (R-593): asked after the list; tests/install_trust_test.py
               f'switch_home() {{ echo SWITCH >> "{log}"; return 0; }}\n' + (m.group(0) if m else "false") + '\necho "RC=$rc KEEP=$home_keep"\n')
     r = subprocess.run(["bash", "-c", script], capture_output=True, text=True)
     return r.stdout + r.stderr, (log.read_text() if log.exists() else "")
@@ -46,9 +53,8 @@ def run(device, sdk, build, already, stock="com.tcl.home/.Home", journal=False):
 out, log = run("tcl_eu", "26", "OTT1.180130.001", "no")
 check("the Percee, not switched yet: no switch, result 14, nothing sent", "RC=14 KEEP=yes" in out and log == "", (out, log))
 out, log = run("tcl_eu", "26", "OTT1.180130.001", "yes", journal=True)
-check("the Percee with ours as Home: the stock home gets Home back (set-home-activity, Home key, no role below Android 10), the journal says restored, result 14",
-      "RC=14 KEEP=yes" in out and "cmd package set-home-activity --user 0 com.tcl.home/.Home" in log and "input keyevent KEYCODE_HOME" in log
-      and "add-role-holder" not in log and "JSTATE restored" in log and "pm " not in log, (out, log))
+check("4.4: the Percee with ours as Home and working: nothing is moved, the journal untouched, one plain line, result 14 (Home never goes to a stock home nobody has seen open)",
+      "RC=14 KEEP=yes" in out and "Home stays with the new launcher" in out and log == "", (out, log))
 out, log = run("tcl_eu", "28", "OTT1.180130.001", "no")
 check("the same device name on another Android: switched as before", "RC=0 KEEP=no" in out and "SWITCH" in log, (out, log))
 out, log = run("tcl_eu", "26", "PPR1.180610.011", "no")
@@ -57,4 +63,9 @@ out, log = run("other", "26", "OTT1.180130.001", "no")
 check("another device: switched as before", "RC=0 KEEP=no" in out and "SWITCH" in log, (out, log))
 out, log = run("", "", "", "no")
 check("a TV that says nothing: switched as before (never taken for a listed one)", "RC=0 KEEP=no" in out and "SWITCH" in log, (out, log))
+for what, more, pkgs, keep in (("a CVTE board that starts its home before the unlock", ("a", "b", "c", "d", "1"), (), "yes"), ("a Huawei (the brand, any case)", ("x", "HUAWEI", "m", "", ""), (), "yes"),
+                               ("a model of the list", ("x", "Xiaomi", "MiTV-MOSR4", "", ""), (), "yes"), ("a set with a home of the list", ("x", "y", "z", "", ""), ("com.xgimi.home",), "yes"),
+                               ("Vision on Android 13", ("Vision", "Vision", "", "", ""), (), "yes"), ("any other TV", ("TCL", "TCL", "Smart TV Pro", "merak", "0"), ("com.tcl.home",), "no")):
+    out, log = run("d", "33", "TP1A", "no", more=more, pkgs=pkgs)
+    check(f"T3: {what}: " + ("no switch" if keep == "yes" else "switched"), f"KEEP={keep}" in out and ("SWITCH" in log) == (keep == "no"), (out, log))
 sys.exit(1 if bad else 0)

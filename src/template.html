@@ -98,7 +98,7 @@
   html.row .week.turn{transition:opacity .25s cubic-bezier(.2,.8,.2,1)}
   html.row .week.turnoff{opacity:0;pointer-events:none}
   html.row.lowram .week.turn{transition:none}
-  html.row .week .turnmark{position:absolute;bottom:.5em;inset-inline-end:.9em;font-size:.8em;color:rgba(255,255,255,.62)}
+  html.row .week .turnmark{position:absolute;bottom:.5em;left:.9em;font-size:.8em;color:rgba(255,255,255,.62)}
   /* 4.4 beta 4 (the owner, «شكل البطاقات»): one size step either way (the cards' own fit, fitCards, still keeps them inside their box on the home),
      and three corners that override the card style's own radius; the roundest is 26 px, so a card is never a pill */
   html.csz-s .week{zoom:.88}html.csz-l .week{zoom:1.12}
@@ -778,16 +778,16 @@
   html.fb{--fi:#fff;--fs:rgba(255,255,255,.74);--fgr:#8FE0B4;--flo:#FFB3AA;--fam:#F5C26B;--fbg:rgba(14,16,18,.44);--fln:rgba(255,255,255,.22);--fhl:rgba(255,255,255,.12);--fring:#8FE0B4}
   html.fb.fb-light{--fi:#1B1F1D;--fs:#4B514D;--fgr:#1B8354;--flo:#B3261E;--fam:#8A5600;--fbg:rgba(255,255,255,.80);--fln:rgba(255,255,255,.9);--fhl:rgba(27,31,29,.06);--fring:#1B8354}
   #fb{position:fixed;top:0;right:0;bottom:0;left:0;color:var(--fi);font-size:calc(var(--u)*28);--k:min(1,calc((528 - var(--ft,216)) / 312))}
-  #fb h3{position:absolute;inset-inline:0;top:calc(var(--u)*-44);height:calc(var(--u)*36);display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--u)*16);
+  #fb h3{position:absolute;left:0;right:0;top:calc(var(--u)*-44);height:calc(var(--u)*36);display:flex;align-items:baseline;justify-content:space-between;gap:calc(var(--u)*16);
     font-weight:500;font-size:calc(var(--u)*30);line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.35);white-space:nowrap}
   html.fb-light #fb h3{text-shadow:none}
   #fb .fbn{font-weight:400;font-size:calc(var(--u)*22);color:var(--fs);overflow:hidden;text-overflow:ellipsis}
   .fbw,#fb-row{position:absolute}
   .fbw{top:calc(var(--u)*(var(--ft,216) + 44));height:calc(var(--u)*(572 - 44 - var(--ft,216)))}
-  #fb-mt{inset-inline-start:calc(var(--u)*120);width:calc(var(--u)*830)}
+  #fb-mt{right:calc(var(--u)*120);width:calc(var(--u)*830)}
   #fb-mt h3{padding-inline-end:calc(var(--u)*24)}
-  #fb-pr{inset-inline-start:calc(var(--u)*974);width:calc(var(--u)*420)}
-  #fb-wx{inset-inline-start:calc(var(--u)*1418);width:calc(var(--u)*382)}
+  #fb-pr{right:calc(var(--u)*974);width:calc(var(--u)*420)}
+  #fb-wx{right:calc(var(--u)*1418);width:calc(var(--u)*382)}
   .fbc{height:100%;background:var(--fbg);border:1px solid var(--fln);border-radius:calc(var(--u)*28);box-shadow:inset 0 1px 0 var(--fhl),0 20px 50px rgba(0,0,0,.18);
     padding:calc(var(--u)*24);overflow:hidden;transition:box-shadow .15s ease-out}
   /* 4.4 beta 4 (a user: the card looked smaller with the focus): the owner's focus is the size and a shadow, no ring; an inset ring took 3 units
@@ -858,7 +858,7 @@
   .fld{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--flo);margin-inline-end:.4em;vertical-align:.04em}
   .mpt .nm em .fld{margin-inline-end:.3em}
   /* open: the row of cards, under the prayers, above the tray (which moves 40 px down) */
-  #fb-row{inset-inline:calc(var(--u)*120);top:calc(var(--u)*640);height:calc(var(--u)*184);visibility:hidden;opacity:0;transition:opacity .25s ease-in-out}
+  #fb-row{left:calc(var(--u)*120);right:calc(var(--u)*120);top:calc(var(--u)*640);height:calc(var(--u)*184);visibility:hidden;opacity:0;transition:opacity .25s ease-in-out}
   html.fb-open #fb-row{visibility:visible;opacity:1}
   html.fb-open #fb-mt{visibility:hidden}
   .fbv{height:100%;overflow:hidden;-webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}
@@ -997,7 +997,7 @@
   .mpcl .clnx em{display:block;font-style:normal;color:var(--fgr);font-size:calc(var(--u)*26);min-height:calc(var(--u)*34)}
   /* 4.4 a club's quick view (mockup 4): a sheet at the table's end side, the table and its lit row stay in sight; focus is scale and shadow */
   #mp-qv{--fi:#1B1F1D;--fs:#5E635F;--fgr:#1B8354;--fln:#E4E1D8;--fbg:#fff;--dlg:#F7F6F1;--btn:#fff;--pri:#21915F;--shd:rgba(40,36,24,.18);--flo:#B3261E;--fw:#2E9E63;--fd:#C2C5BF;
-    position:fixed;top:calc(var(--u)*36);bottom:calc(var(--u)*36);inset-inline-end:calc(var(--u)*72);width:calc(var(--u)*820);background:var(--dlg);color:var(--fi);border-radius:calc(var(--u)*32);
+    position:fixed;top:calc(var(--u)*36);bottom:calc(var(--u)*36);left:calc(var(--u)*72);width:calc(var(--u)*820);background:var(--dlg);color:var(--fi);border-radius:calc(var(--u)*32);
     box-shadow:0 calc(var(--u)*24) calc(var(--u)*70) var(--shd);padding:calc(var(--u)*44) calc(var(--u)*44);font-size:calc(var(--u)*28);overflow:hidden}
   html.mpdark #mp-qv{--fi:#EEF0F2;--fs:#C4C9D0;--fgr:#8FE0B4;--fln:rgba(255,255,255,.16);--fbg:#2A2E35;--dlg:#25292F;--btn:#2A2D33;--pri:#1B8354;--shd:rgba(0,0,0,.5);--flo:#FFB3AA;--fw:#1B8354;--fd:#4A4D53}
   #mp-qv h3{font-size:calc(var(--u)*48);font-weight:700}
@@ -1624,8 +1624,46 @@ const LS = {
 // every number on the screen goes through ar() or a formatter built on NU, so CONFIG.digits decides them all
 const LATIN = CONFIG.digits === 'latin', NU = LATIN ? 'latn' : 'arab';
 // WebView 66 (#19, omarghxd-art): no clamp() before Chrome 79, no flex gap before 84, maybe no Umm al-Qura. A style set from here gets a plain value,
-// the gaps become margins, and the Hijri date is worked out (the tabular calendar, our month names) when the engine gives a Gregorian one.
+// the gaps become margins; the Hijri date is worked out in the page (hijriDay).
+// 4.4 (Android 8 to 10): what the sheet writes in newer CSS, in the words an engine before Chrome 87 has. The sheet is rewritten once, before anything shows;
+// from 87 on it is not touched. tests/old_webview.test.mjs goes through every property, function and selector of it, so a newer one fails there.
+const OLD_CSS = !(window.CSS && CSS.supports && CSS.supports('inset-inline', '0'));
+// clamp(), min() and max() (Chrome 79) of plain lengths, worked out for this window: '13px'
+const oldLen = v => {
+  const px = x => { const n = parseFloat(x); return /vw$/.test(x) ? n * innerWidth / 100 : /vh$/.test(x) ? n * innerHeight / 100 : n; };
+  for(let was = ''; was !== v && innerWidth > 0;){
+    was = v;
+    v = v.replace(/(^|[^\w-])(clamp|min|max)\((\s*-?[\d.]+(?:px|vw|vh)\s*(?:,\s*-?[\d.]+(?:px|vw|vh)\s*)*)\)/g, (m, b, f, a) => {
+      const n = a.split(',').map(x => px(x.trim()));
+      return b + +(f === 'clamp' ? Math.max(n[0], Math.min(n[1], n[2])) : Math[f](...n)).toFixed(2) + 'px';
+    });
+  }
+  return v;
+};
+function oldSheet(css, noClamp){
+  const two = v => { const out = ['']; let n = 0; for(const c of v){ if(c === '(') n++; if(c === ')') n--; if(c === ' ' && !n) out.push(''); else out[out.length - 1] += c; } return [out[0], out[1] || out[0]]; };
+  return css.replace(/\/\*[^]*?\*\//g, '').replace(/([{;]\s*)([a-z][a-z-]*)\s*:\s*([^;{}]*)(?=[;}])/g, (all, pre, p, val) => {
+    if(noClamp){ const w = oldLen(val); if(w !== val){ val = w; all = `${pre}${p}:${val}`; } }
+    if(noClamp && /(^|[^\w-])(clamp|min|max)\(/.test(val)) return pre;   // one with a var() in it: the plain value before it stands
+    const imp = /\s*!important\s*$/.test(val) ? '!important' : '', v = val.replace(/\s*!important\s*$/, '').trim();
+    const m = /^(margin|padding)-(inline|block)$/.exec(p), q = /^(margin|padding|border)-inline-(start|end)$/.exec(p);
+    if(m){ const [a, b] = two(v), w = m[2] === 'block' ? [m[1] + '-top', m[1] + '-bottom'] : ['-webkit-' + m[1] + '-start', '-webkit-' + m[1] + '-end']; return `${pre}${w[0]}:${a}${imp};${w[1]}:${b}${imp}`; }
+    if(q) return `${pre}-webkit-${q[1]}-${q[2]}:${v}${imp}`;   // margin-inline-start and the like: Chrome 69
+    if(p === 'gap' || p === 'row-gap' || p === 'column-gap') return `${pre}grid-${p}:${v}${imp}`;   // 66; the flex ones become margins below
+    if(/^(align|justify)-(items|content|self)$/.test(p) && /^(start|end)$/.test(v)) return `${pre}${p}:flex-${v}${imp}`;
+    if(v === 'space-evenly') return `${pre}${p}:space-around${imp}`;   // 60
+    if(p === 'overflow-wrap' && v === 'anywhere') return `${pre}${p}:break-word${imp}`;   // 80
+    return all;
+  });
+}
 const CLAMP_OK = !!(window.CSS && CSS.supports && CSS.supports('width','clamp(1px,1px,1px)'));
+function oldStyle(st){
+  if(!OLD_CSS) return;
+  const src = st.textContent, put = () => { st.textContent = oldSheet(src, !CLAMP_OK); };
+  put();
+  if(!CLAMP_OK) addEventListener('resize', put);
+}
+document.querySelectorAll('style').forEach(oldStyle);
 (function(){
   const t = document.createElement('div');
   t.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
@@ -1638,39 +1676,54 @@ const CLAMP_OK = !!(window.CSS && CSS.supports && CSS.supports('width','clamp(1p
     for(const el of document.querySelectorAll('body *')){
       const cs = getComputedStyle(el);
       if(cs.display.indexOf('flex') < 0) continue;
-      const cg = parseFloat(cs.columnGap) || 0, rg = parseFloat(cs.rowGap) || 0;
+      // before Chrome 66 only a grid has a gap: oldSheet() wrote it as grid-gap, which any element reads back
+      const cg = parseFloat(cs.columnGap) || parseFloat(cs.gridColumnGap) || 0, rg = parseFloat(cs.rowGap) || parseFloat(cs.gridRowGap) || 0;
       if(!cg && !rg) continue;
-      const col = cs.flexDirection.indexOf('column') === 0, side = cs.direction === 'rtl' ? 'marginRight' : 'marginLeft';
+      const dir = cs.flexDirection, col = dir.indexOf('column') === 0, gap = col ? rg : cg;
+      const side = col ? (dir === 'column' ? 'marginTop' : 'marginBottom') : (cs.direction === 'rtl') === (dir === 'row') ? 'marginRight' : 'marginLeft';
       let first = true;
       for(const c of el.children){
-        if(c.hidden || getComputedStyle(c).position === 'absolute') continue;
-        if(first){ first = false; continue; }
-        if(col){ if(rg) c.style.marginTop = rg + 'px'; } else if(cg) c.style[side] = cg + 'px';
+        const cc = getComputedStyle(c);
+        if(cc.display === 'none' || cc.position === 'absolute' || cc.position === 'fixed') continue;
+        if(first){ first = false; if(c.__gap){ c.style[side] = ''; c.__gap = 0; } continue; }
+        if(!gap || c.__gap) continue;
+        const own = parseFloat(cc[side]) || 0;   // its own margin stays, the gap on top; one wider than two gaps is an auto margin's room
+        if(own > 2 * gap) continue;
+        c.style[side] = (own + gap) + 'px'; c.__gap = gap;
       }
     }
   };
   const soon = () => { if(!due) due = setTimeout(fix, 300); };
-  document.addEventListener('DOMContentLoaded', () => { fix(); new MutationObserver(soon).observe(document.body, {childList:true, subtree:true}); });
+  document.addEventListener('DOMContentLoaded', () => { fix(); new MutationObserver(soon).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['class', 'hidden']}); });
 })();
-const HIJRI_OK = (() => { try{ return parseInt(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {year:'numeric'}).format(new Date())) < 1600; }catch(e){ return false; } })();
+// 4.4 (Android 8 and 9: «١٣ يوليو ١٤٤٨»: the day and the year right, the month a Gregorian name): every Hijri date is worked out here from Umm al-Qura's
+// own months, 1446 to 1460, with our month names, never left to Intl alone. Outside those years Intl's numbers, on an engine whose known day is
+// right in all three; else the tabular calendar, a day or two off at times. The city's day (riyadhParts), whatever the TV's own zone is.
 const HIJRI_MONTHS = ['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
-// Umm al-Qura's months 1446 to 1460 (a bit each, set for 30 days) from the day number of 1 Muharram 1446; outside them the tabular calendar
-// (Kuwaiti, a day or two off at times). Only where the engine has no Umm al-Qura.
+// the months' lengths (a bit each, set for 30 days) from the day number of 1 Muharram 1446
 const UQ = ['764baa5b52b6a56e4db25b52b6a5ad2ae92f49764b6a5', 2460499];
-function tabHijri(d){
-  const jd = Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5) + 2440588;
+const HIJRI_INTL = (() => { try{
+  const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {timeZone:'UTC', year:'numeric', month:'numeric', day:'numeric'});
+  const of = t => { const p = f.formatToParts(t).reduce((a, x) => (a[x.type] = parseInt(x.value, 10), a), {}); return {y:p.year, m:p.month, d:p.day}; };
+  const k = of(Date.UTC(2026, 11, 22, 12)), l = of(Date.UTC(2027, 1, 8, 12));   // 13 Rajab 1448, 1 Ramadan 1448
+  return k.y === 1448 && k.m === 7 && k.d === 13 && l.y === 1448 && l.m === 9 && l.d === 1 ? of : null;
+}catch(e){ return null; } })();
+function hijriDay(y, mo, d){   // the Hijri {y, m, d} of a Gregorian day
+  const at = Date.UTC(y, mo - 1, d, 12), jd = Math.floor(at / 864e5) + 2440588;
   let k = jd - UQ[1];
   if(k >= 0) for(let i = 0; i < 180; i++){
     const len = (parseInt(UQ[0][i >> 2], 16) >> (3 - (i & 3))) & 1 ? 30 : 29;
     if(k < len) return {y: 1446 + Math.floor(i / 12), m: i % 12 + 1, d: k + 1};
     k -= len;
   }
+  if(HIJRI_INTL) return HIJRI_INTL(at);
   const l0 = jd - 1948440 + 10632, n = Math.floor((l0 - 1) / 10631), l1 = l0 - 10631 * n + 354;
   const j = Math.floor((10985 - l1) / 5316) * Math.floor(50 * l1 / 17719) + Math.floor(l1 / 5670) * Math.floor(43 * l1 / 15238);
   const l2 = l1 - Math.floor((30 - j) / 15) * Math.floor(17719 * j / 50) - Math.floor(j / 16) * Math.floor(15238 * j / 43) + 29;
   const m = Math.floor(24 * l2 / 709);
   return {y: 30 * n + j - 30, m: m, d: l2 - Math.floor(709 * m / 24)};
 }
+const hijriOf = d => { const p = riyadhParts(d); return hijriDay(p.y, p.mo, p.d); };   // … of a moment, in the city
 const GREG = 'ar-SA-u-ca-gregory-nu-' + NU;
 const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 const ar = s => LATIN ? String(s) : String(s).replace(/[0-9]/g, d => AR[+d]);
@@ -1786,22 +1839,8 @@ function tickDates(){
   document.documentElement.classList.toggle('nat', !!nat);
   nl.hidden = !nat;
   if(nat) setText(nl, nat.name + ' ' + ar(nat.n) + nat.unit);
-  try{
-    const hf = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-' + NU,{
-      timeZone: CONFIG.timezone, weekday:'long', day:'numeric', month:'long', year:'numeric'
-    });
-    let h;
-    if(!CONFIG.hijri) h = hf.format(now);
-    else{   // the day, month and year move; the weekday is today's
-      const wd = hf.formatToParts(now).find(x => x.type === 'weekday');
-      h = hf.formatToParts(hijriAt(now)).map(x => x.type === 'weekday' && wd ? wd.value : x.value).join('');
-    }
-    h = h.replace(/\s*هـ\s*$/,'').replace(/،\s*$/,'');
-    setText(document.getElementById('hijri'), h + ' هـ');
-  }catch(e){}
-  // #19: an engine without Umm al-Qura gave a Gregorian month as Hijri: the date worked out here instead (the English page: its own month names)
-  if(!HIJRI_OK && !CONFIG.dateNum) try{
-    const t = tabHijri(CONFIG.hijri ? hijriAt(now) : now), en = typeof HIJRI_EN !== 'undefined';
+  try{   // the day, month and year move with «فرق التاريخ الهجري»; the weekday is today's
+    const t = hijriOf(hijriAt(now)), en = typeof HIJRI_EN !== 'undefined';   // the English page: its own month names
     setText(document.getElementById('hijri'), FMT_WEEKDAY.format(now) + (en ? ', ' : '، ') + ar(t.d) + ' ' + (en ? HIJRI_EN : HIJRI_MONTHS)[t.m - 1] + ' ' + ar(t.y) + (en ? ' AH' : ' هـ'));
   }catch(e){}
   try{
@@ -1810,7 +1849,7 @@ function tickDates(){
     }).format(now));
   }catch(e){}
   if(CONFIG.dateNum) try{
-    const n = (c, d) => { if(c !== 'gregory' && !HIJRI_OK){ const t = tabHijri(d); return ar(('0' + t.d).slice(-2) + '/' + ('0' + t.m).slice(-2) + '/' + t.y); } const p = new Intl.DateTimeFormat('en-u-ca-' + c + '-nu-latn', {timeZone: CONFIG.timezone, day:'2-digit', month:'2-digit', year:'numeric'})
+    const n = (c, d) => { if(c !== 'gregory'){ const t = hijriOf(d); return ar(('0' + t.d).slice(-2) + '/' + ('0' + t.m).slice(-2) + '/' + t.y); } const p = new Intl.DateTimeFormat('en-u-ca-' + c + '-nu-latn', {timeZone: CONFIG.timezone, day:'2-digit', month:'2-digit', year:'numeric'})
       .formatToParts(d).reduce((a, x) => (a[x.type] = x.value, a), {}); return ar(p.day + '/' + p.month + '/' + parseInt(p.year)); };
     const wd = new Intl.DateTimeFormat(GREG, {timeZone: CONFIG.timezone, weekday:'long'}).format(now) + '، ';
     setText(document.getElementById('hijri'), wd + n('islamic-umalqura', hijriAt(now)) + ' هـ');
@@ -2271,20 +2310,18 @@ let OCC_CACHE = {day:'', val:null};
 function occasionNow(){
   const dayKey = FMT_DATE.format(new Date());
   if(OCC_CACHE.day === dayKey) return OCC_CACHE.val;
-  const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{timeZone:CONFIG.timezone,year:'numeric',month:'numeric',day:'numeric'});
-  const hijri = d => fmt.formatToParts(hijriAt(d)).reduce((a,x) => (a[x.type] = +x.value.replace(/[^0-9]/g,''), a), {});
-  const base = Date.now();
+  const now = riyadhParts();
   let val = null, found = {};
   for(let i = 0; i < 400 && !val; i++){
-    const d = new Date(base + i*86400000), h = hijri(d);
+    const noon = Date.UTC(now.y, now.mo - 1, now.d + i, 12), d = new Date(noon - tzOffsetMs(noon)), h = hijriOf(hijriAt(d));   // the city's noon of each day: steps of 24 hours jump over a day where the clocks change
     if(i === 0){
-      const o = OCCASIONS.find(o => h.month === o.hm && h.day >= o.hd && h.day < o.hd + o.days);
-      if(o){ val = {o, today:true, hy:h.year}; break; }
+      const o = OCCASIONS.find(o => h.m === o.hm && h.d >= o.hd && h.d < o.hd + o.days);
+      if(o){ val = {o, today:true, hy:h.y}; break; }
     }
     OCCASIONS.forEach(o => {
-      if(i > 0 && h.month === o.hm && h.day === o.hd && !found[o.name]){
+      if(i > 0 && h.m === o.hm && h.d === o.hd && !found[o.name]){
         const p = riyadhParts(d);
-        found[o.name] = {o, days:i, hy:h.year, y:p.y, mo:p.mo, d:p.d};
+        found[o.name] = {o, days:i, hy:h.y, y:p.y, mo:p.mo, d:p.d};
       }
     });
     if(Object.keys(found).length === OCCASIONS.length) break;
@@ -2295,26 +2332,7 @@ function occasionNow(){
 }
 
 // `raw`: the calendar's own month, without «فرق التاريخ الهجري»
-function hijriMonthNow(raw){
-  const at = raw ? new Date() : hijriAt(new Date());
-  try{
-    const m = +new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{timeZone:CONFIG.timezone,month:'numeric'}).format(at).replace(/[^0-9]/g,'');
-    if(m >= 1 && m <= 12) return m;
-  }catch(e){}
-  return tabularHijriMonth(at);   // fail closed: no Umm al-Qura calendar here is not «not Ramadan»
-}
-// The Hijri month by the tabular (arithmetic) Islamic calendar, for a browser without Umm al-Qura's
-// then the civil Hijri date. It can be a day off Umm al-Qura at a month's turn, never a month.
-function tabularHijriMonth(d){
-  const p = riyadhParts(d), a = Math.floor((14 - p.mo) / 12), y = p.y + 4800 - a, mo = p.mo + 12 * a - 3;
-  const jd = p.d + Math.floor((153 * mo + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
-  let l = jd - 1948440 + 10632;
-  const n = Math.floor((l - 1) / 10631);
-  l = l - 10631 * n + 354;
-  const j = Math.floor((10985 - l) / 5316) * Math.floor(50 * l / 17719) + Math.floor(l / 5670) * Math.floor(43 * l / 15238);
-  l = l - Math.floor((30 - j) / 15) * Math.floor(17719 * j / 50) - Math.floor(j / 16) * Math.floor(15238 * j / 43) + 29;
-  return Math.floor(24 * l / 709);
-}
+const hijriMonthNow = raw => hijriOf(raw ? new Date() : hijriAt(new Date())).m;
 function tickOccasion(){
   const elL=document.getElementById('occ-label'),
         elD=document.getElementById('occ-days'),
@@ -2413,6 +2431,21 @@ const spread = ms => Math.floor(JITTER_MS * Math.min(ms, 30*60000) / (30*60000))
 const OFF = new Set();
 addEventListener('online', () => { OFF.forEach(f => f()); OFF.clear(); });
 const periodic = (fn, ms) => { const g = () => navigator.onLine === false ? OFF.add(fn) : fn(); setTimeout(() => { g(); setInterval(g, ms); }, ms + spread(ms)); };   // the first periodic run is late by the offset
+// 4.4 (a card just added said «no data» until the next turn, 30 to 59 minutes on): a load that got no answer is asked again after 5 seconds, then slower;
+// an answer puts it back to its own beat. fn gives false when it got nothing
+const AGAIN_MS = [5000, 10000, 20000, 40000, 60000, 120000, 300000];
+const keepAsking = fn => {
+  let n = 0, t = 0, on = null;
+  const run = async () => {
+    let ok = false;
+    try{ ok = await fn() !== false; }catch(e){}
+    on = null;
+    if(ok){ n = 0; return; }
+    t = setTimeout(() => navigator.onLine === false ? OFF.add(go) : go(), AGAIN_MS[Math.min(n++, AGAIN_MS.length - 1)]);
+  };
+  const go = () => { clearTimeout(t); return on || (on = run()); };   // one run at a time
+  return go;
+};
 const later = fn => setTimeout(fn, JITTER_MS);   // the same offset for the refresh at midnight
 const fmtAgo = ms => { const p = riyadhParts(new Date(ms)); return 'آخر تحديث ' + fmtTime(p.h, p.mi); };
 
@@ -3108,16 +3141,16 @@ function shortenRows(ul){
 // width, so every date is centred in the same place (in em, so the card's size steps keep it); a row it would push out keeps its own
 function alignGames(card){
   const rows = OLD_LOOK || card.el.classList.contains('nm1') ? [] : [...card.ul.querySelectorAll('li.mg > .mr')].filter(r => r.querySelector('.mwhen'));
-  rows.forEach(r => { r.children[2].style.marginInlineEnd = ''; r.lastElementChild.style.minWidth = ''; });
+  rows.forEach(r => { r.children[2].style.webkitMarginEnd = ''; r.lastElementChild.style.minWidth = ''; });
   if(rows.length < 2) return;
   const rtl = getComputedStyle(rows[0]).direction === 'rtl', edge = (r, e) => { const a = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return rtl ? a.right - b.left : b.right - a.left; };
   const clubs = rows.map(r => edge(r, r.children[2])), when = rows.map(r => r.lastElementChild.getBoundingClientRect().width);
   const W = Math.max(...clubs), D = Math.max(...when);
   rows.forEach((r, i) => {
     const em = parseFloat(getComputedStyle(r).fontSize) || 16;
-    r.children[2].style.marginInlineEnd = ((W - clubs[i]) / em).toFixed(3) + 'em';
+    r.children[2].style.webkitMarginEnd = ((W - clubs[i]) / em).toFixed(3) + 'em';
     r.lastElementChild.style.minWidth = (D / parseFloat(getComputedStyle(r.lastElementChild).fontSize || em)).toFixed(3) + 'em';
-    if(!fits(r)){ r.children[2].style.marginInlineEnd = ''; r.lastElementChild.style.minWidth = ''; }   // to the fraction: scrollWidth let 1-2 px past the card
+    if(!fits(r)){ r.children[2].style.webkitMarginEnd = ''; r.lastElementChild.style.minWidth = ''; }   // to the fraction: scrollWidth let 1-2 px past the card
   });
 }
 
@@ -3254,16 +3287,15 @@ function fastReasons(hm, hd, wd){
   if(hm === 10 && hd >= 2) out.push('shawwal');
   return out;
 }
-const FAST_HIJRI = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {timeZone:'UTC', month:'numeric', day:'numeric'});
 // The next day to fast from `now`: {key, days (0 = today), day (Hijri), wd, date (UTC noon)}, or null.
 function fastingNext(now){
   const p = riyadhParts(now), base = Date.UTC(p.y, p.mo - 1, p.d, 12);
   for(let i = 0; i < 12; i++){
     const date = new Date(base + i*86400000);
-    const h = FAST_HIJRI.formatToParts(hijriUtc(date)).reduce((a, x) => (a[x.type] = +x.value.replace(/[^0-9]/g, ''), a), {});
-    const why = fastReasons(h.month, h.day, date.getUTCDay());
+    const u = hijriUtc(date), h = hijriDay(u.getUTCFullYear(), u.getUTCMonth() + 1, u.getUTCDate());
+    const why = fastReasons(h.m, h.d, date.getUTCDay());
     if(!why.length || (i === 0 && p.h >= FAST_TODAY_UNTIL && why[0] !== 'ramadan')) continue;
-    return {key:why[0], days:i, day:h.day, wd:date.getUTCDay(), date};
+    return {key:why[0], days:i, day:h.d, wd:date.getUTCDay(), date};
   }
   return null;
 }
@@ -3395,12 +3427,15 @@ function paintMkUp(){
 // so a server that sends headers and then stalls ends in an error like a slow one
 // ok, status, json(), text(), blob().
 async function fetchT(url, ms){
-  const c = new AbortController(); const id = setTimeout(()=>c.abort(), ms||12000);
-  let r;
-  try{ r = await fetch(url,{cache:'no-cache', signal:c.signal}); }   // G3: asked again each time, with the ETag or date of the copy: an unchanged file is a 304
+  // 4.4 (Android 8: no live data at all): AbortController is Chrome 66. Without it the answer that comes too late is left, and the caller still gets its error in time
+  const c = window.AbortController ? new AbortController() : null;
+  let id, r;
+  const late = new Promise((_, no) => { id = setTimeout(() => { const e = new Error('timeout'); e.name = 'AbortError'; no(e); if(c) c.abort(); }, ms||12000); });
+  late.catch(() => {});
+  try{ r = await Promise.race([fetch(url, c ? {cache:'no-cache', signal:c.signal} : {cache:'no-cache'}), late]); }   // G3: asked again each time, with the ETag or date of the copy: an unchanged file is a 304
   catch(e){ clearTimeout(id); throw e; }
   if(!r.ok) clearTimeout(id);   // nobody reads the body of an error
-  const body = kind => async () => { try{ return await r[kind](); }finally{ clearTimeout(id); } };
+  const body = kind => async () => { try{ return await Promise.race([r[kind](), late]); }finally{ clearTimeout(id); } };
   return {ok:r.ok, status:r.status, json:body('json'), text:body('text'), blob:body('blob')};
 }
 
@@ -3509,7 +3544,7 @@ window.urtvMkBar = on => {
   if(CONFIG.mkBar) try{ Promise.resolve(loadMarkets()).catch(() => {}); }catch(e){}   // its prices now (a run under way is not doubled: guarded)
   return true;
 };
-const loadMarkets = guarded('markets', async function(){
+const loadMarkets = keepAsking(async function(){
   const jobs = new Map();   // Yahoo symbol -> {key, cg, intra, tk: its markets, sk: its stocks}
   const job = (key, cg, intra) => {
     let j = jobs.get(key);
@@ -3521,10 +3556,11 @@ const loadMarkets = guarded('markets', async function(){
   if(USES('stocks')) CONFIG.stocks.forEach(k => job(isSA(k) ? k + '.SR' : k, null, true).sk.push(k));
   if(!jobs.size) return;
   await loadMarketFile();
-  let asked = 0;
+  let asked = 0, got = 0;
   for(const j of jobs.values()){
     let q = fileQuote(j.key);
     if(!q){ if(asked++) await sleep(CONFIG.queueGapMs); q = await directQuote(j) || fileQuote(j.key, 1); }
+    if(q) got++;
     for(const t of j.tk){
       if(q) paintMarket(t, typeof q.p === 'number' ? q.p * (t.mul || 1) : null,
         typeof q.pct === 'number' ? q.pct : q.v ? (q.p - q.v) / q.v * 100 : null, q.at);
@@ -3541,6 +3577,7 @@ const loadMarkets = guarded('markets', async function(){
     renderPanel(false, 'stocks');
   }
   if(WITH_LINE){ saveMarkets(); paintMkUp(); if(CONFIG.slot === 'markets') renderSlot(); }
+  return got > 0;
 });
 const loadStocks = loadMarkets, loadTickers = loadMarkets;
 
@@ -4554,7 +4591,7 @@ const TADAWUL_MORE = {
 const isSA = k => /^\d/.test(k);
 const stockName = k => isSA(k) ? (TADAWUL[k] || TADAWUL_MORE[k] || ar(k)) : k;
 // The exchanges keep their own hours whatever the city
-const NY_CLOCK = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', weekday:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+const NY_CLOCK = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', weekday:'short', hour:'2-digit', minute:'2-digit', hour12:false});
 function marketOpen(sa, ms = Date.now()){
   if(sa){ const d = new Date(ms + 3*3600000), day = d.getUTCDay(), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return day <= 4 && m >= 600 && m < 900; }
   const p = NY_CLOCK.formatToParts(new Date(ms)).reduce((a, x) => (a[x.type] = x.value, a), {}), m = (+p.hour % 24) * 60 + +p.minute;
@@ -4667,7 +4704,7 @@ function fitTafsir(ul){
     return CONFIG.widget ? mid.getBoundingClientRect().height > innerHeight + .5 : c.height > .42 * innerHeight || c.bottom > bar.getBoundingClientRect().top - 4; };
   tt.style.minHeight = ''; setText(tp, '');
   for(const k of [1, .9, .82]){
-    el.style.fontSize = k === 1 ? '' : 'calc(' + (CLAMP_OK ? 'clamp(11px,.92vw,17px)' : '.92vw') + '*var(--z,1)*' + k + ')';
+    el.style.fontSize = k === 1 ? '' : 'calc(' + (CLAMP_OK ? 'clamp(11px,.92vw,17px)' : oldLen('clamp(11px,.92vw,17px)')) + '*var(--z,1)*' + k + ')';
     setText(tt, full);
     if(lines() <= 3 && !crowded()){ el.__pages = [full]; return; }
   }
@@ -4834,7 +4871,8 @@ function wxSource(){
   setText(more, parts.join('، '));
   more.hidden = !parts.length;
 }
-async function loadWeather(){
+const loadWeather = keepAsking(async function(){
+  let noHours = false;
   const q = `latitude=${CONFIG.latitude}&longitude=${CONFIG.longitude}&timezone=${encodeURIComponent(CONFIG.timezone)}`;
   try{
     // the hours card asks in the same request: its hourly values, and sunrise and sunset for the day or night icon
@@ -4864,14 +4902,17 @@ async function loadWeather(){
     try{ localStorage.setItem(LS.forecast, JSON.stringify(FORECAST)); }catch(e){}
     if(hours){
       const hr = j.hourly || {}, from = hourKey();
-      HOURLY = (hr.time || []).map((t, i) => ({t, code:hr.weather_code && hr.weather_code[i], temp:hr.temperature_2m && hr.temperature_2m[i]})).filter(x => x.t > from && x.temp != null).slice(0, 12);
-      SUN = {};
-      (dl.time || []).forEach((d, i) => { const up = dl.sunrise && dl.sunrise[i], down = dl.sunset && dl.sunset[i]; if(up && down) SUN[d] = [up.slice(11, 16), down.slice(11, 16)]; });
-      try{ localStorage.setItem(LS.hourly, JSON.stringify({h:HOURLY, s:SUN})); }catch(e){}
+      const got = (hr.time || []).map((t, i) => ({t, code:hr.weather_code && hr.weather_code[i], temp:hr.temperature_2m && hr.temperature_2m[i]})).filter(x => x.t > from && x.temp != null).slice(0, 12);
+      noHours = !got.length;   // an answer without hours: the ones we have stay, and it is asked again
+      if(!noHours){
+        HOURLY = got; SUN = {};
+        (dl.time || []).forEach((d, i) => { const up = dl.sunrise && dl.sunrise[i], down = dl.sunset && dl.sunset[i]; if(up && down) SUN[d] = [up.slice(11, 16), down.slice(11, 16)]; });
+        try{ localStorage.setItem(LS.hourly, JSON.stringify({h:HOURLY, s:SUN})); }catch(e){}
+      }
     }
     renderPanel(false, 'forecast', 'hourly');
     if(slotNow() === 'weather') renderSlot();
-  }catch(e){ return; }   // keep the last reading; with none only the city shows
+  }catch(e){ return false; }   // keep the last reading; with none only the city shows
 
   // the dust is told beside the condition (never instead of it): PM10 in µg/m³
   try{
@@ -4881,7 +4922,8 @@ async function loadWeather(){
     WX.pm = Math.max(c.pm10 || 0, c.dust || 0); WX.pmAt = Date.now(); saveWx();
   }catch(e){}                                  // no answer: the last dust reading stands, not a clear sky
   setText(document.getElementById('wx-dust'), Date.now() - WX.pmAt < WX_STALE_MS ? dustWord(WX.pm, WX.vis) : '');
-}
+  if(noHours) return false;
+});
 // The air-quality model (CAMS) can put thousands of µg/m³ of dust over Riyadh for days while the sky is clear and the visibility is
 // 20 km (issue #29): the dust is said only when the visibility agrees, under 10 km for «غبار» and under 3 km for «غبار كثيف».
 // No visibility in the answer: the thresholds alone, as before.
@@ -5743,17 +5785,17 @@ function fbRects(){   // "wx:l,t,w,h;pr:…;mt:…" in CSS px, the matches' the 
   const r = id => { const b = document.getElementById(id).getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(v => v.toFixed(1)).join(','); };
   return `wx:${r('fb-wx')};pr:${r('fb-pr')};mt:${r(FB.open ? 'fb-row' : 'fb-mt')}`;
 }
-const loadFbWeather = guarded('fbwx', async function(){
+const loadFbWeather = keepAsking(async function(){
   const q = `latitude=${CONFIG.latitude}&longitude=${CONFIG.longitude}&timezone=${encodeURIComponent(CONFIG.timezone)}`;
   try{
     const r = await fetchT(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day`, 12000);
-    if(!r.ok) return;
+    if(!r.ok) return false;
     const c = (await r.json()).current || {};
-    if(typeof c.temperature_2m !== 'number') return;
+    if(typeof c.temperature_2m !== 'number') return false;
     FB.wx = {at: Date.now(), temp: c.temperature_2m, feels: c.apparent_temperature, hum: c.relative_humidity_2m, wind: c.wind_speed_10m, code: c.weather_code, day: c.is_day !== 0};
     try{ localStorage.setItem('fbWx', JSON.stringify(FB.wx)); }catch(e){}
     fbRender();
-  }catch(e){}
+  }catch(e){ return false; }
 });
 function bootFootball(){
   document.documentElement.classList.add('widget', 'fb');
@@ -6083,11 +6125,12 @@ function mpLine(ev){   // «مع الصلاة»: the prayers around the game on 
   const k = fbKick(ev), list = fbPrayers(fbDayOf(k));
   const before = list.filter(p => p.at <= k && p.at > k - 4 * 3600000);
   const from = Math.min(k - 30 * 60000, ...(before.length ? [before[0].at - 10 * 60000] : [])), to = k + FB_DUR + 60 * 60000;
+  const side = document.documentElement.dir === 'ltr' ? 'left' : 'right';   // plain sides: inset-inline is Chrome 87
   const pos = ms => ((ms - from) / (to - from) * 100).toFixed(2) + '%';
   const marks = list.filter(p => p.at >= from && p.at <= to).map(p =>
-    `<span class="mpk" style="inset-inline-start:${pos(p.at)}"><i></i><b>${esc(p.name)} ${fmtTime(p.h, p.mi)}</b></span>`).join('');
-  return `<div class="mpline"><span class="mpbar" style="inset-inline-start:${pos(k)};width:${((FB_DUR) / (to - from) * 100).toFixed(2)}%"></span>${marks}`
-    + `<span class="mpgl" style="inset-inline-start:${pos(k + FB_DUR / 2)}">${FB_W.game} ${fbClock(k)} – ${fbClock(k + FB_DUR)}</span></div>`;
+    `<span class="mpk" style="${side}:${pos(p.at)}"><i></i><b>${esc(p.name)} ${fmtTime(p.h, p.mi)}</b></span>`).join('');
+  return `<div class="mpline"><span class="mpbar" style="${side}:${pos(k)};width:${((FB_DUR) / (to - from) * 100).toFixed(2)}%"></span>${marks}`
+    + `<span class="mpgl" style="${side}:${pos(k + FB_DUR / 2)}">${FB_W.game} ${fbClock(k)} – ${fbClock(k + FB_DUR)}</span></div>`;
 }
 // the line's words never overlap: the game's range sits in a row of its own above the bar; the prayers' names are below it, and one that would touch another goes to a second row (checked on the real boxes)
 function mpFixLine(root){

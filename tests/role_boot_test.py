@@ -24,12 +24,21 @@ rb = hook.split("public static void roleAtBoot(Context c) {")[1].split("\n    /*
 check("the holder is read from RoleManager and the resolver, and logged through holderWord only", "Extras.homeRole(app)" in rb and "resolveActivity(" in rb
       and 'Log.i(TAG, "home role at boot: holder " + sa.urtv.home.RoleBootRule.holderWord(pkg, cls, app.getPackageName())' in rb)
 check("no log line joins the raw package", not any("+ pkg" in l for l in rb.splitlines() if "Log.i(" in l))
-check("ours again clears the notice", 'if (ours) { if (!notice.isEmpty()) store.put(ROLE_NOTICE, ""); return; }' in rb)
+check("ours again clears the notice", 'if (ours) { if (!notice.isEmpty()) store.put(ROLE_NOTICE, "");' in rb)
 check("the decision is RoleBootRule's, busy = an offer, a pending switch or a running setup", "RoleBootRule.decide(wanted, false, pkg," in rb
       and "stockBackOffered(app) || SetupRecovery.pending(app) || SetupRunner.get().running()" in rb)
 check("given back over the kept key only (no approval wait: no new key offered, R-307), off the boot's thread",
-      "SetupSession.openAny(app, 0, null," in rb and "s.engine.reapplyHomeRole()" in rb and 'new Thread(' in rb)
-check("a give-back that did not hold leaves the one notice", "if (!ok) store.put(ROLE_NOTICE, sa.urtv.home.RoleBootRule.PENDING);" in rb)
+      "SetupSession.openAny(app, 0, null," in rb and "s.engine.reapplyHomeRole(() -> !leftToThem(app))" in rb and 'new Thread(' in rb)
+check("a give-back that did not hold leaves the one notice, not when the person chose another home meanwhile", "if (!ok && \"1\".equals(trim(store.get(SetupEngine.HOME_WANTED)))) store.put(ROLE_NOTICE, sa.urtv.home.RoleBootRule.PENDING);" in rb)
+ra = hook.split("public static void reapplyIfLost(Context c) {")[1].split("\n    }\n")[0]
+check("R-592: a home the person chose is never taken back: asked before the give-back, at the start of the TV and later; our wish ends and the add-on hears it",
+      ra.index("if (leftToThem(app)) return;") < ra.index("s.engine.reapplyHomeRole(() -> !leftToThem(app))") and rb.index("leftToThem(app)) return;") < rb.index("RoleBootRule.decide(") and "personTookHome(app);" in hook.split("boolean leftToThem(")[1][:400]
+      and 'put(SetupEngine.HOME_WANTED, WANTED_BEFORE);' in hook.split("private static void personTookHome(")[1][:300] and "tellWatchNow(app);" in hook.split("private static void personTookHome(")[1][:500])
+check("in doubt it is left as it is, and our app says one line", "if (who == sa.urtv.home.RoleBootRule.DOUBT) homeLost(app);" in hook and "RoleBootRule.PENDING" in hook.split("static void homeLost(")[1][:300])
+check("R-592: looked at when our home is left, also for a settings page beside it; a screen that goes off is no leaving", "SetupHook.homeLeft(this);" in main.split("protected void onPause() {")[1][:300]
+      and hook.split("public static void homeLeft(")[1].index("!p.isInteractive()) return;") < hook.split("public static void homeLeft(")[1].index("PROOF.left();"))
+sw = read(HOME / "setup/HomeSwitch.java")
+check("rule D: the person's choice is asked once more by the one place that moves Home, inside its lock right before each command", hook.count("boolean ok = s.engine.reapplyHomeRole(() -> !leftToThem(app));") == 2 and "still" in sw.split("private Now now(")[1][:900])
 check("the home's start reads the waiting notice", "RoleBootRule.PENDING.equals(trim(new FileStore(app).get(ROLE_NOTICE)))) sa.urtv.home.RoleNotice.waiting(app);" in hook)
 check("the home shows it after its first frame, never over the adhan, a kick-off or the lite line, and marks it told",
       "if (RoleNotice.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::roleNotice);" in main

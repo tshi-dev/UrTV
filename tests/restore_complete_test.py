@@ -5,12 +5,14 @@ only the lists it is given; a package that was never installed is not in it. Fak
 """
 import os, shutil, subprocess, sys, tempfile
 from pathlib import Path
+import os; os.environ['URTV_TV_TESTED'] = '1'   # T3: the fake TV counts as a tested firmware (optimize/lists/tested-tvs.txt); elsewhere disable.sh turns nothing off
 
 ROOT = Path(__file__).resolve().parent.parent
 STUB = r'''#!/usr/bin/env bash
 shift 2
 case "$1" in
   --batch) cat >> "$T/batch" ;;
+  "echo BACK_LIST; "*) printf '%s\n' BACK_LIST BACK_OFF com.google.android.tvlauncher/.MainActivity BACK_HOLDS "mResumedActivity: u0 com.google.android.tvlauncher/.MainActivity" BACK_END ;;   # the read-back: its own home holds Home and is in front
   "pm list packages; echo END_OF_LIST"|"pm list packages")
     echo package:android; echo package:com.a.one; echo package:com.a.two; echo package:com.c.four; echo package:com.b.three
     echo package:com.google.android.tvlauncher; [[ "$1" == *END* ]] && echo END_OF_LIST ;;
@@ -67,6 +69,7 @@ RSTUB = r'''#!/usr/bin/env bash
 shift 2
 case "$1" in
   --batch) cat >> "$T/batch" ;;
+  "echo BACK_LIST; "*) printf '%s\n' BACK_LIST BACK_OFF com.google.android.tvlauncher/.MainActivity BACK_HOLDS "mResumedActivity: u0 com.google.android.tvlauncher/.MainActivity" BACK_END ;;   # the read-back: its own home holds Home and is in front
   "pm list packages") echo package:android; echo package:com.google.android.tvlauncher ;;
 esac
 exit 0

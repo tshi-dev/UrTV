@@ -88,9 +88,13 @@ public class SetupActivity extends Activity {
         page.content.addView(status, right(dp(8)));
         detail = text("", 14, "Regular", DIM);
         page.content.addView(detail, right(0));
+        TextView dead = quiet(S.t("ريموتي ما يشتغل"));   // 4.4 (R-594): on every page of the setup, for a mouse too
+        dead.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { deadRemote(); } });
+        page.content.addView(dead, right(dp(8)));
         FrameLayout frame = page.page;
         setContentView(frame);
         show();
+        if (b == null && getIntent().getBooleanExtra("deadRemote", false)) deadRemote();   // the settings' row «ريموتي ما يشتغل»
         if (SetupRecovery.pending(this) && SetupRecovery.gaveUp(this)) {
             say(SetupRecovery.GAVE_UP_NOTICE + ": اضغط «تراجع».", RED);
         } else if (SetupRecovery.pending(this) && !SetupRunner.get().running()) {
@@ -107,6 +111,16 @@ public class SetupActivity extends Activity {
                 }
             }, "setup-recover").start();
         }
+    }
+
+    /** «ريموتي ما يشتغل»: in the trial it ends the trial (the TV's own home comes back); else the rescue's page, which asks first */
+    private void deadRemote() {
+        if (HomeTrial.LIVE.live()) HomeTrial.LIVE.no(); else RescueActivity.open(this);
+    }
+
+    @Override protected void onNewIntent(android.content.Intent i) {
+        super.onNewIntent(i);
+        if (i != null && i.getBooleanExtra("deadRemote", false)) deadRemote();
     }
 
     // ---- what the screen shows ----------------------------------------------------------------------------------------------------
@@ -133,6 +147,7 @@ public class SetupActivity extends Activity {
         } else if (homeNotice != null) homeNotice.setText(digits(SetupRunner.homeNotice(r.steps(), new FileStore(this), TR)));
         if (mode.equals("progress")) updateProgress(r);
         busy(r.running());
+        if (resumedNow && r.running() && HomeTrial.LIVE.live()) TrialActivity.open(this);   // 4.4: the remote's trial has a page of its own
     }
 
     private String decide(SetupRunner r) {
@@ -384,6 +399,36 @@ public class SetupActivity extends Activity {
         S.n("2. ثبّت «إنقاذ تلفزيونك» برابطه في الدليل (امسح الرمز)."), S.n("3. افتحه واضغط «رجّع التلفزيون كما كان»."), S.n("صوّر هذه الشاشة بجوالك الحين، عشان تكون عندك لو احتجتها."),
     };
 
+    /** HomeKeep's words, said in «اللغة» (the runner's lines and the home notice go through S.tv) */
+    @SuppressWarnings("unused") private static final String[] HOME_KEEP_WORDS = {
+        S.n("هذا التلفزيون يخرب فيه شيء مهم (الريموت أو التشغيل) إذا صارت شاشة غير شاشته هي الرئيسية، فتركنا شاشته الرئيسية كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات."),
+        S.n("ما أوقفنا أي تطبيق في هذا التلفزيون: ما جرّبنا نظامه بعد، وبعض التطبيقات يحتاجها الريموت أو المداخل."),
+        S.n("ما نعطّل واجهة المصنع في هذا التلفزيون: ما جرّبنا نظامه بعد، وتعطيلها في بعض التلفزيونات يوقف الريموت أو التشغيل. ما تغيّر شيء."),
+    };
+
+    /** 4.4 HomeTrial's words, and the rescue's, said in «اللغة» (S.tv) */
+    @SuppressWarnings("unused") private static final String[] TRIAL_WORDS = {
+        S.n("الشاشة الأصلية بقيت كما هي: تلفزيونك ما يصير الشاشة الرئيسية إلا بعد تجربة الريموت. افتحه من أيقونته في صف التطبيقات."),
+        S.n("الشاشة الأصلية بقيت كما هي في هذا التلفزيون: ما جرّبنا تلفزيونك شاشة رئيسية على هذا الموديل بعد. افتح تلفزيونك من أيقونته في صف التطبيقات، وشاشة التوقف تشتغل كالعادة."),
+        S.n("ما بدأت تجربة الريموت، فبقيت الشاشة الأصلية كما هي. افتح تلفزيونك من أيقونته في صف التطبيقات."),
+        S.n("التجربة تبدأ بزر «اختيار» من ريموت التلفزيون. ما وصلنا منه شيء، فبقيت الشاشة الأصلية كما هي."),
+        S.n("ما شفنا الشاشة الأصلية تفتح في هذا التلفزيون، فما بدّلنا الشاشة الرئيسية. افتح تلفزيونك من أيقونته في صف التطبيقات."),
+        S.n("ما قدرنا نضبط مفتاح الأمان، فما بدّلنا الشاشة الرئيسية."),
+        S.n("الريموت يشتغل مع تلفزيونك، وصار هو الشاشة الرئيسية."),
+        S.n("ما اكتملت تجربة الريموت، فرجّعنا الشاشة الأصلية للتلفزيون. تلفزيونك يبقى تطبيق تفتحه من أيقونته."),
+        S.n("باقي نكمل إرجاع الشاشة الأصلية من التجربة السابقة، وبعدها تقدر تجرّب الريموت من جديد. خلّ التلفزيون شغال وجرّب بعد شوي."),
+        S.n("تلفزيونك هو الشاشة الرئيسية في هذا التلفزيون من قبل ويشتغل، فتركناه كما هو."),
+        S.n("الشاشة الأصلية للتلفزيون ما انفتحت، فتركنا تلفزيونك مكانها عشان ما يبقى التلفزيون بدون شاشة رئيسية. بنعيد المحاولة تلقائياً."),
+        S.n("توقف تبديل الشاشة الرئيسية، والشاشة الأصلية للتلفزيون هي اللي تبقى."),
+        S.n("رجعت الشاشة الأصلية، وباقي تطبيقات ما رجعت تشتغل؛ سنعيد المحاولة تلقائياً."),
+        S.n("تركنا هذي الخطوة: ما نغيّر شي ثاني في التلفزيون قبل ما تنجح تجربة الريموت."),
+        S.n("الشاشة الأصلية تبقى كما هي في هذا التلفزيون، وتلفزيونك تطبيق تفتحه من أيقونته."),
+        S.n("نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما اكتملت التجربة ترجع الشاشة الأصلية وحدها."),
+        S.n("رجّعنا الشاشة الأصلية للتلفزيون وتأكدنا منها."),
+        S.n("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً."),
+        S.n("ما عرفنا الشاشة الرئيسية الأصلية لهذا التلفزيون. افتح إعدادات التلفزيون، التطبيقات، ثم التطبيقات الافتراضية."),
+    };
+
     /** HomeFails' words, said in «اللغة» (S.tv above) */
     @SuppressWarnings("unused") private static final String[] HOME_FAILS_WORDS = {
         S.n("جرّب الإعداد بمساعد ذكي من الكمبيوتر"),
@@ -409,9 +454,9 @@ public class SetupActivity extends Activity {
     /** the five phases of the full run and which steps belong to each (the undo has one of its own); the screen shows phases, not the fourteen steps */
     private static final String[][] PHASES = {
         {"فحص", "precheck", "backup", "keep", "before"},
-        {"تجهيز", "grants", "safe", "community", "tweaks"},
-        {"تثبيت", "install-saver", "screensaver", "extras"},
-        {"تفعيل", "autostart", "home", "after"},
+        {"تجهيز", "grants"},
+        {"تثبيت", "install-saver", "screensaver", "autostart"},
+        {"تفعيل", "home", "safe", "community", "tweaks", "extras", "after"},
         {"تقرير", "report"},
     };
 

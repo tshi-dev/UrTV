@@ -13,6 +13,13 @@ import java.util.TreeSet;
 
 /** Runs SetupEngine against a fake TV (packages, settings, the HOME role) on a plain JVM. Prints one line per scenario for tests/setup_engine_test.py. */
 public class SetupEngineRun {
+    /** T3: the fake TVs' firmware counts as a tested one, whatever Android they say (tested-tvs.txt is empty: on any other TV nothing is turned off) */
+    static void testedTvs() {
+        List<String> all = new ArrayList<>();
+        for (int s = 21; s < 40; s++) all.add("sdk=" + s);
+        HomeKeep.tested = all.toArray(new String[0]);
+    }
+
     /** A fake Android TV: the commands the engine sends, with the answers the real ones give. */
     static final class FakeTv implements SetupEngine.Shell {
         final Set<String> installed = new LinkedHashSet<>(), off = new LinkedHashSet<>();
@@ -21,7 +28,9 @@ public class SetupEngineRun {
         String stockPkg = "com.google.android.apps.tv.launcherx";
         String webview = "Current WebView package (name, version): (com.google.android.webview, 120.0.6099.144)";
         String sdk = "34";
+        final Map<String, String> props = new HashMap<>();   // T3: other properties home-keep.txt asks for
         String device = "testdevice", buildId = "TEST.1234";   // R-560: home-keep.txt matches these
+        boolean stockNeverShows;   // 4.4: the TV's own home does not come up
         boolean silent, dashFailsMarker, wizardAnswersHome, wizardOwnsWifi, castInWizard, nokia, refuseSwitch, noRoleManager, emptyResolve;
         boolean roleRejected, homeRejected, ignoreRoleBack, appopRefused;
         String exactAlarm = "default";
@@ -93,6 +102,7 @@ public class SetupEngineRun {
             if (c.startsWith("echo '")) return c.substring(6, c.lastIndexOf('\'')) + "\n";
             if (c.equals("true") || c.equals("appops write-settings") || c.startsWith("pm trim-caches")) return "";
             if (c.startsWith("dumpsys activity settings")) return "";
+            if (c.startsWith("getprop ") && props.containsKey(c.substring(8))) return props.get(c.substring(8)) + "\n";
             if (c.startsWith("getprop ro.product.model")) return "Test TV\n";
             if (c.startsWith("getprop ro.product.manufacturer") || c.startsWith("getprop ro.product.brand")) return maker + "\n";
             if (c.startsWith("getprop ro.product.device")) return device + "\n";
@@ -199,6 +209,16 @@ public class SetupEngineRun {
             }
             if (c.equals("echo W_END")) return "W_END\n";
             if (c.equals("echo L_END")) return wifiSilent ? "" : "L_END\n";
+            if (c.startsWith("am start -a android.intent.action.MAIN -c android.intent.category.HOME -n '")) {   // 4.4: the TV's own home opened by its name (stockSeen)
+                String comp = c.substring(c.indexOf('\'') + 1, c.lastIndexOf('\''));
+                if (!stockNeverShows && installed.contains(comp.substring(0, comp.indexOf('/'))) && !off.contains(comp.substring(0, comp.indexOf('/')))) top = comp;
+                return "Starting: Intent { act=android.intent.action.MAIN }\n";
+            }
+            if (c.startsWith("am start -a android.intent.action.MAIN -c android.intent.category.HOME -p ")) {   // the same, when only the package is known (the home that held Home before)
+                String p = c.substring(c.lastIndexOf(' ') + 1);
+                if (!stockNeverShows && installed.contains(p) && !off.contains(p)) top = p + "/.Home";
+                return "";
+            }
             if (c.startsWith("am start -W")) {
                 if (!homeNotInFront) top = "sa.urtv.home/.MainActivity";
                 return "Starting: Intent { act=android.intent.action.MAIN }\nStatus: ok\nLaunchState: COLD\n";
@@ -220,8 +240,13 @@ public class SetupEngineRun {
 
     static class Mem implements SetupEngine.Store {
         final Map<String, String> files = new HashMap<>();
+        /** 4.4 (HomeTrust): a TV whose remote has proved itself, so the switch, its safety switch and its undo are tested as they were; any other state is given by name */
+        Mem() { this(HomeTrust.State.PASSED); }
+        Mem(HomeTrust.State s) { if (s != null) files.put(HomeTrust.FILE, HomeTrust.of(s).text()); }
         public String get(String name) { return files.get(name); }
         public void put(String name, String text) { files.put(name, text); }
+        /** what the engine wrote (without the state above, which was there) */
+        Set<String> names() { Set<String> n = new java.util.TreeSet<>(files.keySet()); n.remove(HomeTrust.FILE); return n; }
     }
 
     static final class Dead implements SetupEngine.Deadman {
@@ -272,6 +297,7 @@ public class SetupEngineRun {
     static void line(String s) { System.out.println(s); }
 
     public static void main(String[] a) throws Exception {
+        testedTvs();
         SetupEngine.KEEP_STOCK_ON = false;   // these scenarios are the OLD switch's rules (the safe order, the wizard asked about the Wi-Fi); 4.3.2's keep-the-stock-home switch has its own scenarios (stockhome_test.py)
         // A: a healthy TV, the whole run, then the undo puts everything back
         FakeTv t = tv(); Mem m = new Mem(); Dead d = new Dead(); List<String> said = new ArrayList<>();
@@ -318,7 +344,7 @@ public class SetupEngineRun {
         FakeTv tc = tv(); tc.silent = true; Mem mc = new Mem(); Dead dc = new Dead();
         SetupEngine ec = engine(tc, mc, dc, new ArrayList<>());
         line("C " + ec.precheck().status + " " + ec.debloat().status + " " + ec.screensaver().status + " " + ec.home().status + " " + ec.undo().status
-            + " changes=" + (tc.count("pm disable-user") + tc.count("settings put") + tc.count("cmd role add") + tc.count("pm enable")) + " files=" + mc.files.keySet()
+            + " changes=" + (tc.count("pm disable-user") + tc.count("settings put") + tc.count("cmd role add") + tc.count("pm enable")) + " files=" + mc.names()
             + " armed=" + dc.armed);
         // D: Home does not open ours: the stock home is put back, the safety switch is disarmed, the journal says restored
         FakeTv td = tv(); td.refuseSwitch = true; Mem md = new Mem(); Dead dd = new Dead();
@@ -464,7 +490,7 @@ public class SetupEngineRun {
         line("RetryNotice " + notice(attempts.home()));
         retry.refuseSwitch = false;
         line("SuccessNotice [" + notice(attempts.home()) + "]");
-        line("I " + new SetupEngine(ti, mi, s -> { }, new Dead(), ms2 -> { }, "x").journal("role_holder_before") + " " + rj.status + " changes=" + (tj.count("cmd role add") + tj.count("pm disable-user")) + " files=" + mj.files.keySet());
+        line("I " + new SetupEngine(ti, mi, s -> { }, new Dead(), ms2 -> { }, "x").journal("role_holder_before") + " " + rj.status + " changes=" + (tj.count("cmd role add") + tj.count("pm disable-user")) + " files=" + mj.names());
         line("S " + SetupEngine.backoffSeconds(0) + " " + SetupEngine.backoffSeconds(1) + " " + SetupEngine.backoffSeconds(3) + " " + SetupEngine.backoffSeconds(5) + " " + SetupEngine.backoffSeconds(50));
         // T: a quick TV is checked at once: putStockBack waits for nothing when Home is already the stock one
         final int[] sleeps = {0};
@@ -553,11 +579,33 @@ public class SetupEngineRun {
         FakeTv po = tv(); po.sdk = "26"; po.device = "other_eu"; po.buildId = "OTT1.180130.001";
         SetupEngine.Result por = engine(po, new Mem(), new Dead(), new ArrayList<>()).home();
         line("PO " + por.status + " home=" + po.home());
+        // T3: a CVTE board that starts its home before the first unlock, and a set whose own home is on the list: no switch; and the factory step refuses there too
+        FakeTv cv = tv(); cv.props.put("ro.CVT_EN_COMMON_HOME_INTENT", "1"); Dead cd = new Dead();
+        SetupEngine.Result cvr = engine(cv, new Mem(), cd, new ArrayList<>()).home();
+        FakeTv xg = tv(); xg.installed.add("com.xgimi.home"); SetupEngine.Result xgr = engine(xg, new Mem(), new Dead(), new ArrayList<>()).home();
+        FakeTv cf = factoryTv(); cf.props.put("ro.CVT_EN_COMMON_HOME_INTENT", "1");
+        SetupEngine.Result cfr = engine(cf, factoryMem(), new Dead(), new ArrayList<>()).factoryOff();
+        line("PC " + cvr.status + " armed=" + cd.armed + " " + xgr.status + " factory=" + cfr.status + " " + cfr.message.equals(HomeKeep.NO_FACTORY) + " off=" + cf.off.contains(cf.stockPkg)
+            + " changes=" + cv.log.stream().filter(x -> x.startsWith("cmd role add") || x.startsWith("cmd package set-home") || x.startsWith("pm disable")).count());
+        // T3 (correction 6): a TV whose firmware was not tested: the safe list and the factory step turn nothing off, and the start screen counts none
+        String[] was = HomeKeep.tested; HomeKeep.tested = SetupLists.TESTED_TVS;
+        FakeTv nt = tv(); Mem ntm = new Mem(); ntm.put("disabled-by-us.txt", "com.tcl.partnercustomizer\n"); nt.installed.add("com.tcl.partnercustomizer"); nt.off.add("com.tcl.partnercustomizer");
+        SetupEngine nte = engine(nt, ntm, new Dead(), new ArrayList<>()); SetupEngine.Result ntr = nte.debloat();
+        FakeTv nf = factoryTv(); SetupEngine.Result nfr = engine(nf, factoryMem(), new Dead(), new ArrayList<>()).factoryOff();
+        line("NT " + ntr.status + " " + ntr.message.equals(HomeKeep.NOT_TESTED) + " disables=" + nt.log.stream().filter(x -> x.startsWith("pm disable")).count() + " healed=" + !nt.off.contains("com.tcl.partnercustomizer")
+            + " count=" + nte.safeToTurnOff().size() + " factory=" + nfr.status + " " + nf.off.contains(nf.stockPkg));
+        HomeKeep.tested = was;
         SetupEngine.KEEP_STOCK_ON = keptStock;
         String[] hk = {"tcl_eu@26@OTT1", "bad", "@26@X", "x@26@"};
         line("PR " + HomeKeep.listed(hk, "tcl_eu", 26, "OTT1.180130.001") + " " + HomeKeep.listed(hk, "tcl_eu", 28, "OTT1.180130.001") + " " + HomeKeep.listed(hk, "tcl_eu", 26, "PPR1.1")
             + " " + HomeKeep.listed(hk, "tcl_eu2", 26, "OTT1.1") + " " + HomeKeep.listed(hk, "", 26, "X") + " " + HomeKeep.listed(hk, "x", 26, "") + " " + HomeKeep.listed(null, "tcl_eu", 26, "OTT1")
             + " " + HomeKeep.listed(SetupLists.HOME_KEEP, " tcl_eu ", 26, "OTT1.180130.001 "));
+        String[] kv = {"maker=huawei", "model=Redmi_Projector", "maker=vision+sdk=33", "app=com.xgimi.home", "nokey=1", "maker=", "board=titanite"};
+        String[] base = {"d", "28", "PPR1", "Any", "Brand", "Model X", "", ""}, hu = base.clone(), rp = base.clone(), vi = base.clone(), v3 = base.clone(), bo = base.clone();
+        hu[4] = "HUAWEI"; rp[5] = "Redmi Projector 4"; vi[3] = "Vision"; v3[3] = "Vision"; v3[1] = "33"; bo[6] = "titanite";
+        Set<String> xh = Collections.singleton("com.xgimi.home");
+        line("PV " + HomeKeep.listed(kv, base, null) + " " + HomeKeep.listed(kv, hu, null) + " " + HomeKeep.listed(kv, rp, null) + " " + HomeKeep.listed(kv, vi, null) + " " + HomeKeep.listed(kv, v3, null)
+            + " " + HomeKeep.listed(kv, base, xh) + " " + HomeKeep.listed(kv, bo, null) + " " + HomeKeep.listed(kv, new String[] {"", "", "", "", "", "", "", ""}, Collections.<String>emptySet()));
         line("S7 owns=" + se7.wizardOwnsWifi() + " refusal=" + (fo7.refusal == null ? "none" : "yes") + " wizardInPlan=" + fo7.packages.contains(WR) + " wizardOff=" + s7.off.contains(WR));
     }
 }

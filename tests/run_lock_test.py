@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-STUB_PY = '#!/usr/bin/env bash\n[ "$2" = optimize/tv.py ] || exit 0\nshift 2\ncase "$1" in\n  "getprop ro.serialno") echo 0123456789 ;;\n  "--id") echo 0123456789 ;;\n  "--is-placeholder") exit 1 ;;\nesac\nexit 0\n'
+STUB_PY = '#!/usr/bin/env bash\n[ "$2" = optimize/tv.py ] || exit 0\nshift 2\ncase "$1" in\n  "getprop ro.serialno") echo 0123456789 ;;\n  "--id") echo 0123456789 ;;\n  "--is-placeholder") exit 1 ;;\n  "echo BACK_LIST; "*) printf "BACK_LIST\\nBACK_OFF\\na.b/.Home\\nBACK_HOLDS\\nmResumedActivity: u0 a.b/.Home\\nBACK_END\\n" ;;\nesac\nexit 0\n'
 
 
 def tree(slow=False, fail=""):

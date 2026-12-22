@@ -646,6 +646,8 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { if (!isHome) openSetup(); } });
         // «إعداد تلفزيوني» (4.3.1): always there, even when UrTV is already the home, to run «جهّز كل شي» again (after a system update) or «تراجع»
         row("إعداد تلفزيوني", "شغّل الإعداد من جديد، أو رجّع اللي غيّره", R.drawable.ic_eye, new Runnable() { public void run() { openSetup(); } });
+        // 4.4 (R-594): the TV's own home back, with a mouse too; the page asks first (the home's RescueActivity, opened through its setup screen)
+        row("ريموتي ما يشتغل", "رجّع شاشة التلفزيون الأصلية", R.drawable.ic_settings, new Runnable() { public void run() { openDeadRemote(); } });
         // 4.4 «نسخة احتياطية»: every setting of both apps to a file on the TV or to the phone, and back (the home's BackupActivity)
         row("نسخة احتياطية", "احفظ إعداداتك في ملف أو في جوالك، ورجّعها", R.drawable.ic_settings, new Runnable() { public void run() { openBackup(); } });
         // «تخلّص من واجهة المصنع»: who the TV's home screen is (the launcher's FactoryActivity: the checks, two confirmations, the PIN); «رجّع واجهة المصنع» while it is on
@@ -1096,7 +1098,7 @@ public class SettingsActivity extends Activity {
                 if (pics[i] == null) {   // a part's heading: its name and its one line, muted, never focused
                     r.setPadding(dp(16), dp(i == 0 ? 2 : 14), dp(16), dp(4));
                     TextView h = new TextView(SettingsActivity.this);
-                    h.setText(conv(names[i] + "، " + about[i]));
+                    h.setText(conv(names[i]) + S.sep() + conv(about[i]));
                     h.setTextColor(look.sub);
                     h.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
                     h.setTypeface(font("Thmanyah-Medium"));
@@ -2069,15 +2071,14 @@ public class SettingsActivity extends Activity {
     /** a registry row in couch-tv's look: an on/off value is a toggle (its words after «مفعّل» under the name), a short value at the far end, a long one under the name; a row with no value a link */
     private LinearLayout couchRow(String label, String value, Runnable onClick, String key) {
         int state = OnOff.state(value), mark = 0;
-        String sub = null, val = null;
+        String val = null;
         // one line, one size (the owner, build 413): the value at the far end (a long one wraps there), a toggle's words before its ring
         if (value != null && state >= 0) { mark = state > 0 ? CouchStyle.Mark.RING_ON : CouchStyle.Mark.RING_OFF; val = CouchText.after(value, OnOff.wordEnd(value)); }
         else if (value != null && !value.isEmpty()) val = value;
         if (mark == 0 && !CouchText.short_(val) && onClick != null) mark = CouchStyle.Mark.CHEVRON;
         String where = SettingsHub.scopeWords(key);   // 4.4 the owner: where the row shows, after its value
-        if (!where.isEmpty()) val = val == null || val.isEmpty() ? where : val + "، " + where;
-        if (val != null && val.isEmpty()) val = null;
-        final LinearLayout card = couchCard(rowTitle != null ? rowTitle : tx(label), sub == null ? null : tx(sub), val == null ? null : tx(val), mark, null, key);
+        String shown = CouchText.rowValue(value, state >= 0, where, s -> String.valueOf(tx(s)), S.sep());
+        final LinearLayout card = couchCard(rowTitle != null ? rowTitle : tx(label), null, shown, mark, null, key);
         if (onClick != null) card.setOnClickListener(v -> { launchedRow = key; onClick.run(); });
         return card;
     }
@@ -3191,9 +3192,13 @@ public class SettingsActivity extends Activity {
     }
 
     /** «إعداد تلفزيوني» is the launcher's screen; the home switch is its step, so the run is the full setup (nothing here touches the TV's settings) */
-    private void openSetup() {
+    private void openSetup() { openSetup(false); }
+
+    private void openDeadRemote() { openSetup(true); }
+
+    private void openSetup(boolean deadRemote) {
         try {
-            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.setup.SetupActivity"));
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.setup.SetupActivity").putExtra("deadRemote", deadRemote));
         } catch (SecurityException | ActivityNotFoundException e) {
             toast("ثبّت الواجهة الرئيسية «تلفزيونك» أولاً");
         } catch (RuntimeException e) {
@@ -4888,9 +4893,9 @@ public class SettingsActivity extends Activity {
         // «تحديث تلفزي…»); now the name is whole and the value wraps beside it in what is left
         texts.addView(name, new LinearLayout.LayoutParams(-2, -2));
         String where = SettingsHub.scopeWords(FocusKey.key(label));   // 4.4 the owner: where the row shows (the home, the screensaver, both, the whole TV)
-        String full = value == null ? (where.isEmpty() ? null : where) : where.isEmpty() ? value : value + "، " + where;
+        String full = CouchText.rowValue(value, false, where, s -> noConv ? Words.of(s) : conv(s), S.sep());   // each part into the language, then joined
         final TextView val = new TextView(this);
-        final String shown = full == null ? "" : noConv ? Words.of(full) : conv(full);
+        final String shown = full == null ? "" : full;
         if (full != null) {
             val.setText(shown);
             val.setTextColor(look.sub);

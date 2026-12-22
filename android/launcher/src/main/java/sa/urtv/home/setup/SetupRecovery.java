@@ -11,37 +11,35 @@ import android.content.Context;
 final class SetupRecovery {
     private SetupRecovery() { }
 
-    static final int GIVE_UP_AFTER = 40;
-
-    static int wait(int n) { return SetupEngine.backoffSeconds(n); }
+    private static final HomeBook.Tries TRIES = new HomeBook.Tries();
 
     static final String GAVE_UP_NOTICE = "الشاشة الأصلية لم تُرجَّع، افتح إعداد تلفزيوني";
 
     /** True after the automatic attempts ran out: the person is told, at every start of the home and in the setup screen, until it is dealt with. */
-    static boolean gaveUp(Context c) {
-        try { return Integer.parseInt(String.valueOf(new FileStore(c).get("home-retries.txt")).trim()) >= GIVE_UP_AFTER; } catch (NumberFormatException e) { return false; }
-    }
+    static boolean gaveUp(Context c) { return HomeBook.Tries.written(new FileStore(c)) >= HomeBook.Tries.CAP; }
 
-    /** True when there is a switch to recover (the journal says «switching»). */
+    /** True when there is a switch to recover (the journal says «switching»), or 4.4 the rescue still owes the give-back (HomeTrust.owed). Never during a trial's own time. */
     static boolean pending(Context c) {
-        String j = new FileStore(c).get("home-switch.json");
-        return j != null && j.contains("\"state\": \"switching\"");
+        FileStore f = new FileStore(c);
+        HomeTrust t = HomeState.read(c);
+        if (t.state == HomeTrust.State.TRIAL) return false;
+        String j = f.get("home-switch.json");
+        return t.owed() || j != null && j.contains("\"state\": \"switching\"");
     }
 
     /** One attempt. Returns the engine's result, or null when there was nothing to do or the TV did not answer. */
     static SetupEngine.Result attempt(Context c, SetupEngine.Out out) {
         FileStore store = new FileStore(c);
         if (!pending(c)) { new SetupDeadman(c).disarm(); return null; }
-        int n = 0;
-        try { n = Integer.parseInt(String.valueOf(store.get("home-retries.txt")).trim()); } catch (NumberFormatException ignored) { }
-        if (n < GIVE_UP_AFTER) {
-            try { store.put("home-retries.txt", (n + 1) + "\n"); } catch (java.io.IOException ignored) { }
-            new SetupDeadman(c).arm(wait(n));    // the next try is set before this one starts
-        }
+        HomeSwitch.Seen was = new HomeSwitch.Seen(store.trust(), "");
+        int wait = TRIES.next(store, was.trust.get("id"));
+        if (wait >= 0) new SetupDeadman(c).arm(wait); else new SetupDeadman(c).disarm();    // the next try is set before this one starts
         try (SetupSession s = SetupSession.openAny(c, 0, null, out)) {
-            SetupEngine.Result r = s.engine.recoverIfCutOff();
+            SetupEngine.Result r = was.trust.mayTake() ? s.engine.recoverIfCutOff() : s.engine.rescueBack(was);
+            if (r != null && r.status == SetupEngine.Status.DONE) HomeState.paid(c);
             if (r != null && !pending(c)) {
-                try { store.put("home-retries.txt", ""); } catch (java.io.IOException ignored) { }
+                new SetupDeadman(c).disarm();   // only now: a give-back that is not written as paid is tried again
+                TRIES.over(store);
                 SetupRunner.get().changed();   // the done screen says what Home is now
                 SetupSession.keepKey(c);
             }

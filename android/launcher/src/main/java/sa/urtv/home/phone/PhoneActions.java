@@ -59,6 +59,7 @@ final class PhoneActions implements Actions {
             case "vol_down": audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI); sa.urtv.home.MuteKeep.ours(app, "phone_vol_down"); return Result.ok("done");
             case "mute": audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, AudioManager.FLAG_SHOW_UI); sa.urtv.home.MuteKeep.ours(app, "phone_mute_toggle"); return Result.ok("done");
             case "home":
+                if (sa.urtv.home.setup.TrialActivity.live()) return Result.fail("private_screen");   // 4.4: the trial waits for the remote's own Home
                 if (PhoneApps.keysEverywhere() && RemoteNav.DONE.equals(PhoneApps.pressKey("home"))) return Result.ok("done");   // the service's Home: right from any app
                 try {
                     app.startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -96,6 +97,7 @@ final class PhoneActions implements Actions {
         main.post(new Runnable() {
             @Override public void run() {
                 long t = SystemClock.uptimeMillis();
+                sa.urtv.home.FocusGuard.key(a.getWindow().peekDecorView(), new KeyEvent(KeyEvent.ACTION_DOWN, code));   // straight to the screen, past the window's own guard
                 a.dispatchKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0));
                 a.dispatchKeyEvent(new KeyEvent(t, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, code, 0));
             }

@@ -69,7 +69,7 @@ final class Dock {
 
     static void setTaught(Context c, List<TaughtKeys.Key> keys) {
         String names = TaughtKeys.namesLine(TaughtKeys.names(prefs(c).getString("taught_names", ""), keys));
-        prefs(c).edit().putString("taught_keys", TaughtKeys.line(keys)).putString("taught_names", names).commit();
+        prefs(c).edit().putString("taught_keys", TaughtKeys.line(keys)).putString("taught_names", names).apply();   // a click waits for it: kept in memory at once (what the add-on is told is read there), written on Android's own thread
         tellExtras(c);
     }
 
@@ -82,7 +82,7 @@ final class Dock {
     static void renameTaught(Context c, TaughtKeys.Key k, String name) {
         java.util.Map<String, String> m = TaughtKeys.names(prefs(c).getString("taught_names", ""), taught(c));
         if (TaughtKeys.cleanName(name).isEmpty()) m.remove(k.id()); else m.put(k.id(), TaughtKeys.cleanName(name));
-        prefs(c).edit().putString("taught_names", TaughtKeys.namesLine(m)).commit();
+        prefs(c).edit().putString("taught_names", TaughtKeys.namesLine(m)).apply();
     }
 
     /** what a taught button opens, in words */

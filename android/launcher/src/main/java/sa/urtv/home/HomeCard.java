@@ -78,7 +78,8 @@ final class HomeCard {
     interface Sizer { int[] box(int cards, boolean row); }
 
     /** What the home screen does with the «المهام» card (and the stocks card): it gained or lost the focus, OK was pressed on it. */
-    interface Live { void focus(View target, boolean has); void open(); default void markets() { } default void turned() { } }
+    /** changed(): the focus targets are other views now (or none): the home wires its ways to them again. turned(): «كنبة», another card has its turn. */
+    interface Live { void focus(View target, boolean has); void open(); default void markets() { } default void changed() { } default void turned() { } }
 
     private final Activity activity;
     private final ViewGroup parent;
@@ -284,7 +285,12 @@ final class HomeCard {
             @Override public void run() {
                 final String want = readUrl();
                 activity.runOnUiThread(new Runnable() {
-                    @Override public void run() { if (gen == refreshGen && resumed) applyUrl(want); appliedGen = gen; }
+                    @Override public void run() {
+                        final WebView before = web;
+                        if (gen == refreshGen && resumed) applyUrl(want);
+                        appliedGen = gen;
+                        if (web != before) live.changed();
+                    }
                 });
             }
         }, "homecard-url").start();

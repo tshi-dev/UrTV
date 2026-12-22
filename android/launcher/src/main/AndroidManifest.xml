@@ -273,6 +273,24 @@
             </intent-filter>
         </activity>
 
+        <!-- 4.4: the remote's trial, a page of the setup (TrialActivity) -->
+        <activity
+            android:name=".setup.TrialActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- 4.4: the empty page behind a press of Home that our home may not answer by itself (HomeDoor) -->
+        <activity
+            android:name=".setup.DoorActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- a setup run holds the process while it goes (it outlives the setup screen); not exported, it stops itself at the end -->
         <service android:name=".setup.SetupService" android:exported="false" android:foregroundServiceType="specialUse">
             <property
@@ -280,7 +298,33 @@
                 android:value="The TV sets itself up over its own local adb (settings, the home switch); the run outlives the setup screen and stops itself at the end." />
         </service>
         <!-- the in-app safety switch of the home switch: puts the stock home back after 5 minutes unless it was confirmed (ours only) -->
-        <receiver android:name=".setup.SetupRevertReceiver" android:exported="false" />
+        <receiver android:name=".setup.SetupRevertReceiver" android:exported="false" android:process=":rescue" />
+        <!-- 4.4, the remote's safety: whether our home may be the TV's home (HomeTrust) has one writer, in a process of its own, so a home that hangs holds neither it nor the
+             rescue; the add-on asks it before its key filter, watch or catch are on -->
+        <provider
+            android:name=".setup.HomeStateProvider"
+            android:authorities="sa.urtv.home.trust"
+            android:exported="true"
+            android:permission="sa.urtv.permission.EXTRAS"
+            android:process=":rescue" />
+        <receiver
+            android:name=".setup.RescueBootReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:process=":rescue">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+        <activity
+            android:name=".setup.RescueActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:process=":rescue"
+            android:screenOrientation="landscape" />
         <!-- the TV started again in the middle of a home switch: the safety switch comes back and the stock home is put back (only the system sends this) -->
         <receiver
             android:name=".setup.SetupBootReceiver"

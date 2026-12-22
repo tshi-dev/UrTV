@@ -45,6 +45,9 @@ public class ExtrasCallProvider extends ContentProvider {
             case ExtrasWords.GO_HOME:
                 out.putBoolean(ExtrasWords.RESULT, ExtrasA11yService.goHome());
                 break;
+            case ExtrasWords.TRUST:   // 4.4: whether our home may be the TV's home changed (HomeTrust): off now, then asked again
+                ExtrasA11yService.trustChanged();
+                break;
             case ExtrasWords.WATCH:
                 if ("on".equals(arg) || "off".equals(arg)) ExtrasA11yService.setWatch(getContext(), "on".equals(arg));
                 if (ExtrasWords.WANTED.equals(arg) || ExtrasWords.UNWANTED.equals(arg)) ExtrasA11yService.setWanted(getContext(), ExtrasWords.WANTED.equals(arg));   // 4.4

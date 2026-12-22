@@ -53,6 +53,14 @@ for(const f of ['dist/tv.html', 'dist/tv-en.html', 'dist/urtv.html']){
   });
 }
 
+// 4.4 (Android 8.0): the football script the page loads beside itself: two object spreads in it (Chrome 60) and WebView 58 never ran it
+for(const f of ['dist/sports.js', 'dist/sports-en.js']){
+  const src = readFileSync(path.join(ROOT, f), 'utf8');
+  let err = '';
+  try{ acorn.parse(src, { ecmaVersion: 2017, sourceType: 'script' }); }catch(e){ err = where(src, e); }
+  check(`${f} parses as ES2017`, !err, err);
+}
+
 // the parser itself refuses what WebView 66 cannot run (so a PASS above means something)
 for(const [what, code] of [['?.', 'a?.b'], ['??', 'a ?? b'], ['object spread', 'x = {...a}'], ['lookbehind', '/(?<!a)b/'],
                            ['class field', 'class A { x = 1 }']]){

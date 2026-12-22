@@ -92,7 +92,7 @@ public class Run { public static void main(String[] a) {
   System.out.println(CouchText.after("مفعّل (أفق الليل من المغرب إلى الفجر)", 5) + "|" + CouchText.after("متوقف · تتبع مظهر الرئيسية", 5) + "|" + CouchText.after("متوقف", 5)
     + "|" + CouchText.short_("٢٠ ثانية") + "|" + CouchText.short_("ينزّل أحدث صفحة للشاشة فقط، لتحديث التطبيقين") + "|" + CouchText.short_(null));
 } }''', encoding="utf-8")
-        c = subprocess.run(["javac", "-encoding", "UTF-8", "-d", d, str(APP / "CouchText.java"), str(Path(d) / "Run.java")], capture_output=True)
+        c = subprocess.run(["javac", "-encoding", "UTF-8", "-d", d, str(APP / "CouchText.java"), str(APP / "OnOff.java"), str(Path(d) / "Run.java")], capture_output=True)
         check("CouchText compiles as plain Java", c.returncode == 0, c.stderr.decode()[-500:])
         r = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", d, "sa.urtv.screensaver.Run"], capture_output=True)
         out = r.stdout.decode("utf-8").strip()

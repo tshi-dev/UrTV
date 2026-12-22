@@ -23,12 +23,13 @@ man = (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encodin
 tsv = (ROOT / "i18n/en/home.tsv").read_text(encoding="utf-8")
 
 oncreate = app.split("public void onCreate() {")[1]
-check("the process's start is counted first in HomeApp (before anything that could crash)",
-      oncreate.split("\n")[2].strip().startswith("CrashLoopStore.hook(this);"))
+check("the process's start is counted first in HomeApp (before anything that could crash); the rescue's own process (4.4) is not the home and counts nothing",
+      oncreate.split("\n")[2].strip().startswith("if (rescue()) return;") and oncreate.split("\n")[3].strip().startswith("CrashLoopStore.hook(this);"))
 check("a crash is written at once (synced) before the old handler takes the process down",
       ".crashed(System.currentTimeMillis()); state = s; }" in store and "synchronized (FILE_LOCK) { write(app, s); }   // the process is dying" in store and "o.getFD().sync();" in store
       and store.index("crashed(") < store.index("prev.uncaughtException(t, e)"))
 mc = main.split("protected void onCreate(Bundle b) {\n        super.onCreate(b);")[1]
+mc = mc[mc.index("if (CrashLoopStore.safe(this)) {"):] if mc.lstrip().startswith("if (sa.urtv.home.setup.HomeDoor.handled(this, getIntent())) {") else mc   # 4.4: a home that may not be the TV's home passes the press on before it even looks at its own crashes
 check("MainActivity asks first: in safe mode it opens SafeActivity and finishes, building nothing",
       mc.lstrip().startswith("if (CrashLoopStore.safe(this)) {") and "openSafePage();" in mc.split("}")[0] and "private void openSafePage() {\n        launch(new Intent(this, SafeActivity.class));" in main and "finish();\n            return;" in mc.split("if (DebugFlags")[0])
 check("…and its onDestroy then undoes nothing it did not do", "if (safeRedirect) { super.onDestroy(); return; }" in main)

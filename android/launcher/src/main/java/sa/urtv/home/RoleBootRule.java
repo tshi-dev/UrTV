@@ -28,6 +28,52 @@ public final class RoleBootRule {
         return told ? NONE : NOTICE;
     }
 
+    /** a look at the start of the TV: nobody has been in its settings yet */
+    public static final long START_MS = 3 * 60_000L;
+
+    /** who took Home from ours: nobody real holds it (the chooser, the setup wizard, a settings stand-in), the person, the TV, or it is not known */
+    public static final int NOBODY = 0, PERSON = 1, TV = 2, DOUBT = 3;
+
+    /**
+     * 4.4 (R-592): a home the person chose always wins, however short the TV is on, so Home is taken back only with a proof that the TV took it. The proof is that the person had no way
+     * to: our home was the TV's home and in front, and was never left for another screen until this look (in the same start of the TV); or the TV went off like that and this is the
+     * first look of its next start. An app somebody installed is the person's. All else is DOUBT: it is left as it is, and our app says one line.
+     * @param proven a look of this process found ours as Home and in front, and our home was not left since   @param last what the last look of the start before wrote down ({@link #seen};
+     * "" once our home was left)   @param boot this start's number   @param upMs how long the TV is on
+     */
+    public static int took(String holder, String cls, String self, boolean systemApp, boolean proven, String last, long boot, long upMs) {
+        if (holder == null || holder.isEmpty() || holder.equals(self) || !StockHome.real(holder, cls)) return NOBODY;
+        if (!systemApp) return PERSON;
+        if (proven) return TV;
+        if (boot < 0) return DOUBT;
+        if (seen(boot - 1, true).equals(last) && upMs <= START_MS) return TV;
+        return DOUBT;
+    }
+
+    /**
+     * Rule D of HomeBook: the proof that nobody could have been in the TV's settings: a look found ours as Home while our home was in front, and it was not left since. It ends in the
+     * moment our home is left, by that event itself (one number, on the UI thread), however late the looks and the disk are.
+     */
+    public static final class Proof {
+        private volatile boolean front;
+        private volatile int stay, proven = -1;
+
+        public void shown() { front = true; }
+        public void left() { front = false; stay++; }
+        /** a look begins: this stay in front, or -1 */
+        public int look() { return front ? stay : -1; }
+        /** what look {@code in} found: ours is Home (or the TV was proved to have taken it: adb may answer only later) */
+        public void found(int in) { if (in >= 0) proven = in; }
+        public int stay() { return stay; }
+        public boolean holds() { return proven == stay; }
+        public boolean holds(int in) { return in == stay; }
+        /** our home was not left since this process started: what the disk says of the start before still counts */
+        public boolean neverLeft() { return stay == 0; }
+    }
+
+    /** the line of a look that found ours as Home: in front (nobody can be in the TV's settings), or not */
+    public static String seen(long boot, boolean front) { return boot + (front ? " front" : " left"); }
+
     /** the log's word for the holder: ours, the setup wizard, a settings stand-in, a known stock home by its package, another app, none (never an app the person installed by name) */
     public static String holderWord(String pkg, String cls, String self) {
         if (pkg == null || pkg.isEmpty()) return "none";

@@ -251,3 +251,11 @@ the add-on's signature-guarded provider. Every library file is pinned by SHA-256
 - **BouncyCastle** 1.81 (bcprov, bcpkix; https://www.bouncycastle.org/), Copyright The Legion of the Bouncy Castle Inc.: the Bouncy Castle licence (MIT style). It makes the add-on's
   self-signed certificate.
 - The licence texts in `docs/licenses/` are the ones libadb-android and spake2-android ship.
+
+## Ideas from other Android TV launchers (4.4, the remote's safety)
+
+No file of these was copied; the checks were written again for UrTV after reading them. All three are under the MIT License.
+
+- Free My TV (https://github.com/simbasjungles/free-my-tv): the CVTE boot flag, the TVs that keep their own home, keeping whoever handles the inputs;
+- Afnon (https://github.com/egyjs/afnon-android-tv-launcher): a firmware that runs the remote's buttons itself (`HOTKEYSERVICE`);
+- Aerial TV: notes on key filters, mice and TVs that do not wake.

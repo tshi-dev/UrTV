@@ -16,7 +16,8 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "android/launcher/src/main/java/sa/urtv/home/CardBox.java"), str(ROOT / "android/launcher/src/main/java/sa/urtv/home/FavBar.java"), str(ROOT / "android/launcher/src/main/java/sa/urtv/home/HomeGrid.java"),
                     str(ROOT / "tests/CardBoxRun.java")], check=True)
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.CardBoxRun"], check=True, capture_output=True, text=True).stdout
-rows = [l.split() for l in out.splitlines() if not l.startswith('strip ')]
+rows = [l.split() for l in out.splitlines() if not l.startswith(('strip ', 'one '))]
+ones = [list(map(float, l.split()[1:])) for l in out.splitlines() if l.startswith('one ')]
 strips = [l.split() for l in out.splitlines() if l.startswith('strip ')]
 failed = 0
 
@@ -51,7 +52,15 @@ for _, title_top, plain_h, clock_h, plain_over, clock_over, top in strips:
     check(f"4.4 the strip (title at {title_top}): with the big glass clock it never covers its digits (the owner: the stocks card over «2:08»), "
           f"it starts under them ({top} >= 542 + 12 dp) and is shorter ({clock_h} of {plain_h} px); without it, as it was",
           clock_over == "false" and int(top) >= 542 + 18 and int(clock_h) <= int(plain_h), (title_top, plain_h, clock_h, plain_over, clock_over, top))
+for d, clock, left, w, h in ones:
+    clock, h = clock * d, round(h / d)
+    if clock >= left + 461 * d:
+        check(f"one card, the clock block at {round(clock)} px, density {d}: 461 x 250 dp, as it always was", round(w / d) == 461 and h == 250, (w, h))
+    else:
+        check(f"4.4 one card, a wide clock block at {round(clock)} px, density {d}: it ends before it (never under 300 dp)", h == 250 and (left + w + 16 * d <= clock + 1 or round(w / d) == 300), (left + w, clock))
 src = (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8")
 check("the home passes the big clock's bottom to the strip, and fits the cards again when the big clock comes or goes",
       "bigClockOn ? ScenePlan.fixedBox(dm.widthPixels, dm.heightPixels, false, Dir.rtl())[3] : -1" in src and "handler.post(homeCard::fit)" in src)
+check("4.4 the English date with a large font: its two dates one under the other; else one line as it was",
+      "dateLines = S.en() && getResources().getConfiguration().fontScale > 1.05f;" in src and "if (dateLines) date.setMaxLines(2); else date.setSingleLine(true);" in src and 'dateLines ? "\\n" : "  –  "' in src)
 sys.exit(1 if failed else 0)

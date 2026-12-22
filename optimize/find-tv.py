@@ -80,9 +80,18 @@ def no_route(host, port=80):
         return e.errno in (errno.ENETUNREACH, errno.EHOSTUNREACH) or getattr(e, "winerror", None) in (10051, 10065)
 
 
+def in_container():
+    return any(os.path.exists(p) for p in ("/.dockerenv", "/run/.containerenv"))
+
+
 def check():
     ip = local_ip()
     print(f"this terminal's address: {ip or 'none'}")
+    if ip and in_container() and ipaddress.ip_address(ip) in HOME[2]:   # Docker's own range: its «router» answers, but the TV is not there
+        verdict(False, f"{ip} is the container's own network, not the home's")
+        print("   If this container runs on a computer at home it may still get through: read the TV's address on the TV")
+        print("   (Settings → Network), then run: optimize/find-tv.sh use <IP>")
+        return 1
     if not home(ip):
         return verdict(False, f"{ip or 'no address'} is not a home network address (192.168.x, 10.x, 172.16-31.x)")
     net = ip.rsplit(".", 1)[0]
@@ -107,7 +116,7 @@ def verdict(ok, why):
         print(f"OK: this terminal can reach the home network ({why}). Next: optimize/find-tv.sh")
         return 0
     print(f"!! This terminal cannot reach the home network: {why}.")
-    print("   It runs somewhere else (a cloud session, a sandbox, a virtual machine): it can never reach the TV.")
+    print("   It runs somewhere else (a cloud session, a sandbox, a virtual machine): a scan from here cannot find the TV.")
     print("   Use an agent that runs commands directly on a computer on the TV's Wi-Fi, for example Claude Code")
     print("   installed on that computer (Windows: in Git Bash or PowerShell; Mac: in Terminal).")
     return 1

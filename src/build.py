@@ -362,23 +362,6 @@ function enDate(d, o){
     ("const arDigits = s => String(s).replace(/[0-9]/g, d => AR[+d]);", "const arDigits = s => ar(s);", 1),
     # #digits=hindi still gives Arabic-Indic digits (the table makes ٠…٩ of the code 0…9: here they are not literals it sees)
     ("const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];", "const AR = [" + ",".join(f"'\\u{0x660 + k:04x}'" for k in range(10)) + "];", 1),
-    # «Monday, 22 Jumada al-Awwal 1448 AH»: the month transliterated, as the Gregorian line under it
-    ("""    const hf = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-' + NU,{
-      timeZone: CONFIG.timezone, weekday:'long', day:'numeric', month:'long', year:'numeric'
-    });
-    let h;
-    if(!CONFIG.hijri) h = hf.format(now);
-    else{   // the day, month and year move; the weekday is today's
-      const wd = hf.formatToParts(now).find(x => x.type === 'weekday');
-      h = hf.formatToParts(hijriAt(now)).map(x => x.type === 'weekday' && wd ? wd.value : x.value).join('');
-    }
-    h = h.replace(/\\s*هـ\\s*$/,'').replace(/،\\s*$/,'');
-    setText(document.getElementById('hijri'), h + ' هـ');""",
-     """    const hp = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{timeZone: CONFIG.timezone, day:'numeric', month:'numeric', year:'numeric'})
-      .formatToParts(hijriAt(now)).reduce((a, x) => (a[x.type] = x.value, a), {});
-    const wd = EN_DAYS[enDay(now, CONFIG.timezone).wd];
-    const hm = HIJRI_EN[parseInt(hp.month, 10) - 1];
-    if(hm) setText(document.getElementById('hijri'), wd + ', ' + ar(parseInt(hp.day, 10)) + ' ' + hm + ' ' + ar(parseInt(hp.year, 10)) + ' AH');""", 1),
     # «التاريخ بالأرقام» (#datenum=1): the weekday's comma and the Hijri mark in English
     ("const wd = new Intl.DateTimeFormat(GREG, {timeZone: CONFIG.timezone, weekday:'long'}).format(now) + '، ';\n    setText(document.getElementById('hijri'), wd + n('islamic-umalqura', hijriAt(now)) + ' هـ');",
      "const wd = EN_DAYS[enDay(now, CONFIG.timezone).wd] + ', ';\n    setText(document.getElementById('hijri'), wd + n('islamic-umalqura', hijriAt(now)) + ' AH');", 1),

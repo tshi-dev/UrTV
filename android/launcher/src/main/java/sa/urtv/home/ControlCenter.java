@@ -104,6 +104,7 @@ final class ControlCenter {
     private boolean customising;
     /** 4.3.1 «شكل لوحة التحكم» (ControlShape): «طولي» (the default) or «عريض»; set in «تخصيص», read when the panel opens */
     static final String LAYOUT_WIDE = ControlShape.WIDE, LAYOUT_TALL = ControlShape.TALL;
+    private float grow = 1f;   // the tall panel's width with a large font (ControlShape.grow)
     private boolean wideNow = true;
     static boolean isWide(String saved) { return ControlShape.isWide(saved); }
 
@@ -276,11 +277,12 @@ final class ControlCenter {
         final int margin = Math.round(W * SAFE), top = Math.round(H * SAFE);
         wideNow = isWide(prefs().getString("layout", LAYOUT_TALL));
         final int[] sz = ControlShape.size(W, H, wideNow);
-        final int panelW = sz[0], panelH = sz[1];
+        grow = ControlShape.grow(act.getResources().getConfiguration().fontScale, wideNow);
+        final int panelW = Math.round(sz[0] * grow), panelH = sz[1];
         final boolean rtl = Dir.rtl();
 
         // the popup is the whole screen, clear: the panel slides across it from its own edge, a press outside closes it
-        FrameLayout root = new FrameLayout(act);
+        FrameLayout root = FocusGuard.frame(act);
         root.setLayoutDirection(Dir.layout());   // the home is built in code: the popup's own window has no direction either
         root.setOnClickListener(v -> dismiss());
         LinearLayout panel = new LinearLayout(act);
@@ -774,7 +776,7 @@ final class ControlCenter {
             nlp.setMarginStart(dp(12));
             addView(name, nlp);
             value = text(item.value, 13, SUB, "sans-serif");
-            value.setMaxWidth(Math.round(act.getResources().getDisplayMetrics().widthPixels * PANEL_W * 0.30f));   // the line under a title never takes the title's room
+            value.setMaxWidth(Math.round(act.getResources().getDisplayMetrics().widthPixels * PANEL_W * 0.30f * grow));   // the line under a title never takes the title's room
             value.setGravity(Dir.end() | Gravity.CENTER_VERTICAL);
             item.valueView = value;
             LayoutParams vlp = new LayoutParams(-2, -2);

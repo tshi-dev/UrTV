@@ -194,7 +194,7 @@ public class PlayerActivity extends Activity {
     }
 
     private void showSleep() {
-        final Dialog dialog = new Dialog(this);
+        final Dialog dialog = sa.urtv.home.FocusGuard.dialog(new Dialog(this));
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(R.layout.dialog_sleep);
         Ui.say(dialog.findViewById(android.R.id.content));   // «اللغة»: the dialog's words

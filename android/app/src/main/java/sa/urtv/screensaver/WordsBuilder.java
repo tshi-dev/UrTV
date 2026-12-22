@@ -23,6 +23,9 @@ class WordsBuilder extends AlertDialog.Builder {
     private CharSequence w(CharSequence t) { return own || t == null ? t : Words.of(t.toString()); }
     private CharSequence[] w(CharSequence[] t) { return own ? t : Words.of(t); }
 
+    /** every dialog of this app is made here (Builder.show() too): Android 8.0's guard */
+    @Override public AlertDialog create() { return FocusGuard.dialog(super.create()); }
+
     @Override public AlertDialog.Builder setTitle(CharSequence t) { return super.setTitle(w(t)); }
     @Override public AlertDialog.Builder setMessage(CharSequence t) { return super.setMessage(w(t)); }
     @Override public AlertDialog.Builder setPositiveButton(CharSequence t, DialogInterface.OnClickListener l) { return super.setPositiveButton(w(t), l); }

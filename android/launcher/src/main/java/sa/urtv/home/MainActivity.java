@@ -32,6 +32,7 @@ import android.util.LruCache;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
@@ -128,6 +129,7 @@ public class MainActivity extends Activity {
     private final Runnable rotateWallpaper = this::nextWallpaper;
     static final long WALLPAPER_INTERVAL_MS = 10 * 60 * 1000;
     private LinearLayout prayerCard;   // «UrTV النظيف»: today's five in one strip, built on first use
+    private boolean dateLines;   // the two dates on two lines (English with a large font)
     private TextView greeting, weatherLine, clock, ampm, date, zoneLine, title, appsLabel, prayerLine;   // prayerLine: «UrTV النظيف»'s next-prayer line under the date
     private String langBuilt;   // S.lang() when this screen was built
     // «المظهر» (Look): the parts a light look recolours; built in the dark look's colours, so dark is exactly as it was
@@ -254,8 +256,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (sa.urtv.home.setup.HomeDoor.handled(this, getIntent())) {   // 4.4: our home may not be this TV's home now (HomeTrust): the TV's own was opened, nothing is drawn here
+            safeRedirect = true;
+            finish();
+            return;
+        }
         if (CrashLoopStore.safe(this)) {   // 4.3.5 (R7): the home died twice right after starting: the safe page, never a black screen
             safeRedirect = true;
+            sa.urtv.home.setup.HomeDoor.crashed(this);   // 4.4: during the home trial that is a failed trial
             openSafePage();
             finish();
             return;
@@ -465,6 +473,11 @@ public class MainActivity extends Activity {
         super.onStop();
     }
 
+    @Override public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        sa.urtv.home.setup.TrialActivity.homeInFront(this, has);   // 4.4: Home brought our home during the remote's trial
+    }
+
     @Override
     protected void onRestart() {
         super.onRestart();
@@ -479,6 +492,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        sa.urtv.home.setup.HomeDoor.resumed(this, () -> resumed);   // 4.4: the rescue came while our home was up
         if (sceneHome != null) sceneHome.start();
         if (resumeAt == 0) resumeAt = SystemClock.elapsedRealtime();
         firstFrameWallpaper();   // (a return that did not restart: the photo may have been let go by onTrimMemory)
@@ -547,6 +561,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         resumed = false;
+        sa.urtv.home.setup.SetupHook.homeLeft(this);   // 4.4: here, not in onStop: a TV's settings may open beside our home, over a part of it
         if (overlayOnScreen) {   // it was on the screen: after a few seconds it counts as seen (once); sooner, it comes again at the next visit
             if (android.os.SystemClock.elapsedRealtime() - overlayShownAt >= 4000) { overlayDue = false; markOverlayOffered(); }
             overlayOnScreen = false;
@@ -949,6 +964,7 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        if (sa.urtv.home.setup.HomeDoor.handled(this, intent)) return;   // 4.4: passed on to the TV's own home
         logHomeCaller(intent);   // 4.4 (R-412): who started HOME (fixed words; a TCL A11's settings sent the person here)
         Parental.SESSION.clear();
         if (edit != null) leaveEdit();   // Home while editing: the order so far is kept
@@ -1098,6 +1114,7 @@ public class MainActivity extends Activity {
                 if (!cleanShown) launch(new Intent(MainActivity.this, MarketsActivity.class));   // «UrTV النظيف»: no way into the markets page
             }
             @Override public void turned() { wireFocus(); }   // «كنبة»: another card has its turn: the arrows lead to the cards that show
+            @Override public void changed() { if (!isDestroyed()) wireFocus(); }   // the cards come after onResume's own wiring (their address is read on a thread): the new ones had no ▲ of theirs
         });
         homeCard.football(new FootballFocus.Host() {   // «المظهر ← الواجهة ← كرة القدم» (docs/PROPOSALS-NOV2.md §1)
             @Override public int headerBottom() {
@@ -1315,7 +1332,9 @@ public class MainActivity extends Activity {
         left.addView(clockRow, llp(-2, -2, 0, dp(-2), 0, 0));
 
         date = text(14, "regular", 0xFFC6BBA4);
-        date.setSingleLine(true);
+        // 4.4: with a large font the English date is wider than the room beside the cards: two lines then, the two dates one under the other
+        dateLines = S.en() && getResources().getConfiguration().fontScale > 1.05f;
+        if (dateLines) date.setMaxLines(2); else date.setSingleLine(true);
         left.addView(date, sideLlp(-2, -2, dp(4), dp(-6), 0, 0));   // the display font leaves a deep gap under its digits
         // «بتوقيت دبي» (with «· حساب الخليج» when the calculation is not Umm al-Qura), when the city's clock is not the TV's or the
         // calculation is not Umm al-Qura: ClockZone.showLine
@@ -1806,7 +1825,7 @@ public class MainActivity extends Activity {
         p.setOnFocusChangeListener((v, has) -> {
             if (has) {
                 lastFocusedId = v.getId(); lastPillId = v.getId(); glideTo(0); fadeGlow(1f);
-                if (homeCard != null) for (View card : homeCard.targets()) card.setNextFocusUpId(v.getId());   // up from the «المهام» (or stocks) card goes back to the pill it came from
+                if (homeCard != null && pillBar != null && pillBar.stays(v)) for (View card : homeCard.targets()) card.setNextFocusUpId(v.getId());   // up from the «المهام» (or stocks) card goes back to the pill it came from
             }
         });
         return p;
@@ -2473,12 +2492,13 @@ public class MainActivity extends Activity {
     /**
      * 4.4 beta 4 (the emulator's «reach» rounds 8-10: ▲ from the apps row or a card went to the first button of the top row, four buttons away from
      * «مركز التحكم» in «كنبة»): the button ▲ lands on from below is «مركز التحكم» while it is on the top row (our settings are its first row),
-     * else the first button there that is shown
+     * else a button that stays when the row is closed, else no button at all (the row itself has no id, so Android looks by place): never a button
+     * that closes, whose own ▲ is itself (Android 8.0 went round for ever there, FocusLoop)
      */
     private View upPill() {
         if (onTopRow(centerPill)) return centerPill;   // in the row and not hidden (isShown is false before the window is there: the first wiring)
-        for (View p : pills) if (onTopRow(p)) return p;
-        return pills.get(0);
+        for (View p : pills) if (onTopRow(p) && pillBar.stays(p)) return p;
+        return pillRow;
     }
 
     private boolean onTopRow(View p) {
@@ -2525,7 +2545,7 @@ public class MainActivity extends Activity {
         int topId = card != null ? card.getId() : upPill().getId();
         if (fMt != null && fPr != null && fWx != null) topId = fMt.getId();   // the football home: ▲ from the tray is the games
         if (nowCard != null) {   // the «يُتلى الآن» card: down to the cards or the dock, left and up to the pills (right: the end of the row)
-            nowCard.setNextFocusLeftId(pills.get(0).getId());
+            nowCard.setNextFocusLeftId(pills.isEmpty() ? View.NO_ID : pills.get(0).getId());   // every button can be hidden: the home crashed here, with or without the card on screen
             nowCard.setNextFocusUpId(upPill().getId());
             nowCard.setNextFocusRightId(nowCard.getId());
             nowCard.setNextFocusDownId(card != null ? card.getId() : dockId != View.NO_ID ? dockId : nowCard.getId());
@@ -3262,6 +3282,7 @@ public class MainActivity extends Activity {
             if (nudgeIsResume) { guarded(ParentalPolicy.PILL_LISTEN, null, "تلاوة وأذان", () -> { sa.urtv.home.tilawah.MusicService.resumeCutOff(this); updateHomeNudge(false); }); return; }   // goes on only when the person pressed it
             if (nudgeIsUpdate) { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(this, UpdateActivity.class), "تحديث تلفزيوني"); return; }   // 4.3.1: the builds differ
             if (nudgeIsCity) { openCity(); return; }   // 4.3.1: the same bar asks for the city while it is due
+            if (nudgeIsRemote) { sa.urtv.home.setup.RescueActivity.open(this); return; }   // 4.4 (R-594): its page asks first
             if (nudgeIsStock) {   // 4.4: the TV's own «Home app» choice (no adb needed); where the TV has none, «إعداد تلفزيوني» and its «تراجع»
                 sa.urtv.home.setup.SetupHook.stockTaken(this);   // review A2-F1: HOME_WANTED goes too
                 Intent hs = new Intent(android.provider.Settings.ACTION_HOME_SETTINGS);
@@ -3353,6 +3374,7 @@ public class MainActivity extends Activity {
         android.content.SharedPreferences sp = getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
         if (nudgeIsResume) { sa.urtv.home.tilawah.MusicService.forgetCutOff(this); updateHomeNudge(false); return; }   // «لاحقاً»: the offer is dropped
         if (nudgeIsOverlay) { overlayAfterOffer(); return; }   // 4.4: «لاحقاً» counts as shown: the offer is made once
+        if (nudgeIsRemote) { sp.edit().putBoolean("remote_no", true).apply(); remoteAsk = false; updateHomeNudge(false); return; }
         if (nudgeIsStock) { sa.urtv.home.setup.SetupHook.clearStockBackOffer(this); updateHomeNudge(false); return; }   // 4.4: «لاحقاً»: not asked again until two more bad boots
         if (nudgeIsUpdate) { updateCardOnScreen = -1; updateHomeNudge(false); return; }   // 4.4: the card was shown once; «لاحقاً» hides it (it comes back for a newer build or after 3 days)
         String k = nudgeIsCity ? "city_" : nudgeIsExtras ? "extras_" : "";   // the city question and the add-on's fix wait on their own counts
@@ -3419,6 +3441,30 @@ public class MainActivity extends Activity {
     private boolean nudgeIsResume;    // the bar offers «كمّل الإذاعة» / «كمّل التلاوة»: the sound was cut off with the home's process (ResumeOffer)
     private boolean nudgeIsCity;      // the bar is asking for the city (CityAskRule), not for «إعداد تلفزيوني»
     private boolean nudgeIsUpdate;    // 4.4: the bar is the card «في تحديث لـ …» (UpdateNotice.card); OK opens «تحديث تلفزيوني»
+    private boolean nudgeIsRemote;    // 4.4 (R-594): the bar offers the TV's own home to a person who has only a mouse
+    private static boolean remoteKeyed;    // a key came to our home in this process
+    private static long mouseAt;           // the first mouse move on it (elapsedRealtime)
+    private static boolean remoteAsk;
+
+    /** 4.4 (R-594): a mouse is used on our home. Looked at once more later: still no key, and ours is the TV's home = the bar asks */
+    private void mouseUsed(MotionEvent e) {
+        if (remoteKeyed || mouseAt != 0 || !e.isFromSource(android.view.InputDevice.SOURCE_MOUSE)) return;
+        mouseAt = Math.max(1, SystemClock.elapsedRealtime());
+        handler.postDelayed(() -> {
+            if (remoteKeyed) return;
+            if (!resumed) { mouseAt = 0; return; }   // they left: the next move starts again
+            final Context app = getApplicationContext();
+            new Thread(() -> {
+                boolean ask = HomeNudgeRule.remoteDead(mouseAt, remoteKeyed, app.getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE).getBoolean("remote_no", false), SystemClock.elapsedRealtime()) && sa.urtv.home.setup.HomeState.mayTake(app);
+                if (ask) runOnUiThread(() -> { remoteAsk = true; if (resumed && !isDestroyed()) updateHomeNudge(false); });
+            }, "remote-ask").start();
+        }, HomeNudgeRule.MOUSE_ONLY_MS + 500);
+    }
+
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent e) { mouseUsed(e); return super.dispatchGenericMotionEvent(e); }
+
+    @Override public boolean dispatchTouchEvent(MotionEvent e) { mouseUsed(e); return super.dispatchTouchEvent(e); }
+
     private boolean nudgeIsStock;     // 4.4: the bar offers «رجّع الواجهة الأصلية» after two bad boots of ours (SetupHook.stockBackOffered)
     private boolean nudgeIsOverlay;   // 4.4: the bar offers the add-on for «فوق تطبيق آخر» once (OverlayOfferRule)
     private static volatile boolean overlayDue;   // set on a thread (checkOverlayOffer); read on the UI thread by the bar; per process, so a recreated home still shows it
@@ -3480,11 +3526,11 @@ public class MainActivity extends Activity {
      * follows the screen's direction). Called whenever the bar shows or hides and after wireFocus sets the buttons' own ids.
      */
     private void wireNudge() {
+        if (nudge != null && couch != null) { couch.row(); return; }   // a card of the row: its glass and place here (with no button on the top row too), its arrows in wireFocus
         if (nudge == null || pills == null || pills.isEmpty()) return;
-        if (couch != null) { couch.row(); return; }   // a card of the row: its glass and place here, its arrows in wireFocus
         boolean on = nudge.getVisibility() == View.VISIBLE && !noticeFixed;   // a notice without a button: nothing up there to reach
         for (View p : pills) p.setNextFocusUpId(on ? nudgeCard.getId() : p.getId());
-        int pill0 = pills.get(0).getId();
+        int pill0 = upPill().getId();   // the first one may be closed: DOWN then fell through the row to the card
         nudgeCard.setOnKeyListener(null);
         nudgeLater.setOnKeyListener(null);
         nudgeCard.setNextFocusUpId(nudgeCard.getId());
@@ -3580,6 +3626,8 @@ public class MainActivity extends Activity {
         boolean quiet = sa.urtv.home.tilawah.MusicService.carryOurPlaying() || sa.urtv.home.tilawah.NowPlaying.adhanLive();
         // 4.4: after two bad boots of ours in a row (SetupBootReceiver.homeGuard) «رجّع الواجهة الأصلية» comes first, before anything else the bar has to say
         boolean askStock = sa.urtv.home.setup.SetupHook.stockBackOffered(this);
+        nudgeIsRemote = remoteAsk && !remoteKeyed;   // 4.4 (R-594): a mouse, and no key ever: the same bar and place, its own words and page
+        askStock |= nudgeIsRemote;
         UpdateNotice.Card card = kids || quiet || askStock ? null : UpdateNotice.card(this, updateCardOnScreen, nowMs);
         boolean askUpdate = card != null;
         if (card != null && updateCardOnScreen != card.target) { updateCardOnScreen = card.target; UpdateNotice.shown(this, card.target, nowMs); }
@@ -3616,6 +3664,7 @@ public class MainActivity extends Activity {
         noticeFixed = notice != null && !notice.dismissible;
         nudgeCard.setText(notice != null ? S.t("تم") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askWhatsNew ? S.t("شوف") : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
         if (notice != null) nudgeAsk.setText(notice.text(S.en()));
+        else if (nudgeIsRemote) nudgeAsk.setText(S.t("ريموتك ما يشتغل؟"));
         else if (askStock) nudgeAsk.setText(S.t("تلفزيونك ما فتح بعد آخر تشغيلين للتلفزيون"));
         else if (askResume) nudgeAsk.setText(sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("توقفت الإذاعة فجأة") : S.t("توقفت التلاوة فجأة"));
         else if (askDoctor) nudgeAsk.setText(doctorCodeShown ? S.t("افتح Downloader واكتب الرمز") + " " + doctorOn.code : S.t("ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني"));
@@ -4803,7 +4852,7 @@ public class MainActivity extends Activity {
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(dp(8), dp(8), dp(8), dp(8));
         list.setBackground(GlassPaint.fill(this, opaque(homeGlass().dialog), 16, homeGlass().line));   // the glass of a dialog
-        PopupWindow pw = new PopupWindow(list, dp(230), -2, true);
+        PopupWindow pw = new PopupWindow(FocusGuard.box(list), dp(230), -2, true);
         List<TextView> rows = new ArrayList<>();
         for (int k = 0; k < labels.size(); k++) rows.add(inputRow(labels.get(k), actions.get(k)));
         for (TextView r : rows) {
@@ -4868,7 +4917,7 @@ public class MainActivity extends Activity {
         list.setPadding(dp(8), dp(8), dp(8), dp(8));
         list.setBackground(GlassPaint.fill(this, opaque(homeGlass().dialog), 16, homeGlass().line));   // the glass of a dialog
 
-        PopupWindow pw = new PopupWindow(list, dp(200), -2, true);
+        PopupWindow pw = new PopupWindow(FocusGuard.box(list), dp(200), -2, true);
         List<TextView> rows = new ArrayList<>();
 
         findTvApps();   // asked again each time: the TV's own apps can arrive with an update
@@ -4912,7 +4961,7 @@ public class MainActivity extends Activity {
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(dp(8), dp(8), dp(8), dp(8));
         list.setBackground(GlassPaint.fill(this, opaque(homeGlass().dialog), 16, homeGlass().line));   // the glass of a dialog
-        PopupWindow pw = new PopupWindow(list, dp(220), -2, true);
+        PopupWindow pw = new PopupWindow(FocusGuard.box(list), dp(220), -2, true);
         List<TextView> rows = new ArrayList<>();
         for (int m : SleepTimer.MINUTES) rows.add(inputRow(S.t("%s دقيقة", arabicDigits(String.valueOf(m))), () -> SleepTimer.start(this, m)));
         if (SleepTimer.minutesLeft(this) > 0) rows.add(inputRow(S.t("إلغاء"), () -> SleepTimer.start(this, 0)));
@@ -5084,7 +5133,7 @@ public class MainActivity extends Activity {
             updateHomeNudge(false);
             updateNowPlaying();
             wireFocus();
-        }
+        } else if (!was) wireFocus();   // the mask just hid buttons that ▲ pointed to
     }
 
     /** what every view the mask touches showed before it: put back exactly (not «visible» by default: a button the person had hidden stays hidden), so the home is as it was */
@@ -5503,7 +5552,7 @@ public class MainActivity extends Activity {
         }
         if (DateNum.hijriOff(cfg.fragment)) hijri = "";   // GitHub #15 «التاريخ الهجري» off: the Gregorian date alone
         date.setText(arabicDigits(hijri.isEmpty() ? greg : hijri + "  –  " + greg));
-        if (S.en()) date.setText(arabicDigits(englishDate(now, tz, HijriShift.fromFragment(cfg.fragment), DateNum.on(cfg.fragment), DateNum.hijriOff(cfg.fragment))));   // the same line in English (MonthNames.hijriEn)
+        if (S.en()) date.setText(arabicDigits(englishDate(now, tz, HijriShift.fromFragment(cfg.fragment), DateNum.on(cfg.fragment), DateNum.hijriOff(cfg.fragment))).replace("  –  ", dateLines && couch == null ? "\n" : "  –  "));   // the same line in English (MonthNames.hijriEn)
         if (couch != null) {
             String day = DateNum.on(cfg.fragment) ? date.getText().toString() : arabicDigits(CouchDate.line(now, tz, HijriShift.fromFragment(cfg.fragment), MonthNames.levant(cfg.fragment), DateNum.hijriOff(cfg.fragment), S.en()));
             couch.tick(clock.getText(), day, greeting.getText(), greeting.getVisibility() == View.VISIBLE);
@@ -6545,6 +6594,8 @@ public class MainActivity extends Activity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) watchKey();   // 4.4 beta 3: the frozen-screen watchdog
+        sa.urtv.home.setup.HomeState.startIsFine(this);   // 4.4: a key came: this start of the TV is not a short one (ShortStarts)
+        if (!remoteKeyed) { remoteKeyed = true; if (nudgeIsRemote) updateHomeNudge(false); }   // 4.4 (R-594): a key came: the remote lives
         if (e.getAction() == KeyEvent.ACTION_DOWN) keyedSinceHome = true;   // the person has moved: their place is kept from now on
         if (e.getAction() != KeyEvent.ACTION_DOWN || !DebugFlags.on(this, "keytrace")) return dispatchKey(e);
         KeyTrace trace = KeyTrace.begin(this, e);   // debug only: where the time of this key goes (dock.sh debug keytrace on)

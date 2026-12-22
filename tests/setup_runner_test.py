@@ -77,9 +77,9 @@ with tempfile.TemporaryDirectory() as tmp:
 
 PLAN = (got.get("PLAN") or "PLAN ").split(" ", 1)[1].split(",")
 FULL_DONE = ",".join(f"{i}:DONE" for i in PLAN)
-check("the full plan, in the owner's order: precheck, backup, keep, measure, the safe list, community, tweaks, the screensaver, the extras, auto-start "
-      "(after the screensaver is installed: it only covers apps on the TV), the home switch, measure, report",
-      PLAN == ["precheck", "backup", "keep", "before", "grants", "safe", "community", "tweaks", "install-saver", "screensaver", "extras", "autostart", "home", "after", "report"], PLAN)
+check("the full plan (4.4, R-590: first what cannot hurt, then the home with the remote's trial, only then what turns the TV's own apps off): precheck, backup, keep, measure, "
+      "the screensaver, auto-start (after the screensaver is installed: it only covers apps on the TV), the home, the safe list, community, tweaks, the extras, measure, report",
+      PLAN == ["precheck", "backup", "keep", "before", "grants", "install-saver", "screensaver", "autostart", "home", "safe", "community", "tweaks", "extras", "after", "report"], PLAN)
 check("R1: «جهّز كل شي» on a healthy TV: every step in order, all done; the run is over; the key is let go once; the screen is told of changes",
       got.get("R1") == f"R1 STARTED {FULL_DONE} running=false finished=1 bad=false listened=true", got.get("R1"))
 check("a fresh full run and an undo first let go of a key a run before kept (when nothing is pending); the community answers do not (tester step 18)",
@@ -88,7 +88,7 @@ check("4.4 F20: the runner tells the host to delete the ADB key once the undo is
       got.get("RKD") == "RKD 0 1 1", got.get("RKD"))
 check("step 27: a full run asks the home to open the setup screen again (once), and the screen being shown takes the ask back", got.get("R1reopen") == "R1reopen true false false", got.get("R1reopen"))
 hm = (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8")
-check("step 27: our home, when it comes in front, opens the setup screen once if it was left behind (a window in front may start an activity)", "SetupReopen.take(this)" in hm.split("protected void onResume()")[1][:600] and "FLAG_ACTIVITY_REORDER_TO_FRONT" in hm.split("SetupReopen.take(this)")[1][:400])
+check("step 27: our home, when it comes in front, opens the setup screen once if it was left behind (a window in front may start an activity)", "SetupReopen.take(this)" in hm.split("protected void onResume()")[1][:900] and "FLAG_ACTIVITY_REORDER_TO_FRONT" in hm.split("SetupReopen.take(this)")[1][:400])
 check("the home switch step raises the ask after it ran", "c.runner.wantScreen();" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupRunner.java").read_text(encoding="utf-8"))
 check("the setup screen is the first to cancel the ask (onResume and show)", "SetupRunner.get().screenShown();" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupActivity.java").read_text(encoding="utf-8"))
 check("the setup screen\'s end is its own sentence"[:0] or "R1: the end is the setup screen's own sentence", (got.get("R1end") or "").startswith("R1end انتهى الإعداد. اضغط زر الرئيسية في الريموت."), got.get("R1end"))

@@ -72,6 +72,9 @@ public final class ExtrasWords {
             PAIR_OPEN = "pair_open", PAIR_RUN = "pair_run", PAIR_EXEC = "pair_exec", PAIR_CLOSE = "pair_close", PAIR_FORGET = "pair_forget";
     public static final String PAIR_ID = "pair_id", COMMAND = "command", URI = "uri", SIZE = "size", STATE = "state", WHY = "why", PAIRED = "paired", AVAILABLE = "available",
             ERROR = "error";
+    /** 4.4: the home's word that its state changed (HomeTrust); the add-on then asks TRUST_AUTHORITY for {@link #TRUST}: TAKE (the watch, the catch), FILTER (the key filter) */
+    public static final String TRUST = "trust", TRUST_AUTHORITY = "sa.urtv.home.trust", TAKE = "take", FILTER = "filter";
+
     /** 4.4: WATCH's other two arguments: the person's chosen home is ours (the setup confirmed it) or not any more («تراجع»); WANTED is also the bundle's key */
     public static final String WANTED = "wanted", UNWANTED = "unwanted";
     /** 4.4 (step 88, R3; on by default on a Google TV from build 413): the add-on catches the remote's Home key itself and opens our home; WATCH's arguments, HOME_KEY the bundle's key */
