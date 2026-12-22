@@ -31,7 +31,7 @@ def check(name, ok, detail=""):
 
 lines = [l.split("\t") for l in (SCENES / "couch-clock.tsv").read_text(encoding="utf-8").splitlines() if l and not l.startswith("#")]
 check("the table: one line a scene, seven columns", all(len(l) == 7 for l in lines) and len({(l[0], l[1]) for l in lines}) == len(lines), [l for l in lines if len(l) != 7])
-want = {("saudi", s) for s in ("riyadh", "alula", "dunes", "redsea", "hisma")} | {("couch", s) for s in ("night", "golden", "water", "fog", "dawn")}
+want = {("saudi", s) for s in ("riyadh", "alula", "dunes", "redsea", "hisma", "tamya", "sands", "najran", "hegra", "edge", "farasan")} | {("couch", s) for s in ("night", "golden", "water", "fog", "dawn")}
 check("every scene of both packs has its line", {(l[0], l[1]) for l in lines} == want, want ^ {(l[0], l[1]) for l in lines})
 own = SCENES / "saudi/riyadh.jpg"
 check("the photo in the app is the one that was checked (its size)", str(own.stat().st_size) == next(l[2] for l in lines if l[1] == "riyadh"), own.stat().st_size)

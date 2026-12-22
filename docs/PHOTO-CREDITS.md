@@ -99,9 +99,9 @@ From [Unsplash](https://unsplash.com), under the [Unsplash License](https://unsp
 | `photos/_Fmibx42BVU.jpg` | YUNUS A KHALIFAH | [unsplash](https://unsplash.com/photos/panoramic-photography-of-desert-during-daytime-_Fmibx42BVU) |
 | `photos/rkRYbmPuhOE.jpg` | Stijn te Strake | [unsplash](https://unsplash.com/photos/birds-eye-photography-of-city-rkRYbmPuhOE) |
 
-## The scene home's Saudi pack (4.4: Riyadh in `android/launcher/src/main/assets/scenes/saudi/`, the four others in urtv-data `scenes/saudi.zip`)
+## The scene home's Saudi pack (4.4: Riyadh in `android/launcher/src/main/assets/scenes/saudi/`, the ten others in urtv-data `scenes/saudi.zip`)
 
-Each photo kept as it is (resized to 1920x1080 and compressed); its glass copy and its cut-out are made from it and carry its licence
+Each photo kept as it is (resized to 1920x1080, cut to the screen's shape where it was another, and compressed); its glass copy and its cut-out are made from it and carry its licence
 (`CREDITS.txt` in the folder says the same). The Couch TV pack is credited in `THIRD_PARTY_NOTICES.md`.
 
 | File | Photo | Photographer | Licence | Source |
@@ -111,6 +111,14 @@ Each photo kept as it is (resized to 1920x1080 and compressed); its glass copy a
 | `scenes/saudi/dunes.jpg` | `photos/r4ZSR0cKJw8.jpg` | NEOM | Unsplash License | https://unsplash.com/photos/a-desert-landscape-with-a-mountain-range-in-the-background-r4ZSR0cKJw8 |
 | `scenes/saudi/redsea.jpg` | `photos/NPDnHmYsl6Y.jpg` | NEOM | Unsplash License | https://unsplash.com/photos/a-person-swimming-in-the-ocean-with-a-mountain-in-the-background-NPDnHmYsl6Y |
 | `scenes/saudi/hisma.jpg` | `photos/bRRy9ucK1rY.jpg` | NEOM | Unsplash License | https://unsplash.com/photos/a-large-rock-formation-in-the-middle-of-a-desert-bRRy9ucK1rY |
+| `scenes/saudi/tamya.jpg` | Mount Tamya | Meshari Eqab | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Mount_Tamya.jpg |
+| `scenes/saudi/sands.jpg` | Sand Dunes sa | Meshari Alawfi | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Sand_Dunes_sa.jpg |
+| `scenes/saudi/najran.jpg` | Mud architecture of Najran, Saudi Arabia | Richard Mortel | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Mud_architecture_of_Najran,_Saudi_Arabia.jpg |
+| `scenes/saudi/hegra.jpg` | Mada'in Saleh 2017 | Ahmad AlHasanat | CC BY-SA 4.0 (the photo as it is here and the glass copy too) | https://commons.wikimedia.org/wiki/File:Mada'in_Saleh_2017.jpg |
+| `scenes/saudi/edge.jpg` | Edge of the World | S0lL0 TRAVELER | CC BY-SA 4.0 (the photo as it is here, the glass copy and the cut-out too) | https://commons.wikimedia.org/wiki/File:Edge_of_the_World.jpg |
+| `scenes/saudi/farasan.jpg` | Farasan Island 3 | Bandar Yuosef | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Farasan_Island_3.jpg |
+
+«كنبة»'s cut-outs `scenes/najran-cut.webp` and `scenes/edge-cut.webp` (in the app) are made from those two photos and carry their licences.
 
 ## Photo packs (`photos/packs.json`, downloaded on request)
 
