@@ -15,6 +15,45 @@ import java.util.Map;
 final class CardWords {
     final String label, main;
     final String[] side;   // two at most
+    Figure figure;   // the small picture that stands for the two lines; null: the card has none
+
+    /** the page's {a, c}, {l, u, c} or {h} (couchFig): how much of the day has passed, a share's closes from 0 to 100, or the next hours and their degrees */
+    static final class Figure {
+        float gone = -1;
+        int[] line;
+        boolean up;
+        String[][] hours;
+        String caption = "";
+
+        static Figure day(float gone, String caption) { Figure f = new Figure(); f.gone = gone; f.caption = caption; return f; }
+        static Figure line(boolean up, String caption, int... closes) { Figure f = new Figure(); f.line = closes; f.up = up; f.caption = caption; return f; }
+        static Figure hours(String[]... hours) { Figure f = new Figure(); f.hours = hours; return f; }
+
+        /** null when it is not one of the three whole: the words are drawn */
+        static Figure of(JSONObject g) {
+            if (g == null) return null;
+            Figure f = new Figure();
+            f.caption = g.optString("c");
+            f.up = g.optInt("u") == 1;
+            JSONArray l = g.optJSONArray("l"), h = g.optJSONArray("h");
+            if (l != null && l.length() > 1 && l.length() <= 24) {
+                f.line = new int[l.length()];
+                for (int i = 0; i < f.line.length; i++) f.line[i] = Math.max(0, Math.min(100, l.optInt(i)));
+                return f;
+            }
+            if (h != null && h.length() > 0 && h.length() <= 4) {
+                f.hours = new String[h.length()][];
+                for (int i = 0; i < f.hours.length; i++) { JSONArray x = h.optJSONArray(i); if (x == null) return null; f.hours[i] = new String[] {x.optString(0), x.optString(1)}; }
+                return f;
+            }
+            double a = g.optDouble("a", -1);
+            if (!(a >= 0 && a <= 1)) return null;
+            f.gone = (float) a;
+            return f;
+        }
+    }
+
+    CardWords with(Figure f) { figure = f; return this; }
 
     CardWords(String label, String main, String... side) { this.label = label; this.main = main; this.side = side; }
 
@@ -50,7 +89,7 @@ final class CardWords {
             JSONArray s = w.optJSONArray("s");
             String[] side = new String[s == null ? 0 : Math.min(2, s.length())];
             for (int i = 0; i < side.length; i++) side[i] = s.optString(i);
-            m.put(k, new CardWords(w.optString("l"), w.optString("m"), side));
+            m.put(k, new CardWords(w.optString("l"), w.optString("m"), side).with(Figure.of(w.optJSONObject("g"))));
         }
         return m;
     }

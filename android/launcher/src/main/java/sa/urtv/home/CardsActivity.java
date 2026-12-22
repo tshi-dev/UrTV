@@ -317,12 +317,12 @@ public class CardsActivity extends MiniPage {
             example = e != null;
             String on = at < 0 && shown.contains(k) ? "✓ " : "";
             if (k == null) w = new CardWords("", S.t("مكان فاضي"));
-            else if (own != null) w = new CardWords(on + ("smart".equals(k) || "today".equals(k) ? S.tv(CardExamples.name(k)) : own.label), own.main, own.side);
+            else if (own != null) w = new CardWords(on + ("smart".equals(k) || "today".equals(k) ? S.tv(CardExamples.name(k)) : own.label), own.main, own.side).with(own.figure);
             else if (e == null) w = new CardWords(on, k);
             else {
                 String[] side = new String[e.length - 2];
                 for (int i = 0; i < side.length; i++) side[i] = Digits.of(S.tv(e[i + 2]));
-                w = new CardWords(on + S.tv(e[0]) + S.sep() + S.t("مثال"), Digits.of(S.tv(e[1])), side);
+                w = new CardWords(on + S.tv(e[0]) + S.sep() + S.t("مثال"), Digits.of(S.tv(e[1])), side).with(CardExamples.figure(k));
             }
             String said = k == null ? w.main : (own != null && !w.label.contains(S.tv(CardExamples.name(k))) ? S.tv(CardExamples.name(k)) + S.sep() : "") + w.label + S.sep() + w.main + (w.side.length > 0 ? S.sep() + String.join(" ", w.side) : "");
             if (!on.isEmpty()) said = said.replace(on, "") + S.sep() + S.t("على شاشتك");

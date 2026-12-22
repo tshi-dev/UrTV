@@ -71,5 +71,11 @@ check("the family lock and kids mode hold here as on an app's long OK", main.cou
 check("a focus target that goes points nowhere (Android 8.0 follows it for ever)", "pointNowhere(s.view); parent.removeView(s.view);" in card)
 check("«tvOS»: OK held on the large card is its place, by the person's own card and not by what it shows", "home.hold(card)" in tv and 'j.optString("c", kind)' in tv and "c: HERO_AT.kind" in src)
 check("the ring round the card in focus is drawn on «كنبة» (seen: a stronger rule of the older rows hid it)", "html.couch.widget .mid .week.lf{box-shadow:inset" in src)
+face, words = r(HOME / "CardFace.java"), act
+fig = cut(src, "function couchFig(g){", "const couchSides")
+check("a card's small picture is drawn by the same numbers on the home and in the pictures of it: the arc, the line, the colours",
+      "-144.9 + 109.8 *" in fig and "109.8 * f.gone" in face and "110 * s" in face and "A110 110" in fig and "(2 + i * 156 /" in fig and "(2 + i * 156f /" in face
+      and all(c in src and c.upper().replace("#", "0xFF") in face for c in ("#ffd08a", "#6fe39a", "#ff9a8f", "#b86a00", "#137a3a", "#b3261e")))
+check("a picture that did not come whole is left out and the words are drawn; the same rule for its room as the page (28 of 34 px)", "if (!(a >= 0 && a <= 1)) return null;" in words and "* .82f <= room" in face and "if(step(34, 28)) return true;" in src)
 print("all passed" if not failed else f"{failed} failed")
 sys.exit(bool(failed))

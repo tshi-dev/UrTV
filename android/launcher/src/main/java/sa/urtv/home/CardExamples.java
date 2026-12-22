@@ -10,7 +10,7 @@ final class CardExamples {
 
     /** a card: its label, its strong line, two short ones */
     private static final String[][] EXAMPLES = {
-        {"nextprayer", S.n("الصلاة القادمة"), S.n("المغرب ٥:٤٠"), S.n("بعد ساعة"), S.n("و ١٠ دقائق")},
+        {"nextprayer", S.n("الصلاة القادمة"), S.n("المغرب ٥:٤٠"), S.n("بعد ساعة")},
         {"prayers", S.n("مواقيت اليوم"), S.n("المغرب ٥:٤٠"), S.n("العشاء ٧:١٠"), S.n("الفجر ٥:١٠")},
         {"prayerrow", S.n("مواقيت اليوم"), S.n("المغرب ٥:٤٠"), S.n("العشاء ٧:١٠"), S.n("الفجر ٥:١٠")},
         {"verse", S.n("آية أو حديث اليوم"), S.n("آية اليوم"), S.n("الشرح ٥")},
@@ -44,6 +44,16 @@ final class CardExamples {
         for (String[] e : EXAMPLES) if (e[0].equals(kind)) return Arrays.copyOfRange(e, 1, e.length);
         return null;
     }
+    /** the small picture of that example; null: its card has two lines */
+    static CardWords.Figure figure(String kind) {
+        switch (kind) {
+            case "nextprayer": return CardWords.Figure.day(.52f, S.tv(example(kind)[2]));
+            case "stocks": return CardWords.Figure.line(true, Digits.of(S.tv(example(kind)[2])), 0, 24, 14, 52, 40, 72, 60, 100);
+            case "hourly": return CardWords.Figure.hours(hour("9", "24°"), hour("10", "23°"), hour("11", "22°"), hour("12", "21°"));
+            default: return null;
+        }
+    }
+    private static String[] hour(String at, String degrees) { return new String[] {Digits.of(at), Digits.of(degrees)}; }
     /** its name for a screen reader and for a card with no words */
     static String name(String kind) { String[] e = example(kind); return e == null ? kind : e[0]; }
 }

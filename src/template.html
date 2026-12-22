@@ -79,6 +79,14 @@
   html.couch .mid .week.stocks{padding:0!important}
   html.couch li.cf .cfs{flex:0 0 auto;display:block;font-size:calc(var(--cs,24)*var(--u));line-height:1.5;text-align:left;color:var(--hsub,rgba(255,255,255,.86))}
   html.couch li.cf .cfs div{display:block;white-space:nowrap}
+  /* a card's small picture in the place of its two lines (couchFig): the day's arc, a share's line, the next hours */
+  html.couch{--fday:#ffd08a;--fup:#6fe39a;--fdn:#ff9a8f}html.couch.inkd{--fday:#b86a00;--fup:#137a3a;--fdn:#b3261e}
+  html.couch li.cf .cfg{position:relative;display:block;font-size:calc(22*var(--u));line-height:1.2;text-align:center;white-space:nowrap}
+  html.couch li.cf .cfg svg{display:block;width:calc(190*var(--u));height:calc(63*var(--u));overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  html.couch li.cf .cfg svg path{stroke-width:6}html.couch li.cf .cfg .tr{stroke:var(--hink,#fff);opacity:.28}html.couch li.cf .cfg .dn{stroke:var(--fday)}html.couch li.cf .cfg circle{fill:var(--hink,#fff)}
+  html.couch li.cf .cfg.arc i{position:absolute;left:0;right:0;bottom:calc(-8*var(--u));font-style:normal}
+  html.couch li.cf .cfg.ln svg{width:calc(160*var(--u));height:calc(40*var(--u));margin:0 auto calc(8*var(--u))}html.couch li.cf .cfg.ln path{stroke-width:4;stroke:var(--fup)}html.couch li.cf .cfg.ln.dw path{stroke:var(--fdn)}html.couch li.cf .cfg.ln i{font-style:normal}
+  html.couch li.cf .cfg.hrs{display:grid;grid-auto-flow:column;gap:0 calc(16*var(--u));grid-template-rows:auto auto;line-height:1.5}html.couch li.cf .cfg.hrs i{font-style:normal}html.couch li.cf .cfg.hrs b{font-weight:500;color:var(--hink,#fff)}
   html.couch .week.cfalb{display:flex!important;align-items:center;justify-content:space-between;padding:0 calc(28*var(--u))!important}
   html.couch .week.cfalb > .hd{display:block!important;flex:1 1 auto;padding:0!important;margin:0!important;font-weight:400;font-size:calc(22*var(--u));color:var(--hsub)}
   html.couch .week.cfalb > ul{flex:0 0 auto;width:calc(180*var(--u));height:calc(100*var(--u))!important}
@@ -122,6 +130,7 @@
   html.hero li.hf .hs{font-weight:400;font-size:calc(var(--hs,30)*var(--u));line-height:1.35;margin-top:calc(12*var(--u));opacity:.86;white-space:nowrap}
   html.hero li.hf .hs.two{white-space:normal}
   html.hero li.hf .brk,html.hero li.hf .brk span{overflow-wrap:break-word!important}   /* a word longer than the place itself */
+  html.hero li.hf .hs .cfg{display:inline-block;margin-inline-start:calc(24*var(--u));vertical-align:middle}html.hero li.hf .cfg svg{display:block;width:calc(160*var(--u));height:calc(40*var(--u));overflow:visible;fill:none;stroke:#6fe39a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}html.hero li.hf .cfg.dw svg{stroke:#ff9a8f}
   html.hero li.hf .hdot{font-size:0}
   html.hero li.hf .hdot::before{content:'';display:inline-block;width:calc(5*var(--u));height:calc(5*var(--u));margin:0 calc(9*var(--u));border-radius:50%;background:currentColor;vertical-align:calc(8*var(--u))}
   html.hero li.hf .hx{display:flex;margin-top:calc(18*var(--u));width:max-content}
@@ -1612,6 +1621,7 @@ if(COUCH){
   r.style.setProperty('--u', (u > 0 && u < 8 ? u : Math.max(.25, (screen.height || 1080) / 1080)) + 'px');
   if(ok(_Q.get('hink'))) r.style.setProperty('--hink', _Q.get('hink'));
   if(ok(_Q.get('hsub'))) r.style.setProperty('--hsub', _Q.get('hsub'));
+  if(ok(_Q.get('hink')) && _Q.get('hink').match(/\d+/g).slice(0, 3).every(v => +v < 128)) r.classList.add('inkd');   // dark words on pale glass: the small pictures' colours go dark too
 }
 document.documentElement.style.setProperty('--walldim', (CONFIG.wallDim / 100).toFixed(2));
 (() => {   // the home's cards in the tray's glass (see html.hcard); nothing without the two values, so every other page is as it was
@@ -2152,7 +2162,9 @@ const UNIT = {
   day: {one:'يوم', two:'يومين', few:'أيام', many:'يوم', mid:'يومًا'},
   hour:{one:'ساعة', two:'ساعتين', few:'ساعات', many:'ساعة'},
   min: {one:'دقيقة', two:'دقيقتين', few:'دقائق', many:'دقيقة'},
-  task:{one:'مهمة', two:'مهمتان', few:'مهام', many:'مهمة', mid:'مهمة'}
+  task:{one:'مهمة', two:'مهمتان', few:'مهام', many:'مهمة', mid:'مهمة'},
+  point:{one:'نقطة', two:'نقطتان', few:'نقاط', many:'نقطة'},
+  game:{one:'مباراة', two:'مباراتان', few:'مباريات', many:'مباراة'}
 };
 // the counted noun as Arabic says it: «يوم», «يومين», «٥ أيام», «١١ يومًا», «١٠٠ يوم», «١٠٥ أيام» (by the last two digits)
 const unitOf = (n, u) => { const r = n % 100; return r >= 3 && r <= 10 ? u.few : r >= 11 && u.mid || u.many; };
@@ -4235,6 +4247,7 @@ function couchSwap(a, b){
 }
 function couchHold(kind){ CARDS.forEach(c => c.el.classList.toggle('held', c.kind === kind)); }
 function couchTurn(n){ COUCH_TURN = n; couchRow(); couchCards(); }
+const nextHours = n => HOURLY.filter(h => h.t > hourKey() && h.temp != null).slice(0, n).map(h => ({k: CONFIG.clock24 ? fmtTime(+h.t.slice(11, 13), 0) : fmtTime(+h.t.slice(11, 13), 0).replace(/:\S\S/, ''), v: ar(Math.round(h.temp)) + '°'}));
 const txt = (el, q) => { const e = el && el.querySelector(q); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
 // «غداً ٨:٣٠ م» in two lines: the day, the time
 const dayTime = s => { const m = /^(.*?)[\u060c,]?\s+([\d\u0660-\u0669]{1,2}:[\d\u0660-\u0669]{2}.*)$/.exec(s); return m ? [m[1], m[2]] : [s]; };
@@ -4245,20 +4258,38 @@ function couchPrayer(){   // the next prayer and the two after it
   const left = i < 0 ? PRAYERS[0].h * 60 + PRAYERS[0].mi + 1440 - mins : PRAYERS[i].h * 60 + PRAYERS[i].mi - mins;
   i = Math.max(0, i);
   const say = x => `${prayerName(x)} ${timeParts(x.h, x.mi).t}`;
-  return {next: say(PRAYERS[i]), left: andSplit(untilAdhan(left)), after: [1, 2].map(k => say(PRAYERS[(i + k) % n]))};
+  return {next: say(PRAYERS[i]), left: andSplit(untilAdhan(left)), short: (left > 60 && left % 60 >= 1 ? '' : 'بعد ') + shortHM(Math.max(60, Math.round(left * 60))), after: [1, 2].map(k => say(PRAYERS[(i + k) % n]))};
 }
+// a card's small picture, in the place of its two lines: {a: how much of the day has passed, c}, {l: the closes from 0 to 100, u: up, c}, {h: [[hour, degrees]…]}; c: its few words.
+// The launcher draws the same three from the same numbers (CardFace.figure)
+function dayGone(){   // the day of the prayers, from one Fajr to the next
+  const f = PRAYERS.find(x => x.key === 'Fajr'), p = riyadhParts();
+  return f ? Math.round((p.h * 60 + p.mi - f.h * 60 - f.mi + 1440) % 1440 / 14.4) / 100 : null;
+}
+const figLine = c => { const lo = Math.min(...c), hi = Math.max(...c), n = Math.min(c.length, 24); return Array.from({length: n}, (_, i) => Math.round((c[Math.round(i * (c.length - 1) / (n - 1))] - lo) / (hi - lo || 1) * 100)); };
+function couchFig(g){
+  const cap = g.c ? `<i dir="auto">${esc(g.c)}</i>` : '';
+  if(g.h) return `<section class="cfg hrs">${g.h.map(([h, t]) => `<i>${esc(h)}</i><b>${esc(t)}</b>`).join('')}</section>`;
+  if(g.l) return `<section class="cfg ln${g.u ? '' : ' dw'}"><svg viewBox="0 0 160 40"><path d="M${g.l.map((y, i) => (2 + i * 156 / (g.l.length - 1)).toFixed(1) + ' ' + (37 - y * .34).toFixed(1)).join('L')}"/></svg>${cap}</section>`;
+  const at = f => { const a = (-144.9 + 109.8 * f) * Math.PI / 180; return [100 + 110 * Math.cos(a), 131.25 + 110 * Math.sin(a)].map(v => v.toFixed(1)).join(' '); }, m = at(g.a), [x, y] = m.split(' ');
+  return `<section class="cfg arc"><svg viewBox="0 10 200 66"><path class="tr" d="M${at(0)}A110 110 0 0 1 ${at(1)}"/>${g.a > 0 ? `<path class="dn" d="M${at(0)}A110 110 0 0 1 ${m}"/>` : ''}<circle cx="${x}" cy="${y}" r="9"/></svg>${cap}</section>`;
+}
+const couchSides = s => s.map(x => `<div dir="auto">${esc(x)}</div>`).join('');
+const PLACE_TH = 'الأول،الثاني،الثالث،الرابع،الخامس،السادس،السابع،الثامن،التاسع،العاشر،الحادي عشر،الثاني عشر،الثالث عشر،الرابع عشر،الخامس عشر،السادس عشر،السابع عشر،الثامن عشر،التاسع عشر،العشرون'.split(/[،,]/);
 function couchForm(c){
   const P = c.eff, li = c.ul.firstElementChild, hd = (c.hd.querySelector('span') || c.hd).textContent.trim();
   const l = c.kind === 'nextmatch' ? 'مباراة فريقك' : PANEL_TITLE[P] || hd, empty = txt(c.ul, 'li.empty');
   if(P === 'hourly'){   // the weather now, with the day's highest and lowest
     const today = cityToday(), d = FORECAST.find(x => x.date === today), now = sdText('wx-temp'), h = HOURLY.find(x => x.t > hourKey() && x.temp != null);
+    const hours = nextHours(4).map(x => [x.k.replace(/\s.*$/, ''), x.v]);
     if(now || h) return {l: sdText('wx-city') || CONFIG.city, m: now ? now + ' ' + sdText('wx-desc') : `${ar(Math.round(h.temp))}° ${WX_CODES[h.code] || ''}`,
-      s: d ? ['العظمى' + ` ${ar(Math.round(d.hi))}°`, 'الصغرى' + ` ${ar(Math.round(d.lo))}°`] : []};
+      s: d ? ['العظمى' + ` ${ar(Math.round(d.hi))}°`, 'الصغرى' + ` ${ar(Math.round(d.lo))}°`] : [], g: hours.length === 4 ? {h: hours} : null};
   }
   if(empty || !li) return {l, m: empty || 'جارٍ التحميل…', s: []};
   if((P === 'nextprayer' || P === 'prayers' || P === 'prayerrow') && PRAYERS.length){
     const q = couchPrayer();
-    return P === 'nextprayer' ? {l, m: q.next, s: q.left.length > 1 ? ['بعد' + ' ' + q.left[0], q.left[1]] : ['بعد', q.left[0]]} : {l: 'مواقيت اليوم', m: q.next, s: q.after};
+    const gone = dayGone();
+    return P === 'nextprayer' ? {l, m: q.next, s: q.left.length > 1 ? ['بعد' + ' ' + q.left[0], q.left[1]] : ['بعد', q.left[0]], g: gone === null ? null : {a: gone, c: q.short}} : {l: 'مواقيت اليوم', m: q.next, s: q.after};
   }
   if(P === 'forecast'){
     const days = [...c.ul.querySelectorAll('li.fc')].map(x => ({d: txt(x, 'span'), w: txt(x, '.ep'), hi: txt(x, '.hi'), lo: txt(x, '.lo')})), a = days.slice(1, 4);
@@ -4271,7 +4302,11 @@ function couchForm(c){
       s: li.classList.contains('lv') ? txt(li, '.lvm').split(SEP.trim()).map(x => x.trim()) : li.classList.contains('done') ? [txt(li, '.dt'), txt(li, '.mwhen')] : txt(li, '.live') ? [txt(li, '.live')] : dayTime(txt(li, '.mwhen'))};
     return {l, m: li.textContent.trim(), s: []};
   }
-  if(P === 'stocks') return {l: ['الأسهم', txt(c.hd, '.until').split(SEP)[0] || txt(li, '.cl')].filter(Boolean).join(SEP), m: `${(li.querySelector('.nm') || li).firstChild.textContent.trim()} ${txt(li, '.px')}`, s: [txt(li, '.chg')]};
+  if(P === 'stocks'){
+    const d = STOCKS[CONFIG.stocks.find(k => STOCKS[k])], chg = txt(li, '.chg'), line = d && Array.isArray(d.c) && d.c.length > 2 && li.querySelector('svg.up,svg.down');
+    return {l: ['الأسهم', txt(c.hd, '.until').split(SEP)[0] || txt(li, '.cl')].filter(Boolean).join(SEP), m: `${(li.querySelector('.nm') || li).firstChild.textContent.trim()} ${txt(li, '.px')}`, s: [chg],
+      g: line ? {l: figLine(d.c), u: line.classList.contains('up') ? 1 : 0, c: chg} : null};
+  }
   if(P === 'tasks') return {l, m: li.textContent.trim(), s: CONFIG.tasks.length > 1 ? [qty(CONFIG.tasks.length, UNIT.task)] : []};
   if(P === 'shows') return {l, m: txt(li, 'span'), s: [txt(li, '.ep'), txt(li, '.dt')]};
   if(P === 'today'){ const x = c.ul.children[c.page % c.ul.children.length]; return {l: txt(x, '.k'), m: txt(x, '.v').replace(SEP, ' '), s: andSplit(txt(x, '.r'))}; }
@@ -4284,10 +4319,14 @@ function couchForm(c){
   const q = c.ul.querySelector('.quote');
   if(q) return {l: [hd, txt(c.ul, '.src')].filter(Boolean).join(SEP), t: q.textContent.replace(/\s+/g, ' ').trim(), h: q.innerHTML, q: q.classList.contains('quran')};   // the text as its own card writes it (the Quran's face, ﷺ)
   const spc = c.ul.querySelector('li.spc');
+  if(P === 'minitable' && spc && spc.dataset.at){   // «الهلال الأول», its points and its games: the same table the card has
+    const d = spc.dataset, at = PLACE_TH[d.at - 1] || ar(d.at);
+    return {l: hd || l, m: `${d.n}${document.documentElement.lang === 'en' ? ', ' : ' '}${at}`, short: `${TEAM_SHORT[d.n] || d.n} ${at}`, s: [qty(+d.pts, UNIT.point), +d.p ? qty(+d.p, UNIT.game) : '']};
+  }
   if(spc){   // the sports cards' own short line: «name، place، points» or the game and its time under it
-    const b = txt(spc, 'b') || spc.textContent.trim(), sub = txt(spc, '.sps'), me = P === 'minitable' ? txt(c.ul, '.sptr.on b') || txt(c.ul, '.sptr b') : '', cut = me && b.startsWith(me + ' ') ? ['', me, b.slice(me.length + 1)] : null;
-    const s = (cut ? cut[2] : sub).split(/\u060c\s|,\s|\s\u00b7\s/);
-    return {l: hd || l, m: cut ? cut[1] : b, s: s.length > 2 ? [s[0], s.slice(1).join(' ')] : s.length > 1 ? s : dayTime(s[0])};
+    const b = txt(spc, 'b') || spc.textContent.trim(), sub = txt(spc, '.sps');
+    const s = sub.split(/\u060c\s|,\s|\s\u00b7\s/);
+    return {l: hd || l, m: b, s: s.length > 2 ? [s[0], s.slice(1).join(' ')] : s.length > 1 ? s : dayTime(s[0])};
   }
   const parts = [...li.children].map(x => x.textContent.trim()).filter(Boolean);
   return {l: hd || l, m: parts[0] || li.textContent.trim(), s: parts.slice(1, 3)};
@@ -4301,7 +4340,7 @@ function cardWords(){
     if(none(c)) return {k: c.kind, none: 1};
     if(c.ul.querySelector('li.empty') || !c.ul.firstElementChild) return null;   // not yet, or no network: what was kept stays
     let f; try{ f = couchForm(c); if(f.t) f = {...couchFact(c, f)}; }catch(e){ return null; }
-    return f && f.m ? {k: c.kind, l: f.l, m: f.short || f.m, s: (f.s || []).filter(Boolean).slice(0, 2)} : null;
+    return f && f.m ? {k: c.kind, l: f.l, m: f.short || f.m, s: (f.s || []).filter(Boolean).slice(0, 2), ...(f.g ? {g: f.g} : {})} : null;
   }).filter(Boolean));
 }
 const COUCH_LONG = ['verse', 'hadith', 'wisdom', 'adhkar'];
@@ -4314,9 +4353,9 @@ function couchCards(){
     for(let k = 0; k < 14; k++){
       let f;
       try{ f = couchForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'لا تتوفر بيانات الآن', s: []}; }
-      if(BIG) f = CARDS.indexOf(c) ? couchFact(c, f) : {...f, em: (f.s || []).filter(Boolean).slice(0, 2).join(' '), s: []};
+      if(BIG) f = CARDS.indexOf(c) ? couchFact(c, f) : {...f, em: (f.s || []).filter(Boolean).slice(0, 2).join(' '), s: [], g: null};
       const s = (f.s || []).filter(Boolean).slice(0, 2);
-      const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}${f.em && !f.t ? `<em dir="auto">${esc(f.em)}</em>` : ''}</div></div>${s.length ? `<div class="cfs">${s.map(x => `<div dir="auto">${esc(x)}</div>`).join('')}</div>` : ''}</li>`;
+      const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}${f.em && !f.t ? `<em dir="auto">${esc(f.em)}</em>` : ''}</div></div>${f.g || s.length ? `<div class="cfs">${f.g ? couchFig(f.g) : couchSides(s)}</div>` : ''}</li>`;
       if(!setHTML(c.out, html) && c.fitW === wide(c) && c.fitted) break;
       if(!c.el.offsetParent){ c.fitted = false; break; }
       c.fitted = couchFit(c.out.firstElementChild, f);
@@ -4341,6 +4380,10 @@ function couchFit(li, f, floor = 22){
   }
   if(f.t) return step(30, floor);
   if(li.closest('.fact') && step(30, 24)) return true;
+  if(f.g){   // the small picture stays only beside a strong line that is still strong
+    if(step(34, 28)) return true;
+    setHTML(li.querySelector('.cfs'), couchSides(f.s.filter(Boolean).slice(0, 2)));
+  }
   if(step(34, 26)) return true;
   if(f.short && f.short !== f.m){ m.firstChild.data = f.short; if(step(34, 26)) return true; }
   set('--cs', 22);
@@ -4387,14 +4430,12 @@ function heroForm(c){
   if((P === 'nextprayer' || P === 'prayers' || P === 'prayerrow') && PRAYERS.length) return heroPrayer();
   if(P === 'matches'){ const m = heroMatch(); if(m) return m; }
   const f = couchForm(c), out = {l: f.l, m: f.m, t: f.t, h: f.h, q: f.q, short: f.short, s: f.s || [], x: []};
-  if(P === 'hourly'){
-    const k = hourKey();
-    out.x = HOURLY.filter(h => h.t > k && h.temp != null).slice(0, 5).map(h => ({k: CONFIG.clock24 ? fmtTime(+h.t.slice(11, 13), 0) : fmtTime(+h.t.slice(11, 13), 0).replace(/:\S\S/, ''), v: ar(Math.round(h.temp)) + '°'}));
-  }else if(P === 'forecast'){
+  if(P === 'hourly') out.x = nextHours(5);
+  else if(P === 'forecast'){
     const days = [...c.ul.querySelectorAll('li.fc')].map(x => ({k: txt(x, 'span'), v: txt(x, '.hi'), lo: txt(x, '.lo')}));
     out.s = days[1] ? ['العظمى' + ' ' + days[1].v, 'الصغرى' + ' ' + days[1].lo] : [];
     out.x = days.slice(2, 7);
-  }else if(P === 'stocks') out.x = rows.slice(1, 5).map(li => ({k: li.querySelector('.nm').firstChild.textContent.trim(), v: `${txt(li, '.px')} ${txt(li, '.chg')}`.trim()}));
+  }else if(P === 'stocks') out.x = rows.slice(1, 5).map(li => ({k: li.querySelector('.nm').firstChild.textContent.trim(), v: `${txt(li, '.px')} ${txt(li, '.chg')}`.trim()})), out.line = f.g;
   else if(P === 'tasks') out.s = CONFIG.tasks.slice(1, 3);
   else if(P === 'today'){ out.l = PANEL_TITLE.today; out.m = txt(rows[0], '.v').replace(SEP, ' ') || f.m; out.s = [txt(rows[0], '.r')]; out.x = rows.slice(1, 5).map(li => ({k: txt(li, '.k'), v: txt(li, '.v')})); }
   else if(P === 'shows') out.x = rows.slice(1, 4).map(li => ({k: txt(li, '.dt') || txt(li, '.ep'), v: txt(li, 'span')}));
@@ -4453,7 +4494,7 @@ function heroCards(){
     try{ f = heroForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'لا تتوفر بيانات الآن', s: [], x: []}; }
     const s = f.s.filter(Boolean).join(HDOT), x = f.x.filter(p => p && p.k && p.v).slice(0, 5);
     const html = `<li class="hf"><div class="hl" dir="auto">${heroText(f.l)}</div><div class="hm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}</div>`
-      + (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}</div>` : '') + (x.length ? `<div class="hx">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
+      + (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}${f.line ? couchFig({...f.line, c: ''}) : ''}</div>` : '') + (x.length ? `<div class="hx">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
     if(!setHTML(c.out, html) && c.fitW === innerWidth && c.fitted) return;
     if(!c.el.offsetParent){ c.fitted = false; return; }
     c.fitW = innerWidth;
