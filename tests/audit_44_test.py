@@ -47,7 +47,7 @@ check("settings: «النسخ التجريبية» says its state and, in both, 
 lob = games[games.index("protected final void drawPhoneLobby"):]
 check("games: the room's code once, in Latin digits: inside the address only (the games' new room, after the audit), no code box of its own",
       'centered("\\u2066" + phones.code' not in lob and "latinBox" not in lob and lob.count("inCard(qr, addr, ") == 1
-      and 'String url = phones.url.replace("http://", "");' in lob and lob.count("phones.url") == 2)
+      and 'String url = link.replace("http://", "");' in lob and lob.count("phones.url") == 1)   # one drawing for every room («الأسرع» too): the address comes in as `link`
 check("games: the list's header says no sentence, and the big scene says how the game is played in a few words («ريموت» / «جوالات» / «ريموت أو جوالات»)",
       "بدون جوالات" not in hub and 'S.t("ريموت واحد يدور بينكم' not in hub and "GameActivity.wayWord(way)" in hub)
 

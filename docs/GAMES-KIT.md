@@ -31,6 +31,7 @@ A game implements:
     protected void onTick(long now)                         // optional: 10 times a second, not while the pause card or the hand-over is up
     protected void onPauseChanged(boolean paused, long now) // optional: stop and resume its GameClock
     protected void onEndRound()                             // optional: «إنهاء الجولة» was chosen on the pause card
+    protected int[] goesOnWith(boolean toPhones)           // optional: {least, most} phones the round goes on with after the pause card's switch (null: it starts again); then onSwitched(seats)
     protected boolean inPlay()                              // optional: true during a round (HOME then leaves the pause card up)
     protected void onChips(GameChips c)                     // optional: a chip was picked (switch off what cannot be offered)
 
@@ -46,7 +47,7 @@ Everything is placed on the **1920 x 1080 design**, scaled to the screen; the sa
 | title block | `title(big, small)` (200 px), `band(h)` |
 | the question block | `question(meta, words, h)`: the green block, a saffron line («السؤال 3 من 10») and the big words (104 / 88 / 72 by length) |
 | the tick timer | `new TickTimer(seconds, ticksY)`, then `set(secondsLeft)` on every tick: the saffron box with the number, one tick a second, the last five coral with the tick sound |
-| a hidden word | `blanked(words, "___", word, hint, shown)`: the statement with a dashed box as wide as the word (the hint letter inside), or the word in saffron; give it to `question` |
+| a hidden word | `blanked(words, "___", word, hint, shown)`: the statement with a dashed box as wide as the word (the hint letter inside), or the word on saffron; give it to `card` |
 | an answer stamp | `answer(tab, words, STAMP \| STAMP_FOCUS \| STAMP_RIGHT \| STAMP_WRONG)`: the letter tab is drawn on the glyph's ink (the quiz's `InkLetter`); `letter(i)` gives أ ب ج د or A B C D |
 | the sides' bar | `sidesBar(score, names, turn, y)`: colour square, name, points; the side whose turn it is in ink (from seven sides: no name, the tile is too narrow) |
 | rank rows | `board(score, names, withLast)`: the place as a big numeral (saffron for first), «+10», the total; shared places; rows of 128 up to 5 sides, 80 up to 8, 64 for 9 and 10 |
@@ -84,7 +85,9 @@ Picture buttons at the top of the games list, beside the switch «الشكل ا�
 ## Decisions and open points
 
 - **Dark and light.** `GameLook` has the two sets and every block draws from it, but `GameLook.of` gives `PAPER` to every UrTV look for now: «الأسرع» has shipped on paper under the dark home, and the owner approved that look. Switching the dark looks to `NIGHT` is that one line (the quiz keeps its own constants and would stay on paper).
-- **«الأسرع» is not refactored onto the kit.** Its drawing code is pinned line by line in `tests/quiz_test.py` and `tests/step52_test.py`; the kit reuses its `InkLetter`, `CheckView`, `ConfettiView` and `QuizSound` instead of moving them. It is in the registry like the others.
+- **«الأسرع» stands on the kit** (23 Dec 2026): `QuizActivity` extends `GameActivity` and keeps its own room (`QuizRoom`, `QuizServer`), whose people it hands to `drawRoom` as `Sitter`s. `InkLetter`, `CheckView`, `ConfettiView` and `QuizSound` still live there and the kit uses them. It is in the registry like the others.
+- **The frame of a round** (4.4): `middle(line, score, names, who, turn, face)` draws the ground, the sides (one side alone: its character with the points) and the line, and returns {x, width} of the middle; `cast(n, seats)` gives the sides' characters, `pills(labels, sel, x, w, y)` a row of buttons, `finale(score, names, who, more, sel)` the end on the blocks.
+- **The pieces for a question game**: `gameGround()` (the game's own ground), `card` (the question or the answer), `choice(tab, words, state, w, h)` with `MARKED` for «waiting for the second OK», `sides(...)` (2 to 6 team cards, the one whose turn it is lit), `stage(...)` (the first three on their blocks and the three buttons), `TimeBar`, `pointsWord`, `bestLine(variant, value, words)` (the best result of someone alone, kept on this TV), `drawRoom` (the room for people from anywhere), `onRows` (rows that depend on another row), `phonesHere()` (who is in and who answers now, for «ما بقي جوال»).
 - **The games list** keeps the class name `QuizGamesActivity` (the hub and its tests point at it). Takka's small banner stands beside its title.md](ADS.md)); the first focus is still a game.
 - **Seven rows of chips at most** fit the setup screen (from the seventh the rows are 76 px instead of 88); a game with more settings groups them.
 

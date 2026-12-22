@@ -15,17 +15,17 @@ final class KhanatLayout {
     /** the marking screen's tile `i` of `sides`: {x, y, w, h}. One row: 300 high from y 332 (as before); two rows: 148 high, the second 16 below the first (ends at 644, the buttons are at 664). */
     static float[] tile(int sides, int i) {
         int cols = cols(sides);
-        if (rows(sides) == 1) { float w = Math.min(560, (WIDTH - (sides - 1) * GAP) / sides); return new float[] {LEFT + i * (w + GAP), 332, w, 300}; }
+        if (rows(sides) == 1) { float w = (WIDTH - (sides - 1) * GAP) / sides; return new float[] {LEFT + i * (w + GAP), 332, w, 300}; }
         float w = (WIDTH - (cols - 1) * GAP) / cols;
         return new float[] {LEFT + (i % cols) * (w + GAP), 332 + (i / cols) * (148 + 16), w, 148};
     }
 
-    /** «من خلّص أول؟»: one button per side plus «لا أحد»: columns per row (a single row up to five buttons) */
+    /** «من خلّص أول؟»: one button per side plus «لا أحد»: columns per row (a single row up to five buttons, tall enough for a character over the name) */
     static int whoCols(int buttons) { return buttons <= 5 ? buttons : (buttons + 1) / 2; }
-    /** button `i` of `buttons`: {x, y, w, h}, rows 104 high 24 apart from y 320 */
+    /** button `i` of `buttons`: {x, y, w, h}, one row 360 high, two rows 168 high 24 apart, from y 320 */
     static float[] who(int buttons, int i) {
-        int cols = whoCols(buttons); float w = (WIDTH - (cols - 1) * GAP) / cols;
-        return new float[] {LEFT + (i % cols) * (w + GAP), 320 + (i / cols) * (104 + GAP), w, 104};
+        int cols = whoCols(buttons); float w = (WIDTH - (cols - 1) * GAP) / cols, h = buttons <= 5 ? 360 : 168;
+        return new float[] {LEFT + (i % cols) * (w + GAP), 320 + (i / cols) * (h + GAP), w, h};
     }
 
     /** the focus on the marking screen after an arrow (sides 0..n-1 are the tiles, n the next-box button, n + 1 the examples button); the same rule as the keys */

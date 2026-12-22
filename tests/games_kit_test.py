@@ -75,7 +75,7 @@ check("one look: the paper by day and three night palettes, decided in one place
 check("data: the kept copy must pass the published check, the starter its own; a download goes through Net with a size cap (urtv-data first, DataHost), is checked whole, written beside and renamed, the last good copy stays",
       "published.parse(Bounded.readAll(in, GameDataCheck.BYTES_MAX))" in data and "starter.parse(Bounded.readAll(in, GameDataCheck.BYTES_MAX))" in data and "DataHost.get(BASE + name + \".json\", 15000, 20000, Math.min(maxBytes, GameDataCheck.BYTES_MAX))" in data
       and "r.status != 200" in data and "if (published.parse(b) == null) return;" in data and "tmp.renameTo(f)" in data and "data-games/games/" in data and "org.json" not in data)
-check("nothing about the people playing is stored but the team and player names they chose to write (this TV only, «أسماء جديدة» forgets them): chips, the last game, the sound switch, the night look and its palette, the simple look, the list's filter, and item ids", set(re.findall(r'put\w+\("([\w.]+)"', prefs)) == {"chips.", "last", "sound", "recent.", "night", "palette", "simple", "filter", "names.", "names.asked."} and "FileOutputStream" not in base)
+check("nothing about the people playing is stored but the team and player names they chose to write (this TV only, «أسماء جديدة» forgets them): chips, the last game, the sound switch, the night look and its palette, the simple look, the list's filter, item ids, and the best result of someone who played alone (a number, no name)", set(re.findall(r'put\w+\("([\w.]+)"', prefs)) == {"chips.", "last", "sound", "recent.", "night", "palette", "simple", "filter", "names.", "names.asked.", "best."} and "FileOutputStream" not in base)
 # the night look: contrast floors in every set, the switch and the sun
 def _lum(h):
     r, g, b = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -95,7 +95,7 @@ check("night mode: all five sets meet the contrast floors (words 7:1, words on t
       len(sets) == 5 and all(floors), (len(sets), floors))
 sw = src("QuizGamesActivity.java"); pf = src("GamePrefs.java")
 check("night mode: the switch is at the top of the games list (dark or light only, no automatic state; the three palettes), remembered per TV; the shared views read the same colours",
-      "headerButtons()" in sw and "GamePrefs.setNight(this, dark ? GamePrefs.NIGHT_OFF : GamePrefs.NIGHT_ON)" in sw and "dark = GamePrefs.chose(this) && GamePrefs.nightNow(this)" in sw and "NIGHT_AUTO" not in pf and "NIGHT_AUTO" not in sw and "SunPos" not in pf and "تلقائي بعد المغرب" not in sw and "QuizActivity.applyLook(L)" in base and "applyLook(GameLook.of(this))" in src("QuizActivity.java")
+      "headerButtons()" in sw and "GamePrefs.setNight(this, dark ? GamePrefs.NIGHT_OFF : GamePrefs.NIGHT_ON)" in sw and "dark = GamePrefs.chose(this) && GamePrefs.nightNow(this)" in sw and "NIGHT_AUTO" not in pf and "NIGHT_AUTO" not in sw and "SunPos" not in pf and "تلقائي بعد المغرب" not in sw and "QuizActivity.applyLook(L)" in base and "extends GameActivity" in src("QuizActivity.java")
       and not re.search(r"0xFF(EFE8DA|16140F|FBF8F1|0E5A45)", code(src("QuizActivity.java")).split("static void applyLook")[1]) and "GameLook.SIDES[" not in "".join(code(src(g[3] + ".java")) for g in games if g[5] == "true" and g[3] != "QuizActivity"))
 lim = json.loads(json.dumps({"khanat": 200_000, "missing-word": 300_000}))
 check("the app's limits are docs/GAMES-DATA.md's: khanat 200 KB, 200 to 4,000 samples of 24; missing-word 300 KB, 100 to 5,000 items, 90 characters",
@@ -112,18 +112,18 @@ check("khanat: «أفراد» offers 2 to 10 players (GameScore.MAX) beside 2 to
 check("letter hive: after «اكشف الجواب» the host says who answered (the first team, the second, or «ما أحد»), and the setting «من يختار الحرف» defaults to the team that answered right",
       "judge(who)" in lh and 'S.t("ما أحد")' in lh and 'add("next"' in lh and "s.alternate = chips.picked(\"next\") == 1" in lh and "S.t(\"صح\")" not in lh)
 check("the kit fits the question block's words to their box (fitSize: the size comes down until no line is taller than the box; a TextView clips what is taller, which cut the dots of a big letter and the line above the time bar)",
-      "protected final float fitSize(" in ga and "fitSize(words, sizeFor(s, 104, 88, 72, 40, 70)" in ga and "fitSize(game.letter, 300, 360, 336, 1)" in kh and 'question(turn, S.t("الكلمة لك وحدك"), 340)' in ch and "TickTimer((int) (game.turnMs() / 1000), 288)" in ch)
+      "protected final float fitSize(" in ga and "fitSize(words, sizeFor(s, 104, 88, 72, 40, 70)" in ga and "fitSize(game.letter, 230, 300, 300, 1)" in kh and 'word(S.t("الكلمة لك وحدك"), game.word.text(en)' in ch and "root.addView(card(words, 190, fill, w, 350, 2)" in ch and "fitSize(words, size, w - 90, hgt - 50, lines)" in ga)
 check("the games list fits every word by lowering the size before cutting (the big title, its line, the way, the card's name), the name's box is taller than its line so the dots of a last «ي» stay; the English names are short",
       "fit(display, title, 124, w - 10, 170, 1, 1f)" in qg and "fit(medium, about, 38, full ? 750 : w, 56, 1, 1f)" in qg and "fit(medium, how, 34, w - 256, 60, 1, 1f)" in qg and "fit(display, title, 44, w - 28, 72, 1, 1f)" in qg and "px(full ? 112 : 84), Gravity.BOTTOM" in qg)
 tsv = {l.split("\t")[0]: l.split("\t")[1] for l in (ROOT / "i18n/en/saver.tsv").read_text(encoding="utf-8").splitlines() if "\t" in l}
 check("every game's English name is at most 14 characters and its English line at most 60 (a tile is 344 design pixels wide inside)",
       all(len(tsv.get(g[1], g[1])) <= 14 and len(tsv.get(g[2], g[2])) <= 60 for g in re.findall(r'new Game\("([a-z0-9-]+)", "([^"]+)", "([^"]+)"', src("GameRegistry.java"))), [(g[1], tsv.get(g[1])) for g in re.findall(r'new Game\("([a-z0-9-]+)", "([^"]+)", "([^"]+)"', src("GameRegistry.java")) if len(tsv.get(g[1], g[1])) > 14])
 check("«إنهاء الجولة» ends the GAME in every game (the result screen), «خمّن الكلمة» shows the word first; a double OK on «أخفِ الكلمة» cannot count a word",
-      "game.finish(); next();" in od and "onEndRound() { screen = Screen.END; sel = 0; }" in w5 and "guardUntil = clock.now() + GUARD_MS;   // the second press" in (APP / "games/charades/CharadesGame.java").read_text(encoding="utf-8"))
+      "game.finish(); next();" in od and "onEndRound() { ended(); }" in w5 and "screen = Screen.END; sel = 0; more = null;" in w5 and "guardUntil = clock.now() + GUARD_MS;   // the second press" in (APP / "games/charades/CharadesGame.java").read_text(encoding="utf-8"))
 check("a key press redraws only what it changes: «خمّن الكلمة» repaints the keys and the typed row, «خلية الحروف» only the honeycomb (the whole screen was rebuilt per key: 46 % and 19 % janky frames)",
       "drawKey(was); drawKey(keys.key());" in w5 and "private void typedChanged()" in w5 and "hexBoard.invalidate(); return;" in lh)
 
-check("«خمّن الكلمة»: ة ى ء are spellings of ه ي ا, one letter for the rules: their keys take the colour of their letter, and the tile shows what was typed", "int c = game.key(letterOf(k));" in w5 and "game.typingShown()" in w5 and "game.guessShown(r)" in w5)
+check("«خمّن الكلمة»: ة ى ء are spellings of ه ي ا, one letter for the rules: their keys take the colour of their letter, and the tile shows what was typed", "game.key(letterOf(k));" in w5 and "game.typingShown()" in w5 and "game.guessShown(r)" in w5)
 
 # ---- names written by the people playing (4.3.3)
 _ga = (APP / "GameActivity.java").read_text(encoding="utf-8")

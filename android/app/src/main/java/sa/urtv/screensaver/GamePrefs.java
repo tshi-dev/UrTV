@@ -10,7 +10,7 @@ import java.util.Set;
 
 /**
  * What the family games remember (docs/GAMES-KIT.md): the chips of each game's last round, the game opened last, the sound switch (one for all the
- * remote-only games) and, for a game that asks items, the ids of the last 100 asked. Never a name, a team or a score.
+ * remote-only games) and, for a game that asks items, the ids of the last 100 asked. Never a team or a round's score; the only result kept is the best one of someone who plays alone (`best`).
  */
 final class GamePrefs {
     private GamePrefs() {}
@@ -25,6 +25,10 @@ final class GamePrefs {
     static void setLast(Context c, String id) { sp(c).edit().putString("last", id).apply(); }
     static boolean sound(Context c) { return sp(c).getBoolean("sound", true); }
     static void setSound(Context c, boolean on) { sp(c).edit().putBoolean("sound", on).apply(); }
+
+    /** the best result of someone who played `key` («word5.5») alone on this TV: a number, nothing else */
+    static int best(Context c, String key) { return sp(c).getInt("best." + key, 0); }
+    static void setBest(Context c, String key, int v) { sp(c).edit().putInt("best." + key, v).apply(); }
 
     /** the simple look of the games (docs/GAMES-LOOK.md): the same screens without the scenes, the characters and the decoration (GameScene leaves them out) */
     static boolean simple(Context c) { return sp(c).getBoolean("simple", false); }

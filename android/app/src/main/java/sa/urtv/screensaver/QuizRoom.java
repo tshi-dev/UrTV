@@ -36,7 +36,7 @@ final class QuizRoom implements PhoneRoom {
 
     static final class Player {
         final String token; String name; int color; int score, streak, rank, prevRank, answer = -1, lastPoints, lastDelta;
-        int missed; long answerMs = -1, lastSeen, joinedAt; boolean left, waiting, lastKnown, out; Boolean lastOk; final long order;
+        int missed; long answerMs = -1, lastSeen, joinedAt; boolean left, waiting, lastKnown, out; Boolean lastOk; /** the character (GamePeople) and its skin tone */ int person, tone; final long order;
         final ArrayDeque<Long> sent = new ArrayDeque<>();
         Player(String token, String name, int color, long order) { this.token = token; this.name = name; this.color = color; this.order = order; }
     }
@@ -72,7 +72,9 @@ final class QuizRoom implements PhoneRoom {
     // ---------------------------------------------------------------- join
 
     /** the code is checked here too: 5 wrong codes lock joining for 60 s, 20 join attempts a minute for the room, 12 players, a late join waits for the next question */
-    @Override public synchronized Result join(String c, String name, int color, String token) {
+    @Override public Result join(String c, String name, int color, String token) { return join(c, name, color, token, null); }
+    /** `person`: the character the phone chose; one that somebody in the room has is refused («taken»), none chosen gets a free one */
+    @Override public synchronized Result join(String c, String name, int color, String token, String person) {
         long now = clock.getAsLong();
         if (phase == Phase.CLOSED || (phase == Phase.END && now - endAt > CODE_LIFE_AFTER_END_MS)) return new Result(false, "closed", null);
         if (now < lockedUntil) return new Result(false, "locked", null);
@@ -86,18 +88,30 @@ final class QuizRoom implements PhoneRoom {
         wrongCodes = 0;
         Player known = byToken(token);
         if (known != null) {            // the same phone coming back: its name, colour and score are as they were
-            known.left = false; known.out = false; known.missed = 0; known.lastSeen = now; bump();   // the same phone: back in, with its score
+            known.left = false; known.out = false; known.missed = 0; known.lastSeen = now; if (sitsElse(known)) known.person = GamePeople.free(people()); bump();   // the same phone: back in, with its score
             return new Result(true, null, known);
         }
         if (phase == Phase.END) return new Result(false, "closed", null);
         String n = cleanName(name);
         if (n.isEmpty()) return new Result(false, "name", null);
         if (activeCount() >= MAX_PLAYERS) return new Result(false, "full", null);
+        int who = GamePeople.index(person);
+        if (who >= 0 && sits(who)) return new Result(false, "taken", null);   // two people on one character: the second one chooses again
         Player p = new Player(newToken(), uniqueName(n), color >= 0 && color < COLORS ? color : (int) (nextOrder % COLORS), nextOrder++);
-        p.lastSeen = now; p.joinedAt = now; p.waiting = phase != Phase.LOBBY;
+        p.person = who >= 0 ? who : GamePeople.free(people()); p.tone = GamePeople.tone(person); p.lastSeen = now; p.joinedAt = now; p.waiting = phase != Phase.LOBBY;
         players.add(p); rerank(); bump();
         return new Result(true, null, p);
     }
+
+    private int[] people() { int[] v = new int[players.size()]; for (int i = 0; i < v.length; i++) v[i] = players.get(i).left ? -1 : players.get(i).person; return v; }
+    private boolean sits(int who) { for (Player p : players) if (!p.left && p.person == who) return true; return false; }
+    private boolean sitsElse(Player me) { for (Player p : players) if (p != me && !p.left && p.person == me.person) return true; return false; }
+    @Override public synchronized String takenPeople() { StringBuilder b = new StringBuilder("["); for (Player p : players) if (!p.left) b.append(b.length() > 1 ? "," : "").append(esc(GamePeople.IDS[p.person])); return b.append(']').toString(); }
+    /** the TV's «simple look»: the phones leave the characters out too */
+    private boolean simple;
+    synchronized void simple(boolean on) { if (on != simple) { simple = on; bump(); } }
+    /** the fastest right answer of the question that just closed, null when nobody was right */
+    synchronized Player fastest() { Player f = null; for (Player p : players) if (Boolean.TRUE.equals(p.lastOk) && (f == null || p.answerMs < f.answerMs)) f = p; return f; }
 
     /** letters, digits and single spaces only, at most 12 characters, nothing that reads as a link or an address */
     static String cleanName(String raw) {
@@ -150,10 +164,10 @@ final class QuizRoom implements PhoneRoom {
 
     // ---------------------------------------------------------------- the game
 
-    synchronized boolean canStart() { return phase == Phase.LOBBY && connectedCount() >= 2; }
+    synchronized boolean canStart() { return phase == Phase.LOBBY && connectedCount() >= 1; }   // one is enough: someone alone plays for their own best result
     private int connectedCount() { int n = 0; long now = clock.getAsLong(); for (Player p : players) if (!p.left && now - p.lastSeen <= CONNECTED_MS) n++; return n; }
 
-    /** OK on the TV with at least 2 players in: the first question opens */
+    /** OK on the TV with at least one player in: the first question opens */
     synchronized boolean start(List<Q> qs) {
         if (!canStart() || qs == null || qs.isEmpty()) return false;
         questions = new ArrayList<>(qs); index = -1;
@@ -332,8 +346,8 @@ final class QuizRoom implements PhoneRoom {
         p.lastSeen = clock.getAsLong();
         String ph = phase.name().toLowerCase(java.util.Locale.ROOT);
         StringBuilder b = new StringBuilder("{\"ok\":true,\"v\":").append(version).append(",\"ph\":\"").append(ph).append("\",\"me\":{\"n\":").append(esc(p.name))
-            .append(",\"k\":").append(p.color).append(",\"s\":").append(p.score).append(",\"r\":").append(activeRank(p)).append(",\"of\":").append(activeCount())
-            .append(",\"left\":").append(p.left).append("},\"pl\":").append(activeCount()).append(",\"dg\":").append(latinDigits ? 1 : 0);   // the TV's digits setting: the phone follows it
+            .append(",\"k\":").append(p.color).append(",\"p\":").append(esc(GamePeople.id(GamePeople.look(p.person, p.tone)))).append(",\"s\":").append(p.score).append(",\"r\":").append(activeRank(p)).append(",\"of\":").append(activeCount())
+            .append(",\"left\":").append(p.left).append("},\"pl\":").append(activeCount()).append(",\"dg\":").append(latinDigits ? 1 : 0).append(simple ? ",\"sm\":1" : "");   // the TV's digits setting: the phone follows it
         Q q = current();
         if ((phase == Phase.QUESTION || phase == Phase.REVEAL || phase == Phase.PAUSED) && q != null) {
             boolean open = phase == Phase.QUESTION || phase == Phase.PAUSED;
@@ -344,7 +358,9 @@ final class QuizRoom implements PhoneRoom {
             if (phase == Phase.REVEAL) {
                 b.append(",\"rv\":{\"c\":").append(q.correct).append(",\"ok\":").append(p.lastOk == null ? "null" : p.lastOk.toString()).append(",\"p\":").append(p.lastPoints)
                     .append(",\"st\":").append(p.streak).append(",\"r\":").append(activeRank(p)).append(",\"d\":").append(p.lastDelta).append(",\"cnt\":[")
-                    .append(counts[0]).append(',').append(counts[1]).append(',').append(counts[2]).append(',').append(counts[3]).append("]}");
+                    .append(counts[0]).append(',').append(counts[1]).append(',').append(counts[2]).append(',').append(counts[3]).append(']');
+                Player f = fastest(); if (f != null) b.append(",\"f\":{\"n\":").append(esc(f.name)).append(",\"k\":").append(f.color).append(",\"p\":").append(esc(GamePeople.id(GamePeople.look(f.person, f.tone)))).append(",\"me\":").append(f == p).append('}');
+                b.append('}');
             }
         }
         if (phase == Phase.END) b.append(",\"end\":{\"r\":").append(activeRank(p)).append(",\"of\":").append(activeCount()).append(",\"s\":").append(p.score).append('}');

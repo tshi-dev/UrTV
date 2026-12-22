@@ -56,6 +56,11 @@ public class CallAloudActivity extends GameActivity {
         for (String k : new String[] {"count", "time", "kids", "level"}) { GameChips.Row r = chips.get(k); int v = in == null ? -1 : in.getIntExtra(k, -1); if (r != null && v >= 0 && v < r.opts.length) r.picked = v; }
         chips.row = chips.rows.indexOf(chips.get("sides")); chips.col = chips.picked("sides");   // the one choice the phone game did not have: the focus starts on it, so the page is plainly a new one (else it looks like the page just left, and OK on «نلعب بالريموت» seems to do nothing)
     }
+    /** «كمّلوا بالجوالات» on the pause card: the same game's own screen, its room open */
+    @Override protected Runnable phonesWay() {
+        GameRegistry.Game g = GameRegistry.byId(src); if (g == null) return null;
+        return () -> { startActivity(new android.content.Intent().setClassName(this, getClass().getPackage().getName() + "." + g.activity).putExtra("room", true)); finish(); };
+    }
     @Override protected void onPause() { super.onPause(); keep(); }
     /** what was asked waits in the next games on this TV (the same list as the phone game's); a made-up logic puzzle is not kept, as there */
     private void keep() {
