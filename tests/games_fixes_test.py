@@ -85,9 +85,9 @@ check("8: a step's text keeps its last line whole (font padding on, 12 px under 
 
 # 9: the room page
 lob = base[base.index("protected final void drawPhoneLobby"):]
-check("9: the lobby says it in two short lines on the code's own card («صوّروا الكود», «على نفس الواي فاي»: the approved drawing) with the ADDRESS under them, never wider than the card (shrunk to fit), Latin digits, the code inside it: no separate code box",
-      'S.t("صوّروا الكود")' in lob and 'S.t("على نفس الواي فاي")' in lob and "while (us > 26 && measure(url, us) > w - 60) us -= 2;" in lob and "inCard(qr, addr, " in lob and "phones.code" not in lob and "codeBox" not in lob)
-check("9: its words have their English", all(tsv.get(w) for w in ("صوّروا الكود", "على نفس الواي فاي")))
+check("9: the lobby says it in two short lines on the code's own card («صوّروا الكود», «على نفس الواي فاي، أو اكتب العنوان»: the approved drawing) with the ADDRESS under them, never wider than the card (shrunk to fit), Latin digits, the code inside it: no separate code box",
+      'S.t("صوّروا الكود")' in lob and 'S.t("على نفس الواي فاي، أو اكتب العنوان")' in lob and "while (us > 26 && measure(url, us) > w - 60) us -= 2;" in lob and "inCard(qr, addr, " in lob and "phones.code" not in lob and "codeBox" not in lob)
+check("9: its words have their English", all(tsv.get(w) for w in ("صوّروا الكود", "على نفس الواي فاي، أو اكتب العنوان")))
 
 # 10: the rows are never under the fold
 su = base[base.index("protected final void setup("):base.index("private float chipRow")]

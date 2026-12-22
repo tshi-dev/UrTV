@@ -882,7 +882,7 @@ public abstract class GameActivity extends Activity {
         FrameLayout.LayoutParams qp = new FrameLayout.LayoutParams(px(side), px(side), Gravity.CENTER_HORIZONTAL | Gravity.TOP); qp.topMargin = px(full ? 38 : 60);
         qr.addView(new QuizActivity.QrView(this, QrCode.encode(phones.url + (en ? "?l=en" : ""))), qp);
         inCard(qr, centered(S.t("صوّروا الكود"), fitLine(S.t("صوّروا الكود"), full ? 52 : 72, w - 50), GameLook.WORD, true), full ? 446 : 566, full ? 80 : 112);
-        inCard(qr, centered(S.t("على نفس الواي فاي"), fitLine(S.t("على نفس الواي فاي"), full ? 32 : 38, w - 60), GameLook.soft(GameLook.WORD, 0xCC), false), full ? 528 : 684, 56);
+        inCard(qr, centered(S.t("على نفس الواي فاي، أو اكتب العنوان"), fitLine(S.t("على نفس الواي فاي، أو اكتب العنوان"), full ? 32 : 38, w - 120), GameLook.soft(GameLook.WORD, 0xCC), false), full ? 528 : 684, 56);
         String url = phones.url.replace("http://", "");   // for a phone whose camera reads no code: Latin digits always, the room's number is its end
         float us = full ? 40 : 48; while (us > 26 && measure(url, us) > w - 60) us -= 2;
         TextView addr = centered("\u2066" + url + "\u2069", us, GameLook.WORD, true); addr.setTextDirection(View.TEXT_DIRECTION_LTR); addr.setSingleLine(true);
