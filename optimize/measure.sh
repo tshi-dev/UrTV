@@ -5,14 +5,18 @@
 #   optimize/measure.sh before --quick         4.4, run.sh's default: no restart, 45 s on the home screen (kept awake), then read (about 1 minute)
 #   optimize/measure.sh power                  what UrTV holds right now: Doze, wake locks, alarms, jobs (read-only, see optimize/power.sh)
 #   optimize/measure.sh saver --screensaver    start the screensaver, read after 60 s while it runs, then leave it
+#   ... LABEL [mode] --speed                    also the speed of our home (docs/PERF.md B, C, D), as the full measure does by itself: three starts, three
+#                                              returns, the tray's frames (about 2 minutes; the home is closed and opened, the focus moves along the tray)
+# Every other reading adds only the frames the home has already drawn, read and nothing pressed. All of it goes to optimize/run/speed-<label>.txt.
 # The TV is kept awake while it settles (its screensaver timeout is stretched, then put back), so a screensaver
 # kicking in can't spoil an idle reading. Writes optimize/run/ram-<label>.txt, adds a line to optimize/run/summary.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PY:-optimize/venv/bin/python}"
 [ "${1:-}" != power ] || exec optimize/power.sh   # what UrTV holds right now (Doze, wake locks, alarms, jobs); read-only
-label="${1:?usage: optimize/measure.sh LABEL [--now|--quick|--screensaver]}"
-mode="${2:-}"
+label="${1:?usage: optimize/measure.sh LABEL [--now|--quick|--screensaver] [--speed]}"
+mode="${2:-}"; speed=no
+if [ "$mode" = --speed ]; then mode="${3:-}"; speed=yes; elif [ "${3:-}" = --speed ]; then speed=yes; fi
 RUN="${URTV_RUN_DIR:-optimize/run}"
 mkdir -p "$RUN"
 out="$RUN/ram-$label.txt"
@@ -133,3 +137,44 @@ printf '| %s | %s | %s | %s | %s | %s |\n' "$label" "$avail" "$swap" "$procs" "$
 ours() { local v; v=$(sed -nE "s/^$1:[[:space:]]*TOTAL( PSS:)?[[:space:]]*([0-9]+).*/\2/p" "$out" | sed -n 1p); if [ -n "$v" ]; then echo "$(( v / 1024 )) MB"; else echo "not running"; fi; }
 echo "tweaks at this reading: $(sed -n '/^== tweaks/,/^== our apps/p' "$out" | grep = | tr -d '\r' | paste -sd' ' -)"
 echo "our apps (TOTAL PSS): screensaver $(ours sa.urtv.screensaver), home $(ours sa.urtv.home)"
+
+# ---- the speed of our home (4.4): the numbers of docs/PERF.md B (start), C (return) and D (the tray's frames), so a run before and a run after can be
+# compared on the same TV. Never fails the reading: a TV that does not say a number has none in the line.
+H=sa.urtv.home; sp="$RUN/speed-$label.txt"
+[ "$mode" != "" ] || speed=yes   # the full measure (restarted, settled)
+median() { sort -n | awk '{v[NR]=$1} END {if (NR) print v[int((NR+1)/2)]}'; }
+opened() { sed -n 's/^TotalTime: *\([0-9][0-9]*\).*/\1/p' <<< "$1" | sed -n 1p; }   # am start -W: ms until the first frame
+frames() {   # dumpsys gfxinfo's summary as one phrase; nothing when it drew nothing
+  awk -F': *' '/^Total frames rendered/ {n=$2} /^Janky frames:/ {split($2, a, "[()]"); j=a[2]} /^(50|90|95|99)th percentile/ {sub(/ms.*/, "", $2); p=p (p ? "/" : "") $2}
+    END {if (n + 0) printf "%s frames, janky %s, 50/90/95/99th: %s ms", n, j, p}' <<< "$1"
+}
+speed_of_home() {
+  local i r starts="" returns="" g line="" shown
+  tv "pm path $H" 2> /dev/null | grep -q '^package:' || { echo "speed: our home is not on this TV"; return 0; }
+  if [ "$speed" = yes ] && [ "$mode" != --screensaver ]; then
+    echo "measuring the home's speed (about 2 minutes): please leave the remote…"
+    for i in 1 2 3; do
+      r=$(tv "am force-stop $H; sleep 3; am start -W -n $H/.MainActivity; sleep 8" 2> /dev/null | tr -d '\r') || r=""
+      starts+="$(opened "$r") "
+    done
+    for i in 1 2 3; do
+      r=$(tv "am start -W -a android.settings.SETTINGS > /dev/null 2>&1; sleep 5; am start -W -n $H/.MainActivity; sleep 3" 2> /dev/null | tr -d '\r') || r=""
+      returns+="$(opened "$r") "
+    done
+    starts=$(tr ' ' '\n' <<< "$starts" | grep . | median || true); returns=$(tr ' ' '\n' <<< "$returns" | grep . | median || true)
+    [ -z "$starts" ] || line+="start $starts ms, "
+    [ -z "$returns" ] || line+="return $returns ms, "
+    shown=$(tv "dumpsys activity activities 2> /dev/null | grep -m1 -E 'topResumedActivity|mResumedActivity'" 2> /dev/null) || shown=""
+    if grep -q "$H/" <<< "$shown"; then   # keys only while our home is what is on the screen; a dot each: a command silent for 60 s is cut off
+      tv "dumpsys gfxinfo $H reset > /dev/null; for r in 1 2; do for k in RIGHT LEFT; do for i in 1 2 3 4 5 6 7 8; do input keyevent KEYCODE_DPAD_\$k; echo .; sleep 0.4; done; done; done" > /dev/null 2>&1 || true
+      line+="the tray: "
+    else line+="(our home was not in front: no keys pressed) since it started: "; fi
+  else line="since it started: "; fi
+  g=$(tv "dumpsys gfxinfo $H 2> /dev/null | grep -E '^(Total frames rendered|Janky frames:|50th|90th|95th|99th)'" 2> /dev/null | tr -d '\r') || g=""
+  g=$(frames "$g") || g=""
+  line="speed ($label): $line${g:-no frames said}"
+  { echo "$line"; tv "logcat -d -s UrTVHome 2> /dev/null | grep -E 'resume to (first photo frame|sharp photo)' | tail -n 6" 2> /dev/null | tr -d '\r'; } > "$sp" || true
+  sed -n 1p "$sp"
+  case "$label" in after*) sed -n 1p "$RUN/speed-before${label#after}.txt" 2> /dev/null || true ;; esac   # beside it: what it was before
+}
+speed_of_home || echo "speed: not measured"

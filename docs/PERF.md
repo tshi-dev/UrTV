@@ -4,6 +4,8 @@ For the tester. Every step runs once on the old build (4.3.2) and once on the ne
 
 `H=sa.urtv.home`, `S=sa.urtv.screensaver`. Before each step: `adb logcat -c`.
 
+**The short way (4.4)**: B, C and D in one go, about 2 minutes: `optimize/measure.sh before --speed` on the old build, `optimize/measure.sh after --speed` on the new one (it prints both lines). Add `--now` after the label to skip the restart: `optimize/measure.sh before --now --speed`. The full measure (`optimize/run.sh --measure`) does it by itself. The numbers are kept in `optimize/run/speed-before.txt` and `speed-after.txt`. A quick reading (the default of `optimize/run.sh`) presses nothing and gives only the frames the home has drawn since it started. Three starts are few: do the steps below when the two lines are close.
+
 ## A. Network requests (G3)
 
 The new build writes one line per 10 minutes of requests, per app, tag `UrTVNet`:
