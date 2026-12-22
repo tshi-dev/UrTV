@@ -34,6 +34,7 @@ row = clock[clock.index("        String wayNow = "):clock.index("        String 
 CASES = [("the default home", "tiles,classic,100,1,d", "tiles,classic,100,1,d", 1), ("a light home", "tiles,classic,100,1,l", "tiles,classic,100,1,l", 1),
          ("icons", "icons,classic,100,1,d", "icons,classic,100,1,d", 1), ("«زجاجي» at 80 %, two rows, light", "glass,tvos,80,2,l", "glass,tvos,80,2,l", 1),
          ("«كنبة» with banners", "banners,couch,100,1,d", "banners,couch,100,1,d", 1),
+         ("«كنبة» in light", "glass,couch,100,1,l", "glass,couch,100,1,l", 1),
          ("changed: another way", "tiles,classic,100,1,d", "icons,classic,100,1,d", 2), ("changed: another size", "glass,tvos,80,2,d", "glass,tvos,120,1,d", 2),
          ("changed: the light", "tiles,classic,100,1,d", "tiles,classic,100,1,l", 2), ("changed: «كنبة» left", "tiles,couch,100,1,d", "tiles,classic,100,1,d", 2),
          ("changed: «كنبة» chosen", "tiles,classic,100,1,d", "tiles,couch,100,1,d", 2)]
@@ -47,6 +48,7 @@ with tempfile.TemporaryDirectory() as tmp:
         glass = {"tiles": "tiles"}
         for (name, was, fresh, want), got in zip(CASES, out):
             g = got.split(); way, layout, size, rows, light = fresh.split(",")
+            if layout == "couch": way, light = "icons", "d"   # 4.4: «كنبة» is one glass tray of icons whatever the other looks' way is, and its light mode is its own
             ok = len(g) == 6 and int(g[0]) == want and g[1] == way and g[4] == str(layout == "couch").lower() and g[5] == str(light == "l").lower() and (way != "glass" or (abs(float(g[2]) - int(size) / 100) < .001 and g[3] == rows))
             check(f"{name}: built {want} time(s), and it shows the setting of now", ok, got)
 sys.exit(1 if failed else 0)

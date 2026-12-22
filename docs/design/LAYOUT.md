@@ -10,6 +10,8 @@ The numbers are pixels of the 1920 × 1080 screen ("1080p px"). The home scales 
 5 % overscan-safe area and 48 dp side margins, Google TV's and tvOS's focus scale of about 1.05 to 1.1, and 10-foot legibility (text read from 3 m on
 a 55" panel: about 22 px at 1080p is the floor for anything a person must read; under it a line is decoration).
 
+> **«كنبة» has its own whole look since 22 December 2026: §10.** Where a line below speaks of «كنبة»'s side column, its strip or its clock, §10 replaces it.
+
 ## 1. One grid
 
 | Rule | Value | In code |
@@ -160,3 +162,49 @@ which must show as its monogram.
 The football home's three widgets (their page's own layout, `fb*`) were already on the grid's edges in the before shots; their type is still the
 page's (some under 22): listed in LAYOUT-QA.md. «tvOS» (the layout) keeps its own row (`CardBox.tvosRow`). Rows on ↓ and settings backup are another
 session's.
+
+## 10. The look «كنبة», whole
+
+Approved on four pictures, 22 December 2026 (night, golden hour, Riyadh, the settings). Every number is px of the 1920 x 1080 screen, scaled by the
+screen's height, and lives in **one file with no Android in it**, `CouchPlan` (the home) and `CouchStyle` (the settings). The other looks use none of it.
+
+| Part | Numbers | In code |
+|---|---|---|
+| **The two edges** | 186 at each side; the row of cards and the tray start and end on them | `CouchPlan.SIDE`, `WIDTH` |
+| **The clock** | the light face, ٨ (or 8) 288 high and 1.3 times as tall as the font, top 137 (112 at the least), in the middle | `CouchClock`, `CouchPlan.DIGIT` |
+| **The date** | 34, over the clock on its axis; it gives way while the buttons' row is open | `CouchHome` |
+| **The greeting / the button** | 28 at the start side; one round button of 72 at the end side, the others come out beside it | `CouchHome`, `PillBar.couch` |
+| **The cards** | one row, three at most, 128 high, 28 between, radius 28, their foot 242 over the screen's | `CouchPlan.card`, `cardLeft` |
+| **The tray** | icons of 112 (radius 28), 26 between, 28 and 22 inside, radius 44, 54 from the foot; settings and all apps last; more than eleven scroll | `CouchPlan.tray` |
+| **The focus** | 1.16, 8 up, a white ring of 4 outside the icon, the name under the tray; 240 ms | `MainActivity.couchFocus`, `CouchRing` |
+| **The settings** | two columns: a plain list of sections, rows of 86; the focus a white row | `CouchStyle` |
+
+**One picture.** The digits, their shadow, their light edge and the mountain in front of them are **one finished bitmap**, drawn by the CPU off the UI thread
+(`CouchClock.draw`): the digits as outlines filled with the scene's own blurred copy made light, then the scenery's cut-out erased from them (`DST_OUT`). The
+view copies it to the screen pixel for pixel. A minute makes a new bitmap and swaps it whole; the old one stays until then. A scene is shown only when its photo
+and its clock are both ready, and it leaves as a whole (`CouchShow`, 1600 ms). There is no slow zoom: the clock would be scaled.
+
+**Behind the mountain, decided here and not on the TV.** `assets/scenes/couch-clock.tsv` has a line a scene: the photo's size in bytes, the digits' top, the cut-out
+or none, and the scene's dark. `tests/couch_clock_test.py` proves it for 1440 minutes, Arabic and Latin digits, 12 and 24 hours: the scenery hides the lowest
+fifth at most, and at least half of what tells one digit from another is seen. A scene that is not in the table, or whose photo is another file, has the clock in
+front. A cut-out that does not open: once more, then the next scene; never the scene without its mountain. Weak TVs have the mountain too.
+
+**White digits, always readable.** Every part of every digit has 3 to 1 at least with what is behind it, in all 16 scenes, at every minute. When a scene (or a
+photo of the person's own) is brighter than that, one measured number, `lift`, makes the sky under the digits darker with the scene's own dark (whole down to
+their foot, gone at 720), the digits a little whiter and their shadow stronger: as much as the scene needs, and nothing where it needs nothing
+(`CouchPlan.sky`; `tests/couch_plan_test.py` measures the 16 scenes and even greys up to white). The date and the greeting are white with them (4.5 to 1). In
+the fog the digits and the words are dark, and the sky is left as it is. The darker sky is drawn by the clock's own view: it comes and goes with the digits.
+
+**One kind of digits.** The clock, the date and the cards follow «الأرقام»; when nothing says which, 123 in English and ١٢٣ in Arabic (`Tr.latinDigits`, the
+pages' own rule).
+
+**One glass.** The scene is made small and blurred once when it comes (`CouchGlass.bake`); the cards, the tray and the button draw their own piece of it under the
+scene's dark (0.50, 0.46, 0.42) and a fine line. A weak TV (`Ram.low`): a flat tint, no picture.
+
+**The cards.** Every kind of card has the same low form: a label, one strong line, two short lines at the side; a verse or a dhikr its text, whole (the page's
+`#couch=1`, `couchForm`). Never chosen a card: the next prayer, the team's match, the weather. The home's question (the city, an update) is the row's last card
+while it is there. One card alone is one of the three, in the middle, and the tray then hugs its icons.
+
+**Light.** The same picture with light cards and dark words on them. Never a white wash over the photo.
+
+**A large font** makes the words at the top and the names 1.15 times as large at most; the clock and the boxes stay.

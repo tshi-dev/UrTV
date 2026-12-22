@@ -55,6 +55,33 @@
   html.row .week .hd{justify-content:flex-start;padding-top:calc(12px*.4);padding-top:max(6px,calc(var(--cr,12px)*.4))}html.row .week .hd::after{display:none}   /* 4.4 the owner: a card's title at the start (right) in every layout, clear of the rounded corner */
   html.row .week li{justify-content:center;text-align:center}
   html.widget .week{width:100%}
+  /* 4.4 «كنبة» (#couch=1, LAYOUT.md §10): words only, on the glass the launcher draws under the page (CouchHome). Every card, whatever its kind, is one form:
+     a label, one strong line, two short lines at its side. Sizes in 1080p px (--u); couchCards() fits each line into its place, nothing is cut. */
+  html.couch .mid,html.couch .mid.n2,html.couch .mid.n3{display:grid;grid-template-columns:repeat(var(--cn,1),minmax(0,1fr))!important;gap:calc(28*var(--u))!important;height:100vh!important;min-height:0!important;padding:0!important;margin:0!important}
+  html.couch .mid .week{position:relative;display:block!important;direction:inherit;grid-column:auto!important;grid-row:1!important;width:100%!important;max-width:none!important;justify-self:stretch!important;height:100vh!important;min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:calc(28*var(--u))!important;background:none!important;box-shadow:none!important;transform:none!important;zoom:1!important;color:var(--hink,#fff);overflow:hidden}
+  html.couch .week::before,html.couch .week::after,html.couch .week .micmark,html.couch .week .turnmark,html.couch .week > .hd{display:none!important}
+  html.couch .week.coff{display:none!important}
+  html.couch .week > ul{display:block!important;height:100%!important;padding:0!important;margin:0!important}
+  html.couch .week li.cf{position:static;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:calc(20*var(--u));height:100%!important;margin:0!important;border:0!important;background:none!important;padding:0 calc(28*var(--u))!important;text-align:start!important;color:inherit!important;opacity:1!important;font-size:calc(24*var(--u))!important}
+  html.couch li.cf .cfa{flex:1 1 0;min-width:0;display:block;text-align:right}
+  html.couch li.cf .cfl{display:block;white-space:nowrap;font-weight:400;font-size:calc(22*var(--u)*var(--cl,1));line-height:1.5;color:var(--hsub,rgba(255,255,255,.8))}
+  html.couch li.cf .cfm{display:block;white-space:nowrap;font-weight:500;font-size:calc(var(--cm,34)*var(--u));line-height:1.45;color:var(--hink,#fff)}
+  html.couch li.cf .cfm.two{white-space:normal;line-height:1.35}
+  html.couch li.cf .cfm.txt{white-space:normal;font-weight:400;line-height:1.5;padding-top:.2em}   /* the high marks (the one over «الله») stay clear of the label */
+  html.couch li.cf .cfm span{display:inline!important;overflow:visible!important;white-space:normal!important;max-width:none!important;margin:0!important;padding:0!important}
+  html.couch li.cf .cfm.quran{line-height:1.75}html.couch li.cf .cfm.quran .qt{font-family:'UthmanicHafs','Thmanyah',serif;font-size:1.2em}
+  html.couch li.cf .cfm .orn{font-family:'NotoMarks','Noto Naskh Arabic',serif}
+  html.couch .mid .week.stocks{padding:0!important}
+  html.couch li.cf .cfs{flex:0 0 auto;display:block;font-size:calc(var(--cs,24)*var(--u));line-height:1.5;text-align:left;color:var(--hsub,rgba(255,255,255,.86))}
+  html.couch li.cf .cfs div{display:block;white-space:nowrap}
+  html.couch .week.cfalb{display:flex!important;align-items:center;justify-content:space-between;padding:0 calc(28*var(--u))!important}
+  html.couch .week.cfalb > .hd{display:block!important;flex:1 1 auto;padding:0!important;margin:0!important;font-weight:400;font-size:calc(22*var(--u));color:var(--hsub)}
+  html.couch .week.cfalb > ul{flex:0 0 auto;width:calc(180*var(--u));height:calc(100*var(--u))!important}
+  html.couch .week.cfalb li.alb{position:static!important;display:block!important;width:100%;height:100%!important;padding:0!important;margin:0!important;border:0!important;background:none!important}
+  html.couch .week.cfalb li.alb .af{width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border-radius:calc(16*var(--u))!important}
+  html.couch .week.cfalb li.alb .ac{display:none!important}
+  html.couch .week.cfalb li.alb.none{font-size:calc(22*var(--u));white-space:normal}
+  html.couch .week.lf{box-shadow:inset 0 0 0 calc(4*var(--u)) var(--hink,#fff)!important}
   /* 4.4 beta 2 the full look «tvOS» (#tvos=1, the owner approved docs/mockups/tvos-preset/): each card a glass rectangle (no pill) over the home,
      a flat translucent fill and a 1 px edge (the owner: no decoration), a stronger fill on a weak TV (lowram); the focused one a little bigger (not on a weak TV); the focus ring as always */
   html.tvos .mid{padding:0 .5vw}
@@ -1494,6 +1521,15 @@ if (FROST) {
   const r = document.documentElement;
   r.classList.add('frost');
   r.style.setProperty('--u', (u > 0 && u < 8 ? u : Math.max(.25, (screen.height || 1080) / 1080)) + 'px');
+}
+// 4.4 «كنبة» (#couch=1, LAYOUT.md §10): the words of the cards on the launcher's own glass, in its ink (#hink=, #hsub=)
+const COUCH = CONFIG.widget && _Q.get('couch') === '1' && _Q.get('row') === '1';
+if(COUCH){
+  const u = parseFloat(_Q.get('u')), r = document.documentElement, ok = v => /^rgba\(\d{1,3},\d{1,3},\d{1,3},(0|1|0?\.\d{1,3})\)$/.test(v || '');
+  r.classList.add('couch');
+  r.style.setProperty('--u', (u > 0 && u < 8 ? u : Math.max(.25, (screen.height || 1080) / 1080)) + 'px');
+  if(ok(_Q.get('hink'))) r.style.setProperty('--hink', _Q.get('hink'));
+  if(ok(_Q.get('hsub'))) r.style.setProperty('--hsub', _Q.get('hsub'));
 }
 document.documentElement.style.setProperty('--walldim', (CONFIG.wallDim / 100).toFixed(2));
 (() => {   // the home's cards in the tray's glass (see html.hcard); nothing without the two values, so every other page is as it was
@@ -3668,6 +3704,7 @@ function buildCards(){
   const FIT = (_Q.get('fit') || '').split(',');
   CARDS.forEach(c => { if(FIT[c.i] === 'wide') c.el.classList.add('fwide'); if(FIT[c.i] === 'row4') c.el.classList.add('frow4'); });
   markLive();
+  if(COUCH){ couchBuild(); return; }
   rowOverflow(+(_Q.get('slots') || 3));
 }
 
@@ -3749,7 +3786,7 @@ function cardRects(){
 }
 let RECTS_SAID = '';
 function sayRects(){   // once a change: the layout check reads it from the log (a WebView's console goes to logcat)
-  if(!FROST) return;
+  if(!FROST && !COUCH) return;
   const now = cardRects();
   if(now === RECTS_SAID) return;
   RECTS_SAID = now;
@@ -3759,7 +3796,7 @@ function sayRects(){   // once a change: the layout check reads it from the log 
 }
 function liveRect(kind = 'tasks'){
   const c = liveCards().find(x => x.kind === kind);
-  if(!c) return '';
+  if(!c || (COUCH && !c.el.offsetParent)) return '';   // not on the screen: no place
   const b = c.el.getBoundingClientRect();
   return [b.left, b.top, b.width, b.height].map(v => v.toFixed(1)).join(',');
 }
@@ -3886,7 +3923,7 @@ function renderPanel(animate, ...kinds){
 
 let cardError = false;
 function renderCard(card, animate, keepSize){
-  try{ drawCard(card, animate, keepSize); }
+  try{ if(COUCH){ if(LISTS.includes(card.eff) || card.kind === 'nextmatch') card.cap = 1; drawCard(card, false, true); } else drawCard(card, animate, keepSize); }
   catch(e){
     if(!cardError) console.error('UrTV card ' + card.kind);
     cardError = true;
@@ -3960,7 +3997,7 @@ function drawCard(card, animate, keepSize){
   if(!keepSize){ card.base = rows.length; card.len0 = card.len || 0; }   // what full size holds: the rows of a page, the length of the text
   if(P === 'matches'){ fillCrests(ul); if(wrote){ shortenRows(ul); fitLive(ul); } alignGames(card); }
   fitQuote(ul);
-  if(CONFIG.tafsir) fitTafsir(ul);
+  if(CONFIG.tafsir && !COUCH) fitTafsir(ul);
   ul.classList.remove('flip');
   if(animate){ void ul.offsetWidth; ul.classList.add('flip'); }
 }
@@ -4025,6 +4062,7 @@ function shrinkByContent(c){
 // The screensaver's pair beside the small clock
 // the bottom row down (and keeps 2vh of air)
 function fitCards(){
+  if(COUCH){ couchCards(); setTimeout(sayRects, 50); return; }
   frostSlots();
   try{ return fitCards0(); }finally{ frostColumn(); setTimeout(sayRects, 50); }
 }
@@ -4066,6 +4104,130 @@ function pairTooTall(){
   const room = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2 * parseFloat(cs.rowGap)
     - document.querySelector('.top').offsetHeight - document.querySelector('.bottom').offsetHeight - .02 * innerHeight;
   return Math.max(...CARDS.map(c => c.el.offsetHeight)) > room + .5;
+}
+
+// ---- 4.4 «كنبة» (LAYOUT.md §10): each card in one low form, {l: the label, m: the strong line, s: [two short lines]} or a text {l, t}.
+// drawCard draws the card as always, into a list that is not on the page; couchForm says it in the form's words. A kind with no words of its own
+// here takes its first line, so a card is never empty and never left out.
+function couchBuild(){
+  CARDS.forEach(c => {
+    c.out = c.ul;
+    if(c.kind === 'album' && CONFIG.own){ c.el.classList.add('cfalb'); return; }   // the photo itself stays in its card
+    const box = document.createElement('div');
+    c.ul = document.createElement('ul'); c.hd = document.createElement('div');
+    box.className = 'week'; box.append(c.hd, c.ul);
+    c.out.textContent = '';
+  });
+  couchRow();
+  addEventListener('resize', () => { couchRow(); couchCards(); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => couchCards());
+}
+// how many cards the page has room for (the launcher keeps a place for a notice); the ones over take turns in the last place. Whose turn it is the launcher
+// says (couchTurn): its focus targets are the cards that show (HomeCard, CouchPlan.places and shown: the same two rules)
+const COUCH_CARD = 497.33, COUCH_GAP = 28;
+let COUCH_TURN = 0;
+function couchPlaces(width, n){   // width in 1080p px
+  return Math.max(1, Math.min(n, 3, n > 1 ? Math.round((width + COUCH_GAP) / (COUCH_CARD + COUCH_GAP)) : 1));
+}
+function couchRow(){
+  const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1, k = couchPlaces(innerWidth / u, CARDS.length);
+  document.documentElement.style.setProperty('--cn', k);
+  const over = CARDS.length > k;
+  CARDS.forEach((c, i) => c.el.classList.toggle('coff', over && i !== k - 1 + COUCH_TURN % (CARDS.length - k + 1) && i >= k - 1));
+}
+function couchTurn(n){ COUCH_TURN = n; couchRow(); couchCards(); }
+const txt = (el, q) => { const e = el && el.querySelector(q); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+// «غداً ٨:٣٠ م» in two lines: the day, the time
+const dayTime = s => { const m = /^(.*?)[\u060c,]?\s+([\d\u0660-\u0669]{1,2}:[\d\u0660-\u0669]{2}.*)$/.exec(s); return m ? [m[1], m[2]] : [s]; };
+const andSplit = s => s.split(' و ').map((x, i) => i && document.documentElement.lang === 'ar' ? '\u0648 ' + x : x);
+function couchPrayer(){   // the next prayer and the two after it
+  const p = riyadhParts(), mins = p.h * 60 + p.mi + p.s / 60, n = PRAYERS.length;
+  let i = PRAYERS.findIndex(x => x.h * 60 + x.mi > mins);
+  const left = i < 0 ? PRAYERS[0].h * 60 + PRAYERS[0].mi + 1440 - mins : PRAYERS[i].h * 60 + PRAYERS[i].mi - mins;
+  i = Math.max(0, i);
+  const say = x => `${prayerName(x)} ${timeParts(x.h, x.mi).t}`;
+  return {next: say(PRAYERS[i]), left: andSplit(untilAdhan(left)), after: [1, 2].map(k => say(PRAYERS[(i + k) % n]))};
+}
+function couchForm(c){
+  const P = c.eff, li = c.ul.firstElementChild, hd = (c.hd.querySelector('span') || c.hd).textContent.trim();
+  const l = c.kind === 'nextmatch' ? 'مباراة فريقك' : PANEL_TITLE[P] || hd, empty = txt(c.ul, 'li.empty');
+  if(P === 'hourly'){   // the weather now, with the day's highest and lowest
+    const today = cityToday(), d = FORECAST.find(x => x.date === today), now = sdText('wx-temp'), h = HOURLY.find(x => x.t > hourKey() && x.temp != null);
+    if(now || h) return {l: sdText('wx-city') || CONFIG.city, m: now ? now + ' ' + sdText('wx-desc') : `${ar(Math.round(h.temp))}° ${WX_CODES[h.code] || ''}`,
+      s: d ? ['العظمى' + ` ${ar(Math.round(d.hi))}°`, 'الصغرى' + ` ${ar(Math.round(d.lo))}°`] : []};
+  }
+  if(empty || !li) return {l, m: empty || 'جارٍ التحميل…', s: []};
+  if((P === 'nextprayer' || P === 'prayers' || P === 'prayerrow') && PRAYERS.length){
+    const q = couchPrayer();
+    return P === 'nextprayer' ? {l, m: q.next, s: q.left.length > 1 ? ['بعد' + ' ' + q.left[0], q.left[1]] : ['بعد', q.left[0]]} : {l: 'مواقيت اليوم', m: q.next, s: q.after};
+  }
+  if(P === 'forecast'){
+    const days = [...c.ul.querySelectorAll('li.fc')].map(x => ({d: txt(x, 'span'), w: txt(x, '.ep'), hi: txt(x, '.hi'), lo: txt(x, '.lo')})), a = days.slice(1, 4);
+    if(a.length) return {l, m: `${a[0].d} ${a[0].hi} ${a[0].w}`, s: a.slice(1).map(x => `${x.d} ${x.hi}`)};
+    return {l, m: `${days[0].d} ${days[0].hi} ${days[0].w}`, s: []};
+  }
+  if(P === 'matches'){
+    const nm = [...li.querySelectorAll('.nm')].map(x => x.textContent.trim()), sc = txt(li, '.sc');
+    if(nm.length > 1) return {l, m: `${nm[0]} ${sc || '×'} ${nm[1]}`, short: nm.map(x => TEAM_SHORT[x] || x).join(` ${sc || '×'} `),
+      s: li.classList.contains('lv') ? txt(li, '.lvm').split(SEP.trim()).map(x => x.trim()) : li.classList.contains('done') ? [txt(li, '.dt'), txt(li, '.mwhen')] : txt(li, '.live') ? [txt(li, '.live')] : dayTime(txt(li, '.mwhen'))};
+    return {l, m: li.textContent.trim(), s: []};
+  }
+  if(P === 'stocks') return {l: ['الأسهم', txt(c.hd, '.until').split(SEP)[0] || txt(li, '.cl')].filter(Boolean).join(SEP), m: `${(li.querySelector('.nm') || li).firstChild.textContent.trim()} ${txt(li, '.px')}`, s: [txt(li, '.chg')]};
+  if(P === 'tasks') return {l, m: li.textContent.trim(), s: CONFIG.tasks.length > 1 ? [qty(CONFIG.tasks.length, UNIT.task)] : []};
+  if(P === 'shows') return {l, m: txt(li, 'span'), s: [txt(li, '.ep'), txt(li, '.dt')]};
+  if(P === 'today'){ const x = c.ul.children[c.page % c.ul.children.length]; return {l: txt(x, '.k'), m: txt(x, '.v').replace(SEP, ' '), s: andSplit(txt(x, '.r'))}; }
+  if(P === 'year'){ const y = yearFacts(); return {l: 'السنة' + ' ' + ar(y.y), m: `اليوم ${ar(y.day)} من ${ar(y.total)}`, s: [ar(y.pct) + (LATIN ? '%' : '٪')]}; }
+  if(P === 'adhkar' && !li.classList.contains('adw')){
+    const q = c.ul.querySelector('.quote');
+    if(q && q.textContent.length > 420){ const [a, b] = ADHKAR_HEAD[adhkarWindow() || 'evening']; return {l: 'أذكار', m: a, s: [b]}; }   // the night's two verses are never cut: named, with their time
+  }
+  if(li.classList.contains('adw')) return {l: 'أذكار', m: hd, s: dayTime(li.textContent.trim())};
+  const q = c.ul.querySelector('.quote');
+  if(q) return {l: [hd, txt(c.ul, '.src')].filter(Boolean).join(SEP), t: q.textContent.replace(/\s+/g, ' ').trim(), h: q.innerHTML, q: q.classList.contains('quran')};   // the text as its own card writes it (the Quran's face, ﷺ)
+  const spc = c.ul.querySelector('li.spc');
+  if(spc){   // the sports cards' own short line: «name، place، points» or the game and its time under it
+    const b = txt(spc, 'b') || spc.textContent.trim(), sub = txt(spc, '.sps'), me = P === 'minitable' ? txt(c.ul, '.sptr.on b') || txt(c.ul, '.sptr b') : '', cut = me && b.startsWith(me + ' ') ? ['', me, b.slice(me.length + 1)] : null;
+    const s = (cut ? cut[2] : sub).split(/\u060c\s|,\s|\s\u00b7\s/);
+    return {l: hd || l, m: cut ? cut[1] : b, s: s.length > 2 ? [s[0], s.slice(1).join(' ')] : s.length > 1 ? s : dayTime(s[0])};
+  }
+  const parts = [...li.children].map(x => x.textContent.trim()).filter(Boolean);
+  return {l: hd || l, m: parts[0] || li.textContent.trim(), s: parts.slice(1, 3)};
+}
+const COUCH_LONG = ['verse', 'hadith', 'wisdom', 'adhkar'];
+function couchCards(){
+  for(const c of CARDS){
+    if(c.kind === 'album' && CONFIG.own){ setText(c.hd, CONFIG.albumTitle ? PANEL_TITLE.album : ''); continue; }
+    if(!c.eff) continue;
+    for(let k = 0; k < 14; k++){
+      let f;
+      try{ f = couchForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'لا تتوفر بيانات الآن', s: []}; }
+      const s = (f.s || []).filter(Boolean).slice(0, 2);
+      const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}</div></div>${s.length ? `<div class="cfs">${s.map(x => `<div dir="auto">${esc(x)}</div>`).join('')}</div>` : ''}</li>`;
+      if(!setHTML(c.out, html) && c.fitW === innerWidth && c.fitted) break;
+      if(!c.el.offsetParent){ c.fitted = false; break; }
+      c.fitW = innerWidth;
+      c.fitted = couchFit(c.out.firstElementChild, f);
+      if(c.fitted || !COUCH_LONG.includes(c.eff) || !f.t) break;
+      c.maxLen = Math.floor((c.maxLen ? Math.min(c.maxLen, c.len || f.t.length) : c.len || f.t.length) * .85);   // a shorter text of the same kind, never a cut one
+      renderCard(c, false, true);
+      if(c.ul.textContent.includes(f.t)){ couchFit(c.out.firstElementChild, f, 14); break; }   // nothing shorter to take: smaller, whole
+    }
+  }
+}
+// the largest size at which every word is inside: the strong line 34 to 24, then the lines beside it, then two lines; a text 30 to 22
+function couchFit(li, f, floor = 22){
+  const a = li.querySelector('.cfa'), m = li.querySelector('.cfm'), l = li.querySelector('.cfl');
+  const set = (k, v) => li.style.setProperty(k, v), wide = e => e.scrollWidth <= a.clientWidth + .5, tall = () => a.scrollHeight <= li.clientHeight * .97;
+  const step = (hi, lo) => { for(let z = hi; z >= lo; z -= 2){ set('--cm', z); if(wide(m) && tall()) return true; } return false; };
+  set('--cs', 24); set('--cl', 1);
+  if(!wide(l)) for(let z = .95; z >= .75 && !wide(l); z -= .05) set('--cl', z.toFixed(2));
+  if(f.t) return step(30, floor);
+  if(step(34, 26)) return true;
+  if(f.short && f.short !== f.m){ setText(m, f.short); if(step(34, 26)) return true; }
+  set('--cs', 22);
+  if(step(28, 24)) return true;
+  m.classList.add('two');
+  return step(28, floor) || step(floor, 14);
 }
 
 // the year's numbers, shared by the card and the strip
@@ -5268,6 +5430,7 @@ function cardTimers(){
   setInterval(() => renderPanel(false, ...clocked), 15000);
   setInterval(() => {
     for(const c of CARDS){
+      if(COUCH && c.eff === 'today') c.page++;   // «كنبة»: one line of the day at a time
       if(c.eff === 'shows' && WEEK_POOL.length > (c.cap || WEEK_ROWS)){ c.page++; renderCard(c, true); }
       else if(c.eff === 'matches'){ c.page++; renderCard(c, matchRows(c).length > (c.cap || MATCH_ROWS)); }
       else if(c.eff === 'stocks' && CONFIG.stocks.length > (c.cap || WEEK_ROWS)){ c.page++; renderCard(c, true); }

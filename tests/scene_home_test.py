@@ -55,7 +55,7 @@ if shutil.which("javac"):
                              check=True, capture_output=True).stdout.decode("utf-8").splitlines()
     rows = [l.split("\t") for l in out]
     scenes = [r for r in rows if r[0] == "scene"]
-    check("4.4 the app carries one Saudi scene, Riyadh, with its cut-out (the four others are downloaded the first time: the owner keeps the APK "
+    check("4.4 the app carries one Saudi scene, Riyadh, with its cut-out (the ten others are downloaded the first time: the owner keeps the APK "
           "light); the clock where the owner put it, the towers in front (tag owner_ok: no legibility drop for it)",
           [s[1] for s in scenes] == ["riyadh"] and all(s[5] != "-" for s in scenes)
           and "owner_ok" in read(ROOT / "android/launcher/src/main/assets/scenes/saudi/scenes.tsv").split("riyadh\t")[1].splitlines()[0], scenes)
@@ -203,17 +203,47 @@ check("every scene is credited (photographer, licence, source), the CC BY-SA one
 check("docs/PHOTO-CREDITS.md lists the scenes too", all(f"scenes/saudi/{i}.jpg" in read(ROOT / "docs/PHOTO-CREDITS.md") for i in ids))
 
 # ---- the Couch TV pack: downloaded once from urtv-data, checked before it is opened
-check("the downloaded packs (couch, and the Saudi pack's four others): from urtv-data's scenes/ (its CDN copy when GitHub's raw host cannot be reached), nowhere else; one index per pack",
+check("the downloaded packs (couch, and the Saudi pack's ten others): from urtv-data's scenes/ (its CDN copy when GitHub's raw host cannot be reached), nowhere else; one index per pack",
       'HOSTS = {"https://raw.githubusercontent.com/tshi-dev/urtv-data/data/scenes/", "https://cdn.jsdelivr.net/gh/tshi-dev/urtv-data@data/scenes/"}' in dl
       and 'get(pack + ".json", 16 * 1024)' in dl and 'get(pack + ".zip", MAX_BYTES)' in dl and "static boolean known(String pack) { return ScenePlan.SAUDI.equals(pack) || ScenePlan.COUCH.equals(pack); }" in dl
       and "SceneDownload.fetchIfNeeded(app, p, () ->" in scene)
-check("…kept in scenes/<pack>.<DATA> (2: the cut-outs made again with the depth model and the gate), so a TV with an older pack takes the new one once and the old folder goes",
-      "static final int DATA = 2;" in dl and 'new File(c.getFilesDir(), "scenes/" + pack + "." + DATA)' in dl
-      and 'delete(new File(app.getFilesDir(), v == 0 ? "scenes/" + pack : "scenes/" + pack + "." + v));' in dl)
+# 4.4: six new Saudi scenes. Each pack has its own version now (it was one number for both, and the old folder went before the new pack was there), so couch is not downloaded again for them
+check("…kept in scenes/<pack>.<its version> (saudi 3: six new scenes; couch 2)", "static int data(String pack) { return ScenePlan.SAUDI.equals(pack) ? 3 : 2; }" in dl)
+if shutil.which("javac"):
+    STUBS = {
+        "android/content/Context.java": "package android.content; public class Context { public static final int MODE_PRIVATE = 0; final java.io.File f; final SharedPreferences p = new SharedPreferences(); "
+                                        "public Context(java.io.File f) { this.f = f; } public java.io.File getFilesDir() { return f; } public SharedPreferences getSharedPreferences(String n, int m) { return p; } }",
+        "android/content/SharedPreferences.java": "package android.content; public class SharedPreferences { public long getLong(String k, long d) { return d; } public SharedPreferences edit() { return this; } "
+                                                  "public SharedPreferences putLong(String k, long v) { return this; } public void apply() { } }",
+        "sa/urtv/home/Net.java": "package sa.urtv.home; final class Net { static final java.util.Map<String, byte[]> files = new java.util.HashMap<>(); static final class Reply { int status; byte[] body; } "
+                                 "static Reply get(String u, String t, int a, int b, int max) throws java.io.IOException { Reply r = new Reply(); r.body = files.get(u.substring(u.lastIndexOf('/') + 1)); "
+                                 "r.status = r.body == null ? 404 : 200; return r; } }",
+        "android/graphics/Bitmap.java": "package android.graphics; public class Bitmap { public void recycle() { } }",
+        "android/graphics/BitmapFactory.java": "package android.graphics; public class BitmapFactory { public static class Options { public int inSampleSize; } "
+                                               "public static Bitmap decodeFile(String p, Options o) { try { java.io.File f = new java.io.File(p); byte[] b = java.nio.file.Files.readAllBytes(f.toPath()); "
+                                               "return b[0] == 'R' && b[1] == 'I' || javax.imageio.ImageIO.read(f) != null ? new Bitmap() : null; } catch (java.io.IOException e) { return null; } } }"}
+    with tempfile.TemporaryDirectory() as tmp:
+        for n, code in STUBS.items():
+            (Path(tmp) / "src" / n).parent.mkdir(parents=True, exist_ok=True)
+            (Path(tmp) / "src" / n).write_text(code, encoding="utf-8")
+        subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", tmp + "/out", *(str(Path(tmp) / "src" / n) for n in STUBS), str(HOME / "SceneDownload.java"), str(HOME / "ScenePlan.java"), str(HOME / "Bounded.java"),
+                        str(ROOT / "tests/SceneDownloadRun.java")], check=True, capture_output=True)
+        got = dict(l.split("\t", 1) for l in subprocess.run(["java", "-cp", tmp + "/out", "sa.urtv.home.SceneDownloadRun", tmp + "/tv"], check=True, capture_output=True, encoding="utf-8").stdout.splitlines())
+    check("…a TV with no pack takes it; one with an older pack takes the new one once, the home is told, and the old folder goes the next time the app opens",
+          (got["empty"], got["old"], got["again"], got["first"]) == ("saudi.3\tsaudi.3\ttrue", "saudi.2,saudi.3\tsaudi.3\ttrue", "saudi.3\tsaudi.3\tfalse", "saudi,saudi.3\tsaudi.3\ttrue"), got)
+    check("…offline, a host that still has the old files (v 5), a zip with a wrong name: nothing new is kept and the old pack's scenes stay",
+          got["offline"] == got["stale"] == got["badname"] == "saudi.2\tsaudi.2\tfalse", got)
+    broken = {k: v for k, v in got.items() if k.startswith("broken ")}
+    check(f"…a pack that is not whole though its digest is right ({len(broken)} kinds: its list, its credits, a picture missing or not opening, the unpacking stopped half way): the old scenes stay and nothing of it is left on the disk",
+          len(broken) == 14 and set(broken.values()) == {"saudi.2\tsaudi.2\tfalse"}, {k: v for k, v in broken.items() if v != "saudi.2\tsaudi.2\tfalse"})
+    check("…a work folder left by a power cut goes the next time", got["unplugged"] == "saudi.3\tsaudi.3\tfalse", got["unplugged"])
+    check("…the Couch TV pack is not downloaded again", got["couch"] == "couch.2\tcouch.2\tfalse", got)
+else:
+    print("SKIP the packs on their way to a TV: no javac here")
 check("…its size and sha256 from the index checked before the zip is opened; a name that is not a scene file, nothing kept; 12 MB at most; moved into place whole",
       "zip.length != Integer.parseInt(want[1])" in dl and 'hex(MessageDigest.getInstance("SHA-256").digest(zip)).equals(want[0])' in dl
-      and dl.index("MessageDigest.getInstance") < dl.index("new ZipInputStream") and "if (e.isDirectory() || !allowed(e.getName())) { delete(work); return false; }" in dl
-      and "MAX_BYTES = 12 * 1024 * 1024" in dl and "work.renameTo(done)" in dl and r'"[a-z][a-z0-9-]{1,23}(\\.jpg|-glass\\.jpg|-fg\\.webp)"' in dl)
+      and dl.index("MessageDigest.getInstance") < dl.index("new ZipInputStream") and "if (e.isDirectory() || !allowed(e.getName())) return false;" in dl and "try { return unpack(app, pack, zip, work); } finally { delete(work); }" in dl
+      and "MAX_BYTES = 12 * 1024 * 1024" in dl and dl.index("if (!good(work, pack)) return false;") < dl.index("work.renameTo(done)") and r'"[a-z][a-z0-9-]{1,23}(\\.jpg|-glass\\.jpg|-fg\\.webp)"' in dl)
 check("…a failure waits a day; the Saudi pack shows meanwhile", "RETRY_MS = 24L * 60 * 60 * 1000" in dl
       and "if (all.isEmpty()) all.addAll(ScenePlan.parse(ScenePlan.SAUDI" in scene)
 
@@ -229,6 +259,9 @@ check("the layers: the photo, the clock, then the cut-out over the clock; decode
 check("the tier's rules are ScenePlan's: decode width, cut-out, fade, stay", all(f"ScenePlan.{f}(tier" in scene for f in ("decodeWidth", "mask", "fade", "stayMs")))
 check("no timer while another screen is in front; a running timer is not reset by the minute tick", "void stop() { running = false; ui.removeCallbacksAndMessages(null); }" in scene
       and "if (running) return;" in scene and "if (sceneHome != null) sceneHome.stop();" in main and "if (sceneHome != null) sceneHome.start();" in main)
+
+check("the scenes' list and a pack that arrived are not lost when the home comes to the front or goes (start and stop clear the turns' handler only; the list went with them and the home stayed black)",
+      "packsRead.post(() -> { if (g != gen) return; this.all = all;" in scene and "() -> packsRead.post(() -> { if (on) {" in scene and "packsRead.remove" not in scene)
 
 # ---- the home: an option, the home as it was by default
 tick = main[main.index("private void sceneTick(ConfigSnapshot cfg)"):].split("\n    }\n")[0]
@@ -254,7 +287,9 @@ check("off: the scene layer is not made at the home's start, only in sceneTick w
 check("off: every other use of the layer waits for it to exist (start, stop, trim)", main.count("if (sceneHome != null) sceneHome.") == 3)
 users = sorted(Path(f).name for f in glob.glob(str(HOME / "**/*.java"), recursive=True)
                if re.search(r"\b(SceneHome|SceneDownload|SceneClock)\b", read(Path(f))) and Path(f).name not in ("SceneHome.java", "SceneDownload.java", "SceneClock.java", "ScenePlan.java", "PhotoGlass.java"))
-check("off: only the home's screen (and 4.4's glass clock over the photos, made only while chosen: tests/photo_glass_test.py) knows the scene classes (nothing else can start a read, a download or a timer)", users == ["MainActivity.java"], users)
+check("off: only the home's screen (and 4.4's glass clock over the photos, made only while chosen: tests/photo_glass_test.py) knows the scene classes (nothing else can start a read, a download or a timer)", users == ["CouchStage.java", "MainActivity.java"]
+      and all("new CouchStage(" not in read(Path(f)) or Path(f).name == "CouchHome.java" for f in glob.glob(str(HOME / "**/*.java"), recursive=True))
+      and main.count("new CouchHome(") == 1 and 'boolean want = "couch".equals(cfg.homeLayout);' in main, users)   # 4.4 «كنبة» (LAYOUT.md §10): its own scenery (CouchStage) reads the same scene files, made only while that layout is chosen
 seth = scene[scene.index("    void set(boolean wanted"):].split("\n    }\n")[0]
 check("off: the scene files are read and the Couch TV pack is downloaded only after «on» is checked; shut down, the thread, the timer and the pictures go",
       seth.index("if (!on) {") < seth.index("io.execute(") < seth.index("SceneDownload.fetchIfNeeded(app, p,") and "assets" not in main.split("private void sceneTick(")[0][-400:]

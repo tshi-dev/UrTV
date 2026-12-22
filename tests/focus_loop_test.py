@@ -98,12 +98,12 @@ xml = [str(p.relative_to(ROOT)) for p in (ROOT / "android").glob("*/src/**/res/*
 check("the add-on and the rescue app, which have no guard, wire no focus; nor does any layout file", not others and not xml, others + xml)
 check("the phone's arrows go straight to the screen, so they ask the guard themselves", re.search(r"FocusGuard\.key\([^\n]*\n\s*a\.dispatchKeyEvent\(new KeyEvent\(t, t, KeyEvent\.ACTION_DOWN", read(H / "phone/PhoneActions.java")) is not None)
 
-# ---- the causes on the home
+# ---- the causes on the home («كنبة»'s closed row keeps one button, PillBar.anchor: stays() says that one)
 main, card, bar = read(H / "MainActivity.java"), read(H / "HomeCard.java"), read(H / "PillBar.java")
 up = main[main.index("    private View upPill() {"):]; up = up[:up.index("\n    }\n")]
 check("▲ from below is never a button that closes: «مركز التحكم», else one that stays, else no button by name",
       "if (onTopRow(centerPill)) return centerPill;" in up and "if (onTopRow(p) && pillBar.stays(p)) return p;" in up and "return pillRow;" in up and "pills.get(" not in up
-      and "boolean stays(View v) { return mains.contains(v); }" in bar and "pillRow.setId(" not in main and "right.setId(" not in main)
+      and "        if (couch == null) return mains.contains(v);\n        View a = anchor();\n        return v == a || a != only && mains.contains(v);" in bar and "pillRow.setId(" not in main and "right.setId(" not in main)
 first = [l.strip() for l in main.split("\n") if re.search(r"setNextFocus\w+Id\([^;]*pills\.get\(0\)|= pills\.get\(0\)\.getId\(\)", l)]
 check("the first button (closed as a rule) is a way only from its neighbour «يُتلى الآن», where the row is open", len(first) == 1 and first[0].startswith("nowCard.setNextFocusLeftId("), first)
 check("with every button hidden the row is empty: nothing asks an empty list for its first button (the home crashed)",

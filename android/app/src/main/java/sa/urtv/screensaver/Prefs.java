@@ -1338,7 +1338,9 @@ final class Prefs {
         return out;
     }
 
-    List<String> homePanels() { return parseHomePanels(sp.getString("homePanel", "none")); }
+    /** 4.4 «كنبة» (docs/design/LAYOUT.md §10): the row's cards while no card was ever chosen: the next prayer, the team's match, the weather */
+    static final String COUCH_CARDS = "nextprayer,nextmatch,hourly";
+    List<String> homePanels() { return parseHomePanels(sp.getString("homePanel", "couch".equals(homeLayout()) && "couch".equals(preset()) ? COUCH_CARDS : "none")); }
     void setHomePanels(List<String> v) {
         List<String> ok = parseHomePanels(join(v, ","));
         sp.edit().putString("homePanel", ok.isEmpty() ? "none" : join(ok, ",")).apply();
@@ -1706,8 +1708,10 @@ final class Prefs {
     String preset() {
         if (!sp.contains("preset") && sp.getBoolean("couchOn", false)) {
             String[] b = sp.getString("couchBefore", "").split(",");
-            String before = b.length == 4 ? "layout=" + b[0] + "\nbg=" + b[1] + "\nclock=" + b[2] + "\napps=" + b[3] : "";
-            sp.edit().putString("preset", "couch").putString("presetBefore", before).putString("presetApplied", presetNow()).apply();
+            // the four not kept whole: the usual look's own, so «شكلك المعتاد» never leaves the TV in couch
+            String before = "layout=" + (b.length == 4 ? b[0] : "classic") + "\nbg=" + (b.length == 4 ? b[1] : "photos") + "\nclock=" + (b.length == 4 ? b[2] : "plain") + "\napps=" + (b.length == 4 ? b[3] : "tiles");
+            sp.edit().putString("preset", "couch").putString("presetBefore", before).apply();   // first: presetNow() reads the cards, and they ask which look it is (this again, for ever)
+            sp.edit().putString("presetApplied", presetNow()).apply();
         }
         String v = sp.getString("preset", "tv");
         return java.util.Arrays.asList(PRESETS).contains(v) ? v : "tv";
@@ -1759,9 +1763,11 @@ final class Prefs {
             if (sb != null) sp.edit().putString("settingsStyle", sb).remove("settingsStyleBefore").apply();
             return;
         }
+        if (before == null) sp.edit().putBoolean("homePanelNever", !sp.contains("homePanel")).apply();   // whether any home card was ever chosen
         if (before == null) { before = presetNow(); sp.edit().putString("presetBefore", before).apply(); }   // the person's own, kept once
         else presetPut(before);                                                                                // back to them, then the look
         for (int k = 0; k < PRESET_FIELDS.length; k++) setPresetField(PRESET_FIELDS[k], PRESET_VALUES[i][k]);
+        if ("couch".equals(key) && homePanels().isEmpty() && sp.getBoolean("homePanelNever", false)) setPresetField("cards", COUCH_CARDS);   // its row is never empty at first
         sp.edit().putString("preset", key).putString("presetApplied", presetNow()).putBoolean("couchOn", "couch".equals(key)).remove("couchBefore").apply();
         String full = FULL_DESIGN_STYLE.get(key);   // the owner (4.4 beta 2): a full-design look changes the settings screen too; the other looks never do
         if (full != null && !full.equals(settingsStyle())) {
@@ -1785,6 +1791,7 @@ final class Prefs {
             int eq = line.indexOf('=');
             if (eq <= 0) continue;
             int k = java.util.Arrays.asList(PRESET_FIELDS).indexOf(line.substring(0, eq));
+            if (k >= 0 && "cards".equals(PRESET_FIELDS[k]) && !sp.contains("homePanel")) continue;   // «كنبة»'s own cards, not a change of the person's
             if (k >= 0 && !line.substring(eq + 1).equals(presetField(PRESET_FIELDS[k]))) out.add(PRESET_FIELD_NAMES[k]);
         }
         return out;
@@ -1941,6 +1948,7 @@ final class Prefs {
         List<String> out = new ArrayList<>();
         for (String s : list("scenePacks")) for (String[] k : SCENE_PACKS) if (k[0].equals(s) && !out.contains(s)) out.add(s);
         if (out.isEmpty()) out.add("saudi");
+        if (!sp.contains("scenePacks") && "couch".equals(homeLayout()) && "couch".equals(preset())) out.add("couch");   // 4.4 «كنبة», never chosen: couch-tv's scenes with ours
         return out;
     }
     void setScenePacks(List<String> v) { setList("scenePacks", v); }

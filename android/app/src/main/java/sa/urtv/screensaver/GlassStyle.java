@@ -335,28 +335,30 @@ public final class GlassStyle {
     }
 
     /** A box blur, PASSES times each way, in place; the edges repeat their last pixel. Small: W x H only. */
-    static int[] blur(int[] px, int w, int h) {
+    static int[] blur(int[] px, int w, int h) { return blur(px, w, h, RADIUS); }
+
+    static int[] blur(int[] px, int w, int h, int radius) {
         int[] tmp = new int[px.length];
         for (int pass = 0; pass < PASSES; pass++) {
-            box(px, tmp, w, h, 1, w);        // along the rows
-            box(tmp, px, h, w, w, 1);        // along the columns
+            box(px, tmp, w, h, 1, w, radius);        // along the rows
+            box(tmp, px, h, w, w, 1, radius);        // along the columns
         }
         return px;
     }
 
     /** one box along lines of {@code len} pixels, {@code step} apart, {@code lines} of them, {@code lineStep} apart */
-    private static void box(int[] in, int[] out, int len, int lines, int step, int lineStep) {
-        int span = 2 * RADIUS + 1;
+    private static void box(int[] in, int[] out, int len, int lines, int step, int lineStep, int radius) {
+        int span = 2 * radius + 1;
         for (int l = 0; l < lines; l++) {
             int start = l * lineStep;
             int r = 0, g = 0, b = 0;
-            for (int i = -RADIUS; i <= RADIUS; i++) {
+            for (int i = -radius; i <= radius; i++) {
                 int p = in[start + clamp(i, len) * step];
                 r += (p >> 16) & 255; g += (p >> 8) & 255; b += p & 255;
             }
             for (int i = 0; i < len; i++) {
                 out[start + i * step] = 0xFF000000 | (r / span) << 16 | (g / span) << 8 | (b / span);
-                int add = in[start + clamp(i + RADIUS + 1, len) * step], drop = in[start + clamp(i - RADIUS, len) * step];
+                int add = in[start + clamp(i + radius + 1, len) * step], drop = in[start + clamp(i - radius, len) * step];
                 r += ((add >> 16) & 255) - ((drop >> 16) & 255);
                 g += ((add >> 8) & 255) - ((drop >> 8) & 255);
                 b += (add & 255) - (drop & 255);

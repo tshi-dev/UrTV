@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""4.4 the owner: with «كنبة» the settings are couch-tv's, exactly (Seagey/couch-tv, MIT; docs/mockups/settings-couchtv/, approved).
+"""4.4 the owner: with «كنبة» the settings are couch-tv's (Seagey/couch-tv, MIT), since 22 December 2026 with the numbers of the approved picture (docs/design/LAYOUT.md §10).
 The other looks keep the settings as they are. couch-tv's numbers (its rem: a 120th of the screen), its row kinds, its pages; our rows all there,
 the same registry; Arabic mirrored.   python3 tests/settings_couch_test.py"""
 import re, shutil, subprocess, sys, tempfile
@@ -19,38 +19,38 @@ def check(name, ok, detail=""):
 st, cs, hub = ((APP / f).read_text(encoding="utf-8") for f in ("SettingsActivity.java", "CouchStyle.java", "SettingsHub.java"))
 num = lambda name: float(re.search(rf"\b{name} = ([0-9.]+)f", cs).group(1))
 
-# ---- 4.4 beta 2 «كنبة» v2 (the owner approved docs/mockups/settings-style/couch-v2-*): the first page's bars
+# ---- 22 December 2026: the owner approved the picture settings.jpg (docs/design/LAYOUT.md §10): two columns, a plain list at the side
 sec = st[st.index("    private void couchSection("):].split("\n    }\n")[0]
-secf = st[st.index("    private void couchSectionFocus("):].split("\n    }\n")[0]
-check("v2: a taller bar per section (5.75 rem, was 4.75), the name only: no icon, no bar mark",
-      num("SEC2_H") == 5.75 and "card.setMinimumHeight(cs.px(CouchStyle.SEC2_H));" in sec and "ic.setVisibility(View.GONE);" in sec and "bar.setVisibility(View.GONE);" in sec)
-check("v2: the focused bar shows its name large (2.75 rem) and one plain line of what is inside (SettingsHub.SHORT) that wraps, never cut",
-      num("SEC2_BIG") == 2.75 and "cs.px(has ? CouchStyle.SEC2_BIG : CouchStyle.SEC2_TEXT)" in secf and "line.setVisibility(has ? View.VISIBLE : View.GONE);" in secf
-      and "line.setMaxLines(3);" in sec and "setEllipsize" not in sec and "SettingsHub.shortLine(cat)" in sec)
-check("v2: the line is never smaller than the couch hint (1.4375 rem)", num("SEC2_LINE") >= num("HINT"))
-check("v2: it grows by its words, never by a scale or an animation, so a weak TV has no motion (the owner's light version)",
-      "animate()" not in secf and "setScale" not in secf and "if (cs != null) couchSectionFocus(x, has); else" in st)
+check("the side is a plain list: the name alone in one size (no icon, no bar mark, no line that opens under the focus), so it never moves",
+      "ic.setVisibility(View.GONE);" in sec and "bar.setVisibility(View.GONE);" in sec and "card.setMinimumHeight(cs.px(CouchStyle.SEC_H));" in sec
+      and "couchSectionFocus" not in st and "SEC2_" not in cs and "if (cs == null)\n            x.setAlpha(" in st)
 short = dict(zip(re.findall(r"\w+", hub.split("static final String[] SHORT_KEYS = {")[1].split("};")[0]),
                  re.findall(r'"([^"]+)"', hub.split("static final String[] SHORT_LINES = {")[1].split("};")[0])))
 check("v2: every section has its line (search aside), plain words: no «*», no «·», no marks",
       set(short) == {"PRAY", "PHOTOS", "LOOK", "SAVER", "APPS", "CONTENT", "FAMILY", "LANG", "UPDATE"}
       and not any(ch in v for v in short.values() for ch in "*·✦•★") and short["PHOTOS"] == "أضف صورك أو احذفها، والخلفيات", short)
-check("couch-tv's sizes, in its rem (a 120th of the screen's width): the safe area 5 x 3.75, the side 36, the gap 4, a section and a row 4.75 high, radius 1.5",
+check("the approved picture's numbers in rem (a 120th of the screen's width; 1 rem = 16 px at 1080p): the edges 98, the side 560, the gap 78, the first row at 186, a section 78 with 8 between, a row 86 with 10, radius 22",
       "rem = c.getResources().getDisplayMetrics().widthPixels / 120f;" in cs
-      and (num("SAFE_X"), num("SAFE_Y"), num("SIDE"), num("GAP"), num("SEC_H"), num("ROW_H"), num("ROW_RADIUS"), num("SEC_RADIUS")) == (5, 3.75, 36, 4, 4.75, 4.75, 1.5, 1.5)
-      and (num("TITLE"), num("SEC_TEXT"), num("ROW_TEXT"), num("ROW_SUB"), num("HEAD"), num("SHEAD"), num("SEC_ICON_BOX"), num("BOX")) == (2.875, 1.75, 1.75, 1.25, 2.375, 1.25, 3.25, 2.25))
-check("…its colours: the veil rgba(10,8,12,.8), the rows 8 % white, the value 62 %, the focus white with #111, the toggle's green #30d158",
-      "VEIL = 0xE61E2126" in cs and "ROW = 0x14FFFFFF" in cs and "VALUE = 0x9EFFFFFF" in cs and "INK = 0xFF111111" in cs and "GREEN = 0xFF30D158" in cs)
-check("…its focus: a section x1.04, a row x1.02, in 200 ms on cubic-bezier(.2,.8,.2,1)",
-      "SEC_SCALE = 1.04f, ROW_SCALE = 1.02f;" in cs and "static final long MS = Motion.MS;" in cs and "return Motion.ease();" in cs
+      and [num(k) * 16 for k in ("SAFE_X", "SIDE", "GAP", "TOP", "SEC_H", "SEC_GAP", "ROW_H", "ROW_GAP", "ROW_RADIUS", "SEC_RADIUS")] == [98, 560, 78, 186, 78, 8, 86, 10, 22, 22]
+      and [num(k) * 16 for k in ("TITLE", "HEAD", "SEC_TEXT", "ROW_TEXT", "ROW_VALUE", "SHEAD", "HINT", "BOX", "THUMB_W", "THUMB_H", "THUMB_RADIUS", "HINT_BOTTOM", "PAD")] == [46, 38, 30, 30, 26, 24, 24, 40, 104, 58, 12, 58, 24])
+check("…its colours: the home's scene blurred under a veil that leaves a third of its light, rows 8.5 % white, the shown section 15 %, the value 70 %, the focus white with #16141c, the toggle's green #32c75f",
+      "SHEET = 0xA8100E14" in cs and "ROW = 0x16FFFFFF" in cs and "SEC_ON = 0x26FFFFFF" in cs and "VALUE = 0xB3FFFFFF" in cs and "INK = 0xFF16141C" in cs and "GREEN = 0xFF32C75F" in cs)
+check("…its focus: x1.02 and a shadow, in 200 ms on cubic-bezier(.2,.8,.2,1)",
+      "SEC_SCALE = 1.02f, ROW_SCALE = 1.02f;" in cs and "static final long MS = Motion.MS;" in cs and "return Motion.ease();" in cs
       and "static final long MS = 200;" in (APP / "Motion.java").read_text(encoding="utf-8") and "new PathInterpolator(0.2f, 0.8f, 0.2f, 1f)" in (APP / "Motion.java").read_text(encoding="utf-8"))
+gs = (APP / "GlassSource.java").read_text(encoding="utf-8")
+check("the scene shows through on the refresh too: the veil is part of the page's one drawable (the refresh used to put the look's page back over it)",
+      "look = GlassSource.page(this, root, couchVeil());" in st and gs.count("root.setBackground(drawn(a, bm") == 2 and "root.setBackground(GlassPaint.page" not in gs)
+check("one line of help under the rows, over nothing (the rows' box ends above it)",
+      '"موافق للتغيير، رجوع للخروج"' in st and "panesLp.bottomMargin = cs.px(CouchStyle.HINT_BOTTOM + 3.25f);" in st and "hintAt.bottomMargin = cs.px(CouchStyle.HINT_BOTTOM);" in st)
+check("a row this look decides itself says so and keeps the person's choice for the other looks", st.count("+ couchFixed(),") == 5)
 check("CouchStyle is made whenever the 4.3.2 hub is not (4.4 beta 2: «شكل شاشة الإعدادات» = «كنبة», prefs.settingsStyle(); tests/settings_one_form_test.py)",
       "if (!classic) cs = new CouchStyle(this);" in st and 'classic = !"couch".equals(prefs.settingsStyle());' in st)
 check("4.4 beta 2: «شكل شاشة الإعدادات» switches the settings at once: they open again in the other style, on its row (a look only when it is a full-design one: «كنبة»)",
       "prefs.setSettingsStyle(Prefs.SETTINGS_STYLES[i]);" in st and "finish();" in st[st.index('row("شكل شاشة الإعدادات"'):][:900]
       and "finish();" not in st[st.index("private void flipCouch()"):][:300])
 check("a weak TV («الوضع الخفيف») gets a nearly solid veil instead of the see-through one",
-      'boolean lite = "on".equals(prefs.lite()) || ("auto".equals(prefs.lite()) && Prefs.lowRam(this));' in st and "lite ? CouchStyle.VEIL_LITE : CouchStyle.VEIL" in st)
+      'boolean lite = "on".equals(prefs.lite()) || ("auto".equals(prefs.lite()) && Prefs.lowRam(this));' in st and "lite ? CouchStyle.SHEET_LITE : CouchStyle.SHEET" in st)
 rowfn = st[st.index("    private View row(String label, String value, int icon, final Runnable onClick) {"):].split("\n    }\n")[0]
 check("every registry row is drawn: the couch row is the same row (its key, its action, its section), added where ours was",
       rowfn.index("if (!on(cat)) return offscreen();") < rowfn.index("if (cs != null) {") and "if (onClick != null) actions.put(FocusKey.key(label), onClick);" in rowfn
@@ -69,7 +69,7 @@ check("couch-tv's kinds of row, in one line (the owner, build 413): on/off a rin
 check("both styles' rows: one line in one text size, at most about 80-90 px at 1080p, so 5 or 6 show (they were 180 px and only 3 fit)",
       "static final int ROW_SP = 18, ROW_PAD = 8;" in st and "name.setTextSize(TypedValue.COMPLEX_UNIT_SP, ROW_SP);" in rowfn and "val.setTextSize(TypedValue.COMPLEX_UNIT_SP, ROW_SP);" in rowfn
       and "texts.setOrientation(LinearLayout.HORIZONTAL);" in rowfn and "card.setPadding(dp(20), dp(ROW_PAD), dp(16), dp(ROW_PAD));" in rowfn
-      and num("ROW_H") == 4.75 and num("ROW_TEXT") * 16 * 1.3 + 2 * num("ROW_PAD_Y") * 16 <= 96)
+      and num("ROW_H") == 5.375 and num("ROW_TEXT") * 16 * 1.3 + 2 * num("ROW_PAD_Y") * 16 <= 96)
 dlg = st[st.index("    private static final class Dlg extends WordsBuilder {"):st.index("    void dress(AlertDialog d) {")]
 check("a plain picker (one choice, ticks with «حفظ», or a list) is a page in place with the section's breadcrumb; any with a view, a message or buttons of its own stays a dialog",
       "if (owner.cs != null && plain && !raw && items != null && (checks == null || save != null)) {" in dlg and "owner.showPage(p);" in dlg
@@ -100,6 +100,4 @@ public class Run { public static void main(String[] a) {
               out == "أفق الليل من المغرب إلى الفجر|تتبع مظهر الرئيسية||true|false|false", out)
 else:
     print("NOTE javac not found: CouchText not run here (CI runs it)")
-check("4.4 rc2: a section of the side that grows with the focus is scrolled whole into view (the last one grew past the bottom)",
-      "if (has) card.post(() -> card.requestRectangleOnScreen(new android.graphics.Rect(0, 0, card.getWidth(), card.getHeight()), true));" in st)
 sys.exit(1 if failed else 0)

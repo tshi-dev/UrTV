@@ -31,6 +31,7 @@ final class SceneHome extends FrameLayout {
     private final Context app;
     private final int tier;
     private final Handler ui = new Handler(Looper.getMainLooper());
+    private final Handler packsRead = new Handler(Looper.getMainLooper());   // apart from ui: start() and stop() clear ui, and the scenes' list with it left the home black until «الآفاق» was chosen again
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Slot[] slots = new Slot[2];
     private int front = 0;
@@ -93,11 +94,11 @@ final class SceneHome extends FrameLayout {
         waiting = true;
         final int g = ++gen;
         io.execute(() -> {
-            final List<ScenePlan.Scene> all = load(packs);
-            ui.post(() -> { if (g != gen) return; this.all = all; scenes = ScenePlan.choose(all, byTime, night, byWeather, fog); index = -1; if (running) show(); });
+            final List<ScenePlan.Scene> all = load(app, packs);
+            packsRead.post(() -> { if (g != gen) return; this.all = all; scenes = ScenePlan.choose(all, byTime, night, byWeather, fog); index = -1; if (running) show(); });
         });
         for (String p : ScenePlan.packs(packs))   // the files not in the app, once; when they arrive the scenes are read again
-            SceneDownload.fetchIfNeeded(app, p, () -> ui.post(() -> { if (on) { String keep = packs; packs = ""; set(true, keep, staySeconds, cardsShown, appsRow, rtl, glass); } }));
+            SceneDownload.fetchIfNeeded(app, p, () -> packsRead.post(() -> { if (on) { String keep = packs; packs = ""; set(true, keep, staySeconds, cardsShown, appsRow, rtl, glass); } }));
     }
 
     boolean on() { return on; }
@@ -119,6 +120,12 @@ final class SceneHome extends FrameLayout {
     void backdrop(Backdrop b) { backdrop = b; }
 
     /** The scene home turned off: the timer, the pictures and the decoding thread go (MainActivity then drops the whole layer). */
+    /** the picture another look left on the screen: it stands here, with no clock, until the first scene takes its place (the same slot) */
+    void stand(Bitmap last) { Slot s = slots[front]; s.photo.setImageBitmap(last); s.box.setAlpha(1f); }
+
+    /** the scene on the screen (null: none yet); shutdown() lets go of it without recycling it */
+    Bitmap picture() { return slots[front].photoBm; }
+
     void shutdown() {
         on = false;
         gen++;
@@ -200,7 +207,7 @@ final class SceneHome extends FrameLayout {
                 if (photo == null || (withClock && glass == null)) {   // a missing file: the next one, never a blank home
                     failRun++;
                     Log.w("SceneHome", "scene " + sc.pack + "/" + sc.id + " could not be decoded (photo " + (photo != null) + ", glass " + (glass != null) + ", tier " + tier + "): " + failRun + " in a row");
-                    if (failRun >= Math.max(1, scenes.size()) && !blankSaid && backdrop != null) { blankSaid = true; backdrop.blank(); }   // none of them draws: the wall photos
+                    if (failRun >= Math.max(1, scenes.size()) && !blankSaid && backdrop != null) { blankSaid = true; if (slots[front].photoBm == null) slots[front].photo.setImageDrawable(null); backdrop.blank(); }   // none of them draws: the wall photos
                     index = at;
                     schedule();
                     return;
@@ -295,16 +302,16 @@ final class SceneHome extends FrameLayout {
     }
 
     /**
-     * The packs' scenes, in order: the Saudi pack's scene in the app (Riyadh) and its four others when they were downloaded; the Couch TV pack when it
+     * The packs' scenes, in order: the Saudi pack's scene in the app (Riyadh) and its ten others when they were downloaded; the Couch TV pack when it
      * was. Nothing downloaded yet: the scene in the app.
      */
-    private List<ScenePlan.Scene> load(String setting) {
+    static List<ScenePlan.Scene> load(Context app, String setting) {
         List<ScenePlan.Scene> all = new ArrayList<>();
         for (String p : ScenePlan.packs(setting)) {
-            if (ScenePlan.SAUDI.equals(p)) all.addAll(ScenePlan.parse(p, readAsset("scenes/saudi/scenes.tsv")));
+            if (ScenePlan.SAUDI.equals(p)) all.addAll(ScenePlan.parse(p, readAsset(app, "scenes/saudi/scenes.tsv")));
             if (SceneDownload.have(app, p)) all.addAll(ScenePlan.parse(p, readFile(new File(SceneDownload.dir(app, p), "scenes.tsv"))));
         }
-        if (all.isEmpty()) all.addAll(ScenePlan.parse(ScenePlan.SAUDI, readAsset("scenes/saudi/scenes.tsv")));
+        if (all.isEmpty()) all.addAll(ScenePlan.parse(ScenePlan.SAUDI, readAsset(app, "scenes/saudi/scenes.tsv")));
         return all;
     }
 
@@ -315,11 +322,11 @@ final class SceneHome extends FrameLayout {
         return app.getAssets().open("scenes/" + pack + "/" + name);
     }
 
-    private String readAsset(String path) {
+    private static String readAsset(Context app, String path) {
         try (InputStream in = app.getAssets().open(path)) { return text(in); } catch (Exception e) { return null; }
     }
 
-    private String readFile(File f) {
+    private static String readFile(File f) {
         try (InputStream in = new FileInputStream(f)) { return text(in); } catch (Exception e) { return null; }
     }
 

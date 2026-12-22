@@ -235,7 +235,7 @@ check("the ConfigProvider: the phone reads lang and sets it through the receiver
 snap = text(HOME / "ConfigSnapshot.java")
 dig = text(HOME / "Digits.java")
 check("the home: ConfigSnapshot reads lang from the fragment, Digits passes every snapshot to S, which keeps it for the next start",
-      "String lang() { return Tr.fromFragment(fragment); }" in snap and "S.remember(c, snap);" in dig
+      "String lang() { return Tr.fromFragment(fragment); }" in snap and "boolean latin() { return Tr.latinDigits(fragment); }" in snap and "S.remember(c, snap);" in dig
       and dig.index("S.remember(c, snap);") < dig.index("if (snap == null || snap.fragment == null) return;")
       and '"urtv_lang"' in text(HOME / "S.java"))
 schema = text(HOME / "phone/Schema.java")

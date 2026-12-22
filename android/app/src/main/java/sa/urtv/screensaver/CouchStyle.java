@@ -16,6 +16,9 @@ import android.view.View;
  * docs/mockups/settings-couchtv/, approved). Its sizes are in its rem, a 120th of the screen's width (16 px on 1920), so they are the same share
  * of any screen; its colours and its 200 ms cubic-bezier(.2,.8,.2,1). Plain numbers and three small drawings (the toggle's ring, the choice's
  * tick, the chevron); SettingsActivity builds the views with them. The other looks keep the settings as they are.
+ * 22 December 2026 (the owner approved the picture settings.jpg; docs/design/LAYOUT.md §10): the same two columns with that picture's numbers, each
+ * a 1080p pixel / 16: the home's scene blurred and dimmed behind, a plain list of sections at the side (one size, no line that opens under the
+ * focus), rows of 86 px, the focus a white row, one line of help at the bottom.
  */
 final class CouchStyle {
     final float rem;   // px of one couch-tv rem on this screen
@@ -27,18 +30,20 @@ final class CouchStyle {
 
     // the screen: the home under a dark veil (blurred: the backdrop is the home's photo made small and blurred); a weak TV a nearly solid one
     static int VEIL = 0xE61E2126, VEIL_LITE = 0xFF1E2126;
+    /** the settings sheet's own: the home's scene, blurred, at about a third of its light; on a weak TV one flat colour */
+    static int SHEET = 0xA8100E14, SHEET_LITE = 0xFF17151D;
     // sizes, in rem
-    static final float SAFE_X = 5f, SAFE_Y = 3.75f, SIDE = 36f, GAP = 4f;
-    static final float TITLE = 2.875f, TITLE_LINE = 3.75f, TITLE_TOP = 2.25f, TITLE_BOTTOM = 2.5f, TITLE_SIDE = 1.25f, FIND = 3.75f;
-    static final float SEC_H = 4.75f, SEC_TEXT = 1.75f, SEC_ICON_BOX = 3.25f, SEC_ICON = 1.875f, SEC_GAP = 0.375f, SEC_RADIUS = 1.5f, SEC_ICON_RADIUS = 1f;
-    static final float CRUMB = 1.3125f, CRUMB_H = 2f, HEAD = 2.375f, HEAD_LINE = 3f, PAD = 1.75f;
-    static final float ROW_H = 4.75f, ROW_TEXT = 1.75f, ROW_SUB = 1.25f, ROW_GAP = 0.5f, ROW_RADIUS = 1.5f, ROW_PAD_Y = 0.75f;
-    static final float SHEAD = 1.25f, SHEAD_TOP = 1.125f, HINT = 1.4375f, BOX = 2.25f, MARK = 1.875f, THUMB_W = 5.5f, THUMB_H = 3.125f, THUMB_RADIUS = 0.625f;
+    static final float SAFE_X = 6.125f, SAFE_Y = 4f, SIDE = 35f, GAP = 4.875f, TOP = 11.625f, HINT_BOTTOM = 3.625f;   // TOP: the first section's and the first row's edge, 186 px
+    static final float TITLE = 2.875f, TITLE_LINE = 3.75f, TITLE_TOP = 0.75f, TITLE_BOTTOM = 2.5f, TITLE_SIDE = 1.5f, FIND = 3.75f;
+    static final float SEC_H = 4.875f, SEC_TEXT = 1.875f, SEC_ICON_BOX = 3.25f, SEC_ICON = 1.875f, SEC_GAP = 0.5f, SEC_RADIUS = 1.375f, SEC_ICON_RADIUS = 1f;
+    static final float CRUMB = 1.3125f, CRUMB_H = 2f, HEAD = 2.375f, HEAD_LINE = 3f, PAD = 1.5f;
+    static final float ROW_H = 5.375f, ROW_TEXT = 1.875f, ROW_VALUE = 1.625f, ROW_SUB = 1.25f, ROW_GAP = 0.625f, ROW_RADIUS = 1.375f, ROW_PAD_Y = 0.75f;
+    static final float SHEAD = 1.5f, SHEAD_TOP = 1f, HINT = 1.5f, BOX = 2.5f, MARK = 1.875f, THUMB_W = 6.5f, THUMB_H = 3.625f, THUMB_RADIUS = 0.75f;
     static final float TYPE_TEXT = 2.25f, TYPE_LABEL = 1.3125f;
     // colours
-    static int WHITE = 0xFFFFFFFF, INK = 0xFF111111, TEXT = 0xEBFFFFFF, SEC = 0xC2FFFFFF, VALUE = 0x9EFFFFFF, SUB = 0x99FFFFFF, DIM = 0x80FFFFFF,
-        ROW = 0x14FFFFFF, SEC_ON = 0x21FFFFFF, ICON_BOX = 0x1AFFFFFF, ICON_BOX_FOCUS = 0x12000000, INK_SUB = 0x99000000, TYPE_BG = 0x1FFFFFFF,
-        GREEN = 0xFF30D158, RING = 0x6BFFFFFF, RING_FOCUS = 0x52000000;   // GREEN never changes
+    static int WHITE = 0xFFFFFFFF, INK = 0xFF16141C, TEXT = 0xFFFFFFFF, SEC = 0xDBFFFFFF, VALUE = 0xB3FFFFFF, SUB = 0xB3FFFFFF, DIM = 0x9EFFFFFF,
+        ROW = 0x16FFFFFF, SEC_ON = 0x26FFFFFF, ICON_BOX = 0x1AFFFFFF, ICON_BOX_FOCUS = 0x12000000, INK_SUB = 0x99000000, TYPE_BG = 0x1FFFFFFF,
+        GREEN = 0xFF32C75F, RING = 0x6BFFFFFF, RING_FOCUS = 0x52000000;   // GREEN never changes
     /**
      * rc7 (the owner: light when switched, the same everywhere): the settings' colours of one side. Dark is the soft dark above; light is THEME.md's light tokens: the
      * page #ECEDEF, words #14161A, rows white at 62 %, the focus a solid ink fill (#14161A) with white words (WHITE is both the brightest word and the focus
@@ -46,21 +51,18 @@ final class CouchStyle {
      */
     static void apply(boolean light) {
         if (light) {
-            VEIL = 0xE6ECEDEF; VEIL_LITE = 0xFFECEDEF;
+            VEIL = 0xE6ECEDEF; VEIL_LITE = 0xFFECEDEF; SHEET = 0xD0ECEDEF; SHEET_LITE = 0xFFECEDEF;
             WHITE = 0xFF14161A; INK = 0xFFFFFFFF; TEXT = 0xEB14161A; SEC = 0xC214161A; VALUE = 0xB314161A; SUB = 0xB814161A; DIM = 0x9E14161A;
             ROW = 0x9EFFFFFF; SEC_ON = 0xE6FFFFFF; ICON_BOX = 0x66FFFFFF; ICON_BOX_FOCUS = 0x1FFFFFFF; INK_SUB = 0xB3FFFFFF; TYPE_BG = 0xFFFFFFFF;
             RING = 0x6B14161A; RING_FOCUS = 0x66FFFFFF;
         } else {
-            VEIL = 0xE61E2126; VEIL_LITE = 0xFF1E2126;
-            WHITE = 0xFFFFFFFF; INK = 0xFF111111; TEXT = 0xEBFFFFFF; SEC = 0xC2FFFFFF; VALUE = 0x9EFFFFFF; SUB = 0x99FFFFFF; DIM = 0x80FFFFFF;
-            ROW = 0x14FFFFFF; SEC_ON = 0x21FFFFFF; ICON_BOX = 0x1AFFFFFF; ICON_BOX_FOCUS = 0x12000000; INK_SUB = 0x99000000; TYPE_BG = 0x1FFFFFFF;
+            VEIL = 0xE61E2126; VEIL_LITE = 0xFF1E2126; SHEET = 0xA8100E14; SHEET_LITE = 0xFF17151D;
+            WHITE = 0xFFFFFFFF; INK = 0xFF16141C; TEXT = 0xFFFFFFFF; SEC = 0xDBFFFFFF; VALUE = 0xB3FFFFFF; SUB = 0xB3FFFFFF; DIM = 0x9EFFFFFF;
+            ROW = 0x16FFFFFF; SEC_ON = 0x26FFFFFF; ICON_BOX = 0x1AFFFFFF; ICON_BOX_FOCUS = 0x12000000; INK_SUB = 0x99000000; TYPE_BG = 0x1FFFFFFF;
             RING = 0x6BFFFFFF; RING_FOCUS = 0x52000000;
         }
     }
-    static final float SEC_SCALE = 1.04f, ROW_SCALE = 1.02f;
-    /** 4.4 beta 2 «كنبة» v2 (docs/mockups/settings-style/couch-v2-*): a taller bar per section, no icon; the focused one grows by its words, its name
-     *  large and its one line under it (never by a scale), so nothing moves on a weak TV */
-    static final float SEC2_H = 5.75f, SEC2_TEXT = 2.125f, SEC2_BIG = 2.75f, SEC2_LINE = 1.4375f, SEC2_PAD_X = 1.75f, SEC2_PAD_Y = 0.875f;
+    static final float SEC_SCALE = 1.02f, ROW_SCALE = 1.02f;
     static final long MS = Motion.MS;
     static android.view.animation.Interpolator ease() { return Motion.ease(); }   // couch-tv's cubic-bezier(.2,.8,.2,1), the same everywhere
 
@@ -100,7 +102,7 @@ final class CouchStyle {
             if (kind == RING_ON || kind == RING_OFF) {
                 if (kind == RING_ON) { p.setStyle(Paint.Style.FILL); p.setColor(GREEN); c.drawCircle(w / 2, h / 2, s / 2, p); }
                 else { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(s / 12f); p.setColor(focused ? RING_FOCUS : RING); c.drawCircle(w / 2, h / 2, s / 2 - s / 24f, p); }
-                if (kind == RING_ON) tick(c, w / 2, h / 2, s * 0.62f, WHITE, s * 0.125f);
+                if (kind == RING_ON) tick(c, w / 2, h / 2, s * 0.62f, 0xFFFFFFFF, s * 0.075f);
                 return;
             }
             int color = focused ? INK : TEXT;

@@ -45,6 +45,9 @@ public class TrRun {
         check("norm: anything but en is ar", "ar".equals(Tr.norm(null)) && "ar".equals(Tr.norm("fr")) && "en".equals(Tr.norm("en")) && "ar".equals(Tr.norm("EN")), "");
         check("the fragment: nothing for ar (the page and the home as they were), &lang=en for en", "".equals(Tr.fragment("ar")) && "".equals(Tr.fragment(null))
             && "&lang=en".equals(Tr.fragment("en")), Tr.fragment("ar"));
+        check("the digits: what the fragment says; with nothing said 123 in English and ١٢٣ in Arabic, as the pages do",
+            Tr.latinDigits("city=x&digits=latin") && Tr.latinDigits("digits=latin&lang=en") && Tr.latinDigits("city=x&lang=en") && !Tr.latinDigits("city=x&lang=en&digits=hindi")
+            && !Tr.latinDigits("city=x") && !Tr.latinDigits("city=x&digits=hindi") && !Tr.latinDigits(null) && !Tr.latinDigits("") && !Tr.latinDigits("city=x&xdigits=latin"), "");
         check("fromFragment: en only with lang=en as a whole pair", "en".equals(Tr.fromFragment("city=x&lang=en&digits=hindi")) && "en".equals(Tr.fromFragment("lang=en"))
             && "ar".equals(Tr.fromFragment("city=x&langs=English")) && "ar".equals(Tr.fromFragment("city=x&xlang=en")) && "ar".equals(Tr.fromFragment(null))
             && "ar".equals(Tr.fromFragment("city=x&lang=fr")), "");

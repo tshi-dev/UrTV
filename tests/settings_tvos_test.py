@@ -36,7 +36,7 @@ check("the rows at the start side, the section's icon in its glass square on the
       "panes.addView(scroll, new LinearLayout.LayoutParams(width - sideWidth - gapPx, -1));\n            panes.addView(sideScroll, sideLp);" in st
       and "square.setBackground(ts.glyphBox(" in st and "tvosAbout.setText(conv(SettingsHub.about(cat)));" in st and "if (has) tvosShow(cat);" in st)
 check("the tvOS colours on every card and dialog of the screen (one Look: white words, glass rows, the focused one white with dark words)",
-      "look = ts.look(look);" in st and st.count("couchVeil(); tvosVeil();") == 3 and "0xFFFFFFFF, 0xFF111111, 0x8C000000" in ts)
+      "look = ts.look(look);" in st and st.count("GlassSource.page(this, root, couchVeil()); tvosVeil();") == 3 and "0xFFFFFFFF, 0xFF111111, 0x8C000000" in ts)
 check("a weak TV by itself: Motion.lite gives the light version: a stronger veil, a flat icon square, nothing grows (rows and sections)",
       "light = Motion.lite(c);" in ts and "float grow() { return light ? 1f : GROW; }" in ts and "int veil() { return lightLook ? VEIL_PAPER : light ? VEIL_LIGHT : VEIL; }" in ts
       and "if (ts != null && ts.light) { v.animate().cancel(); v.setScaleX(1f); v.setScaleY(1f); v.setTranslationZ(0); }" in st

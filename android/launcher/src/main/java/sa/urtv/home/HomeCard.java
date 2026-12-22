@@ -78,8 +78,8 @@ final class HomeCard {
     interface Sizer { int[] box(int cards, boolean row); }
 
     /** What the home screen does with the «المهام» card (and the stocks card): it gained or lost the focus, OK was pressed on it. */
-    /** changed(): the focus targets are other views now (or none): the home wires its ways to them again. */
-    interface Live { void focus(View target, boolean has); void open(); default void markets() { } default void changed() { } }
+    /** changed(): the focus targets are other views now (or none): the home wires its ways to them again. turned(): «كنبة», another card has its turn. */
+    interface Live { void focus(View target, boolean has); void open(); default void markets() { } default void changed() { } default void turned() { } }
 
     private final Activity activity;
     private final ViewGroup parent;
@@ -181,12 +181,78 @@ final class HomeCard {
     /** The focus target over the stocks card, or null when it is not among the cards. */
     View market() { return market; }
 
-    /** The cards' focus targets in the cards' order (none, one or two). */
+    /** The cards' focus targets in the cards' order (none, one or two): of the cards that are on the screen now, never of one whose turn is over. */
     java.util.List<View> targets() {
         java.util.List<View> l = new java.util.ArrayList<>();
-        if (target != null) l.add(target);
-        if (market != null) l.add(stocksFirst ? 0 : l.size(), market);
+        if (target != null && target.getVisibility() == View.VISIBLE) l.add(target);
+        if (market != null && market.getVisibility() == View.VISIBLE) l.add(stocksFirst ? 0 : l.size(), market);
         return l;
+    }
+
+    // ---- «كنبة»: more cards than places (a notice took one): they take turns in the last place. The turn is told from here (couchTurn in the page), so the
+    // focus targets always are those of the cards that show, and the card in focus never leaves under it.
+
+    static final long TURN_MS = 20_000;
+    private int turn;
+    private volatile int tasksAt = -1, stocksAt = -1;   // their places among the cards
+    private final Runnable turning = new Runnable() {
+        @Override public void run() {
+            if (!resumed || web == null || !couch) return;   // the next page (create) or the next return (refresh) starts it again
+            idle.postDelayed(this, TURN_MS);
+            if (cards <= places() || loading) return;
+            if (!held(turn + 1)) return;   // the focus is on the card that would go
+            turn(turn + 1);
+        }
+    };
+
+    private void startTurns() { idle.removeCallbacks(turning); if (couch) idle.postDelayed(turning, TURN_MS); }
+
+    /** the places the strip has now, as the page counts them */
+    private int places() { return CouchPlan.places(params.width * 1080f / activity.getResources().getDisplayMetrics().heightPixels, cards); }
+
+    /** for HomeSnapshot: whose turn it is among more cards than places */
+    int turnNow() { return couch && cards > places() ? turn % (cards - places() + 1) : 0; }
+
+    private boolean on(int at, int turn) { return at >= 0 && CouchPlan.shown(at, cards, places(), turn); }
+
+    /** at that turn the card in focus, if one is, is still there */
+    private boolean held(int turn) { return !(target != null && target.hasFocus() && !on(tasksAt, turn)) && !(market != null && market.hasFocus() && !on(stocksAt, turn)); }
+
+    private void turn(int to) {
+        turn = to;
+        web.evaluateJavascript("typeof couchTurn==='function'&&couchTurn(" + turn + ")", null);
+        if (shownTargets()) live.turned();
+        placeTarget();
+        placeMarket();
+    }
+
+    /** the strip got wider or narrower: the card in focus stays among those that show */
+    private void placesChanged() {
+        if (!couch || web == null) return;
+        int k = places(), to = cards <= k ? 0 : turn;
+        if (cards > k) for (int i = 0; i <= cards - k && !held(to); i++) to = i;
+        if (to != turn) turn(to); else if (shownTargets()) live.turned();
+    }
+
+    /** the focus targets follow the cards that show; true when one came or went. One that goes points nowhere: Android 8.0 follows a hidden view's own arrows round for ever */
+    private boolean shownTargets() {
+        boolean changed = false;
+        for (View v : new View[] {target, market}) {
+            if (v == null) continue;
+            int want = !couch || on(v == target ? tasksAt : stocksAt, turn) ? View.VISIBLE : View.GONE;
+            if (v.getVisibility() == want) continue;
+            if (want == View.GONE) pointNowhere(v);
+            v.setVisibility(want);
+            changed = true;
+        }
+        return changed;
+    }
+
+    static void pointNowhere(View v) {
+        v.setNextFocusLeftId(View.NO_ID);
+        v.setNextFocusRightId(View.NO_ID);
+        v.setNextFocusUpId(View.NO_ID);
+        v.setNextFocusDownId(View.NO_ID);
     }
 
     /** The screen was laid out again (the dock's names, the clock's width): the box may have to move. */
@@ -197,6 +263,7 @@ final class HomeCard {
         if (b[0] == params.width && b[1] == params.height && (!row || b[2] == params.bottomMargin)) return;
         place(b);
         web.setLayoutParams(params);
+        placesChanged();
         placeTarget();
         placeMarket();
     }
@@ -210,6 +277,7 @@ final class HomeCard {
         resumed = true;
         idle.removeCallbacks(drop);
         idle.removeCallbacks(night);   // in use again: never let go now
+        startTurns();
         if (web != null && !loading) { idle.removeCallbacks(kickPull); idle.postDelayed(kickPull, 5_000); }
         if (web != null) resumeWeb();
         final int gen = ++refreshGen;
@@ -259,7 +327,7 @@ final class HomeCard {
     private volatile boolean hidden;
 
     private void applyUrl(String want) {
-        if (want == null || hidden) { destroy(); return; }
+        if (want == null || hidden) { destroy(); if (couch || hidden) sizer.box(0, false); return; }   // «كنبة»: the row's glass goes with the last card
         if (want.equals(url)) return;
         destroy();
         if (!guard.mayCreate(android.os.SystemClock.elapsedRealtime())) return;   // its renderer keeps dying: the cards stay off for now
@@ -341,6 +409,7 @@ final class HomeCard {
         resumed = false;
         if (frost != null) frost.pause();   // the perf review: no frost poll while an app is in front
         idle.removeCallbacks(kickPull);   // 4.4 the alarms already set cover the next 8 days
+        idle.removeCallbacks(turning);
         guardNext = web != null;
         keepStill();   // 4.4 beta 3 (users of 4.3.6: «البطاقات تصير صورة سوداء» on the way back): the last frame stays in the card's place
         if (web != null) { web.onPause(); web.pauseTimers(); }
@@ -403,8 +472,11 @@ final class HomeCard {
         tasks = HomeCardChoice.hasTasks(choice);
         stocks = HomeCardChoice.hasStocks(choice);
         stocksFirst = HomeCardChoice.stocksFirst(choice);
+        tasksAt = HomeCardChoice.place(choice, "tasks");
+        stocksAt = HomeCardChoice.place(choice, "stocks");
         String u = HomePage.fresh(activity, HomeCardChoice.liveUrl(choice));   // the screensaver's newer page when it has one
         if (tvos && u != null && u.contains("#")) u = u + "&tvos=1&fit=" + android.net.Uri.encode(fit) + "&slots=" + tvosSlots();   // the page's tvOS glass, how each slot fits, and how many show
+        if (couch && u != null && u.contains("#")) return u + "&row=1" + couchQuery(activity, lightNow);
         return withGlass(row && u != null && u.contains("#") ? u + "&row=1" : u);
     }
 
@@ -418,6 +490,12 @@ final class HomeCard {
     private String withGlass(String u) {
         if (u == null || !u.contains("#") || DebugFlags.on(activity, "nocardglass")) return u;   // (a tester's switch: the cards keep their own look)
         return material(u) + frostQuery(activity);   // LAYOUT.md: and frosted, sized in 1080p px
+    }
+
+    /** 4.4 «كنبة» (LAYOUT.md §10): the page writes the words only (html.couch), in the look's ink; the glass under them is the home's own (CouchHome) */
+    static String couchQuery(Activity a, boolean light) {
+        android.util.DisplayMetrics dm = a.getResources().getDisplayMetrics();
+        return "&couch=1&u=" + String.format(java.util.Locale.US, "%.4f", dm.heightPixels / 1080f / dm.density) + "&hink=" + GlassStyle.rgba(CouchPlan.ink(light)) + "&hsub=" + GlassStyle.rgba(CouchPlan.soft(light));
     }
 
     private String material(String u) {
@@ -520,6 +598,7 @@ final class HomeCard {
                     v.postDelayed(() -> { if (footballFocus != null) footballFocus.fit(); }, 1500);
                     return;
                 }
+                if (couch && turn > 0) v.evaluateJavascript("typeof couchTurn==='function'&&couchTurn(" + turn + ")", null);   // the turn moved while the page was coming
                 if (target == null && market == null) return;
                 // the page has laid its cards out; they may still be filling (fonts, the first rows): ask again a little later
                 v.postDelayed(HomeCard.this::placeTarget, 300);
@@ -561,6 +640,9 @@ final class HomeCard {
         if (football) footballFocus = new FootballFocus(activity, parent, web, params, footballHost);
         if (tasks) addTarget();
         if (stocks) addMarket();
+        turn = 0;
+        shownTargets();
+        startTurns();
         url = u;
         loading = true;   // HomeSnapshot's picture stays until the page has painted (onPageFinished)
         web.loadUrl(u);
@@ -641,7 +723,7 @@ final class HomeCard {
                         if (Float.isNaN(f) || Float.isInfinite(f) || Math.abs(f) > 20000f) return;
                     }
                     float d = activity.getResources().getDisplayMetrics().density;   // the page's px are dp
-                    if (Dir.rtl()) targetParams.leftMargin = params.leftMargin + Math.round(Float.parseFloat(r[0]) * d);
+                    if (Dir.rtl() || couch) targetParams.leftMargin = params.leftMargin + Math.round(Float.parseFloat(r[0]) * d);
                     else targetParams.rightMargin = params.rightMargin + params.width   // English: the card hangs from the right (Dir.end())
                             - Math.round(Float.parseFloat(r[0]) * d) - Math.max(1, Math.round(Float.parseFloat(r[2]) * d));
                     targetParams.topMargin = params.topMargin + Math.round(Float.parseFloat(r[1]) * d);

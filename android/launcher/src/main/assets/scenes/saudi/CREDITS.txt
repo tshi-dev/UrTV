@@ -1,4 +1,4 @@
-«آفاق السعودية» (UrTV 4.4; Riyadh is in the app, the four others are downloaded from urtv-data scenes/saudi.zip the first time): each photo kept as it is (resized to 1920x1080 and compressed); the glass copy (blurred, brightened) and the
+«آفاق السعودية» (UrTV 4.4; Riyadh is in the app, the ten others are downloaded from urtv-data scenes/saudi.zip the first time): each photo kept as it is (resized to 1920x1080, cut to the screen's shape where it was another, and compressed); the glass copy (blurred, brightened) and the
 cut-out (the scenery with the sky transparent, made once on a computer) are made from it and carry its licence.
 
 riyadh  Riyadh Skyline. B.alotaby. CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0). https://commons.wikimedia.org/wiki/File:Riyadh_Skyline.jpg
@@ -7,3 +7,12 @@ alula   Landscape at al-Ula, Saudi Arabia (15). Richard Mortel. CC BY 2.0 (https
 dunes   NEOM, Unsplash License. https://unsplash.com/photos/a-desert-landscape-with-a-mountain-range-in-the-background-r4ZSR0cKJw8
 redsea  NEOM, Unsplash License. https://unsplash.com/photos/a-person-swimming-in-the-ocean-with-a-mountain-in-the-background-NPDnHmYsl6Y
 hisma   NEOM, Unsplash License. https://unsplash.com/photos/a-large-rock-formation-in-the-middle-of-a-desert-bRRy9ucK1rY
+tamya   Mount Tamya. Meshari Eqab. CC BY 4.0 (https://creativecommons.org/licenses/by/4.0). https://commons.wikimedia.org/wiki/File:Mount_Tamya.jpg
+sands   Sand Dunes sa. Meshari Alawfi. CC BY 4.0 (https://creativecommons.org/licenses/by/4.0). https://commons.wikimedia.org/wiki/File:Sand_Dunes_sa.jpg
+najran  Mud architecture of Najran, Saudi Arabia. Richard Mortel. CC BY 2.0 (https://creativecommons.org/licenses/by/2.0). https://commons.wikimedia.org/wiki/File:Mud_architecture_of_Najran,_Saudi_Arabia.jpg
+        Its cut-out (najran-cut.webp in the app) is made from it.
+hegra   Mada'in Saleh 2017. Ahmad AlHasanat. CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0). https://commons.wikimedia.org/wiki/File:Mada'in_Saleh_2017.jpg
+        The photo as it is here and its glass copy are under CC BY-SA 4.0 too.
+edge    Edge of the World. S0lL0 TRAVELER. CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0). https://commons.wikimedia.org/wiki/File:Edge_of_the_World.jpg
+        The photo as it is here, its glass copy and its cut-out are under CC BY-SA 4.0 too.
+farasan Farasan Island 3. Bandar Yuosef. CC BY 2.0 (https://creativecommons.org/licenses/by/2.0). https://commons.wikimedia.org/wiki/File:Farasan_Island_3.jpg

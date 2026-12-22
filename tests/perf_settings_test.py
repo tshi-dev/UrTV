@@ -20,7 +20,7 @@ check("the light mode's line draws at once: its question opens over the list it 
 first = res[res.index("if (!first) {"):res.index("extrasLook();")]
 check("the first showing asks nothing again (onCreate did a moment ago); every return after it does", all(f in first for f in ("adhanAsked = false;", "prayersAsked = false;", "homeAsked.clear();", "cleanAsked = false;",
       "taughtAsked = false;", "homeKeyAsked = false;", "liteLineAsked = false;")) and "final boolean first = justMade;" in res and "justMade = false;" in res and st.count("justMade = true;") == 1)
-check("nor draws the page's glass twice", "if (!first) { look =GlassSource.page(this, root); couchVeil(); tvosVeil(); }" in res and st.count("GlassSource.page(this, root)") == 3)   # the third: the look changed on this screen
+check("nor draws the page's glass twice", "if (!first) { look = GlassSource.page(this, root, couchVeil()); tvosVeil(); }" in res and st.count("GlassSource.page(this, root, couchVeil())") == 3)   # the third: the look changed on this screen; 4.4: «كنبة» gives the page its scene as it is drawn (couchVeil), not a second layer after it
 check("the list is built at the first showing as before (its focus), and at every return", re.search(r"forceWant = back;[^\n]*\n\s+render\(\);", res))
 lc = prefs[prefs.index("    void lookChanged() {"):]; lc = lc[:lc.index("\n    }\n")]
 check("what is noted as told is read before the signal goes", lc.index("sp.getAll()") < lc.index("sendBroadcast(") < lc.index("LOOK_TOLD.told(now)"))

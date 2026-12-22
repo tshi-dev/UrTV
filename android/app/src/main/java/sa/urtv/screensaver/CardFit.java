@@ -8,15 +8,11 @@ import java.util.List;
  * swapped for the nearest of its own kind (never across kinds), with a short note; the person's own picks come back when the look does. No Android
  * in it (tests/card_fit_test.py runs it).
  *
- * Not suited: the strip under the clock (layout «couch»: the cards in one short row above the apps; with the big glass clock it is shorter still,
- * starting under the digits, CardBox.row) takes only a card of one line or a few short ones; a list card (the week's shows, the day's prayers, the
- * coming days' weather, the matches, the dhikr, the stocks, the tasks...) is cut there to two rows or less.
+ * 22 December 2026 (docs/design/LAYOUT.md §10): «كنبة» takes every card. Its row draws each one in one low form (a label, a strong line, two short
+ * lines beside it; src/template.html couchForm), so nothing is cut there and nothing is swapped.
  */
 final class CardFit {
     private CardFit() { }
-
-    /** the cards a short strip holds whole */
-    static final String[] COMPACT = {"nextprayer", "prayerrow", "hourly", "verse", "hadith", "wisdom", "year", "smart", "countdown"};
 
     // ---- 4.4 beta 2 (the owner approved docs/mockups/full-look, §٧): one table, every card with every look and every background
 
@@ -30,7 +26,7 @@ final class CardFit {
     /** what each «fits, but» says, under the card's name */
     static final String[][] HOW = {{WIDE, "بعرض بطاقتين"}, {ROW4, "صف من ٤ أيام"}, {PICKS, "من البطاقات المناسبة"}};
     /** why a card does not fit a look (the one line under the dimmed choice) */
-    static final String[][] WHY = {{"couch", "ما تناسب كنبة: قائمة طويلة تنقطع في الشريط"}, {"tvos", "ما تناسب tvOS: أطول من بطاقة tvOS"}};
+    static final String[][] WHY = {{"tvos", "ما تناسب tvOS: أطول من بطاقة tvOS"}};
 
     /**
      * The table: each card (Prefs.PANELS' keys, «none» aside), then one decision per look × background, in LOOKS × BGS order
@@ -41,32 +37,32 @@ final class CardFit {
     static final String[][] TABLE = {
         {"nextprayer", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
         {"prayerrow", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"prayers", FITS, FITS, FITS, FITS, NO, NO, NO, NO},
+        {"prayers", FITS, FITS, FITS, FITS, FITS, FITS, NO, NO},
         {"hourly", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"forecast", FITS, FITS, FITS, FITS, NO, NO, ROW4, ROW4},
-        {"nextmatch", FITS, FITS, FITS, FITS, NO, NO, FITS, FITS},
-        {"matchday", FITS, FITS, FITS, FITS, NO, NO, FITS, FITS},
-        {"livenow", FITS, FITS, FITS, FITS, NO, NO, FITS, FITS},
-        {"matches", FITS, FITS, FITS, FITS, NO, NO, NO, NO},
-        {"nextmatches", FITS, FITS, FITS, FITS, NO, NO, NO, NO},
-        {"minitable", FITS, FITS, FITS, FITS, NO, NO, NO, NO},
-        {"yesterday", FITS, FITS, FITS, FITS, NO, NO, NO, NO},
-        {"weekend", FITS, FITS, FITS, FITS, NO, NO, NO, NO},
-        {"cuppath", FITS, FITS, FITS, FITS, NO, NO, NO, NO},
-        {"formula", FITS, FITS, FITS, FITS, NO, NO, FITS, FITS},
-        {"national", FITS, FITS, FITS, FITS, NO, NO, FITS, FITS},
+        {"forecast", FITS, FITS, FITS, FITS, FITS, FITS, ROW4, ROW4},
+        {"nextmatch", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
+        {"matchday", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
+        {"livenow", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
+        {"matches", FITS, FITS, FITS, FITS, FITS, FITS, NO, NO},
+        {"nextmatches", FITS, FITS, FITS, FITS, FITS, FITS, NO, NO},
+        {"minitable", FITS, FITS, FITS, FITS, FITS, FITS, NO, NO},
+        {"yesterday", FITS, FITS, FITS, FITS, FITS, FITS, NO, NO},
+        {"weekend", FITS, FITS, FITS, FITS, FITS, FITS, NO, NO},
+        {"cuppath", FITS, FITS, FITS, FITS, FITS, FITS, NO, NO},
+        {"formula", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
+        {"national", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
         {"verse", FITS, FITS, FITS, FITS, FITS, FITS, WIDE, WIDE},
         {"hadith", FITS, FITS, FITS, FITS, FITS, FITS, WIDE, WIDE},
         {"wisdom", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"adhkar", FITS, FITS, FITS, FITS, NO, NO, NO, NO},
-        {"shows", FITS, FITS, FITS, FITS, NO, NO, NO, NO},
-        {"stocks", FITS, FITS, FITS, FITS, NO, NO, NO, NO},
-        {"tasks", FITS, FITS, FITS, FITS, NO, NO, NO, NO},
+        {"adhkar", FITS, FITS, FITS, FITS, FITS, FITS, NO, NO},
+        {"shows", FITS, FITS, FITS, FITS, FITS, FITS, NO, NO},
+        {"stocks", FITS, FITS, FITS, FITS, FITS, FITS, NO, NO},
+        {"tasks", FITS, FITS, FITS, FITS, FITS, FITS, NO, NO},
         {"year", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"smart", FITS, FITS, FITS, FITS, PICKS, PICKS, PICKS, PICKS},
+        {"smart", FITS, FITS, FITS, FITS, FITS, FITS, PICKS, PICKS},
         {"countdown", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
-        {"today", FITS, FITS, FITS, FITS, NO, NO, FITS, FITS},
-        {"album", FITS, FITS, FITS, FITS, NO, NO, FITS, FITS},
+        {"today", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
+        {"album", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
     };
 
     /** the decision for a card on a look and a background; a card, look or background not in the table: FITS (as before 4.4 beta 2), «none» fits */
@@ -90,8 +86,6 @@ final class CardFit {
     static final String[][] NEAREST = {{"prayers", "prayerrow"}, {"forecast", "hourly"}, {"adhkar", "verse"}};
 
     static final String NOTE = "ما يناسب هذا الشكل";
-
-    static boolean compact(String card) { for (String c : COMPACT) if (c.equals(card)) return true; return false; }
 
     /** whether the card suits the home's layout («couch»: the strip) */
     static boolean suits(String card, String layout) { return fits(card, layout, null); }

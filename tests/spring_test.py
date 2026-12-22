@@ -25,8 +25,11 @@ check("THIRD_PARTY_NOTICES.md has both MIT notices in full",
       "Copyright (c) 2026 TechPP" in notices and "Copyright (c) 2026 Free My TV contributors" in notices
       and notices.count("THE SOFTWARE IS PROVIDED \"AS IS\"") >= 2 and "Spring.java" in notices)
 check("the page never jumps by smoothScrollTo any more: every scroll of the home glides (glideTo)", "smoothScrollTo" not in main and main.count("glideTo(") >= 8)
+couch_focus = main[main.index("private void couchFocus(View v, boolean has) {"):].split("\n    }\n")[0]
 check("no card's size is animated by animate() any more (the spring and an animator would fight over it)",
-      not re.search(r"(card|v)\.animate\(\)\.scaleX", main), re.findall(r".*\.animate\(\)\.scaleX.*", main))
+      # 4.4 «كنبة» (LAYOUT.md §10: 240 ms, the approved numbers): its focus is one animation, in couchFocus only, and either mover stops the other first
+      len(re.findall(r"(?:card|v)\.animate\(\)\.scaleX", main)) == 1 and "scaleSprings.remove(v);" in couch_focus and couch_focus.index("scaleSprings.remove(v);") < couch_focus.index("v.animate().scaleX(s)")
+      and "if (couch != null) v.animate().cancel();" in main[main.index("private void scaleTo(View v, float scale) {"):].split("\n    }\n")[0], re.findall(r".*\.animate\(\)\.scaleX.*", main))
 check("the focus (FavBar's 1.14 in the bar, 1.1 in the grid) and the lifted card (FavBar's 1.16 in the bar, 1.25 in the grid) take their size from scaleTo",
       "scaleTo(v, s);" in main and "scaleTo(card, fav ? FavBar.LIFTED_SCALE : 1.25f);" in main and "scaleTo(card, s);" in main)
 drv = main[main.index("private void doMotion(long now)"):].split("\n    }\n")[0]

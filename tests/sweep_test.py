@@ -44,9 +44,9 @@ check("sweep2, the control centre: «تخصيص», «شكل اللوحة», «إ
 bar = (HOME / "PillBar.java").read_text(encoding="utf-8")
 check("sweep2, the top row: its bar never rounder than 8 dp, a labelled button 6 dp (no capsule round «الجوال»)",
       "static final float MAX_RADIUS = 8f;" in bar and "Math.min(m.radius / 2f, MAX_RADIUS) * dp" in bar and "bg.setCornerRadius(dp(6));" in (HOME / "Pill.java").read_text(encoding="utf-8"))
-check("sweep2, the settings hint: the rows' secondary size (14 sp; couch-tv its info line, 1.4375 rem) in the secondary colour, no longer 12 sp",
+check("sweep2, the settings hint: the rows' secondary size (14 sp; «كنبة» the approved picture's 24 px, 1.5 rem) in the secondary colour, no longer 12 sp",
       "static final int HINT_SP = 14;" in s and "hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, HINT_SP);" in s and "hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);" not in s
-      and "hint.setTextColor(CouchStyle.SUB);" in s and "HINT = 1.4375f," in (APP / "CouchStyle.java").read_text(encoding="utf-8"))
+      and "hint.setTextColor(CouchStyle.SUB);" in s and "HINT = 1.5f," in (APP / "CouchStyle.java").read_text(encoding="utf-8"))
 check("sweep2 option 2 (the owner), 4.4 beta 4 reversed for «كنبة» (the owner, typed): «الساعة: زجاجية» with a card BESIDE the clock shows the regular clock (the glass clock again without cards); with the couch strip under it the glass clock stays (GlassClockRule)",
       'static boolean glassClock(String homeClock, boolean cardsShown, boolean inRow) { return GlassClockRule.glass(homeClock, cardsShown, inRow); }' in main
       and "boolean glass = glassClock(cfg.homeClock, homeCard != null && homeCard.shownCards() > 0, homeCard != null && homeCard.inRow());" in main and "boolean bigClock = glass;" in main)

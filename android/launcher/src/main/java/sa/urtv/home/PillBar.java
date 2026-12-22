@@ -46,8 +46,99 @@ final class PillBar extends LinearLayout {
     /** the buttons that stay when the row is closed */
     void mains(View... v) { for (View x : v) if (x != null) mains.add(x); }
 
+    private CouchGlass.Pane couch;   // 4.4 «كنبة» (LAYOUT.md §10): one round glass button at the grid's corner; the others come out beside it as before
+    private View only, date, stay;   // stay: the button the closed row was last shaped round (anchor)
+    private int screenH;
+    private int[] digits;   // the clock's digits on the screen: the open row keeps clear of them
+
+    /** the look «كنبة» (its glass), with the one button that stays and the date in the middle, which gives way to the open row; null: the bar as it was */
+    void couch(CouchGlass glass, View button, View date, int screenH) {
+        if (this.date != null) this.date.setAlpha(1f);
+        this.date = date;
+        couch = glass == null ? null : glass.pane(this, CouchPlan.ROUND, 0);
+        only = button;
+        this.screenH = screenH;
+        stay = anchor();
+        for (int i = 0; i < getChildCount(); i++) if (getChildAt(i) instanceof Pill) ((Pill) getChildAt(i)).couch(glass != null);
+        if (glass == null) { setScaleX(1f); setScaleY(1f); setTranslationX(0f); setTranslationY(0f); }
+        apply();
+    }
+
+    /** «كنبة»: the digits' box on the screen {left, top, right, bottom}: another minute, another scene */
+    void digits(int[] box) {
+        if (java.util.Arrays.equals(box, digits)) return;
+        digits = box == null ? null : box.clone();
+        if (couch != null && open > 0f) corner();
+    }
+
+    /** «كنبة»: its size and its corner of the screen, whatever the header's own margins are */
+    private void corner() {
+        if (couch == null) return;
+        float k = CouchPlan.px(CouchPlan.BUTTON, screenH) / (float) Math.round(dp * Pill.HEIGHT);
+        boolean rtl = Dir.rtl();
+        setPivotX(rtl ? 0 : getWidth());
+        setPivotY(0);
+        setScaleX(k);
+        setScaleY(k);
+        float in = CouchPlan.px(CouchPlan.SIDE, screenH) - CouchPlan.px(HomeGrid.EDGE, screenH) - Math.round(4 * dp);
+        int air = getWidth();   // the end button's own margin: the button itself stands on the edge
+        for (int i = 0; i < getChildCount(); i++) {
+            View v = getChildAt(i);
+            if (v.getVisibility() == VISIBLE && v.getWidth() > 0) air = Math.min(air, rtl ? v.getLeft() : getWidth() - v.getRight());
+        }
+        in -= air * k;
+        setTranslationX(rtl ? in : -in);
+        float lift = 0f;
+        if (digits != null && open > 0f) {   // a wide time reaches under the open row: the row goes up as it opens, ROW_AIR over the digits
+            float s = 1080f / screenH, w = (getWidth() - air) * k, l = rtl ? CouchPlan.px(CouchPlan.SIDE, screenH) : getResources().getDisplayMetrics().widthPixels - CouchPlan.px(CouchPlan.SIDE, screenH) - w;
+            lift = CouchPlan.rowLift(CouchPlan.BUTTON_TOP + CouchPlan.BUTTON, digits[1] * s, (Math.min(l + w, digits[2]) - Math.max(l, digits[0])) * s) * open / s;
+        }
+        setTranslationY(CouchPlan.px(CouchPlan.BUTTON_TOP, screenH) - Math.round(36 * dp) - (float) Math.ceil(lift));
+    }
+
+    @Override protected void onLayout(boolean changed, int l, int t, int r, int b) { super.onLayout(changed, l, t, r, b); corner(); aside(); }
+
+    /** the open row reaches the date: the date is away until it closes */
+    private void aside() {
+        if (date == null || date.getWidth() == 0) return;
+        int[] me = new int[2], it = new int[2];
+        getLocationInWindow(me);
+        date.getLocationInWindow(it);
+        boolean over = me[0] < it[0] + date.getWidth() && it[0] < me[0] + getWidth() * getScaleX();
+        date.setAlpha(over ? 1f - open : 1f);
+    }
+
     /** one of the buttons that stay when the row is closed */
-    boolean stays(View v) { return mains.contains(v); }
+    boolean stays(View v) {
+        if (couch == null) return mains.contains(v);
+        View a = anchor();
+        return v == a || a != only && mains.contains(v);
+    }
+
+    /** «كنبة»: the button the closed row keeps: its one, or, while that is not in the row (kids mode), the first main one, else the first there is: a closed row is never empty, and always has a way in */
+    private View anchor() {
+        if (couch == null) return null;
+        int n = getChildCount();
+        boolean[] there = new boolean[n], main = new boolean[n];
+        for (int i = 0; i < n; i++) {
+            View v = getChildAt(i);
+            there[i] = v instanceof Pill && v.getVisibility() == VISIBLE && !members.contains(v);
+            main[i] = mains.contains(v);
+        }
+        int at = CouchPlan.stays(there, main, only == null ? -1 : indexOfChild(only));
+        return at < 0 ? null : getChildAt(at);
+    }
+
+    /** «كنبة»: the button that stays came, went or was hidden: every button shaped for the one that stays now, at once (the home looks for a button that can take the focus right after) */
+    private void settle() {
+        View a = anchor();
+        if (couch == null || a == stay) return;
+        stay = a;
+        for (int i = 0; i < getChildCount(); i++) shape(getChildAt(i));
+        invalidate();
+    }
+
+    @Override protected void onMeasure(int w, int h) { settle(); super.onMeasure(w, h); }
 
     /** a part of the bar that is not a Pill (the network status): drawn on the bar, always shown */
     void member(View v) { members.add(v); }
@@ -87,13 +178,13 @@ final class PillBar extends LinearLayout {
 
     /** one Pill at the openness of now: not a main one, not a member */
     private void shape(View v) {
-        if (!(v instanceof Pill) || mains.contains(v) || members.contains(v)) return;
+        if (!(v instanceof Pill) || members.contains(v) || couch == null && stays(v) && margins.get(v) == null) return;
         ViewGroup.LayoutParams raw = v.getLayoutParams();
         if (!(raw instanceof LinearLayout.LayoutParams)) return;
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) raw;
         int[] m = margins.get(v);
         if (m == null) { m = new int[] {lp.getMarginStart(), lp.getMarginEnd()}; margins.put(v, m); }
-        if (open >= 1f) { lp.width = ViewGroup.LayoutParams.WRAP_CONTENT; lp.setMarginStart(m[0]); lp.setMarginEnd(m[1]); v.setAlpha(1f); v.setFocusable(true); return; }
+        if (open >= 1f || stays(v)) { lp.width = ViewGroup.LayoutParams.WRAP_CONTENT; lp.setMarginStart(m[0]); lp.setMarginEnd(m[1]); v.setAlpha(1f); v.setFocusable(true); return; }
         lp.width = Math.round(dp * Pill.HEIGHT * open);
         lp.setMarginStart(Math.round(m[0] * open));
         lp.setMarginEnd(Math.round(m[1] * open));
@@ -103,12 +194,14 @@ final class PillBar extends LinearLayout {
 
     @Override public void onViewAdded(View child) {
         super.onViewAdded(child);
+        settle();
         if (open < 1f) child.post(() -> { shape(child); child.requestLayout(); });   // a Pill added to a closed row starts closed (its margins are read from its params first)
     }
 
     @Override public void onViewRemoved(View child) {
         super.onViewRemoved(child);
         margins.remove(child);
+        settle();
     }
 
     /** the home's material for the upper buttons now (GlassStyle.material, QUICK): with «توحيد المظهر» on, the very fill and line of the cards and the apps bar */
@@ -131,7 +224,11 @@ final class PillBar extends LinearLayout {
             if (!(v instanceof Pill || members.contains(v)) || v.getVisibility() != VISIBLE || v.getWidth() == 0) continue;
             l = Math.min(l, v.getLeft()); t = Math.min(t, v.getTop()); rt = Math.max(rt, v.getRight()); b = Math.max(b, v.getBottom());
         }
-        if (l < rt) {
+        if (l < rt && couch != null) {
+            r.set(l, t, rt, b);
+            float round = (b - t) / 2f, panel = CouchPlan.px(20, screenH);   // alone a round button; open a panel, never a capsule round the row
+            couch.draw(c, r, round + (panel - round) * open);
+        } else if (l < rt) {
             r.set(l - 4 * dp, t - 4 * dp, rt + 4 * dp, b + 4 * dp);
             c.drawRoundRect(r, radius, radius, fill);
             c.drawRoundRect(r, radius, radius, line);

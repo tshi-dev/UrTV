@@ -188,7 +188,7 @@ for f in ("ScreenDream", "MainActivity"):
 ks = src(APP / "KickoffTry.java")
 check("QA-12: the «جرّب» whistle is called on a thread", '"kickoff-whistle").start();' in ks and "if (sound) NowPlayingBridge.kickoffWhistle(a);" not in ks)
 gsa = src(APP / "GlassSource.java")
-pgs = body(gsa, "static GlassStyle.Look page(final Activity a, final View root) {")
+pgs = body(gsa, "static GlassStyle.Look page(final Activity a, final View root, final int sheet) {")
 check("QA-12: the settings screens paint what is known of the home's backdrop and ask the home on a thread, painting again when it brings another",
       "refresh(a)" not in pgs and "refresh(app);" in pgs and '"glass-refresh").start();' in pgs and "a.runOnUiThread(" in pgs and "refresh(c);" not in body(gsa, "static android.graphics.drawable.Drawable pageIn(Context c, GlassStyle.Look l) {"))
 rf = body(gsa, "private static void refresh(Context c) {")

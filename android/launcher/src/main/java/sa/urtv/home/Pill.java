@@ -74,6 +74,10 @@ final class Pill extends LinearLayout {
         apply();
     }
 
+    /** «كنبة»: the gap to the icon is on the icon's side in English too (the other looks stay as they were in 4.3) */
+    void couch(boolean on) { if (couch != on) { couch = on; apply(); } }
+    private boolean couch;
+
     /** another icon (the control center's pill is the settings button in «UrTV النظيف») */
     void setIcon(int res) { glyph = getContext().getDrawable(res).mutate(); icon.setImageDrawable(glyph); paint(); }
 
@@ -130,7 +134,8 @@ final class Pill extends LinearLayout {
         // the name is always laid out whole (an exact width), right edge on the icon's side; the window above only shows part of it
         FrameLayout.LayoutParams nlp = (FrameLayout.LayoutParams) name.getLayoutParams();
         if (nlp.width != full) { nlp.width = full; name.setLayoutParams(nlp); }
-        name.setPadding(0, 0, dp(9), 0);   // the gap to the icon, on the name's right
+        boolean left = couch && !Dir.rtl();
+        name.setPadding(left ? dp(9) : 0, 0, left ? 0 : dp(9), 0);   // the gap to the icon, on the name's right («كنبة» in English: on its left, where the icon is)
         String shown = PillText.shown(label, open > 0);   // icon only while closed: no words at all, not hidden ones
         if (!shown.contentEquals(name.getText())) name.setText(shown);
     }
