@@ -23,6 +23,10 @@ A switch beside the page's title: ▲ from the games reaches it, it is never the
 - How many play comes from `GameRegistry.players`; the test compares it with each game's own room.
 - **The banner's place** is beside the title, `SLOT_W` x `SLOT_H` = 800 x 128 on the 1920 x 1080 design. `banner(view, open)` fills it; `banner(null, null)` empties it, and then it takes no room and no focus. Takka's small banner stands there (docs/ADS.md).
 
+## The kit's own pages (`GameActivity`)
+- The setup, the names and their keyboard, the pause card and the hand-over have one ground: the game's colours from the games list (`page`), stars, the sadu band, and two of the game's people (`company`). The simple look is one flat colour with the same words in the same places.
+- Setup rows are 96 down to 66 px high; eight fit above «ابدأ», more scroll. A row wider than the page slides with the focus and shows an arrow where more waits. The focus is a white ring with a dark gap; what is picked is saffron.
+
 ## A phone never gives its owner away
 What a phone shows in secret has one look for every player: the same colours, sizes, lines and buttons, whatever the word or the role. Every secret game follows it, and the page's test compares the outsider's open card with another player's.
 

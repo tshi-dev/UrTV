@@ -23,8 +23,8 @@ free = set(re.findall(r'new Game\("([\w-]+)", "[^"]+", "[^"]+", "\w+", false, tr
 check("1: «جوالات» for the games that need phones (the registry's `phones` flag: «الأسرع» and the party games), «ريموت أو جوالات» for the older games that have both, «ريموت» for the one-remote games",
       "static boolean needsPhones(String id)" in reg and {"quiz", "forehead", "night", "draw"} <= need and {"khanat", "domino", "word5", "charades"} <= free and not (need & free)
       and "int way = GameRegistry.way(g.id);" in hub and "static int way(String id) { return needsPhones(id) ? (remoteWay(id) ? 1 : 2) : inPhones(id) ? 1 : 0; }" in reg and 'id.startsWith("e:") || id.startsWith("e-")' in reg)
-check("1: how a game is played is ONE quiet line for the three words (white on the game's colour, no box of its own: the approved drawing); the setup page says the same at its end corner (the mode row turns it to «جوالات»)",
-      "TextView mark = text(how, " in hub and "GameLook.WHITE, false)" in hub.split("TextView mark = text(how, ")[1][:80] and "ph.picked == 1 ? 2 : 0" in base and "wayWord(way)" in base)
+check("1: how a game is played is ONE quiet line for the three words (white on the game's colour, no box of its own: the approved drawing); the setup page says the same at its end corner, in lamp yellow, when the game has no row «كيف تلعبون؟»",
+      "TextView mark = text(how, " in hub and "GameLook.WHITE, false)" in hub.split("TextView mark = text(how, ")[1][:80] and "int way = GameRegistry.needsPhones(id()) ? 2 : 0;" in base and "? line : wayWord(way)" in base)
 check("1: both words have their English", all(tsv.get(w) for w in ("جوالات", "ريموت", "ريموت أو جوالات")) and all(f'S.n("{w}")' in words for w in ("جوالات", "ريموت", "ريموت أو جوالات")))
 
 # 2: «ابدأ» always starts
@@ -94,10 +94,10 @@ check("9: the Wi-Fi rule has a band of its own in both looks, with what to do wh
 
 # 10: the rows are never under the fold
 su = base[base.index("protected final void setup("):base.index("private float chipRow")]
-check("10: every row of the setup page fits above the start button (a row is 88 down to 56 px high), so «اللعب بالجوالات» and «الصوت» are never under the fold; the scroll stays for a game with more than nine rows",
-      "float rowH = Math.min(88, Math.max(56, (840 - y) / Math.max(1, n) - gap))" in su and "(int) ((840 - y) / step + 0.02f)" in su and 'centered("▼"' in su)
+check("10: every row of the setup page fits above the start button (a row is 96 down to 66 px high: the new look has bigger words), so «اللعب بالجوالات» and «الصوت» are never under the fold; the scroll stays for a game with more than eight rows",
+      "float rowH = Math.min(96, Math.max(66, (840 - y) / Math.max(1, n) - gap))" in su and "(int) ((840 - y) / step + 0.02f)" in su and 'centered("▼"' in su)
 # the rows' height by the same arithmetic, for each game's setup (the rows each game really has are counted from its chips)
-def fits(n): y = 224 if n > 6 else 232; h = min(88, max(56, (840 - y) / n - 12)); return int((840 - y) / (h + 12) + 0.02) >= n
+def fits(n): y = 236; h = min(96, max(66, (840 - y) / n - 8)); return int((840 - y) / (h + 8) + 0.02) >= n
 counts = {}
 for f in sorted(APP.glob("*Activity.java")):
     t = f.read_text(encoding="utf-8"); n = len(re.findall(r"chips\.add\(|\.add\(\"", t))
