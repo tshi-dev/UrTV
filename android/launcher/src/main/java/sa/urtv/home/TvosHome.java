@@ -73,6 +73,8 @@ final class TvosHome implements TvosCards.Around {
         for (TextView v : new TextView[] {temp, sky, city}) {
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
             p.setMarginStart(v == temp ? 0 : px(TvosPlan.PILL_GAP));
+            int air = Math.round(v.getTextSize() * 0.3f);   // the dots under a last ي hang below the font's own line: the view clips there, so it is taller, the words stay
+            v.setPadding(0, air, 0, air);
             pill.addView(v, p);
         }
         pill.setVisibility(View.GONE);

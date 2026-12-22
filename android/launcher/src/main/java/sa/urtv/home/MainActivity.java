@@ -5339,7 +5339,7 @@ public class MainActivity extends Activity {
         GradientDrawable g = null;
         if (want) { g = new GradientDrawable(); g.setCornerRadius(bar(14)); g.setColor(TvosPlan.NAME_BACK); }
         zoomName.setBackground(g);
-        zoomName.setPadding(want ? bar(12) : 0, want ? bar(2) : 0, want ? bar(12) : 0, want ? bar(2) : 0);
+        zoomName.setPadding(want ? bar(12) : 0, want ? bar(2) : 0, want ? bar(12) : 0, want ? bar(7) : 0);   // under: the dots of a last ي
     }
 
     private boolean ownLight() { return couch != null ? couch.light() : tv != null && tv.light(); }
