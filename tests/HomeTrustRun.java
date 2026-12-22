@@ -42,12 +42,15 @@ public final class HomeTrustRun {
         ok("a TV set up from the PC (no journal on it) with ours as Home: EXISTING", HomeTrust.first(true, us, "").state == HomeTrust.State.EXISTING);
         HomeTrust gone = HomeTrust.first(true, them, "done");
         ok("a finished switch, but another home holds Home now (the TV took it, or the person chose it): never EXISTING; left there, said once", gone.state == HomeTrust.State.NONE && gone.get("lost").equals("1") && gone.get("old").equals("1") && !gone.mayTake());
-        ok("a finished switch, and Android does not say who Home is yet: nothing is decided, nothing taken, nothing passed on", HomeTrust.first(true, nobody, "done") == null && !HomeTrust.read(null, false, null).mayTake()
-            && PassRule.decide(true, HomeTrust.read(null, false, null), false, true, false) == PassRule.SHOW);
+        ok("a finished switch, and Android does not say who Home is yet: nothing is decided, nothing taken, nothing passed on", HomeTrust.first(true, nobody, "done") == null && !HomeTrust.read(null, null, null).mayTake()
+            && PassRule.decide(true, HomeTrust.read(null, null, null), false, true, false) == PassRule.SHOW);
         ok("an update where ours was never Home: NONE, as an old one", HomeTrust.first(true, them, "").state == HomeTrust.State.NONE && HomeTrust.first(true, nobody, "restored").get("old").equals("1") && HomeTrust.first(true, them, "").get("lost").isEmpty());
         ok("a new install that holds Home (chosen by hand, or half a PC setup): NONE", HomeTrust.first(false, us, "").state == HomeTrust.State.NONE);
         ok("an old switch cut in the middle: the rescue's, also when ours holds Home", HomeTrust.first(true, us, "switching").state == HomeTrust.State.FAILED);
-        ok("no file on a TV that had one: SAFE, never EXISTING again", HomeTrust.read(null, true, of(HomeTrust.State.EXISTING)).state == HomeTrust.State.SAFE && HomeTrust.read(null, false, of(HomeTrust.State.EXISTING)).state == HomeTrust.State.EXISTING);
+        ok("nothing written yet: the first look counts; a file that is there and cannot be read: SAFE, never EXISTING again", HomeTrust.read(null, "?", of(HomeTrust.State.EXISTING)).state == HomeTrust.State.SAFE && HomeTrust.read(null, null, of(HomeTrust.State.EXISTING)).state == HomeTrust.State.EXISTING);
+        HomeTrust debt = HomeTrust.read(of(HomeTrust.State.FAILED).with("why", "keys").text(), of(HomeTrust.State.PASSED).text(), null), torn = HomeTrust.read("?", of(HomeTrust.State.PASSED).text(), null);
+        ok("an open debt is the state, whatever the other file says, also one that cannot be read; paid (empty): the file counts", debt.owed() && debt.get("why").equals("keys") && !debt.mayAnswer() && torn.owed() && !torn.mayAnswer()
+            && HomeTrust.read("", of(HomeTrust.State.PASSED).text(), null).mayTake());
         // who may write what
         boolean rules = true;
         for (HomeTrust.State now : HomeTrust.State.values()) {

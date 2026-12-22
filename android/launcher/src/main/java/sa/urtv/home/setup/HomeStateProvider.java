@@ -42,8 +42,8 @@ public final class HomeStateProvider extends ContentProvider {
             case HomeState.EXTEND: ok = book.extend(arg, x.getLong(HomeState.FOR)); break;
             case HomeState.FIELD: ok = book.field(arg, x.getString(HomeState.KEY, ""), x.getString(HomeState.VALUE, "")); break;
             case HomeState.PASS: ok = book.pass(arg); break;
-            case HomeState.FAIL: ok = book.fail(arg, x.getString(HomeState.VALUE, "")); if (ok) Rescue.go(c, true, null); break;
-            case HomeState.DUE: ok = book.due(arg) == HomeBook.Due.RESCUE; if (ok) Rescue.go(c, true, null); break;
+            case HomeState.FAIL: ok = Rescue.on(c, book.fail(arg, x.getString(HomeState.VALUE, "")), true, null); break;
+            case HomeState.DUE: ok = Rescue.on(c, book.due(arg), true, null); break;
             case HomeState.PAID: ok = book.paid(arg); break;
             case HomeState.ASKED: ok = book.asked(); break;
             case HomeState.CLEAR: ok = book.clear(); break;
@@ -63,9 +63,9 @@ public final class HomeStateProvider extends ContentProvider {
     /** the first state on this TV; an old switch that was cut in the middle is the rescue's */
     static void settle(Context c) {
         FileStore f = new FileStore(c);
-        if (f.get(HomeTrust.FILE) != null || f.get(HomeTrust.KNOWN) != null) return;
+        if (f.get(HomeTrust.FILE) != null) return;
         HomeTrust t = HomeState.first(c, f);
-        if (HomeState.book(c).settle(t)) { changed(c); Rescue.go(c, false, null); return; }
+        if (Rescue.on(c, HomeState.book(c).settle(t), false, null)) return;
         if (t != null && "1".equals(t.get("lost"))) SetupHook.homeLost(c);
     }
 

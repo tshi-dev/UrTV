@@ -25,13 +25,14 @@ final class HomeTrial {
         BY_MOUSE = "التجربة تبدأ بزر «اختيار» من ريموت التلفزيون. ما وصلنا منه شيء، فبقيت الشاشة الأصلية كما هي.",
         NO_STOCK = "ما شفنا الشاشة الأصلية تفتح في هذا التلفزيون، فما بدّلنا الشاشة الرئيسية. افتح تلفزيونك من أيقونته في صف التطبيقات.",
         NOT_ARMED = "ما قدرنا نضبط مفتاح الأمان، فما بدّلنا الشاشة الرئيسية.",
+        OWED = "باقي نكمل إرجاع الشاشة الأصلية من التجربة السابقة، وبعدها تقدر تجرّب الريموت من جديد. خلّ التلفزيون شغال وجرّب بعد شوي.",
         PASSED = "الريموت يشتغل مع تلفزيونك، وصار هو الشاشة الرئيسية.",
         BACK = "ما اكتملت تجربة الريموت، فرجّعنا الشاشة الأصلية للتلفزيون. تلفزيونك يبقى تطبيق تفتحه من أيقونته.";
 
     private Stage stage = Stage.NONE;
     private Answer answer;
     private long left, awayFor = -1;
-    private boolean moreUsed, hand;
+    private boolean moreUsed, hand, refused;
     /** this trial's number (HomeBook): every word about it carries it, so a word that comes late counts for no other trial. Only the trial's own thread uses it */
     private String id = "";
     private Runnable listener;
@@ -42,6 +43,14 @@ final class HomeTrial {
     synchronized boolean live() { return stage != Stage.NONE; }
     /** the person picked our home by hand in the TV's settings; this is no part of a setup */
     synchronized boolean byHand() { return hand; }
+    /** the state, with the person's no to the trial by hand: it counts from the moment they said it, also while the disk does not take the word */
+    synchronized HomeTrust asked(HomeTrust t) {
+        if (!refused || t.state != HomeTrust.State.NONE && t.state != HomeTrust.State.SAFE) return t;
+        if (!"1".equals(t.get("asked"))) return t.with("asked", 1);
+        refused = false;
+        return t;
+    }
+    private void notTaken(SetupRunner.Host h) { synchronized (this) { refused = true; } h.trialNotTaken(); }
     synchronized void setListener(Runnable r) { listener = r; }
 
     /** the person did what this stage asks; a late word of an earlier stage counts for nothing */
@@ -95,6 +104,7 @@ final class HomeTrial {
         SetupEngine.Result pre = c.engine.home();   // a TV that keeps its own home, or one whose home is not known: said as always, nothing switched
         if (!SetupEngine.NEEDS_TRIAL.equals(pre.message)) return pre;
         if (!h.trialOffered(c.engine.testedFirmware())) return said(c, SetupEngine.Status.DONE, NOT_OFFERED);
+        if (c.engine.trust().owed()) return said(c, SetupEngine.Status.SKIPPED, OWED);
         if (!c.engine.stockSeen()) return said(c, SetupEngine.Status.SKIPPED, NO_STOCK);
         boolean armed = false;
         synchronized (this) { moreUsed = false; hand = false; }
@@ -163,9 +173,9 @@ final class HomeTrial {
                     return broke == null;
                 }
             }
-            h.trialNotTaken();
+            notTaken(h);
         } catch (IOException | RuntimeException e) {
-            if (id.isEmpty()) h.trialNotTaken(); else h.trialFail(id, "error");
+            if (id.isEmpty()) notTaken(h); else h.trialFail(id, "error");
         } finally {
             set(Stage.NONE, 0);
         }

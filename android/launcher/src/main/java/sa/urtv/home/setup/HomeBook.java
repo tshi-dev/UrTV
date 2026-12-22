@@ -3,9 +3,19 @@ package sa.urtv.home.setup;
 import java.io.IOException;
 
 /**
- * 4.4: every change of the state (HomeTrust), one at a time, each a comparison and a write under one lock. A trial has a number of its own: going on, passing and failing count only for
- * the trial that is live, so a late word or a late alarm of an older trial changes nothing. Only {@link #start} makes a trial, and only the person's own OK calls it. Used by
- * HomeStateProvider (the one process that writes) and, as it is, by the fake TVs of the tests. No Android in here.
+ * 4.4: every change of the state (HomeTrust), one at a time, each a comparison and one write under one lock. Only {@link #start} makes a trial, and only the person's own OK calls it. Used
+ * by HomeStateProvider and the rescue's receivers (one process) and, as it is, by the fake TVs of the tests. No Android in here. What the remote's safety stands on:
+ *
+ * A. Nobody changes the state without the lock. Not got in time: nothing is changed, the alarm is set and tries again (LATER). Meanwhile the rescue does what needs no state: the TV's own
+ *    home opened, the add-on told to drop its keys.
+ * B. A rescue is finished only when the lock around Home was free (no command that gives Home still runs) and Home was read back as not ours after the last writer let go; until then its
+ *    alarm stays set (SetupEngine.putStockBack, SetupRecovery).
+ * C. One record, one write. The first state is its own mark that this TV was looked at. The debt of a rescue is a file of its own (HomeTrust.DEBT): no trial can erase it, and none starts
+ *    while it is open.
+ * D. The proof that the TV, not the person, took Home is dropped the moment our home is left, by the event itself. No fresh proof: Home is never taken back (SetupHook, RoleBootRule).
+ * E. The computer's switch says «restored» only after it read back: the TV's own home is on, in front, and holds Home (optimize/install.sh, stock_back).
+ * F. The add-on: a press whose DOWN it took is its own until the UP, whatever ends in between (HeldKey); it asks for its yes again and again, with pauses (TrustLease).
+ * G. Tries are counted in memory too, so a disk that takes no word cannot make them endless (Tries); a no to the trial counts in memory at once (HomeTrial.asked).
  */
 final class HomeBook {
     /** the TV's clock and alarms */
@@ -18,13 +28,15 @@ final class HomeBook {
         /** the trial's own time limit; its alarm carries the trial's number */
         boolean armTrial(int seconds, String id);
         void disarmTrial();
-        /** the next try of the give-back; another alarm than the trial's, so neither ends the other */
-        boolean armRecovery(int seconds);
+        /** the next try of the give-back; another alarm than the trial's, so neither ends the other. {@code word}: what {@link #due} is told then */
+        boolean armRecovery(int seconds, String word);
     }
 
-    /** what an alarm (or the TV's start) finds: nothing to do, a trial that still has time, a trial nobody finished (now FAILED: the rescue goes on), or a give-back that may be owed */
-    enum Due { NOTHING, LIVE, RESCUE, RECOVER }
+    /** what a word finds: nothing to do, a trial that still has time, a failure (written now: the rescue goes on), a give-back that may be owed, or no lock or no disk (rule A) */
+    enum Due { NOTHING, LIVE, RESCUE, RECOVER, LATER }
 
+    /** the alarm's word of a failure that may not be written yet; after it the trial's number, or nothing for the person's own word */
+    static final String FAIL = "!";
     private static final long LOCK_MS = 5_000;
 
     private final SetupEngine.Store store;
@@ -32,7 +44,8 @@ final class HomeBook {
 
     HomeBook(SetupEngine.Store store, Tv tv) { this.store = store; this.tv = tv; }
 
-    HomeTrust now() { return HomeTrust.parse(store.get(HomeTrust.FILE)).at(tv.boot(), tv.elapsed()); }
+    private HomeTrust raw() { return HomeTrust.read(store.get(HomeTrust.DEBT), store.get(HomeTrust.FILE), HomeTrust.of(HomeTrust.State.SAFE)); }
+    HomeTrust now() { return raw().at(tv.boot(), tv.elapsed()); }
 
     private java.io.Closeable lock() { return store.lock("state", LOCK_MS); }
     private static void free(java.io.Closeable l) { if (l != null) try { l.close(); } catch (IOException ignored) { } }
@@ -43,7 +56,7 @@ final class HomeBook {
         if (l == null) return "";
         try {
             HomeTrust was = now();
-            if (ms <= 0 || ms > HomeTrust.MAX_LIFE_MS || was.mayAnswer()) return "";
+            if (ms <= 0 || ms > HomeTrust.MAX_LIFE_MS || was.mayAnswer() || was.owed()) return "";
             String id = newId();
             if (!tv.armTrial(seconds(ms), id)) return "";
             HomeTrust t = HomeTrust.of(HomeTrust.State.TRIAL).with("id", id).with("old", was.get("old")).with("lost", was.get("lost")).with("boot", tv.boot()).with("until", tv.elapsed() + ms);
@@ -81,47 +94,82 @@ final class HomeBook {
         } finally { free(l); }
     }
 
-    /** FAILED, by this trial's own word ({@code id}) or by the person ("": whatever the state is). False: another trial's late word, nothing changed */
-    boolean fail(String id, String why) {
-        java.io.Closeable l = lock();   // no lock in time: the rescue does not wait any longer
-        try { return failNow(id, why); } finally { free(l); }
-    }
-
-    private boolean failNow(String id, String why) {
-        HomeTrust raw = HomeTrust.parse(store.get(HomeTrust.FILE));
-        boolean person = id == null || id.isEmpty();
-        if (!person && !(raw.state == HomeTrust.State.TRIAL && raw.get("id").equals(id))) return false;
-        tv.armRecovery(SetupEngine.backoffSeconds(0));   // before the word is written: whoever is killed between the two is called again
-        HomeTrust f = of(HomeTrust.State.FAILED, raw, raw.get("id").isEmpty() ? newId() : raw.get("id")).with("why", why == null ? "" : why).with("step", raw.get("step")).with("old", raw.get("old")).with("lost", raw.get("lost")).with("owed", 1);
-        if (!save(f)) return false;
-        try { store.put("home-retries.txt", ""); } catch (IOException ignored) { }
-        tv.disarmTrial();
-        return true;
-    }
-
-    /** an alarm came ({@code id}: the trial it was set for, "" the give-back's own) or the TV started */
-    Due due(String id) {
+    /** something failed: this trial ({@code id}), or the person says so ("": whatever the state is). NOTHING: another trial's late word */
+    Due fail(String id, String why) {
+        String trial = id == null ? "" : id;
         java.io.Closeable l = lock();
+        if (l == null) return later(FAIL + trial);
+        try { return failNow(raw(), trial, why); } finally { free(l); }
+    }
+
+    private Due failNow(HomeTrust raw, String id, String why) {
+        if (!id.isEmpty() && !raw.live(id)) return Due.NOTHING;
+        tv.armRecovery(SetupEngine.backoffSeconds(0), FAIL + id);   // before the word is written: whoever is killed between the two is called again
+        if (!save(HomeTrust.DEBT, of(HomeTrust.State.FAILED, raw, newId()).with("why", why == null ? "" : why).with("step", raw.get("step")).with("old", raw.get("old")).with("lost", raw.get("lost")))) return later(FAIL + id);
+        try { store.put(Tries.FILE, ""); } catch (IOException ignored) { }
+        tv.disarmTrial();
+        return Due.RESCUE;
+    }
+
+    private int lates;
+
+    /** rule A: nothing was changed; the same word comes again, a little later each time, and not for ever on a TV whose disk is broken */
+    private Due later(String word) {
+        if (lates >= Tries.CAP) return Due.LATER;
+        int s = SetupEngine.backoffSeconds(lates++);
+        if (word.isEmpty() || word.startsWith(FAIL)) tv.armRecovery(s, word); else tv.armTrial(s, word);
+        return Due.LATER;
+    }
+
+    /** an alarm came ({@code word}: the trial it was set for, a failure to write, "" the give-back's own) or the TV started */
+    Due due(String word) {
+        String w = word == null ? "" : word;
+        java.io.Closeable l = lock();
+        if (l == null) return later(w);
         try {
-            HomeTrust raw = HomeTrust.parse(store.get(HomeTrust.FILE)), t = now();
-            if (id != null && !id.isEmpty() && !id.equals(raw.get("id"))) return Due.NOTHING;
-            if (raw.state != HomeTrust.State.TRIAL) return t.mayTake() && id != null && !id.isEmpty() ? Due.NOTHING : Due.RECOVER;
-            if (t.state == HomeTrust.State.TRIAL) {   // it was given more time since that alarm was set
-                tv.armTrial(seconds(Math.max(1_000, t.number("until") - tv.elapsed())), raw.get("id"));
-                return Due.LIVE;
-            }
-            return failNow(raw.get("id"), t.get("why")) ? Due.RESCUE : Due.NOTHING;
+            lates = 0;
+            HomeTrust raw = raw(), t = raw.at(tv.boot(), tv.elapsed());
+            if (raw.owed()) return Due.RECOVER;
+            if (w.startsWith(FAIL)) return failNow(raw, w.substring(FAIL.length()), "late");
+            if (raw.state != HomeTrust.State.TRIAL) return w.isEmpty() ? Due.RECOVER : Due.NOTHING;
+            if (!w.isEmpty() && !w.equals(raw.get("id"))) return Due.NOTHING;
+            if (t.state != HomeTrust.State.TRIAL) return failNow(raw, raw.get("id"), t.get("why"));
+            tv.armTrial(seconds(Math.max(1_000, t.number("until") - tv.elapsed())), raw.get("id"));   // it was given more time since that alarm was set
+            return Due.LIVE;
         } finally { free(l); }
     }
 
-    /** Home was read back as the TV's own and everything we turned off is on again */
+    /** Home was read back as the TV's own and everything we turned off is on again: the state says FAILED by itself first, then the debt goes */
     boolean paid(String id) {
         java.io.Closeable l = lock();
         if (l == null) return false;
         try {
             HomeTrust t = now();
-            return t.state == HomeTrust.State.FAILED && t.get("id").equals(id) && save(t.with("owed", ""));
-        } finally { free(l); }
+            if (!t.owed() || !t.get("id").equals(id) || !save(HomeTrust.FILE, t.with("owed", ""))) return false;
+            store.put(HomeTrust.DEBT, "");
+            return true;
+        } catch (IOException e) { return false; } finally { free(l); }
+    }
+
+    /** the tries of one debt: on the disk for the next process, and in memory for a disk that takes no word */
+    static final class Tries {
+        static final String FILE = "home-retries.txt";
+        static final int CAP = 40;
+        private String debt = "";
+        private int n;
+
+        static int written(SetupEngine.Store s) { try { return Integer.parseInt(String.valueOf(s.get(FILE)).trim()); } catch (NumberFormatException e) { return 0; } }
+
+        /** the wait before the try after this one, in seconds; -1: that was the last */
+        synchronized int next(SetupEngine.Store s, String id) {
+            n = Math.max(id.equals(debt) ? n : 0, written(s));
+            debt = id;
+            if (n >= CAP) return -1;
+            try { s.put(FILE, (n + 1) + "\n"); } catch (IOException ignored) { }
+            return SetupEngine.backoffSeconds(n++);
+        }
+
+        synchronized void over(SetupEngine.Store s) { n = 0; try { s.put(FILE, ""); } catch (IOException ignored) { } }
     }
 
     /** the person who picked ours by hand did not take the trial: from now on a Home press is passed on */
@@ -142,14 +190,15 @@ final class HomeBook {
         try { return HomeTrust.refused(now(), HomeTrust.State.NONE, false, false) == null && save(HomeTrust.of(HomeTrust.State.NONE)); } finally { free(l); }
     }
 
-    /** the first state on this TV; {@code first} null: Android did not say yet who Home is, so nothing is written. True: this TV needs the rescue (an old switch cut in the middle) */
-    boolean settle(HomeTrust first) {
+    /** the first state on this TV; {@code first} null: Android did not say yet who Home is, so nothing is written. RESCUE: an old switch was cut in the middle */
+    Due settle(HomeTrust first) {
         java.io.Closeable l = lock();
+        if (l == null) return Due.NOTHING;   // the next start of our home, or of the TV, asks again
         try {
-            if (l == null || first == null || store.get(HomeTrust.FILE) != null || store.get(HomeTrust.KNOWN) != null) return false;
-            if (first.state == HomeTrust.State.FAILED) { tv.armRecovery(SetupEngine.backoffSeconds(0)); return save(first.with("id", newId()).with("owed", 1)); }
+            if (first == null || store.get(HomeTrust.FILE) != null || raw().owed()) return Due.NOTHING;
+            if (first.state == HomeTrust.State.FAILED) return failNow(first, "", first.get("why"));
             save(first);
-            return false;
+            return Due.NOTHING;
         } finally { free(l); }
     }
 
@@ -160,11 +209,7 @@ final class HomeBook {
     private String newId() { return Long.toString(tv.now(), 36) + "-" + Integer.toString(new java.security.SecureRandom().nextInt(1 << 30), 36); }
     private static int seconds(long ms) { return (int) (ms / 1000) + 1; }
 
-    private boolean save(HomeTrust t) {
-        try {
-            if (store.get(HomeTrust.KNOWN) == null) store.put(HomeTrust.KNOWN, "1\n");
-            store.put(HomeTrust.FILE, t.text());
-            return true;
-        } catch (IOException | RuntimeException e) { return false; }
-    }
+    private boolean save(HomeTrust t) { return save(HomeTrust.FILE, t); }
+
+    private boolean save(String file, HomeTrust t) { try { store.put(file, t.text()); return true; } catch (IOException | RuntimeException e) { return false; } }
 }

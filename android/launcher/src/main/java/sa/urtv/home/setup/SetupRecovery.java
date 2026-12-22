@@ -11,16 +11,12 @@ import android.content.Context;
 final class SetupRecovery {
     private SetupRecovery() { }
 
-    static final int GIVE_UP_AFTER = 40;
-
-    static int wait(int n) { return SetupEngine.backoffSeconds(n); }
+    private static final HomeBook.Tries TRIES = new HomeBook.Tries();
 
     static final String GAVE_UP_NOTICE = "الشاشة الأصلية لم تُرجَّع، افتح إعداد تلفزيوني";
 
     /** True after the automatic attempts ran out: the person is told, at every start of the home and in the setup screen, until it is dealt with. */
-    static boolean gaveUp(Context c) {
-        try { return Integer.parseInt(String.valueOf(new FileStore(c).get("home-retries.txt")).trim()) >= GIVE_UP_AFTER; } catch (NumberFormatException e) { return false; }
-    }
+    static boolean gaveUp(Context c) { return HomeBook.Tries.written(new FileStore(c)) >= HomeBook.Tries.CAP; }
 
     /** True when there is a switch to recover (the journal says «switching»), or 4.4 the rescue still owes the give-back (HomeTrust.owed). Never during a trial's own time. */
     static boolean pending(Context c) {
@@ -36,17 +32,14 @@ final class SetupRecovery {
         FileStore store = new FileStore(c);
         if (!pending(c)) { new SetupDeadman(c).disarm(); return null; }
         String id = HomeState.read(c).get("id");
-        int n = 0;
-        try { n = Integer.parseInt(String.valueOf(store.get("home-retries.txt")).trim()); } catch (NumberFormatException ignored) { }
-        if (n < GIVE_UP_AFTER) {
-            try { store.put("home-retries.txt", (n + 1) + "\n"); } catch (java.io.IOException ignored) { }
-            new SetupDeadman(c).arm(wait(n));    // the next try is set before this one starts
-        }
+        int wait = TRIES.next(store, id);
+        if (wait >= 0) new SetupDeadman(c).arm(wait);    // the next try is set before this one starts
         try (SetupSession s = SetupSession.openAny(c, 0, null, out)) {
             SetupEngine.Result r = HomeState.read(c).mayTake() ? s.engine.recoverIfCutOff() : s.engine.rescueBack();
             if (r != null && r.status == SetupEngine.Status.DONE) HomeState.paid(c, id);
             if (r != null && !pending(c)) {
-                try { store.put("home-retries.txt", ""); } catch (java.io.IOException ignored) { }
+                new SetupDeadman(c).disarm();   // only now: a give-back that is not written as paid is tried again
+                TRIES.over(store);
                 SetupRunner.get().changed();   // the done screen says what Home is now
                 SetupSession.keepKey(c);
             }

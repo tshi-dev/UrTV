@@ -33,7 +33,7 @@ final class FileStore implements SetupEngine.Store {
             while ((n = in.read(b)) > 0) out.write(b, 0, n);
             return out.toString("UTF-8");
         } catch (IOException e) {
-            return null;
+            return name.equals(HomeTrust.FILE) || name.equals(HomeTrust.DEBT) ? "?" : null;   // it is there and cannot be read: SAFE, or a debt; never «nothing was written yet»
         }
     }
 
@@ -53,7 +53,7 @@ final class FileStore implements SetupEngine.Store {
     @Override public java.io.Closeable lock(String name, long ms) { return HomeLock.take(file(name + ".lock"), ms); }
 
     /** asks Android for the number of this start: not on the UI thread */
-    @Override public HomeTrust trust() { return HomeTrust.parse(get(HomeTrust.FILE)).at(HomeState.boot(context), android.os.SystemClock.elapsedRealtime()); }
+    @Override public HomeTrust trust() { return HomeTrust.read(get(HomeTrust.DEBT), get(HomeTrust.FILE), HomeTrust.of(HomeTrust.State.SAFE)).at(HomeState.boot(context), android.os.SystemClock.elapsedRealtime()); }
 
     private File file(String name) {
         if (!name.matches("[a-z0-9.-]+")) throw new IllegalArgumentException(name);

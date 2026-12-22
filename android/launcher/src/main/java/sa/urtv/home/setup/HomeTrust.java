@@ -5,7 +5,7 @@ import java.util.Map;
 
 /**
  * 4.4, the remote's safety: may our home be this TV's home? One small file (files/setup/home-trial.txt), one writer (HomeStateProvider, in the rescue process), read
- * by everybody before anything takes Home or keeps it.
+ * by everybody before anything takes Home or keeps it; the rules are at the top of HomeBook.
  *
  * EXISTING: our home was the TV's home before 4.4 (left as it is, never called proved). TRIAL: ours is the home for a few minutes, while the person proves the remote
  * on moving targets (HomeTrial). PASSED: they did. FAILED: the trial was not finished; it stays until the person starts a new one. NONE: nothing was tried (an app and a
@@ -14,8 +14,8 @@ import java.util.Map;
  */
 final class HomeTrust {
     static final String FILE = "home-trial.txt";
-    /** written with the first state: from then on a missing {@link #FILE} is a loss (SAFE), not a TV that never had one */
-    static final String KNOWN = "home-trial-known.txt";
+    /** the rescue's debt: the whole FAILED record, written in one go when something fails, empty again when Home was given back. While it is there it is the state, whatever {@link #FILE} says */
+    static final String DEBT = "home-debt.txt";
 
     enum State { EXISTING, TRIAL, PASSED, FAILED, NONE, SAFE }
 
@@ -110,8 +110,16 @@ final class HomeTrust {
 
     private static String word(String s) { return s.matches("[A-Za-z_]{1,24}") ? s : "none"; }
 
-    /** what a read of the disk means («wait»: nothing written yet, and Android does not say who Home is: nothing is taken and nothing is passed on): {@code known}: a state was written here before */
-    static HomeTrust read(String text, boolean known, HomeTrust first) { return text != null || known ? parse(text) : first != null ? first : of(State.NONE).with("wait", 1); }
+    static boolean open(String debt) { return debt != null && !debt.trim().isEmpty(); }
+
+    /**
+     * What a read of the disk means; the debt is read before the file (paid: the file says FAILED before the debt goes). {@code first}: what counts when nothing was ever written; null:
+     * Android does not say who Home is yet («wait»: nothing is taken and nothing is passed on).
+     */
+    static HomeTrust read(String debt, String text, HomeTrust first) {
+        if (open(debt)) { HomeTrust d = parse(debt); return (d.state == State.FAILED ? d : of(State.FAILED)).with("owed", 1); }
+        return text != null ? parse(text) : first != null ? first : of(State.NONE).with("wait", 1);
+    }
 
     /**
      * May this change be written? Only the rescue says FAILED; FAILED goes only by a new trial; PASSED comes only from a trial that lives. EXISTING and NONE only as the

@@ -31,15 +31,12 @@ public class SetupRevertReceiver extends BroadcastReceiver {
         final Context app = context.getApplicationContext();
         final String trial = intent == null || intent.getStringExtra(SetupDeadman.TRIAL) == null ? "" : intent.getStringExtra(SetupDeadman.TRIAL);
         work(this, "setup-revert", new Work() { @Override public void run(Runnable end) {
-            switch (HomeState.book(app).due(trial)) {
-                case RESCUE: HomeStateProvider.changed(app); Rescue.go(app, false, end); return;
-                case RECOVER:
-                    if (HomeState.read(app).owed()) Rescue.openStockOnce(app);
-                    SetupRecovery.attempt(app, new SetupEngine.Out() { @Override public void line(String text) { } });
-                    break;
-                default: break;
+            HomeBook.Due due = HomeState.book(app).due(trial);
+            if (due == HomeBook.Due.RECOVER) {
+                if (HomeState.read(app).owed()) Rescue.openStockOnce(app);
+                SetupRecovery.attempt(app, new SetupEngine.Out() { @Override public void line(String text) { } });
             }
-            end.run();
+            Rescue.on(app, due, false, end);
         } });
     }
 }

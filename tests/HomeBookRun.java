@@ -30,7 +30,7 @@ public final class HomeBookRun {
         public String firmware() { return "fw"; }
         public boolean armTrial(int s, String id) { return true; }
         public void disarmTrial() { }
-        public boolean armRecovery(int s) { return true; }
+        public boolean armRecovery(int s, String word) { return true; }
     }
 
     private static String until(Files2 f, String name) throws Exception {
@@ -50,18 +50,19 @@ public final class HomeBookRun {
         for (int i = 0; i < rounds; i++) {
             if (who.equals("fail")) {
                 String id = until(f, "round" + i);
-                f.put("f" + i, String.valueOf(b.fail(id, "time")));
+                f.put("f" + i, String.valueOf(b.fail(id, "time") == HomeBook.Due.RESCUE));
                 continue;
             }
             String id = b.start(60_000);
             if (id.isEmpty()) { System.out.println("NO_START " + i); return; }
             f.put("round" + i, id);
             boolean p = b.pass(id), q = Boolean.parseBoolean(until(f, "f" + i));
-            HomeTrust.State s = HomeTrust.parse(f.get(HomeTrust.FILE)).state;
+            HomeTrust.State s = b.now().state;
             if (p && q) both++;
             if (!p && !q) none++;
             if (p != q && s != (p ? HomeTrust.State.PASSED : HomeTrust.State.FAILED)) wrong++;
             if (p) passed++;
+            f.put(HomeTrust.DEBT, "");
             f.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.NONE).text());
         }
         if (who.equals("pass")) System.out.println("RACE both=" + both + " none=" + none + " wrong=" + wrong + " mixed=" + (passed > 0 && passed < rounds));

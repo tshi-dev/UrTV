@@ -26,9 +26,8 @@ public final class HomeState {
     /** the state as it counts now: a trial that nobody finished reads as FAILED */
     static HomeTrust read(Context c) {
         FileStore f = new FileStore(c);
-        String t = f.get(HomeTrust.FILE);
-        boolean known = t != null || f.get(HomeTrust.KNOWN) != null;
-        return HomeTrust.read(t, known, known ? null : first(c, f)).at(boot(c), SystemClock.elapsedRealtime());
+        String debt = f.get(HomeTrust.DEBT), t = f.get(HomeTrust.FILE);
+        return HomeTrust.read(debt, t, t != null || HomeTrust.open(debt) ? null : first(c, f)).at(boot(c), SystemClock.elapsedRealtime());
     }
 
     /** the first look on this TV (HomeTrust.first), before any file is there */
@@ -64,21 +63,24 @@ public final class HomeState {
     /** the first look is written down, once; blocks (never on the UI thread) */
     static void settle(Context c) {
         FileStore f = new FileStore(c);
-        if (f.get(HomeTrust.FILE) == null && f.get(HomeTrust.KNOWN) == null) call(c, SETTLE, null, null);
+        if (f.get(HomeTrust.FILE) == null) call(c, SETTLE, null, null);
     }
 
-    /** what may be written, with this TV's clock and alarms; only the rescue's process uses it to write */
-    static HomeBook book(final Context c) {
+    private static HomeBook book;
+
+    /** what may be written, with this TV's clock and alarms; only the rescue's process uses it to write. One for the process: it counts its own late tries */
+    static synchronized HomeBook book(final Context c) {
+        if (book != null) return book;
         final Context app = c.getApplicationContext() == null ? c : c.getApplicationContext();
-        return new HomeBook(new FileStore(app), new HomeBook.Tv() {
+        return book = new HomeBook(new FileStore(app), new HomeBook.Tv() {
             @Override public long boot() { return HomeState.boot(app); }
             @Override public long elapsed() { return SystemClock.elapsedRealtime(); }
             @Override public long now() { return System.currentTimeMillis(); }
             @Override public int build() { return sa.urtv.home.BuildConfig.VERSION_CODE; }
             @Override public String firmware() { return android.os.Build.FINGERPRINT; }
-            @Override public boolean armTrial(int seconds, String id) { return new SetupDeadman(app).arm(seconds, id); }
+            @Override public boolean armTrial(int seconds, String id) { return new SetupDeadman(app).armTrial(seconds, id); }
             @Override public void disarmTrial() { new SetupDeadman(app).disarmTrial(); }
-            @Override public boolean armRecovery(int seconds) { return new SetupDeadman(app).arm(seconds); }
+            @Override public boolean armRecovery(int seconds, String word) { return new SetupDeadman(app).armRecovery(seconds, word); }
         });
     }
 

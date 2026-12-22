@@ -247,7 +247,8 @@ public class ExtrasA11yService extends AccessibilityService {
     private final TrustLease trust = new TrustLease();
     private boolean toldTake, toldFilter;
     private long trustAt;
-    static final int[] TRUST_AGAIN_MS = {5_000, 15_000, 60_000};
+    /** the pauses while nobody answers; the last one goes on */
+    static final int[] TRUST_AGAIN_MS = {5_000, 15_000, 60_000, 60_000, 60_000, 300_000};
     static final long TRUST_OLD_MS = 60_000;
 
     private boolean mayTake() { return trust.take(android.os.SystemClock.elapsedRealtime()); }
@@ -282,7 +283,7 @@ public class ExtrasA11yService extends AccessibilityService {
         long now = android.os.SystemClock.uptimeMillis(), left = trust.left(android.os.SystemClock.elapsedRealtime());
         main.removeCallbacksAndMessages(TRUST_TIMES);
         if (left > 0) main.postAtTime(this::trusted, TRUST_TIMES, now + left + 50);
-        if (said ? left > 0 : again < TRUST_AGAIN_MS.length) main.postAtTime(() -> { if (running == this) askTrust(said ? 0 : again + 1); }, TRUST_TIMES, now + (said ? TrustLease.RENEW_MS : TRUST_AGAIN_MS[again]));
+        if (!said || left > 0) main.postAtTime(() -> { if (running == this) askTrust(said ? 0 : again + 1); }, TRUST_TIMES, now + (said ? TrustLease.RENEW_MS : TRUST_AGAIN_MS[Math.min(again, TRUST_AGAIN_MS.length - 1)]));
     }
 
     /** what the filter was last judged by changed: judged again */
@@ -660,6 +661,7 @@ public class ExtrasA11yService extends AccessibilityService {
     }
 
     private boolean homeKeyCaught(KeyEvent e) {
+        homeKeyTaken = true;
         if (e.getAction() != KeyEvent.ACTION_UP) return true;
         if (!screenOn()) { Log.i("UrTVWatch", "home key caught screen off"); return true; }
         if (e.isCanceled()) { Log.i("UrTVWatch", "home key caught cancelled"); return true; }   // the TV took the press back: not a press
@@ -767,6 +769,7 @@ public class ExtrasA11yService extends AccessibilityService {
             if (info == null) return;
             boolean has = (info.flags & AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS) != 0;
             if (has == want) return;
+            if (has && held.held(android.os.SystemClock.uptimeMillis())) { main.postDelayed(this::filterKeys, HeldKey.LONGEST_MS); return; }   // the UP of the press we took comes first
             info.flags = want ? info.flags | AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS : info.flags & ~AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
             setServiceInfo(info);
             if (want) log("settings key=watch"); else log("settings key=off");
@@ -786,17 +789,31 @@ public class ExtrasA11yService extends AccessibilityService {
     @Override protected boolean onKeyEvent(KeyEvent e) {
         try {   // 4.3.6: never throws into Android's key dispatch; anything unexpected gives the key back untouched
             if (running != this) return false;   // R-500: a locked boot, not started yet: the key goes on untouched (our settings are not readable yet)
+            long now = android.os.SystemClock.uptimeMillis();
+            boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+            if (held.ours(e.getKeyCode(), down && e.getRepeatCount() == 0, now)) {
+                if (held.home()) homeKeyCaught(e); else keyEvent(e);
+                if (!down && held.up(e.getKeyCode())) main.post(this::filterKeys);
+                return true;
+            }
             if (!KeyButton.mayFilter()) return false;   // not a TV on the list: no key is ours
             if (!mayFilter() || !KeyFilterRule.now(awake, pointer, firmwareKeys)) return false;   // a key that came while the filter was being dropped
             if (!keyFilter(this)) return false;   // R-408: off, every key goes on untouched (a key that came while the switch turned)
-            return keyEvent(e);
+            boolean took = keyEvent(e);
+            if (down) held.down(e.getKeyCode(), took, homeKeyTaken, now);
+            return took;
         } catch (Throwable t) {
             log("settings key=error");   // one fixed word: never the key or the exception's text
             return false;
         }
     }
 
+    private final HeldKey held = new HeldKey();
+    /** the last key was taken by the Home catch */
+    private boolean homeKeyTaken;
+
     private boolean keyEvent(KeyEvent e) {
+        homeKeyTaken = false;
         if (VoiceKeys.is(e.getKeyCode())) return false;   // 4.4 (R-404): the voice / search key goes back at once, untouched (never the Home catch, an app button or the Settings key)
         if (teachKey(e)) return true;   // 4.4 «علّم زر»: the press being taught
         if (e.getKeyCode() == KeyEvent.KEYCODE_HOME && homeKeyActive()) return homeKeyCaught(e);   // 4.4 R3: on by default on a Google TV, the person's home ours

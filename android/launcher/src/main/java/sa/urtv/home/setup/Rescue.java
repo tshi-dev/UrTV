@@ -19,8 +19,21 @@ final class Rescue {
     /** a receiver may work for 60 s; the rescue's receivers end before that, whatever does not answer. What is not done by then is the next alarm's (it is set before each try) */
     static final int ADB_MS = 45_000;
 
+    private static volatile boolean opened;
+
+    /** what a word of HomeBook asks for. True: this is the rescue. LATER (its alarm is set): nothing is written yet, so only what needs no state: the add-on told, the TV's home opened once */
+    static boolean on(Context c, HomeBook.Due due, boolean byHome, Runnable done) {
+        if (due == HomeBook.Due.RESCUE) { HomeStateProvider.changed(c); go(c, byHome, done); return true; }
+        if (due == HomeBook.Due.LATER) {
+            tellAddon(c);
+            if (byHome || !opened && !HomeState.read(c).mayAnswer()) { opened = true; openStock(c); }
+        }
+        if (done != null) done.run();
+        return false;
+    }
+
     /** {@code byHome}: our own screen asked for it (it is alive). {@code done}: run once, after the last step or its time limit */
-    static void go(final Context c, final boolean byHome, final Runnable done) {
+    private static void go(final Context c, final boolean byHome, final Runnable done) {
         final Context app = c.getApplicationContext() != null ? c.getApplicationContext() : c;
         android.util.Log.w(TAG, "rescue: failed is written");
         try { new FileStore(app).put(SetupEngine.HOME_WANTED, ""); } catch (java.io.IOException ignored) { }
@@ -55,7 +68,7 @@ final class Rescue {
     }
 
     /** the first retry opens the TV's own home once more (the first try may have come before it was ready); never later, over whatever the person watches */
-    static void openStockOnce(Context c) { if ("1".equals(SetupHook.trim(new FileStore(c).get("home-retries.txt")))) openStock(c); }
+    static void openStockOnce(Context c) { if ("1".equals(SetupHook.trim(new FileStore(c).get(HomeBook.Tries.FILE)))) openStock(c); }
 
     /** our home's process, when it runs: it may be the one that hangs. Android starts it again when it is needed, and then it passes Home on */
     private static void endHome(Context c) {

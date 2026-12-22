@@ -11,10 +11,9 @@ public class RescueBootReceiver extends BroadcastReceiver {
         SetupRevertReceiver.work(this, "rescue-boot", new SetupRevertReceiver.Work() { @Override public void run(Runnable end) {
             HomeStateProvider.settle(app);
             HomeState.held(app);   // this start is counted, also when our home is not the TV's home
-            if (HomeState.book(app).due("") == HomeBook.Due.RESCUE) { HomeStateProvider.changed(app); Rescue.go(app, false, end); return; }
-            HomeTrust now = HomeState.read(app);
-            if (!now.mayTake() && now.state != HomeTrust.State.TRIAL && SetupRecovery.pending(app)) SetupRecovery.attempt(app, new SetupEngine.Out() { @Override public void line(String text) { } });
-            end.run();
+            HomeBook.Due due = HomeState.book(app).due("");
+            if (due == HomeBook.Due.RECOVER && !HomeState.read(app).mayAnswer() && SetupRecovery.pending(app)) SetupRecovery.attempt(app, new SetupEngine.Out() { @Override public void line(String text) { } });
+            Rescue.on(app, due, false, end);
         } });
     }
 }

@@ -219,6 +219,7 @@ public final class SetupHook {
             new Thread(new Runnable() {
                 @Override public void run() {
                     try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
+                        if (leftToThem(app)) return;   // our home was left while adb was opened
                         boolean ok = s.engine.reapplyHomeRole();
                         android.util.Log.i(TAG, "home role: the TV took it back; re-applied once: " + (ok ? "ours again" : "not ours"));
                     } catch (Exception e) {
@@ -242,7 +243,8 @@ public final class SetupHook {
         final Context app = c.getApplicationContext();
         android.os.PowerManager p = (android.os.PowerManager) app.getSystemService(Context.POWER_SERVICE);
         if (p != null && !p.isInteractive()) return;
-        front = false;
+        PROOF.left();   // here, whenever the disk hears of it
+        new Thread(() -> written(app, -1), "home-left").start();
         look(app);
         android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
         for (long ms : LEFT_LOOKS_MS) h.postDelayed(new Runnable() { @Override public void run() { later(app); } }, ms);
@@ -251,23 +253,29 @@ public final class SetupHook {
     /** the looks one after another, in the order they were asked: what the last one wrote is this one's proof */
     private static final java.util.concurrent.ExecutorService LOOKS = java.util.concurrent.Executors.newSingleThreadExecutor(r -> new Thread(r, "home-look"));
 
-    /** our home is the screen in front now */
-    private static volatile boolean front;
-    /** the TV's home that was proved to have taken Home by itself, while this process lives: adb may answer only later */
-    private static volatile String tvTook;
+    private static final sa.urtv.home.RoleBootRule.Proof PROOF = new sa.urtv.home.RoleBootRule.Proof();
 
     private static void look(final Context app) {
-        final boolean now = front;
+        final int now = PROOF.look();
         LOOKS.execute(() -> { try { reapplyIfLost(app); noteOurs(app, now); } catch (RuntimeException ignored) { } });
     }
 
     /** written down: ours is Home now and our home is the screen in front (the proof RoleBootRule.took needs), or not */
-    private static void noteOurs(Context app, boolean front) {
+    private static void noteOurs(Context app, int in) {
         try {
             FileStore f = new FileStore(app);
             boolean ours = oursIsDefault(app);
-            String now = sa.urtv.home.RoleBootRule.seen(HomeState.boot(app), front && ours);
+            if (ours) PROOF.found(in);
             if (ours && WANTED_BEFORE.equals(trim(f.get(SetupEngine.HOME_WANTED))) && HomeState.mayTake(app)) oursChosen(app);
+            written(app, ours ? in : -1);
+        } catch (Exception ignored) { }
+    }
+
+    /** one after another, each with what is true when it writes: a late one cannot bring the proof back */
+    private static synchronized void written(Context app, int in) {
+        try {
+            FileStore f = new FileStore(app);
+            String now = sa.urtv.home.RoleBootRule.seen(HomeState.boot(app), PROOF.holds(in));
             if (!now.equals(trim(f.get(OURS_SEEN)))) f.put(OURS_SEEN, now);
         } catch (Exception ignored) { }
     }
@@ -279,10 +287,10 @@ public final class SetupHook {
                 .addCategory(android.content.Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
             if (ri == null || ri.activityInfo == null || "android".equals(ri.activityInfo.packageName)) return sa.urtv.home.RoleBootRule.NOBODY;   // the chooser: nobody chose yet
             boolean system = (ri.activityInfo.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
-            if (ri.activityInfo.packageName.equals(tvTook)) return sa.urtv.home.RoleBootRule.TV;
-            int who = sa.urtv.home.RoleBootRule.took(ri.activityInfo.packageName, ri.activityInfo.name, app.getPackageName(), system, trim(new FileStore(app).get(OURS_SEEN)), HomeState.boot(app),
+            int in = PROOF.stay();
+            int who = sa.urtv.home.RoleBootRule.took(ri.activityInfo.packageName, ri.activityInfo.name, app.getPackageName(), system, PROOF.holds(), PROOF.neverLeft() ? trim(new FileStore(app).get(OURS_SEEN)) : "", HomeState.boot(app),
                 android.os.SystemClock.elapsedRealtime());
-            tvTook = who == sa.urtv.home.RoleBootRule.TV ? ri.activityInfo.packageName : null;
+            if (who == sa.urtv.home.RoleBootRule.TV) PROOF.found(in);   // adb may answer only later: it counts until our home is left
             return who;
         } catch (RuntimeException e) {
             return sa.urtv.home.RoleBootRule.DOUBT;
@@ -387,7 +395,7 @@ public final class SetupHook {
             android.util.Log.i(TAG, "home role at boot: holder " + sa.urtv.home.RoleBootRule.holderWord(pkg, cls, app.getPackageName()) + ", role " + role
                 + (wanted ? ", the person's home is ours" : ", the person's home is not ours"));
             String notice = trim(store.get(ROLE_NOTICE));
-            if (ours) { if (!notice.isEmpty()) store.put(ROLE_NOTICE, ""); if (!trim(store.get(OURS_SEEN)).startsWith(HomeState.boot(app) + " ")) noteOurs(app, false); return; }
+            if (ours) { if (!notice.isEmpty()) store.put(ROLE_NOTICE, ""); if (!trim(store.get(OURS_SEEN)).startsWith(HomeState.boot(app) + " ")) noteOurs(app, -1); return; }
             boolean busy = stockBackOffered(app) || SetupRecovery.pending(app) || SetupRunner.get().running();
             if (wanted && !busy && leftToThem(app)) return;
             int d = sa.urtv.home.RoleBootRule.decide(wanted, false, pkg, !trim(store.get(SetupEngine.HOME_REAPPLIED)).isEmpty(), notice, busy);
@@ -403,6 +411,7 @@ public final class SetupHook {
             new Thread(new Runnable() {
                 @Override public void run() {
                     try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
+                        if (leftToThem(app)) return;   // our home was left while adb was opened
                         boolean ok = s.engine.reapplyHomeRole();
                         android.util.Log.i(TAG, "home role at boot: given back once: " + (ok ? "ours again" : "not ours"));
                         if (!ok) store.put(ROLE_NOTICE, sa.urtv.home.RoleBootRule.PENDING);
@@ -488,7 +497,7 @@ public final class SetupHook {
     }
 
     /** Our home reached the screen (MainActivity.onResume): this boot is fine and BootGuard's count starts again (the factory step's, and 4.4 the home's own). One small read; a write only when it changes. */
-    public static void homeUp(final Context c) { front = true; later(c); }
+    public static void homeUp(final Context c) { PROOF.shown(); later(c); }
 
     private static void later(final Context c) {
         // 4.4 QA-13: on a thread of its own (the ledger's files, the journal, the guard), one at a time; the home's return never reads them

@@ -34,7 +34,9 @@ public final class HomeTrialRun {
         boolean ran, adb = true, stockInFront = true, helperRuns = true, afterHome, wantedTold;
         int rescues, armed, rescueCut = -1;
         String trialAlarm = "";     // the trial's alarm: the number it was set for, "" none
-        boolean retry, struck;      // the give-back's own alarm; the other process wrote FAILED while the setup was in the middle
+        String word = "";           // what the give-back's own alarm says when it comes
+        final HomeBook.Tries left = new HomeBook.Tries();
+        boolean retry, struck;      // the give-back's own alarm is set; the other process wrote FAILED while the setup was in the middle
         final HomeBook book;
         public long boot() { return boot; }
         public long elapsed() { return elapsed; }
@@ -43,7 +45,7 @@ public final class HomeTrialRun {
         public String firmware() { return "fw"; }
         public boolean armTrial(int seconds, String id) { trialAlarm = id; return true; }
         public void disarmTrial() { trialAlarm = ""; }
-        public boolean armRecovery(int seconds) { retry = true; return true; }
+        public boolean armRecovery(int seconds, String w) { retry = true; word = w; return true; }
         HomeTrial trial = new HomeTrial();
         HomeTrial.Stage last = HomeTrial.Stage.NONE;
         boolean offered = true, away, byMouse, mouseSaysNo, squaresByHand;
@@ -54,7 +56,7 @@ public final class HomeTrialRun {
         World(Kind k, Cut c, int at, SetupEngineRun.FakeTv tv, SetupEngineRun.Mem m) { super(tv, m); if (m instanceof Disk) ((Disk) m).w = this; book = new HomeBook(m, this); kind = k; cut = c; cutAt = at; offAtFirst = new java.util.HashSet<>(tv.off); }
         final java.util.Set<String> offAtFirst;
 
-        HomeTrust trust() { return HomeTrust.parse(store.get(HomeTrust.FILE)).at(boot, elapsed); }
+        HomeTrust trust() { return HomeTrust.read(store.get(HomeTrust.DEBT), store.get(HomeTrust.FILE), HomeTrust.of(HomeTrust.State.SAFE)).at(boot, elapsed); }
 
         /** every place where the world can end for the run */
         void point() {
@@ -66,7 +68,7 @@ public final class HomeTrialRun {
 
         @Override SetupEngine.Shell shell() { return cmd -> { point(); if (!adb) throw new IOException("Connection reset"); return tv.run(cmd); }; }
         /** the rescue's process ends the trial at this moment, whatever the setup is doing (it goes on, and does not know) */
-        private void rescueNow() { String id = HomeTrust.parse(store.get(HomeTrust.FILE)).get("id"); if ((!id.isEmpty() || trust().mayTake()) && book.fail(id, "time")) { struck = true; go(); } }
+        private void rescueNow() { String id = trust().owed() ? "" : HomeTrust.parse(store.get(HomeTrust.FILE)).get("id"); if ((!id.isEmpty() || trust().mayTake()) && book.fail(id, "time") == HomeBook.Due.RESCUE) { struck = true; go(); } }
         SetupEngine.Shell rescueShell() { return cmd -> { if (rescueCut-- == 0) throw new Gone(); if (!adb) throw new IOException("Connection refused"); return tv.run(cmd); }; }
 
         /** the keys reach us: decided by what kills this TV's remote. With the TV's own home in front (and its helper running) the remote is as the maker made it */
@@ -130,11 +132,11 @@ public final class HomeTrialRun {
             if (dieAfter == 0) dieAfter = elapsed + 3_600_000;
             return true;
         }
-        @Override public void trialFail(String id, String step) { if (book.fail(id, step)) go(); }
+        @Override public void trialFail(String id, String step) { if (book.fail(id, step) == HomeBook.Due.RESCUE) go(); }
         @Override public void trialNotTaken() { book.asked(); }
 
         /** the person's word on the plain page */
-        void rescue(String why) { if (book.fail("", why)) go(); }
+        void rescue(String why) { if (book.fail("", why) == HomeBook.Due.RESCUE) go(); }
 
         /** Rescue.go on this TV: the state is written already */
         void go() {
@@ -148,9 +150,8 @@ public final class HomeTrialRun {
         SetupEngine.Result attempt() {
             HomeTrust t = trust();
             if (!t.owed()) { retry = false; return null; }
-            int n = 0;
-            try { n = Integer.parseInt(String.valueOf(store.get("home-retries.txt")).trim()); } catch (NumberFormatException first) { }
-            if (n < SetupRecoveryCap) { store.put("home-retries.txt", (n + 1) + "\n"); retry = true; } else retry = false;
+            word = "";
+            retry = left.next(store, t.get("id")) >= 0;
             tries++;
             SetupEngine.Result r = null;
             try { r = new SetupEngine(rescueShell(), store, x -> { }, dead, ms -> { }, "x").rescueBack(); } catch (IOException noAnswer) { }
@@ -165,7 +166,7 @@ public final class HomeTrialRun {
             if (d == HomeBook.Due.RESCUE) go(); else if (d == HomeBook.Due.RECOVER) attempt();
         }
         /** the give-back's alarms until it is paid, or nothing is set any more */
-        void alarms(int most) { for (int i = 0; i < most && retry; i++) { elapsed += 600_000; alarm(""); } }
+        void alarms(int most) { for (int i = 0; i < most && retry; i++) { elapsed += 600_000; retry = false; alarm(word); } }
 
         void run() {
             ran = true;
@@ -230,7 +231,6 @@ public final class HomeTrialRun {
         return w;
     }
 
-    static final int SetupRecoveryCap = 40;   // SetupRecovery.GIVE_UP_AFTER (home_trial_test reads it there)
     static void line(String s) { System.out.println(s); }
     static java.util.TreeMap<String, Integer> tally(java.util.function.Function<Integer, World> make, int points) {
         java.util.TreeMap<String, Integer> t = new java.util.TreeMap<>();
@@ -260,9 +260,9 @@ public final class HomeTrialRun {
         p.alarm(passed); p.elapsed += 3_600_000; p.alarm(passed); p.alarm("");
         line("LATE_ALARM same=" + before.equals(p.store.get(HomeTrust.FILE)) + " commands=" + (p.tv.log.size() - cmds) + " " + p.end());
         World o = world(Kind.FINE, Cut.NONE, 0);
-        String a = o.book.start(60_000); o.book.fail(a, "person"); String b = o.book.start(60_000);
+        String a = o.book.start(60_000); o.book.fail(a, "person"); boolean refused = o.book.start(60_000).isEmpty(); o.book.paid(o.trust().get("id")); String b = o.book.start(60_000);
         o.alarm(a);
-        line("OLD_ALARM differ=" + !a.equals(b) + " live=" + o.trust().live(b) + " oldPass=" + o.book.pass(a) + " oldExtend=" + o.book.extend(a, 60_000) + " oldFail=" + o.book.fail(a, "x") + " pass=" + o.book.pass(b) + " again=" + o.book.pass(b) + " " + o.trust().state);
+        line("OLD_ALARM whileOwed=" + (refused ? "refused" : "started") + " differ=" + !a.equals(b) + " live=" + o.trust().live(b) + " oldPass=" + o.book.pass(a) + " oldExtend=" + o.book.extend(a, 60_000) + " oldFail=" + (o.book.fail(a, "x") != HomeBook.Due.NOTHING) + " pass=" + o.book.pass(b) + " again=" + o.book.pass(b) + " " + o.trust().state);
         World f = world(Kind.FINE, Cut.NONE, 0);
         String c = f.book.start(60_000); f.elapsed += 70_000;
         line("TIME_OUT extend=" + f.book.extend(c, 60_000) + " pass=" + f.book.pass(c) + " due=" + f.book.due(c) + " extendFailed=" + f.book.extend(c, 60_000) + " " + f.trust().state + " owed=" + f.trust().owed() + " alarm=" + f.retry);

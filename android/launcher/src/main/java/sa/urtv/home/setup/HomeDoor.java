@@ -62,13 +62,15 @@ public final class HomeDoor {
         try {
             FileStore f = new FileStore(c);
             l.boot = HomeState.boot(c);
-            l.t = HomeState.read(c);
+            HomeTrust t = HomeState.read(c);
+            l.t = HomeTrial.LIVE.asked(t);
+            if (l.t != t) HomeState.asked(c);   // the person's no is not on the disk yet: written again
             l.held = HomeState.held(c);
             if (!l.t.mayAnswer() || l.held) {
                 l.broken = PassRule.broken(f.get(TRIES));
                 l.stock = stock(c);
                 HomeTrust raw = HomeTrust.parse(f.get(HomeTrust.FILE));
-                if (l.t.state == HomeTrust.State.FAILED && raw.state == HomeTrust.State.TRIAL) HomeState.due(c, raw.get("id"));   // a trial nobody finished: the rescue says so
+                if (l.t.state == HomeTrust.State.FAILED && !l.t.owed() && raw.state == HomeTrust.State.TRIAL) HomeState.due(c, raw.get("id"));   // a trial nobody finished: the rescue says so
             }
         } catch (RuntimeException e) {
             l.t = HomeTrust.of(HomeTrust.State.SAFE);   // no home of the TV known: ours stays usable
