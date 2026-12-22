@@ -55,7 +55,7 @@ STUBS = {"android/content/Context.java": "package android.content; public class 
     "android/graphics/Point.java": "package android.graphics; public class Point { public int x, y; public void set(int a, int b) { } }",
     "android/view/WindowManager.java": "package android.view; public interface WindowManager { Display getDefaultDisplay(); }",
     "android/view/Display.java": "package android.view; public class Display { public void getRealSize(android.graphics.Point p) { } }",
-    "android/webkit/WebSettings.java": "package android.webkit; public class WebSettings { public void setUseWideViewPort(boolean b) { } }",
+    "android/webkit/WebSettings.java": "package android.webkit; public class WebSettings { public void setUseWideViewPort(boolean b) { } public void setTextZoom(int z) { } }",
     "android/webkit/WebView.java": "package android.webkit; public class WebView { public WebSettings getSettings() { return null; } public android.content.Context getContext() { return null; } public android.content.res.Resources getResources() { return null; } }"}
 # (w, h, the TV's density) -> the density, width and height in dp our screens get
 CASES = {
