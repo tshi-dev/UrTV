@@ -40,8 +40,8 @@ check(f"every line on the photo has 4.5 to 1 at least (the marks 3), on all 16 s
       all(v[1] >= 4.5 for v in photo.values()), {k: v for k, v in photo.items() if v[1] < 4.5})
 grey = {k: v for k, v in shade.items() if k[0].startswith("grey")}
 check("the person's own photos too: any even grey, up to white", len(grey) == 28 and all(v[1] >= 4.5 for v in grey.values()), grey)
-check("no more dark than it takes: where the approved gradients are enough nothing is added", all((v[2] == 0) == (v[0] >= 5) for v in shade.values()) and photo["night", "1", "0"][2] == 0, shade)
-check("the dark is behind the words only: a card of the approved size darkens a tenth of the picture at the very most", all(v[2] <= 0.105 for k, v in shade.items() if k[2] == "0"), {k: v for k, v in shade.items() if k[2] == "0" and v[2] > 0.105})
+check("no more dark than it takes: where the approved gradients are enough nothing is added", all((v[2] == 0) == (v[0] >= 6) for v in shade.values()) and photo["night", "1", "0"][2] == 0, shade)
+check("the dark is behind the words only: a card of the approved size darkens a seventh of the picture at the very most", all(v[2] <= 1 / 7 for k, v in shade.items() if k[2] == "0"), {k: v for k, v in shade.items() if k[2] == "0" and v[2] > 1 / 7})
 check("a soft place, never a box: no step of more than 5 of 255 from one point to the next (8 px)", all(v[3] <= 5 for v in shade.values()), shade)
 check("the temperature on its glass: 4.5 to 1 over any grey, and nothing under it where it reads", all(float(r[2]) >= 4.5 for r in get("pill")) and float(get("pill")[0][1]) == 0, get("pill"))
 

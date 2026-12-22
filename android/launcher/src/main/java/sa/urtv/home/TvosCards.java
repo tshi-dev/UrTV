@@ -39,7 +39,7 @@ final class TvosCards {
     private final Home home;
     private final Handler ui = new Handler(Looper.getMainLooper());
     final View target;
-    private final FrameLayout.LayoutParams place = new FrameLayout.LayoutParams(1, 1, android.view.Gravity.TOP | android.view.Gravity.LEFT);
+    private final FrameLayout.LayoutParams place = new FrameLayout.LayoutParams(1, 1, android.view.Gravity.TOP);   // its margins count from the left in both languages, as the words' places do
     private final int sh, left, top;
     private boolean front, animations = true, gone;
     private int n, at, asked;

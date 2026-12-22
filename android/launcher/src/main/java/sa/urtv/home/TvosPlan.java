@@ -47,7 +47,7 @@ final class TvosPlan {
     // ---- the words over a bright photo: as much more dark behind them, and only there, as it takes
 
     /** the least contrast of words (WCAG), and of a mark (the dots, the button's sign); asked for a little more: these small sums do not see the finest grain of a photo */
-    static final float WORDS = 4.5f, WORDS_ASK = 5f, MARK_ASK = 3.3f;
+    static final float WORDS = 4.5f, WORDS_ASK = 6f, MARK_ASK = 3.3f;
 
     /** one line of words: its box {left, top, right, bottom} in px of 1920 x 1080, how opaque its white is, and the contrast it asks for */
     static final class Line {

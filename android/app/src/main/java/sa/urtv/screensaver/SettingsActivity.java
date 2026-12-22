@@ -210,6 +210,7 @@ public class SettingsActivity extends Activity {
         side.setLayoutDirection(Dir.layout());
         side.setPadding(dp(4), dp(24), dp(4), dp(16));
         if (cs != null) side.setPadding(0, 0, 0, cs.px(1f));
+        if (th != null) side.setPadding(0, dp(24), th.px(TvosHub.PAD), dp(16));   // the preview ends on the home's edge
         ScrollView sideScroll = new ScrollView(this);   // eleven items: on a small screen the list scrolls with the focus
         sideScroll.setVerticalScrollBarEnabled(false);
         sideScroll.setClipToPadding(false);
