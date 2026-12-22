@@ -141,6 +141,19 @@ const turn = (p, step, held = false) => p.evaluate(([s, h]) => JSON.parse(heroTu
   check('a game that has just started is the next turn', a.map(x => x.k).join() === 'year,tasks' && b.k === 'matches' && b.i === 0, JSON.stringify([a, b]));
   await ctx.close();
 }
+for (const file of ['tv.html', 'tv-en.html']) for (const u of [1, 2 / 3]) {   // a word longer than the place itself, as the first task and as the second
+  const long = 'ا'.repeat(30) + 'ن'.repeat(170);
+  for (const [tasks, where] of [[[long, 'شراء هدية'], '.hm'], [['شراء هدية', long], '.hs'], [['a', 'W'.repeat(120)], '.hs']]) {
+    const { p, ctx } = await open(file, 'tasks', { u, tasks }), c = await look(p);
+    const w = await p.evaluate(s => { const e = document.querySelector('.hf ' + s); return [e.scrollWidth, e.clientWidth, e.textContent.length]; }, where);
+    check(`${file} ${u === 1 ? 1080 : 720}: a task of one endless word (${where}) goes on in the next line, whole`, w[0] <= w[1] + 1 && w[2] >= 60 && !whole(c), JSON.stringify([w, whole(c)]));
+    await ctx.close();
+  }
+}
+{   // WebView 58 has no margin-inline-start (Chrome 69): the pairs stand apart there by the older name
+  const css = (await import('node:fs')).readFileSync(path.join(ROOT, 'src/template.html'), 'utf8').match(/html\.hero li\.hf \.hx[^{]*\{[^}]*\}/g).filter(x => x.includes('margin-inline-start'));
+  check('every margin at the start side has its older name before it (WebView 58)', css.length === 3 && css.every(x => /-webkit-margin-start:([^;}]+);margin-inline-start:\1[;}]/.test(x)), css.join(' '));
+}
 {   // the words read on the photo: the page draws no glass of its own
   const { p, ctx } = await open('tv.html', 'verse'), bg = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('.mid .week')), q = document.querySelector('.hm.quran .qt'); return [c.backgroundColor, c.boxShadow, q && getComputedStyle(q).fontFamily]; });
   check('no box under the words; a verse in the Quran’s own face', /rgba\(0, 0, 0, 0\)/.test(bg[0]) && bg[1] === 'none' && /^"?UthmanicHafs/.test(bg[2] || ''), bg.join(' | '));

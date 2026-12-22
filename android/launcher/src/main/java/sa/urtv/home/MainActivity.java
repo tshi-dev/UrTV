@@ -505,7 +505,7 @@ public class MainActivity extends Activity {
         if (sa.urtv.home.setup.SetupReopen.take(this)) {   // show a displaced setup or offer to continue an interrupted one
             try { guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("إعداد تلفزيوني"), () -> launch(new Intent(this, sa.urtv.home.setup.SetupActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))); } catch (RuntimeException ignored) { }   // the person opened this screen already (its own lock was passed then)
         }
-        if (stage() != null) stage().start();
+        ownStart();
         Extras.refresh();   // 4.4 (QA-6): the add-on's state, asked on a thread (the screens read the kept answer)
         if (RoleNotice.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::roleNotice);   // 4.4 (R-401): a boot found the TV took Home back
         if (sa.urtv.home.setup.SaverKeep.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::saverKeepNotice);   // 4.4 (R-475): the TV reset the screensaver
@@ -1210,7 +1210,7 @@ public class MainActivity extends Activity {
         tray.setClipToPadding(true);   // a tile scrolled half out is cut at the tray's edge, never drawn over the photo
         tray.setClipChildren(true);
         tray.setOutlineProvider(new android.view.ViewOutlineProvider() {   // build 180: a sixth tile was drawn outside the tray; everything the tray holds is cut to its rounded outline
-            @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), bar(FavBar.RADIUS)); }
+            @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), bar(tv != null ? TvosPlan.TRAY_RADIUS : FavBar.RADIUS)); }
         });
         tray.setClipToOutline(true);
         tray.setBackground(band);
@@ -2581,6 +2581,7 @@ public class MainActivity extends Activity {
                 return to != null && to.requestFocus();
             });
             t.setNextFocusDownId(dockId != View.NO_ID ? dockId : t.getId());
+            if (tv != null) for (int dir : new int[] {View.FOCUS_LEFT, View.FOCUS_RIGHT, View.FOCUS_UP, View.FOCUS_DOWN}) if (FocusLoop.id(t, dir) == t.getId()) FocusLoop.id(t, dir, View.NO_ID);   // «tvOS»: no arrow to itself; its left and right are its own turns (dispatchKeyEvent)
         }
         for (int i = 0; i < d; i++) {
             View c = dockCards.get(i);
@@ -4545,7 +4546,8 @@ public class MainActivity extends Activity {
         tray.setBackground(FavBar.TILES.equals(appsLook) ? dockBand : null);
         if (couch != null) tray.setBackground(couch.tray(tray));
         if (tv != null) tray.setBackground(tv.tray(tray));
-        tray.setClipToOutline(stage() == null);   // «كنبة»: the ring of the first icon comes near the tray's corner; the tray's own bounds clip what scrolls
+        tray.invalidateOutline();
+        tray.setClipToOutline(couch == null);   // «tvOS» too: the focused tile's shadow stays inside the round corner. «كنبة»: the ring of the first icon comes near the tray's corner; the tray's own bounds clip what scrolls
         couchTray();
         int side = FavBar.padSide(appsLook, getResources().getDisplayMetrics().heightPixels);
         int sh = getResources().getDisplayMetrics().heightPixels;
@@ -5342,6 +5344,7 @@ public class MainActivity extends Activity {
         zoomName.setPadding(want ? bar(12) : 0, want ? bar(2) : 0, want ? bar(12) : 0, want ? bar(7) : 0);   // under: the dots of a last ي
     }
 
+    private void ownStart() { if (couch != null) couch.stage.start(); if (tv != null) tv.start(); }
     private boolean ownLight() { return couch != null ? couch.light() : tv != null && tv.light(); }
     private void ownLight(boolean on) { if (couch != null) couch.light(on); if (tv != null) tv.light(on); }
 
@@ -5395,7 +5398,7 @@ public class MainActivity extends Activity {
             if (on) { handler.removeCallbacks(rotateWallpaper); wallGen++; }   // no other photo; the one that shows stays, with its clock, until the first scene is whole (couchPhotos)
             else { for (ImageView w : new ImageView[] {wallBack, wallFront}) w.setVisibility(View.VISIBLE); nextWallpaper(); }   // under the scene, which leaves once the photo and its clock are whole (CouchStage.wall)
         }
-        if (resumed) stage().start();
+        if (resumed) ownStart();
     }
 
     /** «tvOS»'s minute: its clock and its temperature (none under «UrTV النظيف»), and the page is asked again where its words are */

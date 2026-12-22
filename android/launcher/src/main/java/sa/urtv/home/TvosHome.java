@@ -51,7 +51,7 @@ final class TvosHome implements TvosCards.Around {
         final boolean weak = Ram.low(a), rtl = Dir.rtl();
         glass = new CouchGlass(weak, new Skin());
         stage = new CouchStage(a, Ram.tier(a), medium, new CouchStage.Home() {
-            @Override public void glass(CouchGlass.Baked b, long ms) { glass.scene(b, ms); measure(ms); }
+            @Override public void glass(CouchGlass.Baked b, long ms) { glass.scene(b, stopped ? 0 : ms); measure(ms); }
             @Override public void photos(boolean wanted) { host.photos(wanted); }
             @Override public void moved() { }
         }, photo -> bake(photo, weak, rtl));
@@ -135,7 +135,15 @@ final class TvosHome implements TvosCards.Around {
         city.setTextColor(CouchPlan.alpha(TvosPlan.CITY, c));
     }
 
-    private boolean dead;
+    private boolean dead, stopped = true;   // stopped: the home is not in front; nothing is measured and nothing fades until start()
+
+    /** the home is in front (again): the shade is measured for what shows now, at once */
+    void start() {
+        stage.start();
+        if (!stopped) return;
+        stopped = false;
+        measure(0);
+    }
 
     void shutdown() {
         dead = true;
@@ -149,6 +157,9 @@ final class TvosHome implements TvosCards.Around {
     /** the home goes behind an app: no timer, no fade; the photo of now is kept for the other screens' and the settings' glass (GlassSource) */
     void stop() {
         stage.stop();
+        stopped = true;
+        gen++;   // a measure on its way is dropped
+        asked = null;   // and made again by start()
         still();
         stage.keepForSettings();
     }
@@ -179,7 +190,7 @@ final class TvosHome implements TvosCards.Around {
 
     private void measure(final long ms) {
         final CouchGlass.Baked b = glass.now();
-        if (dead || b.seen == null) return;
+        if (dead || stopped || b.seen == null) return;
         List<TvosPlan.Line> all = new ArrayList<>(card);
         if (clock.getWidth() > 0) {
             float k = 1080f / sh, h = clock.getTextSize() * k * 0.45f, mid = TvosPlan.TOP + TvosPlan.BAR / 2f;

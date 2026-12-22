@@ -232,7 +232,8 @@ a whole turn, the card has no focus, the home is in front and Android's animatio
 hand; OK opens the cards that have a page (tasks, stocks), else it shows the next one. The home asks and the page answers (`heroTurn`): there is no timer in the page.
 
 **Words on any photo.** The approved pictures' two gradients are always there. The photo is measured once at 240 x 135 off the UI thread, and where a line of words
-has less than 4.5 to 1 (the dots 3 to 1) a soft patch of the same dark goes behind that line only, as dark as it takes (`TvosPlan.patches`). It changes with the
+has less than 4.5 to 1 (the dots 3 to 1) more of the same dark comes, as dark as it takes: one wide even fade from the start side for the card, one from the top
+for the clock, one from the foot for the dots, never a spot behind a word (`TvosPlan.patches`). It changes with the
 card and the scene. The temperature's glass gets its dark the same way (`TvosPlan.under`). `tests/tvos_plan_test.py` measures all 16 scenes and even greys up to white.
 
 **Focus.** The card is one target over its words. With one card and nothing to open, or no card, it is not there at all: hidden, its arrows point nowhere, and the

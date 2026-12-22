@@ -13,7 +13,7 @@ import android.graphics.drawable.Drawable;
 
 /**
  * 4.4 «tvOS» (docs/design/LAYOUT.md §11): the shade over the photo. The approved pictures' two gradients, always the same; and where a photo is too bright for the
- * words, soft patches of the same dark behind those words only (TvosPlan.patches: a small alpha picture, measured off the UI thread). They turn as the cards and scenes do.
+ * words, more of the same dark, one wide even fade from the start side, the top or the foot (TvosPlan.patches: a small alpha picture, measured off the UI thread). They turn as the cards and scenes do.
  */
 final class TvosShade extends Drawable {
     private final boolean rtl;

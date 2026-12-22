@@ -102,12 +102,13 @@
   html.hero li.hf .hm .orn{font-family:'NotoMarks','Noto Naskh Arabic',serif}
   html.hero li.hf .hs{font-weight:400;font-size:calc(var(--hs,30)*var(--u));line-height:1.35;margin-top:calc(12*var(--u));opacity:.86;white-space:nowrap}
   html.hero li.hf .hs.two{white-space:normal}
+  html.hero li.hf .brk,html.hero li.hf .brk span{word-wrap:break-word!important;overflow-wrap:break-word!important}   /* a word longer than the place itself */
   html.hero li.hf .hdot{font-size:0}
   html.hero li.hf .hdot::before{content:'';display:inline-block;width:calc(5*var(--u));height:calc(5*var(--u));margin:0 calc(9*var(--u));border-radius:50%;background:currentColor;vertical-align:calc(8*var(--u))}
   html.hero li.hf .hx{display:flex;margin-top:calc(18*var(--u));width:max-content}
-  html.hero li.hf .hx > div{flex:0 0 auto;margin-inline-start:calc(44*var(--u));opacity:.9;text-align:start}
-  html.hero li.hf .hx.near > div{margin-inline-start:calc(30*var(--u))}
-  html.hero li.hf .hx > div:first-child{margin-inline-start:0}
+  html.hero li.hf .hx > div{flex:0 0 auto;-webkit-margin-start:calc(44*var(--u));margin-inline-start:calc(44*var(--u));opacity:.9;text-align:start}
+  html.hero li.hf .hx.near > div{-webkit-margin-start:calc(30*var(--u));margin-inline-start:calc(30*var(--u))}
+  html.hero li.hf .hx > div:first-child{-webkit-margin-start:0;margin-inline-start:0}   /* margin-inline-start came with Chrome 69; the -webkit- name goes by the direction too */
   html.hero li.hf .hx span,html.hero li.hf .hx b{overflow:visible!important;text-overflow:clip!important;max-width:none!important;margin-inline:0!important;padding-inline:0!important}
   html.hero .mid .week.stocks{padding:0!important}
   html.hero li.hf .hx span{display:block;font-weight:400;font-size:calc(24*var(--u));line-height:1.25;white-space:nowrap}
@@ -4161,6 +4162,8 @@ function couchBuild(){
   couchRow();
   addEventListener('resize', () => { couchRow(); couchCards(); });
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => couchCards());
+  // «tvOS»: a headline fitted before its font came was fitted with another one's widths: written and fitted again (its shorter forms are part of the fit)
+  if(HERO && document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { CARDS.forEach(c => { c.fitted = false; if(c.out) c.out.__h = null; }); heroCards(); });
 }
 // how many cards the page has room for (the launcher keeps a place for a notice); the ones over take turns in the last place. Whose turn it is the launcher
 // says (couchTurn): its focus targets are the cards that show (HomeCard, CouchPlan.places and shown: the same two rules)
@@ -4392,18 +4395,20 @@ function heroFit(li, f, floor = 34){
   const m = li.querySelector('.hm'), s = li.querySelector('.hs'), x = li.querySelector('.hx'), W = li.clientWidth, set = (k, v) => li.style.setProperty(k, v);
   const tall = () => li.scrollHeight <= innerHeight + .5, step = (hi, lo, by = 4) => { for(let z = hi; z >= lo; z -= by){ set('--hm', z); if(m.scrollWidth <= W + .5 && tall()) return true; } return false; };
   if(s) for(let z = 30; z >= 24; z -= 2){ set('--hs', z); if(s.scrollWidth <= W + .5) break; }
-  if(s && s.scrollWidth > W + .5) s.classList.add('two');
+  if(s && s.scrollWidth > W + .5){ s.classList.add('two'); if(s.scrollWidth > W + .5) s.classList.add('brk'); }
   if(x){
     if(x.scrollWidth > W + .5) x.classList.add('near');
     while(x.children.length > 1 && x.scrollWidth > W + .5) ([...x.children].reverse().find(e => !e.classList.contains('on')) || x.lastElementChild).remove();
     if(x.scrollWidth > W + .5) x.remove();
   }
-  if(f.t) return step(60, floor, 2);
+  if(f.t){ if(step(60, floor, 2)) return true; if(m.scrollWidth <= W + .5) return false; m.classList.add('brk'); return step(60, floor, 2); }
   if(step(84, 56)) return true;
   if(f.short && f.short !== f.m){ setText(m, f.short); if(step(84, 56)) return true; }
   m.classList.add('two');
   if(step(64, 40) || step(38, 26)) return true;
   if(x) x.remove();
+  if(step(64, 26)) return true;
+  m.classList.add('brk');   // one word wider than the place at the smallest size: it goes on in the next line
   return step(64, 26);
 }
 

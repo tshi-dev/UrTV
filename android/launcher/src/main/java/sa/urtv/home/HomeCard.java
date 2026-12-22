@@ -131,6 +131,14 @@ final class HomeCard {
     void turnCard(int step) { if (hero != null) hero.ask(step); }
     /** the minute turned: the words may have moved, a prayer may be near */
     void minute() { if (hero != null && !loading) hero.ask(0); }
+    /** a new page fills in steps, the fonts and then the first answers: it is asked at once, then after these waits. Only while the home is in front; the way back goes on where it stopped */
+    private static final long[] YOUNG_MS = {0, 300, 2200, 5500};
+    private int young = YOUNG_MS.length;
+    private final Runnable younger = new Runnable() { @Override public void run() { young++; minute(); askYoung(); } };
+    private void askYoung() {
+        idle.removeCallbacks(younger);
+        if (resumed && hero != null && young < YOUNG_MS.length) idle.postDelayed(younger, YOUNG_MS[young]);
+    }
     /** a key was pressed anywhere on the home */
     void keyed() { if (hero != null) hero.keyed(); }
     /** the cards are in the strip above the tray (not beside the clock) */
@@ -286,7 +294,7 @@ final class HomeCard {
         idle.removeCallbacks(drop);
         idle.removeCallbacks(night);   // in use again: never let go now
         startTurns();
-        if (hero != null) { hero.front(true); if (!loading) hero.ask(0); }
+        if (hero != null) { hero.front(true); if (!loading) { hero.ask(0); askYoung(); } }
         if (web != null && !loading) { idle.removeCallbacks(kickPull); idle.postDelayed(kickPull, 5_000); }
         if (web != null) resumeWeb();
         final int gen = ++refreshGen;
@@ -416,6 +424,7 @@ final class HomeCard {
      *  launcher's only WebView (tests/home_card_test.py checks it), so whoever adds a second WebView has to revisit both. */
     void pause() {
         resumed = false;
+        idle.removeCallbacks(younger);
         if (hero != null) hero.front(false);
         if (frost != null) frost.pause();   // the perf review: no frost poll while an app is in front
         idle.removeCallbacks(kickPull);   // 4.4 the alarms already set cover the next 8 days
@@ -430,6 +439,7 @@ final class HomeCard {
 
     void destroy() {
         if (web == null) return;
+        idle.removeCallbacks(younger);
         idle.removeCallbacks(kickPull);
         idle.removeCallbacks(night);
         if (target != null) { parent.removeView(target); target = null; targetParams = null; }
@@ -615,7 +625,7 @@ final class HomeCard {
                     v.postDelayed(() -> { if (footballFocus != null) footballFocus.fit(); }, 1500);
                     return;
                 }
-                if (hero != null) { for (long ms : new long[] {0, 300, 2500, 8000}) v.postDelayed(HomeCard.this::minute, ms); return; }   // the fonts and the first answers come one after another
+                if (hero != null) { young = 0; askYoung(); return; }
                 if (couch && turn > 0) v.evaluateJavascript("typeof couchTurn==='function'&&couchTurn(" + turn + ")", null);   // the turn moved while the page was coming
                 if (target == null && market == null) return;
                 // the page has laid its cards out; they may still be filling (fonts, the first rows): ask again a little later

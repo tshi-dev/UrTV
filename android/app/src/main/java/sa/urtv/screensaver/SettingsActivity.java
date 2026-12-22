@@ -1903,13 +1903,7 @@ public class SettingsActivity extends Activity {
                 () -> { tvRow = SettingsHub.LOOK; open(SettingsHub.LOOK); }));
             if (want == null || !want.startsWith(LOOKS_ROW)) want = LOOKS_ROW + prefs.preset();
         }
-        for (int i = 0; i < cards.size(); i++) {   // one column, up and down; the sides stay
-            View t = cards.get(i);
-            t.setNextFocusUpId(cards.get(Math.max(0, i - 1)).getId());
-            t.setNextFocusDownId(cards.get(Math.min(cards.size() - 1, i + 1)).getId());
-            t.setNextFocusLeftId(t.getId());
-            t.setNextFocusRightId(t.getId());
-        }
+        TvosHub.column(cards);
         restoreFocus(want, wasIndex, 0);
     }
 

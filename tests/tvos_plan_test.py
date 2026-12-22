@@ -43,8 +43,8 @@ check("the person's own photos too: any even grey, up to white", len(grey) == 28
 check("no more dark than it takes: where the approved gradients are enough nothing is added", all((v[2] == 0) == (v[0] >= 5.2) for v in shade.values()) and photo["night", "1", "0"][2] == 0, shade)
 check("snow or foam finer than the small copy still counts: the words are measured on the brightest of every four points, not on their average", get("bright") == [["ffffff", "102030"]]
       and "bright = TvosPlan.shaded(TvosPlan.brightest(px, w * 2, h * 2), w, h, rtl)" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/TvosHome.java").read_text(encoding="utf-8"), get("bright"))
-check("the dark is behind the words only: a card of the approved size darkens a seventh of the picture at the very most", all(v[2] <= 1 / 7 for k, v in shade.items() if k[2] == "0"), {k: v for k, v in shade.items() if k[2] == "0" and v[2] > 1 / 7})
-check("a soft place, never a box: no step of more than 5 of 255 from one point to the next (8 px)", all(v[3] <= 5 for v in shade.values()), shade)
+check("one even fade, never a spot: from the start side it only gets lighter along every line, and down every column it is darkest at the top and the foot", all(v[4] == 0 for v in shade.values()), {k: v for k, v in shade.items() if v[4]})
+check("no edge to see: no step of more than 3 of 255 from one point to the next (8 px), either way", all(v[3] <= 3 for v in shade.values()), {k: v for k, v in shade.items() if v[3] > 3})
 check("the temperature on its glass: 4.5 to 1 over any grey, and nothing under it where it reads", all(float(r[2]) >= 4.5 for r in get("pill")) and float(get("pill")[0][1]) == 0, get("pill"))
 
 ok = True
@@ -71,6 +71,12 @@ check("the same when the page goes or the look changes", gone.index("target.hasF
 check("an answer of the page after it is gone, or an older one, does nothing", "if (!gone && g == asked) said(v);" in cards)
 check("the page has no timer of its own for the turn", "setInterval" not in cut(page, "function heroTurn(", "\n}"))
 check("the shade is measured off the main thread and only drawn on it; a measure that is late is dropped", "stage.off(() -> {" in cut(home, "private void measure(", "static CouchGlass.Baked bake") and "if (g == gen) shade.patches(out, ms);" in home)
+stop, start = cut(home, "    void stop() {", "    }\n"), cut(home, "    void start() {", "    }\n")
+check("behind an app no shade is measured and none fades: a measure on its way is dropped, and the way back measures again", stop.index("stopped = true;") < stop.index("gen++;") < stop.index("asked = null;") < stop.index("still();")
+      and start.index("stopped = false;") < start.index("measure(0);") and "if (dead || stopped || b.seen == null) return;" in home and main.count("ownStart();") == 2 and "stage().start()" not in main)
+pause, destroy = cut(card, "    void pause() {", "    }\n"), cut(card, "    void destroy() {", "    }\n")
+check("a young page's later questions stop with the home and with the page, and go on at the way back", all("idle.removeCallbacks(younger);" in x for x in (pause, destroy)) and "if (resumed && hero != null && young < YOUNG_MS.length) idle.postDelayed(younger, YOUNG_MS[young]);" in card
+      and "hero.ask(0); askYoung();" in card and "HomeCard.this::minute" not in card and "if (gone || !front) return;" in cards and "if (!on) asked++;" in cards)
 check("bitmaps are made with OutOfMemory caught", home.count("catch (RuntimeException | OutOfMemoryError e)") == 2 and home.count("Bitmap.create") == 3, home.count("Bitmap.create"))
 check("the photo is blurred once, when it comes, never in a draw", home.count("GlassStyle.blur(") == 1 and "blur(" not in cut(home, "private final class Dots", "        void show("))
 check("the picture stays until the next is whole: this look draws its backdrop with «كنبة»'s stage (tests/couch_show_test.py)", "stage = new CouchStage(" in home and "setImageBitmap" not in home)

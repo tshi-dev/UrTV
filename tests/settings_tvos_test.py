@@ -32,10 +32,21 @@ check("the 4.3.2 logic: classic stays true with tvOS (its screens, Back up a scr
       'classic = !"couch".equals(prefs.settingsStyle());' in st and 'if ("tvos".equals(prefs.settingsStyle())) ts = new TvosStyle(this);' in st
       and "if (ts != null) { tvosHead(); return; }" in st)
 hub = cut(st, "private void tvosHub(", "private View tvosAdd(")
-check("one list: a row a line on the first screen, ▲ ▼ along it, ◀ ▶ stay",
-      "t.setNextFocusUpId(cards.get(Math.max(0, i - 1)).getId());" in hub and "t.setNextFocusDownId(cards.get(Math.min(cards.size() - 1, i + 1)).getId());" in hub
-      and "t.setNextFocusLeftId(t.getId());" in hub and "t.setNextFocusRightId(t.getId());" in hub)
 import re  # noqa: E402
+column = cut(th, "static void column(", "// ------")
+check("one list: a row a line on the first screen, ▲ ▼ along it; at its two ends and to the sides the key ends there", "TvosHub.column(cards);" in hub
+      and "t.setNextFocusUpId(first ? View.NO_ID : rows.get(i - 1).getId());" in column and "t.setNextFocusDownId(last ? View.NO_ID : rows.get(i + 1).getId());" in column
+      and "t.setNextFocusLeftId(View.NO_ID);" in column and "t.setNextFocusRightId(View.NO_ID);" in column
+      and "code == KeyEvent.KEYCODE_DPAD_UP && first || code == KeyEvent.KEYCODE_DPAD_DOWN && last" in column and "KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT" in column)
+def selves(s):   # an arrow to itself: v.setNextFocusUpId(v.getId()), or a neighbour clamped at the list's end
+    return [m.group(0) for m in re.finditer(r"(\w+)\.setNextFocus\w+Id\((?:[^;]*[?:] *)?\1\.getId\(\)\)|setNextFocus\w+Id\([^;]*Math\.(?:max\(0, *\w+ - 1|min\([^;]*\.size\(\) - 1)[^;]*;", s)]
+LAUNCHER = ROOT / "android/launcher/src/main/java/sa/urtv/home"
+new = {p.name: selves(read(p)) for d in (APP, LAUNCHER) for p in sorted(d.glob("Tvos*.java"))}
+new["SettingsActivity.tvosHub"] = selves(hub)
+check("no row or card of tvOS ever points at itself (Android 8.0 follows such an arrow for ever once its view is hidden)", len(new) >= 7 and not any(new.values()), {k: v for k, v in new.items() if v})
+check("that check sees the lines it is for", all(selves(x) for x in ("t.setNextFocusLeftId(t.getId());", "t.setNextFocusDownId(dock != 0 ? dock : t.getId());", "t.setNextFocusUpId(cards.get(Math.max(0, i - 1)).getId());",
+      "t.setNextFocusDownId(cards.get(Math.min(cards.size() - 1, i + 1)).getId());")) and not selves(column))
+check("the home's large card too: the wiring all looks share leaves it no arrow to itself", "if (tv != null) for (int dir : new int[] {View.FOCUS_LEFT, View.FOCUS_RIGHT, View.FOCUS_UP, View.FOCUS_DOWN}) if (FocusLoop.id(t, dir) == t.getId()) FocusLoop.id(t, dir, View.NO_ID);" in read(LAUNCHER / "MainActivity.java"))
 rows = re.findall(r'new Row\((\S+?), "((?:[^"])*)", SettingsHub\.(\w+), "[^"]*", (true|false), (true|false), "([^"]*)", "([^"]*)"\)', th)
 hubjava = read(APP / "SettingsHub.java")
 check("the approved ten rows in their order and groups, then the three the picture has no place for", [r[1] for r in rows] == ["الشكل", "البطاقات", "الصور والمناظر", "الوضع البسيط", "الصلاة والأذان", "المباريات والأسهم",

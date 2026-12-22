@@ -76,33 +76,56 @@ final class TvosPlan {
         return 0.92f;
     }
 
-    /** how far from a line its patch is still whole, and where it ends (px of 1080): a soft place, never a box; the darker it is, the farther it fades (a white sky) */
-    static final int PATCH_IN = 14, PATCH_OUT = 150, PATCH_MORE = 460;
+    /** how long the three fades are (px of 1080, and as much more as they are dark): from the start side past the words' end, from the top past the clock, from the foot past the dots */
+    static final int SIDE_FADE = 700, TOP_FADE = 400, FOOT_FADE = 260, FADE_MORE = 420;
 
-    /** the patches of all the lines together, as alphas (0 to 255) of TINT over the screen, w x h; null when no line needs any (the approved pictures) */
+    /**
+     * the dark that the words still need over the two gradients, as alphas (0 to 255) of TINT over the screen, w x h; null when they need none (the approved pictures).
+     * Never a spot behind a word: one wide fade from the start side as far as the words go, one from the top for the clock, one from the foot for the dots, each as dark
+     * as its darkest line asks and even all along, so there is no edge to see.
+     */
     static byte[] patches(int[] seen, int w, int h, Line[] lines) {
-        float[] a = null;
+        float top = 0f, topTo = 0f, foot = 0f, footFrom = 1080f;
         for (Line n : lines) {
-            float need = need(seen, w, h, n);
+            float need = clock(n) || n.ask == MARK_ASK ? need(seen, w, h, n) : 0f;
             if (need <= 0f) continue;
-            if (a == null) a = new float[w * h];
-            float to = PATCH_OUT + PATCH_MORE * need;
-            for (int y = 0; y < h; y++) {
-                float py = (y + 0.5f) * 1080 / h, dy = Math.max(0f, Math.max(n.t - py, py - n.b));
-                if (dy > to) continue;
-                for (int x = 0; x < w; x++) {
-                    float px = (x + 0.5f) * 1920 / w, dx = Math.max(0f, Math.max(n.l - px, px - n.r)), d = (float) Math.sqrt(dx * dx + dy * dy);
-                    if (d >= to) continue;
-                    float u = Math.max(0f, (d - PATCH_IN) / (to - PATCH_IN)), v = need * (1f - u * u * (3f - 2f * u));
-                    if (v > a[y * w + x]) a[y * w + x] = v;
-                }
-            }
+            if (clock(n)) { top = Math.max(top, need); topTo = Math.max(topTo, n.b + 8); }
+            else { foot = Math.max(foot, need); footFrom = Math.min(footFrom, n.t - 8); }
         }
-        if (a == null) return null;
-        byte[] out = new byte[a.length];
-        for (int i = 0; i < a.length; i++) out[i] = (byte) Math.round(a[i] * 255);
+        float[] down = new float[h];
+        for (int y = 0; y < h; y++) {
+            float py = (y + 0.5f) * 1080 / h;
+            down[y] = 1f - (1f - top * fade(py - topTo, TOP_FADE + FADE_MORE * top)) * (1f - foot * fade(footFrom - py, FOOT_FADE + FADE_MORE * foot));
+        }
+        int[] under = seen;
+        if (top > 0f || foot > 0f) {
+            under = new int[seen.length];
+            for (int i = 0; i < seen.length; i++) under[i] = mix(seen[i], TINT, down[i / w]);
+        }
+        float side = 0f, reach = 0f;
+        boolean right = false;
+        for (Line n : lines) {
+            if (clock(n) || n.ask == MARK_ASK) continue;
+            float need = need(under, w, h, n);
+            if (need <= 0f) continue;
+            right = n.l + n.r > 1920;
+            side = Math.max(side, need);
+            reach = Math.max(reach, (right ? 1920 - n.l : n.r) + 14);
+        }
+        if (top <= 0f && foot <= 0f && side <= 0f) return null;
+        byte[] out = new byte[w * h];
+        for (int x = 0; x < w; x++) {
+            float px = (x + 0.5f) * 1920 / w, across = side * fade((right ? 1920 - px : px) - reach, SIDE_FADE + FADE_MORE * side);
+            for (int y = 0; y < h; y++) out[y * w + x] = (byte) Math.round(255 * (1f - (1f - across) * (1f - down[y])));
+        }
         return out;
     }
+
+    /** the clock's line, in the bar at the top */
+    private static boolean clock(Line n) { return n.b < TOP + BAR + 10; }
+
+    /** whole up to 0, then softly to nothing at {@code to} */
+    private static float fade(float d, float to) { float u = Math.max(0f, Math.min(1f, d / to)); return 1f - u * u * (3f - 2f * u); }
 
     // ---- the glass
 

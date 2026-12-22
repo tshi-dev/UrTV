@@ -72,6 +72,7 @@ final class TvosCards {
 
     void front(boolean on) {
         front = on;
+        if (!on) asked++;   // an answer on its way is for a home that is not there: the way back asks again (HomeCard.refresh)
         if (on) animations = Settings.Global.getFloat(a.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f;
         later();
     }
@@ -94,7 +95,7 @@ final class TvosCards {
 
     /** 0: what is there now (the page has loaded, the minute turned); 1, -1: by hand; 2: by itself */
     void ask(int step) {
-        if (gone) return;
+        if (gone || !front) return;
         final int g = ++asked;
         web.evaluateJavascript("typeof heroTurn==='function'?heroTurn(" + step + "," + target.hasFocus() + "):''", v -> { if (!gone && g == asked) said(v); });
     }

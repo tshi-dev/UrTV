@@ -36,9 +36,12 @@ public final class TvosPlanRun {
         byte[] p = TvosPlan.patches(seen, W, H, lines);
         long sum = 0;
         float before = 99, after = 99, step = 0;
-        if (p != null) for (int i = 0; i < p.length; i++) { done[i] = TvosPlan.mix(seen[i], TvosPlan.TINT, (p[i] & 255) / 255f); sum += p[i] & 255; if (i % W > 0) step = Math.max(step, Math.abs((p[i] & 255) - (p[i - 1] & 255))); }
+        if (p != null) for (int i = 0; i < p.length; i++) { done[i] = TvosPlan.mix(seen[i], TvosPlan.TINT, (p[i] & 255) / 255f); sum += p[i] & 255; if (i % W > 0) step = Math.max(step, Math.abs((p[i] & 255) - (p[i - 1] & 255))); if (i >= W) step = Math.max(step, Math.abs((p[i] & 255) - (p[i - W] & 255))); }
+        int spots = 0;   // places where the dark grows again on its way from the start side, or in the middle of its way down
+        if (p != null) for (int y = 0; y < H; y++) for (int x = 1; x < W; x++) if (((p[y * W + x] & 255) - (p[y * W + x - 1] & 255)) * (rtl ? -1 : 1) > 0) spots++;
+        if (p != null) for (int x = 0; x < W; x++) { int low = 255, high = 0; for (int y = 0; y < H; y++) { int v = p[y * W + x] & 255; if (v < low) { low = v; high = v; } high = Math.max(high, v); if (high > low + 1 && v < high - 1) spots++; } }   // (one step of 255 is rounding)
         for (TvosPlan.Line n : lines) { float want = n.ask == TvosPlan.MARK_ASK ? 1.5f : 1f; before = Math.min(before, least(seen, n) * want); after = Math.min(after, least(done, n) * want); }   // a mark needs 3 where words need 4.5
-        System.out.println(String.format(Locale.ROOT, "shade\t%s\t%d\t%d\t%.2f\t%.2f\t%.3f\t%.0f", name, rtl ? 1 : 0, wide ? 1 : 0, before, after, sum / 255f / (W * H), step));
+        System.out.println(String.format(Locale.ROOT, "shade\t%s\t%d\t%d\t%.2f\t%.2f\t%.3f\t%.0f\t%d", name, rtl ? 1 : 0, wide ? 1 : 0, before, after, sum / 255f / (W * H), step, spots));
     }
 
     public static void main(String[] a) throws Exception {

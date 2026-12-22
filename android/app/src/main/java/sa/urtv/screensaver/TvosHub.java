@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
@@ -155,6 +156,21 @@ final class TvosHub {
         float s = has && !still ? TvosStyle.GROW : 1f;
         v.setTranslationZ(has && !still ? px(8) : 0);
         v.animate().scaleX(s).scaleY(s).setDuration(still ? 0 : Motion.MS).setInterpolator(Motion.ease()).start();
+    }
+
+    /** one column: up and down go to the row before and after; at its two ends and to the sides the key ends here. No row ever points at itself: Android 8.0 follows
+     *  such an arrow for ever once the row is hidden (FocusLoop) */
+    static void column(java.util.List<View> rows) {
+        for (int i = 0; i < rows.size(); i++) {
+            final boolean first = i == 0, last = i == rows.size() - 1;
+            View t = rows.get(i);
+            t.setNextFocusUpId(first ? View.NO_ID : rows.get(i - 1).getId());
+            t.setNextFocusDownId(last ? View.NO_ID : rows.get(i + 1).getId());
+            t.setNextFocusLeftId(View.NO_ID);
+            t.setNextFocusRightId(View.NO_ID);
+            t.setOnKeyListener((v, code, e) -> code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
+                    || code == KeyEvent.KEYCODE_DPAD_UP && first || code == KeyEvent.KEYCODE_DPAD_DOWN && last);
+        }
     }
 
     // ---------------------------------------------------------------- the preview
