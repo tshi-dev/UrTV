@@ -46,5 +46,38 @@ public final class SaverCardsRun {
       String got = new Prefs(c).homePanel();
       System.out.println((got.equals(st[1]) ? "PASS " : "FAIL ") + "home_panel '" + st[0] + "' is stored as " + st[1] + " (got " + got + ")");
     }
+    couch(sp, c);
+  }
+
+  static void say(String name, Object got, Object want) { System.out.println((want.equals(got) ? "PASS " : "FAIL ") + name + (want.equals(got) ? "" : " (got " + got + ", not " + want + ")")); }
+
+  /** 4.4 «كنبة» (LAYOUT.md §10): the approved row at first, the person's own choice always, everything back with «شكلك المعتاد» */
+  static void couch(SP sp, Context c) {
+    String three = "nextprayer,nextmatch,hourly";
+    sp.m.clear();
+    Prefs p = new Prefs(c);
+    p.setPreset("couch");
+    say("couch: no card was ever chosen: the next prayer, the team's match, the weather", String.join(",", p.homePanels()), three);
+    say("couch: no scenery was ever chosen: ours and couch-tv's", p.scenePacks(), Arrays.asList("saudi", "couch"));
+    say("couch: it reads as itself, not as changed", p.preset(), "couch");
+    p.setPreset("tv");
+    say("back to the usual look: no card, as before", p.homePanels(), new ArrayList<String>());
+    say("back to the usual look: our scenery alone, as before", p.scenePacks(), Arrays.asList("saudi"));
+    sp.m.clear();
+    p.setHomePanels(new ArrayList<>(Arrays.asList("verse")));
+    p.setPreset("couch");
+    say("couch: the person's own card stays", String.join(",", p.homePanels()), "verse");
+    sp.m.clear();
+    p.setHomePanels(new ArrayList<String>());
+    p.setPreset("couch");
+    say("couch: «بدون» chosen before stays without cards", p.homePanels(), new ArrayList<String>());
+    sp.m.clear();
+    p.setPreset("couch");
+    p.setHomePanels(new ArrayList<>(Arrays.asList("tasks", "stocks")));
+    say("couch: cards chosen in it are the row", String.join(",", p.homePanels()), "tasks,stocks");
+    sp.m.clear();
+    p.setPreset("sport");
+    p.setPreset("couch");
+    say("couch after another look: the approved row again", String.join(",", p.homePanels()), three);
   }
 }
