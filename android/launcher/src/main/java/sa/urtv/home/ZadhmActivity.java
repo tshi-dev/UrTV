@@ -18,11 +18,10 @@ public class ZadhmActivity extends Activity {
     static final String URL = "https://zadhm.com";
     private AdKit.Move move; private boolean played, front;
 
-    @Override protected void attachBaseContext(Context base) { super.attachBaseContext(S.wrap(base)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (!Ads.zadhm(this)) { finish(); return; }
         getWindow().setWindowAnimations(0);
         setTitle(S.t("إعلان: زادهم، مكتبة باسم من تحب"));
         final int green = 0xFF1F4D33, ink = 0xFF14261C, line = 0xFFDCE6DF;
@@ -57,6 +56,21 @@ public class ZadhmActivity extends Activity {
         move.hold();
     }
 
-    @Override protected void onResume() { super.onResume(); front = true; if (move != null && !played) { played = true; getWindow().getDecorView().post(() -> { if (front) move.play(); }); } }
-    @Override protected void onPause() { front = false; if (move != null) move.stop(); super.onPause(); }
+    /** it comes once, when the family's settings (read on a thread) say it may be here; else it closes, still empty */
+    @Override protected void onResume() {
+        super.onResume();
+        front = true;
+        if (played) return;
+        final Context app = getApplicationContext();
+        Thread t = new Thread(() -> {
+            final boolean may = Ads.zadhm(app);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (!may) { finish(); return; }
+                if (front && !played) { played = true; getWindow().getDecorView().post(() -> { if (front) move.play(); }); }
+            });
+        }, "ad-page");
+        t.setDaemon(true); t.start();
+    }
+    @Override protected void onPause() { front = false; played = true; move.stop(); super.onPause(); }
 }

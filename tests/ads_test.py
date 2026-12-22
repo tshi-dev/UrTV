@@ -57,7 +57,7 @@ check("the home app is asked on a thread of its own", gate.count("new Thread(") 
 # ---- one switch each
 check("Takka's switch", len(re.findall(r"static final boolean TAKKA = (?:true|false);", gate)) == 1 and "this.takka = TAKKA && takka" in gate)
 check("Zadhm's switch", len(re.findall(r"static final boolean ZADHM = (?:true|false);", src["home/AdRule"])) == 1 and "return ZADHM &&" in src["home/AdRule"])
-check("a page whose ad is off closes itself", "if (!a.takka) { finish(); return; }" in src["screensaver/TakkaActivity"] and "if (!Ads.zadhm(this)) { finish(); return; }" in src["home/ZadhmActivity"])
+check("a page whose ad is off closes itself", "if (!a.takka) { finish(); return; }" in src["screensaver/TakkaActivity"] and "final boolean may = Ads.zadhm(app);" in src["home/ZadhmActivity"] and "if (!may) { finish(); return; }" in src["home/ZadhmActivity"])
 
 # ---- «إعلان», the words, the languages
 for n, pic in (("screensaver/TakkaBanner", "ad_takka_tag"), ("screensaver/ZadhmLine", "ad_zadhm_tag"), ("home/ZadhmBanner", "ad_zadhm_tag"), ("home/ZadhmActivity", "ad_zadhm_tag")):

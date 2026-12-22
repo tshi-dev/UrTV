@@ -49,7 +49,7 @@ public class QuizGamesActivity extends Activity {
     static final String[] NIGHT_WORDS = {S.n("وضع ليلي"), S.n("ألوان الليل"), S.n("فحم دافئ"), S.n("ليل أزرق"), S.n("بيج خافت")};
     static final String[] NIGHT_STATES = {S.n("إيقاف"), S.n("تشغيل")}, PALETTE_NAMES = {NIGHT_WORDS[2], NIGHT_WORDS[3], NIGHT_WORDS[4]};
     static final int COLS = 4;
-    private FrameLayout root; private float scale; private int sel, head, top; private FrameLayout page; private TakkaBanner ad; private boolean adOn, adMay, front, keyed; private Typeface display, medium; private GameLook L;   // head: 0 the tiles have the focus, 1 the night switch, 2 the night colours, 3 (AD) Takka's banner ; top: the first row of tiles on the screen (two rows show, the list scrolls by row)
+    private FrameLayout root; private float scale; private int sel, head, top; private FrameLayout sheet; private TakkaBanner ad; private boolean adOn, adMay, front, keyed; private Typeface display, medium; private GameLook L;   // head: 0 the tiles have the focus, 1 the night switch, 2 the night colours, 3 (AD) Takka's banner ; top: the first row of tiles on the screen (two rows show, the list scrolls by row)
 
     @Override protected void attachBaseContext(Context base) {
         Context e = S.wrap(base);
@@ -69,8 +69,8 @@ public class QuizGamesActivity extends Activity {
         root = new FrameLayout(this);
         root.setLayoutDirection(Dir.layout());
         root.setBackgroundColor(L.paper);
-        page = new FrameLayout(this); page.setLayoutDirection(Dir.layout());
-        root.addView(page, new FrameLayout.LayoutParams(-1, -1));   // drawn again on every key; the ad beside it is not, so its clock keeps turning
+        sheet = new FrameLayout(this); sheet.setLayoutDirection(Dir.layout());
+        root.addView(sheet, new FrameLayout.LayoutParams(-1, -1));   // drawn again on every key; the ad beside it is not, so its clock keeps turning
         setContentView(root);
         adOn = AdGate.last(this).takka;   // its place is kept while the home app is asked (onResume)
         GamePackStore.sweep(this);   // a «تلقائي» pack nobody opened for 14 days goes
@@ -158,19 +158,19 @@ public class QuizGamesActivity extends Activity {
         return v;
     }
     private void draw() {
-        page.removeAllViews();
+        sheet.removeAllViews();
         java.util.List<GameRegistry.Game> gs = shown();
         View band = new View(this); band.setBackgroundColor(L.deep);
-        page.addView(band, at(-1, 200, 0, 0));
-        TextView name0 = text(S.t("الألعاب"), 96, L.onDeep, true); name0.setIncludeFontPadding(true); name0.setLineSpacing(0, 1.15f); name0.setPadding(0, 0, 0, px(14));   // the tail of «ع» is never cut
-        page.addView(name0, at(640, 150, 96, 30));
+        sheet.addView(band, at(-1, 200, 0, 0));
+        TextView page = text(S.t("الألعاب"), 96, L.onDeep, true); page.setIncludeFontPadding(true); page.setLineSpacing(0, 1.15f); page.setPadding(0, 0, 0, px(14));   // the tail of «ع» is never cut
+        sheet.addView(page, at(640, 150, 96, 30));
         headerButtons();
         float w = 408, hgt = 336, gap = 32;
         int selRow = sel / COLS; if (selRow < top) top = selRow; if (selRow > top + 1) top = selRow - 1;
-        FrameLayout rows = page; int down = 0;
+        FrameLayout rows = sheet; int down = 0;
         if (adHere()) {   // the banner has the first line's place: the games' first line under it, the next one looks out from below
             rows = new FrameLayout(this); rows.setLayoutDirection(Dir.layout()); down = AD_ROOM;
-            page.addView(rows, at(-1, 960, 0, 0));
+            sheet.addView(rows, at(-1, 960, 0, 0));
         }
         for (int i = 0; i < gs.size(); i++) {
             GameRegistry.Game g = gs.get(i);
@@ -223,7 +223,7 @@ public class QuizGamesActivity extends Activity {
             LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(-2, px(48)); wp.setMarginEnd(px(48));
             hint.addView(wv, wp);
         }
-        page.addView(hint, at(-1, 48, 96, 978));
+        sheet.addView(hint, at(-1, 48, 96, 978));
         adState();
     }
 
@@ -241,7 +241,7 @@ public class QuizGamesActivity extends Activity {
             GradientDrawable bg = new GradientDrawable(); bg.setColor(focus ? L.ink : L.tile); bg.setStroke(px(focus ? 6 : 4), focus ? L.saff : L.ink);
             b.setBackground(bg);
             FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(size), px(size), Gravity.END | Gravity.TOP); p.setMarginEnd(px(x1)); p.topMargin = px(64);
-            page.addView(b, p);
+            sheet.addView(b, p);
             x1 += size + gap;
         }
     }

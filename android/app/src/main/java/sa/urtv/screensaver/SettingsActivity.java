@@ -361,8 +361,8 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        if (adLine != null) adLine.stop();
         prefs.lookChangedOnce();   // 4.5: whatever was changed here (the colours, the cards…), the home reads it now, while it is still behind this screen
+        if (adLine != null) adLine.stop();
     }
 
     @Override
