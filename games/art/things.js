@@ -1,7 +1,11 @@
 /* The things both the TV and the phones draw: the woven sadu band, the star ground, the coffee pot, the cup. Our own drawing, approved by the owner (docs/GAMES-LOOK.md). */
 /** patterns: a square cell of `size`, turned by `turn` degrees; a `scale` comes from the place that uses it */
+const WEAVE = '<rect width="7" height="7" fill="#FCF7F0"/><path d="M0 0H3.6V3.6H0Z" fill="#B4201C"/><path d="M3.6 3.6L7 7M7 0L0 7" stroke="#B4201C" stroke-width="0.9"/><path d="M5.3 0.4V3.2M0.4 5.3H3.2" stroke="#B4201C" stroke-width="0.8"/>';
 export const PATTERNS = {
-  shemagh: { size: 11, turn: 8, svg: '<rect width="11" height="11" fill="#FBF6EE"/><path d="M0 0H5.5V5.5H0ZM5.5 5.5H11V11H5.5Z" fill="#C62F29"/><path d="M5.5 0 11 5.5H8L5.5 3ZM0 5.5 5.5 11H3L0 8Z" fill="#C62F29"/>' },
+  /* the shemagh's weave, turned with the cloth: over the head, down the chest (l), thrown back (b) */
+  shemagh: { size: 7, turn: 0, svg: WEAVE },
+  shemaghl: { size: 7, turn: 14, svg: WEAVE },
+  shemaghb: { size: 7, turn: -24, svg: WEAVE },
   sadu: { size: 80, turn: 0, svg: '<rect width="80" height="80" fill="#8E2A22"/><path d="M0 0H80V8H0ZM0 72H80V80H0Z" fill="#17140f"/><path d="M0 12 10 20 20 12 30 20 40 12 50 20 60 12 70 20 80 12V8H0ZM0 68 10 60 20 68 30 60 40 68 50 60 60 68 70 60 80 68V72H0Z" fill="#F3E9D6"/><path d="M40 20 62 40 40 60 18 40Z" fill="#17140f"/><path d="M40 27 54 40 40 53 26 40Z" fill="#F3E9D6"/><path d="M40 34 47 40 40 46 33 40Z" fill="#E0A23A"/><path d="M0 26 14 40 0 54ZM80 26 66 40 80 54Z" fill="#E0A23A"/>' },
   stars: { size: 100, turn: 0, svg: '<g fill="none" stroke="#fff" stroke-width="2"><path d="M50 14 60 26H74V40L86 50 74 60V74H60L50 86 40 74H26V60L14 50 26 40V26H40Z"/><path d="M50 30 70 50 50 70 30 50ZM86 50H100M0 50H14M50 0V14M50 86V100"/></g>' },
   /* the games page's ground: the same stars in brown, very quiet, on the sand and on the night ground */

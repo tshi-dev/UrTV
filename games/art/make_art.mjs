@@ -14,15 +14,15 @@ class Pool { constructor() { this.d = []; this.at = new Map(); } add(v) { const 
 const pat = Object.fromEntries(Object.entries(PATTERNS).map(([k, p]) => [k, { size: p.size, turn: p.turn, o: steps(p.svg) }]));
 
 export function people() {
-  return { pat: { shemagh: pat.shemagh, sadu: pat.sadu, stars: pat.stars, sand: pat.sand }, people: PEOPLE.map(p => {
+  return { pat: { shemagh: pat.shemagh, shemaghl: pat.shemaghl, shemaghb: pat.shemaghb, sadu: pat.sadu, stars: pat.stars, sand: pat.sand }, people: PEOPLE.map(p => {
     const pool = new Pool(), e = {}; let sil = null;
     for (const f of FACES) {
-      const r = p.d(p.s, f), s = steps(r.sil).map(x => [x.d, x.s ? x.w + 13 : 13]);
+      const r = p.d(p.s, f), s = steps(r.sil).map(x => [x.d, x.s ? x.w + 11 : 11]);
       if (sil && JSON.stringify(sil) !== JSON.stringify(s)) throw new Error('the outline changes with the face: ' + p.id);
       sil = s; e[f] = steps(r.det).map(x => pool.add(x));
     }
-    const thin = sil.filter(x => x[1] === 13).map(x => x[0]).join('');
-    return { id: p.id, n: p.n, en: p.en, b: p.b, sil: [[thin, 13], ...sil.filter(x => x[1] !== 13)], o: pool.d, e };
+    const thin = sil.filter(x => x[1] === 11).map(x => x[0]).join('');
+    return { id: p.id, n: p.n, en: p.en, b: p.b, sil: [[thin, 11], ...sil.filter(x => x[1] !== 11)], o: pool.d, e };
   }) };
 }
 export function scenes() {
