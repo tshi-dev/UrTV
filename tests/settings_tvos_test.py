@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""4.4 beta 2 «شكل شاشة الإعدادات: tvOS» (the owner approved docs/mockups/settings-style/, a2145c5c): the third style of the settings screen. The
-4.3.2 screen's logic (its screens, Back up a screen, the same rows, search and actions) drawn in the tvOS manner (TvosStyle): one list of large
-glass rows, the focused one white with dark words and a little bigger, the shown section's icon large in a glass square on the other side with
-its line; on a weak TV (Motion.lite) by itself the light version: flat, nothing grows. Read from the code.   python3 tests/settings_tvos_test.py"""
+"""«شكل شاشة الإعدادات: tvOS»: the third style of the settings screen, the 4.3.2 screen's logic (its screens, Back up a screen, the same rows, search
+and actions). 22 December 2026 (the owner approved the picture tvos-set.jpg, docs/design/LAYOUT.md §11): one list of plain rows in groups, a name and what is
+set now, the focused one white and 1.035 as large; beside it the home as it is now with a title and two short lines (TvosHub), in place of the icon in a
+glass square; on a weak TV nothing grows. Read from the code.   python3 tests/settings_tvos_test.py"""
 import sys
 from pathlib import Path
 
@@ -20,6 +20,8 @@ def check(name, ok, detail=""):
 read = lambda p: p.read_text(encoding="utf-8")
 st, prefs, ts, recv = read(APP / "SettingsActivity.java"), read(APP / "Prefs.java"), read(APP / "TvosStyle.java"), read(APP / "SaverReceiver.java")
 saver = read(ROOT / "optimize/saver.sh")
+th, words = read(APP / "TvosHub.java"), read(APP / "Words.java")
+cut = lambda s, a, b: s[s.index(a):s.index(b, s.index(a))]
 
 check("«tvOS» is the third choice of «شكل شاشة الإعدادات» (stored tvos), from the one list the row, the command and the receiver read",
       'SETTINGS_STYLES = {"buttons", "couch", "tvos"};' in prefs and 'SETTINGS_STYLE_NAMES = {"أزرار", "كنبة", "tvOS"};' in prefs
@@ -29,20 +31,39 @@ check("an update changes nothing: the style read the first time is the screen th
 check("the 4.3.2 logic: classic stays true with tvOS (its screens, Back up a screen, search), TvosStyle only draws",
       'classic = !"couch".equals(prefs.settingsStyle());' in st and 'if ("tvos".equals(prefs.settingsStyle())) ts = new TvosStyle(this);' in st
       and "if (ts != null) { tvosHead(); return; }" in st)
-check("one list: a section a line on the first screens, ▲ ▼ along it, ◀ ▶ stay",
-      "boolean alone = (wide && i == 0) || ts != null;" in st and "t.setNextFocusUpId(tiles.get(Math.max(0, i - 1)).getId());" in st
-      and "t.setNextFocusLeftId(t.getId());" in st)
-check("the rows at the start side, the section's icon in its glass square on the other side with its line; the side follows the focused section",
-      "panes.addView(scroll, new LinearLayout.LayoutParams(width - sideWidth - gapPx, -1));\n            panes.addView(sideScroll, sideLp);" in st
-      and "square.setBackground(ts.glyphBox(" in st and "tvosAbout.setText(conv(SettingsHub.about(cat)));" in st and "if (has) tvosShow(cat);" in st)
+hub = cut(st, "private void tvosHub(", "private View tvosAdd(")
+import re  # noqa: E402
+column = cut(th, "static void column(", "// ------")
+check("one list: a row a line on the first screen, ▲ ▼ along it; at its two ends and to the sides the key ends there", "TvosHub.column(cards);" in hub
+      and "t.setNextFocusUpId(first ? View.NO_ID : rows.get(i - 1).getId());" in column and "t.setNextFocusDownId(last ? View.NO_ID : rows.get(i + 1).getId());" in column
+      and "t.setNextFocusLeftId(View.NO_ID);" in column and "t.setNextFocusRightId(View.NO_ID);" in column
+      and "code == KeyEvent.KEYCODE_DPAD_UP && first || code == KeyEvent.KEYCODE_DPAD_DOWN && last" in column and "KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT" in column)
+def selves(s):   # an arrow to itself: v.setNextFocusUpId(v.getId()), or a neighbour clamped at the list's end
+    return [m.group(0) for m in re.finditer(r"(\w+)\.setNextFocus\w+Id\((?:[^;]*[?:] *)?\1\.getId\(\)\)|setNextFocus\w+Id\([^;]*Math\.(?:max\(0, *\w+ - 1|min\([^;]*\.size\(\) - 1)[^;]*;", s)]
+LAUNCHER = ROOT / "android/launcher/src/main/java/sa/urtv/home"
+new = {p.name: selves(read(p)) for d in (APP, LAUNCHER) for p in sorted(d.glob("Tvos*.java"))}
+new["SettingsActivity.tvosHub"] = selves(hub)
+check("no row or card of tvOS ever points at itself (Android 8.0 follows such an arrow for ever once its view is hidden)", len(new) >= 7 and not any(new.values()), {k: v for k, v in new.items() if v})
+check("that check sees the lines it is for", all(selves(x) for x in ("t.setNextFocusLeftId(t.getId());", "t.setNextFocusDownId(dock != 0 ? dock : t.getId());", "t.setNextFocusUpId(cards.get(Math.max(0, i - 1)).getId());",
+      "t.setNextFocusDownId(cards.get(Math.min(cards.size() - 1, i + 1)).getId());")) and not selves(column))
+check("the home's large card too: the wiring all looks share leaves it no arrow to itself", "if (tv != null) for (int dir : new int[] {View.FOCUS_LEFT, View.FOCUS_RIGHT, View.FOCUS_UP, View.FOCUS_DOWN}) if (FocusLoop.id(t, dir) == t.getId()) FocusLoop.id(t, dir, View.NO_ID);" in read(LAUNCHER / "MainActivity.java"))
+rows = re.findall(r'new Row\((\S+?), "((?:[^"])*)", SettingsHub\.(\w+), "[^"]*", (true|false), (true|false), "([^"]*)", "([^"]*)"\)', th)
+hubjava = read(APP / "SettingsHub.java")
+check("the approved ten rows in their order and groups, then the three the picture has no place for", [r[1] for r in rows] == ["الشكل", "البطاقات", "الصور والمناظر", "الوضع البسيط", "الصلاة والأذان", "المباريات والأسهم",
+      "التطبيقات", "العائلة والقفل", "الريموت والأزرار", "اللغة والمدينة", "شاشة التوقف", "حول والتحديث", "بحث في الإعدادات"] and [i for i, r in enumerate(rows) if r[3] == "true"] == [4, 7, 10], rows)
+order = set(re.findall(r"^        \{([A-Z]+),", cut(hubjava, "ORDER = {", "\n    };"), re.M))
+check("every section of the settings has a way in", len(order) >= 8 and order <= {r[2] for r in rows}, order - {r[2] for r in rows})
+check("beside a row: one title and two short lines, each at most 45 letters", all(0 < len(x) <= 45 for r in rows for x in r[5:]), [x for r in rows for x in r[5:] if len(x) > 45])
+check("the preview is the home's own last picture, never one of the look before, else the ready look's; read off the main thread", "prefs.previousLookAt()" in cut(st, "private void tvosHead()", "private String tvShown;")
+      and "pics.execute(" in cut(st, "private void tvosHead()", "private String tvShown;") and "th.home(this::setAssetPicture, prefs.preset())" in st)
+check("a ready look is seen before it is chosen: the focus shows its picture, OK applies it", "th.asset(this::setAssetPicture, key)" in hub and "else applyPreset(key)" in hub)
 check("the tvOS colours on every card and dialog of the screen (one Look: white words, glass rows, the focused one white with dark words)",
       "look = ts.look(look);" in st and st.count("GlassSource.page(this, root, couchVeil()); tvosVeil();") == 3 and "0xFFFFFFFF, 0xFF111111, 0x8C000000" in ts)
-check("a weak TV by itself: Motion.lite gives the light version: a stronger veil, a flat icon square, nothing grows (rows and sections)",
-      "light = Motion.lite(c);" in ts and "float grow() { return light ? 1f : GROW; }" in ts and "int veil() { return lightLook ? VEIL_PAPER : light ? VEIL_LIGHT : VEIL; }" in ts
-      and "if (ts != null && ts.light) { v.animate().cancel(); v.setScaleX(1f); v.setScaleY(1f); v.setTranslationZ(0); }" in st
-      and "setDuration(ts.light ? 0 : FOCUS_MS)" in st)
-check("720p and the large font: the icon's square is a part of the side (never wider than it), its line wraps; the rows are today's (they wrap)",
-      "Math.min(Math.round(sideWidth * TvosStyle.GLYPH_SIDE), dp(TvosStyle.GLYPH_MAX_DP))" in st and "GLYPH_SIDE = 0.78f" in ts)
+check("a weak TV by itself: Motion.lite gives the light version: nothing grows (rows and sections)",
+      "light = Motion.lite(c);" in ts and "float grow() { return light ? 1f : GROW; }" in ts and "GROW = 1.035f" in ts and "ts.light, font(" in st
+      and "if (ts != null && ts.light) { v.animate().cancel(); v.setScaleX(1f); v.setScaleY(1f); v.setTranslationZ(0); }" in st)
+check("the picture's numbers: a list of 860 and a preview of 760 between the home's edges, rows of 74; scaled by the screen's height, words at most 1.15 as large",
+      "WIDTH = 1676, LIST = 860, PREVIEW = 760" in th and "ROW = 74, GAP = 8, GROUP = 16" in th and "Math.round(v * sh / 1080f)" in th and "Math.min(1.15f," in th)
 check("no file, network or provider work added: TvosStyle is colours and numbers only", not any(w in ts for w in ("File", "ContentResolver", "Thread", "http", "query(")))
-check("no «·» or «•» in the tvOS words", "·" not in ts and "•" not in ts)
+check("no «·» or «•» in the tvOS words", not any(d in "".join(re.findall(r'"([^"]*)"', ts + th)) for d in "·•"))
 sys.exit(1 if failed else 0)

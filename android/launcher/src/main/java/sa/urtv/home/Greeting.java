@@ -87,6 +87,15 @@ final class Greeting {
         if (!fetching && (triedHere ? NetGate.due(front, on, sp.getLong("tried", 0), REFRESH_MS, now) : NetGate.allowed(front, on))) fetch(s);
     }
 
+    /** «tvOS» (TvosHome): {the temperature, a short word, the city}, by the same rules as the line: null when it is turned off, not known or too old. The digits are the clock's beside it (Digits) */
+    String[] now(ConfigSnapshot snap) {
+        Config s = Config.of(snap);
+        SharedPreferences sp = prefs();
+        boolean here = s.lat.equals(sp.getString("lat", "")) && s.lon.equals(sp.getString("lon", ""));
+        if (!s.on || snap.partOff("weather") || !here || !sp.contains("code") || System.currentTimeMillis() - sp.getLong("at", 0) >= STALE_MS) return null;
+        return new String[] {GreetingText.digits(Math.round(sp.getFloat("temp", 0)) + "°", Digits.latin()), GreetingText.brief(sp.getInt("code", -1), GreetingText.seenDust(sp.getFloat("dust", 0), sp.getFloat("vis", -1))), S.tv(s.city)};
+    }
+
     private void fetch(final Config s) {
         fetching = true;
         // counted when asked, not when answered: a TV with no network does not ask again before 30 minutes

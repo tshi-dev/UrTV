@@ -64,6 +64,16 @@ final class PillBar extends LinearLayout {
         apply();
     }
 
+    private int size = CouchPlan.BUTTON, side = CouchPlan.SIDE, up = CouchPlan.BUTTON_TOP;   // the one button and its place (px of 1080): «كنبة»'s
+
+    /** another look's button: its size, how far from the screen's edge, how far from the top («tvOS»: beside its clock) */
+    void at(int size, int side, int up) {
+        if (size == this.size && side == this.side && up == this.up) return;
+        this.size = size; this.side = side; this.up = up;
+        corner();
+        invalidate();
+    }
+
     /** «كنبة»: the digits' box on the screen {left, top, right, bottom}: another minute, another scene */
     void digits(int[] box) {
         if (java.util.Arrays.equals(box, digits)) return;
@@ -74,13 +84,13 @@ final class PillBar extends LinearLayout {
     /** «كنبة»: its size and its corner of the screen, whatever the header's own margins are */
     private void corner() {
         if (couch == null) return;
-        float k = CouchPlan.px(CouchPlan.BUTTON, screenH) / (float) Math.round(dp * Pill.HEIGHT);
+        float k = CouchPlan.px(size, screenH) / (float) Math.round(dp * Pill.HEIGHT);
         boolean rtl = Dir.rtl();
         setPivotX(rtl ? 0 : getWidth());
         setPivotY(0);
         setScaleX(k);
         setScaleY(k);
-        float in = CouchPlan.px(CouchPlan.SIDE, screenH) - CouchPlan.px(HomeGrid.EDGE, screenH) - Math.round(4 * dp);
+        float in = CouchPlan.px(side, screenH) - CouchPlan.px(HomeGrid.EDGE, screenH) - Math.round(4 * dp);
         int air = getWidth();   // the end button's own margin: the button itself stands on the edge
         for (int i = 0; i < getChildCount(); i++) {
             View v = getChildAt(i);
@@ -93,7 +103,7 @@ final class PillBar extends LinearLayout {
             float s = 1080f / screenH, w = (getWidth() - air) * k, l = rtl ? CouchPlan.px(CouchPlan.SIDE, screenH) : getResources().getDisplayMetrics().widthPixels - CouchPlan.px(CouchPlan.SIDE, screenH) - w;
             lift = CouchPlan.rowLift(CouchPlan.BUTTON_TOP + CouchPlan.BUTTON, digits[1] * s, (Math.min(l + w, digits[2]) - Math.max(l, digits[0])) * s) * open / s;
         }
-        setTranslationY(CouchPlan.px(CouchPlan.BUTTON_TOP, screenH) - Math.round(36 * dp) - (float) Math.ceil(lift));
+        setTranslationY(CouchPlan.px(up, screenH) - Math.round(36 * dp) - (float) Math.ceil(lift));
     }
 
     @Override protected void onLayout(boolean changed, int l, int t, int r, int b) { super.onLayout(changed, l, t, r, b); corner(); aside(); }

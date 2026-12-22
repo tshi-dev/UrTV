@@ -43,7 +43,8 @@ check("the scene shows through on the refresh too: the veil is part of the page'
       "look = GlassSource.page(this, root, couchVeil());" in st and gs.count("root.setBackground(drawn(a, bm") == 2 and "root.setBackground(GlassPaint.page" not in gs)
 check("one line of help under the rows, over nothing (the rows' box ends above it)",
       '"موافق للتغيير، رجوع للخروج"' in st and "panesLp.bottomMargin = cs.px(CouchStyle.HINT_BOTTOM + 3.25f);" in st and "hintAt.bottomMargin = cs.px(CouchStyle.HINT_BOTTOM);" in st)
-check("a row this look decides itself says so and keeps the person's choice for the other looks", st.count("+ couchFixed(),") == 5)
+check("a row this look decides itself says so and keeps the person's choice for the other looks", st.count("+ couchFixed(),") == 4 and '(tvosFixed().isEmpty() ? couchFixed() : "")' in st
+      and st.count("+ tvosFixed(),") == 2 and '"، ثابت في «كنبة»" : tvosFixed(); }' in st)   # «tvOS» (LAYOUT.md §11) fixes the same rows and its bar's two; the alignment of the apps is the person's there
 check("CouchStyle is made whenever the 4.3.2 hub is not (4.4 beta 2: «شكل شاشة الإعدادات» = «كنبة», prefs.settingsStyle(); tests/settings_one_form_test.py)",
       "if (!classic) cs = new CouchStyle(this);" in st and 'classic = !"couch".equals(prefs.settingsStyle());' in st)
 check("4.4 beta 2: «شكل شاشة الإعدادات» switches the settings at once: they open again in the other style, on its row (a look only when it is a full-design one: «كنبة»)",
