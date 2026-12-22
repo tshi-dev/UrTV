@@ -4,6 +4,7 @@
 It installs debug builds, kills apps and restarts the machine: never on a person's TV (it stops unless ro.kernel.qemu is 1)."""
 import importlib
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -38,7 +39,8 @@ def main():
     out(f"settings put system font_scale {os.environ.get('CELL_FONT', '1.0')}")
     t = threading.Thread(target=keep_log, daemon=True)
     t.start()
-    say("webview: " + " ".join(out("dumpsys webviewupdate | grep -i current").split()))
+    web = re.search(r"com\.\S*webview\S*, ?([\d.]+)|versionName=([\d.]+)", out("dumpsys webviewupdate; dumpsys package com.google.android.webview | grep versionName"))
+    result("0 WebView", "INFO", web.group(1) or web.group(2) if web else "unknown")
     mem = out("grep MemTotal /proc/meminfo").split()
     result("0 machine", "INFO", f"{os.environ.get('CELL', '')}: Android {out('getprop ro.build.version.release').strip()} (API {out('getprop ro.build.version.sdk').strip()}), "
            f"{int(mem[1]) // 1024 if len(mem) > 1 else '?'} MB really, {out('nproc').strip()} cores, {out('wm size').strip()}, {out('wm density').strip()}, font {out('settings get system font_scale').strip()}, {LANG}, online {wait_online(90)}")
@@ -49,6 +51,9 @@ def main():
             continue
         if time.monotonic() - began > 42 * 60:   # the job ends at 60: the report is worth more than the last scenario
             result(f"{n} {mod}", "SKIP", "no time left in this job")
+            continue
+        if adb("get-state", timeout=20)[0] != 0:
+            result(f"{n} {mod}", "SKIP", "the emulator itself is gone: the machine, not the app")
             continue
         mark(mod)
         s = time.monotonic()

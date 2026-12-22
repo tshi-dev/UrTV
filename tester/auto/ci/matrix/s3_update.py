@@ -57,7 +57,7 @@ def run():
             result("3 the update installs", "FAIL", f"{apk}: {o}")
             return
     time.sleep(5)
-    key("HOME")
+    go_home()
     took = wait_front("sa.urtv.home", 40)
     time.sleep(15)
     f1 = front()

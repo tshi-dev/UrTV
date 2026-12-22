@@ -56,6 +56,10 @@ def run():
             out("input mouse keyevent KEYCODE_BACK")   # what InputReader sends for BUTTON_SECONDARY: KEYCODE_BACK from the mouse
         time.sleep(3)
     f = front()
+    if not f.startswith(HOME + "/"):
+        key("BACK")
+        time.sleep(3)
+        f += f"; a real Back key then gives {front()}"
     shot("6-back-home")
     result("6 mouse: back on the home", "PASS" if f.startswith(HOME + "/") else "FAIL", f"{f} in front")
     saver("--es homelayout classic --es couch off --es look glass --es accent default --es appearance dark")
@@ -76,4 +80,4 @@ def run():
     if LANG == "en":
         left = sorted(set(arabic))
         result("6 English settings", "FAIL" if left else "PASS", f"{len(left)} lines still in Arabic: " + " / ".join(x[:50] for x in left[:6]) if left else "no Arabic left")
-    key("HOME")
+    go_home()

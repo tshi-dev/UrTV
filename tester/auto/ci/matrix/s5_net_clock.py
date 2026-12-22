@@ -28,7 +28,10 @@ def run():
         out("iptables -I OUTPUT -m owner --uid-owner 10000-19999 -j REJECT; ip6tables -I OUTPUT -m owner --uid-owner 10000-19999 -j REJECT; for i in eth0 wlan0 radio0; do ip link set $i down; done")
     time.sleep(6)
     if online():
-        result("5 no internet", "SKIP", f"this emulator's internet could not be cut (root: {root})")
+        out("settings put global http_proxy 10.0.2.2:1")   # no root here: every request of the apps goes to a door that is shut
+        time.sleep(3)
+        alive("5 no internet (a dead proxy)")
+        out("settings put global http_proxy :0")
     else:
         alive("5 no internet")
     out("settings put global auto_time 0")
@@ -51,7 +54,7 @@ def run():
     if not back:
         result("5 internet back", "SKIP", "the emulator's internet did not come back: the machine, not the app")
     # the home is not restarted here: it has to find the right time and the internet by itself
-    key("HOME")
+    go_home()
     time.sleep(75)
     look = shot("5-internet-back")
     f = front()

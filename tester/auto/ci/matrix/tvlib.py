@@ -123,8 +123,27 @@ def wait_front(pkg, secs=20):
     return None
 
 
-def key(k, timeout=30):
+def key(k, timeout=60):
     return sh("input keyevent KEYCODE_" + k, timeout)[0]
+
+
+def go_home():
+    """the Home key; on an image whose own system does not answer it (s1_fresh tries it before UrTV is there), what that key does on a TV: the Home intent, with no app named"""
+    key("HOME")
+    if not STATE.get("home_key", True):
+        out("am start -a android.intent.action.MAIN -c android.intent.category.HOME")
+
+
+def stacks(name):
+    """where the home's threads stand now: SIGQUIT, and the newest trace Android keeps (dropbox: the shell may read it)"""
+    p = pid(HOME)
+    out(f"run-as {HOME} kill -3 {p} || su 0 kill -3 {p}")
+    time.sleep(3)
+    t = out("su 0 sh -c 'cat /data/anr/traces.txt /data/anr/anr_* /data/anr/trace_*' 2> /dev/null | head -c 400000", 60)
+    t += "\n==== dropbox\n" + out("dumpsys dropbox --print data_app_anr | tail -c 400000", 60)
+    os.makedirs(f"{OUT}/stacks", exist_ok=True)
+    with open(f"{OUT}/stacks/{name.replace(' ', '-').replace(':', '')}.txt", "w", encoding="utf-8") as f:
+        f.write(t)
 
 
 def open_home(wait=8):
@@ -208,8 +227,12 @@ def blank(look):
 def dump(name):
     """the screen's texts through uiautomator: a list of (text, description, x, y, focused, clickable)"""
     os.makedirs(f"{OUT}/xml", exist_ok=True)
-    out("rm -f /sdcard/m.xml; uiautomator dump /sdcard/m.xml", 60)
-    x = out("cat /sdcard/m.xml", 30)
+    for _ in range(4):   # it gives nothing while something on the screen moves: asked again
+        out("rm -f /sdcard/m.xml; uiautomator dump /sdcard/m.xml", 60)
+        x = out("cat /sdcard/m.xml", 30)
+        if "<node " in x:
+            break
+        time.sleep(2)
     with open(f"{OUT}/xml/{name}.xml", "w", encoding="utf-8") as f:
         f.write(x)
     nodes = []
@@ -225,7 +248,7 @@ def dump(name):
 ORDER = ["RIGHT", "RIGHT", "DOWN", "LEFT", "UP", "UP", "LEFT", "DOWN", "DOWN", "RIGHT"]
 
 
-def walk(n, own=True):
+def walk(n, own=True, order=ORDER):
     """n arrow keys. At an edge a key moves nothing, as on any TV, so the next key goes another way; «stuck» = four different arrows in a row that moved nothing."""
     times, moves, late, stuck, dead, away = [], 0, 0, 0, [], ""
     want = "sa.urtv." if own else front().split("/")[0] + "/"
@@ -234,12 +257,18 @@ def walk(n, own=True):
     prev = focus()
     i = 0
     for k in range(1, n + 1):
-        d = ORDER[i % len(ORDER)]
+        d = order[i % len(order)]
         if dead:
             left = [x for x in ("DOWN", "LEFT", "UP", "RIGHT") if x not in dead]
             d = left[0] if left else d
         i += 1
-        times.append(key("DPAD_" + d))
+        times.append(key("DPAD_" + d, 8))
+        if times[-1] >= 8:   # still held: the stacks now, while it stands still, then how long it goes on
+            t0 = time.monotonic()
+            stacks(f"held-{STATE['tag']}-{time.strftime('%H%M%S')}")
+            while time.monotonic() - t0 < 50 and sh("input keyevent KEYCODE_UNKNOWN", 5)[1] == "TIMEOUT":
+                pass
+            times[-1] += time.monotonic() - t0
         time.sleep(0.25)
         now = focus()
         if now != prev and now:
@@ -262,6 +291,9 @@ def walk(n, own=True):
 
 
 def judge(name, w, need=0.25):
+    if w["max"] > 5:
+        shot("slow-" + name.replace(" ", "-").replace(":", "").replace(",", ""))
+        stacks(name)
     """the walk's verdict. A key is slow over 2 s, but never sooner than the emulator's own slowest key in a plain system app, half as much again"""
     limit = max(2.0, STATE["baseline_max"] * 1.5)
     line = (f"{w['n']} keys, focus moved {w['moves']} times ({w['late']} in the second half), stuck {w['stuck']}, slowest {w['max']:.1f} s, middle {w['med']:.1f} s"
