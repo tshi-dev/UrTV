@@ -96,8 +96,8 @@ final class HomeMini {
         return out;
     }
 
-    /** «الوضع البسيط»: the clock, the day with what was kept, {@code icons} and the settings' gear; {@code match}: the line over them (null: none) */
-    Bitmap simple(String after, String match, List<Bitmap> icons) {
+    /** «الوضع البسيط»: the clock, the day with what was kept, {@code icons} and the settings' gear; {@code match}: the line over them (null: none); {@code five}: today's prayers in one strip (NowPlaying.todayCard; null: none) in {@code place} */
+    Bitmap simple(String after, String match, List<Bitmap> icons, String[] five, String place) {
         Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas g = new Canvas(b);
         back(g);
@@ -110,7 +110,29 @@ final class HomeMini {
             glass(g, r, h / 2, CouchPlan.CARD);
             middle(g, match, W / 2f, r.centerY(), p);
         }
+        if (five != null) strip(g, five, place, match != null);
         return b;
+    }
+
+    /** today's five as the home's strip (MainActivity.showPrayerCard), by the same rule (PrayerCardBox) on the TV's own screen */
+    private void strip(Canvas g, String[] five, String place, boolean match) {
+        android.util.DisplayMetrics dm = c.getResources().getDisplayMetrics();
+        float d = dm.density, sp = d * c.getResources().getConfiguration().fontScale, k = H / (float) dm.heightPixels;
+        int[] b = PrayerCardBox.place(place, Dir.rtl(), dm.widthPixels, dm.heightPixels, d, CouchPlan.clockBox(dm.widthPixels, dm.heightPixels), new int[0][], CouchPlan.linesFoot(dm.heightPixels, match));
+        RectF r = new RectF(b[0] * k, b[1] * k, b[2] * k, b[3] * k);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(MainActivity.STRIP);
+        g.drawRoundRect(r, 16 * d * k, 16 * d * k, p);
+        float cell = (r.width() - 16 * d * k) / 5;
+        float size = 15 * sp, wide = 0;
+        for (int i = 0; i < 5; i++) wide = Math.max(wide, CardFace.ink(medium, size, 0, k).measureText(Digits.of(five[2 * i + 1])));
+        size *= Math.min(1f, PrayerCardBox.CELL * d * k / wide);
+        for (int i = 0; i < 5; i++) {
+            float x = Dir.rtl() ? r.right - 8 * d * k - (i + 0.5f) * cell : r.left + 8 * d * k + (i + 0.5f) * cell;
+            boolean next = String.valueOf(i).equals(five[10]);
+            middle(g, five[2 * i], x, r.centerY() - 10 * sp * k, CardFace.ink(regular, 12 * sp, next ? MainActivity.GOLD : 0xFFC6BBA4, k));
+            middle(g, Digits.of(five[2 * i + 1]), x, r.centerY() + 10 * sp * k, CardFace.ink(medium, size, next ? MainActivity.GOLD : 0xFFFFFFFF, k));
+        }
     }
 
     /** «ترتيب الشاشة»: «كنبة» with its cards in {@code place} (one whose clock stands where this one's does), each saying what it said last ({@code words}); {@code icons}: the favourites, more than the tray holds are left out */

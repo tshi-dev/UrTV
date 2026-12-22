@@ -33,6 +33,24 @@ public final class NowPlaying {
 
     private NowPlaying() {}
 
+    /** «الوضع البسيط»'s prayer card (4.3's «UrTV النظيف»): today's five as {name, time} x 5 then the index (0 to 4) of the next one, or null when it cannot be told. Off the UI thread (it asks the screensaver for the place). */
+    public static String[] todayCard(Context c) {
+        try {
+            PrayerTimes t = PrayerTimes.today(c);
+            PrayerTimes.Next n = PrayerTimes.next(c);
+            String[] out = new String[11];
+            int next = 0;
+            for (int k = 0; k < PrayerTimes.PRAYERS.length; k++) {
+                int p = PrayerTimes.PRAYERS[k];
+                out[2 * k] = sa.urtv.home.S.tv(PrayerTimes.NAMES[p]);
+                out[2 * k + 1] = PrayerTimes.clockText(t.clock[p]);
+                if (n != null && n.index == p) next = k;
+            }
+            out[10] = String.valueOf(next);
+            return out;
+        } catch (RuntimeException e) { return null; }
+    }
+
     /** the adhan's own switch, for «الوضع البسيط»'s page (it says that the adhan stays) */
     public static boolean adhanOn(Context c) { return new Prefs(c).adhanOn(); }
 

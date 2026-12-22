@@ -40,8 +40,8 @@ import java.util.Map;
  *   am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.HOME_KEY --es mode on|off|status   4.4 R3 (on by default on a Google TV): the add-on catches
  *      the remote's Home key itself and opens our home (docs/HOMEDOCTOR.md); answers "home-key: on|off"
  *   am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.BACK_SAVER --es mode on|off|status   «الرجوع يفتح شاشة التوقف» (off by default)
- *   am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.SIMPLE --es mode on|off|status [--es extras prayer,weather,match,scenes|none] [--es apps 3|5|7]
- *      4.4 «الوضع البسيط»: the switch, what stays and how many apps; answers "simple: on|off, extras …, apps N"
+ *   am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.SIMPLE --es mode on|off|status [--es extras weather,match,scenes|none] [--es apps 3|5|7] [--es prayer none|line|card] [--es place center|below|opposite]
+ *      4.4 «الوضع البسيط»: the switch, what stays and how many apps; answers "simple: on|off, extras …, apps N, prayer …"
  *   am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.KEY_TEACH --es op list|learn|forget [--es key CODE:SCAN] [--es app PKG|@settings|@center|@inputs|@home|@none]   4.4 «علّم زر»
  *   am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.KEY_APP [--es key youtube|netflix|prime --es app PKG|default]   «أزرار الريموت»:
  *      the app a remote key opens (on our home and, with the typing service on, over other apps); answers "key-apps: youtube=…, netflix=…, prime=…"
@@ -227,16 +227,21 @@ public class DockReceiver extends BroadcastReceiver {
                 return;
             }
             case "sa.urtv.home.SIMPLE": {   // «الوضع البسيط»: everything is checked before anything is written (the home hears of it itself: MainActivity.simpleChanged)
-                String m = String.valueOf(i.getStringExtra("mode")), x = i.getStringExtra("extras"), n = i.getStringExtra("apps");
+                String m = String.valueOf(i.getStringExtra("mode")), x = i.getStringExtra("extras"), n = i.getStringExtra("apps"), y = i.getStringExtra("prayer"), w = i.getStringExtra("place");
                 if (!m.equals("on") && !m.equals("off") && !m.equals("status")) { setResultData("error: add --es mode on|off|status"); return; }
                 java.util.Set<String> keep = x == null ? null : CleanKeep.strict(x.equals("none") ? "" : x);
                 if (x != null && keep == null) { setResultData("error: extras is none, or some of " + String.join(",", CleanKeep.OPTIONS)); return; }
                 if (n != null && !n.matches("[357]")) { setResultData("error: apps is 3, 5 or 7"); return; }
+                if (y != null && !CleanKeep.one(CleanKeep.PRAYER_MODES, y)) { setResultData("error: prayer is " + String.join(", ", CleanKeep.PRAYER_MODES)); return; }
+                if (w != null && !CleanKeep.one(CleanKeep.PRAYER_PLACES, w)) { setResultData("error: place is " + String.join(", ", CleanKeep.PRAYER_PLACES)); return; }
+                if (y != null) CleanMode.setPrayer(c, y);
+                if (w != null) CleanMode.setPlace(c, w);
                 if (keep != null) CleanMode.setKeep(c, keep);
                 if (n != null) CleanMode.setApps(c, Integer.parseInt(n));
                 if (!m.equals("status")) CleanMode.setOn(c, m.equals("on"));
                 String now = CleanKeep.join(CleanMode.keep(c));
-                setResultData("simple: " + (CleanMode.on(c) ? "on" : "off") + ", extras " + (now.isEmpty() ? "none" : now) + ", apps " + CleanMode.apps(c));
+                setResultData("simple: " + (CleanMode.on(c) ? "on" : "off") + ", extras " + (now.isEmpty() ? "none" : now) + ", apps " + CleanMode.apps(c)
+                        + ", prayer " + CleanMode.prayer(c) + (CleanKeep.CARD.equals(CleanMode.prayer(c)) ? " " + CleanMode.place(c) : ""));
                 return;
             }
             case "sa.urtv.home.PHONE_MESSAGE": {   // 4.3 #53 «رسائل الجوال»: --es mode on|off|status, --es overapps on|off

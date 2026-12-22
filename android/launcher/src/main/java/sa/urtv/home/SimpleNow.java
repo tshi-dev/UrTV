@@ -8,5 +8,5 @@ public final class SimpleNow {
 
     public static boolean on(Context c) { return CleanMode.on(c); }
 
-    public static boolean prayer(Context c) { return CleanMode.keep(c).contains(CleanKeep.PRAYER); }
+    public static boolean prayer(Context c) { return !CleanKeep.NONE.equals(CleanMode.prayer(c)); }
 }

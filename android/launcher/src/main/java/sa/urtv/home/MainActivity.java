@@ -634,7 +634,7 @@ public class MainActivity extends Activity {
     private boolean snapSettled() {
         boolean back = stage() != null && (scenesOn || !ownSettled()) ? ownSettled() : scenesOn && sceneHome != null ? sceneHome.settled() : wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f;   // the fade is over
         return WallFirstFrame.snapshotSettled(homeLook != null && homeLook.busy() || snapGoing != null && snapGoing.getParent() != null, back, homeCard.settled(), sideCards == null || sideCards.settled(),
-                appsSettled() && simpleDrawn == simpleAsked, ownSettings().equals(drawnWith));
+                appsSettled() && simpleDrawn == simpleAsked && prayerDrawn == prayerAsked, ownSettings().equals(drawnWith));
     }
     private View snapGoing;   // it fades out: still over the live views while it has a parent
     private View snapOverlay;   // the picture or skeleton in front while the live views load
@@ -5873,19 +5873,121 @@ public class MainActivity extends Activity {
     private void updateSimpleLines(final ConfigSnapshot cfg) {
         if (couch == null) return;
         final java.util.Set<String> keep = cleanShown && cfg != null ? CleanMode.keep(this) : java.util.Collections.<String>emptySet();
-        final boolean prayer = keep.contains(CleanKeep.PRAYER), match = keep.contains(CleanKeep.MATCH);
+        final boolean prayer = cleanShown && cfg != null && CleanKeep.LINE.equals(CleanMode.prayer(this)), match = keep.contains(CleanKeep.MATCH);
+        updatePrayerLine();
         final String[] wx = keep.contains(CleanKeep.WEATHER) ? greetingLine.now(cfg) : null;
         final int asked = ++simpleAsked;
-        if (!prayer && !match) { couch.lines(null, SimpleLines.weather(wx), null); simpleDrawn = asked; return; }
+        if (!prayer && !match) { couch.lines(null, SimpleLines.weather(wx), null); placePrayerCard(); simpleDrawn = asked; return; }
         final android.content.Context app = getApplicationContext();
         new Thread(() -> {
             final String p = prayer ? sa.urtv.home.tilawah.NowPlaying.nextPrayer(app) : null, m = match ? SimpleLines.match(app) : null;
             runOnUiThread(() -> {
                 if (asked != simpleAsked) return;   // an older answer that comes late
                 simpleDrawn = asked;
-                if (cleanShown && couch != null && !isFinishing() && !isDestroyed()) couch.lines(p == null ? null : arabicDigits(p), SimpleLines.weather(wx), m);
+                if (cleanShown && couch != null && !isFinishing() && !isDestroyed()) { couch.lines(p == null ? null : arabicDigits(p), SimpleLines.weather(wx), m); placePrayerCard(); }
             });
         }, "simple-lines").start();
+    }
+
+    /**
+     * «الصلاة القادمة» in «الوضع البسيط» (4.3's «بطاقة الصلاة» of «UrTV النظيف»): the next prayer in the clock's line (updateSimpleLines), or today's five as one strip placed by PrayerCardBox
+     * («مكان البطاقة»), or nothing; never both. Read off the UI thread (it asks the screensaver for the place), on the minute tick; the strip is one view that is filled again, nothing is drawn per frame.
+     */
+    private int prayerAsked, prayerDrawn;   // the strip asked last is on the screen when they are the same (snapSettled)
+    private LinearLayout prayerCard;   // today's five in one strip, built on first use
+    /** 4.3's dark strip, a little darker: here it lies over the scene itself, with no shade of the home's under it */
+    static final int STRIP = 0xB3000000;
+
+    private void updatePrayerLine() {
+        final int asked = ++prayerAsked;
+        if (!cleanShown || !CleanKeep.CARD.equals(CleanMode.prayer(this))) { if (prayerCard != null) prayerCard.setVisibility(View.GONE); prayerDrawn = asked; return; }
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {
+            final String[] five = sa.urtv.home.tilawah.NowPlaying.todayCard(app);
+            runOnUiThread(() -> {
+                if (asked != prayerAsked) return;   // an older answer that comes late
+                prayerDrawn = asked;
+                if (cleanShown && couch != null && !isFinishing() && !isDestroyed()) showPrayerCard(five);
+            });
+        }, "clean-prayer").start();
+    }
+
+    private final TextView[] cardNames = new TextView[5], cardTimes = new TextView[5];
+
+    private void showPrayerCard(String[] five) {
+        if (five == null) { if (prayerCard != null) prayerCard.setVisibility(View.GONE); return; }
+        if (prayerCard == null) {
+            prayerCard = new LinearLayout(this);
+            prayerCard.setOrientation(LinearLayout.HORIZONTAL);
+            prayerCard.setLayoutDirection(Dir.layout());
+            prayerCard.setGravity(Gravity.CENTER);
+            prayerCard.setPadding(dp(8), dp(8), dp(8), dp(8));
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(STRIP);
+            bg.setCornerRadius(dp(16));
+            prayerCard.setBackground(bg);
+            for (int k = 0; k < 5; k++) {
+                LinearLayout cell = new LinearLayout(this);
+                cell.setOrientation(LinearLayout.VERTICAL);
+                cell.setGravity(Gravity.CENTER);
+                cardNames[k] = text(12, "regular", 0xFFC6BBA4);
+                cardTimes[k] = text(15, "sans-serif-medium", 0xFFFFFFFF);
+                cardNames[k].setGravity(Gravity.CENTER);
+                cardTimes[k].setGravity(Gravity.CENTER);
+                cardNames[k].setSingleLine(true);
+                cardTimes[k].setSingleLine(true);
+                cell.addView(cardNames[k]);
+                cell.addView(cardTimes[k]);
+                prayerCard.addView(cell, new LinearLayout.LayoutParams(0, -2, 1f));
+            }
+            prayerCard.setFocusable(false);
+            hero.addView(prayerCard, new FrameLayout.LayoutParams(dp(PrayerCardBox.W), dp(PrayerCardBox.H), Gravity.TOP | (Dir.rtl() ? Gravity.RIGHT : Gravity.LEFT)));
+            hero.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> placePrayerCard());
+        }
+        int next = Integer.parseInt(five[10]);
+        float wide = 0, sp = 15 * getResources().getDisplayMetrics().scaledDensity;
+        for (int k = 0; k < 5; k++) {   // the next one in the gold, the others quiet
+            cardNames[k].setText(five[2 * k]);
+            cardTimes[k].setText(arabicDigits(five[2 * k + 1]));
+            wide = Math.max(wide, cardTimes[k].getPaint().measureText(cardTimes[k].getText().toString()) / cardTimes[k].getTextSize());
+            cardNames[k].setTextColor(k == next ? GOLD : 0xFFC6BBA4);
+            cardTimes[k].setTextColor(k == next ? GOLD : 0xFFFFFFFF);
+        }
+        for (TextView t : cardTimes) t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, Math.min(sp, dp(PrayerCardBox.CELL) / wide));   // «11:52 AM» with the TV's large font: all five a step smaller, never into the next one
+        prayerCard.setVisibility(View.VISIBLE);
+        placePrayerCard();
+    }
+
+    /** a view's box in the hero's coordinates {left, top, right, bottom}, or null when it is not under the hero */
+    private int[] boxInHero(View v) {
+        int l = 0, t = 0;
+        View at = v;
+        while (at != hero) {
+            l += at.getLeft(); t += at.getTop();
+            if (!(at.getParent() instanceof View)) return null;
+            at = (View) at.getParent();
+        }
+        return new int[] {l, t, l + v.getWidth(), t + v.getHeight()};
+    }
+
+    /** the strip's place (PrayerCardBox) between the clock and the apps of «الوضع البسيط»: the digits' own box, the line over the clock, the match's line and the bar before the adhan; only when it moved */
+    private void placePrayerCard() {
+        if (prayerCard == null || prayerCard.getVisibility() != View.VISIBLE || couch == null) return;
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        int h = dm.heightPixels;
+        java.util.List<int[]> others = new java.util.ArrayList<>();
+        int[] day = boxInHero(couch.date);
+        if (day != null && couch.date.getWidth() > 0) others.add(day);
+        if (adhanBar.getVisibility() == View.VISIBLE) others.add(new int[] {0, 0, dm.widthPixels, dp(26)});   // the bar before the adhan, over the top edge
+        int[] r = PrayerCardBox.place(CleanMode.place(this), Dir.rtl(), dm.widthPixels, h, dm.density, CouchPlan.clockBox(dm.widthPixels, h), others.toArray(new int[0][]), CouchPlan.linesFoot(h, couch.matchShown()));
+        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) prayerCard.getLayoutParams();
+        int edge = Dir.rtl() ? dm.widthPixels - r[2] : r[0];   // the margin from the side the card is pinned to
+        if ((Dir.rtl() ? p.rightMargin : p.leftMargin) == edge && p.topMargin == r[1] && p.width == r[2] - r[0]) return;
+        if (Dir.rtl()) p.rightMargin = edge; else p.leftMargin = edge;
+        p.topMargin = r[1];
+        p.width = r[2] - r[0];
+        p.height = r[3] - r[1];
+        prayerCard.setLayoutParams(p);
     }
 
     private static String arabicDigits(String s) { return Digits.of(s); }   // the setting's digits (hindi or latin)

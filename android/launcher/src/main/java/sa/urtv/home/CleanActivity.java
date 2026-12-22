@@ -63,6 +63,7 @@ public class CleanActivity extends MiniPage {
         kp.setMarginStart(px(26));
         kp.bottomMargin = px(12);
         col.addView(keep, kp);
+        prayers(col);
         for (final String o : CleanKeep.OPTIONS) {
             if (CleanKeep.SCENES.equals(o)) col.addView(apps(), row(ROW_H, GAP));   // the approved order: «عدد التطبيقات» before «تبديل المنظر»
             final Row r = new Row(30, ROW_H);
@@ -120,12 +121,13 @@ public class CleanActivity extends MiniPage {
                 ConfigSnapshot cfg = ConfigSnapshot.read(app);
                 if (mini == null) mini = new HomeMini(app, cfg);
                 if (icons == null) icons = HomeMini.icons(app, CleanKeep.APPS[CleanKeep.APPS.length - 1], px(CouchPlan.ICON), GlassSource.light(app));
-                String prayer = keep.contains(CleanKeep.PRAYER) ? sa.urtv.home.tilawah.NowPlaying.nextPrayer(app) : null;
+                String mode = CleanMode.prayer(app), prayer = CleanKeep.LINE.equals(mode) ? sa.urtv.home.tilawah.NowPlaying.nextPrayer(app) : null;
+                String[] five = CleanKeep.CARD.equals(mode) ? sa.urtv.home.tilawah.NowPlaying.todayCard(app) : null;
                 String weather = keep.contains(CleanKeep.WEATHER) ? SimpleLines.weather(Greeting.now(app, cfg.simple(true, true))) : null;
                 String match = keep.contains(CleanKeep.MATCH) ? SimpleLines.match(app) : null;
                 final String wait = match == null && keep.contains(CleanKeep.MATCH) ? S.t("سطر المباراة يظهر لما تقرب مباراة لفريق تتابعه")
                         : weather == null && keep.contains(CleanKeep.WEATHER) ? S.t("سطر الطقس يظهر أول ما يوصل") : null;
-                final Bitmap b = g != asked ? null : mini.simple(SimpleLines.after(prayer == null ? null : Digits.of(prayer), weather), match, icons.subList(0, Math.min(n, icons.size())));
+                final Bitmap b = g != asked ? null : mini.simple(SimpleLines.after(prayer == null ? null : Digits.of(prayer), weather), match, icons.subList(0, Math.min(n, icons.size())), five, CleanMode.place(app));
                 runOnUiThread(() -> {
                     if (g != asked || b == null || isDestroyed()) return;
                     missing = wait;
@@ -135,6 +137,53 @@ public class CleanActivity extends MiniPage {
             } catch (RuntimeException | OutOfMemoryError e) { android.util.Log.w("UrTVHome", "simple preview", e); }   // no picture on this TV: the switches work without it
         });
     }
+
+    /** «الصلاة القادمة» (none, one line, today's five) and, with the five, «مكان البطاقة» (4.3's choices): OK goes to the next one, ◀ ▶ to the one beside it */
+    private void prayers(LinearLayout col) {
+        final Row what = new Row(30, ROW_H), where = new Row(30, ROW_H);
+        final Runnable seen = () -> where.setVisibility(CleanKeep.CARD.equals(CleanMode.prayer(this)) ? View.VISIBLE : View.GONE);
+        choice(what, S.t("الصلاة القادمة"), CleanKeep.PRAYER_MODES, () -> CleanMode.prayer(this), v -> { CleanMode.setPrayer(this, v); seen.run(); }, CleanActivity::modeName);
+        choice(where, S.t("مكان البطاقة"), CleanKeep.PRAYER_PLACES, () -> CleanMode.place(this), v -> CleanMode.setPlace(this, v), CleanActivity::placeName);
+        seen.run();
+        col.addView(what, row(ROW_H, GAP));
+        col.addView(where, row(ROW_H, GAP));
+    }
+
+    private interface Now { String get(); }
+    private interface To { void set(String v); }
+    private interface Name { String of(String v); }
+
+    private void choice(final Row r, final String title, final String[] all, final Now now, final To to, final Name name) {
+        r.label.setText(title);
+        r.label.setSingleLine(true);
+        final TextView v = text("", 28, medium, look.text);
+        v.setSingleLine(true);
+        v.setMaxWidth(px(ROWS_W - 52 - 24) - Math.round(r.label.getPaint().measureText(title)));
+        v.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        r.end(v);
+        r.paint = () -> {
+            String s = name.of(now.get());
+            v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px(28) * big);
+            float w = v.getPaint().measureText(s);
+            if (w > v.getMaxWidth()) v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px(28) * big * Math.max(0.6f, v.getMaxWidth() / w * 0.98f));   // whole words, a step smaller, before a cut
+            v.setText(s);
+            v.setTextColor(r.isFocused() ? look.onFocus : look.text);
+            r.setContentDescription(title + ": " + s);
+        };
+        r.setOnClickListener(x -> { to.set(CleanKeep.step(all, now.get(), 1, true)); r.paint.run(); draw(); });
+        r.setOnKeyListener((x, code, e) -> {
+            if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) return false;
+            if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
+            String was = now.get(), next = CleanKeep.step(all, was, code == Dir.forwardKey() ? 1 : -1, false);
+            if (!next.equals(was)) { to.set(next); r.paint.run(); draw(); }
+            return true;
+        });
+        r.paint.run();
+    }
+
+    private static String modeName(String m) { return CleanKeep.CARD.equals(m) ? S.t("صلوات اليوم") : CleanKeep.NONE.equals(m) ? S.t("بدون") : S.t("سطر"); }
+
+    private static String placeName(String p) { return PrayerCardBox.BELOW.equals(p) ? S.t("تحت الساعة") : PrayerCardBox.OPPOSITE.equals(p) ? S.t("الجهة المقابلة للساعة") : S.t("وسط الشاشة"); }
 
     /** «عدد التطبيقات»: three numbers in one row; OK goes to the next, ◀ ▶ to the one beside it */
     private Row apps() {
@@ -185,7 +234,6 @@ public class CleanActivity extends MiniPage {
 
     private String name(String o) {
         switch (o) {
-            case CleanKeep.PRAYER: return S.t("الصلاة القادمة");
             case CleanKeep.WEATHER: return S.t("الطقس");
             case CleanKeep.MATCH: return S.t("مباراة فريقك");
             default: return S.t("تبديل المنظر");

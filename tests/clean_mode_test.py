@@ -25,9 +25,9 @@ saver, hub, tvos, parts, start, prefsj, mask = app("SettingsActivity.java"), app
 
 # ---- one switch, and nothing of the person's behind it
 check("only its page and the computer's command write the switch; the home and the settings only read it",
-      sorted(f.name for f in HOME.glob("**/*.java") if re.search(r"CleanMode\.set(On|Keep|Apps)\(", f.read_text(encoding="utf-8"))) == ["CleanActivity.java", "DockReceiver.java"] and "CleanMode" not in saver + start)
+      sorted(f.name for f in HOME.glob("**/*.java") if re.search(r"CleanMode\.set(On|Keep|Apps|Prayer|Place)\(", f.read_text(encoding="utf-8"))) == ["CleanActivity.java", "DockReceiver.java"] and "CleanMode" not in saver + start)
 check("it writes its own file only (clean_mode), never a setting of the person's: there is nothing to put back", 'PREFS = "clean_mode"' in mode and mode.count("getSharedPreferences(") == 1
-      and "getSharedPreferences(" not in act and "sendBroadcast" not in act and mode.count(".edit()") == 3)
+      and "getSharedPreferences(" not in act and "sendBroadcast" not in act and mode.count(".edit()") == 5)
 check("one mode: «نظيف» and «بسيط» of the first screen are this one (no look, no part turned off), the page opens; no other «النظيف» or «بسيط» start is left",
       '{"clean", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null}' in parts and '{"simple", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null}' in parts
       and "if (SIMPLE.equals(key) || simpleOn(key)) simplePage();" in start and '"sa.urtv.home.CleanActivity"' in start)
@@ -58,7 +58,7 @@ check("from a fresh TV (the first screen is open, the focus on «كامل») at 
 cmd = dock.split('case "sa.urtv.home.SIMPLE": {')[1].split("\n            }\n")[0]
 sh = (ROOT / "optimize/saver.sh").read_text(encoding="utf-8")
 check("the computer: every word is checked before anything is written; behind DUMP; «saver.sh simple on|off|status, extras, apps», and «start clean» is the same",
-      max(cmd.index('"error: ' + w) for w in ("add", "extras", "apps")) < min(cmd.index("CleanMode.set" + w) for w in ("Keep", "Apps", "On")) and '<action android:name="sa.urtv.home.SIMPLE" />' in man
+      max(cmd.index('"error: ' + w) for w in ("add", "extras", "apps", "prayer", "place")) < min(cmd.index("CleanMode.set" + w) for w in ("Keep", "Apps", "Prayer", "Place", "On")) and '<action android:name="sa.urtv.home.SIMPLE" />' in man
       and "clean|simple)" in sh and 'on:2|off:2|status:2) simple "--es mode $2" ;;' in sh)
 
 # ---- the home under it
@@ -135,7 +135,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (Path(tmp) / "ConfigSnapshot.java").write_text("package sa.urtv.home;\n" + top + "\n" + body(cfg, "    String values() {") + "}\n", encoding="utf-8")
     (Path(tmp) / "Look.java").write_text("package sa.urtv.home; final class Look { static String mode(String v) { return v; } } final class GlassStyle { static String look(String v) { return v; } }", encoding="utf-8")   # both only clean a word
     (Path(tmp) / "SimpleRound.java").write_text(RUN, encoding="utf-8")
-    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "CleanKeep.java"), str(HOME / "CouchPlan.java"), str(HOME / "NightPics.java"), str(ROOT / "tests/CleanKeepRun.java"), tmp + "/ConfigSnapshot.java", tmp + "/Look.java", tmp + "/SimpleRound.java"], capture_output=True, text=True)
+    r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(HOME / "CleanKeep.java"), str(HOME / "PrayerCardBox.java"), str(HOME / "CouchPlan.java"), str(HOME / "NightPics.java"), str(ROOT / "tests/CleanKeepRun.java"), tmp + "/ConfigSnapshot.java", tmp + "/Look.java", tmp + "/SimpleRound.java"], capture_output=True, text=True)
     check("the home's own lines compile here", r.returncode == 0, r.stderr[-900:])
     if r.returncode: sys.exit(1)
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.CleanKeepRun"], check=True, capture_output=True, text=True).stdout.split("\n")
@@ -144,6 +144,9 @@ last = trip.split("\n")[-1].split(" ", 2) if trip else ["0", "1", ""]
 check(f"on and off for every ready look ({len(PRESETS)}), photos and scenes, every weather and scenes choice: the person's own values are never written over, the copy has every one of them",
       len(PRESETS) >= 7 and last[0] == str(len(PRESETS) * 8) and last[1] == "0", trip[-900:])
 check("and what the mode's home reads otherwise is only: the layout, the cards' place, the clock, the apps' way, the greeting, the scenes' turns, and its own three", last[2] == "[appsStyle, cardsPlace, greetingOn, homeClock, homeLayout, sceneByTime, sceneByWeather, simple, still, weatherLine]", last[2])
-check("the rules: never set = the next prayer and the scenes; set to nothing = nothing; unknown names go, the page's order, no repeats; 4.3's own answer about the prayer holds; 3, 5 or 7 apps; the computer's unknown word is refused",
-      out[:9] == ["prayer,scenes", "", "prayer,match", "weather,scenes", "scenes", "prayer,scenes", "prayer,scenes", "3 5 7 5 5", "prayer,match null "], out)
+check("the rules: never set = the next prayer's line and the scenes; set to nothing = nothing; unknown names go, the page's order, no repeats; 3, 5 or 7 apps; the computer's unknown word is refused",
+      out[:4] == ["scenes", "", "weather,match", "weather,scenes"] and out[4 + 8:14] == ["3 5 7 5 5", "weather,match null "], out)
+check("a TV that chose «بطاقة الصلاة» and its place in 4.3 keeps both: the same file, the same names, the same values; OK goes round, the arrows stop at the ends",
+      out[4:12] == ["none", "line", "card", "line", "below", "opposite", "center", "line card none card | card none"] and 'PRAYER = "prayer", PLACE = "place"' in mode and 'NONE = "none", LINE = "line", CARD = "card"' in src("CleanKeep.java")
+      and "choice(what, " in act and "choice(where, " in act and "CleanMode.place(this), Dir.rtl()" in main, out)
 sys.exit(1 if failed else 0)

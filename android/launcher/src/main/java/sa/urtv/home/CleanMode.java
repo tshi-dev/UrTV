@@ -15,20 +15,22 @@ final class CleanMode {
     private CleanMode() { }
 
     static final String PREFS = "clean_mode", ON = "on", KEEP = "extras", APPS = "apps";
+    static final String PRAYER = "prayer", PLACE = "place";   // «الصلاة القادمة» and «مكان البطاقة», where 4.3 kept them
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
     static boolean on(Context c) { return prefs(c).getBoolean(ON, false); }
 
-    static Set<String> keep(Context c) {
-        String v = prefs(c).getString(KEEP, null);
-        return CleanKeep.parse(v != null ? v : CleanKeep.from43(prefs(c).getString("prayer", null)));
-    }
+    static Set<String> keep(Context c) { return CleanKeep.parse(prefs(c).getString(KEEP, null)); }
+
+    static String prayer(Context c) { return CleanKeep.prayer(prefs(c).getString(PRAYER, null)); }
+
+    static String place(Context c) { return CleanKeep.place(prefs(c).getString(PLACE, null)); }
 
     static int apps(Context c) { return CleanKeep.apps(prefs(c).getInt(APPS, CleanKeep.DEFAULT_APPS)); }
 
     /** the day over the clock without its Hijri date while the next prayer stands beside it (the approved picture: one short line) */
-    static boolean shortDay(Context c) { return keep(c).contains(CleanKeep.PRAYER); }
+    static boolean shortDay(Context c) { return CleanKeep.LINE.equals(prayer(c)); }
 
     /** the home hears every change of it at once, whoever made it (the page or the computer); it keeps {@code l} itself (the listeners are held weakly) */
     static void listen(Context c, SharedPreferences.OnSharedPreferenceChangeListener l, boolean yes) {
@@ -38,6 +40,10 @@ final class CleanMode {
     static void setOn(Context c, boolean on) { prefs(c).edit().putBoolean(ON, on).apply(); }
 
     static void setKeep(Context c, Set<String> keep) { prefs(c).edit().putString(KEEP, CleanKeep.join(keep)).apply(); }
+
+    static void setPrayer(Context c, String v) { prefs(c).edit().putString(PRAYER, CleanKeep.prayer(v)).apply(); }
+
+    static void setPlace(Context c, String v) { prefs(c).edit().putString(PLACE, CleanKeep.place(v)).apply(); }
 
     static void setApps(Context c, int n) { prefs(c).edit().putInt(APPS, CleanKeep.apps(n)).apply(); }
 }

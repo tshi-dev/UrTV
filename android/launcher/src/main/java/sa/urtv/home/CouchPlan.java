@@ -23,6 +23,8 @@ final class CouchPlan {
 
     /** «الوضع البسيط»: the team's match, one line in its own small glass where the cards would be */
     static final int LINE = 30, LINE_H = 64;
+    /** where the free band between the clock and the apps ends on a screen of {@code h}: the focused icon's top, or the match's line */
+    static int linesFoot(int h, boolean match) { return px(1080 - (match ? CARD_BOTTOM + 12 + LINE_H : TRAY_BOTTOM + TRAY_H - TRAY_Y + LIFT + Math.round(ICON * (FOCUS - 1) / 2)), h); }
 
     // ---- «ترتيب الشاشة» (the owner's «yes» on v-layouts, 22 Dec): where the look's cards are. A row (as it always was), one big card with the others as small
     // facts at its end, a column at the start side with the clock moved over, or none. Every number is the approved pictures' own

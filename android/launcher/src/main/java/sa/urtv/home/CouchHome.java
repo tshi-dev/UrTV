@@ -161,6 +161,8 @@ final class CouchHome {
         match.setVisibility(View.VISIBLE);
     }
 
+    boolean matchShown() { return match != null && match.getVisibility() == View.VISIBLE; }
+
     private void say() { date.setText(day + after); words(); }
 
     /** the minute: the clock's digits, the date over them, the greeting */
