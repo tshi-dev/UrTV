@@ -1260,49 +1260,74 @@
 دور %s: باقي %s	%s's turn: %s left
 أنهِ الدور	End the turn
 أنت الحارس	You are the guard
-أنت الذئب الوحيد	You are the only wolf
-أنت العرّاف	You are the seer
-أنت ذئب	You are a wolf
-أنت قروي	You are a villager
-أُنهيت	Ended
 ابدأ الليل	Start the night
-اكشفوا الذئاب بالسوالف والتصويت	Find the wolves by talking and voting
-الحارس أنقذ أحدًا، ما أحد طلع	The guard saved someone, nobody left
-الذئاب والحارس والعرّاف يختارون في جوالاتهم	Wolves, guard and seer choose on their phones
-العب مرة ثانية	Play again
 القرية نايمة	The village sleeps
-القرية نائمة، نم أنت أيضًا	The village sleeps, sleep too
 الليل	Night
-تعادل، ما أحد طلع	A tie, nobody left
-تكلموا: مين الذئب؟	Talk: who is the wolf?
 حارس	guard
-خرجت من القرية، تابع التلفزيون	You left the village, watch the TV
-ذئب	wolf
 شوفوا أدواركم في جوالاتكم	See your roles on your phones
 طلع الصباح	Morning has come
-طلع الصباح، تكلموا	Morning, talk
-عرّاف	seer
-عن من تسأل الليلة؟	Who do you ask about tonight?
-فاز الذئاب	The wolves win
-فازت القرية	The village wins
-قروي	villager
-كل ليلة تحمي واحدًا	Each night you protect one
-كل ليلة تسأل عن واحد: ذئب أو لا	Each night you ask about one: wolf or not
-لا تقولها بصوت عالٍ	Do not say it aloud
-ليل القرية	Village Night
-ما أحد طلع الليلة	Nobody left tonight
-من تبعدون الليلة؟	Who do you send away tonight?
-مين تحمي الليلة؟	Who do you protect tonight?
-مين يطلع من القرية؟	Who leaves the village?
-نتيجة التصويت	Vote result
-ذئاب بين القرويين، من يكشفهم؟	Wolves among villagers, who finds them?
-%s ذئب	%s is a wolf
-%s لاعبين، منهم %s ذئاب	%s players, %s of them wolves
-%s مو ذئب	%s is not a wolf
-الليلة %s	Night %s
-باقي في القرية: %s	Left in the village: %s
+الذيب بيننا	Wolf Among Us
+واحد منكم ذيب، من يكشفه؟	One of you is a wolf, who can tell?
+ذيب	wolf
+قصّاص الأثر	tracker
+من أهل القرية	villager
+أنت الذيب	You are the wolf
+أنت ذيب	You are a wolf
+أنت قصّاص الأثر	You are the tracker
+أنت من أهل القرية	You are a villager
+كل ليلة تحمي واحد من الذيب	Each night you protect one player
+كل ليلة تسأل عن واحد: ذيب ولا لا؟	Each night you ask: a wolf or not?
+اعرف مين الذيب بالسوالف	Find the wolf by talking
+كل ليلة تاخذ واحد من القرية	Each night you take one player
+الليلة بس تجربة، ما تاخذ أحد	A trial night: nobody is taken
+حميت نفسك أمس، احمِ غيرك	You protected yourself last night, pick another
+حميت %s أمس، اختر واحد ثاني	You protected %s last night, pick another
+اختر اللي تشك فيه، تخمين بس	Pick who you suspect, just a guess
+نفس اختيارك أمس، غيّره	The same as last night, change it
+ما تاخذ نفسك، غيّر اختيارك	You cannot take yourself, change it
+ما تسأل عن نفسك، غيّر اختيارك	You cannot ask about yourself, change it
+ذيب معك، غيّر اختيارك	A wolf like you, change it
+ارفع إصبعك ويختفي	Lift your finger to hide it
+تابع التلفزيون	Watch the TV
+أنا	Me
+اختر واحد الليلة	Pick one tonight
+اضغط مطوّلًا لو نسيت دورك	Press and hold if you forgot your role
+اخترت نفسك	You picked yourself
+اخترت %s	You picked %s
+ما ينفع الليلة	Not tonight
+تقدر تغيّره قبل الصباح	You can change it before morning
+اضغط مطوّلًا وشوف اختيارك	Press and hold to see your pick
+أغيّر اختياري	Change my pick
+لحظة	One moment
+اضغط مطوّلًا وشوف دورك	Press and hold to see your role
+شفته	Got it
+تمام، ننتظر الباقين	Good, waiting for the others
+خرجت من القرية	You left the village
+أخذك الذيب	The wolf took you
+مين الذيب؟	Who is the wolf?
+ما سألت عن أحد	You asked about nobody
+%s ذيب	%s is a wolf
+%s مو ذيب	%s is not a wolf
+هذا جواب قصّاص الأثر	This is the tracker's answer
+اسمع الكل قبل ما تصوّت	Hear everyone before you vote
+اضغط مطوّلًا وشوف خبر الصباح	Press and hold for the morning's news
+تكلموا الحين	Talk now
+كسبت القرية	The village wins
+كسب الذيب	The wolf wins
+كسبوا الذيابة	The wolves win
+القرية كلها باقية	The whole village stays
+تكلموا: مين الذيب؟ %s	Talk: who is the wolf? %s
+بينكم ذيب واحد	One of you is a wolf
+بينكم ذيبين	Two of you are wolves
+بينكم ثلاث ذيابة	Three of you are wolves
+كلكم اختاروا من جوالاتكم، حتى اللي ما عنده دور	Everyone picks on the phone, role or not
+اختاروا %s من %s	%s of %s have picked
+الذيب أخذ %s الليلة	The wolf took %s last night
+أول ليلة هادية، ما راح أحد	A quiet first night, nobody is gone
+ما أخذ الذيب أحد الليلة	The wolf took nobody last night
+وهذي أدواركم	And these were your roles
 خارج القرية: %s	Out of the village: %s
-الدور: %s	Was %s
+الدور: %s	Role: %s
 معك: %s	With you: %s
 أعلى مزايدة، يكتب أسماءه في جواله	The top bid types the names on their phone
 أغلق المزايدة	Close the bids
@@ -1535,12 +1560,12 @@
 قائد الفريق الذي عليه الدور يقول تلميحًا بكلمة واحدة بصوت عالٍ، ويختار في جواله كم كلمة يربط (1 إلى 9).	The captain says a one-word clue aloud and picks how many words it links (1 to 9).
 باقي أفراد الفريق يلمسون الكلمات في جوالاتهم؛ «أنهينا» ينهي الدور.	The team's other phones touch words; «We are done» ends the turn.
 كلمة فريقكم: تكملون. كلمة محايدة: ينتهي الدور. كلمة الفريق الآخر: تُحسب له وينتهي الدور. كلمة النهاية: تخسرون فورًا.	Your word: go on. Neutral: the turn ends. The other team's word counts for them and ends the turn. The ending word: you lose.
-القرويون يكشفون الذئاب، والذئاب تتخلص من القرويين.	Villagers find the wolves; wolves remove the villagers.
-تفوز القرية حين يخرج آخر ذئب، ويفوز الذئاب حين يصبحون بعدد الباقين.	The village wins when the last wolf is out; the wolves win when they are as many as the rest.
-من 6 إلى 10 جوالات. كل جوال يأخذ دورًا سريًا: قروي أو ذئب أو حارس أو عرّاف.	6 to 10 phones; each gets a secret role: villager, wolf, guard or seer.
-في الليل: الذئاب يختارون من يخرج من القرية، والحارس يحمي واحدًا (ليس نفسه الليلتين متتاليتين)، والعرّاف يسأل عن واحد فيسمع «ذئب» أو «ليس ذئبًا».	At night the wolves choose who leaves, the guard protects one, the seer asks about one.
-في الصباح تُعلن النتيجة ويظهر دور من خرج، ثم تتكلمون 90 ثانية.	In the morning the result and the role of whoever left show, then 90 seconds of talk.
-ثم تصوّتون من جوالاتكم؛ التعادل لا يُخرج أحدًا.	Then vote on your phones; a tie sends nobody away.
+القرية تكشف الذيب، والذيب ياخذ أهل القرية واحد واحد.	The village finds the wolf; the wolf takes the villagers one by one.
+تكسب القرية إذا طلع آخر ذيب، ويكسب الذيب إذا صار الذيابة بعدد الباقين.	The village wins when the last wolf is out; the wolves win when they are as many as the rest.
+من 3 إلى 10 جوالات. كل جوال ياخذ دور بالسر: ذيب أو حارس أو قصّاص الأثر أو من أهل القرية.	3 to 10 phones; each gets a secret role: wolf, guard, tracker or villager.
+بالليل الكل يختار واحد من جواله: الذيب ياخذه، والحارس يحميه، وقصّاص الأثر يسأل هو ذيب ولا لا، والباقي يخمّن.	At night everyone picks someone: the wolf takes them, the guard protects them, the tracker asks if they are a wolf, the rest guess.
+الصباح تعرفون مين راح وتتكلمون 90 ثانية. إذا كنتم 3 أو 4 فأول ليلة ما ياخذ الذيب أحد.	In the morning you learn who is gone and talk for 90 seconds. With 3 or 4 players the wolf takes nobody the first night.
+ثم تصوّتون من جوالاتكم، والتعادل ما يطلّع أحد.	Then vote on your phones; a tie sends nobody away.
 ارسم الكلمة بإصبعك، والباقون يخمّنونها.	Draw the word with a finger; the others guess it.
 أول تخمين صحيح 3، الثاني 2، الباقي 1؛ والرسّام يأخذ 1 عن كل تخمين صحيح.	First right guess 3, second 2, the rest 1; the drawer gets 1 for each right guess.
 كل لاعب يرسم مرة أو مرتين، وتنتهي الجولة أبكر إذا خمّن الجميع.	Each player draws once or twice; a round ends sooner when everyone is right.

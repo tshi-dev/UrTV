@@ -27,7 +27,7 @@ final class MoveExportRule {
     static final int FORMAT = 1, MAX_FILES = 5000;
 
     /** the settings files that are carried */
-    static final String[] PREFS = {"settings", "hub_seen", "games", "quiz", "gamepacks", "city_keep", "idle_keep"};
+    static final String[] PREFS = {"settings", "hub_seen", "games", "quiz", "gamepacks", "city_keep", "idle_keep", "counts"};   // counts: «إحصائية الاستخدام» off stays off
 
     /** what is not carried, and why: "secret", or "redownload" (made or downloaded again) */
     static final String[][] LEFT = {

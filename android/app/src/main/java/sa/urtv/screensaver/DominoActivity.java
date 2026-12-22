@@ -50,6 +50,7 @@ public class DominoActivity extends GameActivity {
     private final Runnable settle = new Runnable() { @Override public void run() { settle(); } };
 
     @Override protected String id() { return "domino"; }
+    @Override protected String[] effects() { return new String[] {GameSounds.TILE, GameSounds.SHUFFLE, GameSounds.DRAW}; }
     @Override protected boolean inPlay() { return screen == Screen.PLAY || screen == Screen.ROUND; }
 
     @Override protected void onCreate(Bundle b) {
@@ -171,7 +172,7 @@ public class DominoActivity extends GameActivity {
             if (phones.room.reply(resultHost, resultCard) == 1) { resultKey = ""; if (screen == Screen.END) start(); else nextRound(); }
         }
     }
-    private void nextRound() { tb.ok(); freshHands(); screen = Screen.PLAY; redraw(); }
+    private void nextRound() { tb.ok(); effect(GameSounds.SHUFFLE); freshHands(); screen = Screen.PLAY; redraw(); }
     private void begin(int people, String[] phoneNames) {
         int bots = phoneNames != null ? 0 : chips.picked("bots");   // F146: with phones the «الكمبيوتر» chip is hidden, so no hidden computers join
         if (people + bots > 4 || people + bots < 2) bots = Math.max(0, 2 - people);   // the table is two to four
@@ -187,7 +188,7 @@ public class DominoActivity extends GameActivity {
         tb = new DominoTable(levels, DominoGame.TARGETS[chips.picked("target")], new Random(), new Random());
         score = new GameScore(n);
         who = new int[n]; for (int i = 0; i < n; i++) who[i] = phoneNames != null ? phones.room.look(i) : i < people ? GamePeople.seat(i) : GamePeople.bot(i - people);
-        freshHands(); goneShown = false;
+        freshHands(); goneShown = false; effect(GameSounds.SHUFFLE);
         screen = Screen.PLAY;
         redraw();
     }
@@ -410,12 +411,13 @@ public class DominoActivity extends GameActivity {
         List<DominoGame.Event> ev = g.events();
         DominoGame.Event last = ev.size() > events ? ev.get(ev.size() - 1) : null;
         if (last != null && last.kind == DominoGame.PLAY) {
-            play(QuizSound.TICK);
+            effect(GameSounds.TILE);
             if (animate && chain.snake != null && chain.snake.slots.length > 0) {
                 if (from == null) { float[] p = seatMiddle(last.player); fx = p[0]; fy = p[1]; }
                 slide(last.end == DominoGame.LEFT ? 0 : chain.snake.slots.length - 1, fx, fy);
             }
         } else if (last != null && last.kind == DominoGame.PASS) play(QuizSound.LOW);
+        else if (last != null && last.kind == DominoGame.DRAW) effect(GameSounds.DRAW);
         if (c != DominoTable.NOTHING) bar();   // the counts and whose turn it is
         if ((c & DominoTable.HAND) != 0) hand();
         row(); keys();

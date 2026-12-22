@@ -25,7 +25,7 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | `liar` | واحد يكذب | نعم | نعم | نعم | the remote goes to each of the three tellers (`handOver`); the vote is by hands | «اكذب» or «احكِ قصة حقيقية» on the teller's own phone; the vote is from the phones | — |
 | `emoji` | اقرأ الإيموجي | نعم | نعم | لا | «نادوا الجواب» (`CallAloudActivity`) | four options on each phone | — |
 | `link` | اربط الكلمات | لا | نعم | نعم | — | the colour key is on the two captains' phones only | No remote: the key would sit on the one screen in front of the guessers for the whole game. |
-| `night` | ليل القرية | لا | نعم | نعم | — | the roles, and the seer's answer, on each phone; the night choices are made on the phones | No remote: every night step would need the room's eyes closed and the remote passed in silence. Not made safe for 4.4. |
+| `night` | الذيب بيننا | لا | نعم | نعم | — | the roles, the night's choice and the morning's news, all under the finger on each phone | No remote: the whole game is a secret on every phone, and every night step would need the room's eyes closed. Least number: 3 (the first night takes nobody with 3 or 4). |
 | `draw` | ارسم وخمّن | لا | نعم | نعم | — | the word is on the drawer's phone only; you draw with a finger | No remote: you cannot draw with a remote. |
 | `quran-verse` | كمّل الآية | نعم | نعم | لا | «نادوا الجواب» | four options on each phone | — |
 | `maths` | سباق الحساب | نعم | نعم | لا | «نادوا الجواب» (no options, the answer is called) | each phone has a number pad | — |

@@ -18,7 +18,7 @@ adb install -r -g "$HOME_APK" || adb install -r "$HOME_APK"
 # the party games are held back by the release file (the live one opens them only for the owner's pass); this emulator is given its own kept copy that opens them for everyone, so
 # the screens can be taken: the debug build's private files through run-as (nothing of the app is changed; a fresh file is not fetched again for three hours)
 cat > "$OUT/gr.json" <<'JSON'
-{"v":1,"games":{"forehead":{"a":"now","b":"now","native":true},"author":{"a":"now","b":"now","native":true},"closest":{"a":"now","b":"now","native":true},"liar":{"a":"now","b":"now","native":true},"emoji":{"a":"now","b":"now","native":true},"link":{"a":"now","b":"now","native":true},"night":{"a":"now","b":"now","native":true},"draw":{"a":"now","b":"now","native":true},"quran-verse":{"a":"now","b":"now","native":true},"maths":{"a":"now","b":"now","native":true},"logic":{"a":"now","b":"now","native":true}},"codes":[]}
+{"v":1,"games":{"forehead":{"a":"now","b":"now","native":true},"author":{"a":"now","b":"now","native":true},"closest":{"a":"now","b":"now","native":true},"liar":{"a":"now","b":"now","native":true},"emoji":{"a":"now","b":"now","native":true},"link":{"a":"now","b":"now","native":true},"draw":{"a":"now","b":"now","native":true},"quran-verse":{"a":"now","b":"now","native":true},"maths":{"a":"now","b":"now","native":true},"logic":{"a":"now","b":"now","native":true}},"codes":[]}
 JSON
 adb push "$OUT/gr.json" /data/local/tmp/gr.json > /dev/null
 adb shell run-as sa.urtv.screensaver mkdir -p files/content

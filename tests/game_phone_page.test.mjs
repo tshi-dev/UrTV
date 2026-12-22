@@ -183,6 +183,33 @@ try {
   check('faces: everyone but yourself, and nothing is sent before «صوّت»', (await a.pg.$$('.fc')).length === 1 && await a.pg.$eval('#vote', x => x.disabled));
   await a.pg.click('.fc[data-v="1"]'); check('faces: a tap marks a face only', (await ask('reply 0')) === 'REPLY -1' && !(await a.pg.$eval('#vote', x => x.disabled)));
   await a.pg.click('#vote'); await a.pg.waitForTimeout(400); check('faces: «صوّت» sends it', (await ask('reply 0')) === 'REPLY 1');
+  // ---- «الذيب بيننا»: two roles, one look. Everything on the page is compared (place, size, colour, letters' size), only the words may differ, and those only under the finger
+  const glance = p => p.evaluate(() => [...document.querySelectorAll('body, .app *')].filter(e => !e.closest('svg') || e.tagName === 'svg').map(e => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return [e.tagName, e.className.baseVal === undefined ? e.className : '', Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), s.color, s.backgroundColor, s.backgroundImage, s.fontSize, s.opacity, !!e.disabled].join('|'); }));
+  const same = async what => { const x = await glance(a.pg), y = await glance(b.pg), i = x.findIndex((v, k) => v !== y[k]); check('two roles: ' + what, x.length === y.length && i < 0, i + ': ' + x[i] + ' / ' + y[i]); };
+  const down = async p => { const r = await (await p.$('#pad')).boundingBox(); await p.mouse.move(r.x + 60, r.y + 40); await p.mouse.down(); };
+  const both = async f => { await f(a.pg); await f(b.pg); };
+  const role = (t, n, more) => 'hold %~' + t + '~~~' + X({ s: 'لا تبيّن!', n, h: 'اضغط مطوّلًا وشوف دورك', b: 'شفته', d: 'تمام، ننتظر الباقين', l: 'ارفع إصبعك ويختفي', o: 0, gr: 'night', ...more });
+  const to = (s, l) => send(l.replace(' %', ' ' + s + ' '));
+  const roles = { wolf: ['أنت الذيب', 'كل ليلة تاخذ واحد من القرية'], pack: ['أنت ذيب', 'معك: عبدالرحمن، عبدالعزيز'], guard: ['أنت الحارس', 'كل ليلة تحمي واحد من الذيب'], tracker: ['أنت قصّاص الأثر', 'كل ليلة تسأل عن واحد: ذيب ولا لا؟'], villager: ['أنت من أهل القرية', 'اعرف مين الذيب بالسوالف'] };
+  await a.pg.waitForTimeout(1100);
+  for (const [x, y] of [['wolf', 'villager'], ['guard', 'tracker'], ['pack', 'villager']]) {
+    to(0, role(...roles[x])); to(1, role(...roles[y])); await both(p => p.waitForSelector('[data-s="card-role"] #seen[disabled]', { timeout: 5000 })); await a.pg.waitForTimeout(600);
+    await same(`${x} and ${y}, the closed card`); check(`two roles: ${x}: nothing of the role is in the page while no finger holds it`, !(await a.pg.content()).includes(roles[x][0]));
+    await both(down); check(`two roles: ${x}: under the finger the role and its line, each whole on one line`, (await a.pg.textContent('#pad .w')) === roles[x][0] && await a.pg.evaluate(() => [...document.querySelectorAll('#pad .w, #pad .n')].every(e => e.scrollWidth <= e.clientWidth)));
+    await same(`${x} and ${y}, under the finger`); await both(p => p.mouse.up()); await same(`${x} and ${y}, the finger lifted`);
+  }
+  s1 = await small(a.pg); check('role: the sizes hold here too', good(s1), JSON.stringify(s1));
+  const pick = (acts, my) => 'picks %~اختر واحد الليلة~' + (acts[1] === 0 ? 'أنا,Omar' : 'Sara,أنا') + '~' + acts.join(',') + '~' + X({ who: ['reem', 'fahd'], ks: [1, 2], b: 'تم', h: 'اضغط مطوّلًا لو نسيت دورك', my: { t: my[0], n: my[1] }, gr: 'night' });
+  to(0, pick([1, 0], roles.wolf)); to(1, pick([0, 1], roles.villager)); await both(p => p.waitForSelector('[data-s="card-pick"] .fc', { timeout: 5000 })); await a.pg.waitForTimeout(600);
+  check('night: everyone else with their face and yourself last as «أنا»; «تم» waits for a choice', (await a.pg.$$eval('.fc', xs => xs.map(x => x.textContent).join())) === 'Omar,أنا' && await a.pg.$eval('#vote', x => x.disabled));
+  await same('the night\'s card of a wolf and of a villager'); await both(down); check('night: the role is there again under the finger', (await a.pg.textContent('#pad .w')) === roles.wolf[0]); await same('the night\'s card with the finger on the role'); await both(p => p.mouse.up());
+  await both(p => p.click('.fc >> nth=0')); await same('a face chosen'); check('night: nothing is sent before «تم»', (await ask('reply 0')) === 'REPLY -1');
+  s1 = await small(a.pg); check('night: the sizes hold here too', good(s1), JSON.stringify(s1));
+  await both(p => p.click('#vote')); await a.pg.waitForTimeout(400); check('night: the answer is the seat', (await ask('reply 0')) === 'REPLY 1' && (await ask('reply 1')) === 'REPLY 0'); await same('the choice sent');
+  const answer = { h: 'اضغط مطوّلًا وشوف اختيارك', b: 'أغيّر اختياري', d: 'لحظة', o: 1 };
+  to(0, role('ما ينفع الليلة', 'ذيب معك، غيّر اختيارك', answer)); to(1, role('اخترت Sara', 'تقدر تغيّره قبل الصباح', answer)); await both(p => p.waitForSelector('[data-s="card-role"] #seen:not([disabled])', { timeout: 5000 })); await a.pg.waitForTimeout(600);
+  await same('a refused choice and a good one, closed'); await both(down); await same('a refused choice and a good one, under the finger'); await both(p => p.mouse.up());
+  await a.pg.waitForTimeout(700); await both(p => p.click('#seen')); await a.pg.waitForTimeout(400); check('night: «أغيّر اختياري» needs no look first and reaches the TV', (await ask('reply 0')) === 'REPLY 0');
   // ---- «الشكل البسيط» switched on the TV while the phones are in
   send('say 0 دورك~x~كمّل~1~' + X({ w: 'fahd', f: 'n', k: 2, gr: 'felt' })); await a.pg.waitForSelector('[data-a="1"]', { timeout: 5000 });
   const full = (await a.pg.$$('.big1 svg')).length; send('simple 1'); await a.pg.waitForFunction(() => document.documentElement.className === 'sm', null, { timeout: 5000 });
