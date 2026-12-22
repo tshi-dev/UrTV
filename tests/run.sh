@@ -627,4 +627,5 @@ python3 tests/perf_saver_snapshot_test.py   # 4.4 speed 5: the screensaver makes
 python3 tests/perf_config_once_test.py   # 4.4 speed 6: a return asks the screensaver for its settings once, and a change shows at once
 python3 tests/perf_ask_once_test.py   # 4.4 speed 7: the minute tick does not ask the package manager the same things each minute
 python3 tests/perf_frost_test.py   # 4.4 speed 8: an idle home does not draw the frost behind its cards every 20 seconds
+python3 tests/perf_settings_test.py   # 4.4 speed 9: the settings build their list once for the late answers, and tell the home only what changed
 python3 tests/idle_keep_test.py   # R-400: the idle delay the person chose goes back at boot when the firmware reset it to «never» (Skyworth A11)

@@ -1893,8 +1893,14 @@ final class Prefs {
         // 4.4 beta 2: only with «تبديل الشكل بلا وميض» on; off, the home reads at its next return or minute, as in 4.4; but a change of «الإضاءة»
         // (light or dark) is told at once whatever that switch says (rc8: the tester saw every screen stay dark after `saver.sh appearance light`)
         if (ctx == null || (!uiSmooth() && !appearanceMoved())) return;
-        try { ctx.sendBroadcast(new android.content.Intent(LOOK_CHANGED).setPackage("sa.urtv.home"), LOOK_PERMISSION); } catch (RuntimeException e) { }
+        java.util.Map<String, ?> now = sp.getAll();   // before the signal: a setting written meanwhile is told again
+        try { ctx.sendBroadcast(new android.content.Intent(LOOK_CHANGED).setPackage("sa.urtv.home"), LOOK_PERMISSION); LOOK_TOLD.told(now); } catch (RuntimeException e) { }
     }
+
+    private static final TellOnce LOOK_TOLD = new TellOnce();
+
+    /** 4.4 speed 9: leaving the settings: told only when a setting changed since the home was told last */
+    void lookChangedOnce() { if (LOOK_TOLD.due(sp.getAll())) lookChanged(); }
 
     /** saver.sh show: "family" or "family (custom)" */
     String presetShow() { return (presetCombo().isEmpty() ? preset() : presetCombo()) + (presetChanged().isEmpty() ? "" : " (custom)"); }
