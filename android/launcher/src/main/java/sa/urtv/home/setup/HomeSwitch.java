@@ -16,6 +16,20 @@ final class HomeSwitch {
     /** written while a command gives ours Home: found by a give-back, its writer died in the middle, and the command may still land on the TV within {@link #LANDS_MS} */
     static final String GIVING = "home-giving.txt";
     static final int LANDS_MS = 20_000;
+    /**
+     * the same over the add-on (PairRoute), which is another app and may stand still as a whole: it takes no command older than PairRoute.RUN_MS and ends one after 120 s, so after this
+     * nothing can come any more. The mark carries the time, on the clock every process of the TV shares: the rescue runs in a process of its own
+     */
+    static final int LANDS_LATE_MS = 270_000;
+
+    private void mark() throws IOException { store.put(GIVING, e.landsMs <= LANDS_MS ? "1\n" : "1 " + (store.clock() + e.landsMs) + "\n"); }
+
+    /** a cut command can no longer land: its time is over, or the TV was started again since (its clock is far behind) */
+    static boolean settled(String mark, long clock) {
+        int i = mark.indexOf(' ');
+        if (i < 0) return true;
+        try { long until = Long.parseLong(mark.substring(i + 1).trim()); return clock >= until || until - clock > LANDS_LATE_MS; } catch (NumberFormatException ex) { return true; }
+    }
 
     /** what the caller decided on, taken before anything waits */
     static final class Seen {
@@ -51,11 +65,12 @@ final class HomeSwitch {
     Give give(Seen s, boolean noRole) throws IOException {
         try (java.io.Closeable l = store.lock("home", LOCK_MS)) {
             if (l == null) return Give.STOPPED;
-            store.put(GIVING, "1\n");
+            String before = String.valueOf(store.get(GIVING)).startsWith("1") ? store.get(GIVING) : "";   // of an earlier command that was cut: stays when nothing is sent here
             boolean ok = true;
             Give stop = Give.STOPPED;
             for (String c : new String[] {US_ROLE, US_HOME}) {
-                if (now(s, SetupEngine.SELF) != Now.AS_SEEN) { store.put(GIVING, ""); return stop; }
+                mark();   // before the look: nothing at all comes between the look and the command
+                if (now(s, SetupEngine.SELF) != Now.AS_SEEN) { store.put(GIVING, stop == Give.CUT ? "" : before); return stop; }
                 stop = Give.CUT;
                 if (e.run(c).code != 0 && !(noRole && c.equals(US_ROLE))) ok = false;
                 if (c.equals(US_ROLE) && e.resolveHome().startsWith(SetupEngine.SELF + "/")) s = new Seen(s.trust, SetupEngine.HOME_ACTIVITY, s.still);   // ours has it: another home from here on is somebody's choice
@@ -68,7 +83,12 @@ final class HomeSwitch {
     /** the TV's own home is turned off; null: something changed, nothing was run */
     AdbClient.Result stockOff(Seen s, String stockPkg) throws IOException {
         try (java.io.Closeable l = store.lock("home", LOCK_MS)) {
-            return l == null || now(s, SetupEngine.SELF) != Now.AS_SEEN ? null : e.run("pm disable-user --user 0 " + stockPkg);
+            if (l == null) return null;
+            String before = String.valueOf(store.get(GIVING)).startsWith("1") ? store.get(GIVING) : "";
+            mark();   // it too may land late: after a rescue it would turn the TV's own home off again
+            AdbClient.Result r = now(s, SetupEngine.SELF) != Now.AS_SEEN ? null : e.run("pm disable-user --user 0 " + stockPkg);
+            store.put(GIVING, r == null ? before : "");
+            return r;
         }
     }
 
@@ -82,9 +102,9 @@ final class HomeSwitch {
             if (l == null || !move(s, stock, holder, helpers)) return false;
             if (String.valueOf(store.get(GIVING)).startsWith("1")) {
                 e.sleep(LANDS_MS);
-                boolean late = TimeLimit.pending();   // asked BEFORE Home is read back: one that ends after this is not covered by that look
+                boolean late = !settled(String.valueOf(store.get(GIVING)), store.clock());   // asked BEFORE Home is read back: one that ends after this is not covered by that look
                 if (!move(s, stock, holder, helpers)) return false;
-                if (late) return false;   // a command over the add-on ran out of time and has not ended: it may still give ours Home. The stock home is back, the debt and its alarm stay until it is over
+                if (late) return false;   // a command over the add-on was cut and may still land. The stock home is back, the mark, the debt and its alarm stay until it no longer can
                 store.put(GIVING, "");
             }
             e.restored();

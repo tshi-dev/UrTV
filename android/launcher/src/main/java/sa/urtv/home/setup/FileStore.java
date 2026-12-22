@@ -14,6 +14,8 @@ import java.nio.charset.StandardCharsets;
  * screensaver-before.txt and install-appop.txt, the names optimize/run uses on a computer. Written all or nothing.
  */
 final class FileStore implements SetupEngine.Store {
+    @Override public long clock() { return android.os.SystemClock.elapsedRealtime(); }
+
     private final File dir;
     private final Context context;
 

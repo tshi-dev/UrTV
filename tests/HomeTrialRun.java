@@ -343,9 +343,33 @@ public final class HomeTrialRun {
         }
     }
 
+    /** a command over the add-on is given up on (its process ends too), another process gives the TV back, and the command lands after all */
+    static void late() throws java.io.IOException {
+        final long[] clock = {1_000_000};
+        SetupEngineRun.Mem m = new SetupEngineRun.Mem() { @Override public long clock() { return clock[0]; } };
+        final SetupEngineRun.FakeTv tv = SetupEngineRun.tv();
+        SetupEngine.Sleeper nap = ms -> clock[0] += ms;
+        SetupEngine first = new SetupEngine(c -> { if (c.equals(HomeSwitch.US_ROLE)) throw new java.io.IOException("no answer in time"); return tv.run(c); }, m, x -> { }, new SetupEngineRun.Dead(), nap, "t");
+        first.landsMs = HomeSwitch.LANDS_LATE_MS;
+        String stock = first.resolveHome(), said = "";
+        try { new HomeSwitch(first, m).give(new HomeSwitch.Seen(m.trust(), stock), false); } catch (java.io.IOException e) { said = e.getMessage(); }
+        SetupEngine other = new SetupEngine(tv, m, x -> { }, new SetupEngineRun.Dead(), nap, "t");          // the rescue: another process, another way in
+        HomeSwitch rescue = new HomeSwitch(other, m);
+        boolean early = rescue.back(new HomeSwitch.Seen(m.trust(), other.resolveHome()), stock, "", false);
+        String mark = m.get(HomeSwitch.GIVING);
+        tv.run(HomeSwitch.US_ROLE); tv.run(HomeSwitch.US_HOME);          // now it lands
+        boolean ours = other.resolveHome().startsWith(SetupEngine.SELF + "/");
+        clock[0] += HomeSwitch.LANDS_LATE_MS;
+        boolean over = rescue.back(new HomeSwitch.Seen(m.trust(), other.resolveHome()), stock, "", false);
+        line("LATECMD said=" + said.equals("no answer in time") + " early=" + early + " marked=" + mark.startsWith("1 ") + " landed=" + ours + " over=" + over + " stock=" + other.resolveHome().equals(stock) + " mark=[" + m.get(HomeSwitch.GIVING) + "]");
+        line("SETTLED " + HomeSwitch.settled("1\n", 5) + " " + HomeSwitch.settled("1 1000\n", 999) + " " + HomeSwitch.settled("1 1000\n", 1000) + " " + HomeSwitch.settled("1 9000000\n", 5) + " " + HomeSwitch.settled("1 x", 5));
+        line("PAIRLATE " + sa.urtv.home.ExtrasWords.pairLate(0, 900_000) + " " + sa.urtv.home.ExtrasWords.pairLate(100, 130_099) + " " + sa.urtv.home.ExtrasWords.pairLate(100, 130_100));
+    }
+
     public static void main(String[] args) {
         HomeKeep.tested = SetupLists.TESTED_TVS;
         SetupEngine.KEEP_STOCK_ON = true;
+        try { late(); } catch (java.io.IOException e) { line("LATECMD " + e); }
         // a TV that is fine
         World f = world(Kind.FINE, Cut.NONE, 0);
         f.run(); f.after();

@@ -41,6 +41,8 @@ final class SetupEngine {
         void put(String name, String text) throws IOException;
         /** 4.4: one at a time, also between our two processes (HomeLock): «state» around a change of HomeTrust, «home» around every command that gives Home to anybody. null: not got in time */
         default java.io.Closeable lock(String name, long ms) { return () -> { }; }
+        /** the time since the TV started, the same in every process */
+        default long clock() { return 0; }
         /** the state as it counts at this moment (a trial past its time is a failed one) */
         default HomeTrust trust() { return HomeTrust.read(get(HomeTrust.DEBT), get(HomeTrust.FILE), HomeTrust.of(HomeTrust.State.SAFE)); }
     }
@@ -69,6 +71,8 @@ final class SetupEngine {
     private final Sleeper sleeper;
     private final String stamp;
     private int sdk = 0;
+    /** how long a command that was cut may still land on the TV (HomeSwitch) */
+    int landsMs = HomeSwitch.LANDS_MS;
 
     SetupEngine(Shell sh, Store store, Out out, Deadman deadman, Sleeper sleeper, String stamp) {
         this.sh = sh; this.store = store; this.out = out; this.deadman = deadman; this.sleeper = sleeper; this.stamp = stamp;
