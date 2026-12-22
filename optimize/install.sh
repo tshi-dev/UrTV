@@ -923,6 +923,13 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
     already=yes
     echo "Home is already the new launcher: nothing to switch, so no safety switch is started."
   fi
+  # 4.4 (R-593): may our home be this TV's home? The app says so (HomeTrust): only after its trial with the TV's own remote, or where it was the home before 4.4.
+  # No clear yes (also an app that does not answer): the computer switches nothing; an adb key press proves nothing about the remote.
+  home_trusted() {
+    local s; s=$("$PY" -I optimize/tv.py "content query --uri content://sa.urtv.home.setupstate/home-trust 2> /dev/null" 2> /dev/null | tr -d '\r') || s=""
+    grep -qE 'state=(PASSED|EXISTING)$' <<< "$s"
+  }
+
   # R-560: a TV of optimize/lists/home-keep.txt (a remote that stops answering, a black screen or a boot that never ends while another app is the
   # default Home) keeps its own home: the switch is never made, and where ours already holds Home the stock home gets it back (nothing is turned
   # on or off). The same list and rule as the setup on the TV (HomeKeep.listed; HomeKeep.PROPS is this command, to the letter).
@@ -993,7 +1000,7 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
       echo "!! The home switch stopped (code $code) and the TV did not say enough to tell where Home is (Home: ${res:-no answer}; the stock home: $stk; the journal: ${st:-nothing}). Wait 5 minutes (a safety switch running on the TV puts the stock home back), press Home on the remote; if it is not the new launcher or the stock home, run optimize/restore-home.sh, then the same command again."
     fi
   }
-  rc=0; if [ "$home_keep" = yes ]; then rc=14; elif [ "$already" = yes ]; then :; elif [ "$stock_unreadable" = yes ]; then rc=8; elif [ -z "$STOCK" ]; then rc=7; else switch_home || rc=$?; fi
+  rc=0; if [ "$home_keep" = yes ]; then rc=14; elif [ "$already" = yes ]; then :; elif [ "$stock_unreadable" = yes ]; then rc=8; elif [ -z "$STOCK" ]; then rc=7; elif ! home_trusted; then rc=15; else switch_home || rc=$?; fi
   if [ "$rc" = 1 ]; then   # ADB dropped: wait for the TV, see what Home is now, and go on or start the switch again
     back=no; last_hint=""
     for n in $(seq 60); do   # every 10 s, 10 minutes; the same address and port as before (tv.py keeps the remembered one)
@@ -1052,6 +1059,11 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
         echo "للشخص: هذا التلفزيون يخرب فيه شيء مهم (الريموت أو التشغيل) إذا صارت شاشة غير شاشته هي الرئيسية، فتركنا شاشته الرئيسية كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات."
         mkdir -p "${URTV_RUN_DIR:-optimize/run}"
         echo "Home switch: skipped, this TV keeps its own home screen (its remote needs it, R-560; open UrTV from its «تلفزيونك» tile in the apps row)" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
+    15) home_skipped=1
+        echo "Home switch skipped: the TV's own home stays, because its remote has not been tested with UrTV yet, and only the TV itself can do that (with the remote in the person's hand). UrTV works as an app from its «تلفزيونك» tile and as the screensaver. This is not an error, and trying again from the computer will not change it. If the person wants UrTV as the home: on the TV, «إعداد تلفزيوني» › «جهّز كل شي», which offers the test where the model allows it; then this command goes on."
+        echo "للشخص: شاشة التلفزيون الأصلية بقيت كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات، وما يصير الشاشة الرئيسية إلا بعد تجربة الريموت من التلفزيون نفسه: «إعداد تلفزيوني» ثم «جهّز كل شي»."
+        mkdir -p "${URTV_RUN_DIR:-optimize/run}"
+        echo "Home switch: skipped, the remote has not been tested with UrTV on this TV yet (open UrTV from its «تلفزيونك» tile in the apps row)" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
     10) exit 1 ;;   # the line was printed where it happened
     9) echo "!! Could not tell which app is the TV's home now, so the home was NOT switched (undoing it could not put the right one back). Run the same command again."
        exit 1 ;;

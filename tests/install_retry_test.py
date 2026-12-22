@@ -118,6 +118,7 @@ case "$1" in
        [ "$RESOLVE" = stockpkg ] && ! ls "$T"/marker.* > /dev/null 2>&1 && { echo "com.google.android.apps.tv.launcherx/.home.HomeActivity"; exit 0; }
        [ "$(cat "$T/home" 2>/dev/null)" = ours ] && echo sa.urtv.home/.MainActivity || echo stock/.Home ;;
   "cmd role get-role-holders"*) echo "$ROLE" ;;
+  "content query --uri content://sa.urtv.home.setupstate/home-trust"*) [ "${TRUST-PASSED}" = "" ] || echo "Row: 0 state=${TRUST-PASSED}" ;;
   "content query --uri content://sa.urtv.home.setupstate/factory"*) log factory-read; case "$FACTORY" in on) echo "Row: 0 off=1" ;; off) echo "Row: 0 off=0" ;; esac ;;
   "pm list packages -d; echo D_END") [ "$DISABLED" = none ] && exit 0; [ -f "$T/off" ] && sed 's/^/package:/' "$T/off"; [ "$DISABLED" = stock ] && echo "package:com.google.android.apps.tv.launcherx"; echo D_END ;;
   "getprop ro.product.manufacturer; getprop ro.product.device; dumpsys package com.google.android.tungsten.setupwraith"*) log cast-read

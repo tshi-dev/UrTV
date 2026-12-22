@@ -60,6 +60,8 @@ for bad in ("pm disable-user --user 0 " + LX, "pm disable com.google.android.tun
     except SystemExit as e:
         check(f"refuses: {bad}", "never send" in str(e))
 src = (ROOT / "optimize/homedoctor.py").read_text(encoding="utf-8")
+check("R-593: it tries an angle only where the app says UrTV may be the home", hd.trusted("Row: 0 state=PASSED\r\n") and hd.trusted("Row: 0 state=EXISTING\n")
+      and not any(hd.trusted(x) for x in ("", None, "No result found.", "Row: 0 state=FAILED", "Row: 0 state=TRIAL", "Row: 0 state=PASSED_NOT")) and src.index("if not trusted(") < src.index("doc.run("))
 sent = re.findall(r'sh\(f?"([^"]+)"', src)
 check("nothing it sends is forbidden (disable, uninstall, factory, PIN)", sent and not [c for c in sent if hd.FORBIDDEN.search(c)], [c for c in sent if hd.FORBIDDEN.search(c)])
 check("it restarts the TV only through tv.py --reboot (never a plain reboot)", '"--reboot"' in src and not re.search(r'sh\(f?"reboot', src))

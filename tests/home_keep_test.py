@@ -45,6 +45,7 @@ def run(device, sdk, build, already, stock="com.tcl.home/.Home", journal=False, 
         (d / "home-switch.json").write_text('{\n  "state": "done",\n}\n')
     script = (f'set -euo pipefail\ncd "{ROOT}"\nPY="{fake}"\nURTV_RUN_DIR="{d}"\nSTOCK="{stock}"\nalready={already}\nstock_unreadable=no\n'
               f'jfile() {{ echo "{d}/home-switch.json"; }}\njstate() {{ echo "JSTATE $1" >> "{log}"; }}\n'
+              f'home_trusted() {{ return 0; }}\n'   # 4.4 (R-593): asked after the list; tests/install_trust_test.py
               f'switch_home() {{ echo SWITCH >> "{log}"; return 0; }}\n' + (m.group(0) if m else "false") + '\necho "RC=$rc KEEP=$home_keep"\n')
     r = subprocess.run(["bash", "-c", script], capture_output=True, text=True)
     return r.stdout + r.stderr, (log.read_text() if log.exists() else "")

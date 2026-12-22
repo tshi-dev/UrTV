@@ -350,6 +350,11 @@ def props_of(tv):
     return {k: (tv.sh(f"getprop {p}").strip().splitlines() or [""])[-1] for k, p in keys.items()}
 
 
+def trusted(state):
+    """4.4 (R-593): may UrTV be this TV's home? Only after its trial with the TV's own remote, or where it was the home before 4.4 (install.sh asks the same)."""
+    return re.search(r"state=(PASSED|EXISTING)\s*$", state or "") is not None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="The Home doctor: why UrTV does not stay the TV's main screen (docs/HOMEDOCTOR.md)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan, send nothing")
@@ -364,6 +369,10 @@ def main(argv=None):
     out_dir = os.path.join(os.environ.get("URTV_RUN_DIR") or os.path.join(here, "run"), "homedoctor", time.strftime("%Y%m%d-%H%M%S"))
     os.makedirs(out_dir, exist_ok=True)
     tv = Tv()
+    if not trusted(tv.sh("content query --uri content://sa.urtv.home.setupstate/home-trust")):
+        print("Nothing was tried: this TV's own remote has not been tested with UrTV as the home (the app passes Home on to the TV's own home until then, so every angle would fail). "
+              "On the TV, with its remote: «إعداد تلفزيوني» › «جهّز كل شي».")
+        return 2
     doc = Doctor(tv, out_dir)
     results, winner = doc.run([a.angle] if a.angle else list(ANGLES), reboot=a.reboot, keep=a.keep)
     report(results, winner, props_of(tv), out_dir)
