@@ -85,7 +85,6 @@ final class QuizRoom implements PhoneRoom {
         }
         wrongCodes = 0;
         Player known = byToken(token);
-        if (known != null && known.left && phase == Phase.LOBBY && activeCount() >= MAX_PLAYERS) return new Result(false, "full", null);   // it left, and someone else took the last place meanwhile
         if (known != null) {            // the same phone coming back: its name, colour and score are as they were
             known.left = false; known.out = false; known.missed = 0; known.lastSeen = now; bump();   // the same phone: back in, with its score
             return new Result(true, null, known);
