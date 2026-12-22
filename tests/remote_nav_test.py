@@ -41,7 +41,8 @@ else:
 
 # the numbers written out in RemoteNav are the framework's own
 cache = Path(os.environ.get("URTV_CACHE") or Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "urtv")
-jars = sorted(cache.glob("android-all-*.jar")) if cache.is_dir() else []
+# the newest Android by number (by name, "9" sorts after "14", and Android 9 has no D-pad actions)
+jars = sorted(cache.glob("android-all-*.jar"), key=lambda p: [int(n) for n in re.findall(r"\d+", p.name)]) if cache.is_dir() else []
 if shutil.which("javap") and (os.environ.get("URTV_ANDROID_JAR") or jars):
     jar = os.environ.get("URTV_ANDROID_JAR") or str(jars[-1])
     acc = subprocess.run(["javap", "-constants", "-cp", jar, "android.accessibilityservice.AccessibilityService"], capture_output=True, text=True).stdout

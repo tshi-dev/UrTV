@@ -409,7 +409,7 @@ case "${1:-}" in
   national) set1 national "${2:?usage: optimize/saver.sh national auto|off}" ;;
   digits)   set1 digits "${2:?usage: optimize/saver.sh digits hindi|latin}" ;;
   hijrioffset)
-    [[ "${2:-}" =~ ^[+-]?[0-2]$ ]] || { echo "usage: optimize/saver.sh hijrioffset -2|-1|0|+1|+2   (days; 0 = Umm al-Qura as it is)"; exit 1; }
+    [[ "${2:-}" =~ ^[+-]?[012]$ ]] || { echo "usage: optimize/saver.sh hijrioffset -2|-1|0|+1|+2   (days; 0 = Umm al-Qura as it is)"; exit 1; }
     v=$(quote "$2") || exit 1
     send SET "--es hijrioffset $v" ;;   # the offset moves what is shown, never a prayer time: no adhan alarm to set again
   lite)     case "${2:-}" in auto|on|off) set1 lite "$2" ;; *) echo "usage: optimize/saver.sh lite auto|on|off"; exit 1 ;; esac ;;
