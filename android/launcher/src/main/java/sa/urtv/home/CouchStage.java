@@ -198,7 +198,6 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         io.execute(() -> {
             final Picture p = new Picture();
             p.depth = CouchDepth.FRONT;
-            p.baked = CouchGlass.bake(photo, Ram.low(app), -1);
             try {
                 Bitmap small = Bitmap.createScaledBitmap(photo, GlassStyle.W, GlassStyle.H, true);
                 int[] px = new int[GlassStyle.W * GlassStyle.H];
@@ -206,6 +205,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
                 p.pale = PhotoGlassPlan.pale(px, GlassStyle.W, GlassStyle.H, CouchPlan.clockBox(1920, 1080), 1920, 1080);
                 p.glass = Bitmap.createBitmap(GlassStyle.blur(px, GlassStyle.W, GlassStyle.H), GlassStyle.W, GlassStyle.H, Bitmap.Config.ARGB_8888);
             } catch (RuntimeException | OutOfMemoryError e) { /* the plain light digits */ }
+            p.baked = CouchGlass.bake(photo, p.glass, p.pale, p.depth.top, Ram.low(app), -1);
             p.time = t;
             p.art = art(p, t);
             ui.post(() -> {
@@ -301,7 +301,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
             p.cut = new CouchClock.Cut(b, p.depth.at);
         }
         p.pale = s.dark;
-        p.baked = CouchGlass.bake(p.photo, Ram.low(app), p.depth.tint);
+        p.baked = CouchGlass.bake(p.photo, p.glass, p.pale, p.depth.top, Ram.low(app), p.depth.tint);
         p.time = t;
         p.art = art(p, t);
         return p.art == null ? miss(s, "clock") : p;
@@ -312,7 +312,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         return null;
     }
 
-    private CouchClock.Art art(Picture p, String t) { return CouchClock.draw(t, face, p.glass, p.pale, p.baked.tint, p.depth.top, p.cut, w, h); }
+    private CouchClock.Art art(Picture p, String t) { return CouchClock.draw(t, face, p.glass, p.pale, p.baked.tint, p.baked.lift, p.depth.top, p.cut, w, h); }
 
     @Override public CouchShow.Shot again(CouchShow.Shot of, String t) {
         CouchClock.Art a = art((Picture) of, t);

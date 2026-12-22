@@ -116,8 +116,9 @@ final class CouchPlan {
     static final float CONTRAST = 4.5f, CONTRAST_WHITE = 4.9f;
 
     /** a colour's own light, 0 to 1 (WCAG) */
-    static float lum(int rgb) { return 0.2126f * linear((rgb >> 16) & 255) + 0.7152f * linear((rgb >> 8) & 255) + 0.0722f * linear(rgb & 255); }
-    private static float linear(int c) { float v = c / 255f; return v <= 0.03928f ? v / 12.92f : (float) Math.pow((v + 0.055f) / 1.055f, 2.4f); }
+    static float lum(int rgb) { return 0.2126f * LINEAR[(rgb >> 16) & 255] + 0.7152f * LINEAR[(rgb >> 8) & 255] + 0.0722f * LINEAR[rgb & 255]; }
+    private static final float[] LINEAR = new float[256];
+    static { for (int c = 0; c < 256; c++) { float v = c / 255f; LINEAR[c] = v <= 0.03928f ? v / 12.92f : (float) Math.pow((v + 0.055f) / 1.055f, 2.4f); } }
     static float contrast(float a, float b) { return (Math.max(a, b) + 0.05f) / (Math.min(a, b) + 0.05f); }
 
     /** where those words are (px of 1920 x 1080): the date in the middle, the greeting at the start side; {left, right}, both between WORDS_TOP and WORDS_END */
@@ -146,12 +147,93 @@ final class CouchPlan {
     private static int mix(int under, int over, float a) { return Math.round((under & 255) * (1 - a) + (over & 255) * a); }
 
     /** the ink of the words at the top and how strong the shade behind them is, for this photo: {1 dark or 0 white, the shade's strength at the very top} */
-    static float[] top(int[] px, int w, int h, int tint, boolean rtl) {
+    static float[] top(int[] px, int w, int h, int tint, boolean rtl) { return top(px, w, h, tint, rtl, true); }
+
+    /** {@code dark}: dark words may be taken; over a sky that is made darker for the digits (sky()) they are white like the digits */
+    private static float[] top(int[] px, int w, int h, int tint, boolean rtl, boolean dark) {
         if (px == null || px.length < w * h || reads(px, w, h, tint, rtl, false, SHADE_TOP) >= CONTRAST_WHITE) return new float[] {0, SHADE_TOP};   // as the approved pictures
-        if (reads(px, w, h, tint, rtl, true, 0f) >= CONTRAST) return new float[] {1, 0f};   // a pale sky: dark words on the sky itself
+        if (dark && reads(px, w, h, tint, rtl, true, 0f) >= CONTRAST) return new float[] {1, 0f};   // a pale sky: dark words on the sky itself
         float a = SHADE_TOP;
         while (a < 0.95f && reads(px, w, h, tint, rtl, false, a) < CONTRAST_WHITE) a += 0.03f;   // half sky, half rock: white, on as much more shade as it takes
         return new float[] {0, Math.min(0.95f, a)};
+    }
+
+    // ---- the digits over a bright sky: they stay white; the sky behind them goes darker and they a little whiter, as much as the scene needs and no more
+
+    /** the least contrast of every part of every digit with what is behind it (a mark, not text: WCAG 1.4.11), and the digits' white at DIGIT_AT of their height */
+    static final float DIGITS = 3f, DIGITS_ASK = 3.4f;   // asked for: a tenth more than wanted, what these small sums see too kindly (measured in the finished pictures)
+    static final float[] DIGIT_AT = {0.08f, 0.48f, 0.86f};
+    private static final float[] VEIL = {0.30f, 0.65f, 0.94f}, VEIL_FULL = {0.80f, 0.90f, 0.96f};
+    /** the darker sky: whole down to the digits' foot, gone at DIM_END (px of 1080) */
+    static final int DIM_FOOT = CLOCK_TOP + DIGIT, DIM_END = 720;
+    private static final float DIM = 0.6f, SHADOW = 0.42f, SHADOW_FULL = 0.6f, SHADOW_EDGE = 0.25f;   // SHADOW_EDGE: what is left of the shadow right beside a stroke
+
+    /** the white over the sky's own colours in the digits, at DIGIT_AT; {@code lift} 0: the approved pictures', 1: the most */
+    private static final int PART_W = 56, PART_H = 40;
+    static float veil(int i, float lift) { return VEIL[i] + (VEIL_FULL[i] - VEIL[i]) * lift; }
+    static float shadow(float lift) { return SHADOW + (SHADOW_FULL - SHADOW) * lift; }
+    /** how strong the scene's dark lies over the photo, under the digits */
+    static float dim(float lift) { return DIM * lift; }
+    static float dimAt(float y, float lift) { return dim(lift) * Math.max(0f, Math.min(1f, (DIM_END - y) / (DIM_END - DIM_FOOT))); }
+
+    /** the photo ({@code px}, w x h, the whole screen) with that dark over it */
+    static int[] dimmed(int[] px, int w, int h, int tint, float lift) {
+        if (lift <= 0f) return px;
+        int[] out = px.clone();
+        for (int y = 0; y < h; y++) {
+            float a = dimAt((y + 0.5f) * 1080 / h, lift);
+            if (a <= 0f) break;
+            for (int x = 0; x < w; x++) out[y * w + x] = over(px[y * w + x], tint, a);
+        }
+        return out;
+    }
+
+    private static int over(int p, int tint, float a) { return 0xFF000000 | mix(p >> 16, tint >> 16, a) << 16 | mix(p >> 8, tint >> 8, a) << 8 | mix(p, tint, a); }
+
+    /** a digit's colour where the scene's blurred copy is {@code p} (CouchClock.fill), {@code u} of the way from its top to its foot */
+    private static int digit(int p, float u, boolean pale, float lift) {
+        if (pale) return over(INK, 0x2A3238, u);
+        float r = (p >> 16) & 255, g = (p >> 8) & 255, b = p & 255, l = 0.213f * r + 0.715f * g + 0.072f * b;
+        int c = bright(l + (r - l) * 1.25f) << 16 | bright(l + (g - l) * 1.25f) << 8 | bright(l + (b - l) * 1.25f);
+        float a = u <= DIGIT_AT[0] ? veil(0, lift) : u >= DIGIT_AT[2] ? veil(2, lift) : u < DIGIT_AT[1]
+                ? veil(0, lift) + (veil(1, lift) - veil(0, lift)) * (u - DIGIT_AT[0]) / (DIGIT_AT[1] - DIGIT_AT[0])
+                : veil(1, lift) + (veil(2, lift) - veil(1, lift)) * (u - DIGIT_AT[1]) / (DIGIT_AT[2] - DIGIT_AT[1]);
+        return over(c, 0xFFF7F3, a);
+    }
+    private static int bright(float v) { return Math.max(0, Math.min(255, Math.round(v * 0.62f + 78))); }
+
+    /**
+     * The least contrast any part of any digit has: the clock's whole width is looked at (every minute is somewhere in it), a small piece
+     * (PART_W x PART_H) at a time. {@code glass}: the blurred copy the digits are filled with; {@code shade}: the top shade's strength, which lies over both.
+     */
+    static float digitsRead(int[] px, int[] glass, int w, int h, int tint, int top, boolean pale, float lift, float shade) {
+        int x0 = 580 * w / 1920, x1 = 1340 * w / 1920, y0 = top * h / 1080, y1 = Math.min(h, (top + DIGIT) * h / 1080), cols = x1 - x0, rows = y1 - y0;
+        float[] ink = new float[cols * rows], sky = new float[cols * rows];
+        for (int y = 0; y < rows; y++) {
+            float at = (y + y0 + 0.5f) * 1080 / h, u = Math.max(0f, Math.min(1f, (at - top) / DIGIT)), dim = dimAt(at, lift), s = shade * Math.max(0f, 1f - at / 1080 / SHADE_AT[1]);
+            for (int x = 0; x < cols; x++) {
+                int i = (y + y0) * w + x + x0, back = over(over(px[i], tint, dim), pale ? 0xFFFFFF : tint, (pale ? 0.16f : shadow(lift)) * SHADOW_EDGE);
+                ink[y * cols + x] = lum(over(digit(glass[i], u, pale, lift), tint, s));
+                sky[y * cols + x] = lum(over(back, tint, s));
+            }
+        }
+        int pw = Math.max(1, PART_W * w / 1920), ph = Math.max(1, PART_H * h / 1080);
+        float least = 21f;
+        for (int y = 0; y + ph <= rows; y++) for (int x = 0; x + pw <= cols; x++) {
+            float a = 0, b = 0;
+            for (int j = 0; j < ph; j++) for (int i = 0; i < pw; i++) { int at = (y + j) * cols + x + i; a += ink[at]; b += sky[at]; }
+            least = Math.min(least, contrast(a / (pw * ph), b / (pw * ph)));
+        }
+        return least;
+    }
+
+    /** a scene's three numbers at the top, for this photo: {how much the digits need (lift), the words' ink, the shade behind them} (top()) */
+    static float[] sky(int[] px, int[] glass, int w, int h, int tint, int digitsTop, boolean pale, boolean rtl) {
+        for (int step = 0; ; step++) {
+            float lift = step / 20f;
+            float[] t = top(dimmed(px, w, h, tint, lift), w, h, tint, rtl, lift <= 0f);
+            if (pale || step == 20 || glass == null || digitsRead(px, glass, w, h, tint, digitsTop, false, lift, t[1]) >= DIGITS_ASK) return new float[] {lift, t[0], t[1]};
+        }
     }
 
     /** which button of the row stays while it is closed: {@code only} while it is there, else the first main one, else the first there is; -1 only for a row with none */

@@ -189,6 +189,15 @@ or none, and the scene's dark. `tests/couch_clock_test.py` proves it for 1440 mi
 fifth at most, and at least half of what tells one digit from another is seen. A scene that is not in the table, or whose photo is another file, has the clock in
 front. A cut-out that does not open: once more, then the next scene; never the scene without its mountain. Weak TVs have the mountain too.
 
+**White digits, always readable.** Every part of every digit has 3 to 1 at least with what is behind it, in all 16 scenes, at every minute. When a scene (or a
+photo of the person's own) is brighter than that, one measured number, `lift`, makes the sky under the digits darker with the scene's own dark (whole down to
+their foot, gone at 720), the digits a little whiter and their shadow stronger: as much as the scene needs, and nothing where it needs nothing
+(`CouchPlan.sky`; `tests/couch_plan_test.py` measures the 16 scenes and even greys up to white). The date and the greeting are white with them (4.5 to 1). In
+the fog the digits and the words are dark, and the sky is left as it is. The darker sky is drawn by the clock's own view: it comes and goes with the digits.
+
+**One kind of digits.** The clock, the date and the cards follow «الأرقام»; when nothing says which, 123 in English and ١٢٣ in Arabic (`Tr.latinDigits`, the
+pages' own rule).
+
 **One glass.** The scene is made small and blurred once when it comes (`CouchGlass.bake`); the cards, the tray and the button draw their own piece of it under the
 scene's dark (0.50, 0.46, 0.42) and a fine line. A weak TV (`Ram.low`): a flat tint, no picture.
 

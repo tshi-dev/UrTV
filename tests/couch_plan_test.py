@@ -19,7 +19,7 @@ def check(name, ok, detail=""):
 
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *(str(HOME / f) for f in ("CouchPlan.java", "CouchDepth.java", "ScenePlan.java")), str(ROOT / "tests/CouchPlanRun.java")], check=True)
-    out = subprocess.run(["java", "-Dstdout.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.CouchPlanRun", str(MAIN / "assets/scenes/couch-clock.tsv"), str(ROOT / "tests/couch_ink_bands.png"), str(ROOT / "tests/couch_ink_bands.tsv")], check=True, capture_output=True, encoding="utf-8").stdout
+    out = subprocess.run(["java", "-Dstdout.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.CouchPlanRun", str(MAIN / "assets/scenes/couch-clock.tsv"), str(ROOT / "tests/couch_ink_bands.png"), str(ROOT / "tests/couch_ink_bands.tsv"), str(ROOT / "tests/couch_digits_zone.png")], check=True, capture_output=True, encoding="utf-8").stdout
 rows = [l.split("\t") for l in out.splitlines()]
 get = lambda k: [r[1:] for r in rows if r[0] == k]
 
@@ -78,7 +78,13 @@ check("the closed row always keeps a button that is there, its own one first", l
 check("the open row over the digits: at least 12 px between, untouched when they are not under it", all(float(r[1]) == 0 and 122 - float(r[2]) + 12 <= float(r[0]) for r in get("lift")) and float(get("lift")[3][2]) == 0, get("lift"))
 ink = {(r[0], r[1]): (int(r[2]), float(r[3]), float(r[4])) for r in get("ink")}
 check(f"the date and the greeting read in every scene, Arabic and English: 4.5 to 1 at least ({min((v[2], k[0]) for k, v in ink.items())})", len(ink) >= 20 and all(v[2] >= 4.5 for v in ink.values()), {k: v for k, v in ink.items() if v[2] < 4.5})
-check("white on the approved shade in Riyadh, night and golden hour, as approved; dark in the fog", all(ink[s, r][:2] == (0, 0.38) for s in ("riyadh", "night", "golden") for r in "01") and all(ink["fog", r][0] == 1 for r in "01"), ink)
+dig = {(r[0], r[1]): tuple(map(float, r[2:])) for r in get("digits")}
+scenes = {l.split("\t")[1] for l in (MAIN / "assets/scenes/couch-clock.tsv").read_text(encoding="utf-8").splitlines() if l and not l.startswith("#")}
+check(f"every part of every digit, at every minute, has 3 to 1 at least with what is behind it (3.4 in these small sums, which see a tenth too kindly), in all {len(scenes)} scenes, Arabic and English (the least: {min((v[1], k[0]) for k, v in dig.items())}; before: {min((v[2], k[0]) for k, v in dig.items())})",
+      len(scenes) == 16 and {k[0] for k in dig} == scenes and len(dig) == 32 and all(v[1] >= 3.4 for v in dig.values()), {k: v for k, v in dig.items() if v[1] < 3.4})
+check("no more dark than the scene needs: a scene that has it as it is stays as it was", all((v[0] == 0) == (v[2] >= 3.4) for v in dig.values()) and dig["fog", "1"][0] == 0, dig)
+check("the person's own photos too: an even sky of any grey, up to white", len(get("grey")) == 8 and all(float(r[2]) >= 3.4 for r in get("grey")) and float(get("grey")[0][1]) == 0, get("grey"))
+check("the words at the top are white like the digits, on the approved shade in Riyadh, night and golden hour; dark like the digits in the fog", all(ink[s, r][:2] == (0, 0.38) for s in ("riyadh", "night", "golden") for r in "01") and all((v[0] == 1) == (k[0] == "fog") for k, v in ink.items()), ink)
 
 # ---- the wiring, in the source
 r = lambda n: (HOME / n).read_text(encoding="utf-8")
@@ -87,6 +93,7 @@ make = stage[stage.index("public CouchShow.Shot make("):stage.index("private sta
 check("the mountain is cut out of the clock's own bitmap (DST_OUT), no view of its own; no cut-out read: no scene", "PorterDuff.Mode.DST_OUT" in clock and 'return miss(s, "cut-out")' in make and "ImageView mask" not in stage)
 check("the weak TV has the mountain too: the tier decides the photo's size alone", make.count("tier") == 2 and "decodeWidth(tier, w), tier != ScenePlan.NORMAL" in make, make.count("tier"))
 draw = clock[clock.index("protected void onDraw"):]
+check("the darker sky under the digits is drawn by the clock's own view, before them: the two come and go together", draw.index("c.drawRect(") < draw.index("c.drawBitmap(art.bm") and "CouchPlan.dimmed(px, w, h, tint, sky[0])" in glass)
 check("the finished bitmap is copied to the screen pixel for pixel: no scale, no text on the GPU", "c.drawBitmap(art.bm, art.left, art.top, copy)" in draw and "drawText" not in clock and "scale(" not in draw)
 check("the digits are drawn off the UI thread only", main.count("CouchClock.draw(") == 0 and page.count("CouchClock.draw(") == 0 and stage.count("CouchClock.draw(") == 1 and "io.execute" in stage)
 check("the blur is made once a scene (bake), never in a draw", glass.count("GlassStyle.blur(") == 1 and "blur(" not in glass[glass.index("final class Pane"):])

@@ -36,15 +36,30 @@ public final class CouchPlanRun {
         for (float top : new float[] {112, 118, 137, 150}) System.out.println("lift\t" + top + "\t" + CouchPlan.rowLift(122, top, -5) + "\t" + CouchPlan.rowLift(122, top, 200));
         java.awt.image.BufferedImage bands = javax.imageio.ImageIO.read(new java.io.File(a[1]));   // every scene's top, 240 x 13 each, one under the other
         String[] ids = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(a[2])), "UTF-8").trim().split("\n");
+        java.awt.image.BufferedImage zone = javax.imageio.ImageIO.read(new java.io.File(a[3]));   // where the digits stand in every scene (x 560 to 1360, y 112 to 432): the photo and the glass copy side by side, 100 x 40 each
+        java.util.Map<String, Integer> tops = new java.util.HashMap<>();
+        for (String l : new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(a[0])), "UTF-8").split("\n")) if (!l.startsWith("#") && l.contains("\t")) tops.put(l.split("\t")[1], Integer.parseInt(l.split("\t")[3]));
         for (int i = 0; i < ids.length; i++) {
             String[] id = ids[i].split("\t");
             int[] px = new int[240 * 135];
             bands.getRGB(0, i * 13, 240, 13, px, 0, 240);
             int tint = Integer.parseInt(id[1], 16);
+            int[] glass = new int[240 * 135];
+            for (int y = 0; y < 40; y++) { zone.getRGB(0, i * 40 + y, 100, 1, px, (y + 14) * 240 + 70, 240); zone.getRGB(100, i * 40 + y, 100, 1, glass, (y + 14) * 240 + 70, 240); }
+            boolean pale = id[0].equals("fog");
+            int at = tops.get(id[0]);
             for (int rtl = 0; rtl < 2; rtl++) {
-                float[] t = CouchPlan.top(px, 240, 135, tint, rtl == 1);
-                System.out.println("ink\t" + id[0] + "\t" + rtl + "\t" + (int) t[0] + "\t" + t[1] + "\t" + CouchPlan.reads(px, 240, 135, tint, rtl == 1, t[0] > 0, t[1]));
+                float[] up = CouchPlan.sky(px, glass, 240, 135, tint, at, pale, rtl == 1), t = {up[1], up[2]};
+                System.out.println("digits\t" + id[0] + "\t" + rtl + "\t" + up[0] + "\t" + CouchPlan.digitsRead(px, glass, 240, 135, tint, at, pale, up[0], up[2]) + "\t" + CouchPlan.digitsRead(px, glass, 240, 135, tint, at, pale, 0, CouchPlan.SHADE_TOP));
+                int[] under = CouchPlan.dimmed(px, 240, 135, tint, up[0]);
+                System.out.println("ink\t" + id[0] + "\t" + rtl + "\t" + (int) t[0] + "\t" + t[1] + "\t" + CouchPlan.reads(under, 240, 135, tint, rtl == 1, t[0] > 0, t[1]));
             }
+        }
+        for (int g : new int[] {0, 90, 128, 160, 184, 200, 230, 255}) {   // the person's own photos: an even sky of each grey, white digits whatever it is
+            int[] px = new int[240 * 135];
+            java.util.Arrays.fill(px, 0xFF000000 | g * 0x10101);
+            float[] up = CouchPlan.sky(px, px, 240, 135, CouchPlan.tint(px), CouchPlan.CLOCK_TOP, false, true);
+            System.out.println("grey\t" + g + "\t" + up[0] + "\t" + CouchPlan.digitsRead(px, px, 240, 135, CouchPlan.tint(px), CouchPlan.CLOCK_TOP, false, up[0], up[2]));
         }
         String tsv = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(a[0])), "UTF-8");
         java.util.Map<String, CouchDepth> m = CouchDepth.parse(tsv);

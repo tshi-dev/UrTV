@@ -31,7 +31,7 @@ live = [str(p.relative_to(ROOT)) for p, s in java.items() if re.search(r"\bRende
 clock = read(HOME / "CouchClock.java")
 stage = read(HOME / "CouchStage.java")
 check("«كنبة»: the shadow of the digits is drawn once a minute into a bitmap of its own, off the main thread, never on a view's canvas",
-      clock.count("new BlurMaskFilter(") == 1 and clock.index("Canvas c = new Canvas(bm);") < clock.index("new BlurMaskFilter(") < clock.index("return new Art(bm,") and "onDraw(Canvas c) { if (art != null) c.drawBitmap(art.bm, art.left, art.top, copy); }" in clock and clock.count("onDraw(") == 1
+      clock.count("new BlurMaskFilter(") == 1 and clock.index("Canvas c = new Canvas(bm);") < clock.index("new BlurMaskFilter(") < clock.index("return new Art(bm,") and "c.drawBitmap(art.bm, art.left, art.top, copy);" in clock[clock.index("onDraw("):] and "Blur" not in clock[clock.index("onDraw("):] and "drawPath" not in clock[clock.index("onDraw("):] and clock.count("onDraw(") == 1
       and "ExecutorService io = Executors.newSingleThreadExecutor();" in stage)
 check("no screen uses a live blur (RenderEffect, RenderScript, BlurMaskFilter)", not live, live)
 pages = [ROOT / "android/launcher/src/main/assets/phone/index.html"]
