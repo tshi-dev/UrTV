@@ -93,7 +93,7 @@ way = body(sett, "private void adWay")
 check("settings: the top buttons lead up to the line, never to themselves", "t.getNextFocusUpId() == View.NO_ID) t.setNextFocusUpId(R.id.ad_line)" in way and "t.getId()" not in way and "t.setNextFocusUpId(View.NO_ID)" in way)
 line = src["screensaver/ZadhmLine"]
 check("settings: «tvOS» has the line too, as a row of its own look, and its first row leads up to it", "adPlace" not in sett and "new ZadhmLine(this, th, v ->" in sett and "adWay();" in body(sett, "private void tvosHub") and "TV_H = TvosHub.ROW" in line and "tv.wide()" in line and "tv::focus" in line)
-check("settings: gone when «UrTV النظيف» came on meanwhile", "homeCleanSeen(); if (front && adLine != null) adAsk();" in sett)
+check("settings: gone when «UrTV النظيف» came on meanwhile", "postDelayed(() -> { if (front && adLine != null) adAsk(); }, 1500)" in body(sett, "protected void onResume()"))
 check("«تلاوة»: no focus on the banner before the list has it", "setFocusable(false);" in src["home/ZadhmBanner"] and "list.post(adReady)" in til and 0 < til.find("focusList(target);") < til.find("list.post(adReady)"))
 tk = body(til, "public boolean onKeyDown")
 check("«تلاوة»: up from the tabs reaches it, down leaves it", "if (ad != null) ad.requestFocus(); return true;" in tk and "KEYCODE_DPAD_DOWN) { tabViews[tab].requestFocus(); return true; }" in tk)

@@ -416,7 +416,8 @@ public class SettingsActivity extends Activity {
         adAsk();
         liteSuggestSoon();   // review F141: «الوضع الخفيف» is suggested once on a slow processor, never turned on by itself
         // the home writes its state a moment after «UrTV النظيف» closes: one more question 1.5 s later, drawn only when the answer differs
-        root.postDelayed(() -> { if (!isFinishing() && !isDestroyed()) { cleanAsked = false; homeCleanSeen(); if (front && adLine != null) adAsk(); } }, 1500);   // and Zadhm's line goes with «UrTV النظيف» on
+        root.postDelayed(() -> { if (!isFinishing() && !isDestroyed()) { cleanAsked = false; homeCleanSeen(); } }, 1500);
+        root.postDelayed(() -> { if (front && adLine != null) adAsk(); }, 1500);   // and Zadhm's line goes with it
     }
 
     /** Back on a category's rows (or on «البطاقات», «المزيد») goes back to the screen its button is on, the focus on that button; on the first screen it leaves. */
