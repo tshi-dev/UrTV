@@ -1,7 +1,8 @@
 # The two ads · الإعلانان (4.4)
 
 Two friends' websites have a small ad in UrTV: **Takka** (takkagames.com) in the games list, and **Zadhm** (zadhm.com) in «تلاوة» and at the top of the settings.
-Every ad says «إعلان». Nothing is fetched, counted or sent for them: the TV never opens the website, the person scans a QR code with a phone.
+Every ad says «إعلان». Nothing is fetched for them and the TV never opens the website: the person scans a QR code with a phone. How often they are shown,
+opened and scanned is added up without a name or an id, and has a switch: [COUNTS.md](COUNTS.md).
 
 | Where | What | Code |
 |---|---|---|

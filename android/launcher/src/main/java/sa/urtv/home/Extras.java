@@ -98,6 +98,12 @@ public final class Extras {
         return b != null && b.getBoolean(ExtrasWords.RESULT, false);
     }
 
+    /** «إعادة التشغيل»: the TV's own power menu; false when the add-on cannot (not installed, older, its service off) or the TV has none. Off the UI thread only */
+    static boolean powerMenu() {
+        Bundle b = call(ExtrasWords.POWER_MENU, null, null);
+        return b != null && b.getBoolean(ExtrasWords.RESULT, false);
+    }
+
     /** Home pressed for the person (UpdateCarry) */
     static boolean goHome() {
         Bundle b = call(ExtrasWords.GO_HOME, null, null);

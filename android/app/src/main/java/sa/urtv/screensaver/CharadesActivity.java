@@ -29,6 +29,7 @@ public class CharadesActivity extends GameActivity {
     private CharadesWords.Word pushed; private boolean pushedSkip, pushedFoul;   // what the actor's phone shows now
 
     @Override protected String id() { return "charades"; }
+    @Override protected String countId() { return behind ? "forehead" : id(); }
     @Override protected String gameName() { return behind ? S.tv(GameRegistry.byId("forehead").name) : super.gameName(); }
     @Override protected boolean inPlay() { return screen != Screen.SETUP && screen != Screen.LOBBY && screen != Screen.END; }
     @Override protected String namesKind() { return "teams"; }

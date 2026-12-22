@@ -53,7 +53,7 @@ public final class ZadhmBanner extends AdKit.Box {
     /** the pixels the screen's own first line has beside the banner, a gap of 28 between them */
     public float roomBeside() { return (1920 - 2 * 144 - 860 - 28) * scale; }
     /** the screen has its own focus: from now on an arrow reaches the banner; the first time it also comes into its place */
-    public void ready() { if (!isFocusable()) { setFocusable(true); front = true; post(begin); } }
+    public void ready() { if (!isFocusable()) { setFocusable(true); front = true; post(begin); Ads.count(getContext(), Ads.SHOWN); } }
     private boolean front;
     private void begin() { if (front) come.play(); }
     /** the screen is no longer in front: nothing of the ad is left to start */

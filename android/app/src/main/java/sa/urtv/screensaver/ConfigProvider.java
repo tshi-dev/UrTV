@@ -111,6 +111,14 @@ public class ConfigProvider extends ContentProvider {
             out.putString("copy", SettingsCopy.export(c));
             return out;
         }
+        if ("counts_on".equals(method)) {   // 4.4 «إحصائية الاستخدام»: where the QR code of Zadhm's page in the home leads (docs/COUNTS.md)
+            Context c = getContext();
+            if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                throw new SecurityException("the home only");
+            Bundle out = new Bundle();
+            out.putString("link", Counts.link(c, "zadhm", ""));
+            return out;
+        }
         if ("move_export".equals(method)) {
             Context c = getContext();
             if (c == null || !MoveExport.callerAllowed(c)) throw new SecurityException("our apps only");
