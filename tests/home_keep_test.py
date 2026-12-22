@@ -53,9 +53,8 @@ def run(device, sdk, build, already, stock="com.tcl.home/.Home", journal=False, 
 out, log = run("tcl_eu", "26", "OTT1.180130.001", "no")
 check("the Percee, not switched yet: no switch, result 14, nothing sent", "RC=14 KEEP=yes" in out and log == "", (out, log))
 out, log = run("tcl_eu", "26", "OTT1.180130.001", "yes", journal=True)
-check("the Percee with ours as Home: the stock home gets Home back (set-home-activity, Home key, no role below Android 10), the journal says restored, result 14",
-      "RC=14 KEEP=yes" in out and "cmd package set-home-activity --user 0 com.tcl.home/.Home" in log and "input keyevent KEYCODE_HOME" in log
-      and "add-role-holder" not in log and "JSTATE restored" in log and "pm " not in log, (out, log))
+check("4.4: the Percee with ours as Home and working: nothing is moved, the journal untouched, one plain line, result 14 (Home never goes to a stock home nobody has seen open)",
+      "RC=14 KEEP=yes" in out and "Home stays with the new launcher" in out and log == "", (out, log))
 out, log = run("tcl_eu", "28", "OTT1.180130.001", "no")
 check("the same device name on another Android: switched as before", "RC=0 KEEP=no" in out and "SWITCH" in log, (out, log))
 out, log = run("tcl_eu", "26", "PPR1.180610.011", "no")

@@ -1,5 +1,5 @@
-# TVs that keep their own home: the home switch is never made on them, their stock home is never turned off (the factory step too), and a TV of this
-# list where ours already holds Home gets its stock home back as the Home. Read by optimize/install.sh launcher and, generated into
+# TVs that keep their own home: the home switch is never made on them and their stock home is never turned off (the factory step too). Where ours
+# holds Home already and works, it stays (4.4: nothing is moved). Read by optimize/install.sh launcher, optimize/homedoctor.py and, generated into
 # SetupLists.HOME_KEEP, by the setup on the TV (HomeKeep: the rule is written there). One entry a line, of two kinds:
 #   <ro.product.device>@<ro.build.version.sdk>@<start of ro.build.id>      all three must match
 #   key=value, joined with + when several must match, any case, _ for a space: maker (manufacturer or brand), device, sdk, board (ro.board.platform)

@@ -220,7 +220,7 @@ ROLE_SDK = 29   # `cmd role` (the HOME role) is Android 10 and newer; Android 9 
 
 def no_role_here(tv, line):
     """True for a `cmd role …` line on a TV older than Android 10: it is not sent (4.4: an Android 9 setup printed an error for each)."""
-    if not line.startswith("cmd role "):
+    if not line.startswith("cmd role ") and "; then cmd role " not in line:   # as it is, or behind install.sh's question (ours_if)
         return False
     if not hasattr(tv, "_sdk"):
         got = tv.shell("getprop ro.build.version.sdk").strip()

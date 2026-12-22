@@ -19,7 +19,12 @@ step() { sed -n 's/^  "step": "\([^"]*\)".*/\1/p' "$J" 2> /dev/null; }   # what 
 case "$1" in
   --push-b64) exit 0 ;;
   --batch)
-    in=$(cat)
+    in=$(cat)   # a command behind the TV's own word (install.sh's ours_if): the TV runs it only when the word is yes at that moment
+    case "${TRUST-PASSED}" in PASSED|EXISTING) keep='\1' ;; *) keep=HOME_NOT_TRUSTED ;; esac
+    [ -f "$T/taken_back" ] && keep=HOME_NOT_TRUSTED
+    case "$in" in *"sa.urtv.home.setupstate/home-trust"*) log asked-on-tv ;; esac
+    case "$(grep -v home-trust <<< "$in")" in *"HOME sa.urtv.home"*|*"home-activity --user 0 sa.urtv.home"*) log ours-unasked ;; esac
+    in=$(sed "s/^if content query --uri content:.*home-trust 2> .dev.null | .*; then \\(.*\\); else echo HOME_NOT_TRUSTED; fi\$/$keep/" <<< "$in")
     case "$in" in
       *nohup*) log arm; rm -f "$T/home_ok"
         case "$in" in *"rm -f /data/local/tmp/home_ok /data/local/tmp/home_ok."*"command -v setsid"*"setsid sh /data/local/tmp/deadman.sh"*"< /dev/null"*"else nohup sh"*"< /dev/null"*) log armline-ok ;; esac
@@ -40,6 +45,7 @@ case "$1" in
           [ "$FIRST_DROP" = stock ] && [ "$n" = 1 ] && echo stock > "$T/home"
           log drop; exit 1
         fi
+        [ "$TAKEN_BACK" = switch ] && touch "$T/taken_back"   # the TV's own rescue ran right after this batch: its word is no from here
         [ "$NOHOME" = yes ] && { echo stock > "$T/home"; exit 0; }   # firmware or the wizard keeps Home
         [ "$NOHOME" = once ] && { echo stock > "$T/home"; exit 0; }   # Home only goes to ours at the second ask
         echo ours > "$T/home" ;;
@@ -118,7 +124,7 @@ case "$1" in
        [ "$RESOLVE" = stockpkg ] && ! ls "$T"/marker.* > /dev/null 2>&1 && { echo "com.google.android.apps.tv.launcherx/.home.HomeActivity"; exit 0; }
        [ "$(cat "$T/home" 2>/dev/null)" = ours ] && echo sa.urtv.home/.MainActivity || echo stock/.Home ;;
   "cmd role get-role-holders"*) echo "$ROLE" ;;
-  "content query --uri content://sa.urtv.home.setupstate/home-trust"*) [ "${TRUST-PASSED}" = "" ] || echo "Row: 0 state=${TRUST-PASSED}" ;;
+  "content query --uri content://sa.urtv.home.setupstate/home-trust"*) [ -f "$T/taken_back" ] && { echo "Row: 0 state=FAILED"; exit 0; }; [ "${TRUST-PASSED}" = "" ] || echo "Row: 0 state=${TRUST-PASSED}" ;;
   "content query --uri content://sa.urtv.home.setupstate/factory"*) log factory-read; case "$FACTORY" in on) echo "Row: 0 off=1" ;; off) echo "Row: 0 off=0" ;; esac ;;
   "pm list packages -d; echo D_END") [ "$DISABLED" = none ] && exit 0; [ -f "$T/off" ] && sed 's/^/package:/' "$T/off"; [ "$DISABLED" = stock ] && echo "package:com.google.android.apps.tv.launcherx"; echo D_END ;;
   "getprop ro.product.manufacturer; getprop ro.product.device; dumpsys package com.google.android.tungsten.setupwraith"*) log cast-read
@@ -160,7 +166,7 @@ while [ $# -gt 0 ]; do [ "$1" = -o ] && : > "$2"; shift; done
 ASKED3 = "asked a\nasked b\nasked c"   # 4.3.8: three asks used: nothing more is asked
 def run(name, fail_switches, first_drop, rescue="", rescue_fail="", down_polls=0, verify="", verifier=None, curl_mode="", vanish="", illegal="", wraith_home="", wifi="", nohome="", install_mode="",
         watchdog="", restore_fail="", tcltv="", dialog="", verifier_empty="", pkgs="", stockless="", pkgextra="", query_extra="", seed=None, seed_nostock=False, seed_home="", seed_marker=False, role="", resolve="", script="install.sh", args=("launcher",),
-        seed_ask="", wifi_after="", wifi_read="", start="", front="", drop_at="", seed_step=False, disabled="", cast="", cast_wiz="", seed_cast="", wifi_wait=None, maker="", device="", keep=False, seed_off="", factory="", seed_mig="", wifi_keep=None):
+        seed_ask="", wifi_after="", wifi_read="", start="", front="", drop_at="", seed_step=False, disabled="", cast="", cast_wiz="", seed_cast="", wifi_wait=None, maker="", device="", keep=False, seed_off="", factory="", seed_mig="", wifi_keep=None, taken_back=""):
     t = Path(tempfile.mkdtemp())
     tree, bin_ = t / "tree", t / "bin"
     (tree / "optimize" / "lists").mkdir(parents=True); bin_.mkdir()
@@ -197,7 +203,7 @@ def run(name, fail_switches, first_drop, rescue="", rescue_fail="", down_polls=0
     if verifier is not None:
         (t / "verifier").write_text(verifier + "\n")
     env = dict(os.environ, RESCUE=rescue, RESCUE_FAIL=rescue_fail, QUERY_EXTRA=query_extra, PKGS=pkgs, STOCKLESS=stockless, PKGEXTRA=pkgextra, VERIFIER_EMPTY=verifier_empty, DIALOG=dialog, TCLTV=tcltv, RESTORE_FAIL=restore_fail, WATCHDOG=watchdog, ROLE=role, RESOLVE=resolve, INSTALL_MODE=install_mode, NOHOME=nohome, WRAITH_HOME=wraith_home, WIFI=wifi, ILLEGAL=illegal, VERIFY=verify, VANISH=vanish, CURL_MODE=curl_mode, PATH=f"{bin_}:{os.environ['PATH']}", PY=str(bin_ / "py"), T=str(t),
-               FAIL_SWITCHES=str(fail_switches), FIRST_DROP=first_drop, DOWN_POLLS=str(down_polls),
+               FAIL_SWITCHES=str(fail_switches), TAKEN_BACK=taken_back, FIRST_DROP=first_drop, DOWN_POLLS=str(down_polls),
                WIFI_AFTER=wifi_after, WIFI_READ=wifi_read, START=start, FRONT=front, DROP_AT=drop_at, DISABLED=disabled, CAST=cast, CAST_WIZ=cast_wiz, MAKER=maker, DEVICE=device, **({"URTV_WIFI_WAIT": wifi_wait} if wifi_wait is not None else {}), **({"URTV_WIFI_KEEP": wifi_keep} if wifi_keep is not None else {}), URTV_KEEP_STOCK="1" if keep else "0", FACTORY=factory, J=str(tree / "optimize" / "run" / "home-switch.json"))
     r = subprocess.run(["bash", str(tree / "optimize" / script), *args], env=env, capture_output=True, text=True)
     log = (t / "log").read_text().split() if (t / "log").exists() else []
@@ -574,6 +580,10 @@ cases += [
      lambda c, o, l: c == 0 and "rescue-install" not in l and l.count("installed") == 1),
     ("the rescue update fails: a warning line, the install still finishes (exit 0, Launcher is home) (review F157)", run("rs2", 0, "", rescue="old", rescue_fail="yes"),
      lambda c, o, l: c == 0 and "rescue-fail" in l and "تنبيه: ما قدرنا نحدّث «إنقاذ تلفزيونك»" in o and "Launcher is home" in o),
+    ("4.4: every command that gives ours Home asks the TV's own word right before it, on the TV", run("tb0", 0, "", keep=True),
+     lambda c, o, l: c == 0 and "asked-on-tv" in l and "ours-unasked" not in l),
+    ("4.4: the TV's own rescue ran while the switch did (its word is no at the end): the stock home is put back, the journal says restored, a plain skip", run("tb1", 0, "", keep=True, taken_back="switch"),
+     lambda c, o, l: c == 0 and "restore-stock" in l and l[-1] == "journal-restored" and "Home switch skipped: the TV's own home stays, because its remote has not been tested" in o and "Launcher is home" not in o),
     ("keep: ADB drops in the switch: the TV back, switched again, still nothing off", run("k12", 1, "stock", keep=True),
      lambda c, o, l: c == 0 and AGAIN in o and NO_OFF(l) and "Launcher is home" in o),
 ]
