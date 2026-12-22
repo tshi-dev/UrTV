@@ -35,6 +35,7 @@ check("2: the write of PASSED stands still over the trial's end, and its alarm c
 check("3: a working 4.3.x TV whose first look is killed at a write: EXISTING at the next", g("R3") == "EXISTING EXISTING", g("R3"))
 check("6: a debt is open: no new trial, and the app is turned on again later", g("R6") == "started=false ledger= owed=false", g("R6"))
 check("8: the counter cannot be written and the adb is gone: the tries end at the cap", g("R8") == "alarms=40 set=false", g("R8"))
+check("8: no word of a failure can be written at all: the alarms end too, and ours answers no Home", g("R8b") == "began=true bounded=true set=false mayAnswer=false", g("R8b"))
 check("9: a no to the trial by hand counts at once, also when the disk does not take it; written when it does", g("R9") == "first=true again=false written=true front=true", g("R9"))
 check("found by the storm (seeds 198888, 249810, 290044 of the first try): the rescue is killed between its alarm and the next one: it is called again", g("R10") == "FAILED ours=false owed=false", g("R10"))
 last = s.stdout.strip().splitlines()[-1] if s.stdout.strip() else s.stderr[-600:]

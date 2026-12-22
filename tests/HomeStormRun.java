@@ -416,6 +416,10 @@ public final class HomeStormRun {
         Tv c = passed(true); c.adb = false;
         c.person("person"); c.pause(20_000); c.disk = false; c.pause(48 * 3_600_000L);
         System.out.println("R8 alarms=" + c.alarms + " set=" + (c.giveBack != null));
+        Tv v = new Tv(1, false); boolean[] began = {false};
+        v.disks.files.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.NONE).text());
+        v.spawn(v.rescue, "trial", () -> { began[0] = !v.book().start(60_000).isEmpty(); v.disk = false; }); v.pause(48 * 3_600_000L);
+        System.out.println("R8b began=" + began[0] + " bounded=" + (v.alarms > 10 && v.alarms <= 80) + " set=" + (v.giveBack != null || v.ofTrial != null) + " mayAnswer=" + v.trust().mayAnswer());
         // found by the storm: an alarm came, and the process is killed before the next one is set
         Tv q = passed(true); q.adb = false; q.person("person"); q.pause(20_000); q.killPut = "home-retries.txt"; q.pause(60_000); q.calm();
         System.out.println("R10 " + q.trust().state + " ours=" + q.oursHolds() + " owed=" + q.trust().owed());

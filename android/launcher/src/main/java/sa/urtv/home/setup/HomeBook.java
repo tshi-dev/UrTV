@@ -104,34 +104,36 @@ final class HomeBook {
 
     private Due failNow(HomeTrust raw, String id, String why) {
         if (!id.isEmpty() && !raw.live(id)) return Due.NOTHING;
-        tv.armRecovery(SetupEngine.backoffSeconds(0), FAIL + id);   // before the word is written: whoever is killed between the two is called again
+        again(0, FAIL + id);   // before the word is written: whoever is killed between the two is called again
         if (!save(HomeTrust.DEBT, of(HomeTrust.State.FAILED, raw, newId()).with("why", why == null ? "" : why).with("step", raw.get("step")).with("old", raw.get("old")).with("lost", raw.get("lost")))) return later(FAIL + id);
         try { store.put(Tries.FILE, ""); } catch (IOException ignored) { }
         tv.disarmTrial();
+        lates = 0;
         return Due.RESCUE;
     }
 
+    /** how often a word was put off since the last failure that was written: a disk that takes no word at all must not wake the TV for ever */
     private int lates;
 
-    /** rule A: nothing was changed; the same word comes again, a little later each time, and not for ever on a TV whose disk is broken */
-    private Due later(String word) {
-        if (lates >= Tries.CAP) return Due.LATER;
-        int s = SetupEngine.backoffSeconds(lates++);
+    /** rule A: nothing was changed; the same word comes again, a little later each time */
+    private Due later(String word) { again(lates++, word); return Due.LATER; }
+
+    private void again(int n, String word) {
+        if (n >= Tries.CAP || lates > Tries.CAP) return;
+        int s = SetupEngine.backoffSeconds(n);
         if (word.isEmpty() || word.startsWith(FAIL)) tv.armRecovery(s, word); else tv.armTrial(s, word);
-        return Due.LATER;
     }
 
     /** an alarm came ({@code word}: the trial it was set for, a failure to write, "" the give-back's own) or the TV started */
     Due due(String word) {
         String w = word == null ? "" : word;
         HomeTrust found = raw();   // the alarm that came is used up: whoever is killed from here on is called again
-        if (found.owed()) tv.armRecovery(SetupEngine.backoffSeconds(0), "");
-        else if (w.startsWith(FAIL)) tv.armRecovery(SetupEngine.backoffSeconds(0), w);
-        else if (found.state == HomeTrust.State.TRIAL) tv.armTrial(SetupEngine.backoffSeconds(0), found.get("id"));
+        if (found.owed()) again(0, "");
+        else if (w.startsWith(FAIL)) again(0, w);
+        else if (found.state == HomeTrust.State.TRIAL) again(0, found.get("id"));
         java.io.Closeable l = lock();
         if (l == null) return later(w);
         try {
-            lates = 0;
             HomeTrust raw = raw(), t = raw.at(tv.boot(), tv.elapsed());
             if (raw.owed()) return Due.RECOVER;
             if (w.startsWith(FAIL)) return failNow(raw, w.substring(FAIL.length()), "late");

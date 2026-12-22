@@ -42,7 +42,7 @@ words = [w for w in words if "lock();" in w[:1200]]
 check("every word of it is a comparison and a write under the one lock, and none goes on without it", len(words) == 10 and all(re.search(r"if \(l == null\) return (\"\"|false|later\(.*?\)|Due\.NOTHING);", w) and "finally { free(l); }" in w for w in words) and book.count("= lock();") == 10, [w[:40] for w in words])
 check("the add-on may only ask; every other word is this app's own", prov.index("HomeState.TRUST.equals(method)") < prov.index("Binder.getCallingUid() != Process.myUid()") < prov.index("switch (method)"))
 f_ = book[book.index("private Due failNow("):]
-check("a failure: the next alarm is set before the word is written, so a rescue killed at any point is called again", f_.index("tv.armRecovery(") < f_.index("save(HomeTrust.DEBT"))
+check("a failure: the next alarm is set before the word is written, so a rescue killed at any point is called again", f_.index("again(0, FAIL + id)") < f_.index("save(HomeTrust.DEBT"))
 order = [resc.index(x) for x in ('put(SetupEngine.HOME_WANTED, "")', "tellAddon(app);", 'thread("rescue-open"', 'thread("rescue-adb"')]
 check("the rescue: the add-on told, the TV's home opened, then adb", order == sorted(order), order)
 check("each outside call on a thread of its own", all(f'thread("{n}"' in resc for n in ("rescue-open", "rescue-adb", "rescue-addon")) and "endHome(app);" in resc)
