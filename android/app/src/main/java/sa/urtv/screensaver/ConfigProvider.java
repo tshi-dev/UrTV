@@ -44,8 +44,12 @@ import java.util.List;
  *   phone_set  extras city, home_panel, idle, lang -> ok (and idle_denied when the TV does not let this app change the idle time), the same checks as SaverReceiver SET (it is that code)
  *              also stocks and markets: the home's «الأسواق» page («أضف إلى قائمتي», «أظهره في شريط الأسواق»); the phone's API never sends them
  *   phone_cities  arg = words           -> cities: the built-in names that match (at most 20)
+ *   games_copy (READ_CONFIG) -> copy: the games' settings; phone_games_restore  extras copy -> written (GamesCopy, 4.4 «نسخة احتياطية»)
  *   phone_backup_restore  extras copy (SettingsCopyRule's text) -> written: how many values were written, -1 for none (4.4 «نسخة احتياطية»)
  * Nothing else can be set this way.
+ *
+ * 4.4, for the move to one app (MoveExportRule; nothing calls it yet): call «move_export» -> list (JSON), then openFile .../move/NAME for a listed NAME,
+ * read only. Both need READ_CONFIG and a caller signed with our key.
  */
 public class ConfigProvider extends ContentProvider {
     @Override public boolean onCreate() { return true; }
@@ -107,6 +111,23 @@ public class ConfigProvider extends ContentProvider {
             out.putString("copy", SettingsCopy.export(c));
             return out;
         }
+        if ("move_export".equals(method)) {
+            Context c = getContext();
+            if (c == null || !MoveExport.callerAllowed(c)) throw new SecurityException("our apps only");
+            Bundle out = new Bundle();
+            out.putString("list", MoveExport.list(c));
+            return out;
+        }
+        if ("games_copy".equals(method)) {   // 4.4 «نسخة احتياطية»: the games' settings (GamesCopy), as text
+            Context c = getContext();
+            if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                throw new SecurityException("the home only");
+            java.util.Map<String, java.util.Map<String, ?>> files = new java.util.HashMap<>();
+            for (String f : GamesCopy.FILES) files.put(f, c.getSharedPreferences(f, Context.MODE_PRIVATE).getAll());
+            Bundle out = new Bundle();
+            out.putString("copy", SettingsCopyRule.encode(GamesCopy.flat(files)));
+            return out;
+        }
         if (method == null || !method.startsWith("phone_")) return super.call(method, arg, extras);
         Context c = getContext();
         if (c.checkCallingPermission(PHONE_PERMISSION) != android.content.pm.PackageManager.PERMISSION_GRANTED)
@@ -116,6 +137,23 @@ public class ConfigProvider extends ContentProvider {
         switch (method) {
             case "phone_backup_restore": {   // 4.4 «نسخة احتياطية»: what the person confirmed on the home's screen (SettingsCopy.applyBackup)
                 out.putInt("written", SettingsCopy.applyBackup(c, extras == null ? null : extras.getString("copy")));
+                return out;
+            }
+            case "phone_games_restore": {   // 4.4 «نسخة احتياطية»: the games' settings the person confirmed on the home's screen
+                java.util.Map<String, Object> vals = SettingsCopyRule.decode(extras == null ? null : extras.getString("copy"));
+                int n = vals == null ? -1 : 0;
+                if (vals != null) for (java.util.Map.Entry<String, java.util.Map<String, Object>> file : GamesCopy.split(vals).entrySet()) {
+                    android.content.SharedPreferences.Editor e = c.getSharedPreferences(file.getKey(), Context.MODE_PRIVATE).edit();
+                    for (java.util.Map.Entry<String, Object> v : file.getValue().entrySet()) {
+                        Object x = v.getValue();
+                        if (x instanceof Boolean) e.putBoolean(v.getKey(), (Boolean) x);
+                        else if (x instanceof Integer) e.putInt(v.getKey(), (Integer) x);
+                        else e.putString(v.getKey(), (String) x);
+                        n++;
+                    }
+                    if (!e.commit()) { n = -1; break; }
+                }
+                out.putInt("written", n);
                 return out;
             }
             case "phone_photo_add": {   // 4.3: «صوري» from a paired phone (the launcher's /api/photo): a JPEG the phone re-encoded
@@ -248,6 +286,11 @@ public class ConfigProvider extends ContentProvider {
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
         Context c = getContext();
         java.util.List<String> seg = uri.getPathSegments();
+        if (seg.size() >= 2 && "move".equals(seg.get(0))) {
+            File f = "r".equals(mode) && MoveExport.callerAllowed(c) ? MoveExport.open(android.text.TextUtils.join("/", seg.subList(1, seg.size()))) : null;
+            if (f == null) throw new FileNotFoundException();
+            return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
+        }
         if (seg.size() == 2 && "own".equals(seg.get(0)) && "r".equals(mode)) {
             int n;
             try { n = Integer.parseInt(seg.get(1)); } catch (NumberFormatException e) { throw new FileNotFoundException(); }
