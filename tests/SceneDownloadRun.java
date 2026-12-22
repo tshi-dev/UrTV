@@ -49,6 +49,14 @@ public final class SceneDownloadRun {
         return again(files, pack);
     }
 
+    /** a folder as the app itself unpacked it */
+    static void fill(File root, String name, String folder, byte[] zip) throws Exception {
+        File d = new File(root, name + "/scenes/" + folder); d.mkdirs();
+        try (java.util.zip.ZipInputStream z = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(zip))) {
+            for (ZipEntry e; (e = z.getNextEntry()) != null; ) Files.copy(z, new File(d, e.getName()).toPath());
+        }
+    }
+
     static String again(File files, String pack) throws Exception {
         java.lang.reflect.Field here = SceneDownload.class.getDeclaredField("here");
         here.setAccessible(true);
@@ -86,10 +94,16 @@ public final class SceneDownloadRun {
             System.out.println("broken " + broken[i][0] + "\t" + run(root, "broken" + i, "saudi", "saudi.2"));
         }
         host("saudi", 6, z);
-        System.out.println("unplugged\t" + run(root, "unplugged", "saudi", "saudi.3", "saudi.part"));
+        fill(root, "unplugged", "saudi.3", z);
+        System.out.println("unplugged\t" + run(root, "unplugged", "saudi", "saudi.part"));
         host("couch", 4, z);
-        System.out.println("couch\t" + run(root, "couch", "couch", "couch.2"));
+        fill(root, "couch", "couch.2", z);
+        System.out.println("couch\t" + run(root, "couch", "couch"));
+        fill(root, "hurt", "saudi.3", pack("fog.jpg", null));   // a version that looked at the list only kept it
+        System.out.println("hurt\t" + run(root, "hurt", "saudi", "saudi.2"));
         Net.files.clear();
+        fill(root, "hurtoff", "saudi.3", pack("najran.jpg", bad));
+        System.out.println("hurtoff\t" + run(root, "hurtoff", "saudi", "saudi.2"));
         System.out.println("offline\t" + run(root, "offline", "saudi", "saudi.2"));
     }
 }

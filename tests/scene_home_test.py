@@ -213,7 +213,7 @@ if shutil.which("javac"):
     STUBS = {
         "android/content/Context.java": "package android.content; public class Context { public static final int MODE_PRIVATE = 0; final java.io.File f; final SharedPreferences p = new SharedPreferences(); "
                                         "public Context(java.io.File f) { this.f = f; } public java.io.File getFilesDir() { return f; } public SharedPreferences getSharedPreferences(String n, int m) { return p; } }",
-        "android/content/SharedPreferences.java": "package android.content; public class SharedPreferences { public long getLong(String k, long d) { return d; } public SharedPreferences edit() { return this; } "
+        "android/content/SharedPreferences.java": "package android.content; public class SharedPreferences { public long getLong(String k, long d) { return d; } public int getInt(String k, int d) { return d; } public SharedPreferences putInt(String k, int v) { return this; } public SharedPreferences edit() { return this; } "
                                                   "public SharedPreferences putLong(String k, long v) { return this; } public void apply() { } }",
         "sa/urtv/home/Net.java": "package sa.urtv.home; final class Net { static final java.util.Map<String, byte[]> files = new java.util.HashMap<>(); static final class Reply { int status; byte[] body; } "
                                  "static Reply get(String u, String t, int a, int b, int max) throws java.io.IOException { Reply r = new Reply(); r.body = files.get(u.substring(u.lastIndexOf('/') + 1)); "
@@ -237,6 +237,8 @@ if shutil.which("javac"):
     check(f"…a pack that is not whole though its digest is right ({len(broken)} kinds: its list, its credits, a picture missing or not opening, the unpacking stopped half way): the old scenes stay and nothing of it is left on the disk",
           len(broken) == 14 and set(broken.values()) == {"saudi.2\tsaudi.2\tfalse"}, {k: v for k, v in broken.items() if v != "saudi.2\tsaudi.2\tfalse"})
     check("…a work folder left by a power cut goes the next time", got["unplugged"] == "saudi.3\tsaudi.3\tfalse", got["unplugged"])
+    check("…a pack that an earlier version kept with a picture missing or broken: the older pack stays and shows, and the whole one comes when there is a network",
+          (got["hurt"], got["hurtoff"]) == ("saudi.2,saudi.3\tsaudi.3\ttrue", "saudi.2\tsaudi.2\tfalse"), got)
     check("…the Couch TV pack is not downloaded again", got["couch"] == "couch.2\tcouch.2\tfalse", got)
 else:
     print("SKIP the packs on their way to a TV: no javac here")

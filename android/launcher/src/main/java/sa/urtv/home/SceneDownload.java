@@ -86,8 +86,14 @@ final class SceneDownload {
     /** true: the pack's files came now */
     private static boolean work(Context app, String pack) {
         delete(part(app, pack));   // the TV was unplugged half way through the last one
-        if (whole(folder(app.getFilesDir(), pack, data(pack)))) { older(app, pack); here.add(pack); return false; }
         android.content.SharedPreferences sp = app.getSharedPreferences("scenes", Context.MODE_PRIVATE);
+        File now = folder(app.getFilesDir(), pack, data(pack));
+        if (whole(now) && sp.getInt("looked:" + pack, 0) != data(pack)) {   // kept by a version that looked at the list only: every picture is opened once, before an older pack goes
+            boolean good;
+            try { good = good(now, pack); } catch (java.io.IOException | OutOfMemoryError e) { return false; }   // not known now: nothing is taken away, asked again at the next start
+            if (good) sp.edit().putInt("looked:" + pack, data(pack)).apply(); else delete(now);
+        }
+        if (whole(now)) { older(app, pack); here.add(pack); return false; }
         if (System.currentTimeMillis() - sp.getLong("failedAt:" + pack, 0) < RETRY_MS) return false;
         boolean ok = false;
         try { ok = fetch(app, pack); } catch (Exception | OutOfMemoryError ignored) { }
