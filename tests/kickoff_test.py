@@ -118,7 +118,7 @@ check("the UI review: no edge on any notice (home, add-on, «جرّب التنب
       not any("setStroke(" in x for x in (over, xnote, tryj)) and all("bg.setColor(0xFF0C0E12);" in x for x in (over, xnote, tryj))
       and "border:" not in _spk and "background:rgb(12,14,18);" in _spk and "#spkick.goal{border-color" not in js)
 check("the UI review: the timer bar neutral (white at 35 %), square ends, 3 px at 1080 and 2 at 720, never gold",
-      "#spkick .kb{height:max(2px,.28vh);margin:0 -1.5vw;background:rgba(255,255,255,.35);border-radius:0;" in js and "#E9C46A" not in js.split("#spkick .kb{", 1)[1][:200]
+      "#spkick .kb{height:2px;height:max(2px,.28vh);margin:0 -1.5vw;background:rgba(255,255,255,.35);border-radius:0;" in js and "#E9C46A" not in js.split("#spkick .kb{", 1)[1][:200]
       and "bar.setBackgroundColor(0x59FFFFFF);" in tryj and "new LinearLayout.LayoutParams(-1, Math.max(2, Math.round(3 * u)))" in tryj and "g.setColor(GOLD)" not in tryj)
 check("…the notices' look and timing unchanged: 8 s, the top right, the slide of 450 ms, the names at 38 and the head at 24",
       over.count("SHOW_MS = 8_000L") == 1 and "Gravity.TOP | Dir.start(true)" in over and over.count("setDuration(450)") == 2

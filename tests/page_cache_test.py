@@ -17,7 +17,7 @@ def check(what, ok, extra=""):
 def text(p): return (ROOT / p).read_text(encoding="utf-8")
 
 t = text("src/template.html")
-check("fetchT revalidates (cache:'no-cache'), never 'no-store'", "fetch(url,{cache:'no-cache', signal:c.signal})" in t and "no-store" not in t)
+check("fetchT revalidates (cache:'no-cache'), never 'no-store'", "fetch(url, c ? {cache:'no-cache', signal:c.signal} : {cache:'no-cache'})" in t and "no-store" not in t)
 check("the page has one fetch( only, fetchT's (every data file goes through it)", len(re.findall(r"\bfetch\(", t)) == 1, len(re.findall(r"\bfetch\(", t)))
 for p in ("android/app/src/main/java/sa/urtv/screensaver/ScreenView.java", "android/launcher/src/main/java/sa/urtv/home/HomeCard.java", "android/launcher/src/main/java/sa/urtv/home/MatchesActivity.java"):
     s = text(p)
