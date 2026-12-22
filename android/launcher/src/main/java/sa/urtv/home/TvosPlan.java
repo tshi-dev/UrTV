@@ -76,8 +76,8 @@ final class TvosPlan {
         return 0.92f;
     }
 
-    /** how far from a line its patch is still whole, and where it ends (px of 1080): a soft place, never a box */
-    static final int PATCH_IN = 22, PATCH_OUT = 170;
+    /** how far from a line its patch is still whole, and where it ends (px of 1080): a soft place, never a box; the darker it is, the farther it fades (a white sky) */
+    static final int PATCH_IN = 14, PATCH_OUT = 150, PATCH_MORE = 460;
 
     /** the patches of all the lines together, as alphas (0 to 255) of TINT over the screen, w x h; null when no line needs any (the approved pictures) */
     static byte[] patches(int[] seen, int w, int h, Line[] lines) {
@@ -86,13 +86,14 @@ final class TvosPlan {
             float need = need(seen, w, h, n);
             if (need <= 0f) continue;
             if (a == null) a = new float[w * h];
+            float to = PATCH_OUT + PATCH_MORE * need;
             for (int y = 0; y < h; y++) {
                 float py = (y + 0.5f) * 1080 / h, dy = Math.max(0f, Math.max(n.t - py, py - n.b));
-                if (dy > PATCH_OUT) continue;
+                if (dy > to) continue;
                 for (int x = 0; x < w; x++) {
                     float px = (x + 0.5f) * 1920 / w, dx = Math.max(0f, Math.max(n.l - px, px - n.r)), d = (float) Math.sqrt(dx * dx + dy * dy);
-                    if (d >= PATCH_OUT) continue;
-                    float u = Math.max(0f, (d - PATCH_IN) / (PATCH_OUT - PATCH_IN)), v = need * (1f - u * u * (3f - 2f * u));
+                    if (d >= to) continue;
+                    float u = Math.max(0f, (d - PATCH_IN) / (to - PATCH_IN)), v = need * (1f - u * u * (3f - 2f * u));
                     if (v > a[y * w + x]) a[y * w + x] = v;
                 }
             }

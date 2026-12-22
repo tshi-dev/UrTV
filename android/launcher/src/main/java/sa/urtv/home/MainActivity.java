@@ -3027,7 +3027,7 @@ public class MainActivity extends Activity {
                 cards.add(((ViewGroup) box).getChildAt(0));
             }
             for (int i = shown; i < n; i++) line.addView(new View(this), dockCell(i, n, dockCards.size()));   // fewer apps: still a favourite's width each
-            kindRowsBox.addView(line, new LinearLayout.LayoutParams(-1, -2));
+            kindRowsBox.addView(line, llp(-1, -2, 0, 0, 0, tv != null ? bar(TvosPlan.TILE_GAP) : 0));   // «tvOS»: the other apps follow with no name over them
             kindCards.add(cards);
         }
         wireFocus();
@@ -5936,6 +5936,7 @@ public class MainActivity extends Activity {
         // The grid sits over the photo's busiest middle part, so dim it while browsing apps.
         float shade = alpha < 1f ? 1f : 0f;
         if (shadeTo != shade) { shadeTo = shade; gridShade.animate().alpha(shade).setDuration(Motion.MS).setInterpolator(Motion.ease()).start(); }
+        if (tv != null) tv.tray(tray).dim(shade > 0f ? palette().shade : 0);
     }
 
     // ---------------------------------------------------------------- wallpaper

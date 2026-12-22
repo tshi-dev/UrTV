@@ -4285,7 +4285,7 @@ const heroPrayer = () => {
     x: PRAYERS.map((x, k) => ({k: prayerName(x), v: timeParts(x.h, x.mi).t, on: k === i}))};
 };
 const HDOT = '\u0001';   // the dot between two facts, drawn (the TV's font writes «·» beside a digit like ٠); a screen reader has the comma
-const heroText = s => esc(s).replace(/([0-9\u0660-\u0669])\u0001(?=[0-9\u0660-\u0669])/g, '$1' + SEP).split(HDOT).join('<i class="hdot">\u060c </i>');
+const heroText = s => esc(s).replace(/([0-9\u0660-\u0669])\u0001(?=[0-9\u0660-\u0669])/g, '$1' + SEP).split(HDOT).join('<i class="hdot">' + (document.documentElement.lang === 'en' ? '\u002c' : '\u060c') + ' </i>');
 const heroSides = ev => [teamAr(ev.strHomeTeam, ev.idHomeTeam), teamAr(ev.strAwayTeam, ev.idAwayTeam)];
 function heroMatch(){   // a followed team's game: the one under way, else the next
   const now = Date.now(), live = focusGames(now, true)[0], ev = live || nextTeamGame(now);

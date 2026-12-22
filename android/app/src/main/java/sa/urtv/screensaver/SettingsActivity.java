@@ -195,6 +195,7 @@ public class SettingsActivity extends Activity {
             width = th.px(TvosHub.WIDTH) + 2 * th.px(TvosHub.PAD);   // the rows' box a little wider: the focused one grows in it
             gapPx = th.px(TvosHub.WIDTH - TvosHub.LIST - TvosHub.PREVIEW) - th.px(TvosHub.PAD);
             list.setPadding(th.px(TvosHub.PAD), th.px(TvosHub.TITLE_TOP), th.px(TvosHub.PAD), th.px(48));
+            list.setClipToPadding(false);
         }
         if (cs != null) {
             list.setPadding(cs.px(CouchStyle.PAD), 0, cs.px(CouchStyle.PAD), cs.px(3f));
@@ -223,9 +224,10 @@ public class SettingsActivity extends Activity {
         if (ts == null) {
         panes.addView(sideScroll, sideLp);
         panes.addView(scroll, new LinearLayout.LayoutParams(width - sideWidth - gapPx + (cs != null ? cs.px(CouchStyle.PAD) : 0), -1));
-        } else {   // «tvOS»: the rows at the start side, the section's icon at the other
-            sideLp.setMarginEnd(0);
-            sideLp.setMarginStart(gapPx);
+        } else {   // «tvOS»: the list on the left and the preview on the right, in Arabic too (the approved picture)
+            panes.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            sideLp = new LinearLayout.LayoutParams(sideWidth, -1);
+            sideLp.leftMargin = gapPx;
             panes.addView(scroll, new LinearLayout.LayoutParams(width - sideWidth - gapPx, -1));
             panes.addView(sideScroll, sideLp);
         }

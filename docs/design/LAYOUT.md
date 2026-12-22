@@ -160,7 +160,7 @@ which must show as its monogram.
 ## 9. What is not here
 
 The football home's three widgets (their page's own layout, `fb*`) were already on the grid's edges in the before shots; their type is still the
-page's (some under 22): listed in LAYOUT-QA.md. «tvOS» (the layout) keeps its own row (`CardBox.tvosRow`). Rows on ↓ and settings backup are another
+page's (some under 22): listed in LAYOUT-QA.md. «tvOS» (the layout) shows one card at a time (§11). Rows on ↓ and settings backup are another
 session's.
 
 ## 10. The look «كنبة», whole
@@ -208,3 +208,39 @@ while it is there. One card alone is one of the three, in the middle, and the tr
 **Light.** The same picture with light cards and dark words on them. Never a white wash over the photo.
 
 **A large font** makes the words at the top and the names 1.15 times as large at most; the clock and the boxes stay.
+
+## 11. The look «tvOS», whole
+
+Approved on three pictures, 22 December 2026 (the prayer, the match, the settings). Every number is px of the 1920 x 1080 screen, scaled by the screen's height,
+in **one file with no Android in it**, `TvosPlan` (the home), and in `TvosHub` (the settings). The backdrop and the glass are «كنبة»'s (`CouchStage`,
+`CouchGlass`) with this look's skin; the other looks use none of the numbers.
+
+| Part | Numbers | In code |
+|---|---|---|
+| **The two edges** | 122 at each side | `TvosPlan.SIDE` |
+| **The top** | 54 down, 76 high: a glass pill with the temperature, one word and the city at the start side; the clock (32) and the one button at the end side | `TvosHome`, `PillBar.at` |
+| **The card** | one at a time, words only, on the photo: a label (28), one strong line (84), one line (30), and up to five small columns; 316 from the top | `src/template.html` `#hero=1`, `HomeCard` |
+| **The dots** | 716: 9 wide, 26 for the card that shows, 12 between | `TvosPlan.dots` |
+| **The tray** | six tiles of 240 x 144 (radius 20), 36 between, 28 inside, 200 high at 752, radius 36 | `TvosPlan.TILE_W`, `TRAY_TOP` |
+| **The rest of the apps** | the same six columns, from 988; the page scrolls | `MainActivity` |
+| **The focus** | a tile 1.14; the card gets the glass under its words; 240 ms | `TvosPlan.FOCUS`, `TvosHome.Plate` |
+| **The settings** | a list of 860 and a preview of 760; rows of 74 in groups; the focus a white row, 1.035 | `TvosHub` |
+
+**Whose turn.** The order: a match on now, a prayer within 60 minutes, then the person's own cards in their order. Only cards the person chose; three at most, as
+in every look. Never chosen a card: the next prayer, the team's match, the weather. The card changes every 12 seconds by itself, only while no key was pressed for
+a whole turn, the card has no focus, the home is in front and Android's animations are on (`TvosPlan.turns`). With the focus on it, right and left change it by
+hand; OK opens the cards that have a page (tasks, stocks), else it shows the next one. The home asks and the page answers (`heroTurn`): there is no timer in the page.
+
+**Words on any photo.** The approved pictures' two gradients are always there. The photo is measured once at 240 x 135 off the UI thread, and where a line of words
+has less than 4.5 to 1 (the dots 3 to 1) a soft patch of the same dark goes behind that line only, as dark as it takes (`TvosPlan.patches`). It changes with the
+card and the scene. The temperature's glass gets its dark the same way (`TvosPlan.under`). `tests/tvos_plan_test.py` measures all 16 scenes and even greys up to white.
+
+**Focus.** The card is one target over its words. With one card and nothing to open, or no card, it is not there at all: hidden, its arrows point nowhere, and the
+focus goes to the tray first (`TvosCards.hide`; Android 8.0 follows a hidden view's arrows for ever).
+
+**An app without a banner** is a plain tile with its icon; its name stands under the tray while it has the focus.
+
+**The settings' preview** is the last picture the home took of itself (`HomeSnapshot`, through the launcher's provider, read only), and only when it is newer than
+the last change of look; else the ready look's own picture. OK on «الشكل» shows the ready looks, each with its picture before it is chosen.
+
+**A weak TV** (`Ram.low`): flat glass, nothing grows in the settings. **Light:** the same photo and white words on it; the glass is light with dark words.

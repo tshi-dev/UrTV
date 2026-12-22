@@ -175,10 +175,15 @@ final class CouchGlass {
             }
             fill.setColor(nowShader == null ? skin.flat(kind, now.tint, light) : skin.fill(kind, now.tint, light));
             c.drawRoundRect(r, radius, radius, fill);
+            if (dim != 0) { fill.setColor(dim); c.drawRoundRect(r, radius, radius, fill); }
             edge.setColor(skin.line(light));
             float in = stroke / 2f;
             c.drawRoundRect(r.left + in, r.top + in, r.right - in, r.bottom - in, radius - in, radius - in, edge);
         }
+
+        private int dim;
+        /** the picture behind it is dimmed («tvOS» over the page of apps): the glass too (0: no) */
+        void dim(int color) { if (dim != color) { dim = color; invalidateSelf(); } }
 
         private Baked underOf;
         private boolean underLight;
