@@ -1,0 +1,179 @@
+name: Android 8.0 freeze, side by side
+
+# The same keys on three builds, on GitHub's own Android 8.0 emulator (tester/auto/ci/freeze26/run.py): the released 4.3.8, 4.4 before the fix, and this commit.
+# The first two must freeze and this one must not: the job «answer» says PROVEN only then (a build that must freeze and did not makes everything NOT PROVEN). It reads the repository and uploads its reports: it pushes and publishes nothing, and no APK leaves it (they
+# hold private fonts: from the build to the emulators in this branch's own cache, never in an artifact; the last job deletes that cache, so a second try needs all jobs run again). Run it by pushing a NEW branch test/44-freeze-<name>.
+on:
+  push:
+    branches: ['test/44-freeze-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: freeze26
+  cancel-in-progress: true
+
+env:
+  BEFORE: 86a256344   # 4.4 before the fix: an ancestor of this branch
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: tshi-dev/urtv-fonts
+          token: ${{ secrets.FONTS_TOKEN }}
+          path: .fonts-private
+          persist-credentials: false
+      - name: The three sources, the private fonts, the pages
+        run: |
+          mkdir -p src-before src-released
+          git archive "$BEFORE" | tar x -C src-before
+          git archive v4.3.737 | tar x -C src-released
+          for d in . src-before src-released; do
+            cp .fonts-private/web/*.woff2 "$d/assets/fonts/"
+            mkdir -p "$d/android/launcher/src/main/assets/fonts"
+            cp .fonts-private/android/*.otf "$d/android/launcher/src/main/assets/fonts/"
+          done
+          rm -rf .fonts-private
+          for d in . src-before src-released; do (cd "$d" && python3 src/build.py) || [ "$d" != . ]; done   # an archive has no history: its committed page is good enough
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Build the debug APKs
+        env:
+          URTV_BRANCH: ${{ github.ref_name }}
+        run: |
+          again() { for t in 1 2 3 4 5; do "$@" && return 0; echo "try $t failed"; sleep $((t * 45)); done; return 1; }
+          for p in fixed:. before:src-before released:src-released; do
+            n=${p%%:*} d=${p#*:}
+            again env GITHUB_RUN_NUMBER=900 gradle -p "$d/android" :app:assembleDebug :launcher:assembleDebug --no-daemon
+            mkdir -p "apks/$n"
+            cp "$d/android/app/build/outputs/apk/debug/app-debug.apk" "$d/android/launcher/build/outputs/apk/debug/launcher-debug.apk" "apks/$n/"
+          done
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"   # the keys at exact moments: a tool of the test, beside the APKs, never in one
+          jar=$(ls -d "$ANDROID_HOME"/platforms/android-[0-9]*/android.jar | sort -V | tail -1)
+          mkdir -p keys
+          javac --release 8 -cp "$jar" -d keys tester/auto/ci/freeze26/FreezeKeys.java
+          "$tools/d8" --min-api 26 --lib "$jar" --output apks/freezekeys.jar keys/*.class
+          ls -l apks apks/*
+      - uses: actions/cache/save@v4
+        with:
+          path: apks
+          key: freeze26-apks-${{ github.run_id }}
+
+  tv:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - {build: released, expect: hang, ram: 1024}
+          - {build: before, expect: hang, ram: 1024}
+          - {build: fixed, expect: none, ram: 1024}
+          - {build: fixed, expect: none, ram: 2048}
+    env:
+      BUILD: ${{ matrix.build }}
+      RAM: ${{ matrix.ram }}
+      EXPECT: ${{ matrix.expect }}
+      APKS: apks/${{ matrix.build }}
+      OUT: freeze-out
+      ROUNDS: '16'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: apks
+          key: freeze26-apks-${{ github.run_id }}
+          fail-on-cache-miss: true
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: The rounds
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 26
+          target: android-tv
+          arch: x86
+          profile: tv_720p
+          ram-size: ${{ matrix.ram }}M
+          cores: 2
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: python3 tester/auto/ci/freeze26/run.py
+      - name: The answer
+        if: always()
+        run: |
+          { echo "### ${{ matrix.build }}, ${{ matrix.ram }} MB"; echo '```'; cat freeze-out/result.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || echo "no report"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: freeze26-${{ matrix.build }}-${{ matrix.ram }}
+          path: freeze-out
+          retention-days: 7
+
+  answer:
+    needs: tv
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        continue-on-error: true   # none at all is an answer too: NOT PROVEN
+        with:
+          pattern: freeze26-*
+          path: cells
+      - name: The answer over all four TVs
+        run: |
+          code=0
+          python3 tester/auto/ci/freeze26/run.py answer cells > answer.txt || code=$?
+          cat answer.txt
+          { echo '### The answer'; echo '```'; cat answer.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+
+  clean-up:
+    needs: [build, tv]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write   # only to delete the cache of this run (the APKs hold the private fonts)
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      KEY: freeze26-apks-${{ github.run_id }}
+    steps:
+      - name: Delete the APKs' cache and look again
+        run: |
+          left() { gh api "repos/$GH_REPO/actions/caches?key=$KEY" --jq '.actions_caches[].id'; }
+          for t in 1 2 3 4 5; do
+            ids=$(left) || { sleep 10; continue; }
+            [ -n "$ids" ] || { echo "no cache $KEY is left" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+            for id in $ids; do gh api -X DELETE "repos/$GH_REPO/actions/caches/$id" || true; done
+            sleep 5
+          done
+          echo "::error::the cache $KEY could not be deleted: delete it by hand (it holds the private fonts)"
+          exit 1
