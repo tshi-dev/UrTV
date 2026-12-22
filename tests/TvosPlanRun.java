@@ -43,6 +43,8 @@ public final class TvosPlanRun {
 
     public static void main(String[] a) throws Exception {
         String[] names = a[1].split(",");
+        int[] fine = {0x102030, 0xFFFFFF, 0x102030, 0x102030, 0x102030, 0x102030, 0x102030, 0x102030}, best = TvosPlan.brightest(fine, 4, 2);
+        System.out.println(String.format(Locale.ROOT, "bright\t%06x\t%06x", best[0], best[1]));
         BufferedImage all = javax.imageio.ImageIO.read(new File(a[0]));
         for (int i = 0; i < names.length; i++) {
             int[] px = all.getRGB(0, i * H, W, H, null, 0, W);

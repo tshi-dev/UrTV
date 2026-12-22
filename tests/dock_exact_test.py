@@ -18,7 +18,7 @@ dock, rec, main = read(HOME / "Dock.java"), read(HOME / "DockReceiver.java"), re
 check("dock.sh set saves the row exact", "Dock.saveExact(c, row);" in rec.split('case "sa.urtv.home.SET_DOCK":')[1].split("return;\n            }")[0])
 check("Dock.save (the home's editors) clears it, reset removes it", '.putBoolean("dock_exact", false)' in dock and '.remove("dock_exact")' in dock and '.putBoolean("dock_exact", true)' in dock)
 check("Dock.shown tops up only to the floor", "int floor = AppsEdit.floor(exact(c), row.size(), MIN);" in dock and "while (row.size() < floor && !rest.isEmpty())" in dock)
-check("the home screen's row too", "AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), MIN_DOCK))" in main)
+check("the home screen's row too", "AppsEdit.topUp(have, other, AppsEdit.floor(Dock.exact(this), have.size(), tv != null ? TvosPlan.TILES : MIN_DOCK))" in main)
 if shutil.which("javac"):
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "tests/i18n_home_stub/S.java"), str(HOME / "Tr.java"), str(HOME / "AppsEdit.java"), str(HOME / "FavEdit.java"),

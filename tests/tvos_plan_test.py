@@ -17,11 +17,11 @@ def check(name, ok, detail=""):
     failed += not ok
 
 
-# tests/tvos_scenes.jpg: the 16 scenes at 240 x 135 (what the TV measures on), one under the other, in this order
+# tests/hero_scenes.jpg: the 16 scenes at 240 x 135 (what the TV measures on), one under the other, in this order
 SCENES = "alula dawn dunes edge farasan fog golden hegra hisma najran night redsea sands tamya water riyadh".split()
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *(str(HOME / f) for f in ("TvosPlan.java", "CouchPlan.java", "ScenePlan.java")), str(ROOT / "tests/TvosPlanRun.java")], check=True)
-    out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.TvosPlanRun", str(ROOT / "tests/tvos_scenes.jpg"), ",".join(SCENES)], check=True, capture_output=True, encoding="utf-8").stdout
+    out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.TvosPlanRun", str(ROOT / "tests/hero_scenes.jpg"), ",".join(SCENES)], check=True, capture_output=True, encoding="utf-8").stdout
 rows = [l.split("\t") for l in out.splitlines()]
 get = lambda k: [r[1:] for r in rows if r[0] == k]
 
@@ -40,7 +40,9 @@ check(f"every line on the photo has 4.5 to 1 at least (the marks 3), on all 16 s
       all(v[1] >= 4.5 for v in photo.values()), {k: v for k, v in photo.items() if v[1] < 4.5})
 grey = {k: v for k, v in shade.items() if k[0].startswith("grey")}
 check("the person's own photos too: any even grey, up to white", len(grey) == 28 and all(v[1] >= 4.5 for v in grey.values()), grey)
-check("no more dark than it takes: where the approved gradients are enough nothing is added", all((v[2] == 0) == (v[0] >= 6) for v in shade.values()) and photo["night", "1", "0"][2] == 0, shade)
+check("no more dark than it takes: where the approved gradients are enough nothing is added", all((v[2] == 0) == (v[0] >= 5.2) for v in shade.values()) and photo["night", "1", "0"][2] == 0, shade)
+check("snow or foam finer than the small copy still counts: the words are measured on the brightest of every four points, not on their average", get("bright") == [["ffffff", "102030"]]
+      and "bright = TvosPlan.shaded(TvosPlan.brightest(px, w * 2, h * 2), w, h, rtl)" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/TvosHome.java").read_text(encoding="utf-8"), get("bright"))
 check("the dark is behind the words only: a card of the approved size darkens a seventh of the picture at the very most", all(v[2] <= 1 / 7 for k, v in shade.items() if k[2] == "0"), {k: v for k, v in shade.items() if k[2] == "0" and v[2] > 1 / 7})
 check("a soft place, never a box: no step of more than 5 of 255 from one point to the next (8 px)", all(v[3] <= 5 for v in shade.values()), shade)
 check("the temperature on its glass: 4.5 to 1 over any grey, and nothing under it where it reads", all(float(r[2]) >= 4.5 for r in get("pill")) and float(get("pill")[0][1]) == 0, get("pill"))

@@ -193,7 +193,7 @@ public class SettingsActivity extends Activity {
         if (ts != null) {   // «tvOS» (LAYOUT.md §11): the list at one side, the preview at the other, the same edges as the home
             th = new TvosHub(this, look, ts.light, font("Thmanyah-Regular"), font("Thmanyah-Medium"));
             width = th.px(TvosHub.WIDTH) + 2 * th.px(TvosHub.PAD);   // the rows' box a little wider: the focused one grows in it
-            gapPx = th.px(TvosHub.WIDTH - TvosHub.LIST - TvosHub.PREVIEW) - th.px(TvosHub.PAD);
+            gapPx = th.px(TvosHub.WIDTH - TvosHub.LIST - TvosHub.PREVIEW) - 2 * th.px(TvosHub.PAD);
             list.setPadding(th.px(TvosHub.PAD), th.px(TvosHub.TITLE_TOP), th.px(TvosHub.PAD), th.px(48));
             list.setClipToPadding(false);
         }
@@ -210,7 +210,6 @@ public class SettingsActivity extends Activity {
         side.setLayoutDirection(Dir.layout());
         side.setPadding(dp(4), dp(24), dp(4), dp(16));
         if (cs != null) side.setPadding(0, 0, 0, cs.px(1f));
-        if (th != null) side.setPadding(0, dp(24), th.px(TvosHub.PAD), dp(16));   // the preview ends on the home's edge
         ScrollView sideScroll = new ScrollView(this);   // eleven items: on a small screen the list scrolls with the focus
         sideScroll.setVerticalScrollBarEnabled(false);
         sideScroll.setClipToPadding(false);
@@ -218,7 +217,7 @@ public class SettingsActivity extends Activity {
         sideBox = sideScroll;
         // fixed widths, worked out once (no weights): the side and the rows never move sideways (the TV test of 3.147: after 5 down and
         // 5 up the list went from the left half to the right half and back); the rows' width changes only between the categories and a category
-        sideWidth = cs != null ? cs.px(CouchStyle.SIDE) : th != null ? th.px(TvosHub.PREVIEW) + th.px(TvosHub.PAD) : Math.round(width * 0.36f) - dp(36);
+        sideWidth = cs != null ? cs.px(CouchStyle.SIDE) : th != null ? th.px(TvosHub.PREVIEW) + 2 * th.px(TvosHub.PAD) : Math.round(width * 0.36f) - dp(36);
         pageWidth = width;
         LinearLayout.LayoutParams sideLp = new LinearLayout.LayoutParams(sideWidth, -1);
         sideLp.setMarginEnd(gapPx);

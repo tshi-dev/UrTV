@@ -214,11 +214,11 @@ final class TvosHome implements TvosCards.Around {
             int[] px = new int[w * 2 * h * 2];
             small.getPixels(px, 0, w * 2, 0, 0, w * 2, h * 2);
             if (small != photo) small.recycle();
-            int[] seen = TvosPlan.shaded(GlassStyle.downscale(px, w * 2, h * 2), w, h, rtl);
-            if (weak) return new CouchGlass.Baked(null, TvosPlan.TINT, seen, seen);
+            int[] seen = TvosPlan.shaded(GlassStyle.downscale(px, w * 2, h * 2), w, h, rtl), bright = TvosPlan.shaded(TvosPlan.brightest(px, w * 2, h * 2), w, h, rtl);
+            if (weak) return new CouchGlass.Baked(null, TvosPlan.TINT, bright, seen);
             int[] soft = GlassStyle.blur(seen, w, h, 3);
             for (int i = 0; i < soft.length; i++) soft[i] = TvosPlan.rich(soft[i]);
-            return new CouchGlass.Baked(Bitmap.createBitmap(soft, w, h, Bitmap.Config.ARGB_8888), TvosPlan.TINT, seen, soft);
+            return new CouchGlass.Baked(Bitmap.createBitmap(soft, w, h, Bitmap.Config.ARGB_8888), TvosPlan.TINT, bright, soft);
         } catch (RuntimeException | OutOfMemoryError e) {
             return new CouchGlass.Baked(null, TvosPlan.TINT);
         }

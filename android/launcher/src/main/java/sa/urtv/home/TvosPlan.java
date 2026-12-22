@@ -47,7 +47,7 @@ final class TvosPlan {
     // ---- the words over a bright photo: as much more dark behind them, and only there, as it takes
 
     /** the least contrast of words (WCAG), and of a mark (the dots, the button's sign); asked for a little more: these small sums do not see the finest grain of a photo */
-    static final float WORDS = 4.5f, WORDS_ASK = 6f, MARK_ASK = 3.3f;
+    static final float WORDS = 4.5f, WORDS_ASK = 5.2f, MARK_ASK = 3.3f;
 
     /** one line of words: its box {left, top, right, bottom} in px of 1920 x 1080, how opaque its white is, and the contrast it asks for */
     static final class Line {
@@ -132,6 +132,21 @@ final class TvosPlan {
         for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) all[n++] = reads(mix(mix(seen[y * w + x], TINT, a), fill, (fill >>> 24) / 255f), white);
         java.util.Arrays.sort(all);
         return all[n / 20];
+    }
+
+    /** half the size, each pixel the brightest of its four: the copy the words are measured on, so that snow or foam finer than the copy still counts */
+    static int[] brightest(int[] px, int w2, int h2) {
+        int w = w2 / 2, h = h2 / 2;
+        int[] out = new int[w * h];
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            float most = -1f;
+            for (int k = 0; k < 4; k++) {
+                int p = px[(y * 2 + k / 2) * w2 + x * 2 + k % 2];
+                float l = CouchPlan.lum(p & 0xFFFFFF);
+                if (l > most) { most = l; out[y * w + x] = p; }
+            }
+        }
+        return out;
     }
 
     /** the blurred copy's colours a step richer, as the approved glass (saturate 1.5) */

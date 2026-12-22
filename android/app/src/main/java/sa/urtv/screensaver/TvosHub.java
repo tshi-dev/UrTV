@@ -168,7 +168,8 @@ final class TvosHub {
     /** the preview's views into {@code side} (the pane beside the list); {@code top}: its first px from the screen's top is the pane's own */
     void preview(LinearLayout side, int top) {
         side.setGravity(Gravity.CENTER_HORIZONTAL);
-        side.setPadding(0, px(top), 0, px(24));
+        side.setPadding(px(PAD), px(top), px(PAD), px(24));   // the picture ends on the home's edge; its shadow has the room at both sides
+        side.setClipToPadding(false);
         frame = new FrameLayout(c);
         frame.setBackground(null);
         GradientDrawable g = new GradientDrawable();
@@ -179,7 +180,7 @@ final class TvosHub {
         frame.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), px(PICTURE_RADIUS)); }
         });
-        if (!still) frame.setElevation(px(20));
+        if (!still) frame.setElevation(px(14));
         picture = new ImageView(c);
         picture.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         frame.addView(picture, new FrameLayout.LayoutParams(-1, -1));
