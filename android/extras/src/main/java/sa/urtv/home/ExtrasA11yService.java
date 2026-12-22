@@ -117,6 +117,9 @@ public class ExtrasA11yService extends AccessibilityService {
         stockHomes = stockHomeActivities(this);
         keyChoices = KeyApps.parse(getSharedPreferences("extras", MODE_PRIVATE).getString(ExtrasWords.KEY_APPS, ""));
         stockPackages = HomeWatch.packages(stockHomes);
+        awake = screenOn();
+        firmwareKeys = KeyButton.firmwareKeys();
+        watchPointers();
         keepExtras();
         watchChanges();
         watchIme();
@@ -188,11 +191,13 @@ public class ExtrasA11yService extends AccessibilityService {
         changes = new android.content.BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
                 String a = i == null ? null : i.getAction();
+                if (Intent.ACTION_SCREEN_OFF.equals(a)) { awake = false; filterKeys(); }   // 4.4: no key filter in the dark
                 if (Intent.ACTION_SCREEN_OFF.equals(a)) { main.removeCallbacksAndMessages(WAKE_LOOK); pinWatch.sleep(); endSession(); return; }
                 if (Intent.ACTION_SCREEN_ON.equals(a)) {
                     main.removeCallbacksAndMessages(WAKE_LOOK);
                     final int wake = pinWatch.woke();
                     for (int ms : SCREEN_ON_LOOKS) main.postAtTime(() -> lookFront(wake), WAKE_LOOK, android.os.SystemClock.uptimeMillis() + ms);
+                    main.postAtTime(() -> { awake = screenOn(); filterKeys(); }, WAKE_LOOK, android.os.SystemClock.uptimeMillis() + WAKE_FILTER_MS);
                     return;
                 }
                 android.net.Uri d = i == null ? null : i.getData();
@@ -226,6 +231,28 @@ public class ExtrasA11yService extends AccessibilityService {
     }
 
     /** after the screen came on, twice: a slow TV has no window yet at the first */
+    /** 4.4 (KeyFilterRule.now): the key filter goes off with the screen and comes back this long after it is on, when the wake's own key is over */
+    static final long WAKE_FILTER_MS = 2_500;
+    private volatile boolean awake = true, pointer, firmwareKeys;
+    private android.hardware.input.InputManager.InputDeviceListener pointers;
+
+    /** a mouse or a gamepad connected or gone: the filter is judged again at once */
+    private void watchPointers() {
+        pointer = pointerNow();
+        if (pointers != null) return;
+        pointers = new android.hardware.input.InputManager.InputDeviceListener() {
+            private void look() { boolean p = pointerNow(); if (p != pointer) { pointer = p; filterKeys(); } }
+            @Override public void onInputDeviceAdded(int id) { look(); }
+            @Override public void onInputDeviceRemoved(int id) { look(); }
+            @Override public void onInputDeviceChanged(int id) { look(); }
+        };
+        try { ((android.hardware.input.InputManager) getSystemService(Context.INPUT_SERVICE)).registerInputDeviceListener(pointers, main); }
+        catch (RuntimeException e) { pointers = null; log("key filter pointers=failed"); }
+    }
+
+    /** not readable: as if one is connected (no filter) */
+    private static boolean pointerNow() { try { return KeyButton.pointerOn(); } catch (RuntimeException e) { return true; } }
+
     private static final int[] SCREEN_ON_LOOKS = {500, 2000};
     private static final Object WAKE_LOOK = new Object();
     /** the stock home came while the screen was off: ours comes when it is on, if the stock one is still in front */
@@ -282,6 +309,7 @@ public class ExtrasA11yService extends AccessibilityService {
         main.removeCallbacksAndMessages(WAKE_LOOK);
         if (imeChanged != null) { try { getContentResolver().unregisterContentObserver(imeChanged); } catch (RuntimeException ignored) { } imeChanged = null; }
         if (changes != null) { try { unregisterReceiver(changes); } catch (RuntimeException ignored) { } changes = null; }
+        if (pointers != null) { try { ((android.hardware.input.InputManager) getSystemService(Context.INPUT_SERVICE)).unregisterInputDeviceListener(pointers); } catch (RuntimeException ignored) { } pointers = null; }
         if (replaced != null) { try { unregisterReceiver(replaced); } catch (RuntimeException ignored) { } replaced = null; }
         return super.onUnbind(i);
     }
@@ -567,6 +595,7 @@ public class ExtrasA11yService extends AccessibilityService {
     private boolean homeKeyCaught(KeyEvent e) {
         if (e.getAction() != KeyEvent.ACTION_UP) return true;
         if (!screenOn()) { Log.i("UrTVWatch", "home key caught screen off"); return true; }
+        if (e.isCanceled()) { Log.i("UrTVWatch", "home key caught cancelled"); return true; }   // the TV took the press back: not a press
         try {
             startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(new ComponentName(HOME_PKG, HOME_PKG + ".MainActivity"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
@@ -664,6 +693,7 @@ public class ExtrasA11yService extends AccessibilityService {
                 || SettingsKey.lowRamCatch(front, stockHome, lowRam, stockOff, Build.VERSION.SDK_INT)   // R-407: a weak TV whose stock home is off: its Settings key opens Android's settings
                 || homeKeyActive());   // 4.4 R3: the Home key caught here (on by default on a Google TV, only while the person's home is ours; never on Xiaomi: homeKeyActive)
             want = want && KeyButton.mayFilter();   // 4.4: never, for any of these, on a TV that is not on the list (KeyFilterRule: cheap boxes whose remote died under a filter)
+            want = want && KeyFilterRule.now(awake, pointer, firmwareKeys);   // 4.4: not with the screen off, a mouse or gamepad, or a firmware that runs the buttons itself
             want = KeyFilterSwitch.want(keyFilter(this), want);   // R-408: the person turned our key filter off (a key remapper of theirs)
             AccessibilityServiceInfo info = getServiceInfo();
             if (info == null) return;
@@ -689,6 +719,7 @@ public class ExtrasA11yService extends AccessibilityService {
         try {   // 4.3.6: never throws into Android's key dispatch; anything unexpected gives the key back untouched
             if (running != this) return false;   // R-500: a locked boot, not started yet: the key goes on untouched (our settings are not readable yet)
             if (!KeyButton.mayFilter()) return false;   // not a TV on the list: no key is ours
+            if (!KeyFilterRule.now(awake, pointer, firmwareKeys)) return false;   // a key that came while the filter was being dropped
             if (!keyFilter(this)) return false;   // R-408: off, every key goes on untouched (a key that came while the switch turned)
             return keyEvent(e);
         } catch (Throwable t) {

@@ -48,6 +48,24 @@ final class KeyButton {
     /** a key filter may be on at all on this TV: only one on the list */
     static boolean mayFilter() { return KeyFilterRule.tv(TV, Build.MANUFACTURER, Build.BRAND, Build.MODEL, Build.VERSION.SDK_INT); }
 
+    /** a mouse or a gamepad is connected now (KeyFilterRule.pointer) */
+    static boolean pointerOn() {
+        boolean strict = KeyFilterRule.pointerStrict(TV, Build.MANUFACTURER, Build.BRAND, Build.MODEL, Build.DEVICE, Build.BOARD);
+        for (int id : InputDevice.getDeviceIds()) {
+            InputDevice d = InputDevice.getDevice(id);
+            if (d == null) continue;
+            boolean points = d.supportsSource(InputDevice.SOURCE_MOUSE) || d.supportsSource(InputDevice.SOURCE_TOUCHPAD) || d.supportsSource(InputDevice.SOURCE_GAMEPAD) || d.supportsSource(InputDevice.SOURCE_JOYSTICK);
+            if (points && KeyFilterRule.pointer(true, d.isVirtual(), d.hasKeys(KeyEvent.KEYCODE_DPAD_CENTER)[0], strict)) return true;
+        }
+        return false;
+    }
+
+    /** the TV's firmware runs the remote's buttons itself (CVTE's HOTKEYSERVICE; the idea is Afnon's FirmwareKeys, MIT). Not readable = no */
+    static boolean firmwareKeys() {
+        try { return Class.forName("android.os.ServiceManager").getMethod("getService", String.class).invoke(null, "HOTKEYSERVICE") != null; }
+        catch (Throwable e) { return false; }
+    }
+
     /** the add-on may listen for taught buttons, and to teach one, on this TV; else they work on our home only */
     static boolean taughtAllowed() { return may(KeyFilterRule.TAUGHT); }
 

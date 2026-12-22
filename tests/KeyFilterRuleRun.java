@@ -52,6 +52,16 @@ public final class KeyFilterRuleRun {
         ok("MiTV-AFMU0, a listed Google TV whose remote is not in the table: the Home key, never a taught button", uses("Xiaomi", "Xiaomi", "MiTV-AFMU0", 34).contains("H") && !uses("Xiaomi", "Xiaomi", "MiTV-AFMU0", 34).contains("T"));
         is("S", "Xiaomi", "Xiaomi", "MiTV-MSSP3", 28);
         ok("a listed Xiaomi's name on another maker's box opens nothing", uses("Skyworth", "Skyworth", "MiTV-AFMU0", 34).isEmpty());
+        // 4.4: the filter of a listed TV, at this moment
+        ok("on with the screen on, no mouse, no firmware keys", KeyFilterRule.now(true, false, false));
+        ok("off with the screen off or still waking", !KeyFilterRule.now(false, false, false));
+        ok("off with a mouse or a gamepad", !KeyFilterRule.now(true, true, false));
+        ok("off where the firmware runs the buttons", !KeyFilterRule.now(true, false, true));
+        ok("a mouse counts, a keyboard or a plain remote does not", KeyFilterRule.pointer(true, false, false, false) && !KeyFilterRule.pointer(false, false, true, true));
+        ok("a remote that also points (it has OK) does not count, but on the strict TVs it does", !KeyFilterRule.pointer(true, false, true, false) && KeyFilterRule.pointer(true, false, true, true));
+        ok("a virtual device never counts", !KeyFilterRule.pointer(true, true, false, false) && !KeyFilterRule.pointer(true, true, false, true));
+        ok("strict: a Xiaomi and the FFalcon T966D5, by any of its names", KeyFilterRule.pointerStrict(RemoteButtons.NONE, "Xiaomi", "Redmi", "x") && KeyFilterRule.pointerStrict(RemoteButtons.NONE, "TCL", "FFALCON", "x", "T966D5_CN")
+            && !KeyFilterRule.pointerStrict(RemoteButtons.TCL, "TCL", "TCL", "Smart TV Pro", null));
         ok("an unknown use is never allowed", !KeyFilterRule.may(99, RemoteButtons.TCL, "TCL", "TCL", "x", 34));
     }
 }

@@ -37,6 +37,26 @@ final class KeyFilterRule {
         }
     }
 
+    /**
+     * 4.4: a filter that may be on for this TV, right now. Never with the screen off, nor before the wake is over (TCL boards tc8000 and ay30a2 could not wake with one: other
+     * launchers' reports); never with a mouse or a gamepad connected (it can lock the input service: Xiaomi's Android 11, FFalcon T966D5; no TV was tested with both); never where the TV's
+     * firmware runs the remote's buttons itself (CVTE boards: the Android service HOTKEYSERVICE answers).
+     */
+    static boolean now(boolean awake, boolean pointer, boolean firmwareKeys) { return awake && !pointer && !firmwareKeys; }
+
+    /** the TVs where a filter with a mouse is known to lock the input: there every device that can point counts, the remote's own too */
+    static boolean pointerStrict(int tv, String manufacturer, String brand, String... names) {
+        if (xiaomi(tv, manufacturer, brand)) return true;
+        for (String n : names) if (n != null && n.toLowerCase(java.util.Locale.ROOT).contains("t966d5")) return true;
+        return false;
+    }
+
+    /**
+     * An input device that counts as a mouse or a gamepad. {@code points}: Android names it a mouse, a touchpad, a gamepad or a joystick. A virtual one (the phone's remote) and a
+     * remote that also points (it has the OK key) do not count, but on the strict TVs only the virtual ones are left out.
+     */
+    static boolean pointer(boolean points, boolean virtual, boolean okKey, boolean strict) { return points && !virtual && (strict || !okKey); }
+
     /** made by Xiaomi, whatever the model (RemoteButtons.xiaomi knows only the ones whose remote was read) */
     static boolean xiaomi(int tv, String manufacturer, String brand) {
         return RemoteButtons.xiaomi(tv) || "Xiaomi".equalsIgnoreCase(manufacturer) || "Xiaomi".equalsIgnoreCase(brand) || "Redmi".equalsIgnoreCase(brand);
