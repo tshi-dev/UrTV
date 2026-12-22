@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261222210422">
+<meta name="urtv-build" content="20261222221337">
 <title>شاشة تلفزيونك</title>
 <style>
   @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -666,7 +666,7 @@
   .mrow{display:flex;flex-direction:row;gap:1.6vw;align-items:flex-end;justify-content:flex-end;min-width:0}
   .mblock{text-align:left;flex:0 1 auto;min-width:0;max-width:100%}
   .mblock:not(:last-child){padding-inline-end:1.6vw;border-inline-end:1px solid rgba(var(--gold-rgb),.25)}
-  .mrow:has(.mblock + .mblock) .big{font-size:1.6vw;font-size:clamp(18px,1.6vw,34px)}
+  .mrow .mblock:not(:only-child) .big{font-size:1.6vw;font-size:clamp(18px,1.6vw,34px)}
   .mblock .big{justify-content:flex-end;min-width:0}
   .mrow.flip .mblock{animation:weekIn .5s ease both}
   .mrow.flip .mblock + .mblock{animation-delay:.08s}
@@ -1167,7 +1167,7 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost .week li.np .t{grid-column:2!important;font-size:calc(40*var(--u))!important;line-height:1.15!important;color:var(--hink,#EEF0F2)!important}
   html.frost .week li.np .r,html.frost .week li.np .iq{font-size:calc(24*var(--u))!important;color:var(--hsub,#C4C9D0)!important;white-space:nowrap!important}
   html.frost .week li.np .r{flex-basis:100%!important;width:auto!important}
-  html.frost .week li.np .r:has(+ .iq){flex-basis:auto!important;margin-inline-end:calc(10*var(--u))}   
+  html.frost .week li.np .r.wiq{flex-basis:auto!important;margin-inline-end:calc(10*var(--u))}   
   html.frost .week li.np .pb{display:none!important}   
   
   html.frost .week li.hrs{gap:calc(6*var(--u))!important;padding:calc(4*var(--u)) 0 0!important}
@@ -4217,7 +4217,7 @@ function nextPrayerRows(){
   const from = pr.h * 60 + pr.mi - (i === 0 && !tomorrow ? 1440 : 0), done = Math.max(0, Math.min(100, (mins - from) / Math.max(1, at - from) * 100));
   const iq = n.key === 'Dhuhr' && isFriday() ? 0 : CONFIG.iqama[n.key] || 0, q = n.h * 60 + n.mi + iq;
   const left = untilAdhan(at - mins);
-  return [`<li class="np"><b>${prayerName(n)}</b><span class="t">${fmtTime(n.h, n.mi)}</span><span class="r">بعد ${left}</span>`
+  return [`<li class="np"><b>${prayerName(n)}</b><span class="t">${fmtTime(n.h, n.mi)}</span><span class="r${iq ? ' wiq' : ''}">بعد ${left}</span>`
     + (iq ? '<span class="iq">' + 'الإقامة' + ' ' + fmtTime(Math.floor(q / 60) % 24, q % 60) + '</span>' : '') + `<span class="pb"><i style="width:${done.toFixed(1)}%"></i></span></li>`];
 }
 
