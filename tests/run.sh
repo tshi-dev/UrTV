@@ -622,4 +622,5 @@ python3 tests/role_boot_test.py   # R-401: the HOME role read again at boot and 
 python3 tests/city_keep_test.py   # R-403: the city is committed and kept; a settings file without a city gets it back (a TCL A11 power cycle)
 python3 tests/perf_snapshot_test.py   # 4.4 speed 1: one cold-start picture per state and 10 minutes, not one per app opened
 python3 tests/perf_first_build_test.py   # 4.4 speed 2: a cold start builds the apps row once
+python3 tests/perf_focus_test.py   # 4.4 speed 3: a key along the favourites starts nothing that nobody sees
 python3 tests/idle_keep_test.py   # R-400: the idle delay the person chose goes back at boot when the firmware reset it to «never» (Skyworth A11)

@@ -2370,7 +2370,7 @@ public class MainActivity extends Activity {
                         .setInterpolator(Motion.ease()).setStartDelay(wait).setDuration(Motion.move(MainActivity.this)).start();
                 else v.animate().translationZ(z).setInterpolator(Motion.ease()).setDuration(Motion.move(MainActivity.this)).start();
                 if ((dbg & DebugFlags.SHINE) == 0) shine.setAlpha(0f);   // the owner (19 Nov): no outline, the focus is the size, the lift and the shadow
-                label.animate().alpha(has ? 1f : 0f).translationY(has ? dp(4) : 0).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
+                if (!inDock) label.animate().alpha(has ? 1f : 0f).translationY(has ? dp(4) : 0).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
             } else if ((dbg & DebugFlags.SHINE) == 0) shine.setAlpha(0f);
             if (glassy && Ram.low(MainActivity.this)) { v.animate().cancel(); v.setScaleX(s); v.setScaleY(s); }   // 4.4 beta 2 (the owner: no outline): on a weak TV the tvOS icon grows too, set at once (nothing else shows the focus)
             if (!has) return;
@@ -2379,15 +2379,15 @@ public class MainActivity extends Activity {
             if (inDock) {
                 nameCard = v;
                 if ((dbg & DebugFlags.TITLE) == 0) {
-                    title.setText(app.label);
+                    nameSet(app.label);
                     placeName();
-                    title.animate().alpha(1f).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
+                    fadeTitle(1f);
                 }
                 if ((dbg & DebugFlags.GLOW) == 0) { animateGlow(app.color); fadeGlow(1f); }
                 if ((dbg & DebugFlags.PLAIN) == 0) glideTo(0);
             } else {
                 if ((dbg & DebugFlags.GLOW) == 0) fadeGlow(0.35f);
-                if ((dbg & DebugFlags.TITLE) == 0) title.animate().alpha(0f).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
+                if ((dbg & DebugFlags.TITLE) == 0) fadeTitle(0f);
                 scrollToRow(box);
             }
         });
@@ -4363,6 +4363,18 @@ public class MainActivity extends Activity {
     /** The name (and the hint beside it) centred over the focused favourite, as it scrolls too; hidden when the focus is not in the bar. */
     private boolean nameShown;   // what the name row is fading to (placeName)
     private boolean nameHiding;  // the row is fading out now (placeName runs on every scroll step: one fade, not one per step)
+    private float titleTo = 1f;   // where the name's fade goes (or stands)
+
+    /** 4.4 speed 3: the name's fade starts only when it goes somewhere else: from favourite to favourite it was a whole animation from 1 to 1 at each key */
+    private void fadeTitle(float to) {
+        if (titleTo == to) return;
+        titleTo = to;
+        title.animate().alpha(to).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
+    }
+
+    /** the same name again (back from the top row, the row built again) asks no new layout */
+    private void nameSet(String name) { if (!name.contentEquals(title.getText())) title.setText(name); }
+
     private void placeName() {
         if (nameRow == null || nameRow.getWidth() == 0) return;
         View f = getCurrentFocus();
@@ -5942,6 +5954,7 @@ public class MainActivity extends Activity {
         header.setTranslationY(-dp(12));
         header.animate().alpha(1f).translationY(0).setDuration(500).setStartDelay(80).start();
         title.setAlpha(0f);
+        titleTo = 1f;
         title.animate().alpha(1f).setDuration(500).setStartDelay(200).start();
         for (int i = 0; i < dockRow.getChildCount(); i++) {
             View t = dockRow.getChildAt(i);
