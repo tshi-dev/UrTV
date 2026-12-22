@@ -21,6 +21,8 @@ final class HomeSwitch {
      * nothing can come any more. The mark carries the time, on the clock every process of the TV shares: the rescue runs in a process of its own
      */
     static final int LANDS_LATE_MS = 270_000;
+    /** over the add-on the look before a command may itself take minutes, and the mark's time runs from before it: a look longer than this is done again under a new mark (130 + 120 s + this stay under LANDS_LATE_MS) */
+    static final int LOOK_MS = 15_000;
 
     private void mark() throws IOException { store.put(GIVING, e.landsMs <= LANDS_MS ? "1\n" : "1 " + (store.clock() + e.landsMs) + "\n"); }
 
@@ -61,6 +63,17 @@ final class HomeSwitch {
 
     private static String pkg(String component) { int i = component.indexOf('/'); return i < 0 ? component : component.substring(0, i); }
 
+    /** marked, then looked, and nothing at all comes between the look and the command. False: something changed, or the TV is too slow to say: nothing is sent */
+    private boolean clear(Seen s) throws IOException {
+        for (int i = 0; i < 3; i++) {
+            mark();
+            long from = store.clock();
+            if (now(s, SetupEngine.SELF) != Now.AS_SEEN) return false;
+            if (e.landsMs <= LANDS_MS || store.clock() - from <= LOOK_MS) return true;
+        }
+        return false;
+    }
+
     /** Home is given to ours. Android 9 and older have no `cmd role`: only the second command counts there */
     Give give(Seen s, boolean noRole) throws IOException {
         try (java.io.Closeable l = store.lock("home", LOCK_MS)) {
@@ -69,8 +82,7 @@ final class HomeSwitch {
             boolean ok = true;
             Give stop = Give.STOPPED;
             for (String c : new String[] {US_ROLE, US_HOME}) {
-                mark();   // before the look: nothing at all comes between the look and the command
-                if (now(s, SetupEngine.SELF) != Now.AS_SEEN) { store.put(GIVING, stop == Give.CUT ? "" : before); return stop; }
+                if (!clear(s)) { store.put(GIVING, stop == Give.CUT ? "" : before); return stop; }
                 stop = Give.CUT;
                 if (e.run(c).code != 0 && !(noRole && c.equals(US_ROLE))) ok = false;
                 if (c.equals(US_ROLE) && e.resolveHome().startsWith(SetupEngine.SELF + "/")) s = new Seen(s.trust, SetupEngine.HOME_ACTIVITY, s.still);   // ours has it: another home from here on is somebody's choice
@@ -85,8 +97,8 @@ final class HomeSwitch {
         try (java.io.Closeable l = store.lock("home", LOCK_MS)) {
             if (l == null) return null;
             String before = String.valueOf(store.get(GIVING)).startsWith("1") ? store.get(GIVING) : "";
-            mark();   // it too may land late: after a rescue it would turn the TV's own home off again
-            AdbClient.Result r = now(s, SetupEngine.SELF) != Now.AS_SEEN ? null : e.run("pm disable-user --user 0 " + stockPkg);
+            // it too may land late: after a rescue it would turn the TV's own home off again
+            AdbClient.Result r = !clear(s) ? null : e.run("pm disable-user --user 0 " + stockPkg);
             store.put(GIVING, r == null ? before : "");
             return r;
         }

@@ -362,6 +362,24 @@ public final class HomeTrialRun {
         clock[0] += HomeSwitch.LANDS_LATE_MS;
         boolean over = rescue.back(new HomeSwitch.Seen(m.trust(), other.resolveHome()), stock, "", false);
         line("LATECMD said=" + said.equals("no answer in time") + " early=" + early + " marked=" + mark.startsWith("1 ") + " landed=" + ours + " over=" + over + " stock=" + other.resolveHome().equals(stock) + " mark=[" + m.get(HomeSwitch.GIVING) + "]");
+        // the look before the command takes 100 s: the mark's time must run from the last, quick look; a TV that is always that slow gets no command at all
+        for (int slow : new int[] {1, 99}) {
+            final long[] at = {1_000_000}, sentAt = {-1};
+            final int[] looks = {slow};
+            SetupEngineRun.Mem sm = new SetupEngineRun.Mem() { @Override public long clock() { return at[0]; } };
+            final SetupEngineRun.FakeTv stv = SetupEngineRun.tv();
+            final boolean[] on = {false};
+            SetupEngine se = new SetupEngine(c -> {
+                if (c.equals(HomeSwitch.US_ROLE)) { sentAt[0] = at[0]; throw new java.io.IOException("no answer in time"); }
+                if (on[0] && looks[0]-- > 0) at[0] += 100_000;
+                return stv.run(c);
+            }, sm, x -> { }, new SetupEngineRun.Dead(), ms -> at[0] += ms, "t");
+            se.landsMs = HomeSwitch.LANDS_LATE_MS;
+            String held = se.resolveHome(), how;
+            on[0] = true;
+            try { how = String.valueOf(new HomeSwitch(se, sm).give(new HomeSwitch.Seen(sm.trust(), held), false)); } catch (java.io.IOException e) { how = "cut"; }
+            line("SLOWLOOK " + slow + " " + how + " sent=" + (sentAt[0] >= 0) + " covered=" + (sentAt[0] >= 0 && !HomeSwitch.settled(sm.get(HomeSwitch.GIVING), sentAt[0] + 130_000 + 120_000)) + " mark=" + String.valueOf(sm.get(HomeSwitch.GIVING)).startsWith("1"));
+        }
         line("SETTLED " + HomeSwitch.settled("1\n", 5) + " " + HomeSwitch.settled("1 1000\n", 999) + " " + HomeSwitch.settled("1 1000\n", 1000) + " " + HomeSwitch.settled("1 9000000\n", 5) + " " + HomeSwitch.settled("1 x", 5));
         line("PAIRLATE " + sa.urtv.home.ExtrasWords.pairLate(0, 900_000) + " " + sa.urtv.home.ExtrasWords.pairLate(100, 130_099) + " " + sa.urtv.home.ExtrasWords.pairLate(100, 130_100));
     }

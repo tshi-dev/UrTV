@@ -91,7 +91,7 @@ final class SceneDownload {
         if (whole(now) && sp.getInt("looked:" + pack, 0) != data(pack)) {   // kept by a version that looked at the list only: every picture is opened once, before an older pack goes
             boolean good;
             try { good = good(now, pack); } catch (java.io.IOException | OutOfMemoryError e) { return false; }   // not known now: nothing is taken away, asked again at the next start
-            if (good) sp.edit().putInt("looked:" + pack, data(pack)).apply(); else delete(now);
+            if (good) sp.edit().putInt("looked:" + pack, data(pack)).apply(); else { delete(now); if (whole(now)) return false; }   // could not be deleted: it does not count as the new pack, the older one stays
         }
         if (whole(now)) { older(app, pack); here.add(pack); return false; }
         if (System.currentTimeMillis() - sp.getLong("failedAt:" + pack, 0) < RETRY_MS) return false;

@@ -58,6 +58,8 @@ check("a TV that is fine: squares, Home, squares, a minute, squares; then ours i
       g("HEALTHY") == "DONE true steps=ASK,KEYS,HOME,KEYS_AFTER,WAIT,KEYS_LATE end=ours journal=done wanted=1 sentKeys=0 off=0 disarmed=true", g("HEALTHY"))
 check("a Google TV that keeps the Home key: the add-on is set up inside the trial, Home is asked again, then it passes", g("GOOGLE") == "DONE steps=ASK,KEYS,HOME,WORKING,HOME_AGAIN,KEYS_AFTER,WAIT,KEYS_LATE extras=true told=[true] end=PASSED", g("GOOGLE"))
 check("a command over the add-on lands after the rescue of another process: the rescue was not called done, and the next try takes Home back", g("LATECMD") == "said=true early=false marked=true landed=true over=true stock=true mark=[]", g("LATECMD"))
+sl = [l[9:] for l in run.stdout.splitlines() if l.startswith("SLOWLOOK ")]
+check("a slow look before a command over the add-on: looked again under a new mark that covers the command to its last moment; always slow: nothing is sent", sl == ["1 cut sent=true covered=true mark=true", "99 STOPPED sent=false covered=false mark=false"], sl)
 check("the mark's time: an old mark, not yet, over, the TV started again since, not readable", g("SETTLED") == "true false true true true", g("SETTLED"))
 check("the add-on takes no command the home has given up on (an older home sends no time)", g("PAIRLATE") == "false false true" and "ExtrasWords.pairLate(extras.getLong(ExtrasWords.PAIR_AT)" in (ROOT / "android/extras/src/main/java/sa/urtv/home/ExtrasCallProvider.java").read_text(encoding="utf-8"), g("PAIRLATE"))
 check("a slow person passes", g("SLOW") == "DONE ours", g("SLOW"))
