@@ -965,12 +965,19 @@ public class MainActivity extends Activity {
         launch(new Intent(this, SafeActivity.class));
     }
 
+    /** only this screen, never an address from outside: the new one asks the family lock itself, as at any start */
+    private void askSelfAgain(Intent asked) {
+        Intent again = new Intent(asked).setClass(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        again.setSelector(null);
+        launch(again);
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
         if (safeRedirect) {   // 4.4: Home pressed twice at a cold start: this one drew nothing and is closing; what it opened (the door, the safe page) answers the press
-            if (intent != null && !intent.hasCategory(Intent.CATEGORY_HOME)) launch(new Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));   // a screen that was asked for by name is asked for again
+            if (intent != null && !intent.hasCategory(Intent.CATEGORY_HOME)) askSelfAgain(intent);   // what was asked of this screen is asked again
             return;
         }
         if (sa.urtv.home.setup.HomeDoor.handled(this, intent)) return;   // 4.4: passed on to the TV's own home
