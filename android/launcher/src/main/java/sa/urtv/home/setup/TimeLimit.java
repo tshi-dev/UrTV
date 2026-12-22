@@ -8,8 +8,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /** A call into another app that may never answer: after {@code ms} the caller goes on with an error (and lets go of what it holds, above all the lock of Home); the stuck call is left to its own thread. */
-final class Bounded {
-    private Bounded() { }
+final class TimeLimit {
+    private TimeLimit() { }
 
     static <T> T call(Callable<T> work, long ms) throws IOException {
         FutureTask<T> t = new FutureTask<>(work);
