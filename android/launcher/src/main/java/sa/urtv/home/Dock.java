@@ -101,7 +101,9 @@ final class Dock {
 
     /** what the add-on keeps beside {@link #keyAppsLine}: the taught buttons, and the apps the family PIN locks (PinWatch; none without a PIN) */
     static void keyExtras(Context c, android.os.Bundle out) {
-        out.putString(ExtrasWords.TAUGHT, prefs(c).getString("taught_keys", ""));
+        List<TaughtKeys.Key> keys = taught(c);   // read, never the raw line: a button that is refused now is left out
+        out.putString(ExtrasWords.TAUGHT, TaughtKeys.line(TaughtKeys.forOlder(keys)));
+        out.putString(ExtrasWords.TAUGHT_ALL, TaughtKeys.line(keys));
         out.putString(ExtrasWords.LOCKS, String.join(",", ParentalPolicy.lockedApps(Parental.state(c))));
     }
 

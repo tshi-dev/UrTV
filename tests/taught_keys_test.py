@@ -27,7 +27,7 @@ gradle = read(ROOT / "android/extras/build.gradle")
 check("the add-on has the same rules file, with no Android in it", "'TaughtKeys.java'" in gradle and "import android" not in read(HOME / "TaughtKeys.java"))
 check("version mismatch: the taught line travels beside KEY_APPS' line, never inside it (an older add-on ignores it, an older home sends none and both are off)",
       "ExtrasTrust.call(c, ExtrasWords.KEY_APPS, line, more);" in extras and "out.putString(ExtrasWords.TAUGHT" in dock and "Dock.keySnapshot(c, out)" in bridge and "keyExtras(c, out);" in dock
-      and "b == null ? null : b.getString(ExtrasWords.TAUGHT)" in svc and "{ return KeyApps.line(keyApps(c)); }" in dock)
+      and "b == null ? null : b.getString(ExtrasWords.TAUGHT_ALL, b.getString(ExtrasWords.TAUGHT))" in svc and "{ return KeyApps.line(keyApps(c)); }" in dock)
 check("the add-on reads the kept ones when it starts and asks again when the home is updated", "        keepExtras();\n        watchChanges();\n        watchLog(" in svc and "        filterKeys();\n        askChoices();\n    }" in svc and "main.postDelayed(ExtrasA11yService.this::askChoices, REARM_MS);" in svc)
 check("the filter: only for a taught button or while one is being taught, at most a few seconds, off by itself",
       "TaughtKeys.filterWanted(KeyButton.taughtAllowed(), lowRam, front, !taught.isEmpty(), teaching())" in svc and re.search(r"TEACH_MS = 12_000", svc) and "s.main.postDelayed(s::filterKeys, TEACH_MS + 50)" in svc)
@@ -50,6 +50,8 @@ check("the lines are read in one go with their time, sent one after the other, a
       "synchronized (TELL)" in dock and "out.putLong(ExtrasWords.READ_AT" in dock and "TELL.execute(() -> Extras.keyApps(app));" in dock and "newSingleThreadExecutor" in dock
       and "NEWEST.take(" in svc and "ExtrasA11yService.fromHome(getContext(), arg, extras);" in prov and "fromHome(this, line, b);" in svc)
 tk = svc[svc.index("private boolean taughtKey("):svc.index("private void openTaught(")]
+check("an older add-on is sent a cleaned line, never the raw kept one", "out.putString(ExtrasWords.TAUGHT, TaughtKeys.line(TaughtKeys.forOlder(keys)));" in dock and "out.putString(ExtrasWords.TAUGHT_ALL, TaughtKeys.line(keys));" in dock
+      and not re.search(r'putString\(ExtrasWords\.TAUGHT\w*, prefs', dock))
 check("no app is looked up while a key waits, and the picker is there before the TV's apps are read", "launchIntent(" not in tk and "gone.contains(k.target)" in tk and "LOOKS.execute(" in svc
       and '}, "teach-apps").start();' in teach and teach.index("cancel(true);\n        final View f") < teach.index("Dock.launchable(this)"))
 wait, pick, offer = (teach[teach.index(f"private void {a}()"):teach.index(f"private {b}")] for a, b in (("await", "final Runnable tick"), ("choose", "void save("), ("addon", "void full()")))

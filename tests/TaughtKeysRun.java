@@ -43,6 +43,9 @@ public final class TaughtKeysRun {
         ok("no line: nothing taught", TaughtKeys.parse(null).isEmpty() && TaughtKeys.parse("").isEmpty());
         ok("KEY_APPS' own line is not read as taught, nor the other way", TaughtKeys.parse("youtube=com.x.y,netflix=").isEmpty() && KeyApps.parse("190:55=com.x.y,0:578=@settings").isEmpty());
 
+        ok("an older add-on gets neither A and B nor the settings, the rest as it is", TaughtKeys.line(TaughtKeys.forOlder(TaughtKeys.parse("96:304=@home,190:55=com.x.y,97:0=@none,191:0=@settings,192:0=@center")))
+            .equals("190:55=com.x.y,192:0=@center"));
+
         // the home's lines, on several threads
         TaughtKeys.Newest nw = new TaughtKeys.Newest();
         ok("the newest reading is kept, an older one that comes late is not", nw.take(100) && nw.take(200) && !nw.take(150) && nw.take(200) && nw.take(201));

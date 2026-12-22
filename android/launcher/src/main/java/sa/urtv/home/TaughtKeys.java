@@ -125,6 +125,16 @@ final class TaughtKeys {
         return out;
     }
 
+    /**
+     * what an add-on made before the settings went through our home may have: its own code opens them past kids mode, so it does not learn of those buttons (they
+     * then do over an app what the TV does). A refused button (A, B) is in no line.
+     */
+    static List<Key> forOlder(List<Key> keys) {
+        List<Key> out = new ArrayList<>();
+        for (Key k : keys) if (refusal(k.code, k.scan, false, false) == OK && !k.target.equals(SETTINGS)) out.add(k);
+        return out;
+    }
+
     /** the home's lines come on several threads (its push, its answer to our question): one read earlier than what we keep is thrown away */
     static final class Newest {
         private long last;

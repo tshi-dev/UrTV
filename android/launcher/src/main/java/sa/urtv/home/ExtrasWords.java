@@ -35,6 +35,8 @@ public final class ExtrasWords {
      * in the home's answer to the add-on's.
      */
     public static final String TAUGHT = "taught", LOCKS = "locks";
+    /** the taught buttons whole; TAUGHT then holds what an older add-on may have (TaughtKeys.forOlder), and an add-on that knows this one reads it first */
+    public static final String TAUGHT_ALL = "taught_all";
     /** beside them, both ways: when the home read them (elapsedRealtimeNanos, 0 from an older home). The add-on keeps the newest only (TaughtKeys.Newest) */
     public static final String READ_AT = "read_at";
     /** the add-on saw the screen go off, or a locked app installed again: what the PIN opened is closed (Parental.SESSION) */

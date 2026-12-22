@@ -146,7 +146,7 @@ public class ExtrasA11yService extends AccessibilityService {
 
     /** 4.4: the taught buttons and the locked apps, as the home sends them beside the choices; a home that does not know them sends none, and both are off */
     static void keyExtras(Context c, Bundle b) {
-        String t = b == null ? null : b.getString(ExtrasWords.TAUGHT), l = b == null ? null : b.getString(ExtrasWords.LOCKS);
+        String t = b == null ? null : b.getString(ExtrasWords.TAUGHT_ALL, b.getString(ExtrasWords.TAUGHT)), l = b == null ? null : b.getString(ExtrasWords.LOCKS);
         c.getSharedPreferences("extras", MODE_PRIVATE).edit().putString(ExtrasWords.TAUGHT, TaughtKeys.line(TaughtKeys.parse(t))).putString(ExtrasWords.LOCKS, l == null ? "" : l).apply();
         ExtrasA11yService s = running;
         if (s != null) s.main.post(() -> { s.keepExtras(); s.filterKeys(); });
