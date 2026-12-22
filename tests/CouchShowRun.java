@@ -122,5 +122,15 @@ public final class CouchShowRun {
         boolean quiet = g.minutes == 0;
         d.scenes(scenes("night")); d.start(); g.drain();
         System.out.println("gone\t" + quiet + "\t" + (g.shows == 2 && g.front.time.equals("8:48")));
+        // the minute over the home's own photo is said twice (couchMinute and CouchHome.tick): one clock is made; another photo or minute, or one that failed: again
+        CouchShow.Once m = new CouchShow.Once();
+        Object photo = new Object(), other = new Object();
+        StringBuilder b = new StringBuilder();
+        b.append(m.ask(photo, "8:47")).append(m.ask(photo, new String("8:47"))).append(m.ask(photo, "8:48")).append(m.ask(other, "8:48"));
+        m.done(photo, "8:48");   // an older one came back: the one on its way still counts
+        b.append(m.ask(other, "8:48"));
+        m.done(other, "8:48");
+        b.append(m.ask(other, "8:48"));
+        System.out.println("once\t" + b);
     }
 }

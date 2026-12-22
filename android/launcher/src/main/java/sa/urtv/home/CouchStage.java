@@ -240,14 +240,19 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         home.photos(false);
     }
 
+    private final CouchShow.Once minute = new CouchShow.Once();
+
+    /** the new minute's digits over the photo, once for each minute however often it is said (the home says it twice) */
     private void wallAgain() {
         final Picture of = wall;
         final String t = time;
+        if (!minute.ask(of, t)) return;
         final int g = wallGen;
         off(() -> {
             final CouchClock.Art a = art(of, t);
             ui.post(() -> {
-                if (g != wallGen || over || a == null) return;
+                minute.done(of, t);
+                if (g != wallGen || over || a == null || wall != of) return;   // (another photo came meanwhile, with its own clock)
                 wall = of.at(t, a);
                 wallClock.art(a);
                 home.moved();
@@ -262,6 +267,9 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         if (p == null || p.photo == null) return;
         off(() -> GlassSource.update(app, p.photo, "scene:" + p.scene.pack + "/" + p.scene.id));
     }
+
+    /** the picture on the screen (a scene's; null: none, or one of the home's own photos, which the home has itself) */
+    Bitmap picture() { Picture p = shownPicture(); return p == null ? null : p.photo; }
 
     private Picture shownPicture() { return covers() && !leaving ? (Picture) show.shown() : wall; }
 
@@ -283,11 +291,14 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         if (p.photo == null || p.glass == null) return miss(s, "decode");
         p.depth = CouchDepth.of(table, s, photo.length);
         if (p.depth.cut != null) {
-            Bitmap b = null;
-            try (InputStream in = app.getAssets().open("scenes/" + p.depth.cut)) { b = BitmapFactory.decodeStream(in); } catch (IOException | OutOfMemoryError e) { /* b stays null */ }
+            Bitmap b = null, whole = null;
+            try (InputStream in = app.getAssets().open("scenes/" + p.depth.cut)) {
+                whole = BitmapFactory.decodeStream(in);
+                if (whole != null) b = whole.extractAlpha();   // (its own memory: a weak TV may have room for the first and not for both)
+            } catch (IOException | RuntimeException | OutOfMemoryError e) { /* b stays null */ }
+            if (whole != null) whole.recycle();
             if (b == null) return miss(s, "cut-out");   // never this scene without its mountain
-            p.cut = new CouchClock.Cut(b.extractAlpha(), p.depth.at);
-            b.recycle();
+            p.cut = new CouchClock.Cut(b, p.depth.at);
         }
         p.pale = s.dark;
         p.baked = CouchGlass.bake(p.photo, Ram.low(app), p.depth.tint);

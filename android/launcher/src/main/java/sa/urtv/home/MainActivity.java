@@ -5215,7 +5215,15 @@ public class MainActivity extends Activity {
         boolean want = "couch".equals(cfg.homeLayout);
         if (want == (couch != null) || hero == null || sceneBackdrop == null) return false;
         if (want) {
-            if (sceneHome != null) { sceneHome.shutdown(); sceneBackdrop.removeView(sceneHome); sceneHome = null; scenesOn = false; }
+            if (sceneHome != null) {   // its last picture stays, as a photo, until the first one of this look is whole: never a black home between the two
+                Bitmap last = sceneHome.picture();
+                sceneHome.shutdown();
+                sceneBackdrop.removeView(sceneHome);
+                sceneHome = null;
+                scenesOn = false;
+                photoStays(last);
+                if (!"scenes".equals(cfg.homeBg)) nextWallpaper();   // couchMinute sees no change of the background, so the home's own photo is asked for here
+            }
             if (photoGlass != null) { photoGlass.shutdown(); sceneBackdrop.removeView(photoGlass); photoGlass = null; }
             sceneBlank = false;
             couch = new CouchHome(this, hero, sceneBackdrop, sceneBackdrop.indexOfChild(wallFront) + 1, font("light"), font("regular"), font("medium"), new CouchHome.Host() {
@@ -5228,13 +5236,14 @@ public class MainActivity extends Activity {
             Drawable d = wallFront.getDrawable();
             if (d instanceof BitmapDrawable && ((BitmapDrawable) d).getBitmap() != null) couch.stage.wall(((BitmapDrawable) d).getBitmap());
         } else {
+            Bitmap last = couch.stage.picture();
+            boolean photo = wallFront.getDrawable() != null;
             couch.shutdown();
             couch = null;
             couchLeft = true;
             scenesOn = false;
-            wallBack.setVisibility(View.VISIBLE);
-            wallFront.setVisibility(View.VISIBLE);
-            if (wallFront.getDrawable() == null) nextWallpaper();
+            photoStays(last);
+            if (!photo) nextWallpaper();
         }
         clockBlock.setVisibility(want ? View.INVISIBLE : View.VISIBLE);
         pillBar.couch(want ? couch.glass : null, centerPill, want ? couch.date : null, sh());
@@ -5244,6 +5253,16 @@ public class MainActivity extends Activity {
         updateHomeNudge(false);
         if (homeCard != null) handler.post(homeCard::fit);
         return true;
+    }
+
+    /** the photos' two layers show again; with none in them, {@code last} (a scene's picture; null: none) stands there until the next photo is ready */
+    private void photoStays(Bitmap last) {
+        wallBack.setVisibility(View.VISIBLE);
+        wallFront.setVisibility(View.VISIBLE);
+        if (wallFront.getDrawable() != null || last == null) return;
+        wallFront.animate().cancel();
+        wallFront.setImageBitmap(last);
+        wallFront.setAlpha(1f);
     }
 
     /** {it is night by the city's Maghrib and Fajr, there is fog}: only what the two settings ask */

@@ -120,6 +120,9 @@ final class SceneHome extends FrameLayout {
     void backdrop(Backdrop b) { backdrop = b; }
 
     /** The scene home turned off: the timer, the pictures and the decoding thread go (MainActivity then drops the whole layer). */
+    /** the scene on the screen (null: none yet); shutdown() lets go of it without recycling it */
+    Bitmap picture() { return slots[front].photoBm; }
+
     void shutdown() {
         on = false;
         gen++;

@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as tmp:
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.CouchShowRun"], check=True, capture_output=True, encoding="utf-8").stdout
 rows = [l.split("\t") for l in out.splitlines()]
 for r in rows:
-    if r[0] in ("none", "one", "gone"): continue
+    if r[0] in ("none", "one", "gone", "once"): continue
     tier, mode, bad, late, shows, minutes, row, first = r
     files = ("every file opens", "one file in five does not open", "one scene never opens, one file in five neither")[int(mode)]
     check(f"{tier}, {files}: 12500 events, the picture whole after each ({shows} scenes, {minutes} minutes)", bad == "0" and int(shows) > 200 and int(minutes) > 200, first)
@@ -36,9 +36,20 @@ for r in rows:
     if r[0] == "gone": check("a scene that was let go has no clock to make any more; the next start brings one again", r[1:] == ["true", "true"], r)
 check("all of those ran", sum(r[0] in ("one", "gone") for r in rows) == 4)
 stage = (HOME / "CouchStage.java").read_text(encoding="utf-8")
+once = next(r for r in rows if r[0] == "once")
+again = stage[stage.index("private void wallAgain()"):stage.index("void keepForSettings()")]
+check("over the home's own photos one clock is made for each minute, however often the minute is said; an answer for a photo that has gone is dropped",
+      once[1] == "truefalsetruetruefalsetrue" and again.index("if (!minute.ask(of, t)) return;") < again.index("off(() ->") and "wall != of) return;" in again, once)
+cut = stage[stage.index("if (p.depth.cut != null) {"):stage.index("p.pale = s.dark;")]
+check("no memory for the mountain's cut-out: the scene is skipped, the home goes on", cut.index("try (") < cut.index("extractAlpha()") < cut.index("catch (IOException | RuntimeException | OutOfMemoryError e)") < cut.index('return miss(s, "cut-out")'))
 trim = stage[stage.index("void trim()"):stage.index("void shutdown()")]
 check("the system asks for memory: only the picture that is not on the screen is let go", "slots[1 - front]" in trim and "s.getVisibility() != VISIBLE" in trim and "slots[front]" not in trim)
 main = (HOME / "MainActivity.java").read_text(encoding="utf-8")
+tick = main[main.index("private boolean couchTick("):main.index("private boolean[] sceneMood(")]
+come = tick[tick.index("if (sceneHome != null) {"):tick.index("if (photoGlass != null)")]
+check("from the other looks' scenes to this look: the last picture stays as a photo, and with the home's own photos the next one is asked for at once",
+      come.index("sceneHome.picture()") < come.index("sceneHome.shutdown()") < come.index("scenesOn = false;") < come.index("photoStays(last);") < come.index('if (!"scenes".equals(cfg.homeBg)) nextWallpaper();'))
+check("and back the same", tick.index("couch.stage.picture()") < tick.index("couch.shutdown()") < tick.rindex("photoStays(last);") < tick.index("if (!photo) nextWallpaper();"))
 check("the home passes that request on", "couch.stage.trim()" in main)
 print("all passed" if not failed else f"{failed} failed")
 sys.exit(bool(failed))

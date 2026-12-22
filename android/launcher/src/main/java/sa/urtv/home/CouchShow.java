@@ -38,6 +38,19 @@ final class CouchShow {
 
     Shot shown() { return shown; }
 
+    /** one piece of work on its way for one picture and one minute: asked for again before it came, it is not done twice */
+    static final class Once {
+        private Object of;
+        private String at;
+        boolean ask(Object of, String at) {
+            if (of == this.of && at.equals(this.at)) return false;
+            this.of = of;
+            this.at = at;
+            return true;
+        }
+        void done(Object of, String at) { if (of == this.of && at.equals(this.at)) this.of = this.at = null; }
+    }
+
     /** the set asked last has a picture on the screen, and its digits say the minute of now */
     boolean settled() { return shown != null && index >= 0 && !blank && shown.time().equals(time); }
 
