@@ -32,7 +32,7 @@ out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8"
 lines = [l for l in out.splitlines() if l.startswith(("PASS ", "FAIL "))]
 print("\n".join(lines))
 bad = [l for l in lines if l.startswith("FAIL ")]
-if len(lines) != 15 or bad:
+if len(lines) != 16 or bad:
     print("FAIL every step of the sequence ran and passed", out[-300:])
     sys.exit(1)
 print("ALL PASS")

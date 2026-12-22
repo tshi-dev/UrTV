@@ -1707,8 +1707,10 @@ final class Prefs {
     String preset() {
         if (!sp.contains("preset") && sp.getBoolean("couchOn", false)) {
             String[] b = sp.getString("couchBefore", "").split(",");
-            String before = b.length == 4 ? "layout=" + b[0] + "\nbg=" + b[1] + "\nclock=" + b[2] + "\napps=" + b[3] : "";
-            sp.edit().putString("preset", "couch").putString("presetBefore", before).putString("presetApplied", presetNow()).apply();
+            // the four not kept whole: the usual look's own, so «شكلك المعتاد» never leaves the TV in couch
+            String before = "layout=" + (b.length == 4 ? b[0] : "classic") + "\nbg=" + (b.length == 4 ? b[1] : "photos") + "\nclock=" + (b.length == 4 ? b[2] : "plain") + "\napps=" + (b.length == 4 ? b[3] : "tiles");
+            sp.edit().putString("preset", "couch").putString("presetBefore", before).apply();   // first: presetNow() reads the cards, and they ask which look it is (this again, for ever)
+            sp.edit().putString("presetApplied", presetNow()).apply();
         }
         String v = sp.getString("preset", "tv");
         return java.util.Arrays.asList(PRESETS).contains(v) ? v : "tv";
