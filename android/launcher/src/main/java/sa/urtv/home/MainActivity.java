@@ -476,7 +476,6 @@ public class MainActivity extends Activity {
         super.onResume();
         resumed = true;
         if (sceneHome != null) sceneHome.start();
-        if (couch != null) couch.stage.start();
         if (resumeAt == 0) resumeAt = SystemClock.elapsedRealtime();
         firstFrameWallpaper();   // (a return that did not restart: the photo may have been let go by onTrimMemory)
         if (LiteAutoStore.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::liteNotice);   // 4.4 beta 3: «الوضع الخفيف» came on by itself
@@ -484,6 +483,7 @@ public class MainActivity extends Activity {
         if (sa.urtv.home.setup.SetupReopen.take(this)) {   // show a displaced setup or offer to continue an interrupted one
             try { guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("إعداد تلفزيوني"), () -> launch(new Intent(this, sa.urtv.home.setup.SetupActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))); } catch (RuntimeException ignored) { }   // the person opened this screen already (its own lock was passed then)
         }
+        if (couch != null) couch.stage.start();
         Extras.refresh();   // 4.4 (QA-6): the add-on's state, asked on a thread (the screens read the kept answer)
         if (RoleNotice.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::roleNotice);   // 4.4 (R-401): a boot found the TV took Home back
         if (sa.urtv.home.setup.SaverKeep.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::saverKeepNotice);   // 4.4 (R-475): the TV reset the screensaver
@@ -864,7 +864,8 @@ public class MainActivity extends Activity {
 
     /** 4.4 beta 4 SideCards: the screensaver's settings read on the loader, the column placed (or taken away) on the UI thread */
     private void refreshSideCards() {
-        if (cleanShown || couch != null) { if (sideCards != null) sideCards.drop(); return; }   // review F122: «UrTV النظيف» is bare: no side cards
+        if (cleanShown) { if (sideCards != null) sideCards.drop(); return; }   // review F122: «UrTV النظيف» is bare: no side cards
+        if (couch != null) { if (sideCards != null) sideCards.drop(); return; }   // LAYOUT.md §10: «كنبة» has one row of cards, no side column
         if (sideCards == null) sideCards = new SideCards(this, (android.view.ViewGroup) findViewById(android.R.id.content), () -> homeCard == null ? -1 : homeCard.stripTop(), () -> scroll == null ? 0 : scroll.getScrollY(), this::pillBarBottom, this::dockTopInWindow);
         final SideCards side = sideCards;
         if (loader.isShutdown()) return;
@@ -4041,7 +4042,8 @@ public class MainActivity extends Activity {
         boolean inBar = f != null && (dockCards.contains(f) || f == allAppsCard || f == settingsCard) && edit == null;
         // 4.4 beta 4 (the supervisor, run 23: «يوتيوب» drawn over the match card): with the big clock the strip comes down to the apps row, over the place
         // of the name above the tray, so the name goes under the tile as in «تكبير وظل»
-        boolean under = couch != null || appsZoom || (bigClockOn && homeCard != null && homeCard.inRow());
+        boolean under = appsZoom || (bigClockOn && homeCard != null && homeCard.inRow());
+        if (couch != null) under = true;
         placeZoomName(under && inBar ? f : null);
         if (under) inBar = false;   // «تكبير وظل»: the name is under the tile, not above the tray
         // this runs on every step of the tray's scroll: a new animator each step (cancel and restart, an invalidation each) is exactly what makes a scroll janky;
@@ -4586,7 +4588,8 @@ public class MainActivity extends Activity {
 
     private void applyLook(boolean light) {
         GlassSource.setHomeLight(this, light);   // «تلقائي» on the other screens follows the home (kept only when it changes)
-        String key = lookNow + "|" + GlassStyle.barPercent() + "|" + GlassStyle.dimPercent() + "|" + GlassStyle.focusStyle() + "|" + GlassStyle.of(lookNow, false).accent + "|" + GlassStyle.materialKey() + (couch == null ? "" : "|couch" + light);   // a touch of «اللون والتحكم» repaints too
+        String key = lookNow + "|" + GlassStyle.barPercent() + "|" + GlassStyle.dimPercent() + "|" + GlassStyle.focusStyle() + "|" + GlassStyle.of(lookNow, false).accent + "|" + GlassStyle.materialKey();   // a touch of «اللون والتحكم» repaints too
+        if (couch != null) key += "|couch" + light;
         final boolean cardsLight = light;
         if (couch != null) { if (couch.light() != light) { couch.light(light); handler.post(this::buildApps); } light = false; }   // LAYOUT.md §10: only its glass turns light; the photo, the clock and the words over it stay
         if (light == lightNow && key.equals(paletteLook)) return;
@@ -4620,7 +4623,7 @@ public class MainActivity extends Activity {
         trayRingColor = m.ring; trayRingPx = m.ringWidth;
         if (wallDimView != null) wallDimView.setAlpha(GlassStyle.dimPercent() / 100f);
         for (View c : dockCards) { GradientDrawable r = ringByCard.get(c); if (r != null) r.setStroke(trayRingW(), trayRing()); }
-        if (homeCard != null) { homeCard.look(lookNow); homeCard.light(cardsLight); if (resumed) homeCard.refresh(); }   // the cards' page takes the new material now (its address changed), not at the next return   // the football home's widgets: the same light or dark glass
+        if (homeCard != null) { homeCard.look(lookNow); homeCard.light(light); if (couch != null) homeCard.light(cardsLight); if (resumed) homeCard.refresh(); }   // the cards' page takes the new material now (its address changed), not at the next return   // the football home's widgets: the same light or dark glass
         updateNetIcon();   // its colour is the look's secondary ink
     }
 
@@ -4816,7 +4819,6 @@ public class MainActivity extends Activity {
     }
 
     private void sceneTick(ConfigSnapshot cfg) {
-        if (couch != null) { couchMinute(cfg); return; }
         boolean on = "scenes".equals(cfg.homeBg);   // 4.4 «الخلفية ← الآفاق» (any layout); the glass clock is «الساعة»'s own choice
         // 4.4 the owner (sweep 2, option 2; sweep 3: every layout): the cards (the couch strip under the clock, or the box beside it, which can reach
         // the glass clock's box) would sit over the glass clock, so while any card shows the header's regular clock takes its place (the scene stays);
@@ -5018,7 +5020,7 @@ public class MainActivity extends Activity {
         clock.setText(ClockText.face(h, now.get(Calendar.MINUTE), h24, Digits.latin()));
         ampm.setText(ClockText.suffix(h, h24));
         ampm.setVisibility(h24 ? View.GONE : View.VISIBLE);
-        sceneTick(cfg);
+        if (couch != null) couchMinute(cfg); else sceneTick(cfg);
         alignApps(cfg.appsAlign);   // 4.4 beta 2 «محاذاة التطبيقات»
         String wayNow = couch != null ? FavBar.ICONS : FavBar.look(cfg.appsStyle);   // «كنبة»: one glass tray of icons, whatever the other looks' way is
         boolean couchNow = couch != null;

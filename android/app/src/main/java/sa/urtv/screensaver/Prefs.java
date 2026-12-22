@@ -1760,11 +1760,8 @@ final class Prefs {
             if (sb != null) sp.edit().putString("settingsStyle", sb).remove("settingsStyleBefore").apply();
             return;
         }
-        if (before == null) {   // the person's own, kept once (and whether any home card was ever chosen)
-            sp.edit().putBoolean("homePanelNever", !sp.contains("homePanel")).apply();
-            before = presetNow();
-            sp.edit().putString("presetBefore", before).apply();
-        }
+        if (before == null) sp.edit().putBoolean("homePanelNever", !sp.contains("homePanel")).apply();   // whether any home card was ever chosen
+        if (before == null) { before = presetNow(); sp.edit().putString("presetBefore", before).apply(); }   // the person's own, kept once
         else presetPut(before);                                                                                // back to them, then the look
         for (int k = 0; k < PRESET_FIELDS.length; k++) setPresetField(PRESET_FIELDS[k], PRESET_VALUES[i][k]);
         if ("couch".equals(key) && homePanels().isEmpty() && sp.getBoolean("homePanelNever", false)) setPresetField("cards", COUCH_CARDS);   // its row is never empty at first
@@ -1941,10 +1938,8 @@ final class Prefs {
     List<String> scenePacks() {
         List<String> out = new ArrayList<>();
         for (String s : list("scenePacks")) for (String[] k : SCENE_PACKS) if (k[0].equals(s) && !out.contains(s)) out.add(s);
-        if (out.isEmpty()) {
-            out.add("saudi");
-            if (!sp.contains("scenePacks") && "couch".equals(homeLayout()) && "couch".equals(preset())) out.add("couch");   // 4.4 «كنبة», never chosen: couch-tv's scenes with ours
-        }
+        if (out.isEmpty()) out.add("saudi");
+        if (!sp.contains("scenePacks") && "couch".equals(homeLayout()) && "couch".equals(preset())) out.add("couch");   // 4.4 «كنبة», never chosen: couch-tv's scenes with ours
         return out;
     }
     void setScenePacks(List<String> v) { setList("scenePacks", v); }

@@ -5,7 +5,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-/** 4.4 «كنبة»: the one line over the clock: «الثلاثاء ٢٢ ديسمبر · ١٣ رجب ١٤٤٨», in English «Tuesday 22 December · 13 Rajab 1448»; no Hijri when it is off. Digits as they come: MainActivity writes them in the chosen ones. */
+/** 4.4 «كنبة»: the one line over the clock: «الثلاثاء ٢٢ ديسمبر، ١٣ رجب ١٤٤٨», in English «Tuesday 22 December, 13 Rajab 1448»; no Hijri when it is off. Digits as they come: MainActivity writes them in the chosen ones. */
 final class CouchDate {
     private CouchDate() { }
 
@@ -16,7 +16,7 @@ final class CouchDate {
         greg.setTimeZone(ZoneFix.zone(tz));
         String g = greg.format(now.getTime()), out = day.format(now.getTime()) + " " + (english ? g : MonthNames.of(g, levant));
         String h = noHijri ? "" : hijri(shift == 0 ? now.getTime() : HijriShift.date(now, shift), tz, english);
-        return h.isEmpty() ? out : out + "  ·  " + h;
+        return h.isEmpty() ? out : out + S.sep() + h;
     }
 
     private static String hijri(Date at, String tz, boolean english) {

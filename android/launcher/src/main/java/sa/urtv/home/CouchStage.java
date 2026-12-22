@@ -25,7 +25,7 @@ import java.util.concurrent.Executors;
 /**
  * 4.4 «كنبة» (docs/design/LAYOUT.md §10): the look's backdrop and its clock. A scene is a photo with its finished clock (CouchClock: the mountain already in front
  * of the digits), made whole off the UI thread and shown at once; the scenes fade as one picture over the other (CouchShow has the rules). Over the person's
- * own photos the same clock stands in front of them. The other looks keep SceneHome, SceneClock and PhotoGlass as they were.
+ * own photos the same clock stands in front of them. The other looks keep their own scene layer and clocks as they were.
  */
 final class CouchStage extends FrameLayout implements CouchShow.Hands {
     /** the home around it: the glass of the scene showing, and its own photos when no scene can be drawn */
