@@ -112,13 +112,13 @@ public class OddOneActivity extends GameActivity {
     /** what player `p` alone may see: the word, or that they are the one without it */
     private String secretWord(int p) { OddOneWords.Word w = game.secretFor(p); return w == null ? S.t("أنت اللي مو معنا") : w.text(en); }
     /** the owner's word travels with their own cards during the talk, so a finger can show it again */
-    private String mine(int p, int shown) { return "{" + phonePerson(shown, GamePeople.CALM) + ",\"my\":{\"t\":" + QuizRoom.esc(secretWord(p)) + ",\"o\":" + (game.secretFor(p) == null ? 1 : 0) + "}}"; }
+    private String mine(int p, int shown) { return "{" + phonePerson(shown, GamePeople.CALM) + ",\"my\":{\"t\":" + GamePhoneRoom.esc(secretWord(p)) + ",\"o\":" + (game.secretFor(p) == null ? 1 : 0) + "}}"; }
     /** with phones: every player's word goes to their own phone at once, under their finger (the one outside gets «أنت اللي مو معنا»); the TV waits until they have seen it */
     private void dealToPhones() {
         screen = Screen.SEEN; beeped = false; sel = 0; sent = ""; voted = 0;
         for (int p = 0; p < game.players; p++) {
             boolean out = game.secretFor(p) == null;
-            phones.room.card(p, GamePhoneRoom.HOLD, names[p], secretWord(p), S.t("الموضوع: %s", game.topic.name(en)), null, null, -1, "{\"o\":" + (out ? 1 : 0) + ",\"s\":" + QuizRoom.esc(out ? S.t("لا تبيّن!") : S.t("الكلمة")) + "}");
+            phones.room.card(p, GamePhoneRoom.HOLD, names[p], secretWord(p), S.t("الموضوع: %s", game.topic.name(en)), null, null, -1, "{\"o\":" + (out ? 1 : 0) + ",\"s\":" + GamePhoneRoom.esc(out ? S.t("لا تبيّن!") : S.t("الكلمة")) + "}");
         }
         redraw();
     }
@@ -193,7 +193,7 @@ public class OddOneActivity extends GameActivity {
     /** with phones: the vote cards go out, one name each (not your own), «ما أدري» last */
     private void voteOnPhones() {
         StringBuilder w = new StringBuilder(), k = new StringBuilder();   // the picture and the colour of every name on the card
-        for (int i = 0; i < game.players; i++) { w.append(i > 0 ? "," : "").append(QuizRoom.esc(GamePeople.IDS[phones.room.person(i)])); k.append(i > 0 ? "," : "").append(phones.room.color(i)); }
+        for (int i = 0; i < game.players; i++) { w.append(i > 0 ? "," : "").append(GamePhoneRoom.esc(GamePeople.IDS[phones.room.person(i)])); k.append(i > 0 ? "," : "").append(phones.room.color(i)); }
         for (int i = 0; i < game.players; i++) phones.room.card(i, GamePhoneRoom.VOTE, "", S.t("مين اللي مو معنا؟"), "", names, null, i, "{\"who\":[" + w + "],\"ks\":[" + k + "]}");
         voted = 0;
     }

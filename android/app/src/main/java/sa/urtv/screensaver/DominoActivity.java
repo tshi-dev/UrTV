@@ -128,7 +128,7 @@ public class DominoActivity extends GameActivity {
             String title = on ? S.t("دورك يا %s", names[i]) : S.t("دور %s", names[turn]);
             String note = on ? press == DominoGame.DRAW ? S.t("ما عندك حجر يركب، اسحب") : press == DominoGame.PASS ? S.t("ما عندك حجر يركب، مرّر") : S.t("اضغط حجر مضوّي") : (turn + 1) % n == i ? S.t("أنت بعده") : S.t("أحجارك قدامك");
             String x = "{" + phonePerson(turn, on ? GamePeople.CALM : GamePeople.THINK) + ",\"on\":" + (on ? 1 : 0) + ",\"l\":" + g.left() + ",\"r\":" + g.right() + ",\"h\":[" + t + "]"
-                + (press == -1 ? "" : ",\"b\":" + QuizRoom.esc(press == DominoGame.DRAW ? S.t("سحب") : S.t("تمرير"))) + "}";
+                + (press == -1 ? "" : ",\"b\":" + GamePhoneRoom.esc(press == DominoGame.DRAW ? S.t("سحب") : S.t("تمرير"))) + "}";
             String key = title + note + x + over; if (key.equals(sentKeys[i])) continue; sentKeys[i] = key;
             int[] a = new int[acts.size()]; for (int k = 0; k < a.length; k++) a[k] = acts.get(k);
             phones.room.card(i, GamePhoneRoom.TILES, title, "", note, null, a, -1, x);

@@ -61,20 +61,21 @@ check("an arrow key is light: at the table it never calls redraw(), and when onl
       "redraw()" not in table_keys and "handTiles.get(focus).style(PLAIN); handTiles.get(tb.focus()).style(FOCUSED);" in arrow and arrow.rstrip().endswith("return;\n        }")
       and not re.search(r"\b(bar|hand|row|keys|changed|group)\(", arrow) and "addView" not in arrow)
 check("a restyled tile redraws only when its style really changed", "void style(int s) { if (s != style) { style = s; invalidate(); } }" in ac)
-check("the table is built once; a move replaces only the groups that changed (the bar on a state or score change, the hand when the change says HAND)",
-      "if ((c & (DominoTable.STATE | DominoTable.SCORE)) != 0) bar(); else counts.invalidate();" in ac and "if ((c & DominoTable.HAND) != 0) hand();" in ac and "removeAllViews" not in ac)
+check("the table is built once; a move replaces only the groups that changed (the people with their counts on any change, the hand when the change says HAND)",
+      "if (c != DominoTable.NOTHING) bar();" in ac and "if ((c & DominoTable.HAND) != 0) hand();" in ac and "removeAllViews" not in ac)
 check("only the played tile moves: one view slides for 250 ms while the chain leaves that place empty; a computer waits 350 ms first (600 ms in all); OK skips",
       "BOT_MS = 350, MOVE_MS = 250" in ac and "chain.hidden = index;" in ac and ".setDuration(MOVE_MS)" in ac and ac.count(".animate()") == 2 and "tb.ok()" in key)
 check("low-RAM TVs and animations off: no slide at all (the kit's `animate`)", "if (animate && chain.snake != null" in ac)
-check("tiles and pips are drawn (rectangles, lines, circles): no bitmap, no picture, no rounded shape, no colour of its own",
-      "drawCircle" in ac and "drawRect" in ac and not re.search(r"Bitmap|Drawable|ImageView|setCornerRadi|drawRoundRect|0xFF[0-9A-Fa-f]{6}|Color\.", ac))
+check("tiles and pips are drawn (rounded faces as in the approved drawing, lines, circles): no bitmap, no picture, no colour of its own",
+      "drawCircle" in ac and "drawRoundRect" in ac and not re.search(r"Bitmap|Drawable|ImageView|setCornerRadi|0xFF[0-9A-Fa-f]{6}|Color\.", ac))
 check("a hand never stays on the screen behind the pause card or when the app leaves the front: hide() in onPause and when the card opens; the hand-over shows no tile",
       "protected void onPause() { if (tb != null && screen == Screen.PLAY) tb.hide(); super.onPause(); }" in ac and "if (tb != null && screen == Screen.PLAY) tb.hide(); }" in ac.split("onPauseChanged")[1][:300]
       and "if (st == DominoTable.State.HANDOVER) {" in ac and "new TileView" not in ac.split("if (st == DominoTable.State.HANDOVER) {")[1].split("return;")[0])
 check("Back at the table opens the pause card (or leaves the choice of the end); the screen draws no rule of its own: every move goes through DominoTable",
       "if (tb.back()) { chain.sync(); keys(); } else openPause();" in ac and not re.search(r"\.play\(\w+, |\.draw\(\w+\)|\.pass\(", ac.replace("play(QuizSound", "")))
-check("the table on the screen is the table the snake was tested on: 1728 x 480 at 72", "TABLE_H = 480" in ac and "UNIT = 72" in ac and "Snake.lay(list, anchor, px(1728), px(TABLE_H), px(UNIT))" in ac
+check("the three tables on the screen are the ones the snake was tested on: 1728 x 480 at 72 (the remote), 440 at 70 (phones), 560 at 100 (phones, the simple look)", "TABLE_H = 480" in ac and "UNIT = 72" in ac and "PHONE_H = 440" in ac and "PHONE_UNIT = 70" in ac and "SIMPLE_H = 560" in ac and "SIMPLE_UNIT = 100" in ac and "Snake.lay(list, anchor, px(1728), px(high), px(most))" in ac
+      and "{{440, 70, 56}, {560, 100, 68}}" in (ROOT / "tests/DominoTest.java").read_text(encoding="utf-8")
       and "H = 480" in (ROOT / "tests/DominoTest.java").read_text(encoding="utf-8"))
-check("every number through the person's digits (num), every word through S.t; nothing kept about the players", not re.search(r'String\.valueOf|Integer\.toString|"\s*\+\s*g\.count|getSharedPreferences|FileOutputStream', ac) and "num(g.count(i))" in ac)
+check("every number through the person's digits (num), every word through S.t; nothing kept about the players", not re.search(r'String\.valueOf|Integer\.toString|"\s*\+\s*g\.count|getSharedPreferences|FileOutputStream', ac) and "countWord(tb.game.count(i))" in ac and 'S.t("%s أحجار", num(n))' in ac)
 check("no «·» or «•» on the screen", not re.search("[·•]", ac))
 sys.exit(1 if failed else 0)

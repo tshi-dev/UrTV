@@ -290,6 +290,8 @@ final class GamePhoneRoom implements PhoneRoom {
         return true;
     }
 
+    /** a word as JSON text, for the games that write a card's `x` */
+    static String esc(String v) { return QuizRoom.esc(v); }
     private Seat byToken(String t) { if (t == null || t.isEmpty()) return null; for (Seat s : seats) if (s.who.token.equals(t)) return s; return null; }
     private static String clip(String s) { return s == null ? "" : s.length() > 200 ? s.substring(0, 200) : s; }
     private String unique(String n) {

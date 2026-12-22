@@ -346,6 +346,19 @@ public final class DominoTest {
             if (tb[1] == 480) least = Math.min(least, (int) s.unit);
         }
         check("the snake always fits: 28 tiles all on the right arm, all on the left, or half and half, on tables from 1728 x 480 down to 640 x 240; on the real table the unit never goes under 56 px (" + least + ")", fits && least >= 56);
+        // with phones the hands are not on the TV and the table is another size (DominoActivity.PHONE_H at PHONE_UNIT, and the simple look's SIMPLE_H at SIMPLE_UNIT)
+        for (float[] ph : new float[][] {{440, 70, 56}, {560, 100, 68}}) {
+            boolean good = true; int low = 999; String said = "";
+            for (int seed = 0; seed < 600 && good; seed++) {
+                DominoGame g = new DominoGame(2 + seed % 3, 1000000, new Random(seed)); Random r = new Random(seed); int size = 0;
+                while (g.phase() == DominoGame.Phase.PLAY && good) {
+                    step(g, 1 + seed % 3, r); if (g.chain().size() == size) continue; size = g.chain().size();
+                    Snake s = Snake.lay(g.chain(), g.anchor(), W, ph[0], (int) ph[1]); String bad = snakeBad(g.chain(), s, W, ph[0], true);
+                    if (bad != null) { good = false; said = "seed " + seed + " at " + size + ": " + bad; } low = Math.min(low, (int) s.unit);
+                }
+            }
+            check("the snake on the phones' table 1728 x " + (int) ph[0] + " at " + (int) ph[1] + ": 600 rounds, every tile whole, inside and joined; the unit never under " + (int) ph[2] + " (" + low + ") " + said, good && low >= ph[2]);
+        }
         Snake one = Snake.lay(new DominoGame(2, 100, new Random(1)).chain(), 0, W, H, 72);
         check("the snake of an empty table is empty", one.slots.length == 0);
         }
@@ -551,6 +564,44 @@ public final class DominoTest {
         }
         System.out.println("INFO level 3 among three level 1 players, 400 four-player games: " + four + " wins (100 would be chance)");
         check("at a table of four a level 3 player among three level 1 players wins clearly more than his quarter (" + four + " of 400)", four > 125);
+        }
+        // ---- the whole game from the phones (docs/GAMES-PHONES.md): one post is one move, and the table's own rules judge it
+        {
+        int seed = 11; while (!t(6, 6).equals(new DominoGame(2, 100, new Random(seed)).opening())) seed++;
+        DominoTable tb = new DominoTable(new int[]{0, 0}, 100, new Random(seed), new Random(1));
+        DominoGame g = tb.game; int p = g.turn(), o = 1 - p;
+        give(g, p, t(6, 6), t(6, 1), t(1, 3)); give(g, o, t(6, 3), t(2, 2), t(0, 0));
+        int six = g.hand(p).indexOf(t(6, 6)), b = g.hand(p).indexOf(t(6, 1));
+        boolean ok = tb.fitEnds(p, six) != 0 && tb.fitEnds(p, b) == 0 && tb.fitEnds(o, 0) == 0 && tb.fitEnds(p, -1) == 0 && tb.fitEnds(p, 99) == 0 && tb.mustPress(p) == -1 && tb.mustPress(o) == -1;
+        check("phones: only the tiles of the player to move light up, and only the ones that fit; a waiting player has none and no button", ok);
+        ok = tb.moveFromPhone(o, 0, -1) == DominoTable.NOTHING;
+        tb.moveFromPhone(p, 99, -1); tb.moveFromPhone(p, b, -1); ok &= g.chain().isEmpty() && g.turn() == p;
+        check("phones: a phone out of turn, a place that is not in the hand and a tile that does not fit play nothing", ok);
+        tb.moveFromPhone(p, six, -1);
+        ok = g.chain().size() == 1 && g.turn() == o && g.hand(p).size() == 6; int c = g.hand(o).indexOf(t(6, 3));
+        ok &= tb.fitEnds(o, c) != 0 && !tb.asksEnd(o, c); tb.moveFromPhone(o, c, -1);   // both ends are six: no question
+        check("phones: one post opens the hand and plays; a tile that fits two equal ends is played without a question", ok && g.chain().size() == 2 && g.turn() == p);
+        give(g, p, t(6, 3), t(1, 1)); int d = g.hand(p).indexOf(t(6, 3)), l = g.left(), r = g.right();
+        ok = l != r && tb.asksEnd(p, d) && tb.fitEnds(p, d) == 3; tb.moveFromPhone(p, d, -1); ok &= g.chain().size() == 2 && g.turn() == p;
+        check("phones: a tile that fits both ends asks: a post without the end plays nothing and it stays that player's turn", ok);
+        tb.moveFromPhone(p, d, DominoGame.LEFT);
+        check("phones: with the end it is laid there: the left end is the other half now, the right one is as it was", g.chain().size() == 3 && g.left() == (l == 6 ? 3 : 6) && g.right() == r && g.turn() == o);
+        }
+        {
+        int drew = 0, passed = 0, absent = 0; boolean ok = true;   // whole games from phones only, with seats that go silent now and then
+        for (int seed = 0; seed < 60 && ok; seed++) {
+            int n = 2 + seed % 3; DominoTable tb = new DominoTable(new int[n], 100, new Random(seed), new Random(seed)); DominoGame g = tb.game; Random r = new Random(seed); int guard = 0;
+            while (tb.state() != DominoTable.State.GAME_END && guard++ < 5000 && ok) {
+                if (tb.state() == DominoTable.State.ROUND_END) { tb.ok(); continue; }
+                int p = g.turn(), before = g.events().size(); int press = tb.mustPress(p);
+                if (r.nextInt(12) == 0) { ok = tb.moveForAbsent() != DominoTable.NOTHING; absent++; }
+                else if (press != -1) { if (press == DominoGame.DRAW) drew++; else passed++; ok = tb.moveFromPhone(p, DominoTable.BUTTON, -1) != DominoTable.NOTHING; }
+                else { int k = -1; for (int i = 0; i < g.hand(p).size(); i++) if (tb.fitEnds(p, i) != 0) k = i; ok = k >= 0 && tb.moveFromPhone(p, k, tb.asksEnd(p, k) ? DominoGame.RIGHT : -1) != DominoTable.NOTHING; }
+                ok &= tb.state() == DominoTable.State.ROUND_END || tb.state() == DominoTable.State.GAME_END || g.events().size() == before + 1 || g.events().size() < before;
+            }
+            ok &= tb.state() == DominoTable.State.GAME_END;
+        }
+        check("phones: 60 whole games end, one post is one move, with draws (" + drew + "), passes (" + passed + ") and moves the TV made for a silent phone (" + absent + ")", ok && drew > 0 && passed > 0 && absent > 0);
         }
         {
         long t0 = System.nanoTime(); int n = 0;

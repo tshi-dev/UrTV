@@ -23,9 +23,8 @@ free = set(re.findall(r'new Game\("([\w-]+)", "[^"]+", "[^"]+", "\w+", false, tr
 check("1: «جوالات» for the games that need phones (the registry's `phones` flag: «الأسرع» and the party games), «ريموت أو جوالات» for the older games that have both, «ريموت» for the one-remote games",
       "static boolean needsPhones(String id)" in reg and {"quiz", "forehead", "night", "draw"} <= need and {"khanat", "domino", "word5", "charades"} <= free and not (need & free)
       and "int way = GameRegistry.way(g.id);" in hub and "static int way(String id) { return needsPhones(id) ? (remoteWay(id) ? 1 : 2) : inPhones(id) ? 1 : 0; }" in reg and 'id.startsWith("e:") || id.startsWith("e-")' in reg)
-check("1: the tile's word is a square (no pill, no rounded shape), ONE quiet outlined style for the three words (no saffron fill); the setup page says the same at its end corner (the mode row turns it to «جوالات»)",
-      "setCornerRadius" not in code(hub + base) and "mb.setColor(0)" in hub and "L.saff" not in hub[hub.index("int way = GameRegistry.way"):hub.index("tile.addView(mark, kp);", hub.index("int way = GameRegistry.way"))]
-      and "ph.picked == 1 ? 2 : 0" in base and "wayWord(way)" in base)
+check("1: how a game is played is ONE quiet line for the three words (white on the game's colour, no box of its own: the approved drawing); the setup page says the same at its end corner (the mode row turns it to «جوالات»)",
+      "TextView mark = text(how, " in hub and "GameLook.WHITE, false)" in hub.split("TextView mark = text(how, ")[1][:80] and "ph.picked == 1 ? 2 : 0" in base and "wayWord(way)" in base)
 check("1: both words have their English", all(tsv.get(w) for w in ("جوالات", "ريموت", "ريموت أو جوالات")) and all(f'S.n("{w}")' in words for w in ("جوالات", "ريموت", "ريموت أو جوالات")))
 
 # 2: «ابدأ» always starts
@@ -34,9 +33,9 @@ check("2: OK on «ابدأ» starts the game; the names are only the «الأس�
       and "return true;" in b[b.index("if (c.onButton()) {"):b.index("if (c.onButton()) {") + 200])
 
 # 3: Domino: the opponents' tiles are drawn backs
-dom = src("DominoActivity.java"); cv = dom[dom.index("final class CountsView"):]
-check("3: the other players' hands are small solid tile backs with a line across (an empty outline was read as missing glyphs)",
-      "paint.setColor(L.deep); c.drawRect(lo, px(3), hi, px(37), paint);" in cv and "paint.setColor(L.onDeep)" in cv and "paint.setColor(L.tile); c.drawRect" not in cv)
+dom = src("DominoActivity.java"); 
+check("3: the other players' hands are said in words under their names, «٥ أحجار» (the approved drawing; the little backs were once read as missing glyphs)",
+      "private String countWord(int n)" in dom and "root.addView(seatCard(names[i], seatLine(i), on" in dom and "CountsView" not in dom)
 
 # 4: the hex letters are readable on every palette
 look = src("GameLook.java")
@@ -86,9 +85,9 @@ check("8: a step's text keeps its last line whole (font padding on, 12 px under 
 
 # 9: the room page
 lob = base[base.index("protected final void drawPhoneLobby"):]
-check("9: the room page's header is the one short line (the long one was cut after «اكتب»); the instruction stands in the middle and the ADDRESS under the QR, never wider than it (shrunk to fit, or on two lines before the last «/»), Latin digits, the code inside it: no separate code box",
-      'title(S.t("اللعب بالجوالات"), S.t("امسح الرمز بكاميرا الجوال"))' in lob and 'S.t("ما فتح؟ اكتب هذا العنوان في متصفح الجوال")' in lob and "while (us > 30 && measure(url, us) > 360 - 32) us -= 2;" in lob and "root.addView(addrBox, at(360, 130, 96, 630));" in lob and "phones.code" not in lob and "codeBox" not in lob)
-check("9: its words have their English", all(tsv.get(w) for w in ("امسح الرمز بكاميرا الجوال", "ما فتح؟ اكتب هذا العنوان في متصفح الجوال")))
+check("9: the lobby says it in two short lines on the code's own card («صوّروا الكود», «على نفس الواي فاي»: the approved drawing) with the ADDRESS under them, never wider than the card (shrunk to fit), Latin digits, the code inside it: no separate code box",
+      'S.t("صوّروا الكود")' in lob and 'S.t("على نفس الواي فاي")' in lob and "while (us > 26 && measure(url, us) > w - 60) us -= 2;" in lob and "inCard(qr, addr, " in lob and "phones.code" not in lob and "codeBox" not in lob)
+check("9: its words have their English", all(tsv.get(w) for w in ("صوّروا الكود", "على نفس الواي فاي")))
 
 # 10: the rows are never under the fold
 su = base[base.index("protected final void setup("):base.index("private float chipRow")]

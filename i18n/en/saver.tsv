@@ -750,7 +750,7 @@
 خمّن الكلمة	Word Guess
 كلمة من خمسة حروف في ست محاولات	A five-letter word in six tries
 دومينو	Dominoes
-الدومينو كما تعرفونه، بالريموت	Dominoes as you know it, with the remote
+أحجارك في جوالك، والطاولة على التلفزيون	Your tiles on your phone, the table on the TV
 # ---- «واحد مو معنا» and «بدون كلام / وصّف» (docs/GAMES-PARTY.md)
 اللاعبين	Players
 الجولات	Rounds
@@ -1818,3 +1818,52 @@ tvOS	tvOS
 علّم زر جديد	Teach a new button
 اضغط أي زر في الريموت، واختر وش يفتح	Press any button on the remote and choose what it opens
 عشان التطبيق المقفل يطلب الرمز من أي زر. اضغط لتشغيلها	So a locked app asks for the PIN whatever button opens it. Press to turn it on
+دورك يا %s	Your turn, %s
+ما عندك حجر يركب، اسحب	None of your tiles fits, draw one
+ما عندك حجر يركب، مرّر	None of your tiles fits, pass
+اضغط حجر مضوّي	Tap a lit tile
+أنت بعده	You are next
+أحجارك قدامك	Your tiles are in front of you
+أنت الأول	You came first
+مركزك %s	Your place: %s
+تعادل	A tie
+كسبت الجولة	You won the round
+نقاطك: %s	Your points: %s
+حجر واحد	1 tile
+حجرين	2 tiles
+%s أحجار	%s tiles
+%s حجر	%s tiles
+اللعب لـ %s	Playing to %s
+%s مو متصل، خلّ الكمبيوتر يلعب عنه	%s is not connected, let the computer play this one
+وين تلقاه؟	Where do you find it?
+متى آخر مرة شفته؟	When did you last see it?
+عندك منه في البيت؟	Do you have it at home?
+تحبه؟	Do you like it?
+غالي ولا رخيص؟	Expensive or cheap?
+وش أول شي يجي في بالك عنه؟	What comes to mind first?
+تشوفه كل يوم؟	Do you see it every day?
+مين يحبه أكثر، الصغار ولا الكبار؟	Who likes it more, kids or adults?
+كم حجمه؟	How big is it?
+أنت اللي مو معنا	You are the odd one
+لا تبيّن!	Don't show it!
+خلصنا	Done
+اسأل %s	Ask %s
+بصوت عالي، أو اختر سؤالًا	Out loud, or pick a question
+%s يسألك	%s is asking you
+%s يسأل %s	%s asks %s
+جاوب بصوت عالي	Answer out loud
+اسمعوا الجواب زين	Listen well to the answer
+كسبت نقطة	You won a point
+كسبت نقطتين	You won 2 points
+الجولة الجاية لك	The next round is yours
+%s يخمّن الكلمة	%s guesses the word
+يسأل	asks
+الجاي	Next
+افتح	Open
+%s إلى %s لاعبًا	%s to %s players
+%s إلى %s لاعبين	%s to %s players
+الشكل البسيط	Simple look
+مكانك	Your seat
+باقي مكان	A free seat
+صوّروا الكود	Scan the code
+على نفس الواي فاي	On the same Wi-Fi
