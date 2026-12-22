@@ -20,13 +20,13 @@ import sa.urtv.screensaver.games.hive.HiveBoard;
 import sa.urtv.screensaver.games.hive.HiveGame;
 
 /**
- * «خلية الحروف» (games/letter-hive/SPEC.md, docs/GAMES-KIT.md): two teams, one remote. The board is 5 rows of 5 hexagons and fills the screen; the team in
+ * «خلية الحروف» (games/letter-hive/SPEC.md, docs/GAMES-KIT.md, docs/GAMES-LOOK.md): two teams, one remote. The board is 5 rows of 5 hexagons and fills the screen; the team in
  * turn moves over it and presses OK on a letter, answers its question aloud, OK shows the answer and the host says «صح» or «خطأ». The first team to join its
  * two sides wins. The rules are HiveGame (plain Java, tests/HiveTest.java); this class only draws and passes the keys on.
  */
 public class LetterHiveActivity extends GameActivity {
     private enum Screen { SETUP, LOBBY, BOARD, ASK, WON }
-    private static final int BOARD_W = 1232, BOARD_H = 864, PANEL_W = 448;
+    private static final int BOARD_W = 1232, BOARD_H = 864, PANEL_W = 456;
 
     private Screen screen = Screen.SETUP;
     private GameChips chips;
@@ -34,7 +34,7 @@ public class LetterHiveActivity extends GameActivity {
     private HiveGame game;
     private String[] names;
     private int focus = HiveBoard.cell(2, 2), sel;
-    private TickTimer timer;
+    private TimeBar bar; private int[][] who = new int[0][];
     private HiveGame.Phase drawn;
     private boolean drawnUp;
     private int buzzed = -1;   // with phones: the seat whose phone buzzed first on this question
@@ -98,9 +98,17 @@ public class LetterHiveActivity extends GameActivity {
         game = new HiveGame(bank, s, rnd.nextBoolean() ? HiveBoard.TEAM_SIDES : HiveBoard.TEAM_TOP, this::clock, rnd);
         game.avoid(GamePrefs.recent(this, id()));
         focus = HiveBoard.cell(2, 2); pausedAt = 0; pausedFor = 0;
-        screen = Screen.BOARD;
+        screen = Screen.BOARD; people();
         toBoardPhones();
         redraw();
+    }
+
+    // the switch keeps the board: the phones take the two teams in turn, whoever holds them
+    @Override protected int[] goesOnWith(boolean toPhones) { return game == null ? null : new int[] {2, GamePhoneRoom.MAX_PLAYERS}; }
+    @Override protected String placeFor(int i) { return names[teamOf(i)]; }
+    @Override protected void onSwitched(String[] seats) {
+        people(); buzzed = -1; if (!onPhones()) return;
+        if (screen == Screen.BOARD) toBoardPhones(); else if (game.phase() == HiveGame.Phase.JUDGE || game.timeUp()) phones.room.waitAll(S.t("شوفوا التلفزيون")); else toAskPhones();
     }
 
     /** between questions every phone looks at the TV; its title says whose team it is */
@@ -185,48 +193,51 @@ public class LetterHiveActivity extends GameActivity {
         if (screen != Screen.ASK || game == null) return;
         game.tick();
         if (game.phase() != drawn || game.timeUp() != drawnUp) { if (game.timeUp()) play(QuizSound.LOW); redraw(); return; }
-        if (timer != null && !game.timeUp()) timer.set((int) ((game.leftMs() + 999) / 1000));
+        if (bar != null && !game.timeUp()) bar.set(game.leftMs());
     }
 
     // ---------------------------------------------------------------- the screens
 
+    /** the teams' characters: with phones the ones of the phones in each team */
+    private void people() {
+        who = cast(2, false); if (!onPhones()) return;
+        for (int t = 0; t < 2; t++) { int n = Math.min(3, (phones.room.count() + 1 - t) / 2); if (n < 1) continue; who[t] = new int[n]; for (int k = 0; k < n; k++) who[t][k] = phones.room.look(t + 2 * k); }
+    }
+    private int cells(int t) { int n = 0; for (int o : game.board.owner) if (o == t + 1) n++; return n; }
+
     @Override protected void draw() {
-        timer = null;
+        bar = null; hexBoard = null;
         if (screen == Screen.SETUP) { setup(chips, S.t("ابدأ")); return; }
         if (screen == Screen.LOBBY) { drawPhoneLobby(2, 12); return; }
+        gameGround();
         if (screen == Screen.ASK) { drawAsk(); return; }
-        boolean won = screen == Screen.WON;
+        boolean won = screen == Screen.WON; float x = 96 + BOARD_W + 40;
         hexBoard = new HexBoard(this);
-        root.addView(hexBoard, at(BOARD_W, BOARD_H, 96, 96));
-        float x = 96 + BOARD_W + 48;
-        root.addView(text(gameName(), 64, L.ink, true), at(PANEL_W, 88, x, 96));
-        for (int t = 0; t < 2; t++) {
-            boolean on = !won && game.turn() == t + 1 || won && game.winner() == t + 1;
-            FrameLayout tile = stamp(on ? L.ink : L.tile, L.ink, 6, false);
-            tile.addView(box(L.sides[t], on ? L.onInk : L.ink, 3, false), tileAt(48, 48, 24, 24));
-            tile.addView(text(clip(names[t], 44, 250), 44, on ? L.onInk : L.ink, true), tileAt(260, 60, 92, 16));
-            tile.addView(text(t == 0 ? S.t("من اليمين إلى اليسار") : S.t("من الأعلى إلى الأسفل"), 30, on ? L.saff : L.ink(0xCC), false), tileAt(400, 44, 24, 84));
-            int cells = 0;
-            for (int o : game.board.owner) if (o == t + 1) cells++;
-            TextView c = text(num(cells), 56, on ? L.saff : L.ink, true);
-            FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(-2, -2, android.view.Gravity.END | android.view.Gravity.TOP); cp.setMarginEnd(px(24)); cp.topMargin = px(8);
-            tile.addView(c, cp);
-            root.addView(tile, at(PANEL_W, 144, x, 208 + t * 160));
-        }
+        root.addView(hexBoard, at(BOARD_W, BOARD_H, 96, 84));
+        String head = won ? S.t("الفوز لـ %s", names[game.winner() - 1]) : S.t("دور %s", names[game.turn() - 1]);
+        root.addView(centered(head, fitLine(head, 60, PANEL_W), GameLook.LAMP, true), at(PANEL_W, 96, x, 72));
+        for (int t = 0; t < 2; t++) teamCard(t, x, 176 + t * 236, won ? game.winner() == t + 1 : game.turn() == t + 1, won);
         if (won) {
-            TextView w = text(S.t("الفوز لـ %s", names[game.winner() - 1]), 56, L.ink, true); w.setMaxLines(2);
-            root.addView(w, at(PANEL_W, 124, x, 540));
             String[] labels = endLabels();
-            for (int i = 0; i < 3; i++) root.addView(button(labels[i], sel == i), at(PANEL_W, 88, x, 672 + i * 96));
+            for (int i = 0; i < 3; i++) root.addView(pill(labels[i], fitLine(labels[i], 46, PANEL_W - 70), sel == i, i == 0), at(PANEL_W, 106, x, 652 + i * 102));
             if (confetti) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));
             hints("▲ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
         } else {
-            TextView turn = text(S.t("دور %s", names[game.turn() - 1]), 64, L.ink, true); turn.setMaxLines(2);
-            root.addView(turn, at(PANEL_W, 160, x, 548));
-            TextView how = text(S.t("اختاروا حرفًا ثم اضغطوا «اختيار»"), 40, L.ink(0xCC), false); how.setMaxLines(3);
-            root.addView(how, at(PANEL_W, 160, x, 724));
-            hints(S.t("الأسهم"), S.t("الحرف"), S.t("اختيار"), S.t("السؤال"), S.t("رجوع"), S.t("توقف"));
+            String how = S.t("اختاروا حرفًا ثم اضغطوا «اختيار»"); root.addView(card(how, 52, GameLook.CARD, PANEL_W, 216, 3), at(PANEL_W, 216, x, 690));
+            hints("◀ ▶ ▲ ▼", S.t("الحرف"), S.t("اختيار"), S.t("السؤال"), S.t("رجوع"), S.t("توقف"));
         }
+    }
+
+    /** a team beside the board, in the colour of its two sides when it is its turn: its characters, which way it joins, and how many letters it has */
+    private void teamCard(int t, float x, float y, boolean on, boolean won) {
+        float h = 222; int ink = on ? GameLook.WORD : GameLook.WHITE; FrameLayout f = cell(on ? L.sides[t] : GameLook.soft(GameLook.WORD, 0x80), on, 32); f.setLayoutDirection(Dir.layout());
+        if (scene.on()) face(f, who[t][0], on ? won ? GamePeople.WON : GamePeople.THINK : GamePeople.CALM, L.sides[t], 14, 150);
+        else { View c = new View(this); c.setBackground(round(L.sides[t], 14)); f.addView(c, tileAt(72, 72, 34, 74)); }
+        float in = scene.on() ? 178 : 126, w = PANEL_W - in - 24; TextView nm = nameIn(names[t], 50, w, ink); f.addView(nm, tileAt(w, 74, in, 18));
+        String way = t == 0 ? S.t("من اليمين إلى اليسار") : S.t("من الأعلى إلى الأسفل"), got = S.t("الحروف: %s", num(cells(t)));
+        f.addView(centered(got, fitLine(got, 38, w), ink, false), tileAt(w, 54, in, 90)); TextView wy = centered(way, fitLine(way, 34, w), ink, true); wy.setSingleLine(true); f.addView(wy, tileAt(w + 16, 54, in - 8, 142));
+        if (!on) { View c = new View(this); c.setBackground(round(L.sides[t], 6)); f.addView(c, tileAt(PANEL_W - 80, 10, 40, h - 28)); }
+        f.setContentDescription(names[t] + ", " + got + ", " + way); root.addView(f, at(PANEL_W, h, x, y));
     }
 
     private FrameLayout.LayoutParams tileAt(float w, float h, float x, float y) {
@@ -239,30 +250,29 @@ public class LetterHiveActivity extends GameActivity {
         HiveGame.Question q = game.question();
         HiveGame.Phase ph = game.phase();
         drawn = ph; drawnUp = game.timeUp();
-        boolean judge = ph == HiveGame.Phase.JUDGE;
-        String who = names[game.answering() - 1], letter = String.valueOf(q.letter);
+        boolean judge = ph == HiveGame.Phase.JUDGE, first = buzzed >= 0 && onPhones();
+        String who = names[game.answering() - 1], letter = String.valueOf(q.letter); float x = MID_X, w = MID_W;
         String meta = judge ? S.t("حرف %s، من جاوب؟", letter) : game.timeUp() ? S.t("انتهى الوقت") : ph == HiveGame.Phase.STEAL ? S.t("حرف %s، فرصة %s", letter, who) : S.t("حرف %s، دور %s", letter, who);
         String words = q.kind == HiveGame.Kind.BANK ? digits(q.item.q[en ? 1 : 0])
             : q.kind == HiveGame.Kind.CATEGORY ? S.t("اذكر دولة أو مدينة أو حيوانًا يبدأ بحرف %s", letter) : S.t("اذكر اسمًا يبدأ بحرف %s", letter);
-        question(meta, words, 480);
-        if (!judge && !game.timeUp()) { timer = new TickTimer(game.settings.seconds, 428); timer.set((int) ((game.leftMs() + 999) / 1000)); }
+        sides(names, new String[] {S.t("الحروف: %s", num(cells(0))), S.t("الحروف: %s", num(cells(1)))}, this.who, judge ? sel < 2 ? sel : -1 : first ? teamOf(buzzed) : game.answering() - 1, judge ? GamePeople.WON : GamePeople.THINK);
+        root.addView(centered(meta, fitLine(meta, 66, w), GameLook.LAMP, true), at(w, 110, x, 78));
+        root.addView(card(words, 76, GameLook.CARD, w, 300, 4), at(w, 300, x, 196));
+        if (!judge && !game.timeUp()) { bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 514), GameLook.soft(GameLook.WORD, 0x66), game.settings.seconds * 1000L); bar.set(game.leftMs()); }
         if (q.kind == HiveGame.Kind.BANK && game.optionsShown()) {
             for (int i = 0; i < q.choices(); i++) {
                 int state = judge ? (i == q.rightPlace() ? STAMP_RIGHT : STAMP_WRONG) : STAMP;
-                root.addView(answer(letter(i), digits(q.option(i, en)), state), at(856, 144, 96 + (i % 2) * 872, 512 + (i / 2) * 160));
+                root.addView(choice(letter(i), digits(q.option(i, en)), state, w / 2, 134), at(w / 2, 134, x + (i % 2) * w / 2, 542 + (i / 2) * 130));
             }
         } else if (judge && q.kind == HiveGame.Kind.BANK) {
-            root.addView(answer(letter, digits(q.item.a[en ? 1 : 0]), STAMP_RIGHT), at(1728, 200, 96, 544));
+            TextView a = card(digits(q.item.a[en ? 1 : 0]), 110, GameLook.GOLD, w, 236, 2); root.addView(a, at(w, 236, x, 536));
         } else {
-            String line = !judge ? (buzzed >= 0 && onPhones() ? S.t("أول ضغطة من %s: %s", phones.room.name(buzzed), names[teamOf(buzzed)]) : S.t("جاوبوا بصوت مسموع")) : S.t("الحكم لكم: أي جواب صحيح يُحسب");
-            root.addView(text(line, 64, L.ink, true), at(1728, 96, 96, 536));
-            if (judge && q.kind == HiveGame.Kind.CATEGORY) {
-                TextView ex = text(S.t("أمثلة: %s", android.text.TextUtils.join(en ? ", " : "، ", q.hints)), 48, L.ink(0xCC), false); ex.setMaxLines(2);
-                root.addView(ex, at(1728, 140, 96, 656));
-            }
+            String line = !judge ? (first ? S.t("أول ضغطة من %s: %s", phones.room.name(buzzed), names[teamOf(buzzed)]) : onPhones() ? S.t("اللي يعرف يضغط من جواله أول") : S.t("جاوبوا بصوت مسموع")) : S.t("الحكم لكم: أي جواب صحيح يُحسب");
+            root.addView(centered(line, fitLine(line, 60, w), GameLook.WHITE, true), at(w, 100, x, judge && q.kind == HiveGame.Kind.CATEGORY ? 520 : 600));
+            if (judge && q.kind == HiveGame.Kind.CATEGORY) { String ex = S.t("أمثلة: %s", android.text.TextUtils.join(en ? ", " : "، ", q.hints)); root.addView(card(ex, 56, GameLook.GOLD, w, 164, 2), at(w, 164, x, 626)); }
         }
-        String[] labels = judge ? new String[] {clip(names[0], 44, 440), clip(names[1], 44, 440), S.t("ما أحد")} : game.canShowOptions() ? new String[] {S.t("اكشف الجواب"), S.t("خيارات")} : new String[] {S.t("اكشف الجواب")};
-        buttons(labels, Math.min(sel, labels.length - 1), 520, 848);
+        String[] labels = judge ? new String[] {names[0], names[1], S.t("ما أحد")} : game.canShowOptions() ? new String[] {S.t("اكشف الجواب"), S.t("خيارات")} : new String[] {S.t("اكشف الجواب")};
+        float bw = labels.length == 1 ? 560 : w; pills(labels, Math.min(sel, labels.length - 1), x + (w - bw) / 2, bw, 816);
         hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("توقف"));
     }
 
@@ -274,14 +284,14 @@ public class LetterHiveActivity extends GameActivity {
         private final Path path = new Path(); private final Rect bounds = new Rect();
         HexBoard(Context c) {
             super(c);
-            fill.setStyle(Paint.Style.FILL); line.setStyle(Paint.Style.STROKE); line.setStrokeJoin(Paint.Join.MITER);
+            fill.setStyle(Paint.Style.FILL); line.setStyle(Paint.Style.STROKE); line.setStrokeJoin(Paint.Join.ROUND); fill.setPathEffect(new android.graphics.CornerPathEffect(px(20))); line.setPathEffect(new android.graphics.CornerPathEffect(px(20)));
             ink.setTypeface(display()); ink.setTextAlign(Paint.Align.LEFT);
         }
         @Override protected void onDraw(Canvas cv) {
-            float w = getWidth(), h = getHeight(), m = px(28), cw = (w - 2 * m) / (HiveBoard.COLS + .5f), hw = cw / 2, r = (h - 2 * m) / (1.5f * (HiveBoard.ROWS - 1) + 2);
+            float w = getWidth(), h = getHeight(), m = px(32), cw = (w - 2 * m) / (HiveBoard.COLS + .5f), hw = cw / 2, r = (h - 2 * m) / (1.5f * (HiveBoard.ROWS - 1) + 2);
             // the sides: team 1 right and left, team 2 top and bottom
-            fill.setColor(L.sides[0]); cv.drawRect(0, m, px(16), h - m, fill); cv.drawRect(w - px(16), m, w, h - m, fill);
-            fill.setColor(L.sides[1]); cv.drawRect(m, 0, w - m, px(16), fill); cv.drawRect(m, h - px(16), w - m, h, fill);
+            fill.setColor(L.sides[0]); cv.drawRect(0, m, px(18), h - m, fill); cv.drawRect(w - px(18), m, w, h - m, fill);
+            fill.setColor(L.sides[1]); cv.drawRect(m, 0, w - m, px(18), fill); cv.drawRect(m, h - px(18), w - m, h, fill);
             boolean won = game.phase() == HiveGame.Phase.WON;
             int[] chain = won ? game.chain() : null;
             for (int pass = 0; pass < 2; pass++) for (int i = 0; i < HiveBoard.CELLS; i++) {
@@ -293,13 +303,12 @@ public class LetterHiveActivity extends GameActivity {
                 if (rtl) x = w - x;
                 path.rewind();
                 path.moveTo(x, y - b); path.lineTo(x + a, y - b / 2); path.lineTo(x + a, y + b / 2); path.lineTo(x, y + b); path.lineTo(x - a, y + b / 2); path.lineTo(x - a, y - b / 2); path.close();
-                fill.setColor(owner != HiveBoard.FREE ? L.sides[owner - 1] : focused ? L.saff : L.tile);
+                fill.setColor(owner != HiveBoard.FREE ? L.sides[owner - 1] : focused ? GameLook.GOLD : GameLook.CARD);
                 fill.setAlpha(won && !lit ? 0x66 : 0xFF);
                 cv.drawPath(path, fill);
-                line.setColor(L.ink); line.setStrokeWidth(px(focused || lit ? 14 : 5)); line.setAlpha(won && !lit ? 0x66 : 0xFF);
-                cv.drawPath(path, line);
+                if (focused || lit) { line.setColor(GameLook.WHITE); line.setStrokeWidth(px(12)); cv.drawPath(path, line); }
                 String s = String.valueOf(game.board.letter[i]);
-                ink.setTextSize(r * 1.05f); ink.setColor(owner == HiveBoard.FREE && !focused ? L.ink : L.onSaff);   // a free cell is the tile's colour (dark at night): its letter is the ink; a taken or focused cell is a bright colour: dark words ink.setAlpha(won && !lit ? 0x66 : owner != HiveBoard.FREE && !focused ? 0xB3 : 0xFF);
+                ink.setTextSize(r * 1.05f); ink.setColor(GameLook.WORD); ink.setAlpha(won && !lit ? 0x8C : 0xFF);   // paper, saffron and both teams' colours are bright: the letter is always the dark word
                 ink.getTextBounds(s, 0, 1, bounds);   // centred on the glyph's ink, not the font's line box
                 cv.drawText(s, x - bounds.exactCenterX(), y - bounds.exactCenterY(), ink);
             }

@@ -45,6 +45,10 @@ A switch beside the page's title: ▲ from the games reaches it, it is never the
 - The letter on a saffron tile between the sides, its boxes as cards under it, the time as a bar. The host's two screens have one card per side (`KhanatLayout`): right is leaf green, the same as another's is saffron, none is dark, and the word says it too.
 - After each round the whole list with what everyone won, the leader large beside it.
 
+## «خلية الحروف» (`LetterHiveActivity`)
+- Cells of paper with a dark letter, the two teams' colours on their sides of the board; the focus is saffron with a white ring, the winning chain has the ring too. A team in turn is in its own colour beside the board; the other is dark with its colour as a line.
+- The question stands between the teams as in every question game; the team chosen on «من جاوب؟» is lit.
+
 ## A phone never gives its owner away
 What a phone shows in secret has one look for every player: the same colours, sizes, lines and buttons, whatever the word or the role. Every secret game follows it, and the page's test compares the outsider's open card with another player's.
 

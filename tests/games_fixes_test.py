@@ -48,8 +48,9 @@ sets = re.findall(r"new GameLook\((?:false|true), (0x[0-9A-Fa-f]{8}), (0x[0-9A-F
 sets = [[int(x, 16) for x in s] for s in sets]   # paper, ink, tile, deep, tickOff, saff, onSaff
 side_sets = [[int(x, 16) for x in re.findall(r"0x[0-9A-Fa-f]{8}", m)] for m in re.findall(r"SIDES(?:_NIGHT)? = \{([^}]*)\}", look)]
 hive = src("LetterHiveActivity.java")
-check("4: «خلية الحروف»: a free cell's letter is the ink (a free cell is the tile's colour, dark at night), a taken or focused cell's letter is the dark word on a bright colour",
-      "ink.setColor(owner == HiveBoard.FREE && !focused ? L.ink : L.onSaff)" in hive and "ink.setColor(L.onSaff)" not in hive)
+# 4.4: the free cell is paper day and night now (it was the tile's colour, dark at night), so every cell is bright and its letter is always the dark word
+check("4: «خلية الحروف»: every cell is bright (paper, saffron, a team's colour) and its letter is the dark word",
+      "focused ? GameLook.GOLD : GameLook.CARD);" in hive and "ink.setColor(GameLook.WORD);" in hive and "ink.setColor(L." not in hive)
 check("4: and on all five palettes (the paper, the three night ones and rc7's slate) on the tile and the dark word on every side's colour and on saffron read at 4.5:1 or more",
       len(sets) == 5 and all(ratio(s[1], s[2]) >= 4.5 and ratio(s[6], s[5]) >= 4.5 for s in sets)
       and all(ratio(sets[i][6], c) >= 4.5 for i, sd in ((0, side_sets[0]), (1, side_sets[1]), (2, side_sets[1]), (3, side_sets[1]), (4, side_sets[1])) for c in sd),
