@@ -21,7 +21,7 @@ public final class HomeStormRun {
     static final String US = "sa.urtv.home", OTHER = "com.other.home";
 
     /** a process of ours; what is running in it ends where it stands when it is killed */
-    static final class Proc { boolean dead; final HomeTrial trial = new HomeTrial(); HomeBook book; final HomeBook.Tries tries = new HomeBook.Tries(); boolean opened; }
+    static final class Proc { boolean dead; final HomeTrial trial = new HomeTrial(); HomeBook book; boolean warm; final HomeBook.Tries tries = new HomeBook.Tries(); boolean opened; }
     static final class Killed extends Error { final Proc p; Killed(Proc p) { super("killed", null, false, false); this.p = p; } }
     static final class Actor { final Semaphore go = new Semaphore(0); final ArrayDeque<Proc> in = new ArrayDeque<>(); long wake, began; String op = ""; boolean may, sees; String saw = ""; }
     static class Event { long at; Runnable what; Event(long at, Runnable what) { this.at = at; this.what = what; } }
@@ -302,11 +302,15 @@ public final class HomeStormRun {
         void computer() { tv.off.clear(); tv.roleHolder = front = tv.stockPkg; tvTook = false; }
         HomeTrust first = HomeTrust.of(HomeTrust.State.NONE);
 
+        /** HomeDoor.warm: the start of our home's process, from Home or from its tile */
+        void warm(Proc p) { if (p.warm) return; p.warm = true; ask(0, () -> { settle(); if (trust().owed()) book().due(""); return 1; }); }
+
         /** Home: Android opens who holds it; ours asks HomeDoor */
         void press() {
             if (!oursHolds()) { front = tv.roleHolder; Proc p = home; if (p.trial.stage() == HomeTrial.Stage.HOME) p.trial.away(); return; }
             Proc p = home;
             spawn(p, "press", () -> {
+                warm(p);
                 pause(100);
                 HomeTrust t = trust(), l = p.trial.asked(t);
                 if (l != t) ask(false, () -> book().asked());
@@ -371,7 +375,7 @@ public final class HomeStormRun {
             if (broke != null) { java.io.StringWriter w = new java.io.StringWriter(); broke.printStackTrace(new java.io.PrintWriter(w)); return "broke " + w; }
             if (!moved.isEmpty()) return moved;
             if (giveBack != null || ofTrial != null) return "an alarm that never ends, word=" + (giveBack != null ? giveBack.word : ofTrial.word);
-            spawn(rescue, "start", this::settle); calm();   // the next start of our app
+            spawn(home, "start", () -> { home.warm = false; warm(home); }); press(); pause(5_000); calm();   // the next start of our app
             if (trust().owed() && !oursHolds() && java.util.Collections.disjoint(tv.off, java.util.Arrays.asList(tv.stockPkg, "com.vendor.keys"))) return "the TV is as it was and the debt is open";
             door = -1; press(); pause(5_000);
             if (door == PassRule.ASK) { pause(1_800_000); calm(); press(); pause(5_000); }   // ours was picked by hand and never tried: the trial is offered once, to its end

@@ -47,7 +47,7 @@ public final class HomeDoor {
                     @Override public void onChange(boolean self) { refresh(app); }
                 });
             } catch (RuntimeException ignored) { }   // every return of our home reads it again anyway
-            try { HomeState.settle(app); } catch (RuntimeException ignored) { }
+            try { HomeState.settle(app); if (HomeState.read(app).owed()) HomeState.due(app, ""); } catch (RuntimeException ignored) { }   // still owed: its alarm is set again (a rescue killed at the TV's start had set none)
         } }, "home-door-first").start();
     }
 
