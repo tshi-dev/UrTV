@@ -26,12 +26,18 @@ style, paint, source, sourceApp = read(HOME / "GlassStyle.java"), read(HOME / "G
 check("GlassStyle has no Android in it (it runs on a plain JVM here)", "import android" not in style)
 
 # ---- no live blur, one small bitmap
-live = [str(p.relative_to(ROOT)) for p, s in java.items() if re.search(r"\bRenderEffect\b|setRenderEffect|ScriptIntrinsicBlur|RenderScript|BlurMaskFilter", s)]
+live = [str(p.relative_to(ROOT)) for p, s in java.items() if re.search(r"\bRenderEffect\b|setRenderEffect|ScriptIntrinsicBlur|RenderScript|BlurMaskFilter", s)
+        and p.name != "CouchClock.java"]   # 4.4 «كنبة»: the digits' soft shadow, drawn into the minute's one finished picture (checked below), never on a view
+clock = read(HOME / "CouchClock.java")
+stage = read(HOME / "CouchStage.java")
+check("«كنبة»: the shadow of the digits is drawn once a minute into a bitmap of its own, off the main thread, never on a view's canvas",
+      clock.count("new BlurMaskFilter(") == 1 and clock.index("Canvas c = new Canvas(bm);") < clock.index("new BlurMaskFilter(") < clock.index("return new Art(bm,") and "onDraw(Canvas c) { if (art != null) c.drawBitmap(art.bm, art.left, art.top, copy); }" in clock and clock.count("onDraw(") == 1
+      and "ExecutorService io = Executors.newSingleThreadExecutor();" in stage)
 check("no screen uses a live blur (RenderEffect, RenderScript, BlurMaskFilter)", not live, live)
 pages = [ROOT / "android/launcher/src/main/assets/phone/index.html"]
 css = [str(p.relative_to(ROOT)) for p in pages if re.search(r"backdrop-filter\s*:|filter\s*:\s*blur", read(p))]
 check("the phone page has no live blur either (backdrop-filter, filter: blur)", not css, css)
-blurs = [str(p.relative_to(ROOT)) for p, s in java.items() if "GlassStyle.blur(" in s and p.name != "GlassSource.java"]
+blurs = [str(p.relative_to(ROOT)) for p, s in java.items() if "GlassStyle.blur(" in s and p.name not in ("GlassSource.java", "CouchGlass.java", "CouchStage.java")]   # «كنبة» blurs its scene once, when the scene is read (LAYOUT.md §10); every other look and screen: GlassSource
 check("the backdrop is blurred in one place only: GlassSource.update, once per photo", not blurs and "GlassStyle.blur(" in source
       and 'if (key.equals(p.getString("glass_key", null)) && f.isFile()) return;' in source, blurs)
 check("…from the photo scaled down by Android first, at 1/8 of the screen (240x135)", "Bitmap.createScaledBitmap(photo, GlassStyle.W * 2, GlassStyle.H * 2, true)" in source

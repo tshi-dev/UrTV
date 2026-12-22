@@ -213,7 +213,7 @@ final class CouchHome {
         n.setTranslationY(0);
         n.setBackground(null);
         n.setPadding(px(24), 0, px(20), 0);
-        hero.addView(n, new FrameLayout.LayoutParams(px(CouchPlan.card(3)), px(CouchPlan.CARD_H), Gravity.TOP | Gravity.LEFT));
+        hero.addView(n, new FrameLayout.LayoutParams(px(CouchPlan.card(3)), px(CouchPlan.CARD_H), Gravity.TOP | Dir.start(false)));   // from the screen's left edge: card() has chosen the side already
         placeNotice();
     }
 

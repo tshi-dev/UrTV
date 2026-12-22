@@ -56,6 +56,7 @@ KEEP = {
 KEEP_LINES = {
     ("MainActivity.java", "EEEE، d MMMM y"): "the Arabic Hijri date's pattern: English has englishDate",
     ("MainActivity.java", r"\s*هـ\s*$"): "the Arabic Hijri date's era mark, taken off and put back: English has englishDate",
+    ("CouchDate.java", r"\s*هـ\s*$"): "the same, on «كنبة»'s line over the clock: English is written in its own branch",
     ("TasksActivity.java", "أضف مهمة … / خلصت … / احذف …"): "the recognizer's prompt: the voice adding listens in Arabic",
     ("tilawah/PrayerTimes.java", " ساعات"): "the Arabic count of hours: English counts in its own branch",
     ("tilawah/PrayerTimes.java", " ساعة"): "the same",

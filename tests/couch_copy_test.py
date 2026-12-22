@@ -21,7 +21,7 @@ check("«أيقونات» ends with the two tiles too (not only «زجاجي»),
       and "if (!glassWay() && !gear) return;" in add and "if (gear) addSettingsTile(corner, glassWay() ? 1f : FavBar.aspect(appsLook));" in add)
 check("«كنبة» (the tester, build 654: the row ended at the last app): every way of the row ends with «الإعدادات», in the apps' own card shape; «كل التطبيقات» stays the glass's and the icons'",
       "boolean gear = icons || appsCouch;" in add and "if (!glassWay() && !icons) { relayDock(); return; }" in add
-      and "boolean couchNow = homeCard != null && homeCard.couch();" in main and "} else if (gearNew && wayNow.equals(appsLook)) {\n            buildApps();" in main
+      and "boolean couchNow = couch != null;" in main and 'boolean want = "couch".equals(cfg.homeLayout);' in main and "} else if (gearNew && wayNow.equals(appsLook)) {\n            buildApps();" in main
       and "boolean couch() { return couch; }" in (H / "HomeCard.java").read_text(encoding="utf-8"))
 st = main[main.index("    private void addSettingsTile(int corner, float ratio) {"):main.index("    private int sh() {")]
 check("«الإعدادات»: a flat frosted square with the gear, no ring; OK opens our settings; the focus is the size and a soft lift",

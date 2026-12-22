@@ -2342,6 +2342,7 @@ public class MainActivity extends Activity {
         final CouchRing ring = CouchRing.of(v, sh());
         long ms = Motion.move(this) == 0 || !motionOn() ? 0 : CouchPlan.FOCUS_MS;
         float s = has ? CouchPlan.FOCUS : 1f;
+        scaleSprings.remove(v);   // one mover at a time: this animation here, the spring while a tile is carried (scaleTo)
         v.animate().scaleX(s).scaleY(s).translationY(has ? -bar(CouchPlan.LIFT) : 0).translationZ(has ? dp(2 * GlowLook.LIFT_DP) : 0)
                 .setInterpolator(Motion.ease()).setStartDelay(0).setDuration(ms).setUpdateListener(a -> ring.show(has ? a.getAnimatedFraction() : 1f - a.getAnimatedFraction()))
                 .withEndAction(() -> { v.animate().setUpdateListener(null); ring.show(v.hasFocus() ? 1f : 0f); if (has) placeName(); }).start();
@@ -2533,6 +2534,7 @@ public class MainActivity extends Activity {
     /** The size of a card, by its spring (a little bounce, as the focus had). */
     private void scaleTo(View v, float scale) {
         if (!motionOn()) { scaleSprings.remove(v); v.setScaleX(scale); v.setScaleY(scale); return; }
+        if (couch != null) v.animate().cancel();
         Spring sp = scaleSprings.get(v);
         if (sp == null) scaleSprings.put(v, sp = new Spring(0.34f, 0.74f, v.getScaleX()));
         sp.target = scale;
@@ -3177,7 +3179,8 @@ public class MainActivity extends Activity {
     /** as the home comes to the front: show or hide the bar; {@code takeFocus} puts the focus on it the first time it appears (after the home has laid out and put its own focus), so OK is all it takes */
     private void updateHomeNudge(boolean takeFocus) {
         if (nudge == null) return;
-        if (cleanShown) { nudge.setVisibility(View.GONE); if (couch != null) couch.row(); wireNudge(); return; }   // «UrTV النظيف»: no notices
+        if (cleanShown && couch != null) { nudge.setVisibility(View.GONE); couch.row(); }
+        if (cleanShown) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // «UrTV النظيف»: no notices
         android.content.SharedPreferences np = getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
         long nowMs = System.currentTimeMillis();
         boolean kids = Parental.state(this).kids;
@@ -4067,7 +4070,8 @@ public class MainActivity extends Activity {
     /** A and B have no tray (the row stands on the photo); C wears the home's material as always; the row's height is the way's own */
     private void applyAppsLook() {
         if (tray == null) return;
-        tray.setBackground(couch != null ? couch.tray(tray) : FavBar.TILES.equals(appsLook) ? dockBand : null);
+        tray.setBackground(FavBar.TILES.equals(appsLook) ? dockBand : null);
+        if (couch != null) tray.setBackground(couch.tray(tray));
         tray.setClipToOutline(couch == null);   // «كنبة»: the ring of the first icon comes near the tray's corner; the tray's own bounds clip what scrolls
         couchTray();
         int side = FavBar.padSide(appsLook, getResources().getDisplayMetrics().heightPixels);
@@ -4098,7 +4102,7 @@ public class MainActivity extends Activity {
      */
     private String appsAlignNow = "center";
     private void alignApps(String align) {
-        if (couch != null) align = "center";   // «كنبة»: one axis, the clock's
+        if (couch != null) align = "center";   // «كنبة»: one axis, the screen's middle
         if (dockRow == null || align == null || align.equals(appsAlignNow)) return;
         appsAlignNow = align;
         dockRow.setGravity(FavBar.alignGravity(align));
@@ -4135,7 +4139,8 @@ public class MainActivity extends Activity {
             int free = want < 0 ? 0 : Math.max(0, room - want);
             int left = FavBar.alignedLeft(appsAlignNow) ? 0 : FavBar.alignedRight(appsAlignNow) ? free : free / 2;   // the screen's own left and right (absolute, as alignGravity): named by FavBar, not written as a side here
             ViewGroup.MarginLayoutParams t = (ViewGroup.MarginLayoutParams) tvRowsBox.getLayoutParams();
-            int out = bar(couch != null ? CouchPlan.SIDE : FavBar.SIDE), l = out + left, r = out + free - left;
+            int l = bar(FavBar.SIDE) + left, r = bar(FavBar.SIDE) + free - left;
+            if (couch != null) { int d = bar(CouchPlan.SIDE) - bar(FavBar.SIDE); l += d; r += d; }
             if (t.leftMargin != l || t.rightMargin != r) { t.leftMargin = l; t.rightMargin = r; tvRowsBox.setLayoutParams(t); }
         }
     }
