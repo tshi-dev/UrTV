@@ -29,13 +29,16 @@ def run():
     for n in range(1, 5):
         open_home(6)
         judge(f"2 up and down the cards, round {n}", walk(40, order=("UP", "UP", "LEFT", "DOWN", "UP", "RIGHT", "DOWN", "DOWN", "UP", "UP", "DOWN", "LEFT")))
-    for look in ("couch", "football"):
+    for look in ("couch", "football"):   # the layout alone; the whole tvOS look below
         saver(f"--es homelayout {look} --es home_panel stocks,hourly,verse")
         open_home(30)
         v = shot(f"2-layout-{look}")
         result(f"2 layout {look}", "FAIL" if blank(v) else "PASS", f"{v[0]:.0%} black, {v[1]} colours")
     # the tvOS look: its home with the remote, its cards by themselves for a while, its settings
-    saver("--es homelayout tvos --es home_panel stocks,hourly,verse")
+    style = (re.search(r"settingsstyle: (\w+)", saver_get()) or [0, "couch"])[1]
+    a = saver("--es preset tvos")   # the whole look: a tvos layout alone is refused
+    on = "homelayout: tvos" in saver_get()
+    result("2 tvos: the look is on", "PASS" if on else "FAIL", a[:120])
     open_home(30)
     v = shot("2-layout-tvos")
     result("2 layout tvos", "FAIL" if blank(v) else "PASS", f"{v[0]:.0%} black, {v[1]} colours")
@@ -45,15 +48,14 @@ def run():
     time.sleep(25)
     v = shot("2-layout-tvos-later")
     result("2 tvos: after a while", "FAIL" if blank(v) or not front().startswith(HOME + "/") else "PASS", f"{front()} in front, {v[0]:.0%} black")
-    style = (re.search(r"settingsstyle: (\w+)", saver_get()) or [0, "couch"])[1]
-    saver("--es settingsstyle tvos")
     out(f"am start -W --activity-clear-task -n {SAVER}/.SettingsActivity")
     time.sleep(6)
     v = shot("2-tvos-settings")
     result("2 tvos: the settings", "FAIL" if blank(v) else "PASS", f"{front()} in front, {v[0]:.0%} black, {v[1]} colours")
     judge("2 tvos: the settings, 24 keys", walk(24, order=("DOWN", "DOWN", "UP", "DOWN")))
-    saver(f"--es settingsstyle {style}")
     go_home()
+    saver("--es preset tv")   # «شكلك المعتاد»: back to what was before
+    saver(f"--es settingsstyle {style}")
     saver("--es homelayout classic --es home_panel stocks,hourly,verse")
     out(f"am start -W -n {SAVER}/.MainActivity")
     time.sleep(20)
