@@ -59,8 +59,7 @@ check("GameActivity: Menu opens the panel (and closes it), a round is paused fir
 check("GameActivity: a game can give its own content (howtoContent(), for a game whose rules are in its data file: GameHowTo.fromJson), the registry's row is the default",
       "protected GameHowTo.Content howtoContent() { return GameHowTo.of(GameRegistry.howto(id())); }" in base)
 check("«الأسرع»: the «!» in the setup (up from the first row, OK opens, Menu opens), Back or Menu closes it, ▲ ▼ scroll, the row of the room's screens never gets it (they refresh by themselves)",
-      'GameHowTo.of(GameRegistry.howto("quiz"))' in quiz and "if (selRow < 0) { if (ok) openHowTo();" in quiz and "if (dy < 0 && selRow == 0) { selRow = -1;" in quiz and "if (k == KeyEvent.KEYCODE_MENU) { if (screen == Screen.SETUP) openHowTo(); return true; }" in quiz
-      and "howtoView.scroll(-1)" in quiz and "howtoView.scroll(1)" in quiz and "atEnd(48, 48, 96, 70)" in quiz)
+      "extends GameActivity" in quiz and "keySetup(chips, back, ok, dx, dy)" in quiz and "openHowTo" not in quiz and 'return "quiz";' in quiz)   # the kit's own «!», checked above for every game
 check("the panel: the title band, the goal and the steps at the start edge, the phones, the points and the end in boxes at the other, a ScrollView with ▲ ▼ cues; body text 36 design px, 42 on a 720p screen (28 real), and up to 1.3 more with the system font; the games' colours only; no «·»",
       "new ScrollView(c)" in view and "width <= 1400 ? 42f / 36f : 1f" in view and "Math.min(1.3f, fs)" in view and "canScrollVertically(1)" in view and "canScrollVertically(-1)" in view and 'S.tv(ar)' in view and "DigitsText.convert(v, latin)" in view
       and not re.search(r"0x[0-9A-Fa-f]{8}|Color\.parseColor", code(view)) and not re.search("[·•]", code(view)) and "setCornerRadius" not in view)

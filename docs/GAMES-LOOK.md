@@ -27,6 +27,12 @@ A switch beside the page's title: ▲ from the games reaches it, it is never the
 - The setup, the names and their keyboard, the pause card and the hand-over have one ground: the game's colours from the games list (`page`), stars, the sadu band, and two of the game's people (`company`). The simple look is one flat colour with the same words in the same places.
 - Setup rows are 96 down to 66 px high; eight fit above «ابدأ», more scroll. A row wider than the page slides with the focus and shows an arrow where more waits. The focus is a white ring with a dark gap; what is picked is saffron.
 
+## «الأسرع» (`QuizActivity`, `assets/quiz/play.html`)
+- One blue ground (its colour in the games list) for the question, the answer, the points and the end; the room is the tent. The question is the biggest thing on the screen, on a white card; the answers are dark tiles with a letter, the right one turns saffron with a check.
+- With phones: everyone in the round stands along the bottom, dim until their phone has answered. The answer has the fastest standing beside the question, and who chose what as faces on the answers.
+- With one remote: the team cards stand at the two sides, the one whose turn it is lit, the others dim. Someone alone stands beside the question.
+- On the phone: the question at the top, four big answers at the bottom where the thumb is. Green ground and a check for right, brick ground and a cross for wrong: never the colour alone.
+
 ## A phone never gives its owner away
 What a phone shows in secret has one look for every player: the same colours, sizes, lines and buttons, whatever the word or the role. Every secret game follows it, and the page's test compares the outsider's open card with another player's.
 

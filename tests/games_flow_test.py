@@ -46,11 +46,11 @@ check("the base: the first row, kept per game (a default per game: «ريموت 
 check("the list: no filter, no phones extra, no sentence in the header, the way to play is said in the big scene",
       "filter" not in hub and 'putExtra("phones"' not in hub and "TextView mode" not in hub and "GameRegistry.way(g.id)" in hub)
 check("the registry says how a game can be played: 2 phones only, 1 both (the older games and the party games with a one-remote way: REMOTE_WAY), 0 the remote",
-      "static int way(String id) { return needsPhones(id) ? (remoteWay(id) ? 1 : 2) : inPhones(id) ? 1 : 0; }" in reg and '{"forehead", "closest", "liar", "emoji", "quran-verse", "maths", "logic"}' in reg)
+      "static int way(String id) { return needsPhones(id) ? (remoteWay(id) ? 1 : 2) : inPhones(id) ? 1 : 0; }" in reg and '{"quiz", "forehead", "closest", "liar", "emoji", "quran-verse", "maths", "logic"}' in reg)
 check("the tag's three words", all(w in base for w in ('S.t("جوالات")', 'S.t("ريموت أو جوالات")', 'S.t("ريموت")')))
 lob = base[base.index("protected final void drawPhoneLobby"):]
 check("the room: no «أغلق الغرفة» BUTTON (only the footer names what Back does), no heading, no code box, the address is Latin and the code is inside it",
-      'button(S.t("أغلق الغرفة")' not in lob and "اللي دخلوا" not in lob and "codeBox" not in lob and "phones.code" not in lob and 'url = phones.url.replace("http://", "")' in lob and "TEXT_DIRECTION_LTR" in lob)
+      'button(S.t("أغلق الغرفة")' not in lob and "اللي دخلوا" not in lob and "codeBox" not in lob and "phones.code" not in lob and 'drawRoom(in, min, max, phones.url, -1, null);' in lob and 'String url = link.replace("http://", "");' in lob and "TEXT_DIRECTION_LTR" in lob)
 check("the room (UI review at 720p, font 1.3): the address stands on one line inside its card (smaller first), «ناقص …» is the start button's own word (the approved drawing), the screen title stands 14 px higher so its tails clear the band (no padded line box: it clipped the dots under ب and ج)",
       "measure(url, us) > w - 60) us -= 2" in lob and "addr.setSingleLine(true)" in lob and "root.addView(text(big, 96, L.onDeep, true), at(1100, 130, 96, 40));" in base and "t.setPadding(0, 0, 0, px(14))" not in base)
 check("the room (UI review of the real build): «أو اكتب العنوان في المتصفح» stands between the code and the address, and the setup header has no tag where the row «كيف تلعبون؟» says it",

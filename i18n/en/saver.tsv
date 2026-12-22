@@ -1433,12 +1433,12 @@
 اكتب الرمز	Type the code
 # ---- «طريقة اللعب»: the games' how-to panel (the texts are docs/mockups/howto/TEXTS.md)
 الكل يجاوب من جواله، والأسرع والأدق ياخذ نقاط أكثر.	Everyone answers on their own phone; the fastest right answers score most.
-اللعبة كلها بالجوالات، والريموت للمضيف.	The whole game is on phones; the remote is the host's.
+كل واحد يجاوب من جواله، والأسرع ياخذ أكثر. وبريموت واحد السؤال لفريق واحد بالدور: «اختيار» يحدد الجواب، ومرة ثانية يأكده، والصح بنقطة.	Everyone answers on their own phone and the fastest gets the most. With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it, and a right one is a point.
 الجواب الصحيح 500 + حتى 500 حسب الوقت الباقي. ثلاث إجابات صحيحة متتالية: +50، والرابعة +100، والخامسة وما بعدها +150. الخطأ أو عدم الجواب: صفر.	A right answer is 500 plus up to 500 for the time left; a streak adds 50, 100, then 150. Wrong or none: 0.
 بعد آخر سؤال يظهر منصة أول ثلاثة (▼ للقائمة كاملة): «العب مرة أخرى» أو «تغيير الإعدادات» أو «خروج».	After the last question: the podium of the first three (▼ for the full list), then play again, change settings or exit.
 اختاروا الفئة والمستوى وعدد الأسئلة بالأسهم و«اختيار»، ثم «افتح الغرفة».	Pick the category, level and number of questions, then open the room.
 كل لاعب يمسح الرمز أو يفتح العنوان في جواله ويكتب اسمه.	Each player scans the code or opens the address on their phone and types a name.
-«ابدأ» (لاعبان أو أكثر). لكل سؤال 20 ثانية.	Start with two players or more. Each question has 20 seconds.
+«ابدأ». بالجوالات لكل سؤال 20 ثانية، وبالريموت تختارون الوقت. وتقدر تلعب لحالك وتكسر رقمك.	Start. On phones each question has 20 seconds; with the remote you choose the time. You can also play alone and beat your own best.
 اضغط جوابًا في جوالك: الضغطة الأولى تقفله. السؤال ينتهي قبل الوقت إذا جاوب الجميع.	Tap an answer on your phone: the first tap locks it. The question ends early when everyone has answered.
 لكل حرف تظهر خانات (حيوان، نبات، جماد، بلاد، اسم): اكتبوا كلمة لكل خانة تبدأ بالحرف قبل الآخرين.	A letter appears; fill every box (animal, plant, thing, country, name) with a word starting with it.
 كل جوال لاعب: يكتب إجاباته، وتظهر على التلفزيون عند الكشف، ويقترح اللعب أحكامًا أولية يغيّرها المضيف.	Each phone is a player and types its answers; they show at the reveal with a first guess of the marks that the host can change.
@@ -1917,3 +1917,28 @@ tvOS	tvOS
 بنفس النقاط	The points stay
 الجولة تبدأ من جديد	The round starts again
 ما بقي جوال في اللعبة	No phone is left
+نقطة وحدة	1 point
+نقطتين	2 points
+%s نقاط	%s points
+بدون نقاط	No points
+فريق %s	%s
+أفضل نتيجة لك!	Your best result!
+أفضل نتيجة لك: %s	Your best: %s
+لحالي	On my own
+أنت	You
+السؤال لفريق %s	%s, your question
+السؤال لـ %s	%s, your question
+سؤال كسر التعادل	Tie-break question
+اضغط مرة ثانية للتأكيد	Press again to confirm
+اختيار الجواب	Pick the answer
+خطأ، شوفوا الجواب الصح	Wrong, here is the right answer
+صح، نقطة لك	Right, a point for you
+صح، نقطة لفريق %s	Right, a point for %s
+صح، نقطة لـ %s	Right, a point for %s
+جوابكم: %s	You said: %s
+جوابك: %s	You said: %s
+خلصت الأسئلة	No more questions
+السؤال الجاي لفريق %s	Next question: %s
+السؤال الجاي لـ %s	Next question: %s
+%s من %s	%s of %s
+الفوز لفريق %s	%s win

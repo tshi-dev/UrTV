@@ -11,7 +11,7 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 
 | id | اللعبة | الريموت | الجوالات | سر | With one remote | With phones | Missing |
 |---|---|---|---|---|---|---|---|
-| `quiz` | الأسرع | لا | نعم | لا | — | each phone answers against the clock | No remote: the game is answering on your own phone. It could become a source of «نادوا الجواب» later (not in 4.4). |
+| `quiz` | الأسرع | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the question belongs to one side, the same number each, a tie gets one more question each | each phone answers against the clock; one phone alone plays for its own best | — |
 | `khanat` | خمس خانات | نعم | نعم | لا | answers on paper or aloud, the host marks | each phone types its boxes | — |
 | `missing-word` | الكلمة المفقودة | نعم | نعم | لا | teams say the word aloud, the host judges | each team phone types the word | — |
 | `odd-one` | واحد مو معنا | نعم | نعم | نعم | the remote goes round, «غطّوا عيونكم» before each word (`handOver`); the vote is by hands | each phone gets its own word under the finger, or «أنت اللي مو معنا»; the questions; the TV says «شوفوا كلماتكم في جوالاتكم»; the vote is from the phones | — |
@@ -33,13 +33,14 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 
 The engine games (ids `e:…`, turned on by the release file) are played with phones only. They have no remote way, so their room has no «نلعب بالريموت».
 
-The count: 14 of the 19 games can be played with one remote, and all 19 with phones. Each of the 9 secret games keeps the secret on the player's own phone. The 5 secret games that also have a remote way pass the secret round behind «غطّوا عيونكم» or a cover. The other 4 secret games (`author`, `link`, `night`, `draw`) stay phones only.
+The count: 15 of the 19 games can be played with one remote, and all 19 with phones. Each of the 9 secret games keeps the secret on the player's own phone. The 5 secret games that also have a remote way pass the secret round behind «غطّوا عيونكم» or a cover. The other 4 secret games (`author`, `link`, `night`, `draw`) stay phones only.
 
 ## «نلعب بالريموت» in the room
 
 OK on the button closes the room. Then the game goes its remote way:
 
 - **The older games** (khanat, missing-word, odd-one, charades, letter-hive, word5, domino) start at once on the remote, with the setup page's choices.
+- **«الأسرع»** starts at once too, with the teams of its setup page.
 - **«واحد يكذب» and «أقرب رقم»** start at once too (the hand-over, or paper).
 - **«على جبيني»** opens «بدون كلام» behind the cover.
 - **The four call-aloud games** open the «نادوا الجواب» setup page, because the number of teams is a new choice there. That page used to look like the one just left: the same title and «جهّز اللعبة». The tester reported that OK «seemed to do nothing». The page now says «بالريموت: كم فريق يلعب؟», and its focus starts on «الفرق».

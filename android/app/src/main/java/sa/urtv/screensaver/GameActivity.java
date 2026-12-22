@@ -231,15 +231,17 @@ public abstract class GameActivity extends Activity {
     }
     /** the ground of the kit's own pages (the setup, the pause, the names): the game's colours from the games list, its stars and the sadu band; one flat colour in the simple look. With the title and a small line at the end side (may be null). */
     private void page(String big, String small) {
-        boolean full = scene.on(); GameArt.Game a = scene.art().game(id().replace("-remote", "")); int top = a == null ? GameLook.FELT_DARK : a.top, low = a == null ? GameLook.FELT : a.low;
-        onGround(top);
-        if (full) {
-            root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {top, low}));
-            View stars = scene.weave("stars", 150); if (stars != null) { stars.setAlpha(.12f); root.addView(stars, new FrameLayout.LayoutParams(-1, -1)); }
-            View sadu = scene.weave("sadu", 58); if (sadu != null) root.addView(sadu, at(-1, 58, 0, 0));
-        }
+        gameGround();
         root.addView(text(big, fitSize(big, 92, 1080, 130, 1), GameLook.WHITE, true), at(1100, 134, 96, 84));
         if (small != null) { TextView s = text(small, fitLine(small, 42, 520), GameLook.LAMP, true); s.setGravity(Gravity.END); s.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); s.setSingleLine(true); root.addView(s, atEnd(540, 64, 96 + titleInset, 112)); }
+    }
+    /** the game's own ground: its two colours from the games list, the stars and the sadu band (58 px); one flat colour in the simple look */
+    protected final void gameGround() {
+        GameArt.Game a = scene.art().game(id().replace("-remote", "")); int top = a == null ? GameLook.FELT_DARK : a.top, low = a == null ? GameLook.FELT : a.low;
+        onGround(top); if (!scene.on()) return;
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {top, low}));
+        View stars = scene.weave("stars", 150); if (stars != null) { stars.setAlpha(.12f); root.addView(stars, new FrameLayout.LayoutParams(-1, -1)); }
+        View sadu = scene.weave("sadu", 58); if (sadu != null) root.addView(sadu, at(-1, 58, 0, 0));
     }
     /** two of the game's own people beside the page's rows */
     private void company(char face) {
@@ -296,13 +298,17 @@ public abstract class GameActivity extends Activity {
     /** every phone out of a round is no dead end: at once when they all left, after a minute when they are only silent (asleep), the pause card comes up by itself on «كمّلوا بالريموت»; a phone that comes back closes it */
     static final long GONE_MS = 60000;
     private boolean gone; private long goneAt;
-    protected final void offerRemote() { gone = true; openPause(); pauseSel = 1; redraw(); }
+    /** {the phones that have not left, the ones that answer now} while the phones play a round; null when they do not */
+    protected int[] phonesHere() {
+        if (phones == null || phoneLobby || phones.room.phase() != GamePhoneRoom.Phase.PLAY) return null;
+        int here = 0; for (int i = 0; i < phones.room.count(); i++) if (phones.room.connected(i)) here++;
+        return new int[] {phones.room.active(), here};
+    }
     private void anyPhone(long now) {
-        if (phones == null || phoneLobby || remoteWay() == null || !(inPlay() || gone) || phones.room.phase() != GamePhoneRoom.Phase.PLAY) { goneAt = 0; return; }
-        boolean here = false; for (int i = 0; i < phones.room.count(); i++) here |= phones.room.connected(i);
-        if (here) { goneAt = 0; if (gone && pauseCard) closePause(); gone = false; return; }
+        int[] in = remoteWay() == null || !(inPlay() || gone) ? null : phonesHere(); if (in == null) { goneAt = 0; return; }
+        if (in[1] > 0) { goneAt = 0; if (gone && pauseCard) closePause(); gone = false; return; }
         if (goneAt == 0) goneAt = now;
-        if (!pauseCard && !howtoOpen && (phones.room.active() == 0 || now - goneAt >= GONE_MS)) { offerRemote(); }
+        if (!pauseCard && !howtoOpen && (in[0] == 0 || now - goneAt >= GONE_MS)) { gone = true; openPause(); pauseSel = 1; redraw(); }
     }
 
     // ---------------------------------------------------------------- the hand-over («غطّوا عيونكم»)
@@ -488,14 +494,15 @@ public abstract class GameActivity extends Activity {
      * The biggest size (design pixels, down from `size`, never under 40) at which `words` stands in a box `w` x `h` design pixels in the heavy face with no line cut: a TextView
      * clips what is taller than its box, which cut the dots of a big letter and the line under a short block (the time bar's ticks sit right under it). The kit's one answer, so no game clips.
      */
-    protected final float fitSize(CharSequence words, float size, float w, float h, int maxLines) {
+    protected final float fitSize(CharSequence words, float size, float w, float h, int maxLines) { return fitSize(words, size, w, h, maxLines, 40); }
+    private float fitSize(CharSequence words, float size, float w, float h, int maxLines, float least) {
         android.text.TextPaint paint = new android.text.TextPaint(); paint.setTypeface(display());
-        for (float f = size; f > 40; f -= 4) {
+        for (float f = size; f > least; f -= 4) {
             paint.setTextSize(f * scale);
             android.text.StaticLayout lay = new android.text.StaticLayout(words, paint, Math.max(1, px(w)), android.text.Layout.Alignment.ALIGN_NORMAL, .98f, 0, false);
             if (lay.getLineCount() <= maxLines && lay.getHeight() <= px(h)) return f;
         }
-        return 40;
+        return least;
     }
 
     /**
@@ -685,7 +692,9 @@ public abstract class GameActivity extends Activity {
     protected String[] phoneHidden() { return new String[0]; }
     /** the game's way out of the phone room: starts the same game on the one remote (null = it has no remote way, only phones) */
     protected Runnable remoteWay() { return null; }
-    private void phoneRows(GameChips c) { boolean ph = c.picked("phones") == 1; for (String k : phoneHidden()) c.hide(k, ph); c.names = namesKind() != null && !ph; }
+    private void phoneRows(GameChips c) { boolean ph = c.picked("phones") == 1; for (String k : phoneHidden()) c.hide(k, ph); if (!ph) onRows(c); c.names = namesKind() != null && !ph; }
+    /** the remote plays: rows that depend on another row (how many teams, when someone plays alone) are hidden here */
+    protected void onRows(GameChips c) { }
 
     /** the ready screen: up to eight rows of chips and the big start button, which has the focus when the screen opens (OK starts with last time's choices); the game's own colours and two of its people beside the rows */
     protected final void setup(GameChips c, String startLabel) {
@@ -886,7 +895,7 @@ public abstract class GameActivity extends Activity {
     }
 
     /** the focus of the lobby's last line: 0 «ابدأ» (even while it is grey), 1 «نلعب بالريموت» (only for a game that has a remote way) */
-    private int lobbyBtn;
+    protected int lobbyBtn;
     /** the lobby's keys, before the game's own: a step along the last line moves between «ابدأ» and «نلعب بالريموت»; OK on the second closes the room and plays on the remote. True when the key was used. */
     private boolean lobbyKey(boolean ok, int dx, int dy) {
         if (!phoneLobby || phones == null || remoteWay() == null) return false;
@@ -912,26 +921,32 @@ public abstract class GameActivity extends Activity {
      */
     protected final void drawPhoneLobby(int min, int max) {
         phoneSeen = phones.room.version(); phones.room.limit(max);
+        java.util.List<Sitter> in = new ArrayList<>(); for (int s : phones.room.sitting()) in.add(new Sitter(s, phones.room.name(s), phones.room.look(s), phoneColour(s), phones.room.connected(s)));
+        drawRoom(in, min, max, phones.url, -1, null);
+    }
+    /** someone in the room: a number that stays theirs, the name, the character, the colour, and whether the phone answers now */
+    protected static final class Sitter { final int key, look, colour; final String name; final boolean here; Sitter(int key, String name, int look, int colour, boolean here) { this.key = key; this.name = name; this.look = look; this.colour = colour; this.here = here; } }
+    /** the room itself, also for «الأسرع», which keeps its own: `seat` 0 or more is the player the host stands on, `ask` the word on their name then (null: the name) */
+    protected final void drawRoom(java.util.List<Sitter> in, int min, int max, String url, int seat, String ask) {
         root.setBackgroundColor(GameLook.FELT);
-        int[] in = phones.room.sitting(); java.util.List<String> names = new java.util.ArrayList<>(); for (int s : in) names.add(phones.room.name(s));
-        int here = in.length, shown = Math.min(Math.max(max, here), Math.max(4, here + (here < max ? 1 : 0)));   // a free seat always waits beside the ones who came
+        int here = in.size(), shown = Math.min(Math.max(max, here), Math.max(4, here + (here < max ? 1 : 0)));   // a free seat always waits beside the ones who came
         if (here == 0) seated.clear();
-        if (scene.on()) tent(in, names, here, shown); else tags(in, names, here, shown);
-        lobbyCode(scene.on()); lobbyWifi(scene.on());
+        if (scene.on()) tent(in, here, shown, seat, ask); else tags(in, here, shown, seat, ask);
+        lobbyCode(scene.on(), url); lobbyWifi(scene.on());
         int missing = min - here; boolean can = missing <= 0, way = remoteWay() != null;
         if (!way) lobbyBtn = 0;
         String word = can ? S.t("ابدأ") : missing == 1 ? S.t("ناقص لاعب") : S.t("ناقص %s", num(missing));
         if (can && joining) word = S.t("كمّلوا");
         if (scene.on()) {
-            root.addView(pill(word, fitLine(word, can ? 60 : 46, 350), lobbyBtn == 0, can), scene.box(426, way ? 118 : 130, 1347, way ? 790 : 830));
-            if (way) root.addView(pill(S.t("نلعب بالريموت"), fitLine(S.t("نلعب بالريموت"), 40, 350), lobbyBtn == 1, false), scene.box(426, 96, 1347, 928));
+            root.addView(pill(word, fitLine(word, can ? 60 : 46, 350), seat < 0 && lobbyBtn == 0, can), scene.box(426, way ? 118 : 130, 1347, way ? 790 : 830));
+            if (way) root.addView(pill(S.t("نلعب بالريموت"), fitLine(S.t("نلعب بالريموت"), 40, 350), seat < 0 && lobbyBtn == 1, false), scene.box(426, 96, 1347, 928));
         } else {
-            root.addView(pill(word, fitLine(word, 72, way ? 480 : 880), lobbyBtn == 0, can), scene.box(way ? 566 : 986, 176, way ? 520 : 100, 800));
-            if (way) root.addView(pill(S.t("نلعب بالريموت"), fitLine(S.t("نلعب بالريموت"), 44, 340), lobbyBtn == 1, false), scene.box(410, 176, 100, 800));
+            root.addView(pill(word, fitLine(word, 72, way ? 480 : 880), seat < 0 && lobbyBtn == 0, can), scene.box(way ? 566 : 986, 176, way ? 520 : 100, 800));
+            if (way) root.addView(pill(S.t("نلعب بالريموت"), fitLine(S.t("نلعب بالريموت"), 44, 340), seat < 0 && lobbyBtn == 1, false), scene.box(410, 176, 100, 800));
         }
     }
     /** the full look: the tent, one row of four big seats, two rows from the fifth player on */
-    private void tent(int[] in, java.util.List<String> names, int here, int shown) {
+    private void tent(java.util.List<Sitter> in, int here, int shown, int seat, String ask) {
         scene.place("tent");
         int rows = shown > 4 ? 2 : 1, cols = rows == 1 ? 4 : (shown + 1) / 2;
         float step = rows == 1 ? 280 : 1130f / cols, cush = rows == 1 ? 250 : Math.min(230, step - 14), man = rows == 1 ? 212 : Math.min(158, step - 24), size = rows == 1 ? 42 : 32;
@@ -940,12 +955,12 @@ public abstract class GameActivity extends Activity {
             float mid = rows == 1 ? 1060 - c * step : 1205 - step / 2 - c * step, y = rows == 1 ? 650 : 494 + r * 214, plateY = rows == 1 ? 862 : y + 144, pw = rows == 1 ? 210 : Math.min(236, step - 24), ph = rows == 1 ? 80 : 60;   // taller than the line: the dots of a last «ي»
             scene.piece(CUSHIONS[i % 4], 250, 230, mid - cush / 2, y + (rows == 1 ? 40 : 22), cush);
             if (i < here) {
-                boolean fresh = seated.add(names.get(i) + in[i]);
-                View m = scene.man(phones.room.look(in[i]), 'n', mid - man / 2, y, man, GameScene.BOB);
-                TextView p = plate(names.get(i), size, false, pw);
-                root.addView(p, scene.box(pw, ph, mid - pw / 2, plateY));
+                Sitter t = in.get(i); boolean fresh = seated.add(t.name + t.key);
+                View m = scene.man(t.look, 'n', mid - man / 2, y, man, GameScene.BOB);
+                TextView p = i == seat ? pill(ask != null ? ask : clip(t.name, size, pw - 36), ask != null ? size * .9f : size, true, ask != null) : plate(t.name, size, false, pw);
+                root.addView(p, i == seat ? scene.box(pw + 26, ph + 26, mid - pw / 2 - 13, plateY - 13) : scene.box(pw, ph, mid - pw / 2, plateY));
                 if (fresh) { scene.pop(m); scene.pop(p); }
-                if (!phones.room.connected(in[i])) { if (m != null) m.setAlpha(.45f); p.setAlpha(.6f); }
+                if (!t.here) { if (m != null) m.setAlpha(.45f); p.setAlpha(.6f); }
             } else {
                 scene.piece("ghost", 200, 226, mid - man / 2, y, man);
                 if (i == here) root.addView(centered(freeSeat(i, "مكانك"), fitLine(freeSeat(i, "مكانك"), size, man * .62f), GameLook.WHITE, true), scene.box(step - 20, rows == 1 ? 68 : 52, mid - step / 2 + 10, plateY - (rows == 1 ? 48 : 34)));   // on the empty seat's chest, clear of its dashes
@@ -954,15 +969,16 @@ public abstract class GameActivity extends Activity {
     }
     private String freeSeat(int i, String word) { String p = joining ? placeFor(i) : null; return p != null ? p : word.equals("مكانك") ? S.t("مكانك") : S.t("باقي مكان"); }
     /** the simple look: a name on its own colour, two in a row, three from the fifth on */
-    private void tags(int[] in, java.util.List<String> names, int here, int shown) {
+    private void tags(java.util.List<Sitter> in, int here, int shown, int seat, String ask) {
         root.addView(text(gameName(), fitSize(gameName(), 104, 960, 140, 1), GameLook.WHITE, true), scene.box(970, 150, 110, 70));
         int cols = shown > 4 ? 3 : 2, rows = (shown + cols - 1) / cols; float gap = rows > 2 ? 18 : 30, w = (970 - (cols - 1) * 20f) / cols, h = Math.min(150, (360 - (rows - 1) * gap) / rows), size = h * .42f;
         for (int i = 0; i < shown; i++) {
             float x = 1080 - w - (i % cols) * (w + 20), y = 420 + (i / cols) * (h + gap);
             if (i < here) {
-                TextView t = tag(clip(names.get(i), size, w - 40), size, phoneColour(in[i]), GameLook.WORD, h);
-                if (!phones.room.connected(in[i])) t.setAlpha(.5f);
-                if (seated.add(names.get(i) + in[i])) scene.pop(t);
+                Sitter q = in.get(i); TextView t = tag(i == seat && ask != null ? ask : clip(q.name, size, w - 40), size, q.colour, GameLook.WORD, h);
+                if (i == seat) t.setBackground(ringed(q.colour, h * .2f));
+                if (!q.here) t.setAlpha(.5f);
+                if (seated.add(q.name + q.key)) scene.pop(t);
                 root.addView(t, scene.box(w, h, x, y));
             } else {
                 TextView t = centered(i == here ? freeSeat(i, "باقي مكان") : "", Math.min(40, size), GameLook.WHITE, false);
@@ -973,17 +989,19 @@ public abstract class GameActivity extends Activity {
     }
     /** a player's own colour (the one picked on the phone): the simple look shows it where the full one shows the character */
     protected final int phoneColour(int seat) { return GameLook.SIDES[phones.room.color(seat) % GameLook.SIDES.length]; }
+    /** the colour of side `p` in the lists of points: the phone's own, else by its place */
+    protected int playerColour(int p) { return GameLook.SIDES[(phones != null && p < phones.room.count() ? phones.room.color(p) : p) % GameLook.SIDES.length]; }
     /** a flat name of the simple look */
     protected final TextView tag(String s, float size, int fill, int words, float h) { TextView v = centered(s, size, words, true); v.setSingleLine(true); v.setPadding(px(12), 0, px(12), 0); v.setBackground(round(fill, h * .24f)); return v; }
     /** the code and the address: a card beside the tent, a bigger one in the simple look */
-    private void lobbyCode(boolean full) {
+    private void lobbyCode(boolean full, String link) {
         float side = full ? 400 : 480, w = full ? 500 : 640;
         FrameLayout qr = new FrameLayout(this); qr.setBackground(round(GameLook.CARD, full ? 36 : 44)); qr.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         FrameLayout.LayoutParams qp = new FrameLayout.LayoutParams(px(side), px(side), Gravity.CENTER_HORIZONTAL | Gravity.TOP); qp.topMargin = px(full ? 38 : 60);
-        qr.addView(new QuizActivity.QrView(this, QrCode.encode(phones.url + (en ? "?l=en" : ""))), qp);
+        qr.addView(new QuizActivity.QrView(this, QrCode.encode(link + (en ? "?l=en" : ""))), qp);
         inCard(qr, centered(S.t("صوّروا الكود"), fitLine(S.t("صوّروا الكود"), full ? 52 : 72, w - 50), GameLook.WORD, true), full ? 446 : 566, full ? 80 : 112);
         inCard(qr, centered(S.t("أو اكتب العنوان في المتصفح"), fitLine(S.t("أو اكتب العنوان في المتصفح"), full ? 32 : 38, w - 120), GameLook.soft(GameLook.WORD, 0xCC), false), full ? 528 : 684, 56);
-        String url = phones.url.replace("http://", "");   // for a phone whose camera reads no code: Latin digits always, the room's number is its end
+        String url = link.replace("http://", "");   // for a phone whose camera reads no code: Latin digits always, the room's number is its end
         float us = full ? 40 : 48; while (us > 26 && measure(url, us) > w - 60) us -= 2;
         TextView addr = centered("\u2066" + url + "\u2069", us, GameLook.WORD, true); addr.setTextDirection(View.TEXT_DIRECTION_LTR); addr.setSingleLine(true);
         inCard(qr, addr, full ? 580 : 752, 66);
@@ -1091,7 +1109,7 @@ public abstract class GameActivity extends Activity {
             android.graphics.Bitmap face = full ? scene.art().person(who[p], first ? GamePeople.WON : GamePeople.CALM, px(h * 1.1f)) : null;
             FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(px(h * 1.2f), px(full ? h : h * .5f), Gravity.START | Gravity.CENTER_VERTICAL); fp.setMarginStart(px(84));
             if (face != null) { android.widget.ImageView v = new android.widget.ImageView(this); v.setImageBitmap(face); v.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); row.addView(v, fp); }
-            else if (!full) { View c = new View(this); c.setBackground(round(GameLook.SIDES[(phones != null && p < phones.room.count() ? phones.room.color(p) : p) % GameLook.SIDES.length], 12)); fp.width = px(h * .5f); fp.setMarginStart(px(96)); row.addView(c, fp); }
+            else if (!full) { View c = new View(this); c.setBackground(round(playerColour(p), 12)); fp.width = px(h * .5f); fp.setMarginStart(px(96)); row.addView(c, fp); }
             TextView nm = text(clip(names[p], size, w - 560), size, words, true); nm.setSingleLine(true); nm.setGravity(Gravity.CENTER_VERTICAL);
             FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(px(w - 540), -1, Gravity.START); np.setMarginStart(px(100 + h * 1.2f)); row.addView(nm, np);
             if (withLast && s.last[p] > 0) { TextView d = centered("+" + num(s.last[p]), size * .8f, first ? GameLook.WORD : GameLook.LAMP, false); d.setTextDirection(View.TEXT_DIRECTION_LTR); FrameLayout.LayoutParams dp = new FrameLayout.LayoutParams(px(150), -1, Gravity.END); dp.setMarginEnd(px(190)); row.addView(d, dp); }
@@ -1106,6 +1124,100 @@ public abstract class GameActivity extends Activity {
         }
         if (end) { String[] l = endLabels(); float bw = full ? 366 : 560; for (int i = 0; i < l.length; i++) root.addView(pill(l[i], fitLine(l[i], 42, bw - 60), btn == i, i == 0), at(bw, 108, 96 + i * (bw + 16), 838)); }
         if (end && confetti && !s.nobody()) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));
+    }
+
+    // ---- the question games' pieces: the question's card, the answers, the teams at the sides, the end on its blocks
+
+    /** points in words: «نقطة», «نقطتين», «٣ نقاط», «١١ نقطة» */
+    protected final String pointsWord(int n) { return n == 0 ? S.t("بدون نقاط") : n == 1 ? S.t("نقطة وحدة") : n == 2 ? S.t("نقطتين") : n <= 10 ? S.t("%s نقاط", num(n)) : S.t("%s نقطة", num(n)); }
+    /** «فريق النخيل»; a name that already says it, and a person's name, stay as they are */
+    protected final String team(String name, boolean teams) { return !teams || name.startsWith("فريق ") ? name : S.t("فريق %s", name); }
+    /** words on a card of paper (or another fill), as big as the card allows on `lines` lines */
+    protected final TextView card(CharSequence words, float size, int fill, float w, float hgt, int lines) {
+        TextView v = centered(words, fitSize(words, size, w - 90, hgt - 50, lines), GameLook.WORD, true); v.setMaxLines(lines); v.setPadding(px(40), 0, px(40), px(12)); v.setLineSpacing(0, .98f);
+        v.setBackground(scene.on() ? raised(fill, 36, 10) : round(fill, 36)); return v;
+    }
+    /** the states of `choice` besides the four of a stamp: marked, waiting for the second OK */
+    static final int MARKED = 4;
+    /** an answer: a dark tile with its letter; the focus has the white ring, a marked one is saffron too; the right one saffron with a check, the wrong one pale with a cross */
+    protected final FrameLayout choice(String tab, String words, int state, float w, float hgt) { return choice(tab, words, state, w, hgt, 0); }
+    /** `keep`: room at the end side for who chose it */
+    protected final FrameLayout choice(String tab, String words, int state, float w, float hgt, float keep) {
+        boolean gold = state == STAMP_RIGHT || state == MARKED, ring = state == STAMP_FOCUS || state == MARKED, off = state == STAMP_WRONG, paper = gold || state == STAMP_FOCUS;
+        int fill = gold ? GameLook.GOLD : state == STAMP_FOCUS ? GameLook.STONE : GameLook.soft(GameLook.WORD, off ? 0x33 : 0x80), ink = paper ? GameLook.WORD : GameLook.WHITE; boolean slim = w < 560; float tabW = Math.min(slim ? 76 : 96, hgt - 60), in = slim ? 26 : 32;
+        FrameLayout f = new FrameLayout(this); f.setLayoutDirection(Dir.layout()); f.setBackground(ring ? ringed(fill, 26) : new android.graphics.drawable.InsetDrawable(round(fill, 26), px(11)));
+        FrameLayout t = new FrameLayout(this); t.setBackground(round(paper ? GameLook.WORD : GameLook.soft(GameLook.WHITE, 0x26), 20)); boolean sign = state == STAMP_RIGHT || state == MARKED;
+        t.addView(sign ? new Mark(this, true) : new QuizActivity.InkLetter(this, tab, tabW * .56f * scale, GameLook.WHITE, display()), new FrameLayout.LayoutParams(-1, -1));
+        FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(px(tabW), px(tabW), Gravity.START | Gravity.CENTER_VERTICAL); tp.setMarginStart(px(in)); f.addView(t, tp);
+        TextView a = text(words, fitSize(words, 62, w - tabW - 2 * in - 36 - keep, hgt - 44, hgt < 180 ? 2 : 3, 32), ink, true); a.setMaxLines(3); a.setLineSpacing(0, .98f); a.setEllipsize(android.text.TextUtils.TruncateAt.END); a.setGravity(Gravity.CENTER_VERTICAL);
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, -1); p.setMarginStart(px(tabW + in + 20)); p.setMarginEnd(px(in + keep)); p.bottomMargin = px(6); f.addView(a, p);
+        if (off) f.setAlpha(.6f); f.setContentDescription(tab + ". " + words); return f;
+    }
+    /** a check or a cross */
+    static final class Mark extends View {
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG); private final boolean ok;
+        Mark(Context c, boolean ok) { super(c); this.ok = ok; p.setColor(GameLook.WHITE); p.setStyle(android.graphics.Paint.Style.STROKE); p.setStrokeCap(android.graphics.Paint.Cap.ROUND); p.setStrokeJoin(android.graphics.Paint.Join.ROUND); }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float u = Math.min(getWidth(), getHeight()) / 24f, x = getWidth() / 2f - 12 * u, y = getHeight() / 2f - 12 * u; p.setStrokeWidth(3.4f * u); android.graphics.Path d = new android.graphics.Path();
+            if (ok) { d.moveTo(x + 5 * u, y + 12.5f * u); d.lineTo(x + 10 * u, y + 17.5f * u); d.lineTo(x + 19 * u, y + 7 * u); } else { d.moveTo(x + 6 * u, y + 6 * u); d.lineTo(x + 18 * u, y + 18 * u); d.moveTo(x + 18 * u, y + 6 * u); d.lineTo(x + 6 * u, y + 18 * u); }
+            c.drawPath(d, p);
+        }
+    }
+    /** how wide a column of `sides` is, and where the middle of the screen begins between them */
+    protected static final float SIDE_W = 300, MID_X = 432, MID_W = 1056;
+    /**
+     * The teams at the two sides of the screen, the first at the start side (docs/GAMES-LOOK.md): the one whose turn it is is lit, the others are dim. Two teams have three characters each,
+     * three or four have two, more have one. `sub`: the line under each name; `face`: the face of the team whose turn it is; turn -1: all of them lit alike.
+     */
+    protected final void sides(String[] names, String[] sub, int[][] who, int turn, char face) {
+        boolean full = scene.on(); int n = names.length, rows = n <= 2 ? 1 : (n + 1) / 2; float top = full ? 92 : 60, gap = 18, h = (950 - top - (rows - 1) * gap) / rows;
+        for (int i = 0; i < n; i++) {
+            int col = i % 2, row = i / 2; boolean lit = i == turn; float x = col == 0 ? 1920 - 96 - SIDE_W : 96, y = top + row * (h + gap); int ink = lit ? GameLook.WORD : GameLook.WHITE;
+            FrameLayout f = new FrameLayout(this); f.setBackground(lit ? ringed(GameLook.GOLD, 32) : new android.graphics.drawable.InsetDrawable(round(GameLook.soft(GameLook.WORD, turn < 0 ? 0x80 : 0x5C), 32), px(11))); f.setContentDescription(names[i] + ": " + sub[i]);
+            float words = Math.min(150, h * .42f); FrameLayout.LayoutParams wp;
+            TextView nm = nameIn(names[i], Math.min(50, words * .36f), SIDE_W - 50, ink), sb = centered(sub[i], Math.min(40, words * .3f), ink, false); sb.setSingleLine(true);
+            wp = new FrameLayout.LayoutParams(-1, px(words * .56f), Gravity.BOTTOM); wp.bottomMargin = px(words * .44f + 8); f.addView(nm, wp); wp = new FrameLayout.LayoutParams(-1, px(words * .42f), Gravity.BOTTOM); wp.bottomMargin = px(16); f.addView(sb, wp);
+            if (!lit && turn >= 0) { nm.setAlpha(.8f); sb.setAlpha(.8f); }
+            root.addView(f, scene.box(SIDE_W, h, x, y));
+            if (!full) { View c = new View(this); c.setBackground(round(playerColour(i), 16)); root.addView(c, scene.box(rows > 2 ? 60 : 120, rows > 2 ? 60 : 120, x + SIDE_W / 2 - (rows > 2 ? 30 : 60), y + (h - words) / 2 - (rows > 2 ? 24 : 50))); continue; }
+            int m = Math.min(who[i].length, n <= 2 ? 3 : n <= 4 ? 2 : 1); float room = h - words - 34, w = m == 3 ? Math.min(190, room / 3 / 1.12f) : m == 2 ? Math.min(150, room / 1.12f) : Math.min(180, room / 1.12f);
+            for (int k = 0; k < m; k++) {
+                float mx = m == 2 ? x + 20 + (1 - k) * (SIDE_W - 40 - w) * .86f + (SIDE_W - 40 - w) * .07f : x + (SIDE_W - w) / 2, my = m == 3 ? y + 24 + k * room / 3 : y + 24 + Math.max(0, (room - w * 1.1f) / 2);
+                View v = scene.man(who[i][k], lit ? face : GamePeople.CALM, mx, my, w, lit ? GameScene.BOB : GameScene.STILL); if (v != null && !lit && turn >= 0) v.setAlpha(.45f);
+            }
+        }
+    }
+    /**
+     * The end: the title, who won, the first three standing on their blocks and the three buttons (`sel` has the focus). `rank` and `points` by side; `order` from first to last; `more`: a line at the
+     * end side (your best result), may be null. With one side it stands alone in the middle.
+     */
+    protected final void stage(String head, String sub, String more, String[] names, String[] points, int[] who, int[] rank, int[] order, boolean won, int sel) {
+        boolean full = scene.on(); int n = Math.min(3, order.length);
+        root.addView(text(head, fitSize(head, 80, 700, 116, 1), GameLook.WHITE, true), at(720, 120, 96, 78)); if (sub != null) root.addView(text(sub, fitLine(sub, 46, 560), GameLook.LAMP, true), at(580, 74, 96, 196));
+        if (more != null) { TextView t = centered(more, fitLine(more, 42, 440), GameLook.WORD, true); t.setSingleLine(true); t.setBackground(round(GameLook.LAMP, 24)); t.setPadding(px(20), 0, px(20), px(8)); root.addView(t, atEnd(490, 88, 96, 96)); }
+        float[] hs = full ? new float[] {236, 190, 156} : new float[] {470, 390, 340}, ws = {300, 250, 235}, xs = {720, 1215, 225}; int[] fill = {GameLook.GOLD, GameLook.STONE, GameLook.FOOT};   // first in the middle and tallest, second at its right hand on the screen, third at the other side
+        for (int k = n - 1; k >= 0; k--) {
+            int p = order[k], r = Math.min(3, rank[p]) - 1; float w = 480, x = xs[k], base = 822, h = hs[k];
+            FrameLayout b = new FrameLayout(this); b.setBackground(full ? raised(fill[r], 28, 12) : round(fill[r], 28)); b.setContentDescription(num(rank[p]) + ", " + names[p] + ": " + points[p]);
+            TextView nm = nameIn(names[p], 54, w - (full ? 170 : 60), GameLook.WORD), sc = centered(points[p], fitLine(points[p], 40, w - 60), GameLook.WORD, false); sc.setSingleLine(true);
+            float ty = full ? (h - 142) / 2 : 40; FrameLayout.LayoutParams a = new FrameLayout.LayoutParams(-1, px(80), Gravity.TOP); a.topMargin = px(ty); b.addView(nm, a); a = new FrameLayout.LayoutParams(-1, px(54), Gravity.TOP); a.topMargin = px(ty + 72); b.addView(sc, a);
+            float d = full ? 62 : 110; TextView rk = centered(num(rank[p]), d * .62f, GameLook.WHITE, true); rk.setBackground(round(GameLook.WORD, d * .3f)); a = new FrameLayout.LayoutParams(px(d), px(d), full ? Gravity.TOP | Gravity.START : Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); a.topMargin = px(14); a.bottomMargin = px(30); a.setMarginStart(px(full ? 14 : 0)); b.setLayoutDirection(Dir.layout()); if (order.length > 1) b.addView(rk, a);
+            root.addView(b, scene.box(w, h, x, base - h));
+            float mw = ws[k]; scene.manBehind(who[p], won && rank[p] == 1 ? GamePeople.WON : GamePeople.CALM, x + (w - mw) / 2, base - h - mw * 1.08f, mw, base - h, won && rank[p] == 1 ? GameScene.ACT : GameScene.BOB);
+        }
+        String[] l = endLabels(); float bw = 500; for (int i = 0; i < l.length; i++) root.addView(pill(l[i], fitLine(l[i], 46, bw - 70), sel == i, i == 0), at(bw, 116, 96 + i * (bw + 114), 848));
+        if (confetti && won) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));
+    }
+    /** a player's face inside a row, `x` from its start edge; their colour in the simple look */
+    protected final void face(FrameLayout row, int look, char mood, int colour, float x, float h) {
+        boolean full = scene.on(); float w = full ? h * 1.06f : 50; View v;
+        if (full) { android.widget.ImageView i = new android.widget.ImageView(this); i.setImageBitmap(scene.art().person(look, mood, px(h))); i.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); v = i; } else { v = new View(this); v.setBackground(round(colour, 12)); }
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(w), px(full ? h : 50), Gravity.START | Gravity.CENTER_VERTICAL); p.setMarginStart(px(x)); row.addView(v, p);
+    }
+    /** the best result of someone who played alone, kept on this TV: saves `v` when it beats the old one and says so; null for a first try with nothing */
+    protected final String bestLine(String variant, int v, String words) {
+        String k = id() + "." + variant; int old = GamePrefs.best(this, k); if (v > old) { GamePrefs.setBest(this, k, v); return S.t("أفضل نتيجة لك!"); }
+        return old <= 0 ? null : S.t("أفضل نتيجة لك: %s", words != null ? words : num(old));
     }
 
     /** a bar that empties with the time, red in its last five seconds with the tick sound */

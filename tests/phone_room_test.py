@@ -79,7 +79,7 @@ import re
 games = {f.name: f.read_text(encoding="utf-8") for f in sorted(APP.glob("*Activity.java")) if "private void startWithPhones()" in f.read_text(encoding="utf-8")}
 bad = [n for n, t in games.items() if "takeSeats(" not in t or "phones.room.start(" in t or "phones.room.count()" in t.split("private void startWithPhones()")[1].split("\n    }")[0]]
 check(f"the start: all {len(games)} games take their players from takeSeats (count, check and freeze in one step), none counts the seats itself", len(games) >= 20 and not bad, bad)
-check("the lobby shows and counts who is here: a phone that left is neither drawn nor counted", "phones.room.sitting()" in ga.split("void drawPhoneLobby")[1][:900] and "phones.room.look(in[i])" in ga and "phoneColour(in[i])" in ga)
+check("the lobby shows and counts who is here: a phone that left is neither drawn nor counted", "phones.room.sitting()" in ga.split("void drawPhoneLobby")[1][:900] and "phones.room.look(s), phoneColour(s)" in ga and "here = in.size()" in ga)
 dom = src("DominoActivity.java"); tick = dom.split("protected void onTick")[1][:900]
 check("domino: the new hands go out before any answer is read, and a tap counts only for the card of this turn, round and game",
       tick.index("sendHands()") < tick.index("fromPhone()") and "phones.room.reply(p, handCards[p])" in dom and "handCards[i] = phones.room.card(" in dom and dom.count("freshHands();") == 2 and "phones.room.reply(resultHost, resultCard)" in dom and 'g.round() + ":" + (on ? g.events().size() : 0)' in dom)

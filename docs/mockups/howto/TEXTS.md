@@ -6,14 +6,14 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 
 ---
 
-## 1. الأسرع (quiz): phones only
+## 1. الأسرع (quiz): phones or one remote
 **الهدف** الكل يجاوب من جواله، والأسرع والأدق ياخذ نقاط أكثر. / Everyone answers on their own phone; the fastest right answers score most.
 **كيف تلعب**
 1. اختاروا الفئة والمستوى وعدد الأسئلة بالأسهم و«اختيار»، ثم «افتح الغرفة». / Pick the category, level and number of questions, then open the room.
 2. كل لاعب يمسح الرمز أو يفتح العنوان في جواله ويكتب اسمه. / Each player scans the code or opens the address on their phone and types a name.
-3. «ابدأ» (لاعبان أو أكثر). لكل سؤال 20 ثانية. / Start with two players or more. Each question has 20 seconds.
+3. «ابدأ». بالجوالات لكل سؤال 20 ثانية، وبالريموت تختارون الوقت. وتقدر تلعب لحالك وتكسر رقمك. / Start. On phones each question has 20 seconds; with the remote you choose the time. You can also play alone and beat your own best.
 4. اضغط جوابًا في جوالك: الضغطة الأولى تقفله. السؤال ينتهي قبل الوقت إذا جاوب الجميع. / Tap an answer on your phone: the first tap locks it. The question ends early when everyone has answered.
-**بالجوالات** اللعبة كلها بالجوالات، والريموت للمضيف. / The whole game is on phones; the remote is the host's.
+**بالجوالات** كل واحد يجاوب من جواله، والأسرع ياخذ أكثر. وبريموت واحد السؤال لفريق واحد بالدور: «اختيار» يحدد الجواب، ومرة ثانية يأكده، والصح بنقطة. / Everyone answers on their own phone and the fastest gets the most. With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it, and a right one is a point.
 **النقاط** الجواب الصحيح 500 + حتى 500 حسب الوقت الباقي. ثلاث إجابات صحيحة متتالية: +50، والرابعة +100، والخامسة وما بعدها +150. الخطأ أو عدم الجواب: صفر. / A right answer is 500 plus up to 500 for the time left; a streak adds 50, 100, then 150. Wrong or none: 0.
 **النهاية** بعد آخر سؤال يظهر منصة أول ثلاثة (▼ للقائمة كاملة): «العب مرة أخرى» أو «تغيير الإعدادات» أو «خروج». / After the last question: the podium of the first three (▼ for the full list), then play again, change settings or exit.
 
