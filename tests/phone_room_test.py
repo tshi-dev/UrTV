@@ -78,8 +78,9 @@ check("domino: a hand is only ever sent to its owner's phone, also while they wa
 # ---- G1 round 2: the start, old answers and the words, once for every game that uses the room
 import re
 games = {f.name: f.read_text(encoding="utf-8") for f in sorted(APP.glob("*Activity.java")) if "private void startWithPhones()" in f.read_text(encoding="utf-8")}
+asked = [f.name for f in sorted(APP.glob("*Activity.java")) if re.search(r"class \w+ extends (AskActivity|PickActivity)\b", f.read_text(encoding="utf-8")) and not f.name.startswith("Pick")]   # the question games start in AskActivity, the one place
 bad = [n for n, t in games.items() if "takeSeats(" not in t or "phones.room.start(" in t or "phones.room.count()" in t.split("private void startWithPhones()")[1].split("\n    }")[0]]
-check(f"the start: all {len(games)} games take their players from takeSeats (count, check and freeze in one step), none counts the seats itself", len(games) >= 20 and not bad, bad)
+check(f"the start: all {len(games) - 1 + len(asked)} games take their players from takeSeats (count, check and freeze in one step), none counts the seats itself", len(games) - 1 + len(asked) >= 20 and len(asked) == 5 and not bad, (bad, asked, len(games)))
 check("the lobby shows and counts who is here: a phone that left is neither drawn nor counted", "phones.room.sitting()" in ga.split("void drawPhoneLobby")[1][:900] and "phones.room.look(s), phoneColour(s)" in ga and "here = in.size()" in ga)
 dom = src("DominoActivity.java"); tick = dom.split("protected void onTick")[1][:900]
 check("domino: the new hands go out before any answer is read, and a tap counts only for the card of this turn, round and game",

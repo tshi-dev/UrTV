@@ -21,15 +21,15 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | `domino` | دومينو | نعم | نعم | نعم | the hand-over: «الباقين: غطّوا عيونكم», then «أظهر أحجاري» | each hand is on its own phone, all the time; the TV shows the table and how many tiles each one holds | — |
 | `forehead` | على جبيني | نعم | نعم | نعم | a mode of «بدون كلام»: the guesser turns their back, the word is on the TV for the describers | the word is on the guesser's phone, on their forehead; the TV says «الكلمة على الجوال فقط» | — |
 | `author` | من كاتبها؟ | لا | نعم | نعم | — | each phone writes alone; the answers are shown without names | No remote: writing in secret needs a screen for each player. |
-| `closest` | أقرب رقم | نعم | نعم | لا | on paper: the host picks the closest three | each phone types its number | — |
+| `closest` | أقرب رقم | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the question belongs to one side, which picks the nearest of four numbers | 1 to 10 phones, each types its number; one phone alone plays for its own best | — |
 | `liar` | واحد يكذب | نعم | نعم | نعم | the remote goes to each of the three tellers (`handOver`); the vote is by hands | «اكذب» or «احكِ قصة حقيقية» on the teller's own phone; the vote is from the phones | — |
-| `emoji` | اقرأ الإيموجي | نعم | نعم | لا | «نادوا الجواب» (`CallAloudActivity`) | four options on each phone | — |
+| `emoji` | اقرأ الإيموجي | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the puzzle belongs to one side | 1 to 10 phones, four answers on each; one phone alone plays for its own best | — |
 | `link` | اربط الكلمات | لا | نعم | نعم | — | the colour key is on the two captains' phones only | No remote: the key would sit on the one screen in front of the guessers for the whole game. |
 | `night` | ليل القرية | لا | نعم | نعم | — | the roles, and the seer's answer, on each phone; the night choices are made on the phones | No remote: every night step would need the room's eyes closed and the remote passed in silence. Not made safe for 4.4. |
 | `draw` | ارسم وخمّن | لا | نعم | نعم | — | the word is on the drawer's phone only; you draw with a finger | No remote: you cannot draw with a remote. |
-| `quran-verse` | كمّل الآية | نعم | نعم | لا | «نادوا الجواب» | four options on each phone | — |
-| `maths` | سباق الحساب | نعم | نعم | لا | «نادوا الجواب» (no options, the answer is called) | each phone has a number pad | — |
-| `logic` | ألغاز المنطق | نعم | نعم | لا | «نادوا الجواب» | four options on each phone | — |
+| `quran-verse` | كمّل الآية | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the verse belongs to one side | 1 to 10 phones, four endings on each; one phone alone plays for its own best | — |
+| `maths` | سباق الحساب | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the sum belongs to one side, with four answers | 1 to 8 phones, each has a number pad; one phone alone plays for its own best | — |
+| `logic` | ألغاز المنطق | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the puzzle belongs to one side | 1 to 8 phones, four answers on each; one phone alone plays for its own best | — |
 
 ## Three people (the owner, 23 Dec 2026)
 
@@ -40,6 +40,7 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | «الكلمة المفقودة» | 1 | three teams of one, or three phones |
 | «خلية الحروف» | 2 | two against one, or three phones (two in one team) |
 | «خمّن الكلمة» | 1 | together on one board |
+| «سباق الحساب»، «ألغاز المنطق»، «اقرأ الإيموجي»، «كمّل الآية»، «أقرب رقم» | 1 | three people in turns on the remote, or three phones |
 | «بدون كلام» | 4 | not really: a team needs someone who acts and someone who guesses, and there are two teams. «خمّن الكلمة» or «الأسرع» fit three better |
 
 The engine games (ids `e:…`, turned on by the release file) are played with phones only. They have no remote way, so their room has no «نلعب بالريموت».

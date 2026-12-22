@@ -69,7 +69,7 @@ game = code(A / "GameActivity.java")
 check("once a round: when it begins, not at each drawing", "if (gameOn() != counted) { counted = !counted; if (counted) Counts.played(this, countId()," in game)
 for n in ("SETUP", "LOBBY", "END"): check(f"«على جبيني»: the pause between two players is the same game ({n})", f"screen != Screen.{n}" in re.search(r"boolean inPlay\(\) \{(.*?)\}", code(A / "ForeheadActivity.java")).group(1) and "boolean gameOn() { return inPlay(); }" in game and "gameOn" not in code(A / "ForeheadActivity.java"))
 check("«الأسرع»: counted by the same rule, with its own room's phones", "int countPhones() { return room == null ? 0 : room.players().size(); }" in code(A / "QuizActivity.java") and "Counts.played(" not in code(A / "QuizActivity.java"))
-check("the remote ways are counted under their game", "return lastId();" in game and 'behind ? "forehead" : id()' in code(A / "CharadesActivity.java") and "return src;" in code(A / "CallAloudActivity.java"))
+check("the remote ways are counted under their game", "return lastId();" in game and 'behind ? "forehead" : id()' in code(A / "CharadesActivity.java"))
 check("the switch during a send: nothing goes out, nothing new is taken away", "turn++" in counts and "con.connect();\n            if (!still(mine)) return -1;" in counts and "if (mine != turn) return;" in counts)
 check("the home app is read by one thread at a time, and an answer from before the switch is dropped", "synchronized (HOME) { zadhmNow(app, sp); }" in counts and counts.count("zadhmNow(") == 2 and "if (mine != turn || !on(app)) return;" in counts)
 ids = [i for i in re.findall(r'new Game\("([^"]+)"', code(A / "GameRegistry.java")) if i != "packs"]

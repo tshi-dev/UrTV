@@ -372,7 +372,6 @@ public abstract class GameActivity extends Activity {
     /** an Arabic text of the data in the person's digits (the English text is left as it is) */
     protected final String digits(String s) { return en ? s : DigitsText.convert(s, latin); }
     /** the small line of the setup page's title: «جهّز اللعبة»; a screen that a game opens for its remote way says that instead (docs/games/PLAY-MODES.md) */
-    protected String setupLine() { return S.t("جهّز اللعبة"); }
     protected String gameName() { GameRegistry.Game g = GameRegistry.byId(id()); return g == null ? "" : S.tv(g.name); }
     protected final void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
     /** one of the existing tones (QuizSound.TICK, CHIME, LOW, FANFARE), when the sound chip is on */
@@ -676,12 +675,6 @@ public abstract class GameActivity extends Activity {
 
     // ---------------------------------------------------------------- the quick setup
 
-    /** the one-remote screen opened from a phone game's setup: the choices already made go along (count, time, for kids, level), so nothing is asked twice */
-    protected final android.content.Intent remoteIntent(Class<?> to, GameChips c) {
-        android.content.Intent in = new android.content.Intent(this, to);
-        for (String k : new String[] {"count", "time", "kids", "level"}) if (c.get(k) != null) in.putExtra(k, c.picked(k));
-        return in;
-    }
     /** «ريموت واحد» is picked on the first row «كيف تلعبون؟» of a phone game that has a one-remote way (docs/GAMES-REMOTE.md): the game then plays on the one remote */
     protected final boolean remoteOn(GameChips c) { return c.get("phones") != null && c.picked("phones") == 0; }
     /** the chips every game shares: «الصوت» (one switch for all the remote-only games) */
@@ -707,7 +700,7 @@ public abstract class GameActivity extends Activity {
         c.hasHelp = howtoContent() != null; boolean full = scene.on();
         titleInset = c.hasHelp ? 80 : 0;   // the small line makes room for the «!» at the end corner
         boolean asks = c.get("phones") != null; int way = GameRegistry.needsPhones(id()) ? 2 : 0;
-        String line = setupLine();
+        String line = S.t("جهّز اللعبة");
         page(gameName(), asks || !line.equals(S.t("جهّز اللعبة")) ? line : wayWord(way));   // how it is played, in a word, for a game that does not ask «كيف تلعبون؟» in its first row and has no line of its own
         titleInset = 0;
         if (c.hasHelp) {   // the «!»: a small mark at the top end corner, quiet like a hint key; with the focus the same size in a white ring
@@ -1158,7 +1151,7 @@ public abstract class GameActivity extends Activity {
         FrameLayout t = new FrameLayout(this); t.setBackground(round(paper ? GameLook.WORD : GameLook.soft(GameLook.WHITE, 0x26), 20)); boolean sign = state == STAMP_RIGHT || state == MARKED;
         t.addView(sign ? new Mark(this, true) : new QuizActivity.InkLetter(this, tab, tabW * .56f * scale, GameLook.WHITE, display()), new FrameLayout.LayoutParams(-1, -1));
         FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(px(tabW), px(tabW), Gravity.START | Gravity.CENTER_VERTICAL); tp.setMarginStart(px(in)); f.addView(t, tp);
-        TextView a = text(words, fitSize(words, 62, w - tabW - 2 * in - 36 - keep, hgt - 44, hgt < 180 ? 2 : 3, 32), ink, true); a.setMaxLines(3); a.setLineSpacing(0, .98f); a.setEllipsize(android.text.TextUtils.TruncateAt.END); a.setGravity(Gravity.CENTER_VERTICAL);
+        TextView a = text(words, fitSize(words, 62, w - tabW - 2 * in - 36 - keep, hgt < 120 ? hgt - 28 : hgt - 44, hgt < 120 ? 1 : hgt < 180 ? 2 : 3, 32), ink, true); a.setMaxLines(3); a.setLineSpacing(0, .98f); a.setEllipsize(android.text.TextUtils.TruncateAt.END); a.setGravity(Gravity.CENTER_VERTICAL);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, -1); p.setMarginStart(px(tabW + in + 20)); p.setMarginEnd(px(in + keep)); p.bottomMargin = px(6); f.addView(a, p);
         if (off) f.setAlpha(.6f); f.setContentDescription(tab + ". " + words); return f;
     }

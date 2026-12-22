@@ -106,8 +106,17 @@ public final class NewGamesTest {
             g.gained[1] == 3 && g.gained[0] == 2 && g.gained[2] == 0 && g.gained[3] == 0);
         g.next();
         check("closest: the end", g.phase == ClosestGame.Phase.END && g.score[1] == 8);
-        boolean threw = false; try { new ClosestGame(1, two); } catch (IllegalArgumentException e) { threw = true; }
-        check("closest: one player is refused (two to ten)", threw);
+        boolean threw = false; try { new ClosestGame(0, two); } catch (IllegalArgumentException e) { threw = true; }
+        try { new ClosestGame(11, two); threw = false; } catch (IllegalArgumentException e) { }
+        check("closest: one to ten players (one phone is enough, the owner, 23 Dec 2026)", threw && new ClosestGame(1, two).players == 1);
+        ClosestGame one = new ClosestGame(1, two); one.submit(0, "1200"); one.reveal(); int near = one.gained[0]; one.next(); one.submit(0, "1300"); one.reveal();
+        check("closest: someone alone gets one point for a guess a fifth of the answer away at most, nothing for a far one", near == 1 && one.gained[0] == 0 && one.score[0] == 1);
+        boolean four = true, ranks = true; boolean[] at = new boolean[4]; Random or = new Random(11);
+        for (long v : new long[] {0, 1, 2, 3, 5, 7, 12, 60, 365, 999, 9_999, 10_000, 86_400, 2_381_741, 9_372_610, 1_410_000_000L, ClosestGame.VALUE_MAX}) for (int i = 0; i < 60; i++) {
+            long[] o = ClosestGame.options(v, or); int b = ClosestGame.nearest(o, v); if (v > 1000) at[b] = true;
+            for (int k = 0; k < 4; k++) { four &= o[k] >= 0 && (k == 0 || o[k] > o[k - 1]); if (k != b) ranks &= Math.abs(o[k] - v) > Math.abs(o[b] - v); }
+        }
+        check("closest on one remote: four different numbers from small to big, one of them nearer than the others at any place", four && ranks && at[0] && at[1] && at[2] && at[3]);
         Set<String> recent = new HashSet<>(); for (int i = 0; i < 40; i++) recent.add("c" + i);
         List<ClosestGame.Item> pk = ClosestGame.pick(all, 8, false, recent, new Random(3));
         check("closest: nothing repeats: the picks are the items this TV has not asked while there are enough", pk.size() == 8 && pk.stream().noneMatch(p -> recent.contains(p.id)));
@@ -164,8 +173,9 @@ public final class NewGamesTest {
         g.next(); g.answer(0, g.rightIndex(), 1); g.answer(1, g.rightIndex(), 2); g.answer(2, g.rightIndex(), 3); g.reveal();
         boolean third = g.gained[2] == 1 && g.score[0] == 5; g.next();
         check("emoji: the third right answer and every later one score 1; the game ends after the last puzzle", third && g.phase == EmojiGame.Phase.END);
-        boolean threw = false; try { new EmojiGame(1, all.subList(0, 2), all, false, new Random(1)); } catch (IllegalArgumentException e) { threw = true; }
-        check("emoji: one player is refused (two to ten)", threw);
+        boolean threw = false; try { new EmojiGame(0, all.subList(0, 2), all, false, new Random(1)); } catch (IllegalArgumentException e) { threw = true; }
+        EmojiGame one = new EmojiGame(1, all.subList(0, 2), all, false, new Random(1)); one.answer(0, one.rightIndex(), 5); one.reveal();
+        check("emoji: one to ten players; someone alone gets one point for each right answer", threw && one.score[0] == 1);
         Set<String> recent = new HashSet<>(); for (int i = 0; i < 60; i++) recent.add("e" + i);
         check("emoji: nothing repeats while there are enough fresh puzzles", EmojiGame.pick(all, 8, false, recent, new Random(3)).stream().noneMatch(p -> recent.contains(p.id)));
         byte[] json = GameBundle.open("emoji", java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(bundleFile)));
@@ -335,7 +345,10 @@ public final class NewGamesTest {
         g.next(); g.reveal(); g.next();
         check("maths: after the last question the game ends", g.phase == MathGame.Phase.END);
         boolean threw = false; try { new MathGame(9, MathGame.generate(1, 1, r)); } catch (IllegalArgumentException e) { threw = true; }
-        check("maths: nine players are refused (two to eight)", threw);
+        MathGame one = new MathGame(1, MathGame.generate(1, 2, r)); one.submit(0, String.valueOf(one.question().answer), 9); one.reveal();
+        check("maths: one to eight players; someone alone gets one point for each right answer", threw && one.score[0] == 1);
+        boolean good = true; for (long v = 0; v < 3000; v++) { List<Long> o = MathGame.options(v, r); good &= o.size() == 4 && new HashSet<>(o).size() == 4 && o.contains(v); for (long x : o) good &= x >= 0; }
+        check("maths on one remote: four different answers with the right one among them, none below zero", good);
     }
 
     static void logic(String bundleFile) throws Exception {
@@ -354,7 +367,7 @@ public final class NewGamesTest {
                 String want = null; for (String n : all) { boolean noOneAbove = true, noOneBelow = !over.containsKey(n); for (java.util.Set<String> b : over.values()) if (b.contains(n)) noOneAbove = false; if (tallest ? noOneAbove : noOneBelow) want = n; }
                 orderOk &= want != null && p.a[0].startsWith(want + " /");
             } else if (p.id.startsWith("lg-seq-")) {
-                seqs++; String[] t = ar.substring(0, ar.indexOf("ما العدد")).replace("?", "").trim().split(",\\s*"); long[] v = new long[t.length]; for (int i = 0; i < t.length; i++) v[i] = Long.parseLong(t[i].trim());
+                seqs++; String[] t = ar.substring(ar.indexOf('\n') + 1).replace("؟", "").trim().split(",\\s*"); long[] v = new long[t.length]; for (int i = 0; i < t.length; i++) v[i] = Long.parseLong(t[i].trim());
                 long d1 = v[1] - v[0], d2 = v[2] - v[1]; long want;
                 boolean arith = true, geo = v[0] != 0, sq = true, alt = true; for (int i = 1; i < v.length; i++) { arith &= v[i] - v[i - 1] == d1; geo &= v[i] * v[0] == v[i - 1] * v[1]; }
                 for (int i = 0; i < v.length; i++) { double q = Math.sqrt(v[i]); sq &= q == Math.rint(q) && (i == 0 || Math.rint(Math.sqrt(v[i])) - Math.rint(Math.sqrt(v[i - 1])) == 1); }
@@ -369,6 +382,7 @@ public final class NewGamesTest {
                 ageOk &= f && Integer.parseInt(p.a[0]) == (ar.contains("مجموع") ? diff + 2 * young : young + diff);
             }
         }
+        check("logic: a screen shows one language of a prompt and of an option; a sequence has its numbers in both", LogicItems.side("سارة / Sara", true).equals("Sara") && LogicItems.side("سارة / Sara", false).equals("سارة") && LogicItems.side("64", true).equals("64") && gen.stream().filter(p -> p.id.startsWith("lg-seq-")).allMatch(p -> LogicItems.side(p.emoji, true).matches("(?s).*\\d, \\d.*") && LogicItems.side(p.emoji, true).indexOf('ا') < 0));
         check("logic: 300 generated puzzles each have four different options with the answer among them and both languages", shape && gen.size() == 300);
         check("logic: all four kinds appear (" + orders + " order, " + seqs + " sequence, " + odds + " odd one, " + ages + " ages) and each answer is confirmed by an independent re-solve of the prompt", orders > 30 && seqs > 30 && odds > 30 && ages > 30 && orderOk && seqOk && oddOk && ageOk);
         EmojiGame g = new EmojiGame(2, gen.subList(0, 3), gen.subList(0, 3), false, new java.util.Random(2));

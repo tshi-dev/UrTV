@@ -6,13 +6,10 @@ import java.util.*;
 import sa.urtv.screensaver.games.author.AuthorGame;
 import sa.urtv.screensaver.games.charades.CharadesGame;
 import sa.urtv.screensaver.games.charades.CharadesWords;
-import sa.urtv.screensaver.games.closest.ClosestGame;
-import sa.urtv.screensaver.games.closest.PaperPlaces;
 import sa.urtv.screensaver.games.liar.LiarGame;
 import sa.urtv.screensaver.games.liar.LiarRemote;
-import sa.urtv.screensaver.games.remote.CallAloudRound;
 
-/** For tests/remote_modes_test.py: the rules of the one-remote modes («نادوا الجواب»، «على الظهر»، «واحد يكذب» by hands, «أقرب رقم» on paper) on a plain JVM. Prints PASS/FAIL lines. */
+/** For tests/remote_modes_test.py: the rules of the one-remote modes («على الظهر»، «واحد يكذب») on a plain JVM. Prints PASS/FAIL lines. */
 public final class RemoteModesTest {
     static int failed = 0;
     static void check(String what, boolean ok) { System.out.println((ok ? "PASS " : "FAIL ") + what); if (!ok) failed++; }
@@ -24,49 +21,8 @@ public final class RemoteModesTest {
         for (int i = 0; i < n; i++) b.append(i > 0 ? "," : "").append("{\"i\":\"t").append(i).append("\",\"q\":[\"item ").append(i).append("\"]").append(withValue ? ",\"v\":" + (1000 + i) + ",\"d\":1,\"k\":1" : ",\"k\":1").append("}");
         return b.append("]}").toString();
     }
-    static CallAloudRound.Item item(String q, int right) { return new CallAloudRound.Item("", q, Arrays.asList("a", "b", "c", "d"), right, "x", ""); }
 
     public static void main(String[] a) throws Exception {
-        // ---------------- «نادوا الجواب»
-        {
-            CallAloudRound r = new CallAloudRound(3, Arrays.asList(item("q1", 1), item("q2", 2), new CallAloudRound.Item("", "7 x 8", null, -1, "56", "")));
-            check("call aloud: it starts on the question; OK reveals, OK again asks who, nothing skips a phase", r.phase == CallAloudRound.Phase.ASK && !r.pick(0));
-            r.toPick(); check("call aloud: «من قالها أول؟» cannot come before the answer is shown", r.phase == CallAloudRound.Phase.ASK);
-            r.reveal(); r.toPick();
-            check("call aloud: the side picked scores POINTS (3), the next question comes", r.phase == CallAloudRound.Phase.PICK && r.pick(1) && r.score[1] == CallAloudRound.POINTS && r.index == 1 && r.phase == CallAloudRound.Phase.ASK && r.winner == 1);
-            r.reveal(); r.toPick(); r.pick(-1);
-            check("call aloud: «ما أحد» scores nobody and goes on", r.score[0] + r.score[1] + r.score[2] == CallAloudRound.POINTS && r.winner == -1 && r.index == 2);
-            r.reveal(); r.toPick(); boolean bad = r.pick(3) || r.pick(-2); r.pick(2);
-            check("call aloud: a side that does not exist is refused; after the last question it ends", !bad && r.phase == CallAloudRound.Phase.END && r.score[2] == 3 && r.item() == null);
-            check("call aloud: 2 to 8 sides, an empty list ends at once; a question may have no options (a sum)",
-                new CallAloudRound(2, new ArrayList<CallAloudRound.Item>()).phase == CallAloudRound.Phase.END && CallAloudRound.MAX_SIDES == 8 && CallAloudRound.POINTS == 3
-                && new CallAloudRound.Item("", "p", null, -1, "1", "").options.isEmpty());
-            boolean threw = false; try { new CallAloudRound(1, new ArrayList<CallAloudRound.Item>()); } catch (IllegalArgumentException e) { threw = true; }
-            check("call aloud: one side is not a game", threw);
-            CallAloudRound f = new CallAloudRound(2, Arrays.asList(item("q", 0), item("q", 0))); f.finish();
-            check("call aloud: «إنهاء الجولة» ends it", f.phase == CallAloudRound.Phase.END);
-        }
-        // ---------------- «أقرب رقم» on paper
-        {
-            String closestJson = synthetic(45, true);   // the banks are encrypted and stay closed: the test makes its own items
-            List<ClosestGame.Item> items = ClosestGame.parse(MiniJson.parse(closestJson));
-            check("paper: the starter's own items load (the bank's questions and numbers unchanged)", items != null && items.size() >= 2);
-            PaperPlaces g = new PaperPlaces(4, items.subList(0, 2));
-            g.reveal(); g.toPlace();
-            check("paper: three places, 3 2 1 points, 5 for an exact first place (constants in PaperPlaces)", PaperPlaces.PLACES == 3 && Arrays.equals(PaperPlaces.POINTS, new int[] {3, 2, 1}) && PaperPlaces.EXACT == 5 && g.pointsOfPlace() == 3);
-            g.setExact(true); int exactFirst = g.pointsOfPlace(); g.pick(2);
-            check("paper: «بالضبط» makes the first place 5; it is for the first place only", exactFirst == 5 && g.score[2] == 5 && g.place == 1 && g.pointsOfPlace() == 2);
-            g.setExact(true);
-            check("paper: the second place cannot be made exact", g.pointsOfPlace() == 2);
-            boolean again = g.pick(2); g.pick(0);
-            check("paper: a side holds one place; the next gets 2", !again && g.score[0] == 2 && g.taken(2) && g.taken(0));
-            g.pick(3);
-            check("paper: after the third place the next question comes", g.score[3] == 1 && g.index == 1 && g.phase == PaperPlaces.Phase.ASK);
-            g.reveal(); g.toPlace(); g.pick(1); g.pick(-1);
-            check("paper: «ما أحد» stops the picking and goes on (the second question was the last: it ends)", g.score[1] == 3 && g.phase == PaperPlaces.Phase.END);
-            PaperPlaces two = new PaperPlaces(2, items.subList(0, 1)); two.reveal(); two.toPlace(); two.pick(0); two.pick(1);
-            check("paper: with two sides only two places are given", two.score[0] == 3 && two.score[1] == 2 && two.phase == PaperPlaces.Phase.END);
-        }
         // ---------------- «واحد يكذب» with one remote
         {
             List<AuthorGame.Prompt> topics = AuthorGame.parse(MiniJson.parse(synthetic(45, false)));

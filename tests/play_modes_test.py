@@ -14,7 +14,10 @@ def check(what, ok, extra=""):
     global failed
     print(("PASS " if ok else "FAIL ") + what + ("" if ok else "  -> " + str(extra)))
     if not ok: failed += 1
-def src(n): return (APP / n).read_text(encoding="utf-8")
+def src(n):
+    """a screen's source; a question game's with the screens it is built on (AskActivity, PickActivity)"""
+    t = (APP / n).read_text(encoding="utf-8"); m = re.search(r"class \w+ extends (AskActivity|PickActivity)\b", t)
+    return t + (src(m.group(1) + ".java") if m else "")
 def code(s): return re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
 def strings(name, text):
     m = re.search(r"static final String\[\] " + name + r" = \{([^}]*)\};", text)
@@ -81,15 +84,15 @@ check("the switch while playing (the owner, 23 Dec 2026): the pause card has «�
       and "private Runnable otherWay() { return onPhonesNow() ? remoteWay() : phonesWay(); }" in base and "protected boolean onPhonesNow() { return phones != null; }" in base and "phonesPicked(toPhones ? 1 : 0)" in base and base.count("phonesPicked(") >= 5)
 check("no dead end: with every phone out of a round (all left, or silent for a minute) the pause card opens by itself on «كمّلوا بالريموت», and closes by itself when a phone is back; no network leaves the round as it is",
       "in[0] == 0 || now - goneAt >= GONE_MS" in base and "new int[] {phones.room.active()," in base and "gone = true; openPause(); pauseSel = 1; redraw();" in base and "if (gone && pauseCard) closePause();" in base and "if (toPhones && QuizActivity.lanAddress() == null)" in base)
-check("a remote screen that is a page of its own («نادوا الجواب», «على جبيني» behind the back) goes back to its game's phone room",
-      all('putExtra("room", true)' in src(f) and "protected Runnable phonesWay()" in src(f) for f in ("CallAloudActivity.java", "CharadesActivity.java")) and 'getBooleanExtra("room", false)' in base)
+check("a remote screen that is a page of its own («على جبيني» behind the back) goes back to its game's phone room",
+      all('putExtra("room", true)' in src(f) and "protected Runnable phonesWay()" in src(f) for f in ("CharadesActivity.java",)) and 'getBooleanExtra("room", false)' in base)
 check("the engine games (from the release file) are played with phones only: no remote way, the room as every game",
       "protected Runnable remoteWay()" not in src("EngineGameActivity.java") and "drawPhoneLobby(" in src("EngineGameActivity.java"))
-ca = src("CallAloudActivity.java")
-check("«نادوا الجواب» (the remote of emoji, logic, verses, sums) is plainly a new page: its own small line and the focus on «الفرق», the one choice the phone game had not",
-      '@Override protected String setupLine() { return S.t("بالريموت: كم فريق يلعب؟"); }' in ca and 'chips.row = chips.rows.indexOf(chips.get("sides")); chips.col = chips.picked("sides");' in ca
-      and "String line = setupLine();" in base and "? line : wayWord(way)" in base and 'protected String setupLine() { return S.t("جهّز اللعبة"); }' in base)
-check("its words have their mark and their English", 'S.n("بالريموت: كم فريق يلعب؟")' in src("Words.java") and "بالريموت: كم فريق يلعب؟\tOn the remote: how many teams?" in (ROOT / "i18n/en/saver.tsv").read_text(encoding="utf-8"))
+ask, turns = src("AskActivity.java"), src("GameTurns.java")
+check("the question games with one remote: the question belongs to one side, OK marks and OK again confirms, nothing opens over the question, the time only tells (GameTurns, the same one «الأسرع» uses)",
+      "new GameTurns(this," in ask and "new GameTurns(this," in src("QuizActivity.java") and "if (marked != sel) { marked = sel; a.redraw(); return; }" in turns and "if (g.answer(sel))" in turns and "g.leftMs() == 0) { rang = true; a.play(QuizSound.LOW); }" in turns)
+check("the question games with phones: one phone is enough, a phone that left is not waited for, alone the best result is kept",
+      "takeSeats(1, most()," in ask and "drawPhoneLobby(1, most())" in ask and "game.gave(p) || phones.room.left(p)" in ask and "alone() && whole) more = bestLine(" in ask)
 
 # the doc's table is the registry's
 doc = (ROOT / "docs/games/PLAY-MODES.md").read_text(encoding="utf-8")

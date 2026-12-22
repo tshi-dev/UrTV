@@ -2,7 +2,7 @@
 
 Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md` on work/games-data), the docs (`docs/QUIZ.md`, `GAMES-PARTY.md`, `GAMES-NEW.md`, `GAMES-QURAN.md`, `DOMINO.md`, `GAMES-KIT.md`, `GAMES-PHONES.md`) and the numbers in the game's own activity and engine. Nothing is invented; where the app differs from its SPEC, the app is what is written. The remote's keys are named as the games' bottom line names them: **اختيار** (OK), **رجوع** (Back), the arrows ◀ ▶ ▲ ▼. The panel shows five blocks: **الهدف**, **كيف تلعب** (3 to 5 steps), **بالجوالات** (only where the game has a phone mode), **النقاط**, **النهاية**. Each block is Arabic first, then English (UrTV shows the one the person chose).
 
-«بالجوالات»: «الأسرع» and the ten party games (على جبيني … ألغاز المنطق) are played with phones only; the seven older games (خمس خانات، الكلمة المفقودة، واحد مو معنا، بدون كلام، خلية الحروف، خمّن الكلمة، دومينو) are played with one remote unless «اللعب بالجوالات» is switched on (the block says how the phones change the game).
+«بالجوالات» says what the phones change; the first row of the setup page, «كيف تلعبون؟», picks one remote or phones (docs/games/PLAY-MODES.md).
 
 ---
 
@@ -114,14 +114,15 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النقاط** من يخمّن صحيحًا: نقطة له. كل تخمين خاطئ: نقطة لكاتب الإجابة. / A right guess: 1 to the voter. Every wrong guess: 1 to the writer.
 **النهاية** بعد 6 أو 8 أو 10 أسئلة يفوز الأعلى. / After 6, 8 or 10 questions the highest wins.
 
-## 11. أقرب رقم (Closest Number): phones only
-**الهدف** خمّن رقمًا قريبًا من الجواب الصحيح لسؤال جوابه عدد. / Guess a number close to the right answer.
+## 11. أقرب رقم (Closest Number)
+**الهدف** سؤال جوابه رقم: جيبوا أقرب رقم له. / The answer is a number: get the nearest one to it.
 **كيف تلعب**
-1. من 2 إلى 10 جوالات. يظهر السؤال («كم ثانية في اليوم؟»). / 2 to 10 phones; the question shows.
-2. اكتب تخمينك بلوحة الأرقام في جوالك وأرسله (20 أو 30 أو 45 ثانية). / Type your guess on the number pad and send it (20, 30 or 45 seconds).
-3. ينتهي السؤال بمجرد أن يجاوب الجميع. / It ends when everyone has answered.
-**النقاط** الأقرب 3 نقاط (5 إن كان الرقم تمامًا)، ثم 2، ثم 1؛ ومن تساووا في المسافة يتشاركون النقاط. / The closest gets 3 (5 for the exact number), then 2, then 1; equal distances share.
-**النهاية** بعد 8 أو 10 أو 12 سؤالًا يفوز الأعلى. / After 8, 10 or 12 questions the highest wins.
+1. اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد. / Pick one remote or phones, and who plays: on your own, teams or individuals.
+2. بريموت واحد السؤال لفريق واحد بالدور: «اختيار» يحدد الجواب، ومرة ثانية يأكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
+3. بعد كل سؤال يظهر الرقم الصحيح. ولحالك بالجوال: نقطة إذا كان رقمك قريب. / After each question the right number shows. On your own with a phone: a point when your number is near.
+**بالجوالات** كل واحد يكتب رقمه في جواله، ويكفي جوال واحد. / Everyone types their number on their phone; one phone is enough.
+**النقاط** بريموت واحد: نقطة لأقرب رقم من الأربعة. بالجوالات: الأقرب 3 (5 إذا كان بالضبط)، ثم 2، ثم 1. / One remote: a point for the nearest of the four numbers. Phones: 3 for the nearest (5 if it is exact), then 2, then 1.
+**النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
 
 ## 12. واحد يكذب (One Is Lying): phones only
 **الهدف** اكشفوا الكذّاب بين ثلاثة يحكون قصصهم. / Find the liar among three storytellers.
@@ -133,14 +134,15 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النقاط** كشف الكذّاب: نقطتان. الكذّاب: نقطة عن كل مصوّت انخدع. / Finding the liar: 2. The liar: 1 for every voter fooled.
 **النهاية** بعد 3 أو 5 أو 6 جولات يفوز الأعلى. / After 3, 5 or 6 rounds the highest wins.
 
-## 13. اقرأ الإيموجي (Read the Emoji): phones only
-**الهدف** اعرف الكلمة اللي يدل عليها سطر الإيموجي قبل الباقين. / Work out the word a line of emoji stands for, before the others.
+## 13. اقرأ الإيموجي (Read the Emoji)
+**الهدف** اعرف الكلمة اللي يدل عليها سطر الإيموجي قبل الباقين. / Work out the word that the line of emoji stands for.
 **كيف تلعب**
-1. من 2 إلى 10 جوالات. يظهر سطر إيموجي (🍚🍗 = كبسة). / 2 to 10 phones; a line of emoji shows.
-2. اختر الجواب الصحيح من أربعة في جوالك. / Pick the right one of four on your phone.
-3. لكل لغز 10 أو 15 أو 20 ثانية. / Each puzzle has 10, 15 or 20 seconds.
-**النقاط** أول جواب صحيح 3 نقاط، الثاني 2، وكل صحيح بعدهما 1. / First right answer 3, second 2, every other right one 1.
-**النهاية** بعد 10 أو 15 أو 20 لغزًا يفوز الأعلى. / After 10, 15 or 20 puzzles the highest wins.
+1. اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد. / Pick one remote or phones, and who plays: on your own, teams or individuals.
+2. بريموت واحد السؤال لفريق واحد بالدور: «اختيار» يحدد الجواب، ومرة ثانية يأكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
+3. مثال: 🍚🍗 = كبسة. / Example: 🍚🍗 = Kabsa.
+**بالجوالات** كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد. / Everyone picks the answer from four on their phone; one phone is enough.
+**النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
+**النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
 
 ## 14. اربط الكلمات (Link the Words): phones only
 **الهدف** يلمّح قائدكم بكلمة واحدة تربط كلمات فريقكم على اللوحة، فتكشفونها قبل الفريق الآخر. / Your captain gives a one-word clue that links your team's words; uncover them before the other team.
@@ -171,29 +173,32 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النقاط** أول تخمين صحيح 3، الثاني 2، الباقي 1؛ والرسّام يأخذ 1 عن كل تخمين صحيح. / First right guess 3, second 2, the rest 1; the drawer gets 1 for each right guess.
 **النهاية** كل لاعب يرسم مرة أو مرتين، وتنتهي الجولة أبكر إذا خمّن الجميع. / Each player draws once or twice; a round ends sooner when everyone is right.
 
-## 17. كمّل الآية (Finish the Verse): phones only
-**الهدف** أكمل الآية باختيار تمامها من أربعة. / Finish the verse by picking its end from four.
+## 17. كمّل الآية (Finish the Verse)
+**الهدف** أكمل الآية باختيار تمامها من أربعة. / Complete the verse by picking its ending from four.
 **كيف تلعب**
-1. من 2 إلى 10 جوالات. تظهر بداية آية على التلفزيون وعلى كل جوال. / 2 to 10 phones; the start of a verse shows on the TV and on every phone.
-2. اختر تمامها من أربعة في جوالك. / Pick its end from four on your phone.
-3. بعد كل سؤال يظهر اسم السورة ورقم الآية. / After each question the surah and verse number show.
-**النقاط** أول إجابة صحيحة 3، الثانية 2، والباقي 1. الخطأ: لا شيء ولا صوت. / First right pick 3, second 2, others 1; a wrong pick scores nothing and plays no sound.
-**النهاية** بعد آخر آية يفوز الأعلى. / After the last verse the highest wins.
+1. اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد. / Pick one remote or phones, and who plays: on your own, teams or individuals.
+2. بريموت واحد السؤال لفريق واحد بالدور: «اختيار» يحدد الجواب، ومرة ثانية يأكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
+3. بعد كل سؤال يظهر اسم السورة ورقم الآية. وهذه اللعبة بدون أي صوت. / After each question the surah's name and the verse number show. This game has no sound at all.
+**بالجوالات** كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد. / Everyone picks the answer from four on their phone; one phone is enough.
+**النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
+**النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
 
-## 18. سباق الحساب (Math Race): phones only
+## 18. سباق الحساب (Math Race)
 **الهدف** احسب المسألة قبل الباقين. / Work out the sum before the others.
 **كيف تلعب**
-1. من 2 إلى 8 جوالات، ثم المستوى (سهل، متوسط، صعب). / 2 to 8 phones, then the level.
-2. تظهر المسألة على التلفزيون وعلى الجوالات، والمسائل تُولَّد بالكود فجوابها دائمًا صحيح. / The sum shows on the TV and phones; made by code, so always right.
-3. اكتب الجواب بلوحة الأرقام في جوالك (15 أو 25 أو 40 ثانية). / Type the answer on the number pad (15, 25 or 40 seconds).
-**النقاط** أول جواب صحيح 3، الثاني 2، كل صحيح بعدهما 1. الخطأ لا يخصم شيئًا. / First right answer 3, second 2, every other right one 1; a wrong answer costs nothing.
-**النهاية** بعد 10 أو 15 أو 20 مسألة يفوز الأعلى. / After 10, 15 or 20 questions the highest wins.
+1. اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد. / Pick one remote or phones, and who plays: on your own, teams or individuals.
+2. بريموت واحد السؤال لفريق واحد بالدور: «اختيار» يحدد الجواب، ومرة ثانية يأكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
+3. اختاروا المستوى (سهل، متوسط، صعب) والوقت، أو العبوا بدون وقت. / Pick the level (easy, medium, hard) and the time, or play with no time.
+**بالجوالات** كل واحد يكتب الجواب بلوحة الأرقام في جواله، ويكفي جوال واحد. / Everyone types the answer on the number pad of their phone; one phone is enough.
+**النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
+**النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
 
-## 19. ألغاز المنطق (Logic Puzzles): phones only
+## 19. ألغاز المنطق (Logic Puzzles)
 **الهدف** فكّروا وحلّوا اللغز قبل الباقين. / Think and solve the puzzle before the others.
 **كيف تلعب**
-1. من 2 إلى 8 جوالات. يظهر اللغز بالعربية والإنجليزية معًا. / 2 to 8 phones; the puzzle shows in Arabic and English together.
-2. اختر الجواب الصحيح من أربعة في جوالك (10 أو 15 أو 20 ثانية). / Pick the right answer of four (10, 15 or 20 seconds).
-3. الألغاز: من الأطول أو الأقصر، العدد التالي، العدد الذي ليس من مضاعفات، وأعمار. / Puzzles: who is tallest or shortest, the next number, the odd one out of multiples, ages.
-**النقاط** أول جواب صحيح 3، الثاني 2، كل صحيح بعدهما 1. / First right answer 3, second 2, every other right one 1.
-**النهاية** بعد 10 أو 15 أو 20 لغزًا يفوز الأعلى. / After 10, 15 or 20 puzzles the highest wins.
+1. اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد. / Pick one remote or phones, and who plays: on your own, teams or individuals.
+2. بريموت واحد السؤال لفريق واحد بالدور: «اختيار» يحدد الجواب، ومرة ثانية يأكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
+3. الألغاز: من الأطول أو الأقصر، العدد التالي، العدد المختلف، والأعمار. / Puzzles: who is tallest or shortest, the next number, the odd number out, and ages.
+**بالجوالات** كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد. / Everyone picks the answer from four on their phone; one phone is enough.
+**النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
+**النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.

@@ -209,6 +209,8 @@ final class GamePhoneRoom implements PhoneRoom {
     synchronized int color(int seat) { return seats.get(seat).who.color; }
     synchronized List<String> names() { List<String> r = new ArrayList<>(); for (Seat s : seats) r.add(s.who.name); return r; }
     synchronized boolean connected(int seat) { Seat s = seats.get(seat); return !s.left && clock.getAsLong() - s.lastSeen < CONNECTED_MS; }
+    /** the player closed the page (one that is only asleep has not left) */
+    synchronized boolean left(int seat) { return seats.get(seat).left; }
     synchronized int version() { return version; }
     synchronized Phase phase() { return phase; }
 

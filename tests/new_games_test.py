@@ -12,7 +12,7 @@ def check(what, ok, extra=""):
     print(("PASS " if ok else "FAIL ") + what + ("" if ok else "  -> " + str(extra)))
     if not ok: failed += 1
 if not shutil.which("javac"): print("SKIP: no javac"); sys.exit(1)
-ENGINES = [G / "forehead/ForeheadGame.java", G / "author/AuthorGame.java", G / "closest/ClosestGame.java", G / "liar/LiarGame.java", G / "emoji/EmojiGame.java", G / "link/LinkGame.java", G / "night/NightGame.java", G / "guess/GuessGame.java", G / "draw/DrawGame.java", G / "quran/QuranItems.java", G / "maths/MathGame.java", G / "logic/LogicItems.java", APP / "GameBundle.java", APP / "MiniJson.java"]
+ENGINES = [G / "AskRound.java", G / "forehead/ForeheadGame.java", G / "author/AuthorGame.java", G / "closest/ClosestGame.java", G / "liar/LiarGame.java", G / "emoji/EmojiGame.java", G / "link/LinkGame.java", G / "night/NightGame.java", G / "guess/GuessGame.java", G / "draw/DrawGame.java", G / "quran/QuranItems.java", G / "maths/MathGame.java", G / "logic/LogicItems.java", APP / "GameBundle.java", APP / "MiniJson.java"]
 with tempfile.TemporaryDirectory() as t:
     c = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", t, *map(str, ENGINES), str(ROOT / "tests/NewGamesTest.java")], capture_output=True, text=True)
     check("the new games' rules compile on a plain JVM (no Android)", c.returncode == 0, c.stderr[-500:])
@@ -21,7 +21,10 @@ with tempfile.TemporaryDirectory() as t:
         for l in r.stdout.splitlines():
             if l.startswith(("PASS", "FAIL")): print(l); failed += l.startswith("FAIL")
         check("the JVM test ran to the end", r.returncode == 0 or "FAIL" in r.stdout, r.stderr[-400:])
-def src(n): return (APP / n).read_text(encoding="utf-8")
+def src(n):
+    """a screen's source; a question game's with the screens it is built on (AskActivity, PickActivity)"""
+    t = (APP / n).read_text(encoding="utf-8"); m = re.search(r"class \w+ extends (AskActivity|PickActivity)\b", t)
+    return t + (src(m.group(1) + ".java") if m else "")
 reg, gl, room, page = src("GameRegistry.java"), src("QuizGamesActivity.java"), src("GamePhoneRoom.java"), (ROOT / "assets/quiz/game.html").read_text(encoding="utf-8")
 manifest = (ROOT / "android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 GAMES = {"forehead": "ForeheadActivity", "author": "AuthorActivity", "closest": "ClosestActivity", "liar": "LiarActivity", "emoji": "EmojiActivity", "link": "LinkActivity", "night": "NightActivity", "draw": "DrawActivity", "quran-verse": "QuranVerseActivity", "maths": "MathActivity", "logic": "LogicActivity"}
@@ -29,9 +32,9 @@ for gid, act in GAMES.items():
     a = src(act + ".java")
     check(f"{gid}: in the registry (needs phones), in the filter's list, in the manifest (not exported, landscape), and a GameActivity",
           re.search(r'new Game\("%s", "[^"]+", "[^"]+", "%s", true, true\)' % (gid, act), reg) is not None and f'"{gid}"' in reg.split("PHONE_GAMES = {")[1].split("}")[0]
-          and re.search(r'android:name="\.%s"\s+android:exported="false"\s+android:screenOrientation="landscape"' % act, manifest) is not None and f"class {act} extends GameActivity" in a)
+          and re.search(r'android:name="\.%s"\s+android:exported="false"\s+android:screenOrientation="landscape"' % act, manifest) is not None and re.search(rf"class {act} extends (GameActivity|AskActivity|PickActivity)\b", a) is not None and "extends GameActivity" in a)
     check(f"{gid}: opens the phone room itself (the phones are the game), takes no socket of its own, writes no colour of its own",
-          "openPhones()" in a and not re.search(r"ServerSocket|QuizServer|QuizRoom|java\.net\.", a) and not re.search(r"0x[0-9A-Fa-f]{8}|Color\.parseColor", a))
+          "openPhones()" in a and not re.search(r"ServerSocket|QuizServer|QuizRoom(?!\.Q\b)|java\.net\.", a) and not re.search(r"0x[0-9A-Fa-f]{8}|Color\.parseColor", a))
 fh = src("ForeheadActivity.java")
 check("forehead: the word is only ever on the phone (a tilt card), never drawn on the TV; the turns go round the phones of a team; the words are the charades bank and nothing repeats on this TV",
       "GamePhoneRoom.TILT" in fh and "game.word" in fh and fh.count("game.word") == 2 and "CharadesActivity.PUBLISHED" in fh and "GamePrefs.remember(this, id(), r)" in fh and "private int playerSeat()" in fh)
@@ -43,8 +46,8 @@ check("author: the prompts come from the bundled bank (GameBundles), nothing rep
 check("the bundled banks are bundles, not plain text: assets/games/author.gb has no readable Arabic and no JSON",
       all(("سمك".encode() not in (ROOT / "assets/games" / f).read_bytes()) and (ROOT / "assets/games" / f).read_bytes()[:3] == b"GB1" for f in ("author.gb",)))
 cl = src("ClosestActivity.java")
-check("closest: the items come from the bundled bank, nothing repeats on this TV; the guesses are typed on the phones in a number card (a number pad) and read by the rules' own number parser",
-      'GameBundles.load(this, "closest")' in cl and "GamePrefs.remember(this, id(), r)" in cl and "GamePhoneRoom.TEXT" in cl and "unit.isEmpty() ? S.t(\"رقم\") : unit}, null, 1)" in cl and "game.submit(p, t[0])" in cl and "inputmode', 'numeric'" in page)
+check("closest: the items come from the bundled bank, nothing repeats on this TV; the guesses are typed on the phones in a number card (a number pad) and read by the rules' own number parser; with one remote the nearest of four numbers is picked",
+      'GameBundles.load(this, "closest")' in cl and "GamePrefs.remember(this, id(), r)" in cl and "GamePhoneRoom.TEXT" in cl and "unit.isEmpty() ? S.t(\"رقم\") : unit}, null, 1)" in cl and "game.give(p, -1, t[0], now)" in cl and "ClosestGame.options(it.value, rnd)" in cl and "ClosestGame.nearest(o, it.value)" in cl and "inputmode', 'numeric'" in page)
 check("the bundled closest bank is a bundle (no readable Arabic, no JSON)", (ROOT / "assets/games/closest.gb").read_bytes()[:3] == b"GB1" and "مساحة".encode() not in (ROOT / "assets/games/closest.gb").read_bytes())
 li = src("LiarActivity.java")
 check("liar: the roles go only to the tellers' own phones (a secret card), the others hear the three names; the vote is a pick card; nothing on the TV names the liar before the reveal; nothing repeats on this TV",
@@ -76,19 +79,19 @@ check("draw: only /api/draw may carry more than a kilobyte (8 KB), the room take
       and "default String draw(" in src("PhoneRoom.java") and srv.count("DRAW_MAX") == 2)
 check("draw: the phone page sends strokes in small posts to /api/draw and builds nothing from them", "'/api/draw'" in page and "c.kind === 'draw'" in page and "setPointerCapture" in page)
 qv = src("QuranVerseActivity.java"); qr = src("QuranReciterActivity.java")
-check("quran-verse: the text comes only from the verified mushaf file (shared/verses.json), shown as stored; nothing repeats on this TV; no sound for a wrong pick",
-      'getAssets().open("shared/verses.json")' in qv and "QuranItems.verses(" in qv and "GamePrefs.remember(this, id(), r)" in qv and "QuizSound.LOW" not in qv and ".replace(" not in qv.split("QuranItems.verses(")[1])
+check("quran-verse: the text comes only from the verified mushaf file (shared/verses.json), shown as stored (no digits changed, nothing replaced); nothing repeats on this TV; no sound at all in this game",
+      'getAssets().open("shared/verses.json")' in qv and "QuranItems.verses(" in qv and "GamePrefs.remember(this, id(), r)" in qv and "protected boolean quiet() { return true; }" in qv and "else sound = false;" in qv and "protected String words(String s) { return s; }" in qv and ".replace(" not in (APP / "QuranVerseActivity.java").read_text(encoding="utf-8"))
 check("reciter: built but HIDDEN: an activity in the manifest, no registry entry and no filter entry until the terms of mp3quran are read (docs/GAMES-QURAN.md); it streams a short clip at play time and stores nothing",
       "QuranReciterActivity" in manifest and "QuranReciterActivity" not in reg and '"reciter"' not in reg and "setDataSource(url)" in qr and "CLIP_SECONDS * 1000L" in qr and "FileOutputStream" not in qr and "DownloadManager" not in qr)
 ma = src("MathActivity.java")
-check("maths: made by code, no bank; the numbers are typed on a number pad (a text card, self = 1); the TV shows both languages together; the phones show the same question",
-      "MathGame.generate(" in ma and ", null, 1)" in ma and "q.ar + " in ma and "q.en" in ma and "GameBundles" not in ma)
+check("maths: made by code, no bank; the numbers are typed on a number pad (a text card, self = 1) with the task in both languages, the sum on the TV is the same in both; with one remote there are four answers",
+      "MathGame.generate(" in ma and ", null, 1)" in ma and 'q.ar + "  " + q.en' in ma and "MathGame.options(q.answer, rnd)" in ma and "GameBundles" not in ma)
 lo = src("LogicActivity.java")
-check("logic: made by code plus a bundled hand-written bank, nothing from the bank repeats on this TV; both languages are on the TV at once (two lines) and on the phones (two paragraphs); the options are a pick card",
-      "LogicItems.generate(" in lo and 'GameBundles.load(this, "logic")' in lo and "GamePrefs.remember(this, id(), r)" in lo and "LogicItems.SEP" in lo and "GamePhoneRoom.PICK" in lo)
+check("logic: made by code plus a bundled hand-written bank, nothing from the bank repeats on this TV; the TV and the phones show the puzzle in the TV's language (each puzzle has both); the options are a pick card",
+      "LogicItems.generate(" in lo and 'GameBundles.load(this, "logic")' in lo and "GamePrefs.remember(this, id(), r)" in lo and "LogicItems.side(s, en)" in lo and "GamePhoneRoom.PICK" in lo)
 check("the bundled logic puzzles are a bundle", (ROOT / "assets/games/logic.gb").read_bytes()[:3] == b"GB1" and "حفرة".encode() not in (ROOT / "assets/games/logic.gb").read_bytes())
 # review F145 / F146 (final gate of 4.4)
 cl, dom = src("ClosestActivity.java"), src("DominoActivity.java")
-check("closest: a paper game that ends goes to its paper score, never to sync() on a null game (F145)", "default: if (paper && pg != null) paperSync(); else sync(); podium(score, names, sel);" in cl)
+check("the question games: a round with one remote that ends goes to its own result, never to the phones' game (F145)", "if (turns != null) { turns.g.finish(); result(); } else if (game != null)" in cl and "case RESULT: turns.end(sel); return;" in cl)
 check("domino: with phones there are no hidden computer players (F146)", 'int bots = phoneNames != null ? 0 : chips.picked("bots");' in dom)
 sys.exit(1 if failed else 0)

@@ -14,7 +14,7 @@ import sa.urtv.screensaver.games.emoji.EmojiGame;
  * The puzzles of «ألغاز المنطق» (no Android, tests/NewGamesTest.java), for the multiple-choice engine EmojiGame. Most are made by code, so they are always right and never
  * run out: an order puzzle (who is tallest or shortest), the next number of a sequence, the odd number out, an age puzzle. The rest are written by hand and kept in the
  * bundle assets/games/logic.gb: {"v":1,"items":[{"i","q":["ar","en"],"a":["ar","en"],"w":[["ar","en"],...3]}]}. A prompt is the Arabic text, a line, then the English text; an option
- * is «ar / en» (or just a number or a name), so both languages show together.
+ * is «ar / en» (or just a number or a name), both kept in one text (`side` takes one).
  */
 public final class LogicItems {
     private LogicItems() {}
@@ -22,9 +22,11 @@ public final class LogicItems {
     private static final String[][] NAMES = {{"سارة", "Sara"}, {"أحمد", "Ahmed"}, {"ليلى", "Layla"}, {"خالد", "Khalid"}, {"نورة", "Noura"}, {"فيصل", "Faisal"}, {"هند", "Hind"}, {"ماجد", "Majed"}};
 
     private static String both(String ar, String en) { return ar.equals(en) ? ar : ar + " / " + en; }
-    /** the two languages of a prompt are told apart by this separator (the screen puts them on two lines, the phone on two paragraphs) */
+    /** the two languages of a prompt are told apart by this separator (a screen shows the one of the TV: `side`) */
     public static final char SEP = '\u2029';
     private static String ask(String ar, String en) { return ar + SEP + en; }
+    /** one language of a prompt or of an option */
+    public static String side(String s, boolean en) { String cut = s.indexOf(SEP) >= 0 ? String.valueOf(SEP) : " / "; int i = s.indexOf(cut); return i < 0 ? s : en ? s.substring(i + cut.length()) : s.substring(0, i); }
     private static List<String> opts(String right, String... wrong) { List<String> l = new ArrayList<>(); l.add(right); for (String w : wrong) l.add(w); return l; }
 
     /** the hand-written puzzles of the bundle */
@@ -86,7 +88,7 @@ public final class LogicItems {
         List<String> o = new ArrayList<>(); o.add(String.valueOf(right)); long[] off = {1, -1, 2, -2, 3, 5, 10, -3};
         for (int k = 0; k < off.length && o.size() < 4; k++) { long w = right + off[(k + r.nextInt(2)) % off.length]; if (w > 0 && !o.contains(String.valueOf(w))) o.add(String.valueOf(w)); }
         for (long w = right + 7; o.size() < 4; w++) if (!o.contains(String.valueOf(w))) o.add(String.valueOf(w));
-        return EmojiGame.make("lg-seq-" + q.hashCode(), ask(q + "     ما العدد التالي؟", "What comes next?"), o.get(0), "gen", o);
+        return EmojiGame.make("lg-seq-" + q.hashCode(), ask("ما العدد التالي؟\n" + q.replace('?', '؟'), "What comes next?\n" + q), o.get(0), "gen", o);
     }
 
     /** four numbers, three share a property and one does not */

@@ -63,7 +63,7 @@ check("the room's way out: closes the room, remembers the remote for this game, 
       "closePhones(); go.run();" in base and 'c.get("phones").picked = 0; GamePrefs.saveChips(this, id(), c.save());' in base
       and "else if (!lobbyKey(ok, dx, dy)) onKey(back, ok, dx, dy);" in base and "if (dx == 0) dx = dy;" in base)
 for n in ("Forehead", "Liar", "Closest", "Emoji", "Math", "Logic", "QuranVerse"):
-    a = src(n + "Activity.java")
+    a = src(n + "Activity.java") + (src("AskActivity.java") if n not in ("Forehead", "Liar") else "")   # the question games share their screens
     check(f"{n}: a party game with a one-remote way: «كيف تلعبون؟» first (default «جوالات»), and its room has «نلعب بالريموت»", "modeChip(chips, 1);" in a and "protected Runnable remoteWay()" in a and "protected GameChips lobbyChips() { return chips; }" in a)
 for n in ("Night", "Draw", "Link", "Author", "Guess", "QuranReciter", "EngineGame"):
     try: a = src(n + "Activity.java")
