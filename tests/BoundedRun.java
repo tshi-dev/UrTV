@@ -1,20 +1,32 @@
-package sa.urtv.home.setup;
+package sa.urtv.home;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.util.concurrent.CountDownLatch;
+import java.io.InputStream;
 
-public final class BoundedRun {
-    static int bad;
-    static void check(String n, boolean ok) { System.out.println((ok ? "PASS " : "FAIL ") + n); if (!ok) bad++; }
-    public static void main(String[] a) throws Exception {
-        check("an answer comes through", "x".equals(Bounded.call(() -> "x", 5000)));
-        check("no answer (null) comes through", Bounded.call(() -> null, 5000) == null);
-        long t = System.nanoTime(); String why = "";
-        try { Bounded.call(() -> { while (true) { try { new CountDownLatch(1).await(); } catch (InterruptedException e) { /* a call that cannot be stopped */ } } }, 200); } catch (IOException e) { why = e.getMessage(); }
-        check("a call that never ends and cannot be stopped lets the caller go", why.equals("no answer in time") && System.nanoTime() - t < 4_000_000_000L);
-        why = "";
-        try { Bounded.call(() -> { throw new IllegalStateException("x"); }, 5000); } catch (IOException e) { why = e.getMessage(); }
-        check("a call that fails is an error, never a crash", why.equals("the call failed"));
-        System.exit(bad == 0 ? 0 : 1);
+/** For tests/bounded_test.py: Bounded.java, one answer per line. */
+public class BoundedRun {
+    /** a server that never stops */
+    static final class Endless extends InputStream {
+        long given;
+        @Override public int read() { given++; return 7; }
+        @Override public int read(byte[] b, int o, int l) { given += l; return l; }
+    }
+
+    static String read(InputStream in, int max) {
+        try { return "ok " + Bounded.readAll(in, max).length; } catch (IOException e) { return "too long"; }
+    }
+
+    public static void main(String[] a) {
+        System.out.println(read(new ByteArrayInputStream(new byte[100]), 100));
+        System.out.println(read(new ByteArrayInputStream(new byte[101]), 100));
+        System.out.println(read(new ByteArrayInputStream(new byte[0]), 100));
+        Endless e = new Endless();
+        System.out.println(read(e, Bounded.JSON_MAX) + " " + (e.given <= Bounded.JSON_MAX + 16384 ? "stopped" : "ran on " + e.given));
+        System.out.println(Bounded.sampleSize(4000, 1920) + " " + Bounded.sampleSize(1920, 1920) + " " + Bounded.sampleSize(8000, 1920) + " " + Bounded.sampleSize(500, 1920)
+            + " " + Bounded.sampleSize(3840, 1920) + " " + Bounded.sampleSize(4000, 0));
+        System.out.println(Bounded.fitting(new long[] {10, 10, 10}, 25) + " " + Bounded.fitting(new long[] {10, 10, 10}, 30) + " " + Bounded.fitting(new long[] {50, 1}, 40)
+            + " " + Bounded.fitting(new long[0], 40));
+        System.out.println(Bounded.JSON_MAX + " " + Bounded.IMAGE_MAX + " " + Bounded.CACHE_MAX);
     }
 }

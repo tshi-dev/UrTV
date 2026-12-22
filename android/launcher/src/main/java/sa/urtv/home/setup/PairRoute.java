@@ -85,7 +85,7 @@ final class PairRoute {
             Bundle in = new Bundle();
             in.putString(ExtrasWords.PAIR_ID, id);
             in.putString(ExtrasWords.COMMAND, command);
-            Bundle r = Bounded.call(() -> call(c, ExtrasWords.PAIR_RUN, null, in), RUN_MS);   // HomeSwitch holds the lock of Home meanwhile: an add-on that hangs must not keep a rescue out
+            Bundle r = TimeLimit.call(() -> call(c, ExtrasWords.PAIR_RUN, null, in), RUN_MS);   // HomeSwitch holds the lock of Home meanwhile: an add-on that hangs must not keep a rescue out
             String text = r == null ? null : r.getString(ExtrasWords.RESULT);
             if (text == null) throw new IOException("the paired connection failed");
             return AdbClient.withCode(text);
