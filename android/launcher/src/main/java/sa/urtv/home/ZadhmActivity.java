@@ -47,7 +47,6 @@ public class ZadhmActivity extends Activity {
         final View about = page.word(R.drawable.ad_zadhm_about, 0xFF53665B, 112.7f, 644.7f, 530.4f, 148.9f), facts = page.word(R.drawable.ad_zadhm_facts, 0, 112, 871.6f, 349.4f, 81.6f);
         final AdKit.Box code = page.card(new AdKit.Card(s, 0xFFF7FAF8, 28, 2, line, 0, 0), 1290, 200, 500, 700);
         square = code.card(new AdKit.Card(s, 0xFFFFFFFF, 18, 2, line, 0, 0), 52, 52, 396, 396);
-        code(URL);
         code.word(R.drawable.ad_zadhm_scan, ink, 83.2f, 481.9f, 332.6f, 44);
         code.card(new AdKit.Card(s, green, 10, 0, 0, 0, 0), 52, 574, 396, 82).word(R.drawable.ad_zadhm_site, 0xFFFFFFFF, 101.8f, 21.5f, 192.4f, 25);
         page.card(new AdKit.Card(s, 0, 8, 2, green, 0, 0), 1675, 76, 72.6f, 36).word(R.drawable.ad_zadhm_tag, green, 15, 7.5f, 42.3f, 18.5f);
@@ -69,6 +68,7 @@ public class ZadhmActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         front = true;
+        code(URL);
         final Context app = getApplicationContext(); final int mine = ++asked;
         Thread t = new Thread(() -> {
             final boolean may = Ads.zadhm(app);

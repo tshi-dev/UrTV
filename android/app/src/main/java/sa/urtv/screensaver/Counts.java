@@ -19,7 +19,7 @@ final class Counts {
 
     static final String HOST = "https://c.zadhm.com";
     private static final String ON = "on", BAG = "bag", DAY = "day", TRY = "try", ZADHM_SHOWN = "zshown", ZADHM_OPEN = "zopen", ZADHM_NEW = "zfrom";
-    private static final Object LOCK = new Object();
+    private static final Object LOCK = new Object(), HOME = new Object();
     private static final AtomicBoolean BUSY = new AtomicBoolean();
     private static int turn;   // each touch of the switch: what was on its way before it neither goes out nor takes anything from the new sums
     private static boolean still(int mine) { synchronized (LOCK) { return mine == turn; } }
@@ -81,12 +81,14 @@ final class Counts {
         }
     }
     /** Zadhm's banner and page are in the home app, which keeps two sums that only grow: what is new in them comes into the bag */
-    private static void zadhm(Context app, SharedPreferences sp) {
+    private static void zadhm(Context app, SharedPreferences sp) { synchronized (HOME) { zadhmNow(app, sp); } }   // one reading at a time: an older answer never lands after a newer one
+    private static void zadhmNow(Context app, SharedPreferences sp) {
+        final int mine; synchronized (LOCK) { mine = turn; }
         try (Cursor q = app.getContentResolver().query(Uri.parse("content://sa.urtv.home.nowplaying/ads"), null, null, null, null)) {
             if (q == null || q.getColumnIndex("zadhm_shown") < 0 || q.getColumnIndex("zadhm_open") < 0 || !q.moveToFirst()) return;
             int shown = q.getInt(q.getColumnIndexOrThrow("zadhm_shown")), open = q.getInt(q.getColumnIndexOrThrow("zadhm_open"));
             synchronized (LOCK) {
-                if (!on(app)) return;
+                if (mine != turn || !on(app)) return;
                 if (!sp.getBoolean(ZADHM_NEW, false)) {
                     add(app, "ad.zadhm.shown", CountRule.grown(shown, sp.getInt(ZADHM_SHOWN, 0)));
                     add(app, "ad.zadhm.open", CountRule.grown(open, sp.getInt(ZADHM_OPEN, 0)));
