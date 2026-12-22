@@ -38,8 +38,7 @@ def run():
     time.sleep(2)
     how = "am kill"
     if pid(HOME):
-        out(f"run-as {HOME} kill -9 {pid(HOME)}")
-        how = "kill -9"
+        how = kill9(HOME)
         time.sleep(2)
     back("8 back after the kill", full)
     judge(f"8 after the kill ({how}): remote, 12 keys", walk(12))

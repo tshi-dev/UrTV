@@ -3,9 +3,6 @@ import re
 import time
 from tvlib import *
 
-STOCK = ("com.google.android.tvlauncher", "com.google.android.apps.tv.launcherx", "com.google.android.leanbacklauncher", "com.android.tv.launcher")
-
-
 def home_ok(name, how=""):
     took = wait_front(HOME, 30)
     time.sleep(6)
@@ -16,25 +13,21 @@ def home_ok(name, how=""):
 
 
 def run():
-    quietly = [p for p in STOCK if f"package:{p}" in out(f"pm list packages {p}").split("\n")]
-    for p in quietly:
-        out(f"pm disable-user --user 0 {p}")
+    quietly = STATE.get("off", [])
     key("HOME")
-    home_ok("7 stock home off", f"{quietly or 'no stock home found'} disabled;")
+    home_ok("7 stock home off", f"{quietly} disabled;")
     judge("7 stock home off: remote, 12 keys", walk(12))
     # killed as the system does it: the debug build lets the shell act as the app
-    p = pid(HOME)
-    out(f"run-as {HOME} kill -9 {p}")
+    how = kill9(HOME)
     time.sleep(3)
-    q = pid(HOME)
     key("HOME")
-    home_ok("7 killed in front", f"pid {p} killed (now {q or 'none'});" if p != q else f"pid {p} could not be killed;")
+    home_ok("7 killed in front", how + ";")
     out("am start -W -a android.settings.SETTINGS")
     time.sleep(3)
-    out(f"run-as {HOME} kill -9 {pid(HOME)}")
+    how = kill9(HOME)
     time.sleep(2)
     key("HOME")
-    home_ok("7 killed behind an app")
+    home_ok("7 killed behind an app", how + ";")
     out(f"am force-stop {HOME}")
     time.sleep(2)
     key("HOME")
@@ -61,4 +54,8 @@ def run():
         out(f"pm enable {p}")
     time.sleep(3)
     key("HOME")
-    home_ok("7 stock home on again", f"HOME resolves to {resolves()};")
+    time.sleep(6)
+    result("7 stock home on again", "INFO", f"the Home key opens {front()} (Android gives a TV's stock home a higher priority, so the setup turns it off)")
+    res, o = make_default()
+    key("HOME")
+    home_ok("7 ours again", f"HOME resolves to {res};")

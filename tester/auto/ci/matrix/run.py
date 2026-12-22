@@ -38,9 +38,10 @@ def main():
     out(f"settings put system font_scale {os.environ.get('CELL_FONT', '1.0')}")
     t = threading.Thread(target=keep_log, daemon=True)
     t.start()
+    say("webview: " + " ".join(out("dumpsys webviewupdate | grep -i current").split()))
     mem = out("grep MemTotal /proc/meminfo").split()
     result("0 machine", "INFO", f"{os.environ.get('CELL', '')}: Android {out('getprop ro.build.version.release').strip()} (API {out('getprop ro.build.version.sdk').strip()}), "
-           f"{int(mem[1]) // 1024 if len(mem) > 1 else '?'} MB really, {out('nproc').strip()} cores, {out('wm size').strip()}, {out('wm density').strip()}, font {out('settings get system font_scale').strip()}, {LANG}, online {online()}")
+           f"{int(mem[1]) // 1024 if len(mem) > 1 else '?'} MB really, {out('nproc').strip()} cores, {out('wm size').strip()}, {out('wm density').strip()}, font {out('settings get system font_scale').strip()}, {LANG}, online {wait_online(90)}")
     only = [x for x in os.environ.get("CELL_ONLY", "").split(",") if x]
     began = time.monotonic()
     for n, mod in STEPS:

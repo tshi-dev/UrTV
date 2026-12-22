@@ -1,9 +1,11 @@
 """6 a mouse only (a cheap TV's air mouse): the control centre, the settings, one look changed, and back to the home. No key is pressed."""
 import re
 import time
+from html import unescape
 from tvlib import *
 
-T = {"ar": ("مركز التحكم", "الإعدادات", "المظهر"), "en": ("Control Center", "Settings", "Appearance")}[LANG]
+T = tuple(words(w) for w in ("مركز التحكم", "الإعدادات", "الشكل"))
+SECTIONS = ("صوري والخلفيات", "شاشة التوقف", "التطبيقات والأزرار", "المباريات والأسواق", "العائلة والجوال", "اللغة والموقع")
 
 
 def click(nodes, *words):
@@ -11,7 +13,7 @@ def click(nodes, *words):
     for exact in (True, False):
         for w in words:
             for t, d, x, y, _, _ in nodes:
-                if (t.strip() == w or d.strip() == w) if exact else (t.startswith(w) or d.startswith(w)):
+                if (unescape(t).strip() == w or unescape(d).strip() == w) if exact else (t.startswith(w) or d.startswith(w)):
                     out(f"input mouse tap {x} {y}")
                     return f"{w} at {x},{y}"
     return ""
@@ -35,14 +37,13 @@ def run():
         way.append(hit)
         time.sleep(6)
         shot(f"6-after-{step}")
-    n = dump("6-appearance")
     before = saver_get()
-    hit = click(n, "الشكل", "فاتح", "الإضاءة", "لون التمييز") if LANG == "ar" else click(n, "Look", "Light", "Lighting", "Accent colour")
+    hit = click(dump("6-look"), words("التخطيط"))
     time.sleep(4)
-    n2 = dump("6-look")
-    shot("6-look")
-    hit2 = click(n2, "جرافيت", "غرافيت", "كحلي", "فاتح", "نظيف") if LANG == "ar" else click(n2, "Graphite", "Navy", "Light", "Clean")
-    time.sleep(5)
+    n = dump("6-layouts")
+    shot("6-layouts")
+    hit2 = click(n, words("كنبة"), words("مباريات"))
+    time.sleep(6)
     shot("6-look-changed")
     dump("6-look-changed")
     after = saver_get()
@@ -51,10 +52,28 @@ def run():
     for tries in range(1, 6):   # back with the mouse: a button on the screen, else the mouse's right button, which Android turns into Back
         if front().startswith(HOME + "/"):
             break
-        if not click(dump(f"6-back{tries}"), "رجوع" if LANG == "ar" else "Back"):
+        if not click(dump(f"6-back{tries}"), words("رجوع")):
             out("input mouse keyevent KEYCODE_BACK")   # what InputReader sends for BUTTON_SECONDARY: KEYCODE_BACK from the mouse
         time.sleep(3)
     f = front()
     shot("6-back-home")
     result("6 mouse: back on the home", "PASS" if f.startswith(HOME + "/") else "FAIL", f"{f} in front")
-    saver("--es look glass --es accent default --es appearance dark")
+    saver("--es homelayout classic --es couch off --es look glass --es accent default --es appearance dark")
+    # every section opened with the mouse; in English, a word left in Arabic is a missing translation
+    out(f"am start -W --activity-clear-task -n {SAVER}/.SettingsActivity")
+    time.sleep(5)
+    arabic, unopened = [], []
+    for i, s in enumerate(SECTIONS):
+        w = words(s)
+        if not click(dump(f"6-section{i}-list"), w):
+            unopened.append(w)
+            continue
+        time.sleep(3)
+        shot(f"6-section{i}")
+        if LANG == "en":
+            arabic += [t for t, *_ in dump(f"6-section{i}") if re.search("[\u0621-\u064a]{2}", t)]
+    result("6 mouse: the settings' sections", "FAIL" if unopened else "PASS", f"not found: {unopened}" if unopened else f"{len(SECTIONS)} opened")
+    if LANG == "en":
+        left = sorted(set(arabic))
+        result("6 English settings", "FAIL" if left else "PASS", f"{len(left)} lines still in Arabic: " + " / ".join(x[:50] for x in left[:6]) if left else "no Arabic left")
+    key("HOME")

@@ -7,7 +7,7 @@ def run():
     out("am start -W -a android.settings.SETTINGS")
     time.sleep(6)
     comp = front()
-    w = walk(20)
+    w = walk(20, own=False)
     STATE["baseline_max"], STATE["baseline_med"] = w["max"], w["med"]
     result("1 system app", "INFO", f"{comp}: {w['n']} keys, moved {w['moves']}, slowest {w['max']:.1f} s, middle {w['med']:.1f} s")
     key("HOME")
