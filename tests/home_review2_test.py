@@ -49,14 +49,13 @@ sv = body(mk, "private void saverSet(")
 check("F5: saverSet runs on a single-thread executor and a refusal does not roll back over a later press",
       "Executors.newSingleThreadExecutor(" in mk and "saverQueue.execute(" in sv and "new Thread(" not in sv and "!value.equals(this.saved.get(key))" in sv)
 
-# F6: the baseline's reason for CrashLoopStore.write says what the code does
+# F6: CrashLoopStore writes on its own executor (BG); the gate knows an executor in a constant now, so the baseline has no line for it any more
 cl = src(HOME / "CrashLoopStore.java")
 bl = (ROOT / "tests/regressions/ui_thread_baseline.txt").read_text(encoding="utf-8").splitlines()
 wl = [l for l in bl if "| CrashLoopStore.write |" in l]
-check("F6: opened/drew/clear change the state in memory and write only through the background writer (4.3.5 step()); the baseline lines say so",
+check("F6: opened/drew/clear change the state in memory and write only through the background writer (4.3.5 step()); the UI-thread gate lists no write of it",
       "BG.execute(" in cl and "write(" not in body(cl, "static void opened(Context c) {") and "write(" not in body(cl, "static void drew(Context c) {")
-      and "CrashLoopStore.hook(this)" in src(HOME / "HomeApp.java") and len(wl) == 2
-      and all("crashloop-store" in l and "must be on disk before the screen builds" not in l for l in wl))
+      and "CrashLoopStore.hook(this)" in src(HOME / "HomeApp.java") and not wl)
 
 # overlay F2: a notice the add-on gave up on (2 s) is not drawn later
 xn = src(ROOT / "android/extras/src/main/java/sa/urtv/home/ExtrasNotice.java")

@@ -15,8 +15,10 @@ import java.nio.charset.StandardCharsets;
  */
 final class FileStore implements SetupEngine.Store {
     private final File dir;
+    private final Context context;
 
     FileStore(Context c) {
+        context = c.getApplicationContext() == null ? c : c.getApplicationContext();
         dir = new File(c.getFilesDir(), "setup");
         dir.mkdirs();
     }
@@ -31,18 +33,27 @@ final class FileStore implements SetupEngine.Store {
             while ((n = in.read(b)) > 0) out.write(b, 0, n);
             return out.toString("UTF-8");
         } catch (IOException e) {
-            return null;
+            return name.equals(HomeTrust.FILE) || name.equals(HomeTrust.DEBT) ? "?" : null;   // it is there and cannot be read: SAFE, or a debt; never «nothing was written yet»
         }
     }
 
-    @Override public synchronized void put(String name, String text) throws IOException {
-        File f = file(name), tmp = new File(f.getPath() + ".tmp");
+    @Override public void put(String name, String text) throws IOException {
+        synchronized (FileStore.class) { write(name, text); }   // every thread of this process, whichever FileStore it has: one temporary name
+    }
+
+    private void write(String name, String text) throws IOException {
+        File f = file(name), tmp = new File(f.getPath() + "." + android.os.Process.myPid() + ".tmp");
         try (FileOutputStream out = new FileOutputStream(tmp)) {
             out.write(text.getBytes(StandardCharsets.UTF_8));
             out.getFD().sync();
         }
         if (!tmp.renameTo(f)) throw new IOException("could not save " + name);
     }
+
+    @Override public java.io.Closeable lock(String name, long ms) { return HomeLock.take(file(name + ".lock"), ms); }
+
+    /** asks Android for the number of this start: not on the UI thread */
+    @Override public HomeTrust trust() { return HomeTrust.read(get(HomeTrust.DEBT), get(HomeTrust.FILE), HomeTrust.of(HomeTrust.State.SAFE)).at(HomeState.boot(context), android.os.SystemClock.elapsedRealtime()); }
 
     private File file(String name) {
         if (!name.matches("[a-z0-9.-]+")) throw new IllegalArgumentException(name);

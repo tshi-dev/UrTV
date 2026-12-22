@@ -26,11 +26,17 @@ case "$c" in
   "getprop ro.build.version.sdk") echo 26 ;;
   "getprop ro.product.device") echo tcl_eu ;;
   "getprop ro.build.id") echo OTT1.180130.001 ;;
+  "getprop service.bootanim.exit") echo 0 ;;
   getprop*) echo X ;;
   "cmd package resolve-activity"*) cat "{state}" ;;
   "cmd package query-activities"*) printf 'Activity #0:\\n    com.tcl.home/.Home\\nActivity #1:\\n    sa.urtv.home/.MainActivity\\n' ;;
   "pidof sa.urtv.home") echo 1234 ;;
   "cat /data/local/tmp/urtv-ge.txt"*) printf 'add device 1: /dev/input/event0\\n  name:     "RC"\\n[ 1.0] /dev/input/event0: EV_KEY KEY_DOWN DOWN\\n' ;;
+  "dumpsys input") printf '  RecentQueue: length=2\\n    KeyEvent(deviceId=3, source=0x00000301, action=DOWN, keyCode=20, policyFlags=0x6b000000), age=1ms\\n    KeyEvent(deviceId=3, action=UP, keyCode=20, policyFlags=0x6b000000), age=1ms\\n' ;;
+  "dumpsys window") printf '  mCurrentFocus=Window{{1 u0 com.tcl.home/.Home}}\\n' ;;
+  "pm list packages -d") printf 'package:com.google.android.tvlauncher\\npackage:com.other.game\\n' ;;
+  "settings get secure enabled_accessibility_services") echo sa.urtv.extras/.X ;;
+  "content query --uri content://sa.urtv.home.setupstate/home-trust") echo "Row: 0 state=${{TRUST:-PASSED}}" ;;
   "ps -A") echo "u0_a1 1 1 com.tcl.keyservice" ;;
 esac
 """)
@@ -53,6 +59,9 @@ folders = [f for f in (d / "run").glob("diag-remote-*") if f.is_dir()]
 check("one folder, with each phase and the digest", len(folders) == 1 and all((folders[0] / p / "input.txt").exists() for p in ("U", "S", "T")) and (folders[0] / "digest.txt").exists(), folders)
 dig = (folders[0] / "digest.txt").read_text() if folders else ""
 check("the digest counts the remote's presses the kernel saw", "remote key presses the kernel saw" in dig and "KEY_DOWN×1" in dig, dig)
+check("R-595: the trial's state, the TV's homes that are off, the boot animation, the key listeners, the focused window and the keys' policy flags",
+      "home trial: state=PASSED; homes that are off: com.google.android.tvlauncher \n" in dig and "boot animation ended: 0," in dig and "accessibility services on: sa.urtv.extras/.X" in dig
+      and "[U] focused window: mCurrentFocus=Window{1 u0 com.tcl.home/.Home}" in dig and "[U] the last keys' policy flags: 2 policyFlags=0x6b000000," in dig and "may not be the home on this TV yet" not in dig, dig)
 src = (ROOT / "optimize/diag-remote.sh").read_text(encoding="utf-8")
 check("the screensaver app's version and signer, and its provider asked (timed): the clean-reinstall lead",
       "dumpsys package sa.urtv.screensaver" in sent and any(c.startswith("content query --uri content://sa.urtv.screensaver.config") for c in sent)

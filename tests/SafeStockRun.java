@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 public final class SafeStockRun {
     static final String LX = "com.google.android.apps.tv.launcherx";
     public static void main(String[] a) throws Exception {
+        SetupEngineRun.testedTvs();   // T3: these TVs count as tested firmwares
         LinkedHashSet<String> off = new LinkedHashSet<>(Arrays.asList("com.google.android.tvlauncher", LX, "com.tcl.bi"));
         System.out.println("PICK " + sa.urtv.home.StockHome.disabledKnown(off) + " " + sa.urtv.home.StockHome.disabledKnown(new LinkedHashSet<>(Arrays.asList("com.tcl.bi", StockEnable.WRAITH)))
             + " " + sa.urtv.home.StockHome.disabledKnown(new LinkedHashSet<>(Arrays.asList("com.tcl.cyberui"))) + " " + sa.urtv.home.StockHome.disabledKnown(null));

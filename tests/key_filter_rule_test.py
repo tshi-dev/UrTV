@@ -27,6 +27,15 @@ fk = svc.split("private void filterKeys() {")[1].split("\n    }\n")[0]
 check("filterKeys: whatever wanted it, the rule is asked last, before the flag", "want = want && KeyButton.mayFilter();" in fk and fk.index("|| homeKeyActive());") < fk.index("KeyButton.mayFilter()") < fk.index("setServiceInfo(info)"))
 key = svc.split("protected boolean onKeyEvent(KeyEvent e) {")[1].split("return keyEvent(e);")[0]
 check("a key that comes anyway goes on untouched there", "if (!KeyButton.mayFilter()) return false;" in key)
+check("... and at this moment: awake, no mouse or gamepad, no firmware keys; in the filter's switch and for a key that comes anyway",
+      fk.index("KeyButton.mayFilter()") < fk.index("want && KeyFilterRule.now(awake, pointer, firmwareKeys)") < fk.index("setServiceInfo(") and "if (!mayFilter() || !KeyFilterRule.now(awake, pointer, firmwareKeys)) return false;" in key)
+rec = svc.split("private void watchChanges() {")[1].split("IntentFilter screen")[0]
+check("the screen's off drops the filter at once; the wake takes it back after a while", "awake = false; filterKeys();" in rec.split("ACTION_SCREEN_ON")[0] and "awake = screenOn(); filterKeys();" in rec and "WAKE_FILTER_MS" in rec
+      and svc.split("protected void onServiceConnected() {")[1].index("awake = screenOn();") < svc.split("protected void onServiceConnected() {")[1].index("filterKeys();"))
+check("a mouse or gamepad that comes or goes judges the filter again; not readable = no filter", all(f"onInputDevice{x}(int id) {{ look(); }}" in svc for x in ("Added", "Removed", "Changed"))
+      and "if (p != pointer) { pointer = p; filterKeys(); }" in svc and "catch (RuntimeException e) { return true; }" in svc.split("boolean pointerNow()")[1].split("\n")[0])
+caught = svc.split("private boolean homeKeyCaught(KeyEvent e) {")[1].split("\n    }\n")[0]
+check("a cancelled Home press opens nothing", caught.index("e.isCanceled()") < caught.index("startActivity("))
 check("each use asks the same rule with this TV's own names", "KeyFilterRule.tv(TV, Build.MANUFACTURER, Build.BRAND, Build.MODEL, Build.VERSION.SDK_INT)" in kb and "KeyFilterRule.may(use, TV, Build.MANUFACTURER, Build.BRAND, Build.MODEL, Build.VERSION.SDK_INT)" in kb
       and all(f"return may(KeyFilterRule.{u});" in kb for u in ("TAUGHT", "APP_BUTTON", "HOME_CATCH", "XIAOMI_GTV_BUTTON")))
 check("teaching, a taught button and the Home catch ask it before they start", "!(KeyButton.taughtAllowed() && keyFilter(c))" in svc and "!KeyButton.taughtAllowed() || " in svc and "homeKey(this) && KeyButton.homeCatchSafe()" in svc)

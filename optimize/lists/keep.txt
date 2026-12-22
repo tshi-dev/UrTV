@@ -141,3 +141,40 @@ com.sony.dtv.b2b.deviceadminsettings   # the same, Sony's business build
 com.softwinner.settingssetup           # Allwinner projectors' settings setup
 com.softwinner.settingsassist          # Allwinner projectors' settings helper
 com.amazon.whasettings                 # Fire TV's settings for connected speakers
+
+# 4.4: turned off, each of these broke the remote, a key of it, the inputs, standby, the Wi-Fi page or the boot on some TV
+# (device notes of Clean Your TV, github.com/Gathin23/cleanyourtv, MIT; reports from its users, not tested by us)
+com.google.android.tvrecommendations  # the phone's remote on an NVIDIA SHIELD stops without it
+com.google.android.apps.tv.dreamx      # the Google Home lights panel
+com.mitv.overseaservice                # Xiaomi: the remote is lost after standby on some sets
+com.xiaomi.tvqs.overseas.y24           # Xiaomi: the remote's Settings button
+com.xiaomi.mitv.smartpanel             # Xiaomi: the remote's Menu key panel
+com.xiaomi.mitv.tvpush.tvpushservice   # Xiaomi: holds the installer's allow list
+com.xiaomi.mitv.service                # Xiaomi: the TV's Settings freeze without it
+com.mitv.tvhome                        # Xiaomi's home (PatchWall): volume keys, a black screen on Android 14
+com.coocaa.sky.ccapi                   # Skyworth/Coocaa: the About page, ADB
+com.tianci.movieplatform               # Skyworth/Coocaa: its home; off is a black screen
+com.tianci.user                        # Skyworth/Coocaa: suspected in a boot hang
+com.tianci.ipc                         # Skyworth/Coocaa: the Wi-Fi page is blank without it
+com.tianci.de                          # Skyworth/Coocaa: the About page, ADB
+com.tianci.dataprovider                # the same
+com.tianci.appstore                    # Skyworth/Coocaa: «My apps»
+com.loostone.tuning                    # Skyworth/Coocaa: in a set that hung the boot
+com.skyworth.tv                        # Skyworth/Coocaa: HDMI
+com.sony.dtv.sensingfusionservice      # Sony: Display and sound settings crash without it
+com.sony.dtv.customersupport           # Sony: the remote's Help key
+com.tcl.cyberui                        # TCL's home: the boot never finishes without it on some sets
+com.tcl.ttvs                           # TCL: AirPlay's key, the firmware's updates
+com.mediatek.backgrounddetection       # MediaTek: deep standby
+com.mediatek.autopair                  # MediaTek: the remote's pairing
+com.android.printspooler               # one report of restarts without it
+com.heytap.tv.support                  # OnePlus: HDMI says «No signal» without it
+com.jamdeo.tv.vod                      # Hisense VIDAA's home: never boots without it
+com.hisense.tv.tiletransition          # Hisense: HDMI stops switching
+com.hisense.screen                     # Hisense projectors: focus and keystone
+com.dangbei.dbdownloadrefs             # Dangbei: the system crashes at Home
+com.chijimlee.tyylauncher              # Wanbo projectors: the remote's keys
+com.yandex.io.sdk                      # Yandex TV sets
+com.yandex.tv.services
+com.yandex.tv.services.platform
+com.youview.poa                        # UK catch-up

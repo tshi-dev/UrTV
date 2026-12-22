@@ -68,6 +68,12 @@ printf '%s\n' "$BACK_HOME" > "${URTV_RUN_DIR:-optimize/run}/diag-remote-home.txt
 tv "pm list packages -d" > "$D/disabled.txt"
 say "off now (TCL and Google): $(grep -E 'com\.(tcl|google)' "$D/disabled.txt" | sed 's/package://' | tr '\n' ' ')"
 tv "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME" > "$D/home-answerers.txt"
+# 4.4 (R-595): what decides a dead remote besides the focus: may ours be the home here (the app's own word), a home of the TV that is off, a boot
+# animation that never ended (Android drops keys then), who listens to keys
+TRUST=$(tv "content query --uri content://sa.urtv.home.setupstate/home-trust" | grep -oE 'state=[A-Z]+' | sed -n 1p)
+say "home trial: ${TRUST:-the app did not say}; homes that are off: $(grep -iE 'launcher|\.home$|setupwraith|leanback' "$D/disabled.txt" | sed 's/package://' | tr '\n' ' ')"
+case "$TRUST" in state=PASSED|state=EXISTING|"") ;; *) say "UrTV may not be the home on this TV yet: in phase U it passes Home on to the TV's own home, so phase U shows that one" ;; esac
+say "boot animation ended: $(tv "getprop service.bootanim.exit" | head -n 1), boot completed: $(tv "getprop sys.boot_completed" | head -n 1); accessibility services on: $(tv "settings get secure enabled_accessibility_services" | head -n 1 | head -c 300)"
 
 set_home() {   # $1: a component. The role from Android 10 (tv.py skips it before), the home activity always, then Home
   printf '%s\n' "cmd role add-role-holder --user 0 android.app.role.HOME ${1%%/*}" "cmd package set-home-activity --user 0 $1" "input keyevent KEYCODE_HOME" \
@@ -111,6 +117,8 @@ collect() {   # $1: phase
   say "[$p] $(sed 's/^ *//' "$D/$p/window-focus.txt" | tr '\n' ';' | head -c 380)"
   say "[$p] resumed: $(grep -m 2 -E 'mResumedActivity|mFocusedActivity' "$D/$p/activities.txt" | sed 's/^ *//' | tr '\n' ';' | head -c 300)"
   say "[$p] input: $(grep -E 'FocusedApplication|FocusedWindow|PendingEvent|[Ww]aiting because|InboundQueue|ANR|isInputDispatcherPaused|DispatchEnabled|DispatchFrozen' "$D/$p/input.txt" | sed 's/^ *//' | tr '\n' ';' | head -c 380)"
+  say "[$p] focused window: $(grep -m 1 mCurrentFocus "$D/$p/window-focus.txt" | sed 's/^ *//' | head -c 160)"
+  say "[$p] the last keys' policy flags: $(grep -oE 'KeyEvent\(.*policyFlags=0x[0-9a-f]+' "$D/$p/input.txt" | grep -oE 'policyFlags=0x[0-9a-f]+' | sort | uniq -c | sed 's/^ *//' | tr '\n' ',' | head -c 200)"
   say "[$p] input devices: $(grep -E '^ *[0-9]+: ' "$D/$p/input.txt" | sed 's/^ *//' | tr '\n' ',' | head -c 300)"
   say "[$p] accessibility: $(grep -E 'Bound services|Enabled services|KeyEventDispatcher|touchExploration|mIsFilterKeyEventsEnabled|flags=' "$D/$p/accessibility.txt" | sed 's/^ *//' | tr '\n' ';' | head -c 380)"
   say "[$p] TCL processes: $(grep -oE '(com\.tcl|com\.android\.tv|com\.google\.android\.(tvlauncher|leanbacklauncher|tv\.remote))[A-Za-z0-9_.:]*' "$D/$p/ps.txt" | sort -u | tr '\n' ' ')"

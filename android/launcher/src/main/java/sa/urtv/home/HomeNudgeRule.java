@@ -19,6 +19,15 @@ final class HomeNudgeRule {
     /** when «لاحقاً» ends if pressed now, as the {@code presses}-th time (0 = the first): 7 days, then 30, then never */
     static long laterUntil(long now, int presses) { return presses <= 0 ? now + FIRST_MS : presses == 1 ? now + SECOND_MS : NEVER; }
 
+    /**
+     * 4.4 (R-594): somebody moves a mouse on our home, and no key came from any remote since the home opened: after this long the bar offers the TV's own home. It only offers:
+     * «لاحقاً» on it is for good (a person may like the mouse).
+     */
+    static final long MOUSE_ONLY_MS = 20_000L;
+
+    /** @param mouseAt when the first mouse move came (0: none)   @param keyed a key came to our home since it opened   @param refused «لاحقاً» was pressed on this offer */
+    static boolean remoteDead(long mouseAt, boolean keyed, boolean refused, long now) { return mouseAt > 0 && !keyed && !refused && now - mouseAt >= MOUSE_ONLY_MS; }
+
     /** the first press */
     static long laterUntil(long now) { return laterUntil(now, 0); }
 }

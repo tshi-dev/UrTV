@@ -5,6 +5,8 @@
 # (optimize/lists/inputs.txt), with no override. And asks the TV itself, in one round trip, which of the packages drive its HDMI, AV or tuner
 # inputs or are a keyboard (TV_INPUT_HARDWARE asked for, a TvInputService or an input method served: Clean Your TV's input-driver guard,
 # github.com/Gathin23/cleanyourtv, MIT): those stay on, and so does one whose answer cannot be read (fail closed).
+# 4.4: on a TV whose firmware is not on optimize/lists/tested-tvs.txt nothing is turned off (what an older run turned off by mistake still comes back).
+# URTV_TV_TESTED=1 says this TV is a tested one: for the tests and for the maintainer trying a firmware, never for a person's TV.
 # Usage: optimize/disable.sh optimize/lists/tcl-safe.txt
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -64,7 +66,7 @@ fi
 # 4.4 (report row 765, R-362): an app an earlier run turned off (the ledger) that keep.txt names now (com.tcl.partnercustomizer: a TCL OTT box on Android 8 lost its
 # remote; 4.4: the accounts, sign-in, sync and Assistant apps, SetupEngine.HEAL) is turned back on and leaves the ledger; only what the ledger holds and the TV says is off now, never what the maker had off
 if [ -s "$LEDGER" ]; then
-  healed=$(grep -E '^[A-Za-z0-9_.]+$' "$LEDGER" | grep -Fx -f <(grep -vE '^[[:space:]]*(#|$)' "$KEEP" | awk '{print $1}') | grep -Fx -e com.tcl.partnercustomizer -e com.google.android.partnersetup -e com.google.android.syncadapters.calendar -e com.google.android.syncadapters.contacts -e com.google.android.sss.authbridge -e com.google.android.backuptransport -e com.tcl.usercenter -e com.tcl.assistant | grep -Fx -f <(printf '%s\n' "$was_off" | grep . || echo '#none#') || true)
+  healed=$(grep -E '^[A-Za-z0-9_.]+$' "$LEDGER" | grep -Fx -f <(grep -vE '^[[:space:]]*(#|$)' "$KEEP" | awk '{print $1}') | grep -Fx -e com.tcl.partnercustomizer -e com.google.android.partnersetup -e com.google.android.syncadapters.calendar -e com.google.android.syncadapters.contacts -e com.google.android.sss.authbridge -e com.google.android.backuptransport -e com.tcl.usercenter -e com.tcl.assistant -e com.google.android.tvrecommendations -e com.google.android.apps.tv.dreamx -e com.mitv.overseaservice -e com.xiaomi.tvqs.overseas.y24 -e com.xiaomi.mitv.smartpanel -e com.tianci.user -e com.tianci.ipc -e com.sony.dtv.sensingfusionservice -e com.sony.dtv.customersupport -e com.mediatek.backgrounddetection | grep -Fx -f <(printf '%s\n' "$was_off" | grep . || echo '#none#') || true)
   if [ -n "$healed" ]; then
     echo "Turned back on, they are on the never-turn-off list now: $(paste -sd' ' - <<< "$healed")" >&2
     printf '%s\n' "$healed" | awk '{print "pm enable --user 0 " $1}' | "$PY" -I optimize/tv.py --batch
@@ -82,6 +84,19 @@ if [ -s "$LEDGER" ]; then
     printf '%s\n' "$netback" | awk '{print "pm enable --user 0 " $1}' | "$PY" -I optimize/tv.py --batch
     grep -Fxv -f <(printf '%s\n' "$netback") "$LEDGER" > "$LEDGER.tmp" || true
     mv "$LEDGER.tmp" "$LEDGER"
+  fi
+fi
+# 4.4: only on a tested firmware (tested-tvs.txt; the same rule as HomeKeep.tested on the TV)
+if [ "${URTV_TV_TESTED:-}" != 1 ]; then
+  IFS='|' read -r tdev tsdk tbuild _ <<< "$("$PY" -I optimize/tv.py "getprop ro.product.device; echo '|'; getprop ro.build.version.sdk; echo '|'; getprop ro.build.id; echo '|'" 2> /dev/null | tr -d '\r\n')|" || true
+  tested=no
+  while IFS='@' read -r edev esdk ebuild; do
+    if [ -n "$edev" ] && [ -n "$ebuild" ] && [ "$edev" = "$tdev" ] && [ "$esdk" = "$tsdk" ] && [[ "$tbuild" == "$ebuild"* ]]; then tested=yes; fi
+  done < <(grep -vE '^[[:space:]]*(#|$)' optimize/lists/tested-tvs.txt | awk '{print $1}')
+  if [ "$tested" = no ]; then
+    echo "Nothing turned off: this TV's firmware is not on optimize/lists/tested-tvs.txt, and some of these apps drive the remote or the inputs on other TVs (ما أوقفنا أي تطبيق في هذا التلفزيون: ما جرّبنا نظامه بعد)." >&2
+    printf '%s\n' "$pkgs" > "$RUN/inputs-left.txt"   # community.sh: none of them was applied
+    exit 0
   fi
 fi
 # 4.3.3: whatever a list says, an app that answers Home on this TV (its stock home, the setup wizard, a maker's home) stays on: with it off some
@@ -111,7 +126,7 @@ rm -f "$RUN/inputs-left.txt"   # what the guard left on in this run (community.s
 # github.com/Gathin23/cleanyourtv, MIT; it names a Sony that lost its inputs and one that lost its Settings). Fail closed: a TV that does not answer
 # (no end marker, or not even its Home apps: the «== home» part only proves the question was answered) gets NOTHING turned off. Android 6 and older
 # have no `cmd package`, so there nothing from a list is turned off, with a note, not a stop (the rest of the setup goes on). The same command is sent by the setup on the TV (InputGuard.HANDLERS; tests/input_guard_test.py).
-HANDLERS='echo "== sdk $(getprop ro.build.version.sdk)"; echo "== settings"; cmd package query-activities --brief -a android.settings.SETTINGS 2>/dev/null; echo "== tv"; for d in content://android.media.tv/channel/1 content://android.media.tv/passthrough/1; do cmd package query-activities --brief -a android.intent.action.VIEW -d $d 2>/dev/null; done; cmd package query-activities --brief -a android.intent.action.VIEW -d content://android.media.tv/channel/1 -t vnd.android.cursor.item/channel 2>/dev/null; cmd package query-activities --brief -a android.media.tv.action.SETUP_INPUTS 2>/dev/null; echo "== home"; cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2>/dev/null; echo END_OF_LIST'
+HANDLERS='echo "== sdk $(getprop ro.build.version.sdk)"; echo "== settings"; cmd package query-activities --brief -a android.settings.SETTINGS 2>/dev/null; echo "== tv"; for d in content://android.media.tv/channel/1 content://android.media.tv/passthrough/1; do cmd package query-activities --brief -a android.intent.action.VIEW -d $d 2>/dev/null; done; cmd package query-activities --brief -a android.intent.action.VIEW -d content://android.media.tv/channel/1 -t vnd.android.cursor.item/channel 2>/dev/null; cmd package query-activities --brief -a android.media.tv.action.SETUP_INPUTS 2>/dev/null; cmd package query-activities --brief -a com.android.tv.action.VIEW_INPUTS 2>/dev/null; cmd package query-receivers --brief -a android.intent.action.GLOBAL_BUTTON 2>/dev/null; echo "== home"; cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2>/dev/null; echo END_OF_LIST'
 if [ -n "$intended" ]; then
   raw=$("$PY" -I optimize/tv.py "$HANDLERS" 2> /dev/null | tr -d '\r') || raw=""
   sdk=$(sed -n -E 's/^== sdk ([0-9]+)$/\1/p' <<< "$raw" | sed -n 1p)

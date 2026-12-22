@@ -150,6 +150,13 @@ public final class Extras {
         return b != null;   // false with no add-on (or one that is not ours): told again at the next start of the home
     }
 
+    /** 4.4: whether our home may be the TV's home changed (HomeTrust): the add-on turns its filter, watch and catch off and asks again */
+    public static boolean trustChanged(Context c) {
+        android.content.pm.ProviderInfo pi = null;
+        try { pi = c.getPackageManager().resolveContentProvider(ExtrasWords.EXTRAS_AUTHORITY, 0); } catch (RuntimeException ignored) { }
+        return pi == null || ExtrasTrust.call(c, ExtrasWords.TRUST, null, null) != null;   // no add-on: nobody to tell
+    }
+
     /**
      * 4.4 beta 2 (the tester, build 525: the FIRST Home press after an update of this app opened the stock home): while this app was being replaced, the
      * add-on judged its Home key catch with our home not installed for a moment, turned it off, and judged it again only when our home came to the front.

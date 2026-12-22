@@ -6,6 +6,7 @@ the keep.txt / launcher filters, the credit header on every committed list, and 
 """
 import importlib.util, json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
+import os; os.environ['URTV_TV_TESTED'] = '1'   # T3: the fake TV counts as a tested firmware (optimize/lists/tested-tvs.txt); elsewhere disable.sh turns nothing off
 
 ROOT = Path(__file__).resolve().parent.parent
 failed = 0

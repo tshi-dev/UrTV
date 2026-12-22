@@ -20,7 +20,8 @@ LISTS = (("SAFE", "tcl-safe.txt", "the safe list: telemetry, ads, promos and hel
          ("CORE", "core.txt", "never turned off: Android's own core, regular expressions matched against the whole name (optimize/lists/core.txt)"),
          ("INPUTS", "inputs.txt", "never turned off: the TV's inputs (HDMI, AV, sources, the tuner) and keyboards, regular expressions matched against the whole name (optimize/lists/inputs.txt)"),
          ("HOME_HELPERS", "home-replaced.txt", "the stock home's helpers, turned off after our home is confirmed and back on with the stock home (optimize/lists/home-replaced.txt)"),
-         ("HOME_KEEP", "home-keep.txt", "TVs that keep their own home, device@sdk@start of the build id (optimize/lists/home-keep.txt, HomeKeep)"))
+         ("HOME_KEEP", "home-keep.txt", "TVs that keep their own home, device@sdk@start of the build id, or key=value rules (optimize/lists/home-keep.txt, HomeKeep)"),
+         ("TESTED_TVS", "tested-tvs.txt", "the firmwares tested with TV apps turned off, device@sdk@start of the build id (optimize/lists/tested-tvs.txt, HomeKeep)"))
 
 
 def words(path):
@@ -40,7 +41,7 @@ def render():
         lines.append(f"    /** {doc} */")
         lines.append(f"    static final String[] {name} = {{")
         for w in words(ROOT / "optimize/lists" / file):
-            assert all(c.isalnum() or c in "._-\\()|*+?[]^$@" for c in w), w
+            assert all(c.isalnum() or c in "._-\\()|*+?[]^$@=" for c in w), w
             lines.append('        "' + w.replace("\\", "\\\\") + '",')
         lines.append("    };")
         lines.append("")

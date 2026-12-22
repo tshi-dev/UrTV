@@ -8,6 +8,7 @@ our filters, holds nothing we protect. One fake TV (tests/fixtures/setup-faketv.
 """
 import importlib.util, re, sys
 from pathlib import Path
+import os; os.environ['URTV_TV_TESTED'] = '1'   # T3: the fake TV counts as a tested firmware (optimize/lists/tested-tvs.txt); elsewhere disable.sh turns nothing off
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -64,6 +65,10 @@ def run(env, listed=("com.tcl.bi", "com.tcl.logkit", "com.not.here")):
 
 p, rc, out, led = run({})
 check("disable.sh: a TV with no input driver in the list: everything is turned off", rc == 0 and led == ["com.tcl.bi", "com.tcl.logkit"], (rc, out, led))
+p, rc, out, led = run({"URTV_TV_TESTED": "0"})
+check("disable.sh (T3): a firmware that is not on tested-tvs.txt: nothing is turned off, said, and community.sh is told none was applied",
+      rc == 0 and not any("disable-user" in c for c in p.changes("sh")) and not led and "tested-tvs.txt" in out
+      and (p.tree / "optimize/run/inputs-left.txt").read_text().split() == ["com.tcl.bi", "com.tcl.logkit", "com.not.here"], (rc, out, led))
 p, rc, out, led = run({"INPUT_PKGS": "com.tcl.bi"})
 check("disable.sh: a package that asks for TV_INPUT_HARDWARE stays on, is said, and is not in the ledger",
       rc == 0 and "com.tcl.bi" not in p.tv("sh")["off"].split() and led == ["com.tcl.logkit"] and "drive its HDMI/AV/tuner inputs" in out
@@ -86,6 +91,8 @@ check("the app's InputGuard.HANDLERS is disable.sh's HANDLERS, to the letter", h
 check("HANDLERS asks for android.settings.SETTINGS, the VIEW of a channel and of an input (by URI and by type) and SETUP_INPUTS, and ends with the marker",
       h_sh and all(x in h_sh.group(1) for x in ("-a android.settings.SETTINGS", "content://android.media.tv/channel/1", "content://android.media.tv/passthrough/1",
                                                   "-t vnd.android.cursor.item/channel", "android.media.tv.action.SETUP_INPUTS", "echo END_OF_LIST")))
+check("HANDLERS also asks who answers the remote's Input key: the inputs panel's intent and the receivers of the global buttons (T3)",
+      h_sh and all(x in h_sh.group(1) for x in ("-a com.android.tv.action.VIEW_INPUTS", "query-receivers --brief -a android.intent.action.GLOBAL_BUTTON")))
 for f, needle in (("SetupEngine.java", "InputGuard.handlers(text(InputGuard.HANDLERS))"), ("SetupCommunity.java", "InputGuard.handlers(tv.text(InputGuard.HANDLERS))")):
     check(f"{f} asks the TV which apps open its Settings and channels before it turns anything off", needle in (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup" / f).read_text(encoding="utf-8"))
 p, rc, out, led = run({"TV_ACTS": "com.tcl.bi/.LiveTv"})

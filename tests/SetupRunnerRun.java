@@ -186,6 +186,7 @@ public class SetupRunnerRun {
     }
 
     public static void main(String[] a) throws Exception {
+        SetupEngineRun.testedTvs();   // T3: these TVs count as tested firmwares
         SetupEngine.KEEP_STOCK_ON = false;   // these scenarios are the OLD switch's rules (the safe order, the wizard asked about the Wi-Fi); 4.3.2's keep-the-stock-home switch has its own scenarios (stockhome_test.py)
         line("PLAN " + String.join(",", SetupRunner.ids(SetupRunner.plan(SetupRunner.Kind.FULL))));
         // 1. the TV's button on a healthy TV: the five steps, in order, done; the end is the screen's old sentence; the key is let go once
@@ -671,7 +672,7 @@ public class SetupRunnerRun {
         // sent is all the TV's start has. 4.2 wrote «await=restart» only after `reboot` came back (never, on a real TV): the run never went on.
         SetupEngineRun.FakeTv t32 = SetupEngineRun.tv(); t32.installed.remove("sa.urtv.screensaver"); t32.adbPort = "5555";
         SetupEngineRun.Mem m32 = new SetupEngineRun.Mem();
-        final SetupEngineRun.Mem disk32 = new SetupEngineRun.Mem();
+        final SetupEngineRun.Mem disk32 = new SetupEngineRun.Mem(null);   // empty until the app dies
         final boolean[] saidFirst = {false};
         final SetupRunner[] cur32 = new SetupRunner[1];
         Host h32 = new Host(t32, m32) {

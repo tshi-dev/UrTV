@@ -16,6 +16,11 @@ public class SetupStateProvider extends ContentProvider {
 
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] args, String order) {
+        if (getContext() != null && uri != null && "home-trust".equals(uri.getLastPathSegment())) {   // 4.4 (R-593): may our home be this TV's home (HomeTrust)? One word
+            MatrixCursor t = new MatrixCursor(new String[]{"state"});
+            t.addRow(new Object[]{HomeState.read(getContext()).state.name()});
+            return t;
+        }
         MatrixCursor c = new MatrixCursor(new String[]{"off"});
         if (getContext() != null && uri != null && "factory".equals(uri.getLastPathSegment())) c.addRow(new Object[]{SetupHook.factoryOff(getContext()) ? 1 : 0});
         return c;

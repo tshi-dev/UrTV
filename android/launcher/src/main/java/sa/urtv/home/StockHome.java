@@ -10,9 +10,9 @@ public final class StockHome {
 
     static final String WRAITH = "com.google.android.tungsten.setupwraith";
 
-    static boolean real(String pkg, String cls) {
+    public static boolean real(String pkg, String cls) {
         if (pkg == null || pkg.isEmpty() || pkg.startsWith("sa.urtv.")) return false;
-        if (pkg.equals(WRAITH) || pkg.equals("com.android.settings") || pkg.equals("com.android.tv.settings")) return false;
+        if (pkg.equals("android") || pkg.equals(WRAITH) || pkg.equals("com.android.settings") || pkg.equals("com.android.tv.settings")) return false;
         return cls == null || !cls.matches("([A-Za-z0-9_.]*\\.)?FallbackHome");
     }
 

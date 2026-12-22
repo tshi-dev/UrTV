@@ -86,6 +86,7 @@ class A extends android.app.Activity {
     private void later() {
         new Thread(() -> { ConfigSnapshot.read(this); runOnUiThread(() -> shown()); }).start();
         pool.execute(new Runnable() { public void run() { getContentResolver().query(null, null, null, null, null); } });
+        TELL.execute(() -> UpdateChannel.read(this));
     }
     private void shown() { getSharedPreferences("p", 0).edit().putInt("a", 1).commit(); }
 }
@@ -109,7 +110,7 @@ def selftest():
     want = {("ipc:ContentResolver.query", "A.onResume", "B.load"),           # through a field of our own type
             ("ipc:UpdateChannel.read", "A.dispatchKeyEvent", "A.dispatchKeyEvent"),
             ("disk:prefs.commit", "A.onResume", "A.shown")}                    # posted back to the UI thread from a worker
-    must_not = {("ipc:ConfigSnapshot.read", "A.onResume", "A.later"), ("ipc:ContentResolver.query", "A.onResume", "A.later")}
+    must_not = {("ipc:ConfigSnapshot.read", "A.onResume", "A.later"), ("ipc:ContentResolver.query", "A.onResume", "A.later"), ("ipc:UpdateChannel.read", "A.onResume", "A.later")}
     bad = (want - got) | (got & must_not)
     print(("PASS" if not bad else "FAIL") + " self-test on a made-up screen" + ("" if not bad else f"  -> missing {want - got}, wrong {got & must_not}"))
     return 1 if bad else 0

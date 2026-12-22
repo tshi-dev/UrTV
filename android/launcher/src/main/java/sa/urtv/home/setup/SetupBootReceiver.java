@@ -28,7 +28,7 @@ public class SetupBootReceiver extends BroadcastReceiver {
             } catch (java.io.IOException | RuntimeException ignored) {
                 // the boot must not be broken by this: «جهّز كل شي» still goes on from the pointer
             }
-            if (!SetupRecovery.pending(app)) return;
+            if (!SetupRecovery.pending(app) || !HomeState.mayTake(app)) return;   // 4.4: a trial that was cut, or a give-back still owed, is RescueBootReceiver's
             SetupRecovery.rearmFromDisk(app);
             count.hold();
             new Thread(new Runnable() {
@@ -50,7 +50,7 @@ public class SetupBootReceiver extends BroadcastReceiver {
         try {
             final FileStore st = new FileStore(app);
             final boolean busy = SetupRecovery.pending(app) || SetupRunner.awaitingRestart(st) || SetupRunner.cutByRestart(st);   // read only (the resume call counts a resume)
-            final boolean ours = "1".equals(String.valueOf(new FileStore(app).get(SetupEngine.HOME_WANTED)).trim()) || SetupHook.oursIsDefault(app);
+            final boolean ours = ("1".equals(String.valueOf(new FileStore(app).get(SetupEngine.HOME_WANTED)).trim()) || SetupHook.oursIsDefault(app)) && HomeState.mayTake(app);
             if (!sa.urtv.home.BootHome.on(app)) return;
             count.hold();
             new Thread(new Runnable() {

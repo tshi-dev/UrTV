@@ -64,9 +64,9 @@ def match_paren(s, i):
     return len(s)
 
 
-# an executor is a field or a call's result (`clockReads.execute(`, `Executors.newX().submit(`), never one of our classes
+# an executor is a field, a constant or a call's result (`clockReads.execute(`, `TELL.execute(`, `Executors.newX().submit(`), never one of our classes
 # (`AdhanScheduler.schedule(c, p)` is a plain call)
-_OFF = re.compile(r"\bnew\s+Thread\s*\(|(?:\b[a-z_]\w*|\))\s*\.\s*(execute|submit|schedule|scheduleAtFixedRate|scheduleWithFixedDelay)\s*\(")
+_OFF = re.compile(r"\bnew\s+Thread\s*\(|(?:\b(?:[a-z_]\w*|[A-Z][A-Z0-9_]*)|\))\s*\.\s*(execute|submit|schedule|scheduleAtFixedRate|scheduleWithFixedDelay)\s*\(")
 _BACK = re.compile(r"\brunOnUiThread\s*\(|\.\s*(post|postDelayed|postAtFrontOfQueue)\s*\(")
 
 

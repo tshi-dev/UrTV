@@ -31,6 +31,7 @@ import re
 import shlex
 import shutil
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -66,6 +67,18 @@ OLD_KEY = os.path.join(HERE, "adbkey", "adbkey")   # where the key lived before:
 TRIES = int(os.environ.get("TV_TRIES", "6"))
 LONG_TRIES = int(os.environ.get("TV_TRIES", "10"))
 MAX_PAUSE_S = 30
+
+
+def _time_up():
+    """URTV_UNTIL: whoever called this gave it a real-time limit (epoch seconds); connecting, a silent command and the retries all count"""
+    os.write(2, b"!! The time given to the TV for this is up.\n")
+    os._exit(124)
+
+
+if os.environ.get("URTV_UNTIL", "").isdigit():
+    _limit = threading.Timer(max(0.1, int(os.environ["URTV_UNTIL"]) - time.time()), _time_up)
+    _limit.daemon = True
+    _limit.start()
 ID_FILE = os.path.join(os.environ.get("URTV_RUN_DIR") or HOME_DIR, "tv-id.json")
 OLD_ID_FILE = os.path.join(HERE, "run", "tv-id.json")
 
@@ -220,7 +233,7 @@ ROLE_SDK = 29   # `cmd role` (the HOME role) is Android 10 and newer; Android 9 
 
 def no_role_here(tv, line):
     """True for a `cmd role …` line on a TV older than Android 10: it is not sent (4.4: an Android 9 setup printed an error for each)."""
-    if not line.startswith("cmd role "):
+    if not line.startswith("cmd role ") and "; then cmd role " not in line:   # as it is, or behind install.sh's question (ours_if)
         return False
     if not hasattr(tv, "_sdk"):
         got = tv.shell("getprop ro.build.version.sdk").strip()

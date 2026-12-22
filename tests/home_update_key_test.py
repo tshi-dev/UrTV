@@ -49,7 +49,7 @@ wr = svc.split("private void watchReplaced() {")[1].split("\n    }\n")[0]
 check("the add-on: our home's ADDED or REPLACED (our package only) lets the watch's pause go and judges the catch 1.5 s later",
       "Intent.ACTION_PACKAGE_ADDED" in wr and "Intent.ACTION_PACKAGE_REPLACED" in wr and "addDataSchemeSpecificPart(HOME_PKG, android.os.PatternMatcher.PATTERN_LITERAL)" in wr
       and "HOME_PKG.equals(d.getSchemeSpecificPart())" in wr and "watch.reset();" in wr and "main.postDelayed(rearm, REARM_MS);" in wr and "REARM_MS = 1_500" in svc
-      and "private final Runnable rearm = () -> { filterKeys(); refreshRole(); };" in svc)
+      and "private final Runnable rearm = () -> { askTrust(0); filterKeys(); refreshRole(); };" in svc)
 check("registered when the service connects, let go when it unbinds", "watchReplaced();" in svc.split("protected void onServiceConnected() {")[1].split("\n    }\n")[0]
       and "unregisterReceiver(replaced)" in svc.split("public boolean onUnbind(Intent i) {")[1].split("\n    }\n")[0])
 ev = svc.split("public void onAccessibilityEvent(AccessibilityEvent e) {")[1].split("\n    }\n")[0]
@@ -67,7 +67,7 @@ rr = svc.split("private void refreshRole() {")[1].split("\n    }\n")[0]
 check("the role is asked on a thread of its own (one at a time), at connect, after our home's install and again at a stock home's window; a change judges the catch on the main thread",
       '"extras-role").start();' in rr and "roleAsking.compareAndSet(false, true)" in rr and "main.post(this::filterKeys);" in rr
       and "refreshRole();" in svc.split("protected void onServiceConnected() {")[1].split("\n    }\n")[0]
-      and "private final Runnable rearm = () -> { filterKeys(); refreshRole(); };" in svc and "if (android.os.SystemClock.uptimeMillis() - roleAskedAt > ROLE_REASK_MS) refreshRole();" in ev)
+      and "private final Runnable rearm = () -> { askTrust(0); filterKeys(); refreshRole(); };" in svc and "if (android.os.SystemClock.uptimeMillis() - roleAskedAt > ROLE_REASK_MS) refreshRole();" in ev)
 check("no answer (an older home) keeps the last answer: never a guess", "if (r == null) return;" in rr)
 # build 574 (the owner's TV): home, screensaver and add-on installed over 570 with adb; the add-on's own update unbound its service until the home healed it at its start
 rep = (X / "ExtrasReplaced.java").read_text(encoding="utf-8")

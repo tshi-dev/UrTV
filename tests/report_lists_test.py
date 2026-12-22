@@ -5,6 +5,7 @@ hold a package the backup says was off when the TV came to us, so «تراجع»
 Run: python3 tests/report_lists_test.py"""
 import os, shutil, subprocess, sys, tempfile
 from pathlib import Path
+import os; os.environ['URTV_TV_TESTED'] = '1'   # T3: the fake TV counts as a tested firmware (optimize/lists/tested-tvs.txt); elsewhere disable.sh turns nothing off
 
 ROOT = Path(__file__).resolve().parents[1]
 SETUP = ROOT / "android/launcher/src/main/java/sa/urtv/home/setup"

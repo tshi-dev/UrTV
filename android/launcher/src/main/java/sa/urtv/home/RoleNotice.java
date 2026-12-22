@@ -10,7 +10,7 @@ import android.content.Context;
 public final class RoleNotice {
     private RoleNotice() { }
 
-    public static final String TEXT = S.n("التلفزيون رجّع زر الرئيسية لشاشته الأصلية. ترجّعه لتلفزيونك من الإعدادات ← «إعداد تلفزيوني».");
+    public static final String TEXT = S.n("زر الرئيسية يفتح الآن شاشة غير تلفزيونك. إذا تبيه لتلفزيونك: الإعدادات ← «إعداد تلفزيوني».");
 
     private static volatile String pendingText;
     private static volatile Context told;

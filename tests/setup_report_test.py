@@ -7,6 +7,7 @@ fake TV into the same ram file and summary row. No TV needed.
 """
 import importlib.util, os, re, shutil, subprocess, sys, tempfile, urllib.parse
 from pathlib import Path
+import os; os.environ['URTV_TV_TESTED'] = '1'   # T3: the fake TV counts as a tested firmware (optimize/lists/tested-tvs.txt); elsewhere disable.sh turns nothing off
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -58,7 +59,7 @@ for run, outcome in [(26, "FAILED (الواي فاي ما بقي كما كان �
     report = (OUT / f"report{run}.md").read_text(encoding="utf-8")
     check(f"R{run}: paused home resumes with its real outcome, then after succeeds",
           re.search(r"home \d+:\d\d PAUSED .*?until it was run again.*?home \d+:\d\d " + re.escape(outcome)
-                    + r"(?:, |\n)after \d+:\d\d\n", report, re.S) and share.restrict(report) == report)
+                    + r"(?:(?:, |\n)(?:safe|community|tweaks|extras) \d+:\d\d)*(?:, |\n)after \d+:\d\d\n", report, re.S) and share.restrict(report) == report)
 PERSONAL = [r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])", r"(?i)serial", r"(?i)ssid|wi-?fi name", r"[\w.-]+@[\w-]+\.\w+", r"(?i)([0-9a-f]{2}:){5}[0-9a-f]{2}",
             r"(?i)riyadh|jeddah|mecca|makkah|medina|dammam|الرياض|جدة|مكة|المدينة|الدمام", r"(?i)hilal|nassr|ittihad|ahli|الهلال|النصر|الاتحاد|الأهلي", r"/home/|/Users/"]
 for name, text in (("restart", rep), ("no restart", rep_now)):

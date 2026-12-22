@@ -663,12 +663,17 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
     [ "$c0" != yes ] || [ "$c1" = yes ] || return 1
     [[ "$n1" =~ ^[0-9]+$ ]] && [[ "$n0" =~ ^[0-9]+$ ]] && [ "$n1" -ge "$n0" ] && [ "$n1" -ge 1 ]
   }
-  # put the stock home and the wizard back while the stock home is still on (a safe-order step before stock_off stopped)
-  safe_putback() {
-    printf '%s\n' "pm enable $WRAITH" "pm enable ${STOCK%%/*}" \
-      "cmd role add-role-holder --user 0 android.app.role.HOME ${STOCK%%/*}" "cmd package set-home-activity --user 0 $STOCK" \
-      "touch /data/local/tmp/home_ok.$NONCE" "input keyevent KEYCODE_HOME" | "$PY" -I optimize/tv.py --batch > /dev/null || return 1
-    jstate restored
+  # the stock home (and the wizard) back, now, not when the safety switch comes: a restart in between would stop that one. 0 only when the TV was read back so; else jback's codes
+  stock_back() {
+    local -x URTV_UNTIL=$(($(date +%s) + 180))
+    printf '%s\n' "pm enable ${STOCK%%/*}" "pm enable $WRAITH" "cmd role add-role-holder --user 0 android.app.role.HOME ${STOCK%%/*}" \
+      "cmd package set-home-activity --user 0 $STOCK" "input keyevent KEYCODE_HOME" | "$PY" -I optimize/tv.py --batch > /dev/null || return 1
+    jback "${STOCK%%/*}"
+  }
+  # $1 (a component) is a home the person picked: not ours, not the stock one, not the wizard, the settings, Android's chooser or its bare FallbackHome (SetupEngine.realHome)
+  their_home() {
+    [[ "$1" =~ ^[A-Za-z0-9_.]+/[A-Za-z0-9_.]+$ ]] || return 1
+    case "$1" in sa.urtv.*|"${STOCK%%/*}"/*|"$WRAITH"/*|*FallbackHome|*ResolverActivity|*ChooserActivity|android/*|com.android.*|com.google.android.permissioncontroller/*|com.google.android.packageinstaller/*|com.google.android.tv.settings/*|com.google.android.tvsettings/*|com.google.android.gms/*|com.google.android.gsf/*) return 1 ;; esac
   }
   DIAG=
   home_diag() {   # why Home does not open ours: who holds the role, what Home resolves to, what is on screen after Home
@@ -686,6 +691,8 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
   # Returns 0: the new home is on screen and the switch is disarmed; 1: tv.py failed (connection lost);
   # 2: Home did not open the new launcher; 3: the safety switch fired first; (safe order) 11: the Wi-Fi was not the same
   # after the wizard went off; 12: the new home did not come up in front (both put back, the wizard on, the stock home never off).
+  # COMMAND, sent so that the TV runs it only while the app still says ours may be the home (home_trusted, below)
+  ours_if() { printf '%s' "if content query --uri content://sa.urtv.home.setupstate/home-trust 2> /dev/null | tr -d '\r' | grep -qE 'state=(PASSED|EXISTING)\$'; then $1; else echo HOME_NOT_TRUSTED; fi"; }
   switch_home() {
     local top res stepout ours=no _ wraith=no cmds alive disabled wok now front
     if [ "${1:-}" != verify ]; then
@@ -787,7 +794,7 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
           if wifi_same "$WIFI_BEFORE" "$now"; then wok=yes; break; fi
         done
         if [ "$wok" != yes ]; then
-          safe_putback || return 1
+          stock_back || return $?
           echo "wifi-changed $(date '+%Y-%m-%d %H:%M:%S')" >> "$ASKF"   # the next run keeps the wizard on (as before), never this order again
           WIFI_NOW=$now
           return 11
@@ -809,31 +816,31 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
         fi
         if [ "$front" != yes ]; then
           DIAG="am start: $(tr -d '\r' <<< "$res" | grep -iE 'Status|Error' | sed -n 1,2p | tr '\n' ' ')"
-          safe_putback || return 1
+          stock_back || return $?
           return 12
         fi
         # d. only then the stock home off, and the HOME role and the home activity ours.
         SAFE_STAGE=stock_off; jstep stock_off
-        cmds=("pm disable-user --user 0 ${STOCK%%/*}"
-              "cmd role add-role-holder --user 0 android.app.role.HOME sa.urtv.home"
-              "cmd package set-home-activity --user 0 sa.urtv.home/.MainActivity"
+        cmds=("$(ours_if "pm disable-user --user 0 ${STOCK%%/*}")"
+              "$(ours_if "cmd role add-role-holder --user 0 android.app.role.HOME sa.urtv.home")"
+              "$(ours_if "cmd package set-home-activity --user 0 sa.urtv.home/.MainActivity")"
               "am force-stop com.android.tv.settings"
               "input keyevent KEYCODE_HOME")
       elif [ "$KEEP_STOCK" = 1 ]; then
         # ours holds Home; the stock home, the wizard and the helpers are left as they are (nothing is turned off)
         jstep switch
-        cmds=("cmd role add-role-holder --user 0 android.app.role.HOME sa.urtv.home"
-              "cmd package set-home-activity --user 0 sa.urtv.home/.MainActivity"
-              "cmd package set-home-activity --user 0 sa.urtv.home/.MainActivity"
+        cmds=("$(ours_if "cmd role add-role-holder --user 0 android.app.role.HOME sa.urtv.home")"
+              "$(ours_if "cmd package set-home-activity --user 0 sa.urtv.home/.MainActivity")"
+              "$(ours_if "cmd package set-home-activity --user 0 sa.urtv.home/.MainActivity")"
               "am force-stop com.android.tv.settings"
               "input keyevent KEYCODE_HOME")
       else
         jstep switch
-        cmds=("cmd role add-role-holder --user 0 android.app.role.HOME sa.urtv.home"
-              "cmd package set-home-activity --user 0 sa.urtv.home/.MainActivity")
+        cmds=("$(ours_if "cmd role add-role-holder --user 0 android.app.role.HOME sa.urtv.home")"
+              "$(ours_if "cmd package set-home-activity --user 0 sa.urtv.home/.MainActivity")")
         [ "$wraith" != listed ] || cmds+=("pm disable-user --user 0 $WRAITH")
-        cmds+=("pm disable-user --user 0 ${STOCK%%/*}"
-               "cmd package set-home-activity --user 0 sa.urtv.home/.MainActivity"
+        cmds+=("$(ours_if "pm disable-user --user 0 ${STOCK%%/*}")"
+               "$(ours_if "cmd package set-home-activity --user 0 sa.urtv.home/.MainActivity")"
                "am force-stop com.android.tv.settings"
                "input keyevent KEYCODE_HOME")
       fi
@@ -842,12 +849,8 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
       printf '%s\n' "$stepout"
       # Nokia Streaming Box 8000 answers «This command is illegal» to pm disable-user for its own launcher: no switch there.
       # Put the stock home back as it was and stop the switch (4); nothing else of the setup depends on it.
-      if grep -A2 -F "\$ pm disable-user --user 0 ${STOCK%%/*}" <<< "$stepout" | grep -i 'illegal' > /dev/null; then
-        printf '%s\n' "cmd role add-role-holder --user 0 android.app.role.HOME ${STOCK%%/*}" \
-          "cmd package set-home-activity --user 0 $STOCK" "pm enable com.google.android.tungsten.setupwraith" \
-          "touch /data/local/tmp/home_ok.$NONCE" "input keyevent KEYCODE_HOME" | "$PY" -I optimize/tv.py --batch > /dev/null \
-          || return 1   # the put-back did not go through (ADB dropped): the retry path decides, the journal stays «switching»
-        jstate restored
+      if grep -A2 -F "pm disable-user --user 0 ${STOCK%%/*}" <<< "$stepout" | grep -i 'illegal' > /dev/null; then
+        stock_back || return $?   # it did not go through: the retry path decides
         return 4
       fi
     fi
@@ -877,8 +880,8 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
       # One more try before the stock home goes back: the role and the home activity again, then Home (some firmware only takes
       # it at the second ask).
       echo "Home did not open the new launcher: asking once more."
-      printf '%s\n' "cmd role add-role-holder --user 0 android.app.role.HOME sa.urtv.home" \
-        "cmd package set-home-activity --user 0 sa.urtv.home/.MainActivity" "input keyevent KEYCODE_HOME" | "$PY" -I optimize/tv.py --batch > /dev/null || return 1
+      printf '%s\n' "$(ours_if "cmd role add-role-holder --user 0 android.app.role.HOME sa.urtv.home")" \
+        "$(ours_if "cmd package set-home-activity --user 0 sa.urtv.home/.MainActivity")" "input keyevent KEYCODE_HOME" | "$PY" -I optimize/tv.py --batch > /dev/null || return 1
       for _ in 1 2; do
         sleep 6
         top=$("$PY" -I optimize/tv.py "dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity'") || return 1
@@ -888,17 +891,15 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
     fi
     if [ "$ours" != yes ]; then
       home_diag   # the reason goes into the message below
-      # the stock home back now, not in 5 minutes: a restart in between would stop the safety switch and could leave the
-      # wizard's recovery screen as Home (seen on a TCL G07 with the stock home off and the wizard on)
-      printf '%s\n' "pm enable ${STOCK%%/*}" "pm enable $WRAITH" \
-        "cmd role add-role-holder --user 0 android.app.role.HOME ${STOCK%%/*}" "cmd package set-home-activity --user 0 $STOCK" \
-        "touch /data/local/tmp/home_ok.$NONCE" "input keyevent KEYCODE_HOME" | "$PY" -I optimize/tv.py --batch > /dev/null \
-        || return 1   # the stock home is NOT confirmed back (ADB dropped): the retry path decides; never say «put back» then
-      jstate restored
+      # now, not in 5 minutes: with the stock home off and the wizard on, a restart could leave the wizard's recovery screen as Home (seen on a TCL G07)
+      stock_back || return $?   # NOT confirmed back: the retry path decides; never say «put back» then
       # the setup wizard had to stay on (it owns the Wi-Fi password) and Home still goes to the stock home: this TV keeps its own home
       [ "$WIZARD_KEPT" = yes ] && return 6
       return 2
     fi
+    # 5. The TV took its yes back meanwhile (its rescue ran while this switch did), or does not give it any more: its own home goes back. The safety switch on the TV stays
+    #    armed until that went through.
+    home_trusted || { sleep 3; home_trusted; } || { stock_back || return $?; return 15; }
     "$PY" -I optimize/tv.py "touch /data/local/tmp/home_ok.$NONCE" || return 1
     # the switch may have fired already if ADB was very slow: then the stock home is back
     # an empty answer is «the TV did not say», not «Home is not ours»: asked again; only a real answer that is not ours means the switch fired
@@ -911,7 +912,11 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
       echo "!! The TV did not say what Home is now; the safety switch is already off. Press Home on the remote; if it is not the new launcher, run optimize/restore-home.sh."
       return 10   # its own code: ADB is up (it answered the touch), so this is not «ADB dropped» and nothing is retried
     fi
-    grep -q sa.urtv.home <<< "$res" || { jstate restored; return 3; }   # the safety switch fired: the stock home is back
+    if their_home "$res"; then   # ours was confirmed, and somebody picked another home since: it stays. Only what the switch turned off goes on again
+      printf '%s\n' "pm enable ${STOCK%%/*}" "pm enable $WRAITH" | "$PY" -I optimize/tv.py --batch > /dev/null || return 1
+      jstate done; return 17
+    fi
+    grep -q sa.urtv.home <<< "$res" || { stock_back || return $?; return 3; }   # the safety switch fired, or the chooser or the wizard took Home: the stock home, checked
     jstate done
   }
 
@@ -923,29 +928,50 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
     already=yes
     echo "Home is already the new launcher: nothing to switch, so no safety switch is started."
   fi
-  # R-560: a TV of optimize/lists/home-keep.txt (the TCL «Percee TV» OTT box on Android 8.0: its remote stops answering while another app is the
-  # default Home) keeps its own home: the switch is never made, and where ours already holds Home the stock home gets it back (nothing is turned
-  # on or off). The same list and rule as the setup on the TV (SetupEngine.keepsOwnHome, HomeKeep).
+  # 4.4 (R-593): may our home be this TV's home? The app says so (HomeTrust): only after its trial with the TV's own remote, or where it was the home before 4.4.
+  # No clear yes (also an app that does not answer): the computer switches nothing; an adb key press proves nothing about the remote.
+  # The TV may take its yes back while the switch runs (its own rescue): every command that gives us Home asks the TV again right before it, on the TV (ours_if), and the
+  # switch ends with the question once more (switch_home, 5).
+  home_trusted() {
+    local s; s=$("$PY" -I optimize/tv.py "content query --uri content://sa.urtv.home.setupstate/home-trust 2> /dev/null" 2> /dev/null | tr -d '\r') || s=""
+    grep -qE 'state=(PASSED|EXISTING)$' <<< "$s"
+  }
+
+  # R-560: a TV of optimize/lists/home-keep.txt (a remote that stops answering, a black screen or a boot that never ends while another app is the
+  # default Home) keeps its own home: the switch is never made. Where ours holds Home already and works, it stays: Home is never handed to a stock
+  # home nobody has seen open (4.4). The same list and rule as the setup on the TV (HomeKeep.listed; HomeKeep.PROPS is this command, to the letter).
   home_keep=no
-  keep_props=$("$PY" -I optimize/tv.py "getprop ro.product.device; echo '|'; getprop ro.build.version.sdk; echo '|'; getprop ro.build.id" 2> /dev/null | tr -d '\r\n') || keep_props=""
+  keep_props=$("$PY" -I optimize/tv.py "getprop ro.product.device; echo '|'; getprop ro.build.version.sdk; echo '|'; getprop ro.build.id; echo '|'; getprop ro.product.manufacturer; echo '|'; getprop ro.product.brand; echo '|'; getprop ro.product.model; echo '|'; getprop ro.board.platform; echo '|'; getprop ro.CVT_EN_COMMON_HOME_INTENT" 2> /dev/null | tr -d '\r\n') || keep_props=""
   if [ -n "$keep_props" ] && [ -f optimize/lists/home-keep.txt ]; then
-    IFS='|' read -r kdev ksdk kbuild <<< "$keep_props" || true
-    while read -r kent; do
-      IFS='@' read -r edev esdk ebuild <<< "$kent" || true
-      if [ -n "$edev" ] && [ -n "$ebuild" ] && [ "$edev" = "$kdev" ] && [ "$esdk" = "$ksdk" ] && [[ "$kbuild" == "$ebuild"* ]]; then home_keep=yes; fi
-    done < <(grep -vE '^[[:space:]]*(#|$)' optimize/lists/home-keep.txt | awk '{print $1}')
+    IFS='|' read -r _ ksdk _ <<< "$keep_props" || true
+    keep_pkgs=$("$PY" -I optimize/tv.py "pm list packages" 2> /dev/null | tr -d '\r' | sed -n 's/^package://p') || keep_pkgs=""
+    if KP="$keep_props" awk '
+        BEGIN { n = split(ENVIRON["KP"], v, "|"); for (i = 1; i <= 8; i++) { gsub(/^[ \t]+|[ \t]+$/, "", v[i]); l[i] = tolower(v[i]) } }
+        function sp(s) { gsub(/_/, " ", s); return s }
+        function rule(e,   m, part, i, k, w, eq, ok) {
+          m = split(e, part, "+")
+          for (i = 1; i <= m; i++) {
+            eq = index(part[i], "="); if (eq < 2 || eq == length(part[i])) return 0
+            k = substr(part[i], 1, eq - 1); w = tolower(sp(substr(part[i], eq + 1))); ok = 0
+            if (k == "maker") ok = (w == l[4] || w == l[5])
+            else if (k == "device") ok = (w == sp(l[1]))
+            else if (k == "sdk") ok = (w == l[2] "")
+            else if (k == "model") ok = (index(sp(l[6]), w) == 1)
+            else if (k == "board") ok = (w == sp(l[7]))
+            else if (k == "cvte") ok = (w == l[8] "")
+            else if (k == "app") ok = (substr(part[i], eq + 1) in have)
+            if (!ok) return 0
+          }
+          return 1
+        }
+        FNR == NR { if ($0 != "") have[$0] = 1; next }
+        /^[ \t]*(#|$)/ { next }
+        index($1, "=") > 0 { if (rule($1)) hit = 1; next }
+        { if (split($1, f, "@") == 3 && f[1] != "" && f[3] != "" && f[1] == v[1] && (f[2] "") == (v[2] "") && index(v[3], f[3]) == 1) hit = 1 }
+        END { exit hit ? 0 : 1 }' <(printf '%s\n\n' "$keep_pkgs") optimize/lists/home-keep.txt; then home_keep=yes; fi
   fi
-  if [ "$home_keep" = yes ] && [ "$already" = yes ] && [ -n "$STOCK" ]; then
-    kcmds=()
-    [ "${ksdk:-0}" -lt 29 ] 2> /dev/null || kcmds+=("cmd role add-role-holder --user 0 android.app.role.HOME ${STOCK%%/*}")
-    kcmds+=("cmd package set-home-activity --user 0 $STOCK" "input keyevent KEYCODE_HOME")
-    if printf '%s\n' "${kcmds[@]}" | "$PY" -I optimize/tv.py --batch > /dev/null; then
-      [ ! -f "$(jfile)" ] || jstate restored
-      echo "Home given back to the stock home ${STOCK%%/*} (this TV keeps its own home, R-560); nothing was turned on or off."
-    else
-      echo "!! The TV did not answer while Home was given back to its own home. Check it is on and on Wi-Fi, then run the same command again."
-      exit 1
-    fi
+  if [ "$home_keep" = yes ] && [ "$already" = yes ]; then
+    echo "Home stays with the new launcher: it was this TV's home before this model came into the list, and it works. Nothing was moved, turned on or turned off."
   fi
 
   # The switch ended another way than the cases below name (3: the safety switch fired first; or ADB dropped twice): the line is
@@ -972,14 +998,16 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
       echo "!! The home switch stopped (code $code) and the TV did not say enough to tell where Home is (Home: ${res:-no answer}; the stock home: $stk; the journal: ${st:-nothing}). Wait 5 minutes (a safety switch running on the TV puts the stock home back), press Home on the remote; if it is not the new launcher or the stock home, run optimize/restore-home.sh, then the same command again."
     fi
   }
-  rc=0; if [ "$home_keep" = yes ]; then rc=14; elif [ "$already" = yes ]; then :; elif [ "$stock_unreadable" = yes ]; then rc=8; elif [ -z "$STOCK" ]; then rc=7; else switch_home || rc=$?; fi
+  rc=0; if [ "$home_keep" = yes ]; then rc=14; elif [ "$already" = yes ]; then :; elif [ "$stock_unreadable" = yes ]; then rc=8; elif [ -z "$STOCK" ]; then rc=7; elif ! home_trusted; then rc=15; else switch_home || rc=$?; fi
   if [ "$rc" = 1 ]; then   # ADB dropped: wait for the TV, see what Home is now, and go on or start the switch again
     back=no; last_hint=""
-    for n in $(seq 60); do   # every 10 s, 10 minutes; the same address and port as before (tv.py keeps the remembered one)
-      if "$PY" -I optimize/tv.py "getprop ro.serialno" > /dev/null 2>&1; then back=yes; break; fi
+    until=$(($(date +%s) + 600))   # ten real minutes, with the time each try needs to connect
+    for n in $(seq 60); do   # every 10 s; the same address and port as before (tv.py keeps the remembered one)
+      [ "$(date +%s)" -lt "$until" ] || break
+      if URTV_UNTIL=$until "$PY" -I optimize/tv.py "getprop ro.serialno" > /dev/null 2>&1; then back=yes; break; fi
       # every minute: if another device on the Wi-Fi now has ADB open, say so. Only a hint: the TV is never switched by itself.
       if [ $((n % 6)) = 0 ]; then
-        hint=$("$PY" -I optimize/tv.py --address-hint 2> /dev/null || true)
+        hint=$(URTV_UNTIL=$until "$PY" -I optimize/tv.py --address-hint 2> /dev/null || true)
         if [ -n "$hint" ] && [ "$hint" != "$last_hint" ]; then echo "$hint"; last_hint=$hint; fi
       fi
       sleep 10
@@ -1026,11 +1054,23 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
        echo "Home switch skipped: this TV refuses to turn its own home screen off («This command is illegal», seen on a Nokia Streaming Box 8000). It keeps its own home; the stock home is back as it was. The screensaver and the rest of the setup work without it."
        mkdir -p "${URTV_RUN_DIR:-optimize/run}"
        echo "Home switch: skipped, this TV refuses to turn its own home screen off" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
+    16) echo "!! The home switch was stopped, and the TV answers but its own home did not come to the front. Turn the TV's screen on, press Home on the remote, then run optimize/restore-home.sh. A safety switch that is still armed on the TV stays so."
+        exit 1 ;;
     14) home_skipped=1
-        echo "Home switch skipped: this TV keeps its own home screen (optimize/lists/home-keep.txt: a TCL OTT box on Android 8.0 whose remote stops answering while another app is the default Home, R-560). UrTV works as an app from its «تلفزيونك» tile and as the screensaver. This is not an error, and trying again will not change it."
-        echo "للشخص: هذا الجهاز يفقد الريموت إذا صارت شاشة غير شاشة TCL هي الرئيسية، فتركنا شاشته الرئيسية كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات، وزر الرجوع يرجّعك لشاشة TCL."
+        echo "Home switch skipped: this TV keeps its own home screen (optimize/lists/home-keep.txt: on such TVs the remote stops answering, or the TV does not start well, while another app is the default Home, R-560). UrTV works as an app from its «تلفزيونك» tile and as the screensaver. This is not an error, and trying again will not change it."
+        echo "للشخص: هذا التلفزيون يخرب فيه شيء مهم (الريموت أو التشغيل) إذا صارت شاشة غير شاشته هي الرئيسية، فتركنا شاشته الرئيسية كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات."
         mkdir -p "${URTV_RUN_DIR:-optimize/run}"
         echo "Home switch: skipped, this TV keeps its own home screen (its remote needs it, R-560; open UrTV from its «تلفزيونك» tile in the apps row)" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
+    15) home_skipped=1
+        echo "Home switch skipped: the TV's own home stays, because its remote has not been tested with UrTV yet, and only the TV itself can do that (with the remote in the person's hand). UrTV works as an app from its «تلفزيونك» tile and as the screensaver. This is not an error, and trying again from the computer will not change it. If the person wants UrTV as the home: on the TV, «إعداد تلفزيوني» › «جهّز كل شي», which offers the test where the model allows it; then this command goes on."
+        echo "للشخص: شاشة التلفزيون الأصلية بقيت كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات، وما يصير الشاشة الرئيسية إلا بعد تجربة الريموت من التلفزيون نفسه: «إعداد تلفزيوني» ثم «جهّز كل شي»."
+        mkdir -p "${URTV_RUN_DIR:-optimize/run}"
+        echo "Home switch: skipped, the remote has not been tested with UrTV on this TV yet (open UrTV from its «تلفزيونك» tile in the apps row)" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
+    17) home_skipped=1
+        echo "Home switch: another home was picked on the TV while the switch ended (${res%%/*}), so it stays, and what the switch had turned off is on again. UrTV works as an app from its «تلفزيونك» tile and as the screensaver. This is not an error."
+        echo "للشخص: اخترت شاشة رئيسية ثانية، فتركناها لك. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات."
+        mkdir -p "${URTV_RUN_DIR:-optimize/run}"
+        echo "Home switch: skipped, another home was picked on the TV (open UrTV from its «تلفزيونك» tile in the apps row)" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
     10) exit 1 ;;   # the line was printed where it happened
     9) echo "!! Could not tell which app is the TV's home now, so the home was NOT switched (undoing it could not put the right one back). Run the same command again."
        exit 1 ;;

@@ -259,6 +259,8 @@ final class SetupReport {
         out.add("Home: " + opens);
         out.add(homeHow());
         if (installed != null && installed.contains(RescuePlan.LAUNCHERX)) out.add(googleTvLine(watchBound));
+        String debt = store.get(HomeTrust.DEBT), trust = store.get(HomeTrust.FILE);
+        if (trust != null || HomeTrust.open(debt)) out.add(HomeTrust.reportLine(HomeTrust.read(debt, trust, null), store.get(ShortStarts.FILE)));   // 4.4 (R-595)
         String wizard = WizardHome.reportLine(opens, Boolean.TRUE.equals(homeCatch()));   // R-409: the wizard keeps Home: how it works here, in plain words
         if (wizard != null) out.add(wizard);
         String saver = tv.tail1("settings get secure screensaver_components").trim();
