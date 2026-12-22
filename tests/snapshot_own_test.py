@@ -19,7 +19,7 @@ def check(name, ok, detail=""):
     failed += not ok
 
 snap = (H / "HomeSnapshot.java").read_text(encoding="utf-8")
-cap = snap[snap.index("static void capture(Activity a, View root, Runnable done)"):]
+cap = snap[snap.index("static void capture(Activity a, View root, String state, Runnable done)"):]
 cap = cap[:cap.index("\n    }\n")]
 check("capture draws the home's own views first (before the copy is asked for)", "final int[] own = ownGrid(root);" in cap and cap.index("ownGrid(root)") < cap.index("PixelCopy.request("))
 check("a copy that is not the home's is not kept (the old picture stays) and that is logged",

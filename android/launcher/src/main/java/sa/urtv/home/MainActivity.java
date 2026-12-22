@@ -556,7 +556,7 @@ public class MainActivity extends Activity {
         if (appsEdit != null) leaveAppsEdit();   // the same for «تعديل التطبيقات»
         handler.removeCallbacks(rotateWallpaper);
         handler.removeCallbacks(snapTick);
-        if (snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(fullPhotoShown, appsShown, wallTrimmed)) HomeSnapshot.capture(this, homeRoot, null);   // the picture the next cold start draws first: never one without the photo or the apps bar
+        if (snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(fullPhotoShown, appsShown, wallTrimmed) && !HomeSnapshot.fresh(snapState())) HomeSnapshot.capture(this, homeRoot, snapState(), null);   // the picture the next cold start draws first: never one without the photo or the apps bar
         unregisterReceiver(tick);
         if (inputsPopup != null) inputsPopup.dismiss();
         if (control != null) control.dismiss();   // its speed test stops with it
@@ -587,11 +587,16 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------- the last picture (HomeSnapshot)
 
     private FrameLayout homeRoot;
+    /** what the home shows now, for SnapFresh: another word, another picture (this screen, its favourites as built, the photo, the cards' page, the settings, kids mode, the clean home) */
+    private String snapState() {
+        return HomeSnapshot.key(this, homeRoot.getWidth(), homeRoot.getHeight()) + "|" + System.identityHashCode(this) + "|" + appsShownGen + "|" + wallShownKey + "|" + homeCard.shownUrl()
+                + "|" + (lastCfg == null ? "" : lastCfg.fragment + "|" + lastCfg.values()) + "|" + cleanShown + "|" + Parental.state(this).kids + "|" + (nudge != null && nudge.getVisibility() == View.VISIBLE);
+    }
     private View snapOverlay;   // the picture or skeleton in front while the live views load
     private long snapShownAt;
     private final Runnable snapTick = new Runnable() {   // while the home is in front and idle: a fresh picture every ten minutes
         @Override public void run() {
-            if (resumed && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(fullPhotoShown, appsShown, wallTrimmed)) HomeSnapshot.capture(MainActivity.this, homeRoot, null);
+            if (resumed && snapOverlay == null && WallFirstFrame.snapshotWorthKeeping(fullPhotoShown, appsShown, wallTrimmed)) HomeSnapshot.capture(MainActivity.this, homeRoot, snapState(), null);
             handler.postDelayed(this, HomeSnapshot.IDLE_MS);
         }
     };

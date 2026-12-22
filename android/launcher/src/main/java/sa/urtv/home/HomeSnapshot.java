@@ -44,7 +44,13 @@ final class HomeSnapshot {
 
     private static File dir(Context c) { File d = new File(c.getCacheDir(), DIR); d.mkdirs(); return d; }
 
+    private static final SnapFresh FRESH = new SnapFresh();
+
+    /** a picture of this very home ({@code state}: MainActivity.snapState) was kept less than IDLE_MS ago: leaving need not make another */
+    static boolean fresh(String state) { return FRESH.has(state, android.os.SystemClock.elapsedRealtime(), IDLE_MS); }
+
     static void clear(Context c) {
+        FRESH.forget();
         File[] f = dir(c).listFiles();
         if (f != null) for (File x : f) x.delete();
     }
@@ -64,13 +70,15 @@ final class HomeSnapshot {
     }
 
     /** Takes the picture of the window now (API 26 PixelCopy, off the UI thread's drawing) and keeps it; any failure keeps the old one. */
-    static void capture(Activity a, View root, Runnable done) {
+    static void capture(Activity a, View root, String state, Runnable done) {
         final int w = root.getWidth(), h = root.getHeight();
         if (w <= 0 || h <= 0 || a.isFinishing() || DebugFlags.on(a, "nosnapshot")) return;
         try {
             final Bitmap full = Bitmap.createBitmap(Math.round(w * SCALE), Math.round(h * SCALE), Bitmap.Config.ARGB_8888);
             final String key = key(a, w, h);
             final Context app = a.getApplicationContext();
+            final int wipes = FRESH.wipes();
+            final long at = android.os.SystemClock.elapsedRealtime();
             final int[] own = ownGrid(root);   // 4.4 beta 4: the home's own views, drawn small, to hold the copy against (SnapshotOwn)
             PixelCopy.request(a.getWindow(), null, full, r -> {
                 if (r == PixelCopy.SUCCESS && own != null && !SnapshotOwn.same(grid(full), own)) {   // the copy holds another app's screen: the old picture stays
@@ -78,7 +86,7 @@ final class HomeSnapshot {
                     full.recycle();
                     return;
                 }
-                if (r == PixelCopy.SUCCESS) new Thread(() -> { save(app, full, key); if (done != null) new Handler(Looper.getMainLooper()).post(done); }, "home-snapshot").start();
+                if (r == PixelCopy.SUCCESS) new Thread(() -> { if (save(app, full, key) && !FRESH.kept(state, at, wipes)) clear(app); if (done != null) new Handler(Looper.getMainLooper()).post(done); }, "home-snapshot").start();
                 else { android.util.Log.i("UrTVHome", "snapshot capture failed: PixelCopy result " + r); full.recycle(); }
             }, new Handler(Looper.getMainLooper()));
         } catch (RuntimeException | OutOfMemoryError e) { android.util.Log.i("UrTVHome", "snapshot capture failed: " + e.getClass().getSimpleName()); }
@@ -109,7 +117,7 @@ final class HomeSnapshot {
     }
 
     @SuppressWarnings("deprecation")
-    private static void save(Context c, Bitmap b, String key) {
+    private static boolean save(Context c, Bitmap b, String key) {
         try {
             byte[] best = null;
             for (int q = 70; q >= 30; q -= 10) {
@@ -118,13 +126,14 @@ final class HomeSnapshot {
                 best = o.toByteArray();
                 if (best.length <= MAX_BYTES) break;
             }
-            if (best == null || best.length > MAX_BYTES) { android.util.Log.i("UrTVHome", "snapshot capture failed: too heavy (" + (best == null ? 0 : best.length) + " bytes)"); return; }   // too heavy even at the lowest quality: nothing is kept
+            if (best == null || best.length > MAX_BYTES) { android.util.Log.i("UrTVHome", "snapshot capture failed: too heavy (" + (best == null ? 0 : best.length) + " bytes)"); return false; }   // too heavy even at the lowest quality: nothing is kept
             File tmp = new File(dir(c), FILE + ".tmp");
             try (FileOutputStream out = new FileOutputStream(tmp)) { out.write(best); }
             File img = new File(dir(c), FILE);
-            if (tmp.renameTo(img)) try (FileOutputStream m = new FileOutputStream(new File(dir(c), META))) { m.write(key.getBytes("UTF-8")); android.util.Log.i("UrTVHome", "snapshot capture ok (" + best.length + " bytes)"); }
+            if (tmp.renameTo(img)) try (FileOutputStream m = new FileOutputStream(new File(dir(c), META))) { m.write(key.getBytes("UTF-8")); android.util.Log.i("UrTVHome", "snapshot capture ok (" + best.length + " bytes)"); return true; }
         } catch (Exception e) { android.util.Log.i("UrTVHome", "snapshot capture failed: " + e.getClass().getSimpleName());
         } finally { b.recycle(); }
+        return false;
     }
 
     /** the stand-in when there is no usable picture: soft blocks where the card and the tray are, in the look's own panel colour (no shimmer) */

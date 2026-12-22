@@ -192,11 +192,17 @@ final class ConfigSnapshot {
         return s;
     }
 
+    /** every value the home's look and buttons are drawn from, as one word (the fragment apart) */
+    String values() {
+        return appearance + "|" + look + "|" + tweaks + "|" + pagesDark + "|" + matchApp + "|" + greetingOn + adhanBarOn + listenPillOn + updateBellOn + watchNextOn
+                + "|" + favBar + "|" + pillsHidden + "|" + homeLayout + "|" + scenePacks + "|" + sceneStay + "|" + sceneByTime + sceneByWeather
+                + "|" + homeBg + "|" + homeClock + "|" + appsStyle + "|" + greetingName + "|" + cityChosen
+                + "|" + glassSize + "|" + glassRows + "|" + appsAlign + "|" + uiSmooth;
+    }
+
     /** the values a screen's first draw needs, kept beside the fragment when they change (a real answer only) */
     private static void keepValues(Context c, ConfigSnapshot s) {
-        String sig = s.appearance + "|" + s.look + "|" + s.tweaks + "|" + s.pagesDark + "|" + s.matchApp + "|" + s.greetingOn + s.adhanBarOn + s.listenPillOn + s.updateBellOn + s.watchNextOn
-                + "|" + s.favBar + "|" + s.pillsHidden + "|" + s.homeLayout + "|" + s.scenePacks + "|" + s.sceneStay + "|" + s.sceneByTime + s.sceneByWeather
-                + "|" + s.homeBg + "|" + s.homeClock + "|" + s.appsStyle + "|" + s.greetingName + "|" + s.cityChosen;
+        String sig = s.values();
         if (sig.equals(keptSig)) return;
         keptSig = sig;
         try {
