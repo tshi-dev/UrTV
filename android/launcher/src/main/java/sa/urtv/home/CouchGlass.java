@@ -30,9 +30,28 @@ final class CouchGlass {
         final boolean dark;   // the words at the top are dark over it (a pale sky), and how strong the shade behind them is (CouchPlan.top)
         final float top, lift;   // lift: what the digits need over a bright sky (CouchPlan.sky)
         Baked(Bitmap blur, int tint) { this(blur, tint, new float[] {0, 0, CouchPlan.SHADE_TOP}); }
-        Baked(Bitmap blur, int tint, float[] sky) { this.blur = blur; this.tint = tint; lift = sky[0]; dark = sky[1] > 0; top = sky[2]; }
+        final int[] seen, soft;   // «tvOS» (TvosHome.bake): the photo under its shade, small, as it is and blurred, to measure words on; null in «كنبة»
+        Baked(Bitmap blur, int tint, float[] sky) { this(blur, tint, sky, null, null); }
+        Baked(Bitmap blur, int tint, int[] seen, int[] soft) { this(blur, tint, new float[] {0, 0, 0}, seen, soft); }
+        private Baked(Bitmap blur, int tint, float[] sky, int[] seen, int[] soft) { this.blur = blur; this.tint = tint; lift = sky[0]; dark = sky[1] > 0; top = sky[2]; this.seen = seen; this.soft = soft; }
     }
 
+    /** a look's own glass: what lies over the blurred picture, over a weak TV's bare photo, the fine line, and what lies under the first (0: nothing) so that words on it read */
+    interface Skin {
+        int fill(int kind, int tint, boolean light);
+        int flat(int kind, int tint, boolean light);
+        int line(boolean light);
+        int under(Baked b, int kind, boolean light, float[] box);   // box: the pane, px of 1920 x 1080
+    }
+
+    private static final Skin COUCH = new Skin() {
+        @Override public int fill(int kind, int tint, boolean light) { return CouchPlan.fill(kind, tint, light); }
+        @Override public int flat(int kind, int tint, boolean light) { return CouchPlan.flat(kind, tint, light); }
+        @Override public int line(boolean light) { return CouchPlan.line(light); }
+        @Override public int under(Baked b, int kind, boolean light, float[] box) { return 0; }
+    };
+
+    private final Skin skin;
     private final boolean flat;
     private final List<Pane> panes = new ArrayList<>();
     private Baked now = new Baked(null, CouchPlan.tint(null)), was;
@@ -41,7 +60,10 @@ final class CouchGlass {
     private boolean light;
     private ValueAnimator fade;
 
-    CouchGlass(boolean weak) { flat = weak; }
+    CouchGlass(boolean weak) { this(weak, COUCH); }
+    CouchGlass(boolean weak, Skin skin) { flat = weak; this.skin = skin; }
+
+    Baked now() { return now; }
 
     /** off the UI thread: the photo as the screen shows it, small, under the look's shade, blurred once; {@code own}: the scene's own dark (-1: from its colours);
      *  {@code fill}: the blurred copy the digits are filled with, {@code pale} and {@code digitsTop}: how and where they are drawn */
@@ -147,11 +169,36 @@ final class CouchGlass {
                 if (wasShader != null && mix < 1f) picture(c, r, radius, wasShader, was.blur, 255);
                 picture(c, r, radius, nowShader, now.blur, wasShader == null ? 255 : Math.round(255 * mix));
             }
-            fill.setColor(nowShader == null ? CouchPlan.flat(kind, now.tint, light) : CouchPlan.fill(kind, now.tint, light));
+            if (now.soft != null) {
+                int under = under(r);
+                if (under != 0) { fill.setColor(under); c.drawRoundRect(r, radius, radius, fill); }
+            }
+            fill.setColor(nowShader == null ? skin.flat(kind, now.tint, light) : skin.fill(kind, now.tint, light));
             c.drawRoundRect(r, radius, radius, fill);
-            edge.setColor(CouchPlan.line(light));
+            if (dim != 0) { fill.setColor(dim); c.drawRoundRect(r, radius, radius, fill); }
+            edge.setColor(skin.line(light));
             float in = stroke / 2f;
             c.drawRoundRect(r.left + in, r.top + in, r.right - in, r.bottom - in, radius - in, radius - in, edge);
+        }
+
+        private int dim;
+        /** the picture behind it is dimmed («tvOS» over the page of apps): the glass too (0: no) */
+        void dim(int color) { if (dim != color) { dim = color; invalidateSelf(); } }
+
+        private Baked underOf;
+        private boolean underLight;
+        private int underColor;
+        private final RectF underBox = new RectF();
+
+        /** measured once for a picture and a place, not at every draw */
+        private int under(RectF r) {
+            if (underOf == now && underLight == light && underBox.equals(r)) return underColor;
+            underOf = now;
+            underLight = light;
+            underBox.set(r);
+            host.getLocationInWindow(at);
+            float k = 1080f / host.getResources().getDisplayMetrics().heightPixels;
+            return underColor = skin.under(now, kind, light, new float[] {(at[0] + r.left) * k, (at[1] + r.top) * k, (at[0] + r.right) * k, (at[1] + r.bottom) * k});
         }
 
         private void picture(Canvas c, RectF r, float radius, Shader s, Bitmap b, int alpha) {

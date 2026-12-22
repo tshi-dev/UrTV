@@ -54,6 +54,9 @@ final class GreetingText {
         }
     }
 
+    /** «tvOS»'s temperature (LAYOUT.md §11): one short word beside it, «غبار» before the sky's when there is some */
+    static String brief(int code, double dust) { return dust >= DUST ? S.t("غبار") : code == 0 || code == 1 ? S.t("صافي") : code == 3 ? S.t("غائم") : sky(code); }
+
     /** PM10 or dust in µg/m³ from which the air is «غبار», and «غبار كثيف»: the page's thresholds (told beside its condition word) */
     static final double DUST = 150, HEAVY_DUST = 400;
 

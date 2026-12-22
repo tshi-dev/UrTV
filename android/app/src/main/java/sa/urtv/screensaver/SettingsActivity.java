@@ -44,6 +44,7 @@ public class SettingsActivity extends Activity {
     private ScrollView scroll;
     private int sideWidth, pageWidth;   // px, fixed in onCreate: the side pane and the whole page
     private int gapPx;                  // px between the side and the rows
+    private TvosHub th;                 // its views (LAYOUT.md §11), with ts
     private TvosStyle ts;               // 4.4 beta 2 «tvOS»: the 4.3.2 screen's logic drawn in the tvOS manner (TvosStyle); null otherwise
     private CouchStyle cs;              // 4.4 with «كنبة» (the side list): couch-tv's settings, exactly (CouchStyle); null on the 4.3.2 screen
     private Page page;                  // a picker shown in place of the rows (couch-tv's choice pages), or null
@@ -188,6 +189,15 @@ public class SettingsActivity extends Activity {
         if (cs != null) {   // couch-tv: the whole screen within its safe area, a 36 rem side, a 4 rem gap; the rows' box 1.75 rem wider each side (the focus scales in it)
             width = getResources().getDisplayMetrics().widthPixels - 2 * cs.px(CouchStyle.SAFE_X);
             gapPx = cs.px(CouchStyle.GAP) - cs.px(CouchStyle.PAD);
+        }
+        if (ts != null) {   // «tvOS» (LAYOUT.md §11): the list at one side, the preview at the other, the same edges as the home
+            th = new TvosHub(this, look, ts.light, font("Thmanyah-Regular"), font("Thmanyah-Medium"));
+            width = th.px(TvosHub.WIDTH) + 2 * th.px(TvosHub.PAD);   // the rows' box a little wider: the focused one grows in it
+            gapPx = th.px(TvosHub.WIDTH - TvosHub.LIST - TvosHub.PREVIEW) - 2 * th.px(TvosHub.PAD);
+            list.setPadding(th.px(TvosHub.PAD), th.px(TvosHub.TITLE_TOP), th.px(TvosHub.PAD), th.px(48));
+            list.setClipToPadding(false);
+        }
+        if (cs != null) {
             list.setPadding(cs.px(CouchStyle.PAD), 0, cs.px(CouchStyle.PAD), cs.px(3f));
         }
         frame.addView(list, new FrameLayout.LayoutParams(-1, -2));
@@ -207,16 +217,17 @@ public class SettingsActivity extends Activity {
         sideBox = sideScroll;
         // fixed widths, worked out once (no weights): the side and the rows never move sideways (the TV test of 3.147: after 5 down and
         // 5 up the list went from the left half to the right half and back); the rows' width changes only between the categories and a category
-        sideWidth = cs != null ? cs.px(CouchStyle.SIDE) : Math.round(width * 0.36f) - dp(36);
+        sideWidth = cs != null ? cs.px(CouchStyle.SIDE) : th != null ? th.px(TvosHub.PREVIEW) + 2 * th.px(TvosHub.PAD) : Math.round(width * 0.36f) - dp(36);
         pageWidth = width;
         LinearLayout.LayoutParams sideLp = new LinearLayout.LayoutParams(sideWidth, -1);
         sideLp.setMarginEnd(gapPx);
         if (ts == null) {
         panes.addView(sideScroll, sideLp);
         panes.addView(scroll, new LinearLayout.LayoutParams(width - sideWidth - gapPx + (cs != null ? cs.px(CouchStyle.PAD) : 0), -1));
-        } else {   // «tvOS»: the rows at the start side, the section's icon at the other
-            sideLp.setMarginEnd(0);
-            sideLp.setMarginStart(gapPx);
+        } else {   // «tvOS»: the list on the left and the preview on the right, in Arabic too (the approved picture)
+            panes.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+            sideLp = new LinearLayout.LayoutParams(sideWidth, -1);
+            sideLp.leftMargin = gapPx;
             panes.addView(scroll, new LinearLayout.LayoutParams(width - sideWidth - gapPx, -1));
             panes.addView(sideScroll, sideLp);
         }
@@ -341,10 +352,12 @@ public class SettingsActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (classic) {   // 4.3.2: Back goes up a screen, the focus on the button it came from; on the first screen it leaves
+            if (screen == null && looksOpen) { looksOpen = false; hubAt = SettingsHub.LOOK; open(null); return; }   // «tvOS»: from the ready looks to the first screen
             if (screen == null) { super.onBackPressed(); return; }
             View r = focusedRow();
             if (r != null) lastRow.put(screen, (String) r.getTag());
-            hubAt = screen;
+            TvosHub.Row from = ts == null || tvRow == null ? null : TvosHub.of(tvRow);
+            hubAt = from != null && from.section.equals(screen) ? tvRow : screen;   // two rows of «tvOS» open one section: back to the one that did
             open(SettingsHub.parent(screen));
             return;
         }
@@ -701,14 +714,14 @@ public class SettingsActivity extends Activity {
         row("شكل التطبيقات", Prefs.appsStyleLabel(prefs.appsStyle()) + couchFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("شكل التطبيقات", Prefs.HOME_APPS_NAMES, java.util.Arrays.asList(Prefs.HOME_APPS).indexOf(Prefs.appsWay(prefs.appsStyle())), i -> prefs.setLookPart("apps", Prefs.HOME_APPS[i])); } });
         // 4.4 beta 2 (the owner): «محاذاة التطبيقات», the apps row in the middle (the default), right or left, in every look; the clock never moves
-        row("محاذاة التطبيقات", Prefs.appsAlignLabel(prefs.appsAlign()) + couchFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
+        row("محاذاة التطبيقات", Prefs.appsAlignLabel(prefs.appsAlign()) + (tvosFixed().isEmpty() ? couchFixed() : ""), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("محاذاة التطبيقات", Prefs.APPS_ALIGN_NAMES, java.util.Arrays.asList(Prefs.APPS_ALIGNS).indexOf(prefs.appsAlign()), i -> { prefs.setAppsAlign(Prefs.APPS_ALIGNS[i]); prefs.lookChanged(); }); } });
         // 4.5 «زجاجي»: its size and rows (the two rows always here, so the way can be set up before it is chosen)
-        row("حجم شريط tvOS", Prefs.glassSizeLabel(prefs.glassSize()), R.drawable.ic_eye, new Runnable() { public void run() {
+        row("حجم شريط tvOS", Prefs.glassSizeLabel(prefs.glassSize()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
             String[] names = new String[Prefs.GLASS_SIZES.length];
             for (int k = 0; k < names.length; k++) names[k] = Prefs.glassSizeLabel(Prefs.GLASS_SIZES[k]);
             pickOne("حجم شريط tvOS", names, java.util.Arrays.asList(Prefs.GLASS_SIZES).indexOf(prefs.glassSize()), i -> prefs.setGlassSize(Prefs.GLASS_SIZES[i])); } });
-        row("صفوف شريط tvOS", Prefs.glassRowsLabel(prefs.glassRows()), R.drawable.ic_eye, new Runnable() { public void run() {
+        row("صفوف شريط tvOS", Prefs.glassRowsLabel(prefs.glassRows()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("صفوف شريط tvOS", Prefs.GLASS_ROWS_NAMES, java.util.Arrays.asList(Prefs.GLASS_ROWS).indexOf(prefs.glassRows()), i -> prefs.setGlassRows(Prefs.GLASS_ROWS[i])); } });
         row("حزم الآفاق", labels(Prefs.SCENE_PACKS, prefs.scenePacks(), "آفاق السعودية"), R.drawable.ic_eye,
             new Runnable() { public void run() { pickMany("scenePacks", "حزم الآفاق", Prefs.SCENE_PACKS, "بدون اختيار = آفاق السعودية"); } });
@@ -924,6 +937,7 @@ public class SettingsActivity extends Activity {
         if (prefs.betaOn()) row("أرسل ملاحظة عن النسخة التجريبية", "رمز QR يفتح صفحة الإرسال في جوالك، وتكتب ملاحظتك هناك", R.drawable.ic_settings,
             new Runnable() { public void run() { openReport(); } });
         arrange();   // the rows in their section's order, with its headers
+        if (tiles && ts != null) { tvosHub(want, wasIndex); return; }   // «tvOS»: its own first screen
         if (tiles) { hub(want, wasIndex); return; }   // 4.3.2: a screen of buttons, after the rows were made (none of them is shown on it)
         if (sideFocus) {   // the focus stays on (or goes to) the section's item in the side list: the rows are only shown
             sideFocus = false;
@@ -1557,7 +1571,7 @@ public class SettingsActivity extends Activity {
         LinearLayout line = null;
         int inLine = 0;
         for (int i = 0; i < cats.length; i++) {
-            boolean alone = (wide && i == 0) || ts != null;   // «tvOS»: one section a line
+            boolean alone = wide && i == 0;
             if (alone || inLine == 0) {
                 line = new LinearLayout(this);
                 line.setOrientation(LinearLayout.HORIZONTAL);
@@ -1582,13 +1596,6 @@ public class SettingsActivity extends Activity {
             t.setNextFocusDownId(tiles.get(SettingsHub.next(i, tiles.size(), 1, wide)).getId());
             t.setNextFocusLeftId(tiles.get(SettingsHub.next(i, tiles.size(), left, wide)).getId());
             t.setNextFocusRightId(tiles.get(SettingsHub.next(i, tiles.size(), right, wide)).getId());
-        }
-        if (ts != null) for (int i = 0; i < tiles.size(); i++) {   // «tvOS»: one column, up and down; the sides stay
-            View t = tiles.get(i);
-            t.setNextFocusUpId(tiles.get(Math.max(0, i - 1)).getId());
-            t.setNextFocusDownId(tiles.get(Math.min(tiles.size() - 1, i + 1)).getId());
-            t.setNextFocusLeftId(t.getId());
-            t.setNextFocusRightId(t.getId());
         }
         restoreFocus(want, wasIndex, 0);
     }
@@ -1643,7 +1650,7 @@ public class SettingsActivity extends Activity {
             hubAt = cat;
             open(cat);
         });
-        card.setOnFocusChangeListener((x, has) -> { paintState(v, mark, shown, state, has); if (has) topWhenFirst(x); if (ts != null) tvosFocus(x, has, cat); });
+        card.setOnFocusChangeListener((x, has) -> { paintState(v, mark, shown, state, has); if (has) topWhenFirst(x); });
         glassCard(card);
         return card;
     }
@@ -1800,11 +1807,12 @@ public class SettingsActivity extends Activity {
     // ---- 4.4 «كنبة»: the settings in couch-tv's style (CouchStyle; docs/mockups/settings-couchtv/, approved by the owner) ----
 
     /** 4.4 «كنبة» draws its clock, tray and cards one way (docs/design/LAYOUT.md §10): these rows keep the person's choice for the other looks and say so */
-    private String couchFixed() { return "couch".equals(prefs.homeLayout()) ? "، ثابت في «كنبة»" : ""; }
+    private String couchFixed() { return "couch".equals(prefs.homeLayout()) ? "، ثابت في «كنبة»" : tvosFixed(); }
+    private String tvosFixed() { return Prefs.TVOS_LAYOUT.equals(prefs.homeLayout()) ? "، ثابت في «tvOS»" : ""; }   // the same in «tvOS» (§11): its clock, its one large card and its wide tiles
 
     /** «كنبة»: the veil over the home's scene, blurred, under the settings (0: another style); one flat colour on a weak TV («الوضع الخفيف») */
     private int couchVeil() {
-        if (cs == null || root == null) return 0;
+        if (cs == null && ts == null || root == null) return 0;
         look = GlassSource.look(this);
         CouchStyle.apply(look.light);   // rc7: light when the person switched to light (THEME.md's light tokens), else the soft dark
         boolean lite = "on".equals(prefs.lite()) || ("auto".equals(prefs.lite()) && Prefs.lowRam(this));
@@ -1816,25 +1824,19 @@ public class SettingsActivity extends Activity {
     /** the tvOS colours over the person's look, and its veil over the blurred home (stronger on a weak TV) */
     private void tvosVeil() {
         if (ts == null || root == null) return;
-        look = ts.look(look);
-        android.graphics.drawable.Drawable bg = root.getBackground();
-        android.graphics.drawable.Drawable veil = new android.graphics.drawable.ColorDrawable(ts.veil());
-        root.setBackground(bg == null ? veil : new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {bg, veil}));
+        look = ts.look(look);   // the page is the home's blurred picture under one veil (couchVeil), as in «كنبة»
+        if (th != null) th.look = look;
     }
 
-    private ImageView tvosGlyph;
-    private TextView tvosAbout;
+    private boolean looksOpen;   // on the first screen, the ready looks are shown (OK on «الشكل»)
+    private String tvRow;        // the row of the first screen opened last
+    private boolean homeRead;    // the home's own picture was asked for on this visit
+    private static final String LOOKS_ROW = "looks:";
 
-    /** the screen's name over its rows («الإعدادات» on the first), and the side: the shown section's icon large in its glass square, its line under it */
+    /** the screen's name over its rows («الإعدادات» on the first), and the preview beside them: the home as it is now, a title and two short lines */
     private void tvosHead() {
-        TextView title = new TextView(this);
-        title.setText(Words.of(screen == null ? "الإعدادات" : SettingsHub.name(screen)));
-        title.setTextColor(look.text);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30);
-        title.setTypeface(font("ThmanyahDisplay-Bold"));
-        title.setGravity(Gravity.CENTER_HORIZONTAL);
-        title.setPadding(0, 0, 0, dp(14));
-        list.addView(title, new LinearLayout.LayoutParams(-1, -2));
+        if (screen != null) looksOpen = false;
+        list.addView(th.title(Words.of(screen != null ? SettingsHub.name(screen) : looksOpen ? "الشكل" : "الإعدادات")), new LinearLayout.LayoutParams(-1, -2));
         side.removeAllViews();
         sideItems.clear();
         sideBox.setVisibility(View.VISIBLE);
@@ -1843,45 +1845,82 @@ public class SettingsActivity extends Activity {
             scroll.getLayoutParams().width = rowsWidth;
             scroll.requestLayout();
         }
-        side.setGravity(Gravity.CENTER_HORIZONTAL);
-        int box = Math.min(Math.round(sideWidth * TvosStyle.GLYPH_SIDE), dp(TvosStyle.GLYPH_MAX_DP));
-        FrameLayout square = new FrameLayout(this);
-        square.setBackground(ts.glyphBox(box * TvosStyle.GLYPH_CORNER, dp(1)));
-        tvosGlyph = new ImageView(this);
-        tvosGlyph.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        int icon = Math.round(box * TvosStyle.GLYPH_ICON);
-        square.addView(tvosGlyph, new FrameLayout.LayoutParams(icon, icon, Gravity.CENTER));
-        LinearLayout.LayoutParams sq = new LinearLayout.LayoutParams(box, box);
-        sq.topMargin = dp(56);
-        side.addView(square, sq);
-        tvosAbout = new TextView(this);
-        tvosAbout.setTextColor(look.sub);
-        tvosAbout.setTextSize(TypedValue.COMPLEX_UNIT_SP, HINT_SP);
-        tvosAbout.setTypeface(font("Thmanyah-Regular"));
-        tvosAbout.setGravity(Gravity.CENTER_HORIZONTAL);
-        tvosAbout.setLineSpacing(dp(4), 1f);
-        tvosAbout.setTextDirection(Dir.text());
-        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(box + dp(40), -2);
-        ap.topMargin = dp(18);
-        side.addView(tvosAbout, ap);
-        tvosShow(screen == null ? (hubAt != null ? hubAt : SettingsHub.LOOK) : screen);
+        th.forget();
+        th.preview(side, TvosHub.PREVIEW_TOP);
+        if (!homeRead) {
+            homeRead = true;
+            final long since = prefs.previousLookAt();
+            pics.execute(() -> {
+                final Bitmap b = TvosHub.homePicture(getApplicationContext(), since);
+                if (b != null) runOnUiThread(() -> { if (isDestroyed() || isFinishing()) return; th.keep(b); if (tvShown != null) tvosShow(tvShown); });
+            });
+        }
+        if (screen != null) { TvosHub.Row at = tvRow == null ? null : TvosHub.of(tvRow); tvosShow(at != null && at.section.equals(screen) ? tvRow : screen); }
     }
 
-    /** the side shows this section: its icon and its line */
-    private void tvosShow(String cat) {
-        if (tvosGlyph == null || cat == null) return;
-        android.graphics.drawable.Drawable d = getDrawable(classicIcon(cat)).mutate();
-        d.setTint(look.text);
-        tvosGlyph.setImageDrawable(d);
-        tvosAbout.setText(conv(SettingsHub.about(cat)));
+    private String tvShown;
+
+    /** the preview is about this row of the first screen */
+    private void tvosShow(String key) {
+        TvosHub.Row r = TvosHub.of(key);
+        if (r == null) return;
+        tvShown = key;
+        th.words(Words.of(r.name), Words.of(r.one) + "\n" + Words.of(r.two));
+        if (r.picture) th.home(this::setAssetPicture, prefs.preset()); else th.icon(TvosHub.REMOTE.equals(key) ? R.drawable.ic_settings : classicIcon(key));
     }
 
-    /** a section's button with the focus: the side shows it, and it grows a little (not on a weak TV) */
-    private void tvosFocus(View x, boolean has, String cat) {
-        if (has) tvosShow(cat);
-        float s = has ? ts.grow() : 1f;
-        x.animate().scaleX(s).scaleY(s).setDuration(ts.light ? 0 : FOCUS_MS).setInterpolator(Motion.ease()).start();
-        x.setTranslationZ(has && !ts.light ? dp(4) : 0);
+    /** what is set now, short, at the row's far end */
+    private String tvosValue(String key) {
+        switch (key) {
+            case SettingsHub.LOOK: return Prefs.presetName(prefs.preset());
+            case TvosHub.CARDS: { int n = 0; for (String p : prefs.homePanels()) if (!"none".equals(p)) n++; return TvosHub.cards(n, arabicNum(n)); }
+            case SettingsHub.PHOTOS: return "scenes".equals(prefs.homeBg()) ? labels(Prefs.SCENE_PACKS, prefs.scenePacks(), "آفاق السعودية") : Prefs.homeBgLabel(prefs.homeBg());
+            case TvosHub.CLEAN: { Boolean on = homeCleanSeen(); return on == null ? "" : on ? "مفعّل" : "مطفأ"; }
+            case SettingsHub.PRAY: return Words.city(prefs.city());
+            case SettingsHub.LANG: return langLabel();
+            default: return "";
+        }
+    }
+
+    /** «tvOS»'s first screen: the approved groups of rows; or, after OK on «الشكل», the ready looks and the way to every part of the look */
+    private void tvosHub(String want, int wasIndex) {
+        final List<View> cards = new ArrayList<>();
+        if (!looksOpen) for (final TvosHub.Row r : TvosHub.ROWS) {
+            if (sectionGone(r.section)) continue;
+            cards.add(tvosAdd(th.card(Words.of(r.name), conv(tvosValue(r.key)), "hub:" + r.key), r.group && !cards.isEmpty(), () -> tvosShow(r.key), () -> tvosOpen(r)));
+        } else {
+            tvShown = null;
+            for (int i = 0; i < Prefs.PRESETS.length; i++) {
+                final int k = i;
+                final String key = Prefs.PRESETS[i];
+                boolean now = key.equals(prefs.preset());
+                cards.add(tvosAdd(th.card(conv(Prefs.PRESET_NAMES[i]), Words.of(now ? "الحالي" : ""), LOOKS_ROW + key), false,
+                    () -> { th.words(conv(Prefs.PRESET_NAMES[k]), conv(Prefs.PRESET_ABOUT[k])); if (key.equals(prefs.preset())) th.home(this::setAssetPicture, key); else th.asset(this::setAssetPicture, key); },
+                    () -> { if (Prefs.fullDesign(key) && !prefs.homePanels().isEmpty()) askCards(key); else applyPreset(key); }));
+            }
+            cards.add(tvosAdd(th.card(Words.of("كل خيارات الشكل"), "", LOOKS_ROW + "all"), true,
+                () -> { th.words(Words.of("كل خيارات الشكل"), Words.of("الألوان والبطاقات والساعة والتطبيقات.") + "\n" + Words.of("كل خيار لحاله.")); th.home(this::setAssetPicture, prefs.preset()); },
+                () -> { tvRow = SettingsHub.LOOK; open(SettingsHub.LOOK); }));
+            if (want == null || !want.startsWith(LOOKS_ROW)) want = LOOKS_ROW + prefs.preset();
+        }
+        TvosHub.column(cards);
+        restoreFocus(want, wasIndex, 0);
+    }
+
+    private View tvosAdd(View card, boolean group, Runnable show, Runnable act) {
+        card.setOnClickListener(x -> act.run());
+        card.setOnFocusChangeListener((x, has) -> { th.focus(x, has); if (has) { show.run(); topWhenFirst(x); } });
+        list.addView(card, th.place(group));
+        return card;
+    }
+
+    private void tvosOpen(TvosHub.Row r) {
+        tvRow = hubAt = r.key;
+        if (SettingsHub.LOOK.equals(r.key)) { looksOpen = true; open(null); return; }
+        if (SettingsHub.SEARCH.equals(r.key)) { searchSettings(); return; }
+        if (TvosHub.CLEAN.equals(r.key)) { launchedRow = "hub:" + r.key; openClean(); return; }
+        if (!r.at.isEmpty()) forceWant = r.at;
+        open(r.section);
     }
 
     /** couch-tv's side: «الإعدادات», the round search button beside it (couch-tv has no search), then the sections */

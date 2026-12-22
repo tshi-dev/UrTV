@@ -33,6 +33,9 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
     /** the home around it: the glass of the picture showing; its own photos asked for (true) or no longer under anything (false): only then may they go; the digits moved */
     interface Home { void glass(CouchGlass.Baked b, long fadeMs); void photos(boolean wanted); void moved(); }
 
+    /** a look with no big digits on its pictures («tvOS») bakes its own glass, off the UI thread; null: «كنبة» */
+    interface Baker { CouchGlass.Baked bake(Bitmap photo); }
+
     /** a picture, whole: the photo (null: the home's own photo is under the clock) and its finished clock */
     private static final class Picture implements CouchShow.Shot {
         ScenePlan.Scene scene;
@@ -69,6 +72,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
     private final int tier, w, h;
     private final Typeface face;
     private final Home home;
+    private final Baker bare;
     private final Handler ui = new Handler(Looper.getMainLooper()), timer = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Slot[] slots = new Slot[2];
@@ -84,8 +88,11 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
     private int wallGen;
     private String time = "";
 
-    CouchStage(Context c, int tier, Typeface face, Home home) {
+    CouchStage(Context c, int tier, Typeface face, Home home) { this(c, tier, face, home, null); }
+
+    CouchStage(Context c, int tier, Typeface face, Home home, Baker bare) {
         super(c);
+        this.bare = bare;
         app = c.getApplicationContext();
         this.tier = tier;
         this.face = face;
@@ -198,14 +205,14 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         io.execute(() -> {
             final Picture p = new Picture();
             p.depth = CouchDepth.FRONT;
-            try {
+            if (bare == null) try {
                 Bitmap small = Bitmap.createScaledBitmap(photo, GlassStyle.W, GlassStyle.H, true);
                 int[] px = new int[GlassStyle.W * GlassStyle.H];
                 small.getPixels(px, 0, GlassStyle.W, 0, 0, GlassStyle.W, GlassStyle.H);
                 p.pale = PhotoGlassPlan.pale(px, GlassStyle.W, GlassStyle.H, CouchPlan.clockBox(1920, 1080), 1920, 1080);
                 p.glass = Bitmap.createBitmap(GlassStyle.blur(px, GlassStyle.W, GlassStyle.H), GlassStyle.W, GlassStyle.H, Bitmap.Config.ARGB_8888);
             } catch (RuntimeException | OutOfMemoryError e) { /* the plain light digits */ }
-            p.baked = CouchGlass.bake(photo, p.glass, p.pale, p.depth.top, Ram.low(app), -1);
+            p.baked = bare != null ? bare.bake(photo) : CouchGlass.bake(photo, p.glass, p.pale, p.depth.top, Ram.low(app), -1);
             p.time = t;
             p.art = art(p, t);
             ui.post(() -> {
@@ -284,6 +291,16 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
     @Override public CouchShow.Shot make(ScenePlan.Scene s, String t) {
         Picture p = new Picture();
         p.scene = s;
+        if (bare != null) {   // the photo alone
+            byte[] b = bytes(s, ".jpg");
+            p.photo = b == null ? null : decode(b, ScenePlan.decodeWidth(tier, w), tier != ScenePlan.NORMAL);
+            if (p.photo == null) return miss(s, b == null ? "file" : "decode");
+            p.depth = CouchDepth.FRONT;
+            p.baked = bare.bake(p.photo);
+            p.time = t;
+            p.art = CouchClock.Art.NONE;
+            return p;
+        }
         byte[] photo = bytes(s, ".jpg"), glass = bytes(s, "-glass.jpg");
         if (photo == null || glass == null) return miss(s, "file");
         p.photo = decode(photo, ScenePlan.decodeWidth(tier, w), tier != ScenePlan.NORMAL);
@@ -312,7 +329,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         return null;
     }
 
-    private CouchClock.Art art(Picture p, String t) { return CouchClock.draw(t, face, p.glass, p.pale, p.baked.tint, p.baked.lift, p.depth.top, p.cut, w, h); }
+    private CouchClock.Art art(Picture p, String t) { return bare != null ? CouchClock.Art.NONE : CouchClock.draw(t, face, p.glass, p.pale, p.baked.tint, p.baked.lift, p.depth.top, p.cut, w, h); }
 
     @Override public CouchShow.Shot again(CouchShow.Shot of, String t) {
         CouchClock.Art a = art((Picture) of, t);

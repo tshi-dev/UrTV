@@ -49,7 +49,9 @@ tick = main[main.index("private boolean couchTick("):main.index("private boolean
 come = tick[tick.index("if (sceneHome != null) {"):tick.index("if (photoGlass != null)")]
 check("from the other looks' scenes to this look: the last picture stays as a photo, and with the home's own photos the next one is asked for at once",
       come.index("sceneHome.picture()") < come.index("sceneHome.shutdown()") < come.index("scenesOn = false;") < come.index("photoStays(last);") < come.index('if (!"scenes".equals(cfg.homeBg)) nextWallpaper();'))
-check("and back the same", tick.index("couch.stage.picture()") < tick.index("couch.shutdown()") < tick.rindex("photoStays(last);") < tick.index("else if (!photo) nextWallpaper();") and "sceneHome.stand(sceneFrom)" in main)
-check("the home passes that request on", "couch.stage.trim()" in main)
+left = main[main.index("private void ownLeave("):main.index("private void tvEnter(")]   # «كنبة» and «tvOS» (§11) leave the same way, one to the other too
+check("and back the same, and between «كنبة» and «tvOS»", left.index("stage().picture()") < left.index("couch.shutdown()") < left.index("tvLeave()") < left.index("photoStays(last);") < left.index("else if (!photo) nextWallpaper();") and "sceneHome.stand(sceneFrom)" in main
+      and tick.index("if (couch != null && wantTv || tv != null && want) { ownLeave(cfg);") < tick.index("tvEnter()") and "} else ownLeave(cfg);" in tick)
+check("the home passes that request on", "if (stage() != null) stage().trim();" in main)
 print("all passed" if not failed else f"{failed} failed")
 sys.exit(bool(failed))

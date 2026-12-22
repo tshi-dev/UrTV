@@ -29,16 +29,19 @@ public final class PerfFirstBuildRun {
 @FIRSTLOOK@
     /** couchTick: «كنبة» comes or goes with the layout; true when it turned */
     static final class Couch { void light(boolean l) { } }
-    Couch couch;
+    Couch couch, tv;   // «tvOS» the same way
+@OWNWAY@
+    void ownLight(boolean l) { }
     boolean couchTick(ConfigSnapshot k) {
-        boolean want = "couch".equals(k.homeLayout);
-        if (want == (couch != null)) return false;
+        boolean want = "couch".equals(k.homeLayout), wantTv = "tvos".equals(k.homeLayout);
+        if (want == (couch != null) && wantTv == (tv != null)) return false;
         couch = want ? new Couch() : null;
+        tv = wantTv ? new Couch() : null;
         return true;
     }
     void row(ConfigSnapshot cfg) {
         boolean couchTurned = couchTick(cfg);
-        light(couch == null && cfg.light);   // «كنبة» has its own light mode: the rest of the home stays dark under it (applyLook)
+        light(couch == null && tv == null && cfg.light);   // «كنبة» and «tvOS» have their own light mode: the rest of the home stays dark under it (applyLook)
 @ROW@
     }
     public static void main(String[] a) {   // "kept fresh": each "way,layout,size,rows,l|d"

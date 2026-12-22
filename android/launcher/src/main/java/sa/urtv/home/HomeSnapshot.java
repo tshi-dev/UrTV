@@ -66,6 +66,9 @@ final class HomeSnapshot {
         if (f != null) for (File x : f) x.delete();
     }
 
+    static File picture(Context c) { return new File(dir(c), FILE); }
+    static long taken(Context c) { File f = picture(c); return f.isFile() && new File(dir(c), META).isFile() ? f.lastModified() : 0L; }
+
     /** the picture to draw, or null (none, stale, another key, unreadable) */
     static Bitmap load(Context c, int w, int h) {
         if (DebugFlags.on(c, "nosnapshot")) return null;   // a tester's switch
