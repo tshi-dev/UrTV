@@ -29,11 +29,8 @@ public class NightActivity extends GameActivity {
     private boolean onPhones() { return phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
     private void start() { if (!openPhones()) return; screen = Screen.LOBBY; phoneLobby = true; redraw(); }
     private void startWithPhones() {
-        int n = phones.room.count();
-        if (n < NightGame.MIN_PLAYERS) return;
-        if (n > NightGame.MAX_PLAYERS) { toast(S.t("اللعبة تاخذ لين عشرة لاعبين")); return; }
-        phones.room.start(); phoneLobby = false;
-        names = phones.room.names().toArray(new String[0]);
+        String[] in = takeSeats(NightGame.MIN_PLAYERS, NightGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in == null) return;
+        int n = in.length; names = in;
         game = new NightGame(n, rnd); toRoles();
     }
     private String roleName(int r) { return r == NightGame.WOLF ? S.t("ذئب") : r == NightGame.GUARD ? S.t("حارس") : r == NightGame.SEER ? S.t("عرّاف") : S.t("قروي"); }
@@ -107,7 +104,7 @@ public class NightActivity extends GameActivity {
                     int r = game.role[p];
                     if (r == NightGame.WOLF) game.wolf(p, a);
                     else if (r == NightGame.GUARD) game.guard(p, a);
-                    else { Boolean w = game.seer(p, a); if (w != null) phones.room.card(p, GamePhoneRoom.SECRET, names[p], w ? S.t("%s ذئب", names[a]) : S.t("%s ليس ذئبًا", names[a]), S.t("لا تقولها بصوت عالٍ"), null, null, -1); }
+                    else { Boolean w = game.seer(p, a); if (w != null) phones.room.card(p, GamePhoneRoom.SECRET, names[p], w ? S.t("%s ذئب", names[a]) : S.t("%s مو ذئب", names[a]), S.t("لا تقولها بصوت عالٍ"), null, null, -1); }
                 }
                 if (game.nightDone() || age >= NIGHT_MS) toDay();
                 break;
@@ -160,8 +157,8 @@ public class NightActivity extends GameActivity {
                 break;
             case DAY: {
                 boolean none = game.outLast < 0;
-                question(S.t("طلع الصباح"), none ? (game.savedLast ? S.t("الحارس أنقذ أحدًا، ما أحد طلع") : S.t("ما أحد طلع الليلة")) : S.t("طلع من القرية: %s", names[game.outLast]), 420);
-                if (!none) root.addView(centered(S.t("كان %s", roleName(game.role[game.outLast])), 64, L.ink, true), at(1728, 90, 96, 470));
+                question(S.t("طلع الصباح"), none ? (game.savedLast ? S.t("الحارس أنقذ أحدًا، ما أحد طلع") : S.t("ما أحد طلع الليلة")) : S.t("خارج القرية: %s", names[game.outLast]), 420);
+                if (!none) root.addView(centered(S.t("الدور: %s", roleName(game.role[game.outLast])), 64, L.ink, true), at(1728, 90, 96, 470));
                 timer = new TickTimer((int) (TALK_MS / 1000), 370); timer.set((int) ((TALK_MS - (System.currentTimeMillis() - phaseAt) + 999) / 1000));
                 root.addView(centered(S.t("باقي في القرية: %s", aliveLine()), 44, L.ink(0xCC), true), at(1728, 110, 96, 620));
                 root.addView(centered(S.t("تكلموا: مين الذئب؟"), 64, L.ink, true), at(1728, 90, 96, 780));
@@ -175,8 +172,8 @@ public class NightActivity extends GameActivity {
                 hints(S.t("اختيار"), S.t("عدّوا الأصوات"), S.t("رجوع"), S.t("إيقاف"));
                 break;
             case VOTED:
-                question(S.t("نتيجة التصويت"), game.voteOut < 0 ? S.t("تعادل، ما أحد طلع") : S.t("طلع من القرية: %s", names[game.voteOut]), 420);
-                if (game.voteOut >= 0) root.addView(centered(S.t("كان %s", roleName(game.role[game.voteOut])), 64, L.ink, true), at(1728, 90, 96, 470));
+                question(S.t("نتيجة التصويت"), game.voteOut < 0 ? S.t("تعادل، ما أحد طلع") : S.t("خارج القرية: %s", names[game.voteOut]), 420);
+                if (game.voteOut >= 0) root.addView(centered(S.t("الدور: %s", roleName(game.role[game.voteOut])), 64, L.ink, true), at(1728, 90, 96, 470));
                 root.addView(centered(S.t("باقي في القرية: %s", aliveLine()), 44, L.ink(0xCC), true), at(1728, 110, 96, 620));
                 hints(S.t("اختيار"), S.t("الليل"), S.t("رجوع"), S.t("إيقاف"));
                 break;

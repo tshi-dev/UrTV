@@ -73,13 +73,11 @@ public class EngineGameActivity extends GameActivity {
         screen = Screen.LOBBY; phoneLobby = true; redraw();
     }
     private void startWithPhones() {
-        int n = phones.room.count();
-        if (n < def.minPlayers) return;
-        if (n > def.maxPlayers) { toast(S.t("اللعبة تتسع لعدد أقل من اللاعبين")); return; }
+        String[] in = takeSeats(def.minPlayers, def.maxPlayers, S.t("اللعبة تتسع لعدد أقل من اللاعبين")); if (in == null) return;
+        int n = in.length;
         teams = def.teams && chips.get("teams") != null ? chips.picked("teams") == 0 ? 0 : chips.picked("teams") + 1 : 0;
         if (teams > n) teams = 0;
-        phones.room.start(); phoneLobby = false;
-        names = phones.room.names().toArray(new String[0]);
+        names = in;
         try { eng = new GameEngine(def, def.items, n, teams, rnd, new HashSet<>(recent())); } catch (IllegalArgumentException e) { toast(S.t("قريبًا")); closePhones(); screen = Screen.SETUP; redraw(); return; }
         sideNames = def.score.equals("bank") ? new String[] {S.t("الفريق كله")} : teams > 0 ? teamNames(teams) : names;
         score = new GameScore(eng.sides);
@@ -169,7 +167,7 @@ public class EngineGameActivity extends GameActivity {
 
     /** the phone that pressed first speaks; the others wait, the host calls it right or wrong */
     private void speaker(int p) {
-        for (int i = 0; i < eng.players; i++) phones.room.hold(i, i == p ? S.t("جاوب بصوت عالٍ") : S.t("%s يجاوب", names[p]));
+        for (int i = 0; i < eng.players; i++) phones.room.hold(i, i == p ? S.t("جاوب بصوت عالٍ") : S.t("الجواب عند %s", names[p]));
         play(QuizSound.TICK);
     }
     private void judge(boolean ok) {
@@ -214,7 +212,7 @@ public class EngineGameActivity extends GameActivity {
     private void drawRound(boolean reveal) {
         GameDef.Item it = eng.item();
         String meta = S.t("السؤال %s من %s", num(eng.index + 1), num(eng.total()));
-        String words = it.t.equals("draw") ? S.t("%s يرسم، والباقي يخمّن", names[eng.drawer()]) : it.t.equals("blank") ? fill(q(), reveal, it) : it.q.get(en).isEmpty() ? "" : q();
+        String words = it.t.equals("draw") ? S.t("الرسم عند %s، والباقي يخمّن", names[eng.drawer()]) : it.t.equals("blank") ? fill(q(), reveal, it) : it.q.get(en).isEmpty() ? "" : q();
         question(meta, words, 400);
         if (!reveal) { timer = new TickTimer(eng.def.seconds, 348); timer.set((int) ((eng.def.seconds * 1000L - (System.currentTimeMillis() - phaseAt) + 999) / 1000)); }
         switch (it.t) {

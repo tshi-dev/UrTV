@@ -49,11 +49,8 @@ public class LogicActivity extends GameActivity {
         screen = Screen.LOBBY; phoneLobby = true; redraw();
     }
     private void startWithPhones() {
-        int n = phones.room.count();
-        if (n < EmojiGame.MIN_PLAYERS) return;
-        if (n > 8) { toast(S.t("اللعبة تتسع لثمانية لاعبين")); return; }
-        phones.room.start(); phoneLobby = false;
-        names = phones.room.names().toArray(new String[0]);
+        String[] in = takeSeats(EmojiGame.MIN_PLAYERS, 8, S.t("اللعبة تتسع لثمانية لاعبين")); if (in == null) return;
+        int n = in.length; names = in;
         int total = EmojiGame.QUESTIONS[chips.picked("count")], fromBank = Math.min(total * 2 / 5, bank.size());
         List<EmojiGame.Puzzle> picks = new ArrayList<>(EmojiGame.pick(bank, fromBank, false, new HashSet<>(GamePrefs.recent(this, id())), rnd));
         picks.addAll(LogicItems.generate(total - picks.size(), rnd)); Collections.shuffle(picks, rnd);

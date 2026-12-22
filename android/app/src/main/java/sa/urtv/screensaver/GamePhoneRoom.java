@@ -62,6 +62,7 @@ final class GamePhoneRoom implements PhoneRoom {
         }
         wrongCodes = 0;
         Seat known = byToken(token);
+        if (known != null && known.left && phase == Phase.LOBBY && active() >= limit) return new QuizRoom.Result(false, "full", null);   // it left, and someone else took the last place meanwhile
         if (known != null) { known.left = false; known.lastSeen = now; version++; if (sitsElse(known)) known.person = GamePeople.free(people()); return new QuizRoom.Result(true, null, known.who); }   // the same phone coming back keeps its seat
         if (phase != Phase.LOBBY) return new QuizRoom.Result(false, "closed", null);   // a game in play takes no one new
         String n = QuizRoom.cleanName(name);
@@ -204,11 +205,19 @@ final class GamePhoneRoom implements PhoneRoom {
     synchronized Phase phase() { return phase; }
 
     /** the lobby ends: nobody new joins (a phone that left is dropped now, so the seats are the players) */
-    synchronized void start() {
-        if (phase != Phase.LOBBY) return;
+    synchronized void start() { start(0, Integer.MAX_VALUE); }
+    /**
+     * The lobby ends with the ones who are in it now, and their names are the players: the count, the check and the freeze are one step, so a phone that leaves or joins on the
+     * server's thread at that moment is either in the game or not, never half. Null (and the lobby stays) when they are fewer than `min` or more than `max`.
+     */
+    synchronized String[] start(int min, int max) {
+        if (phase != Phase.LOBBY || active() < min || active() > max) return null;
         for (int i = seats.size() - 1; i >= 0; i--) if (seats.get(i).left) { gone.add(seats.get(i).who.token); seats.remove(i); }
         phase = Phase.PLAY; version++;
+        return names().toArray(new String[0]);
     }
+    /** the seats of the ones who are here, in their order: a phone that left the lobby keeps its number until the start, but it is not a player */
+    synchronized int[] sitting() { int[] r = new int[active()]; int k = 0; for (int i = 0; i < seats.size(); i++) if (!seats.get(i).left) r[k++] = i; return r; }
 
     /** `seat` shows a new card: the old one is gone, anything it had not yet sent is dropped. `self` is the option the phone may not choose (its own name in a vote) or -1. Returns the card's id. */
     synchronized int card(int seat, String kind, String title, String text, String note, String[] opts, int[] acts, int self) { return card(seat, kind, title, text, note, opts, acts, self, ""); }
@@ -226,6 +235,8 @@ final class GamePhoneRoom implements PhoneRoom {
 
     /** the first answer the phone sent for its current card, or -1 */
     synchronized int reply(int seat) { Integer a = seats.get(seat).inbox.peekFirst(); return a == null ? -1 : a; }
+    /** the same, but only when it answers the card `card` (the number card() gave): an answer to any other card is an old one and counts for nothing */
+    synchronized int reply(int seat, int card) { return card != 0 && seats.get(seat).cardId == card ? reply(seat) : -1; }
     /** the seat whose phone answered its current card first (a buzzer), or -1 when none has; seats on the same millisecond: the lower seat */
     synchronized int firstReplied() {
         int best = -1;

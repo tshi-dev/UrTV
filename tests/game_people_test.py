@@ -76,9 +76,9 @@ check("everything that is only decoration goes through GameScene, and each of it
 check("the phone in the simple look draws no character", "var p = simple ? null : person(id); if (!p) return null;" in page.split("function man(id, face, w) {")[1][:120])
 
 # ---- a weak TV, an old Android
-check("nothing moves with the animations off, on a weak TV or with the light mode; the moves stop when the screen leaves the front; the pictures go when it closes",
-      "animate && !prefs.liteNow(this)" in base and "animate = tier != Prefs.RAM_LOW && anim > 0f;" in base and "anim > 0 && !low && !new Prefs(this).liteNow(this)" in hub and scene.count("if (!moves") + scene.count("|| !moves)") >= 2
-      and "if (scene != null) scene.stop();" in base.split("protected void onPause()")[1][:300] and "scene.stop(); super.onPause();" in hub and "scene.close(); super.onDestroy();" in base and "scene.close(); super.onDestroy();" in hub and "b.recycle()" in art.split("void close()")[1][:400])
+check("nothing moves with the animations off, on a weak TV or with the light mode; every move (sitting down too) stops when the screen leaves the front and a late redraw behind another screen starts none; the pictures go when it closes",
+      "animate && !prefs.liteNow(this)" in base and "animate = tier != Prefs.RAM_LOW && anim > 0f;" in base and "anim > 0 && !low && !new Prefs(this).liteNow(this)" in hub and "if (!moves || resting) return;" in scene and "v == null || !moves || resting" in scene and "if (resting) { end.run(); return; }" in scene and ".animate()" not in scene
+      and "if (scene != null) scene.rest();" in base.split("protected void onPause()")[1][:300] and "scene.rest(); super.onPause();" in hub and "scene.wake();" in hub and "scene.wake();" in base and "resting = true; stop();" in scene and "scene.close(); super.onDestroy();" in base and "scene.close(); super.onDestroy();" in hub and "b.recycle()" in art.split("void close()")[1][:400])
 kit = [f for f in ("QuizGamesActivity", "GameActivity", "GameScene", "GameArt", "DominoActivity", "OddOneActivity")]
 check("no view is told its next focus (one that named itself froze Android 8.0): the pages move their own focus by keys, and the pictures never take it",
       all("setNextFocus" not in src(f + ".java") and "nextFocus" not in src(f + ".java") for f in kit) and "v.setFocusable(false)" in scene and not re.search(r"setFocusable\(true\)|requestFocus", "".join(code(src(f + ".java")) for f in ("QuizGamesActivity", "GameScene", "DominoActivity", "OddOneActivity"))))

@@ -55,11 +55,8 @@ public class LiarActivity extends GameActivity {
         screen = Screen.LOBBY; phoneLobby = true; redraw();
     }
     private void startWithPhones() {
-        int n = phones.room.count();
-        if (n < LiarGame.MIN_PLAYERS) return;
-        if (n > LiarGame.MAX_PLAYERS) { toast(S.t("اللعبة تاخذ لين عشرة لاعبين")); return; }
-        phones.room.start(); phoneLobby = false;
-        names = phones.room.names().toArray(new String[0]);
+        String[] in = takeSeats(LiarGame.MIN_PLAYERS, LiarGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in == null) return;
+        int n = in.length; names = in;
         List<AuthorGame.Prompt> picks = AuthorGame.pick(bank, LiarGame.ROUNDS[chips.picked("rounds")], chips.picked("kids") == 1, new HashSet<>(GamePrefs.recent(this, id())), rnd);
         game = new LiarGame(n, picks, rnd); score = new GameScore(n);
         tellMs = LiarGame.TELL_SECONDS[chips.picked("time")] * 1000L;

@@ -113,13 +113,13 @@ public abstract class GameActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        h.removeCallbacks(loop); h.post(loop);
+        h.removeCallbacks(loop); h.post(loop); scene.wake();
         redraw();
     }
     /** HOME or another app in front: a round is paused, and a secret on the screen goes back behind its pass screen */
     @Override protected void onPause() {
         super.onPause();
-        h.removeCallbacks(loop); if (scene != null) scene.stop();
+        h.removeCallbacks(loop); if (scene != null) scene.rest();
         if (hand > 1) { hand = 1; handCount = null; }
         if (inPlay() && !pauseCard && hand == 0) openPause();
     }
@@ -555,7 +555,7 @@ public abstract class GameActivity extends Activity {
     /** the end: «خلصت اللعبة», who won (or a tie, or nobody), the three buttons (`sel` has the focus), the podium of the first three and the fanfare's confetti */
     protected final void podium(GameScore s, String[] names, int sel) {
         int[] r = s.ranked();
-        String small = s.n == 1 ? S.t("%s نقطة", num(s.points[0])) : s.nobody() ? S.t("لا فائز هذه المرة") : s.tie() ? S.t("تعادل في المركز الأول") : S.t("الفائز: %s", names[r[0]]);
+        String small = s.n == 1 ? S.t("%s نقطة", num(s.points[0])) : s.nobody() ? S.t("لا فائز هذه المرة") : s.tie() ? S.t("تعادل في المركز الأول") : S.t("الفوز لـ %s", names[r[0]]);
         title(S.t("خلصت اللعبة"), small);
         buttons(endLabels(), sel, 520, 232);
         int[] cols = {L.ok, L.saff, 0xFFF08A6E}; float[] hs = {512, 400, 300}; int[] place = {1, 0, 2};   // 1st tallest and in the middle; on the screen 2nd, 1st, 3rd
@@ -787,6 +787,16 @@ public abstract class GameActivity extends Activity {
     protected final void closePhones() { phoneLobby = false; lobbyBtn = 0; seated.clear(); if (phones != null) { phones.close(); phones = null; } }
     @Override protected void onDestroy() { closePhones(); if (root != null) root.removeAllViews(); if (scene != null) scene.close(); super.onDestroy(); }
 
+    /**
+     * «ابدأ» in the lobby, for every game: the ones who are in the room at this moment are the players (their names, seat by seat), checked and frozen in one step (GamePhoneRoom.start).
+     * Null when someone has just left and they are too few (the lobby stays, and says how many are missing) or too many (`many` says so).
+     */
+    protected final String[] takeSeats(int min, int max, String many) {
+        String[] in = phones.room.start(min, max);
+        if (in != null) phoneLobby = false; else if (many != null && phones.room.active() > max) toast(many);
+        return in;
+    }
+
     /** the focus of the lobby's last line: 0 «ابدأ» (even while it is grey), 1 «نلعب بالريموت» (only for a game that has a remote way) */
     private int lobbyBtn;
     /** the lobby's keys, before the game's own: a step along the last line moves between «ابدأ» and «نلعب بالريموت»; OK on the second closes the room and plays on the remote. True when the key was used. */
@@ -815,10 +825,10 @@ public abstract class GameActivity extends Activity {
     protected final void drawPhoneLobby(int min, int max) {
         phoneSeen = phones.room.version(); phones.room.limit(max);
         root.setBackgroundColor(GameLook.FELT);
-        java.util.List<String> names = phones.room.names();
-        int here = names.size(), shown = Math.min(Math.max(max, here), Math.max(4, here + (here < max ? 1 : 0)));   // a free seat always waits beside the ones who came
+        int[] in = phones.room.sitting(); java.util.List<String> names = new java.util.ArrayList<>(); for (int s : in) names.add(phones.room.name(s));
+        int here = in.length, shown = Math.min(Math.max(max, here), Math.max(4, here + (here < max ? 1 : 0)));   // a free seat always waits beside the ones who came
         if (here == 0) seated.clear();
-        if (scene.on()) tent(names, here, shown); else tags(names, here, shown);
+        if (scene.on()) tent(in, names, here, shown); else tags(in, names, here, shown);
         lobbyCode(scene.on());
         int missing = min - here; boolean can = missing <= 0, way = remoteWay() != null;
         if (!way) lobbyBtn = 0;
@@ -832,7 +842,7 @@ public abstract class GameActivity extends Activity {
         }
     }
     /** the full look: the tent, one row of four big seats, two rows from the fifth player on */
-    private void tent(java.util.List<String> names, int here, int shown) {
+    private void tent(int[] in, java.util.List<String> names, int here, int shown) {
         scene.place("tent");
         int rows = shown > 4 ? 2 : 1, cols = rows == 1 ? 4 : (shown + 1) / 2;
         float step = rows == 1 ? 280 : 1130f / cols, cush = rows == 1 ? 250 : Math.min(230, step - 14), man = rows == 1 ? 212 : Math.min(158, step - 24), size = rows == 1 ? 42 : 32;
@@ -841,12 +851,12 @@ public abstract class GameActivity extends Activity {
             float mid = rows == 1 ? 1060 - c * step : 1205 - step / 2 - c * step, y = rows == 1 ? 650 : 494 + r * 214, plateY = rows == 1 ? 862 : y + 144, pw = rows == 1 ? 210 : Math.min(236, step - 24), ph = rows == 1 ? 80 : 60;   // taller than the line: the dots of a last «ي»
             scene.piece(CUSHIONS[i % 4], 250, 230, mid - cush / 2, y + (rows == 1 ? 40 : 22), cush);
             if (i < here) {
-                boolean fresh = seated.add(names.get(i) + i);
-                View m = scene.man(phones.room.person(i), 'n', mid - man / 2, y, man, GameScene.BOB);
+                boolean fresh = seated.add(names.get(i) + in[i]);
+                View m = scene.man(phones.room.person(in[i]), 'n', mid - man / 2, y, man, GameScene.BOB);
                 TextView p = plate(names.get(i), size, false, pw);
                 root.addView(p, scene.box(pw, ph, mid - pw / 2, plateY));
                 if (fresh) { scene.pop(m); scene.pop(p); }
-                if (!phones.room.connected(i)) { if (m != null) m.setAlpha(.45f); p.setAlpha(.6f); }
+                if (!phones.room.connected(in[i])) { if (m != null) m.setAlpha(.45f); p.setAlpha(.6f); }
             } else {
                 scene.piece("ghost", 200, 226, mid - man / 2, y, man);
                 if (i == here) root.addView(centered(S.t("مكانك"), fitLine(S.t("مكانك"), size, man * .62f), GameLook.WHITE, true), scene.box(step - 20, rows == 1 ? 68 : 52, mid - step / 2 + 10, plateY - (rows == 1 ? 48 : 34)));   // on the empty seat's chest, clear of its dashes
@@ -854,15 +864,15 @@ public abstract class GameActivity extends Activity {
         }
     }
     /** the simple look: a name on its own colour, two in a row, three from the fifth on */
-    private void tags(java.util.List<String> names, int here, int shown) {
+    private void tags(int[] in, java.util.List<String> names, int here, int shown) {
         root.addView(text(gameName(), fitSize(gameName(), 120, 960, 170, 1), GameLook.WHITE, true), scene.box(970, 180, 110, 84));
         int cols = shown > 4 ? 3 : 2, rows = (shown + cols - 1) / cols; float gap = rows > 2 ? 18 : 30, w = (970 - (cols - 1) * 20f) / cols, h = Math.min(160, (460 - (rows - 1) * gap) / rows), size = h * .42f;
         for (int i = 0; i < shown; i++) {
             float x = 1080 - w - (i % cols) * (w + 20), y = 320 + (i / cols) * (h + gap);
             if (i < here) {
-                TextView t = tag(clip(names.get(i), size, w - 40), size, phoneColour(i), GameLook.WORD, h);
-                if (!phones.room.connected(i)) t.setAlpha(.5f);
-                if (seated.add(names.get(i) + i)) scene.pop(t);
+                TextView t = tag(clip(names.get(i), size, w - 40), size, phoneColour(in[i]), GameLook.WORD, h);
+                if (!phones.room.connected(in[i])) t.setAlpha(.5f);
+                if (seated.add(names.get(i) + in[i])) scene.pop(t);
                 root.addView(t, scene.box(w, h, x, y));
             } else {
                 TextView t = centered(i == here ? S.t("باقي مكان") : "", Math.min(40, size), GameLook.WHITE, false);

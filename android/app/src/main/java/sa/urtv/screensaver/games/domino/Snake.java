@@ -28,13 +28,32 @@ public final class Snake {
 
     private Snake(float unit, Slot[] slots, int up, int down) { this.unit = unit; this.slots = slots; this.up = up; this.down = down; }
 
-    /** The largest unit from max down in steps of 8 (then 2, never under 8) at which the chain fits a table of w by h pixels. */
+    /** The largest unit from max down in steps of 2 (never under 8) at which the chain fits a table of w by h pixels. */
     public static Snake lay(List<DominoGame.Placed> chain, int anchor, float w, float h, int max) {
-        for (int u = max; ; u -= u > 40 ? 8 : 2) {
+        for (int u = max; ; u -= 2) {
             Snake s = lay(chain, anchor, w, h, (float) u);
             if (s != null || u <= 8) return s != null ? s : new Snake(u, new Slot[0], 0, 0);
         }
     }
+
+    /** Does a tile that lies here lie somewhere else, or have another size, in `next`? */
+    public boolean moved(Snake next) {
+        if (unit != next.unit) return true;
+        for (Slot s : next.slots) { Slot o = at(s.tile); if (o != null && (o.x1 != s.x1 || o.y1 != s.y1 || o.x2 != s.x2 || o.y2 != s.y2)) return true; }
+        return false;
+    }
+    /** On the way from `old` to this one, `part` 0 to 1: every tile that lay there glides to its new middle and size, turned as it will lie; a new tile is at its place. */
+    public Snake from(Snake old, float part) {
+        float u = old.unit + (unit - old.unit) * part, k = u / unit; Slot[] r = new Slot[slots.length];
+        for (int i = 0; i < r.length; i++) {
+            Slot s = slots[i], o = old.at(s.tile); float x = s.cx(), y = s.cy();
+            if (o != null) { x = o.cx() + (x - o.cx()) * part; y = o.cy() + (y - o.cy()) * part; }
+            float dx = (s.x2 - s.x1) / 2 * k, dy = (s.y2 - s.y1) / 2 * k;
+            r[i] = new Slot(s.tile, x - dx, y - dy, s.v1, x + dx, y + dy, s.v2);
+        }
+        return new Snake(u, r, up, down);
+    }
+    private Slot at(Tile t) { for (Slot s : slots) if (s.tile.equals(t)) return s; return null; }
 
     /** The chain at a given unit; null when it does not fit. */
     static Snake lay(List<DominoGame.Placed> chain, int anchor, float w, float h, float u) {

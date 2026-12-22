@@ -14,6 +14,14 @@ One row, «كيف تلعبون؟» (ريموت واحد / جوالات), the FIR
 - **Joining**: a name and one of 20 characters (docs/GAMES-LOOK.md); a character someone has is off, and two people on the same one at once: the second chooses again. With «الشكل البسيط» on the TV: a name and a colour.
 - «الأسرع» is unchanged (its own room and page, docs/QUIZ.md).
 
+## The start, a phone that leaves, and old taps
+
+- «ابدأ» goes through `GameActivity.takeSeats` in every game: `GamePhoneRoom.start(min, max)` counts who is here, checks the limits, drops the seats that were left and gives the names, all in one step under the room's lock. The lobby draws and counts `sitting()`, never the seats that were left.
+- A phone that left the lobby gets its seat back only while there is room; in play its seat waits for it.
+- An answer belongs to one card. `card()` empties the inbox, and a screen that shows a card and reads the answer in the same place keeps the card's number and asks `reply(seat, card)`: an answer from an earlier turn, round or game counts for nothing. New cards go out before anything is read.
+- Whoever has the buttons (the host, the judge) is part of what decides that the cards are sent again, so when that phone goes the next one gets the buttons.
+- Words with a player's name fit everyone: «الجولة لـ ريم», never a verb of a man («فاز ريم»). `tests/phone_room_test.py` looks for it.
+
 ## Next phases
 The list in `PHONE_GAMES` grows as each game gets the switch («الكلمة المفقودة», «خلية الحروف», «خمّن الكلمة», «خمس خانات», «دومينو»).
 

@@ -66,11 +66,8 @@ public class DrawActivity extends GameActivity {
         screen = Screen.LOBBY; phoneLobby = true; redraw();
     }
     private void startWithPhones() {
-        int n = phones.room.count();
-        if (n < DrawGame.MIN_PLAYERS) return;
-        if (n > DrawGame.MAX_PLAYERS) { toast(S.t("اللعبة تاخذ لين عشرة لاعبين")); return; }
-        phones.room.start(); phoneLobby = false;
-        names = phones.room.names().toArray(new String[0]);
+        String[] in = takeSeats(DrawGame.MIN_PLAYERS, DrawGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in == null) return;
+        int n = in.length; names = in;
         List<String> recent = new ArrayList<>(GamePrefs.recent(this, id())); Collections.reverse(recent);
         deck = new CharadesWords.Deck(words, true, chips.picked("kids") == 1, recent, rnd);
         game = new DrawGame(n, DrawGame.TURNS[chips.picked("turns")]); score = new GameScore(n);
@@ -141,7 +138,7 @@ public class DrawActivity extends GameActivity {
             case SETUP: setup(chips, S.t("ابدأ")); break;
             case LOBBY: drawPhoneLobby(DrawGame.MIN_PLAYERS, DrawGame.MAX_PLAYERS); break;
             case DRAW: {
-                question(S.t("الدور %s من %s", num(game.round + 1), num(game.rounds())), S.t("%s يرسم، والباقي يخمّن", names[game.drawer()]), 300);
+                question(S.t("الدور %s من %s", num(game.round + 1), num(game.rounds())), S.t("الرسم عند %s، والباقي يخمّن", names[game.drawer()]), 300);
                 timer = new TickTimer((int) (roundMs / 1000), 258); timer.set((int) ((roundMs - (System.currentTimeMillis() - phaseAt) + 999) / 1000));
                 board = new Board(this); root.addView(board, at(1000, 640, 96, 340)); shownRev = -1;
                 StringBuilder b = new StringBuilder();

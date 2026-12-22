@@ -25,7 +25,7 @@ import java.util.List;
 final class GameScene {
     static final int STILL = 0, BOB = 1, ACT = 2;
     private boolean on; final boolean moves; private final boolean rtl; private final float scale; private final Context ctx; private final GameArt art; private final FrameLayout root;
-    private final List<ValueAnimator> running = new ArrayList<>();
+    private final List<ValueAnimator> running = new ArrayList<>(); private boolean resting;
     private String placeKey = ""; private Bitmap place;
 
     /** `moves`: animations are on, the TV is not a weak one and the light mode is off; else every picture stands still */
@@ -92,7 +92,7 @@ final class GameScene {
     }
     /** the small move of someone who sits, or waits for their turn; nothing on a TV where nothing moves */
     void sway(View v, int move, int who) {
-        if (!moves) return;
+        if (!moves || resting) return;
         v.setPivotX(px(1) + v.getLayoutParams().width / 2f); v.setPivotY(v.getLayoutParams().height);
         ObjectAnimator a = ObjectAnimator.ofPropertyValuesHolder(v, PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, 0, -px(move == ACT ? 20 : 8)), PropertyValuesHolder.ofFloat(View.ROTATION, 0, move == ACT ? -2f : 1.2f));
         a.setDuration(move == ACT ? 550 : 1700); a.setRepeatMode(ValueAnimator.REVERSE); a.setRepeatCount(ValueAnimator.INFINITE); a.setInterpolator(new AccelerateDecelerateInterpolator());
@@ -101,11 +101,21 @@ final class GameScene {
     }
     /** someone has just sat down: the view pops up once */
     void pop(View v) {
-        if (v == null || !moves) return;
-        v.setScaleX(.2f); v.setScaleY(.2f); v.animate().scaleX(1).scaleY(1).setDuration(420).setInterpolator(new OvershootInterpolator(1.6f));
+        if (v == null || !moves || resting) return;
+        ObjectAnimator a = ObjectAnimator.ofPropertyValuesHolder(v, PropertyValuesHolder.ofFloat(View.SCALE_X, .2f, 1), PropertyValuesHolder.ofFloat(View.SCALE_Y, .2f, 1));
+        a.setDuration(420); a.setInterpolator(new OvershootInterpolator(1.6f)); once(a, () -> { v.setScaleX(1); v.setScaleY(1); });
+    }
+    /** a move that ends by itself. `end` puts everything in its place, also when the screen stops it half way; behind another screen it goes there at once */
+    void once(ValueAnimator a, Runnable end) {
+        if (resting) { end.run(); return; }
+        a.addListener(new android.animation.AnimatorListenerAdapter() { @Override public void onAnimationEnd(android.animation.Animator x) { running.remove(a); end.run(); } });
+        running.add(a); a.start();
     }
     /** nothing moves any more: the screen is about to be drawn again, or left the front */
-    void stop() { for (ValueAnimator a : running) a.cancel(); running.clear(); }
+    void stop() { List<ValueAnimator> was = new ArrayList<>(running); running.clear(); for (ValueAnimator a : was) a.cancel(); }
+    /** another screen is in front: what moves stops, and nothing drawn from here on moves (a late answer may still draw) until wake() */
+    void rest() { resting = true; stop(); }
+    void wake() { resting = false; }
     int moving() { return running.size(); }
     /** the screen is closed: its bitmaps go */
     void close() { stop(); place = null; placeKey = ""; art.close(); }

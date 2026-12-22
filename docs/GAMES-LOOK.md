@@ -22,6 +22,10 @@ A switch beside the page's title: ▲ from the games reaches it, it is never the
 - How many play comes from `GameRegistry.players`; the test compares it with each game's own room.
 - **The banner's place** is beside the title, `SLOT_W` x `SLOT_H` = 800 x 128 on the 1920 x 1080 design. `banner(view, open)` fills it; `banner(null, null)` empties it, and then it takes no room and no focus. Nothing calls it yet.
 
+## Moves stop behind another screen
+
+Every move goes through `GameScene`: `sway` (breathing, a jump), `pop` (someone sits down) and `once` (a tile that slides). `rest()` in onPause ends them all and puts each thing in its place; until `wake()` in onResume a late redraw draws still pictures.
+
 ## Checks
 `tests/game_people_test.py` (the list, the drawings, the switch, the numbers, a weak TV), `tests/phone_room_test.py`, `tests/domino_test.py`, `tests/game_phone_page.test.mjs` (the real page and room in a browser).
 

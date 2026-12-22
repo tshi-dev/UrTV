@@ -182,6 +182,32 @@ public final class PhoneRoomTest {
         r.leave(p1.token); r.close();
         check("close: a closed room answers closed to every poll", r.stateFor(p0.token, false).contains("closed") && "closed".equals(r.join("4321", "x", -1, null).error));
 
+        // G1 round 2: a phone that left the lobby, the start, and answers to old cards
+        GamePhoneRoom f = room(); f.limit(2);
+        QuizRoom.Player fa = join(f, "ريم"), fb = join(f, "سعد");
+        f.leave(fa.token); now[0] += 1000; QuizRoom.Player fc = join(f, "نورة");
+        check("restore: a phone that left does not take its seat back when someone filled the room meanwhile", fc != null && "full".equals(f.join("4321", "ريم", -1, fa.token).error) && f.active() == 2);
+        f.leave(fc.token); QuizRoom.Result back = f.join("4321", "ريم", -1, fa.token);
+        check("restore: with a place free the same phone gets its own seat again, and one that never left is never refused", back.ok && back.player == fa && f.active() == 2 && f.join("4321", "x", -1, fb.token).ok);
+        check("the lobby counts the ones who are here, not the seats that were left", Arrays.equals(f.sitting(), new int[]{0, 1}) && f.count() == 3);
+        f.leave(fb.token);
+        check("start: too few when the count is taken: null, and the lobby stays", f.start(2, 4) == null && f.phase() == GamePhoneRoom.Phase.LOBBY);
+        f.join("4321", "سعد", -1, fb.token); String[] in = f.start(2, 4);
+        check("start: the players are the seats that are here, by name and in order; the seats left are gone", in != null && Arrays.equals(in, new String[]{"ريم", "سعد"}) && f.count() == 2 && f.person(1) >= 0);
+        f.leave(fa.token);
+        check("start: in play the same phone always comes back to its seat", f.join("4321", "ريم", -1, fa.token).ok && f.start(2, 4) == null);
+        boolean whole = true;
+        for (int k = 0; k < 1500 && whole; k++) {   // phones leave on the server's thread while the TV starts
+            final GamePhoneRoom g = room(); final String[] tk = new String[4]; for (int i = 0; i < 4; i++) tk[i] = join(g, "P" + i).token;
+            Thread t = new Thread(() -> { g.leave(tk[3]); g.leave(tk[2]); g.leave(tk[1]); }); t.start(); String[] got = g.start(2, 4); t.join();
+            whole = got == null ? g.phase() == GamePhoneRoom.Phase.LOBBY && g.active() == 1 : got.length >= 2 && got.length == g.count();
+            if (got != null) for (int i = 0; i < got.length; i++) whole &= got[i].equals(g.name(i));
+        }
+        check("start: 1500 starts with phones leaving at that moment: the names and the seats always agree, never under the minimum", whole);
+        now[0] += 5000; int say = f.card(0, GamePhoneRoom.SAY, "", "", "", new String[]{"مرة أخرى"}, new int[]{1}, -1); f.answer(fa.token, say, 1, null);
+        check("an answer counts for the card it was given to and for no other: the old «مرة أخرى» plays nothing in the new game", f.reply(0, say) == 1 && f.reply(0, say + 1) == -1 && f.reply(0, 0) == -1
+            && f.reply(0, f.card(0, GamePhoneRoom.TILES, "", "", "", null, new int[]{0, 1}, -1)) == -1 && f.reply(0, say) == -1);
+
         // the game-only server answers for a GamePhoneRoom as for the quiz
         GamePhoneRoom sr = room();
         QuizServer s = new QuizServer(sr, new QuizServer.Assets() {

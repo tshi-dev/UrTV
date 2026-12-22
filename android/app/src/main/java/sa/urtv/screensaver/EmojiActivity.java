@@ -47,11 +47,8 @@ public class EmojiActivity extends GameActivity {
         screen = Screen.LOBBY; phoneLobby = true; redraw();
     }
     private void startWithPhones() {
-        int n = phones.room.count();
-        if (n < EmojiGame.MIN_PLAYERS) return;
-        if (n > EmojiGame.MAX_PLAYERS) { toast(S.t("اللعبة تاخذ لين عشرة لاعبين")); return; }
-        phones.room.start(); phoneLobby = false;
-        names = phones.room.names().toArray(new String[0]);
+        String[] in = takeSeats(EmojiGame.MIN_PLAYERS, EmojiGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in == null) return;
+        int n = in.length; names = in;
         boolean kids = chips.picked("kids") == 1;
         List<EmojiGame.Puzzle> picks = EmojiGame.pick(bank, EmojiGame.QUESTIONS[chips.picked("count")], kids, new HashSet<>(GamePrefs.recent(this, id())), rnd);
         game = new EmojiGame(n, picks, bank, en, rnd); score = new GameScore(n);

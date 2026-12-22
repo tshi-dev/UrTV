@@ -50,7 +50,7 @@ SECRET_REMOTE = {
 for gid, name, act, phones_only in GAMES:
     a = src(act + ".java"); ca = code(a)
     # phones: every game; its phone room is the lobby of the kit (QuizActivity has its own room)
-    room = "drawPhoneLobby(" in ca and "openPhones()" in ca and "phones.room.start();" in ca if gid != "quiz" else "openRoom()" in ca and "drawLobby()" in ca
+    room = "drawPhoneLobby(" in ca and "openPhones()" in ca and "takeSeats(" in ca if gid != "quiz" else "openRoom()" in ca and "drawLobby()" in ca
     check(f"{gid} ({name}): can be played with phones (in PHONE_GAMES, opens the QR room)", gid in phone_list and room)
     # the remote: «نلعب بالريموت» in the room iff the game can be played with one remote
     rem = remote(gid, phones_only)

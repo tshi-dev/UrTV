@@ -44,11 +44,8 @@ public class AuthorActivity extends GameActivity {
         screen = Screen.LOBBY; phoneLobby = true; redraw();
     }
     private void startWithPhones() {
-        int n = phones.room.count();
-        if (n < AuthorGame.MIN_PLAYERS) return;
-        if (n > AuthorGame.MAX_PLAYERS) { toast(S.t("اللعبة تاخذ لين عشرة لاعبين")); return; }
-        phones.room.start(); phoneLobby = false;
-        names = phones.room.names().toArray(new String[0]);
+        String[] in = takeSeats(AuthorGame.MIN_PLAYERS, AuthorGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in == null) return;
+        int n = in.length; names = in;
         List<AuthorGame.Prompt> picks = AuthorGame.pick(bank, AuthorGame.QUESTIONS[chips.picked("count")], chips.picked("kids") == 1, new HashSet<>(GamePrefs.recent(this, id())), rnd);
         game = new AuthorGame(n, picks, rnd); score = new GameScore(n);
         writeMs = AuthorGame.WRITE_SECONDS[chips.picked("time")] * 1000L;
