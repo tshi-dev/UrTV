@@ -51,7 +51,7 @@ final class PinPrompt {
 
     /** longest: 4, or up to 8 with a probe (a build with a recovery code); the screen is the same either way. */
     static Dialog ask(Activity a, String title, String hint, Before before, int longest, Probe probe, Consumer<String> done, Runnable cancelled) {
-        Dialog dialog = new Dialog(a, android.R.style.Theme_Material_NoActionBar);
+        Dialog dialog = FocusGuard.dialog(new Dialog(a, android.R.style.Theme_Material_NoActionBar));
         dialog.setOwnerActivity(a);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         PinKeys pin = new PinKeys(probe == null ? 4 : longest);

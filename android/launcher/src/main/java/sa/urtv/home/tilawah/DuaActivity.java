@@ -184,12 +184,12 @@ public class DuaActivity extends RowScreen {
         field.setText(edit.name);
         field.setSingleLine(true);
         field.setSelection(field.getText().length());
-        new android.app.AlertDialog.Builder(this).setTitle(S.t("الاسم")).setView(field)
+        sa.urtv.home.FocusGuard.dialog(new android.app.AlertDialog.Builder(this).setTitle(S.t("الاسم")).setView(field)
                 .setPositiveButton(S.t("حفظ"), (dlg, w) -> {
                     String n = AudioRules.name(field.getText().toString() + ".x");
                     if (!n.isEmpty()) { edit.name = n; keep(); refresh(); }
                 })
-                .setNegativeButton(S.t("إلغاء"), null).show();
+                .setNegativeButton(S.t("إلغاء"), null).show());
     }
 
     // ---- the days

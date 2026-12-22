@@ -158,7 +158,7 @@ public class InputNamesActivity extends Activity {
             .create();
         editor.setOnDismissListener(d -> editor = null);
         editor.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
-        editor.show();
+        FocusGuard.dialog(editor).show();
         editor.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String name = InputNames.clean(in.getText().toString());
             if (name == null) { toast(S.t("الاسم حتى %s حرفاً في سطر واحد", Digits.of(String.valueOf(InputNames.MAX_LEN)))); return; }

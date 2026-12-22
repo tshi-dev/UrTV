@@ -1090,6 +1090,7 @@ public class MainActivity extends Activity {
             @Override public void markets() {   // OK on the stocks card: «الأسواق» («محفظتي» there has its own lock)
                 if (!cleanShown) launch(new Intent(MainActivity.this, MarketsActivity.class));   // «UrTV النظيف»: no way into the markets page
             }
+            @Override public void changed() { if (!isDestroyed()) wireFocus(); }   // the cards come after onResume's own wiring (their address is read on a thread): the new ones had no ▲ of theirs
         });
         homeCard.football(new FootballFocus.Host() {   // «المظهر ← الواجهة ← كرة القدم» (docs/PROPOSALS-NOV2.md §1)
             @Override public int headerBottom() {
@@ -1798,7 +1799,7 @@ public class MainActivity extends Activity {
         p.setOnFocusChangeListener((v, has) -> {
             if (has) {
                 lastFocusedId = v.getId(); lastPillId = v.getId(); glideTo(0); fadeGlow(1f);
-                if (homeCard != null) for (View card : homeCard.targets()) card.setNextFocusUpId(v.getId());   // up from the «المهام» (or stocks) card goes back to the pill it came from
+                if (homeCard != null && pillBar != null && pillBar.stays(v)) for (View card : homeCard.targets()) card.setNextFocusUpId(v.getId());   // up from the «المهام» (or stocks) card goes back to the pill it came from
             }
         });
         return p;
@@ -2434,12 +2435,13 @@ public class MainActivity extends Activity {
     /**
      * 4.4 beta 4 (the emulator's «reach» rounds 8-10: ▲ from the apps row or a card went to the first button of the top row, four buttons away from
      * «مركز التحكم» in «كنبة»): the button ▲ lands on from below is «مركز التحكم» while it is on the top row (our settings are its first row),
-     * else the first button there that is shown
+     * else a button that stays when the row is closed, else no button at all (the row itself has no id, so Android looks by place): never a button
+     * that closes, whose own ▲ is itself (Android 8.0 went round for ever there, FocusLoop)
      */
     private View upPill() {
         if (onTopRow(centerPill)) return centerPill;   // in the row and not hidden (isShown is false before the window is there: the first wiring)
-        for (View p : pills) if (onTopRow(p)) return p;
-        return pills.get(0);
+        for (View p : pills) if (onTopRow(p) && pillBar.stays(p)) return p;
+        return pillRow;
     }
 
     private boolean onTopRow(View p) {
@@ -2484,7 +2486,7 @@ public class MainActivity extends Activity {
         int topId = card != null ? card.getId() : upPill().getId();
         if (fMt != null && fPr != null && fWx != null) topId = fMt.getId();   // the football home: ▲ from the tray is the games
         if (nowCard != null) {   // the «يُتلى الآن» card: down to the cards or the dock, left and up to the pills (right: the end of the row)
-            nowCard.setNextFocusLeftId(pills.get(0).getId());
+            nowCard.setNextFocusLeftId(pills.isEmpty() ? View.NO_ID : pills.get(0).getId());   // every button can be hidden: the home crashed here, with or without the card on screen
             nowCard.setNextFocusUpId(upPill().getId());
             nowCard.setNextFocusRightId(nowCard.getId());
             nowCard.setNextFocusDownId(card != null ? card.getId() : dockId != View.NO_ID ? dockId : nowCard.getId());
@@ -3440,7 +3442,7 @@ public class MainActivity extends Activity {
         if (nudge == null || pills == null || pills.isEmpty()) return;
         boolean on = nudge.getVisibility() == View.VISIBLE && !noticeFixed;   // a notice without a button: nothing up there to reach
         for (View p : pills) p.setNextFocusUpId(on ? nudgeCard.getId() : p.getId());
-        int pill0 = pills.get(0).getId();
+        int pill0 = upPill().getId();   // the first one may be closed: DOWN then fell through the row to the card
         nudgeCard.setNextFocusUpId(nudgeCard.getId());
         nudgeLater.setNextFocusUpId(nudgeLater.getId());
         nudgeCard.setNextFocusDownId(pill0);
@@ -4722,7 +4724,7 @@ public class MainActivity extends Activity {
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(dp(8), dp(8), dp(8), dp(8));
         list.setBackground(GlassPaint.fill(this, opaque(homeGlass().dialog), 16, homeGlass().line));   // the glass of a dialog
-        PopupWindow pw = new PopupWindow(list, dp(230), -2, true);
+        PopupWindow pw = new PopupWindow(FocusGuard.box(list), dp(230), -2, true);
         List<TextView> rows = new ArrayList<>();
         for (int k = 0; k < labels.size(); k++) rows.add(inputRow(labels.get(k), actions.get(k)));
         for (TextView r : rows) {
@@ -4787,7 +4789,7 @@ public class MainActivity extends Activity {
         list.setPadding(dp(8), dp(8), dp(8), dp(8));
         list.setBackground(GlassPaint.fill(this, opaque(homeGlass().dialog), 16, homeGlass().line));   // the glass of a dialog
 
-        PopupWindow pw = new PopupWindow(list, dp(200), -2, true);
+        PopupWindow pw = new PopupWindow(FocusGuard.box(list), dp(200), -2, true);
         List<TextView> rows = new ArrayList<>();
 
         findTvApps();   // asked again each time: the TV's own apps can arrive with an update
@@ -4831,7 +4833,7 @@ public class MainActivity extends Activity {
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(dp(8), dp(8), dp(8), dp(8));
         list.setBackground(GlassPaint.fill(this, opaque(homeGlass().dialog), 16, homeGlass().line));   // the glass of a dialog
-        PopupWindow pw = new PopupWindow(list, dp(220), -2, true);
+        PopupWindow pw = new PopupWindow(FocusGuard.box(list), dp(220), -2, true);
         List<TextView> rows = new ArrayList<>();
         for (int m : SleepTimer.MINUTES) rows.add(inputRow(S.t("%s دقيقة", arabicDigits(String.valueOf(m))), () -> SleepTimer.start(this, m)));
         if (SleepTimer.minutesLeft(this) > 0) rows.add(inputRow(S.t("إلغاء"), () -> SleepTimer.start(this, 0)));
@@ -4996,7 +4998,7 @@ public class MainActivity extends Activity {
             updateHomeNudge(false);
             updateNowPlaying();
             wireFocus();
-        }
+        } else if (!was) wireFocus();   // the mask just hid buttons that ▲ pointed to
     }
 
     /** what every view the mask touches showed before it: put back exactly (not «visible» by default: a button the person had hidden stays hidden), so the home is as it was */

@@ -11,6 +11,7 @@ public final class HomeApp extends Application {
         // so a step that failed at every start would kill the home at every start with no safe page. Each step after the hook is held on its own (the
         // home then starts without that part) and only the step and the class name are logged (UrTVCrash)
         try { if (BuildConfig.DEBUG) strict(); } catch (RuntimeException e) { startStep("strict", e); }   // 4.4 beta 4 (lag switching apps): a debug build logs disk and slow work on the main thread (tag StrictMode), never a release
+        try { FocusGuard.start(this); } catch (RuntimeException e) { startStep("focus", e); }   // 4.4: Android 8.0's focus search can go round for ever
         try { Extras.init(this); } catch (RuntimeException e) { startStep("extras", e); }   // 4.3.3 «إضافات تلفزيونك»: the add-on is asked with this process's context
         try { MuteKeep.start(this); } catch (RuntimeException e) { startStep("mutekeep", e); }
         try { sa.urtv.home.setup.LedgerPush.maybe(this); } catch (RuntimeException e) { startStep("ledger", e); }   // the ledger of what the setup turned off, copied to the rescue app when it changed (LedgerKeep)

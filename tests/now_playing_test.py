@@ -65,7 +65,7 @@ check(f"NowCard: a line ({LINE_MAX:g} dp) holds the longest real station (169) a
 check("MainActivity: it goes with the playback, and the focus goes back to the first pill if it had it",
       "nowCard.hasFocus() && !pills.isEmpty()) pills.get(0).requestFocus()" in main)
 check("MainActivity: it takes the focus like a pill (D-pad order: ▶ from the first pill reaches it; down goes to the cards or the dock)",
-      "nowCard.setNextFocusDownId(card != null ? card.getId()" in main and "nowCard.setNextFocusLeftId(pills.get(0).getId())" in main)
+      "nowCard.setNextFocusDownId(card != null ? card.getId()" in main and "nowCard.setNextFocusLeftId(pills.isEmpty() ? View.NO_ID : pills.get(0).getId())" in main)
 # the screensaver's own «يُتلى الآن» card (item 6): the launcher answers a signed-only provider, the app gives the page one read-only call
 manifest_h = (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 manifest_s = (ROOT / "android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
