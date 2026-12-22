@@ -91,6 +91,7 @@ public final class PairCommandShapes {
         "pm list packages -d; echo END_OF_LIST",
         "pm list packages P",
         "pm list packages; echo END_OF_LIST",
+        "pm trim-caches 999G",
         "pm uninstall P",
         "reboot",
         "s=$(getprop P); for p in P+; do d=$(dumpsys package $p N>/dev/null); case \"$d\" in *\"hung system process\"*) echo \"HUNG $p\";; *\"requested permissions:\"*) printf \"%s\\n\" \"$d\" | sed -n -E \"/requested permissions:/,/(install|runtime) permissions:|User [N-N]+:/p\" | grep -q TV_INPUT_HARDWARE && echo \"INPUT $p\";; *\"grantedPermissions:\"*) printf \"%s\\n\" \"$d\" | sed -n -E \"/grantedPermissions:/,/(install|runtime) permissions:|User [N-N]+:/p\" | grep -q TV_INPUT_HARDWARE && echo \"INPUT $p\";; *\"Package [$p]\"*) [ \"${s:-N}\" -ge N ] N>/dev/null || echo \"NOCHK $p\";; *\"Unable to find\"*) ;; *) echo \"NOCHK $p\";; esac; printf \"%s\\n\" \"$d\" | grep -qE \"android\\.media\\.tv\\.TvInputService|android\\.view\\.InputMethod\" && echo \"INPUT $p\"; done; echo END_OF_LIST",

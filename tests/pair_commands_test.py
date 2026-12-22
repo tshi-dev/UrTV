@@ -28,6 +28,7 @@ with tempfile.TemporaryDirectory() as tmp:
             "caller_home": "true", "caller_other_pkg": "false", "caller_screensaver": "false", "caller_shared_uid": "false", "caller_wrong_cert": "false",
             "caller_unread_cert": "false", "caller_none": "false",
             "cmd_known": "true", "cmd_known_other_pkg": "true", "cmd_install": "true",
+            "cmd_trim": "true", "cmd_trim_other": "false",   # «optimize» on a TV short of room: exactly this one
             "cmd_unknown": "false", "cmd_injected": "false", "cmd_subst": "false", "cmd_newline": "false", "cmd_null": "false",
             "shape": "pm disable-user --user N P|for p in P+; do x; done",
         }
