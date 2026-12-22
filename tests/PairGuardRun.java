@@ -31,6 +31,8 @@ public final class PairGuardRun {
             for (String m : IdleSetRule.MINUTES) cmds.addAll(IdleSetRule.commands(IdleSetRule.ms(m), "600000\n0"));
             cmds.add("cmd package install -r -S 12345678");                          // SetupInstall.stream (the exec path)
             cmds.add("cmd package install -i com.android.vending -r -S 12345678");
+            cmds.add("cmd package compile -m speed-profile -f sa.urtv.home 2>&1");   // SetupTweaks.compileCmd with under 1 GB free (the fake TVs of the scenarios have more)
+            cmds.add("pm trim-caches 999G");                                         // SetupTweaks.apply when the TV is short of room (the fake TVs have enough)
             TreeSet<String> out = new TreeSet<>();
             for (String c : cmds) if (c.indexOf('\n') < 0) out.add(PairGuard.shape(c));   // a command of several lines is never sent over the paired route
             for (String s : out) System.out.println(s);
@@ -47,6 +49,8 @@ public final class PairGuardRun {
         p("cmd_known", PairGuard.allowed("pm disable-user --user 0 com.tcl.logkit"));
         p("cmd_known_other_pkg", PairGuard.allowed("pm disable-user --user 0 com.example.other"));
         p("cmd_install", PairGuard.allowed("cmd package install -r -S 4096"));
+        p("cmd_trim", PairGuard.allowed("pm trim-caches 999G"));
+        p("cmd_trim_other", PairGuard.allowed("pm trim-caches 1G") || PairGuard.allowed("pm trim-caches 999") || PairGuard.allowed("pm trim-caches 999G internal") || PairGuard.allowed("pm clear com.example.other"));
         p("cmd_unknown", PairGuard.allowed("rm -rf /sdcard"));
         p("cmd_injected", PairGuard.allowed("pm disable-user --user 0 com.tcl.logkit; rm -rf /sdcard"));
         p("cmd_subst", PairGuard.allowed("pm disable-user --user 0 $(id)"));

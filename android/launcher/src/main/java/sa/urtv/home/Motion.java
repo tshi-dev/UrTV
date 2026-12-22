@@ -14,7 +14,8 @@ final class Motion {
 
     static final long MS = 200;
 
-    static Interpolator ease() { return new PathInterpolator(0.2f, 0.8f, 0.2f, 1f); }
+    private static final Interpolator EASE = new PathInterpolator(0.2f, 0.8f, 0.2f, 1f);   // one for every move (it keeps no state): it was made again at each focus, several times a key
+    static Interpolator ease() { return EASE; }
 
     /** a move's time: MS, or none on a weak TV («الوضع الخفيف»: a simple fade instead) */
     static long move(Context c) { return Ram.low(c) ? 0 : MS; }

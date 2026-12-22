@@ -348,6 +348,9 @@ python3 tests/home_grid_test.py
 python3 tests/spring_test.py
 python3 tests/look_test.py
 python3 tests/tv_rows_test.py
+python3 tests/home_rows_test.py   # 4.4 «صفوف تحت المفضلة»: the apps by kind under the favourites, built only on ▼, ▲ back, the focus kept, the setting
+python3 tests/whatsnew_test.py   # 4.4 «الجديد في التحديث»: the page per version, one offer after an update (never on a fresh install or a second start), every version from 4.4 has its page
+python3 tests/backup_test.py   # 4.4 «نسخة احتياطية»: both apps' settings to a file or the phone and back through «راح يتغيّر»; an allow-list of the stored types, no secret, no address
 python3 tests/adhan_reply_test.py
 python3 tests/clock_zone_test.py
 python3 tests/zone_fix_test.py   # 4.3 issue #55: every native time from ZoneFix (a recent tz table, the TV's data, the page's word): Morocco +00, fake old data
@@ -611,6 +614,9 @@ python3 tests/home_caller_test.py   # R-412: each HOME start of our home logs th
 python3 tests/prefs_migration_test.py   # R-411: every preference key 4.3.6 wrote is still read by 4.4 with its type, and none is newly removed
 python3 tests/boot_home_test.py   # R-410: «ابدأ بالرئيسية بعد التشغيل»: our home in front after a boot, on by default on Changhong and Skyworth only
 python3 tests/wizard_home_test.py   # R-409: the setup wizard keeps Home: the add-on's Home key catch on by default, said plainly in the result and the report
+python3 tests/taught_keys_test.py   # R-580: «علّم زر»: any button of any remote
+python3 tests/key_filter_rule_test.py   # R-581: a key filter only on a TV of the list (KeyFilterRule, asked by every path)
+python3 tests/pin_watch_test.py   # R-582: a locked app that came to the front past our home asks the family PIN; no loop
 python3 tests/key_filter_switch_test.py   # R-408: «فلتر أزرار الريموت»: dock.sh key-filter off and the add-on never filters the remote's keys (a key remapper)
 python3 tests/settings_low_ram_test.py   # R-407: a weak TV whose stock home is off: its Settings key opens Android's settings over other apps
 python3 tests/app_keys_default_test.py   # R-406: TCL's YouTube, Netflix, Prime buttons and a Xiaomi Google TV's YouTube open their own app from the add-on
@@ -618,4 +624,13 @@ python3 tests/xiaomi_home_catch_test.py   # R-405: the Home catch back on the Xi
 python3 tests/voice_keys_test.py   # R-404: SEARCH, ASSIST and VOICE_ASSIST go to Android untouched (the home after the adhan and a reminder, the add-on first)
 python3 tests/role_boot_test.py   # R-401: the HOME role read again at boot and logged; given back once, else the home says so once
 python3 tests/city_keep_test.py   # R-403: the city is committed and kept; a settings file without a city gets it back (a TCL A11 power cycle)
+python3 tests/perf_snapshot_test.py   # 4.4 speed 1: one cold-start picture per state and 10 minutes, not one per app opened
+python3 tests/perf_first_build_test.py   # 4.4 speed 2: a cold start builds the apps row once
+python3 tests/perf_focus_test.py   # 4.4 speed 3: a key along the favourites starts nothing that nobody sees
+python3 tests/perf_saver_snapshot_test.py   # 4.4 speed 5: the screensaver makes one picture of itself for a start
+python3 tests/perf_config_once_test.py   # 4.4 speed 6: a return asks the screensaver for its settings once, and a change shows at once
+python3 tests/perf_ask_once_test.py   # 4.4 speed 7: the minute tick does not ask the package manager the same things each minute
+python3 tests/perf_frost_test.py   # 4.4 speed 8: an idle home does not draw the frost behind its cards every 20 seconds
+python3 tests/perf_settings_test.py   # 4.4 speed 9: the settings build their list once for the late answers, and tell the home only what changed
+python3 tests/measure_speed_test.py   # 4.4: measure.sh gives the home's start, return and frames, so every TV has a before and an after
 python3 tests/idle_keep_test.py   # R-400: the idle delay the person chose goes back at boot when the firmware reset it to «never» (Skyworth A11)

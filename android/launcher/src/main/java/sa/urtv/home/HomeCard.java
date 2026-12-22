@@ -35,7 +35,6 @@ import java.util.Collections;
  * OK opens «الأسواق» (Live.markets()).
  */
 final class HomeCard {
-    private static final Uri CONFIG = Uri.parse("content://sa.urtv.screensaver.config");
     private static final String PREFS = "homecard";   // the last settings read from the screensaver
     /** «ألبوم صوري»: not a real address; the page asks for N.jpg?s=900 and dates.json here and the screensaver app's provider answers (READ_CONFIG, read-only) */
     private static final String OWN_BASE = "https://own.urtv.invalid/";
@@ -89,6 +88,8 @@ final class HomeCard {
     /** LAYOUT.md: the frosted glass behind the cards (null: the page draws its own boxes) */
     private CardFrost frost;
     private String url;
+    /** the page's address on the screen, null for none */
+    String shownUrl() { return url; }
     private volatile int cards;   // how many the page in `web` shows
     /** how many cards the page shows now (0: none, or the football layout) */
     int shownCards() { return cards; }
@@ -113,6 +114,9 @@ final class HomeCard {
     private volatile boolean row;
     /** «كنبة» (not the football home): the big clock is in its fixed box whether a card is shown or not */
     private volatile boolean couch;
+    /** the layout was read at least once: until then couch() is not an answer (MainActivity.firstLook has the kept one) */
+    private volatile boolean layoutRead;
+    boolean layoutRead() { return layoutRead; }
     /** 4.4 beta 2 the full look «tvOS» (layout tvos): the row above the tvOS bar, its cards as glass (the page's html.tvos), each slot's CardFit decision */
     private volatile boolean tvos;
     boolean tvos() { return tvos && cards > 0; }
@@ -204,6 +208,9 @@ final class HomeCard {
 
     /** the places the strip has now, as the page counts them */
     private int places() { return CouchPlan.places(params.width * 1080f / activity.getResources().getDisplayMetrics().heightPixels, cards); }
+
+    /** for HomeSnapshot: whose turn it is among more cards than places */
+    int turnNow() { return couch && cards > places() ? turn % (cards - places() + 1) : 0; }
 
     private boolean on(int at, int turn) { return at >= 0 && CouchPlan.shown(at, cards, places(), turn); }
 
@@ -417,25 +424,19 @@ final class HomeCard {
         if (frost != null) { parent.removeView(frost); frost = null; }
         web.destroy();
         web = null;
+        loading = false;   // let go while it loaded: nothing is on its way (settled: the clean home has no page)
         url = null;
     }
 
     private String readUrl() {
         String frag = null, panel = null, layout = null, fit = "";
-        try (Cursor c = activity.getContentResolver().query(CONFIG, null, null, null, null)) {
-            if (c != null && c.moveToFirst()) {
-                frag = c.getString(0);
-                panel = c.getString(1);
-                int all = c.getColumnIndex("home_panels");   // "a,b,c": every card; an older screensaver has only the first
-                if (all >= 0 && c.getString(all) != null) panel = c.getString(all);
-                int l = c.getColumnIndex("home_layout");   // «المظهر ← الواجهة»; an older screensaver says nothing: classic
-                layout = l >= 0 && c.getString(l) != null ? c.getString(l) : "classic";
-                int cf = c.getColumnIndex("card_fit");   // 4.4 beta 2: each slot's decision (CardFit: "", wide, row4, picks, no); an older screensaver has none
-                if (cf >= 0 && c.getString(cf) != null) fit = c.getString(cf);
-            }
-        } catch (RuntimeException e) {
-            // the screensaver's settings are out of reach
-        }
+        ConfigSnapshot cfg = ConfigSnapshot.read(activity.getApplicationContext());   // 4.4 speed 6: the return's one answer, shared with the clock and the side cards
+        if (cfg.real()) {
+            frag = cfg.fragment;
+            panel = cfg.panels();   // "a,b,c": every card; an older screensaver has only the first
+            layout = cfg.layoutSaid() != null ? cfg.layoutSaid() : "classic";   // «المظهر ← الواجهة»; an older screensaver says nothing: classic
+            fit = cfg.cardFit();   // 4.4 beta 2: each slot's decision (CardFit: "", wide, row4, picks, no); an older screensaver has none
+        }   // else: the screensaver's settings are out of reach
         SharedPreferences sp = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (frag != null && panel != null) {   // remember what was read, for when it can't be read; P6: written only when it changed, not at every return
             if (!frag.equals(sp.getString("frag", null)) || !panel.equals(sp.getString("panel", null)) || (layout != null && !layout.equals(sp.getString("layout", null))))
@@ -455,9 +456,10 @@ final class HomeCard {
         football = HomeCardChoice.football(layout, choice) && footballHost != null;   // 4.3.4: «بدون» turns the football home's widgets off too
         footballShown = football;   // «أرسل تقرير» says which layout the home had
         prayerTimes = football || HomeCardChoice.hasPrayerTimes(choice);
-        if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; tvos = false; return withGlass(HomePage.fresh(activity, HomeCardChoice.footballUrl(choice))); }
+        if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; layoutRead = true; tvos = false; return withGlass(HomePage.fresh(activity, HomeCardChoice.footballUrl(choice))); }
         row = "couch".equals(layout);
         couch = row;
+        layoutRead = true;
         tvos = "tvos".equals(layout);
         if (tvos) row = true;   // «tvOS»: a row too, above the tvOS bar (CardBox.tvosRow)
         cards = HomeCardChoice.count(choice);

@@ -21,6 +21,18 @@ final class WallFirstFrame {
     /** the width of the small copy, in px (about 30 KB as WebP; 480 x 270 x 4 = 0.5 MB in memory) */
     static final int SMALL_W = 480;
 
+    /** 4.4 speed 4: the small copy is made (scaled, encoded, written) only for another photo than the one it holds, or while there is none in memory; an unknown photo always is */
+    static boolean smallDue(String photo, String smallOf, boolean smallInMemory) { return photo == null || !photo.equals(smallOf) || !smallInMemory; }
+
+    /**
+     * 4.4 speed 4: how a photo that is width px wide, already sampled by sample, comes out want px wide at most: {inDensity, inTargetDensity}, or null when the
+     * sample alone is enough. The sample only halves (1920 cannot become 1280 with it): BitmapFactory's density scaling does the rest. Never enlarged.
+     */
+    static int[] decodeTo(int width, int sample, int want) {
+        int got = width / Math.max(1, sample);
+        return want > 0 && got > want ? new int[] {got, want} : null;
+    }
+
     static int smallHeight(int w, int h) { return w <= 0 || h <= 0 ? SMALL_W * 9 / 16 : Math.max(1, Math.round((float) SMALL_W * h / w)); }
 
     /**
@@ -28,4 +40,9 @@ final class WallFirstFrame {
      * without them would paint a black, bar-less home over the next return.
      */
     static boolean snapshotWorthKeeping(boolean fullPhotoShown, boolean appsBarBuilt, boolean trimmed) { return fullPhotoShown && appsBarBuilt && !trimmed; }
+
+    /** …and nothing of it is half-way: no cover over a change of look, the photo's or the scene's fade over, the cards' pages painted, the last asked apps and prayer line drawn, our settings as they are now */
+    static boolean snapshotSettled(boolean cover, boolean backdropDone, boolean cardsDone, boolean sideDone, boolean askedDone, boolean settingsDrawn) {
+        return !cover && backdropDone && cardsDone && sideDone && askedDone && settingsDrawn;
+    }
 }

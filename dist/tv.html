@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261222011627">
+<meta name="urtv-build" content="20261222045736">
 <title>شاشة تلفزيونك</title>
 <style>
   @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -2818,7 +2818,7 @@ function alignGames(card){
     const em = parseFloat(getComputedStyle(r).fontSize) || 16;
     r.children[2].style.marginInlineEnd = ((W - clubs[i]) / em).toFixed(3) + 'em';
     r.lastElementChild.style.minWidth = (D / parseFloat(getComputedStyle(r.lastElementChild).fontSize || em)).toFixed(3) + 'em';
-    if(r.scrollWidth > r.clientWidth + 1){ r.children[2].style.marginInlineEnd = ''; r.lastElementChild.style.minWidth = ''; }
+    if(!fits(r)){ r.children[2].style.marginInlineEnd = ''; r.lastElementChild.style.minWidth = ''; }
   });
 }
 
@@ -3393,7 +3393,7 @@ function sayRects(){
 }
 function liveRect(kind = 'tasks'){
   const c = liveCards().find(x => x.kind === kind);
-  if(!c) return '';
+  if(!c || (COUCH && !c.el.offsetParent)) return '';
   const b = c.el.getBoundingClientRect();
   return [b.left, b.top, b.width, b.height].map(v => v.toFixed(1)).join(',');
 }
@@ -3689,7 +3689,7 @@ function couchBuild(){
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => couchCards());
 }
 const COUCH_CARD = 497.33, COUCH_GAP = 28;
-let COUCH_TURN = 0, COUCH_TIMER = 0;
+let COUCH_TURN = 0;
 function couchPlaces(width, n){
   return Math.max(1, Math.min(n, 3, n > 1 ? Math.round((width + COUCH_GAP) / (COUCH_CARD + COUCH_GAP)) : 1));
 }
@@ -3698,9 +3698,8 @@ function couchRow(){
   document.documentElement.style.setProperty('--cn', k);
   const over = CARDS.length > k;
   CARDS.forEach((c, i) => c.el.classList.toggle('coff', over && i !== k - 1 + COUCH_TURN % (CARDS.length - k + 1) && i >= k - 1));
-  if(over && !COUCH_TIMER) COUCH_TIMER = setInterval(() => { if(document.hidden) return; COUCH_TURN++; couchRow(); couchCards(); }, 20 * 1000);
-  if(!over && COUCH_TIMER){ clearInterval(COUCH_TIMER); COUCH_TIMER = 0; COUCH_TURN = 0; }
 }
+function couchTurn(n){ COUCH_TURN = n; couchRow(); couchCards(); }
 const txt = (el, q) => { const e = el && el.querySelector(q); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
 const dayTime = s => { const m = /^(.*?)[\u060c,]?\s+([\d\u0660-\u0669]{1,2}:[\d\u0660-\u0669]{2}.*)$/.exec(s); return m ? [m[1], m[2]] : [s]; };
 const andSplit = s => s.split(' و ').map((x, i) => i && document.documentElement.lang === 'ar' ? '\u0648 ' + x : x);

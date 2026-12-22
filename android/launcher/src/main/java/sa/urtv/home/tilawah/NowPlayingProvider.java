@@ -126,7 +126,14 @@ public class NowPlayingProvider extends ContentProvider {
                 && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
             Boolean on = sa.urtv.home.Extras.homeKey(getContext(), "on".equals(arg) || "off".equals(arg) ? arg : null);
             Bundle b = new Bundle();
-            if (on != null) b.putBoolean("on", on);
+            if (on != null && sa.urtv.home.Extras.homeCatchHere()) b.putBoolean("on", on);   // no row on a TV where the catch never runs
+            return b;
+        }
+        // 4.4 «علّم زر» in the screensaver's settings (same key only): the taught buttons' rows, "CODE:SCAN<tab>name<tab>what it opens" a line; "" for none
+        if ("taught_keys".equals(method) && getContext() != null
+                && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
+            Bundle b = new Bundle();
+            b.putString("rows", sa.urtv.home.TeachKeyActivity.rows(getContext()));
             return b;
         }
         // 4.4 beta 3 «الوضع الخفيف» in the screensaver's settings (same key only): the row's line when this TV's own signs turned it on, "" otherwise

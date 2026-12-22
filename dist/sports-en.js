@@ -1,4 +1,4 @@
-const SP_STAMP = 'SPORTS_BUILD:20261222011627:';
+const SP_STAMP = 'SPORTS_BUILD:20261222045736:';
 const SP_COL = {'136013':['#1E4FA1','#FFFFFF'], '136022':['#F7C600','#1B3A8A'], '136018':['#F2C200','#111111'], '137721':['#0A7A3A','#FFFFFF'],
   '136020':['#FFFFFF','#1A1A1A'], '136017':['#0B8A3E','#D4232B'], '136015':['#C8102E','#F2C200'], '136011':['#1D6B3A','#FFFFFF'], '136012':['#F2C200','#2B5BA8'],
   '139080':['#F2C200','#0A7A3A'], '147445':['#111111','#E2001A'], '136014':['#F28C00','#1A1A1A'], '137852':['#E30613','#111111'], '136200':['#E30613','#FFFFFF'],
@@ -32,7 +32,7 @@ const SPW = {noToday:'No match for your teams today', next:'Next: %s', startsIn:
 .spgame .spt{display:flex;flex-direction:column;align-items:center;gap:.15em;min-width:5em}
 .spgame .spt b{font-size:1.25em;font-weight:700}
 .spgame .spm{display:flex;flex-direction:column;align-items:center}
-.spgame .spm b{font-size:1.9em;font-weight:700;line-height:1.1;white-space:nowrap}
+.spgame .spm b{font-size:1.9em;font-weight:700;line-height:1.25;white-space:nowrap}
 .sps{font-size:.78em;opacity:.8}
 .spbx{display:grid;gap:.4em;margin-top:.5em}
 .spbox{border:1px solid rgba(255,255,255,.16);border-radius:.55em;background:rgba(255,255,255,.05);padding:.35em .3em;text-align:center;min-width:0}

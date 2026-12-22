@@ -253,6 +253,7 @@ public class SettingsActivity extends Activity {
         root.addView(hint, hintAt);
         setContentView(root);
         render();
+        justMade = true;
         if (askCity) root.post(new Runnable() { public void run() { pickCity(); } });
         if (askTeams) root.post(new Runnable() { public void run() { manageTeams(); } });
     }
@@ -280,7 +281,7 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        prefs.lookChanged();   // 4.5: whatever was changed here (the colours, the cards…), the home reads it now, while it is still behind this screen
+        prefs.lookChangedOnce();   // 4.5: whatever was changed here (the colours, the cards…), the home reads it now, while it is still behind this screen
     }
 
     @Override
@@ -300,13 +301,18 @@ public class SettingsActivity extends Activity {
         super.onResume();
         final String back = launchedRow;   // read before render() builds the rows again
         launchedRow = null;
+        final boolean first = justMade;   // 4.4 speed 9: onCreate drew the page and asked the home a moment ago: neither again for the same opening
+        justMade = false;
+        if (!first) {
         adhanAsked = false;
         prayersAsked = false; homeAsked.clear();   // review F113: «الأذان لكل صلاة», «المؤذن», «الأدعية والتذكيرات» are asked again on each return
         cleanAsked = false;   // asked again each time the settings come to the front (it was asked once per visit: the row said «مفعّل» only after reopening)
+        taughtAsked = false;   // 4.4: the same for the taught buttons of «أزرار الريموت»
         homeKeyAsked = false;   // 4.4 (QA-7): the same for «زر الرئيسية يفتح تلفزيونك مباشرة»
         liteLineAsked = false;   // 4.4 beta 3: the same for «الوضع الخفيف»'s line from the home
+        }
         extrasLook();   // 4.4 review: «فوق تطبيق آخر» says whether the add-on is here; asked on a thread, once per return
-        look = GlassSource.page(this, root, couchVeil()); tvosVeil();   // the home's photo or «المظهر» may have changed meanwhile
+        if (!first) { look = GlassSource.page(this, root, couchVeil()); tvosVeil(); }   // the home's photo or «المظهر» may have changed meanwhile
         hint.setTextColor(look.sub);
         if (back != null) { returnWant = back; returnUntil = System.currentTimeMillis() + 4000; }   // the home answers a moment later and the list is built again: that build keeps the focus on this row too, until a key is pressed (it landed on the row above)
         forceWant = back;   // back from another screen: the focus goes to the row or button that opened it, in the SAME render that builds the list again (it landed on the one above)
@@ -387,10 +393,22 @@ public class SettingsActivity extends Activity {
      * list stays where it was scrolled to. A screen just opened starts at its top: the first row, or on the categories the tile last
      * opened (the first one the first time).
      */
+    // 4.4 speed 9: the home's late answers (the adhan, its prayers, «UrTV النظيف», the taught buttons…) come together, and each built the whole list again:
+    // those that came by the next frame are one build. A press's own build stays at once (render).
+    private boolean justMade, renderDue;
+    private final Runnable renderNow = () -> { renderDue = false; if (!isFinishing() && !isDestroyed()) render(); };
+
+    private void renderSoon() {
+        if (renderDue) return;
+        renderDue = true;
+        root.postOnAnimation(renderNow);
+    }
+
     private final OkHold okHold = new OkHold();   // 4.3.4: a build while OK is held waits for its release (the first press was lost)
 
     private void render() {
         if (okHold.defer(android.os.SystemClock.uptimeMillis())) return;   // done at OK's release, after its click (dispatchKeyEvent)
+        if (renderDue) { renderDue = false; root.removeCallbacks(renderNow); }   // this build has the late answers in it
         latinDigits = DigitsText.isLatin(prefs.digits());
         String fitNote = prefs.takeFitNote();   // 4.4 a home card swapped for one that suits the new look: say so once
         if (fitNote != null) notice(fitNote);
@@ -453,7 +471,7 @@ public class SettingsActivity extends Activity {
         row("تعديل وقت الصلاة", prefs.prayerAdjOn() ? "مفعّل، لكل صلاة دقائقها من −٢٠ إلى +٢٠ (الشروق ثابت)" : "متوقف، الأوقات كما تُحسب", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setPrayerAdjOn(!prefs.prayerAdjOn()); render(); } });
         if (prefs.prayerAdjOn()) for (int k = 0; k < PrayerAdj.COUNT; k++) adjRow(k);
-        String fixed = PrayerFix.applied(prefs.prayerAdjOn(), prefs.prayerAdj(), prefs.prayerFixKnown(() -> { if (!isFinishing() && !isDestroyed()) render(); }));   // 4.3.3: never silent
+        String fixed = PrayerFix.applied(prefs.prayerAdjOn(), prefs.prayerAdj(), prefs.prayerFixKnown(() -> { if (!isFinishing() && !isDestroyed()) renderSoon(); }));   // 4.3.3: never silent
         if (!fixed.isEmpty()) { line("تصحيح منشور لأوقات اليوم، وتعديلك لأي صلاة يبقى هو المعتمد", look.sub, 0); line(fixed, look.sub, 0); }
         if (on(SettingsHub.LANG) || on(SettingsHub.PRAY)) line(Location.HELP, look.sub, 0);
 
@@ -628,6 +646,8 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { if (!isHome) openSetup(); } });
         // «إعداد تلفزيوني» (4.3.1): always there, even when UrTV is already the home, to run «جهّز كل شي» again (after a system update) or «تراجع»
         row("إعداد تلفزيوني", "شغّل الإعداد من جديد، أو رجّع اللي غيّره", R.drawable.ic_eye, new Runnable() { public void run() { openSetup(); } });
+        // 4.4 «نسخة احتياطية»: every setting of both apps to a file on the TV or to the phone, and back (the home's BackupActivity)
+        row("نسخة احتياطية", "احفظ إعداداتك في ملف أو في جوالك، ورجّعها", R.drawable.ic_settings, new Runnable() { public void run() { openBackup(); } });
         // «تخلّص من واجهة المصنع»: who the TV's home screen is (the launcher's FactoryActivity: the checks, two confirmations, the PIN); «رجّع واجهة المصنع» while it is on
         homeCleanSeen();
         final boolean factoryOn = Boolean.TRUE.equals(factorySeen);
@@ -771,10 +791,16 @@ public class SettingsActivity extends Activity {
             row("إخفاء المباريات المنتهية", prefs.fbHideDone() ? "مفعّل" : "متوقف", R.drawable.ic_eye,
                 new Runnable() { public void run() { prefs.setFbHideDone(!prefs.fbHideDone()); render(); } });
         // «أزرار الريموت»: which app the remote's YouTube, Netflix and Prime Video keys open (the home follows it: Dock.followKeyApps)
-        // only the buttons this TV's remote was read to send (RemoteButtons): a brand nobody has read gets no row
+        // only the buttons this TV's remote was read to send (RemoteButtons); then the ones the person taught, and «علّم زر جديد», on every TV
+        // the add-on first: without it most TVs keep these buttons from any app (the quiet, permanent way to it; the home's hint comes once)
+        row("إضافات تلفزيونك", extrasOn() ? "شغّالة" : keysNeedExtras() ? "يوتيوب ونتفليكس والإعدادات في الريموت تحتاجها. اضغط لتشغيلها" : "عشان التطبيق المقفل يطلب الرمز من أي زر. اضغط لتشغيلها", R.drawable.ic_settings,
+            new Runnable() { public void run() { openHome("extras"); } });
         for (final RemoteButtons.Button k : RemoteButtons.buttons(Prefs.remoteTv())) {
             row(k.title, keyAppLabel(k.id), R.drawable.ic_play, new Runnable() { public void run() { pickKeyApp(k.id, k.title); } });
         }
+        for (final String[] k : taughtSeen())   // the name and what it opens, as the home says them
+            taughtRow(k);
+        row("علّم زر جديد", "اضغط أي زر في الريموت، واختر وش يفتح", R.drawable.ic_settings, new Runnable() { public void run() { openTeach(null); } });
         // «الخروج من تلفزيونك»: only where the TV keeps its own home (ours opened from its tile); one Back as always, a long Back or three
         row("الخروج من تلفزيونك", HomeExit.label(prefs.homeExit()), R.drawable.ic_eye,
             new Runnable() { public void run() { pickHomeExit(); } });
@@ -795,6 +821,9 @@ public class SettingsActivity extends Activity {
                 prefs.setWatchNext(!prefs.watchNext());
                 if (prefs.watchNext() && !homeMayReadWatchNext()) openWatchNextPermission();
                 render(); } });
+        // 4.4 «صفوف تحت المفضلة»: ▼ past the favourites shows the apps by kind (video, sports, kids…); the home stays as it is until then
+        row("صفوف تحت المفضلة", prefs.homeRows() ? "مفعّل، تظهر لما تنزل تحت المفضلة" : "متوقف", R.drawable.ic_star,
+            new Runnable() { public void run() { prefs.setHomeRows(!prefs.homeRows()); render(); } });
         row("أسماء المصادر", "غيّر اسم كل مصدر، مثل PS5", R.drawable.ic_settings,
             new Runnable() { public void run() { openInputNames(); } });
         row("تعديل المفضلة", "تحريك التطبيقات على الشاشة الرئيسية وحذفها", R.drawable.ic_star,
@@ -817,6 +846,8 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { openAppDetails(); } });
         row("تحديث تلفزيوني", "تحديث التطبيقين: يعرض الإصدار ويتحقق من التحديث", R.drawable.ic_sync,
             new Runnable() { public void run() { openUpdate(); } });
+        // 4.4 «الجديد في التحديث»: what changed for the person in this version (the home's WhatsNewActivity; the same page its one-time offer opens)
+        row("الجديد في التحديث", "وش تغيّر في هذا الإصدار، باختصار", R.drawable.ic_sync, new Runnable() { public void run() { openWhatsNew(); } });
         // two buttons of the first screen that do one thing (SettingsHub.direct): the home's «مركز التحكم», and the report's QR code
         row("مركز التحكم", "مؤقت النوم والشبكة والصوت وإعدادات التلفزيون", R.drawable.ic_settings,
             new Runnable() { public void run() { openHome("center"); } });
@@ -2046,7 +2077,7 @@ public class SettingsActivity extends Activity {
         String where = SettingsHub.scopeWords(key);   // 4.4 the owner: where the row shows, after its value
         if (!where.isEmpty()) val = val == null || val.isEmpty() ? where : val + "، " + where;
         if (val != null && val.isEmpty()) val = null;
-        final LinearLayout card = couchCard(tx(label), sub == null ? null : tx(sub), val == null ? null : tx(val), mark, null, key);
+        final LinearLayout card = couchCard(rowTitle != null ? rowTitle : tx(label), sub == null ? null : tx(sub), val == null ? null : tx(val), mark, null, key);
         if (onClick != null) card.setOnClickListener(v -> { launchedRow = key; onClick.run(); });
         return card;
     }
@@ -2247,7 +2278,7 @@ public class SettingsActivity extends Activity {
                     boolean changed = !java.util.Objects.equals(now, adhanSeen);
                     adhanSeen = now;
                     getSharedPreferences("hub_seen", MODE_PRIVATE).edit().putInt("adhan_on", now == null ? -1 : now ? 1 : 0).apply();
-                    if (changed) render();
+                    if (changed) renderSoon();
                 });
             }, "hub-adhan").start();
         }
@@ -2276,7 +2307,7 @@ public class SettingsActivity extends Activity {
                     boolean changed = !answer.equals(prayersSeen);
                     prayersSeen = answer;
                     getSharedPreferences("hub_seen", MODE_PRIVATE).edit().putString("adhan_prayers", answer).apply();
-                    if (changed) render();
+                    if (changed) renderSoon();
                 });
             }, "hub-prayers").start();
         }
@@ -2309,7 +2340,7 @@ public class SettingsActivity extends Activity {
                     boolean changed = !answer.equals(homeSeen.get(path));
                     homeSeen.put(path, answer);
                     getSharedPreferences("hub_seen", MODE_PRIVATE).edit().putString("home_" + path, answer).apply();
-                    if (changed) render();
+                    if (changed) renderSoon();
                 });
             }, "hub-" + path).start();
         }
@@ -2353,7 +2384,7 @@ public class SettingsActivity extends Activity {
                     cleanSeen = answer;
                     factorySeen = factAnswer;
                     getSharedPreferences("hub_seen", MODE_PRIVATE).edit().putInt("clean_on", answer == null ? -1 : answer ? 1 : 0).putInt("factory_on", factAnswer == null ? -1 : factAnswer ? 1 : 0).apply();
-                    if (changed) render();
+                    if (changed) renderSoon();
                 });
             }, "hub-clean").start();
         }
@@ -2386,6 +2417,44 @@ public class SettingsActivity extends Activity {
         return liteLineKnown;
     }
 
+    /** the row's name when its label is only its identity (a taught button's: FocusKey.taught); taken by the next row() */
+    private String rowTitle;
+
+    private void taughtRow(final String[] k) {
+        rowTitle = k[1];
+        row(FocusKey.taught(k[0]), k[2], R.drawable.ic_play, new Runnable() { public void run() { openTeach(k[0]); } });
+        rowTitle = null;
+    }
+
+    private boolean taughtAsked;
+    private List<String[]> taughtKnown = new ArrayList<>();
+
+    /** the taught buttons as the home last said (asked once per return, on a thread; the rows are drawn again when it answers) */
+    private List<String[]> taughtSeen() {
+        if (!taughtAsked) {
+            taughtAsked = true;
+            final android.content.Context app = getApplicationContext();
+            new Thread(() -> {
+                final List<String[]> now = NowPlayingBridge.taughtKeys(app);
+                runOnUiThread(() -> {
+                    if (now == null || isFinishing() || isDestroyed() || java.util.Arrays.deepEquals(now.toArray(), taughtKnown.toArray())) return;
+                    taughtKnown = now;
+                    renderSoon();
+                });
+            }, "taught-keys").start();
+        }
+        return taughtKnown;
+    }
+
+    /** «علّم زر»: the home's screen, behind «قفل الإعدادات»; key: a taught button's "CODE:SCAN", null for a new one */
+    private void openTeach(String key) {
+        try {
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.MainActivity").putExtra("open", "teach").putExtra("key", key));
+        } catch (RuntimeException e) {
+            toast("ثبّت الواجهة الرئيسية «تلفزيونك» أولاً");
+        }
+    }
+
     private Boolean homeKeySeen() {
         if (!homeKeyAsked) {
             homeKeyAsked = true;
@@ -2395,7 +2464,7 @@ public class SettingsActivity extends Activity {
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed() || java.util.Objects.equals(now, homeKeyKnown)) return;
                     homeKeyKnown = now;
-                    render();
+                    renderSoon();
                 });
             }, "home-key").start();
         }
@@ -2683,7 +2752,7 @@ public class SettingsActivity extends Activity {
                 if (isFinishing() || isDestroyed()) return;
                 Boolean was = extrasHere;
                 extrasHere = here;
-                if (was == null || was != here) render();
+                if (was == null || was != here) renderSoon();
             });
         }, "extras-look").start();
     }
@@ -3191,6 +3260,24 @@ public class SettingsActivity extends Activity {
     private String watchNextLabel() {
         if (!prefs.watchNext()) return "متوقف";
         return homeMayReadWatchNext() ? "مفعّل، ما وقفته في نصه، تحت المفضلة" : "مفعّل، يحتاج السماح مرة واحدة: اختيار";
+    }
+
+    /** 4.4 «الجديد في التحديث» lives in the home app (the page's file is in its APK). */
+    private void openWhatsNew() {
+        try {
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.WhatsNewActivity"));
+        } catch (RuntimeException e) {   // not installed, or an older home without the page
+            toast("حدّث الواجهة الرئيسية «تلفزيونك» أو ثبّتها أولاً");
+        }
+    }
+
+    /** 4.4 «نسخة احتياطية» lives in the home app (it has the phone page and both apps' settings). */
+    private void openBackup() {
+        try {
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.BackupActivity"));
+        } catch (RuntimeException e) {   // not installed, or an older home without the screen
+            toast("حدّث الواجهة الرئيسية «تلفزيونك» أو ثبّتها أولاً");
+        }
     }
 
     /** The home app's one question for the TV's list («السماح»); it closes by itself when that is allowed already. */
@@ -4141,6 +4228,12 @@ public class SettingsActivity extends Activity {
         return name;
     }
 
+    /** the add-on can answer the remote's buttons here at all (the home's KeyFilterRule: a TV on the list, Android 9+, no Xiaomi of Android 11); only for the row's words */
+    private static boolean keysNeedExtras() {
+        int sdk = android.os.Build.VERSION.SDK_INT, tv = Prefs.remoteTv();
+        return sdk >= 28 && tv != RemoteButtons.NONE && !(sdk == 30 && RemoteButtons.xiaomi(tv));
+    }
+
     /** «إضافات تلفزيونك» is installed and Android runs its service (it answers the buttons over other apps); only read, from Android's own list */
     private boolean extrasOn() {
         try {
@@ -4784,7 +4877,7 @@ public class SettingsActivity extends Activity {
         texts.setGravity(Gravity.CENTER_VERTICAL);
         final TextView name = new TextView(this);
         name.setTag("name");   // adjRow changes it in place
-        name.setText(noConv ? Words.of(label) : conv(label));
+        name.setText(rowTitle != null ? rowTitle : noConv ? Words.of(label) : conv(label));
         name.setTextColor(look.text);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, ROW_SP);
         name.setTypeface(font("Thmanyah-Medium"));

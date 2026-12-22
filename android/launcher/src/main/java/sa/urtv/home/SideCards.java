@@ -1,9 +1,7 @@
 package sa.urtv.home;
 
 import android.app.Activity;
-import android.database.Cursor;
 import android.graphics.Color;
-import android.net.Uri;
 import android.view.View;
 import android.view.ViewGroup;
 import android.annotation.SuppressLint;
@@ -26,7 +24,6 @@ import android.widget.FrameLayout;
  * so the D-pad's ways on the home are unchanged. The settings are read off the UI thread (the caller's loader) and the view is placed on it.
  */
 final class SideCards {
-    private static final Uri CONFIG = Uri.parse("content://sa.urtv.screensaver.config");
     /** the column in 1080p px (FavBar.px scales it): docs/design/LAYOUT.md, the grid's first three columns (HomeGrid: x 122 to 520), from y 120 (or
      *  GAP under the buttons' bar) down to HomeGrid.ROW_GAP above the dock, beside the strip (which starts at the fourth column); BOTTOM is where it ends
      *  before the dock is laid out (760 - 32) */
@@ -52,6 +49,14 @@ final class SideCards {
     private WebView web;
     private CardFrost frost;
     private final RenderGuard guard = new RenderGuard();   // a renderer that keeps dying: the column stays away for a while (as HomeCard's card)
+    private boolean loading;   // its page has not painted yet
+    private int asked, answered;
+    int ask() { return ++asked; }
+    void answered(int n) { answered = n; }
+    /** the address asked last is in place and its page has painted (or there is no column) */
+    boolean settled() { return asked == answered && !(web != null && loading); }
+    /** what the column shows, for HomeSnapshot */
+    String word() { return web == null || shown == null ? "" : shown; }
     private String shown;   // the page's address now on the screen, null for none
 
     /** the dock's top (window px, 0 while it is not laid out): the column ends HomeGrid.ROW_GAP above it */
@@ -110,20 +115,9 @@ final class SideCards {
 
     /** Off the UI thread: what the side column should show now (null: nothing). */
     String read() {
-        String frag = null, layout = null, strip = null;
-        try (Cursor c = activity.getContentResolver().query(CONFIG, null, null, null, null)) {
-            if (c != null && c.moveToFirst()) {
-                frag = c.getString(0);
-                strip = c.getString(1);   // the strip's cards, as HomeCard reads them (every card when the screensaver says them all)
-                int all = c.getColumnIndex("home_panels");
-                if (all >= 0 && c.getString(all) != null) strip = c.getString(all);
-                int l = c.getColumnIndex("home_layout");
-                layout = l >= 0 ? c.getString(l) : null;
-            }
-        } catch (RuntimeException e) {
-            return null;   // the screensaver's settings are out of reach: no side cards
-        }
-        String u = url(frag, layout, strip);
+        ConfigSnapshot cfg = ConfigSnapshot.read(activity.getApplicationContext());   // 4.4 speed 6: the return's one answer (HomeCard's, the clock's), not a query of its own
+        if (!cfg.real()) return null;   // the screensaver's settings are out of reach: no side cards
+        String u = url(cfg.fragment, cfg.layoutSaid(), cfg.panels());   // panels: the strip's cards, as HomeCard reads them
         return u == null ? null : HomePage.fresh(activity, u);
     }
 
@@ -157,6 +151,7 @@ final class SideCards {
         shown = url;
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("[#&]home_panel=([a-z,]*)").matcher(url);
         android.util.Log.i("UrTVSide", "cards=" + (m.find() ? m.group(1) : "?"));   // the cards only (never the address: it holds the city)
+        loading = true;
         web.loadUrl(url);
         if (frost != null) frost.watch(web);
         run();
@@ -190,6 +185,8 @@ final class SideCards {
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setTextZoom(100);
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView v, String u) { if (v == web) loading = false; }
+
             @TargetApi(26)
             @Override
             public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {

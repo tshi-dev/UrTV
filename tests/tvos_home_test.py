@@ -38,7 +38,7 @@ check("its picture in the app, small", (ROOT / "android/app/src/main/assets/pres
 # ---- the cards
 check("each slot's CardFit decision for the look and the background is a provider column (card_fit), the only copy the home and the page read",
       '"card_fit", "apps_align"});' in prov and "CardFit.decide(cards.get(i), p.cardLook(), p.homeBg())" in prov and 'String cardLook() { return homeLayout(); }' in prefs
-      and 'getColumnIndex("card_fit")' in card and "CardFit" not in card.replace("CardFit:", "").replace("CardFit decision", ""))
+      and 'getColumnIndex("card_fit")' in (ROOT / "android/launcher/src/main/java/sa/urtv/home/ConfigSnapshot.java").read_text(encoding="utf-8") and "fit = cfg.cardFit();" in card and "CardFit" not in card.replace("CardFit:", "").replace("CardFit decision", ""))
 check("the home: the layout tvos is a row (as couch), the page told tvos, the decisions and how many show",
       'tvos = "tvos".equals(layout);' in card and "if (tvos) row = true;" in card and '"&tvos=1&fit=" + android.net.Uri.encode(fit) + "&slots=" + tvosSlots()' in card
       and "if (row && homeCard != null && homeCard.tvos()) return CardBox.tvosRow(" in main)

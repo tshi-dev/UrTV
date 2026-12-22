@@ -185,6 +185,9 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— كمّل المشاهدة [الرئيسية]
     مثال للوكيل: optimize/saver.sh watchnext off  (`on`, the default)
       القيم المقبولة: on|off
+——— صفوف تحت المفضلة [الرئيسية]
+    مثال للوكيل: optimize/saver.sh homerows off  (`on`, the default)
+      القيم المقبولة: on|off
 —— الساعة والنص
 ——— الساعة [الرئيسية]
     الخيارات: عادية / زجاجية خلف الصورة
@@ -379,6 +382,12 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— زر الرئيسية يفتح تلفزيونك مباشرة [الرئيسية]
     مثال للوكيل: optimize/dock.sh home-key on\|off\|status
 —— أزرار الريموت
+——— إضافات تلفزيونك [الرئيسية]
+    مثال للوكيل: optimize/install.sh addon  (the person presses «تثبيت على أي حال» if Play Protect asks)
+    مثال للوكيل: optimize/dock.sh extras-setup  (turns its service on; `sleep-setup` / `type-setup` are the same step)
+    مثال للوكيل: optimize/install.sh addon
+    مثال للوكيل: optimize/dock.sh extras-setup
+    مثال للوكيل: optimize/dock.sh home-watch on
 ——— زر يوتيوب في الريموت [الرئيسية]
     مثال للوكيل: optimize/dock.sh key youtube org.smarttube.stable
     مثال للوكيل: optimize/dock.sh key youtube default
@@ -436,6 +445,11 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— زر IVI في الريموت [الرئيسية]
     مثال للوكيل: optimize/dock.sh key ivi org.smarttube.stable
     مثال للوكيل: optimize/dock.sh key ivi default
+——— علّم زر جديد [الرئيسية]
+    مثال للوكيل: optimize/dock.sh key learn  (UrTV's home comes to the front and the TV waits 10 seconds for the press; then I choose on the TV what it opens)
+    مثال للوكيل: optimize/dock.sh key list  (`CODE:SCAN=target`)
+    مثال للوكيل: optimize/dock.sh key learn CODE:SCAN <pkg>
+    مثال للوكيل: optimize/dock.sh key forget CODE:SCAN
 — المباريات والأسواق
 —— المباريات
 ——— مباريات اليوم [كل التلفزيون]
@@ -581,6 +595,8 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 — حول والتحديث
 —— تحديث تلفزيوني [كل التلفزيون]
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+—— الجديد في التحديث [كل التلفزيون]
+   مثال للوكيل: optimize/dock.sh whatsnew again  (the offer once more at the home's next start)
 —— التحديث التلقائي للصفحة [الرئيسية وشاشة التوقف]
    من التلفزيون فقط (بلا أمر، عن قصد)
 —— تحديث صفحة شاشة التوقف [الرئيسية وشاشة التوقف]
@@ -593,6 +609,8 @@ the phone page's key, «مركز التحكم» the control centre's row that op
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 —— إعداد تلفزيوني [كل التلفزيون]
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+—— نسخة احتياطية [كل التلفزيون]
+   من التلفزيون فقط (بلا أمر، عن قصد)
 —— أرسل تقرير [كل التلفزيون]
    إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 —— مصادر البيانات [الرئيسية وشاشة التوقف]

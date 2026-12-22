@@ -90,6 +90,7 @@ final class SceneHome extends FrameLayout {
         if (!changed) return;
         if (!on) { stop(); setVisibility(GONE); for (Slot s : slots) s.release(); all = new ArrayList<>(); scenes = all; return; }
         setVisibility(VISIBLE);
+        waiting = true;
         final int g = ++gen;
         io.execute(() -> {
             final List<ScenePlan.Scene> all = load(app, packs);
@@ -109,6 +110,12 @@ final class SceneHome extends FrameLayout {
     private Backdrop backdrop;
     private int failRun;
     private boolean blankSaid;
+    private String drawn = "";   // the scene on the screen (pack/id)
+    private boolean waiting;   // another set of scenes was asked and none of it is drawn yet
+    /** for HomeSnapshot: the scene on the screen and the mood it was chosen by */
+    String word() { return blankSaid ? "blank" : drawn + "|" + (byTime ? night ? "night" : "day" : "") + "|" + (byWeather && fog ? "fog" : ""); }
+    /** the scene asked last is drawn and its fade is over (or none draws: the wall photos stand in) */
+    boolean settled() { return blankSaid || !waiting && slots[front].photoBm != null && slots[front].box.getAlpha() >= 1f; }
     void backdrop(Backdrop b) { backdrop = b; }
 
     /** The scene home turned off: the timer, the pictures and the decoding thread go (MainActivity then drops the whole layer). */
@@ -132,6 +139,7 @@ final class SceneHome extends FrameLayout {
         List<ScenePlan.Scene> now = ScenePlan.choose(all, byTime, night, byWeather, fog);
         if (now.equals(scenes)) return;
         scenes = now;
+        waiting = true;
         index = -1;
         if (running) { ui.removeCallbacksAndMessages(null); show(); }
     }
@@ -229,6 +237,8 @@ final class SceneHome extends FrameLayout {
                 boolean first = index < 0;
                 index = at;
                 front = back == slots[0] ? 0 : 1;
+                drawn = sc.pack + "/" + sc.id;
+                waiting = false;
                 back.box.bringToFront();
                 if (first || !ScenePlan.fade(tier)) {
                     back.box.setAlpha(1f);

@@ -1033,6 +1033,7 @@ final class Prefs {
             + (tasksPill() && partOff(Parts.TASKS) ? "&taskspill=0" : "")   // the tasks part off hides the button too
             + (partsOff().isEmpty() ? "" : "&off=" + partsOff())   // 4.4 «أجزاء UrTV»: the pages leave out what is off (only when one is)
             + (startSeen() ? "" : "&ask=1")   // 4.4 «ابدأ بـ» not answered yet: the home opens it once
+            + (homeRows() ? "" : "&rows=0")   // 4.4 «صفوف تحت المفضلة» off: only then, so the page's address is as before
             + "&design=" + design() + "&bar=" + bar() + "&barat=" + barAt() + "&wx=" + wxAt()
             + "&adhanbar=" + (adhanBar() ? "1" : "0") + (adhanLead() == 15 ? "&adhanlead=15" : "")
             + "&yearstrip=" + (yearStrip() ? "1" : "0")
@@ -1899,8 +1900,14 @@ final class Prefs {
         // 4.4 beta 2: only with «تبديل الشكل بلا وميض» on; off, the home reads at its next return or minute, as in 4.4; but a change of «الإضاءة»
         // (light or dark) is told at once whatever that switch says (rc8: the tester saw every screen stay dark after `saver.sh appearance light`)
         if (ctx == null || (!uiSmooth() && !appearanceMoved())) return;
-        try { ctx.sendBroadcast(new android.content.Intent(LOOK_CHANGED).setPackage("sa.urtv.home"), LOOK_PERMISSION); } catch (RuntimeException e) { }
+        java.util.Map<String, ?> now = sp.getAll();   // before the signal: a setting written meanwhile is told again
+        try { ctx.sendBroadcast(new android.content.Intent(LOOK_CHANGED).setPackage("sa.urtv.home"), LOOK_PERMISSION); LOOK_TOLD.told(now); } catch (RuntimeException e) { }
     }
+
+    private static final TellOnce LOOK_TOLD = new TellOnce();
+
+    /** 4.4 speed 9: leaving the settings: told only when a setting changed since the home was told last */
+    void lookChangedOnce() { if (LOOK_TOLD.due(sp.getAll())) lookChanged(); }
 
     /** saver.sh show: "family" or "family (custom)" */
     String presetShow() { return (presetCombo().isEmpty() ? preset() : presetCombo()) + (presetChanged().isEmpty() ? "" : " (custom)"); }
@@ -1974,6 +1981,9 @@ final class Prefs {
     void setPagesDark(boolean v) { sp.edit().putBoolean("pagesDark", v).apply(); }
     boolean watchNext() { return sp.getBoolean("watchNext", true); }
     void setWatchNext(boolean v) { sp.edit().putBoolean("watchNext", v).apply(); }
+    /** 4.4 «صفوف تحت المفضلة»: ▼ past the favourites shows rows of the apps by kind (the home's AppKinds); on by default, the home's fragment says «rows=0» only when off */
+    boolean homeRows() { return sp.getBoolean("homeRows", true); }
+    void setHomeRows(boolean v) { sp.edit().putBoolean("homeRows", v).apply(); }
     void setUpdateBell(boolean v) { sp.edit().putBoolean("updateBell", v).apply(); }
 
     List<String> teamIds() {

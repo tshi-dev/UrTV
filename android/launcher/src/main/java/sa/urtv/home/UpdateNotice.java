@@ -30,7 +30,10 @@ final class UpdateNotice {
         Card(String line, long target) { this.line = line; this.target = target; }
     }
 
-    private static long code(Context c, String pkg) { long k = PhoneUpdater.installedCode(c, pkg); return k < 0 ? 0 : k; }
+    private static long code(Context c, String pkg) {   // 4.4 speed 7: asked once, not 3 times each minute and up to 6 more at each look for the card (AskOnce says when it is forgotten)
+        long k = AskOnce.PACKAGES.get(pkg, android.os.SystemClock.elapsedRealtime(), () -> PhoneUpdater.installedCode(c, pkg));
+        return k < 0 ? 0 : k;
+    }
 
     private static String channel(Context c) {
         return UpdateChannel.cached();   // 4.3.3 hotfix: this runs on the UI thread (the pill, the card, the minute tick): the kept word, never a query to the screensaver
@@ -118,6 +121,7 @@ final class UpdateNotice {
                         SharedPreferences.Editor e = sp.edit().putInt("newest_" + ch, build);
                         if (absent != null) e.putBoolean("extras_absent_" + ch, absent);
                         e.apply();
+                        AskOnce.PACKAGES.forget();
                         if (done != null) done.run();
                     }
                 } catch (RuntimeException ignored) {   // newestAt answers its own IOException (-1)

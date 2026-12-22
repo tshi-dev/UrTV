@@ -41,7 +41,7 @@ async function open(hash, { file = 'tv.html', rows = null, width = 1920, height 
     if (u.includes('/badge/')) return r.fulfill({ path: path.join(ROOT, 'android/app/src/main/res/mipmap-xhdpi/ic_launcher.png') }).catch(() => r.abort());
     return r.abort();
   });
-  const p = await ctx.newPage();
+  const p = (await ctx.route(/\/assets\/fonts\/[^/]*$/, r => r.fulfill({ path: path.join(ROOT, 'assets/fonts', r.request().url().split('/').pop()), headers: { 'Access-Control-Allow-Origin': '*' } }).catch(() => r.abort())), await ctx.newPage());
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
   await p.clock.setFixedTime(NOW);

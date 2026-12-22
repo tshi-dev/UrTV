@@ -51,6 +51,8 @@ final class PhoneApi implements PhoneServer.Handler {
         if (r.path.equals("/a")) return post ? json(405, err("method")) : audioPage();
         // 4.4 beta 4 «الأذان لكل صلاة»: its own small page (the main page is at its size limit); it reads /api/state and sets adhan_prayers behind the session
         if (r.path.equals("/y")) return post ? json(405, err("method")) : prayersPage();
+        // 4.4 «نسخة احتياطية»: its own page, words and code only; the file comes from /api/backup and goes to /api/restore behind the session
+        if (r.path.equals("/b")) return post ? json(405, err("method")) : backupPage();
         // the fonts are no secret, and CSS asks for them without the X-UrTV-Session header: no session, like the page itself
         if (r.path.startsWith("/fonts/")) return post ? json(405, err("method")) : font(r.path.substring("/fonts/".length()));
 
@@ -78,6 +80,21 @@ final class PhoneApi implements PhoneServer.Handler {
                 if (offset < 0 || total <= 0 || name == null) return json(400, err("bad_request"));
                 return result(control.actions().audioPiece(offset, total, name, r.raw));
             }
+            if (r.path.equals(PhoneServer.RESTORE_PATH)) {   // 4.4: a backup file, raw bytes (UTF-8 text); shown on the TV to confirm, never written from here
+                if (r.raw == null || type == null || !type.toLowerCase().trim().equals("application/octet-stream")) return json(415, err("bytes_only"));
+                String secret = session(r);
+                if (secret == null) return json(401, err("no_session"));
+                PinGate gate = control.pinGate();
+                if (gate.required()) {   // a change of every setting: the family PIN as for /api/set, in its own header (the body is the file)
+                    String given = r.header("x-urtv-pin");
+                    if (given == null || !given.matches("[0-9]{4}")) return json(403, err("pin_required"));
+                    if (!gate.verify(given)) {
+                        if (control.pinFailed(secret)) return json(401, err("no_session"));
+                        return json(403, err("pin_wrong"));
+                    }
+                }
+                return result(control.actions().restore(new String(r.raw, StandardCharsets.UTF_8)));
+            }
             if (type == null || !type.toLowerCase().replace(" ", "").matches("application/json(;charset=utf-8)?")) return json(415, err("json_only"));
         }
 
@@ -99,6 +116,14 @@ final class PhoneApi implements PhoneServer.Handler {
                 case "/api/backdrop": return backdrop();
                 case "/api/photos": return ok(control.actions().photos());   // 4.4 «صوري»: the photos on the TV, each by its pick (number and file time)
                 case "/api/audio": return ok(control.actions().audio());   // 4.4 «صوتياتي»: the list and the caps
+                case "/api/backup": {   // 4.4 «نسخة احتياطية»: the TV's settings as the file the phone saves (no secret is in it: BackupRule)
+                    String[] b = control.actions().backup();
+                    if (b == null) return json(503, err("failed"));
+                    Map<String, Object> out = new LinkedHashMap<>();
+                    out.put("name", b[0]);
+                    out.put("backup", b[1]);
+                    return ok(out);
+                }
                 case "/api/portfolio": {
                     Map<String, Object> p = control.actions().portfolio();
                     return p == null ? json(403, err("portfolio_closed")) : ok(p);
@@ -335,6 +360,11 @@ final class PhoneApi implements PhoneServer.Handler {
         return html == null ? json(404, err("not_found")) : page(html);
     }
 
+    private PhoneServer.Response backupPage() {
+        String html = control.page().backupHtml();
+        return html == null ? json(404, err("not_found")) : page(html);
+    }
+
     private PhoneServer.Response audioPage() {
         String html = control.page().audioHtml();
         return html == null ? json(404, err("not_found")) : page(html);
@@ -410,7 +440,7 @@ final class PhoneApi implements PhoneServer.Handler {
     /** For tests: the endpoints that need a session. */
     static List<String> sessionPaths() {
         List<String> l = new ArrayList<>();
-        for (String p : new String[] {"/api/state", "/api/key", "/api/text", "/api/set", "/api/quran", "/api/cities", "/api/update", "/api/launch", "/api/adhan_stop", "/api/do", "/api/apps", "/api/family", "/api/icon/com.example.app", "/api/backdrop", "/api/logout", "/api/portfolio", "/api/audio", PhoneServer.AUDIO_PATH, "/api/adb_pair", "/api/photos", "/api/photo_thumb/1:1", "/api/photo_del"}) l.add(p);
+        for (String p : new String[] {"/api/state", "/api/key", "/api/text", "/api/set", "/api/quran", "/api/cities", "/api/update", "/api/launch", "/api/adhan_stop", "/api/do", "/api/apps", "/api/family", "/api/icon/com.example.app", "/api/backdrop", "/api/logout", "/api/portfolio", "/api/audio", PhoneServer.AUDIO_PATH, "/api/adb_pair", "/api/photos", "/api/photo_thumb/1:1", "/api/photo_del", "/api/backup", PhoneServer.RESTORE_PATH}) l.add(p);
         return l;
     }
 }

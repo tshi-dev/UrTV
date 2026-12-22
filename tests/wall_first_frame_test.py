@@ -24,9 +24,9 @@ main = (H / "MainActivity.java").read_text(encoding="utf-8")
 check("the first frame: the small copy is put in the photo view at the start, on onRestart and on onResume (memory, else the file), before the live photo", main.count("firstFrameWallpaper();") >= 3
       and "WallFirstFrame.source(has, smallPhoto != null, true)" in main)
 check("a trim keeps the small copy as the stand-in (480 px) when there is one, and the full photo is marked gone", "Bitmap thumb = smallPhoto;" in main and "fullPhotoShown = false;" in main)
-check("every photo shown makes the small copy off the main thread (480 px wide, WebP, in files/ beside the other photos)", 'new Thread(() -> saveSmallPhoto(forSmall), "wall-small")' in main and "WALL_SMALL = \"wall-small.webp\"" in main
+check("every photo shown makes the small copy off the main thread (480 px wide, WebP, in files/ beside the other photos)", 'new Thread(() -> saveSmallPhoto(forSmall, photo), "wall-small")' in main and "WALL_SMALL = \"wall-small.webp\"" in main
       and "WallFirstFrame.SMALL_W" in main)
-check("the picture of the home (HomeSnapshot) is taken only with the full photo and the apps bar: onPause and the idle tick", main.count("WallFirstFrame.snapshotWorthKeeping(fullPhotoShown, appsShown, wallTrimmed)") == 2)
+check("the picture of the home (HomeSnapshot) is taken only with the full photo and the apps bar: onPause and the idle tick", main.count("WallFirstFrame.snapshotWorthKeeping(backShown(), appsShown, wallTrimmed)") == 2)
 check("the timing line: resume to the first photo frame, under UrTVHome, once per return, with the RAM tier", 'android.util.Log.i("UrTVHome", "resume to first photo frame: "' in main and "photoLogged" in main and "Ram.tier(this)" in main)
 check("the scrims and the apps bar are not behind the photo: they are in the backdrop and the root with the look's solid colour (never black), as before", "root.setBackgroundColor(GlassSource.look(this).base);" in main and "backdrop.addView(scrim" in main)
 main_src = main
@@ -48,6 +48,12 @@ check("UrTVHome logs: snapshot capture ok or failed with the reason, the overlay
 check("the photo comes back sharp quickly: decoding starts in onStart (off the main thread, at screen size), the stand-in is 480 px wide, and the time to the sharp photo is logged under UrTVHome",
       "protected void onStart()" in main and "if (wallTrimmed) { wallTrimmed = false; if (!showKept()) returnWallpaper(); }" in main.split("protected void onStart()")[1][:300] and "WallFirstFrame.SMALL_W, Math.max(1, WallFirstFrame.SMALL_W * b.getHeight()" in main
       and '"resume to sharp photo: "' in main and "inSampleSize = Bounded.sampleSize(o.outWidth, getResources().getDisplayMetrics().widthPixels)" in main)
+saver = main.split("private synchronized void saveSmallPhoto(")[1].split("\n    }\n")[0]
+check("4.4 speed 4: the small copy is noted as made only once its file is in place, and asked for by photo and pack version", "if (tmp.renameTo(new java.io.File(getFilesDir(), WALL_SMALL))) smallOf = photo; else tmp.delete();" in saver
+      and saver.index("smallOf = null;") < saver.index("smallPhoto = small;") and 'key == null ? null : key + "|" + prefs().getString("homePacksRev", "")' in main and main.count("saveSmallPhoto(") == 2)
+dec = main.split("private Bitmap decode(Source source)")[1].split("\n    }\n")[0]
+check("4.4 speed 4: only «الوضع الخفيف» decodes to 1280, and the photo is drawn px for px as before (its density set back)", "Ram.low(this) ? WallFirstFrame.decodeTo(o.outWidth, o.inSampleSize, PhotoShrink.LOW) : null" in dec
+      and "b.setDensity(getResources().getDisplayMetrics().densityDpi)" in dec)
 if shutil.which("javac") and shutil.which("java"):
     with tempfile.TemporaryDirectory() as tmp:
         r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(H / "WallFirstFrame.java"), str(ROOT / "tests/WallFirstFrameRun.java")], capture_output=True, text=True)
@@ -57,7 +63,7 @@ if shutil.which("javac") and shutil.which("java"):
             lines = [l.split("\t") for l in out.splitlines() if "\t" in l]
             for n, v in lines:
                 check(n, v == "ok")
-            check("every case ran", len(lines) == 5, out)
+            check("every case ran", len(lines) == 10, out)
 else:
     check("java is installed", False)
 sys.exit(1 if failed else 0)

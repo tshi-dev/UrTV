@@ -165,6 +165,9 @@ final class CouchHome {
         stage.keepForSettings();
     }
 
+    /** for HomeSnapshot: the scene (or the photo) with its clock is whole and no fade of it, of the glass, the shade or the words is on its way */
+    boolean settled() { return stage.settled() && glass.settled() && shade.settled() && (inking == null || !inking.isRunning()); }
+
     private void still() { glass.still(); shade.still(); if (inking != null) inking.end(); }
 
     // ---------------------------------------------------------------- the row of cards

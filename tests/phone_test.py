@@ -117,6 +117,8 @@ au = text(ROOT / "android/launcher/src/main/assets/phone/audio.html")   # 4.4 «
 served |= {"/api/photo_thumb/"} if 'static final String THUMB_PATH = "/api/photo_thumb/";' in api else set()   # 4.4 «صوري»: one photo's small picture
 ph = text(ROOT / "android/launcher/src/main/assets/phone/photos.html")   # 4.4: the photos on the TV and their delete (the page's other calls are raw routes)
 used_ph = {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", ph) if u in ("/api/photos", "/api/photo_del", "/api/photo_thumb/")}
+bk = text(ROOT / "android/launcher/src/main/assets/phone/backup.html")   # 4.4 «نسخة احتياطية» (/b): its file comes from /api/backup (its restore is a raw route)
+used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", bk) if u == "/api/backup"}
 used = set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", page)) | set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", pf)) | set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", text(ROOT / "android/launcher/src/main/assets/phone/adb.html"))) | set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", au)) | used_ph   # 4.4 beta 3: + the pairing code page (adb.html)
 check("every call of the page (and of portfolio.html and audio.html) is an endpoint the server has, and the reverse", used == served, (used ^ served))
 check("the page says plainly what it cannot do: keys to other apps, and text outside our screens",

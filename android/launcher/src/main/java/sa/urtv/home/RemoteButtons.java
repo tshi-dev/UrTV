@@ -204,7 +204,10 @@ final class RemoteButtons {
     static boolean xiaomiGtv(int tv, String model) { return xiaomi(tv) && homeCatchSafe(tv, model); }
 
     static boolean homeCatchSafe(int tv, String model) {
-        if (homeCatchSafe(tv)) return true;
+        return homeCatchSafe(tv) || homeCatchListed(model);
+    }
+
+    static boolean homeCatchListed(String model) {
         for (String m : XIAOMI_GTV_HOME_CATCH) if (m.equals(model)) return true;
         return false;
     }

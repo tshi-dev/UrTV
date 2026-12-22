@@ -176,6 +176,18 @@ final class NowPlayingBridge {
         } catch (Exception ignored) { return null; }
     }
 
+    /** 4.4 «علّم زر»: the taught buttons' rows from the launcher, {"CODE:SCAN", name, what it opens} each; null when it did not answer (or is older). Never on the UI thread. */
+    static java.util.List<String[]> taughtKeys(Context c) {
+        try {
+            android.os.Bundle b = c.getApplicationContext().getContentResolver().call(Uri.parse("content://sa.urtv.home.nowplaying"), "taught_keys", null, null);
+            String rows = b == null ? null : b.getString("rows");
+            if (rows == null) return null;
+            java.util.List<String[]> out = new java.util.ArrayList<>();
+            for (String l : rows.split("\n")) { String[] p = l.split("\t", -1); if (p.length == 3) out.add(p); }
+            return out;
+        } catch (Exception ignored) { return null; }
+    }
+
     /** Ends the adhan that is playing in the launcher (it checks our signature, and stops only an adhan). A call into its process: not on the UI thread (stopAdhanSoon). */
     static void stopAdhan(Context c) {
         try {

@@ -122,8 +122,22 @@ public final class Extras {
     }
 
     /** «أزرار الريموت»: the owner's choices to the add-on (it filters keys over other apps only for a button given an app); quiet without the add-on */
-    static void keyApps(Context c, String line) {
-        ExtrasTrust.call(c, ExtrasWords.KEY_APPS, line, null);   // no add-on, not trusted, or another key: the home answers its own buttons
+    static void keyApps(Context c) {
+        Bundle more = new Bundle();
+        String line = Dock.keySnapshot(c, more);
+        ExtrasTrust.call(c, ExtrasWords.KEY_APPS, line, more);   // no add-on, not trusted, or another key: the home answers its own buttons
+    }
+
+    /** 4.4 «علّم زر»: the add-on listens for the next press ("on") or stops ("off"). Off the UI thread. True: it listens now. */
+    static boolean teach(Context c, boolean on) {
+        Bundle b = ExtrasTrust.call(c, ExtrasWords.TEACH, on ? "on" : "off", null);
+        return b != null && ExtrasWords.TEACH_ON.equals(b.getString(ExtrasWords.RESULT));
+    }
+
+    /** 4.4 «علّم زر»: a taught button works over other apps on this TV (the add-on is on and may listen here). Off the UI thread; an older add-on: false. */
+    static boolean keysOver(Context c) {
+        Bundle b = ExtrasTrust.call(c, ExtrasWords.STATUS, null, null);
+        return b != null && b.getBoolean(ExtrasWords.ON, false) && b.getBoolean(ExtrasWords.KEYS_OVER, false);
     }
 
     /**
@@ -131,6 +145,7 @@ public final class Extras {
      * our home forward even when the TV gave the HOME role back to its own home. Quiet without the add-on.
      */
     public static boolean homeWanted(Context c, boolean wanted) {
+        if (wanted) MainActivity.offerAgain();   // our home just became the person's: the remote's buttons may need the add-on from now on (looked at once more)
         Bundle b = ExtrasTrust.call(c, ExtrasWords.WATCH, wanted ? ExtrasWords.WANTED : ExtrasWords.UNWANTED, null);
         return b != null;   // false with no add-on (or one that is not ours): told again at the next start of the home
     }
@@ -169,6 +184,9 @@ public final class Extras {
             return ExtrasWords.ROLE_UNKNOWN;
         }
     }
+
+    /** the Home key's catch can be on at all on this TV (KeyFilterRule); else its row is not shown */
+    public static boolean homeCatchHere() { return KeyButton.homeCatchSafe(); }
 
     /** 4.4 R3 (on by default on a Google TV): the add-on catches the Home key itself; "on", "off" or null to read; null when the add-on did not answer */
     public static Boolean homeKey(Context c, String set) {

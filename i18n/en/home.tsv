@@ -1002,5 +1002,85 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 فحص تلفزيونك	UrTV Doctor
 يفحص تلفزيونك ويقول لك وش فيه، مجاني	Checks your TV and tells you what is wrong, free
 باقي تطبيقاتك في «كل التطبيقات» آخر الصف	Your other apps are in “All apps” at the end of the row
-زر الإعدادات في الريموت داخل التطبيقات (مثل يوتيوب) يحتاج «إضافات تلفزيونك»	The remote's Settings button inside apps (like YouTube) needs “UrTV Extras”
-«زر الإعدادات داخل التطبيقات»	“The Settings button inside apps”
+# 4.4 «صفوف تحت المفضلة» (AppKinds) and «نسخة احتياطية» (BackupActivity, BackupRule)
+أفلام ومسلسلات	Films and series
+ألعاب	Games
+صوتيات	Sound
+أخبار	News
+أدوات	Tools
+نسخة احتياطية	Backup
+النسخة من جوالك	The backup from your phone
+تحفظ إعداداتك كلها: الشكل والمفضلة وترتيبها، والمدينة والأذان، وشاشة التوقف والمباريات. ترجّعها هنا أو على تلفزيون ثاني. ما فيها رمز الرقابة ولا صورك ولا مهامك.	Saves all your settings: the look, the favorites and their order, the city and the adhan, the screensaver and the matches. Restore them here or on another TV. No family PIN, no photos, no tasks in it.
+احفظ نسخة على التلفزيون	Save a backup on the TV
+احفظها في جوالك	Save it on your phone
+رجّع نسخة من التلفزيون	Restore a backup from the TV
+رجّع نسخة من جوالك	Restore a backup from your phone
+جارٍ الحفظ…	Saving…
+ما انحفظت: مساحة التلفزيون ما تكفي أو التخزين مقفل.	Not saved: the TV is out of space or its storage is locked.
+انحفظت في %s	Saved in %s
+ما قدرنا نفتح صفحة الجوال.	Could not open the phone page.
+اختر النسخة	Pick the backup
+ما فيه نسخ محفوظة على هذا التلفزيون. احفظ وحدة أول، أو رجّعها من جوالك.	No backups on this TV. Save one first, or restore one from your phone.
+ما قدرنا نقرأ الملف.	Could not read the file.
+جارٍ القراءة…	Reading…
+هذي النسخة من إصدار أحدث: حدّث تطبيقات تلفزيونك أول.	This backup is from a newer version: update the TV apps first.
+الملف كبير، وما هو نسخة من تلفزيونك.	The file is too big to be a backup of your TV.
+النسخة فاضية: ما فيها إعدادات نعرفها.	The backup is empty: no settings we know.
+هذا الملف مو نسخة احتياطية من تلفزيونك.	This file is not a backup of your TV.
+راح يتغيّر	What will change
+النسخة نفس إعداداتك الحالية، ما فيه شي يتغيّر.	The backup is the same as your settings now: nothing changes.
+تطبيق شاشة التوقف مو مثبّت: إعداداتها ما راح ترجع.	The screensaver app is not installed: its settings will not come back.
+رجّعها	Restore
+جارٍ الإرجاع…	Restoring…
+رجعت إعداداتك ✓	Your settings are back ✓
+ما رجعت: شاشة التوقف ما ردّت. حدّثها وجرّب مرة ثانية.	Not restored: the screensaver did not answer. Update it and try again.
+ما رجعت: ما قدرنا نكتب الإعدادات.	Not restored: the settings could not be written.
+المدينة والموقع	City and location
+المفضلة وترتيب التطبيقات	Favorites and the apps order
+الشكل والشاشة الرئيسية	Look and home screen
+تغيير واحد	one change
+تغييران	two changes
+تغييرات	changes
+تغييرًا	changes
+تطبيقات أخرى	Other apps
+# 4.4 «الجديد في التحديث» (WhatsNewRule, WhatsNewActivity, the home's offer)
+جديد	New
+تحسّن	Better
+انصلح	Fixed
+الجديد في	What’s new in
+شوف	See
+تحدّث تلفزيونك ✨ شوف وش الجديد	Your TV is updated ✨ see what’s new
+أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج «إضافات تلفزيونك»	The remote's buttons (YouTube, Netflix, Settings) need “UrTV Extras”
+أزرار الريموت (يوتيوب، نتفليكس، الإعدادات)	The remote's buttons (YouTube, Netflix, Settings)
+«الرمز مع أزرار الريموت»	“The PIN with the remote's buttons”
+أزرار الريموت ولوحة المصادر ممكن تفتح التطبيق المقفل بدون رمز. «إضافات تلفزيونك» تخلّيها تطلب الرمز.	The remote's buttons and the inputs panel may open a locked app without the PIN. “UrTV Extras” makes them ask for it.
+شغّل الإضافة	Turn on the add-on
+زر %s	Button %s
+شاشة UrTV الرئيسية	UrTV's home screen
+ولا شيء	Nothing
+علّم زر جديد	Teach a new button
+عشان الزر يشتغل وأنت داخل أي تطبيق نحتاج «إضافات تلفزيونك». بدونها يشتغل على شاشة UrTV الرئيسية بس، وفيه أزرار ما توصلنا.	For the button to work inside any app we need “UrTV Extras”. Without it, it works on UrTV's home screen only, and some buttons never reach us.
+كمّل بدونها	Go on without it
+وصلت %s زر، وهذا الحد. احذف واحد منها وارجع علّم الجديد.	You have taught %s buttons, the most there can be. Delete one, then teach the new one.
+اضغط الزر اللي تبيه في الريموت	Press the button you want on the remote
+زر الرجوع يلغي.	The Back button cancels.
+ما وصلنا الزر	The button did not reach us
+تلفزيونك ما يوصّل هذا الزر للتطبيقات، فما نقدر نغيّره. وما تغيّر أي شيء.	Your TV does not pass this button to apps, so we cannot change it. Nothing was changed.
+هذا الزر ما وصل شاشة UrTV. ممكن يوصل مع «إضافات تلفزيونك» إذا كانت شغّالة. وما تغيّر أي شيء.	This button did not reach UrTV's screen. It may with “UrTV Extras” turned on. Nothing was changed.
+تلفزيونك ما يوصّل هذا الزر لشاشة UrTV، فما نقدر نغيّره. وما تغيّر أي شيء.	Your TV does not pass this button to UrTV's screen, so we cannot change it. Nothing was changed.
+هذا الزر موجود في «أزرار الريموت» باسمه، غيّره من هناك.	This button is already in “Remote buttons” by its name: change it there.
+وصل الزر. وش يفتح؟	Got it. What should it open?
+«%s» ما يفتح شيء.	“%s” opens nothing.
+«%s» يفتح: %s	“%s” opens: %s
+جرّبه الآن	Try it now
+غيّر وش يفتح	Change what it opens
+غيّر الاسم	Rename
+احذف الزر	Delete the button
+يشتغل على الشاشة الرئيسية وفوق التطبيقات.	It works on the home screen and over apps.
+يشتغل على الشاشة الرئيسية فقط (وفوق التطبيقات مع «إضافات تلفزيونك»).	It works on the home screen only (and over apps with “UrTV Extras”).
+في هذا التلفزيون يشتغل على الشاشة الرئيسية فقط.	On this TV it works on the home screen only.
+هذا زر يد ألعاب. اضغط زر من الريموت.	That is a game controller's button. Press one on the remote.
+هذا الزر ما له رقم نعرفه به.	This button has no number we can know it by.
+هذا الزر أساسي في الريموت، فما ينفع نغيّره.	This is one of the remote's basic buttons, so it cannot be changed.
+٣. التطبيق المقفل يطلب الرمز لو فتحه زر في الريموت.	3. A locked app asks for the PIN when a remote button opens it.
+الأزرار اللي علّمتها ما ترجع: هذا تلفزيون من نوع ثاني.	The buttons you taught will not come back: this is a different kind of TV.

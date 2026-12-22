@@ -26,6 +26,7 @@ public class ExtrasCallProvider extends ContentProvider {
             case ExtrasWords.STATUS:
                 out.putBoolean(ExtrasWords.ON, ExtrasA11yService.enabled());
                 out.putBoolean(ExtrasWords.WATCH, ExtrasA11yService.watchOn(getContext()));
+                out.putBoolean(ExtrasWords.KEYS_OVER, ExtrasA11yService.keysOver(getContext()));   // 4.4 «علّم زر»: a taught button works over other apps here
                 out.putBoolean(ExtrasWords.CAN_DRAW, ExtrasNotice.canDraw(getContext()));   // 4.4: the TV lets this app draw over apps (no service needed for that)
                 break;
             case ExtrasWords.NOTICE:   // 4.4 «فوق تطبيق آخر»: the corner notice over the app in front
@@ -50,7 +51,7 @@ public class ExtrasCallProvider extends ContentProvider {
                 out.putBoolean(ExtrasWords.WATCH, ExtrasA11yService.watchOn(getContext()));
                 out.putBoolean(ExtrasWords.WANTED, ExtrasA11yService.wanted(getContext()));
                 if (ExtrasWords.HOME_KEY_ON.equals(arg) || ExtrasWords.HOME_KEY_OFF.equals(arg)) ExtrasA11yService.setHomeKey(getContext(), ExtrasWords.HOME_KEY_ON.equals(arg));   // 4.4 R3
-                out.putBoolean(ExtrasWords.HOME_KEY, ExtrasA11yService.homeKey(getContext()));
+                out.putBoolean(ExtrasWords.HOME_KEY, ExtrasA11yService.homeKey(getContext()) && KeyButton.homeCatchSafe());   // never «on» where this TV gets no filter (KeyFilterRule)
                 if (ExtrasWords.KEY_FILTER_ON.equals(arg) || ExtrasWords.KEY_FILTER_OFF.equals(arg)) ExtrasA11yService.setKeyFilter(getContext(), ExtrasWords.KEY_FILTER_ON.equals(arg));   // R-408
                 out.putBoolean(ExtrasWords.KEY_FILTER, ExtrasA11yService.keyFilter(getContext()));
                 break;
@@ -87,7 +88,10 @@ public class ExtrasCallProvider extends ContentProvider {
             case ExtrasWords.PAIR_CLOSE: sa.urtv.home.pair.PairHost.close(extras == null ? null : extras.getString(ExtrasWords.PAIR_ID)); break;
             case ExtrasWords.PAIR_FORGET: sa.urtv.home.pair.PairHost.forget(getContext()); break;
             case ExtrasWords.KEY_APPS:   // «أزرار الريموت»: the home's choices changed
-                ExtrasA11yService.keyApps(getContext(), arg);
+                ExtrasA11yService.fromHome(getContext(), arg, extras);   // 4.4: with the taught buttons and the locked apps (an older home sends none)
+                break;
+            case ExtrasWords.TEACH:   // 4.4 «علّم زر»: the next press goes to the home, for a few seconds
+                out.putString(ExtrasWords.RESULT, ExtrasA11yService.teach(getContext(), "on".equals(arg)) ? ExtrasWords.TEACH_ON : ExtrasWords.TEACH_NOT);
                 break;
             default:
                 break;

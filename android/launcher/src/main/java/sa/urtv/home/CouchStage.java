@@ -118,13 +118,29 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         for (String p : ScenePlan.packs(packs)) SceneDownload.fetchIfNeeded(app, p, () -> ui.post(() -> { if (scenesOn && !over) read(); }));   // the files not in the app, once; then the scenes are read again
     }
 
+    private boolean reading;   // the packs are being read: what is on the screen is not yet what was asked
+
+    /** for HomeSnapshot: what is on the screen, and the mood the scene was chosen by */
+    String word() {
+        Picture p = shownPicture();
+        return (p == null ? "" : p.scene == null ? "photo" : p.scene.pack + "/" + p.scene.id) + "|" + (byTime ? night ? "night" : "day" : "") + "|" + (byWeather && fog ? "fog" : "");
+    }
+
+    /** the picture asked last is on the screen, whole, alone, and says the minute of now */
+    boolean settled() {
+        if (over || leaving || covers() == wantsPhoto()) return false;
+        if (covers()) return !reading && wall == null && slots[front].getAlpha() >= 1f && slots[1 - front].getVisibility() != VISIBLE && show.settled();
+        return wall != null && wall.time.equals(time);
+    }
+
     private void read() {
+        reading = true;
         final int g = ++packGen;
         final String want = packs;
         io.execute(() -> {
             table = CouchDepth.parse(asset("scenes/couch-clock.tsv"));
             final List<ScenePlan.Scene> found = SceneHome.load(app, want);
-            ui.post(() -> { if (g == packGen && scenesOn && !over) { all = found; turns(); } });
+            ui.post(() -> { if (g == packGen && scenesOn && !over) { reading = false; all = found; turns(); } });
         });
     }
 
@@ -136,8 +152,11 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
 
     private void turns() { show.scenes(ScenePlan.choose(all, byTime, night, byWeather, fog)); }
 
+    private Bitmap early;   // a photo that came before the first minute was said: its clock is made then
+
     void setTime(CharSequence t) {
         time = t == null ? "" : t.toString();
+        if (early != null && !time.isEmpty()) { Bitmap b = early; early = null; wall(b); }
         show.time(time);   // (a scene let go has no clock to make: CouchShow.forget)
         if (wall != null && !time.equals(wall.time)) wallAgain();
     }
@@ -158,6 +177,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         timer.removeCallbacksAndMessages(null);
         for (Slot s : slots) { s.animate().cancel(); s.clear(); }
         wall = null;
+        early = null;
         wallClock.clear();
         io.shutdownNow();
     }
@@ -171,6 +191,8 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
     /** the home shows one of its own photos: the clock in front of it, in its colours. A scene that was there leaves now, not before: the new picture is whole */
     void wall(final Bitmap photo) {
         if (photo == null || over || covers() && !wantsPhoto()) return;
+        if (time.isEmpty()) { early = photo; return; }
+        early = null;
         final int g = ++wallGen;
         final String t = time;
         io.execute(() -> {

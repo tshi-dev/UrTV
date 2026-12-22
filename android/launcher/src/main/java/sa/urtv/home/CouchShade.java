@@ -33,6 +33,8 @@ final class CouchShade extends Drawable {
     /** the home goes behind an app: a turn on its way ends now */
     void still() { if (fade != null) fade.end(); fade = null; }
 
+    boolean settled() { return fade == null || !fade.isRunning(); }
+
     private void take(float k) {
         int[] c = new int[to.length];
         for (int i = 0; i < c.length; i++) {

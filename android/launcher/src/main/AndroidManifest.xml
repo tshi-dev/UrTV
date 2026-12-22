@@ -345,6 +345,15 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <!-- 4.4 «علّم زر»: one press of any button of the remote, then what it opens; the home opens it (behind «قفل الإعدادات»), never another app -->
+        <activity
+            android:name=".TeachKeyActivity"
+            android:exported="false"
+            android:label="علّم زر"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- «حماية العائلة (DNS)»: Private DNS to AdGuard Family, opened from the screensaver's settings -->
         <activity
             android:name=".FamilyDnsActivity"
@@ -361,6 +370,27 @@
             android:exported="true"
             android:permission="sa.urtv.home.OPEN_PHONE"
             android:label="تحكم من الجوال"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- 4.4 «الجديد في التحديث»: what changed for the person (WhatsNewRule, assets/whatsnew/<version>.json); opened from the screensaver's settings row
+             (behind the same signature permission as PhoneActivity) and by the home's one-time offer after an update; read only -->
+        <activity
+            android:name=".WhatsNewActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_PHONE"
+            android:label="الجديد في التحديث"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- 4.4 «نسخة احتياطية»: save the settings to a file or the phone and take them back (always through «راح يتغيّر»); opened from the screensaver's
+             settings row and by the phone page's /api/restore, behind the same signature permission as PhoneActivity; asks for the PIN itself -->
+        <activity
+            android:name=".BackupActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_PHONE"
+            android:label="نسخة احتياطية"
+            android:launchMode="singleTop"
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
@@ -504,6 +534,7 @@
                 <action android:name="sa.urtv.home.PIN_RESET" />
                 <action android:name="sa.urtv.home.RAM_TIER" />
                 <action android:name="sa.urtv.home.LITE_SIGNALS" />
+                <action android:name="sa.urtv.home.WHATSNEW" />
                 <action android:name="sa.urtv.home.DEBUG" />
             </intent-filter>
         </receiver>

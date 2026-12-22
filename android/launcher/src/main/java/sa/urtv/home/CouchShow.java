@@ -38,6 +38,9 @@ final class CouchShow {
 
     Shot shown() { return shown; }
 
+    /** the set asked last has a picture on the screen, and its digits say the minute of now */
+    boolean settled() { return shown != null && index >= 0 && !blank && shown.time().equals(time); }
+
     void stay(int seconds) { if (seconds != stay) { stay = seconds; if (running && !loading) wait4(); } }
 
     /** the scenes that take turns now: another set starts at once, over the picture that is showing */

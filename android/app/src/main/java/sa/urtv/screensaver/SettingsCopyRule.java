@@ -20,12 +20,17 @@ final class SettingsCopyRule {
     /** keys that never go in the copy and are never taken from one */
     static final Set<String> NEVER = new LinkedHashSet<>(java.util.Arrays.asList("updateChannel", "ramtier"));
 
-    static String encode(Map<String, ?> all) {
+    static String encode(Map<String, ?> all) { return encode(all, NEVER); }
+
+    /** every key, for the move to one app (MoveExportRule) */
+    static String encodeAll(Map<String, ?> all) { return encode(all, java.util.Collections.<String>emptySet()); }
+
+    private static String encode(Map<String, ?> all, Set<String> never) {
         StringBuilder b = new StringBuilder();
         for (Map.Entry<String, ?> e : new java.util.TreeMap<String, Object>(all).entrySet()) {
             String k = e.getKey();
             Object v = e.getValue();
-            if (k == null || NEVER.contains(k) || v == null) continue;
+            if (k == null || never.contains(k) || v == null) continue;
             String t = v instanceof Boolean ? "b" : v instanceof Integer ? "i" : v instanceof Long ? "l" : v instanceof Float ? "f" : v instanceof String ? "s" : v instanceof Set ? "S" : null;
             if (t == null) continue;
             b.append(t).append('\t').append(esc(k));

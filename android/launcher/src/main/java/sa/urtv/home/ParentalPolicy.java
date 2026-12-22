@@ -163,6 +163,14 @@ final class ParentalPolicy {
         return false;
     }
 
+    /** 4.4: the apps the PIN locks, for the add-on's watch (PinWatch): none without a PIN, never a pill's or a screen's «@» name */
+    static List<String> lockedApps(State s) {
+        List<String> out = new ArrayList<>();
+        if (s.pinSet) for (String t : s.locked) if (!t.startsWith("@")) out.add(t);
+        Collections.sort(out);
+        return out;
+    }
+
     /** Kids mode: only the apps marked as allowed are on the home screen. Off, every app is. */
     static boolean visible(State s, String pkg) {
         return !s.kids || s.allowed.contains(pkg);

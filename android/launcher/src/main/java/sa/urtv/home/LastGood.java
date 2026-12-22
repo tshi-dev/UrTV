@@ -35,6 +35,7 @@ public final class LastGood<T> {
             expired = false;   // an expire() during the query below makes the next read ask again
             T v = query.ask();
             if (v != null) { lastAt = now; last = v; return new Read<>(v, false); }
+            expired = true;   // 4.4 speed 6: no answer: the next read asks again, it is not handed the old one as fresh inside shareMs
             return new Read<>(last, true);   // the last good one (null when there never was one)
         }
     }

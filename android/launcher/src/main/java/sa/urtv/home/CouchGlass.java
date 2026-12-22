@@ -73,6 +73,9 @@ final class CouchGlass {
 
     int tint() { return now.tint; }
 
+    /** no fade of the panes on its way */
+    boolean settled() { return was == null; }
+
     /** a new scene (or photo): the panes take its glass, fading as long as the scene does (0: at once) */
     void scene(Baked b, long ms) {
         if (b == null || b == now) return;

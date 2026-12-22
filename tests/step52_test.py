@@ -20,7 +20,7 @@ ss = src(SAVER / "SaverStart.java"); mact = src(SAVER / "MainActivity.java")
 check("screensaver start (SaverStart, the dream's and the app's own page): the window gets its content (the last picture or the ground colour), the first frame is drawn, and only then is the WebView created (onPreDraw, then post)",
       ss.index("host.setContent(box);") < ss.index("addOnPreDrawListener") < ss.index("box.post(() -> addPage(") and "host.createPage()" in ss.split("private static void addPage(")[1] and "host.createPage()" not in ss.split("private static void addPage(")[0].split("static void begin(")[1]
       and "SaverStart.begin(" in dream and "SaverStart.begin(" in mact and "web = ScreenView.create(" in dream.split("createPage()")[1][:200] and "web = ScreenView.create(" in mact.split("createPage()")[1][:200]
-      and "SaverSnapshot.capture(MainActivity.this, getWindow(), shownUrl, web)" in mact)
+      and "SaverSnapshot.capture(MainActivity.this, getWindow(), shownUrl, web, " in mact)
 check("screensaver start: one log line each (tag UrTVSaver) for what is on disk and why it is or is not used, the first frame, the page view's creation time, the page live, and the copy's result",
       all(k in ss for k in ('"snapshot: " + why', '"snapshot: first frame (', '"snapshot: the page\'s view created in ', '"snapshot: the page is live at ')) and "static String why(" in snap
       and all(k in snap for k in ('"snapshot: copy of the window ', '"snapshot: saved ', '"snapshot: not taken (')))

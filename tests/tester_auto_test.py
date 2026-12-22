@@ -4,6 +4,7 @@
 sent to a screen that was not read first. Run: python3 tests/tester_auto_test.py"""
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -69,9 +70,13 @@ with tempfile.TemporaryDirectory() as tmp:
 # ---- the round on a stand-in TV
 def run(extra_env=None, args=()):
     tmp = tempfile.mkdtemp()
-    fake = f"{sys.executable} {ROOT}/tests/tester_auto/fake.py"
+    # round.sh splits each stand-in command at spaces: no path with a space in it (the checkout's, the Python's) may be in one
+    py = Path(tmp, "py")
+    py.write_text(f'#!/usr/bin/env bash\nexec {shlex.quote(sys.executable)} "$@"\n', encoding="utf-8")
+    py.chmod(0o755)
+    fake = f"{py} tests/tester_auto/fake.py"   # round.sh runs in ROOT
     env = dict(os.environ, FAKE_DIR=f"{tmp}/state", ROUND_OUT=f"{tmp}/out", ROUND_FAST="1", ROUND_TV=f"{fake} tv", ROUND_SAVER=f"{fake} saver", ROUND_MUSIC=f"{fake} music",
-               ROUND_INSTALL=f"{fake} install", ROUND_STARTSAVER=f"{fake} startsaver", PY=sys.executable)
+               ROUND_INSTALL=f"{fake} install", ROUND_STARTSAVER=f"{fake} startsaver", PY=str(py))
     env.update(extra_env or {})
     r = subprocess.run(["bash", str(ROOT / "tester/auto/round.sh"), "--build", "t1", *args], cwd=ROOT, env=env, capture_output=True, text=True, timeout=300)
     out = Path(tmp, "out", "t1")

@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * The speed and memory tweaks of optimize/tweaks.sh, ported line by line, with the same journal (tweaks-journal.txt, and tweaks-journal.done once it
  * was put back): animations at half length, the Play Store kept from running in the background, app caches trimmed only when storage is low, our two
- * apps compiled ahead of time from their profile (Android 7 and newer; undone with --reset). The
+ * apps compiled ahead of time (Android 7 and newer; whole where 1 GB is free, else from their profile; undone with --reset). The
  * cached-app freezer is no longer set (tweaks.sh, 4.2: one report linked it to apps hanging after standby): apply leaves it and does not record it,
  * but a TV an older run set gets its original back. The Play Store's standby bucket is set on Android 11 and newer only (on 9 and 10 it did not hold). What the TV had is recorded BEFORE anything is changed; only the word «null» the TV prints means «not set», an empty or
  * failed read is «unknown» and is never written as null (a restore would delete the TV's real value), and a setting whose original is unknown is not
@@ -49,21 +49,38 @@ final class SetupTweaks {
         if (sdk < 24) skipped.add("compile: cmd package compile needs Android 7 (this TV is SDK " + sdkSay + ")");
     }
 
-    /** Our two apps, compiled ahead of time from their profile by apply (journaled as compiled_<package>), back to «as installed» by restore. */
+    /** Our two apps, compiled ahead of time by apply (journaled as compiled_<package>), back to «as installed» by restore. */
     static final String[] OURS = {"sa.urtv.home", "sa.urtv.screensaver"};
 
     /**
      * tweaks.sh's compile step (Android 7 / SDK 24 and newer): a sideloaded app runs on the JIT until Android's idle job compiles it. Only an app on
-     * the TV, and only a «Success» is journaled; anything else is said and left to Android (nothing to put back). Never a failure of the step.
+     * the TV, and only a «Success» (or a compile still going, below) is journaled; anything else is said and left to Android (nothing to put back). Never a failure of the step.
+     * 4.4 speed 10: right after an install there is no profile yet, so «speed-profile» compiles next to nothing: with 1 GB free or more (the compiled code
+     * takes room) the whole app is compiled (-m speed). That can take minutes; a command silent for 60 s is cut off, and one longer than 120 s ends the paired
+     * route (PairHost.RUN_MS): a dot is printed every 5 s, and after 90 s only the waiting ends («Still»): the TV's package service goes on by itself.
      */
-    private void compileOurs() throws IOException {
+    static String compileCmd(String p, boolean room) {
+        return room ? "cmd package compile -m speed -f " + p + " 2>&1 & p=$!; n=0; while kill -0 $p 2> /dev/null; do n=$((n+1)); [ $n -le 18 ] || { kill $p; echo Still; break; }; echo .; sleep 5; done; wait $p"
+                    : "cmd package compile -m speed-profile -f " + p + " 2>&1";
+    }
+
+    private void compileOurs(boolean room) throws IOException {
         if (sdk < 24) { out.line("تطبيقاتنا: ما جهّزناها مسبقاً (يحتاج أندرويد 7، وهذا التلفزيون SDK " + sdkSay + ")."); return; }
         for (String p : OURS) {
             if (!tv.installed(p)) continue;
-            String r = tv.text("cmd package compile -m speed-profile -f " + p + " 2>&1");
-            boolean ok = false;
-            for (String l : r.split("\n")) if (l.equals("Success")) ok = true;
-            if (ok) { jset("compiled_" + p, "speed-profile"); out.line("جهّزنا " + p + " مسبقاً ليفتح أسرع."); }
+            boolean whole = room;
+            String r;
+            try { r = tv.text(compileCmd(p, whole)); }
+            catch (IOException e) {   // an add-on older than this home does not know the longer command (PairGuard): the one it knows; a lost connection says so again
+                if (!whole) throw e;
+                whole = false;
+                r = tv.text(compileCmd(p, false));
+            }
+            boolean ok = false, still = false;
+            for (String l : r.split("\n")) { if (l.equals("Success")) ok = true; if (l.equals("Still")) still = true; }
+            if (ok || still) jset("compiled_" + p, whole ? "speed" : "speed-profile");   // «Still» too: it ends later, and the undo must know
+            if (!ok && still) out.line("التلفزيون يكمل تجهيز " + p + " بنفسه.");
+            else if (ok) out.line("جهّزنا " + p + " مسبقاً ليفتح أسرع.");
             else out.line("ما جهّزنا " + p + " مسبقاً (التلفزيون لم يقبل)؛ أندرويد يجهّزه لاحقاً بنفسه.");
         }
     }
@@ -205,8 +222,10 @@ final class SetupTweaks {
         // trimming throws away every app's cache: only worth it when storage is short (under 1 GB, or under 10%)
         String[] w = tv.tail1("df -k /data 2> /dev/null | tail -n 1").trim().split("\\s+");
         String total = w.length > 1 ? w[1] : "", avail = w.length > 3 ? w[3] : "";
+        boolean room = false;   // 1 GB free or more (unknown: no)
         if (total.matches("[0-9]+") && avail.matches("[0-9]+") && Long.parseLong(total) > 0) {
             long t = Long.parseLong(total), a = Long.parseLong(avail);
+            room = a >= 1048576;
             if (a < 1048576 || a * 10 < t) {
                 cmds.add("pm trim-caches 999G");
                 out.line("مساحة التخزين قليلة (" + (a / 1024) + " ميغابايت فاضية من " + (t / 1024) + "): نظّفنا الملفات المؤقتة للتطبيقات.");
@@ -218,7 +237,7 @@ final class SetupTweaks {
         }
         for (String c : cmds) tv.run(c);
         boolean bad = readBack(want, psWant);
-        compileOurs();
+        compileOurs(room);
         if (bad) return new SetupEngine.Result(SetupEngine.Status.FAILED, "سرّعنا التلفزيون، لكنه لم يقبل بعض القيم. «تراجع» يرجع ما تغيّر.");
         return new SetupEngine.Result(SetupEngine.Status.DONE, "سرّعنا التلفزيون: حركات أقصر، ومتجر Play لا يعمل في الخلفية. «تراجع» يرجعها كما كانت.");
     }
