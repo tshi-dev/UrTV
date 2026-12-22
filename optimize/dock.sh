@@ -50,8 +50,8 @@
 #   optimize/dock.sh ramtier low|mid|normal|auto   a test switch: the memory tier the home uses (auto = the TV's real one); counts from the next start of the home
 #   optimize/dock.sh whatsnew again|status   4.4 «الجديد في التحديث»: again = the home offers «تحدّث تلفزيونك ✨ شوف وش الجديد» once more at its next start
 #                                          (as after an update), status = what was decided and for which build. A tester's switch; nothing else changes
-#   optimize/dock.sh lite-signals clear|status   4.4 beta 3: the signs of a weak TV that turn «الوضع الخفيف» on by itself on «تلقائي» (clear: forgotten, and the
-#                                          notice may be said again; the TV exactly as before a test); counts from the next start of the home
+#   optimize/dock.sh lite-signals clear|status   4.4: the signs of a weak TV, for which the home offers «الوضع الخفيف» (never on by itself). clear: forgotten,
+#                                          the TV as before a test (an answer already given stays); counts from the next start of the home
 #   optimize/dock.sh debug traynoglass|nopillpanel|nowifimark|nosnapshot|nocardglass|nokeyfilter|keytrace|hometrial|nolift|noglow|noshine|noscale|notitle|plainfocus|nobackdrop|radioslow|fullmeasure [on|off]   a tester's switch: one piece of the home's drawing off (on is the default word); `debug all off` puts every one back, `debug show` lists them; the home starts over at each change
 # The home screen redraws at once; the sleep timer's pill too. Only ADB can do this (sa.urtv.home/.DockReceiver needs the shell's DUMP).
 set -euo pipefail
