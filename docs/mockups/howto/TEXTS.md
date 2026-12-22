@@ -1,4 +1,4 @@
-# «طريقة اللعب»: the 19 texts (for review, STEP 1)
+# «طريقة اللعب»: the 20 texts (for review, STEP 1)
 
 Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md` on work/games-data), the docs (`docs/QUIZ.md`, `GAMES-PARTY.md`, `GAMES-NEW.md`, `GAMES-QURAN.md`, `DOMINO.md`, `GAMES-KIT.md`, `GAMES-PHONES.md`) and the numbers in the game's own activity and engine. Nothing is invented; where the app differs from its SPEC, the app is what is written. The remote's keys are named as the games' bottom line names them: **اختيار** (OK), **رجوع** (Back), the arrows ◀ ▶ ▲ ▼. The panel shows five blocks: **الهدف**, **كيف تلعب** (3 to 5 steps), **بالجوالات** (only where the game has a phone mode), **النقاط**, **النهاية**. Each block is Arabic first, then English (UrTV shows the one the person chose).
 
@@ -180,7 +180,19 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النقاط** أول إجابة صحيحة 3، الثانية 2، والباقي 1. الخطأ: لا شيء ولا صوت. / First right pick 3, second 2, others 1; a wrong pick scores nothing and plays no sound.
 **النهاية** بعد آخر آية يفوز الأعلى. / After the last verse the highest wins.
 
-## 18. سباق الحساب (Math Race): phones only
+## 18. من القارئ؟ (Name the Reciter): one remote or phones
+**الهدف** تسمعون آية كاملة وتعرفون من القارئ من بين أربعة. / Hear a whole verse and name its reciter from four.
+**كيف تلعب**
+1. اختاروا الجوالات أو الريموت، وفريقين أو كل واحد لحاله، ثم «ابدأ». واللي لحاله يلعب ويحفظ أفضل نتيجة له. / Pick phones or the remote, two teams or each alone, then start. Someone alone plays for their own best result.
+2. أول مرة يسألكم التلفزيون قبل ما ينزّل 100 مقطع. ما ينزل شي إلا إذا وافقتوا. / The first time, the TV asks before it downloads 100 clips. Nothing comes unless you agree.
+3. الآية تنسمع لآخرها، والجواب ما يطلع إلا بعدها. «نعيدها» تعيدها مرة وحدة. / The verse is heard to its end, and the answer comes only after it. «Again» plays it once more.
+4. بالريموت كل مقطع لفريق: «اختيار» مرة تعلّم الجواب، ومرة ثانية تأكده. / On the remote each clip is one team's: OK marks the answer, a second OK confirms it.
+5. بعد الجواب يطلع اسم القارئ والسورة ورقم الآية. / The answer shows the reciter, the surah and the verse number.
+**بالجوالات** كل واحد يختار من جواله، لحاله أو مع فريقه. جواب الفريق هو اختيار أغلبه. / Everyone picks on their own phone, alone or with a team. A team's answer is what most of it picked.
+**النقاط** كل واحد لحاله: أول صح 3، الثاني 2، والباقي 1. الفرق: نقطة لكل فريق صح. الخطأ ما ينقص شي. / Each alone: first right 3, second 2, the rest 1. Teams: a point for each right team. A wrong answer takes nothing.
+**النهاية** بعد آخر مقطع يفوز الأعلى. بالريموت وعند التعادل: مقطع زيادة لكل فريق متعادل. / After the last clip the highest wins. On the remote a draw gives each tied team one more clip.
+
+## 19. سباق الحساب (Math Race): phones only
 **الهدف** احسب المسألة قبل الباقين. / Work out the sum before the others.
 **كيف تلعب**
 1. من 2 إلى 8 جوالات، ثم المستوى (سهل، متوسط، صعب). / 2 to 8 phones, then the level.
@@ -189,7 +201,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النقاط** أول جواب صحيح 3، الثاني 2، كل صحيح بعدهما 1. الخطأ لا يخصم شيئًا. / First right answer 3, second 2, every other right one 1; a wrong answer costs nothing.
 **النهاية** بعد 10 أو 15 أو 20 مسألة يفوز الأعلى. / After 10, 15 or 20 questions the highest wins.
 
-## 19. ألغاز المنطق (Logic Puzzles): phones only
+## 20. ألغاز المنطق (Logic Puzzles): phones only
 **الهدف** فكّروا وحلّوا اللغز قبل الباقين. / Think and solve the puzzle before the others.
 **كيف تلعب**
 1. من 2 إلى 8 جوالات. يظهر اللغز بالعربية والإنجليزية معًا. / 2 to 8 phones; the puzzle shows in Arabic and English together.

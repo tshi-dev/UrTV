@@ -107,7 +107,7 @@ body.b-brick{background:#B8432E}html:not(.sm) body.b-brick{background:linear-gra
 .ttl{font-size:36px;font-weight:700;line-height:1.35;text-align:center;overflow-wrap:anywhere;padding-bottom:4px}
 .sml{font-size:20px;line-height:1.45;text-align:center;color:#fff}
 .go2{display:flex;align-items:center;justify-content:center;width:100%;min-height:72px;padding:6px 14px 10px;border-radius:24px;background:#FBF8F1;color:#16140F;font-size:28px;font-weight:700;line-height:1.3;box-shadow:0 5px 0 rgba(0,0,0,.28);text-align:center;touch-action:manipulation}
-.go2.g{background:#F2A93B}.go2.k{background:#16140F;color:#fff}.go2:active{transform:translateY(3px)}.go2[disabled]{opacity:.45}
+.go2.g{background:#F2A93B}.go2.k{background:#16140F;color:#fff}.go2:active{transform:translateY(3px)}.go2[disabled]{opacity:.45}.nw{white-space:nowrap}.go2.on[disabled]{opacity:1;background:#F2A93B;box-shadow:0 0 0 5px #fff}
 .sm .go2{box-shadow:none}
 .nx button:focus-visible,.nx input:focus-visible{outline:5px solid #FFD15C;outline-offset:3px}
 .push{margin-top:auto!important;padding-top:14px;width:100%}.push>*+*{margin-top:12px}
@@ -272,6 +272,7 @@ function api(path, body) {
 function head(sub, who) { var f = who ? man(who, 'n') : null; return h('div', 'hd', [f ? h('div', 'mini', [f, h('div', 'brand', NAME[L])]) : h('div', 'brand', NAME[L]), sub ? h('div', 'sub', sub) : null]); }
 function scr(name, kids) { if (hideWord) hideWord(); var e = h('div', 'scr', kids); app.textContent = ''; app.appendChild(e); app.setAttribute('data-s', name); return e; }
 function msgScreen(name, title, sub) { look(''); scr(name, [head(code ? fmt(S.room, code).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }) : null), h('div', 'body', [h('div', 'msg', [h('div', 'big', title), sub ? h('div', 'dim', sub) : null])])]); }
+function whole(s) { var v = []; String(s).split(' ').forEach(function (w, i) { if (i) v.push(' '); v.push(h('span', 'nw', w)); }); return h('span', '', v); }   /* a name never breaks inside a word («Al-Sudais») */
 function leaveBtn() { return h('button', 'lnk', confirming ? S.leaveSure : S.leave, { type: 'button', id: 'leave' }); }
 function swatch(k) { var i = h('i'); i.style.background = COLORS[k] || COLORS[0]; return i; }
 
@@ -397,8 +398,8 @@ function holdCard(c, got) {
 function dot(k) { var d = h('div', 'dot'); d.style.background = COLORS[k] || COLORS[0]; return d; }
 function sayCard(c, got) {
   var x = c.x || {}, one = c.opts.length === 1, many = c.opts.length > 2; look(/^(night|felt|brick)$/.test(x.gr) ? x.gr : ground);
-  var btns = c.opts.map(function (o, i) { var a = c.acts[i], b = h('button', 'go2' + (one || a === 9 ? ' g' : ''), o, { type: 'button', 'data-a': a }); if (got != null) b.disabled = true; b.addEventListener('click', function () { send(a); }); return b; });
-  scr('card-say', [sadu(), h('div', 'nb1', [h('div', 'big1', [man(x.w, x.f, many ? 112 : c.opts.length ? 170 : 210)]), simple && x.k != null && c.opts.length < 3 ? dot(x.k) : null, h('div', 'ttl', c.title), c.text ? h('div', many ? 'sml' : 'box', c.text) : null, c.note ? h('div', 'sml', c.note) : null, h('div', 'push', btns.concat([x.my ? holdBox(x.my.t, null, S.again, true) : null, leaveBtn()]))])]);
+  var btns = c.opts.map(function (o, i) { var a = c.acts[i], b = h('button', 'go2' + (one || a === 9 ? ' g' : ''), x.pk ? whole(o) : o, { type: 'button', 'data-a': a }); if (got != null) b.disabled = true; if (x.pk && got === a) { b.className += ' on'; b.setAttribute('aria-pressed', 'true'); } b.addEventListener('click', function () { send(a); }); return b; });
+  scr('card-say', [sadu(), h('div', 'nb1', [h('div', 'big1', [man(x.w, x.f, many ? 112 : c.opts.length ? 170 : 210)]), simple && x.k != null && c.opts.length < 3 ? dot(x.k) : null, h('div', 'ttl', c.title), c.text ? h('div', many ? 'sml' : 'box', c.text) : null, c.note && !x.pk ? h('div', 'sml', c.note) : null, h('div', 'push', btns.concat([c.note && x.pk ? h('div', 'sml', c.note) : null, x.my ? holdBox(x.my.t, null, S.again, true) : null, leaveBtn()]))])]);
 }
 function facesCard(c, got) {
   var x = c.x, n = c.opts.length; look('brick');

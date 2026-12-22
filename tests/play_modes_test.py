@@ -23,7 +23,7 @@ def strings(name, text):
 reg = src("GameRegistry.java")
 games = [(m.group(1), m.group(2), m.group(3), m.group(4) == "true") for m in re.finditer(r'new Game\("([^"]+)", "([^"]+)", "[^"]*", "(\w+)", (true|false), (?:true|false)\)', reg)]
 phone_list, remote_way, secret = strings("PHONE_GAMES", reg), strings("REMOTE_WAY", reg), strings("SECRET", reg)
-check("the registry is read: 20 rows (19 games and «حزم المحتوى»)", len(games) == 20 and games[-1][0] == "packs", [g[0] for g in games])
+check("the registry is read: 21 rows (20 games and «حزم المحتوى»)", len(games) == 21 and games[-1][0] == "packs", [g[0] for g in games])
 GAMES = [g for g in games if g[0] != "packs"]
 def remote(gid, phones_only): return gid in remote_way if phones_only else gid in phone_list   # GameRegistry.remote, the same rule
 

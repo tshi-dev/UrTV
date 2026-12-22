@@ -10,6 +10,7 @@ Anything big (a large bank, emoji or picture sets, later audio) is a **downloada
 - A game that needs a pack asks for it when it opens (never during a round). The index is fetched, the pack downloaded only if it is missing or older, **only when the TV has room** (three times the pack and 400 MB free), only after its sha256 matches, and written whole before it is used. A game always has its bundled bank to play with while a pack is not there.
 - Per pack the person chooses, in «حزم المحتوى» (the last tile of the games list): **«احتفظ دائمًا»** (kept) or **«تلقائي»** (the default: a pack nobody opened for **14 days** deletes itself and downloads again when its game opens). The row shows the size and has «حذف الآن». The list sweeps expired packs when it opens.
 - Nothing about the TV is sent: a plain GET of two public files.
+- **The clips of «من القارئ؟» are not a pack of ours** (docs/GAMES-QURAN.md): the TV makes them itself from the public recitations, a hundred at a time, after a yes. They have a row in «حزم المحتوى» like a pack, with the same size, «احتفظ دائمًا» / «تلقائي», 14 days and «حذف الآن»; they live in the app's own files under `reciter/` (`ReciterStore`, `ReciterPack`).
 
 ## Packs of questions, released every two weeks (4.4)
 - A pack of kind «quiz» is a bank file `{"v":2,"items":[...]}` (the quiz's compact items, plus `s`, the source) sealed as a GameBundle under the pack's own id (`q01`, `q02`...). Its index entry also has `kind`, `date` (the day it was published) and `n` (its questions); an older app ignores them.

@@ -302,11 +302,6 @@ public final class NewGamesTest {
         check("quran: every verse has its place for the reveal", vs.stream().allMatch(p -> QuranItems.where(p.id) != null && QuranItems.where(p.id).contains(" ")));
         EmojiGame g = new EmojiGame(2, vs.subList(0, 3), vs, false, new java.util.Random(4));
         check("quran: four different options, the right end among them, the others the ends of other verses", g.options().size() == 4 && new java.util.HashSet<>(g.options()).size() == 4 && g.options().get(g.rightIndex()).equals(vs.get(0).a[0]));
-        Object rt = MiniJson.parse(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(recitersFile)), java.nio.charset.StandardCharsets.UTF_8));
-        List<EmojiGame.Puzzle> cs = QuranItems.clips(rt);
-        check("quran: the reciter clips are https links to the catalog's own files, one per reciter and short surah, nothing else (" + (cs == null ? 0 : cs.size()) + ")", cs != null && cs.stream().allMatch(p -> p.emoji.startsWith("https://cdn.mp3quran.net/") && p.emoji.matches(".*/\\d{3}\\.mp3")) && QuranItems.CLIP_SECONDS <= 15);
-        EmojiGame c = new EmojiGame(2, cs.subList(0, 2), cs, false, new java.util.Random(5));
-        check("quran: the reciter options are four reciters' names, the right one among them", c.options().size() == 4 && new java.util.HashSet<>(c.options()).size() == 4 && c.options().get(c.rightIndex()).equals(cs.get(0).a[0]));
     }
 
     static long eval(String e) {   // an independent check of the generated questions: evaluate the expression text on its own

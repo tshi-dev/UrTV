@@ -1338,10 +1338,6 @@
 اختر تمام الآية	Pick the end of the verse
 تمام الآية	The end of the verse
 كمّل الآية	Finish Verse
-اختاروا القارئ من جوالاتكم	Pick the reciter on your phones
-اختر القارئ	Pick the reciter
-استمعوا	Listen
-من هو القارئ؟	Who Is the Reciter?
 كمّل الآية %s من %s	Verse %s of %s
 أسرع من يحسب أولًا	Fastest to calculate wins
 اللعبة تتسع لثمانية لاعبين	The game takes eight players
@@ -1917,3 +1913,87 @@ tvOS	tvOS
 بنفس النقاط	The points stay
 الجولة تبدأ من جديد	The round starts again
 ما بقي جوال في اللعبة	No phone is left
+تسمعون آية كاملة وتعرفون من القارئ من بين أربعة.	Hear a whole verse and name its reciter from four.
+كل واحد يختار من جواله، لحاله أو مع فريقه. جواب الفريق هو اختيار أغلبه.	Everyone picks on their own phone, alone or with a team. A team's answer is what most of it picked.
+كل واحد لحاله: أول صح 3، الثاني 2، والباقي 1. الفرق: نقطة لكل فريق صح. الخطأ ما ينقص شي.	Each alone: first right 3, second 2, the rest 1. Teams: a point for each right team. A wrong answer takes nothing.
+بعد آخر مقطع يفوز الأعلى. بالريموت وعند التعادل: مقطع زيادة لكل فريق متعادل.	After the last clip the highest wins. On the remote a draw gives each tied team one more clip.
+اختاروا الجوالات أو الريموت، وفريقين أو كل واحد لحاله، ثم «ابدأ». واللي لحاله يلعب ويحفظ أفضل نتيجة له.	Pick phones or the remote, two teams or each alone, then start. Someone alone plays for their own best result.
+أول مرة يسألكم التلفزيون قبل ما ينزّل 100 مقطع. ما ينزل شي إلا إذا وافقتوا.	The first time, the TV asks before it downloads 100 clips. Nothing comes unless you agree.
+الآية تنسمع لآخرها، والجواب ما يطلع إلا بعدها. «نعيدها» تعيدها مرة وحدة.	The verse is heard to its end, and the answer comes only after it. «Again» plays it once more.
+بالريموت كل مقطع لفريق: «اختيار» مرة تعلّم الجواب، ومرة ثانية تأكده.	On the remote each clip is one team's: OK marks the answer, a second OK confirms it.
+بعد الجواب يطلع اسم القارئ والسورة ورقم الآية.	The answer shows the reciter, the surah and the verse number.
+من القارئ؟	The Reciter
+اسمعوا آية كاملة واعرفوا القارئ	Hear a whole verse and name its reciter
+اللعب	Play
+كل واحد لحاله	Each alone
+فريقين	Two teams
+لحالي	Just me
+%s فرق	%s teams
+المقاطع	Clips
+لكل فريق	Each team
+وقت الجواب	Answer time
+التلاوات من mp3quran.net	Recitations from mp3quran.net
+فريق %s	Team %s
+أنت	You
+اختيار أغلب الفريق هو جوابكم	Your team's answer is what most of you pick
+الجواب بعد ما تخلص الآية	The answer comes after the verse
+جاوبت %s من %s	You got %s of %s
+فريقكم الأول	Your team came first
+نقاط فريقك: %s	Your team's points: %s
+جواب فريقك صح	Your team was right
+جوابك صح	You were right
+ما فيه جواب	No answer
+فريقك اختار %s	Your team picked %s
+أنت اخترت %s	You picked %s
+نعيدها	Again
+المقطع %s من %s	Clip %s of %s
+الصوت عند تطبيق ثاني. اضغط اختيار ونعيدها	Another app has the sound. Press OK to play it again
+الأذان الحين، ونعيد الآية بعده	The adhan is on. The verse plays again after it
+نعيد الآية بعد شوي	The verse plays again in a moment
+اضغط اختيار مرة ثانية للتأكيد	Press OK again to confirm
+تشاوروا واختاروا	Talk it over and pick
+استمعوا للآية	Listen to the verse
+جاوب %s من %s	%s of %s answered
+استمعوا للآية، واختاروا من جوالاتكم	Listen to the verse, and pick on your phones
+نزل %s من %s	%s of %s downloaded
+تعادل! مقطع زيادة: %s	A draw! One more clip: %s
+المقطع لـ %s	This clip is for %s
+السؤال لـ %s	The question is for %s
+اختر	Pick
+سورة %s، الآية %s	Surah %s, verse %s
+القارئ هو	The reciter is
+صح، نقطة لـ %s	Right, a point for %s
+ما صابت، القارئ هو	Not this time. The reciter is
+السؤال الجاي لـ %s	Next question: %s
+القارئ	Reciter
+هذي أفضل نتيجة لك	This is your best result
+أفضل نتيجة لك: %s من %s	Your best result: %s of %s
+عرفت	You knew
+%s من %s	%s of %s
+نزّل مقاطع اللعبة	Download the game's clips
+%s مقطع، حوالي %s ميجا. ما ينزل شي إلا إذا وافقت	%s clips, about %s MB. Nothing comes unless you agree
+إذا لعبتوها كلها، تنحذف وتنزل %s جديدة مكانها	When you've played them all, %s new ones take their place
+لا، شكرًا	No, thanks
+خلصت مقاطع السهل	The easy clips are finished
+سمعتوا المقاطع كلها	You've heard every clip
+تبون %s مقطع جديد؟	Want %s new clips?
+باقي %s مقطع في المستوى الصعب، من الإعدادات	%s clips are left in the hard level, from the settings
+المقاطع القديمة تنحذف، والجديدة تاخذ مكانها	The old clips are deleted and the new ones take their place
+يعني ما تزيد المساحة على التلفزيون	So they take no more room on the TV
+نزّل الجديدة	Get the new ones
+احذفها بس	Just delete them
+نجهّز المقاطع	Getting the clips ready
+ننزّل المقاطع	Downloading the clips
+المساحة ما تكفي على التلفزيون	There is not enough room on the TV
+ما فيه نت. المقاطع القديمة باقية	No internet. The old clips are still here
+انقطع النت، ويكمّل من نفس المكان	The internet dropped. It goes on from where it stopped
+التنزيل واقف	The download is stopped
+تبدأ اللعبة أول ما يجهز %s مقطع	The game starts when %s clips are ready
+%s من %s ميجا	%s of %s MB
+رجوع للإعدادات	Back to settings
+كمّل التنزيل	Go on downloading
+وقّف التنزيل	Stop the download
+نقطتين	2 points
+%s نقاط	%s points
+نقطة وحدة	1 point
+%s مقطع	%s clips

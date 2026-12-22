@@ -38,10 +38,10 @@ base, ca, cl, li, fo, ch = src("GameActivity.java"), src("CallAloudActivity.java
 manifest = (ROOT / "android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 phone_games = {"EmojiActivity.java": "emoji", "LogicActivity.java": "logic", "QuranVerseActivity.java": "quran-verse", "MathActivity.java": "maths"}
 party7 = {"ClosestActivity.java", "LiarActivity.java", "ForeheadActivity.java", "EmojiActivity.java", "LogicActivity.java", "QuranVerseActivity.java", "MathActivity.java"}
-check("«ريموت واحد» is the choice of the first row «كيف تلعبون؟» (modeChip, default «جوالات») of the seven phone games and nowhere else; the old switch and remoteChip are gone",
+check("«ريموت واحد» is the choice of the first row «كيف تلعبون؟» (modeChip, default «جوالات») of the seven phone games and «من القارئ؟», and nowhere else; the old switch and remoteChip are gone",
       'c.add("phones", S.t("كيف تلعبون؟"), new String[]{S.t("ريموت واحد"), S.t("جوالات")}, def)' in base and "remoteChip" not in base and 'c.add("remote"' not in base
       and all("modeChip(chips, 1);" in src(f) for f in party7) and "protected final boolean remoteOn(GameChips c) { return c.get(\"phones\") != null && c.picked(\"phones\") == 0; }" in base
-      and {f.name for f in APP.glob("*Activity.java") if "modeChip(chips, 1)" in f.read_text(encoding="utf-8")} == party7)
+      and {f.name for f in APP.glob("*Activity.java") if "modeChip(chips, 1)" in f.read_text(encoding="utf-8")} == party7 | {"QuranReciterActivity.java"})
 check("«جوالات» changes nothing: each activity leaves the phone road as it was unless «ريموت واحد» is picked (a redirect, or a branch on `remoteOn`); the room's «نلعب بالريموت» takes the same road (remoteWay)",
       all(f'if (remoteOn(chips)) {{ startActivity(remoteIntent(CallAloudActivity.class, chips).putExtra("src", "{g}")); finish(); return; }}' in src(f) for f, g in phone_games.items())
       and "if (remoteOn(chips)) {   // «ريموت واحد»: «على جبيني» is a mode of «بدون كلام»" in fo and "paper = remoteOn(chips);" in cl and "if (remoteOn(chips)) { startRemote(); return; }" in li

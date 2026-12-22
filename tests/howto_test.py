@@ -35,7 +35,7 @@ check("every text of the table and every heading has its English in i18n/en/save
 review = (ROOT / "docs/mockups/howto/TEXTS.md").read_text(encoding="utf-8")
 secs = re.split(r"\n## ", review)[1:]
 def ar_of(line): return line.rsplit(" / ", 1)[0].strip()
-same = len(secs) == len(texts) == 19
+same = len(secs) == len(texts) == 20
 for sec, row in zip(secs, texts):
     got = []
     for l in sec.split("\n")[1:]:

@@ -1,5 +1,5 @@
 /* The places of the games on the TV (docs/GAMES-LOOK.md): the tent, the domino room, the majlis, and for every game a card and a big scene. Our own drawing.
-   A game: c its colour, prop(what stands on the table, in a box of 240 x 190), people [who, x, y, width, expression] in the big scene. No people in quran-verse. */
+   A game: c its colour, prop(what stands on the table, in a box of 240 x 190), people [who, x, y, width, expression] in the big scene. No people in the two Quran games. */
 import { at, cup, dallah, dates, lamp, sadu, stars, tile } from './things.js';
 const t = (s, x, y, z, f = '#fff') => `<text x="${x}" y="${y}" font-size="${z}" fill="${f}">${s}</text>`;
 const rot = (svg, a, x, y) => `<g transform="rotate(${a} ${x} ${y})">${svg}</g>`;
@@ -26,6 +26,7 @@ const PROPS = {
   link: '<path d="M46 40H196M46 40 120 148M196 40 120 148" stroke="#FBF8F1" stroke-width="8"/>' + node(16, 18, '#FFD15C') + node(166, 18, '#7BD88F') + node(91, 126, '#F2705A') + '<path d="M34 40H56M184 40H206M109 148H131" stroke="#16140F" stroke-width="7" stroke-linecap="round"/>',
   night: '<path d="M176 8A44 44 0 1 0 214 72 36 36 0 0 1 176 8Z" fill="#FFE9B8"/>' + house(8, 104, 78, 82, '#6B3A3E') + house(150, 112, 80, 74, '#6B3A3E') + house(72, 78, 92, 108, '#8F5236'),
   draw: '<path d="M74 132 48 188M166 132 192 188M120 140V182" stroke="#8A4E22" stroke-width="10" stroke-linecap="round"/><rect x="34" y="4" width="172" height="134" rx="10" fill="#8A4E22"/><rect x="44" y="14" width="152" height="114" rx="5" fill="#FBF8F1"/><path d="M44 104Q84 70 120 96T196 84V123Q196 128 191 128H49Q44 128 44 123Z" fill="#1F7A5C"/><circle cx="164" cy="44" r="16" fill="#F2A93B"/><path d="M66 66Q78 30 96 56T128 46" stroke="#C8372D" stroke-width="7" fill="none" stroke-linecap="round"/>',
+  reciter: '<g transform="translate(12 19) scale(.9)"><path d="M52 190 122 128 134 138 74 190ZM188 190 118 128 106 138 166 190Z" fill="#7A431A"/><path d="M120 84Q82 64 34 76V142Q82 132 120 154Q158 132 206 142V76Q158 64 120 84Z" fill="#0A3027"/><path d="M120 82Q84 65 42 76V134Q84 126 120 146Q156 126 198 134V76Q156 65 120 82Z" fill="#FBF8F1"/><path d="M120 82V146" stroke="#C9BFA8" stroke-width="4"/><path d="M54 86Q82 80 108 92V126Q82 114 54 119ZM186 86Q158 80 132 92V126Q158 114 186 119Z" fill="none" stroke="#C98A1E" stroke-width="4"/><path d="M120 70V40" stroke="#17140f" stroke-width="8"/><rect x="98" y="-22" width="44" height="70" rx="22" fill="#17140f"/><rect x="103" y="-17" width="34" height="38" rx="17" fill="#D8D2C4"/><path d="M103-4H137M103 8H137M112-15V20M120-17V21M128-15V20" stroke="#8a8178" stroke-width="3"/><rect x="98" y="22" width="44" height="8" fill="#C98A1E"/></g>',
   'quran-verse': '<path d="M56 190 146 96 162 110 82 190ZM184 190 94 96 78 110 158 190Z" fill="#7A431A"/><path d="M56 190 146 96 151 100 64 190Z" fill="#A8672F"/><path d="M120 36Q76 8 18 26V112Q76 98 120 126Q164 98 222 112V26Q164 8 120 36Z" fill="#0E5A45"/><path d="M120 34Q78 10 28 24V102Q78 90 120 116Q162 90 212 102V24Q162 10 120 34Z" fill="#FBF8F1"/><path d="M120 34V116" stroke="#C9BFA8" stroke-width="4"/><path d="M42 40Q76 32 106 48V94Q76 80 42 88ZM198 40Q164 32 134 48V94Q164 80 198 88Z" fill="none" stroke="#C98A1E" stroke-width="4"/>',
   maths: block('+', 14, 8, '#FFD15C', -7, 92, 80, 70) + block('×', 128, 2, '#7BD88F', 6, 92, 80, 70) + block('÷', 22, 100, '#5AA9F0', 5, 92, 80, 70) + block('−', 132, 98, '#F2705A', -5, 92, 80, 70),
   logic: '<path d="M120 6C76 6 50 38 50 76C50 108 78 118 84 146H156C162 118 190 108 190 76C190 38 164 6 120 6Z" fill="#FFD15C"/><path d="M100 146 92 88 108 98 120 84 132 98 148 88 140 146" stroke="#A66D12" stroke-width="6" fill="none" stroke-linejoin="round"/><path d="M88 146H152V162H88Z" fill="#C9D1DB"/><path d="M94 166H146L136 184H104Z" fill="#7d848f"/><path d="M20 76H34M206 76H220M44 14 54 24M196 14 186 24" stroke="#FFD15C" stroke-width="8" stroke-linecap="round"/><path d="M72 66Q76 36 104 28" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>',
@@ -43,7 +44,7 @@ const GAMES = {
   closest: ['#26304D', '#141A30', '#33406A', P('khalid', 'saqr', 'shouq', 'w')], liar: ['#1C8077', '#113A4A', '#1C6A77', P('turki', 'noura', 'qattu', 'w')],
   emoji: ['#C27F1D', '#6A2E0E', '#B8622A', P('lama', 'majed', 'joud', 'h')], link: ['#4B3A7A', '#221A40', '#4B3A7A', P('shouq', 'fahd', 'reem', 't')],
   night: ['#26304D', '#101A3A', '#3A3560', P('jad', 'haya', 'khalid', 't')], draw: ['#2F6DB0', '#173A5E', '#3A7AAE', P('joud', 'saad', 'jamal', 'h')],
-  'quran-verse': ['#0E5A45', '#08382B', '#14705A', []], maths: ['#B8432E', '#5A1E12', '#A84A2A', P('aboudi', 'lulwa', 'computer', 'h')],
+  'quran-verse': ['#0E5A45', '#08382B', '#14705A', []], reciter: ['#17715A', '#0B3B30', '#1B7F66', []], maths: ['#B8432E', '#5A1E12', '#A84A2A', P('aboudi', 'lulwa', 'computer', 'h')],
   logic: ['#6A4AA8', '#2A1C50', '#5A48A0', P('saqr', 'sultan', 'noura', 't')], packs: ['#1F7A5C', '#0C3E2E', '#1F6A5C', P('majed', 'jamal', 'lama', 'h')],
   other: ['#26304D', '#141A30', '#33406A', P('qattu', 'turki', 'computer', 'h')],
 };
@@ -68,12 +69,15 @@ const SIGNS = {
   link: ln('M44 32H156L100 118Z', W, 9) + R(14, 8, 60, 48, W, 13) + R(126, 8, 60, 48, W, 13) + R(70, 94, 60, 48, K, 13),
   night: '<path d="M118 10A66 66 0 1 0 162 96A55 55 0 0 1 118 10Z" fill="#FFFFFF"/>',
   draw: R(24, 8, 152, 112, W, 12) + ln('M48 86Q70 34 94 70T152 44', K, 11) + ln('M64 128 54 148M136 128 146 148', W, 10),
+  reciter: '<g transform="translate(8 9) scale(.92)"><rect x="68" y="-6" width="64" height="98" rx="32" fill="#FFFFFF"/>' + ln('M68 28H132M68 52H132', K, 6) + ln('M44 62V72Q44 116 100 116T156 72V62M100 116V144M70 146H130') + '</g>',
   'quran-verse': '<path d="M100 26Q58 4 8 18V116Q58 102 100 128Q142 102 192 116V18Q142 4 100 26Z" fill="#FFFFFF"/>' + ln('M100 30V122', K, 6),
   maths: ln('M22 38H78M50 10V66M126 14 174 62M174 14 126 62M22 112H78') + '<circle cx="50" cy="86" r="8" fill="#FFFFFF"/><circle cx="50" cy="138" r="8" fill="#FFFFFF"/>' + ln('M124 112H176', K),
   logic: '<path d="M100 0C62 0 40 26 40 58C40 84 62 92 68 112H132C138 92 160 84 160 58C160 26 138 0 100 0Z" fill="#FFFFFF"/>' + R(72, 118, 56, 14, K, 7) + R(80, 136, 40, 12, K, 6),
   packs: R(20, 66, 76, 80, W, 10) + R(104, 66, 76, 80, W, 10) + R(62, 6, 76, 54, K, 10),
   other: '<path d="M52 26H148C186 26 200 62 196 106C192 138 164 134 150 104H50C36 134 8 138 4 106C0 62 14 26 52 26Z" fill="#FFFFFF"/>' + ln('M56 50V86M38 68H74', K, 11) + '<circle cx="132" cy="58" r="9" fill="#16140F"/><circle cx="154" cy="78" r="9" fill="#16140F"/>',
 };
+/** the Quran's games: no people and no coffee around the mushaf */
+const QURAN = new Set(['quran-verse', 'reciter']);
 /** a card's ground, in a box of 352 x 314 */
 const ground = { quiz: rays, 'letter-hive': ghosts, 'odd-one': stars(0, 0, 352, 314, 120, .1) + sadu(0, 0, 352, 36), charades: '<path d="M0 0H352V26Q330 60 308 26Q286 60 264 26Q242 60 220 26Q198 60 176 26Q154 60 132 26Q110 60 88 26Q66 60 44 26Q22 60 0 26Z" fill="#6E1812"/><path d="M0 0H46Q50 180 0 314ZM352 0H306Q302 180 352 314Z" fill="#7E2018"/>', night: '<g fill="#fff"><circle cx="40" cy="40" r="3"/><circle cx="96" cy="22" r="2"/><circle cx="292" cy="50" r="3"/><circle cx="318" cy="124" r="2"/><circle cx="24" cy="124" r="2"/></g>' };
 export const games = Object.fromEntries(Object.entries(GAMES).map(([id, [c, top, low, people]]) => [id, {
@@ -83,8 +87,8 @@ export const games = Object.fromEntries(Object.entries(GAMES).map(([id, [c, top,
   faces: id === 'odd-one' ? [['noura', 108, 66, 100, 'n'], ['lama', 24, 84, 96, 'n']] : [],
   back: stars(0, 0, 1728, 440, 150, .06) + sadu(0, 0, 1728, 58) + lamp(60, 70, 64),
   front: `<rect x="-40" y="286" width="940" height="220" rx="60" fill="#8A4E22"/><rect x="-40" y="312" width="940" height="220" rx="50" fill="${id === 'domino' ? '#14735A' : c}"/>` + `<rect x="-40" y="312" width="940" height="220" rx="50" fill="#00000024"/>` + stars(0, 330, 900, 110, 120, .08)
-    + (id === 'domino' ? tile(6, 4, 250, 340, 56, 1) + tile(4, 4, 367, 312, 56, 0) + tile(4, 1, 428, 340, 56, 1) : id === 'quran-verse' ? at(PROPS[id], 250, 84, 1.6) : at(PROPS[id], 330, 292, .74))
-    + (id === 'quran-verse' ? '' : dallah(84, 262, 100) + cup(620, 316, 60)),
+    + (id === 'domino' ? tile(6, 4, 250, 340, 56, 1) + tile(4, 4, 367, 312, 56, 0) + tile(4, 1, 428, 340, 56, 1) : QURAN.has(id) ? at(PROPS[id], 250, 84, 1.6) : at(PROPS[id], 330, 292, .74))
+    + (QURAN.has(id) ? '' : dallah(84, 262, 100) + cup(620, 316, 60)),
 }]));
 
 const lights = (w, y, s, L) => { const st = w / 4; let o = '', p = `M${L} ${y}`; for (let i = 0; i < 4; i++) { p += `Q${L + st * i + st / 2} ${y + s} ${L + st * (i + 1)} ${y}`; for (let k = 1; k < 6; k++) { const u = k / 6, X = L + st * (i + u), Y = y + 2 * u * (1 - u) * s; o += `<circle cx="${X}" cy="${Y + 12}" r="17" fill="#FFD98A22"/><circle cx="${X}" cy="${Y + 12}" r="11" fill="${['#FFD15C', '#F2705A', '#7BD88F', '#FBF8F1'][(i + k) % 4]}"/>`; } } return `<path d="${p}" fill="none" stroke="#17140f" stroke-width="4"/>${o}`; };

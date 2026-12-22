@@ -33,6 +33,7 @@ final class GameRegistry {
         new Game("night", "ليل القرية", "ذئاب بين القرويين، من يكشفهم؟", "NightActivity", true, true),
         new Game("draw", "ارسم وخمّن", "ارسم بإصبعك والباقي يخمّن", "DrawActivity", true, true),
         new Game("quran-verse", "كمّل الآية", "أكمل الآية من أربعة خيارات", "QuranVerseActivity", true, true),
+        new Game("reciter", "من القارئ؟", "اسمعوا آية كاملة واعرفوا القارئ", "QuranReciterActivity", true, true),
         new Game("maths", "سباق الحساب", "أسرع من يحسب أولًا", "MathActivity", true, true),
         new Game("logic", "ألغاز المنطق", "فكّروا قبل لا يسبقكم غيركم", "LogicActivity", true, true),
         new Game("packs", "حزم المحتوى", "حجم ما حمّلتموه من الألعاب، واحتفظوا به أو احذفوه", "GamePacksActivity", false, true),
@@ -46,6 +47,7 @@ final class GameRegistry {
             case "khanat": case "closest": case "emoji": case "quran-verse": return new int[] {2, 10};
             case "maths": case "logic": return new int[] {2, 8};
             case "missing-word": return new int[] {1, 4};
+            case "reciter": return new int[] {1, 10};
             case "domino": return new int[] {2, 4};
             case "odd-one": case "author": case "draw": return new int[] {3, 10};
             case "liar": case "link": return new int[] {4, 10};
@@ -55,7 +57,7 @@ final class GameRegistry {
     }
 
     /** the games that can be played with the phones (every game that has a phone mode: «الأسرع», the party games and the older games' phase 1): the list's tag and the «بالجوالات» filter use this list, so every game with the phone picture stays when the list is filtered; a game whose phone mode is added later goes here */
-    static final String[] PHONE_GAMES = {"quiz", "khanat", "missing-word", "letter-hive", "word5", "odd-one", "charades", "domino", "forehead", "author", "closest", "liar", "emoji", "link", "night", "draw", "quran-verse", "maths", "logic"};
+    static final String[] PHONE_GAMES = {"quiz", "khanat", "missing-word", "letter-hive", "word5", "odd-one", "charades", "domino", "forehead", "author", "closest", "liar", "emoji", "link", "night", "draw", "quran-verse", "reciter", "maths", "logic"};
     /** the engine games (GameReleaseStore) are played with phones, and their ids in the hub start with «e:» */
     static boolean inPhones(String id) { if (id.startsWith("e:")) return true; return inPhonesList(id); }
     private static boolean inPhonesList(String id) { for (String g : PHONE_GAMES) if (g.equals(id)) return true; return false; }
@@ -82,6 +84,7 @@ final class GameRegistry {
         {"night", "القرويون يكشفون الذئاب، والذئاب تتخلص من القرويين.", "", "لا نقاط.", "تفوز القرية حين يخرج آخر ذئب، ويفوز الذئاب حين يصبحون بعدد الباقين.", "من 6 إلى 10 جوالات. كل جوال يأخذ دورًا سريًا: قروي أو ذئب أو حارس أو عرّاف.", "في الليل: الذئاب يختارون من يخرج من القرية، والحارس يحمي واحدًا (ليس نفسه الليلتين متتاليتين)، والعرّاف يسأل عن واحد فيسمع «ذئب» أو «ليس ذئبًا».", "في الصباح تُعلن النتيجة ويظهر دور من خرج، ثم تتكلمون 90 ثانية.", "ثم تصوّتون من جوالاتكم؛ التعادل لا يُخرج أحدًا."},
         {"draw", "ارسم الكلمة بإصبعك، والباقون يخمّنونها.", "", "أول تخمين صحيح 3، الثاني 2، الباقي 1؛ والرسّام يأخذ 1 عن كل تخمين صحيح.", "كل لاعب يرسم مرة أو مرتين، وتنتهي الجولة أبكر إذا خمّن الجميع.", "من 3 إلى 10 جوالات. جوال واحد يستلم كلمة ويرسمها (60 أو 90 أو 120 ثانية).", "يرى التلفزيون الخطوط وهي تُرسم.", "الباقون يكتبون تخميناتهم في جوالاتهم (لا حروف ولا أرقام في الرسم)."},
         {"quran-verse", "أكمل الآية باختيار تمامها من أربعة.", "", "أول إجابة صحيحة 3، الثانية 2، والباقي 1. الخطأ: لا شيء ولا صوت.", "بعد آخر آية يفوز الأعلى.", "من 2 إلى 10 جوالات. تظهر بداية آية على التلفزيون وعلى كل جوال.", "اختر تمامها من أربعة في جوالك.", "بعد كل سؤال يظهر اسم السورة ورقم الآية."},
+        {"reciter", "تسمعون آية كاملة وتعرفون من القارئ من بين أربعة.", "كل واحد يختار من جواله، لحاله أو مع فريقه. جواب الفريق هو اختيار أغلبه.", "كل واحد لحاله: أول صح 3، الثاني 2، والباقي 1. الفرق: نقطة لكل فريق صح. الخطأ ما ينقص شي.", "بعد آخر مقطع يفوز الأعلى. بالريموت وعند التعادل: مقطع زيادة لكل فريق متعادل.", "اختاروا الجوالات أو الريموت، وفريقين أو كل واحد لحاله، ثم «ابدأ». واللي لحاله يلعب ويحفظ أفضل نتيجة له.", "أول مرة يسألكم التلفزيون قبل ما ينزّل 100 مقطع. ما ينزل شي إلا إذا وافقتوا.", "الآية تنسمع لآخرها، والجواب ما يطلع إلا بعدها. «نعيدها» تعيدها مرة وحدة.", "بالريموت كل مقطع لفريق: «اختيار» مرة تعلّم الجواب، ومرة ثانية تأكده.", "بعد الجواب يطلع اسم القارئ والسورة ورقم الآية."},
         {"maths", "احسب المسألة قبل الباقين.", "", "أول جواب صحيح 3، الثاني 2، كل صحيح بعدهما 1. الخطأ لا يخصم شيئًا.", "بعد 10 أو 15 أو 20 مسألة يفوز الأعلى.", "من 2 إلى 8 جوالات، ثم المستوى (سهل، متوسط، صعب).", "تظهر المسألة على التلفزيون وعلى الجوالات، والمسائل تُولَّد بالكود فجوابها دائمًا صحيح.", "اكتب الجواب بلوحة الأرقام في جوالك (15 أو 25 أو 40 ثانية)."},
         {"logic", "فكّروا وحلّوا اللغز قبل الباقين.", "", "أول جواب صحيح 3، الثاني 2، كل صحيح بعدهما 1.", "بعد 10 أو 15 أو 20 لغزًا يفوز الأعلى.", "من 2 إلى 8 جوالات. يظهر اللغز بالعربية والإنجليزية معًا.", "اختر الجواب الصحيح من أربعة في جوالك (10 أو 15 أو 20 ثانية).", "الألغاز: من الأطول أو الأقصر، العدد التالي، العدد الذي ليس من مضاعفات، وأعمار."},
     };
@@ -99,7 +102,7 @@ final class GameRegistry {
     /** how a game can be played, for the tile's tag: 0 one remote only, 1 the remote or phones (the player chooses on the setup page), 2 phones only */
     static int way(String id) { return needsPhones(id) ? (remoteWay(id) ? 1 : 2) : inPhones(id) ? 1 : 0; }
     /** the party games that also have a one-remote way (they ask «كيف تلعبون؟», and their room has «نلعب بالريموت»; docs/GAMES-REMOTE.md) */
-    static final String[] REMOTE_WAY = {"forehead", "closest", "liar", "emoji", "quran-verse", "maths", "logic"};
+    static final String[] REMOTE_WAY = {"forehead", "closest", "liar", "emoji", "quran-verse", "reciter", "maths", "logic"};
     static boolean remoteWay(String id) { for (String g : REMOTE_WAY) if (g.equals(id)) return true; return false; }
     /** the game can be played with ONE remote (docs/games/PLAY-MODES.md): an older game (it has «كيف تلعبون؟» with «ريموت واحد») or a party game of REMOTE_WAY. These, and only these, have
      *  «نلعب بالريموت» in their phone room (their activity overrides GameActivity.remoteWay; tests/play_modes_test.py keeps the two the same). «حزم المحتوى» is not a game. */
