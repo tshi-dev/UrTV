@@ -50,17 +50,16 @@ for sec, row in zip(secs, texts):
 check("the registry's table says exactly what docs/mockups/howto/TEXTS.md (the reviewed texts) says, game by game", same)
 # ---- the Android side
 base, view, quiz, chips = src("GameActivity.java"), src("GameHowToView.java"), src("QuizActivity.java"), src("GameChips.java")
-check("GameActivity: the «!» is a small 48 x 48 mark at the end corner (a saffron ring with the focus), the small line makes room (80), up from the first row reaches it, OK opens the panel",
-      "atEnd(48, 48, 96, 70)" in base and "atEnd(64, 64, 88, 62)" in base and "titleInset = (c.hasHelp ? 80 : 0) + 168" in base and "if (c.help) { openHowTo(); return false; }" in base and "if (dy < 0 && step(row, -1) == row && hasHelp) { help = true; return true; }" in chips
-      and "focus = !c.help && c.row == r" in base and "c.onButton() && c.btn == 0 && !c.help" in base)
+check("GameActivity: the «!» is a small 48 x 48 mark at the end corner (a white ring with the focus), the small line makes room (80), up from the first row reaches it, OK opens the panel",
+      "atEnd(48, 48, 96, 116)" in base and "atEnd(80, 80, 80, 100)" in base and "titleInset = c.hasHelp ? 80 : 0;" in base and "if (c.help) { openHowTo(); return false; }" in base and "if (dy < 0 && step(row, -1) == row && hasHelp) { help = true; return true; }" in chips
+      and "here = !c.help && c.row == r" in base and "focus = here && c.col == i" in base and "c.onButton() && c.btn == 0 && !c.help" in base)
 check("GameActivity: Menu opens the panel (and closes it), a round is paused first (the clocks stop), a secret on the screen or the names keep it closed; Back closes it, ▲ ▼ scroll, no other key reaches the game; no tick runs while it is open",
       "k == KeyEvent.KEYCODE_MENU" in base and "if (inPlay() && !pauseCard) openPause(); openHowTo();" in base and "namesMode == 0 && hand == 0" in base and "if (back) closeHowTo(); else if (dy != 0 && howtoView != null) howtoView.scroll(dy); return true;" in base
       and "if (pauseCard || howtoOpen) return;" in base and "if (howtoOpen) { showHowTo(); return; }" in base)
 check("GameActivity: a game can give its own content (howtoContent(), for a game whose rules are in its data file: GameHowTo.fromJson), the registry's row is the default",
       "protected GameHowTo.Content howtoContent() { return GameHowTo.of(GameRegistry.howto(id())); }" in base)
 check("«الأسرع»: the «!» in the setup (up from the first row, OK opens, Menu opens), Back or Menu closes it, ▲ ▼ scroll, the row of the room's screens never gets it (they refresh by themselves)",
-      'GameHowTo.of(GameRegistry.howto("quiz"))' in quiz and "if (selRow < 0) { if (ok) openHowTo();" in quiz and "if (dy < 0 && selRow == 0) { selRow = -1;" in quiz and "if (k == KeyEvent.KEYCODE_MENU) { if (screen == Screen.SETUP) openHowTo(); return true; }" in quiz
-      and "howtoView.scroll(-1)" in quiz and "howtoView.scroll(1)" in quiz and "atEnd(48, 48, 96, 70)" in quiz)
+      "extends GameActivity" in quiz and "keySetup(chips, back, ok, dx, dy)" in quiz and "openHowTo" not in quiz and 'return "quiz";' in quiz)   # the kit's own «!», checked above for every game
 check("the panel: the title band, the goal and the steps at the start edge, the phones, the points and the end in boxes at the other, a ScrollView with ▲ ▼ cues; body text 36 design px, 42 on a 720p screen (28 real), and up to 1.3 more with the system font; the games' colours only; no «·»",
       "new ScrollView(c)" in view and "width <= 1400 ? 42f / 36f : 1f" in view and "Math.min(1.3f, fs)" in view and "canScrollVertically(1)" in view and "canScrollVertically(-1)" in view and 'S.tv(ar)' in view and "DigitsText.convert(v, latin)" in view
       and not re.search(r"0x[0-9A-Fa-f]{8}|Color\.parseColor", code(view)) and not re.search("[·•]", code(view)) and "setCornerRadius" not in view)

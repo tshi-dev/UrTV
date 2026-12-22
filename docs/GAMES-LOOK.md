@@ -23,6 +23,36 @@ A switch beside the page's title: ▲ from the games reaches it, it is never the
 - How many play comes from `GameRegistry.players`; the test compares it with each game's own room.
 - **The banner's place** is beside the title, `SLOT_W` x `SLOT_H` = 800 x 128 on the 1920 x 1080 design. `banner(view, open)` fills it; `banner(null, null)` empties it, and then it takes no room and no focus. Takka's small banner stands there (docs/ADS.md).
 
+## The kit's own pages (`GameActivity`)
+- The setup, the names and their keyboard, the pause card and the hand-over have one ground: the game's colours from the games list (`page`), stars, the sadu band, and two of the game's people (`company`). The simple look is one flat colour with the same words in the same places.
+- Setup rows are 96 down to 66 px high; eight fit above «ابدأ», more scroll. A row wider than the page slides with the focus and shows an arrow where more waits. The focus is a white ring with a dark gap; what is picked is saffron.
+
+## «الأسرع» (`QuizActivity`, `assets/quiz/play.html`)
+- One blue ground (its colour in the games list) for the question, the answer, the points and the end; the room is the tent. The question is the biggest thing on the screen, on a white card; the answers are dark tiles with a letter, the right one turns saffron with a check.
+- With phones: everyone in the round stands along the bottom, dim until their phone has answered. The answer has the fastest standing beside the question, and who chose what as faces on the answers.
+- With one remote: the team cards stand at the two sides, the one whose turn it is lit, the others dim. Someone alone stands beside the question.
+- On the phone: the question at the top, four big answers at the bottom where the thumb is. Green ground and a check for right, brick ground and a cross for wrong: never the colour alone.
+
+## «خمّن الكلمة» (`Word5Activity`)
+- The board at the start side, the keyboard at the end side, on the game's own green. In its place: leaf green; elsewhere in the word: saffron; not in it: dark. `cell(fill, focus, radius)` draws a square of a board or a keyboard.
+- With phones the faces of everyone who writes stand over the keyboard, and the one who has just written pops.
+
+## «الكلمة المفقودة» (`MissingWordActivity`)
+- The statement on a card of paper between the teams, a dashed box for the hidden word; shown, the word stands on saffron. The time is a bar under the card, the buttons under it.
+- With phones every team is one phone and its character. Alone: one character with the points beside the card, and the best result at the end.
+
+## «خمس خانات» (`KhanatActivity`)
+- The letter on a saffron tile between the sides, its boxes as cards under it, the time as a bar. The host's two screens have one card per side (`KhanatLayout`): right is leaf green, the same as another's is saffron, none is dark, and the word says it too.
+- After each round the whole list with what everyone won, the leader large beside it.
+
+## «خلية الحروف» (`LetterHiveActivity`)
+- Cells of paper with a dark letter, the two teams' colours on their sides of the board; the focus is saffron with a white ring, the winning chain has the ring too. A team in turn is in its own colour beside the board; the other is dark with its colour as a line.
+- The question stands between the teams as in every question game; the team chosen on «من جاوب؟» is lit.
+
+## «بدون كلام» (`CharadesActivity`)
+- Between the teams: what the actor does on a card, how many are right on saffron and the seconds beside it, large enough for whoever acts. A word stands on saffron only while the rules show it (`CharadesGame.wordVisible`); the cover is paper and says who must not look.
+- With phones the actor stands in the middle by name while their phone shows the word.
+
 ## A phone never gives its owner away
 What a phone shows in secret has one look for every player: the same colours, sizes, lines and buttons, whatever the word or the role. Every secret game follows it, and the page's test compares the outsider's open card with another player's.
 

@@ -114,5 +114,12 @@ public final class PlayerLogicRun {
         for (int k = 0; k < 20; k++) if (sp.due(k, 1_000 + k * 50L)) seeks++;   // held for a second, a repeat every 50 ms
         check("seek: a held key seeks once per 250 ms, not on every repeat", seeks == 4);
         check("seek: a fresh press right after always seeks", sp.due(0, 1_960) && sp.due(0, 1_970));
+
+        // ---- a finger on the bar (bar from 100 to 300)
+        check("touch: the bar's start, middle and end, from the left", SeekTouch.per1000(100, 100, 200, false) == 0 && SeekTouch.per1000(200, 100, 200, false) == 500 && SeekTouch.per1000(300, 100, 200, false) == 1000);
+        check("touch: Arabic fills from the right", SeekTouch.per1000(100, 100, 200, true) == 1000 && SeekTouch.per1000(250, 100, 200, true) == 250);
+        check("touch: outside the bar is its nearer end; a bar not laid out is the start", SeekTouch.per1000(-50, 100, 200, false) == 0 && SeekTouch.per1000(900, 100, 200, false) == 1000 && SeekTouch.per1000(9, 0, 0, true) == 0);
+        check("touch: the very end stops 2 s short (no skip to the next surah), a two-hour surah does not overflow", SeekTouch.at(1000, 60_000) == 58_000 && SeekTouch.at(500, 60_000) == 30_000
+                && SeekTouch.at(1000, 1_000) == 0 && SeekTouch.at(500, 9_000_000) == 4_500_000);
     }
 }

@@ -11,6 +11,8 @@ One row, «كيف تلعبون؟» (ريموت واحد / جوالات), the FIR
 - **بدون كلام**: the turns go round the phones. The actor's phone shows the word (a secret card, «شفتها» starts the clock), then the word with
   «صح», «تخطّي» and, in «وصّف» with fouls on, «مخالفة». The TV never shows the word in this mode, not even on «شوف الكلمة».
 - **الكلمة المفقودة**: each phone is a team (1 to 4), named by the phone's name. The statement with its blank goes to the phone of the team whose turn it is, which types the word (a «text» card; spelling variants meet: أ ا، ة ه، ى ي، «ال»، marks). A right word is marked right at once; any other word goes to the host's «صح / خطف / خطأ» buttons with what was typed beside it. Time up, the hint and the steal work as with one remote.
+- **خمّن الكلمة**, together on one board (4.4): every phone has the 31 letters, «حذف» and «إدخال» and writes in the SAME line (a `keys` card). The TV keeps the line, shows each letter as it comes and writes it back to all the phones (`more`); a new row is a new card, so a late tap never lands in it. One phone can write while the rest look at the TV, and the remote's keyboard still works. No turns, no winner among them.
+- **Every other card** (a word, buttons, a choice, a form, a wait) stands on the ground the game has on the TV (`gd` in the state), with the words at the top and what a thumb taps at the bottom.
 - **Joining**: a name and one of 20 characters (docs/GAMES-LOOK.md); a character someone has is off, and two people on the same one at once: the second chooses again. With «الشكل البسيط» on the TV: a name and a colour.
 - «الأسرع» is unchanged (its own room and page, docs/QUIZ.md).
 
@@ -28,7 +30,7 @@ The list in `PHONE_GAMES` grows as each game gets the switch («الكلمة ا�
 ## Security (the same model as docs/QUIZ.md)
 - `GamePhoneRoom` is a second `PhoneRoom` behind the same `QuizServer`: the local network only (a private address), a 4-digit random room code from a
   SecureRandom, 16-character tokens, 3 s per request, 1 KB bodies, 4 connections per address, five wrong codes lock an address for a minute, 20 joins a
-  minute for the room, 5 answers a second per phone. No route does anything outside the game. Nothing is written to disk.
+  minute for the room, 5 answers a second per phone (12 on a `keys` card). No route does anything outside the game. Nothing is written to disk.
 - A phone gets only its own card. A card carries an id: an answer for a card the TV has already replaced is refused («stale»). A vote cannot be for
   yourself or out of range, a secret is answered once, an actor's buttons are only the ones the card offers.
 - `tiles`, `hold` and `say` cards carry what one phone draws in `x`, written by the TV: a hand goes to its owner alone, and nothing says who the odd one is before the TV shows it. One answer per card, so two taps at once count once.

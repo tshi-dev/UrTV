@@ -24,7 +24,7 @@ def main():
         if not pick:
             continue
         end = src.index("\n    };", src.index(block))
-        src = src[:end] + "\n        " + ", ".join(lit(r) for r in pick) + "," + src[end:]
+        src = src[:end].rstrip().rstrip(",") + ",\n        " + ", ".join(lit(r) for r in pick) + "," + src[end:]
     WORDS.write_text(src, encoding="utf-8")
     print(f"{len(new)} rows marked")
 

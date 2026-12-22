@@ -78,12 +78,12 @@ final class ControlCenter {
     /** the round toggles, in this order; every other item is a row */
     static final String[] TOGGLES = {"bluetooth", "mirror", "sleep", "off"};
     /** the rows' order before the person moves any; «شاشة التوقف» is unticked until they ask for it (its own pill is on the home) */
-    static final String[] ROWS = {"net", "sound", "speed", "games", "city", "adhan", "tv", "apps", "saver", "black"};   // 4.3.1: ours before the TV's, the city beside it; 4.3.3: «الأذان والإقامة»; 4.4 #62: the black screen
+    static final String[] ROWS = {"net", "sound", "speed", "games", "city", "adhan", "tv", "restart", "apps", "saver", "black"};   // 4.3.1: ours before the TV's, the city beside it; 4.3.3: «الأذان والإقامة»; 4.4 #62: the black screen
     /** the order before 4.3.1 (ours after the TV's): saved by anyone who opened the editor, never a choice, so it follows the new default */
     static final String OLD_DEFAULT = "net,sound,speed,tv,ours,saver";
     static final String[] DEFAULT_OFF = {"saver", "apps"};
-    /** rows added after 4.4 that stay unticked for anyone who saved the editor before they existed (their `known` list lacks them): PR #18's «إدارة التطبيقات» */
-    static final String[] LATE_OFF = {"apps"};
+    /** rows added after 4.4 that stay unticked for anyone who saved the editor before they existed (their `known` list lacks them): PR #18's «إدارة التطبيقات», PR #65's «إعادة التشغيل» */
+    static final String[] LATE_OFF = {"apps", "restart"};
 
     // the glass look the home shows (GlassSource.look, when the panel opens): the panel opaque over the look's solid colour (it sits over the
     // home's photo as it is), the rows a glass panel on it, the focused one the solid focus fill; GlassStyle checks each of them
@@ -263,6 +263,9 @@ final class ControlCenter {
         if (upd != null) tile("update", upd, "", R.drawable.ic_update, () -> { dismiss(); host.openUpdate(); });
         tile("tv", S.t("إعدادات الجهاز"), S.t("إعدادات التلفزيون"), R.drawable.ic_settings,
                 () -> { dismiss(); host.launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, new Intent(Settings.ACTION_SETTINGS), "إعدادات التلفزيون"); });
+        // PR #65 (iksasa15) «إعادة التشغيل»: an app cannot restart Android, so the add-on opens the TV's own power menu; only while its service is on
+        if (Extras.enabled())
+            tile("restart", S.t("إعادة التشغيل"), S.t("من قائمة الطاقة في تلفزيونك"), R.drawable.ic_restart, () -> powerMenu());
         // PR #18 «إدارة التطبيقات»: the TV's own apps screen (remove, stop, permissions); unticked until asked for, only when one of the actions resolves
         final Intent apps = appsIntent();
         if (apps != null)
@@ -1024,6 +1027,18 @@ final class ControlCenter {
                 t.setValue(result);
             });
         }, "speed-test").start();
+    }
+
+    // ---------------------------------------------------------------- «إعادة التشغيل»
+
+    /** The TV's power menu, asked off the UI thread (Extras.powerMenu). A TV that has none, or an add-on older than this: a line saying to hold the remote's power key. */
+    private void powerMenu() {
+        dismiss();
+        final Context app = act.getApplicationContext();
+        new Thread(() -> {
+            if (Extras.powerMenu()) return;
+            ui.post(() -> android.widget.Toast.makeText(app, S.t("اضغط زر الطاقة في الريموت ضغطة طويلة، واختر «إعادة التشغيل»"), android.widget.Toast.LENGTH_LONG).show());
+        }, "power-menu").start();
     }
 
     private int dp(float v) { return Math.round(v * density); }

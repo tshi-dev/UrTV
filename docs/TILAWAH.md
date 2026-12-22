@@ -3,7 +3,7 @@
 The «تلاوة» screen is part of the **home app** (`sa.urtv.home`), not an app of its own: the pill in the top bar
 opens it, and it is never listed among the TV's apps. It plays the Quran only — forty-two reciters' Hafs
 murattal (114 surahs each) and live Quran radio — plus the five daily adhans at Umm al-Qura times.
-There is no local/USB music, no Spotify or YouTube Music, no account and no analytics. The screen has one quiet ad
+There is no local/USB music, no Spotify or YouTube Music, no account and no analytics (how often the ad below is shown is added up without an id: [COUNTS.md](COUNTS.md)). The screen has one quiet ad
 in its empty corner, marked «إعلان», still and silent, that sends nothing ([ADS.md](ADS.md)).
 
 Package `sa.urtv.home` · classes `sa.urtv.home.tilawah` · label «تلاوة» · minSdk 26, targetSdk 34.

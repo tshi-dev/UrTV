@@ -834,7 +834,7 @@
 الخانة %s من %s	Box %s of %s
 %s بحرف	%s with
 صحيحة	Right
-مكررة	Same as another
+مكررة	Shared
 نتيجة الجولة	Round result
 الخانة التالية	Next box
 أمثلة	Examples
@@ -1458,12 +1458,12 @@
 اكتب الرمز	Type the code
 # ---- «طريقة اللعب»: the games' how-to panel (the texts are docs/mockups/howto/TEXTS.md)
 الكل يجاوب من جواله، والأسرع والأدق ياخذ نقاط أكثر.	Everyone answers on their own phone; the fastest right answers score most.
-اللعبة كلها بالجوالات، والريموت للمضيف.	The whole game is on phones; the remote is the host's.
+كل واحد يجاوب من جواله، والأسرع ياخذ أكثر. وبريموت واحد السؤال لفريق واحد بالدور: «اختيار» يحدد الجواب، ومرة ثانية يأكده، والصح بنقطة.	Everyone answers on their own phone and the fastest gets the most. With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it, and a right one is a point.
 الجواب الصحيح 500 + حتى 500 حسب الوقت الباقي. ثلاث إجابات صحيحة متتالية: +50، والرابعة +100، والخامسة وما بعدها +150. الخطأ أو عدم الجواب: صفر.	A right answer is 500 plus up to 500 for the time left; a streak adds 50, 100, then 150. Wrong or none: 0.
 بعد آخر سؤال يظهر منصة أول ثلاثة (▼ للقائمة كاملة): «العب مرة أخرى» أو «تغيير الإعدادات» أو «خروج».	After the last question: the podium of the first three (▼ for the full list), then play again, change settings or exit.
 اختاروا الفئة والمستوى وعدد الأسئلة بالأسهم و«اختيار»، ثم «افتح الغرفة».	Pick the category, level and number of questions, then open the room.
 كل لاعب يمسح الرمز أو يفتح العنوان في جواله ويكتب اسمه.	Each player scans the code or opens the address on their phone and types a name.
-«ابدأ» (لاعبان أو أكثر). لكل سؤال 20 ثانية.	Start with two players or more. Each question has 20 seconds.
+«ابدأ». بالجوالات لكل سؤال 20 ثانية، وبالريموت تختارون الوقت. وتقدر تلعب لحالك وتكسر رقمك.	Start. On phones each question has 20 seconds; with the remote you choose the time. You can also play alone and beat your own best.
 اضغط جوابًا في جوالك: الضغطة الأولى تقفله. السؤال ينتهي قبل الوقت إذا جاوب الجميع.	Tap an answer on your phone: the first tap locks it. The question ends early when everyone has answered.
 لكل حرف تظهر خانات (حيوان، نبات، جماد، بلاد، اسم): اكتبوا كلمة لكل خانة تبدأ بالحرف قبل الآخرين.	A letter appears; fill every box (animal, plant, thing, country, name) with a word starting with it.
 كل جوال لاعب: يكتب إجاباته، وتظهر على التلفزيون عند الكشف، ويقترح اللعب أحكامًا أولية يغيّرها المضيف.	Each phone is a player and types its answers; they show at the reveal with a first guess of the marks that the host can change.
@@ -1477,7 +1477,7 @@
 كل جوال فريق: يكتب الكلمة بنفسه، والجواب الصحيح يُحتسب فورًا، وغيره يحكم فيه المضيف.	Each phone is a team and types the word; a right word is marked at once, any other goes to the host.
 صح: 10 نقاط، وبعد التلميح 5. الخطف: 5 للفريق الذي خطف.	Right: 10, after the hint 5; a steal: 5.
 بعد آخر سؤال (5 أو 10 أو 15) يفوز الأعلى نقاطًا.	After the last question (5, 10 or 15) the highest score wins.
-اختاروا النوع (حكمة ومثل، معلومة، آية) وعدد الفرق (1 إلى 4) والأسئلة والوقت، ثم «ابدأ».	Pick the deck, teams, questions and time, then start.
+اختاروا النوع (حكمة ومثل، معلومة) وعدد الفرق والأسئلة والوقت، ثم «ابدأ». وتقدر تلعب لحالك وتكسر رقمك.	Choose the kind (sayings, facts), the number of teams, the questions and the time, then Start. You can also play on your own and beat your best.
 تظهر الجملة وفيها فراغ. الفريق صاحب الدور يقول الكلمة بصوت عالٍ في الوقت المحدد.	The sentence shows with a blank; the team in turn says the word aloud in time.
 «تلميح» (مرة لكل سؤال) يُظهر أول حرف. «اكشف الكلمة» تُظهر الجواب.	«Hint» (once a question) shows the first letter; reveal shows the answer.
 يعلّم المضيف: «صح» أو «خطأ»؛ ومع «الخطف» يجرّب الفريق التالي.	The host marks right or wrong; with steal on, the next team tries.
@@ -1507,7 +1507,7 @@
 المضيف يختار من جاوب صح: الخلية له. «ما أحد»: تبقى الخلية حرّة.	The host picks who was right: the cell is theirs. «Nobody»: it stays free.
 من جاوب صح يختار الحرف التالي (أو بالتناوب، حسب الإعداد).	Whoever was right picks the next letter (or by turns, per the setting).
 خمّنوا كلمة عربية من خمسة حروف في عدد محدود من المحاولات (6 افتراضيًا).	Guess a five-letter Arabic word in a limited number of tries (6 by default).
-يكتب كل جوال التخمين، والتلفزيون يعرض اللوحة؛ أول من يرسل تخمينه يُدخل.	Phones type the guess and the TV shows the board; the first to send is entered.
+لوحة وحدة للكل: كل الجوالات تكتب في نفس السطر، والتلفزيون يعرض كل حرف أول ما ينكتب. يكفي جوال واحد يكتب والباقين يشوفون التلفزيون.	One board for everyone: all the phones write in the same line and the TV shows each letter as it comes. One phone can also write while the rest look at the TV.
 لا نقاط.	No points.
 تفوزون إن عرفتم الكلمة، وتُعرض الكلمة بعد الفوز أو الخسارة.	You win if you find the word; the word is shown after a win or a loss.
 اختاروا المحاولات (6 أو 5 أو 7) والفئة (للجميع أو أطفال) ثم «ابدأ»: الكلمة يختارها التلفزيون ولا يراها أحد.	Pick tries and the audience, then start: the TV chooses the word and nobody sees it.
@@ -1789,6 +1789,9 @@ tvOS	tvOS
 مفعّل، تشوف الشكل على الرئيسية قبل ما تختار	On, you see the look on the home before you choose
 مفعّل، تجيك التحديثات قبل الكل، وفيها أخطاء أحيانًا	On, updates before everyone, sometimes with small bugs
 متوقف، تحديثات قبل الكل، وفيها أخطاء أحيانًا	Off, updates before everyone, sometimes with small bugs
+إحصائية الاستخدام	Usage counts
+مفعّل، كم مرة انلعبت كل لعبة وانفتح الإعلان، بدون أي شي عنك	On, how often each game is played and an ad is opened, nothing about you
+متوقف، ما ينرسل شي	Off, nothing is sent
 ظاهرة، كم باقي على رمضان والأعياد	Shown, the time to Ramadan and the Eids
 تشغيله، والصوت، والإيقاف بأي زر	On or off, the voice, stopping with any key
 ربط جوال والتحكم منه	Link a phone and control from it
@@ -1936,3 +1939,38 @@ tvOS	tvOS
 كل خيارات الشكل	All look options
 الألوان والبطاقات والساعة والتطبيقات.	Colours, cards, clock and apps.
 كل خيار لحاله.	Each option on its own.
+كمّلوا بالريموت	Go on with the remote
+كمّلوا بالجوالات	Go on with the phones
+كمّلوا	Go on
+بنفس النقاط	The points stay
+الجولة تبدأ من جديد	The round starts again
+ما بقي جوال في اللعبة	No phone is left
+نقطة وحدة	1 point
+نقطتين	2 points
+%s نقاط	%s points
+بدون نقاط	No points
+فريق %s	%s
+أفضل نتيجة لك!	Your best result!
+أفضل نتيجة لك: %s	Your best: %s
+لحالي	On my own
+أنت	You
+السؤال لفريق %s	%s, your question
+السؤال لـ %s	%s, your question
+سؤال كسر التعادل	Tie-break question
+اضغط مرة ثانية للتأكيد	Press again to confirm
+اختيار الجواب	Pick the answer
+خطأ، شوفوا الجواب الصح	Wrong, here is the right answer
+صح، نقطة لك	Right, a point for you
+صح، نقطة لفريق %s	Right, a point for %s
+صح، نقطة لـ %s	Right, a point for %s
+جوابكم: %s	You said: %s
+جوابك: %s	You said: %s
+خلصت الأسئلة	No more questions
+السؤال الجاي لفريق %s	Next question: %s
+السؤال الجاي لـ %s	Next question: %s
+%s من %s	%s of %s
+الفوز لفريق %s	%s win
+نتيجتك	Your result
+اكتبوا في جوالاتكم	Write on your phones
+الحروف: %s	Letters: %s
+اللي يعرف يضغط من جواله أول	Know it? Press first on your phone

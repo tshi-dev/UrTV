@@ -17,14 +17,15 @@ import sa.urtv.screensaver.games.word5.Word5Text;
 import sa.urtv.screensaver.games.word5.Word5Words;
 
 /**
- * «خمّن الكلمة» (games/word5/SPEC.md, docs/GAMES-KIT.md): everyone against the word, one remote. The rows of tiles stand at the start side and the keyboard
- * (28 letters, «إدخال», «حذف») at the end side, together they fill the screen. Arrows move over the keys and wrap around, OK types, Back deletes a letter
- * (and opens the pause card on an empty row). The tiles and the keys are Arabic in both languages, so they run right to left even in the English interface;
- * a tile shows the letter exactly as its key does, and the end shows the word in its own spelling. The rules are Word5Game (tests/Word5Test.java).
+ * «خمّن الكلمة» (games/word5/SPEC.md, docs/GAMES-KIT.md, docs/GAMES-LOOK.md): everyone together against the word, on one board. The rows of tiles stand at the start side and the keyboard
+ * (28 letters, «إدخال», «حذف») at the end side. With the remote: arrows move over the keys and wrap around, OK types. With phones every phone has the letters and writes in the SAME line, the
+ * TV shows each letter as it comes; one phone can write while the rest look at the TV, and the remote's keyboard stays. No turns and no winner among them. The tiles and the keys are Arabic
+ * in both languages, so they run right to left even in the English interface; a tile shows the letter exactly as its key does, and the end shows the word in its own spelling. The rules are
+ * Word5Game (tests/Word5Test.java).
  */
 public class Word5Activity extends GameActivity {
     private enum Screen { SETUP, LOBBY, PLAY, END }
-    private static final int GRID_W = 718, KEY = 124, GAP = 12, KEYS_Y = 292;
+    private static final int GRID_W = 718, KEY = 136, KEYS_Y = 268;
 
     private Screen screen = Screen.SETUP;
     private GameChips chips;
@@ -34,7 +35,8 @@ public class Word5Activity extends GameActivity {
     private final Word5Keys keys = new Word5Keys();
     private String message = "";
     private boolean shake;
-    private int sel;
+    private int sel; private String more;
+    private View[] faces = new View[0];
 
     @Override protected String id() { return "word5"; }
     @Override protected boolean inPlay() { return screen == Screen.PLAY; }
@@ -54,32 +56,37 @@ public class Word5Activity extends GameActivity {
     }
 
     private boolean onPhones() { return phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
-    /** with phones: everyone types the guess on their own phone (the first one in is entered), the keyboard on the TV stays for the remote */
-    private void sendCards(String note) {
-        if (!onPhones() || game == null || game.over()) return;
-        for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.TEXT, "", S.t("خمّن الكلمة: %s من %s", num(game.row() + 1), num(game.tries)), note, new String[] {S.t("خمسة حروف")}, null, -1);
+    /** every number a phone may tap: the 31 letters, «إدخال» and «حذف» (Word5Keys) */
+    private static final int[] TAPS = new int[Word5Keys.KEYS];
+    static { for (int i = 0; i < TAPS.length; i++) TAPS[i] = i; }
+    /** what every phone draws: the line so far, the keys' colours, the rows already played and the word about the last guess. It is on the TV too, so it is the same for everyone. */
+    private String board() {
+        StringBuilder k = new StringBuilder(), rows = new StringBuilder();
+        for (int i = 0; i < Word5Keys.ENTER; i++) k.append(game.key(letterOf(i)));
+        for (int i = 0; i < game.row(); i++) { rows.append(i > 0 ? "," : "").append('[').append(GamePhoneRoom.esc(game.guessShown(i))).append(",\""); for (int c : game.colours(i)) rows.append(c); rows.append("\"]"); }
+        return "{\"l\":" + GamePhoneRoom.esc(game.typingShown()) + ",\"k\":\"" + k + "\",\"r\":[" + rows + "],\"m\":" + GamePhoneRoom.esc(message) + "}";
     }
-    private void phoneGuess(int seat) {
-        String[] t = phones.room.typed(seat);
-        String w = Word5Text.normalize(t == null ? "" : t[0]).replace(" ", "");
-        while (game.delete()) { }   // a clean row
-        String raw = (t == null ? "" : t[0]).replace(" ", "");   // what was typed: the tile shows it, the rules use the folded letter
-        java.util.List<Character> typed = new java.util.ArrayList<>();
-        for (int i = 0; i < raw.length(); i++) { char c = raw.charAt(i); String f = Word5Text.normalize(String.valueOf(c)); if (f.length() == 1) typed.add(c); }
-        for (int i = 0; i < w.length(); i++) { int k = Word5Text.ALPHABET.indexOf(w.charAt(i)); if (k < 0 || !game.type(k, typed.size() == w.length() ? typed.get(i) : w.charAt(i))) break; }
-        Word5Game.Entered e = game.enter();
-        String who = phones.room.name(seat);
-        if (e == Word5Game.Entered.SHORT) { message = S.t("%s: الكلمة خمسة حروف", who); play(QuizSound.LOW); }
-        else if (e == Word5Game.Entered.UNKNOWN) { message = S.t("%s: ما نعرف هذي الكلمة", who); shake = true; play(QuizSound.LOW); }
-        else if (e == Word5Game.Entered.NEXT) { message = ""; play(QuizSound.CHIME); }
-        else { screen = Screen.END; sel = 0; play(e == Word5Game.Entered.WON ? QuizSound.FANFARE : QuizSound.LOW); }
-        if (e == Word5Game.Entered.SHORT || e == Word5Game.Entered.UNKNOWN) { while (game.delete()) { } }
-        if (screen == Screen.END) phones.room.waitAll(S.t("شوفوا التلفزيون")); else sendCards(message);
-        redraw();
+    private String tryLine() { return S.t("المحاولة %s من %s", num(Math.min(game.row() + 1, game.tries)), num(game.tries)); }
+    /** a new row: a new card, so a tap that was meant for the row before counts for nothing */
+    private void sendCards() {
+        if (!onPhones() || game == null || game.over()) return;
+        String x = board(); for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.KEYS, "", tryLine(), "", null, TAPS, -1, x);
+    }
+    /** a letter came or went: the same card, its line written again */
+    private void sendLine() {
+        if (!onPhones() || game == null || game.over()) return;
+        String x = board(); for (int i = 0; i < phones.room.count(); i++) phones.room.more(i, x);
     }
     @Override protected void onTick(long now) {
-        if (screen == Screen.PLAY && onPhones() && game != null && !game.over()) { int b = phones.room.firstReplied(); if (b >= 0) phoneGuess(b); }
+        if (screen != Screen.PLAY || !onPhones() || game == null) return;
+        for (int i = 0; i < phones.room.count(); i++) for (int k : phones.room.take(i)) {
+            if (i < faces.length && faces[i] != null) scene.pop(faces[i]);   // who is writing
+            int row = game.row(); press(k, false); if (screen != Screen.PLAY || game.row() != row) return;   // the row is entered: the other taps were for it
+        }
     }
+    // the switch keeps the board: the same word, the same rows
+    @Override protected int[] goesOnWith(boolean toPhones) { return new int[] {1, GamePhoneRoom.MAX_PLAYERS}; }
+    @Override protected void onSwitched(String[] seats) { sendCards(); }
     private void startWithPhones() {
         if (takeSeats(1, GamePhoneRoom.MAX_PLAYERS, null) == null) return;
         begin();
@@ -99,19 +106,19 @@ public class Word5Activity extends GameActivity {
         GamePrefs.remember(this, id(), Collections.singletonList(answer.word));
         game = new Word5Game(words, answer.word, Word5Game.TRIES[chips.picked("tries")]);
         keys.set(0); message = ""; shake = false;
-        screen = Screen.PLAY;
-        sendCards("");
+        maybe = ""; more = null; screen = Screen.PLAY;
+        sendCards();
         redraw();
     }
 
-    @Override protected void onEndRound() { screen = Screen.END; sel = 0; }   // «إنهاء الجولة» shows the word before leaving (the result screen says «الكلمة كانت»)
+    @Override protected void onEndRound() { ended(); }   // «إنهاء الجولة» shows the word before leaving (the result screen says «الكلمة كانت»)
 
     @Override protected void onKey(boolean back, boolean ok, int dx, int dy) {
         if (screen == Screen.SETUP) { if (keySetup(chips, back, ok, dx, dy)) start(); return; }
         if (screen == Screen.LOBBY) { if (back) { closePhones(); screen = Screen.SETUP; redraw(); } else if (ok) startWithPhones(); return; }
         if (screen == Screen.END) {
             if (back) { finish(); return; }
-            int v = dy != 0 ? keyButtons(sel, 3, false, dy) : keyButtons(sel, 3, ok, 0);
+            int v = keyButtons(sel, 3, ok, dx);
             if (v >= 0) { sel = v; redraw(); }
             else if (v == -1) start(); else if (v == -2) { screen = Screen.SETUP; redraw(); } else finish();
             return;
@@ -126,29 +133,36 @@ public class Word5Activity extends GameActivity {
             drawKey(was); drawKey(keys.key());
             return;
         }
-        int k = keys.key();
-        if (k == Word5Keys.DELETE) { if (game.delete()) { message = ""; typedChanged(); } }
-        else if (k != Word5Keys.ENTER) {
-            if (game.type(letterOf(k), shownOf(k).charAt(0))) {
-                message = "";
-                if (game.typing().length() == Word5Text.LENGTH) { int was = keys.key(); keys.set(Word5Keys.ENTER); drawKey(was); drawKey(Word5Keys.ENTER); }   // a full row: the next OK enters it
-                typedChanged();
-            } else play(QuizSound.LOW);
-        } else enterGuess();
+        press(keys.key(), true);
+    }
+    /** one key, from the remote (`remote`: the focus follows) or from a phone: a letter, «حذف» or «إدخال», always in the one line */
+    private void press(int k, boolean remote) {
+        if (k == Word5Keys.DELETE) { if (game.delete()) { message = ""; typedChanged(); } return; }
+        if (k == Word5Keys.ENTER) { enterGuess(); return; }
+        if (!game.type(letterOf(k), shownOf(k).charAt(0))) { play(QuizSound.LOW); return; }
+        message = "";
+        if (remote && game.typing().length() == Word5Text.LENGTH) { int was = keys.key(); keys.set(Word5Keys.ENTER); drawKey(was); drawKey(Word5Keys.ENTER); }   // a full row: the next OK enters it
+        typedChanged();
     }
     private void enterGuess() {
-        {
-            if (game.typing().length() == Word5Text.LENGTH && !words.accepts(game.typing()) && !game.typing().equals(maybe)) {   // not in the list (a typo like «ابتثج»): said once, nothing is lost; the same word entered again is taken
-                maybe = game.typing(); message = S.t("مو في قائمة الكلمات، إدخال مرة ثانية إذا أنت متأكد"); shake = true; play(QuizSound.LOW); redraw(); return;
-            }
-            maybe = "";
-            Word5Game.Entered e = game.enter();
-            if (e == Word5Game.Entered.SHORT) { message = S.t("الكلمة خمسة حروف"); play(QuizSound.LOW); refreshLine(); return; }
-            else if (e == Word5Game.Entered.UNKNOWN) { message = S.t("ما نعرف هذي الكلمة"); shake = true; keys.set(Word5Keys.DELETE); play(QuizSound.LOW); }
-            else if (e == Word5Game.Entered.NEXT) { message = ""; keys.set(0); play(QuizSound.CHIME); sendCards(""); }
-            else { screen = Screen.END; sel = 0; play(e == Word5Game.Entered.WON ? QuizSound.FANFARE : QuizSound.LOW); if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); }
-            redraw();
+        if (game.typing().length() == Word5Text.LENGTH && !words.accepts(game.typing()) && !game.typing().equals(maybe)) {   // not in the list (a typo like «ابتثج»): said once, nothing is lost; the same word entered again is taken
+            maybe = game.typing(); message = S.t("مو في قائمة الكلمات، إدخال مرة ثانية إذا أنت متأكد"); shake = true; play(QuizSound.LOW); sendLine(); redraw(); return;
         }
+        maybe = "";
+        Word5Game.Entered e = game.enter();
+        if (e == Word5Game.Entered.SHORT) { message = S.t("الكلمة خمسة حروف"); play(QuizSound.LOW); refreshLine(); sendLine(); return; }
+        if (e == Word5Game.Entered.UNKNOWN) { message = S.t("ما نعرف هذي الكلمة"); shake = true; keys.set(Word5Keys.DELETE); play(QuizSound.LOW); sendLine(); }
+        else if (e == Word5Game.Entered.NEXT) { message = ""; keys.set(0); play(QuizSound.CHIME); sendCards(); }
+        else { play(e == Word5Game.Entered.WON ? QuizSound.FANFARE : QuizSound.LOW); ended(); }
+        redraw();
+    }
+    /** the word is found, the rows are used up or the round was ended: the same end. Someone alone (the remote, or one phone) has their best result kept: the fewest tries. */
+    private void ended() {
+        screen = Screen.END; sel = 0; more = null;
+        if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون"));
+        if (onPhones() && phones.room.active() > 1) return;
+        String kind = "tries." + game.tries + (chips.picked("kids") == 1 ? ".kids" : ""); int old = GamePrefs.best(this, id() + "." + kind);
+        more = bestLine(kind, game.won() ? 100 - game.row() : 0, S.t("%s من %s", num(100 - old), num(game.tries)));
     }
 
     /** the colour keys: green is «إدخال», red is «حذف» (green moves the focus to «إدخال») */
@@ -172,28 +186,33 @@ public class Word5Activity extends GameActivity {
 
     /** x of column `i` of an Arabic row (column 0 at the right in both languages), from the start edge of a block `width` wide */
     private float col(int i, float size, float width, int n) {
-        float fromRight = i * (size + GAP);
+        float fromRight = i * size;
         return rtl ? fromRight : width - size - fromRight;
     }
 
-    private int colour(int c) { return c == Word5Game.GREEN ? L.ok : c == Word5Game.YELLOW ? L.saff : L.ink(0x8C); }
+    /** in its place, in the word but elsewhere, not in the word */
+    private static int fill(int c) { return c == Word5Game.GREEN ? GameLook.LEAF : c == Word5Game.YELLOW ? GameLook.GOLD : GameLook.soft(GameLook.WORD, 0x9E); }
+    private static int ink(int c) { return c == Word5Game.GREEN || c == Word5Game.YELLOW ? GameLook.WORD : GameLook.soft(GameLook.WHITE, 0xCC); }
 
     @Override protected void draw() {
         if (screen == Screen.SETUP) { setup(chips, S.t("ابدأ")); return; }
         if (screen == Screen.LOBBY) { drawPhoneLobby(1, 12); return; }
-        boolean end = screen == Screen.END;
+        gameGround(); boolean end = screen == Screen.END;
         // the rows of tiles, at the start side, the whole height
         int rows = game.tries;
-        tile = Math.min((864f - (rows - 1) * GAP) / rows, (GRID_W - 4f * GAP) / 5); gridW = 5 * tile + 4 * GAP;
+        tile = Math.min(864f / rows, GRID_W / 5f); gridW = 5 * tile;
         rowViews = new java.util.ArrayList[rows];
         for (int r = 0; r < rows; r++) drawRow(r);
         // the end side: a line of words, then the keyboard (or, at the end, the word and the buttons)
         float x = 96 + GRID_W + 64, w = 1728 - GRID_W - 64;
         keyX = x; keyW = w;
-        root.addView(text(gameName(), 64, L.ink, true), at(w, 88, x, 96));
         if (end) { drawEnd(x, w); return; }
-        lineView = text("", 48, L.ink, true);
-        root.addView(lineView, at(w, 72, x, 196));
+        int n = onPhones() ? phones.room.count() : 0; float head = n > 0 ? 400 : w;
+        root.addView(text(gameName(), fitLine(gameName(), 60, head), GameLook.LAMP, true), at(head, 88, x, 84));
+        faces = new View[n]; float each = n == 0 ? 0 : Math.min(96, 530f / n);
+        for (int i = 0; i < n; i++) if (scene.on()) faces[i] = scene.man(phones.room.look(i), GamePeople.THINK, 96 + (n - 1 - i) * each, 76, Math.min(92, each), GameScene.STILL);   // everyone who writes in this line
+        lineView = text("", 48, GameLook.WHITE, true); lineView.setGravity(android.view.Gravity.CENTER_VERTICAL); lineView.setMaxLines(1);
+        root.addView(lineView, at(w, 80, x, 180));
         refreshLine();
         keyView = new View[Word5Keys.KEYS];
         for (int k = 0; k < Word5Keys.KEYS; k++) drawKey(k);
@@ -214,9 +233,10 @@ public class Word5Activity extends GameActivity {
         int[] cs = r < game.row() ? game.colours(r) : null;
         boolean current = r == game.row() && !end;
         for (int i = 0; i < 5; i++) {
-            final FrameLayout t = cs != null ? stamp(colour(cs[i]), L.ink, 6, false) : stamp(L.tile, current ? L.ink : L.ink(0x59), current && i == shown.length() ? 12 : 6, false);
-            if (i < shown.length()) t.addView(glyph(String.valueOf(shown.charAt(i)), tile * .62f, cs == null ? L.ink : cs[i] == Word5Game.GREEN ? L.onDeep : cs[i] == Word5Game.YELLOW ? L.onSaff : L.onInk), new FrameLayout.LayoutParams(-1, -1));
-            root.addView(t, at(tile, tile, 96 + col(i, tile, gridW, 5), 96 + r * (tile + GAP)));
+            boolean filled = i < shown.length(); int fill = cs != null ? fill(cs[i]) : filled ? GameLook.CARD : GameLook.soft(GameLook.WORD, current ? 0x73 : 0x40);
+            final FrameLayout t = cell(fill, current && i == shown.length(), 26);
+            if (filled) t.addView(glyph(String.valueOf(shown.charAt(i)), tile * .56f, cs == null ? GameLook.WORD : ink(cs[i])), new FrameLayout.LayoutParams(-1, -1));
+            root.addView(t, at(tile, tile, 96 + col(i, tile, gridW, 5), 96 + r * tile));
             rowViews[r].add(t);
             if (current && shake && animate) t.animate().translationX(px(16)).setDuration(60).withEndAction(() -> t.animate().translationX(-px(16)).setDuration(90).withEndAction(() -> t.animate().translationX(0).setDuration(60)));
         }
@@ -226,37 +246,29 @@ public class Word5Activity extends GameActivity {
     private void drawKey(int k) {
         if (screen != Screen.PLAY || keyView == null || k < 0 || k >= keyView.length) return;
         if (keyView[k] != null) root.removeView(keyView[k]);
-        float kw = (keyW - 6 * GAP) / 7, y = KEYS_Y + (k < Word5Keys.LETTERS ? k / Word5Keys.COLS : 4) * (KEY + GAP);
-        boolean focus = keys.key() == k;
-        View v; float width = kw, at;
-        if (k == Word5Keys.ENTER || k == Word5Keys.DELETE) {   // columns 3 and 4, and 5 and 6
-            width = 2 * kw + GAP;
-            int first = k == Word5Keys.ENTER ? 3 : 5;
-            at = Math.min(col(first, kw, keyW, 7), col(first + 1, kw, keyW, 7));
-            v = button(k == Word5Keys.ENTER ? S.t("إدخال") : S.t("حذف"), focus);
-        } else {
-            int c = game.key(letterOf(k));   // ة ى ء are spellings of ه ي ا (one letter for the rules): they take their letter's colour, so a ه that came out green is green on ة too
-            FrameLayout key = stamp(focus ? L.ink : c == 0 ? L.tile : colour(c), L.ink, focus && c != 0 ? 12 : 6, false);
-            int wordsColour = focus ? (c == Word5Game.GREEN ? L.ok : c == Word5Game.YELLOW ? L.saff : L.onInk) : c == 0 ? L.ink : c == Word5Game.GREEN ? L.onDeep : c == Word5Game.YELLOW ? L.onSaff : L.onInk;
-            View lt = glyph(shownOf(k), 72, wordsColour);
-            if (focus && c == Word5Game.GRAY) lt.setAlpha(.55f);
-            key.addView(lt, new FrameLayout.LayoutParams(-1, -1));
-            v = key;
-            at = col(k < Word5Keys.LETTERS ? k % Word5Keys.COLS : k - Word5Keys.TAA, kw, keyW, 7);
-        }
+        float kw = keyW / 7, y = KEYS_Y + (k < Word5Keys.LETTERS ? k / Word5Keys.COLS : 4) * KEY;
+        boolean focus = keys.key() == k, wide = k == Word5Keys.ENTER || k == Word5Keys.DELETE;
+        float width = wide ? 2 * kw : kw, at;
+        if (wide) { int first = k == Word5Keys.ENTER ? 3 : 5; at = Math.min(col(first, kw, keyW, 7), col(first + 1, kw, keyW, 7)); }   // columns 3 and 4, and 5 and 6
+        else at = col(k < Word5Keys.LETTERS ? k % Word5Keys.COLS : k - Word5Keys.TAA, kw, keyW, 7);
+        int c = wide ? 0 : game.key(letterOf(k));   // ة ى ء are spellings of ه ي ا (one letter for the rules): they take their letter's colour, so a ه that came out green is green on ة too
+        FrameLayout v = cell(k == Word5Keys.ENTER ? GameLook.GOLD : k == Word5Keys.DELETE ? GameLook.WORD : c == 0 ? GameLook.CARD : fill(c), focus, 24);
+        if (wide) { String word = k == Word5Keys.ENTER ? S.t("إدخال") : S.t("حذف"); v.addView(centered(word, fitLine(word, 48, width - 70), k == Word5Keys.ENTER ? GameLook.WORD : GameLook.WHITE, true), new FrameLayout.LayoutParams(-1, -1)); }
+        else v.addView(glyph(shownOf(k), 66, c == 0 ? GameLook.WORD : ink(c)), new FrameLayout.LayoutParams(-1, -1));
         keyView[k] = v;
         root.addView(v, at(width, KEY, keyX + at, y));
     }
 
     private void refreshLine() {
         if (lineView == null) return;
-        lineView.setText(message.isEmpty() ? S.t("المحاولة %s من %s", num(Math.min(game.row() + 1, game.tries)), num(game.tries)) : message);
-        lineView.setTextColor(message.isEmpty() ? L.ink(0xCC) : L.pink);
+        boolean say = !message.isEmpty(); String t = say ? message : tryLine();
+        lineView.setText(t); lineView.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, fitLine(t, 48, keyW - 60) * scale);
+        lineView.setTextColor(say ? GameLook.WORD : GameLook.WHITE); lineView.setBackground(say ? round(GameLook.LAMP, 22) : null); lineView.setPadding(px(say ? 26 : 0), 0, px(say ? 26 : 0), px(8));
     }
 
     private void drawHints() {
         if (hintsRow != null) root.removeView(hintsRow);
-        hints(S.t("الأسهم"), S.t("الحرف"), S.t("اختيار"), S.t("اكتب"), S.t("أخضر"), S.t("إدخال"), S.t("رجوع"), S.t("توقف"));
+        hints("◀ ▶ ▲ ▼", S.t("الحرف"), S.t("اختيار"), S.t("اكتب"), S.t("أخضر"), S.t("إدخال"), S.t("رجوع"), S.t("توقف"));
         hintsRow = root.getChildAt(root.getChildCount() - 1);
     }
 
@@ -264,19 +276,19 @@ public class Word5Activity extends GameActivity {
     private void typedChanged() {
         drawRow(game.row());
         refreshLine();
-        drawHints();
+        drawHints(); sendLine();
     }
 
     private void drawEnd(float x, float w) {
-        boolean won = game.won();
-        root.addView(text(won ? S.t("أحسنتم!") : S.t("الكلمة كانت"), 56, won ? L.ok : L.ink(0xCC), true), at(w, 80, x, 208));
-        FrameLayout word = stamp(won ? L.ok : L.deep, L.ink, 6, false);
-        word.addView(centered(answer.display, 168, L.onDeep, true), new FrameLayout.LayoutParams(-1, -1));
-        root.addView(word, at(w, 260, x, 304));
-        if (en && !answer.en.isEmpty()) root.addView(text(answer.en, 48, L.ink(0xCC), false), at(w, 64, x, 580));
-        String[] labels = endLabels();
-        for (int i = 0; i < 3; i++) root.addView(button(labels[i], sel == i), at(640, 88, x, 672 + i * 96));
+        boolean won = game.won(); String head = won ? S.t("أحسنتم!") : S.t("الكلمة كانت");
+        root.addView(text(head, fitLine(head, 84, more == null ? w : 480), GameLook.WHITE, true), at(more == null ? w : 480, 124, x, 84));
+        if (more != null) { TextView t = centered(more, fitLine(more, 42, 400), GameLook.WORD, true); t.setBackground(round(GameLook.LAMP, 24)); t.setPadding(px(16), 0, px(16), px(8)); root.addView(t, atEnd(440, 88, 96, 100)); }
+        TextView word = card(answer.display, 168, won ? GameLook.GOLD : GameLook.CARD, w, 272, 1); root.addView(word, at(w, 272, x, 226)); if (won) scene.pop(word);
+        if (en && !answer.en.isEmpty()) root.addView(centered(answer.en, fitLine(answer.en, 52, w), GameLook.LAMP, true), at(w, 76, x, 508));
+        int n = onPhones() ? Math.min(5, phones.room.count()) : 3; float each = Math.min(290, w / n), size = Math.min(270, each);
+        for (int i = 0; i < n; i++) scene.man(onPhones() ? phones.room.look(i) : GamePeople.seat(i), won ? GamePeople.WON : GamePeople.LOST, 96 + w / 2 + (n / 2f - i - 1) * each + (each - size) / 2, 856 - size * 1.04f, size, won ? GameScene.ACT : GameScene.BOB);
+        String[] l = endLabels(); float[] bw = {(w - 48) * .33f, (w - 48) * .41f, (w - 48) * .26f}; float bx = x; for (int i = 0; i < 3; i++) { root.addView(pill(l[i], fitLine(l[i], 44, bw[i] - 56), sel == i, i == 0), at(bw[i], 112, bx, 848)); bx += bw[i] + 24; }
         if (won && confetti) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));
-        hints("▲ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
+        hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }
 }

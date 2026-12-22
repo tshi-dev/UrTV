@@ -11,7 +11,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.webkit.WebView;
 
-/** Full-screen preview of the screensaver; any remote key closes it. */
+/** Full-screen preview of the screensaver; any remote key or a tap closes it. */
 public class MainActivity extends Activity {
     private WebView web;
     private final RenderGuard guard = new RenderGuard();
@@ -115,6 +115,13 @@ public class MainActivity extends Activity {
         if (d == AdhanKeys.STOP) NowPlayingBridge.stopAdhanSoon(this);
         if (d != AdhanKeys.PASS) return true;
         if (e.getAction() == KeyEvent.ACTION_UP) finish();
+        return true;
+    }
+
+    /** a finger or a mouse (a car's screen, no remote): a tap closes the preview, as a key does */
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        if (e.getActionMasked() == android.view.MotionEvent.ACTION_UP) finish();
         return true;
     }
 

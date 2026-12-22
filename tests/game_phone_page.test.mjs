@@ -104,6 +104,27 @@ try {
   await a.pg.click('#ordsend');
   await a.pg.waitForSelector('.msg', { timeout: 5000 });
   check('order: the order arrives as one post 2,1,0', (await ask('typed 0')).startsWith('TYPED 2,1,0'));
+  // ---- every plain card in the new look: big taps, readable words, the ground of the game on the TV
+  const size0 = p => p.evaluate(() => ({ tap: [...document.querySelectorAll('button:not([disabled])')].map(e => e.getBoundingClientRect()).filter(r => r.width < 48 || r.height < 48).length, text: [...document.querySelectorAll('.app *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && !e.closest('svg') && parseFloat(getComputedStyle(e).fontSize) < 16).length, wide: document.documentElement.scrollWidth > innerWidth }));
+  const shot = async n => { if (process.env.SHOTS) { await a.pg.waitForTimeout(150); await a.pg.screenshot({ path: `${process.env.SHOTS}/card-${n}.png` }); } };
+  send('ground');
+  for (const [cmd, sel, n] of [['secret 0 وردة', '.secret', 'secret'], ['act 0 فراشة', '.actw', 'act'], ['pick 0', '.vb', 'pick'], ['text 0 حيوان,نبات,جماد,بلاد', '#sendtext', 'text'], ['order 0', '#ordsend', 'order'], ['vote 0', '.vb', 'vote'], ['wait 0 اختاروا حرفًا من الخلية', '.msg', 'wait']]) {
+    send(cmd); await a.pg.waitForSelector(`[data-s="card-${n}"]`, { timeout: 5000 }); await a.pg.waitForSelector(sel);
+    for (const w of [390, 320]) { await a.pg.setViewportSize({ width: w, height: w === 390 ? 780 : 568 }); const s = await size0(a.pg); check(`${n} at ${w}: taps 48 px or more, words 16 px or more, nothing wider than the phone`, s.tap === 0 && s.text === 0 && !s.wide, JSON.stringify(s)); }
+    await a.pg.setViewportSize({ width: 390, height: 780 }); await shot(n);
+  }
+  check('the ground is the one the TV has in this game', (await a.pg.evaluate(() => getComputedStyle(document.body).backgroundImage)).includes('rgb(12, 62, 46)'));
+  // ---- «خمّن الكلمة»: one line for everyone
+  const KX = o => JSON.stringify({ l: '', k: '0'.repeat(31), r: [['كتابة', '31211']], m: '', ...o });
+  send('keys 0 ' + KX({})); send('keys 1 ' + KX({})); await a.pg.waitForSelector('#kb'); await b.pg.waitForSelector('#kb');
+  check('keys: all 31 letters, «إدخال» and «حذف» on both phones', (await a.pg.$$('#kb button')).length === 33 && (await b.pg.$$('#kb button')).length === 33);
+  await a.pg.waitForTimeout(1100); for (const k of [21, 2, 0]) { await a.pg.click(`#kb button[data-a="${k}"]`); await a.pg.waitForTimeout(90); }
+  await a.pg.waitForTimeout(300); check('keys: the taps reach the TV in their order, on one card', (await ask('take 0')) === 'TAKE [21, 2, 0]');
+  send('more 0 ' + KX({ l: 'كتا', k: '1'.repeat(8) + '2'.repeat(4) + '3'.repeat(4) + '0'.repeat(15) })); send('more 1 ' + KX({ l: 'كتا' }));
+  await b.pg.waitForFunction(() => document.querySelector('.rw.me').textContent === 'كتا', null, { timeout: 5000 }); check('keys: the letters of one phone stand on the other one too', true);
+  await b.pg.click('#kb button[data-a="32"]'); await b.pg.waitForTimeout(300); check('keys: the other phone deletes in the same line', (await ask('take 1')) === 'TAKE [32]');
+  for (const w of [390, 360, 320]) { await a.pg.setViewportSize({ width: w, height: w === 320 ? 568 : 780 }); const s = await size0(a.pg); check(`keys at ${w}: every key 48 px or more, nothing wider than the phone, «إدخال» is on the screen`, s.tap === 0 && s.text === 0 && !s.wide && await a.pg.evaluate(() => document.querySelector('#kb button[data-a="31"]').getBoundingClientRect().bottom <= innerHeight), JSON.stringify(s)); if (w !== 360) await shot('keys-' + w); }
+  await a.pg.setViewportSize({ width: 390, height: 780 }); send('more 0 ' + KX({ l: 'كتاثج', m: 'مو في قائمة الكلمات، إدخال مرة ثانية إذا أنت متأكد' })); await a.pg.waitForSelector('.oops'); await shot('keys-note');
   // ---- the whole domino hand
   const small = p => p.evaluate(() => ({ tap: [...document.querySelectorAll('button:not([disabled]),[role=button]')].map(e => e.getBoundingClientRect()).filter(r => r.width < 48 || r.height < 48).length,
     text: [...document.querySelectorAll('.app *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && !e.closest('svg') && parseFloat(getComputedStyle(e).fontSize) < 16).length, wide: document.documentElement.scrollWidth > innerWidth }));

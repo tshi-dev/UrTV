@@ -13,13 +13,15 @@ import java.util.function.LongSupplier;
  * The seats are the players of the game, in the order they joined; the TV maps seat i to player i.
  */
 final class GamePhoneRoom implements PhoneRoom {
-    static final int MAX_PLAYERS = 12, ANSWER_PER_SEC = 5, INBOX_MAX = 32, JOIN_PER_MIN = 20, WRONG_CODE_LOCK = 5;
+    static final int MAX_PLAYERS = 12, ANSWER_PER_SEC = 5, KEYS_PER_SEC = 12, INBOX_MAX = 32, JOIN_PER_MIN = 20, WRONG_CODE_LOCK = 5;
     static final long CONNECTED_MS = 6000, LOCK_MS = 60000, LOBBY_LIFE_MS = 10 * 60 * 1000;
     /** what a card is: a secret to read, a vote for one name, a few action buttons, a plain line to wait on, or a list to pick one from («pick»: `opts` are the choices, `acts` the numbers that can be chosen now), or a key to look at («key»: `text` is one character a cell, `opts` the cell words; it takes no answer), or a form of one or more short answers to type («text»: `opts` are the field labels) */
     static final String SECRET = "secret", VOTE = "vote", ACT = "act", WAIT = "wait", TEXT = "text", PICK = "pick", TILT = "tilt", KEY = "key", DRAW = "draw", ORDER = "order";
     /** the whole-game cards (docs/GAMES-PHONES.md): a hand of dominoes («tiles»), a word that shows only under the finger («hold»), and buttons with their own words («say»: `opts` the words, `acts` their numbers).
      *  What more they draw travels in the card's `x`, a JSON object the TV writes; one answer per card. */
     static final String TILES = "tiles", HOLD = "hold", SAY = "say";
+    /** a keyboard for a line that everyone writes together («keys»: a tap is a number of `acts`, as many as they like; the TV keeps the line and writes it back into `x` with `more`) */
+    static final String KEYS = "keys";
     /** the action buttons of an «act» card */
     static final int ACT_OK = 0, ACT_SKIP = 1, ACT_FOUL = 2, ACT_BUZZ = 3, ACT_READY = 4;
 
@@ -37,6 +39,9 @@ final class GamePhoneRoom implements PhoneRoom {
     private boolean simple;
     synchronized void simple(boolean on) { if (on != simple) { simple = on; version++; } }
     synchronized boolean simple() { return simple; }
+    /** the game's two colours on the TV, «#0c3e2e,#1b6b50»: the phones stand on the same ground */
+    private String ground = "";
+    synchronized void ground(int top, int low) { ground = String.format(java.util.Locale.US, "#%06x,#%06x", top & 0xFFFFFF, low & 0xFFFFFF); }
     private int limit = MAX_PLAYERS;
     private Phase phase = Phase.LOBBY; private int version, serial; private long opened, lockedUntil; private int wrongCodes;
     private final List<Seat> seats = new ArrayList<>(); private final ArrayDeque<Long> joins = new ArrayDeque<>();
@@ -83,6 +88,7 @@ final class GamePhoneRoom implements PhoneRoom {
         StringBuilder b = new StringBuilder("{\"ok\":true,\"v\":").append(version).append(",\"ph\":\"").append(phase == Phase.LOBBY ? "lobby" : "play")
             .append("\",\"me\":{\"n\":").append(QuizRoom.esc(s.who.name)).append(",\"k\":").append(s.who.color).append(",\"p\":").append(QuizRoom.esc(GamePeople.id(GamePeople.look(s.person, s.tone)))).append("},\"pl\":").append(active());
         if (simple) b.append(",\"sm\":1");
+        if (!ground.isEmpty()) b.append(",\"gd\":\"").append(ground).append('"');
         b.append(",\"card\":{\"id\":").append(s.cardId).append(",\"kind\":").append(QuizRoom.esc(s.kind)).append(",\"title\":").append(QuizRoom.esc(s.title))
             .append(",\"text\":").append(QuizRoom.esc(s.text)).append(",\"note\":").append(QuizRoom.esc(s.note)).append(",\"self\":").append(s.self).append(",\"opts\":[");
         for (int i = 0; i < s.opts.length; i++) b.append(i > 0 ? "," : "").append(QuizRoom.esc(s.opts[i]));
@@ -99,13 +105,13 @@ final class GamePhoneRoom implements PhoneRoom {
         if (phase != Phase.PLAY) return "phase";
         long now = clock.getAsLong();
         while (!s.sent.isEmpty() && now - s.sent.peekFirst() > 1000) s.sent.pollFirst();
-        if (s.sent.size() >= ANSWER_PER_SEC) return "rate";
+        if (s.sent.size() >= (KEYS.equals(s.kind) ? KEYS_PER_SEC : ANSWER_PER_SEC)) return "rate";
         s.sent.addLast(now);
         if (q != s.cardId) return "stale";
         boolean ok;
         switch (s.kind) {
             case VOTE: ok = a >= 0 && a <= s.opts.length && a != s.self && s.inbox.isEmpty(); break;   // one vote per card; a == opts.length is «ما أدري / ما اتفقنا»
-            case ACT: case TILT: ok = false; for (int t : s.acts) if (t == a) ok = true; break;   // a tilt card is an action card the phone also answers by tilting
+            case ACT: case TILT: case KEYS: ok = false; for (int t : s.acts) if (t == a) ok = true; break;   // a tilt card is an action card the phone also answers by tilting
             case SECRET: case HOLD: ok = a == 0 && s.inbox.isEmpty(); break;
             case TILES: case SAY: { boolean on = false; for (int t : s.acts) if (t == a) on = true; ok = on && s.inbox.isEmpty(); break; }   // one tap per card: a second one, or two at once, changes nothing
             case KEY: { boolean on = false; for (int t : s.acts) if (t == a) on = true; ok = on && s.inbox.isEmpty(); break; }   // a key may carry numbers to choose (the captain's clue number)
@@ -231,6 +237,8 @@ final class GamePhoneRoom implements PhoneRoom {
         s.inbox.clear(); s.posted.clear(); s.strokes.clear(); s.drawPoints = 0; s.drawRev++; version++;
         return s.cardId;
     }
+    /** what the card draws changes (the shared line of «keys»), the card and what the phone has sent stay */
+    synchronized void more(int seat, String more) { Seat s = seats.get(seat); if (!s.more.equals(more)) { s.more = more; version++; } }
     synchronized void hold(int seat, String text) { card(seat, WAIT, "", text, "", null, null, -1); }
     /** every seat waits on the same line */
     synchronized void waitAll(String text) { for (int i = 0; i < seats.size(); i++) hold(i, text); }

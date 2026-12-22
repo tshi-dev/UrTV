@@ -81,12 +81,20 @@ public class BlackScreenActivity extends Activity {
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (!BlackScreen.closesOn(e.getKeyCode())) return super.dispatchKeyEvent(e);   // volume and mute: the TV's own
-        if (e.getAction() == KeyEvent.ACTION_UP) {
-            boolean on = BlackScreen.playing(MusicService.currentSource(), MusicService.isPlaying(), MusicService.isBuffering());
-            if (on) startActivity(new Intent(this, PlayerActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP));
-            finish();
-        }
+        if (e.getAction() == KeyEvent.ACTION_UP) leave();
         return true;   // the key is the black screen's: it never reaches the player or the home behind it
+    }
+
+    private void leave() {
+        boolean on = BlackScreen.playing(MusicService.currentSource(), MusicService.isPlaying(), MusicService.isBuffering());
+        if (on) startActivity(new Intent(this, PlayerActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        finish();
+    }
+
+    /** a finger or a mouse (a car's screen, no remote): a tap is a key */
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        if (e.getActionMasked() == android.view.MotionEvent.ACTION_UP && !isFinishing()) leave();
+        return true;
     }
 
     /** the way in, for the home's card and the control center (sa.urtv.home): the intent their lock opens */
