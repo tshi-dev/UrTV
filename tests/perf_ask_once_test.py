@@ -21,7 +21,7 @@ rec = main[main.index("private final BroadcastReceiver packages"):][:260]
 check("an app installed, changed or removed: forgotten first, also while another app is in front", "onReceive(Context c, Intent i) { AskOnce.PACKAGES.forget();" in rec)
 pf = main[main.index("IntentFilter pf = new IntentFilter();"):][:420]
 check("the signals: added, replaced or changed, removed", all(s in pf for s in ("ACTION_PACKAGE_ADDED", "ACTION_PACKAGE_REMOVED", "ACTION_PACKAGE_CHANGED")), pf)
-res = main[main.index("    protected void onResume() {"):][:500]
+res = main[main.index("    protected void onResume() {"):].split("updateClock();")[0]
 check("every return forgets, before the clock draws; so does an update check that brought an answer", "AskOnce.PACKAGES.forget();" in res and re.search(r"e\.apply\(\);\s+AskOnce\.PACKAGES\.forget\(\);\s+if \(done != null\)", un))
 if shutil.which("javac"):
     with tempfile.TemporaryDirectory() as tmp:

@@ -14,13 +14,14 @@ def check(name, ok, detail=""):
 
 text = lambda n: (H / f"{n}.java").read_text(encoding="utf-8")
 snap, card, side, main = text("ConfigSnapshot"), text("HomeCard"), text("SideCards"), text("MainActivity")
+res = main[main.index("    protected void onResume() {"):]; res = res[:res.index("\n    }\n")]
 for n, s in (("the cards", card), ("the side cards", side)):
     check(f"{n} take the shared answer and never ask the settings' provider themselves", s.count("ConfigSnapshot.read(") == 1 and "urtv.screensaver.config\")" not in s)
 check("ConfigSnapshot asks in one place", snap.count("getContentResolver()") == 1)
 check("only a real answer reaches the cards (no old copy, not the defaults): else each falls back to what it kept, as before",
       "boolean real() { return !stale && fragment != null; }" in snap and "if (cfg.real()) {" in card and "if (!cfg.real()) return null;" in side)
 check("the return drops the copy first, before anything reads; so does «the cards changed» from the phone",
-      re.search(r"protected void onResume\(\) \{\s+super\.onResume\(\);\s+resumed = true;\s+ConfigSnapshot\.expire\(\);", main) and "{ ConfigSnapshot.expire(); if (resumed) { homeCard.refresh(); refreshSideCards();" in main)
+      all(w not in res.split("ConfigSnapshot.expire();")[0] for w in ("updateClock(", "homeCard.refresh(", "refreshSideCards(", "buildApps(", "ConfigSnapshot.")) and "updateClock();" in res.split("ConfigSnapshot.expire();")[1] and "{ ConfigSnapshot.expire(); if (resumed) { homeCard.refresh(); refreshSideCards();" in main)
 made = re.search(r"private static ConfigSnapshot query\(Context c\) \{(.*?)\n    \}\n", snap, re.S)[1]
 for f, col in (("homePanel", "cur.getString(1)"), ("homePanels", 'getColumnIndex("home_panels")'), ("layoutSaid", 'getColumnIndex("home_layout")'), ("cardFit", 'getColumnIndex("card_fit")')):
     check(f"{f}: read from its column, and in every copy of the snapshot (3)", col in made and f"made.{f} = {f};" in made and snap.count(f"c.{f} = {f};") == 3)
