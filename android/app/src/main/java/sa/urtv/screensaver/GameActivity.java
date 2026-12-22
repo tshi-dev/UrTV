@@ -1178,6 +1178,11 @@ public abstract class GameActivity extends Activity {
             int col = i % 2, row = i / 2; boolean lit = i == turn; float x = col == 0 ? 1920 - 96 - SIDE_W : 96, y = top + row * (h + gap); int ink = lit ? GameLook.WORD : GameLook.WHITE;
             FrameLayout f = new FrameLayout(this); f.setBackground(lit ? ringed(GameLook.GOLD, 32) : new android.graphics.drawable.InsetDrawable(round(GameLook.soft(GameLook.WORD, turn < 0 ? 0x80 : 0x5C), 32), px(11))); f.setContentDescription(names[i] + ": " + sub[i]);
             float words = Math.min(150, h * .42f); FrameLayout.LayoutParams wp;
+            if (rows > 3) {   // seven to ten sides: low cards, the character beside the words
+                float in = full ? 112 : 80, ww = SIDE_W - in - 24, mid = h / 2; TextView a = nameIn(names[i], 40, ww, ink), b = centered(sub[i], fitLine(sub[i], 34, ww), ink, false); b.setSingleLine(true); if (!lit && turn >= 0) { a.setAlpha(.8f); b.setAlpha(.8f); }
+                wp = new FrameLayout.LayoutParams(px(ww), px(58), Gravity.START | Gravity.TOP); wp.setMarginStart(px(in)); wp.topMargin = px(mid - 56); f.setLayoutDirection(Dir.layout()); f.addView(a, wp); wp = new FrameLayout.LayoutParams(px(ww), px(50), Gravity.START | Gravity.TOP); wp.setMarginStart(px(in)); wp.topMargin = px(mid + 2); f.addView(b, wp);
+                face(f, who[i][0], lit ? face : GamePeople.CALM, playerColour(i), full ? 14 : 22, 92); root.addView(f, scene.box(SIDE_W, h, x, y)); continue;
+            }
             TextView nm = nameIn(names[i], Math.min(50, words * .36f), SIDE_W - 50, ink), sb = centered(sub[i], Math.min(40, words * .3f), ink, false); sb.setSingleLine(true);
             wp = new FrameLayout.LayoutParams(-1, px(words * .56f), Gravity.BOTTOM); wp.bottomMargin = px(words * .44f + 8); f.addView(nm, wp); wp = new FrameLayout.LayoutParams(-1, px(words * .42f), Gravity.BOTTOM); wp.bottomMargin = px(16); f.addView(sb, wp);
             if (!lit && turn >= 0) { nm.setAlpha(.8f); sb.setAlpha(.8f); }

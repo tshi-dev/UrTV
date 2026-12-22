@@ -834,7 +834,7 @@
 الخانة %s من %s	Box %s of %s
 %s بحرف	%s with
 صحيحة	Right
-مكررة	Same as another
+مكررة	Shared
 نتيجة الجولة	Round result
 الخانة التالية	Next box
 أمثلة	Examples
@@ -1943,3 +1943,4 @@ tvOS	tvOS
 %s من %s	%s of %s
 الفوز لفريق %s	%s win
 نتيجتك	Your result
+اكتبوا في جوالاتكم	Write on your phones

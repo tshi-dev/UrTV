@@ -41,6 +41,10 @@ A switch beside the page's title: ▲ from the games reaches it, it is never the
 - The statement on a card of paper between the teams, a dashed box for the hidden word; shown, the word stands on saffron. The time is a bar under the card, the buttons under it.
 - With phones every team is one phone and its character. Alone: one character with the points beside the card, and the best result at the end.
 
+## «خمس خانات» (`KhanatActivity`)
+- The letter on a saffron tile between the sides, its boxes as cards under it, the time as a bar. The host's two screens have one card per side (`KhanatLayout`): right is leaf green, the same as another's is saffron, none is dark, and the word says it too.
+- After each round the whole list with what everyone won, the leader large beside it.
+
 ## A phone never gives its owner away
 What a phone shows in secret has one look for every player: the same colours, sizes, lines and buttons, whatever the word or the role. Every secret game follows it, and the page's test compares the outsider's open card with another player's.
 
