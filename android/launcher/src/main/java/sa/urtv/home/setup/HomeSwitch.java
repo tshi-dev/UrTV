@@ -66,8 +66,8 @@ final class HomeSwitch {
     /** marked, then looked, and nothing at all comes between the look and the command. False: something changed, or the TV is too slow to say: nothing is sent */
     private boolean clear(Seen s) throws IOException {
         for (int i = 0; i < 3; i++) {
+            long from = store.clock();   // before the mark is written: a storage that stands still counts too
             mark();
-            long from = store.clock();
             if (now(s, SetupEngine.SELF) != Now.AS_SEEN) return false;
             if (e.landsMs <= LANDS_MS || store.clock() - from <= LOOK_MS) return true;
         }

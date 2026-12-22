@@ -91,7 +91,7 @@ check("... each one behind the check inside the lock: who holds Home, then the s
       and body(sw, "private Now now(").index("e.resolveHome()") < body(sw, "private Now now(").index("s.trust.same(store.trust())") < body(sw, "private Now now(").index("s.still.getAsBoolean()"))
 clear = re.sub(r"\s+", " ", body(sw, "private boolean clear("))
 check("... clear() is that check: the mark, the look, and after the look only the clock is read (a look that took too long is done again)",
-      "mark(); long from = store.clock(); if (now(s, SetupEngine.SELF) != Now.AS_SEEN) return false; if (e.landsMs <= LANDS_MS || store.clock() - from <= LOOK_MS) return true;" in clear, clear)
+      "long from = store.clock(); mark(); if (now(s, SetupEngine.SELF) != Now.AS_SEEN) return false; if (e.landsMs <= LANDS_MS || store.clock() - from <= LOOK_MS) return true;" in clear, clear)
 check("... and none without the lock", sw.count('store.lock("home"') == 4 and all(x in sw for x in ("if (l == null) return Give.STOPPED;", "if (l == null) return null;", "if (l == null || !move(", "if (l == null || String.valueOf(store.get(GIVING))")))
 pays = sorted(p.name for p in HOME.rglob("*.java") if re.search(r"\bbook(?:\(\w*\))?\.paid\(", code(read(p))))
 check("the debt is paid in one place, after a check that asks Android itself", pays == ["HomeSwitch.java"] and "HomeState.paid(app); HomeState.clear(app);" in read(SETUP / "SetupHost.java") and "f.trust().owed() && HomeState.pay(c)" in prov, pays)
