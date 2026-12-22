@@ -964,6 +964,10 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        if (safeRedirect) {   // 4.4: Home pressed twice at a cold start: this one drew nothing and is closing; what it opened (the door, the safe page) answers the press
+            if (intent != null && !intent.hasCategory(Intent.CATEGORY_HOME)) launch(new Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));   // a screen that was asked for by name is asked for again
+            return;
+        }
         if (sa.urtv.home.setup.HomeDoor.handled(this, intent)) return;   // 4.4: passed on to the TV's own home
         logHomeCaller(intent);   // 4.4 (R-412): who started HOME (fixed words; a TCL A11's settings sent the person here)
         Parental.SESSION.clear();
