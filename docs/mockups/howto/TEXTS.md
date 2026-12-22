@@ -152,15 +152,15 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النقاط** لا نقاط. / No points.
 **النهاية** أول فريق يكشف كل كلماته يفوز، ويُظهر التلفزيون المفتاح في النهاية. / The first team to uncover all its words wins; the TV shows the key at the end.
 
-## 15. ليل القرية (Village Night): phones only
-**الهدف** القرويون يكشفون الذئاب، والذئاب تتخلص من القرويين. / Villagers find the wolves; wolves remove the villagers.
+## 15. الذيب بيننا (Wolf Among Us): phones only
+**الهدف** القرية تكشف الذيب، والذيب ياخذ أهل القرية واحد واحد. / The village finds the wolf; the wolf takes the villagers one by one.
 **كيف تلعب**
-1. من 6 إلى 10 جوالات. كل جوال يأخذ دورًا سريًا: قروي أو ذئب أو حارس أو عرّاف. / 6 to 10 phones; each gets a secret role: villager, wolf, guard or seer.
-2. في الليل: الذئاب يختارون من يخرج من القرية، والحارس يحمي واحدًا (ليس نفسه الليلتين متتاليتين)، والعرّاف يسأل عن واحد فيسمع «ذئب» أو «ليس ذئبًا». / At night the wolves choose who leaves, the guard protects one, the seer asks about one.
-3. في الصباح تُعلن النتيجة ويظهر دور من خرج، ثم تتكلمون 90 ثانية. / In the morning the result and the role of whoever left show, then 90 seconds of talk.
-4. ثم تصوّتون من جوالاتكم؛ التعادل لا يُخرج أحدًا. / Then vote on your phones; a tie sends nobody away.
+1. من 3 إلى 10 جوالات. كل جوال ياخذ دور بالسر: ذيب أو حارس أو قصّاص الأثر أو من أهل القرية. / 3 to 10 phones; each gets a secret role: wolf, guard, tracker or villager.
+2. بالليل الكل يختار واحد من جواله: الذيب ياخذه، والحارس يحميه، وقصّاص الأثر يسأل هو ذيب ولا لا، والباقي يخمّن. / At night everyone picks someone: the wolf takes them, the guard protects them, the tracker asks if they are a wolf, the rest guess.
+3. الصباح تعرفون مين راح وتتكلمون 90 ثانية. إذا كنتم 3 أو 4 فأول ليلة ما ياخذ الذيب أحد. / In the morning you learn who is gone and talk for 90 seconds. With 3 or 4 players the wolf takes nobody the first night.
+4. ثم تصوّتون من جوالاتكم، والتعادل ما يطلّع أحد. / Then vote on your phones; a tie sends nobody away.
 **النقاط** لا نقاط. / No points.
-**النهاية** تفوز القرية حين يخرج آخر ذئب، ويفوز الذئاب حين يصبحون بعدد الباقين. / The village wins when the last wolf is out; the wolves win when they are as many as the rest.
+**النهاية** تكسب القرية إذا طلع آخر ذيب، ويكسب الذيب إذا صار الذيابة بعدد الباقين. / The village wins when the last wolf is out; the wolves win when they are as many as the rest.
 
 ## 16. ارسم وخمّن (Draw and Guess): phones only
 **الهدف** ارسم الكلمة بإصبعك، والباقون يخمّنونها. / Draw the word with a finger; the others guess it.

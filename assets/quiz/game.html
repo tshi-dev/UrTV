@@ -138,17 +138,22 @@ body.b-brick{background:#B8432E}html:not(.sm) body.b-brick{background:linear-gra
 .pad{width:100%;border-radius:34px;min-height:320px;flex:1 1 auto;max-height:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 14px;background:#16140F;color:#fff;overflow:hidden;position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;box-shadow:0 8px 0 rgba(0,0,0,.22)}
 .sm .pad{box-shadow:none}.pad *{pointer-events:none}.pad .q{font-size:22px}.pad .w{font-size:38px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;padding-bottom:8px}.pad.see{background:#FBF8F1;color:#16140F}
 .pad.low{min-height:92px;flex:none;border-radius:24px;padding:10px 14px 14px}.pad.low .w{font-size:34px}.pad.low .q{font-size:18px}
+.pad.r{flex:none;height:320px}.pad.r .w,.pad.r .n{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pad.r .w{font-size:34px;line-height:56px;padding-bottom:0}.pad .n{font-size:21px;line-height:36px}.pad.low.r{height:92px;padding:4px 14px 8px}.pad.low.r .w{font-size:26px;line-height:42px}.pad.low .n{font-size:18px;line-height:28px}
+html:not(.sm) .b-night .fc:not([aria-checked="true"]){background:#2A2550}
+.pk .fc{height:158px}.pk .fc .man{width:108px;margin-left:-54px;top:16px}.pk .faces.m .fc{height:106px}.pk .faces.m .fc .man{width:74px;margin-left:-37px;top:9px}.pk .faces.m .fc span,.faces.m .fc span{padding-left:3px;padding-right:3px}
+@media (max-height:799px){.pk .faces:not(.m){grid-template-columns:repeat(3,1fr);grid-gap:10px}.pk .faces:not(.m) .fc{height:124px;border-radius:20px}.pk .faces:not(.m) .fc .man{width:86px;margin-left:-43px;top:11px}.pk .faces:not(.m) .fc span{font-size:19px;padding-left:3px;padding-right:3px}}
+.sm .pk .faces.faces{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px}.sm .pk .faces.faces .fc{height:64px;margin:0}.sm .pk .fc.fc span{font-size:26px!important;line-height:58px}
 .box{width:100%;border-radius:28px;background:#FBF8F1;color:#16140F;font-size:30px;font-weight:700;line-height:1.4;padding:16px 18px 22px;text-align:center;overflow-wrap:anywhere}
 .faces{display:grid;grid-template-columns:1fr 1fr;grid-gap:14px;width:100%}.faces.m{grid-template-columns:repeat(3,1fr);grid-gap:10px}
 .fc{position:relative;height:190px;border-radius:28px;background:#5E1B16;color:#fff;overflow:hidden;text-align:center}.fc .man{position:absolute;left:50%;top:22px;width:128px;margin-left:-64px}.fc span{position:absolute;left:0;right:0;bottom:0;background:rgba(23,20,15,.85);font-size:26px;font-weight:700;line-height:1.35;padding:2px 6px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .faces.m .fc{height:140px;border-radius:20px}.faces.m .fc .man{width:92px;margin-left:-46px;top:16px}.faces.m .fc span{font-size:18px}
-.fc[aria-checked="true"]{background:#F2A93B;box-shadow:0 0 0 5px #fff}.fc[aria-checked="true"] span{background:#FBF8F1;color:#16140F}
+.pk .fc.fc span.wrp,.fc.fc span.wrp{padding-left:16px;padding-right:16px;white-space:normal;word-break:break-word;line-height:1.1;padding-top:2px;padding-bottom:4px}.fc[aria-checked="true"]{background:#F2A93B;box-shadow:0 0 0 5px #fff}.fc[aria-checked="true"] span{background:#FBF8F1;color:#16140F}
 .sm .faces{display:block}.sm .fc,.sm .faces.m .fc{display:block;width:100%;height:78px;margin-bottom:12px;background:rgba(255,255,255,.16)}.sm .fc span{position:static;display:block;background:none!important;font-size:32px!important;line-height:70px;padding:0 10px}.sm .fc[aria-checked="true"]{background:#FBF8F1;color:#16140F}
 .mini{display:flex;align-items:center}.mini .man{width:46px;margin-inline-end:8px}
 .tl.one{width:84px;height:173px}
 @media (max-width:350px){.cast{grid-template-columns:repeat(3,1fr);grid-gap:9px}.pc{height:112px}.pc .man{width:72px;margin-left:-36px}.top .tx{padding:12px 14px}.top .tx b{font-size:27px}.top .man{width:84px;margin-left:4px;margin-right:4px}.nb1{padding:0 16px}}
-@media (max-height:640px) and (max-width:559px){.big1 .man{width:100px!important}.pad{min-height:190px}.ttl{font-size:30px}.go2{min-height:60px;font-size:25px;padding-bottom:8px}.fc{height:150px}.fc .man{width:100px;margin-left:-50px;top:14px}.top{min-height:108px}.top .man{margin-top:10px}.tl.one{width:60px;height:124px}.endb{min-height:150px}.endb svg{width:84px;height:84px}.pad.low{min-height:64px}.nb1>*{margin-top:9px}.push>*+*{margin-top:9px}}
-@media (min-width:560px) and (max-height:520px){.nx .app{max-width:920px}.big1{display:none}.nb1>*{margin-top:9px}.top{min-height:76px}.top .tx{padding:6px 22px}.top .man{width:62px;margin-top:8px}.top .tx b{font-size:26px}.sadu{height:18px}.ends{margin-top:6px}.ends svg{width:40px;height:40px}.pad{min-height:150px}.pad.low{min-height:60px}.faces,.faces.m{grid-template-columns:repeat(5,1fr)}.fc,.faces.m .fc{height:118px;border-radius:20px}.fc .man,.faces.m .fc .man{width:78px;margin-left:-39px;top:12px}.fc span{font-size:18px}.tl.one{width:44px;height:91px}.endb{min-height:104px;padding:10px}.endb svg{width:58px;height:58px;margin-bottom:2px}.ttl{font-size:27px}.go2{min-height:56px;font-size:24px;padding:4px 14px 8px}.inp2{height:58px}
+@media (max-height:640px) and (max-width:559px){.big1 .man{width:100px!important}.pad{min-height:190px}.pad.r{height:200px}.ttl{font-size:30px}.go2{min-height:60px;font-size:25px;padding-bottom:8px}.fc{height:150px}.fc .man{width:100px;margin-left:-50px;top:14px}.top{min-height:108px}.top .man{margin-top:10px}.tl.one{width:60px;height:124px}.endb{min-height:150px}.endb svg{width:84px;height:84px}.pad.low{min-height:64px}.pad.low.r{height:80px}.nb1>*{margin-top:9px}.push>*+*{margin-top:9px}}
+@media (min-width:560px) and (max-height:520px){.nx .app{max-width:920px}.big1{display:none}.nb1>*{margin-top:9px}.top{min-height:76px}.top .tx{padding:6px 22px}.top .man{width:62px;margin-top:8px}.top .tx b{font-size:26px}.sadu{height:18px}.ends{margin-top:6px}.ends svg{width:40px;height:40px}.pad{min-height:150px}.pad.r{height:172px;padding:8px 14px}.pad.low{min-height:60px}.pad.low.r{height:80px}.faces,.faces.m{grid-template-columns:repeat(5,1fr)}.fc,.faces.m .fc{height:118px;border-radius:20px}.fc .man,.faces.m .fc .man{width:78px;margin-left:-39px;top:12px}.fc span{font-size:18px}.tl.one{width:44px;height:91px}.endb{min-height:104px;padding:10px}.endb svg{width:58px;height:58px;margin-bottom:2px}.ttl{font-size:27px}.go2{min-height:56px;font-size:24px;padding:4px 14px 8px}.inp2{height:58px}
 .push{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px;padding-top:6px}.push>*+*{margin-top:0}.push .lnk{margin:0 auto}.push .go2:only-child,.push .lnk:only-child{grid-column:1/3}}
 </style>
 </head>
@@ -373,10 +378,11 @@ function sizeHand() {
 window.addEventListener('resize', sizeHand);
 /* a word that is on the screen, and in the page, only while a finger (or a key) holds the box */
 var hideWord = null;
-function holdBox(word, label, hint, low, seen) {
-  var p = h('div', 'pad' + (low ? ' low' : ''), null, { id: 'pad', role: 'button', tabindex: '0', 'aria-label': hint }), up = true;
-  function shut() { p.className = 'pad' + (low ? ' low' : ''); p.textContent = ''; p.appendChild(h('div', 'q', hint)); up = true; hideWord = null; }
-  function open() { if (!up) return; up = false; p.className = 'pad see' + (low ? ' low' : ''); p.textContent = ''; if (label) p.appendChild(h('div', 'q', label)); p.appendChild(h('div', 'w', word)); hideWord = shut; if (seen) seen(); }
+function holdBox(word, label, hint, low, seen, note) {
+  if (note != null) low = (low ? 'low ' : '') + 'r';   // with a line under the word: each on one line, smaller when long, so the box is the same for every role
+  var kind = low ? ' ' + (low === true ? 'low' : low) : '', p = h('div', 'pad' + kind, null, { id: 'pad', role: 'button', tabindex: '0', 'aria-label': hint }), up = true;
+  function shut() { p.className = 'pad' + kind; p.textContent = ''; p.appendChild(h('div', 'q', hint)); up = true; hideWord = null; }
+  function open() { if (!up) return; up = false; p.className = 'pad see' + kind; p.textContent = ''; if (label) p.appendChild(h('div', 'q', label)); var w = p.appendChild(h('div', 'w', word)); if (note != null) { var n = p.appendChild(h('div', 'n', note)); fitLine(w, 20); fitLine(n, 16); } hideWord = shut; if (seen) seen(); }
   shut();
   p.addEventListener('pointerdown', function (ev) { if (ev.button) return; ev.preventDefault(); open(); try { p.setPointerCapture(ev.pointerId); } catch (e) {} });
   ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach(function (n) { p.addEventListener(n, function () { if (!up) shut(); }); });
@@ -388,7 +394,29 @@ function holdBox(word, label, hint, low, seen) {
 }
 window.addEventListener('blur', function () { if (hideWord) hideWord(); });
 document.addEventListener('visibilitychange', function () { if (document.hidden && hideWord) hideWord(); });
+/** one line, smaller until it fits (never under `min`) */
+function fitLine(el, min) { var s = parseFloat(getComputedStyle(el).fontSize); while (s > min && el.scrollWidth > el.clientWidth) { s -= 1; el.style.setProperty('font-size', s + 'px', 'important'); } }
+/** «الذيب بيننا»: the role, the night's answer and the morning's news. The TV writes every word (x: s label, n line, h closed box, b button, d after it, l under the box, o: the button waits for nothing) */
+function roleCard(c, got) {
+  var x = c.x, me = st.me || {}; look(x.gr);
+  var b = h('button', 'go2 ' + (got == null ? 'g' : ''), got == null ? x.b : x.d, { type: 'button', id: 'seen' }); if (got != null || (!x.o && !saw[c.id])) b.disabled = true;
+  b.addEventListener('click', function () { send(0); });
+  scr('card-role', [sadu(), h('div', 'nb1', [simple ? h('div', 'ttl', c.title) : h('div', 'big1', [man(me.p, 'n', 150)]), holdBox(c.text, x.s, x.h, false, function () { saw[c.id] = 1; if (got == null) b.disabled = false; }, x.n), h('div', 'sml', x.l), h('div', 'push', [b, leaveBtn()])])]);
+}
+/** the night's card: a face for every seat in `acts`, in that order (yourself last), one button, and the role again under a finger. It looks the same for every role */
+function pickCard(c, got) {
+  var x = c.x, n = c.acts.length; look(x.gr);
+  if (!picked || picked.id !== c.id) picked = { id: c.id, v: null };
+  var v0 = got != null ? got : picked.v, go = h('button', 'go2 g', x.b, { type: 'button', id: 'vote' }), list = h('div', 'faces' + (n > 6 ? ' m' : ''), null, { role: 'radiogroup', 'aria-label': c.text });
+  c.acts.forEach(function (i) { var b = h('button', 'fc', [man(x.who[i], i === v0 ? 't' : 'n'), h('span', null, c.opts[i])], { type: 'button', role: 'radio', 'data-v': i, 'aria-checked': String(i === v0) }); if (got != null) b.disabled = true; list.appendChild(b); });
+  radios(list, '.fc', function (v) { picked.v = +v; go.disabled = false; });
+  go.disabled = got != null || picked.v == null; go.addEventListener('click', function () { if (picked.v != null) send(picked.v); });
+  scr('card-pick', [sadu(), h('div', 'nb1' + (n > 4 ? ' pk' : ''), [h('div', 'ttl', c.text), list, h('div', 'push', [go, holdBox(x.my.t, null, x.h, true, null, x.my.n)])])]); whole(list);
+}
+/** every name whole under its face, smaller when it is long */
+function whole(list) { list.querySelectorAll('span').forEach(function (s) { fitLine(s, 16); if (s.scrollWidth > s.clientWidth) s.style.letterSpacing = '-.7px'; if (s.scrollWidth > s.clientWidth) { s.style.letterSpacing = ''; s.classList.add('wrp'); } }); }
 function holdCard(c, got) {
+  if (c.x && c.x.b) return roleCard(c, got);
   var x = c.x || {}, me = st.me || {}; look('brick');
   var b = h('button', 'go2 ' + (got == null ? 'g' : ''), got == null ? S.seen : S.hidden, { type: 'button', id: 'seen' }); if (got != null || !saw[c.id]) b.disabled = true;
   b.addEventListener('click', function () { send(0); });
@@ -401,7 +429,7 @@ function sayCard(c, got) {
   scr('card-say', [sadu(), h('div', 'nb1', [h('div', 'big1', [man(x.w, x.f, many ? 112 : c.opts.length ? 170 : 210)]), simple && x.k != null && c.opts.length < 3 ? dot(x.k) : null, h('div', 'ttl', c.title), c.text ? h('div', many ? 'sml' : 'box', c.text) : null, c.note ? h('div', 'sml', c.note) : null, h('div', 'push', btns.concat([x.my ? holdBox(x.my.t, null, S.again, true) : null, leaveBtn()]))])]);
 }
 function facesCard(c, got) {
-  var x = c.x, n = c.opts.length; look('brick');
+  var x = c.x, n = c.opts.length; look(x.gr || 'brick');
   if (!picked || picked.id !== c.id) picked = { id: c.id, v: null };
   var shownV = got != null ? got : picked.v, go = h('button', 'go2 k', got == null ? S.vote : S.voted, { type: 'button', id: 'vote' }), list = h('div', 'faces' + (n > 5 ? ' m' : ''), null, { role: 'radiogroup', 'aria-label': c.text });
   c.opts.forEach(function (o, i) {
@@ -411,7 +439,7 @@ function facesCard(c, got) {
   radios(list, '.fc', function (v) { picked.v = +v; go.disabled = false; });
   go.disabled = got != null || picked.v == null; go.addEventListener('click', function () { if (picked.v != null) send(picked.v); });
   var no = h('button', 'lnk', S.dunno, { type: 'button', 'data-i': n }); if (got != null) no.disabled = true; no.addEventListener('click', function () { send(n); });
-  scr('card-vote', [sadu(), h('div', 'nb1', [h('div', 'ttl', c.text), list, h('div', 'push', [go, no])])]);
+  scr('card-vote', [sadu(), h('div', 'nb1', [h('div', 'ttl', c.text), list, h('div', 'push', [go, no])])]); whole(list);
 }
 var sentAt = 0;
 function send(a) {
@@ -487,6 +515,7 @@ function cardScreen() {
   if (c.kind === 'tiles') return tilesCard(c, got);
   if (c.kind === 'hold') return holdCard(c, got);
   if (c.kind === 'say') return sayCard(c, got);
+  if (c.kind === 'pick' && c.x && c.x.who) return pickCard(c, got);
   if (c.kind === 'vote' && c.x && c.x.who) return facesCard(c, got);
   look('');
   if (c.kind === 'secret') {
