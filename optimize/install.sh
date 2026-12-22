@@ -923,17 +923,38 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
     already=yes
     echo "Home is already the new launcher: nothing to switch, so no safety switch is started."
   fi
-  # R-560: a TV of optimize/lists/home-keep.txt (the TCL «Percee TV» OTT box on Android 8.0: its remote stops answering while another app is the
+  # R-560: a TV of optimize/lists/home-keep.txt (a remote that stops answering, a black screen or a boot that never ends while another app is the
   # default Home) keeps its own home: the switch is never made, and where ours already holds Home the stock home gets it back (nothing is turned
-  # on or off). The same list and rule as the setup on the TV (SetupEngine.keepsOwnHome, HomeKeep).
+  # on or off). The same list and rule as the setup on the TV (HomeKeep.listed; HomeKeep.PROPS is this command, to the letter).
   home_keep=no
-  keep_props=$("$PY" -I optimize/tv.py "getprop ro.product.device; echo '|'; getprop ro.build.version.sdk; echo '|'; getprop ro.build.id" 2> /dev/null | tr -d '\r\n') || keep_props=""
+  keep_props=$("$PY" -I optimize/tv.py "getprop ro.product.device; echo '|'; getprop ro.build.version.sdk; echo '|'; getprop ro.build.id; echo '|'; getprop ro.product.manufacturer; echo '|'; getprop ro.product.brand; echo '|'; getprop ro.product.model; echo '|'; getprop ro.board.platform; echo '|'; getprop ro.CVT_EN_COMMON_HOME_INTENT" 2> /dev/null | tr -d '\r\n') || keep_props=""
   if [ -n "$keep_props" ] && [ -f optimize/lists/home-keep.txt ]; then
-    IFS='|' read -r kdev ksdk kbuild <<< "$keep_props" || true
-    while read -r kent; do
-      IFS='@' read -r edev esdk ebuild <<< "$kent" || true
-      if [ -n "$edev" ] && [ -n "$ebuild" ] && [ "$edev" = "$kdev" ] && [ "$esdk" = "$ksdk" ] && [[ "$kbuild" == "$ebuild"* ]]; then home_keep=yes; fi
-    done < <(grep -vE '^[[:space:]]*(#|$)' optimize/lists/home-keep.txt | awk '{print $1}')
+    IFS='|' read -r _ ksdk _ <<< "$keep_props" || true
+    keep_pkgs=$("$PY" -I optimize/tv.py "pm list packages" 2> /dev/null | tr -d '\r' | sed -n 's/^package://p') || keep_pkgs=""
+    if KP="$keep_props" awk '
+        BEGIN { n = split(ENVIRON["KP"], v, "|"); for (i = 1; i <= 8; i++) { gsub(/^[ \t]+|[ \t]+$/, "", v[i]); l[i] = tolower(v[i]) } }
+        function sp(s) { gsub(/_/, " ", s); return s }
+        function rule(e,   m, part, i, k, w, eq, ok) {
+          m = split(e, part, "+")
+          for (i = 1; i <= m; i++) {
+            eq = index(part[i], "="); if (eq < 2 || eq == length(part[i])) return 0
+            k = substr(part[i], 1, eq - 1); w = tolower(sp(substr(part[i], eq + 1))); ok = 0
+            if (k == "maker") ok = (w == l[4] || w == l[5])
+            else if (k == "device") ok = (w == sp(l[1]))
+            else if (k == "sdk") ok = (w == l[2] "")
+            else if (k == "model") ok = (index(sp(l[6]), w) == 1)
+            else if (k == "board") ok = (w == sp(l[7]))
+            else if (k == "cvte") ok = (w == l[8] "")
+            else if (k == "app") ok = (substr(part[i], eq + 1) in have)
+            if (!ok) return 0
+          }
+          return 1
+        }
+        FNR == NR { if ($0 != "") have[$0] = 1; next }
+        /^[ \t]*(#|$)/ { next }
+        index($1, "=") > 0 { if (rule($1)) hit = 1; next }
+        { if (split($1, f, "@") == 3 && f[1] != "" && f[3] != "" && f[1] == v[1] && (f[2] "") == (v[2] "") && index(v[3], f[3]) == 1) hit = 1 }
+        END { exit hit ? 0 : 1 }' <(printf '%s\n\n' "$keep_pkgs") optimize/lists/home-keep.txt; then home_keep=yes; fi
   fi
   if [ "$home_keep" = yes ] && [ "$already" = yes ] && [ -n "$STOCK" ]; then
     kcmds=()
@@ -1027,8 +1048,8 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
        mkdir -p "${URTV_RUN_DIR:-optimize/run}"
        echo "Home switch: skipped, this TV refuses to turn its own home screen off" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
     14) home_skipped=1
-        echo "Home switch skipped: this TV keeps its own home screen (optimize/lists/home-keep.txt: a TCL OTT box on Android 8.0 whose remote stops answering while another app is the default Home, R-560). UrTV works as an app from its «تلفزيونك» tile and as the screensaver. This is not an error, and trying again will not change it."
-        echo "للشخص: هذا الجهاز يفقد الريموت إذا صارت شاشة غير شاشة TCL هي الرئيسية، فتركنا شاشته الرئيسية كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات، وزر الرجوع يرجّعك لشاشة TCL."
+        echo "Home switch skipped: this TV keeps its own home screen (optimize/lists/home-keep.txt: on such TVs the remote stops answering, or the TV does not start well, while another app is the default Home, R-560). UrTV works as an app from its «تلفزيونك» tile and as the screensaver. This is not an error, and trying again will not change it."
+        echo "للشخص: هذا التلفزيون يخرب فيه شيء مهم (الريموت أو التشغيل) إذا صارت شاشة غير شاشته هي الرئيسية، فتركنا شاشته الرئيسية كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات."
         mkdir -p "${URTV_RUN_DIR:-optimize/run}"
         echo "Home switch: skipped, this TV keeps its own home screen (its remote needs it, R-560; open UrTV from its «تلفزيونك» tile in the apps row)" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
     10) exit 1 ;;   # the line was printed where it happened

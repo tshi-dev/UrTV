@@ -229,6 +229,7 @@ final class SetupEngine {
             return failed("لم يقل التلفزيون أي التطبيقات عنده وأيها موقوف أصلاً، فما أوقفنا شيئاً (ما نقدر نرجعها بدقة). جرّب مرة ثانية.");
         }
         healKept(wasOff);
+        if (!testedFirmware()) return done(HomeKeep.NOT_TESTED);   // done, not «left»: there is nothing for the person to go back to
         List<String> intended = new ArrayList<>();
         for (String p : pkgs) if (installed.contains(p) && !wasOff.contains(p)) intended.add(p);
         if (!intended.isEmpty()) {   // disable.sh's handler guard (4.4): what opens the TV's Settings, channels or inputs stays on
@@ -276,14 +277,16 @@ final class SetupEngine {
         List<String> rest = new ArrayList<>(prev);
         rest.removeAll(back);
         store.put("disabled-by-us.txt", ledgerText(rest, new ArrayList<String>(), store.get(SetupPrep.BACKUP)));
-        out.line("رجّعنا شغّالاً ما كنا أوقفناه قبل من تطبيقات الريموت أو الحسابات: " + String.join(" ", back));
+        out.line("رجّعنا شغّالاً ما كنا أوقفناه قبل من تطبيقات يحتاجها التلفزيون: " + String.join(" ", back));
     }
 
     /** Named, not «everything protected»: the factory step turns the stock home off on purpose and writes it in the ledger (it is protected too). */
     static final String[] HEAL = {"com.tcl.partnercustomizer",
         // 4.4 (a TCL on Android 12: the Assistant and the accounts page showed errors after the setup): accounts, sign-in, sync and the Assistant
         "com.google.android.partnersetup", "com.google.android.syncadapters.calendar", "com.google.android.syncadapters.contacts",
-        "com.google.android.sss.authbridge", "com.google.android.backuptransport", "com.tcl.usercenter", "com.tcl.assistant"};
+        "com.google.android.sss.authbridge", "com.google.android.backuptransport", "com.tcl.usercenter", "com.tcl.assistant",
+        // 4.4 (T3): the remote or a key of it, standby, the Wi-Fi and picture pages broke without these on some TVs
+        "com.google.android.tvrecommendations", "com.google.android.apps.tv.dreamx", "com.mitv.overseaservice", "com.xiaomi.tvqs.overseas.y24", "com.xiaomi.mitv.smartpanel", "com.tianci.user", "com.tianci.ipc", "com.sony.dtv.sensingfusionservice", "com.sony.dtv.customersupport", "com.mediatek.backgrounddetection"};
 
     /** The ledger's names that were turned off by mistake (HEAL) and are off now. */
     static List<String> healed(List<String> ledger, Set<String> off) {
@@ -299,6 +302,7 @@ final class SetupEngine {
         Set<String> installed = packages("pm list packages"), wasOff = packages("pm list packages -d");
         if (installed == null || wasOff == null) return null;
         List<String> out = new ArrayList<>();
+        if (!testedFirmware()) return out;
         for (String p : filterSafe(SetupLists.SAFE)) if (installed.contains(p) && !wasOff.contains(p)) out.add(p);
         return out;
     }
@@ -371,14 +375,11 @@ final class SetupEngine {
         if (j != null && j.contains("  \"step\": \"")) store.put("home-switch.json", j.replaceAll("(?m)^  \"step\": \"[^\"]*\"", "  \"step\": \"" + step + "\""));
     }
 
-    /** R-560: this TV is in optimize/lists/home-keep.txt (device, SDK and the start of the build id, as the TV says them) */
-    boolean keepsOwnHome() throws IOException {
-        String[] p = (text("getprop ro.product.device; echo '|'; getprop ro.build.version.sdk; echo '|'; getprop ro.build.id") + "\n").split("\\|", -1);
-        if (p.length < 3) return false;
-        String n = p[1].replaceAll("[^0-9]", "");
-        if (n.isEmpty() || n.length() > 4) return false;
-        return HomeKeep.listed(SetupLists.HOME_KEEP, p[0].trim(), Integer.parseInt(n), p[2].trim());
-    }
+    /** R-560: this TV is in optimize/lists/home-keep.txt (HomeKeep): the home switch and the factory step both ask */
+    boolean keepsOwnHome() throws IOException { return HomeKeep.listed(SetupLists.HOME_KEEP, HomeKeep.props(text(HomeKeep.PROPS)), packages("pm list packages")); }
+
+    /** 4.4: this firmware was tested with TV apps turned off (optimize/lists/tested-tvs.txt); on any other TV nothing is turned off: without adb nobody could turn it on again */
+    boolean testedFirmware() throws IOException { return HomeKeep.listed(HomeKeep.tested, HomeKeep.props(text(HomeKeep.PROPS)), null); }
 
     private void journalState(String state) throws IOException {
         String j = store.get("home-switch.json");
@@ -1214,6 +1215,7 @@ final class SetupEngine {
         if (HomeFails.count(store.get(HomeFails.FILE)) < 1) return new FactoryOffer(RescueHome.NOT_NEEDED, "", new ArrayList<String>());
         if (!pk.contains(RescueHome.PKG)) return new FactoryOffer(RescueHome.NEED, "", new ArrayList<String>());
         String stock = pk.contains(LAUNCHERX) ? LAUNCHERX_HOME : pk.contains(TVLAUNCHER) ? TVLAUNCHER_HOME : otherHome(pk);
+        if (keepsOwnHome() || !testedFirmware()) return new FactoryOffer(HomeKeep.NO_FACTORY, "", new ArrayList<String>());
         if (stock == null || stock.isEmpty()) return new FactoryOffer("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فما نعطّل شيئاً.", "", new ArrayList<String>());
         if (wizardOwnsWifi())
             return new FactoryOffer("وسيط الإعداد في هذا التلفزيون يملك شبكة الواي فاي المحفوظة، وتعطيله يضيّع الشبكة. انسَ الشبكة وأعد الاتصال بها من إعدادات التلفزيون، ثم جرّب.", stock, new ArrayList<String>());

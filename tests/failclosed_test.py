@@ -8,6 +8,7 @@ TV Bro / SmartTube uninstall needs a real saved package list; a failed "is the h
 """
 import os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
+import os; os.environ['URTV_TV_TESTED'] = '1'   # T3: the fake TV counts as a tested firmware (optimize/lists/tested-tvs.txt); elsewhere disable.sh turns nothing off
 
 ROOT = Path(__file__).resolve().parent.parent
 failed = 0

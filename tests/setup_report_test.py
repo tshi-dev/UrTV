@@ -7,6 +7,7 @@ fake TV into the same ram file and summary row. No TV needed.
 """
 import importlib.util, os, re, shutil, subprocess, sys, tempfile, urllib.parse
 from pathlib import Path
+import os; os.environ['URTV_TV_TESTED'] = '1'   # T3: the fake TV counts as a tested firmware (optimize/lists/tested-tvs.txt); elsewhere disable.sh turns nothing off
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))

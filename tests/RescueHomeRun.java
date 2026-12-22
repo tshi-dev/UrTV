@@ -10,6 +10,7 @@ public final class RescueHomeRun {
     static final String STOCK = "com.google.android.apps.tv.launcherx", TVL = "com.google.android.tvlauncher";
 
     public static void main(String[] a) throws Exception {
+        SetupEngineRun.testedTvs();   // T3: these TVs count as tested firmwares
         // the pure rules
         System.out.println("ARMED " + RescueHome.armed("  sa.urtv.home/.MainActivity\n    " + RescueHome.ALIAS + "\r\n") + " " + RescueHome.armed("  sa.urtv.home/.MainActivity\n") + " " + RescueHome.armed(null));
         System.out.println("STOCKON " + RescueHome.stockHomeOn(Arrays.asList("sa.urtv.home", "sa.urtv.rescue", "com.android.tv.settings", "com.google.android.tungsten.setupwraith"))

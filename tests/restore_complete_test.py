@@ -5,6 +5,7 @@ only the lists it is given; a package that was never installed is not in it. Fak
 """
 import os, shutil, subprocess, sys, tempfile
 from pathlib import Path
+import os; os.environ['URTV_TV_TESTED'] = '1'   # T3: the fake TV counts as a tested firmware (optimize/lists/tested-tvs.txt); elsewhere disable.sh turns nothing off
 
 ROOT = Path(__file__).resolve().parent.parent
 STUB = r'''#!/usr/bin/env bash

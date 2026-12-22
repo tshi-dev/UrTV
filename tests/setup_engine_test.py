@@ -5,6 +5,7 @@ fake TV, and its choices are compared with the shell scripts' own (the same list
 """
 import re, shutil, subprocess, sys, tempfile
 from pathlib import Path
+import os; os.environ['URTV_TV_TESTED'] = '1'   # T3: the fake TV counts as a tested firmware (optimize/lists/tested-tvs.txt); elsewhere disable.sh turns nothing off
 
 ROOT = Path(__file__).resolve().parent.parent
 SETUP = ROOT / "android/launcher/src/main/java/sa/urtv/home/setup"
@@ -229,5 +230,11 @@ check("PO (R-560): another device on the same Android 8.0 and firmware prefix is
       (got.get("PO") or "").startswith("PO DONE home=sa.urtv.home/"), got.get("PO"))
 check("PR (R-560): the rule matches the device, the SDK and the build id's start, all three; malformed entries and blanks never match; the shipped list has the Percee",
       got.get("PR") == "PR true false false false false false false true", got.get("PR"))
+check("PC (T3): a CVTE board with ro.CVT_EN_COMMON_HOME_INTENT=1 and a set whose own home is on the list are never switched, not one change sent; the factory step refuses there too and its home stays on",
+      got.get("PC") == "PC SKIPPED armed=0 SKIPPED factory=FAILED true off=false changes=0", got.get("PC"))
+check("PV (T3): the key=value entries: maker, model start, two keys joined, a package on the TV, the board; an unknown key, an empty value and a silent TV never match",
+      got.get("PV") == "PV false true true false true true true false", got.get("PV"))
+check("NT (T3): on a firmware that is not on tested-tvs.txt the safe list and the factory step turn nothing off, what an older setup turned off by mistake still comes back, and the plan counts none",
+      got.get("NT") == "NT DONE true disables=0 healed=true count=0 factory=FAILED false", got.get("NT"))
 
 sys.exit(1 if failed else 0)

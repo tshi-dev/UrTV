@@ -175,3 +175,6 @@ TCL: الإعدادات ← النظام ← حول ← «إصدار نظام An
 انقطعت هذه الخطوة (أُعيد تشغيل التلفزيون أو أُغلق التطبيق) فما أعدناها وحدها.	This step was interrupted (the TV restarted or the app closed), so we did not repeat it automatically.
 اضغط «جهّز كل شي» لإكمالها.	Press “Set everything up” to finish it.
 تلفزيونك صار الشاشة الرئيسية.	Your TV is now the Home screen.
+هذا التلفزيون يخرب فيه شيء مهم (الريموت أو التشغيل) إذا صارت شاشة غير شاشته هي الرئيسية، فتركنا شاشته الرئيسية كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات.	On this TV something important breaks (the remote or the start) when another home screen is the main one, so we left its own home screen as it is. UrTV opens from its tile in the apps row.
+ما أوقفنا أي تطبيق في هذا التلفزيون: ما جرّبنا نظامه بعد، وبعض التطبيقات يحتاجها الريموت أو المداخل.	We turned no app off on this TV: we have not tested its system yet, and the remote or the inputs may need some of the apps.
+ما نعطّل واجهة المصنع في هذا التلفزيون: ما جرّبنا نظامه بعد، وتعطيلها في بعض التلفزيونات يوقف الريموت أو التشغيل. ما تغيّر شيء.	We do not turn the maker's home off on this TV: we have not tested its system yet, and on some TVs that stops the remote or the start. Nothing changed.

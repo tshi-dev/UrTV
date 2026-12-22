@@ -59,6 +59,7 @@ final class SetupRunner {
     /** What the full run would do on this TV, read (nothing changed) after the precheck: the start screen's plan and its real counts. */
     static final class Preview {
         int safe = -1;                // apps of the safe list installed and on now (-1: the TV did not say)
+        boolean tested;               // 4.4: this firmware was tested with TV apps turned off (HomeKeep.tested); else nothing is turned off
         boolean saverInstalled, tvbro, smarttube, tcl, restarts, homeOurs, wifiAsk;
         java.util.List<String> have = new java.util.ArrayList<>();   // 4.3: the suggested apps already on the TV (their boxes say so)
     }
@@ -212,7 +213,7 @@ final class SetupRunner {
             return p;
         }
         if (k == Kind.ANSWERS) {
-            p.add(new Def("answers", true, c -> community(c).answer(c.options.answers)));
+            p.add(new Def("answers", true, c -> c.engine.testedFirmware() ? community(c).answer(c.options.answers) : new SetupEngine.Result(SetupEngine.Status.DONE, HomeKeep.NOT_TESTED)));
             return p;
         }
         return fullPlan();
@@ -231,7 +232,7 @@ final class SetupRunner {
         p.add(new Def("before", true, c -> measureOrGoOn(c, "before")));
         p.add(new Def("grants", true, c -> c.engine.grants()));
         p.add(new Def("safe", true, c -> c.engine.debloat()));
-        p.add(new Def("community", true, c -> community(c).apply()));
+        p.add(new Def("community", true, c -> c.engine.testedFirmware() ? community(c).apply() : new SetupEngine.Result(SetupEngine.Status.DONE, HomeKeep.NOT_TESTED)));
         p.add(new Def("tweaks", true, c -> new SetupTweaks(c.shell, c.store, c.out).apply()));
         p.add(new Def("install-saver", true, c -> install(c).screensaver()));
         p.add(new Def("screensaver", true, c -> c.engine.screensaver()));
@@ -293,10 +294,11 @@ final class SetupRunner {
         l.add(tr.apply(p.restarts ? "نقيس الذاكرة قبل الإعداد وبعده: يُعاد تشغيل التلفزيون مرتين، ويكمل الإعداد وحده بعد كل مرة."
             : "نقيس الذاكرة قبل الإعداد وبعده قراءةً سريعة، بدون إعادة تشغيل التلفزيون."));
         l.add(tr.apply("نعطي تلفزيونك أذوناته (الموقع، منبّهات الأذان، التحديثات)."));
-        if (p.safe < 0) l.add(tr.apply("نوقف تطبيقات القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."));
+        if (!p.tested) l.add(tr.apply(HomeKeep.NOT_TESTED));
+        else if (p.safe < 0) l.add(tr.apply("نوقف تطبيقات القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."));
         else if (p.safe == 0) l.add(tr.apply("القائمة الآمنة: لا شيء منها شغّال في هذا التلفزيون."));
         else l.add(String.format(java.util.Locale.ROOT, tr.apply("نوقف %s تطبيقاً من القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."), p.safe));
-        l.add(tr.apply("نطابق قائمة المجتمع لطراز تلفزيونك إن وُجدت، ونسألك عن المشكوك فيه. بدون إنترنت نتركها."));
+        if (p.tested) l.add(tr.apply("نطابق قائمة المجتمع لطراز تلفزيونك إن وُجدت، ونسألك عن المشكوك فيه. بدون إنترنت نتركها."));
         l.add(tr.apply("نسرّع التلفزيون: حركات أقصر، ومتجر Play لا يعمل في الخلفية."));
         l.add(tr.apply(p.saverInstalled ? "نحدّث شاشة التوقف إن وُجدت نسخة أحدث، ونفعّلها."
             : "نثبّت شاشة التوقف من إصداراتنا (بعد التأكد أنها موقّعة بمفتاحنا)، ونفعّلها."));
@@ -343,6 +345,7 @@ final class SetupRunner {
         Preview p = new Preview();
         List<String> safe = c.engine.safeToTurnOff();
         p.safe = safe == null ? -1 : safe.size();
+        p.tested = c.engine.testedFirmware();
         SetupTv tv = new SetupTv(c.shell);
         p.saverInstalled = tv.installed(SetupEngine.SAVER);
         p.tvbro = tv.installed(SetupInstall.TVBRO);

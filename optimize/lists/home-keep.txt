@@ -1,4 +1,46 @@
-# TVs that keep their own home: the home switch is never made on them, and a TV of this list where ours already holds Home gets its
-# stock home back as the Home (nothing is turned on or off). One entry per line: <ro.product.device>@<ro.build.version.sdk>@<start of ro.build.id>,
-# all three must match. Read by optimize/install.sh launcher and, generated into SetupLists.HOME_KEEP, by the setup on the TV (SetupEngine).
+# TVs that keep their own home: the home switch is never made on them, their stock home is never turned off (the factory step too), and a TV of this
+# list where ours already holds Home gets its stock home back as the Home. Read by optimize/install.sh launcher and, generated into
+# SetupLists.HOME_KEEP, by the setup on the TV (HomeKeep: the rule is written there). One entry a line, of two kinds:
+#   <ro.product.device>@<ro.build.version.sdk>@<start of ro.build.id>      all three must match
+#   key=value, joined with + when several must match, any case, _ for a space: maker (manufacturer or brand), device, sdk, board (ro.board.platform)
+#   equal; model its start; app a package on the TV; cvte the value of ro.CVT_EN_COMMON_HOME_INTENT
 tcl_eu@26@OTT1                         # TCL «Percee TV» OTT box, Android 8.0: the remote stops answering while another app is the default Home, and comes back with TCL's home (report rows 765, 846; R-560)
+
+# CVTE boards (many cheap brands) that start their home as MAIN + HOME + COMMON_HOME before the first unlock: our home does not answer that, so with the
+# stock home off such a TV stops at its logo with adb closed (the check is Free My TV's, BootHome.java and HomeMode.java, github.com/simbasjungles/free-my-tv, MIT)
+cvte=1
+
+# From other projects' device notes, not tested by us: a black screen, a boot that never ends, a restart loop or a lost remote with another home.
+# Free My TV (HomeMode.java, MIT)
+maker=huawei
+maker=honor
+device=R3_GTV                          # Kalley 43G200; acer sets of the same board restart in a loop
+# Clean Your TV (docs/devices, github.com/Gathin23/cleanyourtv, MIT) and Aerial TV (docs/devices, github.com/pengchujin/aerial-tv, MIT)
+device=R4_GTV                          # acer and Acerpure
+maker=amazon                           # Fire OS does not give up Home
+model=MiTV-MOSR4                       # recovery screen, factory reset
+model=MiTV-MOEU0
+model=MiTV-AXFU0                       # the system restarts in a loop with the setup wizard on
+model=MiTV-AETP0                       # China: only an allowed app may be Home
+model=MiTV-MTEQ0
+model=MiTV-MFTR0                       # Android 14: a black «no home» loop
+model=MiTV-MFFU0
+model=MiTV-MTSU0
+model=LEAP-S3                          # Strong
+model=NEK7                             # Next
+model=B866F                            # ZTE
+model=Redmi_Projector                  # stuck at the logo, factory reset
+maker=vision+sdk=33                    # black screen: no fallback home, the home cannot start before the unlock
+maker=coocaa
+board=titanite                         # Skyworth 8R710, 8R721, 8R734: frozen screen
+device=titanite
+device=ay30a2                          # TCL TC8000
+board=tc8000
+app=com.tianci.movieplatform           # Skyworth and Coocaa sets for China
+app=com.xgimi.home                     # XGIMI: set-home-activity itself can end in a black boot
+app=com.heytap.tv.launcher             # OPPO, OnePlus (ColorOS): only a few package names may be Home
+app=com.jmgo.launcher
+app=com.tvfengmi.launcher              # Formovie, Fengmi
+app=com.stv.launcher                   # Letv
+app=com.ktcp.launcher                  # Tencent boxes
+app=com.jamdeo.tv.vod                  # Hisense VIDAA for China

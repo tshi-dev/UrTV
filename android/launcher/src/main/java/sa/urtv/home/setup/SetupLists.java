@@ -20,11 +20,9 @@ final class SetupLists {
         "com.tcl.ocean.instructions",
         "com.tcl.initsetup",
         "com.tcl.copydatatotv",
-        "com.google.android.tvrecommendations",
         "com.google.android.feedback",
         "com.google.android.onetimeinitializer",
         "android.autoinstalls.config.google.gtvpai",
-        "com.google.android.apps.tv.dreamx",
         "com.google.android.backdrop",
     };
 
@@ -143,6 +141,40 @@ final class SetupLists {
         "com.softwinner.settingssetup",
         "com.softwinner.settingsassist",
         "com.amazon.whasettings",
+        "com.google.android.tvrecommendations",
+        "com.google.android.apps.tv.dreamx",
+        "com.mitv.overseaservice",
+        "com.xiaomi.tvqs.overseas.y24",
+        "com.xiaomi.mitv.smartpanel",
+        "com.xiaomi.mitv.tvpush.tvpushservice",
+        "com.xiaomi.mitv.service",
+        "com.mitv.tvhome",
+        "com.coocaa.sky.ccapi",
+        "com.tianci.movieplatform",
+        "com.tianci.user",
+        "com.tianci.ipc",
+        "com.tianci.de",
+        "com.tianci.dataprovider",
+        "com.tianci.appstore",
+        "com.loostone.tuning",
+        "com.skyworth.tv",
+        "com.sony.dtv.sensingfusionservice",
+        "com.sony.dtv.customersupport",
+        "com.tcl.cyberui",
+        "com.tcl.ttvs",
+        "com.mediatek.backgrounddetection",
+        "com.mediatek.autopair",
+        "com.android.printspooler",
+        "com.heytap.tv.support",
+        "com.jamdeo.tv.vod",
+        "com.hisense.tv.tiletransition",
+        "com.hisense.screen",
+        "com.dangbei.dbdownloadrefs",
+        "com.chijimlee.tyylauncher",
+        "com.yandex.io.sdk",
+        "com.yandex.tv.services",
+        "com.yandex.tv.services.platform",
+        "com.youview.poa",
     };
 
     /** never turned off: Android's own core, regular expressions matched against the whole name (optimize/lists/core.txt) */
@@ -182,9 +214,45 @@ final class SetupLists {
         "com.google.android.leanbacklauncher.recommendations",
     };
 
-    /** TVs that keep their own home, device@sdk@start of the build id (optimize/lists/home-keep.txt, HomeKeep) */
+    /** TVs that keep their own home, device@sdk@start of the build id, or key=value rules (optimize/lists/home-keep.txt, HomeKeep) */
     static final String[] HOME_KEEP = {
         "tcl_eu@26@OTT1",
+        "cvte=1",
+        "maker=huawei",
+        "maker=honor",
+        "device=R3_GTV",
+        "device=R4_GTV",
+        "maker=amazon",
+        "model=MiTV-MOSR4",
+        "model=MiTV-MOEU0",
+        "model=MiTV-AXFU0",
+        "model=MiTV-AETP0",
+        "model=MiTV-MTEQ0",
+        "model=MiTV-MFTR0",
+        "model=MiTV-MFFU0",
+        "model=MiTV-MTSU0",
+        "model=LEAP-S3",
+        "model=NEK7",
+        "model=B866F",
+        "model=Redmi_Projector",
+        "maker=vision+sdk=33",
+        "maker=coocaa",
+        "board=titanite",
+        "device=titanite",
+        "device=ay30a2",
+        "board=tc8000",
+        "app=com.tianci.movieplatform",
+        "app=com.xgimi.home",
+        "app=com.heytap.tv.launcher",
+        "app=com.jmgo.launcher",
+        "app=com.tvfengmi.launcher",
+        "app=com.stv.launcher",
+        "app=com.ktcp.launcher",
+        "app=com.jamdeo.tv.vod",
+    };
+
+    /** the firmwares tested with TV apps turned off, device@sdk@start of the build id (optimize/lists/tested-tvs.txt, HomeKeep) */
+    static final String[] TESTED_TVS = {
     };
 
 }
