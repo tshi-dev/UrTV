@@ -1,0 +1,132 @@
+name: Fake TVs
+
+# UrTV 4.4 on a matrix of cheap TVs: Android 8 to 14, 1 and 2 GB, 720p and 1080p, Arabic and English, the usual and the large font, on GitHub's free emulators
+# (tester/auto/ci/matrix/run.py: a fresh install and 40 D-pad keys, the cards, an update from 4.3.8, restarts, no internet and a wrong clock, a mouse only, kills,
+# little memory, and the log of all of it). It only reads the repository and uploads its reports: it pushes nothing, publishes nothing, and no APK leaves it (they
+# hold private fonts: they go from the build to the emulators in this branch's own cache, never in an artifact).
+# To run a commit: push it as a NEW branch test/44-matrix-<shortsha>; we never force-push.
+on:
+  push:
+    branches: ['test/44-matrix-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fake-tvs
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Thmanyah comes from the private fonts repository, as in auto-round.yml: built in, never committed
+      - uses: actions/checkout@v4
+        with:
+          repository: tshi-dev/urtv-fonts
+          token: ${{ secrets.FONTS_TOKEN }}
+          path: .fonts-private
+          persist-credentials: false
+      # the released 4.3.8, for the update scenario
+      - uses: actions/checkout@v4
+        with:
+          ref: v4.3.737
+          path: old-src
+          persist-credentials: false
+      - name: Private fonts
+        run: |
+          for d in . old-src; do
+            cp .fonts-private/web/*.woff2 "$d/assets/fonts/"
+            mkdir -p "$d/android/launcher/src/main/assets/fonts"
+            cp .fonts-private/android/*.otf "$d/android/launcher/src/main/assets/fonts/"
+          done
+          rm -rf .fonts-private
+      - name: Build the pages
+        run: |
+          python3 src/build.py
+          (cd old-src && python3 src/build.py) || echo "the 4.3.8 page was not built"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      # one machine, so one debug key signs both; the older number first, as on a real TV. Maven Central answers 429 now and then: asked again
+      - name: Build the debug APKs
+        env:
+          URTV_BRANCH: ${{ github.ref_name }}
+        run: |
+          mkdir -p apks
+          again() { for t in 1 2 3 4 5; do "$@" && return 0; echo "try $t failed"; sleep $((t * 45)); done; return 1; }
+          GITHUB_RUN_NUMBER=900 again gradle -p android :app:assembleDebug :launcher:assembleDebug --no-daemon
+          cp android/app/build/outputs/apk/debug/app-debug.apk android/launcher/build/outputs/apk/debug/launcher-debug.apk apks/
+          if GITHUB_RUN_NUMBER=737 again gradle -p old-src/android :app:assembleDebug :launcher:assembleDebug --no-daemon; then
+            cp old-src/android/app/build/outputs/apk/debug/app-debug.apk apks/old-app-debug.apk
+            cp old-src/android/launcher/build/outputs/apk/debug/launcher-debug.apk apks/old-launcher-debug.apk
+          else echo "::warning::4.3.8 could not be built: the update scenario is left out"; fi
+          ls -l apks
+      - uses: actions/cache/save@v4
+        with:
+          path: apks
+          key: fake-tvs-apks-${{ github.run_id }}
+
+  tv:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4   # the live feeds use the same runners
+      matrix:
+        include:
+          - {api: 26, target: android-tv, ram: 1024, screen: tv_720p, lang: ar, font: '1.0', cores: 2}
+          - {api: 30, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 4}
+          - {api: 34, target: google-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.3', cores: 4}
+    env:
+      CELL: api${{ matrix.api }}-${{ matrix.target }}-${{ matrix.ram }}-${{ matrix.screen }}-${{ matrix.lang }}-font${{ matrix.font }}
+      CELL_LANG: ${{ matrix.lang }}
+      CELL_FONT: ${{ matrix.font }}
+      OUT: matrix-out
+      APKS: apks
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: apks
+          key: fake-tvs-apks-${{ github.run_id }}
+          fail-on-cache-miss: true
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: The scenarios
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86
+          profile: ${{ matrix.screen }}
+          ram-size: ${{ matrix.ram }}M
+          cores: ${{ matrix.cores }}
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: python3 tester/auto/ci/matrix/run.py
+      - name: The table
+        if: always()
+        run: cat matrix-out/summary.md >> "$GITHUB_STEP_SUMMARY" || echo "no report"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.CELL }}
+          path: matrix-out
+          retention-days: 7
