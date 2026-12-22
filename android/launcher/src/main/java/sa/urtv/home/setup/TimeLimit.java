@@ -21,8 +21,8 @@ final class TimeLimit {
         FutureTask<T> t = new FutureTask<>(work);
         Thread th = new Thread(() -> { try { t.run(); } finally { RUNNING.decrementAndGet(); } }, "urtv-time-limit");
         th.setDaemon(true);
-        th.start();
         RUNNING.incrementAndGet();
+        try { th.start(); } catch (Throwable e) { RUNNING.decrementAndGet(); throw new IOException("no thread", e); }
         try { return t.get(ms, TimeUnit.MILLISECONDS); }
         catch (TimeoutException e) { t.cancel(true); throw new IOException("no answer in time"); }
         catch (InterruptedException e) { t.cancel(true); Thread.currentThread().interrupt(); throw new IOException("interrupted"); }

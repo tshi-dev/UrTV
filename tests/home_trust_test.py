@@ -106,7 +106,7 @@ check("rule F: a press it took is its own until the UP: asked before every other
       and "Math.min(again, TRUST_AGAIN_MS.length - 1)" in svc and "if (!said || left > 0)" in svc)
 back = body(sw, "boolean back(")
 check("rule B: a give-back is over only with the lock of Home, and read back once more when a command that gives Home was cut", back.index("if (l == null || !move(") < back.index("e.sleep(LANDS_MS)") < back.index('store.put(GIVING, "")') < back.index("e.restored()") and "if (!trust().owed()) deadman.disarm();" in body(eng, "void restored()"))
-check("a command over the add-on that ran out of time and has not ended: the stock home is back, but the mark, the debt and the alarm stay", back.index("e.sleep(LANDS_MS)") < back.index("if (TimeLimit.pending()) return false;") < back.index('store.put(GIVING, "")'))
+check("a command over the add-on that ran out of time and has not ended: the stock home is back, but the mark, the debt and the alarm stay", back.index("e.sleep(LANDS_MS)") < back.index("late = TimeLimit.pending();") < back.index("move(", back.index("late =")) < back.index("if (late) return false;") < back.index('store.put(GIVING, "")'))
 check("three short starts hold the add-on back in the same answer", prov.count("&& !held") == 2)
 
 check("one command over the add-on's connection has a limit: HomeSwitch holds the lock of Home meanwhile", "TimeLimit.call(() -> call(c, ExtrasWords.PAIR_RUN, null, in), RUN_MS)" in (SETUP / "PairRoute.java").read_text(encoding="utf-8"))

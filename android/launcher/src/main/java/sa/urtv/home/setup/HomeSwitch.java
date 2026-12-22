@@ -82,8 +82,9 @@ final class HomeSwitch {
             if (l == null || !move(s, stock, holder, helpers)) return false;
             if (String.valueOf(store.get(GIVING)).startsWith("1")) {
                 e.sleep(LANDS_MS);
+                boolean late = TimeLimit.pending();   // asked BEFORE Home is read back: one that ends after this is not covered by that look
                 if (!move(s, stock, holder, helpers)) return false;
-                if (TimeLimit.pending()) return false;   // a command over the add-on ran out of time and has not ended: it may still give ours Home. The stock home is back, the debt and its alarm stay until it is over
+                if (late) return false;   // a command over the add-on ran out of time and has not ended: it may still give ours Home. The stock home is back, the debt and its alarm stay until it is over
                 store.put(GIVING, "");
             }
             e.restored();
