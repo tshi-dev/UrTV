@@ -355,6 +355,7 @@ final class HomeCard {
         if (frost != null) { parent.removeView(frost); frost = null; }
         web.destroy();
         web = null;
+        loading = false;   // let go while it loaded: nothing is on its way (settled: the clean home has no page)
         url = null;
     }
 

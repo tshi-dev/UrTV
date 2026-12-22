@@ -49,6 +49,17 @@ final class HomeSnapshot {
     /** a picture of this very home ({@code state}: MainActivity.snapState) was kept less than IDLE_MS ago: leaving need not make another */
     static boolean fresh(String state) { return FRESH.has(state, android.os.SystemClock.elapsedRealtime(), IDLE_MS); }
 
+    /** which views show, in their order: a pill, a card or a line that came or went is another home, whatever setting or answer moved it (never their words: the clock's change every minute) */
+    static int shape(View v, int h) {
+        h = 31 * h + v.getVisibility();
+        if (v.getVisibility() == View.VISIBLE && v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) h = shape(g.getChildAt(i), h);
+            h = 31 * h + 7;
+        }
+        return h;
+    }
+
     static void clear(Context c) {
         FRESH.forget();
         File[] f = dir(c).listFiles();

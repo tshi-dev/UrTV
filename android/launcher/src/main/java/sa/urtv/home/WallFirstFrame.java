@@ -40,4 +40,9 @@ final class WallFirstFrame {
      * without them would paint a black, bar-less home over the next return.
      */
     static boolean snapshotWorthKeeping(boolean fullPhotoShown, boolean appsBarBuilt, boolean trimmed) { return fullPhotoShown && appsBarBuilt && !trimmed; }
+
+    /** …and nothing of it is half-way: no cover over a change of look, the photo's or the scene's fade over, the cards' pages painted, the last asked apps and prayer line drawn, our settings as they are now */
+    static boolean snapshotSettled(boolean cover, boolean backdropDone, boolean cardsDone, boolean sideDone, boolean askedDone, boolean settingsDrawn) {
+        return !cover && backdropDone && cardsDone && sideDone && askedDone && settingsDrawn;
+    }
 }

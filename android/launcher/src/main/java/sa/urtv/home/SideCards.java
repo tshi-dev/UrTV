@@ -49,6 +49,14 @@ final class SideCards {
     private WebView web;
     private CardFrost frost;
     private final RenderGuard guard = new RenderGuard();   // a renderer that keeps dying: the column stays away for a while (as HomeCard's card)
+    private boolean loading;   // its page has not painted yet
+    private int asked, answered;
+    int ask() { return ++asked; }
+    void answered(int n) { answered = n; }
+    /** the address asked last is in place and its page has painted (or there is no column) */
+    boolean settled() { return asked == answered && !(web != null && loading); }
+    /** what the column shows, for HomeSnapshot */
+    String word() { return web == null || shown == null ? "" : shown; }
     private String shown;   // the page's address now on the screen, null for none
 
     /** the dock's top (window px, 0 while it is not laid out): the column ends HomeGrid.ROW_GAP above it */
@@ -143,6 +151,7 @@ final class SideCards {
         shown = url;
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("[#&]home_panel=([a-z,]*)").matcher(url);
         android.util.Log.i("UrTVSide", "cards=" + (m.find() ? m.group(1) : "?"));   // the cards only (never the address: it holds the city)
+        loading = true;
         web.loadUrl(url);
         if (frost != null) frost.watch(web);
         run();
@@ -176,6 +185,8 @@ final class SideCards {
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setTextZoom(100);
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView v, String u) { if (v == web) loading = false; }
+
             @TargetApi(26)
             @Override
             public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
