@@ -36,7 +36,9 @@ final class SetupSession implements Closeable {
 
     /** an engine over the paired route (PairRoute: the add-on's TLS connection); {@code closer} ends it */
     static SetupSession wrap(Context c, SetupEngine.Shell shell, Exec exec, Closeable closer, SetupEngine.Out out) {
-        return new SetupSession(null, shell, exec, closer, engineOn(c, shell, out));
+        SetupEngine e = engineOn(c, shell, out);
+        e.landsMs = HomeSwitch.LANDS_LATE_MS;
+        return new SetupSession(null, shell, exec, closer, e);
     }
 
     /**

@@ -70,6 +70,10 @@ public final class ExtrasWords {
      */
     public static final String PAIR_ARM = "pair_arm", PAIR_DISARM = "pair_disarm", PAIR_RETRY = "pair_retry", PAIR_CODE = "pair_code", PAIR_STATUS = "pair_status",
             PAIR_OPEN = "pair_open", PAIR_RUN = "pair_run", PAIR_EXEC = "pair_exec", PAIR_CLOSE = "pair_close", PAIR_FORGET = "pair_forget";
+    /** PAIR_RUN: when the home asked (elapsedRealtime, 0: an older home); a command older than PAIR_LATE_MS is refused, the home has given up on it and may have undone it */
+    public static final String PAIR_AT = "pair_at";
+    public static final long PAIR_LATE_MS = 130_000;
+    public static boolean pairLate(long at, long now) { return at > 0 && now - at >= PAIR_LATE_MS; }
     public static final String PAIR_ID = "pair_id", COMMAND = "command", URI = "uri", SIZE = "size", STATE = "state", WHY = "why", PAIRED = "paired", AVAILABLE = "available",
             ERROR = "error";
     /** 4.4: the home's word that its state changed (HomeTrust); the add-on then asks TRUST_AUTHORITY for {@link #TRUST}: TAKE (the watch, the catch), FILTER (the key filter) */

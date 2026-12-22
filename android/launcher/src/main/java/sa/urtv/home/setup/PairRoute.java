@@ -23,7 +23,7 @@ final class PairRoute {
     private PairRoute() { }
 
     /** the add-on ends a command after 120 s by itself (PairHost.RUN_MS): this is for an add-on that is stuck as a whole */
-    private static final long RUN_MS = 130_000;
+    private static final long RUN_MS = ExtrasWords.PAIR_LATE_MS;
 
     private static Bundle call(Context c, String method, String arg, Bundle extras) {
         return sa.urtv.home.ExtrasTrust.call(c, method, arg, extras);   // F88: the app that owns the authority must be the add-on, signed as this home is; null: not installed, not ours, or no answer
@@ -85,6 +85,7 @@ final class PairRoute {
             Bundle in = new Bundle();
             in.putString(ExtrasWords.PAIR_ID, id);
             in.putString(ExtrasWords.COMMAND, command);
+            in.putLong(ExtrasWords.PAIR_AT, android.os.SystemClock.elapsedRealtime());   // the add-on takes no command older than RUN_MS: nobody waits for it any more
             Bundle r = TimeLimit.call(() -> call(c, ExtrasWords.PAIR_RUN, null, in), RUN_MS);   // HomeSwitch holds the lock of Home meanwhile: an add-on that hangs must not keep a rescue out
             String text = r == null ? null : r.getString(ExtrasWords.RESULT);
             if (text == null) throw new IOException("the paired connection failed");

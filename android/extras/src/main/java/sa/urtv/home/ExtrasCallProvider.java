@@ -77,6 +77,7 @@ public class ExtrasCallProvider extends ContentProvider {
                 try {
                     String cmd = extras == null ? null : extras.getString(ExtrasWords.COMMAND);
                     if (!PairGuard.allowed(cmd)) { android.util.Log.w("UrTVPair", "refused: not one of the setup's commands"); out.putString(ExtrasWords.ERROR, "not_allowed"); break; }
+                    if (ExtrasWords.pairLate(extras.getLong(ExtrasWords.PAIR_AT), android.os.SystemClock.elapsedRealtime())) { android.util.Log.w("UrTVPair", "refused: it came too late"); out.putString(ExtrasWords.ERROR, "failed"); break; }
                     out.putString(ExtrasWords.RESULT, sa.urtv.home.pair.PairHost.run(extras.getString(ExtrasWords.PAIR_ID), cmd));
                 } catch (java.io.IOException e) { out.putString(ExtrasWords.ERROR, "failed"); }
                 break;
