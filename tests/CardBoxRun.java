@@ -21,6 +21,11 @@ public class CardBoxRun {
                 System.out.println("long " + d + " " + n + " " + long_[0] + " " + long_[1] + " " + clockLeft + " " + titleTop + " " + dockTop);
             }
         }
+        // 4.4 one card and a clock block that reaches into it (English, the TV's font at 1.3: its date is one long line)
+        for (float d : density) for (int clockDp : new int[] {600, 523, 500, 440, 380}) {
+            int[] b = CardBox.box(1, 1920, 1080, d, Math.round(clockDp * d), 0, 0, 0);
+            System.out.println("one " + d + " " + clockDp + " " + FavBar.px(HomeGrid.EDGE, 1080) + " " + b[0] + " " + b[1]);
+        }
         // 4.4 the strip with the big glass clock (its digits end at 542 of 1080): the owner's TV (the title at 683 px) and the model's
         for (int titleTop : new int[] {683, 0}) {
             int[] plain = CardBox.row(1920, 1080, 1.5f, titleTop), clock = CardBox.row(1920, 1080, 1.5f, titleTop, 542);

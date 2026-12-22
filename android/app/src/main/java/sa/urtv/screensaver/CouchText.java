@@ -13,6 +13,22 @@ final class CouchText {
 
     static boolean short_(String v) { return v != null && !v.isEmpty() && v.length() <= SHORT && v.indexOf('\n') < 0; }
 
+    /**
+     * What stands at a row's far end: the value in the screen's language ({@code words}), of an on/off one only what follows its state word (the ring says
+     * that), then where the row shows. Each part is put into the language whole, before it is cut or joined: a piece has no entry of its own, and the
+     * English settings showed eleven of them in Arabic (4.4, the emulator matrix). Null for nothing.
+     */
+    static String rowValue(String value, boolean onOff, String where, java.util.function.UnaryOperator<String> words, String sep) {
+        String v = value == null ? "" : words.apply(value);
+        if (onOff) {
+            v = after(v, OnOff.wordEnd(v));
+            if (!v.isEmpty() && v.charAt(0) >= 'a' && v.charAt(0) <= 'z') v = Character.toUpperCase(v.charAt(0)) + v.substring(1);
+        }
+        String w = where == null || where.isEmpty() ? "" : words.apply(where);
+        String all = v.isEmpty() ? w : w.isEmpty() ? v : v + sep + w;
+        return all.isEmpty() ? null : all;
+    }
+
     /** the words after the state word: «مفعّل (أفق الليل من المغرب إلى الفجر)» gives «أفق الليل من المغرب إلى الفجر»; nothing when there are none */
     static String after(String v, int wordEnd) {
         if (v == null || wordEnd >= v.length()) return "";

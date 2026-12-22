@@ -36,4 +36,6 @@ check("the panel is sized and its rows are moved by ControlShape, the wide page 
 check("«تخصيص» has the choice «شكل اللوحة»: «طولي» (default) / «عريض» (a button between the hint and the rows, in the focus walk, Back still goes to the panel), with English words",
       'S.t("شكل اللوحة") + ": "' in cc and 'putString("layout"' in cc and "walk.add(shape);" in cc and all(w in tsv for w in ("شكل اللوحة\t", "عريض\t", "طولي\t")))
 check("the same tiles in both shapes: one row builder, the grid only changes where a cell is put", cc.count("new Cell(Cell.ROW, it)") == 1 and cc.count("for (Item it : shownRows)") == 1)
+check("4.4 a large font: the panel and the room of a row's value grow together",
+      "grow = ControlShape.grow(act.getResources().getConfiguration().fontScale, wideNow);" in cc and "panelW = Math.round(sz[0] * grow)" in cc and "PANEL_W * 0.30f * grow)" in cc)
 sys.exit(1 if failed else 0)
