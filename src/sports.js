@@ -40,7 +40,7 @@ const SPW = {noToday:'لا مباراة لفرقك اليوم', next:'القاد
 .spgame .spt{display:flex;flex-direction:column;align-items:center;gap:.15em;min-width:5em}
 .spgame .spt b{font-size:1.25em;font-weight:700}
 .spgame .spm{display:flex;flex-direction:column;align-items:center}
-.spgame .spm b{font-size:1.9em;font-weight:700;line-height:1.1;white-space:nowrap}
+.spgame .spm b{font-size:1.9em;font-weight:700;line-height:1.25;white-space:nowrap}
 .sps{font-size:.78em;opacity:.8}
 .spbx{display:grid;gap:.4em;margin-top:.5em}
 .spbox{border:1px solid rgba(255,255,255,.16);border-radius:.55em;background:rgba(255,255,255,.05);padding:.35em .3em;text-align:center;min-width:0}
