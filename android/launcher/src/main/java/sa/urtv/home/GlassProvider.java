@@ -20,10 +20,18 @@ import java.io.FileNotFoundException;
 public final class GlassProvider extends ContentProvider {
     static final String AUTHORITY = "sa.urtv.home.glass";
 
+    /** the home as it was last seen (HomeSnapshot), for the preview in the settings of our own screensaver app: read only, the same signature permission */
+    private static final String HOME = "/home";
+
     @Override public boolean onCreate() { return true; }
 
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] args, String sort) {
+        if (HOME.equals(uri.getPath())) {   // 4.4 «tvOS»'s settings: when the home's own picture was taken (0: none)
+            MatrixCursor c = new MatrixCursor(new String[] {"stamp"});
+            c.addRow(new Object[] {HomeSnapshot.taken(getContext())});
+            return c;
+        }
         if (!"/backdrop".equals(uri.getPath())) return null;
         File f = GlassSource.file(getContext());
         MatrixCursor c = new MatrixCursor(new String[] {"stamp", "scrim_dark", "scrim_light", "home_light", "glass_hi", "glass_lo"});
@@ -37,8 +45,9 @@ public final class GlassProvider extends ContentProvider {
 
     @Override
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
-        if (!"/backdrop".equals(uri.getPath()) || !"r".equals(mode)) throw new FileNotFoundException(uri.toString());
-        File f = GlassSource.file(getContext());
+        boolean home = HOME.equals(uri.getPath());
+        if (!home && !"/backdrop".equals(uri.getPath()) || !"r".equals(mode)) throw new FileNotFoundException(uri.toString());
+        File f = home ? HomeSnapshot.picture(getContext()) : GlassSource.file(getContext());
         if (!f.isFile()) throw new FileNotFoundException("no backdrop yet");
         return ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY);
     }

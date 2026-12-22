@@ -21,7 +21,7 @@ check("HomeCard: still one WebView, never focusable itself, nothing inside it ta
       card.count("WebViews.make(") == 1 and "web.setFocusable(false)" in card and "FOCUS_BLOCK_DESCENDANTS" in card)
 check("HomeCard: the WebView keeps setTextZoom(100)", "setTextZoom(100)" in card)
 check("HomeCard: the focus target exists only when «المهام» is among the cards, and goes with the page",
-      "if (tasks) addTarget();" in card and "parent.removeView(target)" in card and "tasks = HomeCardChoice.hasTasks(choice)" in card)
+      "if (tasks && !tvos) addTarget();" in card and "hero = new TvosCards(" in card and "parent.removeView(target)" in card and "tasks = HomeCardChoice.hasTasks(choice)" in card)
 check("HomeCard: the target is a plain focusable View with the page's ring switched by setLiveFocus",
       "target.setFocusable(true)" in card and 'setLiveFocus(" + has + ")"' in card and "target.setOnClickListener(v -> live.open())" in card)
 check("HomeCard: the target is moved over the card by what the page says (liveRect, in dp), not by a guess",

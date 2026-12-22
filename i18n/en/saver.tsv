@@ -1611,7 +1611,7 @@ tvOS	tvOS
 الحالي	Current
 التركيبة %s من %s	Mix %s of %s
 الحالي، %s	Current, %s
-تصميم tvOS كامل: بطاقاتك زجاجية فوق شريط tvOS، وصورك، وساعة عادية، وشاشة إعدادات tvOS	A full tvOS design: your cards as glass above the tvOS bar, your photos, a plain clock, the tvOS settings screen
+تصميم tvOS كامل: بطاقة كبيرة وحدة فوق صورتك تتبدل لحالها، وتطبيقات عريضة، وإعدادات tvOS	A full tvOS design: one large card over your photo that changes by itself, wide app tiles, tvOS settings
 محاذاة التطبيقات	Apps alignment
 يمين	Right
 يسار	Left
@@ -1806,6 +1806,7 @@ tvOS	tvOS
 موافق للتغيير، رجوع للخروج	OK to change, Back to leave
 موافق للاختيار، رجوع للصفحة السابقة	OK to choose, Back to the page before
 ثابت في «كنبة»	fixed in «Couch»
+ثابت في «tvOS»	fixed in «tvOS»
 # 4.4 «صفوف تحت المفضلة» and «نسخة احتياطية» (the settings rows; the screens are the home's: i18n/en/home.tsv)
 صفوف تحت المفضلة	Rows under the favourites
 مفعّل، تظهر لما تنزل تحت المفضلة	On, shown when you go down past the favourites
@@ -1821,3 +1822,41 @@ tvOS	tvOS
 علّم زر جديد	Teach a new button
 اضغط أي زر في الريموت، واختر وش يفتح	Press any button on the remote and choose what it opens
 عشان التطبيق المقفل يطلب الرمز من أي زر. اضغط لتشغيلها	So a locked app asks for the PIN whatever button opens it. Press to turn it on
+غيّر شكل الرئيسية والبطاقات والمناظر.	Change the look of the home, its cards and scenes.
+تشوف التغيير هنا قبل ما تعتمده.	You see the change here before you keep it.
+اختر وش يظهر على الرئيسية.	Choose what shows on the home.
+المباراة المباشرة والصلاة القريبة تجي أول.	A live match and a prayer that is near come first.
+الصور والمناظر	Photos and scenes
+صورك أو مناظر السعودية ورا الرئيسية.	Your photos or scenes of Saudi Arabia behind the home.
+وصور شاشة التوقف من هنا.	The screensaver's photos are here too.
+الوضع البسيط	Simple mode
+الأساسيات بس على الرئيسية.	Only the essentials on the home.
+وبضغطة ترجع الشاشة كاملة.	One press brings the full screen back.
+الأذان والمؤذن والتنبيهات.	The adhan, its voice and the reminders.
+ومواقيت مدينتك وطريقة حسابها.	Your city's times and how they are worked out.
+المباريات والأسهم	Matches and stocks
+فرقك ودورياتك وأسهمك.	Your teams, leagues and stocks.
+وتنبيه بداية المباراة والأهداف.	Alerts for kick-off and goals.
+المفضلة وترتيبها، والتطبيقات المخفية.	Your favourites and their order, and hidden apps.
+وقفل التطبيقات اللي تبيها.	Lock the apps you choose.
+العائلة والقفل	Family and lock
+رمز يقفل التطبيقات والإعدادات.	A PIN that locks apps and settings.
+ووضع الأطفال، والجوالات المسموح لها.	Kids mode, and the phones allowed.
+الريموت والأزرار	Remote and buttons
+الأزرار السريعة فوق الرئيسية.	The quick buttons on the home.
+وأزرار الريموت وش تفتح.	What the remote's buttons open.
+اللغة والمدينة	Language and city
+العربية أو الإنجليزية، والأرقام.	Arabic or English, and the digits.
+ومدينتك للطقس ومواقيت الصلاة.	Your city, for the weather and prayer times.
+متى تبدأ، وتصميمها.	When it starts, and its design.
+ووش يظهر بجانب الساعة.	What shows beside the clock.
+الإصدار والتحديث والنسخة الاحتياطية.	The version, updates and backup.
+وإرسال تقرير.	Send a report.
+اكتب كلمة، مثل: صوت، لون، مدينة.	Type a word, such as: sound, colour, city.
+وتوصل للصف على طول.	It takes you straight to the row.
+بطاقة واحدة	1 card
+بطاقتين	2 cards
+%s بطاقات	%s cards
+كل خيارات الشكل	All look options
+الألوان والبطاقات والساعة والتطبيقات.	Colours, cards, clock and apps.
+كل خيار لحاله.	Each option on its own.

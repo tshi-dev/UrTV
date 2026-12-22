@@ -135,11 +135,11 @@ check("a page in the soft dark takes at least a 0.92 veil over the photo (the sl
       "l.base == 0xFF1E2126 ? Math.max(s, 0.92f) : s" in gsl and "GlassPaint.page(a, known, l, pageScrim(a, l))" in gsl
       and "l.base == SLATE ? Math.max(s, SLATE_VEIL) : s" in gsa and "SLATE_VEIL = 0.92f" in gsa)
 check("the settings' couch and tvOS veils are the slate (#1E2126), not black",
-      "VEIL = 0xE61E2126, VEIL_LITE = 0xFF1E2126" in cs and "VEIL = 0xCC1E2126, VEIL_LIGHT = 0xE61E2126" in ts)
+      "VEIL = 0xE61E2126, VEIL_LITE = 0xFF1E2126" in cs and "VEIL" not in ts and "if (cs == null && ts == null || root == null) return 0;" in text(SAVER / "SettingsActivity.java"))   # LAYOUT.md §11: «tvOS» has «كنبة»'s veil, not one of its own
 check("settings in light (the owner, 1 Dec): the couch style swaps to THEME.md's light tokens (page #ECEDEF, words #14161A, rows white 62 %, focus an ink fill with white words) and the tvOS style takes the glass look's light side",
       "static void apply(boolean light)" in cs and "VEIL = 0xE6ECEDEF; VEIL_LITE = 0xFFECEDEF;" in cs and "WHITE = 0xFF14161A; INK = 0xFFFFFFFF; TEXT = 0xEB14161A;" in cs
       and "ROW = 0x9EFFFFFF;" in cs and "CouchStyle.apply(look.light);" in text(SAVER / "SettingsActivity.java")
-      and "if (base.light) return base;" in ts and "VEIL_PAPER = 0xE6ECEDEF" in ts and "int veil() { return lightLook ?" in ts)
+      and "if (base.light) return base;" in ts)
 gl, gp = text(SAVER / "GameLook.java"), text(SAVER / "GamePrefs.java")
 check("the games follow «الإضاءة» (rc8): light = THEME.md's light page (#ECEDEF, ink #14161A), dark = the slate (#1E2126, box #25292F); the night palettes are the person's choice in the dark, and the first one is the slate too",
       "static final GameLook SLATE = new GameLook(true, 0xFF1E2126, 0xFFEEF0F2, 0xFF25292F," in gl and "if (GlassSource.light(c)) return PAPER;" in gl

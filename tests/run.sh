@@ -325,6 +325,7 @@ python3 tests/apps_align_test.py   # 4.4 beta 2 «محاذاة التطبيقا�
 python3 tests/tile_art_test.py   # 4.4 beta 2 (the owner's test of 525): an app's tile (banner, else its icon on a neutral tile; tiny, wide, white, transparent) and the grid's whole-row scroll
 python3 tests/couch_faces_test.py   # 4.4 beta 4: couch-tv's app faces for «أيقونات» (one table, MIT notice, the marks listed)
 python3 tests/couch_plan_test.py   # 4.4 «كنبة»: where everything stands (one to three cards, 5 to 14 apps, nothing cut or overlapping, 1080 and 720)
+python3 tests/tvos_plan_test.py   # 4.4 «tvOS» (LAYOUT.md §11): the approved numbers, every word readable on all 16 scenes and any sky, whose turn it is among the cards
 python3 tests/couch_clock_test.py   # 4.4 «كنبة»: the clock behind the scenery stays readable in every minute of the day, on every cut-out scene
 python3 tests/couch_show_test.py   # 4.4 «كنبة»: clock and mountain are one finished picture after any order of events
 python3 tests/couch_copy_test.py   # 4.4 beta 4: «كنبة» as couch-tv: the bar's «الإعدادات» and «كل التطبيقات», the date over the big clock
@@ -389,13 +390,13 @@ python3 tests/fav_bar_test.py   # the favourites bar: the tray, five tiles, the 
 python3 tests/apps_look_test.py   # 4.4 «شكل التطبيقات»: بنرات / أيقونات / مربعات ملونة, centred, A and B with no tray and «تكبير وظل», nothing bundled
 python3 tests/card_focus_grid_test.py   # 4.4 beta 4: the widget focus and the all-apps grid
 python3 tests/banner_fit_test.py   # 4.4 beta 4: a banner of another shape is shown whole on its tile
-python3 tests/tvos_home_test.py   # 4.4 beta 2 the full look «tvOS»: the preset, the layout only through it, the row above the bar, CardFit per slot, the weak TV
+python3 tests/tvos_home_test.py   # 4.4 the full look «tvOS»: the preset, the layout only through it, one large card, CardFit, the weak TV
 python3 tests/saver_keep_test.py   # 4.4 (R-475): the screensaver keeper: put back once or said once, never against the person's choice
 python3 tests/idle_floor_test.py   # 4.4 (R-474): Google TV's 6-minute floor for the idle delay
 python3 tests/overlay_need_test.py   # 4.4 GitHub #42 (R-473): SYSTEM_ALERT_WINDOW declared, asked only on a TV that needs it
 python3 tests/team_cap_test.py   # 4.4 the owner (R-472): «حد الفرق» 40 by default, 80 or none after the warning; saver.sh teamcap
 python3 tests/side_new_setups_test.py   # 4.4 the owner (R-470): a fresh install opens the settings in «كنبة», an update never switches
-python3 tests/settings_tvos_test.py   # 4.4 beta 2 «شكل شاشة الإعدادات: tvOS»: the 4.3.2 logic in the tvOS manner, light on a weak TV
+python3 tests/settings_tvos_test.py   # 4.4 «شكل شاشة الإعدادات: tvOS»: the approved list and its preview, the 4.3.2 logic, light on a weak TV
 python3 tests/glass_dock_test.py   # 4.5 «زجاجي»: the glass bar's size and rows, «كل التطبيقات» as glass, «تغيير الأيقونة»; R1, R3, the tvOS Launcher credit
 python3 tests/called_off_test.py   # 4.3 A1-A3: a called-off game is never live or upcoming; a team's game read from the copy further on
 python3 tests/usb_test.py   # 4.3 B8: the USB viewers are never off and always in the apps row (issue #50)
@@ -568,8 +569,9 @@ node tests/add_lag.test.mjs   # 4.4 beta 2: the page's chooser of 800 leagues dr
 node tests/phone_page.test.mjs
 node tests/sync_cards.test.mjs   # «توحيد المظهر» on the page: the cards in the material's fill, line and ink, readable on a light look
 node tests/couch_form.test.mjs   # 4.4 «كنبة»: every card in the one low form (#couch=1), nothing cut, Arabic and English
+node tests/hero_form.test.mjs   # 4.4 «tvOS»: every card in the one large form (#hero=1), its turns, nothing cut, Arabic and English
 node tests/couch_row.test.mjs   # 4.4 the page: «كنبة» (#row=1, the cards in one strip above the tray) and «مربعات» (today's prayers as boxes in a row, the next one lit with its countdown)
-node tests/tvos_row.test.mjs   # 4.4 beta 2 «tvOS»: the page's glass row, two cards wide, four days, rowOverflow
+node tests/tvos_row.test.mjs   # 4.4 beta 2 «tvOS»: the page's old glass row (a home not updated yet): two cards wide, four days, rowOverflow
 node tests/card_title.test.mjs   # 4.4 the owner: a home card's title clear of its rounded corner and the rule, at the start, in every style and layout
 node tests/photo_mask_page.test.mjs   # 4.4 the phone page «صوري»: a photo with its mask, checked on the phone, previewed, sent after the photo; the page's own CSP
 node tests/photo_full_page.test.mjs   # report 842 (R-560): «صوري» full from the phone says the number (a count, not the space), keeps the ones that arrived, shows the list again

@@ -91,7 +91,7 @@ r = lambda n: (HOME / n).read_text(encoding="utf-8")
 stage, clock, glass, main, page = r("CouchStage.java"), r("CouchClock.java"), r("CouchGlass.java"), r("MainActivity.java"), r("CouchHome.java")
 make = stage[stage.index("public CouchShow.Shot make("):stage.index("private static CouchShow.Shot miss(")]
 check("the mountain is cut out of the clock's own bitmap (DST_OUT), no view of its own; no cut-out read: no scene", "PorterDuff.Mode.DST_OUT" in clock and 'return miss(s, "cut-out")' in make and "ImageView mask" not in stage)
-check("the weak TV has the mountain too: the tier decides the photo's size alone", make.count("tier") == 2 and "decodeWidth(tier, w), tier != ScenePlan.NORMAL" in make, make.count("tier"))
+check("the weak TV has the mountain too: the tier decides the photo's size alone", make.count("tier") == 2 * make.count("decodeWidth(tier, w), tier != ScenePlan.NORMAL") == 4, make.count("tier"))
 draw = clock[clock.index("protected void onDraw"):]
 check("the darker sky under the digits is drawn by the clock's own view, before them: the two come and go together", draw.index("c.drawRect(") < draw.index("c.drawBitmap(art.bm") and "CouchPlan.dimmed(px, w, h, tint, sky[0])" in glass)
 check("the finished bitmap is copied to the screen pixel for pixel: no scale, no text on the GPU", "c.drawBitmap(art.bm, art.left, art.top, copy)" in draw and "drawText" not in clock and "scale(" not in draw)
@@ -102,7 +102,7 @@ check("the focus on the tray does not dim the scene", "fadeGlow(1f);" in main[ma
 bar, card, down = r("PillBar.java"), r("HomeCard.java"), r("SceneDownload.java")
 cut = lambda s, a, b: s[s.index(a):s.index(b, s.index(a))]
 check("a button that leaves the row: the others are shaped at once, before the home looks for one that can take the focus", "settle();" in cut(bar, "void onViewRemoved(", "/** the home's material") and "settle();" in cut(bar, "void onMeasure(", "}"))
-check("a card that is not on the screen has no focus target, and its arrows lead nowhere (Android 8.0 goes round for ever)", card.count("getVisibility() == View.VISIBLE) l.add(") == 2 and "if (want == View.GONE) pointNowhere(v);" in card)
+check("a card that is not on the screen has no focus target, and its arrows lead nowhere (Android 8.0 goes round for ever)", card.count("getVisibility() == View.VISIBLE) l.add(") == 3 and "if (want == View.GONE) pointNowhere(v);" in card)
 check("the card in focus is not the one that goes", "if (!held(turn + 1)) return;" in card)
 side = cut(main, "private boolean moveFocusSideways(", "/** 16:9 container. */")
 check("from the notice the arrows lead on to the cards beside it", "couch.holds(parent)" in side and side.index("couch.holds(parent)") < side.index("ViewGroup row = null;"))

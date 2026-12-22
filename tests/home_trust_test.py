@@ -57,7 +57,9 @@ check("the trial's alarm and the give-back's are two, and the trial's carries it
 main = code(read(HOME / "MainActivity.java"))
 cr = main[main.index("protected void onCreate(Bundle b)"):]
 check("our home asks first in onCreate, before the crash page, the setup's checks and any view", cr.index("HomeDoor.handled(this, getIntent())") < cr.index("CrashLoopStore.safe(this)") < cr.index("SetupHook.atHomeStart") < cr.index("setContentView("))
-ni = main[main.index("protected void onNewIntent(Intent intent)"):][:400]
+ni = main[main.index("protected void onNewIntent(Intent intent)"):][:1000]
+check("Home pressed twice at a cold start: a home that drew nothing and is closing touches no view (it crashed on a Google TV 14)",
+      "if (safeRedirect) {" in ni and ni.index("setIntent(intent);") < ni.index("if (safeRedirect) {") < ni.index("            return;\n        }") < ni.index("HomeDoor.handled(this, intent)"))
 check("the UI thread reads nothing for it: only what is kept in memory", not re.search(r"FileStore|HomeState\.|getPackageManager|read\(", re.search(r"static boolean handled\(.*?\n    }\n", code(read(SETUP / "HomeDoor.java")), re.S).group(0)) and "HomeDoor.warm(" in read(HOME / "HomeApp.java")
       and "new Thread(" in code(read(SETUP / "DoorActivity.java")).split("private void ask()")[1][:600], "")
 check("... in onNewIntent and in onResume", "if (sa.urtv.home.setup.HomeDoor.handled(this, intent)) return;" in ni and "HomeDoor.resumed(this, () -> resumed);" in main[main.index("protected void onResume()"):][:600] and "handled(a, a.getIntent());" in read(SETUP / "HomeDoor.java").split("void resumed(")[1][:700])
