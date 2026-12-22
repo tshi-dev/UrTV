@@ -91,8 +91,8 @@ public class ConfigProvider extends ContentProvider {
         synchronized (Prefs.LOOK_LOCK) {   // 4.5: a look being written is read whole or not at all (Prefs.setPreset), never half
             // home_panel: the first card alone (what an older launcher reads); home_panels: all of them, "a,b,c" or "none"
             List<String> cards = p.homePanels();
-            MatrixCursor c = new MatrixCursor(new String[] {"fragment", "home_panel", "greeting", "home_panels", "adhan_bar", "listen_pill", "update_channel", "appearance", "update_bell", "watch_next", "look", "home_layout", "fav_bar", "pages_dark", "pills_hidden", "look_tweaks", "match_app", "page_zone", "city_chosen", "lite", "scene_packs", "scene_stay", "scene_time", "scene_weather", "home_bg", "home_clock", "apps_style", "key_apps", "kickoff", "greeting_name", "ui_smooth", "glass_size", "glass_rows", "card_fit", "apps_align"});
-            c.addRow(new Object[] {p.fragment(), cards.isEmpty() ? "none" : cards.get(0), p.greeting() ? "1" : "0", p.homePanel(), p.adhanBar() ? "1" : "0", p.listenPill() ? "1" : "0", p.updateChannel(), p.appearance(), p.updateBell() ? "1" : "0", p.watchNext() ? "1" : "0", p.look(), p.homeLayout(), p.favBar(), p.pagesDark() ? "1" : "0", p.pillsHidden(), p.tweaks(), p.matchApp(), p.pageZone(), p.cityChosen() ? "1" : "0", p.lite(), Prefs.join(p.scenePacks(), ","), p.sceneStay(), p.sceneByTime() ? "1" : "0", p.sceneByWeather() ? "1" : "0", p.homeBg(), p.homeClock(), p.appsStyle(), p.keyApps(), p.kickoffColumn(), p.greetingName(), p.uiSmooth() ? "1" : "0", p.glassSize(), p.glassRows(), cardFit(p, cards), p.appsAlign()});
+            MatrixCursor c = new MatrixCursor(new String[] {"fragment", "home_panel", "greeting", "home_panels", "adhan_bar", "listen_pill", "update_channel", "appearance", "update_bell", "watch_next", "look", "home_layout", "fav_bar", "pages_dark", "pills_hidden", "look_tweaks", "match_app", "page_zone", "city_chosen", "lite", "scene_packs", "scene_stay", "scene_time", "scene_weather", "home_bg", "home_clock", "apps_style", "key_apps", "kickoff", "greeting_name", "ui_smooth", "glass_size", "glass_rows", "card_fit", "apps_align", "lite_asked"});
+            c.addRow(new Object[] {p.fragment(), cards.isEmpty() ? "none" : cards.get(0), p.greeting() ? "1" : "0", p.homePanel(), p.adhanBar() ? "1" : "0", p.listenPill() ? "1" : "0", p.updateChannel(), p.appearance(), p.updateBell() ? "1" : "0", p.watchNext() ? "1" : "0", p.look(), p.homeLayout(), p.favBar(), p.pagesDark() ? "1" : "0", p.pillsHidden(), p.tweaks(), p.matchApp(), p.pageZone(), p.cityChosen() ? "1" : "0", p.lite(), Prefs.join(p.scenePacks(), ","), p.sceneStay(), p.sceneByTime() ? "1" : "0", p.sceneByWeather() ? "1" : "0", p.homeBg(), p.homeClock(), p.appsStyle(), p.keyApps(), p.kickoffColumn(), p.greetingName(), p.uiSmooth() ? "1" : "0", p.glassSize(), p.glassRows(), cardFit(p, cards), p.appsAlign(), p.liteAsked() ? "1" : "0"});
             return c;
         }
     }
@@ -221,10 +221,11 @@ public class ConfigProvider extends ContentProvider {
                 return out;
             }
             case "phone_set": {
+                if (extras != null && "1".equals(extras.getString("lite_asked"))) { p.setLiteAsked(); out.putBoolean("ok", true); return out; }   // 4.4: «مو الحين» on the home's offer of «الوضع الخفيف»
                 android.content.Intent i = new android.content.Intent();
                 for (String k : new String[] {"city", "home_panel", "idle", "lang", "favbar"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
                 // the home's «الأسواق» page: the watchlist and the markets bar (the phone's API never sends these two)
-                for (String k : new String[] {"stocks", "markets"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
+                for (String k : new String[] {"stocks", "markets", "lite"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
                 String r = SaverReceiver.set(c, p, i);
                 out.putBoolean("ok", r.startsWith("saved"));
                 out.putBoolean("idle_denied", r.startsWith("error: idle not allowed"));

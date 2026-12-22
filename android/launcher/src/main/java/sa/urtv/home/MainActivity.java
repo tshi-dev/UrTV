@@ -504,7 +504,7 @@ public class MainActivity extends Activity {
         if (sceneHome != null) sceneHome.start();
         if (resumeAt == 0) resumeAt = SystemClock.elapsedRealtime();
         firstFrameWallpaper();   // (a return that did not restart: the photo may have been let go by onTrimMemory)
-        if (LiteAutoStore.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::liteNotice);   // 4.4 beta 3: «الوضع الخفيف» came on by itself
+        AfterFrame.run(getWindow().getDecorView(), this::checkLiteOffer);   // 4.4: «الوضع الخفيف» is offered to a weak TV, never turned on by itself
         handler.postDelayed(snapTick, HomeSnapshot.IDLE_MS);
         if (sa.urtv.home.setup.SetupReopen.take(this)) {   // show a displaced setup or offer to continue an interrupted one
             try { guarded(ParentalPolicy.WIDGET_MATCHES, null, S.t("إعداد تلفزيوني"), () -> launch(new Intent(this, sa.urtv.home.setup.SetupActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))); } catch (RuntimeException ignored) { }   // the person opened this screen already (its own lock was passed then)
@@ -606,7 +606,7 @@ public class MainActivity extends Activity {
         super.onTrimMemory(level);
         android.util.Log.i("UrTVHome", "trim level " + level + " (resumed=" + resumed + ", ram tier " + Ram.tier(this) + ")");
         if (resumed && level >= TRIM_MEMORY_RUNNING_LOW && level < TRIM_MEMORY_UI_HIDDEN) LiteAutoStore.note(this, LiteAuto.TRIM);   // 4.4 beta 3: memory ran low with the home in front
-        if (resumed || !Ram.trimNow(Ram.tier(this), level)) return;   // only when the system really asks (LOW: behind another app; MID: MODERATE and worse; NORMAL: never)
+        if (resumed || !Ram.trimNow(Ram.memory(this), level)) return;   // only when the system really asks (LOW: behind another app; MID: MODERATE and worse; NORMAL: never)
         homeCard.destroy();
         if (sideCards != null) sideCards.drop();   // review F121: «كنبة»'s side cards are a second page in memory: let go with the first (onResume makes it again)
         if (stage() != null) stage().trim();
@@ -3307,6 +3307,7 @@ public class MainActivity extends Activity {
         nudgeCard.setOnClickListener(v -> {
             if (nudgeIsNotice) { dismissNotice(); return; }   // 4.3.3: «تم» on a notice
             if (nudgeIsWhatsNew) { whatsNewAnswered(); guarded(ParentalPolicy.GRID, null, S.t("الجديد في التحديث"), () -> launch(new Intent(this, WhatsNewActivity.class))); return; }   // 4.4 «شوف»: the page (read only: no app of the lists, nothing it locks)
+            if (nudgeIsLite) { liteAnswer(true); return; }   // 4.4: «الوضع الخفيف»
             if (nudgeIsDoctor) { doctorCodeShown = true; updateHomeNudge(false); return; }   // 4.3.7: «ثبّته» says Downloader's code on the same bar (nothing is installed by us)
             if (nudgeIsResume) { guarded(ParentalPolicy.PILL_LISTEN, null, "تلاوة وأذان", () -> { sa.urtv.home.tilawah.MusicService.resumeCutOff(this); updateHomeNudge(false); }); return; }   // goes on only when the person pressed it
             if (nudgeIsUpdate) { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(this, UpdateActivity.class), "تحديث تلفزيوني"); return; }   // 4.3.1: the builds differ
@@ -3400,6 +3401,7 @@ public class MainActivity extends Activity {
     private void snoozeNudge() {
         if (nudgeIsNotice) { if (!noticeFixed) dismissNotice(); return; }   // 4.3.3: Back on a notice is «تم»
         if (nudgeIsDoctor) { DoctorOfferStore.dismiss(this, BuildConfig.VERSION_CODE); doctorCodeShown = false; updateHomeNudge(false); return; }   // 4.3.7: «لاحقاً» = never again for this build
+        if (nudgeIsLite) { liteAnswer(false); return; }   // «مو الحين»: never asked again (Back on it too)
         if (nudgeIsWhatsNew) { whatsNewAnswered(); return; }   // 4.4 «لاحقاً»: never again for this build; the settings' row stays the way in
         android.content.SharedPreferences sp = getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
         if (nudgeIsResume) { sa.urtv.home.tilawah.MusicService.forgetCutOff(this); updateHomeNudge(false); return; }   // «لاحقاً»: the offer is dropped
@@ -3466,6 +3468,41 @@ public class MainActivity extends Activity {
     }
 
     private boolean whatsNewOnScreen;
+
+    // 4.4 «الوضع الخفيف» offered to a TV that looks weak (LiteOffer): decided on a thread at each return, at most twice ever, never the focus
+    private boolean nudgeIsLite, liteDue, liteOnScreen;
+
+    private void checkLiteOffer() {
+        if (!resumed || liteDue || !isInstalled(SAVER_PKG)) return;   // the row that turns it off again is the screensaver's
+        final Context app = getApplicationContext();
+        clockReads.execute(() -> {
+            if (LiteOfferStore.due(app)) runOnUiThread(() -> { if (resumed && !isDestroyed() && !isFinishing()) { liteDue = true; updateHomeNudge(false); } });
+        });
+    }
+
+    /** one appearance of the offer is counted as it comes on the screen */
+    private boolean liteAsk(boolean barBusy, boolean kids, boolean quiet) {
+        boolean ask = liteDue && !barBusy && !kids && !quiet && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHold.on();
+        if (ask && !liteOnScreen) {
+            liteOnScreen = true;
+            final Context app = getApplicationContext();
+            clockReads.execute(() -> LiteOfferStore.shown(app));
+        } else if (!ask && liteOnScreen) liteDue = liteOnScreen = false;   // something more important came: this visit's offer is over
+        return ask;
+    }
+
+    private void liteAnswer(final boolean yes) {
+        liteDue = liteOnScreen = false;
+        updateHomeNudge(false);
+        final Context app = getApplicationContext();
+        clockReads.execute(() -> {
+            final boolean ok = LiteOfferStore.answer(app, yes);
+            if (yes) runOnUiThread(() -> {
+                android.widget.Toast.makeText(app, S.tv(ok ? LiteOfferStore.DONE : LiteOfferStore.FAILED), android.widget.Toast.LENGTH_LONG).show();
+                if (ok && resumed && !isDestroyed() && !isFinishing()) recreate();   // the home built again in the light way, now
+            });
+        });
+    }
     private boolean doctorCodeShown;  // «ثبّته» was pressed: the bar says the code
     private final ContentFile.Kept doctorFlag = new ContentFile.Kept(DoctorOfferStore.NAME);   // 4.4 (QA-10): the flag's file, loaded off the UI thread
     private boolean nudgeIsResume;    // the bar offers «كمّل الإذاعة» / «كمّل التلاوة»: the sound was cut off with the home's process (ResumeOffer)
@@ -3678,6 +3715,8 @@ public class MainActivity extends Activity {
         boolean show = askStock || askUpdate || askExtras || askOverlay || askResume || askCity || askDoctor;
         boolean askWhatsNew = whatsNewAsk(show, kids, quiet);   // 4.4 «الجديد في التحديث»
         show |= askWhatsNew;   // never two at once: the stock home back, the update, the add-on, then the city, then the doctor
+        boolean askLite = liteAsk(show, kids, quiet);   // 4.4 «الوضع الخفيف»
+        show |= askLite;
         NoticeRule.Notice notice = show || kids ? null : dueNotice();   // 4.3.3: a notice only when the bar has nothing else to say
         show |= notice != null;
         boolean was = nudge.getVisibility() == View.VISIBLE;
@@ -3689,18 +3728,21 @@ public class MainActivity extends Activity {
         nudgeIsStock = askStock;
         nudgeIsDoctor = askDoctor;
         nudgeIsWhatsNew = askWhatsNew;
+        nudgeIsLite = askLite;
+        nudgeLater.setText(askLite ? S.tv(LiteOfferStore.NO) : S.t("لاحقاً"));
         if (!askDoctor) doctorCodeShown = false;
         nudgeIsNotice = notice != null;
         noticeFixed = notice != null && !notice.dismissible;
-        nudgeCard.setText(notice != null ? S.t("تم") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askWhatsNew ? S.t("شوف") : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
+        nudgeCard.setText(notice != null ? S.t("تم") : askStock ? S.t("رجّع الواجهة الأصلية") : askResume ? (sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("كمّل الإذاعة") : S.t("كمّل التلاوة")) : askUpdate ? S.t("حدّث الآن") : askExtras ? S.t("أصلحها") : askOverlay ? S.t("شغّلها") : askDoctor ? S.t("ثبّته") : askWhatsNew ? S.t("شوف") : askLite ? S.tv(LiteOfferStore.YES) : askCity ? S.t("اختر المدينة") : S.t("خلّ تلفزيونك يفتح على UrTV"));
         if (notice != null) nudgeAsk.setText(notice.text(S.en()));
         else if (nudgeIsRemote) nudgeAsk.setText(S.t("ريموتك ما يشتغل؟"));
         else if (askStock) nudgeAsk.setText(S.t("تلفزيونك ما فتح بعد آخر تشغيلين للتلفزيون"));
         else if (askResume) nudgeAsk.setText(sa.urtv.home.tilawah.MusicService.cutOffWasRadio(this) ? S.t("توقفت الإذاعة فجأة") : S.t("توقفت التلاوة فجأة"));
         else if (askDoctor) nudgeAsk.setText(doctorCodeShown ? S.t("افتح Downloader واكتب الرمز") + " " + doctorOn.code : S.t("ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني"));
+        else if (askLite) nudgeAsk.setText(S.tv(LiteOfferStore.ASK));
         else if (askWhatsNew) nudgeAsk.setText(S.t("تحدّث تلفزيونك ✨ شوف وش الجديد"));
         else if (askUpdate) nudgeAsk.setText(card.line); else if (askExtras) nudgeAsk.setText(S.tv(ExtrasActivity.STUCK_FIX)); else if (askOverlay) nudgeAsk.setText(overlayForKey ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج «إضافات تلفزيونك»") : S.t("«فوق تطبيق آخر» صار في «إضافات تلفزيونك»: شغّلها ليبقى التنبيه فوق التطبيق")); else if (askCity) nudgeAsk.setText(S.tv(CITY_ASK));
-        nudgeAsk.setVisibility(askStock || askUpdate || askExtras || askOverlay || askResume || askWhatsNew || askCity || askDoctor || notice != null ? View.VISIBLE : View.GONE);
+        nudgeAsk.setVisibility(askStock || askUpdate || askExtras || askOverlay || askResume || askWhatsNew || askLite || askCity || askDoctor || notice != null ? View.VISIBLE : View.GONE);
         nudgeCard.setVisibility(noticeFixed ? View.GONE : View.VISIBLE);
         nudgeLater.setVisibility(notice != null ? View.GONE : View.VISIBLE);
         if (couch != null) { nudge.setBackground(null); couch.noticeWords(nudgeAsk, nudgeCard, nudgeLater); }
@@ -3719,7 +3761,7 @@ public class MainActivity extends Activity {
         nudge.setVisibility(show ? View.VISIBLE : View.GONE);
         if (couch != null) { couch.row(); wireFocus(); }
         else wireNudge();
-        if (show && takeFocus && !nudgeFocused && notice == null) nudge.post(() -> { if (nudge.getVisibility() == View.VISIBLE && !nudgeFocused) { nudgeFocused = true; nudgeCard.requestFocus(); } });
+        if (show && takeFocus && !nudgeFocused && notice == null && !askLite) nudge.post(() -> { if (nudge.getVisibility() == View.VISIBLE && !nudgeFocused) { nudgeFocused = true; nudgeCard.requestFocus(); } });
         else if (!show && was && (nudgeCard.hasFocus() || nudgeLater.hasFocus()) && !dockCards.isEmpty()) dockCards.get(0).requestFocus();
     }
 
@@ -6713,19 +6755,11 @@ public class MainActivity extends Activity {
     private final Map<String, Typeface> fonts = new HashMap<>();
 
     /** Thmanyah from assets/fonts; any old family name maps to the nearest weight. */
-    /** 4.4 beta 3: «الوضع الخفيف» came on by itself: said once, after the first frame, never over the adhan or a kick-off notice (then at the next resume) */
-    private void liteNotice() {
-        String text = LiteAutoStore.pending();
-        if (text == null || !resumed || isDestroyed() || isFinishing()) return;
-        if (NowPlaying.adhanLive() || KickoffOverlay.showing()) return;
-        if (HomeNotice.show(homeRoot, text, font("regular"), Ram.low(this))) LiteAutoStore.shown(this);
-    }
-
-    /** 4.4 (R-401): the TV took Home back at a boot: said once, as liteNotice (never over the adhan, a kick-off notice or «الوضع الخفيف»'s own line) */
+    /** 4.4 (R-401): the TV took Home back at a boot: said once, after the first frame, never over the adhan or a kick-off notice (then at the next resume) */
     private void roleNotice() {
         String text = RoleNotice.pending();
         if (text == null || !resumed || isDestroyed() || isFinishing()) return;
-        if (NowPlaying.adhanLive() || KickoffOverlay.showing() || LiteAutoStore.pending() != null) return;
+        if (NowPlaying.adhanLive() || KickoffOverlay.showing()) return;
         if (HomeNotice.show(homeRoot, text, font("regular"), Ram.low(this))) RoleNotice.shown();
     }
 
@@ -6733,7 +6767,7 @@ public class MainActivity extends Activity {
     private void saverKeepNotice() {
         String text = sa.urtv.home.setup.SaverKeep.pending();
         if (text == null || !resumed || isDestroyed() || isFinishing()) return;
-        if (NowPlaying.adhanLive() || KickoffOverlay.showing() || LiteAutoStore.pending() != null || RoleNotice.pending() != null) return;
+        if (NowPlaying.adhanLive() || KickoffOverlay.showing() || RoleNotice.pending() != null) return;
         if (HomeNotice.show(homeRoot, text, font("regular"), Ram.low(this))) sa.urtv.home.setup.SaverKeep.shown();
     }
 

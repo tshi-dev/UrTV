@@ -695,9 +695,29 @@ final class Prefs {
 
     /**
      * A14 «الوضع الخفيف»: the person's choice over what the TV found: "on" is LOW (every cut: fewer animations, slower refresh, smaller photos, no blur),
-     * "off" is never LOW (a TV found LOW keeps MID's cheap memory cuts, nothing the person sees), "auto" (the default) what was found. The same rule as the home's Ram.liteTier.
+     * "off" is never LOW (a TV found LOW keeps MID's cheap memory cuts, nothing the person sees), "auto" (the default) the same as "off" since 4.4 (never by itself: the home offers it), but a TV that was light on "auto" before keeps it ({@code kept}). The same rule as the home's Ram.liteTier.
      */
-    static int liteTier(int found, String lite) { return "on".equals(lite) ? RAM_LOW : "off".equals(lite) ? Math.max(found, RAM_MID) : found; }
+    static int liteTier(int found, String lite, boolean kept) { return "on".equals(lite) ? RAM_LOW : "auto".equals(lite) && kept ? found : Math.max(found, RAM_MID); }
+
+    /** was this app here before the update that stopped the automatic light mode? Decided once, at its first start (its own file: never in a backup) */
+    private static boolean liteKept(Context c) {
+        android.content.SharedPreferences s = c.getSharedPreferences("ram", Context.MODE_PRIVATE);
+        if (s.contains("kept")) return s.getBoolean("kept", false);
+        boolean was = false;
+        try {
+            android.content.pm.PackageInfo i = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            was = i.lastUpdateTime > i.firstInstallTime;
+        } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException ignored) { }
+        s.edit().putBoolean("kept", was).apply();
+        return was;
+    }
+
+    /** the tier the TV itself has (its memory and cores), whatever «الوضع الخفيف» says */
+    static int ramFound(Context c) {
+        boolean flag = false;
+        try { flag = ((android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).isLowRamDevice(); } catch (RuntimeException ignored) { }
+        return ramTier(flag, ramMb(c), Runtime.getRuntime().availableProcessors());
+    }
 
     static final String[] LITE = {"auto", "on", "off"};
     String lite() { String v = sp.getString("lite", "auto"); return "on".equals(v) || "off".equals(v) ? v : "auto"; }
@@ -710,13 +730,11 @@ final class Prefs {
     /** This TV's tier, read once (a forced tier from `saver.sh ramtier` wins, from the next start of the app). The one place that decides. */
     static int ramTier(Context c) {
         if (ramTier < 0) {
-            boolean flag = false;
-            try { flag = ((android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).isLowRamDevice(); } catch (RuntimeException ignored) { }
-            int t = ramTier(flag, ramMb(c), Runtime.getRuntime().availableProcessors());
+            int t = ramFound(c);
             // review F141 (the owner, 1 Dec): a slow processor never turns «الوضع الخفيف» on by itself: it is SUGGESTED once (LiteSuggest, the settings), the person says yes   // 4.4 beta 4: a slow processor is LOW too (CpuClass, the home's Ram the same); «إيقاف» below still wins
             try {
                 android.content.SharedPreferences s = c.getSharedPreferences("settings", Context.MODE_PRIVATE);
-                t = liteTier(t, s.getString("lite", "auto"));   // A14 «الوضع الخفيف»
+                t = liteTier(t, s.getString("lite", "auto"), liteKept(c));   // A14 «الوضع الخفيف»
                 int f = ramNamed(s.getString("ramtier", ""));
                 if (f >= 0) t = f;   // the tester's switch wins
             } catch (RuntimeException ignored) { }

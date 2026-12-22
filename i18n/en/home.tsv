@@ -961,7 +961,11 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 لا صور هنا (jpg أو png أو webp)	No images here (jpg, png or webp)
 ما قدرنا نقرأ الصورة	We could not read the image
 الأيقونة الأصلية: اضغط «حفظ»	Original icon: press Save
-لاحظنا إن التلفزيون يعلّق (%s مرتين هذا الأسبوع). نقترح «الوضع الخفيف»: افتح الإعدادات وشغّله، أو اختر «مو الحين».	We noticed this TV lags (%s twice this week). We suggest «Light mode»: open the settings and turn it on, or choose «Not now».
+تلفزيونك بطيء شوي؟ «الوضع الخفيف» يخفّف الحركات والصور	TV a little slow? «Light mode» cuts the animations and photo work
+شغّله	Turn it on
+مو الحين	Not now
+شغّلنا «الوضع الخفيف». تطفيه من الإعدادات	«Light mode» is on. You can turn it off in the settings
+ما اشتغل «الوضع الخفيف»: شغّله من الإعدادات	«Light mode» did not turn on: use the settings
 النظام أغلق UrTV لنقص الذاكرة	the system closed UrTV for lack of memory
 ذاكرة التلفزيون امتلأت	the TV's memory filled up
 التشغيل كان بطيئًا	starting was slow

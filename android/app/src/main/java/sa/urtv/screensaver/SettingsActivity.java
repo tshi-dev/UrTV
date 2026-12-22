@@ -2454,7 +2454,6 @@ public class SettingsActivity extends Activity {
                     if (isFinishing() || isDestroyed() || java.util.Objects.equals(now, liteLineKnown)) return;
                     liteLineKnown = now;
                     render();
-                    if (now != null && !now.isEmpty() && "auto".equals(prefs.lite()) && !prefs.liteAsked()) askLiteSuggest(LiteSuggest.WHY_SIGNS);   // review F141: the home's signs say this TV lags: suggested once, never turned on by itself
                 });
             }, "lite-line").start();
         }
@@ -2750,9 +2749,10 @@ public class SettingsActivity extends Activity {
         liteChecked = true;
         final android.content.Context app = getApplicationContext();
         new Thread(() -> {
-            boolean weak = CpuClass.weak(Runtime.getRuntime().availableProcessors(), CpuClass.maxKhz());
-            boolean lightByMemory = Prefs.ramTier(app) == Prefs.RAM_LOW;
-            if (!LiteSuggest.suggest(lite, false, lightByMemory, weak)) return;
+            if (NowPlayingBridge.launcherHere(app)) return;   // 4.4: with our home on the TV its own message asks (LiteOffer), at most twice; this question is for a TV with the screensaver alone
+            boolean weak = Prefs.ramFound(app) == Prefs.RAM_LOW || CpuClass.weak(Runtime.getRuntime().availableProcessors(), CpuClass.maxKhz());
+            boolean lightAlready = Prefs.ramTier(app) == Prefs.RAM_LOW;
+            if (!LiteSuggest.suggest(lite, false, lightAlready, weak)) return;
             runOnUiThread(() -> { if (!isFinishing() && !isDestroyed() && !prefs.liteAsked()) askLiteSuggest(LiteSuggest.WHY); });
         }, "lite-suggest").start();
     }

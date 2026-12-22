@@ -315,6 +315,9 @@ final class ConfigSnapshot {
                 if (cc >= 0 && "0".equals(cur.getString(cc))) cityChosen = false;
                 int li = cur.getColumnIndex("lite");   // A14 «الوضع الخفيف»; an older screensaver says nothing: auto, as before
                 if (li >= 0) Ram.lite(c, cur.getString(li));
+                if (li >= 0 && !"auto".equals(cur.getString(li)) && cur.getString(li) != null) LiteOfferStore.answered(c);   // a choice of their own is an answer
+                int la = cur.getColumnIndex("lite_asked");   // 4.4: its question was answered in the settings: the home does not ask
+                if (la >= 0 && "1".equals(cur.getString(la))) LiteOfferStore.answered(c);
                 int hl = cur.getColumnIndex("home_layout");
                 if (hl >= 0 && cur.getString(hl) != null) homeLayout = cur.getString(hl);
                 int sp = cur.getColumnIndex("scene_packs");
