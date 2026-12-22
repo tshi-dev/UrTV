@@ -136,7 +136,7 @@ body.b-brick{background:#B8432E}html:not(.sm) body.b-brick{background:linear-gra
 .tl.up{box-shadow:0 0 0 5px #F2A93B;transform:translateY(-8px)}.tl.dn{opacity:.5}.tl.sent{box-shadow:0 0 0 5px #fff}
 .two{direction:ltr;display:grid;grid-template-columns:1fr 1fr;grid-gap:20px;width:100%}.endb{min-height:200px;border-radius:28px;background:rgba(255,255,255,.16);color:#fff;text-align:center;font-size:26px;font-weight:700;padding:20px 8px 16px}.endb svg{display:block;width:104px;height:104px;margin:0 auto 10px}
 .pad{width:100%;border-radius:34px;min-height:320px;flex:1 1 auto;max-height:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 14px;background:#16140F;color:#fff;overflow:hidden;position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;box-shadow:0 8px 0 rgba(0,0,0,.22)}
-.sm .pad{box-shadow:none}.pad *{pointer-events:none}.pad .q{font-size:22px}.pad .w{font-size:64px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;padding-bottom:8px}.pad .w.l{font-size:44px}.pad.see{background:#FBF8F1;color:#16140F}.pad.see.odd{background:#3A1A14;color:#fff}
+.sm .pad{box-shadow:none}.pad *{pointer-events:none}.pad .q{font-size:22px}.pad .w{font-size:44px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;padding-bottom:8px}.pad.see{background:#FBF8F1;color:#16140F}
 .pad.low{min-height:92px;flex:none;border-radius:24px;padding:10px 14px 14px}.pad.low .w{font-size:34px}.pad.low .q{font-size:18px}
 .box{width:100%;border-radius:28px;background:#FBF8F1;color:#16140F;font-size:30px;font-weight:700;line-height:1.4;padding:16px 18px 22px;text-align:center;overflow-wrap:anywhere}
 .faces{display:grid;grid-template-columns:1fr 1fr;grid-gap:14px;width:100%}.faces.m{grid-template-columns:repeat(3,1fr);grid-gap:10px}
@@ -163,15 +163,15 @@ var T = {
   ar: { room: 'الغرفة {0}', yourName: 'اسمك', yourColour: 'لونك', join: 'ادخل', joining: 'لحظة', loading: 'لحظة',
     inn: 'أنت داخل', ready: 'جاهزين؟', waitStart: 'ننتظر أن تبدأ اللعبة', inRoom: 'في الغرفة: {0}', leave: 'خروج', leaveSure: 'اضغط مرة ثانية للخروج',
     seen: 'شفتها', seenSub: 'اضغط بعد ما تحفظها', hidden: 'تمام، ننتظر الباقين', ok: 'صح', skip: 'تخطّي', foul: 'مخالفة', buzz: 'أنا!', ready: 'جاهز', tiltOn: 'فعّل الإمالة', tiltHint: 'نزّل الجوال = صح، ارفعه = تخطّي', got: 'صح {0}', skipped: 'تخطّي {0}', dunno: 'ما أدري', clear: 'امسح',
-    voted: 'سجّلنا اختيارك', send: 'أرسل', sent: 'وصلت إجابتك', e_taken: 'أحد سبقك لها، اختر شخصية ثانية', choose: 'اختر شخصيتك', tone: 'لون البشرة', toneOwn: 'لون البشرة الأصلي', whichEnd: 'أي طرف؟', bothFit: 'يركب على الاثنين', left: 'اليسار', right: 'اليمين', backTiles: 'رجوع للأحجار', endsT: 'أطراف الطاولة', holdMe: 'اضغط مطوّلًا وشوف كلمتك', again: 'اضغط مطوّلًا لو نسيت كلمتك', lift: 'ارفع إصبعك وتختفي', vote: 'صوّت', orderHint: 'اضغط بالترتيب الصح', undo: 'تراجع', typeHere: 'اكتب هنا', pick: 'اختر واحدًا', closed: 'أُغلقت الغرفة', closedSub: 'شكرًا للعب', bad: 'الرمز غلط', lost: 'انقطع', back: 'رجعنا',
+    voted: 'سجّلنا اختيارك', send: 'أرسل', sent: 'وصلت إجابتك', e_taken: 'أحد سبقك لها، اختر شخصية ثانية', choose: 'اختر شخصيتك', tone: 'لون البشرة', toneOwn: 'لون البشرة الأصلي', whichEnd: 'أي طرف؟', bothFit: 'يركب على الاثنين', left: 'اليسار', right: 'اليمين', backTiles: 'رجوع للأحجار', endsT: 'أطراف الطاولة', holdMe: 'اضغط مطوّلًا وشوف كلمتك', again: 'اضغط مطوّلًا لو نسيت كلمتك', lift: 'ارفع إصبعك وتختفي', vote: 'صوّت', orderHint: 'اضغط بالترتيب الصح', undo: 'تراجع', typeHere: 'اكتب هنا', pick: 'اختر واحدًا', closed: 'أُغلقت الغرفة', closedSub: 'شكرًا للعب', bad: 'الرمز غلط', lost: 'انقطع الاتصال، تأكد إنك على واي فاي التلفزيون', back: 'رجعنا',
     e_name0: 'اكتب اسمك أول', e_full: 'الغرفة ممتلئة', e_locked: 'محاولات كثيرة، انتظر دقيقة', e_gone: 'خرجت من الغرفة، ادخل من جديد', e_name: 'اختر اسمًا ثانيًا',
-    e_closed: 'اللعبة بدأت أو أُغلقت الغرفة', e_code: 'الرمز غلط', e_rate: 'بسرعة شوي، حاول مرة ثانية', e_net: 'تعذّر الاتصال، حاول مرة ثانية' },
+    e_closed: 'اللعبة بدأت أو أُغلقت الغرفة', e_code: 'الرمز غلط', e_rate: 'بسرعة شوي، حاول مرة ثانية', e_net: 'تعذّر الاتصال، تأكد إنك على واي فاي التلفزيون' },
   en: { room: 'Room {0}', yourName: 'Your name', yourColour: 'Your colour', join: 'Join', joining: 'One moment', loading: 'One moment',
     inn: "You're in", ready: 'Ready?', waitStart: 'Waiting for the game to start', inRoom: 'In the room: {0}', leave: 'Leave', leaveSure: 'Tap again to leave',
     seen: 'Got it', seenSub: 'Tap once you have it', hidden: 'Good, waiting for the others', ok: 'Right', skip: 'Skip', foul: 'Foul', buzz: 'Me!', ready: 'Ready', tiltOn: 'Turn on tilting', tiltHint: 'Tilt down = right, tilt up = skip', got: 'Right {0}', skipped: 'Skipped {0}', dunno: "Don't know", clear: 'Clear',
-    voted: 'Your choice is in', send: 'Send', sent: 'Your answer is in', e_taken: 'Someone took that one, pick another', choose: 'Pick your character', tone: 'Skin tone', toneOwn: 'The original skin tone', whichEnd: 'Which end?', bothFit: 'It fits both', left: 'Left', right: 'Right', backTiles: 'Back to your tiles', endsT: 'Ends of the table', holdMe: 'Press and hold to see your word', again: 'Press and hold if you forgot your word', lift: 'Lift your finger to hide it', vote: 'Vote', orderHint: 'Tap them in the right order', undo: 'Undo', typeHere: 'Type here', pick: 'Pick one', closed: 'The room is closed', closedSub: 'Thanks for playing', bad: 'The code is not right', lost: 'Connection lost', back: 'Back',
+    voted: 'Your choice is in', send: 'Send', sent: 'Your answer is in', e_taken: 'Someone took that one, pick another', choose: 'Pick your character', tone: 'Skin tone', toneOwn: 'The original skin tone', whichEnd: 'Which end?', bothFit: 'It fits both', left: 'Left', right: 'Right', backTiles: 'Back to your tiles', endsT: 'Ends of the table', holdMe: 'Press and hold to see your word', again: 'Press and hold if you forgot your word', lift: 'Lift your finger to hide it', vote: 'Vote', orderHint: 'Tap them in the right order', undo: 'Undo', typeHere: 'Type here', pick: 'Pick one', closed: 'The room is closed', closedSub: 'Thanks for playing', bad: 'The code is not right', lost: 'Connection lost, check you are on the TV’s Wi-Fi', back: 'Back',
     e_name0: 'Type your name first', e_full: 'The room is full', e_locked: 'Too many tries, wait a minute', e_gone: 'You left the room, join again', e_name: 'Pick another name',
-    e_closed: 'The game has started or the room is closed', e_code: 'The code is not right', e_rate: 'Too fast, try again', e_net: 'Could not connect, try again' }
+    e_closed: 'The game has started or the room is closed', e_code: 'The code is not right', e_rate: 'Too fast, try again', e_net: 'Could not connect, check you are on the TV’s Wi-Fi' }
 };
 var COLORS = ['#5AA9F0', '#F2705A', '#7BD88F', '#C28BFF', '#FFD15C', '#4FD1C5', '#FFB86B', '#8FD6FF'];
 var qs = new URLSearchParams(location.search);
@@ -373,10 +373,10 @@ function sizeHand() {
 window.addEventListener('resize', sizeHand);
 /* a word that is on the screen, and in the page, only while a finger (or a key) holds the box */
 var hideWord = null;
-function holdBox(word, odd, label, hint, low, seen) {
+function holdBox(word, label, hint, low, seen) {
   var p = h('div', 'pad' + (low ? ' low' : ''), null, { id: 'pad', role: 'button', tabindex: '0', 'aria-label': hint }), up = true;
   function shut() { p.className = 'pad' + (low ? ' low' : ''); p.textContent = ''; p.appendChild(h('div', 'q', hint)); up = true; hideWord = null; }
-  function open() { if (!up) return; up = false; p.className = 'pad see' + (low ? ' low' : '') + (odd ? ' odd' : ''); p.textContent = ''; if (label) p.appendChild(h('div', 'q', label)); p.appendChild(h('div', 'w' + (word.length > 9 ? ' l' : ''), word)); hideWord = shut; if (seen) seen(); }
+  function open() { if (!up) return; up = false; p.className = 'pad see' + (low ? ' low' : ''); p.textContent = ''; if (label) p.appendChild(h('div', 'q', label)); p.appendChild(h('div', 'w', word)); hideWord = shut; if (seen) seen(); }
   shut();
   p.addEventListener('pointerdown', function (ev) { if (ev.button) return; ev.preventDefault(); open(); try { p.setPointerCapture(ev.pointerId); } catch (e) {} });
   ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach(function (n) { p.addEventListener(n, function () { if (!up) shut(); }); });
@@ -392,13 +392,13 @@ function holdCard(c, got) {
   var x = c.x || {}, me = st.me || {}; look('brick');
   var b = h('button', 'go2 ' + (got == null ? 'g' : ''), got == null ? S.seen : S.hidden, { type: 'button', id: 'seen' }); if (got != null || !saw[c.id]) b.disabled = true;
   b.addEventListener('click', function () { send(0); });
-  scr('card-hold', [sadu(), h('div', 'nb1', [simple ? h('div', 'ttl', c.title) : h('div', 'big1', [man(me.p, 'n', 150)]), holdBox(c.text, x.o, x.s, S.holdMe, false, function () { saw[c.id] = 1; if (got == null) b.disabled = false; }), h('div', 'sml', S.lift), h('div', 'sml', c.note), h('div', 'push', [b, leaveBtn()])])]);
+  scr('card-hold', [sadu(), h('div', 'nb1', [simple ? h('div', 'ttl', c.title) : h('div', 'big1', [man(me.p, 'n', 150)]), holdBox(c.text, x.s, S.holdMe, false, function () { saw[c.id] = 1; if (got == null) b.disabled = false; }), h('div', 'sml', S.lift), h('div', 'sml', c.note), h('div', 'push', [b, leaveBtn()])])]);
 }
 function dot(k) { var d = h('div', 'dot'); d.style.background = COLORS[k] || COLORS[0]; return d; }
 function sayCard(c, got) {
   var x = c.x || {}, one = c.opts.length === 1, many = c.opts.length > 2; look(/^(night|felt|brick)$/.test(x.gr) ? x.gr : ground);
   var btns = c.opts.map(function (o, i) { var a = c.acts[i], b = h('button', 'go2' + (one || a === 9 ? ' g' : ''), o, { type: 'button', 'data-a': a }); if (got != null) b.disabled = true; b.addEventListener('click', function () { send(a); }); return b; });
-  scr('card-say', [sadu(), h('div', 'nb1', [h('div', 'big1', [man(x.w, x.f, many ? 112 : c.opts.length ? 170 : 210)]), simple && x.k != null && c.opts.length < 3 ? dot(x.k) : null, h('div', 'ttl', c.title), c.text ? h('div', many ? 'sml' : 'box', c.text) : null, c.note ? h('div', 'sml', c.note) : null, h('div', 'push', btns.concat([x.my ? holdBox(x.my.t, x.my.o, null, S.again, true) : null, leaveBtn()]))])]);
+  scr('card-say', [sadu(), h('div', 'nb1', [h('div', 'big1', [man(x.w, x.f, many ? 112 : c.opts.length ? 170 : 210)]), simple && x.k != null && c.opts.length < 3 ? dot(x.k) : null, h('div', 'ttl', c.title), c.text ? h('div', many ? 'sml' : 'box', c.text) : null, c.note ? h('div', 'sml', c.note) : null, h('div', 'push', btns.concat([x.my ? holdBox(x.my.t, null, S.again, true) : null, leaveBtn()]))])]);
 }
 function facesCard(c, got) {
   var x = c.x, n = c.opts.length; look('brick');

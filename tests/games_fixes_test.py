@@ -85,9 +85,12 @@ check("8: a step's text keeps its last line whole (font padding on, 12 px under 
 
 # 9: the room page
 lob = base[base.index("protected final void drawPhoneLobby"):]
-check("9: the lobby says it in two short lines on the code's own card («صوّروا الكود», «على نفس الواي فاي، أو اكتب العنوان»: the approved drawing) with the ADDRESS under them, never wider than the card (shrunk to fit), Latin digits, the code inside it: no separate code box",
-      'S.t("صوّروا الكود")' in lob and 'S.t("على نفس الواي فاي، أو اكتب العنوان")' in lob and "while (us > 26 && measure(url, us) > w - 60) us -= 2;" in lob and "inCard(qr, addr, " in lob and "phones.code" not in lob and "codeBox" not in lob)
-check("9: its words have their English", all(tsv.get(w) for w in ("صوّروا الكود", "على نفس الواي فاي، أو اكتب العنوان")))
+check("9: the lobby says it in two short lines on the code's own card («صوّروا الكود», «أو اكتب العنوان في المتصفح»: the approved drawing) with the ADDRESS under them, never wider than the card (shrunk to fit), Latin digits, the code inside it: no separate code box",
+      'S.t("صوّروا الكود")' in lob and 'S.t("أو اكتب العنوان في المتصفح")' in lob and "while (us > 26 && measure(url, us) > w - 60) us -= 2;" in lob and "inCard(qr, addr, " in lob and "phones.code" not in lob and "codeBox" not in lob)
+check("9: its words have their English", all(tsv.get(w) for w in ("صوّروا الكود", "أو اكتب العنوان في المتصفح")))
+
+check("9: the Wi-Fi rule has a band of its own in both looks, with what to do when the page does not open, and all of it has its English",
+      "lobbyWifi(scene.on());" in lob and all(f'S.t("{w}")' in lob and tsv.get(w) for w in ("كل الجوالات على نفس واي فاي التلفزيون", "كل الجوالات على واي فاي البيت نفسه", "ما فتحت الصفحة؟ طفّ بيانات الجوال والـVPN وشبكة الضيوف")))
 
 # 10: the rows are never under the fold
 su = base[base.index("protected final void setup("):base.index("private float chipRow")]

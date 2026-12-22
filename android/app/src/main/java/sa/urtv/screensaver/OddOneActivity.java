@@ -109,13 +109,12 @@ public class OddOneActivity extends GameActivity {
     /** what player `p` alone may see: the word, or that they are the one without it */
     private String secretWord(int p) { OddOneWords.Word w = game.secretFor(p); return w == null ? S.t("أنت اللي مو معنا") : w.text(en); }
     /** the owner's word travels with their own cards during the talk, so a finger can show it again */
-    private String mine(int p, int shown) { return "{" + phonePerson(shown, GamePeople.CALM) + ",\"my\":{\"t\":" + GamePhoneRoom.esc(secretWord(p)) + ",\"o\":" + (game.secretFor(p) == null ? 1 : 0) + "}}"; }
-    /** with phones: every player's word goes to their own phone at once, under their finger (the one outside gets «أنت اللي مو معنا»); the TV waits until they have seen it */
+    private String mine(int p, int shown) { return "{" + phonePerson(shown, GamePeople.CALM) + ",\"my\":{\"t\":" + GamePhoneRoom.esc(secretWord(p)) + "}}"; }
+    /** with phones: every player's word goes to their own phone at once, under their finger (the one outside gets «أنت اللي مو معنا» on the very same card: the same colours, sizes and lines, so a glance at a phone tells nothing); the TV waits until they have seen it */
     private void dealToPhones() {
         screen = Screen.SEEN; beeped = false; sel = 0; sent = ""; voted = 0;
         for (int p = 0; p < game.players; p++) {
-            boolean out = game.secretFor(p) == null;
-            phones.room.card(p, GamePhoneRoom.HOLD, names[p], secretWord(p), S.t("الموضوع: %s", game.topic.name(en)), null, null, -1, "{\"o\":" + (out ? 1 : 0) + ",\"s\":" + GamePhoneRoom.esc(out ? S.t("لا تبيّن!") : S.t("الكلمة")) + "}");
+            phones.room.card(p, GamePhoneRoom.HOLD, names[p], secretWord(p), S.t("الموضوع: %s", game.topic.name(en)), null, null, -1, "{\"s\":" + GamePhoneRoom.esc(S.t("لا تبيّن!")) + "}");
         }
         redraw();
     }

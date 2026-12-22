@@ -829,7 +829,7 @@ public abstract class GameActivity extends Activity {
         int here = in.length, shown = Math.min(Math.max(max, here), Math.max(4, here + (here < max ? 1 : 0)));   // a free seat always waits beside the ones who came
         if (here == 0) seated.clear();
         if (scene.on()) tent(in, names, here, shown); else tags(in, names, here, shown);
-        lobbyCode(scene.on());
+        lobbyCode(scene.on()); lobbyWifi(scene.on());
         int missing = min - here; boolean can = missing <= 0, way = remoteWay() != null;
         if (!way) lobbyBtn = 0;
         String word = can ? S.t("ابدأ") : missing == 1 ? S.t("ناقص لاعب") : S.t("ناقص %s", num(missing));
@@ -865,10 +865,10 @@ public abstract class GameActivity extends Activity {
     }
     /** the simple look: a name on its own colour, two in a row, three from the fifth on */
     private void tags(int[] in, java.util.List<String> names, int here, int shown) {
-        root.addView(text(gameName(), fitSize(gameName(), 120, 960, 170, 1), GameLook.WHITE, true), scene.box(970, 180, 110, 84));
-        int cols = shown > 4 ? 3 : 2, rows = (shown + cols - 1) / cols; float gap = rows > 2 ? 18 : 30, w = (970 - (cols - 1) * 20f) / cols, h = Math.min(160, (460 - (rows - 1) * gap) / rows), size = h * .42f;
+        root.addView(text(gameName(), fitSize(gameName(), 104, 960, 140, 1), GameLook.WHITE, true), scene.box(970, 150, 110, 70));
+        int cols = shown > 4 ? 3 : 2, rows = (shown + cols - 1) / cols; float gap = rows > 2 ? 18 : 30, w = (970 - (cols - 1) * 20f) / cols, h = Math.min(150, (360 - (rows - 1) * gap) / rows), size = h * .42f;
         for (int i = 0; i < shown; i++) {
-            float x = 1080 - w - (i % cols) * (w + 20), y = 320 + (i / cols) * (h + gap);
+            float x = 1080 - w - (i % cols) * (w + 20), y = 420 + (i / cols) * (h + gap);
             if (i < here) {
                 TextView t = tag(clip(names.get(i), size, w - 40), size, phoneColour(in[i]), GameLook.WORD, h);
                 if (!phones.room.connected(in[i])) t.setAlpha(.5f);
@@ -892,12 +892,39 @@ public abstract class GameActivity extends Activity {
         FrameLayout.LayoutParams qp = new FrameLayout.LayoutParams(px(side), px(side), Gravity.CENTER_HORIZONTAL | Gravity.TOP); qp.topMargin = px(full ? 38 : 60);
         qr.addView(new QuizActivity.QrView(this, QrCode.encode(phones.url + (en ? "?l=en" : ""))), qp);
         inCard(qr, centered(S.t("صوّروا الكود"), fitLine(S.t("صوّروا الكود"), full ? 52 : 72, w - 50), GameLook.WORD, true), full ? 446 : 566, full ? 80 : 112);
-        inCard(qr, centered(S.t("على نفس الواي فاي، أو اكتب العنوان"), fitLine(S.t("على نفس الواي فاي، أو اكتب العنوان"), full ? 32 : 38, w - 120), GameLook.soft(GameLook.WORD, 0xCC), false), full ? 528 : 684, 56);
+        inCard(qr, centered(S.t("أو اكتب العنوان في المتصفح"), fitLine(S.t("أو اكتب العنوان في المتصفح"), full ? 32 : 38, w - 120), GameLook.soft(GameLook.WORD, 0xCC), false), full ? 528 : 684, 56);
         String url = phones.url.replace("http://", "");   // for a phone whose camera reads no code: Latin digits always, the room's number is its end
         float us = full ? 40 : 48; while (us > 26 && measure(url, us) > w - 60) us -= 2;
         TextView addr = centered("\u2066" + url + "\u2069", us, GameLook.WORD, true); addr.setTextDirection(View.TEXT_DIRECTION_LTR); addr.setSingleLine(true);
         inCard(qr, addr, full ? 580 : 752, 66);
         root.addView(qr, scene.box(w, full ? 670 : 860, full ? 1310 : 1170, full ? 90 : 110));
+    }
+    /** the one rule of the phones, on a band of its own where the eye passes before the code: every phone on the TV's Wi-Fi, and what to do when the page does not open */
+    private void lobbyWifi(boolean full) {
+        float w = full ? 850 : 970, h = full ? 176 : 160;
+        FrameLayout f = new FrameLayout(this); f.setBackground(round(GameLook.GOLD, 32));
+        FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(px(96), px(96), Gravity.CENTER_VERTICAL | (en ? Gravity.LEFT : Gravity.RIGHT)); ip.leftMargin = ip.rightMargin = px(28);
+        f.addView(new WifiMark(this), ip);
+        String a = QuizActivity.onCable() ? S.t("كل الجوالات على واي فاي البيت نفسه") : S.t("كل الجوالات على نفس واي فاي التلفزيون"), b = S.t("ما فتحت الصفحة؟ طفّ بيانات الجوال والـVPN وشبكة الضيوف");
+        float in = w - 152 - 28;
+        band(f, text(a, fitLine(a, 52, in - 8), GameLook.WORD, true), in, 82, h / 2 - 78); band(f, text(b, fitLine(b, 34, in * .84f), GameLook.WORD, false), in, 58, h / 2 + 10);
+        f.setContentDescription(a + ". " + b);
+        root.addView(f, full ? scene.box(w, h, 430, 90) : scene.box(w, h, 110, 236));
+    }
+    private void band(FrameLayout f, TextView v, float w, float hgt, float y) {
+        v.setSingleLine(true); v.setGravity(Gravity.CENTER_VERTICAL | (en ? Gravity.LEFT : Gravity.RIGHT));
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(w), px(hgt), Gravity.TOP | (en ? Gravity.LEFT : Gravity.RIGHT)); p.leftMargin = p.rightMargin = px(152); p.topMargin = px(y); f.addView(v, p);
+    }
+    /** the Wi-Fi sign: three arcs and a dot */
+    private static final class WifiMark extends View {
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        WifiMark(android.content.Context c) { super(c); p.setColor(GameLook.WORD); p.setStrokeCap(android.graphics.Paint.Cap.ROUND); }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            float u = getWidth() / 24f, x = 12 * u, y = 19 * u;
+            p.setStyle(android.graphics.Paint.Style.STROKE); p.setStrokeWidth(2.5f * u);
+            for (int i = 1; i <= 3; i++) { float r = (1.2f + i * 4.4f) * u; c.drawArc(x - r, y - r, x + r, y + r, 225, 90, false, p); }
+            p.setStyle(android.graphics.Paint.Style.FILL); c.drawCircle(x, y, 1.9f * u, p);
+        }
     }
     private void inCard(FrameLayout card, View v, float y, float hgt) { FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, px(hgt), Gravity.TOP); p.topMargin = px(y); card.addView(v, p); }
 

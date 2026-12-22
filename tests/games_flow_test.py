@@ -53,8 +53,8 @@ check("the room: no «أغلق الغرفة» BUTTON (only the footer names what
       'button(S.t("أغلق الغرفة")' not in lob and "اللي دخلوا" not in lob and "codeBox" not in lob and "phones.code" not in lob and 'url = phones.url.replace("http://", "")' in lob and "TEXT_DIRECTION_LTR" in lob)
 check("the room (UI review at 720p, font 1.3): the address stands on one line inside its card (smaller first), «ناقص …» is the start button's own word (the approved drawing), the screen title stands 14 px higher so its tails clear the band (no padded line box: it clipped the dots under ب and ج)",
       "measure(url, us) > w - 60) us -= 2" in lob and "addr.setSingleLine(true)" in lob and "root.addView(text(big, 96, L.onDeep, true), at(1100, 130, 96, 40));" in base and "t.setPadding(0, 0, 0, px(14))" not in base)
-check("the room (UI review of the real build): «على نفس الواي فاي، أو اكتب العنوان» stands between the code and the address, and the setup header has no tag where the row «كيف تلعبون؟» says it",
-      'S.t("على نفس الواي فاي، أو اكتب العنوان")' in lob and "if (ph == null) {" in base and "wayWord(way), 30" in base)
+check("the room (UI review of the real build): «أو اكتب العنوان في المتصفح» stands between the code and the address, and the setup header has no tag where the row «كيف تلعبون؟» says it",
+      'S.t("أو اكتب العنوان في المتصفح")' in lob and "if (ph == null) {" in base and "wayWord(way), 30" in base)
 check("the room: the count only while short («ناقص لاعب» for one, «ناقص ٢» for more)",
       'can ? S.t("ابدأ") : missing == 1 ? S.t("ناقص لاعب") : S.t("ناقص %s", num(missing))' in lob)
 check("the room: «ابدأ» has the focus even while it is grey; «نلعب بالريموت» only when the game has a remote way",

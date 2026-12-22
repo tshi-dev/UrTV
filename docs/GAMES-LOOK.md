@@ -23,6 +23,9 @@ A switch beside the page's title: ▲ from the games reaches it, it is never the
 - How many play comes from `GameRegistry.players`; the test compares it with each game's own room.
 - **The banner's place** is beside the title, `SLOT_W` x `SLOT_H` = 800 x 128 on the 1920 x 1080 design. `banner(view, open)` fills it; `banner(null, null)` empties it, and then it takes no room and no focus. Takka's small banner stands there (docs/ADS.md).
 
+## A phone never gives its owner away
+What a phone shows in secret has one look for every player: the same colours, sizes, lines and buttons, whatever the word or the role. Every secret game follows it, and the page's test compares the outsider's open card with another player's.
+
 ## Moves stop behind another screen
 
 Every move goes through `GameScene`: `sway` (breathing, a jump), `pop` (someone sits down) and `once` (a tile that slides). `rest()` in onPause ends them all and puts each thing in its place; until `wake()` in onResume a late redraw draws still pictures.

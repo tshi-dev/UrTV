@@ -232,7 +232,11 @@ public class QuizGamesActivity extends Activity {
             int way = GameRegistry.way(g.id); int[] many = GameRegistry.players(g.id);
             String how = (many == null ? "" : playersWord(many[0], many[1]) + S.sep()) + GameActivity.wayWord(way);
             TextView mark = text(how, fit(medium, how, 34, w - 256, 60, 1, 1f), GameLook.WHITE, false); mark.setSingleLine(true); mark.setGravity(Gravity.CENTER_VERTICAL); mark.setContentDescription(how);
-            words.addView(mark, at(w - 252, 84, 252, 314));
+            words.addView(mark, at(w - 252, way > 0 ? 50 : 84, 252, way > 0 ? 308 : 314));
+            if (way > 0) {   // said before the game opens: the phones need the TV's Wi-Fi
+                String net = S.t("الجوالات على نفس الواي فاي"); TextView wifi = text(net, fit(medium, net, 30, w - 270, 50, 1, 1f), GameLook.soft(GameLook.WHITE, 0xD9), false); wifi.setSingleLine(true); wifi.setGravity(Gravity.CENTER_VERTICAL);
+                words.addView(wifi, at(w - 252, 48, 252, 356));
+            }
         }
     }
     private String playersWord(int a, int b) { boolean latin = DigitsText.isLatin(new Prefs(this).digits()); String x = DigitsText.convert(String.valueOf(a), latin), y = DigitsText.convert(String.valueOf(b), latin); return b > 10 ? S.t("%s إلى %s لاعبًا", x, y) : S.t("%s إلى %s لاعبين", x, y); }

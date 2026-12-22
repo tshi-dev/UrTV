@@ -415,6 +415,11 @@ public class QuizActivity extends Activity {
         try (java.io.InputStream in = getAssets().open(name)) { return Bounded.readAll(in, 4 << 20); } catch (Exception e) { return null; }
     }
     /** the TV's own address on the local network (Wi-Fi or cable): a private IPv4 one, never a public address */
+    /** the TV hangs on a cable: the phones are then on the home's Wi-Fi, not on «the TV's» */
+    static boolean onCable() {
+        try { InetAddress a = lanAddress(); NetworkInterface n = a == null ? null : NetworkInterface.getByInetAddress(a); return n != null && n.getName().startsWith("eth"); }
+        catch (java.net.SocketException e) { return false; }
+    }
     static InetAddress lanAddress() {
         try {
             Enumeration<NetworkInterface> all = NetworkInterface.getNetworkInterfaces();

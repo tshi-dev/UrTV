@@ -135,16 +135,19 @@ try {
   check('rejoin: the page opened again is in the same seat, with no name to type', (await ask('count')) === 'COUNT 2' && (await a.pg.$$('#hand .tl')).length === 1);
   await a.pg.click('#press'); await a.pg.waitForTimeout(400); check('tiles: «سحب» is its own answer', (await ask('reply 0')) === 'REPLY 1000');
   // ---- the word under the finger
-  send('hold 0 Sara~برتقالة~~~' + X({ o: 0, s: 'الكلمة' })); send('hold 1 Omar~أنت اللي مو معنا~~~' + X({ o: 1, s: 'لا تبيّن!' }));
+  send('hold 0 Sara~برتقالة~~~' + X({ s: 'لا تبيّن!' })); send('hold 1 Omar~أنت اللي مو معنا~~~' + X({ s: 'لا تبيّن!' }));
   await a.pg.waitForSelector('#pad', { timeout: 5000 }); await b.pg.waitForSelector('#pad', { timeout: 5000 });
   const has = p => p.evaluate(() => document.documentElement.outerHTML.includes('برتقالة'));
   check('hold: the word is nowhere in the page until the finger holds the box, and «شفتها» is off', !(await has(a.pg)) && await a.pg.$eval('#seen', x => x.disabled));
   const box = await (await a.pg.$('#pad')).boundingBox(); await a.pg.mouse.move(box.x + 60, box.y + 60); await a.pg.mouse.down();
   check('hold: under the finger the word shows', await has(a.pg) && (await a.pg.textContent('#pad .w')) === 'برتقالة');
   s1 = await small(a.pg); check('hold: the sizes hold here too', good(s1), JSON.stringify(s1));
+  { const bx = await (await b.pg.$('#pad')).boundingBox(); await b.pg.mouse.move(bx.x + 60, bx.y + 60); await b.pg.mouse.down();
+    const look = p => p.evaluate(() => { const o = [document.body, document.getElementById('pad'), ...document.querySelectorAll('#pad *')].map(e => { const s = getComputedStyle(e); return [e.className, s.backgroundColor, s.backgroundImage, s.color, s.fontSize, s.boxShadow].join('|'); }); o.push(document.querySelector('#pad .q').textContent, Math.round(document.getElementById('pad').getBoundingClientRect().height)); return JSON.stringify(o); });
+    const la = await look(a.pg), lb = await look(b.pg); check('hold: a glance tells nothing: the outsider\'s open card has the same colours, sizes and line as everyone\'s', la === lb, la + ' / ' + lb); await b.pg.mouse.up(); }
   await a.pg.mouse.up(); check('hold: the finger lifts and the word is gone from the page', !(await has(a.pg)) && !(await a.pg.$eval('#seen', x => x.disabled)));
   await a.pg.mouse.down(); await a.pg.evaluate(() => window.dispatchEvent(new Event('blur'))); check('hold: the phone asleep or another app in front hides it too', !(await has(a.pg))); await a.pg.mouse.up();
-  check('hold: the other phone never has the word, and this one never learns who is out', !(await has(b.pg)) && !(await ask('state 1')).includes('برتقالة') && (await ask('state 0')).includes('"o":0') && !(await ask('state 0')).includes('"o":1'));
+  check('hold: the other phone never has the word, and this one never learns who is out', !(await has(b.pg)) && !(await ask('state 1')).includes('برتقالة'));
   await a.pg.click('#seen'); await a.pg.waitForTimeout(400); check('hold: «شفتها» reaches the TV', (await ask('reply 0')) === 'REPLY 0');
   // ---- the talk: buttons with their own words, the own word still under the finger
   await a.pg.waitForTimeout(1100);
