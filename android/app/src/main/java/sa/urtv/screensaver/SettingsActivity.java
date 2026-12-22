@@ -271,7 +271,7 @@ public class SettingsActivity extends Activity {
             adFromSide = null;
             for (java.util.Map.Entry<String, View> i : sideItems.entrySet()) if (i.getValue() == was) adFromSide = i.getKey();
         });
-        if (adPlace() && AdGate.last(this).zadhm) adRoom(true);   // its place is kept while the home app is asked (onResume)
+        if (AdGate.last(this).zadhm) adRoom(true);   // its place is kept while the home app is asked (onResume)
         setContentView(root);
         render();
         justMade = true;
@@ -281,10 +281,7 @@ public class SettingsActivity extends Activity {
 
     // ---- Zadhm's line at the top of the settings (docs/ADS.md): shown once the home app says it may be, over the side list and the rows of every style
 
-    private LinearLayout settingsColumn; private boolean adRoomOn;
-
-    /** the styles that have the line. HOOK for the new «tvOS» settings (their own branch): give that screen ZadhmLine.ROOM at its top, as adRoom does, and take `ts == null` away. */
-    private boolean adPlace() { return ts == null; }
+    private LinearLayout settingsColumn; private boolean adRoomOn, front;
 
     /** the settings start lower, and nothing scrolls under the line */
     private void adRoom(boolean on) {
@@ -292,9 +289,10 @@ public class SettingsActivity extends Activity {
         adRoomOn = on;
         float s = getResources().getDisplayMetrics().widthPixels / 1920f;
         int room = Math.round(ZadhmLine.ROOM * s), under = Math.round((ZadhmLine.Y + ZadhmLine.H + 8) * s);   // the couch settings have 64 of their own over them
+        if (ts != null) under = Math.round((ZadhmLine.Y + ZadhmLine.TV_H + 8) * s);
         settingsColumn.setPadding(0, !on ? 0 : cs != null ? room : under, 0, 0);
         if (cs != null) return;
-        int own = dp(24);   // the 4.3.2 screen has its own space inside its two panes: that much less of it
+        int own = adOwn();
         list.setPadding(list.getPaddingLeft(), list.getPaddingTop() + (on ? -own : own), list.getPaddingRight(), list.getPaddingBottom());
         side.setPadding(side.getPaddingLeft(), side.getPaddingTop() + (on ? -own : own), side.getPaddingRight(), side.getPaddingBottom());
         FrameLayout.LayoutParams h = (FrameLayout.LayoutParams) hint.getLayoutParams();
@@ -302,8 +300,10 @@ public class SettingsActivity extends Activity {
         hint.setLayoutParams(h);
     }
 
+    /** the 4.3.2 screen and «tvOS» have a space of their own inside the two panes: that much less of it under the line («tvOS»: its title and rows go 92 down, as the others) */
+    private int adOwn() { return ts == null ? dp(24) : th.px(ZadhmLine.Y + ZadhmLine.TV_H + 8 - ZadhmLine.ROOM); }
+
     private void adAsk() {
-        if (!adPlace()) return;
         AdGate.ask(this, a -> {
             if (!a.zadhm) {
                 boolean had = adHas();
@@ -312,9 +312,9 @@ public class SettingsActivity extends Activity {
                 if (had) adDown();
                 return;
             }
-            if (adLine != null || (!adRoomOn && keyed)) return;   // never pushed in under the person's hand: from the next opening on
+            if (!front || adLine != null || (!adRoomOn && keyed)) return;   // never pushed in under the person's hand: from the next opening on
             adRoom(true);
-            adLine = new ZadhmLine(this, v -> {
+            adLine = new ZadhmLine(this, th, v -> {
                 try { startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.ZadhmActivity")); }
                 catch (RuntimeException e) { toast("تعذّر الفتح"); }
             });
@@ -341,11 +341,11 @@ public class SettingsActivity extends Activity {
         if (to != null) to.requestFocus();
     }
 
-    /** the 4.3.2 first screens name each button's ways (hub): their top buttons lead up to the line, never to themselves */
+    /** the 4.3.2 and the «tvOS» first screens name each button's ways and end the others there (TvosHub.ends): their top buttons lead up to the line while it is there */
     private void adWay() {
         if (!classic || !SettingsHub.hasTiles(screen)) return;
         for (View t : rows())
-            if (adLine != null && t.getNextFocusUpId() == t.getId()) t.setNextFocusUpId(R.id.ad_line);
+            if (adLine != null && t.getNextFocusUpId() == View.NO_ID) t.setNextFocusUpId(R.id.ad_line);
             else if (adLine == null && t.getNextFocusUpId() == R.id.ad_line) t.setNextFocusUpId(View.NO_ID);
     }
 
@@ -373,6 +373,7 @@ public class SettingsActivity extends Activity {
     protected void onPause() {
         super.onPause();
         prefs.lookChangedOnce();   // 4.5: whatever was changed here (the colours, the cards…), the home reads it now, while it is still behind this screen
+        front = false;
         if (adLine != null) adLine.stop();
     }
 
@@ -411,10 +412,11 @@ public class SettingsActivity extends Activity {
         render();
         // 4.4 #42 (R-473): a TV that needs «الظهور فوق التطبيقات» for the screensaver is asked once by itself (OverlayNeed), never another TV
         if (OverlayNeed.openByItself(prefs.overlayNeeded(), prefs.overlayAsked())) askSaverOverlay();
+        front = true;
         adAsk();
         liteSuggestSoon();   // review F141: «الوضع الخفيف» is suggested once on a slow processor, never turned on by itself
         // the home writes its state a moment after «UrTV النظيف» closes: one more question 1.5 s later, drawn only when the answer differs
-        root.postDelayed(() -> { if (!isFinishing() && !isDestroyed()) { cleanAsked = false; homeCleanSeen(); } }, 1500);
+        root.postDelayed(() -> { if (!isFinishing() && !isDestroyed()) { cleanAsked = false; homeCleanSeen(); if (front && adLine != null) adAsk(); } }, 1500);   // and Zadhm's line goes with «UrTV النظيف» on
     }
 
     /** Back on a category's rows (or on «البطاقات», «المزيد») goes back to the screen its button is on, the focus on that button; on the first screen it leaves. */
@@ -1676,14 +1678,17 @@ public class SettingsActivity extends Activity {
         final int left = Dir.rtl() ? 2 : 3, right = Dir.rtl() ? 3 : 2;
         for (int i = 0; i < tiles.size(); i++) {   // explicit ways (SettingsHub.next): nothing wraps, and right is right in the RTL rows
             View t = tiles.get(i);
-            t.setNextFocusUpId(tiles.get(SettingsHub.next(i, tiles.size(), 0, wide)).getId());
-            t.setNextFocusDownId(tiles.get(SettingsHub.next(i, tiles.size(), 1, wide)).getId());
-            t.setNextFocusLeftId(tiles.get(SettingsHub.next(i, tiles.size(), left, wide)).getId());
-            t.setNextFocusRightId(tiles.get(SettingsHub.next(i, tiles.size(), right, wide)).getId());
+            t.setNextFocusUpId(way(tiles, SettingsHub.next(i, tiles.size(), 0, wide)));
+            t.setNextFocusDownId(way(tiles, SettingsHub.next(i, tiles.size(), 1, wide)));
+            t.setNextFocusLeftId(way(tiles, SettingsHub.next(i, tiles.size(), left, wide)));
+            t.setNextFocusRightId(way(tiles, SettingsHub.next(i, tiles.size(), right, wide)));
+            TvosHub.ends(t);   // at an edge the key ends there: no button names itself (Android 8.0 follows such an arrow for ever once it is hidden)
         }
         adWay();
         restoreFocus(want, wasIndex, 0);
     }
+
+    private static int way(List<View> tiles, int to) { return to == SettingsHub.NONE ? View.NO_ID : tiles.get(to).getId(); }
 
     private View tile(final String cat, String name, int icon, String summary) {
         final LinearLayout card = new LinearLayout(this);
@@ -1931,7 +1936,8 @@ public class SettingsActivity extends Activity {
             scroll.requestLayout();
         }
         th.forget();
-        th.preview(side, TvosHub.PREVIEW_TOP);
+        if (adLine != null) adLine.colours();
+        th.preview(side, TvosHub.PREVIEW_TOP - (adRoomOn ? ZadhmLine.Y + ZadhmLine.TV_H + 8 - ZadhmLine.ROOM : 0));
         if (!homeRead) {
             homeRead = true;
             final long since = prefs.previousLookAt();
@@ -1989,6 +1995,7 @@ public class SettingsActivity extends Activity {
             if (want == null || !want.startsWith(LOOKS_ROW)) want = LOOKS_ROW + prefs.preset();
         }
         TvosHub.column(cards);
+        adWay();
         restoreFocus(want, wasIndex, 0);
     }
 

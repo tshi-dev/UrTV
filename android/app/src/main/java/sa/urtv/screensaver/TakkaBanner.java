@@ -5,18 +5,17 @@ import android.content.Context;
 /** Takka's banner in the games list (docs/ADS.md): the approved drawing's 1720 x 200 card. The list has the keys, so it says when the banner has the focus. */
 final class TakkaBanner extends AdKit.Box {
     static final int INK = TakkaLogo.INK, SAFFRON = TakkaLogo.SAFFRON, MINT = 0xFF9FE1CB, PAPER = 0xFFF7FBF8, PALE = 0xFFE6F2EC;
-    static final long EVERY_MS = 9000, ASK_MS = 500;   // the home app is asked what plays a moment before each turn
+    static final long EVERY_MS = 9000;
     /** the drawing's card, its place from the left (its shadow falls to the right in both languages), and the room its label and its ring need */
     static final int LEFT = 96, TOP = 232, W = 1720, H = 200, PAD = 32;
     private final AdKit.Card card; private final AdKit.Move intro, again;
     private boolean front, played;
-    private final Runnable look, turn = () -> { next(); again(); };
+    private final Runnable turn = () -> { next(); again(); }, first = this::come;
 
     TakkaBanner(Context c, AdKit.Quiet quiet) { this(c, quiet, new AdKit.Card(c.getResources().getDisplayMetrics().widthPixels / 1920f, INK, 30, 0, 0, 8, SAFFRON, PAD)); }
     private TakkaBanner(Context c, AdKit.Quiet quiet, AdKit.Card card) {
         super(c, card);
         this.card = card;
-        look = quiet::now;
         setContentDescription(S.t("إعلان: تكّة، العاب تفهمك"));
         AdKit.Box panel = card(new AdKit.Card(scale, PALE, 24, 0, 0, 0, 0), 6, 6, 620, 188);
         final TakkaLogo logo = panel.put(new TakkaLogo(c, 104 * scale, 202.8f * scale, 96.1f * scale), 0, 0, 620, 188);
@@ -52,12 +51,13 @@ final class TakkaBanner extends AdKit.Box {
     void front(boolean on) {
         if (front == on) return;
         front = on;
-        removeCallbacks(look); removeCallbacks(turn);
+        removeCallbacks(first); removeCallbacks(turn);
         if (!on) { intro.stop(); again.stop(); return; }
-        if (!played) { played = true; post(() -> { if (front) intro.play(); else intro.stop(); }); }
+        if (!played) { played = true; post(first); }
         next();
     }
-    private void next() { if (front && AdKit.moves(getContext())) { postDelayed(look, EVERY_MS - ASK_MS); postDelayed(turn, EVERY_MS); } }
+    private void come() { if (front) intro.play(); }
+    private void next() { if (front && AdKit.moves(getContext())) postDelayed(turn, EVERY_MS); }
     private void again() { if (front && isShown()) again.play(); }
     boolean moving() { return intro.running() || again.running(); }
 

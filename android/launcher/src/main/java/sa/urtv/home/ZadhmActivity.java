@@ -8,7 +8,6 @@ import android.view.animation.PathInterpolator;
 import android.widget.ImageView;
 
 import sa.urtv.home.phone.QrCode;
-import sa.urtv.home.tilawah.MusicService;
 
 /**
  * Zadhm's page (docs/ADS.md), opened from its banner in «تلاوة» and from its line in the settings (the screensaver app, by READ_NOW_PLAYING): the logo, the
@@ -16,7 +15,7 @@ import sa.urtv.home.tilawah.MusicService;
  */
 public class ZadhmActivity extends Activity {
     static final String URL = "https://zadhm.com";
-    private AdKit.Move move; private boolean played, front;
+    private AdKit.Move move; private boolean played, front; private final Runnable begin = this::begin;
 
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
 
@@ -44,7 +43,7 @@ public class ZadhmActivity extends Activity {
         code.card(new AdKit.Card(s, green, 10, 0, 0, 0, 0), 52, 574, 396, 82).word(R.drawable.ad_zadhm_site, 0xFFFFFFFF, 101.8f, 21.5f, 192.4f, 25);
         page.card(new AdKit.Card(s, 0, 8, 2, green, 0, 0), 1675, 76, 72.6f, 36).word(R.drawable.ad_zadhm_tag, green, 15, 7.5f, 42.3f, 18.5f);
         final PathInterpolator up = new PathInterpolator(.2f, .7f, .2f, 1f), draw = new PathInterpolator(.3f, 0f, .1f, 1f), slide = new PathInterpolator(.2f, .8f, .2f, 1f);
-        move = new AdKit.Move(page, 1900, MusicService::carryOurPlaying, ms -> {
+        move = new AdKit.Move(page, 1900, Ads.QUIET, ms -> {
             AdKit.rise(logo, AdKit.part(ms, 100, 900, up), 24 * s); AdKit.rise(name, AdKit.part(ms, 100, 900, up), 24 * s);
             AdKit.rise(slogan, AdKit.part(ms, 300, 900, up), 24 * s); AdKit.rise(about, AdKit.part(ms, 500, 900, up), 24 * s);
             AdKit.rise(facts, AdKit.part(ms, 700, 900, up), 24 * s); AdKit.rise(code, AdKit.part(ms, 700, 900, up), 24 * s);
@@ -56,21 +55,21 @@ public class ZadhmActivity extends Activity {
         move.hold();
     }
 
-    /** it comes once, when the family's settings (read on a thread) say it may be here; else it closes, still empty */
+    /** the family's settings are read (on a thread) at every return: closed at once when the page may not be here; it comes the first time only */
     @Override protected void onResume() {
         super.onResume();
         front = true;
-        if (played) return;
         final Context app = getApplicationContext();
         Thread t = new Thread(() -> {
             final boolean may = Ads.zadhm(app);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 if (!may) { finish(); return; }
-                if (front && !played) { played = true; getWindow().getDecorView().post(() -> { if (front) move.play(); }); }
+                if (front && !played) { played = true; getWindow().getDecorView().post(begin); }
             });
         }, "ad-page");
         t.setDaemon(true); t.start();
     }
-    @Override protected void onPause() { front = false; played = true; move.stop(); super.onPause(); }
+    private void begin() { if (front) move.play(); }
+    @Override protected void onPause() { front = false; played = true; getWindow().getDecorView().removeCallbacks(begin); move.stop(); super.onPause(); }
 }

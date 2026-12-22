@@ -37,9 +37,9 @@ public class NowPlayingProvider extends ContentProvider {
             k.addRow(new Object[]{sa.urtv.home.KidsNow.on(getContext()) ? 1 : 0});
             return k;
         }
-        if (uri != null && "ads".equals(uri.getLastPathSegment())) {   // 4.4 the two ads (read only, docs/ADS.md): whether each may be shown (AdRule), and whether anything plays (nothing moves then)
+        if (uri != null && "ads".equals(uri.getLastPathSegment())) {   // 4.4 the two ads (read only, docs/ADS.md): whether Takka and Zadhm's line in the settings may be shown (AdRule), and whether anything plays (nothing moves then; Ads.playbackChanged says when it changes)
             MatrixCursor k = new MatrixCursor(new String[]{"takka", "zadhm", "playing"});
-            k.addRow(new Object[]{sa.urtv.home.Ads.games(getContext()) ? 1 : 0, sa.urtv.home.Ads.zadhm(getContext()) ? 1 : 0, MusicService.carryOurPlaying() ? 1 : 0});
+            k.addRow(new Object[]{sa.urtv.home.Ads.games(getContext()) ? 1 : 0, sa.urtv.home.Ads.line(getContext()) ? 1 : 0, MusicService.carryOurPlaying() ? 1 : 0});
             return k;
         }
         if (uri != null && "pin_set".equals(uri.getLastPathSegment())) {   // «ابدأ بـ» «للصغار» waits for a PIN (read only: set or not, never the PIN)

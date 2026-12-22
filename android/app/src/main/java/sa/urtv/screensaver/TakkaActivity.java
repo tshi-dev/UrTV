@@ -2,8 +2,6 @@ package sa.urtv.screensaver;
 
 import android.app.Activity;
 import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Paint;
 import android.os.Bundle;
 import android.view.View;
 import android.view.animation.Interpolator;
@@ -16,7 +14,7 @@ import android.view.animation.PathInterpolator;
 public class TakkaActivity extends Activity {
     static final String URL = "https://takkagames.com";
     private static final Interpolator ASIDE = new PathInterpolator(.5f, 0f, .2f, 1f), THROW = new PathInterpolator(.15f, .7f, .4f, 1f);
-    private AdKit.Move move; private boolean played, front;
+    private AdKit.Move move; private boolean played, front; private final Runnable begin = this::begin;
 
     @Override protected void attachBaseContext(Context base) { super.attachBaseContext(S.wrap(base)); }
 
@@ -32,7 +30,7 @@ public class TakkaActivity extends Activity {
         final TakkaLogo logo = big.put(new TakkaLogo(this, 150 * s, 196 * s, 134.6f * s), 0, 0, 700, 260);
         big.setPivotX(0); big.setPivotY(0);
         final float fromX = (Dir.rtl() ? -560 : 70) * s, fromY = 300 * s;   // the logo first stands in the middle, 1.7 times as big (mirrored in English)
-        final Confetti confetti = Prefs.ramTier(this) == Prefs.RAM_NORMAL ? page.put(new Confetti(this, s), 0, 0, 1920, 1080) : null;   // as the games: none on a middling TV
+        final Confetti confetti = Prefs.ramTier(this) == Prefs.RAM_NORMAL ? new Confetti(page) : null;   // as the games: none on a middling TV
         final View slogan = page.word(R.drawable.ad_takka_slogan, ink, 117.9f, 384, 883.9f, 134.6f);
         final AdKit.Box names = page.put(new AdKit.Box(this, 8), 110, 590, 860, 183);
         int[] pictures = {R.drawable.ad_takka_g1, R.drawable.ad_takka_g2, R.drawable.ad_takka_g3, R.drawable.ad_takka_g4, R.drawable.ad_takka_g5};
@@ -62,27 +60,40 @@ public class TakkaActivity extends Activity {
         move.hold();
     }
 
-    @Override protected void onResume() { super.onResume(); front = true; if (!played) AdGate.ask(this, a -> { if (!a.takka) { finish(); return; } if (front && !played) { played = true; getWindow().getDecorView().post(() -> { if (front) move.play(); }); } }); }
-    @Override protected void onPause() { front = false; played = true; move.stop(); super.onPause(); }
+    /** the lock and kids mode are asked at every return, not at the first opening only: closed at once when the page may no longer be here */
+    @Override protected void onResume() {
+        super.onResume();
+        front = true;
+        AdGate.ask(this, a -> {
+            if (!a.takka) { finish(); return; }
+            if (front && !played) { played = true; getWindow().getDecorView().post(begin); }
+        });
+    }
+    private void begin() { if (front) move.play(); }
+    @Override protected void onPause() { front = false; played = true; getWindow().getDecorView().removeCallbacks(begin); move.stop(); super.onPause(); }
 
-    /** the website's burst of small squares when the bells ring: one view, there only while they fly */
-    private static final class Confetti extends View {
+    /** the website's burst of small squares when the bells ring: a few small views, each only moved, turned and faded */
+    private static final class Confetti {
+        static final int MANY = 12;
         private static final int[] COLOURS = {TakkaLogo.SAFFRON, 0xFF1F6F5C, TakkaBanner.MINT, TakkaLogo.INK};
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); private final float s; private float t;
-        Confetti(Context c, float s) { super(c); this.s = s; setVisibility(GONE); }
-        void at(float part) {
-            boolean on = part > 0f && part < 1f;
-            if (on != (getVisibility() == VISIBLE)) setVisibility(on ? VISIBLE : GONE);
-            if (on) { t = part; invalidate(); }
+        private final View[] bits = new View[MANY]; private final float s;
+        /** all of them in the middle of the logo, unseen */
+        Confetti(AdKit.Box page) {
+            s = page.scale;
+            for (int i = 0; i < MANY; i++) {
+                android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+                d.setColor(COLOURS[i % 4]); d.setCornerRadius(5 * s);
+                bits[i] = page.put(new View(page.getContext()), 1100, 470, 20, 20);
+                bits[i].setBackground(d); bits[i].setAlpha(0f);
+            }
         }
-        @Override protected void onDraw(Canvas g) {
-            float go = THROW.getInterpolation(t), seen = t < .08f ? THROW.getInterpolation(t / .08f) : t < .7f ? 1f : 1f - THROW.getInterpolation((t - .7f) / .3f);
-            g.scale(s, s); g.translate(Dir.rtl() ? 810 : 1110, 480);
-            for (int i = 0; i < 34; i++) {
-                double a = i / 34.0 * 6.283; float r = (360 + i * 97 % 260) * go;
-                p.setColor(COLOURS[i % 4]); p.setAlpha(Math.round(255 * seen));
-                g.save(); g.translate((float) Math.cos(a) * r * 1.3f, (float) Math.sin(a) * r); g.rotate(i * 70 * go);
-                g.drawRoundRect(-10, -10, 10, 10, 5, 5, p); g.restore();
+        void at(float t) {
+            boolean on = t > 0f && t < 1f;
+            float go = on ? THROW.getInterpolation(t) : 0f, seen = !on ? 0f : t < .08f ? THROW.getInterpolation(t / .08f) : t < .7f ? 1f : 1f - THROW.getInterpolation((t - .7f) / .3f);
+            for (int i = 0; i < MANY; i++) {
+                double a = i * 6.283 / MANY; float r = (360 + i * 97 % 260) * go * s;
+                View v = bits[i];
+                v.setAlpha(seen); v.setTranslationX((float) Math.cos(a) * r * 1.3f); v.setTranslationY((float) Math.sin(a) * r); v.setRotation(i * 70 * go);
             }
         }
     }

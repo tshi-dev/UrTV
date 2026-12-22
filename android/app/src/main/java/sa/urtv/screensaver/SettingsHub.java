@@ -339,26 +339,27 @@ final class SettingsHub {
 
     /**
      * The D-pad on a screen of buttons, two to a row, the first on the right (an Arabic screen); with {@code wide} the first button is alone
-     * on the top line: the button a key goes to from button {@code i} of {@code n}, or {@code i} itself at an edge (nothing wraps).
+     * on the top line: the button a key goes to from button {@code i} of {@code n}, or NONE at an edge (nothing wraps, and no button is ever its own next).
      * dir: 0 up, 1 down, 2 left, 3 right.
      */
+    static final int NONE = -1;
     static int next(int i, int n, int dir, boolean wide) {
         if (!wide) return next(i, n, dir);
-        if (i == 0) return dir == 1 && n > 1 ? 1 : 0;              // the wide one: down to the right one under it
-        int j = next(i - 1, n - 1, dir);                         // the pairs under it, counted from 0
+        if (i == 0) return dir == 1 && n > 1 ? 1 : NONE;              // the wide one: down to the right one under it
         if (dir == 0 && i - 1 < 2) return 0;                     // up from the first pair: the wide one
-        return j + 1;
+        int j = next(i - 1, n - 1, dir);                         // the pairs under it, counted from 0
+        return j == NONE ? NONE : j + 1;
     }
 
     /** {@link #next(int, int, int, boolean)} without a wide button. */
     static int next(int i, int n, int dir) {
         int col = i % 2;
         switch (dir) {
-            case 0: return i >= 2 ? i - 2 : i;
-            case 1: return i + 2 < n ? i + 2 : i;
-            case 2: return col == 0 && i + 1 < n ? i + 1 : i;   // the second of a row is on the left of the first
-            case 3: return col == 1 ? i - 1 : i;
-            default: return i;
+            case 0: return i >= 2 ? i - 2 : NONE;
+            case 1: return i + 2 < n ? i + 2 : NONE;
+            case 2: return col == 0 && i + 1 < n ? i + 1 : NONE;   // the second of a row is on the left of the first
+            case 3: return col == 1 ? i - 1 : NONE;
+            default: return NONE;
         }
     }
 

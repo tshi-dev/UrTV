@@ -41,19 +41,28 @@ final class AdKit {
 
     /** a picture at a moment of its move */
     interface Pose { void at(float ms); }
-    /** true: nothing may move now (the Quran, the radio or an adhan plays) */
-    interface Quiet { boolean now(); }
+    /** told that something plays, or may (true), or that nothing does (false); on any thread */
+    interface Heard { void heard(boolean plays); }
+    /**
+     * Whether the Quran, the radio or an adhan plays. One look: the answer asked for now, never one from before, and after it `true` at once each time the
+     * playback changes, until the look is ended. Whoever cannot tell says true.
+     */
+    interface Quiet { Runnable listen(Heard h); }
 
     /** animations are on in the TV's settings and this is not a weak TV («الوضع الخفيف») */
     static boolean moves(Context c) {
         return Motion.move(c) > 0 && Settings.Global.getFloat(c.getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f;
     }
 
-    /** One move of a view, from 0 to `end` ms. Stopped, or not allowed to move, the view stands finished. It stops by itself when its view leaves the screen. */
+    /**
+     * One move of a view, from 0 to `end` ms. It starts only after a fresh answer that nothing plays, and any change of the playback ends it. Stopped, not allowed
+     * to move, or with no answer, the view stands finished. It stops by itself when its view leaves the screen.
+     */
     static final class Move implements View.OnAttachStateChangeListener {
-        private static final long LOOK_MS = 500;   // how often a running move asks whether something plays now
+        static final long WAIT_MS = 1500;   // no answer by then: as if something plays
         private final View view; private final Pose pose; private final float end; private final Quiet quiet;
-        private ValueAnimator run;
+        private ValueAnimator run; private Runnable look; private int turn; private boolean waits;
+        private final Runnable late = () -> { if (waits) stop(); };
 
         Move(View view, float end, Quiet quiet, Pose pose) { this.view = view; this.end = end; this.quiet = quiet; this.pose = pose; view.addOnAttachStateChangeListener(this); }
 
@@ -62,32 +71,47 @@ final class AdKit {
         /** the picture its move starts from, until play() (finished, where nothing may move) */
         void hold() { pose.at(moves(view.getContext()) ? 0f : end); }
 
-        /** from its start; false: it stands finished instead */
-        boolean play() {
-            stop();
-            if (!view.isAttachedToWindow() || !moves(view.getContext()) || quiet.now()) return false;
+        /** from its start, once the answer is there; till then the view stays as it is */
+        void play() {
+            over();
+            if (!view.isAttachedToWindow() || !moves(view.getContext())) { pose.at(end); return; }
+            final int mine = turn;
+            waits = true;
+            view.postDelayed(late, WAIT_MS);
+            look = quiet.listen(plays -> view.post(() -> {
+                if (mine != turn) return;   // stopped, or another play, meanwhile
+                if (plays) stop(); else if (waits) start();
+            }));
+        }
+
+        private void start() {
+            waits = false;
+            view.removeCallbacks(late);
+            if (!view.isAttachedToWindow() || !moves(view.getContext())) { stop(); return; }
             final ValueAnimator a = ValueAnimator.ofFloat(0f, end);
-            final long[] looked = {0};
             a.setDuration((long) end); a.setInterpolator(new LinearInterpolator());
             a.addUpdateListener(x -> {
                 if (run != a) return;
-                long now = a.getCurrentPlayTime();
-                if (now - looked[0] >= LOOK_MS) { looked[0] = now; if (quiet.now()) { stop(); return; } }
                 pose.at((Float) a.getAnimatedValue());
-                if (a.getAnimatedFraction() >= 1f) run = null;
+                if (a.getAnimatedFraction() >= 1f) over();
             });
             run = a;
             pose.at(0f);
             a.start();
-            return true;
         }
 
-        void stop() {
-            ValueAnimator was = run;
-            run = null;
+        /** nothing of this move is left to come: no answer, no frame */
+        private void over() {
+            turn++;
+            waits = false;
+            view.removeCallbacks(late);
+            Runnable l = look; look = null;
+            if (l != null) l.run();
+            ValueAnimator was = run; run = null;
             if (was != null) was.cancel();
-            pose.at(end);
         }
+
+        void stop() { over(); pose.at(end); }
 
         @Override public void onViewAttachedToWindow(View v) { }
         @Override public void onViewDetachedFromWindow(View v) { stop(); }
@@ -161,12 +185,12 @@ final class AdKit {
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
-    /** an ad (or its X) that OK opens: silent, with its ring; it names nobody as its next focus, itself least of all (Android 8.0, FocusLoop) */
+    /** an ad (or its X) that OK opens: silent, with its ring (`c` null: it shows its focus itself); it names nobody as its next focus, itself least of all (Android 8.0, FocusLoop) */
     static void button(View v, Card c, String says, View.OnClickListener ok) {
         v.setFocusable(true); v.setClickable(true); v.setSoundEffectsEnabled(false);
         if (android.os.Build.VERSION.SDK_INT >= 26) v.setDefaultFocusHighlightEnabled(false);
         v.setContentDescription(says);
-        v.setOnFocusChangeListener((x, has) -> c.focus(has));
+        if (c != null) v.setOnFocusChangeListener((x, has) -> c.focus(has));
         v.setOnClickListener(ok);
     }
 

@@ -114,24 +114,24 @@ check("a row not named goes with its header's category at run time (none is ever
 # ---- the D-pad on a screen of buttons: two to a row from the right, the first screen's first one wide; nothing wraps
 scr = {l.split(" ")[1]: (int(l.split(" ")[2]), l.split(" ")[3] == "true") for l in rest if l.startswith("screen ")}
 nxt = {(m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4))): int(m.group(5))
-       for m in (re.match(r"next (\S+) (\d+) (\d+) (\d+) = (\d+)", l) for l in rest if l.startswith("next "))}
+       for m in (re.match(r"next (\S+) (\d+) (\d+) (\d+) = (-?\d+)", l) for l in rest if l.startswith("next "))}   # -1 (NONE): the key ends there; no button is its own next (Android 8.0)
 for name, (n, wide) in scr.items():
     off = 1 if wide else 0   # the pairs start after the wide one
     pair = lambda i: (i - off) // 2
     col = lambda i: (i - off) % 2
-    ok = all(nxt[(name, i, n, 3)] == (i - 1 if col(i) == 1 else i) and nxt[(name, i, n, 2)] == (i + 1 if col(i) == 0 and i + 1 < n else i)
+    ok = all(nxt[(name, i, n, 3)] == (i - 1 if col(i) == 1 else -1) and nxt[(name, i, n, 2)] == (i + 1 if col(i) == 0 and i + 1 < n else -1)
              for i in range(off, n))
     check(f"RTL on «{name}»: RIGHT goes to the right one of the pair (the first), LEFT to the left one; the edges stay", ok,
           {i: (nxt[(name, i, n, 2)], nxt[(name, i, n, 3)]) for i in range(n)})
-    ok = all(nxt[(name, i, n, 0)] == (i - 2 if pair(i) >= 1 else (0 if wide else i)) and nxt[(name, i, n, 1)] == (i + 2 if i + 2 < n else i) for i in range(off, n))
+    ok = all(nxt[(name, i, n, 0)] == (i - 2 if pair(i) >= 1 else (0 if wide else -1)) and nxt[(name, i, n, 1)] == (i + 2 if i + 2 < n else -1) for i in range(off, n)) and all(j != i for (_, i, _, _), j in nxt.items())
     check(f"UP and DOWN on «{name}» go a row up and down; the top row stays (or, under the wide one, goes up to it), the bottom row stays", ok,
           {i: (nxt[(name, i, n, 0)], nxt[(name, i, n, 1)]) for i in range(n)})
     seen, todo = {0}, [0]
     while todo:
         i = todo.pop()
         for d in range(4):
-            j = nxt.get((name, i, n, d), i)
-            if j not in seen: seen.add(j); todo.append(j)
+            j = nxt.get((name, i, n, d), -1)
+            if j >= 0 and j not in seen: seen.add(j); todo.append(j)
     check(f"every button of «{name}» is reachable from the first with the D-pad", seen == set(range(n)), sorted(set(range(n)) - seen))
 icons = st[st.index("private static int hubIcon(String cat)"):].split("\n    }\n")[0]
 summ = st[st.index("private String hubSummary(String cat)"):].split("\n    }\n")[0]

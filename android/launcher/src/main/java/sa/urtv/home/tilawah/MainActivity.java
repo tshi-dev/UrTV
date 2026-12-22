@@ -221,8 +221,11 @@ public class MainActivity extends Activity {
         while (target < adapter.getCount() && adapter.rows.get(target).header) target++;
         if (target >= adapter.getCount()) target = 0;
         focusList(target);
-        if (ad != null) list.post(() -> { if (ad != null) ad.ready(); });   // after the list has the focus
+        front = true;
+        if (ad != null) list.post(adReady);   // after the list has the focus
     }
+    private boolean front;
+    private final Runnable adReady = () -> { if (front && ad != null) ad.ready(); };
 
     /** the name and its line end before the ad's corner: a long name («Quran and Adhan») is a little smaller, a line with no room left is not shown */
     private void besideAd() {
@@ -236,7 +239,7 @@ public class MainActivity extends Activity {
         if (wide + between + line.getPaint().measureText(line.getText().toString()) > room) line.setVisibility(View.GONE);
     }
 
-    @Override protected void onPause() { if (ad != null) ad.stop(); super.onPause(); }
+    @Override protected void onPause() { front = false; list.removeCallbacks(adReady); if (ad != null) ad.stop(); super.onPause(); }
 
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);

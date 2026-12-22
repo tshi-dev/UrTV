@@ -12,7 +12,7 @@ import android.widget.FrameLayout;
 /** Zadhm's banner in the empty corner of «تلاوة» (docs/ADS.md): the approved drawing's 860 x 164 card. It comes once, then stands still; OK opens its page. */
 public final class ZadhmBanner extends AdKit.Box {
     private static final int GOLD = 0xFFC59B47;
-    private final AdKit.Move come;
+    private final AdKit.Move come; private final Runnable begin = this::begin;
 
     /** the banner in its corner, or null where no ad may stand; it takes no focus until ready() */
     public static ZadhmBanner in(FrameLayout screen) {
@@ -40,7 +40,7 @@ public final class ZadhmBanner extends AdKit.Box {
         line.setBackgroundColor(GOLD);
         line.setPivotX(Dir.rtl() ? px(856) : 0);
         final PathInterpolator up = new PathInterpolator(.2f, .7f, .2f, 1f), draw = new PathInterpolator(.3f, 0f, .1f, 1f);
-        come = new AdKit.Move(this, 1900, sa.urtv.home.tilawah.MusicService::carryOurPlaying, ms -> {
+        come = new AdKit.Move(this, 1900, Ads.QUIET, ms -> {
             AdKit.rise(this, AdKit.part(ms, 100, 900, up), 24 * scale);
             AdKit.rise(slogan, AdKit.part(ms, 300, 900, up), 24 * scale);
             AdKit.rise(what, AdKit.part(ms, 500, 900, up), 24 * scale);
@@ -53,7 +53,9 @@ public final class ZadhmBanner extends AdKit.Box {
     /** the pixels the screen's own first line has beside the banner, a gap of 28 between them */
     public float roomBeside() { return (1920 - 2 * 144 - 860 - 28) * scale; }
     /** the screen has its own focus: from now on an arrow reaches the banner; the first time it also comes into its place */
-    public void ready() { if (!isFocusable()) { setFocusable(true); post(come::play); } }
-    /** the screen is no longer in front */
-    public void stop() { come.stop(); }
+    public void ready() { if (!isFocusable()) { setFocusable(true); front = true; post(begin); } }
+    private boolean front;
+    private void begin() { if (front) come.play(); }
+    /** the screen is no longer in front: nothing of the ad is left to start */
+    public void stop() { front = false; removeCallbacks(begin); come.stop(); }
 }
