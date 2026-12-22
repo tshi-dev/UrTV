@@ -25,7 +25,7 @@ check("a row of «الشكل» (one tree for every settings style, 4.4 beta 4), 
 check("the agent's command: saver.sh appsalign center|right|left; another word is refused", "appsalign) set1 appsalign" in read(ROOT / "optimize/saver.sh")
       and 'p.setAppsAlign(i.getStringExtra("appsalign"))' in recv and '"error: appsalign is one of center right left"' in recv)
 check("the provider gives apps_align; the home reads it (an older screensaver says nothing: centre) and keeps it in every copy",
-      '"apps_align", "lite_asked"});' in prov and "p.appsAlign(), p.liteAsked()" in prov and 'cur.getColumnIndex("apps_align")' in snap and snap.count("appsAlign = appsAlign") >= 4
+      '"apps_align", "lite_asked", "cards_place"});' in prov and "p.appsAlign(), p.liteAsked()" in prov and 'cur.getColumnIndex("apps_align")' in snap and snap.count("appsAlign = appsAlign") >= 4
       and 'appsAlign = "center";' in snap)
 check("the row's gravity: centre, the screen's right or its left (absolute: the same in Arabic and English), set when the value changes",
       "alignApps(cfg.appsAlign);" in main and "dockRow.setGravity(FavBar.alignGravity(align));" in main

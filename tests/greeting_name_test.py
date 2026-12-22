@@ -23,7 +23,7 @@ check("the provider gives it as «greeting_name» and the home reads it (none fo
       '"greeting_name"' in prov and "p.greetingName()" in prov and 'getColumnIndex("greeting_name")' in snap and 'String greetingName = "";' in snap)
 check("every snapshot copy keeps it (withFragment, asStale, and 4.5 withLook)", snap.count("c.greetingName = greetingName;") == 3)
 check("the greeting gets the name in both branches (weather on and off), through GreetingText.withName",
-      greet.count("GreetingText.withName(") == 2 and greet.count("snap.greetingName") == 2 and "static String withName(" in gt and "\\u2068" in gt)
+      greet.count("GreetingText.withName(d == null ? (") == 1 and ": GreetingText.greeting(GreetingText.part(" in greet and greet.count(", snap.greetingName);") == 1 and greet.count("greeting.setText(words(") == 2 and "static String withName(" in gt and "\\u2068" in gt)
 check("the settings row opens a dialog, and «بدون اسم» clears it", 'row("اسمك في التحية"' in t(app + "SettingsActivity.java") and "private void askGreetingName()" in t(app + "SettingsActivity.java"))
 check("the agent: saver.sh greetingname NAME|off, the receiver refuses an empty or too long name, show says it",
       "greetingname)" in t("optimize/saver.sh") and 'getStringExtra("greetingname")' in rcv and '"\\ngreetingname: "' in rcv and "Prefs.NAME_MAX" in rcv)

@@ -103,10 +103,10 @@
   html.couch.big .week li.cf{padding:0!important}
   html.couch.big li.cf .cfl{font-size:calc(24*var(--u)*var(--cl,1))}
   html.couch.big .week.fact li.cf .cfl{font-size:calc(22*var(--u)*var(--cl,1))}
-  html.couch.big li.cf .cfm em{font-style:normal;font-weight:400;font-size:calc(28*var(--u));margin-inline-start:calc(28*var(--u));color:var(--hsub,rgba(255,255,255,.86))}
+  html.couch.big li.cf .cfm em{font-style:normal;font-weight:400;font-size:calc(28*var(--u));-webkit-margin-start:calc(28*var(--u));margin-inline-start:calc(28*var(--u));color:var(--hsub,rgba(255,255,255,.86))}
   html.couch.widget .mid .week.lf{box-shadow:inset 0 0 0 calc(4*var(--u)) var(--hink,#fff)!important}
   html.couch.big.widget .mid .week.lf{box-shadow:none!important;z-index:0;overflow:visible!important}
-  html.couch.big .week.lf::before{display:block!important;z-index:-1!important;content:'';position:absolute;inset:calc(14*var(--u)) calc(-20*var(--u));border:0;border-radius:calc(22*var(--u));background:none;box-shadow:inset 0 0 0 calc(4*var(--u)) var(--hink,#fff)}
+  html.couch.big .week.lf::before{display:block!important;z-index:-1!important;content:'';position:absolute;top:calc(14*var(--u));bottom:calc(14*var(--u));left:calc(-20*var(--u));right:calc(-20*var(--u));border:0;border-radius:calc(22*var(--u));background:none;box-shadow:inset 0 0 0 calc(4*var(--u)) var(--hink,#fff)}
   html.couch .mid .week.held{background:rgba(128,128,128,.34)!important;border-radius:calc(28*var(--u))}
   html.couch.big .mid .week.held{background:none!important}html.couch.big .mid .week.held.lf::before{background:rgba(128,128,128,.34)}
   /* 4.4 «tvOS» (#hero=1, LAYOUT.md §11): one card at a time, its words alone on the photo at the start side; the shade under them is the launcher's (TvosShade). Sizes in
@@ -130,7 +130,7 @@
   html.hero li.hf .hs{font-weight:400;font-size:calc(var(--hs,30)*var(--u));line-height:1.35;margin-top:calc(12*var(--u));opacity:.86;white-space:nowrap}
   html.hero li.hf .hs.two{white-space:normal}
   html.hero li.hf .brk,html.hero li.hf .brk span{overflow-wrap:break-word!important}   /* a word longer than the place itself */
-  html.hero li.hf .hs .cfg{display:inline-block;margin-inline-start:calc(24*var(--u));vertical-align:middle}html.hero li.hf .cfg svg{display:block;width:calc(160*var(--u));height:calc(40*var(--u));overflow:visible;fill:none;stroke:#6fe39a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}html.hero li.hf .cfg.dw svg{stroke:#ff9a8f}
+  html.hero li.hf .hs .cfg{display:inline-block;-webkit-margin-start:calc(24*var(--u));margin-inline-start:calc(24*var(--u));vertical-align:middle}html.hero li.hf .cfg svg{display:block;width:calc(160*var(--u));height:calc(40*var(--u));overflow:visible;fill:none;stroke:#6fe39a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}html.hero li.hf .cfg.dw svg{stroke:#ff9a8f}
   html.hero li.hf .hdot{font-size:0}
   html.hero li.hf .hdot::before{content:'';display:inline-block;width:calc(5*var(--u));height:calc(5*var(--u));margin:0 calc(9*var(--u));border-radius:50%;background:currentColor;vertical-align:calc(8*var(--u))}
   html.hero li.hf .hx{display:flex;margin-top:calc(18*var(--u));width:max-content}
@@ -1446,7 +1446,7 @@ const _num = (k, d) => { const v = parseFloat(_Q.get(k)); return isNaN(v) ? d : 
 // the city's time zone, #tz=: the clock, prayers, matches and dates all go by it
 const _tzOk = z => { try{ new Intl.DateTimeFormat('en',{timeZone:z}); return true; }catch(e){ return false; } };
 // the cards a slot can show (Prefs.PANELS in the app is the same list); «none» is the absence of one
-const CARD_KINDS = ['shows','prayers','forecast','hourly','prayerrow','nextprayer','matches','nextmatch','matchday','livenow','minitable','nextmatches','yesterday','weekend','cuppath','formula','national','verse','hadith','wisdom','adhkar','stocks','tasks','year','smart','today','album','countdown'];
+const CARD_KINDS = ['shows','prayers','forecast','hourly','prayerrow','nextprayer','matches','nextmatch','matchday','livenow','minitable','nextmatches','yesterday','weekend','cuppath','formula','national','verse','hadith','wisdom','adhkar','stocks','tasks','year','smart','today','countdown','album'];
 const CONFIG = {
   city: _Q.get('city') || 'الرياض',
   latitude: _num('lat', 24.7136),
@@ -4363,8 +4363,8 @@ function cardWords(){
   return JSON.stringify(CARDS.filter(c => c.eff && c.kind !== 'album' && c.ul).map(c => {
     if(none(c)) return {k: c.kind, none: 1};
     if(c.ul.querySelector('li.empty') || !c.ul.firstElementChild) return null;   // not yet, or no network: what was kept stays
-    let f; try{ f = couchForm(c); if(f.t) f = {...couchFact(c, f)}; }catch(e){ return null; }
-    return f && f.m ? {k: c.kind, l: f.l, m: f.short || f.m, s: (f.s || []).filter(Boolean).slice(0, 2), ...(f.g ? {g: f.g} : {})} : null;
+    let f; try{ f = couchForm(c); if(f.t) f = couchFact(c, f); }catch(e){ return null; }
+    return f && f.m ? Object.assign({k: c.kind, l: f.l, m: f.short || f.m, s: (f.s || []).filter(Boolean).slice(0, 2)}, f.g ? {g: f.g} : {}) : null;
   }).filter(Boolean));
 }
 const COUCH_LONG = ['verse', 'hadith', 'wisdom', 'adhkar'];
@@ -4377,7 +4377,7 @@ function couchCards(){
     for(let k = 0; k < 14; k++){
       let f;
       try{ f = couchForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'لا تتوفر بيانات الآن', s: []}; }
-      if(BIG) f = CARDS.indexOf(c) ? couchFact(c, f) : {...f, em: (f.s || []).filter(Boolean).slice(0, 2).join(' '), s: [], g: null};
+      if(BIG) f = CARDS.indexOf(c) ? couchFact(c, f) : Object.assign({}, f, {em: (f.s || []).filter(Boolean).slice(0, 2).join(' '), s: [], g: null});
       const s = (f.s || []).filter(Boolean).slice(0, 2);
       const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}${f.em && !f.t ? `<em dir="auto">${esc(f.em)}</em>` : ''}</div></div>${f.g || s.length ? `<div class="cfs">${f.g ? couchFig(f.g) : couchSides(s)}</div>` : ''}</li>`;
       if(!setHTML(c.out, html) && c.fitW === wide(c) && c.fitted) break;
@@ -4523,7 +4523,7 @@ function heroCards(){
     try{ f = heroForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'لا تتوفر بيانات الآن', s: [], x: []}; }
     const s = f.s.filter(Boolean).join(HDOT), x = f.x.filter(p => p && p.k && p.v).slice(0, 5);
     const html = `<li class="hf"><div class="hl" dir="auto">${heroText(f.l)}</div><div class="hm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}</div>`
-      + (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}${f.line ? couchFig({...f.line, c: ''}) : ''}</div>` : '') + (x.length ? `<div class="hx">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
+      + (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}${f.line ? couchFig(Object.assign({}, f.line, {c: ''})) : ''}</div>` : '') + (x.length ? `<div class="hx">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
     if(!setHTML(c.out, html) && c.fitW === innerWidth && c.fitted) return;
     if(!c.el.offsetParent){ c.fitted = false; return; }
     c.fitW = innerWidth;

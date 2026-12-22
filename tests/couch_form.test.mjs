@@ -209,7 +209,7 @@ for (const file of ['tv.html', 'tv-en.html']) for (const u of [1, 2 / 3]) for (c
   await ctx.close();
 }
 for (const kind of ['nextprayer', 'hourly', 'stocks']) {
-  const { ctx, cards } = await open('tv.html', kind, { width: 330 });
+  const { ctx, cards } = await open('tv.html', kind, { width: 280 });
   check(`${kind}: no room for the picture: the lines it stands for, in its place`, !cards[0].fig && cards[0].s.length > 0 && !whole(cards[0], 1), JSON.stringify(cards[0]));
   await ctx.close();
 }
