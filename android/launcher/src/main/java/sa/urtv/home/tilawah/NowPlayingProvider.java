@@ -17,6 +17,7 @@ import android.os.Bundle;
  * And ".../setup": one row (running) while «إعداد تلفزيوني» runs a setup (SetupHold): the screensaver steps aside then.
  * And ".../adhan_on": one row (on 1 or 0), the adhan's switch, which the screensaver's settings show on their «الأذان» button. Nothing here
  * changes it: that button opens the adhan's page through the home, behind its family lock.
+ * 4.4: ".../ads", one row (takka, zadhm, playing): where the two ads may stand and whether they may move (docs/ADS.md).
  * 4.4: ".../kids", one row (on 1 or 0), kids mode, which the screensaver's page reads (no kick-off notice over it then); and
  * call("kickoff_whistle"), the whistle once for «جرّب التنبيه» (never over the adhan).
  */
@@ -34,6 +35,11 @@ public class NowPlayingProvider extends ContentProvider {
         if (uri != null && "kids".equals(uri.getLastPathSegment())) {   // 4.4 kids mode (read only): the screensaver's page then draws no kick-off notice
             MatrixCursor k = new MatrixCursor(new String[]{"on"});
             k.addRow(new Object[]{sa.urtv.home.KidsNow.on(getContext()) ? 1 : 0});
+            return k;
+        }
+        if (uri != null && "ads".equals(uri.getLastPathSegment())) {   // 4.4 the two ads (read only, docs/ADS.md): whether each may be shown (AdRule), and whether anything plays (nothing moves then)
+            MatrixCursor k = new MatrixCursor(new String[]{"takka", "zadhm", "playing"});
+            k.addRow(new Object[]{sa.urtv.home.Ads.games(getContext()) ? 1 : 0, sa.urtv.home.Ads.zadhm(getContext()) ? 1 : 0, MusicService.carryOurPlaying() ? 1 : 0});
             return k;
         }
         if (uri != null && "pin_set".equals(uri.getLastPathSegment())) {   // «ابدأ بـ» «للصغار» waits for a PIN (read only: set or not, never the PIN)

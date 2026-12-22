@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">تلاوة وأذان</string>
-    <string name="tagline">القرآن الكريم، بلا إعلانات</string>
+    <string name="tagline">القرآن الكريم</string>
     <string name="reciters">القرّاء</string>
     <string name="stations">الإذاعات</string>
     <string name="continue_listening">متابعة التلاوة</string>
