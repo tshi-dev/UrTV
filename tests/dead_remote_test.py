@@ -21,7 +21,7 @@ check("the setup: one button under every page (outside the part that is rebuilt)
 check("... in the trial it ends the trial, else it opens the page that asks", "if (HomeTrial.LIVE.live()) HomeTrial.LIVE.no(); else RescueActivity.open(this);" in setup)
 check("the settings' row opens it through the setup screen", 'row("ريموتي ما يشتغل", "رجّع شاشة التلفزيون الأصلية"' in saver and 'putExtra("deadRemote", deadRemote)' in saver and setup.count('getBooleanExtra("deadRemote", false)') == 2)
 rescue = page[page.index("private void rescue()"):]
-check("the page changes nothing before its button is pressed", 'button(S.t("رجّع الشاشة الأصلية"), v -> rescue())' in page and page.count("HomeState.fail(") == 1 and "HomeState.fail(" in rescue)
+check("the page changes nothing before its button is pressed", 'button(S.t("رجّع الشاشة الأصلية"), v -> rescue())' in page and page.count("HomeState.fail") == 1 and "HomeState.failByPerson(" in rescue)
 check("... and lives in the rescue's own process, closed to other apps", re.search(r'\.setup\.RescueActivity"\s+android:exported="false"[^>]*android:process=":rescue"', man) is not None)
 nudge = main[main.index("private void updateHomeNudge("):]
 check("the home: mouse moves and clicks are seen, a key of any kind ends it", "dispatchGenericMotionEvent(MotionEvent e) { mouseUsed(e);" in main and "dispatchTouchEvent(MotionEvent e) { mouseUsed(e);" in main

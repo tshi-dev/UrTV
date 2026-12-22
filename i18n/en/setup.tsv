@@ -225,4 +225,4 @@ TCL: الإعدادات ← النظام ← حول ← «إصدار نظام An
 تلفزيونك هو الشاشة الرئيسية في هذا التلفزيون من قبل ويشتغل، فتركناه كما هو.	UrTV was this TV's home screen before and it works, so we left it as it is.
 الشاشة الأصلية للتلفزيون ما انفتحت، فتركنا تلفزيونك مكانها عشان ما يبقى التلفزيون بدون شاشة رئيسية. بنعيد المحاولة تلقائياً.	The TV's own home did not open, so we left UrTV in its place and the TV is never without a home screen. We try again by ourselves.
 توقف تبديل الشاشة الرئيسية، والشاشة الأصلية للتلفزيون هي اللي تبقى.	The change of the home screen was stopped, and the TV's own home stays.
-رجعت الشاشة الأصلية، وباقي %d تطبيقاً ما رجع يشتغل؛ سنعيد المحاولة تلقائياً.	The TV's own home is back, and %d apps did not come on again yet; we try again by ourselves.
+رجعت الشاشة الأصلية، وباقي تطبيقات ما رجعت تشتغل؛ سنعيد المحاولة تلقائياً.	The TV's own home is back, but some apps did not come on again yet; we try again by ourselves.

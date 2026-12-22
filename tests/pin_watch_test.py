@@ -44,7 +44,7 @@ def first(sig, n=420): i = svc.index(sig); return svc[i:i + n]
 check("the screen off cancels the looks, and our home is never brought up on a dark screen: PIN, stock home, Home key", "removeCallbacksAndMessages(WAKE_LOOK); pinWatch.sleep();" in changes and "p.isInteractive()" in svc
       and "!pinWatch.still(wake) || !screenOn()) return;" in first("private void lookFront(int wake)") and "if (running != this || !screenOn()) return;" in first("private void pinAnswer(")
       and "if (!screenOn()) {" in first("private boolean bringOurs(int said)", 120) and "if (!screenOn()) {" in first("private boolean homeKeyCaught(", 200))
-check("a stock home that came in the dark is answered when the screen is on", "if (owed && mayTake && lastPkg != null && stockPackages.contains(lastPkg)) bringOurs(21);" in svc)
+check("a stock home that came in the dark is answered when the screen is on", "if (owed && mayTake() && lastPkg != null && stockPackages.contains(lastPkg)) bringOurs(21);" in svc)
 check("an answer is for its own visit", "final int visit = pinWatch.visit();" in svc and "pinWatch.answer(pkg, visit, needs," in svc and "pinWatch.again(pkg, visit)" in svc)
 check("the log never names the app", not re.search(r'log\("pin watch=[a-z]*" ?\+', svc) and len(set(re.findall(r'log\("pin watch=([a-z]+)"\)', svc))) == 5)
 check("our home asks the PIN for a locked app the add-on names, and opens it only after", "ParentalPolicy.lockedApps(Parental.state(this)).contains(pkg)" in main and "putExtra(ExtrasWords.EXTRA_KEY_APP, pkg)" in svc[svc.index("private void pinAnswer("):][:1200])

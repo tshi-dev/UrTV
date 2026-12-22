@@ -1241,7 +1241,7 @@ final class SetupEngine {
         clearFile("community-applied.txt");   // what is left of it is in the list above
         clearDeadline();
         journalState("restored");
-        if (!ledger.isEmpty()) return failed("رجعت الشاشة الأصلية، وباقي " + ledger.size() + " تطبيقاً ما رجع يشتغل؛ سنعيد المحاولة تلقائياً.");
+        if (!ledger.isEmpty()) return failed("رجعت الشاشة الأصلية، وباقي تطبيقات ما رجعت تشتغل؛ سنعيد المحاولة تلقائياً.");
         deadman.disarm();
         return done("رجّعنا الشاشة الأصلية للتلفزيون وتأكدنا منها.");
     }
