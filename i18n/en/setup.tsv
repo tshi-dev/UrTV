@@ -181,7 +181,7 @@ TCL: الإعدادات ← النظام ← حول ← «إصدار نظام An
 الشاشة الأصلية بقيت كما هي: تلفزيونك ما يصير الشاشة الرئيسية إلا بعد تجربة الريموت. افتحه من أيقونته في صف التطبيقات.	The TV's own home stays as it is: UrTV becomes the home screen only after a test of the remote. Open it from its tile in the apps row.
 الشاشة الأصلية بقيت كما هي في هذا التلفزيون: ما جرّبنا تلفزيونك شاشة رئيسية على هذا الموديل بعد. افتح تلفزيونك من أيقونته في صف التطبيقات، وشاشة التوقف تشتغل كالعادة.	The TV's own home stays as it is here: we have not tested UrTV as the home screen on this model yet. Open UrTV from its tile in the apps row; the screensaver works as usual.
 ما بدأت تجربة الريموت، فبقيت الشاشة الأصلية كما هي. افتح تلفزيونك من أيقونته في صف التطبيقات.	The test of the remote did not start, so the TV's own home stays as it is. Open UrTV from its tile in the apps row.
-التجربة تبدأ بزر OK من ريموت التلفزيون. ما وصلنا منه شيء، فبقيت الشاشة الأصلية كما هي.	The test starts with OK on the TV's remote. Nothing came from it, so the TV's own home stays as it is.
+التجربة تبدأ بزر «اختيار» من ريموت التلفزيون. ما وصلنا منه شيء، فبقيت الشاشة الأصلية كما هي.	The test starts with OK on the TV's remote. Nothing came from it, so the TV's own home stays as it is.
 ما شفنا الشاشة الأصلية تفتح في هذا التلفزيون، فما بدّلنا الشاشة الرئيسية. افتح تلفزيونك من أيقونته في صف التطبيقات.	The TV's own home did not open here, so we did not change the home screen. Open UrTV from its tile in the apps row.
 الريموت يشتغل مع تلفزيونك، وصار هو الشاشة الرئيسية.	The remote works with UrTV, and it is the home screen now.
 ما اكتملت تجربة الريموت، فرجّعنا الشاشة الأصلية للتلفزيون. تلفزيونك يبقى تطبيق تفتحه من أيقونته.	The test of the remote was not finished, so the TV's own home is back. UrTV stays as an app you open from its tile.
@@ -204,11 +204,11 @@ TCL: الإعدادات ← النظام ← حول ← «إصدار نظام An
 إذا ما ظهرت الشاشة الأصلية، اضغط «إعدادات الشاشة الرئيسية» واخترها.	If the TV's own home did not appear, open “Home screen settings” and choose it.
 ما انفتحت إعدادات التلفزيون	The TV's settings did not open
 نجرّب الريموت	Test the remote
-بنخلي تلفزيونك الشاشة الرئيسية كم دقيقة، وتجرّب الريموت معه: أسهم و OK وزر الرئيسية.	UrTV becomes the home screen for a few minutes while you try the remote with it: arrows, OK and Home.
+بنخلي تلفزيونك الشاشة الرئيسية كم دقيقة، وتجرّب الريموت معه: أسهم و«اختيار» وزر الرئيسية.	UrTV becomes the home screen for a few minutes while you try the remote with it: arrows, OK and Home.
 إذا ما اشتغل الريموت أو ما كملت التجربة، ترجع الشاشة الأصلية وحدها. خلّك قدام التلفزيون.	If the remote does not work or the test is not finished, the TV's own home comes back by itself. Stay in front of the TV.
-ابدأ التجربة (اضغط OK من الريموت)	Start the test (press OK on the remote)
+ابدأ التجربة (اضغط «اختيار» من الريموت)	Start the test (press OK on the remote)
 لا، خلّ الشاشة الأصلية	No, keep the TV's own home
-وصّل الإطار للمربع الملوّن بالأسهم، واضغط OK	Move the frame to the coloured square with the arrows, then press OK
+وصّل الإطار للمربع الملوّن بالأسهم، واضغط «اختيار»	Move the frame to the coloured square with the arrows, then press OK
 ممتاز. مرة ثانية بعد زر الرئيسية	Good. Once more, after the Home button
 آخر مرة	Last time
 اضغط زر الرئيسية في الريموت	Press Home on the remote

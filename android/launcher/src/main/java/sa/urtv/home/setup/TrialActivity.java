@@ -97,16 +97,16 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
         switch (s) {
             case ASK: {
                 col.addView(text(S.t("نجرّب الريموت"), 26));
-                col.addView(text(S.t("بنخلي تلفزيونك الشاشة الرئيسية كم دقيقة، وتجرّب الريموت معه: أسهم و OK وزر الرئيسية."), 18));
+                col.addView(text(S.t("بنخلي تلفزيونك الشاشة الرئيسية كم دقيقة، وتجرّب الريموت معه: أسهم و«اختيار» وزر الرئيسية."), 18));
                 col.addView(text(S.t("إذا ما اشتغل الريموت أو ما كملت التجربة، ترجع الشاشة الأصلية وحدها. خلّك قدام التلفزيون."), 18));
-                Button go = button(S.t("ابدأ التجربة (اضغط OK من الريموت)"), v -> { if (SystemClock.uptimeMillis() - okAt < OK_CLICK_MS) HomeTrial.LIVE.done(HomeTrial.Stage.ASK); else HomeTrial.LIVE.byMouse(); });
+                Button go = button(S.t("ابدأ التجربة (اضغط «اختيار» من الريموت)"), v -> { if (SystemClock.uptimeMillis() - okAt < OK_CLICK_MS) HomeTrial.LIVE.done(HomeTrial.Stage.ASK); else HomeTrial.LIVE.byMouse(); });
                 col.addView(go);
                 col.addView(button(S.t("لا، خلّ الشاشة الأصلية"), v -> HomeTrial.LIVE.no()));
                 first = go;
                 break;
             }
             case KEYS: case KEYS_AFTER: case KEYS_LATE: {
-                col.addView(text(s == HomeTrial.Stage.KEYS ? S.t("وصّل الإطار للمربع الملوّن بالأسهم، واضغط OK") : s == HomeTrial.Stage.KEYS_AFTER ? S.t("ممتاز. مرة ثانية بعد زر الرئيسية") : S.t("آخر مرة"), 24));
+                col.addView(text(s == HomeTrial.Stage.KEYS ? S.t("وصّل الإطار للمربع الملوّن بالأسهم، واضغط «اختيار»") : s == HomeTrial.Stage.KEYS_AFTER ? S.t("ممتاز. مرة ثانية بعد زر الرئيسية") : S.t("آخر مرة"), 24));
                 squares = new HomeTrial.Squares(s.ordinal());
                 hint = text("", 18);
                 col.addView(hint);
