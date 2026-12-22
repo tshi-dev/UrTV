@@ -3081,7 +3081,7 @@ function alignGames(card){
     const em = parseFloat(getComputedStyle(r).fontSize) || 16;
     r.children[2].style.marginInlineEnd = ((W - clubs[i]) / em).toFixed(3) + 'em';
     r.lastElementChild.style.minWidth = (D / parseFloat(getComputedStyle(r.lastElementChild).fontSize || em)).toFixed(3) + 'em';
-    if(r.scrollWidth > r.clientWidth + 1){ r.children[2].style.marginInlineEnd = ''; r.lastElementChild.style.minWidth = ''; }
+    if(!fits(r)){ r.children[2].style.marginInlineEnd = ''; r.lastElementChild.style.minWidth = ''; }   // to the fraction: scrollWidth let 1-2 px past the card
   });
 }
 
