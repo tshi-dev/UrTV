@@ -1,4 +1,5 @@
 """2 the same 40 keys with the stocks card, with three cards, and with no card (reports 765 and 846: a real Android 8 TV froze)"""
+import re
 import time
 from tvlib import *
 
@@ -44,11 +45,14 @@ def run():
     time.sleep(25)
     v = shot("2-layout-tvos-later")
     result("2 tvos: after a while", "FAIL" if blank(v) or not front().startswith(HOME + "/") else "PASS", f"{front()} in front, {v[0]:.0%} black")
+    style = (re.search(r"settingsstyle: (\w+)", saver_get()) or [0, "couch"])[1]
+    saver("--es settingsstyle tvos")
     out(f"am start -W --activity-clear-task -n {SAVER}/.SettingsActivity")
     time.sleep(6)
     v = shot("2-tvos-settings")
     result("2 tvos: the settings", "FAIL" if blank(v) else "PASS", f"{front()} in front, {v[0]:.0%} black, {v[1]} colours")
     judge("2 tvos: the settings, 24 keys", walk(24, order=("DOWN", "DOWN", "UP", "DOWN")))
+    saver(f"--es settingsstyle {style}")
     go_home()
     saver("--es homelayout classic --es home_panel stocks,hourly,verse")
     out(f"am start -W -n {SAVER}/.MainActivity")
