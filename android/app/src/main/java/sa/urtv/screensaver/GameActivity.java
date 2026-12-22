@@ -336,7 +336,7 @@ public abstract class GameActivity extends Activity {
             hints(S.t("اختيار"), S.t("أخفِ الكلمة"));
             return;
         }
-        String to = S.t("سلّموا الريموت إلى %s", handName);
+        company(GamePeople.THINK); String to = S.t("سلّموا الريموت إلى %s", handName);
         root.addView(white(to, fitSize(to, 128, 1700, 230, 1), true), at(1728, 240, 96, 240));
         root.addView(centered(S.t("الباقين: غطّوا عيونكم"), fitLine(S.t("الباقين: غطّوا عيونكم"), 72, 1700), GameLook.LAMP, true), at(1728, 130, 96, 480));
         if (hand == 2) { handCount = centered(num(HAND_COUNT_MS / 1000), 200, GameLook.WHITE, true); root.addView(handCount, at(1728, 270, 96, 640)); }

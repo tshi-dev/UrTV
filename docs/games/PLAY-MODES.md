@@ -15,7 +15,7 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | `khanat` | خمس خانات | نعم | نعم | لا | 2 to 4 teams or 2 to 10 people: answers on paper or aloud, the host marks | 2 to 10 phones, each types its boxes; the switch keeps the points | — |
 | `missing-word` | الكلمة المفقودة | نعم | نعم | لا | 2 to 4 teams say the word aloud, the host judges; or alone, the best result kept | each team phone types the word | — |
 | `odd-one` | واحد مو معنا | نعم | نعم | نعم | the remote goes round, «غطّوا عيونكم» before each word (`handOver`); the vote is by hands | each phone gets its own word under the finger, or «أنت اللي مو معنا»; the questions; the TV says «شوفوا كلماتكم في جوالاتكم»; the vote is from the phones | — |
-| `charades` | بدون كلام | نعم | نعم | نعم | the actor takes the remote; the next word waits behind a cover | the word is on the actor's phone only, and ▲ never shows it on the TV | — |
+| `charades` | بدون كلام | نعم | نعم | نعم | 2 to 4 teams, the actor takes the remote; the next word waits behind a cover | the word is on the actor's phone only, and ▲ never shows it on the TV; the switch keeps the points and the time | — |
 | `letter-hive` | خلية الحروف | نعم | نعم | لا | two teams, answers aloud, the host picks who | 2 to 12 phones, a buzzer each; the switch keeps the board | — |
 | `word5` | خمّن الكلمة | نعم | نعم | لا | the letter board on the TV, together or alone (the fewest tries are kept as your best) | one board for everyone: every phone writes in the same line; the switch keeps the board | — (the TV picks the word and nobody sees it) |
 | `domino` | دومينو | نعم | نعم | نعم | the hand-over: «الباقين: غطّوا عيونكم», then «أظهر أحجاري» | each hand is on its own phone, all the time; the TV shows the table and how many tiles each one holds | — |
@@ -30,6 +30,17 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | `quran-verse` | كمّل الآية | نعم | نعم | لا | «نادوا الجواب» | four options on each phone | — |
 | `maths` | سباق الحساب | نعم | نعم | لا | «نادوا الجواب» (no options, the answer is called) | each phone has a number pad | — |
 | `logic` | ألغاز المنطق | نعم | نعم | لا | «نادوا الجواب» | four options on each phone | — |
+
+## Three people (the owner, 23 Dec 2026)
+
+| game | the least | with three |
+|---|---|---|
+| «الأسرع» | 1 | three people in turns on the remote («أفراد»), or three phones |
+| «خمس خانات» | 2 | «أفراد» with 3, or three phones |
+| «الكلمة المفقودة» | 1 | three teams of one, or three phones |
+| «خلية الحروف» | 2 | two against one, or three phones (two in one team) |
+| «خمّن الكلمة» | 1 | together on one board |
+| «بدون كلام» | 4 | not really: a team needs someone who acts and someone who guesses, and there are two teams. «خمّن الكلمة» or «الأسرع» fit three better |
 
 The engine games (ids `e:…`, turned on by the release file) are played with phones only. They have no remote way, so their room has no «نلعب بالريموت».
 

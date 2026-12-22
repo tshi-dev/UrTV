@@ -49,6 +49,10 @@ A switch beside the page's title: ▲ from the games reaches it, it is never the
 - Cells of paper with a dark letter, the two teams' colours on their sides of the board; the focus is saffron with a white ring, the winning chain has the ring too. A team in turn is in its own colour beside the board; the other is dark with its colour as a line.
 - The question stands between the teams as in every question game; the team chosen on «من جاوب؟» is lit.
 
+## «بدون كلام» (`CharadesActivity`)
+- Between the teams: what the actor does on a card, how many are right on saffron and the seconds beside it, large enough for whoever acts. A word stands on saffron only while the rules show it (`CharadesGame.wordVisible`); the cover is paper and says who must not look.
+- With phones the actor stands in the middle by name while their phone shows the word.
+
 ## A phone never gives its owner away
 What a phone shows in secret has one look for every player: the same colours, sizes, lines and buttons, whatever the word or the role. Every secret game follows it, and the page's test compares the outsider's open card with another player's.
 

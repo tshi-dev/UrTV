@@ -1,6 +1,8 @@
 package sa.urtv.screensaver;
 
 import android.os.Bundle;
+import android.widget.FrameLayout;
+import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,7 +13,7 @@ import sa.urtv.screensaver.games.charades.CharadesGame;
 import sa.urtv.screensaver.games.charades.CharadesWords;
 
 /**
- * «بدون كلام» and «وصّف» (docs/GAMES-PARTY.md, games/charades/SPEC.md): a team's actor sees a word and gets the team to say it before the clock ends, by acting
+ * «بدون كلام» and «وصّف» (docs/GAMES-PARTY.md, docs/GAMES-LOOK.md, games/charades/SPEC.md): a team's actor sees a word and gets the team to say it before the clock ends, by acting
  * or by describing. One remote: the actor holds it; the first word comes through the kit's hand-over («غطّوا عيونكم»), then OK is «صح», the left arrow
  * «تخطّي», up shows the word again, down is «مخالفة» (in «وصّف», when switched on). The rules are CharadesGame (no Android); this class only draws them.
  */
@@ -24,7 +26,7 @@ public class CharadesActivity extends GameActivity {
     private enum Screen { SETUP, LOBBY, ACTOR, BACK, PLAY, TURN_END, END }
     private Screen screen = Screen.SETUP;
     private GameChips chips; private List<CharadesWords.Word> words; private CharadesGame game; private GameScore score; private String[] names;
-    private int sel, actor, passes; private TickTimer timer; private final Random rnd = new Random();
+    private int sel, actor, passes; private TimeBar bar; private TextView secs; private int[][] who = new int[0][]; private final Random rnd = new Random();
     private boolean behind;   // «على جبيني» with one remote (opened by ForeheadActivity): the word on the TV for all but the guesser
     private CharadesWords.Word pushed; private boolean pushedSkip, pushedFoul;   // what the actor's phone shows now
 
@@ -91,7 +93,7 @@ public class CharadesActivity extends GameActivity {
             CharadesGame.SECONDS[chips.picked("time")], CharadesGame.DEFAULT_TURNS, chips.picked("foul") == 1, System::currentTimeMillis);
         game.behind = behind && !onPhones();
         game.coverNext = !onPhones();   // with one remote a new word waits behind a cover (the TV is where the guessers look); with phones it is on the actor's phone
-        score = new GameScore(game.teams); names = teamNames(game.teams);
+        score = new GameScore(game.teams); names = teamNames(game.teams); who = cast(game.teams, false);
         pass();
     }
     /** the team's actor takes the remote and sees the first word alone; hiding it starts the clock */
@@ -115,7 +117,7 @@ public class CharadesActivity extends GameActivity {
         pushed = null; screen = Screen.ACTOR; redraw();
     }
     private void actorReady() {
-        game.ready(); game.hide();   // the clock starts; the word never stays on the TV
+        game.resume(); game.ready(); game.hide();   // the clock starts (or goes on); the word never stays on the TV
         screen = Screen.PLAY; pushWord(); redraw();
     }
     /** the actor's phone shows the word in play and the buttons that can be used now */
@@ -143,8 +145,18 @@ public class CharadesActivity extends GameActivity {
     private void end() { keep(); sync(); if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); screen = Screen.END; sel = 0; play(QuizSound.FANFARE); redraw(); }
     private void turnEnded() { sync(); screen = Screen.TURN_END; if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); }
 
-    @Override protected void onPauseChanged(boolean paused, long now) { if (game != null) { if (paused) game.pause(); else game.resume(); } }
+    @Override protected void onPauseChanged(boolean paused, long now) { if (game != null) { if (paused) game.pause(); else game.resume(); if (!paused && screen == Screen.ACTOR && game.clockRunning()) game.pause(); } }   // the clock waits while the actor reads the word on their phone }
     @Override protected void onEndRound() { if (game != null && screen == Screen.PLAY) { game.dropTurn(); turnEnded(); } }
+
+    // the switch keeps the points and the time: the phones are the actors' phones in turn; the actor's word goes to their phone, or stays hidden and is seen again with ▲
+    @Override protected int[] goesOnWith(boolean toPhones) { return game == null || behind ? null : new int[] {2, GamePhoneRoom.MAX_PLAYERS}; }
+    @Override protected void onSwitched(String[] seats) {
+        game.coverNext = !onPhones(); passes = 0;
+        if (screen == Screen.TURN_END) { if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); return; }
+        game.resume(); if (!game.clockRunning()) { pass(); return; }   // the turn had not begun: from the hand-over
+        screen = Screen.PLAY; if (!onPhones()) return;
+        if (game.covered()) game.uncover(); game.hide(); game.pause(); toActor();   // the clock waits until the actor has read the word
+    }
 
     private int seconds() { return (int) ((game.leftMs() + 999) / 1000); }
     @Override protected void onTick(long now) {
@@ -153,80 +165,78 @@ public class CharadesActivity extends GameActivity {
         if (screen != Screen.PLAY || game.phase != CharadesGame.Phase.PLAY) return;
         boolean changed = game.tick();
         if (game.phase == CharadesGame.Phase.TURN_END) { turnEnded(); play(QuizSound.CHIME); redraw(); return; }   // the bell: time is up
-        if (changed) redraw(); else if (timer != null) timer.set(seconds());
+        if (changed) redraw(); else setTime();
     }
 
     @Override protected void draw() {
-        timer = null;
-        switch (screen) {
-            case SETUP: setup(chips, S.t("ابدأ")); break;
-            case LOBBY: drawPhoneLobby(2, 12); break;
-            case BACK:
-                root.setBackgroundColor(L.deep);
-                root.addView(centered(S.t("ولّ ظهرك للتلفزيون"), 128, L.onDeep, true), at(1728, 170, 96, 150));
-                root.addView(centered(S.t("اللي يخمّن من %s", names[game.team]), 72, L.saff, true), at(1728, 110, 96, 340));
-                root.addView(centered(S.t("الباقين: شوفوا الكلمة ووصّفوها بدون ما تقولونها"), 52, L.onDeep, true), at(1728, 100, 96, 520));
-                root.addView(focusCard(S.t("جاهزين، ابدأوا الوقت"), 56, true), at(672, 112, 624, 720));
-                hints(S.t("اختيار"), S.t("يبدأ الوقت"), S.t("رجوع"), S.t("إيقاف"));
-                break;
-            case ACTOR:
-                question(S.t("دور %s", names[game.team]), S.t("الممثل يشوف الكلمة في جواله"), 420);
-                root.addView(centered(phones.room.name(actor), 120, L.ink, true), at(1728, 180, 96, 520));
-                root.addView(centered(S.t("الباقين: غطّوا عيونكم"), 56, L.ink(0xCC), true), at(1728, 84, 96, 730));
-                hints(S.t("اختيار"), S.t("ابدأ الوقت"), S.t("رجوع"), S.t("إيقاف"));
-                break;
-            case PLAY: {
-                sync();
-                String turn = S.t("دور %s", names[game.team]);
-                if (game.behind && game.wordVisible()) {   // the word for the room; the guesser's back is to the TV
-                    String w = game.word.text(en);
-                    question(turn, S.t("وصّفوها بدون ما تقولونها"), 340);
-                    timer = new TickTimer((int) (game.turnMs() / 1000), 288);
-                    root.addView(centered(w, sizeFor(w, 200, 136, 96, 12, 24), L.ink, true), at(1728, 360, 96, 330));
-                    root.addView(centered(S.t("اللي يخمّن: ولّ ظهرك للتلفزيون"), 52, L.ink(0xCC), true), at(1728, 84, 96, 672));
-                    sidesBar(score, names, game.team, 820);
-                    if (game.canSkip()) hints(S.t("اختيار"), S.t("صح والكلمة اللي بعدها"), "◀", S.t("تخطّي (باقي %s)", num(CharadesGame.SKIPS_MAX - game.skips)));
-                    else hints(S.t("اختيار"), S.t("صح والكلمة اللي بعدها"));
-                } else if (game.wordVisible() && !onPhones()) {
-                    String w = game.word.text(en);
-                    question(turn, S.t("الكلمة لك وحدك"), 340);   // 340 high so the line stands whole above the ticks
-                    timer = new TickTimer((int) (game.turnMs() / 1000), 288);
-                    root.addView(centered(w, sizeFor(w, 200, 136, 96, 12, 24), L.ink, true), at(1728, 360, 96, 330));
-                    root.addView(centered(S.t("الباقين: غطّوا عيونكم"), 56, L.ink(0xCC), true), at(1728, 84, 96, 730));
-                    if (game.canSkip()) hints(S.t("اختيار"), S.t("أخفِ الكلمة"), "◀", S.t("تخطّي"));
-                    else hints(S.t("اختيار"), S.t("أخفِ الكلمة"));
-                } else if (game.covered() && !onPhones()) {   // the next word waits: nothing of it on the TV until the actor asks
-                    question(turn, S.t("الكلمة الجاية جاهزة"), 340);
-                    timer = new TickTimer((int) (game.turnMs() / 1000), 288);
-                    root.addView(centered(S.t("الممثل: اضغط اختيار لتشوفها"), 88, L.ink, true), at(1728, 140, 96, 400));
-                    root.addView(centered(S.t("الباقين: غطّوا عيونكم قبل ما يضغط"), 56, L.ink(0xCC), true), at(1728, 84, 96, 730));
-                    hints(S.t("اختيار"), S.t("شوف الكلمة"), S.t("رجوع"), S.t("إيقاف"));
-                } else {
-                    question(turn, game.describe ? S.t("وصّفها بدون ما تقولها") : S.t("مثّلها بدون كلام"), 420);
-                    timer = new TickTimer((int) (game.turnMs() / 1000), 360);
-                    root.addView(centered(S.t("جبتوا %s", num(game.got)), 120, L.ink, true), at(1728, 180, 96, 500));
-                    sidesBar(score, names, game.team, 760);
-                    List<String> h = new ArrayList<>();
-                    Collections.addAll(h, S.t("اختيار"), S.t("صح"));
-                    if (game.canSkip()) Collections.addAll(h, "◀", S.t("تخطّي (باقي %s)", num(CharadesGame.SKIPS_MAX - game.skips)));
-                    Collections.addAll(h, "▲", S.t("شوف الكلمة"));
-                    if (game.canFoul()) Collections.addAll(h, "▼", S.t("مخالفة"));
-                    Collections.addAll(h, S.t("رجوع"), S.t("إيقاف"));
-                    hints(h.toArray(new String[0]));
-                }
-                timer.set(seconds());
-                break;
-            }
-            case TURN_END:
-                title(game.timeUp ? S.t("انتهى الوقت") : S.t("انتهى الدور"), names[game.team]);
-                if (game.word != null) root.addView(centered(S.t("الكلمة كانت: %s", game.word.text(en)), 96, L.ink, true), at(1728, 150, 96, 290));
-                root.addView(centered(S.t("جبتوا %s", num(game.got)), 120, L.ink, true), at(1728, 180, 96, 480));
-                sidesBar(score, names, game.team, 760);
-                hints(S.t("اختيار"), S.t("كمّل"));
-                break;
-            default: podium(score, names, sel);
-        }
+        bar = null; secs = null;
+        if (screen == Screen.SETUP) { setup(chips, S.t("ابدأ")); return; }
+        if (screen == Screen.LOBBY) { drawPhoneLobby(2, 12); return; }
+        sync();
+        if (screen == Screen.END) { finale(score, names, who, null, sel); return; }
+        String turn = S.t("دور %s", names[game.team]);
+        if (screen == Screen.BACK) {
+            float[] m = middle(S.t("اللي يخمّن من %s", names[game.team]), score, names, who, game.team, GamePeople.THINK); float x = m[0], w = m[1]; String go = S.t("جاهزين، ابدأوا الوقت"), say = S.t("الباقين: شوفوا الكلمة ووصّفوها بدون ما تقولونها");
+            root.addView(card(S.t("ولّ ظهرك للتلفزيون"), 120, GameLook.CARD, w, 330, 2), at(w, 330, x, 196));
+            root.addView(centered(say, fitSize(say, 54, w - 40, 140, 2), GameLook.WHITE, true), at(w, 160, x, 552));
+            root.addView(pill(go, fitLine(go, 52, 560), true, true), at(640, 124, x + (w - 640) / 2, 744));
+            hints(S.t("اختيار"), S.t("يبدأ الوقت"), S.t("رجوع"), S.t("إيقاف مؤقت"));
+        } else if (screen == Screen.ACTOR) {
+            float[] m = middle(turn, score, names, who, game.team, GamePeople.THINK); float x = m[0], w = m[1]; String say = S.t("الباقين: غطّوا عيونكم");
+            root.addView(card(S.t("الممثل يشوف الكلمة في جواله"), 80, GameLook.CARD, w, 200, 2), at(w, 200, x, 196));
+            boolean man = scene.on(); if (man) scene.man(phones.room.look(actor), GamePeople.WINK, 1920 - x - w / 2 - 160, 416, 320, GameScene.BOB);
+            root.addView(plate(phones.room.name(actor), 72, true, 560), scene.box(560, 120, 1920 - x - w / 2 - 280, man ? 742 : 540));
+            root.addView(centered(say, fitLine(say, 48, w), GameLook.LAMP, true), at(w, 74, x, 868));
+            hints(S.t("اختيار"), S.t("ابدأ الوقت"), S.t("رجوع"), S.t("إيقاف مؤقت"));
+        } else if (screen == Screen.TURN_END) {
+            float[] m = middle(game.timeUp ? S.t("انتهى الوقت") : S.t("انتهى الدور"), score, names, who, game.team, game.got > 0 ? GamePeople.WON : GamePeople.LOST); float x = m[0], w = m[1]; boolean word = game.word != null;
+            if (word) root.addView(card(S.t("الكلمة كانت: %s", game.word.text(en)), 90, GameLook.CARD, w, 270, 2), at(w, 270, x, 196));
+            TextView got = card(S.t("جبتوا %s", num(game.got)), 150, GameLook.GOLD, w, word ? 330 : 400, 1); root.addView(got, at(w, word ? 330 : 400, x, word ? 500 : 300)); scene.pop(got);
+            hints(S.t("اختيار"), S.t("كمّل"));
+        } else drawPlay(turn);
     }
+
+    /** the turn: the word (never while a guesser may look: CharadesGame says when), or what the actor does, how many are right and the time */
+    private void drawPlay(String turn) {
+        if (game.behind && game.wordVisible()) {   // the word for the room; the guesser's back is to the TV
+            word(S.t("وصّفوها بدون ما تقولونها"), game.word.text(en), GameLook.GOLD, S.t("اللي يخمّن: ولّ ظهرك للتلفزيون"));
+            if (game.canSkip()) hints(S.t("اختيار"), S.t("صح والكلمة اللي بعدها"), "◀", S.t("تخطّي (باقي %s)", num(CharadesGame.SKIPS_MAX - game.skips)));
+            else hints(S.t("اختيار"), S.t("صح والكلمة اللي بعدها"));
+        } else if (game.wordVisible() && !onPhones()) {
+            word(S.t("الكلمة لك وحدك"), game.word.text(en), GameLook.GOLD, S.t("الباقين: غطّوا عيونكم"));
+            if (game.canSkip()) hints(S.t("اختيار"), S.t("أخفِ الكلمة"), "◀", S.t("تخطّي"));
+            else hints(S.t("اختيار"), S.t("أخفِ الكلمة"));
+        } else if (game.covered() && !onPhones()) {   // the next word waits: nothing of it on the TV until the actor asks
+            word(S.t("الكلمة الجاية جاهزة"), S.t("الممثل: اضغط اختيار لتشوفها"), GameLook.CARD, S.t("الباقين: غطّوا عيونكم قبل ما يضغط"));
+            hints(S.t("اختيار"), S.t("شوف الكلمة"), S.t("رجوع"), S.t("إيقاف مؤقت"));
+        } else {
+            float[] m = middle(turn, score, names, who, game.team, GamePeople.THINK); float x = m[0], w = m[1], half = (w - 24) / 2;
+            root.addView(card(game.describe ? S.t("وصّفها بدون ما تقولها") : S.t("مثّلها بدون كلام"), 84, GameLook.CARD, w, 230, 2), at(w, 230, x, 196));
+            time(x, w, 450, x + half + 24, 490, half, 340, 210);
+            root.addView(card(S.t("جبتوا %s", num(game.got)), 110, GameLook.GOLD, half, 340, 1), at(half, 340, x, 490));
+            List<String> h = new ArrayList<>();
+            Collections.addAll(h, S.t("اختيار"), S.t("صح"));
+            if (game.canSkip()) Collections.addAll(h, "◀", S.t("تخطّي (باقي %s)", num(CharadesGame.SKIPS_MAX - game.skips)));
+            if (!onPhones()) Collections.addAll(h, "▲", S.t("شوف الكلمة"));
+            if (game.canFoul()) Collections.addAll(h, "▼", S.t("مخالفة"));
+            Collections.addAll(h, S.t("رجوع"), S.t("إيقاف مؤقت"));
+            hints(h.toArray(new String[0]));
+        }
+        setTime();
+    }
+    /** a word (or the cover in its place) large on a card, who must not look under it, and the time */
+    private void word(String line, String words, int fill, String note) {
+        float[] m = middle(line, score, names, who, game.team, GamePeople.THINK); float x = m[0], w = m[1];
+        root.addView(card(words, 190, fill, w, 350, 2), at(w, 350, x, 196));
+        root.addView(centered(note, fitLine(note, 54, w), GameLook.WHITE, true), at(w, 90, x, 598));
+        time(x, w, 570, x + (w - 330) / 2, 700, 330, 190, 130);
+    }
+    /** the bar and the seconds in a tile of their own */
+    private void time(float x, float w, float barY, float tx, float ty, float tw, float th, float size) {
+        bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, barY), GameLook.soft(GameLook.WORD, 0x66), game.turnMs());
+        FrameLayout t = cell(GameLook.soft(GameLook.WORD, 0x80), false, 36); secs = centered("", size, GameLook.WHITE, true); t.addView(secs, new FrameLayout.LayoutParams(-1, -1)); root.addView(t, at(tw, th, tx, ty));
+    }
+    private void setTime() { if (bar == null) return; bar.set(game.leftMs()); int n = seconds(); String v = num(n); if (!v.contentEquals(secs.getText())) { secs.setText(v); secs.setTextColor(n <= 5 ? L.pink : GameLook.WHITE); } }
 
     @Override protected void onKey(boolean back, boolean ok, int dx, int dy) {
         if (screen == Screen.SETUP) { if (keySetup(chips, back, ok, dx, dy)) start(); return; }
