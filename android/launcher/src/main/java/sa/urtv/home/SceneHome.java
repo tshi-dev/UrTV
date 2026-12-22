@@ -120,6 +120,9 @@ final class SceneHome extends FrameLayout {
     void backdrop(Backdrop b) { backdrop = b; }
 
     /** The scene home turned off: the timer, the pictures and the decoding thread go (MainActivity then drops the whole layer). */
+    /** the picture another look left on the screen: it stands here, with no clock, until the first scene takes its place (the same slot) */
+    void stand(Bitmap last) { Slot s = slots[front]; s.photo.setImageBitmap(last); s.box.setAlpha(1f); }
+
     /** the scene on the screen (null: none yet); shutdown() lets go of it without recycling it */
     Bitmap picture() { return slots[front].photoBm; }
 
@@ -204,7 +207,7 @@ final class SceneHome extends FrameLayout {
                 if (photo == null || (withClock && glass == null)) {   // a missing file: the next one, never a blank home
                     failRun++;
                     Log.w("SceneHome", "scene " + sc.pack + "/" + sc.id + " could not be decoded (photo " + (photo != null) + ", glass " + (glass != null) + ", tier " + tier + "): " + failRun + " in a row");
-                    if (failRun >= Math.max(1, scenes.size()) && !blankSaid && backdrop != null) { blankSaid = true; backdrop.blank(); }   // none of them draws: the wall photos
+                    if (failRun >= Math.max(1, scenes.size()) && !blankSaid && backdrop != null) { blankSaid = true; if (slots[front].photoBm == null) slots[front].photo.setImageDrawable(null); backdrop.blank(); }   // none of them draws: the wall photos
                     index = at;
                     schedule();
                     return;

@@ -5243,7 +5243,9 @@ public class MainActivity extends Activity {
             couchLeft = true;
             scenesOn = false;
             photoStays(last);
-            if (!photo) nextWallpaper();
+            Drawable d = wallFront.getDrawable();
+            if ("scenes".equals(cfg.homeBg)) sceneFrom = last != null ? last : d instanceof BitmapDrawable ? ((BitmapDrawable) d).getBitmap() : null;   // for the scene layer sceneTick makes now
+            else if (!photo) nextWallpaper();
         }
         clockBlock.setVisibility(want ? View.INVISIBLE : View.VISIBLE);
         pillBar.couch(want ? couch.glass : null, centerPill, want ? couch.date : null, sh());
@@ -5254,6 +5256,8 @@ public class MainActivity extends Activity {
         if (homeCard != null) handler.post(homeCard::fit);
         return true;
     }
+
+    private Bitmap sceneFrom;   // the picture «كنبة» left on the screen: the classic scenes begin over it
 
     /** the photos' two layers show again; with none in them, {@code last} (a scene's picture; null: none) stands there until the next photo is ready */
     private void photoStays(Bitmap last) {
@@ -5315,6 +5319,7 @@ public class MainActivity extends Activity {
             sceneBlank = false;   // review F111: a new layer starts not blank
             sceneHome = new SceneHome(this, Ram.tier(this), font("display"));
             sceneHome.light(lightNow);   // LAYOUT.md: a light home from its first frame
+            if (sceneFrom != null) { sceneHome.stand(sceneFrom); sceneFrom = null; }
             sceneHome.backdrop(new SceneHome.Backdrop() {   // 4.4 beta 4: no scene draws: the wall photos instead of a black home
                 @Override public void blank() { sceneBlank = true; scenesOn = false; wallBack.setVisibility(View.VISIBLE); wallFront.setVisibility(View.VISIBLE); nextWallpaper(); }
                 @Override public void drawn() { sceneBlank = false; scenesOn = true; handler.removeCallbacks(rotateWallpaper); wallGen++; for (ImageView w : new ImageView[] {wallBack, wallFront}) { w.setImageDrawable(null); w.setVisibility(View.INVISIBLE); } }
