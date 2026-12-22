@@ -31,6 +31,7 @@ final class SceneHome extends FrameLayout {
     private final Context app;
     private final int tier;
     private final Handler ui = new Handler(Looper.getMainLooper());
+    private final Handler packsRead = new Handler(Looper.getMainLooper());   // apart from ui: start() and stop() clear ui, and the scenes' list with it left the home black until «الآفاق» was chosen again
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Slot[] slots = new Slot[2];
     private int front = 0;
@@ -94,10 +95,10 @@ final class SceneHome extends FrameLayout {
         final int g = ++gen;
         io.execute(() -> {
             final List<ScenePlan.Scene> all = load(app, packs);
-            ui.post(() -> { if (g != gen) return; this.all = all; scenes = ScenePlan.choose(all, byTime, night, byWeather, fog); index = -1; if (running) show(); });
+            packsRead.post(() -> { if (g != gen) return; this.all = all; scenes = ScenePlan.choose(all, byTime, night, byWeather, fog); index = -1; if (running) show(); });
         });
         for (String p : ScenePlan.packs(packs))   // the files not in the app, once; when they arrive the scenes are read again
-            SceneDownload.fetchIfNeeded(app, p, () -> ui.post(() -> { if (on) { String keep = packs; packs = ""; set(true, keep, staySeconds, cardsShown, appsRow, rtl, glass); } }));
+            SceneDownload.fetchIfNeeded(app, p, () -> packsRead.post(() -> { if (on) { String keep = packs; packs = ""; set(true, keep, staySeconds, cardsShown, appsRow, rtl, glass); } }));
     }
 
     boolean on() { return on; }
@@ -295,7 +296,7 @@ final class SceneHome extends FrameLayout {
     }
 
     /**
-     * The packs' scenes, in order: the Saudi pack's scene in the app (Riyadh) and its four others when they were downloaded; the Couch TV pack when it
+     * The packs' scenes, in order: the Saudi pack's scene in the app (Riyadh) and its ten others when they were downloaded; the Couch TV pack when it
      * was. Nothing downloaded yet: the scene in the app.
      */
     static List<ScenePlan.Scene> load(Context app, String setting) {

@@ -252,6 +252,9 @@ check("the tier's rules are ScenePlan's: decode width, cut-out, fade, stay", all
 check("no timer while another screen is in front; a running timer is not reset by the minute tick", "void stop() { running = false; ui.removeCallbacksAndMessages(null); }" in scene
       and "if (running) return;" in scene and "if (sceneHome != null) sceneHome.stop();" in main and "if (sceneHome != null) sceneHome.start();" in main)
 
+check("the scenes' list and a pack that arrived are not lost when the home comes to the front or goes (start and stop clear the turns' handler only; the list went with them and the home stayed black)",
+      "packsRead.post(() -> { if (g != gen) return; this.all = all;" in scene and "() -> packsRead.post(() -> { if (on) {" in scene and "packsRead.remove" not in scene)
+
 # ---- the home: an option, the home as it was by default
 tick = main[main.index("private void sceneTick(ConfigSnapshot cfg)"):].split("\n    }\n")[0]
 check("the home: the scenes only when chosen; then the scene replaces the photo, and with the glass clock the header's clock (the rest stays)",
