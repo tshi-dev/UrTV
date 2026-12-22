@@ -507,18 +507,18 @@ public abstract class GameActivity extends Activity {
 
     /**
      * A statement with one word hidden: `words` holds `mark` (three underscores) once. Hidden, the place is a dashed box as wide as the word (with `hint`
-     * inside when given, the first letter); shown, the word stands there in saffron. Give the result to `question`.
+     * inside when given, the first letter); shown, the word stands there on saffron. Give the result to `card`.
      */
-    protected final CharSequence blanked(String words, String mark, String word, String hint, boolean shown) {
+    protected final CharSequence blanked(String words, String mark, String word, String hint, boolean shown) {   // on a card of paper: the box is dark, the shown word stands on saffron
         int at = words.indexOf(mark);
         if (at < 0) return words;
         if (shown) {
             android.text.SpannableString sp = new android.text.SpannableString(words.substring(0, at) + word + words.substring(at + mark.length()));
-            sp.setSpan(new android.text.style.ForegroundColorSpan(L.saff), at, at + word.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            sp.setSpan(new android.text.style.BackgroundColorSpan(GameLook.GOLD), at, at + word.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             return sp;
         }
         android.text.SpannableString sp = new android.text.SpannableString(words);
-        sp.setSpan(new BlankSpan(Math.max(3, Math.min(10, word.length())), hint == null ? "" : hint, L.onDeep, L.saff, px(5)), at, at + mark.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sp.setSpan(new BlankSpan(Math.max(3, Math.min(10, word.length())), hint == null ? "" : hint, GameLook.WORD, GameLook.WORD, px(5)), at, at + mark.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return sp;
     }
     /** the dashed box that stands for the hidden word */
@@ -1183,7 +1183,7 @@ public abstract class GameActivity extends Activity {
             if (!lit && turn >= 0) { nm.setAlpha(.8f); sb.setAlpha(.8f); }
             root.addView(f, scene.box(SIDE_W, h, x, y));
             if (!full) { View c = new View(this); c.setBackground(round(playerColour(i), 16)); root.addView(c, scene.box(rows > 2 ? 60 : 120, rows > 2 ? 60 : 120, x + SIDE_W / 2 - (rows > 2 ? 30 : 60), y + (h - words) / 2 - (rows > 2 ? 24 : 50))); continue; }
-            int m = Math.min(who[i].length, n <= 2 ? 3 : n <= 4 ? 2 : 1); float room = h - words - 34, w = m == 3 ? Math.min(190, room / 3 / 1.12f) : m == 2 ? Math.min(150, room / 1.12f) : Math.min(180, room / 1.12f);
+            int m = Math.min(who[i].length, n <= 2 ? 3 : n <= 4 ? 2 : 1); float room = h - words - 34, w = m == 3 ? Math.min(190, room / 3 / 1.12f) : m == 2 ? Math.min(150, room / 1.12f) : Math.min(rows <= 2 ? 250 : 180, room / 1.12f);
             for (int k = 0; k < m; k++) {
                 float mx = m == 2 ? x + 20 + (1 - k) * (SIDE_W - 40 - w) * .86f + (SIDE_W - 40 - w) * .07f : x + (SIDE_W - w) / 2, my = m == 3 ? y + 24 + k * room / 3 : y + 24 + Math.max(0, (room - w * 1.1f) / 2);
                 View v = scene.man(who[i][k], lit ? face : GamePeople.CALM, mx, my, w, lit ? GameScene.BOB : GameScene.STILL); if (v != null && !lit && turn >= 0) v.setAlpha(.45f);
@@ -1216,6 +1216,33 @@ public abstract class GameActivity extends Activity {
         boolean full = scene.on(); float w = full ? h * 1.06f : 50; View v;
         if (full) { android.widget.ImageView i = new android.widget.ImageView(this); i.setImageBitmap(scene.art().person(look, mood, px(h))); i.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); v = i; } else { v = new View(this); v.setBackground(round(colour, 12)); }
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(w), px(full ? h : 50), Gravity.START | Gravity.CENTER_VERTICAL); p.setMarginStart(px(x)); row.addView(v, p);
+    }
+    /** the characters of `n` sides: with phones (`seats`) each side's own; else from the list, three for each of two sides, two for three or four, one for more */
+    protected final int[][] cast(int n, boolean seats) {
+        int each = seats || n > 4 ? 1 : n <= 2 ? 3 : 2; int[][] v = new int[n][each];
+        for (int i = 0; i < n; i++) for (int k = 0; k < each; k++) v[i][k] = seats ? phones.room.look(i) : GamePeople.seat(i * each + k);
+        return v;
+    }
+    protected final String[] pointLines(GameScore s) { String[] v = new String[s.n]; for (int i = 0; i < v.length; i++) v[i] = pointsWord(s.points[i]); return v; }
+    /** the frame of a round's screens: the sides (one side alone: its character at the end side with the points) and the line over the middle; returns {x, width} of the middle, from the start edge */
+    protected final float[] middle(String line, GameScore s, String[] names, int[][] who, int turn, char face) {
+        gameGround(); boolean one = s.n == 1; float x = one ? 96 : MID_X, w = one ? 1296 : MID_W;
+        if (!one) sides(names, pointLines(s), who, turn, face);
+        else if (scene.on()) { scene.man(who[0][0], face, 110, 300, 400, face == GamePeople.WON ? GameScene.ACT : GameScene.BOB); root.addView(plate(pointsWord(s.points[0]), 54, true, 380), scene.box(380, 96, 120, 726)); }
+        else root.addView(tag(pointsWord(s.points[0]), 60, GameLook.GOLD, GameLook.WORD, 180), scene.box(380, 180, 110, 400));
+        root.addView(centered(line, fitLine(line, 66, w), GameLook.LAMP, true), at(w, 110, x, 78));
+        return new float[] {x, w};
+    }
+    /** the buttons of a screen in one row, `sel` with the focus and the first the leading one */
+    protected final void pills(String[] labels, int sel, float x, float w, float y) {
+        int n = labels.length; float gap = 20, bw = (w - (n - 1) * gap) / n; for (int i = 0; i < n; i++) root.addView(pill(labels[i], fitLine(labels[i], 48, bw - 70), sel == i, i == 0), at(bw, 120, x + i * (bw + gap), y));
+    }
+    /** the end of a game of points: `stage` from its score */
+    protected final void finale(GameScore s, String[] names, int[][] who, String more, int sel) {
+        gameGround(); int[] order = s.ranked(), rank = new int[s.n], w = new int[s.n]; for (int i = 0; i < s.n; i++) { rank[i] = s.rank(i); w[i] = who[i][0]; }
+        String sub = s.n == 1 ? null : s.nobody() ? S.t("لا فائز هذه المرة") : s.tie() ? S.t("تعادل في المركز الأول") : S.t("الفوز لـ %s", names[order[0]]);
+        stage(S.t("خلصت اللعبة"), sub, more, names, pointLines(s), w, rank, order, !s.nobody(), sel);
+        hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }
     /** the best result of someone who played alone, kept on this TV: saves `v` when it beats the old one and says so; null for a first try with nothing */
     protected final String bestLine(String variant, int v, String words) {

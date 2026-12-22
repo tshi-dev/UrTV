@@ -31,7 +31,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 ## 3. الكلمة المفقودة (The Missing Word)
 **الهدف** جملة ناقصة كلمة: قولوا الكلمة الصحيحة. / A sentence with a word missing: say the word.
 **كيف تلعب**
-1. اختاروا النوع (حكمة ومثل، معلومة، آية) وعدد الفرق (1 إلى 4) والأسئلة والوقت، ثم «ابدأ». / Pick the deck, teams, questions and time, then start.
+1. اختاروا النوع (حكمة ومثل، معلومة) وعدد الفرق والأسئلة والوقت، ثم «ابدأ». وتقدر تلعب لحالك وتكسر رقمك. / Choose the kind (sayings, facts), the number of teams, the questions and the time, then Start. You can also play on your own and beat your best.
 2. تظهر الجملة وفيها فراغ. الفريق صاحب الدور يقول الكلمة بصوت عالٍ في الوقت المحدد. / The sentence shows with a blank; the team in turn says the word aloud in time.
 3. «تلميح» (مرة لكل سؤال) يُظهر أول حرف. «اكشف الكلمة» تُظهر الجواب. / «تلميح» (once a question) shows the first letter; reveal shows the answer.
 4. يعلّم المضيف: «صح» أو «خطأ»؛ ومع «الخطف» يجرّب الفريق التالي. / The host marks right or wrong; with steal on, the next team tries.
