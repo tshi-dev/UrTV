@@ -101,12 +101,25 @@ final class GlassSource {
      * never asks the home on the UI thread; the home is asked on a thread, and when it brings another picture or veil the page is painted
      * again, under the same look (a look that changed meanwhile waits for the screen's next render, which calls this again).
      */
-    static GlassStyle.Look page(final Activity a, final View root) {
+    static GlassStyle.Look page(final Activity a, final View root) { return page(a, root, 0); }
+
+    /** 4.4 «كنبة» (docs/design/LAYOUT.md §10): the same one bitmap under a veil of the caller's own (`sheet`), so the scene shows through; 0: the look's page */
+    private static android.graphics.drawable.Drawable drawn(Context c, Bitmap bm, GlassStyle.Look l, float scrim, int sheet) {
+        if (sheet == 0) return GlassPaint.page(c, bm, l, scrim);
+        android.graphics.drawable.ColorDrawable veil = new android.graphics.drawable.ColorDrawable(bm == null ? sheet | 0xFF000000 : sheet);
+        if (bm == null) return veil;
+        android.graphics.drawable.BitmapDrawable photo = new android.graphics.drawable.BitmapDrawable(c.getResources(), bm);
+        photo.setFilterBitmap(true);
+        photo.setGravity(android.view.Gravity.FILL);
+        return new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {photo, veil});
+    }
+
+    static GlassStyle.Look page(final Activity a, final View root, final int sheet) {
         final GlassStyle.Look l = look(a);
         Bitmap bm;
         float scrim;
         synchronized (GlassSource.class) { bm = cached; scrim = scrim(l); }
-        root.setBackground(GlassPaint.page(a, bm, l, scrim));
+        root.setBackground(drawn(a, bm, l, scrim, sheet));
         final Bitmap shown = bm;
         final float shownScrim = scrim;
         final Context app = a.getApplicationContext();
@@ -120,7 +133,7 @@ final class GlassSource {
                 if (now != l || (bm2 == shown && scrim2 == shownScrim)) return;
                 a.runOnUiThread(new Runnable() {
                     @Override public void run() {
-                        if (!a.isDestroyed() && !a.isFinishing()) root.setBackground(GlassPaint.page(a, bm2, l, scrim2));
+                        if (!a.isDestroyed() && !a.isFinishing()) root.setBackground(drawn(a, bm2, l, scrim2, sheet));
                     }
                 });
             }

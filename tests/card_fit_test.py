@@ -26,20 +26,20 @@ with tempfile.TemporaryDirectory() as tmp:
     rows = [l.split("\t") for l in subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.screensaver.CardFitRun"], check=True,
                                                     capture_output=True).stdout.decode("utf-8").splitlines()]
 suits = {r[1]: r[2:] for r in rows if r[0] == "suits"}
-check("the strip («couch» layout) takes the compact cards only (the next prayer, the prayers in a row, the hours, the verse); the classic layout takes them all",
-      all(suits[c][0] == "true" for c in ("nextprayer", "prayerrow", "hourly", "verse", "none")) and all(suits[c][0] == "false" for c in ("stocks", "prayers", "forecast", "adhkar", "matches", "tasks", "shows"))
+check("tvOS takes no long list (the day's prayers, the dhikr, the matches, the stocks, the tasks, the shows); the classic layout takes them all",
+      all(suits[c][0] == "true" for c in ("nextprayer", "prayerrow", "hourly", "verse", "none", "forecast")) and all(suits[c][0] == "false" for c in ("stocks", "prayers", "adhkar", "matches", "tasks", "shows"))
       and all(v[1] == "true" for v in suits.values()), suits)
-check("an unsuited card's note is «ما يناسب هذا الشكل» (never «كنبة»), a suited one has none",
+check("an unsuited card's note is «ما يناسب هذا الشكل», a suited one has none",
       suits["stocks"][2] == "ما يناسب هذا الشكل" and len(suits["verse"]) < 3 or suits["verse"][2] == "", suits)
 fit = {r[1]: r[2:] for r in rows if r[0] == "fit"}
-check("the swap is within a kind: prayers → the prayers in a row, the coming days' weather → the hours, the dhikr → the verse; stocks and matches have no "
+check("the swap is within a kind: prayers → the prayers in a row, the dhikr → the verse; stocks and matches have no "
       "compact card of their kind: they stay (with the note), never a card of another kind",
-      fit["stocks,prayers,forecast"][:2] == ["stocks,prayerrow,hourly", "2"] and fit["adhkar,verse,hourly"][0] == "adhkar,verse,hourly"
+      fit["stocks,prayers,forecast"][:2] == ["stocks,prayerrow,forecast", "1"] and fit["adhkar,verse,hourly"][0] == "adhkar,verse,hourly"
       and fit["matches"][:2] == ["matches", "0"], fit)
 check("a nearest card already shown is not doubled (prayers beside the prayers in a row: the prayers stay)", fit["prayers,prayerrow"][:2] == ["prayers,prayerrow", "0"], fit)
 check("cards that suit: nothing swapped, no toast; the classic layout swaps nothing", fit["prayerrow,hourly"][:2] == ["prayerrow,hourly", "0"]
       and fit["prayerrow,hourly"][3] == "null" and all(v[2] == k for k, v in fit.items()), fit)
-check("one short toast names what was swapped for what and why", fit["stocks,prayers,forecast"][3] == "بدّلنا «مواقيت الصلاة اليوم» بـ«الصلوات في صف» و«طقس الأيام القادمة» بـ«طقس الساعات القادمة» لأنها ما تناسب هذا الشكل",
+check("one short toast names what was swapped for what and why", fit["stocks,prayers,forecast"][3] == "بدّلنا «مواقيت الصلاة اليوم» بـ«الصلوات في صف» لأنها ما تناسب هذا الشكل",
       fit["stocks,prayers,forecast"][3])
 # ---- 4.4 beta 2 (the owner approved docs/mockups/full-look §٧): one table, every card x look x background decided
 import re  # noqa: E402
@@ -54,8 +54,8 @@ check("every row has one decision for each of the 4 looks x 2 backgrounds (8), e
       and all(d.split("~")[0] in ("", "wide", "row4", "picks", "no") for c in cells.values() for d in c.values()), table)
 check("a card that does not fit always has its one-line reason (never a silent no), and a «fits, but» says how",
       all(d.split("~")[1] for c in cells.values() for d in c.values() if d.split("~")[0] != ""), [k for k, c in cells.items() for d in c.values() if d.split("~")[0] and not d.split("~")[1]])
-compact = set(next(r for r in rows if r[0] == "compact")[1].split(","))
-check("the «كنبة» column is today's strip rule (CardFit.COMPACT): nothing a TV showed before changes", {k for k, c in cells.items() if c["couch/photos"].split("~")[0] != "no"} == compact & set(cells), sorted(compact ^ {k for k, c in cells.items() if c["couch/photos"].split("~")[0] != "no"}))
+check("22 Dec 2026 (LAYOUT.md §10): «كنبة» takes every card on both backgrounds, as it is (its row draws each in one low form), and swaps none of the person's",
+      all(c[f"couch/{b}"] == "~" for c in cells.values() for b in bgs) and next(r for r in rows if r[0] == "couch")[1:] == ["stocks,prayers,forecast", "0"], cells)
 check("the classic and football layouts take every card, on both backgrounds (as before)", all(c[f"{l}/{b}"] == "~" for c in cells.values() for l in ("classic", "football") for b in bgs))
 check("the tvOS column as agreed: verse and hadith two cards wide, the coming days a row of four, the smart card picks fitting cards, the long lists do not fit",
       cells["verse"]["tvos/photos"] == cells["hadith"]["tvos/scenes"] == "wide~بعرض بطاقتين" and cells["forecast"]["tvos/photos"] == "row4~صف من ٤ أيام"
@@ -66,8 +66,8 @@ check("an unknown look or card keeps today's behaviour (fits), «none» always f
 import importlib.util  # noqa: E402
 spec = importlib.util.spec_from_file_location("matrix", ROOT / "docs/mockups/full-look/src/matrix.py")
 mx = importlib.util.module_from_spec(spec); spec.loader.exec_module(mx)
-diff = [(k, l, b) for k, _ in mx.CARDS for l in looks for b in bgs if mx.fit(k, l, b)[0] != (cells[k][f"{l}/{b}"].split("~")[0] != "no")]
-check("the owner's picture of the table (docs/mockups/full-look/src/matrix.py, 08-matrix.png) says what the app decides, every pair", not diff, diff)
+diff = [(k, l, b) for k, _ in mx.CARDS for l in looks if l != "couch" for b in bgs if mx.fit(k, l, b)[0] != (cells[k][f"{l}/{b}"].split("~")[0] != "no")]
+check("the owner's picture of the table (docs/mockups/full-look/src/matrix.py, 08-matrix.png) says what the app decides, every pair (its «كنبة» column is older than §10, which takes every card)", not diff, diff)
 
 prefs, st = (APP / "Prefs.java").read_text(encoding="utf-8"), (APP / "SettingsActivity.java").read_text(encoding="utf-8")
 check("Prefs: the swap when the layout or the preset changes; the person's own cards kept (homePanelMine) and put back when nothing needs swapping",

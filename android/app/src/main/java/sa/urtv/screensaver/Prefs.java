@@ -1337,7 +1337,9 @@ final class Prefs {
         return out;
     }
 
-    List<String> homePanels() { return parseHomePanels(sp.getString("homePanel", "none")); }
+    /** 4.4 «كنبة» (docs/design/LAYOUT.md §10): the row's cards while no card was ever chosen: the next prayer, the team's match, the weather */
+    static final String COUCH_CARDS = "nextprayer,nextmatch,hourly";
+    List<String> homePanels() { return parseHomePanels(sp.getString("homePanel", "couch".equals(homeLayout()) && "couch".equals(preset()) ? COUCH_CARDS : "none")); }
     void setHomePanels(List<String> v) {
         List<String> ok = parseHomePanels(join(v, ","));
         sp.edit().putString("homePanel", ok.isEmpty() ? "none" : join(ok, ",")).apply();
@@ -1758,9 +1760,14 @@ final class Prefs {
             if (sb != null) sp.edit().putString("settingsStyle", sb).remove("settingsStyleBefore").apply();
             return;
         }
-        if (before == null) { before = presetNow(); sp.edit().putString("presetBefore", before).apply(); }   // the person's own, kept once
+        if (before == null) {   // the person's own, kept once (and whether any home card was ever chosen)
+            sp.edit().putBoolean("homePanelNever", !sp.contains("homePanel")).apply();
+            before = presetNow();
+            sp.edit().putString("presetBefore", before).apply();
+        }
         else presetPut(before);                                                                                // back to them, then the look
         for (int k = 0; k < PRESET_FIELDS.length; k++) setPresetField(PRESET_FIELDS[k], PRESET_VALUES[i][k]);
+        if ("couch".equals(key) && homePanels().isEmpty() && sp.getBoolean("homePanelNever", false)) setPresetField("cards", COUCH_CARDS);   // its row is never empty at first
         sp.edit().putString("preset", key).putString("presetApplied", presetNow()).putBoolean("couchOn", "couch".equals(key)).remove("couchBefore").apply();
         String full = FULL_DESIGN_STYLE.get(key);   // the owner (4.4 beta 2): a full-design look changes the settings screen too; the other looks never do
         if (full != null && !full.equals(settingsStyle())) {
@@ -1784,6 +1791,7 @@ final class Prefs {
             int eq = line.indexOf('=');
             if (eq <= 0) continue;
             int k = java.util.Arrays.asList(PRESET_FIELDS).indexOf(line.substring(0, eq));
+            if (k >= 0 && "cards".equals(PRESET_FIELDS[k]) && !sp.contains("homePanel")) continue;   // «كنبة»'s own cards, not a change of the person's
             if (k >= 0 && !line.substring(eq + 1).equals(presetField(PRESET_FIELDS[k]))) out.add(PRESET_FIELD_NAMES[k]);
         }
         return out;
@@ -1933,7 +1941,10 @@ final class Prefs {
     List<String> scenePacks() {
         List<String> out = new ArrayList<>();
         for (String s : list("scenePacks")) for (String[] k : SCENE_PACKS) if (k[0].equals(s) && !out.contains(s)) out.add(s);
-        if (out.isEmpty()) out.add("saudi");
+        if (out.isEmpty()) {
+            out.add("saudi");
+            if (!sp.contains("scenePacks") && "couch".equals(homeLayout()) && "couch".equals(preset())) out.add("couch");   // 4.4 «كنبة», never chosen: couch-tv's scenes with ours
+        }
         return out;
     }
     void setScenePacks(List<String> v) { setList("scenePacks", v); }
