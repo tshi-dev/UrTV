@@ -32,6 +32,9 @@ check("an app that turns a part of itself on or off is not a new app (no PIN in 
 check("the screen on: the app in front is looked at again, with no window event", "SCREEN_ON_LOOKS) main.postAtTime(" in changes and "pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);" in svc[svc.index("private void inFront("):][:500])
 look = svc[svc.index("private void lookFront(int wake)"):svc.index("private void inFront(")]
 check("the window in front is read on a worker, and used only in the same wake with no other app come meanwhile", look.index("LOOKS.execute(") < look.index("getRootInActiveWindow()") < look.index("main.post(() -> { if (pinWatch.still(wake) && pinWatch.visit() == visit) inFront(seen); });"))
+check("a keyboard over a locked app at a wake: the app under it is asked about; the keyboard's name is read on a worker", "if (top != null && !over(top)) pkg = top;" in svc
+      and "private boolean keyboard(String pkg) { return pkg.equals(imePkg); }" in svc and "watchIme();" in svc and "LOOKS.execute" in svc[svc.index("private void readIme()"):][:80]
+      and "unregisterContentObserver(imeChanged)" in svc)
 check("what the PIN opened is kept by the home's process alone, so it ends with it; the TV's keyboard is not a new visit", "passed" not in read(HOME / "PinWatch.java")
       and "SESSION = new ParentalPolicy.Session()" in par and "else if (!keyboard && pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);" in svc)
 check("only the home's clear yes, or its own screen in front, ends the doubt; the question goes after a second try", "b != null && b.getBoolean(ExtrasWords.RESULT, false)" in svc

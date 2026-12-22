@@ -119,6 +119,7 @@ public class ExtrasA11yService extends AccessibilityService {
         stockPackages = HomeWatch.packages(stockHomes);
         keepExtras();
         watchChanges();
+        watchIme();
         watchLog(watchOn(this) ? (wanted(this) ? 1 : 2) : 3);
         watchLog(stockHomes.isEmpty() ? 4 : 5);
         filterKeys();
@@ -251,7 +252,8 @@ public class ExtrasA11yService extends AccessibilityService {
             String pkg = before;
             try {
                 AccessibilityNodeInfo root = getRootInActiveWindow();   // its package only
-                if (root != null && root.getPackageName() != null) pkg = root.getPackageName().toString();
+                String top = root == null || root.getPackageName() == null ? null : root.getPackageName().toString();
+                if (top != null && !over(top)) pkg = top;   // the keyboard over a locked app: the app under it is asked about (closing the keyboard may give no window event)
             } catch (RuntimeException ignored) { }
             final String seen = pkg;
             main.post(() -> { if (pinWatch.still(wake) && pinWatch.visit() == visit) inFront(seen); });   // a later wake, or an app that came meanwhile, knows better
@@ -261,7 +263,7 @@ public class ExtrasA11yService extends AccessibilityService {
     /** the app the look after a wake found */
     private void inFront(String pkg) {
         if (running != this || !screenOn()) return;
-        if (pkg == null || pkg.equals("com.android.systemui") || pkg.equals("android") || keyboard(pkg) || pkg.equals(HOME_PKG) || pkg.equals(getPackageName())) return;
+        if (pkg == null || over(pkg) || pkg.equals(HOME_PKG) || pkg.equals(getPackageName())) return;
         if (pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);
     }
 
@@ -278,6 +280,7 @@ public class ExtrasA11yService extends AccessibilityService {
         running = null;
         if (unlock != null) { try { unregisterReceiver(unlock); } catch (RuntimeException ignored) { } unlock = null; }
         main.removeCallbacksAndMessages(WAKE_LOOK);
+        if (imeChanged != null) { try { getContentResolver().unregisterContentObserver(imeChanged); } catch (RuntimeException ignored) { } imeChanged = null; }
         if (changes != null) { try { unregisterReceiver(changes); } catch (RuntimeException ignored) { } changes = null; }
         if (replaced != null) { try { unregisterReceiver(replaced); } catch (RuntimeException ignored) { } replaced = null; }
         return super.onUnbind(i);
@@ -358,7 +361,7 @@ public class ExtrasA11yService extends AccessibilityService {
         if (e == null || e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || e.getPackageName() == null) return;
         if (running != this) return;   // R-500: a locked boot, not started yet (nothing read before the unlock)
         String pkg = e.getPackageName().toString(), cls = e.getClassName() == null ? null : e.getClassName().toString();
-        if (pkg.equals("com.android.systemui") || pkg.equals("android")) return;   // a volume bar or a system dialog over the app: the app in front did not change
+        if (system(pkg)) return;   // a volume bar or a system dialog over the app: the app in front did not change
         boolean keyboard = pinWatch.on() && keyboard(pkg);
         if (!keyboard) lastPkg = pkg;
         String before = prevPkg;   // 4.4 R2g: the app in front before this window (kept in memory only, never logged)
@@ -402,9 +405,36 @@ public class ExtrasA11yService extends AccessibilityService {
     }
 
     /** the TV's keyboard over an app is not another app: typing in a search is not a new visit (PinWatch) */
-    private boolean keyboard(String pkg) {
-        String ime = android.provider.Settings.Secure.getString(getContentResolver(), android.provider.Settings.Secure.DEFAULT_INPUT_METHOD);
-        return ime != null && ime.startsWith(pkg + "/");
+    private boolean keyboard(String pkg) { return pkg.equals(imePkg); }
+
+    private static boolean system(String pkg) { return pkg.equals("com.android.systemui") || pkg.equals("android"); }
+
+    /** a window that lies over the app in front without being another app */
+    private boolean over(String pkg) { return system(pkg) || keyboard(pkg); }
+
+    /** the keyboard's package, read when we start and when the person picks another: never while a window or a key waits */
+    private volatile String imePkg;
+    private android.database.ContentObserver imeChanged;
+
+    private void readIme() {
+        LOOKS.execute(() -> {
+            try {
+                String ime = android.provider.Settings.Secure.getString(getContentResolver(), android.provider.Settings.Secure.DEFAULT_INPUT_METHOD);
+                int cut = ime == null ? -1 : ime.indexOf('/');
+                imePkg = cut > 0 ? ime.substring(0, cut) : null;
+            } catch (RuntimeException ignored) { }
+        });
+    }
+
+    private void watchIme() {
+        readIme();
+        if (imeChanged != null) return;
+        imeChanged = new android.database.ContentObserver(main) {
+            @Override public void onChange(boolean self) { readIme(); }
+        };
+        try {
+            getContentResolver().registerContentObserver(android.provider.Settings.Secure.getUriFor(android.provider.Settings.Secure.DEFAULT_INPUT_METHOD), false, imeChanged);
+        } catch (RuntimeException e) { imeChanged = null; }
     }
 
     /** 4.4: a locked app is in front: the home says (on a thread) whether its PIN was just given; if not, the home comes and asks it (PinWatch decides) */

@@ -28,7 +28,7 @@ check("the add-on has the same rules file, with no Android in it", "'TaughtKeys.
 check("version mismatch: the taught line travels beside KEY_APPS' line, never inside it (an older add-on ignores it, an older home sends none and both are off)",
       "ExtrasTrust.call(c, ExtrasWords.KEY_APPS, line, more);" in extras and "out.putString(ExtrasWords.TAUGHT" in dock and "Dock.keySnapshot(c, out)" in bridge and "keyExtras(c, out);" in dock
       and "b == null ? null : b.getString(ExtrasWords.TAUGHT_ALL, b.getString(ExtrasWords.TAUGHT))" in svc and "{ return KeyApps.line(keyApps(c)); }" in dock)
-check("the add-on reads the kept ones when it starts and asks again when the home is updated", "        keepExtras();\n        watchChanges();\n        watchLog(" in svc and "        filterKeys();\n        askChoices();\n    }" in svc and "main.postDelayed(ExtrasA11yService.this::askChoices, REARM_MS);" in svc)
+check("the add-on reads the kept ones when it starts and asks again when the home is updated", "        keepExtras();\n        watchChanges();\n        watchIme();\n        watchLog(" in svc and "        filterKeys();\n        askChoices();\n    }" in svc and "main.postDelayed(ExtrasA11yService.this::askChoices, REARM_MS);" in svc)
 check("the filter: only for a taught button or while one is being taught, at most a few seconds, off by itself",
       "TaughtKeys.filterWanted(KeyButton.taughtAllowed(), lowRam, front, !taught.isEmpty(), teaching())" in svc and re.search(r"TEACH_MS = 12_000", svc) and "s.main.postDelayed(s::filterKeys, TEACH_MS + 50)" in svc)
 check("the person's «key-filter off» wins", "!(KeyButton.taughtAllowed() && keyFilter(c))" in svc and "!keyFilter(c)) return false" in svc)
