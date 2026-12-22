@@ -66,7 +66,7 @@ public final class HomeTrialRun {
 
         @Override SetupEngine.Shell shell() { return cmd -> { point(); if (!adb) throw new IOException("Connection reset"); return tv.run(cmd); }; }
         /** the rescue's process ends the trial at this moment, whatever the setup is doing (it goes on, and does not know) */
-        private void rescueNow() { String id = HomeTrust.parse(store.get(HomeTrust.FILE)).get("id"); if (!id.isEmpty() && book.fail(id, "time")) { struck = true; go(); } }
+        private void rescueNow() { String id = HomeTrust.parse(store.get(HomeTrust.FILE)).get("id"); if ((!id.isEmpty() || trust().mayTake()) && book.fail(id, "time")) { struck = true; go(); } }
         SetupEngine.Shell rescueShell() { return cmd -> { if (rescueCut-- == 0) throw new Gone(); if (!adb) throw new IOException("Connection refused"); return tv.run(cmd); }; }
 
         /** the keys reach us: decided by what kills this TV's remote. With the TV's own home in front (and its helper running) the remote is as the maker made it */
@@ -280,6 +280,19 @@ public final class HomeTrialRun {
             t.merge(w.end() + (w.trust().owed() ? "_owed" : ""), 1, Integer::sum);
         }
         line("RESCUE_KILLED " + t.toString().replace(" ", "") + " points=" + (points > 8));
+        // the rescue in the other process during the switch of an Android 9 TV, where the last command alone gives Home
+        World nine = world(Kind.FINE, Cut.KILL, Integer.MAX_VALUE); nine.tv.sdk = "28"; nine.run();
+        line("RESCUE_ANDROID9 " + tally(at -> { World w = world(Kind.FINE, Cut.RESCUE, at); w.tv.sdk = "28"; return w; }, nine.points).toString().replace(" ", ""));
+        // the person says the remote is dead while the home gives itself Home back (Android 9: the last command alone does it)
+        java.util.TreeMap<String, Integer> back = new java.util.TreeMap<>();
+        for (int at = 0; at < 4; at++) {
+            World w = switched(HomeTrust.State.PASSED); w.tv.sdk = "28"; w.tv.roleHolder = w.tv.stockPkg;
+            World r = new World(Kind.FINE, Cut.RESCUE, at, w.tv, w.store);
+            String how;
+            try { how = String.valueOf(r.open(0, null, x -> { }).engine().reapplyHomeRole()); } catch (IOException e) { how = "io"; }
+            back.merge(r.struck + "," + (oursHolds(r) ? "ours" : "stock"), 1, Integer::sum);
+        }
+        line("REAPPLY_STRUCK " + back.toString().replace(" ", ""));
         // an app that does not come on again: the debt stays, Home is moved once, the tries end at the cap; and paid when it comes on, or is gone from the TV
         for (String how : new String[] {"stuck", "comes", "gone"}) {
             World w = switched(HomeTrust.State.PASSED);

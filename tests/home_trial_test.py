@@ -88,6 +88,8 @@ check("the alarm of a trial that passed changes nothing, now or an hour later: n
 check("a word or an alarm of an older trial counts for nothing while a new one lives", g("OLD_ALARM") == "differ=true live=true oldPass=false oldExtend=false oldFail=false pass=true again=false PASSED", g("OLD_ALARM"))
 check("a trial past its time, or failed, is never given more time: only a new one from the person's OK", g("TIME_OUT") == "extend=false pass=false due=RESCUE extendFailed=false FAILED owed=true alarm=true", g("TIME_OUT"))
 check("the rescue's process ended at each of its own commands: the alarm stays set and the debt written, and the next alarm finishes", re.fullmatch(r"\{=(\d+),stock=\1\} points=true", g("RESCUE_KILLED")), g("RESCUE_KILLED"))
+check("the rescue in the other process at every moment of the switch, also where Android 9's last command alone gives Home: ours never stays the home after it", re.fullmatch(r"\{ours=\d+,stock=\d{3}\}", g("RESCUE_ANDROID9")), g("RESCUE_ANDROID9"))
+check("... and while our home takes Home back: given back", g("REAPPLY_STRUCK").count("ours") <= 1 and "true,ours" not in g("REAPPLY_STRUCK") and "true,stock" in g("REAPPLY_STRUCK"), g("REAPPLY_STRUCK"))
 cap = int(re.search(r"GIVE_UP_AFTER = (\d+);", read("SetupRecovery.java")).group(1))
 check("an app the TV does not turn on again: the debt and the alarm stay, Home is moved once, the tries end at the cap", g("DEBT_stuck") == f"after1=true tries={cap + 1} owed=true alarm=false moves=1 stock", g("DEBT_stuck"))
 check("... paid when it comes on, or is gone from the TV", all(g("DEBT_" + k) == "after1=true tries=2 owed=false alarm=false moves=1 stock" for k in ("comes", "gone")), (g("DEBT_comes"), g("DEBT_gone")))
