@@ -36,7 +36,7 @@ final class FileStore implements SetupEngine.Store {
     }
 
     @Override public synchronized void put(String name, String text) throws IOException {
-        File f = file(name), tmp = new File(f.getPath() + ".tmp");
+        File f = file(name), tmp = new File(f.getPath() + "." + android.os.Process.myPid() + ".tmp");
         try (FileOutputStream out = new FileOutputStream(tmp)) {
             out.write(text.getBytes(StandardCharsets.UTF_8));
             out.getFD().sync();

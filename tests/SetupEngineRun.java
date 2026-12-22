@@ -30,6 +30,7 @@ public class SetupEngineRun {
         String sdk = "34";
         final Map<String, String> props = new HashMap<>();   // T3: other properties home-keep.txt asks for
         String device = "testdevice", buildId = "TEST.1234";   // R-560: home-keep.txt matches these
+        boolean stockNeverShows;   // 4.4: the TV's own home does not come up
         boolean silent, dashFailsMarker, wizardAnswersHome, wizardOwnsWifi, castInWizard, nokia, refuseSwitch, noRoleManager, emptyResolve;
         boolean roleRejected, homeRejected, ignoreRoleBack, appopRefused;
         String exactAlarm = "default";
@@ -208,6 +209,11 @@ public class SetupEngineRun {
             }
             if (c.equals("echo W_END")) return "W_END\n";
             if (c.equals("echo L_END")) return wifiSilent ? "" : "L_END\n";
+            if (c.startsWith("am start -a android.intent.action.MAIN -c android.intent.category.HOME -n '")) {   // 4.4: the TV's own home opened by its name (stockSeen)
+                String comp = c.substring(c.indexOf('\'') + 1, c.lastIndexOf('\''));
+                if (!stockNeverShows && installed.contains(comp.substring(0, comp.indexOf('/'))) && !off.contains(comp.substring(0, comp.indexOf('/')))) top = comp;
+                return "Starting: Intent { act=android.intent.action.MAIN }\n";
+            }
             if (c.startsWith("am start -W")) {
                 if (!homeNotInFront) top = "sa.urtv.home/.MainActivity";
                 return "Starting: Intent { act=android.intent.action.MAIN }\nStatus: ok\nLaunchState: COLD\n";
@@ -229,8 +235,13 @@ public class SetupEngineRun {
 
     static class Mem implements SetupEngine.Store {
         final Map<String, String> files = new HashMap<>();
+        /** 4.4 (HomeTrust): a TV whose remote has proved itself, so the switch, its safety switch and its undo are tested as they were; any other state is given by name */
+        Mem() { this(HomeTrust.State.PASSED); }
+        Mem(HomeTrust.State s) { if (s != null) files.put(HomeTrust.FILE, HomeTrust.of(s).text()); }
         public String get(String name) { return files.get(name); }
         public void put(String name, String text) { files.put(name, text); }
+        /** what the engine wrote (without the state above, which was there) */
+        Set<String> names() { Set<String> n = new java.util.TreeSet<>(files.keySet()); n.remove(HomeTrust.FILE); return n; }
     }
 
     static final class Dead implements SetupEngine.Deadman {
@@ -328,7 +339,7 @@ public class SetupEngineRun {
         FakeTv tc = tv(); tc.silent = true; Mem mc = new Mem(); Dead dc = new Dead();
         SetupEngine ec = engine(tc, mc, dc, new ArrayList<>());
         line("C " + ec.precheck().status + " " + ec.debloat().status + " " + ec.screensaver().status + " " + ec.home().status + " " + ec.undo().status
-            + " changes=" + (tc.count("pm disable-user") + tc.count("settings put") + tc.count("cmd role add") + tc.count("pm enable")) + " files=" + mc.files.keySet()
+            + " changes=" + (tc.count("pm disable-user") + tc.count("settings put") + tc.count("cmd role add") + tc.count("pm enable")) + " files=" + mc.names()
             + " armed=" + dc.armed);
         // D: Home does not open ours: the stock home is put back, the safety switch is disarmed, the journal says restored
         FakeTv td = tv(); td.refuseSwitch = true; Mem md = new Mem(); Dead dd = new Dead();
@@ -474,7 +485,7 @@ public class SetupEngineRun {
         line("RetryNotice " + notice(attempts.home()));
         retry.refuseSwitch = false;
         line("SuccessNotice [" + notice(attempts.home()) + "]");
-        line("I " + new SetupEngine(ti, mi, s -> { }, new Dead(), ms2 -> { }, "x").journal("role_holder_before") + " " + rj.status + " changes=" + (tj.count("cmd role add") + tj.count("pm disable-user")) + " files=" + mj.files.keySet());
+        line("I " + new SetupEngine(ti, mi, s -> { }, new Dead(), ms2 -> { }, "x").journal("role_holder_before") + " " + rj.status + " changes=" + (tj.count("cmd role add") + tj.count("pm disable-user")) + " files=" + mj.names());
         line("S " + SetupEngine.backoffSeconds(0) + " " + SetupEngine.backoffSeconds(1) + " " + SetupEngine.backoffSeconds(3) + " " + SetupEngine.backoffSeconds(5) + " " + SetupEngine.backoffSeconds(50));
         // T: a quick TV is checked at once: putStockBack waits for nothing when Home is already the stock one
         final int[] sleeps = {0};

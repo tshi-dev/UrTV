@@ -117,6 +117,8 @@ public class ExtrasA11yService extends AccessibilityService {
         stockHomes = stockHomeActivities(this);
         keyChoices = KeyApps.parse(getSharedPreferences("extras", MODE_PRIVATE).getString(ExtrasWords.KEY_APPS, ""));
         stockPackages = HomeWatch.packages(stockHomes);
+        mayTake = mayFilter = false;
+        askTrust(0);   // 4.4: until our home's word came, the key filter, the watch and the catch are off
         awake = screenOn();
         firmwareKeys = KeyButton.firmwareKeys();
         watchPointers();
@@ -194,6 +196,7 @@ public class ExtrasA11yService extends AccessibilityService {
                 if (Intent.ACTION_SCREEN_OFF.equals(a)) { awake = false; filterKeys(); }   // 4.4: no key filter in the dark
                 if (Intent.ACTION_SCREEN_OFF.equals(a)) { main.removeCallbacksAndMessages(WAKE_LOOK); pinWatch.sleep(); endSession(); return; }
                 if (Intent.ACTION_SCREEN_ON.equals(a)) {
+                    askTrust(0);
                     main.removeCallbacksAndMessages(WAKE_LOOK);
                     final int wake = pinWatch.woke();
                     for (int ms : SCREEN_ON_LOOKS) main.postAtTime(() -> lookFront(wake), WAKE_LOOK, android.os.SystemClock.uptimeMillis() + ms);
@@ -236,6 +239,53 @@ public class ExtrasA11yService extends AccessibilityService {
     private volatile boolean awake = true, pointer, firmwareKeys;
     private android.hardware.input.InputManager.InputDeviceListener pointers;
 
+    /**
+     * 4.4, the remote's safety: may our home be this TV's home (the home's HomeTrust), asked of its rescue process, which answers also while the home hangs. Without a yes
+     * since this service started (or no answer to the last question) there is no key filter, no Home watch and no Home catch: they are what could undo a rescue, or eat the
+     * keys of a remote that has not proved itself.
+     */
+    private volatile boolean mayTake, mayFilter;
+    private int trustAsk;
+    private long trustAt;
+    static final int[] TRUST_AGAIN_MS = {5_000, 15_000, 60_000};
+    static final long TRUST_ANSWER_MS = 10_000, TRUST_OLD_MS = 60_000;
+
+    /** main thread only; {@code again}: how many times this question had no answer */
+    private void askTrust(final int again) {
+        final int ask = ++trustAsk;
+        trustAt = android.os.SystemClock.uptimeMillis();
+        main.postDelayed(() -> { if (ask == trustAsk) trusted(false, false); }, TRUST_ANSWER_MS);   // no answer in time is a no
+        new Thread(() -> {
+            Bundle b = null;
+            try {
+                android.content.pm.ProviderInfo pi = getPackageManager().resolveContentProvider(ExtrasWords.TRUST_AUTHORITY, 0);
+                if (pi != null && HOME_PKG.equals(pi.packageName)) b = getContentResolver().call(Uri.parse("content://" + ExtrasWords.TRUST_AUTHORITY), ExtrasWords.TRUST, null, null);
+            } catch (RuntimeException ignored) { }
+            final boolean said = b != null && b.containsKey(ExtrasWords.TAKE), take = said && b.getBoolean(ExtrasWords.TAKE), filter = said && b.getBoolean(ExtrasWords.FILTER);
+            main.post(() -> {
+                if (ask != trustAsk || running != this) return;   // a newer question goes on
+                trustAsk++;
+                trusted(take, filter);
+                if (!said && again < TRUST_AGAIN_MS.length) { final int mine = trustAsk; main.postDelayed(() -> { if (mine == trustAsk && running == this) askTrust(again + 1); }, TRUST_AGAIN_MS[again]); }
+            });
+        }, "extras-trust").start();
+    }
+
+    private void trusted(boolean take, boolean filter) {
+        if (take == mayTake && filter == mayFilter) return;
+        mayTake = take;
+        mayFilter = filter;
+        if (take) Log.i("UrTVWatch", "our home may be the home");
+        else Log.i("UrTVWatch", "our home may not be the home watch and catch off");
+        filterKeys();
+    }
+
+    /** the home says its state changed: off at once, then asked */
+    static void trustChanged() {
+        ExtrasA11yService s = running;
+        if (s != null) s.main.post(() -> { s.trusted(false, false); s.askTrust(0); });
+    }
+
     /** a mouse or a gamepad connected or gone: the filter is judged again at once */
     private void watchPointers() {
         pointer = pointerNow();
@@ -270,7 +320,7 @@ public class ExtrasA11yService extends AccessibilityService {
 
     private void lookFront(int wake) {
         if (running != this || !pinWatch.still(wake) || !screenOn()) return;
-        if (owed && lastPkg != null && stockPackages.contains(lastPkg)) bringOurs(21);
+        if (owed && mayTake && lastPkg != null && stockPackages.contains(lastPkg)) bringOurs(21);
         owed = false;
         if (!pinWatch.on()) return;
         final String before = lastPkg;   // what was in front before, when Android does not say
@@ -345,7 +395,7 @@ public class ExtrasA11yService extends AccessibilityService {
 
     /** after our home's install: the windows of the install have come and gone */
     static final long REARM_MS = 1_500;
-    private final Runnable rearm = () -> { filterKeys(); refreshRole(); };
+    private final Runnable rearm = () -> { askTrust(0); filterKeys(); refreshRole(); };
 
     /** beta 2: our home's answer to «do you hold the HOME role» (ExtrasWords.ROLE_*), asked off the main thread; null until it answered */
     private volatile String roleAnswer;
@@ -397,7 +447,7 @@ public class ExtrasA11yService extends AccessibilityService {
         long t = System.currentTimeMillis();
         if (!pkg.equals(HOME_PKG) && !stockPackages.contains(pkg) && HomeWatch.bringAgain(pkg, pressedOver, broughtAt, broughtAgain, t)) {
             broughtAgain = true;   // the app Home was pressed over put its own screen back right after our bring (YouTube): ours once more, once
-            bringOurs(22);
+            if (mayTake) bringOurs(22);
             return;
         }
         boolean front = pkg.equals(HOME_PKG);
@@ -408,6 +458,7 @@ public class ExtrasA11yService extends AccessibilityService {
         }
         if (front != homeFront) {
             homeFront = front;
+            if (android.os.SystemClock.uptimeMillis() - trustAt > TRUST_OLD_MS) askTrust(0);
             if (!front) keyApps.leftHome(android.os.SystemClock.uptimeMillis(), KeyButton.burstMs());   // Xiaomi: the rest of the press our home answered
             filterKeys();
         }
@@ -416,7 +467,7 @@ public class ExtrasA11yService extends AccessibilityService {
         if (android.os.SystemClock.uptimeMillis() - roleAskedAt > ROLE_REASK_MS) refreshRole();   // beta 2: the role asked again (a thread), for the next press
         // 4.4 (step 86 B): every decision on a stock home's window is logged (the stock home's own class only), so a tester sees why. The watch
         // brings ours while the person's home is ours: Android's default (the role), or the setup's word (WANTED) when the TV took the role back
-        boolean on = watchOn(this), chosen = oursChosen(), wantedNow = wanted(this), homeScreen = HomeWatch.homeScreen(pkg, cls, stockHomes);
+        boolean on = watchOn(this) && mayTake, chosen = oursChosen(), wantedNow = wanted(this), homeScreen = HomeWatch.homeScreen(pkg, cls, stockHomes);
         long now = System.currentTimeMillis();
         boolean fight = before == null || before.equals(HOME_PKG);   // 4.4 R2g: the stock home over OUR home is a fight; over another app, the person's press
         boolean bring = homeScreen && watch.decide(on, pkg, cls, stockHomes, chosen || wantedNow, now, fight);
@@ -561,7 +612,7 @@ public class ExtrasA11yService extends AccessibilityService {
     }
 
     /** the catch acts: on, and the person's home is ours (the setup's word, or Android's default home); never over a home the person kept */
-    private boolean homeKeyActive() { return homeKey(this) && KeyButton.homeCatchSafe() && (wanted(this) || oursChosen()); }   // beta 3: never on Xiaomi (its remote's app buttons and volume) but its Google TVs of RemoteButtons.XIAOMI_GTV_HOME_CATCH (R-405); kept on a TCL
+    private boolean homeKeyActive() { return mayTake && homeKey(this) && KeyButton.homeCatchSafe() && (wanted(this) || oursChosen()); }   // beta 3: never on Xiaomi (its remote's app buttons and volume) but its Google TVs of RemoteButtons.XIAOMI_GTV_HOME_CATCH (R-405); kept on a TCL
 
     /** whether Android sends us the keys now (the catch can act) */
     private boolean homeKeyFiltering() {
@@ -693,6 +744,7 @@ public class ExtrasA11yService extends AccessibilityService {
                 || SettingsKey.lowRamCatch(front, stockHome, lowRam, stockOff, Build.VERSION.SDK_INT)   // R-407: a weak TV whose stock home is off: its Settings key opens Android's settings
                 || homeKeyActive());   // 4.4 R3: the Home key caught here (on by default on a Google TV, only while the person's home is ours; never on Xiaomi: homeKeyActive)
             want = want && KeyButton.mayFilter();   // 4.4: never, for any of these, on a TV that is not on the list (KeyFilterRule: cheap boxes whose remote died under a filter)
+            want = want && mayFilter;   // 4.4: only where our home said so (askTrust)
             want = want && KeyFilterRule.now(awake, pointer, firmwareKeys);   // 4.4: not with the screen off, a mouse or gamepad, or a firmware that runs the buttons itself
             want = KeyFilterSwitch.want(keyFilter(this), want);   // R-408: the person turned our key filter off (a key remapper of theirs)
             AccessibilityServiceInfo info = getServiceInfo();
@@ -719,7 +771,7 @@ public class ExtrasA11yService extends AccessibilityService {
         try {   // 4.3.6: never throws into Android's key dispatch; anything unexpected gives the key back untouched
             if (running != this) return false;   // R-500: a locked boot, not started yet: the key goes on untouched (our settings are not readable yet)
             if (!KeyButton.mayFilter()) return false;   // not a TV on the list: no key is ours
-            if (!KeyFilterRule.now(awake, pointer, firmwareKeys)) return false;   // a key that came while the filter was being dropped
+            if (!mayFilter || !KeyFilterRule.now(awake, pointer, firmwareKeys)) return false;   // a key that came while the filter was being dropped
             if (!keyFilter(this)) return false;   // R-408: off, every key goes on untouched (a key that came while the switch turned)
             return keyEvent(e);
         } catch (Throwable t) {

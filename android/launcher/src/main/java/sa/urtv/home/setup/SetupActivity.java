@@ -133,6 +133,7 @@ public class SetupActivity extends Activity {
         } else if (homeNotice != null) homeNotice.setText(digits(SetupRunner.homeNotice(r.steps(), new FileStore(this), TR)));
         if (mode.equals("progress")) updateProgress(r);
         busy(r.running());
+        if (resumedNow && r.running() && HomeTrial.LIVE.live()) TrialActivity.open(this);   // 4.4: the remote's trial has a page of its own
     }
 
     private String decide(SetupRunner r) {
@@ -391,6 +392,24 @@ public class SetupActivity extends Activity {
         S.n("ما نعطّل واجهة المصنع في هذا التلفزيون: ما جرّبنا نظامه بعد، وتعطيلها في بعض التلفزيونات يوقف الريموت أو التشغيل. ما تغيّر شيء."),
     };
 
+    /** 4.4 HomeTrial's words, and the rescue's, said in «اللغة» (S.tv) */
+    @SuppressWarnings("unused") private static final String[] TRIAL_WORDS = {
+        S.n("الشاشة الأصلية بقيت كما هي: تلفزيونك ما يصير الشاشة الرئيسية إلا بعد تجربة الريموت. افتحه من أيقونته في صف التطبيقات."),
+        S.n("الشاشة الأصلية بقيت كما هي في هذا التلفزيون: ما جرّبنا تلفزيونك شاشة رئيسية على هذا الموديل بعد. افتح تلفزيونك من أيقونته في صف التطبيقات، وشاشة التوقف تشتغل كالعادة."),
+        S.n("ما بدأت تجربة الريموت، فبقيت الشاشة الأصلية كما هي. افتح تلفزيونك من أيقونته في صف التطبيقات."),
+        S.n("التجربة تبدأ بزر OK من ريموت التلفزيون. ما وصلنا منه شيء، فبقيت الشاشة الأصلية كما هي."),
+        S.n("ما شفنا الشاشة الأصلية تفتح في هذا التلفزيون، فما بدّلنا الشاشة الرئيسية. افتح تلفزيونك من أيقونته في صف التطبيقات."),
+        S.n("ما قدرنا نضبط مفتاح الأمان، فما بدّلنا الشاشة الرئيسية."),
+        S.n("الريموت يشتغل مع تلفزيونك، وصار هو الشاشة الرئيسية."),
+        S.n("ما اكتملت تجربة الريموت، فرجّعنا الشاشة الأصلية للتلفزيون. تلفزيونك يبقى تطبيق تفتحه من أيقونته."),
+        S.n("تركنا هذي الخطوة: ما نغيّر شي ثاني في التلفزيون قبل ما تنجح تجربة الريموت."),
+        S.n("الشاشة الأصلية تبقى كما هي في هذا التلفزيون، وتلفزيونك تطبيق تفتحه من أيقونته."),
+        S.n("نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما اكتملت التجربة ترجع الشاشة الأصلية وحدها."),
+        S.n("رجّعنا الشاشة الأصلية للتلفزيون وتأكدنا منها."),
+        S.n("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً."),
+        S.n("ما عرفنا الشاشة الرئيسية الأصلية لهذا التلفزيون. افتح إعدادات التلفزيون، التطبيقات، ثم التطبيقات الافتراضية."),
+    };
+
     /** HomeFails' words, said in «اللغة» (S.tv above) */
     @SuppressWarnings("unused") private static final String[] HOME_FAILS_WORDS = {
         S.n("جرّب الإعداد بمساعد ذكي من الكمبيوتر"),
@@ -416,9 +435,9 @@ public class SetupActivity extends Activity {
     /** the five phases of the full run and which steps belong to each (the undo has one of its own); the screen shows phases, not the fourteen steps */
     private static final String[][] PHASES = {
         {"فحص", "precheck", "backup", "keep", "before"},
-        {"تجهيز", "grants", "safe", "community", "tweaks"},
-        {"تثبيت", "install-saver", "screensaver", "extras"},
-        {"تفعيل", "autostart", "home", "after"},
+        {"تجهيز", "grants"},
+        {"تثبيت", "install-saver", "screensaver", "autostart"},
+        {"تفعيل", "home", "safe", "community", "tweaks", "extras", "after"},
         {"تقرير", "report"},
     };
 

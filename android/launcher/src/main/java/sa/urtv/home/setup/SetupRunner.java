@@ -59,6 +59,7 @@ final class SetupRunner {
     /** What the full run would do on this TV, read (nothing changed) after the precheck: the start screen's plan and its real counts. */
     static final class Preview {
         int safe = -1;                // apps of the safe list installed and on now (-1: the TV did not say)
+        boolean trial, stays;         // 4.4: the home comes by the remote's trial, or the TV keeps its own home (HomeTrial)
         boolean tested;               // 4.4: this firmware was tested with TV apps turned off (HomeKeep.tested); else nothing is turned off
         boolean saverInstalled, tvbro, smarttube, tcl, restarts, homeOurs, wifiAsk;
         java.util.List<String> have = new java.util.ArrayList<>();   // 4.3: the suggested apps already on the TV (their boxes say so)
@@ -102,6 +103,14 @@ final class SetupRunner {
         default void freshKey() { }
         /** 4.4: «إضافات تلفزيونك» learns whether the person's chosen home is ours (its watch then works without the HOME role); quiet without it */
         default void homeWanted(boolean wanted) { }
+        /** 4.4, the home trial (HomeTrial): may it be offered on this TV ({@code tested}: its firmware is on tested-tvs.txt); no = the TV keeps its own home */
+        default boolean trialOffered(boolean tested) { return false; }
+        /** the trial goes on for at most {@code ms}; then the rescue comes by itself, also when this process is gone. False: it could not be set */
+        default boolean trialArm(long ms) { return false; }
+        default boolean trialNote(String key, String value) { return false; }
+        default boolean trialPass() { return false; }
+        /** the rescue, now */
+        default void trialFail(String step) { }
         /** 4.4 (R-409): the setup wizard owns Home here: «إضافات تلفزيونك»'s Home key catch turned on (true when the add-on said on); quiet without it */
         default boolean homeCatchOn() { return false; }
         void sleep(int ms) throws IOException;
@@ -220,7 +229,7 @@ final class SetupRunner {
     }
 
     /**
-     * The whole setup, in optimize/run.sh's order, with TCL's auto-start before the home switch and after the screensaver is installed (it only covers
+     * The whole setup, in optimize/run.sh's order but for 4.4's rule (first what cannot hurt, then the home, and only when the remote proved itself the rest), with TCL's auto-start before the home switch and after the screensaver is installed (it only covers
      * apps that are on the TV: on a TV with only the home app the screensaver arrives in install-saver). The precheck and the backup are gates: when
      * either did not finish, nothing after them runs (run.sh stops there too). Nothing is changed before the person's «ابدأ» (in the precheck step).
      */
@@ -231,15 +240,13 @@ final class SetupRunner {
         p.add(new Def("keep", true, c -> new SetupPrep(c.shell, c.store, c.out).keep()));
         p.add(new Def("before", true, c -> measureOrGoOn(c, "before")));
         p.add(new Def("grants", true, c -> c.engine.grants()));
-        p.add(new Def("safe", true, c -> c.engine.debloat()));
-        p.add(new Def("community", true, c -> c.engine.testedFirmware() ? community(c).apply() : new SetupEngine.Result(SetupEngine.Status.DONE, HomeKeep.NOT_TESTED)));
-        p.add(new Def("tweaks", true, c -> new SetupTweaks(c.shell, c.store, c.out).apply()));
         p.add(new Def("install-saver", true, c -> install(c).screensaver()));
         p.add(new Def("screensaver", true, c -> c.engine.screensaver()));
-        p.add(new Def("extras", true, c -> install(c).extras(c.options.extras, c.options.picks, c.host)));
         p.add(new Def("autostart", true, c -> new SetupPrep(c.shell, c.store, c.out).autostart()));
         p.add(new Def("home", false, c -> {
+            if (!c.engine.trust().mayTake() && !c.host.trialOffered(c.engine.testedFirmware())) return HomeTrial.LIVE.run(c);   // 4.4: nothing is switched here: nothing to ask
             if (c.engine.askWifi()) throw new Paused();   // before anything of the switch: the person is asked once, the run resumes here
+            if (!c.engine.trust().mayTake()) return HomeTrial.LIVE.run(c);   // 4.4: the remote has not proved itself on our home: only the trial switches
             SetupEngine.Result r = c.engine.home();
             if (c.engine.watchPending()) {   // 4.4: the stock home keeps the Home key (Google TV): «إضافات تلفزيونك» installed and turned on over this adb, then the key checked again
                 SetupEngine.Result add = install(c).addon();
@@ -255,10 +262,22 @@ final class SetupRunner {
             c.runner.wantScreen();   // the stock home and then ours come in front: our home opens this screen again
             return r;
         }));
+        // 4.4: only after our home may be the TV's home (the remote proved itself, or ours was Home before): whatever changes more of the TV than our two apps
+        p.add(new Def("safe", true, c -> proved(c) ? c.engine.debloat() : waits()));
+        p.add(new Def("community", true, c -> !proved(c) ? waits() : c.engine.testedFirmware() ? community(c).apply() : new SetupEngine.Result(SetupEngine.Status.DONE, HomeKeep.NOT_TESTED)));
+        p.add(new Def("tweaks", true, c -> proved(c) ? new SetupTweaks(c.shell, c.store, c.out).apply() : waits()));
+        p.add(new Def("extras", true, c -> c.engine.trust().state == HomeTrust.State.FAILED ? waits() : install(c).extras(c.options.extras, c.options.picks, c.host)));   // apps the person ticked: they change nothing of the TV's own
         p.add(new Def("after", true, c -> measureOrGoOn(c, "after")));
         p.add(new Def("report", true, c -> report(c)));
         return p;
     }
+
+    static final String STAYS = "الشاشة الأصلية تبقى كما هي في هذا التلفزيون، وتلفزيونك تطبيق تفتحه من أيقونته.",
+        TRIAL = "نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما اكتملت التجربة ترجع الشاشة الأصلية وحدها.";
+    static final String WAITS = "تركنا هذي الخطوة: ما نغيّر شي ثاني في التلفزيون قبل ما تنجح تجربة الريموت.";
+
+    private static boolean proved(Context c) { return c.engine.trust().mayTake(); }
+    private static SetupEngine.Result waits() { return new SetupEngine.Result(SetupEngine.Status.DONE, WAITS); }
 
     /** One line per step on the progress screen. */
     static String label(String id) {
@@ -304,6 +323,8 @@ final class SetupRunner {
             : "نثبّت شاشة التوقف من إصداراتنا (بعد التأكد أنها موقّعة بمفتاحنا)، ونفعّلها."));
         if (p.tcl) l.add(tr.apply("نسمح لتطبيقاتنا بالعمل عند تشغيل التلفزيون (الأذان ومؤقت النوم بعد إعادة التشغيل)."));
         if (p.homeOurs) l.add(tr.apply("تلفزيونك هو الشاشة الرئيسية أصلاً."));
+        else if (p.stays) l.add(tr.apply(STAYS));
+        else if (p.trial) l.add(tr.apply(TRIAL));
         else l.add(tr.apply("نجعل تلفزيونك الشاشة الرئيسية. إن ما اشتغلت خلال 5 دقائق ترجع الأصلية وحدها.")
             + (p.wifiAsk ? " " + tr.apply("وقبلها نطلب منك نسيان شبكة الواي فاي والاتصال بها من جديد (هذا التلفزيون يحفظها باسم وسيط الإعداد).") : ""));
         l.add(tr.apply("نكتب تقريراً بلا أي معلومة شخصية، وتقدر ترسله برمز QR إن أردت."));
@@ -354,7 +375,11 @@ final class SetupRunner {
         p.tcl = new SetupPrep(c.shell, c.store, s -> { }).isTcl();
         p.restarts = c.options != null && c.options.fullMeasure && !switching(c.store) && new SetupMeasure(c.shell, c.store, s -> { }, c.host::sleep).adbSurvivesRestart();
         p.homeOurs = c.engine.resolveHome().startsWith(SetupEngine.SELF + "/");
-        p.wifiAsk = !p.homeOurs && c.engine.wizardOwnsWifi();
+        boolean may = c.engine.trust().mayTake();
+        p.homeOurs &= may;
+        p.trial = !may && c.host.trialOffered(p.tested) && !c.engine.keepsOwnHome();
+        p.stays = !may && !p.trial;
+        p.wifiAsk = !p.homeOurs && !p.stays && c.engine.wizardOwnsWifi();
         return p;
     }
 

@@ -252,8 +252,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (sa.urtv.home.setup.HomeDoor.handled(this, getIntent())) {   // 4.4: our home may not be this TV's home now (HomeTrust): the TV's own was opened, nothing is drawn here
+            safeRedirect = true;
+            finish();
+            return;
+        }
         if (CrashLoopStore.safe(this)) {   // 4.3.5 (R7): the home died twice right after starting: the safe page, never a black screen
             safeRedirect = true;
+            sa.urtv.home.setup.HomeDoor.crashed(this);   // 4.4: during the home trial that is a failed trial
             openSafePage();
             finish();
             return;
@@ -461,6 +467,11 @@ public class MainActivity extends Activity {
         super.onStop();
     }
 
+    @Override public void onWindowFocusChanged(boolean has) {
+        super.onWindowFocusChanged(has);
+        sa.urtv.home.setup.TrialActivity.homeInFront(this, has);   // 4.4: Home brought our home during the remote's trial
+    }
+
     @Override
     protected void onRestart() {
         super.onRestart();
@@ -475,6 +486,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        handler.post(() -> { if (resumed) sa.urtv.home.setup.HomeDoor.handled(this, getIntent()); });   // 4.4: the rescue came while our home was up
         if (sceneHome != null) sceneHome.start();
         if (resumeAt == 0) resumeAt = SystemClock.elapsedRealtime();
         firstFrameWallpaper();   // (a return that did not restart: the photo may have been let go by onTrimMemory)
@@ -917,6 +929,7 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        if (sa.urtv.home.setup.HomeDoor.handled(this, intent)) return;   // 4.4: passed on to the TV's own home
         logHomeCaller(intent);   // 4.4 (R-412): who started HOME (fixed words; a TCL A11's settings sent the person here)
         Parental.SESSION.clear();
         if (edit != null) leaveEdit();   // Home while editing: the order so far is kept
@@ -6310,6 +6323,7 @@ public class MainActivity extends Activity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) watchKey();   // 4.4 beta 3: the frozen-screen watchdog
+        sa.urtv.home.setup.HomeState.startIsFine(this);   // 4.4: a key came: this start of the TV is not a short one (ShortStarts)
         if (e.getAction() == KeyEvent.ACTION_DOWN) keyedSinceHome = true;   // the person has moved: their place is kept from now on
         if (e.getAction() != KeyEvent.ACTION_DOWN || !DebugFlags.on(this, "keytrace")) return dispatchKey(e);
         KeyTrace trace = KeyTrace.begin(this, e);   // debug only: where the time of this key goes (dock.sh debug keytrace on)

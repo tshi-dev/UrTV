@@ -178,3 +178,45 @@ TCL: الإعدادات ← النظام ← حول ← «إصدار نظام An
 هذا التلفزيون يخرب فيه شيء مهم (الريموت أو التشغيل) إذا صارت شاشة غير شاشته هي الرئيسية، فتركنا شاشته الرئيسية كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات.	On this TV something important breaks (the remote or the start) when another home screen is the main one, so we left its own home screen as it is. UrTV opens from its tile in the apps row.
 ما أوقفنا أي تطبيق في هذا التلفزيون: ما جرّبنا نظامه بعد، وبعض التطبيقات يحتاجها الريموت أو المداخل.	We turned no app off on this TV: we have not tested its system yet, and the remote or the inputs may need some of the apps.
 ما نعطّل واجهة المصنع في هذا التلفزيون: ما جرّبنا نظامه بعد، وتعطيلها في بعض التلفزيونات يوقف الريموت أو التشغيل. ما تغيّر شيء.	We do not turn the maker's home off on this TV: we have not tested its system yet, and on some TVs that stops the remote or the start. Nothing changed.
+الشاشة الأصلية بقيت كما هي: تلفزيونك ما يصير الشاشة الرئيسية إلا بعد تجربة الريموت. افتحه من أيقونته في صف التطبيقات.	The TV's own home stays as it is: UrTV becomes the home screen only after a test of the remote. Open it from its tile in the apps row.
+الشاشة الأصلية بقيت كما هي في هذا التلفزيون: ما جرّبنا تلفزيونك شاشة رئيسية على هذا الموديل بعد. افتح تلفزيونك من أيقونته في صف التطبيقات، وشاشة التوقف تشتغل كالعادة.	The TV's own home stays as it is here: we have not tested UrTV as the home screen on this model yet. Open UrTV from its tile in the apps row; the screensaver works as usual.
+ما بدأت تجربة الريموت، فبقيت الشاشة الأصلية كما هي. افتح تلفزيونك من أيقونته في صف التطبيقات.	The test of the remote did not start, so the TV's own home stays as it is. Open UrTV from its tile in the apps row.
+التجربة تبدأ بزر OK من ريموت التلفزيون. ما وصلنا منه شيء، فبقيت الشاشة الأصلية كما هي.	The test starts with OK on the TV's remote. Nothing came from it, so the TV's own home stays as it is.
+ما شفنا الشاشة الأصلية تفتح في هذا التلفزيون، فما بدّلنا الشاشة الرئيسية. افتح تلفزيونك من أيقونته في صف التطبيقات.	The TV's own home did not open here, so we did not change the home screen. Open UrTV from its tile in the apps row.
+الريموت يشتغل مع تلفزيونك، وصار هو الشاشة الرئيسية.	The remote works with UrTV, and it is the home screen now.
+ما اكتملت تجربة الريموت، فرجّعنا الشاشة الأصلية للتلفزيون. تلفزيونك يبقى تطبيق تفتحه من أيقونته.	The test of the remote was not finished, so the TV's own home is back. UrTV stays as an app you open from its tile.
+تركنا هذي الخطوة: ما نغيّر شي ثاني في التلفزيون قبل ما تنجح تجربة الريموت.	We left this step: nothing else on the TV is changed before the remote passes its test.
+الشاشة الأصلية تبقى كما هي في هذا التلفزيون، وتلفزيونك تطبيق تفتحه من أيقونته.	The TV's own home stays as it is here, and UrTV is an app you open from its tile.
+نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما اكتملت التجربة ترجع الشاشة الأصلية وحدها.	We test the remote with you for a few minutes with UrTV as the home screen. If the test is not finished, the TV's own home comes back by itself.
+رجّعنا الشاشة الأصلية للتلفزيون وتأكدنا منها.	The TV's own home is back; we checked it.
+حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.	We tried to bring back the TV's own home and could not check it yet; we try again by ourselves.
+ما عرفنا الشاشة الرئيسية الأصلية لهذا التلفزيون. افتح إعدادات التلفزيون، التطبيقات، ثم التطبيقات الافتراضية.	We do not know this TV's own home screen. Open the TV's settings, Apps, then Default apps.
+رجّع الشاشة الأصلية	Bring back the TV's own home
+افتح تلفزيونك	Open UrTV
+انطفأ التلفزيون كذا مرة بعد ما اشتغل بشوي	The TV went off a few times soon after it started
+إذا الريموت ما يشتغل مع تلفزيونك، رجّع الشاشة الأصلية من هنا. ما يتغير شيء إلا إذا ضغطت.	If the remote does not work with UrTV, bring back the TV's own home from here. Nothing changes unless you press it.
+ما انفتحت الشاشة الأصلية للتلفزيون	The TV's own home did not open
+جرّب مرة ثانية، أو اختر الشاشة الرئيسية من إعدادات التلفزيون.	Try again, or choose the home screen in the TV's settings.
+ريموتك ما يشتغل؟	Is your remote not working?
+نرجّع الشاشة الأصلية للتلفزيون، ويبقى تلفزيونك تطبيق تفتحه من أيقونته.	We bring back the TV's own home, and UrTV stays as an app you open from its tile.
+إعدادات الشاشة الرئيسية	Home screen settings
+نرجّع الشاشة الأصلية…	Bringing back the TV's own home…
+إذا ما ظهرت الشاشة الأصلية، اضغط «إعدادات الشاشة الرئيسية» واخترها.	If the TV's own home did not appear, open “Home screen settings” and choose it.
+ما انفتحت إعدادات التلفزيون	The TV's settings did not open
+نجرّب الريموت	Test the remote
+بنخلي تلفزيونك الشاشة الرئيسية كم دقيقة، وتجرّب الريموت معه: أسهم و OK وزر الرئيسية.	UrTV becomes the home screen for a few minutes while you try the remote with it: arrows, OK and Home.
+إذا ما اشتغل الريموت أو ما كملت التجربة، ترجع الشاشة الأصلية وحدها. خلّك قدام التلفزيون.	If the remote does not work or the test is not finished, the TV's own home comes back by itself. Stay in front of the TV.
+ابدأ التجربة (اضغط OK من الريموت)	Start the test (press OK on the remote)
+لا، خلّ الشاشة الأصلية	No, keep the TV's own home
+وصّل الإطار للمربع الملوّن بالأسهم، واضغط OK	Move the frame to the coloured square with the arrows, then press OK
+ممتاز. مرة ثانية بعد زر الرئيسية	Good. Once more, after the Home button
+آخر مرة	Last time
+اضغط زر الرئيسية في الريموت	Press Home on the remote
+بتفتح شاشة تلفزيونك، وبعدها نرجع هنا وحدنا.	UrTV's home opens, then this page comes back by itself.
+زر الرئيسية فتح الشاشة الأصلية، فشغّلنا «إضافات تلفزيونك». اضغطه مرة ثانية.	Home opened the TV's own home, so we turned on “UrTV Extras”. Press it once more.
+انتظر دقيقة	Wait a minute
+بعض الريموتات توقف بعد شوي، فنجرّب مرة أخيرة. لا تضغط شي.	Some remotes stop after a while, so we test once more. Do not press anything.
+لحظة…	One moment…
+أعطني وقت أكثر	Give me more time
+ريموتي ما يشتغل	My remote does not work
+مربعات تجربة الريموت	Squares for the remote test

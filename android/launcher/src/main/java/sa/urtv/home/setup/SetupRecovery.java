@@ -22,10 +22,12 @@ final class SetupRecovery {
         try { return Integer.parseInt(String.valueOf(new FileStore(c).get("home-retries.txt")).trim()) >= GIVE_UP_AFTER; } catch (NumberFormatException e) { return false; }
     }
 
-    /** True when there is a switch to recover (the journal says «switching»). */
+    /** True when there is a switch to recover (the journal says «switching»), or 4.4 the rescue still owes the give-back (Rescue.OWED). Never during a trial's own time. */
     static boolean pending(Context c) {
-        String j = new FileStore(c).get("home-switch.json");
-        return j != null && j.contains("\"state\": \"switching\"");
+        FileStore f = new FileStore(c);
+        if (HomeState.read(c).state == HomeTrust.State.TRIAL) return false;
+        String j = f.get("home-switch.json");
+        return Rescue.owed(f) || j != null && j.contains("\"state\": \"switching\"");
     }
 
     /** One attempt. Returns the engine's result, or null when there was nothing to do or the TV did not answer. */
@@ -39,7 +41,8 @@ final class SetupRecovery {
             new SetupDeadman(c).arm(wait(n));    // the next try is set before this one starts
         }
         try (SetupSession s = SetupSession.openAny(c, 0, null, out)) {
-            SetupEngine.Result r = s.engine.recoverIfCutOff();
+            SetupEngine.Result r = HomeState.read(c).mayTake() ? s.engine.recoverIfCutOff() : s.engine.rescueBack();
+            if (r != null && r.status == SetupEngine.Status.DONE) try { store.put(Rescue.OWED, ""); } catch (java.io.IOException ignored) { }
             if (r != null && !pending(c)) {
                 try { store.put("home-retries.txt", ""); } catch (java.io.IOException ignored) { }
                 SetupRunner.get().changed();   // the done screen says what Home is now

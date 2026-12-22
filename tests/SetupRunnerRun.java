@@ -672,7 +672,7 @@ public class SetupRunnerRun {
         // sent is all the TV's start has. 4.2 wrote «await=restart» only after `reboot` came back (never, on a real TV): the run never went on.
         SetupEngineRun.FakeTv t32 = SetupEngineRun.tv(); t32.installed.remove("sa.urtv.screensaver"); t32.adbPort = "5555";
         SetupEngineRun.Mem m32 = new SetupEngineRun.Mem();
-        final SetupEngineRun.Mem disk32 = new SetupEngineRun.Mem();
+        final SetupEngineRun.Mem disk32 = new SetupEngineRun.Mem(null);   // empty until the app dies
         final boolean[] saidFirst = {false};
         final SetupRunner[] cur32 = new SetupRunner[1];
         Host h32 = new Host(t32, m32) {

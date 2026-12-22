@@ -17,7 +17,7 @@ def check(name, ok, detail=""):
 main = (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8")
 man = (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 check("the manifest still lets the home handle size and density itself (so the home must make itself again)", "screenSize" in man.split("MainActivity")[1][:900] if "MainActivity" in man else False)
-oc = main.split("protected void onCreate(Bundle b) {")[1][:700]
+oc = main.split("protected void onCreate(Bundle b) {")[1][:1300]
 check("onCreate remembers the size (dp) and density the layout is built for", all(t in oc for t in ("builtWidthDp = built.screenWidthDp;", "builtHeightDp = built.screenHeightDp;", "builtDensityDpi = built.densityDpi;")))
 cc = main.split("public void onConfigurationChanged(android.content.res.Configuration c) {")[1].split("\n    }\n")[0]
 check("a change of width, height or density makes the home again; before it is built, nothing", "if (builtWidthDp == 0) return;" in cc

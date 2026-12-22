@@ -2,6 +2,7 @@ package sa.urtv.home.setup;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -381,6 +382,11 @@ final class SetupEngine {
     /** 4.4: this firmware was tested with TV apps turned off (optimize/lists/tested-tvs.txt); on any other TV nothing is turned off: without adb nobody could turn it on again */
     boolean testedFirmware() throws IOException { return HomeKeep.listed(HomeKeep.tested, HomeKeep.props(text(HomeKeep.PROPS)), null); }
 
+    /** 4.4: may our home be this TV's home (HomeTrust); every step that takes or keeps Home asks it first */
+    HomeTrust trust() { return HomeTrust.parse(store.get(HomeTrust.FILE)); }
+
+    static final String NEEDS_TRIAL = "الشاشة الأصلية بقيت كما هي: تلفزيونك ما يصير الشاشة الرئيسية إلا بعد تجربة الريموت. افتحه من أيقونته في صف التطبيقات.";
+
     private void journalState(String state) throws IOException {
         String j = store.get("home-switch.json");
         if (j != null) store.put("home-switch.json", j.replaceAll("(?m)^  \"state\": \".*\",", "  \"state\": \"" + state + "\","));
@@ -564,7 +570,7 @@ final class SetupEngine {
         // computer's way on the start screen; an update and «تراجع» clear it (SetupHook.clearOldFails, undo)
         homeAttempted = false;
         watchFor = null;
-        Result r = homeSwitch();
+        Result r = homeSwitch(false);
         if (watchFor != null) return r;   // the Home watch is being set up (SetupRunner): finishWatch counts it
         if (homeAttempted || r.status == Status.DONE) {   // nothing tried (the TV did not say, no stock home known): nothing written
             try { store.put(HomeFails.FILE, HomeFails.after(store.get(HomeFails.FILE), homeAttempted, r.status == Status.DONE)); } catch (IOException ignored) { }
@@ -572,7 +578,13 @@ final class SetupEngine {
         return r;
     }
 
-    private Result homeSwitch() throws IOException {
+    /**
+     * 4.4: the switch of a trial (HomeTrial): Home is given to ours with no key sent by us, the journal stays «switching» and the safety switch stays set: the person's own
+     * remote decides (HomeStateProvider PASS, or the rescue). Only while the state says TRIAL. DONE: ours answers Home now.
+     */
+    Result trialSwitch() throws IOException { homeAttempted = false; watchFor = null; return homeSwitch(true); }
+
+    private Result homeSwitch(boolean trial) throws IOException {
         Set<String> pk = packages("pm list packages");
         if (pk == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فما بدّلنا الشاشة الرئيسية." + CHECK_HOME);
         String stock = pk.contains(LAUNCHERX) ? LAUNCHERX_HOME : pk.contains(TVLAUNCHER) ? TVLAUNCHER_HOME : otherHome(pk);
@@ -588,7 +600,8 @@ final class SetupEngine {
             }
             return skipped(HomeKeep.LINE);
         }
-        if (res.startsWith(SELF + "/") && !"switching".equals(journal("state"))) return done("تلفزيونك هو الشاشة الرئيسية أصلاً.");
+        if (trial ? trust().state != HomeTrust.State.TRIAL : !trust().mayTake()) return done(NEEDS_TRIAL);   // 4.4: only the trial switches such a TV (trialSwitch)
+        if (!trial && res.startsWith(SELF + "/") && !"switching".equals(journal("state"))) return done("تلفزيونك هو الشاشة الرئيسية أصلاً.");
         boolean wizardListed = false, safeOrder = false;
         String wifiBefore = null, asked = store.get(WIFI_ASK);
         String wifiNote = "";
@@ -635,14 +648,14 @@ final class SetupEngine {
         journalWrite("switching", stock, holder, wiz, stk, "armed");
         homeAttempted = true;
         // the safety switch first, and the switch does not start without it: its deadline is on disk, so a restart or a force-stop does not lose it
-        store.put("home-deadline.txt", (now() + SAFETY_SECONDS * 1000L) + "\n");
-        if (!deadman.arm(SAFETY_SECONDS)) {
+        if (!trial) store.put("home-deadline.txt", (now() + SAFETY_SECONDS * 1000L) + "\n");   // a trial has its own time limit, set and kept with its state (HomeState.arm)
+        if (!trial && !deadman.arm(SAFETY_SECONDS)) {
             clearDeadline();
             journalState("aborted");
             return failed("ما قدرنا نضبط مفتاح الأمان، فما بدّلنا الشاشة الرئيسية." + CHECK_HOME);
         }
         if (!deadman.exact()) out.line("مفتاح الأمان قد يتأخر بضع دقائق على هذا التلفزيون (لا إذن للمنبّهات الدقيقة)، فلا تطفئه أثناء الإعداد.");
-        out.line("الشاشة الأصلية سترجع وحدها بعد 5 دقائق إن لم تنجح الشاشة الجديدة.");
+        if (!trial) out.line("الشاشة الأصلية سترجع وحدها بعد 5 دقائق إن لم تنجح الشاشة الجديدة.");
         if (safeOrder) {
             Result r = safeSwitch(stock, stockPkg, holder, wifiBefore);
             if (r != null) return r;
@@ -653,6 +666,7 @@ final class SetupEngine {
         AdbClient.Result setHome = sh.run("cmd package set-home-activity --user 0 " + q(HOME_ACTIVITY));
         boolean roleOk = role.code == 0 || (sdk > 0 && sdk < 29);    // Android 9 and older have no `cmd role`
         if (!roleOk || setHome.code != 0) return abort(stock, stockPkg, holder, "ما قبل التلفزيون تعيين «تلفزيونك» شاشة رئيسية." + wifiNote, false);
+        if (trial) { journalStep("trial"); return new Result(Status.DONE, "trial"); }
         if (KEEP_STOCK_ON) {   // ours holds Home; the stock home and the wizard are left as they are
             sh.run("cmd package set-home-activity --user 0 " + q(HOME_ACTIVITY));
             sh.run("am force-stop com.android.tv.settings");
@@ -841,6 +855,7 @@ final class SetupEngine {
      * takes it back by itself (SetupHook.reapplyIfLost).
      */
     private void confirmOurs() throws IOException {
+        if (!trust().mayTake()) return;   // 4.4: only a home that may be the TV's home is confirmed: during a trial the safety switch stays armed
         deadman.disarm();
         clearDeadline();
         journalState("done");
@@ -855,6 +870,7 @@ final class SetupEngine {
      * is left to the person: it may be their own choice in the TV's settings). Nothing is turned off. True when Home resolves to ours after it.
      */
     boolean reapplyHomeRole() throws IOException {
+        if (!trust().mayTake()) return false;
         sh.run("cmd role add-role-holder --user 0 android.app.role.HOME " + SELF);
         sh.run("cmd package set-home-activity --user 0 " + q(HOME_ACTIVITY));
         store.put(HOME_REAPPLIED, String.valueOf(now()));
@@ -873,7 +889,7 @@ final class SetupEngine {
      */
     static boolean confirmDrawn(Store store, Deadman deadman) throws IOException {
         String j = store.get("home-switch.json");
-        if (j == null || !j.contains("  \"state\": \"switching\",")) return false;
+        if (j == null || !j.contains("  \"state\": \"switching\",") || !HomeTrust.parse(store.get(HomeTrust.FILE)).mayTake()) return false;
         store.put("home-switch.json", j.replaceAll("(?m)^  \"state\": \".*\",", "  \"state\": \"done\","));
         store.put("home-deadline.txt", "");
         store.put(HOME_WANTED, "1");
@@ -1083,6 +1099,7 @@ final class SetupEngine {
         if (!"switching".equals(journal("state"))) return null;
         String res = resolveHome();
         if (res.isEmpty()) return failed("بدأ تبديل الشاشة الرئيسية ثم انقطع، والتلفزيون لا يجاوب الآن. سنعيد المحاولة تلقائياً.");
+        if (!trust().mayTake()) return rescueBack();   // 4.4 (F4): ours holding Home is no proof that the remote works
         if (res.startsWith(SELF + "/")) {    // ours is Home, and this code is running: the switch took
             confirmOurs();
             return done("سجّلنا أن تلفزيونك صار الشاشة الرئيسية بعد تبديل انقطع (لم نفحص الشاشة بعد). اضغط زر الرئيسية للتأكد.");
@@ -1096,6 +1113,66 @@ final class SetupEngine {
         journalState("restored");
         store.put(HOME_WANTED, "");
         return done("كان تبديل الشاشة الرئيسية قد انقطع؛ رجّعنا الشاشة الأصلية وتأكدنا منها.");
+    }
+
+    /** 4.4: the trial passed (HomeStateProvider wrote it): the switch is done, as {@link #confirmOurs} */
+    void confirmTrial() throws IOException {
+        confirmOurs();
+        try { store.put(HomeFails.FILE, ""); } catch (IOException ignored) { }
+    }
+
+    /**
+     * 4.4, before any trial: the TV's own home is on, opens, and was seen in front. A TV where it does not is never switched: there would be nothing to give back. The setup's
+     * page comes back after it.
+     */
+    boolean stockSeen() throws IOException {
+        String stock = stockHome();
+        if (stock.isEmpty()) return false;
+        String pkg = stock.substring(0, stock.indexOf('/'));
+        Set<String> off = packages("pm list packages -d");
+        if (off == null) return false;
+        if (off.contains(pkg)) sh.run("pm enable " + pkg);
+        sh.run("am start -a android.intent.action.MAIN -c android.intent.category.HOME -n " + q(stock));
+        boolean seen = false;
+        for (int i = 0; i < 4 && !seen; i++) {
+            sleeper.sleep(2500);
+            seen = text("dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -n 1").contains(" " + pkg + "/");
+        }
+        backToSetup();
+        return seen;
+    }
+
+    /** the TV's own home as a component: what the switch wrote down, else what is known or answers Home on this TV; "" when not known */
+    String stockHome() throws IOException {
+        String stock = journal("stock");
+        if (!stock.isEmpty() && COMPONENT.matcher(stock).matches()) return stock;
+        Set<String> pk = packages("pm list packages");
+        if (pk == null) return "";
+        String other = pk.contains(LAUNCHERX) || pk.contains(TVLAUNCHER) ? null : otherHome(pk);
+        return pk.contains(LAUNCHERX) ? LAUNCHERX_HOME : pk.contains(TVLAUNCHER) ? TVLAUNCHER_HOME : other != null ? other : "";
+    }
+
+    /**
+     * 4.4, the rescue's part over adb (Rescue): the TV's own home gets Home back and is read back, and every app our setup turned off is turned on again. DONE only when both
+     * were read back; anything else is tried again (SetupRecovery).
+     */
+    Result rescueBack() throws IOException {
+        String stock = stockHome();
+        if (stock.isEmpty()) return failed("ما عرفنا الشاشة الرئيسية الأصلية لهذا التلفزيون. افتح إعدادات التلفزيون، التطبيقات، ثم التطبيقات الافتراضية.");
+        if (!putStockBack(stock, stock.substring(0, stock.indexOf('/')), journalHolder(), true)) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
+        clearFile(HOME_WANTED);
+        List<String> ledger = ledgerNames(store.get("disabled-by-us.txt"));
+        for (String p : ledgerNames(store.get("community-applied.txt"))) if (!ledger.contains(p)) ledger.add(p);
+        for (String p : ledger) sh.run("pm enable " + p);
+        Set<String> off = ledger.isEmpty() ? new HashSet<>() : packages("pm list packages -d");
+        if (off == null) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
+        ledger.retainAll(off);
+        store.put("disabled-by-us.txt", ledger.isEmpty() ? "" : String.join("\n", ledger) + "\n");
+        clearFile("community-applied.txt");
+        deadman.disarm();
+        clearDeadline();
+        journalState("restored");
+        return done("رجّعنا الشاشة الأصلية للتلفزيون وتأكدنا منها.");
     }
 
     // ---- the undo (optimize/restore.sh) ---------------------------------------------------------------------------------------------

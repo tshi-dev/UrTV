@@ -45,6 +45,7 @@ final class SetupSession implements Closeable {
      * the 5555 failure is thrown as it was, with the paired route's reason added («paired route: no_addon / not_paired / no_port / …»), so the screen says why.
      */
     static SetupSession openAny(Context c, int approvalMs, AdbClient.Approval approval, SetupEngine.Out out) throws IOException {
+        HomeState.settle(c);   // 4.4: the engine reads HomeTrust's file: the first look is written before it
         try {
             return open(c, approvalMs, approval, out);
         } catch (IOException first) {

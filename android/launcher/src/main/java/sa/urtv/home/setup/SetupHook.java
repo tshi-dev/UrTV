@@ -28,6 +28,7 @@ public final class SetupHook {
             SaverKeep.atHomeStart(app);   // 4.4 (R-475): the screensaver keeper: its notice, its observer (once), one read
             endNotSeen(app);   // 4.4 (R2)
             if (!SetupRecovery.pending(app)) { migrate(app); return; }
+            if (!HomeState.mayTake(app)) return;   // 4.4: the give-back is the rescue's, in its own process
             SetupRecovery.rearmFromDisk(app);
             if (SetupRecovery.gaveUp(app)) {
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
@@ -147,7 +148,9 @@ public final class SetupHook {
         }
     }
 
-    private static String field(String json, String key) {
+    static String journalState(FileStore f) { String j = f.get("home-switch.json"); return j == null ? "" : field(j, "state"); }
+
+    static String field(String json, String key) {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("^  \"" + java.util.regex.Pattern.quote(key) + "\": \"(.*)\",?$", java.util.regex.Pattern.MULTILINE).matcher(json);
         return m.find() ? m.group(1) : "";
     }
@@ -184,7 +187,7 @@ public final class SetupHook {
     static void confirmIfDrawn(Context c) {
         try {
             Context app = c.getApplicationContext();
-            if (!SetupRecovery.pending(app) || SetupRunner.get().running() || !oursIsDefault(app)) return;
+            if (!SetupRecovery.pending(app) || SetupRunner.get().running() || !oursIsDefault(app) || !HomeState.mayTake(app)) return;   // 4.4: drawn is not proved: only where ours may be the home
             if (SetupEngine.confirmDrawn(new FileStore(app), new SetupDeadman(app))) android.util.Log.i(TAG, "home switch: confirmed (our home was drawn as the TV's home); safety switch off");
         } catch (Exception ignored) {
             // the home screen comes first
@@ -204,7 +207,7 @@ public final class SetupHook {
         try {
             final Context app = c.getApplicationContext();
             final FileStore store = new FileStore(app);
-            if (!"1".equals(trim(store.get(SetupEngine.HOME_WANTED))) || stockBackOffered(app) || SetupRecovery.pending(app) || SetupRunner.get().running() || oursIsDefault(app)) return;
+            if (!"1".equals(trim(store.get(SetupEngine.HOME_WANTED))) || !HomeState.mayTake(app) || stockBackOffered(app) || SetupRecovery.pending(app) || SetupRunner.get().running() || oursIsDefault(app)) return;
             if (!trim(store.get(SetupEngine.HOME_REAPPLIED)).isEmpty()) {
                 if (reapplyTried == 0) { reapplyTried = 1; android.util.Log.i(TAG, "home role: lost again after one re-apply; left as it is"); }
                 return;
@@ -239,7 +242,7 @@ public final class SetupHook {
     static void tellWatch(Context c) {
         try {
             final Context app = c.getApplicationContext();
-            final boolean wanted = "1".equals(trim(new FileStore(app).get(SetupEngine.HOME_WANTED)));
+            final boolean wanted = "1".equals(trim(new FileStore(app).get(SetupEngine.HOME_WANTED))) && HomeState.mayTake(app);
             if (toldWatch != null && toldWatch == wanted) return;
             toldWatch = wanted;
             new Thread(new Runnable() { @Override public void run() { if (!sa.urtv.home.Extras.homeWanted(app, wanted)) toldWatch = null; } }, "watch-wanted").start();
@@ -285,7 +288,7 @@ public final class SetupHook {
         try {
             final Context app = c.getApplicationContext();
             final FileStore store = new FileStore(app);
-            boolean wanted = "1".equals(trim(store.get(SetupEngine.HOME_WANTED)));
+            boolean wanted = "1".equals(trim(store.get(SetupEngine.HOME_WANTED))) && HomeState.mayTake(app);
             String role = sa.urtv.home.Extras.homeRole(app);
             String pkg = null, cls = null;
             try {
@@ -349,7 +352,7 @@ public final class SetupHook {
         }
     }
 
-    private static String trim(String s) { return s == null ? "" : s.trim(); }
+    static String trim(String s) { return s == null ? "" : s.trim(); }
 
     static final String FAILS_BUILD = "home-fails-build.txt";
 
@@ -391,6 +394,8 @@ public final class SetupHook {
     public static void stockTaken(Context c) {
         clearStockBackOffer(c);
         try { new FileStore(c).put(SetupEngine.HOME_WANTED, ""); } catch (Exception ignored) { }
+        final Context app = c.getApplicationContext();
+        new Thread(new Runnable() { @Override public void run() { HomeState.clear(app); } }, "home-state").start();   // 4.4: and a Home press that still reaches ours is passed on
         tellWatchNow(c);
     }
 

@@ -15,6 +15,7 @@ public final class PairCommandShapes {
         "am start --activity-reorder-to-front -n P",
         "am start -W -a P -c P -n 'P'",
         "am start -a P",
+        "am start -a P -c P -n 'P'",
         "appops get P APP_AUTO_START N>&N",
         "appops get P ASSOC_START N>&N",
         "appops get P AUTO_START N>&N",
