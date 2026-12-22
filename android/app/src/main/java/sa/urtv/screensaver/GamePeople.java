@@ -16,7 +16,7 @@ final class GamePeople {
     /** the faces: calm, won, thinking, lost, a wink */
     static final char CALM = 'n', WON = 'h', THINK = 't', LOST = 's', WINK = 'w';
     /** where the phone page takes the drawings */
-    static final String MARK = "\"@people@\"";
+    static final String MARK = "\"@people@\"", ROOM = "\"@room@\"";
 
     /** the place of an id, -1 for anything else (an older phone, no choice, another word) */
     static int index(String id) { if (id != null) for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return i; return -1; }
@@ -31,6 +31,12 @@ final class GamePeople {
     static int seat(int i) { return Math.max(0, i) % COMPUTER; }
     static int bot(int i) { return i <= 0 ? COMPUTER : COMPUTER - 1 - (i - 1) % 3; }
 
+    /** the same with the TV's look now and the game's name: the page a phone opens to join already knows them */
+    static byte[] page(byte[] page, byte[] people, boolean simple, String game) {
+        byte[] b = page(page, people); if (b == null) return null;
+        String p = new String(b, StandardCharsets.UTF_8); int at = p.indexOf(ROOM); if (at < 0) return b;
+        return (p.substring(0, at) + "{\"sm\":" + (simple ? 1 : 0) + ",\"g\":" + QuizRoom.esc(game == null ? "" : game.replace("<", "")) + "}" + p.substring(at + ROOM.length())).getBytes(StandardCharsets.UTF_8);
+    }
     /** the page with the drawings inside it; a page or drawings that cannot be read leave the page as it is (it then shows names only) */
     static byte[] page(byte[] page, byte[] people) {
         if (page == null || people == null) return page;

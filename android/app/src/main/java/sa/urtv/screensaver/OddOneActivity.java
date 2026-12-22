@@ -59,6 +59,7 @@ public class OddOneActivity extends GameActivity {
         GamePrefs.remember(this, id(), r);
     }
 
+    @Override protected String phoneGround() { return "brick"; }
     @Override protected String[] phoneHidden() { return new String[] {"players"}; }
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
     @Override protected GameChips lobbyChips() { return chips; }
@@ -274,6 +275,7 @@ public class OddOneActivity extends GameActivity {
             root.addView(text(S.t("الجاي"), fitLine(S.t("الجاي"), 56, 200), GameLook.WHITE, true), scene.box(210, 90, 1550, y + 76));
             for (int k = 1; k <= Math.min(3, n - 1); k++) { int p = o[(at + k) % n]; root.addView(tag(clip(names[p], 60, 380), 60, GameLook.soft(GameLook.WHITE, 0x24), GameLook.WHITE, 150), scene.box(430, 150, 1090 - (k - 1) * 460, y + 50)); }
         }
+        if (scene.on()) hintsAt = 560;   // the one who speaks sits in that corner
         if (ph) return;   // the phones say when a turn is over (OK on the remote does it too)
         String okDoes = game.talkDone() + 1 >= game.talkTotal() ? S.t("التصويت") : S.t("اللي بعده");
         if (game.canRedeal()) hints(S.t("اختيار"), okDoes, "▼", S.t("نعيد توزيع الكلمات"), S.t("رجوع"), S.t("إيقاف"));

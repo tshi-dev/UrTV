@@ -87,6 +87,7 @@ public class DominoActivity extends GameActivity {
 
     private boolean onPhones() { return phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
     private String[] sentKeys = new String[0];   // what each phone shows now, so a card is sent once per change
+    @Override protected String phoneGround() { return "felt"; }
     @Override protected String[] phoneHidden() { return new String[] {"people", "bots"}; }
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
     @Override protected GameChips lobbyChips() { return chips; }

@@ -69,7 +69,7 @@ final class GamePhoneRoom implements PhoneRoom {
         if (active() >= limit) return new QuizRoom.Result(false, "full", null);
         int who = GamePeople.index(person);
         if (who >= 0 && sits(who)) return new QuizRoom.Result(false, "taken", null);   // two people on the same character: the second one chooses again
-        QuizRoom.Player p = new QuizRoom.Player(newToken(), unique(n), color >= 0 && color < QuizRoom.COLORS ? color : seats.size() % QuizRoom.COLORS, seats.size());
+        QuizRoom.Player p = new QuizRoom.Player(newToken(), unique(n), colour(color, who >= 0), seats.size());
         Seat s = new Seat(p); s.lastSeen = now; s.person = who >= 0 ? who : GamePeople.free(people()); seats.add(s); version++;
         return new QuizRoom.Result(true, null, p);
     }
@@ -183,6 +183,12 @@ final class GamePhoneRoom implements PhoneRoom {
     synchronized String name(int seat) { return seats.get(seat).who.name; }
     /** the character of a seat (GamePeople.IDS), and of every seat that is still here */
     synchronized int person(int seat) { return seats.get(seat).person; }
+    /** the colour a phone asked for; one that chose a character never chose a colour, so it gets a free one (the simple look tells the players apart by it) */
+    private int colour(int c, boolean any) {
+        if (c < 0 || c >= QuizRoom.COLORS) c = seats.size() % QuizRoom.COLORS;
+        if (any) for (int i = 0; i < QuizRoom.COLORS; i++) { int t = (c + i) % QuizRoom.COLORS; boolean on = false; for (Seat s : seats) if (!s.left && s.who.color == t) on = true; if (!on) return t; }
+        return c;
+    }
     private int[] people() { int[] r = new int[seats.size()]; for (int i = 0; i < r.length; i++) r[i] = seats.get(i).left ? -1 : seats.get(i).person; return r; }
     private boolean sits(int who) { for (Seat s : seats) if (!s.left && s.person == who) return true; return false; }
     private boolean sitsElse(Seat me) { for (Seat s : seats) if (s != me && !s.left && s.person == me.person) return true; return false; }

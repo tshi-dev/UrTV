@@ -143,7 +143,7 @@ public abstract class GameActivity extends Activity {
     /** draw again: the pause card, the hand-over, or the game's own screen */
     protected final void redraw() {
         if (root == null) return;
-        scene.stop(); look(); onColour = false;
+        scene.stop(); look(); onColour = false; hintsAt = 96;
         if (howtoOpen) { showHowTo(); return; }
         root.removeAllViews(); handCount = null;
         root.setBackgroundColor(L.paper);
@@ -376,7 +376,7 @@ public abstract class GameActivity extends Activity {
             LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(-2, px(48)); wp.setMarginEnd(px(48)); w.setGravity(Gravity.CENTER_VERTICAL);
             row.addView(w, wp);
         }
-        root.addView(row, at(-1, 48, 96, 978));
+        root.addView(row, at(-1, 48, hintsAt, 978));
     }
     /** a button: ink line, filled with ink when it has the focus */
     protected final TextView button(String label, boolean focused) {
@@ -780,7 +780,7 @@ public abstract class GameActivity extends Activity {
     protected final boolean openPhones() {
         if (phones != null) return true;
         if (QuizActivity.lanAddress() == null) { toast(S.t("لا توجد شبكة محلية. وصّل التلفزيون بالواي فاي")); return false; }
-        phones = PhonePlay.open(this);
+        phones = PhonePlay.open(this, gameName());
         if (phones == null) { toast(S.t("ما انفتحت الغرفة")); return false; }
         return true;
     }
@@ -919,7 +919,7 @@ public abstract class GameActivity extends Activity {
     }
 
     /** the screen stands on one of the new look's grounds (a room, the felt): the line of keys is white on it. Off again at every drawing. */
-    private boolean onColour;
+    private boolean onColour; protected float hintsAt = 96;   // the line of keys starts here: a screen whose corner is taken moves it
     protected final void onGround(int ground) { onColour = true; root.setBackgroundColor(ground); }
     /** the ground under the hints alone, for a screen that draws its own */
     protected final TextView white(String s, float size, boolean display) { return centered(s, size, GameLook.WHITE, display); }
@@ -928,7 +928,7 @@ public abstract class GameActivity extends Activity {
         boolean full = scene.on(); int words = turn || full ? GameLook.WORD : GameLook.WHITE; boolean low = hgt < 100; float a = low ? hgt * .42f : Math.min(hgt * .46f, 84), b = low ? 25 : Math.max(26, Math.min(hgt * .24f, 40));
         FrameLayout f = new FrameLayout(this); f.setBackground(full ? raised(turn ? GameLook.GOLD : GameLook.CARD, 20, 6) : round(turn ? GameLook.GOLD : GameLook.FELT_DARK, hgt * .24f));
         TextView n = nameIn(name, a, w - 28, words);
-        float more = hgt * .16f; FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-1, px((low ? hgt - 38 : hgt * .6f) + 2 * more), Gravity.TOP); np.topMargin = px(hgt * .02f - more);   // `more` over and under the line: the dots of a last «ي» f.addView(n, np);
+        float more = hgt * .16f; FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-1, px((low ? hgt - 38 : hgt * .6f) + 2 * more), Gravity.TOP); np.topMargin = px(hgt * .02f - more); f.addView(n, np);   // `more` over and under the line: the dots of a last «ي»
         TextView s = centered(sub, b, words, false); s.setSingleLine(true);
         FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(-1, px(low ? 34 : hgt * .34f), Gravity.BOTTOM); sp.bottomMargin = px(full ? 8 : 4); f.addView(s, sp);
         f.setContentDescription(name + ": " + sub);
@@ -943,8 +943,10 @@ public abstract class GameActivity extends Activity {
     protected final void phoneSay(int seat, String title, String words, String note, String[] opts, int[] acts, int who, char face) {
         phones.room.card(seat, GamePhoneRoom.SAY, title, words, note, opts, acts, -1, who < 0 ? "" : "{" + phonePerson(who, face) + "}");
     }
-    /** "w", "f" and "k" of a card: whose picture, with which face, and their colour for the simple look */
-    protected final String phonePerson(int seat, char face) { return "\"w\":\"" + GamePeople.IDS[phones.room.person(seat)] + "\",\"f\":\"" + face + "\",\"k\":" + phones.room.color(seat); }
+    /** "w", "f", "k" and "gr" of a card: whose picture, with which face, their colour for the simple look, and the page's ground */
+    protected final String phonePerson(int seat, char face) { return "\"w\":\"" + GamePeople.IDS[phones.room.person(seat)] + "\",\"f\":\"" + face + "\",\"k\":" + phones.room.color(seat) + ",\"gr\":\"" + phoneGround() + "\""; }
+    /** the colour of the phones' page in this game: night, felt or brick */
+    protected String phoneGround() { return "night"; }
 
     /**
      * The points between rounds and at the end: the winner stands large beside the list, every player's row has their character (the simple look: their colour), what they just won and
