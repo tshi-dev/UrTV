@@ -120,6 +120,8 @@ public class StartActivity extends Activity {
             }
             return tall;
         });
+        on.setText("");   // measuring left the last tile's lines there; the one with the focus says its own (the button of a TV set up before has none)
+        offLine.setText("");
     }
 
     /** a start's tile: its picture, its name, its line; focus is a scale and a shadow (the owner), no ring */

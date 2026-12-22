@@ -2274,10 +2274,10 @@ let OCC_CACHE = {day:'', val:null};
 function occasionNow(){
   const dayKey = FMT_DATE.format(new Date());
   if(OCC_CACHE.day === dayKey) return OCC_CACHE.val;
-  const base = Date.now();
+  const now = riyadhParts();
   let val = null, found = {};
   for(let i = 0; i < 400 && !val; i++){
-    const d = new Date(base + i*86400000), h = hijriOf(hijriAt(d));
+    const noon = Date.UTC(now.y, now.mo - 1, now.d + i, 12), d = new Date(noon - tzOffsetMs(noon)), h = hijriOf(hijriAt(d));   // the city's noon of each day: steps of 24 hours jump over a day where the clocks change
     if(i === 0){
       const o = OCCASIONS.find(o => h.m === o.hm && h.d >= o.hd && h.d < o.hd + o.days);
       if(o){ val = {o, today:true, hy:h.y}; break; }
@@ -4710,6 +4710,7 @@ function wxSource(){
   more.hidden = !parts.length;
 }
 const loadWeather = keepAsking(async function(){
+  let noHours = false;
   const q = `latitude=${CONFIG.latitude}&longitude=${CONFIG.longitude}&timezone=${encodeURIComponent(CONFIG.timezone)}`;
   try{
     // the hours card asks in the same request: its hourly values, and sunrise and sunset for the day or night icon
@@ -4739,10 +4740,13 @@ const loadWeather = keepAsking(async function(){
     try{ localStorage.setItem(LS.forecast, JSON.stringify(FORECAST)); }catch(e){}
     if(hours){
       const hr = j.hourly || {}, from = hourKey();
-      HOURLY = (hr.time || []).map((t, i) => ({t, code:hr.weather_code && hr.weather_code[i], temp:hr.temperature_2m && hr.temperature_2m[i]})).filter(x => x.t > from && x.temp != null).slice(0, 12);
-      SUN = {};
-      (dl.time || []).forEach((d, i) => { const up = dl.sunrise && dl.sunrise[i], down = dl.sunset && dl.sunset[i]; if(up && down) SUN[d] = [up.slice(11, 16), down.slice(11, 16)]; });
-      try{ localStorage.setItem(LS.hourly, JSON.stringify({h:HOURLY, s:SUN})); }catch(e){}
+      const got = (hr.time || []).map((t, i) => ({t, code:hr.weather_code && hr.weather_code[i], temp:hr.temperature_2m && hr.temperature_2m[i]})).filter(x => x.t > from && x.temp != null).slice(0, 12);
+      noHours = !got.length;   // an answer without hours: the ones we have stay, and it is asked again
+      if(!noHours){
+        HOURLY = got; SUN = {};
+        (dl.time || []).forEach((d, i) => { const up = dl.sunrise && dl.sunrise[i], down = dl.sunset && dl.sunset[i]; if(up && down) SUN[d] = [up.slice(11, 16), down.slice(11, 16)]; });
+        try{ localStorage.setItem(LS.hourly, JSON.stringify({h:HOURLY, s:SUN})); }catch(e){}
+      }
     }
     renderPanel(false, 'forecast', 'hourly');
     if(slotNow() === 'weather') renderSlot();
@@ -4756,6 +4760,7 @@ const loadWeather = keepAsking(async function(){
     WX.pm = Math.max(c.pm10 || 0, c.dust || 0); WX.pmAt = Date.now(); saveWx();
   }catch(e){}                                  // no answer: the last dust reading stands, not a clear sky
   setText(document.getElementById('wx-dust'), Date.now() - WX.pmAt < WX_STALE_MS ? dustWord(WX.pm, WX.vis) : '');
+  if(noHours) return false;
 });
 // The air-quality model (CAMS) can put thousands of µg/m³ of dust over Riyadh for days while the sky is clear and the visibility is
 // 20 km (issue #29): the dust is said only when the visibility agrees, under 10 km for «غبار» and under 3 km for «غبار كثيف».

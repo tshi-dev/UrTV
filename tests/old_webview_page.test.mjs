@@ -38,7 +38,7 @@ const wx = { current: { temperature_2m: 9, weather_code: 0, visibility: 20000, r
 const markets = { updated: NOW, quotes: Object.fromEntries(['^TASI.SR', '^GSPC', 'BTC-USD', '2222.SR', '1120.SR'].map((s, i) => [s, { p: 26.24 + i * 7, v: 26.1 + i * 7, c: [26, 26.1, 26.3], t: NOW }])) };
 
 const browser = await chromium.launch({ args: ['--allow-file-access-from-files'], ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
-async function open(hash, { file = 'tv.html', old = true, intl = false, w = 960, h = 540, fail = () => false, tz = 'Asia/Riyadh', wait = 2500 } = {}){
+async function open(hash, { file = 'tv.html', old = true, intl = false, w = 960, h = 540, fail = () => false, bare = () => false, tz = 'Asia/Riyadh', wait = 2500 } = {}){
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, timezoneId: tz });
   const asked = [], errors = [], t0 = Date.now();
   await ctx.route(/^https?:/, r => {
@@ -52,6 +52,7 @@ async function open(hash, { file = 'tv.html', old = true, intl = false, w = 960,
     const kind = /air-quality/.test(u) ? 'air' : /api\.open-meteo\.com/.test(u) ? 'wx' : /markets\.json/.test(u) ? 'markets' : '';
     if(kind) asked.push([kind, Date.now() - t0]);
     if(!kind || fail(kind, asked.filter(x => x[0] === kind).length)) return r.abort();
+    if(bare(kind, asked.filter(x => x[0] === kind).length)) return json({ ...wx, hourly: {} });   // an answer, but without the hours
     return json(kind === 'wx' ? wx : kind === 'markets' ? markets : { current: { pm10: 20, dust: 5 } });
   });
   const p = await ctx.newPage();
@@ -142,6 +143,18 @@ for(const [what, kind, hash, seen] of [['the hours', 'wx', 'widget=1&home_panel=
   await x.p.waitForTimeout(7000);
   const more = x.asked.filter(a => a[0] === kind).length;
   check(`${what}: … and not asked again after the answer`, more === at.length, `${at.length} then ${more}`);
+  await x.close();
+}
+{ // an answer without hours never empties the card, and is asked again (Codex)
+  const x = await open('widget=1&home_panel=hourly&panel=hourly', { old: false, w: 461, h: 250, bare: (k, n) => k === 'wx' && n === 1, wait: 9000 });
+  const t = await x.p.evaluate(() => document.body.innerText), n = x.asked.filter(a => a[0] === 'wx').length;
+  check('the hours: an answer without them is asked again, and the card fills by itself', n >= 2 && /[\d٠-٩]+°/.test(t), n + ' ' + JSON.stringify(t.slice(0, 120)));
+  await x.close();
+}
+{
+  const x = await open('widget=1&home_panel=hourly&panel=hourly', { old: false, w: 461, h: 250, bare: (k, n) => k === 'wx' && n === 2 });
+  const [was, now] = await x.p.evaluate(async () => { const n = HOURLY.length; await loadWeather(); return [n, HOURLY.length]; });
+  check('the hours: a later answer without them leaves the ones on the card', was > 0 && now === was && x.asked.filter(a => a[0] === 'wx').length === 2, `${was} then ${now}`);
   await x.close();
 }
 await browser.close();

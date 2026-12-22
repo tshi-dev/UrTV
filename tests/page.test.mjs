@@ -4496,6 +4496,12 @@ const CARD_KINDS_TEST = ['shows','prayers','forecast','hourly','prayerrow','next
   const c0 = await rama('', NOW), c1 = await rama('hijri=1', NOW), c2 = await rama('hijri=-2', NOW);
   check('occasion countdown: hijri=1 is one day less, hijri=-2 two days more, the same occasion',
     c0.oc.name === c1.oc.name && c0.oc.name === c2.oc.name && c0.oc.days - c1.oc.days === 1 && c2.oc.days - c0.oc.days === 2, JSON.stringify([c0.oc, c1.oc, c2.oc]));
+  { // 23:30 in New York on the evening before its clocks go forward: 55 days to 7 May, not 54 (Codex)
+    const { p, ctx } = await open('tv.html', 'city=x&lat=40.7&lon=-74&tz=America%2FNew_York', { now: new Date('2027-03-14T04:30:00Z') });
+    const o = await p.evaluate(() => { const oc = occasionNow(); return oc && [oc.days, oc.mo, oc.d]; });
+    await ctx.close();
+    check('occasion countdown: a night when the clocks change is still one day', JSON.stringify(o) === '[55,5,7]', JSON.stringify(o));
+  }
 }
 
 // ---- «حجم الساعة» laid out again, and «بطاقة ثانية» (#panel2=, beside the small clock only). medium and small are not the large
