@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The games' new look (docs/GAMES-LOOK.md): one list of 20 characters for the TV and the phone, the drawings written from games/art, how many play each game, the switch
+"""The games' new look (docs/GAMES-LOOK.md): one list of 32 characters for the TV and the phone, the drawings written from games/art, how many play each game, the switch
 of the simple look, the one layer that holds everything that is only decoration, and what keeps a weak TV safe. Needs node (the drawings are written by a script)."""
 import json, re, shutil, subprocess, sys
 from pathlib import Path
@@ -19,13 +19,13 @@ people, art, scene = src("GamePeople.java"), src("GameArt.java"), src("GameScene
 data = json.loads((ROOT / "assets/art/people.json").read_text(encoding="utf-8")); places = json.loads((ROOT / "assets/art/scenes.json").read_text(encoding="utf-8"))
 ids = re.findall(r'"([a-z]+)"', people.split("IDS = {")[1].split("}")[0]); drawn = [p["id"] for p in data["people"]]
 source = (ROOT / "games/art/people.js").read_text(encoding="utf-8")
-check("the 20 characters are the same ids in the same order in the app's list and in the drawings both the TV and the phone read", len(ids) == 20 and ids == drawn and len(set(ids)) == 20, (ids, drawn))
+check("the 32 characters are the same ids in the same order in the app's list and in the drawings both the TV and the phone read", len(ids) == 32 and ids == drawn and len(set(ids)) == 32, (ids, drawn))
 check("the drawings are the ones games/art writes from its one source (make_art.mjs --check), and every id is in that source",
       all(re.search(r"id:\s*'%s'" % i, source) for i in ids) and shutil.which("node") and subprocess.run(["node", str(ROOT / "games/art/make_art.mjs"), "--check"], capture_output=True, text=True).returncode == 0,
       [i for i in ids if not re.search(r"id:\s*'%s'" % i, source)])
 check("every character has an Arabic and an English name of its own, its colour, an outline and the five faces, and every face's parts exist",
       all(re.search("[ء-ي]", p["n"]) and re.fullmatch(r"[A-Za-z ]+", p["en"]) and re.fullmatch(r"#[0-9A-Fa-f]{6}", p["b"]) and p["sil"] and set(p["e"]) == set("nhtsw") and all(e and max(e) < len(p["o"]) for e in p["e"].values()) for p in data["people"])
-      and len({p["n"] for p in data["people"]}) == 20 and len({p["en"] for p in data["people"]}) == 20)
+      and len({p["n"] for p in data["people"]}) == 32 and len({p["en"] for p in data["people"]}) == 32)
 check("the five faces of a character are five different drawings", all(len({json.dumps(e) for e in p["e"].values()}) == 5 for p in data["people"]))
 raw = (ROOT / "assets/art/people.json").read_text(encoding="utf-8")
 check("the drawings can stand inside the phone page: no «<» in them, no address, nothing outside the colours and paths", "<" not in raw and "http" not in raw and "url(" not in raw)

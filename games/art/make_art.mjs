@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Writes assets/art/people.json (the 20 characters, for the TV and the phones) and assets/art/scenes.json (the TV's places) from people.js, things.js and scenes.js.
+// Writes assets/art/people.json (the 32 characters, for the TV and the phones) and assets/art/scenes.json (the TV's places) from people.js, things.js and scenes.js.
 //   node games/art/make_art.mjs          writes both     --check    only says whether they are up to date
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

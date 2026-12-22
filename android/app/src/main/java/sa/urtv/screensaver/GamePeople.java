@@ -3,14 +3,14 @@ package sa.urtv.screensaver;
 import java.nio.charset.StandardCharsets;
 
 /**
- * The 20 characters of the family games (docs/GAMES-LOOK.md), the part with no Android in it: the ids in their fixed order, who is free, and the phone page with the
+ * The 32 characters of the family games (docs/GAMES-LOOK.md), the part with no Android in it: the ids in their fixed order, who is free, and the phone page with the
  * drawings put inside. The drawings themselves are assets/art/people.json, written from games/art/people.js; tests/game_people_test.py keeps the ids the same in all.
  */
 final class GamePeople {
     private GamePeople() {}
 
-    /** for ever: a phone keeps its own id for the next game. A new character is added at the end. */
-    static final String[] IDS = {"saad", "noura", "majed", "reem", "fahd", "lama", "jad", "jaddah", "haya", "sultan", "aboudi", "lulwa", "turki", "shouq", "khalid", "joud", "saqr", "jamal", "qattu", "computer"};
+    /** for ever: a phone keeps its own id for the next game. A new person goes before the falcon: the three animals and the computer stay last, in this order. */
+    static final String[] IDS = {"saad", "noura", "majed", "reem", "fahd", "lama", "jad", "jaddah", "haya", "sultan", "aboudi", "lulwa", "turki", "shouq", "khalid", "joud", "muhandis", "fannan", "chef", "doctor", "captain", "itfai", "sayyad", "mikaniki", "hakam", "mandoob", "muallima", "raida", "saqr", "jamal", "qattu", "computer"};
     /** the one that plays when the TV plays: a person only gets it by choosing it */
     static final int COMPUTER = IDS.length - 1;
     /** the faces: calm, won, thinking, lost, a wink */
