@@ -5139,10 +5139,17 @@ function dustWord(pm, vis){
 // 4.4 «صور ليلية» (off by default): is it night now? The launcher's NightPics.night is the same rule
 function nightNow(){
   if(!CONFIG.nightPics) return false;
-  const p = riyadhParts(), now = p.h * 60 + p.mi, at = k => { const v = DAY_TIMES && DAY_TIMES[k]; if(!v) return -1; const [h, m] = String(v).split(':').map(Number); return h * 60 + m; };
+  const p = riyadhParts(), now = p.h * 60 + p.mi, t = DAY_TIMES || nightTimes(p), at = k => { const v = t && t[k]; if(!v) return -1; const [h, m] = String(v).split(':').map(Number); return h * 60 + m; };
   const fajr = at('Fajr'), isha = at('Isha');
   if(CONFIG.nightPics === '1' && fajr > 0 && isha > fajr) return now < fajr || now >= isha;
   return now >= 20 * 60 || now < 5 * 60;
+}
+// a page that shows no prayers, and every page at its first frame: the same times by the same sums, once a day
+let NIGHT_DAY = '', NIGHT_TIMES = null;
+function nightTimes(p){
+  const day = p.y + '-' + p.mo + '-' + p.d;
+  if(day !== NIGHT_DAY){ NIGHT_DAY = day; try{ NIGHT_TIMES = adjustedTimes(computePrayers()); }catch(e){ NIGHT_TIMES = null; } }
+  return NIGHT_TIMES;
 }
 let NIGHT_ON = false;
 // the words turn with a class and the photo as every photo changes (the next one is loaded first): nothing is built again, nothing is black between
@@ -6955,6 +6962,7 @@ document.addEventListener('keydown', e=>{
   }
 });
 
+if(CONFIG.nightPics && !CONFIG.matchPage && nightNow()){ NIGHT_ON = true; document.documentElement.classList.add('nt'); }   // «صور ليلية»: right from the first frame
 boot();
 </script>
 </body>
