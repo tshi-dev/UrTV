@@ -35,6 +35,7 @@ public class OddOneActivity extends GameActivity {
     private int sel; private TimeBar timer; private boolean beeped; private final Random rnd = new Random();
 
     @Override protected String id() { return "odd-one"; }
+    @Override protected String[] effects() { return new String[] {GameSounds.FLIP, GameSounds.TAP}; }
     @Override protected boolean inPlay() { return screen != Screen.SETUP && screen != Screen.LOBBY && screen != Screen.END; }
     @Override protected String namesKind() { return "players"; }
     @Override protected int namesCount() { return PLAYERS[chips.picked("players")]; }
@@ -181,7 +182,7 @@ public class OddOneActivity extends GameActivity {
     /** OK on the TV, or «كمّل» on the host's phone, in the moments after the vote */
     private void goOn() {
         switch (screen) {
-            case ACCUSED: screen = Screen.ODD; play(game.caught() ? QuizSound.CHIME : QuizSound.LOW); redraw(); break;
+            case ACCUSED: screen = Screen.ODD; effect(GameSounds.FLIP); redraw(); break;
             case ODD: game.afterReveal(); if (game.phase == OddOneGame.Phase.GUESS) screen = Screen.GUESS_ASK; else settle(); redraw(); break;
             case GUESS_ASK: game.showWord(); screen = Screen.GUESS_JUDGE; sel = 0; redraw(); break;
             case SCORE: game.nextRound(); next(); break;
@@ -223,7 +224,7 @@ public class OddOneActivity extends GameActivity {
 
     @Override protected void onTick(long now) {
         if (screen == Screen.SEEN && onPhones()) { if (phones.room.repliedCount() >= phones.room.active()) seenAll(); else if (phones.room.repliedCount() != voted) { voted = phones.room.repliedCount(); redraw(); } return; }
-        if (screen == Screen.HANDS && phoneVote()) { if (phones.room.repliedCount() >= phones.room.active()) accuseNow(tally()); else if (phones.room.repliedCount() != voted) { voted = phones.room.repliedCount(); redraw(); } return; }
+        if (screen == Screen.HANDS && phoneVote()) { if (phones.room.repliedCount() >= phones.room.active()) accuseNow(tally()); else if (phones.room.repliedCount() != voted) { voted = phones.room.repliedCount(); effect(GameSounds.TAP, .7f, 0); redraw(); } return; }
         if (onPhones() && screen == Screen.TALK && game.phase == OddOneGame.Phase.TALK) { sendTalk(); talkFromPhones(); }
         else if (onPhones() && screen != Screen.SETUP && screen != Screen.LOBBY && screen != Screen.TALK && game != null) { sendMoment(); momentFromPhones(); return; }
         if (screen != Screen.TALK || timer == null || game.phase != OddOneGame.Phase.TALK) return;
