@@ -232,8 +232,8 @@ public class ConfigProvider extends ContentProvider {
                 if (extras != null && "1".equals(extras.getString("lite_asked"))) { p.setLiteAsked(); out.putBoolean("ok", true); return out; }   // 4.4: «مو الحين» on the home's offer of «الوضع الخفيف»
                 android.content.Intent i = new android.content.Intent();
                 for (String k : new String[] {"city", "home_panel", "idle", "lang", "favbar"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
-                // the home's «الأسواق» page: the watchlist and the markets bar (the phone's API never sends these two)
-                for (String k : new String[] {"stocks", "markets", "lite", "cards_place"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
+                // the home's own pages: «الأسواق», «ترتيب الشاشة», the countdown's date (the phone's API never sends these)
+                for (String k : new String[] {"stocks", "markets", "lite", "cards_place", "countdown", "cdname"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
                 String r = SaverReceiver.set(c, p, i);
                 out.putBoolean("ok", r.startsWith("saved"));
                 out.putBoolean("idle_denied", r.startsWith("error: idle not allowed"));

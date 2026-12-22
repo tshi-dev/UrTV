@@ -4011,12 +4011,12 @@ public class SettingsActivity extends Activity {
         return CountdownText.label(prefs.countdownDate(), name);
     }
 
-    /** The date is set from the computer (optimize/saver.sh countdown); here it can be cleared. */
+    /** The date is set on the countdown's card in «بطاقاتك» (the home's CountdownActivity) or from the computer (optimize/saver.sh countdown); here it can be cleared. */
     private void manageCountdown() {
         if (prefs.countdownDate().isEmpty()) {
             // 4.4: the next school break needs no date from anyone (the official calendar comes with the data); another date, from the computer
             new Dlg(this).setTitle("العدّ التنازلي")
-                .setMessage("ما فيه تاريخ محدد. اختر «إجازات المدارس» لأقرب إجازة، أو يحدد المساعد تاريخ ثاني من الكمبيوتر.")
+                .setMessage("ما فيه تاريخ محدد. حط تاريخك من «بطاقاتك»، بطاقة «العدّ التنازلي»، أو اختر «إجازات المدارس» لأقرب إجازة.")
                 .setPositiveButton(Prefs.SCHOOL_LABEL, (d, w) -> { prefs.setCountdown(Prefs.SCHOOL, ""); render(); })
                 .setNegativeButton("إلغاء", null).show();
             return;

@@ -460,6 +460,13 @@
 
         <!-- «بطاقاتك»: the cards of the home, by picture; a row of the settings and OK on a card, behind the same signature permission -->
         <activity
+            android:name=".CountdownActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="العدّ التنازلي"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+        <activity
             android:name=".CardsActivity"
             android:exported="true"
             android:permission="sa.urtv.home.OPEN_CLEAN"

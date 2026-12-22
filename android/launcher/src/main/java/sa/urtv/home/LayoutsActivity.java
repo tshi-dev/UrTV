@@ -98,12 +98,16 @@ public class LayoutsActivity extends MiniPage {
 
     /** one value of the settings app, which checks it and writes it (its own rules, the same as from the computer) */
     static boolean write(android.content.Context c, String key, String value) {
+        Bundle e = new Bundle();
+        e.putString(key, value);
+        return write(c, e);
+    }
+
+    static boolean write(android.content.Context c, Bundle e) {
         try {
-            Bundle e = new Bundle();
-            e.putString(key, value);
             Bundle r = c.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "phone_set", null, e);
             return r != null && r.getBoolean("ok");
-        } catch (RuntimeException e) { return false; }
+        } catch (RuntimeException x) { return false; }
     }
 
     /** a picture with its name under it; white under the focus, «شاشتك الآن» on the one that is kept */

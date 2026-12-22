@@ -140,7 +140,7 @@ public class CardsActivity extends MiniPage {
         while (cards.size() < kinds.size()) {
             int i = cards.size();
             Card c = new Card(kinds.get(i), -1);
-            c.setOnClickListener(v -> choose(c.kind));
+            c.setOnClickListener(v -> { if (COUNTDOWN.equals(c.kind)) ownDate(); else choose(c.kind); });
             FrameLayout.LayoutParams p = at(CARD_W, CARD_H, Dir.start(), TITLE_EDGE + i % 3 * (CARD_W + GAP), AIR + i / 3 * (CARD_H + GAP));
             p.bottomMargin = px(AIR);
             grid.addView(c, p);
@@ -156,9 +156,31 @@ public class CardsActivity extends MiniPage {
         Card c = f instanceof Card ? (Card) f : null;
         boolean mine = c != null && c.kind != null && place < shown.size() && c.kind.equals(shown.get(place));
         foot.setText(c != null && c.at >= 0 ? S.t("موافق يفتح البطاقات، وعلى شاشتك طوّل الضغط على البطاقة وحرّكها")
+                : c != null && COUNTDOWN.equals(c.kind) ? S.t("موافق يفتحها: تاريخك أنت، أو أقرب المناسبات")
                 : mine ? S.t("هذي في مكانها، وموافق يشيلها")
                 : c != null && c.example ? S.t("هذا مثال، وعلى شاشتك تطلع بياناتك أنت")
                 : couch() ? S.t("البطاقة تظهر مثل ما بتشوفها على شاشتك") : S.t("هذا كلام البطاقة الآن، وشكلها على شاشتك حسب التخطيط"));
+    }
+
+    private static final String COUNTDOWN = "countdown";
+    private static final int OWN_DATE = 1;
+
+    /** the countdown's card has a page of its own (CountdownActivity): the person's date and name, then the card is put, kept or taken out here */
+    private void ownDate() {
+        startActivityForResult(new android.content.Intent(this, CountdownActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_NO_USER_ACTION)   // (this page stays under it: onUserLeaveHint)
+                .putExtra(CountdownActivity.THERE, place < shown.size() && COUNTDOWN.equals(shown.get(place))), OWN_DATE);
+    }
+
+    @Override protected void onActivityResult(int req, int res, android.content.Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != OWN_DATE || res == RESULT_CANCELED) return;
+        boolean there = place < shown.size() && COUNTDOWN.equals(shown.get(place));
+        if (there == (res == CountdownActivity.GONE)) choose(COUNTDOWN);   // put, or taken out; a card that is there already stays
+        final Context app = getApplicationContext();
+        io.execute(() -> {   // its new words: the page is asked again with the new date
+            final ConfigSnapshot now = ConfigSnapshot.read(app);
+            runOnUiThread(() -> { if (isDestroyed()) return; ui.removeCallbacksAndMessages(null); letGo(); words.remove(COUNTDOWN); take(now); ask(); });
+        });
     }
 
     private void choose(final String kind) {
