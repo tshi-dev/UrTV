@@ -28,7 +28,7 @@ public final class TrustLeaseRun {
         ok("add-on: a home that does not answer any more: the yes goes on to its own end, not longer", d.filter(TrustLease.GOOD_MS - 1) && !d.filter(TrustLease.GOOD_MS));
         int e = d.ask(); d.answer(e, true, false, true, 0);
         ok("add-on: the filter's yes without the watch's (an app-only TV of before 4.4)", d.filter(1) && !d.take(1));
-        // a press of Home over the end of the yes (R-598)
+        // a press of Home over the end of the yes
         HeldKey k = new HeldKey(); int home = 3; long end = TrustLease.GOOD_MS;
         TrustLease y = new TrustLease(); y.answer(y.ask(), true, true, true, 0);
         boolean down = !k.ours(home, true, end - 50) && y.take(end - 50); k.down(home, true, true, end - 50);
