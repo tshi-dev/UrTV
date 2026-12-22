@@ -36,6 +36,18 @@ final class Tr {
         return AR;
     }
 
+    /**
+     * the digits a settings fragment asks for, by the pages' own rule: what it says («digits=»), and when it says nothing latin (123) with English and
+     * hindi (١٢٣) with Arabic. The home's clock and the cards beside it are never in two kinds of digits.
+     */
+    static boolean latinDigits(String fragment) {
+        if (fragment != null) for (String kv : fragment.split("&")) if (kv.startsWith("digits=")) {
+            String v = kv.substring(7);
+            return "latin".equals(v) || !"hindi".equals(v) && EN.equals(fromFragment(fragment));
+        }
+        return EN.equals(fromFragment(fragment));
+    }
+
     /** The page's file: tv.html (Arabic) or tv-en.html, in the APK's assets, the download and dist/. */
     static String pageName(String lang) { return EN.equals(lang) ? "tv-en.html" : "tv.html"; }
 

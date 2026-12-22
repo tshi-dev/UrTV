@@ -399,5 +399,6 @@ final class ConfigSnapshot {
     boolean backTwice() { return fragment != null && (fragment.contains("&backtwice=1") || fragment.startsWith("backtwice=1")); }
     Boolean backSaver() { return stale || fragment == null ? null : (fragment.contains("&backsaver=1") || fragment.startsWith("backsaver=1")); }
 
-    boolean latin() { return fragment != null && (fragment.contains("&digits=latin") || fragment.startsWith("digits=latin")); }
+    /** «الأرقام» (Tr.latinDigits: the pages' own rule, so the clock and the cards agree) */
+    boolean latin() { return Tr.latinDigits(fragment); }
 }
