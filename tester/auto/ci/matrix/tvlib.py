@@ -1,0 +1,290 @@
+"""What every scenario of the fake-TV matrix shares (tester/auto/ci/matrix/run.py): adb, the front app, the focus, the walk with the D-pad, shots, the results.
+Only for the CI emulators: run.py stops on anything whose ro.kernel.qemu is not 1."""
+import os
+import re
+import struct
+import subprocess
+import time
+
+HOME = "sa.urtv.home"
+SAVER = "sa.urtv.screensaver"
+HOME_ACT = HOME + "/.MainActivity"
+OUT = os.environ.get("OUT", "matrix-out")
+APKS = os.environ.get("APKS", "apks")
+LANG = os.environ.get("CELL_LANG", "ar")
+RIYADH = "الرياض"
+RESULTS = []
+STATE = {"baseline_max": 0.0, "baseline_med": 0.0, "tag": "start"}
+
+
+def sh(cmd, timeout=60):
+    """one command in the TV's shell: (seconds it took, its output); a command that does not come back is said, never waited for"""
+    t = time.monotonic()
+    try:
+        r = subprocess.run(["adb", "shell", cmd], capture_output=True, timeout=timeout)
+        out = (r.stdout + r.stderr).decode("utf-8", "replace").replace("\r", "")
+    except subprocess.TimeoutExpired:
+        out = "TIMEOUT"
+    return time.monotonic() - t, out
+
+
+def out(cmd, timeout=60):
+    return sh(cmd, timeout)[1]
+
+
+def adb(*a, timeout=180):
+    try:
+        r = subprocess.run(["adb", *a], capture_output=True, timeout=timeout)
+        return r.returncode, (r.stdout + r.stderr).decode("utf-8", "replace").replace("\r", "")
+    except subprocess.TimeoutExpired:
+        return 99, "TIMEOUT"
+
+
+def say(s):
+    print(time.strftime("%H:%M:%S ") + s, flush=True)
+
+
+def result(name, verdict, why):
+    why = " ".join(str(why).split())
+    RESULTS.append((name, verdict, why))
+    with open(f"{OUT}/results.tsv", "a", encoding="utf-8") as f:
+        f.write(f"{name}\t{verdict}\t{why}\n")
+    say(f"{verdict}  {name}: {why}")
+
+
+def mark(tag):
+    """a line in the TV's own log, so a crash can be put to its scenario afterwards"""
+    STATE["tag"] = tag
+    out(f"log -t FAKETV begin-{tag}")
+
+
+# ---- the apps
+def broadcast(pkg, recv, action, extras=""):
+    raw = out(f"am broadcast -n {pkg}/{recv} -a {pkg}.{action} {extras}", 90)
+    m = re.search(r'data="(.*)"', raw, re.S)
+    return m.group(1) if m else "error: no answer (" + raw[-160:] + ")"
+
+
+def saver(extras):
+    return broadcast(SAVER, ".SaverReceiver", "SET", extras)
+
+
+def saver_get():
+    return broadcast(SAVER, ".SaverReceiver", "GET")
+
+
+def dock(action, extras=""):
+    return broadcast(HOME, ".DockReceiver", action, extras)
+
+
+def install(apk, *flags):
+    rc, o = adb("install", "-r", "-d", *flags, f"{APKS}/{apk}", timeout=300)
+    return "Success" in o, o[-200:]
+
+
+def make_default():
+    """UrTV as the Home of this TV, as the setup does it"""
+    a = out(f"cmd package set-home-activity {HOME_ACT}")
+    b = out(f"cmd role add-role-holder --user 0 android.app.role.HOME {HOME}")
+    return resolves(), (a + b)[-200:]
+
+
+def resolves():
+    return out("cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN").strip().split("\n")[-1]
+
+
+def front():
+    """package/activity in front"""
+    d = out("dumpsys activity activities")
+    for k in ("topResumedActivity", "mResumedActivity", "ResumedActivity", "mFocusedActivity"):
+        m = re.search(k + r"[=:]\s*ActivityRecord\{\S+ \S+ (\S+?)[ }]", d)
+        if m:
+            return m.group(1)
+    return "none"
+
+
+def wait_front(pkg, secs=20):
+    """seconds until pkg is in front, or None"""
+    t = time.monotonic()
+    while time.monotonic() - t < secs:
+        if front().startswith(pkg + "/"):
+            return time.monotonic() - t
+        time.sleep(0.5)
+    return None
+
+
+def key(k, timeout=30):
+    return sh("input keyevent KEYCODE_" + k, timeout)[0]
+
+
+def open_home(wait=8):
+    out(f"am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n {HOME_ACT}", 90)
+    time.sleep(wait)
+
+
+def pid(pkg):
+    p = out(f"pidof {pkg}").split()
+    return p[0] if p and p[0].isdigit() else ""
+
+
+def pss(pkg):
+    m = re.search(r"TOTAL(?: PSS)?:?\s+(\d+)", out(f"dumpsys meminfo {pkg}"))
+    return int(m.group(1)) // 1024 if m else 0
+
+
+# ---- what is on the screen
+def tree(comp=None):
+    """the views of the front screen (dumpsys, which does not wait for an idle screen as uiautomator does)"""
+    comp = comp or front()
+    return out(f"dumpsys activity {comp}", 40)
+
+
+VIEW = re.compile(r"^\s*(\S+)\{([0-9a-f]+) (\S{9}) (\S{8}) (\S+)(.*)\}")
+
+
+def focus(comp=None):
+    """a name for the focused view: its class, its own number and its place; empty when none has it"""
+    last = ""
+    for line in tree(comp).split("\n"):
+        m = VIEW.match(line)
+        if m and m.group(4)[1] == "F":
+            last = f"{m.group(1).split('.')[-1]}@{m.group(2)}"   # the deepest one
+    return last
+
+
+def views(comp=None):
+    """how many visible views the front screen has"""
+    n = 0
+    for line in tree(comp).split("\n"):
+        m = VIEW.match(line)
+        if m and m.group(3)[0] == "V":
+            n += 1
+    return n
+
+
+def shot(name):
+    """a picture in OUT/shots, and how it looks: (share of black, how many different colours in a coarse sample)"""
+    os.makedirs(f"{OUT}/shots", exist_ok=True)
+    try:
+        png = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout
+        with open(f"{OUT}/shots/{name}.png", "wb") as f:
+            f.write(png)
+        raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
+    except subprocess.TimeoutExpired:
+        return 1.0, 0
+    if len(raw) < 20:
+        return 1.0, 0
+    w, h = struct.unpack("<II", raw[:8])
+    head = len(raw) - w * h * 4
+    if head not in (12, 16):
+        return 0.0, 999   # not a format this reads: no verdict from it
+    black = total = 0
+    colours = set()
+    for y in range(4, h, 12):
+        for x in range(4, w, 12):
+            p = head + (y * w + x) * 4
+            r, g, b = raw[p], raw[p + 1], raw[p + 2]
+            total += 1
+            black += r < 6 and g < 6 and b < 6
+            colours.add((r >> 3, g >> 3, b >> 3))
+    return black / max(total, 1), len(colours)
+
+
+def blank(look):
+    """a black or one-colour screen"""
+    return look[0] > 0.97 or look[1] < 6
+
+
+def dump(name):
+    """the screen's texts through uiautomator: a list of (text, description, x, y, focused, clickable)"""
+    os.makedirs(f"{OUT}/xml", exist_ok=True)
+    out("rm -f /sdcard/m.xml; uiautomator dump /sdcard/m.xml", 60)
+    x = out("cat /sdcard/m.xml", 30)
+    with open(f"{OUT}/xml/{name}.xml", "w", encoding="utf-8") as f:
+        f.write(x)
+    nodes = []
+    for n in re.findall(r"<node [^>]*>", x):
+        g = dict(re.findall(r'([\w-]+)="([^"]*)"', n))
+        b = [int(v) for v in re.findall(r"-?\d+", g.get("bounds", ""))]
+        if len(b) == 4:
+            nodes.append((g.get("text", ""), g.get("content-desc", ""), (b[0] + b[2]) // 2, (b[1] + b[3]) // 2, g.get("focused") == "true", g.get("clickable") == "true"))
+    return nodes
+
+
+# ---- the remote
+ORDER = ["RIGHT", "RIGHT", "DOWN", "LEFT", "UP", "UP", "LEFT", "DOWN", "DOWN", "RIGHT"]
+
+
+def walk(n, comp=None):
+    """n arrow keys. At an edge a key moves nothing, as on any TV, so the next key goes another way; «stuck» = four different arrows in a row that moved nothing."""
+    times, moves, late, stuck, dead, away = [], 0, 0, 0, [], ""
+    want = (comp or front()).split("/")[0]
+    prev = focus()
+    i = 0
+    for k in range(1, n + 1):
+        d = ORDER[i % len(ORDER)]
+        if dead:
+            left = [x for x in ("DOWN", "LEFT", "UP", "RIGHT") if x not in dead]
+            d = left[0] if left else d
+        i += 1
+        times.append(key("DPAD_" + d))
+        time.sleep(0.25)
+        now = focus()
+        if now != prev and now:
+            moves += 1
+            late += k > n // 2
+            dead = []
+        else:
+            dead.append(d)
+            if len(set(dead)) == 4:
+                stuck += 1
+                dead = []
+        prev = now
+        if k % 10 == 0:
+            f = front()
+            if not f.startswith(want + "/"):
+                away = f"key {k}: {f} is in front, not {want}"
+                break
+    return {"n": len(times), "moves": moves, "late": late, "stuck": stuck, "max": max(times), "med": sorted(times)[len(times) // 2],
+            "slow": [f"{j + 1}:{t:.1f}s" for j, t in enumerate(times) if t > 2], "away": away}
+
+
+def judge(name, w, need=0.35):
+    """the walk's verdict. A key is slow over 2 s, but never sooner than the emulator's own slowest key in a plain system app, half as much again"""
+    limit = max(2.0, STATE["baseline_max"] * 1.5)
+    line = (f"{w['n']} keys, focus moved {w['moves']} times ({w['late']} in the second half), stuck {w['stuck']}, slowest {w['max']:.1f} s, middle {w['med']:.1f} s"
+            f" (system app: slowest {STATE['baseline_max']:.1f}, middle {STATE['baseline_med']:.1f})")
+    bad = []
+    if w["away"]:
+        bad.append(w["away"])
+    if w["max"] > limit:
+        bad.append(f"a key over {limit:.1f} s ({', '.join(w['slow'][:6])})")
+    if w["stuck"]:
+        bad.append("four arrows in a row moved nothing")
+    if w["moves"] < w["n"] * need or not w["late"]:
+        bad.append("the focus moved too seldom")
+    result(name, "FAIL" if bad else "PASS", ("; ".join(bad) + ". " if bad else "") + line)
+    return not bad
+
+
+def online():
+    for host in ("raw.githubusercontent.com", "github.com"):
+        if "OK" in out(f"(toybox nc -z -w 4 {host} 443 || nc -z -w 4 {host} 443 || ping -c 1 -W 4 {host} > /dev/null 2>&1) && echo OK", 30):
+            return True
+    return False
+
+
+def wait_boot(secs=300):
+    t = time.monotonic()
+    time.sleep(8)
+    while time.monotonic() - t < secs:
+        if out("getprop sys.boot_completed", 10).strip() == "1":
+            return time.monotonic() - t
+        time.sleep(3)
+    return None
+
+
+def quiet_tv():
+    """the emulator never sleeps and never starts a screensaver of its own"""
+    out("settings put global device_provisioned 1; settings put secure user_setup_complete 1; settings put system screen_off_timeout 86400000; "
+        "settings put secure screensaver_enabled 0; svc power stayon true; settings put secure immersive_mode_confirmations confirmed; logcat -G 8M")

@@ -1,0 +1,60 @@
+"""9 the whole run's log: crashes, ANRs, StrictMode and frozen-frame lines of our apps, each put to the scenario it came in"""
+import collections
+import re
+from tvlib import *
+
+OURS = re.compile(r"sa\.urtv\.")
+
+
+def run():
+    try:
+        lines = open(f"{OUT}/logcat.txt", encoding="utf-8", errors="replace").read().split("\n")
+    except OSError:
+        result("9 log", "FAIL", "no log was kept")
+        return
+    tag, crash, anr, skips, strict, native, other = "start", [], [], [], collections.Counter(), [], collections.Counter()
+    ours = set()
+    for i, l in enumerate(lines):
+        m = re.search(r"FAKETV\s*: begin-(\S+)", l)
+        if m:
+            tag = m.group(1)
+        m = re.search(r"am_proc_start: \[\d+,(\d+),\d+,(sa\.urtv\.[\w.:]+)", l) or re.search(r"Start proc (\d+):(sa\.urtv\.[\w.:]+)", l)
+        if m:
+            ours.add(m.group(1))
+        f = l.split()
+        mine = len(f) > 3 and f[2] in ours
+        if "am_crash" in l and OURS.search(l):
+            crash.append(f"[{tag}] {l.split('am_crash')[-1][:260]}")
+        elif "am_anr" in l:
+            if OURS.search(l):
+                anr.append(f"[{tag}] {l.split('am_anr')[-1][:260]}")
+            else:
+                other["ANR of another app"] += 1
+        elif "Fatal signal" in l and mine:
+            native.append(f"[{tag}] {l[-200:]}")
+        elif "Skipped" in l and "frames!" in l and mine:
+            n = int(re.search(r"Skipped (\d+)", l).group(1))
+            if n >= 120:
+                skips.append((n, tag))
+        elif "StrictMode" in l and mine:
+            m = re.search(r"policy violation[;:]? ?(\S*)|(\w+Violation)", l)
+            if m:
+                where = ""
+                for k in lines[i + 1:i + 45]:
+                    w = re.search(r"at (sa\.urtv\.[\w.$]+)\((\w+\.java:\d+)\)", k)
+                    if w and "HomeApp.strict" not in w.group(1):
+                        where = f"{w.group(1).split('.')[-2]}.{w.group(1).split('.')[-1]} {w.group(2)}"
+                        break
+                strict[f"{(re.search(r'(Disk\w+|Network|CustomSlow\w*|LeakedClosable\w*|InstanceCount\w*|\w+Violation)', l) or m).group(0)[:40]} at {where or 'unknown'}"] += 1
+    with open(f"{OUT}/log-findings.txt", "w", encoding="utf-8") as f:
+        for name, rows in (("CRASHES", crash), ("ANRS", anr), ("NATIVE", native), ("FROZEN FRAMES >= 120", [f"{n} frames in {t}" for n, t in skips]),
+                           ("STRICTMODE", [f"{c} x {k}" for k, c in strict.most_common(40)])):
+            f.write(f"== {name}: {len(rows)}\n" + "\n".join(rows) + "\n")
+    kept = re.compile(r"FAKETV|AndroidRuntime|am_crash|am_anr|ANR in|DEBUG +:|UrTV|lowmemorykiller|Skipped \d+ frames|Input dispatching|WebView|chromium")
+    with open(f"{OUT}/logcat-short.txt", "w", encoding="utf-8") as f:
+        f.write("\n".join(l for l in lines if kept.search(l))[-6_000_000:])
+    result("9 crashes", "FAIL" if crash or native else "PASS", f"{len(crash)} crashes, {len(native)} native; " + " | ".join((crash + native)[:3]))
+    result("9 not responding", "FAIL" if anr else "PASS", f"{len(anr)} ANRs of ours, {other['ANR of another app']} of other apps; " + " | ".join(anr[:3]))
+    by = collections.Counter(t for _, t in skips)
+    result("9 frozen frames", "INFO", f"{len(skips)} times 2 s or longer without a frame, worst {max([n for n, _ in skips] or [0])} frames; {dict(by)}")
+    result("9 StrictMode", "INFO", f"{sum(strict.values())} lines; most: " + "; ".join(f"{c}x {k}" for k, c in strict.most_common(4)))

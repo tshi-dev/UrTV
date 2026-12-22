@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""The fake-TV matrix (.github/workflows/fake-tvs.yml): one emulator (one Android, memory, screen, language, font), nine scenarios, one line of verdict each.
+  OUT=dir APKS=dir CELL=name CELL_LANG=ar|en CELL_FONT=1.0|1.3 CELL_ONLY=1,2 python3 tester/auto/ci/matrix/run.py
+It installs debug builds, kills apps and restarts the machine: never on a person's TV (it stops unless ro.kernel.qemu is 1)."""
+import importlib
+import os
+import subprocess
+import sys
+import threading
+import time
+import traceback
+
+os.makedirs(os.environ.get("OUT", "matrix-out"), exist_ok=True)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tvlib import *   # noqa: E402
+
+STEPS = [("1", "s1_fresh"), ("2", "s2_cards"), ("6", "s6_mouse"), ("7", "s7_kills"), ("8", "s8_memory"), ("5", "s5_net_clock"), ("4", "s4_restart"), ("3", "s3_update")]
+stop = threading.Event()
+
+
+def keep_log():
+    """the TV's log into one file, through the restarts"""
+    with open(f"{OUT}/logcat.txt", "ab") as f:
+        while not stop.is_set():
+            p = subprocess.Popen(["adb", "logcat", "-v", "threadtime", "-b", "main,system,crash,events", "-T", "1"], stdout=f, stderr=subprocess.DEVNULL)
+            while p.poll() is None and not stop.is_set():
+                time.sleep(1)
+            p.kill()
+            time.sleep(1)
+
+
+def main():
+    adb("wait-for-device")
+    if out("getprop ro.kernel.qemu").strip() != "1" and out("getprop ro.boot.qemu").strip() != "1":
+        result("0 machine", "FAIL", "not an emulator: nothing was touched")
+        return 1
+    quiet_tv()
+    out(f"settings put system font_scale {os.environ.get('CELL_FONT', '1.0')}")
+    t = threading.Thread(target=keep_log, daemon=True)
+    t.start()
+    mem = out("grep MemTotal /proc/meminfo").split()
+    result("0 machine", "INFO", f"{os.environ.get('CELL', '')}: Android {out('getprop ro.build.version.release').strip()} (API {out('getprop ro.build.version.sdk').strip()}), "
+           f"{int(mem[1]) // 1024 if len(mem) > 1 else '?'} MB really, {out('nproc').strip()} cores, {out('wm size').strip()}, {out('wm density').strip()}, font {out('settings get system font_scale').strip()}, {LANG}, online {online()}")
+    only = [x for x in os.environ.get("CELL_ONLY", "").split(",") if x]
+    began = time.monotonic()
+    for n, mod in STEPS:
+        if only and n not in only:
+            continue
+        if time.monotonic() - began > 42 * 60:   # the job ends at 60: the report is worth more than the last scenario
+            result(f"{n} {mod}", "SKIP", "no time left in this job")
+            continue
+        mark(mod)
+        s = time.monotonic()
+        try:
+            importlib.import_module(mod).run()
+        except Exception as e:   # a scenario that breaks says so and the next one runs
+            result(f"{n} {mod}", "BROKEN", f"the script itself: {type(e).__name__} {e} at {traceback.extract_tb(e.__traceback__)[-1].lineno}")
+        a, b = pss(HOME), pss(SAVER)
+        result(f"{n} end", "INFO", f"{time.monotonic() - s:.0f} s; memory: home {a} MB, screensaver {b} MB")
+    time.sleep(3)
+    stop.set()
+    t.join(5)
+    importlib.import_module("s9_logs").run()
+    os.remove(f"{OUT}/logcat.txt")   # the short one stays
+    with open(f"{OUT}/summary.md", "w", encoding="utf-8") as f:
+        f.write(f"### {os.environ.get('CELL', '')}\n\n| | what | why |\n|---|---|---|\n" + "".join(f"| {v} | {n} | {w.replace('|', '/')} |\n" for n, v, w in RESULTS))
+    return 1 if any(v in ("FAIL", "BROKEN") for _, v, _ in RESULTS) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
