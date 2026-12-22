@@ -8,6 +8,10 @@ interface PhoneRoom {
     /** the four-digit room code the phone's address carries */
     String code();
     QuizRoom.Result join(String code, String name, int color, String token);
+    /** the same with the character the person chose (GamePeople.IDS, null when the page has none); a room with no characters takes the join as it always did */
+    default QuizRoom.Result join(String code, String name, int color, String token, String person) { return join(code, name, color, token); }
+    /** the characters that are taken, as a JSON list, for a phone that has just been refused one («[]» in a room without them) */
+    default String takenPeople() { return "[]"; }
     /** the phone's own state as JSON, in the phone's language */
     String stateFor(String token, boolean en);
     /** `q` is the card or question the phone answers, `a` its choice, `x` free text (unused by most); null = taken, else the short error */

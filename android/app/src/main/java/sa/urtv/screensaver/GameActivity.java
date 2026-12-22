@@ -45,7 +45,7 @@ public abstract class GameActivity extends Activity {
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private final Map<String, Typeface> fonts = new HashMap<>();
-    protected GameLook L; protected Prefs prefs; protected FrameLayout root; protected float scale;
+    protected GameLook L; protected Prefs prefs; protected FrameLayout root; protected float scale; protected GameScene scene;
     protected boolean en, rtl, latin, animate, confetti, sound; protected int tier;
     // the pause card and the hand-over, drawn over whatever the game shows
     private boolean pauseCard; private int pauseSel;
@@ -105,6 +105,7 @@ public abstract class GameActivity extends Activity {
         root.setLayoutDirection(Dir.layout());
         root.setBackgroundColor(L.paper);
         setContentView(root);
+        scene = new GameScene(this, root, scale, display(), !GamePrefs.simple(this), animate && !prefs.liteNow(this), tier == Prefs.RAM_LOW, rtl);   // the places and the characters: one layer, which the simple look leaves out
         String last = lastId();
         if (last != null) GamePrefs.setLast(this, last);
     }
@@ -118,7 +119,7 @@ public abstract class GameActivity extends Activity {
     /** HOME or another app in front: a round is paused, and a secret on the screen goes back behind its pass screen */
     @Override protected void onPause() {
         super.onPause();
-        h.removeCallbacks(loop);
+        h.removeCallbacks(loop); if (scene != null) scene.stop();
         if (hand > 1) { hand = 1; handCount = null; }
         if (inPlay() && !pauseCard && hand == 0) openPause();
     }
@@ -142,11 +143,15 @@ public abstract class GameActivity extends Activity {
     /** draw again: the pause card, the hand-over, or the game's own screen */
     protected final void redraw() {
         if (root == null) return;
+        scene.stop(); look();
         if (howtoOpen) { showHowTo(); return; }
         root.removeAllViews(); handCount = null;
         root.setBackgroundColor(L.paper);
         if (namesMode > 0) drawNames(); else if (pauseCard) drawPause(); else if (hand > 0) drawHand(); else draw();
     }
+
+    /** «الشكل البسيط» as it is saved now, for this screen and for the phones that are in: read at every drawing, so a change reaches both; the seats keep their characters */
+    private void look() { boolean simple = GamePrefs.simple(this); scene.on(!simple); if (phones != null) phones.room.simple(simple); }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
@@ -776,8 +781,8 @@ public abstract class GameActivity extends Activity {
         if (phones == null) { toast(S.t("ما انفتحت الغرفة")); return false; }
         return true;
     }
-    protected final void closePhones() { phoneLobby = false; lobbyBtn = 0; if (phones != null) { phones.close(); phones = null; } }
-    @Override protected void onDestroy() { closePhones(); super.onDestroy(); }
+    protected final void closePhones() { phoneLobby = false; lobbyBtn = 0; seated.clear(); if (phones != null) { phones.close(); phones = null; } }
+    @Override protected void onDestroy() { closePhones(); if (root != null) root.removeAllViews(); if (scene != null) scene.close(); super.onDestroy(); }
 
     /** the focus of the lobby's last line: 0 «ابدأ» (even while it is grey), 1 «نلعب بالريموت» (only for a game that has a remote way) */
     private int lobbyBtn;
@@ -797,48 +802,112 @@ public abstract class GameActivity extends Activity {
     /** the game's chips, for the lobby's way out (the older games keep them in `chips`) */
     protected GameChips lobbyChips() { return null; }
 
-    /** the lobby, one block: the QR and the address (Latin digits, the code is inside it) at the start side, the phones that came in as name tiles at the end, a line «ناقص …» only while players are missing, «ابدأ» (the focus, grey until enough have come) and, for a game with a remote way, «نلعب بالريموت» beside it */
+    private final java.util.Set<String> seated = new java.util.HashSet<>();
+    private static final String[] CUSHIONS = {"c0", "c1", "c2", "c3"};
+
+    /**
+     * The lobby (docs/GAMES-LOOK.md): the tent at night. Who comes in sits down at once on a cushion with their character and name; the next free seat says «مكانك». Beside the tent
+     * the code to scan with its address, «ابدأ» (the focus; while people are missing it says how many) and, for a game with a remote way, «نلعب بالريموت» under it. Back closes the room.
+     */
     protected final void drawPhoneLobby(int min, int max) {
-        phoneSeen = phones.room.version();
-        title(S.t("اللعب بالجوالات"), S.t("امسح الرمز بكاميرا الجوال"));   // one short line: the longer one was cut after «اكتب»
-        FrameLayout qrBox = stamp(0xFFFFFFFF, L.ink, 6, false);
-        FrameLayout.LayoutParams qp = new FrameLayout.LayoutParams(-1, -1); qp.setMargins(px(14), px(14), px(14), px(14));
-        qrBox.addView(new QuizActivity.QrView(this, QrCode.encode(phones.url + (en ? "?l=en" : ""))), qp);
-        root.addView(qrBox, at(360, 360, 96, 250));
-        {   // the address is what people type: under the QR, never wider than it (360), shrunk to fit, or on two lines broken before the last «/»
-            String url = phones.url.replace("http://", "");   // Latin digits always, the code is the end of it
-            int slash = url.lastIndexOf('/');
-            float us = 48; while (us > 30 && measure(url, us) > 360 - 32) us -= 2;
-            boolean two = measure(url, us) > 360 - 32 && slash > 0;
-            String shown = two ? url.substring(0, slash) + "\n" + url.substring(slash) : url;
-            if (two) { us = 44; while (us > 28 && Math.max(measure(url.substring(0, slash), us), measure(url.substring(slash), us)) > 360 - 32) us -= 2; }
-            FrameLayout addrBox = stamp(L.tile, L.ink, 6, false);
-            TextView addr = centered("\u2066" + shown.replace("\n", "\u2069\n\u2066") + "\u2069", us, L.ink, true); addr.setTextDirection(View.TEXT_DIRECTION_LTR); addr.setSingleLine(!two); addr.setMaxLines(two ? 2 : 1);
-            addrBox.addView(addr, new FrameLayout.LayoutParams(-1, -1));
-            root.addView(addrBox, at(360, 130, 96, 630));
-        }
-        TextView how = text(S.t("ما فتح؟ اكتب هذا العنوان في متصفح الجوال"), 28, L.ink, false); how.setMaxLines(2);   // right under the address it talks about
-        root.addView(how, at(360, 76, 96, 766));
+        phoneSeen = phones.room.version(); phones.room.limit(max);
+        root.setBackgroundColor(FELT);
         java.util.List<String> names = phones.room.names();
-        for (int i = 0; i < names.size(); i++) {
-            FrameLayout st = stamp(L.tile, L.ink, 6, false);
-            TextView nm = text(clip(names.get(i), 44, 300), 44, L.ink, true); nm.setSingleLine(true);
-            FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-1, -2, Gravity.START | Gravity.CENTER_VERTICAL); np.setMarginStart(px(24)); np.setMarginEnd(px(12));
-            st.addView(nm, np);
-            if (!phones.room.connected(i)) st.setAlpha(.45f);
-            root.addView(st, atEnd(360, 84, 96 + (i % 2) * 384, 250 + (i / 2) * 100));
-        }
-        int missing = min - names.size();
-        boolean can = missing <= 0, way = remoteWay() != null;
+        int here = names.size(), shown = Math.min(Math.max(max, here), Math.max(4, here + (here < max ? 1 : 0)));   // a free seat always waits beside the ones who came
+        if (here == 0) seated.clear();
+        if (scene.on()) tent(names, here, shown); else tags(names, here, shown);
+        lobbyCode(scene.on());
+        int missing = min - here; boolean can = missing <= 0, way = remoteWay() != null;
         if (!way) lobbyBtn = 0;
-        if (!can) {   // the count only while it is short
-            TextView short1 = text(missing == 1 ? S.t("ناقص لاعب") : S.t("ناقص %s", num(missing)), 44, L.ink, true);
-            root.addView(short1, at(552, 72, 504, 250));   // in the middle column, clear of the name tiles at the end
+        String word = can ? S.t("ابدأ") : missing == 1 ? S.t("ناقص لاعب") : S.t("ناقص %s", num(missing));
+        if (scene.on()) {
+            root.addView(pill(word, can ? 60 : 46, lobbyBtn == 0, can), scene.box(426, way ? 118 : 130, 1347, way ? 790 : 830));
+            if (way) root.addView(pill(S.t("نلعب بالريموت"), 40, lobbyBtn == 1, false), scene.box(426, 96, 1347, 928));
+        } else {
+            root.addView(pill(word, 72, lobbyBtn == 0, can), scene.box(way ? 566 : 986, 176, way ? 520 : 100, 800));
+            if (way) root.addView(pill(S.t("نلعب بالريموت"), 44, lobbyBtn == 1, false), scene.box(410, 176, 100, 800));
         }
-        TextView go = button(S.t("ابدأ"), lobbyBtn == 0);
-        if (!can) go.setAlpha(.55f);
-        root.addView(go, at(640, 104, 96, 856));
-        if (way) root.addView(button(S.t("نلعب بالريموت"), lobbyBtn == 1), at(480, 104, 96 + 640 + 24, 856));
-        hints(S.t("اختيار"), lobbyBtn == 1 ? S.t("نلعب بالريموت") : S.t("ابدأ"), S.t("رجوع"), S.t("أغلق الغرفة"));   // Back closes the room (and returns to the setup): the footer says what happens, there is no button
+    }
+    /** the full look: the tent, one row of four big seats, two rows from the fifth player on */
+    private void tent(java.util.List<String> names, int here, int shown) {
+        scene.place("tent");
+        int rows = shown > 4 ? 2 : 1, cols = rows == 1 ? 4 : (shown + 1) / 2;
+        float step = rows == 1 ? 280 : 1130f / cols, cush = rows == 1 ? 250 : Math.min(230, step - 14), man = rows == 1 ? 212 : Math.min(158, step - 24), size = rows == 1 ? 42 : 32;
+        for (int i = 0; i < shown; i++) {
+            int c = i % cols, r = i / cols;
+            float mid = rows == 1 ? 1060 - c * step : 1205 - step / 2 - c * step, y = rows == 1 ? 650 : 494 + r * 214, plateY = rows == 1 ? 866 : y + 146, pw = rows == 1 ? 210 : step - 24, ph = rows == 1 ? 68 : 52;
+            scene.piece(CUSHIONS[i % 4], 250, 230, mid - cush / 2, y + (rows == 1 ? 40 : 22), cush);
+            if (i < here) {
+                boolean fresh = seated.add(names.get(i) + i);
+                View m = scene.man(phones.room.person(i), 'n', mid - man / 2, y, man, GameScene.BOB);
+                TextView p = plate(clip(names.get(i), size, pw - 30), size, false);
+                root.addView(p, scene.box(pw, ph, mid - pw / 2, plateY));
+                if (fresh) { scene.pop(m); scene.pop(p); }
+                if (!phones.room.connected(i)) { if (m != null) m.setAlpha(.45f); p.setAlpha(.6f); }
+            } else {
+                scene.piece("ghost", 200, 226, mid - man / 2, y, man);
+                if (i == here) root.addView(centered(S.t("مكانك"), size, 0xFFFFFFFF, true), scene.box(step - 20, ph, mid - step / 2 + 10, plateY));
+            }
+        }
+    }
+    /** the simple look: a name on its own colour, two in a row, three from the fifth on */
+    private void tags(java.util.List<String> names, int here, int shown) {
+        root.addView(text(gameName(), fitSize(gameName(), 120, 960, 170, 1), 0xFFFFFFFF, true), scene.box(970, 180, 110, 84));
+        int cols = shown > 4 ? 3 : 2, rows = (shown + cols - 1) / cols; float gap = rows > 2 ? 18 : 30, w = (970 - (cols - 1) * 20f) / cols, h = Math.min(160, (460 - (rows - 1) * gap) / rows), size = h * .42f;
+        for (int i = 0; i < shown; i++) {
+            float x = 1080 - w - (i % cols) * (w + 20), y = 320 + (i / cols) * (h + gap);
+            if (i < here) {
+                TextView t = tag(clip(names.get(i), size, w - 40), size, phoneColour(i), 0xFF16140F, h);
+                if (!phones.room.connected(i)) t.setAlpha(.5f);
+                if (seated.add(names.get(i) + i)) scene.pop(t);
+                root.addView(t, scene.box(w, h, x, y));
+            } else {
+                TextView t = centered(i == here ? S.t("باقي مكان") : "", Math.min(40, size), 0xFFFFFFFF, false);
+                GradientDrawable g = round(0, h * .24f); g.setStroke(px(4), 0x66FFFFFF, px(14), px(10)); t.setBackground(g);
+                root.addView(t, scene.box(w, h, x, y));
+            }
+        }
+    }
+    protected static final int FELT = 0xFF14735A, FELT_DARK = 0xFF0F5B47;
+    /** a player's own colour (the one picked on the phone): the simple look shows it where the full one shows the character */
+    protected final int phoneColour(int seat) { return GameLook.SIDES[phones.room.color(seat) % GameLook.SIDES.length]; }
+    /** a flat name of the simple look */
+    protected final TextView tag(String s, float size, int fill, int words, float h) { TextView v = centered(s, size, words, true); v.setSingleLine(true); v.setPadding(px(12), 0, px(12), 0); v.setBackground(round(fill, h * .24f)); return v; }
+    /** the code and the address: a card beside the tent, a bigger one in the simple look */
+    private void lobbyCode(boolean full) {
+        float side = full ? 400 : 480, w = full ? 500 : 640;
+        FrameLayout qr = new FrameLayout(this); qr.setBackground(round(0xFFFBF8F1, full ? 36 : 44)); qr.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        FrameLayout.LayoutParams qp = new FrameLayout.LayoutParams(px(side), px(side), Gravity.CENTER_HORIZONTAL | Gravity.TOP); qp.topMargin = px(full ? 38 : 60);
+        qr.addView(new QuizActivity.QrView(this, QrCode.encode(phones.url + (en ? "?l=en" : ""))), qp);
+        inCard(qr, centered(S.t("صوّروا الكود"), full ? 52 : 72, 0xFF16140F, true), full ? 446 : 566, full ? 80 : 112);
+        inCard(qr, centered(S.t("على نفس الواي فاي"), full ? 32 : 38, 0xCC16140F, false), full ? 528 : 684, 56);
+        String url = phones.url.replace("http://", "");   // for a phone whose camera reads no code: Latin digits always, the room's number is its end
+        float us = full ? 40 : 48; while (us > 26 && measure(url, us) > w - 60) us -= 2;
+        TextView addr = centered("\u2066" + url + "\u2069", us, 0xFF16140F, true); addr.setTextDirection(View.TEXT_DIRECTION_LTR); addr.setSingleLine(true);
+        inCard(qr, addr, full ? 580 : 752, 66);
+        root.addView(qr, scene.box(w, full ? 670 : 860, full ? 1310 : 1170, full ? 90 : 110));
+    }
+    private void inCard(FrameLayout card, View v, float y, float hgt) { FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, px(hgt), Gravity.TOP); p.topMargin = px(y); card.addView(v, p); }
+
+    // ---------------------------------------------------------------- the pieces of the games' new look (docs/GAMES-LOOK.md)
+
+    protected final GradientDrawable round(int fill, float radius) { GradientDrawable g = new GradientDrawable(); g.setColor(fill); g.setCornerRadius(px(radius)); return g; }
+    /** a rounded box with its darker foot, `foot` design pixels high */
+    protected final android.graphics.drawable.Drawable raised(int fill, float radius, float foot) {
+        android.graphics.drawable.LayerDrawable d = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {round(shade(fill), radius), round(fill, radius)});
+        d.setLayerInset(1, 0, 0, 0, px(foot)); return d;
+    }
+    private static int shade(int c) { return 0xFF000000 | ((c >> 16 & 255) * 68 / 100) << 16 | ((c >> 8 & 255) * 68 / 100) << 8 | (c & 255) * 68 / 100; }
+    /** a player's name under their character; saffron when it is their turn */
+    protected final TextView plate(String name, float size, boolean turn) {
+        TextView v = centered(name, size, 0xFF16140F, true); v.setSingleLine(true); v.setBackground(raised(turn ? 0xFFF2A93B : 0xFFFBF8F1, 20, 6)); v.setPadding(px(8), 0, px(8), px(6)); return v;
+    }
+    /** a button of the new look: saffron when it leads on, else paper; a white ring with a dark gap says it has the focus */
+    protected final TextView pill(String label, float size, boolean focused, boolean lead) {
+        TextView v = centered(label, size, 0xFF16140F, true); v.setSingleLine(true); v.setPadding(px(16), 0, px(16), 0);
+        GradientDrawable in = round(lead ? 0xFFF2A93B : 0xFFE4DAC6, 24), gap = round(0xFF16140F, 30), ring = round(0xFFFFFFFF, 36);
+        if (focused) { android.graphics.drawable.LayerDrawable d = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {ring, gap, in}); d.setLayerInset(1, px(7), px(7), px(7), px(7)); d.setLayerInset(2, px(13), px(13), px(13), px(13)); v.setBackground(d); }
+        else { android.graphics.drawable.InsetDrawable d = new android.graphics.drawable.InsetDrawable(in, px(13)); v.setBackground(d); v.setPadding(px(16), 0, px(16), 0); }
+        return v;
     }
 }

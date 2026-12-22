@@ -49,12 +49,38 @@ const GAMES = {
 };
 const rays = '<g fill="#ffffff1f"><path d="M160 130-40-60H60ZM160 130 120-60H200ZM160 130 260-60H380ZM160 130 380 40V130ZM160 130 380 220 340 340ZM160 130 200 340H110ZM160 130 20 340-60 280ZM160 130-40 180V80Z"/></g>';
 const ghosts = [[30, 70], [270, 70], [310, 139], [110, 1], [190, 1], [110, 208], [190, 208], [350, 70], [30, 208], [270, 208]].map(([x, y]) => hex('', x, y, '#ffffff24')).join('');
+/** the simple look's one flat sign of a game, white and ink, in a box of 200 x 150 (a domino keeps its tile) */
+const R = (x, y, w, h, f, r = 8) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`, W = '#FFFFFF', K = '#16140F', ln = (d, c = W, w = 14) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const SIGNS = {
+  quiz: '<path d="M114 0 46 86H94L82 150 154 58H104Z" fill="#FFFFFF"/>',
+  khanat: [0, 1, 2, 3, 4].map(i => R(-31 + i * 54, 48, 48, 56, i === 2 ? '#FFD15C' : W, 10)).join(''),
+  'missing-word': R(10, 20, 180, 22, W, 11) + R(10, 64, 60, 22, W, 11) + R(82, 56, 108, 38, K, 12) + R(10, 108, 130, 22, W, 11),
+  'odd-one': [0, 1, 2, 3, 4, 5].map(i => R(i % 3 * 70, 10 + (i > 2 ? 70 : 0), 60, 60, i === 4 ? K : W, 14)).join(''),
+  charades: '<path d="M34 12Q100 32 166 12Q174 132 100 146Q26 132 34 12Z" fill="#FFFFFF"/>' + ln('M58 58Q72 44 86 58M114 58Q128 44 142 58', K, 9) + '<path d="M66 86H134Q128 122 100 122T66 86Z" fill="#16140F"/>',
+  'letter-hive': [[55, 42, W], [145, 42, W], [100, 118, K]].map(([x, y, c]) => hex('', x, y, c)).join(''),
+  word5: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => R(22 + i % 3 * 54, (i / 3 | 0) * 52, 46, 44, i === 4 ? K : i === 2 || i === 6 ? '#FFD15C' : W, 9)).join(''),
+  domino: tile(5, 3, 62, -4, 76, 0),
+  forehead: R(20, 24, 160, 98, W, 18) + ln('M100 104V104', K, 14) + ln('M80 56Q82 40 100 40T120 58Q120 70 100 82', K, 12),
+  author: '<path d="M170 0Q112 22 78 100L60 146 78 134Q160 104 170 0Z" fill="#FFFFFF"/>' + ln('M22 146H60', W, 10) + ln('M150 28Q110 60 80 118', K, 7),
+  closest: '<circle cx="100" cy="75" r="74" fill="#FFFFFF"/><circle cx="100" cy="75" r="50" fill="#16140F"/><circle cx="100" cy="75" r="26" fill="#FFFFFF"/>',
+  liar: bubble(0, 6, 96, 78, W, 1) + bubble(104, 46, 96, 78, K) + ln('M28 46 42 60 68 30', K, 11) + ln('M134 66 170 102M170 66 134 102', W, 11),
+  emoji: '<circle cx="100" cy="75" r="74" fill="#FFFFFF"/>' + ln('M64 62Q74 48 84 62M116 62Q126 48 136 62', K, 10) + '<path d="M62 86H138Q132 124 100 124T62 86Z" fill="#16140F"/>',
+  link: ln('M44 32H156L100 118Z', W, 9) + R(14, 8, 60, 48, W, 13) + R(126, 8, 60, 48, W, 13) + R(70, 94, 60, 48, K, 13),
+  night: '<path d="M118 10A66 66 0 1 0 162 96A55 55 0 0 1 118 10Z" fill="#FFFFFF"/>',
+  draw: R(24, 8, 152, 112, W, 12) + ln('M48 86Q70 34 94 70T152 44', K, 11) + ln('M64 128 54 148M136 128 146 148', W, 10),
+  'quran-verse': '<path d="M100 26Q58 4 8 18V116Q58 102 100 128Q142 102 192 116V18Q142 4 100 26Z" fill="#FFFFFF"/>' + ln('M100 30V122', K, 6),
+  maths: ln('M22 38H78M50 10V66M126 14 174 62M174 14 126 62M22 112H78') + '<circle cx="50" cy="86" r="8" fill="#FFFFFF"/><circle cx="50" cy="138" r="8" fill="#FFFFFF"/>' + ln('M124 112H176', K),
+  logic: '<path d="M100 0C62 0 40 26 40 58C40 84 62 92 68 112H132C138 92 160 84 160 58C160 26 138 0 100 0Z" fill="#FFFFFF"/>' + R(72, 118, 56, 14, K, 7) + R(80, 136, 40, 12, K, 6),
+  packs: R(20, 66, 76, 80, W, 10) + R(104, 66, 76, 80, W, 10) + R(62, -4, 76, 62, K, 10),
+  other: '<path d="M52 26H148C186 26 200 62 196 106C192 138 164 134 150 104H50C36 134 8 138 4 106C0 62 14 26 52 26Z" fill="#FFFFFF"/>' + ln('M56 50V86M38 68H74', K, 11) + '<circle cx="132" cy="58" r="9" fill="#16140F"/><circle cx="154" cy="78" r="9" fill="#16140F"/>',
+};
 /** a card's ground, in a box of 352 x 314 */
 const ground = { quiz: rays, 'letter-hive': ghosts, 'odd-one': stars(0, 0, 352, 314, 120, .1) + sadu(0, 0, 352, 36), charades: '<path d="M0 0H352V26Q330 60 308 26Q286 60 264 26Q242 60 220 26Q198 60 176 26Q154 60 132 26Q110 60 88 26Q66 60 44 26Q22 60 0 26Z" fill="#6E1812"/><path d="M0 0H46Q50 180 0 314ZM352 0H306Q302 180 352 314Z" fill="#7E2018"/>', night: '<g fill="#fff"><circle cx="40" cy="40" r="3"/><circle cx="96" cy="22" r="2"/><circle cx="292" cy="50" r="3"/><circle cx="318" cy="124" r="2"/><circle cx="24" cy="124" r="2"/></g>' };
 export const games = Object.fromEntries(Object.entries(GAMES).map(([id, [c, top, low, people]]) => [id, {
-  c, g: [top, low], people,
+  c, g: [top, low], people, sign: SIGNS[id],
+  big: id === 'domino' ? tile(6, 4, 54, 90, 120, 1) + tile(4, 4, 300, 30, 120, 0) + tile(4, 1, 426, 90, 120, 1) : at(SIGNS[id], 160, -4, 1.9),
   card: (ground[id] || stars(0, 0, 352, 314, 110, .13)) + (id === 'domino' ? dallah(26, 64, 92) + tile(6, 5, 158, 40, 70, 0, 12) + tile(2, 2, 244, 74, 62, 0, 24) : id === 'odd-one' ? at(PROPS[id], 162, 52, .78) : at(PROPS[id], 66, 30, .92)),
-  faces: id === 'odd-one' ? [['noura', 108, 66, 100, 'n'], ['lama', 24, 84, 96, 'n']] : id === 'forehead' ? [] : [],
+  faces: id === 'odd-one' ? [['noura', 108, 66, 100, 'n'], ['lama', 24, 84, 96, 'n']] : [],
   back: stars(0, 0, 1728, 440, 150, .06) + sadu(0, 0, 1728, 58) + lamp(60, 70, 64),
   front: `<rect x="-40" y="286" width="940" height="220" rx="60" fill="#8A4E22"/><rect x="-40" y="312" width="940" height="220" rx="50" fill="${id === 'domino' ? '#14735A' : c}"/>` + `<rect x="-40" y="312" width="940" height="220" rx="50" fill="#00000024"/>` + stars(0, 330, 900, 110, 120, .08)
     + (id === 'domino' ? tile(6, 4, 250, 340, 56, 1) + tile(4, 4, 367, 312, 56, 0) + tile(4, 1, 428, 340, 56, 1) : id === 'quran-verse' ? at(PROPS[id], 250, 84, 1.6) : at(PROPS[id], 330, 292, .74))

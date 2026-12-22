@@ -26,7 +26,7 @@ export function people() {
   }) };
 }
 export function scenes() {
-  const g = Object.fromEntries(Object.entries(games).map(([id, x]) => [id, { c: x.c, g: x.g, people: x.people, faces: x.faces, card: steps(x.card), front: steps(x.front) }]));
+  const g = Object.fromEntries(Object.entries(games).map(([id, x]) => [id, { c: x.c, g: x.g, people: x.people, faces: x.faces, card: steps(x.card), front: steps(x.front), sign: steps(x.sign), big: steps(x.big) }]));
   return { games: g, back: steps(games.domino.back), places: Object.fromEntries(Object.entries(places).map(([k, v]) => [k, steps(v, defs)])) };
 }
 export const files = () => ({ 'people.json': JSON.stringify(people()) + '\n', 'scenes.json': JSON.stringify(scenes()) + '\n' });

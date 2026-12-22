@@ -21,8 +21,9 @@ final class PhonePlay {
         if (lan == null) return null;
         Random rnd = new java.security.SecureRandom();   // the room code and the tokens are not guessable from a seed
         GamePhoneRoom room = new GamePhoneRoom(QuizRoom.freshCode(rnd, System.currentTimeMillis()), System::currentTimeMillis, rnd);
+        room.simple(GamePrefs.simple(ctx));
         QuizServer server = new QuizServer(room, new QuizServer.Assets() {
-            @Override public byte[] page() { return asset(ctx, "quiz/game.html"); }
+            @Override public byte[] page() { return GamePeople.page(asset(ctx, "quiz/game.html"), asset(ctx, "art/people.json")); }
             @Override public byte[] font(String n) { return asset(ctx, "fonts/" + n + ".woff2"); }
         }, true);
         try {
