@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* &fit= (ScreenFit, 4.4): a TV that says twice its density. The page is drawn for the density the app was laid out for, not for the TV's */
+(function(){ var f = +(/[#&]fit=([\d.]+)/.exec(location.hash) || [])[1], s = f / devicePixelRatio;
+  if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').content = 'width=device-width, initial-scale=' + s + ', minimum-scale=' + s + ', maximum-scale=' + s; })();
+</script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
 <meta name="urtv-build" content="__BUILD__">

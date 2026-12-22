@@ -13,6 +13,8 @@ import android.webkit.WebView;
 
 /** Full-screen preview of the screensaver; any remote key closes it. */
 public class MainActivity extends Activity {
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(ScreenFit.fit(b)); }   // a TV that says twice its density
+
     private WebView web;
     private final RenderGuard guard = new RenderGuard();
     private boolean alive;

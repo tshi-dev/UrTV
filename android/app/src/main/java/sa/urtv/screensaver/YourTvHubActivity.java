@@ -75,10 +75,10 @@ public class YourTvHubActivity extends Activity {
     protected void attachBaseContext(Context base) {   // the same direction rules as SettingsActivity: Arabic right to left, English left to right
         Context en = S.wrap(base);
         if (S.en()) { super.attachBaseContext(en); return; }
-        android.content.res.Configuration c = new android.content.res.Configuration(base.getResources().getConfiguration());
+        android.content.res.Configuration c = new android.content.res.Configuration(en.getResources().getConfiguration());
         c.setLocale(new java.util.Locale("ar"));
         c.setLayoutDirection(new java.util.Locale("ar"));
-        super.attachBaseContext(base.createConfigurationContext(c));
+        super.attachBaseContext(en.createConfigurationContext(c));
     }
 
     @Override

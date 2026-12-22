@@ -682,7 +682,7 @@ final class HomeCard {
         startTurns();
         url = u;
         loading = true;   // HomeSnapshot's picture stays until the page has painted (onPageFinished)
-        web.loadUrl(u);
+        web.loadUrl(ScreenFit.page(web, u));
         return true;
     }
 

@@ -50,10 +50,11 @@ final class S {
 
     /**
      * For each Activity's attachBaseContext: reads the setting, and with English gives the screen an English configuration (its
-     * values-en resources, a left-to-right default). With Arabic it returns base itself: the screen is exactly what it was.
+     * values-en resources, a left-to-right default). With Arabic it returns base itself (ScreenFit: on a screen of a usual density): the screen is exactly what it was.
      */
     static Context wrap(Context base) {
         init(base);
+        base = ScreenFit.fit(base);   // a TV that says twice its density
         if (!en()) return base;
         Configuration cfg = new Configuration(base.getResources().getConfiguration());
         cfg.setLocale(Locale.ENGLISH);

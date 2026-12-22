@@ -69,7 +69,13 @@ import java.util.Set;
  */
 public class MainActivity extends Activity {
     /** «اللغة» (docs/ENGLISH.md): with Arabic the context itself, with English an English one */
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) {
+        android.content.res.Configuration tv = b.getResources().getConfiguration();   // the TV's own size and density, before ScreenFit: onConfigurationChanged is told the TV's too
+        builtWidthDp = tv.screenWidthDp;
+        builtHeightDp = tv.screenHeightDp;
+        builtDensityDpi = tv.densityDpi;
+        super.attachBaseContext(S.wrap(b));
+    }
 
 
     // Dock, hidden apps, Live TV and grid width come from res/values/config.xml.
@@ -272,10 +278,6 @@ public class MainActivity extends Activity {
             finish();
             return;
         }
-        android.content.res.Configuration built = getResources().getConfiguration();   // the size and density the layout is made for (onConfigurationChanged)
-        builtWidthDp = built.screenWidthDp;
-        builtHeightDp = built.screenHeightDp;
-        builtDensityDpi = built.densityDpi;
         CrashLoopStore.opened(this);   // 4.3.5: the screen must draw its first frame within 20 s, or the next start counts a hang (CrashLoop)
         getWindow().getDecorView().getViewTreeObserver().addOnDrawListener(firstDraw);
         if (DebugFlags.on(this, "keytrace")) KeyTrace.install();
@@ -6711,13 +6713,15 @@ public class MainActivity extends Activity {
      * 4.4 beta 4 (the tester: `wm size 1280x720` at runtime left the home with only the clock and the weather; the app row and the card were laid out in
      * the old size, off the new screen): the home declares configChanges for the screen's size and density, so Android does not make it again; the
      * layout is built from the screen's pixels, so a change of size or of density makes the home again (what a restart does). Nothing else (the dark
-     * look, the keyboard) does.
+     * look, the keyboard) does. Both sides are the TV's own numbers (attachBaseContext keeps them), never ours after ScreenFit: a TV at density 640
+     * would else make its home again on every change of anything.
      */
     private int builtWidthDp, builtHeightDp, builtDensityDpi;
 
     @Override
     public void onConfigurationChanged(android.content.res.Configuration c) {
         super.onConfigurationChanged(c);
+        if (safeRedirect) return;   // it drew nothing
         if (builtWidthDp == 0) return;
         if (c.screenWidthDp != builtWidthDp || c.screenHeightDp != builtHeightDp || c.densityDpi != builtDensityDpi) recreate();
     }

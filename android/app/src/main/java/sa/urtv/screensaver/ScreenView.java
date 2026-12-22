@@ -97,7 +97,7 @@ final class ScreenView {
                 return true;
             }
         });
-        w.loadUrl(url);
+        w.loadUrl(ScreenFit.page(w, url));
         if (hold) {
             final WebView late = w;
             w.postDelayed(new Runnable() { @Override public void run() { late.setAlpha(1f); } }, 1500);   // never stays hidden

@@ -137,10 +137,10 @@ public class SettingsActivity extends Activity {
     protected void attachBaseContext(android.content.Context base) {
         android.content.Context en = S.wrap(base);
         if (S.en()) { super.attachBaseContext(TextScale.fit(en)); return; }   // 4.4 beta 4: the words scaled to the screen (TextScale)
-        android.content.res.Configuration c = new android.content.res.Configuration(base.getResources().getConfiguration());
+        android.content.res.Configuration c = new android.content.res.Configuration(en.getResources().getConfiguration());
         c.setLocale(new java.util.Locale("ar"));
         c.setLayoutDirection(new java.util.Locale("ar"));
-        super.attachBaseContext(TextScale.fit(base.createConfigurationContext(c)));
+        super.attachBaseContext(TextScale.fit(en.createConfigurationContext(c)));
     }
 
     private FrameLayout root;
@@ -3642,7 +3642,7 @@ public class SettingsActivity extends Activity {
                 wp.leftMargin = wp.rightMargin = dp(pad);
                 stage.addView(web[0], wp);
             } else {   // the page reads its settings once, when it starts: load it again, no reload() (that would redo the old URL)
-                web[0].loadUrl(u);
+                web[0].loadUrl(ScreenFit.page(web[0], u));
             }
             handler.removeCallbacks(measure);
             handler.postDelayed(measure, 900);

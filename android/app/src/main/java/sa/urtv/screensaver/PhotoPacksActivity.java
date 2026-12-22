@@ -33,10 +33,10 @@ public class PhotoPacksActivity extends Activity {
     protected void attachBaseContext(android.content.Context base) {
         android.content.Context en = S.wrap(base);
         if (S.en()) { super.attachBaseContext(en); return; }
-        android.content.res.Configuration c = new android.content.res.Configuration(base.getResources().getConfiguration());
+        android.content.res.Configuration c = new android.content.res.Configuration(en.getResources().getConfiguration());
         c.setLocale(new java.util.Locale("ar"));
         c.setLayoutDirection(new java.util.Locale("ar"));
-        super.attachBaseContext(base.createConfigurationContext(c));
+        super.attachBaseContext(en.createConfigurationContext(c));
     }
 
     private static final int COLUMNS = 3;

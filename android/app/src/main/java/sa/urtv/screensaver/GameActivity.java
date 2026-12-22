@@ -81,9 +81,9 @@ public abstract class GameActivity extends Activity {
     @Override protected void attachBaseContext(Context base) {
         Context e = S.wrap(base);
         if (S.en()) { super.attachBaseContext(e); return; }
-        android.content.res.Configuration c = new android.content.res.Configuration(base.getResources().getConfiguration());
+        android.content.res.Configuration c = new android.content.res.Configuration(e.getResources().getConfiguration());
         c.setLocale(new java.util.Locale("ar")); c.setLayoutDirection(new java.util.Locale("ar"));
-        super.attachBaseContext(base.createConfigurationContext(c));
+        super.attachBaseContext(e.createConfigurationContext(c));
     }
 
     @Override protected void onCreate(Bundle b) {
