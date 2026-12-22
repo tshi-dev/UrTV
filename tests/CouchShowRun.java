@@ -17,7 +17,7 @@ public final class CouchShowRun {
         @Override public String time() { return time; }
     }
 
-    static final class World implements CouchShow.Hands {
+    static class World implements CouchShow.Hands {
         final Random r; final double fail; final String broken;
         final ArrayDeque<Runnable> off = new ArrayDeque<>(), ui = new ArrayDeque<>();
         Runnable timer; Shot front; String photo; boolean none; int shows, minutes, made, sameBroken, brokenRow;
@@ -100,5 +100,27 @@ public final class CouchShowRun {
         CouchShow s = new CouchShow(w, ScenePlan.NORMAL);
         s.time("8:47"); s.scenes(scenes("night", "golden")); s.start(); w.drain();
         System.out.println("none\t" + w.none + "\t" + w.made + "\t" + (w.timer != null));
+        // one scene alone that does not open: tried again after its stay, after an app, and after another stay is chosen; and shown the moment it opens
+        for (int how = 0; how < 3; how++) {
+            final boolean[] opens = {false};
+            World o = new World(1, 0, "") { @Override public CouchShow.Shot make(ScenePlan.Scene s, String t) { made++; return opens[0] ? new Shot(s.id, t, true) : null; } };
+            CouchShow one = new CouchShow(o, ScenePlan.NORMAL);
+            one.time("8:47"); one.scenes(scenes("night")); one.start(); o.drain();
+            boolean blank = o.none && o.front == null;
+            if (how == 1) { one.stop(); one.start(); o.drain(); }
+            if (how == 2) one.stay(300);
+            boolean due = o.timer != null;
+            opens[0] = true;
+            if (o.timer != null) { Runnable t = o.timer; o.timer = null; t.run(); o.drain(); }
+            System.out.println("one\t" + how + "\t" + blank + "\t" + due + "\t" + (o.front != null && !o.none) + "\t" + (o.timer == null));
+        }
+        // the hands took the picture down: its clock is not made any more, and the next start brings a scene again
+        World g = new World(1, 0, "");
+        CouchShow d = new CouchShow(g, ScenePlan.NORMAL);
+        d.time("8:47"); d.scenes(scenes("night")); d.start(); g.drain();
+        d.stop(); d.scenes(new ArrayList<>()); d.forget(); g.minutes = 0; d.time("8:48"); g.drain();
+        boolean quiet = g.minutes == 0;
+        d.scenes(scenes("night")); d.start(); g.drain();
+        System.out.println("gone\t" + quiet + "\t" + (g.shows == 2 && g.front.time.equals("8:48")));
     }
 }

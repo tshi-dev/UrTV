@@ -55,17 +55,28 @@ final class SceneDownload {
 
     /** the pack's files, once, in the background; {@code done} runs on that thread when they arrived (the home takes them at once) */
     static void fetchIfNeeded(final Context app, final String pack, final Runnable done) {
-        if (!known(pack) || have(app, pack) || !busy.add(pack)) return;
-        for (int v = 0; v < DATA; v++) delete(new File(app.getFilesDir(), v == 0 ? "scenes/" + pack : "scenes/" + pack + "." + v));   // an older pack's files
-        final android.content.SharedPreferences sp = app.getSharedPreferences("scenes", Context.MODE_PRIVATE);
-        if (System.currentTimeMillis() - sp.getLong("failedAt:" + pack, 0) < RETRY_MS) { busy.remove(pack); return; }
-        new Thread(() -> {
+        if (!known(pack) || here.contains(pack) || !busy.add(pack)) return;
+        new Thread(() -> {   // the look on the disk, the old files' way out and the settings too: nothing of it on the home's own thread
             boolean ok = false;
-            try { ok = fetch(app, pack); } catch (Exception | OutOfMemoryError ignored) { }
-            if (!ok) sp.edit().putLong("failedAt:" + pack, System.currentTimeMillis()).apply();
-            busy.remove(pack);
+            try { ok = work(app, pack); } finally { busy.remove(pack); }
             if (ok && done != null) done.run();
         }, "scene-pack").start();
+    }
+
+    /** the packs seen whole on the disk in this run */
+    private static final java.util.Set<String> here = java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
+
+    /** true: the pack's files came now */
+    private static boolean work(Context app, String pack) {
+        if (have(app, pack)) { here.add(pack); return false; }
+        for (int v = 0; v < DATA; v++) delete(new File(app.getFilesDir(), v == 0 ? "scenes/" + pack : "scenes/" + pack + "." + v));   // an older pack's files
+        android.content.SharedPreferences sp = app.getSharedPreferences("scenes", Context.MODE_PRIVATE);
+        if (System.currentTimeMillis() - sp.getLong("failedAt:" + pack, 0) < RETRY_MS) return false;
+        boolean ok = false;
+        try { ok = fetch(app, pack); } catch (Exception | OutOfMemoryError ignored) { }
+        if (!ok) sp.edit().putLong("failedAt:" + pack, System.currentTimeMillis()).apply();
+        else here.add(pack);
+        return ok;
     }
 
     /** the first host that answers 200 */

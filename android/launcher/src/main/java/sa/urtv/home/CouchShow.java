@@ -46,12 +46,19 @@ final class CouchShow {
         scenes = now;
         index = -1;
         misses = 0;
+        if (now.isEmpty()) blank = false;   // turned off: the next set says for itself whether it opens
         gen++;
         loading = false;
         if (running) next();
     }
 
-    void start() { if (running) return; running = true; if (index < 0) next(); else wait4(); }
+    void start() { if (running) return; running = true; if (loading) return; if (index < 0 || waiting()) next(); else wait4(); }   // a scene that did not open is tried again, one alone too
+
+    /** the scenes are on and none of them is on the screen: the next try is due whatever their number */
+    private boolean waiting() { return !scenes.isEmpty() && (blank || shown == null); }
+
+    /** the hands took the last picture off the screen (the home's own photos are there now): it is let go, its clock with it */
+    void forget() { shown = null; }
 
     void stop() { running = false; hands.stopLater(); }
 
@@ -81,7 +88,7 @@ final class CouchShow {
 
     private void wait4() {
         hands.stopLater();
-        if (running && scenes.size() > 1) hands.later(ScenePlan.stayMs(tier, stay), this::next);
+        if (running && (scenes.size() > 1 || waiting())) hands.later(ScenePlan.stayMs(tier, stay), this::next);
     }
 
     private void next() {

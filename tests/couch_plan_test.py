@@ -19,7 +19,7 @@ def check(name, ok, detail=""):
 
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *(str(HOME / f) for f in ("CouchPlan.java", "CouchDepth.java", "ScenePlan.java")), str(ROOT / "tests/CouchPlanRun.java")], check=True)
-    out = subprocess.run(["java", "-Dstdout.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.CouchPlanRun", str(MAIN / "assets/scenes/couch-clock.tsv")], check=True, capture_output=True, encoding="utf-8").stdout
+    out = subprocess.run(["java", "-Dstdout.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.CouchPlanRun", str(MAIN / "assets/scenes/couch-clock.tsv"), str(ROOT / "tests/couch_ink_bands.png"), str(ROOT / "tests/couch_ink_bands.tsv")], check=True, capture_output=True, encoding="utf-8").stdout
 rows = [l.split("\t") for l in out.splitlines()]
 get = lambda k: [r[1:] for r in rows if r[0] == k]
 
@@ -57,6 +57,29 @@ d = get("depth")
 check("the clock's table is read; another photo under the same name: the clock in front, no cut-out", d[0][2:] == ["118", "night-cut.webp", str(0x120e1c)] and d[1][2:] == ["137", "null", "-1"], d)
 check("a broken line of the table is left out, never a crash", get("bad")[0] == ["0", "0"], get("bad"))
 
+# ---- more cards than places: the home's rule is the page's (their two lines read from the page), so the focus is only ever on a card that shows
+page_js = (ROOT / "src/template.html").read_text(encoding="utf-8")
+check("the page's rule is the one compared here", "return Math.max(1, Math.min(n, 3, n > 1 ? Math.round((width + COUCH_GAP) / (COUCH_CARD + COUCH_GAP)) : 1));" in page_js
+      and "over && i !== k - 1 + COUCH_TURN % (CARDS.length - k + 1) && i >= k - 1" in page_js and "const COUCH_CARD = 497.33, COUCH_GAP = 28;" in page_js)
+wrong = []
+for n, w, t, k, on in ((int(r[0]), int(r[1]), int(r[2]), int(r[3]), r[4]) for r in get("turn")):
+    kk = max(1, min(n, 3, int((w + 28) / (497.33 + 28) + .5) if n > 1 else 1))
+    off = [n > kk and i != kk - 1 + t % (n - kk + 1) and i >= kk - 1 for i in range(n)]
+    if kk != k or on != "".join(str(i) for i in range(n) if not off[i]) or len(on) != k: wrong.append((n, w, t, k, on))
+check(f"the home and the page agree on the cards that show, {len(get('turn'))} cases", len(get("turn")) == 1015 and not wrong, wrong[:3])
+check("the turn is the home's to say: the page has no timer of its own for it", "COUCH_TIMER" not in page_js and "function couchTurn(n)" in page_js)
+wrong = []
+for there, main_, only, at in get("stays"):
+    th, mn = [[x == "true" for x in __import__("re").findall("true|false", v)] for v in (there, main_)]
+    only, at = int(only), int(at)
+    want = only if only >= 0 and th[only] else next((i for i in range(3) if th[i] and mn[i]), next((i for i in range(3) if th[i]), -1))
+    if at != want: wrong.append((th, mn, only, at))
+check("the closed row always keeps a button that is there, its own one first", len(get("stays")) == 256 and not wrong, wrong[:3])
+check("the open row over the digits: at least 12 px between, untouched when they are not under it", all(float(r[1]) == 0 and 122 - float(r[2]) + 12 <= float(r[0]) for r in get("lift")) and float(get("lift")[3][2]) == 0, get("lift"))
+ink = {(r[0], r[1]): (int(r[2]), float(r[3]), float(r[4])) for r in get("ink")}
+check(f"the date and the greeting read in every scene, Arabic and English: 4.5 to 1 at least ({min((v[2], k[0]) for k, v in ink.items())})", len(ink) >= 20 and all(v[2] >= 4.5 for v in ink.values()), {k: v for k, v in ink.items() if v[2] < 4.5})
+check("white on the approved shade in Riyadh, night and golden hour, as approved; dark in the fog", all(ink[s, r][:2] == (0, 0.38) for s in ("riyadh", "night", "golden") for r in "01") and all(ink["fog", r][0] == 1 for r in "01"), ink)
+
 # ---- the wiring, in the source
 r = lambda n: (HOME / n).read_text(encoding="utf-8")
 stage, clock, glass, main, page = r("CouchStage.java"), r("CouchClock.java"), r("CouchGlass.java"), r("MainActivity.java"), r("CouchHome.java")
@@ -68,5 +91,17 @@ check("the finished bitmap is copied to the screen pixel for pixel: no scale, no
 check("the digits are drawn off the UI thread only", main.count("CouchClock.draw(") == 0 and page.count("CouchClock.draw(") == 0 and stage.count("CouchClock.draw(") == 1 and "io.execute" in stage)
 check("the blur is made once a scene (bake), never in a draw", glass.count("GlassStyle.blur(") == 1 and "blur(" not in glass[glass.index("final class Pane"):])
 check("the focus on the tray does not dim the scene", "fadeGlow(1f);" in main[main.index("private void couchFocus("):main.index("private GradientDrawable couchRing(")])
+# the review of 22 Dec: what broke, and the lines that keep it (each was seen broken on the real home before)
+bar, card, down = r("PillBar.java"), r("HomeCard.java"), r("SceneDownload.java")
+cut = lambda s, a, b: s[s.index(a):s.index(b, s.index(a))]
+check("a button that leaves the row: the others are shaped at once, before the home looks for one that can take the focus", "settle();" in cut(bar, "void onViewRemoved(", "/** the home's material") and "settle();" in cut(bar, "void onMeasure(", "}"))
+check("a card that is not on the screen has no focus target, and its arrows lead nowhere (Android 8.0 goes round for ever)", card.count("getVisibility() == View.VISIBLE) l.add(") == 2 and "if (want == View.GONE) pointNowhere(v);" in card)
+check("the card in focus is not the one that goes", "if (!held(turn + 1)) return;" in card)
+side = cut(main, "private boolean moveFocusSideways(", "/** 16:9 container. */")
+check("from the notice the arrows lead on to the cards beside it", "couch.holds(parent)" in side and side.index("couch.holds(parent)") < side.index("ViewGroup row = null;"))
+check("the scenes turned off: the scene stays until the photo and its clock are whole", ".clear()" not in cut(stage, "    void set(boolean scenes", "    private void read()") and "if (covers()) leave();" in cut(stage, "    void wall(final Bitmap photo)", "    private void leave()"))
+check("the photos go only once a scene is whole on the screen, and with them their clock", stage.count("home.photos(false)") == 1 and "home.photos(false);" in cut(stage, "private void wallGone()", "private void wallAgain()") and "wall = null;" in cut(stage, "private void wallGone()", "private void wallAgain()"))
+check("a scene that left is not kept, nor its clock made any more", "show.forget();" in cut(stage, "private void leave()", "private void wallGone()"))
+check("the packs on the disk are looked at, and the old ones deleted, off the home's thread", not any(x in cut(down, "static void fetchIfNeeded(", "new Thread(") for x in ("have(", "delete(", "getSharedPreferences")))
 print("all passed" if not failed else f"{failed} failed")
 sys.exit(bool(failed))

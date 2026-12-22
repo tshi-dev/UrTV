@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as tmp:
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.CouchShowRun"], check=True, capture_output=True, encoding="utf-8").stdout
 rows = [l.split("\t") for l in out.splitlines()]
 for r in rows:
-    if r[0] == "none": continue
+    if r[0] in ("none", "one", "gone"): continue
     tier, mode, bad, late, shows, minutes, row, first = r
     files = ("every file opens", "one file in five does not open", "one scene never opens, one file in five neither")[int(mode)]
     check(f"{tier}, {files}: 12500 events, the picture whole after each ({shows} scenes, {minutes} minutes)", bad == "0" and int(shows) > 200 and int(minutes) > 200, first)
@@ -31,6 +31,10 @@ for r in rows:
     if mode == "2": check(f"{tier}: a scene that does not open is tried twice, then another one has its turn", 1 <= int(row) <= 4, row)
 n = next(r for r in rows if r[0] == "none")
 check("no scene opens at all: the home's own photos (with the clock in front), each scene tried twice, and another look later", n[1:] == ["true", "4", "true"], n)
+for r in rows:
+    if r[0] == "one": check("one scene alone that does not open: tried again " + ("after its stay", "after an app was in front", "when another stay was chosen meanwhile")[int(r[1])] + ", shown when it opens, then no timer", r[2:] == ["true"] * 4, r)
+    if r[0] == "gone": check("a scene that was let go has no clock to make any more; the next start brings one again", r[1:] == ["true", "true"], r)
+check("all of those ran", sum(r[0] in ("one", "gone") for r in rows) == 4)
 stage = (HOME / "CouchStage.java").read_text(encoding="utf-8")
 trim = stage[stage.index("void trim()"):stage.index("void shutdown()")]
 check("the system asks for memory: only the picture that is not on the screen is let go", "slots[1 - front]" in trim and "s.getVisibility() != VISIBLE" in trim and "slots[front]" not in trim)

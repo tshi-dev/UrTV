@@ -105,7 +105,78 @@ final class CouchPlan {
 
     /** the shade over the photo, top to bottom, at SHADE_AT: the words at the top and the cards read on it; the middle is the photo itself, in both modes */
     static final float[] SHADE_AT = {0f, 0.26f, 0.52f, 1f};
-    static int[] shade(int tint) { return new int[] {alpha(0.38f, tint), alpha(0f, tint), alpha(0f, tint), alpha(0.78f, tint)}; }
+    static final float SHADE_TOP = 0.38f;
+    static int[] shade(int tint, float top) { return new int[] {alpha(top, tint), alpha(0f, tint), alpha(0f, tint), alpha(0.78f, tint)}; }
+
+    // ---- the words at the top (the date and the greeting): white on the shade, or dark where the sky is pale (fog, a bright noon), decided by measuring
+
+    /** the dark ink, the digits' own over a pale scene (CouchClock) */
+    static final int INK = 0x1B2126;
+    /** the least contrast of those words with what is behind them; the greeting is a little see-through, so white is asked for a little more */
+    static final float CONTRAST = 4.5f, CONTRAST_WHITE = 4.9f;
+
+    /** a colour's own light, 0 to 1 (WCAG) */
+    static float lum(int rgb) { return 0.2126f * linear((rgb >> 16) & 255) + 0.7152f * linear((rgb >> 8) & 255) + 0.0722f * linear(rgb & 255); }
+    private static float linear(int c) { float v = c / 255f; return v <= 0.03928f ? v / 12.92f : (float) Math.pow((v + 0.055f) / 1.055f, 2.4f); }
+    static float contrast(float a, float b) { return (Math.max(a, b) + 0.05f) / (Math.min(a, b) + 0.05f); }
+
+    /** where those words are (px of 1920 x 1080): the date in the middle, the greeting at the start side; {left, right}, both between WORDS_TOP and WORDS_END */
+    static final int WORDS_TOP = 54, WORDS_END = 98;
+    static int[][] words(boolean rtl) { return new int[][] {{660, 1260}, rtl ? new int[] {1220, 1920 - SIDE} : new int[] {SIDE, 700}}; }
+
+    /** the least contrast the words have over the photo ({@code px}, w x h, the whole screen) under a top shade of {@code top}: white ones, or dark ones; one pixel in twenty may be worse */
+    static float reads(int[] px, int w, int h, int tint, boolean rtl, boolean dark, float top) {
+        float least = 21f, ink = dark ? lum(INK) : 1f;
+        for (int[] box : words(rtl)) {
+            int x0 = box[0] * w / 1920, x1 = Math.max(x0 + 1, box[1] * w / 1920), y0 = WORDS_TOP * h / 1080, y1 = Math.max(y0 + 1, (WORDS_END * h + 1079) / 1080), n = 0;
+            float[] l = new float[(x1 - x0) * (y1 - y0)];
+            for (int y = y0; y < y1; y++) {
+                float a = top * Math.max(0f, 1f - (y + 0.5f) / h / SHADE_AT[1]);
+                for (int x = x0; x < x1; x++) {
+                    int p = px[y * w + x];
+                    l[n++] = lum(mix(p >> 16, tint >> 16, a) << 16 | mix(p >> 8, tint >> 8, a) << 8 | mix(p, tint, a));
+                }
+            }
+            java.util.Arrays.sort(l);
+            least = Math.min(least, contrast(ink, l[dark ? n / 20 : n - 1 - n / 20]));
+        }
+        return least;
+    }
+
+    private static int mix(int under, int over, float a) { return Math.round((under & 255) * (1 - a) + (over & 255) * a); }
+
+    /** the ink of the words at the top and how strong the shade behind them is, for this photo: {1 dark or 0 white, the shade's strength at the very top} */
+    static float[] top(int[] px, int w, int h, int tint, boolean rtl) {
+        if (px == null || px.length < w * h || reads(px, w, h, tint, rtl, false, SHADE_TOP) >= CONTRAST_WHITE) return new float[] {0, SHADE_TOP};   // as the approved pictures
+        if (reads(px, w, h, tint, rtl, true, 0f) >= CONTRAST) return new float[] {1, 0f};   // a pale sky: dark words on the sky itself
+        float a = SHADE_TOP;
+        while (a < 0.95f && reads(px, w, h, tint, rtl, false, a) < CONTRAST_WHITE) a += 0.03f;   // half sky, half rock: white, on as much more shade as it takes
+        return new float[] {0, Math.min(0.95f, a)};
+    }
+
+    /** which button of the row stays while it is closed: {@code only} while it is there, else the first main one, else the first there is; -1 only for a row with none */
+    static int stays(boolean[] there, boolean[] main, int only) {
+        if (only >= 0 && there[only]) return only;
+        int first = -1;
+        for (int i = 0; i < there.length; i++) {
+            if (!there[i]) continue;
+            if (main[i]) return i;
+            if (first < 0) first = i;
+        }
+        return first;
+    }
+
+    /** the space the open row of buttons keeps over the digits, and how far up it moves for it: {@code foot} the row's lowest line, {@code top} the digits' own, {@code beside} how much of the width they share (px of 1080) */
+    static final int ROW_AIR = 12;
+    static float rowLift(float foot, float top, float beside) { return beside <= 0 ? 0f : Math.max(0f, foot + ROW_AIR - top) * Math.min(1f, beside / 60f); }
+
+    // ---- more cards than places (the page's couchPlaces and couchRow are the same two lines; tests/couch_plan_test.py compares them)
+
+    /** how many cards fit in {@code width} px of 1080 */
+    static int places(float width, int n) { return Math.max(1, Math.min(n, Math.min(3, n > 1 ? Math.round((width + CARD_GAP) / (497.33f + CARD_GAP)) : 1))); }
+
+    /** is card {@code i} of {@code n} on the screen, with {@code k} places at turn {@code turn}? The ones over take turns in the last place */
+    static boolean shown(int i, int n, int k, int turn) { return n <= k || i < k - 1 || i == k - 1 + turn % (n - k + 1); }
 
     static final int CARD = 0, TRAY = 1, ROUND = 2;
 

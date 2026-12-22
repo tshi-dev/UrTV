@@ -1066,6 +1066,7 @@ public class MainActivity extends Activity {
             @Override public void open() {   // OK: the list, with the focus on «🎤 تكلّم» so one more OK starts the voice adding
                 launchGuarded(ParentalPolicy.CARD_TASKS, new Intent(MainActivity.this, TasksActivity.class).putExtra(TasksActivity.EXTRA_MIC, true), S.t("المهام"));
             }
+            @Override public void turned() { wireFocus(); }   // «كنبة»: another card has its turn: the arrows lead to the cards that show
             @Override public void markets() {   // OK on the stocks card: «الأسواق» («محفظتي» there has its own lock)
                 if (!cleanShown) launch(new Intent(MainActivity.this, MarketsActivity.class));   // «UrTV النظيف»: no way into the markets page
             }
@@ -2397,6 +2398,7 @@ public class MainActivity extends Activity {
         // the «المهام» card (and the stocks card), when among the home cards, is a stop between the pills and the dock
         List<View> targets = homeCard == null ? new ArrayList<View>() : new ArrayList<>(homeCard.targets());
         if (couch != null && nudge != null && nudge.getVisibility() == View.VISIBLE) for (View v : new View[] {nudgeCard, nudgeLater}) if (v.getVisibility() == View.VISIBLE) targets.add(v);   // «كنبة»: the notice is the row's last card
+        if (couch != null) for (View v : new View[] {nudgeCard, nudgeLater}) if (v != null && !targets.contains(v)) HomeCard.pointNowhere(v);   // hidden: it leads nowhere (Android 8.0 follows a hidden view's own arrows for ever)
         View card = targets.isEmpty() ? null : targets.get(0);
         int dockId = d > 0 ? dockCards.get(Math.min(d - 1, d / 2)).getId() : View.NO_ID;
         // the football home (FootballFocus): the games at the start side, then the prayers, then the weather; ▼ from any of them is the tray,
@@ -4585,7 +4587,7 @@ public class MainActivity extends Activity {
     private void paintScrim() {
         if (scrim == null) return;
         if (couch != null) {   // the scene's own dark, at the top and the bottom only, the same in light and dark (never a white wash over the photo)
-            scrim.setBackground(new CouchShade(couch.glass.tint()));
+            if (scrim.getBackground() != couch.shade) scrim.setBackground(couch.shade);   // it follows the scene by itself
             return;
         }
         scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, Look.scrim(palette().scrim, bigClockOn)));
@@ -4758,8 +4760,8 @@ public class MainActivity extends Activity {
             if (photoGlass != null) { photoGlass.shutdown(); sceneBackdrop.removeView(photoGlass); photoGlass = null; }
             sceneBlank = false;
             couch = new CouchHome(this, hero, sceneBackdrop, sceneBackdrop.indexOfChild(wallFront) + 1, font("light"), font("regular"), font("medium"), new CouchHome.Host() {
-                @Override public void none(boolean none) { couchNone(none); }
-                @Override public void shade(int tint) { paintScrim(); }
+                @Override public void photos(boolean wanted) { couchPhotos(wanted); }
+                @Override public void digitsMoved() { if (couch != null && pillBar != null) pillBar.digits(couch.stage.digits()); }
                 @Override public void rowChanged() { handler.post(() -> { if (couch == null || isDestroyed()) return; if (homeCard != null) homeCard.fit(); if (dockRow != null) relayDock(); fitTray(); wireFocus(); }); }
                 @Override public int cards() { return homeCard == null || cleanShown ? 0 : homeCard.shownCards(); }
             });
@@ -4800,12 +4802,12 @@ public class MainActivity extends Activity {
         return new boolean[] {night, fog};
     }
 
-    /** no scene of «كنبة» can be drawn: the home's own photos under its clock, until one can */
-    private void couchNone(boolean none) {
-        sceneBlank = none;
-        scenesOn = !none;
-        for (ImageView w : new ImageView[] {wallBack, wallFront}) w.setVisibility(none ? View.VISIBLE : View.INVISIBLE);
-        if (none) nextWallpaper(); else { handler.removeCallbacks(rotateWallpaper); wallGen++; }
+    /** «كنبة»: no scene can be drawn, so the home's own photos under its clock (true); a scene is on the screen, whole, and nothing of them shows any more (false): only now do they go */
+    private void couchPhotos(boolean wanted) {
+        sceneBlank = wanted;
+        scenesOn = !wanted;
+        for (ImageView w : new ImageView[] {wallBack, wallFront}) { if (!wanted) w.setImageDrawable(null); w.setVisibility(wanted ? View.VISIBLE : View.INVISIBLE); }
+        if (wanted) nextWallpaper(); else { handler.removeCallbacks(rotateWallpaper); wallGen++; wallKept = null; wallKeptKey = null; }
     }
 
     /** «كنبة»'s minute: the scenes (or the home's own photos), the digits, the date and the greeting */
@@ -4817,9 +4819,9 @@ public class MainActivity extends Activity {
         if (on != scenesOn && !(on && sceneBlank)) {
             scenesOn = on;
             sceneBlank = false;
-            if (on) { handler.removeCallbacks(rotateWallpaper); wallGen++; for (ImageView w : new ImageView[] {wallBack, wallFront}) w.setImageDrawable(null); } else nextWallpaper();
+            if (on) { handler.removeCallbacks(rotateWallpaper); wallGen++; }   // no other photo; the one that shows stays, with its clock, until the first scene is whole (couchPhotos)
+            else { for (ImageView w : new ImageView[] {wallBack, wallFront}) w.setVisibility(View.VISIBLE); nextWallpaper(); }   // under the scene, which leaves once the photo and its clock are whole (CouchStage.wall)
         }
-        for (ImageView w : new ImageView[] {wallBack, wallFront}) w.setVisibility(on && !sceneBlank ? View.INVISIBLE : View.VISIBLE);
         if (resumed) couch.stage.start();
     }
 
@@ -5653,6 +5655,7 @@ public class MainActivity extends Activity {
             if (old != wallFront && old != shown) old.setImageDrawable(null);
         }).start();
         firstWallpaper = false;
+        if (couch != null && couch.stage.covers()) { shown.animate().cancel(); shown.setAlpha(1f); old.setImageDrawable(null); }   // «كنبة»: a scene is over it and fades out itself: never two half pictures over black
     }
 
     private boolean firstWallpaper = true;
@@ -6302,6 +6305,11 @@ public class MainActivity extends Activity {
         if (focused == null) return false;
         ViewGroup parent = focused.getParent() instanceof ViewGroup ? (ViewGroup) focused.getParent() : null;
         if (parent == null) return false;
+        if (couch != null && couch.holds(parent)) {   // «كنبة»: the notice is a card of the row, not a row of its own: its two buttons lead on to the cards beside it (wireFocus)
+            View to = findViewById(right ? focused.getNextFocusRightId() : focused.getNextFocusLeftId());
+            if (to != null && to.isFocusable() && to.isShown()) to.requestFocus();
+            return true;
+        }
 
         ViewGroup row = null;
         View item = null;

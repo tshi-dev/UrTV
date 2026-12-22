@@ -3759,7 +3759,7 @@ function sayRects(){   // once a change: the layout check reads it from the log 
 }
 function liveRect(kind = 'tasks'){
   const c = liveCards().find(x => x.kind === kind);
-  if(!c) return '';
+  if(!c || (COUCH && !c.el.offsetParent)) return '';   // not on the screen: no place
   const b = c.el.getBoundingClientRect();
   return [b.left, b.top, b.width, b.height].map(v => v.toFixed(1)).join(',');
 }
@@ -4085,9 +4085,10 @@ function couchBuild(){
   addEventListener('resize', () => { couchRow(); couchCards(); });
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => couchCards());
 }
-// how many cards the page has room for (the launcher keeps a place for a notice); the ones over take turns in the last place
+// how many cards the page has room for (the launcher keeps a place for a notice); the ones over take turns in the last place. Whose turn it is the launcher
+// says (couchTurn): its focus targets are the cards that show (HomeCard, CouchPlan.places and shown: the same two rules)
 const COUCH_CARD = 497.33, COUCH_GAP = 28;
-let COUCH_TURN = 0, COUCH_TIMER = 0;
+let COUCH_TURN = 0;
 function couchPlaces(width, n){   // width in 1080p px
   return Math.max(1, Math.min(n, 3, n > 1 ? Math.round((width + COUCH_GAP) / (COUCH_CARD + COUCH_GAP)) : 1));
 }
@@ -4096,9 +4097,8 @@ function couchRow(){
   document.documentElement.style.setProperty('--cn', k);
   const over = CARDS.length > k;
   CARDS.forEach((c, i) => c.el.classList.toggle('coff', over && i !== k - 1 + COUCH_TURN % (CARDS.length - k + 1) && i >= k - 1));
-  if(over && !COUCH_TIMER) COUCH_TIMER = setInterval(() => { if(document.hidden) return; COUCH_TURN++; couchRow(); couchCards(); }, 20 * 1000);
-  if(!over && COUCH_TIMER){ clearInterval(COUCH_TIMER); COUCH_TIMER = 0; COUCH_TURN = 0; }
 }
+function couchTurn(n){ COUCH_TURN = n; couchRow(); couchCards(); }
 const txt = (el, q) => { const e = el && el.querySelector(q); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
 // «غداً ٨:٣٠ م» in two lines: the day, the time
 const dayTime = s => { const m = /^(.*?)[\u060c,]?\s+([\d\u0660-\u0669]{1,2}:[\d\u0660-\u0669]{2}.*)$/.exec(s); return m ? [m[1], m[2]] : [s]; };

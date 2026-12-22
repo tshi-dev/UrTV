@@ -23,10 +23,11 @@ import android.widget.TextView;
  */
 final class CouchHome {
     /** what MainActivity does for it */
-    interface Host { void none(boolean none); void shade(int tint); int cards(); void rowChanged(); }
+    interface Host { void photos(boolean wanted); void digitsMoved(); int cards(); void rowChanged(); }
 
     final CouchStage stage;
     final CouchGlass glass;
+    final CouchShade shade = new CouchShade();   // over the photo, under the words: the scrim's background
     private final Activity a;
     private final FrameLayout hero, backdrop;
     private final Host host;
@@ -51,8 +52,9 @@ final class CouchHome {
         sh = r.getDisplayMetrics().heightPixels;
         glass = new CouchGlass(Ram.low(a));
         stage = new CouchStage(a, Ram.tier(a), digits, new CouchStage.Home() {
-            @Override public void glass(CouchGlass.Baked b, long ms) { glass.scene(b, ms); host.shade(b.tint); }
-            @Override public void none(boolean none) { host.none(none); }
+            @Override public void glass(CouchGlass.Baked b, long ms) { glass.scene(b, ms); shade.set(b.tint, b.top, ms); ink(b.dark, ms); }
+            @Override public void photos(boolean wanted) { host.photos(wanted); }
+            @Override public void moved() { host.digitsMoved(); }
         });
         backdrop.addView(stage, over, new FrameLayout.LayoutParams(-1, -1));
         cards = new Cards(a);
@@ -77,6 +79,21 @@ final class CouchHome {
         v.setIncludeFontPadding(false);
         v.setShadowLayer(px(12), 0, px(2), 0x73000000);
         return v;
+    }
+
+    private boolean darkInk;
+    private android.animation.ValueAnimator inking;
+
+    /** the date and the greeting: white, or dark over a pale sky, whichever reads (CouchPlan.top measured it on this photo); they turn as the scenes fade */
+    private void ink(boolean dark, long ms) {
+        if (dark == darkInk) return;
+        darkInk = dark;
+        if (inking != null) inking.cancel();
+        inking = android.animation.ValueAnimator.ofObject(new android.animation.ArgbEvaluator(), date.getCurrentTextColor(), dark ? 0xFF000000 | CouchPlan.INK : 0xFFFFFFFF);
+        inking.setDuration(Math.max(0, ms));
+        inking.addUpdateListener(v -> { int c = (int) v.getAnimatedValue(); date.setTextColor(c); hello.setTextColor(dark ? c : c & 0xEBFFFFFF); });
+        inking.start();
+        for (TextView v : new TextView[] {date, hello}) v.setShadowLayer(px(12), 0, dark ? 0 : px(2), dark ? 0x66FFFFFF : 0x73000000);
     }
 
     /** the TV's large font: the words at the top a step larger, never into the digits or each other */
@@ -133,7 +150,7 @@ final class CouchHome {
 
     void shutdown() {
         noticeOut();
-        glass.still();
+        still();
         stage.shutdown();
         backdrop.removeView(stage);
         hero.removeView(cards);
@@ -144,9 +161,11 @@ final class CouchHome {
     /** the home goes behind an app: no timer, no fade; the photo of now is kept for the other screens' and the settings' glass (GlassSource) */
     void stop() {
         stage.stop();
-        glass.still();
+        still();
         stage.keepForSettings();
     }
+
+    private void still() { glass.still(); shade.still(); if (inking != null) inking.end(); }
 
     // ---------------------------------------------------------------- the row of cards
 

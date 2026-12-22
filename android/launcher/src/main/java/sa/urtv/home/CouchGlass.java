@@ -27,7 +27,10 @@ final class CouchGlass {
     static final class Baked {
         final Bitmap blur;
         final int tint;
-        Baked(Bitmap blur, int tint) { this.blur = blur; this.tint = tint; }
+        final boolean dark;   // the words at the top are dark over it (a pale sky), and how strong the shade behind them is (CouchPlan.top)
+        final float top;
+        Baked(Bitmap blur, int tint) { this(blur, tint, new float[] {0, CouchPlan.SHADE_TOP}); }
+        Baked(Bitmap blur, int tint, float[] top) { this.blur = blur; this.tint = tint; dark = top[0] > 0; this.top = top[1]; }
     }
 
     private final boolean flat;
@@ -51,8 +54,9 @@ final class CouchGlass {
             if (small != photo) small.recycle();
             px = GlassStyle.downscale(px, w * 2, h * 2);
             int tint = own >= 0 ? own : CouchPlan.tint(px);
-            if (weak) return new Baked(null, tint);
-            int[] shade = CouchPlan.shade(tint);
+            float[] top = CouchPlan.top(px, w, h, tint, Dir.rtl());
+            if (weak) return new Baked(null, tint, top);
+            int[] shade = CouchPlan.shade(tint, top[1]);
             for (int y = 0; y < h; y++) {
                 float at = (y + 0.5f) / h;
                 float a = at < CouchPlan.SHADE_AT[1] ? (shade[0] >>> 24) / 255f * (1 - at / CouchPlan.SHADE_AT[1])
@@ -61,7 +65,7 @@ final class CouchGlass {
                 int over = Math.round(a * 255) << 24 | tint;
                 for (int x = 0; x < w; x++) px[y * w + x] = Look.over(over, px[y * w + x]);
             }
-            return new Baked(Bitmap.createBitmap(GlassStyle.blur(px, w, h, 2), w, h, Bitmap.Config.ARGB_8888), tint);
+            return new Baked(Bitmap.createBitmap(GlassStyle.blur(px, w, h, 2), w, h, Bitmap.Config.ARGB_8888), tint, top);
         } catch (RuntimeException | OutOfMemoryError e) {
             return new Baked(null, CouchPlan.tint(null));
         }

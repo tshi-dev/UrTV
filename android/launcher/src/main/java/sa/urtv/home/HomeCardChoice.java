@@ -84,6 +84,11 @@ final class HomeCardChoice {
         return false;
     }
 
+    /** the place of a card among them, from 0; -1 when it is not one of them */
+    static int place(String[] choice, String card) {
+        return choice == null || choice[1] == null ? -1 : java.util.Arrays.asList(choice[1].replace(" ", "").split(",")).indexOf(card);
+    }
+
     /** Does the stocks card come before «المهام» (the targets' order for the D-pad)? */
     static boolean stocksFirst(String[] choice) {
         if (choice == null) return false;

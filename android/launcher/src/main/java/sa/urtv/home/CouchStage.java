@@ -25,11 +25,13 @@ import java.util.concurrent.Executors;
 /**
  * 4.4 «كنبة» (docs/design/LAYOUT.md §10): the look's backdrop and its clock. A scene is a photo with its finished clock (CouchClock: the mountain already in front
  * of the digits), made whole off the UI thread and shown at once; the scenes fade as one picture over the other (CouchShow has the rules). Over the person's
- * own photos the same clock stands in front of them. The other looks keep their own scene layer and clocks as they were.
+ * own photos the same clock stands in front of them. From the scenes to the photos and back it is the same rule: the picture that is there stays, its minute
+ * going on, until the new one is whole; only then is it let go, its photo and its clock (one clock is made each minute, never two). The other looks keep
+ * their own scene layer and clocks as they were.
  */
 final class CouchStage extends FrameLayout implements CouchShow.Hands {
-    /** the home around it: the glass of the scene showing, and its own photos when no scene can be drawn */
-    interface Home { void glass(CouchGlass.Baked b, long fadeMs); void none(boolean none); }
+    /** the home around it: the glass of the picture showing; its own photos asked for (true) or no longer under anything (false): only then may they go; the digits moved */
+    interface Home { void glass(CouchGlass.Baked b, long fadeMs); void photos(boolean wanted); void moved(); }
 
     /** a picture, whole: the photo (null: the home's own photo is under the clock) and its finished clock */
     private static final class Picture implements CouchShow.Shot {
@@ -60,7 +62,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
             addView(clock, new LayoutParams(-1, -1));
             setVisibility(INVISIBLE);
         }
-        void clear() { photo.setImageDrawable(null); clock.clear(); setVisibility(INVISIBLE); }
+        void clear() { photo.setImageDrawable(null); clock.clear(); setVisibility(INVISIBLE); setAlpha(1f); }
     }
 
     private final Context app;
@@ -75,7 +77,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
     private int front, packGen;
     private List<ScenePlan.Scene> all = new ArrayList<>();
     private String packs;
-    private boolean byTime, night, byWeather, fog, scenesOn, over;
+    private boolean byTime, night, byWeather, fog, scenesOn, blank, leaving, over;   // blank: the scenes are on and not one of them opens; leaving: the scene fades out over the home's photo
     // over the home's own photos
     private final CouchClock.Face wallClock;
     private Picture wall;
@@ -105,9 +107,8 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
     void set(boolean scenes, final String packSetting, int seconds) {
         show.stay(seconds);
         if (!scenes) {
-            if (scenesOn) { show.stop(); show.scenes(new ArrayList<>()); for (Slot s : slots) s.clear(); packs = null; packGen++; }
-            scenesOn = false;
-            wallClock.setVisibility(VISIBLE);
+            if (scenesOn) { show.stop(); show.scenes(new ArrayList<>()); packs = null; packGen++; }   // the scene that shows stays, whole, until the photo and its clock are ready (wall)
+            scenesOn = blank = false;
             return;
         }
         scenesOn = true;
@@ -137,7 +138,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
 
     void setTime(CharSequence t) {
         time = t == null ? "" : t.toString();
-        show.time(time);
+        show.time(time);   // (a scene let go has no clock to make: CouchShow.forget)
         if (wall != null && !time.equals(wall.time)) wallAgain();
     }
 
@@ -155,13 +156,21 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         show.end();
         ui.removeCallbacksAndMessages(null);
         timer.removeCallbacksAndMessages(null);
-        for (Slot s : slots) s.clear();
+        for (Slot s : slots) { s.animate().cancel(); s.clear(); }
+        wall = null;
+        wallClock.clear();
         io.shutdownNow();
     }
 
-    /** the home shows one of its own photos: the clock in front of it, in its colours */
+    /** a scene is on the screen (over the home's own photos, which may be changed under it at once) */
+    boolean covers() { return slots[front].getVisibility() == VISIBLE; }
+
+    /** the home's own photos are what is wanted now: the scenes are off, or none of them opens */
+    private boolean wantsPhoto() { return !scenesOn || blank; }
+
+    /** the home shows one of its own photos: the clock in front of it, in its colours. A scene that was there leaves now, not before: the new picture is whole */
     void wall(final Bitmap photo) {
-        if (photo == null || over) return;
+        if (photo == null || over || covers() && !wantsPhoto()) return;
         final int g = ++wallGen;
         final String t = time;
         io.execute(() -> {
@@ -178,14 +187,35 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
             p.time = t;
             p.art = art(p, t);
             ui.post(() -> {
-                if (g != wallGen || over) return;
+                if (g != wallGen || over || covers() && !wantsPhoto()) return;   // (the scenes came back meanwhile)
                 if (p.art == null) return;   // the clock that is there stays
                 wall = p;
                 wallClock.art(p.art);
-                if (!scenesOn || slots[front].getVisibility() != VISIBLE) home.glass(p.baked, ScenePlan.FADE_MS);
+                wallClock.setVisibility(VISIBLE);
+                home.glass(p.baked, ScenePlan.FADE_MS);
+                home.moved();
+                if (covers()) leave();
                 if (!t.equals(time)) wallAgain();
             });
         });
+    }
+
+    /** the photo and its clock are whole under the scene: the scene goes, and with it its picture and its clock's minute */
+    private void leave() {
+        final Slot s = slots[front];
+        leaving = true;
+        Runnable gone = () -> { leaving = false; s.clear(); show.forget(); };
+        s.animate().cancel();
+        if (ScenePlan.fade(tier) && isShown()) s.animate().alpha(0f).setDuration(ScenePlan.FADE_MS).withLayer().withEndAction(gone).start(); else gone.run();
+    }
+
+    /** a scene is on the screen, whole: the home's own photo under it and its clock are let go */
+    private void wallGone() {
+        wallGen++;
+        wall = null;
+        wallClock.clear();
+        wallClock.setVisibility(GONE);
+        home.photos(false);
     }
 
     private void wallAgain() {
@@ -198,6 +228,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
                 if (g != wallGen || over || a == null) return;
                 wall = of.at(t, a);
                 wallClock.art(a);
+                home.moved();
                 if (!t.equals(time)) wallAgain();
             });
         });
@@ -210,11 +241,11 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         off(() -> GlassSource.update(app, p.photo, "scene:" + p.scene.pack + "/" + p.scene.id));
     }
 
-    private Picture shownPicture() { return scenesOn && slots[front].getVisibility() == VISIBLE ? (Picture) show.shown() : wall; }
+    private Picture shownPicture() { return covers() && !leaving ? (Picture) show.shown() : wall; }
 
     /** the digits' box on the screen as they are drawn now, or where they will be (LayoutProbe, the reminder's card) */
     int[] digits() {
-        CouchClock.Art a = scenesOn && slots[front].getVisibility() == VISIBLE ? slots[front].clock.art() : wallClock.art();
+        CouchClock.Art a = covers() && !leaving ? slots[front].clock.art() : wallClock.art();
         return a != null ? a.digits : CouchPlan.clockBox(w, h);
     }
 
@@ -258,13 +289,15 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
     @Override public void off(Runnable r) { try { io.execute(r); } catch (java.util.concurrent.RejectedExecutionException e) { /* it was turned off */ } }
     @Override public void ui(Runnable r) { ui.post(() -> { if (!over) r.run(); }); }
 
-    @Override public void show(CouchShow.Shot shot, boolean fade) {
+    @Override public void show(CouchShow.Shot shot, boolean fades) {
         Picture p = (Picture) shot;
         final Slot was = slots[front], now = slots[1 - front];
         front = 1 - front;
         now.animate().cancel();
         was.animate().cancel();
-        was.setAlpha(1f);
+        if (wall == null) was.setAlpha(1f);   // (a scene that was leaving over the photo goes on from where it is)
+        leaving = blank = false;
+        final boolean fade = fades || wall != null && ScenePlan.fade(tier);   // the first scene over the home's own photo
         now.photo.setImageBitmap(p.photo);
         now.clock.art(p.art);
         now.setVisibility(VISIBLE);
@@ -272,27 +305,28 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         home.glass(p.baked, fade ? ScenePlan.FADE_MS : 0);
         if (fade && isShown()) {
             now.setAlpha(0f);
-            now.animate().alpha(1f).setDuration(ScenePlan.FADE_MS).withLayer().withEndAction(() -> { if (slots[front] == now) was.clear(); }).start();   // one picture over the other, each with its own clock
+            now.animate().alpha(1f).setDuration(ScenePlan.FADE_MS).withLayer().withEndAction(() -> { if (slots[front] == now) { was.clear(); wallGone(); } }).start();   // one picture over the other, each with its own clock
         } else {
             now.setAlpha(1f);
             was.clear();
+            wallGone();
         }
+        home.moved();
     }
 
-    @Override public void minute(CouchShow.Shot was, CouchShow.Shot now) { slots[front].clock.art(((Picture) now).art); }
+    @Override public void minute(CouchShow.Shot was, CouchShow.Shot now) { slots[front].clock.art(((Picture) now).art); home.moved(); }
 
     @Override public void later(long ms, Runnable r) { timer.removeCallbacksAndMessages(null); timer.postDelayed(r, ms); }
     @Override public void stopLater() { timer.removeCallbacksAndMessages(null); }
 
     @Override public void none(boolean none) {
-        if (none) for (Slot s : slots) s.clear();
-        wallClock.setVisibility(none || !scenesOn ? VISIBLE : GONE);
-        home.none(none);
+        blank = none;
+        if (none) home.photos(true);   // the scene that is there, if one is, stays until the photo is whole (wall); one that opens again takes the photo's place itself (show)
     }
 
     /** LayoutProbe and the random events' test: a photo is never on the screen without its clock */
     boolean whole() {
-        if (!scenesOn || slots[front].getVisibility() != VISIBLE) return wallClock.getVisibility() != VISIBLE || wallClock.art() != null || wall == null;
+        if (!covers()) return (wall != null) == (wallClock.getVisibility() == VISIBLE && wallClock.art() != null);
         for (Slot s : slots) if (s.getVisibility() == VISIBLE && (s.photo.getDrawable() == null || s.clock.art() == null)) return false;
         return true;
     }

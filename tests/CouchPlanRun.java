@@ -19,8 +19,33 @@ public final class CouchPlanRun {
         }
         for (int k = 0; k < 3; k++) for (int light = 0; light < 2; light++)
             System.out.println("fill\t" + k + "\t" + light + "\t" + Integer.toHexString(CouchPlan.fill(k, 0x14101e, light == 1)) + "\t" + Integer.toHexString(CouchPlan.flat(k, 0x14101e, light == 1)));
-        int[] s = CouchPlan.shade(0x14101e);
+        int[] s = CouchPlan.shade(0x14101e, CouchPlan.SHADE_TOP);
         System.out.println("shade\t" + Integer.toHexString(s[0]) + "\t" + Integer.toHexString(s[1]) + "\t" + Integer.toHexString(s[2]) + "\t" + Integer.toHexString(s[3]));
+        for (int n = 1; n <= 5; n++) for (int w = 200; w <= 1600; w += 50) for (int t = 0; t < 7; t++) {   // the cards that show, beside the page's own rule
+            StringBuilder on = new StringBuilder();
+            int k = CouchPlan.places(w, n);
+            for (int i = 0; i < n; i++) if (CouchPlan.shown(i, n, k, t)) on.append(i);
+            System.out.println("turn\t" + n + "\t" + w + "\t" + t + "\t" + k + "\t" + on);
+        }
+        for (int m = 0; m < 512; m++) {   // three buttons: there or not, a main one or not, and which is the one that stays
+            boolean[] there = new boolean[3], main = new boolean[3];
+            for (int i = 0; i < 3; i++) { there[i] = (m >> i & 1) == 1; main[i] = (m >> 3 + i & 1) == 1; }
+            int only = (m >> 6) - 1;
+            if (only < 3) System.out.println("stays\t" + there[0] + there[1] + there[2] + "\t" + main[0] + main[1] + main[2] + "\t" + only + "\t" + CouchPlan.stays(there, main, only));
+        }
+        for (float top : new float[] {112, 118, 137, 150}) System.out.println("lift\t" + top + "\t" + CouchPlan.rowLift(122, top, -5) + "\t" + CouchPlan.rowLift(122, top, 200));
+        java.awt.image.BufferedImage bands = javax.imageio.ImageIO.read(new java.io.File(a[1]));   // every scene's top, 240 x 13 each, one under the other
+        String[] ids = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(a[2])), "UTF-8").trim().split("\n");
+        for (int i = 0; i < ids.length; i++) {
+            String[] id = ids[i].split("\t");
+            int[] px = new int[240 * 135];
+            bands.getRGB(0, i * 13, 240, 13, px, 0, 240);
+            int tint = Integer.parseInt(id[1], 16);
+            for (int rtl = 0; rtl < 2; rtl++) {
+                float[] t = CouchPlan.top(px, 240, 135, tint, rtl == 1);
+                System.out.println("ink\t" + id[0] + "\t" + rtl + "\t" + (int) t[0] + "\t" + t[1] + "\t" + CouchPlan.reads(px, 240, 135, tint, rtl == 1, t[0] > 0, t[1]));
+            }
+        }
         String tsv = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(a[0])), "UTF-8");
         java.util.Map<String, CouchDepth> m = CouchDepth.parse(tsv);
         List<ScenePlan.Scene> one = ScenePlan.parse("couch", "night\tليل\tNight\t266\t542\t-\t0\tx\n");
