@@ -245,11 +245,22 @@ public class ExtrasA11yService extends AccessibilityService {
         if (owed && lastPkg != null && stockPackages.contains(lastPkg)) bringOurs(21);
         owed = false;
         if (!pinWatch.on()) return;
-        String pkg = lastPkg;   // what was in front before, when Android does not say
-        try {
-            android.view.accessibility.AccessibilityNodeInfo root = getRootInActiveWindow();   // its package only
-            if (root != null && root.getPackageName() != null) pkg = root.getPackageName().toString();
-        } catch (RuntimeException ignored) { }
+        final String before = lastPkg;   // what was in front before, when Android does not say
+        final int visit = pinWatch.visit();
+        LOOKS.execute(() -> {   // a slow app in front answers late: never waited for on the main thread, where the keys come
+            String pkg = before;
+            try {
+                AccessibilityNodeInfo root = getRootInActiveWindow();   // its package only
+                if (root != null && root.getPackageName() != null) pkg = root.getPackageName().toString();
+            } catch (RuntimeException ignored) { }
+            final String seen = pkg;
+            main.post(() -> { if (pinWatch.still(wake) && pinWatch.visit() == visit) inFront(seen); });   // a later wake, or an app that came meanwhile, knows better
+        });
+    }
+
+    /** the app the look after a wake found */
+    private void inFront(String pkg) {
+        if (running != this || !screenOn()) return;
         if (pkg == null || pkg.equals("com.android.systemui") || pkg.equals("android") || keyboard(pkg) || pkg.equals(HOME_PKG) || pkg.equals(getPackageName())) return;
         if (pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);
     }

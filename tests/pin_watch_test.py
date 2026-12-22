@@ -29,7 +29,9 @@ check("the screen off, the app or our home installed again: the PIN's word ends 
       "pinWatch.sleep(); endSession(); return; }" in changes and "pinWatch.replaced(pkg);" in changes and "HOME_PKG.equals(pkg)) pinWatch.sleep();" in changes
       and "askHome(this, ExtrasWords.SESSION_END, null, null)" in svc and "if (sessionEnded()) main.post(() -> pinWatch.ended(end));" in svc and "Parental.SESSION.clear();" in read(HOME / "ExtrasBridge.java") and "unregisterReceiver(changes)" in svc)
 check("an app that turns a part of itself on or off is not a new app (no PIN in the middle of a film)", "!Intent.ACTION_PACKAGE_CHANGED.equals(a) && pinWatch.locks(pkg)" in changes)
-check("the screen on: the app in front is looked at again, with no window event", "SCREEN_ON_LOOKS) main.postAtTime(" in changes and "getRootInActiveWindow()" in svc and "pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);" in svc[svc.index("private void lookFront(int wake)"):][:900])
+check("the screen on: the app in front is looked at again, with no window event", "SCREEN_ON_LOOKS) main.postAtTime(" in changes and "pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);" in svc[svc.index("private void inFront("):][:500])
+look = svc[svc.index("private void lookFront(int wake)"):svc.index("private void inFront(")]
+check("the window in front is read on a worker, and used only in the same wake with no other app come meanwhile", look.index("LOOKS.execute(") < look.index("getRootInActiveWindow()") < look.index("main.post(() -> { if (pinWatch.still(wake) && pinWatch.visit() == visit) inFront(seen); });"))
 check("what the PIN opened is kept by the home's process alone, so it ends with it; the TV's keyboard is not a new visit", "passed" not in read(HOME / "PinWatch.java")
       and "SESSION = new ParentalPolicy.Session()" in par and "else if (!keyboard && pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);" in svc)
 check("only the home's clear yes, or its own screen in front, ends the doubt; the question goes after a second try", "b != null && b.getBoolean(ExtrasWords.RESULT, false)" in svc
