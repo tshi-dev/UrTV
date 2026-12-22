@@ -16,7 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {api: 29, target: android-tv}
+          - {api: 31, target: android-tv}
+          - {api: 33, target: android-tv}
           - {api: 30, target: google-tv}
           - {api: 34, target: google-tv}
     steps:
@@ -32,7 +33,9 @@ jobs:
           mkdir -p remote-build/c
           javac --release 8 -d remote-build/c tester/remote/RemoteProof.java
           "$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/d8" --min-api 26 --output remote-build remote-build/c/*.class
-          keytool -J-Dkeystore.pkcs12.legacy -genkeypair -alias me -keyalg RSA -keysize 2048 -validity 3650 -dname CN=atvremote -storetype PKCS12 -keystore remote-build/me.p12 -storepass proofproof -keypass proofproof
+          keytool -J-Dkeystore.pkcs12.legacy -genkeypair -alias me -keyalg RSA -keysize 2048 -validity 3650 -dname CN=atvremote -ext bc:c=ca:true -ext san=dns:atvremote -storetype PKCS12 -keystore remote-build/me.p12 -storepass proofproof -keypass proofproof
+      - name: The known good client, to compare with
+        run: pip install --break-system-packages androidtvremote2
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
