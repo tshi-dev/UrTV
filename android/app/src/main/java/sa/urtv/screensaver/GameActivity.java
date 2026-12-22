@@ -879,6 +879,7 @@ public abstract class GameActivity extends Activity {
         if (QuizActivity.lanAddress() == null) { toast(S.t("لا توجد شبكة محلية. وصّل التلفزيون بالواي فاي")); return false; }
         phones = PhonePlay.open(this, gameName());
         if (phones == null) { toast(S.t("ما انفتحت الغرفة")); return false; }
+        GameArt.Game a = scene.art().game(id().replace("-remote", "")); if (a != null) phones.room.ground(a.top, a.low);
         return true;
     }
     protected final void closePhones() { phoneLobby = joining = false; lobbyBtn = 0; seated.clear(); if (phones != null) { phones.close(); phones = null; } }
@@ -1137,6 +1138,8 @@ public abstract class GameActivity extends Activity {
         TextView v = centered(words, fitSize(words, size, w - 90, hgt - 50, lines), GameLook.WORD, true); v.setMaxLines(lines); v.setPadding(px(40), 0, px(40), px(12)); v.setLineSpacing(0, .98f);
         v.setBackground(scene.on() ? raised(fill, 36, 10) : round(fill, 36)); return v;
     }
+    /** one square of a board or a keyboard: rounded, with the focus's white ring; its neighbours stand right beside it (the room between them is inside) */
+    protected final FrameLayout cell(int fill, boolean focus, float radius) { FrameLayout f = new FrameLayout(this); f.setBackground(focus ? ringed(fill, radius) : new android.graphics.drawable.InsetDrawable(round(fill, radius), px(6))); return f; }
     /** the states of `choice` besides the four of a stamp: marked, waiting for the second OK */
     static final int MARKED = 4;
     /** an answer: a dark tile with its letter; the focus has the white ring, a marked one is saffron too; the right one saffron with a check, the wrong one pale with a cross */
