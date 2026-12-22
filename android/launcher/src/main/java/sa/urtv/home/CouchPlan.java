@@ -123,6 +123,9 @@ final class CouchPlan {
 
     static int line(boolean light) { return light ? 0x66FFFFFF : 0x21FFFFFF; }
 
+    /** the tray's own two tiles, settings and all apps */
+    static int tile(boolean light) { return light ? 0x2416141C : 0x21FFFFFF; }
+
     /** a card's words: the strong line, and the label and the side lines */
     static int ink(boolean light) { return light ? 0xFF16141C : 0xFFFFFFFF; }
     static int soft(boolean light) { return light ? 0xC716141C : 0xD1FFFFFF; }

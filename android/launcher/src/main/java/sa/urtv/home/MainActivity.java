@@ -2223,6 +2223,7 @@ public class MainActivity extends Activity {
         card.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View v, Outline o) {
                 o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), corner);
+                if (couch != null && inDock) o.setAlpha(0.99f);   // a face with clear parts (YouTube): its shadow whole under it, not a hole with an edge
             }
         });
         GradientDrawable bg = new GradientDrawable();
@@ -4206,7 +4207,7 @@ public class MainActivity extends Activity {
         card.setBackground(bg);
         AllAppsMark mark = new AllAppsMark(this);
         mark.dots = couch != null;
-        if (couch != null) { bg.setColor(0x21FFFFFF); bg.setStroke(0, 0); }
+        if (couch != null) { bg.setColor(CouchPlan.tile(couch.light())); bg.setStroke(0, 0); mark.ink(CouchPlan.ink(couch.light())); }
         if (lightNow) mark.ink(palette().ink);
         card.addView(mark, new FrameLayout.LayoutParams(-1, -1));
         card.setOnClickListener(v -> openAllApps());
@@ -4255,7 +4256,7 @@ public class MainActivity extends Activity {
         gear.setPadding(pad, pad, pad, pad);
         card.addView(gear, new FrameLayout.LayoutParams(-1, -1));
         card.setOnClickListener(v -> openSettingsScreen());
-        if (couch != null) { bg.setColor(0x21FFFFFF); gear.setPadding(bar(32), bar(32), bar(32), bar(32)); }
+        if (couch != null) { bg.setColor(CouchPlan.tile(couch.light())); gear.setColorFilter(CouchPlan.ink(couch.light())); gear.setPadding(bar(32), bar(32), bar(32), bar(32)); }
         card.setOnFocusChangeListener((v, has) -> {
             if (couch != null) { couchFocus(v, has); return; }
             scaleTo(v, has ? FavBar.ZOOM_SCALE : 1f);
@@ -4587,7 +4588,7 @@ public class MainActivity extends Activity {
         GlassSource.setHomeLight(this, light);   // «تلقائي» on the other screens follows the home (kept only when it changes)
         String key = lookNow + "|" + GlassStyle.barPercent() + "|" + GlassStyle.dimPercent() + "|" + GlassStyle.focusStyle() + "|" + GlassStyle.of(lookNow, false).accent + "|" + GlassStyle.materialKey() + (couch == null ? "" : "|couch" + light);   // a touch of «اللون والتحكم» repaints too
         final boolean cardsLight = light;
-        if (couch != null) { couch.light(light); light = false; }   // LAYOUT.md §10: only its glass turns light; the photo, the clock and the words over it stay
+        if (couch != null) { if (couch.light() != light) { couch.light(light); handler.post(this::buildApps); } light = false; }   // LAYOUT.md §10: only its glass turns light; the photo, the clock and the words over it stay
         if (light == lightNow && key.equals(paletteLook)) return;
         applyGlowMode();
         boolean lightTurned = light != lightNow;
@@ -5009,7 +5010,7 @@ public class MainActivity extends Activity {
         lookNow = cfg.look();
         boolean couchTurned = couchTick(cfg);
         applyLook(Look.light(cfg.appearance(), dayBySun(cfg), h * 60 + now.get(Calendar.MINUTE)));
-        GlassStyle.Look glassNow = homeGlass();
+        GlassStyle.Look glassNow = couch != null && couch.light() ? GlassStyle.of(lookNow, true) : homeGlass();   // «كنبة» in light: dark marks on its light button
         for (Pill p : new Pill[] {inputsPill, tasksPill, tilawahPill, centerPill, marketsPill, matchesPill, searchPill, phonePill, updatePill, bellPill}) if (p != null) p.look(glassNow);   // «رملي»: its own buttons
         if (pillBar != null) pillBar.look(GlassStyle.material(glassNow, lookNow, GlassStyle.QUICK));
         for (View v : pills) if (v instanceof Pill) ((Pill) v).look(glassNow);   // and every pill of the row, whatever else is added to it: six buttons, one style (step 28: two stayed grey circles)
@@ -6369,7 +6370,13 @@ public class MainActivity extends Activity {
          * at five). Physical sides, so in Arabic «more» is at the left: the first tile is at the right and the rest lie to the left.
          */
         @Override protected void dispatchDraw(android.graphics.Canvas c) {
-            super.dispatchDraw(c);
+            if (couch == null) super.dispatchDraw(c);
+            else {   // «كنبة»: a tile scrolled out ends at the tray's edge; over and under it there is room for the focused one's ring and shadow
+                c.save();
+                c.clipRect(getScrollX(), -bar(60), getScrollX() + getWidth(), getHeight() + bar(60));
+                super.dispatchDraw(c);
+                c.restore();
+            }
             boolean more = canScrollHorizontally(1), before = canScrollHorizontally(-1);
             if (!more && !before) return;
             chev.setStyle(android.graphics.Paint.Style.FILL);

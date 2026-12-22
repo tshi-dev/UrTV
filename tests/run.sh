@@ -323,6 +323,9 @@ python3 tests/no_decoration_test.py   # the owner (19 Nov): no AI-look decoratio
 python3 tests/apps_align_test.py   # 4.4 beta 2 «محاذاة التطبيقات»: the apps row centred by default, right or left
 python3 tests/tile_art_test.py   # 4.4 beta 2 (the owner's test of 525): an app's tile (banner, else its icon on a neutral tile; tiny, wide, white, transparent) and the grid's whole-row scroll
 python3 tests/couch_faces_test.py   # 4.4 beta 4: couch-tv's app faces for «أيقونات» (one table, MIT notice, the marks listed)
+python3 tests/couch_plan_test.py   # 4.4 «كنبة»: where everything stands (one to three cards, 5 to 14 apps, nothing cut or overlapping, 1080 and 720)
+python3 tests/couch_clock_test.py   # 4.4 «كنبة»: the clock behind the scenery stays readable in every minute of the day, on every cut-out scene
+python3 tests/couch_show_test.py   # 4.4 «كنبة»: clock and mountain are one finished picture after any order of events
 python3 tests/couch_copy_test.py   # 4.4 beta 4: «كنبة» as couch-tv: the bar's «الإعدادات» and «كل التطبيقات», the date over the big clock
 python3 tests/icons_no_home_grid_test.py   # 4.4 beta 4: «أيقونات» has no apps grid on the home; DOWN from the row never lands in the apps
 python3 tests/card_fit_test.py   # 4.4 the owner: a home card that does not suit the look says so, and is swapped within its kind when the look changes
@@ -556,6 +559,7 @@ node tests/matches_archive.test.mjs   # «المباريات» with the match ar
 node tests/add_lag.test.mjs   # 4.4 beta 2: the page's chooser of 800 leagues draws round the focus; the club search draws once the typing rests
 node tests/phone_page.test.mjs
 node tests/sync_cards.test.mjs   # «توحيد المظهر» on the page: the cards in the material's fill, line and ink, readable on a light look
+node tests/couch_form.test.mjs   # 4.4 «كنبة»: every card in the one low form (#couch=1), nothing cut, Arabic and English
 node tests/couch_row.test.mjs   # 4.4 the page: «كنبة» (#row=1, the cards in one strip above the tray) and «مربعات» (today's prayers as boxes in a row, the next one lit with its countdown)
 node tests/tvos_row.test.mjs   # 4.4 beta 2 «tvOS»: the page's glass row, two cards wide, four days, rowOverflow
 node tests/card_title.test.mjs   # 4.4 the owner: a home card's title clear of its rounded corner and the rule, at the start, in every style and layout

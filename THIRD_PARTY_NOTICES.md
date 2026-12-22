@@ -26,7 +26,9 @@ copies (`tv-home/web/backgrounds/scene-*`, made for couch-tv with an AI image mo
 License, Copyright (c) 2026 Seagey, the same text as below. With the look «كنبة» the settings follow couch-tv's settings screen
 (`tv-home/web/app.css`, «Home settings»: its sizes, colours, kinds of row and motion; `android/app/src/main/java/sa/urtv/screensaver/CouchStyle.java`;
 no code of it is used), and the scene packs' rows show a thumbnail of one of couch-tv's scene photos (`assets/scene-thumbs/couch.jpg`), under the
-same license.
+same license. The home of that look (docs/design/LAYOUT.md §10) follows couch-tv's home: a tall light clock behind the scenery, glass cards and one
+tray; its two cut-outs `android/launcher/src/main/assets/scenes/night-cut.webp` and `golden-cut.webp` are made from couch-tv's
+`scene-night-fg` and `scene-golden-fg`, under the same license; no code of it is used.
 
 With «شكل التطبيقات: أيقونات», an installed app that couch-tv has a face for shows couch-tv's face for it
 (`tv-home/web/app-icons/*.png`, copied to `android/launcher/src/main/assets/couch-faces/`; the one table is

@@ -1687,7 +1687,15 @@ public class SettingsActivity extends Activity {
             }
         }
         for (java.util.Map.Entry<String, View> e : sideItems.entrySet()) {   // the section shown: its bar, and its item a little brighter
-            if (cs != null) { e.getValue().setSelected(e.getKey().equals(screen)); continue; }   // couch-tv: the shown section's own fill
+            if (cs != null) {   // «كنبة»: the shown section's own fill and weight
+                boolean on = e.getKey().equals(screen);
+                e.getValue().setSelected(on);
+                if (e.getValue() instanceof LinearLayout) for (int i = 0; i < ((LinearLayout) e.getValue()).getChildCount(); i++) {
+                    View t = ((LinearLayout) e.getValue()).getChildAt(i);
+                    if (t instanceof TextView) ((TextView) t).setTypeface(font(on ? "Thmanyah-Medium" : "Thmanyah-Regular"));
+                }
+                continue;
+            }
             View bar = e.getValue().findViewWithTag("bar");
             boolean shown = e.getKey().equals(screen);
             if (bar != null) bar.setVisibility(shown ? View.VISIBLE : View.INVISIBLE);
