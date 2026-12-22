@@ -52,7 +52,7 @@ check("the veil is the look's scrim (paintScrim), its middle band thinned only w
       "scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, Look.scrim(palette().scrim, bigClockOn)));" in main
       and "static int[] scrim(int[] stops, boolean bigClock) {" in look and "if (!bigClock || stops == null || stops.length != 5) return stops;" in look)
 check("a grid name made while the light look is on is made in it, and the list is emptied when the grid is built again",
-      "if (lightNow || \"sand\".equals(lookNow)) label.setTextColor(palette().ink);" in main and "gridCards.clear();\n        gridLabels.clear();" in main)
+      "if (lightNow || nightOn || \"sand\".equals(lookNow)) label.setTextColor(palette().ink);" in main and "gridCards.clear();\n        gridLabels.clear();" in main)
 ints = lambda s: [int(x, 16) for x in re.findall(r"0x([0-9A-F]{8})", s)]
 scrim_src = re.search(r"scrim\.setBackground\(new GradientDrawable\(GradientDrawable\.Orientation\.TOP_BOTTOM,\s*new int\[\]\{([^}]*)\}\)\);", main).group(1)
 dark = re.search(r"DARK_LOOK = new Palette\(([^;]*)\);", look, re.S).group(1)

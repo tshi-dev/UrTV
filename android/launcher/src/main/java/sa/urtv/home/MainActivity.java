@@ -6094,6 +6094,7 @@ public class MainActivity extends Activity {
 
     /** nextWallpaper at night: our dark photos (in the app) and the person's own that are dark; theirs alone when they asked for theirs only and enough are (NightPics.alone) */
     private void nightWallpaper(int gen, boolean stay) {
+        scheduleWallpaper(WALLPAPER_INTERVAL_MS);
         new Thread(() -> {
             Object[] own = ownInfo();
             prefs().edit().putLong("ownRev", (Long) own[2]).putString("homePacksRev", (String) homePackInfo()[2]).apply();   // seen (checkOwnChanged)
@@ -6312,7 +6313,7 @@ public class MainActivity extends Activity {
         if (wallpapers.length == 0) return;
         if (!stay) prefs().edit().putLong("wallpaperAt", System.currentTimeMillis()).apply();   // the interval starts now (on this thread: the return's check sees it at once)
         final int gen = ++wallGen;   // a photo that arrives after a newer request is not shown
-        if (nightOn) { nightWallpaper(gen, stay); scheduleWallpaper(WALLPAPER_INTERVAL_MS); return; }
+        if (nightOn) { nightWallpaper(gen, stay); return; }
         new Thread(() -> {
             // 4.3.1 hotfix: what is on the device (the screensaver app's provider, the disk) is read HERE, off the main thread: a dead screensaver process cold-starts for the first query and used to block the home's return
             final Object[] own = ownInfo();
