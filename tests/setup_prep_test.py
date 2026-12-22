@@ -152,7 +152,7 @@ check("autostart: a TCL that refuses: autostart.sh's «!!» line, the app's step
 # ---- the engine's undo, in reset.sh's order ---------------------------------------------------------------------------------------------
 eng = (SETUP / "SetupEngine.java").read_text(encoding="utf-8")
 u = eng[eng.index("Result undo()"):]
-order = [u.index(x) for x in ("putStockBack(stock, pkg, journalHolder(), true, false)", 'ledgerNames(store.get("disabled-by-us.txt"))', "new SetupPrep(sh, store, out).keep()",
+order = [u.index(x) for x in ("homes.back(was, stock, journalHolder(), true)", "turnedOff(store)", "new SetupPrep(sh, store, out).keep()",
                                'store.get("screensaver-before.txt")', '"exact-alarm-appop.txt"', "autostartUndo()", "new SetupTweaks(sh, store, out).restore()")]
 check("undo: reset.sh's order: the stock home first, the ledger, the protected features, the screensaver, the appops, TCL's auto-start, the tweaks last", order == sorted(order), order)
 sys.exit(1 if failed else 0)

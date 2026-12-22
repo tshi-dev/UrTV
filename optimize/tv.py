@@ -31,6 +31,7 @@ import re
 import shlex
 import shutil
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -66,6 +67,18 @@ OLD_KEY = os.path.join(HERE, "adbkey", "adbkey")   # where the key lived before:
 TRIES = int(os.environ.get("TV_TRIES", "6"))
 LONG_TRIES = int(os.environ.get("TV_TRIES", "10"))
 MAX_PAUSE_S = 30
+
+
+def _time_up():
+    """URTV_UNTIL: whoever called this gave it a real-time limit (epoch seconds); connecting, a silent command and the retries all count"""
+    os.write(2, b"!! The time given to the TV for this is up.\n")
+    os._exit(124)
+
+
+if os.environ.get("URTV_UNTIL", "").isdigit():
+    _limit = threading.Timer(max(0.1, int(os.environ["URTV_UNTIL"]) - time.time()), _time_up)
+    _limit.daemon = True
+    _limit.start()
 ID_FILE = os.path.join(os.environ.get("URTV_RUN_DIR") or HOME_DIR, "tv-id.json")
 OLD_ID_FILE = os.path.join(HERE, "run", "tv-id.json")
 

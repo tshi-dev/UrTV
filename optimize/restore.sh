@@ -79,11 +79,15 @@ fi
   { printf '%s\n' "$enable" | { grep -E '^[A-Za-z0-9_.]+$' || true; } | sort -u | awk '{print "pm enable " $1}'; } || true
   echo "input keyevent KEYCODE_HOME"
 } | "$PY" -I optimize/tv.py --batch
-[ -z "$STOCK_LAUNCHER" ] || jstate restored
+back=0; [ -z "$STOCK_LAUNCHER" ] || jback "${STOCK_LAUNCHER%%/*}" || back=$?   # «restored» only when it was read back
 optimize/settle.sh mark 2> /dev/null || true
 [ -n "$STOCK_LAUNCHER" ] || echo "!! restore: could not tell which app is this TV's own home, so no home was set: press Home on the remote; if nothing opens, tell the person to use the TV's own settings (Apps, Default apps, Home app)."
 if [ -n "$problems" ]; then
   echo "!! restore: the home was put back, but these files could not be read, so their packages were NOT turned on:$problems. Fix the file (or its permissions) and run optimize/restore.sh again."
+  exit 1
+fi
+if [ "$back" != 0 ]; then
+  echo "!! restore: the commands were sent, but $([ "$back" = 16 ] && echo "the TV's own home did not come to the front: turn the screen on and press Home on the remote" || echo "the TV stopped answering: check it is on and on Wi-Fi"), then run optimize/restore.sh again."
   exit 1
 fi
 echo "Restored. Press Home on the remote."

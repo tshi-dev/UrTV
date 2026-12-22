@@ -663,11 +663,12 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
     [ "$c0" != yes ] || [ "$c1" = yes ] || return 1
     [[ "$n1" =~ ^[0-9]+$ ]] && [[ "$n0" =~ ^[0-9]+$ ]] && [ "$n1" -ge "$n0" ] && [ "$n1" -ge 1 ]
   }
-  # the stock home (and the wizard) back, now, not when the safety switch comes: a restart in between would stop that one. 0 only when the TV was read back so (jback)
+  # the stock home (and the wizard) back, now, not when the safety switch comes: a restart in between would stop that one. 0 only when the TV was read back so; else jback's codes
   stock_back() {
+    local -x URTV_UNTIL=$(($(date +%s) + 180))
     printf '%s\n' "pm enable ${STOCK%%/*}" "pm enable $WRAITH" "cmd role add-role-holder --user 0 android.app.role.HOME ${STOCK%%/*}" \
       "cmd package set-home-activity --user 0 $STOCK" "input keyevent KEYCODE_HOME" | "$PY" -I optimize/tv.py --batch > /dev/null || return 1
-    jback "${STOCK%%/*}" front
+    jback "${STOCK%%/*}"
   }
   DIAG=
   home_diag() {   # why Home does not open ours: who holds the role, what Home resolves to, what is on screen after Home
@@ -788,7 +789,7 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
           if wifi_same "$WIFI_BEFORE" "$now"; then wok=yes; break; fi
         done
         if [ "$wok" != yes ]; then
-          stock_back || return 1
+          stock_back || return $?
           echo "wifi-changed $(date '+%Y-%m-%d %H:%M:%S')" >> "$ASKF"   # the next run keeps the wizard on (as before), never this order again
           WIFI_NOW=$now
           return 11
@@ -810,7 +811,7 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
         fi
         if [ "$front" != yes ]; then
           DIAG="am start: $(tr -d '\r' <<< "$res" | grep -iE 'Status|Error' | sed -n 1,2p | tr '\n' ' ')"
-          stock_back || return 1
+          stock_back || return $?
           return 12
         fi
         # d. only then the stock home off, and the HOME role and the home activity ours.
@@ -844,7 +845,7 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
       # Nokia Streaming Box 8000 answers «This command is illegal» to pm disable-user for its own launcher: no switch there.
       # Put the stock home back as it was and stop the switch (4); nothing else of the setup depends on it.
       if grep -A2 -F "pm disable-user --user 0 ${STOCK%%/*}" <<< "$stepout" | grep -i 'illegal' > /dev/null; then
-        stock_back || return 1   # it did not go through: the retry path decides
+        stock_back || return $?   # it did not go through: the retry path decides
         return 4
       fi
     fi
@@ -886,14 +887,14 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
     if [ "$ours" != yes ]; then
       home_diag   # the reason goes into the message below
       # now, not in 5 minutes: with the stock home off and the wizard on, a restart could leave the wizard's recovery screen as Home (seen on a TCL G07)
-      stock_back || return 1   # NOT confirmed back: the retry path decides; never say «put back» then
+      stock_back || return $?   # NOT confirmed back: the retry path decides; never say «put back» then
       # the setup wizard had to stay on (it owns the Wi-Fi password) and Home still goes to the stock home: this TV keeps its own home
       [ "$WIZARD_KEPT" = yes ] && return 6
       return 2
     fi
     # 5. The TV took its yes back meanwhile (its rescue ran while this switch did), or does not give it any more: its own home goes back. The safety switch on the TV stays
     #    armed until that went through.
-    home_trusted || { sleep 3; home_trusted; } || { stock_back || return 1; return 15; }
+    home_trusted || { sleep 3; home_trusted; } || { stock_back || return $?; return 15; }
     "$PY" -I optimize/tv.py "touch /data/local/tmp/home_ok.$NONCE" || return 1
     # the switch may have fired already if ADB was very slow: then the stock home is back
     # an empty answer is «the TV did not say», not «Home is not ours»: asked again; only a real answer that is not ours means the switch fired
@@ -906,7 +907,7 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
       echo "!! The TV did not say what Home is now; the safety switch is already off. Press Home on the remote; if it is not the new launcher, run optimize/restore-home.sh."
       return 10   # its own code: ADB is up (it answered the touch), so this is not «ADB dropped» and nothing is retried
     fi
-    grep -q sa.urtv.home <<< "$res" || { jstate restored; return 3; }   # the safety switch fired: the stock home is back
+    grep -q sa.urtv.home <<< "$res" || { stock_back || return $?; return 3; }   # the safety switch fired, or the chooser or the wizard took Home: the stock home, checked
     jstate done
   }
 
@@ -991,11 +992,13 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
   rc=0; if [ "$home_keep" = yes ]; then rc=14; elif [ "$already" = yes ]; then :; elif [ "$stock_unreadable" = yes ]; then rc=8; elif [ -z "$STOCK" ]; then rc=7; elif ! home_trusted; then rc=15; else switch_home || rc=$?; fi
   if [ "$rc" = 1 ]; then   # ADB dropped: wait for the TV, see what Home is now, and go on or start the switch again
     back=no; last_hint=""
-    for n in $(seq 60); do   # every 10 s, 10 minutes; the same address and port as before (tv.py keeps the remembered one)
-      if "$PY" -I optimize/tv.py "getprop ro.serialno" > /dev/null 2>&1; then back=yes; break; fi
+    until=$(($(date +%s) + 600))   # ten real minutes, with the time each try needs to connect
+    for n in $(seq 60); do   # every 10 s; the same address and port as before (tv.py keeps the remembered one)
+      [ "$(date +%s)" -lt "$until" ] || break
+      if URTV_UNTIL=$until "$PY" -I optimize/tv.py "getprop ro.serialno" > /dev/null 2>&1; then back=yes; break; fi
       # every minute: if another device on the Wi-Fi now has ADB open, say so. Only a hint: the TV is never switched by itself.
       if [ $((n % 6)) = 0 ]; then
-        hint=$("$PY" -I optimize/tv.py --address-hint 2> /dev/null || true)
+        hint=$(URTV_UNTIL=$until "$PY" -I optimize/tv.py --address-hint 2> /dev/null || true)
         if [ -n "$hint" ] && [ "$hint" != "$last_hint" ]; then echo "$hint"; last_hint=$hint; fi
       fi
       sleep 10
@@ -1042,6 +1045,8 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
        echo "Home switch skipped: this TV refuses to turn its own home screen off («This command is illegal», seen on a Nokia Streaming Box 8000). It keeps its own home; the stock home is back as it was. The screensaver and the rest of the setup work without it."
        mkdir -p "${URTV_RUN_DIR:-optimize/run}"
        echo "Home switch: skipped, this TV refuses to turn its own home screen off" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
+    16) echo "!! The home switch was stopped, and the TV answers but its own home did not come to the front. Turn the TV's screen on, press Home on the remote, then run optimize/restore-home.sh. A safety switch that is still armed on the TV stays so."
+        exit 1 ;;
     14) home_skipped=1
         echo "Home switch skipped: this TV keeps its own home screen (optimize/lists/home-keep.txt: on such TVs the remote stops answering, or the TV does not start well, while another app is the default Home, R-560). UrTV works as an app from its «تلفزيونك» tile and as the screensaver. This is not an error, and trying again will not change it."
         echo "للشخص: هذا التلفزيون يخرب فيه شيء مهم (الريموت أو التشغيل) إذا صارت شاشة غير شاشته هي الرئيسية، فتركنا شاشته الرئيسية كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات."

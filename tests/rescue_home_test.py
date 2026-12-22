@@ -34,18 +34,19 @@ check("the rescue app is built with the same RescueHome (build.gradle's sharedSe
 eng = text(SETUP / "SetupEngine.java")
 fo = eng[eng.index("Result factoryOff()"):eng.index("Result restoreFactory()")]
 check("«عطّل واجهة المصنع»: the alias is armed and read back before anything is remembered, before the switch and before the stock home goes; not armed: disarmed and refused",
-      fo.index("sh.run(RescueHome.ARM);") < fo.index("RescueHome.armed(text(RescueHome.HOMES))") < fo.index("remember(") < fo.index("Result h = home();") < fo.index('"pm disable-user --user 0 " + stockPkg')
+      fo.index("sh.run(RescueHome.ARM);") < fo.index("RescueHome.armed(text(RescueHome.HOMES))") < fo.index("remember(") < fo.index("Result h = home();") < fo.index('homes.stockOff(seen(holds), stockPkg)')
       and "{ sh.run(RescueHome.DISARM); return failed(RescueHome.NOT_ARMED); }" in fo)
 of = eng[eng.index("FactoryOffer factoryOffer()"):eng.index("boolean factoryIsOff()")]
 check("the offer: only where the switch failed (HomeFails) and only with the rescue app installed, both before anything is asked of the person",
       "HomeFails.count(store.get(HomeFails.FILE)) < 1) return new FactoryOffer(RescueHome.NOT_NEEDED" in of and "!pk.contains(RescueHome.PKG)) return new FactoryOffer(RescueHome.NEED" in of
       and of.index("RescueHome.NOT_NEEDED") < of.index("wizardOwnsWifi()"))
-psb = eng[eng.index("private boolean moveToStock("):]
+sw = text(SETUP / "HomeSwitch.java")   # 4.4: the one place that moves Home
+psb = sw[sw.index("private boolean move("):]
 psb = psb[:psb.index("\n    }\n")]
 rf = eng[eng.index("Result restoreFactory()"):]
 ms = eng[eng.index("Result migrateStockHome()"):eng.index("Result migrateStockNoJournal()")]
 check("every place that turns the stock home back on disarms the alias right after (the put-back, the one-press restore, the migrations)",
-      psb.index('sh.run("pm enable " + stockPkg);') < psb.index("sh.run(RescueHome.DISARM);") and "sh.run(RescueHome.DISARM); }" in rf
+      psb.index('e.run("pm enable " + stockPkg);') < psb.index("e.run(RescueHome.DISARM);") and "sh.run(RescueHome.DISARM); }" in rf
       and "sh.run(RescueHome.DISARM);" in ms and "sh.run(RescueHome.DISARM);" in eng[eng.index("Result migrateStockNoJournal()"):eng.index("// ---- 4.4: the Home key")])
 rs = text(ROOT / "optimize/restore.sh")
 check("the PC's restore (and reset, through it) disarms the alias right after the stock home is back",

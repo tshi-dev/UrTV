@@ -70,7 +70,7 @@ say "off now (TCL and Google): $(grep -E 'com\.(tcl|google)' "$D/disabled.txt" |
 tv "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME" > "$D/home-answerers.txt"
 # 4.4 (R-595): what decides a dead remote besides the focus: may ours be the home here (the app's own word), a home of the TV that is off, a boot
 # animation that never ended (Android drops keys then), who listens to keys
-TRUST=$(tv "content query --uri content://sa.urtv.home.setupstate/home-trust" | grep -oE 'state=[A-Z]+' | head -n 1)
+TRUST=$(tv "content query --uri content://sa.urtv.home.setupstate/home-trust" | grep -oE 'state=[A-Z]+' | sed -n 1p)
 say "home trial: ${TRUST:-the app did not say}; homes that are off: $(grep -iE 'launcher|\.home$|setupwraith|leanback' "$D/disabled.txt" | sed 's/package://' | tr '\n' ' ')"
 case "$TRUST" in state=PASSED|state=EXISTING|"") ;; *) say "UrTV may not be the home on this TV yet: in phase U it passes Home on to the TV's own home, so phase U shows that one" ;; esac
 say "boot animation ended: $(tv "getprop service.bootanim.exit" | head -n 1), boot completed: $(tv "getprop sys.boot_completed" | head -n 1); accessibility services on: $(tv "settings get secure enabled_accessibility_services" | head -n 1 | head -c 300)"

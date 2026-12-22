@@ -50,7 +50,7 @@ case "$1" in
         [ "$NOHOME" = once ] && { echo stock > "$T/home"; exit 0; }   # Home only goes to ours at the second ask
         echo ours > "$T/home" ;;
       *"add-role-holder --user 0 android.app.role.HOME sa.urtv.home"*"input keyevent KEYCODE_HOME"*) log retry; [ "$NOHOME" = once ] && echo ours > "$T/home" ;;
-      *"pm enable"*"add-role-holder"*"input keyevent KEYCODE_HOME"*) [ "$RESTORE_FAIL" = yes ] && { log restore-fail; exit 1; }
+      *"pm enable"*"add-role-holder"*"input keyevent KEYCODE_HOME"*|"cmd role add-role-holder"*"HOME com.google"*"input keyevent KEYCODE_HOME"*) [ "$RESTORE_FAIL" = yes ] && { log restore-fail; exit 1; }
         log restore-stock; rm -f "$T/front"
         case "$in" in *home_ok*) log disarmed-unseen ;; esac
         [ -n "$BACK_FAILS" ] || { echo stock > "$T/home"; echo "$in" | sed -n 's/.*add-role-holder --user 0 android.app.role.HOME //p' > "$T/holder"; }   # BACK_FAILS: the commands go through and print something, and the TV did not do it
@@ -66,6 +66,7 @@ case "$1" in
 esac
 case "$1" in
   "echo BACK_LIST; pm list packages -d; echo BACK_OFF; "*)   # the read-back of a give-back: what is off, who holds Home, who is in front
+    [ "$BACK_FAILS" = silent ] && { log no-answer; exit 1; }
     log read-back; echo BACK_LIST; h=sa.urtv.home; [ "$(cat "$T/home" 2>/dev/null)" = ours ] || h=$(cat "$T/holder" 2>/dev/null || echo com.google.android.apps.tv.launcherx)
     [ "$BACK_FAILS" = off ] && { echo "package:com.google.android.apps.tv.launcherx"; h=com.google.android.apps.tv.launcherx; }
     echo BACK_OFF; echo "priority=0 isDefault=true"; echo "$h/.Home"; echo BACK_HOLDS
@@ -127,6 +128,7 @@ case "$1" in
   *resolve-activity*) [ "$RESOLVE" = empty ] && exit 0
        [ "$RESOLVE" = late ] && [ "$(cat "$T/switches" 2>/dev/null || echo 0)" -ge 2 ] && exit 0   # the TV says nothing once the switch gave up
        [ "$RESOLVE" = fired ] && ls "$T"/marker.* > /dev/null 2>&1 && { echo "com.google.android.apps.tv.launcherx/.home.HomeActivity"; exit 0; }   # the safety switch fired first
+       [ "$RESOLVE" = lateother ] && ls "$T"/marker.* > /dev/null 2>&1 && { echo "android/com.android.internal.app.ResolverActivity"; exit 0; }   # ours held Home until the marker, then the chooser
        [ "$RESOLVE" = after ] && ls "$T"/marker.* > /dev/null 2>&1 && exit 0
        [ "$RESOLVE" = chooser ] && { echo "android/com.android.internal.app.ResolverActivity"; exit 0; }
        [ "$RESOLVE" = stockpkg ] && ! ls "$T"/marker.* > /dev/null 2>&1 && { echo "com.google.android.apps.tv.launcherx/.home.HomeActivity"; exit 0; }
@@ -174,7 +176,7 @@ while [ $# -gt 0 ]; do [ "$1" = -o ] && : > "$2"; shift; done
 ASKED3 = "asked a\nasked b\nasked c"   # 4.3.8: three asks used: nothing more is asked
 def run(name, fail_switches, first_drop, rescue="", rescue_fail="", down_polls=0, verify="", verifier=None, curl_mode="", vanish="", illegal="", wraith_home="", wifi="", nohome="", install_mode="",
         watchdog="", restore_fail="", tcltv="", dialog="", verifier_empty="", pkgs="", stockless="", pkgextra="", query_extra="", seed=None, seed_nostock=False, seed_home="", seed_marker=False, role="", resolve="", script="install.sh", args=("launcher",),
-        seed_ask="", wifi_after="", wifi_read="", start="", front="", drop_at="", seed_step=False, disabled="", cast="", cast_wiz="", seed_cast="", wifi_wait=None, maker="", device="", keep=False, seed_off="", factory="", seed_mig="", wifi_keep=None, taken_back="", back_fails=""):
+        seed_ask="", wifi_after="", wifi_read="", start="", front="", drop_at="", seed_step=False, disabled="", cast="", cast_wiz="", seed_cast="", wifi_wait=None, maker="", device="", keep=False, seed_off="", factory="", seed_mig="", wifi_keep=None, taken_back="", back_fails="", seed_diag=False):
     t = Path(tempfile.mkdtemp())
     tree, bin_ = t / "tree", t / "bin"
     (tree / "optimize" / "lists").mkdir(parents=True); bin_.mkdir()
@@ -200,6 +202,9 @@ def run(name, fail_switches, first_drop, rescue="", rescue_fail="", down_polls=0
         (t / "home").write_text(seed_home + "\n")
     if seed_off:   # packages an older home switch turned off (the TV says them in «pm list packages -d»)
         (t / "off").write_text("\n".join(seed_off.split()) + "\n")
+    if seed_diag:   # the Home optimize/diag-remote.sh found
+        (tree / "optimize" / "run").mkdir(exist_ok=True)
+        (tree / "optimize" / "run" / "diag-remote-home.txt").write_text("com.google.android.apps.tv.launcherx/.Home\n")
     if seed_mig:
         (tree / "optimize" / "run").mkdir(exist_ok=True)
         (tree / "optimize" / "run" / "stock-migrated.txt").write_text(seed_mig + "\n")
@@ -370,9 +375,9 @@ cases += [
     ("Home never opens ours and the put-back batch fails (ADB drops): the journal stays «switching», so the next run redoes it",
      run("af", 0, "", nohome="yes", restore_fail="yes"),
      lambda c, o, l: c == 1 and "restore-fail" in l and l[-1] == "journal-switching"),
-    ("a switch that confirmed itself (its marker is on the TV): the journal is not acted on",
+    ("a switch that confirmed itself (its marker is on the TV) and Home is not ours: nothing is moved, but the TV is looked at before a word is written",
      run("z", 0, "", seed=("switching", ""), seed_home="stock", seed_marker=True),
-     lambda c, o, l: c == 0 and "cut off" not in o and "restore-stock" not in l),
+     lambda c, o, l: c == 0 and "cut off" not in o and "restore-stock" not in l and "read-back" in l and l.index("read-back") < l.index("arm")),
     ("Home is ours already (the interrupted switch got there): not undone, the install goes on and checks it",
      run("aa", 0, "", seed=("switching", ""), seed_home="ours"),
      lambda c, o, l: c == 0 and "cut off" not in o and "restore-stock" not in l),
@@ -406,6 +411,20 @@ cases += [
     ("restore-home.sh: from the journal, the role goes back to who held it, the helpers come back, the journal says restored, ADB is said",
      run("ad", 0, "", seed=("done", "other.launcher"), seed_home="ours", script="restore-home.sh", args=()),
      lambda c, o, l: c == 0 and "holder-other" in l and "helpers" in l and l[-1] == "journal-restored" and "needs ADB" in o.replace("this needs ADB", "needs ADB")),
+    *[(f"restore-home.sh, {way}: the commands go through, but {what}: exit 1, never restored, and it says which of the two it was",
+       run(f"rh{way[0]}{b}", 0, "", seed=("done", "") if way == "the journal" else None, seed_home="ours", seed_diag=way != "the journal", back_fails=b, script="restore-home.sh", args=()),
+       lambda c, o, l, b=b, j=way == "the journal": c == 1 and "restore-stock" in l and ("no-answer" if b == "silent" else "read-back") in l and (not j or l[-1] == "journal-done")
+       and "Restored from" not in o and "Home given back" not in o and ("did not answer" in o) == (b == "silent") and ("did not come to the front" in o) == (b != "silent"))
+      for way in ("the journal", "what diag-remote.sh wrote down") for b, what in (("home", "Home stays with ours"), ("off", "the stock home stays off"), ("front", "ours stays in front"), ("silent", "the TV stops answering"))
+      if way == "the journal" or b != "off"],   # (diag-remote.sh's way turns nothing on)
+    ("restore-home.sh, what diag-remote.sh wrote down: Home goes back and is read back", run("rhok", 0, "", seed_home="ours", seed_diag=True, script="restore-home.sh", args=()),
+     lambda c, o, l: c == 0 and "read-back" in l and "Home given back" in o),
+    ("the marker is out and then the chooser holds Home, not ours: the stock home is put back and read back before the journal says restored",
+     run("lo", 0, "", resolve="lateother"),
+     lambda c, o, l: "restore-stock" in l and "read-back" in l and l.index("disarm") < l.index("restore-stock") < l.index("read-back") and "journal-restored" in l),
+    ("the same, and the stock home does not come to the front: never restored, exit 1",
+     run("lof", 0, "", resolve="lateother", back_fails="front"),
+     lambda c, o, l: c == 1 and "restore-stock" in l and l[-1] == "journal-switching" and "its own home did not come to the front" in o),
     ("restore-home.sh without a journal: the way restore.sh does it, and says so",
      run("ae", 0, "", script="restore-home.sh", args=()),
      lambda c, o, l: c == 0 and "No journal" in o and "restore-stock" in l),
@@ -593,7 +612,7 @@ cases += [
     ("4.4: the TV's own rescue ran while the switch did (its word is no at the end): the stock home is put back, the journal says restored, a plain skip", run("tb1", 0, "", keep=True, taken_back="switch"),
      lambda c, o, l: c == 0 and "restore-stock" in l and l[-1] == "journal-restored" and "Home switch skipped: the TV's own home stays, because its remote has not been tested" in o and "Launcher is home" not in o),
     *[(f"4.4: the give-back's commands go through, but {what}: never «restored», the safety switch stays on, and it is said", run(f"tb2{b}", 0, "", keep=True, taken_back="switch", back_fails=b),
-     lambda c, o, l: c == 1 and "restore-stock" in l and "read-back" in l and "disarm" not in l and "disarmed-unseen" not in l and l[-1] == "journal-switching" and "does not show it so yet" in o and "Home switch skipped" not in o and "Launcher is home" not in o)
+     lambda c, o, l: c == 1 and "restore-stock" in l and "read-back" in l and "disarm" not in l and "disarmed-unseen" not in l and l[-1] == "journal-switching" and l.count("read-back") == 3 and "its own home did not come to the front" in o and "Home switch skipped" not in o and "Launcher is home" not in o)
       for b, what in (("home", "Home stays with ours"), ("off", "the stock home stays off"), ("front", "ours stays in front"))],
     ("keep: ADB drops in the switch: the TV back, switched again, still nothing off", run("k12", 1, "stock", keep=True),
      lambda c, o, l: c == 0 and AGAIN in o and NO_OFF(l) and "Launcher is home" in o),
