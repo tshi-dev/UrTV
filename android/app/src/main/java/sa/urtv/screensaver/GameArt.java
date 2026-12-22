@@ -108,14 +108,13 @@ final class GameArt {
         Canvas c = new Canvas(b); if (flip) { c.translate(w, 0); c.scale(-1, 1); } c.scale(k, k); draw(c, p.back, k);
         return keep(key, b);
     }
-    /** a game's people behind their table and what is on it, 900 x 440 units; `people` false: the table only */
+    /** a game's table and what is on it, 900 x 440 units: it stands before the people */
     synchronized Bitmap hero(String id, int w, int h) {
         String key = "h" + id + w; Bitmap b = closed ? null : kept.get(key);
         if (b != null) return b;
         Game g = game(id); if (g == null) return null;
         float k = w / 900f; b = blank(w, h, true); if (b == null) return null;
         Canvas c = new Canvas(b); c.scale(k, k);
-        for (Object[] f : g.people) figure(c, f, k);
         draw(c, g.front, k);
         return keep(key, b);
     }
@@ -191,18 +190,24 @@ final class GameArt {
         Data d = data(); Weave w = d == null ? null : d.weaves.get(name); if (w == null) return false;
         float[] f = floats(m.get("m")); float grow = (float) Math.sqrt(Math.abs(f[0] * f[3] - f[1] * f[2])) * k;
         int cell = Math.max(4, Math.min(320, Math.round(w.size * grow)));   // the cell at the size it is seen, a whole number of pixels: sharp, and no seam
-        String key = name + cell; Bitmap b = weaves.get(key);
-        if (b == null) {
-            b = blank(cell, cell, true); if (b == null) return false;
-            Canvas c = new Canvas(b); c.scale(cell / w.size, cell / w.size);
-            Paint was = new Paint(paint); draw(c, w.steps, cell / w.size); paint.set(was);
-            weaves.put(key, b);
-        }
+        Bitmap b = cell(name, w, cell); if (b == null) return false;
         BitmapShader sh = new BitmapShader(b, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
         Matrix q = new Matrix(); q.setScale(w.size / cell, w.size / cell); q.postRotate(w.turn); q.postConcat(at);
         sh.setLocalMatrix(q); paint.setShader(sh); paint.setAlpha(alpha);
         return true;
     }
+    private Bitmap cell(String name, Weave w, int cell) {
+        String key = name + cell; Bitmap b = weaves.get(key);
+        if (b == null) {
+            b = blank(cell, cell, true); if (b == null) return null;
+            Canvas c = new Canvas(b); c.scale(cell / w.size, cell / w.size);
+            Paint was = new Paint(paint); draw(c, w.steps, cell / w.size); paint.set(was);
+            weaves.put(key, b);
+        }
+        return b;
+    }
+    /** one cell of a woven pattern, to be repeated by a drawable: a whole wall costs a few kilobytes */
+    synchronized Bitmap weave(String name, int px) { Data d = closed ? null : data(); Weave w = d == null ? null : d.weaves.get(name); return w == null ? null : cell(name, w, Math.max(4, px)); }
     private static Matrix matrix(float[] f) { Matrix m = new Matrix(); m.setValues(new float[] {f[0], f[2], f[4], f[1], f[3], f[5], 0, 0, 1}); return m; }
 
     // ---------------------------------------------------------------- the files

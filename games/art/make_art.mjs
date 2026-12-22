@@ -14,7 +14,7 @@ class Pool { constructor() { this.d = []; this.at = new Map(); } add(v) { const 
 const pat = Object.fromEntries(Object.entries(PATTERNS).map(([k, p]) => [k, { size: p.size, turn: p.turn, o: steps(p.svg) }]));
 
 export function people() {
-  return { pat: { shemagh: pat.shemagh, sadu: pat.sadu, stars: pat.stars }, people: PEOPLE.map(p => {
+  return { pat: { shemagh: pat.shemagh, sadu: pat.sadu, stars: pat.stars, sand: pat.sand }, people: PEOPLE.map(p => {
     const pool = new Pool(), e = {}; let sil = null;
     for (const f of FACES) {
       const r = p.d(p.s, f), s = steps(r.sil).map(x => [x.d, x.s ? x.w + 13 : 13]);

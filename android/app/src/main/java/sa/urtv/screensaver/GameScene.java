@@ -53,6 +53,13 @@ final class GameScene {
         root.addView(picture(place), new FrameLayout.LayoutParams(-1, -1));
         return true;
     }
+    /** a woven pattern over a whole box, cells of `cell` design pixels: the page's quiet stars, the band under it */
+    View weave(String name, float cell) {
+        Bitmap b = on ? art.weave(name, px(cell)) : null; if (b == null) return null;
+        android.graphics.drawable.BitmapDrawable d = new android.graphics.drawable.BitmapDrawable(ctx.getResources(), b);
+        d.setTargetDensity(ctx.getResources().getDisplayMetrics()); b.setDensity(ctx.getResources().getDisplayMetrics().densityDpi); d.setTileModeXY(android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT);
+        View v = new View(ctx); v.setBackground(d); v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); return v;
+    }
     private ImageView picture(Bitmap b) {
         ImageView v = new ImageView(ctx); v.setImageBitmap(b); v.setScaleType(ImageView.ScaleType.FIT_XY);
         v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO); v.setFocusable(false); return v;
@@ -72,7 +79,8 @@ final class GameScene {
         Bitmap b = art.piece(name, uw, uh, px(w)); if (b == null) return null;
         View v = picture(b); root.addView(v, box(w, w * uh / uw, x, y)); return v;
     }
-    private void sway(View v, int move, int who) {
+    /** the small move of someone who sits, or waits for their turn; nothing on a TV where nothing moves */
+    void sway(View v, int move, int who) {
         if (!moves) return;
         v.setPivotX(px(1) + v.getLayoutParams().width / 2f); v.setPivotY(v.getLayoutParams().height);
         ObjectAnimator a = ObjectAnimator.ofPropertyValuesHolder(v, PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, 0, -px(move == ACT ? 20 : 8)), PropertyValuesHolder.ofFloat(View.ROTATION, 0, move == ACT ? -2f : 1.2f));
