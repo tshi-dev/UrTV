@@ -119,6 +119,8 @@ for n, s in (("Takka's page", src["screensaver/TakkaActivity"]), ("Zadhm's page"
 for n, s, off in (("the settings' line", line, "void stop()"), ("«تلاوة»'s banner", src["home/ZadhmBanner"], "public void stop()"), ("Takka's page", src["screensaver/TakkaActivity"], "void onPause()"), ("Zadhm's page", src["home/ZadhmActivity"], "void onPause()")):
     check(f"a start that waits is taken back, and asks whether the screen is in front: {n}", "removeCallbacks(begin)" in body(s, off) and "front = false;" in body(s, off) and re.search(r"void begin\(\) \{ if \(front\) (?:come|move)\.play\(\); \}", s))
 check("a late answer puts nothing in after onPause: settings", "if (!front || adLine != null" in sett and "front = false;" in body(sett, "void onPause()") and 0 < sett.find("front = true;") < sett.find("        adAsk();\n        lite"))
+gate = src["screensaver/AdGate"]
+check("only the newest question of a screen is answered: a slow one from before the lock never brings the ad back", "NEWEST.put(a, mine);" in body(gate, "static void ask(") and "if (NEWEST.get(a) == mine && !a.isFinishing()" in body(gate, "static void ask("))
 check("a late start after onPause: «تلاوة»", "list.removeCallbacks(adReady);" in body(til, "void onPause()") and "if (front && ad != null) ad.ready();" in til)
 check("animations off or «الوضع الخفيف»: none", "Motion.move(c) > 0" in kit and "ANIMATOR_DURATION_SCALE" in kit)
 check("a stopped move stands finished, also when its view goes", "pose.at(end);" in body(kit, "void stop()") and "onViewDetachedFromWindow(View v) { stop(); }" in kit)
