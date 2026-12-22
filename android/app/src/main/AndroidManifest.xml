@@ -116,6 +116,12 @@
             android:name=".QuizGamesActivity"
             android:exported="false"
             android:screenOrientation="landscape" />
+        <!-- Takka's page, from its banner in the games list (docs/ADS.md) -->
+        <activity
+            android:name=".TakkaActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode" />
         <activity
             android:name=".QuizActivity"
             android:exported="false"

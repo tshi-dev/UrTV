@@ -49,7 +49,7 @@ public class QuizGamesActivity extends Activity {
     static final String[] NIGHT_WORDS = {S.n("وضع ليلي"), S.n("ألوان الليل"), S.n("فحم دافئ"), S.n("ليل أزرق"), S.n("بيج خافت")};
     static final String[] NIGHT_STATES = {S.n("إيقاف"), S.n("تشغيل")}, PALETTE_NAMES = {NIGHT_WORDS[2], NIGHT_WORDS[3], NIGHT_WORDS[4]};
     static final int COLS = 4;
-    private FrameLayout root; private float scale; private int sel, head, top; private Typeface display, medium; private GameLook L;   // head: 0 the tiles have the focus, 1 the night switch, 2 the night colours ; top: the first row of tiles on the screen (two rows show, the list scrolls by row)
+    private FrameLayout root; private float scale; private int sel, head, top; private FrameLayout page; private TakkaBanner ad; private boolean adOn, adMay, front, keyed; private Typeface display, medium; private GameLook L;   // head: 0 the tiles have the focus, 1 the night switch, 2 the night colours, 3 (AD) Takka's banner ; top: the first row of tiles on the screen (two rows show, the list scrolls by row)
 
     @Override protected void attachBaseContext(Context base) {
         Context e = S.wrap(base);
@@ -69,7 +69,10 @@ public class QuizGamesActivity extends Activity {
         root = new FrameLayout(this);
         root.setLayoutDirection(Dir.layout());
         root.setBackgroundColor(L.paper);
+        page = new FrameLayout(this); page.setLayoutDirection(Dir.layout());
+        root.addView(page, new FrameLayout.LayoutParams(-1, -1));   // drawn again on every key; the ad beside it is not, so its clock keeps turning
         setContentView(root);
+        adOn = AdGate.last(this).takka;   // its place is kept while the home app is asked (onResume)
         GamePackStore.sweep(this);   // a «تلقائي» pack nobody opened for 14 days goes
         sel = GameRegistry.firstFocus(shown(), GamePrefs.last(this));
         draw();
@@ -77,6 +80,38 @@ public class QuizGamesActivity extends Activity {
         shownSig = GameReleaseStore.signature();
         GameReleaseStore.warm(this, () -> runOnUiThread(this::releaseChanged));
     }
+    // ---- Takka's banner (docs/ADS.md): the list's first line, over the games, while the games' first line is shown; it scrolls away with it
+    private static final int AD = 3, AD_ROOM = 234;
+    /** the banner's place is on the screen now */
+    private boolean adHere() { return adOn && top == 0 && (head != 0 || sel < COLS); }
+
+    @Override protected void onResume() {
+        super.onResume();
+        front = true;
+        AdGate.ask(this, a -> {
+            boolean was = adOn;
+            if (a.takka && !was && keyed) return;   // never pushed in under the person's hand: from the next opening on
+            adMay = adOn = a.takka;
+            if (!adOn && head == AD) head = 0;
+            if (was != adOn) draw(); else adState();
+        });
+    }
+    @Override protected void onPause() { front = false; if (ad != null) ad.front(false); super.onPause(); }
+
+    private void adState() {
+        if (adMay && ad == null) {
+            ad = new TakkaBanner(this, AdGate.quiet(this));
+            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(TakkaBanner.W + 2 * TakkaBanner.PAD), px(TakkaBanner.H + 2 * TakkaBanner.PAD), Gravity.LEFT | Gravity.TOP);
+            p.leftMargin = px(TakkaBanner.LEFT - TakkaBanner.PAD); p.topMargin = px(TakkaBanner.TOP - TakkaBanner.PAD);
+            root.addView(ad, p);
+        }
+        if (ad == null) return;
+        boolean here = adMay && adHere();
+        ad.setVisibility(here ? View.VISIBLE : View.INVISIBLE);
+        ad.focus(head == AD, L.ink);
+        ad.front(front && here);
+    }
+
     private String shownSig = "";
     private void releaseChanged() {
         if (isFinishing() || root == null || GameReleaseStore.signature().equals(shownSig)) return;
@@ -123,20 +158,25 @@ public class QuizGamesActivity extends Activity {
         return v;
     }
     private void draw() {
-        root.removeAllViews();
+        page.removeAllViews();
         java.util.List<GameRegistry.Game> gs = shown();
         View band = new View(this); band.setBackgroundColor(L.deep);
-        root.addView(band, at(-1, 200, 0, 0));
-        TextView page = text(S.t("الألعاب"), 96, L.onDeep, true); page.setIncludeFontPadding(true); page.setLineSpacing(0, 1.15f); page.setPadding(0, 0, 0, px(14));   // the tail of «ع» is never cut
-        root.addView(page, at(640, 150, 96, 30));
+        page.addView(band, at(-1, 200, 0, 0));
+        TextView name0 = text(S.t("الألعاب"), 96, L.onDeep, true); name0.setIncludeFontPadding(true); name0.setLineSpacing(0, 1.15f); name0.setPadding(0, 0, 0, px(14));   // the tail of «ع» is never cut
+        page.addView(name0, at(640, 150, 96, 30));
         headerButtons();
         float w = 408, hgt = 336, gap = 32;
         int selRow = sel / COLS; if (selRow < top) top = selRow; if (selRow > top + 1) top = selRow - 1;
+        FrameLayout rows = page; int down = 0;
+        if (adHere()) {   // the banner has the first line's place: the games' first line under it, the next one looks out from below
+            rows = new FrameLayout(this); rows.setLayoutDirection(Dir.layout()); down = AD_ROOM;
+            page.addView(rows, at(-1, 960, 0, 0));
+        }
         for (int i = 0; i < gs.size(); i++) {
             GameRegistry.Game g = gs.get(i);
             int vis = i / COLS - top;
             if (vis < 0 || vis > 1) continue;   // the tiles of the other rows are off the screen
-            boolean focus = i == sel, live = g.ready;
+            boolean focus = i == sel && head != AD, live = g.ready;
             int words = focus ? L.onInk : live ? L.ink : L.ink(0x80);
             LinearLayout tile = new LinearLayout(this); tile.setOrientation(LinearLayout.VERTICAL); tile.setGravity(Gravity.BOTTOM); tile.setLayoutDirection(Dir.layout());
             tile.setPadding(px(32), px(24), px(32), px(28));
@@ -171,10 +211,10 @@ public class QuizGamesActivity extends Activity {
             TextView line = text(about, fit(medium, about, 30, inner, 96, 3, 1.1f), words, false); line.setMaxLines(3); line.setLineSpacing(0, 1.1f); line.setAlpha(focus ? .9f : .8f);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, px(96)); lp.topMargin = px(8);
             tile.addView(line, lp);
-            root.addView(tile, at(w, hgt, 96 + (i % COLS) * (w + gap), 236 + vis * (hgt + gap)));
+            rows.addView(tile, at(w, hgt, 96 + (i % COLS) * (w + gap), 236 + down + vis * (hgt + gap)));
         }
         LinearLayout hint = new LinearLayout(this); hint.setOrientation(LinearLayout.HORIZONTAL); hint.setLayoutDirection(Dir.layout());
-        String[] kv = {"◀ ▶ ▲ ▼", gs.size() > 2 * COLS ? S.t("الألعاب، والباقي تحت") : S.t("الألعاب"), S.t("اختيار"), S.t("افتح اللعبة"), S.t("رجوع"), S.t("الأقسام")};
+        String[] kv = {"◀ ▶ ▲ ▼", gs.size() > 2 * COLS ? S.t("الألعاب، والباقي تحت") : S.t("الألعاب"), S.t("اختيار"), head == AD ? S.t("افتح الإعلان") : S.t("افتح اللعبة"), S.t("رجوع"), S.t("الأقسام")};
         for (int i = 0; i + 1 < kv.length; i += 2) {
             TextView key = text(kv[i], 30, L.ink, false); key.setGravity(Gravity.CENTER); key.setTextAlignment(View.TEXT_ALIGNMENT_CENTER); key.setBackgroundColor(L.ink(0x24)); key.setPadding(px(16), 0, px(16), 0); key.setMinWidth(px(64));
             LinearLayout.LayoutParams kp = new LinearLayout.LayoutParams(-2, px(48)); kp.setMarginEnd(px(12));
@@ -183,7 +223,8 @@ public class QuizGamesActivity extends Activity {
             LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(-2, px(48)); wp.setMarginEnd(px(48));
             hint.addView(wv, wp);
         }
-        root.addView(hint, at(-1, 48, 96, 978));
+        page.addView(hint, at(-1, 48, 96, 978));
+        adState();
     }
 
     /** the little buttons at the top of the list, on the green band at the end of the line, pictures only: the moon (night mode: filled = on), the palette (the night colours: 1 to 3 dots filled; only while the night is on). The state is the picture; TalkBack reads it. */
@@ -200,7 +241,7 @@ public class QuizGamesActivity extends Activity {
             GradientDrawable bg = new GradientDrawable(); bg.setColor(focus ? L.ink : L.tile); bg.setStroke(px(focus ? 6 : 4), focus ? L.saff : L.ink);
             b.setBackground(bg);
             FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(size), px(size), Gravity.END | Gravity.TOP); p.setMarginEnd(px(x1)); p.topMargin = px(64);
-            root.addView(b, p);
+            page.addView(b, p);
             x1 += size + gap;
         }
     }
@@ -212,14 +253,21 @@ public class QuizGamesActivity extends Activity {
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (e.getAction() != KeyEvent.ACTION_DOWN) return super.dispatchKeyEvent(e);
         int k = e.getKeyCode(), n = shown().size();
+        keyed = true;
         int dx = k == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : k == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : 0;
         if (Dir.rtl()) dx = -dx;
         int dy = k == KeyEvent.KEYCODE_DPAD_UP ? -1 : k == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : 0;
         boolean okKey = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER || k == KeyEvent.KEYCODE_BUTTON_A;
+        if (head == AD) {   // Takka's banner: down to the games, up to the little buttons, OK opens its page; the sides stay
+            if (dy != 0) { head = dy > 0 ? 0 : 1; draw(); return true; }
+            if (dx != 0) return true;
+            if (okKey) { if (e.getRepeatCount() == 0) startActivity(new Intent(this, TakkaActivity.class)); return true; }
+            return super.dispatchKeyEvent(e);
+        }
         if (head != 0) {   // the focus is on the night switch (1) or the night colours (2); the colours sit toward the start, so a step toward the end leads to the switch
             int[] hs = heads(), at = {0};
             for (int i = 0; i < hs.length; i++) if (hs[i] == head) at[0] = i;
-            if (dy > 0) { head = 0; draw(); return true; }
+            if (dy > 0) { head = adMay && adHere() ? AD : 0; draw(); return true; }
             if (dx != 0) { int to = Math.max(0, Math.min(hs.length - 1, at[0] + (dx < 0 ? 1 : -1))); if (hs[to] != head) { head = hs[to]; draw(); } return true; }
             if (okKey) {
                 if (head == 1) { GamePrefs.setNight(this, GamePrefs.night(this) == GamePrefs.NIGHT_ON ? GamePrefs.NIGHT_OFF : GamePrefs.NIGHT_ON); }
@@ -229,7 +277,7 @@ public class QuizGamesActivity extends Activity {
             }
             return super.dispatchKeyEvent(e);
         }
-        if (dy < 0 && sel < COLS) { head = 1; draw(); return true; }   // up from the first line of tiles reaches the night switch
+        if (dy < 0 && sel < COLS) { head = adMay && adHere() ? AD : 1; draw(); return true; }   // up from the first line of tiles reaches Takka's banner, or the night switch
         if (dx != 0) { if (sel % COLS + dx >= 0 && sel % COLS + dx < COLS && sel + dx < n) { sel += dx; draw(); } return true; }
         if (dy != 0) { int to = sel + dy * COLS; if (to >= 0 && to < n) { sel = to; draw(); } return true; }
         if (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER || k == KeyEvent.KEYCODE_BUTTON_A) {
