@@ -818,10 +818,10 @@ final class Prefs {
         int all = Own.count(ctx), dark = NightPics.numbers(OwnDark.known(ctx), all).length;
         boolean home = !"off".equals(homeMineEffective()) && !Own.ALBUM.equals(homeMineEffective()), saver = !Own.ALBUM.equals(Own.mode(ctx));
         boolean theirs = all > 0 && (home || saver), only = Own.ONLY.equals(homeMineEffective()) || Own.ONLY.equals(Own.mode(ctx));
-        if (cityChosen()) return !theirs ? "من العشاء إلى الفجر، صور غامقة بدل خلفيتك" : dark == 0 ? "من العشاء إلى الفجر، صورنا بدل صورك الفاتحة"
-                : NightPics.alone(dark, all, only) ? "من العشاء إلى الفجر، الغامق من صورك" : "من العشاء إلى الفجر، صورك الغامقة وصورنا";
-        return !theirs ? "من ٨ مساءً إلى ٥ الفجر، صور غامقة" : dark == 0 ? "من ٨ مساءً إلى ٥ الفجر، صورنا الغامقة"
-                : NightPics.alone(dark, all, only) ? "من ٨ مساءً إلى ٥ الفجر، صورك الغامقة" : "من ٨ مساءً إلى ٥ الفجر، صورك الغامقة وصورنا";
+        if (cityChosen()) return !theirs ? "مفعّل من العشاء إلى الفجر، صور غامقة بدل خلفيتك" : dark == 0 ? "مفعّل من العشاء إلى الفجر، صورنا بدل صورك الفاتحة"
+                : NightPics.alone(dark, all, only) ? "مفعّل من العشاء إلى الفجر، الغامق من صورك" : "مفعّل من العشاء إلى الفجر، صورك الغامقة وصورنا";
+        return !theirs ? "مفعّل من ٨ مساءً إلى ٥ الفجر، صور غامقة" : dark == 0 ? "مفعّل من ٨ مساءً إلى ٥ الفجر، صورنا الغامقة"
+                : NightPics.alone(dark, all, only) ? "مفعّل من ٨ مساءً إلى ٥ الفجر، صورك الغامقة" : "مفعّل من ٨ مساءً إلى ٥ الفجر، صورك الغامقة وصورنا";
     }
     boolean tasksPill() { return sp.getBoolean("tasksPill", true); }
     void setTasksPill(boolean v) { sp.edit().putBoolean("tasksPill", v).apply(); }
