@@ -15,7 +15,8 @@ import sa.urtv.home.phone.Json;
  *   {"urtv_backup": 1, "made": "2026-12-01", "version": "4.4…",
  *    "saver": {"look": ["s", "glass"], "clock24": ["b", true], …},     the screensaver app's settings (its "settings" file)
  *    "home":  {"dock": ["s", "pkg,pkg"], …},                            the home's own (favourites, their order, hidden apps, names, the remote)
- *    "adhan": {"adhan_voice": ["i", "3"], …}}                           the adhan's choices (the home's "tilawah" file)
+ *    "adhan": {"adhan_voice": ["i", "3"], …},                           the adhan's choices, the chosen reciter and station (the home's "tilawah" file)
+ *    "control": …, "duas": …, "games": …, "taught": …}                  «مركز التحكم», the duas, the games' settings, the taught buttons
  *
  * A value is [type, value]: b (true/false), i (a whole number, as text), l (a long, as text), f (a fraction, as text), s (text). Versioned: a file
  * of a newer format is refused whole; a key this version does not know, a value of the wrong type, and anything else in the file are left out (and
@@ -30,7 +31,10 @@ public final class BackupRule {
     public static final int FORMAT = 1;
     public static final String MARK = "urtv_backup", SAVER = "saver", HOME = "home", ADHAN = "adhan";
     public static final int MAX_CHARS = 256 * 1024, MAX_VALUE = 4000;
-    static final String[] SECTIONS = {SAVER, HOME, ADHAN};
+    /** 4.4: later sections; an app that does not know one leaves it out, so the format stays 1 */
+    public static final String CONTROL = "control", DUAS = "duas", GAMES = "games", TAUGHT = "taught";
+    static final int MAX_DUAS = 32000;
+    static final String[] SECTIONS = {SAVER, HOME, ADHAN, CONTROL, DUAS, GAMES, TAUGHT};
 
     // ---- the allow-lists: key -> type (b i l f s); a key ending in '*' is a prefix, the rest of the key matching TAIL
 
@@ -46,13 +50,21 @@ public final class BackupRule {
         "i", "adhanLead barPercent hijriOffset teamCap wallDim surfacePercent*");
     private static final Map<String, Character> HOME_KEYS = keys(
         "s", "dock apps_order hidden shown names input_names key_app_*",
-        "b", "dock_exact back_saver");
+        "b", "dock_exact back_saver phone_message phone_message_over_apps");
     private static final Map<String, Character> ADHAN_KEYS = keys(
         "b", "adhan_on adhan_short adhan_stopkey adhan_takbir adhan_notice adhan_saver_only adhan_saver_at adhan_volume_tv friday_dhuhr iqama_notice quiet_on ps_*",
-        "i", "adhan_voice adhan_fajr_voice adhan_volume iqama_volume quiet_adhan quiet_from quiet_to",
-        "s", "reciter_favs iqama_sound pp_* pv_*");
+        "i", "adhan_voice adhan_fajr_voice adhan_volume iqama_volume quiet_adhan quiet_from quiet_to station station_order",
+        "s", "reciter reciter_favs iqama_sound pp_* pv_*");
+    /** «مركز التحكم»: the rows' order, what is unticked, the shape */
+    private static final Map<String, Character> CONTROL_KEYS = keys("s", "rows off known layout");
+    private static final Map<String, Character> DUAS_KEYS = keys("s", "items");
+    /** the games' settings, as the screensaver's GamesCopy names them */
+    private static final Map<String, Character> GAMES_KEYS = keys("b", "sound quizKids quizSound", "i", "night palette filter quizLevel quizCount packMode_*",
+        "s", "quizCat chips_*");
+    /** «علّم زر»: taken back only on the same model of TV (key codes differ from one remote to another) */
+    private static final Map<String, Character> TAUGHT_KEYS = keys("s", "model keys names");
     /** what may follow a prefix key: a short id (a remote button, a surface, a prayer's number) */
-    private static final String TAIL = "[A-Za-z0-9]{1,24}";
+    private static final String TAIL = "[A-Za-z0-9-]{1,24}";
 
     private static Map<String, Character> keys(String... typeAndNames) {
         Map<String, Character> m = new LinkedHashMap<>();
@@ -61,7 +73,16 @@ public final class BackupRule {
     }
 
     static Map<String, Character> allowed(String section) {
-        return SAVER.equals(section) ? SAVER_KEYS : HOME.equals(section) ? HOME_KEYS : ADHAN.equals(section) ? ADHAN_KEYS : new LinkedHashMap<String, Character>();
+        switch (section) {
+            case SAVER: return SAVER_KEYS;
+            case HOME: return HOME_KEYS;
+            case ADHAN: return ADHAN_KEYS;
+            case CONTROL: return CONTROL_KEYS;
+            case DUAS: return DUAS_KEYS;
+            case GAMES: return GAMES_KEYS;
+            case TAUGHT: return TAUGHT_KEYS;
+            default: return new LinkedHashMap<>();
+        }
     }
 
     /** the type a key of a section must have, or 0 when the key is not in the backup at all */
@@ -83,11 +104,15 @@ public final class BackupRule {
     }
 
     /** a value that may go in the file or come back from one: the right type, text of a sane length with no web address and no control character but a line break */
-    static boolean safe(char type, Object v) {
+    static boolean safe(char type, Object v) { return safe(type, v, MAX_VALUE); }
+
+    private static int max(String section) { return DUAS.equals(section) ? MAX_DUAS : MAX_VALUE; }
+
+    private static boolean safe(char type, Object v, int max) {
         if (type == 0 || typeOfValue(v) != type) return false;
         if (!(v instanceof String)) return !(v instanceof Float) || !((Float) v).isNaN() && !((Float) v).isInfinite();
         String s = (String) v;
-        if (s.length() > MAX_VALUE || s.toLowerCase(java.util.Locale.ROOT).contains("://")) return false;
+        if (s.length() > max || s.toLowerCase(java.util.Locale.ROOT).contains("://")) return false;
         for (int i = 0; i < s.length(); i++) { char c = s.charAt(i); if (c < 0x20 && c != '\n') return false; }
         return true;
     }
@@ -98,7 +123,7 @@ public final class BackupRule {
         if (all == null) return out;
         for (Map.Entry<String, ?> e : all.entrySet()) {
             char t = typeOf(section, e.getKey());
-            if (safe(t, e.getValue())) out.put(e.getKey(), e.getValue());
+            if (safe(t, e.getValue(), max(section))) out.put(e.getKey(), e.getValue());
         }
         return out;
     }
@@ -113,6 +138,8 @@ public final class BackupRule {
         root.put("version", version == null ? "" : version);
         for (String sec : SECTIONS) {
             if (sections == null || sections.get(sec) == null) continue;
+            // no duas, no taught button: nothing to say (an empty list would take the other TV's away)
+            if (DUAS.equals(sec) && blank(sections.get(sec).get("items")) || TAUGHT.equals(sec) && blank(sections.get(sec).get("keys"))) continue;
             Map<String, Object> out = new LinkedHashMap<>();
             for (Map.Entry<String, Object> e : keep(sec, sections.get(sec)).entrySet()) {
                 List<Object> pair = new ArrayList<>();
@@ -125,6 +152,8 @@ public final class BackupRule {
         }
         return pretty(Json.write(root));
     }
+
+    private static boolean blank(Object v) { return !(v instanceof String) || ((String) v).isEmpty(); }
 
     /** one section per line, so a person who opens the file sees its shape (the JSON is the same) */
     private static String pretty(String json) {
@@ -184,7 +213,7 @@ public final class BackupRule {
                 String key = String.valueOf(kv.getKey());
                 Object v = value(kv.getValue());
                 char want = typeOf(sec, key);
-                if (v == null || !safe(want, v)) { r.ignored++; continue; }
+                if (v == null || !safe(want, v, max(sec))) { r.ignored++; continue; }
                 out.put(key, v);
             }
             r.values.put(sec, out);
@@ -283,12 +312,35 @@ public final class BackupRule {
         List<Change> out = new ArrayList<>();
         for (Map.Entry<String, Map<String, Object>> sec : file.values.entrySet()) {
             Map<String, ?> have = now == null || now.get(sec.getKey()) == null ? new LinkedHashMap<String, Object>() : now.get(sec.getKey());
+            if (GAMES.equals(sec.getKey()) && (now == null || now.get(GAMES) == null)) continue;   // an older screensaver: it could not take them
+            if (TAUGHT.equals(sec.getKey()) && otherModel(now, file)) continue;
             for (Map.Entry<String, Object> e : sec.getValue().entrySet()) {
+                if (TAUGHT.equals(sec.getKey()) && e.getKey().equals("model")) continue;
                 Object before = have.get(e.getKey());
                 if (!e.getValue().equals(before)) out.add(new Change(sec.getKey(), e.getKey(), before, e.getValue()));
             }
         }
         return out;
+    }
+
+    /** the file has taught buttons of another model of TV (or says none): they are not taken, and the screen says so */
+    public static boolean otherModel(Map<String, Map<String, ?>> now, Read file) {
+        Map<String, Object> t = file.values.get(TAUGHT);
+        if (t == null || blank(t.get("keys"))) return false;
+        Object here = now == null || now.get(TAUGHT) == null ? null : now.get(TAUGHT).get("model");
+        return here == null || !here.equals(t.get("model"));
+    }
+
+    /**
+     * A dua's sound on this TV. The person's own files («a:ID») are not in the backup and their numbers differ from one TV to another, so one is
+     * kept only for a file of the same name here (the same number first); "" when there is none: the dua comes back off. Anything else as it is.
+     */
+    static String duaSound(String sound, String file, Map<Integer, String> here) {
+        if (sound == null || !sound.startsWith("a:")) return sound == null ? "" : sound;
+        if (file == null || file.isEmpty()) return "";
+        for (Map.Entry<Integer, String> e : here.entrySet()) if (sound.equals("a:" + e.getKey()) && file.equals(e.getValue())) return sound;
+        for (Map.Entry<Integer, String> e : here.entrySet()) if (file.equals(e.getValue())) return "a:" + e.getKey();
+        return "";
     }
 
     /** the values of one section a restore writes (only the changed ones) */
@@ -301,13 +353,26 @@ public final class BackupRule {
     // the groups the confirm screen names, in this order: [group name, keys (a prefix ends in '*')]
     static final String[][] GROUPS = {
         {S.n("المدينة والموقع"), "cityName cityLat cityLon cityTz cityCountry pageZone"},
-        {S.n("الصلاة والأذان"), "prayerMethod prayerAdj prayerAdjOn adhanBar adhanLead sunrise prayerBar hijriOffset adhan_* friday_dhuhr iqama_* quiet_* pp_* ps_* pv_* reciter_favs"},
+        {S.n("الصلاة والأذان"), "prayerMethod prayerAdj prayerAdjOn adhanBar adhanLead sunrise prayerBar hijriOffset adhan_* friday_dhuhr iqama_* quiet_* pp_* ps_* pv_* reciter reciter_favs station station_order"},
         {S.n("المفضلة وترتيب التطبيقات"), "dock dock_exact apps_order hidden shown names input_names favBar"},
         {S.n("أزرار الريموت"), "key_app_* keyApp_* back_saver backSaver backTwice homeExit"},
         {S.n("المباريات والأسواق"), "teams leagues tournaments tournamentsOff teamCap matchApp matchesToday kickoff* formStyle fbHideDone markets stocks marketsOn mkStyle stkChg shows events genres langs minRating"},
         {S.n("شاشة التوقف"), "design bar barAt wxAt clockSize panel panel2 slot cd cdName yearStrip occasion national quoteEvery verseKind nightDim showWeek photoMinutes packsOn packShares oursOn wxMore"},
+        {S.n("مركز التحكم"), ""},
+        {S.n("الأدعية والتذكيرات"), ""},
+        {S.n("الألعاب"), ""},
         {S.n("الشكل والشاشة الرئيسية"), "*"},
     };
+
+    private static int group(Change c) {
+        switch (c.section) {
+            case CONTROL: return 6;
+            case DUAS: return 7;
+            case GAMES: return 8;
+            case TAUGHT: return 3;   // «أزرار الريموت»
+            default: return group(c.key);
+        }
+    }
 
     /** the group a key is in (the last group takes the rest) */
     static int group(String key) {
@@ -324,8 +389,10 @@ public final class BackupRule {
         List<String> out = new ArrayList<>();
         int[] per = new int[GROUPS.length];
         String cityBefore = null, cityAfter = null;
+        boolean taught = false;
         for (Change c : changes) {
-            per[group(c.key)]++;
+            if (!c.section.equals(TAUGHT) || !taught) per[group(c)]++;   // the taught buttons count once (their numbers and their names)
+            taught |= c.section.equals(TAUGHT);
             if (c.key.equals("cityName")) { cityBefore = c.before instanceof String ? (String) c.before : ""; cityAfter = (String) c.after; }
         }
         if (cityAfter != null) out.add(cityBefore == null || cityBefore.isEmpty() ? S.n("المدينة") + ": " + cityAfter : S.n("المدينة") + ": " + cityBefore + " ← " + cityAfter);
