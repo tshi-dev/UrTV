@@ -2291,7 +2291,7 @@ public class MainActivity extends Activity {
                 .setComponent(app.component)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))));
         card.setOnFocusChangeListener((v, has) -> {
-            if (couch != null && inDock) { couchFocus(v, shine, has); if (has) { optionsHint(false); title.setText(app.label); } return; }
+            if (couch != null && inDock) { couchFocus(v, has); if (has) { optionsHint(false); title.setText(app.label); } return; }
             final int dbg = dbgFocus;   // 0 normally: every switch below is off (dock.sh debug nolift|noglow|noshine|noscale|notitle|plainfocus)
             final boolean zoom = inDock && appsZoom;   // 4.4 «شكل التطبيقات: تكبير وظل»: larger with a soft shadow, no ring, the name under it
             float s = has ? (inDock ? (zoom ? FavBar.ZOOM_SCALE : FavBar.FOCUS_SCALE) : 1.1f) : 1f;   // the owner (19 Nov): the focus is the size, also on a weak TV and in «tvOS» (no ring); a weak TV sets it at once (Motion)
@@ -2336,16 +2336,17 @@ public class MainActivity extends Activity {
     }
 
     /** «كنبة»: the focused icon grows, comes up a little and has a white ring; its name under the tray (LAYOUT.md §10) */
-    private void couchFocus(View v, View ring, boolean has) {
+    private void couchFocus(View v, boolean has) {
+        final CouchRing ring = CouchRing.of(v, sh());
         long ms = Motion.move(this) == 0 || !motionOn() ? 0 : CouchPlan.FOCUS_MS;
         float s = has ? CouchPlan.FOCUS : 1f;
         v.animate().scaleX(s).scaleY(s).translationY(has ? -bar(CouchPlan.LIFT) : 0).translationZ(has ? dp(2 * GlowLook.LIFT_DP) : 0)
-                .setInterpolator(Motion.ease()).setStartDelay(0).setDuration(ms).withEndAction(has ? this::placeName : null).start();
-        ring.animate().alpha(has ? 1f : 0f).setDuration(ms).start();
+                .setInterpolator(Motion.ease()).setStartDelay(0).setDuration(ms).setUpdateListener(a -> ring.show(has ? a.getAnimatedFraction() : 1f - a.getAnimatedFraction()))
+                .withEndAction(() -> { v.animate().setUpdateListener(null); ring.show(v.hasFocus() ? 1f : 0f); if (has) placeName(); }).start();
         if (!has) return;
         lastFocusedId = v.getId();
         nameCard = v;
-        fadeGlow(0.35f);
+        fadeGlow(1f);   // the scene as it is: only the grid of apps dims it
         glideTo(0);
         placeName();
     }
@@ -4209,9 +4210,8 @@ public class MainActivity extends Activity {
         if (lightNow) mark.ink(palette().ink);
         card.addView(mark, new FrameLayout.LayoutParams(-1, -1));
         card.setOnClickListener(v -> openAllApps());
-        final View ring = couchMark(card);
         card.setOnFocusChangeListener((v, has) -> {
-            if (couch != null) { couchFocus(v, ring, has); return; }
+            if (couch != null) { couchFocus(v, has); return; }
             scaleTo(v, has ? FavBar.ZOOM_SCALE : 1f);   /* the owner (19 Nov, no ring): the size is the focus, also on a weak TV */   // a weak TV: nothing grows
             v.animate().translationZ(has ? dp(2 * GlowLook.LIFT_DP) : 0).setInterpolator(Motion.ease()).setDuration(Motion.move(MainActivity.this)).start();
             if (!has) return;
@@ -4256,9 +4256,8 @@ public class MainActivity extends Activity {
         card.addView(gear, new FrameLayout.LayoutParams(-1, -1));
         card.setOnClickListener(v -> openSettingsScreen());
         if (couch != null) { bg.setColor(0x21FFFFFF); gear.setPadding(bar(32), bar(32), bar(32), bar(32)); }
-        final View ring = couchMark(card);
         card.setOnFocusChangeListener((v, has) -> {
-            if (couch != null) { couchFocus(v, ring, has); return; }
+            if (couch != null) { couchFocus(v, has); return; }
             scaleTo(v, has ? FavBar.ZOOM_SCALE : 1f);
             v.animate().translationZ(has ? dp(2 * GlowLook.LIFT_DP) : 0).setInterpolator(Motion.ease()).setDuration(Motion.move(MainActivity.this)).start();
             if (has) { lastFocusedId = v.getId(); nameCard = v; title.setText(S.t("الإعدادات")); placeName(); }   // the name above the tray is its own (run 21: the last app's stayed)
@@ -4271,16 +4270,6 @@ public class MainActivity extends Activity {
         settingsBox = box;
         settingsCard = card;
         dockRow.addView(box);
-    }
-
-    /** the focus ring of «كنبة» on one of the row's own two tiles; null in the other looks */
-    private View couchMark(FrameLayout card) {
-        if (couch == null) return null;
-        View v = new View(this);
-        v.setBackground(couchRing());
-        v.setAlpha(0f);
-        card.addView(v, new FrameLayout.LayoutParams(-1, -1));
-        return v;
     }
 
     private int sh() { return getResources().getDisplayMetrics().heightPixels; }
@@ -4778,7 +4767,7 @@ public class MainActivity extends Activity {
             if (wallFront.getDrawable() == null) nextWallpaper();
         }
         clockBlock.setVisibility(want ? View.INVISIBLE : View.VISIBLE);
-        pillBar.couch(want ? couch.glass : null, centerPill, sh());
+        pillBar.couch(want ? couch.glass : null, centerPill, want ? couch.date : null, sh());
         bigClockOn = want;
         paletteLook = "";   // every colour again
         if (sideCards != null) sideCards.drop();

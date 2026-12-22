@@ -47,11 +47,13 @@ final class PillBar extends LinearLayout {
     void mains(View... v) { for (View x : v) if (x != null) mains.add(x); }
 
     private CouchGlass.Pane couch;   // 4.4 «كنبة» (LAYOUT.md §10): one round glass button at the grid's corner; the others come out beside it as before
-    private View only;
+    private View only, date;
     private int screenH;
 
-    /** the look «كنبة» (its glass), with the one button that stays; null: the bar as it was */
-    void couch(CouchGlass glass, View button, int screenH) {
+    /** the look «كنبة» (its glass), with the one button that stays and the date in the middle, which gives way to the open row; null: the bar as it was */
+    void couch(CouchGlass glass, View button, View date, int screenH) {
+        if (this.date != null) this.date.setAlpha(1f);
+        this.date = date;
         couch = glass == null ? null : glass.pane(this, CouchPlan.ROUND, 0);
         only = button;
         this.screenH = screenH;
@@ -69,11 +71,27 @@ final class PillBar extends LinearLayout {
         setScaleX(k);
         setScaleY(k);
         float in = CouchPlan.px(CouchPlan.SIDE, screenH) - CouchPlan.px(HomeGrid.EDGE, screenH) - Math.round(4 * dp);
+        int air = getWidth();   // the end button's own margin: the button itself stands on the edge
+        for (int i = 0; i < getChildCount(); i++) {
+            View v = getChildAt(i);
+            if (v.getVisibility() == VISIBLE && v.getWidth() > 0) air = Math.min(air, rtl ? v.getLeft() : getWidth() - v.getRight());
+        }
+        in -= air * k;
         setTranslationX(rtl ? in : -in);
         setTranslationY(CouchPlan.px(CouchPlan.BUTTON_TOP, screenH) - Math.round(36 * dp));
     }
 
-    @Override protected void onLayout(boolean changed, int l, int t, int r, int b) { super.onLayout(changed, l, t, r, b); corner(); }
+    @Override protected void onLayout(boolean changed, int l, int t, int r, int b) { super.onLayout(changed, l, t, r, b); corner(); aside(); }
+
+    /** the open row reaches the date: the date is away until it closes */
+    private void aside() {
+        if (date == null || date.getWidth() == 0) return;
+        int[] me = new int[2], it = new int[2];
+        getLocationInWindow(me);
+        date.getLocationInWindow(it);
+        boolean over = me[0] < it[0] + date.getWidth() && it[0] < me[0] + getWidth() * getScaleX();
+        date.setAlpha(over ? 1f - open : 1f);
+    }
 
     private boolean stays(View v) {
         if (couch == null || only == null || only.getParent() != this || only.getVisibility() != VISIBLE) return mains.contains(v);

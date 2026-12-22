@@ -13,12 +13,13 @@ final class CouchDepth {
     final int top;
     final String cut;    // the cut-out's file; null: none
     final int[] at;      // its box
+    final int tint;      // the scene's own dark for the shades and the glass; -1: from its colours (CouchPlan.tint)
     private final long bytes;
 
-    private CouchDepth(long bytes, int top, String cut, int[] at) { this.bytes = bytes; this.top = top; this.cut = cut; this.at = at; }
+    private CouchDepth(long bytes, int top, String cut, int[] at, int tint) { this.tint = tint; this.bytes = bytes; this.top = top; this.cut = cut; this.at = at; }
 
     /** the clock in front of the picture, at its usual height: a photo of the person's own, a scene the table does not know */
-    static final CouchDepth FRONT = new CouchDepth(0, CouchPlan.CLOCK_TOP, null, null);
+    static final CouchDepth FRONT = new CouchDepth(0, CouchPlan.CLOCK_TOP, null, null, -1);
 
     static Map<String, CouchDepth> parse(String tsv) {
         Map<String, CouchDepth> m = new HashMap<>();
@@ -33,7 +34,7 @@ final class CouchDepth {
                     String[] b = f[5].split(",");
                     at = new int[] {Integer.parseInt(b[0]), Integer.parseInt(b[1]), Integer.parseInt(b[2]), Integer.parseInt(b[3])};
                 }
-                m.put(f[0] + "/" + f[1], new CouchDepth(Long.parseLong(f[2]), Integer.parseInt(f[3]), at == null ? null : f[4], at));
+                m.put(f[0] + "/" + f[1], new CouchDepth(Long.parseLong(f[2]), Integer.parseInt(f[3]), at == null ? null : f[4], at, f.length > 6 && !"-".equals(f[6]) ? Integer.parseInt(f[6], 16) : -1));
             } catch (RuntimeException e) {
                 // left out: the clock in front
             }

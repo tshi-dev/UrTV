@@ -167,7 +167,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         io.execute(() -> {
             final Picture p = new Picture();
             p.depth = CouchDepth.FRONT;
-            p.baked = CouchGlass.bake(photo, Ram.low(app));
+            p.baked = CouchGlass.bake(photo, Ram.low(app), -1);
             try {
                 Bitmap small = Bitmap.createScaledBitmap(photo, GlassStyle.W, GlassStyle.H, true);
                 int[] px = new int[GlassStyle.W * GlassStyle.H];
@@ -237,7 +237,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
             b.recycle();
         }
         p.pale = s.dark;
-        p.baked = CouchGlass.bake(p.photo, Ram.low(app));
+        p.baked = CouchGlass.bake(p.photo, Ram.low(app), p.depth.tint);
         p.time = t;
         p.art = art(p, t);
         return p.art == null ? miss(s, "clock") : p;

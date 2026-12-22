@@ -3,6 +3,7 @@ package sa.urtv.home;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapShader;
+import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
@@ -10,6 +11,7 @@ import android.graphics.ComposeShader;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
 import android.graphics.Rect;
@@ -48,52 +50,76 @@ final class CouchClock {
     static Art draw(String time, Typeface face, Bitmap glass, boolean pale, int tint, int top, Cut cut, int w, int h) {
         try {
             float k = h / 1080f;
-            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG | Paint.LINEAR_TEXT_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-            p.setTypeface(face);
-            p.setTextScaleX(1f / CouchPlan.TALL);
-            p.setLetterSpacing(CouchPlan.SPACING * CouchPlan.TALL);
+            Path digits = digits(time, face, k);
+            RectF b = new RectF();
+            digits.computeBounds(b, true);
+            if (b.isEmpty()) return null;
+            digits.offset(Math.round(w / 2f - b.centerX()), Math.round(top * k));   // the digits' top at top, the middle on the screen's own
+            digits.computeBounds(b, true);
             Rect r = new Rect();
-            // the face's own ٨ (8) is DIGIT high whatever the font: the same size at every minute, so the digits never grow or shrink from one to the next
-            p.setTextSize(200);
-            String eight = time.matches(".*[0-9].*") ? "8" : "٨";
-            p.getTextBounds(eight, 0, 1, r);
-            if (r.height() <= 0) return null;
-            p.setTextSize(200f * CouchPlan.DIGIT * k / r.height());
-            p.getTextBounds(eight, 0, 1, r);
-            float foot = top * k - r.top;   // the line the digits stand on
-            p.getTextBounds(time, 0, time.length(), r);
-            if (r.width() <= 0) return null;
-            float x = Math.round(w / 2f - r.width() / 2f - r.left);
-            foot = Math.round(foot);
-            int pad = CouchPlan.px(44, h);
-            int left = Math.max(0, (int) x + r.left - pad), right = Math.min(w, (int) x + r.right + pad), up = Math.max(0, (int) foot + r.top - pad), down = Math.min(h, (int) foot + r.bottom + pad);
+            b.roundOut(r);
+            int pad = CouchPlan.px(52, h);
+            int left = Math.max(0, r.left - pad), right = Math.min(w, r.right + pad), up = Math.max(0, r.top - pad), down = Math.min(h, r.bottom + pad);
             Bitmap bm = Bitmap.createBitmap(right - left, down - up, Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(bm);
             c.translate(-left, -up);
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
+            // the shadow first, alone: a shape with a shader casts its own light colours, a glow instead of a shadow
+            p.setColor(CouchPlan.alpha(pale ? 0.16f : 0.42f, pale ? 0xFFFFFF : tint));
+            p.setMaskFilter(new BlurMaskFilter(23 * k, BlurMaskFilter.Blur.NORMAL));
+            c.save();
+            c.translate(0, 8 * k);
+            c.drawPath(digits, p);
+            c.restore();
+            p.setMaskFilter(null);
             p.setColor(0xFFFFFFFF);
-            p.setShader(fill(glass, pale, foot + r.top, foot, w, h));
-            p.setShadowLayer(14 * k, 0, 8 * k, CouchPlan.alpha(pale ? 0.16f : 0.4f, pale ? 0xFFFFFF : tint));
-            c.drawText(time, x, foot, p);
-            p.clearShadowLayer();
+            p.setShader(fill(glass, pale, r.top, top * k + CouchPlan.DIGIT * k, w, h));
+            c.drawPath(digits, p);
             p.setShader(null);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(Math.max(1f, k));
             p.setColor(pale ? 0x40FFFFFF : 0x59FFFFFF);
-            c.drawText(time, x, foot, p);
+            c.drawPath(digits, p);
             if (cut != null) {
                 Paint out = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
                 out.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_OUT));
                 c.drawBitmap(cut.alpha, null, new RectF(cut.at[0] * k, cut.at[1] * k, (cut.at[0] + cut.at[2]) * k, (cut.at[1] + cut.at[3]) * k), out);
             }
-            return new Art(bm, left, up, new int[] {(int) x + r.left, (int) foot + r.top, (int) x + r.right, (int) foot + r.bottom});
+            return new Art(bm, left, up, new int[] {r.left, r.top, r.right, r.bottom});
         } catch (RuntimeException | OutOfMemoryError e) {
             return null;
         }
     }
 
+    /**
+     * The digits' own outlines, one beside the other, the top of ٨ (or 8) at y 0 and DIGIT high whatever the font: the same size at every minute, so the digits
+     * never grow or shrink from one to the next. Outlines, not text: Android measures large text a few px off and spaces Arabic digits as it likes.
+     */
+    static Path digits(String time, Typeface face, float k) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.LINEAR_TEXT_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+        p.setTypeface(face);
+        p.setTextSize(200);
+        Path one = new Path(), all = new Path();
+        RectF b = new RectF();
+        p.getTextPath(time.matches(".*[0-9].*") ? "8" : "٨", 0, 1, 0, 0, one);
+        one.computeBounds(b, true);
+        if (b.isEmpty()) return all;
+        float tall = CouchPlan.DIGIT * k / b.height(), wide = tall / CouchPlan.TALL, x = 0, foot = -b.top;
+        for (int i = 0; i < time.length(); i++) {
+            one.reset();
+            p.getTextPath(time, i, i + 1, x, foot, one);
+            all.addPath(one);
+            x += p.measureText(time, i, i + 1) + 200 * CouchPlan.SPACING;
+        }
+        Matrix m = new Matrix();
+        m.setScale(wide, tall);
+        all.transform(m);
+        return all;
+    }
+
     /** the sky's own colours, lit from the foot up (the approved picture): the blurred copy brightened, then near white where the digits meet the horizon */
     private static Shader fill(Bitmap glass, boolean pale, float top, float foot, int w, int h) {
-        int[] light = pale ? new int[] {0xFF1B2126, 0xFF2A3238} : new int[] {0x4DFFFFFF, 0xA6FFFFFF, 0xE6FFFFFF};
+        int[] light = pale ? new int[] {0xFF1B2126, 0xFF2A3238} : new int[] {0x4DFFFFFF, 0xA6FFF8F8, 0xF0FFF6F1};
         Shader up = pale ? new LinearGradient(0, top, 0, foot, light, null, Shader.TileMode.CLAMP) : new LinearGradient(0, top, 0, foot, light, new float[] {0.08f, 0.48f, 0.86f}, Shader.TileMode.CLAMP);
         if (pale) return up;
         if (glass == null) return new LinearGradient(0, top, 0, foot, 0xFFD9DCE8, 0xFFFFFFFF, Shader.TileMode.CLAMP);

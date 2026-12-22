@@ -40,8 +40,8 @@ final class CouchGlass {
 
     CouchGlass(boolean weak) { flat = weak; }
 
-    /** off the UI thread: the photo as the screen shows it, small, under the look's shade, blurred once */
-    static Baked bake(Bitmap photo, boolean weak) {
+    /** off the UI thread: the photo as the screen shows it, small, under the look's shade, blurred once; {@code own}: the scene's own dark (-1: from its colours) */
+    static Baked bake(Bitmap photo, boolean weak, int own) {
         if (photo == null) return new Baked(null, CouchPlan.tint(null));
         try {
             int w = GlassStyle.W, h = GlassStyle.H;
@@ -50,7 +50,7 @@ final class CouchGlass {
             small.getPixels(px, 0, w * 2, 0, 0, w * 2, h * 2);
             if (small != photo) small.recycle();
             px = GlassStyle.downscale(px, w * 2, h * 2);
-            int tint = CouchPlan.tint(px);
+            int tint = own >= 0 ? own : CouchPlan.tint(px);
             if (weak) return new Baked(null, tint);
             int[] shade = CouchPlan.shade(tint);
             for (int y = 0; y < h; y++) {
@@ -61,7 +61,7 @@ final class CouchGlass {
                 int over = Math.round(a * 255) << 24 | tint;
                 for (int x = 0; x < w; x++) px[y * w + x] = Look.over(over, px[y * w + x]);
             }
-            return new Baked(Bitmap.createBitmap(GlassStyle.blur(px, w, h), w, h, Bitmap.Config.ARGB_8888), tint);
+            return new Baked(Bitmap.createBitmap(GlassStyle.blur(px, w, h, 2), w, h, Bitmap.Config.ARGB_8888), tint);
         } catch (RuntimeException | OutOfMemoryError e) {
             return new Baked(null, CouchPlan.tint(null));
         }

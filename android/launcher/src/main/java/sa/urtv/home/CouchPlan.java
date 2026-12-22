@@ -15,7 +15,7 @@ final class CouchPlan {
     static final int ICON = 112, ICON_GAP = 26, ICON_GAP_MAX = 64, ICON_RADIUS = 28, TRAY_X = 28, TRAY_Y = 22, TRAY_H = ICON + 2 * TRAY_Y, TRAY_RADIUS = 44, TRAY_BOTTOM = 54;
     /** the focused icon: grown about its centre, a little up, a white ring round it; its name under the tray */
     static final float FOCUS = 1.16f;
-    static final int LIFT = 9, RING = 4, NAME = 22, NAME_GAP = 5;
+    static final int LIFT = 8, RING = 4, NAME = 22, NAME_GAP = 5;
     static final long FOCUS_MS = 240;
 
     // ---- the cards

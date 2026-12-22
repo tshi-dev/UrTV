@@ -31,7 +31,8 @@ final class CouchHome {
     private final FrameLayout hero, backdrop;
     private final Host host;
     private final int sw, sh;
-    private final TextView date, hello;
+    final TextView date;
+    private final TextView hello;
     private final Cards cards;
     private boolean light;
     // the notice (the city's question and the others) while it is a card of the row: what it was before
