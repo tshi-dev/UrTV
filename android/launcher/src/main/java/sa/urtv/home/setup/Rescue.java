@@ -17,7 +17,7 @@ final class Rescue {
 
     private static final String TAG = "UrTVRescue";
     /** the give-back over adb is still owed: «why»; emptied when Home was read back as the TV's own */
-    static final String OWED = "home-rescue.txt";
+    static final String OWED = HomeTrust.OWED;
     static final int ADB_MS = 45_000;
 
     /** {@code byHome}: our own screen asked for it (it is alive). {@code done}: run once, after the last step or its time limit */

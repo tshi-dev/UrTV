@@ -6,7 +6,14 @@ public final class HomeTrustRun {
 
     private static HomeTrust of(HomeTrust.State s) { return HomeTrust.of(s); }
 
+    static void report() {
+        HomeTrust f = HomeTrust.of(HomeTrust.State.FAILED).with("step", "KEYS_AFTER").with("why", "person").with("watch", 1).with("fw", "maker/model:14/X.1");
+        ok("R-595: the report's line: fixed words and numbers, nothing of the firmware or a free text", HomeTrust.reportLine(f, "7 2\n", "person\n").equals("- Home trial: FAILED, last step KEYS_AFTER, ended by person, add-on for Home yes, short starts 2, give-back owed")
+            && HomeTrust.reportLine(HomeTrust.of(HomeTrust.State.NONE).with("why", "a b/c"), null, "").equals("- Home trial: NONE, last step none, ended by none, add-on for Home no, short starts 0, give-back nothing owed"));
+    }
+
     public static void main(String[] args) {
+        report();
         HomeTrust trial = of(HomeTrust.State.TRIAL).with("boot", 7).with("until", 100_000).with("watch", 1);
         // the file
         HomeTrust back = HomeTrust.parse(trial.text());

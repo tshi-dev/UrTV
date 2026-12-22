@@ -83,6 +83,7 @@ public class ReportActivity extends Activity {
             List<String> lines = Report.lines(homeV, saverV, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, webView(), topic,
                     GlassSource.lookName(this), GlassSource.light(this) ? "light" : "dark", HomeCard.footballShown ? "football" : "standard", LiteAutoStore.report(this), errors);   // (the «ram» preferences Ram.tier already holds in memory)
             lines = Report.withChannel(lines, sa.urtv.home.phone.UpdateChannel.cached());   // 4.3.3 hotfix: the kept word, no query on the UI thread; «channel: beta|latest»: the nightly analysis splits the two
+            if (!trial.isEmpty()) lines.add(Math.min(4, lines.size()), trial);   // 4.4 (R-595): the home trial's state, before the long lines a full code would drop
             shown.setText(String.join("\n", lines));
             qrBox.removeAllViews();
             String url = Report.url(lines);
@@ -120,9 +121,15 @@ public class ReportActivity extends Activity {
             refresh[0].run();
         });
         logRead.start();
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> {   // 4.4 (R-595): the home trial's state, from its files
+            final String line = sa.urtv.home.setup.HomeState.reportLine(app);
+            runOnUiThread(() -> { trial = line; if (!loading && !isDestroyed()) refresh[0].run(); });
+        }, "report-trial").start();
     }
 
     private boolean loading = true;
+    private String trial = "";
     private LogRead logRead;
 
     @Override protected void onDestroy() {

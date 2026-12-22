@@ -17,6 +17,8 @@ final class HomeTrust {
     /** written with the first state: from then on a missing {@link #FILE} is a loss (SAFE), not a TV that never had one */
     static final String KNOWN = "home-trial-known.txt";
 
+    static final String OWED = "home-rescue.txt";   // Rescue: the give-back over adb that is still to do
+
     enum State { EXISTING, TRIAL, PASSED, FAILED, NONE, SAFE }
 
     final State state;
@@ -85,6 +87,17 @@ final class HomeTrust {
         if (updated && (oursHome || wanted && "done".equals(journalState))) return of(State.EXISTING);
         return updated ? of(State.NONE).with("old", 1) : of(State.NONE);
     }
+
+    /**
+     * The reports' line (R-595): fixed words and numbers only: the state, the last step of the trial, what ended it, whether the add-on was needed for Home, the starts of the TV that
+     * ended at once, and whether the give-back over adb is still owed.
+     */
+    static String reportLine(HomeTrust t, String shortStarts, String owed) {
+        return "- Home trial: " + t.state + ", last step " + word(t.get("step")) + ", ended by " + word(t.get("why")) + ", add-on for Home " + ("1".equals(t.get("watch")) ? "yes" : "no")
+            + ", short starts " + ShortStarts.parse(shortStarts).shorts + ", give-back " + (owed == null || owed.trim().isEmpty() ? "nothing owed" : "owed");
+    }
+
+    private static String word(String s) { return s.matches("[A-Za-z_]{1,24}") ? s : "none"; }
 
     /** what a read of the disk means: {@code known}: a state was written here before */
     static HomeTrust read(String text, boolean known, HomeTrust first) { return text == null && !known ? first : parse(text); }

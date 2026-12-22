@@ -28,7 +28,7 @@ check("filterKeys: whatever wanted it, the rule is asked last, before the flag",
 key = svc.split("protected boolean onKeyEvent(KeyEvent e) {")[1].split("return keyEvent(e);")[0]
 check("a key that comes anyway goes on untouched there", "if (!KeyButton.mayFilter()) return false;" in key)
 check("... and at this moment: awake, no mouse or gamepad, no firmware keys; in the filter's switch and for a key that comes anyway",
-      fk.index("KeyButton.mayFilter()") < fk.index("want && KeyFilterRule.now(awake, pointer, firmwareKeys)") < fk.index("setServiceInfo(") and "if (!KeyFilterRule.now(awake, pointer, firmwareKeys)) return false;" in key)
+      fk.index("KeyButton.mayFilter()") < fk.index("want && KeyFilterRule.now(awake, pointer, firmwareKeys)") < fk.index("setServiceInfo(") and "if (!mayFilter || !KeyFilterRule.now(awake, pointer, firmwareKeys)) return false;" in key)
 rec = svc.split("private void watchChanges() {")[1].split("IntentFilter screen")[0]
 check("the screen's off drops the filter at once; the wake takes it back after a while", "awake = false; filterKeys();" in rec.split("ACTION_SCREEN_ON")[0] and "awake = screenOn(); filterKeys();" in rec and "WAKE_FILTER_MS" in rec
       and svc.split("protected void onServiceConnected() {")[1].index("awake = screenOn();") < svc.split("protected void onServiceConnected() {")[1].index("filterKeys();"))

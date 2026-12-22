@@ -45,6 +45,11 @@ public final class HomeState {
     /** our home may take Home and keep it (never throws; not readable = no) */
     public static boolean mayTake(Context c) { try { return read(c).mayTake(); } catch (RuntimeException e) { return false; } }
 
+    /** the line of the problem report (HomeTrust.reportLine), also after a rescue with no adb */
+    public static String reportLine(Context c) {
+        try { FileStore f = new FileStore(c); return HomeTrust.reportLine(read(c), f.get(ShortStarts.FILE), f.get(Rescue.OWED)); } catch (RuntimeException e) { return "- Home trial: not readable"; }
+    }
+
     /** the first look is written down, once; blocks (never on the UI thread) */
     static void settle(Context c) {
         FileStore f = new FileStore(c);
