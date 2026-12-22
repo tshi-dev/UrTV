@@ -488,7 +488,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
-        handler.post(() -> { if (resumed) sa.urtv.home.setup.HomeDoor.handled(this, getIntent()); });   // 4.4: the rescue came while our home was up
+        sa.urtv.home.setup.HomeDoor.resumed(this, () -> resumed);   // 4.4: the rescue came while our home was up
         if (sceneHome != null) sceneHome.start();
         if (resumeAt == 0) resumeAt = SystemClock.elapsedRealtime();
         firstFrameWallpaper();   // (a return that did not restart: the photo may have been let go by onTrimMemory)

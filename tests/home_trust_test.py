@@ -49,7 +49,7 @@ main = code(read(HOME / "MainActivity.java"))
 cr = main[main.index("protected void onCreate(Bundle b)"):]
 check("our home asks first in onCreate, before the crash page, the setup's checks and any view", cr.index("HomeDoor.handled(this, getIntent())") < cr.index("CrashLoopStore.safe(this)") < cr.index("SetupHook.atHomeStart") < cr.index("setContentView("))
 ni = main[main.index("protected void onNewIntent(Intent intent)"):][:400]
-check("... in onNewIntent and in onResume", "if (sa.urtv.home.setup.HomeDoor.handled(this, intent)) return;" in ni and "HomeDoor.handled(this, getIntent()); });" in main[main.index("protected void onResume()"):][:600])
+check("... in onNewIntent and in onResume", "if (sa.urtv.home.setup.HomeDoor.handled(this, intent)) return;" in ni and "HomeDoor.resumed(this, () -> resumed);" in main[main.index("protected void onResume()"):][:600] and "handled(a, a.getIntent());" in read(SETUP / "HomeDoor.java").split("void resumed(")[1][:700])
 door = code(read(SETUP / "HomeDoor.java"))
 check("the pass-through needs no adb and turns nothing on or off", not re.search(r"SetupSession|AdbClient|setComponentEnabledSetting", door) and "setComponent(stock)" in door)
 

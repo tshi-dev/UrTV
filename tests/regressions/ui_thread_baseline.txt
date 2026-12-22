@@ -148,3 +148,10 @@ disk:prefs.commit | launcher:MainActivity.onReceive | Dock.followKeyApps | write
 disk:prefs.commit | launcher:MainActivity.onResume | Dock.followKeyApps | writes only when the remote's key apps changed (compared with the kept value first)
 disk:stream | launcher:MainActivity.onCreate | CrashLoopStore.write | over-reach: reached only through the background writer (CrashLoopStore.later, thread "crashloop-store"); since 4.3.5 even hook() in HomeApp.onCreate changes the state in memory and writes it on that thread; only the dying process's crash handler writes at once
 disk:stream | launcher:SafeActivity.onCreate | CrashLoopStore.write | over-reach: reached only through the background writer (CrashLoopStore.later, thread "crashloop-store"); since 4.3.5 even hook() in HomeApp.onCreate changes the state in memory and writes it on that thread; only the dying process's crash handler writes at once
+
+# 4.4 the remote's safety (work/44-remote-safety): whether ours may answer Home at all must be known before anything is built, as the crash-loop count above
+disk:stream | launcher:MainActivity.onCreate | FileStore.get | by design: HomeDoor reads the home's state (a few short lines in the app's own files) before the screen builds; no other process and no adb is asked
+disk:stream | launcher:MainActivity.onCreate | FileStore.put | by design: only when a Home press is passed on to the TV's own home (nothing is drawn then): the try is counted on disk first, so a loop ends in a page
+disk:stream | launcher:MainActivity.onResume | FileStore.get | only after a look on a thread (HomeDoor.resumed) said that ours may not be the home: then the press is passed on, as in onCreate
+disk:stream | launcher:MainActivity.onResume | FileStore.put | only after a look on a thread (HomeDoor.resumed) said that ours may not be the home: then the press is passed on, as in onCreate
+disk:stream | launcher:SetupActivity.onCreate | FileStore.get | the setup's page asks whether a give-back is still owed (two short files of the app's own), once, before it says so

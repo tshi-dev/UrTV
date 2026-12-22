@@ -42,6 +42,14 @@ public final class HomeDoor {
         }
     }
 
+    /** our home is in front again: the state is read on a thread, and only when ours may not be the home (or is held back) is the press looked at as in onCreate */
+    public static void resumed(final Activity a, final java.util.function.BooleanSupplier still) {
+        new Thread(new Runnable() { @Override public void run() {
+            try { if (HomeState.mayTake(a) && !HomeState.held(a)) return; } catch (RuntimeException e) { return; }
+            a.runOnUiThread(new Runnable() { @Override public void run() { if (still.getAsBoolean() && !a.isFinishing()) handled(a, a.getIntent()); } });
+        } }, "home-door").start();
+    }
+
     /** our home died twice right after starting (CrashLoop): in a trial, that trial failed */
     public static void crashed(Context c) {
         try { if (HomeState.read(c).state == HomeTrust.State.TRIAL) failSoon(c, "crash"); } catch (RuntimeException ignored) { }
