@@ -349,6 +349,8 @@ public abstract class GameActivity extends Activity {
     }
     /** the width of a text in design pixels at `size` in the heavy face */
     protected final float measure(String s, float size) { android.graphics.Paint paint = new android.graphics.Paint(); paint.setTypeface(display()); paint.setTextSize(size * scale); return paint.measureText(s) / scale; }
+    /** the biggest size from `size` down (never under 24) at which `s` stands on one line of `w` design pixels */
+    protected final float fitLine(String s, float size, float w) { float f = size; while (f > 24 && measure(s, f) > w) f -= 2; return f; }
     /** a size by length: `big` up to `a` characters, `mid` up to `b`, else `small` */
     protected final int sizeFor(String s, int big, int mid, int small, int a, int b) { return s.length() <= a ? big : s.length() <= b ? mid : small; }
 
@@ -821,11 +823,11 @@ public abstract class GameActivity extends Activity {
         if (!way) lobbyBtn = 0;
         String word = can ? S.t("ابدأ") : missing == 1 ? S.t("ناقص لاعب") : S.t("ناقص %s", num(missing));
         if (scene.on()) {
-            root.addView(pill(word, can ? 60 : 46, lobbyBtn == 0, can), scene.box(426, way ? 118 : 130, 1347, way ? 790 : 830));
-            if (way) root.addView(pill(S.t("نلعب بالريموت"), 40, lobbyBtn == 1, false), scene.box(426, 96, 1347, 928));
+            root.addView(pill(word, fitLine(word, can ? 60 : 46, 350), lobbyBtn == 0, can), scene.box(426, way ? 118 : 130, 1347, way ? 790 : 830));
+            if (way) root.addView(pill(S.t("نلعب بالريموت"), fitLine(S.t("نلعب بالريموت"), 40, 350), lobbyBtn == 1, false), scene.box(426, 96, 1347, 928));
         } else {
-            root.addView(pill(word, 72, lobbyBtn == 0, can), scene.box(way ? 566 : 986, 176, way ? 520 : 100, 800));
-            if (way) root.addView(pill(S.t("نلعب بالريموت"), 44, lobbyBtn == 1, false), scene.box(410, 176, 100, 800));
+            root.addView(pill(word, fitLine(word, 72, way ? 480 : 880), lobbyBtn == 0, can), scene.box(way ? 566 : 986, 176, way ? 520 : 100, 800));
+            if (way) root.addView(pill(S.t("نلعب بالريموت"), fitLine(S.t("نلعب بالريموت"), 44, 340), lobbyBtn == 1, false), scene.box(410, 176, 100, 800));
         }
     }
     /** the full look: the tent, one row of four big seats, two rows from the fifth player on */
@@ -835,7 +837,7 @@ public abstract class GameActivity extends Activity {
         float step = rows == 1 ? 280 : 1130f / cols, cush = rows == 1 ? 250 : Math.min(230, step - 14), man = rows == 1 ? 212 : Math.min(158, step - 24), size = rows == 1 ? 42 : 32;
         for (int i = 0; i < shown; i++) {
             int c = i % cols, r = i / cols;
-            float mid = rows == 1 ? 1060 - c * step : 1205 - step / 2 - c * step, y = rows == 1 ? 650 : 494 + r * 214, plateY = rows == 1 ? 866 : y + 146, pw = rows == 1 ? 210 : step - 24, ph = rows == 1 ? 68 : 52;
+            float mid = rows == 1 ? 1060 - c * step : 1205 - step / 2 - c * step, y = rows == 1 ? 650 : 494 + r * 214, plateY = rows == 1 ? 866 : y + 146, pw = rows == 1 ? 210 : Math.min(236, step - 24), ph = rows == 1 ? 68 : 52;
             scene.piece(CUSHIONS[i % 4], 250, 230, mid - cush / 2, y + (rows == 1 ? 40 : 22), cush);
             if (i < here) {
                 boolean fresh = seated.add(names.get(i) + i);
@@ -846,7 +848,7 @@ public abstract class GameActivity extends Activity {
                 if (!phones.room.connected(i)) { if (m != null) m.setAlpha(.45f); p.setAlpha(.6f); }
             } else {
                 scene.piece("ghost", 200, 226, mid - man / 2, y, man);
-                if (i == here) root.addView(centered(S.t("مكانك"), size, GameLook.WHITE, true), scene.box(step - 20, ph, mid - step / 2 + 10, plateY));
+                if (i == here) root.addView(centered(S.t("مكانك"), size, GameLook.WHITE, true), scene.box(step - 20, ph, mid - step / 2 + 10, plateY - (rows == 1 ? 52 : 36)));   // on the empty seat's chest, clear of its dashes
             }
         }
     }
@@ -878,8 +880,8 @@ public abstract class GameActivity extends Activity {
         FrameLayout qr = new FrameLayout(this); qr.setBackground(round(GameLook.CARD, full ? 36 : 44)); qr.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         FrameLayout.LayoutParams qp = new FrameLayout.LayoutParams(px(side), px(side), Gravity.CENTER_HORIZONTAL | Gravity.TOP); qp.topMargin = px(full ? 38 : 60);
         qr.addView(new QuizActivity.QrView(this, QrCode.encode(phones.url + (en ? "?l=en" : ""))), qp);
-        inCard(qr, centered(S.t("صوّروا الكود"), full ? 52 : 72, GameLook.WORD, true), full ? 446 : 566, full ? 80 : 112);
-        inCard(qr, centered(S.t("على نفس الواي فاي"), full ? 32 : 38, GameLook.soft(GameLook.WORD, 0xCC), false), full ? 528 : 684, 56);
+        inCard(qr, centered(S.t("صوّروا الكود"), fitLine(S.t("صوّروا الكود"), full ? 52 : 72, w - 50), GameLook.WORD, true), full ? 446 : 566, full ? 80 : 112);
+        inCard(qr, centered(S.t("على نفس الواي فاي"), fitLine(S.t("على نفس الواي فاي"), full ? 32 : 38, w - 60), GameLook.soft(GameLook.WORD, 0xCC), false), full ? 528 : 684, 56);
         String url = phones.url.replace("http://", "");   // for a phone whose camera reads no code: Latin digits always, the room's number is its end
         float us = full ? 40 : 48; while (us > 26 && measure(url, us) > w - 60) us -= 2;
         TextView addr = centered("\u2066" + url + "\u2069", us, GameLook.WORD, true); addr.setTextDirection(View.TEXT_DIRECTION_LTR); addr.setSingleLine(true);

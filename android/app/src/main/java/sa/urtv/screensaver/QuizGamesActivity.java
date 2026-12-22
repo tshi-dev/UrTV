@@ -190,7 +190,8 @@ public class QuizGamesActivity extends Activity {
         if (full) { top = engine || a == null ? shade(c, 45) : a.top; low = engine || a == null ? c : a.low; }
         GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {top, low}); bg.setCornerRadius(px(full ? 44 : 40));
         FrameLayout f = cut(bg); f.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); float h = full ? 440 : 420;
-        page.addView(f, at(1728, h, 96, full ? 204 : 214));
+        FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(px(1728), px(h), Gravity.LEFT | Gravity.TOP); hp.leftMargin = px(96); hp.topMargin = px(full ? 204 : 214);   // from the left on purpose: a view resolves "start" by its own direction
+        page.addView(f, hp);
         if (full) {
             android.widget.ImageView wall = picture(); f.addView(wall, new FrameLayout.LayoutParams(-1, -1)); paint(wall, () -> scene.art().heroWall(px(1728), px(440), !ar()));
             if (a != null) for (Object[] p : a.people) {
@@ -242,7 +243,7 @@ public class QuizGamesActivity extends Activity {
             else { android.widget.ImageView art = picture(); FrameLayout.LayoutParams ap = new FrameLayout.LayoutParams(px(240), px(170), Gravity.CENTER_HORIZONTAL | Gravity.TOP); ap.topMargin = px(on ? 44 : 34); tile.addView(art, ap); paint(art, () -> scene.art().sign(g.id, px(240), false)); }
             String title = S.tv(g.name);
             TextView name = text(title, fit(display, title, 44, w - 28, 72, 1, 1f), GameLook.WHITE, true); name.setSingleLine(true); name.setGravity(Gravity.CENTER); name.setTextAlignment(View.TEXT_ALIGNMENT_CENTER); name.setPadding(px(10), full ? px(22) : 0, px(10), px(8));
-            if (full) name.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0, 0x99000000}));
+            if (full) { GradientDrawable shade = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0, 0x99000000}); float r = px(34); shade.setCornerRadii(new float[] {0, 0, 0, 0, r, r, r, r}); name.setBackground(shade); }
             tile.addView(name, new FrameLayout.LayoutParams(-1, px(full ? 112 : 84), Gravity.BOTTOM));
             if (!live) { TextView mark = text(S.t("قريبًا"), 28, GameLook.WORD, true); mark.setBackground(round(GameLook.CARD, 14)); mark.setPadding(px(16), px(2), px(16), px(6)); FrameLayout.LayoutParams kp = new FrameLayout.LayoutParams(-2, -2, Gravity.START | Gravity.TOP); kp.setMarginStart(px(16)); kp.topMargin = px(full ? 44 : 14); tile.addView(mark, kp); }
             x += w + 24;

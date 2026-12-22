@@ -10,6 +10,7 @@ import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RadialGradient;
+import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.Typeface;
 
@@ -95,6 +96,7 @@ final class GameArt {
         Game g = game(id); if (g == null) return null;
         float k = w / 352f; b = blank(w, h, true); if (b == null) return null;
         Canvas c = new Canvas(b); c.scale(k, k);
+        corners(c, 352, h / k, 33);
         for (Object[] f : g.faces) figure(c, f, k);
         draw(c, g.card, k);
         return keep(key, b);
@@ -105,7 +107,7 @@ final class GameArt {
         if (b != null) return b;
         Places p = closed ? null : places(); if (p == null) return null;
         float k = w / 1728f; b = blank(w, h, true); if (b == null) return null;
-        Canvas c = new Canvas(b); if (flip) { c.translate(w, 0); c.scale(-1, 1); } c.scale(k, k); draw(c, p.back, k);
+        Canvas c = new Canvas(b); if (flip) { c.translate(w, 0); c.scale(-1, 1); } c.scale(k, k); corners(c, 1728, h / k, 43); draw(c, p.back, k);
         return keep(key, b);
     }
     /** a game's table and what is on it, 900 x 440 units: it stands before the people */
@@ -127,6 +129,8 @@ final class GameArt {
         Canvas c = new Canvas(b); c.scale(k, k); c.translate(large ? 0 : 20, large ? 0 : 8); draw(c, large ? g.big : g.sign, k);
         return keep(key, b);
     }
+    /** nothing is drawn outside the box's round corners (the view cuts them too; this holds where a TV does not) */
+    private static void corners(Canvas c, float w, float h, float r) { Path p = new Path(); p.addRoundRect(new RectF(0, 0, w, h), r, r, Path.Direction.CW); c.clipPath(p); }
     private void figure(Canvas c, Object[] f, float k) {
         Data d = data(); int who = GamePeople.index((String) f[0]); if (d == null || who < 0) return;
         float s = ((Number) f[3]).floatValue() / 200; Person p = d.people.get(who);
