@@ -799,6 +799,7 @@ public class ExtrasA11yService extends AccessibilityService {
             if (!KeyButton.mayFilter()) return false;   // not a TV on the list: no key is ours
             if (!mayFilter() || !KeyFilterRule.now(awake, pointer, firmwareKeys)) return false;   // a key that came while the filter was being dropped
             if (!keyFilter(this)) return false;   // R-408: off, every key goes on untouched (a key that came while the switch turned)
+            homeKeyTaken = false;
             boolean took = keyEvent(e);
             if (down) held.down(e.getKeyCode(), took, homeKeyTaken, now);
             return took;
@@ -813,7 +814,6 @@ public class ExtrasA11yService extends AccessibilityService {
     private boolean homeKeyTaken;
 
     private boolean keyEvent(KeyEvent e) {
-        homeKeyTaken = false;
         if (VoiceKeys.is(e.getKeyCode())) return false;   // 4.4 (R-404): the voice / search key goes back at once, untouched (never the Home catch, an app button or the Settings key)
         if (teachKey(e)) return true;   // 4.4 «علّم زر»: the press being taught
         if (e.getKeyCode() == KeyEvent.KEYCODE_HOME && homeKeyActive()) return homeKeyCaught(e);   // 4.4 R3: on by default on a Google TV, the person's home ours
