@@ -703,7 +703,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.setSeconds(!prefs.seconds()); render(); } });
         row("الخانة اليسرى", Prefs.slotLabel(prefs.slot()), R.drawable.ic_eye,
             new Runnable() { public void run() { pickSlot(); } });
-        if ("countdown".equals(prefs.slot()) || !prefs.countdownDate().isEmpty())
+        if ("countdown".equals(prefs.slot()) || !prefs.countdownDate().isEmpty() || "countdown".equals(prefs.panel()) || prefs.homePanels().contains("countdown"))
             row("العدّ التنازلي", countdownLabel(), R.drawable.ic_eye,
                 new Runnable() { public void run() { manageCountdown(); } });
 

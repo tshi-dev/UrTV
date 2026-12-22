@@ -1446,7 +1446,7 @@ const _num = (k, d) => { const v = parseFloat(_Q.get(k)); return isNaN(v) ? d : 
 // the city's time zone, #tz=: the clock, prayers, matches and dates all go by it
 const _tzOk = z => { try{ new Intl.DateTimeFormat('en',{timeZone:z}); return true; }catch(e){ return false; } };
 // the cards a slot can show (Prefs.PANELS in the app is the same list); «none» is the absence of one
-const CARD_KINDS = ['shows','prayers','forecast','hourly','prayerrow','nextprayer','matches','nextmatch','matchday','livenow','minitable','nextmatches','yesterday','weekend','cuppath','formula','national','verse','hadith','wisdom','adhkar','stocks','tasks','year','smart','today','album'];
+const CARD_KINDS = ['shows','prayers','forecast','hourly','prayerrow','nextprayer','matches','nextmatch','matchday','livenow','minitable','nextmatches','yesterday','weekend','cuppath','formula','national','verse','hadith','wisdom','adhkar','stocks','tasks','year','smart','today','album','countdown'];
 const CONFIG = {
   city: _Q.get('city') || 'الرياض',
   latitude: _num('lat', 24.7136),
@@ -3407,7 +3407,7 @@ function schoolNext(){
 }
 async function loadSchool(){
   if(!CONFIG.cdSchool) return;
-  try{ const c = JSON.parse(localStorage.getItem('school') || 'null'); if(c && c.at > Date.now() - DAY_MS && c.j){ SCHOOL = c.j; schoolNext(); renderSlot(); return; } }catch(e){}
+  try{ const c = JSON.parse(localStorage.getItem('school') || 'null'); if(c && c.at > Date.now() - DAY_MS && c.j){ SCHOOL = c.j; schoolNext(); renderSlot(); renderPanel(false, 'countdown'); return; } }catch(e){}
   try{
     const r = await fetchT(SCHOOL_URL, 15000);
     if(!r.ok) return;
@@ -3415,6 +3415,7 @@ async function loadSchool(){
     try{ localStorage.setItem('school', JSON.stringify({at: Date.now(), j: SCHOOL})); }catch(e){}
     schoolNext();
     renderSlot();
+    renderPanel(false, 'countdown');
   }catch(e){}
 }
 
@@ -3424,6 +3425,27 @@ function countdownDays(){
   const p = riyadhParts(), n = (Date.parse(CONFIG.cd + 'T00:00:00Z') - Date.UTC(p.y, p.mo - 1, p.d)) / 86400000;
   return n >= 0 ? n : null;
 }
+// ---- «العدّ التنازلي», the card: the person's own date first (#cd=, its name), then what comes next of the occasions the page already knows: Ramadan, the Eids, the Hajj,
+// National and Founding Day. {name, n: days, on: its day (UTC noon), hy: the Hijri year in its name, moon: only expected, today: what is said on the day}
+let CD_CACHE = {day:'', val:[]};
+function countdownList(){
+  const now = riyadhParts(), day = FMT_DATE.format(new Date()), out = [], own = countdownDays();
+  if(CD_CACHE.day !== day){
+    const val = [], noon0 = Date.UTC(now.y, now.mo - 1, now.d, 12);
+    const all = OCCASIONS.length + (CONFIG.national !== 'off' ? NATIONAL.length : 0);
+    for(let i = 0; i < 390 && val.length < all; i++){
+      const noon = noon0 + i * DAY_MS, h = hijriOf(hijriAt(new Date(noon - tzOffsetMs(noon)))), g = new Date(noon);
+      OCCASIONS.forEach(o => { if(h.m === o.hm && h.d === o.hd && !val.some(x => x.name === o.name)) val.push({name:o.name, n:i, on:noon, hy:o.year ? h.y : 0, moon:true, today:o.today}); });
+      if(CONFIG.national !== 'off') NATIONAL.forEach(e => { if(g.getUTCMonth() + 1 === e.mo && g.getUTCDate() === e.d && !val.some(x => x.name === e.short)) val.push({name:e.short, n:i, on:noon, hy:0, moon:false, today:'كل عام والوطن بخير'}); });
+    }
+    CD_CACHE = {day, val};
+  }
+  if(own !== null) out.push({name:CONFIG.cdName || SLOT_LABEL.countdown, n:own, on:Date.parse(CONFIG.cd + 'T12:00:00Z'), hy:0, moon:false, today:'اليوم'});
+  return out.concat(CD_CACHE.val.filter(x => !out.length || x.name !== out[0].name));
+}
+const cdWhen = x => x.n === 0 ? x.today : x.n === 1 ? 'غداً' : 'بعد ' + qty(x.n, UNIT.day);
+const cdDate = x => gregFmt({timeZone:'UTC', day:'numeric', month:'long'}).format(new Date(x.on));
+const cdRows = () => countdownList().slice(0, 4).map(x => tdRow(esc(x.name) + (x.hy ? ' ' + ar(x.hy) : ''), cdWhen(x), x.n ? cdDate(x) : ''));
 // what the slot shows now: matches with no team, and a countdown that has passed, show the weather
 function slotNow(){
   if(CONFIG.slot === 'none') return 'none';
@@ -3897,7 +3919,7 @@ function liveRect(kind = 'tasks'){
 
 let FORECAST = [];
 try{ FORECAST = JSON.parse(localStorage.getItem(LS.forecast) || '[]') || []; }catch(e){}
-const PANEL_TITLE = {album:'ألبوم صوري', today:'يومك', shows:'هذا الأسبوع', prayers:'مواقيت اليوم', nextprayer:'الصلاة القادمة', nextmatch:'مباراة فريقك القادمة', matchday:'مباراة اليوم', livenow:'مباشر الآن', minitable:'جدول الترتيب', nextmatches:'مباريات فرقك القادمة', yesterday:'نتائج أمس', weekend:'نهاية الأسبوع', cuppath:'طريق الكأس', formula:'فورمولا ١', national:'المنتخب', forecast:'الأيام القادمة', hourly:'الساعات القادمة', matches:CONFIG.leagues.length ? 'المباريات' : 'مباريات فرقك', tasks:'المهام', year:'السنة'};
+const PANEL_TITLE = {countdown:'العدّ التنازلي', album:'ألبوم صوري', today:'يومك', shows:'هذا الأسبوع', prayers:'مواقيت اليوم', nextprayer:'الصلاة القادمة', nextmatch:'مباراة فريقك القادمة', matchday:'مباراة اليوم', livenow:'مباشر الآن', minitable:'جدول الترتيب', nextmatches:'مباريات فرقك القادمة', yesterday:'نتائج أمس', weekend:'نهاية الأسبوع', cuppath:'طريق الكأس', formula:'فورمولا ١', national:'المنتخب', forecast:'الأيام القادمة', hourly:'الساعات القادمة', matches:CONFIG.leagues.length ? 'المباريات' : 'مباريات فرقك', tasks:'المهام', year:'السنة'};
 const LISTS = ['matches', 'stocks', 'tasks', 'shows'];   // the kinds that page through their rows
 
 // ---- «يومك» (today): the day in one card
@@ -4059,6 +4081,7 @@ function drawCard(card, animate, keepSize){
   else if(P === 'year') rows = [yearCard(card)];
   else if(P === 'album') rows = [albumCard(card)];
   else if(P === 'today'){ const q = todayCard(); paintHd(hd, q.title); rows = q.rows; }
+  else if(P === 'countdown') rows = cdRows();
   else if(P === 'tasks') rows = CONFIG.tasks.map(t => `<li class="task"><span>${esc(t)}</span></li>`);
   // 4.4 (a user report): «حديث اليوم» as its own card, so a verse and a hadith can show together; with it beside, «آية…» keeps to the verse
   else if(P === 'verse' || P === 'hadith'){ const q = quoteOfDay(card, P === 'hadith' ? 'hadith' : CONFIG.cards.includes('hadith') ? 'verse' : CONFIG.verseKind); paintHd(hd, q.title); rows = q.rows; }
@@ -4307,6 +4330,7 @@ function couchForm(c){
     return {l: ['الأسهم', txt(c.hd, '.until').split(SEP)[0] || txt(li, '.cl')].filter(Boolean).join(SEP), m: `${(li.querySelector('.nm') || li).firstChild.textContent.trim()} ${txt(li, '.px')}`, s: [chg],
       g: line ? {l: figLine(d.c), u: line.classList.contains('up') ? 1 : 0, c: chg} : null};
   }
+  if(P === 'countdown'){ const x = countdownList()[0]; return {l: x.name, m: cdWhen(x), s: !x.n ? [] : x.hy ? [ar(x.hy)] : [cdDate(x), x.moon ? OCC_TEXT.expected : '']}; }
   if(P === 'tasks') return {l, m: li.textContent.trim(), s: CONFIG.tasks.length > 1 ? [qty(CONFIG.tasks.length, UNIT.task)] : []};
   if(P === 'shows') return {l, m: txt(li, 'span'), s: [txt(li, '.ep'), txt(li, '.dt')]};
   if(P === 'today'){ const x = c.ul.children[c.page % c.ul.children.length]; return {l: txt(x, '.k'), m: txt(x, '.v').replace(SEP, ' '), s: andSplit(txt(x, '.r'))}; }
@@ -4436,7 +4460,12 @@ function heroForm(c){
     out.s = days[1] ? ['العظمى' + ' ' + days[1].v, 'الصغرى' + ' ' + days[1].lo] : [];
     out.x = days.slice(2, 7);
   }else if(P === 'stocks') out.x = rows.slice(1, 5).map(li => ({k: li.querySelector('.nm').firstChild.textContent.trim(), v: `${txt(li, '.px')} ${txt(li, '.chg')}`.trim()})), out.line = f.g;
-  else if(P === 'tasks') out.s = CONFIG.tasks.slice(1, 3);
+  else if(P === 'countdown'){
+    const [x, ...more] = countdownList();
+    out.l = x.name + (x.hy ? ' ' + ar(x.hy) : '');
+    out.s = x.n ? [gregFmt({timeZone:'UTC', weekday:'long', day:'numeric', month:'long'}).format(new Date(x.on)).replace('،', ''), x.moon ? OCC_TEXT.expected : ''] : [];
+    out.x = more.slice(0, 3).map(y => ({k: y.name, v: cdWhen(y)}));
+  }else if(P === 'tasks') out.s = CONFIG.tasks.slice(1, 3);
   else if(P === 'today'){ out.l = PANEL_TITLE.today; out.m = txt(rows[0], '.v').replace(SEP, ' ') || f.m; out.s = [txt(rows[0], '.r')]; out.x = rows.slice(1, 5).map(li => ({k: txt(li, '.k'), v: txt(li, '.v')})); }
   else if(P === 'shows') out.x = rows.slice(1, 4).map(li => ({k: txt(li, '.dt') || txt(li, '.ep'), v: txt(li, 'span')}));
   else if(P === 'matches') out.x = rows.slice(1, 4).map(li => ({k: [...li.querySelectorAll('.nm')].map(n => TEAM_SHORT[n.textContent.trim()] || n.textContent.trim()).join(' × '), v: txt(li, '.sc') || txt(li, '.mwhen')}));
@@ -7046,9 +7075,10 @@ function bootWidget(){
   if(USES('matches')){ loadMatches(); periodic(loadMatches, 30*60*1000); periodic(loadLive, 2*60000); }
   if(USES('stocks')){ loadMarkets(); periodic(loadMarkets, (CONFIG.lowram ? 15 : CONFIG.midram ? 10 : 5)*60*1000); }
   if(USES('verse')) loadTafsir();
+  if(USES('countdown')) loadSchool();   // «إجازات المدارس»: only with #cd=school
   cardTimers();
   let lastDay = riyadhDayNumber();
-  setInterval(() => { if(riyadhDayNumber() !== lastDay){ lastDay = riyadhDayNumber(); renderPanel(false); if(USES('prayers') || USES('prayerrow') || USES('adhkar')) later(loadPrayers); } }, 60*1000);
+  setInterval(() => { if(riyadhDayNumber() !== lastDay){ lastDay = riyadhDayNumber(); schoolNext(); renderPanel(false); if(USES('prayers') || USES('prayerrow') || USES('adhkar')) later(loadPrayers); } }, 60*1000);
   reveal();
 }
 

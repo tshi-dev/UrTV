@@ -104,7 +104,7 @@ function whole(c, u) {   // every word inside the card with air round it, the si
   return !out.length && !over && !c.cut.length ? '' : JSON.stringify([c.box, out, over, c.cut]);
 }
 const KINDS = ['nextprayer', 'nextmatch', 'hourly', 'prayers', 'prayerrow', 'forecast', 'matches', 'stocks', 'tasks', 'shows', 'today', 'year', 'smart', 'verse', 'hadith', 'wisdom', 'adhkar',
-  'matchday', 'livenow', 'minitable', 'nextmatches', 'yesterday', 'weekend', 'cuppath', 'formula', 'national', 'album'];
+  'matchday', 'livenow', 'minitable', 'nextmatches', 'yesterday', 'weekend', 'cuppath', 'formula', 'national', 'album', 'countdown'];
 const SHOTS = process.env.SHOTS, shot = async (p, n) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, n + '.png'), omitBackground: true }); };
 const only = process.env.ONLY ? process.env.ONLY.split(',') : KINDS;
 for (const file of ['tv.html', 'tv-en.html']) for (const data of [true, false]) for (const [u, tag] of data ? [[1, '1080'], [2 / 3, '720']] : [[1, '1080']]) {
@@ -119,6 +119,18 @@ for (const file of ['tv.html', 'tv-en.html']) for (const data of [true, false]) 
     await shot(p, `${file.replace('.html', '')}-${tag}-${data ? 'data' : 'empty'}-${set[0]}`);
     await ctx.close();
   }
+}
+// «العدّ التنازلي»: the person's own date first, else what comes next; the day itself has its own words; no digit of an occasion's day is made up (the moon decides it)
+for (const [what, file, extra, at, l, m, side] of [
+  ['the next occasion', 'tv.html', '', NOW, 'رمضان', /^بعد ٩[٤-٦] يومًا$/, /^١٤٤٨$/], ['in English', 'tv-en.html', '', NOW, 'Ramadan', /^In 9[4-6] days$/, /^1448$/],
+  ['their own date', 'tv.html', '&cd=2026-11-07&cdname=رحلة جدة', NOW, 'رحلة جدة', /^بعد يومين$/, /^٧ نوفمبر$/], ['tomorrow', 'tv.html', '&cd=2026-11-06&cdname=رحلة', NOW, 'رحلة', /^غداً$/, /^٦ نوفمبر$/],
+  ['the day itself', 'tv.html', '&cd=2026-11-05&cdname=رحلة', NOW, 'رحلة', /^اليوم$/, /^$/], ['a date that has passed gives way', 'tv.html', '&cd=2026-11-01&cdname=رحلة', NOW, 'رمضان', /^بعد/, /^١٤٤٨$/],
+  ['National Day is sure of its date', 'tv.html', '', Date.parse('2026-09-13T14:00:00Z'), 'اليوم الوطني', /^بعد ١٠ أيام$/, /^٢٣ سبتمبر$/], ['on National Day', 'tv.html', '', Date.parse('2026-09-23T14:00:00Z'), 'اليوم الوطني', /^كل عام والوطن بخير$/, /^$/],
+  ['with the national days off', 'tv.html', '&national=off', Date.parse('2026-09-13T14:00:00Z'), 'رمضان', /^بعد/, /^١٤٤٨$/], ['within Ramadan: the Eid, expected', 'tv.html', '', Date.parse('2027-02-20T14:00:00Z'), 'يوم التأسيس', /^بعد يومين$/, /^٢٢ فبراير$/],
+  ['the Eid', 'tv.html', '', Date.parse('2027-02-25T14:00:00Z'), 'عيد الفطر', /^بعد ١[٢-٤] يومًا$/, /^(٩|١٠) مارس,متوقّع$/]]) {
+  const { ctx, cards, errors } = await open(file, 'countdown', { width: 497, extra, at });
+  check(`the days left: ${what}`, !errors.length && cards[0].l === l && m.test(cards[0].m) && side.test(cards[0].s.join()) && !whole(cards[0], 1), JSON.stringify([cards[0], errors]));
+  await ctx.close();
 }
 // the person's club in the table: its place in words, its points and its games, counted as Arabic counts them
 for (const [file, m, s] of [['tv.html', 'الهلال الأول', '٣٠ نقطة,١٠ مباريات'], ['tv-en.html', 'Al-Hilal, 1st', '30 points,10 matches']]) {
@@ -209,7 +221,7 @@ for (const kind of ['nextprayer', 'hourly', 'stocks']) {
   await ctx.close();
 }
 for (const file of ['tv.html', 'tv-en.html']) {
-  const all = ['nextprayer', 'prayers', 'prayerrow', 'verse', 'hadith', 'adhkar', 'wisdom', 'nextmatch', 'matches', 'nextmatches', 'matchday', 'livenow', 'minitable', 'yesterday', 'weekend', 'cuppath', 'national', 'formula', 'hourly', 'forecast', 'stocks', 'tasks', 'today', 'smart', 'album', 'shows', 'year'];
+  const all = ['nextprayer', 'prayers', 'prayerrow', 'verse', 'hadith', 'adhkar', 'wisdom', 'nextmatch', 'matches', 'nextmatches', 'matchday', 'livenow', 'minitable', 'yesterday', 'weekend', 'cuppath', 'national', 'formula', 'hourly', 'forecast', 'stocks', 'tasks', 'today', 'smart', 'album', 'shows', 'year', 'countdown'];
   const { p, ctx } = await open(file, all.join(), { extra: '&gallery=1' });
   const w = await p.evaluate(() => JSON.parse(cardWords())), said = w.filter(x => !x.none);
   check(`${file} «بطاقاتك»: every card says its words, the photo album aside (${said.length} with words, ${w.length - said.length} with nothing to say)`, w.length === all.length - 1 && w.every(x => x.none || x.l && x.m && x.s.length <= 2), JSON.stringify(all.filter(k => !w.some(x => x.k === k)).concat(w.filter(x => !x.none && !(x.l && x.m)))));
