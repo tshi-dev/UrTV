@@ -35,6 +35,9 @@ public class StartActivity extends Activity {
     private TextView on, offLine;
     private GlassStyle.Look look = GlassStyle.DARK;
     private boolean welcome, more, full;
+    private final List<TextView> words = new ArrayList<>();   // the page's words and their sizes (sp), and its pictures: fitPage
+    private final List<Integer> sizes = new ArrayList<>();
+    private final List<View> shots = new ArrayList<>();
     private final java.util.Map<String, Typeface> fonts = new java.util.HashMap<>();
 
     @Override protected void onCreate(Bundle b) {
@@ -58,6 +61,9 @@ public class StartActivity extends Activity {
     /** the four tiles of the first page, or of «المزيد»; or «كامل»'s list of parts */
     private void draw() {
         page.removeAllViews();
+        words.clear();
+        sizes.clear();
+        shots.clear();
         if (full) { drawFull(); return; }
         TextView title = text(more ? "المزيد" : "ابدأ بـ", 34, look.text, "Bold");
         page.addView(title);
@@ -95,8 +101,25 @@ public class StartActivity extends Activity {
         }
         TextView hint = text(more ? "رجوع يرجّعك للبدايات الثلاث" : "رجوع يخلّي تلفزيونك مثل ما هو. وتلقى هذي الشاشة في الإعدادات ← الشكل ← ابدأ من جديد", 14, look.sub, "Regular");
         page.addView(hint);
+        fitPage(keys);
         View f = focus != null ? focus : first;
         if (f != null) { f.requestFocus(); if (f.getTag() instanceof String) say((String) f.getTag()); }
+    }
+
+    /** the whole page on the screen, whichever tile has the focus (its lines are under the grid): StartFit; a page that fits is not touched */
+    private void fitPage(String[] keys) {
+        final android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        StartFit.fit(dm.heightPixels, getResources().getConfiguration().fontScale, (pic, w) -> {
+            for (int i = 0; i < words.size(); i++) words.get(i).setTextSize(TypedValue.COMPLEX_UNIT_SP, sizes.get(i) * w);
+            for (View s : shots) { s.getLayoutParams().height = dp(pic); s.requestLayout(); }
+            int tall = 0;
+            for (String k : keys) {
+                say(k);
+                page.measure(View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+                tall = Math.max(tall, page.getMeasuredHeight());
+            }
+            return tall;
+        });
     }
 
     /** a start's tile: its picture, its name, its line; focus is a scale and a shadow (the owner), no ring */
@@ -116,7 +139,8 @@ public class StartActivity extends Activity {
         pic.setScaleType(ImageView.ScaleType.CENTER_CROP);
         Bitmap bm = pics.get(key);
         if (bm != null) pic.setImageBitmap(bm); else load(key, pic);
-        t.addView(pic, new LinearLayout.LayoutParams(-1, dp(130)));
+        t.addView(pic, new LinearLayout.LayoutParams(-1, dp(StartFit.PIC)));
+        shots.add(pic);
         String[] st = "more".equals(key) ? null : Parts.start(key);
         TextView name = text(st == null ? "المزيد" : st[1], 22, look.text, "Bold");
         name.setPadding(dp(14), dp(10), dp(14), 0);
@@ -260,6 +284,8 @@ public class StartActivity extends Activity {
         TextView t = new TextView(this);
         t.setText(conv(s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        words.add(t);
+        sizes.add(sp);
         t.setTextColor(color);
         t.setTypeface(font(weight));
         t.setTextDirection(Dir.text());

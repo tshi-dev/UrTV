@@ -25,7 +25,12 @@ final class CardBox {
      * @return {width, height}
      */
     static int[] box(int cards, int screenW, int screenH, float density, int clockLeft, int titleTop, int dockTop, int titleWide) {
-        if (cards <= 1) return new int[]{dp(ONE_W, density), dp(ONE_H, density)};
+        if (cards <= 1) {
+            // 4.4 (English at the TV's 1.3 font): a clock block that reaches into the card (its date is one long line) leaves it the room beside it
+            int one = dp(ONE_W, density), from = FavBar.px(HomeGrid.EDGE, screenH);
+            if (clockLeft > 0 && clockLeft < from + one) one = Math.max(dp(300, density), clockLeft - from - dp(16, density));
+            return new int[]{one, dp(ONE_H, density)};
+        }
         int w = Math.round(screenW * PAIR_WIDTH), h = Math.round(screenH * PAIR_HEIGHT);
         int left = FavBar.px(HomeGrid.EDGE, screenH), top = dp(TOP, density);   // LAYOUT.md: the grid's edge
         if (clockLeft > 0) w = Math.min(w, clockLeft - left - dp(16, density));   // clear of the clock block

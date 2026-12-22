@@ -19,6 +19,12 @@ final class ControlShape {
         return new int[] {Math.round(screenW * TALL_W), screenH - 2 * Math.round(screenH * SAFE)};
     }
 
+    /**
+     * 4.4 (the TV's font at 1.3: «Sound o…», «Sleep tim…»): the tall panel grows with the font, so its names have the room they have at the normal one; at most half
+     * the screen. At the normal font, and for the wide page, nothing changes.
+     */
+    static float grow(float fontScale, boolean wide) { return wide ? 1f : Math.max(1f, Math.min(0.5f / TALL_W, fontScale)); }
+
     /** rows to a line */
     static int perLine(boolean wide) { return wide ? 2 : 1; }
 
