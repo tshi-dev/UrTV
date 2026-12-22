@@ -44,8 +44,8 @@ with tempfile.TemporaryDirectory() as tmp:
     if r.returncode:
         sys.exit(1)
     run = subprocess.run(["java", "-Dassets=" + str(ROOT / "android/launcher/src/main/assets"), "-cp", tmp, "sa.urtv.home.setup.HomeTrialRun"], capture_output=True, text=True, timeout=600, encoding="utf-8")
-    if run.returncode:
-        print(run.stderr[-2000:])
+    if run.returncode:   # -9: the computer killed it (no memory left), not a result about the app
+        print(f"the fake TV's JVM ended with {run.returncode}", run.stderr[-2000:])
     race = Path(tmp) / "race"; race.mkdir()
     jvm = lambda *a: ["java", "-Xshare:auto", "-cp", tmp, "sa.urtv.home.setup.HomeBookRun", *a]
     dead = subprocess.run(jvm("held", str(race), "0"), capture_output=True, text=True, timeout=60)
