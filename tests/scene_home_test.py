@@ -290,8 +290,8 @@ check("off: every other use of the layer waits for it to exist (start, stop, tri
 users = sorted(Path(f).name for f in glob.glob(str(HOME / "**/*.java"), recursive=True)
                if re.search(r"\b(SceneHome|SceneDownload|SceneClock)\b", read(Path(f))) and Path(f).name not in ("SceneHome.java", "SceneDownload.java", "SceneClock.java", "ScenePlan.java", "PhotoGlass.java"))
 check("off: only the home's screen (and 4.4's glass clock over the photos, made only while chosen: tests/photo_glass_test.py) knows the scene classes (nothing else can start a read, a download or a timer)", users == ["CouchStage.java", "MainActivity.java"]
-      and all("new CouchStage(" not in read(Path(f)) or Path(f).name == "CouchHome.java" for f in glob.glob(str(HOME / "**/*.java"), recursive=True))
-      and main.count("new CouchHome(") == 1 and 'boolean want = "couch".equals(cfg.homeLayout);' in main, users)   # 4.4 «كنبة» (LAYOUT.md §10): its own scenery (CouchStage) reads the same scene files, made only while that layout is chosen
+      and all("new CouchStage(" not in read(Path(f)) or Path(f).name in ("CouchHome.java", "TvosHome.java") for f in glob.glob(str(HOME / "**/*.java"), recursive=True))
+      and main.count("new CouchHome(") == 1 and main.count("new TvosHome(") == 1 and 'boolean want = "couch".equals(cfg.homeLayout), wantTv = "tvos".equals(cfg.homeLayout);' in main, users)   # 4.4 «كنبة» (LAYOUT.md §10): its own scenery (CouchStage) reads the same scene files, made only while that layout is chosen; «tvOS» (§11) the same
 seth = scene[scene.index("    void set(boolean wanted"):].split("\n    }\n")[0]
 check("off: the scene files are read and the Couch TV pack is downloaded only after «on» is checked; shut down, the thread, the timer and the pictures go",
       seth.index("if (!on) {") < seth.index("io.execute(") < seth.index("SceneDownload.fetchIfNeeded(app, p,") and "assets" not in main.split("private void sceneTick(")[0][-400:]

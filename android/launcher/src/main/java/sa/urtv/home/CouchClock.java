@@ -34,6 +34,8 @@ final class CouchClock {
         final int left, top;
         final int[] digits;   // the digits' own box on the screen
         final int dim;   // the scene's dark over a bright sky, under the digits (0: none; CouchPlan.sky): it comes and goes with them
+        /** «tvOS»: a picture with no digits on it */
+        static final Art NONE = new Art(null, 0, 0, new int[4], 0);
         Art(Bitmap bm, int left, int top, int[] digits, int dim) { this.bm = bm; this.left = left; this.top = top; this.digits = digits; this.dim = dim; }
     }
 
@@ -163,7 +165,7 @@ final class CouchClock {
         Art art() { return art; }
 
         @Override protected void onDraw(Canvas c) {
-            if (art == null) return;
+            if (art == null || art.bm == null) return;
             if (art.dim != 0) {
                 float k = getHeight() / 1080f;
                 if (art.dim != skyOf || sky.getShader() == null) {

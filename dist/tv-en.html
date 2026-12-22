@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261222080918">
+<meta name="urtv-build" content="20261222125448">
 <title>Your TV Screen</title>
 <style>
   @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -79,6 +79,43 @@
   html.couch .week.cfalb li.alb .ac{display:none!important}
   html.couch .week.cfalb li.alb.none{font-size:calc(22*var(--u));white-space:normal}
   html.couch .week.lf{box-shadow:inset 0 0 0 calc(4*var(--u)) var(--hink,#fff)!important}
+  
+  html.hero .mid,html.hero .mid.n2,html.hero .mid.n3{display:block!important;height:100vh!important;min-height:0!important;padding:0!important;margin:0!important}
+  html.hero .mid .week{position:absolute!important;top:0;left:0;bottom:0;right:0;display:block!important;width:100%!important;max-width:none!important;height:100vh!important;min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:none!important;zoom:1!important;color:#fff;overflow:visible;animation:hin .35s ease-out}
+  @keyframes hin{from{opacity:0}to{opacity:1}}
+  html.hero.lowram .mid .week,html.hero.still .mid .week{animation:none}
+  html.hero .week::before,html.hero .week::after,html.hero .week .micmark,html.hero .week .turnmark,html.hero .week > .hd{display:none!important}
+  html.hero .mid .week.hoff{display:none!important}
+  html.hero .week > ul{display:block!important;height:auto!important;padding:0!important;margin:0!important}
+  html.hero .week li.hf{display:block!important;position:static;margin:0!important;border:0!important;background:none!important;padding:0!important;text-align:start!important;color:#fff!important;opacity:1!important;font-size:calc(30*var(--u))!important}
+  html.hero li.hf > div{text-align:left}
+  html.hero li.hf .hl{font-weight:500;font-size:calc(28*var(--u));line-height:1.35;opacity:.88;white-space:nowrap}
+  html.hero li.hf .hm{font-weight:500;font-size:calc(var(--hm,84)*var(--u));line-height:1.35;white-space:nowrap}
+  html.hero li.hf .hm.two{white-space:normal;line-height:1.3}
+  html.hero li.hf .hm.txt{white-space:normal;line-height:1.5;font-weight:400;padding-top:.55em}   
+  html.hero li.hf .hm span{display:inline!important;overflow:visible!important;white-space:normal!important;max-width:none!important;margin:0!important;padding:0!important}
+  html.hero li.hf .hm.quran{line-height:1.75}html.hero li.hf .hm.quran .qt{font-family:'UthmanicHafs','Thmanyah',serif;font-size:1.15em}
+  html.hero li.hf .hm .orn{font-family:'NotoMarks','Noto Naskh Arabic',serif}
+  html.hero li.hf .hs{font-weight:400;font-size:calc(var(--hs,30)*var(--u));line-height:1.35;margin-top:calc(12*var(--u));opacity:.86;white-space:nowrap}
+  html.hero li.hf .hs.two{white-space:normal}
+  html.hero li.hf .brk,html.hero li.hf .brk span{word-wrap:break-word!important;overflow-wrap:break-word!important}   
+  html.hero li.hf .hdot{font-size:0}
+  html.hero li.hf .hdot::before{content:'';display:inline-block;width:calc(5*var(--u));height:calc(5*var(--u));margin:0 calc(9*var(--u));border-radius:50%;background:currentColor;vertical-align:calc(8*var(--u))}
+  html.hero li.hf .hx{display:flex;margin-top:calc(18*var(--u));width:max-content}
+  html.hero li.hf .hx > div{flex:0 0 auto;-webkit-margin-start:calc(44*var(--u));margin-inline-start:calc(44*var(--u));opacity:.9;text-align:start}
+  html.hero li.hf .hx.near > div{-webkit-margin-start:calc(30*var(--u));margin-inline-start:calc(30*var(--u))}
+  html.hero li.hf .hx > div:first-child{-webkit-margin-start:0;margin-inline-start:0}   
+  html.hero li.hf .hx span,html.hero li.hf .hx b{overflow:visible!important;text-overflow:clip!important;max-width:none!important;margin-inline:0!important;padding-inline:0!important}
+  html.hero .mid .week.stocks{padding:0!important}
+  html.hero li.hf .hx span{display:block;font-weight:400;font-size:calc(24*var(--u));line-height:1.25;white-space:nowrap}
+  html.hero li.hf .hx b{display:block;font-weight:500;font-size:calc(30*var(--u));line-height:1.25;margin-top:calc(4*var(--u));white-space:nowrap}
+  html.hero li.hf .hx .on{opacity:1}
+  html.hero li.hf .hx .on b{padding-bottom:calc(6*var(--u));border-bottom:calc(3*var(--u)) solid #fff}
+  html.hero .week.cfalb > .hd{display:block!important;font-weight:500;font-size:calc(28*var(--u));line-height:1.35;color:#fff;opacity:.88;padding:0!important;margin:0 0 calc(14*var(--u))!important;text-align:start}
+  html.hero .week.cfalb > ul{width:calc(560*var(--u));height:calc(315*var(--u))!important}
+  html.hero .week.cfalb li.alb{position:static!important;display:block!important;width:100%;height:100%!important;padding:0!important;margin:0!important;border:0!important;background:none!important}
+  html.hero .week.cfalb li.alb .af{width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border-radius:calc(20*var(--u))!important}
+  html.hero .week.cfalb li.alb .ac{display:none!important}
   
   html.tvos .mid{padding:0 .5vw}
   html.tvos .week,html.hcard.tvos .week{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.34)!important;border-radius:1.8vw;border-radius:clamp(14px,1.8vw,30px);box-shadow:none!important}   
@@ -1408,10 +1445,12 @@ if (FROST) {
   r.classList.add('frost');
   r.style.setProperty('--u', (u > 0 && u < 8 ? u : Math.max(.25, (screen.height || 1080) / 1080)) + 'px');
 }
-const COUCH = CONFIG.widget && _Q.get('couch') === '1' && _Q.get('row') === '1';
+const HERO = CONFIG.widget && _Q.get('hero') === '1';
+const COUCH = HERO || CONFIG.widget && _Q.get('couch') === '1' && _Q.get('row') === '1';
 if(COUCH){
   const u = parseFloat(_Q.get('u')), r = document.documentElement, ok = v => /^rgba\(\d{1,3},\d{1,3},\d{1,3},(0|1|0?\.\d{1,3})\)$/.test(v || '');
-  r.classList.add('couch');
+  r.classList.add(HERO ? 'hero' : 'couch');
+  if(HERO && _Q.get('still') === '1') r.classList.add('still');
   r.style.setProperty('--u', (u > 0 && u < 8 ? u : Math.max(.25, (screen.height || 1080) / 1080)) + 'px');
   if(ok(_Q.get('hink'))) r.style.setProperty('--hink', _Q.get('hink'));
   if(ok(_Q.get('hsub'))) r.style.setProperty('--hsub', _Q.get('hsub'));
@@ -3550,7 +3589,7 @@ function renderPanel(animate, ...kinds){
 
 let cardError = false;
 function renderCard(card, animate, keepSize){
-  try{ if(COUCH){ if(LISTS.includes(card.eff) || card.kind === 'nextmatch') card.cap = 1; drawCard(card, false, true); } else drawCard(card, animate, keepSize); }
+  try{ if(COUCH){ if(!HERO && (LISTS.includes(card.eff) || card.kind === 'nextmatch')) card.cap = 1; drawCard(card, false, true); } else drawCard(card, animate, keepSize); }
   catch(e){
     if(!cardError) console.error('UrTV card ' + card.kind);
     cardError = true;
@@ -3730,6 +3769,7 @@ function couchBuild(){
   couchRow();
   addEventListener('resize', () => { couchRow(); couchCards(); });
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => couchCards());
+  if(HERO && document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { CARDS.forEach(c => { c.fitted = false; if(c.out) c.out.__h = null; }); heroCards(); });
 }
 const COUCH_CARD = 497.33, COUCH_GAP = 28;
 let COUCH_TURN = 0;
@@ -3737,6 +3777,7 @@ function couchPlaces(width, n){
   return Math.max(1, Math.min(n, 3, n > 1 ? Math.round((width + COUCH_GAP) / (COUCH_CARD + COUCH_GAP)) : 1));
 }
 function couchRow(){
+  if(HERO){ heroShow(); return; }
   const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1, k = couchPlaces(innerWidth / u, CARDS.length);
   document.documentElement.style.setProperty('--cn', k);
   const over = CARDS.length > k;
@@ -3801,6 +3842,7 @@ function couchForm(c){
 }
 const COUCH_LONG = ['verse', 'hadith', 'wisdom', 'adhkar'];
 function couchCards(){
+  if(HERO){ heroCards(); return; }
   for(const c of CARDS){
     if(c.kind === 'album' && CONFIG.own){ setText(c.hd, CONFIG.albumTitle ? PANEL_TITLE.album : ''); continue; }
     if(!c.eff) continue;
@@ -3833,6 +3875,136 @@ function couchFit(li, f, floor = 22){
   if(step(28, 24)) return true;
   m.classList.add('two');
   return step(28, floor) || step(floor, 14);
+}
+
+const heroPrayer = () => {
+  const p = riyadhParts(), mins = p.h * 60 + p.mi + p.s / 60;
+  let i = PRAYERS.findIndex(x => x.h * 60 + x.mi > mins);
+  const left = i < 0 ? PRAYERS[0].h * 60 + PRAYERS[0].mi + 1440 - mins : PRAYERS[i].h * 60 + PRAYERS[i].mi - mins;
+  i = Math.max(0, i);
+  const n = PRAYERS[i], iq = n.key === 'Dhuhr' && isFriday() ? 0 : CONFIG.iqama[n.key] || 0, q = n.h * 60 + n.mi + iq;
+  return {l: PANEL_TITLE.nextprayer, m: `${prayerName(n)} ${fmtTime(n.h, n.mi)}`,
+    s: ['in' + ' ' + untilAdhan(left), iq ? 'Iqama' + ' ' + timeParts(Math.floor(q / 60) % 24, q % 60).t : ''],
+    x: PRAYERS.map((x, k) => ({k: prayerName(x), v: timeParts(x.h, x.mi).t, on: k === i}))};
+};
+const HDOT = '\u0001';
+const heroText = s => esc(s).replace(/([0-9\u0660-\u0669])\u0001(?=[0-9\u0660-\u0669])/g, '$1' + SEP).split(HDOT).join('<i class="hdot">' + (document.documentElement.lang === 'en' ? '\u002c' : '\u060c') + ' </i>');
+const heroSides = ev => [teamAr(ev.strHomeTeam, ev.idHomeTeam), teamAr(ev.strAwayTeam, ev.idAwayTeam)];
+function heroMatch(){
+  const now = Date.now(), live = focusGames(now, true)[0], ev = live || nextTeamGame(now);
+  if(!ev) return null;
+  const on = live || fbLive(ev, now), p = hmParts(toDate(ev)), score = on && ev.intHomeScore != null && ev.intAwayScore != null ? `${ar(+ev.intHomeScore)} - ${ar(+ev.intAwayScore)}` : '×';
+  const nm = heroSides(ev), mark = markOf(ev), when = timeTbd(ev) ? matchDay(toDate(ev)) : matchNear(toDate(ev), now), x = [];
+  if(mark && mark.detail) x.push({k: FB_W.channel, v: String(mark.detail)});
+  if(ev.strVenue) x.push({k: FB_W.venue, v: venueName(ev.strVenue)});
+  const after = matchEvents().filter(e => fbMine(e) && e.idEvent !== ev.idEvent && !calledOff(e) && !timeTbd(e) && fbKick(e) > Math.max(now, fbKick(ev))).sort((a, b) => fbKick(a) - fbKick(b))[0];
+  if(after) x.push({k: 'Next match', v: matchNear(toDate(after), now), on: true});
+  return {l: on ? 'Live' + HDOT + liveStatus(ev, ar(fmtTime(+p.hour % 24, +p.minute))) : PANEL_TITLE.nextmatch, m: nm.join(` ${score} `), short: nm.map(n => TEAM_SHORT[n] || n).join(` ${score} `),
+    s: [on ? '' : when, leagueName(ev)], x};
+}
+const heroPairs = c => {
+  const tb = [...c.ul.querySelectorAll('.sptr')].filter(e => !e.classList.contains('on')).map(e => ({k: txt(e, 'span') + ' ' + txt(e, 'b'), v: e.lastElementChild.textContent.trim()}));
+  return tb.length ? tb.slice(0, 4) : [...c.ul.querySelectorAll('li.spc')].slice(1, 4).map(e => ({k: txt(e, 'b'), v: txt(e, '.sps')}));
+};
+const hdir = s => /[A-Za-z\u0621-\u064a]/.test(s) ? 'auto' : document.documentElement.dir || 'rtl';
+function heroForm(c){
+  const P = c.eff, rows = [...c.ul.children].filter(li => !li.classList.contains('empty'));
+  if((P === 'nextprayer' || P === 'prayers' || P === 'prayerrow') && PRAYERS.length) return heroPrayer();
+  if(P === 'matches'){ const m = heroMatch(); if(m) return m; }
+  const f = couchForm(c), out = {l: f.l, m: f.m, t: f.t, h: f.h, q: f.q, short: f.short, s: f.s || [], x: []};
+  if(P === 'hourly'){
+    const k = hourKey();
+    out.x = HOURLY.filter(h => h.t > k && h.temp != null).slice(0, 5).map(h => ({k: CONFIG.clock24 ? fmtTime(+h.t.slice(11, 13), 0) : fmtTime(+h.t.slice(11, 13), 0).replace(/:\S\S/, ''), v: ar(Math.round(h.temp)) + '°'}));
+  }else if(P === 'forecast'){
+    const days = [...c.ul.querySelectorAll('li.fc')].map(x => ({k: txt(x, 'span'), v: txt(x, '.hi'), lo: txt(x, '.lo')}));
+    out.s = days[1] ? ['High' + ' ' + days[1].v, 'Low' + ' ' + days[1].lo] : [];
+    out.x = days.slice(2, 7);
+  }else if(P === 'stocks') out.x = rows.slice(1, 5).map(li => ({k: li.querySelector('.nm').firstChild.textContent.trim(), v: `${txt(li, '.px')} ${txt(li, '.chg')}`.trim()}));
+  else if(P === 'tasks') out.s = CONFIG.tasks.slice(1, 3);
+  else if(P === 'today'){ out.l = PANEL_TITLE.today; out.m = txt(rows[0], '.v').replace(SEP, ' ') || f.m; out.s = [txt(rows[0], '.r')]; out.x = rows.slice(1, 5).map(li => ({k: txt(li, '.k'), v: txt(li, '.v')})); }
+  else if(P === 'shows') out.x = rows.slice(1, 4).map(li => ({k: txt(li, '.dt') || txt(li, '.ep'), v: txt(li, 'span')}));
+  else if(P === 'matches') out.x = rows.slice(1, 4).map(li => ({k: [...li.querySelectorAll('.nm')].map(n => TEAM_SHORT[n.textContent.trim()] || n.textContent.trim()).join(' × '), v: txt(li, '.sc') || txt(li, '.mwhen')}));
+  else if(SPORT_KINDS.includes(P)) out.x = heroPairs(c);
+  return out;
+}
+
+let HERO_AT = null, HERO_TURNED = false, HERO_FIRST = '';
+const heroRank = c => (c.eff === 'matches' && CONFIG.teamIds.length && focusGames(Date.now(), true).length) || (c.kind === 'livenow' && c.ul.querySelector('.spc')) ? 0
+  : /^(nextprayer|prayers|prayerrow)$/.test(c.eff) && prayerSoon(60) ? 1 : 2;
+const heroOrder = () => CARDS.map(c => ({c, r: heroRank(c)})).sort((a, b) => (a.r - b.r) || (a.c.i - b.c.i));
+function heroShow(){
+  if(!HERO_AT) HERO_AT = heroOrder()[0].c;
+  CARDS.forEach(c => c.el.classList.toggle('hoff', c !== HERO_AT));
+}
+function heroTurn(step, held){
+  const l = heroOrder(), n = l.length;
+  if(!n) return '';
+  const first = l[0].r < 2 ? l[0].c.i + ':' + l[0].r : '', fresh = first && first !== HERO_FIRST, was = HERO_AT;
+  let i = Math.max(0, l.findIndex(x => x.c === HERO_AT));
+  if(step === 1 || step === -1){ i = (i + step + n) % n; HERO_TURNED = true; }
+  else if(!held && (!HERO_TURNED || step === 2 && fresh)){ i = !HERO_TURNED && step === 2 && !fresh ? 1 % n : 0; HERO_TURNED = HERO_TURNED || step === 2; }
+  else if(step === 2 && !held) i = (i + 1) % n;
+  if(!held) HERO_FIRST = first;
+  HERO_AT = l[i].c;
+  heroShow();
+  if(was !== HERO_AT || step) heroCards();
+  return JSON.stringify({n, i, k: HERO_AT.eff || HERO_AT.kind, say: heroSay(), r: heroRects()});
+}
+function heroSay(){
+  const s = e => e.textContent.replace(/\s+/g, ' ').trim();
+  return [...HERO_AT.el.querySelectorAll('.hl,.hm,.hs,.hx>div,.alb')].filter(e => e.offsetParent && s(e)).map(e => e.querySelector('b') ? [...e.children].map(s).join(' ') : s(e)).join(document.documentElement.lang === 'en' ? ', ' : ', ').slice(0, 1500);
+}
+function heroRects(){
+  const out = [], r = document.createRange();
+  if(!HERO_AT) return out;
+  HERO_AT.el.querySelectorAll('.hl,.hm,.hs,.hx span,.hx b,.alb .af,.alb.none').forEach(e => {
+    if(!e.offsetParent || !e.textContent.trim() && !e.classList.contains('af')) return;
+    if(e.classList.contains('af')) return;
+    r.selectNodeContents(e);
+    const b = r.getBoundingClientRect();
+    if(b.width > 0) out.push([b.left, b.top, b.width, b.height, getComputedStyle(e).opacity * getComputedStyle(e.parentElement).opacity].map(v => +v.toFixed(2)));
+  });
+  return out;
+}
+function heroCards(){
+  const c = HERO_AT;
+  if(!c || c.kind === 'album' && CONFIG.own){ if(c) setText(c.hd, CONFIG.albumTitle ? PANEL_TITLE.album : ''); return; }
+  if(!c.eff) return;
+  for(let k = 0; k < 14; k++){
+    let f;
+    try{ f = heroForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'No data right now', s: [], x: []}; }
+    const s = f.s.filter(Boolean).join(HDOT), x = f.x.filter(p => p && p.k && p.v).slice(0, 5);
+    const html = `<li class="hf"><div class="hl" dir="auto">${heroText(f.l)}</div><div class="hm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}</div>`
+      + (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}</div>` : '') + (x.length ? `<div class="hx">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
+    if(!setHTML(c.out, html) && c.fitW === innerWidth && c.fitted) return;
+    if(!c.el.offsetParent){ c.fitted = false; return; }
+    c.fitW = innerWidth;
+    c.fitted = heroFit(c.out.firstElementChild, f);
+    if(c.fitted || !COUCH_LONG.includes(c.eff) || !f.t) return;
+    c.maxLen = Math.floor((c.maxLen ? Math.min(c.maxLen, c.len || f.t.length) : c.len || f.t.length) * .85);
+    renderCard(c, false, true);
+    if(c.ul.textContent.includes(f.t)){ heroFit(c.out.firstElementChild, f, 22); return; }
+  }
+}
+function heroFit(li, f, floor = 34){
+  const m = li.querySelector('.hm'), s = li.querySelector('.hs'), x = li.querySelector('.hx'), W = li.clientWidth, set = (k, v) => li.style.setProperty(k, v);
+  const tall = () => li.scrollHeight <= innerHeight + .5, step = (hi, lo, by = 4) => { for(let z = hi; z >= lo; z -= by){ set('--hm', z); if(m.scrollWidth <= W + .5 && tall()) return true; } return false; };
+  if(s) for(let z = 30; z >= 24; z -= 2){ set('--hs', z); if(s.scrollWidth <= W + .5) break; }
+  if(s && s.scrollWidth > W + .5){ s.classList.add('two'); if(s.scrollWidth > W + .5) s.classList.add('brk'); }
+  if(x){
+    if(x.scrollWidth > W + .5) x.classList.add('near');
+    while(x.children.length > 1 && x.scrollWidth > W + .5) ([...x.children].reverse().find(e => !e.classList.contains('on')) || x.lastElementChild).remove();
+    if(x.scrollWidth > W + .5) x.remove();
+  }
+  if(f.t){ if(step(60, floor, 2)) return true; if(m.scrollWidth <= W + .5) return false; m.classList.add('brk'); return step(60, floor, 2); }
+  if(step(84, 56)) return true;
+  if(f.short && f.short !== f.m){ setText(m, f.short); if(step(84, 56)) return true; }
+  m.classList.add('two');
+  if(step(64, 40) || step(38, 26)) return true;
+  if(x) x.remove();
+  if(step(64, 26)) return true;
+  m.classList.add('brk');
+  return step(64, 26);
 }
 
 function yearFacts(){
@@ -4918,7 +5090,7 @@ function cardTimers(){
   const clocked = ['prayers', 'hourly', 'prayerrow', 'nextprayer', 'smart', 'today'];
   setInterval(() => renderPanel(false, ...clocked), 15000);
   setInterval(() => {
-    for(const c of CARDS){
+    for(const c of HERO ? [] : CARDS){
       if(COUCH && c.eff === 'today') c.page++;
       if(c.eff === 'shows' && WEEK_POOL.length > (c.cap || WEEK_ROWS)){ c.page++; renderCard(c, true); }
       else if(c.eff === 'matches'){ c.page++; renderCard(c, matchRows(c).length > (c.cap || MATCH_ROWS)); }

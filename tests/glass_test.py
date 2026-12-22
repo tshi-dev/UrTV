@@ -37,7 +37,7 @@ check("no screen uses a live blur (RenderEffect, RenderScript, BlurMaskFilter)",
 pages = [ROOT / "android/launcher/src/main/assets/phone/index.html"]
 css = [str(p.relative_to(ROOT)) for p in pages if re.search(r"backdrop-filter\s*:|filter\s*:\s*blur", read(p))]
 check("the phone page has no live blur either (backdrop-filter, filter: blur)", not css, css)
-blurs = [str(p.relative_to(ROOT)) for p, s in java.items() if "GlassStyle.blur(" in s and p.name not in ("GlassSource.java", "CouchGlass.java", "CouchStage.java")]   # «كنبة» blurs its scene once, when the scene is read (LAYOUT.md §10); every other look and screen: GlassSource
+blurs = [str(p.relative_to(ROOT)) for p, s in java.items() if "GlassStyle.blur(" in s and p.name not in ("GlassSource.java", "CouchGlass.java", "CouchStage.java", "TvosHome.java")]   # «كنبة» and «tvOS» blur their picture once, when it is read (LAYOUT.md §10, §11; tests/tvos_plan_test.py); every other look and screen: GlassSource
 check("the backdrop is blurred in one place only: GlassSource.update, once per photo", not blurs and "GlassStyle.blur(" in source
       and 'if (key.equals(p.getString("glass_key", null)) && f.isFile()) return;' in source, blurs)
 check("…from the photo scaled down by Android first, at 1/8 of the screen (240x135)", "Bitmap.createScaledBitmap(photo, GlassStyle.W * 2, GlassStyle.H * 2, true)" in source
