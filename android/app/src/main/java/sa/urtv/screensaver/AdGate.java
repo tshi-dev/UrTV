@@ -32,11 +32,16 @@ final class AdGate {
     private static SharedPreferences kept(Context c) { return c.getApplicationContext().getSharedPreferences("hub_seen", Context.MODE_PRIVATE); }
     static Answer last(Context c) { return new Answer(kept(c).getBoolean(TAKKA_KEY, false), kept(c).getBoolean(ZADHM_KEY, false), true); }
 
-    /** asks on a thread; the answer comes on the screen's own, unless it was closed meanwhile */
+    /** each screen's newest question (the screen's own thread only) */
+    private static final java.util.WeakHashMap<Activity, Object> NEWEST = new java.util.WeakHashMap<>();
+
+    /** asks on a thread; the answer comes on the screen's own, unless it was closed or asked again meanwhile: a slow answer from before the lock never lands after it */
     static void ask(final Activity a, final Got got) {
+        final Object mine = new Object();
+        NEWEST.put(a, mine);
         Thread t = new Thread(() -> {
             final Answer x = read(a.getApplicationContext());
-            a.runOnUiThread(() -> { if (!a.isFinishing() && !a.isDestroyed()) got.answer(x); });
+            a.runOnUiThread(() -> { if (NEWEST.get(a) == mine && !a.isFinishing() && !a.isDestroyed()) got.answer(x); });
         }, "ads");
         t.setDaemon(true); t.start();
     }
