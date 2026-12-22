@@ -136,7 +136,8 @@ public abstract class GameActivity extends Activity {
         if (pauseCard || howtoOpen) return;
         if (hand == 2) {
             long left = HAND_COUNT_MS - (now - handAt);
-            if (left <= 0) { hand = 3; handAt = now; redraw(); }
+            if (left <= 0 && handSecret == null) { hand = 0; Runnable d = handDone; handDone = null; if (d != null) d.run(); redraw(); }   // the game's own secret page
+            else if (left <= 0) { hand = 3; handAt = now; redraw(); }
             else if (handCount != null) handCount.setText(num((int) ((left + 999) / 1000)));
             return;
         }
@@ -324,7 +325,7 @@ public abstract class GameActivity extends Activity {
     /**
      * One person must see `secret` and the others must not (games/COMMON.md). The pass screen names who takes the remote; OK, a two-second count, the
      * secret alone and large; OK hides it and runs `done`. Back on the secret hides it first; a secret left up hides by itself; never two secrets at once.
-     * `note` is a short line under the secret (may be empty).
+     * `note` is a short line under the secret (may be empty). A null `secret`: after the count `done` runs, and the game draws its own secret page (the colour key of «اربط الكلمات»).
      */
     protected final void handOver(String name, String secret, String note, Runnable done) {
         handName = name; handSecret = secret; handNote = note == null ? "" : note; handDone = done; hand = 1;

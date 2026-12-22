@@ -146,15 +146,16 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النقاط** بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء. / One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
 **النهاية** بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك. / After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
 
-## 14. اربط الكلمات (Link the Words): phones only
-**الهدف** يلمّح قائدكم بكلمة واحدة تربط كلمات فريقكم على اللوحة، فتكشفونها قبل الفريق الآخر. / Your captain gives a one-word clue that links your team's words; uncover them before the other team.
+## 14. اربط الكلمات (Link the Words)
+**الهدف** تلميح بكلمة وحدة من كابتنكم يوصلكم لكلمات فريقكم قبل الفريق الثاني. / One word from your captain leads you to your team's words before the other team finds theirs.
 **كيف تلعب**
-1. من 4 إلى 10 جوالات، وفريقان. أول جوالين هما جوالا القائدين، وعليهما مفتاح الألوان السري. / 4 to 10 phones, two teams; the first two phones are the captains' and carry the secret key.
-2. قائد الفريق الذي عليه الدور يقول تلميحًا بكلمة واحدة بصوت عالٍ، ويختار في جواله كم كلمة يربط (1 إلى 9). / The captain says a one-word clue aloud and picks how many words it links (1 to 9).
-3. باقي أفراد الفريق يلمسون الكلمات في جوالاتهم؛ «أنهينا» ينهي الدور. / The team's other phones touch words; «أنهينا» ends the turn.
-4. كلمة فريقكم: تكملون. كلمة محايدة: ينتهي الدور. كلمة الفريق الآخر: تُحسب له وينتهي الدور. كلمة النهاية: تخسرون فورًا. / Your word: go on. Neutral: the turn ends. The other team's word counts for them and ends the turn. The ending word: you lose.
-**النقاط** لا نقاط. / No points.
-**النهاية** أول فريق يكشف كل كلماته يفوز، ويُظهر التلفزيون المفتاح في النهاية. / The first team to uncover all its words wins; the TV shows the key at the end.
+1. فريقين من 4 إلى 10 أشخاص: كل فريق كابتن ومعه واحد يخمّن على الأقل. / Two teams of 4 to 10 people: each has a captain and at least one who guesses.
+2. بريموت واحد: الكابتن ياخذ الريموت والباقي يغطّون عيونهم، يشوف المفتاح ويحدد العدد ويخفيه. / One remote: the captain takes it while the rest cover their eyes, sees the key, picks the number and hides it.
+3. الكابتن يقول كلمة وحدة وكم كلمة تربط، والفريق يختار من اللوحة. «أنهينا» يوقف الدور. / The captain says one word and how many words it links, and the team picks from the board. We are done ends the turn.
+4. كلمتكم: كمّلوا. كلمة ما هي لأحد أو للفريق الثاني: يخلص دوركم. / Your word: go on. A word of nobody or of the other team: your turn ends.
+**بالجوالات** من 4 إلى 10 جوالات. أول جوال في كل فريق للكابتن، والمفتاح عليه وحده، والباقي يلمسون الكلمات. / 4 to 10 phones. The first phone of each team is the captain's and only it has the key; the others touch the words.
+**النقاط** ما فيه نقاط. / No points.
+**النهاية** أول فريق يكشف كل كلماته يفوز. ومن يكشف كلمة النهاية يخسر على طول. / The first team to find all its words wins. Whoever opens the ending word loses at once.
 
 ## 15. ليل القرية (Village Night): phones only
 **الهدف** القرويون يكشفون الذئاب، والذئاب تتخلص من القرويين. / Villagers find the wolves; wolves remove the villagers.

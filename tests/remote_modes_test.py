@@ -36,8 +36,8 @@ for n in ENGINES:
 base, ask, li, fo, ch = src("GameActivity.java"), src("AskActivity.java"), src("LiarActivity.java"), src("ForeheadActivity.java"), src("CharadesActivity.java")
 manifest = (ROOT / "android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 asked = {"ClosestActivity.java", "EmojiActivity.java", "LogicActivity.java", "QuranVerseActivity.java", "MathActivity.java"}   # their screens are AskActivity's
-party = {"AskActivity.java", "LiarActivity.java", "ForeheadActivity.java"}
-check("«ريموت واحد» is the choice of the first row «كيف تلعبون؟» (modeChip, default «جوالات») of the eight phone games and nowhere else; the old switch and remoteChip are gone",
+party = {"AskActivity.java", "LiarActivity.java", "ForeheadActivity.java", "LinkActivity.java"}
+check("«ريموت واحد» is the choice of the first row «كيف تلعبون؟» (modeChip, default «جوالات») of the nine phone games and nowhere else; the old switch and remoteChip are gone",
       'c.add("phones", S.t("كيف تلعبون؟"), new String[]{S.t("ريموت واحد"), S.t("جوالات")}, def)' in base and "remoteChip" not in base and 'c.add("remote"' not in base
       and all("modeChip(chips, 1);" in src(f) for f in party) and "protected final boolean remoteOn(GameChips c) { return c.get(\"phones\") != null && c.picked(\"phones\") == 0; }" in base
       and {f.name for f in APP.glob("*Activity.java") if "modeChip(chips, 1)" in f.read_text(encoding="utf-8")} == party | {"QuizActivity.java"}

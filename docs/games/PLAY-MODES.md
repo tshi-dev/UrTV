@@ -24,7 +24,7 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | `closest` | أقرب رقم | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the question belongs to one side, which picks the nearest of four numbers | 1 to 10 phones, each types its number; one phone alone plays for its own best | — |
 | `liar` | واحد يكذب | نعم | نعم | نعم | 3 to 10 people: the remote goes round to the three tellers (hand-over), everyone points on three and the host marks it | 3 to 10 phones: the secret on each teller's own phone, a vote on every phone; the switch keeps the points and the round | — |
 | `emoji` | اقرأ الإيموجي | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the puzzle belongs to one side | 1 to 10 phones, four answers on each; one phone alone plays for its own best | — |
-| `link` | اربط الكلمات | لا | نعم | نعم | — | the colour key is on the two captains' phones only | No remote: the key would sit on the one screen in front of the guessers for the whole game. |
+| `link` | اربط الكلمات | نعم | نعم | نعم | the captain takes the remote while the others cover their eyes, sees the colour key alone, picks the number and hides it | the colour key is on the two captains' phones only | 4 to 10 people: two captains and at least one who guesses for each, so 4 is its real least. The switch keeps the board. |
 | `night` | ليل القرية | لا | نعم | نعم | — | the roles, and the seer's answer, on each phone; the night choices are made on the phones | No remote: every night step would need the room's eyes closed and the remote passed in silence. Not made safe for 4.4. |
 | `draw` | ارسم وخمّن | لا | نعم | نعم | — | the word is on the drawer's phone only; you draw with a finger | No remote: you cannot draw with a remote. |
 | `quran-verse` | كمّل الآية | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the verse belongs to one side | 1 to 10 phones, four endings on each; one phone alone plays for its own best | — |
@@ -47,7 +47,7 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 
 The engine games (ids `e:…`, turned on by the release file) are played with phones only. They have no remote way, so their room has no «نلعب بالريموت».
 
-The count: 15 of the 19 games can be played with one remote, and all 19 with phones. Each of the 9 secret games keeps the secret on the player's own phone. The 5 secret games that also have a remote way pass the secret round behind «غطّوا عيونكم» or a cover. The other 4 secret games (`author`, `link`, `night`, `draw`) stay phones only.
+The count: 16 of the 19 games can be played with one remote, and all 19 with phones. Each of the 9 secret games keeps the secret on the player's own phone. The 6 secret games that also have a remote way pass the secret round behind «غطّوا عيونكم» or a cover. The other 3 secret games (`author`, `night`, `draw`) stay phones only.
 
 ## «نلعب بالريموت» in the room
 

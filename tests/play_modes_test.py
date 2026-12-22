@@ -37,7 +37,7 @@ SECRET_PHONE = {
     "domino": ("DominoActivity.java", ["phones.room.card(i, GamePhoneRoom.TILES,", "// the hands are on the phones, never on the TV"]),
     "forehead": ("ForeheadActivity.java", ["phones.room.card(seat, GamePhoneRoom.TILT, turnLine(), game.word", 'S.t("الكلمة على الجوال فقط")']),
     "liar": ("LiarActivity.java", ['if (!game.isTeller(i)) phones.room.hold(i,', 'else phones.room.card(i, GamePhoneRoom.SECRET, names[i], game.liarIs(i) ? S.t("اكذب: اخترع قصة") : S.t("احكِ قصة حقيقية")']),
-    "link": ("LinkActivity.java", ["phones.room.card(s, GamePhoneRoom.KEY, names[team - 1], game.keyString()"]),
+    "link": ("LinkActivity.java", ["phones.room.card(s, GamePhoneRoom.KEY, colour(team), game.keyString()", "if (s == captains[team - 1])"]),
     "night": ("NightActivity.java", ["phones.room.card(i, GamePhoneRoom.SECRET, names[i], text, note, null, null, -1);", "phones.room.card(p, GamePhoneRoom.SECRET, names[p], w ?"]),
     "draw": ("DrawActivity.java", ["if (i == d) phones.room.card(i, GamePhoneRoom.DRAW, S.t(\"ارسم\"), w.text(en)"]),
     "author": ("AuthorActivity.java", ['S.t("اكتب إجابة قصيرة، ولا أحد يعرف أنها لك")', 'S.t("الإجابة لك؟ اختر أي اسم، وما ينحسب")']),
@@ -48,6 +48,7 @@ SECRET_REMOTE = {
     "domino": ("DominoActivity.java", ['S.t("الباقين: غطّوا عيونكم")', "if (st == DominoTable.State.HANDOVER) {   // no hand on the screen until its owner says so"]),
     "forehead": ("ForeheadActivity.java", ['putExtra("behind", true)']),   # the word is on the TV for the describers, the guesser's back is to it
     "liar": ("LiarActivity.java", ["handOver(names[p], game.liarIs(p) ?"]),
+    "link": ("LinkActivity.java", ['handOver(S.t("كابتن %s", names[game.turn - 1]), null, null,', "if (screen == Screen.KEY) { if (age() >= KEY_MS) turn(); return; }", "if (!paused && screen == Screen.KEY) turn();", "case KEY:\n                if (back) turn();"]),
 }
 
 for gid, name, act, phones_only in GAMES:

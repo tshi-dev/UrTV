@@ -1497,12 +1497,6 @@
 إذا صلح الحجر على الطرفين اختر الطرف بـ◀ ▶.	If it fits both ends, pick the end with ◀ ▶.
 بلا حجر مناسب: «سحب» من المخزون حتى يصلح حجر، ثم «تمرير» إذا انتهى المخزون.	No tile fits: draw until one does, then pass when the boneyard is empty.
 اعرف الكلمة اللي يدل عليها سطر الإيموجي قبل الباقين.	Work out the word a line of emoji stands for, before the others.
-يلمّح قائدكم بكلمة واحدة تربط كلمات فريقكم على اللوحة، فتكشفونها قبل الفريق الآخر.	Your captain gives a one-word clue that links your team's words; uncover them before the other team.
-أول فريق يكشف كل كلماته يفوز، ويُظهر التلفزيون المفتاح في النهاية.	The first team to uncover all its words wins; the TV shows the key at the end.
-من 4 إلى 10 جوالات، وفريقان. أول جوالين هما جوالا القائدين، وعليهما مفتاح الألوان السري.	4 to 10 phones, two teams; the first two phones are the captains' and carry the secret key.
-قائد الفريق الذي عليه الدور يقول تلميحًا بكلمة واحدة بصوت عالٍ، ويختار في جواله كم كلمة يربط (1 إلى 9).	The captain says a one-word clue aloud and picks how many words it links (1 to 9).
-باقي أفراد الفريق يلمسون الكلمات في جوالاتهم؛ «أنهينا» ينهي الدور.	The team's other phones touch words; «We are done» ends the turn.
-كلمة فريقكم: تكملون. كلمة محايدة: ينتهي الدور. كلمة الفريق الآخر: تُحسب له وينتهي الدور. كلمة النهاية: تخسرون فورًا.	Your word: go on. Neutral: the turn ends. The other team's word counts for them and ends the turn. The ending word: you lose.
 القرويون يكشفون الذئاب، والذئاب تتخلص من القرويين.	Villagers find the wolves; wolves remove the villagers.
 تفوز القرية حين يخرج آخر ذئب، ويفوز الذئاب حين يصبحون بعدد الباقين.	The village wins when the last wolf is out; the wolves win when they are as many as the rest.
 من 6 إلى 10 جوالات. كل جوال يأخذ دورًا سريًا: قروي أو ذئب أو حارس أو عرّاف.	6 to 10 phones; each gets a secret role: villager, wolf, guard or seer.
@@ -1967,3 +1961,32 @@ tvOS	tvOS
 تطلع الإجابات وحدة وحدة بدون أسماء، وتخمّنون الكاتب.	The answers come up one by one with no names, and you guess the writer.
 إذا كانت إجابتك، اختر أي اسم. ما ينحسب، وما أحد يدري.	If it is your own answer, pick any name. It does not count, and nobody knows.
 الإجابة الجاية	The next answer
+كلمات فريقك بالأزرق	Your team's words are blue
+كلمات فريقك بالأحمر	Your team's words are red
+كشفوا كل كلماتهم	All words found
+باقي كلمة وحدة	1 word left
+باقي كلمتين	2 words left
+باقي %s كلمات	%s words left
+كابتن %s	the captain of %s
+%s أنهوا دورهم	%s ended their turn
+«%s» كلمة النهاية!	%s is the ending word!
+صح! «%s» لكم	Right! %s is yours
+«%s» ما هي لأحد	%s belongs to nobody
+«%s» من كلمات %s	%s belongs to %s
+الدور على %s	%s are next
+قل كلمة وحدة تربطها، وكم كلمة؟	Say one word that links them. How many?
+عدد الكلمات	How many words
+أخفِ المفتاح وابدأوا	Hide the key and start
+الكابتن: %s	Captain: %s
+باقي محاولتين	2 tries left
+باقي %s محاولات	%s tries left
+آخر محاولة	Last try
+هذا المفتاح كله	This is the whole key
+تلميح بكلمة وحدة من كابتنكم يوصلكم لكلمات فريقكم قبل الفريق الثاني.	One word from your captain leads you to your team's words before the other team finds theirs.
+من 4 إلى 10 جوالات. أول جوال في كل فريق للكابتن، والمفتاح عليه وحده، والباقي يلمسون الكلمات.	4 to 10 phones. The first phone of each team is the captain's and only it has the key; the others touch the words.
+ما فيه نقاط.	No points.
+أول فريق يكشف كل كلماته يفوز. ومن يكشف كلمة النهاية يخسر على طول.	The first team to find all its words wins. Whoever opens the ending word loses at once.
+فريقين من 4 إلى 10 أشخاص: كل فريق كابتن ومعه واحد يخمّن على الأقل.	Two teams of 4 to 10 people: each has a captain and at least one who guesses.
+بريموت واحد: الكابتن ياخذ الريموت والباقي يغطّون عيونهم، يشوف المفتاح ويحدد العدد ويخفيه.	One remote: the captain takes it while the rest cover their eyes, sees the key, picks the number and hides it.
+الكابتن يقول كلمة وحدة وكم كلمة تربط، والفريق يختار من اللوحة. «أنهينا» يوقف الدور.	The captain says one word and how many words it links, and the team picks from the board. We are done ends the turn.
+كلمتكم: كمّلوا. كلمة ما هي لأحد أو للفريق الثاني: يخلص دوركم.	Your word: go on. A word of nobody or of the other team: your turn ends.

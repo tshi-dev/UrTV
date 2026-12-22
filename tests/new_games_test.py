@@ -59,7 +59,7 @@ check("emoji: the puzzles come from the bundled bank, nothing repeats on this TV
 check("the bundled emoji bank is a bundle", (ROOT / "assets/games/emoji.gb").read_bytes()[:3] == b"GB1" and "كبسة".encode() not in (ROOT / "assets/games/emoji.gb").read_bytes())
 lk = src("LinkActivity.java")
 check("link: the key goes only to the two captains' phones (a key card), the rest get the words to touch or a wait line; the TV shows the key only on the end screen; nothing repeats on this TV",
-      "GamePhoneRoom.KEY" in lk and "if (captain(s))" in lk and "boolean shown = game.shown[i] || end;" in lk and "keep(); screen = Screen.PLAY" in lk and 'GameBundles.load(this, "link")' in lk)
+      "GamePhoneRoom.KEY" in lk and "if (s == captains[team - 1])" in lk and "boolean open = key || game.shown[i]" in lk and len(re.findall(r"board\([^;]*, true\)", lk)) == 2 and "keep(); last = -1; turn();" in lk and 'GameBundles.load(this, "link")' in lk)
 check("the phone page and room: a key card is a grid of the words coloured by the key, with number buttons only when the card offers them; it takes answers only for those numbers",
       "c.kind === 'key'" in page and ".kc{" in page and "case KEY:" in room)
 check("the bundled link words are a bundle", (ROOT / "assets/games/link.gb").read_bytes()[:3] == b"GB1" and "بحر".encode() not in (ROOT / "assets/games/link.gb").read_bytes())

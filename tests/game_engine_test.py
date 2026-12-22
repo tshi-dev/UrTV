@@ -47,7 +47,7 @@ _held = re.search(r'HELD = \{([^}]*)\}', (APP / "GameRegistry.java").read_text(e
 _ids = re.findall(r'"([a-z-]+)"', _held)
 _acts = [g[3] for g in re.findall(r'new Game\("([a-z-]+)", "([^"]*)", "([^"]*)", "(\w+)"', (APP / "GameRegistry.java").read_text(encoding="utf-8")) if g[0] in _ids]
 check("held games: their activities are not exported (an intent from outside cannot open one that is not released), and the phones have no list of games of their own: the hub's list (shown()) is the only one",
-      len(_ids) >= 3 and len(_acts) == len(_ids) and all(re.search(r'android:name="\.' + a + r'"\s+android:exported="false"', _man) for a in _acts)
+      len(_ids) >= 1 and len(_acts) == len(_ids) and all(re.search(r'android:name="\.' + a + r'"\s+android:exported="false"', _man) for a in _acts)
       and not any('"' + i + '"' in (ROOT / "assets/quiz/game.html").read_text(encoding="utf-8") for i in _ids))
 check("offline: the copy is the kept file (ContentFile.Kept: only an object with v = 1 is ever written, a bad answer never replaces a good one), read again after every fetch; the fetch tells when it is over",
       "KEPT.load(app)" in st and "ContentFile.refresh(app, PATH, NAME, MAX_AGE_MS," in st and "static Object valid(Object o)" in cf and "valid(MiniJson.parse(r.text())) == null) return;" in cf and "after.run()" in cf)
