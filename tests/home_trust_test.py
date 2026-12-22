@@ -108,16 +108,19 @@ back = body(sw, "boolean back(")
 check("rule B: a give-back is over only with the lock of Home, and read back once more when a command that gives Home was cut", back.index("if (l == null || !move(") < back.index("e.sleep(LANDS_MS)") < back.index('store.put(GIVING, "")') < back.index("e.restored()") and "if (!trust().owed()) deadman.disarm();" in body(eng, "void restored()"))
 check("three short starts hold the add-on back in the same answer", prov.count("&& !held") == 2)
 
+check("one command over the add-on's connection has a limit: HomeSwitch holds the lock of Home meanwhile", "Bounded.call(() -> call(c, ExtrasWords.PAIR_RUN, null, in), RUN_MS)" in (SETUP / "PairRoute.java").read_text(encoding="utf-8"))
+
 if not shutil.which("javac"):
     print("SKIP home trust: no javac here")
     sys.exit(1 if failed else 0)
 with tempfile.TemporaryDirectory() as tmp:
-    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *[str(SETUP / f"{n}.java") for n in ("HomeTrust", "PassRule", "ShortStarts")], str(ROOT / "tests/HomeTrustRun.java")], check=True)
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *[str(SETUP / f"{n}.java") for n in ("HomeTrust", "PassRule", "ShortStarts", "Bounded")], str(ROOT / "tests/HomeTrustRun.java"), str(ROOT / "tests/BoundedRun.java")], check=True)
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "android/extras/src/main/java/sa/urtv/home/HeldKey.java"), str(ROOT / "android/extras/src/main/java/sa/urtv/home/TrustLease.java"), str(ROOT / "tests/TrustLeaseRun.java")], check=True)
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.setup.HomeTrustRun"], check=True, capture_output=True).stdout.decode("utf-8").splitlines()
     out += subprocess.run(["java", "-cp", tmp, "sa.urtv.home.TrustLeaseRun"], check=True, capture_output=True).stdout.decode("utf-8").splitlines()
+    out += subprocess.run(["java", "-cp", tmp, "sa.urtv.home.setup.BoundedRun"], capture_output=True).stdout.decode("utf-8").splitlines()
 print("\n".join(out))
 failed += sum(not l.startswith("PASS ") for l in out)
-check("every rule ran", len(out) == 49, len(out))
+check("every rule ran", len(out) == 53, len(out))
 print("ALL PASS" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)

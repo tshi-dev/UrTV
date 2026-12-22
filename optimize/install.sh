@@ -670,6 +670,11 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
       "cmd package set-home-activity --user 0 $STOCK" "input keyevent KEYCODE_HOME" | "$PY" -I optimize/tv.py --batch > /dev/null || return 1
     jback "${STOCK%%/*}"
   }
+  # $1 (a component) is a home the person picked: not ours, not the stock one, not the wizard, the settings, Android's chooser or its bare FallbackHome (SetupEngine.realHome)
+  their_home() {
+    [[ "$1" =~ ^[A-Za-z0-9_.]+/[A-Za-z0-9_.]+$ ]] || return 1
+    case "$1" in sa.urtv.*|"${STOCK%%/*}"/*|"$WRAITH"/*|*FallbackHome|*ResolverActivity|*ChooserActivity|android/*|com.android.*|com.google.android.permissioncontroller/*|com.google.android.packageinstaller/*|com.google.android.tv.settings/*|com.google.android.tvsettings/*|com.google.android.gms/*|com.google.android.gsf/*) return 1 ;; esac
+  }
   DIAG=
   home_diag() {   # why Home does not open ours: who holds the role, what Home resolves to, what is on screen after Home
     local holders res top
@@ -907,6 +912,10 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
       echo "!! The TV did not say what Home is now; the safety switch is already off. Press Home on the remote; if it is not the new launcher, run optimize/restore-home.sh."
       return 10   # its own code: ADB is up (it answered the touch), so this is not «ADB dropped» and nothing is retried
     fi
+    if their_home "$res"; then   # ours was confirmed, and somebody picked another home since: it stays. Only what the switch turned off goes on again
+      printf '%s\n' "pm enable ${STOCK%%/*}" "pm enable $WRAITH" | "$PY" -I optimize/tv.py --batch > /dev/null || return 1
+      jstate done; return 17
+    fi
     grep -q sa.urtv.home <<< "$res" || { stock_back || return $?; return 3; }   # the safety switch fired, or the chooser or the wizard took Home: the stock home, checked
     jstate done
   }
@@ -1057,6 +1066,11 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
         echo "للشخص: شاشة التلفزيون الأصلية بقيت كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات، وما يصير الشاشة الرئيسية إلا بعد تجربة الريموت من التلفزيون نفسه: «إعداد تلفزيوني» ثم «جهّز كل شي»."
         mkdir -p "${URTV_RUN_DIR:-optimize/run}"
         echo "Home switch: skipped, the remote has not been tested with UrTV on this TV yet (open UrTV from its «تلفزيونك» tile in the apps row)" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
+    17) home_skipped=1
+        echo "Home switch: another home was picked on the TV while the switch ended (${res%%/*}), so it stays, and what the switch had turned off is on again. UrTV works as an app from its «تلفزيونك» tile and as the screensaver. This is not an error."
+        echo "للشخص: اخترت شاشة رئيسية ثانية، فتركناها لك. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات."
+        mkdir -p "${URTV_RUN_DIR:-optimize/run}"
+        echo "Home switch: skipped, another home was picked on the TV (open UrTV from its «تلفزيونك» tile in the apps row)" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
     10) exit 1 ;;   # the line was printed where it happened
     9) echo "!! Could not tell which app is the TV's home now, so the home was NOT switched (undoing it could not put the right one back). Run the same command again."
        exit 1 ;;
