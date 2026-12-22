@@ -51,13 +51,17 @@ public final class HomeBookRun {
         for (int i = 0; i < rounds; i++) {
             if (who.equals("fail")) {
                 String id = until(f, "round" + i);
+                if (i % 10 == 1) until(f, "p" + i);   // one round in ten this one is late, one in ten the other: a busy computer cannot make every round go one way
                 f.put("f" + i, String.valueOf(b.fail(id, "time") == HomeBook.Due.RESCUE));
                 continue;
             }
             String id = b.start(60_000);
             if (id.isEmpty()) { System.out.println("NO_START " + i); return; }
             f.put("round" + i, id);
-            boolean p = b.pass(id), q = Boolean.parseBoolean(until(f, "f" + i));
+            if (i % 10 == 0) until(f, "f" + i);
+            boolean p = b.pass(id);
+            f.put("p" + i, "done");
+            boolean q = Boolean.parseBoolean(until(f, "f" + i));
             HomeTrust.State s = b.now().state;
             if (p && q) both++;
             if (!p && !q) none++;
