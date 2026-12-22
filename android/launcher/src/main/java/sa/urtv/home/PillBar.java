@@ -57,6 +57,7 @@ final class PillBar extends LinearLayout {
         couch = glass == null ? null : glass.pane(this, CouchPlan.ROUND, 0);
         only = button;
         this.screenH = screenH;
+        for (int i = 0; i < getChildCount(); i++) if (getChildAt(i) instanceof Pill) ((Pill) getChildAt(i)).couch(glass != null);
         if (glass == null) { setScaleX(1f); setScaleY(1f); setTranslationX(0f); setTranslationY(0f); }
         apply();
     }
