@@ -39,6 +39,8 @@ final class PinWatch {
     private int stuck, visit;
     /** the home said, in this visit, that the PIN is not needed */
     private boolean open;
+    /** the times the home's session had to end, and the last of them it is known to have ended at */
+    private int ends, ended;
 
     /** the locked apps now (none: no PIN, or no app locked); {@code settings}: the package of the TV's settings, never held back */
     void locked(Collection<String> pkgs, String settings) {
@@ -60,10 +62,16 @@ final class PinWatch {
     void home() { leave(); }
 
     /** the screen went off, or our home was installed again: whoever comes next gives the PIN again */
-    void sleep() { home(); }
+    void sleep() { leave(); ends++; }
 
     /** this app was installed, replaced or removed: what the PIN opened was the one before */
-    void replaced(String pkg) { if (pkg != null && pkg.equals(front)) leave(); }
+    void replaced(String pkg) { ends++; if (pkg != null && pkg.equals(front)) leave(); }
+
+    /** 0, or the number of an end of the session the home has not confirmed: until then its "no PIN needed" may be from before, and is not believed */
+    int unsure() { return ended == ends ? 0 : ends; }
+
+    /** the home confirmed that end, or its own screen came to the front (it ends its session there itself, an older home too) */
+    void ended(int end) { if (end > ended) ended = end; }
 
     /** another app's window came to the front */
     int window(String pkg) {
@@ -81,7 +89,7 @@ final class PinWatch {
     int answer(String pkg, int since, Boolean needsPin, long now) {
         if (again(pkg, since) != ASK) return NOTHING;   // it left the front meanwhile, or the lock went
         if (needsPin == null) return NO_ANSWER;
-        if (!needsPin) { open = true; return NOTHING; }
+        if (!needsPin && unsure() == 0) { open = true; return NOTHING; }
         if (stuck >= STUCK_MAX) return STUCK;
         while (!brings.isEmpty() && now - brings.peekFirst() >= WINDOW_MS) brings.pollFirst();
         if (brings.size() >= MAX_BRINGS) return WAIT;

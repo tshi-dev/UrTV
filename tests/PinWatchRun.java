@@ -91,11 +91,41 @@ public final class PinWatchRun {
         w.sleep();
         ok("the screen went off: an answer on its way is dropped", w.answer(YT, first, false, 0) == PinWatch.NOTHING);
         ok("... and the app in front when it comes on is asked about", w.window(YT) == PinWatch.ASK);
+        w.ended(w.unsure());
         w.answer(YT, w.visit(), false, 0);
         w.replaced(NF);
         ok("another app installed: nothing changes", w.window(YT) == PinWatch.NOTHING && w.again(YT, w.visit()) == PinWatch.NOTHING);
         w.replaced(YT);
         ok("the app itself installed again: asked about", w.window(YT) == PinWatch.ASK);
+
+        // the home must say that it closed what was open
+        w = watch(YT);
+        w.window(YT);
+        w.answer(YT, w.visit(), false, 0);
+        ok("nothing to confirm while nothing ended", w.unsure() == 0);
+        w.sleep();
+        int end = w.unsure();
+        w.window(YT);
+        ok("no word that the session ended (no answer, an older home): its yes is not believed, the PIN is asked", end != 0 && w.answer(YT, w.visit(), false, 20_000) == PinWatch.BRING);
+        w.ended(end);
+        w.home();
+        ok("our home came to the front (it closes them itself), the PIN was right: open, and not asked twice", w.unsure() == 0 && w.window(YT) == PinWatch.ASK
+            && w.answer(YT, w.visit(), false, 25_000) == PinWatch.NOTHING && w.window(YT) == PinWatch.NOTHING);
+        w.sleep();
+        end = w.unsure();
+        w.sleep();
+        w.ended(end);
+        ok("a word for an earlier end is not for a later one", w.unsure() != 0);
+        w.ended(w.unsure());
+        w.window(YT);
+        ok("confirmed: the home's answer counts again", w.answer(YT, w.visit(), false, 40_000) == PinWatch.NOTHING && w.again(YT, w.visit()) == PinWatch.NOTHING);
+        w = watch(YT, NF);
+        w.window(YT);
+        w.answer(YT, w.visit(), false, 0);
+        w.replaced(NF);
+        ok("another locked app updated during a film: the film goes on", w.window(YT) == PinWatch.NOTHING && w.again(YT, w.visit()) == PinWatch.NOTHING);
+        w = watch(YT);
+        w.window(YT);
         ok("it knows its locked apps", w.locks(YT) && !w.locks(NF));
     }
 }

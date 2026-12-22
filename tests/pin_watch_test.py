@@ -27,11 +27,14 @@ check("the home is asked on a thread, and no answer does nothing but the fixed w
 changes = svc[svc.index("private void watchChanges()"):svc.index("private void endSession()")]
 check("the screen off, the app or our home installed again: the PIN's word ends here and in the home, before any later question (one thread)",
       "{ pinWatch.sleep(); endSession(); return; }" in changes and "pinWatch.replaced(pkg);" in changes and "HOME_PKG.equals(pkg)) pinWatch.sleep();" in changes
-      and "PINS.execute(() -> askHome(this, ExtrasWords.SESSION_END, null, null))" in svc and "Parental.SESSION.clear();" in read(HOME / "ExtrasBridge.java") and "unregisterReceiver(changes)" in svc)
+      and "askHome(this, ExtrasWords.SESSION_END, null, null)" in svc and "if (sessionEnded()) main.post(() -> pinWatch.ended(end));" in svc and "Parental.SESSION.clear();" in read(HOME / "ExtrasBridge.java") and "unregisterReceiver(changes)" in svc)
 check("an app that turns a part of itself on or off is not a new app (no PIN in the middle of a film)", "!Intent.ACTION_PACKAGE_CHANGED.equals(a) && pinWatch.locks(pkg)" in changes)
 check("the screen on: the app in front is looked at again, with no window event", "SCREEN_ON_LOOKS) main.postDelayed(" in changes and "getRootInActiveWindow()" in svc and "pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);" in svc[svc.index("private void lookFront()"):][:900])
 check("what the PIN opened is kept by the home's process alone, so it ends with it; the TV's keyboard is not a new visit", "passed" not in read(HOME / "PinWatch.java")
-      and "SESSION = new ParentalPolicy.Session()" in par and "!keyboard && !pkg.equals(getPackageName())" in svc)
+      and "SESSION = new ParentalPolicy.Session()" in par and "else if (!keyboard && pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);" in svc)
+check("only the home's clear yes, or its own screen in front, ends the doubt; the question goes after a second try", "b != null && b.getBoolean(ExtrasWords.RESULT, false)" in svc
+      and 'cls.equals(HOME_PKG + ".MainActivity")) pinWatch.ended(pinWatch.unsure());' in svc and "final boolean yes = end != 0 && sessionEnded();" in svc and "if (yes) pinWatch.ended(end); pinAnswer(" in svc
+      and "Parental.SESSION.clear();" in main[main.index("protected void onResume()"):main.index("protected void onNewIntent(")])
 check("an answer is for its own visit", "final int visit = pinWatch.visit();" in svc and "pinWatch.answer(pkg, visit, needs," in svc and "pinWatch.again(pkg, visit)" in svc)
 check("the log never names the app", not re.search(r'log\("pin watch=[a-z]*" ?\+', svc) and len(set(re.findall(r'log\("pin watch=([a-z]+)"\)', svc))) == 5)
 check("our home asks the PIN for a locked app the add-on names, and opens it only after", "ParentalPolicy.lockedApps(Parental.state(this)).contains(pkg)" in main and "putExtra(ExtrasWords.EXTRA_KEY_APP, pkg)" in svc[svc.index("private void pinAnswer("):][:1200])
@@ -45,6 +48,6 @@ with tempfile.TemporaryDirectory() as tmp:
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.PinWatchRun"], check=True, capture_output=True).stdout.decode("utf-8").splitlines()
 print("\n".join(out))
 failed += sum(not l.startswith("PASS ") for l in out)
-check("every rule ran", len(out) == 28, len(out))
+check("every rule ran", len(out) == 34, len(out))
 print("ALL PASS" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)

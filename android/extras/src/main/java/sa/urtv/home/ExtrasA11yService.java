@@ -207,8 +207,17 @@ public class ExtrasA11yService extends AccessibilityService {
         try { registerReceiver(changes, screen); registerReceiver(changes, apps); } catch (RuntimeException e) { log("pin watch=failed"); }
     }
 
-    /** the home forgets what its PIN opened; on the same one thread as askPin, so a question asked after it is answered after it */
-    private void endSession() { if (pinWatch.on()) PINS.execute(() -> askHome(this, ExtrasWords.SESSION_END, null, null)); }
+    /** the home forgets what its PIN opened; on the same one thread as askPin, so a question asked after it is answered after it. No word from it: askPin asks once more */
+    private void endSession() {
+        final int end = pinWatch.unsure();
+        if (pinWatch.on() && end != 0) PINS.execute(() -> { if (sessionEnded()) main.post(() -> pinWatch.ended(end)); });
+    }
+
+    /** off the main thread: only a clear yes counts (an older home does not know the question) */
+    private boolean sessionEnded() {
+        Bundle b = askHome(this, ExtrasWords.SESSION_END, null, null);
+        return b != null && b.getBoolean(ExtrasWords.RESULT, false);
+    }
 
     /** after the screen came on, twice: a slow TV has no window yet at the first */
     private static final int[] SCREEN_ON_LOOKS = {500, 2000};
@@ -328,9 +337,10 @@ public class ExtrasA11yService extends AccessibilityService {
             return;
         }
         boolean front = pkg.equals(HOME_PKG);
-        if (pinWatch.on() && !keyboard && !pkg.equals(getPackageName())) {   // 4.4: no PIN or no locked app: nothing here
+        if (front && cls != null && cls.equals(HOME_PKG + ".MainActivity")) pinWatch.ended(pinWatch.unsure());   // it closed its session as it came up (MainActivity.onResume)
+        if (pinWatch.on() && !pkg.equals(getPackageName())) {   // 4.4: no PIN or no locked app: nothing here
             if (front) pinWatch.home();
-            else if (pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);
+            else if (!keyboard && pinWatch.window(pkg) == PinWatch.ASK) askPin(pkg);
         }
         if (front != homeFront) {
             homeFront = front;
@@ -366,11 +376,13 @@ public class ExtrasA11yService extends AccessibilityService {
 
     /** 4.4: a locked app is in front: the home says (on a thread) whether its PIN was just given; if not, the home comes and asks it (PinWatch decides) */
     private void askPin(final String pkg) {
+        final int end = pinWatch.unsure();   // the session's end the home has not confirmed: asked for again before the question
         final int visit = pinWatch.visit();   // an answer that comes in a later visit of the same app is not for it
         PINS.execute(() -> {
+            final boolean yes = end != 0 && sessionEnded();
             Bundle b = askHome(this, ExtrasWords.KEY_APP_CHECK, pkg, null);
             final Boolean needs = b == null || !b.containsKey(ExtrasWords.NEEDS_PIN) ? null : b.getBoolean(ExtrasWords.NEEDS_PIN);
-            main.post(() -> pinAnswer(pkg, visit, needs));
+            main.post(() -> { if (yes) pinWatch.ended(end); pinAnswer(pkg, visit, needs); });
         });
     }
 
