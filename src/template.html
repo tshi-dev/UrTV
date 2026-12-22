@@ -1274,6 +1274,12 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost #fb .fpl{display:grid!important;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,auto);column-gap:calc(var(--u)*12);row-gap:calc(var(--u)*6)!important}   /* six prayers at 22 px in two columns of three: all of them, never the last cut off (round 7) */
   html.frost #fb .fpl li{font-size:calc(var(--u)*22)!important;height:auto!important;min-height:calc(var(--u)*34);padding-inline:calc(var(--u)*10)!important;gap:calc(var(--u)*8)!important}
   html.frost #fb .fpl li,html.frost #fb .fpl li *{white-space:nowrap!important}   /* a time never breaks from its «ص»/«م» */
+  /* 4.4: «PM» is wider than «م»: in English the two columns drop the icons, and a game's day and time get a wider, smaller column (both came up cut) */
+  html[dir=ltr].frost #fb .fpl{column-gap:calc(var(--u)*4)}
+  html[dir=ltr].frost #fb .fpl li{padding-inline:calc(var(--u)*6)!important}
+  html[dir=ltr].frost #fb .fpl .fpi{display:none}
+  html[dir=ltr] #fb .fln{grid-template-columns:calc(var(--u)*256) minmax(0,1fr) auto minmax(0,1fr) var(--zw)}
+  html[dir=ltr] #fb .fln .mlw{font-size:calc(var(--u)*24)}
   html.frost #fb .fwc{font-size:calc(var(--u)*22)!important;font-size:max(calc(var(--u)*22),calc(var(--u)*28*var(--k)))!important}
   html.frost #fb .fwt i,html.frost #fb .fpi{font-size:calc(var(--u)*22)!important;font-size:max(calc(var(--u)*22),calc(var(--u)*26*var(--k)))!important}
   html.frost #fb .fws i{font-size:calc(var(--u)*22)!important}

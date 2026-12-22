@@ -532,6 +532,16 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
   await p.waitForTimeout(500);
   const g = await p.evaluate(() => ({ mask: getComputedStyle(document.querySelector('.fbv')).maskImage, first: document.querySelector('.fcd').getBoundingClientRect().left, view: document.querySelector('.fbv').getBoundingClientRect().left }));
   check('English football home: the row\'s fade is at its right end (to right), the first card starts at the row\'s left edge, not shifted', /to right/.test(g.mask) && !/to left/.test(g.mask) && Math.abs(g.first - g.view) < 1, JSON.stringify(g));
+  // 4.4 (fake TV, Android 8 in English): «PM» was cut off in the prayers' second column and in a game's day and time
+  const cut = await p.evaluate(() => {
+    document.documentElement.classList.add('frost');
+    document.querySelectorAll('#fb .fpt').forEach(e => { e.textContent = '12:58 PM'; });
+    const t = document.querySelector('#fb-mt-c .fln .mlw'); if(t) t.textContent = 'Wednesday 10:30 PM';
+    const card = document.getElementById('fb-pr-c').getBoundingClientRect(), li = [...document.querySelectorAll('#fb .fpl li')];
+    return { n: li.length, game: !!t && t.scrollWidth <= t.clientWidth, out: li.filter(l => { const r = l.getBoundingClientRect(), x = l.querySelector('.fpt').getBoundingClientRect(), b = l.querySelector('b');
+      return x.right > r.right + .5 || r.right > card.right || b.scrollWidth > b.clientWidth + 1; }).map(l => l.textContent) };
+  });
+  check('English football home: every prayer time and the game\'s day and time are whole, «PM» too', cut.n >= 5 && !cut.out.length && cut.game, JSON.stringify(cut));
   await ctx.close();
 }
 {
