@@ -61,5 +61,13 @@ check("a picture chosen writes the place alone: the cards stay the person's", pi
 check("the home changes places only when the place changed", "moved" in main and "couch.place.equals(cfg.cardsPlace)" in main)
 check("no cards: no page is loaded for them", "CouchPlan.NONE" in card)
 check("the agent can do it too", "cards-place)" in r(ROOT / "optimize/saver.sh"))
+# ---- ▲ from the apps is a card, always (seen: «مركز التحكم»: the cards come after the apps, and until then the apps' ▲ was that button)
+early, go, off = (main[main.index(x):][:1900].split("\n    }\n")[0] for x in ("private boolean upEarly(KeyEvent e)", "private void upGo()", "private void offScroll()"))
+keys = main[main.index("private boolean dispatchKey(KeyEvent e)"):]
+check("▲ pressed before the cards are there waits for them, in «كنبة» only, before anything else reads the key", 0 < keys.index("if (upEarly(e)) return true;") < keys.index("VoiceKeys.is(") and "couch == null || cleanShown" in early and "homeCard.coming()" in early)
+check("it waits only while the first cards are being read, and goes when they landed", "web == null && appliedGen != refreshGen" in card and card.index("if (web != before) live.changed();") < card.index("if (gen == refreshGen) live.landed();") and "void landed() { upGo(); }" in main)
+check("another key forgets it, its own release goes nowhere, and it never waits for ever or after the home is left", "if (down) { upFrom = null;" in early and "upHeld = false; return ours;" in early and "postDelayed(upLate, UP_WAIT_MS)" in early and "upFrom = null; upHeld = false; handler.removeCallbacks(upLate);" in main)
+check("it goes where ▲ leads now, only from where it was pressed; with no card, the button", "now != from" in go and "getNextFocusUpId()" in go and "to = upPill()" in go)
+check("the page itself never keeps the focus: the app that had it, or the first", "if (has) handler.post(this::offScroll);" in main and "!scroll.isFocused()" in off and "dockCards.get(0).requestFocus()" in off)
 print("all passed" if not failed else f"{failed} failed")
 sys.exit(bool(failed))

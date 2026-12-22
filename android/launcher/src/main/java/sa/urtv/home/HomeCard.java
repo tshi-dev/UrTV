@@ -79,7 +79,7 @@ final class HomeCard {
 
     /** What the home screen does with the «المهام» card (and the stocks card): it gained or lost the focus, OK was pressed on it. */
     /** changed(): the focus targets are other views now (or none): the home wires its ways to them again. turned(): «كنبة», another card has its turn. lost(): «tvOS», the card in focus is no longer one to stand on. */
-    interface Live { void focus(View target, boolean has); void open(); default void markets() { } default void changed() { } default void turned() { } default void lost() { }
+    interface Live { void focus(View target, boolean has); void open(); default void markets() { } default void changed() { } /** the settings were read and what they ask for is on the screen (or there is no card) */ default void landed() { } default void turned() { } default void lost() { }
         /** «كنبة» and «tvOS» (4.4): OK on a card that opens nothing of its own (its place in «بطاقاتك»); OK held on any card (it is taken in the hand) */
         default void place(int at) { } default void hold(View target) { } }
 
@@ -415,6 +415,7 @@ final class HomeCard {
                         if (gen == refreshGen && resumed) applyUrl(want);
                         appliedGen = gen;
                         if (web != before) live.changed();
+                        if (gen == refreshGen) live.landed();
                     }
                 });
             }
@@ -422,6 +423,8 @@ final class HomeCard {
     }
 
     private int refreshGen, appliedGen;
+    /** the first cards are on their way: their address is being read (off the UI thread), so there is no card yet to go to and it is not known that there will be none */
+    boolean coming() { return resumed && !hidden && web == null && appliedGen != refreshGen; }
     private volatile String previewLayout, previewCards;
     /** 4.5 «المظهر»: the layout and the cards a look under the focus would give (null: the saved ones); the next refresh shows them */
     void preview(String layout, String cards) { previewLayout = layout; previewCards = cards; }

@@ -594,6 +594,7 @@ public class MainActivity extends Activity {
         if (appOptions != null) { appOptions.dismiss(); appOptions = null; }
         if (homeCard.holding()) putCardDown();   // an app comes in front of a card in the hand: it stays where it stands
         cardUp = false;
+        upFrom = null; upHeld = false; handler.removeCallbacks(upLate);
         homeCard.pause();
         if (sideCards != null) sideCards.pause();
         if (reminder != null) reminder.hide();
@@ -1094,6 +1095,7 @@ public class MainActivity extends Activity {
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         scroll.setFillViewport(true);
+        scroll.setOnFocusChangeListener((v, has) -> { if (has) handler.post(this::offScroll); });
         scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> { if (sideCards != null) sideCards.refit(); });   // «كنبة»'s side cards leave with the first screen
         root.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
 
@@ -1143,6 +1145,7 @@ public class MainActivity extends Activity {
             @Override public void place(int at) { openCards(at); }
             @Override public void hold(View v) { holdCard(v); }
             @Override public void changed() { if (!isDestroyed()) wireFocus(); }   // the cards come after onResume's own wiring (their address is read on a thread): the new ones had no ▲ of theirs
+            @Override public void landed() { upGo(); }
         });
         homeCard.football(new FootballFocus.Host() {   // «المظهر ← الواجهة ← كرة القدم» (docs/PROPOSALS-NOV2.md §1)
             @Override public int headerBottom() {
@@ -4959,6 +4962,50 @@ public class MainActivity extends Activity {
         launchGuarded(ParentalPolicy.MENU, new Intent(this, CardsActivity.class).putExtra(CardsActivity.PLACE, at), S.t("بطاقاتك"));
     }
 
+    /**
+     * 4.4 «كنبة»: ▲ from the apps goes to the cards, always. The cards come a moment after the apps (their address is read on a thread, a second or more on a slow TV); until then
+     * the apps' ▲ was «مركز التحكم», so an early press jumped over the cards. The press now waits for them and goes to the card; with no card to come, or none after UP_WAIT_MS, to
+     * the button as before. Another key meanwhile: the person went on, the press is forgotten.
+     */
+    private static final long UP_WAIT_MS = 3000;
+    private View upFrom;   // where the focus was as ▲ was pressed; null: nothing waits
+    private boolean upHeld;   // its release is ours too
+    private final Runnable upLate = this::upGo;
+
+    private boolean upEarly(KeyEvent e) {
+        boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+        if (e.getKeyCode() != KeyEvent.KEYCODE_DPAD_UP) { if (down) { upFrom = null; handler.removeCallbacks(upLate); } return false; }
+        if (!down) { boolean ours = upHeld; upHeld = false; return ours; }
+        if (upFrom != null) return true;   // held, or pressed again while it waits
+        View f = getCurrentFocus();
+        if (couch == null || cleanShown || edit != null || appsEdit != null || homeCard == null || f == null) return false;
+        boolean onTray = dockCards.contains(f) || f == allAppsCard || f == settingsCard;
+        if (!(onTray && homeCard.coming() && f.getNextFocusUpId() == upPill().getId() || f == scroll && (homeCard.coming() || dockCards.isEmpty()))) return false;
+        upFrom = f;
+        upHeld = true;
+        handler.removeCallbacks(upLate);
+        handler.postDelayed(upLate, UP_WAIT_MS);
+        return true;
+    }
+
+    /** the cards are there (or will not come): the ▲ that waited goes where ▲ leads now, if the focus is still where it was pressed */
+    private void upGo() {
+        View from = upFrom, now = getCurrentFocus();
+        upFrom = null;
+        handler.removeCallbacks(upLate);
+        if (from == null || isDestroyed() || now != from && !(from == scroll && dockCards.contains(now))) return;
+        View to = now == scroll ? homeCard == null || homeCard.targets().isEmpty() ? null : homeCard.targets().get(0) : findViewById(now.getNextFocusUpId());
+        if (to == null) to = upPill();
+        if (to != null) to.requestFocus();
+    }
+
+    /** The page itself never keeps the focus (it took the window's first one when the apps were built before the window was there, and ▲ then went by place, to the top row) */
+    private void offScroll() {
+        if (isDestroyed() || !scroll.isFocused() || dockCards.isEmpty() || edit != null || appsEdit != null) return;
+        View last = lastFocusedId == View.NO_ID || !keyedSinceHome ? null : findViewById(lastFocusedId);
+        if (last == null || !last.requestFocus()) dockCards.get(0).requestFocus();
+    }
+
     private java.util.List<String> cardsBefore;   // as they stood when one was taken in the hand
     private boolean cardUp;   // the press that put it down is still held: its release is not a click
 
@@ -7006,6 +7053,7 @@ public class MainActivity extends Activity {
         if (adhanTakes(e)) return true;
         if (reminder != null && reminder.key(e)) return true;   // a reminder's card is up: the first press is the card's
         if (cardKey(e)) return true;   // «كنبة»: a card is in the hand
+        if (upEarly(e)) return true;   // «كنبة»: ▲ before the cards are there
         if (tv != null) homeCard.keyed();   // «tvOS»: a pressed key gives the card another whole turn
         if (VoiceKeys.is(e.getKeyCode())) return super.dispatchKeyEvent(e);   // 4.4 (R-404): the voice / search key is Android's, untouched by everything below
         // the remote's shortcut keys (YouTube, Netflix, Settings, the star): with the stock launcher off nothing else answers them
