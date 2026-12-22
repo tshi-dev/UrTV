@@ -86,7 +86,7 @@ check("domino: the new hands go out before any answer is read, and a tap counts 
 check("odd-one: who has the buttons is part of what is sent, so when the judge's phone goes the next judge gets them, and the answer is read from that card",
       'String key = screen + ":" + game.round + ":" + by;' in odd and "int by = judge ? judge() : host();" in odd and "phones.room.reply(momentBy, momentCard)" in odd)
 kh = src("KhanatActivity.java")
-check("khanat: the new letter's forms go out (and the last letter's «first» is forgotten) before the writing is drawn", kh.index("sendForms();\n        go(Screen.WRITING);") > 0)
+check("khanat: the new letter's forms go out (and the last letter's «first» is forgotten) before the writing is drawn", "sendForms();\n        go(Screen.WRITING);" in kh)
 verb = re.compile(r"%s ي(?!\S*ون)|%s (?:ليس|ضغط|خلّص(?!وا)|سمّى|كتب|فاز)|\b(?:فاز|كتب|سحب|مرّر|كان|قالها|خمّنها|طلع من القرية:?) ?%s(?! من)|كشفتوه|له نقطتين|يلعب عنه")
 said = {n: sorted({m for m in re.findall(r'S\.t\("([^"]*)"', t) if verb.search(m) and m != "يلعب %s"}) for n, t in list(games.items()) + [("GameActivity.java", ga), ("QuizActivity.java", src("QuizActivity.java"))]}
 check("the words fit everyone: no verb or «له» of a man beside a player's name («الجولة لـ ريم», not «فاز ريم»; «يلعب %s» is the computer only)", not any(said.values()), {k: v for k, v in said.items() if v})
