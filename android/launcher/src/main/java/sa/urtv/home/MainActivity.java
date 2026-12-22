@@ -1135,6 +1135,7 @@ public class MainActivity extends Activity {
         });
         homeCard.football(new FootballFocus.Host() {   // «المظهر ← الواجهة ← كرة القدم» (docs/PROPOSALS-NOV2.md §1)
             @Override public int headerBottom() {
+                if (date.getLineCount() > 1 && zoneLine.getVisibility() == View.VISIBLE) { zoneLine.setVisibility(View.GONE); handler.post(homeCard::fit); }   // as updateClock says it, before its next minute
                 View head = clockBlock == null ? null : (View) clockBlock.getParent();
                 if (head == null || head.getHeight() == 0) return bar(192);
                 // the audit (H1, run auto-25: «بتوقيت الرياض» drawn over «مباريات اليوم»): the column's lowest drawn line, its moves counted
@@ -5653,6 +5654,7 @@ public class MainActivity extends Activity {
         String cal = zone == null ? "" : ClockZone.calendar(zone[1], zone[2]);
         boolean other = zone != null && ClockZone.showLine(ClockZone.differs(tvTz, tz, ms), cal);
         boolean zoneWas = zoneLine.getVisibility() == View.VISIBLE;
+        if (other && homeCard != null && homeCard.isFootball() && date.getLineCount() > 1) other = false;   // football with large text, the date on two lines: no room for a third line over the widgets
         zoneLine.setVisibility(other ? View.VISIBLE : View.GONE);
         if (other) zoneLine.setText(ClockZone.label(zone[0], cal));
         if (zoneWas != other && homeCard != null) handler.post(homeCard::fit);   // H1: the football widgets start under the zone line once it shows
