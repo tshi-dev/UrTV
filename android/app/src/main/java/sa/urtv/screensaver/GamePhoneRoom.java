@@ -195,6 +195,8 @@ final class GamePhoneRoom implements PhoneRoom {
     @Override public synchronized String takenPeople() { StringBuilder b = new StringBuilder("["); for (Seat s : seats) if (!s.left) b.append(b.length() > 1 ? "," : "").append(QuizRoom.esc(GamePeople.IDS[s.person])); return b.append(']').toString(); }
     /** how many this game seats: the phone after the last one is told that the room is full */
     synchronized void limit(int max) { limit = Math.max(1, Math.min(MAX_PLAYERS, max)); }
+    /** for a test that looks at one phone's state */
+    synchronized String tokenOf(int seat) { return seats.get(seat).who.token; }
     synchronized int color(int seat) { return seats.get(seat).who.color; }
     synchronized List<String> names() { List<String> r = new ArrayList<>(); for (Seat s : seats) r.add(s.who.name); return r; }
     synchronized boolean connected(int seat) { Seat s = seats.get(seat); return !s.left && clock.getAsLong() - s.lastSeen < CONNECTED_MS; }

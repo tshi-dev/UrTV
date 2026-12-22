@@ -17,10 +17,10 @@ public final class PhoneRoomTest {
 
     /** `serve <page.html>`: the real phone page behind the real server on the loopback, driven by lines on stdin (tests/phone_page.test.mjs):
      *  `start`, `secret <seat> <text>`, `vote <seat>`, `act <seat> <text>`, `wait <seat> <text>`, `reply <seat>` (prints the first answer), `take <seat>`, `count`. */
-    static void serve(String pagePath) throws Exception {
-        final byte[] page = Files.readAllBytes(Paths.get(pagePath));
-        GamePhoneRoom r = new GamePhoneRoom("4321", System::currentTimeMillis, new Random(3));
-        QuizServer s = new QuizServer(r, new QuizServer.Assets() { public byte[] page() { return page; } public byte[] font(String n) { return null; } }, true);
+    static void serve(String pagePath, String peoplePath) throws Exception {
+        final byte[] page = Files.readAllBytes(Paths.get(pagePath)), people = peoplePath == null ? null : Files.readAllBytes(Paths.get(peoplePath));
+        final GamePhoneRoom r = new GamePhoneRoom("4321", System::currentTimeMillis, new Random(3));
+        QuizServer s = new QuizServer(r, new QuizServer.Assets() { public byte[] page() { return GamePeople.page(page, people, r.simple(), "دومينو"); } public byte[] font(String n) { return null; } }, true);
         System.setOut(new PrintStream(new FileOutputStream(FileDescriptor.out), true, "UTF-8"));
         System.out.println("PORT " + s.start(InetAddress.getLoopbackAddress())); System.out.flush();
         BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
@@ -37,6 +37,13 @@ public final class PhoneRoomTest {
                 case "pick": r.card(seat, GamePhoneRoom.PICK, "", "tiles", "note", new String[]{"3|5", "1|1", "6|2"}, new int[]{0, 2}, -1); break;
                 case "text": r.card(seat, GamePhoneRoom.TEXT, "", "who?", "", txt.isEmpty() ? new String[]{"one"} : txt.split(","), null, -1); break;
                 case "typed": { String[] t = r.typed(seat); System.out.println("TYPED " + (t == null ? "none" : String.join("|", t))); break; }
+                case "tiles": case "hold": case "say": case "faces": {   // `<title>~<text>~<opts,>~<acts,>~<x json>`: the whole-game cards as the TV writes them
+                    String[] f = txt.split("~", -1); String[] o = f[2].isEmpty() ? null : f[2].split(","); int[] ac = f[3].isEmpty() ? null : Arrays.stream(f[3].split(",")).mapToInt(Integer::parseInt).toArray();
+                    r.card(seat, w[0].equals("tiles") ? GamePhoneRoom.TILES : w[0].equals("hold") ? GamePhoneRoom.HOLD : w[0].equals("say") ? GamePhoneRoom.SAY : GamePhoneRoom.VOTE, f[0], f[1], "", o, ac, w[0].equals("faces") ? seat : -1, f[4]); break;
+                }
+                case "simple": r.simple(seat == 1); break;
+                case "person": System.out.println("PERSON " + GamePeople.IDS[r.person(seat)] + " " + r.color(seat)); break;
+                case "state": System.out.println("STATE " + r.stateFor(r.tokenOf(seat), false)); break;
                 case "reply": System.out.println("REPLY " + r.reply(seat)); break;
                 case "take": System.out.println("TAKE " + r.take(seat)); break;
                 case "count": System.out.println("COUNT " + r.count()); break;
@@ -48,7 +55,7 @@ public final class PhoneRoomTest {
     }
 
     public static void main(String[] a) throws Exception {
-        if (a.length == 2 && a[0].equals("serve")) { serve(a[1]); return; }
+        if (a.length >= 2 && a[0].equals("serve")) { serve(a[1], a.length > 2 ? a[2] : null); return; }
         GamePhoneRoom r = room();
         QuizRoom.Player p0 = join(r, "سارة"), p1 = join(r, "سارة"), p2 = join(r, "Omar");
         check("join: three phones take seats in order, a repeated name gets a number", r.count() == 3 && !p0.name.equals(p1.name) && r.name(2).equals("Omar"));
@@ -63,6 +70,40 @@ public final class PhoneRoomTest {
         for (int i = 0; i < GamePhoneRoom.MAX_PLAYERS; i++) { now[0] += 4000; full.join("4321", "p" + i, -1, null); }
         now[0] += 60000;
         check("join: 12 phones at most", "full".equals(full.join("4321", "late", -1, null).error) && full.count() == 12);
+
+        {   // the characters (docs/GAMES-LOOK.md): a choice, a taken one, an older phone without one
+            GamePhoneRoom c = room(); QuizRoom.Player x = c.join("4321", "A", 2, null, "reem").player;
+            check("character: the one that was chosen sits, and the phone is told its own", c.person(0) == GamePeople.index("reem") && c.stateFor(x.token, false).contains("\"p\":\"reem\""));
+            QuizRoom.Result again = c.join("4321", "B", 2, null, "reem");
+            check("character: the same one a second time is «taken», no seat is used, and the page learns who is free", !again.ok && "taken".equals(again.error) && c.count() == 1 && c.takenPeople().equals("[\"reem\"]"));
+            QuizRoom.Player y = c.join("4321", "B", 2, null, "fahd").player, old = c.join("4321", "Old", 2, null).player, odd = c.join("4321", "Odd", 2, null, "no-such-one").player;
+            check("character: an older phone that sends none, or an unknown one, gets a free character, never the computer's", c.count() == 4 && c.person(2) >= 0 && c.person(3) >= 0 && c.person(2) != c.person(3) && c.person(2) != c.person(0) && c.person(2) != c.person(1) && c.person(2) != GamePeople.COMPUTER && c.person(3) != GamePeople.COMPUTER);
+            check("character: phones that chose a character get different colours for the simple look; one that chose its colour keeps it", c.color(0) != c.color(1) && c.color(2) == 2);
+            int seat1 = c.person(1); c.leave(y.token); QuizRoom.Player taker = c.join("4321", "T", 0, null, "fahd").player;
+            check("character: one who left frees it; coming back after someone took it, the same seat and name with a free character", c.person(4) == seat1 && c.join("4321", "", -1, y.token).player == y && c.count() == 5 && c.person(1) != seat1);
+            c.simple(true); String s = c.stateFor(x.token, false); int before = c.person(0); c.simple(false);
+            check("simple look: switched while phones are in, the next state says so and the characters are kept for the way back", s.contains("\"sm\":1") && !c.stateFor(x.token, false).contains("\"sm\"") && c.person(0) == before);
+            GamePhoneRoom few = room(); few.limit(2); join(few, "1"); QuizRoom.Player two = join(few, "2");
+            check("limit: a game for two tells the third phone that the room is full; one of the two may still come back", "full".equals(few.join("4321", "3", -1, null).error) && few.join("4321", "", -1, two.token).ok);
+            byte[] page = "x \"@people@\" y \"@room@\" z".getBytes(StandardCharsets.UTF_8), cast = "{\"a\":1}".getBytes(StandardCharsets.UTF_8);
+            check("page: the drawings, the look and the game's name are written into it; drawings that could end a script leave it alone, no drawings is no crash",
+                new String(GamePeople.page(page, cast, true, "a<b\""), StandardCharsets.UTF_8).equals("x {\"a\":1} y {\"sm\":1,\"g\":\"ab\\\"\"} z") && new String(GamePeople.page(page, "</script>".getBytes(StandardCharsets.UTF_8)), StandardCharsets.UTF_8).contains("@people@") && GamePeople.page(page, null, false, null) != null && GamePeople.page(null, cast, false, null) == null);
+            boolean all = true; for (int i = 0; i < 40; i++) all &= GamePeople.seat(i) >= 0 && GamePeople.seat(i) < GamePeople.COMPUTER && GamePeople.bot(i) >= 0 && GamePeople.bot(i) < GamePeople.IDS.length; int[] many = new int[20]; for (int i = 0; i < 20; i++) many[i] = i;
+            check("character: any seat number has one, also with everyone taken", all && GamePeople.free(many) >= 0 && GamePeople.index(null) == -1);
+        }
+        {   // the whole-game cards: a hand of dominoes, a word under the finger, buttons with words
+            GamePhoneRoom g = room(); QuizRoom.Player a0 = join(g, "A"), a1 = join(g, "B"); g.start();
+            int c0 = g.card(0, GamePhoneRoom.TILES, "t", "", "", null, new int[]{0, 5, 6}, -1, "{\"h\":[[6,4,4],[1,3,3]]}"), c1 = g.card(1, GamePhoneRoom.TILES, "w", "", "", null, null, -1, "{\"h\":[[2,2,0]]}");
+            check("tiles: each phone has its own hand and nothing of the other's", g.stateFor(a0.token, false).contains("[6,4,4]") && !g.stateFor(a0.token, false).contains("[2,2,0]") && g.stateFor(a1.token, false).contains("[2,2,0]") && !g.stateFor(a1.token, false).contains("[6,4,4]"));
+            check("tiles: a waiting phone cannot play; a tile or an end that is not offered is refused; the first tap counts, a second one at the same time changes nothing",
+                "card".equals(g.answer(a1.token, c1, 0, null)) && "card".equals(g.answer(a0.token, c0, 4, null)) && g.answer(a0.token, c0, 5, null) == null && "card".equals(g.answer(a0.token, c0, 6, null)) && g.reply(0) == 5);
+            check("rejoin: the phone asleep and back with its token has the same seat and the same hand", advance(9000) && !g.connected(0) && g.join("4321", "", -1, a0.token).player == a0 && g.connected(0) && g.stateFor(a0.token, false).contains("[6,4,4]"));
+            check("rejoin: another phone cannot take a seat in play", "closed".equals(g.join("4321", "A", -1, null).error) && "closed".equals(g.join("4321", "A", -1, "guess").error));
+            now[0] += 1500; int h0 = g.card(0, GamePhoneRoom.HOLD, "A", "قلم", "", null, null, -1, "{\"o\":0}"); g.card(1, GamePhoneRoom.HOLD, "B", "x", "", null, null, -1, "{\"o\":1}");
+            check("hold: only its own word, taken once as seen", g.stateFor(a0.token, false).contains("قلم") && !g.stateFor(a1.token, false).contains("قلم") && !g.stateFor(a0.token, false).contains("\"o\":1") && "card".equals(g.answer(a0.token, h0, 1, null)) && g.answer(a0.token, h0, 0, null) == null && "card".equals(g.answer(a0.token, h0, 0, null)));
+            now[0] += 1500; int s0 = g.card(0, GamePhoneRoom.SAY, "t", "", "", new String[]{"q", "done"}, new int[]{12, 9}, -1, "{}");
+            check("say: only a button's own number is taken, once; the old card is stale", "stale".equals(g.answer(a0.token, h0, 0, null)) && "card".equals(g.answer(a0.token, s0, 1, null)) && g.answer(a0.token, s0, 9, null) == null && "card".equals(g.answer(a0.token, s0, 12, null)) && g.reply(0) == 9);
+        }
 
         {   // the drawing card
             GamePhoneRoom d = room(); QuizRoom.Player a0 = join(d, "A"), a1 = join(d, "B"); d.start();

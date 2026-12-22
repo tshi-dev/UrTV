@@ -1,6 +1,6 @@
 # «دومينو» (dominoes)
 
-One TV, one remote, no phones. 2 to 4 players, people or the computer, so one person can play a full table.
+One TV and one remote, or every person on their own phone (docs/GAMES-PHONES.md: the whole hand, the choice of the end, draw and pass). 2 to 4 players, people or the computer, so one person can play a full table.
 This page is the rules as the app plays them, with every choice we made where the rules have variants, and how the code is laid out.
 The spec is `games/domino/SPEC.md` and `games/RULES.md` on the branch `work/games-data`.
 
@@ -55,7 +55,7 @@ level 2 wins about 470 against level 1. A decision takes well under a millisecon
 - `Snake`: where each tile of the chain lies on the table. It grows both ways from the round's first tile, turns at the table's edges (the right arm
   down, the left arm up, rows two units apart) and picks the largest unit that fits, from 72 px down. A double lies across the line, but in line at a
   turn (the corner tile and the one after it). A laid tile stays where it is; the table moves only when a row is added or the unit shrinks. On the
-  1080p table (1728 x 480) the unit is 72 px and drops to 64 px only when a third row is needed; with all 28 tiles on one arm it never goes under 56 px.
+  1080p table (1728 x 480) the unit is 72 px and drops to 64 px only when a third row is needed; with all 28 tiles on one arm it never goes under 56 px. With phones the table is 1728 x 440 at 70 px (never under 62 in the test's 600 rounds), and 1728 x 560 at 100 px in the simple look (never under 68).
 - `DominoTable`: one remote at the table. The screen sends `move`, `ok`, `back`, and draws only what the answer says changed (the focus, the hand,
   the chain, the state, the scores). States: `HANDOVER` («دور <name>», no hand shown), `TURN` (the hand, focus only on tiles that fit; with none, on the
   one button: draw, then pass), `CHOOSE_END`, `BOT`, `ROUND_END`, `GAME_END`.
@@ -80,7 +80,7 @@ tiles it cannot see are dealt out again; and that the levels are levels.
 2 to 4 at the table is offered), «مستوى الكمبيوتر», «الهدف», «الصوت». The default is two people, no computer, to 100. People take the kit's names
 (الصقور، النجوم…), people first at the table, then the computer players.
 
-On the 1920 x 1080 design: the sides' bar (name and points, the side to play in ink), under it each side's tile count as a number and small backs,
+On the 1920 x 1080 design: the people at the table with their names, points and tile count in words (the one to play on saffron),
 the table (1728 x 480), the hand along the bottom (a half tile is 64 px), then one row for the draw / pass button or what just happened («مرّر … الدور»),
 with the target and the boneyard's count at the end side, and the kit's line of keys.
 

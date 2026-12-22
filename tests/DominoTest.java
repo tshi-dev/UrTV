@@ -570,7 +570,7 @@ public final class DominoTest {
         int seed = 11; while (!t(6, 6).equals(new DominoGame(2, 100, new Random(seed)).opening())) seed++;
         DominoTable tb = new DominoTable(new int[]{0, 0}, 100, new Random(seed), new Random(1));
         DominoGame g = tb.game; int p = g.turn(), o = 1 - p;
-        give(g, p, t(6, 6), t(6, 1), t(1, 3)); give(g, o, t(6, 3), t(2, 2), t(0, 0));
+        give(g, p, t(6, 6), t(6, 1)); give(g, o, t(6, 3), t(1, 3));
         int six = g.hand(p).indexOf(t(6, 6)), b = g.hand(p).indexOf(t(6, 1));
         boolean ok = tb.fitEnds(p, six) != 0 && tb.fitEnds(p, b) == 0 && tb.fitEnds(o, 0) == 0 && tb.fitEnds(p, -1) == 0 && tb.fitEnds(p, 99) == 0 && tb.mustPress(p) == -1 && tb.mustPress(o) == -1;
         check("phones: only the tiles of the player to move light up, and only the ones that fit; a waiting player has none and no button", ok);
@@ -581,11 +581,12 @@ public final class DominoTest {
         ok = g.chain().size() == 1 && g.turn() == o && g.hand(p).size() == 6; int c = g.hand(o).indexOf(t(6, 3));
         ok &= tb.fitEnds(o, c) != 0 && !tb.asksEnd(o, c); tb.moveFromPhone(o, c, -1);   // both ends are six: no question
         check("phones: one post opens the hand and plays; a tile that fits two equal ends is played without a question", ok && g.chain().size() == 2 && g.turn() == p);
-        give(g, p, t(6, 3), t(1, 1)); int d = g.hand(p).indexOf(t(6, 3)), l = g.left(), r = g.right();
-        ok = l != r && tb.asksEnd(p, d) && tb.fitEnds(p, d) == 3; tb.moveFromPhone(p, d, -1); ok &= g.chain().size() == 2 && g.turn() == p;
+        b = g.hand(p).indexOf(t(6, 1)); ok = tb.fitEnds(p, b) != 3 && !tb.asksEnd(p, b); tb.moveFromPhone(p, b, -1);   // one end is a three: it goes to the other by itself
+        int d = g.hand(o).indexOf(t(1, 3)), l = g.left(), r = g.right();
+        ok &= g.chain().size() == 3 && l != r && tb.asksEnd(o, d) && tb.fitEnds(o, d) == 3; tb.moveFromPhone(o, d, -1); ok &= g.chain().size() == 3 && g.turn() == o;
         check("phones: a tile that fits both ends asks: a post without the end plays nothing and it stays that player's turn", ok);
-        tb.moveFromPhone(p, d, DominoGame.LEFT);
-        check("phones: with the end it is laid there: the left end is the other half now, the right one is as it was", g.chain().size() == 3 && g.left() == (l == 6 ? 3 : 6) && g.right() == r && g.turn() == o);
+        tb.moveFromPhone(o, d, DominoGame.LEFT);
+        check("phones: with the end it is laid there: the left end is the other half now, the right one is as it was", g.chain().size() == 4 && g.left() == 4 - l && g.right() == r && g.turn() == p);
         }
         {
         int drew = 0, passed = 0, absent = 0; boolean ok = true;   // whole games from phones only, with seats that go silent now and then

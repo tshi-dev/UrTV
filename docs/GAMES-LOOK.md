@@ -1,0 +1,28 @@
+# The games' look: characters, scenes, and «الشكل البسيط» (4.4)
+
+The owner approved one drawing for the games page, the room, «دومينو» and «واحد مو معنا», 20 characters, and a simple version of all of it. This page says how it is built. The kit's blocks are in docs/GAMES-KIT.md, the phones in docs/GAMES-PHONES.md.
+
+## Where the drawings come from
+- `games/art/people.js` is the ONE source of the characters: id, Arabic and English name, colour, five faces (calm `n`, won `h`, thinking `t`, lost `s`, a wink `w`). `things.js` and `scenes.js` hold the places, the cards and the signs.
+- `node games/art/make_art.mjs` writes `assets/art/people.json` and `assets/art/scenes.json`: plain drawing steps (a path, a colour, a line's width). `--check` fails when they are not what the source gives. About 50 KB in the APK, no picture files.
+- The TV draws them with Canvas (`GameArt`) into bitmaps at the size they are shown and keeps a few; the phone page draws the same steps as SVG, with an id of its own for every pattern and gradient. The TV puts `people.json` into the page it serves (`GamePeople.page`), so the phone asks for nothing else.
+- **Adding a character**: at the end of `people.js`, its id at the end of `GamePeople.IDS`, then run `make_art.mjs`. An id is never renamed or moved: phones remember theirs.
+- A player with no character (an older phone page, an unknown id) gets the first free one. With the remote, people get theirs by their place, the computer players get the computer and the animals.
+
+## One layer for everything that is only decoration
+`GameScene` holds the place behind, the characters, the cushions and the small moves. With the simple look on, each of its calls adds nothing; the words, the tiles and the buttons are the screen's own and stay. A game never draws a character or a place around it.
+- Moves stand still when the TV's animations are off, on a weak TV (`Prefs.ramTier`), or with the light mode; they stop in `onPause`. The bitmaps go when the screen closes.
+- Nothing in the layer takes the focus or is read aloud. The games move their own focus by keys: no view is ever told its next focus.
+
+## «الشكل البسيط»
+A switch beside the page's title: ▲ from the games reaches it, it is never the first focus, it is kept per TV (`GamePrefs.simple`), and the full look is the default. It covers the page, the room, both games and every game that comes later. The phones follow it: a name on its own colour in place of a character. The room keeps each player's character, so switching back shows the same one.
+
+## The games page (`QuizGamesActivity`)
+- The big scene of the game in focus (its people, name, one line, «ابدأ», how many play and with what), then one row of cards. Five are whole; the row moves with the focus. It takes any number of games. Which games show is `GameRegistry` and the release file, as before.
+- How many play comes from `GameRegistry.players`; the test compares it with each game's own room.
+- **The banner's place** is beside the title, `SLOT_W` x `SLOT_H` = 800 x 128 on the 1920 x 1080 design. `banner(view, open)` fills it; `banner(null, null)` empties it, and then it takes no room and no focus. Nothing calls it yet.
+
+## Checks
+`tests/game_people_test.py` (the list, the drawings, the switch, the numbers, a weak TV), `tests/phone_room_test.py`, `tests/domino_test.py`, `tests/game_phone_page.test.mjs` (the real page and room in a browser).
+
+Not checked by these: a real TV at 3 m, Android 8.0, a 1 GB TV, and real old phones.

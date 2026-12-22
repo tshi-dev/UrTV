@@ -265,7 +265,7 @@ function api(path, body) {
   return fetch(path, o).then(function (r) { clearTimeout(tm); return r.json(); }, function (e) { clearTimeout(tm); throw e; });
 }
 function head(sub, who) { var f = who ? man(who, 'n') : null; return h('div', 'hd', [f ? h('div', 'mini', [f, h('div', 'brand', NAME[L])]) : h('div', 'brand', NAME[L]), sub ? h('div', 'sub', sub) : null]); }
-function scr(name, kids) { var e = h('div', 'scr', kids); app.textContent = ''; app.appendChild(e); app.setAttribute('data-s', name); return e; }
+function scr(name, kids) { if (hideWord) hideWord(); var e = h('div', 'scr', kids); app.textContent = ''; app.appendChild(e); app.setAttribute('data-s', name); return e; }
 function msgScreen(name, title, sub) { look(''); scr(name, [head(code ? fmt(S.room, code).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }) : null), h('div', 'body', [h('div', 'msg', [h('div', 'big', title), sub ? h('div', 'dim', sub) : null])])]); }
 function leaveBtn() { return h('button', 'lnk', confirming ? S.leaveSure : S.leave, { type: 'button', id: 'leave' }); }
 function swatch(k) { var i = h('i'); i.style.background = COLORS[k] || COLORS[0]; return i; }
