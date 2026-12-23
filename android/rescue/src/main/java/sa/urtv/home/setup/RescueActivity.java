@@ -27,7 +27,7 @@ import java.util.Set;
 public class RescueActivity extends Activity {
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.ScreenFit.fit(b)); }   // a TV that says twice its density
 
-    private TextView state, button;
+    private TextView state, button, all;
     /** where the build number is, per brand (the same lines as SetupActivity.DEV_HELP; tests/dev_help_test.py holds them equal) */
     static final String[] DEV_HELP = {
         "خيارات المطوّر ما تفتح؟ اضغط سبع مرات على رقم الإصدار، ومكانه حسب التلفزيون:",
@@ -80,26 +80,61 @@ public class RescueActivity extends Activity {
         face.setCornerRadius(dp(sa.urtv.home.Theme.RADIUS_BOX_DP));
         sa.urtv.home.Box page = sa.urtv.home.Box.make(this, face, T.text, T.sub, Typeface.DEFAULT_BOLD, View.LAYOUT_DIRECTION_RTL);
         page.page.setBackgroundColor(T.page);
+        page.title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sa.urtv.home.Compact.HERO_SP);
         page.title.setText("إنقاذ تلفزيونك");
         LinearLayout col = page.content;
         col.addView(text("يرجّع التلفزيون كما كان قبل UrTV: يشغّل الشاشة الأصلية ووسيط الإعداد وكل ما أوقفه إعدادنا، ويرجّع زر الرئيسية للشاشة الأصلية، ويطفي إضافات تلفزيونك. ما يحذف شيئاً.", 17, T.text, false));
-        col.addView(text("يحتاج تصحيح USB مفعّلاً (الإعدادات ← تفضيلات الجهاز ← حول ← اضغط Build سبع مرات ← خيارات المطوّر ← تصحيح USB). لما يسألك التلفزيون عن السماح بتصحيح USB اختر السماح دائماً.", 14, T.warn, false));
-        col.addView(text(String.join("\n", DEV_HELP), 14, T.sub, false));   // 4.4: where the build number is, per brand (the setup screen has the same lines)
-        button = text("رجّع التلفزيون كما كان", 17, T.text, true);
-        button.setGravity(Gravity.CENTER);
-        button.setFocusable(true);
-        button.setClickable(true);
-        themed(button);
-        button.setOnClickListener(v -> start());
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, dp(44));   // 4.4 compact: 44 dp, 18 sp
-        bp.topMargin = dp(16);
-        col.addView(button, bp);
         state = text("", 17, T.text, false);
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
         sp.topMargin = dp(12);
         col.addView(state, sp);
+        all = text("يحتاج تصحيح USB مفعّلاً (الإعدادات ← تفضيلات الجهاز ← حول ← اضغط Build سبع مرات ← خيارات المطوّر ← تصحيح USB). لما يسألك التلفزيون عن السماح بتصحيح USB اختر السماح دائماً.\n" + String.join("\n", DEV_HELP), 14, T.sub, false);   // 4.4: where the build number is, per brand (the setup screen has the same lines)
+        all.setVisibility(View.GONE);
+        col.addView(all, sp);
+        // beside them (the approved pictures 480 to 485): what is needed first, for this TV alone (DevWay), and the one big button
+        LinearLayout side = SideCol.fresh(page);
+        GradientDrawable panel = new GradientDrawable();
+        panel.setColor(T.button);
+        panel.setCornerRadius(dp(18));
+        LinearLayout need = new LinearLayout(this);
+        need.setOrientation(LinearLayout.VERTICAL);
+        need.setPadding(dp(16), dp(12), dp(16), dp(12));
+        need.setBackground(panel);
+        String maker = DevWay.maker(Build.MANUFACTURER, Build.BRAND);
+        need.addView(text("يحتاج تصحيح USB" + (maker.isEmpty() ? "" : " في تلفزيونك " + maker), 17, T.text, true));
+        String[] steps = DevWay.steps(maker, Build.VERSION.SDK_INT, googleTv());
+        for (int i = 0; i < steps.length; i++) need.addView(text((i + 1) + ". " + steps[i], 14, T.sub, false));
+        need.addView(text("إذا سألك التلفزيون اختر السماح دائماً.", 14, T.sub, false));
+        TextView ways = button("ما لقيتها؟ كل الطرق", 14);
+        ways.setOnClickListener(v -> { all.setVisibility(all.getVisibility() == View.GONE ? View.VISIBLE : View.GONE); page.scroll.scrollTo(0, 0); page.focusFirst(ways); });
+        LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(-1, -2);
+        wp.topMargin = dp(8);
+        need.addView(ways, wp);
+        side.addView(need);
+        button = button("رجّع التلفزيون كما كان", 17);
+        button.setOnClickListener(v -> start());
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, -2);
+        bp.topMargin = dp(12);
+        side.addView(button, bp);
         setContentView(page.page);
         page.focusFirst(button);
+    }
+
+    private TextView button(String s, int sp) {
+        TextView b = text(s, sp, T.text, true);
+        b.setGravity(Gravity.CENTER);
+        b.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));   // 4.4 compact: 44 dp
+        b.setPadding(dp(12), dp(8), dp(12), dp(8));
+        b.setFocusable(true);
+        b.setClickable(true);
+        themed(b);
+        return b;
+    }
+
+    /** Google TV's own home is on this TV: its settings have the new menu */
+    private boolean googleTv() {
+        try { getPackageManager().getPackageInfo(RescuePlan.LAUNCHERX, 0); return true; }
+        catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException e) { return false; }
     }
 
     private void say(final String s) { runOnUiThread(() -> state.setText(s)); }
