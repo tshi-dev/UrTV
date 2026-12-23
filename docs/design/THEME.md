@@ -50,7 +50,7 @@ Every text keeps 4.5:1 against what it stands on (GlassStyle.MIN_CONTRAST, `test
 
 | Token | Value | Where it comes from |
 |---|---|---|
-| The one box | **560 × 600 dp**, never more than the 90 % safe area, in the middle | `Compact.BOX_W_DP`, `BOX_H_DP` |
+| The one box | **864 dp wide** (the 90 % safe area of a TV), as low as its words, never taller than the safe area, in the middle; a second column beside the words for what the person does | `Compact.BOX_W_DP`, `Box.side()` |
 | Box corners | **22 dp** | `Theme.RADIUS_BOX_DP` (the setup's box) |
 | Button / row corners | **14 dp** | `Theme.RADIUS_BUTTON_DP` (`GlassPaint.card(…, 14)`) |
 | Button height | **44 dp** | `Compact.BUTTON_DP` |

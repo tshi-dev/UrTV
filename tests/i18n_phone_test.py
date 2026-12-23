@@ -55,6 +55,24 @@ for name, b, s in (("index.html", ar_b, ar), ("index.en.html", en_b, en)):
     check(f"{name}: no inline handler attributes, one nonce'd script, no external address",
           not re.search(r"\son[a-z]+\s*=", outside) and s.count("<script") == 1 and '<script nonce="__NONCE__">' in s and not re.search(r"https?://(?!github)", s))
 
+# ---- the owner's rule (24 Dec): no quotation marks round names in what a person reads: every phone page (its comments aside), and the
+# screensaver's two pages but for the hadith's own words; the rescue guide and the setup prompt's lines for the person too
+def words(s):
+    s = re.sub(r"<!--.*?-->|/\*.*?\*/", "", s, flags=re.S)
+    return re.sub(r"(?m)(^|\s)//[^\n]*", "", s)
+for f in sorted(phone_en.PHONE.glob("*.html")):
+    marks = re.findall("[^\n]{0,30}(?:[«»“”]|(?<=[ \u0600-\u06ff])\"[\u0600-\u06ff][^\"\n]*\")[^\n]{0,30}", words(f.read_text(encoding="utf-8")))
+    check(f"{f.name}: names stand plain, no « » or “ ”", not marks, marks[:3])
+import build   # noqa: E402  (src/build.py: its comment stripper)
+for n in ("template.html", "sports.js"):
+    s = (ROOT / "src" / n).read_text(encoding="utf-8")
+    s = build.strip_js_comments(s) if n.endswith(".js") else build.strip_page_js(build.strip_css_comments(re.sub(r"<!--.*?-->", "", s, flags=re.S)))
+    marks = [x for x in re.findall("[^\n]{0,30}[«»“”][^\n]{0,30}", re.sub(r"/\*.*?\*/", "", s, flags=re.S)) if "`«${saw(esc(t))}»`" not in x]
+    check(f"src/{n}: the only « » is round the hadith's own words", not marks, marks[:3])
+guide, prompt = ((ROOT / "docs" / d).read_text(encoding="utf-8") for d in ("RESCUE.md", "SETUP-PROMPT.md"))
+said = [x for x in prompt.split("\n") if x.startswith(">")]
+check("docs: RESCUE.md and the messages the setup prompt sends the person name buttons plainly", len(said) > 10 and not re.search("[«»“”]", guide + "".join(said)))
+
 # ---- the English page
 check("index.en.html: <html lang=\"en\" dir=\"ltr\">", '<html lang="en" dir="ltr">' in en[:200])
 check("index.en.html: the same ids as the Arabic page (the same code works on both)", re.findall(r'\sid="([^"]+)"', en) == re.findall(r'\sid="([^"]+)"', ar))

@@ -31,7 +31,7 @@ check("it writes its own file only (clean_mode), never a setting of the person's
 check("one mode: «نظيف» and «بسيط» of the first screen are this one (no look, no part turned off), the page opens; no other «النظيف» or «بسيط» start is left",
       '{"clean", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null}' in parts and '{"simple", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null}' in parts
       and "if (SIMPLE.equals(key) || simpleOn(key)) simplePage();" in start and '"sa.urtv.home.CleanActivity"' in start)
-check("a start or a look chosen while it is on is kept, and the words say when it shows", 'if ("same".equals(key) || CleanMask.state(this) == CleanMask.OFF) return false;' in start and "انحفظ. يظهر على شاشتك لما تطفّي «الوضع البسيط»" in start
+check("a start or a look chosen while it is on is kept, and the words say when it shows", 'if ("same".equals(key) || CleanMask.state(this) == CleanMask.OFF) return false;' in start and "انحفظ. يظهر على شاشتك لما تطفّي الوضع البسيط" in start
       and "simpleNote();" in body(saver, "private void applyPreset(String key, boolean noCards)"))
 
 # ---- its page
@@ -39,7 +39,7 @@ check("the focus starts on the switch; one press turns it on, one more off; the 
       "main.requestFocus();" in act and "pin(() -> { CleanMode.setOn(this, !CleanMode.on(this)); say(); })" in act and act.count("CleanMode.setOn(") == 1
       and "if (!Parental.state(this).pinSet) { go.run(); return; }" in act and "Parental.confirm(this, Parental.adhanFirst(this)," in act and "go, () -> { });" in act)
 check("the page says it can be turned off any time, that the adhan stays when it is on, and where the other apps are",
-      "أطفئه في أي وقت، وترجع شاشتك مثل ما كانت" in act and "if (sa.urtv.home.tilawah.NowPlaying.adhanOn(this))" in act and "الأذان يبقى شغّال مثل ما ضبطته" in act and "ثم «كل التطبيقات»" in act)
+      "أطفئه في أي وقت، وترجع شاشتك مثل ما كانت" in act and "if (sa.urtv.home.tilawah.NowPlaying.adhanOn(this))" in act and "الأذان يبقى شغّال مثل ما ضبطته" in act and "ثم اختر كل التطبيقات" in act)
 check("each choice is seen in the picture at once, drawn off the UI thread; an older answer is dropped; a line with nothing to say now is said in words, never drawn with made-up ones",
       act.count("draw();") >= 3 and "io.execute(" in act and "if (g != asked || b == null || isDestroyed()) return;" in act and "سطر المباراة يظهر لما تقرب مباراة لفريق تتابعه" in act)
 check("exported only behind a signature permission (same key), which the settings hold: no other app opens it",

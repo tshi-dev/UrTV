@@ -110,7 +110,7 @@ public class AuthorActivity extends PartyActivity {
             }
             case REVEAL: {
                 gameGround(); int w = game.writer(); List<Integer> got = new ArrayList<>(); for (int p = 0; p < game.players; p++) if (p != w && game.voteOf(p) == w) got.add(p);
-                moment("«" + game.answer() + "»", names[w], got.isEmpty() ? S.t("ما أحد عرف. النقاط للكاتب: %s", num(game.gained[w])) : S.t("عرفها: %s", join(got)), who[w][0], got.isEmpty() ? GamePeople.WON : GamePeople.WINK, names[w]);
+                moment(game.answer(), names[w], got.isEmpty() ? S.t("ما أحد عرف. النقاط للكاتب: %s", num(game.gained[w])) : S.t("عرفها: %s", join(got)), who[w][0], got.isEmpty() ? GamePeople.WON : GamePeople.WINK, names[w]);
                 hints(S.t("اختيار"), game.shown + 1 < game.answersCount() ? S.t("الإجابة الجاية") : S.t("الترتيب"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             }
             case BOARD: points(S.t("الترتيب"), at); hints(S.t("اختيار"), game.index + 1 >= game.total ? S.t("النتيجة النهائية") : S.t("السؤال التالي"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;

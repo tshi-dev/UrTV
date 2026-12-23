@@ -399,7 +399,7 @@ public class SetupActivity extends Activity {
         words.setLayoutDirection(Dir.layout());
         words.addView(text(S.tv(RescueInfo.TITLE), 17, "Medium", GOLD), right(dp(4)));
         words.addView(text(digits(S.tv(RescueInfo.STEP1)), 14, "Regular", TEXT), right(dp(4)));
-        words.addView(text(RescueInfo.hasCode() ? S.tv(RescueInfo.STEP2_CODE, RescueInfo.DOWNLOADER_CODE) : digits(S.tv(RescueInfo.STEP2_DOC)), 14, "Regular", TEXT), right(dp(4)));   // the code in Latin digits, as Downloader asks it
+        words.addView(text(RescueInfo.hasCode() ? digits(S.tv(RescueInfo.STEP2_CODE, "%s")).replace("%s", RescueInfo.DOWNLOADER_CODE) : digits(S.tv(RescueInfo.STEP2_DOC)), 14, "Regular", TEXT), right(dp(4)));   // the step's number in the person's digits, the code in Latin ones, as Downloader asks it
         words.addView(text(digits(S.tv(RescueInfo.STEP3)), 14, "Regular", TEXT), right(dp(8)));
         words.addView(text(S.tv(RescueInfo.PHOTO), 14, "Regular", GOLD), right(0));
         qrBeside(words, RescueInfo.DOC_URL, sa.urtv.home.Compact.QR_DP);

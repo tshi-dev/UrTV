@@ -37,6 +37,12 @@ public final class DialogFitRun {
         check("DOWN on any other row is the list's own move (the next row)", !DialogFit.downToSave(0, 16) && !DialogFit.downToSave(14, 16), "");
         check("no row selected (-1, touch mode) or no rows: the list's own handling",
                 !DialogFit.downToSave(-1, 16) && !DialogFit.downToSave(-1, 0) && !DialogFit.downToSave(0, 0), "");
+        check("the box is as wide as a TV's safe area (864 dp of 960) and never wider than this screen's own", DialogFit.width(1920, 2f) == 1728 && DialogFit.width(1280, 1.33f) == 1149
+                && DialogFit.width(1280, 2f) == 1152 && DialogFit.width(1920, 1f) == 864 && DialogFit.boxHeight(1080) == 972, DialogFit.width(1280, 1.33f) + "");
+        check("the first line: 30 sp for a name or a short question, 22 for a sentence", DialogFit.titleSp(12) == 30 && DialogFit.titleSp(60) == 22, "");
+        String[] two = DialogFit.split("الأول. الثاني\nالثالث"), one = DialogFit.split("حذف كل صوري؟");
+        check("a title of two sentences: the first is the big line, the rest under it; one sentence stays whole", "الأول".equals(two[0]) && "الثاني\nالثالث".equals(two[1])
+                && one[1] == null && "حذف كل صوري؟".equals(one[0]) && DialogFit.split("كلمة. ")[1] == null, two[0] + "|" + two[1]);
         if (failed > 0) { System.out.println(failed + " failed"); System.exit(1); }
     }
 }

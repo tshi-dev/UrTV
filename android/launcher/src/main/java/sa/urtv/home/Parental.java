@@ -188,7 +188,7 @@ final class Parental {
             boolean right = gate.look(four, System.currentTimeMillis());
             a.runOnUiThread(() -> answer.accept(right));
         });
-        PinPrompt.ask(a, S.t("أدخل الرمز"), name == null || name.isEmpty() ? S.t("هذا مقفل بالرمز الأبوي") : S.t("«%s» مقفل بالرمز الأبوي", S.tv(name)), before,
+        PinPrompt.ask(a, S.t("أدخل الرمز"), name == null || name.isEmpty() ? S.t("هذا مقفل بالرمز الأبوي") : S.t("%s مقفل بالرمز الأبوي", S.tv(name)), before,
                 PinRecovery.LONGEST, probe, code ->
                 WORK.execute(() -> {
                     PinStore.Result r = gate.submit(code, System.currentTimeMillis());

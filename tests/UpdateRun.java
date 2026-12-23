@@ -196,9 +196,9 @@ public final class UpdateRun {
         check("up to date: «تلفزيونك محدّث: 4.0»", "تلفزيونك محدّث: 4.0".equals(bare(UpdateText.upToDate(UpdateText.versionOf("4.0", 52)))), bare(UpdateText.upToDate(UpdateText.versionOf("4.0", 52))));
         check("the version is isolated inside the Arabic line", UpdateText.installed("4.0").contains("⁧" + "4.0" + "⁩"), "");
         check("no network: «ما فيه اتصال بالإنترنت»", "ما فيه اتصال بالإنترنت".equals(UpdateText.OFFLINE), "");
-        check("available: «تحديث جديد 4.0، اضغط للتحديث»", "تحديث جديد 4.0، اضغط للتحديث".equals(bare(UpdateText.available(UpdateText.versionOf("4.0", 52)))), "");
+        check("available: «فيه تحديث جديد»", "فيه تحديث جديد".equals(UpdateText.available()), "");
         check("done: «تم التحديث ✓ 3.N»", "تم التحديث ✓ 3.52".equals(bare(UpdateText.done("3.52"))), "");
-        check("not completed: «ما اكتمل التحديث», and the step", "ما اكتمل التحديث".equals(UpdateText.NOT_DONE) && UpdateText.failedStep(UpdateOrder.label(UpdateOrder.LAUNCHER)).contains("الواجهة")
+        check("not completed: «ما تم التحديث», and the step", "ما تم التحديث".equals(UpdateText.NOT_DONE) && UpdateText.failedStep(UpdateOrder.label(UpdateOrder.LAUNCHER)).contains("الواجهة")
             && !UpdateOrder.label(UpdateOrder.SAVER).equals(UpdateOrder.label(UpdateOrder.LAUNCHER)), "");
         check("the message for a TV that can't update itself is exactly the three lines",
             "التحديث من التلفزيون ما يشتغل على هذا الجهاز.\nاطلب من مساعد الذكاء الاصطناعي على جهازك:\nحدّث تلفزيوني".equals(UpdateText.AI_MESSAGE), UpdateText.AI_MESSAGE);

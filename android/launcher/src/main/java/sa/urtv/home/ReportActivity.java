@@ -10,7 +10,6 @@ import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -35,21 +34,12 @@ public class ReportActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Digits.init(this);
-        ScrollView scroll = new ScrollView(this);
-        GlassStyle.Look look = GlassSource.page(this, scroll);
-        scroll.setVerticalScrollBarEnabled(false);
-        FrameLayout frame = new FrameLayout(this);
-        scroll.addView(frame);
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setLayoutDirection(Dir.layout());
-        row.setPadding(0, dp(48), 0, dp(48));
-        frame.addView(row, new FrameLayout.LayoutParams(dp(820), -2, Gravity.CENTER_HORIZONTAL));
-
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(text(S.tv(Report.TITLE), 30, "Medium", look.text), lp(dp(14)));
-        col.addView(text(S.tv(Report.HOW), 17, "Regular", look.sub), lp(dp(22)));
+        Wide page = Wide.page(this, 276);
+        GlassStyle.Look look = GlassSource.page(this, page.root);
+        page.say(S.tv(Report.TITLE), S.tv(Report.HOW));
+        ScrollView scroll = page.scroll;
+        scroll.setLayoutDirection(Dir.layout());
+        LinearLayout col = page.list;
         long saver = PhoneUpdater.installedCode(this, "sa.urtv.screensaver");   // the build of each app, written as everywhere (UpdateText.versionOf)
         final String homeV = PhoneUpdater.installedName(this), saverV = saver < 0 ? null : UpdateText.versionOf(BuildConfig.MARKETING, (int) saver);
         final List<String> errors = new ArrayList<>();
@@ -103,11 +93,10 @@ public class ReportActivity extends Activity {
         GlassPaint.card(back, look, 14);   // the focus fill and the focus ink, as every button of the glass look
         back.setOnClickListener(v -> finish());
         col.addView(back, new LinearLayout.LayoutParams(-2, -2));
-        row.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
-        LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(-2, -2);
-        qp.setMarginStart(dp(40));
-        row.addView(qrBox, qp);
-        setContentView(scroll);
+        LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(-2, -2);   // the code under what to do with it, the choices beside them (24 Dec 2026)
+        qp.topMargin = dp(12);
+        page.head.addView(qrBox, qp);
+        setContentView(page.root);
         rowsOf[0].post(rowsOf[0]::requestFocus);
         // 4.4 QA-13, 4.3.9: logcat of this process is read on a thread (a child process: never on the UI thread), 1.5 s at most; the lines and the code come after it
         logRead = new LogRead(recent -> {

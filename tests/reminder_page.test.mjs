@@ -51,6 +51,16 @@ check('the card is up at its time, with the task', s.shown && s.title === 'مو�
 check('it says the hour of the appointment and the minutes left', /^الساعة ٤:٣٠ م، بعد ٣٠ دقيقة$/.test(s.sub), s.sub);
 check('two buttons: «تم» and «ذكّرني بعد ١٠ دقائق»', s.ok === 'تم' && s.later === 'ذكّرني بعد ١٠ دقائق', s.ok + ' | ' + s.later);
 check('the app is told a card is up (it keeps the keys)', JSON.stringify(s.calls) === '[["shown",true]]', JSON.stringify(s.calls));
+// the owner, 24 Dec: a low wide box, the icon and the words with the buttons beside them, whole on the screen and clear of the clock
+const shape = (p, id) => p.evaluate(id => {
+  const r = e => e.getBoundingClientRect(), box = r(document.getElementById(id)), w = innerWidth;
+  const words = r(document.querySelector('#' + id + ' .rm-tx')), bts = [...document.querySelectorAll('#' + id + ' button')].filter(b => !b.hidden).map(r);
+  return { wide: box.width >= w * .85, low: box.height <= box.width / 5, inside: box.left >= 0 && box.right <= w && box.top >= 0,
+    beside: bts.every(b => (b.left >= words.right || b.right <= words.left) && b.top >= box.top && b.bottom <= box.bottom),
+    row: bts.every(b => Math.abs(b.top - bts[0].top) < 1), clock: box.bottom <= r(document.querySelector('.clock')).top };
+}, id);
+let g = await shape(p, 'rm');
+check('the card is a low wide box, its buttons beside the words, clear of the clock', Object.values(g).every(Boolean), JSON.stringify(g));
 check('no chime unless asked', !s.calls.some(c => c[0] === 'chime'));
 await p.clock.runFor(31 * MIN);
 s = await state(p);
@@ -110,6 +120,12 @@ check('with no app (a browser, another TV) the card still shows and OK puts it a
 p = await open('tv.html', []);
 check('no reminders: the card never shows', !(await state(p)).shown);
 
+// a long task, in both languages
+for (const f of ['tv.html', 'tv-en.html']) {
+  p = await open(f, [rem(7, 0, 30, 0, 'تجديد رخصة السيارة وتأمينها من تطبيق أبشر قبل نهاية الأسبوع')]);
+  g = await shape(p, 'rm');
+  check('a long task keeps the box: ' + f, Object.values(g).every(Boolean), JSON.stringify(g));
+}
 // English
 p = await open('tv-en.html', [rem(7, 0, 30)]);
 s = await state(p);

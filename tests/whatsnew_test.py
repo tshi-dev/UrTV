@@ -81,8 +81,8 @@ check("a tester's switch: dock.sh whatsnew again|status (DockReceiver, ADB only)
 
 # ---- the page and the row
 check("the page: the home's look (light or dark), the file read on a thread, lines that wrap (never cut or shrunk), ▲ ▼ scroll it; no page: no screen",
-      "GlassSource.page(this, root)" in page and '"whatsnew-page"' in page and "setSingleLine" not in page and "setMaxLines" not in page and "setEllipsize" not in page
-      and "scroll.setFocusable(true);" in page and "if (p == null) { finish(); return; }" in page and "COMPLEX_UNIT_SP" in page)
+      "GlassSource.page(this, box.page)" in page and '"whatsnew-page"' in page and "setSingleLine" not in page and "setMaxLines" not in page and "setEllipsize" not in page
+      and "box.scroll.requestFocus();" in page and "setFocusable(true);" in read(ROOT / "android/launcher/src/main/java/sa/urtv/home/Box.java").split("class ReadScroll")[1] and "if (p == null) { finish(); return; }" in page and "COMPLEX_UNIT_SP" in page)
 check("behind OPEN_PHONE (our signature), like the backup", re.search(r'android:name="\.WhatsNewActivity"\s+android:exported="true"\s+android:permission="sa\.urtv\.home\.OPEN_PHONE"',
       read(ROOT / "android/launcher/src/main/AndroidManifest.xml")))
 hub = read(APP / "SettingsHub.java")

@@ -121,7 +121,7 @@ public class CardsActivity extends MiniPage {
         cfg = now;
         all = CardsPlan.list(cfg.panels());
         shown = CardsPlan.list(HomeCardChoice.withoutParts(cfg.panels(), parts()));
-        under.setText(HomeCardChoice.partOffIn(cfg.fragment, "cards") ? S.t("البطاقات موقفة من «أجزاء UrTV»، وتظهر إذا شغّلتها")
+        under.setText(HomeCardChoice.partOffIn(cfg.fragment, "cards") ? S.t("البطاقات موقفة من أجزاء UrTV، وتظهر إذا شغّلتها")
                 : couch() && CouchPlan.NONE.equals(cfg.cardsPlace) ? S.t("شاشتك الآن بلا بطاقات، وإذا اخترت بطاقة ترجع")
                 : couch() && CouchPlan.ONE.equals(cfg.cardsPlace) ? S.t("اختر مكاناً، ثم اختر بطاقته. الأول هو البطاقة الكبيرة")
                 : S.t("اختر مكاناً، ثم اختر بطاقته"));
@@ -199,7 +199,7 @@ public class CardsActivity extends MiniPage {
             final ConfigSnapshot now = ConfigSnapshot.read(app);
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
-                if (!ok) Toast.makeText(this, S.t("ما انحفظ. حدّث «شاشة التوقف» وجرّب مرة ثانية"), Toast.LENGTH_LONG).show();
+                if (!ok) Toast.makeText(this, S.t("ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية"), Toast.LENGTH_LONG).show();
                 if (!ok || shown == next) take(now);   // (a later press is on its way: its own answer comes)
             });
         });

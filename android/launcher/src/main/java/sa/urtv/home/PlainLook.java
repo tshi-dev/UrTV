@@ -55,6 +55,9 @@ public final class PlainLook {
         return b;
     }
 
+    /** the box of a plain page: a little lighter than the page, as the home's own box */
+    static GradientDrawable panel(Context c) { return box(c, Color.rgb(0x1F, 0x21, 0x26), LINE); }
+
     private static GradientDrawable box(Context c, int fill, int line) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fill);
@@ -63,7 +66,7 @@ public final class PlainLook {
         return g;
     }
 
-    private static Typeface face(Context c, String weight) {
+    static Typeface face(Context c, String weight) {
         try { return Typeface.createFromAsset(c.getAssets(), "fonts/Thmanyah-" + weight + ".otf"); } catch (RuntimeException e) { return Typeface.DEFAULT; }
     }
 }

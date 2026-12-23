@@ -38,7 +38,7 @@ public class GamePacksActivity extends GameActivity {
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 reading = false; clips = s;
-                if (show) { if (!rows.isEmpty()) sel++; rows.add(0, new GamePacks.Pack(CLIPS, "مقاطع «من القارئ؟»", "The Reciter: clips", 0, 1, "", "", "", 0)); }   // the focus stays on the pack it was on: OK may be «حذف الآن»
+                if (show) { if (!rows.isEmpty()) sel++; rows.add(0, new GamePacks.Pack(CLIPS, "مقاطع لعبة من القارئ؟", "The Reciter: clips", 0, 1, "", "", "", 0)); }   // the focus stays on the pack it was on: OK may be «حذف الآن»
                 redraw();
             });
         }, "reciter-open").start();

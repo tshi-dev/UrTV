@@ -14,7 +14,7 @@ public final class UpdateText {
     public static final String DOWNLOADING = "جارٍ تنزيل التحديث والتحقق منه…";
     public static final String CONFIRM = "أكّد التثبيت على شاشة أندرويد بالريموت.";
     public static final String SHOW_CONFIRM = "اعرض شاشة التثبيت";
-    public static final String NOT_DONE = "ما اكتمل التحديث";
+    public static final String NOT_DONE = "ما تم التحديث";
     public static final String DECLINED = "ألغيت التثبيت.";
 
     /** R-288: what failed, in a plain sentence (the failure screen says it first, the AI assistant line last). One %s: the file's name. */
@@ -31,7 +31,7 @@ public final class UpdateText {
     private static String isolate(String s) { return "⁧" + s + "⁩"; }
 
     /** The sentences with the version in them (and the failed step's): the Arabic templates, one %s each (Tr.format, as «اللغة» writes them). */
-    public static final String INSTALLED = "الإصدار المثبّت %s", UP_TO_DATE = "تلفزيونك محدّث: %s", AVAILABLE = "تحديث جديد %s، اضغط للتحديث",
+    public static final String INSTALLED = "الإصدار المثبّت %s", UP_TO_DATE = "تلفزيونك محدّث: %s", AVAILABLE = "فيه تحديث جديد",
             DONE = "تم التحديث ✓ %s", FAILED_STEP = "الخطوة: %s";
 
     /**
@@ -47,8 +47,8 @@ public final class UpdateText {
     public static String upToDate(String version) { return upToDate(version, ARABIC); }
     public static String upToDate(String version, Say say) { return say.t(UP_TO_DATE, isolate(version)); }
 
-    public static String available(String version) { return available(version, ARABIC); }
-    public static String available(String version, Say say) { return say.t(AVAILABLE, isolate(version)); }
+    public static String available() { return available(ARABIC); }
+    public static String available(Say say) { return say.t(AVAILABLE); }
 
     public static String done(String version) { return done(version, ARABIC); }
     public static String done(String version, Say say) { return say.t(DONE, isolate(version)); }

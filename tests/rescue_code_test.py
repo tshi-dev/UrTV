@@ -16,7 +16,7 @@ info = (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/RescueInfo.jav
 code = re.search(r'DOWNLOADER_CODE = "([^"]*)";', info).group(1)
 check("RescueInfo has the code, digits as hasCode() wants them", code == "8042301" and re.fullmatch(r"[0-9]{4,10}", code), code)
 act = (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupActivity.java").read_text(encoding="utf-8")
-check("the setup's «لو صار شيء» page shows it in step 2", "RescueInfo.hasCode() ? S.tv(RescueInfo.STEP2_CODE, RescueInfo.DOWNLOADER_CODE)" in act)
+check("the setup's «لو صار شيء» page shows it in step 2", 'RescueInfo.hasCode() ? digits(S.tv(RescueInfo.STEP2_CODE, "%s")).replace("%s", RescueInfo.DOWNLOADER_CODE)' in act)
 doc = (ROOT / "docs/RESCUE.md").read_text(encoding="utf-8")
 ar, en = doc.split("## English")
 check("docs/RESCUE.md in Arabic: «في Downloader اكتب» the same code, and in the routes table", f"في Downloader اكتب **{code}**" in ar and f"Downloader (الكود {code})" in ar)

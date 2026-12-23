@@ -202,7 +202,7 @@ final class PinPrompt {
         w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         w.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         w.setDimAmount(.72f);
-        w.setLayout(Math.min(dp(a, 760), Math.round(a.getResources().getDisplayMetrics().widthPixels * .9f)), WindowManager.LayoutParams.WRAP_CONTENT);
+        w.setLayout(Box.width(a), WindowManager.LayoutParams.WRAP_CONTENT);
         keys.get(0).requestFocus();
         return dialog;
     }

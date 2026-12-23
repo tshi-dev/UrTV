@@ -45,14 +45,14 @@ button.main{background:var(--acc);color:var(--ink);border:0}button.sec{backgroun
 </head>
 <body>
 <h1 id="t1">صوري على التلفزيون</h1>
-<p id="t2">اختر صوراً من جوالك: تُصغَّر هنا قبل إرسالها، وما يوصل معها مكان التصوير ولا وقته. تظهر في شاشة التوقف مع صور «صوري».</p>
+<p id="t2">اختر صوراً من جوالك: تُصغَّر هنا قبل إرسالها، وما يوصل معها مكان التصوير ولا وقته. تنضاف إلى صوري، وتظهر معها في شاشة التوقف.</p>
 <div id="go" class="hidden">
 <label class="main" for="pick" id="t3">اختر الصور</label>
 <input id="pick" type="file" accept="image/*" multiple>
 </div>
 <div id="mx" class="box">
 <h2 id="m1">الساعة خلف صورتك (اختياري)</h2>
-<p id="m2">مع «الساعة: زجاجية خلف الصورة» تقدر المباني أو الجبال أو الناس في صورتك تكون قدّام الأرقام. يلزمها قناع: صورة بالأبيض والأسود بنفس مقاس الصورة، الأبيض اللي قدّام الساعة والأسود السماء.</p>
+<p id="m2">إذا اخترت الساعة الزجاجية خلف الصورة، تقدر المباني أو الجبال أو الناس في صورتك تكون قدّام الأرقام. يلزمها قناع: صورة بالأبيض والأسود بنفس مقاس الصورة، الأبيض اللي قدّام الساعة والأسود السماء.</p>
 <label class="sec" for="mph" id="m3">صورة مع قناعها</label>
 <input id="mph" type="file" accept="image/*">
 <div id="mstep" class="hidden">
@@ -70,39 +70,39 @@ button.main{background:var(--acc);color:var(--ink);border:0}button.sec{backgroun
 </div>
 <p id="state" role="status"></p>
 <div id="onTv" class="hidden"><h2 id="tvHead">على التلفزيون</h2><div id="grid"></div></div>
-<p id="none" class="hidden"><span id="t4">افتح صفحة الجوال وامسح الرمز من زر «الجوال» في الشاشة الرئيسية على التلفزيون أولًا.</span> <a href="/" id="t5">صفحة الجوال</a></p>
+<p id="none" class="hidden"><span id="t4">افتح صفحة الجوال وامسح الرمز من زر الجوال في الشاشة الرئيسية على التلفزيون أولًا.</span> <a href="/" id="t5">صفحة الجوال</a></p>
 <script nonce="__NONCE__">
 (function () {
   try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
   var EN = document.documentElement.lang === 'en';
   var W = EN ? {
-    t1: 'My photos on the TV', t2: 'Pick photos from your phone: they are made smaller here before they are sent, without where or when they were taken. The screensaver shows them with «My photos».',
-    t3: 'Pick photos', t4: 'Open the phone page and scan the code from the «Phone» button on the TV\'s home screen first.', t5: 'Phone page',
+    t1: 'My photos on the TV', t2: 'Pick photos from your phone: they are made smaller here before they are sent, without where or when they were taken. They join My photos, and the screensaver shows them together.',
+    t3: 'Pick photos', t4: 'Open the phone page and scan the code from the Phone button on the TV\'s home screen first.', t5: 'Phone page',
     sending: 'Sending {n} of {all}…', done: '{n} photos are on the TV ✓', full: 'The TV holds as many photos as it can. Delete some on the TV first.',
-    full_n: '«My photos» on this TV keeps {max} photos at most: the limit is how many, not the space. Delete some in the list below first.',
+    full_n: 'My photos on this TV: {max} photos at most: the limit is how many, not the space. Delete some in the list below first.',
     camera: 'This photo still had its camera data and was not sent.', refused: 'The TV did not take a photo.', failed: 'Not sent: check the Wi-Fi and try again.', no_session: 'The session ended.',
     onTv: 'On the TV: {n} of {max}', del: 'Delete', ask: 'Delete this photo from the TV?', deleted: 'Deleted from the TV ✓', moved: 'The photos changed on the TV: the list is fresh now, try again.',
-    m1: 'The clock behind your photo (optional)', m2: 'With «Glass, behind the photo» the buildings, mountains or people in your photo can stand in front of the digits. It needs a mask: a black-and-white image the size of the photo, white for what stands in front of the clock, black for the sky.',
+    m1: 'The clock behind your photo (optional)', m2: 'With the glass clock behind the photo, the buildings, mountains or people in your photo can stand in front of the digits. It needs a mask: a black-and-white image the size of the photo, white for what stands in front of the clock, black for the sky.',
     m3: 'A photo with its mask', m4: 'Photo', m5: 'Mask', m6: 'Pick the mask', m7: 'How do I make the mask?', m8: 'The guide has a ready sentence to copy into an AI tool.',
     m9: 'You make the mask with the AI tool you choose, such as ChatGPT, Gemini or Claude. Your photo goes to that tool, not to us. This page sends nothing anywhere but to your TV.',
     m10: 'Without a mask the photo shows as always, the clock in front of it.', msend: 'Send it with the mask', mbare: 'Send the photo without a mask',
     k_shape: 'Same shape as the photo', k_tones: 'Black and white', k_size: 'At most 1 MB',
-    x_shape: 'The mask is not the photo\'s shape: ask the tool for «exactly the same size».', x_tones: 'Too much grey or colour: ask for «black and white only, no grey».', x_size: 'The mask is over 1 MB: ask for a smaller PNG.',
+    x_shape: 'The mask is not the photo\'s shape: ask the tool for exactly the same size.', x_tones: 'Too much grey or colour: ask for black and white only, no grey.', x_size: 'The mask is over 1 MB: ask for a smaller PNG.',
     x_bad: 'This file is not an image.', preview: 'How it will look on the TV:', m_done: 'The photo and its mask are on the TV ✓', m_late: 'The photo is on the TV, but its mask came too late: send them again together.',
     m_refused: 'The photo is on the TV, but it did not take the mask: the photo shows with the clock in front.',
     m_cover: 'The photo is on the TV, but not its mask: the white must be the scenery at the bottom and the sky along the top black. The clock shows in front.',
-    m_edge: 'The photo is on the TV, but not its mask: its top edge is ragged. Ask for «a clean edge along the skyline». The clock shows in front.'
+    m_edge: 'The photo is on the TV, but not its mask: its top edge is ragged. Ask for a clean edge along the skyline. The clock shows in front.'
   } : {
     sending: 'يرسل {n} من {all}…', done: 'وصلت {n} صور للتلفزيون ✓', full: 'التلفزيون فيه أكثر عدد يقدر عليه من الصور. احذف بعضها من التلفزيون أولاً.',
-    full_n: '«صوري» على هذا التلفزيون تاخذ {max} صورة بالأكثر: الحد لعدد الصور مو للمساحة. احذف بعضها من القائمة تحت أولاً.',
+    full_n: 'ألبوم صوري على هذا التلفزيون ياخذ {max} صورة بالأكثر: الحد لعدد الصور مو للمساحة. احذف بعضها من القائمة تحت أولاً.',
     camera: 'هذه الصورة فيها بيانات الكاميرا، فما أرسلناها.', refused: 'التلفزيون ما قبل صورة.', failed: 'ما انرسلت: تأكد من الواي فاي وجرّب مرة ثانية.', no_session: 'انتهت الجلسة.',
     onTv: 'على التلفزيون: {n} من {max}', del: 'حذف', ask: 'تحذف هذه الصورة من التلفزيون؟', deleted: 'انحذفت من التلفزيون ✓', moved: 'تغيّرت الصور على التلفزيون: حدّثنا القائمة، جرّب مرة ثانية.',
     k_shape: 'نفس شكل الصورة', k_tones: 'أبيض وأسود', k_size: '١ م.ب بالأكثر',
-    x_shape: 'القناع مو بنفس شكل الصورة: اطلب من الأداة «بنفس المقاس بالضبط».', x_tones: 'فيه رمادي أو ألوان كثير: اطلب «أبيض وأسود فقط، بدون رمادي».', x_size: 'القناع أكبر من ١ م.ب: اطلب PNG أصغر.',
+    x_shape: 'القناع مو بنفس شكل الصورة: اطلب من الأداة نفس المقاس بالضبط.', x_tones: 'فيه رمادي أو ألوان كثير: اطلب أبيض وأسود فقط، بدون رمادي.', x_size: 'القناع أكبر من ١ م.ب: اطلب PNG أصغر.',
     x_bad: 'هذا الملف مو صورة.', preview: 'كذا بتطلع على التلفزيون:', m_done: 'وصلت الصورة وقناعها للتلفزيون ✓', m_late: 'وصلت الصورة، لكن القناع تأخر: أرسلهما مرة ثانية مع بعض.',
     m_refused: 'وصلت الصورة، لكن التلفزيون ما قبل القناع: تظهر الصورة والساعة قدّامها.',
     m_cover: 'وصلت الصورة بدون قناعها: لازم الأبيض يكون المشهد تحت، والسماء فوق سوداء. تظهر الساعة قدّام الصورة.',
-    m_edge: 'وصلت الصورة بدون قناعها: حافته العلوية متقطعة. اطلب «حافة نظيفة على خط الأفق». تظهر الساعة قدّام الصورة.'
+    m_edge: 'وصلت الصورة بدون قناعها: حافته العلوية متقطعة. اطلب حافة نظيفة على خط الأفق. تظهر الساعة قدّام الصورة.'
   };
   var $ = function (id) { return document.getElementById(id); };
   if (EN) ['t1', 't2', 't3', 't4', 't5', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7', 'm8', 'm9', 'm10', 'msend', 'mbare'].forEach(function (k) { $(k).textContent = W[k]; });

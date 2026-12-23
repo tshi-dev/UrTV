@@ -27,8 +27,8 @@ check("showApps asks IconsNote after the grid's place is decided (wireFocus), wi
       "IconsNote.due(Dock.prefs(this).getBoolean(IconsNote.KEY, false), resumed && !isFinishing(), homeGrid(), rest.size())" in show
       and show.index("wireFocus();") < show.index("IconsNote.due("))
 check("it is kept as said before it shows (once), and says where the apps are",
-      "putBoolean(IconsNote.KEY, true)" in show and 'S.t("باقي تطبيقاتك في «كل التطبيقات» آخر الصف")' in show)
-check("the line has its English entry", "باقي تطبيقاتك في «كل التطبيقات» آخر الصف\t" in (ROOT / "i18n/en/home.tsv").read_text(encoding="utf-8"))
+      "putBoolean(IconsNote.KEY, true)" in show and 'S.t("باقي تطبيقاتك في كل التطبيقات، آخر الصف")' in show)
+check("the line has its English entry", "باقي تطبيقاتك في كل التطبيقات، آخر الصف\t" in (ROOT / "i18n/en/home.tsv").read_text(encoding="utf-8"))
 if shutil.which("javac") and shutil.which("java"):
     with tempfile.TemporaryDirectory() as tmp:
         r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(H / "IconsNote.java"), str(ROOT / "tests/IconsNoteRun.java")], capture_output=True, text=True)

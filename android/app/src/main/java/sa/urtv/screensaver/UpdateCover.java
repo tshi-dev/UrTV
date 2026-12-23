@@ -5,14 +5,13 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
-import android.widget.TextView;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 
 /**
  * Step 41 (build 209): while the home app replaces itself, its process and its update screen die with it, and Android brought the app used
@@ -57,14 +56,15 @@ public class UpdateCover extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         homeAtOpen = homeUpdatedAt();
-        TextView t = new TextView(this);
-        t.setText(S.t("يكمّل التحديث… ترجع الشاشة الرئيسية بعد لحظات"));
-        t.setTextColor(Color.WHITE);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);   // 4.4 compact (the owner: «toooo much»)
-        t.setGravity(Gravity.CENTER);
-        t.setBackgroundColor(Color.BLACK);
-        t.setLayoutDirection(Dir.layout());
-        setContentView(t);
+        String say = S.t("جاري التحديث… ترجع الشاشة الرئيسية بعد لحظات");
+        int cut = say.indexOf('…') + 1;   // the big line, then the short one
+        GlassStyle.Look look = GlassSource.look(this);
+        FrameLayout page = new FrameLayout(this);
+        page.setBackgroundColor(look.base);
+        LinearLayout box = WideBox.question(this, look, say.substring(0, cut), say.substring(cut).trim(), R.drawable.ic_fast);   // the one wide box (WideBox)
+        box.setBackground(GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), 22, look.line));
+        page.addView(box, new FrameLayout.LayoutParams(WideBox.width(this), -2, Gravity.CENTER));
+        setContentView(page);
         IntentFilter pf = new IntentFilter();
         pf.addAction(Intent.ACTION_PACKAGE_REPLACED);
         pf.addAction(Intent.ACTION_PACKAGE_ADDED);

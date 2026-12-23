@@ -26,7 +26,7 @@ public class TeamCapRun {
         check("the owner's words", FollowLimit.TEAM_CAP_WARNING.equals("كثرة الفرق ممكن تبطّئ التلفزيون")
             && FollowLimit.teamCapName(40).equals("٤٠ فريقًا") && FollowLimit.teamCapName(80).equals("٨٠ فريقًا") && FollowLimit.teamCapName(0).equals("بلا حد"));
         check("the ceiling's words name the chosen number and where to raise it", FollowLimit.full(T, 80).contains("٨٠") && FollowLimit.full(T, 40).contains("٤٠")
-            && FollowLimit.full(T, 80).contains("«حد الفرق»") && FollowLimit.full(T).equals(FollowLimit.full(T, 40)));
+            && FollowLimit.full(T, 80).contains("ارفع الحد من خيار حد الفرق") && FollowLimit.full(T).equals(FollowLimit.full(T, 40)));
         System.exit(bad == 0 ? 0 : 1);
     }
 }

@@ -164,7 +164,7 @@ public final class UpdateCarry {
             nm.createNotificationChannel(new android.app.NotificationChannel("carry_front", S.t("تحديث تلفزيونك"), android.app.NotificationManager.IMPORTANCE_HIGH));
             PendingIntent pi = PendingIntent.getActivity(c, 9200, new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             nm.notify(9200, new android.app.Notification.Builder(c, "carry_front").setSmallIcon(R.drawable.ic_settings).setContentTitle(S.t("تحديث تلفزيونك"))
-                .setContentText(S.t("اكتمل التحديث. اضغط للعودة إلى الشاشة الرئيسية.")).setFullScreenIntent(pi, true).setContentIntent(pi).setAutoCancel(true).build());
+                .setContentText(S.t("تم التحديث. اضغط وترجع للشاشة الرئيسية.")).setFullScreenIntent(pi, true).setContentIntent(pi).setAutoCancel(true).build());
             return "notification_posted";
         } catch (RuntimeException e) {
             return "refused_" + e.getClass().getSimpleName();

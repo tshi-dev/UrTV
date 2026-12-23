@@ -84,7 +84,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 المخفية	Hidden
 اختر تطبيقًا لتحريكه، × للحذف، رجوع للإنهاء	Pick an app to move it, × to remove, Back when done
 أرسل تقرير	Send a report
-امسح الرمز بكاميرا الجوال: تفتح صفحة فيها هذا التقرير، ولا يوصلنا شيء إلا إذا ضغطت «أرسل» فيها. اكتب فيها المشكلة بكلماتك.	Scan the code with your phone’s camera: it opens a page with this report, and nothing reaches us unless you press “Send” there. Describe the problem there in your own words.
+امسح الرمز بكاميرا الجوال وتفتح لك صفحة فيها هذا التقرير. اكتب فيها المشكلة بكلماتك، ولا يوصلنا شيء إلا إذا ضغطت أرسل.	Scan the code with your phone’s camera: it opens a page with this report. Describe the problem there in your own words. Nothing reaches us unless you press Send.
 ما في التقرير:	What the report contains:
 رجوع للإعدادات	Back to settings
 المهام	Tasks
@@ -102,10 +102,10 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 ما فيه تعديل في وضع الأطفال	No editing in kids mode
 المفضلة لا تقل عن %s تطبيقات	Favorites need at least %s apps
 ترتيب كل التطبيقات	Arrange all apps
-رجع ترتيب «كل التطبيقات» للأصل (حسب الاسم)	“All apps” is back in its first order (by name)
+رجع ترتيب كل التطبيقات للأصل (حسب الاسم)	All apps is back in its first order (by name)
 تعديل التطبيقات	Edit apps
 كل تطبيقاتك في المفضلة	All your apps are in Favorites
-المفضلة ممتلئة (%s تطبيقات): احذف واحدًا منها بـ«تعديل المفضلة» أولاً	Favorites are full (%s apps): remove one with “Edit favorites” first
+المفضلة ممتلئة (%s تطبيقات): احذف واحدًا منها أولاً من تعديل المفضلة	Favorites are full (%s apps): remove one from Edit favorites first
 أُضيف إلى المفضلة: %s	Added to Favorites: %s
 قائمة التطبيق	App menu
 المفضلة لا تقل عن %s	At least %s favorites
@@ -116,7 +116,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 إلغاء	Cancel
 أدخل الرمز	Enter PIN
 هذا مقفل بالرمز الأبوي	This is locked with the parental PIN
-«%s» مقفل بالرمز الأبوي	“%s” is locked with the parental PIN
+%s مقفل بالرمز الأبوي	%s is locked with the parental PIN
 الرمز غير صحيح، بقي %s محاولات	Wrong PIN, %s tries left
 الرمز غلط	Wrong PIN
 رمز جديد	New PIN
@@ -133,7 +133,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 تُطفأ الشاشة فورًا	The screen turns off at once
 إعادة التشغيل	Restart
 من قائمة الطاقة في تلفزيونك	From your TV’s power menu
-اضغط زر الطاقة في الريموت ضغطة طويلة، واختر «إعادة التشغيل»	Hold the remote’s power key, then choose “Restart”
+اضغط زر الطاقة في الريموت ضغطة طويلة، واختر إعادة التشغيل	Hold the remote’s power key, then choose Restart
 الشبكة	Network
 اختبار السرعة	Speed test
 اضغط اختيار للبدء	Press OK to start
@@ -146,7 +146,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 أُلغي، اضغط اختيار للبدء	Cancelled, press OK to start
 جارٍ القياس…	Measuring…
 تعذّر القياس: تأكد من الشبكة	Couldn’t measure: check the network
-اختيار على مهمة لإنجازها. اكتب مهمة جديدة في الخانة ثم «إضافة». أو اضغط «تكلّم» وقل المهمة، أو: خلصت … / احذف …	Press OK on a task to mark it done. Type a new task in the box, then “Add”. Or press “Speak” and say the task, or, in Arabic: done or delete
+اختيار على مهمة لإنجازها. اكتب مهمة جديدة في الخانة واضغط إضافة، أو اضغط تكلّم وقلها بصوتك. وتقدر تقول: خلصت … أو احذف …	Press OK on a task to mark it done. Type a new task in the box and press Add, or press Speak and say it. In Arabic you can also say done or delete
 اكتب المهمة هنا أو أملها بميكروفون لوحة المفاتيح	Type the task here, or dictate it with the keyboard’s mic
 إضافة	Add
 🎤 تكلّم	🎤 Speak
@@ -155,7 +155,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 الإدخال الصوتي غير متاح في هذا التلفزيون. اكتب المهمة في الخانة، أو استعمل ميكروفون لوحة المفاتيح	Voice input isn’t available on this TV. Type the task in the box, or use the keyboard’s mic
 تطبيق شاشة التوقف غير مثبّت أو قديم	The screensaver app is missing or out of date
 لا مهام اليوم	No tasks today
-أحذف «%s»؟	Delete “%s”?
+أحذف %s؟	Delete %s?
 هذي المهمة منجزة	This task is already done
 تم: %s	Done: %s
 حُذفت: %s	Deleted: %s
@@ -166,10 +166,10 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 الإدخال الصوتي غير متاح في هذا التلفزيون. اكتب المهمة في الخانة	Voice input isn’t available on this TV. Type the task in the box
 الإدخال الصوتي غير متاح في هذا التلفزيون (فتح وأغلق بلا صوت). اكتب المهمة في الخانة، أو استعمل ميكروفون لوحة المفاتيح	Voice input isn’t available on this TV (it opened and closed with no sound). Type the task in the box, or use the keyboard’s mic
 سمعت: %s	Heard: %s
-أضيف «%s»؟	Add “%s”?
-أعلّم «%s» منجزة؟	Mark “%s” done?
-ما لقيت مهمة تطابق «%s»	No task matches “%s”
-أكثر من مهمة تطابق «%s»، قل جزءاً أوضح	More than one task matches “%s”, say a clearer part
+أضيف %s؟	Add %s?
+خلصت %s؟	Is %s done?
+ما لقيت مهمة تطابق %s	No task matches %s
+أكثر من مهمة تطابق %s، قل جزءاً أوضح	More than one task matches %s, say a clearer part
 ما فهمت. قل: أضف مهمة … أو خلصت … أو احذف …	Didn’t catch that. Say, in Arabic: add a task, done or delete
 قفل عائلي على ما تفتحه شاشة تلفزيونك الرئيسية، وليس قفلاً كاملاً للتلفزيون.	A family lock on what the Your TV home screen opens, not a lock on the whole TV.
 إيقاف الرقابة الأبوية	Turn off parental controls
@@ -179,7 +179,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 مقفل	Locked
 مفتوح	Open
 وضع الأطفال	Kids mode
-يُظهر في الشاشة الرئيسية التطبيقات المعلَّمة «يظهر للأطفال» فقط، والخروج منه يحتاج الرمز.	The home screen shows only the apps marked “Shown to kids”, and leaving kids mode needs the PIN.
+يظهر في الشاشة الرئيسية التطبيقات اللي سمحت بها للأطفال فقط، والخروج منه يحتاج الرمز.	The home screen shows only the apps you allowed for kids, and leaving kids mode needs the PIN.
 الأزرار في الأعلى	Buttons at the top
 التطبيقات	Apps
 يظهر للأطفال	Shown to kids
@@ -187,7 +187,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 تغيّر الرمز	PIN changed
 عُيّن الرمز	PIN set
 الخروج من وضع الأطفال	Leave kids mode
-حدّد تطبيق واحد على الأقل «يظهر للأطفال» أول	Mark at least one app “Shown to kids” first
+اسمح للأطفال بتطبيق واحد على الأقل أول	Allow at least one app for kids first
 ترتيب المفضلة	Arrange favorites
 اختيار على تطبيق لتحريكه بالأسهم (أعلى/أسفل) ثم اختيار لتثبيته. من %s إلى %s تطبيقات.	Press OK on an app, move it with the arrows (up/down), then OK to drop it. %s to %s apps.
 المفضلة %s من %s	Favorites: %s of %s
@@ -197,7 +197,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 إزالة	Remove
 أُضيف %s	Added %s
 أسماء المصادر	Input names
-اختيار على مصدر لتغيير اسمه في قائمة «المصادر» (مثل PS5). اترك الاسم فارغاً لرجوع اسم التلفزيون. ومن نفس المربع تضيفه للمفضلة أو تشيله.	Press OK on an input to rename it in the “Inputs” list (like PS5). Leave the name empty to bring back the TV’s name. From the same box you can add it to the favourites or take it off.
+اضغط اختيار على أي مصدر وسمّه مثل ما تبي، مثل PS5. لو تركت الاسم فاضي يرجع اسم التلفزيون. ومن نفس المكان تضيفه للمفضلة أو تشيله.	Press OK on an input and name it as you like, for example PS5. Leave the name empty to bring back the TV’s name. There you can also add it to the favorites or take it off.
 التلفزيون ما أبلغ عن مصادر (HDMI أو غيرها).	The TV reported no inputs (HDMI or others).
 اسم المصدر: %s	Input name: %s
 حفظ	Save
@@ -205,11 +205,11 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 رجع اسم التلفزيون	The TV’s name is back
 تم حفظ الاسم	Name saved
 تحكم من الجوال	Phone control
-يشغّل هذا الخيار خادمًا صغيرًا يعمل على شبكة الواي فاي في بيتك فقط. لا يعمل شيء حتى تضغط «تشغيل»، ويتوقف وحده عندما ينتهي آخر جوال.	This starts a small server that works only on your home Wi-Fi. Nothing runs until you press “Turn on”, and it stops by itself when the last phone is done.
-تمسح رمز الاستجابة السريعة بالجوال، ثم تضغط «سماح» هنا بالريموت.	Scan the QR code with your phone, then press “Allow” here with the remote.
+يشتغل على واي فاي بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال.	It works on your home Wi-Fi only, and starts only when you press Turn on. It stops by itself after the last phone.
+امسح الرمز بكاميرا الجوال، ثم اضغط سماح هنا بالريموت.	Scan the code with your phone’s camera, then press Allow here with the remote.
 تشغيل	Turn on
 جوال جديد يطلب التحكم	A new phone asks for control
-العنوان: %s. اضغط «سماح» فقط إذا كان هذا جوالك.	Address: %s. Press “Allow” only if this is your phone.
+العنوان: %s. اضغط سماح فقط إذا كان هذا جوالك.	Address: %s. Press Allow only if this is your phone.
 رفض	Deny
 سماح	Allow
 لا يوجد رمز جاهز.	No code is ready.
@@ -327,7 +327,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 تكبير فقط	Takbir only
 إيقاف الأذان بأي زر	Any button stops the adhan
 مفعّل، أي زر يوقف الأذان (ما عدا الصوت والطاقة)	On, any button stops it (not volume or power)
-متوقف، «اختيار» على شريط الأذان يوقفه	Off, OK on the adhan bar stops it
+متوقف، اضغط اختيار على شريط الأذان ويوقف	Off, OK on the adhan bar stops it
 الأذان على شاشة التوقف فقط	Adhan on the screensaver only
 تنبيه عند الأذان	Notice at adhan time
 شاشة التوقف وقت الأذان	Screensaver at adhan time
@@ -348,11 +348,13 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 جارٍ تنزيل التحديث والتحقق منه…	Downloading and checking the update…
 أكّد التثبيت على شاشة أندرويد بالريموت.	Confirm the install on Android’s screen with the remote.
 اعرض شاشة التثبيت	Show the install screen
-ما اكتمل التحديث	The update didn’t finish
+ما تم التحديث	The update didn’t finish
 ألغيت التثبيت.	You cancelled the install.
 الإصدار المثبّت %s	Installed version %s
 تلفزيونك محدّث: %s	Your TV is up to date: %s
-تحديث جديد %s، اضغط للتحديث	New update %s, press to update
+فيه تحديث جديد	There is a new update
+حدّث الحين	Update now
+بعدين	Later
 تم التحديث ✓ %s	Updated ✓ %s
 الخطوة: %s	Step: %s
 تعذّر تنزيل ملف %s	Couldn’t download the file %s
@@ -382,7 +384,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 افتح القفل	Unlock
 أضف للمفضلة	Add to favorites
 أزل من المفضلة	Remove from favorites
-أُخفي، ويرجع من الإعدادات: «التطبيقات المخفية»	Hidden. Bring it back from Settings: “Hidden apps”
+أُخفي. ترجّعه من التطبيقات المخفية في الإعدادات	Hidden. Bring it back from Hidden apps in the settings
 ما فيه تطبيقات مخفية	No hidden apps
 فُتح القفل	Unlocked
 قُفل، ويطلب الرمز	Locked: it asks for the PIN
@@ -466,7 +468,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 السهم	Stock
 السعر	Price
 التغيّر	Change
-قائمتك فارغة. افتح سهمًا من «السوق» واختر «أضف إلى قائمتي».	Your list is empty. Open a stock in “Market” and choose “Add to my list”.
+قائمتك فارغة. افتح سهمًا من السوق واختر أضف إلى قائمتي.	Your list is empty. Open a stock in Market and choose Add to my list.
 الذهب والنفط	Gold and oil
 الذهب، للغرام	Gold, per gram
 الذهب، للأونصة	Gold, per ounce
@@ -484,7 +486,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 أضف سهمًا	Add a stock
 خيارات محفظتي	Portfolio options
 لا أسهم في محفظتك بعد	No stocks in your portfolio yet
-اضغط «أضف سهمًا»، أو أضفها من الجوال: افتح «التحكم من الجوال» وامسح الرمز، ثم «محفظتي».	Press “Add a stock”, or add them from your phone: open “Phone control”, scan the code, then “My portfolio”.
+اضغط أضف سهمًا، أو أضفها من جوالك: افتح التحكم من الجوال وامسح الرمز، ثم اختر محفظتي.	Press Add a stock, or add them from your phone: open Phone control, scan the code, then choose My portfolio.
 القيمة الإجمالية	Total value
 الربح الكلي	Total gain
 الكمية	Quantity
@@ -503,7 +505,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 لا سعر لهذا الرمز في ملف الأسعار بعد	No price for this code in the price file yet
 عدّل	Edit
 احذف	Delete
-أحذف «%s» من محفظتك؟	Delete “%s” from your portfolio?
+أحذف %s من محفظتك؟	Delete %s from your portfolio?
 أزل من قائمتي	Remove from my list
 أضف إلى قائمتي	Add to my list
 أخفه من شريط الأسواق	Hide from markets bar
@@ -513,15 +515,15 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 تم الحفظ	Saved
 يبقى في الشريط سوق واحد على الأقل	The bar keeps at least one market
 الشريط ممتلئ: %s أسواق. أخفِ واحدًا أولًا	The bar is full: %s markets. Hide one first
-ما حُفظ: حدّث تطبيق «شاشة تلفزيونك»	Not saved: update the UrTV screensaver app
-أسهم أكبر %s شركة في تداول. لسهم أمريكي أو رمز آخر: «أسهل من الجوال».	The largest %s companies on Tadawul. For a US stock or another code: “Easier from the phone”.
+ما حُفظ: حدّث تطبيق شاشة تلفزيونك	Not saved: update the UrTV screensaver app
+أسهم أكبر %s شركة في تداول. لو تبي سهم أمريكي أو رمز ثاني، أضفه من الجوال.	The largest %s companies on Tadawul. For a US stock or another code, add it from the phone.
 أسهل من الجوال	Easier from the phone
 %s، ر.س	%s, SAR
 احفظ	Save
 اكتب الكمية ومتوسط التكلفة	Type the quantity and the average cost
 المحفظة ممتلئة: %s سهمًا	The portfolio is full: %s stocks
 ما حُفظ	Not saved
-ما قدرنا نفتح «التحكم من الجوال»	Could not open “Phone control”
+ما قدرنا نفتح التحكم من الجوال	Could not open Phone control
 اقفل محفظتي	Lock my portfolio
 مفعّل، تسأل عن الرقم السري قبل فتحها	On, asks for the PIN before it opens
 متوقف، ضع رقمًا سريًا من الرقابة الأبوية أولًا	Off, set a PIN in parental controls first
@@ -593,7 +595,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 روبل روسي	Russian ruble
 راند جنوب أفريقي	South African rand
 آخر تحديث %s	Updated %s
-اكتمل التحديث. اضغط للعودة إلى الشاشة الرئيسية.	The update is done. Press to go back to the home screen.
+تم التحديث. اضغط وترجع للشاشة الرئيسية.	The update is done. Press to go back to the home screen.
 اكتب الكمية	Type the quantity
 اكتب متوسط التكلفة	Type the average cost
 %s مهمة كحد أقصى	At most %s tasks
@@ -652,7 +654,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 شغّل الوضع البسيط	Turn on Simple mode
 أطفئه في أي وقت، وترجع شاشتك مثل ما كانت	Turn it off any time and your screen is back as it was
 الأذان يبقى شغّال مثل ما ضبطته	The adhan stays on, as you set it
-باقي تطبيقاتك: اضغط مطوّل على أي تطبيق، ثم «كل التطبيقات»	Your other apps: hold OK on any app, then «All apps»
+باقي تطبيقاتك: اضغط مطوّل على أي تطبيق، ثم اختر كل التطبيقات	Your other apps: hold OK on any app, then choose All apps
 سطر المباراة يظهر لما تقرب مباراة لفريق تتابعه	The match line shows when a team you follow plays soon
 سطر الطقس يظهر أول ما يوصل	The weather line shows once it arrives
 عدد التطبيقات	Number of apps
@@ -720,45 +722,48 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 بحث	Search
 غير متوفرة	Not available
 هذه السورة غير متوفرة بصوت هذا القارئ	This reciter has no recording of this surah
-%s تحتاج إضافة صغيرة منّا اسمها «إضافات تلفزيونك». فيها أربع ميزات:	%s needs a small add-on of ours called “UrTV Extras”. It has four features:
-«أزرار الجوال داخل التطبيقات»	“Phone buttons inside apps”
-«إضافات تلفزيونك» شغّالة	“UrTV Extras” is on
-«إطفاء الشاشة»	“Screen off”
-«الكتابة من الجوال»	“Typing from the phone”
+عشان %s تحتاج إضافة صغيرة منّا، وتجيك معها:	For %s you need a small add-on of ours. It also brings:
+أزرار الجوال داخل التطبيقات	phone buttons inside apps
+إضافات تلفزيونك شغّالة	UrTV Extras is on
+إطفاء الشاشة	turning the screen off
+الكتابة من الجوال	typing from the phone
 إضافات تلفزيونك	UrTV Extras
-إعدادات التلفزيون مقفولة بالرقم السري: افتحها من «مركز التحكم» واختر «إضافات تلفزيونك»	The TV’s settings are locked with the PIN: open them from “Control center” and choose “UrTV Extras”
-اختر «إضافات تلفزيونك» وشغّلها، ثم ارجع	Choose “UrTV Extras”, turn it on, then come back
-افتح إعدادات التلفزيون ← تسهيل الاستخدام، وشغّل «إضافات تلفزيونك»	Open the TV’s Settings → Accessibility and turn on “UrTV Extras”
+إعدادات التلفزيون مقفولة بالرقم السري: افتحها من مركز التحكم واختر إضافات تلفزيونك	The TV’s settings are locked with the PIN: open them from Control center and choose UrTV Extras
+اختر إضافات تلفزيونك وشغّلها، ثم ارجع	Choose UrTV Extras, turn it on, then come back
+افتح إعدادات التلفزيون ← تسهيل الاستخدام، وشغّل إضافات تلفزيونك	Open the TV’s Settings → Accessibility and turn on UrTV Extras
 الإضافة مثبّتة: بقي تشغيلها	The add-on is installed: it only needs turning on
-الملف ليس «إضافات تلفزيونك»، فما ثبّتناه	The file is not “UrTV Extras”, so it was not installed
-بعد التثبيت نفتح لك «تسهيل الاستخدام» لتشغّل «إضافات تلفزيونك». تقدر تحذفها متى ما تبي، وتلفزيونك يشتغل بدونها.	After the install we open “Accessibility” for you to turn on “UrTV Extras”. You can remove it any time; UrTV works without it.
+الملف ما هو من إضافات تلفزيونك، فما ثبّتناه	The file is not UrTV Extras, so it was not installed
+بعدها نفتح لك تسهيل الاستخدام عشان تشغّلها. تقدر تحذفها متى ما تبي، وتلفزيونك يشتغل بدونها.	Then we open Accessibility for you to turn it on. You can remove it any time; UrTV works without it.
 ثبّت الإضافة	Install the add-on
-شغّلها في «تسهيل الاستخدام»	Turn it on in “Accessibility”
-عند التثبيت ممكن يقول Play Protect إن التطبيق «يطلب بيانات حساسة». هذا لأن الإضافة تستخدم «تسهيل الاستخدام» لتعرف أي تطبيق قدامك فقط: ما تقرأ اللي تكتبه ولا ترسل شيئاً. اضغط «تثبيت على أي حال».	While installing, Play Protect may say the app “requests sensitive data”. That is because the add-on uses “Accessibility” only to know which app is in front: it does not read what you type and sends nothing. Press “Install anyway”.
-فعّل «إضافات تلفزيونك»	Turn on “UrTV Extras”
-لإطفاء الشاشة: «إضافات تلفزيونك»	To turn the screen off: “UrTV Extras”
+شغّلها من تسهيل الاستخدام	Turn it on in Accessibility
+لو سألك Play Protect اختر تثبيت على أي حال. يسأل لأن الإضافة تستخدم تسهيل الاستخدام عشان تعرف أي تطبيق قدامك، وما تقرأ اللي تكتبه ولا ترسل شيئاً.	If Play Protect asks, choose Install anyway. It asks because the add-on uses Accessibility to know which app is in front; it does not read what you type and sends nothing.
+فعّل إضافات تلفزيونك	Turn on UrTV Extras
+إطفاء الشاشة يحتاج إضافات تلفزيونك	Turning the screen off needs UrTV Extras
 ليس الآن	Not now
 ما قدرنا نثبّتها. جرّب مرة ثانية	We could not install it. Try again
 ما قدرنا ننزّلها: تأكد أن التلفزيون متصل بالإنترنت وجرّب مرة ثانية	We could not download it: check that the TV is online and try again
-انلغى التثبيت. اضغط «جرّب مرة ثانية» واختر «تثبيت»	The install was cancelled. Press “Try again” and choose “Install”
-التلفزيون منع التثبيت: اسمح لـ UrTV بتثبيت التطبيقات (مصادر غير معروفة) في إعدادات التلفزيون، ولو سأل Play Protect اختر «تثبيت على أي حال»	The TV blocked the install: let UrTV install apps (unknown sources) in the TV's settings, and if Play Protect asks, choose “Install anyway”
+انلغى التثبيت. جرّب مرة ثانية واختر تثبيت	The install was cancelled. Try again and choose Install
+التلفزيون منع التثبيت: اسمح لـ UrTV بتثبيت التطبيقات (مصادر غير معروفة) في إعدادات التلفزيون، ولو سأل Play Protect اختر تثبيت على أي حال	The TV blocked the install: let UrTV install apps (unknown sources) in the TV’s settings, and if Play Protect asks, choose Install anyway
 مساحة التلفزيون ما تكفي: احذف تطبيقاً لا تستخدمه وجرّب مرة ثانية	The TV is out of space: remove an app you do not use and try again
 على التلفزيون نسخة ثانية منها بتوقيع غير توقيعنا، فما ثبّتنا فوقها	The TV has another copy of it signed by someone else, so we did not install over it
 هذا التطبيق ما يناسب نظام هذا التلفزيون	This app does not fit this TV's system
 الملف وصل ناقصاً. جرّب مرة ثانية	The file arrived incomplete. Try again
-هذه الميزة	This feature
-وافق على التثبيت في الشاشة التي ظهرت، ولو قال Play Protect شيئاً اضغط «تثبيت على أي حال»	Accept the install on the screen that came up; if Play Protect says something, press “Install anyway”
-١. زر الرئيسية يرجّعك لتلفزيونك لو فتح التلفزيون شاشته الأصلية (أجهزة Google TV).	1. The Home button brings you back to UrTV if the TV opens its own home (Google TV sets).
-٢. الكتابة من الجوال داخل التطبيقات الثانية، ومؤقت النوم يطفي الشاشة.	2. Typing from the phone inside other apps, and the sleep timer turns the screen off.
-٣. زر الإعدادات في الريموت يشتغل وأنت تشاهد فيديو HDR.	3. The remote’s Settings button works while you watch HDR video.
+هذه الميزة	this feature
+وافق على التثبيت في الشاشة اللي ظهرت، ولو سألك Play Protect اختر تثبيت على أي حال	Accept the install on the screen that came up; if Play Protect asks, choose Install anyway
+زر الرئيسية يرجّعك لتلفزيونك	The Home button brings you back to UrTV
+لو فتح التلفزيون شاشته الأصلية (أجهزة Google TV)	If the TV opens its own home (Google TV sets)
+تكتب من جوالك داخل التطبيقات الثانية	You type from your phone inside other apps
+ومؤقت النوم يطفي الشاشة	And the sleep timer turns the screen off
+زر الإعدادات في الريموت يشتغل	The remote’s Settings button works
+وأنت تشاهد فيديو HDR	While you watch HDR video
 تحديث إضافات تلفزيونك	Updating UrTV Extras
 صوتياتي	My sounds
 اختر الصوت	Choose the sound
 أدعية وتذكيرات وأذانك الخاص، محفوظة في التلفزيون	Duas, reminders and your own adhan, kept on the TV
 يُنسخ الملف إلى التلفزيون ولا يُشغَّل من الفلاشة	The file is copied to the TV, never played from the stick
 من الجوال	From the phone
-صفحة الجوال، ثم «صوتياتي»	The phone page, then «My sounds»
-افتح صفحة الجوال من زر «الجوال» في الشاشة الرئيسية، ثم «صوتياتي»، واختر الملف	Open the phone page from the «Phone» button on the home screen, then «My sounds», and pick the file
+صفحة الجوال، ثم صوتياتي	The phone page, then My sounds
+افتح صفحة الجوال من زر الجوال في الشاشة الرئيسية، ثم صوتياتي، واختر الملف	Open the phone page from the Phone button on the home screen, then My sounds, and pick the file
 الملفات: %1$s من %2$s	Files: %1$s of %2$s
 لا ملفات بعد	No files yet
 أضف من الفلاشة أو من الجوال	Add from a stick or from the phone
@@ -780,7 +785,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 أوقف استخدامه للأذان	Stop using it for the adhan
 يرجع الأذان لمؤذنه	The adhan goes back to its muezzin
 من التلفزيون	From the TV
-تحذف «%s»؟	Delete «%s»?
+تحذف %s؟	Delete %s?
 ما يُحذف من الفلاشة ولا من الجوال	Nothing is deleted from the stick or the phone
 الأذان خمس دقائق على الأكثر	An adhan is at most 5 minutes
 تعذّر نسخ الملف	Couldn’t copy the file
@@ -796,7 +801,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 أكبر من %s: لا يُنسخ	Bigger than %s: not copied
 لا ملفات صوتية هنا	No sound files here
 mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
-ينسخ «%s»…	Copying «%s»…
+ينسخ %s…	Copying %s…
 وصل للتلفزيون ✓ استخدمه لـ	It is on the TV ✓ Use it as
 احفظه فقط	Just keep it
 بدون إذن قراءة الملفات ما نقدر نشوف الفلاشة. تقدر تضيف من الجوال	Without the permission to read files the stick can’t be seen. You can add from the phone
@@ -813,7 +818,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 %s مفعّلة	%s on
 تُشغَّل فوق الرئيسية وشاشة التوقف، وتوقف التلاوة ثم تعيدها	They play over the home and the screensaver, pausing the recitation and bringing it back
 إضافة دعاء أو تذكير	Add a dua or reminder
-صوت من «صوتياتي»	A sound from «My sounds»
+صوت من صوتياتي	A sound from My sounds
 حسنًا للفتح والتعديل، ومطوّلًا للاستماع الآن	OK: open and edit, hold: listen now
 وصلت الحد: %s	The limit is reached: %s
 الملف محذوف: اختر صوتًا آخر	The file was deleted: pick another sound
@@ -825,7 +830,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 نعم: يوقفه ويشتغل	Yes: it pauses it and plays
 لا: إذا كان تطبيق آخر يشغّل صوتًا يُترك	No: when another app plays sound, it is left alone
 استمع الآن	Listen now
-الملف يبقى في «صوتياتي»	The file stays in «My sounds»
+الملف يبقى في صوتياتي	The file stays in My sounds
 كل سنة	Every year
 كل أسبوع	Every week
 اليوم %s	Today %s
@@ -885,15 +890,15 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 يُسمع	Heard
 من %1$s إلى %2$s	%1$s to %2$s
 سورة الكهف يوم الجمعة	Surah Al-Kahf on Friday
-جاهز: قارئ من «تلاوة»، الجمعة بعد الفجر بساعة	Ready: a reciter of «Tilawah», Friday an hour after Fajr
-قارئ من «تلاوة»	A reciter of «Tilawah»
-ملف من «صوتياتي»	A file of «My sounds»
+جاهز: قارئ من التلاوة، الجمعة بعد الفجر بساعة	Ready: a reciter of Tilawah, Friday an hour after Fajr
+قارئ من التلاوة	A reciter of Tilawah
+ملف من صوتياتي	A file of My sounds
 يبدأ بهدوء	Starts gently
 مفعّل: يرتفع الصوت في ثلاث ثوانٍ	On: the sound rises in three seconds
 أذان الجمعة	Friday adhan
 مفعّل: الظهر يُسمع يوم الجمعة ولو كان صامتًا	On: Dhuhr is heard on Friday even when silent
-«إضافات تلفزيونك» مفعّلة لكن التلفزيون ما شغّلها: أطفئها وشغّلها من جديد في «تسهيل الاستخدام»	“UrTV Extras” is on but the TV is not running it: turn it off and on again in “Accessibility”
-شغّلنا «إضافات تلفزيونك» من جديد	We started “UrTV Extras” again
+إضافات تلفزيونك مفعّلة لكن التلفزيون ما شغّلها: أطفئها وشغّلها من جديد من تسهيل الاستخدام	UrTV Extras is on but the TV is not running it: turn it off and on again in Accessibility
+شغّلنا إضافات تلفزيونك من جديد	We started UrTV Extras again
 أصلحها	Fix it
 في تحديث لـ %s	An update is out for %s
 %s، %s	%s, %s
@@ -937,15 +942,16 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 افتح الشاشة الأصلية	Open the TV's home screen
 حاول مرة ثانية	Try again
 ما لقينا شاشة أصلية مفعّلة، افتح الإعدادات من زر الإعدادات في الريموت	No TV home screen is turned on; open Settings with the remote's Settings button
-٤. تنبيه المباراة والإقامة يظهر فوق التطبيق الذي تشاهده.	4. The kick-off and iqama alerts show over the app you are watching.
-«فوق تطبيق آخر»	“Over another app”
-«فوق تطبيق آخر» يحتاج «إضافات تلفزيونك» وهي غير مثبّتة	“Over another app” needs “UrTV Extras”, which is not installed
-«فوق تطبيق آخر» جاهز	“Over another app” is ready
+تنبيه المباراة والإقامة	The kick-off and iqama alerts
+يظهر فوق التطبيق اللي تشاهده	They show over the app you are watching
+التنبيه فوق تطبيق آخر	alerts over other apps
+التنبيه فوق تطبيق آخر يحتاج إضافات تلفزيونك، وهي غير مثبّتة	Alerts over other apps need UrTV Extras, which is not installed
+التنبيه فوق تطبيق آخر جاهز	Alerts over other apps are ready
 اسمح بالظهور فوق التطبيقات	Allow showing over apps
 الإضافة مثبّتة: بقي السماح لها بالظهور فوق التطبيقات	The add-on is installed: it still needs to be allowed to show over apps
 هذا التلفزيون يخفي هذا الإذن، فيُعطى من الكمبيوتر	This TV hides this permission: it is given from the computer
 شغّلها	Turn it on
-«فوق تطبيق آخر» صار في «إضافات تلفزيونك»: شغّلها ليبقى التنبيه فوق التطبيق	“Over another app” now lives in “UrTV Extras”: turn it on to keep the alert over the app
+التنبيه فوق تطبيق آخر صار في إضافات تلفزيونك: شغّلها عشان يبقى يظهر لك	Alerts over other apps now live in UrTV Extras: turn it on to keep seeing them
 جرّب مرة ثانية. إذا تكرر، أرسل تقرير من مساعدك	Try again. If it keeps happening, send a report through your assistant
 نشغّل الشاشة الأصلية…	Turning the TV's own home back on…
 الشاشة الأصلية موقوفة. شغّلها: الإعدادات ← التطبيقات ← تطبيقات النظام ← %s ← تفعيل، ثم اضغط زر الرئيسية.	The TV's own home is turned off. Turn it on: Settings → Apps → System apps → %s → Enable, then press Home.
@@ -971,12 +977,12 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 بدون إذن قراءة الصور ما نقدر نشوفها	Without permission to read images we cannot see them
 لا صور هنا (jpg أو png أو webp)	No images here (jpg, png or webp)
 ما قدرنا نقرأ الصورة	We could not read the image
-الأيقونة الأصلية: اضغط «حفظ»	Original icon: press Save
-تلفزيونك بطيء؟ جرّب «الوضع الخفيف»	Slow TV? Try «Light mode»
+رجعت الأيقونة الأصلية، اضغط حفظ	The original icon is back, press Save
+تلفزيونك بطيء؟ جرّب الوضع الخفيف	Slow TV? Try Light mode
 شغّله	Turn it on
 مو الحين	Not now
-شغّلنا «الوضع الخفيف». تطفيه من الإعدادات	«Light mode» is on. You can turn it off in the settings
-ما اشتغل «الوضع الخفيف»: شغّله من الإعدادات	«Light mode» did not turn on: use the settings
+شغّلنا الوضع الخفيف. تطفيه من الإعدادات	Light mode is on. You can turn it off in the settings
+ما اشتغل الوضع الخفيف: شغّله من الإعدادات	Light mode did not turn on: use the settings
 النظام أغلق UrTV لنقص الذاكرة	the system closed UrTV for lack of memory
 ذاكرة التلفزيون امتلأت	the TV's memory filled up
 التشغيل كان بطيئًا	starting was slow
@@ -1004,21 +1010,21 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 ما وجدنا فلاشة ولا ملفات في التنزيلات: ركّب الفلاشة وانتظر ثواني	No USB stick and nothing in Downloads: plug the stick in and wait a few seconds
 أذاني من ملف	My adhan from a file
 لا صور هنا (jpg أو png أو webp). ركّب الفلاشة وانتظر ثواني ثم ارجع وافتحها	No photos here (jpg, png or webp). Plug the stick in, wait a few seconds, then open this again
-اضغط «اختيار» على صورة لإضافتها إلى صوري	Press OK on a photo to add it to My photos
+اضغط اختيار على أي صورة وتنضاف إلى صوري	Press OK on a photo to add it to My photos
 بدون إذن قراءة الصور ما نقدر نشوف الفلاشة. تقدر تضيف من الجوال	Without permission to read photos we cannot see the stick. You can add from the phone
-يضيف «%s»…	Adding “%s”…
-ثبّت أو حدّث تطبيق «شاشة تلفزيونك» أولاً	Install or update the “Your TV screen” app first
+يضيف %s…	Adding %s…
+ثبّت أو حدّث تطبيق شاشة تلفزيونك أولاً	Install or update the Your TV screen app first
 أضيفت إلى صوري ✓	Added to My photos ✓
 صوري ممتلئة: احذف بعضها أولاً	My photos is full: delete some first
 ما قدرنا نضيف هذه الصورة	We could not add this photo
-زر الرئيسية يفتح الآن شاشة غير تلفزيونك. إذا تبيه لتلفزيونك: الإعدادات ← «إعداد تلفزيوني».	The Home button opens another home screen now. If you want UrTV there: Settings → “Your TV setup”.
+زر الرئيسية يفتح الآن شاشة غير تلفزيونك. إذا تبيه لتلفزيونك: الإعدادات ← إعداد تلفزيوني.	The Home button opens another home screen now. If you want UrTV there: Settings → Your TV setup.
 التلفزيون رجّع شاشة التوقف لشاشته، ترجّعها من إعداداته	The TV put its own screensaver back; choose ours again in its settings
 ثبّته	Install it
 ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني	Help us improve UrTV: install the TV check, free
 افتح Downloader واكتب الرمز	Open Downloader and enter the code
 فحص تلفزيونك	UrTV Doctor
 يفحص تلفزيونك ويقول لك وش فيه، مجاني	Checks your TV and tells you what is wrong, free
-باقي تطبيقاتك في «كل التطبيقات» آخر الصف	Your other apps are in “All apps” at the end of the row
+باقي تطبيقاتك في كل التطبيقات، آخر الصف	Your other apps are in All apps, at the end of the row
 # 4.4 «صفوف تحت المفضلة» (AppKinds) and «نسخة احتياطية» (BackupActivity, BackupRule)
 أفلام ومسلسلات	Films and series
 ألعاب	Games
@@ -1070,41 +1076,42 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 الجديد في	What’s new in
 شوف	See
 تحدّث تلفزيونك ✨ شوف وش الجديد	Your TV is updated ✨ see what’s new
-أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج «إضافات تلفزيونك»	The remote's buttons (YouTube, Netflix, Settings) need “UrTV Extras”
+أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج إضافات تلفزيونك	The remote’s buttons (YouTube, Netflix, Settings) need UrTV Extras
 أزرار الريموت (يوتيوب، نتفليكس، الإعدادات)	The remote's buttons (YouTube, Netflix, Settings)
-«الرمز مع أزرار الريموت»	“The PIN with the remote's buttons”
-أزرار الريموت ولوحة المصادر ممكن تفتح التطبيق المقفل بدون رمز. «إضافات تلفزيونك» تخلّيها تطلب الرمز.	The remote's buttons and the inputs panel may open a locked app without the PIN. “UrTV Extras” makes them ask for it.
+الرمز مع أزرار الريموت	the PIN with the remote’s buttons
+أزرار الريموت ولوحة المصادر ممكن تفتح التطبيق المقفل بدون رمز، ومع إضافات تلفزيونك تطلب الرمز.	The remote’s buttons and the inputs panel may open a locked app without the PIN. With UrTV Extras they ask for it.
 شغّل الإضافة	Turn on the add-on
 زر %s	Button %s
 شاشة UrTV الرئيسية	UrTV's home screen
 ولا شيء	Nothing
 علّم زر جديد	Teach a new button
-عشان الزر يشتغل وأنت داخل أي تطبيق نحتاج «إضافات تلفزيونك». بدونها يشتغل على شاشة UrTV الرئيسية بس، وفيه أزرار ما توصلنا.	For the button to work inside any app we need “UrTV Extras”. Without it, it works on UrTV's home screen only, and some buttons never reach us.
+عشان الزر يشتغل وأنت داخل أي تطبيق نحتاج إضافات تلفزيونك. بدونها يشتغل على شاشة UrTV الرئيسية بس، وفيه أزرار ما توصلنا.	For the button to work inside any app we need UrTV Extras. Without it, it works on UrTV’s home screen only, and some buttons never reach us.
 كمّل بدونها	Go on without it
 وصلت %s زر، وهذا الحد. احذف واحد منها وارجع علّم الجديد.	You have taught %s buttons, the most there can be. Delete one, then teach the new one.
 اضغط الزر اللي تبيه في الريموت	Press the button you want on the remote
 زر الرجوع يلغي.	The Back button cancels.
 ما وصلنا الزر	The button did not reach us
 تلفزيونك ما يوصّل هذا الزر للتطبيقات، فما نقدر نغيّره. وما تغيّر أي شيء.	Your TV does not pass this button to apps, so we cannot change it. Nothing was changed.
-هذا الزر ما وصل شاشة UrTV. ممكن يوصل مع «إضافات تلفزيونك» إذا كانت شغّالة. وما تغيّر أي شيء.	This button did not reach UrTV's screen. It may with “UrTV Extras” turned on. Nothing was changed.
+هذا الزر ما وصل شاشة UrTV. ممكن يوصل مع إضافات تلفزيونك إذا كانت شغّالة. وما تغيّر أي شيء.	This button did not reach UrTV’s screen. It may with UrTV Extras turned on. Nothing was changed.
 تلفزيونك ما يوصّل هذا الزر لشاشة UrTV، فما نقدر نغيّره. وما تغيّر أي شيء.	Your TV does not pass this button to UrTV's screen, so we cannot change it. Nothing was changed.
-«إضافات تلفزيونك» ما تقدر تسمع أزرار الريموت الحين، فما عرفنا الزر. إذا فيه ماوس أو يد ألعاب موصّلة بالتلفزيون افصلها وجرّب مرة ثانية. وما تغيّر أي شيء.	“UrTV Extras” cannot hear the remote's buttons right now, so we could not tell which button it was. If a mouse or a gamepad is connected to the TV, unplug it and try again. Nothing was changed.
+إضافات تلفزيونك ما تقدر تسمع أزرار الريموت الحين، فما عرفنا الزر. إذا فيه ماوس أو يد ألعاب موصّلة بالتلفزيون افصلها وجرّب مرة ثانية. وما تغيّر أي شيء.	UrTV Extras cannot hear the remote’s buttons right now, so we could not tell which button it was. If a mouse or a gamepad is connected to the TV, unplug it and try again. Nothing was changed.
 الحين يشتغل على الشاشة الرئيسية فقط.	Right now it works on the home screen only.
-هذا الزر موجود في «أزرار الريموت» باسمه، غيّره من هناك.	This button is already in “Remote buttons” by its name: change it there.
+هذا الزر موجود باسمه في أزرار الريموت، غيّره من هناك.	This button is already in Remote buttons by its name: change it there.
 وصل الزر. وش يفتح؟	Got it. What should it open?
-«%s» ما يفتح شيء.	“%s” opens nothing.
-«%s» يفتح: %s	“%s” opens: %s
+ما يفتح شيء.	It opens nothing.
+يفتح: %s	It opens: %s
 جرّبه الآن	Try it now
 غيّر وش يفتح	Change what it opens
 غيّر الاسم	Rename
 احذف الزر	Delete the button
 يشتغل على الشاشة الرئيسية وفوق التطبيقات.	It works on the home screen and over apps.
-يشتغل على الشاشة الرئيسية فقط (وفوق التطبيقات مع «إضافات تلفزيونك»).	It works on the home screen only (and over apps with “UrTV Extras”).
+يشتغل على الشاشة الرئيسية فقط، ومع إضافات تلفزيونك يشتغل فوق التطبيقات بعد.	It works on the home screen only, and over apps too with UrTV Extras.
 في هذا التلفزيون يشتغل على الشاشة الرئيسية فقط.	On this TV it works on the home screen only.
 هذا زر يد ألعاب. اضغط زر من الريموت.	That is a game controller's button. Press one on the remote.
 هذا الزر ما له رقم نعرفه به.	This button has no number we can know it by.
 هذا الزر أساسي في الريموت، فما ينفع نغيّره.	This is one of the remote's basic buttons, so it cannot be changed.
-٣. التطبيق المقفل يطلب الرمز لو فتحه زر في الريموت.	3. A locked app asks for the PIN when a remote button opens it.
+التطبيق المقفل يطلب الرمز	A locked app asks for the PIN
+لو فتحه زر في الريموت	When a remote button opens it
 الأزرار اللي علّمتها ما ترجع: هذا تلفزيون من نوع ثاني.	The buttons you taught will not come back: this is a different kind of TV.
 ترتيب الشاشة	Screen arrangement
 صف بطاقات	A row of cards
@@ -1112,9 +1119,9 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 بطاقات على الجنب	Cards at the side
 بلا بطاقات	No cards
 اضغط موافق على الشكل اللي يعجبك	Press OK on the one you like
-هذي الترتيبات لشكل «كنبة»، وإذا اخترت واحد يصير شكل شاشتك	These belong to the «Couch» look; choosing one makes it your screen’s look
+هذي الترتيبات لشكل كنبة، وإذا اخترت واحد يصير شكل شاشتك	These belong to the Couch look; choosing one makes it your screen’s look
 شاشتك الآن	Your screen now
-ما انحفظ. حدّث «شاشة التوقف» وجرّب مرة ثانية	Not saved. Update the screensaver app and try again
+ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية	Not saved. Update the screensaver app and try again
 بطاقاتك	Your cards
 اختر مكاناً، ثم اختر بطاقته	Pick a place, then its card
 الكل	All
@@ -1179,7 +1186,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 السنة	Year
 اليوم ١٨٠ من ٣٦٥	Day 180 of 365
 ٤٩٪	49%
-البطاقات موقفة من «أجزاء UrTV»، وتظهر إذا شغّلتها	Cards are off in UrTV's parts, and show once you turn them on
+البطاقات موقفة من أجزاء UrTV، وتظهر إذا شغّلتها	Cards are off in UrTV’s parts, and show once you turn them on
 شاشتك الآن بلا بطاقات، وإذا اخترت بطاقة ترجع	Your screen has no cards now. Pick one and they come back
 اختر مكاناً، ثم اختر بطاقته. الأول هو البطاقة الكبيرة	Pick a place, then its card. The first is the big card
 موافق يفتح البطاقات، وعلى شاشتك طوّل الضغط على البطاقة وحرّكها	OK goes to the cards. On your screen, hold OK on a card to move it

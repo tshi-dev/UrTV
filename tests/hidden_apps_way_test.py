@@ -41,7 +41,7 @@ check("nothing hidden: it says so, and no empty mode", 'if (toHidden && hiddenFo
 check("the request is used once (a later «تعديل التطبيقات» opens on its app)", "wantHiddenList = false;" in start)
 
 # 2. the toast
-check("the hide toast names the way that exists", 'S.t("أُخفي، ويرجع من الإعدادات: «التطبيقات المخفية»")' in main
+check("the hide toast names the way that exists", 'S.t("أُخفي. ترجّعه من التطبيقات المخفية في الإعدادات")' in main
       and "«تعديل التطبيقات»\"))" not in main.split("o.hide = () -> {")[1].split("};")[0])
 
 # 3. the race

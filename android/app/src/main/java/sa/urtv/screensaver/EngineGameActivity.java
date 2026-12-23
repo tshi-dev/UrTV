@@ -205,7 +205,7 @@ public class EngineGameActivity extends PartyActivity {
                 case "tf": stamps(new String[] {S.t("صح"), S.t("خطأ")}, it.tf ? 0 : 1, reveal); n = 2; break;
                 case "order": case "pairs": list(it, reveal); n = it.t.equals("pairs") ? it.pairs.size() : n; break;
                 case "vote": if (reveal) { String[] v = new String[eng.players]; for (int i = 0; i < v.length; i++) v[i] = num(eng.votesFor(i)); people(all(), 96, 1728, 800, 300, GamePeople.CALM, p -> eng.topVoted().contains(p), null, v); } break;
-                case "buzz": if (spoke) { middleLine(S.t("جاوب صح؟"), 440); people(new int[] {eng.buzzer}, 96, 1728, 846, 300, GamePeople.THINK, p -> true, null, null); } else if (!reveal) middleLine(S.t("اضغطوا «أنا!» في جوالاتكم، وأسرعكم يجاوب"), 540); else if (!it.answers.isEmpty()) answerCard(it.answers.get(0)); break;
+                case "buzz": if (spoke) { middleLine(S.t("جاوب صح؟"), 440); people(new int[] {eng.buzzer}, 96, 1728, 846, 300, GamePeople.THINK, p -> true, null, null); } else if (!reveal) middleLine(S.t("اضغطوا زر أنا في جوالاتكم، وأسرعكم يجاوب"), 540); else if (!it.answers.isEmpty()) answerCard(it.answers.get(0)); break;
                 default:   // word, blank, closest
                     if (reveal) answerCard(it.t.equals("closest") ? digits(trim(it.num)) + (it.unit.isEmpty() ? "" : " " + it.unit) : it.answers.get(0)); else middleLine(it.t.equals("closest") ? S.t("اكتبوا الرقم من جوالاتكم") : S.t("اكتبوا الإجابة من جوالاتكم"), 540);
             }

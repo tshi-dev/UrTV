@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """4.4 compact, then ONE BOX and ONE TEXT STYLE (the owner): every text size of the setup, update, install, rescue and
 add-on screens, read from the source, against android/launcher/.../Compact.java: titles 24 sp, rows and buttons 16-18 sp, second lines 13-14 sp, never
-under 13; buttons 44 dp; a window 560 dp wide; the QR of a setup page 88 dp. Before/after pictures: docs/mockups/compact-setup/.
+under 13; buttons 44 dp; a box 864 dp wide; the QR of a setup page 88 dp. Before/after pictures: docs/mockups/compact-setup/.
     python3 tests/compact_test.py"""
 import re, sys
 from pathlib import Path
@@ -50,14 +50,14 @@ def sizes(src, arg=1):
 
 
 compact, box = text(HOME / "Compact.java"), text(HOME / "Box.java")
-check("Compact: ONE box (560 x 600 dp), ONE text style (22 title, 17 body, 14 secondary), 44 dp buttons, an 88 dp QR",
-      "BOX_W_DP = 560, BOX_H_DP = 600" in compact and "TITLE_SP = 22, BODY_SP = 17, SECONDARY_SP = 14" in compact and "BUTTON_DP = 44" in compact and "QR_DP = 88" in compact)
+check("Compact: ONE box (864 dp wide), ONE text style (22 title, 17 body, 14 secondary), 44 dp buttons, an 88 dp QR",
+      "BOX_W_DP = 864" in compact and "TITLE_SP = 22, BODY_SP = 17, SECONDARY_SP = 14" in compact and "BUTTON_DP = 44" in compact and "QR_DP = 88" in compact)
 SCREENS = {
     "UpdateActivity": HOME / "UpdateActivity.java", "InstallSaverActivity": HOME / "InstallSaverActivity.java", "ExtrasActivity": HOME / "ExtrasActivity.java",
     "FactoryActivity": HOME / "setup/FactoryActivity.java", "SetupActivity": HOME / "setup/SetupActivity.java",
-    "RescueActivity": ROOT / "android/rescue/src/main/java/sa/urtv/home/setup/RescueActivity.java", "UpdateCover": ROOT / "android/app/src/main/java/sa/urtv/screensaver/UpdateCover.java",
+    "RescueActivity": ROOT / "android/rescue/src/main/java/sa/urtv/home/setup/RescueActivity.java", "UpdateCover": ROOT / "android/app/src/main/java/sa/urtv/screensaver/WideBox.java",
 }
-ALLOWED = {22, 17, 14}
+ALLOWED = {30, 22, 17, 14}   # 30: the big first line of a page (24 Dec 2026)
 for name, path in SCREENS.items():
     got = sizes(text(path))
     bad = [(sp, ln) for sp, ln in got if sp not in ALLOWED]
@@ -72,9 +72,9 @@ srcs = {n: text(p) for n, p in SCREENS.items()}
 check("ONE BOX: the setup, update, factory, install, add-on and rescue screens all are a Box (none sets its own window or full-screen column)",
       all("Box.make(" in srcs[n] for n in ("SetupActivity", "UpdateActivity", "FactoryActivity", "InstallSaverActivity", "ExtrasActivity", "RescueActivity"))
       and "WindowColumn" not in srcs["SetupActivity"] and "WINDOW_DP" not in "".join(srcs[n] for n in ("UpdateActivity", "FactoryActivity", "InstallSaverActivity", "ExtrasActivity")))
-check("the box is always the same size: Compact.BOX_W_DP x BOX_H_DP (the safe area caps it), set once, never from its content",
-      "new FrameLayout.LayoutParams(width(c), height(c), Gravity.CENTER)" in box and "Compact.BOX_W_DP * " in box and "Compact.BOX_H_DP * " in box
-      and "box.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));" in box and "colLp" not in srcs["SetupActivity"])
+check("the box is always as wide as the safe area (Compact.BOX_W_DP) and as low as its words, never taller than the safe area, where they scroll",
+      "new FrameLayout.LayoutParams(width(c), -2, Gravity.CENTER)" in box and "Compact.BOX_W_DP * " in box and "page.setPadding(padX, padY, padX, padY);" in box
+      and "words.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));" in box and "colLp" not in srcs["SetupActivity"])
 check("the box's title is fixed above the words, which scroll inside it with a scroll bar that stays, and «⌄» while there is more",
       "title.setTextSize(TypedValue.COMPLEX_UNIT_SP, Compact.TITLE_SP);" in box and "scroll.setScrollbarFadingEnabled(false);" in box and 'more.setText("⌄");' in box
       and "more.setVisibility(canScrollVertically(1) ? View.VISIBLE : View.INVISIBLE)" in box)
@@ -89,11 +89,39 @@ check("the rescue app gets the box and its sizes from the home's own files (copi
 sa, ua, fa, ia, ea, ra = (srcs[n] for n in ("SetupActivity", "UpdateActivity", "FactoryActivity", "InstallSaverActivity", "ExtrasActivity", "RescueActivity"))
 check("buttons 44 dp: the setup's, the language's, the update's, the factory step's, the install's, the add-on's, the rescue app's",
       "t.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in sa and "b.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in sa and "dp(Compact.BUTTON_DP)" in ua
-      and "t.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in fa and "button.setMinHeight(dp(Compact.BUTTON_DP));" in ia and "new LinearLayout.LayoutParams(0, dp(Compact.BUTTON_DP), 1f)" in ea
+      and "t.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in fa and "button.setMinHeight(dp(Compact.BUTTON_DP));" in ia and "t.setMinHeight(dp(Compact.BUTTON_DP));" in ea
       and "new LinearLayout.LayoutParams(-1, dp(44))" in ra)
 check("the QR of the setup's start (rescue, the computer's way) 88 dp on the left; the done screen's packed report not under 160 dp (a dense code a phone must read)",
       sa.count("sa.urtv.home.Compact.QR_DP);") == 2 and "static final int QR_DP = 160;" in sa)
 check("the focus stays: the setup's and the update's buttons keep GlassPaint.card, the rescue app the same solid focus fill from Theme (docs/design/THEME.md)",
       "sa.urtv.home.GlassPaint.card(t, look, 14);" in sa and "GlassPaint.card(p, look, 14);" in ua and "g.setColor(has ? T.focus : T.button);" in ra and "b.setTextColor(has ? T.onFocus : T.text);" in ra)
 check("the pictures of every page are in docs/mockups/compact-setup-v2/", len(list((ROOT / "docs/mockups/compact-setup-v2").glob("*.png"))) >= 8 if (ROOT / "docs/mockups/compact-setup-v2").is_dir() else False)
+
+# ---- 24 Dec 2026 (R-676, R-677, R-678): every box, question and page of the home is as wide as the safe area: no narrow column with empty sides
+mine = [p for p in sorted(HOME.rglob("*.java")) if "setup" not in p.relative_to(HOME).parts]
+bare = {p.name: re.sub(r"//[^\n]*|/\*.*?\*/", "", text(p), flags=re.S) for p in mine}
+system = [n for n, s in bare.items() if "AlertDialog" in s]
+check("no question of the home is in the TV's own narrow box (AlertDialog)", not system, system)
+narrow = [(n, m.group(0)) for n, s in bare.items() for m in re.finditer(r"(?:LayoutParams|setLayout)\((?:Math\.min\([^;]*?)?dp\((?:a, )?(?:4[5-9]\d|[5-7]\d\d|82\d)\)", s)]
+check("no page or dialog of the home is a narrow column or window (450 to 829 dp)", not narrow, narrow)
+wide, ask = text(HOME / "Wide.java"), text(HOME / "Ask.java")
+check("the wide page: one box as wide as the safe area, what it is beside its list, and the list scrolls inside",
+      "new FrameLayout.LayoutParams(Box.width(a), -2, Gravity.CENTER)" in wide and "panel.addView(words, new LinearLayout.LayoutParams(dp(a, headDp), -2));" in wide and "panel.addView(scroll, p);" in wide)
+for n in ("ParentalActivity", "InputNamesActivity", "DockActivity", "TasksActivity", "TaskReminderActivity", "ReportActivity"):
+    check(f"{n}: the wide page with its list beside the words", "Wide.page(this, " in bare[n + ".java"] and "setContentView(page.root);" in bare[n + ".java"])
+for n in ("FamilyDnsActivity", "WatchNextActivity", "BackupActivity", "WhatsNewActivity", "InstallPlayerActivity"):
+    check(f"{n}: the one box in the wide look", "Wide.box(this)" in bare[n + ".java"])
+for n in ("UpdateActivity", "InstallSaverActivity", "ExtrasActivity", "TeachKeyActivity", "SafeActivity", "FamilyDnsActivity", "WatchNextActivity", "BackupActivity"):
+    check(f"{n}: two columns, what to press beside the words", ".side()" in bare[n + ".java"])
+for n in ("UpdateActivity", "BetaNotes", "InputNamesActivity", "TeachKeyActivity", "CountdownActivity", "MarketsActivity", "DuaActivity"):
+    check(f"{n}: its short question is the low, wide one (Ask)", re.search(r"new (?:sa\.urtv\.home\.)?Ask\(this, |new Ask\(a, ", bare[n + ".java"]))
+check("the short question: its icon before the words, the answers beside them, the first one focused after the words are read, unless another is the safe one",
+      "box.lead(Wide.icon(" in ask and "box.side().addView(t," in ask and "box.focusFirst(focus != null ? focus : first);" in ask and "FocusGuard.dialog(new Dialog(" in ask)
+check("with a line to type in, the line has the focus, its keyboard opens and ▼ goes to the main answer",
+      "field.setNextFocusDownId(first.getId());" in ask and "SOFT_INPUT_STATE_VISIBLE" in ask and "if (field != null) field.requestFocus();" in ask)
+check("deleting from «محفظتي»: «لا» has the focus", '.warn().answer(S.t("لا"), null).safe();' in bare["MarketsActivity.java"])
+check("the box is as tall as its taller column: buttons beside a short line are never cut (a match-parent column is not counted by the framework)",
+      "p.height = LayoutParams.WRAP_CONTENT;\n                super.onMeasure(w, h);\n                p.height = LayoutParams.MATCH_PARENT;\n                super.onMeasure(w, MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.EXACTLY));" in box)
+check("the PIN page, the markets' dialogs and the sleep timer are as wide as the box", "w.setLayout(Box.width(a)," in bare["PinPrompt.java"] and "w.setLayout(Box.width(this)," in bare["MarketsActivity.java"]
+      and "window.setLayout(sa.urtv.home.Box.width(this)," in bare["PlayerActivity.java"])
 sys.exit(1 if failed else 0)

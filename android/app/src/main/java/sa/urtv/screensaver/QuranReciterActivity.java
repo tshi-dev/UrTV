@@ -378,9 +378,9 @@ public class QuranReciterActivity extends ChoiceActivity {
         gameGround(); boolean done = done(); line(done ? S.t("من القارئ؟") : waiting != null ? S.t("نجهّز المقاطع") : S.t("ننزّل المقاطع"), 110, GameLook.WHITE, true, 1700, 170, 110, 110);
         line(S.t("نزل %s من %s", num(c), num(n)), 76, GameLook.LAMP, true, 1200, 120, 360, 340);
         FrameLayout f = new FrameLayout(this); f.setBackground(round(GameLook.soft(GameLook.WHITE, 0x33), 18)); f.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); View in = new View(this); in.setBackground(round(GameLook.GOLD, 18)); f.addView(in, new FrameLayout.LayoutParams(px(1200f * c / n), -1, rtl ? android.view.Gravity.RIGHT : android.view.Gravity.LEFT)); root.addView(f, scene.box(1200, 36, 360, 486));
-        String s = room ? S.t("المساحة ما تكفي على التلفزيون") : net ? asksNew() ? S.t("ما فيه نت. المقاطع القديمة باقية") : S.t("انقطع النت، ويكمّل من نفس المكان") : !done && p.paused() ? S.t("التنزيل واقف") : waiting != null ? S.t("تبدأ اللعبة أول ما يجهز %s مقطع", num(need)) : S.t("%s من %s ميجا", num(Math.round(p.onDisk() / 1e6f)), mb(p.onDisk() + p.missingBytes()));
+        String s = room ? S.t("المساحة ما تكفي على التلفزيون") : net ? asksNew() ? S.t("ما فيه نت. المقاطع القديمة باقية") : S.t("انقطع النت، وإذا رجع نمشي من نفس المكان") : !done && p.paused() ? S.t("التنزيل واقف") : waiting != null ? S.t("تبدأ اللعبة أول ما يجهز %s مقطع", num(need)) : S.t("%s من %s ميجا", num(Math.round(p.onDisk() / 1e6f)), mb(p.onDisk() + p.missingBytes()));
         line(s, 46, GameLook.WHITE, false, 1500, 76, 210, 556);
-        String a = waiting != null ? S.t("رجوع للإعدادات") : S.t("جهّز اللعبة"), b = stopped() ? S.t("كمّل التنزيل") : S.t("وقّف التنزيل");
+        String a = waiting != null ? S.t("رجوع للإعدادات") : S.t("جهّز اللعبة"), b = stopped() ? S.t("نزّل الباقي") : S.t("وقّف التنزيل");
         root.addView(pill(a, fitLine(a, 46, 380), done || sel == 0, true), scene.box(480, 128, done ? 720 : 980, 720)); if (!done) root.addView(pill(b, fitLine(b, 46, 380), sel == 1, false), scene.box(480, 128, 460, 720));
         hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), waiting != null ? S.t("الإعدادات") : S.t("الألعاب"));
     }

@@ -52,7 +52,7 @@ final class FollowLimit {
     static String full(String kind, int teamCap) {
         if (LEAGUES.equals(kind)) return "هذا الحد الأعلى: ٢٤ دوريًا حتى يبقى التلفزيون سريعًا. أزل دوريًا لتضيف غيره";
         int c = teamCap(teamCap);
-        return "هذا الحد الأعلى: " + (c == 80 ? "٨٠" : "٤٠") + " فريقًا حتى يبقى التلفزيون سريعًا. أزل فريقًا لتضيف غيره\nأو ارفع الحد من «حد الفرق»";
+        return "هذا الحد الأعلى: " + (c == 80 ? "٨٠" : "٤٠") + " فريقًا حتى يبقى التلفزيون سريعًا. أزل فريقًا لتضيف غيره\nأو ارفع الحد من خيار حد الفرق";
     }
 
     /** the state as words, for the launcher's page (ConfigProvider's phone_follow_check) */

@@ -177,7 +177,7 @@ public class CleanActivity extends MiniPage {
         main.on(on);
         StringBuilder b = new StringBuilder(mine() ? S.t("شاشتك بشكلها، بدون الأزرار والبطاقات") + "\n" : "").append(S.t("أطفئه في أي وقت، وترجع شاشتك مثل ما كانت"));
         if (sa.urtv.home.tilawah.NowPlaying.adhanOn(this)) b.append('\n').append(S.t("الأذان يبقى شغّال مثل ما ضبطته"));
-        if (!mine()) b.append('\n').append(S.t("باقي تطبيقاتك: اضغط مطوّل على أي تطبيق، ثم «كل التطبيقات»"));
+        if (!mine()) b.append('\n').append(S.t("باقي تطبيقاتك: اضغط مطوّل على أي تطبيق، ثم اختر كل التطبيقات"));
         String wait = missing;
         if (!mine() && wait != null) b.append('\n').append(wait);
         note.setText(b);

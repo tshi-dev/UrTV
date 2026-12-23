@@ -51,13 +51,13 @@ start = sa[sa.index("private void buildStart("):sa.index('start = button(S.t("ج
 check("«قبل ما نبدأ: لو صار شيء» on the setup's start screen, before «جهّز كل شي»: three steps to «إنقاذ تلفزيونك», a QR to docs/RESCUE.md, a photo asked for",
       "rescueFirst();" in start and "qrBeside(words, RescueInfo.DOC_URL, sa.urtv.home.Compact.QR_DP);" in sa and "QrCode.encodeLarge(url)" in sa and 'DOC_URL = "https://github.com/tshi-dev/UrTV/blob/master/docs/RESCUE.md"' in info
       and all(w in info for w in ("زر الإعدادات في الريموت ← التطبيقات ← Downloader ← فتح", "إنقاذ تلفزيونك", "رجّع التلفزيون كما كان", "صوّر هذه الشاشة بجوالك")))
-check("the Downloader code is shown in Latin digits once there is one (until then the guide's link)", "RescueInfo.hasCode() ? S.tv(RescueInfo.STEP2_CODE, RescueInfo.DOWNLOADER_CODE)" in sa and 'matches("[0-9]{4,10}")' in info)
+check("the Downloader code is shown in Latin digits once there is one (until then the guide's link)", 'RescueInfo.hasCode() ? digits(S.tv(RescueInfo.STEP2_CODE, "%s")).replace("%s", RescueInfo.DOWNLOADER_CODE)' in sa and 'matches("[0-9]{4,10}")' in info)
 doc = text(ROOT / "docs/RESCUE.md")
 check("docs/RESCUE.md: Arabic first, the rescue app through Downloader, the phone route (Bugjaeger / Remote ADB Shell) with ONE line, the TV-settings way, English after",
       doc.index("إنقاذ تلفزيونك") < doc.index("## English") and "Bugjaeger" in doc and "Remote ADB Shell" in doc and "urtv-rescue.apk" in doc
       and re.search(r"```\npm enable com\.google\.android\.apps\.tv\.launcherx; [^\n]*pm enable com\.google\.android\.tungsten\.setupwraith; [^\n]*cmd role add-role-holder --user 0 android\.app\.role\.HOME com\.google\.android\.apps\.tv\.launcherx; [^\n]*input keyevent KEYCODE_HOME\n```", doc)
       and "disable" not in doc.split("```")[1] and "uninstall" not in doc.split("```")[1])
-order = [doc.index(w) for w in ("## ١. من التلفزيون وحده", "## ٢. على التلفزيون: «إنقاذ تلفزيونك»", "## ٣. من جوال أندرويد", "## ٤. من آيفون: iSH", "## ٥. من أي كمبيوتر فيه Chrome")]
+order = [doc.index(w) for w in ("## ١. من التلفزيون وحده", "## ٢. على التلفزيون: إنقاذ تلفزيونك", "## ٣. من جوال أندرويد", "## ٤. من آيفون: iSH", "## ٥. من أي كمبيوتر فيه Chrome")]
 check("owner 4.4: a route for every person, easiest first (the TV alone, the rescue app, Android phone, iPhone with iSH, any computer with Chrome via Tango), each saying what it needs, the same one line, English with all five",
       order == sorted(order) and order[-1] < doc.index("## English") and doc.count("يحتاج") >= 3 and "إظهار تطبيقات النظام" in doc and "apk add android-tools" in doc
       and "adb connect عنوان_التلفزيون:5555" in doc and "tangoapp.dev" in doc and "MIT" in doc and doc.count("```") == 2

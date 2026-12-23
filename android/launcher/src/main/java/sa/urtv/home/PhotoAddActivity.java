@@ -109,7 +109,7 @@ public final class PhotoAddActivity extends Activity {
                 if (!alive) return;
                 files.clear();
                 files.addAll(found);
-                note.setText(found.isEmpty() ? S.t("لا صور هنا (jpg أو png أو webp). ركّب الفلاشة وانتظر ثواني ثم ارجع وافتحها") : S.t("اضغط «اختيار» على صورة لإضافتها إلى صوري"));
+                note.setText(found.isEmpty() ? S.t("لا صور هنا (jpg أو png أو webp). ركّب الفلاشة وانتظر ثواني ثم ارجع وافتحها") : S.t("اضغط اختيار على أي صورة وتنضاف إلى صوري"));
                 adapter.notifyDataSetChanged();
             });
         });
@@ -124,7 +124,7 @@ public final class PhotoAddActivity extends Activity {
 
     /** the photo at screen size as a JPEG (a re-encoded picture has no camera data), handed to the screensaver app's own «صوري» store */
     private void add(File f) {
-        Toast.makeText(this, S.t("يضيف «%s»…", f.getName()), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, S.t("يضيف %s…", f.getName()), Toast.LENGTH_SHORT).show();
         worker.execute(() -> {
             String msg;
             try {
@@ -133,7 +133,7 @@ public final class PhotoAddActivity extends Activity {
                 Bundle in = new Bundle();
                 in.putByteArray("jpeg", jpeg);
                 Bundle res = getContentResolver().call(SAVER, "phone_photo_add", null, in);
-                if (res == null) msg = saverInstalled() ? S.t("ما قدرنا نضيف هذه الصورة") : S.t("ثبّت أو حدّث تطبيق «شاشة تلفزيونك» أولاً");   // review F132: «install it» only when it is not installed
+                if (res == null) msg = saverInstalled() ? S.t("ما قدرنا نضيف هذه الصورة") : S.t("ثبّت أو حدّث تطبيق شاشة تلفزيونك أولاً");   // review F132: «install it» only when it is not installed
                 else if ("photo_added".equals(res.getString("result"))) msg = S.t("أضيفت إلى صوري ✓");
                 else msg = "full".equals(res.getString("why")) ? S.t("صوري ممتلئة: احذف بعضها أولاً") : S.t("ما قدرنا نضيف هذه الصورة");
             } catch (RuntimeException | OutOfMemoryError e) {   // F89: a photo too big for this TV's memory is said, never a crash

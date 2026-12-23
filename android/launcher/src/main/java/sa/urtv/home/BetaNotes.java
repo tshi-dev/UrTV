@@ -1,7 +1,6 @@
 package sa.urtv.home;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -45,15 +44,15 @@ final class BetaNotes {
             if (what.isEmpty() || a.isFinishing()) return;
             final boolean crashed = "crash".equals(what);
             final String error = crash;
-            FocusGuard.dialog(new AlertDialog.Builder(a)
-                .setMessage(crashed ? S.t("صار خطأ، تبي ترسل تقرير؟") : S.t("انت على النسخة التجريبية، إذا شفت شي غريب أرسل ملاحظة"))
-                .setPositiveButton(crashed ? S.t("أرسل تقرير") : S.t("أرسل ملاحظة"), (d, w) -> {
+            new Ask(a, crashed ? R.drawable.ic_info : R.drawable.ic_note, crashed ? S.t("صار خطأ، تبي ترسل تقرير؟") : S.t("انت على النسخة التجريبية، إذا شفت شي غريب أرسل ملاحظة"), null)
+                .answer(crashed ? S.t("أرسل تقرير") : S.t("أرسل ملاحظة"), () -> {
                     Intent i = new Intent(a, ReportActivity.class);
                     if (crashed) i.putExtra("error", error);
                     a.startActivity(i);
+                    return true;
                 })
-                .setNegativeButton(crashed ? S.t("لا") : S.t("تمام"), null)
-                .show());
+                .answer(crashed ? S.t("لا") : S.t("تمام"), null)
+                .show();
         } catch (RuntimeException ignored) { }
     }
 }

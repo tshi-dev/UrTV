@@ -40,8 +40,8 @@ final class SaverInstallRule {
      * not only «جرّب مرة ثانية». Null (success, or the confirm screen is next) and an unknown word: the old line.
      */
     static String installFailed(String word) {
-        if ("declined".equals(word)) return S.t("انلغى التثبيت. اضغط «جرّب مرة ثانية» واختر «تثبيت»");
-        if ("blocked".equals(word)) return S.t("التلفزيون منع التثبيت: اسمح لـ UrTV بتثبيت التطبيقات (مصادر غير معروفة) في إعدادات التلفزيون، ولو سأل Play Protect اختر «تثبيت على أي حال»");
+        if ("declined".equals(word)) return S.t("انلغى التثبيت. جرّب مرة ثانية واختر تثبيت");
+        if ("blocked".equals(word)) return S.t("التلفزيون منع التثبيت: اسمح لـ UrTV بتثبيت التطبيقات (مصادر غير معروفة) في إعدادات التلفزيون، ولو سأل Play Protect اختر تثبيت على أي حال");
         if ("storage".equals(word)) return S.t("مساحة التلفزيون ما تكفي: احذف تطبيقاً لا تستخدمه وجرّب مرة ثانية");
         if ("conflict".equals(word)) return S.t("على التلفزيون نسخة ثانية منها بتوقيع غير توقيعنا، فما ثبّتنا فوقها");
         if ("incompatible".equals(word)) return S.t("هذا التطبيق ما يناسب نظام هذا التلفزيون");

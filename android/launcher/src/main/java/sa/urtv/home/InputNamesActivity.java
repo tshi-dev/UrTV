@@ -1,17 +1,14 @@
 package sa.urtv.home;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.graphics.Typeface;
 import android.media.tv.TvInputInfo;
 import android.os.Bundle;
-import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -37,30 +34,21 @@ public class InputNamesActivity extends Activity {
     private LinearLayout list;
     private View screen;
     private boolean verified;
-    private AlertDialog editor;
+    private Dialog editor;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Digits.init(this);
-        ScrollView scroll = new ScrollView(this);
-        glass(scroll);   // the glass look: the home's photo, small and blurred once, under its veil
-        scroll.setVerticalScrollBarEnabled(false);
-        FrameLayout frame = new FrameLayout(this);
-        scroll.addView(frame);
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(0, dp(36), 0, dp(48));
-        frame.addView(col, new FrameLayout.LayoutParams(dp(600), -2, Gravity.CENTER_HORIZONTAL));
-        col.addView(text(S.t("أسماء المصادر"), 26, "Medium", TEXT, false), right(0));
-        col.addView(text(S.t("اختيار على مصدر لتغيير اسمه في قائمة «المصادر» (مثل PS5). اترك الاسم فارغاً لرجوع اسم التلفزيون. ومن نفس المربع تضيفه للمفضلة أو تشيله."), 14, "Regular", DIM, false), right(dp(24)));
-        list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        col.addView(list, new LinearLayout.LayoutParams(-1, -2));
+        Wide page = Wide.page(this, 272);   // what it is, and its rows beside it (24 Dec 2026)
+        glass(page.root);   // the glass look: the home's photo, small and blurred once, under its veil
+        ScrollView scroll = page.scroll;
+        page.say(S.t("أسماء المصادر"), S.t("اضغط اختيار على أي مصدر وسمّه مثل ما تبي، مثل PS5. لو تركت الاسم فاضي يرجع اسم التلفزيون. ومن نفس المكان تضيفه للمفضلة أو تشيله."));
+        list = page.list;
         // pinned like DockActivity: a TV set to Arabic does not mirror the rows under the D-pad; English is the mirror of the Arabic screen
         scroll.setLayoutDirection(Dir.layout(!Dir.rtl()));
-        setContentView(scroll);
-        screen = scroll;
+        setContentView(page.root);
+        screen = page.root;
         render(0);
     }
 
@@ -138,46 +126,34 @@ public class InputNamesActivity extends Activity {
         return c;
     }
 
-    /** The editor: the TV's keyboard in a small box; «حفظ» keeps it, empty brings the TV's own name back. */
+    /** The editor: the TV's keyboard in a wide, low box (Ask); «حفظ» keeps it, empty brings the TV's own name back. */
     private void edit(TvInputInfo t) {
         final String id = InputLabels.key(t), own = InputLabels.fallback(this, t);   // the CEC device's name when there is one
         String saved = InputLabels.given(this).get(id);
-        final EditText in = new EditText(this);
-        in.setSingleLine(true);
-        in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);   // the owner's own names are not for the keyboard's dictionary
-        in.setHint(own);
-        in.setText(saved == null ? "" : saved);
-        in.setSelection(in.getText().length());
-        in.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
-        editor = new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle(S.t("اسم المصدر: %s", own))
-            .setView(in)
-            .setPositiveButton(S.t("حفظ"), null)   // set below: a name that can't be kept leaves the box open
-            .setNegativeButton(S.t("إلغاء"), null)
-            .setNeutralButton(InputFav.has(Dock.saved(this), id) ? S.t("شيله من المفضلة") : S.t("أضفه للمفضلة"), null)   // set below
-            .create();
-        editor.setOnDismissListener(d -> editor = null);
-        editor.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
-        FocusGuard.dialog(editor).show();
-        editor.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+        Ask q = new Ask(this, R.drawable.ic_input, S.t("اسم المصدر: %s", own), null);
+        final EditText in = q.field(saved == null ? "" : saved, own);
+        q.answer(S.t("حفظ"), () -> {   // a name that can't be kept leaves the box open
             String name = InputNames.clean(in.getText().toString());
-            if (name == null) { toast(S.t("الاسم حتى %s حرفاً في سطر واحد", Digits.of(String.valueOf(InputNames.MAX_LEN)))); return; }
+            if (name == null) { toast(S.t("الاسم حتى %s حرفاً في سطر واحد", Digits.of(String.valueOf(InputNames.MAX_LEN)))); return false; }
             InputLabels.set(this, id, name);
-            editor.dismiss();
             toast(name.isEmpty() ? S.t("رجع اسم التلفزيون") : S.t("تم حفظ الاسم"));
             render(indexOf(id));
+            return true;
         });
-        editor.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {   // the input as a favourite tile (InputFav)
+        q.answer(InputFav.has(Dock.saved(this), id) ? S.t("شيله من المفضلة") : S.t("أضفه للمفضلة"), () -> {   // the input as a favourite tile (InputFav)
             java.util.List<String> before = Dock.saved(this);
             boolean had = InputFav.has(before, id);
             java.util.List<String> after = InputFav.toggle(before, id, Dock.MAX);
-            if (!had && !InputFav.has(after, id)) { toast(S.t("%s كحد أقصى", Digits.of(String.valueOf(Dock.MAX)))); return; }
+            if (!had && !InputFav.has(after, id)) { toast(S.t("%s كحد أقصى", Digits.of(String.valueOf(Dock.MAX)))); return false; }
             Dock.prefs(this).edit().putString("dock", android.text.TextUtils.join(",", after)).apply();
             sendBroadcast(new android.content.Intent(Dock.CHANGED).setPackage(getPackageName()));
-            editor.dismiss();
             toast(had ? S.t("انشال من المفضلة") : S.t("انضاف للمفضلة"));
+            return true;
         });
-        in.requestFocus();
+        q.answer(S.t("إلغاء"), null);
+        editor = q.dialog;
+        editor.setOnDismissListener(d -> editor = null);
+        q.show();
     }
 
     private int indexOf(String id) {
