@@ -51,7 +51,7 @@ start = sa[sa.index("private void buildStart("):sa.index('start = button(S.t("ج
 check("«قبل ما نبدأ: لو صار شيء» on the setup's start screen, before «جهّز كل شي»: three steps to «إنقاذ تلفزيونك», a QR to docs/RESCUE.md, a photo asked for",
       "rescueFirst();" in start and "qrBeside(words, RescueInfo.DOC_URL, sa.urtv.home.Compact.QR_DP);" in sa and "QrCode.encodeLarge(url)" in sa and 'DOC_URL = "https://github.com/tshi-dev/UrTV/blob/master/docs/RESCUE.md"' in info
       and all(w in info for w in ("زر الإعدادات في الريموت ← التطبيقات ← Downloader ← فتح", "إنقاذ تلفزيونك", "رجّع التلفزيون كما كان", "صوّر هذه الشاشة بجوالك")))
-check("the Downloader code is shown in Latin digits once there is one (until then the guide's link)", "RescueInfo.hasCode() ? S.tv(RescueInfo.STEP2_CODE, RescueInfo.DOWNLOADER_CODE)" in sa and 'matches("[0-9]{4,10}")' in info)
+check("the Downloader code is shown in Latin digits once there is one (until then the guide's link)", 'RescueInfo.hasCode() ? digits(S.tv(RescueInfo.STEP2_CODE, "%s")).replace("%s", RescueInfo.DOWNLOADER_CODE)' in sa and 'matches("[0-9]{4,10}")' in info)
 doc = text(ROOT / "docs/RESCUE.md")
 check("docs/RESCUE.md: Arabic first, the rescue app through Downloader, the phone route (Bugjaeger / Remote ADB Shell) with ONE line, the TV-settings way, English after",
       doc.index("إنقاذ تلفزيونك") < doc.index("## English") and "Bugjaeger" in doc and "Remote ADB Shell" in doc and "urtv-rescue.apk" in doc
