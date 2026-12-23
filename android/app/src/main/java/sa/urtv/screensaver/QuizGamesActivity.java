@@ -93,7 +93,7 @@ public class QuizGamesActivity extends Activity {
     private void light() { dark = GamePrefs.chose(this) && GamePrefs.nightNow(this); L = dark ? GameLook.of(this) : GameLook.PAPER; root.setBackgroundColor(dark ? L.paper : GameLook.SAND); }
     @Override protected void onResume() { super.onResume(); Counts.sendIfDue(this); boolean back = !front; front = true; scene.wake(); releaseChanged(); if (back && drawn > 0) { scene.on(!GamePrefs.simple(this)); draw(); } adAsk(); }
     /** another screen is in front: nothing moves behind it */
-    @Override protected void onPause() { front = false; scene.rest(); if (ad != null) ad.stop(); super.onPause(); }
+    @Override protected void onPause() { front = false; if (ad != null) ad.stop(); scene.rest(); super.onPause(); }
     @Override protected void onDestroy() { drawn = -1; painter.shutdownNow(); page.removeAllViews(); scene.close(); super.onDestroy(); }
 
     /** Takka's small banner (docs/ADS.md) in the banner's place, moving only while this page is in front: the home app is asked at every return, and with kids mode or the lock on it goes */
