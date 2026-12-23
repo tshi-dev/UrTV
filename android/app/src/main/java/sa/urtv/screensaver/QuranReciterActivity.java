@@ -251,7 +251,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     private void load(long now) {
         ReciterPack p = store.pack; ReciterPack.Stop last = store.last();
         if (!store.loading() && !renewing && p.accepted() && !p.paused() && !p.complete() && (last == null || last == ReciterPack.Stop.STOPPED || now - triedAt > RETRY_MS)) { triedAt = now; store.download(false); }
-        if (!store.loading()) renewing = false;
+        if (!store.loading()) { renewing = false; if (store.last() == ReciterPack.Stop.DONE) wantNew = false; }   // the new hundred is here: it is not asked for again
         if (waiting != null && screen == Screen.LOAD && p.ready(easy()) >= Math.min(need, p.coming(easy()))) { Runnable go = waiting; waiting = null; go.run(); return; }
         if (seen != store.version()) { seen = store.version(); if (screen == Screen.LOAD || screen == Screen.SETUP) redraw(); }
     }

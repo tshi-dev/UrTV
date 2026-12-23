@@ -23,7 +23,7 @@ final class TakkaStrip extends AdKit.Box {
     private static final int[] GAMES = {R.drawable.ad_takka_g1, R.drawable.ad_takka_g4, R.drawable.ad_takka_g5, R.drawable.ad_takka_g3, R.drawable.ad_takka_g2};
     private static final float[][] SIZES = {{153.3f, 46.5f}, {241.4f, 47.2f}, {132.6f, 37.7f}, {201.4f, 42.1f}, {185.5f, 42.8f}};
     private static final float NAME = 25f / 38;
-    private final View[] names = new View[GAMES.length]; private int at, was; private boolean turning;
+    private final View[] names = new View[GAMES.length]; private int at, was; private float seen; private boolean turning;
     private boolean front, came; private final Runnable next = this::next;
 
     /** `display`, `medium`: the page's own two fonts */
@@ -61,6 +61,8 @@ final class TakkaStrip extends AdKit.Box {
     private void name(float ms) {
         if (ms == 0f && !turning) { turning = true; was = at; at = (at + 1) % names.length; }
         if (!turning) return;
+        if (ms >= TakkaLogo.AGAIN_MS && seen < 900) at = was;   // ended before the names changed (the Quran began, the page left): the same name stays
+        seen = ms;
         names[was].setAlpha(1f - AdKit.part(ms, 900, 200, AdKit.OUT));
         AdKit.rise(names[at], AdKit.part(ms, 1100, 350, AdKit.OUT), 14 * scale);
         if (ms >= TakkaLogo.AGAIN_MS) turning = false;
