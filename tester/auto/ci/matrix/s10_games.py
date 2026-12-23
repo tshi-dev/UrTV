@@ -1,5 +1,6 @@
 """10 every game of the list opened by itself and used with the remote, then «الوضع البسيط» on and off.
 The games are not exported: they are opened as the app's own user (run-as, a debug build) or as root."""
+import os
 import re
 import time
 from tvlib import *
@@ -39,6 +40,12 @@ def one(name, act):
     p = pid(SAVER)
     look = shot(f"10-{name}")
     slow = 0.0
+    # «من القارئ؟» asks to download its clips first. On the small 1 GB TVs only (19 MB from mp3quran.net): OK on «نزّل», and the game after it; elsewhere «لا، شكرًا»
+    fetch = name == "reciter" and "-1024-tv_720p" in os.environ.get("CELL", "")
+    if fetch:
+        key("DPAD_CENTER", 8)
+        time.sleep(100)
+        shot("10-reciter-downloaded")
     for k in KEYS:
         slow = max(slow, key("DPAD_" + k, 8))
     key("DPAD_CENTER", 8)
@@ -63,12 +70,12 @@ def run():
         one(name, act)
         out(f"am force-stop {SAVER}")   # each game starts by itself, and none leaves its server on
     go_home()
-    a = dock(f"{HOME}.SIMPLE", "--es mode on --es prayer line --es extras weather --es apps 5")
+    a = dock("SIMPLE", "--es mode on --es prayer line --es extras weather --es apps 5")
     open_home(20)
     v = shot("10-simple")
     result("10 simple mode: on", "FAIL" if a.startswith("error") or blank(v) else "PASS", f"{a[:120]}; {v[0]:.0%} black, {v[1]} colours")
     judge("10 simple mode: remote, 24 keys", walk(24, order=("RIGHT", "LEFT", "LEFT", "RIGHT")), need=0.2)
-    a = dock(f"{HOME}.SIMPLE", "--es mode off")
+    a = dock("SIMPLE", "--es mode off")
     open_home(12)
     v = shot("10-simple-off")
     result("10 simple mode: off again", "FAIL" if a.startswith("error") or blank(v) else "PASS", f"{a[:120]}; {v[0]:.0%} black")
