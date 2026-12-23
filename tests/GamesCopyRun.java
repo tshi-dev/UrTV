@@ -25,5 +25,9 @@ public final class GamesCopyRun {
         Map<String, Map<String, Object>> bad = GamesCopy.split(map("quizLevel", 9, "night", "1", "packMode_../x", 1, "chips_a.b", "x", "pass", "k"));
         System.out.println((bad.get("games").isEmpty() && bad.get("quiz").isEmpty() && bad.get("gamepacks").isEmpty() ? "PASS " : "FAIL ")
                 + "out of range, another type or an unknown name: nothing written");
+        Map<String, Map<String, Object>> gone = GamesCopy.split(map("night", null, "chips_missing-word", null, "packMode_quiz-a", null, "quizCat", "mix", "names_teams", null, "pass", null));
+        System.out.println((gone.toString().contains("night=null") && gone.get("games").keySet().equals(new java.util.HashSet<>(java.util.Arrays.asList("night", "chips.missing-word")))
+                && gone.get("gamepacks").containsKey("quiz-a.mode") && gone.get("quiz").toString().equals("{cat=mix}") ? "PASS " : "FAIL ")
+                + "a choice that was not made when the backup was: removed from its own file; an unknown name never");
     }
 }

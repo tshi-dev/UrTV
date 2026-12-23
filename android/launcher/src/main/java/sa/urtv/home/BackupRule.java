@@ -2,8 +2,10 @@ package sa.urtv.home;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 import sa.urtv.home.phone.Json;
@@ -17,6 +19,8 @@ import sa.urtv.home.phone.Json;
  *    "home":  {"dock": ["s", "pkg,pkg"], …},                            the home's own (favourites, their order, hidden apps, names, the remote)
  *    "adhan": {"adhan_voice": ["i", "3"], …},                           the adhan's choices, the chosen reciter and station (the home's "tilawah" file)
  *    "control": …, "duas": …, "games": …, "taught": …}                  «مركز التحكم», the duas, the games' settings, the taught buttons
+ *
+ *    "unset": {"saver": "accent keyApp_* …", …}                         the allowed keys that held nothing there (R-639): a restore puts them back to nothing
  *
  * A value is [type, value]: b (true/false), i (a whole number, as text), l (a long, as text), f (a fraction, as text), s (text). Versioned: a file
  * of a newer format is refused whole; a key this version does not know, a value of the wrong type, and anything else in the file are left out (and
@@ -34,6 +38,7 @@ public final class BackupRule {
     /** 4.4: later sections; an app that does not know one leaves it out, so the format stays 1 */
     public static final String CONTROL = "control", DUAS = "duas", GAMES = "games", TAUGHT = "taught";
     static final int MAX_DUAS = 32000;
+    static final String UNSET = "unset";
     static final String[] SECTIONS = {SAVER, HOME, ADHAN, CONTROL, DUAS, GAMES, TAUGHT};
 
     // ---- the allow-lists: key -> type (b i l f s); a key ending in '*' is a prefix, the rest of the key matching TAIL
@@ -93,9 +98,15 @@ public final class BackupRule {
         if (t != null && !key.endsWith("*")) return t;
         for (Map.Entry<String, Character> e : m.entrySet()) {
             String k = e.getKey();
-            if (k.endsWith("*") && key.startsWith(k.substring(0, k.length() - 1)) && key.substring(k.length() - 1).matches(TAIL)) return e.getValue();
+            if (under(k, key)) return e.getValue();
         }
         return 0;
+    }
+
+    /** a key of this prefix ("ps_*": ps_0) */
+    private static boolean under(String prefix, String key) {
+        int n = prefix.length() - 1;
+        return prefix.endsWith("*") && key.startsWith(prefix.substring(0, n)) && key.substring(n).matches(TAIL);
     }
 
     /** the type letter of a stored value (Boolean b, Integer i, Long l, Float f, String s), 0 for anything else (a set, null) */
@@ -117,13 +128,38 @@ public final class BackupRule {
         return true;
     }
 
+    /** a value of a section's key that may be kept: never one of this TV's own files as the iqama's sound (a7 is another recording on another TV), nor a station below the first */
+    private static boolean good(String section, String key, Object v) {
+        if (!safe(typeOf(section, key), v, max(section))) return false;
+        if (!ADHAN.equals(section)) return true;
+        return !(key.equals("iqama_sound") && ((String) v).matches("a[0-9]+") || key.equals("station") && (Integer) v < 0);
+    }
+
     /** What a section keeps of what a file or the TV gives: allowed keys of the right type and safe values only, sorted by key. */
     static Map<String, Object> keep(String section, Map<String, ?> all) {
         Map<String, Object> out = new TreeMap<>();
         if (all == null) return out;
         for (Map.Entry<String, ?> e : all.entrySet()) {
-            char t = typeOf(section, e.getKey());
-            if (safe(t, e.getValue(), max(section))) out.put(e.getKey(), e.getValue());
+            if (good(section, e.getKey(), e.getValue())) out.put(e.getKey(), e.getValue());
+        }
+        return out;
+    }
+
+    /**
+     * May the file say this key (or this prefix, «ps_*») was unset? Only one of the allow-list, as it is written there. Never the duas and the taught
+     * buttons (an empty list would take the other TV's away), nor «ابدأ بـ» already answered: it would be asked again.
+     */
+    private static boolean mayUnset(String section, String key) {
+        return !DUAS.equals(section) && !TAUGHT.equals(section) && allowed(section).containsKey(key) && !"startSeen".equals(key);
+    }
+
+    /** the allowed keys that hold nothing here; a prefix stands for its keys that are not in the file. One that holds a value the file leaves out is not named */
+    static List<String> unset(String section, Map<String, ?> all) {
+        List<String> out = new ArrayList<>();
+        for (String k : allowed(section).keySet()) {
+            boolean named = mayUnset(section, k) && !all.containsKey(k);
+            if (named) for (Map.Entry<String, ?> e : all.entrySet()) named &= !under(k, e.getKey()) || good(section, e.getKey(), e.getValue());
+            if (named) out.add(k);
         }
         return out;
     }
@@ -136,6 +172,7 @@ public final class BackupRule {
         root.put(MARK, (long) FORMAT);
         root.put("made", made == null ? "" : made);
         root.put("version", version == null ? "" : version);
+        Map<String, Object> unset = new LinkedHashMap<>();
         for (String sec : SECTIONS) {
             if (sections == null || sections.get(sec) == null) continue;
             // no duas, no taught button: nothing to say (an empty list would take the other TV's away)
@@ -149,7 +186,10 @@ public final class BackupRule {
                 out.put(e.getKey(), pair);
             }
             root.put(sec, out);
+            List<String> none = unset(sec, sections.get(sec));
+            if (!none.isEmpty()) unset.put(sec, String.join(" ", none));   // one text: the phone's Json takes no list this long
         }
+        if (!unset.isEmpty()) root.put(UNSET, unset);
         return pretty(Json.write(root));
     }
 
@@ -177,6 +217,8 @@ public final class BackupRule {
     /** A file read back: its values per section (only what this version knows), or an error and nothing. */
     public static final class Read {
         public final Map<String, Map<String, Object>> values = new LinkedHashMap<>();
+        /** the keys that held nothing when the file was made, by section; none in an older file */
+        public final Map<String, Set<String>> unset = new LinkedHashMap<>();
         public String error;   // null, or: not_backup, newer, too_big, empty
         public int format, ignored;
         public String made = "", version = "";
@@ -206,19 +248,26 @@ public final class BackupRule {
             String sec = e.getKey();
             boolean known = false;
             for (String s : SECTIONS) known |= s.equals(sec);
-            if (!known) { if (!sec.equals(MARK) && !sec.equals("made") && !sec.equals("version")) r.ignored++; continue; }   // a later section: left out
+            if (!known) { if (!sec.equals(MARK) && !sec.equals("made") && !sec.equals("version") && !sec.equals(UNSET)) r.ignored++; continue; }   // a later section: left out
             if (!(e.getValue() instanceof Map)) { r.ignored++; continue; }
             Map<String, Object> out = new TreeMap<>();
             for (Map.Entry<?, ?> kv : ((Map<?, ?>) e.getValue()).entrySet()) {
                 String key = String.valueOf(kv.getKey());
                 Object v = value(kv.getValue());
-                char want = typeOf(sec, key);
-                if (v == null || !safe(want, v, max(sec))) { r.ignored++; continue; }
+                if (v == null || !good(sec, key, v)) { r.ignored++; continue; }
                 out.put(key, v);
             }
             r.values.put(sec, out);
         }
-        if (r.count() == 0) r.error = "empty";
+        Object unset = root.get(UNSET);
+        if (unset instanceof Map) for (Map.Entry<?, ?> e : ((Map<?, ?>) unset).entrySet()) {
+            String sec = String.valueOf(e.getKey());
+            if (!r.values.containsKey(sec) || !(e.getValue() instanceof String)) { r.ignored++; continue; }
+            Set<String> keys = new LinkedHashSet<>();
+            for (String k : ((String) e.getValue()).split(" ")) if (mayUnset(sec, k)) keys.add(k); else r.ignored++;
+            if (!keys.isEmpty()) r.unset.put(sec, keys);
+        }
+        if (r.count() == 0 && r.unset.isEmpty()) r.error = "empty";
         return r;
     }
 
@@ -268,11 +317,12 @@ public final class BackupRule {
         return out;
     }
 
-    /** values in the screensaver's copy format, for its «phone_backup_restore» */
+    /** values in the screensaver's copy format, for its «phone_backup_restore»; a null value: «- TAB key», the key is removed (a screensaver that does not know it refuses the whole) */
     static String toCopy(Map<String, Object> vals) {
         StringBuilder b = new StringBuilder();
         for (Map.Entry<String, Object> e : new TreeMap<>(vals).entrySet()) {
             char t = typeOfValue(e.getValue());
+            if (e.getValue() == null) b.append("-\t").append(esc(e.getKey())).append('\n');
             if (t == 0) continue;
             b.append(t).append('\t').append(esc(e.getKey())).append('\t').append(esc(String.valueOf(e.getValue()))).append('\n');
         }
@@ -303,11 +353,11 @@ public final class BackupRule {
 
     public static final class Change {
         public final String section, key;
-        public final Object before, after;
+        public final Object before, after;   // after null: the key goes back to nothing, its default
         Change(String section, String key, Object before, Object after) { this.section = section; this.key = key; this.before = before; this.after = after; }
     }
 
-    /** the values of the file that differ from the TV's now (a key the TV does not have counts as a change), section by section */
+    /** the values of the file that differ from the TV's now (a key the TV does not have counts as a change), then what the TV has and the file says was unset, section by section */
     public static List<Change> changes(Map<String, Map<String, ?>> now, Read file) {
         List<Change> out = new ArrayList<>();
         for (Map.Entry<String, Map<String, Object>> sec : file.values.entrySet()) {
@@ -318,6 +368,14 @@ public final class BackupRule {
                 if (TAUGHT.equals(sec.getKey()) && e.getKey().equals("model")) continue;
                 Object before = have.get(e.getKey());
                 if (!e.getValue().equals(before)) out.add(new Change(sec.getKey(), e.getKey(), before, e.getValue()));
+            }
+            Set<String> unset = file.unset.get(sec.getKey());
+            if (unset == null) continue;
+            for (Map.Entry<String, ?> e : new TreeMap<String, Object>(have).entrySet()) {
+                String k = e.getKey();
+                boolean gone = unset.contains(k);
+                for (String p : unset) gone |= under(p, k);
+                if (gone && e.getValue() != null && !sec.getValue().containsKey(k)) out.add(new Change(sec.getKey(), k, e.getValue(), null));
             }
         }
         return out;
@@ -343,7 +401,7 @@ public final class BackupRule {
         return "";
     }
 
-    /** the values of one section a restore writes (only the changed ones) */
+    /** the values of one section a restore writes (only the changed ones; null: the key is removed) */
     public static Map<String, Object> toWrite(List<Change> changes, String section) {
         Map<String, Object> out = new LinkedHashMap<>();
         for (Change c : changes) if (c.section.equals(section)) out.put(c.key, c.after);
@@ -393,7 +451,7 @@ public final class BackupRule {
         for (Change c : changes) {
             if (!c.section.equals(TAUGHT) || !taught) per[group(c)]++;   // the taught buttons count once (their numbers and their names)
             taught |= c.section.equals(TAUGHT);
-            if (c.key.equals("cityName")) { cityBefore = c.before instanceof String ? (String) c.before : ""; cityAfter = (String) c.after; }
+            if (c.key.equals("cityName") && c.after != null) { cityBefore = c.before instanceof String ? (String) c.before : ""; cityAfter = (String) c.after; }
         }
         if (cityAfter != null) out.add(cityBefore == null || cityBefore.isEmpty() ? S.n("المدينة") + ": " + cityAfter : S.n("المدينة") + ": " + cityBefore + " ← " + cityAfter);
         for (int g = 0; g < GROUPS.length; g++) if (per[g] > 0) out.add(GROUPS[g][0] + ": " + count(per[g], latin));

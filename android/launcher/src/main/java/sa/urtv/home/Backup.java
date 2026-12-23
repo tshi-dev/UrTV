@@ -114,6 +114,7 @@ public final class Backup {
         if (!saver.isEmpty() && !send(c, "phone_backup_restore", saver)) return "saver";
         if (!games.isEmpty() && !send(c, "phone_games_restore", games)) left = "games";   // the screensaver's settings are written by now: the rest goes on, never half of it
         if (!put(Dock.prefs(c), home) || !put(c.getSharedPreferences("tilawah", Context.MODE_PRIVATE), adhan)) return "home";
+        if (!adhan.isEmpty()) sa.urtv.home.tilawah.BackupTilawah.refresh(c);
         if (!put(c.getSharedPreferences("control", Context.MODE_PRIVATE), BackupRule.toWrite(changes, BackupRule.CONTROL))) return "home";
         Object duas = BackupRule.toWrite(changes, BackupRule.DUAS).get("items");
         if (duas != null && !sa.urtv.home.tilawah.BackupTilawah.restoreDuas(c, (String) duas, BackupRule::duaSound)) return "home";
@@ -152,6 +153,7 @@ public final class Backup {
         SharedPreferences.Editor e = sp.edit();
         for (Map.Entry<String, Object> v : vals.entrySet()) {
             Object x = v.getValue(), old = have.get(v.getKey());
+            if (x == null) { e.remove(v.getKey()); continue; }   // it held nothing when the file was made
             if (old != null && old.getClass() != x.getClass()) continue;   // stored here with another type: never a value that would not read
             if (x instanceof Boolean) e.putBoolean(v.getKey(), (Boolean) x);
             else if (x instanceof Integer) e.putInt(v.getKey(), (Integer) x);

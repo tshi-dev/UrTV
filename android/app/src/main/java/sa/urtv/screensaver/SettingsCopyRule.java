@@ -42,7 +42,12 @@ final class SettingsCopyRule {
     }
 
     /** the values of a copy; null when it is not one (empty, too big, a line that does not read): a bad copy is never taken in part */
-    static Map<String, Object> decode(String text) {
+    static Map<String, Object> decode(String text) { return decode(text, false); }
+
+    /** the same for a backup's part: also «- TAB key», a key that held nothing when the file was made (its value here is null: remove it) */
+    static Map<String, Object> decodeBackup(String text) { return decode(text, true); }
+
+    private static Map<String, Object> decode(String text, boolean removals) {
         if (text == null || text.isEmpty() || text.length() > MAX_CHARS) return null;
         Map<String, Object> out = new LinkedHashMap<>();
         for (String line : text.split("\n", -1)) {
@@ -54,6 +59,7 @@ final class SettingsCopyRule {
             if (NEVER.contains(k)) continue;
             try {
                 switch (f[0]) {
+                    case "-": if (!removals || f.length != 2) return null; out.put(k, null); break;
                     case "b": if (f.length != 3 || !(f[2].equals("true") || f[2].equals("false"))) return null; out.put(k, Boolean.valueOf(f[2])); break;
                     case "i": if (f.length != 3) return null; out.put(k, Integer.valueOf(f[2])); break;
                     case "l": if (f.length != 3) return null; out.put(k, Long.valueOf(f[2])); break;

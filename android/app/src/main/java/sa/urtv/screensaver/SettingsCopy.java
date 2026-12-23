@@ -99,20 +99,23 @@ final class SettingsCopy {
 
     /**
      * 4.4 «نسخة احتياطية»: the values the person confirmed on the home's screen (ConfigProvider «phone_backup_restore», PHONE_SETTINGS: our signature
-     * only). Taken whole or not at all (one commit); a key stored here with another type, a NEVER key, the tasks and the updates' keys are left out.
-     * The written count, or -1 when nothing was (no copy, a bad one, the write failed).
+     * only). Taken whole or not at all (one commit); a key stored here with another type, a NEVER key, the tasks and the updates' keys are left out;
+     * a key that held nothing when the file was made is removed. The written count, or -1 when nothing was (no copy, a bad one, the write failed).
      */
     static int applyBackup(Context c, String text) {
-        Map<String, Object> vals = SettingsCopyRule.decode(text);
+        Map<String, Object> vals = SettingsCopyRule.decodeBackup(text);
         if (vals == null) return -1;
         SharedPreferences sp = c.getSharedPreferences("settings", Context.MODE_PRIVATE);
         Map<String, ?> have = sp.getAll();
         SharedPreferences.Editor e = sp.edit();
         int n = 0;
+        boolean removed = false;
         for (Map.Entry<String, Object> v : vals.entrySet()) {
             String k = v.getKey();
             Object x = v.getValue(), old = have.get(k);
-            if (SettingsCopyRule.NEVER.contains(k) || BACKUP_NEVER.contains(k) || x instanceof Set || old != null && old.getClass() != x.getClass()) continue;
+            if (SettingsCopyRule.NEVER.contains(k) || BACKUP_NEVER.contains(k)) continue;
+            if (x == null) { e.remove(k); removed = true; n++; continue; }
+            if (x instanceof Set || old != null && old.getClass() != x.getClass()) continue;
             if (x instanceof Boolean) e.putBoolean(k, (Boolean) x);
             else if (x instanceof Integer) e.putInt(k, (Integer) x);
             else if (x instanceof Long) e.putLong(k, (Long) x);
@@ -121,6 +124,9 @@ final class SettingsCopy {
             else continue;
             n++;
         }
+        // before the removal: with no city, or next to nothing left, the next Prefs would take the settings for lost ones and bring back the kept city and the home's copy
+        if (removed && !c.getSharedPreferences("hub_seen", Context.MODE_PRIVATE).edit().putBoolean(TRIED, true).commit()) return -1;
+        if (vals.containsKey("cityName") && vals.get("cityName") == null && !CityKeep.forget(c)) return -1;
         if (!e.commit()) return -1;
         android.util.Log.i("UrTVSaver", "settings restored from a backup: " + n + " values");
         c.sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(c.getPackageName()));   // a dream or a page already up starts over with them

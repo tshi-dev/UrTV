@@ -89,15 +89,30 @@ else:
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(ROOT / "tests/i18n_home_stub/S.java"), str(HOME / "Tr.java"), str(HOME / "DigitsText.java"),
                         str(HOME / "phone/Json.java"), str(HOME / "BackupRule.java"), str(ROOT / "tests/BackupRun.java")], check=True)
         j = ["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", tmp]
-        out = subprocess.run(j + ["sa.urtv.home.BackupRun", tmp + "/copy.txt"], check=True, capture_output=True).stdout.decode("utf-8")
+        out = subprocess.run(j + ["sa.urtv.home.BackupRun", tmp + "/copy.txt", tmp + "/gone.txt"], check=True, capture_output=True).stdout.decode("utf-8")
         v = dict(l.split(" = ", 1) for l in out.splitlines() if " = " in l)
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(APP / "SettingsCopyRule.java"), str(ROOT / "tests/BackupCopyRun.java")], check=True)
         back = subprocess.run(j + ["sa.urtv.screensaver.BackupCopyRun", tmp + "/copy.txt"], check=True, capture_output=True).stdout.decode("utf-8")
+        gone = subprocess.run(j + ["sa.urtv.screensaver.BackupCopyRun", tmp + "/gone.txt", "gone"], check=True, capture_output=True).stdout.decode("utf-8")
     f = v["file"]
+    check("R-639: the file names the allowed keys that held nothing (a prefix as «keyApp_*»), never one that holds a value it leaves out, nor the duas, the taught buttons, «ابدأ بـ»; the same TV: nothing changes",
+          (v["unset_named"], v["unset_not_named"], v["unset_same"]) == ("true", "true", "0"), (v["unset_named"], v["unset_not_named"], v["unset_same"]))
+    check("R-639: a restore shows and removes what was at its default then (the look, the city, the hidden apps, the dock, a prayer's screen), and nothing outside the lists",
+          v["unset_changes"] == "[saver:cityName-, saver:keyApp_blue-, saver:look-, home:dock-, home:hidden-, adhan:ps_4-, control:layout-, games:chips_a-]", v["unset_changes"])
+    check("R-639: «راح يتغيّر» counts them like the others", "المدينة والموقع: تغيير واحد" in v["unset_summary"] and "المفضلة وترتيب التطبيقات: تغييران" in v["unset_summary"], v["unset_summary"])
+    check("R-639: the screensaver reads the removals in its own reader; a reader that does not know them (an older screensaver) refuses the whole",
+          gone.splitlines() == ["kept_copy_refuses true", "cityName=none:null", "keyApp_blue=none:null", "look=none:null"], gone)
+    check("R-639: no answer from the screensaver: none of its keys is taken for a removal", v["unset_no_answer"] == "false")
+    check("R-639: a bad or foreign list names allowed keys only: no task, PIN, update key, no key with a value in the file, no section the file does not have",
+          v["unset_bad_changes"] == "{clock24=false, look=null} 2" and not any(x in v["unset_bad"] for x in ("tasks", "Channel", "autoUpdate", "pin", "*", "startSeen", "home", "duas")), (v["unset_bad"], v["unset_bad_changes"]))
+    check("R-639: a file of a TV with nothing chosen is a backup too", v["unset_only"] == "true")
+    check("R-643, R-645: the iqama's sound from this TV's own files is left out (another recording elsewhere), a station below the first too; the chime and a real station stay",
+          v["own_sound"] == "{ps_3=false, station=0, station_order=2}" and v["odd_adhan"] == "{adhan_on=true} {iqama_sound=chime, station=3}", (v["own_sound"], v["odd_adhan"]))
     check("the file: versioned («urtv_backup»: 1), dated, three sections, each value [type, value]", f.startswith('{"urtv_backup":1,') and '"made":"2026-12-01 10:20"' in f
           and '"saver":{' in f and '"home":{' in f and '"adhan":{' in f and '"clock24":["b",true]' in f and '"hijriOffset":["i","1"]' in f, f[:200])
     check("never written: the tasks, the update channel and auto-update, an unknown key (a PIN), a web address, a wrong type, a bad prefix tail, the own adhan, times, sync states",
-          not any(x in f for x in ("tasks", "taskSeq", "updateChannel", "autoUpdate", '"pin"', "https://", "look_wrong_type", "clock24x", "keyApp_../", '"greeting"', "adhan_own", "adhan_at", "position", "key_apps_tv", "family_dns")), f)
+          not any(x in f.split('"unset":')[0] for x in ("tasks", "taskSeq", "updateChannel", "autoUpdate", '"pin"', "https://", "look_wrong_type", "clock24x", "keyApp_../", '"greeting"', "adhan_own", "adhan_at", "position", "key_apps_tv", "family_dns"))
+          and not {"tasks", "taskSeq", "updateChannel", "autoUpdate", "pin", "look_wrong_type", "clock24x", "greeting", "adhan_own", "adhan_at", "position", "key_apps_tv", "family_dns_last"} & set(re.split(r'[^A-Za-z0-9_*]+', f.split('"unset":')[1])), f)
     check("read back whole: the same values and types (Integer and Boolean, not text)", v["read_ok"] == "true" and v["read_count"] == "15" and v["types"] == "Integer,Boolean"
           and v["read_home"] == "{dock=com.netflix.ninja,com.google.android.youtube.tv, dock_exact=false, hidden=com.example.ads, key_app_netflix=com.netflix.ninja}"
           and v["read_adhan"] == "{adhan_on=true, adhan_voice=3, pp_2=1, ps_6=false}", (v["read_count"], v["read_home"], v["read_adhan"]))
@@ -136,7 +151,7 @@ else:
         subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(APP / "GamesCopy.java"), str(ROOT / "tests/GamesCopyRun.java")], check=True)
         r = subprocess.run(["java", "-cp", tmp, "sa.urtv.screensaver.GamesCopyRun"], capture_output=True, text=True)
         print(r.stdout, end="")
-        failed += r.returncode != 0 or r.stdout.count("PASS ") != 2
+        failed += r.returncode != 0 or r.stdout.count("PASS ") != 3
 
 center = lists("CONTROL_KEYS")
 center_w = written([read(HOME / "ControlCenter.java")])
@@ -177,6 +192,21 @@ check("the screensaver takes its part only from our signature (PHONE_SETTINGS), 
 check("saved in the TV's Download/UrTV (Android 10+, no permission), else the app's own folder; the newest first, at most 20",
       "MediaStore.Downloads.EXTERNAL_CONTENT_URI" in backup and 'FOLDER = "UrTV", PREFIX = "urtv-backup-"' in backup and "getExternalFilesDir(null)" in backup
       and "out.size() > 20" in backup and "WRITE_EXTERNAL_STORAGE" not in manifest)
+
+ab = fn(copy, "static int applyBackup(")
+check("R-639: the removals on both sides: the key goes, never a NEVER key; the kept city and a fresh install's copy cannot bring the old ones back (said before the one commit)",
+      "if (x == null) { e.remove(v.getKey()); continue; }" in backup and ab.index("BACKUP_NEVER.contains(k)) continue;") < ab.index("if (x == null) { e.remove(k);") and "SettingsCopyRule.decodeBackup(text)" in ab
+      and ab.index("putBoolean(TRIED, true).commit()") < ab.index("if (!e.commit()) return -1;") and ab.index("!CityKeep.forget(c)) return -1;") < ab.index("if (!e.commit()) return -1;")
+      and "if (x == null) e.remove(v.getKey());" in provider and "SettingsCopyRule.decodeBackup(extras" in provider)
+pages = {n: read(HOME / (n + ".java")) for n in ("BackupActivity", "MiniPage", "IconEditorActivity", "PhotoAddActivity")}
+check("R-640, R-642: BACK never drops a restore, a save or a choice: the pages that write on a thread let what is queued end; no drawing for a page that is gone",
+      all(".shutdown();" in s and "shutdownNow" not in s for s in pages.values()) and "io.execute(() -> {\n            if (isDestroyed()) return;" in read(HOME / "CleanActivity.java")
+      and "if (!alive) return;\n            Bitmap out" in pages["IconEditorActivity"] and "if (!alive) return;\n                final Bitmap t" in pages["PhotoAddActivity"]
+      and "if (!alive) { if (done) sendBroadcast(new android.content.Intent(Dock.CHANGED)" in pages["IconEditorActivity"])
+check("R-641: the page says the phone's copy is the one for a reinstall or another TV", "أو تنقل لتلفزيون ثاني، احفظها في جوالك: نسخة التلفزيون ما تطلع بعدها." in fn(screen, "private void first("))
+check("R-644: the prayers' screens that came back hold at once (PrayerScreen's remembered mask is read again before anyone is told)",
+      "PrayerScreen.cache(new Prefs(c).hideMask());" in read(HOME / "tilawah/BackupTilawah.java") and 0 < rs.find("BackupTilawah.refresh(c);") < rs.index("Dock.CHANGED"))
+check("R-645: a station below the first reads as the first everywhere", 'int s = Math.max(0, sp.getInt("station", 0));' in read(HOME / "tilawah/Prefs.java"))
 
 # ---- the phone
 check("the phone page /b: words and code only (no session), like /y and /m", 'if (r.path.equals("/b")) return post ? json(405, err("method")) : backupPage();' in api

@@ -18,6 +18,10 @@ public final class SettingsCopyRun {
         check("…and never taken from one", SettingsCopyRule.decode("s\tupdateChannel\tnext\nb\tclock24\ttrue\n").keySet().equals(Collections.singleton("clock24")), "");
         check("a broken copy is never taken in part", SettingsCopyRule.decode("b\tclock24\ttrue\ni\tadhanLead\tmany\n") == null && SettingsCopyRule.decode("x\tk\tv\n") == null
             && SettingsCopyRule.decode("s\tk\tbad\\q\n") == null && SettingsCopyRule.decode("b\tk\tmaybe\n") == null, "");
+        Map<String, Object> gone = SettingsCopyRule.decodeBackup("b\tclock24\ttrue\n-\tlook\n-\tupdateChannel\n");
+        check("a backup may say a key held nothing (never the update channel); the home's own copy may not, and a bad line refuses the whole", gone != null && gone.size() == 2
+            && gone.containsKey("look") && gone.get("look") == null && SettingsCopyRule.decode("b\tclock24\ttrue\n-\tlook\n") == null && SettingsCopyRule.decodeBackup("-\tlook\tx\n") == null
+            && SettingsCopyRule.decodeBackup("-\tlook\nx\tk\tv\n") == null, gone);
         check("an empty or missing copy is not a copy", SettingsCopyRule.decode("") == null && SettingsCopyRule.decode(null) == null && SettingsCopyRule.decode("\n") == null, "");
         StringBuilder big = new StringBuilder(); while (big.length() <= SettingsCopyRule.MAX_CHARS) big.append("s\tk").append(big.length()).append("\tvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\n");
         check("a copy over the size limit is refused", SettingsCopyRule.decode(big.toString()) == null, "");

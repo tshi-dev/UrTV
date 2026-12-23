@@ -23,6 +23,9 @@ public final class BackupTilawah {
     /** a station number saved before 4.3.1 is moved first, so the backup and the TV count the same way */
     public static void migrate(Context c) { new Prefs(c).station(); }
 
+    /** the adhan's choices came back from a backup: the hidden prayers the home remembers are read again */
+    public static void refresh(Context c) { PrayerScreen.cache(new Prefs(c).hideMask()); }
+
     /** the duas by their id, without what only this TV knows (when each last played); "" when there is none */
     public static String duas(Context c) {
         List<DuaStore.Dua> all = DuaStore.list(c);

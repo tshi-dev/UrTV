@@ -98,7 +98,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        worker.shutdownNow();
+        worker.shutdown();   // BACK in the middle: a restore (and the adhan set again after it) or a save still ends; nothing new
     }
 
     /** a file from the phone waits: its «راح يتغيّر»; else the first screen */
@@ -127,7 +127,8 @@ public class BackupActivity extends Activity implements PrivateScreen {
         col.removeAllViews();
         col.addView(text(S.t("نسخة احتياطية"), 28, "Medium", TEXT), row(dp(8)));
         col.addView(text(S.t("تحفظ إعداداتك كلها: الشكل والمفضلة وترتيبها، والمدينة والأذان، وشاشة التوقف والمباريات. ترجّعها هنا أو على تلفزيون ثاني. ما فيها رمز الرقابة ولا صورك ولا مهامك."),
-                15, "Regular", DIM), row(dp(22)));
+                15, "Regular", DIM), row(dp(6)));
+        col.addView(text(S.t("إذا بتحذف التطبيق وتثبّته من جديد، أو تنقل لتلفزيون ثاني، احفظها في جوالك: نسخة التلفزيون ما تطلع بعدها."), 15, "Regular", DIM), row(dp(22)));
         View save = card(S.t("احفظ نسخة على التلفزيون"), v -> saveHere());
         col.addView(save, row(dp(10)));
         col.addView(card(S.t("احفظها في جوالك"), v -> toPhone()), row(dp(10)));
