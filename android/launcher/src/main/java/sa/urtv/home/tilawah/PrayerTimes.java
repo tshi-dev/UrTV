@@ -183,6 +183,12 @@ final class PrayerTimes {
     }
 
     /** "05:12" → "٥:١٢ ص", "18:40" → "٦:٤٠ م"; with the screensaver's «ساعة ٢٤» on: "٠٥:١٢", "١٨:٤٠" (ClockText) */
+    /** the same with no ص or م: beside the prayer's own name it is not needed */
+    static String faceText(String hhmm) {
+        String[] p = hhmm.split(":");
+        return sa.urtv.home.ClockText.face(Integer.parseInt(p[0]), Integer.parseInt(p[1]), sa.urtv.home.Digits.clock24(), sa.urtv.home.Digits.latin());
+    }
+
     static String clockText(String hhmm) {
         return sa.urtv.home.ClockText.time(hhmm, sa.urtv.home.Digits.clock24(), sa.urtv.home.Digits.latin());
     }

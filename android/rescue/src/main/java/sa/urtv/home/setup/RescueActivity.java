@@ -25,6 +25,8 @@ import java.util.Set;
  * Nothing is removed or turned off. Works with no home at all: it is opened from the TV's apps list or from Downloader.
  */
 public class RescueActivity extends Activity {
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.ScreenFit.fit(b)); }   // a TV that says twice its density
+
     private TextView state, button;
     /** where the build number is, per brand (the same lines as SetupActivity.DEV_HELP; tests/dev_help_test.py holds them equal) */
     static final String[] DEV_HELP = {

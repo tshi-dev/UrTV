@@ -10,6 +10,9 @@ import path from 'node:path';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = path.join(ROOT, 'assets/quiz/play.html');
 const HTML = readFileSync(FILE, 'utf8');
+// the page as the TV sends it (GamePeople.page): its drawings and its look inside. HTML alone is what a phone gets when the drawings cannot be read: names and colours.
+const PEOPLE = readFileSync(path.join(ROOT, 'assets/art/people.json'), 'utf8').trim();
+const FULL = (sm = 0) => HTML.replace('"@people@"', () => PEOPLE).replace('"@room@"', () => JSON.stringify({ sm, g: 'الأسرع' }));
 let failed = 0;
 const check = (name, ok, detail = '') => {
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + detail));
@@ -38,7 +41,7 @@ function makeServer() {
 const QA = { i: 2, n: 10, t: 'كم عدد أضلاع المسدّس؟', o: ['أربعة', 'خمسة', 'ستة', 'ثمانية'], ms: 14000, dur: 20000, ans: 2, of: 6, pick: -1, wait: false };
 const QE = { ...QA, t: 'How many sides does a hexagon have?', o: ['Four', 'Five', 'Six', 'Eight'] };
 
-async function open({ lang = 'ar', theme = 'light', width = 360, height = 740, reduced = false, query = null, locale = null, server = makeServer(), url = '/1234' } = {}) {
+async function open({ lang = 'ar', theme = 'light', width = 360, height = 740, reduced = false, query = null, locale = null, server = makeServer(), url = '/1234', page = HTML } = {}) {
   const ctx = await browser.newContext({
     viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true,
     colorScheme: theme, reducedMotion: reduced ? 'reduce' : 'no-preference', ...(locale ? { locale } : {})
@@ -57,7 +60,7 @@ async function open({ lang = 'ar', theme = 'light', width = 360, height = 740, r
       if (u.pathname === '/api/leave') return json({ ok: true });
       if (u.pathname === '/api/state') return server.fail ? r.abort('failed') : json(server.live() || { ok: false, e: 'token' });
     }
-    if (/^\/\d{4}\/?$/.test(u.pathname)) return r.fulfill({ contentType: 'text/html; charset=utf-8', body: HTML });
+    if (/^\/\d{4}\/?$/.test(u.pathname)) return r.fulfill({ contentType: 'text/html; charset=utf-8', body: page });
     return r.fulfill({ status: 404, body: '' });
   });
   const p = await ctx.newPage();
@@ -116,8 +119,8 @@ for (const lang of ['ar', 'en']) for (const theme of ['dark', 'light']) {
     const { p, ctx, server, errors } = await open({ lang, theme });
     const wrong = lang === 'ar' ? 'خاطئ' : 'x';
     check(tag + 'direction and language', await p.evaluate(() => [document.documentElement.dir, document.documentElement.lang].join()) === (lang === 'ar' ? 'rtl,ar' : 'ltr,en'));
-    check(tag + 'theme follows ?theme=', await p.evaluate(() => document.documentElement.getAttribute('data-theme')) === theme);
     await at(p, 'join');
+    check(tag + "the games' own night ground, whatever the phone is set to", await p.evaluate(() => getComputedStyle(document.body).backgroundColor) === 'rgb(16, 26, 58)');
     let a = await audit(p); check(tag + 'join screen: fits, text >= 18px, no middle dot', !a.length, a.join('; '));
     check(tag + 'join: 8 colour swatches, each >= 44px', await p.evaluate(() => { const s = [...document.querySelectorAll('.swb')]; return s.length === 8 && s.every(b => { const r = b.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; }); }));
 
@@ -314,7 +317,7 @@ await run('lost connection', async () => {
   const { p, ctx, server } = await open({});
   await p.fill('#nm', 'Reem'); await p.click('#go'); server.set('lobby'); await at(p, 'lobby');
   server.fail = true;
-  await p.waitForFunction(() => { const n = document.getElementById('net'); return n.style.display === 'block' && n.textContent === 'انقطع'; }, null, { timeout: 5000 });
+  await p.waitForFunction(() => { const n = document.getElementById('net'); return n.style.display === 'block' && n.textContent.startsWith('انقطع'); }, null, { timeout: 5000 });
   check('lost: banner says انقطع', true);
   const a = await audit(p); check('lost: banner passes the audit', !a.length, a.join('; '));
   const n0 = server.of('/api/state').length; await p.waitForTimeout(1500);
@@ -417,10 +420,55 @@ await run('language and theme', async () => {
   check('language: browser Arabic', (await get({ query: '', locale: 'ar-SA' })).startsWith('ar|rtl'));
   check('language: ?l=ar wins over an English browser', (await get({ query: '?l=ar', locale: 'en-US' })).startsWith('ar|rtl'));
   check('name constant gives the title', (await get({ query: '?l=ar' })).endsWith('|الأسرع') && (await get({ query: '?l=en' })).endsWith('|Fastest'));
-  check('theme: ?theme=dark forces the dark paper (the soft dark ground, docs/design/THEME.md)', (await get({ query: '?theme=dark', theme: 'light' })).includes('rgb(30, 33, 38)'));
-  check('theme: ?theme=light forces the light paper', (await get({ query: '?theme=light', theme: 'dark' })).includes('rgb(239, 232, 218)'));
-  check('theme: the soft dark without ?theme, whatever the system (the theme family, docs/design/THEME.md)', (await get({ query: '?l=ar', theme: 'dark' })).includes('rgb(30, 33, 38)') && (await get({ query: '?l=ar', theme: 'light' })).includes('rgb(30, 33, 38)'));
+  // the games have one look of their own (docs/GAMES-LOOK.md): the paper themes no longer reach this page, and a dark or a light phone shows the same
+  check('ground: the same with ?theme=dark, ?theme=light and none, on a dark and on a light phone', (await Promise.all([['?theme=dark', 'light'], ['?theme=light', 'dark'], ['?l=ar', 'dark'], ['?l=ar', 'light']].map(([query, theme]) => get({ query, theme })))).every(x => x.includes('rgb(16, 26, 58)')));
 });
+// ---------- the full look: the characters, their skin, the taken one, the simple switch ----------
+for (const lang of ['ar', 'en']) await run('characters ' + lang, async () => {
+  const { p, ctx, server, errors } = await open({ lang, page: FULL() }), tag = `characters ${lang}: `;
+  await at(p, 'join');
+  const n = JSON.parse(PEOPLE).people.length;
+  check(tag + 'all of them, each a big target, and no colour squares', await p.evaluate(n => { const c = [...document.querySelectorAll('.pc')]; return c.length === n && !document.querySelector('.swb') && c.every(b => { const r = b.getBoundingClientRect(); return r.width >= 80 && r.height >= 100; }); }, n));
+  let a = await audit(p); check(tag + 'join audit', !a.length, a.join('; '));
+  check(tag + 'the join button is under the thumb', await p.evaluate(() => { const r = document.querySelector('#go').getBoundingClientRect(); return r.bottom <= innerHeight && r.top > innerHeight * 0.7; }));
+  const ids = await p.evaluate(() => { const i = [...document.querySelectorAll('svg [id]')].map(e => e.id); return i.length - new Set(i).size; });
+  check(tag + 'no drawing id twice', ids === 0, String(ids));
+  await p.fill('#nm', 'Reem');
+  await p.click('.pc[data-v="noura"]'); await p.click('.tn[data-v="3"]');
+  server.joinReply = { ok: false, e: 'taken', tk: ['noura', 'saad'] };
+  await p.click('#go'); await p.waitForFunction(() => document.querySelector('.pc[data-v="noura"]') && document.querySelector('.pc[data-v="noura"]').disabled);
+  check(tag + 'the character and its tone are sent', server.of('/api/join')[0].form.p === 'noura.3', JSON.stringify(server.of('/api/join')[0].form));
+  check(tag + 'a taken one is off and another is chosen', await p.evaluate(() => { const c = document.querySelector('.pc[aria-checked="true"]'); return c && !c.disabled && document.querySelector('.err').textContent.length > 5; }));
+  check(tag + 'the name is still there', await p.inputValue('#nm') === 'Reem');
+  await p.click('.pc[data-v="majed"]'); server.joinReply = { ok: true, t: 'TOK1', n: 'Reem', k: 3 };
+  const me = { n: 'Reem', k: 3, p: 'majed', s: 0, r: 0, of: 6, left: false }, X = STR[lang];
+  server.set('lobby', { me }); await p.click('#go'); await at(p, 'lobby');
+  const face = () => p.evaluate(() => document.querySelectorAll('.man').length);
+  check(tag + 'the room shows my character', await face() === 1); a = await audit(p); check(tag + 'room audit', !a.length, a.join('; '));
+  const step = async (name, ph, extra, want) => { server.set(ph, { me, ...extra }); await at(p, want || ph); if (extra.rv && !extra.rv.ok) await p.waitForSelector('.hero.w'); const a = await audit(p); check(tag + name + ' audit', !a.length, a.join('; ')); };
+  await step('question', 'question', { q: X.q });
+  check(tag + 'the four answers are in the lower half and big', await p.evaluate(() => [...document.querySelectorAll('.stamp')].every(e => { const r = e.getBoundingClientRect(); return r.height >= 110 && r.top > innerHeight * 0.35 && r.bottom <= innerHeight; })));
+  const rv = { c: 2, pick: 2, ok: true, p: 820, cnt: [1, 1, 3, 1], r: 2, d: 1, st: 3, f: { n: 'سعد', k: 1, p: 'saad', me: false } };
+  await step('right', 'reveal', { q: { ...X.q, pick: 2 }, rv });
+  check(tag + 'right: green ground, my character, who was first', await face() === 1 && await p.evaluate(() => document.body.className) === 'b-right' && (await txt(p)).includes('سعد'));
+  await step('wrong', 'reveal', { q: { ...X.q, i: 3, pick: 0 }, rv: { ...rv, pick: 0, ok: false, p: 0, f: null } });
+  check(tag + 'wrong: brick ground and a sign that is not a colour', await p.evaluate(() => document.body.className === 'b-wrong' && document.querySelectorAll('.sg svg').length === 2));
+  server.set('lobby', { me, sm: 1 }); await at(p, 'lobby');
+  check(tag + 'the simple look, switched on the TV: no drawing, a flat ground', await face() === 0 && await p.evaluate(() => getComputedStyle(document.body).backgroundImage === 'none' && !document.querySelector('.sadu rect, .sadu path')));
+  a = await audit(p); check(tag + 'simple room audit', !a.length, a.join('; '));
+  check(tag + 'no script errors, nothing from outside', !errors.length && [...server.hosts].every(h => h === 'quiz.test'), errors.join('; '));
+  await ctx.close();
+});
+if (process.env.SHOTS) for (const [lang, sm, w, hh] of [['ar', 0, 390, 844], ['en', 0, 390, 844], ['ar', 1, 390, 844], ['ar', 0, 320, 568]]) {
+  const { p, ctx, server } = await open({ lang, page: FULL(sm), width: w, height: hh }), X = STR[lang], me = { n: lang === 'ar' ? 'ريم' : 'Reem', k: 3, p: 'reem', s: 0, r: 0, of: 6, left: false };
+  const snap = n => p.screenshot({ path: `${process.env.SHOTS}/quiz-${lang}${sm ? '-sm' : ''}-${w}-${n}.png` });
+  await at(p, 'join'); await p.fill('#nm', me.n); await snap(1); server.set('lobby', { me, sm }); await p.click('#go'); await at(p, 'lobby'); await snap(2);
+  server.set('question', { me, sm, q: X.q }); await at(p, 'question'); await snap(3); await p.click('.stamp >> nth=2'); await at(p, 'locked'); await snap(4);
+  const rv = { c: 2, pick: 2, ok: true, p: 820, cnt: [1, 1, 3, 1], r: 2, d: 1, st: 3, f: { n: lang === 'ar' ? 'سعد' : 'Saad', k: 1, p: 'saad', me: false } };
+  server.set('reveal', { me, sm, q: { ...X.q, pick: 2 }, rv }); await at(p, 'reveal'); await snap(5);
+  server.set('reveal', { me, sm, q: { ...X.q, i: 4, pick: 0 }, rv: { ...rv, pick: 0, ok: false, p: 0, r: 4, d: -2, st: 0 } }); await p.waitForFunction(() => document.querySelector('.hero.w')); await snap(6);
+  server.set('end', { me, sm, end: { r: 1, of: 6, s: 2480 } }); await at(p, 'end'); await snap(7); await ctx.close();
+}
 await run('no code', async () => {
   const { p, ctx } = await open({ url: '/', query: '?l=ar' });
   // the fake server serves the page only for a four digit path, so serve it for this one too
@@ -433,12 +481,17 @@ await run('no code', async () => {
 // 6. the file itself
 // ======================================================================================
 check('file: under 40 KB', Buffer.byteLength(HTML) < 40 * 1024, String(Buffer.byteLength(HTML)));
-check('file: no http anywhere (relative paths only)', !/https?:/i.test(HTML) && !/\/\/[a-z]/i.test(HTML.replace(/<\/?[a-z][^>]*>/gi, '')));
-check('file: every url() and src is a /f/ font', [...HTML.matchAll(/url\(([^)]*)\)/g)].every(m => /^\/f\/[\w.-]+\.woff2$/.test(m[1])) && !/\ssrc=|<link|@import|<img|<iframe/i.test(HTML.replace(/src:url/g, '')));
-check('file: no middle dot, no gradient, no blur', !HTML.includes('·') && !/gradient|backdrop-filter|blur\(/i.test(HTML));
+// the one address in the file is the name SVG goes by (createElementNS): a name, never asked for. «only same-origin requests» above proves it in the browser
+const NOSVG = HTML.replace(/'http:\/\/www\.w3\.org\/2000\/svg'/, '');
+check('file: no http anywhere (relative paths only)', !/https?:/i.test(NOSVG) && !/\/\/[a-z]/i.test(NOSVG.replace(/<\/?[a-z][^>]*>/gi, '')));
+check('file: every url() and src is a /f/ font, or a pattern of the drawing itself', [...HTML.matchAll(/url\(([^)]*)\)/g)].every(m => /^\/f\/[\w.-]+\.woff2$/.test(m[1]) || m[1] === "#' + id + '") && !/\ssrc=|<link|@import|<img|<iframe/i.test(HTML.replace(/src:url/g, '')));
+check('file: no middle dot, no blur', !HTML.includes('·') && !/backdrop-filter|blur\(/i.test(HTML));
+// the full look has grounds of its own; the simple look stays flat: every gradient of the css is under html:not(.sm)
+const CSS = HTML.split('<style>')[1].split('</style>')[0];
+check('file: no gradient in the simple look', CSS.split('\n').filter(l => /gradient\(/.test(l)).every(l => l.split('}').filter(x => /gradient\(/.test(x)).every(x => x.trim().startsWith('html:not(.sm)'))));
 check('file: the name is one constant', (HTML.match(/الأسرع/g) || []).length === 1 && (HTML.match(/Fastest/g) || []).length === 1);
 check('file: the three fonts from the TV server', ['Thmanyah-Regular', 'Thmanyah-Medium', 'ThmanyahDisplay-Bold'].every(f => HTML.includes('/f/' + f + '.woff2')));
-check('file: no border-radius above 8px', ![...HTML.matchAll(/border-radius:\s*(\d+)/g)].some(m => +m[1] > 8) && !/border-radius:\s*\d+px\s+\d+/.test(HTML) && !/50%/.test(HTML.replace(/clip-path:[^;}]*/g, '')));
+check('file: every corner of the look is rounded, none is a lonely circle in percent', [...CSS.matchAll(/border-radius:\s*(\d+)px/g)].length > 15 && !/border-radius:[^;}]*%/.test(CSS));
 
 await browser.close();
 console.log(failed ? `\n${failed} FAILED` : '\nall passed');

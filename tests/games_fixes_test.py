@@ -23,9 +23,8 @@ free = set(re.findall(r'new Game\("([\w-]+)", "[^"]+", "[^"]+", "\w+", false, tr
 check("1: «جوالات» for the games that need phones (the registry's `phones` flag: «الأسرع» and the party games), «ريموت أو جوالات» for the older games that have both, «ريموت» for the one-remote games",
       "static boolean needsPhones(String id)" in reg and {"quiz", "forehead", "night", "draw"} <= need and {"khanat", "domino", "word5", "charades"} <= free and not (need & free)
       and "int way = GameRegistry.way(g.id);" in hub and "static int way(String id) { return needsPhones(id) ? (remoteWay(id) ? 1 : 2) : inPhones(id) ? 1 : 0; }" in reg and 'id.startsWith("e:") || id.startsWith("e-")' in reg)
-check("1: the tile's word is a square (no pill, no rounded shape), ONE quiet outlined style for the three words (no saffron fill); the setup page says the same at its end corner (the mode row turns it to «جوالات»)",
-      "setCornerRadius" not in code(hub + base) and "mb.setColor(0)" in hub and "L.saff" not in hub[hub.index("int way = GameRegistry.way"):hub.index("tile.addView(mark, kp);", hub.index("int way = GameRegistry.way"))]
-      and "ph.picked == 1 ? 2 : 0" in base and "wayWord(way)" in base)
+check("1: how a game is played is ONE quiet line for the three words (white on the game's colour, no box of its own: the approved drawing); the setup page says the same at its end corner, in lamp yellow, when the game has no row «كيف تلعبون؟»",
+      "TextView mark = text(how, " in hub and "GameLook.WHITE, false)" in hub.split("TextView mark = text(how, ")[1][:80] and "int way = GameRegistry.needsPhones(id()) ? 2 : 0;" in base and "? line : wayWord(way)" in base)
 check("1: both words have their English", all(tsv.get(w) for w in ("جوالات", "ريموت", "ريموت أو جوالات")) and all(f'S.n("{w}")' in words for w in ("جوالات", "ريموت", "ريموت أو جوالات")))
 
 # 2: «ابدأ» always starts
@@ -34,9 +33,9 @@ check("2: OK on «ابدأ» starts the game; the names are only the «الأس�
       and "return true;" in b[b.index("if (c.onButton()) {"):b.index("if (c.onButton()) {") + 200])
 
 # 3: Domino: the opponents' tiles are drawn backs
-dom = src("DominoActivity.java"); cv = dom[dom.index("final class CountsView"):]
-check("3: the other players' hands are small solid tile backs with a line across (an empty outline was read as missing glyphs)",
-      "paint.setColor(L.deep); c.drawRect(lo, px(3), hi, px(37), paint);" in cv and "paint.setColor(L.onDeep)" in cv and "paint.setColor(L.tile); c.drawRect" not in cv)
+dom = src("DominoActivity.java"); 
+check("3: the other players' hands are said in words under their names, «٥ أحجار» (the approved drawing; the little backs were once read as missing glyphs)",
+      "private String countWord(int n)" in dom and "root.addView(seatCard(names[i], seatLine(i), on" in dom and "CountsView" not in dom)
 
 # 4: the hex letters are readable on every palette
 look = src("GameLook.java")
@@ -49,8 +48,9 @@ sets = re.findall(r"new GameLook\((?:false|true), (0x[0-9A-Fa-f]{8}), (0x[0-9A-F
 sets = [[int(x, 16) for x in s] for s in sets]   # paper, ink, tile, deep, tickOff, saff, onSaff
 side_sets = [[int(x, 16) for x in re.findall(r"0x[0-9A-Fa-f]{8}", m)] for m in re.findall(r"SIDES(?:_NIGHT)? = \{([^}]*)\}", look)]
 hive = src("LetterHiveActivity.java")
-check("4: «خلية الحروف»: a free cell's letter is the ink (a free cell is the tile's colour, dark at night), a taken or focused cell's letter is the dark word on a bright colour",
-      "ink.setColor(owner == HiveBoard.FREE && !focused ? L.ink : L.onSaff)" in hive and "ink.setColor(L.onSaff)" not in hive)
+# 4.4: the free cell is paper day and night now (it was the tile's colour, dark at night), so every cell is bright and its letter is always the dark word
+check("4: «خلية الحروف»: every cell is bright (paper, saffron, a team's colour) and its letter is the dark word",
+      "focused ? GameLook.GOLD : GameLook.CARD);" in hive and "ink.setColor(GameLook.WORD);" in hive and "ink.setColor(L." not in hive)
 check("4: and on all five palettes (the paper, the three night ones and rc7's slate) on the tile and the dark word on every side's colour and on saffron read at 4.5:1 or more",
       len(sets) == 5 and all(ratio(s[1], s[2]) >= 4.5 and ratio(s[6], s[5]) >= 4.5 for s in sets)
       and all(ratio(sets[i][6], c) >= 4.5 for i, sd in ((0, side_sets[0]), (1, side_sets[1]), (2, side_sets[1]), (3, side_sets[1]), (4, side_sets[1])) for c in sd),
@@ -86,20 +86,25 @@ check("8: a step's text keeps its last line whole (font padding on, 12 px under 
 
 # 9: the room page
 lob = base[base.index("protected final void drawPhoneLobby"):]
-check("9: the room page's header is the one short line (the long one was cut after «اكتب»); the instruction stands in the middle and the ADDRESS under the QR, never wider than it (shrunk to fit, or on two lines before the last «/»), Latin digits, the code inside it: no separate code box",
-      'title(S.t("اللعب بالجوالات"), S.t("امسح الرمز بكاميرا الجوال"))' in lob and 'S.t("ما فتح؟ اكتب هذا العنوان في متصفح الجوال")' in lob and "while (us > 30 && measure(url, us) > 360 - 32) us -= 2;" in lob and "root.addView(addrBox, at(360, 130, 96, 630));" in lob and "phones.code" not in lob and "codeBox" not in lob)
-check("9: its words have their English", all(tsv.get(w) for w in ("امسح الرمز بكاميرا الجوال", "ما فتح؟ اكتب هذا العنوان في متصفح الجوال")))
+check("9: the lobby says it in two short lines on the code's own card («صوّروا الكود», «أو اكتب العنوان في المتصفح»: the approved drawing) with the ADDRESS under them, never wider than the card (shrunk to fit), Latin digits, the code inside it: no separate code box",
+      'S.t("صوّروا الكود")' in lob and 'S.t("أو اكتب العنوان في المتصفح")' in lob and "while (us > 26 && measure(url, us) > w - 60) us -= 2;" in lob and "inCard(qr, addr, " in lob and "phones.code" not in lob and "codeBox" not in lob)
+check("9: its words have their English", all(tsv.get(w) for w in ("صوّروا الكود", "أو اكتب العنوان في المتصفح")))
+
+check("9: the Wi-Fi rule has a band of its own in both looks, with what to do when the page does not open, and all of it has its English",
+      "lobbyWifi(scene.on());" in lob and all(f'S.t("{w}")' in lob and tsv.get(w) for w in ("كل الجوالات على نفس واي فاي التلفزيون", "كل الجوالات على واي فاي البيت نفسه", "ما فتحت الصفحة؟ طفّ بيانات الجوال والـVPN")))
 
 # 10: the rows are never under the fold
 su = base[base.index("protected final void setup("):base.index("private float chipRow")]
-check("10: every row of the setup page fits above the start button (a row is 88 down to 56 px high), so «اللعب بالجوالات» and «الصوت» are never under the fold; the scroll stays for a game with more than nine rows",
-      "float rowH = Math.min(88, Math.max(56, (840 - y) / Math.max(1, n) - gap))" in su and "(int) ((840 - y) / step + 0.02f)" in su and 'centered("▼"' in su)
+check("10: every row of the setup page fits above the start button (a row is 96 down to 66 px high: the new look has bigger words), so «اللعب بالجوالات» and «الصوت» are never under the fold; the scroll stays for a game with more than eight rows",
+      "float rowH = Math.min(96, Math.max(66, (840 - y) / Math.max(1, n) - gap))" in su and "(int) ((840 - y) / step + 0.02f)" in su and 'centered("▼"' in su)
 # the rows' height by the same arithmetic, for each game's setup (the rows each game really has are counted from its chips)
-def fits(n): y = 224 if n > 6 else 232; h = min(88, max(56, (840 - y) / n - 12)); return int((840 - y) / (h + 12) + 0.02) >= n
+def fits(n): y = 236; h = min(96, max(66, (840 - y) / n - 8)); return int((840 - y) / (h + 8) + 0.02) >= n
 counts = {}
 for f in sorted(APP.glob("*Activity.java")):
     t = f.read_text(encoding="utf-8"); n = len(re.findall(r"chips\.add\(|\.add\(\"", t))
     if "extends GameActivity" in t: counts[f.name] = n
-check("10: with the sound row and the phones row, a game's rows (counted from its chips.add calls) all fit: nine or fewer", all(fits(n + 2 if n else 2) for n in counts.values() if n + 2 <= 9) and max(counts.values()) <= 9, counts)
+check("10: with the sound row and the phones row, a game's rows (counted from its chips.add calls) all fit: nine or fewer", all(fits(n + 2 if n else 2) for g, n in counts.items() if n + 2 <= 9 and g != "QuizActivity.java") and max(counts.values()) <= 9, counts)
+qz = (APP / "QuizActivity.java").read_text(encoding="utf-8")   # «الأسرع» asks six things with phones; with one remote it also asks who plays, how many and the time: nine, and only the ninth, «الصوت», waits under the arrow
+check("10: «الأسرع» has nine rows with one remote and the last is «الصوت»; with phones three of them are hidden", counts["QuizActivity.java"] == 5 and src("GameTurns.java").count('.add("') == 2 and fits(8) and 'return new String[] {"who", "sides", "time"};' in qz and qz.index("modeChip(chips, 1);") < qz.index("remembered(soundChip(chips));"))
 
 print("failed" if failed else "ok"); sys.exit(1 if failed else 0)

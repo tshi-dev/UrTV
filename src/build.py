@@ -371,7 +371,9 @@ function enDate(d, o){
   day: {one:'يوم', two:'يومين', few:'أيام', many:'يوم', mid:'يومًا'},
   hour:{one:'ساعة', two:'ساعتين', few:'ساعات', many:'ساعة'},
   min: {one:'دقيقة', two:'دقيقتين', few:'دقائق', many:'دقيقة'},
-  task:{one:'مهمة', two:'مهمتان', few:'مهام', many:'مهمة', mid:'مهمة'}
+  task:{one:'مهمة', two:'مهمتان', few:'مهام', many:'مهمة', mid:'مهمة'},
+  point:{one:'نقطة', two:'نقطتان', few:'نقاط', many:'نقطة'},
+  game:{one:'مباراة', two:'مباراتان', few:'مباريات', many:'مباراة'}
 };
 // the counted noun as Arabic says it: «يوم», «يومين», «٥ أيام», «١١ يومًا», «١٠٠ يوم», «١٠٥ أيام» (by the last two digits)
 const unitOf = (n, u) => { const r = n % 100; return r >= 3 && r <= 10 ? u.few : r >= 11 && u.mid || u.many; };
@@ -379,7 +381,7 @@ function qty(n,u){
   if(n === 1) return u.one;
   if(n === 2) return u.two;
   return `${ar(n)} ${unitOf(n, u)}`;
-}""", """const UNIT = {day: {one:'day', many:'days'}, hour: {one:'hour', many:'hours'}, min: {one:'min', many:'min'}, task: {one:'task', many:'tasks'}};
+}""", """const UNIT = {day: {one:'day', many:'days'}, hour: {one:'hour', many:'hours'}, min: {one:'min', many:'min'}, task: {one:'task', many:'tasks'}, point: {one:'point', many:'points'}, game: {one:'match', many:'matches'}};
 const unitOf = (n, u) => n === 1 ? u.one : u.many;
 const qty = (n, u) => `${ar(n)} ${unitOf(n, u)}`;""", 1),
     # «Maghrib adhan in 8 min», «Maghrib iqama in 12 min», «Maghrib adhan · Any button stops the adhan»
@@ -410,7 +412,7 @@ const qty = (n, u) => `${ar(n)} ${unitOf(n, u)}`;""", 1),
     ("`الموسم ${ar(e.season)}` : `الموسم ${ar(e.season)}${SEP}ح ${ar(e.number)}`", "`Season ${ar(e.season)}` : `S${ar(e.season)} E${ar(e.number)}`", 1),
     ("`اليوم <b>${ar(day)}</b> من ${ar(total)}${SEP}", "`Day <b>${ar(day)}</b> of ${ar(total)}${SEP}", 1),
     ("m: `اليوم ${ar(y.day)} من ${ar(y.total)}`", "m: `Day ${ar(y.day)} of ${ar(y.total)}`", 1),
-    ("${fmtTime(n.h, n.mi)}</span><span class=\"r\">بعد ${left}</span>", "${fmtTime(n.h, n.mi)}</span><span class=\"r\">in ${left}</span>", 1),
+    ("\">بعد ${left}</span>`", "\">in ${left}</span>`", 1),
     ("`${prayerName(n)} بعد ${shortHM(", "`${prayerName(n)} in ${shortHM(", 1),
     ("return m < 1 ? 'الآن' : m < 60 ? 'قبل ' + ar(m) + ' د' : 'قبل ' + ar(Math.floor(m / 60)) + ' س';",
      "return m < 1 ? 'now' : m < 60 ? ar(m) + ' min ago' : ar(Math.floor(m / 60)) + ' h ago';", 1),
@@ -660,6 +662,9 @@ def main():
         for bg in bgs:
             u = data_uri(bg_dir / bg["file"], "image/jpeg") if inline else REPO + "assets/backgrounds/" + bg["file"]
             entries.append(f'  {{u:"{u}", c:{js_json(bg["credit"])}, d:{bg["brightness"]}}}')
+        nights = [f'  {{u:"{REPO}assets/night/{n["file"]}", c:{js_json(n["credit"])}, d:{n.get("page", 1)}}}'   # «صور ليلية», "page": how much of its light the screensaver keeps, so its words read at 4.5 to 1 over the brightest part: never inline (the one-file page has no such setting)
+                  for n in json.loads((ROOT / "assets/night/night.json").read_text(encoding="utf-8"))]
+        page = page.replace("__NIGHT_SET__", ",\n".join(nights))
         out = Path(os.environ.get("URTV_DIST") or ROOT / "dist") / name   # URTV_DIST, URTV_JS_COMMENTS=keep: tests/js_strip_test.mjs's copy with the comments
         out.parent.mkdir(exist_ok=True)
         keep = os.environ.get("URTV_JS_COMMENTS") == "keep"

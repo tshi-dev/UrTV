@@ -50,14 +50,14 @@ final class CouchClock {
      * Off the UI thread. {@code glass}: the scene's blurred copy (any size, the whole screen; null: plain white); {@code pale}: a pale scene, dark digits;
      * {@code lift}: how much a bright sky asks for (CouchPlan.sky); {@code top}: the digits' top (px of 1080); {@code cut}: null when no scenery reaches them. Null when there is no memory for it.
      */
-    static Art draw(String time, Typeface face, Bitmap glass, boolean pale, int tint, float lift, int top, Cut cut, int w, int h) {
+    static Art draw(String time, Typeface face, Bitmap glass, boolean pale, int tint, float lift, int top, Cut cut, int w, int h, boolean night, int aside) {
         try {
             float k = h / 1080f;
             Path digits = digits(time, face, k);
             RectF b = new RectF();
             digits.computeBounds(b, true);
             if (b.isEmpty()) return null;
-            digits.offset(Math.round(w / 2f - b.centerX()), Math.round(top * k));   // the digits' top at top, the middle on the screen's own
+            digits.offset(Math.round(w / 2f + aside * k - b.centerX()), Math.round(top * k));   // the digits' top at top, the middle on the screen's own, or aside px of 1920 from it (CouchPlan.aside)
             digits.computeBounds(b, true);
             Rect r = new Rect();
             b.roundOut(r);
@@ -76,13 +76,13 @@ final class CouchClock {
             c.restore();
             p.setMaskFilter(null);
             p.setColor(0xFFFFFFFF);
-            p.setShader(fill(glass, pale, lift, r.top, top * k + CouchPlan.DIGIT * k, w, h));
+            if (night) p.setColor(NightPics.INK); else p.setShader(fill(glass, pale, lift, r.top, top * k + CouchPlan.DIGIT * k, w, h));
             c.drawPath(digits, p);
             p.setShader(null);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(Math.max(1f, k));
             p.setColor(pale ? 0x40FFFFFF : 0x59FFFFFF);
-            c.drawPath(digits, p);
+            if (!night) c.drawPath(digits, p);
             if (cut != null) {
                 Paint out = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
                 out.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_OUT));
@@ -146,6 +146,18 @@ final class CouchClock {
         p.setColorFilter(new ColorMatrixColorFilter(m));
         new Canvas(b).drawBitmap(glass, null, new Rect(0, 0, w, h), p);
         return b;
+    }
+
+    /** the finished clock on a canvas of {@code w} x {@code h}, the dark over its bright sky under it (HomeMini; the home's own is Face) */
+    static void paint(Canvas c, Art art, int w, int h) {
+        if (art == null || art.bm == null) return;
+        if (art.dim != 0) {
+            float k = h / 1080f;
+            Paint sky = new Paint(Paint.DITHER_FLAG);
+            sky.setShader(new LinearGradient(0, CouchPlan.DIM_FOOT * k, 0, CouchPlan.DIM_END * k, art.dim, art.dim & 0xFFFFFF, Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, CouchPlan.DIM_END * k, sky);
+        }
+        c.drawBitmap(art.bm, art.left, art.top, null);
     }
 
     /** the view: the finished bitmap copied at its place; the one before stays until the next is given */

@@ -36,8 +36,9 @@ public final class NewGamesTest {
         g.nextTurn(); check("forehead: the next team's turn", g.phase == ForeheadGame.Phase.READY && g.team() == 1 && g.round() == 0 && g.got == 0);
         for (int i = 0; i < 3; i++) { g.ready(); t[0] += 3100; g.tick(); g.right(); t[0] += 61_000; g.tick(); g.nextTurn(); }
         check("forehead: every team plays its turns (2 x 2 = 4), then the end; the leaders are the teams with most points", g.phase == ForeheadGame.Phase.END && g.turn == 4 && g.leaders().size() >= 1 && g.score[0] + g.score[1] == 4);
-        boolean threw = false; try { new ForeheadGame(1, 1, 60, () -> "", () -> t[0]); } catch (IllegalArgumentException e) { threw = true; }
-        check("forehead: one team is refused (the game needs two to four)", threw);
+        boolean threw = false; try { new ForeheadGame(0, 1, 60, () -> "", () -> t[0]); } catch (IllegalArgumentException e) { threw = true; }
+        ForeheadGame one = new ForeheadGame(1, 3, 60, () -> "x", () -> t[0]); for (int i = 0; i < 3; i++) { one.ready(); t[0] += 3100; one.tick(); one.right(); t[0] += 61_000; one.tick(); one.nextTurn(); }
+        check("forehead: one to four teams; everyone together is one team that plays its turns (the owner, 23 Dec 2026: three people are enough)", threw && one.phase == ForeheadGame.Phase.END && one.score[0] == 3);
     }
 
     static List<AuthorGame.Prompt> prompts(int n) {
@@ -61,14 +62,14 @@ public final class NewGamesTest {
         check("author: all four answered", g.allSubmitted() && g.submitted() == 4);
         g.endWrite();
         int w = g.shownWriter();
-        check("author: the answers are shown without a writer; the writer is not known before the reveal; the writer cannot vote, nobody votes for themselves, a vote is once",
-            g.phase == AuthorGame.Phase.VOTE && g.writer() == -1 && !g.vote(w, (w + 1) % 4) && !g.vote((w + 1) % 4, (w + 1) % 4) && g.vote((w + 1) % 4, w) && !g.vote((w + 1) % 4, (w + 2) % 4));
+        check("author: the answers are shown without a writer; the writer is not known before the reveal; nobody votes for themselves, a vote is once",
+            g.phase == AuthorGame.Phase.VOTE && g.writer() == -1 && !g.vote(w, w) && !g.vote((w + 1) % 4, (w + 1) % 4) && g.vote((w + 1) % 4, w) && !g.vote((w + 1) % 4, (w + 2) % 4));
         int a1 = (w + 2) % 4, a2 = (w + 3) % 4;
         g.vote(a1, a2);   // a wrong guess: the writer scores
         check("author: not all voted yet", !g.allVoted() && g.votes() == 2); g.vote(a2, w);
-        check("author: all voted (every player but the writer)", g.allVoted());
+        check("author: the writer votes too, so no phone says whose answer it is", !g.allVoted() && g.vote(w, a1) && g.allVoted());
         g.reveal();
-        check("author: a right guess scores 1 for the voter, each wrong guess 1 for the writer", g.phase == AuthorGame.Phase.REVEAL && g.writer() == w && g.score[(w + 1) % 4] == 1 && g.score[a2] == 1 && g.score[w] == 1 && g.score[a1] == 0);
+        check("author: a right guess scores 1 for the voter, each wrong guess 1 for the writer, whose own vote counts for nothing", g.phase == AuthorGame.Phase.REVEAL && g.writer() == w && g.score[(w + 1) % 4] == 1 && g.score[a2] == 1 && g.score[w] == 1 && g.score[a1] == 0);
         int shownBefore = g.shown; g.next();
         check("author: the next answer is shown, votes and the gains start again", g.phase == AuthorGame.Phase.VOTE && g.shown == shownBefore + 1 && g.votes() == 0);
         for (int i = 0; i < 6; i++) { if (g.phase == AuthorGame.Phase.VOTE) g.reveal(); if (g.phase == AuthorGame.Phase.REVEAL) g.next(); if (g.phase == AuthorGame.Phase.WRITE) { g.submit(0, "x"); g.endWrite(); } }
@@ -106,8 +107,17 @@ public final class NewGamesTest {
             g.gained[1] == 3 && g.gained[0] == 2 && g.gained[2] == 0 && g.gained[3] == 0);
         g.next();
         check("closest: the end", g.phase == ClosestGame.Phase.END && g.score[1] == 8);
-        boolean threw = false; try { new ClosestGame(1, two); } catch (IllegalArgumentException e) { threw = true; }
-        check("closest: one player is refused (two to ten)", threw);
+        boolean threw = false; try { new ClosestGame(0, two); } catch (IllegalArgumentException e) { threw = true; }
+        try { new ClosestGame(11, two); threw = false; } catch (IllegalArgumentException e) { }
+        check("closest: one to ten players (one phone is enough, the owner, 23 Dec 2026)", threw && new ClosestGame(1, two).players == 1);
+        ClosestGame one = new ClosestGame(1, two); one.submit(0, "1200"); one.reveal(); int near = one.gained[0]; one.next(); one.submit(0, "1300"); one.reveal();
+        check("closest: someone alone gets one point for a guess a fifth of the answer away at most, nothing for a far one", near == 1 && one.gained[0] == 0 && one.score[0] == 1);
+        boolean four = true, ranks = true; boolean[] at = new boolean[4]; Random or = new Random(11);
+        for (long v : new long[] {0, 1, 2, 3, 5, 7, 12, 60, 365, 999, 9_999, 10_000, 86_400, 2_381_741, 9_372_610, 1_410_000_000L, ClosestGame.VALUE_MAX}) for (int i = 0; i < 60; i++) {
+            long[] o = ClosestGame.options(v, or); int b = ClosestGame.nearest(o, v); if (v > 1000) at[b] = true;
+            for (int k = 0; k < 4; k++) { four &= o[k] >= 0 && (k == 0 || o[k] > o[k - 1]); if (k != b) ranks &= Math.abs(o[k] - v) > Math.abs(o[b] - v); }
+        }
+        check("closest on one remote: four different numbers from small to big, one of them nearer than the others at any place", four && ranks && at[0] && at[1] && at[2] && at[3]);
         Set<String> recent = new HashSet<>(); for (int i = 0; i < 40; i++) recent.add("c" + i);
         List<ClosestGame.Item> pk = ClosestGame.pick(all, 8, false, recent, new Random(3));
         check("closest: nothing repeats: the picks are the items this TV has not asked while there are enough", pk.size() == 8 && pk.stream().noneMatch(p -> recent.contains(p.id)));
@@ -122,12 +132,11 @@ public final class NewGamesTest {
         check("liar: three different tellers, exactly one of them the liar; the TV does not know the liar before the reveal",
             t.length == 3 && t[0] != t[1] && t[1] != t[2] && t[0] != t[2] && java.util.stream.IntStream.of(t).filter(g::liarIs).count() == 1 && g.liar() == -1 && g.phase == LiarGame.Phase.DEAL);
         g.startTelling(); check("liar: the telling is on", g.phase == LiarGame.Phase.TELL && !g.vote(0, t[0])); g.endTelling();
-        int voter1 = -1, voter2 = -1; for (int p = 0; p < 5; p++) if (!g.isTeller(p)) { if (voter1 < 0) voter1 = p; else voter2 = p; }
-        int liarP = -1; for (int x : t) if (g.liarIs(x)) liarP = x; int other = -1; for (int x : t) if (x != liarP) other = x;
-        check("liar: a teller cannot vote, a vote must name one of the three, once each", !g.vote(t[0], t[1]) && !g.vote(voter1, voter1) && g.vote(voter1, liarP) && !g.vote(voter1, other));
-        g.vote(voter2, other); check("liar: all voted (the five minus the three)", g.allVoted());
+        int v1 = -1, v2 = -1; for (int p = 0; p < 5; p++) if (!g.isTeller(p)) { if (v1 < 0) v1 = p; else v2 = p; }
+        int liarP = -1, h1 = -1, h2 = -1; for (int x : t) if (g.liarIs(x)) liarP = x; else if (h1 < 0) h1 = x; else h2 = x;
+        check("liar: everyone votes, the tellers too, once each, for one of the three and never for themselves", !g.vote(h1, h1) && !g.vote(v1, v2) && g.vote(v1, liarP) && !g.vote(v1, h1) && g.vote(h1, liarP) && g.vote(v2, h1) && g.vote(h2, h1) && !g.allVoted() && g.vote(liarP, h1) && g.allVoted());
         g.reveal();
-        check("liar: finding the liar scores 2, each wrong vote scores 1 for the liar; the liar is named only now", g.liar() == liarP && g.gained[voter1] == 2 && g.gained[liarP] == 1 && g.gained[voter2] == 0);
+        check("liar: finding the liar is 1 point; found by half of the others or more, the liar gets nothing and their own vote counts for nothing; the liar is named only now", g.liar() == liarP && g.caught && g.gained[v1] == 1 && g.gained[h1] == 1 && g.gained[v2] == 0 && g.gained[h2] == 0 && g.gained[liarP] == 0);
         int[] before = g.told.clone(); g.next();
         int[] t2 = g.tellers(); boolean fresh = true; for (int x : t2) fresh &= before[x] == 1 || before[x] == 0;
         check("liar: the next round's tellers are the players who have told the fewest times", g.phase == LiarGame.Phase.DEAL && g.index == 1 && fresh);
@@ -136,8 +145,15 @@ public final class NewGamesTest {
         for (int r = 0; r < 4; r++) { for (int x : h.tellers()) counts[x]++; h.startTelling(); h.endTelling(); h.reveal(); h.next(); }
         int mn = 99, mx = 0; for (int c : counts) { mn = Math.min(mn, c); mx = Math.max(mx, c); }
         check("liar: over four rounds of six players everyone has told at least once and nobody more than twice", mn >= 1 && mx <= 3 && h.phase == LiarGame.Phase.END);
-        boolean threw = false; try { new LiarGame(3, prompts(60), new Random(1)); } catch (IllegalArgumentException e) { threw = true; }
-        check("liar: three players are refused (four to ten)", threw);
+        LiarGame three = new LiarGame(3, prompts(60).subList(0, 3), new Random(2)); int[] all = three.tellers(); int l = -1; for (int x : all) if (three.liarIs(x)) l = x;
+        three.startTelling(); three.endTelling(); for (int x : all) three.vote(x, x == l ? (l + 1) % 3 : 3 - x - l); three.reveal();
+        check("liar with three: all of them tell; when neither of the two finds the liar, the liar gets 2", three.phase == LiarGame.Phase.REVEAL && !three.caught && three.score[l] == LiarGame.HIDDEN && three.score[(l + 1) % 3] == 0);
+        three.next(); three.startTelling(); three.endTelling(); all = three.tellers(); for (int x : all) if (three.liarIs(x)) l = x; int before3 = three.score[l]; three.room(l); three.reveal();
+        check("liar on one remote: the room found them: a point for everyone else", three.caught && three.score[l] == before3 && three.gained[(l + 1) % 3] == 1 && three.gained[(l + 2) % 3] == 1);
+        three.next(); three.startTelling(); three.endTelling(); for (int x : three.tellers()) if (three.liarIs(x)) l = x; three.room(-1); three.reveal();
+        check("liar on one remote: «ما اتفقنا» is not found: 2 for the liar", !three.caught && three.gained[l] == 2 && three.gained[(l + 1) % 3] == 0);
+        boolean threw = false; try { new LiarGame(2, prompts(60), new Random(1)); } catch (IllegalArgumentException e) { threw = true; }
+        check("liar: two players are refused (three to ten: three is enough since everyone votes, the owner, 23 Dec 2026)", threw);
         byte[] json = GameBundle.open("liar", java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(bundleFile)));
         List<AuthorGame.Prompt> real = json == null ? null : AuthorGame.parse(MiniJson.parse(new String(json, java.nio.charset.StandardCharsets.UTF_8)));
         check("liar: the bundled topics open and parse (" + (real == null ? 0 : real.size()) + ", at least 80), each with an English text", real != null && real.size() >= 80 && real.stream().allMatch(p -> !p.q[1].isEmpty()));
@@ -164,8 +180,9 @@ public final class NewGamesTest {
         g.next(); g.answer(0, g.rightIndex(), 1); g.answer(1, g.rightIndex(), 2); g.answer(2, g.rightIndex(), 3); g.reveal();
         boolean third = g.gained[2] == 1 && g.score[0] == 5; g.next();
         check("emoji: the third right answer and every later one score 1; the game ends after the last puzzle", third && g.phase == EmojiGame.Phase.END);
-        boolean threw = false; try { new EmojiGame(1, all.subList(0, 2), all, false, new Random(1)); } catch (IllegalArgumentException e) { threw = true; }
-        check("emoji: one player is refused (two to ten)", threw);
+        boolean threw = false; try { new EmojiGame(0, all.subList(0, 2), all, false, new Random(1)); } catch (IllegalArgumentException e) { threw = true; }
+        EmojiGame one = new EmojiGame(1, all.subList(0, 2), all, false, new Random(1)); one.answer(0, one.rightIndex(), 5); one.reveal();
+        check("emoji: one to ten players; someone alone gets one point for each right answer", threw && one.score[0] == 1);
         Set<String> recent = new HashSet<>(); for (int i = 0; i < 60; i++) recent.add("e" + i);
         check("emoji: nothing repeats while there are enough fresh puzzles", EmojiGame.pick(all, 8, false, recent, new Random(3)).stream().noneMatch(p -> recent.contains(p.id)));
         byte[] json = GameBundle.open("emoji", java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(bundleFile)));
@@ -212,37 +229,72 @@ public final class NewGamesTest {
         check("link: the bundled list opens and parses (" + (real == null ? 0 : real.size()) + " words, at least 300), no word twice in either language", real != null && real.size() >= 300 && real.stream().map(w -> w[1]).distinct().count() == real.size());
     }
 
-    static boolean ender(NightGame g) { g.endVote(); return true; }
     static int who(NightGame g, int r) { for (int i = 0; i < g.players; i++) if (g.role[i] == r && g.alive[i]) return i; return -1; }
-    static int notRole(NightGame g, int r) { for (int i = 0; i < g.players; i++) if (g.role[i] != r && g.alive[i]) return i; return -1; }
+    static int other(NightGame g, int... not) { next: for (int i = 0; i < g.players; i++) { if (!g.alive[i]) continue; for (int x : not) if (i == x) continue next; return i; } return -1; }
+
+    /** a whole game where everyone chooses and votes by chance among what they may; `talk`: the tracker who found a wolf says so, the wolves answer «no, I am the tracker» and vote for them, and each of the others believes one of the two by chance */
+    static int[] play(int n, java.util.Random r, boolean talk) {
+        NightGame g = new NightGame(n, r); int votes = 0; java.util.Set<Integer> wolves = new java.util.HashSet<>(), clear = new java.util.HashSet<>();
+        while (g.phase != NightGame.Phase.END) {
+            for (int p = 0; p < n; p++) if (g.alive[p]) {
+                List<Integer> may = new java.util.ArrayList<>(), fresh = new java.util.ArrayList<>(); for (int t = 0; t < n; t++) if (g.may(p, t)) { may.add(t); if (!wolves.contains(t) && !clear.contains(t)) fresh.add(t); }
+                List<Integer> from = talk && g.role[p] == NightGame.TRACKER && !fresh.isEmpty() ? fresh : may; g.choose(p, from.get(r.nextInt(from.size())));
+            }
+            g.endNight(); if (g.asked >= 0) (g.askedWolf ? wolves : clear).add(g.asked);
+            if (g.phase == NightGame.Phase.END) break;
+            g.startVote(); votes++; int tr = who(g, NightGame.TRACKER), found = -1; if (talk && tr >= 0) for (int w : wolves) if (g.alive[w]) found = w;
+            for (int p = 0; p < n; p++) if (g.alive[p]) {
+                List<Integer> o = new java.util.ArrayList<>(); for (int t = 0; t < n; t++) if (t != p && g.alive[t] && !(talk && (g.role[p] == NightGame.WOLF && g.role[t] == NightGame.WOLF || p == tr && clear.contains(t)))) o.add(t);
+                int v = o.isEmpty() ? -1 : o.get(r.nextInt(o.size()));
+                if (found >= 0) v = p == tr ? found : g.role[p] == NightGame.WOLF ? tr : r.nextBoolean() ? found : tr;
+                if (v < 0) g.pass(p); else g.vote(p, v);
+            }
+            g.endVote(); g.nextNight();
+        }
+        return new int[] {g.winner, votes};
+    }
 
     static void night() {
-        int[] wc = new int[11]; boolean shape = true;
-        for (int n = 6; n <= 10; n++) { NightGame g = new NightGame(n, new java.util.Random(n)); int[] c = new int[4]; for (int r : g.role) c[r]++; shape &= c[1] == NightGame.wolvesFor(n) && c[2] == 1 && c[3] == 1 && c[0] == n - c[1] - 2; }
-        check("night: 6 to 10 players get the wolves (1, 2 or 3), one guard, one seer, the rest villagers", shape && NightGame.wolvesFor(6) == 1 && NightGame.wolvesFor(7) == 2 && NightGame.wolvesFor(9) == 3);
-        boolean threw = false; try { new NightGame(5, new java.util.Random(1)); } catch (IllegalArgumentException e) { threw = true; }
+        boolean shape = true;
+        for (int n = 3; n <= 10; n++) { NightGame g = new NightGame(n, new java.util.Random(n)); int[] c = new int[4]; for (int r : g.role) c[r]++; shape &= c[1] == 1 && c[2] == (n >= 4 ? 1 : 0) && c[3] == 1 && c[0] == n - c[1] - c[2] - 1; }
+        check("night: 3 to 10 players get one wolf, one tracker, a guard from four, the rest villagers", shape);
+        boolean threw = false; try { new NightGame(2, new java.util.Random(1)); } catch (IllegalArgumentException e) { threw = true; }
         try { new NightGame(11, new java.util.Random(1)); threw = false; } catch (IllegalArgumentException e) { }
-        check("night: five or eleven players are refused", threw);
+        check("night: two or eleven players are refused", threw);
         NightGame g = new NightGame(6, new java.util.Random(3));
-        int w = who(g, NightGame.WOLF), gd = who(g, NightGame.GUARD), sr = who(g, NightGame.SEER), v = who(g, NightGame.VILLAGER);
-        check("night: a wolf cannot pick a wolf, a villager has no pick, nobody acts out of role", !g.wolf(w, w) && !g.wolf(v, gd) && !g.guard(w, gd) && !g.needsPick(v) && g.needsPick(w) && g.needsPick(gd) && g.needsPick(sr));
-        check("night: the seer hears wolf or not, and cannot ask about themselves", g.seer(sr, w) == Boolean.TRUE && g.seer(sr, v) == Boolean.FALSE && g.seer(sr, sr) == null);
-        check("night: the night is not done until all three have chosen", !g.nightDone() && g.wolf(w, v) && !g.nightDone() && g.guard(gd, gd) && g.nightDone());
+        int w = who(g, NightGame.WOLF), gd = who(g, NightGame.GUARD), tr = who(g, NightGame.TRACKER), v = who(g, NightGame.VILLAGER);
+        check("night: everyone who lives chooses; a wolf not a wolf (nor themselves), the tracker not themselves, the guard and a villager anyone", !g.choose(w, w) && !g.choose(tr, tr) && g.choose(gd, gd) && g.choose(v, v) && g.choose(w, gd) && g.choose(tr, w) && !g.choose(w, 6) && !g.choose(-1, 0));
+        check("night: a choice can be changed until the morning, and a refused one leaves the old one", g.choose(w, v) && !g.choose(w, w) && g.choice(w) == v);
         g.endNight();
-        check("night: the wolf's pick leaves the village when the guard guarded someone else", g.outLast == v && !g.alive[v] && !g.savedLast && g.phase == NightGame.Phase.DAY);
-        g.startVote(); int voter = who(g, NightGame.GUARD), t = w;
-        check("night: a vote cannot be for yourself or for someone out, once each", !g.vote(voter, voter) && !g.vote(voter, v) && g.vote(voter, t) && !g.vote(voter, sr));
-        for (int i = 0; i < 6; i++) if (g.alive[i] && i != voter) g.vote(i, i == t ? voter : t);
-        check("night: all voted, the clear plurality leaves, and with the last wolf out the village wins", g.allVoted() && ender(g) && g.voteOut == t && g.phase == NightGame.Phase.END && g.winner == NightGame.VILLAGE_WINS);
+        check("night: the wolf's choice is taken when the guard chose someone else; the tracker's answer is kept for the morning", g.outLast == v && !g.alive[v] && g.asked == w && g.askedWolf && g.phase == NightGame.Phase.DAY);
+        g.startVote();
+        check("night: a vote cannot be for yourself or for someone out, once each; «ما أدري» is a vote for nobody; who is out votes no more", !g.vote(gd, gd) && !g.vote(gd, v) && g.vote(gd, w) && !g.vote(gd, tr) && !g.pass(gd) && g.pass(w) && g.voted(w) && !g.vote(v, w));
+        for (int i = 0; i < 6; i++) if (g.alive[i] && i != w) g.vote(i, w);
+        g.endVote();
+        check("night: the clear most-voted leaves, and with the last wolf out the village wins", g.voteOut == w && g.phase == NightGame.Phase.END && g.winner == NightGame.VILLAGE_WINS);
         NightGame h = new NightGame(6, new java.util.Random(5));
         int hw = who(h, NightGame.WOLF), hg = who(h, NightGame.GUARD), hv = who(h, NightGame.VILLAGER);
-        h.wolf(hw, hv); h.guard(hg, hv); h.endNight();
-        check("night: when the guard guards the wolf's pick nobody leaves, and the same pick two nights in a row is refused", h.outLast == -1 && h.savedLast && h.alive[hv]);
+        h.choose(hw, hv); h.choose(hg, hv); h.endNight();
+        check("night: when the guard guards the wolf's choice nobody is taken", h.outLast == -1 && h.alive[hv] && h.lastGuarded() == hv);
         h.startVote(); h.endVote(); h.nextNight();
-        check("night: a tied or empty vote sends nobody; the next night the guard may not repeat", h.voteOut == -1 && h.phase == NightGame.Phase.NIGHT && h.night == 2 && !h.guard(hg, hv) && h.guard(hg, hg));
-        NightGame k = new NightGame(6, new java.util.Random(9)); int kw = who(k, NightGame.WOLF);
-        for (int i = 0; i < 6 && k.phase != NightGame.Phase.END; i++) { int a = who(k, NightGame.GUARD); if (k.phase == NightGame.Phase.NIGHT) { k.wolf(kw, notRole(k, NightGame.WOLF)); if (a >= 0) k.guard(a, a == kw ? 0 : kw); k.endNight(); if (k.phase == NightGame.Phase.DAY) { k.startVote(); k.endVote(); if (k.phase == NightGame.Phase.VOTED) k.nextNight(); } } }
-        check("night: with nobody voted out the wolves take the village, and the game ends with a winner", k.phase == NightGame.Phase.END && (k.winner == NightGame.WOLVES_WIN || k.winner == NightGame.VILLAGE_WINS));
+        check("night: a tied or empty vote sends nobody; the next night the guard may not repeat, only change", h.voteOut == -1 && h.phase == NightGame.Phase.NIGHT && h.night == 2 && !h.choose(hg, hv) && h.choose(hg, hg));
+        h.endNight(); check("night: with no wolf's choice (their phone left) nobody is taken and the game goes on", h.outLast == -1 && h.phase == NightGame.Phase.DAY && h.asked == -1);
+        boolean quiet = true, single = true, told = true;
+        for (int n = 3; n <= 4; n++) for (int seed = 0; seed < 200; seed++) {
+            NightGame k = new NightGame(n, new java.util.Random(seed)); int kw = who(k, NightGame.WOLF), kt = who(k, NightGame.TRACKER);
+            k.choose(kw, other(k, kw)); if (who(k, NightGame.GUARD) >= 0) k.choose(who(k, NightGame.GUARD), kt); k.choose(kt, other(k, kt)); k.endNight();
+            quiet &= k.outLast == -1 && k.aliveCount() == n && k.phase == NightGame.Phase.DAY && k.lastGuarded() == -1;
+            if (n == 3) { told &= k.askedWolf == (k.asked == kw); k.startVote(); int third = other(k, kw, kt); k.vote(kt, kw); k.vote(kw, kt); k.vote(third, seed % 2 == 0 ? kw : kt); k.endVote(); single &= k.phase == NightGame.Phase.END && k.winner == (seed % 2 == 0 ? NightGame.VILLAGE_WINS : NightGame.WOLVES_WIN); }
+        }
+        check("night: with 3 or 4 players the wolf takes nobody the first night, the guard may choose the same one again, and the tracker already has an answer", quiet && told);
+        check("night: with three, the third one decides between the wolf and the tracker, and that vote ends the game", single);
+        boolean ends = true; StringBuilder b = new StringBuilder();
+        for (int n = 3; n <= 10; n++) for (int m = 0; m < 2; m++) {
+            java.util.Random r = new java.util.Random(1000 + n); int games = 5000, won = 0; long votes = 0; for (int i = 0; i < games; i++) { int[] x = play(n, r, m == 1); ends &= x[0] == 1 || x[0] == 2; ends &= x[1] < 200; if (x[0] == 1) won++; votes += x[1]; }
+            b.append(m == 0 ? "\n     " + n + " players: by chance the village wins " : ", with the tracker's talk ").append(Math.round(100f * won / games)).append(" % (").append(Math.round(10f * votes / games) / 10f).append(" votes)");
+        }
+        System.out.println("NOTE night, 5000 random games for each size:" + b);
+        check("night: every one of 80,000 random games ends with a winner", ends);
     }
 
     static void guess(String bundleFile) throws Exception {
@@ -302,11 +354,6 @@ public final class NewGamesTest {
         check("quran: every verse has its place for the reveal", vs.stream().allMatch(p -> QuranItems.where(p.id) != null && QuranItems.where(p.id).contains(" ")));
         EmojiGame g = new EmojiGame(2, vs.subList(0, 3), vs, false, new java.util.Random(4));
         check("quran: four different options, the right end among them, the others the ends of other verses", g.options().size() == 4 && new java.util.HashSet<>(g.options()).size() == 4 && g.options().get(g.rightIndex()).equals(vs.get(0).a[0]));
-        Object rt = MiniJson.parse(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(recitersFile)), java.nio.charset.StandardCharsets.UTF_8));
-        List<EmojiGame.Puzzle> cs = QuranItems.clips(rt);
-        check("quran: the reciter clips are https links to the catalog's own files, one per reciter and short surah, nothing else (" + (cs == null ? 0 : cs.size()) + ")", cs != null && cs.stream().allMatch(p -> p.emoji.startsWith("https://cdn.mp3quran.net/") && p.emoji.matches(".*/\\d{3}\\.mp3")) && QuranItems.CLIP_SECONDS <= 15);
-        EmojiGame c = new EmojiGame(2, cs.subList(0, 2), cs, false, new java.util.Random(5));
-        check("quran: the reciter options are four reciters' names, the right one among them", c.options().size() == 4 && new java.util.HashSet<>(c.options()).size() == 4 && c.options().get(c.rightIndex()).equals(cs.get(0).a[0]));
     }
 
     static long eval(String e) {   // an independent check of the generated questions: evaluate the expression text on its own
@@ -335,7 +382,10 @@ public final class NewGamesTest {
         g.next(); g.reveal(); g.next();
         check("maths: after the last question the game ends", g.phase == MathGame.Phase.END);
         boolean threw = false; try { new MathGame(9, MathGame.generate(1, 1, r)); } catch (IllegalArgumentException e) { threw = true; }
-        check("maths: nine players are refused (two to eight)", threw);
+        MathGame one = new MathGame(1, MathGame.generate(1, 2, r)); one.submit(0, String.valueOf(one.question().answer), 9); one.reveal();
+        check("maths: one to eight players; someone alone gets one point for each right answer", threw && one.score[0] == 1);
+        boolean good = true; for (long v = 0; v < 3000; v++) { List<Long> o = MathGame.options(v, r); good &= o.size() == 4 && new HashSet<>(o).size() == 4 && o.contains(v); for (long x : o) good &= x >= 0; }
+        check("maths on one remote: four different answers with the right one among them, none below zero", good);
     }
 
     static void logic(String bundleFile) throws Exception {
@@ -354,7 +404,7 @@ public final class NewGamesTest {
                 String want = null; for (String n : all) { boolean noOneAbove = true, noOneBelow = !over.containsKey(n); for (java.util.Set<String> b : over.values()) if (b.contains(n)) noOneAbove = false; if (tallest ? noOneAbove : noOneBelow) want = n; }
                 orderOk &= want != null && p.a[0].startsWith(want + " /");
             } else if (p.id.startsWith("lg-seq-")) {
-                seqs++; String[] t = ar.substring(0, ar.indexOf("ما العدد")).replace("?", "").trim().split(",\\s*"); long[] v = new long[t.length]; for (int i = 0; i < t.length; i++) v[i] = Long.parseLong(t[i].trim());
+                seqs++; String[] t = ar.substring(ar.indexOf('\n') + 1).replace("؟", "").trim().split(",\\s*"); long[] v = new long[t.length]; for (int i = 0; i < t.length; i++) v[i] = Long.parseLong(t[i].trim());
                 long d1 = v[1] - v[0], d2 = v[2] - v[1]; long want;
                 boolean arith = true, geo = v[0] != 0, sq = true, alt = true; for (int i = 1; i < v.length; i++) { arith &= v[i] - v[i - 1] == d1; geo &= v[i] * v[0] == v[i - 1] * v[1]; }
                 for (int i = 0; i < v.length; i++) { double q = Math.sqrt(v[i]); sq &= q == Math.rint(q) && (i == 0 || Math.rint(Math.sqrt(v[i])) - Math.rint(Math.sqrt(v[i - 1])) == 1); }
@@ -369,6 +419,7 @@ public final class NewGamesTest {
                 ageOk &= f && Integer.parseInt(p.a[0]) == (ar.contains("مجموع") ? diff + 2 * young : young + diff);
             }
         }
+        check("logic: a screen shows one language of a prompt and of an option; a sequence has its numbers in both", LogicItems.side("سارة / Sara", true).equals("Sara") && LogicItems.side("سارة / Sara", false).equals("سارة") && LogicItems.side("64", true).equals("64") && gen.stream().filter(p -> p.id.startsWith("lg-seq-")).allMatch(p -> LogicItems.side(p.emoji, true).matches("(?s).*\\d, \\d.*") && LogicItems.side(p.emoji, true).indexOf('ا') < 0));
         check("logic: 300 generated puzzles each have four different options with the answer among them and both languages", shape && gen.size() == 300);
         check("logic: all four kinds appear (" + orders + " order, " + seqs + " sequence, " + odds + " odd one, " + ages + " ages) and each answer is confirmed by an independent re-solve of the prompt", orders > 30 && seqs > 30 && odds > 30 && ages > 30 && orderOk && seqOk && oddOk && ageOk);
         EmojiGame g = new EmojiGame(2, gen.subList(0, 3), gen.subList(0, 3), false, new java.util.Random(2));

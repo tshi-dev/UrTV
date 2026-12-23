@@ -444,7 +444,34 @@
             android:exported="true"
             android:permission="sa.urtv.home.OPEN_CLEAN"
             android:excludeFromRecents="true"
-            android:label="UrTV النظيف"
+            android:label="الوضع البسيط"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- «ترتيب الشاشة»: where the cards are, by picture; a row of the screensaver's settings, behind the same signature permission -->
+        <activity
+            android:name=".LayoutsActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="ترتيب الشاشة"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- «بطاقاتك»: the cards of the home, by picture; a row of the settings and OK on a card, behind the same signature permission -->
+        <activity
+            android:name=".CountdownActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="العدّ التنازلي"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+        <activity
+            android:name=".CardsActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="بطاقاتك"
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
@@ -565,6 +592,7 @@
                 <action android:name="sa.urtv.home.SHOW" />
                 <action android:name="sa.urtv.home.FAMILY_DNS" />
                 <action android:name="sa.urtv.home.BACK_SAVER" />
+                <action android:name="sa.urtv.home.SIMPLE" />
                 <action android:name="sa.urtv.home.HOME_WANTED" />
                 <action android:name="sa.urtv.home.HOME_KEY" />
                 <action android:name="sa.urtv.home.KEY_FILTER" />
@@ -604,6 +632,16 @@
 
         <!-- the «تلاوة» screens: the Quran recitations and the radio, inside the home screen (the «تلاوة» pill).
              Not exported and with no launcher category on purpose: it must not show up among the apps. -->
+
+        <!-- Zadhm's page (docs/ADS.md): from its banner in «تلاوة», and from its line in the screensaver app's settings (same key: READ_NOW_PLAYING) -->
+        <activity
+            android:name=".ZadhmActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.READ_NOW_PLAYING"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|uiMode|density" />
 
         <activity
             android:name=".tilawah.MainActivity"

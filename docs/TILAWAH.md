@@ -3,7 +3,8 @@
 The «تلاوة» screen is part of the **home app** (`sa.urtv.home`), not an app of its own: the pill in the top bar
 opens it, and it is never listed among the TV's apps. It plays the Quran only — forty-two reciters' Hafs
 murattal (114 surahs each) and live Quran radio — plus the five daily adhans at Umm al-Qura times.
-There is no local/USB music, no Spotify or YouTube Music, no account, no ads and no analytics.
+There is no local/USB music, no Spotify or YouTube Music, no account and no analytics (how often the ad below is shown is added up without an id: [COUNTS.md](COUNTS.md)). The screen has one quiet ad
+in its empty corner, marked «إعلان», still and silent, that sends nothing ([ADS.md](ADS.md)).
 
 Package `sa.urtv.home` · classes `sa.urtv.home.tilawah` · label «تلاوة» · minSdk 26, targetSdk 34.
 
@@ -30,7 +31,8 @@ Package `sa.urtv.home` · classes `sa.urtv.home.tilawah` · label «تلاوة»
 - **The screen**: a tab bar under the title — «القرّاء» (the default), «الإذاعات» and «الأذان» —
   read from the right, like the rest of the app. Left/Right switches section from anywhere on the
   screen; Down (or OK on the tab) enters the list and
-  Up from the first row goes back to the tabs. «القرّاء» holds «متابعة التلاوة» when a surah is
+  Up from the first row goes back to the tabs, and Up from the tabs reaches the ad in the corner
+  (Down comes back). «القرّاء» holds «متابعة التلاوة» when a surah is
   paused, then the forty-two reciters; «الإذاعات» holds the eleven live stations (and the resume row when
   a station was playing); «الأذان» holds today's five times (the next one in gold with the time left,
   OK plays that adhan now), «الأذان التلقائي» (OK switches it on or off), «المؤذن» (OK opens the 21

@@ -13,10 +13,15 @@ import java.util.function.LongSupplier;
  * The seats are the players of the game, in the order they joined; the TV maps seat i to player i.
  */
 final class GamePhoneRoom implements PhoneRoom {
-    static final int MAX_PLAYERS = 12, ANSWER_PER_SEC = 5, INBOX_MAX = 32, JOIN_PER_MIN = 20, WRONG_CODE_LOCK = 5;
+    static final int MAX_PLAYERS = 12, ANSWER_PER_SEC = 5, KEYS_PER_SEC = 12, INBOX_MAX = 32, JOIN_PER_MIN = 20, WRONG_CODE_LOCK = 5;
     static final long CONNECTED_MS = 6000, LOCK_MS = 60000, LOBBY_LIFE_MS = 10 * 60 * 1000;
     /** what a card is: a secret to read, a vote for one name, a few action buttons, a plain line to wait on, or a list to pick one from («pick»: `opts` are the choices, `acts` the numbers that can be chosen now), or a key to look at («key»: `text` is one character a cell, `opts` the cell words; it takes no answer), or a form of one or more short answers to type («text»: `opts` are the field labels) */
     static final String SECRET = "secret", VOTE = "vote", ACT = "act", WAIT = "wait", TEXT = "text", PICK = "pick", TILT = "tilt", KEY = "key", DRAW = "draw", ORDER = "order";
+    /** the whole-game cards (docs/GAMES-PHONES.md): a hand of dominoes («tiles»), a word that shows only under the finger («hold»), and buttons with their own words («say»: `opts` the words, `acts` their numbers).
+     *  What more they draw travels in the card's `x`, a JSON object the TV writes; one answer per card. */
+    static final String TILES = "tiles", HOLD = "hold", SAY = "say";
+    /** a keyboard for a line that everyone writes together («keys»: a tap is a number of `acts`, as many as they like; the TV keeps the line and writes it back into `x` with `more`) */
+    static final String KEYS = "keys";
     /** the action buttons of an «act» card */
     static final int ACT_OK = 0, ACT_SKIP = 1, ACT_FOUL = 2, ACT_BUZZ = 3, ACT_READY = 4;
 
@@ -24,12 +29,20 @@ final class GamePhoneRoom implements PhoneRoom {
 
     private static final class Seat {
         final QuizRoom.Player who; long lastSeen; boolean left;
-        int cardId; String kind = WAIT, title = "", text = "", note = ""; String[] opts = new String[0]; int[] acts = new int[0]; int self = -1;
+        int cardId; String kind = WAIT, title = "", text = "", note = ""; String[] opts = new String[0]; int[] acts = new int[0]; int self = -1; String more = ""; int person, tone;
         long firstAt; final ArrayDeque<Integer> inbox = new ArrayDeque<>(); final ArrayDeque<String> posted = new ArrayDeque<>(); final ArrayDeque<Long> sent = new ArrayDeque<>(); final ArrayDeque<Long> drawSent = new ArrayDeque<>(); final java.util.List<int[]> strokes = new java.util.ArrayList<>(); int drawPoints, drawRev;
         Seat(QuizRoom.Player who) { this.who = who; }
     }
 
     private final LongSupplier clock; private final Random rnd; final String code;
+    /** the TV's «simple look» (GamePrefs.simple): the phones leave the characters and the decoration out too */
+    private boolean simple;
+    synchronized void simple(boolean on) { if (on != simple) { simple = on; version++; } }
+    synchronized boolean simple() { return simple; }
+    /** the game's two colours on the TV, «#0c3e2e,#1b6b50»: the phones stand on the same ground */
+    private String ground = "";
+    synchronized void ground(int top, int low) { ground = String.format(java.util.Locale.US, "#%06x,#%06x", top & 0xFFFFFF, low & 0xFFFFFF); }
+    private int limit = MAX_PLAYERS;
     private Phase phase = Phase.LOBBY; private int version, serial; private long opened, lockedUntil; private int wrongCodes;
     private final List<Seat> seats = new ArrayList<>(); private final ArrayDeque<Long> joins = new ArrayDeque<>();
     private final java.util.LinkedHashSet<String> gone = new java.util.LinkedHashSet<>();
@@ -40,7 +53,8 @@ final class GamePhoneRoom implements PhoneRoom {
 
     // ---------------------------------------------------------------- the phones: join, state, answer, leave
 
-    @Override public synchronized QuizRoom.Result join(String c, String name, int color, String token) {
+    @Override public QuizRoom.Result join(String c, String name, int color, String token) { return join(c, name, color, token, null); }
+    @Override public synchronized QuizRoom.Result join(String c, String name, int color, String token, String person) {
         long now = clock.getAsLong();
         if (phase == Phase.CLOSED || (phase == Phase.LOBBY && now - opened > LOBBY_LIFE_MS)) return new QuizRoom.Result(false, "closed", null);
         if (now < lockedUntil) return new QuizRoom.Result(false, "locked", null);
@@ -53,13 +67,16 @@ final class GamePhoneRoom implements PhoneRoom {
         }
         wrongCodes = 0;
         Seat known = byToken(token);
-        if (known != null) { known.left = false; known.lastSeen = now; version++; return new QuizRoom.Result(true, null, known.who); }   // the same phone coming back keeps its seat
+        if (known != null && known.left && phase == Phase.LOBBY && active() >= limit) return new QuizRoom.Result(false, "full", null);   // it left, and someone else took the last place meanwhile
+        if (known != null) { known.left = false; known.lastSeen = now; version++; if (sitsElse(known)) known.person = GamePeople.free(people()); if (GamePeople.index(person) == known.person) known.tone = GamePeople.tone(person); return new QuizRoom.Result(true, null, known.who); }   // the same phone coming back keeps its seat
         if (phase != Phase.LOBBY) return new QuizRoom.Result(false, "closed", null);   // a game in play takes no one new
         String n = QuizRoom.cleanName(name);
         if (n.isEmpty()) return new QuizRoom.Result(false, "name", null);
-        if (active() >= MAX_PLAYERS) return new QuizRoom.Result(false, "full", null);
-        QuizRoom.Player p = new QuizRoom.Player(newToken(), unique(n), color >= 0 && color < QuizRoom.COLORS ? color : seats.size() % QuizRoom.COLORS, seats.size());
-        Seat s = new Seat(p); s.lastSeen = now; seats.add(s); version++;
+        if (active() >= limit) return new QuizRoom.Result(false, "full", null);
+        int who = GamePeople.index(person);
+        if (who >= 0 && sits(who)) return new QuizRoom.Result(false, "taken", null);   // two people on the same character: the second one chooses again
+        QuizRoom.Player p = new QuizRoom.Player(newToken(), unique(n), colour(color, who >= 0), seats.size());
+        Seat s = new Seat(p); s.lastSeen = now; s.person = who >= 0 ? who : GamePeople.free(people()); s.tone = GamePeople.tone(person); seats.add(s); version++;
         return new QuizRoom.Result(true, null, p);
     }
 
@@ -69,13 +86,16 @@ final class GamePhoneRoom implements PhoneRoom {
         if (s == null) return gone.contains(token) ? "{\"ok\":false,\"e\":\"gone\"}" : "{\"ok\":false,\"e\":\"token\"}";
         s.lastSeen = clock.getAsLong();
         StringBuilder b = new StringBuilder("{\"ok\":true,\"v\":").append(version).append(",\"ph\":\"").append(phase == Phase.LOBBY ? "lobby" : "play")
-            .append("\",\"me\":{\"n\":").append(QuizRoom.esc(s.who.name)).append(",\"k\":").append(s.who.color).append("},\"pl\":").append(active());
+            .append("\",\"me\":{\"n\":").append(QuizRoom.esc(s.who.name)).append(",\"k\":").append(s.who.color).append(",\"p\":").append(QuizRoom.esc(GamePeople.id(GamePeople.look(s.person, s.tone)))).append("},\"pl\":").append(active());
+        if (simple) b.append(",\"sm\":1");
+        if (!ground.isEmpty()) b.append(",\"gd\":\"").append(ground).append('"');
         b.append(",\"card\":{\"id\":").append(s.cardId).append(",\"kind\":").append(QuizRoom.esc(s.kind)).append(",\"title\":").append(QuizRoom.esc(s.title))
             .append(",\"text\":").append(QuizRoom.esc(s.text)).append(",\"note\":").append(QuizRoom.esc(s.note)).append(",\"self\":").append(s.self).append(",\"opts\":[");
         for (int i = 0; i < s.opts.length; i++) b.append(i > 0 ? "," : "").append(QuizRoom.esc(s.opts[i]));
         b.append("],\"acts\":[");
         for (int i = 0; i < s.acts.length; i++) b.append(i > 0 ? "," : "").append(s.acts[i]);
-        return b.append("]}}").toString();
+        b.append(']'); if (!s.more.isEmpty()) b.append(",\"x\":").append(s.more);
+        return b.append("}}").toString();
     }
 
     /** the phone answers the card it looks at (`q`); a card the TV has already replaced is refused (a stale tap), as is anything the card does not offer */
@@ -85,14 +105,15 @@ final class GamePhoneRoom implements PhoneRoom {
         if (phase != Phase.PLAY) return "phase";
         long now = clock.getAsLong();
         while (!s.sent.isEmpty() && now - s.sent.peekFirst() > 1000) s.sent.pollFirst();
-        if (s.sent.size() >= ANSWER_PER_SEC) return "rate";
+        if (s.sent.size() >= (KEYS.equals(s.kind) ? KEYS_PER_SEC : ANSWER_PER_SEC)) return "rate";
         s.sent.addLast(now);
         if (q != s.cardId) return "stale";
         boolean ok;
         switch (s.kind) {
             case VOTE: ok = a >= 0 && a <= s.opts.length && a != s.self && s.inbox.isEmpty(); break;   // one vote per card; a == opts.length is «ما أدري / ما اتفقنا»
-            case ACT: case TILT: ok = false; for (int t : s.acts) if (t == a) ok = true; break;   // a tilt card is an action card the phone also answers by tilting
-            case SECRET: ok = a == 0 && s.inbox.isEmpty(); break;
+            case ACT: case TILT: case KEYS: ok = false; for (int t : s.acts) if (t == a) ok = true; break;   // a tilt card is an action card the phone also answers by tilting
+            case SECRET: case HOLD: ok = a == 0 && s.inbox.isEmpty(); break;
+            case TILES: case SAY: { boolean on = false; for (int t : s.acts) if (t == a) on = true; ok = on && s.inbox.isEmpty(); break; }   // one tap per card: a second one, or two at once, changes nothing
             case KEY: { boolean on = false; for (int t : s.acts) if (t == a) on = true; ok = on && s.inbox.isEmpty(); break; }   // a key may carry numbers to choose (the captain's clue number)
             case PICK: { boolean on = false; for (int t : s.acts) if (t == a) on = true; ok = on && a >= 0 && a < s.opts.length && s.inbox.isEmpty(); break; }
             case ORDER: {   // «x» is the options' numbers in the order the phone chose, «2,0,1»: a permutation of 0..n-1, once
@@ -167,33 +188,67 @@ final class GamePhoneRoom implements PhoneRoom {
     synchronized int count() { return seats.size(); }
     synchronized int active() { int n = 0; for (Seat s : seats) if (!s.left) n++; return n; }
     synchronized String name(int seat) { return seats.get(seat).who.name; }
+    /** the character of a seat (GamePeople.IDS), and of every seat that is still here */
+    synchronized int person(int seat) { return seats.get(seat).person; }
+    /** the same with the skin tone its phone chose (GamePeople.look): what the pictures are drawn from */
+    synchronized int look(int seat) { Seat s = seats.get(seat); return GamePeople.look(s.person, s.tone); }
+    /** the colour a phone asked for; one that chose a character never chose a colour, so it gets a free one (the simple look tells the players apart by it) */
+    private int colour(int c, boolean any) {
+        if (c < 0 || c >= QuizRoom.COLORS) c = seats.size() % QuizRoom.COLORS;
+        if (any) for (int i = 0; i < QuizRoom.COLORS; i++) { int t = (c + i) % QuizRoom.COLORS; boolean on = false; for (Seat s : seats) if (!s.left && s.who.color == t) on = true; if (!on) return t; }
+        return c;
+    }
+    private int[] people() { int[] r = new int[seats.size()]; for (int i = 0; i < r.length; i++) r[i] = seats.get(i).left ? -1 : seats.get(i).person; return r; }
+    private boolean sits(int who) { for (Seat s : seats) if (!s.left && s.person == who) return true; return false; }
+    private boolean sitsElse(Seat me) { for (Seat s : seats) if (s != me && !s.left && s.person == me.person) return true; return false; }
+    @Override public synchronized String takenPeople() { StringBuilder b = new StringBuilder("["); for (Seat s : seats) if (!s.left) b.append(b.length() > 1 ? "," : "").append(QuizRoom.esc(GamePeople.IDS[s.person])); return b.append(']').toString(); }
+    /** how many this game seats: the phone after the last one is told that the room is full */
+    synchronized void limit(int max) { limit = Math.max(1, Math.min(MAX_PLAYERS, max)); }
+    /** for a test that looks at one phone's state */
+    synchronized String tokenOf(int seat) { return seats.get(seat).who.token; }
     synchronized int color(int seat) { return seats.get(seat).who.color; }
     synchronized List<String> names() { List<String> r = new ArrayList<>(); for (Seat s : seats) r.add(s.who.name); return r; }
     synchronized boolean connected(int seat) { Seat s = seats.get(seat); return !s.left && clock.getAsLong() - s.lastSeen < CONNECTED_MS; }
+    /** the player closed the page (one that is only asleep has not left) */
+    synchronized boolean left(int seat) { return seats.get(seat).left; }
     synchronized int version() { return version; }
     synchronized Phase phase() { return phase; }
 
     /** the lobby ends: nobody new joins (a phone that left is dropped now, so the seats are the players) */
-    synchronized void start() {
-        if (phase != Phase.LOBBY) return;
+    synchronized void start() { start(0, Integer.MAX_VALUE); }
+    /**
+     * The lobby ends with the ones who are in it now, and their names are the players: the count, the check and the freeze are one step, so a phone that leaves or joins on the
+     * server's thread at that moment is either in the game or not, never half. Null (and the lobby stays) when they are fewer than `min` or more than `max`.
+     */
+    synchronized String[] start(int min, int max) {
+        if (phase != Phase.LOBBY || active() < min || active() > max) return null;
         for (int i = seats.size() - 1; i >= 0; i--) if (seats.get(i).left) { gone.add(seats.get(i).who.token); seats.remove(i); }
         phase = Phase.PLAY; version++;
+        return names().toArray(new String[0]);
     }
+    /** the seats of the ones who are here, in their order: a phone that left the lobby keeps its number until the start, but it is not a player */
+    synchronized int[] sitting() { int[] r = new int[active()]; int k = 0; for (int i = 0; i < seats.size(); i++) if (!seats.get(i).left) r[k++] = i; return r; }
 
     /** `seat` shows a new card: the old one is gone, anything it had not yet sent is dropped. `self` is the option the phone may not choose (its own name in a vote) or -1. Returns the card's id. */
-    synchronized int card(int seat, String kind, String title, String text, String note, String[] opts, int[] acts, int self) {
+    synchronized int card(int seat, String kind, String title, String text, String note, String[] opts, int[] acts, int self) { return card(seat, kind, title, text, note, opts, acts, self, ""); }
+    /** the same with `more`, a JSON object of what this one phone draws besides the words (written by the TV, never by a phone) */
+    synchronized int card(int seat, String kind, String title, String text, String note, String[] opts, int[] acts, int self, String more) {
         Seat s = seats.get(seat);
         s.cardId = ++serial; s.kind = kind; s.title = clip(title); s.text = clip(text); s.note = clip(note);
-        s.opts = opts == null ? new String[0] : opts.clone(); s.acts = acts == null ? new int[0] : acts.clone(); s.self = self;
+        s.opts = opts == null ? new String[0] : opts.clone(); s.acts = acts == null ? new int[0] : acts.clone(); s.self = self; s.more = more == null ? "" : more;
         s.inbox.clear(); s.posted.clear(); s.strokes.clear(); s.drawPoints = 0; s.drawRev++; version++;
         return s.cardId;
     }
+    /** what the card draws changes (the shared line of «keys»), the card and what the phone has sent stay */
+    synchronized void more(int seat, String more) { Seat s = seats.get(seat); if (!s.more.equals(more)) { s.more = more; version++; } }
     synchronized void hold(int seat, String text) { card(seat, WAIT, "", text, "", null, null, -1); }
     /** every seat waits on the same line */
     synchronized void waitAll(String text) { for (int i = 0; i < seats.size(); i++) hold(i, text); }
 
     /** the first answer the phone sent for its current card, or -1 */
     synchronized int reply(int seat) { Integer a = seats.get(seat).inbox.peekFirst(); return a == null ? -1 : a; }
+    /** the same, but only when it answers the card `card` (the number card() gave): an answer to any other card is an old one and counts for nothing */
+    synchronized int reply(int seat, int card) { return card != 0 && seats.get(seat).cardId == card ? reply(seat) : -1; }
     /** the seat whose phone answered its current card first (a buzzer), or -1 when none has; seats on the same millisecond: the lower seat */
     synchronized int firstReplied() {
         int best = -1;
@@ -260,6 +315,8 @@ final class GamePhoneRoom implements PhoneRoom {
         return true;
     }
 
+    /** a word as JSON text, for the games that write a card's `x` */
+    static String esc(String v) { return QuizRoom.esc(v); }
     private Seat byToken(String t) { if (t == null || t.isEmpty()) return null; for (Seat s : seats) if (s.who.token.equals(t)) return s; return null; }
     private static String clip(String s) { return s == null ? "" : s.length() > 200 ? s.substring(0, 200) : s; }
     private String unique(String n) {

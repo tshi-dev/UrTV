@@ -13,7 +13,7 @@ public final class ForeheadGame {
     public enum Phase { READY, COUNT, PLAY, TURN_END, END }
 
     public static final int[] SECONDS = {45, 60, 90}, TURNS = {2, 3, 4};
-    public static final int MIN_TEAMS = 2, MAX_TEAMS = 4;
+    public static final int MIN_TEAMS = 1, MAX_TEAMS = 4;
     public static final long COUNT_MS = 3000;
 
     public final int teams, turnsEach; public final long turnMs; public final int[] score;

@@ -17,6 +17,7 @@ import android.os.Bundle;
  * And ".../setup": one row (running) while «إعداد تلفزيوني» runs a setup (SetupHold): the screensaver steps aside then.
  * And ".../adhan_on": one row (on 1 or 0), the adhan's switch, which the screensaver's settings show on their «الأذان» button. Nothing here
  * changes it: that button opens the adhan's page through the home, behind its family lock.
+ * 4.4: ".../ads", one row (takka, zadhm, playing): where the two ads may stand and whether they may move (docs/ADS.md).
  * 4.4: ".../kids", one row (on 1 or 0), kids mode, which the screensaver's page reads (no kick-off notice over it then); and
  * call("kickoff_whistle"), the whistle once for «جرّب التنبيه» (never over the adhan).
  */
@@ -36,6 +37,11 @@ public class NowPlayingProvider extends ContentProvider {
             k.addRow(new Object[]{sa.urtv.home.KidsNow.on(getContext()) ? 1 : 0});
             return k;
         }
+        if (uri != null && "ads".equals(uri.getLastPathSegment())) {   // 4.4 the two ads (read only, docs/ADS.md): whether Takka and Zadhm's line in the settings may be shown (AdRule), and whether anything plays (nothing moves then; Ads.playbackChanged says when it changes)
+            MatrixCursor k = new MatrixCursor(new String[]{"takka", "zadhm", "playing", "zadhm_shown", "zadhm_open"});
+            k.addRow(new Object[]{sa.urtv.home.Ads.games(getContext()) ? 1 : 0, sa.urtv.home.Ads.line(getContext()) ? 1 : 0, MusicService.carryOurPlaying() ? 1 : 0, sa.urtv.home.Ads.shown(getContext()), sa.urtv.home.Ads.opened(getContext())});
+            return k;
+        }
         if (uri != null && "pin_set".equals(uri.getLastPathSegment())) {   // «ابدأ بـ» «للصغار» waits for a PIN (read only: set or not, never the PIN)
             MatrixCursor k = new MatrixCursor(new String[]{"set"});
             k.addRow(new Object[]{sa.urtv.home.KidsNow.pinSet(getContext()) ? 1 : 0});
@@ -51,11 +57,10 @@ public class NowPlayingProvider extends ContentProvider {
             a.addRow(new Object[]{new Prefs(getContext()).adhanOn() ? 1 : 0});
             return a;
         }
-        if (uri != null && "clean_on".equals(uri.getLastPathSegment())) {   // the settings' «UrTV النظيف» row says when it is on (read only; CleanActivity changes it)
+        if (uri != null && "clean_on".equals(uri.getLastPathSegment())) {   // the settings' «الوضع البسيط» row says when it is on (read only; CleanActivity changes it)
             MatrixCursor a = new MatrixCursor(new String[]{"on", "factory", "prayer"});
-            a.addRow(new Object[]{getContext().getSharedPreferences("clean_mode", android.content.Context.MODE_PRIVATE).getBoolean("on", false) ? 1 : 0   /* CleanMode.PREFS / ON, read only */,
-                    sa.urtv.home.setup.SetupHook.factoryOff(getContext()) ? 1 : 0,
-                    "none".equals(getContext().getSharedPreferences("clean_mode", android.content.Context.MODE_PRIVATE).getString("prayer", "line")) ? 0 : 1   /* CleanMode.PRAYER, read only: the saver's page keeps its next-prayer line unless «بطاقة الصلاة» is «بدون» */});
+            a.addRow(new Object[]{sa.urtv.home.SimpleNow.on(getContext()) ? 1 : 0, sa.urtv.home.setup.SetupHook.factoryOff(getContext()) ? 1 : 0,
+                    sa.urtv.home.SimpleNow.prayer(getContext()) ? 1 : 0});   // the saver's page keeps its next-prayer line when the home does
             return a;
         }
         if (uri != null && "adhan_prayers".equals(uri.getLastPathSegment())) {

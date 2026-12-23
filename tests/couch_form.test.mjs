@@ -49,8 +49,8 @@ const SHOW = (id, name, when, ep) => ({ id, season: 2, number: ep, airdate: when
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const json = (r, j) => r.fulfill({ json: j, headers: { 'Access-Control-Allow-Origin': '*' } });
 const STOCKS = { '2222': { p: 27.45, v: 27.1, c: [27, 27.2, 27.45], at: NOW }, AAPL: { p: 231.4, v: 233, c: [233, 232, 231.4], at: NOW }, '1120': { p: 98.6, v: 98.6, c: [98, 98.6], at: NOW } };
-async function open(file, kinds, { data = true, state = 'before', width = 1548, u = 1, extra = '', at = NOW } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: Math.round(width * u), height: Math.round(128 * u) }, deviceScaleFactor: 1, timezoneId: 'Asia/Riyadh' });
+async function open(file, kinds, { data = true, state = 'before', width = 1548, height = 128, u = 1, extra = '', at = NOW, ink = '&hink=rgba(255,255,255,1)&hsub=rgba(255,255,255,0.8)' } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: Math.round(width * u), height: Math.round(height * u) }, deviceScaleFactor: 1, timezoneId: 'Asia/Riyadh' });
   if (data) await ctx.addInitScript(s => { try { localStorage.setItem('stocks:1120,2222,AAPL', JSON.stringify(s)); } catch (e) {} }, STOCKS);
   await ctx.route(/^https?:/, r => {
     const x = r.request().url();
@@ -70,7 +70,7 @@ async function open(file, kinds, { data = true, state = 'before', width = 1548, 
   p.on('pageerror', e => errors.push(e.message));
   p.on('console', m => { if (m.type() === 'error' && /UrTV card/.test(m.text())) errors.push(m.text()); });
   await p.clock.setFixedTime(at);
-  await p.goto('file://' + path.join(DIST, file) + `#city=${file === 'tv.html' ? 'الرياض' : 'Riyadh'}&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&widget=1&live=1&row=1&couch=1&u=${u}&hink=rgba(255,255,255,1)&hsub=rgba(255,255,255,0.8)&gap=0`
+  await p.goto('file://' + path.join(DIST, file) + `#city=${file === 'tv.html' ? 'الرياض' : 'Riyadh'}&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&widget=1&live=1&row=1&couch=1&u=${u}${ink}&gap=0`
     + `&home_panel=${kinds}${data ? '&teams=136013&leagues=Saudi-Arabian Pro League&stocks=2222,AAPL,1120&tasks=' + encodeURIComponent(TASKS.join('\n')) : ''}` + extra);
   await p.waitForFunction(() => document.querySelector('html.ready'), null, { timeout: 8000 }).catch(() => {});
   await p.waitForTimeout(data ? 1100 : 600);
@@ -89,7 +89,7 @@ async function open(file, kinds, { data = true, state = 'before', width = 1548, 
       }
       const t = q => { const e = w.querySelector(q); return e ? e.textContent.trim() : ''; };
       const cfa = w.querySelector('.cfa'), cfs = w.querySelector('.cfs');
-      out.push({ box: [b.left, b.top, b.right, b.bottom].map(v => +v.toFixed(1)), leaf, l: t('.cfl'), m: t('.cfm'), s: [...w.querySelectorAll('.cfs div')].map(e => e.textContent), cut: [...w.querySelectorAll('li, li *')].filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1 || e.className === 'cfm' && e.scrollHeight > e.clientHeight + 2).map(e => e.className + ' ' + e.textContent), size: parseFloat(getComputedStyle(w.querySelector('.cfm') || w).fontSize),
+      out.push({ box: [b.left, b.top, b.right, b.bottom].map(v => +v.toFixed(1)), leaf, l: t('.cfl'), m: t('.cfm'), fig: t('.cfg'), s: [...w.querySelectorAll('.cfs div')].map(e => e.textContent), cut: [...w.querySelectorAll('li, li *')].filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1 || e.className === 'cfm' && e.scrollHeight > e.clientHeight + 2).map(e => e.className + ' ' + e.textContent), size: parseFloat(getComputedStyle(w.querySelector('.cfm') || w).fontSize),
         album: w.classList.contains('cfalb'), a: cfa && cfa.getBoundingClientRect().toJSON(), sd: cfs && cfs.getBoundingClientRect().toJSON() });
     }
     return out;
@@ -104,7 +104,7 @@ function whole(c, u) {   // every word inside the card with air round it, the si
   return !out.length && !over && !c.cut.length ? '' : JSON.stringify([c.box, out, over, c.cut]);
 }
 const KINDS = ['nextprayer', 'nextmatch', 'hourly', 'prayers', 'prayerrow', 'forecast', 'matches', 'stocks', 'tasks', 'shows', 'today', 'year', 'smart', 'verse', 'hadith', 'wisdom', 'adhkar',
-  'matchday', 'livenow', 'minitable', 'nextmatches', 'yesterday', 'weekend', 'cuppath', 'formula', 'national', 'album'];
+  'matchday', 'livenow', 'minitable', 'nextmatches', 'yesterday', 'weekend', 'cuppath', 'formula', 'national', 'album', 'countdown'];
 const SHOTS = process.env.SHOTS, shot = async (p, n) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, n + '.png'), omitBackground: true }); };
 const only = process.env.ONLY ? process.env.ONLY.split(',') : KINDS;
 for (const file of ['tv.html', 'tv-en.html']) for (const data of [true, false]) for (const [u, tag] of data ? [[1, '1080'], [2 / 3, '720']] : [[1, '1080']]) {
@@ -119,6 +119,24 @@ for (const file of ['tv.html', 'tv-en.html']) for (const data of [true, false]) 
     await shot(p, `${file.replace('.html', '')}-${tag}-${data ? 'data' : 'empty'}-${set[0]}`);
     await ctx.close();
   }
+}
+// «العدّ التنازلي»: the person's own date first, else what comes next; the day itself has its own words; no digit of an occasion's day is made up (the moon decides it)
+for (const [what, file, extra, at, l, m, side] of [
+  ['the next occasion', 'tv.html', '', NOW, 'رمضان', /^بعد ٩[٤-٦] يومًا$/, /^١٤٤٨$/], ['in English', 'tv-en.html', '', NOW, 'Ramadan', /^In 9[4-6] days$/, /^1448$/],
+  ['their own date', 'tv.html', '&cd=2026-11-07&cdname=رحلة جدة', NOW, 'رحلة جدة', /^بعد يومين$/, /^٧ نوفمبر$/], ['tomorrow', 'tv.html', '&cd=2026-11-06&cdname=رحلة', NOW, 'رحلة', /^غداً$/, /^٦ نوفمبر$/],
+  ['the day itself', 'tv.html', '&cd=2026-11-05&cdname=رحلة', NOW, 'رحلة', /^اليوم$/, /^$/], ['a date that has passed gives way', 'tv.html', '&cd=2026-11-01&cdname=رحلة', NOW, 'رمضان', /^بعد/, /^١٤٤٨$/],
+  ['National Day is sure of its date', 'tv.html', '', Date.parse('2026-09-13T14:00:00Z'), 'اليوم الوطني', /^بعد ١٠ أيام$/, /^٢٣ سبتمبر$/], ['on National Day', 'tv.html', '', Date.parse('2026-09-23T14:00:00Z'), 'اليوم الوطني', /^كل عام والوطن بخير$/, /^$/],
+  ['with the national days off', 'tv.html', '&national=off', Date.parse('2026-09-13T14:00:00Z'), 'رمضان', /^بعد/, /^١٤٤٨$/], ['within Ramadan: the Eid, expected', 'tv.html', '', Date.parse('2027-02-20T14:00:00Z'), 'يوم التأسيس', /^بعد يومين$/, /^٢٢ فبراير$/],
+  ['the Eid', 'tv.html', '', Date.parse('2027-02-25T14:00:00Z'), 'عيد الفطر', /^بعد ١[٢-٤] يومًا$/, /^(٩|١٠) مارس,متوقّع$/]]) {
+  const { ctx, cards, errors } = await open(file, 'countdown', { width: 497, extra, at });
+  check(`the days left: ${what}`, !errors.length && cards[0].l === l && m.test(cards[0].m) && side.test(cards[0].s.join()) && !whole(cards[0], 1), JSON.stringify([cards[0], errors]));
+  await ctx.close();
+}
+// the person's club in the table: its place in words, its points and its games, counted as Arabic counts them
+for (const [file, m, s] of [['tv.html', 'الهلال الأول', '٣٠ نقطة,١٠ مباريات'], ['tv-en.html', 'Al-Hilal, 1st', '30 points,10 matches']]) {
+  const { ctx, cards } = await open(file, 'minitable', { width: 497 });
+  check(`${file}: the club's place in the table`, cards[0].m.replace('Al Hilal', 'Al-Hilal') === m && cards[0].s.join() === s, JSON.stringify(cards[0]));
+  await ctx.close();
 }
 // the Quran's words are drawn in their own face only (assets/fonts/UthmanicHafs-NOTICE.txt), and measured in it
 {
@@ -148,11 +166,70 @@ for (const file of ['tv.html', 'tv-en.html']) for (const data of [true, false]) 
 {
   const { p, ctx, cards } = await open('tv.html', 'nextprayer,nextmatch,hourly');
   check('three cards: equal, 28 px apart, the first at the right (the tray’s own edges)', cards.length === 3 && Math.abs(cards[0].box[2] - 1548) < 1 && Math.abs(cards[2].box[0]) < 1 && Math.abs(cards[0].box[0] - cards[1].box[2] - 28) < 1, JSON.stringify(cards.map(c => c.box)));
-  check('the approved words: the next prayer, the match, the weather', cards[0].l === 'الصلاة القادمة' && /^\S+ [٠-٩:]+$/.test(cards[0].m) && /^بعد/.test(cards[0].s[0]) && cards[1].l === 'مباراة فريقك' && cards[1].m === 'الهلال × النصر' && cards[1].s[0] === 'غداً'
-    && cards[2].l === 'الرياض' && cards[2].m === '١٤° صافي' && cards[2].s.join() === 'العظمى ٢١°,الصغرى ٩°', JSON.stringify(cards.map(c => [c.l, c.m, c.s])));
+  check('the approved words: the next prayer, the match, the weather', cards[0].l === 'الصلاة القادمة' && /^\S+ [٠-٩:]+$/.test(cards[0].m) && /^بعد [٠-٩]+ د$/.test(cards[0].fig) && cards[1].l === 'مباراة فريقك' && cards[1].m === 'الهلال × النصر' && cards[1].s[0] === 'غداً'
+    && cards[2].l === 'الرياض' && cards[2].m === '١٤° صافي' && /^٦٧٨٩$|^٦١٦°٧١٧°٨١٨°٩١٩°$/.test(cards[2].fig), JSON.stringify(cards.map(c => [c.l, c.m, c.s])));
   const bg = await p.evaluate(() => [...document.querySelectorAll('.mid .week')].map(w => getComputedStyle(w).backgroundColor + getComputedStyle(w).backdropFilter));
   check('no glass of the page’s own (the launcher draws it once)', bg.every(b => /rgba\(0, 0, 0, 0\)/.test(b) && !/blur/.test(b)), bg.join());
   await ctx.close();
+}
+// 4.4 «ترتيب الشاشة» and «بطاقاتك»: the big card with its small facts, the column, the cards' own words for the launcher's pictures, a card moved by hand
+const spill = () => CARDS.filter(c => c.el.offsetParent).map(c => { const b = c.el.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(c.el.querySelector('.cfa')); const t = r.getBoundingClientRect();
+  return t.left < b.left - 1 || t.right > b.right + 1 || t.top < -1 || t.bottom > innerHeight + 1 ? c.kind : ''; }).filter(Boolean).join();
+for (const [file, kinds] of [['tv.html', 'nextprayer,nextmatch,hourly'], ['tv-en.html', 'nextmatch,verse,stocks'], ['tv.html', 'hadith,tasks,minitable']]) {
+  const { p, ctx } = await open(file, kinds, { extra: '&big=1', height: 168 });
+  const q = await p.evaluate(spill), n = await p.evaluate(() => [CARDS[0].el.offsetWidth, ...CARDS.slice(1).map(c => c.el.offsetWidth), ...CARDS.slice(1).map(c => +!!c.el.querySelector('.cfs')), +!!CARDS[1].el.querySelector('.txt')]);
+  check(`${file} one big card, ${kinds}: every word inside, the first is the wide one, a fact has two lines and never a piece of a text`, !q && n[0] > 2 * Math.max(n[1], n[2]) && Math.max(n[1], n[2]) <= 321 && !n[3] && !n[4] && !n[5], q + JSON.stringify(n));
+  await ctx.close();
+}
+{
+  const { p, ctx } = await open('tv.html', 'nextprayer,nextmatch,hourly', { width: 430, height: 428, extra: '&col=1' });
+  const q = await p.evaluate(spill), b = await p.evaluate(() => CARDS.map(c => { const r = c.el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); }));
+  check('the column: three cards one under the other, 128 high and 22 apart, every word inside', !q && JSON.stringify(b) === '[[0,0,430,128],[0,150,430,128],[0,300,430,128]]', q + JSON.stringify(b));
+  await ctx.close();
+}
+{
+  const { p, ctx } = await open('tv.html', 'nextprayer,nextmatch,hourly', {});
+  const r = await p.evaluate(() => { const o = () => CARDS.map(c => c.kind + ':' + c.i + ':' + liveRect(c.kind).split(',')[0]).join(' '); setLiveFocus(true, 'nextmatch'); couchHold('nextmatch'); const ring = getComputedStyle(CARDS[1].el).boxShadow, a = o(); couchSwap('nextmatch', 'hourly'); couchSwap('nextmatch', 'nobody'); const b = o(), held = document.querySelectorAll('.held.lf').length; couchHold(''); return { ring, a, b, held, left: document.querySelectorAll('.held').length }; });
+  const x = s => s.split(' ').map(v => v.split(':')[2]).join();
+  check('every card takes the focus, its ring drawn (inset, 4 px)', /inset/.test(r.ring) && /4px/.test(r.ring), r.ring);
+  check('a card in the hand changes places with the next one: the places stay, the words and the focus go with their card', r.a.startsWith('nextprayer:0:') && r.b.replace(/:[^ ]*/g, '') === 'nextprayer hourly nextmatch' && / hourly:1:.* nextmatch:2:/.test(r.b) && x(r.a) === x(r.b) && r.held === 1 && r.left === 0, JSON.stringify(r));
+  await ctx.close();
+}
+// a card's small picture: the day's arc, the next hours, a share's line; the words they stand for are in cardWords for the launcher, and back in the card where a picture does not fit
+for (const file of ['tv.html', 'tv-en.html']) for (const u of [1, 2 / 3]) for (const pale of [false, true]) {
+  const { p, ctx, cards } = await open(file, 'nextprayer,hourly,stocks', { u, ...(pale ? { ink: '&hink=rgba(29,32,38,1)&hsub=rgba(29,32,38,0.75)' } : {}) });
+  const r = await p.evaluate(() => ({ w: JSON.parse(cardWords()), at: [...document.querySelectorAll('.cfg')].map(e => { const c = e.closest('.week').getBoundingClientRect(), b = e.getBoundingClientRect(), t = e.closest('li').querySelector('.cfm'), g = document.createRange(); g.selectNodeContents(t);
+    const m = g.getBoundingClientRect(); return b.width > 90 * innerWidth / 1548 && b.left >= c.left && b.right <= c.right && b.top >= c.top + 4 && b.bottom <= c.bottom - 4 && (b.right <= m.left || b.left >= m.right); }),
+    hours: [...document.querySelectorAll('.cfg.hrs i')].map(e => e.textContent), arc: (document.querySelector('.cfg.arc i') || {}).textContent, dw: document.querySelectorAll('.cfg.ln.dw').length, ink: getComputedStyle(document.querySelector('.cfg.arc .dn')).stroke }));
+  const G = Object.fromEntries(r.w.map(x => [x.k, x.g || {}])), en = file !== 'tv.html';
+  check(`${file} ${u < 1 ? '720' : '1080'}${pale ? ' pale' : ''}: the arc, the hours and the line are in their cards, clear of the strong line`, cards.length === 3 && r.at.length === 3 && r.at.every(Boolean) && cards.every(c => !whole(c, u)), JSON.stringify([r.at, cards.map(c => whole(c, u))]));
+  check(`${file} ${u < 1 ? '720' : '1080'}${pale ? ' pale' : ''}: their numbers are the day's own`, G.nextprayer.a > .45 && G.nextprayer.a < .55 && r.arc === G.nextprayer.c && (en ? /\d/ : /[٠-٩]/).test(r.arc) && G.hourly.h.length === 4 && r.hours.join() === G.hourly.h.map(x => x[0]).join() && (en ? /^6$/ : /^٦$/).test(r.hours[0]) && G.stocks.l.join() === '0,44,100' && G.stocks.u === 1 && !r.dw
+    && r.w.every(x => x.s.length) && r.ink === (pale ? 'rgb(184, 106, 0)' : 'rgb(255, 208, 138)'), JSON.stringify(r));
+  await shot(p, `fig-${file.replace('.html', '')}-${u < 1 ? 720 : 1080}${pale ? '-pale' : ''}`);
+  await ctx.close();
+}
+for (const [kind, width] of [['nextprayer', 330], ['hourly', 280], ['stocks', 330]]) {
+  const { ctx, cards } = await open('tv.html', kind, { width });
+  check(`${kind}: no room for the picture: the lines it stands for, in its place`, !cards[0].fig && cards[0].s.length > 0 && !whole(cards[0], 1), JSON.stringify(cards[0]));
+  await ctx.close();
+}
+{
+  const { p, ctx, cards } = await open('tv.html', 'nextprayer', { width: 497, at: NOW + 2 * H });   // 19:00, just after Isha: the longest wait of the day
+  const r = await p.evaluate(() => { const i = document.querySelector('.cfg.arc i'), g = document.createRange(); g.selectNodeContents(i); const b = g.getBoundingClientRect(), v = i.parentNode.firstChild.getBoundingClientRect(), top = (b.top + 5 - v.top) / .95 + 10; return [b.width, 2 * .95 * (Math.sqrt(107 * 107 - (131.25 - top) ** 2)), i.textContent, b.bottom]; });
+  check('the longest wait fits under the arc: its words are narrower than the arc at their own height', r[0] < r[1] - 4 && r[3] < 122 && !whole(cards[0], 1), JSON.stringify(r));
+  await shot(p, 'fig-long');
+  await ctx.close();
+}
+for (const file of ['tv.html', 'tv-en.html']) {
+  const all = ['nextprayer', 'prayers', 'prayerrow', 'verse', 'hadith', 'adhkar', 'wisdom', 'nextmatch', 'matches', 'nextmatches', 'matchday', 'livenow', 'minitable', 'yesterday', 'weekend', 'cuppath', 'national', 'formula', 'hourly', 'forecast', 'stocks', 'tasks', 'today', 'smart', 'album', 'shows', 'year', 'countdown'];
+  const { p, ctx } = await open(file, all.join(), { extra: '&gallery=1' });
+  const w = await p.evaluate(() => JSON.parse(cardWords())), said = w.filter(x => !x.none);
+  check(`${file} «بطاقاتك»: every card says its words, the photo album aside (${said.length} with words, ${w.length - said.length} with nothing to say)`, w.length === all.length - 1 && w.every(x => x.none || x.l && x.m && x.s.length <= 2), JSON.stringify(all.filter(k => !w.some(x => x.k === k)).concat(w.filter(x => !x.none && !(x.l && x.m)))));
+  check(`${file} a card with nothing says so, and no word of it is given`, w.filter(x => x.none).every(x => ['livenow', 'matchday'].includes(x.k) && !x.m), JSON.stringify(w.filter(x => x.none)));
+  await ctx.close();
+  const q = await open(file, 'nextprayer,nextmatch,hourly,verse', {});
+  check(`${file} without #gallery=1 there are three cards, as always`, q.cards.length === 3, String(q.cards.length));
+  await q.ctx.close();
 }
 await browser.close();
 console.log(failed ? failed + ' failed' : 'all passed');

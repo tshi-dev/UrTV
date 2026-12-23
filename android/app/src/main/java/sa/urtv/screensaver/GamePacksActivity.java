@@ -13,6 +13,9 @@ import java.util.List;
 public class GamePacksActivity extends GameActivity {
     private List<GamePacks.Pack> rows = new ArrayList<>();
     private int sel, col, first;   // col: 0 «احتفظ دائمًا» / «تلقائي», 1 «حذف الآن»; first: the row at the top (the list scrolls)
+    private ReciterStore clips; private static final String CLIPS = "reciter-clips";
+    private boolean clips(GamePacks.Pack p) { return p.id.equals(CLIPS); }
+    private boolean keep(GamePacks.Pack p) { return clips(p) ? clips.pack.keep() : GamePackStore.mode(this, p.id) == GamePacks.KEEP; }
     private static final int FIT = 6;   // the rows that stand on the screen at once
 
     @Override protected String id() { return "packs"; }
@@ -29,6 +32,8 @@ public class GamePacksActivity extends GameActivity {
             for (GamePacks.Pack p : rows) known |= p.id.equals(pid);
             if (!known) rows.add(new GamePacks.Pack(pid, pid, pid, 0, f.length(), ""));
         }
+        if (new java.io.File(getFilesDir(), "reciter/state.txt").isFile()) clips = ReciterStore.of(this);   // «من القارئ؟» keeps its own clips (docs/GAMES-QURAN.md): the same line, the same two buttons
+        if (clips != null && clips.pack.accepted()) rows.add(0, new GamePacks.Pack(CLIPS, "مقاطع «من القارئ؟»", "The Reciter: clips", 0, 1, "", "", "", 0));
         GamePackStore.ensure(this, "", null);   // the newest index, for the next time this screen opens
     }
 
@@ -38,13 +43,13 @@ public class GamePacksActivity extends GameActivity {
         first = scrollTo(rows.size(), sel, first, FIT);
         for (int i = first; i < rows.size() && i < first + FIT; i++) {
             GamePacks.Pack p = rows.get(i);
-            boolean on = GamePackStore.installed(this, p.id), keep = GamePackStore.mode(this, p.id) == GamePacks.KEEP;
+            boolean on = clips(p) ? clips.pack.count() > 0 : GamePackStore.installed(this, p.id), keep = keep(p);
             float y = 232 + (i - first) * 120;
-            long bytes = GamePackStore.size(this, p.id) > 0 ? GamePackStore.size(this, p.id) : p.bytes;
+            long bytes = clips(p) ? clips.pack.onDisk() : GamePackStore.size(this, p.id) > 0 ? GamePackStore.size(this, p.id) : p.bytes;
             boolean fresh = p.isNew(System.currentTimeMillis());
             root.addView(text(clip(p.name(en), 52, fresh ? 700 : 900), 52, L.ink, true), at(fresh ? 760 : 960, 64, 96, y));
             if (fresh) { TextView tag = centered(S.t("جديد"), 34, L.onSaff, true); tag.setBackgroundColor(L.saff); root.addView(tag, at(120, 48, 96 + 780, y + 8)); }
-            root.addView(text((on ? S.t("محمّلة") : S.t("غير محمّلة")) + ": " + num(Math.max(1, Math.round(bytes / 1000f))) + " KB" + (p.count > 0 ? "   " + S.t("%s سؤال", num(p.count)) : ""), 36, L.ink(0xCC), false), at(960, 48, 96, y + 62));
+            root.addView(text((on ? S.t("محمّلة") : S.t("غير محمّلة")) + ": " + (clips(p) ? num(Math.round(bytes / 1e6f)) + " MB" : num(Math.max(1, Math.round(bytes / 1000f))) + " KB") + (clips(p) ? "   " + S.t("%s مقطع", num(clips.pack.count())) : p.count > 0 ? "   " + S.t("%s سؤال", num(p.count)) : ""), 36, L.ink(0xCC), false), at(960, 48, 96, y + 62));
             root.addView(button(keep ? S.t("احتفظ دائمًا") : S.t("تلقائي"), sel == i && col == 0), at(360, 88, 1100, y));
             root.addView(button(S.t("حذف الآن"), sel == i && col == 1), at(300, 88, 1480, y));
         }
@@ -67,6 +72,7 @@ public class GamePacksActivity extends GameActivity {
         if (dx != 0) { col = dx > 0 ? 1 : 0; redraw(); return; }
         if (!ok) return;
         GamePacks.Pack p = rows.get(sel);
+        if (clips(p)) { if (col == 0) clips.pack.keep(!clips.pack.keep()); else { clips.pack.delete(); rows.remove(sel); sel = Math.max(0, Math.min(sel, rows.size() - 1)); } redraw(); return; }
         if (col == 0) GamePackStore.setMode(this, p.id, GamePackStore.mode(this, p.id) == GamePacks.KEEP ? GamePacks.AUTO : GamePacks.KEEP);
         else GamePackStore.delete(this, p.id);
         redraw();

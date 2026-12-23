@@ -391,7 +391,7 @@ final class Prefs {
         {"shows", "جديد المسلسلات"}, {"prayers", "مواقيت الصلاة اليوم"}, {"forecast", "طقس الأيام القادمة"}, {"hourly", "طقس الساعات القادمة"}, {"prayerrow", "الصلوات في صف"}, {"nextprayer", "الصلاة القادمة"},
         {"matches", "مباريات فرقك القادمة"}, {"nextmatch", "مباراة فريقك القادمة"}, {"matchday", "مباراة اليوم"}, {"livenow", "مباشر الآن"}, {"minitable", "جدول الترتيب"}, {"nextmatches", "مباراة كل فريق القادمة"}, {"yesterday", "نتائج أمس"}, {"weekend", "نهاية الأسبوع"}, {"cuppath", "طريق الكأس"}, {"formula", "فورمولا ١"}, {"national", "المنتخب السعودي"}, {"verse", "آية أو حديث اليوم"}, {"hadith", "حديث اليوم"}, {"wisdom", "حكمة اليوم"},
         {"adhkar", "أذكار الصباح والمساء"}, {"stocks", "الأسهم"}, {"tasks", "المهام"}, {"year", "السنة"},
-        {"smart", "البطاقة الذكية"}, {"today", "يومك"}, {"album", "ألبوم صوري"},
+        {"smart", "البطاقة الذكية"}, {"today", "يومك"}, {"album", "ألبوم صوري"}, {"countdown", "العدّ التنازلي"},
         {"none", "لا شيء"},
     };
 
@@ -449,6 +449,7 @@ final class Prefs {
         {"smart", "تختار لك البطاقة المناسبة للوقت"},
         {"album", "صورك واحدة بعد الأخرى بتلاشٍ ناعم، وتاريخ الصورة تحتها"},
         {"today", "الصلاة القادمة ووقتها، والمباراة القادمة لفرقك، وأول مهمة مفتوحة، والمناسبة القادمة وكم يوم باقي"},
+        {"countdown", "كم يوم باقي على تاريخك أنت، ثم أقرب المناسبات: رمضان والعيدين والحج واليوم الوطني"},
         {"none", "بدون بطاقة"},
     };
     static final String[][] CARD_STYLE_ABOUT = {
@@ -620,12 +621,18 @@ final class Prefs {
         String[] st = Parts.start(key);
         if (st == null) return;
         setStartSeen();
-        if (st[4] == null) return;   // «خلّه مثل ما هو»
+        if (st[4] == null) return;   // «خلّه مثل ما هو»; and «الوضع البسيط», which the home holds (StartActivity opens its page)
         if (!st[3].isEmpty()) setPreset(st[3]);
-        // «بسيط»: the owner's «never fewer than five apps» holds by itself: the apps bar's smallest choice is five (FAV_BARS)
         sp.edit().putString("partsOff", Parts.clean(st[4])).putString("start", key).apply();
         lookChanged();
     }
+
+    /** 4.4 «ترتيب الشاشة» (the owner's «yes» on four pictures, 22 Dec): where «كنبة»'s cards are; the home's CouchPlan.PLACES. Another look keeps its own place for them */
+    static final String[] CARDS_PLACES = {"row", "one", "side", "none"};
+    static final String[] CARDS_PLACE_NAMES = {"صف بطاقات", "بطاقة كبيرة", "بطاقات على الجنب", "بلا بطاقات"};
+    String cardsPlace() { String v = sp.getString("cardsPlace", CARDS_PLACES[0]); return java.util.Arrays.asList(CARDS_PLACES).contains(v) ? v : CARDS_PLACES[0]; }
+    void setCardsPlace(String v) { if (java.util.Arrays.asList(CARDS_PLACES).contains(v)) sp.edit().putString("cardsPlace", v).apply(); }
+    static String cardsPlaceLabel(String v) { return CARDS_PLACE_NAMES[Math.max(0, java.util.Arrays.asList(CARDS_PLACES).indexOf(v))]; }
 
     String sideCards() { String v = sp.getString("sideCards", SIDE_CARDS_DEFAULT); return java.util.Arrays.asList(SIDE_CARDS).contains(v) ? v : "off"; }
     void setSideCards(String v) { if (java.util.Arrays.asList(SIDE_CARDS).contains(v)) sp.edit().putString("sideCards", v).apply(); }
@@ -695,9 +702,25 @@ final class Prefs {
 
     /**
      * A14 «الوضع الخفيف»: the person's choice over what the TV found: "on" is LOW (every cut: fewer animations, slower refresh, smaller photos, no blur),
-     * "off" is never LOW (a TV found LOW keeps MID's cheap memory cuts, nothing the person sees), "auto" (the default) what was found. The same rule as the home's Ram.liteTier.
+     * "off" is never LOW (a TV found LOW keeps MID's cheap memory cuts, nothing the person sees), "auto" (the default) the same as "off" since 4.4 (never by itself: the home offers it), but a TV that was light on "auto" before keeps it ({@code kept}). The same rule as the home's Ram.liteTier.
      */
-    static int liteTier(int found, String lite) { return "on".equals(lite) ? RAM_LOW : "off".equals(lite) ? Math.max(found, RAM_MID) : found; }
+    static int liteTier(int found, String lite, boolean kept) { return "on".equals(lite) ? RAM_LOW : "auto".equals(lite) && kept ? found : Math.max(found, RAM_MID); }
+
+    /** was this app here before the update that stopped the automatic light mode? Decided once, at its first start (its own file: never in a backup) */
+    private static boolean liteKept(Context c) {
+        android.content.SharedPreferences s = c.getSharedPreferences("ram", Context.MODE_PRIVATE);
+        if (s.contains("kept")) return s.getBoolean("kept", false);
+        boolean was = !FreshInstall.is(c);
+        s.edit().putBoolean("kept", was).apply();
+        return was;
+    }
+
+    /** the tier the TV itself has (its memory and cores), whatever «الوضع الخفيف» says */
+    static int ramFound(Context c) {
+        boolean flag = false;
+        try { flag = ((android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).isLowRamDevice(); } catch (RuntimeException ignored) { }
+        return ramTier(flag, ramMb(c), Runtime.getRuntime().availableProcessors());
+    }
 
     static final String[] LITE = {"auto", "on", "off"};
     String lite() { String v = sp.getString("lite", "auto"); return "on".equals(v) || "off".equals(v) ? v : "auto"; }
@@ -710,13 +733,11 @@ final class Prefs {
     /** This TV's tier, read once (a forced tier from `saver.sh ramtier` wins, from the next start of the app). The one place that decides. */
     static int ramTier(Context c) {
         if (ramTier < 0) {
-            boolean flag = false;
-            try { flag = ((android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).isLowRamDevice(); } catch (RuntimeException ignored) { }
-            int t = ramTier(flag, ramMb(c), Runtime.getRuntime().availableProcessors());
+            int t = ramFound(c);
             // review F141 (the owner, 1 Dec): a slow processor never turns «الوضع الخفيف» on by itself: it is SUGGESTED once (LiteSuggest, the settings), the person says yes   // 4.4 beta 4: a slow processor is LOW too (CpuClass, the home's Ram the same); «إيقاف» below still wins
             try {
                 android.content.SharedPreferences s = c.getSharedPreferences("settings", Context.MODE_PRIVATE);
-                t = liteTier(t, s.getString("lite", "auto"));   // A14 «الوضع الخفيف»
+                t = liteTier(t, s.getString("lite", "auto"), liteKept(c));   // A14 «الوضع الخفيف»
                 int f = ramNamed(s.getString("ramtier", ""));
                 if (f >= 0) t = f;   // the tester's switch wins
             } catch (RuntimeException ignored) { }
@@ -791,6 +812,20 @@ final class Prefs {
     void setOccasion(boolean v) { sp.edit().putBoolean("occasion", v).apply(); }
     boolean nightDim() { return sp.getBoolean("nightDim", true); }
     void setNightDim(boolean v) { sp.edit().putBoolean("nightDim", v).apply(); }
+    /** 4.4 «صور ليلية» (NightPics): dark pictures and soft words from Isha to Fajr, on the home and the screensaver; off by default. While it is on «تعتيم الليل» does not dim */
+    boolean nightPics() { return sp.getBoolean("nightPics", false); }
+    void setNightPics(boolean v) { sp.edit().putBoolean("nightPics", v).apply(); if (v) OwnDark.soon(ctx, null); }
+    /** the row's own line: from when to when, and what happens to the person's own photos */
+    String nightPicsLabel() {
+        if (!nightPics()) return "متوقف";
+        int all = Own.count(ctx), dark = NightPics.numbers(OwnDark.known(ctx), all).length;
+        boolean home = !"off".equals(homeMineEffective()) && !Own.ALBUM.equals(homeMineEffective()), saver = !Own.ALBUM.equals(Own.mode(ctx));
+        boolean theirs = all > 0 && (home || saver), only = Own.ONLY.equals(homeMineEffective()) || Own.ONLY.equals(Own.mode(ctx));
+        if (cityChosen()) return !theirs ? "مفعّل من العشاء إلى الفجر، صور غامقة بدل خلفيتك" : dark == 0 ? "مفعّل من العشاء إلى الفجر، صورنا بدل صورك الفاتحة"
+                : NightPics.alone(dark, all, only) ? "مفعّل من العشاء إلى الفجر، الغامق من صورك" : "مفعّل من العشاء إلى الفجر، صورك الغامقة وصورنا";
+        return !theirs ? "مفعّل من ٨ مساءً إلى ٥ الفجر، صور غامقة" : dark == 0 ? "مفعّل من ٨ مساءً إلى ٥ الفجر، صورنا الغامقة"
+                : NightPics.alone(dark, all, only) ? "مفعّل من ٨ مساءً إلى ٥ الفجر، صورك الغامقة" : "مفعّل من ٨ مساءً إلى ٥ الفجر، صورك الغامقة وصورنا";
+    }
     boolean tasksPill() { return sp.getBoolean("tasksPill", true); }
     void setTasksPill(boolean v) { sp.edit().putBoolean("tasksPill", v).apply(); }
 
@@ -963,7 +998,7 @@ final class Prefs {
      * cards never show it.
      */
     String screenUrl(Context c, boolean start) {
-        String url = dashboardUrl(c) + CleanMask.fragment(CleanMask.state(c))   // «UrTV النظيف»: the page shows the photo and the clock only
+        String url = dashboardUrl(c) + CleanMask.fragment(CleanMask.state(c))   // «الوضع البسيط»: the page shows the photo and the clock only
             + (kickoff() && NowPlayingBridge.kidsOn(c) ? "&kids=1" : "");   // 4.4 kids mode: no kick-off notice over the screensaver
         if (!cityNoteDue()) return url;
         if (start) sp.edit().putInt("cityNoteShown", sp.getInt("cityNoteShown", 0) + 1).apply();
@@ -1023,7 +1058,7 @@ final class Prefs {
             + (clearText() ? "&clear=1" : "")   // «نص أوضح»: the page rewrites its greys to full ink
             + (lowRam(ctx) ? "&lowram=1" : midRam(ctx) ? "&midram=1" : "")   // a weak TV (a user report on 4.1, lag): the page's slower timers, no seconds, no transitions
             + HomeExit.fragment(homeExit())
-            + (occasion() ? "" : "&occasion=0") + (nightDim() ? "" : "&nightdim=0") + (tasksPill() ? "" : "&taskspill=0")
+            + (occasion() ? "" : "&occasion=0") + (nightDim() ? "" : "&nightdim=0") + (nightPics() ? "&nightpics=" + (cityChosen() ? NightPics.TIMES : NightPics.CLOCK) : "") + (tasksPill() ? "" : "&taskspill=0")
             + (backSaver() ? "&backsaver=1" : "") + (backTwice() ? "&backtwice=1" : "")
             + (fbHideDone() ? "&fbhide=1" : "") + (kickoff() ? "" : "&ko=0") + (kickoffGoal() ? "&kogoal=1" : "") + (kickoffEnd() ? "&koend=1" : "") + (dateNum() ? "&datenum=1" : "") + (searchPill() ? "&searchpill=1" : "")   // the football home without the games that ended
             + "&cardstyle=" + cardStyle()
@@ -1070,7 +1105,8 @@ final class Prefs {
     /** The owner's own photos: how many and mix/only; nothing at all while there are none, so the page is as before. «ألبوم صوري» adds its two choices only when they are not the defaults. */
     private String ownParam() {
         int n = Own.count(ctx);
-        return n == 0 ? "" : "&own=" + n + "&ownmode=" + Own.mode(ctx) + albumParam();
+        if (n > 0 && nightPics()) OwnDark.soon(ctx, null);   // a photo added since: known at the next start
+        return n == 0 ? "" : "&own=" + n + "&ownmode=" + Own.mode(ctx) + (nightPics() ? "&owndark=" + OwnDark.known(ctx) : "") + albumParam();
     }
 
     /** «ألبوم صوري» (card album): a photo every 4 s with a crossfade (the default) or one a minute; the photo's date under it (on by default). */

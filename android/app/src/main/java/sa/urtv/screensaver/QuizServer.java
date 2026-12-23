@@ -178,8 +178,8 @@ final class QuizServer {
         if (post && path.equals("/api/join")) {
             Map<String, String> p = form(body);
             if (!room.code().equals(p.get("c"))) wrongCode(ip);
-            QuizRoom.Result r = room.join(p.get("c"), p.get("n"), num(p.get("k"), -1), p.get("t"));
-            json(c, r.ok ? "{\"ok\":true,\"t\":" + QuizRoom.esc(r.player.token) + ",\"n\":" + QuizRoom.esc(r.player.name) + ",\"k\":" + r.player.color + "}" : "{\"ok\":false,\"e\":\"" + r.error + "\"}");
+            QuizRoom.Result r = room.join(p.get("c"), p.get("n"), num(p.get("k"), -1), p.get("t"), p.get("p"));
+            json(c, r.ok ? "{\"ok\":true,\"t\":" + QuizRoom.esc(r.player.token) + ",\"n\":" + QuizRoom.esc(r.player.name) + ",\"k\":" + r.player.color + "}" : "{\"ok\":false,\"e\":\"" + r.error + "\"" + ("taken".equals(r.error) ? ",\"tk\":" + room.takenPeople() : "") + "}");
             return;
         }
         if (post && path.equals("/api/answer")) {

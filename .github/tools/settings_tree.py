@@ -49,7 +49,7 @@ PHONE = {"city": "المدينة", "home_cards": "البطاقة الأولى", 
          "adhan_fajr_voice": "الأذان", "adhan_volume": "الأذان", "adhan_prayers": "الأذان لكل صلاة", "sleep_minutes": None, "saver_idle": "بدء شاشة التوقف بعد", "lang": "اللغة",
          "fav_bar": "تطبيقات في الشريط"}
 # the control centre's rows (ControlCenter.ROWS) that open a setting's row; the others are actions or screens of their own
-CONTROL = {"net": None, "sound": None, "speed": None, "ours": None, "games": None, "city": "المدينة", "tv": None, "apps": None, "saver": None, "adhan": None, "black": None}
+CONTROL = {"net": None, "sound": None, "speed": None, "ours": None, "games": None, "city": "المدينة", "tv": None, "apps": None, "saver": None, "adhan": None, "black": None, "restart": None}
 YES, NO = "مفعّل", "متوقف"
 # a row's command where docs/SETTINGS.md names its place another way: an example each (the subcommand must be a case of optimize/saver.sh: checked)
 MORE_CMDS = {
@@ -75,7 +75,7 @@ ACTIONS = {"أذاني من ملف", "الأدعية والتذكيرات", "ص�
            "مباريات اليوم", "افتح صفحة الأسواق", "معاينة الشاشة", "تحديث تلفزيوني", "إعداد تلفزيوني", "مسح الملفات المؤقتة", "أرسل تقرير", "أرسل ملاحظة عن النسخة التجريبية", "مركز التحكم", "بحث في الإعدادات",
            "تعديل المفضلة", "ترتيب التطبيقات المفضلة", "ترتيب كل التطبيقات", "أسماء المصادر"}
 # rows the code gives no command (no saver.sh case, no receiver extra): set from the TV only
-TV_ONLY = {"مسلسلات مختارة", "التحديث التلقائي للصفحة"}
+TV_ONLY = {"مسلسلات مختارة", "إحصائية الاستخدام", "التحديث التلقائي للصفحة"}
 # what a row's choices cannot say by themselves
 NOTES = {"شكل كنبة": "تشغيله يضبط مرة وحدة: التخطيط كنبة، الخلفية الآفاق، الساعة زجاجية، شكل التطبيقات أيقونات، ويحفظ اختياراتك؛ وإيقافه يرجّعها كما كانت. وتغيير أي واحد منها وهو مفعّل يبقيه مفعّلًا ويقول «مخصّص»"}
 

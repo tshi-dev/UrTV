@@ -116,6 +116,12 @@
             android:name=".QuizGamesActivity"
             android:exported="false"
             android:screenOrientation="landscape" />
+        <!-- Takka's page, from its banner in the games list (docs/ADS.md) -->
+        <activity
+            android:name=".TakkaActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode" />
         <activity
             android:name=".QuizActivity"
             android:exported="false"
@@ -144,11 +150,6 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode" />
         <activity
             android:name=".AuthorActivity"
-            android:exported="false"
-            android:screenOrientation="landscape"
-            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode" />
-        <activity
-            android:name=".CallAloudActivity"
             android:exported="false"
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode" />
@@ -194,6 +195,11 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode" />
         <activity
             android:name=".QuranReciterActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode" />
+        <activity
+            android:name=".WhoSaidActivity"
             android:exported="false"
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode" />

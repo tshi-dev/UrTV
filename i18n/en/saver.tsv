@@ -114,6 +114,16 @@
 أزرار	Buttons
 متوقف، كما كان	Off, as it was
 مفعّل، الرئيسية تتغير مرة وحدة بتلاشٍ قصير	On, the home screen changes once with a short fade
+صور ليلية	Night pictures
+مفعّل من العشاء إلى الفجر، صور غامقة بدل خلفيتك	On from Isha to Fajr, dark pictures in place of yours
+مفعّل من العشاء إلى الفجر، صورنا بدل صورك الفاتحة	On from Isha to Fajr, ours in place of your bright photos
+مفعّل من العشاء إلى الفجر، الغامق من صورك	On from Isha to Fajr, your dark photos only
+مفعّل من العشاء إلى الفجر، صورك الغامقة وصورنا	On from Isha to Fajr, your dark photos and ours
+مفعّل من ٨ مساءً إلى ٥ الفجر، صور غامقة	On from 8 PM to 5 AM, dark pictures
+مفعّل من ٨ مساءً إلى ٥ الفجر، صورنا الغامقة	On from 8 PM to 5 AM, our dark photos
+مفعّل من ٨ مساءً إلى ٥ الفجر، صورك الغامقة	On from 8 PM to 5 AM, your dark photos only
+مفعّل من ٨ مساءً إلى ٥ الفجر، صورك الغامقة وصورنا	On from 8 PM to 5 AM, your dark photos and ours
+«صور ليلية» تعمل بدله	Night pictures work in its place
 تعتيم الليل	Night dimming
 متوقف، نفس الإضاءة طول الليل	Off, Same brightness all night
 المناسبات الوطنية	National days
@@ -649,8 +659,6 @@
 اختر فرقك	Pick your teams
 فرقك أولًا	Your teams first
 تعذّر الفتح	Couldn't open it
-⁦UrTV⁩ النظيف	Clean UrTV
-الأساسيات فقط، وبضغطة ترجع الشاشة الكاملة	The essentials only; one press brings the full screen back
 بدون صوري	No photos of mine
 الأسرع	Fastest
 صامت	Off
@@ -694,7 +702,7 @@
 لا فائز هذه المرة	No winner this time
 تعادل في المركز الأول	A tie for first place
 خلصت اللعبة	Game over
-الفائز: %s	Winner: %s
+الفوز لـ %s	Winner: %s
 العب مرة أخرى	Play again
 تغيير الإعدادات	Change the settings
 خروج	Leave
@@ -710,7 +718,7 @@
 الأسهم بين الألعاب، اختيار لفتح اللعبة، رجوع للأقسام	Arrows between games, OK opens a game, Back for the sections
 انقطعت الشبكة، أُغلقت الغرفة	The network is gone, the room is closed
 جارٍ تنزيل قائمة الدوريات…	Downloading the list of leagues…
-مفعّل، الأساسيات بس، وبضغطة ترجع الشاشة كاملة	On: the essentials only, one press brings the full screen back
+مفعّل، وبضغطة ترجع شاشتك مثل ما كانت	On; one press brings your screen back as it was
 صوري في شاشة التوقف	My photos on the screensaver
 صوري فقط في شاشة التوقف	My photos only on the screensaver
 صوري مع صورنا في شاشة التوقف	My photos with ours on the screensaver
@@ -738,6 +746,8 @@
 %s نقطة	%s points
 ريموت واحد يدور بينكم، إلا اللي عليها «جوال»	One remote, passed around, except the games marked «Phones»
 افتح اللعبة	Open the game
+إعلان: تكّة، العاب تفهمك	Ad: Takka, games that get you
+إعلان: زادهم، مكتبة باسم من تحب	Ad: Zadhm, a library in the name of someone you love
 الأقسام	Sections
 خمس خانات	Five Boxes
 حرف واحد، وخانة لكل من حيوان ونبات وجماد وبلاد واسم	One letter, five boxes: animal, plant, object, country, name
@@ -750,7 +760,7 @@
 خمّن الكلمة	Word Guess
 كلمة من خمسة حروف في ست محاولات	A five-letter word in six tries
 دومينو	Dominoes
-الدومينو كما تعرفونه، بالريموت	Dominoes as you know it, with the remote
+أحجارك في جوالك، والطاولة على التلفزيون	Your tiles on your phone, the table on the TV
 # ---- «واحد مو معنا» and «بدون كلام / وصّف» (docs/GAMES-PARTY.md)
 اللاعبين	Players
 الجولات	Rounds
@@ -776,20 +786,20 @@
 اخترتوا %s	You chose %s
 مين كان اللي مو معنا؟	Who was the odd one?
 اكشف	Reveal
-كشفتوه	Caught
-ما انكشف	Got away
+كشفتوا السر	You found out
+ما كشفتوا السر	You did not find out
 اللي مو معنا: %s	The odd one: %s
-باقي له فرصة: يخمّن الكلمة	One chance left: guess the word
-له نقطتين	Two points to the odd one
+باقي فرصة: تخمين الكلمة	One chance left: guess the word
+نقطتين لـ %s	2 points to %s
 كمّل	Continue
 خمّن الكلمة بصوت عالي	Guess the word out loud
 اكشف الكلمة	Show the word
 الكلمة	The word
-هل خمّنها %s؟	Did %s guess it?
+تخمين %s صح؟	Is %s's guess right?
 صح	Right
 خطأ	Wrong
 تأكيد	Confirm
-انكشف وعرف الكلمة	Caught, but guessed the word
+كشفتوا السر، والكلمة انعرفت	You found out, but the word was guessed
 الكلمة: %s	The word: %s
 الجولة الجاية	Next round
 الطريقة	Mode
@@ -832,7 +842,7 @@
 الخانة %s من %s	Box %s of %s
 %s بحرف	%s with
 صحيحة	Right
-مكررة	Same as another
+مكررة	Shared
 نتيجة الجولة	Round result
 الخانة التالية	Next box
 أمثلة	Examples
@@ -853,7 +863,7 @@
 تلميح	Hint
 خطف %s	Steal: %s
 هل قلتم الكلمة؟ صح بـ %s نقاط	Did you say the word? Right is worth %s points
-هل قالها %s؟ صح بـ %s نقاط	Did %s say it? Right is worth %s points
+جواب %s صحيح؟ صح بـ %s نقاط	Is %s's answer right? Right is worth %s points
 
 الشهب	Meteors
 الروّاد	Pioneers
@@ -863,7 +873,7 @@
 فرق	Teams
 أفراد	Individuals
 العدد	How many
-%s خلّص أول: %s نقاط زيادة	%s finished first: %s extra points
+الأول %s: %s نقاط زيادة	%s was first: %s extra points
 اتفقوا بصوت عالٍ، ثم علّموا كل لاعب: صحيحة، مكررة مع لاعب آخر، أو بدون	Agree aloud, then mark each player: right, the same as another player's, or none
 # ---- «خلية الحروف» and «خمّن الكلمة» (LetterHiveActivity, Word5Activity)
 أطفال	Kids
@@ -916,8 +926,8 @@
 تمرير	Pass
 لا حجر يناسب، اسحب حجرًا	No tile fits, draw one
 لا حجر يناسب ولا سحب، مرّر الدور	No tile fits and nothing to draw, pass
-مرّر %s الدور	%s passed
-سحب %s من السحب	%s drew a tile
+تمرير الدور: %s	Passed: %s
+سحب حجر: %s	Drew a tile: %s
 الهدف: %s	Target: %s
 السحب: %s	Boneyard: %s
 يلعب %s	%s is playing
@@ -928,8 +938,8 @@
 تخطَّ	Skip
 الإيقاف	Pause
 انتهت الجولة	Round over
-فاز %s بالجولة	%s won the round
-مقفلة: فاز %s بأقل مجموع	Blocked: %s won on the lowest count
+الجولة لـ %s	The round goes to %s
+مقفلة، والجولة لـ %s بأقل مجموع	Blocked: the round goes to %s on the lowest count
 مقفلة بالتعادل: لا نقاط	Blocked and tied: no points
 # 4.3 «توحيد المظهر» (AppearanceActivity, GlassStyle.material)
 توحيد المظهر	Match the design
@@ -986,18 +996,18 @@
 مسافة	Space
 اكتبوا الكلمة الناقصة	Type the missing word
 اللعبة تتسع لأربعة فرق	The game has room for four teams
-%s يكتب الكلمة في جواله	%s is typing the word on their phone
-كتب %s: %s	%s typed: %s
+الكلمة تنكتب في جوال %s	The word is being typed on %s's phone
+جواب %s: %s	%s's answer: %s
 اختاروا حرفًا من الخلية	Pick a letter on the board
 أنت أول واحد! جاوب بصوت عالٍ	You were first! Answer out loud
-%s ضغط أولًا	%s buzzed first
-%s ضغط أولًا: %s	%s buzzed first: %s
+أول ضغطة من %s	%s buzzed first
+أول ضغطة من %s: %s	%s buzzed first: %s
 حرف %s	Letter %s
 خمسة حروف	Five letters
 %s: الكلمة خمسة حروف	%s: the word has five letters
 %s: ما نعرف هذي الكلمة	%s: we don't know that word
 خمّن الكلمة: %s من %s	Guess the word: %s of %s
-%s خلّص، باقي الباقين ثواني	%s is done, the others have a few seconds
+أول جواب من %s، وباقي ثواني	First answer from %s, a few seconds left
 كلمة لكل خانة تبدأ بحرف %s	A word for every box starting with %s
 أي طرف؟	Which end?
 العب من جوالك	Play from your phone
@@ -1012,7 +1022,7 @@
 التحديث وحول	Update & about
 بحث في الإعدادات	Search the settings
 الشكل والألوان والإضاءة، والخلفية والصور، وشكل الساعة والبطاقات، والنص الأوضح وتوهّج التطبيق.	The look, colours and light, the background and photos, the clock and the cards, clearer text and the app glow.
-بطاقاتها وأزرارها، والتطبيقات المفضلة وترتيبها، وواجهة المصنع، وUrTV النظيف.	Its cards and buttons, the favourite apps and their order, the factory interface, and clean UrTV.
+بطاقاتها وأزرارها، والتطبيقات المفضلة وترتيبها، وواجهة المصنع، والوضع البسيط.	Its cards and buttons, the favourite apps and their order, the factory interface, and Simple mode.
 ما يظهر على شاشة التوقف: الساعة والبطاقة بجانبها، ومتى تبدأ.	What the screensaver shows: the clock, the card beside it, and when it starts.
 الأذان وتنبيهاته، وطريقة حساب المواقيت، وشاشة التلاوة.	The adhan and its alerts, how prayer times are worked out, and the recitation screen.
 ما تعرضه البطاقات: فرقك ودورياتك، والأسواق والأسهم، وجديد المسلسلات.	What the cards show: your teams and leagues, the markets and stocks, and new series.
@@ -1186,7 +1196,6 @@
 استعدوا، الوقت يبدأ	Get ready, the time starts
 الفريق يوصف الكلمة بدون ما يقولها	The team describes the word without saying it
 ثبّت الجوال على جبينك	Hold the phone to your forehead
-ثبّتوا الجوال على الجبين	Hold the phone to the forehead
 ضع الجوال على جبينك، ثم اضغط جاهز	Put the phone to your forehead, then press Ready
 وصّفوا الكلمة بدون ما تقولوها	Describe the word without saying it
 الكلمة على الجوال فقط	The word is on the phone only
@@ -1253,55 +1262,79 @@
 تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة	A one-word clue links your team's words on the board
 باقي %s	%s left
 دور %s: الكابتن يعطي التلميح	%s's turn: the captain gives the clue
-فاز %s: الكلمة الأخيرة وقعت على الثاني	%s won: the other team touched the ending word
-فاز %s	%s won
+الفوز لـ %s: الكلمة الأخيرة وقعت على الثاني	%s won: the other team touched the ending word
 فريقك يخمّن، باقي %s	Your team is guessing, %s left
 دور %s: باقي %s	%s's turn: %s left
 أنهِ الدور	End the turn
 أنت الحارس	You are the guard
-أنت الذئب الوحيد	You are the only wolf
-أنت العرّاف	You are the seer
-أنت ذئب	You are a wolf
-أنت قروي	You are a villager
-أُنهيت	Ended
 ابدأ الليل	Start the night
-اكشفوا الذئاب بالسوالف والتصويت	Find the wolves by talking and voting
-الحارس أنقذ أحدًا، ما أحد طلع	The guard saved someone, nobody left
-الذئاب والحارس والعرّاف يختارون في جوالاتهم	Wolves, guard and seer choose on their phones
-العب مرة ثانية	Play again
 القرية نايمة	The village sleeps
-القرية نائمة، نم أنت أيضًا	The village sleeps, sleep too
 الليل	Night
-تعادل، ما أحد طلع	A tie, nobody left
-تكلموا: مين الذئب؟	Talk: who is the wolf?
 حارس	guard
-خرجت من القرية، تابع التلفزيون	You left the village, watch the TV
-ذئب	wolf
 شوفوا أدواركم في جوالاتكم	See your roles on your phones
 طلع الصباح	Morning has come
-طلع الصباح، تكلموا	Morning, talk
-عرّاف	seer
-عن من تسأل الليلة؟	Who do you ask about tonight?
-فاز الذئاب	The wolves win
-فازت القرية	The village wins
-قروي	villager
-كل ليلة تحمي واحدًا	Each night you protect one
-كل ليلة تسأل عن واحد: ذئب أو لا	Each night you ask about one: wolf or not
-لا تقولها بصوت عالٍ	Do not say it aloud
-ليل القرية	Village Night
-ما أحد طلع الليلة	Nobody left tonight
-من تبعدون الليلة؟	Who do you send away tonight?
-مين تحمي الليلة؟	Who do you protect tonight?
-مين يطلع من القرية؟	Who leaves the village?
-نتيجة التصويت	Vote result
-ذئاب بين القرويين، من يكشفهم؟	Wolves among villagers, who finds them?
-%s ذئب	%s is a wolf
-%s لاعبين، منهم %s ذئاب	%s players, %s of them wolves
-%s ليس ذئبًا	%s is not a wolf
-الليلة %s	Night %s
-باقي في القرية: %s	Left in the village: %s
-طلع من القرية: %s	Left the village: %s
-كان %s	Was %s
+الذيب بيننا	Wolf Among Us
+واحد منكم ذيب، من يكشفه؟	One of you is a wolf, who can tell?
+ذيب	wolf
+قصّاص الأثر	tracker
+من أهل القرية	villager
+أنت الذيب	You are the wolf
+أنت ذيب	You are a wolf
+أنت قصّاص الأثر	You are the tracker
+أنت من أهل القرية	You are a villager
+كل ليلة تحمي واحد من الذيب	Each night you protect one player
+كل ليلة تسأل عن واحد: ذيب ولا لا؟	Each night you ask: a wolf or not?
+اعرف مين الذيب بالسوالف	Find the wolf by talking
+كل ليلة تاخذ واحد من القرية	Each night you take one player
+الليلة بس تجربة، ما تاخذ أحد	A trial night: nobody is taken
+حميت نفسك أمس، احمِ غيرك	You protected yourself last night, pick another
+حميت %s أمس، اختر واحد ثاني	You protected %s last night, pick another
+اختر اللي تشك فيه، تخمين بس	Pick who you suspect, just a guess
+نفس اختيارك أمس، غيّره	The same as last night, change it
+ما تاخذ نفسك، غيّر اختيارك	You cannot take yourself, change it
+ما تسأل عن نفسك، غيّر اختيارك	You cannot ask about yourself, change it
+ذيب معك، غيّر اختيارك	A wolf like you, change it
+ارفع إصبعك ويختفي	Lift your finger to hide it
+تابع التلفزيون	Watch the TV
+أنا	Me
+اختر واحد الليلة	Pick one tonight
+اضغط مطوّلًا لو نسيت دورك	Press and hold if you forgot your role
+اخترت نفسك	You picked yourself
+اخترت %s	You picked %s
+ما ينفع الليلة	Not tonight
+تقدر تغيّره قبل الصباح	You can change it before morning
+اضغط مطوّلًا وشوف اختيارك	Press and hold to see your pick
+أغيّر اختياري	Change my pick
+لحظة	One moment
+اضغط مطوّلًا وشوف دورك	Press and hold to see your role
+شفته	Got it
+تمام، ننتظر الباقين	Good, waiting for the others
+خرجت من القرية	You left the village
+أخذك الذيب	The wolf took you
+مين الذيب؟	Who is the wolf?
+ما سألت عن أحد	You asked about nobody
+%s ذيب	%s is a wolf
+%s مو ذيب	%s is not a wolf
+هذا جواب قصّاص الأثر	This is the tracker's answer
+اسمع الكل قبل ما تصوّت	Hear everyone before you vote
+اضغط مطوّلًا وشوف خبر الصباح	Press and hold for the morning's news
+تكلموا الحين	Talk now
+كسبت القرية	The village wins
+كسب الذيب	The wolf wins
+كسبوا الذيابة	The wolves win
+القرية كلها باقية	The whole village stays
+تكلموا: مين الذيب؟ %s	Talk: who is the wolf? %s
+بينكم ذيب واحد	One of you is a wolf
+بينكم ذيبين	Two of you are wolves
+بينكم ثلاث ذيابة	Three of you are wolves
+كلكم اختاروا من جوالاتكم، حتى اللي ما عنده دور	Everyone picks on the phone, role or not
+اختاروا %s من %s	%s of %s have picked
+الذيب أخذ %s الليلة	The wolf took %s last night
+أول ليلة هادية، ما راح أحد	A quiet first night, nobody is gone
+ما أخذ الذيب أحد الليلة	The wolf took nobody last night
+وهذي أدواركم	And these were your roles
+خارج القرية: %s	Out of the village: %s
+الدور: %s	Role: %s
 معك: %s	With you: %s
 أعلى مزايدة، يكتب أسماءه في جواله	The top bid types the names on their phone
 أغلق المزايدة	Close the bids
@@ -1309,9 +1342,9 @@
 ما أحد قدّم رقمًا	Nobody bid
 كم تقدر؟	How Many?
 من يسمّي أكثر في الموضوع؟	Who can name the most on a topic?
-%s سمّى %s من %s	%s named %s of %s
-%s يسمّي %s	%s names %s
-%s يكتب الآن	%s is typing now
+جواب %s: %s من %s	%s: %s of %s
+على %s تسمية %s	%s has to name %s
+الكتابة الآن عند %s	%s is typing now
 اكتب %s من: %s	Write %s of: %s
 كم تقدر تسمّي؟ من ١ إلى %s	How many can you name? From 1 to %s
 ما نجح: كل البقية +%s	Missed: everyone else +%s
@@ -1328,7 +1361,7 @@
 ليست هذه، جرّب غيرها	Not that one, try another
 ما أحد خمّن	Nobody guessed
 ما أحد خمّن بعد	Nobody has guessed yet
-%s يرسم، والباقي يخمّن	%s draws, the rest guess
+الرسم عند %s، والباقي يخمّن	%s draws, the rest guess
 الدور %s من %s	Turn %s of %s
 خمّنوا: %s	Guessed: %s
 صح! %s	Right! %s
@@ -1337,10 +1370,6 @@
 اختر تمام الآية	Pick the end of the verse
 تمام الآية	The end of the verse
 كمّل الآية	Finish Verse
-اختاروا القارئ من جوالاتكم	Pick the reciter on your phones
-اختر القارئ	Pick the reciter
-استمعوا	Listen
-من هو القارئ؟	Who Is the Reciter?
 كمّل الآية %s من %s	Verse %s of %s
 أسرع من يحسب أولًا	Fastest to calculate wins
 اللعبة تتسع لثمانية لاعبين	The game takes eight players
@@ -1371,7 +1400,7 @@
 حديث اليوم	Hadith of the day
 حديث اليوم وحده؛ مع بطاقة «آية أو حديث اليوم» تبقى تلك للآية	The hadith of the day alone; beside «Verse or hadith of the day» that one keeps to the verse
 إجازات المدارس	School breaks
-ما فيه تاريخ محدد. اختر «إجازات المدارس» لأقرب إجازة، أو يحدد المساعد تاريخ ثاني من الكمبيوتر.	No date set. Choose “School breaks” for the next break, or the helper sets another date on the computer.
+ما فيه تاريخ محدد. حط تاريخك من «بطاقاتك»، بطاقة «العدّ التنازلي»، أو اختر «إجازات المدارس» لأقرب إجازة.	No date is set. Set yours from «Your cards», on the «Countdown» card, or pick «School breaks» for the next break.
 مصادر البيانات	Data sources
 من وين تجي البيانات، وترخيص كل مصدر	Where the data comes from, and each source's licence
 الإعداد	Setting
@@ -1416,7 +1445,7 @@
 اضغط ما يناسب كل واحد بالترتيب: %s	Tap the match for each one in turn: %s
 اختر اللاعب الأنسب	Pick the player who fits best
 جاوب بصوت عالٍ	Answer out loud
-%s يجاوب	%s is answering
+الجواب عند %s	%s has the answer
 جاوبت غلط، انتظر الباقين	Wrong, wait for the others
 تلميح: %s	Hint: %s
 كفاية، نشوف النتيجة	Enough, show the result
@@ -1432,12 +1461,12 @@
 اكتب الرمز	Type the code
 # ---- «طريقة اللعب»: the games' how-to panel (the texts are docs/mockups/howto/TEXTS.md)
 الكل يجاوب من جواله، والأسرع والأدق ياخذ نقاط أكثر.	Everyone answers on their own phone; the fastest right answers score most.
-اللعبة كلها بالجوالات، والريموت للمضيف.	The whole game is on phones; the remote is the host's.
+كل واحد يجاوب من جواله، والأسرع ياخذ أكثر. وبريموت واحد السؤال لفريق واحد بالدور: «اختيار» يحدد الجواب، ومرة ثانية يأكده، والصح بنقطة.	Everyone answers on their own phone and the fastest gets the most. With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it, and a right one is a point.
 الجواب الصحيح 500 + حتى 500 حسب الوقت الباقي. ثلاث إجابات صحيحة متتالية: +50، والرابعة +100، والخامسة وما بعدها +150. الخطأ أو عدم الجواب: صفر.	A right answer is 500 plus up to 500 for the time left; a streak adds 50, 100, then 150. Wrong or none: 0.
 بعد آخر سؤال يظهر منصة أول ثلاثة (▼ للقائمة كاملة): «العب مرة أخرى» أو «تغيير الإعدادات» أو «خروج».	After the last question: the podium of the first three (▼ for the full list), then play again, change settings or exit.
 اختاروا الفئة والمستوى وعدد الأسئلة بالأسهم و«اختيار»، ثم «افتح الغرفة».	Pick the category, level and number of questions, then open the room.
 كل لاعب يمسح الرمز أو يفتح العنوان في جواله ويكتب اسمه.	Each player scans the code or opens the address on their phone and types a name.
-«ابدأ» (لاعبان أو أكثر). لكل سؤال 20 ثانية.	Start with two players or more. Each question has 20 seconds.
+«ابدأ». بالجوالات لكل سؤال 20 ثانية، وبالريموت تختارون الوقت. وتقدر تلعب لحالك وتكسر رقمك.	Start. On phones each question has 20 seconds; with the remote you choose the time. You can also play alone and beat your own best.
 اضغط جوابًا في جوالك: الضغطة الأولى تقفله. السؤال ينتهي قبل الوقت إذا جاوب الجميع.	Tap an answer on your phone: the first tap locks it. The question ends early when everyone has answered.
 لكل حرف تظهر خانات (حيوان، نبات، جماد، بلاد، اسم): اكتبوا كلمة لكل خانة تبدأ بالحرف قبل الآخرين.	A letter appears; fill every box (animal, plant, thing, country, name) with a word starting with it.
 كل جوال لاعب: يكتب إجاباته، وتظهر على التلفزيون عند الكشف، ويقترح اللعب أحكامًا أولية يغيّرها المضيف.	Each phone is a player and types its answers; they show at the reveal with a first guess of the marks that the host can change.
@@ -1451,7 +1480,7 @@
 كل جوال فريق: يكتب الكلمة بنفسه، والجواب الصحيح يُحتسب فورًا، وغيره يحكم فيه المضيف.	Each phone is a team and types the word; a right word is marked at once, any other goes to the host.
 صح: 10 نقاط، وبعد التلميح 5. الخطف: 5 للفريق الذي خطف.	Right: 10, after the hint 5; a steal: 5.
 بعد آخر سؤال (5 أو 10 أو 15) يفوز الأعلى نقاطًا.	After the last question (5, 10 or 15) the highest score wins.
-اختاروا النوع (حكمة ومثل، معلومة، آية) وعدد الفرق (1 إلى 4) والأسئلة والوقت، ثم «ابدأ».	Pick the deck, teams, questions and time, then start.
+اختاروا النوع (حكمة ومثل، معلومة) وعدد الفرق والأسئلة والوقت، ثم «ابدأ». وتقدر تلعب لحالك وتكسر رقمك.	Choose the kind (sayings, facts), the number of teams, the questions and the time, then Start. You can also play on your own and beat your best.
 تظهر الجملة وفيها فراغ. الفريق صاحب الدور يقول الكلمة بصوت عالٍ في الوقت المحدد.	The sentence shows with a blank; the team in turn says the word aloud in time.
 «تلميح» (مرة لكل سؤال) يُظهر أول حرف. «اكشف الكلمة» تُظهر الجواب.	«Hint» (once a question) shows the first letter; reveal shows the answer.
 يعلّم المضيف: «صح» أو «خطأ»؛ ومع «الخطف» يجرّب الفريق التالي.	The host marks right or wrong; with steal on, the next team tries.
@@ -1467,8 +1496,8 @@
 مثّل الكلمة (أو وصّفها) ليخمّنها فريقك قبل انتهاء الوقت.	Act (or describe) the word so your team guesses it before time is up.
 الكلمة تظهر على جوال الممثل فقط، والتلفزيون لا يعرضها أبدًا.	The word shows only on the actor's phone, never on the TV.
 نقطة لكل كلمة صحيحة، والمخالفة تخصم نقطة (ليست أقل من صفر).	1 per right word; a foul takes 1 off (never below 0).
-كل فريق يلعب 3 أدوار. التعادل في الصدارة: كلمة واحدة لكل فريق متعادل في 30 ثانية.	Each team plays 3 turns. A tie for first: one word each in 30 seconds.
-اختاروا الطريقة («بدون كلام» أو «وصّف»)، الفرق (2 إلى 4)، الوقت (45 أو 60 أو 90 ثانية) ثم «ابدأ».	Pick the mode, teams (2 to 4) and time, then start.
+كل فريق يلعب 3 أدوار. التعادل في الصدارة: كلمة واحدة لكل فريق متعادل في 30 ثانية. و«كلكم سوا»: ثلاثة أدوار، والتلفزيون يحفظ أفضل نتيجة لكم.	Each team plays 3 turns. A tie for first: one word each in 30 seconds. “All together”: three turns, and the TV keeps your best result.
+اختاروا الطريقة («بدون كلام» أو «وصّف»)، الفرق (2 إلى 4، أو «كلكم سوا» إذا كنتم قليل)، الوقت (45 أو 60 أو 90 ثانية) ثم «ابدأ».	Choose the way (“No talking” or “Describe”), the teams (2 to 4, or “All together” when you are few), the time (45, 60 or 90 seconds), then “Start”.
 من يمثّل يستلم الريموت ويشوف الكلمة وحده، ثم «اختيار» لإخفائها وبدء الوقت.	The actor takes the remote, sees the word alone, then OK hides it and starts the clock.
 «اختيار» = صح والكلمة التالية. ◀ = تخطّي (3 مرات في الدور). ▲ تُظهر الكلمة 3 ثوانٍ. ▼ = مخالفة (في «وصّف» عند تفعيلها).	OK = right and next word. ◀ = skip (3 a turn). ▲ shows the word for 3 seconds. ▼ = foul (in «Describe It» when on).
 صلوا الجهتين المخصصتين لفريقكم على لوحة الخلايا السداسية قبل الفريق الآخر.	Connect your team's two sides of the hexagon board before the other team.
@@ -1481,7 +1510,7 @@
 المضيف يختار من جاوب صح: الخلية له. «ما أحد»: تبقى الخلية حرّة.	The host picks who was right: the cell is theirs. «Nobody»: it stays free.
 من جاوب صح يختار الحرف التالي (أو بالتناوب، حسب الإعداد).	Whoever was right picks the next letter (or by turns, per the setting).
 خمّنوا كلمة عربية من خمسة حروف في عدد محدود من المحاولات (6 افتراضيًا).	Guess a five-letter Arabic word in a limited number of tries (6 by default).
-يكتب كل جوال التخمين، والتلفزيون يعرض اللوحة؛ أول من يرسل تخمينه يُدخل.	Phones type the guess and the TV shows the board; the first to send is entered.
+لوحة وحدة للكل: كل الجوالات تكتب في نفس السطر، والتلفزيون يعرض كل حرف أول ما ينكتب. يكفي جوال واحد يكتب والباقين يشوفون التلفزيون.	One board for everyone: all the phones write in the same line and the TV shows each letter as it comes. One phone can also write while the rest look at the TV.
 لا نقاط.	No points.
 تفوزون إن عرفتم الكلمة، وتُعرض الكلمة بعد الفوز أو الخسارة.	You win if you find the word; the word is shown after a win or a loss.
 اختاروا المحاولات (6 أو 5 أو 7) والفئة (للجميع أو أطفال) ثم «ابدأ»: الكلمة يختارها التلفزيون ولا يراها أحد.	Pick tries and the audience, then start: the TV chooses the word and nobody sees it.
@@ -1496,73 +1525,16 @@
 الريموت يمشي بين اللاعبين: «أظهر أحجاري» ثم ◀ ▶ لاختيار حجر و«اختيار» لوضعه.	The remote goes round: show your tiles, then ◀ ▶ picks a tile and OK places it.
 إذا صلح الحجر على الطرفين اختر الطرف بـ◀ ▶.	If it fits both ends, pick the end with ◀ ▶.
 بلا حجر مناسب: «سحب» من المخزون حتى يصلح حجر، ثم «تمرير» إذا انتهى المخزون.	No tile fits: draw until one does, then pass when the boneyard is empty.
-يصف فريقك الكلمة التي على جبينك دون أن يقولها لتخمّنها.	Your team describes the word on your forehead without saying it.
-نقطة لكل كلمة صحيحة. الدور 45 أو 60 أو 90 ثانية.	One point per right word; a turn is 45, 60 or 90 seconds.
-كل فريق يلعب 2 أو 3 أو 4 أدوار، ويفوز الأعلى نقاطًا.	Each team plays 2, 3 or 4 turns; most points wins.
-فريقان إلى أربعة، وجوال لكل لاعب على الأقل (12 كحد أقصى).	Two to four teams, at least one phone a team (12 at most).
-ضع الجوال على جبينك واضغط «جاهز»، وبعد عدّ ثلاثة تظهر الكلمة.	Hold the phone to your forehead and press ready; after a count of three the word shows.
-أنزل الجوال (أو «صح») لنقطة وكلمة جديدة. ارفعه (أو «تخطّي») لكلمة جديدة بلا نقطة.	Tilt down (or press right) for a point and a new word; tilt up (or skip) for a new word, no point.
-التلفزيون لا يعرض الكلمة أبدًا.	The TV never shows the word.
-اكتب إجابة مضحكة، ثم خمّن من كتب كل إجابة.	Write an answer, then guess who wrote each one.
-من يخمّن صحيحًا: نقطة له. كل تخمين خاطئ: نقطة لكاتب الإجابة.	A right guess: 1 to the voter. Every wrong guess: 1 to the writer.
-بعد 6 أو 8 أو 10 أسئلة يفوز الأعلى.	After 6, 8 or 10 questions the highest wins.
-من 3 إلى 10 جوالات. يظهر سؤال على التلفزيون.	3 to 10 phones; a question shows on the TV.
-كل لاعب يكتب إجابة قصيرة (30 حرفًا) في جواله، ولا أحد يعرف لمن هي.	Each types a short answer (30 characters); nobody knows whose.
-تظهر الإجابات واحدة واحدة بلا أسماء، ويصوّت الجميع على كاتبها، إلا كاتبها نفسه.	Answers come up one at a time without names; everyone but the writer votes who wrote it.
-خمّن رقمًا قريبًا من الجواب الصحيح لسؤال جوابه عدد.	Guess a number close to the right answer.
-الأقرب 3 نقاط (5 إن كان الرقم تمامًا)، ثم 2، ثم 1؛ ومن تساووا في المسافة يتشاركون النقاط.	The closest gets 3 (5 for the exact number), then 2, then 1; equal distances share.
-بعد 8 أو 10 أو 12 سؤالًا يفوز الأعلى.	After 8, 10 or 12 questions the highest wins.
-من 2 إلى 10 جوالات. يظهر السؤال («كم ثانية في اليوم؟»).	2 to 10 phones; the question shows.
-اكتب تخمينك بلوحة الأرقام في جوالك وأرسله (20 أو 30 أو 45 ثانية).	Type your guess on the number pad and send it (20, 30 or 45 seconds).
-ينتهي السؤال بمجرد أن يجاوب الجميع.	It ends when everyone has answered.
-اكشفوا الكذّاب بين ثلاثة يحكون قصصهم.	Find the liar among three storytellers.
-كشف الكذّاب: نقطتان. الكذّاب: نقطة عن كل مصوّت انخدع.	Finding the liar: 2. The liar: 1 for every voter fooled.
-بعد 3 أو 5 أو 6 جولات يفوز الأعلى.	After 3, 5 or 6 rounds the highest wins.
-من 4 إلى 10 جوالات. يسمّي التلفزيون ثلاثة لاعبين وموضوعًا.	4 to 10 phones; the TV names three players and a topic.
-كل واحد من الثلاثة يشوف سرًّا على جواله: «احكِ قصة حقيقية» (اثنان) أو «اكذب» (واحد).	Each of the three sees a secret: tell a true story (two) or lie (one).
-يحكون قصصهم (60 أو 90 أو 120 ثانية) والباقون يسألون.	They tell their stories and the others question them.
-يصوّت الباقون من جوالاتهم: من كذب؟	The others vote on their phones: who lied?
 اعرف الكلمة اللي يدل عليها سطر الإيموجي قبل الباقين.	Work out the word a line of emoji stands for, before the others.
-أول جواب صحيح 3 نقاط، الثاني 2، وكل صحيح بعدهما 1.	First right answer 3, second 2, every other right one 1.
-بعد 10 أو 15 أو 20 لغزًا يفوز الأعلى.	After 10, 15 or 20 puzzles the highest wins.
-من 2 إلى 10 جوالات. يظهر سطر إيموجي (🍚🍗 = كبسة).	2 to 10 phones; a line of emoji shows.
-اختر الجواب الصحيح من أربعة في جوالك.	Pick the right one of four on your phone.
-لكل لغز 10 أو 15 أو 20 ثانية.	Each puzzle has 10, 15 or 20 seconds.
-يلمّح قائدكم بكلمة واحدة تربط كلمات فريقكم على اللوحة، فتكشفونها قبل الفريق الآخر.	Your captain gives a one-word clue that links your team's words; uncover them before the other team.
-أول فريق يكشف كل كلماته يفوز، ويُظهر التلفزيون المفتاح في النهاية.	The first team to uncover all its words wins; the TV shows the key at the end.
-من 4 إلى 10 جوالات، وفريقان. أول جوالين هما جوالا القائدين، وعليهما مفتاح الألوان السري.	4 to 10 phones, two teams; the first two phones are the captains' and carry the secret key.
-قائد الفريق الذي عليه الدور يقول تلميحًا بكلمة واحدة بصوت عالٍ، ويختار في جواله كم كلمة يربط (1 إلى 9).	The captain says a one-word clue aloud and picks how many words it links (1 to 9).
-باقي أفراد الفريق يلمسون الكلمات في جوالاتهم؛ «أنهينا» ينهي الدور.	The team's other phones touch words; «We are done» ends the turn.
-كلمة فريقكم: تكملون. كلمة محايدة: ينتهي الدور. كلمة الفريق الآخر: تُحسب له وينتهي الدور. كلمة النهاية: تخسرون فورًا.	Your word: go on. Neutral: the turn ends. The other team's word counts for them and ends the turn. The ending word: you lose.
-القرويون يكشفون الذئاب، والذئاب تتخلص من القرويين.	Villagers find the wolves; wolves remove the villagers.
-تفوز القرية حين يخرج آخر ذئب، ويفوز الذئاب حين يصبحون بعدد الباقين.	The village wins when the last wolf is out; the wolves win when they are as many as the rest.
-من 6 إلى 10 جوالات. كل جوال يأخذ دورًا سريًا: قروي أو ذئب أو حارس أو عرّاف.	6 to 10 phones; each gets a secret role: villager, wolf, guard or seer.
-في الليل: الذئاب يختارون من يخرج من القرية، والحارس يحمي واحدًا (ليس نفسه الليلتين متتاليتين)، والعرّاف يسأل عن واحد فيسمع «ذئب» أو «ليس ذئبًا».	At night the wolves choose who leaves, the guard protects one, the seer asks about one.
-في الصباح تُعلن النتيجة ويظهر دور من خرج، ثم تتكلمون 90 ثانية.	In the morning the result and the role of whoever left show, then 90 seconds of talk.
-ثم تصوّتون من جوالاتكم؛ التعادل لا يُخرج أحدًا.	Then vote on your phones; a tie sends nobody away.
-ارسم الكلمة بإصبعك، والباقون يخمّنونها.	Draw the word with a finger; the others guess it.
-أول تخمين صحيح 3، الثاني 2، الباقي 1؛ والرسّام يأخذ 1 عن كل تخمين صحيح.	First right guess 3, second 2, the rest 1; the drawer gets 1 for each right guess.
-كل لاعب يرسم مرة أو مرتين، وتنتهي الجولة أبكر إذا خمّن الجميع.	Each player draws once or twice; a round ends sooner when everyone is right.
-من 3 إلى 10 جوالات. جوال واحد يستلم كلمة ويرسمها (60 أو 90 أو 120 ثانية).	3 to 10 phones; one phone gets a word and draws it.
-يرى التلفزيون الخطوط وهي تُرسم.	The TV shows the strokes as they are drawn.
-الباقون يكتبون تخميناتهم في جوالاتهم (لا حروف ولا أرقام في الرسم).	The others type guesses on their phones (no letters or numbers in the drawing).
+القرية تكشف الذيب، والذيب ياخذ أهل القرية واحد واحد.	The village finds the wolf; the wolf takes the villagers one by one.
+تكسب القرية إذا طلع آخر ذيب، ويكسب الذيب إذا صار الذيابة بعدد الباقين.	The village wins when the last wolf is out; the wolves win when they are as many as the rest.
+من 3 إلى 10 جوالات. كل جوال ياخذ دور بالسر: ذيب أو حارس أو قصّاص الأثر أو من أهل القرية.	3 to 10 phones; each gets a secret role: wolf, guard, tracker or villager.
+بالليل الكل يختار واحد من جواله: الذيب ياخذه، والحارس يحميه، وقصّاص الأثر يسأل هو ذيب ولا لا، والباقي يخمّن.	At night everyone picks someone: the wolf takes them, the guard protects them, the tracker asks if they are a wolf, the rest guess.
+الصباح تعرفون مين راح وتتكلمون 90 ثانية. إذا كنتم 3 أو 4 فأول ليلة ما ياخذ الذيب أحد.	In the morning you learn who is gone and talk for 90 seconds. With 3 or 4 players the wolf takes nobody the first night.
+ثم تصوّتون من جوالاتكم، والتعادل ما يطلّع أحد.	Then vote on your phones; a tie sends nobody away.
 أكمل الآية باختيار تمامها من أربعة.	Finish the verse by picking its end from four.
-أول إجابة صحيحة 3، الثانية 2، والباقي 1. الخطأ: لا شيء ولا صوت.	First right pick 3, second 2, others 1; a wrong pick scores nothing and plays no sound.
-بعد آخر آية يفوز الأعلى.	After the last verse the highest wins.
-من 2 إلى 10 جوالات. تظهر بداية آية على التلفزيون وعلى كل جوال.	2 to 10 phones; the start of a verse shows on the TV and on every phone.
-اختر تمامها من أربعة في جوالك.	Pick its end from four on your phone.
-بعد كل سؤال يظهر اسم السورة ورقم الآية.	After each question the surah and verse number show.
 احسب المسألة قبل الباقين.	Work out the sum before the others.
-أول جواب صحيح 3، الثاني 2، كل صحيح بعدهما 1. الخطأ لا يخصم شيئًا.	First right answer 3, second 2, every other right one 1; a wrong answer costs nothing.
-بعد 10 أو 15 أو 20 مسألة يفوز الأعلى.	After 10, 15 or 20 questions the highest wins.
-من 2 إلى 8 جوالات، ثم المستوى (سهل، متوسط، صعب).	2 to 8 phones, then the level.
-تظهر المسألة على التلفزيون وعلى الجوالات، والمسائل تُولَّد بالكود فجوابها دائمًا صحيح.	The sum shows on the TV and phones; made by code, so always right.
-اكتب الجواب بلوحة الأرقام في جوالك (15 أو 25 أو 40 ثانية).	Type the answer on the number pad (15, 25 or 40 seconds).
 فكّروا وحلّوا اللغز قبل الباقين.	Think and solve the puzzle before the others.
-أول جواب صحيح 3، الثاني 2، كل صحيح بعدهما 1.	First right answer 3, second 2, every other right one 1.
-من 2 إلى 8 جوالات. يظهر اللغز بالعربية والإنجليزية معًا.	2 to 8 phones; the puzzle shows in Arabic and English together.
-اختر الجواب الصحيح من أربعة في جوالك (10 أو 15 أو 20 ثانية).	Pick the right answer of four (10, 15 or 20 seconds).
-الألغاز: من الأطول أو الأقصر، العدد التالي، العدد الذي ليس من مضاعفات، وأعمار.	Puzzles: who is tallest or shortest, the next number, the odd one out of multiples, ages.
 طريقة اللعب	How to play
 هدف اللعبة	Goal
 كيف تلعب	How to play
@@ -1682,7 +1654,6 @@ tvOS	tvOS
 ناقص لاعب	1 more player
 ناقص %s	%s more
 نلعب بالريموت	Play with the remote
-بالريموت: كم فريق يلعب؟	On the remote: how many teams?
 الكلمة الجاية جاهزة	The next word is ready
 الممثل: اضغط اختيار لتشوفها	Actor: press OK to see it
 الباقين: غطّوا عيونكم قبل ما يضغط	Everyone else: cover your eyes before they press
@@ -1701,7 +1672,7 @@ tvOS	tvOS
 من فلاشة أو التنزيلات أو الجوال، ويصير هو الأذان	From a USB stick, Downloads or the phone; it becomes the adhan
 ابدأ من جديد	Start over
 أجزاء UrTV	UrTV's parts
-نظيف، كامل، كنبة، والمزيد	Clean, Full, Couch, and more
+بسيط، كامل، كنبة، والمزيد	Simple, Full, Couch, and more
 كلها مفعّلة	All on
 الجزء مقفل، فعّله	This part is off: turn it on
 للصغار يحتاج رمزًا: حط الرمز، ثم اختر «للصغار» مرة ثانية	Kids needs a PIN: set the PIN, then choose Kids again
@@ -1720,7 +1691,11 @@ tvOS	tvOS
 زر المهام، والتذكير على الشاشة بوقته	The tasks button, and the reminder on screen on time
 الأدعية	Duas
 الأدعية والتذكيرات بأوقاتها	Duas and reminders at their times
-الساعة والتطبيقات، وبس	The clock and the apps, that's all
+ساعة وتطبيقاتك، وبس	A clock and your apps, that's all
+يبقى: الساعة والتاريخ وتطبيقاتك، ومعها الصلاة والطقس لو تبي	Stays: the clock, the date and your apps, with the prayer and the weather if you like
+ينطفي في أي وقت، وترجع شاشتك مثل ما كانت	Turn it off any time and your screen is back as it was
+انحفظ. يظهر على شاشتك لما تطفّي «الوضع البسيط»	Saved. It shows on your screen once Simple mode is off
+طفّ «الوضع البسيط» أول، عشان تشوف الأشكال على شاشتك	Turn off Simple mode first, to see the looks on your screen
 كامل	Full
 كل شي، وتختار وش تشيل	Everything, and you choose what to remove
 ساعة كبيرة في الوسط	A big clock in the middle
@@ -1729,15 +1704,14 @@ tvOS	tvOS
 مباريات اليوم وفرقك	Today's matches and your teams
 للصغار	For kids
 تطبيقاتهم والألعاب، والباقي مقفول	Their apps and games, the rest locked
-ساعة كبيرة وخمس تطبيقات على الأقل	A big clock and at least five apps
 خلّه مثل ما هو	Keep it as it is
 ما يتغيّر شي	Nothing changes
 ابدأ بـ	Start with
 اختر كيف يبدأ تلفزيونك. تقدر تغيّره بعدين.	Choose how your TV starts. You can change it later.
 رجوع يخلّي تلفزيونك مثل ما هو. وتلقى هذي الشاشة في الإعدادات ← الشكل ← ابدأ من جديد	Back keeps your TV as it is. This screen is in Settings ← Look ← Start over
 رجوع يرجّعك للبدايات الثلاث	Back returns to the three starts
-أربع بدايات ثانية	Four more starts
-مصلّي، رياضة، للصغار، بسيط	Prayer, Sport, For kids, Simple
+ثلاث بدايات ثانية	Three more starts
+مصلّي، رياضة، للصغار	Prayer, Sport, For kids
 كامل: وش تبي فيه؟	Full: what do you want in it?
 شيل الصح عن اللي ما تبيه. يختفي من كل مكان، وإعداداته تبقى لو رجّعته.	Untick what you don't want. It disappears everywhere, and its settings stay if you bring it back.
 يشتغل: %s	On: %s
@@ -1763,6 +1737,9 @@ tvOS	tvOS
 مفعّل، تشوف الشكل على الرئيسية قبل ما تختار	On, you see the look on the home before you choose
 مفعّل، تجيك التحديثات قبل الكل، وفيها أخطاء أحيانًا	On, updates before everyone, sometimes with small bugs
 متوقف، تحديثات قبل الكل، وفيها أخطاء أحيانًا	Off, updates before everyone, sometimes with small bugs
+إحصائية الاستخدام	Usage counts
+مفعّل، كم مرة انلعبت كل لعبة وانفتح الإعلان، بدون أي شي عنك	On, how often each game is played and an ad is opened, nothing about you
+متوقف، ما ينرسل شي	Off, nothing is sent
 ظاهرة، كم باقي على رمضان والأعياد	Shown, the time to Ramadan and the Eids
 تشغيله، والصوت، والإيقاف بأي زر	On or off, the voice, stopping with any key
 ربط جوال والتحكم منه	Link a phone and control from it
@@ -1799,7 +1776,6 @@ tvOS	tvOS
 اقتراح: الوضع الخفيف	Suggestion: Light mode
 هذا التلفزيون بطيء شوي. «الوضع الخفيف» يخفف الحركات والصور حتى يمشي أسرع. تبي نشغّله؟	This TV is a little slow. «Light mode» cuts the animations and the photo work so it runs faster. Turn it on?
 شغّله	Turn it on
-لاحظنا إن التلفزيون يعلّق. «الوضع الخفيف» يخفف الحركات والصور حتى يمشي أسرع. تبي نشغّله؟	We noticed this TV lags. «Light mode» cuts the animations and the photos so it runs faster. Turn it on?
 موافق للتغيير، رجوع للخروج	OK to change, Back to leave
 موافق للاختيار، رجوع للصفحة السابقة	OK to choose, Back to the page before
 ثابت في «كنبة»	fixed in «Couch»
@@ -1819,6 +1795,59 @@ tvOS	tvOS
 علّم زر جديد	Teach a new button
 اضغط أي زر في الريموت، واختر وش يفتح	Press any button on the remote and choose what it opens
 عشان التطبيق المقفل يطلب الرمز من أي زر. اضغط لتشغيلها	So a locked app asks for the PIN whatever button opens it. Press to turn it on
+دورك يا %s	Your turn, %s
+ما عندك حجر يركب، اسحب	None of your tiles fits, draw one
+ما عندك حجر يركب، مرّر	None of your tiles fits, pass
+اضغط حجر مضوّي	Tap a lit tile
+الدور الجاي لك	You are next
+أحجارك قدامك	Your tiles are in front of you
+أنت الأول	You came first
+مركزك %s	Your place: %s
+تعادل	A tie
+كسبت الجولة	You won the round
+نقاطك: %s	Your points: %s
+حجر واحد	1 tile
+حجرين	2 tiles
+%s أحجار	%s tiles
+%s حجر	%s tiles
+اللعب لـ %s	Playing to %s
+جوال %s مو متصل، خلّ الكمبيوتر يلعب الدور	%s's phone is not connected, let the computer play this turn
+وين تلقاه؟	Where do you find it?
+متى آخر مرة شفته؟	When did you last see it?
+عندك منه في البيت؟	Do you have it at home?
+تحبه؟	Do you like it?
+غالي ولا رخيص؟	Expensive or cheap?
+وش أول شي يجي في بالك عنه؟	What comes to mind first?
+تشوفه كل يوم؟	Do you see it every day?
+مين يحبه أكثر، الصغار ولا الكبار؟	Who likes it more, kids or adults?
+كم حجمه؟	How big is it?
+أنت اللي مو معنا	You are the odd one
+لا تبيّن!	Don't show it!
+خلصنا	Done
+اسأل %s	Ask %s
+بصوت عالي، أو اختر سؤالًا	Out loud, or pick a question
+السؤال لك من %s	A question for you from %s
+سؤال من %s إلى %s	A question from %s to %s
+جاوب بصوت عالي	Answer out loud
+اسمعوا الجواب زين	Listen well to the answer
+كسبت نقطة	You won a point
+كسبت نقطتين	You won 2 points
+الجولة الجاية لك	The next round is yours
+التخمين الحين عند %s	%s's turn to guess the word
+سؤال	asks
+الجاي	Next
+افتح	Open
+%s إلى %s لاعبًا	%s to %s players
+%s إلى %s لاعبين	%s to %s players
+الشكل البسيط	Simple look
+مكانك	Your seat
+باقي مكان	A free seat
+صوّروا الكود	Scan the code
+الجوالات على نفس الواي فاي	Phones on the same Wi-Fi
+أو اكتب العنوان في المتصفح	Or type the address in the browser
+كل الجوالات على نفس واي فاي التلفزيون	Every phone on the same Wi-Fi as the TV
+كل الجوالات على واي فاي البيت نفسه	Every phone on the same home Wi-Fi
+ما فتحت الصفحة؟ طفّ بيانات الجوال والـVPN	Page not opening? Turn off mobile data and VPN
 غيّر شكل الرئيسية والبطاقات والمناظر.	Change the look of the home, its cards and scenes.
 تشوف التغيير هنا قبل ما تعتمده.	You see the change here before you keep it.
 اختر وش يظهر على الرئيسية.	Choose what shows on the home.
@@ -1827,8 +1856,8 @@ tvOS	tvOS
 صورك أو مناظر السعودية ورا الرئيسية.	Your photos or scenes of Saudi Arabia behind the home.
 وصور شاشة التوقف من هنا.	The screensaver's photos are here too.
 الوضع البسيط	Simple mode
-الأساسيات بس على الرئيسية.	Only the essentials on the home.
-وبضغطة ترجع الشاشة كاملة.	One press brings the full screen back.
+ساعة وتطبيقاتك، وبس.	A clock and your apps, that's all.
+وبضغطة ترجع شاشتك مثل ما كانت.	One press brings your screen back as it was.
 الأذان والمؤذن والتنبيهات.	The adhan, its voice and the reminders.
 ومواقيت مدينتك وطريقة حسابها.	Your city's times and how they are worked out.
 المباريات والأسهم	Matches and stocks
@@ -1857,3 +1886,256 @@ tvOS	tvOS
 كل خيارات الشكل	All look options
 الألوان والبطاقات والساعة والتطبيقات.	Colours, cards, clock and apps.
 كل خيار لحاله.	Each option on its own.
+كمّلوا بالريموت	Go on with the remote
+كمّلوا بالجوالات	Go on with the phones
+كمّلوا	Go on
+بنفس النقاط	The points stay
+الجولة تبدأ من جديد	The round starts again
+ما بقي جوال في اللعبة	No phone is left
+نقطة وحدة	1 point
+نقطتين	2 points
+%s نقاط	%s points
+بدون نقاط	No points
+فريق %s	%s
+أفضل نتيجة لك!	Your best result!
+أفضل نتيجة لك: %s	Your best: %s
+لحالي	On my own
+أنت	You
+السؤال لفريق %s	%s, your question
+السؤال لـ %s	%s, your question
+سؤال كسر التعادل	Tie-break question
+اضغط مرة ثانية للتأكيد	Press again to confirm
+اختيار الجواب	Pick the answer
+خطأ، شوفوا الجواب الصح	Wrong, here is the right answer
+صح، نقطة لك	Right, a point for you
+صح، نقطة لفريق %s	Right, a point for %s
+صح، نقطة لـ %s	Right, a point for %s
+جوابكم: %s	You said: %s
+جوابك: %s	You said: %s
+خلصت الأسئلة	No more questions
+السؤال الجاي	Next question
+السؤال الجاي لفريق %s	Next question: %s
+السؤال الجاي لـ %s	Next question: %s
+%s من %s	%s of %s
+الفوز لفريق %s	%s win
+نتيجتك	Your result
+اكتبوا في جوالاتكم	Write on your phones
+الحروف: %s	Letters: %s
+اللي يعرف يضغط من جواله أول	Know it? Press first on your phone
+اكتبوا الجواب في جوالاتكم	Type the answer on your phones
+الأول: %s	First: %s
+صح! +%s	Right! +%s
+شوف الجواب	See the answer
+اللعبة تاخذ لين %s لاعبين	The game takes up to %s players
+كل واحد يكتب الجواب بلوحة الأرقام في جواله، ويكفي جوال واحد.	Everyone types the answer on the number pad of their phone; one phone is enough.
+بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء.	One remote: a point for each right answer. Phones: 3 for the first, 2 for the second, 1 for the rest. A wrong answer costs nothing.
+بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك.	After the last question the highest score wins. A tie on the remote: one more question each. On your own: the TV keeps your best result.
+اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد.	Pick one remote or phones, and who plays: on your own, teams or individuals.
+بريموت واحد السؤال لفريق واحد بالدور: «اختيار» يحدد الجواب، ومرة ثانية يأكده.	With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
+اختاروا المستوى (سهل، متوسط، صعب) والوقت، أو العبوا بدون وقت.	Pick the level (easy, medium, hard) and the time, or play with no time.
+كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد.	Everyone picks the answer from four on their phone; one phone is enough.
+الألغاز: من الأطول أو الأقصر، العدد التالي، العدد المختلف، والأعمار.	Puzzles: who is tallest or shortest, the next number, the odd number out, and ages.
+اكتبوا أقرب رقم في جوالاتكم	Type your nearest number on your phones
+بعيد هالمرة	Too far this time
+قريب، نقطة لك	Near, a point for you
+الأقرب: %s	Nearest: %s
+مثال: 🍚🍗 = كبسة.	Example: 🍚🍗 = Kabsa.
+بعد كل سؤال يظهر اسم السورة ورقم الآية. وهذه اللعبة بدون أي صوت.	After each question the surah's name and the verse number show. This game has no sound at all.
+سؤال جوابه رقم: جيبوا أقرب رقم له.	The answer is a number: get the nearest one to it.
+كل واحد يكتب رقمه في جواله، ويكفي جوال واحد.	Everyone types their number on their phone; one phone is enough.
+بريموت واحد: نقطة لأقرب رقم من الأربعة. بالجوالات: الأقرب 3 (5 إذا كان بالضبط)، ثم 2، ثم 1.	One remote: a point for the nearest of the four numbers. Phones: 3 for the nearest (5 if it is exact), then 2, then 1.
+بعد كل سؤال يظهر الرقم الصحيح. ولحالك بالجوال: نقطة إذا كان رقمك قريب.	After each question the right number shows. On your own with a phone: a point when your number is near.
+شوفوا سركم في جوالاتكم	See your secret on your phones
+واحد من الثلاثة يكذب	One of the three is lying
+احكوا قصصكم، والباقي يسألون	Tell your stories, the others ask
+كشفتوا الكذّاب! نقطة للباقين	You found the liar! A point for everyone else
+ما أحد كشف الكذّاب. نقطتين لـ %s	Nobody found the liar. Two points for %s
+كشف الكذّاب: %s	Found by: %s
+كشف الكذّاب: %s. ونقطتين لـ %s	Found by: %s. Two points for %s
+الكذّاب: %s	The liar: %s
+ثلاثة يحكون قصصهم وواحد منهم يكذب. اكشفوه.	Three tell their stories and one of them is lying. Find them.
+كل واحد يشوف سره في جواله، ويصوّت منه.	Everyone sees their secret on their phone, and votes there.
+اللي يكشف الكذّاب له نقطة. وإذا كشفه أقل من نص اللاعبين، للكذّاب نقطتين.	Finding the liar is 1 point. If fewer than half of the players find them, the liar gets 2.
+بعد آخر جولة يفوز الأعلى نقاطًا.	After the last round the highest score wins.
+من 3 إلى 10 لاعبين، بريموت واحد أو بالجوالات.	3 to 10 players, with one remote or with phones.
+التلفزيون يختار ثلاثة وموضوع. كل واحد منهم يشوف سره وحده: «احكِ قصة حقيقية» أو «اكذب».	The TV picks three players and a topic. Each of them sees their secret alone: “Tell a true story” or “Lie”.
+بريموت واحد: الريموت يمر عليهم، والباقين يغطون عيونهم.	One remote: it goes round to them while the others cover their eyes.
+يحكون، والباقي يسألون. بعدها الكل يصوّت، حتى اللي حكوا.	They tell, the others ask. Then everyone votes, the tellers too.
+كلكم سوا	All together
+اللي عليه الدور	whoever’s turn it is
+الباقين يوصفون الكلمة بدون ما يقولونها	The others describe the word without saying it
+تخطّيتوا %s	Skipped %s
+خمّن الكلمة اللي على جبينك، والباقين يوصفونها بدون ما يقولونها.	Guess the word on your forehead while the others describe it without saying it.
+ضع الجوال على جبينك واضغط «جاهز». نزّله: صح. ارفعه: تخطّي. ويكفي جوال واحد.	Hold the phone to your forehead and press “Ready”. Tilt it down: right. Tilt it up: skip. One phone is enough.
+نقطة لكل كلمة صح. التخطّي ما يخصم شيء.	A point for each right word. Skipping costs nothing.
+بعد آخر دور يفوز الأعلى. و«كلكم سوا»: التلفزيون يحفظ أفضل نتيجة لكم.	After the last turn the highest score wins. “All together”: the TV keeps your best result.
+اختاروا ريموت واحد أو جوالات، وفريقين إلى أربعة، أو «كلكم سوا» إذا كنتم قليل.	Pick one remote or phones, and two to four teams, or “All together” when you are few.
+بريموت واحد: اللي يخمّن يعطي ظهره للتلفزيون، والكلمة على الشاشة للباقين.	One remote: the one who guesses turns their back to the TV, and the word is on the screen for the others.
+«اختيار» = صح والكلمة اللي بعدها. ◀ = تخطّي.	OK = right and the next word. ◀ = skip.
+ضع الجوال على جبينك واضغط «جاهز»	Hold the phone to your forehead and press “Ready”
+ثبّتوا الجوال على الجبين	Hold the phone to the forehead
+الإجابة لك؟ اختر أي اسم، وما ينحسب	Is it yours? Pick any name, it does not count
+خمّنوا من كتبها في جوالاتكم	Guess who wrote it on your phones
+كتبها: %s	Written by: %s
+ما أحد عرف. النقاط للكاتب: %s	Nobody knew. Points for the writer: %s
+عرفها: %s	Known by: %s
+اكتب إجابة مضحكة، وخمّن مين كتب كل إجابة.	Write a funny answer, and guess who wrote each one.
+تخمين صح: نقطة لك. تخمين غلط: نقطة للكاتب.	A right guess: a point for you. A wrong guess: a point for the writer.
+بعد آخر سؤال يفوز الأعلى نقاطًا.	After the last question the highest score wins.
+من 3 إلى 10 لاعبين، كل واحد بجواله. هاللعبة بالجوالات بس، لأن كل واحد يكتب بالسر.	3 to 10 players, each with a phone. This game is phones only, because everyone writes in secret.
+التلفزيون يعرض سؤال، وكل واحد يكتب إجابة قصيرة.	The TV shows a question, and everyone writes a short answer.
+تطلع الإجابات وحدة وحدة بدون أسماء، وتخمّنون الكاتب.	The answers come up one by one with no names, and you guess the writer.
+إذا كانت إجابتك، اختر أي اسم. ما ينحسب، وما أحد يدري.	If it is your own answer, pick any name. It does not count, and nobody knows.
+الإجابة الجاية	The next answer
+كلمات فريقك بالأزرق	Your team's words are blue
+كلمات فريقك بالأحمر	Your team's words are red
+كشفوا كل كلماتهم	All words found
+باقي كلمة وحدة	1 word left
+باقي كلمتين	2 words left
+باقي %s كلمات	%s words left
+كابتن %s	the captain of %s
+%s أنهوا دورهم	%s ended their turn
+«%s» كلمة النهاية!	%s is the ending word!
+صح! «%s» لكم	Right! %s is yours
+«%s» ما هي لأحد	%s belongs to nobody
+«%s» من كلمات %s	%s belongs to %s
+الدور على %s	%s are next
+قل كلمة وحدة تربطها، وكم كلمة؟	Say one word that links them. How many?
+عدد الكلمات	How many words
+أخفِ المفتاح وابدأوا	Hide the key and start
+الكابتن: %s	Captain: %s
+باقي محاولتين	2 tries left
+باقي %s محاولات	%s tries left
+آخر محاولة	Last try
+هذا المفتاح كله	This is the whole key
+تلميح بكلمة وحدة من كابتنكم يوصلكم لكلمات فريقكم قبل الفريق الثاني.	One word from your captain leads you to your team's words before the other team finds theirs.
+من 4 إلى 10 جوالات. أول جوال في كل فريق للكابتن، والمفتاح عليه وحده، والباقي يلمسون الكلمات.	4 to 10 phones. The first phone of each team is the captain's and only it has the key; the others touch the words.
+ما فيه نقاط.	No points.
+أول فريق يكشف كل كلماته يفوز. ومن يكشف كلمة النهاية يخسر على طول.	The first team to find all its words wins. Whoever opens the ending word loses at once.
+فريقين من 4 إلى 10 أشخاص: كل فريق كابتن ومعه واحد يخمّن على الأقل.	Two teams of 4 to 10 people: each has a captain and at least one who guesses.
+بريموت واحد: الكابتن ياخذ الريموت والباقي يغطّون عيونهم، يشوف المفتاح ويحدد العدد ويخفيه.	One remote: the captain takes it while the rest cover their eyes, sees the key, picks the number and hides it.
+الكابتن يقول كلمة وحدة وكم كلمة تربط، والفريق يختار من اللوحة. «أنهينا» يوقف الدور.	The captain says one word and how many words it links, and the team picks from the board. We are done ends the turn.
+كلمتكم: كمّلوا. كلمة ما هي لأحد أو للفريق الثاني: يخلص دوركم.	Your word: go on. A word of nobody or of the other team: your turn ends.
+الرسم عند %s	%s is drawing
+%s للرسم: %s	%s, for the drawing: %s
+ارسموا الكلمة بالإصبع، والباقي يخمّنها.	Draw the word with a finger, and the others guess it.
+من 3 إلى 10 جوالات. الجوال هو القلم، والكلمة على جوال من يرسم وحده.	3 to 10 phones. The phone is the pen, and the word is only on the phone of whoever draws.
+أول تخمين صح 3، الثاني 2، والباقي 1. ومن يرسم له نقطة عن كل تخمين صح.	3 for the first right guess, 2 for the second, 1 for the rest. Whoever draws gets a point for each right guess.
+كل واحد يرسم مرة أو مرتين، ويفوز الأعلى.	Everyone draws once or twice, and the highest score wins.
+جوال واحد يستلم كلمة ويرسمها، والرسم يطلع على التلفزيون أول بأول.	One phone gets a word and draws it, and the drawing shows on the TV as it goes.
+الباقي يكتبون تخمينهم في جوالاتهم. بدون حروف ولا أرقام في الرسم.	The others type their guesses on their phones. No letters or numbers in the drawing.
+يخلص الدور إذا خمّن الكل أو خلص الوقت، وتقدرون تلعبون بدون وقت.	The turn ends when everyone has guessed or the time is over, and you can play without time.
+ترتيب الشاشة	Screen arrangement
+صف بطاقات	A row of cards
+بطاقة كبيرة	One big card
+بطاقات على الجنب	Cards at the side
+بلا بطاقات	No cards
+صف بطاقات أو بطاقة كبيرة أو على الجنب	A row, one big card, or at the side
+بطاقاتك	Your cards
+اختر مكاناً، ثم بطاقته، بالصورة	Pick a place, then its card, by picture
+كم يوم باقي على تاريخك أنت، ثم أقرب المناسبات: رمضان والعيدين والحج واليوم الوطني	Days left to your own date, then the next occasions: Ramadan, the Eids, Hajj and National Day
+كم واحد تقدرون تسمّون؟	How many can you name?
+اكتبوا رقمكم في الجوال، وأعلى رقم يسمّي	Type your number on the phone; the highest number names them
+كفاية أرقام	Enough numbers
+أعلى رقم: %s	The highest number: %s
+ما أحد كتب رقم	Nobody typed a number
+%s: +%s	%s: +%s
+ما اكتمل العدد: نقطة لكل واحد من الباقين	Not enough names: a point for everyone else
+تسمعون آية كاملة وتعرفون من القارئ من بين أربعة.	Hear a whole verse and name its reciter from four.
+كل واحد يختار من جواله، لحاله أو مع فريقه. جواب الفريق هو اختيار أغلبه.	Everyone picks on their own phone, alone or with a team. A team's answer is what most of it picked.
+كل واحد لحاله: أول صح 3، الثاني 2، والباقي 1. الفرق: نقطة لكل فريق صح. الخطأ ما ينقص شي.	Each alone: first right 3, second 2, the rest 1. Teams: a point for each right team. A wrong answer takes nothing.
+بعد آخر مقطع يفوز الأعلى. بالريموت وعند التعادل: مقطع زيادة لكل فريق متعادل.	After the last clip the highest wins. On the remote a draw gives each tied team one more clip.
+اختاروا الجوالات أو الريموت، وفريقين أو كل واحد لحاله، ثم «ابدأ». واللي لحاله يلعب ويحفظ أفضل نتيجة له.	Pick phones or the remote, two teams or each alone, then start. Someone alone plays for their own best result.
+أول مرة يسألكم التلفزيون قبل ما ينزّل 100 مقطع. ما ينزل شي إلا إذا وافقتوا.	The first time, the TV asks before it downloads 100 clips. Nothing comes unless you agree.
+الآية تنسمع لآخرها، والجواب ما يطلع إلا بعدها. «نعيدها» تعيدها مرة وحدة.	The verse is heard to its end, and the answer comes only after it. «Again» plays it once more.
+بالريموت كل مقطع لفريق: «اختيار» مرة تعلّم الجواب، ومرة ثانية تأكده.	On the remote each clip is one team's: OK marks the answer, a second OK confirms it.
+بعد الجواب يطلع اسم القارئ والسورة ورقم الآية.	The answer shows the reciter, the surah and the verse number.
+من القارئ؟	The Reciter
+اسمعوا آية كاملة واعرفوا القارئ	Hear a whole verse and name its reciter
+اللعب	Play
+كل واحد لحاله	Each alone
+فريقين	Two teams
+%s فرق	%s teams
+المقاطع	Clips
+لكل فريق	Each team
+وقت الجواب	Answer time
+التلاوات من mp3quran.net	Recitations from mp3quran.net
+اختيار أغلب الفريق هو جوابكم	Your team goes with the most picks
+الجواب بعد ما تخلص الآية	The answer comes after the verse
+جاوبت %s من %s	You got %s of %s
+فريقكم الأول	Your team came first
+نقاط فريقك: %s	Your team's points: %s
+جواب فريقك صح	Your team was right
+جوابك صح	You were right
+ما فيه جواب	No answer
+فريقك اختار %s	Your team picked %s
+أنت اخترت %s	You picked %s
+نعيدها	Again
+المقطع %s من %s	Clip %s of %s
+الصوت عند تطبيق ثاني. اضغط اختيار ونعيدها	Another app has the sound. Press OK to play it again
+الأذان الحين، ونعيد الآية بعده	The adhan is on. The verse plays again after it
+نعيد الآية بعد شوي	The verse plays again in a moment
+اضغط اختيار مرة ثانية للتأكيد	Press OK again to confirm
+تشاوروا واختاروا	Talk it over and pick
+استمعوا للآية	Listen to the verse
+جاوب %s من %s	%s of %s answered
+استمعوا للآية، واختاروا من جوالاتكم	Listen to the verse, and pick on your phones
+نزل %s من %s	%s of %s downloaded
+تعادل! مقطع زيادة: %s	A draw! One more clip: %s
+المقطع لـ %s	This clip is for %s
+اختر	Pick
+سورة %s، الآية %s	Surah %s, verse %s
+القارئ هو	The reciter is
+ما صابت، القارئ هو	Not this time. The reciter is
+القارئ	Reciter
+نزّل مقاطع اللعبة	Download the game's clips
+%s مقطع، حوالي %s ميجا. ما ينزل شي إلا إذا وافقت	%s clips, about %s MB. Nothing comes unless you agree
+إذا لعبتوها كلها، تنحذف وتنزل %s جديدة مكانها	When you've played them all, %s new ones take their place
+لا، شكرًا	No, thanks
+خلصت مقاطع السهل	The easy clips are finished
+سمعتوا المقاطع كلها	You've heard every clip
+تبون %s مقطع جديد؟	Want %s new clips?
+باقي %s مقطع في المستوى الصعب، من الإعدادات	%s clips are left in the hard level, from the settings
+المقاطع القديمة تنحذف، والجديدة تاخذ مكانها	The old clips are deleted and the new ones take their place
+يعني ما تزيد المساحة على التلفزيون	So they take no more room on the TV
+نزّل الجديدة	Get the new ones
+احذفها بس	Just delete them
+نجهّز المقاطع	Getting the clips ready
+ننزّل المقاطع	Downloading the clips
+المساحة ما تكفي على التلفزيون	There is not enough room on the TV
+ما فيه نت. المقاطع القديمة باقية	No internet. The old clips are still here
+انقطع النت، ويكمّل من نفس المكان	The internet dropped. It goes on from where it stopped
+التنزيل واقف	The download is stopped
+تبدأ اللعبة أول ما يجهز %s مقطع	The game starts when %s clips are ready
+%s من %s ميجا	%s of %s MB
+رجوع للإعدادات	Back to settings
+كمّل التنزيل	Go on downloading
+وقّف التنزيل	Stop the download
+%s مقطع	%s clips
+من قالها؟	Who Said It?
+كلمة مشهورة أو بيت شعر، مين قائلها؟	A famous saying or verse: who said it?
+كلمة مشهورة أو بيت شعر أو مثل، وتعرفون من قائلها من بين أربعة أسماء.	A famous saying, a line of verse or a proverb: who said it, out of four names?
+بعد آخر سؤال يفوز الأعلى. بالريموت وعند التعادل: سؤال زيادة لكل فريق متعادل.	After the last question the highest wins. On the remote a draw gives each tied team one more question.
+بعدها اختاروا وش تبون: كلمات سعودية، شعر، أمثال، من العالم، أو خلطة من كل شي.	Then choose what you want: Saudi sayings, poetry, proverbs, the world, or a mix of everything.
+الكلمة تطلع على التلفزيون، والأسماء الأربعة على الجوالات. والمثل نسأل عن أول من يقال إنه قاله.	The words show on the TV and the four names on the phones. For a proverb we ask who is said to have said it first.
+بالريموت كل سؤال لفريق: «اختيار» مرة تعلّم الجواب، ومرة ثانية تأكده.	On the remote each question is one team's: OK marks the answer, a second OK confirms it.
+بعد الجواب يطلع الاسم الصحيح ومعلومة قصيرة عن الكلمة.	The answer shows the right name and a short line about the words.
+خلطة	A mix
+من كل شي	A bit of everything
+كلمات سعودية	Saudi sayings
+ملوك وقادة ومشاهير	Kings, leaders and well-known people
+شعر وقصائد	Poetry
+أبيات مشهورة	Famous lines
+أمثال وحكم	Proverbs
+من العالم	The world
+قادة وعلماء وأدباء	Leaders, scientists and writers
+من قائل البيت؟	Whose verse is it?
+من كتب الكلمات؟	Who wrote the words?
+قالها	Said by
+قائل البيت	The poet
+يقال إن أول من قالها	Said to be the first to say it
+كتب الكلمات	The words are by
+كتبها	Written by
+وش تبون؟	What would you like?
+الكلمات والأبيات بالعربي	The sayings are in Arabic
+تعادل! سؤال زيادة: %s	A draw! One more question: %s

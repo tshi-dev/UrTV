@@ -36,6 +36,7 @@ Every guide to UrTV. The guides sit directly in this folder; developer and teste
 | [TILAWAH.md](TILAWAH.md) | «تلاوة وأذان»: القرآن والإذاعات والأذان · the Quran, the radio and the adhan |
 | [QUIZ.md](QUIZ.md) · [DOMINO.md](DOMINO.md) · [GAMES-PARTY.md](GAMES-PARTY.md) | الألعاب العائلية · the family games |
 | [ENGLISH.md](ENGLISH.md) | الواجهة الإنجليزية · the English interface |
+| [THANKS.md](THANKS.md) | شكرًا لمن ساعد · people who helped |
 | [PHOTO-CREDITS.md](PHOTO-CREDITS.md) | مصادر الصور · photo credits |
 
 ## للمطوّرين · For developers
@@ -46,6 +47,8 @@ Every guide to UrTV. The guides sit directly in this folder; developer and teste
 | [NETWORK.md](NETWORK.md) · [FETCHES.md](FETCHES.md) · [POWER.md](POWER.md) | الشبكة وما يعمل في الخلفية · the network and what runs in the background |
 | [OPTIMIZE.md](OPTIMIZE.md) | وش تعلّمنا على التلفزيونات · what we learned on real TVs |
 | [GAMES-KIT.md](GAMES-KIT.md) · [GAMES-DATA.md](GAMES-DATA.md) · [MATCH-ARCHIVE.md](MATCH-ARCHIVE.md) · [HONOURS-STUDY.md](HONOURS-STUDY.md) | الألعاب وأرشيف المباريات ودراسة الأبطال والهدّافين · the games, the match archive, the honours study (4.5) |
+| [COUNTS.md](COUNTS.md) | إحصائية الاستخدام: وش ينحسب، ومتى ينرسل، وكيف تطفيها · the day's sums: what, when, and the switch |
+| [ADS.md](ADS.md) | الإعلانان: وين يظهرون ومتى وكيف يطفون · the two ads: where, when, and how to leave one out |
 | [TEST-PLAN.md](TEST-PLAN.md) | خطة الاختبار اليدوي · the manual test plan |
 | [RECREATE-PROMPT.md](RECREATE-PROMPT.md) · [MULTI-TV-PROMPT.md](MULTI-TV-PROMPT.md) | أوامر لإعادة بناء الشاشة · prompts to rebuild the screen |
 | [dev/BACKLOG.md](dev/BACKLOG.md) | أفكار التصميم المؤجلة · the design backlog |

@@ -8,13 +8,15 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+import sa.urtv.screensaver.games.AskRound;
+
 /**
  * «اقرأ الإيموجي»: the puzzles and the rules (no Android, tests/NewGamesTest.java). A line of emoji stands for a word; everyone picks the right one of four on their
- * phone; the first right answer scores 3, the second 2, every other right answer 1. The wrong options are other answers of the same category. The file:
+ * phone; the first right answer scores 3, the second 2, every other right answer 1 (someone alone: 1 for each). The wrong options are other answers of the same category. The file:
  * {"v":1,"items":[{"i","e":"🍚🍗","a":["ar","en"],"c":"food","d":1,"k":1}]}; an unusable item is skipped, not the file. docs/GAMES-NEW.md.
  */
-public final class EmojiGame {
-    public static final int MIN_PLAYERS = 2, MAX_PLAYERS = 10, ITEMS_MIN = 60, OPTIONS = 4;
+public final class EmojiGame implements AskRound {
+    public static final int MIN_PLAYERS = 1, MAX_PLAYERS = 10, ITEMS_MIN = 60, OPTIONS = 4;
     public static final int[] QUESTIONS = {10, 15, 20}, SECONDS = {10, 15, 20};
 
     public static final class Puzzle {
@@ -93,21 +95,29 @@ public final class EmojiGame {
     public boolean allIn() { return answered() == players; }
     public int choiceOf(int p) { return choice[p]; }
 
-    public void reveal() {
+    @Override public void reveal() {
         if (phase != Phase.ASK) return;
         List<Integer> okOnes = new ArrayList<>();
         for (int p = 0; p < players; p++) if (choice[p] == right) okOnes.add(p);
         okOnes.sort((a, b) -> Long.compare(at[a], at[b]));
-        for (int i = 0; i < okOnes.size(); i++) gained[okOnes.get(i)] = i == 0 ? 3 : i == 1 ? 2 : 1;
+        for (int i = 0; i < okOnes.size(); i++) gained[okOnes.get(i)] = players == 1 ? 1 : i == 0 ? 3 : i == 1 ? 2 : 1;
         for (int p = 0; p < players; p++) score[p] += gained[p];
         phase = Phase.REVEAL;
     }
     public boolean wasRight(int p) { return choice[p] == right; }
-    public void next() {
+    @Override public void next() {
         if (phase != Phase.REVEAL) return;
         index++;
         if (index >= total) phase = Phase.END; else { phase = Phase.ASK; deal(); }
     }
-    public void finish() { phase = Phase.END; }
+    @Override public void finish() { phase = Phase.END; }
+    @Override public int players() { return players; }
+    @Override public int total() { return total; }
+    @Override public int index() { return index; }
+    @Override public boolean over() { return phase == Phase.END; }
+    @Override public boolean give(int p, int act, String text, long atMs) { return answer(p, act, atMs); }
+    @Override public boolean gave(int p) { return choice[p] >= 0; }
+    @Override public int score(int p) { return score[p]; }
+    @Override public int gained(int p) { return gained[p]; }
     public List<String> asked() { List<String> v = new ArrayList<>(); for (int i = 0; i < Math.min(total, index + 1); i++) v.add(puzzles.get(i).id); return v; }
 }

@@ -749,7 +749,7 @@ public class ExtrasA11yService extends AccessibilityService {
 
     private void filterKeys() {
         try {
-            boolean front = homeFront, lowRam = Ram.low(this);
+            boolean front = homeFront, lowRam = Ram.memory(this) == Ram.LOW;
             if (!front && !lowRam) stockHome = stockHomeOn(this);   // one package query, only when the home leaves (none on a weak TV: no filter there)
             if (!front && lowRam) { stockHome = stockHomeOn(this); stockOff = stockHomeOff(this); }   // R-407: a weak TV: one query when the home leaves, for the Settings key
             if (homeKeyLost == null) homeKeyLost = homeKeyLost(this);
@@ -911,7 +911,7 @@ public class ExtrasA11yService extends AccessibilityService {
     static boolean keysOver(Context c) {
         ExtrasA11yService s = running;
         if (s == null || !keyFilter(c)) return false;
-        boolean low = Ram.low(c);
+        boolean low = Ram.memory(c) == Ram.LOW;
         return TaughtKeys.overApps(KeyButton.taughtAllowed(), low,
             low && (SettingsKey.lowRamCatch(false, stockHomeOn(c), true, stockHomeOff(c), Build.VERSION.SDK_INT) || s.homeKeyActive()));
     }
@@ -1143,6 +1143,12 @@ public class ExtrasA11yService extends AccessibilityService {
     static boolean sleepNow() {
         ExtrasA11yService s = running;
         return s != null && Build.VERSION.SDK_INT >= 28 && s.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
+    }
+
+    /** the TV's own power menu («إعادة التشغيل» is there on most TVs) */
+    static boolean powerMenu() {
+        ExtrasA11yService s = running;
+        return s != null && s.performGlobalAction(GLOBAL_ACTION_POWER_DIALOG);
     }
 
     static boolean goHome() {

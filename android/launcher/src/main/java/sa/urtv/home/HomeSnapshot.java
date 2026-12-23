@@ -33,8 +33,11 @@ final class HomeSnapshot {
     private static final String DIR = "home_snapshot", FILE = "home.webp", META = "home.key";
 
     /** what a picture is good for: the look, the light or dark, the screen size and the language; any change and the picture is not used */
+    /** 4.4 «صور ليلية» is on the home now (MainActivity): a picture of the day is not drawn at night, nor the other way */
+    static volatile boolean night;
+
     static String key(Context c, int w, int h) {
-        return GlassSource.lookName(c) + "|" + (GlassSource.light(c) ? "l" : "d") + "|" + w + "x" + h + "|" + S.lang();
+        return GlassSource.lookName(c) + "|" + (GlassSource.light(c) ? "l" : "d") + "|" + w + "x" + h + "|" + S.lang() + (night ? "|night" : "");
     }
 
     /** true when a picture made at {@code madeAt} with {@code madeKey} may be drawn now under {@code nowKey} */

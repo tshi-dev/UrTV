@@ -91,8 +91,8 @@ check("§4 the cards are frosted: the page told (#frost=1 and its 1080p unit), t
       '"&frost=1&u="' in card and "CardFrost.behind(web)" in card and "CardFrost.behind(web)" in side and "GlassStyle.material(GlassSource.lookName(c), GlassSource.light(c), GlassStyle.CARDS)" in frost
       and "GlassSource.backdropKnown()" in frost and "createBlur" not in frost and "RenderEffect" not in frost)
 check("§5 the dock's focus is 1.10 (the ring's and the zoom's)", re.search(r"FOCUS_SCALE = 1\.10f", read(HOME / "FavBar.java")) and re.search(r"ZOOM_SCALE = 1\.10f", read(HOME / "FavBar.java")))
-check("§5 the focused name under the tray: the light's ink with a white halo in light, white with a dark one in dark",
-      "zoomName.setTextColor(light ? palette().ink : Color.WHITE);" in main and "if (zoomName != null) zoomLabel(light);" in main)
+check("§5 the focused name under the tray: the light's ink with a white halo in light, white with a dark one in dark (4.4 «صور ليلية»: the soft ink at night)",
+      "zoomName.setTextColor(light || nightOn ? palette().ink : Color.WHITE);" in main and "if (zoomName != null) zoomLabel(light);" in main)
 check("§5 every dock tile has an edge, recoloured with the light", "card.setForeground(edge);" in main and "for (GradientDrawable e : tileEdges)" in main)
 check("§5 the shape never changes on focus: a row's focused and resting fills have the one radius (GlassPaint.tile, CouchStyle.card)",
       "s.addState(new int[] {android.R.attr.state_focused}, focused(c, l, radiusDp));\n        s.addState(new int[] {}, panel(c, l, radiusDp));" in paint

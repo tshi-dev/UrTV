@@ -68,7 +68,7 @@ check("the launcher reads «زجاجي», glass_size and glass_rows (an older sc
       'FavBar.GLASS.equals(v)' in snap and 'getColumnIndex("glass_size")' in snap and 'getColumnIndex("glass_rows")' in snap and 'glassSize = "100", glassRows = "1"' in snap)
 check("a new size or rows makes the bar again (the rows as many as fit); the way's change as before",
       "FavBar.glassRowsFit(getResources().getDisplayMetrics().heightPixels, kNow, FavBar.glassRows(cfg.glassRows))" in main and
-      "boolean glassNew = FavBar.GLASS.equals(wayNow)" in main and "glassK = kNow;" in main and "if (glassNew) {\n            applyAppsLook();\n            buildApps();" in main)
+      "boolean glassNew = FavBar.GLASS.equals(wayNow)" in main and "glassK = kNow;" in main and "if (glassNew || fewNew && wayNow.equals(appsLook)) {\n            applyAppsLook();\n            buildApps();" in main)
 check("the bar: DockGrid draws GlassBar round the icons only and lays them out in rows; the tray has no band in «زجاجي»",
       "dockRow = new DockGrid(this);" in main and "dockRow.glass(glassBar, glassRowsN" in main and "glass.draw(c);" in grid and "FavBar.glassCellAt(i, n, rows)" in grid)
 

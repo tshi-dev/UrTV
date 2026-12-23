@@ -15,11 +15,13 @@ def check(name, ok, detail=""):
 def src(n): return (HOME / n).read_text(encoding="utf-8")
 keep, mode, act, main = src("CleanKeep.java"), src("CleanMode.java"), src("CleanActivity.java"), src("MainActivity.java")
 
-check("the old «بطاقة واحدة» tick is gone (no other card types in clean mode); the ticks left are the Wi-Fi mark, the greeting and the settings button",
-      'OPTIONS = {WIFI, GREETING, SETTINGS}' in keep and "case CleanMode.CARD" not in act and "homeCard.hide(on);" in main)
-check("«بطاقة الصلاة»: بدون / سطر تحت التاريخ (the default) / بطاقة; «مكان البطاقة»: وسط (the default) / تحت الساعة / الجهة المقابلة للساعة",
+# 4.4: «UrTV النظيف» is «الوضع البسيط»: its page has other ticks (the approved picture), and a home built for the mode hides its cards always
+check("the old «بطاقة واحدة» tick is gone (no other card types in clean mode); the ticks left are the weather, the match and the scenes",
+      'OPTIONS = {WEATHER, MATCH, SCENES}' in keep and "case CleanMode.CARD" not in act and "homeCard.hide(true);" in main.split("private void applyClean()")[1].split("\n    }\n")[0])
+# 4.4 the lead's words for the same three answers: «الصلاة القادمة»: بدون / سطر / صلوات اليوم
+check("«الصلاة القادمة»: بدون / سطر (the default) / صلوات اليوم; «مكان البطاقة»: وسط (the default) / تحت الساعة / الجهة المقابلة للساعة",
       'LINE = "line"' in keep and 'DEFAULT_PRAYER = LINE' in keep and "PrayerCardBox.CENTER" in keep
-      and all(w in act for w in ("بطاقة الصلاة", "مكان البطاقة", "سطر تحت التاريخ", "تحت الساعة", "الجهة المقابلة للساعة", "وسط الشاشة")))
+      and all(w in act for w in ("الصلاة القادمة", "بدون", "صلوات اليوم", "مكان البطاقة", "سطر", "تحت الساعة", "الجهة المقابلة للساعة", "وسط الشاشة")))
 check("the card is one view built once and filled on the minute tick (no per-frame work); the line and the card never show together; off hides both",
       "prayerCard" in main and "private void updatePrayerLine()" in main and "invalidate" not in main.split("private void updatePrayerLine()")[1][:1800])
 if not shutil.which("javac"):

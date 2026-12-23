@@ -9,6 +9,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -20,7 +21,11 @@ import android.widget.TextView;
 import android.widget.Toast;
 import sa.urtv.home.R;
 
-/** Now playing. The whole screen is the control surface: OK, arrows, down for the sleep timer. */
+/**
+ * Now playing. With the remote the whole screen is the control surface: OK, arrows, down for the sleep timer. By touch or a mouse (a car's screen, the phone's
+ * mouse) the same by hand (Professor-uae's idea): the three buttons, the bar tapped or dragged, and «مؤقت النوم» shown under them. Nothing here takes the focus,
+ * so the remote's keys and the look on a TV stay as they were.
+ */
 public class PlayerActivity extends Activity {
     /** «اللغة» (docs/ENGLISH.md): with Arabic the context itself, with English an English one */
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.S.wrap(b)); }
@@ -34,6 +39,7 @@ public class PlayerActivity extends Activity {
     private ProgressBar progress;
     private ImageView play;
     private long openedAt;
+    private boolean dragging;   // a finger on the bar: render() leaves it alone until it lifts
 
     private final Runnable refresh = new Runnable() {
         @Override public void run() {
@@ -76,6 +82,37 @@ public class PlayerActivity extends Activity {
         Ui.text(dur, "Thmanyah-Regular.otf", 14, R.color.dim);
         Ui.text(sleepInfo, "Thmanyah-Medium.otf", 14, R.color.gold);
         Ui.text(hint, "Thmanyah-Regular.otf", 14, R.color.dim);
+
+        play.setOnClickListener(v -> MusicService.toggle(this));
+        prev.setOnClickListener(v -> { if (!adhanPlaying()) MusicService.prevAction(this); });
+        next.setOnClickListener(v -> { if (!adhanPlaying()) MusicService.nextAction(this); });
+        sleepInfo.setOnClickListener(v -> showSleep());
+        progressBlock.setOnTouchListener((v, e) -> seekTouch(e));
+    }
+
+    /** The bar under a finger: it follows the drag, and the surah jumps there when the finger lifts (one seek, not dozens). */
+    private boolean seekTouch(MotionEvent e) {
+        int duration = MusicService.currentDuration();
+        boolean can = duration > 0 && MusicService.currentSource() != Prefs.SOURCE_RADIO && !adhanPlaying();
+        if (!can) { dragging = false; return false; }
+        int part = SeekTouch.per1000(e.getX(), progress.getLeft(), progress.getWidth(), progress.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL);
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+            case MotionEvent.ACTION_MOVE:
+                dragging = true;
+                progress.setProgress(part);
+                pos.setText(Ui.time(SeekTouch.at(part, duration)));
+                return true;
+            case MotionEvent.ACTION_UP:
+                dragging = false;
+                MusicService.seekBy(this, SeekTouch.at(part, duration) - MusicService.currentPosition());
+                return true;
+            case MotionEvent.ACTION_CANCEL:
+                dragging = false;
+                return true;
+            default:
+                return true;
+        }
     }
 
     @Override protected void onResume() {
@@ -88,6 +125,7 @@ public class PlayerActivity extends Activity {
     @Override protected void onPause() {
         super.onPause();
         handler.removeCallbacks(refresh);
+        dragging = false;
     }
 
     private void render() {
@@ -127,9 +165,9 @@ public class PlayerActivity extends Activity {
 
             int duration = MusicService.currentDuration();
             int position = MusicService.currentPosition();
-            pos.setText(Ui.time(position));
+            if (!dragging) pos.setText(Ui.time(position));
             dur.setText(duration > 0 ? Ui.time(duration) : "--:--");
-            progress.setProgress(duration > 0 ? (int) Math.min(1000L, 1000L * position / duration) : 0);
+            if (!dragging) progress.setProgress(duration > 0 ? (int) Math.min(1000L, 1000L * position / duration) : 0);
         }
 
         String error = MusicService.currentError();
@@ -140,6 +178,9 @@ public class PlayerActivity extends Activity {
         long left = MusicService.sleepAt() - System.currentTimeMillis();
         if (left > 0) {
             sleepInfo.setText(Ui.str(this, R.string.sleep_left, Ui.arabic((int) Math.ceil(left / 60000.0))));
+            sleepInfo.setVisibility(View.VISIBLE);
+        } else if (sleepInfo.isInTouchMode()) {   // no «down» key under a finger or a mouse: the words themselves open it
+            sleepInfo.setText(Ui.str(this, R.string.sleep_timer));
             sleepInfo.setVisibility(View.VISIBLE);
         } else {
             sleepInfo.setVisibility(View.GONE);

@@ -1,6 +1,6 @@
 # «دومينو» (dominoes)
 
-One TV, one remote, no phones. 2 to 4 players, people or the computer, so one person can play a full table.
+One TV and one remote, or every person on their own phone (docs/GAMES-PHONES.md: the whole hand, the choice of the end, draw and pass). 2 to 4 players, people or the computer, so one person can play a full table.
 This page is the rules as the app plays them, with every choice we made where the rules have variants, and how the code is laid out.
 The spec is `games/domino/SPEC.md` and `games/RULES.md` on the branch `work/games-data`.
 
@@ -53,9 +53,10 @@ level 2 wins about 470 against level 1. A decision takes well under a millisecon
   accepted: the call answers false (or null) and nothing changes. The only chance is the `Random` given to the constructor.
 - `DominoBot`: `choose(view, level, random)` gives the computer's play, draw or pass.
 - `Snake`: where each tile of the chain lies on the table. It grows both ways from the round's first tile, turns at the table's edges (the right arm
-  down, the left arm up, rows two units apart) and picks the largest unit that fits, from 72 px down. A double lies across the line, but in line at a
+  down, the left arm up, rows two units apart) and picks the largest unit that fits, in steps of 2 px: few tiles are large and get smaller only as the chain grows. A double lies across the line, but in line at a
   turn (the corner tile and the one after it). A laid tile stays where it is; the table moves only when a row is added or the unit shrinks. On the
-  1080p table (1728 x 480) the unit is 72 px and drops to 64 px only when a third row is needed; with all 28 tiles on one arm it never goes under 56 px.
+  1080p table (1728 x 480) the unit starts at 132 px, is still 114 px with 8 tiles, and never went under 68 px in the test's 1500 rounds. With phones the table is 1728 x 440 from 140 px (8 tiles: 110, least 68), and 1728 x 560 from 160 px in the simple look (8 tiles: 114, least 70).
+  When the table has to change, every tile glides from where it lay to its new place and size (`Snake.from`) in the same 250 ms as the played tile; with animations off or on a weak TV it is simply there.
 - `DominoTable`: one remote at the table. The screen sends `move`, `ok`, `back`, and draws only what the answer says changed (the focus, the hand,
   the chain, the state, the scores). States: `HANDOVER` («دور <name>», no hand shown), `TURN` (the hand, focus only on tiles that fit; with none, on the
   one button: draw, then pass), `CHOOSE_END`, `BOT`, `ROUND_END`, `GAME_END`.
@@ -80,8 +81,8 @@ tiles it cannot see are dealt out again; and that the levels are levels.
 2 to 4 at the table is offered), «مستوى الكمبيوتر», «الهدف», «الصوت». The default is two people, no computer, to 100. People take the kit's names
 (الصقور، النجوم…), people first at the table, then the computer players.
 
-On the 1920 x 1080 design: the sides' bar (name and points, the side to play in ink), under it each side's tile count as a number and small backs,
-the table (1728 x 480), the hand along the bottom (a half tile is 64 px), then one row for the draw / pass button or what just happened («مرّر … الدور»),
+On the 1920 x 1080 design: the people at the table with their names, points and tile count in words (the one to play on saffron),
+the table (1728 x 480), the hand along the bottom (a half tile is 64 px), then one row for the draw / pass button or what just happened («تمرير الدور: …»),
 with the target and the boneyard's count at the end side, and the kit's line of keys.
 
 - The hand-over is the game's own, lighter than the kit's secret screen: a green block where the hand would be, «دور <name>» and «الباقين: غطّوا عيونكم»;
@@ -110,7 +111,7 @@ the same test. Not measured: frame times on a TV. That needs a real set.
 ## What needs a real TV
 
 - The frame time of a key on a weak TV (the arrows in a full hand of 21 tiles, a move with a three-row chain).
-- The look at 3 m: tile and pip sizes at 72 / 64 px on the table and 64 px in the hand, the saffron frames on the open ends, the dimmed tiles.
+- The look at 3 m: tile and pip sizes from 132 down to 68 px on the table and 64 px in the hand, the saffron frames on the open ends, the dimmed tiles.
 - The slide's start and end points in Arabic and in English, and at 720p and 4K.
 - The hand-over with real people: is «دور <name>» enough, and is hiding the hand after each move quick enough with two.
 - A hand that grew to 15 or more tiles after drawing (the tiles close up; they should still be easy to tell apart).

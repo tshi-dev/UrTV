@@ -11,15 +11,17 @@ charades | 4.3 | «بدون كلام»
 letter-hive | 4.3 | «خلية الحروف»
 word5 | 4.3 | «خمّن الكلمة»
 domino | 4.3 | «دومينو»
-forehead | pending | 4.4 ships it held (the owner, 18 Nov: open only through the release switch, group B first)
-author | pending | 4.4 ships it held (the owner, 18 Nov: open only through the release switch, group B first)
-closest | pending | 4.4 ships it held (the owner, 18 Nov: open only through the release switch, group B first)
-liar | pending | 4.4 ships it held (the owner, 18 Nov: open only through the release switch, group B first)
-emoji | pending | 4.4 ships it held (the owner, 18 Nov: open only through the release switch, group B first)
-link | pending | 4.4 ships it held (the owner, 18 Nov: open only through the release switch, group B first)
-night | pending | 4.4 ships it held (the owner, 18 Nov: open only through the release switch, group B first)
-draw | pending | 4.4 ships it held (the owner, 18 Nov: open only through the release switch, group B first)
-quran-verse | pending | 4.4 ships it held (the owner, 18 Nov: open only through the release switch, group B first)
-maths | pending | 4.4 ships it held (the owner, 18 Nov: open only through the release switch, group B first)
-logic | pending | 4.4 ships it held (the owner, 18 Nov: open only through the release switch, group B first)
+forehead | 4.4 | the owner's OK, 23 Dec 2026
+author | 4.4 | the owner's OK, 23 Dec 2026
+closest | 4.4 | the owner's OK, 23 Dec 2026
+liar | 4.4 | the owner's OK, 23 Dec 2026
+emoji | 4.4 | the owner's OK, 23 Dec 2026
+link | 4.4 | the owner's OK, 23 Dec 2026
+night | 4.4 | the owner's OK, 23 Dec 2026
+draw | 4.4 | the owner's OK, 23 Dec 2026
+quran-verse | 4.4 | the owner's OK, 23 Dec 2026
+reciter | 4.4 | the owner's OK, 23 Dec 2026
+who-said | pending | the owner's OK, 23 Dec 2026; «4.4» here once its sayings are checked by a second reader
+maths | 4.4 | the owner's OK, 23 Dec 2026
+logic | 4.4 | the owner's OK, 23 Dec 2026
 packs | always | «حزم المحتوى»: not a game, the packs screen (the owner, 18 Nov)

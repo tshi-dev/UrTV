@@ -25,5 +25,5 @@ check("F3: kidsOn's thread writes only what KeptAnswer.toStore lets through, and
       "KeptAnswer.toStore(ans, sp.getBoolean(\"kids_on\", false))" in ko and "kidsAsk(app)" in ko and ko.index('putBoolean("kids_on"') < ko.index("sendBroadcast") and "Prefs.CHANGED" in ko, ko)
 check("F3: kidsOn itself still queries nothing on the calling (UI) thread", "getContentResolver" not in ko)
 check("F4: before the launcher has ever answered the copy is «kids» (no kick-off notice for children); a TV with no launcher is told «not kids» on the thread",
-      'getBoolean("kids_on", true);' in ko and "launcherHere(app)" in ko and "ans = Boolean.FALSE" in ko and "private static boolean launcherHere(" in npb and "getContentResolver" not in ko)
+      'getBoolean("kids_on", true);' in ko and "launcherHere(app)" in ko and "ans = Boolean.FALSE" in ko and "static boolean launcherHere(" in npb and "getContentResolver" not in ko)
 sys.exit(1 if failed else 0)

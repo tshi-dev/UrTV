@@ -23,6 +23,7 @@ Two family games played with **one remote and no phones** (pass-and-play). Specs
 - **«إنهاء الجولة»** on the pause card drops the round with no points.
 
 ## «بدون كلام / وصّف»: the rule choices
+- **Everyone together** («كلكم سوا», for 3 people): one acts, the others guess against the clock, in turns; the TV keeps their best result.
 - **Teams 2 to 4**, 45 / 60 / 90 seconds (default 60), 3 turns each. «أطفال» takes kids words of level 1 only. «وصّف» has the words that cannot be acted as well.
 - **Turn:** pass screen → OK shows the actor the word, the clock waits → OK hides it and **the clock starts**.
 - **Keys on the clock:** OK «صح» (+1 and the next word at once), LEFT «تخطّي» (free, 3 a turn), UP shows the word again for 3 seconds (free), DOWN «مخالفة» (only in «وصّف» with the setting on: -1, never below 0).

@@ -1,7 +1,7 @@
 package sa.urtv.screensaver;
 
 /**
- * 4.3.4: «each setting needs two presses». The settings build their whole list again when a late answer comes (the home's «UrTV النظيف» question
+ * 4.3.4: «each setting needs two presses». The settings build their whole list again when a late answer comes (the home's «الوضع البسيط» question
  * on each return and 1.5 s later, «النسخ التجريبية»'s check): a row built again between OK's press and its release never gets the click, so the
  * first press did nothing. While OK is held, a new build waits for its release; at most HOLD_MS, so a release that went to another window (a
  * dialog opened on the press) never keeps the list from being built. No Android in here (tests/ok_hold_test.py runs it).

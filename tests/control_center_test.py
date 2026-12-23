@@ -50,7 +50,7 @@ check("the side panel: 560 px of 1920 wide inside the 5 % safe area, a clear ful
       and "panel.animate().translationX(0).setDuration(SLIDE_MS).setInterpolator(Motion.ease())" in center and "final boolean fade = wideNow || Ram.low(anchor.getContext());" in center and "Dir.start() | Gravity.TOP" in center
       and "new ScrollView(act)" in center and "ControlLayout" not in center and not (HOME / "ControlLayout.java").exists())
 check("four round toggles on top (Bluetooth, mirroring, the sleep timer, «أطفئ الآن»), then rows with a short value each (network, sound, speed, the TV's settings, ours); ellipsized one-line values",
-      'TOGGLES = {"bluetooth", "mirror", "sleep", "off"}' in center and 'ROWS = {"net", "sound", "speed", "games", "city", "adhan", "tv", "apps", "saver", "black"}' in center and "GradientDrawable.OVAL" in center
+      'TOGGLES = {"bluetooth", "mirror", "sleep", "off"}' in center and 'ROWS = {"net", "sound", "speed", "games", "city", "adhan", "tv", "restart", "apps", "saver", "black"}' in center and "GradientDrawable.OVAL" in center
       and "t.setSingleLine(true);" in center and "TruncateAt.END" in center and "ControlText.networkDetail" not in center)
 check("the focus: a solid fill in the look's colours with its ink, coming in over the one motion (Motion: 200 ms, couch-tv's curve)",
       "FOCUS_MS = (int) Motion.MS" in center and "anim.setInterpolator(Motion.ease());" in center and "ValueAnimator.ofArgb(shown, target)" in center and "anim.setDuration(FOCUS_MS)" in center and "int target = f ? FOCUSED : " in center and "ON_SUB" in center)
@@ -143,12 +143,12 @@ check("PR #18 «إدارة التطبيقات»: the apps actions in order, each
       re.findall(r'"([A-Za-z0-9_.]+)"', apps_block) == ["android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS", "android.settings.MANAGE_APPLICATIONS_SETTINGS", "android.settings.APPLICATION_SETTINGS"]
       and all(f'<action android:name="{a}" />' in manifest.split("<queries>")[1].split("</queries>")[0] for a in re.findall(r'"([A-Za-z0-9_.]+)"', apps_block))
       and "final Intent apps = appsIntent();" in center and "if (apps != null)" in center and "host.launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, apps, ControlText.APPS)" in center
-      and 'DEFAULT_OFF = {"saver", "apps"}' in center and 'LATE_OFF = {"apps"}' in center and 'putString("known"' in center)
+      and 'DEFAULT_OFF = {"saver", "apps"}' in center and 'LATE_OFF = {"apps", "restart"}' in center and 'putString("known"' in center)
 check("Wi-Fi and Bluetooth side by side, first (docs/UX-REVIEW.md): the network tile, then Bluetooth, then the rest",
       center.index('tile("net"') < center.index('tile("bluetooth"') < center.index('tile("sound"') < center.index('tile("speed"')
       < center.index('tile("sleep"') < center.index('tile("off"') < center.index('tile("mirror"') < center.index('tile("saver"'))
-check("at most sixteen tiles: «الإعدادات» (4.4 beta 4), «إدارة التطبيقات» (PR #18, unticked until asked for), sleep, off, network, speed, sound, «الأذان والإقامة» (4.3.3), mirroring, Bluetooth, screensaver, the city, the games, the build line, the TV's settings, and (4.4 #62, only while something plays) the black screen",
-      len(re.findall(r'tile\("[a-z]+"', center)) == 16, re.findall(r'tile\("[a-z]+"', center))
+check("at most seventeen tiles: «إعادة التشغيل» (PR #65, only while the add-on is on), «الإعدادات» (4.4 beta 4), «إدارة التطبيقات» (PR #18, unticked until asked for), sleep, off, network, speed, sound, «الأذان والإقامة» (4.3.3), mirroring, Bluetooth, screensaver, the city, the games, the build line, the TV's settings, and (4.4 #62, only while something plays) the black screen",
+      len(re.findall(r'tile\("[a-z]+"', center)) == 17, re.findall(r'tile\("[a-z]+"', center))
 # ---- no traffic before OK
 check("the only network code is the speed test's, and it is started by the tile's OK on a worker thread",
       "new SpeedTest()" in center and "HttpURLConnection" not in center and "new Thread(" in center.split("private void speedTest")[1]
@@ -173,6 +173,11 @@ check("4.3.3 «الأذان والإقامة»: the next prayer and its iqama fr
       "final long[] times = host.adhanTimes();" in center and "ControlText.nextPrayer(times, System.currentTimeMillis())" in center and "AdhanPreview.play(act, sa.urtv.home.tilawah.AdhanPreview.prayerOf(next))" in center
       and "public static final int SECONDS = 15;" in prev and "MusicService.adhan(app, v, Adhan.name(v), SECONDS, prayer)" in prev and "p.playFor(app, prayer)" in prev and "\"adhan-preview\").start();" in prev   # 4.4 (QA-8): picked on a thread
       and "DayParts.now(MainActivity.this, lastCfg.placeFragment(), lastCfg.placeTicket())" in main)
+check("PR #65 «إعادة التشغيل»: the TV's own power menu through the add-on (an app cannot restart Android), only while its service is on, asked off the UI thread; no menu: a line about the remote's power key; unticked for anyone who saved the editor before it",
+      center.split('tile("restart"')[0].rstrip().endswith("if (Extras.enabled())") and 'LATE_OFF = {"apps", "restart"}' in center and 'DEFAULT_OFF = {"saver", "apps"}' in center
+      and "new Thread(() -> {\n            if (Extras.powerMenu()) return;" in center and "Toast.LENGTH_LONG" in center.split("private void powerMenu()")[1].split("private int dp(")[0]
+      and "call(ExtrasWords.POWER_MENU, null, null)" in src("Extras.java") and "performGlobalAction(GLOBAL_ACTION_POWER_DIALOG)" in (ROOT / "android/extras/src/main/java/sa/urtv/home/ExtrasA11yService.java").read_text(encoding="utf-8")
+      and "case ExtrasWords.POWER_MENU:" in (ROOT / "android/extras/src/main/java/sa/urtv/home/ExtrasCallProvider.java").read_text(encoding="utf-8") and "permission.REBOOT" not in manifest)
 no_javac = not shutil.which("javac")
 if no_javac:
     print("SKIP control center logic: no javac here")
@@ -191,9 +196,9 @@ check("«الإعدادات» is the panel's first row on every TV (after the bu
       and 'SAVER_PKG + ".SettingsActivity"' in main.split("private void openSettingsScreen()")[1].split("\n    }\n")[0]
       and "guarded(ParentalPolicy.OUR_SETTINGS" in main.split("private void openSettingsScreen()")[1].split("\n    }\n")[0])
 check("from the home «مركز التحكم» is near: ▲ from the apps row, a card or the football widgets lands on it (upPill); Home and a fresh start put the focus on the first app, a place kept only once a key was pressed (emulator rounds 8-12)",
-      "private View upPill() {" in main and "if (onTopRow(centerPill)) return centerPill;" in main and "int topId = card != null ? card.getId() : upPill().getId();" in main
+      "private View upPill() {" in main and "if (onTopRow(centerPill)) return centerPill;" in main and "int topId = card == null ? upPill().getId() : couch != null && CouchPlan.SIDES.equals(couch.place) ? targets.get(targets.size() - 1).getId() : card.getId();" in main
       and "if (to == null) to = upPill();" in main and "keyedSinceHome = false;" in main and "lastFocusedId = View.NO_ID;" in main
-      and main.count("View last = lastFocusedId == View.NO_ID || !keyedSinceHome ? null : findViewById(lastFocusedId);") == 2
+      and main.count("View last = lastFocusedId == View.NO_ID || !keyedSinceHome ? null : findViewById(lastFocusedId);") == 3   # the third: offScroll, the page itself never keeps the focus in «كنبة»
       and "if (e.getAction() == KeyEvent.ACTION_DOWN) keyedSinceHome = true;" in main)
 # ---- 4.3.1: ours before the TV's, the city beside it; a saved old default order follows the new one
 check("«إعدادات تلفزيونك» comes before the TV's «الإعدادات» by default, «المدينة» right after it; the old default order saved by the editor counts as never reordered",

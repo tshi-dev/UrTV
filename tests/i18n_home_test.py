@@ -95,7 +95,7 @@ check(f"i18n/en/home.tsv: {len(home_rows)} entries, none of them written «=» (
 
 # ---- 3. the screens
 acts = [p for p in SOURCES if re.search(r"class \w+ extends (android\.app\.)?Activity\b", p.read_text(encoding="utf-8"))]
-no_wrap = [p.name for p in acts if not re.search(r"protected void attachBaseContext\(android\.content\.Context b\) \{ super\.attachBaseContext\((sa\.urtv\.home\.)?S\.wrap\(b\)\); \}",
+no_wrap = [p.name for p in acts if not re.search(r"protected void attachBaseContext\(android\.content\.Context b\) \{\s(?:[^{}]*;[^\n]*\n\s*)?super\.attachBaseContext\((sa\.urtv\.home\.)?S\.wrap\(b\)\);\s+\}",
                                                 p.read_text(encoding="utf-8"))]
 check(f"every Activity ({len(acts)}) takes «اللغة»: attachBaseContext(S.wrap(b)), which is the context itself in Arabic", not no_wrap and len(acts) >= 14, no_wrap)
 for f in ("MainActivity", "SurahActivity", "AdhanActivity", "PlayerActivity"):

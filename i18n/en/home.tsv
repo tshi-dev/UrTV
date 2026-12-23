@@ -131,6 +131,9 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 حذف	Delete
 أطفئ الآن	Turn off now
 تُطفأ الشاشة فورًا	The screen turns off at once
+إعادة التشغيل	Restart
+من قائمة الطاقة في تلفزيونك	From your TV’s power menu
+اضغط زر الطاقة في الريموت ضغطة طويلة، واختر «إعادة التشغيل»	Hold the remote’s power key, then choose “Restart”
 الشبكة	Network
 اختبار السرعة	Speed test
 اضغط اختيار للبدء	Press OK to start
@@ -282,7 +285,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 اختيار: إيقاف/تشغيل، يمين/يسار: السورة، مطولًا: فتح	OK: pause/play, left/right: surah, hold: open
 الآن	Now
 بعد %s	in %s
-القرآن الكريم، بلا إعلانات	The Holy Quran, with no ads
+إعلان: زادهم، مكتبة باسم من تحب	Ad: Zadhm, a library in the name of someone you love
 القرّاء	Reciters
 الإذاعات	Radio
 متابعة التلاوة	Continue listening
@@ -641,33 +644,41 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 مشغّل تلفزيونك للفيديو والقوائم، من إصدارات تلفزيونك نفسها	UrTV's own player for video and lists, from UrTV's own releases
 مثبّت	Installed
 تحديث متوفر	Update available
-⁦UrTV⁩ النظيف	Clean UrTV
-⁦UrTV⁩ النظيف مفعّل	Clean UrTV is on
-تفعيل UrTV النظيف؟	Turn on Clean UrTV?
-ضغطة وحدة على «رجّع الشاشة الكاملة» ترجّع كل شيء كما اخترته أنت.	One press on «Bring back the full screen» puts everything back as you chose it.
-يختفي: الأزرار الإضافية ومركز التحكم والتنبيهات والصفوف الزائدة.	Hidden: the extra buttons, the control center, the notices and the extra rows.
-ما يُحذف شيء، وما يتغيّر شيء من إعداداتك. كل ما أخفيناه يرجع بضغطة وحدة من نفس هالشاشة.	Nothing is deleted and none of your settings change. Everything we hid comes back with one press from this same screen.
-رجّع الشاشة الكاملة	Bring back the full screen
-فعّل	Turn on
-تخصيص UrTV النظيف	Customise Clean UrTV
-اختر القليل اللي يبقى. الساعة والتاريخ وشريط التطبيقات دائمًا.	Pick the few things that stay. The clock, the date and the apps bar always do.
+الوضع البسيط	Simple mode
+ساعة وتطبيقاتك، وبس	A clock and your apps, that's all
+وش تبي يبقى معها	What should stay with them
+شكل شاشتك في الوضع البسيط	How your screen looks in Simple mode
+الوضع البسيط شغّال	Simple mode is on
+شغّل الوضع البسيط	Turn on Simple mode
+أطفئه في أي وقت، وترجع شاشتك مثل ما كانت	Turn it off any time and your screen is back as it was
+الأذان يبقى شغّال مثل ما ضبطته	The adhan stays on, as you set it
+باقي تطبيقاتك: اضغط مطوّل على أي تطبيق، ثم «كل التطبيقات»	Your other apps: hold OK on any app, then «All apps»
+سطر المباراة يظهر لما تقرب مباراة لفريق تتابعه	The match line shows when a team you follow plays soon
+سطر الطقس يظهر أول ما يوصل	The weather line shows once it arrives
+عدد التطبيقات	Number of apps
+مباراة فريقك	Your team’s match
+تبديل المنظر	Changing scenes
+الطقس	Weather
+شغّال	On
+مطفأ	Off
+أطفئ الوضع البسيط أول، ثم رتّب تطبيقاتك	Turn off Simple mode first, then arrange your apps
+الصلاة القادمة	Next prayer
+تحت الساعة	Under the clock
+مكان البطاقة	Card place
+الجهة المقابلة للساعة	Opposite the clock
+وسط الشاشة	Middle of the screen
+بدون	None
+سطر	One line
+صلوات اليوم	Today's prayers
+أشياء ثانية	Other things
+الشكل	Look
+ساعة كبيرة	Big clock
+شكل شاشتي	My own look
 علامة الواي فاي	The Wi-Fi mark
 التحية	The greeting
 زر الإعدادات	The settings button
-الشاشة الرئيسية وشاشة التوقف و«تلفزيونك» تعرض الأساسيات فقط الآن.	The home screen, the screensaver and «Your TV» show the essentials only now.
-شاشة التوقف: الصورة والساعة فقط، وسطر الصلاة القادمة إن اخترته. بدون بطاقات ولا أسواق ولا مباريات ولا مهام ولا حديث.	Screensaver: the photo and the clock only, and the next-prayer line if you choose it. No cards, markets, matches, tasks or hadith.
-«تلفزيونك»: يفتح على الإعدادات مباشرة، بدون الألعاب والأسواق والمباريات.	«Your TV»: opens straight on the settings, without games, markets or matches.
-يبقى شغّالًا كما ضبطته: الأذان والتذكيرات والقفل العائلي والتحديثات.	Keeps working as you set it: the adhan, reminders, the family lock and updates.
-الصلاة القادمة	Next prayer
+شاشتك بشكلها، بدون الأزرار والبطاقات	Your own screen, without the buttons and the cards
 الصلاة القادمة: %s %s، %s	Next prayer: %s %s, %s
-يبقى: الساعة والتاريخ وشريط التطبيقات، وزر الإعدادات، وسطر الصلاة القادمة (أو بطاقة الصلاة) إن اخترته.	Stays: the clock, the date, the apps bar, the settings button, and the next-prayer line (or the prayer card) if you choose it.
-بطاقة الصلاة	Prayer card
-مكان البطاقة	Card place
-بطاقة	Card
-سطر تحت التاريخ	Line under the date
-تحت الساعة	Under the clock
-الجهة المقابلة للساعة	Opposite the clock
-وسط الشاشة	Middle of the screen
 يحتاج تفعيل، اضغط للتفعيل	Needs turning on, press to set up
 يحتاج تفعيل	Needs turning on
 لا يوجد اتصال بالإنترنت، تحقق من الشبكة	No internet connection, check the network
@@ -961,7 +972,11 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 لا صور هنا (jpg أو png أو webp)	No images here (jpg, png or webp)
 ما قدرنا نقرأ الصورة	We could not read the image
 الأيقونة الأصلية: اضغط «حفظ»	Original icon: press Save
-لاحظنا إن التلفزيون يعلّق (%s مرتين هذا الأسبوع). نقترح «الوضع الخفيف»: افتح الإعدادات وشغّله، أو اختر «مو الحين».	We noticed this TV lags (%s twice this week). We suggest «Light mode»: open the settings and turn it on, or choose «Not now».
+تلفزيونك بطيء؟ جرّب «الوضع الخفيف»	Slow TV? Try «Light mode»
+شغّله	Turn it on
+مو الحين	Not now
+شغّلنا «الوضع الخفيف». تطفيه من الإعدادات	«Light mode» is on. You can turn it off in the settings
+ما اشتغل «الوضع الخفيف»: شغّله من الإعدادات	«Light mode» did not turn on: use the settings
 النظام أغلق UrTV لنقص الذاكرة	the system closed UrTV for lack of memory
 ذاكرة التلفزيون امتلأت	the TV's memory filled up
 التشغيل كان بطيئًا	starting was slow
@@ -1086,3 +1101,126 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 هذا الزر أساسي في الريموت، فما ينفع نغيّره.	This is one of the remote's basic buttons, so it cannot be changed.
 ٣. التطبيق المقفل يطلب الرمز لو فتحه زر في الريموت.	3. A locked app asks for the PIN when a remote button opens it.
 الأزرار اللي علّمتها ما ترجع: هذا تلفزيون من نوع ثاني.	The buttons you taught will not come back: this is a different kind of TV.
+ترتيب الشاشة	Screen arrangement
+صف بطاقات	A row of cards
+بطاقة كبيرة	One big card
+بطاقات على الجنب	Cards at the side
+بلا بطاقات	No cards
+اضغط موافق على الشكل اللي يعجبك	Press OK on the one you like
+هذي الترتيبات لشكل «كنبة»، وإذا اخترت واحد يصير شكل شاشتك	These belong to the «Couch» look; choosing one makes it your screen’s look
+شاشتك الآن	Your screen now
+ما انحفظ. حدّث «شاشة التوقف» وجرّب مرة ثانية	Not saved. Update the screensaver app and try again
+بطاقاتك	Your cards
+اختر مكاناً، ثم اختر بطاقته	Pick a place, then its card
+الكل	All
+الصلاة والقرآن	Prayer and Quran
+الأسهم	Stocks
+يومك	Your day
+المغرب ٥:٤٠	Maghrib 5:40
+بعد ساعة	In 1 hour
+مواقيت اليوم	Prayer times
+العشاء ٧:١٠	Isha 7:10
+الفجر ٥:١٠	Fajr 5:10
+آية أو حديث اليوم	Verse or hadith of the day
+آية اليوم	Verse of the day
+الشرح ٥	Ash-Sharh 5
+حديث اليوم	Hadith of the day
+حديث كل يوم	A hadith every day
+أذكار	Adhkar
+أذكار المساء	Evening adhkar
+حكمة اليوم	Saying of the day
+حكمة كل يوم	A saying every day
+الهلال × النصر	Al Hilal × Al Nassr
+غداً	Tomorrow
+٩:٠٠ م	9:00 PM
+مبارياتك	Your matches
+مباراة كل فريق القادمة	Each team’s next match
+مباراة اليوم	Match day
+اليوم	Today
+مباشر الآن	Live now
+الهلال ٢ - ١ النصر	Al Hilal 2 - 1 Al Nassr
+الدقيقة ٦٧	Minute 67
+جدول الترتيب	Table
+الهلال الأول	Al Hilal, 1st
+١٣ مباراة	13 matches
+٣٤ نقطة	34 points
+نتائج أمس	Yesterday’s results
+نهاية الأسبوع	The weekend
+طريق الكأس	Cup path
+نصف النهائي	Semi-final
+المنتخب السعودي	Saudi national team
+السعودية × العراق	Saudi Arabia × Iraq
+٨:٠٠ م	8:00 PM
+فورمولا ١	Formula 1
+سباق جدة	Jeddah Grand Prix
+٢٤° صافي	24° Clear
+العظمى ٣١°	High 31°
+الصغرى ١٨°	Low 18°
+طقس الأيام القادمة	Daily forecast
+الجمعة ٣١° صافي	Friday 31° Clear
+السبت ٣٠°	Saturday 30°
+الأحد ٢٩°	Sunday 29°
+أرامكو ٢٧٫٤٠	Aramco 27.40
+٠٫٥٪ ▲	0.5% ▲
+موعد الأسنان	Dentist
+٣ مهام	3 tasks
+العصر ٣:٢٠	Asr 3:20
+البطاقة الذكية	Smart card
+تتغير مع يومك	Changes with your day
+ألبوم صوري	My photo album
+صورك أنت	Your own photos
+جديد المسلسلات	New episodes
+حلقات هذا الأسبوع	This week’s episodes
+السنة	Year
+اليوم ١٨٠ من ٣٦٥	Day 180 of 365
+٤٩٪	49%
+البطاقات موقفة من «أجزاء UrTV»، وتظهر إذا شغّلتها	Cards are off in UrTV's parts, and show once you turn them on
+شاشتك الآن بلا بطاقات، وإذا اخترت بطاقة ترجع	Your screen has no cards now. Pick one and they come back
+اختر مكاناً، ثم اختر بطاقته. الأول هو البطاقة الكبيرة	Pick a place, then its card. The first is the big card
+موافق يفتح البطاقات، وعلى شاشتك طوّل الضغط على البطاقة وحرّكها	OK goes to the cards. On your screen, hold OK on a card to move it
+هذي في مكانها، وموافق يشيلها	This one is in its place. OK takes it out
+هذا مثال، وعلى شاشتك تطلع بياناتك أنت	This is an example. Your screen shows your own data
+البطاقة تظهر مثل ما بتشوفها على شاشتك	A card looks here as it will on your screen
+هذا كلام البطاقة الآن، وشكلها على شاشتك حسب التخطيط	What the card says now. Its look follows your screen's layout
+على شاشتك	on your screen
+مكان فاضي	Empty place
+مثال	example
+المكان %s	Place %s
+فوق وتحت يحرّكها، وموافق يثبتها	Up and down move it, OK puts it down
+يمين ويسار يحرّكها، وموافق يثبتها	Left and right move it, OK puts it down
+العدّ التنازلي	Countdown
+رمضان	Ramadan
+بعد ٤٨ يوماً	In 48 days
+١٤٤٨	1448
+كم باقي على تاريخك أنت	The days left to your own date
+رحلتي	My trip
+إجازتي	My holiday
+زواجي	My wedding
+تخرّجي	My graduation
+اختباراتي	My exams
+يوم ميلاد	A birthday
+موعد مهم	A big day
+اكتب اسم ثاني	Type another name
+حطها على شاشتك	Put it on your screen
+المناسبات بس، بدون تاريخي	Only the occasions, no date of mine
+شيل البطاقة	Remove the card
+بعد يومين	In 2 days
+بعد %s أيام	In %s days
+بعد %s يوماً	In %s days
+أقرب مرة يجي فيها: %s	Next time it comes: %s
+وبعد ما يعدّي، ترجع البطاقة لأقرب مناسبة	Once it passes, the card goes back to the next occasion
+اسم تاريخك	Your date’s name
+موافق يفتحها: تاريخك أنت، أو أقرب المناسبات	OK opens it: your own date, or the next occasions
+يناير	January
+فبراير	February
+مارس	March
+أبريل	April
+مايو	May
+يونيو	June
+يوليو	July
+أغسطس	August
+سبتمبر	September
+أكتوبر	October
+نوفمبر	November
+ديسمبر	December
+اليوم في الشهر	Day

@@ -12,7 +12,7 @@
 #   optimize/saver.sh find-team الهلال             a club's id (Arabic or English name): id:Name | league
 #   optimize/saver.sh teams 136013:Al-Hilal 150643:Al-Zulfi    followed teams in order (up to the TV's limit, 40 unless teamcap raised it; more are left out and listed; past 20 the TV warns once when the person adds one, an agent's list is taken as it is);
 #                                                  `teams none` (or `teams ""`) follows no team: the defaults (الهلال، المنتخب السعودي) go
-#   optimize/saver.sh card prayers                 beside the clock: shows prayers forecast hourly prayerrow matches nextmatch matchday livenow minitable nextmatches yesterday weekend cuppath formula national verse wisdom adhkar stocks tasks year smart today album none
+#   optimize/saver.sh card prayers                 beside the clock: shows prayers forecast hourly prayerrow matches nextmatch matchday livenow minitable nextmatches yesterday weekend cuppath formula national verse wisdom adhkar stocks tasks year smart today album countdown none
 #   optimize/saver.sh card2 hourly                 a second card beside the clock, shown only while the clock is small (clocksize small):
 #                                                  the same choices but nextprayer and the first card; card2 none = one card (default)
 #   optimize/saver.sh home-card verse,hourly,year  on the home screen (launcher): up to 3 cards, same choices and nextprayer (home only), in this order
@@ -81,6 +81,7 @@
 #   optimize/saver.sh occasion off                 «المناسبة القادمة» at the bottom middle of the screensaver (the countdown to Ramadan and the feasts, the iftar and
 #                                                  suhoor in Ramadan): on (default) or off (the place stays empty)
 #   optimize/saver.sh nightdim off                 «تعتيم الليل», the screensaver darker at night (from 21:00, most 23:00-05:00, normal at 07:00): on (default) or off
+#   optimize/saver.sh nightpics on                 «صور ليلية», only dark pictures and soft words on the home and the screensaver from Isha to Fajr: on or off (default)
 #   optimize/saver.sh searchpill on               home screen: a «بحث» button for the TV's own search inside the apps (off = the default; only where the TV has that search)
 #   optimize/saver.sh hijri off                   the Gregorian date alone, with no Hijri line, on the screensaver, the home's cards and the home (on = the default)
 #   optimize/saver.sh datenum on                  the dates as day/month/year, Hijri and Gregorian, on the screensaver and the home (off = the default: in words); the digits stay `digits`
@@ -106,11 +107,17 @@
 #   optimize/saver.sh formstyle boxes              «شكل آخر المباريات», a club's last five in the league's table: boxes-letters (default) dots boxes
 #   optimize/saver.sh cardsize l                   the cards' size: s m (default) l
 #   optimize/saver.sh cardcorner soft              the cards' corners: style (default, each card style's own) sharp soft round
-#   optimize/saver.sh start clean                  4.4 «ابدأ بـ»: how the TV starts: clean (نظيف), full (كامل), couch (كنبة), prayer (مصلّي), sport (رياضة),
-#                                                 kids (للصغار: then dock.sh pin set), simple (بسيط), or same (خلّه مثل ما هو: nothing changes, the welcome is
+#   optimize/saver.sh simple on|off|status          4.4 «الوضع البسيط»: a clock and the apps; off = the person's own home exactly as it was. What stays and how many apps:
+#   optimize/saver.sh simple extras weather,match,scenes|none      optimize/saver.sh simple apps 3|5|7
+#   optimize/saver.sh simple prayer none|line|card [center|below|opposite]    «الصلاة القادمة»: nothing, one line, or today's five in one strip and where it is
+#   optimize/saver.sh simple ticks wifi,greeting,settings|none     4.3's three ticks («أشياء ثانية»): the Wi-Fi mark, the greeting, the settings button
+#   optimize/saver.sh simple look new|own          «الشكل»: the big clock, or the person's own look without its buttons and cards (4.3's «UrTV النظيف»)
+#   optimize/saver.sh start full                   4.4 «ابدأ بـ»: how the TV starts: clean or simple (= simple on), full (كامل), couch (كنبة), prayer (مصلّي), sport (رياضة),
+#                                                 kids (للصغار: then dock.sh pin set), or same (خلّه مثل ما هو: nothing changes, the welcome is
 #                                                 not shown). A look and the parts; the city, the teams, the locks and each part's own settings are kept
 #   optimize/saver.sh part matches off            4.4 «أجزاء UrTV»: a part off disappears from the home, the screensaver, the settings and their search; on
 #                                                 brings it back as it was. prayer off silences the adhan too; saver off gives the TV its own screensaver
+#   optimize/saver.sh cards-place one              «ترتيب الشاشة»: «كنبة»'s cards in a row (row, the default), one big card (one), at the side (side) or not there (none); another look turns to «كنبة»
 #   optimize/saver.sh sidecards a                  «كنبة»'s small cards on the left: off, a (prayer, weather) or b (and the next match, the default)
 #   optimize/saver.sh design clean                 the screensaver's design: info (default, as it always was) clean big frame dayline
 #   optimize/saver.sh bar prayers                  a centred bar: none (default) prayers slot (the left slot's item) weather
@@ -156,6 +163,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PY:-optimize/venv/bin/python}"
+simple() {   # $1 extras; «الوضع البسيط» lives in the home app
+  local out
+  out=$("$PY" -I optimize/tv.py "am broadcast -n sa.urtv.home/.DockReceiver -a sa.urtv.home.SIMPLE $1" | tr -d '\r' | sed -n 's/.*data="\(.*\)".*/\1/p') || out=""
+  [ -n "$out" ] || { echo "!! saver.sh: no answer from the TV's home app (it is not installed, or older than 4.4)" >&2; return 1; }
+  echo "$out"
+  [[ "$out" != error:* ]]
+}
 send() {   # $1 action, $2 extras; prints the receiver's answer (the "data" of am broadcast); exit 1 on "error:" or when there is no answer
   local raw out
   raw=$("$PY" -I optimize/tv.py "am broadcast -n sa.urtv.screensaver/.SaverReceiver -a sa.urtv.screensaver.$1 ${2:-}" | tr -d '\r') || raw=""
@@ -352,6 +366,7 @@ case "${1:-}" in
   wxmore)   set1 wxmore "${2:?usage: optimize/saver.sh wxmore on|off}" ;;
   months)   set1 months "${2:?usage: optimize/saver.sh months default|levant}" ;;
   occasion) set1 occasion "${2:?usage: optimize/saver.sh occasion on|off}" ;;
+  nightpics) set1 nightpics "${2:?usage: optimize/saver.sh nightpics on|off}" ;;
   nightdim) set1 nightdim "${2:?usage: optimize/saver.sh nightdim on|off}" ;;
   taskspill) set1 taskspill "${2:?usage: optimize/saver.sh taskspill on|off}" ;;
   backtwice) set1 backtwice "${2:?usage: optimize/saver.sh backtwice on|off}" ;;
@@ -381,8 +396,26 @@ case "${1:-}" in
   formstyle)set1 formstyle "${2:?usage: optimize/saver.sh formstyle dots|boxes|boxes-letters}" ;;
   cardsize)set1 cardsize "${2:?usage: optimize/saver.sh cardsize s|m|l}" ;;
   cardcorner)set1 cardcorner "${2:?usage: optimize/saver.sh cardcorner style|sharp|soft|round}" ;;
+  cards-place) set1 cards_place "${2:?usage: optimize/saver.sh cards-place row|one|side|none}" ;;
   sidecards)set1 sidecards "${2:?usage: optimize/saver.sh sidecards off|a|b}" ;;
-  start)    set1 start "${2:?usage: optimize/saver.sh start clean|full|couch|prayer|sport|kids|simple|same}" ;;
+  start)    case "${2:-}" in
+              clean|simple) [ $# -eq 2 ] || { echo "usage: optimize/saver.sh start clean|full|couch|prayer|sport|kids|simple|same"; exit 1; }
+                            simple "--es mode on" || exit 1; set1 start same > /dev/null ;;   # «الوضع البسيط» is the home's; and the first screen is not shown again
+              *) set1 start "${2:?usage: optimize/saver.sh start clean|full|couch|prayer|sport|kids|simple|same}" ;;
+            esac ;;
+  simple)   # 4.4 «الوضع البسيط»: the home's switch (DockReceiver checks every word before it writes)
+    case "${2:-}:$#" in
+      on:2|off:2|status:2) simple "--es mode $2" ;;
+      apps:3) case "$3" in 3|5|7) simple "--es mode status --es apps $3" ;; *) echo "usage: optimize/saver.sh simple apps 3|5|7"; exit 1 ;; esac ;;
+      extras:3) [[ "$3" =~ ^[a-z,]+$ ]] || { echo "usage: optimize/saver.sh simple extras weather,match,scenes|none"; exit 1; }
+                simple "--es mode status --es extras $3" ;;
+      prayer:3|prayer:4) case "$3:${4:-center}" in none:center|line:center|card:center|card:below|card:opposite) simple "--es mode status --es prayer $3${4:+ --es place $4}" ;;
+                         *) echo "usage: optimize/saver.sh simple prayer none|line|card [center|below|opposite]"; exit 1 ;; esac ;;
+      ticks:3) [[ "$3" =~ ^[a-z,]+$ ]] || { echo "usage: optimize/saver.sh simple ticks wifi,greeting,settings|none"; exit 1; }
+               simple "--es mode status --es ticks $3" ;;
+      look:3) case "$3" in new|own) simple "--es mode status --es look $3" ;; *) echo "usage: optimize/saver.sh simple look new|own"; exit 1 ;; esac ;;
+      *) echo "usage: optimize/saver.sh simple on|off|status | extras weather,match,scenes|none | apps 3|5|7 | prayer none|line|card [center|below|opposite] | ticks wifi,greeting,settings|none | look new|own"; exit 1 ;;
+    esac ;;
   part)     set1 part "${2:?usage: optimize/saver.sh part prayer|tilawah|matches|markets|weather|cards|saver|games|tasks|duas off|on}:${3:?usage: optimize/saver.sh part ID off|on}" ;;
   design)   set1 design "${2:?usage: optimize/saver.sh design info|clean|big|frame|dayline}" ;;
   bar)      set1 bar "${2:?usage: optimize/saver.sh bar none|prayers|slot|weather}" ;;

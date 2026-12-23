@@ -20,9 +20,11 @@ Verdicts: **ok** = already held the rule · **fixed** = changed by this audit ·
 | All adhan recordings (`Adhan.prefetchAll`) | archive.org | opening «تلاوة»; once a day | the screen is in front by definition | nothing | ok |
 | Adhan fetched while it plays (`MusicService`, `Adhan.download`) | archive.org | an adhan alarm whose recording is not kept yet, or a preview | the alarm plays only with the display on (`AdhanReceiver.screenOn`); the person's own listening | nothing | exempt (the adhan itself) |
 | Quran and radio streaming (`MusicService`) | the reciters' and stations' hosts in `assets/quran` | the person pressed play | while playing | nothing | exempt (the person's playback) |
+| The verses of «من القارئ؟» (`ReciterFetch`, `ReciterStore`) | the reciters' hosts in `assets/quran` (mp3quran.net) | the person said «نزّل» in the game; 100 clips, one request at a time, a few hundred KB each (`Range`) | only while the game is on the screen; stops with it and goes on next time | nothing (a plain GET) | ok |
 | Screensaver page (`ScreenView`, `src/template.html` / `dist/tv.html`) | the same data hosts as the home card, plus raw.githubusercontent.com (photos) | the dream starts; the page's timers | the dream exists only with the display on and is destroyed when it ends | chosen city's coordinates, the owner's team, league, show, ticker ids | ok |
 | Photo cache (`PhotoCache.serve`) | raw.githubusercontent.com | the page asks for a hosted photo | inside the dream (WebView request) | nothing | ok |
 | Page and version check (`Updater.checkIfDue`, from the dream's start) | raw.githubusercontent.com (`dist/tv.html`), github.com (`version.txt`, `releases/latest`) | the dream starts, at most every 6 hours, only if auto-update is on | now not with the display off (the dream already implies it; the check is deferred, `lastCheck` untouched) | nothing (an `If-None-Match` ETag) | fixed |
+| The day's sums (`Counts.sendIfDue`, docs/COUNTS.md) | c.zadhm.com | the screensaver starts or the games page opens on a new day; after a failure not before 6 hours; only with «إحصائية الاستخدام» on | the display is on by definition | how many times each game was played and by how many phones, how often the two ads were shown and opened: sums, no id | ok |
 | `UpdateJob` (JobScheduler, every 6 hours, persisted) | none | the system | wakes the process and returns; no request (kept for TVs that need the process started at boot) | none | ok |
 | Forced check (settings button, `saver.sh update`) | as the page and version check | the owner or the agent asked | at once, by request | nothing | exempt (the owner asked) |
 | City, team, show search and the Arabic name (`SettingsActivity.fetch`, `Arabic.lookup`) | geocoding-api.open-meteo.com, www.thesportsdb.com, api.tvmaze.com, www.wikidata.org | the owner typed in the settings | while the settings screen is open | the text typed | ok |
@@ -32,7 +34,7 @@ Verdicts: **ok** = already held the rule · **fixed** = changed by this audit ·
 | Sleep timer (`SleepTimer`, AlarmManager) | none | the owner set it | an alarm; no request | none | ok |
 | Adhan alarm (`AdhanScheduler`, AlarmManager) | none | computed times | rings with the display on, network or not; scheduling never waits for a request | none | ok |
 
-**Counts:** 18 rows: 9 ok, 5 fixed, 4 exempt.
+**Counts:** 19 rows: 10 ok, 5 fixed, 4 exempt.
 
 **Behaviour changes of this audit** (nothing new is asked, nothing sent changed): the weather and dust, the hosted photo list and photos, the
 Aladhan refinement, the adhan recordings' prefetch and the page and version check now wait for «display on» (and, for the weather and the

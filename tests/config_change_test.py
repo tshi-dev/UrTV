@@ -17,10 +17,10 @@ def check(name, ok, detail=""):
 main = (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8")
 man = (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 check("the manifest still lets the home handle size and density itself (so the home must make itself again)", "screenSize" in man.split("MainActivity")[1][:900] if "MainActivity" in man else False)
-oc = main.split("protected void onCreate(Bundle b) {")[1][:1300]
-check("onCreate remembers the size (dp) and density the layout is built for", all(t in oc for t in ("builtWidthDp = built.screenWidthDp;", "builtHeightDp = built.screenHeightDp;", "builtDensityDpi = built.densityDpi;")))
+oc = main.split("protected void attachBaseContext(android.content.Context b) {")[1].split("super.attachBaseContext(")[0]   # 4.4: the TV's own, kept before ScreenFit changes ours (as onConfigurationChanged gets them)
+check("the home remembers the size (dp) and density the layout is built for", all(t in oc for t in ("tv = b.getResources().getConfiguration();", "builtWidthDp = tv.screenWidthDp;", "builtHeightDp = tv.screenHeightDp;", "builtDensityDpi = tv.densityDpi;")))
 cc = main.split("public void onConfigurationChanged(android.content.res.Configuration c) {")[1].split("\n    }\n")[0]
-check("a change of width, height or density makes the home again; before it is built, nothing", "if (builtWidthDp == 0) return;" in cc
+check("a change of width, height or density makes the home again; before it is built, nothing", "if (builtWidthDp == 0) return;" in cc and "if (safeRedirect) return;" in cc
       and "c.screenWidthDp != builtWidthDp || c.screenHeightDp != builtHeightDp || c.densityDpi != builtDensityDpi) recreate();" in cc)
 check("nothing else (the dark look, the keyboard) makes it again", cc.count("recreate()") == 1)
 check("the watchdog counts a focus move as a frame", "addOnGlobalFocusChangeListener((o, n) -> lastDrawAt = SystemClock.uptimeMillis());" in main.split("private void watchKey()")[1][:900])

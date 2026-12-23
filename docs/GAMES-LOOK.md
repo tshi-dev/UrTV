@@ -1,0 +1,81 @@
+# The games' look: characters, scenes, and «الشكل البسيط» (4.4)
+
+The owner approved one drawing for the games page, the room, «دومينو» and «واحد مو معنا», 32 characters, and a simple version of all of it. This page says how it is built. The kit's blocks are in docs/GAMES-KIT.md, the phones in docs/GAMES-PHONES.md.
+
+## Where the drawings come from
+- `games/art/people.js` is the ONE source of the characters: id, Arabic and English name, colour, five faces (calm `n`, won `h`, thinking `t`, lost `s`, a wink `w`). `things.js` and `scenes.js` hold the places, the cards and the signs.
+- `node games/art/make_art.mjs` writes `assets/art/people.json` and `assets/art/scenes.json`: plain drawing steps (a path, a colour, a line's width). `--check` fails when they are not what the source gives. About 95 KB in the APK, no picture files.
+- The TV draws them with Canvas (`GameArt`) into bitmaps at the size they are shown and keeps a few; the phone page draws the same steps as SVG, with an id of its own for every pattern and gradient. The TV puts `people.json` into the page it serves (`GamePeople.page`), so the phone asks for nothing else.
+- **Adding a character**: in `people.js` before the falcon (the three animals and the computer stay last), its id at the same place in `GamePeople.IDS`, then run `make_art.mjs`. An id is never renamed: phones remember theirs.
+- **Skin tone**: a phone chooses one of six tones or keeps the character's own. `make_art.mjs` draws each person in every tone and writes which colours change (`k`, one row per tone); a skin colour that is also a colour of the clothes stops it. On the wire it is `saad.3`; on the TV `GamePeople.look` holds both in one number. Two players cannot be the same character in two tones.
+- A player with no character (an older phone page, an unknown id) gets the first free one. With the remote, people get theirs by their place, the computer players get the computer and the animals.
+
+## One layer for everything that is only decoration
+`GameScene` holds the place behind, the characters, the cushions and the small moves. With the simple look on, each of its calls adds nothing; the words, the tiles and the buttons are the screen's own and stay. A game never draws a character or a place around it.
+- Moves stand still when the TV's animations are off, on a weak TV (`Prefs.ramTier`), or with the light mode; they stop in `onPause`. The bitmaps go when the screen closes.
+- Nothing in the layer takes the focus or is read aloud. The games move their own focus by keys: no view is ever told its next focus.
+
+## «الشكل البسيط»
+A switch beside the page's title: ▲ from the games reaches it, it is never the first focus, it is kept per TV (`GamePrefs.simple`), and the full look is the default. It covers the page, the room, both games and every game that comes later. The phones follow it: a name on its own colour in place of a character. The room keeps each player's character, so switching back shows the same one.
+
+## The games page (`QuizGamesActivity`)
+- The big scene of the game in focus (its people, name, one line, «ابدأ», how many play and with what), then one row of cards. Five are whole; the row moves with the focus. It takes any number of games. Which games show is `GameRegistry` and the release file, as before.
+- How many play comes from `GameRegistry.players`; the test compares it with each game's own room.
+- **The banner's place** is beside the title, `SLOT_W` x `SLOT_H` = 800 x 128 on the 1920 x 1080 design. `banner(view, open)` fills it; `banner(null, null)` empties it, and then it takes no room and no focus. Takka's small banner stands there (docs/ADS.md).
+
+## The kit's own pages (`GameActivity`)
+- The setup, the names and their keyboard, the pause card and the hand-over have one ground: the game's colours from the games list (`page`), stars, the sadu band, and two of the game's people (`company`). The simple look is one flat colour with the same words in the same places.
+- Setup rows are 96 down to 66 px high; eight fit above «ابدأ», more scroll. A row wider than the page slides with the focus and shows an arrow where more waits. The focus is a white ring with a dark gap; what is picked is saffron.
+
+## «الأسرع» (`QuizActivity`, `assets/quiz/play.html`)
+- One blue ground (its colour in the games list) for the question, the answer, the points and the end; the room is the tent. The question is the biggest thing on the screen, on a white card; the answers are dark tiles with a letter, the right one turns saffron with a check.
+- With phones: everyone in the round stands along the bottom, dim until their phone has answered. The answer has the fastest standing beside the question, and who chose what as faces on the answers.
+- With one remote: the team cards stand at the two sides, the one whose turn it is lit, the others dim. Someone alone stands beside the question.
+- On the phone: the question at the top, four big answers at the bottom where the thumb is. Green ground and a check for right, brick ground and a cross for wrong: never the colour alone.
+
+## «خمّن الكلمة» (`Word5Activity`)
+- The board at the start side, the keyboard at the end side, on the game's own green. In its place: leaf green; elsewhere in the word: saffron; not in it: dark. `cell(fill, focus, radius)` draws a square of a board or a keyboard.
+- With phones the faces of everyone who writes stand over the keyboard, and the one who has just written pops.
+
+## «الكلمة المفقودة» (`MissingWordActivity`)
+- The statement on a card of paper between the teams, a dashed box for the hidden word; shown, the word stands on saffron. The time is a bar under the card, the buttons under it.
+- With phones every team is one phone and its character. Alone: one character with the points beside the card, and the best result at the end.
+
+## «خمس خانات» (`KhanatActivity`)
+- The letter on a saffron tile between the sides, its boxes as cards under it, the time as a bar. The host's two screens have one card per side (`KhanatLayout`): right is leaf green, the same as another's is saffron, none is dark, and the word says it too.
+- After each round the whole list with what everyone won, the leader large beside it.
+
+## «خلية الحروف» (`LetterHiveActivity`)
+- Cells of paper with a dark letter, the two teams' colours on their sides of the board; the focus is saffron with a white ring, the winning chain has the ring too. A team in turn is in its own colour beside the board; the other is dark with its colour as a line.
+- The question stands between the teams as in every question game; the team chosen on «من جاوب؟» is lit.
+
+## «بدون كلام» (`CharadesActivity`)
+- Between the teams: what the actor does on a card, how many are right on saffron and the seconds beside it, large enough for whoever acts. A word stands on saffron only while the rules show it (`CharadesGame.wordVisible`); the cover is paper and says who must not look.
+- With phones the actor stands in the middle by name while their phone shows the word.
+
+## A phone never gives its owner away
+What a phone shows in secret has one look for every player: the same colours, sizes, lines and buttons, whatever the word or the role. Every secret game follows it, and the page's test compares the outsider's open card with another player's.
+
+## Moves stop behind another screen
+
+Every move goes through `GameScene`: `sway` (breathing, a jump), `pop` (someone sits down) and `once` (a tile that slides). `rest()` in onPause ends them all and puts each thing in its place; until `wake()` in onResume a late redraw draws still pictures.
+
+## Checks
+`tests/game_people_test.py` (the list, the drawings, the switch, the numbers, a weak TV), `tests/phone_room_test.py`, `tests/domino_test.py`, `tests/game_phone_page.test.mjs` (the real page and room in a browser).
+
+Not checked by these: a real TV at 3 m, Android 8.0, a 1 GB TV, and real old phones.
+
+## The question games (`AskActivity`, `GameTurns`)
+
+«سباق الحساب», «ألغاز المنطق», «اقرأ الإيموجي», «كمّل الآية» and «أقرب رقم» share one set of screens. A game gives its questions, its rules (`games/AskRound`) and what is special about its look.
+
+- **Phones** (`AskActivity`): the question on a card over the whole width, the four answers under it (or «اكتبوا الجواب في جوالاتكم»), everyone along the bottom, dim until their phone has answered. A phone that left is not waited for. The answer shows who was first and who chose what, then the points. One phone alone skips the points and plays for its own best result.
+- **One remote** (`GameTurns` over `QuizTeams`, also «الأسرع»): the teams at the sides, the one whose question it is lit. OK marks, OK again confirms.
+- **The time** is a row of the setup page; its last choice is «بدون وقت».
+- **The switch** starts the round again, and the pause card says so: the two ways do not score alike.
+
+## The party games (`PartyActivity`)
+
+«واحد يكذب», «من كاتبها؟», «ارسم وخمّن», «على جبيني», «اربط الكلمات» and the games of the release file share the clock of a screen (it stands still on the pause card), the people in a row with their names (`people`, `row`), the points after a round and the keys of the end. The drawing is one part too: a square paper, as on the phone, at the end side.
+
+- **«اربط الكلمات»**: the board fills the screen, the two teams stand over it; each has its colour with how many of its words are left in it, and the same colours are on the captain's key.

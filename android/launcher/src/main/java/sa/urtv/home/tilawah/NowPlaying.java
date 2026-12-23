@@ -33,7 +33,7 @@ public final class NowPlaying {
 
     private NowPlaying() {}
 
-    /** «UrTV النظيف»'s prayer card: today's five as {name, time} x 5 then the index (0 to 4) of the next one, or null when it cannot be told. Off the UI thread (it asks the screensaver for the place). */
+    /** «الوضع البسيط»'s prayer card (4.3's «UrTV النظيف»): today's five as {name, time} x 5 then the index (0 to 4) of the next one, or null when it cannot be told. Off the UI thread (it asks the screensaver for the place). */
     public static String[] todayCard(Context c) {
         try {
             PrayerTimes t = PrayerTimes.today(c);
@@ -51,13 +51,24 @@ public final class NowPlaying {
         } catch (RuntimeException e) { return null; }
     }
 
-    /** «الصلاة القادمة: العصر ٣:٤١ م، بعد ساعة» for «UrTV النظيف»'s line under the date; "" when it cannot be told. Reads the place (a cross-process query): off the UI thread. */
+    /** the adhan's own switch, for «الوضع البسيط»'s page (it says that the adhan stays) */
+    public static boolean adhanOn(Context c) { return new Prefs(c).adhanOn(); }
+
+    /** «الصلاة القادمة: العصر ٣:٤١ م، بعد ساعة»: 4.3's line under the date, for a TV that keeps 4.3's «UrTV النظيف»; "" when it cannot be told. Off the UI thread, as nextPrayer. */
     public static String nextPrayerLine(Context c) {
         try {
             PrayerTimes.Next n = PrayerTimes.next(c);
             if (n == null) return "";
             return sa.urtv.home.S.t("الصلاة القادمة: %s %s، %s", sa.urtv.home.S.tv(n.name()), PrayerTimes.clockText(n.clock), PrayerTimes.remaining(n.at - System.currentTimeMillis()));
         } catch (RuntimeException e) { return ""; }
+    }
+
+    /** «الفجر ٥:١١» for «الوضع البسيط»'s line over the clock; null when it cannot be told. Reads the place (a cross-process query): off the UI thread. */
+    public static String nextPrayer(Context c) {
+        try {
+            PrayerTimes.Next n = PrayerTimes.next(c);
+            return n == null ? null : sa.urtv.home.S.tv(n.name()) + " " + PrayerTimes.faceText(n.clock);
+        } catch (RuntimeException e) { return null; }
     }
 
     public static State read(Context c) {

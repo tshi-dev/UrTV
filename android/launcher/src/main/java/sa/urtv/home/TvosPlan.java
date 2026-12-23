@@ -87,7 +87,7 @@ final class TvosPlan {
     static byte[] patches(int[] seen, int w, int h, Line[] lines) {
         float top = 0f, topTo = 0f, foot = 0f, footFrom = 1080f;
         for (Line n : lines) {
-            float need = clock(n) || n.ask == MARK_ASK ? need(seen, w, h, n) : 0f;
+            float need = clock(n) || mark(n) ? need(seen, w, h, n) : 0f;
             if (need <= 0f) continue;
             if (clock(n)) { top = Math.max(top, need); topTo = Math.max(topTo, n.b + 8); }
             else { foot = Math.max(foot, need); footFrom = Math.min(footFrom, n.t - 8); }
@@ -105,7 +105,7 @@ final class TvosPlan {
         float side = 0f, reach = 0f;
         boolean right = false;
         for (Line n : lines) {
-            if (clock(n) || n.ask == MARK_ASK) continue;
+            if (clock(n) || mark(n)) continue;
             float need = need(under, w, h, n);
             if (need <= 0f) continue;
             right = n.l + n.r > 1920;
@@ -120,6 +120,9 @@ final class TvosPlan {
         }
         return out;
     }
+
+    /** the dots, by what they ask (4.4 «صور ليلية» asks more: TvosHome.measure) */
+    private static boolean mark(Line n) { return n.ask == MARK_ASK || n.ask == MARK_ASK * CouchPlan.NIGHT_ASK; }
 
     /** the clock's line, in the bar at the top */
     private static boolean clock(Line n) { return n.b < TOP + BAR + 10; }

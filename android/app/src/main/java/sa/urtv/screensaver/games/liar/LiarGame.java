@@ -9,17 +9,18 @@ import java.util.Random;
 import sa.urtv.screensaver.games.author.AuthorGame;
 
 /**
- * «واحد يكذب»: the rules (no Android, tests/NewGamesTest.java). Each round three players tell a short story on one topic; two stories are true and one is made up.
- * The others question them, then vote on who lied. A voter who finds the liar scores 2; the liar scores 1 for every voter fooled. The three are the players who
- * have told the fewest times (ties by chance), the liar is one of the three by chance. The topics are AuthorGame's prompt file (the same form). docs/GAMES-NEW.md.
+ * «واحد يكذب»: the rules (no Android, tests/NewGamesTest.java). Each round three players tell a short story on one topic; two stories are true and one is made up. Then EVERYONE votes on who
+ * lied, the tellers too (never for themselves; the liar's own vote is taken like the others, so their phone says nothing, and counts for nothing): that is what makes it a game for three. Who
+ * finds the liar gets 1 point; the liar gets 2 when fewer than half of the others found them. The three are the players who have told the fewest times (ties by chance), the liar is one of
+ * the three by chance. With one remote the room points and speaks with one voice (`room`). The topics are AuthorGame's prompt file (the same form). docs/GAMES-NEW.md.
  */
 public final class LiarGame {
-    public static final int MIN_PLAYERS = 4, MAX_PLAYERS = 10, FOUND = 2;
-    public static final int[] ROUNDS = {3, 5, 6}, TELL_SECONDS = {60, 90, 120};
+    public static final int MIN_PLAYERS = 3, MAX_PLAYERS = 10, FOUND = 1, HIDDEN = 2;
+    public static final int[] ROUNDS = {3, 5, 6}, TELL_SECONDS = {60, 90, 120, 0};
 
     public enum Phase { DEAL, TELL, VOTE, REVEAL, END }
     public final int players, total; public final List<AuthorGame.Prompt> topics; public final int[] score, gained, told;
-    public Phase phase = Phase.DEAL; public int index;
+    public Phase phase = Phase.DEAL; public int index; public boolean caught;
     private int[] tellers = new int[3]; private int liar; private final int[] vote; private final Random rnd;
 
     public LiarGame(int players, List<AuthorGame.Prompt> topics, Random rnd) {
@@ -50,20 +51,26 @@ public final class LiarGame {
     public void startTelling() { if (phase == Phase.DEAL) phase = Phase.TELL; }
     public void endTelling() { if (phase == Phase.TELL) phase = Phase.VOTE; }
 
-    /** a vote: a player who did not tell says which of the three lied (once each) */
+    /** a vote: which of the three lied (once each, never yourself) */
     public boolean vote(int p, int guess) {
-        if (phase != Phase.VOTE || p < 0 || p >= players || isTeller(p) || !isTeller(guess) || vote[p] >= 0) return false;
+        if (phase != Phase.VOTE || p < 0 || p >= players || p == guess || !isTeller(guess) || vote[p] >= 0) return false;
         vote[p] = guess; return true;
     }
+    /** one remote: the room pointed at `accused` (a teller), or did not agree (-1): the same verdict for everyone but the liar */
+    public void room(int accused) {
+        if (phase != Phase.VOTE || accused >= 0 && !isTeller(accused)) return;
+        int l = tellers[liar]; for (int p = 0; p < players; p++) vote[p] = p == l || accused < 0 ? -1 : accused;
+    }
     public int votes() { int n = 0; for (int v : vote) if (v >= 0) n++; return n; }
-    public boolean allVoted() { return votes() == players - 3; }
+    public boolean allVoted() { return votes() == players; }
     public int voteOf(int p) { return vote[p]; }
 
     public void reveal() {
         if (phase != Phase.VOTE) return;
         int l = tellers[liar];
         Arrays.fill(gained, 0);
-        for (int p = 0; p < players; p++) if (vote[p] >= 0) { if (vote[p] == l) gained[p] += FOUND; else gained[l]++; }
+        int found = 0; for (int p = 0; p < players; p++) if (p != l && vote[p] == l) { gained[p] = FOUND; found++; }
+        caught = found * 2 >= players - 1; if (!caught) gained[l] = HIDDEN;
         for (int p = 0; p < players; p++) score[p] += gained[p];
         phase = Phase.REVEAL;
     }

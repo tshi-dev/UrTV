@@ -12,7 +12,7 @@ import java.util.Random;
 
 /**
  * «خمس خانات» on the TV (games/khanat/SPEC.md, the remote-only flow; the rules are KhanatEngine, the letters and examples KhanatData, the screens are the
- * kit's blocks: docs/GAMES-KIT.md). The teams write on paper or just say their answers; the remote is the host's: OK stops the writing («خلّصنا»), then
+ * kit's blocks: docs/GAMES-KIT.md, docs/GAMES-LOOK.md). The teams write on paper or just say their answers; the remote is the host's: OK stops the writing («خلّصنا»), then
  * each box is judged by the group and marked team by team. In English UrTV the letters are A to Z and the examples the English names.
  */
 public class KhanatActivity extends GameActivity {
@@ -28,7 +28,7 @@ public class KhanatActivity extends GameActivity {
 
     private KhanatData data; private GameChips chips; private KhanatEngine game; private String[] names = new String[0];
     private Screen screen = Screen.SETUP; private int sel; private boolean examples;
-    private final GameClock clock = new GameClock(); private TickTimer timer; private long letterAt; private GlyphView spinView; private boolean settled; private final Random rnd = new Random();
+    private final GameClock clock = new GameClock(); private TimeBar bar; private int[][] who = new int[0][]; private long letterAt; private GlyphView spinView; private boolean settled; private final Random rnd = new Random();
 
     @Override protected String id() { return "khanat"; }
 
@@ -56,7 +56,15 @@ public class KhanatActivity extends GameActivity {
 
     @Override protected boolean inPlay() { return screen != Screen.SETUP && screen != Screen.LOBBY && screen != Screen.END; }
     @Override protected void onPauseChanged(boolean paused, long now) { if (paused) clock.pause(now); else clock.resume(now); }
-    @Override protected void onEndRound() { if (game != null) { game.finish(); clock.stop(); go(Screen.END); play(QuizSound.FANFARE); } }
+    @Override protected void onEndRound() { if (game != null) { game.finish(); clock.stop(); go(Screen.END); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); } }
+
+    // the switch keeps the points and the round in hand: every side's place is one phone
+    @Override protected int[] goesOnWith(boolean toPhones) { return game == null ? null : new int[] {game.score.n, game.score.n}; }
+    @Override protected String placeFor(int i) { return i < names.length ? names[i] : null; }
+    @Override protected void onSwitched(String[] seats) {
+        if (seats != null) { names = seats; who = cast(seats.length, true); }
+        if (screen == Screen.WRITING) beginWriting(); else if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون"));   // the letter in hand is written again, with its whole time
+    }
 
     private String boxName(String key) { for (int i = 0; i < BOX_KEYS.length; i++) if (BOX_KEYS[i].equals(key)) return S.tv(BOX_NAMES[i]); return key; }
     private void go(Screen s) {
@@ -67,6 +75,7 @@ public class KhanatActivity extends GameActivity {
     // ---------------------------------------------------------------- with phones: every phone is a player and types its answers
 
     private String[][] typedAns = new String[0][0];   // [side][box]: what each phone typed
+    private boolean typedHere() { return typedAns.length == game.score.n && typedAns[0].length == game.boxes.length; }   // also after the remote took over
     private int firstSeat = -1; private long graceAt;
     private boolean onPhones() { return phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
     /** the boxes' forms go to every phone: the round's letter and one field per box */
@@ -88,7 +97,7 @@ public class KhanatActivity extends GameActivity {
     }
     /** the host's first guess for this box: nothing for an empty answer or one that does not start with the letter, «مكررة» when another player wrote the same word, else «صحيحة»; the host can change any tile */
     private void autoMark() {
-        if (!onPhones() || game.phase != KhanatEngine.Phase.REVEAL) return;
+        if (!typedHere() || game.phase != KhanatEngine.Phase.REVEAL) return;
         int n = game.score.n, b = game.box; String lead = MissingWord.fold(game.letter);
         String[] f = new String[n];
         for (int i = 0; i < n; i++) f[i] = MissingWord.fold(typedAns[i][b]);
@@ -99,11 +108,8 @@ public class KhanatActivity extends GameActivity {
         }
     }
     private void startWithPhones() {
-        int n = phones.room.count();
-        if (n < 2) return;
-        if (n > GameScore.MAX) { toast(S.t("اللعبة تاخذ لين عشرة لاعبين")); return; }
-        phones.room.start(); phoneLobby = false;
-        begin(n, phones.room.names().toArray(new String[0]));
+        String[] in = takeSeats(2, GameScore.MAX, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in == null) return;
+        begin(in.length, in);
     }
 
     @Override protected String[] phoneHidden() { return new String[] {"count"}; }
@@ -126,14 +132,15 @@ public class KhanatActivity extends GameActivity {
         if (n == 6) boxes[5] = BOX_KEYS[4 + sixth];
         names = phoneNames != null ? phoneNames : solo() ? playerNames(teams) : teamNames(teams);
         game = new KhanatEngine(teams, ROUNDS[chips.picked("rounds")], boxes, data.letters(en, chips.picked("hard") == 1), rnd);
+        who = cast(teams, phoneNames != null); if (phoneNames == null && solo()) for (int i = 0; i < teams; i++) who[i] = new int[] {GamePeople.seat(i)};
         beginLetter();
     }
-    private void beginLetter() { letterAt = System.currentTimeMillis(); settled = !animate; clock.stop(); go(Screen.LETTER); if (settled) play(QuizSound.CHIME); }
+    private void beginLetter() { letterAt = System.currentTimeMillis(); settled = !animate; typedAns = new String[0][0]; clock.stop(); go(Screen.LETTER); if (settled) play(QuizSound.CHIME); }
     private void beginWriting() {
         game.write();
         clock.start(SECONDS[chips.picked("time")] * 1000L, System.currentTimeMillis());
-        go(Screen.WRITING);
         sendForms();
+        go(Screen.WRITING);
     }
 
     // ---------------------------------------------------------------- the clock
@@ -145,7 +152,7 @@ public class KhanatActivity extends GameActivity {
             else if (!settled) { settled = true; if (spinView != null) spinView.set(game.letter); play(QuizSound.CHIME); }
             else if (t >= LETTER_MS) beginWriting();
         } else if (screen == Screen.WRITING && clock.running()) {
-            if (timer != null) timer.set(clock.leftSeconds(now));
+            if (bar != null) bar.set(clock.leftMs(now));
             if (onPhones()) {   // the first phone to send ends the writing for everyone after a short grace; when every phone has sent, at once
                 if (firstSeat < 0) { int f = phones.room.firstReplied(); if (f >= 0) { firstSeat = f; graceAt = now + 8000; play(QuizSound.CHIME); redraw(); } }
                 if (firstSeat >= 0 && (now >= graceAt || phones.room.repliedCount() >= phones.room.active())) {
@@ -206,7 +213,7 @@ public class KhanatActivity extends GameActivity {
     private String roundLine() { return game.tiebreak ? S.t("جولة فاصلة") : S.t("الجولة %s من %s", num(game.round + 1), num(game.rounds)); }
 
     @Override protected void draw() {
-        timer = null; spinView = null;
+        bar = null; spinView = null;
         switch (screen) {
             case SETUP: setup(chips, S.t("ابدأ")); break;
             case LOBBY: drawPhoneLobby(2, GameScore.MAX); break;
@@ -215,7 +222,7 @@ public class KhanatActivity extends GameActivity {
             case WHO: drawWho(); break;
             case REVEAL: drawReveal(); break;
             case SCORE: drawScore(); break;
-            case END: podium(game.score, names, sel); break;
+            case END: finale(game.score, names, who, null, sel); break;
             default:
         }
     }
@@ -228,103 +235,91 @@ public class KhanatActivity extends GameActivity {
         return "";
     }
     private void drawLetter() {
-        root.setBackgroundColor(L.deep);
-        root.addView(centered(roundLine(), 56, L.saff, true), at(1728, 80, 96, 120));
-        spinView = glyph(settled ? game.letter : "", 480, L.onDeep);
-        root.addView(spinView, at(1728, 600, 96, 220));
-        root.addView(centered(S.t("حرف هذه الجولة") + (settled ? letterName(game.letter, en) : ""), 48, L.onDeep, false), at(1728, 72, 96, 860));   // «هاء» under the letter: ه and ٥ are drawn alike
+        float[] m = middle(roundLine(), game.score, names, who, -1, GamePeople.CALM); float x = m[0], w = m[1], d = 540;
+        FrameLayout t = letterTile(); spinView = glyph(settled ? game.letter : "", 400, GameLook.WORD); t.addView(spinView, new FrameLayout.LayoutParams(-1, -1));
+        root.addView(t, at(d, d, x + (w - d) / 2, 210)); if (settled) scene.pop(t);
+        String say = S.t("حرف هذه الجولة") + (settled ? letterName(game.letter, en) : ""); root.addView(centered(say, fitLine(say, 64, w), GameLook.WHITE, true), at(w, 110, x, 780));   // «هاء» under the letter: ه and ٥ are drawn alike
+        hints(S.t("اختيار"), S.t("ابدأ"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
+    private FrameLayout letterTile() { FrameLayout f = new FrameLayout(this); f.setBackground(scene.on() ? raised(GameLook.GOLD, 40, 12) : round(GameLook.GOLD, 40)); return f; }
 
-    /** the boxes of this round as a line of tiles at `y` */
-    private void boxTiles(float y, float hgt, int current) {
-        int n = game.boxes.length; float gap = 16, w = (1728 - (n - 1) * gap) / n;
+    /** the boxes of this round, three to a line under the letter */
+    private void boxTiles(float x, float w, float y) {
+        int n = game.boxes.length; float cw = w / 3, h = 132;
         for (int i = 0; i < n; i++) {
-            boolean on = i == current;
-            FrameLayout t = stamp(on ? L.saff : L.tile, L.ink, 6, false);
-            t.addView(centered(boxName(game.boxes[i]), n > 5 ? 44 : 64, on ? L.onSaff : L.ink, true), new FrameLayout.LayoutParams(-1, -1));
-            root.addView(t, at(w, hgt, 96 + i * (w + gap), y));
+            int in = Math.min(3, n - i / 3 * 3); String word = boxName(game.boxes[i]); FrameLayout t = cell(GameLook.CARD, false, 26);
+            t.addView(centered(word, fitLine(word, 52, cw - 50), GameLook.WORD, true), new FrameLayout.LayoutParams(-1, -1));
+            root.addView(t, at(cw, h, x + (3 - in) * cw / 2 + (i % 3) * cw, y + i / 3 * h));
         }
     }
 
     private void drawWriting() {
-        band(528);
-        root.addView(text(roundLine(), 40, L.saff, true), at(1100, 56, 96, 54));
-        root.addView(glyph(game.letter, fitSize(game.letter, 300, 360, 336, 1), L.onDeep), at(360, 336, 96, 108));   // the whole letter, dots included, above the ticks (452)
-        TextView say = text(en ? S.t("كلمة لكل خانة تبدأ بهذا الحرف") : S.t("كلمة لكل خانة تبدأ بحرف %s", letterName(game.letter, false).trim()), 72, L.onDeep, true); say.setMaxLines(2);   // the letter's name too: ه and ٥ look alike
-        root.addView(say, at(880, 220, 500, 190));
+        float[] m = middle(roundLine(), game.score, names, who, -1, GamePeople.THINK); float x = m[0], w = m[1]; FrameLayout t = letterTile();
+        t.addView(glyph(game.letter, fitSize(game.letter, 230, 300, 300, 1), GameLook.WORD), new FrameLayout.LayoutParams(-1, -1)); root.addView(t, at(320, 310, x, 196));
+        String say = en ? S.t("كلمة لكل خانة تبدأ بهذا الحرف") : S.t("كلمة لكل خانة تبدأ بحرف %s", letterName(game.letter, false).trim());   // the letter's name too: ه and ٥ look alike
+        root.addView(card(say, 76, GameLook.CARD, w - 344, 310, 3), at(w - 344, 310, x + 344, 196));
         int secs = SECONDS[chips.picked("time")];
-        if (secs > 0) { timer = new TickTimer(secs, 452); timer.set(clock.leftSeconds(System.currentTimeMillis())); }
-        boxTiles(568, 200, -1);
-        if (onPhones() && firstSeat >= 0) root.addView(centered(S.t("%s خلّص، باقي الباقين ثواني", phones.room.name(firstSeat)), 56, L.ink, true), at(1728, 80, 96, 690));
-        sidesBar(game.score, names, -1, 800);
+        if (secs > 0) { bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 530), GameLook.soft(GameLook.WORD, 0x66), secs * 1000L); bar.set(clock.leftMs(System.currentTimeMillis())); }
+        boxTiles(x, w, 564);
+        if (onPhones()) { String line = firstSeat >= 0 ? S.t("أول جواب من %s، وباقي ثواني", phones.room.name(firstSeat)) : S.t("اكتبوا في جوالاتكم"); root.addView(centered(line, fitLine(line, 48, w), GameLook.LAMP, true), at(w, 80, x, 838)); }
         hints(S.t("اختيار"), S.t("خلّصنا"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
 
+    /** a side's card on the two screens of the host: the character over the name (one row) or beside it (two rows); `words` lines stand under the name */
+    private void sideCard(float[] r, int side, String name, int fill, boolean focus, char face, String line, String points) {
+        boolean tall = r[3] > 200, full = scene.on(); int ink = fill == GameLook.CARD || fill == GameLook.LEAF || fill == GameLook.GOLD ? GameLook.WORD : GameLook.WHITE; boolean some = line != null;
+        FrameLayout t = cell(fill, focus, 28); t.setContentDescription(name + (some ? ": " + line + " " + points : "")); root.addView(t, at(r[2], r[3], r[0], r[1])); boolean man = full && side >= 0;
+        if (tall) {
+            float mw = !man ? 0 : some ? 130 : 190, top = some ? 150 : 224; if (!man) top = some ? 116 : 170;
+            if (man) scene.man(who[side][0], face, 1920 - r[0] - (r[2] + mw) / 2, r[1] + 16, mw, GameScene.STILL); else if (side >= 0) dot(t, side, 64, some ? 40 : 86);
+            put(t, nameIn(name, 54, r[2] - 50, ink), 72, top);
+            if (some) { put(t, centered(clip(line, 42, r[2] - 150) + "  \u2066" + points + "\u2069", 42, ink, false), 60, top + 70); }
+            return;
+        }
+        float in = side < 0 ? 20 : full ? 122 : 84; if (man) scene.man(who[side][0], face, 1920 - r[0] - 118, r[1] + (r[3] - 110) / 2, 100, GameScene.STILL); else if (side >= 0) dot(t, side, 44, -1);
+        float w = r[2] - in - 24; TextView nm = nameIn(name, 42, w, ink); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(w), px(60), Gravity.START | Gravity.TOP); p.setMarginStart(px(in)); p.topMargin = px(some ? 16 : r[3] / 2 - 34); t.addView(nm, p);
+        if (some) { TextView v = centered(clip(line, 36, w - 80) + "  \u2066" + points + "\u2069", 36, ink, false); p = new FrameLayout.LayoutParams(px(w), px(52), Gravity.START | Gravity.TOP); p.setMarginStart(px(in)); p.topMargin = px(78); t.addView(v, p); }
+    }
+    private void put(FrameLayout t, View v, float h, float y) { FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, px(h), Gravity.TOP); p.topMargin = px(y); t.addView(v, p); }
+    /** the simple look: the side's colour in place of its character */
+    private void dot(FrameLayout t, int side, float d, float y) {
+        View c = new View(this); c.setBackground(round(playerColour(side), 14)); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(d), px(d), y < 0 ? Gravity.START | Gravity.CENTER_VERTICAL : Gravity.TOP | Gravity.CENTER_HORIZONTAL); if (y < 0) p.setMarginStart(px(26)); else p.topMargin = px(y); t.addView(c, p);
+    }
+    private void head(String big, String small, float w) {
+        gameGround(); root.addView(text(small, fitLine(small, 46, w), GameLook.LAMP, true), at(w, 74, 96, 78));
+        root.addView(text(big, fitSize(big, 96, w, 140, 1), GameLook.WHITE, true), at(w, 150, 96, 150));
+    }
+
     private void drawWho() {
-        title(S.t("من خلّص أول؟"), roundLine());
+        head(S.t("من خلّص أول؟"), roundLine(), 1728);
         int n = game.score.n, total = n + 1;
-        String[] labels = new String[total];
-        System.arraycopy(names, 0, labels, 0, n); labels[n] = S.t("لا أحد");
-        for (int i = 0; i < total; i++) { float[] r = KhanatLayout.who(total, i); root.addView(button(clip(labels[i], 44, r[2] - 40), sel == i), at(r[2], r[3], r[0], r[1])); }
-        float noteY = KhanatLayout.who(total, total - 1)[1] + 104 + 40;
-        TextView note = text(S.t("من خلّص أول وكل خاناته صحيحة له %s نقاط زيادة", num(KhanatEngine.FIRST_BONUS)), 44, L.ink(0xCC), false); note.setMaxLines(2);
-        root.addView(note, at(1728, 130, 96, noteY));
-        hints(KhanatLayout.rows(total) > 1 ? "◀ ▶ ▲ ▼" : "◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
+        for (int i = 0; i < total; i++) sideCard(KhanatLayout.who(total, i), i < n ? i : -1, i < n ? names[i] : S.t("لا أحد"), sel == i ? GameLook.GOLD : i < n ? GameLook.CARD : GameLook.soft(GameLook.WORD, 0x80), sel == i, sel == i && i < n ? GamePeople.WON : GamePeople.CALM, null, "");
+        String note = S.t("من خلّص أول وكل خاناته صحيحة له %s نقاط زيادة", num(KhanatEngine.FIRST_BONUS));
+        root.addView(text(note, fitLine(note, 48, 1728), GameLook.LAMP, false), at(1728, 80, 96, 740));
+        hints(KhanatLayout.rows(total) > 1 ? "◀ ▶ ▲ ▼" : "◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
 
     private void drawReveal() {
         int n = game.score.n; String key = game.boxes[game.box];
-        band(300);
-        root.addView(text(S.t("الخانة %s من %s", num(game.box + 1), num(game.boxes.length)), 40, L.saff, true), at(1100, 56, 96, 54));
-        root.addView(text(S.t("%s بحرف", boxName(key)), 112, L.onDeep, true), at(1300, 150, 96, 122));
-        FrameLayout lt = stamp(L.saff, 0, 0, false);
-        lt.addView(glyph(game.letter, 144, L.onSaff), new FrameLayout.LayoutParams(-1, -1));
-        root.addView(lt, atEnd(232, 200, 96, 54));
-        boolean compact = KhanatLayout.rows(n) > 1;
+        head(S.t("%s بحرف", boxName(key)), S.t("الخانة %s من %s", num(game.box + 1), num(game.boxes.length)), 1440);
+        FrameLayout lt = letterTile(); lt.addView(glyph(game.letter, 144, GameLook.WORD), new FrameLayout.LayoutParams(-1, -1)); root.addView(lt, atEnd(232, 216, 96, 84));
         for (int i = 0; i < n; i++) {
-            int st = game.marks[game.box][i]; boolean focus = sel == i;
-            float[] r = KhanatLayout.tile(n, i), w = r;
-            FrameLayout t = stamp(st == KhanatEngine.VALID ? L.ok : st == KhanatEngine.SAME ? L.saff : L.tile, L.ink, focus ? 14 : 6, false);
-            int words = st == KhanatEngine.VALID ? L.onDeep : st == KhanatEngine.SAME ? L.onSaff : L.ink;
-            String verdict = onPhones() && !typedAns[i][game.box].isEmpty() ? typedAns[i][game.box] : st == KhanatEngine.VALID ? S.t("صحيحة") : st == KhanatEngine.SAME ? S.t("مكررة") : S.t("بدون");   // with phones the tile shows what was typed; its colour and points are the verdict
-            String plus = "⁦+" + num(KhanatEngine.points(st)) + "⁩";
-            if (compact) {   // two rows: the name on top, the verdict and the points below it
-                t.addView(centered(clip(names[i], 44, w[2] - 40), 44, words, true), new FrameLayout.LayoutParams(-1, px(64), Gravity.TOP));
-                FrameLayout.LayoutParams vp = new FrameLayout.LayoutParams(px(w[2] / 2f - 8), px(56), Gravity.BOTTOM | Gravity.START); vp.bottomMargin = px(14); vp.setMarginStart(px(12));
-                t.addView(centered(verdict, 36, words, false), vp);
-                TextView pts = centered(plus, 56, words, true); pts.setTextDirection(View.TEXT_DIRECTION_LTR);
-                FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(px(w[2] / 2f - 8), px(64), Gravity.BOTTOM | Gravity.END); pp.bottomMargin = px(10); pp.setMarginEnd(px(12));
-                t.addView(pts, pp);
-            } else {
-                t.addView(centered(clip(names[i], 56, w[2] - 60), 56, words, true), new FrameLayout.LayoutParams(-1, px(96), Gravity.TOP));
-                FrameLayout.LayoutParams vp = new FrameLayout.LayoutParams(-1, px(80), Gravity.TOP); vp.topMargin = px(96);
-                t.addView(centered(verdict, 48, words, false), vp);
-                TextView pts = centered(plus, 72, words, true); pts.setTextDirection(View.TEXT_DIRECTION_LTR);
-                FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(-1, px(96), Gravity.BOTTOM); pp.bottomMargin = px(16);
-                t.addView(pts, pp);
-            }
-            if (focus) { FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-1, px(14), Gravity.BOTTOM); t.addView(rect(L.ink), bp); }
-            root.addView(t, at(r[2], r[3], r[0], r[1]));
+            int st = game.marks[game.box][i];
+            String verdict = typedHere() && !typedAns[i][game.box].isEmpty() ? typedAns[i][game.box] : st == KhanatEngine.VALID ? S.t("صحيحة") : st == KhanatEngine.SAME ? S.t("مكررة") : S.t("بدون");   // with phones the tile shows what was typed; its colour and points are the verdict
+            sideCard(KhanatLayout.tile(n, i), i, names[i], st == KhanatEngine.VALID ? GameLook.LEAF : st == KhanatEngine.SAME ? GameLook.GOLD : GameLook.soft(GameLook.WORD, 0x80), sel == i, st == KhanatEngine.NONE ? GamePeople.CALM : GamePeople.WON, verdict, "+" + num(KhanatEngine.points(st)));
         }
-        boolean last = game.box + 1 >= game.boxes.length;
-        root.addView(button(last ? S.t("نتيجة الجولة") : S.t("الخانة التالية"), sel == n), at(560, 104, 96, 664));
-        root.addView(button(S.t("أمثلة"), sel == n + 1), at(360, 104, 96 + 560 + 24, 664));
-        if (examples) {
-            List<String> ex = data.samples(en, game.letter, key, 5);
-            String line = ex.isEmpty() ? S.t("لا أمثلة لهذا الحرف") : android.text.TextUtils.join(en ? ", " : "، ", ex);
-            TextView tv = text(line, 52, L.ink, true); tv.setMaxLines(2);
-            root.addView(tv, at(1728, 140, 96, 800));
-        } else {
-            TextView tv = text(solo() ? S.t("اتفقوا بصوت عالٍ، ثم علّموا كل لاعب: صحيحة، مكررة مع لاعب آخر، أو بدون") : S.t("اتفقوا بصوت عالٍ، ثم علّموا كل فريق: صحيحة، مكررة مع فريق آخر، أو بدون"), 40, L.ink(0xCC), false); tv.setMaxLines(2);
-            root.addView(tv, at(1728, 120, 96, 800));
-        }
+        boolean last = game.box + 1 >= game.boxes.length; String go = last ? S.t("نتيجة الجولة") : S.t("الخانة التالية");
+        root.addView(pill(go, fitLine(go, 48, 500), sel == n, true), at(560, 116, 96, 664)); root.addView(pill(S.t("أمثلة"), 48, sel == n + 1, false), at(360, 116, 96 + 560 + 24, 664));
+        String line = S.t("اتفقوا بصوت عالٍ، ثم علّموا كل فريق: صحيحة، مكررة مع فريق آخر، أو بدون"); if (solo()) line = S.t("اتفقوا بصوت عالٍ، ثم علّموا كل لاعب: صحيحة، مكررة مع لاعب آخر، أو بدون");
+        if (examples) { List<String> ex = data.samples(en, game.letter, key, 5); line = ex.isEmpty() ? S.t("لا أمثلة لهذا الحرف") : android.text.TextUtils.join(en ? ", " : "، ", ex); }
+        TextView tv = text(line, fitSize(line, examples ? 58 : 48, 1728, 120, 2), examples ? GameLook.LAMP : GameLook.WHITE, examples); tv.setMaxLines(2); root.addView(tv, at(1728, 140, 96, 806));
         hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), sel < n ? S.t("غيّر الحكم") : S.t("تأكيد"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
 
     private void drawScore() {
-        title(S.t("النتيجة"), roundLine());
-        board(game.score, names, true);
-        if (game.bonusGiven && game.finisher >= 0) root.addView(text((solo() ? S.t("%s خلّص أول: %s نقاط زيادة", names[game.finisher], num(KhanatEngine.FIRST_BONUS)) : S.t("%s خلّصوا أول: %s نقاط زيادة", names[game.finisher], num(KhanatEngine.FIRST_BONUS))), 44, L.ink, true), at(1728, 64, 96, 880));
+        gameGround(); boolean bonus = game.bonusGiven && game.finisher >= 0; int[] w = new int[game.score.n]; for (int i = 0; i < w.length; i++) w[i] = who[i][0];
+        String sub = !bonus ? roundLine() : solo() ? S.t("الأول %s: %s نقاط زيادة", names[game.finisher], num(KhanatEngine.FIRST_BONUS)) : S.t("%s خلّصوا أول: %s نقاط زيادة", names[game.finisher], num(KhanatEngine.FIRST_BONUS));
+        scores(S.t("النتيجة"), sub, game.score, names, w, true, -1);
         boolean tieNext = !game.tiebreak && game.lastRound() && game.score.tie();
         hints(S.t("اختيار"), tieNext ? S.t("جولة فاصلة") : game.lastRound() ? S.t("النتيجة النهائية") : S.t("الجولة التالية"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }

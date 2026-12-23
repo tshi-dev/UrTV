@@ -15,6 +15,8 @@ import java.util.Set;
  * ending word loses the game for the team that touched it. The first team to uncover all its words wins. The file: {"v":1,"words":[["ar","en"],...]}.
  */
 public final class LinkGame {
+    /** two captains and at least one who guesses for each */
+    public static final int MIN_PLAYERS = 4, MAX_PLAYERS = 10;
     public static final int CELLS = 25, WORDS_MIN = 120;
     public static final int NONE = 0, TEAM1 = 1, TEAM2 = 2, END = 3;
 

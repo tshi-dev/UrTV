@@ -1,0 +1,928 @@
+v1
+r abdulhakim 0
+f 12 k730s 702 128 44100 2k:3tou:uv
+f 18 jrpam 708 128 44100 1p:2inf:vh
+f 19 egizn jqk 128 44100 1h:1wd6:u1
+f 25 d0zi4 70g 128 44100 1s:2czs:rp
+f 31 91cv2 706 128 44100 4:23b:133
+f 36 c2dzy 700 128 44100 13:19f4:yi
+f 50 69hb2 6zs 128 44100 f:gbu:14g
+f 51 6a6hi 70o 128 44100 1d:12td:z1
+f 52 5a7z7 jx7 128 44100 h:8v1:or
+f 67 58gfg 708 128 44100 c:glt:17n
+f 70 4361c 70i 128 44100 y:m2y:r5
+f 71 47vkf jt4 128 44100 h:ii6:ny
+f 75 2lkjv jxx 128 44100 4:2a9:qt
+f 76 3yicc jx3 128 44100 c:bn3:p1
+f 77 3apgk 70m 128 44100 r:axp:17h
+f 78 2vxyz 70a 128 44100 10:g8h:pp
+f 79 2tl1w 9t4 128 44100 19:l0y:qc
+f 81 1kkll 70g 128 44100 t:bmc:125
+f 82 1d124 70k 128 44100 6:2l5:vf
+f 85 1gd0s 70c 128 44100 9:3jw:10l
+f 114 fiwe 706 128 44100 5:28t:mv
+r afasy 1
+f 12 o2221 59n 128 44100 2k:4ip4:11h
+f 18 j0jwc 59p 128 44100 1p:2lzn:xe
+f 19 c81ll 59o 128 44100 b:alq:12z 2o:2nwa:uf
+f 25 ahx2h 59r 128 44100 1v:21l9:wf 21:286g:xl
+f 36 a3le3 59p 128 44100 12:10ij:uf 2b:28pc:yh
+f 48 6vlch 59p 128 44100 9:avu:zc
+f 49 4rz4r 59s 128 44100 i:11ii:14g
+f 50 5c52m 59l 128 44100 v:t33:p7 z:w32:tx
+f 51 56xdt 59s 128 44100 1d:vbv:s4 1e:w3v:171
+f 52 4mknt 59o 128 44100 1c:zks:11x
+f 54 4lo39 59q 128 44100 h:bx2:nh
+f 55 6h1lx 59r 128 44100 e:71r:tx t:ggu:ox
+f 56 6u09l 59s 128 44100 1s:xrs:q5 24:162s:nz
+f 57 7pgvs 59q 128 44100 3:28j:sl 6:6c0:15h
+f 59 5z03f 59q 128 44100 m:17oj:16f
+f 61 2sivh 59p 128 44100 1:gd:rj
+f 62 21eo6 59s 128 44100 4:3sz:wj
+f 64 33g05 59t 128 44100 1:hi:15f 8:9os:17e
+f 67 4cc1n 59p 128 44100 f:fwc:17t n:q42:15z
+f 68 4ck3x 59q 128 44100 y:l34:s7
+f 69 3vcl6 59r 128 44100 i:c0z:nv j:coj:yx
+f 70 316et 59s 128 44100 o:a2v:nj
+f 72 37017 59p 128 44100 s:oq3:zn
+f 73 2bupg 59u 128 44100 j:b1s:v3
+f 76 306af 59q 128 44100 2:18s:12b
+f 77 2pxzx 59t 128 44100 15:gen:mh
+f 78 2scqx 59q 128 44100 11:go4:12p
+f 79 2g38x 59s 128 44100 r:a3q:pr
+f 81 1ifxt 59r 128 44100 t:aye:161
+f 83 2yjx6 59v 128 44100 i:biw:t2 q:fxi:qx
+f 84 1j35s 59t 128 44100 6:246:14j
+f 85 1w42m 59q 128 44100 9:5dz:145
+f 87 11482 59p 128 44100 7:2mb:103
+f 89 216lu 59p 128 44100 s:f4w:mp
+f 90 15b5k 59q 128 44100 h:6vo:u1
+f 97 fmvc 59p 128 44100 4:23x:x8
+f 98 17ihp 59t 128 44100 7:6mk:yd
+f 103 9jw6 59p 128 44100 3:14s:yz
+f 106 eqmc 59p 128 44100 4:24n:131
+f 110 c4ru 59p 128 44100 3:1tb:rl
+f 114 hb6d 59o 128 44100 5:2jt:np
+r ajmi 1
+f 18 jbzd1 jmw 160 44100 1q:267x:zs 2z:3ccz:tj
+f 25 c8zf3 jn0 160 44100 6:6mb:zv 1q:1t2q:ux
+f 48 8fr4n jmw 160 44100 9:b83:yb s:1c21:12f
+f 49 5wg24 jn2 160 44100 a:ik2:115
+f 50 6ygnk jmo 160 44100 9:7ip:15t f:c34:vx 11:11yp:t1
+f 51 4nyup jn6 160 44100 g:54b:ql
+f 64 4rsbe jn4 160 44100 8:9sf:14r
+f 68 5m97o jmy 160 44100 w:htd:14v y:kpv:s9
+f 69 5who4 jn0 160 44100 i:9tq:pj j:e00:u1
+f 71 3r2v4 jmq 160 44100 c:93v:185
+f 76 4urjj jmy 160 44100 1:6k:ux
+f 79 2l6dq jn0 160 44100 1a:fl7:12v
+f 85 1phxy jn0 160 44100 9:3ac:t7
+f 97 eras jmw 160 44100 4:1b2:w3
+f 103 7a0f jmv 160 44100 3:e7:sr
+r aligaga 0
+f 12 p5utj 6cv 128 44100 2k:4o1k:179
+f 18 nmlys 6cv 128 44100 1s:3gky:12h
+f 19 drrrl 6cv 128 44100 15:1c0v:11t
+f 25 cxxir 6cv 128 44100 g:mhd:18h
+f 31 7a8j3 6cv 128 44100 8:7y6:yn
+f 36 91jb7 6cv 128 44100 27:1wf6:vj
+f 50 4ohwa 6cv 128 44100 11:tya:yj
+f 52 4a4lw 6cv 128 44100 p:fvv:pn
+f 54 4yqu3 6cv 128 44100 1i:12xd:n3
+f 55 5qlhj 6cv 128 44100 e:5th:ph
+f 56 5k04l 6cv 128 44100 1t:snj:np
+f 57 70of9 6cv 128 44100 1:c0:or
+f 59 68gjt 6cv 128 44100 m:19na:12z
+f 64 3460r 6cv 128 44100 8:9zf:159
+f 72 3dmwi 6cv 128 44100 i:gv1:pv
+f 76 3flj3 6cv 128 44100 9:7h5:12x
+f 81 1cffr 6cv 128 44100 t:a0n:tv
+f 83 2cq7e 6cv 128 44100 q:czf:q7
+f 87 ygzf 6cv 128 44100 7:2c1:wp
+f 97 d71q 6cv 128 44100 4:1nf:vh
+f 98 14jyl 6cv 128 44100 7:69t:w7
+r alijaber 1
+f 12 u64tm 83e 192 44100 2k:3sia:ux
+f 18 ovamb 83g 192 44100 a:8k4:13f 1p:2bqu:wv
+f 19 fq2rm 83f 192 44100 1e:17tm:pp 1s:1lhj:1a5
+f 25 f1dn0 83i 192 44100 g:h3w:w9 1m:1o0k:15w
+f 31 8ng7g 83f 192 44100 8:67z:qb j:lsg:wq
+f 36 b54qy 83g 192 44100 26:1j7i:q9
+f 48 8le6z 83g 192 44100 9:8m8:x1
+f 49 5phd4 83j 192 44100 1:fi:15n i:txx:ub
+f 50 5hroq 83c 192 44100 7:4yy:y7 12:npe:wn
+f 52 5a1j8 83f 192 44100 s:eal:p1 1c:r38:tx
+f 55 7ny56 83i 192 44100 24:13na:mr
+f 56 7aktb 83j 192 44100 1t:p3p:o7
+f 57 9mxsf 83h 192 44100 2:121:th
+f 59 6w68f 83h 192 44100 1:dc:pv
+f 62 2zqko 83j 192 44100 1:cx:yt 4:3wi:v9
+f 64 3xp0b 83k 192 44100 h:jnz:xz
+f 67 5c3jq 83g 192 44100 c:b3a:v7 q:nmp:pe
+f 68 4w5tm 83h 192 44100 w:dfj:t9
+f 69 4kui8 83i 192 44100 j:aoh:wv
+f 72 41t16 83g 192 44100 d:9na:13n
+f 74 3u3d6 83n 192 44100 1k:jpm:y5
+f 76 467z9 5d 192 44100 e:9h6:m3 m:f3f:t1
+f 77 3i96i 83k 192 44100 r:80p:v9
+f 78 3u3d0 83h 192 44100 11:fyr:za
+f 79 3h8ey 83j 192 44100 1a:hvq:st
+f 84 1u2ya 83k 192 44100 p:953:q5
+f 90 1en4f 83h 192 44100 h:5i8:sf
+f 97 hpxq 83g 192 44100 4:1jd:qn
+f 98 1en4i 83k 192 44100 7:571:qf
+f 103 bjw9 83g 192 44100 3:w5:sv
+f 110 emoa 83g 192 44100 2:to:mx 3:1g8:p7
+r ayyub 1
+f 12 jcmgp 59l 96 22050 2k:4w4v:wf 2w:5ezv:th
+f 18 e4hz8 59n 96 22050 u:1bf4:ux 2b:3el4:q3
+f 19 8gu9z 59m 96 22050 10:xpw:16b 1o:1mnj:179
+f 25 7x362 59p 96 22050 1m:1tu8:10n 1q:1y8e:ya
+f 31 5j5tz 59m 96 22050 9:8nu:vl q:13tk:z1
+f 36 7m6d1 59n 96 22050 12:100t:xn 21:1ypn:n7
+f 48 5ew8r 59n 96 22050 7:9ml:tq
+f 49 44w4p 59q 96 22050 a:kju:181
+f 50 3lsh4 59j 96 22050 f:dfp:vx 13:x68:wn
+f 51 3upxk 59q 96 22050 j:8tr:tx 1b:uf2:us
+f 52 3u19a 59m 96 22050 p:ixp:tt 1d:14jc:qz
+f 54 3teiu 59o 96 22050 1i:13u1:mr
+f 55 5g9l4 59p 96 22050 r:gza:of t:ie5:uh
+f 56 5lh1g 59q 96 22050 1q:zgq:sz 24:19j8:pg
+f 57 6h765 59o 96 22050 2:1hk:10p
+f 59 4zplv 59o 96 22050 1:ot:uh
+f 61 2bmsu 59n 96 22050 1:o4:uu
+f 62 1tz5n 59q 96 22050 4:4r6:137
+f 64 2gm9w 59r 96 22050 3:33y:xr
+f 67 36ub3 59n 96 22050 4:414:115 c:cvg:14b
+f 68 3fjs0 59o 96 22050 y:mdp:to
+f 69 2u7cd 59p 96 22050 j:c8y:wn
+f 70 2dhbh 59q 96 22050 n:9yl:o1 w:fss:ml
+f 71 265o5 59k 96 22050 c:b6s:z1
+f 72 2j04y 59n 96 22050 1:nn:18t
+f 73 1yu17 59s 96 22050 6:322:of
+f 75 1tr6b 59q 96 22050 4:2br:oz
+f 76 2tiww 59o 96 22050 c:anz:oj n:les:qn
+f 77 2i3q9 59r 96 22050 r:bka:157
+f 78 27lx2 59o 96 22050 10:h92:tb
+f 79 224jt 59q 96 22050 19:kav:tz 1a:l4i:ym
+f 81 1bqpi 59p 96 22050 s:c2o:yi
+f 82 109tv 59q 96 22050 6:2lv:yh
+f 83 28y20 59t 96 22050 o:eta:nd
+f 84 16u54 59r 96 22050 6:2hq:14r
+f 85 1aago 59o 96 22050 9:4sx:zx
+f 87 sgiz 59n 96 22050 7:2u1:127
+f 89 1jn5g 59n 96 22050 s:fbe:nk
+f 90 un4y 59o 96 22050 h:6vj:td
+f 95 hxzq 59m 96 22050 4:1wz:uf
+f 97 cxba 59n 96 22050 4:2cx:zr
+f 98 10zpl 59r 96 22050 7:7e9:105
+f 99 gukk 59r 96 22050 7:3io:nh
+f 103 7t06 59n 96 22050 3:1ch:x1
+f 106 bwjq 59n 96 22050 4:297:16x
+f 110 97sr 59n 96 22050 3:1w8:pv
+f 114 dl9a 59m 96 22050 5:2m3:op
+r baleela 1
+f 12 ljxeu 5af 128 44100 1j:2f5g:rl
+f 18 du070 5aj 128 44100 a:5pi:177 2z:2z2i:x7
+f 31 6tzsm i0t 128 44100 8:7wm:yf q:1174:tt
+f 36 agpvc 5ac 128 44100 1k:1j5t:x1 2a:29qq:145
+f 48 6dtd1 i0u 128 44100 9:aa8:111 s:191v:153
+f 49 4a16w 5aq 128 44100 a:gvx:141
+f 50 4u7ls i0q 128 44100 b:8x1:yu g:czi:12l
+f 51 4j741 5au 128 44100 j:8hs:s1
+f 56 4ooy6 i0v 128 44100 1t:o7y:o3
+f 57 7rz1b i0v 128 44100 2:15a:11l 3:26i:155
+f 59 53niu i0v 128 44100 m:111h:tp
+f 61 2jixt i0u 128 44100 1:au:sq
+f 62 2173t i0v 128 44100 1:aw:vv
+f 64 35zrq i0y 128 44100 1:ao:14x 8:9hl:15z
+f 67 7qloy i0u 256 44100 1:j8:pp m:mdq:17f
+f 68 7qa31 i0v 256 44100 w:fut:y7
+f 72 5nii5 i0u 256 44100 1:a4:xo
+f 73 5iqaj i0z 256 44100 6:2qr:op
+f 76 64y36 i0v 256 44100 3:23s:n7 m:fyf:pt
+f 77 4z05c i0y 256 44100 r:990:z7
+f 79 27dyc i0w 128 44100 r:8rk:rt 1a:gw9:sl
+f 81 1mhqh 5ap 128 44100 s:a1v:t1
+f 82 1c0ev 5as 128 44100 8:3e6:o1
+f 83 2qesp 5av 128 44100 i:a2s:nh q:e41:sn
+f 84 18wi9 5at 128 44100 6:1pp:u8 p:96e:u4
+f 85 1srsz 5am 128 44100 9:4gv:11n
+f 87 11ekh 5al 128 44100 7:2j0:13f
+f 92 14uen 5aj 128 44100 k:84a:n6
+f 95 jqx4 5ai 128 44100 4:1ah:q1 6:2i9:tn
+f 98 19ziy 5ap 128 44100 7:6z2:w5
+f 99 lmnh 5ar 128 44100 7:3fr:m3
+f 103 94fq 5aj 128 44100 3:wg:13r
+f 110 b5bk 5aj 128 44100 2:sd:q3 3:1jx:u5
+r basfar 0
+f 18 h4zos 6v2 128 44100 2z:3pap:vp
+f 19 aty9i 6v2 128 44100 u:p2t:pb
+f 25 9uxai 6v2 128 44100 6:6v3:ux
+f 31 5wd1b 6v2 128 44100 4:1mm:qd
+f 49 447ma 6v2 128 44100 1:xe:171
+f 50 4fof1 6v2 128 44100 7:5fd:168
+f 52 3pgs9 6v2 128 44100 1c:se8:yl
+f 59 53zoj 6v2 128 44100 m:11gf:zk
+f 64 2n4t5 6v2 128 44100 1:k3:xh
+f 67 3evwv 6v2 128 44100 m:iy5:17l
+f 68 39i3a 6v2 128 44100 w:d70:12u
+f 76 2p5p0 6v2 128 44100 t:j7v:px
+f 81 159ar 6v2 128 44100 t:8h6:r3
+f 84 15n5z 6v2 128 44100 p:8kt:q5
+f 90 wwq9 6v2 128 44100 h:572:ti
+f 95 ez33 6v2 128 44100 6:1sz:pr
+f 97 cx8e 6v2 128 44100 4:1lx:ua
+f 103 8gy8 6v2 128 44100 3:um:108
+r basit 1
+f 12 5950z 5s 32 11025 2e:3q2d:11z 2w:4edg:pd
+f 18 5jxst 5s 32 11025 1x:3btd:145 2z:4tln:155
+f 19 3cq3k 5s 32 11025 v:y00:16n 1e:1kmh:zd
+f 25 2f10n 5s 32 11025 1q:1rwv:xz
+f 31 1gtjy 5s 32 11025 4:1jg:u9
+f 36 22roe 5s 32 11025 12:tks:pl 1z:1ka9:13d
+f 48 1x40p 5s 32 11025 9:cby:15i
+f 49 17awc 5s 32 11025 i:11x0:11j
+f 50 16j5w 5s 32 11025 7:62m:17t b:9re:zl
+f 51 1a4t3 5s 32 11025 j:9bw:sp 1b:uc8:u1
+f 52 13pey 5s 32 11025 m:dxk:v1 1c:y3e:121
+f 54 1ah83 5s 32 11025 h:cyj:q3
+f 55 1h2qu 5s 32 11025 t:eh5:ut 24:19wc:pn
+f 56 1h918 5s 32 11025 1t:umj:rx 21:zdh:n7
+f 57 1wutt 5s 32 11025 1:c1:pz 2:12t:10l
+f 59 1n93x 5s 32 11025 1:d1:up
+f 61 r3np 5s 32 11025 1:cz:wx
+f 62 lm4l 5s 32 11025 1:cm:10l
+f 64 u9tn 5s 32 11025 3:2xz:12n
+f 67 16d1b 5s 32 11025 1:rw:u9 q:vbr:129
+f 68 141o4 5s 32 11025 y:kyi:un
+f 69 100pf 5s 32 11025 j:dv6:13p
+f 70 u3p1 5s 32 11025 o:bgm:ov
+f 71 uj0i 5s 32 11025 f:dwr:tz g:er2:t1
+f 72 zl85 5s 32 11025 q:son:uf
+f 73 pk0z 5s 32 11025 6:2s3:st j:do9:139
+f 74 ywk0 5s 32 11025 1k:u7a:16p
+f 76 vh1d 5s 32 11025 d:b0d:131 h:eib:pf
+f 77 om5x 5s 32 11025 r:9lz:10d
+f 78 o3md 5s 32 11025 10:fiu:n1 11:g5w:yp
+f 79 masr 5s 32 11025 r:ab3:pl 14:g0j:qb
+f 81 cs55 5s 32 11025 t:ahs:yz
+f 82 a4is 5s 32 11025 j:88z:up
+f 83 lvbh 5s 32 11025 i:9i9:ot
+f 84 cp2v 5s 32 11025 p:apg:pj
+f 85 cfvz 5s 32 11025 9:3mm:x5
+f 87 90dc 5s 32 11025 7:2io:vv
+f 90 9s9m 5s 32 11025 h:6iu:v7
+f 95 4akp 5s 32 11025 6:2bj:rr
+f 97 3iu8 5s 32 11025 4:1wh:vj
+f 98 an2d 5s 32 11025 7:6k4:wb
+f 103 1zdc 5s 32 11025 3:xd:u5
+f 106 2kz7 5s 32 11025 4:1hz:tb
+f 110 2eot 5s 32 11025 3:1dy:pz
+r bukhatir 0
+f 12 hjv9w 59j 128 44100 3:1wf:17s
+f 31 5a64e 59k 128 44100 s:urj:vd
+f 36 7fjjs 59l 128 44100 29:1lg5:15l
+f 53 3txb1 59l 128 44100 v:flf:159
+f 55 56bg6 59n 128 44100 24:13zl:nf
+f 62 1qmp9 59o 128 44100 1:a0:rj
+f 64 2fv6l 59p 128 44100 8:7ct:w5
+f 67 3az7x 59l 128 44100 d:asr:ox
+f 76 2ke1j 59m 128 44100 f:9c5:qf
+f 79 25tze 59o 128 44100 1a:gp7:pt
+f 84 18bu3 59p 128 44100 p:96d:ph
+f 95 ee1f 59k 128 44100 6:1ja:pj
+r daghistani 0
+f 12 tv9ce 4r2 128 24000 2w:691o:130
+f 18 qq4r4 4r4 128 24000 7:9lr:12v
+f 51 7xeqx 4r7 192 44100 1b:uzu:vl
+f 56 9gdrj 4r7 192 44100 1q:uhz:rl
+f 57 bs4hk 4r5 192 44100 2:18w:zv
+f 62 3p7bl 4r7 192 44100 4:4n8:10z
+f 64 5a4yu 4r8 192 44100 1:i2:187
+f 69 6h1kr 4r6 192 44100 i:dek:td
+f 72 6fvz1 4r4 192 44100 i:kzt:rh
+f 73 4sjqo 4r9 192 44100 6:3is:tl
+f 76 6h7dq 4r5 192 44100 c:cwy:r9
+r deeban 0
+f 12 1i2qjv i3v 320 48000 1d:26n6:zt
+f 18 19u3bp i51 320 48000 2c:3adw:xv
+f 19 t48ni i4u 320 48000 w:u1p:p3
+f 25 qtxoc i4c 320 48000 20:28bv:s9
+f 36 mcrgu i4u 320 48000 12:w64:rf
+f 48 hn0d4 i54 320 48000 7:9mp:rt
+f 50 bvip7 i3v 320 48000 6:4bu:158
+f 52 a986p i41 320 48000 1d:wac:pd
+f 54 as3h2 i52 320 48000 h:aop:n1
+f 56 e99el i59 320 48000 2n:18o8:oc
+f 59 d7jmj i57 320 48000 1:af:o3
+f 64 6x7hj i5j 320 48000 i:lfi:qj
+f 67 95s7p i51 320 48000 q:nhc:t4
+f 69 8yxk0 i5c 320 48000 i:b7m:o3
+f 71 7eci2 i4q 320 48000 f:bl4:oi
+f 72 87i4z i4z 320 48000 i:gpy:oi
+f 76 8on6d i51 320 48000 n:jrx:r7
+f 79 65rc8 i5k 320 48000 r:9fz:sz
+f 81 3avn3 i5r 320 48000 t:9i8:101
+f 103 l53o i50 320 48000 3:sc:zn
+r dosari 1
+f 12 kb9ao 55m 128 44100 1b:21hs:121 2m:3tjt:15d
+f 18 gm21z 55o 128 44100 1o:2cy3:wr 2z:3l85:tf
+f 19 aukbo 55n 128 44100 9:7de:up
+f 25 9xor4 55q 128 44100 6:68w:uv 21:23el:w6
+f 31 5vl3x 55n 128 44100 4:1lt:st
+f 36 8q99u 55m 128 44100 x:pjf:zz
+f 48 691i5 55o 128 44100 7:8m7:mo 9:9w8:wl
+f 49 32rb8 i4k 128 48000 1:9v:w7
+f 51 3wt1m 55r 128 44100 1b:lxw:mz
+f 52 3fryx 55n 128 44100 m:am8:nk s:e5y:s7
+f 53 3opi4 55o 128 44100 v:fzo:13z
+f 55 51wo5 55q 128 44100 e:58n:mv
+f 56 52slk 55r 128 44100 1y:qnb:n5
+f 57 6vx62 55p 128 44100 1:8h:n3 3:1m6:133
+f 59 5d447 55p 128 44100 1:8g:oi
+f 61 2f4ax 55o 128 44100 1:8o:nn
+f 62 1vjyt 55r 128 44100 1:8m:s5 4:3ks:pt
+f 64 2t4df 55s 128 44100 4:30h:12n 8:8dc:x3
+f 67 3nfdv 55o 128 44100 2:17g:v3
+f 68 38zim 55p 128 44100 w:dei:wd y:f06:mn
+f 71 2j6ps 55l 128 44100 c:8wo:v5
+f 72 2vist 55o 128 44100 1:8r:10t
+f 73 253fi 55t 128 44100 j:a10:pt
+f 74 2rg2g 55v 128 44100 1k:lcm:yf
+f 76 3a2jf 55p 128 44100 f:bgi:12x
+f 82 17j0v 55r 128 44100 8:2x8:mi
+f 84 14y58 55s 128 44100 6:19j:vz p:8cm:t3
+f 85 17njc 55p 128 44100 9:2uw:qt
+f 90 ue8l 55p 128 44100 h:4xs:nj
+f 95 co0d 55n 128 44100 6:1dv:ne
+f 98 15tr0 55s 128 44100 7:5cn:r1
+f 103 60e7 55o 128 44100 3:e7:x1
+f 106 72g6 55o 128 44100 4:x3:mt
+r emadi 0
+f 12 kelz7 i4e 128 44100 1j:2dar:ot
+f 18 gbyp1 i5k 128 44100 7:57s:pt
+f 25 9jqp5 i4v 128 44100 1m:1kwk:ur
+f 31 5f7ob i5h 128 44100 5:29t:ov
+f 51 3tfjq i58 128 44100 n:8jk:wh
+f 52 3ehlm i4k 128 44100 s:e4k:tl
+f 55 5eezi i5y 128 44100 e:5ig:mz
+f 57 6sw9f i5n 128 44100 b:elr:11d
+f 59 5e0gu i5q 128 44100 m:13dc:wk
+f 62 20ca1 i5n 128 44100 1:c6:q9
+f 64 2r0dd i62 128 44100 3:2cc:st
+f 67 3pfq0 i5k 128 44100 d:blc:un
+f 71 2s2ej i59 128 44100 g:byu:my
+f 73 29lre i6a 128 44100 j:abh:tx
+f 76 2vn38 i5k 128 44100 u:l4q:zy
+f 78 28c9v i5r 128 44100 11:dgo:t3
+f 84 17qvk i67 128 44100 6:1oa:r5
+f 90 w4ks i5l 128 44100 h:58g:nx
+r faqih 0
+f 12 xpaac k5r 256 44100 1d:1qza:tx
+f 25 ho409 kii 256 44100 1h:1cv0:15h
+f 31 acpz2 jyn 256 44100 s:ufl:xp
+f 36 77h8e kkx 128 44100 12:pqa:n3
+f 49 3dq30 k6j 128 44100 1:f9:153
+f 50 3fq5p jde 128 44100 12:mfn:tp
+f 59 4c4m1 jzn 128 44100 m:vhh:s4
+f 61 2afty lpa 128 44100 b:b1v:15h
+f 62 1rt09 kdx 128 44100 4:3hn:rt
+f 67 3bjdp l4w 128 44100 c:a45:sr
+f 68 3gybb jcf 128 44100 w:ep8:sz
+f 76 2tpvn k49 128 44100 m:f4p:s1
+f 82 217xb jpn 256 44100 j:79f:wp
+f 84 18yzt jy1 128 44100 6:1tc:wn
+f 103 d5gh ja4 256 44100 3:r4:nc
+f 110 8q2z jv6 128 44100 3:162:nf
+r farsabbad 1
+f 12 n5cxf 59f 160 44100 2m:3iux:129 2q:3mo9:p1
+f 19 d027l 59g 160 44100 1o:1hdz:13t
+f 31 74mf3 59g 160 44100 j:lxa:xl
+f 36 9rxes 59h 160 44100 x:ob6:uv 27:1mpk:xl
+f 48 6gxt9 59h 160 44100 s:10nz:wt
+f 49 46h7i 59k 160 44100 1:bq:157 a:ck6:tb
+f 50 4j75h 59d 160 44100 7:4km:tn 13:omd:r5
+f 55 5tg25 59j 160 44100 24:zts:o5
+f 57 6zilh 59i 160 44100 3:1t3:oh b:ckp:113
+f 59 5r1dx 59i 160 44100 m:xcy:yl
+f 62 2cfky 59k 160 44100 1:dt:tf 4:3nn:v9
+f 64 37nhq 59l 160 44100 1:dk:11d d:eqw:up
+f 67 43va0 59h 160 44100 d:an4:qv n:jnz:xv
+f 68 41bd7 59i 160 44100 w:dla:ur
+f 69 3klwm 59j 160 44100 j:9n8:rh
+f 71 2tzoc 59e 160 44100 c:7l0:y1
+f 72 3bqmo 59h 160 44100 s:kk8:w7
+f 73 2kspt 59m 160 44100 j:9uw:pf
+f 74 38z2a 59o 160 44100 1k:k3b:x7
+f 76 3bexu 59i 160 44100 u:jle:11h
+f 77 2lvth 59l 160 44100 r:7a5:rj
+f 79 2gy1g 59k 160 44100 14:cjt:mt 1a:f7p:pp
+f 81 1fxb7 59j 160 44100 t:8ge:ub
+f 82 17wob 59k 160 44100 6:1t3:qn
+f 83 2h7bc 59n 160 44100 i:7m4:np
+f 84 1h8h8 59l 160 44100 p:8tw:p9
+f 85 1h9oo 59i 160 44100 9:32j:ru
+f 87 zl5g 59h 160 44100 7:1yi:ql
+f 90 12oex 59i 160 44100 h:52r:od
+f 95 j665 59g 160 44100 6:1wp:or
+f 97 fhjk 59h 160 44100 4:1n1:rr
+f 98 153w7 59l 160 44100 5:2oa:16b 7:505:nn
+f 103 8lme 59h 160 44100 3:s7:qf
+f 110 b0p3 59h 160 44100 3:1bm:ml
+r ghailan 0
+f 12 12pgic mur 256 44100 2q:3rg0:pk
+f 25 klq21 mvj 256 44100 6:6r5:y1
+f 31 cckrx mwd 256 44100 j:o2f:11d
+f 48 ctpcu ju1 256 44100 7:8q6:nz
+f 50 8ufs7 jsx 256 44100 6:4gw:18h
+f 51 8f867 ju7 256 44100 1b:oit:nt
+f 52 7t8y9 jt1 256 44100 1d:usc:qr
+f 55 awmeu jul 256 44100 e:5ml:o1
+f 56 b1z4n mw7 256 44100 1t:rr0:r9
+f 57 cs78g jtz 256 44100 n:11aw:11i
+f 62 3su9l mvz 256 44100 4:3s0:vp
+f 64 5csma mwr 256 44100 4:3ae:14j
+f 68 7s9je jtv 256 44100 w:gia:vt
+f 71 5b59d mw2 256 44100 c:94e:zn
+f 73 4oysy mxy 256 44100 j:aou:uz
+f 76 66yse mwg 256 44100 t:lqz:x5
+f 78 4iboe ju9 256 44100 12:een:15b
+f 87 1r7li ju7 256 44100 7:282:tb
+f 110 jlgb jtv 256 44100 3:1dq:r8
+r ghamdi 1
+f 12 du8cr 5d 96 22050 13:1ig5:ur 2k:3gsz:q7
+f 18 ck6sg 5f 96 22050 d:avm:xv 1i:23de:12b
+f 19 7k5a0 5e 96 22050 p:k8w:sn 1o:1fyc:13n
+f 25 758bh 5h 96 22050 1b:1d0b:wn 1m:1mou:yb
+f 31 42dmm 5e 96 22050 9:6wz:p5 j:l9o:u9
+f 36 5nh2t 5e 96 22050 26:1j83:r3 27:1jys:u3
+f 48 4g9l0 5f 96 22050 9:aby:13t s:1673:10z
+f 49 2slhy 5i 96 22050 a:e0k:w3 i:t0t:zb
+f 50 34xte 5b 96 22050 11:r0m:qx 13:svb:sb
+f 51 2za5w 5i 96 22050 1b:ne7:pp
+f 52 2lwl6 5e 96 22050 m:axn:nj s:em7:pp
+f 56 3lx1e 5i 96 22050 1t:o5i:mv
+f 57 4u5s4 5g 96 22050 2:10y:wz 3:1xu:qg
+f 59 3lnug 5g 96 22050 m:ypc:109
+f 62 1dewc 5i 96 22050 1:d9:s5 4:3nd:rp
+f 64 1xzre 5j 96 22050 h:jfl:wt
+f 67 2rb21 5f 96 22050 d:ca8:sh q:obs:11n
+f 68 2kd78 5g 96 22050 y:fw8:nb
+f 69 2df3p 5h 96 22050 j:amb:ux
+f 71 1vxi0 5c 96 22050 c:8tw:w5
+f 72 26qfp 5f 96 22050 1:ep:10t s:mk4:vd
+f 74 25g8s 5m 96 22050 1k:m5w:zu
+f 76 21ule 5g 96 22050 d:8gq:tm u:k2m:115
+f 77 1qs89 5j 96 22050 r:7w9:uz
+f 78 1q0et 5g 96 22050 11:dzn:xj 13:g1v:u7
+f 79 1kvdn 5i 96 22050 r:8ef:mn 14:dd0:or
+f 84 wyb1 5j 96 22050 6:1qk:xn
+f 85 zs4t 5g 96 22050 9:3i8:w5
+f 90 oz76 5g 96 22050 h:5d3:se
+f 95 cmvg 5e 96 22050 6:260:rj
+f 97 9t1n 5f 96 22050 4:1qd:rt
+f 103 5ory 5f 96 22050 3:uu:s1
+f 106 89ex 5f 96 22050 4:1j2:t7
+f 110 78eo 5f 96 22050 3:1eu:nr
+r hanirifai 0
+f 12 jaljd 4qq 128 44100 13:1ia9:11p
+f 19 aktcq 4qr 128 44100 c:9lu:o5
+f 25 am6p5 4qu 128 44100 22:28yi:179
+f 31 63ad8 4qr 128 44100 5:2eh:y7
+f 69 35o3o 4qu 128 44100 j:afm:z4
+f 76 2tnya 4qt 128 44100 e:9gk:o3
+f 79 2171u 4qv 128 44100 1a:f4g:ql
+f 84 17d4n 4qw 128 44100 p:8ek:px
+f 85 192q2 4qt 128 44100 9:2zv:r9
+f 90 tzmu 4qt 128 44100 h:4ey:o5
+f 98 12k9o 4qw 128 44100 7:5kt:u5
+f 106 c5jd 4qs 128 44100 4:1dw:ql
+r hinaify 0
+f 12 egy3g 59t 128 44100 2o:2rvf:15t
+f 19 7brgm 59u 128 44100 1i:x9w:n1
+f 25 6q043 59x 128 44100 f:bbm:oj
+f 31 48z41 59u 128 44100 u:quu:pt
+f 36 5usuh 59v 128 44100 14:m0r:vd
+f 48 4dyf8 59v 128 44100 s:uz3:rv
+f 49 30p01 59y 128 44100 3:2h5:174
+f 51 310xl 59y 128 44100 n:662:s9
+f 53 2o47j 59v 128 44100 v:b9z:wj
+f 57 4rz4v 59w 128 44100 n:rt5:s7
+f 59 3ruht 59w 128 44100 i:nxo:10w
+f 64 21ksy 59z 128 44100 8:682:ot
+f 67 2jv0t 59v 128 44100 m:ed6:zx
+f 72 1zppy 59v 128 44100 s:fcf:r3
+f 74 223if 5a2 128 44100 1k:fut:qz
+f 76 1xrqm 59w 128 44100 2:qe:n7
+f 78 1jzev 59w 128 44100 12:a14:uv
+f 84 xdfd 59z 128 44100 6:16n:qb
+f 85 y3jp 59w 128 44100 b:3vu:129
+f 98 rfxk 59z 128 44100 7:407:qr
+r hudhaifi 1
+f 12 bcjgn a6f 64 24000 13:1te8:xz
+f 18 90xv5 9m9 64 24000 1:ia:xd
+f 49 2ihyj 7mz 64 24000 a:it0:17f
+f 51 2ju4p 8jt 64 24000 g:6pw:13c 1m:12n1:qf
+f 54 2gagf 8fj 64 24000 1i:126e:mz
+f 55 3gy7r 8xj 64 24000 b:5gr:o7 o:e48:pp
+f 57 3v55l 7vd 64 24000 1:hc:qp 5:5sk:v7
+f 59 34ogb 7rf 64 24000 1:ig:s5
+f 61 1ij1r 7jj 64 24000 1:i2:q0
+f 62 1a46d 7hh 64 24000 1:jo:wn
+f 68 2dq3f 8d7 64 24000 y:mza:yb
+f 69 1yiov 8db 64 24000 j:cw7:z7
+f 70 1msqr 877 64 24000 o:arh:st
+f 74 1wxwb 8gr 64 24000 1k:tjk:18g
+f 78 19jy9 8ap 64 24000 12:gna:14b
+f 81 syhj 80n 64 24000 s:avw:s0
+f 82 ni2v 7rb 64 24000 6:2it:th 8:3q1:q9
+f 83 1fyz3 87j 64 24000 i:ayk:uo
+f 84 sk5x 7x1 64 24000 6:2b8:14n
+f 85 sy5h 7tx 64 24000 9:4io:zp
+f 87 iu92 7mu 64 24000 7:2pk:zp
+f 95 aa3w 7cc 64 24000 4:1ha:rl 6:2qb:rj
+f 97 7w3s 79k 64 24000 4:221:vj
+f 98 m308 7co 64 24000 7:6dr:u7
+f 110 5sck 77o 64 24000 3:1m0:rr
+r humaid 0
+f 12 i3p4p k5y 128 44100 1s:28as:14r
+f 18 embu8 k2o 96 32000 p:z40:oy
+f 19 9sgf8 7bs 128 44100 5:3dp:zf
+f 25 87d0u 6w6 128 44100 g:dxt:zn
+f 36 86hqi 6w0 128 44100 x:oox:ua
+f 51 3kw7e k3u 96 32000 1j:xp7:p1
+f 52 4i2qv jzf 128 44100 h:8f5:rb
+f 53 38jly 6w2 128 44100 v:dg9:wr
+f 61 2hiev jzb 96 32000 1:fg:vp
+f 67 4or1f k0k 128 44100 4:3xe:13t
+f 72 2t6e2 jz9 128 44100 1:es:y7
+f 79 22jrv k0b 96 32000 r:akz:sp
+f 81 14asb k0r 96 32000 s:9wc:o9
+f 82 zsfj jzz 96 32000 6:2di:w7
+f 95 ltdc jzb 128 44100 6:2sc:vh
+f 106 a0qv jzb 96 32000 4:1tm:10f
+r husary 1
+f 12 wosjy jyr 128 44100 1j:3uvr:17z
+f 18 rck1k jyv 128 44100 7:8h4:143 30:60a6:ny
+f 19 e5w38 jyt 128 44100 1f:1m30:16n 2o:32hk:13x
+f 25 grrvz jyz 128 44100 1e:2k80:15l 1s:35g1:vl
+f 31 azpif jyt 128 44100 8:ano:16f
+f 36 dn62e jyt 128 44100 m:pzb:vx 1m:232w:pr
+f 48 9sje1 jyv 128 44100 1:m3:px
+f 50 7jtnx jyn 128 44100 v:14im:x5 x:16c9:125
+f 51 6kayr jz1 128 44100 h:bgr:sz 1k:1ckd:rj
+f 52 5plfj jyt 128 44100 h:9s2:rp p:jks:uv
+f 53 6jrad jyv 128 44100 13:117y:qs
+f 54 6zl59 jyx 128 44100 h:hr2:x7 1j:1jff:u7
+f 55 9tnpe jyz 128 44100 r:lcj:v3 1a:1855:xj
+f 56 9hyuf jz1 128 44100 1s:1cr7:yt 1y:1i22:106
+f 57 akuhm jyx 128 44100 5:a2v:17b
+f 59 81998 jyx 128 44100 m:1nmq:1av
+f 61 41h51 jyv 128 44100 1:s8:161
+f 64 4ubld jz3 128 44100 i:120h:uz
+f 67 6fe8b jyv 128 44100 1:nt:12f
+f 68 6hu9w jyx 128 44100 y:utl:15j
+f 69 4l0ii jyz 128 44100 i:de4:ny
+f 70 4589s jz1 128 44100 o:dzh:ul y:mb6:pd
+f 71 40gox jyp 128 44100 f:gbk:wz h:i8z:pl
+f 72 4x0zd jyv 128 44100 q:zfo:vv
+f 73 3oar1 jz5 128 44100 4:2lf:pf
+f 75 2wmvb jz1 128 44100 4:27e:p2
+f 76 50oka jyx 128 44100 c:e8d:u7 h:k7l:10n
+f 77 49u1d jz3 128 44100 15:qk3:t4
+f 78 3v8cx jyx 128 44100 10:mou:xd
+f 79 3u3ek jz1 128 44100 z:low:qf 1a:tia:18h
+f 81 228y7 jyz 128 44100 r:dpt:o3 s:edk:tv
+f 82 1qbds jz1 128 44100 8:4vf:v5
+f 83 3w773 jz7 128 44100 o:j5a:te q:kmc:16u
+f 84 293cc jz3 128 44100 p:gki:18m
+f 88 240hj jz5 128 44100 h:a35:t1
+f 92 1lm2d jyv 128 44100 k:bie:pj
+f 95 teu4 jyt 128 44100 4:1zp:y9 6:3pi:16r
+f 97 ngp5 jyv 128 44100 1:lc:tt
+f 98 1syue jz3 128 44100 7:9wf:18k
+f 99 v61y jz3 128 44100 7:4u8:uv
+f 110 hcfj jyv 128 44100 1:nb:oz 3:2b9:185
+f 114 k0uu jyt 128 44100 5:2rd:t8
+r jibreel 0
+f 12 jhs5s 6vn 128 44100 2w:42qw:pd
+f 18 gu5sz 6vr 128 44100 2c:32g3:rv
+f 19 9wkyz 6vp 128 44100 10:rdf:s9
+f 25 2svw6 1kw 32 22050 1z:29w6:vp
+f 31 6fooo 6vp 128 44100 5:2oc:vn
+f 36 8rz2y 6vp 128 44100 10:sxb:18d
+f 50 4xiu2 6v0 128 44100 z:tpm:pz
+f 52 3ey62 6v0 128 44100 1c:q3y:uh
+f 54 4ggsn 6v0 128 44100 h:bxw:qa
+f 57 6p6u5 6v0 128 44100 1:bn:ng
+f 62 1w3i6 6v0 128 44100 4:3k0:v9
+f 64 2jmdz 6v0 128 44100 1:bo:yr
+f 67 3iwe2 6v0 128 44100 4:31c:sn
+f 68 3rdsq 6v0 128 44100 w:fqt:w7
+f 72 2ucqq 6v0 128 44100 q:k9j:q3
+f 74 2tkoo 6v0 128 44100 1k:lqi:xb
+f 76 2xvt2 6v0 128 44100 9:6ea:wl
+f 82 zkty 6v0 128 44100 j:70w:s7
+f 97 d95w 6v0 128 44100 4:1kz:u8
+f 98 149tl 6v0 128 44100 7:62i:v9
+r kandari 0
+f 12 16oy4d 6jn 256 44100 2k:3zn7:x3
+f 18 z7xgx 6jt 256 44100 1x:2ozg:wp
+f 19 kb8j4 6jr 256 44100 15:yhe:t5
+f 25 kewrf 6jz 256 44100 22:273h:10b
+f 31 c8p88 6jn 256 44100 5:2t8:vn
+f 36 ii7tq 6jl 256 44100 26:1wr3:w1
+f 48 d75kb 6jr 256 44100 9:a9d:14h
+f 49 8me5w 6k1 256 44100 a:gji:12j
+f 50 8vsrr 6jf 256 44100 b:9cc:yz
+f 52 7urkh 6jt 256 44100 s:ge7:xw
+f 59 axsmm 6jv 256 44100 1:de:qt
+f 67 7q1a9 6jn 256 44100 n:n1h:16m
+f 68 7vmj2 6jt 256 44100 y:imk:rk
+f 76 6bwl3 6jx 256 44100 1:c9:sf
+f 77 5auqg 6k5 256 44100 r:8n5:12z
+f 79 4rpvh 6k3 256 44100 1a:ibs:yr
+f 82 2c4h7 6k5 256 44100 j:8im:x7
+f 83 5ann5 6k9 256 44100 i:ad8:pr
+f 90 221z8 6jt 256 44100 h:64i:u1
+f 97 rhmn 6jv 256 44100 4:1vc:t2
+f 110 ilpj 6jv 256 44100 3:1ct:p7
+r matrood 0
+f 19 awt2g 59y 128 44100 b:8hg:167
+f 25 839vl 4yx 96 22050 6:80t:14l
+f 50 3oti4 4yr 96 22050 y:rgh:rh
+f 52 2vyev 4yu 96 22050 h:730:n0
+f 57 5dcba 4yw 96 22050 3:22w:su
+f 62 1j5x8 4yy 96 22050 4:47t:y9
+f 67 3xe4h 59z 128 44100 m:m7c:16q
+f 69 3m7na 5a1 128 44100 i:akm:pr
+f 72 3no7n 59z 128 44100 q:q5e:qb
+f 75 2ef9q 5a2 128 44100 13:hu8:ml
+f 76 394g6 i5i 128 44100 f:bpd:z0
+f 82 rhu1 i61 96 16000 6:21n:o7
+r minshawi 1
+f 12 pqhgb 6x3 128 44100 2k:4twt:11r 2q:51li:zp
+f 18 k15rq 6x7 128 44100 2c:3nmw:wt 2g:3scr:15z
+f 19 c22yc 6x5 128 44100 p:nv4:wj 1t:1vqj:15t
+f 25 ab355 6xb 128 44100 f:hxn:14d g:j1r:x9
+f 31 61hvx 6x5 128 44100 5:2in:vn 8:6ks:u8
+f 36 92w8y 6x5 128 44100 y:s8i:12z 11:vd0:rz
+f 48 6w5hb 6x7 128 44100 s:1cw7:18r
+f 49 4gyx6 6xd 128 44100 i:z7y:y4
+f 50 4916d 6wz 128 44100 7:5rh:123 g:cx9:11z
+f 51 46dq7 6xd 128 44100 g:5no:wl 1e:q2y:tp
+f 52 3l2t3 6wt 128 44100 s:ex6:s1
+f 55 52obs 6wz 128 44100 t:cac:pi
+f 56 5z9wj 6x1 128 44100 1s:tsl:p5 21:zh3:or
+f 57 85171 6wx 128 44100 b:g8a:16m
+f 59 5fz8v 6x9 128 44100 1:b2:qb m:1452:z5
+f 61 2jau8 6x7 128 44100 1:aw:pb
+f 62 1zwms 6xd 128 44100 4:3o9:th
+f 64 2qboo 6xf 128 44100 1:ag:10n 4:32x:11l
+f 67 3z19u 6x7 128 44100 d:cya:vr f:ecc:173
+f 68 42uzd 6x9 128 44100 y:iu3:sd
+f 69 3r55k 6xb 128 44100 j:d08:13h
+f 70 35gph 6xd 128 44100 o:ag8:oj
+f 71 363lg 6x1 128 44100 f:d24:qb g:ds9:qr
+f 72 3lb7d 6x7 128 44100 s:rx5:14j
+f 73 2ld0t 6xh 128 44100 6:2pj:qd
+f 76 3sxbw 6x9 128 44100 e:cvg:v9 m:lcp:y5
+f 77 30fgq 6xf 128 44100 r:a4u:15m
+f 78 30ehq 6x9 128 44100 11:hur:14f 13:kqf:121
+f 79 2tyxv 6xd 128 44100 14:i2s:w5 1a:lqs:14h
+f 81 1ks93 6xb 128 44100 s:axy:ol
+f 82 18evs 6xd 128 44100 j:8x9:10r
+f 83 2plvz 6xj 128 44100 q:ehp:th
+f 84 1p5mv 6xf 128 44100 6:2eu:18h
+f 85 1ppax 6x9 128 44100 9:4hn:155
+f 87 141hx 6x7 128 44100 7:2qo:zn
+f 89 26bjd 6x7 128 44100 s:fya:qp
+f 90 196m4 6x9 128 44100 h:79z:13j
+f 95 jjxv 6x5 128 44100 4:194:pr
+f 97 gy3f 6x7 128 44100 4:27w:11z
+f 98 1h2f2 6xf 128 44100 7:7z1:13l
+f 99 lmg1 6xf 128 44100 7:3ff:or
+f 103 9lbm 6x7 128 44100 3:10k:13d
+f 106 btaw 6x7 128 44100 4:1o0:xy
+f 110 bm7h 6x7 128 44100 2:y3:qx 3:1oo:vp
+r muaiqly 1
+f 25 4jgno k2i 64 22050 19:18iy:10d 1b:19ys:r1
+f 36 3c2y7 k2c 64 22050 x:kel:qh 25:1c9k:ot 27:1dkt:ry
+f 50 1u2lh k26 64 22050 6:3j6:12n 11:mkv:up
+f 52 1n1ft k2c 64 22050 1c:oth:sz
+f 53 1qao3 k2e 64 22050 v:e2u:10f
+f 64 1ezcx k2m 64 22050 3:202:vz
+f 67 1kgvt k2e 64 22050 3:1p5:13p f:b4w:11h
+f 68 1l5k1 k2g 64 22050 w:cpq:uz
+f 69 1goyb k2i 64 22050 j:9ts:z1
+f 71 157c8 k28 64 22050 c:7n4:vf
+f 72 1cx6e k2e 64 22050 1:cp:v9
+f 95 jk2m 7di 96 44100 4:20r:ut 6:3jj:w1
+f 97 6859 k2e 64 22050 4:1db:of
+f 103 464r k2e 64 22050 3:q6:re
+f 106 50xi k2e 64 22050 4:175:px
+r oosi 0
+f 18 gaoxt 5ak 128 44100 2n:36ig:yj
+f 19 baebc 5ah 128 44100 v:tcx:wb
+f 25 agwbx 5aq 128 44100 g:ikv:zb
+f 36 9b5so 5ad 128 44100 y:tee:128
+f 49 4lsb8 5ar 128 44100 a:hht:13r
+f 50 4m5ip 5a8 128 44100 11:tfo:xx
+f 51 4pp8w 5av 128 44100 j:7wq:p3
+f 55 5n45x 5ao 128 44100 e:5yo:nl
+f 56 5odn0 5ar 128 44100 1t:sr6:qg
+f 57 6o4qb 5an 128 44100 5:5fy:oj
+f 64 2l38a 5as 128 44100 d:eg3:r4
+f 67 3h54k 5ak 128 44100 u:qs6:151
+f 77 2krme 5au 128 44100 r:8r7:v1
+f 78 2atbg 5al 128 44100 12:esc:159
+f 81 1buxg 5aq 128 44100 t:9if:12d
+f 82 131wx 5at 128 44100 j:7l4:11z
+f 84 1c5kp 5au 128 44100 p:9ss:tb
+f 95 jmem 5aj 128 44100 6:29x:rm
+r qahtani 0
+f 12 kolm3 59r 128 44100 2e:3mv7:11x
+f 18 gk5st 59t 128 44100 1t:2kpo:yr
+f 19 awn9b 59s 128 44100 2o:2dc5:qh
+f 31 5y0md 59s 128 44100 4:20s:wx
+f 50 56xiz 5ey 128 44100 g:c6l:13l
+f 51 47nuo 5f5 128 44100 1d:pyi:ou
+f 52 3vt6k 5f1 128 44100 s:gqi:r7
+f 56 6kpzf 5f5 128 44100 1t:xcy:t5
+f 64 2me44 5f6 128 44100 d:f8e:rr
+f 67 3t26c 5f2 128 44100 2:q7:z3
+f 68 4rwp6 5f3 128 44100 y:m2d:rp
+f 69 3zheq 5f4 128 44100 j:bu1:wc
+f 73 26805 5f7 128 44100 j:aa2:vn
+f 76 32kv9 5f3 128 44100 u:mr9:16l
+f 78 2flno 5f3 128 44100 11:ey5:z3
+f 79 29mjv 5f5 128 44100 r:8i0:p9
+f 90 wt92 5f3 128 44100 h:5d7:q7
+f 97 bxi6 5f2 128 44100 4:1kr:q5
+f 106 agxr 5f2 128 44100 4:1ii:si
+r sahood 0
+f 12 kbq6d 59l 128 44100 1d:248p:tp
+f 18 hmhg4 59n 128 44100 2g:3bjd:126
+f 19 apfn4 59m 128 44100 1s:1osa:14n
+f 25 a95nv 59p 128 44100 1q:1wbb:zz
+f 31 66gqf 59m 128 44100 5:2nw:wl
+f 36 997sl 59n 128 44100 1z:1r0w:14x
+f 50 46dwg 59j 128 44100 7:5mx:yb
+f 51 44k47 59q 128 44100 j:6ut:p5
+f 52 3xpq3 59m 128 44100 m:cm6:pt
+f 57 6idog 5ae 128 44100 6:5n7:11t
+f 64 2u5ww 5ah 128 44100 8:8ju:11x
+f 82 132ve 5ag 128 44100 j:7vj:vn
+f 83 2bwc7 5aj 128 44100 i:8yo:q7
+f 90 y0zb 5ae 128 44100 h:5gr:ud
+f 110 8hj9 5ad 128 44100 3:17l:nt
+r salama 0
+f 12 k5b3r 6xt 128 44100 1b:1zot:16x
+f 18 gr56n 6xz 128 44100 1a:1psd:z5
+f 19 au80l 6xv 128 44100 9:6tz:zf
+f 25 aqr7v 6y7 128 44100 6:70n:yh
+f 50 4k5qh 6xj 128 44100 b:93s:tx
+f 51 47y6z 6yf 128 44100 n:9kr:159
+f 62 1obnx 6y7 128 44100 4:2xp:r5
+f 64 2cmaa 6yb 128 44100 1:bq:tp
+f 68 3h12m 6y1 128 44100 y:gid:sr
+f 71 2h7pj 6xn 128 44100 g:aes:ob
+f 72 2qbdj 6xx 128 44100 d:9bs:189
+f 77 2tu4p 6yd 128 44100 r:8lp:vj
+f 79 27nmc 6yb 128 44100 r:8o0:qh
+f 81 17w77 6y7 128 44100 t:8p5:12r
+f 84 186iw 6yd 128 44100 6:1k3:xj
+f 98 yt6r 6y9 128 44100 7:4p0:or
+f 103 7t60 6xz 128 44100 3:v4:tr
+f 106 b6fa 6xx 128 44100 4:1e2:11t
+f 110 8sbh 6xz 128 44100 3:16a:qv
+r saltani 0
+f 12 nks6t 6uq 192 44100 3:1q3:12x
+f 18 lvxaj 6uu 192 44100 7:4pw:o7
+f 19 chunc 6us 192 44100 9:5uq:pj
+f 25 d1lri 6uy 192 44100 21:1rs6:q7
+f 31 7j9mg 6us 192 44100 s:sqf:tb
+f 36 9quv8 6uq 192 44100 y:j6y:x7
+f 50 4tuet 6tn 192 44100 g:97h:s5
+f 57 7wkzu 6tx 192 44100 6:4et:r7
+f 64 3b7ze 6u3 192 44100 8:769:u1
+f 67 4a1us 6tv 192 44100 2:vu:rx
+f 72 3hckf 6tv 192 44100 d:8lx:yp
+f 73 2iah1 6u5 192 44100 j:7vn:ob
+f 76 3ik3t 6tx 192 44100 j:a02:nn
+f 77 2tf0k 6u3 192 44100 r:6ls:nu
+f 78 33uwt 6uw 192 44100 13:e0r:pw
+f 84 1xaed 6v2 192 44100 6:1un:vn
+f 98 1kcjr 6v2 192 44100 7:5h5:qr
+f 103 d1wi 6uu 192 44100 3:vv:qd
+f 110 epek 6uu 192 44100 3:1as:pz
+r shouei 0
+f 12 kprqm 6rg 128 44100 1d:216o:td
+f 18 h6yre 6rg 128 44100 1:hv:u1
+f 19 apnwr 6rg 128 44100 1f:19gl:yp
+f 25 agern 6rg 128 44100 1b:1gnp:yj
+f 31 6lclz 6rg 128 44100 5:37y:12i
+f 36 8utqq 6rg 128 44100 1k:1cbg:ox
+f 51 3y8b8 6rg 128 44100 1m:tkp:pf
+f 59 66ycp 6rg 128 44100 m:198s:16t
+f 62 1yd80 6rg 128 44100 4:3yu:tt
+f 67 3f25w 6rg 128 44100 d:az1:qb
+f 71 2woe7 6rg 128 44100 f:axj:p1
+f 72 3i2ug 6rg 128 44100 i:hrl:q5
+f 73 2t41g 6rg 128 44100 j:csz:139
+f 74 3llws 6rg 128 44100 1k:rww:179
+f 76 34df6 6rg 128 44100 e:a93:ok
+f 84 1jxoa 6rg 128 44100 6:29x:10z
+f 87 sr7n 6rg 128 44100 7:23d:ov
+r shuraim 1
+f 12 eelos 6vf 128 44100 1s:1u5u:11w 2m:2psd:qv 2o:2qwy:13l
+f 18 c97ma 6vj 128 44100 13:13tw:11n 1o:1py9:mp
+f 25 7boz2 6vn 128 44100 g:bfx:q5 1q:1bna:s1
+f 31 43aev 6vh 128 44100 h:dmw:vn m:irn:wl
+f 36 5vunz 6vh 128 44100 y:if9:pt 14:m36:ud 29:19l2:tf
+f 48 4yz3e 6vj 128 44100 9:8vj:q5 s:z4w:sl
+f 49 34tri 6vp 128 44100 1:is:w3 a:c21:uz i:ojd:st
+f 50 31k1h 6vb 128 44100 7:3it:px g:8b5:pz
+f 51 2w9gd 6vp 128 44100 n:6ha:n1
+f 57 4lety 6vl 128 44100 2:px:n6 6:47a:on b:a94:pj
+f 59 3fgkf 6vl 128 44100 i:lj0:x3 n:pl3:125 o:qmw:13d
+f 61 1oohn 6vj 128 44100 b:8l8:z3 c:9k0:10t
+f 62 1f15v 6vp 128 44100 1:7m:nv 9:7u9:165
+f 64 1yk7o 6vr 128 44100 4:2as:ub 8:63m:ol g:dm0:13f
+f 67 2lu26 6vj 128 44100 f:9ky:s3 j:cbs:14f u:k3d:yn
+f 68 2krd1 6vl 128 44100 w:ahj:n5
+f 72 26j8c 6vj 128 44100 1:84:rb
+f 76 23svd 6vl 128 44100 u:feo:sd
+f 78 1ouxx 6vl 128 44100 12:b1n:wd
+f 81 108e5 6vn 128 44100 t:7e1:pp
+f 85 v75a 6vl 128 44100 b:3mm:v1
+f 103 5iv1 6vj 128 44100 3:i0:oz
+r sudais 1
+f 12 gk2kt 59x 128 44100 2m:35nw:sr 2q:38uw:qe
+f 19 8ob4m 5bd 128 44100 1f:10nm:ot 1h:11wo:o7
+f 25 7ucbx 5a1 128 44100 1n:1cfs:12z 22:1o3p:zr
+f 31 4qske 59y 128 44100 h:g7e:zr s:sa8:qt
+f 36 7klrt 59z 128 44100 y:p3f:vb
+f 49 3evuc 5a2 128 44100 1:6m:yf i:qlc:zf
+f 50 3xu8v 59v 128 44100 b:74d:od x:m0i:od
+f 51 3ga5i 5a2 128 44100 g:47q:n7 1e:lf3:mj
+f 52 30e1a 59y 128 44100 1d:nmq:on
+f 55 4vobx 5a1 128 44100 24:11js:nh
+f 57 5hy2a 5a0 128 44100 6:4fg:qv b:bb8:s5
+f 59 3z2r6 5a0 128 44100 i:ous:123 m:srq:o3
+f 61 21ksy 59z 128 44100 b:9xb:176
+f 62 1lfzg 5a2 128 44100 1:5z:r1 4:2xs:s6
+f 64 26len 5a3 128 44100 1:61:v3 4:2hs:yb
+f 67 31qet 59z 128 44100 n:hy8:uf u:nig:13v
+f 68 2wgs6 5a0 128 44100 w:bv2:ov
+f 71 1x55x 59w 128 44100 c:66l:nl
+f 72 2nryh 59z 128 44100 d:9hi:148 s:k84:18n
+f 74 2f5e9 5a6 128 44100 1k:ijv:10n
+f 77 1w6nv 5a3 128 44100 r:627:qr
+f 95 cjaj 59y 128 44100 6:1gg:n1
+r turki 0
+f 12 tv194 l5v 192 44100 2q:3wla:yp
+f 18 oap2k l71 192 44100 1p:2a5z:sc
+f 19 fpp98 l6u 192 44100 1i:1awz:xu
+f 25 e8rr6 l6c 192 44100 1z:1xth:z3
+f 31 82k0h l6y 192 44100 j:l4u:14f
+f 36 cblwu l6u 192 44100 x:n4h:127
+f 50 6vji3 l5v 192 44100 g:c0g:16f
+f 52 5h5y7 l6o 192 44100 s:e3x:vn
+f 57 98tw5 l74 192 44100 3:1u3:p9
+f 61 3stfv l6y 192 44100 1:cb:op
+f 64 4vxzc i5k 256 44100 8:7kx:v7
+f 72 4b6q5 l6z 192 44100 1:cb:z9
+f 76 44dy8 l71 192 44100 f:9to:r3
+f 78 33mwi l78 192 44100 12:cfg:16w
+f 84 1njf4 l7o 192 44100 p:818:su
+f 85 1rmya l7a 192 44100 9:2vg:p3
+f 98 1jrhb l7h 192 44100 5:2fv:165
+f 110 fm0y l71 192 44100 3:19a:zp
+r yamani 0
+f 12 m6dwo 5a1 128 44100 2q:4bkx:t3
+f 18 j4rhh 5a5 128 44100 7:6ru:th
+f 31 6vbcz 5a4 128 44100 4:1m7:vx
+f 36 9h0p6 59y 128 44100 16:121a:mu
+f 48 76s5s 5a5 128 44100 7:9jk:q4
+f 50 5b95g 59t 128 44100 y:ur3:nl
+f 51 56iw0 5ag 128 44100 1k:11hi:qa
+f 64 3f39o 5ad 128 44100 3:2ur:zr
+f 76 3opmq 5aa 128 44100 k:hwp:uv
+f 81 1dymb 5ab 128 32000 t:a2i:136
+f 83 2gj2h 5ah 128 32000 i:9q2:pl
+f 98 160eb 5ab 128 32000 7:644:x5
+r zahrani 0
+f 12 plmv9 5ak 128 44100 2q:4zjv:uy
+f 19 gb171 5al 128 44100 1v:2jg9:za
+f 25 eilsb 5au 128 44100 20:3086:sr
+f 31 7qn5m 5an 128 44100 5:3er:14p
+f 48 5vtb7 5ao 128 44100 9:b5u:wf
+f 52 3zx35 5an 128 44100 q:f8b:qj
+f 67 4kon4 5ao 128 44100 1:ld:t0
+f 71 2zyw4 5ag 128 44100 g:de5:u9
+f 73 2tva5 5av 128 44100 j:czf:11j
+f 97 cm7r 5ao 128 44100 4:1kv:sv
+f 99 kg33 5aw 128 44100 7:32t:op
+f 110 8xzn 5ao 128 44100 3:18o:qe

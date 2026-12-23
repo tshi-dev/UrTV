@@ -107,6 +107,9 @@ public final class QuizTest {
         r = room();
         for (int i = 0; i < 12; i++) join(r, "p" + i);
         check("join: at most 12 players", "full".equals(r.join("1234", "late", 0, null).error));
+        r = room(); QuizRoom.Player gone = join(r, "first"); for (int i = 0; i < 11; i++) join(r, "p" + i);
+        r.leave(gone.token); join(r, "last");
+        check("join: a phone that left the lobby does not come back over the limit when someone took the last place", "full".equals(r.join("1234", "first", 0, gone.token).error) && r.activeCount() == 12);
         r = room();
         int ok = 0; for (int i = 0; i < 25; i++) if (r.join("1234", "n" + i, 0, null).ok) ok++;
         check("join: at most 20 join attempts a minute for the whole room (and 12 players)", ok == 12 && "rate".equals(r.join("1234", "z", 0, null).error));
@@ -114,7 +117,8 @@ public final class QuizTest {
         // the game: start, answers, validation
         r = room();
         QuizRoom.Player p1 = join(r, "A"), p2 = join(r, "B");
-        check("start: needs 2 connected players", !room().canStart() && r.canStart());
+        QuizRoom one = room(); join(one, "solo");   // since 23 Dec 2026 someone alone may play for their own best result (the owner)
+        check("start: needs a connected player; one is enough", !room().canStart() && one.canStart() && r.canStart());
         check("start: the first question opens, the clock starts", r.start(qs(3)) && r.phase == QuizRoom.Phase.QUESTION && r.index == 0 && r.leftMs() == 20000);
         String st = r.stateFor(p1.token);
         check("state: the question is sent without the right answer before the reveal", st.contains("\"ph\":\"question\"") && !st.contains("\"rv\"") && !st.contains("correct") && st.contains("\"pick\":-1"));

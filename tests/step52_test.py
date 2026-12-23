@@ -45,7 +45,7 @@ check("home card: the card styles' drop shadow is off on the home (a straight-ed
 check("the idle page: the 60 s render covers only the adhkar and stocks, 7 s off the 15 s beat (the two ran in one frame with the clock's minute: the once-a-minute spike)",
       "setTimeout(() => setInterval(() => renderPanel(false, 'adhkar', 'stocks'), 60*1000), 7000);" in tpl)
 st = src(SAVER / "SettingsActivity.java")
-check("settings: the «UrTV النظيف» row is asked again at each return and 1.5 s later (it said «مفعّل» only after reopening); the auto-update switch has a 32 px gap above it",
+check("settings: the «الوضع البسيط» row is asked again at each return and 1.5 s later (it said «مفعّل» only after reopening); the auto-update switch has a 32 px gap above it",
       "cleanAsked = false;   // asked again each time" in st and "root.postDelayed(() -> { if (!isFinishing() && !isDestroyed()) { cleanAsked = false; homeCleanSeen(); } }, 1500);" in st
       and "topMargin += dp(32)" in st and 'View autoRow = row("التحديث التلقائي للصفحة"' in st)
 
@@ -59,7 +59,7 @@ check("the saver app's own page starts like the dream: SaverStart (picture, firs
       "SaverStart.begin(" in mact and "SaverSnapshot.capture(MainActivity.this" in mact)
 ca = src(SAVER / "QuizActivity.java"); room_ = src(SAVER / "QuizRoom.java"); page_ = src(ROOT / "assets/quiz/play.html")
 check("quiz: «جاوب الجميع» in the header of the reveal when it ended early (beside «الأسرع»); every sign of the bank (+ U+2212 × ÷, dashes) isolates the whole expression left to right; the phone follows the TV's digits (state dg)",
-      'S.t("جاوب الجميع")' in ca.split("meta.addView(mt);")[1][:300] and "u2212" in room_.split("MATH = ")[1][:300] and 'append(",\\"dg\\":")' in room_
+      'S.t("جاوب الجميع")' in ca.split("String mt = ")[1][:700] and "u2212" in room_.split("MATH = ")[1][:300] and 'append(",\\"dg\\":")' in room_
       and "r.dg === 1" in page_ and "AR && !LATIN" in page_)
 sett = src(SAVER / "SettingsActivity.java")
 resm = sett.split("protected void onResume()")[1].split("\n    }\n")[0]

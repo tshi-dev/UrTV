@@ -5,7 +5,7 @@ import android.database.Cursor;
 import android.net.Uri;
 
 /**
- * «UrTV النظيف» as this app sees it: a mask the home owns (CleanMode) and this app only READS through the home's provider; nothing here writes the person's choices, so
+ * «الوضع البسيط» as this app sees it: a mask the home owns (CleanMode) and this app only READS through the home's provider; nothing here writes the person's choices, so
  * off brings the page and the hub back exactly as they were. {@link #state}: 0 off, 1 on, 2 on with the next-prayer line kept. The last answer is kept for when the home does not answer.
  */
 final class CleanMask {

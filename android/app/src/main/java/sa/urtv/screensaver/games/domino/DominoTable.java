@@ -59,6 +59,37 @@ public final class DominoTable {
         for (DominoGame.Move m : game.legal(game.turn())) if (m.tile.equals(h.get(index))) return true;
         return false;
     }
+    /** Which ends the tile at `index` of the hand of `p` fits now: 0 none, 1 the left, 2 the right, 3 both. For the owner's own phone; 0 for everyone who is not to move. */
+    public int fitEnds(int p, int index) {
+        if (p != game.turn() || !person(p) || (state != State.HANDOVER && state != State.TURN && state != State.CHOOSE_END)) return 0;
+        List<Tile> h = game.hand(p); int f = 0;
+        if (index < 0 || index >= h.size()) return 0;
+        for (DominoGame.Move m : game.legal(p)) if (m.tile.equals(h.get(index))) f |= m.end == DominoGame.LEFT ? 1 : 2;
+        return f;
+    }
+    /** Does the tile at `index` need the question «which end?»: it fits both and they differ. */
+    public boolean asksEnd(int p, int index) { return fitEnds(p, index) == 3 && game.left() != game.right(); }
+    /** What `p` must press instead of a tile: DRAW, PASS, or -1 (a tile fits, or it is not their turn). */
+    public int mustPress(int p) { return p != game.turn() || !person(p) ? -1 : game.mustDraw(p) ? DominoGame.DRAW : game.mustPass(p) ? DominoGame.PASS : -1; }
+    /** A phone made its whole move at once: the tile `index` (BUTTON: draw or pass) and the end it chose, -1 when it was not asked. What changed; NOTHING when the move is not allowed now. */
+    public int moveFromPhone(int p, int index, int e) {
+        if (p != game.turn() || !person(p)) return NOTHING;
+        if (state == State.CHOOSE_END) back();
+        int c = state == State.HANDOVER ? ok() : NOTHING;
+        if (state != State.TURN || !select(index)) return c;
+        if (index != BUTTON && asksEnd(p, index)) { if (e != DominoGame.LEFT && e != DominoGame.RIGHT) return c; c |= ok(); selectEnd(e); }
+        return c | ok();
+    }
+    /** The phone of the person to move is gone: the TV plays one move for them, as an easy computer player would (it sees that hand and the table, nothing else). */
+    public int moveForAbsent() {
+        int p = game.turn();
+        if (!person(p) || (state != State.HANDOVER && state != State.TURN && state != State.CHOOSE_END)) return NOTHING;
+        DominoBot.Action a = DominoBot.choose(game.view(p), 1, botRnd);
+        if (a.kind == DominoGame.PLAY) { game.play(p, a.move.tile, a.move.end); return after(HAND | CHAIN); }
+        if (a.kind == DominoGame.DRAW) { game.draw(p); if (game.phase() != DominoGame.Phase.PLAY) { enter(); return STATE | HAND | SCORE; } state = State.TURN; aim(); return HAND; }
+        game.pass(p); return after(HAND);
+    }
+
     /** The button under the hand in TURN: DRAW, PASS, or -1 when a tile fits (no button). */
     public int button() {
         if (state != State.TURN) return -1;

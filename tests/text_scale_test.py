@@ -21,7 +21,7 @@ def check(name, ok, detail=""):
 
 for name in ("SettingsActivity.java", "AppearanceActivity.java"):
     s = (APP / name).read_text(encoding="utf-8")
-    check(f"{name}: both languages' contexts go through TextScale.fit", "super.attachBaseContext(TextScale.fit(en));" in s and "super.attachBaseContext(TextScale.fit(base.createConfigurationContext(c)));" in s)
+    check(f"{name}: both languages' contexts go through TextScale.fit", "super.attachBaseContext(TextScale.fit(en));" in s and "super.attachBaseContext(TextScale.fit(en.createConfigurationContext(c)));" in s)
 ts = (APP / "TextScale.java").read_text(encoding="utf-8")
 check("the person's own font size stays on top (it is multiplied, not replaced)", "cfg.fontScale = now.fontScale * f;" in ts)
 

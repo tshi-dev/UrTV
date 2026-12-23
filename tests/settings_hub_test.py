@@ -47,7 +47,7 @@ check("no row is made outside render, adjRow and the home cards' loop (so the sc
       len(re.findall(r"(?<!View )\brow\((?!\))", st)) == len(re.findall(r'\brow\(("|HOME_CARD_NAMES\[k\]|PrayerAdj\.label\(|k\.title|FocusKey\.taught\()', st)), "a row( call with another first argument")
 
 catblock = hub[hub.index("static final String[][] CATEGORIES"):hub.index("static final String[][] OLD")]
-cat_names = dict(re.findall(r'\{(SEARCH|LANG|PLACE|LOOK|APPS|BUTTONS|PRAY|CONTENT|SAVER|FAMILY|UPDATE|PHOTOS), "([^"]+)"', hub[hub.index("static final String[][] CATEGORIES"):hub.index("static final String[][] OLD")]))
+cat_names = dict(re.findall(r'\{(SIMPLE|SEARCH|LANG|PLACE|LOOK|APPS|BUTTONS|PRAY|CONTENT|SAVER|FAMILY|UPDATE|PHOTOS), "([^"]+)"', hub[hub.index("static final String[][] CATEGORIES"):hub.index("static final String[][] OLD")]))
 rows_block = hub[hub.index("static final String[][] ROWS"):hub.index("static final String[][] HEADERS")]
 mapped = [(unesc(a), b) for a, b in re.findall(r'\{"([^"]+)", (SEARCH|LANG|PLACE|LOOK|APPS|BUTTONS|PRAY|CONTENT|SAVER|FAMILY|UPDATE|PHOTOS)\}', rows_block)]
 
@@ -79,14 +79,14 @@ for r in row_out[:-1]: by.setdefault(r[1], []).append(r[0])
 cats = [l.split("\t") for l in rest if l.startswith("category ")]
 C = {c[0].split(" ")[1]: {"name": c[1], "index": int(c[2]), "parent": c[3], "direct": c[4], "tiles": c[5] == "true"} for c in cats}
 first = sorted([k for k, v in C.items() if v["parent"] == "-"], key=lambda k: C[k]["index"])
-check("the first screen: the search first (the wide one), then the nine sections of the findability review, the most used first (4.4 beta 4, the owner)",
-      [C[k]["name"] for k in first] == ["بحث في الإعدادات", "الصلاة والأذان", "صوري والخلفيات", "الشكل", "شاشة التوقف", "التطبيقات والأزرار",
+check("the first screen: «الوضع البسيط» first (4.4, the owner; the wide one), the search, then the nine sections of the findability review, the most used first (4.4 beta 4, the owner)",
+      [C[k]["name"] for k in first] == ["الوضع البسيط", "بحث في الإعدادات", "الصلاة والأذان", "صوري والخلفيات", "الشكل", "شاشة التوقف", "التطبيقات والأزرار",
                                        "المباريات والأسواق", "العائلة والجوال", "اللغة والموقع", "حول والتحديث"], [C[k]["name"] for k in first])
 check("nothing is deeper than the first screen: every category is a button of it and none is a screen of buttons",
       len(first) == len(C) and not any(v["tiles"] for v in C.values()))
 direct = {k: v["direct"] for k, v in C.items() if v["direct"] != "-"}
-check("the one button that does one thing at once is the search; no city shortcut, no second city row (4.3.3: the city is chosen in one place)",
-      direct == {"search": "بحث في الإعدادات"} and by.get("search") == ["بحث في الإعدادات"] and "city" not in by
+check("the buttons that do one thing at once are «الوضع البسيط» and the search; no city shortcut, no second city row (4.3.3: the city is chosen in one place)",
+      direct == {"simple": "الوضع البسيط", "search": "بحث في الإعدادات"} and by.get("search") == ["بحث في الإعدادات"] and "city" not in by
       and by.get("lang", []).count("المدينة") == 1 and 'row("تغيير المدينة"' not in st and by.get("pray", []).count("الأذان") == 1, {k: (r, by.get(k)) for k, r in direct.items()})
 check("every other category has rows of its own (no empty screen), a screen of buttons none",
       all(by.get(k) for k in C if k not in direct),
@@ -114,24 +114,24 @@ check("a row not named goes with its header's category at run time (none is ever
 # ---- the D-pad on a screen of buttons: two to a row from the right, the first screen's first one wide; nothing wraps
 scr = {l.split(" ")[1]: (int(l.split(" ")[2]), l.split(" ")[3] == "true") for l in rest if l.startswith("screen ")}
 nxt = {(m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4))): int(m.group(5))
-       for m in (re.match(r"next (\S+) (\d+) (\d+) (\d+) = (\d+)", l) for l in rest if l.startswith("next "))}
+       for m in (re.match(r"next (\S+) (\d+) (\d+) (\d+) = (-?\d+)", l) for l in rest if l.startswith("next "))}   # -1 (NONE): the key ends there; no button is its own next (Android 8.0)
 for name, (n, wide) in scr.items():
     off = 1 if wide else 0   # the pairs start after the wide one
     pair = lambda i: (i - off) // 2
     col = lambda i: (i - off) % 2
-    ok = all(nxt[(name, i, n, 3)] == (i - 1 if col(i) == 1 else i) and nxt[(name, i, n, 2)] == (i + 1 if col(i) == 0 and i + 1 < n else i)
+    ok = all(nxt[(name, i, n, 3)] == (i - 1 if col(i) == 1 else -1) and nxt[(name, i, n, 2)] == (i + 1 if col(i) == 0 and i + 1 < n else -1)
              for i in range(off, n))
     check(f"RTL on «{name}»: RIGHT goes to the right one of the pair (the first), LEFT to the left one; the edges stay", ok,
           {i: (nxt[(name, i, n, 2)], nxt[(name, i, n, 3)]) for i in range(n)})
-    ok = all(nxt[(name, i, n, 0)] == (i - 2 if pair(i) >= 1 else (0 if wide else i)) and nxt[(name, i, n, 1)] == (i + 2 if i + 2 < n else i) for i in range(off, n))
+    ok = all(nxt[(name, i, n, 0)] == (i - 2 if pair(i) >= 1 else (0 if wide else -1)) and nxt[(name, i, n, 1)] == (i + 2 if i + 2 < n else -1) for i in range(off, n)) and all(j != i for (_, i, _, _), j in nxt.items())
     check(f"UP and DOWN on «{name}» go a row up and down; the top row stays (or, under the wide one, goes up to it), the bottom row stays", ok,
           {i: (nxt[(name, i, n, 0)], nxt[(name, i, n, 1)]) for i in range(n)})
     seen, todo = {0}, [0]
     while todo:
         i = todo.pop()
         for d in range(4):
-            j = nxt.get((name, i, n, d), i)
-            if j not in seen: seen.add(j); todo.append(j)
+            j = nxt.get((name, i, n, d), -1)
+            if j >= 0 and j not in seen: seen.add(j); todo.append(j)
     check(f"every button of «{name}» is reachable from the first with the D-pad", seen == set(range(n)), sorted(set(range(n)) - seen))
 icons = st[st.index("private static int hubIcon(String cat)"):].split("\n    }\n")[0]
 summ = st[st.index("private String hubSummary(String cat)"):].split("\n    }\n")[0]
@@ -167,7 +167,7 @@ side = st[st.index("private void sidePane()"):].split("\n    }\n")[0]
 check("the side list on the right (first in the RTL panes, in a scroll view for small screens), the rows on the left",
       st.index("panes.addView(sideScroll, sideLp);") < st.index("panes.addView(scroll,") and "panes.setLayoutDirection(Dir.layout());" in st
       and "sideScroll.addView(side, new FrameLayout.LayoutParams(-1, -2));" in st)
-abouts = dict(re.findall(r'\{(SEARCH|LANG|PLACE|LOOK|APPS|BUTTONS|PRAY|CONTENT|SAVER|FAMILY|UPDATE|PHOTOS), "[^"]+", "([^"]*)"', hub[hub.index("static final String[][] CATEGORIES"):hub.index("static final String[][] OLD")]))
+abouts = dict(re.findall(r'\{(SIMPLE|SEARCH|LANG|PLACE|LOOK|APPS|BUTTONS|PRAY|CONTENT|SAVER|FAMILY|UPDATE|PHOTOS), "[^"]+", "([^"]*)"', hub[hub.index("static final String[][] CATEGORIES"):hub.index("static final String[][] OLD")]))
 check("every category with a screen of its own has its line for it (a DIRECT one has none)",
       all(len(abouts[k.upper()]) > 20 for k in C if k not in direct) and all(abouts[k.upper()] == "" for k in direct), abouts)
 check("a button opens its category from the top", "entering = true;" in st[st.index("private void open(String category)"):].split("\n    }\n")[0])

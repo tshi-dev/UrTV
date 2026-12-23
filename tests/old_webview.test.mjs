@@ -29,7 +29,6 @@ const SAFE = {
   'min()': 'only in --ckf and --k: the same @supports',
   'text-wrap': 'the quote breaks its lines the usual way',
   'text-wrap: pretty': 'the same',
-  ':has': 'two matches in a row keep the size of one (cut with «…»); the iqama stands on a second line',
   'mask-image': '-webkit-mask-image stands before it (the next check)',
   'scrollbar-width': '::-webkit-scrollbar{display:none} stands beside it (the next check)',
   'scrollbar-width: none': 'the same',

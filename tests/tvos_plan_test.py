@@ -20,7 +20,7 @@ def check(name, ok, detail=""):
 # tests/hero_scenes.jpg: the 16 scenes at 240 x 135 (what the TV measures on), one under the other, in this order
 SCENES = "alula dawn dunes edge farasan fog golden hegra hisma najran night redsea sands tamya water riyadh".split()
 with tempfile.TemporaryDirectory() as tmp:
-    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *(str(HOME / f) for f in ("TvosPlan.java", "CouchPlan.java", "ScenePlan.java")), str(ROOT / "tests/TvosPlanRun.java")], check=True)
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *(str(HOME / f) for f in ("TvosPlan.java", "CouchPlan.java", "NightPics.java", "ScenePlan.java")), str(ROOT / "tests/TvosPlanRun.java")], check=True)
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.TvosPlanRun", str(ROOT / "tests/hero_scenes.jpg"), ",".join(SCENES)], check=True, capture_output=True, encoding="utf-8").stdout
 rows = [l.split("\t") for l in out.splitlines()]
 get = lambda k: [r[1:] for r in rows if r[0] == k]
