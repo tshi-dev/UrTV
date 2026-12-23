@@ -109,6 +109,8 @@ final class Prefs {
     static final String[][] STK_CHG = {{"pct", "بالنسبة ٪"}, {"amount", "بالمبلغ"}};
     // the size of the screensaver's clock (sent as #clocksize=; large is what it always was)
     static final String[][] CLOCK_SIZES = {{"large", "كبيرة"}, {"medium", "متوسطة"}, {"small", "صغيرة"}};
+    // 4.4 «شكل الساعة»: the digits (what it always was) or a dial with hands, on the screensaver and in «كنبة» (#clockface=hands, only when chosen)
+    static final String[][] CLOCK_FACES = {{"digits", "أرقام"}, {"hands", "عقارب"}};
     // what the bottom-left slot shows (sent to the page as #slot=; matches is what it always showed)
     static final String[][] SLOTS = {{"matches", "المباريات"}, {"weather", "الطقس"}, {"fasting", "الصيام"},
         {"countdown", "عدّ تنازلي"}, {"markets", "الأسواق"}, {"none", "بدون"}};
@@ -391,7 +393,7 @@ final class Prefs {
         {"shows", "جديد المسلسلات"}, {"prayers", "مواقيت الصلاة اليوم"}, {"forecast", "طقس الأيام القادمة"}, {"hourly", "طقس الساعات القادمة"}, {"prayerrow", "الصلوات في صف"}, {"nextprayer", "الصلاة القادمة"},
         {"matches", "مباريات فرقك القادمة"}, {"nextmatch", "مباراة فريقك القادمة"}, {"matchday", "مباراة اليوم"}, {"livenow", "مباشر الآن"}, {"minitable", "جدول الترتيب"}, {"nextmatches", "مباراة كل فريق القادمة"}, {"yesterday", "نتائج أمس"}, {"weekend", "نهاية الأسبوع"}, {"cuppath", "طريق الكأس"}, {"formula", "فورمولا ١"}, {"national", "المنتخب السعودي"}, {"verse", "آية أو حديث اليوم"}, {"hadith", "حديث اليوم"}, {"wisdom", "حكمة اليوم"},
         {"adhkar", "أذكار الصباح والمساء"}, {"stocks", "الأسهم"}, {"tasks", "المهام"}, {"year", "السنة"},
-        {"smart", "البطاقة الذكية"}, {"today", "يومك"}, {"album", "ألبوم صوري"}, {"countdown", "العدّ التنازلي"},
+        {"smart", "البطاقة الذكية"}, {"today", "يومك"}, {"album", "ألبوم صوري"}, {"countdown", "العدّ التنازلي"}, {"fasting", "الصيام"},
         {"none", "لا شيء"},
     };
 
@@ -450,6 +452,7 @@ final class Prefs {
         {"album", "صورك واحدة بعد الأخرى بتلاشٍ ناعم، وتاريخ الصورة تحتها"},
         {"today", "الصلاة القادمة ووقتها، والمباراة القادمة لفرقك، وأول مهمة مفتوحة، والمناسبة القادمة وكم يوم باقي"},
         {"countdown", "كم يوم باقي على تاريخك أنت، ثم أقرب المناسبات: رمضان والعيدين والحج واليوم الوطني"},
+        {"fasting", "الصوم الجاي: الإثنين والخميس والأيام البيض وعرفة وعاشوراء، وفي رمضان كم باقي على الإفطار والإمساك"},
         {"none", "بدون بطاقة"},
     };
     static final String[][] CARD_STYLE_ABOUT = {
@@ -542,6 +545,9 @@ final class Prefs {
         return "large";
     }
     void setClockSize(String v) { sp.edit().putString("clockSize", v).apply(); }
+
+    String clockFace() { return "hands".equals(sp.getString("clockFace", "digits")) ? "hands" : "digits"; }
+    void setClockFace(String v) { sp.edit().putString("clockFace", v).apply(); }
 
     static String clockSizeLabel(String v) {
         for (String[] c : CLOCK_SIZES) if (c[0].equals(v)) return c[1];
@@ -1084,6 +1090,7 @@ final class Prefs {
             + "&mkstyle=" + mkStyle()
             + "&mkbar=" + (marketsOn() ? "on" : "off")
             + "&clocksize=" + clockSize()
+            + ("hands".equals(clockFace()) ? "&clockface=hands" : "")   // only when chosen: the link is what it was otherwise
             + "&stocks=" + join(stocks(), ",")
             + ("amount".equals(stkChg()) ? "&stkchg=amount" : "")   // only when chosen: the link is what it was otherwise
             + "&slot=" + slot()

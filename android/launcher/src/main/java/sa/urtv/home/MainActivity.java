@@ -5579,10 +5579,13 @@ public class MainActivity extends Activity {
         if (wanted) nextWallpaper(); else { handler.removeCallbacks(rotateWallpaper); wallGen++; wallKept = null; wallKeptKey = null; }
     }
 
+    private String couchFace = "";
+    private Calendar clockNow;   // the city's moment, as tick() read it
+
     /** «كنبة»'s minute: the scenes (or the home's own photos), the digits, the date and the greeting */
     private void couchMinute(ConfigSnapshot cfg) {
         boolean on = "scenes".equals(cfg.homeBg);
-        if (couch != null) couch.stage.setTime(clock.getText());
+        if (couch != null) couch.stage.setTime(couchFace = AdhanBar.clock(this, cfg, clockNow));
         stage().set(on, cfg.scenePacks, cfg.still ? CouchShow.HOLD : ScenePlan.stay(cfg.sceneStay));
         if (on) { boolean[] m = sceneMood(cfg); stage().mood(cfg.sceneByTime, m[0], cfg.sceneByWeather, m[1]); }
         if (on != scenesOn && !(on && sceneBlank)) {
@@ -5821,6 +5824,7 @@ public class MainActivity extends Activity {
         clock.setText(ClockText.face(h, now.get(Calendar.MINUTE), h24, Digits.latin()));
         ampm.setText(ClockText.suffix(h, h24));
         ampm.setVisibility(h24 ? View.GONE : View.VISIBLE);
+        clockNow = now;
         if (stage() != null) couchMinute(cfg); else sceneTick(cfg);
         if (photoGlass != null) photoGlass.soft(nightOn ? NightPics.INK : 0);
         if (nightGen >= 0) { if (!scenesOn && nightGen == wallGen && wallFront != null) nextWallpaper(); nightGen = -1; }   // it turned and nothing asked for the other photos yet
@@ -5896,7 +5900,7 @@ public class MainActivity extends Activity {
         if (S.en()) date.setText(arabicDigits(englishDate(now, tz, HijriShift.fromFragment(cfg.fragment), DateNum.on(cfg.fragment), DateNum.hijriOff(cfg.fragment))).replace("  –  ", couch != null ? "  –  " : dateLines ? "\n" : "  –  "));   // the same line in English (MonthNames.hijriEn)
         if (couch != null) {
             String day = DateNum.on(cfg.fragment) ? date.getText().toString() : arabicDigits(CouchDate.line(now, tz, HijriShift.fromFragment(cfg.fragment), MonthNames.levant(cfg.fragment), DateNum.hijriOff(cfg.fragment) || cfg.simple && CleanMode.shortDay(this), S.en()));
-            couch.tick(clock.getText(), day, greeting.getText(), greeting.getVisibility() == View.VISIBLE);
+            couch.tick(clock.getText(), couchFace, day, greeting.getText(), greeting.getVisibility() == View.VISIBLE);
         }
         tvMinute(cfg);
         updateAdhanBar(cfg);

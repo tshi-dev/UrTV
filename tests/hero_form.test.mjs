@@ -94,7 +94,7 @@ function whole(c) {   // every line inside the place, none over another
   return out.length || over || c.cut.length ? JSON.stringify([out, over, c.cut, c.parts]) : '';
 }
 const KINDS = ['nextprayer', 'nextmatch', 'hourly', 'prayers', 'prayerrow', 'forecast', 'matches', 'stocks', 'tasks', 'shows', 'today', 'year', 'smart', 'verse', 'hadith', 'wisdom', 'adhkar',
-  'matchday', 'livenow', 'minitable', 'nextmatches', 'yesterday', 'weekend', 'cuppath', 'formula', 'national', 'album', 'countdown'];
+  'matchday', 'livenow', 'minitable', 'nextmatches', 'yesterday', 'weekend', 'cuppath', 'formula', 'national', 'album', 'countdown', 'fasting'];
 const SHOTS = process.env.SHOTS, shot = async (p, n) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, n + '.png'), style: 'html{background:#334!important}' }); };
 const only = process.env.ONLY ? process.env.ONLY.split(',') : KINDS;
 for (const file of ['tv.html', 'tv-en.html']) for (const data of [true, false]) for (const [u, tag] of data ? [[1, '1080'], [2 / 3, '720']] : [[1, '1080']]) {

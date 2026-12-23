@@ -10,7 +10,7 @@
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261223005759">
+<meta name="urtv-build" content="20261223020842">
 <title>Your TV Screen</title>
 <style>
   @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -640,6 +640,29 @@
   
   .clock .sec{font-size:.28em;font-weight:500;color:var(--gold);margin-inline-start:.3em;white-space:nowrap}
   .clock .sec i{font-style:normal;display:inline-block;width:.62em;text-align:center}
+  
+  html.ck-hands{--ckd:61vh}
+  html.ck-hands.ck-medium{--ckd:48vh}
+  html.ck-hands.ck-small{--ckd:38vh}
+  html.ck-hands .clock{display:none}
+  .aface{position:relative;flex:none;width:var(--ckd);height:var(--ckd);direction:ltr;--ck:#FFFDF6;--ckg:#EBC77F}
+  .aface svg{display:block;width:100%;height:100%}
+  .aface .dk{fill:rgba(12,16,18,.66);stroke:rgba(255,255,255,.34);stroke-width:1}
+  .aface .tk{stroke:var(--ck);stroke-width:1.1;stroke-opacity:.5}
+  .aface .th{stroke:var(--ck);stroke-width:2.8;stroke-linecap:round}
+  .aface text{fill:var(--ck);font:500 25px 'Thmanyah',sans-serif;text-anchor:middle;letter-spacing:0}.aface .la{font-size:22px}
+  .aface .hh,.aface .mh{stroke:var(--ck);stroke-linecap:round}
+  .aface .hh{stroke-width:9.6}
+  .aface .mh{stroke-width:5.2}
+  .aface .ed{stroke:rgba(12,16,18,.62);stroke-linecap:round}
+  .aface .pin,.aface .bead{fill:var(--ckg)}
+  .aface .halo{fill:var(--ckg);fill-opacity:.28}
+  .aface i{position:absolute;left:50%;top:8%;width:1%;height:42%;margin-right:-.5%;border-radius:9px;background:var(--ckg);transform-origin:50% 100%;will-change:transform}
+  html.nt body .aface{--ck:#C9C1B4;--ckg:#C9C1B4}
+  html.ck-hands.sd-clean .clockwrap{top:6vh}html.ck-hands.sd-clean{--ckd:52vh}html.ck-hands .sd-line{top:61vh}
+  html.ck-hands.sd-big{--ckd:74vh}html.ck-hands.sd-big .clockwrap{bottom:9vh}
+  html.ck-hands.sd-frame{--ckd:24vh}html.ck-hands .sd-fdate{bottom:32vh}
+  html.ck-hands.sd-day{--ckd:52vh}html.ck-hands.sd-day .clockwrap{align-self:start}
   .subline{
     margin-top:1.4vh;display:flex;align-items:center;gap:.7em;
     font-size:1.02vw;font-size:clamp(12px,1.02vw,20px);font-weight:300;letter-spacing:0;color:#D8CDB6;
@@ -1393,7 +1416,7 @@ const _list = k => (_Q.get(k) || '').split(',').map(x=>x.trim()).filter(Boolean)
 const SEP = ' · ';
 const _num = (k, d) => { const v = parseFloat(_Q.get(k)); return isNaN(v) ? d : v; };
 const _tzOk = z => { try{ new Intl.DateTimeFormat('en',{timeZone:z}); return true; }catch(e){ return false; } };
-const CARD_KINDS = ['shows','prayers','forecast','hourly','prayerrow','nextprayer','matches','nextmatch','matchday','livenow','minitable','nextmatches','yesterday','weekend','cuppath','formula','national','verse','hadith','wisdom','adhkar','stocks','tasks','year','smart','today','countdown','album'];
+const CARD_KINDS = ['shows','prayers','forecast','hourly','prayerrow','nextprayer','matches','nextmatch','matchday','livenow','minitable','nextmatches','yesterday','weekend','cuppath','formula','national','verse','hadith','wisdom','adhkar','stocks','tasks','year','smart','today','countdown','fasting','album'];
 const CONFIG = {
   city: _Q.get('city') || 'Riyadh',
   latitude: _num('lat', 24.7136),
@@ -1442,6 +1465,7 @@ const CONFIG = {
   ours: _Q.get('ours') !== '0',
   digits: _Q.get('digits') === 'hindi' ? 'hindi' : 'latin',
   clock24: _Q.get('clock') === '24',
+  hands: _Q.get('clockface') === 'hands' && _Q.get('widget') !== '1',
   clockSize: (v => ['medium','small'].includes(v) ? v : 'large')(_Q.get('clocksize')),
   cardStyle: (v => ['dark1','glass1','dark3','glass3','boxes','classic'].includes(v) ? v : 'current')(_Q.get('cardstyle')),
   markets: (l => l.length ? l : ['tasi','spx','btc'])(
@@ -1538,7 +1562,7 @@ const PAIR = !CONFIG.widget && CONFIG.clockSize === 'small' && CONFIG.panel !== 
 CONFIG.cards = (CONFIG.widget && _Q.has('home_panel') ? _list('home_panel') : PAIR ? [CONFIG.panel, CONFIG.panel2] : [CONFIG.panel])
   .filter((k, i, a) => CARD_KINDS.includes(k) && a.indexOf(k) === i).slice(0, CONFIG.widget && _Q.get('gallery') === '1' ? CARD_KINDS.length : 3);
 const PARTS_OFF = new Set((_Q.get('off') || '').split(',').filter(Boolean));
-const CARD_PART = {prayers: 'prayer', prayerrow: 'prayer', nextprayer: 'prayer', forecast: 'weather', hourly: 'weather', matches: 'matches',
+const CARD_PART = {prayers: 'prayer', prayerrow: 'prayer', nextprayer: 'prayer', fasting: 'prayer', forecast: 'weather', hourly: 'weather', matches: 'matches',
   nextmatch: 'matches', matchday: 'matches', livenow: 'matches', minitable: 'matches', nextmatches: 'matches', yesterday: 'matches', weekend: 'matches',
   cuppath: 'matches', formula: 'matches', stocks: 'markets', tasks: 'tasks', adhkar: 'duas'};
 const partGone = k => PARTS_OFF.has('cards') || PARTS_OFF.has(CARD_PART[k]);
@@ -1553,7 +1577,7 @@ if (PARTS_OFF.size) {
   for (const k of PARTS_OFF) document.documentElement.classList.add('off-' + k);
 }
 CONFIG.panel = CONFIG.cards[0] || 'none';
-const USES_OF = {smart:['matches','adhkar','prayers','prayerrow','hourly'], today:['prayers','matches','tasks'], nextprayer:['prayers'], nextmatch:['matches']};
+const USES_OF = {smart:['matches','adhkar','prayers','prayerrow','hourly'], today:['prayers','matches','tasks'], nextprayer:['prayers'], nextmatch:['matches'], fasting:['prayers']};
 const SPORT_KINDS = ['matchday','livenow','minitable','nextmatches','yesterday','weekend','cuppath','formula','national'];
 SPORT_KINDS.forEach(k => { USES_OF[k] = ['matches']; });
 const USES = k => ((CONFIG.football || CONFIG.matchPage) && (k === 'matches' || k === 'prayers')) || CONFIG.cards.some(c => c === k || (USES_OF[c] || []).includes(k));
@@ -1564,7 +1588,7 @@ if(CONFIG.clear){
     .replace(/(--fs:)(?:#4B514D|#5E635F)/g, '$1' + ink).replace(/(--fs:)(?:rgba\(255,255,255,\.74\)|#DADCE0)/g, '$1' + dark)
     .replace(/(--dim:)#C3B8A2/g, '$1' + dark).replace(/(^|[^-\w])(color:)#(?:B9AE96|A79C85|9C9279|8F8670|CFC5AD|D8CDB6|E6DCC4|9FB8A8)\b/gi, '$1$2' + dark);
 }
-const SNAP_LOOK = ['citynote', 'cardstyle', 'panel', 'panel2', 'week', 'clocksize', 'adhanbar', 'adhanlead', 'yearstrip', 'national', 'photos', 'adj', 'own', 'ownmode', 'packs', 'ours', 'gap'];
+const SNAP_LOOK = ['citynote', 'cardstyle', 'panel', 'panel2', 'week', 'clocksize', 'clockface', 'adhanbar', 'adhanlead', 'yearstrip', 'national', 'photos', 'adj', 'own', 'ownmode', 'packs', 'ours', 'gap'];
 function snapLink(){
   return location.hash.replace(/^#/, '').split('&').filter(kv => kv && !SNAP_LOOK.includes(kv.split('=')[0])).join('&');
 }
@@ -1742,14 +1766,49 @@ function tickClock(){
     if(sec.children[0].textContent !== s[0]) sec.children[0].textContent = s[0];
     if(sec.children[1].textContent !== s[1]) sec.children[1].textContent = s[1];
   }
+  if(HANDS && HANDS.s) HANDS.s.style.transform = `rotate(${p.s * 6}deg)`;
   if(key === tickClock.last) return;
   tickClock.last = key;
+  if(HANDS) handsMinute(p);
   document.getElementById('ck-h').innerHTML = digits(ar(h24 ? pad(p.h) : h12));
   document.getElementById('ck-m').innerHTML = digits(ar(pad(p.mi)));
   const ap = document.getElementById('ck-ap');
   if(h24) ap.style.display = 'none';
   else setText(ap, p.h < 12 ? 'AM' : 'PM');
   if(CONFIG.yearStrip) renderYearStrip();
+}
+
+let HANDS = null;
+function handsInit(){
+  document.documentElement.classList.add('ck-hands');
+  const at = (deg, d) => [100 + d * Math.sin(deg * Math.PI / 180), 100 - d * Math.cos(deg * Math.PI / 180)].map(v => v.toFixed(2)), line = (deg, a, b, c) => { const p = at(deg, a), q = at(deg, b); return `<line class="${c}" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`; };
+  let g = '<circle class="dk" cx="100" cy="100" r="98.5"/>';
+  for(let i = 0; i < 60; i++) g += i % 5 ? line(i * 6, 90, 94, 'tk') : line(i * 6, 86, 94, 'th');
+  const la = ar(1) === '1';
+  for(let i = 1; i < 13; i++){ const p = at(i * 30, la ? 71 : 70); g += `<text x="${p[0]}" y="${(+p[1] + (la ? 7.6 : 8.6)).toFixed(2)}"${la ? ' class="la"' : ''}>${ar(i)}</text>`; }
+  g += '<g class="mk" style="display:none"><circle class="halo" cx="100" cy="6" r="6.4"/><circle class="bead" cx="100" cy="6" r="4.4"/></g>'
+    + '<g class="mg"><line class="ed" stroke-width="7.6" x1="100" y1="100" x2="100" y2="45"/><line class="mh" x1="100" y1="100" x2="100" y2="45"/></g>'
+    + '<g class="hg"><line class="ed" stroke-width="12" x1="100" y1="100" x2="100" y2="62"/><line class="hh" x1="100" y1="100" x2="100" y2="62"/></g><circle class="pin" cx="100" cy="100" r="6.5"/>';
+  const box = document.createElement('div');
+  box.className = 'aface';
+  box.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true">${g}</svg>${CONFIG.seconds && !CONFIG.lowram ? '<i></i>' : ''}`;
+  const clock = document.querySelector('.clock');
+  clock.parentNode.insertBefore(box, clock);
+  const q = c => box.querySelector(c);
+  HANDS = {box, h: q('.hg'), m: q('.mg'), mk: q('.mk'), s: q('i'), at: -1};
+}
+function handsMinute(p){
+  HANDS.h.setAttribute('transform', `rotate(${p.h % 12 * 30 + p.mi / 2} 100 100)`);
+  HANDS.m.setAttribute('transform', `rotate(${p.mi * 6} 100 100)`);
+  handsMark(p);
+}
+function handsMark(p){
+  const now = p.h * 60 + p.mi, x = PARTS_OFF.has('prayer') || !PRAYERS.length ? null : PRAYERS.find(q => q.h * 60 + q.mi > now) || PRAYERS[0];
+  const m = x ? x.h * 60 + x.mi : -1, at = x && (m - now + 1440) % 1440 < 720 ? m % 720 : -1;
+  if(at === HANDS.at) return;
+  HANDS.at = at;
+  HANDS.mk.style.display = at < 0 ? 'none' : '';
+  if(at >= 0) HANDS.mk.setAttribute('transform', `rotate(${at / 2} 100 100)`);
 }
 
 const NATIONAL = [
@@ -1978,7 +2037,7 @@ async function loadPrayers(){
   if(!PRAYERS.length) try{
     let kept = null; try{ kept = JSON.parse(localStorage.getItem(PT) || 'null'); }catch(_){}
     if(kept && kept.d === want){ buildPrayers(kept.t); PRAYERS_DAY = want + '|api'; } else { buildPrayers(computePrayers()); PRAYERS_DAY = want + '|calc'; }
-    tickPrayer(); renderPanel(false, 'prayers', 'adhkar', 'prayerrow', 'nextprayer');
+    tickPrayer(); renderPanel(false, 'prayers', 'adhkar', 'prayerrow', 'nextprayer', 'fasting');
   }catch(_){}
   try{
     if(CONFIG.prayerMethod >= 100) throw 0;
@@ -1996,7 +2055,7 @@ async function loadPrayers(){
   }
   tickPrayer();
   tickOccasion();
-  renderPanel(false, 'prayers', 'adhkar', 'prayerrow', 'nextprayer');
+  renderPanel(false, 'prayers', 'adhkar', 'prayerrow', 'nextprayer', 'fasting');
 }
 
 const UNIT = {day: {one:'day', many:'days'}, hour: {one:'hour', many:'hours'}, min: {one:'min', many:'min'}, task: {one:'task', many:'tasks'}, point: {one:'point', many:'points'}, game: {one:'match', many:'matches'}};
@@ -2125,6 +2184,7 @@ document.getElementById('rm-sz').onclick = () => remAct(1);
 
 function tickPrayer(){
   nightPrayers();
+  if(HANDS) handsMark(riyadhParts());
   tickAdhanBar();
   const elL=document.getElementById('prayer-label'),
         elN=document.getElementById('prayer-name'),
@@ -3059,8 +3119,9 @@ const FAST_WHEN = {
 };
 const FAST_TODAY_UNTIL = 18;
 
+const fastBanned = h => (h.m === 10 && h.d === 1) || (h.m === 12 && h.d >= 10 && h.d <= 13);
 function fastReasons(hm, hd, wd){
-  if((hm === 10 && hd === 1) || (hm === 12 && hd >= 10 && hd <= 13)) return [];
+  if(fastBanned({m:hm, d:hd})) return [];
   const out = [];
   if(hm === 9) return ['ramadan'];
   if(hm === 12 && hd === 9) out.push('arafah');
@@ -3072,16 +3133,52 @@ function fastReasons(hm, hd, wd){
   if(hm === 10 && hd >= 2) out.push('shawwal');
   return out;
 }
+function fastAhead(i, now){
+  const p = riyadhParts(now), date = new Date(Date.UTC(p.y, p.mo - 1, p.d + i, 12));
+  const u = hijriUtc(date), h = hijriDay(u.getUTCFullYear(), u.getUTCMonth() + 1, u.getUTCDate());
+  return {i, date, h, why: fastReasons(h.m, h.d, date.getUTCDay())};
+}
 function fastingNext(now){
-  const p = riyadhParts(now), base = Date.UTC(p.y, p.mo - 1, p.d, 12);
+  const p = riyadhParts(now);
   for(let i = 0; i < 12; i++){
-    const date = new Date(base + i*86400000);
-    const u = hijriUtc(date), h = hijriDay(u.getUTCFullYear(), u.getUTCMonth() + 1, u.getUTCDate());
-    const why = fastReasons(h.m, h.d, date.getUTCDay());
+    const {date, h, why} = fastAhead(i, now);
     if(!why.length || (i === 0 && p.h >= FAST_TODAY_UNTIL && why[0] !== 'ramadan')) continue;
     return {key:why[0], days:i, day:h.d, wd:date.getUTCDay(), date};
   }
   return null;
+}
+
+const FAST_CARD = {ramadan:'First day of Ramadan', arafah:'Arafah fast', tasua:'Tasua fast', ashura:'Ashura fast', white:'White Days fast', mon:FAST_NAMES.mon, thu:FAST_NAMES.thu};
+function fastCard(now = new Date()){
+  const t = riyadhParts(now), mins = t.h * 60 + t.mi + t.s / 60, en = document.documentElement.lang === 'en';
+  const at = k => { const x = PRAYERS.find(p => p.key === k); return x ? x.h * 60 + x.mi : null; }, fajr = at('Fajr'), mag = at('Maghrib');
+  const time = m => m === null ? '' : timeParts(Math.floor(m / 60) % 24, m % 60).t;
+  const side = k => at(k) === null ? [] : [PRAYER_NAMES[k], time(at(k))];
+  const over = mins >= (mag === null ? FAST_TODAY_UNTIL * 60 : mag), today = fastAhead(0, now), next = fastAhead(1, now);
+  const said = (k, v) => k + ' ' + (en ? v.charAt(0).toLowerCase() + v.slice(1) : v);
+  const put = (l, k, v, s, more) => Object.assign({l, k, v, r: s.join(' '), m: said(k, v), s, x: []}, more);
+  const day = (l, when, name, s, more) => put(l, name, when, s, Object.assign({m: when + (en ? ': ' : ' ') + name}, more));
+  if(today.h.m === 9 && !(over && next.h.m !== 9)){
+    const l = 'Ramadan', pair = (k, m) => m === null ? [] : [{k, v: time(m)}], x = pair('Iftar', mag);
+    const left = m => Math.max(60, Math.round(m * 60)), cd = (k, m, s, x, g) => put(l, k, 'In ' + humanRemaining(left(m)), s, {short: said(k, 'In ' + shortHM(left(m))), x, g});
+    if(over) return mag !== null && mins < mag + 20 ? put(l, 'Time for iftar', '', side('Maghrib'), {m: 'Time for iftar'})
+      : day(l, FAST_WHEN.tomorrow, ar(next.h.d) + ' ' + 'Ramadan', side('Fajr'), {x});
+    if(mag === null) return day(l, FAST_WHEN.today, ar(today.h.d) + ' ' + 'Ramadan', []);
+    return mins < fajr ? cd('Imsak', fajr - mins, side('Fajr'), x, null)
+      : cd('Iftar', mag - mins, side('Maghrib'), pair('Imsak', fajr), {a: Math.round((mins - fajr) / (mag - fajr) * 100) / 100, c: side('Maghrib').join(' ')});
+  }
+  const l = 'Fasting', name = d => FAST_CARD[d.why.find(k => k !== 'shawwal')];
+  const list = [];
+  for(let i = over ? 1 : 0; i < 40 && list.length < 4; i++){ const d = fastAhead(i, now), was = list[list.length - 1]; if(!name(d) || d.h.m === 8 && d.h.d > 28 && fastAhead(i + 1, now).h.m === 9 || d.h.d > 13 && was && was.h.d >= 13 && was.h.m === d.h.m && name(d) === FAST_CARD.white) continue; list.push(d); if(d.h.m === 9) break; }
+  const when = d => d.i === 0 ? FAST_WHEN.today : d.i === 1 ? FAST_WHEN.tomorrow : 'In ' + qty(d.i, UNIT.day), pairs = a => a.slice(0, 3).map(d => ({k: name(d), v: when(d)}));
+  const soon = over ? next : today, none = fastBanned(soon.h);
+  if(none){
+    const eid = soon.h.m === 10 ? 'Eid al-Fitr' : soon.h.d === 10 ? 'Eid al-Adha' : 'Days of Tashreeq', x = pairs(list);
+    return over && soon.h.m === 10 ? day(l, FAST_WHEN.tomorrow, eid, [OCC_TEXT.expected], {x}) : put(l, eid, over ? 'No fasting tomorrow' : 'No fasting today', [], {m: eid, s: [over ? 'No fasting tomorrow' : 'No fasting today'], x});
+  }
+  const d = list[0], x = pairs(list.slice(1)), sure = d.h.m !== 9;
+  if(d.i > 1) return put(l, name(d), when(d), [cdDate({on: d.date.getTime()})], {m: name(d), s: [when(d), sure ? cdDate({on: d.date.getTime()}) : OCC_TEXT.expected], x});
+  return day(l, when(d), name(d), !sure ? [OCC_TEXT.expected] : d.i === 0 && fajr !== null && mins >= fajr ? side('Maghrib') : side('Fajr'), {x});
 }
 
 const SCHOOL_URL = 'https://raw.githubusercontent.com/tshi-dev/urtv-data/data/calendar/sa-school.json';
@@ -3556,7 +3653,7 @@ function liveRect(kind = 'tasks'){
 
 let FORECAST = [];
 try{ FORECAST = JSON.parse(localStorage.getItem(LS.forecast) || '[]') || []; }catch(e){}
-const PANEL_TITLE = {countdown:'Countdown', album:'My photo album', today:'Your day', shows:'This week', prayers:'Prayer times', nextprayer:'Next prayer', nextmatch:'Your team’s next match', matchday:'Match day', livenow:'Live now', minitable:'Table', nextmatches:'Your teams’ matches', yesterday:'Yesterday’s results', weekend:'The weekend', cuppath:'Cup path', formula:'Formula 1', national:'National team', forecast:'Coming days', hourly:'Coming hours', matches:CONFIG.leagues.length ? 'Matches' : 'Your teams', tasks:'Tasks', year:'Year'};
+const PANEL_TITLE = {fasting:'Fasting', countdown:'Countdown', album:'My photo album', today:'Your day', shows:'This week', prayers:'Prayer times', nextprayer:'Next prayer', nextmatch:'Your team’s next match', matchday:'Match day', livenow:'Live now', minitable:'Table', nextmatches:'Your teams’ matches', yesterday:'Yesterday’s results', weekend:'The weekend', cuppath:'Cup path', formula:'Formula 1', national:'National team', forecast:'Coming days', hourly:'Coming hours', matches:CONFIG.leagues.length ? 'Matches' : 'Your teams', tasks:'Tasks', year:'Year'};
 const LISTS = ['matches', 'stocks', 'tasks', 'shows'];
 
 function nextFollowedGame(now){
@@ -3705,6 +3802,7 @@ function drawCard(card, animate, keepSize){
   else if(P === 'album') rows = [albumCard(card)];
   else if(P === 'today'){ const q = todayCard(); paintHd(hd, q.title); rows = q.rows; }
   else if(P === 'countdown') rows = cdRows();
+  else if(P === 'fasting'){ const q = fastCard(); paintHd(hd, q.l); rows = [tdRow(q.k, q.v, q.r)].concat(q.x.map(x => tdRow(x.k, x.v))); }
   else if(P === 'tasks') rows = CONFIG.tasks.map(t => `<li class="task"><span>${esc(t)}</span></li>`);
   else if(P === 'verse' || P === 'hadith'){ const q = quoteOfDay(card, P === 'hadith' ? 'hadith' : CONFIG.cards.includes('hadith') ? 'verse' : CONFIG.verseKind); paintHd(hd, q.title); rows = q.rows; }
   else if(P === 'wisdom'){ const q = wisdomOfDay(); paintHd(hd, q.title); rows = q.rows; }
@@ -3713,7 +3811,7 @@ function drawCard(card, animate, keepSize){
   const title = todayOnly(card) ? 'Today’s matches' : PANEL_TITLE[card.kind === 'nextmatch' ? 'nextmatch' : P];
   if(P === 'matches' && matchesStaleNote()) paintHd(hd, '', `<span>${title}</span><span class="until">${matchesStaleNote()}</span>`);
   else if(P === 'tasks' && !OLD_LOOK && CONFIG.tasks.length) paintHd(hd, '', `<span>${PANEL_TITLE.tasks}</span><span class="until near">${qty(CONFIG.tasks.length, UNIT.task)}</span>`);
-  else if(title && !SPORT_KINDS.includes(P)) paintHd(hd, title);
+  else if(title && P !== 'fasting' && !SPORT_KINDS.includes(P)) paintHd(hd, title);
   if(!rows.length){
     if(P === 'matches' && !MATCHES_LOADED && ul.firstElementChild && !ul.firstElementChild.classList.contains('empty')) return;
     if(P === 'matches' && ul.firstElementChild && ul.firstElementChild.classList.contains('empty') && ul.firstElementChild.textContent === matchesEmptyText(card)) return;
@@ -3929,6 +4027,7 @@ function couchForm(c){
     return {l: ['Stocks', txt(c.hd, '.until').split(SEP)[0] || txt(li, '.cl')].filter(Boolean).join(SEP), m: `${(li.querySelector('.nm') || li).firstChild.textContent.trim()} ${txt(li, '.px')}`, s: [chg],
       g: line ? {l: figLine(d.c), u: line.classList.contains('up') ? 1 : 0, c: chg} : null};
   }
+  if(P === 'fasting') return fastCard();
   if(P === 'countdown'){ const x = countdownList()[0]; return {l: x.name, m: cdWhen(x), s: !x.n ? [] : x.hy ? [ar(x.hy)] : [cdDate(x), x.moon ? OCC_TEXT.expected : '']}; }
   if(P === 'tasks') return {l, m: li.textContent.trim(), s: CONFIG.tasks.length > 1 ? [qty(CONFIG.tasks.length, UNIT.task)] : []};
   if(P === 'shows') return {l, m: txt(li, 'span'), s: [txt(li, '.ep'), txt(li, '.dt')]};
@@ -4058,7 +4157,8 @@ function heroForm(c){
     out.l = x.name + (x.hy ? ' ' + ar(x.hy) : '');
     out.s = x.n ? [gregFmt({timeZone:'UTC', weekday:'long', day:'numeric', month:'long'}).format(new Date(x.on)).replace(',', ''), x.moon ? OCC_TEXT.expected : ''] : [];
     out.x = more.slice(0, 3).map(y => ({k: y.name, v: cdWhen(y)}));
-  }else if(P === 'tasks') out.s = CONFIG.tasks.slice(1, 3);
+  }else if(P === 'fasting') out.x = fastCard().x;
+  else if(P === 'tasks') out.s = CONFIG.tasks.slice(1, 3);
   else if(P === 'today'){ out.l = PANEL_TITLE.today; out.m = txt(rows[0], '.v').replace(SEP, ' ') || f.m; out.s = [txt(rows[0], '.r')]; out.x = rows.slice(1, 5).map(li => ({k: txt(li, '.k'), v: txt(li, '.v')})); }
   else if(P === 'shows') out.x = rows.slice(1, 4).map(li => ({k: txt(li, '.dt') || txt(li, '.ep'), v: txt(li, 'span')}));
   else if(P === 'matches') out.x = rows.slice(1, 4).map(li => ({k: [...li.querySelectorAll('.nm')].map(n => TEAM_SHORT[n.textContent.trim()] || n.textContent.trim()).join(' × '), v: txt(li, '.sc') || txt(li, '.mwhen')}));
@@ -4229,7 +4329,7 @@ function fitYearStrip(){
   const el = document.getElementById('ystrip');
   if(!el || !CONFIG.yearStrip || CONFIG.widget) return;
   el.hidden = false; el.style.removeProperty('--yp');
-  const clock = document.querySelector('.clock').getBoundingClientRect(), wrap = document.querySelector('.clockwrap').getBoundingClientRect();
+  const clock = (HANDS ? HANDS.box : document.querySelector('.clock')).getBoundingClientRect(), wrap = document.querySelector('.clockwrap').getBoundingClientRect();
   const bottom = document.querySelector('.bottom').getBoundingClientRect();
   let pitch = el.querySelector('svg').getBoundingClientRect().width / 53;
   if(pitch * 53 > clock.width) { pitch = clock.width / 53; el.style.setProperty('--yp', pitch + 'px'); }
@@ -4825,6 +4925,7 @@ function pixelShift(){
   const [dx,dy] = SHIFT_SEQ[shiftTick];
   const st = document.querySelector('.stage');
   if(st) st.style.transform = `translate(${dx}px,${dy}px)`;
+  if(HANDS && !HANDS.box.closest('.stage')) HANDS.box.style.transform = `translate(${dx}px,${dy}px)`;
 }
 
 const PHOTO_BASE = 'https://raw.githubusercontent.com/tshi-dev/UrTV/master/photos/';
@@ -5078,7 +5179,7 @@ function sdWeather(){ return sdText('wx-temp') ? '<b>' + esc(sdText('wx-temp')) 
 let SD_GLASS_OF = '';
 function sdGlass(){
   const H = document.documentElement, ph = document.querySelector('.photo'), bg = ph && ph.style.backgroundImage, m = bg && /url\(["']?(.*?)["']?\)$/.exec(bg);
-  if(CONFIG.lowram || !m || m[1] === SD_GLASS_OF) return;
+  if(CONFIG.lowram || CONFIG.hands || !m || m[1] === SD_GLASS_OF) return;
   SD_GLASS_OF = m[1];
   sdDepth(m[1]);
   const img = new Image();
@@ -5254,7 +5355,7 @@ function designTick(){
 }
 
 function cardTimers(){
-  const clocked = ['prayers', 'hourly', 'prayerrow', 'nextprayer', 'smart', 'today'];
+  const clocked = ['prayers', 'hourly', 'prayerrow', 'nextprayer', 'smart', 'today', 'fasting'];
   setInterval(() => renderPanel(false, ...clocked), 15000);
   setInterval(() => {
     for(const c of HERO ? [] : CARDS){
@@ -6326,7 +6427,8 @@ function boot(){
   addCardStyle();
   if(CONFIG.clockSize !== 'large') document.documentElement.classList.add('ck-' + CONFIG.clockSize);
   if(CONFIG.clockSize === 'small') document.documentElement.style.setProperty('--ckk', ((LATIN ? 3.26 : 2.62) + (CONFIG.seconds ? .44 : 0)).toFixed(2));
-  if(CONFIG.seconds && !CONFIG.widget) document.getElementById('ck-m').insertAdjacentHTML('afterend', '<span class="sec" id="ck-s"><i></i><i></i></span>');
+  if(CONFIG.hands) handsInit();
+  else if(CONFIG.seconds && !CONFIG.widget) document.getElementById('ck-m').insertAdjacentHTML('afterend', '<span class="sec" id="ck-s"><i></i><i></i></span>');
   buildMarkets();
   restoreSnap();
   const wxMoreEl = document.getElementById('wx-more');

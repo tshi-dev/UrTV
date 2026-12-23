@@ -699,6 +699,9 @@ public class SettingsActivity extends Activity {
         // «فرق التاريخ الهجري» (was shell-only: `saver.sh hijrioffset`): where the months start by moon sighting, the Hijri day moved by whole days
         row("فرق التاريخ الهجري", HIJRI_CHOICES[prefs.hijriOffset() + HijriOffset.MAX], R.drawable.ic_clock,
             new Runnable() { public void run() { pickHijri(); } });
+        // 4.4 «شكل الساعة»: digits, or a dial with hands (the screensaver, and «كنبة» with its simple mode)
+        row("شكل الساعة", Prefs.labelOf(Prefs.CLOCK_FACES, prefs.clockFace()), R.drawable.ic_clock,
+            new Runnable() { public void run() { pickChoice("شكل الساعة", Prefs.CLOCK_FACES, prefs.clockFace(), v -> prefs.setClockFace(v)); } });
         // «إظهار الثواني» (off by default): the seconds on the screensaver's clock, small beside the minutes
         row("إظهار الثواني", prefs.seconds() ? "مفعّل" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setSeconds(!prefs.seconds()); render(); } });

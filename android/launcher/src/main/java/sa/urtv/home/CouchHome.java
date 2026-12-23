@@ -188,9 +188,9 @@ final class CouchHome {
 
     private void say() { date.setText(day + after); words(); }
 
-    /** the minute: the clock's digits, the date over them, the greeting */
-    void tick(CharSequence time, CharSequence day, CharSequence greeting, boolean greetingShown) {
-        stage.setTime(time);
+    /** the minute: the clock ({@code face}: AdhanBar.clock, its digits or its hands; {@code time}: as it is read aloud), the date over them, the greeting */
+    void tick(CharSequence time, CharSequence face, CharSequence day, CharSequence greeting, boolean greetingShown) {
+        stage.setTime(face);
         CharSequence g = greeting == null ? "" : greeting;
         this.day = day.toString();
         boolean same = (this.day + after).contentEquals(date.getText()) && g.toString().contentEquals(hello.getText());
