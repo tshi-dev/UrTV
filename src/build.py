@@ -550,8 +550,8 @@ def quotes_inline(html, whole):
 
 
 def strip_css_comments(html):
-    """The pages' <style> blocks without their /* comments */ (about 11 KB of the 740 KB budget; the template keeps them for the people who read it)"""
-    return re.sub(r"(<style[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + re.sub(r"/\*.*?\*/", "", m.group(2), flags=re.S) + m.group(3), html, flags=re.S)
+    """The pages' <style> blocks without their /* comments */ and their lines' indentation (about 11 KB of the 740 KB budget; the template keeps them for the people who read it)"""
+    return re.sub(r"(<style[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + re.sub(r"\n\s+", "\n", re.sub(r"/\*.*?\*/", "", m.group(2), flags=re.S)) + m.group(3), html, flags=re.S)
 
 
 REGEX_AFTER = set("(,=:[!&|?{};+-*%<>~^")
@@ -561,7 +561,8 @@ REGEX_WORDS = ("return", "typeof", "case", "in", "of", "delete", "void", "new", 
 def strip_js_comments(js):
     """A script without its // and /* */ comments (about 50 KB of the page: the template keeps them for the people who read it). Strings,
     template literals (and the code in their ${...}) and regex literals are read past, never cut. A comment alone on its line goes with its
-    line; one after code goes with the spaces before it, and its line break stays (so no two statements are joined). tests/js_strip_test.mjs
+    line; one after code goes with the spaces before it, and its line break stays (so no two statements are joined).
+    The indentation and the empty lines go too. tests/js_strip_test.mjs
     parses the script before and after with acorn and checks the two trees are the same, so nothing the page does changes."""
     out, i, n = [], 0, len(js)
     stack, depth, last, word = [], 0, "", ""   # stack: the brace depth of each open ${; last: the last code character; word: the last identifier
@@ -637,6 +638,9 @@ def strip_js_comments(js):
             j = i
             while j < n and (js[j].isalnum() or js[j] in "_$"): j += 1
             word = js[i:j]; out.append(word); i = j; last = "a"
+            continue
+        if c in " \t\n" and "".join(out[-1:])[-1:] == "\n":   # the indentation and the empty lines (about 12 KB): out here, never inside a string or a template
+            i += 1
             continue
         if not c.isspace():
             last = c; word = ""
