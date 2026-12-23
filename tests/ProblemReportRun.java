@@ -35,7 +35,7 @@ public final class ProblemReportRun {
         String[] w = ProblemReport.waiting(s);
         p("waiting", w[0] + " " + w[1].equals(text));
         p("body", ProblemReport.body("12345678", "a\"b\\c\n\u0001d"));
-        ProblemReport.answered(s, w, 404); p("later", ProblemReport.waiting(s) != null);
+        ProblemReport.answered(s, w, 404); ProblemReport.answered(s, w, 429); p("later", ProblemReport.waiting(s) != null);
         ProblemReport.answered(s, w, 204); p("sent", ProblemReport.waiting(s) + " " + ProblemReport.number(s));
         p("again", ProblemReport.keep(s, wrong, text, "22222222", now) + " " + ProblemReport.keep(s, wrong, text, "22222222", now + 86_400_000L) + " " + ProblemReport.keep(s, wrong + "- more\n", text, "33333333", now));
         ProblemReport.answered(s, w, 204); p("newer", ProblemReport.waiting(s)[0]);

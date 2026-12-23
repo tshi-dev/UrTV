@@ -49,6 +49,9 @@ rel = (on.get("workflow_dispatch") or {}).get("inputs", {}).get("release", {})
 check("run by hand it can check as a release before the merge: a boolean, off unless ticked; no other trigger; RELEASE.md step 2 says it",
       rel.get("type") == "boolean" and rel.get("default") is False and set(on) == {"workflow_call", "workflow_dispatch"}
       and "**«release» ticked**" in (ROOT / "docs/dev/RELEASE.md").read_text(encoding="utf-8"))
+rl = (ROOT / "docs/dev/RELEASE.md").read_text(encoding="utf-8")
+check("RELEASE.md: green on the exact sha before master moves (4.3.8 fetches master's page by itself), the reports service first, what to do when a gate fails after it, the beta channel after",
+      "both are green on exactly that sha before master moves" in rl and rl.index("## Before master moves") < rl.index("## A gate fails after master moved") < rl.index("## After the publish: the beta channel") and "URTV_BUILD=" in rl)
 check("the gate checks the released commits' attribution with the full history (ATTRIBUTION_STRICT=1)",
       any(str(st.get("env", {}).get("ATTRIBUTION_STRICT")) == "1" and "tests/run.sh regressions" in str(st.get("run", "")) for st in g["jobs"]["regressions"]["steps"]))
 check("a release (release: true) also refuses a ready game still «pending» (GAMES_RELEASE_STRICT)",
