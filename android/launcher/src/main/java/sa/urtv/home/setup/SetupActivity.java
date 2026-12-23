@@ -146,7 +146,6 @@ public class SetupActivity extends Activity {
             else if (want.equals("progress")) buildProgress(r);
             else if (want.equals("wifi")) buildWifi();
             else if (want.equals("done")) buildDone(r);
-            else if (want.equals("ask")) buildAsk();
             else buildStart(r);
         } else if (homeNotice != null) homeNotice.setText(digits(SetupRunner.homeNotice(r.steps(), new FileStore(this), TR)));
         if (mode.equals("progress")) updateProgress(r);
@@ -156,7 +155,6 @@ public class SetupActivity extends Activity {
 
     private String decide(SetupRunner r) {
         if (r.running()) return r.awaitingConfirm() ? "plan" : "progress";
-        if (asking) return "ask";
         SetupRunner.End e = r.end();
         if ((e != null && e.wifi) || (e == null && SetupRunner.awaitingWifi(new FileStore(this)))) return "wifi";
         if (e == null || e == dismissed || SetupRunner.NOT_STARTED.equals(e.text)) return "start";
@@ -197,15 +195,18 @@ public class SetupActivity extends Activity {
         computerHelp();   // 4.4: the switch failed twice here: the computer's way (the rest of «جهّز كل شي» still runs, without the home step)
         start = button(S.t("جهّز كل شي"));
         start.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(false); } });
+        consent = consentBox();
+        add(consent, dp(8));
+        add(text(S.t("نرسل نوع التلفزيون وخطوات الإعداد ووين وقف. ما نرسل اسمك ولا شبكتك ولا حساباتك ولا تطبيقاتك. وإذا مشى كل شي تمام ما ينرسل شي."), 14, "Regular", DIM), dp(16));
         add(start, dp(12));
         undo = quiet(S.t("تراجع (يرجّع التلفزيون كما كان)"));
         undo.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(true); } });
         add(undo, dp(16));
-        reportRow();
+        reportNumber();
         // «جهّز كل شي» has the focus once the screen is laid out (asked before that, the TV's first OK only put the focus on it: nothing happened)
         final TextView again = refocusLang == null ? null : langButtons.get(refocusLang);
         refocusLang = null;
-        final TextView first = again != null ? again : start;
+        final TextView first = again != null ? again : agreed ? start : consent;
         page.focusFirst(first);   // 4.4: long words are read first (Box)
         SetupRunner.End e = r.end();
         if (e != null && e != dismissed) say(S.tv(e.text), e.bad ? RED : GOLD);
@@ -265,42 +266,29 @@ public class SetupActivity extends Activity {
         t.setTextColor(on ? green : focused ? INK : TEXT);
     }
 
-    private boolean asking, askedNow;   // on the screen now; asked once in this opening, whatever became of the answer
+    private TextView consent;
+    private boolean agreed;   // the box is ticked (kept here too: a TV whose disk is full can still be set up)
 
-    /** 4.4 (the owner): once, before the first setup: may its trouble be sent to us? Two equal answers; nothing is sent without the first one. Then the setup starts. */
-    private void buildAsk() {
-        add(text(S.t("لو صار خلل في الإعداد، ترسله لنا عشان نصلحه؟"), 22, "Medium", TEXT), dp(12));
-        add(text(S.t("نرسل: نوع التلفزيون ونسخته، وخطوات الإعداد، ووين وقف وليش."), 17, "Regular", TEXT), dp(8));
-        add(text(S.t("ما نرسل: اسمك، ولا شبكتك، ولا حساباتك، ولا التطبيقات اللي ثبّتها."), 17, "Regular", TEXT), dp(8));
-        add(text(S.t("إذا مشى كل شي تمام ما ينرسل شي. وتقدر تغيّر رأيك من صفحة الإعداد."), 14, "Regular", DIM), dp(16));
-        TextView yes = button(S.t("نعم، أرسلوه")), no = button(S.t("لا، شكراً"));
-        yes.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { answer(true); } });
-        no.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { answer(false); } });
-        add(yes, dp(12));
-        add(no, dp(16));
-        page.focusFirst(yes);
-        say("", GOLD);
-    }
-    private void answer(boolean yes) {
-        try { ProblemReport.choose(new FileStore(this), yes); } catch (java.io.IOException ignored) { }   // not written: nothing is sent, and it is asked again another time
-        asking = false;
-        goAfterPin(false);
-    }
-
-    /** the answer, on the start page: OK changes it; and the number of the last report that reached us */
-    private void reportRow() {
+    /** 4.4 (the owner, 23 Dec 2026): a tick box over «جهّز كل شي»: a problem's details are sent to us. Ticked, the setup starts; not ticked, it does not. Never ticked by us; OK takes the tick away again. */
+    private TextView consentBox() {
         final FileStore s = new FileStore(this);
-        if (!ProblemReport.asked(s)) return;
-        final TextView row = quiet("");
-        final Runnable paint = new Runnable() { public void run() { row.setText(ProblemReport.allowed(s) ? S.t("إرسال تفاصيل الخلل: مشغّل") : S.t("إرسال تفاصيل الخلل: متوقف")); } };
-        paint.run();
+        agreed |= ProblemReport.allowed(s);
+        final TextView row = button(S.t("أوافق: لو صار خلل في الإعداد، تنرسل لكم تفاصيله عشان تصلحونه"));
+        row.setGravity(Gravity.CENTER_VERTICAL | Dir.start());
+        row.setCompoundDrawablePadding(dp(16));
+        final Runnable paint = new Runnable() { public void run() {
+            row.setCompoundDrawablesRelativeWithIntrinsicBounds(new TickBox(agreed, look.accent, look.sub, look.light ? 0xFFFFFFFF : 0xFF14161A), null, null, null);
+            if (android.os.Build.VERSION.SDK_INT >= 30) row.setStateDescription(agreed ? S.t("معلّم") : S.t("غير معلّم"));
+            start.setAlpha(agreed ? 1f : 0.45f);
+        } };
         row.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
-            final boolean yes = !ProblemReport.allowed(s);
-            Runnable set = new Runnable() { public void run() { try { ProblemReport.choose(s, yes); } catch (java.io.IOException ignored) { } paint.run(); } };
-            if (yes) SetupGate.guard(SetupActivity.this, set, new Runnable() { public void run() { } }); else set.run();   // a «yes» is the family's; a «no» is anybody's
+            agreed = !agreed;
+            if (!agreed) try { ProblemReport.choose(s, false); } catch (java.io.IOException ignored) { }   // the yes is written when the setup starts, after the family's PIN; taking it away is anybody's, at once
+            say("", GOLD);
+            paint.run();
         } });
-        add(row, dp(8));
-        reportNumber();
+        paint.run();
+        return row;
     }
     private void reportNumber() {
         String n = ProblemReport.number(new FileStore(this));
@@ -795,13 +783,19 @@ public class SetupActivity extends Activity {
 
     private void go(final boolean undoIt) {
         if (running) return;
+        if (!undoIt && !agreed && !mode.equals("wifi") && !ProblemReport.allowed(new FileStore(this))) {   // «تراجع» never waits for the box, nor does a run that only waits for the Wi-Fi (begun by a version without it)
+            if (!mode.equals("start")) { dismissed = SetupRunner.get().end(); show(); }   // «again» on the result page: the box is on the start page
+            if (consent != null) consent.requestFocus();
+            say(S.t("علّم المربع أول، وبعدها نبدأ الإعداد."), GOLD);
+            return;
+        }
         // with a family PIN set, the PIN first
         SetupGate.guard(this, new Runnable() { @Override public void run() { goAfterPin(undoIt); } }, new Runnable() { @Override public void run() { } });
     }
 
     private void goAfterPin(final boolean undoIt) {
         if (running) return;
-        if (!undoIt && !ProblemReport.asked(new FileStore(this)) && !askedNow) { askedNow = asking = true; show(); return; }
+        if (!undoIt && agreed) try { ProblemReport.choose(new FileStore(this), true); } catch (java.io.IOException ignored) { }   // not written: the setup goes on, nothing is sent
         // the run itself is the runner's (one at a time, on a thread that outlives this screen): this screen starts it and shows what it says
         SetupRunner.Options o = new SetupRunner.Options();
         o.extras = extras;

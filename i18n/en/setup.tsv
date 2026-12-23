@@ -233,12 +233,9 @@ TCL: الإعدادات ← النظام ← حول ← «إصدار نظام An
 الشاشة الأصلية للتلفزيون ما انفتحت، فتركنا تلفزيونك مكانها عشان ما يبقى التلفزيون بدون شاشة رئيسية. بنعيد المحاولة تلقائياً.	The TV's own home did not open, so we left UrTV in its place and the TV is never without a home screen. We try again by ourselves.
 توقف تبديل الشاشة الرئيسية، والشاشة الأصلية للتلفزيون هي اللي تبقى.	The change of the home screen was stopped, and the TV's own home stays.
 رجعت الشاشة الأصلية، وباقي تطبيقات ما رجعت تشتغل؛ سنعيد المحاولة تلقائياً.	The TV's own home is back, but some apps did not come on again yet; we try again by ourselves.
-لو صار خلل في الإعداد، ترسله لنا عشان نصلحه؟	If something goes wrong in the setup, will you send it to us so we can fix it?
-نرسل: نوع التلفزيون ونسخته، وخطوات الإعداد، ووين وقف وليش.	We send: the TV's model and version, the setup's steps, where it stopped and why.
-ما نرسل: اسمك، ولا شبكتك، ولا حساباتك، ولا التطبيقات اللي ثبّتها.	We do not send: your name, your network, your accounts or the apps you installed.
-إذا مشى كل شي تمام ما ينرسل شي. وتقدر تغيّر رأيك من صفحة الإعداد.	If all goes well nothing is sent. You can change your answer on the setup page.
-نعم، أرسلوه	Yes, send it
-لا، شكراً	No, thanks
-إرسال تفاصيل الخلل: مشغّل	Send problem details: on
-إرسال تفاصيل الخلل: متوقف	Send problem details: off
+أوافق: لو صار خلل في الإعداد، تنرسل لكم تفاصيله عشان تصلحونه	I agree: if something goes wrong in the setup, its details are sent to you so you can fix it
+نرسل نوع التلفزيون وخطوات الإعداد ووين وقف. ما نرسل اسمك ولا شبكتك ولا حساباتك ولا تطبيقاتك. وإذا مشى كل شي تمام ما ينرسل شي.	We send the TV's model, the setup's steps and where it stopped. We do not send your name, network, accounts or apps. If all goes well nothing is sent.
+علّم المربع أول، وبعدها نبدأ الإعداد.	Tick the box first, then the setup starts.
+معلّم	Ticked
+غير معلّم	Not ticked
 وصلتنا تفاصيل آخر خلل، ورقمها %s.	The details of the last problem reached us. Its number is %s.

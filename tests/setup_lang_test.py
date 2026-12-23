@@ -66,5 +66,5 @@ check("S.set keeps the choice for the next start, with only ar or en", "public s
 words = text(ROOT / "i18n/en/setup.tsv")
 check("the labels are the same in both languages, so they need no table entry (never translated)", "العربية\t" not in words and "English\t" not in words)
 check("build 180: after OK on the switch the screen is built again and the focus returns to the switch (not to «جهّز كل شي», where a second OK would start the run)",
-      "if (!code.equals(S.lang())) refocusLang = code;" in tog and "static String refocusLang;" in act and "final TextView first = again != null ? again : start;" in act and "refocusLang = null;" in act)
+      "if (!code.equals(S.lang())) refocusLang = code;" in tog and "static String refocusLang;" in act and "final TextView first = again != null ? again : agreed ? start : consent;" in act and "refocusLang = null;" in act)
 sys.exit(1 if failed else 0)
