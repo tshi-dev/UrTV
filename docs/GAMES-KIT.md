@@ -56,7 +56,7 @@ Everything is placed on the **1920 x 1080 design**, scaled to the screen; the sa
 | the bottom line | `hints("▲ ▼", "السطر", …)`: pairs of key and what it does, so every screen says its next key in words |
 | quick setup | `setup(chips, startLabel)` draws up to seven rows and the start button; `keySetup(chips, back, ok, dx, dy)` returns true when OK is pressed on the button; `soundChip(chips)` adds «الصوت»; `remembered(chips)` loads last time's |
 | the hand-over | `handOver(name, secret, note, done)`: «سلّموا الريموت إلى …» and «الباقين: غطّوا عيونكم», OK, a 2 s count, the secret alone, OK hides it and runs `done`. Back hides it first; it hides by itself after 20 s and when the app leaves the front; `cancelHandOver()` drops it («إنهاء الجولة» on the pause card does) |
-| sounds | `play(QuizSound.TICK \| CHIME \| LOW \| FANFARE)`: the existing tones, behind the one sound switch |
+| sounds | `play(QuizSound.TICK \| CHIME \| LOW \| FANFARE)`: the existing tones, behind the one sound switch, and silent while the Quran, the radio or an adhan plays or that is not known yet (docs/SOUNDS.md) |
 | names | `teamNames(n)`, `gameName()`, `toast(s)` |
 
 Colours come only from `L` (`L.paper`, `L.ink`, `L.deep`, `L.saff`…): a game writes no colour of its own (the test refuses a `0xFF……` literal in a game's activity).

@@ -68,7 +68,7 @@ check("the setup opens with the start button focused (a round starts with one OK
 check("«إنهاء الجولة» while a hand-over is up drops it (cancelHandOver, also for a game to call); ten sides fit: ten colours, ten names, rank rows of 64 from the ninth",
       "pauseCard = false; cancelHandOver(); onPauseChanged(false" in base and "protected final void cancelHandOver() { hand = 0; handDone = null;" in base and "static final int MAX = 10;" in src("GameScore.java")
       and len(re.findall(r"0xFF[0-9A-F]{6}", look.split("SIDES = {")[1].split("}")[0])) == 10 and "tiny ? 72 : small ? 90 : 142" in base and 236 + 9 * 72 + 64 <= 960 and 236 + 7 * 90 + 80 <= 960)
-check("the sounds are the existing tones (QuizSound), behind the one sound switch", "QuizSound.play(sound, which)" in base and "AudioTrack" not in base)
+check("the sounds are the existing tones (QuizSound), behind the one sound switch", "sounds.tone(sound, which)" in base and "AudioTrack" not in base)
 check("one look: the paper by day and three night palettes, decided in one place (GamePrefs.nightNow); a game writes no colour of its own",
       "static final GameLook PAPER" in look and "NIGHTS = {" in look and look.count("new GameLook(true") == 4 and "static GameLook of(Context c)" in look and "return GamePrefs.chose(c) && GamePrefs.nightNow(c) ? NIGHTS[GamePrefs.palette(c)] : SLATE;" in look and "static final GameLook SLATE" in look and "if (GlassSource.light(c)) return PAPER;" in look
       and all(not re.search(r"0xFF[0-9A-Fa-f]{6}", code(src(f"{g[3]}.java"))) for g in games if g[5] == "true" and g[4] == "false"))

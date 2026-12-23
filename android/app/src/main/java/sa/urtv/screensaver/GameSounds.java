@@ -12,8 +12,8 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * The games' short sound effects (assets/sounds/*.ogg, docs/SOUNDS.md: real recordings, CC0): a tile on the table, a far wolf, a rooster. No music. A game names the ones it
- * uses (GameActivity.effects), they are read when it opens and freed when it closes. They play only while the game is in front, «الصوت» is on (the caller's `on`) and neither
+ * Every sound of the games: the short effects (assets/sounds/*.ogg, docs/SOUNDS.md: real recordings, CC0): a tile on the table, a far wolf, a rooster; and the four tones (QuizSound). No music. A game names
+ * the effects it uses (GameActivity.effects), they are read when it opens and freed when it closes. All of it plays only while the game is in front, «الصوت» is on (the caller's `on`) and neither
  * the Quran, the radio nor an adhan plays: that is asked each time the game comes to the front (AdGate.quiet, as the ads ask), and until the answer is «nothing plays» all is silent.
  */
 final class GameSounds {
@@ -24,10 +24,10 @@ final class GameSounds {
 
     private final Handler h = new Handler(Looper.getMainLooper()); private final Random rnd = new Random();
     private final Map<String, Integer> ids = new HashMap<>(); private final int[] streams = new int[4]; private int at, lastTile = -1;
-    private final AdKit.Quiet quiet; private SoundPool pool; private Runnable look; private int asked; private boolean clear, front; private long askedAt;
+    private final AdKit.Quiet quiet; private SoundPool pool; private android.media.AudioTrack tone; private Runnable look; private int asked; private boolean clear, front; private long askedAt;
 
     GameSounds(Context c, String... names) {
-        quiet = AdGate.quiet(c);
+        quiet = AdGate.quiet(c); if (names.length == 0) return;   // a game with the tones only
         try {
             pool = new SoundPool.Builder().setMaxStreams(streams.length).setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
             for (String n : names) { if (n.equals(TILE)) for (int i = 1; i <= TILES; i++) load(c, n + i); else load(c, n); }
@@ -48,12 +48,16 @@ final class GameSounds {
         look = quiet.listen(plays -> h.post(() -> { if (mine != asked) return; clear = !plays && front; if (plays) hush(); }));   // the answer comes on a thread of its own; a later «true» says something began
     }
     private void endLook() { asked++; clear = false; if (look != null) { look.run(); look = null; } }
-    private void hush() { h.removeCallbacksAndMessages(null); if (pool != null) for (int s : streams) if (s != 0) pool.stop(s); java.util.Arrays.fill(streams, 0); }
+    private void hush() { h.removeCallbacksAndMessages(null); if (pool != null) for (int s : streams) if (s != 0) pool.stop(s); java.util.Arrays.fill(streams, 0); if (tone != null) { tone.release(); tone = null; } }
 
+    /** nothing else plays on the TV, as far as it said; not known is no */
+    private boolean may() { if (!clear) { if (System.currentTimeMillis() - askedAt > ASK_AGAIN_MS) ask(); return false; } return true; }
+    /** one of the four tones now, by the same rules */
+    void tone(boolean on, int which) { if (on && front && may()) tone = QuizSound.play(which); }
     /** one effect now, `volume` 0 to 1. While something plays (or nobody can say) it is left out, and it is asked again for the next one */
     void play(boolean on, String name, float volume) {
         if (!on || !front || pool == null) return;
-        if (!clear) { if (System.currentTimeMillis() - askedAt > ASK_AGAIN_MS) ask(); return; }
+        if (!may()) return;
         String file = name;
         if (name.equals(TILE)) { int v = lastTile < 0 ? rnd.nextInt(TILES) : (lastTile + 1 + rnd.nextInt(TILES - 1)) % TILES; lastTile = v; file = name + (v + 1); }
         Integer id = ids.get(file); if (id == null) return;
