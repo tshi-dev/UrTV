@@ -2649,8 +2649,9 @@ public class MainActivity extends Activity {
                     : g > 0 ? gridCards.get(Math.min(i, g - 1)).getId() : c.getId());
         }
         if (allAppsCard != null && d > 0) {   // «زجاجي»: «كل التطبيقات» goes up and down as the last favourite
+            View last = dockCards.get(d - 1);
             allAppsCard.setNextFocusUpId(topId);
-            allAppsCard.setNextFocusDownId(dockCards.get(d - 1).getNextFocusDownId());
+            allAppsCard.setNextFocusDownId(last.getNextFocusDownId() == last.getId() ? allAppsCard.getId() : last.getNextFocusDownId());   // nothing under the row: down stays, it does not step aside
         }
         if (settingsCard != null) {   // «الإعدادات» at the end of the row: up and down as the last favourite; where that one stays, it stays
             View end = d > 0 ? dockCards.get(d - 1) : settingsCard;

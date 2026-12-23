@@ -97,5 +97,11 @@ else:
             r = subprocess.run(["java", "-Dstdout.encoding=UTF-8", "-cp", tmp + "/o", "sa.urtv.home.Review3Run", *tab], capture_output=True, text=True, encoding="utf-8")
             print(r.stdout, end="")
             failed += r.stdout.count("FAIL ") + (r.returncode != 0)
+home = src(HOME / "MainActivity.java")
+check("«كل التطبيقات»: with nothing under the row, down stays on it", "allAppsCard.setNextFocusDownId(last.getNextFocusDownId() == last.getId() ? allAppsCard.getId() : last.getNextFocusDownId());" in home)
+page = (ROOT / "src/template.html").read_text(encoding="utf-8"); part = page.split("const CARD_PART = {", 1)[1].split("};")[0]
+rows = re.findall(r'\{"(\w+)", "(\w+)"\}', src(HOME / "HomeCardChoice.java").split("CARD_PARTS", 1)[1].split("};")[0])
+odd = [k for k, v in rows if not re.search(r"\b%s: '%s'" % (k, v), part)]
+check("the screensaver's page and the home hide the same cards when a part is off", len(rows) > 15 and not odd, odd)
 print("all passed" if not failed else f"{failed} failed")
 sys.exit(1 if failed else 0)

@@ -1722,7 +1722,7 @@ CONFIG.cards = (CONFIG.widget && _Q.has('home_panel') ? _list('home_panel') : PA
   .filter((k, i, a) => CARD_KINDS.includes(k) && a.indexOf(k) === i).slice(0, CONFIG.widget && _Q.get('gallery') === '1' ? CARD_KINDS.length : 3);   // #gallery=1: «بطاقاتك» asks every card for its words (cardWords), nobody sees this page
 // 4.4 «أجزاء UrTV» (#off=a,b, only when one is off): a part that is off leaves this page entirely; its settings stay as they are
 const PARTS_OFF = new Set((_Q.get('off') || '').split(',').filter(Boolean));
-const CARD_PART = {prayers: 'prayer', prayerrow: 'prayer', nextprayer: 'prayer', fasting: 'prayer', forecast: 'weather', hourly: 'weather', matches: 'matches',
+const CARD_PART = {prayers: 'prayer', prayerrow: 'prayer', nextprayer: 'prayer', fasting: 'prayer', forecast: 'weather', hourly: 'weather', matches: 'matches', national: 'matches',
   nextmatch: 'matches', matchday: 'matches', livenow: 'matches', minitable: 'matches', nextmatches: 'matches', yesterday: 'matches', weekend: 'matches',
   cuppath: 'matches', formula: 'matches', stocks: 'markets', tasks: 'tasks', adhkar: 'duas'};
 const partGone = k => PARTS_OFF.has('cards') || PARTS_OFF.has(CARD_PART[k]);
