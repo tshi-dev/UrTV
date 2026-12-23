@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """4.4 compact, then ONE BOX and ONE TEXT STYLE (the owner): every text size of the setup, update, install, rescue and
 add-on screens, read from the source, against android/launcher/.../Compact.java: titles 24 sp, rows and buttons 16-18 sp, second lines 13-14 sp, never
-under 13; buttons 44 dp; a window 560 dp wide; the QR of a setup page 88 dp. Before/after pictures: docs/mockups/compact-setup/.
+under 13; buttons 44 dp; a box 864 dp wide; the QR of a setup page 88 dp. Before/after pictures: docs/mockups/compact-setup/.
     python3 tests/compact_test.py"""
 import re, sys
 from pathlib import Path
@@ -50,14 +50,14 @@ def sizes(src, arg=1):
 
 
 compact, box = text(HOME / "Compact.java"), text(HOME / "Box.java")
-check("Compact: ONE box (560 x 600 dp), ONE text style (22 title, 17 body, 14 secondary), 44 dp buttons, an 88 dp QR",
-      "BOX_W_DP = 560, BOX_H_DP = 600" in compact and "TITLE_SP = 22, BODY_SP = 17, SECONDARY_SP = 14" in compact and "BUTTON_DP = 44" in compact and "QR_DP = 88" in compact)
+check("Compact: ONE box (864 dp wide), ONE text style (22 title, 17 body, 14 secondary), 44 dp buttons, an 88 dp QR",
+      "BOX_W_DP = 864" in compact and "TITLE_SP = 22, BODY_SP = 17, SECONDARY_SP = 14" in compact and "BUTTON_DP = 44" in compact and "QR_DP = 88" in compact)
 SCREENS = {
     "UpdateActivity": HOME / "UpdateActivity.java", "InstallSaverActivity": HOME / "InstallSaverActivity.java", "ExtrasActivity": HOME / "ExtrasActivity.java",
     "FactoryActivity": HOME / "setup/FactoryActivity.java", "SetupActivity": HOME / "setup/SetupActivity.java",
     "RescueActivity": ROOT / "android/rescue/src/main/java/sa/urtv/home/setup/RescueActivity.java", "UpdateCover": ROOT / "android/app/src/main/java/sa/urtv/screensaver/UpdateCover.java",
 }
-ALLOWED = {22, 17, 14}
+ALLOWED = {30, 22, 17, 14}   # 30: the big first line of a page (24 Dec 2026)
 for name, path in SCREENS.items():
     got = sizes(text(path))
     bad = [(sp, ln) for sp, ln in got if sp not in ALLOWED]
@@ -72,9 +72,9 @@ srcs = {n: text(p) for n, p in SCREENS.items()}
 check("ONE BOX: the setup, update, factory, install, add-on and rescue screens all are a Box (none sets its own window or full-screen column)",
       all("Box.make(" in srcs[n] for n in ("SetupActivity", "UpdateActivity", "FactoryActivity", "InstallSaverActivity", "ExtrasActivity", "RescueActivity"))
       and "WindowColumn" not in srcs["SetupActivity"] and "WINDOW_DP" not in "".join(srcs[n] for n in ("UpdateActivity", "FactoryActivity", "InstallSaverActivity", "ExtrasActivity")))
-check("the box is always the same size: Compact.BOX_W_DP x BOX_H_DP (the safe area caps it), set once, never from its content",
-      "new FrameLayout.LayoutParams(width(c), height(c), Gravity.CENTER)" in box and "Compact.BOX_W_DP * " in box and "Compact.BOX_H_DP * " in box
-      and "box.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));" in box and "colLp" not in srcs["SetupActivity"])
+check("the box is always as wide as the safe area (Compact.BOX_W_DP) and as low as its words, never taller than the safe area, where they scroll",
+      "new FrameLayout.LayoutParams(width(c), -2, Gravity.CENTER)" in box and "Compact.BOX_W_DP * " in box and "page.setPadding(padX, padY, padX, padY);" in box
+      and "words.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));" in box and "colLp" not in srcs["SetupActivity"])
 check("the box's title is fixed above the words, which scroll inside it with a scroll bar that stays, and «⌄» while there is more",
       "title.setTextSize(TypedValue.COMPLEX_UNIT_SP, Compact.TITLE_SP);" in box and "scroll.setScrollbarFadingEnabled(false);" in box and 'more.setText("⌄");' in box
       and "more.setVisibility(canScrollVertically(1) ? View.VISIBLE : View.INVISIBLE)" in box)

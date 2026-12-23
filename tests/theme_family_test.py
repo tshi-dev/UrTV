@@ -80,8 +80,8 @@ for side in ("LIGHT", "DARK"):
         check(f"THEME.md lists every {side} colour", True)
 
 # ---- the box: one size, one set of corners
-box_w, box_h = (int(x) for x in re.search(r"BOX_W_DP = (\d+), BOX_H_DP = (\d+);", compact).groups())
-check("one box: 560 x 600 dp (Compact), and THEME.md says the same", (box_w, box_h) == (560, 600) and "560 × 600 dp" in doc, (box_w, box_h))
+box_w = int(re.search(r"BOX_W_DP = (\d+);", compact).group(1))
+check("one box: 864 dp wide (Compact), and THEME.md says the same", box_w == 864 and "864 dp" in doc and "560 × 600" not in doc, box_w)
 outer, inner = (int(x) for x in re.search(r"RADIUS_OUTER = (\d+), RADIUS_INNER = (\d+);", glass).groups())
 check("the corners: the home's surface and tile (GlassStyle) are Theme's, the box 22 dp and a button 14 dp",
       f"RADIUS_SURFACE_PX = {outer}, RADIUS_TILE_PX = {inner};" in theme and "RADIUS_BOX_DP = 22, RADIUS_BUTTON_DP = 14;" in theme

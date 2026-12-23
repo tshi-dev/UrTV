@@ -16,9 +16,9 @@ import android.widget.TextView;
 import java.util.ArrayList;
 
 /**
- * 4.4 (the owner, on the compact screens: «ONE BOX for everything»): the one box of the setup, update, install, rescue and add-on screens. Always the same
- * size (Compact.BOX_W_DP x Compact.BOX_H_DP, never more than the 90 % safe area), in the middle of the screen; the title fixed at its top; what is under it
- * scrolls INSIDE the box, with a small scroll bar and a «⌄» under it while there is more. Content never changes the box's size.
+ * 4.4 (the owner, on the compact screens: «ONE BOX for everything»): the one box of the setup, update, install, rescue and add-on screens. As wide as the
+ * safe area (Compact.BOX_W_DP) and as low as its words (the owner, 24 Dec 2026), in the middle of the screen; the title fixed at its top; what is under it
+ * scrolls INSIDE the box, with a small scroll bar and a «⌄» under it while there is more. {@link #side} is the second column beside them: the panel and the buttons.
  *
  * Read before focus: when the words are longer than the box, the box's reading area takes the focus first; DOWN scrolls the words, and only when they
  * have all been seen does DOWN move to the first button under them. When everything fits, the button has the focus at once.
@@ -31,6 +31,8 @@ public final class Box {
     public final ReadScroll scroll;
     public final LinearLayout content;
     public final TextView more;
+    private final LinearLayout row;
+    private LinearLayout side;
 
     private Box(Context c, Drawable boxBackground, int titleColor, int hintColor, Typeface titleFace, int direction) {
         float d = c.getResources().getDisplayMetrics().density;
@@ -43,7 +45,15 @@ public final class Box {
         box.setLayoutDirection(direction);
         box.setPadding(dp(d, 24), dp(d, 20), dp(d, 24), dp(d, 12));
         if (boxBackground != null) box.setBackground(boxBackground);
-        page.addView(box, new FrameLayout.LayoutParams(width(c), height(c), Gravity.CENTER));
+        page.addView(box, new FrameLayout.LayoutParams(width(c), -2, Gravity.CENTER));   // as low as its words, never taller than the safe area (the page's padding), where the words scroll
+        row = new LinearLayout(c);
+        row.setLayoutDirection(direction);
+        row.setBaselineAligned(false);
+        box.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout words = new LinearLayout(c);
+        words.setOrientation(LinearLayout.VERTICAL);
+        words.setLayoutDirection(direction);
+        row.addView(words, new LinearLayout.LayoutParams(0, -2, 1.2f));
         title = new TextView(c);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, Compact.TITLE_SP);
         title.setTextColor(titleColor);
@@ -52,7 +62,7 @@ public final class Box {
         title.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, -2);
         tp.bottomMargin = dp(d, 12);
-        box.addView(title, tp);
+        words.addView(title, tp);
         scroll = new ReadScroll(c);
         scroll.setVerticalScrollBarEnabled(true);
         scroll.setScrollbarFadingEnabled(false);
@@ -61,14 +71,14 @@ public final class Box {
         content.setOrientation(LinearLayout.VERTICAL);
         content.setLayoutDirection(direction);
         scroll.addView(content, new FrameLayout.LayoutParams(-1, -2));
-        box.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+        words.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
         more = new TextView(c);
         more.setText("⌄");
         more.setTextSize(TypedValue.COMPLEX_UNIT_SP, Compact.SECONDARY_SP);
         more.setTextColor(hintColor);
         more.setGravity(Gravity.CENTER);
         more.setVisibility(View.INVISIBLE);
-        box.addView(more, new LinearLayout.LayoutParams(-1, -2));
+        words.addView(more, new LinearLayout.LayoutParams(-1, -2));
         scroll.more = more;
         ViewTreeObserver.OnScrollChangedListener s = scroll::hint;
         scroll.getViewTreeObserver().addOnScrollChangedListener(s);
@@ -79,16 +89,31 @@ public final class Box {
         return new Box(c, boxBackground, titleColor, hintColor, titleFace, direction);
     }
 
+    /**
+     * The second column, beside the words (24 Dec 2026, the approved pictures 480 to 485): what the person does there, a short panel and the buttons, always seen whole. It is made at the first
+     * call; {@link #noSide} takes it away for a page of one column.
+     */
+    public LinearLayout side() {
+        if (side == null) {
+            Context c = page.getContext();
+            side = new LinearLayout(c);
+            side.setOrientation(LinearLayout.VERTICAL);
+            side.setLayoutDirection(row.getLayoutDirection());
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1f);
+            p.setMarginStart(dp(c.getResources().getDisplayMetrics().density, 32));
+            row.addView(side, p);
+            scroll.beside = side;
+        }
+        side.setVisibility(View.VISIBLE);
+        return side;
+    }
+
+    public void noSide() { if (side != null) { side.removeAllViews(); side.setVisibility(View.GONE); } }
+
     /** the box's width: Compact.BOX_W_DP, never wider than the 90 % safe area */
     public static int width(Context c) {
         int sw = c.getResources().getDisplayMetrics().widthPixels;
         return Math.min(Math.round(Compact.BOX_W_DP * c.getResources().getDisplayMetrics().density), sw - 2 * Math.round(sw * 0.05f));
-    }
-
-    /** the box's height: Compact.BOX_H_DP, never taller than the 90 % safe area (on a 1080p TV at density 2 the screen is 540 dp: 486) */
-    public static int height(Context c) {
-        int sh = c.getResources().getDisplayMetrics().heightPixels;
-        return Math.min(Math.round(Compact.BOX_H_DP * c.getResources().getDisplayMetrics().density), sh - 2 * Math.round(sh * 0.05f));
     }
 
     /** The first focus of a page: the reading area when the words are longer than the box (read before focus), else {@code button} at once. */
@@ -105,6 +130,8 @@ public final class Box {
     /** The reading area: while it has the focus, DOWN scrolls the words; at their end DOWN moves to the first button under what is shown. */
     public static final class ReadScroll extends ScrollView {
         TextView more;
+        /** the column beside the words: past their end DOWN goes to its first button */
+        View beside;
 
         ReadScroll(Context c) {
             super(c);
@@ -136,6 +163,7 @@ public final class Box {
                     if (canScrollVertically(1)) { smoothScrollBy(0, Math.max(1, Math.round(getHeight() * 0.7f))); return true; }
                     View b = firstButtonInView();
                     if (b != null) { b.requestFocus(); return true; }
+                    if (beside != null && beside.isShown() && beside.requestFocus()) return true;
                     return true;   // nothing to go to: stay on the words
                 }
                 if (k == KeyEvent.KEYCODE_DPAD_UP) {
