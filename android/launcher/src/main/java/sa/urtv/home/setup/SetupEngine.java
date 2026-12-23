@@ -242,6 +242,10 @@ final class SetupEngine {
 
     // ---- 3. the safe list (optimize/disable.sh) -------------------------------------------------------------------------------------
 
+    /**
+     * 4.4 (the owner, 23 Dec 2026: the extra apps have to go on every TV): only where our home may be the TV's home, and for a new user inside the remote's trial (SetupRunner.clearApps):
+     * the remote is asked again after it, and a trial that does not pass turns every one of them on again (rescueBack).
+     */
     Result debloat() throws IOException {
         List<String> pkgs = filterSafe(SetupLists.SAFE);
         Set<String> installed = packages("pm list packages"), wasOff = packages("pm list packages -d");
@@ -249,7 +253,6 @@ final class SetupEngine {
             return failed("لم يقل التلفزيون أي التطبيقات عنده وأيها موقوف أصلاً، فما أوقفنا شيئاً (ما نقدر نرجعها بدقة). جرّب مرة ثانية.");
         }
         healKept(wasOff);
-        if (!testedFirmware()) return done(HomeKeep.NOT_TESTED);   // done, not «left»: there is nothing for the person to go back to
         List<String> intended = new ArrayList<>();
         for (String p : pkgs) if (installed.contains(p) && !wasOff.contains(p)) intended.add(p);
         if (!intended.isEmpty()) {   // disable.sh's handler guard (4.4): what opens the TV's Settings, channels or inputs stays on
@@ -274,8 +277,13 @@ final class SetupEngine {
             }
         }
         List<String> prev = ledgerNames(store.get("disabled-by-us.txt"));
+        String trial = ClearGuard.trial(trust());
+        if (!trial.isEmpty()) {
+            pkgs = intended;
+            if (!intended.isEmpty() && !ClearGuard.set(sh, trial, intended)) return failed(ClearGuard.NOT_SET);
+        }
         remember(prev, intended);    // written BEFORE the commands: a run that dies half way is still undone by the undo
-        for (String p : pkgs) sh.run("pm disable-user --user 0 " + p);
+        if (!ClearGuard.off(sh, store, pkgs, intended)) return failed(ClearGuard.OVER);
         Set<String> nowOff = packages("pm list packages -d");
         if (nowOff == null) return failed("أوقفنا التطبيقات لكن التلفزيون لم يؤكد القائمة. الزر «تراجع» يرجعها كلها بأمان.");
         List<String> confirmed = new ArrayList<>();
@@ -326,7 +334,6 @@ final class SetupEngine {
         Set<String> installed = packages("pm list packages"), wasOff = packages("pm list packages -d");
         if (installed == null || wasOff == null) return null;
         List<String> out = new ArrayList<>();
-        if (!testedFirmware()) return out;
         for (String p : filterSafe(SetupLists.SAFE)) if (installed.contains(p) && !wasOff.contains(p)) out.add(p);
         return out;
     }
@@ -402,7 +409,7 @@ final class SetupEngine {
     /** R-560: this TV is in optimize/lists/home-keep.txt (HomeKeep): the home switch and the factory step both ask */
     boolean keepsOwnHome() throws IOException { return HomeKeep.listed(SetupLists.HOME_KEEP, HomeKeep.props(text(HomeKeep.PROPS)), packages("pm list packages")); }
 
-    /** 4.4: this firmware was tested with TV apps turned off (optimize/lists/tested-tvs.txt); on any other TV nothing is turned off: without adb nobody could turn it on again */
+    /** 4.4: this firmware was tested with TV apps turned off (optimize/lists/tested-tvs.txt); on any other TV the maker's home stays on and a community list turns off only what UAD-ng recommends (SetupRunner.clearApps): without adb nobody could turn it on again */
     boolean testedFirmware() throws IOException { return HomeKeep.listed(HomeKeep.tested, HomeKeep.props(text(HomeKeep.PROPS)), null); }
 
     /** 4.4: may our home be this TV's home (HomeTrust); every step that takes or keeps Home asks it first */
@@ -977,10 +984,14 @@ final class SetupEngine {
      */
     static final int BOUND_WAIT_MS = 30_000;   // was 10 s (build 413): build 427 on a slow TV still said the step failed while Home worked; the wait ends the second Android says «bound», so a fast TV loses nothing
 
+    /** Android's own answer to this app (its list of running services), where the setup runs on the TV: Android 8 writes no «Bound services» line, and a second service stands on a line of its own */
+    static volatile java.util.function.BooleanSupplier runsHere = () -> false;
+
+    private static boolean watchRuns(String line) { return sa.urtv.home.ExtrasWords.bound(line) || runsHere.getAsBoolean(); }
+
     boolean boundWithin(int ms) throws IOException {
-        String svc = sa.urtv.home.ExtrasWords.SERVICE;
         for (int waited = 0; ; waited += 1000) {
-            if (text("dumpsys accessibility | grep -m1 'Bound services:'").contains(svc)) return true;
+            if (watchRuns(text("dumpsys accessibility | grep -m1 'Bound services:'"))) return true;
             if (waited >= ms) return false;
             sleeper.sleep(1000);
         }
@@ -1013,7 +1024,7 @@ final class SetupEngine {
         for (int i = 0; i < 3; i++) {
             sleeper.sleep(2500);
             String bound = text("dumpsys accessibility | grep -m1 'Bound services:'");
-            if (bound.contains(svc)) return done("«إضافات تلفزيونك» شغّالة.");
+            if (watchRuns(bound)) return done("«إضافات تلفزيونك» شغّالة.");
             if (i == 2) break;
             String rest = WatchList.without(now, svc);
             if (rest.isEmpty()) sh.run("settings delete secure enabled_accessibility_services");
@@ -1220,6 +1231,7 @@ final class SetupEngine {
         HomeSwitch.Seen was = seen(resolveHome());
         clearFile(HOME_WANTED);   // 4.4: the person wants the TV as it was: nothing brings our home back or re-applies its role
         clearFile(HOME_REAPPLIED);
+        clearFile(SetupRunner.CLEARED);
         clearFile(HomeFails.FILE);   // 4.4 (step 88): a new start after «تراجع» begins with no memory of failed home switches
         String stock = journal("stock");
         if (stock.isEmpty() || !COMPONENT.matcher(stock).matches()) {

@@ -1,5 +1,6 @@
 # TVs whose own firmware was tested with TV apps turned off: <ro.product.device>@<ro.build.version.sdk>@<start of ro.build.id>, all three must match.
-# On every other TV 4.4 turns NOTHING off (the safe list, the community list, optional apps, the maker's home): some of those apps drive the remote, the
+# On every other TV the scripts of a computer turn NOTHING off, and the setup on the TV turns the safe list (and what UAD-ng recommends of the community list) off only inside
+# the remote's trial, where the remote is asked again after it and all of them come back when it does not answer (ClearGuard); the maker's home always stays on. Why: some of those apps drive the remote, the
 # inputs or the boot, and without adb nobody could turn them on again. Read by optimize/disable.sh and, generated into SetupLists.TESTED_TVS, by the
 # setup on the TV (HomeKeep.tested). An entry is added only after that very firmware was used for days with the lists applied: the remote after a
 # standby and a restart, every input, the Settings and the Wi-Fi page. No firmware has been through that with this version yet, so there is none.

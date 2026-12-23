@@ -10,7 +10,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -160,7 +159,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
         }
         ScrollView page = new ScrollView(this);
         page.setFillViewport(true);
-        page.setBackgroundColor(Color.rgb(0x17, 0x18, 0x1B));
+        page.setBackgroundColor(sa.urtv.home.PlainLook.PAGE);
         page.addView(col);
         setContentView(page);
         if (first != null) first.requestFocus();
@@ -214,47 +213,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
-    private TextView text(String s, int sp) {
-        TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextColor(Color.WHITE);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        t.setTypeface(face(sp >= 24 ? "Medium" : "Regular"));
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(0, 0, 0, dp(12));
-        return t;
-    }
+    private TextView text(String s, int sp) { return sa.urtv.home.PlainLook.text(this, s, sp); }
 
-    private Button button(String s, View.OnClickListener l) {
-        Button b = new Button(this);
-        b.setText(s);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        b.setAllCaps(false);
-        b.setTypeface(face("Medium"));
-        b.setMinWidth(dp(420));
-        b.setPadding(dp(20), dp(10), dp(20), dp(10));
-        b.setStateListAnimator(null);
-        android.graphics.drawable.StateListDrawable look = new android.graphics.drawable.StateListDrawable();   // the setup's own buttons: a quiet card, white under the focus
-        look.addState(new int[] {android.R.attr.state_focused}, box(Color.WHITE, Color.WHITE));
-        look.addState(new int[0], box(Color.rgb(0x26, 0x29, 0x30), Color.rgb(0x3A, 0x3E, 0x47)));
-        b.setBackground(look);
-        b.setTextColor(new android.content.res.ColorStateList(new int[][] {{android.R.attr.state_focused}, {}}, new int[] {Color.rgb(0x17, 0x18, 0x1B), Color.WHITE}));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
-        p.setMargins(dp(6), dp(6), dp(6), dp(6));
-        b.setLayoutParams(p);
-        b.setOnClickListener(l);
-        return b;
-    }
-
-    private android.graphics.drawable.GradientDrawable box(int fill, int line) {
-        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-        g.setColor(fill);
-        g.setCornerRadius(dp(14));
-        g.setStroke(dp(1), line);
-        return g;
-    }
-
-    private android.graphics.Typeface face(String weight) {
-        try { return android.graphics.Typeface.createFromAsset(getAssets(), "fonts/Thmanyah-" + weight + ".otf"); } catch (RuntimeException e) { return android.graphics.Typeface.DEFAULT; }
-    }
+    private Button button(String s, View.OnClickListener l) { Button b = sa.urtv.home.PlainLook.button(this, s); b.setOnClickListener(l); return b; }
 }

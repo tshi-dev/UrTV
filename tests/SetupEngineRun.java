@@ -38,6 +38,7 @@ public class SetupEngineRun {
         int reboots;
         long memAvailKb = 1024000;
         boolean autoStartOps;
+        boolean makerNamesService;  // a maker's Android that writes the component; plain Android (every fake Google TV) writes only the label
         int refuseBinds;            // 4.4: how many times the TV refuses to bind «إضافات تلفزيونك» (a TCL's TclAppBoot); a put of the list with it is one try
         int extrasListPuts;
         // the Wi-Fi (read only by the setup): connected, how many networks are saved; lost when the wizard goes off (wifiGoesWithWizard)
@@ -88,7 +89,23 @@ public class SetupEngineRun {
             return new AdbClient.Result(out, code);
         }
 
+        /** 4.4: ClearGuard's timers: {when, the trial's number, the apps}. They live in the TV's shell: a lost adb does not end them, a start of the TV does */
+        java.util.function.LongSupplier clock = () -> 0;
+        final List<Object[]> timers = new ArrayList<>();
+        String backFile = "";
+        boolean noTimer;   // the TV does not take it
+        void tick() {
+            for (Object[] t : new ArrayList<>(timers)) if (clock.getAsLong() >= (Long) t[0]) { timers.remove(t); if (backFile.equals(t[1])) for (String p : ((String) t[2]).split(" ")) if (!stuck.contains(p)) off.remove(p); }
+        }
+
         String answer(String c) {
+            if (c.equals(ClearGuard.TAKE)) { backFile = ""; return ""; }
+            if (c.contains("; setsid sh -c 'sleep ")) {
+                if (noTimer) return "";
+                backFile = c.substring(5, c.indexOf(" > "));
+                timers.add(new Object[] {clock.getAsLong() + ClearGuard.SECONDS * 1000L, backFile, c.replaceAll("(?s).*for p in (.*); do pm enable.*", "$1")});
+                return backFile + "\n";
+            }
             if (c.equals(InputGuard.HANDLERS)) return "== settings\n    com.android.tv.settings/.MainSettings\n== tv\nEND_OF_LIST\n";   // disable.sh's handler guard (4.4): the stock Settings answers, nothing in the safe list does
             if (c.startsWith("s=$(getprop ro.build.version.sdk); for p in ")) return "END_OF_LIST\n";   // disable.sh's input guard (InputGuard): no input driver here
             if (!c.endsWith("; echo END_OF_LIST") && c.contains("; ")) {   // a line of several commands (the backup's, autostart's): each one's answer in turn
@@ -180,7 +197,7 @@ public class SetupEngineRun {
             if (c.startsWith("dumpsys webviewupdate")) return webview + "\n";
             if (c.startsWith("settings get ")) { String[] w = c.split(" "); return settings.getOrDefault(w[2] + "/" + w[3], "null") + "\n"; }
             if (c.startsWith("settings put ")) { String[] w = c.split(" "); settings.put(w[2] + "/" + w[3], w[4].replace("'", "")); if (c.contains("ExtrasA11yService")) extrasListPuts++; return ""; }
-            if (c.startsWith("dumpsys accessibility")) return extrasBound() ? "  Bound services:{Service[label=x, component=ComponentInfo{sa.urtv.extras/sa.urtv.home.ExtrasA11yService}]}\n" : "  Bound services:{}\n";
+            if (c.startsWith("dumpsys accessibility")) return extrasBound() ? (makerNamesService ? "  Bound services:{Service[label=x, component=ComponentInfo{sa.urtv.extras/sa.urtv.home.ExtrasA11yService}]}\n" : "     Bound services:{Service[label=إضافات تلفزيونك, feedbackType[FEEDBACK_GENERIC], capabilities=1, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=0, requestA11yBtn=false]}\n") : "  Bound services:{}\n";
             if (c.startsWith("am start -a android.settings.SETTINGS")) { top = "com.android.tv.settings/.MainSettings"; return ""; }
             if (c.startsWith("settings delete ")) { String[] w = c.split(" "); settings.remove(w[2] + "/" + w[3]); return ""; }
             if (c.startsWith("cmd role get-role-holders")) return noRoleManager ? "" : roleHolder + "\n";
@@ -592,8 +609,8 @@ public class SetupEngineRun {
         FakeTv nt = tv(); Mem ntm = new Mem(); ntm.put("disabled-by-us.txt", "com.tcl.partnercustomizer\n"); nt.installed.add("com.tcl.partnercustomizer"); nt.off.add("com.tcl.partnercustomizer");
         SetupEngine nte = engine(nt, ntm, new Dead(), new ArrayList<>()); SetupEngine.Result ntr = nte.debloat();
         FakeTv nf = factoryTv(); SetupEngine.Result nfr = engine(nf, factoryMem(), new Dead(), new ArrayList<>()).factoryOff();
-        line("NT " + ntr.status + " " + ntr.message.equals(HomeKeep.NOT_TESTED) + " disables=" + nt.log.stream().filter(x -> x.startsWith("pm disable")).count() + " healed=" + !nt.off.contains("com.tcl.partnercustomizer")
-            + " count=" + nte.safeToTurnOff().size() + " factory=" + nfr.status + " " + nf.off.contains(nf.stockPkg));
+        line("NT " + ntr.status + " disables=" + nt.log.stream().filter(x -> x.startsWith("pm disable")).count() + " healed=" + !nt.off.contains("com.tcl.partnercustomizer")
+            + " left=" + nte.safeToTurnOff().size() + " factory=" + nfr.status + " " + nf.off.contains(nf.stockPkg));
         HomeKeep.tested = was;
         SetupEngine.KEEP_STOCK_ON = keptStock;
         String[] hk = {"tcl_eu@26@OTT1", "bad", "@26@X", "x@26@"};

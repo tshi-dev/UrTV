@@ -32,7 +32,10 @@ plan = re.findall(r'new Def\("([a-z-]+)"', runner[runner.index("static List<Def>
 check("what changes more of the TV than our apps comes after the home step", plan.index("home") < min(plan.index(x) for x in ("safe", "community", "tweaks", "extras")) and plan.index("screensaver") < plan.index("home"), plan)
 check("... and waits when the remote did not prove itself", all(re.search(rf'new Def\("{x}", true, c -> !?proved\(c\)', runner) for x in ("safe", "community", "tweaks")) and 'HomeTrust.State.FAILED ? waits()' in runner)
 rows = [l for l in (ROOT / "optimize/lists/tested-tvs.txt").read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")]
-check("no firmware may be listed as tested before every step that turns an app off is followed by a check of the remote (not built yet: 4.4 turns none off)", not rows or "remoteAsk(" in runner, rows)
+check("no firmware is listed as tested: the scripts of a computer turn apps off without asking the remote again", not rows, rows)
+clear = trial.index("SetupRunner.clearApps(c);")
+check("the extra apps go off inside the trial only: after the first squares, before Home and the two later rounds of squares, and never in a trial by hand", trial.index("wait(Stage.KEYS, ") < clear < trial.index("wait(Stage.HOME, ") < trial.index("wait(Stage.KEYS_AFTER, ") < trial.index("wait(Stage.KEYS_LATE, ") and trial.count("clearApps(") == 1 and "if (c != null) {" in trial[:clear])
+check("both lists turn apps off through ClearGuard: the TV's own timer first, then only while the trial goes on", all("ClearGuard.set(" in s and s.index("ClearGuard.set(") < s.index("ClearGuard.off(") for s in (code(read("SetupEngine.java")), code(read("SetupCommunity.java")))))
 
 if not shutil.which("javac"):
     print("SKIP the trial on a JVM: no javac here")
@@ -55,8 +58,8 @@ with tempfile.TemporaryDirectory() as tmp:
     second.wait(timeout=60)
 got = {l.split()[0]: l.split(" ", 1)[1] for l in run.stdout.splitlines() if " " in l}
 g = lambda k: got.get(k, "")
-check("a TV that is fine: squares, Home, squares, a minute, squares; then ours is the home. No key was sent by us and nothing of the TV was turned off",
-      g("HEALTHY") == "DONE true steps=ASK,KEYS,HOME,KEYS_AFTER,WAIT,KEYS_LATE end=ours journal=done wanted=1 sentKeys=0 off=0 disarmed=true", g("HEALTHY"))
+check("a TV that is fine: squares, Home, squares, a minute, squares; then ours is the home. No key was sent by us, the extra apps went off after the first squares, and the TV's timer was taken back",
+      g("HEALTHY") == "DONE true steps=ASK,KEYS,HOME,KEYS_AFTER,WAIT,KEYS_LATE end=ours journal=done wanted=1 sentKeys=0 off=17 early=0 timer= disarmed=true", g("HEALTHY"))
 check("a Google TV that keeps the Home key: the add-on is set up inside the trial, Home is asked again, then it passes", g("GOOGLE") == "DONE steps=ASK,KEYS,HOME,WORKING,HOME_AGAIN,KEYS_AFTER,WAIT,KEYS_LATE extras=true told=[true] end=PASSED", g("GOOGLE"))
 check("a command over the add-on lands after the rescue of another process: the rescue was not called done, and the next try takes Home back", g("LATECMD") == "said=true early=false marked=true landed=true over=true stock=true mark=[]", g("LATECMD"))
 sl = [l[9:] for l in run.stdout.splitlines() if l.startswith("SLOWLOOK ")]
@@ -79,11 +82,13 @@ for k, what in WHAT.items():
     f = dict(x.split("=", 1) for x in re.findall(r"(\w+=(?:\{[^}]*\}|\S+))", s))
     t = {c: dict(x.split("=") for x in f.get(c, "{}").strip("{}").split(",") if x) for c in ("adb", "kill", "power", "rescue")}
     broken = k in ("K1_HELPER", "K2_FILTER", "K3_AFTER_HOME", "K4_CHOOSER", "K5_HANG")
-    want = "stock" if broken else "later" if k == "K8_LATER" else "ours"
+    want = "stock" if broken or k == "K7_VENDOR_APP" else "later" if k == "K8_LATER" else "ours"
     check(f"{k} ({what}): by itself the TV ends with {want}, also when a mouse says so", f.get("alone") == want and f.get("mouse") == want, s)
-    check(f"{k}: the adb gone, our process killed, the power pulled, or the rescue in the other process ending the trial, at each of {f.get('points')} points: never a dead remote, now and after two more starts", all(fine(v) for v in t.values()) and int(f.get("points", 0)) > 100 and not (broken and any("ours" in v for v in t.values())), s)
-    check(f"{k}: nothing of the TV is turned off before the remote proved itself", f.get("vendorOff") == "0", s)
+    check(f"{k}: the adb gone, our process killed, the power pulled, or the rescue in the other process ending the trial, at each of {f.get('points')} points: never a dead remote, and never the TV's own home with an app still off, now and after two more starts", all(fine(v) for v in t.values()) and int(f.get("points", 0)) > 100 and not (broken and any("ours" in v for v in t.values())), s)
+    check(f"{k}: nothing of the TV is turned off before the first squares were done, or without the TV's own timer", f.get("early") == "0" and (int(f.get("vendorOff", -1)) == 0) == (k in ("K1_HELPER", "K5_HANG")), s)
     print(f"     {k}: " + "; ".join(f"{c} {v}" for c, v in t.items()))
+check("a remote that needs one of the extra apps: all of them come back with the TV's own home; the next trial leaves them on and passes", g("NEEDS_APP") == "stock DONE more=0 ours", g("NEEDS_APP"))
+check("a TV that does not take the timer: no app goes off", g("NO_TIMER") == "DONE off=0 ours", g("NO_TIMER"))
 check("K8, an hour after a passed trial: three short starts bring the plain page, its button gives the TV's own home back", g("LATE") == "dead held_after=3 page=true then=FAILED home=true front=true", g("LATE"))
 check("... and with the adb gone: ours holds Home and passes the press on", g("LATECUT") == "FAILED holds=true press=true front=true", g("LATECUT"))
 for v in ("4.3.8", "rc9"):
@@ -97,7 +102,7 @@ check("the rescue's process ended at each of its own commands: the alarm stays s
 check("the rescue in the other process at every moment of the switch, also where Android 9's last command alone gives Home: ours never stays the home after it", re.fullmatch(r"\{ours=\d+,stock=\d{3}\}", g("RESCUE_ANDROID9")), g("RESCUE_ANDROID9"))
 check("... and while our home takes Home back: given back", g("REAPPLY_STRUCK").count("ours") <= 1 and "true,ours" not in g("REAPPLY_STRUCK") and "true,stock" in g("REAPPLY_STRUCK"), g("REAPPLY_STRUCK"))
 cap = int(re.search(r"CAP = (\d+);", read("HomeBook.java")).group(1))
-check("an app the TV does not turn on again: the debt and the alarm stay, Home is moved once, the tries end at the cap", g("DEBT_stuck") == f"after1=true tries={cap + 1} owed=true alarm=false moves=1 stock", g("DEBT_stuck"))
+check("an app the TV does not turn on again: the debt and the alarm stay, Home is moved once, the tries end at the cap", g("DEBT_stuck") == f"after1=true tries={cap + 1} owed=true alarm=false moves=1 APPS_OFF", g("DEBT_stuck"))
 check("... paid when it comes on, or is gone from the TV", all(g("DEBT_" + k) == "after1=true tries=2 owed=false alarm=false moves=1 stock" for k in ("comes", "gone")), (g("DEBT_comes"), g("DEBT_gone")))
 check("the TV's own home is on but does not open: ours keeps Home, nothing says «restored», tried again; and given back when it opens", g("STOCK_SHUT") == "ours,owed,alarm,journal=true,true,true,done later=stock journal=restored", g("STOCK_SHUT"))
 check("a home the person chose after a failed trial is not moved by a late try", g("PERSONS_HOME") == "com.other.home owed=false", g("PERSONS_HOME"))

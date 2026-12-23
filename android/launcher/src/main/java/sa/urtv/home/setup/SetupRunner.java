@@ -151,6 +151,8 @@ final class SetupRunner {
         final SetupEngine.Out out;
         final SetupRunner runner;
         final Host host;
+        SetupEngine.Result cleared, clearedMore;   // what clearApps did in this run's trial
+        String rated;                              // UAD-ng's list, fetched once
         Context(SetupEngine engine, SetupEngine.Shell shell, SetupEngine.Store store, Options options, SetupEngine.Out out, SetupRunner runner, Host host) {
             this.engine = engine; this.shell = shell; this.store = store; this.options = options; this.out = out; this.runner = runner; this.host = host;
         }
@@ -226,7 +228,7 @@ final class SetupRunner {
             return p;
         }
         if (k == Kind.ANSWERS) {
-            p.add(new Def("answers", true, c -> c.engine.testedFirmware() ? community(c).answer(c.options.answers) : new SetupEngine.Result(SetupEngine.Status.DONE, HomeKeep.NOT_TESTED)));
+            p.add(new Def("answers", true, c -> proved(c) ? community(c).answer(c.options.answers) : new SetupEngine.Result(SetupEngine.Status.DONE, HomeKeep.NOT_TESTED)));
             return p;
         }
         return fullPlan();
@@ -267,8 +269,9 @@ final class SetupRunner {
             return r;
         }));
         // 4.4: only after our home may be the TV's home (the remote proved itself, or ours was Home before): whatever changes more of the TV than our two apps
-        p.add(new Def("safe", true, c -> proved(c) ? c.engine.debloat() : waits()));
-        p.add(new Def("community", true, c -> !proved(c) ? waits() : c.engine.testedFirmware() ? community(c).apply() : new SetupEngine.Result(SetupEngine.Status.DONE, HomeKeep.NOT_TESTED)));
+        // the extra apps: a new user's went off inside the trial (clearApps); a TV that passed before gets what is new on the lists
+        p.add(new Def("safe", true, c -> !proved(c) ? waits() : c.cleared != null ? c.cleared : clearBroke(c) ? leftOn() : c.engine.debloat()));
+        p.add(new Def("community", true, c -> !proved(c) ? waits() : c.clearedMore != null ? c.clearedMore : clearBroke(c) ? leftOn() : community(c).apply(!c.engine.testedFirmware())));
         p.add(new Def("tweaks", true, c -> proved(c) ? new SetupTweaks(c.shell, c.store, c.out).apply() : waits()));
         p.add(new Def("extras", true, c -> c.engine.trust().state == HomeTrust.State.FAILED ? waits() : install(c).extras(c.options.extras, c.options.picks, c.host)));   // apps the person ticked: they change nothing of the TV's own
         p.add(new Def("after", true, c -> measureOrGoOn(c, "after")));
@@ -279,6 +282,38 @@ final class SetupRunner {
     static final String STAYS = "الشاشة الأصلية تبقى كما هي في هذا التلفزيون، وتلفزيونك تطبيق تفتحه من أيقونته.",
         TRIAL = "نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما اكتملت التجربة ترجع الشاشة الأصلية وحدها.";
     static final String WAITS = "تركنا هذي الخطوة: ما نغيّر شي ثاني في التلفزيون قبل ما تنجح تجربة الريموت.";
+
+    /** «trial»: the extra apps went off in a trial that has not passed (yet); «ok»: it passed with them off */
+    static final String CLEARED = "cleared-in-trial.txt";
+    static final String LEFT_ON = "تركنا التطبيقات الزايدة شغّالة: المرة اللي قبل ما اكتملت تجربة الريموت بعد إيقافها، فما نجرّبها مرة ثانية على هذا التلفزيون.";
+
+    private static boolean clearBroke(Context c) { return "trial".equals(String.valueOf(c.store.get(CLEARED)).trim()); }
+    private static SetupEngine.Result leftOn() { return new SetupEngine.Result(SetupEngine.Status.DONE, LEFT_ON); }
+
+    /** before the trial: what clearApps needs from the internet, so the person does not wait for it in the middle */
+    static void beforeClear(Context c) throws IOException { if (!clearBroke(c) && community(c).known()) rating(c, SetupCommunity.UAD, SetupCommunity.UAD_MAX); }
+
+    private static String rating(Context c, String url, int max) {
+        if (c.rated == null) c.rated = c.host.fetch(url, max);
+        return c.rated;
+    }
+
+    /**
+     * The extra apps go off in the middle of the remote's trial: Home, the squares, a minute's wait and the squares again come after it, so an app the remote needs shows itself there, and a
+     * trial that ends in any other way than a pass turns all of them on again (SetupEngine.rescueBack). After such an end they are left on for good on this TV.
+     */
+    static void clearApps(Context c) throws IOException {
+        if (clearBroke(c)) { c.out.line(LEFT_ON); return; }
+        c.store.put(CLEARED, "trial\n");
+        c.cleared = c.engine.debloat();
+        c.clearedMore = community(c).apply(!c.engine.testedFirmware());
+    }
+
+    static void clearPassed(Context c) throws IOException {
+        if (c.cleared == null) return;
+        c.store.put(CLEARED, "ok\n");
+        c.shell.run(ClearGuard.TAKE);
+    }
 
     private static boolean proved(Context c) { return c.engine.trust().mayTake(); }
     private static SetupEngine.Result waits() { return new SetupEngine.Result(SetupEngine.Status.DONE, WAITS); }
@@ -317,11 +352,12 @@ final class SetupRunner {
         l.add(tr.apply(p.restarts ? "نقيس الذاكرة قبل الإعداد وبعده: يُعاد تشغيل التلفزيون مرتين، ويكمل الإعداد وحده بعد كل مرة."
             : "نقيس الذاكرة قبل الإعداد وبعده قراءةً سريعة، بدون إعادة تشغيل التلفزيون."));
         l.add(tr.apply("نعطي تلفزيونك أذوناته (الموقع، منبّهات الأذان، التحديثات)."));
-        if (!p.tested) l.add(tr.apply(HomeKeep.NOT_TESTED));
+        if (p.stays) l.add(tr.apply(HomeKeep.NOT_TESTED));
         else if (p.safe < 0) l.add(tr.apply("نوقف تطبيقات القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."));
         else if (p.safe == 0) l.add(tr.apply("القائمة الآمنة: لا شيء منها شغّال في هذا التلفزيون."));
         else l.add(String.format(java.util.Locale.ROOT, tr.apply("نوقف %s تطبيقاً من القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."), p.safe));
-        if (p.tested) l.add(tr.apply("نطابق قائمة المجتمع لطراز تلفزيونك إن وُجدت، ونسألك عن المشكوك فيه. بدون إنترنت نتركها."));
+        if (!p.stays) l.add(tr.apply("نطابق قائمة المجتمع لطراز تلفزيونك إن وُجدت، ونترك المشكوك فيه شغّال. بدون إنترنت نتركها."));
+        if (p.trial && p.safe != 0) l.add(tr.apply("بعد إيقافها نتأكد من الريموت مرة ثانية، وإذا ما اكتملت التجربة نرجعها كلها وحدنا."));
         l.add(tr.apply("نسرّع التلفزيون: حركات أقصر، ومتجر Play لا يعمل في الخلفية."));
         l.add(tr.apply(p.saverInstalled ? "نحدّث شاشة التوقف إن وُجدت نسخة أحدث، ونفعّلها."
             : "نثبّت شاشة التوقف من إصداراتنا (بعد التأكد أنها موقّعة بمفتاحنا)، ونفعّلها."));
@@ -505,7 +541,7 @@ final class SetupRunner {
     /** The link of the done screen's QR code (share.sh's docs/share page with the report), null without a report or when it is too long. */
     static String shareUrl(String report) { return report == null || report.isEmpty() ? null : SetupReport.shareUrl(report); }
 
-    static SetupCommunity community(Context c) { return new SetupCommunity(c.shell, c.store, c.out, c.host.asset("setup/community.txt"), c.host::fetch); }
+    static SetupCommunity community(Context c) { return new SetupCommunity(c.shell, c.store, c.out, c.host.asset("setup/community.txt"), (url, max) -> rating(c, url, max)); }
 
     /** What the community list left on and asks the person about: [package, the question in Arabic]. */
     static List<String[]> questions(SetupEngine.Store store) { return SetupCommunity.questions(store); }

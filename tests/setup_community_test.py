@@ -140,7 +140,7 @@ check("step: the ledger (disabled-by-us.txt) gets them too, as disable.sh writes
       (p.file("java", "disabled-by-us.txt"), p.file("sh", "disabled-by-us.txt")))
 src = (setup_parity.SETUP / "SetupCommunity.java").read_text(encoding="utf-8")
 a = src[src.index("SetupEngine.Result apply()"):src.index("private List<String> withoutUnsafe")]
-check("step: journaled before it acts (community-applied.txt and the ledger, then the commands)", a.index("union(APPLIED, todo)") < a.index("union(LEDGER, todo)") < a.index('tv.run("pm disable-user --user 0 " + p)'))
+check("step: journaled before it acts (community-applied.txt and the ledger, then the commands)", a.index("union(APPLIED, todo)") < a.index("union(LEDGER, todo)") < a.index("ClearGuard.off(tv::run, store, todo, todo)"))
 
 # a HOME answerer in the list is never turned off; no HOME answer at all: nothing is turned off
 home_pkg = plain[3]

@@ -68,7 +68,17 @@ final class SetupCommunity {
         return out;
     }
 
-    SetupEngine.Result apply() throws IOException {
+    SetupEngine.Result apply() throws IOException { return apply(false); }
+
+    /** is there a list for this very model (then its safety rating is fetched before the remote's trial, not in the middle of it) */
+    boolean known() throws IOException {
+        Map<String, String> props = new LinkedHashMap<>();
+        for (String k : new String[] {"ro.product.manufacturer", "ro.product.brand", "ro.product.model", "ro.product.device"}) props.put(k, tv.tail1("getprop " + k));
+        return CommunityMatch.choose(props, CommunityMatch.parse(asset).metas).meta != null;
+    }
+
+    /** {@code careful}: a firmware we have not tested: of the list only what UAD-ng itself recommends to remove goes off; the rest is left on */
+    SetupEngine.Result apply(boolean careful) throws IOException {
         Set<String> installed = tv.packages("pm list packages"), disabled = tv.packages("pm list packages -d");
         if (installed == null || disabled == null) return failed("لم يقل التلفزيون أي التطبيقات عنده وأيها موقوف، فما طبّقنا قائمة المجتمع. اضغط «جهّز كل شي» مرة ثانية.");
         CommunityMatch.Lists lists = CommunityMatch.parse(asset);
@@ -99,7 +109,7 @@ final class SetupCommunity {
         for (String p : pkgs) if (!disabled.contains(p)) todo.add(p);
         store.put(OFFLINE, "");
         if (!todo.isEmpty()) {
-            todo = withoutUnsafe(todo);
+            todo = withoutUnsafe(todo, careful);
             if (todo == null) {   // as community.sh: the third-party list is the least vetted, so without its one safety rating nothing of it is applied
                 store.put(OFFLINE, OFFLINE_SAID + "\n");
                 return skipped("قائمة المجتمع " + OFFLINE_SAID + " (فحص «UAD-ng» للتطبيقات غير الآمنة يحتاج الإنترنت). ما أوقفنا شيئاً منها؛ بقية الإعداد تكمل.");
@@ -111,9 +121,11 @@ final class SetupCommunity {
         todo = guarded(todo);   // disable.sh's input guard: what drives an HDMI input or is a keyboard stays on
         if (todo == null) return failed(GUARD_SAID);
         if (todo.isEmpty()) return done("قائمة المجتمع لطراز تلفزيونك: لا شيء فيها نوقفه على هذا التلفزيون.");
+        String trial = ClearGuard.trial(store.trust());
+        if (!trial.isEmpty() && !ClearGuard.set(tv::run, trial, todo)) return failed(ClearGuard.NOT_SET);
         union(APPLIED, todo);   // written BEFORE the commands: a run cut half way is still undone
         union(LEDGER, todo);
-        for (String p : todo) tv.run("pm disable-user --user 0 " + p);
+        if (!ClearGuard.off(tv::run, store, todo, todo)) return failed(ClearGuard.OVER);
         Set<String> now = tv.packages("pm list packages -d");
         int off = 0;
         if (now != null) for (String p : todo) if (now.contains(p)) off++;
@@ -140,11 +152,16 @@ final class SetupCommunity {
     }
 
     /** Never what UAD-ng rates Unsafe; null when its list cannot be fetched (then nothing of the community list is applied). */
-    private List<String> withoutUnsafe(List<String> todo) {
+    private List<String> withoutUnsafe(List<String> todo, boolean careful) {
         Map<String, String> rated = CommunityMatch.removals(fetch == null ? null : fetch.text(UAD, UAD_MAX));
         if (rated == null) return null;
         List<String> keep = new ArrayList<>(), unsafe = new ArrayList<>();
         for (String p : todo) ("Unsafe".equals(rated.get(p)) ? unsafe : keep).add(p);
+        if (careful) {
+            int all = keep.size();
+            for (java.util.Iterator<String> i = keep.iterator(); i.hasNext(); ) if (!"Recommended".equals(rated.get(i.next()))) i.remove();
+            if (keep.size() < all) out.line("تركنا شغّالاً " + (all - keep.size()) + " تطبيقاً من القائمة ما نعرف أثرها على ريموت هذا التلفزيون.");
+        }
         if (!unsafe.isEmpty()) out.line("تركنا شغّالاً ما يصنّفه «UAD-ng» غير آمن: " + String.join(" ", unsafe));
         return keep;
     }

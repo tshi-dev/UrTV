@@ -12,6 +12,10 @@ public final class ExtrasWords {
     public static final String PACKAGE = "sa.urtv.extras";
     /** the add-on's accessibility service, as the TV's list (enabled_accessibility_services) writes it */
     public static final String SERVICE = "sa.urtv.extras/sa.urtv.home.ExtrasA11yService";
+    /** its name in Android's settings (android/extras strings.xml, service_label) */
+    public static final String LABEL = "إضافات تلفزيونك";
+    /** `dumpsys accessibility`'s «Bound services» line has the add-on: plain Android writes a service there by its label only, some makers by its component */
+    public static boolean bound(String line) { return line != null && line.contains("Bound services:") && (line.contains(PACKAGE + "/") || line.contains("label=" + LABEL)); }
     public static final String EXTRAS_AUTHORITY = "sa.urtv.extras.bridge", HOME_AUTHORITY = "sa.urtv.home.extras";
     public static final String PERMISSION = "sa.urtv.permission.EXTRAS";
     /** the release file (the same release as the home and the screensaver) */

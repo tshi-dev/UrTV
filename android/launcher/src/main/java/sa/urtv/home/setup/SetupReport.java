@@ -219,7 +219,7 @@ final class SetupReport {
     /** 4.4 (step 87): on a Google TV the role does not decide the Home key; the report says both, and whether the add-on's watch is bound (it is what brings ours) */
     private String homeHow() throws IOException {
         String role = tv.tail1("cmd role get-role-holders --user 0 android.app.role.HOME").trim();
-        boolean watch = tv.text("dumpsys accessibility | grep -m1 'Bound services:'").contains(sa.urtv.home.ExtrasWords.SERVICE);
+        boolean watch = sa.urtv.home.ExtrasWords.bound(tv.text("dumpsys accessibility | grep -m1 'Bound services:'"));
         watchBound = watch;
         return "Home role: " + (role.isEmpty() ? "?" : role) + "; Home watch («إضافات تلفزيونك»): " + (watch ? "bound" : "not bound");
     }

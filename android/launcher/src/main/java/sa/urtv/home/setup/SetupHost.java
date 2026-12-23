@@ -12,7 +12,7 @@ import java.io.IOException;
 final class SetupHost implements SetupRunner.Host {
     private final Context app;
 
-    SetupHost(Context c) { app = c.getApplicationContext(); }
+    SetupHost(Context c) { app = c.getApplicationContext(); SetupEngine.runsHere = () -> SetupHook.extrasBound(app); }
 
     /**
      * While the TV asks «السماح بتصحيح USB؟» the screensaver is also held back by SaverHold (a screen wake lock for the wait, and the

@@ -108,6 +108,7 @@ final class HomeTrial {
         if (!h.trialOffered(c.engine.testedFirmware())) return said(c, SetupEngine.Status.DONE, NOT_OFFERED);
         if (c.engine.trust().owed()) return said(c, SetupEngine.Status.SKIPPED, OWED);
         if (!c.engine.stockSeen()) return said(c, SetupEngine.Status.SKIPPED, NO_STOCK);
+        SetupRunner.beforeClear(c);
         boolean armed = false;
         synchronized (this) { moreUsed = false; hand = false; }
         try {
@@ -124,6 +125,7 @@ final class HomeTrial {
             if (broke != null) return failed(c, broke, BACK);
             armed = false;
             c.engine.confirmTrial();
+            SetupRunner.clearPassed(c);
             c.runner.wantScreen();
             return said(c, SetupEngine.Status.DONE, PASSED);
         } catch (IOException | RuntimeException e) {
@@ -137,6 +139,12 @@ final class HomeTrial {
     /** what the person does with the remote, from the squares to the last ones. null: all of it, and PASSED is written; else the step where it ended. {@code c} null: no setup (byHand) */
     private String proof(SetupRunner.Host h, SetupRunner.Context c) throws IOException {
         if (wait(Stage.KEYS, KEYS_MS, h, true) != Answer.DONE) return "keys";
+        if (c != null) {   // the remote works on our home: now the extra apps go off, and everything after this asks the remote again without them
+            set(Stage.WORKING, 0);
+            if (!h.trialArm(id, WATCH_MS)) return "arm";
+            SetupRunner.clearApps(c);
+            if (!c.engine.trust().live(id)) return "clear";   // the rescue ended it meanwhile
+        }
         Answer a = wait(Stage.HOME, HOME_MS, h, true);
         if (a == Answer.NO_HOME && c != null) {   // the TV sends Home to its own home (Google TV): the add-on's watch, or the wizard's catch, then the person presses again
             set(Stage.WORKING, 0);
