@@ -444,9 +444,9 @@ def setup(refuse=False):
         if end.startswith("the setup itself"):
             result("12 refuse: the remote «does not work» after the apps went off", "INFO" if os.environ.get("CELL_FACTORY") == "box" else "FAIL", f"{end}; off {sorted(left) or 'none'}")
             return
-        ok = refused and state == "FAILED" and went and not left and not front().startswith(HOME)
+        ok = refused and state == "FAILED" and went and not left and not front().startswith(HOME) and holder() != HOME
         result("12 refuse: the remote «does not work» after the apps went off: everything comes back", "PASS" if ok else "INFO" if not refused and state == "FAILED" and not left and not front().startswith(HOME) else "FAIL",   # INFO: the trial ended before the apps, and the TV is as it was
-               f"said so {refused}; {state} {step} {why}; {len(went)} apps were off, still off: {sorted(left) or 'none'}; {timer}; Home opens {front()}, held by {holder()}")
+               f"said so {refused}; {state} {step} {why}; {len(went)} apps were off, still off: {sorted(left) or 'none'}; {timer}; Home opens {front()}, held by {holder()}; on now and off before us: {sorted(before - off_apps()) or 'none'}")
         return
     ok = state == "PASSED"
     no = os.environ.get("CELL_FACTORY") == "box" and end.startswith("the setup itself") and not left   # a box that is no Android TV: UrTV is an app there, and the home of whoever picks it in Android's own question
