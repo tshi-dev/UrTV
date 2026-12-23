@@ -119,6 +119,8 @@ check("a) the one on now says «الحالي» (the mix's card, and the look's l
 check("b) the line counts what is there (four mixes), every mix is reachable in a strip that scrolls with the focus, and the place is said («التركيبة ٢ من ٤»)",
       "أربع تركيبات" in mix and "من الستة" not in mix and "new android.widget.HorizontalScrollView" in mix and "setHorizontalFadingEdgeEnabled(true)" in mix
       and '"التركيبة %s من %s", at + 1, Prefs.COMBOS.length' in mix and len(re.findall(r'^\s*\{"[a-z-]+", "', prefs.split("static final String[][] COMBOS = {")[1].split("};")[0], re.M)) == 4)
+check("R-690: the looks' window keeps its title and «إلغاء» whole inside the safe area, and the four mixes theirs with large letters",
+      "looksHeight(), 1f));" in pick and "DialogFit.boxHeight(dm.heightPixels)" in st[st.index("private int looksHeight()"):][:400] and "dp(big ? 84 : 108)" in mix and "top.addView(where);" in mix)
 check("c) the pickers sit over a deep dim: the busy page behind does not show through (the looks' picker and the cards' picker)",
       st.count("MixFocus.calm(dialog.getWindow());") == 2 and "FLAG_DIM_BEHIND" in mf and "DIM = 0.85f" in mf)
 check("d) a look's or a mix's picture is shown whole, never cropped by the view (FIT_CENTER)",

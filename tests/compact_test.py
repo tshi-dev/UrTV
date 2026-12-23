@@ -96,7 +96,7 @@ check("the QR of the setup's start (rescue, the computer's way) 88 dp on the lef
 side = text(HOME / "setup/SideCol.java")
 check("the buttons beside the words (pictures 480 to 485): the setup's pages, the factory step and both rescue pages have them in SideCol, as tall as what is in it and scrolling with the focus",
       sa.count("SideCol.fresh(page)") == 4 and "return SideCol.fresh(box);" in fa and "SideCol.fresh(page)" in ra and "SideCol.fresh(page)" in text(ROOT / "android/rescue/src/main/java/sa/urtv/home/setup/FallbackHomeActivity.java")
-      and "lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;" in side and "new ScrollView(side.getContext())" in side and "if (!scroll.isFocused()) scroll.setFocusable(scroll.overflows());" in text(HOME / "Box.java"))
+      and "lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;" in side and "new ScrollView(side.getContext())" in side and "boolean read = scroll.overflows();" in text(HOME / "Box.java") and "if (now != scroll) scroll.setFocusable(read);" in text(HOME / "Box.java"))
 check("the focus stays: the setup's and the update's buttons keep GlassPaint.card, the rescue app the same solid focus fill from Theme (docs/design/THEME.md)",
       "sa.urtv.home.GlassPaint.card(t, look, 14);" in sa and "GlassPaint.card(p, look, 14);" in ua and "g.setColor(has ? T.focus : T.button);" in ra and "b.setTextColor(has ? T.onFocus : T.text);" in ra)
 check("the pictures of every page are in docs/mockups/compact-setup-v2/", len(list((ROOT / "docs/mockups/compact-setup-v2").glob("*.png"))) >= 8 if (ROOT / "docs/mockups/compact-setup-v2").is_dir() else False)
@@ -116,6 +116,14 @@ check("R-689: the box's row gives way first, so a line under it (the taught keys
       "box.addView(row, new LinearLayout.LayoutParams(-1, 0, 1f));" in bx and "View empty = new android.widget.Space(this);" in teach and "LayoutParams(0, 1, 1f)" not in teach)
 check("R-689: after long words DOWN goes to the button the page chose (the safe answer), then to the first beside them",
       "scroll.then = button;" in bx and bx.index("then.requestFocus()) return true;") < bx.index("beside.requestFocus()) return true;"))
+pin, par, cc, home = (text(HOME / f) for f in ("PinPrompt.java", "ParentalActivity.java", "ControlCenter.java", "MainActivity.java"))
+check("R-690: the focus is never left on words that all show: it goes to the page's button after each layout (the update's page opened with no focus to be seen)",
+      "if (!read && (now == scroll || now == null) && scroll.then != null && scroll.then.isShown()) scroll.then.requestFocus();" in bx)
+check("R-690: whole with large letters: the keypad's «إلغاء», the parental page's two buttons, the control centre's second line under a round toggle",
+      "new LinearLayout.LayoutParams(-1, dp(a, 48))" not in pin and "cancel.setTextSize(17);" in pin and "LayoutParams(dp(200), dp(44))" not in par and "c.setMinimumHeight(dp(44));" in par
+      and cc.count("toggleHigh(needsOn(it))") == 2 and "getConfiguration().fontScale" in cc)
+check("R-690: the bar on the home waits while the favourites are arranged (it lay over that mode's own line), and comes back after",
+      "if (edit != null) { nudge.setVisibility(View.GONE); return; }" in home and home.index("edit = new FavEdit(row") < home.index("updateHomeNudge(false);   // the bar waits") and "updateHomeNudge(false);   // what the bar had to say comes back" in home)
 check("R-689: the update's page says which version is offered", "UpdateText.offered(newest, S::tv)" in up)
 check("the wide page: one box as wide as the safe area, what it is beside its list, and the list scrolls inside",
       "new FrameLayout.LayoutParams(Box.width(a), -2, Gravity.CENTER)" in wide and "panel.addView(words, new LinearLayout.LayoutParams(dp(a, headDp), -2));" in wide and "panel.addView(scroll, p);" in wide)

@@ -391,6 +391,9 @@ final class ControlCenter {
 
     // ---------------------------------------------------------------- the main view
 
+    /** a round toggle's height: its circle, and its one or two lines as tall as the TV's letters (76 and 92 dp at the usual size) */
+    private int toggleHigh(boolean two) { return dp(56) + Math.round(dp(two ? 36 : 20) * Math.max(1f, act.getResources().getConfiguration().fontScale)); }
+
     /** «أطفئ الآن» while the sleep service is off: its round toggle says so under the name */
     private static boolean needsOn(Item it) { return it != null && it.key.equals("off") && !Extras.enabled(); }
 
@@ -434,7 +437,7 @@ final class ControlCenter {
             strip.setGravity(Gravity.CENTER_HORIZONTAL);
             for (Item it : toggles) {
                 Cell c = new Cell(Cell.TOGGLE, it);
-                strip.addView(c, wideNow ? new LinearLayout.LayoutParams(dp(152), dp(needsOn(it) ? 92 : 76)) : new LinearLayout.LayoutParams(0, dp(needsOn(it) ? 92 : 76), 1f));
+                strip.addView(c, wideNow ? new LinearLayout.LayoutParams(dp(152), toggleHigh(needsOn(it))) : new LinearLayout.LayoutParams(0, toggleHigh(needsOn(it)), 1f));
                 focusables.add(c);
                 toggleCells.add(c);
             }

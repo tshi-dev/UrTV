@@ -309,10 +309,11 @@ public class ParentalActivity extends Activity {
         LinearLayout r = new LinearLayout(this);
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL | Dir.start());
-        r.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-        for (View c : new View[] {second, first}) {
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(200), dp(44));
-            p.setMarginStart(dp(12));
+        r.setBaselineAligned(false);
+        for (View c : new View[] {second, first}) {   // the two share the row, as wide as the card over them; a long name takes a second line (24 Dec 2026)
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1f);
+            c.setMinimumHeight(dp(44));
+            if (c == first) p.setMarginStart(dp(12));
             r.addView(c, p);
         }
         rows.add(new View[] {second, first});

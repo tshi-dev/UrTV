@@ -3756,6 +3756,7 @@ public class MainActivity extends Activity {
     private void updateHomeNudge(boolean takeFocus) {
         if (nudge == null) return;
         if (cleanShown) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // «الوضع البسيط»: no notices
+        if (edit != null) { nudge.setVisibility(View.GONE); return; }   // the favourites are being arranged
         android.content.SharedPreferences np = getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
         long nowMs = System.currentTimeMillis();
         boolean kids = Parental.state(this).kids;
@@ -3965,6 +3966,7 @@ public class MainActivity extends Activity {
         }
         editStart = new ArrayList<>(row);
         edit = new FavEdit(row, MIN_DOCK, Math.max(0, focus));
+        updateHomeNudge(false);   // the bar waits: this mode's own line stands where it does
         glideTo(0);
         editHint.setText(S.tv(FavEdit.HINT));
         paintEditChrome();
@@ -4002,6 +4004,7 @@ public class MainActivity extends Activity {
             TextView x = xByCard.get(c);
             if (x != null) { x.setVisibility(View.GONE); x.setFocusable(false); }
         }
+        updateHomeNudge(false);   // what the bar had to say comes back
         wireFocus();   // the row's own ways again (up to the pills, down to the apps)
         if (!dockCards.isEmpty()) dockCards.get(Math.min(focus, dockCards.size() - 1)).requestFocus();
         for (View c : dockCards) liftCard(c, false);

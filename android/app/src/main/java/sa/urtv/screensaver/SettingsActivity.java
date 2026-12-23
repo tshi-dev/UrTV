@@ -1252,7 +1252,7 @@ public class SettingsActivity extends Activity {
                 return r;
             }
         });
-        box.addView(lv, new LinearLayout.LayoutParams(0, dp(420), 1f));
+        box.addView(lv, new LinearLayout.LayoutParams(0, looksHeight(), 1f));
         final ImageView pic = new ImageView(this);
         pic.setScaleType(ImageView.ScaleType.FIT_CENTER);   // the owner: a look's picture whole, never cropped
         pic.setOutlineProvider(new ViewOutlineProvider() {
@@ -1446,6 +1446,11 @@ public class SettingsActivity extends Activity {
         });
     }
 
+    private int looksHeight() {   // the title above it and «إلغاء» under it stay whole inside the safe area, with large letters too (24 Dec 2026)
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        return Math.min(dp(420), DialogFit.boxHeight(dm.heightPixels) - dp(80) - Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 44, dm)));
+    }
+
     /**
      * «تركيبات مقترحة» opened (the owner, docs/mockups/presets/combos-*.jpg): a panel over the picker that grows as a circle from the tile while the four
      * mixes fan out of it, 250 ms, slowing at the end (PresetMotion); Back, or up from the mixes, closes it the same way back into the tile. On a weak TV
@@ -1468,7 +1473,10 @@ public class SettingsActivity extends Activity {
             h.setTextColor(look.text);
             h.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21);
             h.setTypeface(font("Thmanyah-Medium"));
-            panel.addView(h);
+            LinearLayout top = new LinearLayout(SettingsActivity.this);   // where it is beside the title: one line less, so the cards are whole with large letters
+            top.setLayoutDirection(Dir.layout());
+            top.addView(h, new LinearLayout.LayoutParams(0, -2, 1f));
+            panel.addView(top);
             TextView sub = new TextView(SettingsActivity.this);
             sub.setText(conv("أربع تركيبات، كل وحدة شكل جاهز مع تغيير أو اثنين؛ اختيارها يضبطها كلها"));
             sub.setTextColor(look.sub);
@@ -1488,7 +1496,8 @@ public class SettingsActivity extends Activity {
             where.setTextColor(look.sub);
             where.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
             where.setTypeface(font("Thmanyah-Regular"));
-            where.setPadding(0, dp(8), 0, 0);
+            top.addView(where);
+            final boolean big = getResources().getConfiguration().fontScale > 1.1f;
             final String now = prefs.presetCombo();
             for (final String[] c : Prefs.COMBOS) {
                 final int at = cards.size();
@@ -1507,7 +1516,7 @@ public class SettingsActivity extends Activity {
                 im.setOutlineProvider(new ViewOutlineProvider() {
                     @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(10)); }
                 });
-                card.addView(im, new LinearLayout.LayoutParams(dp(192), dp(108)));
+                card.addView(im, new LinearLayout.LayoutParams(dp(192), dp(big ? 84 : 108)));
                 pics.add(im);
                 TextView t = new TextView(SettingsActivity.this);
                 t.setText(conv(c[1]));
@@ -1541,7 +1550,6 @@ public class SettingsActivity extends Activity {
                 cards.add(card);
             }
             panel.addView(strip, new LinearLayout.LayoutParams(-1, -2));
-            panel.addView(where);
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -1);
             frame.addView(panel, lp);
             panel.setVisibility(View.INVISIBLE);
