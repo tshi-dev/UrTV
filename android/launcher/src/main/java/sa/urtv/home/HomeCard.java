@@ -302,7 +302,11 @@ final class HomeCard {
     /** the new order was written: the page on the screen already has it, so its next address is not a reason to load it again */
     void moved() {
         final int gen = refreshGen;
-        new Thread(() -> { final String now = readUrl(); activity.runOnUiThread(() -> { if (web != null && now != null && gen == refreshGen) url = now; }); }, "homecard-moved").start();
+        new Thread(() -> { final Read r = readUrl(); final String now = r.url; activity.runOnUiThread(() -> {
+            if (web == null || now == null || gen != refreshGen) return;
+            url = now;
+            if (held == null) take(r);   // a card is in the hand again: its order is the hand's
+        }); }, "homecard-moved").start();
     }
 
     // ---- «كنبة»: more cards than places (a notice took one): they take turns in the last place. The turn is told from here (couchTurn in the page), so the
@@ -390,7 +394,12 @@ final class HomeCard {
         placesChanged();
         placeTarget();
         placeMarket();
+        idle.removeCallbacks(seat);
+        idle.postDelayed(seat, 300);
     }
+
+    /** the strip moved: the page lays its cards out a little later, and only then says where every one of them is (a pointer presses what is under it) */
+    private final Runnable seat = new Runnable() { @Override public void run() { placeTarget(); placeMarket(); placeSpots(); } };
 
     /**
      * onResume: follow the current settings; a changed choice gets a fresh page. P1: the settings, the page's address and the copy of the screensaver's newer page are read OFF the UI
@@ -408,11 +417,16 @@ final class HomeCard {
         final int gen = ++refreshGen;
         new Thread(new Runnable() {
             @Override public void run() {
-                final String want = readUrl();
+                final Read now = readUrl();
+                final String want = now.url;
                 activity.runOnUiThread(new Runnable() {
                     @Override public void run() {
                         final WebView before = web;
-                        if (gen == refreshGen && resumed) applyUrl(want);
+                        if (gen == refreshGen && resumed) {
+                            if (want == null || !want.equals(url)) destroy();   // the old page goes with its own cards still known: the place that had the focus is kept (again)
+                            take(now);
+                            applyUrl(want);
+                        }
                         appliedGen = gen;
                         if (web != before) live.changed();
                         if (gen == refreshGen) live.landed();
@@ -580,52 +594,72 @@ final class HomeCard {
         url = null;
     }
 
-    private String readUrl() {
-        String frag = null, panel = null, layout = null, fit = "";
-        ConfigSnapshot cfg = ConfigSnapshot.read(activity.getApplicationContext());   // 4.4 speed 6: the return's one answer, shared with the clock and the side cards
-        if (cfg.real()) {
-            frag = cfg.fragment;
-            panel = cfg.panels();   // "a,b,c": every card; an older screensaver has only the first
-            layout = cfg.layoutSaid() != null ? cfg.layoutSaid() : "classic";   // «المظهر ← الواجهة»; an older screensaver says nothing: classic
-            fit = cfg.cardFit();   // 4.4 beta 2: each slot's decision (CardFit: "", wide, row4, picks, no); an older screensaver has none
-        }   // else: the screensaver's settings are out of reach
-        SharedPreferences sp = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (frag != null && panel != null) {   // remember what was read, for when it can't be read; P6: written only when it changed, not at every return
-            if (!frag.equals(sp.getString("frag", null)) || !panel.equals(sp.getString("panel", null)) || (layout != null && !layout.equals(sp.getString("layout", null))))
-                sp.edit().putString("frag", frag).putString("panel", panel).putString("layout", layout).apply();
+    /**
+     * What the settings ask for, read whole off the UI thread and only then taken on it (take): the page, its cards and their focus targets are always of one read. The names are
+     * the home card's own on purpose: here they are this read's.
+     */
+    private final class Read {
+        boolean football, prayerTimes, row, couch, layoutRead, tvos, tasks, stocks, stocksFirst;
+        int cards, tasksAt = -1, stocksAt = -1;
+        String place = CouchPlan.ROW, url;
+        java.util.List<String> kinds = java.util.Collections.emptyList();
+
+        String url() {
+            String frag = null, panel = null, layout = null, fit = "";
+            ConfigSnapshot cfg = ConfigSnapshot.read(activity.getApplicationContext());   // 4.4 speed 6: the return's one answer, shared with the clock and the side cards
+            if (cfg.real()) {
+                frag = cfg.fragment;
+                panel = cfg.panels();   // "a,b,c": every card; an older screensaver has only the first
+                layout = cfg.layoutSaid() != null ? cfg.layoutSaid() : "classic";   // «المظهر ← الواجهة»; an older screensaver says nothing: classic
+                fit = cfg.cardFit();   // 4.4 beta 2: each slot's decision (CardFit: "", wide, row4, picks, no); an older screensaver has none
+            }   // else: the screensaver's settings are out of reach
+            SharedPreferences sp = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            if (frag != null && panel != null) {   // remember what was read, for when it can't be read; P6: written only when it changed, not at every return
+                if (!frag.equals(sp.getString("frag", null)) || !panel.equals(sp.getString("panel", null)) || (layout != null && !layout.equals(sp.getString("layout", null))))
+                    sp.edit().putString("frag", frag).putString("panel", panel).putString("layout", layout).apply();
+            }
+            if (layout == null) layout = sp.getString("layout", "classic");
+            // Unreadable settings (the screensaver is missing, too old, or signed with another key, e.g. reinstalled
+            // before this app): keep the last cards chosen, «بدون» included. Only with nothing remembered, the prayers.
+            if (previewLayout != null) layout = previewLayout;   // 4.5 «المظهر»'s preview: what is under the focus, never saved
+            if (previewCards != null) panel = previewCards;
+            // 4.4 «أجزاء UrTV»: the cards of a part that is off are left out (their choice is kept in the settings for when it is on), and the football
+            // home is the usual one while «المباريات والأندية» is off
+            String partsFrag = frag != null ? frag : sp.getString("frag", "");
+            if (panel != null) panel = HomeCardChoice.withoutParts(panel, partsFrag);
+            if ("football".equals(layout) && PartsHome.offIn(partsFrag, "matches")) layout = "classic";
+            String[] choice = HomeCardChoice.pick(frag, panel, sp.getString("frag", null), HomeCardChoice.withoutParts(sp.getString("panel", null), partsFrag));
+            football = HomeCardChoice.football(layout, choice) && footballHost != null;   // 4.3.4: «بدون» turns the football home's widgets off too
+            footballShown = football;   // «أرسل تقرير» says which layout the home had
+            prayerTimes = football || HomeCardChoice.hasPrayerTimes(choice);
+            if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; layoutRead = true; tvos = false; return withGlass(HomePage.fresh(activity, HomeCardChoice.footballUrl(choice))); }
+            row = "couch".equals(layout);
+            couch = row;
+            place = couch ? cfg.cardsPlace : CouchPlan.ROW;   // 4.4 «ترتيب الشاشة»
+            layoutRead = true;
+            tvos = "tvos".equals(layout);
+            cards = HomeCardChoice.count(choice);
+            tasks = HomeCardChoice.hasTasks(choice);
+            stocks = HomeCardChoice.hasStocks(choice);
+            stocksFirst = HomeCardChoice.stocksFirst(choice);
+            tasksAt = HomeCardChoice.place(choice, "tasks");
+            stocksAt = HomeCardChoice.place(choice, "stocks");
+            kinds = (couch || tvos) && choice != null ? CardsPlan.list(choice[1]) : java.util.Collections.<String>emptyList();
+            if (CouchPlan.NONE.equals(place)) { cards = 0; tasks = stocks = false; return null; }   // «بلا بطاقات»: no page is made; the cards chosen are kept in the settings
+            String u = HomePage.fresh(activity, HomeCardChoice.liveUrl(choice));   // the screensaver's newer page when it has one
+            if (tvos && u != null && u.contains("#")) return u + heroQuery(activity);
+            if (couch && u != null && u.contains("#")) return u + "&row=1" + (CouchPlan.ONE.equals(place) ? "&big=1" : CouchPlan.SIDES.equals(place) ? "&col=1" : "") + couchQuery(activity, lightNow);
+            return withGlass(row && u != null && u.contains("#") ? u + "&row=1" : u);
         }
-        if (layout == null) layout = sp.getString("layout", "classic");
-        // Unreadable settings (the screensaver is missing, too old, or signed with another key, e.g. reinstalled
-        // before this app): keep the last cards chosen, «بدون» included. Only with nothing remembered, the prayers.
-        if (previewLayout != null) layout = previewLayout;   // 4.5 «المظهر»'s preview: what is under the focus, never saved
-        if (previewCards != null) panel = previewCards;
-        // 4.4 «أجزاء UrTV»: the cards of a part that is off are left out (their choice is kept in the settings for when it is on), and the football
-        // home is the usual one while «المباريات والأندية» is off
-        String partsFrag = frag != null ? frag : sp.getString("frag", "");
-        if (panel != null) panel = HomeCardChoice.withoutParts(panel, partsFrag);
-        if ("football".equals(layout) && PartsHome.offIn(partsFrag, "matches")) layout = "classic";
-        String[] choice = HomeCardChoice.pick(frag, panel, sp.getString("frag", null), HomeCardChoice.withoutParts(sp.getString("panel", null), partsFrag));
-        football = HomeCardChoice.football(layout, choice) && footballHost != null;   // 4.3.4: «بدون» turns the football home's widgets off too
-        footballShown = football;   // «أرسل تقرير» says which layout the home had
-        prayerTimes = football || HomeCardChoice.hasPrayerTimes(choice);
-        if (football) { cards = 0; tasks = false; stocks = false; stocksFirst = false; row = false; couch = false; layoutRead = true; tvos = false; return withGlass(HomePage.fresh(activity, HomeCardChoice.footballUrl(choice))); }
-        row = "couch".equals(layout);
-        couch = row;
-        place = couch ? cfg.cardsPlace : CouchPlan.ROW;   // 4.4 «ترتيب الشاشة»
-        layoutRead = true;
-        tvos = "tvos".equals(layout);
-        cards = HomeCardChoice.count(choice);
-        tasks = HomeCardChoice.hasTasks(choice);
-        stocks = HomeCardChoice.hasStocks(choice);
-        stocksFirst = HomeCardChoice.stocksFirst(choice);
-        tasksAt = HomeCardChoice.place(choice, "tasks");
-        stocksAt = HomeCardChoice.place(choice, "stocks");
-        kinds = (couch || tvos) && choice != null ? CardsPlan.list(choice[1]) : java.util.Collections.<String>emptyList();
-        if (CouchPlan.NONE.equals(place)) { cards = 0; tasks = stocks = false; return null; }   // «بلا بطاقات»: no page is made; the cards chosen are kept in the settings
-        String u = HomePage.fresh(activity, HomeCardChoice.liveUrl(choice));   // the screensaver's newer page when it has one
-        if (tvos && u != null && u.contains("#")) return u + heroQuery(activity);
-        if (couch && u != null && u.contains("#")) return u + "&row=1" + (CouchPlan.ONE.equals(place) ? "&big=1" : CouchPlan.SIDES.equals(place) ? "&col=1" : "") + couchQuery(activity, lightNow);
-        return withGlass(row && u != null && u.contains("#") ? u + "&row=1" : u);
+    }
+
+    private Read readUrl() { Read r = new Read(); r.url = r.url(); return r; }
+
+    /** on the UI thread */
+    private void take(Read r) {
+        football = r.football; prayerTimes = r.prayerTimes; row = r.row; couch = r.couch; layoutRead = r.layoutRead; tvos = r.tvos;
+        tasks = r.tasks; stocks = r.stocks; stocksFirst = r.stocksFirst; cards = r.cards; tasksAt = r.tasksAt; stocksAt = r.stocksAt;
+        place = r.place; kinds = r.kinds;
     }
 
     /**
@@ -908,9 +942,13 @@ final class HomeCard {
                     if (Dir.rtl() || couch) targetParams.leftMargin = params.leftMargin + Math.round(Float.parseFloat(r[0]) * d);
                     else targetParams.rightMargin = params.rightMargin + params.width   // English: the card hangs from the right (Dir.end())
                             - Math.round(Float.parseFloat(r[0]) * d) - Math.max(1, Math.round(Float.parseFloat(r[2]) * d));
-                    targetParams.topMargin = params.topMargin + Math.round(Float.parseFloat(r[1]) * d);
                     targetParams.width = Math.max(1, Math.round(Float.parseFloat(r[2]) * d));
                     targetParams.height = Math.max(1, Math.round(Float.parseFloat(r[3]) * d));
+                    int top = Math.round(Float.parseFloat(r[1]) * d);
+                    // «كنبة» hangs from the screen's bottom, where a top margin says nothing: «بطاقات على الجنب» had all its targets over the lowest card
+                    if ((params.gravity & android.view.Gravity.VERTICAL_GRAVITY_MASK) == android.view.Gravity.BOTTOM)
+                        targetParams.bottomMargin = CouchPlan.under(params.bottomMargin, params.height, top, targetParams.height);
+                    else targetParams.topMargin = params.topMargin + top;
                     target.setLayoutParams(targetParams);
                 } catch (NumberFormatException ignored) { }
             }

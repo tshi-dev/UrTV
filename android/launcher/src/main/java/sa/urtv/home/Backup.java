@@ -102,14 +102,17 @@ public final class Backup {
     /**
      * Writes what the person confirmed: the screensaver's values first (another app: if it refuses, nothing of the home's is written either),
      * then the home's and the adhan's in one commit each. Then everything that reads them is told. Null on success, else what failed
-     * («saver»: the screensaver did not take its part; «home»: this app's files).
+     * («saver»: the screensaver did not take its part, nothing is written; «home»: this app's files), or what alone stayed behind while the rest is
+     * back («no_saver»: there is no screensaver app here; «games»: it did not take the games' part, the last of its own).
      */
     static String restore(Context c, List<BackupRule.Change> changes) {
         Map<String, Object> saver = BackupRule.toWrite(changes, BackupRule.SAVER), home = BackupRule.toWrite(changes, BackupRule.HOME),
                 adhan = BackupRule.toWrite(changes, BackupRule.ADHAN);
-        if (!saver.isEmpty() && !send(c, "phone_backup_restore", saver)) return "saver";
         Map<String, Object> games = BackupRule.toWrite(changes, BackupRule.GAMES);
-        if (!games.isEmpty() && !send(c, "phone_games_restore", games)) return "saver";
+        String left = null;
+        if (!(saver.isEmpty() && games.isEmpty()) && !saverIsOurs(c)) { saver.clear(); games.clear(); left = "no_saver"; }   // «راح يتغيّر» said so: the home's own part still comes back
+        if (!saver.isEmpty() && !send(c, "phone_backup_restore", saver)) return "saver";
+        if (!games.isEmpty() && !send(c, "phone_games_restore", games)) left = "games";   // the screensaver's settings are written by now: the rest goes on, never half of it
         if (!put(Dock.prefs(c), home) || !put(c.getSharedPreferences("tilawah", Context.MODE_PRIVATE), adhan)) return "home";
         if (!put(c.getSharedPreferences("control", Context.MODE_PRIVATE), BackupRule.toWrite(changes, BackupRule.CONTROL))) return "home";
         Object duas = BackupRule.toWrite(changes, BackupRule.DUAS).get("items");
@@ -127,7 +130,7 @@ public final class Backup {
         c.sendBroadcast(new Intent(MainActivity.LOOK_CHANGED).setPackage(c.getPackageName()), MainActivity.LOOK_PERMISSION);   // the look, at once
         if (!home.isEmpty() || !taught.isEmpty()) Dock.tellExtras(c);   // the remote's buttons, to the add-on
         if (!adhan.isEmpty() || saver.containsKey("cityName") || saver.containsKey("prayerMethod")) sa.urtv.home.tilawah.AdhanSync.reschedule(c);
-        return null;
+        return left;
     }
 
     /** values to the screensaver, in its copy format; false when it did not take them */
@@ -277,7 +280,7 @@ public final class Backup {
 
     /**
      * The phone sent a backup (/api/restore): checked here (BackupRule.decode), held, and the TV's screen opened on «راح يتغيّر» for the person to
-     * confirm with the remote. Null when it is on the screen, else the file's fault (not_backup, newer, empty, too_big) or «failed».
+     * confirm with the remote. Null when it was asked for (from behind another app Android 10+ may not open it: PhoneActions.restore says so), else the file's fault (not_backup, newer, empty, too_big) or «failed».
      */
     public static String fromPhone(Context c, String text) {
         BackupRule.Read r = BackupRule.decode(text);

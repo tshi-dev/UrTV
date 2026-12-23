@@ -102,13 +102,23 @@ public class BackupActivity extends Activity implements PrivateScreen {
     }
 
     /** a file from the phone waits: its «راح يتغيّر»; else the first screen */
-    private void route() {
-        if (getIntent().getBooleanExtra(EXTRA_PHONE, false)) {
-            getIntent().removeExtra(EXTRA_PHONE);
-            String text = Backup.takePending();
-            if (text != null) { confirm(text, S.n("النسخة من جوالك")); return; }
-        }
-        first(null);
+    private void route() { if (!fromPhone(null)) first(null); }
+
+    /** the phone's file, if one waits, on the screen ({@code said}: what the work before it ended with, shown over it). While something is being saved or read it stays held: done() asks again */
+    private boolean fromPhone(String said) {
+        if (!getIntent().getBooleanExtra(EXTRA_PHONE, false)) return false;
+        if (busy) return true;
+        getIntent().removeExtra(EXTRA_PHONE);
+        String text = Backup.takePending();
+        if (text == null) return false;
+        confirm(text, S.n("النسخة من جوالك"), said);
+        return true;
+    }
+
+    /** the worker's answer is here; true: nothing more to show for it (the screen is gone, or a file came from the phone meanwhile and is up now) */
+    private boolean done(String said) {
+        busy = false;
+        return isDestroyed() || verified && fromPhone(said);
     }
 
     // ---------------------------------------------------------------- the first screen
@@ -137,9 +147,8 @@ public class BackupActivity extends Activity implements PrivateScreen {
         worker.execute(() -> {
             String where = Backup.save(this, Backup.file(this));
             main.post(() -> {
-                busy = false;
-                if (isDestroyed()) return;
-                say(where == null ? S.t("ما انحفظت: مساحة التلفزيون ما تكفي أو التخزين مقفل.") : S.t("انحفظت في %s", where));
+                String said = where == null ? S.t("ما انحفظت: مساحة التلفزيون ما تكفي أو التخزين مقفل.") : S.t("انحفظت في %s", where);
+                if (!done(said)) say(said);
             });
         });
     }
@@ -162,8 +171,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
         worker.execute(() -> {
             List<Backup.Saved> files = Backup.list(this);
             main.post(() -> {
-                busy = false;
-                if (!isDestroyed()) showList(files);
+                if (!done(null)) showList(files);
             });
         });
     }
@@ -191,10 +199,9 @@ public class BackupActivity extends Activity implements PrivateScreen {
         worker.execute(() -> {
             String text = Backup.read(this, f);
             main.post(() -> {
-                busy = false;
-                if (isDestroyed()) return;
+                if (done(null)) return;
                 if (text == null) first(S.t("ما قدرنا نقرأ الملف."));
-                else confirm(text, f.name);
+                else confirm(text, f.name, null);
             });
         });
     }
@@ -202,7 +209,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
     // ---------------------------------------------------------------- «راح يتغيّر»
 
     /** reads the file and what the TV has now (its thread), then shows what changes; nothing is written before «رجّعها» */
-    private void confirm(String text, String from) {
+    private void confirm(String text, String from, String said) {
         if (busy) return;
         busy = true;
         col.removeAllViews();
@@ -213,10 +220,9 @@ public class BackupActivity extends Activity implements PrivateScreen {
             List<BackupRule.Change> changes = r.ok() ? BackupRule.changes(here, r) : null;
             boolean otherTv = r.ok() && BackupRule.otherModel(here, r);
             main.post(() -> {
-                busy = false;
-                if (isDestroyed()) return;
+                if (done(said)) return;
                 if (!r.ok()) { first(why(r.error)); return; }
-                showChanges(changes, from, r, otherTv);
+                showChanges(changes, from, r, otherTv, said);
             });
         });
     }
@@ -230,8 +236,9 @@ public class BackupActivity extends Activity implements PrivateScreen {
         }
     }
 
-    private void showChanges(List<BackupRule.Change> changes, String from, BackupRule.Read r, boolean otherTv) {
+    private void showChanges(List<BackupRule.Change> changes, String from, BackupRule.Read r, boolean otherTv, String said) {
         col.removeAllViews();
+        if (said != null) col.addView(text(said, 15, "Medium", GOLD), row(dp(16)));
         col.addView(text(S.t("راح يتغيّر"), 28, "Medium", TEXT), row(dp(6)));
         // the file's name on its own left-to-right line, its date on its own line in words (never the two in one mixed line)
         TextView source = text(from, 14, "Regular", DIM);
@@ -272,10 +279,11 @@ public class BackupActivity extends Activity implements PrivateScreen {
         worker.execute(() -> {
             String failed = Backup.restore(this, changes);
             main.post(() -> {
-                busy = false;
-                if (isDestroyed()) return;
-                first(failed == null ? S.t("رجعت إعداداتك ✓") : "saver".equals(failed) ? S.t("ما رجعت: شاشة التوقف ما ردّت. حدّثها وجرّب مرة ثانية.")
-                        : S.t("ما رجعت: ما قدرنا نكتب الإعدادات."));
+                String said = failed == null ? S.t("رجعت إعداداتك ✓") : "saver".equals(failed) ? S.t("ما رجعت: شاشة التوقف ما ردّت. حدّثها وجرّب مرة ثانية.")
+                        : "no_saver".equals(failed) ? S.t("إعدادات شاشة التوقف ما رجعت: تطبيقها مو مثبّت. الباقي رجع.")
+                        : "games".equals(failed) ? S.t("رجعت إعداداتك، إلا إعدادات الألعاب. جرّب مرة ثانية.")
+                        : S.t("ما رجعت: ما قدرنا نكتب الإعدادات.");
+                if (!done(said)) first(said);
             });
         });
     }

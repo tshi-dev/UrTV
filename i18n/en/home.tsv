@@ -1052,6 +1052,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 رجعت إعداداتك ✓	Your settings are back ✓
 ما رجعت: شاشة التوقف ما ردّت. حدّثها وجرّب مرة ثانية.	Not restored: the screensaver did not answer. Update it and try again.
 ما رجعت: ما قدرنا نكتب الإعدادات.	Not restored: the settings could not be written.
+إعدادات شاشة التوقف ما رجعت: تطبيقها مو مثبّت. الباقي رجع.	The screensaver's settings are not back: its app is not installed. The rest is back.
+رجعت إعداداتك، إلا إعدادات الألعاب. جرّب مرة ثانية.	Your settings are back, except the games' settings. Try again.
 المدينة والموقع	City and location
 المفضلة وترتيب التطبيقات	Favorites and the apps order
 الشكل والشاشة الرئيسية	Look and home screen
