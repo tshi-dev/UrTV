@@ -49,11 +49,17 @@ the phone page's key, «مركز التحكم» the control centre's row that op
      القيم المقبولة: 10|15
 —— صوتياتي [كل التلفزيون]
    مثال للوكيل: optimize/music.sh adhan add FILE
+—— دعاء الوسيلة [الرئيسية وشاشة التوقف]
+   مثال للوكيل: optimize/saver.sh duaadhan on  (`off` = the default)
+     القيم المقبولة: on|off
 —— الشروق بعد الفجر [الرئيسية وشاشة التوقف]
    مثال للوكيل: optimize/saver.sh sunrise on  (`off` = the default, the panel as always)
      القيم المقبولة: on|off
 —— شريط الوقت بين الصلاتين [شاشة التوقف]
    مثال للوكيل: optimize/saver.sh prayerbar on  (`off` = the default)
+—— وقت من الليل [الرئيسية وشاشة التوقف]
+   الخيارات: بدون / منتصف الليل / الثلث الأخير
+   مثال للوكيل: optimize/saver.sh nightline <off, mid, third>  (`mid` «منتصف الليل»: half way from Maghrib to the next Fajr; `third` «الثلث الأخير»: where the night's last third starts)
 —— المواقيت
 ——— طريقة الحساب [كل التلفزيون]
     مثال للوكيل: optimize/saver.sh prayermethod jafari
@@ -488,6 +494,9 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— بطاقة المباريات لليوم فقط [الرئيسية]
     مثال للوكيل: optimize/saver.sh matchestoday on  (`off` = the default: the week's next games, as always)
       القيم المقبولة: on|off
+——— مباراة فريقك كبيرة [الرئيسية وشاشة التوقف]
+    مثال للوكيل: optimize/saver.sh matchbig on  (`off` = the default: the live game shows alone, as always)
+      القيم المقبولة: on|off
 ——— شكل آخر المباريات [الرئيسية وشاشة التوقف]
     الخيارات: نقاط / مربعات / مربعات بحروف
     الأصل: مربعات بحروف
@@ -544,6 +553,10 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     الأصل: بالنسبة ٪
     مثال للوكيل: optimize/saver.sh stkchg amount
       القيم المقبولة: pct|amount
+——— الذهب بالعيار [الرئيسية وشاشة التوقف]
+    الخيارات: بدون / مع أسهمك / الذهب وحده
+    مثال للوكيل: optimize/saver.sh goldcard <off, with, only>  (`with`: the four karats above the person's stocks; `only`: gold alone in the card)
+    مثال للوكيل: optimize/saver.sh card stocks
 —— جديد المسلسلات
 ——— التصنيفات [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh genres Drama,Comedy

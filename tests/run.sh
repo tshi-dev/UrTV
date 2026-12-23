@@ -52,6 +52,8 @@ python3 tests/lite_offer_test.py   # 4.4: «الوضع الخفيف» never on b
 python3 tests/lite_auto_test.py   # 4.4 beta 3: «الوضع الخفيف» تلقائي also from what this TV shows (memory low in front, a slow first frame, a low-memory kill): said once, never on the UI thread
 python3 tests/cpu_class_test.py   # 4.4 beta 4: the processor's class turns lite mode on
 python3 tests/matches_today_test.py   # «بطاقة المباريات لليوم فقط» (PR #65): the setting from the command to the page
+python3 tests/people_ideas_test.py   # 4.4 the ideas from people on GitHub: their settings from the command to the page, the dua's words, its time on the home (PeopleIdeasRun.java)
+node tests/people_page_test.mjs   # the same four on the page: the night line, gold by karat, the big game, the dua card
 python3 tests/scene_blank_test.py   # 4.4 beta 4: no scene draws: logged, and the wall photos instead of a black home
 python3 tests/scene_home_test.py   # 4.3.3 «المشاهد»: the scene rules per tier on a JVM, the Saudi pack's files and sizes, the Couch TV download checks, the wiring
 python3 tests/presets_test.py   # 4.4 «أشكال جاهزة»: six looks, the person's own values kept and put back, «مخصّص», the flags, saver.sh preset
