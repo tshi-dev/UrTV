@@ -359,6 +359,9 @@ def to_no():
     return bool(ns)
 
 
+NOTHING_DONE = ("توقّفنا قبل أي تغيير", words("توقّفنا قبل أي تغيير."))
+
+
 def setup(refuse=False):
     tag = "refuse" if refuse else "setup"
     fresh()
@@ -389,7 +392,7 @@ def setup(refuse=False):
         prompts()
         if trust()[1] == "KEYS_AFTER" and not timer:   # the apps are off now, and the TV's own timer has to be running by itself
             went = off_apps() - before
-            timer = "timer runs" if "sleep 1200" in out("ps -A -o ARGS 2> /dev/null") else "NO TIMER"
+            timer = "timer runs" if "sleep 1500" in out("ps -A -o ARGS 2> /dev/null") else "NO TIMER"
             shot(f"12-{tag}-after-clearing")
             if refuse:
                 time.sleep(2)
@@ -417,6 +420,9 @@ def setup(refuse=False):
         elif start and any(x in w for x in ("done", "تم")):
             end = "finished"
             break
+        elif not start and any(x in n[0] for n in ns for x in NOTHING_DONE):
+            end = "the setup itself said no before any change: " + " / ".join(said)[:300]
+            break
     shot(f"12-{tag}-end")
     with open(f"{OUT}/{tag}-said.txt", "w", encoding="utf-8") as x:
         x.write("\n".join(said))
@@ -433,23 +439,28 @@ def setup(refuse=False):
             time.sleep(2)
         state, step, why = trust()[:3]
         left = off_apps() - before
+        if end.startswith("the setup itself"):
+            result("12 refuse: the remote «does not work» after the apps went off", "INFO", f"{end}; off {sorted(left) or 'none'}")
+            return
         ok = refused and state == "FAILED" and went and not left and not front().startswith(HOME)
         result("12 refuse: the remote «does not work» after the apps went off: everything comes back", "PASS" if ok else "INFO" if not refused and state == "FAILED" and not left and not front().startswith(HOME) else "FAIL",   # INFO: the trial ended before the apps, and the TV is as it was
                f"said so {refused}; {state} {step} {why}; {len(went)} apps were off, still off: {sorted(left) or 'none'}; {timer}; Home opens {front()}, held by {holder()}")
         return
     ok = state == "PASSED"
+    no = end.startswith("the setup itself") and not left   # a box that is no Android TV: UrTV is an app there, and the home of whoever picks it in Android's own question
     have = {p: out(f"pm path {p}").strip().startswith("package:") for p in (SAVER, EXTRAS)}
     dream = out("settings get secure screensaver_components").strip()
-    result("12 setup: the home app alone brought the screensaver", "PASS" if have[SAVER] and SAVER in dream else "INFO" if have[SAVER] and old_web() else "FAIL", f"WebView {old_web() or '80 or newer'}; installed {have[SAVER]}, chosen {dream}; the add-on installed {have[EXTRAS]}")
-    result("12 setup: the extra apps are off", "PASS" if ok and left and timer == "timer runs" and not out("cat /data/local/tmp/urtv-apps-back 2> /dev/null").strip().isdigit() else "FAIL" if ok else "INFO",
+    result("12 setup: the home app alone brought the screensaver", "PASS" if have[SAVER] and SAVER in dream else "INFO" if no or have[SAVER] and old_web() else "FAIL", f"WebView {old_web() or '80 or newer'}; installed {have[SAVER]}, chosen {dream}; the add-on installed {have[EXTRAS]}")
+    result("12 setup: the extra apps are off", "PASS" if ok and left and timer == "timer runs" and not out("cat /data/local/tmp/urtv-apps-back-1 /data/local/tmp/urtv-apps-back-2 2> /dev/null").strip().isdigit() else "FAIL" if ok else "INFO",
            f"{len(left)} off: {' '.join(sorted(left))}; {timer or 'not reached'}; opened again {again}")
-    result("12 setup on the TV makes UrTV the main screen", "PASS" if ok else "FAIL",
+    result("12 setup on the TV makes UrTV the main screen", "PASS" if ok else "INFO" if no else "FAIL",
            f"adb on the TV: {port}; pressed {began}, plan accepted {start}, {end or 'no end page'} after {time.monotonic() - t:.0f} s; {state} {step} {why}, trial {done}; HOME resolves to {resolves()}, held by {holder()}; last words: {' / '.join(said[-3:])[:300]}")
     if STATE.get("factory") and not ok:   # an odd TV may refuse; then it has to be as it was
         go_home()
         time.sleep(10)
         f = front()
-        fine = f.startswith(STATE["factory"]["was"]) and not left and state != "TRIAL"
+        asks = no and "ResolverActivity" in f   # two homes and nobody chose yet: Android asks, as it does after any second home
+        fine = (f.startswith(STATE["factory"]["was"]) or asks) and not left and state != "TRIAL"
         result("12 factory TV: UrTV did not become the home, and the TV is as it was", "PASS" if fine else "FAIL", f"Home opens {f}, still off {sorted(left) or 'none'}, state {state}; UrTV opens as an app: {out(f'am start -W -n {HOME_ACT}', 90) and ours_in_front()[1]}")
     if ok:
         press(("done", "تم"), 3)

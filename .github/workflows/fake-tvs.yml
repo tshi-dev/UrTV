@@ -51,6 +51,9 @@ jobs:
           f=android/app/src/main/java/sa/urtv/screensaver/Counts.java
           sed -i 's#https://c\.zadhm\.com#https://counts.invalid#' "$f"
           grep -q 'HOST = "https://counts.invalid"' "$f"
+          r=android/launcher/src/main/java/sa/urtv/home/setup/ProblemSender.java
+          sed -i 's#https://c\.zadhm\.com#https://counts.invalid#' "$r"
+          grep -q 'URL = "https://counts.invalid/r"' "$r"
           ! grep -rn 'c\.zadhm\.com' android/app/src/main/java android/launcher/src/main/java --include=*.java | grep -vE ':[0-9]+: *(\*|//|/\*)'
       # signed with this run's debug key, so the released files could never go over them: the setup fetches this run's own screensaver and add-on from the machine the emulator runs on
       - name: This run's files in the setup
