@@ -298,7 +298,7 @@ final class SetupEngine {
         String trial = ClearGuard.trial(trust());
         if (!trial.isEmpty()) {
             pkgs = intended;
-            if (!intended.isEmpty() && !ClearGuard.set(sh, trial, intended)) return failed(ClearGuard.NOT_SET);
+            if (!intended.isEmpty() && !ClearGuard.set(sh, trial, ClearGuard.SAFE, intended)) return failed(ClearGuard.NOT_SET);
         }
         remember(prev, intended);    // written BEFORE the commands: a run that dies half way is still undone by the undo
         if (!ClearGuard.off(sh, store, pkgs, intended)) return failed(ClearGuard.OVER);

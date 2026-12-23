@@ -51,7 +51,7 @@ public final class HomeTrialRun {
         HomeTrial.Stage last = HomeTrial.Stage.NONE;
         boolean offered = true, away, byMouse, mouseSaysNo, squaresByHand;
         long reaction = 4_000, dieAfter = -1, passedAt = -1;
-        List<String> steps = new ArrayList<>();
+        List<String> steps = new ArrayList<>(); final List<String> said = new ArrayList<>();
         SetupEngine engine;
 
         World(Kind k, Cut c, int at, SetupEngineRun.FakeTv tv, SetupEngineRun.Mem m) { super(tv, m); if (m instanceof Disk) ((Disk) m).w = this; book = new HomeBook(m, this); kind = k; cut = c; cutAt = at; offAtFirst = new java.util.HashSet<>(tv.off); tv.clock = () -> elapsed; }
@@ -184,7 +184,7 @@ public final class HomeTrialRun {
             try {
                 SetupRunner.Session s = open(0, null, x -> { });
                 engine = s.engine();
-                SetupRunner.Context c = new SetupRunner.Context(engine, s.shell(), store, new SetupRunner.Options(), x -> { }, new SetupRunner(), this);
+                SetupRunner.Context c = new SetupRunner.Context(engine, s.shell(), store, new SetupRunner.Options(), said::add, new SetupRunner(), this);
                 c.session = s;
                 result = trial.run(c);
             } catch (IOException e) { error = true; } catch (Gone g) { gone = true; }
@@ -397,7 +397,7 @@ public final class HomeTrialRun {
         World f = world(Kind.FINE, Cut.NONE, 0);
         f.run(); f.after();
         line("HEALTHY " + f.result.status + " " + f.result.message.equals(HomeTrial.PASSED) + " steps=" + String.join(",", f.steps) + " end=" + f.end() + " journal=" + f.engine.journal("state") + " wanted=" + f.store.get(SetupEngine.HOME_WANTED)
-            + " sentKeys=" + f.tv.count("input keyevent") + " off=" + f.tv.count("pm disable-user") + " early=" + f.offEarly + " timer=" + f.tv.backFile + " disarmed=" + (f.dead.disarmed > 0));
+            + " sentKeys=" + f.tv.count("input keyevent") + " off=" + f.tv.count("pm disable-user") + " early=" + f.offEarly + " timer=" + f.tv.backFile() + " disarmed=" + (f.dead.disarmed > 0));
         World g = world(Kind.FINE, Cut.NONE, 0); g.tv.refuseSwitch = true;   // a Google TV: Home opens its own home until the add-on's watch is on
         g.run(); g.after();
         line("GOOGLE " + g.result.status + " steps=" + String.join(",", g.steps) + " extras=" + g.tv.installed.contains("sa.urtv.extras") + " told=" + g.wanted + " end=" + g.trust().state);
@@ -442,7 +442,7 @@ public final class HomeTrialRun {
         World cutAt = world(Kind.FINE, Cut.ADB, 0); boolean seen = false; String how = "";
         for (int at = 0; at < 400 && !seen; at++) {
             cutAt = world(Kind.FINE, Cut.ADB, at); cutAt.run();
-            seen = cutAt.trust().state == HomeTrust.State.PASSED && !cutAt.tv.backFile.isEmpty() && cutAt.tv.count("pm disable-user") == 17;
+            seen = cutAt.trust().state == HomeTrust.State.PASSED && !cutAt.tv.backFile().isEmpty() && cutAt.tv.count("pm disable-user") == 17;
         }
         cutAt.after(); cutAt.adb = true;
         int offNow = cutAt.tv.off.size() - cutAt.offAtFirst.size(), more7 = cutAt.tv.count("pm disable-user"), listed = SetupEngine.ledgerNames(cutAt.store.get("disabled-by-us.txt")).size();
@@ -451,10 +451,27 @@ public final class HomeTrialRun {
             SetupRunner.Context c = new SetupRunner.Context(s.engine(), s.shell(), cutAt.store, new SetupRunner.Options(), x -> { }, new SetupRunner(), cutAt);
             for (SetupRunner.Def d : SetupRunner.fullPlan()) if (d.id.equals("safe") || d.id.equals("community")) how += d.body.run(c).status + ",";
         } catch (Exception e) { how += e; }
-        line("PASS_CUT seen=" + seen + " off=" + offNow + " listed=" + listed + " then=" + how + SetupEngine.ledgerNames(cutAt.store.get("disabled-by-us.txt")).size() + " more=" + (cutAt.tv.count("pm disable-user") - more7) + " mark=" + String.valueOf(cutAt.store.get(SetupRunner.CLEARED)).trim() + " file=[" + cutAt.tv.backFile + "]");
+        line("PASS_CUT seen=" + seen + " off=" + offNow + " listed=" + listed + " then=" + how + SetupEngine.ledgerNames(cutAt.store.get("disabled-by-us.txt")).size() + " more=" + (cutAt.tv.count("pm disable-user") - more7) + " mark=" + String.valueOf(cutAt.store.get(SetupRunner.CLEARED)).trim().replace("\n", "/") + " file=[" + cutAt.tv.backFile() + "]");
         // the TV takes no timer: nothing goes off, the rest goes on
         World nt = world(Kind.FINE, Cut.NONE, 0); nt.tv.noTimer = true; nt.run(); nt.after();
         line("NO_TIMER " + nt.result.status + " off=" + nt.tv.count("pm disable-user") + " " + nt.end());
+        // a list that failed is not «done»: the next setup does not say it is off. The one that was done is not touched again
+        World half = world(Kind.FINE, Cut.NONE, 0); half.tv.noTimer = true; half.run();
+        String halfMark = String.valueOf(half.store.get(SetupRunner.CLEARED)).trim().replace("\n", "/"), halfSaid = "";
+        try {
+            SetupRunner.Session s = half.open(0, null, x -> { });
+            SetupRunner.Context c = new SetupRunner.Context(s.engine(), s.shell(), half.store, new SetupRunner.Options(), x -> { }, new SetupRunner(), half);
+            for (SetupRunner.Def d : SetupRunner.fullPlan()) if (d.id.equals("safe")) halfSaid = String.valueOf(d.body.run(c).message.equals(SetupRunner.STILL_OFF));
+        } catch (Exception e) { halfSaid += e; }
+        line("HALF mark=" + halfMark + " saidOff=" + halfSaid);
+        // adb goes in the middle of the first list: the person is told to keep «تصحيح USB» on
+        int told = 0, owed = 0;
+        for (int at = 0; at < 400; at++) {
+            World w = world(Kind.FINE, Cut.ADB, at); w.run();
+            int offs2 = w.tv.count("pm disable-user");
+            if (offs2 > 0 && offs2 < 17 && w.trust().state == HomeTrust.State.FAILED) { owed++; if (w.said.contains(SetupRunner.KEEP_USB)) told++; }
+        }
+        line("OWED " + (owed > 0 && told == owed) + " " + owed + "/" + told);
         // K8: the remote dies an hour after the trial passed. Nothing sees that by itself: the person's mouse, or pulling the plug three times and then the page's button
         World late = world(Kind.K8_LATER, Cut.NONE, 0); late.run(); late.after(); late.elapsed += 7_200_000;
         String before = late.remote() ? "alive" : "dead";

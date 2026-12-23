@@ -92,19 +92,22 @@ public class SetupEngineRun {
         /** 4.4: ClearGuard's timers: {when, the trial's number, the apps}. They live in the TV's shell: a lost adb does not end them, a start of the TV does */
         java.util.function.LongSupplier clock = () -> 0;
         final List<Object[]> timers = new ArrayList<>();
-        String backFile = "";
+        final Map<String, String> backFiles = new java.util.TreeMap<>();   // a list's file: the number in it
+        String backFile() { return String.join(",", backFiles.values()); }
         boolean noTimer;   // the TV does not take it
         void tick() {
-            for (Object[] t : new ArrayList<>(timers)) if (clock.getAsLong() >= (Long) t[0]) { timers.remove(t); if (backFile.equals(t[1])) for (String p : ((String) t[2]).split(" ")) if (!stuck.contains(p)) off.remove(p); }
+            for (Object[] t : new ArrayList<>(timers)) if (clock.getAsLong() >= (Long) t[0]) { timers.remove(t); if (t[1].equals(backFiles.get(t[3]))) for (String p : ((String) t[2]).split(" ")) if (!stuck.contains(p)) off.remove(p); }
         }
 
         String answer(String c) {
-            if (c.equals(ClearGuard.TAKE)) { backFile = ""; return ""; }
+            if (c.equals(ClearGuard.TAKE)) { backFiles.clear(); return ""; }
             if (c.contains("; setsid sh -c 'echo ")) {
                 if (noTimer) return "";
-                backFile = c.replaceAll("(?s).*setsid sh -c 'echo (\\d+) > .*", "$1");
-                timers.add(new Object[] {clock.getAsLong() + ClearGuard.SECONDS * 1000L, backFile, c.replaceAll("(?s).*for p in (.*); do pm enable.*", "$1")});
-                return backFile + "\n";
+                String num = c.replaceAll("(?s).*setsid sh -c 'echo (\\d+) > .*", "$1"), bf = c.replaceAll("(?s).*setsid sh -c 'echo \\d+ > (\\S+); .*", "$1");
+                if (!c.startsWith("rm -f " + bf + "; setsid")) throw new IllegalStateException("the timer of another list goes: " + c);
+                backFiles.put(bf, num);
+                timers.add(new Object[] {clock.getAsLong() + ClearGuard.SECONDS * 1000L, num, c.replaceAll("(?s).*for p in (.*); do pm enable.*", "$1"), bf});
+                return num + "\n";
             }
             if (c.equals(InputGuard.HANDLERS)) return "== settings\n    com.android.tv.settings/.MainSettings\n== tv\nEND_OF_LIST\n";   // disable.sh's handler guard (4.4): the stock Settings answers, nothing in the safe list does
             if (c.startsWith("s=$(getprop ro.build.version.sdk); for p in ")) return "END_OF_LIST\n";   // disable.sh's input guard (InputGuard): no input driver here

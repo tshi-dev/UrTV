@@ -33,7 +33,7 @@ check("the known stock homes are tvOS Launcher's list (Apache-2.0), Google's fir
 if not shutil.which("javac"):
     print("SKIP the safe page scenarios: no javac"); sys.exit(1 if failed else 0)
 with tempfile.TemporaryDirectory() as tmp:
-    pure = [p for p in sorted(SETUP.glob("*.java")) if "import android." not in text(p)] + [HOME / "phone/UpdateRules.java", HOME / "SuggestedApps.java", HOME / "ExtrasWords.java", HOME / "StockHome.java"]
+    pure = [p for p in sorted(SETUP.glob("*.java")) if "import android." not in text(p)] + [HOME / "phone/UpdateRules.java", HOME / "SuggestedApps.java", HOME / "ExtrasWords.java", HOME / "RoleBootRule.java", HOME / "StockHome.java"]
     r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, pure), str(ROOT / "tests/SetupEngineRun.java"), str(ROOT / "tests/SafeStockRun.java")], capture_output=True, text=True)
     check("StockHome, StockEnable, the fake TV and the runner compile", r.returncode == 0, r.stderr[-1500:])
     if r.returncode:

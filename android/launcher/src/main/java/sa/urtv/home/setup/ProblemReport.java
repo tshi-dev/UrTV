@@ -67,11 +67,21 @@ final class ProblemReport {
         return s.length() > 380 ? s.substring(0, 380) : s;
     }
 
+    /** the report's lines that name what is Home and the screensaver: ours, one we know, or «another app» (it may be one the person installed) */
+    static String unnamed(String line) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(Home|Home role|Screensaver): ([^;]*)(;.*)?").matcher(line);
+        if (!m.matches() || m.group(2).equals("?")) return line;
+        String what = m.group(2).trim(), pkg = what.split("/")[0], cls = what.contains("/") ? what.substring(what.indexOf('/') + 1) : null, word;
+        if (m.group(1).equals("Screensaver")) word = pkg.equals(SetupEngine.SAVER) ? "ours" : what.isEmpty() || what.equals("null") ? "none" : "another app";
+        else word = sa.urtv.home.RoleBootRule.holderWord(pkg, cls == null ? "" : cls.startsWith(".") ? pkg + cls : cls, SetupEngine.SELF);
+        return m.group(1) + ": " + word + (m.group(3) == null ? "" : m.group(3));
+    }
+
     /** the whole text: SetupReport's own report when this run reached it, else the TV and the steps; then what went wrong. Every line passes SetupReport.restrict. */
     static String text(SetupEngine.Store s, String wrong, String tv, String appVersion, long now, boolean whole) {
         StringBuilder b = new StringBuilder("UrTV problem report, " + new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date(now)) + ", UrTV " + appVersion + "\n\n");
         String done = whole ? s.get(SetupReport.FILE) : null;
-        if (done != null && done.contains("\nTV: ")) b.append(done.substring(done.indexOf("\nTV: ") + 1).replaceAll("(?m)^Extras: .*\n", ""));   // which apps of ours the person took is theirs to say
+        if (done != null && done.contains("\nTV: ")) for (String l : done.substring(done.indexOf("\nTV: ") + 1).split("\n")) { if (!l.startsWith("Extras: ")) b.append(unnamed(l)).append('\n'); }   // which apps of ours the person took is theirs to say
         else {
             b.append("TV: ").append(clean(tv)).append("\n\nSteps, minutes:seconds:\n");
             for (String l : SetupReport.steps(s.get(SetupReport.STEPS))) b.append(l).append('\n');
@@ -79,7 +89,8 @@ final class ProblemReport {
             b.append(HomeTrust.reportLine(t, s.get(ShortStarts.FILE))).append('\n');
         }
         String text = SetupReport.restrict(b.append('\n').append(wrong).toString());
-        return text.length() > MOST ? text.substring(text.length() - MOST) : text;   // what went wrong is at its end
+        int head = text.indexOf('\n') + 1;   // the service takes nothing without it
+        return text.length() > MOST ? text.substring(0, head) + text.substring(text.length() - MOST + head) : text;   // what went wrong is at its end
     }
 
     /** kept until it is sent; the same trouble of the same day is sent once. False: nothing to send. */

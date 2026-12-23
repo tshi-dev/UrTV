@@ -285,7 +285,7 @@ public final class SetupHook {
         try {
             FileStore f = new FileStore(app);
             boolean ours = oursIsDefault(app);
-            if (ours) PROOF.found(in);
+            if (ours) { PROOF.found(in); oursNow(f); }
             if (ours && WANTED_BEFORE.equals(trim(f.get(SetupEngine.HOME_WANTED))) && HomeState.mayTake(app)) oursChosen(app);
             written(app, ours ? in : -1);
         } catch (Exception ignored) { }
@@ -306,6 +306,8 @@ public final class SetupHook {
     static void passed(Context app) {
         try { new FileStore(app).put(AT_PASS, oursIsDefault(app) ? "" : opens(app)); } catch (Exception ignored) { }
     }
+    /** Android names ours: from here on another name is a home somebody chose, also when it is the one of the trial's day */
+    private static void oursNow(FileStore f) { try { if (!trim(f.get(AT_PASS)).isEmpty()) f.put(AT_PASS, ""); } catch (Exception ignored) { } }
     private static boolean neverOurs(Context app) { return sa.urtv.home.RoleBootRule.neverOurs(android.os.Build.VERSION.SDK_INT, opens(app), trim(new FileStore(app).get(AT_PASS))); }
 
     private static String opens(Context app) {
@@ -433,7 +435,7 @@ public final class SetupHook {
             android.util.Log.i(TAG, "home role at boot: holder " + sa.urtv.home.RoleBootRule.holderWord(pkg, cls, app.getPackageName()) + ", role " + role
                 + (wanted ? ", the person's home is ours" : ", the person's home is not ours"));
             String notice = trim(store.get(ROLE_NOTICE));
-            if (ours) { if (!notice.isEmpty()) store.put(ROLE_NOTICE, ""); if (!trim(store.get(OURS_SEEN)).startsWith(HomeState.boot(app) + " ")) noteOurs(app, -1); return; }
+            if (ours) { oursNow(store); if (!notice.isEmpty()) store.put(ROLE_NOTICE, ""); if (!trim(store.get(OURS_SEEN)).startsWith(HomeState.boot(app) + " ")) noteOurs(app, -1); return; }
             boolean busy = stockBackOffered(app) || SetupRecovery.pending(app) || SetupRunner.get().running();
             if (wanted && neverOurs(app)) return;
             if (wanted && !busy && leftToThem(app)) return;

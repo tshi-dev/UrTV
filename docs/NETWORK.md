@@ -36,7 +36,7 @@ Verdicts: **ok** = already held the rule · **fixed** = changed by this audit ·
 | Sleep timer (`SleepTimer`, AlarmManager) | none | the owner set it | an alarm; no request | none | ok |
 | Adhan alarm (`AdhanScheduler`, AlarmManager) | none | computed times | rings with the display on, network or not; scheduling never waits for a request | none | ok |
 
-**Counts:** 22 rows: 13 ok, 5 fixed, 4 exempt.
+**Counts:** 23 rows: 14 ok, 5 fixed, 4 exempt.
 
 **Behaviour changes of this audit** (nothing new is asked, nothing sent changed): the weather and dust, the hosted photo list and photos, the
 Aladhan refinement, the adhan recordings' prefetch and the page and version check now wait for «display on» (and, for the weather and the

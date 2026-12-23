@@ -132,7 +132,7 @@ final class HomeTrial {
             return said(c, SetupEngine.Status.DONE, PASSED);
         } catch (IOException | RuntimeException e) {
             if (armed) h.trialFail(id, "adb");
-            if (armed && c.cleared != null) c.out.line(SetupRunner.KEEP_USB);
+            if (armed && SetupRunner.appsOwed(c)) c.out.line(SetupRunner.KEEP_USB);
             throw e;
         } finally {
             set(Stage.NONE, 0);
@@ -209,7 +209,7 @@ final class HomeTrial {
         c.host.trialFail(id, step);            // FAILED is written, the add-on told, the TV's own home opened, and the rescue goes on by itself from here
         c.runner.wantScreen();
         SetupEngine.Result back = c.engine.rescueBack();   // the same give-back at once over the connection that is open now
-        if (c.cleared != null && back.status != SetupEngine.Status.DONE && c.engine.trust().owed()) c.out.line(SetupRunner.KEEP_USB);
+        if (SetupRunner.appsOwed(c) && back.status != SetupEngine.Status.DONE && c.engine.trust().owed()) c.out.line(SetupRunner.KEEP_USB);
         return said(c, SetupEngine.Status.FAILED, why);
     }
 

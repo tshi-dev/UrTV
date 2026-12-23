@@ -24,7 +24,8 @@ rb = hook.split("public static void roleAtBoot(Context c) {")[1].split("\n    /*
 check("the holder is read from RoleManager and the resolver, and logged through holderWord only", "Extras.homeRole(app)" in rb and "resolveActivity(" in rb
       and 'Log.i(TAG, "home role at boot: holder " + sa.urtv.home.RoleBootRule.holderWord(pkg, cls, app.getPackageName())' in rb)
 check("no log line joins the raw package", not any("+ pkg" in l for l in rb.splitlines() if "Log.i(" in l))
-check("ours again clears the notice", 'if (ours) { if (!notice.isEmpty()) store.put(ROLE_NOTICE, "");' in rb)
+check("ours again clears the notice", 'if (ours) { oursNow(store); if (!notice.isEmpty()) store.put(ROLE_NOTICE, "");' in rb)
+check("once Android names ours, the home of the trial's day is no excuse any more (a person may choose it later): at the boot and at every look", 'if (ours) { PROOF.found(in); oursNow(f); }' in hook and 'f.put(AT_PASS, "");' in hook)
 check("the decision is RoleBootRule's, busy = an offer, a pending switch or a running setup", "RoleBootRule.decide(wanted, false, pkg," in rb
       and "stockBackOffered(app) || SetupRecovery.pending(app) || SetupRunner.get().running()" in rb)
 check("given back over the kept key only (no approval wait: no new key offered, R-307), off the boot's thread",

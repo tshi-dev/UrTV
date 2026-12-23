@@ -42,7 +42,7 @@ if not shutil.which("javac"):
     sys.exit(1 if failed else 0)
 with tempfile.TemporaryDirectory() as tmp:
     H = SETUP.parent
-    pure = [p for p in sorted(SETUP.glob("*.java")) if "import android." not in p.read_text(encoding="utf-8")] + [H / "phone/UpdateRules.java"] + [H / f"{n}.java" for n in ("SuggestedApps", "ExtrasWords", "KeyFilterRule", "RemoteButtons", "SettingsKey")]
+    pure = [p for p in sorted(SETUP.glob("*.java")) if "import android." not in p.read_text(encoding="utf-8")] + [H / "phone/UpdateRules.java"] + [H / f"{n}.java" for n in ("SuggestedApps", "ExtrasWords", "KeyFilterRule", "RemoteButtons", "SettingsKey", "RoleBootRule", "StockHome")]
     r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, pure), *[str(ROOT / f"tests/{n}.java") for n in ("SetupEngineRun", "SetupRunnerRun", "AdbClientRun", "KeyFilterProbe", "HomeTrialRun", "HomeBookRun")]], capture_output=True, text=True)
     check("the trial and its fake TV compile", r.returncode == 0, r.stderr[-1500:])
     if r.returncode:
@@ -88,7 +88,9 @@ for k, what in WHAT.items():
     check(f"{k}: nothing of the TV is turned off before the first squares were done, or without the TV's own timer", f.get("early") == "0" and (int(f.get("vendorOff", -1)) == 0) == (k in ("K1_HELPER", "K5_HANG")), s)
     print(f"     {k}: " + "; ".join(f"{c} {v}" for c, v in t.items()))
 check("a remote that needs one of the extra apps: all of them come back with the TV's own home; the next trial leaves them on and passes", g("NEEDS_APP") == "stock DONE more=0 ours", g("NEEDS_APP"))
-check("passed, but the adb was gone before the timer was taken back: the apps are on, and the next setup only puts the list right: nothing goes off without a trial", g("PASS_CUT") == "seen=true off=0 listed=17 then=DONE,DONE,0 more=0 mark=ok file=[]", g("PASS_CUT"))
+check("passed, but the adb was gone before the timer was taken back: the apps are on, and the next setup only puts the list right: nothing goes off without a trial", g("PASS_CUT") == "seen=true off=0 listed=17 then=DONE,DONE,0 more=0 mark=ok/safe community file=[]", g("PASS_CUT"))
+check("a list that failed is not written as done, and the next setup does not say its apps are off", g("HALF").endswith("saidOff=false") and "safe" not in g("HALF").split()[0], g("HALF"))
+check("adb lost in the middle of the first list: the person is told to keep «تصحيح USB» on, every time", g("OWED").startswith("true "), g("OWED"))
 check("a TV that does not take the timer: no app goes off", g("NO_TIMER") == "DONE off=0 ours", g("NO_TIMER"))
 check("K8, an hour after a passed trial: three short starts bring the plain page, its button gives the TV's own home back", g("LATE") == "dead held_after=3 page=true then=FAILED home=true front=true", g("LATE"))
 check("... and with the adb gone: ours holds Home and passes the press on", g("LATECUT") == "FAILED holds=true press=true front=true", g("LATECUT"))

@@ -295,8 +295,9 @@ public class SetupActivity extends Activity {
         final Runnable paint = new Runnable() { public void run() { row.setText(ProblemReport.allowed(s) ? S.t("إرسال تفاصيل الخلل: مشغّل") : S.t("إرسال تفاصيل الخلل: متوقف")); } };
         paint.run();
         row.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
-            try { ProblemReport.choose(s, !ProblemReport.allowed(s)); } catch (java.io.IOException ignored) { }
-            paint.run();
+            final boolean yes = !ProblemReport.allowed(s);
+            Runnable set = new Runnable() { public void run() { try { ProblemReport.choose(s, yes); } catch (java.io.IOException ignored) { } paint.run(); } };
+            if (yes) SetupGate.guard(SetupActivity.this, set, new Runnable() { public void run() { } }); else set.run();   // a «yes» is the family's; a «no» is anybody's
         } });
         add(row, dp(8));
         reportNumber();

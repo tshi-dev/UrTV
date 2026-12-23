@@ -23,7 +23,7 @@ if not shutil.which("javac"):
     print("SKIP the fallback on a JVM: no javac here")
     sys.exit(1)   # a missing javac is a failure, as in the other tests (review F128)
 with tempfile.TemporaryDirectory() as tmp:
-    pure = [p for p in sorted(SETUP.glob("*.java")) if "import android." not in p.read_text(encoding="utf-8")] + [SETUP.parent / "phone/UpdateRules.java", SETUP.parent / "SuggestedApps.java", SETUP.parent / "ExtrasWords.java"]
+    pure = [p for p in sorted(SETUP.glob("*.java")) if "import android." not in p.read_text(encoding="utf-8")] + [SETUP.parent / "phone/UpdateRules.java", SETUP.parent / "SuggestedApps.java", SETUP.parent / "ExtrasWords.java", SETUP.parent / "RoleBootRule.java", SETUP.parent / "StockHome.java"]
     r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, pure), str(ROOT / "tests/PairFallbackRun.java")], capture_output=True, text=True)
     check("PairFallback and the runner compile on a JVM (no Android in them)", r.returncode == 0, r.stderr[-600:])
     if r.returncode == 0:
