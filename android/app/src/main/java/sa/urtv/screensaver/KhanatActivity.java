@@ -117,7 +117,7 @@ public class KhanatActivity extends GameActivity {
     @Override protected GameChips lobbyChips() { return chips; }
     private void start() {
         if (chips.picked("phones") == 1) {
-            if (!onPhones()) { if (data == null || data.letters(en, false).size() < 10) { toast(S.t("قريبًا")); return; } if (!openPhones()) return; screen = Screen.LOBBY; phoneLobby = true; redraw(); return; }
+            if (!allHere()) { if (data == null || data.letters(en, false).size() < 10) { toast(S.t("قريبًا")); return; } closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); return; }   // all here: «العب مرة أخرى» with the same people
             begin(phones.room.count(), phones.room.names().toArray(new String[0]));
             return;
         }
@@ -187,7 +187,7 @@ public class KhanatActivity extends GameActivity {
                 if (back) { finish(); return; }
                 int v = keyButtons(sel, 3, ok, dx);
                 if (v >= 0) { if (v != sel) { sel = v; redraw(); } return; }
-                if (v == -1) start(); else if (v == -2) go(Screen.SETUP); else finish();
+                if (v == -1) start(); else if (v == -2) { closePhones(); go(Screen.SETUP); } else finish();
                 return;
             }
             default:

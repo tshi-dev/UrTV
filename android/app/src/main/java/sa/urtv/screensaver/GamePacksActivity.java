@@ -13,7 +13,7 @@ import java.util.List;
 public class GamePacksActivity extends GameActivity {
     private List<GamePacks.Pack> rows = new ArrayList<>();
     private int sel, col, first;   // col: 0 «احتفظ دائمًا» / «تلقائي», 1 «حذف الآن»; first: the row at the top (the list scrolls)
-    private ReciterStore clips; private static final String CLIPS = "reciter-clips";
+    private ReciterStore clips; private boolean reading; private static final String CLIPS = "reciter-clips";
     private boolean clips(GamePacks.Pack p) { return p.id.equals(CLIPS); }
     private boolean keep(GamePacks.Pack p) { return clips(p) ? clips.pack.keep() : GamePackStore.mode(this, p.id) == GamePacks.KEEP; }
     private static final int FIT = 6;   // the rows that stand on the screen at once
@@ -32,14 +32,22 @@ public class GamePacksActivity extends GameActivity {
             for (GamePacks.Pack p : rows) known |= p.id.equals(pid);
             if (!known) rows.add(new GamePacks.Pack(pid, pid, pid, 0, f.length(), ""));
         }
-        if (new java.io.File(getFilesDir(), "reciter/state.txt").isFile()) clips = ReciterStore.of(this);   // «من القارئ؟» keeps its own clips (docs/GAMES-QURAN.md): the same line, the same two buttons
-        if (clips != null && clips.pack.accepted()) rows.add(0, new GamePacks.Pack(CLIPS, "مقاطع «من القارئ؟»", "The Reciter: clips", 0, 1, "", "", "", 0));
+        reading = new java.io.File(getFilesDir(), "reciter/state.txt").isFile();   // «من القارئ؟» keeps its own clips (docs/GAMES-QURAN.md): the same line, the same two buttons
+        if (reading) new Thread(() -> {   // its table is big: read on a thread, the line comes when it is there
+            ReciterStore s = ReciterStore.of(getApplicationContext()); boolean show = s != null && s.pack.accepted();
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                reading = false; clips = s;
+                if (show) { if (!rows.isEmpty()) sel++; rows.add(0, new GamePacks.Pack(CLIPS, "مقاطع «من القارئ؟»", "The Reciter: clips", 0, 1, "", "", "", 0)); }   // the focus stays on the pack it was on: OK may be «حذف الآن»
+                redraw();
+            });
+        }, "reciter-open").start();
         GamePackStore.ensure(this, "", null);   // the newest index, for the next time this screen opens
     }
 
     @Override protected void draw() {
         title(S.t("حزم المحتوى"), S.t("المحتوى الكبير يتحمّل، وما يجي مع التطبيق"));
-        if (rows.isEmpty()) { root.addView(centered(S.t("ما فيه حزم الآن"), 64, L.ink(0xCC), true), at(1728, 100, 96, 360)); hints(S.t("رجوع"), S.t("الألعاب")); return; }
+        if (rows.isEmpty()) { root.addView(centered(reading ? S.t("لحظة") : S.t("ما فيه حزم الآن"), 64, L.ink(0xCC), true), at(1728, 100, 96, 360)); hints(S.t("رجوع"), S.t("الألعاب")); return; }
         first = scrollTo(rows.size(), sel, first, FIT);
         for (int i = first; i < rows.size() && i < first + FIT; i++) {
             GamePacks.Pack p = rows.get(i);
@@ -72,7 +80,7 @@ public class GamePacksActivity extends GameActivity {
         if (dx != 0) { col = dx > 0 ? 1 : 0; redraw(); return; }
         if (!ok) return;
         GamePacks.Pack p = rows.get(sel);
-        if (clips(p)) { if (col == 0) clips.pack.keep(!clips.pack.keep()); else { clips.pack.delete(); rows.remove(sel); sel = Math.max(0, Math.min(sel, rows.size() - 1)); } redraw(); return; }
+        if (clips(p)) { if (col == 0) clips.pack.keep(!clips.pack.keep()); else { new Thread(() -> clips.pack.delete(), "reciter-delete").start(); rows.remove(sel); sel = Math.max(0, Math.min(sel, rows.size() - 1)); } redraw(); return; }
         if (col == 0) GamePackStore.setMode(this, p.id, GamePackStore.mode(this, p.id) == GamePacks.KEEP ? GamePacks.AUTO : GamePacks.KEEP);
         else GamePackStore.delete(this, p.id);
         redraw();

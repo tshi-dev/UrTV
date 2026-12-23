@@ -78,7 +78,10 @@ public class CharadesActivity extends GameActivity {
     private void startAgain() { restart(this::start); }
     private void start() {
         if (words == null) { toast(S.t("قريبًا")); return; }
-        if (chips.picked("phones") == 1) { if (!openPhones()) return; screen = Screen.LOBBY; phoneLobby = true; redraw(); return; }
+        if (chips.picked("phones") == 1) {
+            if (allHere()) { passes = 0; turns = new PhoneTurn(phones.room); begin(); return; }   // «العب مرة أخرى» with the same people
+            closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); return;   // the room of the round before is closed: its lobby could not start
+        }
         closePhones();   // the switch is off: the remote plays alone, as it always did
         begin();
     }
@@ -268,7 +271,7 @@ public class CharadesActivity extends GameActivity {
             if (back) { finish(); return; }
             int v = keyButtons(sel, 3, ok, dx);
             if (v >= 0) { if (v != sel) { sel = v; redraw(); } return; }
-            if (v == -1) start(); else if (v == -2) { screen = Screen.SETUP; game = null; redraw(); } else finish();
+            if (v == -1) start(); else if (v == -2) { closePhones(); screen = Screen.SETUP; game = null; redraw(); } else finish();
             return;
         }
         if (back) { openPause(); return; }

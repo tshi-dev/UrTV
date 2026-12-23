@@ -97,9 +97,8 @@ public class DominoActivity extends GameActivity {
     @Override protected GameChips lobbyChips() { return chips; }
     private void start() {
         if (chips.picked("phones") == 1) {
-            if (!onPhones()) { if (!openPhones()) return; screen = Screen.LOBBY; phoneLobby = true; redraw(); return; }
-            begin(phones.room.count(), phones.room.names().toArray(new String[0]));
-            return;
+            if (allHere()) { begin(phones.room.count(), phones.room.names().toArray(new String[0])); return; }   // «العب مرة أخرى» with the same people
+            closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); return;
         }
         closePhones();   // the switch is off: the remote plays alone, as it always did
         begin(chips.picked("people") + 1, null);
@@ -367,11 +366,11 @@ public class DominoActivity extends GameActivity {
                 else if (ok) nextRound();
                 return;
             case END: {
-                if (back) { screen = Screen.SETUP; redraw(); return; }
+                if (back) { closePhones(); screen = Screen.SETUP; redraw(); return; }
                 if (!ok && dx == 0) return;
                 int v = keyButtons(endSel, 3, ok, dx);
                 if (v >= 0) { if (v != endSel) { endSel = v; redraw(); } return; }
-                if (v == -1) start(); else if (v == -2) { screen = Screen.SETUP; redraw(); } else finish();
+                if (v == -1) start(); else if (v == -2) { closePhones(); screen = Screen.SETUP; redraw(); } else finish();
                 return;
             }
             default: break;
@@ -407,6 +406,7 @@ public class DominoActivity extends GameActivity {
     private void changed(int c, int events, View from) {
         DominoGame g = tb.game;
         float fx = from == null ? 0 : from.getX() + from.getWidth() / 2f, fy = from == null ? 0 : from.getY() + from.getHeight() / 2f;
+        if (c != DominoTable.NOTHING) bar();   // the counts and whose turn it is; first, because it stops what moves on the table: the glide and the slide start after it
         chain.sync();
         List<DominoGame.Event> ev = g.events();
         DominoGame.Event last = ev.size() > events ? ev.get(ev.size() - 1) : null;
@@ -418,7 +418,6 @@ public class DominoActivity extends GameActivity {
             }
         } else if (last != null && last.kind == DominoGame.PASS) play(QuizSound.LOW);
         else if (last != null && last.kind == DominoGame.DRAW) effect(GameSounds.DRAW);
-        if (c != DominoTable.NOTHING) bar();   // the counts and whose turn it is
         if ((c & DominoTable.HAND) != 0) hand();
         row(); keys();
         DominoTable.State st = tb.state();

@@ -147,7 +147,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
             boolean all = true, typed = typed(), came = false;
             for (int p = 0; p < game.players(); p++) {
                 boolean had = game.gave(p);
-                if (typed) { String[] t = phones.room.typed(p); if (t != null) game.give(p, -1, t[0], now); } else { int a = phones.room.reply(p); if (a >= 0) game.give(p, a, null, phones.room.repliedAt(p)); }
+                if (typed) { String[] t = phones.room.typed(p); if (t != null && !had && !game.give(p, -1, t[0], now)) phones.room.again(p, S.t("اكتب رقم فقط")); } else { int a = phones.room.reply(p); if (a >= 0) game.give(p, a, null, phones.room.repliedAt(p)); }
                 came |= !had && game.gave(p); all &= game.gave(p) || phones.room.left(p);
             }
             if (came) effect(GameSounds.TAP, .4f, 0);

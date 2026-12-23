@@ -239,6 +239,8 @@ final class GamePhoneRoom implements PhoneRoom {
         s.inbox.clear(); s.posted.clear(); s.strokes.clear(); s.drawPoints = 0; s.drawRev++; version++;
         return s.cardId;
     }
+    /** what the phone sent cannot be taken: the same card once more, as a new one (a phone sends each card once), with `note` saying what is allowed */
+    synchronized void again(int seat, String note) { Seat s = seats.get(seat); card(seat, s.kind, s.title, s.text, note, s.opts, s.acts, s.self, s.more); }
     /** what the card draws changes (the shared line of «keys»), the card and what the phone has sent stay */
     synchronized void more(int seat, String more) { Seat s = seats.get(seat); if (!s.more.equals(more)) { s.more = more; version++; } }
     synchronized void hold(int seat, String text) { card(seat, WAIT, "", text, "", null, null, -1); }

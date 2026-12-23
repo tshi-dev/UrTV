@@ -65,6 +65,9 @@ check("the table is built once; a move replaces only the groups that changed (th
       "if (c != DominoTable.NOTHING) bar();" in ac and "if ((c & DominoTable.HAND) != 0) hand();" in ac and "removeAllViews" not in ac)
 check("the played tile slides for 250 ms while the chain leaves that place empty, and the table glides in the same time when it needs smaller tiles; both through the scene, so they stop with it; a computer waits 350 ms first (600 ms in all); OK skips",
       "BOT_MS = 350, MOVE_MS = 250" in ac and "chain.hidden = index;" in ac and ".setDuration(MOVE_MS)" in ac and ac.count("scene.once(a,") == 2 and ".animate()" not in ac and "tb.ok()" in key)
+moved = ac[ac.index("private void changed("):ac.index("private void slide(")]
+check("the people are drawn before the chain glides and the tile slides: bar() stops everything that moves in the scene, so after them it would stop both on their first frame",
+      "scene.stop();" in ac.split("private void bar() {")[1][:60] and moved.count("bar();") == 1 and moved.index("bar();") < moved.index("chain.sync();") < moved.index("slide(last.end") )
 check("low-RAM TVs and animations off: no slide and no glide at all (the kit's `animate`)", "if (animate && chain.snake != null" in ac and "if (animate && old != null" in ac)
 check("tiles and pips are drawn (rounded faces as in the approved drawing, lines, circles): no bitmap, no picture, no colour of its own",
       "drawCircle" in ac and "drawRoundRect" in ac and not re.search(r"Bitmap|Drawable|ImageView|setCornerRadi|0xFF[0-9A-Fa-f]{6}|Color\.", ac))
