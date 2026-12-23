@@ -19,6 +19,7 @@ One row, «كيف تلعبون؟» (ريموت واحد / جوالات), the FIR
 ## The start, a phone that leaves, and old taps
 
 - «ابدأ» goes through `GameActivity.takeSeats` in every game: `GamePhoneRoom.start(min, max)` counts who is here, checks the limits, drops the seats that were left and gives the names, all in one step under the room's lock. The lobby draws and counts `sitting()`, never the seats that were left.
+- **Whose turn** («بدون كلام», «على جبيني»; `PhoneTurn`): a phone that left has no turn. One that is only silent still gets it and has about 20 s to wake, then the turn goes to the next phone. In the middle of the acting a sleeping phone keeps the word (the remote marks).
 - A phone that left the lobby gets its seat back only while there is room; in play its seat waits for it.
 - An answer belongs to one card. `card()` empties the inbox, and a screen that shows a card and reads the answer in the same place keeps the card's number and asks `reply(seat, card)`: an answer from an earlier turn, round or game counts for nothing. New cards go out before anything is read.
 - Whoever has the buttons (the host, the judge) is part of what decides that the cards are sent again, so when that phone goes the next one gets the buttons.

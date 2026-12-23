@@ -20,7 +20,7 @@ public class ForeheadActivity extends PartyActivity {
     /** the last: everyone together (CharadesActivity has the same row) */
     private static final int[] TEAMS = {2, 3, 4, 1};
     private Screen screen = Screen.SETUP;
-    private List<CharadesWords.Word> words; private ForeheadGame game; private CharadesWords.Deck deck; private int seat; private TextView secs; private String more;
+    private List<CharadesWords.Word> words; private ForeheadGame game; private CharadesWords.Deck deck; private int seat; private PhoneTurn turns; private TextView secs; private String more;
 
     @Override protected String id() { return "forehead"; }
     @Override protected boolean inPlay() { return screen != Screen.SETUP && screen != Screen.LOBBY && screen != Screen.END; }   // every screen of the round: with every phone gone, each one of them offers the remote
@@ -58,13 +58,13 @@ public class ForeheadActivity extends PartyActivity {
         deck = new CharadesWords.Deck(words, true, chips.picked("kids") == 1, recent, rnd);
         game = new ForeheadGame(n, ForeheadGame.TURNS[chips.picked("turns")], ForeheadGame.SECONDS[chips.picked("time")],
             () -> { CharadesWords.Word w = deck.draw(); return w == null ? "" : w.text(en); }, System::currentTimeMillis);
-        score = new GameScore(n); ready();
+        score = new GameScore(n); turns = new PhoneTurn(phones.room); ready();
     }
     private boolean together() { return game.teams == 1; }
-    /** the phones of a team take its turns in turn; a team with no phone in the room uses the first one that is here */
+    /** the phones of a team take its turns in turn, one that is not there is passed over (PhoneTurn); a team with no phone in the room uses the first one that is here */
     private int playerSeat() {
-        int team = game.team(), n = phones.room.count(); List<Integer> mine = new ArrayList<>(); for (int s = team; s < n; s += game.teams) if (!phones.room.left(s)) mine.add(s);
-        return mine.isEmpty() ? host() : mine.get(game.round() % mine.size());
+        int team = game.team(), n = phones.room.count(); List<Integer> mine = new ArrayList<>(); for (int s = team; s < n; s += game.teams) mine.add(s);
+        int s = turns.next(mine, game.round()); return s < 0 ? host() : s;
     }
     private boolean own() { return seat % game.teams == game.team() && phones.room.active() > 1; }
     private String turnLine() { return together() ? S.t("الدور %s من %s", num(game.turn + 1), num(game.turns())) : S.t("دور %s", names[game.team()]); }
@@ -91,7 +91,7 @@ public class ForeheadActivity extends PartyActivity {
 
     @Override protected void onTick(long now) {
         if (game == null || !onPhones()) return;
-        if (screen == Screen.READY) { if (away(seat) && phones.room.active() > 0) ready(); else if (phones.room.replied(seat)) count(); return; }
+        if (screen == Screen.READY) { if (phones.room.replied(seat)) count(); else if (turns.gone(seat, now) && playerSeat() != seat) ready(); return; }
         if (screen != Screen.COUNT && screen != Screen.PLAY) return;
         ForeheadGame.Phase was = game.phase; game.tick();
         if (was == ForeheadGame.Phase.COUNT && game.phase == ForeheadGame.Phase.PLAY) { sendWord(); for (int i = 0; i < phones.room.count(); i++) if (i != seat) phones.room.hold(i, S.t("وصّفوا الكلمة بدون ما تقولوها")); go(Screen.PLAY); return; }

@@ -99,7 +99,7 @@ public class NightActivity extends GameActivity {
         int[] acts = new int[a.size()]; for (int i = 0; i < acts.length; i++) acts[i] = a.get(i);
         String[] opts = names.clone(); opts[p] = S.t("أنا");
         cards[p] = phones.room.card(p, GamePhoneRoom.PICK, "", S.t("اختر واحد الليلة"), "", opts, acts, -1, "{" + faces(null) + ",\"b\":" + q(S.t("تم")) + ",\"h\":" + q(S.t("اضغط مطوّلًا لو نسيت دورك")) + ",\"my\":{\"t\":" + q(roleWord(p)) + ",\"n\":" + q(nightNote(p)) + "},\"gr\":\"night\"}");
-        changing[p] = false;
+        changing[p] = false; chosen[p] = false; game.change(p);
     }
     /** the pictures and the colours of the names on a card (`of` null: every player) */
     private String faces(List<Integer> of) {
@@ -170,9 +170,9 @@ public class NightActivity extends GameActivity {
     @Override protected void onPauseChanged(boolean paused, long now) { if (paused) pausedAt = now; else if (pausedAt != 0) { phaseAt += now - pausedAt; if (allAt != 0) allAt += now - pausedAt; pausedAt = 0; } }
     @Override protected void onEndRound() { if (game != null) { game.finish(); toEnd(); } }
 
-    /** how many of the living have answered; `all`: every living player whose phone is there has (a phone that left is not waited for) */
+    /** how many of the living have answered; `all`: every living player whose phone is there has (a phone that left is not waited for). A refused choice counts as an answer on the TV, or the number would tell who has a role; the night only waits for the new one */
     private int answers() { int n = 0; for (int i = 0; i < game.players; i++) if (game.alive[i] && (screen == Screen.NIGHT ? chosen[i] : phones.room.replied(i))) n++; return n; }
-    private boolean all() { boolean any = false; for (int i = 0; i < game.players; i++) if (game.alive[i] && phones.room.connected(i)) { any = true; if (!(screen == Screen.NIGHT ? chosen[i] : phones.room.replied(i))) return false; } return any; }
+    private boolean all() { boolean any = false; for (int i = 0; i < game.players; i++) if (game.alive[i] && phones.room.connected(i)) { any = true; if (!(screen == Screen.NIGHT ? game.stands(i) : phones.room.replied(i))) return false; } return any; }
     private void recount() { int n = answers(); if (n == count) return; if (n > count && screen == Screen.VOTE) effect(GameSounds.TAP, .7f, 0); count = n; redraw(); }
 
     @Override protected void onTick(long now) {
@@ -186,7 +186,7 @@ public class NightActivity extends GameActivity {
                     int a = phones.room.reply(p, cards[p]); if (a < 0) continue;
                     if (changing[p]) sendPick(p); else { answered(p, a); changing[p] = true; }
                 }
-                if (allAt == 0 && all()) allAt = now;
+                if (!all()) allAt = 0; else if (allAt == 0) allAt = now;   // a refused choice, or one that is being changed, is waited for
                 if (age >= NIGHT_MS || allAt != 0 && age >= NIGHT_MIN_MS && now - allAt >= NIGHT_AFTER_MS) toDay(); else recount();
                 break;
             case DAY: if (age >= TALK_MS) toVote(); else clock(TALK_MS - age); break;
