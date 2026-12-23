@@ -257,7 +257,7 @@ for (const file of ['tv.html', 'tv-en.html']) for (const u of [1, 2 / 3]) for (c
 for (const file of ['tv.html', 'tv-en.html']) {
   const { p, ctx } = await open(file, 'stocks,hourly', { extra: '&gold=with&goldcc=SA' });
   const r = await p.evaluate(at => { STOCKS['GC=F'] = { p: 4000, v: 4040, c: [4040, 4030, 4000], at };
-    return [0, 1, 2, 3, 4, 6, 7, 8].map(n => { const c = CARDS[0]; c.page = n; renderCard(c, false); const f = couchForm(c), k = CARD_STOCKS.filter(stockQuote)[n % 7], q = stockQuote(k); return { k, l: f.l, m: f.m, g: f.g && f.g.l.join(), want: q.c.length > 2 ? figLine(q.c).join() : null, name: stockName(k), up: f.g && f.g.u }; }); }, NOW);
+    return [0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => { const c = CARDS[0]; c.page = n; renderCard(c, false); const f = couchForm(c), k = CARD_STOCKS.filter(stockQuote)[n % 7], q = stockQuote(k); return { k, l: f.l, m: f.m, g: f.g && f.g.l.join(), want: q.c.length > 2 ? figLine(q.c).join() : null, name: stockName(k), up: f.g && f.g.u }; }); }, NOW);
   const per = file === 'tv.html' ? /تقريبي/ : /approx/;
   check(`${file}: a stocks card of many pages: each page's name and small line are the same symbol's`, new Set(r.map(x => x.k)).size === 7 && r.every(x => x.m.startsWith(x.name) && (x.g || null) === x.want), JSON.stringify(r));
   check(`${file}: gold says its unit and «approximate», a share never does`, r.every(x => per.test(x.l) === /^XAU/.test(x.k)), JSON.stringify(r.map(x => [x.k, x.l])));
