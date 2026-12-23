@@ -61,6 +61,8 @@ check("every section of the settings has a way in", len(order) >= 8 and order <=
 check("beside a row: one title and two short lines, each at most 45 letters", all(0 < len(x) <= 45 for r in rows for x in r[5:]), [x for r in rows for x in r[5:] if len(x) > 45])
 check("the preview is the home's own last picture, never one of the look before, else the ready look's; read off the main thread", "prefs.previousLookAt()" in cut(st, "private void tvosHead()", "private String tvShown;")
       and "pics.execute(" in cut(st, "private void tvosHead()", "private String tvShown;") and "th.home(this::setAssetPicture, prefs.preset())" in st)
+check("a look chosen on this screen: the home's picture of the look before goes, and it is read again (a read still on its way is of the look before: dropped)",
+      re.search(r"since = prefs\.previousLookAt\(\);\s+if \(homeAt != since\) \{\s+homeAt = since;\s+th\.keep\(null\);", cut(st, "private void tvosHead()", "private String tvShown;")) and "homeAt != since) return; th.keep(b);" in st)
 check("a ready look is seen before it is chosen: the focus shows its picture, OK applies it", "th.asset(this::setAssetPicture, key)" in hub and "else applyPreset(key)" in hub)
 check("the tvOS colours on every card and dialog of the screen (one Look: white words, glass rows, the focused one white with dark words)",
       "look = ts.look(look);" in st and st.count("GlassSource.page(this, root, couchVeil()); tvosVeil();") == 3 and "0xFFFFFFFF, 0xFF111111, 0x8C000000" in ts)

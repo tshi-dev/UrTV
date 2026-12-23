@@ -24,6 +24,9 @@ final class CityKeep {
         return e.commit();
     }
 
+    /** a restored backup had no city chosen: no kept one either (SettingsCopy.applyBackup); false when the file could not be written */
+    static boolean forget(Context c) { return c.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().clear().commit(); }
+
     /** the settings file has no city: the kept one is written back into it (now); true when it was */
     static boolean restore(Context c, SharedPreferences settings) {
         if (settings.contains("cityName")) return false;

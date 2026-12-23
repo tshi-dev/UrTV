@@ -24,6 +24,8 @@ import java.util.Map;
 /**
  * Draws the family games' characters and places on the TV (docs/GAMES-LOOK.md): the steps of assets/art/people.json and scenes.json (paths, colours, three woven
  * patterns, gradients, a letter), into bitmaps that are kept while the screen is open and dropped with it (`close`). One per screen. No picture file, no network.
+ * The files are read once for all the screens (a SoftReference: a TV short of memory takes them back). Nothing waits for a picture that another thread is drawing: only the list of the
+ * finished ones has a lock.
  */
 final class GameArt {
     /** a character's drawing with room for its white edge: 220 x 230 of the drawing's units, from -10, 0 */
@@ -40,20 +42,21 @@ final class GameArt {
     private static final class Places { final Map<String, List<Step>> all = new HashMap<>(); final Map<String, Game> games = new HashMap<>(); List<Step> back; }
 
     private final Context ctx; private final Typeface face; private final long room;
-    private Data data; private Places places; private boolean closed;
-    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
-    private final Map<String, Bitmap> weaves = new HashMap<>();
+    private volatile Data data; private volatile Places places; private volatile boolean closed;
+    /** a thread's own pen: the page's painter and the screen may draw at the same moment */
+    private final ThreadLocal<Paint> pens = new ThreadLocal<Paint>() { @Override protected Paint initialValue() { return new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG); } };
+    private final Map<String, Bitmap> weaves = new java.util.concurrent.ConcurrentHashMap<>();
     private final LinkedHashMap<String, Bitmap> kept = new LinkedHashMap<>(32, .75f, true); private long bytes;
 
-    /** `low`: a TV with little memory keeps half as many bitmaps */
-    GameArt(Context c, Typeface display, boolean low) { ctx = c.getApplicationContext(); face = display; room = (low ? 6L : 14L) << 20; }
+    /** `low`: a TV with little memory keeps about half as many bitmaps, but never fewer than the games' page shows at once (7.6 MB at 1080p: with less, every picture was drawn again at every key; tests/game_people_test.py) */
+    GameArt(Context c, Typeface display, boolean low) { ctx = c.getApplicationContext(); face = display; room = (low ? 8L : 14L) << 20; }
 
     // ---------------------------------------------------------------- the bitmaps
 
     /** the character `who` (GamePeople.look: with its skin tone) with a face, `w` pixels for the 200 units of the drawing; null when the drawings cannot be read */
-    synchronized Bitmap person(int who, char look, int w) {
+    Bitmap person(int who, char look, int w) {
         if (closed || w < 8) return null;
-        String key = "p" + who + look + w; Bitmap b = kept.get(key);
+        String key = "p" + who + look + w; Bitmap b = kept(key);
         if (b != null) return b;
         Data d = data(); int tone = GamePeople.tone(who); who = GamePeople.who(who);
         if (d == null || who < 0 || who >= d.people.size()) return null;
@@ -77,10 +80,10 @@ final class GameArt {
     }
     private static Object tint(Object c, int[] own, int[] tone) { if (c instanceof Integer) for (int i = 0; i < own.length; i++) if (own[i] == (Integer) c) return tone[i]; return c; }
     /** the colour behind a character */
-    synchronized int back(int who) { Data d = data(); who = GamePeople.who(who); return d == null || who < 0 || who >= d.people.size() ? 0xFF55585E : d.people.get(who).back; }
+    int back(int who) { Data d = data(); who = GamePeople.who(who); return d == null || who < 0 || who >= d.people.size() ? 0xFF55585E : d.people.get(who).back; }
 
     /** a whole place, its layers one over the other; `flip`: seen from the other side (English); not kept: the screen holds it */
-    synchronized Bitmap place(int w, int h, boolean flip, boolean solid, String... names) {
+    Bitmap place(int w, int h, boolean flip, boolean solid, String... names) {
         Places p = closed ? null : places(); if (p == null) return null;
         Bitmap b = blank(w, h, !solid); if (b == null) return null;
         Canvas c = new Canvas(b); float k = w / 1920f;
@@ -90,19 +93,19 @@ final class GameArt {
         return b;
     }
     /** a small piece of a place (a cushion, the empty seat), `uw` x `uh` units at `w` pixels wide */
-    synchronized Bitmap piece(String name, float uw, float uh, int w) {
+    Bitmap piece(String name, float uw, float uh, int w) {
         if (closed || w < 2) return null;
-        String key = "s" + name + w; Bitmap b = kept.get(key);
+        String key = "s" + name + w; Bitmap b = kept(key);
         if (b != null) return b;
         Places p = places(); if (p == null || p.all.get(name) == null) return null;
         float k = w / uw; b = blank(w, Math.round(uh * k), true); if (b == null) return null;
         Canvas c = new Canvas(b); c.scale(k, k); draw(c, p.all.get(name), k);
         return keep(key, b);
     }
-    synchronized Game game(String id) { Places p = closed ? null : places(); if (p == null) return null; Game g = p.games.get(id); return g != null ? g : p.games.get("other"); }
+    Game game(String id) { Places p = closed ? null : places(); if (p == null) return null; Game g = p.games.get(id); return g != null ? g : p.games.get("other"); }
     /** the drawing on a game's card (the colour under it is the card's own), `w` pixels wide for 352 units */
-    synchronized Bitmap card(String id, int w, int h) {
-        String key = "c" + id + w; Bitmap b = closed ? null : kept.get(key);
+    Bitmap card(String id, int w, int h) {
+        String key = "c" + id + w; Bitmap b = kept(key);
         if (b != null) return b;
         Game g = game(id); if (g == null) return null;
         float k = w / 352f; b = blank(w, h, true); if (b == null) return null;
@@ -113,8 +116,8 @@ final class GameArt {
         return keep(key, b);
     }
     /** the wall of the big scene (the woven band, the stars, the lamp), the same for every game */
-    synchronized Bitmap heroWall(int w, int h, boolean flip) {
-        String key = "hw" + w + flip; Bitmap b = closed ? null : kept.get(key);
+    Bitmap heroWall(int w, int h, boolean flip) {
+        String key = "hw" + w + flip; Bitmap b = kept(key);
         if (b != null) return b;
         Places p = closed ? null : places(); if (p == null) return null;
         float k = w / 1728f; b = blank(w, h, true); if (b == null) return null;
@@ -122,8 +125,8 @@ final class GameArt {
         return keep(key, b);
     }
     /** a game's table and what is on it, 900 x 440 units: it stands before the people */
-    synchronized Bitmap hero(String id, int w, int h) {
-        String key = "h" + id + w; Bitmap b = closed ? null : kept.get(key);
+    Bitmap hero(String id, int w, int h) {
+        String key = "h" + id + w; Bitmap b = kept(key);
         if (b != null) return b;
         Game g = game(id); if (g == null) return null;
         float k = w / 900f; b = blank(w, h, true); if (b == null) return null;
@@ -132,8 +135,8 @@ final class GameArt {
         return keep(key, b);
     }
     /** the simple look: a game's one flat sign (200 x 150 units), or the big one of the page's top (720 x 290) */
-    synchronized Bitmap sign(String id, int w, boolean large) {
-        String key = (large ? "b" : "g") + id + w; Bitmap b = closed ? null : kept.get(key);
+    Bitmap sign(String id, int w, boolean large) {
+        String key = (large ? "b" : "g") + id + w; Bitmap b = kept(key);
         if (b != null) return b;
         Game g = game(id); if (g == null) return null;
         float k = w / (large ? 720f : 240f); b = blank(w, Math.round((large ? 290 : 170) * k), true); if (b == null) return null;
@@ -153,13 +156,15 @@ final class GameArt {
     synchronized void close() {
         closed = true;
         for (Bitmap b : kept.values()) b.recycle();
-        for (Bitmap b : weaves.values()) b.recycle();
-        kept.clear(); weaves.clear(); bytes = 0; data = null; places = null;
+        kept.clear(); weaves.clear(); bytes = 0; data = null; places = null;   // a woven cell may be in the painter's hand now: let go, not recycled
     }
     synchronized long bytesKept() { return bytes; }
 
-    private Bitmap keep(String key, Bitmap b) {
-        kept.put(key, b); bytes += b.getByteCount();
+    private synchronized Bitmap kept(String key) { return closed ? null : kept.get(key); }
+    private synchronized Bitmap keep(String key, Bitmap b) {
+        if (closed) return b;   // the screen went while it was being drawn
+        Bitmap was = kept.put(key, b); if (was != null) bytes -= was.getByteCount();
+        bytes += b.getByteCount();
         java.util.Iterator<Map.Entry<String, Bitmap>> it = kept.entrySet().iterator();   // the oldest first; a view may still show it, so it is let go and not recycled
         while (bytes > room && kept.size() > 1 && it.hasNext()) { Bitmap old = it.next().getValue(); if (old == b) continue; bytes -= old.getByteCount(); it.remove(); }
         return b;
@@ -173,6 +178,7 @@ final class GameArt {
 
     private void draw(Canvas c, List<Step> steps, float k) { if (steps != null) for (Step s : steps) step(c, s, k); }
     private void step(Canvas c, Step s, float k) {
+        Paint paint = pens.get();
         if (s.text != null) {
             paint.setShader(null); paint.setPathEffect(null); paint.setStyle(Paint.Style.FILL); paint.setColor((Integer) s.fill);
             paint.setTypeface(face); paint.setTextSize(s.size); paint.setTextAlign(Paint.Align.CENTER);
@@ -189,7 +195,7 @@ final class GameArt {
     }
     /** a colour, a gradient, or a woven pattern; false when it cannot be made */
     private boolean colour(Object v, float k) {
-        paint.setShader(null);
+        Paint paint = pens.get(); paint.setShader(null);
         if (v instanceof Integer) { paint.setColor((Integer) v); return true; }
         @SuppressWarnings("unchecked") Map<String, Object> m = (Map<String, Object>) v;
         Matrix at = matrix(floats(m.get("m")));
@@ -216,19 +222,40 @@ final class GameArt {
         if (b == null) {
             b = blank(cell, cell, true); if (b == null) return null;
             Canvas c = new Canvas(b); c.scale(cell / w.size, cell / w.size);
-            Paint was = new Paint(paint); draw(c, w.steps, cell / w.size); paint.set(was);
+            Paint paint = pens.get(), was = new Paint(paint); draw(c, w.steps, cell / w.size); paint.set(was);
             weaves.put(key, b);
         }
         return b;
     }
     /** one cell of a woven pattern, to be repeated by a drawable: a whole wall costs a few kilobytes */
-    synchronized Bitmap weave(String name, int px) { Data d = closed ? null : data(); Weave w = d == null ? null : d.weaves.get(name); return w == null ? null : cell(name, w, Math.max(4, px)); }
+    Bitmap weave(String name, int px) { Data d = closed ? null : data(); Weave w = d == null ? null : d.weaves.get(name); return w == null ? null : cell(name, w, Math.max(4, px)); }
     private static Matrix matrix(float[] f) { Matrix m = new Matrix(); m.setValues(new float[] {f[0], f[2], f[4], f[1], f[3], f[5], 0, 0, 1}); return m; }
 
     // ---------------------------------------------------------------- the files
 
-    private Data data() { if (data == null) data = readPeople(); return data; }
-    private Places places() { if (places == null) places = readPlaces(); return places; }
+    private static final Object PEOPLE = new Object(), PLACES = new Object();
+    private static volatile java.lang.ref.SoftReference<Data> oldData; private static volatile java.lang.ref.SoftReference<Places> oldPlaces;   // nothing in them changes once they are read
+    private Data data() {
+        Data d = data; if (d != null) return d;
+        synchronized (PEOPLE) { d = inHand(oldData); if (d == null && (d = readPeople()) != null) oldData = new java.lang.ref.SoftReference<>(d); }
+        if (!closed) data = d;
+        return d;
+    }
+    private Places places() {
+        Places p = places; if (p != null) return p;
+        synchronized (PLACES) { p = inHand(oldPlaces); if (p == null && (p = readPlaces()) != null) oldPlaces = new java.lang.ref.SoftReference<>(p); }
+        if (!closed) places = p;
+        return p;
+    }
+    private static <T> T inHand(java.lang.ref.SoftReference<T> r) { return r == null ? null : r.get(); }
+    /** both files are in memory: a screen can be drawn without waiting for them (and this never waits for a thread that reads them now) */
+    boolean ready() {
+        if (data == null) data = inHand(oldData);
+        if (places == null) places = inHand(oldPlaces);
+        return data != null && places != null;
+    }
+    /** reads them (about 600 KB of text), from a thread */
+    void read() { data(); places(); }
 
     private Object json(String name) {
         try (java.io.InputStream in = ctx.getAssets().open("art/" + name)) { return MiniJson.parse(new String(Bounded.readAll(in, 1 << 20), StandardCharsets.UTF_8)); }
@@ -287,6 +314,7 @@ final class GameArt {
             for (int k = 0; k < need; k++) { while (d.charAt(i) == ' ') i++; int st = i; while (i < n && "-.0123456789".indexOf(d.charAt(i)) >= 0) i++; v[k] = Float.parseFloat(d.substring(st, i)); }
             if (c == 'M') p.moveTo(v[0], v[1]); else if (c == 'L') p.lineTo(v[0], v[1]); else if (c == 'Q') p.quadTo(v[0], v[1], v[2], v[3]); else p.cubicTo(v[0], v[1], v[2], v[3], v[4], v[5]);
         }
+        p.computeBounds(new RectF(), true);   // kept inside the path: found now, while one thread has it
         return p;
     }
 }

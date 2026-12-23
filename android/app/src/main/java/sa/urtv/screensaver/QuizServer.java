@@ -53,6 +53,14 @@ final class QuizServer {
         if (pool != null) pool.shutdownNow();
     }
 
+    /** how long the closed room still answers its phones, which ask every second or so */
+    static final long BYE_MS = 2000;
+    /** the room is closed: the phones are told so for BYE_MS more, then the server goes, whatever happened to the screen */
+    void stopSoon() {
+        Thread t = new Thread(() -> { try { Thread.sleep(BYE_MS); } catch (InterruptedException ignored) { /* now, then */ } finally { stop(); } }, "quiz-bye");
+        t.setDaemon(true); t.start();
+    }
+
     private void loop() {
         while (running) {
             try {

@@ -14,7 +14,7 @@ import java.util.function.LongSupplier;
  */
 final class GamePhoneRoom implements PhoneRoom {
     static final int MAX_PLAYERS = 12, ANSWER_PER_SEC = 5, KEYS_PER_SEC = 12, INBOX_MAX = 32, JOIN_PER_MIN = 20, WRONG_CODE_LOCK = 5;
-    static final long CONNECTED_MS = 6000, LOCK_MS = 60000, LOBBY_LIFE_MS = 10 * 60 * 1000;
+    static final long CONNECTED_MS = 6000, LOCK_MS = 60000, LOBBY_LIFE_MS = 10 * 60 * 1000;   // the last: how long a room takes new phones while the TV does NOT show its code
     /** what a card is: a secret to read, a vote for one name, a few action buttons, a plain line to wait on, or a list to pick one from («pick»: `opts` are the choices, `acts` the numbers that can be chosen now), or a key to look at («key»: `text` is one character a cell, `opts` the cell words; it takes no answer), or a form of one or more short answers to type («text»: `opts` are the field labels) */
     static final String SECRET = "secret", VOTE = "vote", ACT = "act", WAIT = "wait", TEXT = "text", PICK = "pick", TILT = "tilt", KEY = "key", DRAW = "draw", ORDER = "order";
     /** the whole-game cards (docs/GAMES-PHONES.md): a hand of dominoes («tiles»), a word that shows only under the finger («hold»), and buttons with their own words («say»: `opts` the words, `acts` their numbers).
@@ -43,11 +43,13 @@ final class GamePhoneRoom implements PhoneRoom {
     private String ground = "";
     synchronized void ground(int top, int low) { ground = String.format(java.util.Locale.US, "#%06x,#%06x", top & 0xFFFFFF, low & 0xFFFFFF); }
     private int limit = MAX_PLAYERS;
-    private Phase phase = Phase.LOBBY; private int version, serial; private long opened, lockedUntil; private int wrongCodes;
+    private Phase phase = Phase.LOBBY; private int version, serial; private long hiddenAt, lockedUntil; private int wrongCodes;
     private final List<Seat> seats = new ArrayList<>(); private final ArrayDeque<Long> joins = new ArrayDeque<>();
     private final java.util.LinkedHashSet<String> gone = new java.util.LinkedHashSet<>();
 
-    GamePhoneRoom(String code, LongSupplier clock, Random rnd) { this.code = code; this.clock = clock; this.rnd = rnd; this.opened = clock.getAsLong(); }
+    GamePhoneRoom(String code, LongSupplier clock, Random rnd) { this.code = code; this.clock = clock; this.rnd = rnd; }
+    /** the TV shows the room's screen, or something else stands before it (HOME). While the code can be read the room stays open; a forgotten one behind another screen takes nobody after LOBBY_LIFE_MS. */
+    synchronized void shown(boolean on) { if (on) hiddenAt = 0; else if (hiddenAt == 0) hiddenAt = clock.getAsLong(); }
 
     @Override public String code() { return code; }
 
@@ -56,7 +58,7 @@ final class GamePhoneRoom implements PhoneRoom {
     @Override public QuizRoom.Result join(String c, String name, int color, String token) { return join(c, name, color, token, null); }
     @Override public synchronized QuizRoom.Result join(String c, String name, int color, String token, String person) {
         long now = clock.getAsLong();
-        if (phase == Phase.CLOSED || (phase == Phase.LOBBY && now - opened > LOBBY_LIFE_MS)) return new QuizRoom.Result(false, "closed", null);
+        if (phase == Phase.CLOSED || (phase == Phase.LOBBY && hiddenAt != 0 && now - hiddenAt > LOBBY_LIFE_MS)) return new QuizRoom.Result(false, "closed", null);
         if (now < lockedUntil) return new QuizRoom.Result(false, "locked", null);
         while (!joins.isEmpty() && now - joins.peekFirst() > 60000) joins.pollFirst();
         if (joins.size() >= JOIN_PER_MIN) return new QuizRoom.Result(false, "rate", null);

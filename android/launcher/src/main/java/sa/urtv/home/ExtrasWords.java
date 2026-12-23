@@ -50,6 +50,8 @@ public final class ExtrasWords {
      * switch is off). It hands the button to the home with TAUGHT_KEY (CODE, SCAN). STATUS answers KEYS_OVER: a taught button works over other apps on this TV.
      */
     public static final String TEACH = "teach", TEACH_ON = "on", TEACH_NOT = "not", TAUGHT_KEY = "taught_key", KEYS_OVER = "keys_over";
+    /** R-630, in STATUS: it could work over other apps on this TV, but not now (a mouse or a gamepad is connected, our home may not have the keys yet); an older add-on says nothing */
+    public static final String KEYS_LATER = "keys_later";
     /** a taught button pressed while our home is in front (CODE, SCAN): RESULT true when the home took it */
     public static final String TAUGHT_PRESS = "taught_press";
     /** the add-on opens the home with this extra (TaughtKeys' «@» targets) for a taught button that opens one of our screens */
@@ -85,6 +87,8 @@ public final class ExtrasWords {
 
     /** 4.4: WATCH's other two arguments: the person's chosen home is ours (the setup confirmed it) or not any more («تراجع»); WANTED is also the bundle's key */
     public static final String WANTED = "wanted", UNWANTED = "unwanted";
+    /** R-629, WATCH's argument: the person opens the TV's own home from our crash page; the watch lets it be, once (an older add-on ignores it) */
+    public static final String ASIDE = "aside";
     /** 4.4 (step 88, R3; on by default on a Google TV from build 413): the add-on catches the remote's Home key itself and opens our home; WATCH's arguments, HOME_KEY the bundle's key */
     public static final String HOME_KEY_ON = "homekey_on", HOME_KEY_OFF = "homekey_off", HOME_KEY = "home_key";
     /** 4.4 (R-408): «فلتر أزرار الريموت» (on by default): off, the add-on never asks Android for the remote's keys (a key remapper the person uses gets them all); WATCH's arguments, KEY_FILTER the bundle's key */

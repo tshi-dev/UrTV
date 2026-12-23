@@ -43,6 +43,8 @@ final class SetupEngine {
         default java.io.Closeable lock(String name, long ms) { return () -> { }; }
         /** the time since the TV started, the same in every process */
         default long clock() { return 0; }
+        /** the file goes; also on a full disk, where nothing can be written (R-626) */
+        default void drop(String name) { try { put(name, ""); } catch (IOException ignored) { } }
         /** the state as it counts at this moment (a trial past its time is a failed one) */
         default HomeTrust trust() { return HomeTrust.read(get(HomeTrust.DEBT), get(HomeTrust.FILE), HomeTrust.of(HomeTrust.State.SAFE)); }
     }
@@ -510,13 +512,20 @@ final class SetupEngine {
             Set<String> own = res.startsWith(TVLAUNCHER + "/") ? null : packages("pm list packages -s");
             if (own != null && own.contains(res.substring(0, res.indexOf('/')))) return res;
         }
-        if (res.startsWith(SELF + "/") && COMPONENT.matcher(was).matches() && realHome(was) && pk.contains(was.substring(0, was.indexOf('/')))) return was;   // ours holds Home: what an earlier switch wrote down
+        if (res.startsWith(SELF + "/") && COMPONENT.matcher(was).matches() && realHome(was) && !neverUsed(was, off) && pk.contains(was.substring(0, was.indexOf('/')))) return was;   // ours holds Home: what an earlier switch wrote down
         if (makerOff) {   // R-620: ours was chosen by hand or by a computer, so nothing is written down: the home that still answers, never the one its maker turned off
             String other = otherHome(pk);
             if (other != null) return other;
             if (g.equals(LAUNCHERX_HOME) && pk.contains(TVLAUNCHER) && !off.contains(TVLAUNCHER)) return TVLAUNCHER_HOME;
         }
         return g;
+    }
+
+    /** R-622: 4.3.8 wrote Google's home down as the TV's own also where it was off and the maker's was in use: such a one, off before us and still off, not by us, is not the TV's own */
+    private boolean neverUsed(String stock, Set<String> off) {
+        if (!(stock.startsWith(LAUNCHERX + "/") || stock.startsWith(TVLAUNCHER + "/")) || !"disabled".equals(journal("stock_before"))) return false;
+        String pkg = stock.substring(0, stock.indexOf('/'));
+        return off != null && off.contains(pkg) && !turnedOff(store).contains(pkg);
     }
 
     static String otherHome(String query, Set<String> installed) {
@@ -746,7 +755,7 @@ final class SetupEngine {
         }
         // who held Home before (the undo gives it back): the role, else the journal of an earlier try, else the app that answers Home now
         String holder = roleHolder();
-        if (holder.equals(SELF) || holder.isEmpty()) holder = journalHolder();
+        if (holder.equals(SELF) || holder.isEmpty()) holder = journalHolder(stock);
         if (holder.isEmpty()) {
             if (res.isEmpty()) return failed("لم نعرف أي تطبيق هو الشاشة الرئيسية الآن، فما بدّلناها." + CHECK_HOME);
             String pkg = res.contains("/") ? res.substring(0, res.indexOf('/')) : "";
@@ -1160,8 +1169,9 @@ final class SetupEngine {
     }
 
     /** The package that held Home before, from the journal: a package name or the stock home (a journal value is never trusted as a shell word). */
-    private String journalHolder() {
-        String h = journal("role_holder_before");
+    private String journalHolder(String stock) {
+        String h = journal("role_holder_before"), was = journal("stock");
+        if (!was.equals(stock) && was.startsWith(h + "/")) return "";   // R-622: the home that was not the TV's own (neverUsed)
         return PKG.matcher(h).matches() && !h.equals(SELF) ? h : "";
     }
 
@@ -1193,9 +1203,10 @@ final class SetupEngine {
             confirmOurs();
             return done("سجّلنا أن تلفزيونك صار الشاشة الرئيسية بعد تبديل انقطع (لم نفحص الشاشة بعد). اضغط زر الرئيسية للتأكد.");
         }
-        String stock = journal("stock");
-        if (stock.isEmpty() || !COMPONENT.matcher(stock).matches()) return failed("سجل التبديل ناقص، فاضغط «تراجع».");
-        if (!homes.back(was, stock, journalHolder(), false)) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
+        String stock = COMPONENT.matcher(journal("stock")).matches() ? stockHome(res) : "";
+        if (stock == null) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
+        if (stock.isEmpty()) return failed("سجل التبديل ناقص، فاضغط «تراجع».");
+        if (!homes.back(was, stock, journalHolder(stock), false)) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
         return done("كان تبديل الشاشة الرئيسية قد انقطع؛ رجّعنا الشاشة الأصلية وتأكدنا منها.");
     }
 
@@ -1236,12 +1247,30 @@ final class SetupEngine {
 
     /** the TV's own home as a component: what the switch wrote down, else what is known or answers Home on this TV; "" when not known */
     String stockHome() throws IOException {
+        String s = stockHome(null);
+        return s != null ? s : "";
+    }
+
+    /** {@code res}: who answers Home, null: asked here when it is needed. Null: the TV did not say its packages */
+    private String stockHome(String res) throws IOException {
         String stock = journal("stock");
-        if (!stock.isEmpty() && COMPONENT.matcher(stock).matches()) return stock;
+        if (COMPONENT.matcher(stock).matches()) {
+            if (!"disabled".equals(journal("stock_before"))) return stock;
+            Set<String> off = packages("pm list packages -d");
+            if (off == null) return null;
+            if (!neverUsed(stock, off)) return stock;
+        }
         Set<String> pk = packages("pm list packages");
-        if (pk == null) return "";
-        String own = ownHome(pk, resolveHome());
+        if (pk == null) return null;
+        String own = ownHome(pk, res != null ? res : resolveHome());
         return own != null ? own : "";
+    }
+
+    /** R-624: a give-back that did not work is really tried again by itself (SetupRecovery: a debt, or a switch still open; ours as the home that may stay only closes that switch) */
+    private boolean triedAgain() throws IOException {
+        HomeTrust t = trust();
+        if (HomeBook.Tries.written(store) >= HomeBook.Tries.CAP) return false;
+        return t.owed() || "switching".equals(journal("state")) && !(t.mayTake() && resolveHome().startsWith(SELF + "/"));
     }
 
     /**
@@ -1256,7 +1285,7 @@ final class SetupEngine {
         if (was.trust.mayAnswer() || !was.trust.same(trust())) return skipped(NOT_OWED);
         String stock = stockHome();
         if (stock.isEmpty()) return failed("ما عرفنا الشاشة الرئيسية الأصلية لهذا التلفزيون. افتح إعدادات التلفزيون، التطبيقات، ثم التطبيقات الافتراضية.");
-        boolean home = homes.back(was, stock, journalHolder(), true);
+        boolean home = homes.back(was, stock, journalHolder(stock), true);
         String notYet = homes.stockShut ? STOCK_NOT_SEEN : "حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.";
         if (!home && !was.trust.same(trust())) return failed(notYet);
         // the apps come on whether Home was read back or not: the remote, or the TV's own home, may be waiting for one of them
@@ -1288,15 +1317,11 @@ final class SetupEngine {
         clearFile(HOME_REAPPLIED);
         clearFile(SetupRunner.CLEARED);
         clearFile(HomeFails.FILE);   // 4.4 (step 88): a new start after «تراجع» begins with no memory of failed home switches
-        String stock = journal("stock");
-        if (stock.isEmpty() || !COMPONENT.matcher(stock).matches()) {
-            Set<String> pk = packages("pm list packages");
-            if (pk == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فلم نمسّ الشاشة الرئيسية. جرّب «تراجع» مرة ثانية.");
-            String own = ownHome(pk, was.home);
-            stock = own != null ? own : "";
-        }
+        String stock = stockHome(was.home);
+        if (stock == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فلم نمسّ الشاشة الرئيسية. جرّب «تراجع» مرة ثانية.");
         if (!stock.isEmpty()) {
-            if (!homes.back(was, stock, journalHolder(), true)) problems.add("لم نتأكد من رجوع الشاشة الرئيسية الأصلية؛ تركنا مفتاح الأمان يعيد المحاولة. إن لم تظهر فاضغط «تراجع» مرة ثانية.");
+            if (!homes.back(was, stock, journalHolder(stock), true)) problems.add(triedAgain() ? "لم نتأكد من رجوع الشاشة الرئيسية الأصلية؛ تركنا مفتاح الأمان يعيد المحاولة. إن لم تظهر فاضغط «تراجع» مرة ثانية."
+                : "لم نتأكد من رجوع الشاشة الرئيسية الأصلية. إن لم تظهر فاضغط «تراجع» مرة ثانية.");
         } else {
             problems.add("ما عرفنا الشاشة الرئيسية الأصلية، فاضغط زر الرئيسية؛ وإن لم يفتح شيء فاختر الشاشة من إعدادات التلفزيون (التطبيقات، التطبيقات الافتراضية).");
         }
@@ -1443,15 +1468,11 @@ final class SetupEngine {
     Result restoreFactory() throws IOException {
         List<String> problems = new ArrayList<>();
         HomeSwitch.Seen was = seen(resolveHome());
-        String stock = journal("stock");
-        if (stock.isEmpty() || !COMPONENT.matcher(stock).matches()) {
-            Set<String> pk = packages("pm list packages");
-            if (pk == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فلم نمسّ شيئاً. جرّب «رجّع واجهة المصنع» مرة ثانية.");
-            stock = ownHome(pk, was.home);   // R-620
-            if (stock == null) stock = "";
-        }
+        String stock = stockHome(was.home);   // R-620
+        if (stock == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فلم نمسّ شيئاً. جرّب «رجّع واجهة المصنع» مرة ثانية.");
         if (!stock.isEmpty()) {
-            if (!homes.back(was, stock, journalHolder(), true)) problems.add("لم نتأكد من رجوع الشاشة الأصلية؛ تركنا مفتاح الأمان يعيد المحاولة.");
+            if (!homes.back(was, stock, journalHolder(stock), true)) problems.add(triedAgain() ? "لم نتأكد من رجوع الشاشة الأصلية؛ تركنا مفتاح الأمان يعيد المحاولة."
+                : "لم نتأكد من رجوع الشاشة الأصلية. اضغط «رجّع واجهة المصنع» مرة ثانية.");
         } else {
             problems.add("ما عرفنا الشاشة الأصلية؛ اضغط زر الرئيسية، وإن لم يفتح شيء فاختر الشاشة من إعدادات التلفزيون.");
         }

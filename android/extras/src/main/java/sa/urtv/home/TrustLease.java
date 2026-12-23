@@ -30,6 +30,12 @@ final class TrustLease {
     synchronized void off() { number++; take = filter = false; until = Long.MIN_VALUE; }
 
     synchronized boolean take(long now) { return take && now < until; }
+    /** R-628: the last word was a yes, and its time is over with no newer word (a long sleep: it ends on the clock that runs then, the next question waits on the one that does not) */
+    synchronized boolean ranOut(long now) { return take && now >= until; }
+
+    /** R-632: the installed home's own list of providers says that it is one from before the question: the list was read, and what is asked is not in it. Nothing readable: no */
+    static boolean older(java.util.Collection<String> doors, String asked) { return doors != null && !doors.isEmpty() && !doors.contains(asked); }
+
     synchronized boolean filter(long now) { return filter && now < until; }
     synchronized long left(long now) { return take || filter ? Math.max(0, until - now) : 0; }
 }

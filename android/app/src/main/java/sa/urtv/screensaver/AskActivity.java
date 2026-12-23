@@ -104,6 +104,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
             if (turns.empty()) { turns = null; toast(S.t("قريبًا")); go(Screen.SETUP); } else { effect(GameSounds.FLIP, .5f, 0); go(Screen.TURNS); }
             return;
         }
+        String[] same = samePeople(); if (same != null) { begin(same); return; }   // «العب مرة أخرى»
         closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
@@ -112,7 +113,9 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     // ---------------------------------------------------------------- the phones
 
     private void startWithPhones() {
-        String[] in = takeSeats(1, most(), S.t("اللعبة تاخذ لين %s لاعبين", num(most()))); if (in == null) return;
+        String[] in = takeSeats(1, most(), S.t("اللعبة تاخذ لين %s لاعبين", num(most()))); if (in != null) begin(in);
+    }
+    private void begin(String[] in) {
         names = in; game = open(in.length, counts()[chips.picked("count")]); score = new GameScore(in.length); who = cast(in.length, true); ask();
     }
     private boolean alone() { return names.length == 1; }

@@ -1852,7 +1852,7 @@ for (const [width, height] of [[461, 250], [1920, 1080], [960, 540]]) {   // lon
     await ctx.close();
   }
   for (const [width, height] of [[1920, 1080], [1280, 720], [960, 540]]) for (const clock of ['large', 'small']) {
-    const { p, ctx, errors } = await open('tv.html', `citynote=1&clocksize=${clock}&yearstrip=1`, { width, height });
+    const { p, ctx, errors } = await open('tv.html', `citynote=1&formstyle=boxes-letters&clocksize=${clock}&yearstrip=1`, { width, height });
     const r = await p.evaluate(() => { const n = document.getElementById('citynote'), b = n.getBoundingClientRect(), w = document.querySelector('.week').getBoundingClientRect();
       return { text: n.textContent, size: parseFloat(getComputedStyle(n).fontSize), shown: !n.hidden && b.height > 0, lines: Math.round(b.height / parseFloat(getComputedStyle(n).lineHeight || 20)), inside: b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight,
         clear: b.right <= w.left + 1 || b.left >= w.right - 1 || b.bottom <= w.top || b.top >= w.bottom }; });

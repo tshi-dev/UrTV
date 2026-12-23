@@ -17,7 +17,7 @@ import sa.urtv.screensaver.games.reciter.VerseGate;
  * dua is on: the launcher is asked first, and one that starts later takes the sound and the verse stops at once (VerseGate has the rules).
  */
 final class ReciterVoice {
-    private static final int AGAIN_MS = 1500;
+    private static final int AGAIN_MS = 1500, RETRY_MS = 2000;
     private final Context app; private final AudioManager am; private final Handler h = new Handler(Looper.getMainLooper()); private final VerseGate gate = new VerseGate();
     private final AudioFocusRequest focus; private MediaPlayer mp; private File file; private boolean held, adhan, broken, closed; private int asked;
     private static final AudioAttributes HOW = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
@@ -33,7 +33,7 @@ final class ReciterVoice {
     boolean needsOk() { return gate.needsOk(); }
     /** it waits because of an adhan (or a dua) */
     boolean adhan() { return adhan && gate.state() == VerseGate.State.WAIT; }
-    /** the file does not play on this TV */
+    /** the file does not play on this TV: it failed twice in a row */
     boolean broken() { return broken; }
     /** OK while another app keeps the sound */
     boolean ok() { if (!gate.ok()) return false; ask(); return true; }
@@ -67,7 +67,7 @@ final class ReciterVoice {
             p.prepareAsync();
         } catch (Exception e) { fail(); }
     }
-    private void fail() { broken = true; drop(); gate.idle(); }
+    private void fail() { drop(); if (gate.failed()) { h.removeCallbacks(again); h.postDelayed(again, RETRY_MS); return; } broken = true; gate.idle(); }
     private void drop() { MediaPlayer p = mp; mp = null; if (p != null) try { p.release(); } catch (RuntimeException ignored) { /* gone already */ } }
     private void changed(int what) {
         if (closed) return;

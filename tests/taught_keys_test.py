@@ -32,6 +32,11 @@ check("the add-on reads the kept ones when it starts and asks again when the hom
 check("the filter: only for a taught button or while one is being taught, at most a few seconds, off by itself",
       "TaughtKeys.filterWanted(KeyButton.taughtAllowed(), lowRam, front, !taught.isEmpty(), teaching())" in svc and re.search(r"TEACH_MS = 12_000", svc) and "s.main.postDelayed(s::filterKeys, TEACH_MS + 50)" in svc)
 check("the person's «key-filter off» wins", "!(KeyButton.taughtAllowed() && keyFilter(c))" in svc and "!keyFilter(c)) return false" in svc)
+check("R-630: teaching and «works over apps» follow what the filter follows now, and the page says «not now», not that the TV has no such button",
+      "return mayFilter() && KeyFilterRule.now(awake, pointer, firmwareKeys);" in svc and "if (!s.keysNow()) return false;" in svc.split("static boolean keysOver(")[1][:300] and "ExtrasWords.KEYS_LATER, ExtrasA11yService.keysLater(" in prov
+      and "b.getBoolean(ExtrasWords.KEYS_LATER, false)" in extras and teach.index(": later ? S.t(") < teach.index(": KeyButton.taughtAllowed() ? S.t(") and "if (later) return S.t(" in teach)
+check("R-631: where UrTV is only an app a taught «UrTV's screen» opens it by its name, not as a press of Home (our door hands that on to the TV's home)",
+      "if (mayTake()) bringOurs(21); else openOurs();" in svc and "CATEGORY_HOME" not in svc.split("private void openOurs()")[1].split("\n    }\n")[0])
 check("a refused key is never kept while teaching, nor answered later", "KeyButton.refusal(e) != TaughtKeys.OK) return false;" in svc and "KeyButton.refusal(e) != TaughtKeys.OK ? null : TaughtKeys.find(" in svc)
 check("the voice key passes before anything of this (R-404)", svc.index("VoiceKeys.is(") < svc.index("if (teachKey(e)) return true;") < svc.index("if (taughtKey(e)) return true;"))
 check("over apps a taught app opens as a button's app does (hidden, PIN); the settings, the control center and the inputs by our home, so kids mode and the locks hold there too", "default: openKeyApp(target);" in svc

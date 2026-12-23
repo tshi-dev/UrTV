@@ -1001,7 +1001,7 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
       echo "!! The home switch stopped (code $code) and the TV did not say enough to tell where Home is (Home: ${res:-no answer}; the stock home: $stk; the journal: ${st:-nothing}). Wait 5 minutes (a safety switch running on the TV puts the stock home back), press Home on the remote; if it is not the new launcher or the stock home, run optimize/restore-home.sh, then the same command again."
     fi
   }
-  rc=0; if [ "$home_keep" = yes ]; then rc=14; elif [ "$already" = yes ]; then :; elif [ "$stock_unreadable" = yes ]; then rc=8; elif [ -z "$STOCK" ]; then rc=7; elif ! home_trusted; then rc=15; else switch_home || rc=$?; fi
+  rc=0; if [ "$home_keep" = yes ] && [ "$already" = no ]; then rc=14; elif [ "$already" = yes ]; then :; elif [ "$stock_unreadable" = yes ]; then rc=8; elif [ -z "$STOCK" ]; then rc=7; elif ! home_trusted; then rc=15; else switch_home || rc=$?; fi
   if [ "$rc" = 1 ]; then   # ADB dropped: wait for the TV, see what Home is now, and go on or start the switch again
     back=no; last_hint=""
     until=$(($(date +%s) + 600))   # ten real minutes, with the time each try needs to connect
@@ -1102,7 +1102,9 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
     *) home_stop_line "$rc"   # 3 (the safety switch fired first) and anything unexpected: said from what the TV shows now
        exit 1 ;;
   esac
-  if [ "$home_skipped" = 0 ] && [ "$KEEP_STOCK" = 1 ]; then
+  if [ "$home_skipped" = 0 ] && [ "$home_keep" = yes ]; then   # ours was the home before the list knew this model: said above, nothing is turned off
+    rm -f "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt"
+  elif [ "$home_skipped" = 0 ] && [ "$KEEP_STOCK" = 1 ]; then
     rm -f "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt"
     echo "Launcher is home; the stock home and the setup wizard stay on (nothing was turned off). Press Home from inside an app to double-check."
   elif [ "$home_skipped" = 0 ]; then

@@ -244,6 +244,13 @@ public final class PhoneRoomTest {
         check("an answer counts for the card it was given to and for no other: the old «مرة أخرى» plays nothing in the new game", f.reply(0, say) == 1 && f.reply(0, say + 1) == -1 && f.reply(0, 0) == -1
             && f.reply(0, f.card(0, GamePhoneRoom.TILES, "", "", "", null, new int[]{0, 1}, -1)) == -1 && f.reply(0, say) == -1);
 
+        {   // the lobby has no clock while the TV shows its code
+            GamePhoneRoom l = room(); now[0] += 60 * 60 * 1000L;
+            check("lobby: an hour with the code on the TV, a phone still comes in", l.join("4321", "سارة", -1, null).ok);
+            l.shown(false); now[0] += GamePhoneRoom.LOBBY_LIFE_MS; boolean soon = l.join("4321", "نورة", -1, null).ok; l.shown(false); now[0] += 1;
+            check("lobby: behind another screen it takes phones for ten minutes and no longer", soon && "closed".equals(l.join("4321", "سعد", -1, null).error));
+            l.shown(true); check("lobby: the code is on the TV again: it takes phones again", l.join("4321", "سعد", -1, null).ok);
+        }
         // the game-only server answers for a GamePhoneRoom as for the quiz
         GamePhoneRoom sr = room();
         QuizServer s = new QuizServer(sr, new QuizServer.Assets() {
@@ -261,6 +268,11 @@ public final class PhoneRoomTest {
             int id = sr.card(0, GamePhoneRoom.SECRET, "", "سر", "", null, null, -1);
             check("server: the phone reads its card and answers it", http(host, "GET", "/api/state?c=4321&t=" + tok, "").contains("سر")
                 && http(host, "POST", "/api/answer", "c=4321&t=" + tok + "&q=" + id + "&a=0").contains("\"ok\":true") && sr.reply(0) == 0);
+            sr.close(); s.stopSoon();
+            check("server: a room that was closed still tells its phones so", http(host, "GET", "/api/state?c=4321&t=" + tok, "").contains("\"closed\""));
+            boolean open = true; long until = System.currentTimeMillis() + QuizServer.BYE_MS + 3000;
+            while (open && System.currentTimeMillis() < until) { try { http(host, "GET", "/4321", ""); Thread.sleep(100); } catch (IOException e) { open = false; } }
+            check("server: and is gone by itself a moment later", !open);
         } finally { s.stop(); }
         System.out.println(failed == 0 ? "DONE" : "FAILED " + failed);
         if (failed > 0) System.exit(1);

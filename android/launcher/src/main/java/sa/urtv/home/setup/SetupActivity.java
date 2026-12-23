@@ -93,25 +93,33 @@ public class SetupActivity extends Activity {
         page.content.addView(dead, right(dp(8)));
         FrameLayout frame = page.page;
         setContentView(frame);
+        if (b != null && b.containsKey("picks")) { picks.clear(); picks.addAll(b.getStringArrayList("picks")); }   // the same page made again (the language, a remote that connects): the person's own ticks (R-626)
+        if (b != null && b.containsKey("agreed")) { boxShown = true; agreed = b.getBoolean("agreed"); }
         show();
         if (b == null) ProblemSender.opened(this);
         if (b == null && getIntent().getBooleanExtra("deadRemote", false)) deadRemote();   // the settings' row «ريموتي ما يشتغل»
         if (SetupRecovery.pending(this) && SetupRecovery.gaveUp(this)) {
-            say(SetupRecovery.GAVE_UP_NOTICE + ": اضغط «تراجع».", RED);
+            say(S.tv(SetupRecovery.GAVE_UP_NOTICE) + S.t(": اضغط «تراجع»."), RED);
         } else if (SetupRecovery.pending(this) && !SetupRunner.get().running()) {
             // a home switch was cut off (the app was closed, the TV restarted): the safety switch is set again from its saved deadline, and one attempt is made now
-            say("بدأ تبديل سابق للشاشة الرئيسية ولم يكتمل. نحاول إرجاع الشاشة الأصلية الآن؛ إن لم تظهر وحدها فاضغط «تراجع».", GOLD);
+            say(S.t("بدأ تبديل سابق للشاشة الرئيسية ولم يكتمل. نحاول إرجاع الشاشة الأصلية الآن؛ إن لم تظهر وحدها فاضغط «تراجع»."), GOLD);
             new Thread(new Runnable() {
                 @Override public void run() {
                     SetupRecovery.rearmFromDisk(SetupActivity.this);   // 4.4 QA-13: the saved deadline is read on this thread (the safety switch is set again first)
                     SetupEngine.Result r = SetupRecovery.attempt(SetupActivity.this, new SetupEngine.Out() { @Override public void line(String t) { SetupActivity.this.line(t); } });
                     if (r != null) {
-                        final String m = r.message;
+                        final String m = S.tv(r.message);
                         runOnUiThread(new Runnable() { @Override public void run() { say(m, GOLD); } });
                     }
                 }
             }, "setup-recover").start();
         }
+    }
+
+    @Override protected void onSaveInstanceState(Bundle b) {
+        super.onSaveInstanceState(b);
+        b.putStringArrayList("picks", new ArrayList<>(picks));
+        if (boxShown) b.putBoolean("agreed", agreed);
     }
 
     /** «ريموتي ما يشتغل»: in the trial it ends the trial (the TV's own home comes back); else the rescue's page, which asks first */
@@ -268,11 +276,13 @@ public class SetupActivity extends Activity {
 
     private TextView consent;
     private boolean agreed;   // the box is ticked (kept here too: a TV whose disk is full can still be set up)
+    private boolean boxShown;   // from then on what the box says counts, not the file
 
     /** 4.4 (the owner, 23 Dec 2026): a tick box over «جهّز كل شي»: a problem's details are sent to us. Ticked, the setup starts; not ticked, it does not. Never ticked by us; OK takes the tick away again. */
     private TextView consentBox() {
         final FileStore s = new FileStore(this);
-        agreed |= ProblemReport.allowed(s);
+        if (!boxShown) agreed = ProblemReport.allowed(s);
+        boxShown = true;
         final TextView row = button(S.t("أوافق: لو صار خلل في الإعداد، تنرسل لكم تفاصيله عشان تصلحونه"));
         row.setGravity(Gravity.CENTER_VERTICAL | Dir.start());
         row.setCompoundDrawablePadding(dp(16));
@@ -460,6 +470,9 @@ public class SetupActivity extends Activity {
         S.n("الشاشة الأصلية تبقى كما هي في هذا التلفزيون، وتلفزيونك تطبيق تفتحه من أيقونته."),
         S.n("نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما اكتملت التجربة ترجع الشاشة الأصلية وحدها."),
         S.n("رجّعنا الشاشة الأصلية للتلفزيون وتأكدنا منها."),
+        S.n("الشاشة الأصلية لم تُرجَّع، افتح إعداد تلفزيوني"),
+        S.n("لم نتأكد من رجوع الشاشة الرئيسية الأصلية. إن لم تظهر فاضغط «تراجع» مرة ثانية."),
+        S.n("لم نتأكد من رجوع الشاشة الأصلية. اضغط «رجّع واجهة المصنع» مرة ثانية."),
         S.n("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً."),
         S.n("ما عرفنا الشاشة الرئيسية الأصلية لهذا التلفزيون. افتح إعدادات التلفزيون، التطبيقات، ثم التطبيقات الافتراضية."),
     };
@@ -783,7 +796,7 @@ public class SetupActivity extends Activity {
 
     private void go(final boolean undoIt) {
         if (running) return;
-        if (!undoIt && !agreed && !mode.equals("wifi") && !ProblemReport.allowed(new FileStore(this))) {   // «تراجع» never waits for the box, nor does a run that only waits for the Wi-Fi (begun by a version without it)
+        if (!undoIt && !agreed && !mode.equals("wifi") && (boxShown || !ProblemReport.allowed(new FileStore(this)))) {   // «تراجع» never waits for the box, nor does a run that only waits for the Wi-Fi (begun by a version without it)
             if (!mode.equals("start")) { dismissed = SetupRunner.get().end(); show(); }   // «again» on the result page: the box is on the start page
             if (consent != null) consent.requestFocus();
             say(S.t("علّم المربع أول، وبعدها نبدأ الإعداد."), GOLD);
@@ -803,7 +816,7 @@ public class SetupActivity extends Activity {
         o.fullMeasure = sa.urtv.home.DebugFlags.on(this, "fullmeasure");   // 4.4: a tester's switch (dock.sh debug fullmeasure on): the full measure with its restarts
         SetupRunner.Start s = SetupRunner.get().start(undoIt ? SetupRunner.Kind.UNDO : SetupRunner.Kind.FULL, o, new SetupHost(this));
         if (s != SetupRunner.Start.STARTED) {
-            say("يعمل إعداد آخر الآن؛ انتظر حتى ينتهي.", GOLD);
+            say(S.t("يعمل إعداد آخر الآن؛ انتظر حتى ينتهي."), GOLD);
             return;
         }
         dismissed = null;
@@ -891,26 +904,30 @@ public class SetupActivity extends Activity {
         return t;
     }
 
-    /** the tick box at the start of a row: a rounded square, filled with the accent and a tick when on, only its line when off */
+    /** the tick box at the start of a row: a rounded square, filled with the accent and a tick when on, only its line when off. On the focus fill in the focus ink, its tick in the fill's colour: the accent and the dim line do not read there (R-627) */
     private final class TickBox extends android.graphics.drawable.Drawable {
         private final boolean on;
         private final int fill, line, ink;
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         TickBox(boolean on, int fill, int line, int ink) { this.on = on; this.fill = fill; this.line = line; this.ink = ink; }
+        @Override public boolean isStateful() { return true; }
+        @Override protected boolean onStateChange(int[] s) { invalidateSelf(); return true; }
         @Override public int getIntrinsicWidth() { return dp(28); }
         @Override public int getIntrinsicHeight() { return dp(28); }
         @Override public void draw(android.graphics.Canvas c) {
+            boolean focused = false;
+            for (int s : getState()) focused |= s == android.R.attr.state_focused;
             android.graphics.Rect b = getBounds();
             android.graphics.RectF r = new android.graphics.RectF(b.left + dp(1), b.top + dp(1), b.right - dp(1), b.bottom - dp(1));
             p.setStyle(on ? android.graphics.Paint.Style.FILL : android.graphics.Paint.Style.STROKE);
             p.setStrokeWidth(dp(2));
-            p.setColor(on ? fill : line);
+            p.setColor(focused ? look.onFocus : on ? fill : line);
             c.drawRoundRect(r, dp(8), dp(8), p);
             if (!on) return;
             p.setStyle(android.graphics.Paint.Style.STROKE);
             p.setStrokeWidth(dp(3));
             p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
-            p.setColor(ink);
+            p.setColor(focused ? look.focus | 0xFF000000 : ink);
             float w = b.width(), h = b.height();
             android.graphics.Path path = new android.graphics.Path();
             path.moveTo(b.left + w * 0.26f, b.top + h * 0.52f);

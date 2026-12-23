@@ -168,21 +168,27 @@ const SPY = `window.__kicks = []; new MutationObserver(m => m.forEach(r => r.add
   await ctx.close();
 }
 {   // the screensaver (no launcher hand-off there): its own notice at the kick-off, once
-  const { p, ctx, errors } = await open('panel=verse&teams=136013&leagues=Saudi-Arabian Pro League', { state: 'soon', size: [1920, 1080], init: SPY });
+  const { p, ctx, errors } = await open('panel=verse&teams=136013&formstyle=boxes-letters&leagues=Saudi-Arabian Pro League', { state: 'soon', size: [1920, 1080], init: SPY });
   check('screensaver: nothing before the kick-off', !(await p.evaluate(() => window.__kicks.length)));
   await p.clock.runFor(10 * 60000 + 2000);
   const ks = await p.evaluate(() => window.__kicks);
   check('screensaver: its own notice at the kick-off, once', !errors.length && ks.length === 1 && /بدأت المباراة/.test(ks[0]), JSON.stringify(ks) + errors.join('|'));
   await ctx.close();
-  const o = await open('panel=verse&teams=136013&ko=0', { state: 'soon', size: [1920, 1080], init: SPY });
+  const o = await open('panel=verse&teams=136013&formstyle=boxes-letters&ko=0', { state: 'soon', size: [1920, 1080], init: SPY });
   await o.p.clock.runFor(11 * 60000);
   check('screensaver with the alert off (&ko=0): no notice', !(await o.p.evaluate(() => window.__kicks.length)));
   await o.ctx.close();
-  const k = await open('panel=verse&teams=136013&kids=1&kogoal=1', { state: 'soon', size: [1920, 1080], init: SPY });
+  const k = await open('panel=verse&teams=136013&formstyle=boxes-letters&kids=1&kogoal=1', { state: 'soon', size: [1920, 1080], init: SPY });
   await k.p.clock.runFor(11 * 60000);
   const kk = await k.p.evaluate(async () => { SP.score['2100001'] = { hs: 0, as: 0, live: true, done: false }; spScoreWatch(Date.now() + 3600000); await new Promise(r => setTimeout(r, 0)); return window.__kicks.length; });
   check('screensaver in kids mode (&kids=1, from the launcher): no notice at all', kk === 0, kk);
   await k.ctx.close();
+  // a 4.3.8 app fetches this page by itself: it has no switch for the notice and does not say kids mode, so there is none, and sports.js is not asked for it
+  const old = await open('panel=verse&teams=136013&leagues=Saudi-Arabian Pro League&cardstyle=current&adhanbar=1&yearstrip=0&citynote=1', { state: 'soon', size: [1920, 1080], init: SPY });
+  await old.p.clock.runFor(11 * 60000);
+  const od = await old.p.evaluate(() => { if (SPORTS) spSaverKick(); return [window.__kicks.length, !!SPORTS, document.getElementById('citynote').textContent]; });
+  check('screensaver of a 4.3 app (no &formstyle=): no kick-off notice, no sports.js for it, and the note names its own settings', od[0] === 0 && !od[1] && !old.errors.length && / ثم الموقع$/.test(od[2]), JSON.stringify(od) + old.errors.join('|'));
+  await old.ctx.close();
 }
 {   // a goal (&kogoal=1): only when the score of a followed club's live game goes up since the last look; never at the first look
   for (const [flag, want] of [['&kogoal=1', 1], ['', 0]]) {

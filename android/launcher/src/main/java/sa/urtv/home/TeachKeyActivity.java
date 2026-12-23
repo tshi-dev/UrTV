@@ -56,7 +56,7 @@ public class TeachKeyActivity extends Activity {
     private int state = LOOKING, left;
     private int code, scan;
     /** the add-on listens too in this wait; it is on; a taught button works over other apps */
-    private boolean listening, addonOn, over;
+    private boolean listening, addonOn, over, later;
     /** the person went to the add-on's screen: come back here; «كمّل بدونها» was chosen */
     private boolean away, without;
 
@@ -105,11 +105,12 @@ public class TeachKeyActivity extends Activity {
         final int ask = ++asks;
         if (fresh) page(S.t("علّم زر جديد"));
         new Thread(() -> {
-            final boolean on = Boolean.TRUE.equals(Extras.askNow()), o = on && Extras.keysOver(this);
+            final boolean on = Boolean.TRUE.equals(Extras.askNow()), o = on && Extras.keysOver(this), l = on && !o && Extras.keysLater(this);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed() || current.get() != this || ask != asks) return;   // paused meanwhile: onResume asks again
                 addonOn = on;
                 over = o;
+                later = l;
                 if (!fresh) { if (state == SHOWN && count == null && TaughtKeys.find(Dock.taught(this), code, scan) != null) result(); return; }
                 if (state != LOOKING) return;
                 if (Dock.taught(this).size() >= TaughtKeys.MAX) full();
@@ -191,6 +192,7 @@ public class TeachKeyActivity extends Activity {
         android.util.Log.i(TAG, l ? "teach nothing came, the add-on listened" : "teach nothing came");
         page(S.t("ما وصلنا الزر"));
         words(l ? S.t("تلفزيونك ما يوصّل هذا الزر للتطبيقات، فما نقدر نغيّره. وما تغيّر أي شيء.")
+                : later ? S.t("«إضافات تلفزيونك» ما تقدر تسمع أزرار الريموت الحين، فما عرفنا الزر. إذا فيه ماوس أو يد ألعاب موصّلة بالتلفزيون افصلها وجرّب مرة ثانية. وما تغيّر أي شيء.")
                 : KeyButton.taughtAllowed() ? S.t("هذا الزر ما وصل شاشة UrTV. ممكن يوصل مع «إضافات تلفزيونك» إذا كانت شغّالة. وما تغيّر أي شيء.")
                 : S.t("تلفزيونك ما يوصّل هذا الزر لشاشة UrTV، فما نقدر نغيّره. وما تغيّر أي شيء."), look.text);
         View first = button(S.t("جرّب مرة ثانية"), () -> { state = LOOKING; without = false; look(); });
@@ -276,6 +278,7 @@ public class TeachKeyActivity extends Activity {
     /** where it works, as it is on this TV now */
     private String where() {
         if (over) return S.t("يشتغل على الشاشة الرئيسية وفوق التطبيقات.");
+        if (later) return S.t("الحين يشتغل على الشاشة الرئيسية فقط.");
         if (KeyButton.taughtAllowed() && !addonOn) return S.t("يشتغل على الشاشة الرئيسية فقط (وفوق التطبيقات مع «إضافات تلفزيونك»).");
         return S.t("في هذا التلفزيون يشتغل على الشاشة الرئيسية فقط.");
     }

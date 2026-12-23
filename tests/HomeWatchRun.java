@@ -69,6 +69,10 @@ public final class HomeWatchRun {
         HomeWatch loop = new HomeWatch();
         boolean tripped = false;
         for (int i = 0; i < 40 && !tripped; i++) { loop.decide(true, lx, home, stock, true, 1_000 + i * 700L); tripped = loop.paused(1_000 + i * 700L); }
+        HomeWatch aside = new HomeWatch();
+        aside.aside(1_000);
+        check("R-629: the person opens the TV's own home from our crash page: it stays, its later windows too; over an app the press still brings ours; then the watch goes on",
+              !aside.decide(true, lx, home, stock, true, 1_200) && !aside.decide(true, lx, home, stock, true, 9_000) && aside.paused(9_000) && aside.decide(true, lx, home, stock, true, 9_500, false) && aside.decide(true, lx, home, stock, true, 1_000 + HomeWatch.PAUSE_MS));
         check("a true loop over ours (back every 0.7 s, each its own burst) still trips the guard within seconds", tripped);
         check("R2g: the app Home was pressed over comes back within 1.5 s of our bring: ours once more, only once, only that app",
               HomeWatch.bringAgain("com.google.android.youtube.tv", "com.google.android.youtube.tv", 10_000, false, 10_700)

@@ -43,6 +43,8 @@ final class FileStore implements SetupEngine.Store {
         synchronized (FileStore.class) { write(name, text); }   // every thread of this process, whichever FileStore it has: one temporary name
     }
 
+    @Override public void drop(String name) { synchronized (FileStore.class) { file(name).delete(); } }
+
     private void write(String name, String text) throws IOException {
         File f = file(name), tmp = new File(f.getPath() + "." + android.os.Process.myPid() + ".tmp");
         try (FileOutputStream out = new FileOutputStream(tmp)) {

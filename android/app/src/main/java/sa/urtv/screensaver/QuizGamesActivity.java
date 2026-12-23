@@ -55,7 +55,7 @@ public class QuizGamesActivity extends Activity {
     static final int SLOT_W = 800, SLOT_H = 128, SLOT_X = 96, SLOT_Y = 46;
     private FrameLayout root, page; private float scale; private int sel, head; private Typeface display, medium; private GameLook L; private GameScene scene; private boolean dark, front;
     private View banner; private Runnable bannerOpen; private TakkaStrip ad;
-    private final java.util.concurrent.ExecutorService painter = java.util.concurrent.Executors.newSingleThreadExecutor(); private int drawn;
+    private final java.util.concurrent.ExecutorService painter = java.util.concurrent.Executors.newSingleThreadExecutor(); private int drawn; private boolean read;
 
     @Override protected void attachBaseContext(Context base) {
         Context e = S.wrap(base);
@@ -84,7 +84,7 @@ public class QuizGamesActivity extends Activity {
         GamePackStore.sweep(this);   // a «تلقائي» pack nobody opened for 14 days goes
         ReciterStore.sweep(this);   // and the clips of «من القارئ؟», by the same rule
         sel = GameRegistry.firstFocus(shown(), GamePrefs.last(this));
-        draw();
+        if (scene.art().ready()) draw(); else painter.execute(() -> { scene.art().read(); runOnUiThread(() -> { read = true; draw(); }); });   // the drawings' files, the first time: a weak TV reads them for a moment, away from the keys
         // the engine's games (GameReleaseStore): a background answer may add tiles; until then (and with no file) the page is as it always was
         shownSig = GameReleaseStore.signature();
         GameReleaseStore.warm(this, () -> runOnUiThread(this::releaseChanged));
@@ -181,7 +181,7 @@ public class QuizGamesActivity extends Activity {
         catch (java.util.concurrent.RejectedExecutionException closed) { /* the page is closing */ }
     }
     private void draw() {
-        if (drawn < 0) return;
+        if (drawn < 0 || !read && !(read = scene.art().ready())) return;
         drawn++; scene.stop(); page.removeAllViews();
         java.util.List<GameRegistry.Game> gs = row = shown();
         sel = Math.max(0, Math.min(gs.size() - 1, sel));
@@ -308,6 +308,7 @@ public class QuizGamesActivity extends Activity {
         int dy = k == KeyEvent.KEYCODE_DPAD_UP ? -1 : k == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : 0;
         boolean ok = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER || k == KeyEvent.KEYCODE_BUTTON_A;
         if (dx == 0 && dy == 0 && !ok) return super.dispatchKeyEvent(e);
+        if (row.isEmpty()) return true;   // not drawn yet
         if (head != TILES) {   // the line of the title: ◀ ▶ along it, ▼ back to the games
             int[] hs = heads(); int at = 0;
             for (int i = 0; i < hs.length; i++) if (hs[i] == head) at = i;

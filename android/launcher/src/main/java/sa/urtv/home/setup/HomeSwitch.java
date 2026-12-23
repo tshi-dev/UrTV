@@ -127,6 +127,11 @@ final class HomeSwitch {
     private boolean move(Seen s, String stock, String holder, boolean helpers) throws IOException {
         if (!s.trust.same(store.trust())) return false;
         String stockPkg = pkg(stock), back = holder.isEmpty() ? stockPkg : holder;
+        if (!back.equals(stockPkg)) {   // R-623: a home the person had, taken off the TV since: the TV's own
+            Set<String> on = e.packages("pm list packages");
+            if (on == null) return false;
+            if (!on.contains(back)) back = stockPkg;
+        }
         if (helpers) for (String h : SetupLists.HOME_HELPERS) e.run("pm enable " + h);
         // off when the TV came to us: the maker's doing, and it would ask for Home. Nothing written down (R-620): a computer's setup may have turned it off on a TV whose home is Google's
         String wizard = e.journal("wizard_before");
@@ -137,9 +142,9 @@ final class HomeSwitch {
         if (off == null) return false;
         String h = e.resolveHome();
         if (SetupEngine.realHome(h) && !pkg(h).equals(pkg(s.home)) && (s.home.isEmpty() || !pkg(h).equals(back))) {   // not ours: it stays
-            // 4.4 (R-611): from Android 12 on the TV may open its own home while the role is still ours: the role goes back to the home that opens already
-            if (pkg(h).equals(back) && !off.contains(back) && SetupEngine.SELF.equals(e.roleNow())) {
-                e.run("cmd role add-role-holder --user 0 android.app.role.HOME " + back);
+            // 4.4 (R-611): from Android 12 on the TV may open its own home while the role is still ours: the role goes back, whichever home opens (R-623)
+            if (SetupEngine.SELF.equals(e.roleNow())) {
+                if (!off.contains(back)) e.run("cmd role add-role-holder --user 0 android.app.role.HOME " + back);
                 if (SetupEngine.SELF.equals(e.roleNow())) return false;   // read back: with the role still ours the next start may open ours again
             }
             return !off.contains(stockPkg);

@@ -165,7 +165,8 @@ public class CharadesActivity extends GameActivity {
     private void turnEnded() { sync(); screen = Screen.TURN_END; if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); }
 
     @Override protected void onPauseChanged(boolean paused, long now) { if (game != null) { if (paused) game.pause(); else game.resume(); if (!paused && screen == Screen.ACTOR && game.clockRunning()) game.pause(); } }   // the clock waits while the actor reads the word on their phone
-    @Override protected void onEndRound() { if (game != null && screen == Screen.PLAY) { game.dropTurn(); turnEnded(); } }
+    /** the turn ends with what it has, also before its clock has started; on the turn's own result the game ends */
+    @Override protected void onEndRound() { if (game == null || !inPlay()) return; if (screen == Screen.TURN_END) { end(); return; } game.dropTurn(); turnEnded(); }
 
     // the switch keeps the points and the time: the phones are the actors' phones in turn; the actor's word goes to their phone, or stays hidden and is seen again with ▲
     @Override protected int[] goesOnWith(boolean toPhones) { return game == null || behind ? null : new int[] {2, GamePhoneRoom.MAX_PLAYERS}; }

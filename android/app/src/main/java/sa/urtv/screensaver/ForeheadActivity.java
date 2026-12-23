@@ -48,11 +48,14 @@ public class ForeheadActivity extends PartyActivity {
             startActivity(new android.content.Intent(this, CharadesActivity.class).putExtra("behind", true).putExtra("again", switching()).putExtra("teams", chips.picked("teams")).putExtra("time", chips.picked("time")).putExtra("kids", chips.picked("kids")));
             finish(); return;
         }
-        keep(); game = null; closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
+        keep(); game = null; if (allHere()) { begin(); return; }   // «العب مرة أخرى»
+        closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
     private void startWithPhones() {
-        if (takeSeats(1, GamePhoneRoom.MAX_PLAYERS, null) == null) return;   // one phone goes from forehead to forehead
+        if (takeSeats(1, GamePhoneRoom.MAX_PLAYERS, null) != null) begin();   // one phone goes from forehead to forehead
+    }
+    private void begin() {
         int n = teams(); names = n == 1 ? new String[] {S.t("كلكم سوا")} : teamNames(n); who = cast(n, false); more = null;
         List<String> recent = new ArrayList<>(GamePrefs.recent(this, id())); Collections.reverse(recent);
         deck = new CharadesWords.Deck(words, true, chips.picked("kids") == 1, recent, rnd);

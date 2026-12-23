@@ -21,7 +21,7 @@ final class Prefs {
     int surah() { return sp.getInt("surah", 1); }
     /** the station's number in stations.json; 4.3.1 put Egypt's Quran Radio in at 1: a number saved before that moves up by one, once */
     int station() {
-        int s = sp.getInt("station", 0);
+        int s = Math.max(0, sp.getInt("station", 0));   // never below the first: a damaged file's -1 closed the page at every open
         if (sp.getInt("station_order", 1) < STATION_ORDER) {
             if (sp.contains("station") && s >= 1) s++;
             sp.edit().putInt("station", s).putInt("station_order", STATION_ORDER).apply();

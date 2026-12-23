@@ -296,6 +296,8 @@ seth = scene[scene.index("    void set(boolean wanted"):].split("\n    }\n")[0]
 check("off: the scene files are read and the Couch TV pack is downloaded only after «on» is checked; shut down, the thread, the timer and the pictures go",
       seth.index("if (!on) {") < seth.index("io.execute(") < seth.index("SceneDownload.fetchIfNeeded(app, p,") and "assets" not in main.split("private void sceneTick(")[0][-400:]
       and "io.shutdownNow();" in scene and "for (Slot sl : slots) sl.release();" in scene)
+check("R-646: memory asked for in the middle of a fade: the old scene stays until the new one is fully in (no dark flash)",
+      "void trim() { if (slots[front].box.getAlpha() >= 1f) slots[1 - front].release(); }" in scene)
 check("off: the scenes' memory tier, font and pictures are asked for only when the layer is made (none at the home's start)",
       main.count("new SceneHome(this, Ram.tier(this), font(\"display\"))") == 1)
 

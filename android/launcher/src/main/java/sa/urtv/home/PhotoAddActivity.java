@@ -86,7 +86,7 @@ public final class PhotoAddActivity extends Activity {
 
     @Override protected void onDestroy() {
         alive = false;
-        worker.shutdownNow();
+        worker.shutdown();   // a photo still queued is added (BACK right after OK)
         super.onDestroy();
     }
 
@@ -104,7 +104,7 @@ public final class PhotoAddActivity extends Activity {
             List<File> roots = new ArrayList<>(IconEditorActivity.usbRoots(this));
             File ext = android.os.Environment.getExternalStorageDirectory();
             for (String d : new String[] {"Download", "Downloads", "Pictures", "DCIM"}) roots.add(new File(ext, d));
-            for (File r : roots) IconEditorActivity.walk(r, 0, found);
+            for (File r : roots) if (alive) IconEditorActivity.walk(r, 0, found);
             runOnUiThread(() -> {
                 if (!alive) return;
                 files.clear();
@@ -198,6 +198,7 @@ public final class PhotoAddActivity extends Activity {
             img.setImageBitmap(null);
             img.setTag(f);
             worker.execute(() -> {
+                if (!alive) return;
                 final Bitmap t = IconEditorActivity.decode(f, dp(SIDE));
                 runOnUiThread(() -> { if (alive && img.getTag() == f) img.setImageBitmap(t); });
             });

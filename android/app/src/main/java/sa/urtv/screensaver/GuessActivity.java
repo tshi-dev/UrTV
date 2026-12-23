@@ -38,13 +38,16 @@ public class GuessActivity extends PartyActivity {
     private void go(Screen s) { screen = s; mark(); redraw(); }
 
     private void start() {
-        keep(); game = null; closePhones();
-        if (bank == null) { toast(S.t("قريبًا")); go(Screen.SETUP); return; }
-        if (!openPhones()) { go(Screen.SETUP); return; }
+        keep(); game = null;
+        if (bank == null) { closePhones(); toast(S.t("قريبًا")); go(Screen.SETUP); return; }
+        String[] same = samePeople(); if (same != null) { begin(same); return; }   // «العب مرة أخرى»
+        closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
     private void startWithPhones() {
-        String[] in = takeSeats(GuessGame.MIN_PLAYERS, GuessGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in == null) return;
+        String[] in = takeSeats(GuessGame.MIN_PLAYERS, GuessGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in != null) begin(in);
+    }
+    private void begin(String[] in) {
         names = in; who = cast(in.length, true); score = new GameScore(in.length);
         game = new GuessGame(in.length, GuessGame.pick(bank, GuessGame.ROUNDS[chips.picked("count")], chips.picked("kids") == 1, new HashSet<>(GamePrefs.recent(this, id())), rnd), rnd);
         answerMs = GuessGame.ANSWER_SECONDS[chips.picked("time")] * 1000L; bidMs = answerMs == 0 ? 0 : GuessGame.BID_SECONDS[1] * 1000L;

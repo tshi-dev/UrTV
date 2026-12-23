@@ -27,9 +27,11 @@ public final class CityKeepRun {
         @Override public String getString(String k, String def) { return mem.containsKey(k) ? mem.get(k) : def; }
         @Override public SharedPreferences.Editor edit() {
             final Map<String, String> pending = new HashMap<>();
+            final boolean[] clear = {false};
             return new SharedPreferences.Editor() {
                 @Override public SharedPreferences.Editor putString(String k, String v) { pending.put(k, v); return this; }
-                @Override public boolean commit() { mem.putAll(pending); disk.files.put(name, new HashMap<>(mem)); return true; }
+                @Override public SharedPreferences.Editor clear() { clear[0] = true; return this; }
+                @Override public boolean commit() { if (clear[0]) mem.clear(); mem.putAll(pending); disk.files.put(name, new HashMap<>(mem)); return true; }
                 @Override public void apply() { mem.putAll(pending); }   // never reaches the disk before the power cut
             };
         }
@@ -61,6 +63,12 @@ public final class CityKeepRun {
               && "SA".equals(s.getString("cityCountry", "")));
         Ctx again = new Ctx(disk);   // and it was written to the disk at once
         check("...written at once: it outlives the next power cut too", "الدمام".equals(again.getSharedPreferences("settings", 0).getString("cityName", "الرياض")));
+
+        // R-639: a restored backup of a TV with no city chosen: the kept one does not come back as if the settings were lost
+        check("a city forgotten on purpose stays forgotten after a restart", CityKeep.forget(again));
+        disk.files.remove("settings");
+        Ctx fresh = new Ctx(disk);
+        check("...and nothing brings it back", !CityKeep.restore(fresh, fresh.getSharedPreferences("settings", 0)));
 
         // the old way (apply) is what lost it: shown here so the fake disk is honest
         Disk old = new Disk();

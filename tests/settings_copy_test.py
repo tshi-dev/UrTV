@@ -58,5 +58,5 @@ with tempfile.TemporaryDirectory() as tmp:
     if r.returncode == 0:
         r = subprocess.run(["java", "-cp", tmp, "sa.urtv.screensaver.SettingsCopyRun"], capture_output=True, text=True)
         print(r.stdout, end="")
-        failed += r.returncode != 0 or r.stdout.count("PASS ") != 9
+        failed += r.returncode != 0 or r.stdout.count("PASS ") != 10
 sys.exit(1 if failed else 0)

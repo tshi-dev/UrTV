@@ -36,7 +36,7 @@ The list in `PHONE_GAMES` grows as each game gets the switch («الكلمة ا�
   yourself or out of range, a secret is answered once, an actor's buttons are only the ones the card offers.
 - `tiles`, `hold` and `say` cards carry what one phone draws in `x`, written by the TV: a hand goes to its owner alone, and nothing says who the odd one is before the TV shows it. One answer per card, so two taps at once count once.
 - Names: letters, digits, single spaces, 12 characters, nothing that reads as a link. Once the game starts nobody new can join; a known phone can come back.
-- The room closes with the game's screen (Back from the lobby, leaving the game). A phone that goes away is not waited for forever: the host can go on.
+- The room closes with the game's screen (Back from the lobby, leaving the game): first the room, and its server 2 s later, so every phone hears «أُغلقت الغرفة». While the TV shows the code the lobby takes phones with no time limit; behind another screen (HOME) it stops taking new ones after 10 minutes, until the code is shown again. A phone that goes away is not waited for forever: the host can go on.
 
 ## Files
 `PhoneRoom` (what the server needs), `GamePhoneRoom` (the rules of the room: seats, cards, answers), `PhonePlay` (opens the room and the server),

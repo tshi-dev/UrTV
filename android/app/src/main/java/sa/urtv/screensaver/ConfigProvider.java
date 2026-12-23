@@ -164,13 +164,14 @@ public class ConfigProvider extends ContentProvider {
                 return out;
             }
             case "phone_games_restore": {   // 4.4 «نسخة احتياطية»: the games' settings the person confirmed on the home's screen
-                java.util.Map<String, Object> vals = SettingsCopyRule.decode(extras == null ? null : extras.getString("copy"));
+                java.util.Map<String, Object> vals = SettingsCopyRule.decodeBackup(extras == null ? null : extras.getString("copy"));
                 int n = vals == null ? -1 : 0;
                 if (vals != null) for (java.util.Map.Entry<String, java.util.Map<String, Object>> file : GamesCopy.split(vals).entrySet()) {
                     android.content.SharedPreferences.Editor e = c.getSharedPreferences(file.getKey(), Context.MODE_PRIVATE).edit();
                     for (java.util.Map.Entry<String, Object> v : file.getValue().entrySet()) {
                         Object x = v.getValue();
-                        if (x instanceof Boolean) e.putBoolean(v.getKey(), (Boolean) x);
+                        if (x == null) e.remove(v.getKey());
+                        else if (x instanceof Boolean) e.putBoolean(v.getKey(), (Boolean) x);
                         else if (x instanceof Integer) e.putInt(v.getKey(), (Integer) x);
                         else e.putString(v.getKey(), (String) x);
                         n++;

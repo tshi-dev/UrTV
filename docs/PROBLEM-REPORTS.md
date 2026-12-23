@@ -15,6 +15,6 @@ looks like an address, a mail or a file is taken out (`ProblemReport.clean`). Wh
 
 **When:** at the end of such a run, else at the next opening of the setup's page (no internet, our app closed in the middle). The same trouble is sent once a day. A setup that went well sends nothing.
 
-**The service** (the same as docs/COUNTS.md): one table of (number, day, text), 200 a day at most, each thrown away after 90 days. No address reads them; only the owner does, in their own account.
+**The service** (the same as docs/COUNTS.md): one table of (number, day, text), 200 a day at most (one more is answered 429, and the TV keeps it for the next opening of the setup's page), each thrown away after 90 days. No address reads them; only the owner does, in their own account.
 
 Code: `ProblemReport` (no Android in it), `ProblemSender`, `SetupRunner` (`Host.trouble`). Test: `tests/problem_report_test.py`.
