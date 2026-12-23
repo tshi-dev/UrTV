@@ -72,7 +72,7 @@ public class FactoryActivity extends Activity {
         page(S.t("تخلّص من واجهة المصنع"), look.text);
         col.addView(text(S.t("هذي الخطوة تعطّل (ما تحذف) تطبيقات واجهة المصنع في تلفزيونك، ويصير UrTV هو الأساس."), 17, "Regular", look.sub), lp(dp(8)));
         col.addView(text(S.t("أول شيء نفحص التلفزيون ونعرض لك بالضبط وش بيتعطّل، وما نغيّر شيء قبل ما تتأكد مرتين."), 17, "Regular", look.sub), lp(dp(8)));
-        col.addView(text(S.t("قد يظهر على الشاشة سؤال «السماح بتصحيح USB؟»: اضغط «سماح»."), 17, "Regular", look.sub), lp(dp(8)));
+        col.addView(text(S.t("قد يظهر على الشاشة سؤال السماح بتصحيح USB: اضغط سماح."), 17, "Regular", look.sub), lp(dp(8)));
         col.addView(text(S.t("وتقدر ترجّع كل شيء بضغطة وحدة."), 17, "Regular", look.sub), lp(dp(16)));
         LinearLayout row = row();
         View back = button(S.t("رجوع"), v -> finish());
@@ -85,7 +85,7 @@ public class FactoryActivity extends Activity {
 
     /** this TV is read over its own ADB (nothing is changed): the plan, or the reason it is refused */
     private void check() {
-        message(S.t("نفحص هذا التلفزيون…"), S.t("قد يظهر على الشاشة سؤال «السماح بتصحيح USB؟»: اضغط «سماح»."), null);
+        message(S.t("نفحص هذا التلفزيون…"), S.t("قد يظهر على الشاشة سؤال السماح بتصحيح USB: اضغط سماح."), null);
         busy = true;
         new Thread(() -> {
             SetupEngine.FactoryOffer o = null;
@@ -97,7 +97,7 @@ public class FactoryActivity extends Activity {
                 if (host == null) { android.util.Log.i("UrTVFactory", "path " + path + ": the TV has no address on the network"); continue; }
                 android.util.Log.i("UrTVFactory", "path " + (path == 0 ? "loopback" : "network address") + ": trying for " + PROMPT_MS / 1000 + " s");
                 SaverHold.begin(getApplicationContext());   // no screensaver over the question
-                try (SetupSession s = SetupSession.open(this, host, PROMPT_MS, () -> ui.post(() -> { if (!isFinishing() && !isDestroyed()) message(S.t("نفحص هذا التلفزيون…"), S.t("اضغط «سماح» في سؤال تصحيح USB على الشاشة."), null); }), line -> { })) {
+                try (SetupSession s = SetupSession.open(this, host, PROMPT_MS, () -> ui.post(() -> { if (!isFinishing() && !isDestroyed()) message(S.t("نفحص هذا التلفزيون…"), S.t("اضغط سماح في سؤال تصحيح USB على الشاشة."), null); }), line -> { })) {
                     SaverHold.end();
                     o = s.engine.factoryOffer();
                     android.util.Log.i("UrTVFactory", "offer (" + (path == 0 ? "loopback" : "network address") + "): " + (o.refusal == null ? "ok, " + o.packages.size() + " packages" : "refused: " + o.refusal));
@@ -113,7 +113,7 @@ public class FactoryActivity extends Activity {
                 String route = PairRoute.why(this);
                 android.util.Log.i("UrTVFactory", "5555 did not answer; paired route: " + route);
                 if ("old_android".equals(route)) {   // fail closed: today's reason, and that this TV has no wireless debugging
-                    o = new SetupEngine.FactoryOffer(whyNot(why) + "\n\n" + S.t("هذا التلفزيون ما فيه التصحيح اللاسلكي (أندرويد ١٠ أو أقدم). شغّل «تصحيح USB» من خيارات المطوّر، وأعد تشغيل التلفزيون، وجرّب من جديد."), "", new ArrayList<String>());
+                    o = new SetupEngine.FactoryOffer(whyNot(why) + "\n\n" + S.t("هذا التلفزيون ما فيه التصحيح اللاسلكي (أندرويد ١٠ أو أقدم). شغّل تصحيح USB من خيارات المطوّر، وأعد تشغيل التلفزيون، وجرّب من جديد."), "", new ArrayList<String>());
                 } else if ("paired".equals(route)) {
                     o = pairedOffer();
                 } else {
@@ -138,7 +138,7 @@ public class FactoryActivity extends Activity {
             android.util.Log.w("UrTVFactory", "paired route failed: " + m);
             return new SetupEngine.FactoryOffer("no_port".equals(m)
                 ? S.t("التصحيح اللاسلكي انطفأ بعد إعادة التشغيل (هذا التلفزيون يطفيه كل مرة). شغّله من خيارات المطوّر، وارجع هنا: ما تحتاج تقرن من جديد.")
-                : S.t("تم الإقران لكن ما قدرنا نتصل بالتلفزيون بعده. تأكد أن «تصحيح الأخطاء اللاسلكي» شغّال وجرّب من جديد."), "", new ArrayList<String>());
+                : S.t("تم الإقران لكن ما قدرنا نتصل بالتلفزيون بعده. تأكد أن تصحيح الأخطاء اللاسلكي شغّال وجرّب من جديد."), "", new ArrayList<String>());
         }
     }
 
@@ -169,10 +169,10 @@ public class FactoryActivity extends Activity {
         if ("armed".equals(st)) return S.t("جاهز: اكتب الرمز من صفحة الجوال.");
         if ("pairing".equals(st)) return S.t("نقرن…");
         if ("failed".equals(st)) {
-            return "no_dialog".equals(why) ? S.t("ما ظهرت نافذة «إقران الجهاز برمز الإقران». افتحها وجرّب الرمز من جديد.")
+            return "no_dialog".equals(why) ? S.t("ما ظهرت نافذة إقران الجهاز برمز الإقران. افتحها وجرّب الرمز من جديد.")
                 : "wrong".equals(why) ? S.t("ما انقبل الرمز. اكتب الرمز الجديد الظاهر على التلفزيون.") : S.t("ما قدرنا نقرن. جرّب من جديد.");
         }
-        return S.t("اضغط «ابدأ الإقران».");
+        return S.t("اضغط ابدأ الإقران.");
     }
 
     /** 5555 did not answer: pair this TV by wireless debugging, the six digits typed on the phone page while Settings keeps its dialog open ({@code needAddon}: install the add-on first) */
@@ -180,10 +180,10 @@ public class FactoryActivity extends Activity {
         col.removeAllViews();
         pairShown = true;
         col.addView(text(S.t("إقران التلفزيون من الجوال"), 22, "Medium", look.text), lp(dp(8)));
-        col.addView(text(S.t("هذا التلفزيون ما عرض سؤال «السماح بتصحيح USB؟» لتطبيقنا. نقدر نقرنه بالتصحيح اللاسلكي، وتحتاج جوالك لأن رمز الإقران يظهر في نافذة لازم تبقى مفتوحة."), 17, "Regular", look.sub), lp(dp(12)));
+        col.addView(text(S.t("هذا التلفزيون ما عرض سؤال السماح بتصحيح USB لتطبيقنا. نقدر نقرنه بالتصحيح اللاسلكي، وتحتاج جوالك لأن رمز الإقران يظهر في نافذة لازم تبقى مفتوحة."), 17, "Regular", look.sub), lp(dp(12)));
         View first = null;
         if (needAddon) {
-            col.addView(text(S.t("الإقران اللاسلكي يحتاج «إضافات تلفزيونك». ثبّتها أول (ما تحتاج كمبيوتر)، وبعدها ارجع هنا."), 17, "Medium", look.accent), lp(dp(8)));
+            col.addView(text(S.t("الإقران اللاسلكي يحتاج إضافات تلفزيونك. ثبّتها أول (ما تحتاج كمبيوتر)، وبعدها ارجع هنا."), 17, "Medium", look.accent), lp(dp(8)));
             LinearLayout r0 = row();
             first = button(S.t("ثبّت إضافات تلفزيونك"), v -> {
                 going = true;
@@ -191,9 +191,9 @@ public class FactoryActivity extends Activity {
             });
             r0.addView(first, bw(false));
         }
-        for (String step : new String[] {S.t("١. اضغط «ابدأ الإقران»، وافتح صفحة الجوال وامسح رمزها (لو جوالك متصل ما تحتاج)."),
-                S.t("٢. من خيارات المطوّر شغّل «تصحيح الأخطاء اللاسلكي» ثم اضغط «إقران الجهاز برمز الإقران». يظهر رمز من ٦ أرقام: اترك النافذة مفتوحة."),
-                S.t("٣. في صفحة الجوال افتح «إقران التلفزيون» واكتب الرمز."),
+        for (String step : new String[] {S.t("١. اضغط ابدأ الإقران، وافتح صفحة الجوال وامسح رمزها (لو جوالك متصل ما تحتاج)."),
+                S.t("٢. من خيارات المطوّر شغّل تصحيح الأخطاء اللاسلكي ثم اضغط إقران الجهاز برمز الإقران. يظهر رمز من ٦ أرقام: اترك النافذة مفتوحة."),
+                S.t("٣. في صفحة الجوال افتح إقران التلفزيون واكتب الرمز."),
                 S.t("٤. ارجع هنا بزر الرجوع: يكمل الفحص وحده.")})
             col.addView(text(step, 17, "Regular", look.text), lp(dp(6)));
         LinearLayout row = row();
@@ -204,7 +204,7 @@ public class FactoryActivity extends Activity {
                     final boolean armed = PairBridge.arm(FactoryActivity.this);
                     ui.post(() -> {
                         if (isFinishing() || isDestroyed()) return;
-                        if (!armed) { pairLine.setText(S.t("الإقران اللاسلكي يحتاج «إضافات تلفزيونك». ثبّتها أول (ما تحتاج كمبيوتر)، وبعدها ارجع هنا.")); return; }
+                        if (!armed) { pairLine.setText(S.t("الإقران اللاسلكي يحتاج إضافات تلفزيونك. ثبّتها أول (ما تحتاج كمبيوتر)، وبعدها ارجع هنا.")); return; }
                         pairLine.setText(pairWords("armed", ""));
                         going = true;
                         try { startActivity(new android.content.Intent().setClassName(getPackageName(), "sa.urtv.home.PhoneActivity")); } catch (RuntimeException e) { android.util.Log.w("UrTVFactory", "the phone page's screen did not open"); }
@@ -268,9 +268,9 @@ public class FactoryActivity extends Activity {
     private String whyNot(String why) {
         if (why.contains("debugging is off")) return S.t("تصحيح USB مطفأ في هذا التلفزيون، وهذه الخطوة تحتاجه (وتحتاجه الاستعادة). فعّله من إعدادات المطوّرين ثم جرّب.");
         if (why.contains("not accepted") || why.isEmpty())
-            return S.t("هذا التلفزيون ما عرض سؤال «السماح بتصحيح USB؟» لتطبيقنا، فما نقدر نسوّي هذه الخطوة منه. ما غيّرنا شيئًا، وUrTV يشتغل ممتاز بدونها. وإن كان جهاز آخر موصول بالتلفزيون عبر adb فافصله وجرّب.");
-        if (why.contains("did not respond")) return S.t("التلفزيون ما ردّ على اتصال التصحيح. أطفئ «تصحيح USB» وشغّله من إعدادات المطوّرين ثم جرّب.");
-        if (why.contains("rejected")) return S.t("التلفزيون رفض مفتاح التطبيق. من إعدادات المطوّرين اختر «إلغاء تصريحات تصحيح USB» ثم جرّب من جديد.");
+            return S.t("هذا التلفزيون ما عرض سؤال السماح بتصحيح USB لتطبيقنا، فما نقدر نسوّي هذه الخطوة منه. ما غيّرنا شيئًا، وUrTV يشتغل ممتاز بدونها. وإن كان جهاز آخر موصول بالتلفزيون عبر adb فافصله وجرّب.");
+        if (why.contains("did not respond")) return S.t("التلفزيون ما ردّ على اتصال التصحيح. أطفئ تصحيح USB وشغّله من إعدادات المطوّرين ثم جرّب.");
+        if (why.contains("rejected")) return S.t("التلفزيون رفض مفتاح التطبيق. من إعدادات المطوّرين اختر إلغاء تصريحات تصحيح USB ثم جرّب من جديد.");
         return S.t("ما قدرنا نكلّم التلفزيون: تأكد من تفعيل تصحيح USB، وافصل أي كمبيوتر موصول بالتلفزيون عبر adb، ثم جرّب.");
     }
 
@@ -287,7 +287,7 @@ public class FactoryActivity extends Activity {
         col.addView(text(S.t("هذا اللي بنعطّله في هذا التلفزيون بالضبط:"), 17, "Regular", look.sub), lp(dp(8)));
         col.addView(text(names(offer.packages), 17, "Regular", look.text), lp(dp(12)));
         col.addView(text(S.t("يبقى محميًّا ولا نلمسه: الواي فاي والبلوتوث والصوت والبث (Chromecast وAirPlay) ومداخل HDMI ولوحات المفاتيح وكل ما في قائمة الخصائص المحمية."), 17, "Regular", look.sub), lp(dp(12)));
-        col.addView(text(S.t("للتراجع: «رجّع واجهة المصنع» في هذي الشاشة نفسها، ويرجع تلقائيًا لو توقف تلفزيونك مرتين عند التشغيل. اترك تصحيح USB شغّالًا ما دام هذا مفعّلًا."), 17, "Regular", look.sub), lp(dp(16)));
+        col.addView(text(S.t("للتراجع: اضغط رجّع واجهة المصنع في هذي الشاشة نفسها، وترجع تلقائيًا لو توقف تلفزيونك مرتين عند التشغيل. اترك تصحيح USB شغّالًا ما دام هذا مفعّلًا."), 17, "Regular", look.sub), lp(dp(16)));
         LinearLayout row = row();
         View cancel = button(S.t("إلغاء"), v -> finish());
         row.addView(cancel, bw(false));
@@ -316,7 +316,7 @@ public class FactoryActivity extends Activity {
                 r = s.engine.factoryOff();
                 if (r.status == SetupEngine.Status.DONE) new FileStore(this).put(BootGuard.FILE, BootGuard.fresh(System.currentTimeMillis()).text());
             } catch (Exception e) {
-                r = new SetupEngine.Result(SetupEngine.Status.FAILED, S.t("انقطع الاتصال بالتلفزيون أثناء التعطيل. «رجّع واجهة المصنع» يرجّع كل ما تغيّر."));
+                r = new SetupEngine.Result(SetupEngine.Status.FAILED, S.t("انقطع الاتصال بالتلفزيون أثناء التعطيل. زر رجّع واجهة المصنع يرجّع كل ما تغيّر."));
             }
             final SetupEngine.Result res = r;
             ui.post(() -> { if (isFinishing() || isDestroyed()) return; busy = false; if (res.status == SetupEngine.Status.DONE) showOn(); else message(S.t("ما اكتمل"), S.tv(res.message), new String[] {S.t("رجوع")}); });

@@ -40,7 +40,7 @@ check("in the TV's apps list (LAUNCHER and LEANBACK_LAUNCHER), no other screen t
       and man.count("<activity\n") == 2 and man.count("<activity-alias") == 1 and 'android:name="sa.urtv.home.setup.FallbackHomeActivity"\n            android:exported="false"' in man and 'android:protectionLevel="signature"' in man and '<package android:name="sa.urtv.home" />' in man)
 check("one big button «رجّع التلفزيون كما كان», over the TV's own adb (127.0.0.1:5555), the plan's commands only, and it says what it did",
       'text("رجّع التلفزيون كما كان"' in act and 'AdbClient.connect("127.0.0.1", 5555' in act and "for (String c : p.commands) adb.run(c);" in act
-      and "شغّلنا " in act and "زر الرئيسية يفتح الشاشة الأصلية الآن" in act and "أطفأنا «إضافات تلفزيونك»" in act)
+      and "شغّلنا " in act and "زر الرئيسية يفتح الشاشة الأصلية الآن" in act and "أطفأنا إضافات تلفزيونك" in act)
 check("the home answers its ledger (what our setup turned off) to our key only", 'case ExtrasWords.LEDGER:' in text(SETUP.parent / "ExtrasBridge.java") and "public static String ledger(Context c)" in text(SETUP / "SetupHook.java"))
 wf = text(ROOT / ".github/workflows/android.yml")
 check("CI builds it and publishes urtv-rescue.apk with the others", "cp android/rescue/build/outputs/apk/release/rescue-release.apk urtv-rescue.apk" in wf and wf.count("            urtv-rescue.apk") == 4)   # the artifact, apk-latest, the numbered release, apk-next

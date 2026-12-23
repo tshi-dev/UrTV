@@ -70,7 +70,7 @@ check("4. AdbClient waits for the answer half a second at a time (Android 11+ to
       and "@Override public boolean cancelled() { return approval != null && approval.cancelled(); }" in host)
 check("4. the screen sees the prompt close (its focus back) and the runner counts «إلغاء» after 6 s with no answer; the words are the owner's; «جهّز كل شي» again",
       "r.promptClosed(System.currentTimeMillis())" in act and "CANCEL_GRACE_MS = 6000" in runner and "@Override public boolean cancelled() { return promptCancelled(host.now()); }" in runner
-      and 'CANCELLED_TEXT = "ضغطت «إلغاء». اضغط «جهّز كل شي» مرة ثانية واختر «السماح دائماً».' in runner and "if (e.retry)" in act)
+      and 'CANCELLED_TEXT = "ضغطت إلغاء. اضغط ابدأ مرة ثانية واختر السماح دائماً.' in runner and "if (e.retry)" in act)
 check("4. the setup page never closes by itself: its only finish() is «تم»", act.count("finish();") == 1 and act.index("finish();") > act.index('button(S.t("تم"))'))
 # 5. the window
 oc = act[act.index("protected void onCreate(Bundle b)"):act.index("FrameLayout frame = page.page;") + 40]

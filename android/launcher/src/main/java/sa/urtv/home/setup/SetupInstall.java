@@ -118,7 +118,7 @@ final class SetupInstall {
         String old = tv.tail1("settings get global " + VERIFIER).trim();
         if (old.isEmpty() || !old.matches("null|[0-9]+")) return "Failure [Play Protect refused, and the TV did not say what its ADB check is]";
         store.put(VERIFIER_BEFORE, old + "\n");   // before the change: the undo puts it back if this run is cut off
-        out.line("Play Protect رفض التثبيت من ADB: أوقفنا فحصه لهذا التثبيت فقط، ونرجعه بعده مباشرة. إن ظهرت على التلفزيون رسالة Play Protect فاضغط «تثبيت على أي حال».");
+        out.line("Play Protect رفض التثبيت من ADB: أوقفنا فحصه لهذا التثبيت فقط، ونرجعه بعده مباشرة. إن ظهرت على التلفزيون رسالة Play Protect فاضغط تثبيت على أي حال.");
         try {
             tv.run("settings put global " + VERIFIER + " 0");
             said = install(apk, pkg);
@@ -146,7 +146,7 @@ final class SetupInstall {
         Apk apk = apks.download(url);
         if (apk == null) {
             if (installed) return skipped("ما قدرنا ننزّل آخر نسخة من شاشة التوقف (الإنترنت؟)، فبقيت النسخة المثبّتة.");
-            return failed("ما قدرنا ننزّل شاشة التوقف (الإنترنت؟). تأكد من الاتصال ثم اضغط «جهّز كل شي» مرة ثانية.");
+            return failed("ما قدرنا ننزّل شاشة التوقف (الإنترنت؟). تأكد من الاتصال ثم اضغط ابدأ مرة ثانية.");
         }
         try {
             if (installed) {
@@ -180,22 +180,22 @@ final class SetupInstall {
         Apk apk = apks.download(UpdateRules.BASE + "urtv-extras.apk");
         if (apk == null) apk = apks.download(UpdateRules.NEXT_BASE + "urtv-extras.apk");
         if (apk == null) {
-            if (installed) return done("«إضافات تلفزيونك» مثبّتة (ما قدرنا ننزّل أحدث منها).");
-            return failed("ما قدرنا ننزّل «إضافات تلفزيونك» (الإنترنت؟).");
+            if (installed) return done("إضافات تلفزيونك مثبّتة (ما قدرنا ننزّل أحدث منها).");
+            return failed("ما قدرنا ننزّل إضافات تلفزيونك (الإنترنت؟).");
         }
         try {
             if (installed) {
                 String why = UpdateRules.verify(pkg, apk.pkg, apks.installedCode(pkg), apk.code, apks.installedSigners(pkg), apk.signers);
-                if ("not_newer".equals(why)) return done("«إضافات تلفزيونك» مثبّتة وبآخر نسخة.");
-                if (why != null) return failed("نسخة «إضافات تلفزيونك» التي على التلفزيون ليست منّا، فما ثبّتنا فوقها ولا أزلناها.");
+                if ("not_newer".equals(why)) return done("إضافات تلفزيونك مثبّتة وبآخر نسخة.");
+                if (why != null) return failed("نسخة إضافات تلفزيونك التي على التلفزيون ليست منّا، فما ثبّتنا فوقها ولا أزلناها.");
             } else {
                 String why = InstallRules.fresh(pkg, apk.pkg, apks.selfSigners(), apk.signers);
                 if (why != null) return failed("الملف الذي نزل غير موقّع بمفتاح تطبيقنا، فما ثبّتناه (" + why + ").");
                 remember(pkg);   // before the install: «تراجع» removes it
             }
             String said = installWithVerifier(apk, pkg);
-            if (said.contains("Success")) return done("ثبّتنا «إضافات تلفزيونك».");
-            return failed("لم يقبل التلفزيون تثبيت «إضافات تلفزيونك»: " + firstLine(said));
+            if (said.contains("Success")) return done("ثبّتنا إضافات تلفزيونك.");
+            return failed("لم يقبل التلفزيون تثبيت إضافات تلفزيونك: " + firstLine(said));
         } finally {
             apk.delete.run();
         }

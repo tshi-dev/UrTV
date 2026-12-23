@@ -42,7 +42,7 @@ check("the progress screen (design/43): five phases on a rail (a tick done, the 
       all(w in act for w in ("private static final String[][] PHASES", "SetupProgressView.Model modelOf(", "progress.show(modelOf(r, false))", "m.prompt = r.promptWaiting();", "m.promptLate = r.promptLate();"))
       and all(w in pv for w in ("private final class Mark extends View", "private final class DialogArt extends View", "promptCard.setVisibility(showPrompt ? VISIBLE : GONE);", "running.setVisibility(!showPrompt && !m.finished ? VISIBLE : GONE);")))
 check("the counts follow the person's digits setting (the screens' DigitsText)", "DigitsText.convert(s, Digits.latin())" in act)
-check("the 20 s notice is the owner's wording", 'PROMPT_LATE = "ما ظهرت الرسالة؟ أعد تشغيل التلفزيون وافتح «إعداد تلفزيوني» واضغط «جهّز كل شي» وخلك عند التلفزيون"' in runner)
+check("the 20 s notice is the owner's wording", 'PROMPT_LATE = "ما ظهرت الرسالة؟ أعد تشغيل التلفزيون وافتح إعداد تلفزيوني واضغط ابدأ وخلك عند التلفزيون"' in runner)
 check("a run lives in a foreground service (it outlives the screen), not exported", 'android:name=".setup.SetupService" android:exported="false"' in manifest
       and "startForeground(" in service and "startForegroundService" in service)
 check("the TV's start resumes a full run when it restarted the TV on purpose, or (4.3.3) when a restart nobody asked for cut it (twice at most); 4.4: the ADB key is kept between the steps",
@@ -165,6 +165,8 @@ check("4.4: the full measure only when asked (Options.fullMeasure, kept across t
 check("4.4 (R2): the end is written for every full run that ends, let go when a new run starts, shown by the setup screen of a new process, and said once at UrTV's next start when it was bad",
       'host.store().put(END_FILE, (e.bad ? "bad" : "ok")' in SR and 'try { host.store().put(END_FILE, ""); }' in SR and "SetupRunner.get().restoreEnd(new FileStore(this));" in SA
       and "endNotSeen(app);" in SH and 'store.put(SetupRunner.END_FILE, "bad told\\n"' in SH)
+check("R17o (R-672): an end, a cancelled prompt and a reason the version before wrote with « » are read as today's sentences (the retry button and the English still know them)",
+      got.get("R17o") == "R17o retry=true done=true keep=true none=true late=true", got.get("R17o"))
 check("4.4: the full measure is a tester's switch only (dock.sh debug fullmeasure, DebugFlags), no button; the PC's is run.sh --measure",
       'o.fullMeasure = sa.urtv.home.DebugFlags.on(this, "fullmeasure");' in SA and '"fullmeasure"' in (ROOT / "android/launcher/src/main/java/sa/urtv/home/DebugFlags.java").read_text(encoding="utf-8")
       and "|fullmeasure)" in (ROOT / "optimize/dock.sh").read_text(encoding="utf-8") and "dock.sh debug fullmeasure on" in (ROOT / "docs/SETTINGS.md").read_text(encoding="utf-8"))

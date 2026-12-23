@@ -90,7 +90,7 @@ public final class RescueActivity extends Activity {
         state.setText(S.t("نرجّع الشاشة الأصلية…"));
         final Context app = getApplicationContext();
         new Thread(() -> HomeState.failByPerson(app), "rescue-asked").start();
-        handler.postDelayed(() -> { if (!isFinishing()) state.setText(S.t("إذا ما ظهرت الشاشة الأصلية، اضغط «إعدادات الشاشة الرئيسية» واخترها.")); }, SETTLE_MS);
+        handler.postDelayed(() -> { if (!isFinishing()) state.setText(S.t("إذا ما ظهرت الشاشة الأصلية، اضغط إعدادات الشاشة الرئيسية واخترها.")); }, SETTLE_MS);
     }
 
     private void openStock() {

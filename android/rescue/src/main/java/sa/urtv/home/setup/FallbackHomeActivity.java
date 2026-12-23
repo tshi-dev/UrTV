@@ -69,11 +69,11 @@ public class FallbackHomeActivity extends Activity {
         page.page.setBackgroundColor(T.page);
         page.title.setText("تلفزيونك بدون شاشة رئيسية");
         col = page.content;
-        col.addView(text("الشاشة الرئيسية الأصلية لتلفزيونك موقوفة، وUrTV ما عاد موجوداً. هذي الشاشة الاحتياطية من «إنقاذ تلفزيونك» حتى ترجّعها.", 17, T.text, false));
+        col.addView(text("الشاشة الرئيسية الأصلية لتلفزيونك موقوفة، وUrTV ما عاد موجوداً. هذي الشاشة الاحتياطية من إنقاذ تلفزيونك حتى ترجّعها.", 17, T.text, false));
         TextView first = button("رجّع واجهة المصنع", v -> open(new Intent(this, RescueActivity.class)));
         col.addView(first);
         col.addView(button("افتح الإعدادات", v -> open(new Intent(Settings.ACTION_SETTINGS))));
-        col.addView(text("بدون كمبيوتر: الإعدادات ← التطبيقات ← كل التطبيقات (أو «إظهار تطبيقات النظام») ← الشاشة الرئيسية الأصلية (Google TV أو Android TV Home أو شاشة الشركة) ← تفعيل، ثم اضغط زر الرئيسية.", 14, T.warn, false));
+        col.addView(text("بدون كمبيوتر: الإعدادات ← التطبيقات ← كل التطبيقات (أو إظهار تطبيقات النظام) ← الشاشة الرئيسية الأصلية (Google TV أو Android TV Home أو شاشة الشركة) ← تفعيل، ثم اضغط زر الرئيسية.", 14, T.warn, false));
         if (ours() != null) col.addView(button("افتح UrTV", v -> open(ours())));
         List<Intent> apps = apps();
         if (!apps.isEmpty()) {

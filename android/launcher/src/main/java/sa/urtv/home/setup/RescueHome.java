@@ -25,8 +25,8 @@ final class RescueHome {
         "com.google.android.tungsten.setupwraith", "com.android.tv.settings", "com.android.settings",
     };
 
-    static final String NEED = "«عطّل واجهة المصنع» يحتاج تطبيق «إنقاذ تلفزيونك» مثبّتاً أولاً، حتى لا تبقى الشاشة سوداء لو حُذف UrTV يوماً. ثبّته من «جهّز كل شي» ثم ارجع هنا. ما تغيّر شيء.";
-    static final String NOT_ARMED = "ما قبل التلفزيون تجهيز «إنقاذ تلفزيونك» كشاشة احتياطية، فما عطّلنا واجهة المصنع. ما تغيّر شيء.";
+    static final String NEED = "تعطيل واجهة المصنع يحتاج تطبيق إنقاذ تلفزيونك مثبّتاً أولاً، حتى لا تبقى الشاشة سوداء لو حُذف UrTV يوماً. ثبّته من إعداد تلفزيوني ثم ارجع هنا. ما تغيّر شيء.";
+    static final String NOT_ARMED = "ما قبل التلفزيون تجهيز إنقاذ تلفزيونك كشاشة احتياطية، فما عطّلنا واجهة المصنع. ما تغيّر شيء.";
     static final String NOT_NEEDED = "زر الرئيسية في هذا التلفزيون يفتح UrTV بدون تعطيل واجهة المصنع، فما نحتاج نعطّلها. تبقى شغّالة احتياطاً.";
 
     /** the rescue's alias answers Home now (the HOMES answer, read back after ARM) */

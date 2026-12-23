@@ -14,7 +14,7 @@ final class HomeFails {
     /** the short guide on the computer, the README's way in for an agent */
     static final String GUIDE_URL = "https://github.com/tshi-dev/UrTV/blob/master/docs/SETUP-PROMPT.md";
     static final String LINE = "جرّب الإعداد بمساعد ذكي من الكمبيوتر";
-    static final String GUIDE = "على هذا التلفزيون ما نجح تبديل الشاشة الرئيسية من هنا مرتين. افتح على الكمبيوتر مساعداً ذكياً (مثل Claude Code) في مجلد UrTV وقل له: «اقرأ docs/SETUP-PROMPT.md وجهّز تلفزيوني». امسح الرمز لترى الدليل.";
+    static final String GUIDE = "على هذا التلفزيون ما نجح تبديل الشاشة الرئيسية من هنا مرتين. افتح على الكمبيوتر مساعداً ذكياً (مثل Claude Code) في مجلد UrTV، واطلب منه يقرأ docs/SETUP-PROMPT.md ويجهّز تلفزيونك. امسح الرمز لترى الدليل.";
 
     static int count(String text) {
         if (text == null) return 0;

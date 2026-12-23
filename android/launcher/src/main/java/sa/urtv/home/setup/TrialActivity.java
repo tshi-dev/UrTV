@@ -111,9 +111,9 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
             case ASK: {
                 boolean hand = HomeTrial.LIVE.byHand();
                 col.addView(text(hand ? S.t("خلّنا نتأكد من ريموتك") : S.t("نجرّب الريموت"), 26));
-                col.addView(text(hand ? S.t("اخترت تلفزيونك شاشة رئيسية. جرّب الريموت معه أول: أسهم و«اختيار» وزر الرئيسية.") : S.t("بنخلي تلفزيونك الشاشة الرئيسية كم دقيقة، وتجرّب الريموت معه: أسهم و«اختيار» وزر الرئيسية."), 18));
+                col.addView(text(hand ? S.t("اخترت تلفزيونك شاشة رئيسية. جرّب الريموت معه أول: أسهم واختيار وزر الرئيسية.") : S.t("بنخلي تلفزيونك الشاشة الرئيسية كم دقيقة، وتجرّب الريموت معه: أسهم واختيار وزر الرئيسية."), 18));
                 col.addView(text(S.t("إذا ما اشتغل الريموت أو ما كملت التجربة، ترجع الشاشة الأصلية وحدها. خلّك قدام التلفزيون."), 18));
-                Button go = button(S.t("ابدأ التجربة (اضغط «اختيار» من الريموت)"), v -> { if (SystemClock.uptimeMillis() - okAt < OK_CLICK_MS) HomeTrial.LIVE.done(HomeTrial.Stage.ASK); else HomeTrial.LIVE.byMouse(); });
+                Button go = button(S.t("ابدأ التجربة (اضغط اختيار من الريموت)"), v -> { if (SystemClock.uptimeMillis() - okAt < OK_CLICK_MS) HomeTrial.LIVE.done(HomeTrial.Stage.ASK); else HomeTrial.LIVE.byMouse(); });
                 go.setFocusableInTouchMode(true);   // after a mouse nothing else has the focus, and Android spends the remote's first «اختيار» on leaving the mouse: the answer was lost
                 col.addView(go);
                 col.addView(button(hand ? S.t("افتح الشاشة الأصلية") : S.t("لا، خلّ الشاشة الأصلية"), v -> HomeTrial.LIVE.no()));
@@ -121,7 +121,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
                 break;
             }
             case KEYS: case KEYS_AFTER: case KEYS_LATE: {
-                col.addView(text(s == HomeTrial.Stage.KEYS ? S.t("وصّل الإطار للمربع الملوّن بالأسهم، واضغط «اختيار»") : s == HomeTrial.Stage.KEYS_AFTER ? S.t("ممتاز. مرة ثانية بعد زر الرئيسية") : S.t("آخر مرة"), 24));
+                col.addView(text(s == HomeTrial.Stage.KEYS ? S.t("وصّل الإطار للمربع الملوّن بالأسهم، واضغط اختيار") : s == HomeTrial.Stage.KEYS_AFTER ? S.t("ممتاز. مرة ثانية بعد زر الرئيسية") : S.t("آخر مرة"), 24));
                 squares = new HomeTrial.Squares(s.ordinal());
                 hint = text("", 18);
                 col.addView(hint);
@@ -133,7 +133,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
             }
             case HOME: case HOME_AGAIN:
                 col.addView(text(S.t("اضغط زر الرئيسية في الريموت"), 26));
-                col.addView(text(s == HomeTrial.Stage.HOME ? S.t("بتفتح شاشة تلفزيونك، وبعدها نرجع هنا وحدنا.") : S.t("زر الرئيسية فتح الشاشة الأصلية، فشغّلنا «إضافات تلفزيونك». اضغطه مرة ثانية."), 18));
+                col.addView(text(s == HomeTrial.Stage.HOME ? S.t("بتفتح شاشة تلفزيونك، وبعدها نرجع هنا وحدنا.") : S.t("زر الرئيسية فتح الشاشة الأصلية، فشغّلنا إضافات تلفزيونك. اضغطه مرة ثانية."), 18));
                 break;
             case WAIT:
                 col.addView(text(S.t("انتظر دقيقة"), 26));

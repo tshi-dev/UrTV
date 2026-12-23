@@ -26,7 +26,7 @@ check("no pills or dots as separators", not any("·" in l or "•" in l for l in
 start = act.split("private void buildStart(SetupRunner r) {")[1].split("\n    }\n")[0]
 check("the setup box shows it right after «قبل البدء», before the buttons", start.index("قبل البدء") < start.index("add(text(devHelp(), 14") < start.index('button(S.t("جهّز كل شي"))'))
 check("each line is marked (S.n) and shown through S.tv", "append(S.tv(line))" in act and all('S.n("' + l + '")' in act for l in setup))
-check("the rescue box shows it after its debugging line", res.index("يحتاج «تصحيح USB» مفعّلاً") < res.index('String.join("\\n", DEV_HELP)'))
+check("the rescue box shows it after its debugging line", res.index("يحتاج تصحيح USB مفعّلاً") < res.index('String.join("\\n", DEV_HELP)'))
 en = read("i18n/en/setup.tsv")
 check("each line has its English", all(any(x.startswith(l + "\t") for x in en.splitlines()) for l in setup))
 sys.exit(1 if failed else 0)

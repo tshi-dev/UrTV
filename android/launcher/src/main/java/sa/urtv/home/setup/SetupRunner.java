@@ -179,15 +179,15 @@ final class SetupRunner {
     }
 
     static final int PROMPT_LATE_MS = 20_000, CONFIRM_POLL_MS = 500, CONFIRM_TRIES = 1200;   // the 20 s notice; ten minutes for «ابدأ»
-    static final String PROMPT_LINE = "التلفزيون يسأل «السماح بتصحيح USB؟»: اختر «السماح دائماً» بالريموت.";
+    static final String PROMPT_LINE = "التلفزيون يسأل عن السماح بتصحيح USB: اختر السماح دائماً بالريموت.";
     /** No answer to the prompt in 20 s: a prompt sent while the screensaver showed stays pending until the TV restarts (tester's diagnosis, 30 Oct). */
-    static final String PROMPT_LATE = "ما ظهرت الرسالة؟ أعد تشغيل التلفزيون وافتح «إعداد تلفزيوني» واضغط «جهّز كل شي» وخلك عند التلفزيون";
+    static final String PROMPT_LATE = "ما ظهرت الرسالة؟ أعد تشغيل التلفزيون وافتح إعداد تلفزيوني واضغط ابدأ وخلك عند التلفزيون";
     /** The Wi-Fi question (install.sh's line for the person), shown with «كمّل». */
-    static final String WIFI_ASK_TEXT = "قبل تبديل الشاشة الرئيسية: شبكة الواي فاي محفوظة باسم «وسيط الإعداد» في هذا التلفزيون، وإيقافه يمسحها. "
-        + "افتح إعدادات التلفزيون ← الشبكة، واختر «انسَ الشبكة»، ثم اتصل بها من جديد بنفس كلمة المرور (خلّها قدامك قبل). "
-        + "ما ظهر «انسَ الشبكة» أو ما رضي (مجرّبة على شاومي)؟ اتصل أول بنقطة اتصال من جوالك، بعدها انسَ شبكة البيت وارجع اتصل بها من الإعدادات. "
-        + "بعدها ارجع هنا واضغط «كمّل». "
-        + "ما تبي؟ اضغط «كمّل» بدونها، ونكمل والوسيط شغّال.";
+    static final String WIFI_ASK_TEXT = "قبل تبديل الشاشة الرئيسية: شبكة الواي فاي محفوظة باسم وسيط الإعداد في هذا التلفزيون، وإيقافه يمسحها. "
+        + "افتح إعدادات التلفزيون ← الشبكة، واختر انسَ الشبكة، ثم اتصل بها من جديد بنفس كلمة المرور (خلّها قدامك قبل). "
+        + "ما ظهر خيار انسَ الشبكة أو ما رضي (مجرّبة على شاومي)؟ اتصل أول بنقطة اتصال من جوالك، بعدها انسَ شبكة البيت وارجع اتصل بها من الإعدادات. "
+        + "بعدها ارجع هنا واضغط كمّل. "
+        + "ما تبي؟ اضغط كمّل بدونها، ونكمل والوسيط شغّال.";
     static final String NOT_STARTED = "ما بدأنا الإعداد، وما تغيّر شيء في التلفزيون.";
 
     static final String STATE_FILE = "runner.txt";
@@ -293,7 +293,7 @@ final class SetupRunner {
     static final String LEFT_ON = "تركنا التطبيقات الزايدة شغّالة: المرة اللي قبل ما اكتملت تجربة الريموت بعد إيقافها، فما نجرّبها مرة ثانية على هذا التلفزيون.";
 
     static final String STILL_OFF = "التطبيقات الزايدة موقوفة من تجربة الريموت.",
-        KEEP_USB = "خلّ «تصحيح USB» شغّال لين ترجع تطبيقات التلفزيون كلها، نرجعها وحدنا.";
+        KEEP_USB = "خلّ تصحيح USB شغّال لين ترجع تطبيقات التلفزيون كلها، نرجعها وحدنا.";
     private static String cleared(Context c) { return String.valueOf(c.store.get(CLEARED)).trim().split("\n")[0]; }
     private static String lists(Context c) { String[] l = String.valueOf(c.store.get(CLEARED)).trim().split("\n"); return l.length > 1 ? l[1] : ""; }
     private static void mark(Context c, String state, String list, SetupEngine.Result r) throws IOException {
@@ -612,7 +612,7 @@ final class SetupRunner {
         if (running || end != null || store == null) return;
         String t = store.get(END_FILE);
         if (t == null || t.trim().isEmpty() || !t.contains("\n")) return;
-        String first = t.substring(0, t.indexOf('\n')), text = t.substring(t.indexOf('\n') + 1).trim();
+        String first = t.substring(0, t.indexOf('\n')), text = OldWords.now(t.substring(t.indexOf('\n') + 1).trim());
         if (!text.isEmpty()) end = new End(text, first.startsWith("bad"));
     }
 
@@ -777,7 +777,7 @@ final class SetupRunner {
                 if (was != null) {
                     int tab = was.indexOf('\t');
                     try { s.state = State.valueOf(tab < 0 ? was : was.substring(0, tab)); } catch (IllegalArgumentException e) { s.state = State.PENDING; }
-                    s.reason = tab < 0 ? "" : was.substring(tab + 1);
+                    s.reason = tab < 0 ? "" : OldWords.now(was.substring(tab + 1));
                 }
                 steps.add(s);
             }
@@ -897,7 +897,7 @@ final class SetupRunner {
             e = new End(why != null && AdbClient.cancelled(ex.getMessage()) ? why : cutText(ex.getMessage(), host.store()), true);
         } catch (RuntimeException ex) {
             crash = ProblemReport.crash(ex);
-            e = new End("حدث خطأ غير متوقع، ما غيّرنا شيئاً بعده. جرّب «تراجع» ثم أعد.", true);
+            e = new End("حدث خطأ غير متوقع، ما غيّرنا شيئاً بعده. جرّب التراجع ثم أعد.", true);
         }
         if (k == Kind.FULL && e != null && !e.wifi) {   // 4.4 (R2): the end is kept, so a run that ended while nobody looked (a boot, the app closed) is still said
             try { host.store().put(END_FILE, (e.bad ? "bad" : "ok") + "\n" + e.text + "\n"); } catch (IOException ignored) { }
@@ -965,7 +965,7 @@ final class SetupRunner {
                 if (cur == null || cur.state != State.PENDING) continue;    // finished before a restart (runner.txt)
                 if (resumeAt != null && d.id.equals(resumeAt[0]) && "started".equals(resumeAt[1]) && !d.repeatable) {
                     // cut off in the middle, and not a step to run twice by itself: said, and left to the person
-                    String why = "انقطعت هذه الخطوة (أُعيد تشغيل التلفزيون أو أُغلق التطبيق) فما أعدناها وحدها. اضغط «جهّز كل شي» لإكمالها.";
+                    String why = "انقطعت هذه الخطوة (أُعيد تشغيل التلفزيون أو أُغلق التطبيق) فما أعدناها وحدها. اضغط ابدأ لإكمالها.";
                     line(why);
                     set(d.id, State.FAILED, why, host);
                     writeState(host.store(), o, d.id, "done");
@@ -988,7 +988,7 @@ final class SetupRunner {
                     throw e;
                 } catch (Paused e) {
                     // nothing of the switch was done: the step is pending again, and its pointer says «paused» (not «started»: it is run again)
-                    set(d.id, State.PENDING, "ننتظر الواي فاي: انسَ الشبكة واتصل بها من جديد، ثم «كمّل».", host);
+                    set(d.id, State.PENDING, "ننتظر الواي فاي: انسَ الشبكة واتصل بها من جديد، ثم اضغط كمّل.", host);
                     writeState(host.store(), o, d.id, "paused");
                     stamp(host, "paused " + d.id + " (waiting for the person: the Wi-Fi network)");
                     throw e;
@@ -1082,7 +1082,7 @@ final class SetupRunner {
                     String journal = store.get("home-switch.json");
                     if (journal != null && journal.contains("\"state\": \"done\"")) reason = "تلفزيونك صار الشاشة الرئيسية. اضغط زر الرئيسية في الريموت للتأكد.";
                     if (journal != null && journal.contains("\"state\": \"restored\"")) reason = reason.substring(0, Math.max(0, pending))
-                            + "رجّعنا الشاشة السابقة وتأكدنا أن «تلفزيونك» مو الشاشة الرئيسية. افتح «تلفزيونك» من صف التطبيقات.";
+                            + "رجّعنا الشاشة السابقة وتأكدنا أن تلفزيونك مو الشاشة الرئيسية. افتح تلفزيونك من صف التطبيقات.";
                 }
                 String whole = tr.apply(reason);   // 4.4: a reason said in fixed words as one text (the add-on's watch, HomeKeep, WizardHome)
                 if (!whole.equals(reason)) return whole;
@@ -1105,7 +1105,7 @@ final class SetupRunner {
         }
         if (k == Kind.UNDO) {
             boolean ok = !steps.isEmpty() && steps.get(0).state == State.DONE;
-            return new End(ok ? "تم الرجوع. أطفئ «تصحيح USB» من خيارات المطوّر، واختر «إلغاء تراخيص تصحيح USB» لتنظيف التلفزيون." : "انتهى الرجوع مع ملاحظات" + because(steps), false);
+            return new End(ok ? "تم الرجوع. أطفئ تصحيح USB من خيارات المطوّر، واختر إلغاء تراخيص تصحيح USB لتنظيف التلفزيون." : "انتهى الرجوع مع ملاحظات" + because(steps), false);
         }
         int failed = 0, skipped = 0;
         for (Step s : steps) {
@@ -1117,9 +1117,9 @@ final class SetupRunner {
             else if (s.state == State.SKIPPED) skipped++;
         }
         if (failed == 0 && skipped == 0) {
-            return new End("انتهى الإعداد. اضغط زر الرئيسية في الريموت. ثم أطفئ «تصحيح USB» من خيارات المطوّر واختر «إلغاء تراخيص تصحيح USB» إن لم تحتجهما (التراجع من هنا يحتاجهما).", false);
+            return new End("انتهى الإعداد. اضغط زر الرئيسية في الريموت. ثم أطفئ تصحيح USB من خيارات المطوّر واختر إلغاء تراخيص تصحيح USB إن لم تحتجهما (التراجع من هنا يحتاجهما).", false);
         }
-        return new End("انتهى الإعداد مع " + failed + " خطوة لم تتم و" + skipped + " تُركت" + because(steps) + " «تراجع» يرجّع كل شيء.", failed > 0);
+        return new End("انتهى الإعداد مع " + failed + " خطوة لم تتم و" + skipped + " تُركت" + because(steps) + " زر التراجع يرجّع كل شيء.", failed > 0);
     }
 
     /**
@@ -1147,16 +1147,16 @@ final class SetupRunner {
     static String cutText(String m, SetupEngine.Store store) {
         String f = friendly(m);
         if (!f.equals(CUT)) return f;
-        if (switching(store)) return "انقطع الاتصال بالتلفزيون أثناء تبديل الشاشة الرئيسية. مفتاح الأمان يرجّع الشاشة الأصلية وحده خلال 5 دقائق؛ إن لم ترجع فاضغط «تراجع». ثم «جهّز كل شي» ليكمل من حيث توقف.";
-        return "انقطع الاتصال بالتلفزيون، والشاشة الرئيسية كما هي (ما كنا في منتصف تبديلها). اضغط «جهّز كل شي» ليكمل من حيث توقف.";
+        if (switching(store)) return "انقطع الاتصال بالتلفزيون أثناء تبديل الشاشة الرئيسية. مفتاح الأمان يرجّع الشاشة الأصلية وحده خلال 5 دقائق؛ إن لم ترجع فاضغط تراجع. وبعدها اضغط ابدأ ليكمل من حيث توقف.";
+        return "انقطع الاتصال بالتلفزيون، والشاشة الرئيسية كما هي (ما كنا في منتصف تبديلها). اضغط ابدأ ليكمل من حيث توقف.";
     }
 
     /** 4.4 (the owner's words): «إلغاء» on the prompt; nothing changed, and the screen offers «جهّز كل شي» again */
     /** 4.4 (step 88, the owner's words): the TV's dialog never came; after a restart it comes at once */
-    static final String NO_DIALOG_TEXT = "ما ظهرت رسالة السماح؟ أعد تشغيل التلفزيون ثم اضغط «جهّز كل شي» مرة ثانية. ما تغيّر شيء في التلفزيون.";
-    static final String CANCELLED_TEXT = "ضغطت «إلغاء». اضغط «جهّز كل شي» مرة ثانية واختر «السماح دائماً». ما تغيّر شيء في التلفزيون.";
+    static final String NO_DIALOG_TEXT = "ما ظهرت رسالة السماح؟ أعد تشغيل التلفزيون ثم اضغط ابدأ مرة ثانية. ما تغيّر شيء في التلفزيون.";
+    static final String CANCELLED_TEXT = "ضغطت إلغاء. اضغط ابدأ مرة ثانية واختر السماح دائماً. ما تغيّر شيء في التلفزيون.";
     /** no answer to the prompt in time (it may never have shown) */
-    static final String NOT_ACCEPTED_TEXT = "ما وصلنا ردّ على «السماح بتصحيح USB؟». اضغط «جهّز كل شي» مرة ثانية واختر «السماح دائماً». إذا ما ظهرت الرسالة أصلاً: أعد تشغيل التلفزيون ثم جرّب. ما تغيّر شيء في التلفزيون.";   // a prompt left unanswered (e.g. under the screensaver) blocks every later one until adbd restarts: TV test, 30 Oct
+    static final String NOT_ACCEPTED_TEXT = "ما وصلنا ردّ على سؤال السماح بتصحيح USB. اضغط ابدأ مرة ثانية واختر السماح دائماً. إذا ما ظهرت الرسالة أصلاً: أعد تشغيل التلفزيون ثم جرّب. ما تغيّر شيء في التلفزيون.";   // a prompt left unanswered (e.g. under the screensaver) blocks every later one until adbd restarts: TV test, 30 Oct
 
     static final String CUT = "انقطع الاتصال بالتلفزيون. إن كنت في منتصف تبديل الشاشة الرئيسية فسترجع الأصلية وحدها بعد 5 دقائق. جرّب مرة ثانية.";
 
@@ -1164,11 +1164,11 @@ final class SetupRunner {
     static String friendly(String m) {
         String cut = CUT;
         if (m == null) return cut;
-        if (m.startsWith("debugging is off")) return "تصحيح USB مطفأ في التلفزيون. فعّله (خيارات المطوّر ← تصحيح USB) ثم اضغط «جهّز كل شي».";
+        if (m.startsWith("debugging is off")) return "تصحيح USB مطفأ في التلفزيون. فعّله (خيارات المطوّر ← تصحيح USB) ثم اضغط ابدأ.";
         if (AdbClient.cancelled(m)) return CANCELLED_TEXT;
         if (m.contains("permission was not accepted")) return NOT_ACCEPTED_TEXT;   // a prompt left unanswered (e.g. under the screensaver) blocks every later one until adbd restarts: TV test, 30 Oct
-        if (m.contains("TLS")) return "هذا التلفزيون يطلب التصحيح اللاسلكي؛ استخدم «تصحيح USB» العادي.";
-        if (m.startsWith("the TV did not come back")) return "ما رجع الاتصال بالتلفزيون بعد إعادة تشغيله. تأكد أن «تصحيح USB» ما زال مفعّلاً، ثم اضغط «جهّز كل شي» ليكمل الإعداد من حيث توقف.";
+        if (m.contains("TLS")) return "هذا التلفزيون يطلب التصحيح اللاسلكي؛ استخدم تصحيح USB العادي.";
+        if (m.startsWith("the TV did not come back")) return "ما رجع الاتصال بالتلفزيون بعد إعادة تشغيله. تأكد أن تصحيح USB ما زال مفعّلاً، ثم اضغط ابدأ ليكمل الإعداد من حيث توقف.";
         return cut;
     }
 

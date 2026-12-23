@@ -17,7 +17,7 @@ def read(p): return (ROOT / p).read_text(encoding="utf-8")
 run = read("android/launcher/src/main/java/sa/urtv/home/setup/SetupRunner.java")
 text = "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', re.search(r"WIFI_ASK_TEXT = (.*?);\n", run, re.S).group(1)))
 ROUTE = "اتصل أول بنقطة اتصال من جوالك، بعدها انسَ شبكة البيت وارجع اتصل بها من الإعدادات"
-check("the Wi-Fi step names the hotspot route, after the plain forget and before «كمّل»", ROUTE in text and text.index("«انسَ الشبكة»، ثم") < text.index(ROUTE) < text.index("بعدها ارجع هنا واضغط «كمّل»"))
+check("the Wi-Fi step names the hotspot route, after the plain forget and before «كمّل»", ROUTE in text and text.index("انسَ الشبكة، ثم") < text.index(ROUTE) < text.index("بعدها ارجع هنا واضغط كمّل"))
 check("…as tested on a Xiaomi", "(مجرّبة على شاومي)" in text)
 check("the step's marker and English follow the text", 'S.n("' + text + '")' in read("android/launcher/src/main/java/sa/urtv/home/setup/SetupActivity.java")
       and any(l.startswith(text + "\t") and "hotspot" in l for l in read("i18n/en/setup.tsv").splitlines()))

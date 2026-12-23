@@ -3,19 +3,19 @@
 امسح الرمز بجوالك لترى تقرير الإعداد وترسله للمطوّر إن أردت (بلا أي معلومة شخصية).	Scan the code with your phone to see the setup report and send it to the developer if you like (nothing personal in it).
 بعد الإعداد أطفئ التصحيح:	After the setup, turn debugging off:
 1. الإعدادات ← تفضيلات الجهاز ← خيارات المطوّر.	1. Settings → Device Preferences → Developer options.
-2. اختر «إلغاء تراخيص تصحيح USB».	2. Choose “Revoke USB debugging authorizations”.
-3. أطفئ «تصحيح USB». («تراجع» من هنا يحتاجه مفعّلاً.)	3. Turn “USB debugging” off. (“Undo” here needs it on.)
+2. اختر إلغاء تراخيص تصحيح USB.	2. Choose Revoke USB debugging authorizations.
+3. أطفئ تصحيح USB. (تراجع من هنا يحتاجه مفعّلاً.)	3. Turn USB debugging off. (Undo here needs it on.)
 لو صار شي:	If something goes wrong:
-الشاشة الرئيسية ما فتحت تلفزيونك: انتظر 5 دقائق ترجع الأصلية وحدها، أو اضغط «تراجع».	The Home button did not open Your TV: wait 5 minutes and the original comes back by itself, or press “Undo”.
-تطبيق تحتاجه صار موقوفاً: «تراجع» يرجّع كل ما أوقفناه.	An app you need was turned off: “Undo” turns back on everything we turned off.
+الشاشة الرئيسية ما فتحت تلفزيونك: انتظر 5 دقائق ترجع الأصلية وحدها، أو اضغط تراجع.	The Home button did not open Your TV: wait 5 minutes and the original comes back by itself, or press Undo.
+تطبيق تحتاجه صار موقوفاً: زر التراجع يرجّع كل ما أوقفناه.	An app you need was turned off: Undo turns back on everything we turned off.
 انقطع الواي فاي: اتصل به من إعدادات التلفزيون ← الشبكة.	The Wi-Fi dropped: connect to it in the TV settings → Network.
-تبي التلفزيون كما كان: فعّل «تصحيح USB» واضغط «تراجع».	You want the TV as it was: turn “USB debugging” on and press “Undo”.
+تبي التلفزيون كما كان: فعّل تصحيح USB واضغط تراجع.	You want the TV as it was: turn USB debugging on and press Undo.
 تراجع (يرجّع التلفزيون كما كان)	Undo (puts the TV back as it was)
 تم	Done
-تم الرجوع. أطفئ «تصحيح USB» من خيارات المطوّر، واختر «إلغاء تراخيص تصحيح USB» لتنظيف التلفزيون.	Undone. Turn “USB debugging” off in Developer options, and choose “Revoke USB debugging authorizations” to clean the TV up.
+تم الرجوع. أطفئ تصحيح USB من خيارات المطوّر، واختر إلغاء تراخيص تصحيح USB لتنظيف التلفزيون.	Undone. Turn USB debugging off in Developer options, and choose Revoke USB debugging authorizations to clean the TV up.
 انتهى الرجوع مع ملاحظات	The undo finished with notes
 توقّفنا قبل أي تغيير.	We stopped before changing anything.
-انتهى الإعداد. اضغط زر الرئيسية في الريموت. ثم أطفئ «تصحيح USB» من خيارات المطوّر واختر «إلغاء تراخيص تصحيح USB» إن لم تحتجهما (التراجع من هنا يحتاجهما).	The setup is done. Press the Home button on the remote. Then turn “USB debugging” off in Developer options and choose “Revoke USB debugging authorizations” if you do not need them (Undo here needs them).
+انتهى الإعداد. اضغط زر الرئيسية في الريموت. ثم أطفئ تصحيح USB من خيارات المطوّر واختر إلغاء تراخيص تصحيح USB إن لم تحتجهما (التراجع من هنا يحتاجهما).	The setup is done. Press the Home button on the remote. Then turn USB debugging off in Developer options and choose Revoke USB debugging authorizations if you do not need them (Undo here needs them).
 # the start, plan, wait and Wi-Fi screens (build 179): SetupActivity and the fixed sentences of SetupRunner (SetupActivity.WORDS)
 فحص التلفزيون	Checking the TV
 نسخة احتياطية من حالة التلفزيون	Backing up the TV’s state
@@ -45,7 +45,7 @@ TV Bro و SmartTube	TV Bro and SmartTube
 ما قدرنا نضبط الرجوع التلقائي للتطبيقات، فتركناها كلها شغّالة.	We could not set the apps to come back by themselves, so we left all of them on.
 انتهت تجربة الريموت، فرجّعنا التطبيقات كلها.	The remote's trial ended, so we turned all the apps back on.
 التطبيقات الزايدة موقوفة من تجربة الريموت.	The extra apps are off since the remote's trial.
-خلّ «تصحيح USB» شغّال لين ترجع تطبيقات التلفزيون كلها، نرجعها وحدنا.	Keep USB debugging on until all of the TV's apps are back; we turn them on by ourselves.
+خلّ تصحيح USB شغّال لين ترجع تطبيقات التلفزيون كلها، نرجعها وحدنا.	Keep USB debugging on until all of the TV's apps are back; we turn them on by ourselves.
 بعد إيقافها نتأكد من الريموت مرة ثانية، وإذا ما اكتملت التجربة نرجعها كلها وحدنا.	After that we check the remote again, and if the trial is not finished we turn them all back on by ourselves.
 نسرّع التلفزيون: حركات أقصر، ومتجر Play لا يعمل في الخلفية.	We speed up the TV: shorter animations, and the Play Store stops running in the background.
 نحدّث شاشة التوقف إن وُجدت نسخة أحدث، ونفعّلها.	We update the screensaver if a newer version exists, and turn it on.
@@ -57,19 +57,19 @@ TV Bro و SmartTube	TV Bro and SmartTube
 نكتب تقريراً بلا أي معلومة شخصية، وتقدر ترسله برمز QR إن أردت.	We write a report with nothing personal in it, and you can send it with a QR code if you like.
 TV Bro و SmartTube مثبّتان من قبل: نتركهما.	TV Bro and SmartTube are already installed: we leave them.
 ثبّت أيضاً TV Bro (متصفح) و SmartTube (يوتيوب بلا إعلانات)	Also install TV Bro (a browser) and SmartTube (YouTube without ads)
-التلفزيون يسأل «السماح بتصحيح USB؟»: اختر «السماح دائماً» بالريموت.	The TV is asking “Allow USB debugging?”: choose “Always allow” with the remote.
-ما ظهرت الرسالة؟ أعد تشغيل التلفزيون وافتح «إعداد تلفزيوني» واضغط «جهّز كل شي» وخلك عند التلفزيون	No message? Restart the TV, open “Your TV setup”, press “Set everything up” and stay at the TV.
+التلفزيون يسأل عن السماح بتصحيح USB: اختر السماح دائماً بالريموت.	The TV is asking to allow USB debugging: choose Always allow with the remote.
+ما ظهرت الرسالة؟ أعد تشغيل التلفزيون وافتح إعداد تلفزيوني واضغط ابدأ وخلك عند التلفزيون	No message? Restart the TV, open Your TV setup, press Start and stay at the TV.
 ما بدأنا الإعداد، وما تغيّر شيء في التلفزيون.	We did not start the setup, and nothing on the TV changed.
-قبل تبديل الشاشة الرئيسية: شبكة الواي فاي محفوظة باسم «وسيط الإعداد» في هذا التلفزيون، وإيقافه يمسحها. افتح إعدادات التلفزيون ← الشبكة، واختر «انسَ الشبكة»، ثم اتصل بها من جديد بنفس كلمة المرور (خلّها قدامك قبل). ما ظهر «انسَ الشبكة» أو ما رضي (مجرّبة على شاومي)؟ اتصل أول بنقطة اتصال من جوالك، بعدها انسَ شبكة البيت وارجع اتصل بها من الإعدادات. بعدها ارجع هنا واضغط «كمّل». ما تبي؟ اضغط «كمّل» بدونها، ونكمل والوسيط شغّال.	Before switching the home screen: the Wi-Fi network is saved on this TV under the name “Setup helper”, and turning it off erases it. Open the TV’s Settings → Network, choose “Forget network”, then join it again with the same password (have it ready first). No “Forget network”, or it won’t (tested on a Xiaomi)? Join a hotspot from your phone first, then forget the home network and join it again from Settings. Then come back here and press “Continue”. Rather not? Press “Continue” without it and we carry on with the helper running.
-يجهّز التلفزيون نفسه، بدون كمبيوتر ولا جوال. اضغط «جهّز كل شي»: يسألك التلفزيون مرة واحدة «السماح بتصحيح USB؟»، ثم نعرض عليك ما سنفعله بالضبط قبل أي تغيير.	The TV sets itself up, with no computer and no phone. Press “Set everything up”: the TV asks you once “Allow USB debugging?”, then we show you exactly what we will do before any change.
-قبل البدء: فعّل «تصحيح USB» (الإعدادات ← تفضيلات الجهاز ← حول ← اضغط «Build» سبع مرات ← خيارات المطوّر ← تصحيح USB). وخلك عند التلفزيون: لما تطلع الرسالة اختر «السماح دائماً».	Before you start: turn on “USB debugging” (Settings → Device Preferences → About → press “Build” seven times → Developer options → USB debugging). Stay at the TV: when the message appears, choose “Always allow”.
+قبل تبديل الشاشة الرئيسية: شبكة الواي فاي محفوظة باسم وسيط الإعداد في هذا التلفزيون، وإيقافه يمسحها. افتح إعدادات التلفزيون ← الشبكة، واختر انسَ الشبكة، ثم اتصل بها من جديد بنفس كلمة المرور (خلّها قدامك قبل). ما ظهر خيار انسَ الشبكة أو ما رضي (مجرّبة على شاومي)؟ اتصل أول بنقطة اتصال من جوالك، بعدها انسَ شبكة البيت وارجع اتصل بها من الإعدادات. بعدها ارجع هنا واضغط كمّل. ما تبي؟ اضغط كمّل بدونها، ونكمل والوسيط شغّال.	Before switching the home screen: the Wi-Fi network is saved on this TV under the setup helper’s name, and turning it off erases it. Open the TV’s Settings → Network, choose Forget network, then join it again with the same password (have it ready first). No Forget network there, or it won’t (tested on a Xiaomi)? Join a hotspot from your phone first, then forget the home network and join it again from Settings. Then come back here and press Continue. Rather not? Press Continue without it and we carry on with the helper running.
+يجهّز التلفزيون نفسه، بدون كمبيوتر ولا جوال. اضغط ابدأ: يسألك التلفزيون مرة واحدة السماح بتصحيح USB، ثم نعرض عليك ما سنفعله بالضبط قبل أي تغيير.	The TV sets itself up, with no computer and no phone. Press Start: the TV asks you once to allow USB debugging, then we show you exactly what we will do before any change.
+قبل البدء: فعّل تصحيح USB (الإعدادات ← تفضيلات الجهاز ← حول ← اضغط Build سبع مرات ← خيارات المطوّر ← تصحيح USB). وخلك عند التلفزيون: لما تطلع الرسالة اختر السماح دائماً.	Before you start: turn on USB debugging (Settings → Device Preferences → About → press Build seven times → Developer options → USB debugging). Stay at the TV: when the message appears, choose Always allow.
 خيارات المطوّر ما تفتح؟ اضغط سبع مرات على رقم الإصدار، ومكانه حسب التلفزيون:	Developer options won’t open? Press the build number seven times; where it is depends on the TV:
-TCL: الإعدادات ← النظام ← حول ← «إصدار نظام Android TV» (الأقدم: تفضيلات الجهاز ← حول ← Build)	TCL: Settings → System → About → “Android TV OS build” (older ones: Device Preferences → About → Build)
-شاومي: الإعدادات ← تفضيلات الجهاز ← حول ← Build (بنظام Google TV: النظام ← حول ← «إصدار نظام Android TV»)	Xiaomi: Settings → Device Preferences → About → Build (on Google TV: System → About → “Android TV OS build”)
-سوني: الإعدادات ← النظام ← حول ← «إصدار نظام Android TV» (الأقدم: تفضيلات الجهاز ← حول ← Build)	Sony: Settings → System → About → “Android TV OS build” (older ones: Device Preferences → About → Build)
-سكاي ورث: الإعدادات ← تفضيلات الجهاز ← حول ← Build (بنظام Google TV: النظام ← حول ← «إصدار نظام Android TV»)	Skyworth: Settings → Device Preferences → About → Build (on Google TV: System → About → “Android TV OS build”)
-بعدها تلقى «خيارات المطوّر» تحت النظام أو تفضيلات الجهاز، وفيها «تصحيح USB».	Then “Developer options” is under System or Device Preferences, with “USB debugging” in it.
-إعداد سابق ما اكتمل: «جهّز كل شي» يكمله من حيث توقف.	An earlier setup did not finish: “Set everything up” carries on from where it stopped.
+TCL: الإعدادات ← النظام ← حول ← إصدار نظام Android TV (الأقدم: تفضيلات الجهاز ← حول ← Build)	TCL: Settings → System → About → Android TV OS build (older ones: Device Preferences → About → Build)
+شاومي: الإعدادات ← تفضيلات الجهاز ← حول ← Build (بنظام Google TV: النظام ← حول ← إصدار نظام Android TV)	Xiaomi: Settings → Device Preferences → About → Build (on Google TV: System → About → Android TV OS build)
+سوني: الإعدادات ← النظام ← حول ← إصدار نظام Android TV (الأقدم: تفضيلات الجهاز ← حول ← Build)	Sony: Settings → System → About → Android TV OS build (older ones: Device Preferences → About → Build)
+سكاي ورث: الإعدادات ← تفضيلات الجهاز ← حول ← Build (بنظام Google TV: النظام ← حول ← إصدار نظام Android TV)	Skyworth: Settings → Device Preferences → About → Build (on Google TV: System → About → Android TV OS build)
+بعدها تلقى خيارات المطوّر تحت النظام أو تفضيلات الجهاز، وفيها تصحيح USB.	Then Developer options is under System or Device Preferences, with USB debugging in it.
+إعداد سابق ما اكتمل. اضغط ابدأ ونكمله من حيث وقف.	An earlier setup did not finish: Press Start and it carries on from where it stopped.
 جهّز كل شي	Set everything up
 هذا ما سنفعله في تلفزيونك، بالترتيب. ما تغيّر شيء بعد:	This is what we will do on your TV, in order. Nothing has changed yet:
 ابدأ	Start
@@ -95,22 +95,22 @@ TCL: الإعدادات ← النظام ← حول ← «إصدار نظام An
 نرجّع التلفزيون كما كان	Putting your TV back as it was
 اختيار	OK
 نفحص هذا التلفزيون…	Checking this TV…
-قد يظهر على الشاشة سؤال «السماح بتصحيح USB؟»: اضغط «سماح».	A question may appear on the screen: «Allow USB debugging?». Press «Allow».
-اضغط «سماح» في سؤال تصحيح USB على الشاشة.	Press «Allow» in the USB debugging question on the screen.
+قد يظهر على الشاشة سؤال السماح بتصحيح USB: اضغط سماح.	The TV may ask you to allow USB debugging: press Allow.
+اضغط سماح في سؤال تصحيح USB على الشاشة.	Press Allow in the USB debugging question on the screen.
 تصحيح USB مطفأ في هذا التلفزيون، وهذه الخطوة تحتاجه (وتحتاجه الاستعادة). فعّله من إعدادات المطوّرين ثم جرّب.	USB debugging is off on this TV, and this step needs it (and so does the restore). Turn it on in the developer options, then try again.
 ما نقدر نسوّيها هنا	We can't do this here
 تخلّص من واجهة المصنع	Drop the factory home
 تعطيل لا حذف: ما يُحذف شيء، وكل ما نعطّله يرجع بضغطة وحدة.	Turned off, not deleted: nothing is removed, and everything we turn off comes back with one press.
 هذا اللي بنعطّله في هذا التلفزيون بالضبط:	This is exactly what we will turn off on this TV:
 يبقى محميًّا ولا نلمسه: الواي فاي والبلوتوث والصوت والبث (Chromecast وAirPlay) ومداخل HDMI ولوحات المفاتيح وكل ما في قائمة الخصائص المحمية.	Stays protected and untouched: Wi-Fi, Bluetooth, sound, casting (Chromecast and AirPlay), the HDMI inputs, the keyboards and everything on the protected list.
-للتراجع: «رجّع واجهة المصنع» في هذي الشاشة نفسها، ويرجع تلقائيًا لو توقف تلفزيونك مرتين عند التشغيل. اترك تصحيح USB شغّالًا ما دام هذا مفعّلًا.	To undo: «Bring back the factory interface» on this same screen, and it comes back by itself if your UrTV stops twice at start-up. Keep USB debugging on while this is on.
+للتراجع: اضغط رجّع واجهة المصنع في هذي الشاشة نفسها، وترجع تلقائيًا لو توقف تلفزيونك مرتين عند التشغيل. اترك تصحيح USB شغّالًا ما دام هذا مفعّلًا.	To undo: press Restore factory home on this same screen; it also comes back by itself if your UrTV stops twice at start-up. Keep USB debugging on while this is on.
 متابعة	Continue
 متأكد؟	Are you sure?
 بنعطّل %s من تطبيقات واجهة المصنع في هذا التلفزيون ونفتح على تلفزيونك مباشرة. تقدر ترجّعها بضغطة وحدة.	We will turn off %s of the factory interface's apps on this TV and open straight on UrTV. You can bring them back with one press.
 نعم، عطّل	Yes, turn off
 نعطّل واجهة المصنع…	Turning off the factory interface…
 لا تطفئ التلفزيون. الشاشة الأصلية سترجع وحدها لو ما نجح شيء.	Do not turn the TV off. The original screen comes back by itself if anything fails.
-انقطع الاتصال بالتلفزيون أثناء التعطيل. «رجّع واجهة المصنع» يرجّع كل ما تغيّر.	The connection to the TV was cut while turning off. «Bring back the factory interface» puts back everything that changed.
+انقطع الاتصال بالتلفزيون أثناء التعطيل. زر رجّع واجهة المصنع يرجّع كل ما تغيّر.	The connection to the TV was cut while turning off. Restore factory home puts back everything that changed.
 ما اكتمل	It did not finish
 واجهة المصنع معطّلة	The factory interface is off
 اللي عطّلناه (تعطيل لا حذف):	What we turned off (turned off, not deleted):
@@ -122,42 +122,42 @@ TCL: الإعدادات ← النظام ← حول ← «إصدار نظام An
 هذي الخطوة تعطّل (ما تحذف) تطبيقات واجهة المصنع في تلفزيونك، ويصير UrTV هو الأساس.	This step turns off (it does not delete) the factory interface's apps on your TV, and UrTV becomes the base.
 أول شيء نفحص التلفزيون ونعرض لك بالضبط وش بيتعطّل، وما نغيّر شيء قبل ما تتأكد مرتين.	First we check the TV and show you exactly what would be turned off. Nothing changes until you confirm twice.
 وتقدر ترجّع كل شيء بضغطة وحدة.	And you can bring everything back with one press.
-التلفزيون ما ردّ على اتصال التصحيح. أطفئ «تصحيح USB» وشغّله من إعدادات المطوّرين ثم جرّب.	The TV did not answer the debugging connection. Turn «USB debugging» off and on again in the developer options, then try again.
-التلفزيون رفض مفتاح التطبيق. من إعدادات المطوّرين اختر «إلغاء تصريحات تصحيح USB» ثم جرّب من جديد.	The TV rejected the app's key. In the developer options choose «Revoke USB debugging authorizations», then try again.
+التلفزيون ما ردّ على اتصال التصحيح. أطفئ تصحيح USB وشغّله من إعدادات المطوّرين ثم جرّب.	The TV did not answer the debugging connection. Turn USB debugging off and on again in the developer options, then try again.
+التلفزيون رفض مفتاح التطبيق. من إعدادات المطوّرين اختر إلغاء تصريحات تصحيح USB ثم جرّب من جديد.	The TV rejected the app's key. In the developer options choose Revoke USB debugging authorizations, then try again.
 ما قدرنا نكلّم التلفزيون: تأكد من تفعيل تصحيح USB، وافصل أي كمبيوتر موصول بالتلفزيون عبر adb، ثم جرّب.	We could not talk to the TV: make sure USB debugging is on, disconnect any computer connected to the TV over adb, then try again.
-هذا التلفزيون ما عرض سؤال «السماح بتصحيح USB؟» لتطبيقنا، فما نقدر نسوّي هذه الخطوة منه. ما غيّرنا شيئًا، وUrTV يشتغل ممتاز بدونها. وإن كان جهاز آخر موصول بالتلفزيون عبر adb فافصله وجرّب.	This TV did not show the «Allow USB debugging?» question to our app, so we cannot do this step from here. We changed nothing, and UrTV works fine without it. If another device is connected to the TV over adb, disconnect it and try again.
+هذا التلفزيون ما عرض سؤال السماح بتصحيح USB لتطبيقنا، فما نقدر نسوّي هذه الخطوة منه. ما غيّرنا شيئًا، وUrTV يشتغل ممتاز بدونها. وإن كان جهاز آخر موصول بالتلفزيون عبر adb فافصله وجرّب.	This TV did not ask to allow USB debugging for our app, so we cannot do this step from here. We changed nothing, and UrTV works fine without it. If another device is connected to the TV over adb, disconnect it and try again.
 جرّب الإعداد بمساعد ذكي من الكمبيوتر	Try the setup with an AI helper on a computer
-على هذا التلفزيون ما نجح تبديل الشاشة الرئيسية من هنا مرتين. افتح على الكمبيوتر مساعداً ذكياً (مثل Claude Code) في مجلد UrTV وقل له: «اقرأ docs/SETUP-PROMPT.md وجهّز تلفزيوني». امسح الرمز لترى الدليل.	On this TV switching the home screen from here failed twice. On a computer, open an AI helper (such as Claude Code) in the UrTV folder and tell it: “read docs/SETUP-PROMPT.md and set up my TV”. Scan the code to see the guide.
+على هذا التلفزيون ما نجح تبديل الشاشة الرئيسية من هنا مرتين. افتح على الكمبيوتر مساعداً ذكياً (مثل Claude Code) في مجلد UrTV، واطلب منه يقرأ docs/SETUP-PROMPT.md ويجهّز تلفزيونك. امسح الرمز لترى الدليل.	On this TV switching the home screen from here failed twice. On a computer, open an AI helper (such as Claude Code) in the UrTV folder and ask it to read docs/SETUP-PROMPT.md and set up your TV. Scan the code to see the guide.
 قبل ما نبدأ: لو صار شيء	Before we start: if anything goes wrong
 1. اضغط زر الإعدادات في الريموت ← التطبيقات ← Downloader ← فتح.	1. Press the remote's Settings key → Apps → Downloader → Open.
-2. اكتب الكود %s وثبّت «إنقاذ تلفزيونك».	2. Enter the code %s and install “UrTV Rescue”.
-2. ثبّت «إنقاذ تلفزيونك» برابطه في الدليل (امسح الرمز).	2. Install “UrTV Rescue” with its link in the guide (scan the code).
-3. افتحه واضغط «رجّع التلفزيون كما كان».	3. Open it and press “Put the TV back as it was”.
+2. اكتب الكود %s وثبّت إنقاذ تلفزيونك.	2. Enter the code %s and install UrTV Rescue.
+2. ثبّت إنقاذ تلفزيونك برابطه في الدليل (امسح الرمز).	2. Install UrTV Rescue with its link in the guide (scan the code).
+3. افتحه واضغط رجّع التلفزيون كما كان.	3. Open it and press Put the TV back as it was.
 صوّر هذه الشاشة بجوالك الحين، عشان تكون عندك لو احتجتها.	Take a photo of this screen with your phone now, so you have it if you need it.
-على الريموت: اختيار (يعلّم «السماح دائماً») ← تحت ← يسار ← اختيار (على «السماح»)	On the remote: Select (ticks «Always allow») → Down → Left → Select (on «Allow»)
+على الريموت: اختيار (يعلّم السماح دائماً) ← تحت ← يسار ← اختيار (على السماح)	On the remote: Select (ticks Always allow) → Down → Left → Select (on Allow)
 السماح دائماً من هذا الكمبيوتر	Always allow from this computer
 السماح	Allow
 دور الشاشة الرئيسية: تلفزيونك	Home role: UrTV
 دور الشاشة الرئيسية: الشاشة الأصلية للتلفزيون	Home role: the TV's own home
-مراقبة زر الرئيسية («إضافات تلفزيونك»): شغّالة، وهي اللي ترجّعك لتلفزيونك	Home watch («UrTV Extras»): running, it brings you back to UrTV
-مراقبة زر الرئيسية («إضافات تلفزيونك»): مثبّتة لكنها ما هي شغّالة	Home watch («UrTV Extras»): installed but not running
-مراقبة زر الرئيسية («إضافات تلفزيونك»): غير مثبّتة	Home watch («UrTV Extras»): not installed
-هذا التلفزيون ما فيه التصحيح اللاسلكي (أندرويد ١٠ أو أقدم). شغّل «تصحيح USB» من خيارات المطوّر، وأعد تشغيل التلفزيون، وجرّب من جديد.	This TV has no wireless debugging (Android 10 or older). Turn on “USB debugging” in Developer options, restart the TV, and try again.
+مراقبة زر الرئيسية (إضافات تلفزيونك): شغّالة، وهي اللي ترجّعك لتلفزيونك	Home watch (UrTV Extras): running, it brings you back to UrTV
+مراقبة زر الرئيسية (إضافات تلفزيونك): مثبّتة لكنها ما هي شغّالة	Home watch (UrTV Extras): installed but not running
+مراقبة زر الرئيسية (إضافات تلفزيونك): غير مثبّتة	Home watch (UrTV Extras): not installed
+هذا التلفزيون ما فيه التصحيح اللاسلكي (أندرويد ١٠ أو أقدم). شغّل تصحيح USB من خيارات المطوّر، وأعد تشغيل التلفزيون، وجرّب من جديد.	This TV has no wireless debugging (Android 10 or older). Turn on USB debugging in Developer options, restart the TV, and try again.
 التصحيح اللاسلكي انطفأ بعد إعادة التشغيل (هذا التلفزيون يطفيه كل مرة). شغّله من خيارات المطوّر، وارجع هنا: ما تحتاج تقرن من جديد.	Wireless debugging went off after the restart (this TV turns it off every time). Turn it on in Developer options and come back here: no need to pair again.
-تم الإقران لكن ما قدرنا نتصل بالتلفزيون بعده. تأكد أن «تصحيح الأخطاء اللاسلكي» شغّال وجرّب من جديد.	Paired, but we could not connect to the TV after it. Make sure “Wireless debugging” is on and try again.
+تم الإقران لكن ما قدرنا نتصل بالتلفزيون بعده. تأكد أن تصحيح الأخطاء اللاسلكي شغّال وجرّب من جديد.	Paired, but we could not connect to the TV after it. Make sure Wireless debugging is on and try again.
 جاهز: اكتب الرمز من صفحة الجوال.	Ready: type the code on the phone page.
 نقرن…	Pairing…
-ما ظهرت نافذة «إقران الجهاز برمز الإقران». افتحها وجرّب الرمز من جديد.	The “Pair device with pairing code” window did not show. Open it and try the code again.
+ما ظهرت نافذة إقران الجهاز برمز الإقران. افتحها وجرّب الرمز من جديد.	The Pair device with pairing code window did not show. Open it and try the code again.
 ما انقبل الرمز. اكتب الرمز الجديد الظاهر على التلفزيون.	The code was not accepted. Type the new code the TV shows.
 ما قدرنا نقرن. جرّب من جديد.	Could not pair. Try again.
-اضغط «ابدأ الإقران».	Press “Start pairing”.
+اضغط ابدأ الإقران.	Press Start pairing.
 إقران التلفزيون من الجوال	Pair the TV from the phone
-هذا التلفزيون ما عرض سؤال «السماح بتصحيح USB؟» لتطبيقنا. نقدر نقرنه بالتصحيح اللاسلكي، وتحتاج جوالك لأن رمز الإقران يظهر في نافذة لازم تبقى مفتوحة.	This TV did not ask “Allow USB debugging?” for our app. We can pair it by wireless debugging; you need your phone, because the pairing code shows in a window that has to stay open.
-الإقران اللاسلكي يحتاج «إضافات تلفزيونك». ثبّتها أول (ما تحتاج كمبيوتر)، وبعدها ارجع هنا.	Wireless pairing needs “UrTV Extras”. Install it first (no computer needed), then come back here.
+هذا التلفزيون ما عرض سؤال السماح بتصحيح USB لتطبيقنا. نقدر نقرنه بالتصحيح اللاسلكي، وتحتاج جوالك لأن رمز الإقران يظهر في نافذة لازم تبقى مفتوحة.	This TV did not ask to allow USB debugging for our app. We can pair it by wireless debugging; you need your phone, because the pairing code shows in a window that has to stay open.
+الإقران اللاسلكي يحتاج إضافات تلفزيونك. ثبّتها أول (ما تحتاج كمبيوتر)، وبعدها ارجع هنا.	Wireless pairing needs UrTV Extras. Install it first (no computer needed), then come back here.
 ثبّت إضافات تلفزيونك	Install UrTV Extras
-١. اضغط «ابدأ الإقران»، وافتح صفحة الجوال وامسح رمزها (لو جوالك متصل ما تحتاج).	1. Press “Start pairing”, and open the phone page and scan its code (not needed if your phone is connected).
-٢. من خيارات المطوّر شغّل «تصحيح الأخطاء اللاسلكي» ثم اضغط «إقران الجهاز برمز الإقران». يظهر رمز من ٦ أرقام: اترك النافذة مفتوحة.	2. In Developer options turn on “Wireless debugging”, then press “Pair device with pairing code”. A 6-digit code appears: leave the window open.
-٣. في صفحة الجوال افتح «إقران التلفزيون» واكتب الرمز.	3. On the phone page open “Pair the TV” and type the code.
+١. اضغط ابدأ الإقران، وافتح صفحة الجوال وامسح رمزها (لو جوالك متصل ما تحتاج).	1. Press Start pairing, and open the phone page and scan its code (not needed if your phone is connected).
+٢. من خيارات المطوّر شغّل تصحيح الأخطاء اللاسلكي ثم اضغط إقران الجهاز برمز الإقران. يظهر رمز من ٦ أرقام: اترك النافذة مفتوحة.	2. In Developer options turn on Wireless debugging, then press Pair device with pairing code. A 6-digit code appears: leave the window open.
+٣. في صفحة الجوال افتح إقران التلفزيون واكتب الرمز.	3. On the phone page open Pair the TV and type the code.
 ٤. ارجع هنا بزر الرجوع: يكمل الفحص وحده.	4. Come back here with Back: the check goes on by itself.
 ابدأ الإقران	Start pairing
 افتح خيارات المطوّر	Open Developer options
@@ -165,29 +165,29 @@ TCL: الإعدادات ← النظام ← حول ← «إصدار نظام An
 ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فتركناها كما هي.	We could not identify the original home screen, so we left Home unchanged.
 لم نعرف أي تطبيق هو الشاشة الرئيسية الآن، فما بدّلناها.	We could not tell which app handles Home, so we left it unchanged.
 ما قدرنا نضبط مفتاح الأمان، فما بدّلنا الشاشة الرئيسية.	We could not set the safety switch, so we left Home unchanged.
-ما قبل التلفزيون تعيين «تلفزيونك» شاشة رئيسية.	The TV refused to set UrTV as Home.
+ما قبل التلفزيون تعيين تلفزيونك شاشة رئيسية.	The TV refused to set UrTV as Home.
 هذا الجهاز لا يسمح بإيقاف شاشته الرئيسية الأصلية.	This device does not allow its original home screen to be turned off.
 ما قبل التلفزيون إيقاف الشاشة الرئيسية الأصلية.	The TV refused to turn off its original home screen.
 الشاشة الرئيسية لم تفتح تلفزيونك.	Home did not open UrTV.
 الواي فاي ما بقي كما كان بعد إيقاف وسيط الإعداد، فأوقفنا التبديل.	Wi-Fi changed when the setup helper was turned off, so we stopped the switch.
 تلفزيونك ما ظهر في الواجهة لما شغّلناه.	UrTV did not come to the front when we opened it.
 تركنا وسيط الإعداد شغّالاً عشان ما تضيع شبكة الواي فاي المحفوظة باسمه.	We kept the setup helper on to protect the Wi-Fi network saved under its name.
-رجّعنا الشاشة السابقة وتأكدنا أن «تلفزيونك» مو الشاشة الرئيسية.	We restored the previous home screen and confirmed that UrTV is not Home.
+رجّعنا الشاشة السابقة وتأكدنا أن تلفزيونك مو الشاشة الرئيسية.	We restored the previous home screen and confirmed that UrTV is not Home.
 ما تأكدنا أي شاشة تفتح الآن، ومفتاح الأمان بيحاول يرجّع السابقة.	We could not confirm which screen opens now. The safety switch will try to restore the previous one.
-افتح «تلفزيونك» من صف التطبيقات.	Open UrTV from the apps row.
+افتح تلفزيونك من صف التطبيقات.	Open UrTV from the apps row.
 اضغط زر الرئيسية في الريموت للتأكد.	Press Home on the remote to check.
 انتظر 5 دقائق ثم اضغط زر الرئيسية في الريموت.	Wait 5 minutes, then press Home on the remote.
 إن انقطع الواي فاي فاتصل به من إعدادات التلفزيون ← الشبكة.	If Wi-Fi disconnected, reconnect in TV Settings → Network.
 انقطعت هذه الخطوة (أُعيد تشغيل التلفزيون أو أُغلق التطبيق) فما أعدناها وحدها.	This step was interrupted (the TV restarted or the app closed), so we did not repeat it automatically.
-اضغط «جهّز كل شي» لإكمالها.	Press “Set everything up” to finish it.
+اضغط ابدأ لإكمالها.	Press Start to finish it.
 تلفزيونك صار الشاشة الرئيسية.	Your TV is now the Home screen.
-هذا التلفزيون يخرب فيه شيء مهم (الريموت أو التشغيل) إذا صارت شاشة غير شاشته هي الرئيسية، فتركنا شاشته الرئيسية كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات.	On this TV something important breaks (the remote or the start) when another home screen is the main one, so we left its own home screen as it is. UrTV opens from its tile in the apps row.
+هذا التلفزيون يخرب فيه شيء مهم (الريموت أو التشغيل) إذا صارت شاشة غير شاشته هي الرئيسية، فتركنا شاشته الرئيسية كما هي. افتح تلفزيونك من أيقونته في صف التطبيقات.	On this TV something important breaks (the remote or the start) when another home screen is the main one, so we left its own home screen as it is. Open UrTV from its tile in the apps row.
 ما أوقفنا أي تطبيق في هذا التلفزيون: ما جرّبنا نظامه بعد، وبعض التطبيقات يحتاجها الريموت أو المداخل.	We turned no app off on this TV: we have not tested its system yet, and the remote or the inputs may need some of the apps.
 ما نعطّل واجهة المصنع في هذا التلفزيون: ما جرّبنا نظامه بعد، وتعطيلها في بعض التلفزيونات يوقف الريموت أو التشغيل. ما تغيّر شيء.	We do not turn the maker's home off on this TV: we have not tested its system yet, and on some TVs that stops the remote or the start. Nothing changed.
 الشاشة الأصلية بقيت كما هي: تلفزيونك ما يصير الشاشة الرئيسية إلا بعد تجربة الريموت. افتحه من أيقونته في صف التطبيقات.	The TV's own home stays as it is: UrTV becomes the home screen only after a test of the remote. Open it from its tile in the apps row.
 الشاشة الأصلية بقيت كما هي في هذا التلفزيون: ما جرّبنا تلفزيونك شاشة رئيسية على هذا الموديل بعد. افتح تلفزيونك من أيقونته في صف التطبيقات، وشاشة التوقف تشتغل كالعادة.	The TV's own home stays as it is here: we have not tested UrTV as the home screen on this model yet. Open UrTV from its tile in the apps row; the screensaver works as usual.
 ما بدأت تجربة الريموت، فبقيت الشاشة الأصلية كما هي. افتح تلفزيونك من أيقونته في صف التطبيقات.	The test of the remote did not start, so the TV's own home stays as it is. Open UrTV from its tile in the apps row.
-التجربة تبدأ بزر «اختيار» من ريموت التلفزيون. ما وصلنا منه شيء، فبقيت الشاشة الأصلية كما هي.	The test starts with OK on the TV's remote. Nothing came from it, so the TV's own home stays as it is.
+التجربة تبدأ بزر اختيار من ريموت التلفزيون. ما وصلنا منه شيء، فبقيت الشاشة الأصلية كما هي.	The test starts with OK on the TV's remote. Nothing came from it, so the TV's own home stays as it is.
 ما شفنا الشاشة الأصلية تفتح في هذا التلفزيون، فما بدّلنا الشاشة الرئيسية. افتح تلفزيونك من أيقونته في صف التطبيقات.	The TV's own home did not open here, so we did not change the home screen. Open UrTV from its tile in the apps row.
 الريموت يشتغل مع تلفزيونك، وصار هو الشاشة الرئيسية.	The remote works with UrTV, and it is the home screen now.
 باقي نكمل إرجاع الشاشة الأصلية من التجربة السابقة، وبعدها تقدر تجرّب الريموت من جديد. خلّ التلفزيون شغال وجرّب بعد شوي.	The TV's own home is still being put back from the last test. After that you can test the remote again. Leave the TV on and try again in a little while.
@@ -208,19 +208,19 @@ TCL: الإعدادات ← النظام ← حول ← «إصدار نظام An
 نرجّع الشاشة الأصلية للتلفزيون، ويبقى تلفزيونك تطبيق تفتحه من أيقونته.	We bring back the TV's own home, and UrTV stays as an app you open from its tile.
 إعدادات الشاشة الرئيسية	Home screen settings
 نرجّع الشاشة الأصلية…	Bringing back the TV's own home…
-إذا ما ظهرت الشاشة الأصلية، اضغط «إعدادات الشاشة الرئيسية» واخترها.	If the TV's own home did not appear, open “Home screen settings” and choose it.
+إذا ما ظهرت الشاشة الأصلية، اضغط إعدادات الشاشة الرئيسية واخترها.	If the TV's own home did not appear, press Home screen settings and choose it.
 ما انفتحت إعدادات التلفزيون	The TV's settings did not open
 نجرّب الريموت	Test the remote
-بنخلي تلفزيونك الشاشة الرئيسية كم دقيقة، وتجرّب الريموت معه: أسهم و«اختيار» وزر الرئيسية.	UrTV becomes the home screen for a few minutes while you try the remote with it: arrows, OK and Home.
+بنخلي تلفزيونك الشاشة الرئيسية كم دقيقة، وتجرّب الريموت معه: أسهم واختيار وزر الرئيسية.	UrTV becomes the home screen for a few minutes while you try the remote with it: arrows, OK and Home.
 إذا ما اشتغل الريموت أو ما كملت التجربة، ترجع الشاشة الأصلية وحدها. خلّك قدام التلفزيون.	If the remote does not work or the test is not finished, the TV's own home comes back by itself. Stay in front of the TV.
-ابدأ التجربة (اضغط «اختيار» من الريموت)	Start the test (press OK on the remote)
+ابدأ التجربة (اضغط اختيار من الريموت)	Start the test (press OK on the remote)
 لا، خلّ الشاشة الأصلية	No, keep the TV's own home
-وصّل الإطار للمربع الملوّن بالأسهم، واضغط «اختيار»	Move the frame to the coloured square with the arrows, then press OK
+وصّل الإطار للمربع الملوّن بالأسهم، واضغط اختيار	Move the frame to the coloured square with the arrows, then press OK
 ممتاز. مرة ثانية بعد زر الرئيسية	Good. Once more, after the Home button
 آخر مرة	Last time
 اضغط زر الرئيسية في الريموت	Press Home on the remote
 بتفتح شاشة تلفزيونك، وبعدها نرجع هنا وحدنا.	UrTV's home opens, then this page comes back by itself.
-زر الرئيسية فتح الشاشة الأصلية، فشغّلنا «إضافات تلفزيونك». اضغطه مرة ثانية.	Home opened the TV's own home, so we turned on “UrTV Extras”. Press it once more.
+زر الرئيسية فتح الشاشة الأصلية، فشغّلنا إضافات تلفزيونك. اضغطه مرة ثانية.	Home opened the TV's own home, so we turned on UrTV Extras. Press it once more.
 انتظر دقيقة	Wait a minute
 بعض الريموتات توقف بعد شوي، فنجرّب مرة أخيرة. لا تضغط شي.	Some remotes stop after a while, so we test once more. Do not press anything.
 لحظة…	One moment…
@@ -228,7 +228,7 @@ TCL: الإعدادات ← النظام ← حول ← «إصدار نظام An
 ريموتي ما يشتغل	My remote does not work
 مربعات تجربة الريموت	Squares for the remote test
 خلّنا نتأكد من ريموتك	Let's check your remote
-اخترت تلفزيونك شاشة رئيسية. جرّب الريموت معه أول: أسهم و«اختيار» وزر الرئيسية.	You chose UrTV as the home screen. Try the remote with it first: arrows, OK and Home.
+اخترت تلفزيونك شاشة رئيسية. جرّب الريموت معه أول: أسهم واختيار وزر الرئيسية.	You chose UrTV as the home screen. Try the remote with it first: arrows, OK and Home.
 تلفزيونك هو الشاشة الرئيسية في هذا التلفزيون من قبل ويشتغل، فتركناه كما هو.	UrTV was this TV's home screen before and it works, so we left it as it is.
 الشاشة الأصلية للتلفزيون ما انفتحت، فتركنا تلفزيونك مكانها عشان ما يبقى التلفزيون بدون شاشة رئيسية. بنعيد المحاولة تلقائياً.	The TV's own home did not open, so we left UrTV in its place and the TV is never without a home screen. We try again by ourselves.
 توقف تبديل الشاشة الرئيسية، والشاشة الأصلية للتلفزيون هي اللي تبقى.	The change of the home screen was stopped, and the TV's own home stays.
@@ -239,10 +239,10 @@ TCL: الإعدادات ← النظام ← حول ← «إصدار نظام An
 معلّم	Ticked
 غير معلّم	Not ticked
 وصلتنا تفاصيل آخر خلل، ورقمها %s.	The details of the last problem reached us. Its number is %s.
-الشاشة الأصلية لم تُرجَّع، افتح إعداد تلفزيوني	The TV's own home was not brought back, open “Your TV setup”
-: اضغط «تراجع».	: press «Undo».
-بدأ تبديل سابق للشاشة الرئيسية ولم يكتمل. نحاول إرجاع الشاشة الأصلية الآن؛ إن لم تظهر وحدها فاضغط «تراجع».	An earlier change of the home screen started and did not finish. We are bringing the TV's own home back now; if it does not appear by itself, press «Undo».
+الشاشة الأصلية لم تُرجَّع، افتح إعداد تلفزيوني	The TV's own home was not brought back, open Your TV setup
+: اضغط تراجع.	: press Undo.
+بدأ تبديل سابق للشاشة الرئيسية ولم يكتمل. نحاول إرجاع الشاشة الأصلية الآن؛ إن لم تظهر وحدها فاضغط تراجع.	An earlier change of the home screen started and did not finish. We are bringing the TV's own home back now; if it does not appear by itself, press Undo.
 يعمل إعداد آخر الآن؛ انتظر حتى ينتهي.	Another setup is running now; wait until it ends.
-«إعداد تلفزيوني» ما كمل: %s افتح «إعداد تلفزيوني» لتكمل.	“Your TV setup” did not finish: %s Open “Your TV setup” to go on.
-لم نتأكد من رجوع الشاشة الرئيسية الأصلية. إن لم تظهر فاضغط «تراجع» مرة ثانية.	We could not confirm that the TV's own home is back. If it does not appear, press «Undo» again.
-لم نتأكد من رجوع الشاشة الأصلية. اضغط «رجّع واجهة المصنع» مرة ثانية.	We could not confirm that the TV's own home is back. Press «Bring back the factory interface» again.
+إعداد تلفزيوني ما كمل: %s افتحه لتكمل.	Your TV setup did not finish: %s Open it to go on.
+لم نتأكد من رجوع الشاشة الرئيسية الأصلية. إن لم تظهر فاضغط تراجع مرة ثانية.	We could not confirm that the TV's own home is back. If it does not appear, press Undo again.
+لم نتأكد من رجوع الشاشة الأصلية. اضغط رجّع واجهة المصنع مرة ثانية.	We could not confirm that the TV's own home is back. Press Restore factory home again.

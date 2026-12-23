@@ -97,11 +97,11 @@ check("R: Android 12+ without the exact-alarm permission: the screen says the sa
 check("S: the safety switch retries with a growing wait, 30 s doubling, ten minutes at most", got.get("S") == "S 30 60 240 600 600", got.get("S"))
 check("T: putStockBack checks Home once before its first wait (a quick TV costs no sleep)", got.get("T") == "T sleeps=0", got.get("T"))
 check("H3: the journal says switching but ours is Home: confirmed done, the alarm cancelled", got.get("H3") == "H3 DONE done disarmed=2", got.get("H3"))
-restored = " رجّعنا الشاشة السابقة وتأكدنا أن «تلفزيونك» مو الشاشة الرئيسية. افتح «تلفزيونك» من صف التطبيقات."
+restored = " رجّعنا الشاشة السابقة وتأكدنا أن تلفزيونك مو الشاشة الرئيسية. افتح تلفزيونك من صف التطبيقات."
 verify = "الشاشة الرئيسية لم تفتح تلفزيونك."
 translations = (ROOT / "i18n/en/setup.tsv").read_text(encoding="utf-8")
 for key, expected in {
-    "RoleNotice": "ما قبل التلفزيون تعيين «تلفزيونك» شاشة رئيسية." + restored,
+    "RoleNotice": "ما قبل التلفزيون تعيين تلفزيونك شاشة رئيسية." + restored,
     "RollbackNotice": verify + restored,
     "SkipNotice": "هذا الجهاز لا يسمح بإيقاف شاشته الرئيسية الأصلية." + restored,
     "UnknownNotice": verify + " ما تأكدنا أي شاشة تفتح الآن، ومفتاح الأمان بيحاول يرجّع السابقة. انتظر 5 دقائق ثم اضغط زر الرئيسية في الريموت.",
