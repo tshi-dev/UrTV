@@ -382,6 +382,11 @@
   html:not(.cso) .week li.yr .yn{font-size:1.5em}
   html:not(.cso) .week li.yr .yt{font-size:.92em;color:#E2DACA}
   /* 17 «يومك»: the small names readable, «بعد …» the accent at the row's end */
+  html .week ul.pgrid li.nl{grid-column:1/-1;flex-direction:row;justify-content:space-between;padding:calc(.9vh + 4px) .3em 0;border:0!important;border-top:1px solid rgba(var(--gold-rgb),.34)!important;border-radius:0;background:none!important;opacity:1}
+  html .week ul.pgrid li.nl .dt{color:var(--gold-hi)}
+  html .week ul.pgrid li.nl.on span:first-child{color:var(--gold-hi)}
+  html.pbx .week.boxes ul.pgrid{flex-wrap:wrap}html.pbx .week.boxes ul.pgrid li.nl{flex:1 0 100%;padding:.5em .9em;border:1px solid var(--hline,rgba(255,255,255,.16))!important;border-radius:.8em;background:var(--hpanel,rgba(22,18,14,.62))!important}
+  html.row.pbx .week.boxes ul.pgrid{flex-wrap:nowrap}html.row.pbx .week.boxes ul.pgrid li.nl{flex:1.5 1 0;flex-direction:column;justify-content:center;padding:.7em .15em}
   html:not(.cso) .week li.td .k{font-size:.8em;color:#CFC6B2}
   html:not(.cso) .week li.td .r{font-size:.86em;color:var(--gold-3)}
   /* 18 «هذا الأسبوع»: the rating says it is one (a star), the season and episode readable */
@@ -394,6 +399,7 @@
   html:not(.cso) .week li.prow .pc.next b,html:not(.cso) .week li.prow .pc.next i{color:#1A1409}
   /* the same game in the card: «مباشر · الدقيقة ٦٧» over the two names with the score between, one line (fitLive) */
   .week li.lv{display:block;white-space:normal;text-align:center;border-bottom:none;padding:.5vh 0 .2vh}
+  .week li.lv.bg{border-bottom:1px solid rgba(var(--gold-rgb),.3);padding-bottom:1.3vh;margin-bottom:.4vh}   /* #mbig=1: the card's other games under it */
   .week li.lv .lvm{font-size:.8em;color:#E6DCC4;margin-bottom:.35em}
   .week li.lv .lvt{display:flex;align-items:center;justify-content:center;gap:.55em;white-space:nowrap;overflow:hidden;
     font-size:calc(2vw*var(--z,1)*var(--k,1));font-size:calc(clamp(21px,2vw,38px)*var(--z,1)*var(--k,1));font-weight:500;line-height:1.35}
@@ -818,7 +824,11 @@
   .rm-s{color:#5A645F;font-size:.95em;margin-top:.15em}
   .rm-bt{display:flex;gap:.83vw;gap:clamp(8px,.83vw,16px);margin-top:1.25vw;margin-top:clamp(16px,1.25vw,24px)}
   .rm-b{flex:1;display:flex;align-items:center;justify-content:center;gap:.5em;font:inherit;font-weight:500;color:#1C2420;background:#fff;border:2px solid #D8DDD9;border-radius:.6em;padding:.7em .6em;cursor:pointer}
+  .rm-b[hidden]{display:none}
   .rm-b.on{outline:3px solid #1F8A5B;outline-offset:2px}
+  .du{background:#FFFDFA}
+  .du-x{margin-top:1.1vw;font-size:1.42em;line-height:1.95;text-wrap:pretty}.du-x + .rm-s{margin-top:.5em}
+  html.nt .du{background:#1E1E22;color:#E8E1D4}html.nt .du .rm-s{color:#B8B0A3}   /* the dark photos of the night: a dark card */
   .rm-b.go{background:#23996B;border-color:#23996B;color:#fff}
   /* 4.4 «صور ليلية» (nightTick): the clock and the words in a soft warm white over the dark photos; the cards on the home take the same two inks */
   html.nt body{--sand:#C9C1B4;--dim:#B8B0A3;--gold:#C9C1B4;--gold-2:#C9C1B4;--gold-3:#C9C1B4;--gold-hi:#C9C1B4;--gold-rgb:201,193,180;--hink:#C9C1B4;--hsub:#B8B0A3;--hacc:#C9C1B4;--haccrgb:201,193,180}
@@ -917,7 +927,17 @@
   .fln .mlt .nm,.mpg .mlt .nm{overflow-wrap:normal;word-break:normal;hyphens:none}
   .fln .fx,.fln .fsc,.mpg .fx,.mpg .fsc{margin-inline:calc(var(--u)*32);text-align:center}
   .mlz{display:flex;align-items:center;justify-content:flex-end;margin-inline-start:calc(var(--u)*24);min-width:0}
-  .fln + .fln{border-top:1px solid var(--fln)}
+  .fln + .fln,.fbg + .fln{border-top:1px solid var(--fln)}
+  .fbg{flex:0 1 calc(var(--u)*128);min-height:0;display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*4)}
+  #fb .fbg .fcm{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:calc(var(--u)*24)}
+  #fb .fbg .ftm{flex-direction:row;gap:calc(var(--u)*16);font-size:calc(var(--u)*36)}
+  #fb .fbg .ftm:first-child{flex-direction:row-reverse}#fb .fbg .ftm .nm{-webkit-line-clamp:1}
+  #fb .fbg .ftm .cr{width:calc(var(--u)*52);height:calc(var(--u)*52)}#fb .fbg .crgap{display:none}
+  #fb .fbg .fsc{font-size:calc(var(--u)*48);line-height:1.1}
+  #fb .fbg .flv{flex-direction:row;gap:calc(var(--u)*10)}
+  .fbig .fln{flex-basis:calc(var(--u)*66)}
+  #fb .fbig .fln .flv{flex-direction:row;align-items:baseline;gap:calc(var(--u)*8);font-size:.76em}
+  html.fb-tall .fbig .fln:nth-child(n+3){display:none}
   .ftm{display:flex;align-items:center;gap:calc(var(--u)*12);min-width:0;font-weight:500}
   .ftm .nm{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15;word-break:normal;overflow-wrap:anywhere}
   .ftm.me{color:var(--fgr)}
@@ -1337,6 +1357,12 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   <div class="rm-bt"><button class="rm-b go on" id="rm-ok" type="button"><span>تم</span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="rm-b" id="rm-sz" type="button"></button></div>
 </div>
 
+<div class="rm du" id="du" role="alertdialog" aria-labelledby="du-t" hidden>
+  <div class="rm-hd"><span class="rm-ic"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></svg></span><div class="rm-tx"><div class="rm-t" id="du-t">دعاء الوسيلة</div><div class="rm-s" id="du-s"></div></div></div>
+  <div class="du-x" id="du-x" lang="ar" dir="rtl"></div><div class="rm-s" id="du-by"></div>
+  <div class="rm-bt"><button class="rm-b go on" id="du-ok" type="button"><span>تم</span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="rm-b" id="du-snd" type="button" hidden></button></div>
+</div>
+
 <main class="stage">
 
   <header class="top">
@@ -1494,6 +1520,12 @@ const CONFIG = {
     minRating: _num('minrating', 7),
   },
   weekWindowDays: 7,
+  // 4.4 four ideas from people on GitHub, each off until it is chosen
+  nightLine: (v => ['mid', 'third'].includes(v) ? v : '')(_Q.get('nline')),   // «منتصف الليل» or «الثلث الأخير» under today's prayers
+  duaAdhan: _Q.get('duaadhan') === '1' && _Q.get('kids') !== '1',   // «دعاء الوسيلة» after the adhan, never in kids mode
+  gold: (v => ['with', 'only'].includes(v) ? v : '')(_Q.get('gold')),   // «الذهب بالعيار» in the stocks card: with the watchlist, or alone
+  goldCc: (_Q.get('goldcc') || 'SA').toUpperCase(),   // the city's country: the gold's currency
+  matchBig: _Q.get('mbig') === '1',   // the live game big and the card's other games under it
   matchesToday: _Q.get('mtoday') === '1',   // the matches card: today only
   // minutes between background photos: #photos=5|10|15|30|60, 1, or 0.5
   photoMinutes: (m => [0.5,1,5,10,15,30,60].includes(m) ? m : 30)(_num('photos', 30)),
@@ -2213,13 +2245,16 @@ function adhanLiveText(){
   return (n ? 'أذان ' + n : 'الأذان') + SEP + (ADHAN_LIVE.any ? 'أي زر يوقف الأذان' : 'اختيار: إيقاف الأذان');
 }
 function adhanLiveTick(){
-  if(CONFIG.widget || !CONFIG.adhanBar || !(window.UrtvNative && window.UrtvNative.adhan)) return;
+  if(CONFIG.widget || !(CONFIG.adhanBar || CONFIG.duaAdhan) || !(window.UrtvNative && window.UrtvNative.adhan)) return;
   // asked every 3 s whenever the app answers (a call to the app's provider, about a millisecond)
   let s = null;
   try{ const raw = window.UrtvNative.adhan(); s = raw ? JSON.parse(raw) : null; }catch(e){}
   ADHAN_HIDE = s && typeof s.hide === 'number' ? s.hide | 0 : 0;
+  const was = ADHAN_LIVE;
   ADHAN_LIVE = s && s.live && typeof s.prayer === 'number' && isFinite(s.prayer) ? {prayer: +s.prayer, any: !!s.any, name: typeof s.name === 'string' ? s.name.slice(0, 60) : ''} : null;
+  if(was && !ADHAN_LIVE && !was.name) DUA_END = {k: was.prayer, at: Date.now()};   // the TV's adhan is over: its dua now
   tickAdhanBar();
+  if(CONFIG.duaAdhan) duaDraw();
 }
 function adhanBarText(){
   if(!CONFIG.adhanBar) return '';
@@ -2272,6 +2307,7 @@ function remDraw(){
   const now = Date.now(), r = remCurrent(now), card = document.getElementById('rm');
   if(!card) return;
   if(!r){ if(REM_NOW){ REM_NOW = null; card.hidden = true; remNative('reminderShown', false); } return; }
+  duaHide();   // one card at a time: the task's
   if(!REM_NOW || REM_NOW.id !== r.id){
     REM_NOW = r; remFocus(0);
     setText(document.getElementById('rm-t'), r.text);
@@ -2291,6 +2327,7 @@ function remAct(k){   // k: 0 «تم», 1 snooze
 }
 // a key, from the app (the screensaver) or the browser: ok / move / any other puts the card away
 function reminderKey(k){
+  if(DUA_NOW){ duaKey(k); return true; }
   if(!REM_NOW) return false;
   if(k === 'ok') remAct(REM_FOCUS);
   else if(k === 'move') remFocus(1 - REM_FOCUS);
@@ -2299,7 +2336,7 @@ function reminderKey(k){
 }
 window.reminderKey = reminderKey;
 document.addEventListener('keydown', e => {
-  if(!REM_NOW || e.altKey || e.ctrlKey || e.metaKey) return;
+  if(!REM_NOW && !DUA_NOW || e.altKey || e.ctrlKey || e.metaKey) return;
   const k = e.key === 'Enter' || e.key === ' ' ? 'ok' : e.key === 'ArrowLeft' || e.key === 'ArrowRight' ? 'move' : 'away';
   if(['Shift','Control','Alt','Meta','CapsLock','Dead'].includes(e.key)) return;
   e.preventDefault(); e.stopImmediatePropagation();
@@ -2307,6 +2344,65 @@ document.addEventListener('keydown', e => {
 }, true);
 document.getElementById('rm-ok').onclick = () => remAct(0);
 document.getElementById('rm-sz').onclick = () => remAct(1);
+
+// ---- 4.4 «دعاء الوسيلة» (#duaadhan=1, an idea from 7APTX4869 #68): when the adhan is over, its dua on the reminder's card for a few minutes. The words are
+// the app's own hadith file's (assets/shared/hadith.json, al-Bukhari 614), cut out of it by src/build.py and never typed. After the TV's own adhan
+// it comes as that one ends; with no adhan on this TV, DUA_AFTER minutes past the prayer's time. It waits for the adhan, for a dua that plays and for a task's
+// card, is never there in kids mode or for a prayer that does not show, and any key puts it away until the next prayer.
+const DUA = __DUA__, DUA_AFTER = 4, DUA_STAY = 5;
+// its sound, and the adhkar's: assets/sounds/<name>.mp3 (assets/sounds/README.txt). None yet: no button
+const SOUNDS = __SOUNDS__;
+let DUA_END = null, DUA_NOW = '', DUA_FOCUS = 0, DUA_AUDIO = null;
+function duaCurrent(now){   // {id: the day and the prayer, name}
+  if(!CONFIG.duaAdhan || CONFIG.widget || ADHAN_LIVE || REM_NOW || !PRAYERS.length) return null;
+  const p = riyadhParts(new Date(now)), mins = p.h * 60 + p.mi + p.s / 60;
+  for(const x of PRAYERS){
+    const k = ADHAN_BIT[x.key], at = x.h * 60 + x.mi, end = DUA_END && DUA_END.k === k && now - DUA_END.at < 3600000 ? mins - (now - DUA_END.at) / 60000 : at + DUA_AFTER;
+    if(mins < Math.max(at, end) || mins >= Math.max(at, end) + DUA_STAY || adhanHidden(k)) continue;
+    const id = p.y + '-' + p.mo + '-' + p.d + '-' + k;
+    let shut = ''; try{ shut = localStorage.getItem('duaShut'); }catch(e){}
+    return shut === id ? null : {id, name: prayerName(x)};
+  }
+  return null;
+}
+function duaDraw(){
+  const d = duaCurrent(Date.now());
+  if(!d){ duaHide(); return; }
+  if(DUA_NOW === d.id) return;
+  DUA_NOW = d.id;
+  setText(document.getElementById('du-s'), 'بعد أذان' + ' ' + d.name);
+  setText(document.getElementById('du-x'), DUA.text);
+  setText(document.getElementById('du-by'), 'رواه البخاري' + SEP + ar(DUA.number));
+  duaFocus(0); duaSound(false);
+  document.getElementById('du').hidden = false;
+  remNative('reminderShown', true);
+}
+function duaHide(){
+  if(!DUA_NOW) return;
+  DUA_NOW = ''; duaSound(false);
+  document.getElementById('du').hidden = true;
+  remNative('reminderShown', false);
+}
+function duaFocus(k){
+  DUA_FOCUS = SOUNDS.waseela ? k : 0;
+  document.getElementById('du-ok').classList.toggle('on', DUA_FOCUS === 0);
+  document.getElementById('du-snd').classList.toggle('on', DUA_FOCUS === 1);
+}
+function duaSound(on){   // the button is there only with a file
+  const b = document.getElementById('du-snd');
+  b.hidden = !SOUNDS.waseela;
+  if(DUA_AUDIO){ DUA_AUDIO.pause(); DUA_AUDIO = null; }
+  if(on && SOUNDS.waseela){ DUA_AUDIO = new Audio(SOUNDS.waseela); DUA_AUDIO.onended = () => duaSound(false); Promise.resolve(DUA_AUDIO.play()).catch(() => duaSound(false)); }
+  setText(b, DUA_AUDIO ? 'أوقف الصوت' : 'شغّل الصوت');
+}
+function duaKey(k){
+  if(k === 'move' && SOUNDS.waseela){ duaFocus(1 - DUA_FOCUS); return; }
+  if(k === 'ok' && DUA_FOCUS === 1){ duaSound(!DUA_AUDIO); return; }
+  try{ localStorage.setItem('duaShut', DUA_NOW); }catch(e){}
+  duaHide();
+}
+document.getElementById('du-ok').onclick = () => duaKey('away');
+document.getElementById('du-snd').onclick = () => { duaFocus(1); duaKey('ok'); };
 
 function tickPrayer(){
   nightPrayers();
@@ -3669,9 +3765,11 @@ const loadMarkets = keepAsking(async function(){
     return j;
   };
   if(WITH_LINE) TICKERS.forEach(t => job(t.fk, t.cg, false).tk.push(t));
-  if(USES('stocks')) CONFIG.stocks.forEach(k => job(isSA(k) ? k + '.SR' : k, null, true).sk.push(k));
+  if(USES('stocks')) CARD_STOCKS.forEach(k => { if(!isGold(k)) job(isSA(k) ? k + '.SR' : k, null, true).sk.push(k); });
+  if(USES('stocks') && CONFIG.gold) job(GOLD_SYM, null, true).sk.push(GOLD_SYM);
   if(!jobs.size) return;
   await loadMarketFile();
+  if(USES('stocks')) await loadFx();
   let asked = 0, got = 0;
   for(const j of jobs.values()){
     let q = fileQuote(j.key);
@@ -3688,7 +3786,7 @@ const loadMarkets = keepAsking(async function(){
       else if(STOCKS[k]) STOCKS[k].bad = 1;
     }
   }
-  if(CONFIG.stocks.length && USES('stocks')){
+  if(CARD_STOCKS.length && USES('stocks')){
     try{ localStorage.setItem(LS.stocks, JSON.stringify(STOCKS)); }catch(e){}
     renderPanel(false, 'stocks');
   }
@@ -3871,11 +3969,11 @@ function setLiveFocus(on, kind = 'tasks'){
 const SLOT_ONE = ['stocks', 'tasks', 'nextprayer', 'nextmatch', 'matchday', 'livenow'];
 function frostSlots(){
   if(!FROST || !document.documentElement.classList.contains('row')) return;
-  const n = CARDS.length, narrow = CARDS.filter(c => SLOT_ONE.includes(c.kind) && !(c.kind === 'stocks' && CONFIG.stocks.length > 3)).length;
+  const n = CARDS.length, narrow = CARDS.filter(c => SLOT_ONE.includes(c.kind) && !(c.kind === 'stocks' && CARD_STOCKS.length > 3)).length;
   let left = 3 - n;
   CARDS.forEach(c => {
     c.el.classList.remove('s2', 's3');
-    if(left <= 0 || (SLOT_ONE.includes(c.kind) && !(c.kind === 'stocks' && CONFIG.stocks.length > 3)) || narrow === n) return;
+    if(left <= 0 || (SLOT_ONE.includes(c.kind) && !(c.kind === 'stocks' && CARD_STOCKS.length > 3)) || narrow === n) return;
     c.el.classList.add('s' + (1 + left)); left = 0;
   });
 }
@@ -3972,8 +4070,8 @@ const liveScore = ev => ev.intHomeScore != null && ev.intAwayScore != null ? `<s
 function nextTeamGame(now){
   return matchEvents().filter(ev => fbMine(ev) && !calledOff(ev) && !FINAL.includes(String(ev.strStatus || '').toUpperCase()) && fbKick(ev) + durMs(ev) > now).sort((a, b) => fbKick(a) - fbKick(b))[0] || null;
 }
-function liveRow(ev){   // a row of the card: «الهلال [شعار] ٢ - ١ [شعار] النصر», the crests next to the score
-  return `<li class="lv"><div class="lvm">${liveWhen(ev)}</div><div class="lvt"><span class="tm"><span class="nm">${esc(teamAr(ev.strHomeTeam, ev.idHomeTeam))}</span>${crestImg(ev, 'Home')}</span>`
+function liveRow(ev, cls = ''){   // a row of the card: «الهلال [شعار] ٢ - ١ [شعار] النصر», the crests next to the score
+  return `<li class="lv${cls}"><div class="lvm">${liveWhen(ev)}</div><div class="lvt"><span class="tm"><span class="nm">${esc(teamAr(ev.strHomeTeam, ev.idHomeTeam))}</span>${crestImg(ev, 'Home')}</span>`
     + `${liveScore(ev)}<span class="tm">${crestImg(ev, 'Away')}<span class="nm">${esc(teamAr(ev.strAwayTeam, ev.idAwayTeam))}</span></span></div></li>`;
 }
 // one line, always: the names step down in size, then take their short forms, then lose their crests
@@ -4067,7 +4165,7 @@ function drawCard(card, animate, keepSize){
   card.el.classList.toggle('stocks', P === 'stocks');   // 24 px of its own inside
   card.el.classList.toggle('nm1', card.kind === 'nextmatch' && !OLD_LOOK);   // 4.4 «مباراة فريقك القادمة»: one game, read big
   let rows = [];
-  if(P === 'prayers') rows = prayerRows();
+  if(P === 'prayers'){ rows = prayerRows(); if(nightInHead()) rows.pop(); }
   else if(P === 'forecast') rows = forecastRows();
   else if(P === 'hourly') rows = hourlyRows();
   else if(P === 'prayerrow'){ const q = prayerRowCard(); paintHd(hd, q.title); rows = q.rows; }
@@ -4092,6 +4190,7 @@ function drawCard(card, animate, keepSize){
   if(P === 'matches' && matchesStaleNote()) paintHd(hd, '', `<span>${title}</span><span class="until">${matchesStaleNote()}</span>`);
   // 4.4 batch 3, 13: «المهام» says how many beside its title («الشكل السابق»: the title alone)
   else if(P === 'tasks' && !OLD_LOOK && CONFIG.tasks.length) paintHd(hd, '', `<span>${PANEL_TITLE.tasks}</span><span class="until near">${qty(CONFIG.tasks.length, UNIT.task)}</span>`);
+  else if(P === 'prayers' && nightInHead()) paintHd(hd, '', `<span>${title}</span><span class="until">${nightWords()}</span>`);
   else if(title && !SPORT_KINDS.includes(P)) paintHd(hd, title);
   if(!rows.length){
     if(P === 'matches' && !MATCHES_LOADED && ul.firstElementChild && !ul.firstElementChild.classList.contains('empty')) return;
@@ -4103,8 +4202,9 @@ function drawCard(card, animate, keepSize){
   const per = card.cap || (P === 'matches' ? MATCH_ROWS : WEEK_ROWS);
   if((P === 'matches' || P === 'stocks' || P === 'tasks') && rows.length > per){        // page through, like the shows
     if(P === 'matches'){   // fixed pages, each game once a lap; the last holds what is left
-      const pages = Math.ceil(rows.length / per), start = (card.page % pages) * per;
-      rows = rows.slice(start, start + per);
+      const top = / bg"/.test(rows[0]) ? rows.splice(0, 1) : [], each = Math.max(1, per - top.length);   // #mbig=1: the big game is on every page
+      const pages = Math.ceil(rows.length / each), start = (card.page % pages) * each;
+      rows = per > top.length ? top.concat(rows.slice(start, start + each)) : top;
     }else{
       const start = (card.page * per) % rows.length;
       rows = Array.from({length: per}, (_, i) => rows[(start + i) % rows.length]);
@@ -4275,6 +4375,9 @@ const txt = (el, q) => { const e = el && el.querySelector(q); return e ? e.textC
 // «غداً ٨:٣٠ م» in two lines: the day, the time
 const dayTime = s => { const m = /^(.*?)[\u060c,]?\s+([\d\u0660-\u0669]{1,2}:[\d\u0660-\u0669]{2}.*)$/.exec(s); return m ? [m[1], m[2]] : [s]; };
 const andSplit = s => s.split(' و ').map((x, i) => i && document.documentElement.lang === 'ar' ? '\u0648 ' + x : x);
+const nightWords = () => { const n = nightMark(); return n ? n.name + ' ' + (n.now ? 'الآن' : timeParts(n.h, n.mi).t) : ''; };
+// the low strip of cards has no room for a line under the times: it goes beside the title there («مربعات» has no title: a box of its own)
+const nightInHead = () => { const c = document.documentElement.classList; return !COUCH && c.contains('row') && !c.contains('pbx') && !!nightMark(); };
 function couchPrayer(){   // the next prayer and the two after it
   const p = riyadhParts(), mins = p.h * 60 + p.mi + p.s / 60, n = PRAYERS.length;
   let i = PRAYERS.findIndex(x => x.h * 60 + x.mi > mins);
@@ -4312,7 +4415,7 @@ function couchForm(c){
   if((P === 'nextprayer' || P === 'prayers' || P === 'prayerrow') && PRAYERS.length){
     const q = couchPrayer();
     const gone = dayGone();
-    return P === 'nextprayer' ? {l, m: q.next, s: q.left.length > 1 ? ['بعد' + ' ' + q.left[0], q.left[1]] : ['بعد', q.left[0]], g: gone === null ? null : {a: gone, c: q.short}} : {l: 'مواقيت اليوم', m: q.next, s: q.after};
+    return P === 'nextprayer' ? {l, m: q.next, s: q.left.length > 1 ? ['بعد' + ' ' + q.left[0], q.left[1]] : ['بعد', q.left[0]], g: gone === null ? null : {a: gone, c: q.short}} : {l: 'مواقيت اليوم', m: q.next, s: P === 'prayers' && nightMark() ? [q.after[0], nightWords()] : q.after};
   }
   if(P === 'forecast'){
     const days = [...c.ul.querySelectorAll('li.fc')].map(x => ({d: txt(x, 'span'), w: txt(x, '.ep'), hi: txt(x, '.hi'), lo: txt(x, '.lo')})), a = days.slice(1, 4);
@@ -4326,8 +4429,8 @@ function couchForm(c){
     return {l, m: li.textContent.trim(), s: []};
   }
   if(P === 'stocks'){
-    const d = STOCKS[CONFIG.stocks.find(k => STOCKS[k])], chg = txt(li, '.chg'), line = d && Array.isArray(d.c) && d.c.length > 2 && li.querySelector('svg.up,svg.down');
-    return {l: ['الأسهم', txt(c.hd, '.until').split(SEP)[0] || txt(li, '.cl')].filter(Boolean).join(SEP), m: `${(li.querySelector('.nm') || li).firstChild.textContent.trim()} ${txt(li, '.px')}`, s: [chg],
+    const d = stockQuote(CARD_STOCKS.find(stockQuote)), chg = txt(li, '.chg'), line = d && Array.isArray(d.c) && d.c.length > 2 && li.querySelector('svg.up,svg.down');
+    return {l: [stocksTitle(), CONFIG.gold && isGold(CARD_STOCKS.find(stockQuote)) ? txt(c.hd, '.until') : txt(c.hd, '.until:last-child').split(SEP)[0] || txt(li, '.cl')].filter(Boolean).join(SEP), m: `${(li.querySelector('.nm') || li).firstChild.textContent.trim()} ${txt(li, '.px')}`, s: [chg],
       g: line ? {l: figLine(d.c), u: line.classList.contains('up') ? 1 : 0, c: chg} : null};
   }
   if(P === 'countdown'){ const x = countdownList()[0]; return {l: x.name, m: cdWhen(x), s: !x.n ? [] : x.hy ? [ar(x.hy)] : [cdDate(x), x.moon ? OCC_TEXT.expected : '']}; }
@@ -4432,14 +4535,18 @@ const HDOT = '\u0001';   // the dot between two facts, drawn (the TV's font writ
 const heroText = s => esc(s).replace(/([0-9\u0660-\u0669])\u0001(?=[0-9\u0660-\u0669])/g, '$1' + SEP).split(HDOT).join('<i class="hdot">' + (document.documentElement.lang === 'en' ? '\u002c' : '\u060c') + ' </i>');
 const heroSides = ev => [teamAr(ev.strHomeTeam, ev.idHomeTeam), teamAr(ev.strAwayTeam, ev.idAwayTeam)];
 function heroMatch(){   // a followed team's game: the one under way, else the next
-  const now = Date.now(), live = focusGames(now, true)[0], ev = live || nextTeamGame(now);
+  const now = Date.now(), live = bigGame(now) || focusGames(now, true)[0], ev = live || nextTeamGame(now);
   if(!ev) return null;
   const on = live || fbLive(ev, now), p = hmParts(toDate(ev)), score = on && ev.intHomeScore != null && ev.intAwayScore != null ? `${ar(+ev.intHomeScore)} - ${ar(+ev.intAwayScore)}` : '×';
   const nm = heroSides(ev), mark = markOf(ev), when = timeTbd(ev) ? matchDay(toDate(ev)) : matchNear(toDate(ev), now), x = [];
   if(mark && mark.detail) x.push({k: FB_W.channel, v: String(mark.detail)});
   if(ev.strVenue) x.push({k: FB_W.venue, v: venueName(ev.strVenue)});
   const after = matchEvents().filter(e => fbMine(e) && e.idEvent !== ev.idEvent && !calledOff(e) && !timeTbd(e) && fbKick(e) > Math.max(now, fbKick(ev))).sort((a, b) => fbKick(a) - fbKick(b))[0];
-  if(after) x.push({k: 'المباراة التالية', v: matchNear(toDate(after), now), on: true});
+  if(live && CONFIG.matchBig){   // the day's other games as the small pairs, in the place of the channel and the ground
+    const more = matchEvents().filter(e => e.idEvent !== ev.idEvent && !calledOff(e) && !timeTbd(e) && (fbLive(e, now) || fbKick(e) > now)).sort((a, b) => (fbLive(b, now) - fbLive(a, now)) || fbKick(a) - fbKick(b)).slice(0, 3);
+    if(more.length) x.splice(0, x.length, ...more.map(e => ({k: heroSides(e).map(n => TEAM_SHORT[n] || n).join(fbLive(e, now) && fbScored(e) ? ` ${ar(+e.intHomeScore)} - ${ar(+e.intAwayScore)} ` : ' × '), v: fbLive(e, now) ? 'مباشر' : matchNear(toDate(e), now), on: fbLive(e, now)})));
+  }
+  else if(after) x.push({k: 'المباراة التالية', v: matchNear(toDate(after), now), on: true});
   return {l: on ? 'مباشر' + HDOT + liveStatus(ev, ar(fmtTime(+p.hour % 24, +p.minute))) : PANEL_TITLE.nextmatch, m: nm.join(` ${score} `), short: nm.map(n => TEAM_SHORT[n] || n).join(` ${score} `),
     s: [on ? '' : when, leagueName(ev)], x};
 }
@@ -4451,7 +4558,7 @@ const heroPairs = c => {   // the other rows of a sports card: the clubs over an
 const hdir = s => /[A-Za-z\u0621-\u064a]/.test(s) ? 'auto' : document.documentElement.dir || 'rtl';
 function heroForm(c){
   const P = c.eff, rows = [...c.ul.children].filter(li => !li.classList.contains('empty'));
-  if((P === 'nextprayer' || P === 'prayers' || P === 'prayerrow') && PRAYERS.length) return heroPrayer();
+  if((P === 'nextprayer' || P === 'prayers' || P === 'prayerrow') && PRAYERS.length){ const f = heroPrayer(); if(P === 'prayers') f.s.push(nightWords()); return f; }
   if(P === 'matches'){ const m = heroMatch(); if(m) return m; }
   const f = couchForm(c), out = {l: f.l, m: f.m, t: f.t, h: f.h, q: f.q, short: f.short, s: f.s || [], x: []};
   if(P === 'hourly') out.x = nextHours(5);
@@ -4664,12 +4771,29 @@ function prayerRows(){
   const cur = PRAYERS.find(x => { const gap = x.key === 'Dhuhr' && isFriday() ? 0 : (CONFIG.iqama[x.key] || 0); return mins >= at(x.key) && mins < at(x.key) + gap; });
   const lit = cur ? cur.key : (PRAYERS.find(x => at(x.key) > mins) || PRAYERS[0] || {}).key;
   const tomorrow = !cur && PRAYERS.length && !PRAYERS.some(x => at(x.key) > mins);
+  const night = nightMark();
   return Object.keys(names).filter(k => DAY_TIMES[k]).map(k => {
     const [h, mi] = String(DAY_TIMES[k]).split(':').map(Number);
     const cls = k === lit ? 'next' : at(k) <= mins && !(tomorrow && k === lit) ? 'past' : '';
     const cd = cls === 'next' && !cur ? '<span class="cd">' + 'بعد ' + shortHM(Math.max(60, Math.round((at(k) + (tomorrow ? 1440 : 0) - mins) * 60))) + '</span>' : '';   // the countdown in the next one (4.4: every style, not only «مربعات»)
     return `<li class="${cls}"><span>${names[k]}</span><span class="dt">${fmtTime(h, mi)}</span>${cd}</li>`;
-  });
+  }).concat(night ? `<li class="nl${night.now ? ' on' : ''}"><span>${night.name}</span><span class="dt">${night.now ? 'الآن' : fmtTime(night.h, night.mi)}</span></li>` : []);
+}
+// 4.4 «منتصف الليل» / «الثلث الأخير» (#nline=, an idea from Saqaby): half of the night, or the start of its last third, the night being from Maghrib to the
+// next Fajr. The card's own times (moved by «تعديل وقت الصلاة»); yesterday's Maghrib and tomorrow's Fajr are today's, moved by what the sums say they
+// differ. Counted in real moments, so a clock that changes in the night (the city's zone) is right too. Until Fajr it is the night that is passing.
+const cityMs = (y, mo, d, min) => { const t = Date.UTC(y, mo - 1, d) + min * 60000; return t - tzOffsetMs(t - tzOffsetMs(t)); };
+function nightMark(ms = Date.now()){
+  if(!CONFIG.nightLine || !BASE_DAY_TIMES) return null;
+  const p = riyadhParts(new Date(ms)), min = (t, k) => { const [h, m] = String(t[k]).split(':').map(Number); return h * 60 + m; };
+  const day = n => { const x = new Date(Date.UTC(p.y, p.mo - 1, p.d + n)); return {y: x.getUTCFullYear(), mo: x.getUTCMonth() + 1, d: x.getUTCDate()}; };
+  const fajr = min(BASE_DAY_TIMES, 'Fajr'), early = ms < cityMs(p.y, p.mo, p.d, fajr), a = day(early ? -1 : 0), b = day(early ? 0 : 1);
+  const moved = (k, d) => { const x = (min(computePrayers(d), k) - min(computePrayers(day(0)), k) + 2160) % 1440 - 720; return min(BASE_DAY_TIMES, k) + x; };
+  const from = cityMs(a.y, a.mo, a.d, early ? moved('Maghrib', a) : min(BASE_DAY_TIMES, 'Maghrib')), to = cityMs(b.y, b.mo, b.d, early ? fajr : moved('Fajr', b));
+  if(!(to > from)) return null;
+  const third = CONFIG.nightLine === 'third', at = third ? Math.ceil((to - (to - from) / 3) / 60000) * 60000 : Math.floor((from + to) / 120000) * 60000;
+  const [h, mi] = FMT_HM.format(new Date(at)).split(':').map(Number);
+  return {name: third ? 'الثلث الأخير' : 'منتصف الليل', h: h % 24, mi, at, now: third && ms >= at && ms < to};   // the last third under way: «الآن»
 }
 
 // the city's date as YYYY-MM-DD, and the one after it
@@ -4867,8 +4991,18 @@ function matchEvents(){
 function matchRows(card){
   const now = Date.now();
   const live = focusGames(now, true);   // a followed team is playing: that game alone, big
-  if(live.length) return live.map(ev => liveRow(ev));
-  let evs = matchEvents();
+  const big = bigGame(now), others = big && card && card.kind !== 'nextmatch';   // 4.4 #mbig=1: that game stays big and the card's others go under it
+  if(live.length && !others) return live.map(ev => liveRow(ev));
+  const rows = gameRows(card, now, others ? big.idEvent : '');
+  return others ? [liveRow(big, rows.length ? ' bg' : '')].concat(rows) : rows;
+}
+// the followed team's game under way that #mbig=1 shows big: the first club's in the person's own order
+function bigGame(now){
+  const live = CONFIG.matchBig ? focusGames(now, true) : [], at = ev => { const i = [ev.idHomeTeam, ev.idAwayTeam].map(x => CONFIG.teamIds.indexOf(String(x))).filter(x => x >= 0); return i.length ? Math.min(...i) : 99; };
+  return live.sort((a, b) => at(a) - at(b))[0] || null;
+}
+function gameRows(card, now, but){
+  let evs = matchEvents().filter(ev => ev.idEvent !== but);
   const smart = card && card.kind === 'smart';
   if(smart){ const ids = new Set(focusGames(now).map(ev => ev.idEvent)); evs = evs.filter(ev => ids.has(ev.idEvent)); }   // only the game that brought the smart card here
   const today = todayOnly(card) ? FMT_DATE.format(new Date(now)) : '';
@@ -4914,8 +5048,39 @@ const TADAWUL = {   // Arabic short names of the 30 largest companies; any other
 const TADAWUL_MORE = {
     '4164':'النهدي', '4002':'المواساة', '4349':'إنماء ريت الفندقي', '4161':'بن داود', '4003':'إكسترا', '4004':'دله الصحية', '4005':'رعاية', '4001':'العثيم', '4007':'الحمادي', '4240':'الحكير', '2060':'التصنيع', '2250':'سيج', '2223':'لوبريف', '1111':'تداول', '1030':'السعودي للاستثمار',
 };
+// 4.4 «الذهب بالعيار» (#gold=, an idea from 7APTX4869 #68): a gram of 24, 22, 21 and 18 in the city's own currency, worked out from the ounce in dollars
+// (GC=F, STOCKS keeps it) as the home's markets page does. A currency tied to the dollar has its rate here; the others are in the file CI keeps
+// (markets/fx.json); no rate known: dollars, and the note says so.
+const GOLD_K = ['XAU24', 'XAU22', 'XAU21', 'XAU18'], GOLD_SYM = 'GC=F', isGold = k => /^XAU\d/.test(k);
+const CARD_STOCKS = CONFIG.gold === 'only' ? GOLD_K : CONFIG.stocks.concat(CONFIG.gold ? GOLD_K : []);
+const PEGS = {SAR:3.75, AED:3.6725, QAR:3.64, BHD:.376, OMR:.3845, JOD:.709, USD:1};
+const CC_CUR = {SA:'SAR', AE:'AED', QA:'QAR', BH:'BHD', OM:'OMR', JO:'JOD', KW:'KWD', EG:'EGP', IQ:'IQD', MA:'MAD', DZ:'DZD', TN:'TND', LY:'LYD', SD:'SDG', YE:'YER', LB:'LBP', SY:'SYP', TR:'TRY', GB:'GBP', IN:'INR', PK:'PKR'};
+'DE FR ES IT NL BE AT IE PT GR FI'.split(' ').forEach(c => { CC_CUR[c] = 'EUR'; });
+const CUR_BY = {};
+[['SAR QAR OMR YER', 'الجرام بالريال'], ['AED MAD', 'الجرام بالدرهم'], ['KWD BHD JOD IQD DZD TND LYD', 'الجرام بالدينار'], ['EGP SDG GBP', 'الجرام بالجنيه'], ['LBP SYP TRY', 'الجرام بالليرة'],
+  ['INR PKR', 'الجرام بالروبية'], ['EUR', 'الجرام باليورو'], ['USD', 'الجرام بالدولار']].forEach(([l, w]) => l.split(' ').forEach(c => { CUR_BY[c] = w; }));
+let FX = {};
+try{ FX = CONFIG.gold && JSON.parse(localStorage.getItem('goldfx') || '{}') || {}; }catch(e){}
+function goldCur(){   // {c: the currency, r: its units for one dollar}
+  const c = CC_CUR[CONFIG.goldCc] || 'USD', r = PEGS[c] || (Date.now() - FX.at < 7 * DAY_MS && FX.rates && +FX.rates[c]);
+  return r > 0 ? {c, r} : {c: 'USD', r: 1};
+}
+async function loadFx(){   // only for a currency with no fixed rate, twice a day
+  if(!CONFIG.gold || PEGS[CC_CUR[CONFIG.goldCc] || 'USD'] || Date.now() - FX.at < 12 * 3600000) return;
+  try{
+    const r = await fetchData(MARKET_URL.replace('markets.json', 'fx.json'), 12000), j = r.ok ? await r.json() : null;
+    if(j && j.rates && Date.parse(j.updated)){ FX = {at: Date.parse(j.updated), rates: j.rates}; localStorage.setItem('goldfx', JSON.stringify(FX)); }
+  }catch(e){}
+}
+// what a row of the card shows: a stock's own numbers, or a carat of the gold's
+function stockQuote(k){
+  const q = STOCKS[isGold(k) ? GOLD_SYM : k];
+  if(!q || !isGold(k)) return q;
+  const m = +k.slice(3) / 24 / 31.1035 * goldCur().r;
+  return Object.assign({}, q, {p: q.p * m, v: q.v && q.v * m, c: (q.c || []).map(x => x * m)});
+}
 const isSA = k => /^\d/.test(k);
-const stockName = k => isSA(k) ? (TADAWUL[k] || TADAWUL_MORE[k] || ar(k)) : k;
+const stockName = k => isGold(k) ? 'ذهب' + ' ' + ar(k.slice(3)) : isSA(k) ? (TADAWUL[k] || TADAWUL_MORE[k] || ar(k)) : k;
 // The exchanges keep their own hours whatever the city
 const NY_CLOCK = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', weekday:'short', hour:'2-digit', minute:'2-digit', hour12:false});
 function marketOpen(sa, ms = Date.now()){
@@ -4923,6 +5088,12 @@ function marketOpen(sa, ms = Date.now()){
   const p = NY_CLOCK.formatToParts(new Date(ms)).reduce((a, x) => (a[x.type] = x.value, a), {}), m = (+p.hour % 24) * 60 + +p.minute;
   return p.weekday !== 'Sat' && p.weekday !== 'Sun' && m >= 570 && m < 960;   // New York's own clock, summer time and winter time alike
 }
+// gold trades from Sunday 18:00 to Friday 17:00 in New York, with an hour off each day
+function goldOpen(ms = Date.now()){
+  const p = NY_CLOCK.formatToParts(new Date(ms)).reduce((a, x) => (a[x.type] = x.value, a), {}), h = +p.hour % 24;
+  return p.weekday === 'Sat' ? false : p.weekday === 'Sun' ? h >= 18 : p.weekday === 'Fri' ? h < 17 : h !== 17;
+}
+const tradeOpen = k => isGold(k) ? goldOpen() : marketOpen(isSA(k));
 let STOCKS = {};   // code -> {p: price, v: previous close or null, c
 try{ STOCKS = JSON.parse(localStorage.getItem(LS.stocks) || '{}') || {}; }catch(e){}
 // a small line of the day's closes, 60 x 16, drawn only when the card's markup changes
@@ -4932,22 +5103,24 @@ function spark(c, up){
   const pts = c.map((y, i) => (i * 60 / (c.length - 1)).toFixed(1) + ',' + (15 - (y - lo) / span * 14).toFixed(1)).join(' ');
   return `<svg viewBox="0 0 60 16" preserveAspectRatio="none" class="${up ? 'up' : 'down'}"><polyline points="${pts}"/></svg>`;
 }
+const stocksTitle = () => CONFIG.gold === 'only' || CONFIG.gold && !CONFIG.stocks.length ? 'الذهب' : CONFIG.gold ? 'الأسهم والذهب' : 'الأسهم';
 function stocksCard(){
-  const shown = CONFIG.stocks.filter(k => STOCKS[k]);
-  const allClosed = shown.length && shown.every(k => !marketOpen(isSA(k)));
-  const mixed = shown.some(k => marketOpen(isSA(k)));
-  const stale = shown.filter(k => staleMark(STOCKS[k])).map(k => STOCKS[k]).sort((a, b) => (a.at || 0) - (b.at || 0));
+  const shown = CARD_STOCKS.filter(stockQuote);
+  const allClosed = shown.length && shown.every(k => !tradeOpen(k));
+  const mixed = shown.some(k => tradeOpen(k));
+  const stale = shown.filter(k => staleMark(stockQuote(k))).map(k => stockQuote(k)).sort((a, b) => (a.at || 0) - (b.at || 0));
   const rows = shown.map(k => {
-    const d = STOCKS[k], v = d.v, pct = v ? (d.p - v) / v * 100 : null;
+    const d = stockQuote(k), v = d.v, pct = v ? (d.p - v) / v * 100 : null;
     const up = pct !== null ? pct >= 0 : d.c.length > 1 ? d.c[d.c.length - 1] >= d.c[0] : null;
     const cls = up === null ? '' : up ? 'up' : 'down';
-    return `<li class="stk${staleMark(d) ? ' old' : ''}"><span class="nm">${esc(stockName(k))}${mixed && !marketOpen(isSA(k)) ? '<span class="cl">مغلق</span>' : ''}</span>`
-      + (up === null ? '' : spark(d.c, up)) + `<span class="px">${num(d.p, 2)}</span>`
+    return `<li class="stk${staleMark(d) ? ' old' : ''}"><span class="nm">${esc(stockName(k))}${mixed && !tradeOpen(k) ? '<span class="cl">مغلق</span>' : ''}</span>`
+      + (up === null ? '' : spark(d.c, up)) + `<span class="px">${num(d.p, d.p >= 1e5 ? 0 : 2)}</span>`
       + (pct === null ? '' : `<span class="chg ${cls}">${pct >= 0 ? '▲' : '▼'} ${CONFIG.stkChg === 'amount'
           ? num(Math.abs(d.p - v), 2) : num(Math.abs(pct), 2) + (LATIN ? '%' : '٪')}</span>`) + '</li>';
   });
-  const note = [allClosed ? 'السوق مغلق' : '', stale.length ? staleMark(stale[0]) : shown.some(k => marketOpen(isSA(k)) && Date.now() - STOCKS[k].at > LATE_MS) ? 'متأخر' : ''].filter(Boolean).join(SEP);   // the oldest price that is not current
-  return {hd: '<span>الأسهم</span>' + (note ? `<span class="until near">${note}</span>` : ''), rows};
+  const note = [allClosed ? 'السوق مغلق' : '', stale.length ? staleMark(stale[0]) : shown.some(k => tradeOpen(k) && Date.now() - stockQuote(k).at > LATE_MS) ? 'متأخر' : ''].filter(Boolean).join(SEP);   // the oldest price that is not current
+  const per = shown.some(isGold) ? `<span class="until near">${CUR_BY[goldCur().c] + SEP + 'تقريبي'}</span>` : '';   // the carats are worked out, so it says so
+  return {hd: `<span>${stocksTitle()}</span>` + per + (note ? `<span class="until near">${note}</span>` : ''), rows};
 }
 
 // verse one day, hadith the next. Verse texts come from the Quran API via CI
@@ -5792,7 +5965,7 @@ function cardTimers(){
       if(COUCH && c.eff === 'today') c.page++;   // «كنبة»: one line of the day at a time
       if(c.eff === 'shows' && WEEK_POOL.length > (c.cap || WEEK_ROWS)){ c.page++; renderCard(c, true); }
       else if(c.eff === 'matches'){ c.page++; renderCard(c, matchRows(c).length > (c.cap || MATCH_ROWS)); }
-      else if(c.eff === 'stocks' && CONFIG.stocks.length > (c.cap || WEEK_ROWS)){ c.page++; renderCard(c, true); }
+      else if(c.eff === 'stocks' && CARD_STOCKS.length > (c.cap || WEEK_ROWS)){ c.page++; renderCard(c, true); }
       else if(c.eff === 'tasks' && CONFIG.tasks.length > (c.cap || WEEK_ROWS)){ c.page++; renderCard(c, true); }
     }
     fitCards();
@@ -6070,6 +6243,12 @@ function fbLine(ev, now){
   const c = fbClash(ev);
   return fbMatchLine(ev, now, 'fln', '', fbWhen(ev, now), c ? `<span class="fnote">${esc(fbNote(c))}</span>` : '', '');
 }
+// the card's lines: three games; #mbig=1 with a followed team playing: its game big and two under it
+function fbList(list, now){
+  const big = bigGame(now), b = big && list.find(ev => ev.idEvent === big.idEvent);
+  if(!b) return '<ul>' + list.slice(0, 3).map(ev => fbLine(ev, now)).join('') + '</ul>';
+  return `<ul class="fbig"><li class="fbg"><div class="fcm">${fbTeam(b, 'Home')}${fbMid(b, now)}${fbTeam(b, 'Away')}</div><div class="fcw">${fbWhen(b, now)}</div></li>` + list.filter(ev => ev !== b).slice(0, 2).map(ev => fbLine(ev, now)).join('') + '</ul>';
+}
 function fbCard(ev, now, i){
   return `<div class="fcd${i === FB.at ? ' sel' : ''}" data-i="${i}"><div class="fct"><span>${fbRoundHtml(ev)}</span>${fbMarkChip(ev)}</div>`
     + `<div class="fcm">${fbTeam(ev, 'Home')}${fbMid(ev, now)}${fbTeam(ev, 'Away')}</div><div class="fcw">${fbWhen(ev, now)}</div></div>`;
@@ -6093,7 +6272,7 @@ function fbRender(){
   }
   setHTML(document.getElementById('fb-mt-n'), count);
   setText(document.getElementById('fb-row-n'), list.length ? fbCount(list.length) + fbAllOn(list) : '');
-  setHTML(document.getElementById('fb-mt-c'), list.length ? '<ul>' + list.slice(0, 3).map(ev => fbLine(ev, now)).join('') + '</ul>'
+  setHTML(document.getElementById('fb-mt-c'), list.length ? fbList(list, now)
     : `<div class="fnone">${MATCHES_LOADED ? FB_W.none : matchesEmptyText()}</div>`);
   setHTML(document.getElementById('fb-row-c'), list.length ? list.map((ev, i) => fbCard(ev, now, i)).join('') : `<div class="fnone">${FB_W.none}</div>`);
   fillCrests(root);
@@ -6991,6 +7170,7 @@ function boot(){
   reportZone();
   setInterval(reportZone, 60*60*1000);
   setInterval(adhanLiveTick, CONFIG.lowram ? 15000 : 3000);
+  if(CONFIG.duaAdhan) setInterval(duaDraw, 15000);   // the prayer's time and the card's end, when the app does not answer
   if(REMS.length){ remDraw(); setInterval(remDraw, CONFIG.lowram ? 5000 : 1000); }
   if(CONFIG.seconds){   // the seconds turn on the second, not a drifting interval's moment
     const onSecond = () => { if(document.hidden) PAGE_SKIPPED = true; else tickClock(); setTimeout(onSecond, 1000 - Date.now() % 1000 + 15); };   // hidden: no work (the gate)
