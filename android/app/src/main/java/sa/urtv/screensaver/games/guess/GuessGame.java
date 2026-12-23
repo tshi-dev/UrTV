@@ -18,7 +18,7 @@ import java.util.Set;
  */
 public final class GuessGame {
     public static final int MIN_PLAYERS = 2, MAX_PLAYERS = 10, TOPICS_MIN = 15, LIST_MIN = 12, BID_CAP = 10, FAIL_POINTS = 1;
-    public static final int[] ROUNDS = {6, 8, 10}, BID_SECONDS = {20, 30}, ANSWER_SECONDS = {45, 60, 90};
+    public static final int[] ROUNDS = {6, 8, 10}, BID_SECONDS = {20, 30}, ANSWER_SECONDS = {45, 60, 90, 0};   // 0: no time
     public enum Phase { BID, ANSWER, REVEAL, END }
 
     public static final class Topic {
