@@ -39,7 +39,7 @@ a{color:var(--acc)}
     <label class="main alt" for="file" id="t7">اختر الملف</label><input id="file" type="file" accept=".json,application/json,text/plain"></div>
 </div>
 <p id="state" role="status"></p>
-<p id="none" class="hidden"><span id="t8">امسح الرمز من «نسخة احتياطية» في إعدادات التلفزيون، أو ادخل من صفحة الجوال.</span> <a href="/" id="t9">صفحة الجوال</a></p>
+<p id="none" class="hidden"><span id="t8">امسح الرمز من صفحة النسخة الاحتياطية في إعدادات التلفزيون، أو ادخل من صفحة الجوال.</span> <a href="/" id="t9">صفحة الجوال</a></p>
 <script nonce="__NONCE__">
 (function () {
   try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
@@ -55,8 +55,8 @@ a{color:var(--acc)}
     empty: 'The backup is empty.', too_big: 'The file is too big to be a backup.', big: 'The file is too big to be a backup.', failed: 'It did not work: check the Wi-Fi and try again.',
     wrong: 'The code is wrong or expired.', busy: 'Another phone is waiting for the TV.', locked: 'Phone control stopped after too many wrong tries.', slow_down: 'Too many requests, slow down.', old: 'This TV has not got backups: update its apps.'
   } : {
-    connecting: 'جارٍ الاتصال بالتلفزيون…', waiting: 'بانتظار موافقة التلفزيون: اضغط «سماح» بالريموت.', denied: 'رفض التلفزيون الطلب.', ended: 'انتهى الطلب.', timeout: 'انتهت المهلة.',
-    reading: 'جارٍ قراءة إعدادات التلفزيون…', saved: 'نزلت ✓ احتفظ بالملف في مكان آمن.', sending: 'جارٍ الإرسال…', on_tv: 'شوف التلفزيون: يعرض لك وش راح يتغيّر. اختر «رجّعها» بالريموت.',
+    connecting: 'جارٍ الاتصال بالتلفزيون…', waiting: 'بانتظار موافقة التلفزيون: اضغط سماح بالريموت.', denied: 'رفض التلفزيون الطلب.', ended: 'انتهى الطلب.', timeout: 'انتهت المهلة.',
+    reading: 'جارٍ قراءة إعدادات التلفزيون…', saved: 'نزلت ✓ احتفظ بالملف في مكان آمن.', sending: 'جارٍ الإرسال…', on_tv: 'شوف التلفزيون: يعرض لك وش راح يتغيّر. اختر رجّعها بالريموت.',
     open_home: 'التلفزيون على تطبيق ثاني. إذا ما طلعت لك التغييرات عليه، اضغط زر الرئيسية بالريموت وأرسل النسخة مرة ثانية.',
     no_session: 'انتهت الجلسة. امسح الرمز من جديد.', pin: 'رمز الرقابة الأبوية (٤ أرقام):', not_backup: 'هذا الملف مو نسخة احتياطية من تلفزيونك.', newer: 'هذي النسخة من إصدار أحدث: حدّث تطبيقات التلفزيون أول.',
     empty: 'النسخة فاضية.', too_big: 'الملف كبير، وما هو نسخة من تلفزيونك.', big: 'الملف كبير، وما هو نسخة من تلفزيونك.', failed: 'ما نجح: تأكد من الواي فاي وجرّب مرة ثانية.',

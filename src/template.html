@@ -838,22 +838,25 @@
     color:var(--gold-hi);font-size:1.1vw;font-size:clamp(11px,1.1vw,21px);font-weight:500;letter-spacing:0;white-space:nowrap;pointer-events:none}
   .adbar[hidden]{display:none}
   html.widget .adbar{display:none}
-  /* the reminder card («المهام» with a time): white, over the photo, top start; dismissed with OK; never over the launcher's widget cards */
-  .rm{position:fixed;left:6.25vw;top:11.1vh;width:39.6vw;min-width:320px;z-index:7;box-sizing:border-box;padding:1.7vw;padding:clamp(16px,1.7vw,32px);
-    background:rgba(255,253,250,.97);color:#1C2420;border-radius:.9em;box-shadow:0 1.6vh 4vh rgba(0,0,0,.34);font-size:1.5vw;font-size:clamp(14px,1.5vw,29px)}
+  /* the reminder card («المهام» with a time): white, over the photo; one low wide box over the header, above the clock (the owner, 24 Dec): the icon, the words, the buttons beside
+     them (in a row: the remote's ◀ ▶ move between them); dismissed with OK; never over the launcher's widget cards */
+  .rm{position:fixed;left:3vw;right:3vw;top:3.4vh;z-index:7;box-sizing:border-box;display:flex;align-items:center;gap:2.5vw;gap:clamp(16px,2.5vw,48px);padding:1.7vw 2.1vw;padding:clamp(16px,1.7vw,32px) clamp(20px,2.1vw,40px);
+    background:#FFFDFA;color:#1C2420;border-radius:.9em;box-shadow:0 1.6vh 4vh rgba(0,0,0,.34);font-size:1.5vw;font-size:clamp(14px,1.5vw,29px)}
   .rm[hidden],html.widget .rm{display:none}
-  .rm-hd{display:flex;align-items:center;gap:1.25vw;gap:clamp(16px,1.25vw,24px)}
-  .rm-ic{flex:0 0 auto;width:2.6em;height:2.6em;border-radius:.6em;background:#E6F3EC;color:#1F8A5B;display:flex;align-items:center;justify-content:center}
-  .rm-ic svg,.rm-b svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .rm-hd{flex:1;min-width:0;display:flex;align-items:center;gap:1.25vw;gap:clamp(16px,1.25vw,24px)}
+  .rm-ic{flex:0 0 auto;width:3.4em;height:3.4em;border-radius:.6em;background:#E6F3EC;color:#1F8A5B;display:flex;align-items:center;justify-content:center}
+  .rm-ic svg{width:1.8em;height:1.8em}.rm-b svg{width:1.3em;height:1.3em}
+  .rm-ic svg,.rm-b svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .rm-tx{min-width:0;flex:1}
-  .rm-t{font-size:1.35em;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+  .rm-t{font-size:1.65em;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
   .rm-s{color:#5A645F;font-size:.95em;margin-top:.15em}
-  .rm-bt{display:flex;gap:.83vw;gap:clamp(8px,.83vw,16px);margin-top:1.25vw;margin-top:clamp(16px,1.25vw,24px)}
-  .rm-b{flex:1;display:flex;align-items:center;justify-content:center;gap:.5em;font:inherit;font-weight:500;color:#1C2420;background:#fff;border:2px solid #D8DDD9;border-radius:.6em;padding:.7em .6em;cursor:pointer}
+  .rm-bt{flex:0 0 auto;display:flex;gap:.83vw;gap:clamp(8px,.83vw,16px)}
+  .rm-b{min-width:9.5em;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:.5em;font:inherit;font-weight:500;color:#1C2420;background:#fff;border:2px solid #D8DDD9;border-radius:.6em;padding:.7em 1em;cursor:pointer}
   .rm-b[hidden]{display:none}
   .rm-b.on{outline:3px solid #1F8A5B;outline-offset:2px}
-  .du{background:#FFFDFA}
-  .du-x{margin-top:1.1vw;font-size:1.42em;line-height:1.95;text-wrap:pretty}.du-x + .rm-s{margin-top:.5em}
+  .du{padding-top:1.2vw;padding-bottom:1.2vw}
+  .du-h{display:flex;align-items:baseline;gap:.83vw;gap:clamp(8px,.83vw,16px)}.du-h .rm-t{font-size:1.35em}#du-s{flex:1}   /* its name, the prayer and the source on one line, the dua under them */
+  .du-x{margin-top:.2em;font-size:1.42em;line-height:1.9;text-wrap:pretty}
   html.nt .du{background:#1E1E22;color:#E8E1D4}html.nt .du .rm-s{color:#B8B0A3}   /* the dark photos of the night: a dark card */
   .rm-b.go{background:#23996B;border-color:#23996B;color:#fff}
   /* 4.4 «صور ليلية» (nightTick): the clock and the words in a soft warm white over the dark photos; the cards on the home take the same two inks */
@@ -1384,8 +1387,8 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
 </div>
 
 <div class="rm du" id="du" role="alertdialog" aria-labelledby="du-t" hidden>
-  <div class="rm-hd"><span class="rm-ic"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></svg></span><div class="rm-tx"><div class="rm-t" id="du-t">دعاء الوسيلة</div><div class="rm-s" id="du-s"></div></div></div>
-  <div class="du-x" id="du-x" lang="ar" dir="rtl"></div><div class="rm-s" id="du-by"></div>
+  <div class="rm-hd"><span class="rm-ic"><svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></svg></span><div class="rm-tx"><div class="du-h"><div class="rm-t" id="du-t">دعاء الوسيلة</div><div class="rm-s" id="du-s"></div><div class="rm-s" id="du-by"></div></div>
+  <div class="du-x" id="du-x" lang="ar" dir="rtl"></div></div></div>
   <div class="rm-bt"><button class="rm-b go on" id="du-ok" type="button"><span>تم</span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="rm-b" id="du-snd" type="button" hidden></button></div>
 </div>
 

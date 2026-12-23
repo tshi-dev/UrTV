@@ -188,8 +188,8 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 <div class="tx"><span data-i="kbd"></span><input id="txt" dir="auto" maxlength="120" enterkeyhint="send" placeholder="اكتب على التلفزيون…" aria-label="نص للتلفزيون"><button id="txtGo" class="gold" data-i="send" aria-label="أرسل"><span class="sr">أرسل</span></button></div>
 <div class="row"><input id="dd" type="date" aria-label="يوم المهمة"><input id="tt" type="time" aria-label="وقت المهمة"></div>
 <div class="row"><div id="modes" role="group" aria-label="طريقة الكتابة"><button data-mode="replace" class="on">استبدال</button><button data-mode="append">إضافة</button></div><button id="txtSearch" data-i="search">بحث</button></div>
-<div id="svcNote" class="note warn hidden"><div>فعّل خدمة "إضافات تلفزيونك" في إعدادات التلفزيون لتكتب في التطبيقات الأخرى</div><div>الإعدادات ← إمكانية الوصول ← إضافات تلفزيونك</div></div>
-<details><summary>أين يُكتب النص؟</summary><p>يُكتب النص في الحقل النصي المفتوح، ويُضاف مهمةً إذا كانت شاشة «المهام» مفتوحة، وفي التطبيقات الأخرى يُكتب في حقلها بعد تفعيل خدمة إمكانية الوصول. ومن دون الخدمة: أندرويد لا يسمح لتطبيق بالكتابة داخل تطبيق آخر، فيُنسخ النص إلى حافظة التلفزيون.</p></details>
+<div id="svcNote" class="note warn hidden"><div>فعّل خدمة إضافات تلفزيونك في إعدادات التلفزيون لتكتب في التطبيقات الأخرى</div><div>الإعدادات ← إمكانية الوصول ← إضافات تلفزيونك</div></div>
+<details><summary>أين يُكتب النص؟</summary><p>يُكتب النص في الحقل النصي المفتوح، ويُضاف مهمةً إذا كانت شاشة المهام مفتوحة، وفي التطبيقات الأخرى يُكتب في حقلها بعد تفعيل خدمة إمكانية الوصول. ومن دون الخدمة: أندرويد لا يسمح لتطبيق بالكتابة داخل تطبيق آخر، فيُنسخ النص إلى حافظة التلفزيون.</p></details>
 <div class="card" id="msgCard">
 <div class="ch"><span class="ic" data-i="msg"></span><h2>على الشاشة</h2></div>
 <input id="msgT" dir="auto" maxlength="200" placeholder="اكتب رسالة للتلفزيون" aria-label="رسالة للتلفزيون">
@@ -377,16 +377,16 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		}).catch(function () { glassStamp = -1; });
 	}
 
-	var STK = 'التحكم في التطبيقات الثانية متوقف: خدمة «تلفزيونك» مفعّلة لكن التلفزيون أوقفها بعد التحديث. أعد تشغيل التلفزيون مرة.';
+	var STK = 'التحكم في التطبيقات الثانية متوقف: خدمة تلفزيونك مفعّلة لكن التلفزيون أوقفها بعد التحديث. أعد تشغيل التلفزيون مرة.';
 	var MSG = {
 		a11y_stuck: STK,
-		other_app: 'تطبيق آخر أمام الشاشة: فعّل خدمة «إضافات تلفزيونك» في إعدادات إمكانية الوصول بالتلفزيون لتصله الأزرار. الصوت وتشغيل/إيقاف تعمل دائمًا.',
-		other_app_limited: 'ما قدرنا نحرك التركيز أو نضغط في هذا التطبيق الآن. جرّب «رجوع» أو افتح ما تريد بريموت التلفزيون.',
+		other_app: 'تطبيق آخر أمام الشاشة: فعّل خدمة إضافات تلفزيونك في إعدادات إمكانية الوصول بالتلفزيون لتصله الأزرار. الصوت وتشغيل/إيقاف تعمل دائمًا.',
+		other_app_limited: 'ما قدرنا نحرك التركيز أو نضغط في هذا التطبيق الآن. جرّب رجوع أو افتح ما تريد بريموت التلفزيون.',
 		message_shown: 'ظهرت على التلفزيون ✓',
 		message_off: 'رسائل الجوال موقوفة.',
 		message_busy_app: 'التلفزيون يعرض تطبيقاً الآن.',
 		private_screen: 'شاشة السماح لا تُحرَّك من الجوال، استعمل ريموت التلفزيون.',
-		failed: 'ما نجح الأمر.', refused: 'ما قبل التلفزيون هذه القيمة.', saver_missing: 'حدّث تطبيق «شاشة تلفزيونك» على التلفزيون.', not_saved: 'التلفزيون ما حفظ البطاقات. أعد المحاولة، وإن تكرر حدّث تطبيق «شاشة تلفزيونك».',
+		failed: 'ما نجح الأمر.', refused: 'ما قبل التلفزيون هذه القيمة.', saver_missing: 'حدّث تطبيق شاشة تلفزيونك على التلفزيون.', not_saved: 'التلفزيون ما حفظ البطاقات. أعد المحاولة، وإن تكرر حدّث تطبيق شاشة تلفزيونك.',
 		pin_required: 'اكتب الرقم السري أولًا.', pin_wrong: 'الرقم السري غير صحيح.', slow_down: 'شوي شوي، طلبات كثيرة.', no_session: 'انتهت الجلسة.',
 		bad_request: 'طلب غير مقبول.', busy: 'هناك طلب آخر ينتظر موافقة التلفزيون.', wrong: 'الرمز غلط أو انتهى.', locked: 'توقف التحكم لكثرة المحاولات الخاطئة.',
 		not_found: 'ما وجد التلفزيون هذا التطبيق.',
@@ -396,7 +396,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		saved: 'تم الحفظ.', sent: 'أُرسل.', done: ''
 	};
 	var UP = {
-		idle: '', checking: 'جارٍ الفحص…', uptodate: 'تلفزيونك محدّث.', available: 'يوجد تحديث جديد.', found: 'يوجد تحديث جديد. اضغط «ثبّت» لينزّله التلفزيون ويتحقق منه.', downloading: 'جارٍ التنزيل والتحقق من التوقيع…',
+		idle: '', checking: 'جارٍ الفحص…', uptodate: 'تلفزيونك محدّث.', available: 'يوجد تحديث جديد.', found: 'يوجد تحديث جديد. اضغط ثبّت لينزّله التلفزيون ويتحقق منه.', downloading: 'جارٍ التنزيل والتحقق من التوقيع…',
 		waiting_owner: 'أكّد التثبيت على التلفزيون بالريموت.', done: 'اكتمل التحديث.', error: 'تعذّر التحديث.'
 	};
 	var UPWHY = {
@@ -408,7 +408,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		conflict: 'يتعارض مع نسخة مثبّتة.', incompatible: 'لا يناسب هذا الجهاز.', record: 'تعذّر حفظ سجل التحديث.'
 	};
 	var TXT = {
-		service_off: 'فعّل خدمة "إضافات تلفزيونك" في إعدادات التلفزيون لتكتب في التطبيقات الأخرى', refused: 'ما أقدر أكتب في هذا التطبيق', locked: 'التطبيق الأمامي مقفول بالرقم السري، افتحه على التلفزيون أولاً',
+		service_off: 'فعّل خدمة إضافات تلفزيونك في إعدادات التلفزيون لتكتب في التطبيقات الأخرى', refused: 'ما أقدر أكتب في هذا التطبيق', locked: 'التطبيق الأمامي مقفول بالرقم السري، افتحه على التلفزيون أولاً',
 		password_field: 'ما أكتب في حقل كلمة المرور', failed: 'ما نجحت الكتابة.'
 	};
 	var TOOLS = [['tasks', 'المهام'], ['saver', 'شاشة التوقف'], ['inputs', 'المصادر'], ['settings', 'الإعدادات'], ['listen', 'تلاوة وأذان']];
@@ -491,7 +491,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		$('loginState').textContent = 'جارٍ الاتصال…';
 		api('/api/pair', body).then(function (j) {
 			if (!j.ok) { $('loginState').textContent = MSG[j.error] || MSG.failed; return; }
-			$('loginState').textContent = 'بانتظار موافقة التلفزيون: اضغط «سماح» بالريموت.';
+			$('loginState').textContent = 'بانتظار موافقة التلفزيون: اضغط سماح بالريموت.';
 			pollEnd = Date.now() + 70000;
 			clearInterval(poll);
 			poll = setInterval(function () { waitFor(j.id); }, 1200);
@@ -583,8 +583,8 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		fn.classList.toggle('hidden', !fore); fn.classList.toggle('warn', fore && (!s.keys_everywhere || !!s.a11y_stuck));
 		$('svcNote').classList.toggle('hidden', !!s.a11y_stuck || !(svcOff || (fore && s.typing_service === false)));
 		fn.textContent = s.a11y_stuck ? STK : s.dpad_everywhere ? 'الأسهم والاختيار والرجوع والرئيسية تعمل في التطبيق الذي أمامك'
-			: s.keys_everywhere ? 'الرجوع والرئيسية تعمل في كل التطبيقات؛ الأسهم والاختيار تحتاج أندرويد ١٣ أو خدمة «إضافات تلفزيونك»'
-			: 'يوجد تطبيق آخر أمام الشاشة. فعّل خدمة «إضافات تلفزيونك» (الإعدادات ← إمكانية الوصول) لتعمل الأسهم والاختيار والرجوع والرئيسية فيه. الصوت وتشغيل/إيقاف تعمل دائمًا.';
+			: s.keys_everywhere ? 'الرجوع والرئيسية تعمل في كل التطبيقات؛ الأسهم والاختيار تحتاج أندرويد ١٣ أو خدمة إضافات تلفزيونك'
+			: 'يوجد تطبيق آخر أمام الشاشة. فعّل خدمة إضافات تلفزيونك (الإعدادات ← إمكانية الوصول) لتعمل الأسهم والاختيار والرجوع والرئيسية فيه. الصوت وتشغيل/إيقاف تعمل دائمًا.';
 		var lab = live ? 'الأذان الآن' + (s.adhan_prayer ? ': ' + s.adhan_prayer : '') : playLabel(s);
 		$('now').classList.toggle('hidden', !lab); $('nowT').textContent = lab;
 		$('nowS').textContent = live ? 'على التلفزيون الآن' : p.source === 'radio' ? 'بث مباشر' : 'يُتلى الآن على التلفزيون';
@@ -593,7 +593,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		var pl = playLabel(s), sur = p.surah && s.surahs ? s.surahs[p.surah - 1] : '', rn = p.source === 'surah' ? recName(s, p.reciter) : '';
 		$('npL').textContent = live ? 'الأذان' : pl ? 'يُتلى الآن على التلفزيون' : 'التلاوة';
 		$('npT').textContent = live ? lab : p.source === 'radio' && pl ? pl : sur ? 'سورة ' + sur : 'لا شيء يُشغَّل';
-		$('playerNow').textContent = live ? 'على التلفزيون الآن' : pl ? (rn ? rn + '، ' : '') + 'يعمل' : sur ? 'متوقف مؤقتًا' : 'اختر القارئ والسورة ثم «تشغيل».';
+		$('playerNow').textContent = live ? 'على التلفزيون الآن' : pl ? (rn ? rn + '، ' : '') + 'يعمل' : sur ? 'متوقف مؤقتًا' : 'اختر القارئ والسورة ثم اضغط تشغيل.';
 		var hasP = typeof p.position_s === 'number' && p.duration_s > 0;
 		$('prog').classList.toggle('hidden', !hasP);
 		if (hasP) { $('progI').style.width = Math.min(100, 100 * p.position_s / p.duration_s) + '%'; $('posT').textContent = mmss(p.position_s); $('durT').textContent = mmss(p.duration_s); }
@@ -621,7 +621,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		$('adbRw').classList.toggle('hidden', !s.adb_pair);
 		['aCd', 'aRw'].forEach(function (i) { $(i).classList.toggle('hidden', !!s.adhan_locked); });
 		if (!full) return;
-		$('cityNow').textContent = s.settings ? 'المدينة الحالية: ' + s.city : 'إعدادات المدينة غير متاحة: حدّث تطبيق «شاشة تلفزيونك».';
+		$('cityNow').textContent = s.settings ? 'المدينة الحالية: ' + s.city : 'إعدادات المدينة غير متاحة: حدّث تطبيق شاشة تلفزيونك.';
 		$('lang').classList.toggle('hidden', !s.lang);
 		cards(s);
 		var a = s.adhan || {};
@@ -772,7 +772,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 	}
 	function loadApps() {
 		api('/api/apps').then(function (j) {
-			if (!j.ok) { apps = null; $('appsNote').textContent = 'حدّث تطبيق «تلفزيونك» على التلفزيون لتظهر التطبيقات هنا.'; drawApps(); drawTools([]); return; }
+			if (!j.ok) { apps = null; $('appsNote').textContent = 'حدّث تطبيق تلفزيونك على التلفزيون لتظهر التطبيقات هنا.'; drawApps(); drawTools([]); return; }
 			apps = j.apps || []; $('appsNote').textContent = ''; drawApps(); drawTools(j.tools);
 		});
 	}

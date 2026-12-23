@@ -45,23 +45,23 @@ a{color:var(--acc)}
 <p id="state" role="status"></p>
 <div id="prog" class="bar hidden"><i></i></div>
 <div id="list"></div>
-<p id="none" class="hidden"><span id="t4">افتح صفحة الجوال وامسح الرمز من زر «الجوال» في الشاشة الرئيسية على التلفزيون أولًا.</span> <a href="/" id="t5">صفحة الجوال</a></p>
+<p id="none" class="hidden"><span id="t4">افتح صفحة الجوال وامسح الرمز من زر الجوال في الشاشة الرئيسية على التلفزيون أولًا.</span> <a href="/" id="t5">صفحة الجوال</a></p>
 <script nonce="__NONCE__">
 (function () {
   try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
   var EN = document.documentElement.lang === 'en';
   var W = EN ? {
     t1: 'My sounds on the TV', t2: 'Duas, reminders and your own adhan. The file is kept on the TV, then you pick what it is for.',
-    t3: 'Pick a sound file', t4: 'Open the phone page and scan the code from the «Phone» button on the TV\'s home screen first.', t5: 'Phone page',
+    t3: 'Pick a sound file', t4: 'Open the phone page and scan the code from the Phone button on the TV\'s home screen first.', t5: 'Phone page',
     caps: 'mp3, m4a, ogg or wav, up to {f} each; {u} of {t} used', sending: 'Sending… {p}%', done: 'It is on the TV ✓',
     too_big: 'The file is bigger than {f}.', full: 'No room left: all sounds together are up to {t}.', too_many: 'The TV holds as many sounds as it can.',
     format: 'This is not a sound the TV can play.', too_long: 'An adhan is at most 5 minutes.', failed: 'Not sent: check the Wi-Fi and try again.',
-    no_session: 'The session ended.', copy: 'Not saved: the TV has no room left, or could not write it.', empty: 'The file is empty.', busy: 'Another file is being sent: wait until it is on the TV.', order: 'The sending was cut: pick the file again.', slow_down: 'Too fast: wait a moment and try again.', duas_full: 'The duas and reminders list is full.', on_tv: 'A dua or the iqama plays it: change it on the TV.', iqama: 'Iqama sound', own: 'My adhan', own_fajr: 'Fajr adhan', dua: 'Dua or reminder', none: 'Not used', dua_set: 'Set its time on the TV: Adhan, Duas and reminders.', del: 'Delete', ask: 'Delete «{n}» from the TV?'
+    no_session: 'The session ended.', copy: 'Not saved: the TV has no room left, or could not write it.', empty: 'The file is empty.', busy: 'Another file is being sent: wait until it is on the TV.', order: 'The sending was cut: pick the file again.', slow_down: 'Too fast: wait a moment and try again.', duas_full: 'The duas and reminders list is full.', on_tv: 'A dua or the iqama plays it: change it on the TV.', iqama: 'Iqama sound', own: 'My adhan', own_fajr: 'Fajr adhan', dua: 'Dua or reminder', none: 'Not used', dua_set: 'Set its time on the TV: Adhan, Duas and reminders.', del: 'Delete', ask: 'Delete {n} from the TV?'
   } : {
     caps: 'mp3 أو m4a أو ogg أو wav، حتى {f} للملف، والمستخدم {u} من {t}', sending: 'يرسل… {p}٪', done: 'وصل للتلفزيون ✓',
     too_big: 'الملف أكبر من {f}.', full: 'ما بقي مكان: الحد لكل الصوتيات {t}.', too_many: 'التلفزيون فيه أكثر عدد يقدر عليه من الصوتيات.',
     format: 'هذا ليس ملفًا صوتيًا يشتغل على التلفزيون.', too_long: 'الأذان خمس دقائق على الأكثر.', failed: 'ما انرسل: تأكد من الواي فاي وجرّب مرة ثانية.',
-    no_session: 'انتهت الجلسة.', copy: 'ما انحفظ: ما بقي مكان في التلفزيون أو تعذّر الحفظ.', empty: 'الملف فارغ.', busy: 'فيه ملف ثاني يرسل الآن: انتظر حتى يصل.', order: 'انقطع الإرسال: اختر الملف مرة ثانية.', slow_down: 'بسرعة كبيرة: انتظر لحظة وجرّب مرة ثانية.', duas_full: 'قائمة الأدعية والتذكيرات ممتلئة.', on_tv: 'يستخدمه دعاء أو صوت الإقامة: غيّره من التلفزيون.', iqama: 'صوت الإقامة', own: 'أذاني الخاص', own_fajr: 'أذان الفجر', dua: 'دعاء أو تذكير', none: 'بلا استخدام', dua_set: 'اضبط وقته من التلفزيون: الأذان، ثم الأدعية والتذكيرات.', del: 'حذف', ask: 'تحذف «{n}» من التلفزيون؟'
+    no_session: 'انتهت الجلسة.', copy: 'ما انحفظ: ما بقي مكان في التلفزيون أو تعذّر الحفظ.', empty: 'الملف فارغ.', busy: 'فيه ملف ثاني يرسل الآن: انتظر حتى يصل.', order: 'انقطع الإرسال: اختر الملف مرة ثانية.', slow_down: 'بسرعة كبيرة: انتظر لحظة وجرّب مرة ثانية.', duas_full: 'قائمة الأدعية والتذكيرات ممتلئة.', on_tv: 'يستخدمه دعاء أو صوت الإقامة: غيّره من التلفزيون.', iqama: 'صوت الإقامة', own: 'أذاني الخاص', own_fajr: 'أذان الفجر', dua: 'دعاء أو تذكير', none: 'بلا استخدام', dua_set: 'اضبط وقته من التلفزيون: الأذان، ثم الأدعية والتذكيرات.', del: 'حذف', ask: 'تحذف {n} من التلفزيون؟'
   };
   var $ = function (id) { return document.getElementById(id); };
   if (EN) ['t1', 't2', 't3', 't4', 't5'].forEach(function (k) { $(k).textContent = W[k]; });

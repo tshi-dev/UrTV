@@ -106,6 +106,6 @@ for d in ("docs/FEATURES.md", "docs/SETTINGS.md"):
 check("dock.sh extras-setup says what the add-on's service is for", "extras-setup:1|sleep-setup:1|type-setup:1)" in text("optimize/dock.sh") and "the phone remote presses keys and types in the app in front" in text("optimize/dock.sh"))
 page = text("android/launcher/src/main/assets/phone/index.html")
 check("the page: a note with the service's name when it is off, a short one when it reaches everything, and a clear word when nothing could be moved",
-      "s.dpad_everywhere ?" in page and "فعّل خدمة «إضافات تلفزيونك»" in page and "other_app_limited:" in page and "تحتاج أندرويد ١٣" in page)
+      "s.dpad_everywhere ?" in page and "فعّل خدمة إضافات تلفزيونك" in page and "other_app_limited:" in page and "تحتاج أندرويد ١٣" in page)
 print("ALL PASS" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)

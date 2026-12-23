@@ -36,8 +36,8 @@ debugging?» on the TV). Cloning the repo and reading this file before message 1
 
 **Message 1, approvals.** If you are Codex:
 
-> قبل نبدأ: من القائمة اللي تحت خانة الكتابة، اختر «Approve for me» للموافقات، عشان ما أوقف أسألك عن كل أمر.
-> وقلّي «تم».
+> أهلاً! قبل نبدأ: من القائمة اللي تحت خانة الكتابة، اختر Approve for me للموافقات، عشان ما أوقف أسألك عن كل أمر.
+> وإذا خلصت اكتب لي تم.
 
 Any other agent: the same in your words: ask me to allow running commands and network access in this folder for
 the whole task, and to say «تم».
@@ -45,18 +45,18 @@ the whole task, and to say «تم».
 **Message 2, the city:**
 
 > وش مدينتك؟
-> (لمواقيت الصلاة والطقس. مثال: الرياض، جدة، الرس)
+> عشان أضبط لك مواقيت الصلاة والطقس. مثال: الرياض، جدة، الرس
 
 **Message 3, the clubs and the defaults:**
 
-> وتتابع مباريات أي أندية؟ اكتب أسماءها، أو «لا شي».
+> وتتابع مباريات أي أندية؟ اكتب أسماءها، وإذا ما تتابع اكتب لا شي.
 >
 > والباقي بخليه على الافتراضي، وتقدر تطلب تغيير أي شي منه الحين أو بعدين:
-> • جنب الساعة: «آية وحديث اليوم» (أو: مواقيت الصلاة، المسلسلات، الطقس، المباريات، لا شي)
+> • جنب الساعة: آية وحديث اليوم (أو: مواقيت الصلاة، المسلسلات، الطقس، المباريات، لا شي)
 > • المفضلة: أول ٦ تطبيقات من واجهتك الحالية، بنفس الترتيب
 > • بركّب TV Bro (متصفح للتلفزيون) و SmartTube (يوتيوب بدون إعلانات)، مجانيين من GitHub
 > • ما فيه بطاقة في الواجهة الرئيسية، ووقت شاشة التوقف يبقى مثل ما هو، وما أعطّل إضافات TCL الاختيارية
-> • البداية: «خلّه مثل ما هو» (أو: نظيف، كامل، كنبة، مصلّي، رياضة، للصغار، بسيط)
+> • البداية: خلّه مثل ما هو (أو: نظيف، كامل، كنبة، مصلّي، رياضة، للصغار، بسيط)
 
 The start («البداية», 4.4 «ابدأ بـ»): once the screensaver is installed, `optimize/saver.sh start KEY` with my answer (`clean`, `full`, `couch`,
 `prayer`, `sport`, `kids`, `simple`), or `same` when I kept it; `install.sh launcher` answers `same` by itself if nothing was said, so the TV
@@ -150,8 +150,8 @@ Android 14 closed 5555 after every restart) offer ADB only through Developer opt
 `optimize/find-tv.sh` ends with `No TV with ADB open` and the TV is Android 11 or newer (or it says the TV answers as
 «Wireless debugging»), offer it to me once, in Arabic, and wait for my answer:
 
-> التلفزيون ما فتح المنفذ العادي (5555). نستخدم «التصحيح اللاسلكي»: في التلفزيون افتح الإعدادات ← النظام ← خيارات
-> المطوّر ← «Wireless debugging» وشغّله، بعدين اضغط «Pair device with pairing code». بيطلع لك رمز من ٦ أرقام وتحته
+> التلفزيون ما فتح المنفذ العادي (5555). عندنا طريقة ثانية سهلة، التصحيح اللاسلكي: في التلفزيون افتح الإعدادات ← النظام ← خيارات
+> المطوّر ← Wireless debugging وشغّله، بعدين اضغط Pair device with pairing code. بيطلع لك رمز من ٦ أرقام وتحته
 > عنوان مثل 192.168.x.x:xxxxx. اكتبهم لي هنا، وخلّ النافذة مفتوحة.
 
 Then `optimize/find-tv.sh pair <IP:port of that window> <the 6 digits>` (alone, `pair` explains it and shows the
@@ -367,7 +367,7 @@ Right before `--probe`, tell me, word for word, and **don't end your turn or wai
 after it. It waits by itself (silent, up to 2 minutes) until I press Allow; that is the wait, not a fault. If it times
 out, tell me again and run it once more.
 
-> الحين بتطلع لك على التلفزيون رسالة «Allow USB debugging?»: اضغط Allow وعلّم «Always allow». بعدها تقدر
+> الحين بتطلع لك على التلفزيون رسالة تسألك عن USB debugging: علّم على Always allow واضغط Allow. بعدها تقدر
 > تتركني، أكمّل لحالي حوالي ٤٠ دقيقة.
 
 - `optimize/precheck.sh` decides first whether to go on. **Exit 3, «not an Android TV»**: stop, change nothing, and give
@@ -396,7 +396,7 @@ run it for me later.
 
 Also tell me, in Arabic, before the first restart: «التلفزيون بيعيد التشغيل مرتين. بعض تلفزيونات TCL نسيت الواي فاي بعد
 أول إعادة تشغيل، فجهّز كلمة سر الواي فاي. لو رجع التلفزيون بدون إنترنت: الإعدادات ← الشبكة والإنترنت، اختر شبكتك
-واكتب كلمة السر، وقلّي «تم».» (Table: «the TV forgot its Wi-Fi».)
+واكتب كلمة السر، وإذا رجع النت اكتب لي تم.» (Table: «the TV forgot its Wi-Fi».)
 
 ## 3. Run it (about 10–20 minutes; with `--measure`, 20–30 and the TV restarts twice)
 
