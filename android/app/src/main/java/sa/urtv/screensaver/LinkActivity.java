@@ -22,7 +22,7 @@ import sa.urtv.screensaver.games.link.LinkGame;
 public class LinkActivity extends PartyActivity {
     /** PASS: the remote goes to the captain; KEY: the captain alone; PLAY: the board; TURN: what the last word was; BOARD: the whole key at the end */
     private enum Screen { SETUP, LOBBY, PASS, KEY, PLAY, TURN, BOARD, END }
-    static final int MIN = 4, MAX = 10; static final long KEY_MS = 60_000, TURN_MS = 5_000;
+    static final long KEY_MS = 60_000, TURN_MS = 5_000;
     private Screen screen = Screen.SETUP;
     private List<String[]> bank; private LinkGame game; private int number, last = -1; private final int[] captains = {-1, -1}; private String said = "", next = "";
 
@@ -54,7 +54,7 @@ public class LinkActivity extends PartyActivity {
         phoneLobby = true; go(Screen.LOBBY);
     }
     private void startWithPhones() {
-        if (takeSeats(MIN, MAX, S.t("اللعبة تاخذ لين عشرة لاعبين")) == null) return;
+        if (takeSeats(LinkGame.MIN_PLAYERS, LinkGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")) == null) return;
         seats(); begin();
     }
     /** the phones take the teams in turn: the first of each team is its captain; the characters beside the board are theirs */
@@ -65,8 +65,8 @@ public class LinkActivity extends PartyActivity {
     private void begin() { game = new LinkGame(LinkGame.pick(bank, new HashSet<>(GamePrefs.recent(this, id())), rnd), rnd); keep(); last = -1; turn(); }
 
     // ---- the switch: the same board; only the captain's part is asked the new way
-    @Override protected int[] goesOnWith(boolean toPhones) { return game == null ? null : new int[] {MIN, MAX}; }
-    @Override protected String placeFor(int i) { return names.length == 2 && i < MIN ? names[i % 2] : null; }
+    @Override protected int[] goesOnWith(boolean toPhones) { return game == null ? null : new int[] {LinkGame.MIN_PLAYERS, LinkGame.MAX_PLAYERS}; }
+    @Override protected String placeFor(int i) { return names.length == 2 && i < LinkGame.MIN_PLAYERS ? names[i % 2] : null; }
     @Override protected void onSwitched(String[] in) {
         cancelHandOver(); if (in != null) seats();
         if (game.phase == LinkGame.Phase.CLUE) turn(); else { screen = game.phase == LinkGame.Phase.END ? Screen.BOARD : Screen.PLAY; mark(); sel = 12; sendCards(); }
@@ -160,7 +160,7 @@ public class LinkActivity extends PartyActivity {
     @Override protected void draw() {
         switch (screen) {
             case SETUP: setup(chips, chips.picked("phones") == 1 ? S.t("افتح الغرفة") : S.t("ابدأ")); return;
-            case LOBBY: drawPhoneLobby(MIN, MAX); return;
+            case LOBBY: drawPhoneLobby(LinkGame.MIN_PLAYERS, LinkGame.MAX_PLAYERS); return;
             case PASS: gameGround(); return;   // under the hand-over
             case KEY:
                 board(colour(game.turn), S.t("قل كلمة وحدة تربطها، وكم كلمة؟"), true); stepper();

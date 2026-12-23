@@ -49,7 +49,7 @@ def const(text, act):
     if text.strip() == "teamCount()": return 2
     if text.strip() == "TEAMS[TEAMS.length - 1]": return int(re.search(r"TEAMS = \{([^}]*)\}", src(act + ".java")).group(1).split(",")[-1])
     if text.strip() == "GameScore.MAX": return int(re.search(r"MAX = (\d+)", src("GameScore.java")).group(1))
-    cls, name = text.strip().split("."); f = next(APP.glob(f"games/*/{cls}.java")); return int(re.search(name + r" = (\d+)", f.read_text(encoding="utf-8")).group(1))
+    cls, name = text.strip().split("."); f = next(APP.rglob(f"{cls}.java")); return int(re.search(name + r" = (\d+)", f.read_text(encoding="utf-8")).group(1))
 said = {}
 for line in re.findall(r'case ("[^:]+(?:: case "[^:]+)*): return new int\[\] \{(\d+), (\d+)\}', reg.split("static int[] players(")[1].split("default:")[0]):
     for g in re.findall(r'"([\w-]+)"', line[0]): said[g] = (int(line[1]), int(line[2]))
