@@ -18,6 +18,25 @@ final class AdhanBar {
         return snap.adhanBarOn && NowPlaying.adhanLive() && NowPlaying.duaName() == null && !sa.urtv.home.tilawah.PrayerScreen.hiddenNow(NowPlaying.adhanPrayer());   // 4.4: a dua has its card (DuaCard), not the bar
     }
 
+    /** 4.4 «شكل الساعة: عقارب»: what «كنبة»'s clock shows now: the digits, or the hands' words with the next prayer on their rim (HandsPlan) */
+    static String clock(Context c, ConfigSnapshot snap, java.util.Calendar now) {
+        int h = now.get(java.util.Calendar.HOUR_OF_DAY), mi = now.get(java.util.Calendar.MINUTE), next = -1;
+        if (!snap.hands()) return ClockText.face(h, mi, snap.clock24(), Digits.latin());
+        if (!snap.partOff("prayer")) try {
+            DayParts d = DayParts.now(c, snap.placeFragment(), snap.placeTicket());
+            int mask = sa.urtv.home.tilawah.PrayerScreen.mask(c), hide = 0;
+            int[] id = {0, 2, 3, 4, 5};   // PrayerTimes' numbers of the five
+            for (int i = 0; i < id.length; i++) if ((mask >> id[i] & 1) != 0) hide |= 1 << i;
+            long at = HandsPlan.next(now.getTimeInMillis(), new long[] {d.fajr, d.dhuhr, d.asr, d.maghrib, d.isha}, hide);
+            if (at >= 0) {
+                java.util.Calendar x = (java.util.Calendar) now.clone();
+                x.setTimeInMillis(at);
+                next = x.get(java.util.Calendar.HOUR_OF_DAY) * 60 + x.get(java.util.Calendar.MINUTE);
+            }
+        } catch (RuntimeException ignored) { }   // no times: no bead
+        return HandsPlan.words(h, mi, next, Digits.latin());
+    }
+
     /** What the bar says now, or null: it is off, nothing is near, or the times are out of reach. */
     static String text(Context c, ConfigSnapshot snap) {
         if (!snap.adhanBarOn) return null;

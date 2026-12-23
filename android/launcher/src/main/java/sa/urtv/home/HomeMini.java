@@ -49,7 +49,7 @@ final class HomeMini {
         pale = GlassSource.light(c);
         String tz = cfg.cityZone() == null ? java.util.TimeZone.getDefault().getID() : cfg.cityZone()[1];
         Calendar now = ClockZone.at(System.currentTimeMillis(), tz);
-        String time = ClockText.face(now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), cfg.clock24(), Digits.latin());
+        String time = AdhanBar.clock(c, cfg, now);
         boolean photos = !"scenes".equals(cfg.homeBg);
         aside = CouchPlan.aside(cfg.cardsPlace, cfg.simple ? 0 : cfg.cards().size(), Dir.rtl());
         still = CouchStage.still(c, cfg, false, photos ? photo() : null, time, light, W, H, aside);

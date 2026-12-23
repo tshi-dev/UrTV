@@ -51,6 +51,7 @@ final class CouchClock {
      * {@code lift}: how much a bright sky asks for (CouchPlan.sky); {@code top}: the digits' top (px of 1080); {@code cut}: null when no scenery reaches them. Null when there is no memory for it.
      */
     static Art draw(String time, Typeface face, Bitmap glass, boolean pale, int tint, float lift, int top, Cut cut, int w, int h, boolean night, int aside) {
+        if (HandsPlan.is(time)) return hands(time, face, pale || lift <= 0f ? 0 : CouchPlan.alpha(CouchPlan.dim(lift), tint), w, h, night, aside);
         try {
             float k = h / 1080f;
             Path digits = digits(time, face, k);
@@ -92,6 +93,86 @@ final class CouchClock {
         } catch (RuntimeException | OutOfMemoryError e) {
             return null;
         }
+    }
+
+    /**
+     * «شكل الساعة: عقارب»: the same finished picture with a dial in it (HandsPlan: the words and every measure). It stands in front of the scenery, on a dark disc
+     * of its own, so it reads over any photo; {@code dim}: the scene's dark, which the words at the top were measured with, as with the digits.
+     */
+    private static Art hands(String words, Typeface face, int dim, int w, int h, boolean night, int aside) {
+        try {
+            int[] t = HandsPlan.read(words);
+            int size = CouchPlan.px(HandsPlan.SIZE, h), left = Math.round(w / 2f + aside * h / 1080f - size / 2f), top = CouchPlan.px(HandsPlan.TOP, h);
+            int ink = night ? NightPics.INK : 0xFFFFFDF6, gold = night ? NightPics.INK : 0xFFEBC77F;
+            Bitmap bm = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(bm);
+            c.scale(size / 200f, size / 200f);
+            c.translate(100, 100);
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+            p.setColor(0xA80C1012);
+            c.drawCircle(0, 0, HandsPlan.RIM, p);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(1);
+            p.setColor(0x57FFFFFF);
+            c.drawCircle(0, 0, HandsPlan.RIM, p);
+            p.setStrokeCap(Paint.Cap.ROUND);
+            for (int i = 0; i < 60; i++) {
+                boolean hour = i % 5 == 0;
+                p.setColor(hour ? ink : ink & 0xFFFFFF | 0x80000000);
+                p.setStrokeWidth(hour ? 2.8f : 1.1f);
+                c.drawLine(0, -(hour ? HandsPlan.TICK_HOUR : HandsPlan.TICK), 0, -HandsPlan.TICK_END, p);
+                c.rotate(6);
+            }
+            if (t[2] >= 0) {
+                c.save();
+                c.rotate(HandsPlan.beadAt(t[2]));
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(gold & 0xFFFFFF | 0x47000000);
+                c.drawCircle(0, -HandsPlan.TICK_END, HandsPlan.HALO, p);
+                p.setColor(gold);
+                c.drawCircle(0, -HandsPlan.TICK_END, HandsPlan.BEAD, p);
+                c.restore();
+            }
+            Paint n = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
+            n.setTypeface(face);
+            boolean latin = t[3] == 1;
+            float ring = latin ? HandsPlan.LATIN : HandsPlan.NUM, drop = latin ? HandsPlan.LATIN_DROP : HandsPlan.NUM_DROP;
+            n.setTextSize(latin ? HandsPlan.LATIN_SIZE : HandsPlan.NUM_SIZE);
+            n.setTextAlign(Paint.Align.CENTER);
+            n.setStyle(Paint.Style.FILL_AND_STROKE);   // the digits' own light face, a little heavier: read from the couch
+            n.setStrokeWidth(0.9f);
+            n.setColor(ink);
+            Path shape = new Path();
+            for (int i = 1; i <= 12; i++) {
+                double a = Math.toRadians(i * 30);
+                String v = HandsPlan.numeral(i, latin);
+                n.getTextPath(v, 0, v.length(), (float) (ring * Math.sin(a)), (float) (-ring * Math.cos(a)) + drop, shape);
+                c.drawPath(shape, n);
+            }
+            hand(c, p, HandsPlan.minuteAt(t[1]), HandsPlan.MINUTE, HandsPlan.MINUTE_W, ink);
+            hand(c, p, HandsPlan.hourAt(t[0], t[1]), HandsPlan.HOUR, HandsPlan.HOUR_W, ink);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(gold);
+            c.drawCircle(0, 0, HandsPlan.PIN, p);
+            return new Art(bm, left, top, new int[] {left, top, left + size, top + size}, dim);
+        } catch (RuntimeException | OutOfMemoryError e) {
+            return null;
+        }
+    }
+
+    /** a thick hand with a dark edge: the two are told apart where one lies over the other */
+    private static void hand(Canvas c, Paint p, float deg, float length, float wide, int ink) {
+        c.save();
+        c.rotate(deg);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeWidth(wide + 2 * HandsPlan.EDGE);
+        p.setColor(0x9E0C1012);
+        c.drawLine(0, 0, 0, -length, p);
+        p.setStrokeWidth(wide);
+        p.setColor(ink);
+        c.drawLine(0, 0, 0, -length, p);
+        c.restore();
     }
 
     /**
