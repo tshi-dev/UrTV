@@ -54,7 +54,7 @@ check("R-628: after a long sleep the yes has run out: at the screen's on, and fo
 ask = svc[svc.index("private void askTrust("):svc.index("private void trustLater(")]
 check("R-632: an older home (no such provider in the installed app, ours, turned on) is a yes as before; its yes ends at once when the home is replaced or a home that has the provider does not answer",
       "old = pi == null && olderHome();" in ask and "older || said && b.getBoolean(ExtrasWords.TAKE)" in ask and "if (!said) olderOver();" in ask and "{ olderOver(); trusted();" in ask
-      and "p.applicationInfo.enabled" in ask and "own.equals(SignDigest.of(this, HOME_PKG))" in ask and "MATCH_DISABLED_COMPONENTS" in ask and "if (olderYes) { olderOver(); trusted(); }" in svc)
+      and "p.applicationInfo.enabled" in ask and "own.equals(SignDigest.of(this, HOME_PKG))" in ask and "MATCH_DISABLED_COMPONENTS" in ask and "if (olderYes) { starting = true; olderOver(); trusted(); }" in svc)
 check("R-610: the TV's own home that came before our home's first word is looked at again when the word comes, once, and only while it is still in front",
       "if (said) { if (early && mayTake() && watchOn(this) && (wanted(this) || oursChosen())) bringOurs(21); starting = early = false; }" in svc and "early = starting && homeScreen && !bring && !watch.paused(now);" in svc
       and "if (!keyboard) { lastPkg = pkg; early = false; }" in svc and "starting = true;" in svc.split("void onServiceConnected()")[1][:1600])

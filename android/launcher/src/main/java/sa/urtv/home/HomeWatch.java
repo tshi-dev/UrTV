@@ -22,7 +22,9 @@ final class HomeWatch {
     static final int MAX_BRINGS = 6;
 
     private final long[] brings = new long[MAX_BRINGS];
-    private long pausedUntil, lastBurst;
+    /** R-669: the time the TV's own home has to come up after we were told to stand aside for it */
+    static final long OPENING_MS = 5_000;
+    private long pausedUntil, openingUntil, lastBurst;
 
     /** the stock home replaced ours (a fight), as {@link #decide(boolean, String, String, Set, boolean, long, boolean)} with {@code fight} true */
     boolean decide(boolean on, String pkg, String cls, Set<String> stockHomes, boolean oursChosen, long now) {
@@ -37,6 +39,7 @@ final class HomeWatch {
     boolean decide(boolean on, String pkg, String cls, Set<String> stockHomes, boolean oursChosen, long now, boolean fight) {
         if (!on || !oursChosen || pkg == null || cls == null || stockHomes == null) return false;
         if (!homeScreen(pkg, cls, stockHomes)) return false;
+        if (now < openingUntil) return false;   // R-669: the TV's home our own page or the rescue is opening now, over an app too
         if (!fight) return true;   // the person's press over an app: always, even while paused
         if (now < pausedUntil) return false;
         if (lastBurst > 0 && now - lastBurst < BURST_MS) return true;   // the same press's other windows: anchored to the burst's first (never extends itself)
@@ -64,7 +67,7 @@ final class HomeWatch {
     }
 
     /** R-629: the person asked for the TV's own home from our own page: it is no fight, so it stays as in a pause */
-    void aside(long now) { pausedUntil = now + PAUSE_MS; }
+    void aside(long now) { pausedUntil = now + PAUSE_MS; openingUntil = now + OPENING_MS; }
 
     boolean paused(long now) { return now < pausedUntil; }
 
@@ -83,6 +86,7 @@ final class HomeWatch {
      */
     void reset() {
         pausedUntil = 0;
+        openingUntil = 0;
         lastBurst = 0;
         java.util.Arrays.fill(brings, 0);
     }

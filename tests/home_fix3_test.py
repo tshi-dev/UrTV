@@ -38,6 +38,12 @@ check("R-621: our home coming up in the middle of a trial does not turn the watc
       "|| HomeState.read(app).trialWatch();" in tell and 'boolean trialWatch() { return state == State.TRIAL && "1".equals(get("watch")); }' in trust)
 check("R-621: the TV's home that comes while the add-on asks again whether ours may be the home is looked at after the answer, but not in a pause of the watch",
       "if (!s.watch.paused(System.currentTimeMillis())) s.starting = true; s.trust.off(); s.trusted(); s.askTrust(0);" in svc.split("static void trustChanged()")[1][:400])
+check("R-668: after three short starts, when the ten minutes are over the add-on is asked to ask again (after a no it does not by itself)",
+      "if (was) { SetupHook.tellWatchNow(app); sa.urtv.home.Extras.trustChanged(app); }" in text(SETUP / "HomeState.java")
+      and "boolean was = heldStart(app);" in text(SETUP / "HomeState.java") and "LONG_ENOUGH_MS" not in text(SETUP / "HomeState.java").split("private static boolean heldStart(Context c) {")[1].split("\n    }")[0])
+late = text(SETUP / "Rescue.java").split("if (due == HomeBook.Due.LATER) {")[1].split("if (done != null)")[0]
+check("R-669: a rescue that could not write its word yet: the add-on stands aside before the TV's own home is opened, waited for one second at most",
+      0 < late.find("ExtrasWords.ASIDE, null); } }), 1_000);") < late.find("openStock(c);"))
 check("R-621: the trial hears when our home loses the keys", "if (!focused) { HomeTrial.LIVE.homeLeft(); return; }" in page)
 check("2. the home step is never skipped for old failures; «تراجع» and an update clear the count",
       "HomeFails.givenUp" not in eng and "clearFile(HomeFails.FILE);" in eng[eng.index("Result undo()"):] and "clearOldFails(app);" in hook

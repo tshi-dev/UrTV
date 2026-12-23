@@ -71,6 +71,7 @@ public final class HomeWatchRun {
         for (int i = 0; i < 40 && !tripped; i++) { loop.decide(true, lx, home, stock, true, 1_000 + i * 700L); tripped = loop.paused(1_000 + i * 700L); }
         HomeWatch aside = new HomeWatch();
         aside.aside(1_000);
+        check("R-669: told to stand aside, the TV's own home that opens over ANOTHER app stays too", !aside.decide(true, lx, home, stock, true, 1_200, false) && !aside.decide(true, lx, home, stock, true, 5_900, false));
         check("R-629: the person opens the TV's own home from our crash page: it stays, its later windows too; over an app the press still brings ours; then the watch goes on",
               !aside.decide(true, lx, home, stock, true, 1_200) && !aside.decide(true, lx, home, stock, true, 9_000) && aside.paused(9_000) && aside.decide(true, lx, home, stock, true, 9_500, false) && aside.decide(true, lx, home, stock, true, 1_000 + HomeWatch.PAUSE_MS));
         check("a true loop over ours (back every 0.7 s, each its own burst) still trips the guard within seconds", tripped);

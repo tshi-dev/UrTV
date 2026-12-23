@@ -131,7 +131,7 @@ public class LinkActivity extends PartyActivity {
         for (int s = game.turn - 1; s < phones.room.count(); s += 2) if (s != captains[game.turn - 1] && phones.room.replied(s) && phones.room.repliedAt(s) < at) { at = phones.room.repliedAt(s); best = s; }
         if (best >= 0 && !pick(phones.room.reply(best))) sendCards();
     }
-    @Override protected void onEndRound() { if (game != null) { cancelHandOver(); game.finish(); keep(); sendCards(); go(Screen.BOARD); } }
+    @Override protected void onEndRound() { if (screen == Screen.BOARD) { go(Screen.END); return; } if (game != null) { cancelHandOver(); game.finish(); keep(); sendCards(); go(Screen.BOARD); } }
 
     @Override protected void onKey(boolean back, boolean ok, int dx, int dy) {
         switch (screen) {

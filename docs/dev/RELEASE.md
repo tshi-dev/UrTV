@@ -36,6 +36,8 @@ No APK is published, but the TVs already fetch the new page (above). Do not leav
 
 1. A flake (network, a runner): run the failed jobs of that same run again. Nothing else changes.
 2. A real failure that cannot touch the page inside the old app: fix it on the release branch, steps 1 to 5 for the fix, merge again.
+   A fix that touches none of `android.yml`'s paths (only `tests/`, `docs/`, `optimize/`, `.github/tools`) starts no build: then run «Build APKs»
+   (`android.yml`) by hand on master.
 3. The page itself is wrong, or the fix takes more than a few hours: tell the owner, and with their OK put the page of the last release back on
    master **with a stamp of now**. The old files as they were do not do: an app refuses a page whose stamp is older than its own
    (`PageStamp`; 4.3.8's page on its tag is older than the one in its APK), so the wrong page would stay on the TV. In a worktree of the last
