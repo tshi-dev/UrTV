@@ -41,7 +41,7 @@ wire = main.split("private void wireNudge()", 1)[1].split("private void updateHo
 check("reachable with the remote (hotfix 4.3): UP from every top-row button reaches the bar while it shows (the buttons' own UP was themselves), DOWN goes back, the two buttons are side by side in the screen's direction (RTL and LTR)",
       "for (View p : pills) p.setNextFocusUpId(on ? nudgeCard.getId() : p.getId());" in wire and "nudgeCard.setNextFocusDownId(pill0);" in wire and "nudgeLater.setNextFocusDownId(pill0);" in wire
       and "boolean rtl = Dir.rtl();" in wire and "nudgeCard.setNextFocusRightId(rtl ? nudgeCard.getId() : nudgeLater.getId());" in wire and "nudgeLater.setNextFocusLeftId(rtl ? nudgeLater.getId() : nudgeCard.getId());" in wire
-      and main.count("wireNudge();") >= 3 and main.index("wireNudge();   // the bar above the top row") < main.index("int topId = card != null"))
+      and main.count("wireNudge();") >= 3 and main.index("wireNudge();   // the bar above the top row") < main.index("int topId = card == null"))
 check("it takes the focus the first time it shows, after the home has laid out (posted), once per run; OK opens «إعداد تلفزيوني», «لاحقاً» and Back on the bar snooze it",
       "nudge.post(() -> { if (nudge.getVisibility() == View.VISIBLE && !nudgeFocused) { nudgeFocused = true; nudgeCard.requestFocus(); } });" in main and "nudgeLater.setOnClickListener(v -> snoozeNudge());" in main
       and "if (nudge != null && nudge.getVisibility() == View.VISIBLE && (nudgeCard.hasFocus() || nudgeLater.hasFocus())) { snoozeNudge(); return; }" in main

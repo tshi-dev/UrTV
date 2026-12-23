@@ -55,12 +55,12 @@ check("full favourites say so", 'case AppsEdit.FAVOURITES_FULL:' in main and 'S.
 
 # ---- entering, leaving, keys
 check("«انقل» in the options of an app of «كل التطبيقات» starts «تعديل التطبيقات» on it (a favourite: «تعديل المفضلة»); not in kids mode",
-      "if (!kids) {\n            o.move = () -> { if (inDock) beginEdit(pkg); else beginAppsEdit(pkg); };" in main)
+      "if (!kids) {\n            if (simpleApps > 0) o.allApps = this::openAllApps;" in main and "\n            else o.move = () -> { if (inDock) beginEdit(pkg); else beginAppsEdit(pkg); };" in main)   # 4.4 «الوضع البسيط» shows a few apps: the way to the rest instead
 check("the mode asks the settings' lock first, as «تعديل المفضلة» (ParentalPolicy.MENU_ARRANGE, «قفل الإعدادات»); kids mode never starts it",
-      re.search(r'private void beginAppsEdit\(String pkg\) \{\s*(?:if \(pkg != null\) wantHiddenList = false;[^\n]*\s*)?if \(kidsNoEdit\(\)\) return;\s*guarded\(ParentalPolicy\.MENU_ARRANGE, null, S\.t\("تعديل التطبيقات"\), \(\) -> startAppsEdit\(pkg\)\);', main) is not None)
+      re.search(r'private void beginAppsEdit\(String pkg\) \{\s*(?:if \(pkg != null\) wantHiddenList = false;[^\n]*\s*)?if \(kidsNoEdit\(\) \|\| simpleNoEdit\(\)\) return;\s*guarded\(ParentalPolicy\.MENU_ARRANGE, null, S\.t\("تعديل التطبيقات"\), \(\) -> startAppsEdit\(pkg\)\);', main) is not None)
 check("startAppsEdit is reached only through beginAppsEdit", len(re.findall(r"startAppsEdit\(", main)) == 2)
 check("kids mode: no «تعديل المفضلة» either (it saved a row of the allowed apps only), the same rule (AppsEdit.allowed)",
-      "if (!kids) {\n            o.move = " in main and "if (AppsEdit.allowed(Parental.state(this).kids)) return false;" in main)
+      "\n            else o.move = " in main.split("if (!kids) {\n            if (simpleApps > 0)")[1][:120] and "if (AppsEdit.allowed(Parental.state(this).kids)) return false;" in main)
 check("one mode at a time", "if (edit != null || appsEdit != null || dockCards.isEmpty()) return;" in main and "if (appsEdit != null || edit != null) return;" in main)
 check("the mode starts once the whole grid is built (addGridRows ran to its end)", "if (!gridDone) { wantAppsEdit = true; return; }" in main
       and "gridDone = true;\n        beginPendingAppsEdit();" in main)

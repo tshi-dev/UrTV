@@ -75,6 +75,8 @@ public abstract class GameActivity extends Activity {
     protected void onEndRound() { }
     /** true while a round is being played: HOME then leaves the pause card up for the return */
     protected boolean inPlay() { return false; }
+    /** the short sound effects this game uses (GameSounds); none by default, and never in the Quran games (docs/SOUNDS.md) */
+    protected String[] effects() { return new String[0]; }
     /** a game is on, from its first screen to its result: also between two turns, where nothing has to be paused. It is counted once (Counts), under the name of the game in the list */
     protected boolean gameOn() { return inPlay(); }
     protected String countId() { return lastId(); }
@@ -85,9 +87,9 @@ public abstract class GameActivity extends Activity {
     @Override protected void attachBaseContext(Context base) {
         Context e = S.wrap(base);
         if (S.en()) { super.attachBaseContext(e); return; }
-        android.content.res.Configuration c = new android.content.res.Configuration(base.getResources().getConfiguration());
+        android.content.res.Configuration c = new android.content.res.Configuration(e.getResources().getConfiguration());
         c.setLocale(new java.util.Locale("ar")); c.setLayoutDirection(new java.util.Locale("ar"));
-        super.attachBaseContext(base.createConfigurationContext(c));
+        super.attachBaseContext(e.createConfigurationContext(c));
     }
 
     @Override protected void onCreate(Bundle b) {
@@ -110,6 +112,7 @@ public abstract class GameActivity extends Activity {
         root.setBackgroundColor(L.paper);
         setContentView(root);
         scene = new GameScene(this, root, scale, display(), !GamePrefs.simple(this), animate && !prefs.liteNow(this), tier == Prefs.RAM_LOW, rtl);   // the places and the characters: one layer, which the simple look leaves out
+        if (effects().length > 0) sounds = new GameSounds(this, effects());
         String last = lastId();
         if (last != null) GamePrefs.setLast(this, last);
     }
@@ -117,14 +120,14 @@ public abstract class GameActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        h.removeCallbacks(loop); h.post(loop); scene.wake();
+        h.removeCallbacks(loop); h.post(loop); scene.wake(); if (sounds != null) sounds.wake();
         redraw();
         if (getIntent() != null && getIntent().getBooleanExtra("room", false)) { getIntent().removeExtra("room"); phonesPicked(1); if (phonesWay() != null) phonesWay().run(); }   // another screen of the same game sent the people here to play with the phones
     }
     /** HOME or another app in front: a round is paused, and a secret on the screen goes back behind its pass screen */
     @Override protected void onPause() {
         super.onPause();
-        h.removeCallbacks(loop); if (scene != null) scene.rest();
+        h.removeCallbacks(loop); if (scene != null) scene.rest(); if (sounds != null) sounds.rest();
         if (hand > 1) { hand = 1; handCount = null; }
         if (inPlay() && !pauseCard && hand == 0) openPause();
     }
@@ -379,6 +382,10 @@ public abstract class GameActivity extends Activity {
     protected final void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
     /** one of the existing tones (QuizSound.TICK, CHIME, LOW, FANFARE), when the sound chip is on */
     protected final void play(int which) { QuizSound.play(sound, which); }
+    private GameSounds sounds;
+    /** one of the game's `effects()`, when the sound chip is on and nothing else on the TV may be disturbed; `after` milliseconds from now */
+    protected final void effect(String name, float volume, long after) { if (sounds == null) return; if (after > 0) sounds.after(after, sound, name, volume); else sounds.play(sound, name, volume); }
+    protected final void effect(String name) { effect(name, 1f, 0); }
     protected final String letter(int i) { return en ? LETTERS_EN[i % 4] : LETTERS_AR[i % 4]; }
     /** the default names of `n` sides, in UrTV's language */
     protected final String[] teamNames(int n) { String[] v = new String[n]; for (int i = 0; i < n; i++) v[i] = S.tv(GameScore.TEAMS[i % GameScore.MAX]); return GameNames.resolve(GamePrefs.names(this, "teams"), v, latin); }
@@ -885,7 +892,7 @@ public abstract class GameActivity extends Activity {
         return true;
     }
     protected final void closePhones() { phoneLobby = joining = false; lobbyBtn = 0; seated.clear(); if (phones != null) { phones.close(); phones = null; } }
-    @Override protected void onDestroy() { closePhones(); if (root != null) root.removeAllViews(); if (scene != null) scene.close(); super.onDestroy(); }
+    @Override protected void onDestroy() { closePhones(); if (sounds != null) sounds.close(); if (root != null) root.removeAllViews(); if (scene != null) scene.close(); super.onDestroy(); }
 
     /**
      * «ابدأ» in the lobby, for every game: the ones who are in the room at this moment are the players (their names, seat by seat), checked and frozen in one step (GamePhoneRoom.start).

@@ -65,7 +65,7 @@ Once with the home idle for 5 minutes, once with the screensaver on for 5 minute
 
 ## F. «الوضع الخفيف» (A14)
 
-1. `optimize/saver.sh show | grep -E "^lite|^ramtier"`: `lite: auto (light now: yes|no)`. «yes» on a TV with Android's low-RAM flag, under 2000 MB or 2 cores or fewer (`adb shell nproc`, `adb shell cat /proc/meminfo | head -1`).
+1. `optimize/saver.sh show | grep -E "^lite|^ramtier"`: `lite: auto (light now: yes|no)`. «yes» on `auto` only where it was already on before 4.4 (the update keeps it): Android's low-RAM flag, under 2000 MB or 2 cores or fewer. A new install says «no» until the home's message is answered «شغّله» (`adb shell nproc`, `adb shell cat /proc/meminfo | head -1`).
 2. Screensaver settings: the row «الوضع الخفيف» says «تلقائي، ومفعّل على هذا التلفزيون» or «تلقائي، ومطفأ على هذا التلفزيون». OK cycles: «مفعّل», «مطفأ», back to «تلقائي…».
 3. `optimize/saver.sh lite on`, then `adb shell am force-stop sa.urtv.home` and press Home. Look: on the home the focused app grows and is highlighted but has no shadow under it and no shine passing over it; the screensaver (start it) has no seconds, its changes happen at once (no fades), one photo at a time, the card beside the clock without the blurred photo behind it. Repeat D and E with it on.
 4. `optimize/saver.sh lite off` on a TV that is «light now: yes»: `show` says `light now: no`; the seconds and the fades are back.

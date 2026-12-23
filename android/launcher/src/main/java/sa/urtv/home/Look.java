@@ -79,6 +79,11 @@ final class Look {
         return GlassStyle.clearText() ? new Palette(p.text, p.ink, p.ink, p.gold, p.shadow, p.titleShadow, p.scrim, p.shade, p.band, p.bandStroke) : p;
     }
 
+    /** 4.4 «صور ليلية» (NightPics): the dark look's own veil with its words in the soft warm white */
+    static Palette night(Palette p) {
+        return new Palette(NightPics.INK, NightPics.INK, GlassStyle.clearText() ? NightPics.INK : NightPics.SOFT, NightPics.INK, p.shadow, p.titleShadow, p.scrim, p.shade, p.band, p.bandStroke);
+    }
+
     /** A colour laid over another (both ARGB; the result is opaque when the one under it is). */
     static int over(int top, int under) {
         float a = (top >>> 24) / 255f;

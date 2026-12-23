@@ -23,13 +23,16 @@ Two teams, 4 to 10 people: each team needs a captain and at least one who guesse
 - With one remote: the captain takes it while the others cover their eyes (the kit's hand-over), the key is alone on the TV, ◀ ▶ picks the number and OK hides it. Back, HOME or a minute without a key hides it too.
 - The switch keeps the board. What the last word was stays on the screen before the next turn; the TV shows the whole key at the end. The list is 348 common nouns (`assets/games/link.gb`); nothing repeats on this TV.
 
-## ليل القرية (Village Night)
+## الذيب بيننا (Wolf Among Us)
 
-Six to ten phones. Each phone gets a secret role: villager, wolf (1 for 6 players, 2 for 7 to 8, 3 for 9 to 10), one guard, one seer. The wolves see each other's names. At night the wolves choose someone to send away, the guard protects one player (not the same one two nights in a row), the seer asks about one player and hears «wolf» or «not a wolf» on their own phone. In the morning the village learns who left (and their role), talks for 90 seconds, then votes on the phones. A tie sends nobody. The village wins when the last wolf is out; the wolves win when they are as many as the rest.
+Three to ten phones, phones only (the roles are secret). Its id in the app stays `night`. Each phone gets a secret role: the wolf (one at every size: with more the village almost never won), the tracker («قصّاص الأثر»), a guard (from 4 players) and villagers. At night every living player chooses someone: the wolf takes them, the guard protects them (not the same one two nights in a row), the tracker asks «a wolf or not?», a villager only guesses. In the morning the village learns who was taken, talks for 90 seconds, then votes on the phones; a tie sends nobody. The village wins when the last wolf is out; the wolves win when they are as many as the rest.
 
-- Rules: `games/night/NightGame.java` (no Android), tested in `tests/NewGamesTest.java`.
-- Screen: `NightActivity`. The TV shows a role only when its player leaves or at the end. The wording is family-safe: someone «leaves the village», nobody is killed.
-- No content bank, so nothing is bundled.
+- **Three and four players** (the owner, 23 Dec 2026): the wolf takes nobody the first night, so the talk always starts with everyone in it. With three there is no guard: after one night the tracker knows who the wolf is, the wolf says «no, I am the tracker», and the third one has to choose whom to believe. That one choice is the game.
+- **A phone never gives its owner away.** Everything that differs by role is under the finger (the HOLD card). The card «اختر واحد الليلة» is the same for every role: the same faces, yourself last as «أنا», the same button, the same box «if you forgot your role». The answer to a choice, also when a role may not make it, is one more card of the same shape, under the finger. In the morning everyone gets a card, and only the tracker's holds an answer. The wolves see each other's names under the finger only.
+- **The night's end** says nothing either: it ends for all together, three seconds after the last choice of everyone, not before 15 seconds and not after 60. A phone that left is not waited for.
+- **The TV** shows how many have chosen, never who; a role only when its player leaves by the vote, and all of them at the end. Who was taken at night keeps the role secret.
+- Rules: `games/night/NightGame.java` (no Android), tested in `tests/NewGamesTest.java`, with thousands of random games for every size. Screen: `NightActivity`; places `night` and `morning` in `games/art/scenes.js`; sounds: docs/SOUNDS.md.
+- The wording is family-safe: the wolf «takes» someone, nobody is killed. No points. No content bank, so nothing is bundled.
 
 ## كم تقدر؟ (How Many?)
 

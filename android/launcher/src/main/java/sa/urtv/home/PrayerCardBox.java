@@ -12,6 +12,8 @@ final class PrayerCardBox {
 
     static final String CENTER = "center", BELOW = "below", OPPOSITE = "opposite";
     static final int W = 380, H = 76, GAP = 16;
+    /** the most a time's words take of their fifth */
+    static final int CELL = 64;
 
     /**
      * @param clock    the greeting, clock and date block {left, top, right, bottom}

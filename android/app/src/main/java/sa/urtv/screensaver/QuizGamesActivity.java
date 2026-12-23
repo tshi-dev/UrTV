@@ -37,7 +37,7 @@ public class QuizGamesActivity extends Activity {
         S.n("واحد يكذب"), S.n("ثلاثة يحكون وواحد منهم يكذب، فمن هو؟"),
         S.n("اقرأ الإيموجي"), S.n("إيموجي يدل على كلمة، والأسرع يعرفها"),
         S.n("اربط الكلمات"), S.n("تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة"),
-        S.n("ليل القرية"), S.n("ذئاب بين القرويين، من يكشفهم؟"),
+        S.n("الذيب بيننا"), S.n("واحد منكم ذيب، من يكشفه؟"),
         S.n("ارسم وخمّن"), S.n("ارسم بإصبعك والباقي يخمّن"),
         S.n("كمّل الآية"), S.n("أكمل الآية من أربعة خيارات"),
         S.n("سباق الحساب"), S.n("أسرع من يحسب أولًا"),
@@ -58,9 +58,9 @@ public class QuizGamesActivity extends Activity {
     @Override protected void attachBaseContext(Context base) {
         Context e = S.wrap(base);
         if (S.en()) { super.attachBaseContext(e); return; }
-        android.content.res.Configuration c = new android.content.res.Configuration(base.getResources().getConfiguration());
+        android.content.res.Configuration c = new android.content.res.Configuration(e.getResources().getConfiguration());
         c.setLocale(new java.util.Locale("ar")); c.setLayoutDirection(new java.util.Locale("ar"));
-        super.attachBaseContext(base.createConfigurationContext(c));
+        super.attachBaseContext(e.createConfigurationContext(c));
     }
 
     @Override protected void onCreate(Bundle b) {

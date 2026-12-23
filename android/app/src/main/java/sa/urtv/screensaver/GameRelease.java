@@ -79,7 +79,9 @@ final class GameRelease {
     }
 
     /** a game of the app's own list that is held back (GameRegistry.HELD): on only when the file has it as {"native": true, ...} and turns it on for this group; every other id of the list is never held, so the file cannot hide it */
-    static boolean heldOn(Release r, String id, boolean groupB, long now) { return GameRegistry.held(id) && r != null && r.natives.contains(id) && on(r, id, groupB, now); }
+    static boolean heldOn(Release r, String id, boolean groupB, long now) { return GameRegistry.held(id) && nativeOn(r, id, groupB, now); }
+    /** what the file says of one of the app's own games, held or not */
+    static boolean nativeOn(Release r, String id, boolean groupB, long now) { return r != null && r.natives.contains(id) && on(r, id, groupB, now); }
 
     /** the record of the file that this typed code opens, with the group key it holds: {record, key hex}, or null (too short, none matches); the typed text is never kept */
     static String[] match(Release r, String typed) {

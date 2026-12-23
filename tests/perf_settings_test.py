@@ -14,7 +14,7 @@ def check(name, ok, detail=""):
 
 st, prefs = (A / "SettingsActivity.java").read_text(encoding="utf-8"), (A / "Prefs.java").read_text(encoding="utf-8")
 res = st[st.index("    protected void onResume() {"):]; res = res[:res.index("\n    }\n")]
-check("the late answers go through renderSoon: the adhan, its prayers, the home's values, «UrTV النظيف», the taught buttons, the Home key, the add-on, the times' correction",
+check("the late answers go through renderSoon: the adhan, its prayers, the home's values, «الوضع البسيط», the taught buttons, the Home key, the add-on, the times' correction",
       st.count("if (changed) renderSoon();") == 4 and "if (changed) render();" not in st and st.count("renderSoon();") == 8, st.count("renderSoon();"))
 check("the light mode's line draws at once: its question opens over the list it is about", re.search(r"liteLineKnown = now;\s+render\(\);", st))
 first = res[res.index("if (!first) {"):res.index("extrasLook();")]

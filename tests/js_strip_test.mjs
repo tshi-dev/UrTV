@@ -28,7 +28,10 @@ if(!acorn){
   process.exit(0);
 }
 
-const script = html => (html.match(/<script>([\s\S]*?)<\/script>/) || [])[1] || '';
+// every inline script of the page (4.4 has two: the small one of the screen size in the head, then the page's own), checked as one text
+const SCRIPTS = /<script>([\s\S]*?)<\/script>/g;
+const script = html => [...html.matchAll(SCRIPTS)].map(m => m[1]).join('\n;\n');
+const rest = html => html.replace(SCRIPTS, '<script></script>');
 const POS = new Set(['start', 'end', 'loc', 'range']);
 const tree = src => JSON.stringify(acorn.parse(src, { ecmaVersion: 2020, sourceType: 'script' }), (k, v) => POS.has(k) ? undefined : v);
 const stamp = h => h.replace(/(<meta name="urtv-build" content=")\d{14}/, '$1');
@@ -46,7 +49,7 @@ try{
     try{ acorn.parse(b, { ecmaVersion: 2020, onComment: () => comments++ }); }catch(e){}
     check(`${f}: no comment is left in the shipped script`, comments === 0, comments);
     check(`${f}: the comments were most of the saving (at least 40 KB smaller)`, Buffer.byteLength(a) - Buffer.byteLength(b) > 40000, Buffer.byteLength(a) - Buffer.byteLength(b));
-    check(`${f}: only the script changed (the rest of the page is the same build)`, stamp(kept.replace(a, '')) === stamp(shipped.replace(b, '')));
+    check(`${f}: only the script changed (the rest of the page is the same build)`, stamp(rest(kept)) === stamp(rest(shipped)));
   }
 }finally{ rmSync(tmp, { recursive: true, force: true }); }
 console.log(failed ? `${failed} failed` : 'all passed');

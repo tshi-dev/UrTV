@@ -229,37 +229,72 @@ public final class NewGamesTest {
         check("link: the bundled list opens and parses (" + (real == null ? 0 : real.size()) + " words, at least 300), no word twice in either language", real != null && real.size() >= 300 && real.stream().map(w -> w[1]).distinct().count() == real.size());
     }
 
-    static boolean ender(NightGame g) { g.endVote(); return true; }
     static int who(NightGame g, int r) { for (int i = 0; i < g.players; i++) if (g.role[i] == r && g.alive[i]) return i; return -1; }
-    static int notRole(NightGame g, int r) { for (int i = 0; i < g.players; i++) if (g.role[i] != r && g.alive[i]) return i; return -1; }
+    static int other(NightGame g, int... not) { next: for (int i = 0; i < g.players; i++) { if (!g.alive[i]) continue; for (int x : not) if (i == x) continue next; return i; } return -1; }
+
+    /** a whole game where everyone chooses and votes by chance among what they may; `talk`: the tracker who found a wolf says so, the wolves answer «no, I am the tracker» and vote for them, and each of the others believes one of the two by chance */
+    static int[] play(int n, java.util.Random r, boolean talk) {
+        NightGame g = new NightGame(n, r); int votes = 0; java.util.Set<Integer> wolves = new java.util.HashSet<>(), clear = new java.util.HashSet<>();
+        while (g.phase != NightGame.Phase.END) {
+            for (int p = 0; p < n; p++) if (g.alive[p]) {
+                List<Integer> may = new java.util.ArrayList<>(), fresh = new java.util.ArrayList<>(); for (int t = 0; t < n; t++) if (g.may(p, t)) { may.add(t); if (!wolves.contains(t) && !clear.contains(t)) fresh.add(t); }
+                List<Integer> from = talk && g.role[p] == NightGame.TRACKER && !fresh.isEmpty() ? fresh : may; g.choose(p, from.get(r.nextInt(from.size())));
+            }
+            g.endNight(); if (g.asked >= 0) (g.askedWolf ? wolves : clear).add(g.asked);
+            if (g.phase == NightGame.Phase.END) break;
+            g.startVote(); votes++; int tr = who(g, NightGame.TRACKER), found = -1; if (talk && tr >= 0) for (int w : wolves) if (g.alive[w]) found = w;
+            for (int p = 0; p < n; p++) if (g.alive[p]) {
+                List<Integer> o = new java.util.ArrayList<>(); for (int t = 0; t < n; t++) if (t != p && g.alive[t] && !(talk && (g.role[p] == NightGame.WOLF && g.role[t] == NightGame.WOLF || p == tr && clear.contains(t)))) o.add(t);
+                int v = o.isEmpty() ? -1 : o.get(r.nextInt(o.size()));
+                if (found >= 0) v = p == tr ? found : g.role[p] == NightGame.WOLF ? tr : r.nextBoolean() ? found : tr;
+                if (v < 0) g.pass(p); else g.vote(p, v);
+            }
+            g.endVote(); g.nextNight();
+        }
+        return new int[] {g.winner, votes};
+    }
 
     static void night() {
-        int[] wc = new int[11]; boolean shape = true;
-        for (int n = 6; n <= 10; n++) { NightGame g = new NightGame(n, new java.util.Random(n)); int[] c = new int[4]; for (int r : g.role) c[r]++; shape &= c[1] == NightGame.wolvesFor(n) && c[2] == 1 && c[3] == 1 && c[0] == n - c[1] - 2; }
-        check("night: 6 to 10 players get the wolves (1, 2 or 3), one guard, one seer, the rest villagers", shape && NightGame.wolvesFor(6) == 1 && NightGame.wolvesFor(7) == 2 && NightGame.wolvesFor(9) == 3);
-        boolean threw = false; try { new NightGame(5, new java.util.Random(1)); } catch (IllegalArgumentException e) { threw = true; }
+        boolean shape = true;
+        for (int n = 3; n <= 10; n++) { NightGame g = new NightGame(n, new java.util.Random(n)); int[] c = new int[4]; for (int r : g.role) c[r]++; shape &= c[1] == 1 && c[2] == (n >= 4 ? 1 : 0) && c[3] == 1 && c[0] == n - c[1] - c[2] - 1; }
+        check("night: 3 to 10 players get one wolf, one tracker, a guard from four, the rest villagers", shape);
+        boolean threw = false; try { new NightGame(2, new java.util.Random(1)); } catch (IllegalArgumentException e) { threw = true; }
         try { new NightGame(11, new java.util.Random(1)); threw = false; } catch (IllegalArgumentException e) { }
-        check("night: five or eleven players are refused", threw);
+        check("night: two or eleven players are refused", threw);
         NightGame g = new NightGame(6, new java.util.Random(3));
-        int w = who(g, NightGame.WOLF), gd = who(g, NightGame.GUARD), sr = who(g, NightGame.SEER), v = who(g, NightGame.VILLAGER);
-        check("night: a wolf cannot pick a wolf, a villager has no pick, nobody acts out of role", !g.wolf(w, w) && !g.wolf(v, gd) && !g.guard(w, gd) && !g.needsPick(v) && g.needsPick(w) && g.needsPick(gd) && g.needsPick(sr));
-        check("night: the seer hears wolf or not, and cannot ask about themselves", g.seer(sr, w) == Boolean.TRUE && g.seer(sr, v) == Boolean.FALSE && g.seer(sr, sr) == null);
-        check("night: the night is not done until all three have chosen", !g.nightDone() && g.wolf(w, v) && !g.nightDone() && g.guard(gd, gd) && g.nightDone());
+        int w = who(g, NightGame.WOLF), gd = who(g, NightGame.GUARD), tr = who(g, NightGame.TRACKER), v = who(g, NightGame.VILLAGER);
+        check("night: everyone who lives chooses; a wolf not a wolf (nor themselves), the tracker not themselves, the guard and a villager anyone", !g.choose(w, w) && !g.choose(tr, tr) && g.choose(gd, gd) && g.choose(v, v) && g.choose(w, gd) && g.choose(tr, w) && !g.choose(w, 6) && !g.choose(-1, 0));
+        check("night: a choice can be changed until the morning, and a refused one leaves the old one", g.choose(w, v) && !g.choose(w, w) && g.choice(w) == v);
         g.endNight();
-        check("night: the wolf's pick leaves the village when the guard guarded someone else", g.outLast == v && !g.alive[v] && !g.savedLast && g.phase == NightGame.Phase.DAY);
-        g.startVote(); int voter = who(g, NightGame.GUARD), t = w;
-        check("night: a vote cannot be for yourself or for someone out, once each", !g.vote(voter, voter) && !g.vote(voter, v) && g.vote(voter, t) && !g.vote(voter, sr));
-        for (int i = 0; i < 6; i++) if (g.alive[i] && i != voter) g.vote(i, i == t ? voter : t);
-        check("night: all voted, the clear plurality leaves, and with the last wolf out the village wins", g.allVoted() && ender(g) && g.voteOut == t && g.phase == NightGame.Phase.END && g.winner == NightGame.VILLAGE_WINS);
+        check("night: the wolf's choice is taken when the guard chose someone else; the tracker's answer is kept for the morning", g.outLast == v && !g.alive[v] && g.asked == w && g.askedWolf && g.phase == NightGame.Phase.DAY);
+        g.startVote();
+        check("night: a vote cannot be for yourself or for someone out, once each; «ما أدري» is a vote for nobody; who is out votes no more", !g.vote(gd, gd) && !g.vote(gd, v) && g.vote(gd, w) && !g.vote(gd, tr) && !g.pass(gd) && g.pass(w) && g.voted(w) && !g.vote(v, w));
+        for (int i = 0; i < 6; i++) if (g.alive[i] && i != w) g.vote(i, w);
+        g.endVote();
+        check("night: the clear most-voted leaves, and with the last wolf out the village wins", g.voteOut == w && g.phase == NightGame.Phase.END && g.winner == NightGame.VILLAGE_WINS);
         NightGame h = new NightGame(6, new java.util.Random(5));
         int hw = who(h, NightGame.WOLF), hg = who(h, NightGame.GUARD), hv = who(h, NightGame.VILLAGER);
-        h.wolf(hw, hv); h.guard(hg, hv); h.endNight();
-        check("night: when the guard guards the wolf's pick nobody leaves, and the same pick two nights in a row is refused", h.outLast == -1 && h.savedLast && h.alive[hv]);
+        h.choose(hw, hv); h.choose(hg, hv); h.endNight();
+        check("night: when the guard guards the wolf's choice nobody is taken", h.outLast == -1 && h.alive[hv] && h.lastGuarded() == hv);
         h.startVote(); h.endVote(); h.nextNight();
-        check("night: a tied or empty vote sends nobody; the next night the guard may not repeat", h.voteOut == -1 && h.phase == NightGame.Phase.NIGHT && h.night == 2 && !h.guard(hg, hv) && h.guard(hg, hg));
-        NightGame k = new NightGame(6, new java.util.Random(9)); int kw = who(k, NightGame.WOLF);
-        for (int i = 0; i < 6 && k.phase != NightGame.Phase.END; i++) { int a = who(k, NightGame.GUARD); if (k.phase == NightGame.Phase.NIGHT) { k.wolf(kw, notRole(k, NightGame.WOLF)); if (a >= 0) k.guard(a, a == kw ? 0 : kw); k.endNight(); if (k.phase == NightGame.Phase.DAY) { k.startVote(); k.endVote(); if (k.phase == NightGame.Phase.VOTED) k.nextNight(); } } }
-        check("night: with nobody voted out the wolves take the village, and the game ends with a winner", k.phase == NightGame.Phase.END && (k.winner == NightGame.WOLVES_WIN || k.winner == NightGame.VILLAGE_WINS));
+        check("night: a tied or empty vote sends nobody; the next night the guard may not repeat, only change", h.voteOut == -1 && h.phase == NightGame.Phase.NIGHT && h.night == 2 && !h.choose(hg, hv) && h.choose(hg, hg));
+        h.endNight(); check("night: with no wolf's choice (their phone left) nobody is taken and the game goes on", h.outLast == -1 && h.phase == NightGame.Phase.DAY && h.asked == -1);
+        boolean quiet = true, single = true, told = true;
+        for (int n = 3; n <= 4; n++) for (int seed = 0; seed < 200; seed++) {
+            NightGame k = new NightGame(n, new java.util.Random(seed)); int kw = who(k, NightGame.WOLF), kt = who(k, NightGame.TRACKER);
+            k.choose(kw, other(k, kw)); if (who(k, NightGame.GUARD) >= 0) k.choose(who(k, NightGame.GUARD), kt); k.choose(kt, other(k, kt)); k.endNight();
+            quiet &= k.outLast == -1 && k.aliveCount() == n && k.phase == NightGame.Phase.DAY && k.lastGuarded() == -1;
+            if (n == 3) { told &= k.askedWolf == (k.asked == kw); k.startVote(); int third = other(k, kw, kt); k.vote(kt, kw); k.vote(kw, kt); k.vote(third, seed % 2 == 0 ? kw : kt); k.endVote(); single &= k.phase == NightGame.Phase.END && k.winner == (seed % 2 == 0 ? NightGame.VILLAGE_WINS : NightGame.WOLVES_WIN); }
+        }
+        check("night: with 3 or 4 players the wolf takes nobody the first night, the guard may choose the same one again, and the tracker already has an answer", quiet && told);
+        check("night: with three, the third one decides between the wolf and the tracker, and that vote ends the game", single);
+        boolean ends = true; StringBuilder b = new StringBuilder();
+        for (int n = 3; n <= 10; n++) for (int m = 0; m < 2; m++) {
+            java.util.Random r = new java.util.Random(1000 + n); int games = 5000, won = 0; long votes = 0; for (int i = 0; i < games; i++) { int[] x = play(n, r, m == 1); ends &= x[0] == 1 || x[0] == 2; ends &= x[1] < 200; if (x[0] == 1) won++; votes += x[1]; }
+            b.append(m == 0 ? "\n     " + n + " players: by chance the village wins " : ", with the tracker's talk ").append(Math.round(100f * won / games)).append(" % (").append(Math.round(10f * votes / games) / 10f).append(" votes)");
+        }
+        System.out.println("NOTE night, 5000 random games for each size:" + b);
+        check("night: every one of 80,000 random games ends with a winner", ends);
     }
 
     static void guess(String bundleFile) throws Exception {

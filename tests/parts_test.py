@@ -85,8 +85,10 @@ check("the screensaver page leaves out what is off (its cards, the bars, the wea
 check("the starts: «نظيف», «كامل», «كنبة» first, then «المزيد»; «خلّه مثل ما هو» changes nothing",
       'static final String[] FIRST = {"clean", "full", "couch"};' in parts and '{"same", "خلّه مثل ما هو", "ما يتغيّر شي", "", null},' in parts
       and 'new String[] {"clean", "full", "couch", "more"}' in start and "if (st[4] == null) return;   // «خلّه مثل ما هو»" in prefs)
-check("the owner: «نظيف» is the clock and the apps; «كنبة» no cards and no clubs; «بسيط» a big clock with five apps at least (the bar's smallest)",
-      '{"clean", "نظيف", "الساعة والتطبيقات، وبس", "clean", "cards,matches,markets,tilawah,prayer,saver,games,tasks,duas"}' in parts
+# 4.4 one simple mode: «نظيف» and «بسيط» were two starts that turned parts off (the adhan too); both are now «الوضع البسيط», the home's own mask, whose page opens
+check("the owner: «الوضع البسيط» turns no part off and sets no look, its page opens (the old key «simple» is the same); «كنبة» no cards and no clubs",
+      '{"clean", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null}' in parts and '{"simple", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null}' in parts
+      and "if (SIMPLE.equals(key) || simpleOn(key)) simplePage();" in start and 'setClassName("sa.urtv.home", "sa.urtv.home.CleanActivity")' in start
       and '{"couch", "كنبة", "ساعة كبيرة في الوسط", "couch", "cards,matches"}' in parts and 'static final String[] FAV_BARS = {"5",' in prefs)
 check("once by itself: a new TV with the focus on «كامل» (F147: not on «نظيف»), never during a setup, an updated one as a welcome on «خلّه مثل ما هو»; Back is «خلّه مثل ما هو»; never in kids mode",
       'putExtra("welcome", !fresh)' in main and "if (startAsked || cfg.startSeen() || !resumed || cleanShown || Parental.state(this).kids || sa.urtv.home.setup.SetupHook.setupRunning()) return;" in main and '"full".equals(k)) focus = t;' in start
@@ -99,7 +101,7 @@ check("no setup check ever meets the chooser: install.sh answers «خلّه مث
       "saver.sh start same" in read(ROOT / "optimize/install.sh") and "saver --es start same" in read(ROOT / ".github/screens/shoot.sh")
       and "saver.sh start same" in read(ROOT / "tester/auto/ci/run.sh") and "start: not asked yet" in read(ROOT / "tester/auto/round.sh"))
 check("the start pictures are small JPGs in the app (under 40 KB each)", all((ROOT / f"android/app/src/main/assets/starts/{k}.jpg").stat().st_size < 40000
-      for k in ("clean", "full", "couch", "more", "prayer", "sport", "kids", "simple")))
+      for k in ("clean", "full", "couch", "more", "prayer", "sport", "kids")))
 hand = read(ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SaverHandoff.java")
 check("the screensaver hand-off keeps the keeper right: off forgets OWNED before it writes theirs, on sets it after it writes ours (review F148)",
       hand.index("SaverKeep.setOwned(c, false)") < hand.index('putString(r, "screensaver_components", theirs)') and hand.index('putString(r, "screensaver_components", SetupEngine.OURS_DREAM)') < hand.index("SaverKeep.setOwned(c, true)"))

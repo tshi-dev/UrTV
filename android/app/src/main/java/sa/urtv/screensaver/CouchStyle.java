@@ -35,7 +35,7 @@ final class CouchStyle {
     // sizes, in rem
     static final float SAFE_X = 6.125f, SAFE_Y = 4f, SIDE = 35f, GAP = 4.875f, TOP = 11.625f, HINT_BOTTOM = 3.625f;   // TOP: the first section's and the first row's edge, 186 px
     static final float TITLE = 2.875f, TITLE_LINE = 3.75f, TITLE_TOP = 0.75f, TITLE_BOTTOM = 2.5f, TITLE_SIDE = 1.5f, FIND = 3.75f;
-    static final float SEC_H = 4.875f, SEC_TEXT = 1.875f, SEC_ICON_BOX = 3.25f, SEC_ICON = 1.875f, SEC_GAP = 0.5f, SEC_RADIUS = 1.375f, SEC_ICON_RADIUS = 1f;
+    static final float SEC_H = 4.5f, SEC_TEXT = 1.875f, SEC_ICON_BOX = 3.25f, SEC_ICON = 1.875f, SEC_GAP = 0.25f, SEC_RADIUS = 1.375f, SEC_ICON_RADIUS = 1f;
     static final float CRUMB = 1.3125f, CRUMB_H = 2f, HEAD = 2.375f, HEAD_LINE = 3f, PAD = 1.5f;
     static final float ROW_H = 5.375f, ROW_TEXT = 1.875f, ROW_VALUE = 1.625f, ROW_SUB = 1.25f, ROW_GAP = 0.625f, ROW_RADIUS = 1.375f, ROW_PAD_Y = 0.75f;
     static final float SHEAD = 1.5f, SHEAD_TOP = 1f, HINT = 1.5f, BOX = 2.5f, MARK = 1.875f, THUMB_W = 6.5f, THUMB_H = 3.625f, THUMB_RADIUS = 0.75f;

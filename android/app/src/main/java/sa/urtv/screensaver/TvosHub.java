@@ -45,10 +45,10 @@ final class TvosHub {
 
     /** the approved groups; after them the three sections the picture has no place for, so nothing of the settings is without a way in */
     static final Row[] ROWS = {
-        new Row(SettingsHub.LOOK, "الشكل", SettingsHub.LOOK, "", false, true, "غيّر شكل الرئيسية والبطاقات والمناظر.", "تشوف التغيير هنا قبل ما تعتمده."),
+        new Row(CLEAN, "الوضع البسيط", SettingsHub.SIMPLE, "", false, true, "ساعة وتطبيقاتك، وبس.", "وبضغطة ترجع شاشتك مثل ما كانت."),   // the first of all (4.4, one simple mode)
+        new Row(SettingsHub.LOOK, "الشكل", SettingsHub.LOOK, "", true, true, "غيّر شكل الرئيسية والبطاقات والمناظر.", "تشوف التغيير هنا قبل ما تعتمده."),
         new Row(CARDS, "البطاقات", SettingsHub.LOOK, "البطاقة الأولى", false, true, "اختر وش يظهر على الرئيسية.", "المباراة المباشرة والصلاة القريبة تجي أول."),
         new Row(SettingsHub.PHOTOS, "الصور والمناظر", SettingsHub.PHOTOS, "", false, true, "صورك أو مناظر السعودية ورا الرئيسية.", "وصور شاشة التوقف من هنا."),
-        new Row(CLEAN, "الوضع البسيط", SettingsHub.APPS, "\u2066UrTV\u2069 النظيف", false, true, "الأساسيات بس على الرئيسية.", "وبضغطة ترجع الشاشة كاملة."),
         new Row(SettingsHub.PRAY, "الصلاة والأذان", SettingsHub.PRAY, "", true, true, "الأذان والمؤذن والتنبيهات.", "ومواقيت مدينتك وطريقة حسابها."),
         new Row(SettingsHub.CONTENT, "المباريات والأسهم", SettingsHub.CONTENT, "", false, true, "فرقك ودورياتك وأسهمك.", "وتنبيه بداية المباراة والأهداف."),
         new Row(SettingsHub.APPS, "التطبيقات", SettingsHub.APPS, "", false, true, "المفضلة وترتيبها، والتطبيقات المخفية.", "وقفل التطبيقات اللي تبيها."),

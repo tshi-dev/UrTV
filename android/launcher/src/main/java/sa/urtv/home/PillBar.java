@@ -155,7 +155,7 @@ final class PillBar extends LinearLayout {
 
     private boolean locked;
 
-    /** «UrTV النظيف»: the row stays closed whatever has the focus (only the one button that stays shows) */
+    /** «الوضع البسيط»: the row stays closed whatever has the focus (only the one button that stays shows) */
     void lock(boolean on) {
         locked = on;
         if (on) { removeCallbacks(closer); if (anim != null) anim.cancel(); open = 0f; apply(); }

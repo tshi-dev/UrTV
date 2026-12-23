@@ -38,7 +38,7 @@ SECRET_PHONE = {
     "forehead": ("ForeheadActivity.java", ["phones.room.card(seat, GamePhoneRoom.TILT, turnLine(), game.word", 'S.t("الكلمة على الجوال فقط")']),
     "liar": ("LiarActivity.java", ['if (!game.isTeller(i)) phones.room.hold(i,', 'else phones.room.card(i, GamePhoneRoom.SECRET, names[i], game.liarIs(i) ? S.t("اكذب: اخترع قصة") : S.t("احكِ قصة حقيقية")']),
     "link": ("LinkActivity.java", ["phones.room.card(s, GamePhoneRoom.KEY, colour(team), game.keyString()", "if (s == captains[team - 1])"]),
-    "night": ("NightActivity.java", ["phones.room.card(i, GamePhoneRoom.SECRET, names[i], text, note, null, null, -1);", "phones.room.card(p, GamePhoneRoom.SECRET, names[p], w ?"]),
+    "night": ("NightActivity.java", ["cards[p] = phones.room.card(p, GamePhoneRoom.HOLD, names[p], word,", "secret(i, roleWord(i), roleNote(i),"]),
     "draw": ("DrawActivity.java", ["if (i == d) phones.room.card(i, GamePhoneRoom.DRAW, S.t(\"ارسم\"), w.text(en)"]),
     "author": ("AuthorActivity.java", ['S.t("اكتب إجابة قصيرة، ولا أحد يعرف أنها لك")', 'S.t("الإجابة لك؟ اختر أي اسم، وما ينحسب")']),
 }

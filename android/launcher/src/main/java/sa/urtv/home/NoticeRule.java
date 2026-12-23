@@ -7,7 +7,7 @@ import java.util.Set;
 /**
  * 4.3.3 Short remote notices on the home (urtv-data notices/announcements.json, docs/SCHEMAS.md there): one line in the bar at the top of
  * the home (the same bar as «خلّ تلفزيونك يفتح على UrTV», and only when that bar has nothing else to say), never while our tilawah or adhan
- * plays, never in kids mode or «UrTV النظيف». At most one at a time: the first in the file's order that is due. Each id is shown once: on the
+ * plays, never in kids mode or «الوضع البسيط». At most one at a time: the first in the file's order that is due. Each id is shown once: on the
  * visit it first appears it stays until the home goes behind (or «تم» for one that is dismissible), and never again after. A notice with a
  * link, over 140 characters, outside its days or outside its app versions is never shown. Plain Java on a JVM (tests/NoticeRuleRun.java).
  */

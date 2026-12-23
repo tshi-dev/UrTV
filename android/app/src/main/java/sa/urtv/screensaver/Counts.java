@@ -33,7 +33,7 @@ final class Counts {
         Thread t = new Thread(() -> zadhm(app, sp(app)), "counts");
         t.setDaemon(true); t.start();
     }
-    private static long today() { long now = System.currentTimeMillis(); return CountRule.day(now, java.util.TimeZone.getDefault().getOffset(now)); }
+    private static long today() { long now = System.currentTimeMillis(); return CountRule.day(now, ZoneFix.tvZone().getOffset(now)); }
 
     static void add(Context c, String name, int n) {
         synchronized (LOCK) {

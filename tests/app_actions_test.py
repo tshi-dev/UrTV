@@ -33,7 +33,8 @@ check("ⓘ is Android's app-details screen for that package (its uninstall asks 
 check("ⓘ opens through the family lock (MENU_APP: «قفل الإعدادات», the TV's settings' lock and the app's own), never straight",
       "guarded(ParentalPolicy.MENU_APP, pkg, AppActions.DETAILS, () -> launch(details))" in menu and "startActivity" not in menu)
 check("MENU_APP asks about @urtv and @tvsettings", "case MENU_APP:" in policy and "t.add(OWN_SETTINGS);\n                t.add(TV_SETTINGS);" in policy.split("case MENU_APP:")[1][:400])
-check("kids mode moves and hides nothing (the lock, ★ and ⓘ stay, behind the lock)", "if (!kids) {\n            o.move = " in menu)
+check("kids mode moves and hides nothing (the lock, ★ and ⓘ stay, behind the lock)", "if (!kids) {\n            if (simpleApps > 0) o.allApps = this::openAllApps;" in menu and "\n            else o.move = " in menu   # «الوضع البسيط»: «كل التطبيقات» stands in its place (4.4)
+      )
 check("the whole box opens behind the family lock's MENU, from a long OK on the app and from the remote's Menu key on it (elsewhere Menu is the Inputs)",
       "guarded(ParentalPolicy.MENU, null, S.t(\"قائمة التطبيق\"), () -> showAppMenuNow(anchor, pkg, inDock));" in main
       and "card.setOnLongClickListener(v -> { optionsHintUsed(); showAppMenu(v, app.pkg, inDock); return true; });" in main

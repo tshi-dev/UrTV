@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as tmp:
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.CouchShowRun"], check=True, capture_output=True, encoding="utf-8").stdout
 rows = [l.split("\t") for l in out.splitlines()]
 for r in rows:
-    if r[0] in ("none", "one", "gone", "once"): continue
+    if r[0] in ("none", "one", "gone", "once", "hold"): continue
     tier, mode, bad, late, shows, minutes, row, first = r
     files = ("every file opens", "one file in five does not open", "one scene never opens, one file in five neither")[int(mode)]
     check(f"{tier}, {files}: 12500 events, the picture whole after each ({shows} scenes, {minutes} minutes)", bad == "0" and int(shows) > 200 and int(minutes) > 200, first)
@@ -34,6 +34,8 @@ check("no scene opens at all: the home's own photos (with the clock in front), e
 for r in rows:
     if r[0] == "one": check("one scene alone that does not open: tried again " + ("after its stay", "after an app was in front", "when another stay was chosen meanwhile")[int(r[1])] + ", shown when it opens, then no timer", r[2:] == ["true"] * 4, r)
     if r[0] == "gone": check("a scene that was let go has no clock to make any more; the next start brings one again", r[1:] == ["true", "true"], r)
+h = next(r for r in rows if r[0] == "hold")
+check("«الوضع البسيط» without «تبديل المنظر»: one scene stays, its clock goes on, turns come back with a stay; a scene that did not open is still tried again", h[1:] == ["true"] * 3, h)
 check("all of those ran", sum(r[0] in ("one", "gone") for r in rows) == 4)
 stage = (HOME / "CouchStage.java").read_text(encoding="utf-8")
 once = next(r for r in rows if r[0] == "once")
@@ -51,7 +53,7 @@ check("from the other looks' scenes to this look: the last picture stays as a ph
       come.index("sceneHome.picture()") < come.index("sceneHome.shutdown()") < come.index("scenesOn = false;") < come.index("photoStays(last);") < come.index('if (!"scenes".equals(cfg.homeBg)) nextWallpaper();'))
 left = main[main.index("private void ownLeave("):main.index("private void tvEnter(")]   # «كنبة» and «tvOS» (§11) leave the same way, one to the other too
 check("and back the same, and between «كنبة» and «tvOS»", left.index("stage().picture()") < left.index("couch.shutdown()") < left.index("tvLeave()") < left.index("photoStays(last);") < left.index("else if (!photo) nextWallpaper();") and "sceneHome.stand(sceneFrom)" in main
-      and tick.index("if (couch != null && wantTv || tv != null && want) { ownLeave(cfg);") < tick.index("tvEnter()") and "} else ownLeave(cfg);" in tick)
+      and tick.index("if (couch != null && (wantTv || moved) || tv != null && want) { ownLeave(cfg);") < tick.index("tvEnter()") and "} else ownLeave(cfg);" in tick)
 check("the home passes that request on", "if (stage() != null) stage().trim();" in main)
 print("all passed" if not failed else f"{failed} failed")
 sys.exit(bool(failed))

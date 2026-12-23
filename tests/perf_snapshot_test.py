@@ -26,7 +26,7 @@ declared = {n.strip().split(" ")[0].split("=")[0] for m in re.finditer(r"^    (?
 check("the screensaver's answer: each field is in values() or has its reason", len(declared) > 25 and all((f in values) != (f in ELSEWHERE) for f in declared) and set(ELSEWHERE) <= declared,
       [f for f in declared if (f in values) == (f in ELSEWHERE)])
 fields = ("appearance look tweaks pagesDark matchApp greetingOn adhanBarOn listenPillOn updateBellOn watchNextOn favBar pillsHidden homeLayout scenePacks sceneStay sceneByTime "
-          "sceneByWeather homeBg homeClock appsStyle greetingName cityChosen glassSize glassRows appsAlign uiSmooth").split()
+          "sceneByWeather homeBg homeClock appsStyle greetingName cityChosen glassSize glassRows appsAlign uiSmooth simple still weatherLine").split()
 check("values(): every setting the home is drawn from", all(f in values for f in fields), [f for f in fields if f not in values])
 # every settings file of the launcher is a whole one of HomeDrawn, or says here why the home's picture does not need it: a new file fails until it is in one of the two
 SHOWN = "whether it shows is in the state (HomeSnapshot.shape)"
@@ -35,7 +35,7 @@ REASON = {"greeting": "the weather's last answer (some minutes old, as the clock
           "tilawah": "the adhan and the recitation: " + SHOWN, "duas": "a player's page", "audio_lib": "a player's page", "reminders": "said once", "kickoffs": "alarms", "notify_ask": "asked once",
           "home_follows": "«المباريات»'s page", "portfolio": "«الأسهم»'s page", "markets_fx": "«الأسهم»'s page", "suggested": "its page", "control": "«مركز التحكم»'s page",
           "scenes": "a pack's download (SceneHome.word has the scene)", "a11y": "repairs", "beta_notes": "asked once", "beta_update": "asked once", "update_carry": "repairs", "mute_keep": "the sound",
-          "crashloop": "repairs", "ledger_push": "the setup", "saver_hold": "the setup", "parts": "the setup"}
+          "crashloop": "repairs", "ledger_push": "the setup", "saver_hold": "the setup", "parts": "the setup", "ad_sums": "the day's counts (Ads.sums): nothing on the home is drawn from it"}
 LEFT_OUT = {"wallpaper", "wallpaperAt", "photoIndex", "photoIndexAt", "ownRev", "homePacksRev", "glass_key", "glass_hi", "glass_lo", "glass_home_light", "options_hint", "options_hint_en", "options_hint_v"}
 code = {p: p.read_text(encoding="utf-8") for p in sorted((ROOT / "android/launcher/src/main/java").rglob("*.java"))}
 names = {m[1]: m[2] for t in code.values() for m in re.finditer(r'String (NUDGE_PREFS|BETA_PREFS) = "(\w+)"', t)}
@@ -57,11 +57,11 @@ check("the settings in the state are those the home was last drawn with, and mus
       and "HomeDrawn.word(f -> getSharedPreferences(f, MODE_PRIVATE).getAll())" in main)
 ready = main.split("private boolean snapSettled() {")[1].split("\n    }\n")[0]
 check("both pictures wait for a settled home (WallFirstFrame.snapshotSettled)", main.count("wallTrimmed) && snapSettled()") == 2 and main.count("HomeSnapshot.capture(") == 2)
-check("settled: the photo's fade is over (its layer is opaque), or the scene's; no cover; the cards' page and the side cards painted; the asked apps and prayer line drawn", all(x in ready for x in (
+check("settled: the photo's fade is over (its layer is opaque), or the scene's; no cover; the cards' page and the side cards painted; the asked apps and the lines of «الوضع البسيط» drawn", all(x in ready for x in (
       "scenesOn && sceneHome != null ? sceneHome.settled()", "wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f", "homeLook.busy()", "snapGoing.getParent() != null", "homeCard.settled()", "sideCards.settled()",
-      "appsSettled()", "prayerDrawn == prayerAsked", "ownSettings().equals(drawnWith)")), ready)
+      "appsSettled()", "simpleDrawn == simpleAsked", "ownSettings().equals(drawnWith)")), ready)
 check("a start straight into the scenes keeps a picture too; an old prayer answer that comes late is dropped; our files are read on a thread first", "return fullPhotoShown || scenesOn && sceneHome != null;" in main
-      and "if (asked != prayerAsked) return;" in main.split("prayerDrawn = asked;")[0][-120:] and "clockReads.execute(() -> { for (String[] f : HomeDrawn.FILES) app.getSharedPreferences(f[0], MODE_PRIVATE).getAll(); });" in main)
+      and "if (asked != simpleAsked) return;   // an older answer that comes late\n                simpleDrawn = asked;" in main and "clockReads.execute(() -> { for (String[] f : HomeDrawn.FILES) app.getSharedPreferences(f[0], MODE_PRIVATE).getAll(); });" in main)
 card, side, scene = read("HomeCard.java"), read("SideCards.java"), read("SceneHome.java")
 check("the cards' page let go while it loaded is not «loading» for ever (the clean home could never keep a picture)", "loading = false;" in card.split("    void destroy() {")[1].split("\n    }\n")[0])
 check("the side cards: asked and answered, their page painted", "asked == answered && !(web != null && loading)" in side and side.count("loading = true;") == 1 and "if (v == web) loading = false;" in side and "side.answered(asked);" in main)

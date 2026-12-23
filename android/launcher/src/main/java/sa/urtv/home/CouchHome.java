@@ -26,6 +26,9 @@ final class CouchHome {
     interface Host { void photos(boolean wanted); void digitsMoved(); int cards(); void rowChanged(); }
 
     final CouchStage stage;
+    /** where the cards are (CouchPlan.PLACES) and how far the clock stands from the middle for it: this home was built for them (MainActivity builds it again for others) */
+    final String place;
+    final int aside;
     final CouchGlass glass;
     final CouchShade shade = new CouchShade();   // over the photo, under the words: the scrim's background
     private final Activity a;
@@ -42,7 +45,9 @@ final class CouchHome {
     private int[] noticePad;
     private ViewGroup.LayoutParams noticeWas;
 
-    CouchHome(Activity a, FrameLayout hero, FrameLayout backdrop, int over, Typeface digits, Typeface regular, Typeface medium, Host host) {
+    CouchHome(Activity a, FrameLayout hero, FrameLayout backdrop, int over, Typeface digits, Typeface regular, Typeface medium, String place, int aside, Host host) {
+        this.place = place;
+        this.aside = aside;
         this.a = a;
         this.hero = hero;
         this.backdrop = backdrop;
@@ -52,16 +57,17 @@ final class CouchHome {
         sh = r.getDisplayMetrics().heightPixels;
         glass = new CouchGlass(Ram.low(a));
         stage = new CouchStage(a, Ram.tier(a), digits, new CouchStage.Home() {
-            @Override public void glass(CouchGlass.Baked b, long ms) { glass.scene(b, ms); shade.set(b.tint, b.top, ms); ink(b.dark, ms); }
+            @Override public void glass(CouchGlass.Baked b, long ms) { glass.scene(b, ms); shade.set(b.tint, b.top, ms); ink(b.dark, b.night, ms); }
             @Override public void photos(boolean wanted) { host.photos(wanted); }
             @Override public void moved() { host.digitsMoved(); }
-        });
+        }, aside);
         backdrop.addView(stage, over, new FrameLayout.LayoutParams(-1, -1));
         cards = new Cards(a);
         hero.addView(cards, 0, new FrameLayout.LayoutParams(-1, -1));
         date = line(regular, 0xFFFFFFFF);
         date.setGravity(Gravity.CENTER);
         hero.addView(date, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+        date.setTranslationX(px(aside));
         hello = line(medium, 0xEBFFFFFF);
         FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(-2, -2, Dir.start() | Gravity.TOP);
         hp.leftMargin = hp.rightMargin = px(CouchPlan.SIDE);
@@ -81,17 +87,18 @@ final class CouchHome {
         return v;
     }
 
-    private boolean darkInk;
+    private boolean darkInk, nightInk;
     private android.animation.ValueAnimator inking;
 
     /** the date and the greeting: white, or dark over a pale sky, whichever reads (CouchPlan.top measured it on this photo); they turn as the scenes fade */
-    private void ink(boolean dark, long ms) {
-        if (dark == darkInk) return;
+    private void ink(boolean dark, boolean night, long ms) {
+        if (dark == darkInk && night == nightInk) return;
         darkInk = dark;
+        nightInk = night;   // 4.4 «صور ليلية»: the soft white, turning with its photo
         if (inking != null) inking.cancel();
-        inking = android.animation.ValueAnimator.ofObject(new android.animation.ArgbEvaluator(), date.getCurrentTextColor(), dark ? 0xFF000000 | CouchPlan.INK : 0xFFFFFFFF);
+        inking = android.animation.ValueAnimator.ofObject(new android.animation.ArgbEvaluator(), date.getCurrentTextColor(), dark ? 0xFF000000 | CouchPlan.INK : night ? NightPics.INK : 0xFFFFFFFF);
         inking.setDuration(Math.max(0, ms));
-        inking.addUpdateListener(v -> { int c = (int) v.getAnimatedValue(); date.setTextColor(c); hello.setTextColor(dark ? c : c & 0xEBFFFFFF); });
+        inking.addUpdateListener(v -> { int c = (int) v.getAnimatedValue(); date.setTextColor(c); hello.setTextColor(dark ? c : c & 0xEBFFFFFF); if (net != null && netInk == 0) net.setColorFilter(hello.getCurrentTextColor()); });
         inking.start();
         for (TextView v : new TextView[] {date, hello}) v.setShadowLayer(px(12), 0, dark ? 0 : px(2), dark ? 0x66FFFFFF : 0x73000000);
     }
@@ -104,9 +111,9 @@ final class CouchHome {
         float k = big(a.getResources().getConfiguration().fontScale);
         date.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(CouchPlan.DATE) * k);
         hello.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(CouchPlan.HELLO) * k);
-        fit(date, sw - 2 * px(CouchPlan.SIDE + CouchPlan.BUTTON + 40));
+        fit(date, sw - 2 * px(CouchPlan.SIDE + CouchPlan.BUTTON + 40 + Math.abs(aside)));
         float dw = date.getPaint().measureText(date.getText().toString());
-        fit(hello, Math.round(sw / 2f - dw / 2f - px(CouchPlan.SIDE + 40)));
+        fit(hello, Math.round(sw / 2f + px(Math.abs(aside)) - dw / 2f - px(CouchPlan.SIDE + 40)));   // (the date never stands nearer to it than the middle)
         middle(date, CouchPlan.DATE_TOP + CouchPlan.DATE / 2);
         middle(hello, CouchPlan.HELLO_TOP + 1 + CouchPlan.HELLO / 2);
     }
@@ -127,14 +134,69 @@ final class CouchHome {
         v.setEllipsize(android.text.TextUtils.TruncateAt.END);
     }
 
+    // ---- «الوضع البسيط»: the lines the person kept (MainActivity.updateSimpleLines)
+
+    private String day = "", after = "";
+    private TextView match;
+
+    /** the next prayer and the weather go on after the day in its own line, the team's match is one small glass line over the apps; null: not there */
+    void lines(String prayer, String weather, String game) {
+        String more = SimpleLines.after(prayer, weather);
+        if (!more.equals(after)) { after = more; say(); }
+        if (game == null || game.isEmpty()) { if (match != null) match.setVisibility(View.GONE); return; }
+        if (match == null) {
+            match = line(hello.getTypeface(), 0xFFFFFFFF);
+            match.setGravity(Gravity.CENTER);
+            match.setShadowLayer(0, 0, 0, 0);
+            match.setPadding(px(30), 0, px(30), 0);
+            match.setBackground(glass.pane(match, CouchPlan.CARD, px(CouchPlan.LINE_H / 2f)));
+            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2, px(CouchPlan.LINE_H), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+            p.bottomMargin = px(CouchPlan.CARD_BOTTOM + 12);
+            hero.addView(match, p);
+        }
+        match.setText(game);
+        match.setTextColor(CouchPlan.ink(light));
+        match.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(CouchPlan.LINE) * big(a.getResources().getConfiguration().fontScale));
+        fit(match, sw - 2 * px(CouchPlan.SIDE));
+        match.setVisibility(View.VISIBLE);
+    }
+
+    private android.widget.ImageView net;
+    private int netInk;
+
+    /** «الوضع البسيط»: the Wi-Fi mark at the start edge, after the greeting when that was kept too; {@code ink} 0: the greeting's own; {@code d} null: not there */
+    void net(android.graphics.drawable.Drawable d, int ink) {
+        if (d == null) { if (net != null) net.setVisibility(View.GONE); return; }
+        int size = px(CouchPlan.HELLO + 8);
+        netInk = ink;
+        if (net == null) {
+            net = new android.widget.ImageView(a);
+            net.setContentDescription(S.t("الاتصال بالشبكة"));
+            hero.addView(net, new FrameLayout.LayoutParams(size, size, Dir.start() | Gravity.TOP));
+        }
+        net.setImageDrawable(d.getConstantState() == null ? d : d.getConstantState().newDrawable(a.getResources()).mutate());
+        net.setColorFilter(ink != 0 ? ink : hello.getCurrentTextColor());
+        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) net.getLayoutParams();
+        hello.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        p.leftMargin = p.rightMargin = px(CouchPlan.SIDE) + (hello.getVisibility() == View.VISIBLE ? hello.getMeasuredWidth() + px(16) : 0);
+        p.topMargin = px(CouchPlan.HELLO_TOP + 1 + CouchPlan.HELLO / 2f) - size / 2;
+        net.setLayoutParams(p);
+        net.setVisibility(View.VISIBLE);
+    }
+
+    boolean matchShown() { return match != null && match.getVisibility() == View.VISIBLE; }
+
+    private void say() { date.setText(day + after); words(); }
+
     /** the minute: the clock's digits, the date over them, the greeting */
     void tick(CharSequence time, CharSequence day, CharSequence greeting, boolean greetingShown) {
         stage.setTime(time);
         CharSequence g = greeting == null ? "" : greeting;
-        boolean same = day.toString().contentEquals(date.getText()) && g.toString().contentEquals(hello.getText());
-        date.setText(day);
+        this.day = day.toString();
+        boolean same = (this.day + after).contentEquals(date.getText()) && g.toString().contentEquals(hello.getText());
+        date.setText(this.day + after);
         hello.setText(g);
-        date.setContentDescription(time + "، " + day);   // the big clock is a picture: a screen reader hears the time with the date
+        date.setContentDescription(time + "، " + day + after);   // the big clock is a picture: a screen reader hears the time with the date
         hello.setVisibility(greetingShown && g.length() > 0 ? View.VISIBLE : View.GONE);
         if (!same) words();
     }
@@ -143,6 +205,7 @@ final class CouchHome {
     void light(boolean on) {
         light = on;
         glass.light(on);
+        if (match != null) match.setTextColor(CouchPlan.ink(on));
         if (notice != null) paintNotice();
     }
 
@@ -155,7 +218,9 @@ final class CouchHome {
         backdrop.removeView(stage);
         hero.removeView(cards);
         hero.removeView(date);
+        if (match != null) hero.removeView(match);
         hero.removeView(hello);
+        if (net != null) hero.removeView(net);
     }
 
     /** the home goes behind an app: no timer, no fade; the photo of now is kept for the other screens' and the settings' glass (GlassSource) */
@@ -174,30 +239,25 @@ final class CouchHome {
 
     private boolean noticeOn() { return notice != null && notice.getVisibility() == View.VISIBLE; }
 
-    private int page() { return CouchPlan.pageCards(host.cards(), noticeOn()); }
+    private int page() { return CouchPlan.pageCards(place, host.cards(), noticeOn()); }
 
-    private int total() { return page() + (noticeOn() ? 1 : 0); }
+    /** the tray's own width follows the cards that stand on it (CouchPlan.over, tray) */
+    int cardsInRow() { return CouchPlan.over(place, page(), noticeOn()); }
 
-    /** the tray's own width follows the row's (CouchPlan.tray) */
-    int cardsInRow() { return total(); }
-
-    /** the page's box in the row, as HomeCard places it: {width, height, its distance from the bottom, its left}; the notice has the last place */
+    /** the page's box, as HomeCard places it: {width, height, its distance from the bottom, its left}; the notice has the last place of a row */
     int[] pageBox() {
-        int p = Math.max(1, page()), n = Math.max(p, total());
-        int from = CouchPlan.cardLeft(Dir.rtl() ? p - 1 : 0, n, Dir.rtl()), to = CouchPlan.cardLeft(Dir.rtl() ? 0 : p - 1, n, Dir.rtl()) + CouchPlan.card(n);
-        return new int[] {px(to) - px(from), px(CouchPlan.CARD_H), px(CouchPlan.CARD_BOTTOM), px(from)};
+        int[] b = CouchPlan.page(place, page(), noticeOn(), Dir.rtl());
+        return new int[] {px(b[0] + b[2]) - px(b[0]), px(b[3]), sh - px(b[1] + b[3]), px(b[0])};
     }
 
-    /** card {@code i} of the row on the screen */
-    private RectF card(int i, int n) {
-        int l = CouchPlan.cardLeft(i, n, Dir.rtl()), b = sh - px(CouchPlan.CARD_BOTTOM);
-        return new RectF(px(l), b - px(CouchPlan.CARD_H), px(l + CouchPlan.card(n)), b);
-    }
+    private RectF rect(int[] b) { return new RectF(px(b[0]), px(b[1]), px(b[0] + b[2]), px(b[1] + b[3])); }
 
     /** the page's cards or the notice came or went: the glass, the notice's place and the tray (its icons' room) follow */
     void row() {
-        boolean changed = cards.n != total();
-        cards.count(total());
+        int[][] now = CouchPlan.panes(place, page(), noticeOn(), Dir.rtl());
+        if (noticeOn()) { now = java.util.Arrays.copyOf(now, now.length + 1); now[now.length - 1] = CouchPlan.noticeBox(place, page(), Dir.rtl()); }
+        boolean changed = !java.util.Arrays.deepEquals(cards.at, now);
+        cards.at(now);
         placeNotice();
         if (changed) host.rowChanged();
     }
@@ -209,15 +269,15 @@ final class CouchHome {
 
     /** the glass under the row's words: drawn from the scene's one blurred picture, moving with the home's page */
     private final class Cards extends View {
-        private int n;
+        private int[][] at = new int[0][];
         private final CouchGlass.Pane pane;
         Cards(Context c) {
             super(c);
             pane = glass.pane(this, CouchPlan.CARD, px(CouchPlan.CARD_RADIUS));
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
-        void count(int now) { if (now != n) { n = now; invalidate(); } }
-        @Override protected void onDraw(Canvas c) { for (int i = 0; i < n; i++) pane.draw(c, card(i, n), px(CouchPlan.CARD_RADIUS)); }
+        void at(int[][] now) { if (!java.util.Arrays.deepEquals(at, now)) { at = now; invalidate(); } }
+        @Override protected void onDraw(Canvas c) { for (int[] b : at) pane.draw(c, rect(b), px(b[3] == CouchPlan.BIG_H ? CouchPlan.BIG_RADIUS : CouchPlan.CARD_RADIUS)); }
     }
 
     // ---------------------------------------------------------------- the notice as a card
@@ -254,8 +314,7 @@ final class CouchHome {
 
     void placeNotice() {
         if (notice == null) return;
-        int n = total();
-        RectF r = card(Math.max(0, n - 1), Math.max(1, n));
+        RectF r = rect(CouchPlan.noticeBox(place, page(), Dir.rtl()));
         FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) notice.getLayoutParams();
         if (p.leftMargin == (int) r.left && p.topMargin == (int) r.top && p.width == (int) r.width() && p.height == (int) r.height()) return;
         p.leftMargin = (int) r.left; p.topMargin = (int) r.top; p.width = (int) r.width(); p.height = (int) r.height();

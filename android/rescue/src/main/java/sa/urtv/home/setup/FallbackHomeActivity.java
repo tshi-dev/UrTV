@@ -27,6 +27,8 @@ import java.util.TreeSet;
  * alias turns itself off and Home goes to it.
  */
 public class FallbackHomeActivity extends Activity {
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.ScreenFit.fit(b)); }   // a TV that says twice its density
+
     private LinearLayout col;
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }

@@ -23,22 +23,22 @@ pf, ram = text(SAVER / "Prefs.java"), text(HOME / "Ram.java")
 check("the same core count in both apps (2)", "static final int LITE_CORES = 2;" in pf and "static final int LITE_CORES = 2;" in ram)
 check("the cores rule in both: 2 cores or fewer is LOW, else the memory rule",
       "return cores > 0 && cores <= LITE_CORES ? RAM_LOW : ramTier(lowRamFlag, mb);" in pf and "return cores > 0 && cores <= LITE_CORES ? LOW : tier(lowRamFlag, totalMb);" in ram)
-check("the person's choice in both: on = LOW, off = at least MID, auto = found",
-      'return "on".equals(lite) ? RAM_LOW : "off".equals(lite) ? Math.max(found, RAM_MID) : found;' in pf and 'return "on".equals(lite) ? LOW : "off".equals(lite) ? Math.max(found, MID) : found;' in ram)
+check("the person's choice in both: on = LOW, off = at least MID, auto = the same as off (4.4: never on by itself), but what was found where it was on before the update (kept)",
+      'return "on".equals(lite) ? RAM_LOW : "auto".equals(lite) && kept ? found : Math.max(found, RAM_MID);' in pf and 'return "on".equals(lite) ? LOW : "auto".equals(lite) && kept ? found : Math.max(found, MID);' in ram)
 LOW, MID, NORMAL = 0, 1, 2
 def tier(flag, mb, cores):
     if cores > 0 and cores <= 2: return LOW
     if flag or (mb > 0 and mb < 2000): return LOW
     return MID if mb > 0 and mb < 2600 else NORMAL
-def lite(found, v): return LOW if v == "on" else max(found, MID) if v == "off" else found
-check("auto: a 4-core 3 GB TV is NORMAL, a 2-core 3 GB TV LOW, a 1-core one LOW, unknown cores (0) as the memory says",
+def lite(found, v, kept=False): return LOW if v == "on" else found if v == "auto" and kept else max(found, MID)
+check("the tier found: a 4-core 3 GB TV is NORMAL, a 2-core 3 GB TV LOW, a 1-core one LOW, unknown cores (0) as the memory says",
       [tier(False, 2800, 4), tier(False, 2800, 2), tier(False, 2800, 1), tier(False, 2800, 0), tier(False, 1800, 4)] == [NORMAL, LOW, LOW, NORMAL, LOW])
 check("on: LOW everywhere; off: a LOW TV becomes MID, MID and NORMAL stay",
-      [lite(t, "on") for t in (LOW, MID, NORMAL)] == [LOW] * 3 and [lite(t, "off") for t in (LOW, MID, NORMAL)] == [MID, MID, NORMAL] and [lite(t, "auto") for t in (LOW, MID, NORMAL)] == [LOW, MID, NORMAL])
+      [lite(t, "on") for t in (LOW, MID, NORMAL)] == [LOW] * 3 and [lite(t, "off") for t in (LOW, MID, NORMAL)] == [MID, MID, NORMAL] and [lite(t, "auto") for t in (LOW, MID, NORMAL)] == [MID, MID, NORMAL] and [lite(t, "auto", True) for t in (LOW, MID, NORMAL)] == [LOW, MID, NORMAL])
 check("the saver: cores and the choice in ramTier(c), the tester's ramtier after them (it wins)",
-      re.search(r'ramTier\(flag, ramMb\(c\), Runtime\.getRuntime\(\)\.availableProcessors\(\)\);.*?t = liteTier\(t, s\.getString\("lite", "auto"\)\);.*?if \(f >= 0\) t = f;', pf, re.S) is not None)
+      re.search(r'ramTier\(flag, ramMb\(c\), Runtime\.getRuntime\(\)\.availableProcessors\(\)\);.*?int t = ramFound\(c\);.*?t = liteTier\(t, s\.getString\("lite", "auto"\), liteKept\(c\)\);.*?if \(f >= 0\) t = f;', pf, re.S) is not None)
 check("the home: the same order in Ram.tier(c)",
-      re.search(r'tier\(flag, mb, Runtime\.getRuntime\(\)\.availableProcessors\(\)\);.*?t = liteTier\(t, sp\.getString\("lite", "auto"\)\);.*?if \(f >= 0\) t = f;', ram, re.S) is not None)
+      re.search(r'tier\(flag, mb, Runtime\.getRuntime\(\)\.availableProcessors\(\)\);.*?t = found\(c\);.*?t = liteTier\(t, sp\.getString\("lite", "auto"\), kept\(c, sp\)\);.*?if \(f >= 0\) t = f;', ram, re.S) is not None)
 check("a change of the choice is read again at once (the cached tier forgotten) in both", "void setLite(String v) {" in pf and "ramTier = -1; }" in pf.split("void setLite(String v) {")[1].split("\n")[0] and "tier = -1;" in ram.split("static void lite(Context c, String v)")[1].split("/** a forced")[0])
 cp, cs = text(SAVER / "ConfigProvider.java"), text(HOME / "ConfigSnapshot.java")
 check("the provider says «lite» (last column: an older home reads its columns by name), the home passes it to Ram",

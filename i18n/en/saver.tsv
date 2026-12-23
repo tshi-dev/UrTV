@@ -114,6 +114,16 @@
 أزرار	Buttons
 متوقف، كما كان	Off, as it was
 مفعّل، الرئيسية تتغير مرة وحدة بتلاشٍ قصير	On, the home screen changes once with a short fade
+صور ليلية	Night pictures
+مفعّل من العشاء إلى الفجر، صور غامقة بدل خلفيتك	On from Isha to Fajr, dark pictures in place of yours
+مفعّل من العشاء إلى الفجر، صورنا بدل صورك الفاتحة	On from Isha to Fajr, ours in place of your bright photos
+مفعّل من العشاء إلى الفجر، الغامق من صورك	On from Isha to Fajr, your dark photos only
+مفعّل من العشاء إلى الفجر، صورك الغامقة وصورنا	On from Isha to Fajr, your dark photos and ours
+مفعّل من ٨ مساءً إلى ٥ الفجر، صور غامقة	On from 8 PM to 5 AM, dark pictures
+مفعّل من ٨ مساءً إلى ٥ الفجر، صورنا الغامقة	On from 8 PM to 5 AM, our dark photos
+مفعّل من ٨ مساءً إلى ٥ الفجر، صورك الغامقة	On from 8 PM to 5 AM, your dark photos only
+مفعّل من ٨ مساءً إلى ٥ الفجر، صورك الغامقة وصورنا	On from 8 PM to 5 AM, your dark photos and ours
+«صور ليلية» تعمل بدله	Night pictures work in its place
 تعتيم الليل	Night dimming
 متوقف، نفس الإضاءة طول الليل	Off, Same brightness all night
 المناسبات الوطنية	National days
@@ -649,8 +659,6 @@
 اختر فرقك	Pick your teams
 فرقك أولًا	Your teams first
 تعذّر الفتح	Couldn't open it
-⁦UrTV⁩ النظيف	Clean UrTV
-الأساسيات فقط، وبضغطة ترجع الشاشة الكاملة	The essentials only; one press brings the full screen back
 بدون صوري	No photos of mine
 الأسرع	Fastest
 صامت	Off
@@ -710,7 +718,7 @@
 الأسهم بين الألعاب، اختيار لفتح اللعبة، رجوع للأقسام	Arrows between games, OK opens a game, Back for the sections
 انقطعت الشبكة، أُغلقت الغرفة	The network is gone, the room is closed
 جارٍ تنزيل قائمة الدوريات…	Downloading the list of leagues…
-مفعّل، الأساسيات بس، وبضغطة ترجع الشاشة كاملة	On: the essentials only, one press brings the full screen back
+مفعّل، وبضغطة ترجع شاشتك مثل ما كانت	On; one press brings your screen back as it was
 صوري في شاشة التوقف	My photos on the screensaver
 صوري فقط في شاشة التوقف	My photos only on the screensaver
 صوري مع صورنا في شاشة التوقف	My photos with ours on the screensaver
@@ -1014,7 +1022,7 @@
 التحديث وحول	Update & about
 بحث في الإعدادات	Search the settings
 الشكل والألوان والإضاءة، والخلفية والصور، وشكل الساعة والبطاقات، والنص الأوضح وتوهّج التطبيق.	The look, colours and light, the background and photos, the clock and the cards, clearer text and the app glow.
-بطاقاتها وأزرارها، والتطبيقات المفضلة وترتيبها، وواجهة المصنع، وUrTV النظيف.	Its cards and buttons, the favourite apps and their order, the factory interface, and clean UrTV.
+بطاقاتها وأزرارها، والتطبيقات المفضلة وترتيبها، وواجهة المصنع، والوضع البسيط.	Its cards and buttons, the favourite apps and their order, the factory interface, and Simple mode.
 ما يظهر على شاشة التوقف: الساعة والبطاقة بجانبها، ومتى تبدأ.	What the screensaver shows: the clock, the card beside it, and when it starts.
 الأذان وتنبيهاته، وطريقة حساب المواقيت، وشاشة التلاوة.	The adhan and its alerts, how prayer times are worked out, and the recitation screen.
 ما تعرضه البطاقات: فرقك ودورياتك، والأسواق والأسهم، وجديد المسلسلات.	What the cards show: your teams and leagues, the markets and stocks, and new series.
@@ -1259,49 +1267,74 @@
 دور %s: باقي %s	%s's turn: %s left
 أنهِ الدور	End the turn
 أنت الحارس	You are the guard
-أنت الذئب الوحيد	You are the only wolf
-أنت العرّاف	You are the seer
-أنت ذئب	You are a wolf
-أنت قروي	You are a villager
-أُنهيت	Ended
 ابدأ الليل	Start the night
-اكشفوا الذئاب بالسوالف والتصويت	Find the wolves by talking and voting
-الحارس أنقذ أحدًا، ما أحد طلع	The guard saved someone, nobody left
-الذئاب والحارس والعرّاف يختارون في جوالاتهم	Wolves, guard and seer choose on their phones
-العب مرة ثانية	Play again
 القرية نايمة	The village sleeps
-القرية نائمة، نم أنت أيضًا	The village sleeps, sleep too
 الليل	Night
-تعادل، ما أحد طلع	A tie, nobody left
-تكلموا: مين الذئب؟	Talk: who is the wolf?
 حارس	guard
-خرجت من القرية، تابع التلفزيون	You left the village, watch the TV
-ذئب	wolf
 شوفوا أدواركم في جوالاتكم	See your roles on your phones
 طلع الصباح	Morning has come
-طلع الصباح، تكلموا	Morning, talk
-عرّاف	seer
-عن من تسأل الليلة؟	Who do you ask about tonight?
-فاز الذئاب	The wolves win
-فازت القرية	The village wins
-قروي	villager
-كل ليلة تحمي واحدًا	Each night you protect one
-كل ليلة تسأل عن واحد: ذئب أو لا	Each night you ask about one: wolf or not
-لا تقولها بصوت عالٍ	Do not say it aloud
-ليل القرية	Village Night
-ما أحد طلع الليلة	Nobody left tonight
-من تبعدون الليلة؟	Who do you send away tonight?
-مين تحمي الليلة؟	Who do you protect tonight?
-مين يطلع من القرية؟	Who leaves the village?
-نتيجة التصويت	Vote result
-ذئاب بين القرويين، من يكشفهم؟	Wolves among villagers, who finds them?
-%s ذئب	%s is a wolf
-%s لاعبين، منهم %s ذئاب	%s players, %s of them wolves
-%s مو ذئب	%s is not a wolf
-الليلة %s	Night %s
-باقي في القرية: %s	Left in the village: %s
+الذيب بيننا	Wolf Among Us
+واحد منكم ذيب، من يكشفه؟	One of you is a wolf, who can tell?
+ذيب	wolf
+قصّاص الأثر	tracker
+من أهل القرية	villager
+أنت الذيب	You are the wolf
+أنت ذيب	You are a wolf
+أنت قصّاص الأثر	You are the tracker
+أنت من أهل القرية	You are a villager
+كل ليلة تحمي واحد من الذيب	Each night you protect one player
+كل ليلة تسأل عن واحد: ذيب ولا لا؟	Each night you ask: a wolf or not?
+اعرف مين الذيب بالسوالف	Find the wolf by talking
+كل ليلة تاخذ واحد من القرية	Each night you take one player
+الليلة بس تجربة، ما تاخذ أحد	A trial night: nobody is taken
+حميت نفسك أمس، احمِ غيرك	You protected yourself last night, pick another
+حميت %s أمس، اختر واحد ثاني	You protected %s last night, pick another
+اختر اللي تشك فيه، تخمين بس	Pick who you suspect, just a guess
+نفس اختيارك أمس، غيّره	The same as last night, change it
+ما تاخذ نفسك، غيّر اختيارك	You cannot take yourself, change it
+ما تسأل عن نفسك، غيّر اختيارك	You cannot ask about yourself, change it
+ذيب معك، غيّر اختيارك	A wolf like you, change it
+ارفع إصبعك ويختفي	Lift your finger to hide it
+تابع التلفزيون	Watch the TV
+أنا	Me
+اختر واحد الليلة	Pick one tonight
+اضغط مطوّلًا لو نسيت دورك	Press and hold if you forgot your role
+اخترت نفسك	You picked yourself
+اخترت %s	You picked %s
+ما ينفع الليلة	Not tonight
+تقدر تغيّره قبل الصباح	You can change it before morning
+اضغط مطوّلًا وشوف اختيارك	Press and hold to see your pick
+أغيّر اختياري	Change my pick
+لحظة	One moment
+اضغط مطوّلًا وشوف دورك	Press and hold to see your role
+شفته	Got it
+تمام، ننتظر الباقين	Good, waiting for the others
+خرجت من القرية	You left the village
+أخذك الذيب	The wolf took you
+مين الذيب؟	Who is the wolf?
+ما سألت عن أحد	You asked about nobody
+%s ذيب	%s is a wolf
+%s مو ذيب	%s is not a wolf
+هذا جواب قصّاص الأثر	This is the tracker's answer
+اسمع الكل قبل ما تصوّت	Hear everyone before you vote
+اضغط مطوّلًا وشوف خبر الصباح	Press and hold for the morning's news
+تكلموا الحين	Talk now
+كسبت القرية	The village wins
+كسب الذيب	The wolf wins
+كسبوا الذيابة	The wolves win
+القرية كلها باقية	The whole village stays
+تكلموا: مين الذيب؟ %s	Talk: who is the wolf? %s
+بينكم ذيب واحد	One of you is a wolf
+بينكم ذيبين	Two of you are wolves
+بينكم ثلاث ذيابة	Three of you are wolves
+كلكم اختاروا من جوالاتكم، حتى اللي ما عنده دور	Everyone picks on the phone, role or not
+اختاروا %s من %s	%s of %s have picked
+الذيب أخذ %s الليلة	The wolf took %s last night
+أول ليلة هادية، ما راح أحد	A quiet first night, nobody is gone
+ما أخذ الذيب أحد الليلة	The wolf took nobody last night
+وهذي أدواركم	And these were your roles
 خارج القرية: %s	Out of the village: %s
-الدور: %s	Was %s
+الدور: %s	Role: %s
 معك: %s	With you: %s
 أعلى مزايدة، يكتب أسماءه في جواله	The top bid types the names on their phone
 أغلق المزايدة	Close the bids
@@ -1371,7 +1404,7 @@
 حديث اليوم	Hadith of the day
 حديث اليوم وحده؛ مع بطاقة «آية أو حديث اليوم» تبقى تلك للآية	The hadith of the day alone; beside «Verse or hadith of the day» that one keeps to the verse
 إجازات المدارس	School breaks
-ما فيه تاريخ محدد. اختر «إجازات المدارس» لأقرب إجازة، أو يحدد المساعد تاريخ ثاني من الكمبيوتر.	No date set. Choose “School breaks” for the next break, or the helper sets another date on the computer.
+ما فيه تاريخ محدد. حط تاريخك من «بطاقاتك»، بطاقة «العدّ التنازلي»، أو اختر «إجازات المدارس» لأقرب إجازة.	No date is set. Set yours from «Your cards», on the «Countdown» card, or pick «School breaks» for the next break.
 مصادر البيانات	Data sources
 من وين تجي البيانات، وترخيص كل مصدر	Where the data comes from, and each source's licence
 الإعداد	Setting
@@ -1497,12 +1530,12 @@
 إذا صلح الحجر على الطرفين اختر الطرف بـ◀ ▶.	If it fits both ends, pick the end with ◀ ▶.
 بلا حجر مناسب: «سحب» من المخزون حتى يصلح حجر، ثم «تمرير» إذا انتهى المخزون.	No tile fits: draw until one does, then pass when the boneyard is empty.
 اعرف الكلمة اللي يدل عليها سطر الإيموجي قبل الباقين.	Work out the word a line of emoji stands for, before the others.
-القرويون يكشفون الذئاب، والذئاب تتخلص من القرويين.	Villagers find the wolves; wolves remove the villagers.
-تفوز القرية حين يخرج آخر ذئب، ويفوز الذئاب حين يصبحون بعدد الباقين.	The village wins when the last wolf is out; the wolves win when they are as many as the rest.
-من 6 إلى 10 جوالات. كل جوال يأخذ دورًا سريًا: قروي أو ذئب أو حارس أو عرّاف.	6 to 10 phones; each gets a secret role: villager, wolf, guard or seer.
-في الليل: الذئاب يختارون من يخرج من القرية، والحارس يحمي واحدًا (ليس نفسه الليلتين متتاليتين)، والعرّاف يسأل عن واحد فيسمع «ذئب» أو «ليس ذئبًا».	At night the wolves choose who leaves, the guard protects one, the seer asks about one.
-في الصباح تُعلن النتيجة ويظهر دور من خرج، ثم تتكلمون 90 ثانية.	In the morning the result and the role of whoever left show, then 90 seconds of talk.
-ثم تصوّتون من جوالاتكم؛ التعادل لا يُخرج أحدًا.	Then vote on your phones; a tie sends nobody away.
+القرية تكشف الذيب، والذيب ياخذ أهل القرية واحد واحد.	The village finds the wolf; the wolf takes the villagers one by one.
+تكسب القرية إذا طلع آخر ذيب، ويكسب الذيب إذا صار الذيابة بعدد الباقين.	The village wins when the last wolf is out; the wolves win when they are as many as the rest.
+من 3 إلى 10 جوالات. كل جوال ياخذ دور بالسر: ذيب أو حارس أو قصّاص الأثر أو من أهل القرية.	3 to 10 phones; each gets a secret role: wolf, guard, tracker or villager.
+بالليل الكل يختار واحد من جواله: الذيب ياخذه، والحارس يحميه، وقصّاص الأثر يسأل هو ذيب ولا لا، والباقي يخمّن.	At night everyone picks someone: the wolf takes them, the guard protects them, the tracker asks if they are a wolf, the rest guess.
+الصباح تعرفون مين راح وتتكلمون 90 ثانية. إذا كنتم 3 أو 4 فأول ليلة ما ياخذ الذيب أحد.	In the morning you learn who is gone and talk for 90 seconds. With 3 or 4 players the wolf takes nobody the first night.
+ثم تصوّتون من جوالاتكم، والتعادل ما يطلّع أحد.	Then vote on your phones; a tie sends nobody away.
 أكمل الآية باختيار تمامها من أربعة.	Finish the verse by picking its end from four.
 احسب المسألة قبل الباقين.	Work out the sum before the others.
 فكّروا وحلّوا اللغز قبل الباقين.	Think and solve the puzzle before the others.
@@ -1643,7 +1676,7 @@ tvOS	tvOS
 من فلاشة أو التنزيلات أو الجوال، ويصير هو الأذان	From a USB stick, Downloads or the phone; it becomes the adhan
 ابدأ من جديد	Start over
 أجزاء UrTV	UrTV's parts
-نظيف، كامل، كنبة، والمزيد	Clean, Full, Couch, and more
+بسيط، كامل، كنبة، والمزيد	Simple, Full, Couch, and more
 كلها مفعّلة	All on
 الجزء مقفل، فعّله	This part is off: turn it on
 للصغار يحتاج رمزًا: حط الرمز، ثم اختر «للصغار» مرة ثانية	Kids needs a PIN: set the PIN, then choose Kids again
@@ -1662,7 +1695,11 @@ tvOS	tvOS
 زر المهام، والتذكير على الشاشة بوقته	The tasks button, and the reminder on screen on time
 الأدعية	Duas
 الأدعية والتذكيرات بأوقاتها	Duas and reminders at their times
-الساعة والتطبيقات، وبس	The clock and the apps, that's all
+ساعة وتطبيقاتك، وبس	A clock and your apps, that's all
+يبقى: الساعة والتاريخ وتطبيقاتك، ومعها الصلاة والطقس لو تبي	Stays: the clock, the date and your apps, with the prayer and the weather if you like
+ينطفي في أي وقت، وترجع شاشتك مثل ما كانت	Turn it off any time and your screen is back as it was
+انحفظ. يظهر على شاشتك لما تطفّي «الوضع البسيط»	Saved. It shows on your screen once Simple mode is off
+طفّ «الوضع البسيط» أول، عشان تشوف الأشكال على شاشتك	Turn off Simple mode first, to see the looks on your screen
 كامل	Full
 كل شي، وتختار وش تشيل	Everything, and you choose what to remove
 ساعة كبيرة في الوسط	A big clock in the middle
@@ -1671,15 +1708,14 @@ tvOS	tvOS
 مباريات اليوم وفرقك	Today's matches and your teams
 للصغار	For kids
 تطبيقاتهم والألعاب، والباقي مقفول	Their apps and games, the rest locked
-ساعة كبيرة وخمس تطبيقات على الأقل	A big clock and at least five apps
 خلّه مثل ما هو	Keep it as it is
 ما يتغيّر شي	Nothing changes
 ابدأ بـ	Start with
 اختر كيف يبدأ تلفزيونك. تقدر تغيّره بعدين.	Choose how your TV starts. You can change it later.
 رجوع يخلّي تلفزيونك مثل ما هو. وتلقى هذي الشاشة في الإعدادات ← الشكل ← ابدأ من جديد	Back keeps your TV as it is. This screen is in Settings ← Look ← Start over
 رجوع يرجّعك للبدايات الثلاث	Back returns to the three starts
-أربع بدايات ثانية	Four more starts
-مصلّي، رياضة، للصغار، بسيط	Prayer, Sport, For kids, Simple
+ثلاث بدايات ثانية	Three more starts
+مصلّي، رياضة، للصغار	Prayer, Sport, For kids
 كامل: وش تبي فيه؟	Full: what do you want in it?
 شيل الصح عن اللي ما تبيه. يختفي من كل مكان، وإعداداته تبقى لو رجّعته.	Untick what you don't want. It disappears everywhere, and its settings stay if you bring it back.
 يشتغل: %s	On: %s
@@ -1744,7 +1780,6 @@ tvOS	tvOS
 اقتراح: الوضع الخفيف	Suggestion: Light mode
 هذا التلفزيون بطيء شوي. «الوضع الخفيف» يخفف الحركات والصور حتى يمشي أسرع. تبي نشغّله؟	This TV is a little slow. «Light mode» cuts the animations and the photo work so it runs faster. Turn it on?
 شغّله	Turn it on
-لاحظنا إن التلفزيون يعلّق. «الوضع الخفيف» يخفف الحركات والصور حتى يمشي أسرع. تبي نشغّله؟	We noticed this TV lags. «Light mode» cuts the animations and the photos so it runs faster. Turn it on?
 موافق للتغيير، رجوع للخروج	OK to change, Back to leave
 موافق للاختيار، رجوع للصفحة السابقة	OK to choose, Back to the page before
 ثابت في «كنبة»	fixed in «Couch»
@@ -1825,8 +1860,8 @@ tvOS	tvOS
 صورك أو مناظر السعودية ورا الرئيسية.	Your photos or scenes of Saudi Arabia behind the home.
 وصور شاشة التوقف من هنا.	The screensaver's photos are here too.
 الوضع البسيط	Simple mode
-الأساسيات بس على الرئيسية.	Only the essentials on the home.
-وبضغطة ترجع الشاشة كاملة.	One press brings the full screen back.
+ساعة وتطبيقاتك، وبس.	A clock and your apps, that's all.
+وبضغطة ترجع شاشتك مثل ما كانت.	One press brings your screen back as it was.
 الأذان والمؤذن والتنبيهات.	The adhan, its voice and the reminders.
 ومواقيت مدينتك وطريقة حسابها.	Your city's times and how they are worked out.
 المباريات والأسهم	Matches and stocks
@@ -1993,3 +2028,12 @@ tvOS	tvOS
 جوال واحد يستلم كلمة ويرسمها، والرسم يطلع على التلفزيون أول بأول.	One phone gets a word and draws it, and the drawing shows on the TV as it goes.
 الباقي يكتبون تخمينهم في جوالاتهم. بدون حروف ولا أرقام في الرسم.	The others type their guesses on their phones. No letters or numbers in the drawing.
 يخلص الدور إذا خمّن الكل أو خلص الوقت، وتقدرون تلعبون بدون وقت.	The turn ends when everyone has guessed or the time is over, and you can play without time.
+ترتيب الشاشة	Screen arrangement
+صف بطاقات	A row of cards
+بطاقة كبيرة	One big card
+بطاقات على الجنب	Cards at the side
+بلا بطاقات	No cards
+صف بطاقات أو بطاقة كبيرة أو على الجنب	A row, one big card, or at the side
+بطاقاتك	Your cards
+اختر مكاناً، ثم بطاقته، بالصورة	Pick a place, then its card, by picture
+كم يوم باقي على تاريخك أنت، ثم أقرب المناسبات: رمضان والعيدين والحج واليوم الوطني	Days left to your own date, then the next occasions: Ramadan, the Eids, Hajj and National Day
