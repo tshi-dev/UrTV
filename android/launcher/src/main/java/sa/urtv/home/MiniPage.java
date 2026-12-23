@@ -51,7 +51,7 @@ abstract class MiniPage extends Activity {
 
     @Override protected void onDestroy() {
         super.onDestroy();
-        io.shutdownNow();
+        io.shutdown();   // a choice still queued is written (BACK right after OK)
     }
 
     TextView head(String title, String under) { return head(title, under, big, 62); }

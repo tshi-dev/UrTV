@@ -58,6 +58,56 @@ public final class BackupRun {
                 + "]," + BackupRule.duaSound("q:afasy:18", "", here));
     }
 
+    /** R-639: what was at its default when the file was made goes back to it */
+    static void unset(String copyTo) throws Exception {
+        Map<String, Map<String, ?>> then = new LinkedHashMap<>();
+        then.put(BackupRule.SAVER, map("clock24", true, "keyApp_red", "a.b", "matchApp", "https://x.example/a", "tasks", "x"));
+        then.put(BackupRule.HOME, map());
+        then.put(BackupRule.ADHAN, map("station", 0, "station_order", 2, "iqama_sound", "a7", "ps_3", false));
+        then.put(BackupRule.GAMES, map("simple", true));
+        then.put(BackupRule.CONTROL, map());
+        then.put(BackupRule.DUAS, map("items", "[]"));
+        then.put(BackupRule.TAUGHT, map("model", "TCL A", "keys", "190:55=@settings"));
+        BackupRule.Read r = BackupRule.decode(BackupRule.encode(then, "", ""));
+        put("unset_named", r.ok() && r.ignored == 0 && r.unset.get(BackupRule.SAVER).contains("look") && r.unset.get(BackupRule.SAVER).contains("keyApp_*") && r.unset.get(BackupRule.HOME).contains("hidden"));
+        put("unset_not_named", !r.unset.get(BackupRule.SAVER).contains("clock24") && !r.unset.get(BackupRule.SAVER).contains("matchApp") && !r.unset.get(BackupRule.SAVER).contains("startSeen")
+                && !r.unset.get(BackupRule.ADHAN).contains("iqama_sound") && !r.unset.containsKey(BackupRule.DUAS) && !r.unset.containsKey(BackupRule.TAUGHT));
+        put("unset_same", BackupRule.changes(then, r).size());
+        put("own_sound", r.values.get(BackupRule.ADHAN));
+
+        Map<String, Map<String, ?>> now = new LinkedHashMap<>();
+        now.put(BackupRule.SAVER, map("clock24", true, "look", "glass", "cityName", "جدة", "keyApp_red", "a.b", "keyApp_blue", "c.d", "matchApp", "c.d", "tasks", "y", "updateChannel", "beta", "startSeen", true));
+        now.put(BackupRule.HOME, map("dock", "a.b", "hidden", "c.d", "family_dns_last", "x"));
+        now.put(BackupRule.ADHAN, map("station", 0, "station_order", 2, "iqama_sound", "a2", "ps_3", false, "ps_4", false, "adhan_own", true));
+        now.put(BackupRule.GAMES, map("simple", true, "chips_a", "x"));
+        now.put(BackupRule.CONTROL, map("layout", "wide"));
+        now.put(BackupRule.DUAS, map("items", "[]"));
+        now.put(BackupRule.TAUGHT, map("model", "TCL A", "keys", "190:55=@settings", "names", "n"));
+        List<BackupRule.Change> ch = BackupRule.changes(now, r);
+        List<String> keys = new ArrayList<>();
+        for (BackupRule.Change c : ch) keys.add(c.section + ":" + c.key + (c.after == null ? "-" : "+"));
+        put("unset_changes", keys);
+        put("unset_summary", BackupRule.summary(ch, true));
+        String copy = BackupRule.toCopy(BackupRule.toWrite(ch, BackupRule.SAVER));
+        put("unset_copy", copy);
+        if (copyTo != null) java.nio.file.Files.write(java.nio.file.Paths.get(copyTo), copy.getBytes("UTF-8"));
+        now.remove(BackupRule.SAVER);
+        now.remove(BackupRule.GAMES);
+        put("unset_no_answer", BackupRule.toWrite(BackupRule.changes(now, r), BackupRule.SAVER).containsValue(null) || !BackupRule.toWrite(BackupRule.changes(now, r), BackupRule.GAMES).isEmpty());
+
+        BackupRule.Read bad = BackupRule.decode("{\"urtv_backup\":1,\"unset\":{\"saver\":\"look clock24 tasks updateChannel autoUpdate pin * ps_*  startSeen\",\"home\":\"dock\",\"adhan\":[\"ps_*\"],\"Parental\":\"pin\","
+                + "\"duas\":\"items\"},\"saver\":{\"clock24\":[\"b\",false]},\"duas\":{}}");
+        put("unset_bad", bad.unset);
+        Map<String, Map<String, ?>> tv = new LinkedHashMap<>();
+        tv.put(BackupRule.SAVER, map("look", "glass", "clock24", true, "tasks", "x", "updateChannel", "beta", "pin", "1"));
+        tv.put(BackupRule.HOME, map("dock", "a"));
+        tv.put(BackupRule.DUAS, map("items", "[1]"));
+        put("unset_bad_changes", BackupRule.toWrite(BackupRule.changes(tv, bad), BackupRule.SAVER) + " " + BackupRule.changes(tv, bad).size());
+        put("unset_only", BackupRule.decode("{\"urtv_backup\":1,\"unset\":{\"home\":\"dock\"},\"home\":{}}").ok());
+        BackupRule.Read odd = BackupRule.decode("{\"urtv_backup\":1,\"adhan\":{\"station\":[\"i\",\"-1\"],\"iqama_sound\":[\"s\",\"a7\"],\"adhan_on\":[\"b\",true]}}");
+        put("odd_adhan", odd.values.get(BackupRule.ADHAN) + " " + BackupRule.decode("{\"urtv_backup\":1,\"adhan\":{\"iqama_sound\":[\"s\",\"chime\"],\"station\":[\"i\",\"3\"]}}").values.get(BackupRule.ADHAN));
+    }
+
     static Map<String, Object> map(Object... kv) {
         Map<String, Object> m = new LinkedHashMap<>();
         for (int i = 0; i + 1 < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]);
@@ -160,6 +210,7 @@ public final class BackupRun {
         put("made_bad", "[" + BackupRule.madeLine("yesterday", false) + BackupRule.madeLine("2026-13-01 10:00", false) + "]");
 
         later(all);
+        unset(args.length > 1 ? args[1] : null);
 
         // the screensaver's copy format, both ways
         String copy = BackupRule.toCopy(BackupRule.toWrite(ch, BackupRule.SAVER));

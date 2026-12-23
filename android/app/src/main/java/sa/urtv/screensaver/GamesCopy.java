@@ -42,18 +42,18 @@ final class GamesCopy {
 
     private static boolean mode(Object v) { return v instanceof Integer && (Integer) v >= 0 && (Integer) v <= 1; }
 
-    /** what to write, by file; anything unknown, of another type or out of range is left out */
+    /** what to write, by file (null: remove it, it held nothing when the backup was made); anything unknown, of another type or out of range is left out */
     static Map<String, Map<String, Object>> split(Map<String, ?> flat) {
         Map<String, Map<String, Object>> out = new HashMap<>();
         for (String f : FILES) out.put(f, new LinkedHashMap<String, Object>());
         for (String[] k : KEYS) {
             Object v = flat.get(k[0]);
-            if (fits(v, k)) out.get(k[1]).put(k[2], v);
+            if (fits(v, k) || v == null && flat.containsKey(k[0])) out.get(k[1]).put(k[2], v);
         }
         for (Map.Entry<String, ?> e : flat.entrySet()) {
             String n = e.getKey();
-            if (n.matches("chips_" + ID) && e.getValue() instanceof String) out.get("games").put("chips." + n.substring(6), e.getValue());
-            if (n.matches("packMode_" + ID) && mode(e.getValue())) out.get("gamepacks").put(n.substring(9) + ".mode", e.getValue());
+            if (n.matches("chips_" + ID) && (e.getValue() == null || e.getValue() instanceof String)) out.get("games").put("chips." + n.substring(6), e.getValue());
+            if (n.matches("packMode_" + ID) && (e.getValue() == null || mode(e.getValue()))) out.get("gamepacks").put(n.substring(9) + ".mode", e.getValue());
         }
         return out;
     }

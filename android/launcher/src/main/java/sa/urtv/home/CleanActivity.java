@@ -194,6 +194,7 @@ public class CleanActivity extends MiniPage {
         final int n = CleanMode.apps(this);
         final android.content.Context app = getApplicationContext();
         io.execute(() -> {
+            if (isDestroyed()) return;
             try {
                 ConfigSnapshot cfg = ConfigSnapshot.read(app);
                 if (mini == null) mini = new HomeMini(app, cfg);

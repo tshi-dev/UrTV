@@ -236,6 +236,7 @@ public final class IconEditorActivity extends Activity {
         final float z = zoom, x = dx, y = dy;
         if (src == null) return;
         worker.execute(() -> {
+            if (!alive) return;
             Bitmap out = GlassArt.render(src, size, bg, sh, fill, z, x, y);
             runOnUiThread(() -> { if (alive && gen == renderGen) preview.setImageBitmap(out); });
         });
@@ -262,7 +263,7 @@ public final class IconEditorActivity extends Activity {
             else if (src != null) ok = IconStore.write(this, pkg, GlassArt.render(src, IconStore.SIZE, bg, sh, fill, z, x, y));
             final boolean done = ok;
             runOnUiThread(() -> {
-                if (!alive) return;
+                if (!alive) { if (done) sendBroadcast(new android.content.Intent(Dock.CHANGED).setPackage(getPackageName())); return; }   // left before it ended: the bar takes the icon now
                 if (!done) { Toast.makeText(this, S.t("ما انحفظت الأيقونة"), Toast.LENGTH_SHORT).show(); return; }
                 setResult(RESULT_OK);
                 finish();
@@ -289,7 +290,7 @@ public final class IconEditorActivity extends Activity {
         if (roots.isEmpty()) return;
         worker.execute(() -> {
             List<File> found = new ArrayList<>();
-            for (File r : roots) walk(r, 0, found);
+            for (File r : roots) if (alive) walk(r, 0, found);
             runOnUiThread(() -> {
                 if (!alive) return;
                 if (found.isEmpty()) { note(S.t("لا صور هنا (jpg أو png أو webp)")); return; }
@@ -492,7 +493,7 @@ public final class IconEditorActivity extends Activity {
 
     @Override protected void onDestroy() {
         alive = false;
-        worker.shutdownNow();
+        worker.shutdown();   // a save still queued is written (BACK right after «حفظ»)
         super.onDestroy();
     }
 }

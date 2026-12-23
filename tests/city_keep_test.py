@@ -24,7 +24,7 @@ check("the first Prefs of a start puts a lost city back, right after the file is
 
 STUBS = {
     "android/content/SharedPreferences.java": "package android.content;\npublic interface SharedPreferences {\n  boolean contains(String k);\n  String getString(String k, String d);\n"
-        "  Editor edit();\n  interface Editor { Editor putString(String k, String v); boolean commit(); void apply(); }\n}\n",
+        "  Editor edit();\n  interface Editor { Editor putString(String k, String v); Editor clear(); boolean commit(); void apply(); }\n}\n",
     "android/content/Context.java": "package android.content;\npublic abstract class Context {\n  public static final int MODE_PRIVATE = 0;\n"
         "  public abstract SharedPreferences getSharedPreferences(String name, int mode);\n}\n",
     "android/util/Log.java": "package android.util;\npublic final class Log { public static int i(String t, String m) { return 0; } }\n",
