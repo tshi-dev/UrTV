@@ -22,7 +22,7 @@ show = main[main.index("    private void showApps(List<App> all, String[] wanted
 show = show[:show.index("\n    }\n")]
 check("showApps reads the focused app (by package) before it empties the bar and the grid",
       "FocusKeep.keep(keyedSinceHome, focusedPkg(), focusPkgAfter)" in show
-      and show.index("FocusKeep.keep(") < show.index("cardByPkg.clear();") < show.index("dockRow.removeAllViews();"))
+      and show.index("FocusKeep.keep(") < show.index("cardByPkg.clear();") < show.index("emptied(dockRow, grid);"))
 check("showApps gives it back by package (focusPkgAfter, applyPendingFocus after the bar is built)",
       "focusPkgAfter = keepPkg;" in show and show.index("focusPkgAfter = keepPkg;") < show.index("applyPendingFocus();"))
 check("the first favourite takes the focus only when no app is kept, or the kept one is in the bar (no jump to the bar for a grid app)",

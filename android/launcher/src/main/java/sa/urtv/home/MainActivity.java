@@ -2224,8 +2224,7 @@ public class MainActivity extends Activity {
         }
         rest = inSavedOrder(rest);   // «تعديل التطبيقات»: the owner's order, new apps at the end; nothing saved, by name as always
 
-        dockRow.removeAllViews();
-        grid.removeAllViews();
+        emptied(dockRow, grid);
         dockCards.clear(); tileEdges.clear();
         gridCards.clear();
         gridLabels.clear();
@@ -2258,6 +2257,17 @@ public class MainActivity extends Activity {
         if (kindRevealed) showKindRows();   // revealed once: they follow the apps (built again only when what they show changed)
         addGridRows(rest, 0, gen);
         nightTiles();
+    }
+
+    /**
+     * The rows without their tiles. Android gives the focus of a tile that goes to the first thing on the screen that takes it, a button of the top row: that one
+     * widened and pushed its neighbours aside until the new tile had the focus, and a click just then opened the wrong one. So nothing takes it meanwhile.
+     */
+    private void emptied(ViewGroup... rows) {
+        final ViewGroup all = findViewById(android.R.id.content);
+        final int was = all.getDescendantFocusability();
+        all.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        try { for (ViewGroup r : rows) r.removeAllViews(); } finally { all.setDescendantFocusability(was); }
     }
 
     private void addGridRows(List<App> rest, int from, int gen) {
@@ -4067,7 +4077,7 @@ public class MainActivity extends Activity {
         boolean same = order.size() == now.size();
         for (int i = 0; same && i < order.size(); i++) same = ((App) now.get(i).getTag()).pkg.equals(order.get(i));
         if (same) return;
-        dockRow.removeAllViews();
+        emptied(dockRow);
         dockCards.clear(); tileEdges.clear();
         for (int i = 0; i < order.size(); i++) {
             View card = cardByPkg.get(order.get(i));
