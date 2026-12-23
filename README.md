@@ -34,17 +34,17 @@
 | **② من جوال** أندرويد أو آيفون | جوال على نفس الواي فاي | مثل الكمبيوتر (الآيفون أبطأ) |
 | **③ من كمبيوتر** | كمبيوتر على نفس الواي فاي ومساعد ذكي | ٤٠ دقيقة |
 
-> **مهم:** تثبيت التطبيق وحده **ما يخلّيه الشاشة الرئيسية**. اللي يحوّل التلفزيون ويسرّعه هو **الإعداد** («جهّز كل شي» أو الأوامر)، وتقدر ترجع كل شي مثل ما كان بأي وقت.
+> **مهم:** تثبيت التطبيق وحده **ما يخلّيه الشاشة الرئيسية**. اللي يحوّل التلفزيون ويسرّعه هو **الإعداد** (زر «ابدأ» في «إعداد تلفزيوني» أو الأوامر)، وتقدر ترجع كل شي مثل ما كان بأي وقت.
 
 ### ① التلفزيون وحده
 1. **فعّل التصحيح:** الإعدادات ← تفضيلات الجهاز ← حول ← اضغط OK على **Build** سبع مرات، ثم **خيارات المطوّر** ← شغّل **تصحيح USB**.
 2. **ثبّت تطبيق Downloader** من متجر التلفزيون، واكتب فيه الرمز **9378345** ← **تثبيت** (اسمح له بتثبيت التطبيقات لو سألك).
-3. **افتح «إعداد تلفزيوني»** من صف التطبيقات ← اضغط **«جهّز كل شي»**.
-4. التلفزيون يسألك «السماح بتصحيح USB؟» ← **السماح دائماً**. تطلع لك الخطة بأرقام تلفزيونك قبل أي تغيير ← **«ابدأ»**، وخلّه يكمل (في النص يجرّب الريموت معك دقيقتين، فخلّ الريموت بيدك).
+3. **افتح «إعداد تلفزيوني»** من صف التطبيقات ← علّم المربع واضغط **«ابدأ»**.
+4. التلفزيون يسألك «السماح بتصحيح USB؟» ← **السماح دائماً**. تطلع لك الخطة بأرقام تلفزيونك قبل أي تغيير ← **«ابدأ»**، وخلّه يخلّص (في النص يجرّب الريموت معك دقيقتين، فخلّ الريموت بيدك).
 
 | الشاشة الأولى | الخطة قبل أي تغيير | النهاية |
 |---|---|---|
-| <img src="docs/shots/setup/after/glass-ar-start.png" alt="«جهّز كل شي»" width="260"> | <img src="docs/shots/setup/after/glass-ar-plan.png" alt="الخطة" width="260"> | <img src="docs/shots/setup/after/glass-ar-done.png" alt="تم" width="260"> |
+| <img src="docs/shots/setup/after/glass-ar-start.png" alt="«ابدأ»" width="260"> | <img src="docs/shots/setup/after/glass-ar-plan.png" alt="الخطة" width="260"> | <img src="docs/shots/setup/after/glass-ar-done.png" alt="تم" width="260"> |
 
 ### ② من جوال أندرويد أو آيفون
 - **التلفزيون:** فعّل التصحيح مثل الخطوة ١ فوق.
@@ -72,7 +72,7 @@
 - **وش يصير بعد اللصق؟** يسألك عن مدينتك وأنديتك، والتلفزيون يسألك «السماح» مرة، وبعدها خلّه يشتغل.
 - **بترجعه مثل ما كان؟** نعم بأي وقت: زر «تراجع» في «إعداد تلفزيوني»، أو `optimize/reset.sh`.
 - **نزلت نسخة جديدة؟** «تحديث تلفزيوني» من التلفزيون (ضغطة طويلة على أي تطبيق)، وإعداداتك باقية.
-- **تحديث للنظام وقف تطبيقنا؟** أعد الإعداد: «جهّز كل شي» أو `optimize/run.sh again`.
+- **تحديث للنظام وقف تطبيقنا؟** أعد الإعداد: «ابدأ» في «إعداد تلفزيوني» أو `optimize/run.sh again`.
 
 ## وش فيه
 - **الشاشة الرئيسية «تلفزيونك»:** عربية ونظيفة، مفضلتك، المهام، تلاوة وأذان، والمباريات.
@@ -104,9 +104,9 @@
 | **② From a phone**, Android or iPhone | a phone on the same Wi-Fi | like the computer (an iPhone is slower) |
 | **③ From a computer** | a computer on the same Wi-Fi and an AI agent | 40 min |
 
-> **Important:** installing the app alone does **not** make it the Home screen. The **setup** («جهّز كل شي», or the commands) switches the TV over and speeds it up, and you can put everything back as it was at any time.
+> **Important:** installing the app alone does **not** make it the Home screen. The **setup** («ابدأ» in «إعداد تلفزيوني», or the commands) switches the TV over and speeds it up, and you can put everything back as it was at any time.
 
-The full steps for each way, with pictures, are in [the Arabic guide above](#التثبيت-اختر-طريقة). In short: turn on USB debugging, install the Downloader app and type **9378345**, then open «إعداد تلفزيوني» and press «جهّز كل شي». From a phone, see [docs/PHONE-SETUP.md](docs/PHONE-SETUP.md). From a computer, paste this into your AI agent:
+The full steps for each way, with pictures, are in [the Arabic guide above](#التثبيت-اختر-طريقة). In short: turn on USB debugging, install the Downloader app and type **9378345**, then open «إعداد تلفزيوني», tick the box and press «ابدأ». From a phone, see [docs/PHONE-SETUP.md](docs/PHONE-SETUP.md). From a computer, paste this into your AI agent:
 
 > Set up my TV with https://github.com/tshi-dev/UrTV: clone it and follow `docs/SETUP-PROMPT.md` step by step. You are on a computer on the same Wi-Fi as the TV.
 
@@ -114,7 +114,7 @@ The full steps for each way, with pictures, are in [the Arabic guide above](#ا�
 - **What happens after pasting?** It asks your city and clubs, the TV asks «Allow» once, then leave it running.
 - **Put it back as it was?** Yes, any time: «تراجع» in «إعداد تلفزيوني», or `optimize/reset.sh`.
 - **A new version?** «تحديث تلفزيوني» on the TV (long OK on any app); your settings stay.
-- **A system update locked our app out?** Run the setup again: «جهّز كل شي» or `optimize/run.sh again`.
+- **A system update locked our app out?** Run the setup again: «ابدأ» in «إعداد تلفزيوني» or `optimize/run.sh again`.
 
 ## What you get
 
