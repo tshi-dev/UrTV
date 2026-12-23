@@ -45,6 +45,13 @@ jobs:
             cp .fonts-private/android/*.otf "$d/android/launcher/src/main/assets/fonts/"
           done
           rm -rf .fonts-private
+      # a fake TV's plays must never reach the real counter (docs/COUNTS.md): this build gets an address that does not exist
+      - name: No counting from fake TVs
+        run: |
+          f=android/app/src/main/java/sa/urtv/screensaver/Counts.java
+          sed -i 's#https://c\.zadhm\.com#https://counts.invalid#' "$f"
+          grep -q 'HOST = "https://counts.invalid"' "$f"
+          ! grep -rn 'c\.zadhm\.com' android/app/src/main/java android/launcher/src/main/java --include=*.java | grep -vE ':[0-9]+: *(\*|//|/\*)'
       - name: Build the pages
         run: |
           python3 src/build.py
@@ -79,17 +86,26 @@ jobs:
   tv:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 85
     strategy:
       fail-fast: false
       max-parallel: 4   # the live feeds use the same runners
       matrix:
         include:
+          - {api: 26, target: android-tv, ram: 1024, screen: tv_720p, lang: ar, font: '1.0', cores: 2}
           - {api: 26, target: android-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.3', cores: 4}
           - {api: 26, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2}
+          - {api: 27, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 4}
           - {api: 28, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.3', cores: 2}
+          - {api: 28, target: android-tv, ram: 2048, screen: tv_720p, lang: en, font: '1.0', cores: 4}
+          - {api: 29, target: android-tv, ram: 1024, screen: tv_1080p, lang: en, font: '1.0', cores: 2}
           - {api: 29, target: android-tv, ram: 2048, screen: tv_720p, lang: ar, font: '1.3', cores: 4}
+          - {api: 30, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 4}
           - {api: 30, target: google-tv, ram: 1024, screen: tv_720p, lang: ar, font: '1.3', cores: 2}
+          - {api: 31, target: google-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 4}
+          - {api: 33, target: android-tv, ram: 1024, screen: tv_720p, lang: en, font: '1.0', cores: 2}
+          - {api: 34, target: google-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.3', cores: 2}
+          - {api: 34, target: android-tv, ram: 1024, screen: tv_720p, lang: ar, font: '1.0', cores: 2}
           - {api: 34, target: google-tv, ram: 2048, screen: tv_720p, lang: ar, font: '1.0', cores: 2}
     env:
       CELL: api${{ matrix.api }}-${{ matrix.target }}-${{ matrix.ram }}-${{ matrix.screen }}-${{ matrix.lang }}-font${{ matrix.font }}

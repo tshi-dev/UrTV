@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The fake-TV matrix (.github/workflows/fake-tvs.yml): one emulator (one Android, memory, screen, language, font), nine scenarios, one line of verdict each.
+"""The fake-TV matrix (.github/workflows/fake-tvs.yml): one emulator (one Android, memory, screen, language, font), ten scenarios, one line of verdict each.
   OUT=dir APKS=dir CELL=name CELL_LANG=ar|en CELL_FONT=1.0|1.3 CELL_ONLY=1,2 python3 tester/auto/ci/matrix/run.py
 It installs debug builds, kills apps and restarts the machine: never on a person's TV (it stops unless ro.kernel.qemu is 1)."""
 import importlib
@@ -15,7 +15,7 @@ os.makedirs(os.environ.get("OUT", "matrix-out"), exist_ok=True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tvlib import *   # noqa: E402
 
-STEPS = [("1", "s1_fresh"), ("2", "s2_cards"), ("6", "s6_mouse"), ("7", "s7_kills"), ("8", "s8_memory"), ("5", "s5_net_clock"), ("4", "s4_restart"), ("3", "s3_update")]
+STEPS = [("1", "s1_fresh"), ("2", "s2_cards"), ("10", "s10_games"), ("6", "s6_mouse"), ("7", "s7_kills"), ("8", "s8_memory"), ("5", "s5_net_clock"), ("4", "s4_restart"), ("3", "s3_update")]
 stop = threading.Event()
 
 
@@ -49,7 +49,7 @@ def main():
     for n, mod in STEPS:
         if only and n not in only:
             continue
-        if time.monotonic() - began > 42 * 60:   # the job ends at 60: the report is worth more than the last scenario
+        if time.monotonic() - began > 64 * 60:   # the job ends at 85: the report is worth more than the last scenario
             result(f"{n} {mod}", "SKIP", "no time left in this job")
             continue
         if adb("get-state", timeout=20)[0] != 0:
