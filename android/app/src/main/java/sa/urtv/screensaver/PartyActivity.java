@@ -1,9 +1,15 @@
 package sa.urtv.screensaver;
 
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.TextView;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.function.IntPredicate;
@@ -68,4 +74,40 @@ abstract class PartyActivity extends GameActivity {
     protected final void row(IntPredicate in) { float room = Math.min(1728, names.length * 260); people(all(), 960 - room / 2, room, scene.on() ? 896 : 866, 124, GamePeople.CALM, in, p -> !in.test(p), null); }
     /** the points after a round, with what each has just won */
     protected final void points(String big, String small) { gameGround(); int[] v = new int[who.length]; for (int i = 0; i < v.length; i++) v[i] = who[i][0]; scores(big, small, score, names, v, true, -1); }
+
+    // ---------------------------------------------------------------- a drawing («ارسم وخمّن» and the engine's «draw»)
+
+    protected Board board;
+    /** the drawing: the strokes of the drawer's card, scaled from the phone's 0 to 1000 to the board (a square, as on the phone) */
+    static final class Board extends View {
+        private final Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG); private List<int[]> strokes = new ArrayList<>();
+        Board(Context c) { super(c); pen.setStyle(Paint.Style.STROKE); pen.setStrokeCap(Paint.Cap.ROUND); pen.setStrokeJoin(Paint.Join.ROUND); }
+        void set(List<int[]> s) { strokes = s; invalidate(); }
+        @Override protected void onDraw(Canvas c) {
+            pen.setColor(GameLook.WORD); pen.setStrokeWidth(Math.max(4f, getWidth() / 90f));
+            float sx = getWidth() / 1000f, sy = getHeight() / 1000f;
+            for (int[] st : strokes) {
+                if (st.length < 2) continue;
+                Path p = new Path(); p.moveTo(st[0] * sx, st[1] * sy);
+                if (st.length == 2) p.lineTo(st[0] * sx + 0.1f, st[1] * sy);
+                for (int i = 2; i + 1 < st.length; i += 2) p.lineTo(st[i] * sx, st[i + 1] * sy);
+                c.drawPath(p, pen);
+            }
+        }
+    }
+    protected static final float PAPER = 868, LEFT = 96, ROOM = 820;
+    /** the paper with the drawing at the end side; what is said and who plays at the start side */
+    protected final void paper(List<int[]> ink) {
+        gameGround(); FrameLayout f = new FrameLayout(this); f.setBackground(scene.on() ? raised(GameLook.CARD, 36, 12) : round(GameLook.CARD, 36));
+        board = new Board(this); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(PAPER - 40), px(PAPER - 40)); p.setMargins(px(20), px(14), px(20), 0); f.addView(board, p); board.set(ink); root.addView(f, atEnd(PAPER, PAPER, 96, 84));
+    }
+    /** the ones who guess what `drawer` draws, in one row or two; saffron when they have the word */
+    protected final void guessers(int drawer, IntPredicate right, String[] over) {
+        List<Integer> v = new ArrayList<>(); for (int p = 0; p < names.length; p++) if (p != drawer) v.add(p);
+        int n = v.size(), first = n > 5 ? (n + 1) / 2 : n; int[] a = new int[first], b = new int[n - first]; for (int i = 0; i < n; i++) if (i < first) a[i] = v.get(i); else b[i - first] = v.get(i);
+        boolean two = b.length > 0, full = scene.on(); float room = two ? ROOM : Math.min(ROOM, n * 260), y = two ? full ? 676 : 700 : full ? 800 : 760;
+        people(a, LEFT + (ROOM - room) / 2, room, y, two ? 118 : 176, GamePeople.THINK, right, this::away, two ? null : over); if (two) people(b, LEFT, ROOM, full ? 842 : 820, 118, GamePeople.THINK, right, this::away, null);   // two rows have no room for a line over the heads: the points are on the next screen
+    }
+    /** a line over the start side */
+    protected final void line(String s, float size, int colour, float y, float h) { root.addView(centered(s, fitLine(s, size, ROOM), colour, true), at(ROOM, h, LEFT, y)); }
 }

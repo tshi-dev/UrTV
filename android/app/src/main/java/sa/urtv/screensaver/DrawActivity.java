@@ -1,12 +1,6 @@
 package sa.urtv.screensaver;
 
-import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Path;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.FrameLayout;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,28 +17,10 @@ public class DrawActivity extends PartyActivity {
     private enum Screen { SETUP, LOBBY, DRAW, REVEAL, BOARD, END }
     static final long REVEAL_MS = 9_000, BOARD_MS = 6_000;
     private Screen screen = Screen.SETUP;
-    private List<CharadesWords.Word> words; private CharadesWords.Deck deck; private DrawGame game; private long roundMs; private int shownRev = -1; private Board board; private List<int[]> ink = new ArrayList<>();
+    private List<CharadesWords.Word> words; private CharadesWords.Deck deck; private DrawGame game; private long roundMs; private int shownRev = -1; private List<int[]> ink = new ArrayList<>();
 
     @Override protected String id() { return "draw"; }
     @Override protected boolean inPlay() { return screen == Screen.DRAW || screen == Screen.REVEAL || screen == Screen.BOARD; }
-
-    /** the drawing: the strokes of the drawer's card, scaled from the phone's 0 to 1000 to the board (a square, as on the phone) */
-    private final class Board extends View {
-        private final Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG); private List<int[]> strokes = new ArrayList<>();
-        Board(Context c) { super(c); pen.setStyle(Paint.Style.STROKE); pen.setStrokeCap(Paint.Cap.ROUND); pen.setStrokeJoin(Paint.Join.ROUND); }
-        void set(List<int[]> s) { strokes = s; invalidate(); }
-        @Override protected void onDraw(Canvas c) {
-            pen.setColor(GameLook.WORD); pen.setStrokeWidth(Math.max(4f, getWidth() / 90f));
-            float sx = getWidth() / 1000f, sy = getHeight() / 1000f;
-            for (int[] st : strokes) {
-                if (st.length < 2) continue;
-                Path p = new Path(); p.moveTo(st[0] * sx, st[1] * sy);
-                if (st.length == 2) p.lineTo(st[0] * sx + 0.1f, st[1] * sy);
-                for (int i = 2; i + 1 < st.length; i += 2) p.lineTo(st[i] * sx, st[i + 1] * sy);
-                c.drawPath(p, pen);
-            }
-        }
-    }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -124,37 +100,23 @@ public class DrawActivity extends PartyActivity {
     }
 
     // ---- the screens
-    static final float PAPER = 868, LEFT = 96, ROOM = 820;
-    /** the paper with the drawing at the end side; what is said and who plays at the start side */
-    private void paper() {
-        gameGround(); FrameLayout f = new FrameLayout(this); f.setBackground(scene.on() ? raised(GameLook.CARD, 36, 12) : round(GameLook.CARD, 36));
-        board = new Board(this); FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(px(PAPER - 40), px(PAPER - 40)); p.setMargins(px(20), px(14), px(20), 0); f.addView(board, p); board.set(ink); root.addView(f, atEnd(PAPER, PAPER, 96, 84));
-    }
-    /** the ones who guess, in one row or two; saffron when they have the word */
-    private void guessers(String[] over) {
-        List<Integer> v = new ArrayList<>(); for (int p = 0; p < game.players; p++) if (p != game.drawer()) v.add(p);
-        int n = v.size(), first = n > 5 ? (n + 1) / 2 : n; int[] a = new int[first], b = new int[n - first]; for (int i = 0; i < n; i++) if (i < first) a[i] = v.get(i); else b[i - first] = v.get(i);
-        boolean two = b.length > 0, full = scene.on(); float room = two ? ROOM : Math.min(ROOM, n * 260), y = two ? full ? 676 : 700 : full ? 800 : 760;
-        people(a, LEFT + (ROOM - room) / 2, room, y, two ? 118 : 176, GamePeople.THINK, game::isRight, this::away, two ? null : over); if (two) people(b, LEFT, ROOM, full ? 842 : 820, 118, GamePeople.THINK, game::isRight, this::away, null);   // two rows have no room for a line over the heads: the points are on the next screen
-    }
-    private void line(String s, float size, int colour, float y, float h) { root.addView(centered(s, fitLine(s, size, ROOM), colour, true), at(ROOM, h, LEFT, y)); }
     @Override protected void draw() {
         bar = null; board = null;
         switch (screen) {
             case SETUP: setup(chips, S.t("افتح الغرفة")); return;
             case LOBBY: drawPhoneLobby(DrawGame.MIN_PLAYERS, DrawGame.MAX_PLAYERS); return;
             case DRAW: {
-                paper(); int d = game.drawer(); boolean full = scene.on();
+                paper(ink); int d = game.drawer(); boolean full = scene.on();
                 line(S.t("الرسم عند %s", names[d]), 62, GameLook.LAMP, 78, 92); line(S.t("خمّنوا من جوالاتكم"), 42, GameLook.WHITE, 158, 64);
-                people(new int[] {d}, LEFT, ROOM, full ? 470 : 330, 250, GamePeople.CALM, null, null, null); guessers(null);
+                people(new int[] {d}, LEFT, ROOM, full ? 470 : 330, 250, GamePeople.CALM, null, null, null); guessers(d, game::isRight, null);
                 time(1004, ROOM, 922, roundMs);
                 hints(S.t("اختيار"), S.t("اكشف الكلمة"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             }
             case REVEAL: {
-                paper(); String w = word(); int n = game.correct; line(S.t("الكلمة"), 50, GameLook.LAMP, 92, 80);
+                paper(ink); String w = word(); int n = game.correct; line(S.t("الكلمة"), 50, GameLook.LAMP, 92, 80);
                 root.addView(card(w, 110, GameLook.GOLD, ROOM, 230, 2), at(ROOM, 230, LEFT, 176));
                 line(n == 0 ? S.t("ما أحد خمّن") : S.t("%s للرسم: %s", names[game.drawer()], pointsWord(game.gained[game.drawer()])), 48, GameLook.WHITE, 424, 76);
-                String[] over = new String[game.players]; for (int p = 0; p < over.length; p++) if (game.gained[p] > 0) over[p] = "+" + num(game.gained[p]); guessers(over);
+                String[] over = new String[game.players]; for (int p = 0; p < over.length; p++) if (game.gained[p] > 0) over[p] = "+" + num(game.gained[p]); guessers(game.drawer(), game::isRight, over);
                 hints(S.t("اختيار"), S.t("الترتيب"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             }
             case BOARD: points(S.t("الترتيب"), S.t("الدور %s من %s", num(game.round + 1), num(game.rounds()))); hints(S.t("اختيار"), game.round + 1 >= game.rounds() ? S.t("النتيجة النهائية") : S.t("الدور الجاي"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
