@@ -522,8 +522,8 @@ def dua_after_adhan():
 
 
 def sounds():
-    """assets/sounds/<name>.mp3, the recordings we may use (assets/sounds/README.txt): none, and no sound button shows"""
-    return {f.stem: "file:///android_asset/sounds/" + f.name for f in sorted((ROOT / "assets/sounds").glob("*.mp3"))}
+    """assets/recordings/<name>.mp3, the recordings we may use (docs/SOUNDS.md, «Recordings»): none, and no sound button shows"""
+    return {f.stem: "file:///android_asset/recordings/" + f.name for f in sorted((ROOT / "assets/recordings").glob("*.mp3"))}
 
 
 QUOTES_STARTER = 20   # verses and hadith each kept in tv.html for when dist/quotes.json cannot be read (template.html quotes())

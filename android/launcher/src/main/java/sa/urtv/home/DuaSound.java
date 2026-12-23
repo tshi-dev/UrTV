@@ -6,7 +6,7 @@ import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 
 /**
- * 4.4 the one place for the sound of a dua or the adhkar: assets/sounds/<name>.mp3 («waseela», «adhkar»; assets/sounds/README.txt). No file is there
+ * 4.4 the one place for the sound of a dua or the adhkar: assets/recordings/<name>.mp3 («waseela», «adhkar»; docs/SOUNDS.md, «Recordings»). No file is there
  * yet, so ready() is false and no button shows.
  */
 final class DuaSound {
@@ -16,7 +16,7 @@ final class DuaSound {
     private DuaSound() { }
 
     static boolean ready(Context c, String name) {
-        try (AssetFileDescriptor f = c.getAssets().openFd("sounds/" + name + ".mp3")) { return f.getLength() > 0; }
+        try (AssetFileDescriptor f = c.getAssets().openFd("recordings/" + name + ".mp3")) { return f.getLength() > 0; }
         catch (java.io.IOException e) { return false; }
     }
 
@@ -24,7 +24,7 @@ final class DuaSound {
 
     static void play(Context c, String name, Runnable done) {
         stop();
-        try (AssetFileDescriptor f = c.getAssets().openFd("sounds/" + name + ".mp3")) {
+        try (AssetFileDescriptor f = c.getAssets().openFd("recordings/" + name + ".mp3")) {
             player = new MediaPlayer();
             player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
             player.setDataSource(f.getFileDescriptor(), f.getStartOffset(), f.getLength());

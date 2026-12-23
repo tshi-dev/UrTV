@@ -65,7 +65,7 @@ check("dua: the page has the same text", all(json.dumps(dua["text"], ensure_asci
 main = text(HOME / "MainActivity.java").split("private void showDuaAfter(")[1].split("\n    }\n")[0]
 check("dua on the home: only when chosen, in front, with no adhan playing, the prayers' part on and not in kids mode",
       all(w in main for w in ("cfg.duaAdhan()", "resumed", "!plays", '!cfg.partOff("prayer")', "!Parental.state(this).kids", "PrayerScreen.mask(this)")))
-sounds = [f.name for f in (ROOT / "assets/sounds").iterdir() if f.suffix == ".mp3"]
+sounds = [f.name for f in (ROOT / "assets/recordings").glob("*.mp3")]
 check("sound: no recording yet, so no file in the page and no button", bool(sounds) or "const SOUNDS = {}" in text(ROOT / "dist/tv.html"), sounds)
 
 STUBS = {"android/content/Context.java": "package android.content; public class Context { public Assets getAssets() { return null; } public static class Assets { public java.io.InputStream open(String s) { return null; } } }",

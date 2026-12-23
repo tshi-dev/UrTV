@@ -2416,7 +2416,7 @@ document.getElementById('rm-sz').onclick = () => remAct(1);
 // it comes as that one ends; with no adhan on this TV, DUA_AFTER minutes past the prayer's time. It waits for the adhan, for a dua that plays and for a task's
 // card, is never there in kids mode or for a prayer that does not show, and any key puts it away until the next prayer.
 const DUA = __DUA__, DUA_AFTER = 4, DUA_STAY = 5;
-// its sound, and the adhkar's: assets/sounds/<name>.mp3 (assets/sounds/README.txt). None yet: no button
+// its sound, and the adhkar's: assets/recordings/<name>.mp3 (docs/SOUNDS.md, «Recordings»). None yet: no button
 const SOUNDS = __SOUNDS__;
 let DUA_END = null, DUA_NOW = '', DUA_FOCUS = 0, DUA_AUDIO = null;
 function duaCurrent(now){   // {id: the day and the prayer, name}
