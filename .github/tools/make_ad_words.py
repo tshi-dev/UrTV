@@ -16,11 +16,16 @@ GOLD, GREEN = "#FFB8913A", "#FF1F4D33"
 # name, where, colour (white is tinted by the screen), the lines: font, px, right edge (or left, for Latin), baseline, words
 WORDS = [
     ("ad_takka_slogan", [APP], None, [("zain", 140, 1810, 485, "العاب تفهمك")]),
+    # the games in the order their owner gave (23 Dec 2026), spelled as the website has them
     ("ad_takka_g1", [APP], None, [("zain", 38, 1775, 639, "تَكّة فيود")]),
-    ("ad_takka_g2", [APP], None, [("zain", 38, 1528.9, 639, "كلمة اليوم")]),
-    ("ad_takka_g3", [APP], None, [("zain", 38, 1248, 639, "السعر الصح")]),
-    ("ad_takka_g4", [APP], None, [("zain", 38, 1775, 742.4, "خمّن الإيموجي")]),
-    ("ad_takka_g5", [APP], None, [("zain", 38, 1438.1, 742.4, "خذ وخل")]),
+    ("ad_takka_g2", [APP], None, [("zain", 38, 1775, 639, "السعر الصح")]),
+    ("ad_takka_g3", [APP], None, [("zain", 38, 1775, 639, "كلمة اليوم")]),
+    ("ad_takka_g4", [APP], None, [("zain", 38, 1775, 639, "السِيَاق")]),
+    ("ad_takka_g5", [APP], None, [("zain", 38, 1775, 639, "خمّن الكَلِم")]),
+    ("ad_takka_g6", [APP], None, [("zain", 38, 1775, 639, "مافيا")]),
+    ("ad_takka_g7", [APP], None, [("zain", 38, 1775, 639, "مين الامبوستر")]),
+    ("ad_takka_g8", [APP], None, [("zain", 38, 1775, 639, "خمّن الإيموجي")]),
+    ("ad_takka_g9", [APP], None, [("zain", 38, 1775, 639, "خذ وخل")]),
     ("ad_takka_more", [APP], None, [("zain", 46, 1806, 900, "وغيرها كثير")]),
     ("ad_takka_scan", [APP], None, [("zain", 52, 733.3, 794, "صوّر الكود بجوالك")]),
     ("ad_takka_site", [APP], None, [("zain-latin", 46, 344.2, 884, "takkagames.com")]),

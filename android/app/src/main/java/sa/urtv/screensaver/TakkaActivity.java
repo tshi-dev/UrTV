@@ -41,12 +41,13 @@ public class TakkaActivity extends Activity {
         final float fromX = (Dir.rtl() ? -560 : 70) * s, fromY = 300 * s;   // the logo first stands in the middle, 1.7 times as big (mirrored in English)
         final Confetti confetti = Prefs.ramTier(this) == Prefs.RAM_NORMAL ? new Confetti(page) : null;   // as the games: none on a middling TV
         final View slogan = page.word(R.drawable.ad_takka_slogan, ink, 117.9f, 384, 883.9f, 134.6f);
-        final AdKit.Box names = page.put(new AdKit.Box(this, 8), 110, 590, 860, 183);
-        int[] pictures = {R.drawable.ad_takka_g1, R.drawable.ad_takka_g2, R.drawable.ad_takka_g3, R.drawable.ad_takka_g4, R.drawable.ad_takka_g5};
-        float[][] at = {{0, 0, 224.1f, 34.2f, 12.7f, 153.3f, 46.5f}, {246.1f, 0, 258.9f, 36.9f, 20, 185.5f, 42.8f}, {527, 0, 275.4f, 37.1f, 22.6f, 201.4f, 42.1f},
-            {0, 103.4f, 314.9f, 36.6f, 20, 241.4f, 47.2f}, {336.9f, 103.4f, 206.1f, 36.6f, 21.5f, 132.6f, 37.7f}};
-        for (int i = 0; i < at.length; i++)
-            names.card(new AdKit.Card(s, paper, 22, 5, ink, 7, mint), at[i][0], at[i][1], at[i][2], 79.4f).word(pictures[i], ink, at[i][3], at[i][4], at[i][5], at[i][6]);
+        final AdKit.Box names = page.put(new AdKit.Box(this, 8), 110, 546, 860, 290);
+        for (int i = 0, x = 0; i < TakkaStrip.GAMES.length; i++) {   // three rows of three, in the owner's order
+            if (i % 3 == 0) x = 0;
+            float w = TakkaStrip.SIZES[i][0], h = TakkaStrip.SIZES[i][1];
+            names.card(new AdKit.Card(s, paper, 22, 5, ink, 7, mint), x, i / 3 * 99, w + 64, 79.4f).word(TakkaStrip.GAMES[i], ink, 32, (79.4f - h) / 2, w, h);
+            x += Math.round(w) + 64 + 20;
+        }
         final View more = page.word(R.drawable.ad_takka_more, 0xFF1F6F5C, 116.2f, 861.1f, 244.1f, 51.3f);
         final AdKit.Box code = page.card(new AdKit.Card(s, ink, 44, 0, 0, 14, saffron), 1080, 150, 640, 800);
         square = code.card(new AdKit.Card(s, 0xFFFFFFFF, 28, 0, 0, 0, 0), 70, 70, 500, 500);

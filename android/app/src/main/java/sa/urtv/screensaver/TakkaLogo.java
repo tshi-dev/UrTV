@@ -18,7 +18,7 @@ final class TakkaLogo extends FrameLayout {
     static final int INK = 0xFF10302A, SAFFRON = 0xFFFFB020, MINT = 0xFF9FE1CB, PAPER = 0xFFF7FBF8, PALE = 0xFFE6F2EC;
     /** the website's moves: the hands and the bells once more, the whole logo from nothing */
     static final float AGAIN_MS = 1600, INTRO_MS = 2150;
-    private static final float A = .36f, O = .08f, HOUR = -115, MINUTE = 90, HALF = .66f, WIDE = 2.32f;   // the clock's radius and line, where the hands rest, half of the clock's square, the word's room
+    private static final float A = .36f, O = .08f, HALF = .66f, WIDE = 2.32f;   // the clock's radius and line, half of the clock's square, the word's room
     private static final Interpolator SPIN = new PathInterpolator(.3f, .1f, .3f, 1f);
     private static final float[] BELL_AT = {0, .15f, .3f, .45f, .6f, .8f, 1}, BELL_TURN = {0, 18, -14, 14, -12, 0, 0}, BELL_UP = {0, .1f, .1f, .1f, .1f, .04f, 0};
     private static final float BELL_H = .2625f;
@@ -93,7 +93,7 @@ final class TakkaLogo extends FrameLayout {
     /** the hands and the bells alone */
     void again(float ms) {
         float back = 1f - AdKit.part(ms, 0, 1000, SPIN);
-        minute.setRotation(MINUTE - 630 * back); hour.setRotation(HOUR - 120 * back);
+        minute.setRotation(-720 * back); hour.setRotation(-60 * back);   // two hours go by, and both stop on 12 exactly as the bells ring (Takka's owner)
         float p = Math.max(0f, Math.min(1f, (ms - 1000) / 600));
         int k = 0;
         while (k < BELL_AT.length - 2 && p >= BELL_AT[k + 1]) k++;
