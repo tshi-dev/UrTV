@@ -14,7 +14,7 @@ public final class UpdateText {
     public static final String DOWNLOADING = "جارٍ تنزيل التحديث والتحقق منه…";
     public static final String CONFIRM = "أكّد التثبيت على شاشة أندرويد بالريموت.";
     public static final String SHOW_CONFIRM = "اعرض شاشة التثبيت";
-    public static final String NOT_DONE = "ما اكتمل التحديث";
+    public static final String NOT_DONE = "ما تم التحديث";
     public static final String DECLINED = "ألغيت التثبيت.";
 
     /** R-288: what failed, in a plain sentence (the failure screen says it first, the AI assistant line last). One %s: the file's name. */

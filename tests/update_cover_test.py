@@ -36,8 +36,8 @@ check("the close is sent to the screensaver app only, and the cover takes it onl
 check("the cover listens for the home app's replace, presses Home from the front, and has a limit and Back",
       "Intent.ACTION_PACKAGE_REPLACED" in cover and 'addDataScheme("package")' in cover and "Intent.CATEGORY_HOME" in cover
       and "LIMIT_MS = 120_000" in cover and "handler.postDelayed(limit, LIMIT_MS)" in cover and "KeyEvent.KEYCODE_BACK" in cover)
-check("its line has its English", "يكمّل التحديث… ترجع الشاشة الرئيسية بعد لحظات\t" in (ROOT / "i18n/en/saver.tsv").read_text(encoding="utf-8")
-      and 'S.t("يكمّل التحديث… ترجع الشاشة الرئيسية بعد لحظات")' in cover)
+check("its line has its English", "جاري التحديث… ترجع الشاشة الرئيسية بعد لحظات\t" in (ROOT / "i18n/en/saver.tsv").read_text(encoding="utf-8")
+      and 'S.t("جاري التحديث… ترجع الشاشة الرئيسية بعد لحظات")' in cover)
 
 if not shutil.which("javac"):
     print("SKIP the cover's rules: no javac")

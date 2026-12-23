@@ -119,7 +119,7 @@
 يوجد تحديث جديد. اضغط ثبّت لينزّله التلفزيون ويتحقق منه.	An update is available. Press Install and the TV downloads and checks it.
 جارٍ التنزيل والتحقق من التوقيع…	Downloading and checking the signature…
 أكّد التثبيت على التلفزيون بالريموت.	Confirm the install on the TV with the remote.
-اكتمل التحديث.	Update complete.
+تم التحديث.	Updated.
 تعذّر التحديث.	Update failed.
 لا يوجد اتصال بالإنترنت أو الملف غير متاح.	No internet, or the file isn’t available.
 انرفض: توقيع الملف غير توقيع التطبيق المثبّت.	Refused: the file’s signature differs from the installed app’s.
@@ -128,7 +128,7 @@
 رُفض: تعذّرت قراءة الملف.	Refused: the file can’t be read.
 اسمح لتطبيق تلفزيونك بالتثبيت من إعدادات التلفزيون وجرّب مرة ثانية.	Allow Your TV to install apps in the TV’s settings, then try again.
 التحديث من التلفزيون ما يشتغل على هذا الجهاز. اطلب من مساعد الذكاء الاصطناعي على جهازك: حدّث تلفزيوني (github.com/tshi-dev/UrTV)	Updating from the TV doesn’t work on this device. Ask the AI assistant on your computer: update my TV (github.com/tshi-dev/UrTV)
-ما اكتمل التحديث. اطلب من مساعد الذكاء الاصطناعي على جهازك: حدّث تلفزيوني (github.com/tshi-dev/UrTV)	The update didn’t finish. Ask the AI assistant on your computer: update my TV (github.com/tshi-dev/UrTV)
+ما تم التحديث. اطلب من مساعد الذكاء الاصطناعي على جهازك: حدّث تلفزيوني (github.com/tshi-dev/UrTV)	The update didn’t finish. Ask the AI assistant on your computer: update my TV (github.com/tshi-dev/UrTV)
 ألغيت التثبيت على التلفزيون.	You cancelled the install on the TV.
 رفض مثبّت أندرويد الملف.	Android’s installer refused the file.
 المساحة ما تكفي.	Not enough storage.

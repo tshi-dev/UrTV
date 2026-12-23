@@ -348,7 +348,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 جارٍ تنزيل التحديث والتحقق منه…	Downloading and checking the update…
 أكّد التثبيت على شاشة أندرويد بالريموت.	Confirm the install on Android’s screen with the remote.
 اعرض شاشة التثبيت	Show the install screen
-ما اكتمل التحديث	The update didn’t finish
+ما تم التحديث	The update didn’t finish
 ألغيت التثبيت.	You cancelled the install.
 الإصدار المثبّت %s	Installed version %s
 تلفزيونك محدّث: %s	Your TV is up to date: %s
@@ -595,7 +595,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 روبل روسي	Russian ruble
 راند جنوب أفريقي	South African rand
 آخر تحديث %s	Updated %s
-اكتمل التحديث. اضغط للعودة إلى الشاشة الرئيسية.	The update is done. Press to go back to the home screen.
+تم التحديث. اضغط وترجع للشاشة الرئيسية.	The update is done. Press to go back to the home screen.
 اكتب الكمية	Type the quantity
 اكتب متوسط التكلفة	Type the average cost
 %s مهمة كحد أقصى	At most %s tasks

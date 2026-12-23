@@ -621,13 +621,13 @@
 صوري للألبوم فقط في شاشة التوقف	My photos for the album only in the screensaver
 ألبوم صوري	My photo album
 صورك واحدة بعد الأخرى بتلاشٍ ناعم، وتاريخ الصورة تحتها	Your photos one after another with a soft fade, and the photo’s date under it
-يكمّل التحديث… ترجع الشاشة الرئيسية بعد لحظات	Updating… the home screen is back in a moment
+جاري التحديث… ترجع الشاشة الرئيسية بعد لحظات	Updating… the home screen is back in a moment
 تطبيقات نرشّحها، وتثبّتها من هنا	Apps we suggest, installed from here
 تطبيقات مقترحة	Suggested apps
 تعذّر التنزيل، حاول مرة ثانية	Download failed, try again
 خلّ UrTV هي الشاشة الرئيسية	Make UrTV your home screen
 ✓ UrTV هو الشاشة الرئيسية	✓ UrTV is your home screen
-اضغط وكمّل إعداد تلفزيوني (دقيقتان)	Press and finish Set Up Your TV (two minutes)
+اضغط وخلّص إعداد تلفزيوني (دقيقتين)	Press and finish Set Up Your TV (two minutes)
 سينمائي	Cinema
 أفق	Horizon
 شفق	Dawn
@@ -1508,7 +1508,7 @@
 صلوا الجهتين المخصصتين لفريقكم على لوحة الخلايا السداسية قبل الفريق الآخر.	Connect your team's two sides of the hexagon board before the other team.
 على كل سؤال أسرع من يضغط زر الجرس في جواله هو من يجاوب. الجوالات تأخذ الفريقين بالتناوب.	On each question the first phone to press the buzzer answers; phones take the two teams in turn.
 لا نقاط: اللوحة هي التي تحسم.	No points: the board decides.
-أول فريق يكمل سلسلة متصلة بين جهتيه يفوز، وتُضاء السلسلة.	The first team to complete a connected chain between its sides wins, and the chain lights up.
+أول فريق يوصل سلسلة بين جهتيه يفوز، وتُضاء السلسلة.	The first team to complete a connected chain between its sides wins, and the chain lights up.
 الفريق الأول يصل يمين اللوحة بيسارها، والثاني أعلاها بأسفلها.	The first team joins right to left, the second top to bottom.
 الفريق صاحب الدور يحرّك الإطار بالأسهم إلى خلية حرّة ويضغط اختيار، ويظهر سؤال جوابه يبدأ بحرف الخلية.	The team in turn moves the frame to a free cell and presses OK: a question appears whose answer starts with the cell's letter.
 جاوبوا بصوت عالٍ. زر خيارات يُظهر خيارات كلها تبدأ بحرف الخلية، وزر اكشف الجواب يُظهره.	Answer aloud. The Options button shows choices that all start with the cell's letter. Reveal shows the answer.
@@ -2046,7 +2046,7 @@ tvOS	tvOS
 أعلى رقم: %s	The highest number: %s
 ما أحد كتب رقم	Nobody typed a number
 %s: +%s	%s: +%s
-ما اكتمل العدد: نقطة لكل واحد من الباقين	Not enough names: a point for everyone else
+العدد ناقص: نقطة لكل واحد من الباقين	Not enough names: a point for everyone else
 تسمعون آية كاملة وتعرفون من القارئ من بين أربعة.	Hear a whole verse and name its reciter from four.
 كل واحد يختار من جواله، لحاله أو مع فريقه. جواب الفريق هو اختيار أغلبه.	Everyone picks on their own phone, alone or with a team. A team's answer is what most of it picked.
 كل واحد لحاله: أول صح 3، الثاني 2، والباقي 1. الفرق: نقطة لكل فريق صح. الخطأ ما ينقص شي.	Each alone: first right 3, second 2, the rest 1. Teams: a point for each right team. A wrong answer takes nothing.
@@ -2110,12 +2110,12 @@ tvOS	tvOS
 ننزّل المقاطع	Downloading the clips
 المساحة ما تكفي على التلفزيون	There is not enough room on the TV
 ما فيه نت. المقاطع القديمة باقية	No internet. The old clips are still here
-انقطع النت، ويكمّل من نفس المكان	The internet dropped. It goes on from where it stopped
+انقطع النت، وإذا رجع نمشي من نفس المكان	The internet dropped. It goes on from where it stopped
 التنزيل واقف	The download is stopped
 تبدأ اللعبة أول ما يجهز %s مقطع	The game starts when %s clips are ready
 %s من %s ميجا	%s of %s MB
 رجوع للإعدادات	Back to settings
-كمّل التنزيل	Go on downloading
+نزّل الباقي	Go on downloading
 وقّف التنزيل	Stop the download
 %s مقطع	%s clips
 من قالها؟	Who Said It?

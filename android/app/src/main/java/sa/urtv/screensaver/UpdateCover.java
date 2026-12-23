@@ -56,7 +56,7 @@ public class UpdateCover extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         homeAtOpen = homeUpdatedAt();
-        String say = S.t("يكمّل التحديث… ترجع الشاشة الرئيسية بعد لحظات");
+        String say = S.t("جاري التحديث… ترجع الشاشة الرئيسية بعد لحظات");
         int cut = say.indexOf('…') + 1;   // the big line, then the short one
         GlassStyle.Look look = GlassSource.look(this);
         FrameLayout page = new FrameLayout(this);

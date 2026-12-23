@@ -71,7 +71,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 5. من جاوب صح يختار الحرف التالي (أو بالتناوب، حسب الإعداد). / Whoever was right picks the next letter (or by turns, per the setting).
 **بالجوالات** على كل سؤال أسرع من يضغط زر الجرس في جواله هو من يجاوب. الجوالات تأخذ الفريقين بالتناوب. / On each question the first phone to press the buzzer answers; phones take the two teams in turn.
 **النقاط** لا نقاط: اللوحة هي التي تحسم. / No points: the board decides.
-**النهاية** أول فريق يكمل سلسلة متصلة بين جهتيه يفوز، وتُضاء السلسلة. / The first team to complete a connected chain between its sides wins, and the chain lights up.
+**النهاية** أول فريق يوصل سلسلة بين جهتيه يفوز، وتُضاء السلسلة. / The first team to complete a connected chain between its sides wins, and the chain lights up.
 
 ## 7. خمّن الكلمة (Guess the Word)
 **الهدف** خمّنوا كلمة عربية من خمسة حروف في عدد محدود من المحاولات (6 افتراضيًا). / Guess a five-letter Arabic word in a limited number of tries (6 by default).

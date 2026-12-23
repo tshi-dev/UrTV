@@ -140,7 +140,7 @@ public class GuessActivity extends PartyActivity {
             TextView t = nameIn(typed[i], 46, w - 40, ok ? GameLook.WORD : GameLook.WHITE); f.addView(t, new FrameLayout.LayoutParams(-1, -1));
             root.addView(f, at(w, 116, x + (k % cols) * w, 460 + k / cols * 116));
         }
-        if (!none) said(game.succeeded() ? S.t("%s: +%s", names[game.winner], num(game.topBid)) : S.t("ما اكتمل العدد: نقطة لكل واحد من الباقين"), 706);
+        if (!none) said(game.succeeded() ? S.t("%s: +%s", names[game.winner], num(game.topBid)) : S.t("العدد ناقص: نقطة لكل واحد من الباقين"), 706);
         StringBuilder e = new StringBuilder(); for (String s : game.examples(8)) e.append(e.length() > 0 ? en ? ", " : "، " : "").append(s);
         if (e.length() > 0) { String s = S.t("من الجواب: %s", e.toString()); TextView t = centered(s, fitSize(s, 46, 1728, 130, 2), GameLook.LAMP, false); t.setMaxLines(2); root.addView(t, at(1728, 140, 96, 816)); }
         hints(S.t("اختيار"), S.t("الترتيب"), S.t("رجوع"), S.t("إيقاف مؤقت"));
