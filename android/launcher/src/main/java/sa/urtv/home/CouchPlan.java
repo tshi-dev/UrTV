@@ -48,6 +48,9 @@ final class CouchPlan {
         return new int[] {a, 1080 - CARD_BOTTOM - h, b - a, h};
     }
 
+    /** a card's own distance from the screen's bottom: the page's box stands {@code bottom} over it and is {@code height} tall, the card {@code top} down in it and {@code high} tall */
+    static int under(int bottom, int height, int top, int high) { return bottom + height - top - high; }
+
     /** the notice's box beside {@code cards} cards */
     static int[] noticeBox(String place, int cards, boolean rtl) {
         boolean big = ONE.equals(place) && cards > 0;

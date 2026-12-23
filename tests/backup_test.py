@@ -161,6 +161,15 @@ check("a restore: the screensaver first (if it refuses, the home's files are not
       fn(backup, "static String restore(").index('"phone_backup_restore"') < fn(backup, "static String restore(").index("put(Dock.prefs(c), home)")
       and "if (old != null && old.getClass() != x.getClass()) continue;" in backup and "return e.commit();" in backup
       and all(x in fn(backup, "static String restore(") for x in ("ConfigSnapshot.expire();", "Dock.CHANGED", "MainActivity.LOOK_CHANGED", "Dock.tellExtras(c);", "AdhanSync.reschedule(c)")))
+rs = fn(backup, "static String restore(")
+check("no screensaver app here: its parts are left out and the rest comes back, and it is said",
+      'if (!(saver.isEmpty() && games.isEmpty()) && !saverIsOurs(c)) { saver.clear(); games.clear(); left = "no_saver"; }' in rs
+      and rs.index('left = "no_saver"') < rs.index('"phone_backup_restore"') and '"no_saver".equals(failed)' in screen)
+check("the games' part alone fails: the screensaver's is written by then, so the rest goes on and everyone is told, never «ما رجعت» over half of it",
+      '"phone_games_restore", games)) left = "games";' in rs and rs.rstrip().endswith("return left;") and '"games".equals(failed)' in screen and rs.count('return "saver"') == 1)
+check("a file from the phone while the screen is saving or reading: it stays held and comes up after, with what the work ended with over it",
+      fn(screen, "private boolean fromPhone(").index("if (busy) return true;") < fn(screen, "private boolean fromPhone(").index("Backup.takePending()")
+      and screen.count("busy = false;") == 1 and screen.count("if (done(") + screen.count("if (!done(") == 5 and "verified && fromPhone(said)" in screen)
 check("the screensaver takes its part only from our signature (PHONE_SETTINGS), whole or not at all, never the tasks or the updates' keys",
       'case "phone_backup_restore":' in provider and "SettingsCopy.applyBackup(c," in provider
       and '"tasks", "taskSeq", "autoUpdate", "latestChannel", "latestVersion"' in copy and "if (!e.commit()) return -1;" in fn(copy, "static int applyBackup(")
@@ -177,6 +186,9 @@ check("/api/restore: raw bytes only (octet-stream), the session (cookie and head
       "application/octet-stream" in restore and "session(r)" in restore and "gate.required()" in restore and 'r.header("x-urtv-pin")' in restore
       and "control.actions().restore(" in restore and "Result.ok(\"on_tv\")" in phone_actions and "Backup.fromPhone(app, text)" in phone_actions
       and "hold(text);" in fn(backup, "public static String fromPhone(") and "BackupRule.decode(text)" in fn(backup, "public static String fromPhone("))
+pr = fn(phone_actions, "public Result restore(")
+check("another app in front on Android 10+ (no screen opens from behind it): the phone is told to press Home and send again, in both languages",
+      pr.index("SDK_INT < 29 || Foreground.current() != null") < pr.index("Backup.fromPhone(app, text)") and 'Result.fail("open_home")' in pr and page.count("open_home: '") == 2)
 check("the body of /api/restore is capped (256 KB) and only that route takes one that big", "MAX_RESTORE_BODY = 256 * 1024" in server
       and 'boolean restore = target.equals(RESTORE_PATH) && "application/octet-stream".equals(ct);' in server)
 check("/api/backup and /api/restore need a session (PhoneApi.sessionPaths)", '"/api/backup", PhoneServer.RESTORE_PATH}' in api and 'case "/api/backup":' in api)
