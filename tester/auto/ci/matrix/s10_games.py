@@ -1,5 +1,5 @@
 """10 every game of the list opened by itself and used with the remote, then «الوضع البسيط» on and off.
-The games are not exported: they are opened as the app's own user (run-as, a debug build) or as root."""
+open_games.py lets them be opened in this build; run-as and root are for a build without it."""
 import os
 import re
 import time
@@ -15,7 +15,7 @@ def games():
 
 def start(act):
     """opens one of our own screens; says which way worked, or ''"""
-    for how in (f"run-as {SAVER} am start --user 0 --activity-clear-task -n {SAVER}/.{act}", f"su 0 am start --activity-clear-task -n {SAVER}/.{act}", f"am start --activity-clear-task -n {SAVER}/.{act}"):
+    for how in (f"am start --activity-clear-task -n {SAVER}/.{act}", f"run-as {SAVER} am start --user 0 --activity-clear-task -n {SAVER}/.{act}", f"su 0 am start --activity-clear-task -n {SAVER}/.{act}"):
         said = out(how, 60)
         if any(w in said for w in ("Denial", "SecurityException", "not debuggable", "inaccessible", "not found", "does not belong")):
             continue   # this image does not let us in this way: the next one

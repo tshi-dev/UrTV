@@ -52,6 +52,9 @@ jobs:
           sed -i 's#https://c\.zadhm\.com#https://counts.invalid#' "$f"
           grep -q 'HOST = "https://counts.invalid"' "$f"
           ! grep -rn 'c\.zadhm\.com' android/app/src/main/java android/launcher/src/main/java --include=*.java | grep -vE ':[0-9]+: *(\*|//|/\*)'
+      # Android 10 and later let the test open no private screen from outside: in this build alone, which nobody installs, the game screens answer to it
+      - name: The game screens open for the test
+        run: python3 tester/auto/ci/matrix/open_games.py
       - name: Build the pages
         run: |
           python3 src/build.py
