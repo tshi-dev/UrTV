@@ -45,13 +45,16 @@ public class EngineGameActivity extends PartyActivity {
     private String q() { return eng.item().q.get(en); }
 
     private void start() {
-        closePhones(); eng = null;
-        if (def.items.isEmpty()) { toast(S.t("قريبًا")); go(Screen.SETUP); return; }
-        if (!openPhones()) { go(Screen.SETUP); return; }
+        keep(); eng = null;
+        if (def.items.isEmpty()) { closePhones(); toast(S.t("قريبًا")); go(Screen.SETUP); return; }
+        String[] same = samePeople(); if (same != null) { begin(same); return; }   // «العب مرة أخرى»
+        closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
     private void startWithPhones() {
-        String[] in = takeSeats(def.minPlayers, def.maxPlayers, S.t("اللعبة تتسع لعدد أقل من اللاعبين")); if (in == null) return;
+        String[] in = takeSeats(def.minPlayers, def.maxPlayers, S.t("اللعبة تتسع لعدد أقل من اللاعبين")); if (in != null) begin(in);
+    }
+    private void begin(String[] in) {
         int n = in.length;
         teams = def.teams && chips.get("teams") != null ? chips.picked("teams") == 0 ? 0 : chips.picked("teams") + 1 : 0;
         if (teams > n) teams = 0;

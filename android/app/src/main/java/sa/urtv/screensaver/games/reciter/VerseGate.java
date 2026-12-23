@@ -6,15 +6,17 @@ package sa.urtv.screensaver.games.reciter;
  */
 public final class VerseGate {
     public enum State { IDLE, WAIT, PLAYING, OVER }
-    private State state = State.IDLE; private boolean away, forGood;
+    private State state = State.IDLE; private boolean away, forGood, tried;
 
     public State state() { return state; }
     /** a verse is asked for: it waits until it may sound. Someone has just moved the game on, so a sound that was taken for good before may be asked for again. */
-    public void want() { state = State.WAIT; if (forGood) away = forGood = false; }
+    public void want() { state = State.WAIT; tried = false; if (forGood) away = forGood = false; }
     /** nobody took the sound from us: it may be asked for now */
     public boolean mayAsk() { return state == State.WAIT && !away; }
     /** the sound was given: the verse starts from its beginning */
     public boolean granted() { if (!mayAsk()) return false; state = State.PLAYING; return true; }
+    /** the player gave up on the file: true the first time, when the verse waits to be tried once more (a busy decoder, not a bad file) */
+    public boolean failed() { if (state != State.PLAYING || tried) return false; tried = true; state = State.WAIT; return true; }
     /** the sound was taken: true when the verse was playing and must stop now */
     public boolean loss(boolean good) { away = true; forGood = good; if (state != State.PLAYING) return false; state = State.WAIT; return true; }
     /** the sound came back: true when a verse waits for it */

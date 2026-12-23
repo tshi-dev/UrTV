@@ -120,14 +120,14 @@ public abstract class GameActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        h.removeCallbacks(loop); h.post(loop); scene.wake(); if (sounds != null) sounds.wake();
+        h.removeCallbacks(loop); h.post(loop); scene.wake(); if (sounds != null) sounds.wake(); if (phones != null) phones.room.shown(true);
         redraw();
         if (getIntent() != null && getIntent().getBooleanExtra("room", false)) { getIntent().removeExtra("room"); phonesPicked(1); boolean same = getIntent().getBooleanExtra("again", false); if (phonesWay() != null) { if (same) restart(phonesWay()); else phonesWay().run(); } }   // another screen of the same game sent the people here to play with the phones
     }
     /** HOME or another app in front: a round is paused, and a secret on the screen goes back behind its pass screen */
     @Override protected void onPause() {
         super.onPause();
-        h.removeCallbacks(loop); if (scene != null) scene.rest(); if (sounds != null) sounds.rest();
+        h.removeCallbacks(loop); if (scene != null) scene.rest(); if (sounds != null) sounds.rest(); if (phones != null) phones.room.shown(false);
         if (hand > 1) { hand = 1; handCount = null; }
         if (inPlay() && !pauseCard && hand == 0) openPause();
     }
@@ -176,7 +176,7 @@ public abstract class GameActivity extends Activity {
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
         if (k == KeyEvent.KEYCODE_MENU) {   // Menu opens «طريقة اللعب» (and closes it); in a round the game is paused first, a secret on the screen keeps it closed
-            if (e.getAction() == KeyEvent.ACTION_DOWN) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
                 if (howtoOpen) closeHowTo();
                 else if (howtoContent() != null && namesMode == 0 && hand == 0) { if (inPlay() && !pauseCard) openPause(); openHowTo(); }
             }
@@ -184,7 +184,7 @@ public abstract class GameActivity extends Activity {
         }
         int colour = k == KeyEvent.KEYCODE_PROG_RED ? 1 : k == KeyEvent.KEYCODE_PROG_GREEN ? 2 : k == KeyEvent.KEYCODE_PROG_YELLOW ? 3 : k == KeyEvent.KEYCODE_PROG_BLUE ? 4 : 0;
         if (colour != 0 && !howtoOpen && namesMode == 0 && !pauseCard && hand == 0) {   // the remote's colour keys: a game may use them as shortcuts (1 red, 2 green, 3 yellow, 4 blue)
-            if (e.getAction() == KeyEvent.ACTION_DOWN) { if (onColourKey(colour)) { colourUsed = colour; return true; } }
+            if (e.getAction() == KeyEvent.ACTION_DOWN) { if (e.getRepeatCount() > 0 && colourUsed == colour) return true; if (onColourKey(colour)) { colourUsed = colour; return true; } }
             else if (colourUsed == colour) { colourUsed = 0; return true; }
         }
         boolean back = k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE;
@@ -194,6 +194,7 @@ public abstract class GameActivity extends Activity {
         int dy = k == KeyEvent.KEYCODE_DPAD_UP ? -1 : k == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : 0;
         if (!(back || ok || dx != 0 || dy != 0)) return super.dispatchKeyEvent(e);
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;   // the key is ours whole: its release never reaches another screen
+        if ((ok || back) && e.getRepeatCount() > 0) return true;   // held down: one press, one step (it ran through the next player's secret, the answers, the pause card); the arrows go on
         if (howtoOpen) { if (back) closeHowTo(); else if (dy != 0 && howtoView != null) howtoView.scroll(dy); return true; }   // the panel: Back closes, ▲ ▼ scroll
         if (namesMode > 0) keyNames(back, ok, dx, dy);
         else if (joining) keyJoining(back, ok, dx != 0 ? dx : dy);
@@ -235,9 +236,9 @@ public abstract class GameActivity extends Activity {
 
     /** the card's lines: go on, the switch between the phones and the remote (a game that has both), end the round, home */
     private static final int GO_ON = 0, SWITCH = 1, END_ROUND = 2, HOME = 3;
-    /** every phone LEFT the round (not only silent): there is nobody to go on with, so the card has no «متابعة» and Back stays on it, until a phone comes back */
+    /** every phone LEFT the round (not only silent): there is nobody to go on with, so the card has no «متابعة» and Back stays on it, until a phone comes back; without a remote way there is no switch either */
     private boolean none;
-    private int[] pauseRows() { return none ? new int[] {SWITCH, END_ROUND, HOME} : otherWay() == null ? new int[] {GO_ON, END_ROUND, HOME} : new int[] {GO_ON, SWITCH, END_ROUND, HOME}; }
+    private int[] pauseRows() { return none && otherWay() == null ? new int[] {END_ROUND, HOME} : none ? new int[] {SWITCH, END_ROUND, HOME} : otherWay() == null ? new int[] {GO_ON, END_ROUND, HOME} : new int[] {GO_ON, SWITCH, END_ROUND, HOME}; }
     private void drawPause() {
         page(gone || none ? S.t("ما بقي جوال في اللعبة") : S.t("اللعبة متوقفة"), gameName()); company(GamePeople.THINK);
         String[] labels = {S.t("متابعة"), S.t("إنهاء الجولة"), S.t("الرئيسية")}; int[] rows = pauseRows();
@@ -316,7 +317,7 @@ public abstract class GameActivity extends Activity {
         if (in != null) { phonesPicked(1); goOn(in); }
     }
 
-    /** every phone out of a round is no dead end: at once when they all left, after a minute when they are only silent (asleep), the pause card comes up by itself on «كمّلوا بالريموت»; a phone that comes back closes it */
+    /** every phone out of a round is no dead end: at once when they all left, after a minute when they are only silent (asleep), the pause card comes up by itself on «كمّلوا بالريموت» (a game with phones only: on its first line); a phone that comes back closes it */
     static final long GONE_MS = 60000;
     private boolean gone; private long goneAt;
     /** {the phones that have not left, the ones that answer now} while the phones play a round; null when they do not */
@@ -326,11 +327,11 @@ public abstract class GameActivity extends Activity {
         return new int[] {phones.room.active(), here};
     }
     private void anyPhone(long now) {
-        int[] in = remoteWay() == null || !(inPlay() || gone) ? null : phonesHere(); if (in == null) { goneAt = 0; none = false; return; }
+        int[] in = !(inPlay() || gone) ? null : phonesHere(); if (in == null) { goneAt = 0; none = false; return; }
         if (none != (in[0] == 0)) { none = !none; if (pauseCard) { pauseSel = Math.max(0, pauseSel + (none ? -1 : 1)); redraw(); } }   // the first line goes or comes back: the focus stays on its own
         if (in[1] > 0) { goneAt = 0; if (gone && pauseCard) closePause(); gone = false; return; }
         if (goneAt == 0) goneAt = now;
-        if (!pauseCard && !howtoOpen && (in[0] == 0 || now - goneAt >= GONE_MS)) { gone = true; openPause(); pauseSel = none ? 0 : 1; redraw(); }   // on «كمّلوا بالريموت»
+        if (!pauseCard && !howtoOpen && (in[0] == 0 || now - goneAt >= GONE_MS)) { gone = true; openPause(); pauseSel = none || otherWay() == null ? 0 : 1; redraw(); }   // on «كمّلوا بالريموت», when there is one
     }
 
     // ---------------------------------------------------------------- the hand-over («غطّوا عيونكم»)
@@ -913,6 +914,8 @@ public abstract class GameActivity extends Activity {
         for (int i = 0; i < phones.room.count(); i++) if (!phones.room.connected(i)) return false;
         return true;
     }
+    /** the names of the last round's people, seat by seat, when they are all still here: «العب مرة أخرى» starts with them at once. Null: the room is opened anew. */
+    protected final String[] samePeople() { return allHere() ? phones.room.names().toArray(new String[0]) : null; }
     protected final void closePhones() { phoneLobby = joining = false; lobbyBtn = 0; seated.clear(); if (phones != null) { phones.close(); phones = null; } }
     @Override protected void onDestroy() { closePhones(); if (sounds != null) sounds.close(); if (root != null) root.removeAllViews(); if (scene != null) scene.close(); super.onDestroy(); }
 

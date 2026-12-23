@@ -47,16 +47,17 @@ public class LinkActivity extends PartyActivity {
 
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
     private void start() {
-        keep(); game = null; closePhones();
-        if (bank == null) { toast(S.t("قريبًا")); go(Screen.SETUP); return; }
-        if (remoteOn(chips)) { names = teamNames(2); who = cast(2, false); caps.round(); begin(); return; }
-        if (!openPhones()) { go(Screen.SETUP); return; }
+        keep(); game = null;
+        if (bank == null) { closePhones(); toast(S.t("قريبًا")); go(Screen.SETUP); return; }
+        if (remoteOn(chips)) { closePhones(); names = teamNames(2); who = cast(2, false); caps.round(); begin(); return; }
+        if (allHere()) { withPhones(); return; }   // «العب مرة أخرى»
+        closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
     private void startWithPhones() {
-        if (takeSeats(LinkGame.MIN_PLAYERS, LinkGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")) == null) return;
-        caps.round(); seats(); begin();
+        if (takeSeats(LinkGame.MIN_PLAYERS, LinkGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")) != null) withPhones();
     }
+    private void withPhones() { caps.round(); seats(); begin(); }
     /** the phones take the teams in turn: the first of each team is its captain (LinkCaptains); the characters beside the board are theirs */
     private void seats() {
         names = teamNames(2); int n = phones.room.count(); who = new int[2][]; caps.room(phones.room);

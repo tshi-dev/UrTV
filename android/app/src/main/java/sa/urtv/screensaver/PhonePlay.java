@@ -35,7 +35,8 @@ final class PhonePlay {
         }
     }
 
-    void close() { server.stop(); room.close(); }
+    /** first the room, so the phones hear «أُغلقت الغرفة» at their next question, then the server. A new room has a port of its own. */
+    void close() { room.close(); server.stopSoon(); }
 
     private static byte[] asset(Context c, String name) {
         try (java.io.InputStream in = c.getAssets().open(name)) { return Bounded.readAll(in, 4 << 20); } catch (Exception e) { return null; }

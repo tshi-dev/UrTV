@@ -138,7 +138,7 @@ public class Word5Activity extends GameActivity {
     /** one key, from the remote (`remote`: the focus follows) or from a phone: a letter, «حذف» or «إدخال», always in the one line */
     private void press(int k, boolean remote) {
         if (k == Word5Keys.DELETE) { if (game.delete()) { message = ""; typedChanged(); } return; }
-        if (k == Word5Keys.ENTER) { enterGuess(); return; }
+        if (k == Word5Keys.ENTER) { if (remote || !justWarned()) enterGuess(); return; }
         if (!game.type(letterOf(k), shownOf(k).charAt(0))) { play(QuizSound.LOW); return; }
         message = "";
         if (remote && game.typing().length() == Word5Text.LENGTH) { int was = keys.key(); keys.set(Word5Keys.ENTER); drawKey(was); drawKey(Word5Keys.ENTER); }   // a full row: the next OK enters it
@@ -146,7 +146,7 @@ public class Word5Activity extends GameActivity {
     }
     private void enterGuess() {
         if (game.typing().length() == Word5Text.LENGTH && !words.accepts(game.typing()) && !game.typing().equals(maybe)) {   // not in the list (a typo like «ابتثج»): said once, nothing is lost; the same word entered again is taken
-            maybe = game.typing(); message = S.t("مو في قائمة الكلمات، إدخال مرة ثانية إذا أنت متأكد"); shake = true; play(QuizSound.LOW); sendLine(); redraw(); return;
+            maybe = game.typing(); maybeAt = System.currentTimeMillis(); message = S.t("مو في قائمة الكلمات، إدخال مرة ثانية إذا أنت متأكد"); shake = true; play(QuizSound.LOW); sendLine(); redraw(); return;
         }
         maybe = "";
         Word5Game.Entered e = game.enter();
@@ -172,6 +172,9 @@ public class Word5Activity extends GameActivity {
         if (colour == 1) { if (game.delete()) { message = ""; typedChanged(); } return true; }
         return false;
     }
+    /** the second tap of a quick double «إدخال» from the phones comes before anyone has read the warning: it takes nothing */
+    private boolean justWarned() { return game.typing().equals(maybe) && System.currentTimeMillis() - maybeAt < WARN_MS; }
+    static final long WARN_MS = 1500; private long maybeAt;
     private String maybe = "";   // a guess that is not in the list: «إدخال» again takes it (the list is short, a real word may be missing)
 
     /** the keyboard key a letter key types: ة is ه, ى is ي and ء is ا (Word5Text folds them the same way) */

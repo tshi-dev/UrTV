@@ -33,13 +33,16 @@ public class DrawActivity extends PartyActivity {
     private void go(Screen s) { screen = s; mark(); redraw(); }
 
     private void start() {
-        closePhones(); game = null;
-        if (words == null) { toast(S.t("قريبًا")); go(Screen.SETUP); return; }
-        if (!openPhones()) { go(Screen.SETUP); return; }
+        keep(); game = null;
+        if (words == null) { closePhones(); toast(S.t("قريبًا")); go(Screen.SETUP); return; }
+        String[] same = samePeople(); if (same != null) { begin(same); return; }   // «العب مرة أخرى»
+        closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
     private void startWithPhones() {
-        String[] in = takeSeats(DrawGame.MIN_PLAYERS, DrawGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in == null) return;
+        String[] in = takeSeats(DrawGame.MIN_PLAYERS, DrawGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in != null) begin(in);
+    }
+    private void begin(String[] in) {
         names = in; who = cast(in.length, true);
         List<String> recent = new ArrayList<>(GamePrefs.recent(this, id())); Collections.reverse(recent);
         deck = new CharadesWords.Deck(words, true, chips.picked("kids") == 1, recent, rnd);
