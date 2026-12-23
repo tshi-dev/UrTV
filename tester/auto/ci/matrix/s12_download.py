@@ -101,8 +101,8 @@ def download(apk, pkg):
 
 def trust():
     """the state UrTV itself keeps (HomeTrust): state and the trial's step"""
-    t = out(f"run-as {HOME} cat files/setup/home-debt.txt files/setup/home-trial.txt 2> /dev/null")
-    f = dict(re.findall(r"^(\w+)=(.*)$", t, re.M))
+    d, t = [dict(re.findall(r"^(\w+)=(.*)$", out(f"run-as {HOME} cat files/setup/{n}.txt 2> /dev/null"), re.M)) for n in ("home-debt", "home-trial")]
+    f = d if d.get("state") else t   # an open debt speaks first (HomeTrust.read)
     return f.get("state", "none"), f.get("step", ""), f.get("why", "")
 
 
@@ -441,7 +441,7 @@ def setup(refuse=False):
             time.sleep(2)
         state, step, why = trust()[:3]
         left = off_apps() - before
-        if end.startswith("the setup itself"):
+        if end.startswith("the setup itself") or os.environ.get("CELL_FACTORY") == "box" and state in ("NONE", "none") and not left:
             result("12 refuse: the remote «does not work» after the apps went off", "INFO" if os.environ.get("CELL_FACTORY") == "box" else "FAIL", f"{end}; off {sorted(left) or 'none'}")
             return
         ok = refused and state == "FAILED" and went and not left and not front().startswith(HOME) and holder() != HOME
