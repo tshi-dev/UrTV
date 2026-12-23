@@ -61,6 +61,10 @@ g = lambda k: got.get(k, "")
 check("a TV that is fine: squares, Home, squares, a minute, squares; then ours is the home. No key was sent by us, the extra apps went off after the first squares, and the TV's timer was taken back",
       g("HEALTHY") == "DONE true steps=ASK,KEYS,HOME,KEYS_AFTER,WAIT,KEYS_LATE end=ours journal=done wanted=1 sentKeys=0 off=17 early=0 timer= disarmed=true", g("HEALTHY"))
 check("a Google TV that keeps the Home key: the add-on is set up inside the trial, Home is asked again, then it passes", g("GOOGLE") == "DONE steps=ASK,KEYS,HOME,WORKING,HOME_AGAIN,KEYS_AFTER,WAIT,KEYS_LATE extras=true told=[true] end=PASSED", g("GOOGLE"))
+check("R-621: a maker's home that opens itself over ours after each press of Home: the add-on's watch is turned on, Home is asked again, and only then it passes", g("MAKER") == "DONE steps=ASK,KEYS,HOME,KEYS_AFTER,WORKING,HOME_AGAIN,KEYS_AFTER,WAIT,KEYS_LATE told=[true] why= ours", g("MAKER"))
+check("... one that wins over the watch too: not passed, its home is back", g("MAKER_STUBBORN") == "FAILED steps=ASK,KEYS,HOME,KEYS_AFTER,WORKING,HOME_AGAIN,KEYS_AFTER told=[true] why=keys_after_home stock", g("MAKER_STUBBORN"))
+check("... ours chosen by hand on such a TV: no adb to turn the watch on, so not passed", g("MAKER_HAND") == "false keys_after_home", g("MAKER_HAND"))
+check("... the trial's own page over our home is no loss of Home, however slow the person", g("PAGE_BACK") == "DONE steps=ASK,KEYS,HOME,KEYS_AFTER,WAIT,KEYS_LATE", g("PAGE_BACK"))
 check("a command over the add-on lands after the rescue of another process: the rescue was not called done, and the next try takes Home back", g("LATECMD") == "said=true early=false marked=true landed=true over=true stock=true mark=[]", g("LATECMD"))
 sl = [l[9:] for l in run.stdout.splitlines() if l.startswith("SLOWLOOK ")]
 check("a slow look before a command over the add-on: looked again under a new mark that covers the command to its last moment; always slow: nothing is sent", sl == ["1 cut sent=true covered=true mark=true", "99 STOPPED sent=false covered=false mark=false"], sl)

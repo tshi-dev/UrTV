@@ -33,6 +33,12 @@ check("1. R2g: the app Home was pressed over, back within 1.5 s of our bring, ge
 check("1. not shipped from the tester's build: the forced key filter (R3 is a switch: on by default on a Google TV from build 413, tests/build413_test.py)",
       "want = true;" not in svc and "UrTVKey" not in svc and "if (e.getKeyCode() == KeyEvent.KEYCODE_HOME && homeKeyActive()) return homeKeyCaught(e);" in svc
       and 'getBoolean(ExtrasWords.HOME_KEY, false)' in svc)
+tell, page, trust = hook.split("static void tellWatch(Context c)")[1][:900], text(SETUP / "TrialActivity.java"), text(SETUP / "HomeTrust.java")
+check("R-621: our home coming up in the middle of a trial does not turn the watch off that the trial just turned on (fake TVs, Android 12 and 13)",
+      "|| HomeState.read(app).trialWatch();" in tell and 'boolean trialWatch() { return state == State.TRIAL && "1".equals(get("watch")); }' in trust)
+check("R-621: the TV's home that comes while the add-on asks again whether ours may be the home is looked at after the answer, but not in a pause of the watch",
+      "if (!s.watch.paused(System.currentTimeMillis())) s.starting = true; s.trust.off(); s.trusted(); s.askTrust(0);" in svc.split("static void trustChanged()")[1][:400])
+check("R-621: the trial hears when our home loses the keys", "if (!focused) { HomeTrial.LIVE.homeLeft(); return; }" in page)
 check("2. the home step is never skipped for old failures; «تراجع» and an update clear the count",
       "HomeFails.givenUp" not in eng and "clearFile(HomeFails.FILE);" in eng[eng.index("Result undo()"):] and "clearOldFails(app);" in hook
       and "sa.urtv.home.BuildConfig.VERSION_CODE" in hook)
