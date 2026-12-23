@@ -2270,11 +2270,13 @@ function adhanBarText(){
   }
   return '';
 }
+let AD_SAID = '';
 function tickAdhanBar(){
   const bar = document.getElementById('adbar'), t = adhanBarText();
   if(!bar) return;
   bar.hidden = !t;
   if(t) setText(bar, t);
+  if(t !== AD_SAID){ AD_SAID = t; tickPrayer(); }   // the panel changes in the same moment: alone it is drawn every 15 s, and said a minute more than the bar until then
 }
 
 // ---- «المهام» with a time: the card at the time asked

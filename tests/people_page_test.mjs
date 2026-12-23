@@ -137,6 +137,11 @@ for (const [name, q, w, h] of [['row', '&widget=1&frost=1&row=1&u=1', 1500, 190]
   const t = await shown(o.p), box = await o.p.evaluate(() => ({ text: document.getElementById('du-x').textContent, snd: document.getElementById('du-snd').offsetHeight, calls: window.__calls, clock: (() => { const a = document.getElementById('du').getBoundingClientRect(), b = document.querySelector('.clock').getBoundingClientRect(); return a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom; })() }));
   check('the adhan ends: the card, with its text, the prayer and the source', box.text === DUA.text && /دعاء الوسيلة/.test(t) && /بعد أذان المغرب/.test(t) && /رواه البخاري، ٦١٤/.test(t), t);
   check('no sound button while there is no file, the app is told to give it the keys, and it is not over the clock', box.snd === 0 && box.calls.pop() === true && !box.clock, JSON.stringify(box));
+  // the bar is looked at every 3 s and the panel every 15: they said «٨» and «٩» together until the panel's turn (4.3.8 too)
+  const both = () => o.p.evaluate(() => { const n = id => document.getElementById(id).textContent.match(/بعد (.*)/)[1]; return [n('adbar'), n('prayer-count')]; }), pairs = [await both()];
+  for (const m of [2.95, 3.02, 8.98, 9.05]) { await o.p.clock.setFixedTime(new Date(at(m))); await o.p.evaluate(() => adhanLiveTick()); pairs.push(await both()); }
+  check('to the iqama: the bar and the panel say the same minutes in the same moment', pairs.every(x => x[0] === x[1]) && new Set(pairs.map(x => x[0])).size > 2, JSON.stringify(pairs));
+  await o.p.clock.setFixedTime(new Date(at(2.5))); await o.p.evaluate(() => adhanLiveTick());
   await o.shot('555-dua');
   const took = await o.p.evaluate(() => [reminderKey('away'), document.getElementById('du').hidden, window.__calls.pop()]);
   check('any key closes it, and it does not come back for this prayer', took[0] === true && took[1] && took[2] === false && await shown(o.p) === '', JSON.stringify(took));
