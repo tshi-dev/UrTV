@@ -5,6 +5,7 @@ It has to stay the main screen: after Home from other apps, after a wait, after 
   refuse   the same setup, but the person says «my remote does not work» after the apps went off: the TV's own home and every app come back
 adb only watches and presses keys here. What the person does with a mouse or a settings switch and what had to be done by a command is said in the results."""
 import adbbridge
+import factory
 import functools
 import html
 import http.server
@@ -208,9 +209,13 @@ def fresh():
     for p in off_apps() - STATE.get("off_before", off_apps()):
         out(f"pm enable {p}")
     out("rm -f /data/local/tmp/urtv-apps-back")
-    out("pm enable com.google.android.tvlauncher; pm enable com.google.android.apps.tv.launcherx")   # the TV's own home first, whatever the setup did
+    if not STATE.get("factory"):
+        out("pm enable com.google.android.tvlauncher; pm enable com.google.android.apps.tv.launcherx")   # the TV's own home first, whatever the setup did
     for p in (HOME, SAVER, EXTRAS):
         out(f"pm uninstall {p}")
+    if STATE.get("factory"):
+        own = STATE["factory"]["home"]
+        out(f"cmd role add-role-holder --user 0 android.app.role.HOME {own}; cmd package set-home-activity --user 0 {own}/ci.factory.home.Desk")
     time.sleep(3)
     go_home()
     time.sleep(5)
@@ -336,6 +341,12 @@ def update(tag):
         stays(tag + " after the update and the restart")
 
 
+def old_web():
+    """the WebView's version when it is older than the 80 our screensaver needs (such a TV keeps its own screensaver, and the setup says so)"""
+    m = re.search(r"WebView package \(name, version\): \(\S+, (\d+)", out("dumpsys webviewupdate"))
+    return m.group(1) if m and int(m.group(1)) < 80 else ""
+
+
 def to_no():
     """«ريموتي ما يشتغل», with a mouse as such a person would"""
     ns = [n for n in nodes() if n[0].strip() in ("ريموتي ما يشتغل", words("ريموتي ما يشتغل"))]
@@ -352,7 +363,6 @@ def setup(refuse=False):
     if not port:
         result("12 setup on the TV", "SKIP", "this emulator's adb does not answer on the TV itself: the image, not the app; " + " ".join(out("getprop | grep -E 'adb|build.type'; id; cat /proc/net/tcp /proc/net/tcp6 | grep ' 0A '").split())[:600])
         return
-    STATE.setdefault("off_before", off_apps())
     before = off_apps()
     if not get_all(tag, only_home=True):
         return
@@ -372,7 +382,7 @@ def setup(refuse=False):
         prompts()
         if trust()[1] == "KEYS_AFTER" and not timer:   # the apps are off now, and the TV's own timer has to be running by itself
             went = off_apps() - before
-            timer = "timer runs" if "sleep 900" in out("ps -A -o ARGS 2> /dev/null") else "NO TIMER"
+            timer = "timer runs" if "sleep 1200" in out("ps -A -o ARGS 2> /dev/null") else "NO TIMER"
             shot(f"12-{tag}-after-clearing")
             if refuse:
                 time.sleep(2)
@@ -417,11 +427,17 @@ def setup(refuse=False):
     ok = state == "PASSED"
     have = {p: out(f"pm path {p}").strip().startswith("package:") for p in (SAVER, EXTRAS)}
     dream = out("settings get secure screensaver_components").strip()
-    result("12 setup: the home app alone brought the screensaver", "PASS" if have[SAVER] and SAVER in dream else "FAIL", f"installed {have[SAVER]}, chosen {dream}; the add-on installed {have[EXTRAS]}")
+    result("12 setup: the home app alone brought the screensaver", "PASS" if have[SAVER] and SAVER in dream else "INFO" if have[SAVER] and old_web() else "FAIL", f"WebView {old_web() or '80 or newer'}; installed {have[SAVER]}, chosen {dream}; the add-on installed {have[EXTRAS]}")
     result("12 setup: the extra apps are off", "PASS" if ok and left and timer == "timer runs" and not out("cat /data/local/tmp/urtv-apps-back 2> /dev/null").strip().isdigit() else "FAIL" if ok else "INFO",
            f"{len(left)} off: {' '.join(sorted(left))}; {timer or 'not reached'}; opened again {again}")
     result("12 setup on the TV makes UrTV the main screen", "PASS" if ok else "FAIL",
            f"adb on the TV: {port}; pressed {began}, plan accepted {start}, {end or 'no end page'} after {time.monotonic() - t:.0f} s; {state} {step} {why}, trial {done}; HOME resolves to {resolves()}, held by {holder()}; last words: {' / '.join(said[-3:])[:300]}")
+    if STATE.get("factory") and not ok:   # an odd TV may refuse; then it has to be as it was
+        go_home()
+        time.sleep(10)
+        f = front()
+        fine = f.startswith(STATE["factory"]["home"]) and not left and state != "TRIAL"
+        result("12 factory TV: UrTV did not become the home, and the TV is as it was", "PASS" if fine else "FAIL", f"Home opens {f}, still off {sorted(left) or 'none'}, state {state}; UrTV opens as an app: {out(f'am start -W -n {HOME_ACT}', 90) and ours_in_front()[1]}")
     if ok:
         press(("done", "تم"), 3)
         stays("setup")
@@ -431,6 +447,9 @@ def setup(refuse=False):
 
 
 def run():
+    if os.environ.get("CELL_FACTORY"):
+        factory.make()
+    STATE["off_before"] = off_apps()
     ok, o = install("downloader.apk")
     if not ok:
         result("12 the downloader", "BROKEN", o)

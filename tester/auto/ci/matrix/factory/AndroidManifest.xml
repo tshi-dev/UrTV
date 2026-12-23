@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a made-up maker's home for the odd fake TVs (factory.py): plain, and with the habits seen on cheap boxes. Built and used in CI only, under a random package name. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ci.factory.home" android:versionCode="1" android:versionName="1">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="28" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <application android:label="Smart TV" android:persistent="true">
+        <activity android:name="ci.factory.home.Desk" android:exported="true" android:launchMode="singleTask">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+        </activity>
+        <service android:name="ci.factory.home.Keeper" android:exported="true" />
+        <receiver android:name="ci.factory.home.Boot" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter></receiver>
+    </application>
+</manifest>
