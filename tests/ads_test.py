@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""4.4 the two ads (docs/ADS.md): who may see them (AdRule, run on a plain JVM), one switch each, «إعلان» on every one, the first focus and the ways of the
+"""4.4 the two ads (docs/ADS.md): who may see them (AdRule, run on a plain JVM), one switch each, the label «إعلان» on none (nobody pays for them), the first focus and the ways of the
 remote, no view that names a next focus (Android 8.0), movement only in front and never while the Quran plays, no network, no sound, small files, the QR codes'
 addresses, the words, the licences and the docs. SKIP of the first part without javac.   Run: python3 tests/ads_test.py"""
 import re, shutil, subprocess, tempfile
@@ -62,11 +62,10 @@ check("Zadhm's switch", len(re.findall(r"static final boolean ZADHM = (?:true|fa
 check("a page whose ad is off closes itself", "if (!a.takka) { finish(); return; }" in src["screensaver/TakkaActivity"] and "final boolean may = Ads.zadhm(app);" in src["home/ZadhmActivity"] and "if (!may) { finish(); return; }" in src["home/ZadhmActivity"])
 
 # ---- «إعلان», the words, the languages
-for n, pic in (("screensaver/ZadhmLine", "ad_zadhm_tag"), ("home/ZadhmBanner", "ad_zadhm_tag"), ("home/ZadhmActivity", "ad_zadhm_tag")):
-    check(f"«إعلان» is on it: {n}", "R.drawable." + pic in src[n] and 'S.t("إعلان: ' in src[n])
-check("«إعلان» is on it: screensaver/TakkaActivity", "tag(page" in src["screensaver/TakkaActivity"] and 'S.t("إعلان: ' in src["screensaver/TakkaActivity"])
+for n in ("screensaver/TakkaStrip", "screensaver/TakkaActivity", "screensaver/ZadhmLine", "home/ZadhmBanner", "home/ZadhmActivity"):   # the owner, 23 Dec 2026: nobody pays for them, so nothing is called an ad
+    check(f"no label «إعلان», and TalkBack says whose it is: {n}", "إعلان" not in src[n] and "_tag" not in src[n] and re.search(r'S\.t\("(?:تكّة، ألعاب تفهمك|زادهم، مكتبة باسم من تحب)"\)', src[n]))
 tags = [p for m in (AM, HM) for p in (m / "res/drawable").glob("ad_*_tag.xml")]
-check("the label's picture is the word «إعلان»", len(tags) == 3 and all("«إعلان»" in read(p).split("\n")[0] for p in tags), tags)
+check("the label's pictures are gone", not tags, tags)
 en = {m: dict(l.split("\t", 1) for l in read(ROOT / f"i18n/en/{m}.tsv").split("\n") if "\t" in l) for m in ("saver", "home")}
 for side, m in (("screensaver/", "saver"), ("home/", "home")):
     said = {w for n, s in src.items() if n.startswith(side) for w in re.findall(r'S\.t\("([^"]+)"\)', s)}
@@ -84,7 +83,7 @@ games = code(A / "QuizGamesActivity.java"); sett = code(A / "SettingsActivity.ja
 ask = body(games, "private void adAsk()")
 check("the games page starts on a game", "sel = GameRegistry.firstFocus(shown(), GamePrefs.last(this));" in games and "head =" not in body(games, "protected void onResume") + ask)
 check("games: Takka's small banner is asked for at every return, comes only with a yes while the page is in front, and goes with a no",
-      "adAsk();" in body(games, "protected void onResume") and "if (!a.takka) { if (ad != null) { ad = null; banner(null, null); } return; }" in ask and "if (!front || ad != null) return;" in ask and "front = false;" in body(games, "protected void onPause"))
+      "adAsk();" in body(games, "protected void onResume") and "if (!a.takka) { if (ad != null) { ad.stop(); ad = null; banner(null, null); } return; }" in ask and "if (!front) return;\n            if (ad != null) { ad.start(); return; }" in ask and "front = false;" in body(games, "protected void onPause"))
 check("games: the last of the title's buttons, so it moves nothing under the hand; down leaves it, a held OK opens nothing twice",
       games.count("BANNER}") == 2 and "if (dy > 0) { head = TILES; draw(); }" in body(games, "public boolean dispatchKeyEvent") and "else if (ok && e.getRepeatCount() == 0) press();" in games and "ad.focus(head == BANNER, L.ink)" in games)
 check("settings: never pushed in under the hand", "if (!front || adLine != null || (!adRoomOn && keyed)) return;" in sett)
@@ -131,7 +130,18 @@ check("nothing is drawn again as it moves", not [n for n, s in src.items() if re
 conf = src["screensaver/TakkaActivity"]; conf = conf[conf.index("class Confetti"):]
 check("the confetti: a few small views, only moved, turned and faded", 0 < int((re.search(r"MANY = (\d+)", conf) or re.search(r"i < (\d+)", conf)).group(1)) <= 16 and "onDraw" not in conf and ", 20, 20)" in conf and "setVisibility" not in conf and "setTranslationX" in conf)
 strip = src["screensaver/TakkaStrip"]
-check("the small banner of the new games page: its size, «إعلان», no movement", "W = 800, H = 128" in strip and 'words("إعلان"' in strip and "Move" not in strip)
+check("the small banner of the games page: its size, the whole logo with its clock, its two lines", "W = 800, H = 128" in strip and "new TakkaLogo(c, LOGO * scale" in strip and 'words("ألعاب تفهمك"' in strip and 'words(S.t("اضغط لمزيد من التفاصيل")' in strip)
+size, cx, cy, panel = (float(re.search(rf"\b{k} = ([\d.]+)", strip).group(1)) for k in ("LOGO", "CLOCK_X", "CLOCK_Y", "PANEL"))
+check("none of the logo is cut: the clock's square at the left, the word's room at the right, the bells and the feet", cx - .5 * size >= 12 and cx + 2.476 * size <= panel - 12 and cy - .66 * size >= 8 and cy + .42 * size <= 128 - 8, (size, cx, cy, panel))
+check("its corners: two ends beside each other, each round at its own, nothing dark under the light one", "put(new View(c), PANEL, 0, W - PANEL, H).setBackground(end(TakkaLogo.INK, !Dir.rtl()))" in strip and "setCornerRadii(" in strip and "setClipToOutline" not in strip)
+check("it moves: the logo comes, then its clock again and again, each after a fresh question", "TakkaLogo.INTRO_MS, AdGate.quiet(c)" in strip and "TakkaLogo.AGAIN_MS, AdGate.quiet(c), ms -> { logo.again(ms); name(ms); }" in strip and "if (!come.running() && !again.running()) { if (came) again.play(); else { came = true; come.play(); } }" in strip and int(re.search(r"EVERY = (\d+)", strip).group(1)) >= 5000)
+name = body(strip, "private void name(float ms)")
+check("a game's box as the website draws it (paper, a thick dark line, a hard shadow, the site's letters), its next name as the bells ring", "new AdKit.Card(scale, TakkaLogo.PAPER, 16, 3, TakkaLogo.INK, 4, TakkaLogo.SAFFRON)" in strip and len(re.findall(r"R\.drawable\.ad_takka_g[1-5]\b", strip)) == 5 and "TakkaLogo.AGAIN_MS) turning = false;" in name)
+check("a ring that never started (the Quran plays, the page left) changes no name", "if (ms == 0f && !turning) { turning = true; was = at; at = (at + 1) % names.length; }" in name and "if (!turning) return;" in name)
+chip = float(re.search(r"\bCHIP = (\d+)", strip).group(1)); wide = max(float(w) for w in re.findall(r"\{(\d+\.\d)f, \d+\.\df\}", strip)) * 25 / 38
+check("the widest name stands inside the box", "NAME = 25f / 38" in strip and wide <= chip - 2 * 3 - 12, (wide, chip))
+check("only in front, and no waiting round on a TV that wants no movement", "if (!front || !isAttachedToWindow()) return;" in strip and "if (AdKit.moves(getContext())) postDelayed(next, EVERY);" in strip and "removeCallbacks(next); come.stop(); again.stop();" in body(strip, "void stop()") and "stop();" in body(strip, "void onDetachedFromWindow()")
+      and "if (ad != null) ad.stop();" in body(games, "protected void onPause") and ask.count("ad.start();") == 2 and ask.count("ad.stop();") == 1)
 check("no confetti on a TV with little memory", "Prefs.ramTier(this) == Prefs.RAM_NORMAL ?" in src["screensaver/TakkaActivity"])
 for n, s, stop in (("settings", sett, "adLine.stop()"), ("«تلاوة»", til, "ad.stop()"), ("Takka's page", src["screensaver/TakkaActivity"], "move.stop()"), ("Zadhm's page", src["home/ZadhmActivity"], "move.stop()")):
     check(f"onPause stops it: {n}", stop in body(s, "void onPause()"))

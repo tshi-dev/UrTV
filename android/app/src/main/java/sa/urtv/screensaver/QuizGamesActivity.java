@@ -93,17 +93,19 @@ public class QuizGamesActivity extends Activity {
     private void light() { dark = GamePrefs.chose(this) && GamePrefs.nightNow(this); L = dark ? GameLook.of(this) : GameLook.PAPER; root.setBackgroundColor(dark ? L.paper : GameLook.SAND); }
     @Override protected void onResume() { super.onResume(); Counts.sendIfDue(this); boolean back = !front; front = true; scene.wake(); releaseChanged(); if (back && drawn > 0) { scene.on(!GamePrefs.simple(this)); draw(); } adAsk(); }
     /** another screen is in front: nothing moves behind it */
-    @Override protected void onPause() { front = false; scene.rest(); super.onPause(); }
+    @Override protected void onPause() { front = false; if (ad != null) ad.stop(); scene.rest(); super.onPause(); }
     @Override protected void onDestroy() { drawn = -1; painter.shutdownNow(); page.removeAllViews(); scene.close(); super.onDestroy(); }
 
-    /** Takka's small banner (docs/ADS.md), a still picture in the banner's place: the home app is asked at every return, and with kids mode or the lock on it goes */
+    /** Takka's small banner (docs/ADS.md) in the banner's place, moving only while this page is in front: the home app is asked at every return, and with kids mode or the lock on it goes */
     private void adAsk() {
         AdGate.ask(this, a -> {
-            if (!a.takka) { if (ad != null) { ad = null; banner(null, null); } return; }
-            if (!front || ad != null) return;
+            if (!a.takka) { if (ad != null) { ad.stop(); ad = null; banner(null, null); } return; }
+            if (!front) return;
+            if (ad != null) { ad.start(); return; }
             ad = new TakkaStrip(this, display, medium);
             Counts.add(this, "ad.takka.shown", 1);
             banner(ad, () -> startActivity(new Intent(this, TakkaActivity.class)));
+            ad.start();
         });
     }
 

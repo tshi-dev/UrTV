@@ -32,7 +32,7 @@ public class ZadhmActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().setWindowAnimations(0);
-        setTitle(S.t("إعلان: زادهم، مكتبة باسم من تحب"));
+        setTitle(S.t("زادهم، مكتبة باسم من تحب"));
         final int green = 0xFF1F4D33, ink = 0xFF14261C, line = 0xFFDCE6DF;
         final AdKit.Box page = new AdKit.Box(this);
         page.setBackgroundColor(0xFFFFFFFF);
@@ -50,7 +50,6 @@ public class ZadhmActivity extends Activity {
         square = code.card(new AdKit.Card(s, 0xFFFFFFFF, 18, 2, line, 0, 0), 52, 52, 396, 396);
         code.word(R.drawable.ad_zadhm_scan, ink, 83.2f, 481.9f, 332.6f, 44);
         code.card(new AdKit.Card(s, green, 10, 0, 0, 0, 0), 52, 574, 396, 82).word(R.drawable.ad_zadhm_site, 0xFFFFFFFF, 101.8f, 21.5f, 192.4f, 25);
-        page.card(new AdKit.Card(s, 0, 8, 2, green, 0, 0), 1675, 76, 72.6f, 36).word(R.drawable.ad_zadhm_tag, green, 15, 7.5f, 42.3f, 18.5f);
         final PathInterpolator up = new PathInterpolator(.2f, .7f, .2f, 1f), draw = new PathInterpolator(.3f, 0f, .1f, 1f), slide = new PathInterpolator(.2f, .8f, .2f, 1f);
         move = new AdKit.Move(page, 1900, Ads.QUIET, ms -> {
             AdKit.rise(logo, AdKit.part(ms, 100, 900, up), 24 * s); AdKit.rise(name, AdKit.part(ms, 100, 900, up), 24 * s);

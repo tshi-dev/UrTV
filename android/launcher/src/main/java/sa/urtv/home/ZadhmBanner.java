@@ -26,13 +26,11 @@ public final class ZadhmBanner extends AdKit.Box {
 
     private ZadhmBanner(Context c, AdKit.Card card) {
         super(c, card);
-        AdKit.button(this, card, S.t("إعلان: زادهم، مكتبة باسم من تحب"), v -> c.startActivity(new Intent(c, ZadhmActivity.class)));
+        AdKit.button(this, card, S.t("زادهم، مكتبة باسم من تحب"), v -> c.startActivity(new Intent(c, ZadhmActivity.class)));
         setFocusable(false);   // the screen's own first focus is a reciter (ready)
         word(R.drawable.ad_zadhm_logo, 0, 28, 28, 108, 108);
         final View slogan = word(R.drawable.ad_zadhm_slogan, 0xFFF4F0E8, 165.5f, 31.9f, 399.3f, 46.6f);
         final View what = word(R.drawable.ad_zadhm_what, 0xFFB7C2C7, 164.6f, 95.6f, 485.4f, 30.5f);
-        final AdKit.Box tag = card(new AdKit.Card(scale, 0, 8, 2, GOLD, 0, 0), 759.4f, 22, 72.6f, 36);
-        tag.word(R.drawable.ad_zadhm_tag, GOLD, 15, 7.5f, 42.3f, 18.5f);
         AdKit.Box round = put(new AdKit.Box(c), 0, 0, 860, 164);   // the gold line ends at the card's round corners
         round.setOutlineProvider(new ViewOutlineProvider() { @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), px(28)); } });
         round.setClipToOutline(true);
@@ -44,7 +42,6 @@ public final class ZadhmBanner extends AdKit.Box {
             AdKit.rise(this, AdKit.part(ms, 100, 900, up), 24 * scale);
             AdKit.rise(slogan, AdKit.part(ms, 300, 900, up), 24 * scale);
             AdKit.rise(what, AdKit.part(ms, 500, 900, up), 24 * scale);
-            AdKit.rise(tag, AdKit.part(ms, 500, 900, up), 24 * scale);
             line.setScaleX(AdKit.part(ms, 500, 1400, draw));
         });
         come.hold();

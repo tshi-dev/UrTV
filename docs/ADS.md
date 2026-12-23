@@ -1,12 +1,12 @@
 # The two ads · الإعلانان (4.4)
 
 Two friends' websites have a small ad in UrTV: **Takka** (takkagames.com) in the games list, and **Zadhm** (zadhm.com) in «تلاوة» and at the top of the settings.
-Every ad says «إعلان». Nothing is fetched for them and the TV never opens the website: the person scans a QR code with a phone. How often they are shown,
+Neither is paid for, so nothing says «إعلان» (the owner, 23 Dec 2026); should one ever be paid for, its label comes back first. Nothing is fetched for them and the TV never opens the website: the person scans a QR code with a phone. How often they are shown,
 opened and scanned is added up without a name or an id, and has a switch: [COUNTS.md](COUNTS.md).
 
 | Where | What | Code |
 |---|---|---|
-| The games page (`QuizGamesActivity`) | Takka's small banner beside the title, 800 x 128, still | `TakkaStrip` |
+| The games page (`QuizGamesActivity`) | Takka's small banner beside the title, 800 x 128: the whole logo with its clock, «ألعاب تفهمك», «اضغط لمزيد من التفاصيل», and a game's name in the website's own box | `TakkaStrip` |
 | OK on it | Takka's page: the logo's intro, the slogan, five games' names, the QR code | `TakkaActivity` |
 | «تلاوة» (`tilawah.MainActivity`) | Zadhm's banner in the empty corner | `ZadhmBanner` |
 | The settings (4.3.2, football, «كنبة», «tvOS») | Zadhm's thin line over everything | `ZadhmLine` (screensaver app) |
@@ -40,7 +40,7 @@ and no button there names itself: at an edge the way is empty and the key ends (
 
 ## Movement
 
-`AdKit.Move` is the one clock. It sets places, sizes, turns and alpha only. Takka's logo comes once on its page (the small banner stands still); Zadhm comes once and stands still.
+`AdKit.Move` is the one clock. It sets places, sizes, turns and alpha only. Takka's logo comes once on its page; on the small banner it comes once, then its clock's hands spin and its bells ring every 6 seconds (`TakkaStrip.EVERY`) and the next game's name comes into the box, each time after a fresh question. Zadhm comes once and stands still.
 
 - only while the screen is in front and the view is on it: `onPause` stops it and takes back a start that still waits, and so does leaving the window;
 - not when the TV's animations are off, not with «الوضع الخفيف» or on a weak TV, not while the Quran, the radio or an adhan plays: the finished picture stands there instead;
@@ -61,6 +61,6 @@ There the line is a row of that screen: its width (the list and the preview toge
 ## The small banner on the games page
 
 `TakkaStrip(context, display, medium)` takes the page's two fonts. It stands at the drawn place less `PAD` on each side, `W + 2 * PAD` by `H + 2 * PAD` (its ring needs the room), only when `AdGate.ask` answered `takka`.
-It is the last of the title's buttons: up from the games, then along the line. The page keeps the keys: `focus(has, ring)` shows the ring, and OK opens `TakkaActivity`. It never moves.
+It is the last of the title's buttons: up from the games, then along the line. The page keeps the keys: `focus(has, ring)` shows the ring, OK opens `TakkaActivity`, and `start()` / `stop()` say whether the page is in front. Its two ends lie side by side, each round at its own corners.
 
 Test: `python3 tests/ads_test.py`.

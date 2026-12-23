@@ -16,7 +16,6 @@ GOLD, GREEN = "#FFB8913A", "#FF1F4D33"
 # name, where, colour (white is tinted by the screen), the lines: font, px, right edge (or left, for Latin), baseline, words
 WORDS = [
     ("ad_takka_slogan", [APP], None, [("zain", 140, 1810, 485, "العاب تفهمك")]),
-    ("ad_takka_tag", [APP], None, [("zain", 28, 1146.1, 242.3, "إعلان")]),
     ("ad_takka_g1", [APP], None, [("zain", 38, 1775, 639, "تَكّة فيود")]),
     ("ad_takka_g2", [APP], None, [("zain", 38, 1528.9, 639, "كلمة اليوم")]),
     ("ad_takka_g3", [APP], None, [("zain", 38, 1248, 639, "السعر الصح")]),
@@ -25,9 +24,7 @@ WORDS = [
     ("ad_takka_more", [APP], None, [("zain", 46, 1806, 900, "وغيرها كثير")]),
     ("ad_takka_scan", [APP], None, [("zain", 52, 733.3, 794, "صوّر الكود بجوالك")]),
     ("ad_takka_site", [APP], None, [("zain-latin", 46, 344.2, 884, "takkagames.com")]),
-    ("ad_takka_name", [APP], None, [("lemonada", 62, 1844.5, 83.3, "تَكّة")]),   # games3.html: the light end's right edge at 1920, its top at 0
     ("ad_zadhm_slogan", [APP, HOME], None, [("tajawal-b", 46, 842, 156, "مكتبة باسم من تحب")]),
-    ("ad_zadhm_tag", [APP, HOME], None, [("tajawal", 21, 230.6, 135, "إعلان")]),
     ("ad_zadhm_line", [APP], None, [("tajawal", 28, 1380, 100, "مصحف وأذكار ومواقيت الصلاة على الجوال، من زادهم")]),
     ("ad_zadhm_what", [HOME], None, [("tajawal", 29, 842, 209, "زادهم: المصحف والتفسير الميسر والأذكار")]),
     ("ad_zadhm_name", [HOME], None, [("tajawal-b", 58, 1674, 171, "زادهم")]),
