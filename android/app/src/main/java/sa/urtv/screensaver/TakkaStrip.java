@@ -61,7 +61,7 @@ final class TakkaStrip extends AdKit.Box {
     private void name(float ms) {
         if (ms == 0f && !turning) { turning = true; was = at; at = (at + 1) % names.length; }
         if (!turning) return;
-        if (ms >= TakkaLogo.AGAIN_MS && seen < 900) at = was;   // ended before the names changed (the Quran began, the page left): the same name stays
+        if (ms >= TakkaLogo.AGAIN_MS && seen <= 1100) at = was;   // ended before the next name began to show (the Quran began, the page left): the same name stays
         seen = ms;
         names[was].setAlpha(1f - AdKit.part(ms, 900, 200, AdKit.OUT));
         AdKit.rise(names[at], AdKit.part(ms, 1100, 350, AdKit.OUT), 14 * scale);
