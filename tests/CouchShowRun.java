@@ -122,6 +122,18 @@ public final class CouchShowRun {
         boolean quiet = g.minutes == 0;
         d.scenes(scenes("night")); d.start(); g.drain();
         System.out.println("gone\t" + quiet + "\t" + (g.shows == 2 && g.front.time.equals("8:48")));
+        // «الوضع البسيط» without «تبديل المنظر»: of five scenes the first stays for good, its clock goes on; one that does not open is still asked for again
+        World h = new World(1, 0, "");
+        CouchShow k = new CouchShow(h, ScenePlan.NORMAL);
+        k.stay(CouchShow.HOLD); k.time("8:47"); k.scenes(scenes("night", "golden", "water", "fog", "dawn")); k.start(); h.drain();
+        boolean still = h.timer == null && h.shows == 1;
+        k.time("8:48"); h.drain(); k.stop(); k.start(); h.drain();
+        still &= h.timer == null && h.shows == 1 && h.front.time.equals("8:48");
+        k.stay(60);
+        World hb = new World(1, 1, "");
+        CouchShow kb = new CouchShow(hb, ScenePlan.NORMAL);
+        kb.stay(CouchShow.HOLD); kb.time("8:47"); kb.scenes(scenes("night", "golden")); kb.start(); hb.drain();
+        System.out.println("hold\t" + still + "\t" + (h.timer != null) + "\t" + (hb.none && hb.timer != null));
         // the minute over the home's own photo is said twice (couchMinute and CouchHome.tick): one clock is made; another photo or minute, or one that failed: again
         CouchShow.Once m = new CouchShow.Once();
         Object photo = new Object(), other = new Object();

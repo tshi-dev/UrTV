@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """4.4 beta 3: «الوضع الخفيف» on «تلقائي» also turns on where this TV shows it is weak (LiteAuto): memory running low with the home in front, a first frame
-slower than 8 s, a low-memory kill. Two signals within 7 days turn it on, 14 days with none turn it off; from the home's next start; said once; «تشغيل»,
+slower than 8 s, a low-memory kill. Two signals within 7 days make the home offer it (LiteOffer), 14 days with none end that; «تشغيل»,
 «إيقاف» and `dock.sh ramtier` still win. Nothing on the UI thread. The rule on a fake clock (tests/LiteAutoRun.java) and source pins.
 Run: python3 tests/lite_auto_test.py"""
 import shutil, subprocess, sys, tempfile
@@ -18,16 +18,15 @@ def text(p): return Path(p).read_text(encoding="utf-8")
 ram, main, cls, store, hook, rep, ra = (text(HOME / f) for f in ("Ram.java", "MainActivity.java", "CrashLoopStore.java", "LiteAutoStore.java", "setup/SetupHook.java", "Report.java", "ReportActivity.java"))
 tier = ram[ram.index("public static int tier(Context c) {"):]
 check("Ram.tier: the weak-TV signs never turn «الوضع الخفيف» on by themselves (the owner, 1 Dec: they are suggested), the person's choice and the tester's forced tier are as before",
-      "LiteAuto.on(" not in tier and 't = liteTier(t, sp.getString("lite", "auto"));' in tier and 'int f = named(sp.getString("force", ""));' in tier)
+      "LiteAuto.on(" not in tier and 't = liteTier(t, sp.getString("lite", "auto"), kept(c, sp));' in tier and 'int f = named(sp.getString("force", ""));' in tier)
 check("the signal of memory: onTrimMemory RUNNING_LOW or CRITICAL while the home is in front (not the background trims)",
       "if (resumed && level >= TRIM_MEMORY_RUNNING_LOW && level < TRIM_MEMORY_UI_HIDDEN) LiteAutoStore.note(this, LiteAuto.TRIM);" in main)
 check("the signal of a slow start: the first frame later than LiteAuto.SLOW_MS after the home opened (the crash counter's own times)",
       "if (was != null && was.openedAt > 0 && now - was.openedAt > LiteAuto.SLOW_MS) LiteAutoStore.note(c, LiteAuto.SLOW);" in cls)
 note = store[store.index("static void note("):store.index("static boolean on(")]
-check("nothing on the UI thread: a signal is written on lite-auto's own thread; the «said once» runs on the home's start thread",
-      "BG.execute(" in note and ".commit();" in note and "LiteAutoStore.tellOnce(app);" in hook and hook.index("LiteAutoStore.tellOnce(app);") > hook.index("private static void atHomeStartNow("))
-check("never silent: said once when it comes on (with why), and the report's Home line carries «lite=auto-on-t…»",
-      "p.getLong(TOLD, 0) == since" in store and "pendingText = String.format(S.tv(SAID), S.tv(why(LiteAuto.reasonKind(s, now))));" in store and '", lite=" + safe(lite)' in rep and "LiteAutoStore.report(this)" in ra)
+check("nothing on the UI thread: a signal is written on lite-auto's own thread; no notice of its own any more (the home's one message is LiteOffer's, tests/lite_offer_test.py)",
+      "BG.execute(" in note and ".commit();" in note and "LiteAutoStore" not in hook and "pending" not in store)
+check("the report's Home line carries «lite=auto-on-t…»", '", lite=" + safe(lite)' in rep and "LiteAutoStore.report(this)" in ra)
 check("Ram.java is shared with the add-on: LiteAuto goes with it (the add-on keeps no signals: no change there)", "'Ram.java', 'LiteAuto.java'" in text(ROOT / "android/extras/build.gradle"))
 
 if not shutil.which("javac"):
@@ -52,9 +51,8 @@ rl = store.split("public static String rowLine(Context c) {")[1].split("\n    }\
 npp = (ROOT / "android/launcher/src/main/java/sa/urtv/home/tilawah/NowPlayingProvider.java").read_text(encoding="utf-8")
 sa = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java").read_text(encoding="utf-8")
 nb = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/NowPlayingBridge.java").read_text(encoding="utf-8")
-check("the UI session's wording: the notice and the row's line, one set of reasons, no arrow or dash, tanween on the alif",
-      'S.n("لاحظنا إن التلفزيون يعلّق (%s مرتين هذا الأسبوع). نقترح «الوضع الخفيف»: افتح الإعدادات وشغّله، أو اختر «مو الحين».")' in store
-      and 'S.n("نقترح تشغيله: %s مرتين هذا الأسبوع")' in store and 'S.n("التشغيل كان بطيئًا")' in store and "←" not in store and "—" not in store)
+check("the UI session's wording: the row's line and its reasons, no arrow or dash, tanween on the alif",
+      'S.n("نقترح تشغيله: %s مرتين هذا الأسبوع")' in store and 'S.n("التشغيل كان بطيئًا")' in store and "←" not in store and "—" not in store)
 check("the row's line: only on «تلقائي» while this TV's signs say it is weak (a suggestion), from prefs, the same reasons as the notice",
       '"auto".equals(p.getString("lite", "auto"))' in rl and "LiteAuto.on(s, now)" in rl and "String.format(S.tv(ROW), S.tv(why(LiteAuto.reasonKind(s, now))))" in rl)
 check("the screensaver asks the home (lite_line, same key only) on a thread, once per return, and keeps «تلقائي، …» when there is no line",
@@ -71,18 +69,13 @@ check("the notice is the home's own (HomeNotice), never a Toast: a rectangle (8 
 check("timed and quiet: not focusable, read once, a 200 ms fade (none on a weak TV), gone after 6 s and taken off the root",
       "v.setFocusable(false);" in hn and "IMPORTANT_FOR_ACCESSIBILITY_YES" in hn and "announceForAccessibility(text)" in hn and "SHOW_MS = 6_000, FADE_MS = 200" in hn
       and "if (low) v.setAlpha(1f);" in hn and "root.removeView(v)" in hn)
-ln = ma.split("private void liteNotice() {")[1].split("\n    }\n")[0]
-check("shown at the home's resume after the first frame (AfterFrame), never over the adhan or a kick-off notice, marked told only once shown (off the UI thread)",
-      "AfterFrame.run(getWindow().getDecorView(), this::liteNotice);" in ma and "NowPlaying.adhanLive() || KickoffOverlay.showing()" in ln
-      and "HomeNotice.show(homeRoot, text, font(\"regular\"), Ram.low(this))" in ln and "LiteAutoStore.shown(this);" in ln
-      and "static boolean showing()" in ko and "BG.execute(" in store.split("static void shown(Context c) {")[1].split("\n    }\n")[0])
 dock = (ROOT / "optimize/dock.sh").read_text(encoding="utf-8")
 dr = (ROOT / "android/launcher/src/main/java/sa/urtv/home/DockReceiver.java").read_text(encoding="utf-8")
 mf = (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 cl = store.split("static String clear(Context c) {")[1].split("\n    }\n")[0]
-check("dock.sh lite-signals clear|status (the shell only, DUMP): the signals and the «said» mark forgotten, the person's choice left, a fixed word logged",
+check("dock.sh lite-signals clear|status (the shell only, DUMP): the signals forgotten, the person's choice left, a fixed word logged",
       'lite-signals:2) case "$2" in clear|status) send LITE_SIGNALS "--es mode $2"' in dock and 'case "sa.urtv.home.LITE_SIGNALS":' in dr
       and "LiteAutoStore.clear(c)" in dr and '<action android:name="sa.urtv.home.LITE_SIGNALS" />' in mf
-      and ".remove(KEY).remove(TOLD).commit()" in cl and '"lite"' not in cl and '"lite signals cleared"' in cl and '"lite signals clear failed"' in cl)
+      and ".remove(KEY).commit()" in cl and '"lite"' not in cl and '"lite signals cleared"' in cl and '"lite signals clear failed"' in cl)
 print("FAILED" if failed else "all passed")
 sys.exit(1 if failed else 0)

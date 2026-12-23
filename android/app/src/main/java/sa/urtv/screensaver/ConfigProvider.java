@@ -37,6 +37,8 @@ import java.util.List;
  *
  * 4.3: query .../homepacks gives the packs the home's wallpaper rotates (id, n, ours, rev; id "" and n 0 when none); openFile .../homepack/ID/N opens photo N of one of them, read only.
  *
+ * .../nextmatch: one row (line) with the followed teams' next match, none when there is none (the home's «الوضع البسيط»).
+ *
  * .../dreaming: one row (dreaming 1|0), whether the dream or its preview is on the screen (the home's «الأذان على شاشة التوقف فقط»).
  *
  * «تحكم من الجوال» (the launcher's phone control) uses call(), and only with PHONE_SETTINGS (signature, same key):
@@ -70,12 +72,18 @@ public class ConfigProvider extends ContentProvider {
             for (java.util.Map.Entry<String, Integer> e : set.entrySet()) h.addRow(new Object[] {e.getKey(), e.getValue(), p.homeOurs() ? 1 : 0, rev});
             return h;
         }
+        if (uri != null && uri.getPathSegments().size() == 1 && "nextmatch".equals(uri.getPathSegments().get(0))) {   // «الوضع البسيط»: the followed teams' next match in one line, asked only while its switch is on
+            MatrixCursor m = new MatrixCursor(new String[] {"line"});
+            String line = NextMatch.cached(getContext(), p, null);
+            if (line != null) m.addRow(new Object[] {line});
+            return m;
+        }
         if (isOwn(uri)) {
-            MatrixCursor o = new MatrixCursor(new String[] {"n", "mode", "rev", "dates", "home"});
+            MatrixCursor o = new MatrixCursor(new String[] {"n", "mode", "rev", "dates", "home", "dark"});
             StringBuilder dates = new StringBuilder();   // «ألبوم صوري»: the day each photo was added, comma separated, in the list's order; read (a stat of each file) only when the query asks for it
             int count = Own.count(getContext());
             if (projection == null || java.util.Arrays.asList(projection).contains("dates")) for (int k = 1; k <= count; k++) dates.append(k > 1 ? "," : "").append(Own.date(getContext(), k));
-            o.addRow(new Object[] {count, Own.mode(getContext()), p.ownRev(), dates.toString(), p.homeMineEffective()});   // «home»: what the HOME does with «صوري» (its own choice, else the mode above)
+            o.addRow(new Object[] {count, Own.mode(getContext()), p.ownRev(), dates.toString(), p.homeMineEffective(), p.nightPics() ? OwnDark.list(getContext()) : ""});   // «dark»: 4.4 «صور ليلية», the numbers of the dark ones (each measured once; never on the UI thread); «home»: what the HOME does with «صوري» (its own choice, else the mode above)
             return o;
         }
         if (isTasks(uri)) {
@@ -91,8 +99,8 @@ public class ConfigProvider extends ContentProvider {
         synchronized (Prefs.LOOK_LOCK) {   // 4.5: a look being written is read whole or not at all (Prefs.setPreset), never half
             // home_panel: the first card alone (what an older launcher reads); home_panels: all of them, "a,b,c" or "none"
             List<String> cards = p.homePanels();
-            MatrixCursor c = new MatrixCursor(new String[] {"fragment", "home_panel", "greeting", "home_panels", "adhan_bar", "listen_pill", "update_channel", "appearance", "update_bell", "watch_next", "look", "home_layout", "fav_bar", "pages_dark", "pills_hidden", "look_tweaks", "match_app", "page_zone", "city_chosen", "lite", "scene_packs", "scene_stay", "scene_time", "scene_weather", "home_bg", "home_clock", "apps_style", "key_apps", "kickoff", "greeting_name", "ui_smooth", "glass_size", "glass_rows", "card_fit", "apps_align"});
-            c.addRow(new Object[] {p.fragment(), cards.isEmpty() ? "none" : cards.get(0), p.greeting() ? "1" : "0", p.homePanel(), p.adhanBar() ? "1" : "0", p.listenPill() ? "1" : "0", p.updateChannel(), p.appearance(), p.updateBell() ? "1" : "0", p.watchNext() ? "1" : "0", p.look(), p.homeLayout(), p.favBar(), p.pagesDark() ? "1" : "0", p.pillsHidden(), p.tweaks(), p.matchApp(), p.pageZone(), p.cityChosen() ? "1" : "0", p.lite(), Prefs.join(p.scenePacks(), ","), p.sceneStay(), p.sceneByTime() ? "1" : "0", p.sceneByWeather() ? "1" : "0", p.homeBg(), p.homeClock(), p.appsStyle(), p.keyApps(), p.kickoffColumn(), p.greetingName(), p.uiSmooth() ? "1" : "0", p.glassSize(), p.glassRows(), cardFit(p, cards), p.appsAlign()});
+            MatrixCursor c = new MatrixCursor(new String[] {"fragment", "home_panel", "greeting", "home_panels", "adhan_bar", "listen_pill", "update_channel", "appearance", "update_bell", "watch_next", "look", "home_layout", "fav_bar", "pages_dark", "pills_hidden", "look_tweaks", "match_app", "page_zone", "city_chosen", "lite", "scene_packs", "scene_stay", "scene_time", "scene_weather", "home_bg", "home_clock", "apps_style", "key_apps", "kickoff", "greeting_name", "ui_smooth", "glass_size", "glass_rows", "card_fit", "apps_align", "lite_asked", "cards_place"});
+            c.addRow(new Object[] {p.fragment(), cards.isEmpty() ? "none" : cards.get(0), p.greeting() ? "1" : "0", p.homePanel(), p.adhanBar() ? "1" : "0", p.listenPill() ? "1" : "0", p.updateChannel(), p.appearance(), p.updateBell() ? "1" : "0", p.watchNext() ? "1" : "0", p.look(), p.homeLayout(), p.favBar(), p.pagesDark() ? "1" : "0", p.pillsHidden(), p.tweaks(), p.matchApp(), p.pageZone(), p.cityChosen() ? "1" : "0", p.lite(), Prefs.join(p.scenePacks(), ","), p.sceneStay(), p.sceneByTime() ? "1" : "0", p.sceneByWeather() ? "1" : "0", p.homeBg(), p.homeClock(), p.appsStyle(), p.keyApps(), p.kickoffColumn(), p.greetingName(), p.uiSmooth() ? "1" : "0", p.glassSize(), p.glassRows(), cardFit(p, cards), p.appsAlign(), p.liteAsked() ? "1" : "0", p.cardsPlace()});
             return c;
         }
     }
@@ -229,10 +237,11 @@ public class ConfigProvider extends ContentProvider {
                 return out;
             }
             case "phone_set": {
+                if (extras != null && "1".equals(extras.getString("lite_asked"))) { p.setLiteAsked(); out.putBoolean("ok", true); return out; }   // 4.4: «مو الحين» on the home's offer of «الوضع الخفيف»
                 android.content.Intent i = new android.content.Intent();
                 for (String k : new String[] {"city", "home_panel", "idle", "lang", "favbar"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
-                // the home's «الأسواق» page: the watchlist and the markets bar (the phone's API never sends these two)
-                for (String k : new String[] {"stocks", "markets"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
+                // the home's own pages: «الأسواق», «ترتيب الشاشة», the countdown's date (the phone's API never sends these)
+                for (String k : new String[] {"stocks", "markets", "lite", "cards_place", "countdown", "cdname"}) if (extras != null && extras.getString(k) != null) i.putExtra(k, extras.getString(k));
                 String r = SaverReceiver.set(c, p, i);
                 out.putBoolean("ok", r.startsWith("saved"));
                 out.putBoolean("idle_denied", r.startsWith("error: idle not allowed"));

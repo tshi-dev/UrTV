@@ -47,7 +47,7 @@ public class YourTvHubActivity extends Activity {
     /** «اللغة» or the look changed while the hub was open or behind another screen: it is built again in the new one (step 47: it kept its old language) */
     private void staleCheck() {
         if (prefs == null || isFinishing()) return;
-        if (CleanMask.state(this) != CleanMask.OFF) {   // «UrTV النظيف» came on while the hub was open (the home's answer reached us after the open): straight on our settings
+        if (CleanMask.state(this) != CleanMask.OFF) {   // «الوضع البسيط» came on while the hub was open (the home's answer reached us after the open): straight on our settings
             startActivity(new Intent(this, SettingsActivity.class));
             finish();
             return;
@@ -75,16 +75,16 @@ public class YourTvHubActivity extends Activity {
     protected void attachBaseContext(Context base) {   // the same direction rules as SettingsActivity: Arabic right to left, English left to right
         Context en = S.wrap(base);
         if (S.en()) { super.attachBaseContext(en); return; }
-        android.content.res.Configuration c = new android.content.res.Configuration(base.getResources().getConfiguration());
+        android.content.res.Configuration c = new android.content.res.Configuration(en.getResources().getConfiguration());
         c.setLocale(new java.util.Locale("ar"));
         c.setLayoutDirection(new java.util.Locale("ar"));
-        super.attachBaseContext(base.createConfigurationContext(c));
+        super.attachBaseContext(en.createConfigurationContext(c));
     }
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        if (CleanMask.state(this) != CleanMask.OFF) {   // «UrTV النظيف»: straight on our settings, no windows
+        if (CleanMask.state(this) != CleanMask.OFF) {   // «الوضع البسيط»: straight on our settings, no windows
             startActivity(new Intent(this, SettingsActivity.class));
             finish();
             return;

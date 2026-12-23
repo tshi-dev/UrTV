@@ -111,7 +111,7 @@ public class MatchesActivity extends Activity {
         final String wanted = HomeCardChoice.matchesUrl(frag, event) + (dark ? "&pagedark=1" : "");   // «صفحات الأسهم والمباريات داكنة»: the page in its dark theme
         new Thread(() -> {
             final String url = HomePage.fresh(syncApp, wanted);
-            runOnUiThread(() -> { if (web != null && !isDestroyed()) web.loadUrl(url); });
+            runOnUiThread(() -> { if (web != null && !isDestroyed()) web.loadUrl(ScreenFit.page(web, url)); });
         }, "matches-page").start();
         web.requestFocus();
     }

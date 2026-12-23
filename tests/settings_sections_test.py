@@ -50,7 +50,7 @@ check("every row is in its section's order (only the search's own row is not)",
 orders = {}
 blk = hub[hub.index("static final String[][] ORDER"):]
 blk = blk[:blk.index("};")]
-for m in re.finditer(r"\{(LANG|PLACE|LOOK|APPS|BUTTONS|PRAY|CONTENT|SAVER|FAMILY|UPDATE|PHOTOS), ((?:H \+ )?\"[^}]*)\},", blk):
+for m in re.finditer(r"\{(SIMPLE|LANG|PLACE|LOOK|APPS|BUTTONS|PRAY|CONTENT|SAVER|FAMILY|UPDATE|PHOTOS), ((?:H \+ )?\"[^}]*)\},", blk):
     orders[m.group(1).lower()] = [e for h, e in re.findall(r'(H \+ )?"([^"]+)"', m.group(2)) if not h]
 by = {}
 for n, c, _ in rows: by.setdefault(c, []).append(n)

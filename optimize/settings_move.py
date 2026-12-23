@@ -76,7 +76,7 @@ SWITCHES = ("greeting", "sunrise", "prayerbar", "wxmore", "pagesdark", "matchest
 MARKETS = ("tasi", "aramco", "spx", "btc", "gold", "gold21", "silver", "oil", "xrp")
 MAX_MARKETS = 4
 PANELS = ("shows", "prayers", "forecast", "hourly", "prayerrow", "nextprayer", "matches", "nextmatch", "matchday", "livenow", "minitable", "nextmatches", "yesterday", "weekend", "cuppath", "formula", "national", "verse", "hadith", "wisdom", "adhkar",
-          "stocks", "tasks", "year", "smart", "today", "album", "none")
+          "stocks", "tasks", "year", "smart", "today", "album", "countdown", "none")
 HOME_ONLY = ("nextprayer",)   # Prefs.homeOnly: offered on the home cards, never as the screensaver's panel
 HOME_CARDS = 3
 MAX_TEAMS = 40   # 4.4 the ceiling (FollowLimit.MAX_TEAMS; past 20 the TV warns once when the person adds one)

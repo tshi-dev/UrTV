@@ -18,7 +18,7 @@ import java.util.Comparator;
  */
 final class PhotoCache {
     static final String REPO = "https://raw.githubusercontent.com/tshi-dev/UrTV/" + BuildConfig.BRANCH + "/";
-    private static final String BUNDLED = REPO + "assets/backgrounds/", HOSTED = REPO + "photos/",
+    private static final String BUNDLED = REPO + "assets/backgrounds/", NIGHT = REPO + "assets/night/", HOSTED = REPO + "photos/",
         FONTS = REPO + "assets/fonts/";
     /** the owner's own photos (Own): not a real address, the page asks for N.jpg here and only this app answers */
     static final String OWN = "https://own.urtv.invalid/";
@@ -58,6 +58,10 @@ final class PhotoCache {
             if (url.startsWith(BUNDLED)) {
                 String name = safeName(url.substring(BUNDLED.length()));
                 return name == null ? null : jpeg(c.getAssets().open("backgrounds/" + name));
+            }
+            if (url.startsWith(NIGHT)) {   // 4.4 «صور ليلية»: our dark photos, in the app
+                String name = safeName(url.substring(NIGHT.length()));
+                return name == null ? null : jpeg(c.getAssets().open("night/" + name));
             }
             if (url.startsWith(HOSTED)) {
                 String name = safeName(url.substring(HOSTED.length()));

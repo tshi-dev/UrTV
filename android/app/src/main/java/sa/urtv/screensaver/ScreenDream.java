@@ -12,6 +12,8 @@ import android.widget.ImageView;
 
 /** The system screensaver: starts on the TV's own idle timer, any key wakes it. */
 public class ScreenDream extends DreamService {
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(ScreenFit.fit(b)); }   // a TV that says twice its density
+
     private WebView web;
     private final RenderGuard guard = new RenderGuard();
     private boolean attached;

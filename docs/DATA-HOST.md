@@ -34,7 +34,7 @@ means the app is as before.
 
 | file | app | what it does | rules |
 |---|---|---|---|
-| `notices/announcements.json` | home (`NoticeRule`) | one short line in the home's top bar | only when the bar has nothing else to say; never while our tilawah or adhan plays, in kids mode or «UrTV النظيف»; each id once; no links; 140 characters |
+| `notices/announcements.json` | home (`NoticeRule`) | one short line in the home's top bar | only when the bar has nothing else to say; never while our tilawah or adhan plays, in kids mode or «الوضع البسيط»; each id once; no links; 140 characters |
 | `devices/devices.json` | home (`DeviceRule`, `DeviceDefaults`) | a model's defaults at the home's start | only where nothing is set; today `sound_opens_general_settings` (the TCL G07) |
 | `seasonal/seasonal.json` | screensaver (`Seasonal`, `PackStore`) | Ramadan, Eid, National Day photo packs | offered only between their days, first in the picker; the same zip checks as every pack; licensed only |
 | `prayer/adjustments.json` | screensaver (`PrayerFix`, `Prefs`) | minute corrections by country or city and date | through the same `adj=` as «تعديل وقت الصلاة», so the page, the home and the adhan move together; a prayer the person moved keeps the person's minutes; the settings screen says when one applies; −20..20 |

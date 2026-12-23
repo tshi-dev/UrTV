@@ -7,7 +7,7 @@ import android.content.pm.PackageManager;
  * 4.3.3 «بحث» on the home (the owner's list): the TV's own search, the one that looks inside the apps (Android TV's global search: films,
  * series and channels the installed apps offer to it). Off by default: the screensaver's settings «زر البحث» (or `saver.sh searchpill on`)
  * puts #searchpill=1 in the settings; then the round button sits before «الجوال» on any TV that answers one of these actions. Never in kids
- * mode (a search result opens any app) or on «UrTV النظيف»; behind the lock of the app that answers. Nothing is searched or sent by us.
+ * mode (a search result opens any app) or on «الوضع البسيط»; behind the lock of the app that answers. Nothing is searched or sent by us.
  */
 final class GlobalSearch {
     private GlobalSearch() { }

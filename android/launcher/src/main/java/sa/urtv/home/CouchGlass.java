@@ -30,6 +30,7 @@ final class CouchGlass {
         final boolean dark;   // the words at the top are dark over it (a pale sky), and how strong the shade behind them is (CouchPlan.top)
         final float top, lift;   // lift: what the digits need over a bright sky (CouchPlan.sky)
         Baked(Bitmap blur, int tint) { this(blur, tint, new float[] {0, 0, CouchPlan.SHADE_TOP}); }
+        boolean night;   // 4.4 «صور ليلية»: the words over it are in the soft white (CouchHome, TvosHome); set as it is made
         final int[] seen, soft;   // «tvOS» (TvosHome.bake): the photo under its shade, small, as it is and blurred, to measure words on; null in «كنبة»
         Baked(Bitmap blur, int tint, float[] sky) { this(blur, tint, sky, null, null); }
         Baked(Bitmap blur, int tint, int[] seen, int[] soft) { this(blur, tint, new float[] {0, 0, 0}, seen, soft); }
@@ -66,8 +67,8 @@ final class CouchGlass {
     Baked now() { return now; }
 
     /** off the UI thread: the photo as the screen shows it, small, under the look's shade, blurred once; {@code own}: the scene's own dark (-1: from its colours);
-     *  {@code fill}: the blurred copy the digits are filled with, {@code pale} and {@code digitsTop}: how and where they are drawn */
-    static Baked bake(Bitmap photo, Bitmap fill, boolean pale, int digitsTop, boolean weak, int own) {
+     *  {@code fill}: the blurred copy the digits are filled with, {@code pale}, {@code digitsTop} and {@code aside}: how and where they are drawn */
+    static Baked bake(Bitmap photo, Bitmap fill, boolean pale, int digitsTop, boolean weak, int own, boolean night, int aside) {
         if (photo == null) return new Baked(null, CouchPlan.tint(null));
         try {
             int w = GlassStyle.W, h = GlassStyle.H;
@@ -83,7 +84,7 @@ final class CouchGlass {
                 f.getPixels(in = new int[w * h], 0, w, 0, 0, w, h);
                 if (f != fill) f.recycle();
             }
-            float[] sky = CouchPlan.sky(px, in, w, h, tint, digitsTop, pale, Dir.rtl());
+            float[] sky = CouchPlan.sky(px, in, w, h, tint, digitsTop, pale, Dir.rtl(), night, aside);
             if (weak) return new Baked(null, tint, sky);
             px = CouchPlan.dimmed(px, w, h, tint, sky[0]);
             int[] shade = CouchPlan.shade(tint, sky[2]);

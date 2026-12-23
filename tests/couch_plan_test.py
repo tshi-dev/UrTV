@@ -18,7 +18,7 @@ def check(name, ok, detail=""):
 
 
 with tempfile.TemporaryDirectory() as tmp:
-    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *(str(HOME / f) for f in ("CouchPlan.java", "CouchDepth.java", "ScenePlan.java")), str(ROOT / "tests/CouchPlanRun.java")], check=True)
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *(str(HOME / f) for f in ("CouchPlan.java", "NightPics.java", "CouchDepth.java", "ScenePlan.java")), str(ROOT / "tests/CouchPlanRun.java")], check=True)
     out = subprocess.run(["java", "-Dstdout.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.CouchPlanRun", str(MAIN / "assets/scenes/couch-clock.tsv"), str(ROOT / "tests/couch_ink_bands.png"), str(ROOT / "tests/couch_ink_bands.tsv"), str(ROOT / "tests/couch_digits_zone.png")], check=True, capture_output=True, encoding="utf-8").stdout
 rows = [l.split("\t") for l in out.splitlines()]
 get = lambda k: [r[1:] for r in rows if r[0] == k]
@@ -89,9 +89,10 @@ check("the words at the top are white like the digits, on the approved shade in 
 # ---- the wiring, in the source
 r = lambda n: (HOME / n).read_text(encoding="utf-8")
 stage, clock, glass, main, page = r("CouchStage.java"), r("CouchClock.java"), r("CouchGlass.java"), r("MainActivity.java"), r("CouchHome.java")
-make = stage[stage.index("public CouchShow.Shot make("):stage.index("private static CouchShow.Shot miss(")]
+make = stage[stage.index("public CouchShow.Shot make("):stage.index("private static Picture miss(")]
 check("the mountain is cut out of the clock's own bitmap (DST_OUT), no view of its own; no cut-out read: no scene", "PorterDuff.Mode.DST_OUT" in clock and 'return miss(s, "cut-out")' in make and "ImageView mask" not in stage)
-check("the weak TV has the mountain too: the tier decides the photo's size alone", make.count("tier") == 2 * make.count("decodeWidth(tier, w), tier != ScenePlan.NORMAL") == 4, make.count("tier"))
+check("the weak TV has the mountain too: the tier decides the photo's size alone", make.count("tier") - 2 == 2 * make.count("decodeWidth(tier, w), tier != ScenePlan.NORMAL") == 4   # and it is handed on once (4.4: the small picture of «الوضع البسيط» makes a scene the same way)
+      , make.count("tier"))
 draw = clock[clock.index("protected void onDraw"):]
 check("the darker sky under the digits is drawn by the clock's own view, before them: the two come and go together", draw.index("c.drawRect(") < draw.index("c.drawBitmap(art.bm") and "CouchPlan.dimmed(px, w, h, tint, sky[0])" in glass)
 check("the finished bitmap is copied to the screen pixel for pixel: no scale, no text on the GPU", "c.drawBitmap(art.bm, art.left, art.top, copy)" in draw and "drawText" not in clock and "scale(" not in draw)

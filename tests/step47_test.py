@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The tester's step 47 findings (build 222, a real TCL) that are pinned in the source: the update screen opened once (singleTop and a debounce), a clean-mode screen
-is not left behind the home, «UrTV النظيف» says when it is on, the two «صوري» tiles are named by where they show. (The hub's own findings are in your_tv_hub_test, the
+is not left behind the home, «الوضع البسيط» says when it is on, the two «صوري» tiles are named by where they show. (The hub's own findings are in your_tv_hub_test, the
 clean mask's exact restore in clean_mode_test.)"""
 import sys
 from pathlib import Path
@@ -21,12 +21,13 @@ check("UpdateActivity is created once: singleTop, the result's intent singleTop 
 check("the clean-mode screens (CleanActivity, FactoryActivity) are out of recents and finish when Home is pressed (nothing stale to come back to the front when Settings opens later)",
       'android:name=".CleanActivity"' in man and man.split('android:name=".CleanActivity"')[1].split("/>")[0].count('android:excludeFromRecents="true"') == 1
       and man.split('android:name=".setup.FactoryActivity"')[1].split("/>")[0].count('android:excludeFromRecents="true"') == 1
-      and "protected void onUserLeaveHint()" in src("android/launcher/src/main/java/sa/urtv/home/CleanActivity.java") and "finish();" in src("android/launcher/src/main/java/sa/urtv/home/CleanActivity.java").split("protected void onUserLeaveHint()")[1][:120]
+      and all(f"class {x} extends MiniPage" in src(f"android/launcher/src/main/java/sa/urtv/home/{x}.java") and man.split(f'android:name=".{x}"')[1].split("/>")[0].count('android:excludeFromRecents="true"') == 1 for x in ("CleanActivity", "LayoutsActivity", "CardsActivity"))   # 4.4: the three pages share MiniPage
+      and "protected void onUserLeaveHint()" in src("android/launcher/src/main/java/sa/urtv/home/MiniPage.java") and "finish();" in src("android/launcher/src/main/java/sa/urtv/home/MiniPage.java").split("protected void onUserLeaveHint()")[1][:120]
       and "protected void onUserLeaveHint()" in src("android/launcher/src/main/java/sa/urtv/home/setup/FactoryActivity.java"))
 st = src("android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java")
 prov = src("android/launcher/src/main/java/sa/urtv/home/tilawah/NowPlayingProvider.java")
-check("the settings' «UrTV النظيف» row says «مفعّل» (the on/off rule: the value starts with the state word) while the mask is on: the home answers .../clean_on, read once per visit, the last answer kept, nothing set from there",
-      '"clean_on".equals(uri.getLastPathSegment())' in prov and 'getSharedPreferences("clean_mode"' in prov and "homeCleanSeen()" in st and '"مفعّل، الأساسيات بس، وبضغطة ترجع الشاشة كاملة"' in st and "nowplaying/clean_on" in st)
+check("the settings' «الوضع البسيط» row says «مفعّل» (the on/off rule: the value starts with the state word) while the mask is on: the home answers .../clean_on, read once per visit, the last answer kept, nothing set from there",
+      '"clean_on".equals(uri.getLastPathSegment())' in prov and "SimpleNow.on(" in prov and "homeCleanSeen()" in st and '"مفعّل، وبضغطة ترجع شاشتك مثل ما كانت"' in st and "nowplaying/clean_on" in st)
 ap = src("android/app/src/main/java/sa/urtv/screensaver/AppearanceActivity.java")
 check("the screensaver's and the home's «صوري» tiles are named by where they show (…في شاشة التوقف, …في الرئيسية): never the same name one above the other",
       'w("صوري في شاشة التوقف")' in ap and 'w("صوري في الرئيسية")' in ap and 'w("صوري فقط في الرئيسية")' in ap and 'w("بدون صوري في الرئيسية")' in ap

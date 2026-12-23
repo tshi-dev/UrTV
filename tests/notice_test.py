@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """4.3.3 (4) remote notices on the home (urtv-data notices/announcements.json, NoticeRule): at most one at a time, only when the top bar has
-nothing else to say, never while our tilawah or adhan plays, never in kids mode or «UrTV النظيف», each id once (its first visit), within its
+nothing else to say, never while our tilawah or adhan plays, never in kids mode or «الوضع البسيط», each id once (its first visit), within its
 days and app versions, no links, 140 characters at most; «تم» or Back hides a dismissible one. Runs NoticeRule on a plain JVM."""
 import shutil
 import subprocess
@@ -24,14 +24,14 @@ upd = m[m.index("private void updateHomeNudge(boolean takeFocus)"):]
 upd = upd[:upd.index("\n    }\n")]
 check("the bar's own messages first: a notice only when the update, the city and the nudge say nothing, never in kids mode",
       "NoticeRule.Notice notice = show || kids ? null : dueNotice();" in upd and upd.index("boolean show = ") < upd.index("dueNotice()"))
-check("«UrTV النظيف»: no notices (the bar is hidden before anything is asked)", upd.index("if (cleanShown)") < upd.index("dueNotice()"))
+check("«الوضع البسيط»: no notices (the bar is hidden before anything is asked)", upd.index("if (cleanShown)") < upd.index("dueNotice()"))
 check("never over playback: not while our tilawah or adhan plays", "if (sa.urtv.home.tilawah.MusicService.carryOurPlaying()) return null;" in m)
 check("once per id: marked seen as it first appears, kept only for this visit (onPause ends it)",
       'np.edit().putStringSet("notice_seen", s).apply();' in m and "noticeOnScreen = null;   // 4.3.3: a notice was seen on this visit" in m)
 check("«تم» and Back hide a dismissible one; one that is not has no button and no focus to reach",
       "if (nudgeIsNotice) { dismissNotice(); return; }" in m and "if (nudgeIsNotice) { if (!noticeFixed) dismissNotice(); return; }" in m
       and "nudgeCard.setVisibility(noticeFixed ? View.GONE : View.VISIBLE);" in upd and "&& !noticeFixed;" in m)
-check("a notice never takes the focus by itself, and has no «لاحقاً»", "&& notice == null) nudge.post(" in upd and "nudgeLater.setVisibility(notice != null ? View.GONE : View.VISIBLE);" in upd)
+check("a notice never takes the focus by itself, and has no «لاحقاً»", "&& notice == null && !askLite) nudge.post(" in upd and "nudgeLater.setVisibility(notice != null ? View.GONE : View.VISIBLE);" in upd)
 check("its text in the app's language, the kept copy only (fetched in the background every 3 hours)",
       "nudgeAsk.setText(notice.text(S.en()));" in upd and "ContentFile.refresh(getApplicationContext(), NoticeRule.PATH, NoticeRule.NAME, 3 * 3600_000L);" in m
       and "NoticeRule.pick(notices.value(), day, BuildConfig.MARKETING, seen, noticeOnScreen)" in m and "notices.load(app);" in m)   # 4.4 (QA-10): the kept copy, loaded off the UI thread

@@ -54,8 +54,8 @@ check("that check sees the lines it is for", all(selves(x) for x in ("t.setNextF
 check("the home's large card too: the wiring all looks share leaves it no arrow to itself", "if (tv != null) for (int dir : new int[] {View.FOCUS_LEFT, View.FOCUS_RIGHT, View.FOCUS_UP, View.FOCUS_DOWN}) if (FocusLoop.id(t, dir) == t.getId()) FocusLoop.id(t, dir, View.NO_ID);" in read(LAUNCHER / "MainActivity.java"))
 rows = re.findall(r'new Row\((\S+?), "((?:[^"])*)", SettingsHub\.(\w+), "[^"]*", (true|false), (true|false), "([^"]*)", "([^"]*)"\)', th)
 hubjava = read(APP / "SettingsHub.java")
-check("the approved ten rows in their order and groups, then the three the picture has no place for", [r[1] for r in rows] == ["الشكل", "البطاقات", "الصور والمناظر", "الوضع البسيط", "الصلاة والأذان", "المباريات والأسهم",
-      "التطبيقات", "العائلة والقفل", "الريموت والأزرار", "اللغة والمدينة", "شاشة التوقف", "حول والتحديث", "بحث في الإعدادات"] and [i for i, r in enumerate(rows) if r[3] == "true"] == [4, 7, 10], rows)
+check("the approved ten rows in their order and groups, then the three the picture has no place for", [r[1] for r in rows] == ["الوضع البسيط", "الشكل", "البطاقات", "الصور والمناظر", "الصلاة والأذان", "المباريات والأسهم",
+      "التطبيقات", "العائلة والقفل", "الريموت والأزرار", "اللغة والمدينة", "شاشة التوقف", "حول والتحديث", "بحث في الإعدادات"] and [i for i, r in enumerate(rows) if r[3] == "true"] == [1, 4, 7, 10], rows)   # 4.4 the owner: «الوضع البسيط» is the first row of the settings, in a group of its own
 order = set(re.findall(r"^        \{([A-Z]+),", cut(hubjava, "ORDER = {", "\n    };"), re.M))
 check("every section of the settings has a way in", len(order) >= 8 and order <= {r[2] for r in rows}, order - {r[2] for r in rows})
 check("beside a row: one title and two short lines, each at most 45 letters", all(0 < len(x) <= 45 for r in rows for x in r[5:]), [x for r in rows for x in r[5:] if len(x) > 45])

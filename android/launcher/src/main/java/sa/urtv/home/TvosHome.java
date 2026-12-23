@@ -39,7 +39,7 @@ final class TvosHome implements TvosCards.Around {
     private final TextView temp, sky, city, clock;
     private final Dots dots;
     private final Plate plate;
-    private boolean light;
+    private boolean light, night;   // night: 4.4 «صور ليلية», the words in the soft white, with the photo that is there
 
     TvosHome(Activity a, FrameLayout hero, FrameLayout backdrop, int over, Typeface regular, Typeface medium, Host host) {
         this.a = a;
@@ -51,7 +51,7 @@ final class TvosHome implements TvosCards.Around {
         final boolean weak = Ram.low(a), rtl = Dir.rtl();
         glass = new CouchGlass(weak, new Skin());
         stage = new CouchStage(a, Ram.tier(a), medium, new CouchStage.Home() {
-            @Override public void glass(CouchGlass.Baked b, long ms) { glass.scene(b, stopped ? 0 : ms); measure(ms); }
+            @Override public void glass(CouchGlass.Baked b, long ms) { glass.scene(b, stopped ? 0 : ms); if (b.night != night) { night = b.night; ink(); dots.invalidate(); } measure(ms); }
             @Override public void photos(boolean wanted) { host.photos(wanted); }
             @Override public void moved() { }
         }, photo -> bake(photo, weak, rtl));
@@ -129,7 +129,8 @@ final class TvosHome implements TvosCards.Around {
     boolean light() { return light; }
 
     private void ink() {
-        int c = TvosPlan.ink(light);
+        int c = night && !light ? NightPics.INK : TvosPlan.ink(light);
+        clock.setTextColor(night ? NightPics.INK : 0xFFFFFFFF);
         temp.setTextColor(c);
         sky.setTextColor(c);
         city.setTextColor(CouchPlan.alpha(TvosPlan.CITY, c));
@@ -197,6 +198,7 @@ final class TvosHome implements TvosCards.Around {
             all.add(new TvosPlan.Line(clock.getLeft() * k, mid - h, clock.getRight() * k, mid + h, 1f, TvosPlan.WORDS_ASK));
         }
         if (dots.n > 1) { int[][] d = TvosPlan.dots(dots.n, dots.at, Dir.rtl()); all.add(new TvosPlan.Line(d[dots.at][0], TvosPlan.DOTS_TOP, d[dots.at][0] + d[dots.at][1], TvosPlan.DOTS_TOP + TvosPlan.DOT, 1f, TvosPlan.MARK_ASK)); }
+        if (b.night) for (int i = 0; i < all.size(); i++) { TvosPlan.Line n = all.get(i); all.set(i, new TvosPlan.Line(n.l, n.t, n.r, n.b, n.white, n.ask * CouchPlan.NIGHT_ASK)); }
         final TvosPlan.Line[] lines = all.toArray(new TvosPlan.Line[0]);
         if (b == askedOf && Arrays.equals(lines, asked)) return;
         asked = lines;
@@ -245,7 +247,7 @@ final class TvosHome implements TvosCards.Around {
         @Override public int under(CouchGlass.Baked b, int kind, boolean light, float[] box) {
             if (light || kind == TvosPlan.TRAY || b.soft == null) return 0;   // dark words on the light glass read by themselves; the tray has no words
             float a = TvosPlan.under(b.soft, GlassStyle.W, GlassStyle.H, box, b.blur == null ? TvosPlan.flat(kind, false) : TvosPlan.fill(kind, false), kind == TvosPlan.ROUND ? 1f : kind == TvosPlan.PILL ? 0.8f : 0.86f,
-                    kind == TvosPlan.ROUND ? TvosPlan.MARK_ASK : TvosPlan.WORDS_ASK);
+                    (kind == TvosPlan.ROUND ? TvosPlan.MARK_ASK : TvosPlan.WORDS_ASK) * (b.night ? CouchPlan.NIGHT_ASK : 1f));
             return a <= 0f ? 0 : CouchPlan.alpha(a, TvosPlan.TINT);
         }
     }
@@ -266,7 +268,7 @@ final class TvosHome implements TvosCards.Around {
             if (n < 2) return;
             int[][] d = TvosPlan.dots(n, at, Dir.rtl());
             for (int i = 0; i < n; i++) {
-                p.setColor(i == at ? 0xFFFFFFFF : TvosPlan.DOT_REST);
+                p.setColor(i == at ? night ? NightPics.INK : 0xFFFFFFFF : TvosPlan.DOT_REST);
                 c.drawRoundRect(px(d[i][0]), 0, px(d[i][0] + d[i][1]), px(TvosPlan.DOT), px(5), px(5), p);
             }
         }

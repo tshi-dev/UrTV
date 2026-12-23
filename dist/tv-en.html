@@ -3,9 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+ 
+(function(){ var f = +(/[#&]fit=([\d.]+)/.exec(location.hash) || [])[1], s = f / devicePixelRatio;
+  if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').content = 'width=device-width, initial-scale=' + s + ', minimum-scale=' + s + ', maximum-scale=' + s; })();
+</script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261222230002">
+<meta name="urtv-build" content="20261222232455">
 <title>Your TV Screen</title>
 <style>
   @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -71,6 +76,14 @@
   html.couch .mid .week.stocks{padding:0!important}
   html.couch li.cf .cfs{flex:0 0 auto;display:block;font-size:calc(var(--cs,24)*var(--u));line-height:1.5;text-align:right;color:var(--hsub,rgba(255,255,255,.86))}
   html.couch li.cf .cfs div{display:block;white-space:nowrap}
+  
+  html.couch{--fday:#ffd08a;--fup:#6fe39a;--fdn:#ff9a8f}html.couch.inkd{--fday:#b86a00;--fup:#137a3a;--fdn:#b3261e}
+  html.couch li.cf .cfg{position:relative;display:block;font-size:calc(22*var(--u));line-height:1.2;text-align:center;white-space:nowrap}
+  html.couch li.cf .cfg svg{display:block;width:calc(190*var(--u));height:calc(63*var(--u));overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  html.couch li.cf .cfg svg path{stroke-width:6}html.couch li.cf .cfg .tr{stroke:var(--hink,#fff);opacity:.28}html.couch li.cf .cfg .dn{stroke:var(--fday)}html.couch li.cf .cfg circle{fill:var(--hink,#fff)}
+  html.couch li.cf .cfg.arc i{position:absolute;right:0;left:0;bottom:calc(-8*var(--u));font-style:normal}
+  html.couch li.cf .cfg.ln svg{width:calc(160*var(--u));height:calc(40*var(--u));margin:0 auto calc(8*var(--u))}html.couch li.cf .cfg.ln path{stroke-width:4;stroke:var(--fup)}html.couch li.cf .cfg.ln.dw path{stroke:var(--fdn)}html.couch li.cf .cfg.ln i{font-style:normal}
+  html.couch li.cf .cfg.hrs{display:grid;grid-auto-flow:column;gap:0 calc(16*var(--u));grid-template-rows:auto auto;line-height:1.5}html.couch li.cf .cfg.hrs i{font-style:normal}html.couch li.cf .cfg.hrs b{font-weight:500;color:var(--hink,#fff)}
   html.couch .week.cfalb{display:flex!important;align-items:center;justify-content:space-between;padding:0 calc(28*var(--u))!important}
   html.couch .week.cfalb > .hd{display:block!important;flex:1 1 auto;padding:0!important;margin:0!important;font-weight:400;font-size:calc(22*var(--u));color:var(--hsub)}
   html.couch .week.cfalb > ul{flex:0 0 auto;width:calc(180*var(--u));height:calc(100*var(--u))!important}
@@ -78,7 +91,21 @@
   html.couch .week.cfalb li.alb .af{width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border-radius:calc(16*var(--u))!important}
   html.couch .week.cfalb li.alb .ac{display:none!important}
   html.couch .week.cfalb li.alb.none{font-size:calc(22*var(--u));white-space:normal}
-  html.couch .week.lf{box-shadow:inset 0 0 0 calc(4*var(--u)) var(--hink,#fff)!important}
+  
+  html.couch.col .mid,html.couch.col .mid.n2,html.couch.col .mid.n3{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(0,1fr)!important;gap:calc(22*var(--u))!important}
+  html.couch.col .mid .week{grid-row:auto!important;height:100%!important}
+  html.couch.big .mid,html.couch.big .mid.n2,html.couch.big .mid.n3{display:flex!important;align-items:stretch;gap:calc(56*var(--u))!important;padding:0 calc(40*var(--u))!important;box-sizing:border-box}
+  html.couch.big .mid .week{flex:1 1 0;width:auto!important;min-width:0}
+  html.couch.big .mid .week.fact{flex:0 0 auto;max-width:calc(320*var(--u))!important}
+  html.couch.big .week li.cf{padding:0!important}
+  html.couch.big li.cf .cfl{font-size:calc(24*var(--u)*var(--cl,1))}
+  html.couch.big .week.fact li.cf .cfl{font-size:calc(22*var(--u)*var(--cl,1))}
+  html.couch.big li.cf .cfm em{font-style:normal;font-weight:400;font-size:calc(28*var(--u));-webkit-margin-start:calc(28*var(--u));margin-inline-start:calc(28*var(--u));color:var(--hsub,rgba(255,255,255,.86))}
+  html.couch.widget .mid .week.lf{box-shadow:inset 0 0 0 calc(4*var(--u)) var(--hink,#fff)!important}
+  html.couch.big.widget .mid .week.lf{box-shadow:none!important;z-index:0;overflow:visible!important}
+  html.couch.big .week.lf::before{display:block!important;z-index:-1!important;content:'';position:absolute;top:calc(14*var(--u));bottom:calc(14*var(--u));right:calc(-20*var(--u));left:calc(-20*var(--u));border:0;border-radius:calc(22*var(--u));background:none;box-shadow:inset 0 0 0 calc(4*var(--u)) var(--hink,#fff)}
+  html.couch .mid .week.held{background:rgba(128,128,128,.34)!important;border-radius:calc(28*var(--u))}
+  html.couch.big .mid .week.held{background:none!important}html.couch.big .mid .week.held.lf::before{background:rgba(128,128,128,.34)}
   
   html.hero .mid,html.hero .mid.n2,html.hero .mid.n3{display:block!important;height:100vh!important;min-height:0!important;padding:0!important;margin:0!important}
   html.hero .mid .week{position:absolute!important;top:0;left:0;bottom:0;right:0;display:block!important;width:100%!important;max-width:none!important;height:100vh!important;min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:none!important;zoom:1!important;color:#fff;overflow:visible;animation:hin .35s ease-out}
@@ -99,6 +126,7 @@
   html.hero li.hf .hs{font-weight:400;font-size:calc(var(--hs,30)*var(--u));line-height:1.35;margin-top:calc(12*var(--u));opacity:.86;white-space:nowrap}
   html.hero li.hf .hs.two{white-space:normal}
   html.hero li.hf .brk,html.hero li.hf .brk span{overflow-wrap:break-word!important}   
+  html.hero li.hf .hs .cfg{display:inline-block;-webkit-margin-start:calc(24*var(--u));margin-inline-start:calc(24*var(--u));vertical-align:middle}html.hero li.hf .cfg svg{display:block;width:calc(160*var(--u));height:calc(40*var(--u));overflow:visible;fill:none;stroke:#6fe39a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}html.hero li.hf .cfg.dw svg{stroke:#ff9a8f}
   html.hero li.hf .hdot{font-size:0}
   html.hero li.hf .hdot::before{content:'';display:inline-block;width:calc(5*var(--u));height:calc(5*var(--u));margin:0 calc(9*var(--u));border-radius:50%;background:currentColor;vertical-align:calc(8*var(--u))}
   html.hero li.hf .hx{display:flex;margin-top:calc(18*var(--u));width:max-content}
@@ -747,6 +775,15 @@
   .rm-b{flex:1;display:flex;align-items:center;justify-content:center;gap:.5em;font:inherit;font-weight:500;color:#1C2420;background:#fff;border:2px solid #D8DDD9;border-radius:.6em;padding:.7em .6em;cursor:pointer}
   .rm-b.on{outline:3px solid #1F8A5B;outline-offset:2px}
   .rm-b.go{background:#23996B;border-color:#23996B;color:#fff}
+  
+  html.nt body{--sand:#C9C1B4;--dim:#B8B0A3;--gold:#C9C1B4;--gold-2:#C9C1B4;--gold-3:#C9C1B4;--gold-hi:#C9C1B4;--gold-rgb:201,193,180;--hink:#C9C1B4;--hsub:#B8B0A3;--hacc:#C9C1B4;--haccrgb:201,193,180}
+  html.nt.hero .week li.hf,html.nt.hero .week.cfalb > .hd{color:#C9C1B4!important}html.nt.hero li.hf .hx .on b{border-bottom-color:#C9C1B4}
+  html.nt body .clock,html.nt body .clock .d,html.nt body .m span:not(.delta),html.nt body .subline,html.nt body .subline span,html.nt body #wx-temp,html.nt body .quote,html.nt body .quote .qt,html.nt body .src,html.nt body .big,html.nt body .big .num,html.nt body #prayer-count .sub,html.nt body #prayer-count b{color:#C9C1B4}
+  html.nt[class*="sd-"] .clock,html.nt .sd-line,html.nt .sd-line .n,html.nt .sd-line .n b,html.nt .sd-big-d,html.nt .sd-fdate,html.nt .sd-verse,html.nt .sd-verse .o,html.nt .sd-verse .s,html.nt .sd-dl .p,html.nt .sd-dl .p i,html.nt .sd-dl .p.next b,html.nt .sd-dl .p.next i,html.nt .sd-dl .right,
+  html.nt .sd-bar,html.nt .sd-bar .c b,html.nt .sd-bar .one .k,html.nt .sd-bar .one .r,html.nt .sd-wx,html.nt .sd-wx span{color:#C9C1B4}
+  html.nt .sd-bar .c.past b,html.nt .sd-bar .c.past i{color:#B8B0A3}html.nt .sd-bar .c.next{background:#C9C1B4}html.nt .sd-bar .c.next b{color:#1A1409}
+  html.nt .sd-dl .done,html.nt .sd-dl .now{background:#C9C1B4}
+  html.nt.sd-glass .clock{background:none;-webkit-text-stroke:0;filter:none}html.nt.sd-glass .clock *{color:#C9C1B4!important}
   .dimmer{position:fixed;top:0;left:0;bottom:0;right:0;background:#000;opacity:0;pointer-events:none;z-index:30;transition:opacity 6s linear}
   .stage{transition:transform 3s ease}
   .sc{color:var(--gold-3);letter-spacing:0}
@@ -1342,13 +1379,21 @@ const BGS = [
   {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/backgrounds/LAj90eAXOZA.jpg", c:"NEOM · Unsplash", d:0.96},
   {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/backgrounds/f5ZB0LHwi0s.jpg", c:"Hala AlGhanim · Unsplash", d:0.88}
 ];
+const NIGHTS = [
+  {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/night/rVC6O_gDE0Q.jpg", c:"NEOM · Unsplash", d:1},
+  {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/night/0rvKw0fDiHk.jpg", c:"NEOM · Unsplash", d:0.85},
+  {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/night/yUcH008GS6A.jpg", c:"NEOM · Unsplash", d:0.42},
+  {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/night/uqAUg1zvMXQ.jpg", c:"NEOM · Unsplash", d:0.36},
+  {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/night/seX13AzLqls.jpg", c:"NEOM · Unsplash", d:1},
+  {u:"https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/night/D1RR-UEnsjw.jpg", c:"BASHAER 🌟 · Unsplash", d:1}
+];
 const _Q = new URLSearchParams((location.hash || '').replace(/^#/, ''));
 if(_Q.get('clean'))document.documentElement.classList.add('clean','cl'+_Q.get('clean'));
 const _list = k => (_Q.get(k) || '').split(',').map(x=>x.trim()).filter(Boolean);
 const SEP = ' · ';
 const _num = (k, d) => { const v = parseFloat(_Q.get(k)); return isNaN(v) ? d : v; };
 const _tzOk = z => { try{ new Intl.DateTimeFormat('en',{timeZone:z}); return true; }catch(e){ return false; } };
-const CARD_KINDS = ['shows','prayers','forecast','hourly','prayerrow','nextprayer','matches','nextmatch','matchday','livenow','minitable','nextmatches','yesterday','weekend','cuppath','formula','national','verse','hadith','wisdom','adhkar','stocks','tasks','year','smart','today','album'];
+const CARD_KINDS = ['shows','prayers','forecast','hourly','prayerrow','nextprayer','matches','nextmatch','matchday','livenow','minitable','nextmatches','yesterday','weekend','cuppath','formula','national','verse','hadith','wisdom','adhkar','stocks','tasks','year','smart','today','countdown','album'];
 const CONFIG = {
   city: _Q.get('city') || 'Riyadh',
   latitude: _num('lat', 24.7136),
@@ -1412,6 +1457,8 @@ const CONFIG = {
   cdSchool: _Q.get('cd') === 'school',
   occasion: _Q.get('occasion') !== '0',
   nightDim: _Q.get('nightdim') !== '0',
+  nightPics: ['1', '2'].includes(_Q.get('nightpics')) ? _Q.get('nightpics') : '',
+  ownDark: _list('owndark').map(Number),
   verseMin: ({3:3, 10:10})[_Q.get('versemin')] || 0,
   verseKind: (v => v === 'verse' || v === 'hadith' ? v : 'both')(_Q.get('versekind')),
   lowram: _Q.get('lowram') === '1',
@@ -1460,6 +1507,7 @@ if(COUCH){
   r.style.setProperty('--u', (u > 0 && u < 8 ? u : Math.max(.25, (screen.height || 1080) / 1080)) + 'px');
   if(ok(_Q.get('hink'))) r.style.setProperty('--hink', _Q.get('hink'));
   if(ok(_Q.get('hsub'))) r.style.setProperty('--hsub', _Q.get('hsub'));
+  if(ok(_Q.get('hink')) && _Q.get('hink').match(/\d+/g).slice(0, 3).every(v => +v < 128)) r.classList.add('inkd');
 }
 document.documentElement.style.setProperty('--walldim', (CONFIG.wallDim / 100).toFixed(2));
 (() => {
@@ -1488,7 +1536,7 @@ const clockSubText = () => 'Time in ' + CONFIG.city + (CAL_LABEL[CONFIG.prayerMe
 CONFIG.panel2 = (p => CARD_KINDS.includes(p) && p !== 'nextprayer' && p !== CONFIG.panel ? p : 'none')(_Q.get('panel2') || '');
 const PAIR = !CONFIG.widget && CONFIG.clockSize === 'small' && CONFIG.panel !== 'none' && CONFIG.panel2 !== 'none';
 CONFIG.cards = (CONFIG.widget && _Q.has('home_panel') ? _list('home_panel') : PAIR ? [CONFIG.panel, CONFIG.panel2] : [CONFIG.panel])
-  .filter((k, i, a) => CARD_KINDS.includes(k) && a.indexOf(k) === i).slice(0, 3);
+  .filter((k, i, a) => CARD_KINDS.includes(k) && a.indexOf(k) === i).slice(0, CONFIG.widget && _Q.get('gallery') === '1' ? CARD_KINDS.length : 3);
 const PARTS_OFF = new Set((_Q.get('off') || '').split(',').filter(Boolean));
 const CARD_PART = {prayers: 'prayer', prayerrow: 'prayer', nextprayer: 'prayer', forecast: 'weather', hourly: 'weather', matches: 'matches',
   nextmatch: 'matches', matchday: 'matches', livenow: 'matches', minitable: 'matches', nextmatches: 'matches', yesterday: 'matches', weekend: 'matches',
@@ -1951,7 +1999,7 @@ async function loadPrayers(){
   renderPanel(false, 'prayers', 'adhkar', 'prayerrow', 'nextprayer');
 }
 
-const UNIT = {day: {one:'day', many:'days'}, hour: {one:'hour', many:'hours'}, min: {one:'min', many:'min'}, task: {one:'task', many:'tasks'}};
+const UNIT = {day: {one:'day', many:'days'}, hour: {one:'hour', many:'hours'}, min: {one:'min', many:'min'}, task: {one:'task', many:'tasks'}, point: {one:'point', many:'points'}, game: {one:'match', many:'matches'}};
 const unitOf = (n, u) => n === 1 ? u.one : u.many;
 const qty = (n, u) => `${ar(n)} ${unitOf(n, u)}`;
 function humanRemaining(sec){
@@ -3047,7 +3095,7 @@ function schoolNext(){
 }
 async function loadSchool(){
   if(!CONFIG.cdSchool) return;
-  try{ const c = JSON.parse(localStorage.getItem('school') || 'null'); if(c && c.at > Date.now() - DAY_MS && c.j){ SCHOOL = c.j; schoolNext(); renderSlot(); return; } }catch(e){}
+  try{ const c = JSON.parse(localStorage.getItem('school') || 'null'); if(c && c.at > Date.now() - DAY_MS && c.j){ SCHOOL = c.j; schoolNext(); renderSlot(); renderPanel(false, 'countdown'); return; } }catch(e){}
   try{
     const r = await fetchT(SCHOOL_URL, 15000);
     if(!r.ok) return;
@@ -3055,6 +3103,7 @@ async function loadSchool(){
     try{ localStorage.setItem('school', JSON.stringify({at: Date.now(), j: SCHOOL})); }catch(e){}
     schoolNext();
     renderSlot();
+    renderPanel(false, 'countdown');
   }catch(e){}
 }
 
@@ -3063,6 +3112,25 @@ function countdownDays(){
   const p = riyadhParts(), n = (Date.parse(CONFIG.cd + 'T00:00:00Z') - Date.UTC(p.y, p.mo - 1, p.d)) / 86400000;
   return n >= 0 ? n : null;
 }
+let CD_CACHE = {day:'', val:[]};
+function countdownList(){
+  const now = riyadhParts(), day = FMT_DATE.format(new Date()), out = [], own = countdownDays();
+  if(CD_CACHE.day !== day){
+    const val = [], noon0 = Date.UTC(now.y, now.mo - 1, now.d, 12);
+    const all = OCCASIONS.length + (CONFIG.national !== 'off' ? NATIONAL.length : 0);
+    for(let i = 0; i < 390 && val.length < all; i++){
+      const noon = noon0 + i * DAY_MS, h = hijriOf(hijriAt(new Date(noon - tzOffsetMs(noon)))), g = new Date(noon);
+      OCCASIONS.forEach(o => { if(h.m === o.hm && h.d === o.hd && !val.some(x => x.name === o.name)) val.push({name:o.name, n:i, on:noon, hy:o.year ? h.y : 0, moon:true, today:o.today}); });
+      if(CONFIG.national !== 'off') NATIONAL.forEach(e => { if(g.getUTCMonth() + 1 === e.mo && g.getUTCDate() === e.d && !val.some(x => x.name === e.short)) val.push({name:e.short, n:i, on:noon, hy:0, moon:false, today:'Happy holiday, Saudi Arabia'}); });
+    }
+    CD_CACHE = {day, val};
+  }
+  if(own !== null) out.push({name:CONFIG.cdName || SLOT_LABEL.countdown, n:own, on:Date.parse(CONFIG.cd + 'T12:00:00Z'), hy:0, moon:false, today:'Today'});
+  return out.concat(CD_CACHE.val.filter(x => !out.length || x.name !== out[0].name));
+}
+const cdWhen = x => x.n === 0 ? x.today : x.n === 1 ? 'Tomorrow' : 'In ' + qty(x.n, UNIT.day);
+const cdDate = x => gregFmt({timeZone:'UTC', day:'numeric', month:'long'}).format(new Date(x.on));
+const cdRows = () => countdownList().slice(0, 4).map(x => tdRow(esc(x.name) + (x.hy ? ' ' + ar(x.hy) : ''), cdWhen(x), x.n ? cdDate(x) : ''));
 function slotNow(){
   if(CONFIG.slot === 'none') return 'none';
   if(CONFIG.slot === 'countdown' && countdownDays() !== null) return 'countdown';
@@ -3432,9 +3500,9 @@ function rowOverflow(slots){
 }
 
 const MIC_MARK = '<span class="micmark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></span>';
-const liveCards = () => CONFIG.widget && CONFIG.live ? CARDS.filter(c => c.kind === 'tasks' || c.kind === 'stocks') : [];
+const liveCards = () => COUCH && !HERO ? CARDS : CONFIG.widget && CONFIG.live ? CARDS.filter(c => c.kind === 'tasks' || c.kind === 'stocks') : [];
 function markLive(){
-  liveCards().forEach(c => c.kind === 'stocks' ? c.el.classList.add('tap') : (c.el.classList.add('live'), c.el.insertAdjacentHTML('beforeend', MIC_MARK)));
+  liveCards().forEach(c => c.kind === 'stocks' ? c.el.classList.add('tap') : c.kind === 'tasks' && (c.el.classList.add('live'), c.el.insertAdjacentHTML('beforeend', MIC_MARK)));
 }
 function setLiveFocus(on, kind = 'tasks'){
   liveCards().forEach(c => c.el.classList.toggle('lf', !!on && c.kind === kind));
@@ -3488,7 +3556,7 @@ function liveRect(kind = 'tasks'){
 
 let FORECAST = [];
 try{ FORECAST = JSON.parse(localStorage.getItem(LS.forecast) || '[]') || []; }catch(e){}
-const PANEL_TITLE = {album:'My photo album', today:'Your day', shows:'This week', prayers:'Prayer times', nextprayer:'Next prayer', nextmatch:'Your team’s next match', matchday:'Match day', livenow:'Live now', minitable:'Table', nextmatches:'Your teams’ matches', yesterday:'Yesterday’s results', weekend:'The weekend', cuppath:'Cup path', formula:'Formula 1', national:'National team', forecast:'Coming days', hourly:'Coming hours', matches:CONFIG.leagues.length ? 'Matches' : 'Your teams', tasks:'Tasks', year:'Year'};
+const PANEL_TITLE = {countdown:'Countdown', album:'My photo album', today:'Your day', shows:'This week', prayers:'Prayer times', nextprayer:'Next prayer', nextmatch:'Your team’s next match', matchday:'Match day', livenow:'Live now', minitable:'Table', nextmatches:'Your teams’ matches', yesterday:'Yesterday’s results', weekend:'The weekend', cuppath:'Cup path', formula:'Formula 1', national:'National team', forecast:'Coming days', hourly:'Coming hours', matches:CONFIG.leagues.length ? 'Matches' : 'Your teams', tasks:'Tasks', year:'Year'};
 const LISTS = ['matches', 'stocks', 'tasks', 'shows'];
 
 function nextFollowedGame(now){
@@ -3636,6 +3704,7 @@ function drawCard(card, animate, keepSize){
   else if(P === 'year') rows = [yearCard(card)];
   else if(P === 'album') rows = [albumCard(card)];
   else if(P === 'today'){ const q = todayCard(); paintHd(hd, q.title); rows = q.rows; }
+  else if(P === 'countdown') rows = cdRows();
   else if(P === 'tasks') rows = CONFIG.tasks.map(t => `<li class="task"><span>${esc(t)}</span></li>`);
   else if(P === 'verse' || P === 'hadith'){ const q = quoteOfDay(card, P === 'hadith' ? 'hadith' : CONFIG.cards.includes('hadith') ? 'verse' : CONFIG.verseKind); paintHd(hd, q.title); rows = q.rows; }
   else if(P === 'wisdom'){ const q = wisdomOfDay(); paintHd(hd, q.title); rows = q.rows; }
@@ -3777,19 +3846,33 @@ function couchBuild(){
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => couchCards());
   if(HERO && document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { CARDS.forEach(c => { c.fitted = false; if(c.out) c.out.__h = null; }); heroCards(); });
 }
+const BIG = COUCH && !HERO && _Q.get('big') === '1', COL = COUCH && !HERO && !BIG && _Q.get('col') === '1';
 const COUCH_CARD = 497.33, COUCH_GAP = 28;
 let COUCH_TURN = 0;
 function couchPlaces(width, n){
+  if(COL) return Math.min(n, 3);
   return Math.max(1, Math.min(n, 3, n > 1 ? Math.round((width + COUCH_GAP) / (COUCH_CARD + COUCH_GAP)) : 1));
 }
 function couchRow(){
   if(HERO){ heroShow(); return; }
   const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--u')) || 1, k = couchPlaces(innerWidth / u, CARDS.length);
   document.documentElement.style.setProperty('--cn', k);
+  if(BIG) CARDS.forEach((c, i) => c.el.classList.toggle('fact', i > 0));
   const over = CARDS.length > k;
   CARDS.forEach((c, i) => c.el.classList.toggle('coff', over && i !== k - 1 + COUCH_TURN % (CARDS.length - k + 1) && i >= k - 1));
 }
+function couchSwap(a, b){
+  const i = CARDS.findIndex(c => c.kind === a), j = CARDS.findIndex(c => c.kind === b);
+  if(i < 0 || j < 0 || i === j) return;
+  const x = CARDS[i].el, y = CARDS[j].el, mark = document.createComment('');
+  x.replaceWith(mark); y.replaceWith(x); mark.replaceWith(y);
+  [CARDS[i], CARDS[j]] = [CARDS[j], CARDS[i]];
+  CARDS.forEach((c, k) => { c.i = k; c.fitted = false; });
+  couchRow(); couchCards();
+}
+function couchHold(kind){ CARDS.forEach(c => c.el.classList.toggle('held', c.kind === kind)); }
 function couchTurn(n){ COUCH_TURN = n; couchRow(); couchCards(); }
+const nextHours = n => HOURLY.filter(h => h.t > hourKey() && h.temp != null).slice(0, n).map(h => ({k: CONFIG.clock24 ? fmtTime(+h.t.slice(11, 13), 0) : fmtTime(+h.t.slice(11, 13), 0).replace(/:\S\S/, ''), v: ar(Math.round(h.temp)) + '°'}));
 const txt = (el, q) => { const e = el && el.querySelector(q); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
 const dayTime = s => { const m = /^(.*?)[\u060c,]?\s+([\d\u0660-\u0669]{1,2}:[\d\u0660-\u0669]{2}.*)$/.exec(s); return m ? [m[1], m[2]] : [s]; };
 const andSplit = s => s.split(', ').map((x, i) => i && document.documentElement.lang === 'ar' ? '\u0648 ' + x : x);
@@ -3799,20 +3882,36 @@ function couchPrayer(){
   const left = i < 0 ? PRAYERS[0].h * 60 + PRAYERS[0].mi + 1440 - mins : PRAYERS[i].h * 60 + PRAYERS[i].mi - mins;
   i = Math.max(0, i);
   const say = x => `${prayerName(x)} ${timeParts(x.h, x.mi).t}`;
-  return {next: say(PRAYERS[i]), left: andSplit(untilAdhan(left)), after: [1, 2].map(k => say(PRAYERS[(i + k) % n]))};
+  return {next: say(PRAYERS[i]), left: andSplit(untilAdhan(left)), short: (left > 60 && left % 60 >= 1 ? '' : 'In ') + shortHM(Math.max(60, Math.round(left * 60))), after: [1, 2].map(k => say(PRAYERS[(i + k) % n]))};
 }
+function dayGone(){
+  const f = PRAYERS.find(x => x.key === 'Fajr'), p = riyadhParts();
+  return f ? Math.round((p.h * 60 + p.mi - f.h * 60 - f.mi + 1440) % 1440 / 14.4) / 100 : null;
+}
+const figLine = c => { const lo = Math.min(...c), hi = Math.max(...c), n = Math.min(c.length, 24); return Array.from({length: n}, (_, i) => Math.round((c[Math.round(i * (c.length - 1) / (n - 1))] - lo) / (hi - lo || 1) * 100)); };
+function couchFig(g){
+  const cap = g.c ? `<i dir="auto">${esc(g.c)}</i>` : '';
+  if(g.h) return `<section class="cfg hrs">${g.h.map(([h, t]) => `<i>${esc(h)}</i><b>${esc(t)}</b>`).join('')}</section>`;
+  if(g.l) return `<section class="cfg ln${g.u ? '' : ' dw'}"><svg viewBox="0 0 160 40"><path d="M${g.l.map((y, i) => (2 + i * 156 / (g.l.length - 1)).toFixed(1) + ' ' + (37 - y * .34).toFixed(1)).join('L')}"/></svg>${cap}</section>`;
+  const at = f => { const a = (-144.9 + 109.8 * f) * Math.PI / 180; return [100 + 110 * Math.cos(a), 131.25 + 110 * Math.sin(a)].map(v => v.toFixed(1)).join(' '); }, m = at(g.a), [x, y] = m.split(' ');
+  return `<section class="cfg arc"><svg viewBox="0 10 200 66"><path class="tr" d="M${at(0)}A110 110 0 0 1 ${at(1)}"/>${g.a > 0 ? `<path class="dn" d="M${at(0)}A110 110 0 0 1 ${m}"/>` : ''}<circle cx="${x}" cy="${y}" r="9"/></svg>${cap}</section>`;
+}
+const couchSides = s => s.map(x => `<div dir="auto">${esc(x)}</div>`).join('');
+const PLACE_TH = '1st,2nd,3rd,4th,5th,6th,7th,8th,9th,10th,11th,12th,13th,14th,15th,16th,17th,18th,19th,20th'.split(/[،,]/);
 function couchForm(c){
   const P = c.eff, li = c.ul.firstElementChild, hd = (c.hd.querySelector('span') || c.hd).textContent.trim();
   const l = c.kind === 'nextmatch' ? 'Your team’s match' : PANEL_TITLE[P] || hd, empty = txt(c.ul, 'li.empty');
   if(P === 'hourly'){
     const today = cityToday(), d = FORECAST.find(x => x.date === today), now = sdText('wx-temp'), h = HOURLY.find(x => x.t > hourKey() && x.temp != null);
+    const hours = nextHours(4).map(x => [x.k.replace(/\s.*$/, ''), x.v]);
     if(now || h) return {l: sdText('wx-city') || CONFIG.city, m: now ? now + ' ' + sdText('wx-desc') : `${ar(Math.round(h.temp))}° ${WX_CODES[h.code] || ''}`,
-      s: d ? ['High' + ` ${ar(Math.round(d.hi))}°`, 'Low' + ` ${ar(Math.round(d.lo))}°`] : []};
+      s: d ? ['High' + ` ${ar(Math.round(d.hi))}°`, 'Low' + ` ${ar(Math.round(d.lo))}°`] : [], g: hours.length === 4 ? {h: hours} : null};
   }
   if(empty || !li) return {l, m: empty || 'Loading…', s: []};
   if((P === 'nextprayer' || P === 'prayers' || P === 'prayerrow') && PRAYERS.length){
     const q = couchPrayer();
-    return P === 'nextprayer' ? {l, m: q.next, s: q.left.length > 1 ? ['in' + ' ' + q.left[0], q.left[1]] : ['in', q.left[0]]} : {l: 'Prayer times', m: q.next, s: q.after};
+    const gone = dayGone();
+    return P === 'nextprayer' ? {l, m: q.next, s: q.left.length > 1 ? ['in' + ' ' + q.left[0], q.left[1]] : ['in', q.left[0]], g: gone === null ? null : {a: gone, c: q.short}} : {l: 'Prayer times', m: q.next, s: q.after};
   }
   if(P === 'forecast'){
     const days = [...c.ul.querySelectorAll('li.fc')].map(x => ({d: txt(x, 'span'), w: txt(x, '.ep'), hi: txt(x, '.hi'), lo: txt(x, '.lo')})), a = days.slice(1, 4);
@@ -3825,7 +3924,12 @@ function couchForm(c){
       s: li.classList.contains('lv') ? txt(li, '.lvm').split(SEP.trim()).map(x => x.trim()) : li.classList.contains('done') ? [txt(li, '.dt'), txt(li, '.mwhen')] : txt(li, '.live') ? [txt(li, '.live')] : dayTime(txt(li, '.mwhen'))};
     return {l, m: li.textContent.trim(), s: []};
   }
-  if(P === 'stocks') return {l: ['Stocks', txt(c.hd, '.until').split(SEP)[0] || txt(li, '.cl')].filter(Boolean).join(SEP), m: `${(li.querySelector('.nm') || li).firstChild.textContent.trim()} ${txt(li, '.px')}`, s: [txt(li, '.chg')]};
+  if(P === 'stocks'){
+    const d = STOCKS[CONFIG.stocks.find(k => STOCKS[k])], chg = txt(li, '.chg'), line = d && Array.isArray(d.c) && d.c.length > 2 && li.querySelector('svg.up,svg.down');
+    return {l: ['Stocks', txt(c.hd, '.until').split(SEP)[0] || txt(li, '.cl')].filter(Boolean).join(SEP), m: `${(li.querySelector('.nm') || li).firstChild.textContent.trim()} ${txt(li, '.px')}`, s: [chg],
+      g: line ? {l: figLine(d.c), u: line.classList.contains('up') ? 1 : 0, c: chg} : null};
+  }
+  if(P === 'countdown'){ const x = countdownList()[0]; return {l: x.name, m: cdWhen(x), s: !x.n ? [] : x.hy ? [ar(x.hy)] : [cdDate(x), x.moon ? OCC_TEXT.expected : '']}; }
   if(P === 'tasks') return {l, m: li.textContent.trim(), s: CONFIG.tasks.length > 1 ? [qty(CONFIG.tasks.length, UNIT.task)] : []};
   if(P === 'shows') return {l, m: txt(li, 'span'), s: [txt(li, '.ep'), txt(li, '.dt')]};
   if(P === 'today'){ const x = c.ul.children[c.page % c.ul.children.length]; return {l: txt(x, '.k'), m: txt(x, '.v').replace(SEP, ' '), s: andSplit(txt(x, '.r'))}; }
@@ -3838,29 +3942,45 @@ function couchForm(c){
   const q = c.ul.querySelector('.quote');
   if(q) return {l: [hd, txt(c.ul, '.src')].filter(Boolean).join(SEP), t: q.textContent.replace(/\s+/g, ' ').trim(), h: q.innerHTML, q: q.classList.contains('quran')};
   const spc = c.ul.querySelector('li.spc');
+  if(P === 'minitable' && spc && spc.dataset.at){
+    const d = spc.dataset, at = PLACE_TH[d.at - 1] || ar(d.at);
+    return {l: hd || l, m: `${d.n}${document.documentElement.lang === 'en' ? ', ' : ' '}${at}`, short: `${TEAM_SHORT[d.n] || d.n} ${at}`, s: [qty(+d.pts, UNIT.point), +d.p ? qty(+d.p, UNIT.game) : '']};
+  }
   if(spc){
-    const b = txt(spc, 'b') || spc.textContent.trim(), sub = txt(spc, '.sps'), me = P === 'minitable' ? txt(c.ul, '.sptr.on b') || txt(c.ul, '.sptr b') : '', cut = me && b.startsWith(me + ' ') ? ['', me, b.slice(me.length + 1)] : null;
-    const s = (cut ? cut[2] : sub).split(/\u060c\s|,\s|\s\u00b7\s/);
-    return {l: hd || l, m: cut ? cut[1] : b, s: s.length > 2 ? [s[0], s.slice(1).join(' ')] : s.length > 1 ? s : dayTime(s[0])};
+    const b = txt(spc, 'b') || spc.textContent.trim(), sub = txt(spc, '.sps');
+    const s = sub.split(/\u060c\s|,\s|\s\u00b7\s/);
+    return {l: hd || l, m: b, s: s.length > 2 ? [s[0], s.slice(1).join(' ')] : s.length > 1 ? s : dayTime(s[0])};
   }
   const parts = [...li.children].map(x => x.textContent.trim()).filter(Boolean);
   return {l: hd || l, m: parts[0] || li.textContent.trim(), s: parts.slice(1, 3)};
 }
+const couchFact = (c, f) => f.t ? {l: (c.hd.querySelector('span') || c.hd).textContent.trim(), m: txt(c.ul, '.src') || f.l, s: []} : {l: f.l, m: f.m, short: f.short, s: []};
+function cardWords(){
+  const none = c => c.kind === 'tasks' ? !CONFIG.tasks.length : !!c.ul.querySelector('li.spc') && !c.ul.querySelector('li.spc b');
+  return JSON.stringify(CARDS.filter(c => c.eff && c.kind !== 'album' && c.ul).map(c => {
+    if(none(c)) return {k: c.kind, none: 1};
+    if(c.ul.querySelector('li.empty') || !c.ul.firstElementChild) return null;
+    let f; try{ f = couchForm(c); if(f.t) f = couchFact(c, f); }catch(e){ return null; }
+    return f && f.m ? Object.assign({k: c.kind, l: f.l, m: f.short || f.m, s: (f.s || []).filter(Boolean).slice(0, 2)}, f.g ? {g: f.g} : {}) : null;
+  }).filter(Boolean));
+}
 const COUCH_LONG = ['verse', 'hadith', 'wisdom', 'adhkar'];
 function couchCards(){
   if(HERO){ heroCards(); return; }
-  for(const c of CARDS){
+  const wide = c => BIG ? c.el.offsetWidth : innerWidth;
+  for(const c of BIG ? CARDS.slice(1).concat(CARDS.slice(0, 1)) : CARDS){
     if(c.kind === 'album' && CONFIG.own){ setText(c.hd, CONFIG.albumTitle ? PANEL_TITLE.album : ''); continue; }
     if(!c.eff) continue;
     for(let k = 0; k < 14; k++){
       let f;
       try{ f = couchForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'No data right now', s: []}; }
+      if(BIG) f = CARDS.indexOf(c) ? couchFact(c, f) : Object.assign({}, f, {em: (f.s || []).filter(Boolean).slice(0, 2).join(' '), s: [], g: null});
       const s = (f.s || []).filter(Boolean).slice(0, 2);
-      const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}</div></div>${s.length ? `<div class="cfs">${s.map(x => `<div dir="auto">${esc(x)}</div>`).join('')}</div>` : ''}</li>`;
-      if(!setHTML(c.out, html) && c.fitW === innerWidth && c.fitted) break;
+      const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}${f.em && !f.t ? `<em dir="auto">${esc(f.em)}</em>` : ''}</div></div>${f.g || s.length ? `<div class="cfs">${f.g ? couchFig(f.g) : couchSides(s)}</div>` : ''}</li>`;
+      if(!setHTML(c.out, html) && c.fitW === wide(c) && c.fitted) break;
       if(!c.el.offsetParent){ c.fitted = false; break; }
-      c.fitW = innerWidth;
       c.fitted = couchFit(c.out.firstElementChild, f);
+      c.fitW = wide(c);
       if(c.fitted || !COUCH_LONG.includes(c.eff) || !f.t) break;
       c.maxLen = Math.floor((c.maxLen ? Math.min(c.maxLen, c.len || f.t.length) : c.len || f.t.length) * .85);
       renderCard(c, false, true);
@@ -3874,9 +3994,18 @@ function couchFit(li, f, floor = 22){
   const step = (hi, lo) => { for(let z = hi; z >= lo; z -= 2){ set('--cm', z); if(wide(m) && tall()) return true; } return false; };
   set('--cs', 24); set('--cl', 1);
   if(!wide(l)) for(let z = .95; z >= .75 && !wide(l); z -= .05) set('--cl', z.toFixed(2));
+  if(BIG && !li.closest('.fact')){
+    if(step(f.t ? 44 : 52, f.t ? floor : 34)) return true;
+    if(f.t) return false;
+  }
   if(f.t) return step(30, floor);
+  if(li.closest('.fact') && step(30, 24)) return true;
+  if(f.g){
+    if(step(34, 28)) return true;
+    setHTML(li.querySelector('.cfs'), couchSides(f.s.filter(Boolean).slice(0, 2)));
+  }
   if(step(34, 26)) return true;
-  if(f.short && f.short !== f.m){ setText(m, f.short); if(step(34, 26)) return true; }
+  if(f.short && f.short !== f.m){ m.firstChild.data = f.short; if(step(34, 26)) return true; }
   set('--cs', 22);
   if(step(28, 24)) return true;
   m.classList.add('two');
@@ -3918,15 +4047,18 @@ function heroForm(c){
   if((P === 'nextprayer' || P === 'prayers' || P === 'prayerrow') && PRAYERS.length) return heroPrayer();
   if(P === 'matches'){ const m = heroMatch(); if(m) return m; }
   const f = couchForm(c), out = {l: f.l, m: f.m, t: f.t, h: f.h, q: f.q, short: f.short, s: f.s || [], x: []};
-  if(P === 'hourly'){
-    const k = hourKey();
-    out.x = HOURLY.filter(h => h.t > k && h.temp != null).slice(0, 5).map(h => ({k: CONFIG.clock24 ? fmtTime(+h.t.slice(11, 13), 0) : fmtTime(+h.t.slice(11, 13), 0).replace(/:\S\S/, ''), v: ar(Math.round(h.temp)) + '°'}));
-  }else if(P === 'forecast'){
+  if(P === 'hourly') out.x = nextHours(5);
+  else if(P === 'forecast'){
     const days = [...c.ul.querySelectorAll('li.fc')].map(x => ({k: txt(x, 'span'), v: txt(x, '.hi'), lo: txt(x, '.lo')}));
     out.s = days[1] ? ['High' + ' ' + days[1].v, 'Low' + ' ' + days[1].lo] : [];
     out.x = days.slice(2, 7);
-  }else if(P === 'stocks') out.x = rows.slice(1, 5).map(li => ({k: li.querySelector('.nm').firstChild.textContent.trim(), v: `${txt(li, '.px')} ${txt(li, '.chg')}`.trim()}));
-  else if(P === 'tasks') out.s = CONFIG.tasks.slice(1, 3);
+  }else if(P === 'stocks') out.x = rows.slice(1, 5).map(li => ({k: li.querySelector('.nm').firstChild.textContent.trim(), v: `${txt(li, '.px')} ${txt(li, '.chg')}`.trim()})), out.line = f.g;
+  else if(P === 'countdown'){
+    const [x, ...more] = countdownList();
+    out.l = x.name + (x.hy ? ' ' + ar(x.hy) : '');
+    out.s = x.n ? [gregFmt({timeZone:'UTC', weekday:'long', day:'numeric', month:'long'}).format(new Date(x.on)).replace(',', ''), x.moon ? OCC_TEXT.expected : ''] : [];
+    out.x = more.slice(0, 3).map(y => ({k: y.name, v: cdWhen(y)}));
+  }else if(P === 'tasks') out.s = CONFIG.tasks.slice(1, 3);
   else if(P === 'today'){ out.l = PANEL_TITLE.today; out.m = txt(rows[0], '.v').replace(SEP, ' ') || f.m; out.s = [txt(rows[0], '.r')]; out.x = rows.slice(1, 5).map(li => ({k: txt(li, '.k'), v: txt(li, '.v')})); }
   else if(P === 'shows') out.x = rows.slice(1, 4).map(li => ({k: txt(li, '.dt') || txt(li, '.ep'), v: txt(li, 'span')}));
   else if(P === 'matches') out.x = rows.slice(1, 4).map(li => ({k: [...li.querySelectorAll('.nm')].map(n => TEAM_SHORT[n.textContent.trim()] || n.textContent.trim()).join(' × '), v: txt(li, '.sc') || txt(li, '.mwhen')}));
@@ -3954,7 +4086,7 @@ function heroTurn(step, held){
   HERO_AT = l[i].c;
   heroShow();
   if(was !== HERO_AT || step) heroCards();
-  return JSON.stringify({n, i, k: HERO_AT.eff || HERO_AT.kind, say: heroSay(), r: heroRects()});
+  return JSON.stringify({n, i, k: HERO_AT.eff || HERO_AT.kind, c: HERO_AT.kind, say: heroSay(), r: heroRects()});
 }
 function heroSay(){
   const s = e => e.textContent.replace(/\s+/g, ' ').trim();
@@ -3981,7 +4113,7 @@ function heroCards(){
     try{ f = heroForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'No data right now', s: [], x: []}; }
     const s = f.s.filter(Boolean).join(HDOT), x = f.x.filter(p => p && p.k && p.v).slice(0, 5);
     const html = `<li class="hf"><div class="hl" dir="auto">${heroText(f.l)}</div><div class="hm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}</div>`
-      + (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}</div>` : '') + (x.length ? `<div class="hx">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
+      + (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}${f.line ? couchFig(Object.assign({}, f.line, {c: ''})) : ''}</div>` : '') + (x.length ? `<div class="hx">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
     if(!setHTML(c.out, html) && c.fitW === innerWidth && c.fitted) return;
     if(!c.el.offsetParent){ c.fitted = false; return; }
     c.fitW = innerWidth;
@@ -4645,8 +4777,35 @@ function dustWord(pm, vis){
   return pm >= 400 && vis < 3000 ? 'Heavy dust' : 'Dust';
 }
 
+function nightNow(){
+  if(!CONFIG.nightPics) return false;
+  const p = riyadhParts(), now = p.h * 60 + p.mi, t = DAY_TIMES || nightTimes(p), at = k => { const v = t && t[k]; if(!v) return -1; const [h, m] = String(v).split(':').map(Number); return h * 60 + m; };
+  const fajr = at('Fajr'), isha = at('Isha');
+  if(CONFIG.nightPics === '1' && fajr > 0 && isha > fajr) return now < fajr || now >= isha;
+  return now >= 20 * 60 || now < 5 * 60;
+}
+let NIGHT_DAY = '', NIGHT_TIMES = null;
+function nightTimes(p){
+  const day = p.y + '-' + p.mo + '-' + p.d;
+  if(day !== NIGHT_DAY){ NIGHT_DAY = day; try{ NIGHT_TIMES = adjustedTimes(computePrayers()); }catch(e){ NIGHT_TIMES = null; } }
+  return NIGHT_TIMES;
+}
+let NIGHT_ON = false;
+function nightTick(){
+  const on = nightNow();
+  if(on === NIGHT_ON) return;
+  NIGHT_ON = on;
+  document.documentElement.classList.toggle('nt', on);
+  if(PAGE_FULL) applyBackground(true);
+}
+if(CONFIG.nightPics && !CONFIG.matchPage){
+  setInterval(nightTick, 5000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) nightTick(); });
+}
+
 function applyNight(){
-  if(!CONFIG.nightDim){ const el = document.getElementById('dimmer'); if(el && el.style.opacity !== '0') el.style.opacity = '0'; return; }
+  if(CONFIG.nightPics) nightTick();
+  if(!CONFIG.nightDim || CONFIG.nightPics){ const el = document.getElementById('dimmer'); if(el && el.style.opacity !== '0') el.style.opacity = '0'; return; }
   const p = riyadhParts();
   const h = p.h + p.mi/60;
   const MAX = 0.46;
@@ -4818,8 +4977,9 @@ const PHOTO_GUARD_MS = 8000;
 function photoGuard(){
   if(CONFIG.widget) return;
   const bundled = k => {
-    if(k >= BGS.length){ photoLog('bundled', ''); return; }
-    const b = BGS[k], img = new Image();
+    const all = NIGHT_ON ? NIGHTS : BGS;
+    if(k >= all.length){ photoLog('bundled', ''); return; }
+    const b = all[k], img = new Image();
     img.onload = () => showBackground(b.u, b);
     img.onerror = () => bundled(k + 1);
     img.src = b.u;
@@ -4855,12 +5015,13 @@ function applyBackground(force){
     const slot = riyadhDayNumber() * (86400 / slotSec) + Math.floor((p.h * 3600 + p.mi * 60 + (p.s || 0)) / slotSec);
     if(slot === BG_SLOT && !force) return;
     BG_SLOT = slot; BG_TURN++;
-    const only = OWN_ONLY(), own = CONFIG.ownMode === 'album' ? [] : ownPhotos(), packs = only ? [] : packPhotos(), mine = own.concat(packs);
-    const set = !only && REMOTE_BGS.length ? photoSet(REMOTE_BGS.length).map(k => REMOTE_BGS[k]) : [];
-    const local = BGS[slot % BGS.length];
+    const night = NIGHT_ON, all = CONFIG.ownMode === 'album' ? [] : ownPhotos(), own = night ? all.filter((x, k) => CONFIG.ownDark.includes(k + 1)) : all, LOCAL = night ? NIGHTS : BGS;
+    const only = OWN_ONLY() && (!night || own.length > 0 && (own.length >= 3 || own.length === all.length)), packs = only || night ? [] : packPhotos(), mine = own.concat(packs);
+    const set = !only && !night && REMOTE_BGS.length ? photoSet(REMOTE_BGS.length).map(k => REMOTE_BGS[k]) : [];
+    const local = LOCAL[slot % LOCAL.length];
     let pool = own;
     if(!only){
-      const ours = !CONFIG.ours ? [] : set.length ? set.map(b => ({url: PHOTO_BASE + b.f, b})) : mine.length ? BGS.map(b => ({url: b.u, b, bundled: true})) : [];
+      const ours = night ? NIGHTS.map(b => ({url: b.u, b, bundled: true})) : !CONFIG.ours ? [] : set.length ? set.map(b => ({url: PHOTO_BASE + b.f, b})) : mine.length ? BGS.map(b => ({url: b.u, b, bundled: true})) : [];
       pool = ours.concat(mine);
     }
     if(!pool.length){ showBackground(local.u, local); return; }
@@ -4872,7 +5033,7 @@ function applyBackground(force){
     const fallback = () => { if(!done && !document.querySelector('.photo').style.backgroundImage) showBackground(local.u, local); };
     const t = setTimeout(fallback, 1200);
     const img = new Image();
-    img.onload = () => { done = true; clearTimeout(t); showBackground(url, b); };
+    img.onload = () => { done = true; clearTimeout(t); if(NIGHT_ON === night) showBackground(url, b); };
     img.onerror = () => { photoLog('hosted', url); clearTimeout(t); fallback(); done = true; };
     img.src = url;
     if(!PREFETCHED && set.length){ PREFETCHED = true; setTimeout(() => set.forEach(x => { new Image().src = PHOTO_BASE + x.f; }), 20000); }
@@ -6244,6 +6405,7 @@ function addCardStyle(){
 
 function bootWidget(){
   document.documentElement.classList.add('widget');
+  if(COUCH && !HERO) for(const k of ['big', 'col']) if(_Q.get(k) === '1') document.documentElement.classList.add(k);
   if(_Q.get('row') === '1') document.documentElement.classList.add('row');
   if(_Q.get('side') === '1') {
     document.documentElement.classList.add('side');
@@ -6280,9 +6442,10 @@ function bootWidget(){
   if(USES('matches')){ loadMatches(); periodic(loadMatches, 30*60*1000); periodic(loadLive, 2*60000); }
   if(USES('stocks')){ loadMarkets(); periodic(loadMarkets, (CONFIG.lowram ? 15 : CONFIG.midram ? 10 : 5)*60*1000); }
   if(USES('verse')) loadTafsir();
+  if(USES('countdown')) loadSchool();
   cardTimers();
   let lastDay = riyadhDayNumber();
-  setInterval(() => { if(riyadhDayNumber() !== lastDay){ lastDay = riyadhDayNumber(); renderPanel(false); if(USES('prayers') || USES('prayerrow') || USES('adhkar')) later(loadPrayers); } }, 60*1000);
+  setInterval(() => { if(riyadhDayNumber() !== lastDay){ lastDay = riyadhDayNumber(); schoolNext(); renderPanel(false); if(USES('prayers') || USES('prayerrow') || USES('adhkar')) later(loadPrayers); } }, 60*1000);
   reveal();
 }
 
@@ -6293,6 +6456,7 @@ document.addEventListener('keydown', e=>{
   }
 });
 
+if(CONFIG.nightPics && !CONFIG.matchPage && nightNow()){ NIGHT_ON = true; document.documentElement.classList.add('nt'); }
 boot();
 </script>
 </body>

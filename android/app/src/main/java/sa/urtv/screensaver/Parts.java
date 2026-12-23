@@ -52,16 +52,16 @@ final class Parts {
 
     /**
      * «ابدأ بـ»: key, name, line, the look it sets (Prefs.PRESETS, "" = the look stays), and the parts it turns off (the others on). The first three
-     * show first, «المزيد» holds the rest; «same» is the Back of the screen and the default of an update (nothing changes).
+     * show first, «المزيد» holds the rest; «clean» is «الوضع البسيط», a mask the home holds (CleanMask): it sets no look and turns no part off; «same» is the Back of the screen and the default of an update (nothing changes).
      */
     static final String[][] STARTS = {
-        {"clean", "نظيف", "الساعة والتطبيقات، وبس", "clean", "cards,matches,markets,tilawah,prayer,saver,games,tasks,duas"},
+        {"clean", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null},
         {"full", "كامل", "كل شي، وتختار وش تشيل", "tv", ""},
         {"couch", "كنبة", "ساعة كبيرة في الوسط", "couch", "cards,matches"},
         {"prayer", "مصلّي", "المواقيت والأذان وتلاوة", "family", "matches,markets,games"},
         {"sport", "رياضة", "مباريات اليوم وفرقك", "sport", "markets,games,duas"},
         {"kids", "للصغار", "تطبيقاتهم والألعاب، والباقي مقفول", "tv", "markets,matches"},
-        {"simple", "بسيط", "ساعة كبيرة وخمس تطبيقات على الأقل", "calm", "cards,matches,markets,tilawah,saver,games,tasks,duas,weather"},
+        {"simple", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null},   // the same (4.4: one simple mode); the key stays for the scripts that say it
         {"same", "خلّه مثل ما هو", "ما يتغيّر شي", "", null},
     };
     /** the three shown first (the owner), then «المزيد» */
