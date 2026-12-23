@@ -176,6 +176,7 @@ public class CardsActivity extends MiniPage {
         if (req != OWN_DATE || res == RESULT_CANCELED) return;
         boolean there = place < shown.size() && COUNTDOWN.equals(shown.get(place));
         if (there == (res == CountdownActivity.GONE)) choose(COUNTDOWN);   // put, or taken out; a card that is there already stays
+        ui.removeCallbacksAndMessages(null); letGo(); words.remove(COUNTDOWN);   // the page with the old date says nothing any more
         final Context app = getApplicationContext();
         io.execute(() -> {   // its new words: the page is asked again with the new date
             CardWords.drop(app, COUNTDOWN);   // the old date's words, on the disk too: hear() reads them back from there
@@ -290,9 +291,10 @@ public class CardsActivity extends MiniPage {
     private void hear(final boolean last) {
         if (web == null) return;
         final Context app = getApplicationContext();
+        final WebView asked = web;
         web.evaluateJavascript("typeof cardWords==='function'?cardWords():''", v -> {
+            if (asked != web || isDestroyed()) return;   // let go meanwhile: its words are of an older choice
             if (last) letGo();
-            if (isDestroyed()) return;
             io.execute(() -> {
                 CardWords.keep(app, v);
                 final Map<String, CardWords> w = CardWords.read(app);

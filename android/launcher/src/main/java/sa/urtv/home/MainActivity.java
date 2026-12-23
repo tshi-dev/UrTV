@@ -533,7 +533,7 @@ public class MainActivity extends Activity {
         tf.addAction(Intent.ACTION_TIMEZONE_CHANGED);
         tf.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);
         registerReceiver(tick, tf);
-        if (clockFirstDone && !cleanAsked && otherHome(lastCfg)) { cleanAsked = true; recreate(); }   // back from «الوضع البسيط»: the other home at once, no work for this one. A return only (a screen just made is what the switch said), so never one after the other
+        if (clockFirstDone && !cleanAsked && otherHome(chosenLayout)) { cleanAsked = true; recreate(); }   // back from «الوضع البسيط»: the other home at once, no work for this one. A return only (a screen just made is what the switch said), so never one after the other
         if (cleanAsked) return;   // (here: onPause takes the receiver off)
         ConfigSnapshot.expire(); AskOnce.PACKAGES.forget();   // 4.4 speed 6, 7: a return asks once, fresh, and all share it
         if (appsStale) { appsStale = false; buildApps(); }   // an app was installed, removed or the favourites changed while another app was in front
@@ -3012,7 +3012,7 @@ public class MainActivity extends Activity {
      */
     private boolean revealKindRows(View from) {
         if (from == null || !kindRowsWanted()) return false;
-        boolean onTray = dockCards.contains(from) || (from == allAppsCard && allAppsCard != null);
+        boolean onTray = dockCards.contains(from) || (from == allAppsCard && allAppsCard != null) || (from == settingsCard && settingsCard != null);
         boolean onLastTv = !tvCards.isEmpty() && tvCards.get(tvCards.size() - 1).contains(from);
         if (!onTray && !onLastTv) {
             if (!kindRevealed && !kindToldOnce) { kindToldOnce = true; android.util.Log.i("UrTVHome", "kind rows: down not from the tray or the last row above, nothing built"); }   // once
@@ -3217,6 +3217,7 @@ public class MainActivity extends Activity {
                 if (!inTray.contains(c.getNextFocusDownId()) || c.getNextFocusDownId() == c.getId()) c.setNextFocusDownId(first.get(Math.min(i, first.size() - 1)).getId());
             }
             if (allAppsCard != null && d > 0) allAppsCard.setNextFocusDownId(dockCards.get(d - 1).getNextFocusDownId());
+            if (settingsCard != null) settingsCard.setNextFocusDownId(d > 0 ? dockCards.get(d - 1).getNextFocusDownId() : first.get(0).getId());
         }
         for (int j = 0; j < Math.min(cols, g); j++) gridCards.get(j).setNextFocusUpId(bottom.get(Math.min(j, bottom.size() - 1)).getId());
     }
@@ -5795,13 +5796,15 @@ public class MainActivity extends Activity {
     }
 
     /** the home on the screen is not the one the switch says now */
-    private boolean otherHome(ConfigSnapshot cfg) { return CleanMode.on(this) != cleanShown || cleanShown && cfg != null && CleanKeep.masks(CleanMode.look(this), cfg.homeLayout) != cleanOwn; }
+    private boolean otherHome(String layout) { return CleanMode.on(this) != cleanShown || cleanShown && layout != null && CleanKeep.masks(CleanMode.look(this), layout) != cleanOwn; }
+    private String chosenLayout;   // «شكل الشاشة» as it is in the settings: lastCfg has the simple home's own instead
 
     private void updateClock(ConfigSnapshot cfg) {
-        if (otherHome(cfg)) {   // «الوضع البسيط» was turned on or off, or draws its other look: the other home, built as a start builds it; nothing of this one changes on the way
+        if (otherHome(cfg == null ? null : cfg.homeLayout)) {   // «الوضع البسيط» was turned on or off, or draws its other look: the other home, built as a start builds it; nothing of this one changes on the way
             if (!cleanAsked) { cleanAsked = true; recreate(); }
             return;
         }
+        if (cfg != null) chosenLayout = cfg.homeLayout;
         if (lookPreview != null && cfg != null) cfg = cfg.withLook(lookPreview[0], lookPreview[1], lookPreview[2], lookPreview[3], lookPreview[4]);   // 4.5 «المظهر»: what is under the focus, never saved
         cfg = nightTick(simple(cfg));
         lastCfg = cfg;   // «مركز التحكم»'s «الأذان والإقامة» reads the times from it

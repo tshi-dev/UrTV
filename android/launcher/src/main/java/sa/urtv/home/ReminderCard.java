@@ -30,7 +30,7 @@ final class ReminderCard {
     private final LinearLayout box, duaBox;   // the task's card, and «دعاء الوسيلة»'s (DuaAfter): one of them shows
     private final TextView duaSub, words, source, duaOk, duaSound;
     private String dua;   // the prayer and its moment (DuaAfter.id) of the dua on the card; the last one put away is kept (SHUT), the home may be made again meanwhile
-    private static final String SHUT_FILE = "home_nudge", SHUT = "dua_shut";
+    private static final String SHUT = "dua_shut";
     private final ReminderKeys keys = new ReminderKeys();
     private ReminderPlan.Row row;
     private int focus;
@@ -191,7 +191,7 @@ final class ReminderCard {
      * away with any key it does not come back for this prayer. The sound's button only with a recording in the app (DuaSound).
      */
     void dua(String id, String prayer) {
-        if (id == null || row != null || DuaAfter.same(id, c.getSharedPreferences(SHUT_FILE, Context.MODE_PRIVATE).getString(SHUT, null))) { if (dua != null) hide(); return; }
+        if (id == null || row != null || DuaAfter.same(id, c.getSharedPreferences("home_nudge", Context.MODE_PRIVATE).getString(SHUT, null))) { if (dua != null) hide(); return; }
         if (DuaAfter.same(id, dua)) return;
         String t = DuaAfter.text(c);
         if (t.isEmpty()) return;
@@ -220,7 +220,7 @@ final class ReminderCard {
             duaView(true);
             return;
         }
-        c.getSharedPreferences(SHUT_FILE, Context.MODE_PRIVATE).edit().putString(SHUT, dua).apply();
+        c.getSharedPreferences("home_nudge", Context.MODE_PRIVATE).edit().putString(SHUT, dua).apply();
         hide();
     }
 
