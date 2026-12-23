@@ -14,13 +14,15 @@ import java.util.TimeZone;
 public final class DayParts {
     /** Fajr, Dhuhr, Asr, Maghrib and Isha today, in epoch millis */
     public final long fajr, dhuhr, asr, maghrib, isha;
+    /** last night's Isha, until today's Fajr; 0 after it */
+    public final long ishaBefore;
     /** «الغروب» until Maghrib, then «الشروق» (the coming one); sunClock is "17:57" in the city's time */
     public final String sunLabel, sunClock;
     /** it is Friday in the city: its Dhuhr is the Jumu'ah, with no iqama countdown */
     public final boolean friday;
 
-    private DayParts(long fajr, long dhuhr, long asr, long maghrib, long isha, String sunLabel, String sunClock, boolean friday) {
-        this.fajr = fajr; this.dhuhr = dhuhr; this.asr = asr; this.maghrib = maghrib; this.isha = isha;
+    private DayParts(long fajr, long dhuhr, long asr, long maghrib, long isha, long ishaBefore, String sunLabel, String sunClock, boolean friday) {
+        this.fajr = fajr; this.dhuhr = dhuhr; this.asr = asr; this.maghrib = maghrib; this.isha = isha; this.ishaBefore = ishaBefore;
         this.sunLabel = sunLabel; this.sunClock = sunClock; this.friday = friday;
     }
 
@@ -49,7 +51,13 @@ public final class DayParts {
             }
         }
         boolean friday = Calendar.getInstance(ZoneFix.zone(place.tz), Locale.US).get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY;
+        long before = 0;
+        if (now < t.at[PrayerTimes.FAJR]) {
+            Calendar yesterday = Calendar.getInstance(ZoneFix.zone(place.tz), Locale.US);
+            yesterday.add(Calendar.DAY_OF_MONTH, -1);
+            before = PrayerTimes.of(yesterday, place).at[PrayerTimes.ISHA];
+        }
         return new DayParts(t.at[PrayerTimes.FAJR], t.at[PrayerTimes.DHUHR], t.at[PrayerTimes.ASR],
-                t.at[PrayerTimes.MAGHRIB], t.at[PrayerTimes.ISHA], label, clock, friday);
+                t.at[PrayerTimes.MAGHRIB], t.at[PrayerTimes.ISHA], before, label, clock, friday);
     }
 }

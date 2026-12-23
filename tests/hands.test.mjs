@@ -70,6 +70,14 @@ const near = (a, b) => Math.abs(a - b) < .02;
     check(`the bead at ${at.slice(11, 16)}: prayer ${i + 1} of the five`, b.on && near(b.at, b.next[i] % 720 / 2), JSON.stringify(b));
     await ctx.close();
   }
+  {
+    const { p, ctx } = await open('clockface=hands&panel=none&adhanbar=0');
+    const h = await p.evaluate(() => { const say = hide => { window.UrtvNative = { adhan: () => JSON.stringify({ live: false, hide }) }; adhanLiveTick(); return HANDS.mk.style.display === 'none' ? '' : HANDS.at; };
+      const at = k => { const x = PRAYERS.find(q => q.key === k); return (x.h * 60 + x.mi) % 720; }, out = [say(0) === at('Dhuhr'), say(4) === at('Asr'), say(61) === '', HANDS.at]; say(0);
+      PRAYERS = [{ key: 'Asr', h: 15, mi: 0 }]; handsMark({ h: 15, mi: 0 }); out.push(HANDS.mk.style.display); return out; });
+    check('a prayer that does not show has no bead, the next one that shows has it; none shown: none; nor at the only one\'s own minute (as the home)', JSON.stringify(h) === '[true,true,true,-1,"none"]', JSON.stringify(h));
+    await ctx.close();
+  }
   const { p, ctx } = await open('clockface=hands&panel=none');
   const far = await p.evaluate(() => { PRAYERS = [{ key: 'Fajr', h: 5, mi: 0 }]; handsMark({ h: 12, mi: 0 }); const a = HANDS.mk.style.display; handsMark({ h: 17, mi: 1 }); const b = HANDS.mk.style.display; PRAYERS = []; handsMark({ h: 4, mi: 0 }); return [a, b, HANDS.mk.style.display]; });
   check('no bead for a prayer a whole turn of the dial away, nor with no times', far[0] === 'none' && far[1] === '' && far[2] === 'none', JSON.stringify(far));

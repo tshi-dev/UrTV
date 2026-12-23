@@ -400,6 +400,7 @@
   /* the same game in the card: «مباشر · الدقيقة ٦٧» over the two names with the score between, one line (fitLive) */
   .week li.lv{display:block;white-space:normal;text-align:center;border-bottom:none;padding:.5vh 0 .2vh}
   .week li.lv.bg{border-bottom:1px solid rgba(var(--gold-rgb),.3);padding-bottom:1.3vh;margin-bottom:.4vh}   /* #mbig=1: the card's other games under it */
+  .week li.lv.bg:last-child{border-bottom:0;padding-bottom:.2vh;margin-bottom:0}
   .week li.lv .lvm{font-size:.8em;color:#E6DCC4;margin-bottom:.35em}
   .week li.lv .lvt{display:flex;align-items:center;justify-content:center;gap:.55em;white-space:nowrap;overflow:hidden;
     font-size:calc(2vw*var(--z,1)*var(--k,1));font-size:calc(clamp(21px,2vw,38px)*var(--z,1)*var(--k,1));font-weight:500;line-height:1.35}
@@ -1549,7 +1550,7 @@ const CONFIG = {
   nightLine: (v => ['mid', 'third'].includes(v) ? v : '')(_Q.get('nline')),   // «منتصف الليل» or «الثلث الأخير» under today's prayers
   duaAdhan: _Q.get('duaadhan') === '1' && _Q.get('kids') !== '1',   // «دعاء الوسيلة» after the adhan, never in kids mode
   gold: (v => ['with', 'only'].includes(v) ? v : '')(_Q.get('gold')),   // «الذهب بالعيار» in the stocks card: with the watchlist, or alone
-  goldCc: (_Q.get('goldcc') || 'SA').toUpperCase(),   // the city's country: the gold's currency
+  goldCc: (_Q.has('goldcc') ? _Q.get('goldcc') : 'SA').toUpperCase(),   // the city's country: the gold's currency; empty: a place whose country is not known, in dollars
   matchBig: _Q.get('mbig') === '1',   // the live game big and the card's other games under it
   matchesToday: _Q.get('mtoday') === '1',   // the matches card: today only
   // minutes between background photos: #photos=5|10|15|30|60, 1, or 0.5
@@ -1729,7 +1730,7 @@ if (PARTS_OFF.size) {
   if (partGone(CONFIG.panel)) CONFIG.panel = 'none';
   if (partGone(CONFIG.panel2)) CONFIG.panel2 = 'none';
   CONFIG.cards = CONFIG.cards.filter(k => !partGone(k));
-  if (PARTS_OFF.has('prayer')) { CONFIG.adhanBar = false; CONFIG.prayerBar = false; CONFIG.sunrise = false; if (CONFIG.bar === 'prayers') CONFIG.bar = 'none'; }
+  if (PARTS_OFF.has('prayer')) { CONFIG.adhanBar = false; CONFIG.prayerBar = false; CONFIG.sunrise = false; CONFIG.duaAdhan = false; CONFIG.nightLine = ''; if (CONFIG.bar === 'prayers') CONFIG.bar = 'none'; }
   if (PARTS_OFF.has('weather')) { CONFIG.wxAt = 'off'; CONFIG.wxMore = false; if (CONFIG.bar === 'weather') CONFIG.bar = 'none'; if (CONFIG.slot === 'weather') CONFIG.slot = 'none'; }
   if (PARTS_OFF.has('matches')) { CONFIG.football = false; if (CONFIG.slot === 'matches') CONFIG.slot = 'none'; }
   if (PARTS_OFF.has('markets')) { CONFIG.mkBar = false; if (CONFIG.slot === 'markets') CONFIG.slot = 'none'; }
@@ -1974,8 +1975,8 @@ function handsMinute(p){
 }
 // where the hour hand will stand at the next adhan; none when that is more than a turn of the dial away, or there are no times
 function handsMark(p){
-  const now = p.h * 60 + p.mi, x = PARTS_OFF.has('prayer') || !PRAYERS.length ? null : PRAYERS.find(q => q.h * 60 + q.mi > now) || PRAYERS[0];
-  const m = x ? x.h * 60 + x.mi : -1, at = x && (m - now + 1440) % 1440 < 720 ? m % 720 : -1;
+  const now = p.h * 60 + p.mi, shown = PARTS_OFF.has('prayer') ? [] : PRAYERS.filter(q => !adhanHidden(ADHAN_BIT[q.key])), x = shown.find(q => q.h * 60 + q.mi > now) || shown[0];
+  const m = x ? x.h * 60 + x.mi : -1, at = x && m !== now && (m - now + 1440) % 1440 < 720 ? m % 720 : -1;
   if(at === HANDS.at) return;
   HANDS.at = at;
   HANDS.mk.style.display = at < 0 ? 'none' : '';
@@ -2309,7 +2310,7 @@ function adhanLiveText(){
   return (n ? 'أذان ' + n : 'الأذان') + SEP + (ADHAN_LIVE.any ? 'أي زر يوقف الأذان' : 'اختيار: إيقاف الأذان');
 }
 function adhanLiveTick(){
-  if(CONFIG.widget || !(CONFIG.adhanBar || CONFIG.duaAdhan) || !(window.UrtvNative && window.UrtvNative.adhan)) return;
+  if(CONFIG.widget || !(CONFIG.adhanBar || CONFIG.duaAdhan || HANDS) || !(window.UrtvNative && window.UrtvNative.adhan)) return;
   // asked every 3 s whenever the app answers (a call to the app's provider, about a millisecond)
   let s = null;
   try{ const raw = window.UrtvNative.adhan(); s = raw ? JSON.parse(raw) : null; }catch(e){}
@@ -2318,6 +2319,7 @@ function adhanLiveTick(){
   ADHAN_LIVE = s && s.live && typeof s.prayer === 'number' && isFinite(s.prayer) ? {prayer: +s.prayer, any: !!s.any, name: typeof s.name === 'string' ? s.name.slice(0, 60) : ''} : null;
   if(was && !ADHAN_LIVE && !was.name) DUA_END = {k: was.prayer, at: Date.now()};   // the TV's adhan is over: its dua now
   tickAdhanBar();
+  if(HANDS) handsMark(riyadhParts());   // the bead is not for a prayer that does not show
   if(CONFIG.duaAdhan) duaDraw();
 }
 function adhanBarText(){
@@ -2394,7 +2396,7 @@ function remAct(k){   // k: 0 «تم», 1 snooze
 // a key, from the app (the screensaver) or the browser: ok / move / any other puts the card away
 function reminderKey(k){
   if(DUA_NOW){ duaKey(k); return true; }
-  if(!REM_NOW) return false;
+  if(!REM_NOW){ remNative('reminderShown', false); return false; }   // no card: the app's mark was a leftover, and the key is its own
   if(k === 'ok') remAct(REM_FOCUS);
   else if(k === 'move') remFocus(1 - REM_FOCUS);
   else { REM_NOW.shut = true; remDraw(); }
@@ -2422,10 +2424,11 @@ let DUA_END = null, DUA_NOW = '', DUA_FOCUS = 0, DUA_AUDIO = null;
 function duaCurrent(now){   // {id: the day and the prayer, name}
   if(!CONFIG.duaAdhan || CONFIG.widget || ADHAN_LIVE || REM_NOW || !PRAYERS.length) return null;
   const p = riyadhParts(new Date(now)), mins = p.h * 60 + p.mi + p.s / 60;
-  for(const x of PRAYERS){
-    const k = ADHAN_BIT[x.key], at = x.h * 60 + x.mi, end = DUA_END && DUA_END.k === k && now - DUA_END.at < 3600000 ? mins - (now - DUA_END.at) / 60000 : at + DUA_AFTER;
-    if(mins < Math.max(at, end) || mins >= Math.max(at, end) + DUA_STAY || adhanHidden(k)) continue;
-    const id = p.y + '-' + p.mo + '-' + p.d + '-' + k;
+  for(const [x, back] of PRAYERS.map(x => [x, 0]).concat(PRAYERS.filter(x => x.key === 'Isha').map(x => [x, 1]))){   // and last night's Isha: just before midnight, its dua is in the new day
+    const k = ADHAN_BIT[x.key], at = x.h * 60 + x.mi - back * 1440, end = DUA_END && DUA_END.k === k && now - DUA_END.at < 3600000 ? mins - (now - DUA_END.at) / 60000 : -9999;
+    const from = end > at - 10 ? Math.max(at, end) : at + DUA_AFTER;
+    if(mins < from || mins >= from + DUA_STAY || adhanHidden(k)) continue;
+    const id = new Date(Date.UTC(p.y, p.mo - 1, p.d - back)).toISOString().slice(0, 10) + '-' + k;   // the prayer's own day
     let shut = ''; try{ shut = localStorage.getItem('duaShut'); }catch(e){}
     return shut === id ? null : {id, name: prayerName(x)};
   }
@@ -3576,7 +3579,7 @@ function fastCard(now = new Date()){
   const said = (k, v) => k + ' ' + (en ? v.charAt(0).toLowerCase() + v.slice(1) : v);
   const put = (l, k, v, s, more) => Object.assign({l, k, v, r: s.join(' '), m: said(k, v), s, x: []}, more);
   const day = (l, when, name, s, more) => put(l, name, when, s, Object.assign({m: when + (en ? ': ' : ' ') + name}, more));
-  if(today.h.m === 9 && !(over && next.h.m !== 9)){
+  if(today.h.m === 9 && !(over && next.h.m !== 9 && (mag === null || mins >= mag + 20))){   // the last evening too has its iftar first
     const l = 'رمضان', pair = (k, m) => m === null ? [] : [{k, v: time(m)}], x = pair('الإفطار', mag);
     const left = m => Math.max(60, Math.round(m * 60)), cd = (k, m, s, x, g) => put(l, k, 'بعد ' + humanRemaining(left(m)), s, {short: said(k, 'بعد ' + shortHM(left(m))), x, g});
     if(over) return mag !== null && mins < mag + 20 ? put(l, 'حان وقت الإفطار', '', side('Maghrib'), {m: 'حان وقت الإفطار'})
@@ -4540,7 +4543,7 @@ function couchForm(c){
   }
   if(P === 'stocks'){
     const d = stockQuote(CARD_STOCKS.find(stockQuote)), chg = txt(li, '.chg'), line = d && Array.isArray(d.c) && d.c.length > 2 && li.querySelector('svg.up,svg.down');
-    return {l: [stocksTitle(), CONFIG.gold && isGold(CARD_STOCKS.find(stockQuote)) ? txt(c.hd, '.until') : txt(c.hd, '.until:last-child').split(SEP)[0] || txt(li, '.cl')].filter(Boolean).join(SEP), m: `${(li.querySelector('.nm') || li).firstChild.textContent.trim()} ${txt(li, '.px')}`, s: [chg],
+    return {l: [stocksTitle(), CONFIG.gold && isGold(CARD_STOCKS.find(stockQuote)) ? txt(c.hd, '.until') : txt(c.hd, '.until:not(.gper)').split(SEP)[0] || txt(li, '.cl')].filter(Boolean).join(SEP), m: `${(li.querySelector('.nm') || li).firstChild.textContent.trim()} ${txt(li, '.px')}`, s: [chg],
       g: line ? {l: figLine(d.c), u: line.classList.contains('up') ? 1 : 0, c: chg} : null};
   }
   if(P === 'fasting') return fastCard();
@@ -4645,7 +4648,7 @@ const heroPrayer = () => {
 const HDOT = '\u0001';   // the dot between two facts, drawn (the TV's font writes «·» beside a digit like ٠); a screen reader has the comma
 const heroText = s => esc(s).replace(/([0-9\u0660-\u0669])\u0001(?=[0-9\u0660-\u0669])/g, '$1' + SEP).split(HDOT).join('<i class="hdot">' + (document.documentElement.lang === 'en' ? '\u002c' : '\u060c') + ' </i>');
 const heroSides = ev => [teamAr(ev.strHomeTeam, ev.idHomeTeam), teamAr(ev.strAwayTeam, ev.idAwayTeam)];
-function heroMatch(){   // a followed team's game: the one under way, else the next
+function heroMatch(others){   // a followed team's game: the one under way, else the next
   const now = Date.now(), live = bigGame(now) || focusGames(now, true)[0], ev = live || nextTeamGame(now);
   if(!ev) return null;
   const on = live || fbLive(ev, now), p = hmParts(toDate(ev)), score = on && ev.intHomeScore != null && ev.intAwayScore != null ? `${ar(+ev.intHomeScore)} - ${ar(+ev.intAwayScore)}` : '×';
@@ -4653,7 +4656,7 @@ function heroMatch(){   // a followed team's game: the one under way, else the n
   if(mark && mark.detail) x.push({k: FB_W.channel, v: String(mark.detail)});
   if(ev.strVenue) x.push({k: FB_W.venue, v: venueName(ev.strVenue)});
   const after = matchEvents().filter(e => fbMine(e) && e.idEvent !== ev.idEvent && !calledOff(e) && !timeTbd(e) && fbKick(e) > Math.max(now, fbKick(ev))).sort((a, b) => fbKick(a) - fbKick(b))[0];
-  if(live && CONFIG.matchBig){   // the day's other games as the small pairs, in the place of the channel and the ground
+  if(live && CONFIG.matchBig && others){   // the day's other games as the small pairs, in the place of the channel and the ground
     const more = matchEvents().filter(e => e.idEvent !== ev.idEvent && !calledOff(e) && !timeTbd(e) && (fbLive(e, now) || fbKick(e) > now)).sort((a, b) => (fbLive(b, now) - fbLive(a, now)) || fbKick(a) - fbKick(b)).slice(0, 3);
     if(more.length) x.splice(0, x.length, ...more.map(e => ({k: heroSides(e).map(n => TEAM_SHORT[n] || n).join(fbLive(e, now) && fbScored(e) ? ` ${ar(+e.intHomeScore)} - ${ar(+e.intAwayScore)} ` : ' × '), v: fbLive(e, now) ? 'مباشر' : matchNear(toDate(e), now), on: fbLive(e, now)})));
   }
@@ -4670,7 +4673,7 @@ const hdir = s => /[A-Za-z\u0621-\u064a]/.test(s) ? 'auto' : document.documentEl
 function heroForm(c){
   const P = c.eff, rows = [...c.ul.children].filter(li => !li.classList.contains('empty'));
   if((P === 'nextprayer' || P === 'prayers' || P === 'prayerrow') && PRAYERS.length){ const f = heroPrayer(); if(P === 'prayers') f.s.push(nightWords()); return f; }
-  if(P === 'matches'){ const m = heroMatch(); if(m) return m; }
+  if(P === 'matches'){ const m = heroMatch(c.kind !== 'nextmatch'); if(m) return m; }
   const f = couchForm(c), out = {l: f.l, m: f.m, t: f.t, h: f.h, q: f.q, short: f.short, s: f.s || [], x: []};
   if(P === 'hourly') out.x = nextHours(5);
   else if(P === 'forecast'){
@@ -5231,7 +5234,7 @@ function stocksCard(){
           ? num(Math.abs(d.p - v), 2) : num(Math.abs(pct), 2) + (LATIN ? '%' : '٪')}</span>`) + '</li>';
   });
   const note = [allClosed ? 'السوق مغلق' : '', stale.length ? staleMark(stale[0]) : shown.some(k => tradeOpen(k) && Date.now() - stockQuote(k).at > LATE_MS) ? 'متأخر' : ''].filter(Boolean).join(SEP);   // the oldest price that is not current
-  const per = shown.some(isGold) ? `<span class="until near">${CUR_BY[goldCur().c] + SEP + 'تقريبي'}</span>` : '';   // the carats are worked out, so it says so
+  const per = shown.some(isGold) ? `<span class="until near gper">${CUR_BY[goldCur().c] + SEP + 'تقريبي'}</span>` : '';   // the carats are worked out, so it says so
   return {hd: `<span>${stocksTitle()}</span>` + per + (note ? `<span class="until near">${note}</span>` : ''), rows};
 }
 

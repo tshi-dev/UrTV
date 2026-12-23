@@ -29,7 +29,8 @@ final class ReminderCard {
     private final TextView title, sub, ok, later;
     private final LinearLayout box, duaBox;   // the task's card, and «دعاء الوسيلة»'s (DuaAfter): one of them shows
     private final TextView duaSub, words, source, duaOk, duaSound;
-    private String dua, duaShut;   // the day and the prayer of the dua on the card, and of the last one put away
+    private String dua;   // the prayer and its moment (DuaAfter.id) of the dua on the card; the last one put away is kept (SHUT), the home may be made again meanwhile
+    private static final String SHUT_FILE = "home_nudge", SHUT = "dua_shut";
     private final ReminderKeys keys = new ReminderKeys();
     private ReminderPlan.Row row;
     private int focus;
@@ -186,12 +187,12 @@ final class ReminderCard {
     }
 
     /**
-     * 4.4 «دعاء الوسيلة»: the dua of this prayer on the card (id: its day and the prayer), or null when it is not its time. A task's card goes first; put
+     * 4.4 «دعاء الوسيلة»: the dua of this prayer on the card (id: DuaAfter.id), or null when it is not its time. A task's card goes first; put
      * away with any key it does not come back for this prayer. The sound's button only with a recording in the app (DuaSound).
      */
     void dua(String id, String prayer) {
-        if (id == null || row != null || id.equals(duaShut)) { if (dua != null) hide(); return; }
-        if (id.equals(dua)) return;
+        if (id == null || row != null || DuaAfter.same(id, c.getSharedPreferences(SHUT_FILE, Context.MODE_PRIVATE).getString(SHUT, null))) { if (dua != null) hide(); return; }
+        if (DuaAfter.same(id, dua)) return;
         String t = DuaAfter.text(c);
         if (t.isEmpty()) return;
         dua = id;
@@ -219,7 +220,7 @@ final class ReminderCard {
             duaView(true);
             return;
         }
-        duaShut = dua;
+        c.getSharedPreferences(SHUT_FILE, Context.MODE_PRIVATE).edit().putString(SHUT, dua).apply();
         hide();
     }
 
@@ -295,7 +296,7 @@ final class ReminderCard {
         int d = keys.decide(e.getKeyCode(), e.getAction(), e.getRepeatCount(), showing());
         if (d == ReminderKeys.PASS) return false;
         if (d == ReminderKeys.OK) press(focus);
-        else if (d == ReminderKeys.MOVE) { if (dua == null || duaSound.getVisibility() == View.VISIBLE) { focus = 1 - focus; paint(); } }
+        else if (d == ReminderKeys.MOVE) { if (dua == null || duaSound.getVisibility() == View.VISIBLE) { focus = 1 - focus; paint(); } else away(); }   // one button: ◀ ▶ close it, as on the page
         else if (d == ReminderKeys.AWAY) away();
         return true;
     }

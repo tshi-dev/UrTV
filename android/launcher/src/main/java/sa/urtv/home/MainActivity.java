@@ -5952,13 +5952,13 @@ public class MainActivity extends Activity {
         boolean plays = NowPlaying.adhanLive();
         DuaAfter.heard(plays && NowPlaying.duaName() == null ? NowPlaying.adhanPrayer() : -1, System.currentTimeMillis());
         if (reminder == null) return;
-        int p = -1;
+        String due = null;
         if (cfg.duaAdhan() && resumed && !plays && !cfg.partOff("prayer") && !Parental.state(this).kids) try {
             sa.urtv.home.tilawah.DayParts d = sa.urtv.home.tilawah.DayParts.now(this, cfg.placeFragment(), cfg.placeTicket());
-            p = DuaAfter.due(System.currentTimeMillis(), new long[]{d.fajr, d.dhuhr, d.asr, d.maghrib, d.isha}, sa.urtv.home.tilawah.PrayerScreen.mask(this));
-            if (p >= 0) reminder.dua(d.fajr + "-" + p, AdhanBarText.prayer(p, d.friday));
+            due = DuaAfter.due(System.currentTimeMillis(), new long[]{d.fajr, d.dhuhr, d.asr, d.maghrib, d.isha, d.ishaBefore}, sa.urtv.home.tilawah.PrayerScreen.mask(this));
+            if (due != null) reminder.dua(due, AdhanBarText.prayer(DuaAfter.prayer(due), d.friday));
         } catch (RuntimeException ignored) { }
-        if (p < 0) reminder.dua(null, null);
+        if (due == null) reminder.dua(null, null);
     }
 
     /**

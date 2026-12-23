@@ -53,6 +53,7 @@ python3 tests/lite_auto_test.py   # 4.4 beta 3: «الوضع الخفيف» تل
 python3 tests/cpu_class_test.py   # 4.4 beta 4: the processor's class turns lite mode on
 python3 tests/matches_today_test.py   # «بطاقة المباريات لليوم فقط» (PR #65): the setting from the command to the page
 python3 tests/people_ideas_test.py   # 4.4 the ideas from people on GitHub: their settings from the command to the page, the dua's words, its time on the home (PeopleIdeasRun.java)
+python3 tests/card_keys_test.py   # 4.4 the keys while a card is over the screensaver or its preview: never kept by a mark left over (CardKeys)
 node tests/people_page_test.mjs   # the same four on the page: the night line, gold by karat, the big game, the dua card
 python3 tests/scene_blank_test.py   # 4.4 beta 4: no scene draws: logged, and the wall photos instead of a black home
 python3 tests/scene_home_test.py   # 4.3.3 «المشاهد»: the scene rules per tier on a JVM, the Saudi pack's files and sizes, the Couch TV download checks, the wiring

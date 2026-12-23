@@ -91,6 +91,10 @@ for (const [name, q, w, h] of [['row', '&widget=1&frost=1&row=1&u=1', 1500, 190]
   await w.shot('x-gold-with'); await w.close();
   const d = await open(RUH + '&panel=stocks&gold=only&goldcc=KW', { now }), dt = await cardText(d.p, 'stocks');
   check('no rate known: in dollars, and it says so', /الجرام بالدولار/.test(dt) && /١٣٣٫٣٢/.test(dt), dt); await d.close();
+  const none = await open(RUH + '&panel=stocks&gold=only&goldcc=', { now }), nt = await cardText(none.p, 'stocks');
+  check('a city whose country is not known: dollars, not riyals', /الجرام بالدولار/.test(nt) && !/بالريال/.test(nt), nt); await none.close();
+  const cs = await open(RUH + '&home_panel=stocks&stocks=2222&gold=with&goldcc=SA&widget=1&row=1&couch=1&u=1', { now, width: 1548, height: 142 }), cl = await cs.p.evaluate(() => { return couchForm(CARDS[0]).l; });
+  check('«كنبة» with a stock first: no «الجرام» over a share\'s price', /^الأسهم والذهب/.test(cl) && !/الجرام/.test(cl), cl); await cs.close();
   const off = await open(RUH + '&panel=stocks&stocks=2222', { now }), ot = await cardText(off.p, 'stocks');
   check('off (the default): the stocks card as before', /^الأسهم/.test(ot) && !/ذهب|الجرام/.test(ot), ot); await off.close();
   const en = await open(RUH + '&panel=stocks&gold=only&goldcc=SA&digits=latin', { now, file: 'tv-en.html', width: 1280, height: 720 }), et = await cardText(en.p, 'stocks');
@@ -116,6 +120,10 @@ for (const [name, q, w, h] of [['row', '&widget=1&frost=1&row=1&u=1', 1500, 190]
     const s = await open(T + '&home_panel=matches&mbig=1' + q, { now: EVE, next, width: w, height: h }), t = await s.p.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
     check(`home, ${name}: the big game is there${name === 'tvos' ? ', the others as its pairs' : ''}, nothing cut`, /الهلال/.test(t) && /النصر/.test(t) && (name !== 'tvos' || /القادسية/.test(t)) && !(await cut(s.p)).length && !s.errors.length, t.slice(0, 260) + JSON.stringify([await cut(s.p), s.errors])); await s.shot('x-match-' + name); await s.close();
   }
+  const one = await open(T + '&panel=matches&mbig=1', { now: EVE, next });
+  check('room for one game only: no line under it', await one.p.evaluate(() => { const c = CARDS[0]; c.cap = 1; renderCard(c, false, true); const l = [...c.ul.children]; return l.length === 1 && parseFloat(getComputedStyle(l[0]).borderBottomWidth) === 0; })); await one.close();
+  const nm = await open(T + '&home_panel=nextmatch&mbig=1&widget=1&hero=1&u=1', { now: EVE, next, width: 1100, height: 420 }), nx = await nm.p.evaluate(() => JSON.stringify(heroForm(CARDS[0])));
+  check('tvOS, «مباراة فريقك القادمة»: the team\'s own card, no other clubs\' games in it', /الهلال/.test(nx) && !/القادسية|الشباب/.test(nx), nx); await nm.close();
   for (const top of [216, 340]) {
     const f = await open(T + '&widget=1&football=1&mbig=1', { now: EVE, next });
     const r = await f.p.evaluate(y => { fbTop(y); fbRender(); const c = document.getElementById('fb-mt-c').getBoundingClientRect(), l = [...document.querySelectorAll('#fb-mt-c li')].filter(x => x.offsetHeight); return { cls: l.map(x => x.className), big: l[0].textContent.replace(/\s+/g, ' '), inside: l.every(x => { const b = x.getBoundingClientRect(); return b.top >= c.top - 1 && b.bottom <= c.bottom + 1 && [...x.querySelectorAll('*')].every(e => { const q = e.getBoundingClientRect(); return !q.height || q.top >= b.top - 2 && q.bottom <= b.bottom + 2; }); }) }; }, top);
@@ -152,6 +160,25 @@ for (const [name, q, w, h] of [['row', '&widget=1&frost=1&row=1&u=1', 1500, 190]
   for (const [why, hash, native] of [['kids mode', '&duaadhan=1&kids=1', {}], ['off (the default)', '', {}], ['a prayer that does not show', '&duaadhan=1', { adhan: '{"live":false,"hide":16}' }], ['the home\'s own cards page', '&duaadhan=1&widget=1&home_panel=year', {}]]) {
     const n = await open(RUH + hash, { now: at(6), native }); await n.p.evaluate(() => adhanLiveTick());
     check(`no card: ${why}`, await shown(n.p) === ''); await n.close();
+  }
+  const po = await open(RUH + '&duaadhan=1&off=prayer', { now: at(6), native: {} });
+  check('no card: the prayer part is off', await shown(po.p) === ''); await po.close();
+  const left = await open(RUH, { now: at(6), native: {} });
+  check('a key with no card up: not taken, and the app\'s mark is cleared', await left.p.evaluate(() => { __calls.length = 0; return JSON.stringify([reminderKey('ok'), __calls]); }) === '[false,[false]]'); await left.close();
+  {   // Isha just before midnight: 23:50 to 00:10, each minute, with an adhan of so many minutes and without one
+    const n = await open(RUH + '&duaadhan=1', { now: '2026-12-27T20:49:00Z', native: {} }), bad = [];
+    for (const isha of [1432, 1435, 1438]) for (const end of [0, 3, 6]) {
+      await n.p.evaluate(m => { PRAYERS = PRAYERS.filter(x => x.key !== 'Isha').concat({ key: 'Isha', h: Math.floor(m / 60), mi: m % 60 }); DUA_END = null; localStorage.removeItem('duaShut'); }, isha);
+      const ids = new Set(), from = isha + (end || 4);
+      for (let m = 1430; m <= 1450; m++) {
+        const ms = Date.UTC(2026, 11, 27) + (m - 180) * 60000; await n.p.clock.setFixedTime(new Date(ms));
+        const id = await n.p.evaluate(([m, isha, end, ms]) => { ADHAN_LIVE = end && m >= isha && m < isha + end ? { prayer: 5, any: true, name: '' } : null; if (end && m === isha + end) DUA_END = { k: 5, at: ms }; const d = duaCurrent(Date.now()); return d && d.id; }, [m, isha, end, ms]);
+        if (!!id !== (m >= from && m < from + 5)) bad.push([isha, end, m, id]);
+        if (id) ids.add(id);
+      }
+      if (ids.size !== 1) bad.push([isha, end, [...ids]]);
+    }
+    check('Isha before midnight, 23:50 to 00:10 minute by minute: the card in its five minutes, one card on both sides of midnight', !bad.length, JSON.stringify(bad.slice(0, 6))); await n.close();
   }
   const rem = await open(RUH + '&duaadhan=1&rem=' + encodeURIComponent(`7|${Date.parse(at(5))}|${Date.parse(at(5))}|0|0||موعد`), { now: at(6), native: {} });
   check('a task\'s card is up: the dua waits', await shown(rem.p) === '' && await rem.p.evaluate(() => { remDraw(); return !document.getElementById('rm').hidden; })); await rem.close();

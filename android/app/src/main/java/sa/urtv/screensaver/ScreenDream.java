@@ -19,7 +19,7 @@ public class ScreenDream extends DreamService {
     private boolean attached;
     private String shownUrl;   // the address the page was opened with (S6)
     private final AdhanKeys adhanKeys = new AdhanKeys();
-    private final ReminderKeys reminderKeys = new ReminderKeys();
+    private final CardKeys cardKeys = new CardKeys();
     /** settings were saved while this dream is on (an agent's `saver.sh city`): start the page over with them, not at the next dream */
     private final BroadcastReceiver changed = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
@@ -128,12 +128,8 @@ public class ScreenDream extends DreamService {
         int d = adhanKeys.decide(e.getKeyCode(), e.getAction(), e.getRepeatCount(), live, new Prefs(this).adhanBar(), true, live && adhan.optBoolean("any"));
         if (d == AdhanKeys.STOP) NowPlayingBridge.stopAdhanSoon(this);
         if (d != AdhanKeys.PASS) return true;
-        int r = reminderKeys.decide(e.getKeyCode(), e.getAction(), e.getRepeatCount(), NowPlayingBridge.reminderCard());
-        if (r != ReminderKeys.PASS) {   // a reminder's card is up: the first press is the card's, the screensaver stays
-            if (r != ReminderKeys.EAT && web != null)
-                web.evaluateJavascript("window.reminderKey&&reminderKey('" + (r == ReminderKeys.OK ? "ok" : r == ReminderKeys.MOVE ? "move" : "away") + "')", null);
-            return true;
-        }
+        final KeyEvent key = new KeyEvent(e);
+        if (cardKeys.took(e, web, () -> { if (attached) super.dispatchKeyEvent(key); })) return true;   // a card is up: the first press is the card's, the screensaver stays
         return super.dispatchKeyEvent(e);
     }
 
@@ -185,6 +181,7 @@ public class ScreenDream extends DreamService {
     /** start: the dream starting (counted for the first-run note), not a renderer's re-creation: the picture first, the page after the first frame (SaverStart) */
     private void show(final boolean start) {
         shownUrl = new Prefs(this).screenUrl(this, false);
+        NowPlayingBridge.clearCard();   // a new page: no card is up yet, whatever the last one left
         final int token = gate.begin();   // a start that a newer one has replaced creates nothing
         if (getWindow() != null) getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF040E09));   // the page's ground, under the view until it has painted
         SaverStart.begin(new SaverStart.Host() {

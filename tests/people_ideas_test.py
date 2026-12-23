@@ -65,6 +65,11 @@ check("dua: the page has the same text", all(json.dumps(dua["text"], ensure_asci
 main = text(HOME / "MainActivity.java").split("private void showDuaAfter(")[1].split("\n    }\n")[0]
 check("dua on the home: only when chosen, in front, with no adhan playing, the prayers' part on and not in kids mode",
       all(w in main for w in ("cfg.duaAdhan()", "resumed", "!plays", '!cfg.partOff("prayer")', "!Parental.state(this).kids", "PrayerScreen.mask(this)")))
+card = text(HOME / "ReminderCard.java")
+check("dua on the home: ◀ ▶ close it while «تم» is its only button", "duaSound.getVisibility() == View.VISIBLE) { focus = 1 - focus; paint(); } else away(); }" in card)
+check("dua on the home: the one put away is kept in a file, so a home that is made again does not bring it back",
+      ".putString(SHUT, dua).apply();" in card and ".getString(SHUT, null))" in card and "duaShut" not in card and "DuaAfter.same(id, dua)" in card)
+check("dua on the home: last night's Isha is asked for until Fajr", "d.isha, d.ishaBefore}" in main and "yesterday.add(Calendar.DAY_OF_MONTH, -1);" in text(HOME / "tilawah/DayParts.java"))
 sounds = [f.name for f in (ROOT / "assets/recordings").glob("*.mp3")]
 check("sound: no recording yet, so no file in the page and no button", bool(sounds) or "const SOUNDS = {}" in text(ROOT / "dist/tv.html"), sounds)
 

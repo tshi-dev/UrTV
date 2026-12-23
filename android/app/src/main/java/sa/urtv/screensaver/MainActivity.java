@@ -19,6 +19,7 @@ public class MainActivity extends Activity {
     private final RenderGuard guard = new RenderGuard();
     private boolean alive;
     private final AdhanKeys adhanKeys = new AdhanKeys();
+    private final CardKeys cardKeys = new CardKeys();
     /** settings were saved while this preview is open: it starts over with them (the page reads its settings once) */
     private final BroadcastReceiver changed = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
@@ -74,6 +75,7 @@ public class MainActivity extends Activity {
     /** the same start as the dream's: the last picture of the page (or the ground colour) at once, the page's view after the first frame (SaverStart) */
     private void show() {
         shownUrl = new Prefs(this).screenUrl(this, false);
+        NowPlayingBridge.clearCard();   // a new page: no card is up yet
         final int token = gate.begin();   // a start that a newer one has replaced creates nothing
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF040E09));   // the page's ground, as the dream's window: not black until the page has painted
         SaverStart.begin(new SaverStart.Host() {
@@ -116,6 +118,7 @@ public class MainActivity extends Activity {
         int d = adhanKeys.decide(e.getKeyCode(), e.getAction(), e.getRepeatCount(), live, new Prefs(this).adhanBar(), true, live && adhan.optBoolean("any"));
         if (d == AdhanKeys.STOP) NowPlayingBridge.stopAdhanSoon(this);
         if (d != AdhanKeys.PASS) return true;
+        if (cardKeys.took(e, web, this::finish)) return true;   // a card is up: the first press puts it away and the preview stays, as in the dream
         if (e.getAction() == KeyEvent.ACTION_UP) finish();
         return true;
     }
@@ -143,6 +146,7 @@ public class MainActivity extends Activity {
         // «شاشة التوقف» builds it fresh (startSaver already clears the task). A rotation or a resize keeps it.
         if (!isChangingConfigurations()) {
             alive = false;
+            NowPlayingBridge.clearCard();   // the mark is the app's, not this screen's: left on, it took every key of the next screensaver
             gate.cancel();
             snapHandler.removeCallbacksAndMessages(null);
             ScreenView.release(web);
@@ -154,6 +158,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (alive) NowPlayingBridge.clearCard();   // not when onStop did: a dream may be up by now with a card of its own
         alive = false;
         snapHandler.removeCallbacksAndMessages(null);
         try { unregisterReceiver(changed); } catch (IllegalArgumentException ignored) { }
