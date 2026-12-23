@@ -37,6 +37,7 @@ def make():
     time.sleep(3)
     out(f"am start -n {pkg}/ci.factory.home.Desk")
     time.sleep(3)
+    t["was"] = resolves().split("/")[0]
     STATE["factory"] = t
     result("0 factory TV", "INFO", f"seed {seed}: " + ", ".join(f"{k} {v}" for k, v in t.items()) + f"; HOME resolves to {resolves()}")
     return t

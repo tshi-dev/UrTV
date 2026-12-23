@@ -160,10 +160,13 @@ def do_trial(secs=600):
 
 
 def ours_in_front(secs=20):
-    took = wait_front(HOME, secs)
+    ours = (HOME + "/.MainActivity", SAVER + "/.StartActivity")   # our home, or our welcome over it until the person went through it
+    t = time.monotonic()
+    while time.monotonic() - t < secs and not front().startswith(ours):
+        time.sleep(1)
     time.sleep(4)   # one that came and was taken away again does not count
     f = front()
-    return took is not None and f.startswith(HOME + "/.MainActivity"), f
+    return f.startswith(ours), f
 
 
 def stays(tag):
@@ -196,8 +199,9 @@ def restart(tag):
     ok, f = ours_in_front(90)
     time.sleep(40)   # what our boot receivers do, and the TV's own home, have had their time
     f = front()
-    ok = f.startswith(HOME + "/.MainActivity")
-    result(f"12 {tag}: UrTV comes up by itself", "PASS" if ok else "FAIL", f"{f} in front, HOME resolves to {resolves()}, held by {holder()}, state {trust()[0]}")
+    ok = f.startswith((HOME + "/.MainActivity", SAVER + "/.StartActivity"))
+    maker = STATE.get("factory") and "boot" in STATE["factory"]["habit"] and f.startswith(STATE["factory"]["home"])   # this maker opens its own home by itself after a start: the Home key has to bring ours (stays)
+    result(f"12 {tag}: UrTV comes up by itself", "PASS" if ok else "INFO" if maker else "FAIL", f"{f} in front, HOME resolves to {resolves()}, held by {holder()}, state {trust()[0]}")
     return ok
 
 
@@ -370,6 +374,9 @@ def setup(refuse=False):
     time.sleep(8)
     shot(f"12-{tag}-start")
     began = press((words("جهّز كل شي"), "جهّز كل شي"))
+    time.sleep(3)
+    shot(f"12-{tag}-may-we-send")
+    press((words("لا، شكراً"), "لا، شكراً"), 4)   # may its trouble be sent to us? never from a fake TV
     said, done, t, start, end = [], {}, time.monotonic(), False, ""
     seen, again, timer, refused, went = time.monotonic(), 0, "", False, set()
     while began and time.monotonic() - t < 25 * 60:
@@ -420,8 +427,14 @@ def setup(refuse=False):
         left = off_apps() - before
         go_home()
         time.sleep(8)
+        for _ in range(15):   # «it does not work» was pressed a moment ago
+            if trust()[0] != "TRIAL":
+                break
+            time.sleep(2)
+        state, step, why = trust()[:3]
+        left = off_apps() - before
         ok = refused and state == "FAILED" and went and not left and not front().startswith(HOME)
-        result("12 refuse: the remote «does not work» after the apps went off: everything comes back", "PASS" if ok else "FAIL",
+        result("12 refuse: the remote «does not work» after the apps went off: everything comes back", "PASS" if ok else "INFO" if not refused and state == "FAILED" and not left and not front().startswith(HOME) else "FAIL",   # INFO: the trial ended before the apps, and the TV is as it was
                f"said so {refused}; {state} {step} {why}; {len(went)} apps were off, still off: {sorted(left) or 'none'}; {timer}; Home opens {front()}, held by {holder()}")
         return
     ok = state == "PASSED"
@@ -436,7 +449,7 @@ def setup(refuse=False):
         go_home()
         time.sleep(10)
         f = front()
-        fine = f.startswith(STATE["factory"]["home"]) and not left and state != "TRIAL"
+        fine = f.startswith(STATE["factory"]["was"]) and not left and state != "TRIAL"
         result("12 factory TV: UrTV did not become the home, and the TV is as it was", "PASS" if fine else "FAIL", f"Home opens {f}, still off {sorted(left) or 'none'}, state {state}; UrTV opens as an app: {out(f'am start -W -n {HOME_ACT}', 90) and ours_in_front()[1]}")
     if ok:
         press(("done", "تم"), 3)
