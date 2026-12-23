@@ -46,6 +46,7 @@ import java.util.List;
  *   phone_set  extras city, home_panel, idle, lang -> ok (and idle_denied when the TV does not let this app change the idle time), the same checks as SaverReceiver SET (it is that code)
  *              also stocks and markets: the home's «الأسواق» page («أضف إلى قائمتي», «أظهره في شريط الأسواق»); the phone's API never sends them
  *   phone_cities  arg = words           -> cities: the built-in names that match (at most 20)
+ *   clean_mask (READ_CONFIG)  extras mask 0|1|2 -> «الوضع البسيط» as the home has it now (CleanMask)
  *   games_copy (READ_CONFIG) -> copy: the games' settings; phone_games_restore  extras copy -> written (GamesCopy, 4.4 «نسخة احتياطية»)
  *   phone_backup_restore  extras copy (SettingsCopyRule's text) -> written: how many values were written, -1 for none (4.4 «نسخة احتياطية»)
  * Nothing else can be set this way.
@@ -118,6 +119,13 @@ public class ConfigProvider extends ContentProvider {
             Bundle out = new Bundle();
             out.putString("copy", SettingsCopy.export(c));
             return out;
+        }
+        if ("clean_mask".equals(method)) {   // 4.4 «الوضع البسيط» was pressed in the home: our copy of it now, not at the next open (CleanMask)
+            Context c = getContext();
+            if (c == null || c.checkCallingPermission("sa.urtv.screensaver.READ_CONFIG") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                throw new SecurityException("the home only");
+            CleanMask.keep(c, extras == null ? -1 : extras.getInt("mask", -1));
+            return new Bundle();
         }
         if ("counts_on".equals(method)) {   // 4.4 «إحصائية الاستخدام»: where the QR code of Zadhm's page in the home leads (docs/COUNTS.md)
             Context c = getContext();

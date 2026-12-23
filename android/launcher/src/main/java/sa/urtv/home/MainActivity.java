@@ -533,6 +533,8 @@ public class MainActivity extends Activity {
         tf.addAction(Intent.ACTION_TIMEZONE_CHANGED);
         tf.addAction(WifiManager.NETWORK_STATE_CHANGED_ACTION);
         registerReceiver(tick, tf);
+        if (clockFirstDone && !cleanAsked && otherHome(lastCfg)) { cleanAsked = true; recreate(); }   // back from «الوضع البسيط»: the other home at once, no work for this one. A return only (a screen just made is what the switch said), so never one after the other
+        if (cleanAsked) return;   // (here: onPause takes the receiver off)
         ConfigSnapshot.expire(); AskOnce.PACKAGES.forget();   // 4.4 speed 6, 7: a return asks once, fresh, and all share it
         if (appsStale) { appsStale = false; buildApps(); }   // an app was installed, removed or the favourites changed while another app was in front
         updateClock();
@@ -1454,6 +1456,7 @@ public class MainActivity extends Activity {
         final float[] nowDown = {0f};
         nowCard.setOnTouchListener((v, ev) -> {   // a finger or a mouse has no ◀ ▶: a swipe does what they do on this card (Professor-uae's idea); a tap still pauses or plays
             if (ev.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) nowDown[0] = ev.getX();
+            if (ev.getActionMasked() == android.view.MotionEvent.ACTION_MOVE && Math.abs(ev.getX() - nowDown[0]) >= dp(24)) v.cancelLongPress();   // a slow swipe is not a long press
             if (ev.getActionMasked() != android.view.MotionEvent.ACTION_UP) return false;
             float dx = ev.getX() - nowDown[0];
             if (Math.abs(dx) < dp(48)) return false;
@@ -2648,6 +2651,11 @@ public class MainActivity extends Activity {
         if (allAppsCard != null && d > 0) {   // «زجاجي»: «كل التطبيقات» goes up and down as the last favourite
             allAppsCard.setNextFocusUpId(topId);
             allAppsCard.setNextFocusDownId(dockCards.get(d - 1).getNextFocusDownId());
+        }
+        if (settingsCard != null) {   // «الإعدادات» at the end of the row: up and down as the last favourite; where that one stays, it stays
+            View end = d > 0 ? dockCards.get(d - 1) : settingsCard;
+            settingsCard.setNextFocusUpId(topId);
+            settingsCard.setNextFocusDownId(end.getNextFocusDownId() == end.getId() || end == settingsCard ? settingsCard.getId() : end.getNextFocusDownId());
         }
         if (glassWay() && dockRow != null && dockRow.rows() > 1) {   // «زجاجي» in rows: ▲ ▼ inside the grid first (FavBar.glassUpDown), then the home's own
             int n = dockRow.getChildCount();
@@ -5785,8 +5793,11 @@ public class MainActivity extends Activity {
         return cfg.simple(keep.contains(CleanKeep.WEATHER), keep.contains(CleanKeep.SCENES));
     }
 
+    /** the home on the screen is not the one the switch says now */
+    private boolean otherHome(ConfigSnapshot cfg) { return CleanMode.on(this) != cleanShown || cleanShown && cfg != null && CleanKeep.masks(CleanMode.look(this), cfg.homeLayout) != cleanOwn; }
+
     private void updateClock(ConfigSnapshot cfg) {
-        if (CleanMode.on(this) != cleanShown || cleanShown && cfg != null && CleanKeep.masks(CleanMode.look(this), cfg.homeLayout) != cleanOwn) {   // «الوضع البسيط» was turned on or off, or draws its other look: the other home, built as a start builds it; nothing of this one changes on the way
+        if (otherHome(cfg)) {   // «الوضع البسيط» was turned on or off, or draws its other look: the other home, built as a start builds it; nothing of this one changes on the way
             if (!cleanAsked) { cleanAsked = true; recreate(); }
             return;
         }

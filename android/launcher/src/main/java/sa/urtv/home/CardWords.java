@@ -75,6 +75,12 @@ final class CardWords {
         } catch (JSONException e) { /* not the page's answer: what was kept stays */ }
     }
 
+    /** what a card said is of an older choice: not kept until the page says it anew */
+    static void drop(Context c, String kind) {
+        JSONObject all = all(c);
+        if (all.remove(kind) != null) sp(c).edit().putString("words", all.toString()).apply();
+    }
+
     private static JSONObject all(Context c) {
         try { return new JSONObject(sp(c).getString("words", "{}")); } catch (JSONException | ClassCastException e) { return new JSONObject(); }
     }

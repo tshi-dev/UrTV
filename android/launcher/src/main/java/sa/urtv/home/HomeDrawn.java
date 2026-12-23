@@ -15,7 +15,7 @@ final class HomeDrawn {
     interface Files { Map<String, ?> all(String file); }
 
     static final String[][] FILES = {
-        {"MainActivity", "wallpaper", "wallpaperAt", "photoIndex", "photoIndexAt", "ownRev", "homePacksRev",   // whose turn it is: the photo shown is in the state itself
+        {"MainActivity", "wallpaper", "wallpaperAt", "wallNight", "wallSmallNight", "photoIndex", "photoIndexAt", "ownRev", "homePacksRev",   // whose turn it is: the photo shown is in the state itself
             "glass_key", "glass_hi", "glass_lo", "glass_home_light",   // follow the photo and the light: both in the state
             "options_hint", "options_hint_en", "options_hint_v"},   // how many times a hint was said
         {"clean_mode"}, {"Parental"}, {"urtv_digits"}, {"debug_flags"},

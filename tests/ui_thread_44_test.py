@@ -169,7 +169,7 @@ check("QA-13: the report's logcat classes are read on a thread and the lines dra
 cm = src(APP / "CleanMask.java")
 check("QA-12: CleanMask.state is the kept copy (no query); a thread asks the home, keeps a changed answer and tells the screens that are up",
       "getContentResolver" not in body(cm, "static int state(Context c) {") and 'new Thread(' in body(cm, "static int state(Context c) {") and "Prefs.CHANGED" in cm and "private static int ask(Context c) {" in cm
-      and body(cm, "static int state(Context c) {").index("putInt(\"clean_mask\"") < body(cm, "static int state(Context c) {").index("sendBroadcast("))
+      and "keep(app, now)" in body(cm, "static int state(Context c) {") and body(cm, "static synchronized void keep(Context app, int now) {").index("putInt(\"clean_mask\"") < body(cm, "static synchronized void keep(Context app, int now) {").index("sendBroadcast("))
 hub = src(APP / "YourTvHubActivity.java")
 check("QA-12: the hub goes straight on to the settings when the mask turns out to be on after it opened", "CleanMask.state(this) != CleanMask.OFF" in body(hub, "private void staleCheck() {"))
 npb = src(APP / "NowPlayingBridge.java")

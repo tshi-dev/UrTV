@@ -178,6 +178,7 @@ public class CardsActivity extends MiniPage {
         if (there == (res == CountdownActivity.GONE)) choose(COUNTDOWN);   // put, or taken out; a card that is there already stays
         final Context app = getApplicationContext();
         io.execute(() -> {   // its new words: the page is asked again with the new date
+            CardWords.drop(app, COUNTDOWN);   // the old date's words, on the disk too: hear() reads them back from there
             final ConfigSnapshot now = ConfigSnapshot.read(app);
             runOnUiThread(() -> { if (isDestroyed()) return; ui.removeCallbacksAndMessages(null); letGo(); words.remove(COUNTDOWN); take(now); ask(); });
         });
@@ -278,6 +279,7 @@ public class CardsActivity extends MiniPage {
             }
         });
         root.addView(web, 0, at(CouchPlan.WIDTH, CouchPlan.CARD_H, Dir.start(), 0, 0));
+        if (inFront) { web.onResume(); web.resumeTimers(); }   // the home's own page paused every page's timers as it left (process-wide), and onResume was before this one was made
         web.loadUrl(ScreenFit.page(web, url));
         for (int i = 0; i < ASK_MS.length; i++) {
             final boolean last = i == ASK_MS.length - 1;
@@ -306,13 +308,17 @@ public class CardsActivity extends MiniPage {
         web = null;
     }
 
+    private boolean inFront;
+
     @Override protected void onResume() {
         super.onResume();
+        inFront = true;
         if (web != null) { web.onResume(); web.resumeTimers(); }
     }
 
     @Override protected void onPause() {
         super.onPause();
+        inFront = false;
         if (web != null) { web.onPause(); web.pauseTimers(); }
     }
 
