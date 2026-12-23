@@ -40,12 +40,12 @@ public final class BackupRule {
 
     private static final Map<String, Character> SAVER_KEYS = keys(
         "s", "accent appearance appsAlign appsStyle albumFit albumMode albumSize bar barAt cardCorner cardSize cardStyle cd cdName cityCountry cityLat cityLon cityName cityTz"
-            + " cardsPlace clockSize design digits favBar focusStyle formStyle glassRows glassSize glowMode greeting_name homeBg homeClock homeExit homeLayout homePacksOn homePanel"
-            + " homePanelHidden homePanelMine lang lite look matchApp minRating mkStyle months national packShares packsOn pageZone panel panel2 partsOff photoMinutes"
+            + " cardsPlace clockSize design digits favBar focusStyle formStyle goldCard glassRows glassSize glowMode greeting_name homeBg homeClock homeExit homeLayout homePacksOn homePanel"
+            + " homePanelHidden homePanelMine lang lite look matchApp minRating mkStyle months national nightLine packShares packsOn pageZone panel panel2 partsOff photoMinutes"
             + " pillsHidden prayerAdj prayerMethod preset presetCombo quoteEvery sceneStay settingsStyle sideCards slot stkChg verseKind wxAt"
             + " events genres langs leagues markets scenePacks shows stocks teams tournamentsOff keyApp_* surfaceFill*",
-        "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum fbHideDone greeting hijriShown homeOursOn homeRows homeSame"
-            + " kickoff kickoffEnd kickoffGoal kickoffOver kickoffWhistle listenPill lookSync marketsOn matchesToday nightDim nightPics occasion oursOn pagesDark prayerAdjOn prayerBar"
+        "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone greeting hijriShown homeOursOn homeRows homeSame"
+            + " kickoff kickoffEnd kickoffGoal kickoffOver kickoffWhistle listenPill lookSync marketsOn matchBig matchesToday nightDim nightPics occasion oursOn pagesDark prayerAdjOn prayerBar"
             + " searchPill seconds sceneByTime sceneByWeather startSeen sunrise tasksPill tournaments uiPanel uiSmooth uiUndo updateBell watchNext wxMore yearStrip",
         "i", "adhanLead barPercent hijriOffset teamCap wallDim surfacePercent*");
     private static final Map<String, Character> HOME_KEYS = keys(
@@ -353,10 +353,10 @@ public final class BackupRule {
     // the groups the confirm screen names, in this order: [group name, keys (a prefix ends in '*')]
     static final String[][] GROUPS = {
         {S.n("المدينة والموقع"), "cityName cityLat cityLon cityTz cityCountry pageZone"},
-        {S.n("الصلاة والأذان"), "prayerMethod prayerAdj prayerAdjOn adhanBar adhanLead sunrise prayerBar hijriOffset adhan_* friday_dhuhr iqama_* quiet_* pp_* ps_* pv_* reciter reciter_favs station station_order"},
+        {S.n("الصلاة والأذان"), "prayerMethod prayerAdj prayerAdjOn adhanBar adhanLead duaAdhan nightLine sunrise prayerBar hijriOffset adhan_* friday_dhuhr iqama_* quiet_* pp_* ps_* pv_* reciter reciter_favs station station_order"},
         {S.n("المفضلة وترتيب التطبيقات"), "dock dock_exact apps_order hidden shown names input_names favBar"},
         {S.n("أزرار الريموت"), "key_app_* keyApp_* back_saver backSaver backTwice homeExit"},
-        {S.n("المباريات والأسواق"), "teams leagues tournaments tournamentsOff teamCap matchApp matchesToday kickoff* formStyle fbHideDone markets stocks marketsOn mkStyle stkChg shows events genres langs minRating"},
+        {S.n("المباريات والأسواق"), "teams leagues tournaments tournamentsOff teamCap matchApp matchesToday matchBig kickoff* formStyle fbHideDone markets stocks marketsOn mkStyle stkChg goldCard shows events genres langs minRating"},
         {S.n("شاشة التوقف"), "design bar barAt wxAt clockSize panel panel2 slot cd cdName yearStrip occasion national quoteEvery verseKind nightDim nightPics showWeek photoMinutes packsOn packShares oursOn wxMore"},
         {S.n("مركز التحكم"), ""},
         {S.n("الأدعية والتذكيرات"), ""},

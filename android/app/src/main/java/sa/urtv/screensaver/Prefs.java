@@ -85,6 +85,9 @@ final class Prefs {
     static final String[][] CARD_STYLES = {{"current", "الحالية"}, {"dark1", "داكنة"}, {"glass1", "زجاجية"},
         {"dark3", "داكنة بإطار"}, {"glass3", "زجاجية بإطار"}, {"boxes", "مربعات"}, {"classic", "الشكل السابق"}};
     // 4.4 beta 5 «شكل آخر المباريات»: how a club's last five show in the league's table and on its page (sent as #formstyle=; always sent: boxes-letters is the default of the app; a page with no value reads dots)
+    // 4.4, from people on GitHub, each off until chosen: «وقت من الليل» under today's prayers (#nline=) and «الذهب بالعيار» in the stocks card (#gold=)
+    static final String[][] NIGHT_LINES = {{"off", "بدون"}, {"mid", "منتصف الليل"}, {"third", "الثلث الأخير"}};
+    static final String[][] GOLD_CARDS = {{"off", "بدون"}, {"with", "مع أسهمك"}, {"only", "الذهب وحده"}};
     static final String[][] FORM_STYLES = {{"dots", "نقاط"}, {"boxes", "مربعات"}, {"boxes-letters", "مربعات بحروف"}};
 
     // markets at the top left (sent to the page as #markets=, up to MAX_MARKETS, in this order of choice; tasi,spx,btc is what it always showed)
@@ -783,6 +786,18 @@ final class Prefs {
     void setAdhanBar(boolean v) { sp.edit().putBoolean("adhanBar", v).apply(); }
     /** 4.4 beta 4: how many minutes before the adhan the bar starts, 10 (the default) or 15; it stays until the adhan. Sent only when 15. */
     /** «بطاقة المباريات لليوم فقط»: the «المباريات» card shows only the games of the city's day (on), or the week's as always (off, the default) */
+    String nightLine() { return choice(NIGHT_LINES, "nightLine"); }
+    void setNightLine(String v) { sp.edit().putString("nightLine", v).apply(); }
+    String goldCard() { return choice(GOLD_CARDS, "goldCard"); }
+    void setGoldCard(String v) { sp.edit().putString("goldCard", v).apply(); }
+    /** the saved value of a choice, or its first one (the default) */
+    private String choice(String[][] all, String key) { String v = sp.getString(key, all[0][0]); for (String[] c : all) if (c[0].equals(v)) return v; return all[0][0]; }
+    /** «دعاء الوسيلة» after the adhan, on the screensaver and the home */
+    boolean duaAdhan() { return sp.getBoolean("duaAdhan", false); }
+    void setDuaAdhan(boolean v) { sp.edit().putBoolean("duaAdhan", v).apply(); }
+    /** the followed team's live game big, the card's other games under it */
+    boolean matchBig() { return sp.getBoolean("matchBig", false); }
+    void setMatchBig(boolean v) { sp.edit().putBoolean("matchBig", v).apply(); }
     boolean matchesToday() { return sp.getBoolean("matchesToday", false); }
     void setMatchesToday(boolean v) { sp.edit().putBoolean("matchesToday", v).apply(); }
     int adhanLead() { return sp.getInt("adhanLead", 10) == 15 ? 15 : 10; }
@@ -999,7 +1014,7 @@ final class Prefs {
      */
     String screenUrl(Context c, boolean start) {
         String url = dashboardUrl(c) + CleanMask.fragment(CleanMask.state(c))   // «الوضع البسيط»: the page shows the photo and the clock only
-            + (kickoff() && NowPlayingBridge.kidsOn(c) ? "&kids=1" : "");   // 4.4 kids mode: no kick-off notice over the screensaver
+            + ((kickoff() || duaAdhan()) && NowPlayingBridge.kidsOn(c) ? "&kids=1" : "");   // 4.4 kids mode: no kick-off notice over the screensaver
         if (!cityNoteDue()) return url;
         if (start) sp.edit().putInt("cityNoteShown", sp.getInt("cityNoteShown", 0) + 1).apply();
         return url + "&citynote=1";
@@ -1072,6 +1087,8 @@ final class Prefs {
             + "&design=" + design() + "&bar=" + bar() + "&barat=" + barAt() + "&wx=" + wxAt()
             + "&adhanbar=" + (adhanBar() ? "1" : "0") + (adhanLead() == 15 ? "&adhanlead=15" : "")
             + "&yearstrip=" + (yearStrip() ? "1" : "0")
+            + ("off".equals(nightLine()) ? "" : "&nline=" + nightLine()) + (duaAdhan() ? "&duaadhan=1" : "") + (matchBig() ? "&mbig=1" : "")   // 4.4: each only when it is on
+            + ("off".equals(goldCard()) ? "" : "&gold=" + goldCard() + "&goldcc=" + Uri.encode(cityCountry()))   // the gram in the city's own currency
             + (matchesToday() ? "&mtoday=1" : "")   // «بطاقة المباريات لليوم فقط»: only when on, so the page's address is as before
             + (sunrise() ? "&sunrise=1" : "") + (prayerBar() ? "&prayerbar=1" : "") + (wxMore() ? "&wxmore=1" : "")
             + ("levant".equals(months()) ? "&months=levant" : "")

@@ -72,6 +72,7 @@ final class ScreenView {
         });
         WebSettings s = w.getSettings();
         s.setJavaScriptEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);   // the dua card's sound button: the remote's OK reaches the page by script, not as a touch
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
         // lets the page call Yahoo and other APIs directly, without a CORS gateway
