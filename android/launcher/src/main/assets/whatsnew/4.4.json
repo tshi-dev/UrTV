@@ -3,12 +3,13 @@
   "version": "4.4",
   "ar": {
     "new": [
+      "«الوضع البسيط»: ضغطة وحدة وتصير شاشتك ساعة وتاريخ وتطبيقاتك وبس",
+      "ألعاب جديدة للعائلة، تلعبونها بالريموت أو بجوالاتكم",
       "«نسخة احتياطية»: احفظ إعداداتك في ملف أو في جوالك، ورجّعها متى ما بغيت",
       "«صفوف تحت المفضلة»: انزل تحت المفضلة وتلقى تطبيقاتك مرتّبة حسب نوعها",
-      "«الأذان لكل صلاة»: تختار الصوت والشاشة لكل صلاة لحالها",
-      "«أذاني من ملف»: الأذان بالصوت اللي تختاره أنت",
+      "لكل صلاة أذانها وصوتها، ولو تبي من ملف عندك",
       "صفحة النادي وجدول الدوري كامل، والمباراة الحية عليها «مباشر»",
-      "تضيف صورك من فلاشة أو من التنزيلات"
+      "«إحصائية الاستخدام»: نحسب كم انلعبت الألعاب بدون أي شي عنك، وتطفيها من الإعدادات"
     ],
     "better": [
       "الرجوع للرئيسية أسرع وبدون رمشة",
@@ -25,12 +26,13 @@
   },
   "en": {
     "new": [
+      "Simple mode: one press, and the screen is a clock, the date and your apps",
+      "New family games, played with the remote or with your phones",
       "Backup: save your settings to a file or your phone, and restore them any time",
       "Rows under the favorites: go down past them to find your apps by kind",
-      "Adhan for each prayer: pick the sound and the screen for each one",
-      "My own adhan: the adhan in a voice you choose",
+      "Each prayer has its own adhan and volume, also from a file of yours",
       "The club page and the full league table, with Live on games in play",
-      "Add your photos from a USB stick or the downloads"
+      "Usage count: how often games are played, nothing about you; off in the settings"
     ],
     "better": [
       "Back to the home is faster, with no flicker",

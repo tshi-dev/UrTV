@@ -26,6 +26,7 @@ check("showApps counts the chosen favourites it found and builds the row again s
 check("the retry is a plain buildApps() (the saved list is never written by it), skipped once the home is gone", "private final Runnable dockRetry = () -> { if (!isDestroyed() && !isFinishing()) buildApps(); };" in main
       and "dockApps = installed.toArray" not in show)
 check("the retries are counted per start of the home (a cold start), logged under UrTVHome", "private int dockRetries;" in main and 'favourites: " + dock.size() + " of " + wanted.length + " found' in main)
+check("a row with no app at all leaves the focus on a button of the top row, never nowhere", "if (dockCards.isEmpty() && getCurrentFocus() == null) { View pill = upPill(); if (pill != null) pill.requestFocus(); }" in main)
 gone = main.split("private void emptied(")[1].split("\n    }\n")[0]
 check("a row emptied for a new one hands its focus to nobody (a button of the top row opened, pushed its neighbours aside, and a click opened the wrong one), and the screen takes focus again whatever happens",
       main.count("dockRow.removeAllViews()") == 0 and main.count("        emptied(dockRow") == 2 and gone.index("FOCUS_BLOCK_DESCENDANTS") < gone.index("try { for (ViewGroup r : rows) r.removeAllViews(); } finally { all.setDescendantFocusability(was); }"))
