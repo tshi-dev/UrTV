@@ -7,10 +7,15 @@ public final class ProblemReportRun {
     static final class Mem implements SetupEngine.Store {
         final Map<String, String> m = new HashMap<>();
         public String get(String n) { return m.get(n); }
-        public void put(String n, String t) { m.put(n, t); }
+        boolean full;
+        public void put(String n, String t) throws java.io.IOException { if (full) throw new java.io.IOException("no space"); m.put(n, t); }
+        public void drop(String n) { m.remove(n); }
     }
     static void p(String k, Object v) { System.out.println(k + "=" + String.valueOf(v).replace("\n", "|")); }
     static SetupRunner.Step step(String id, SetupRunner.State s, String why) { SetupRunner.Step x = new SetupRunner.Step(id); x.state = s; x.reason = why; return x; }
+
+    static double lum(int c) { double[] v = new double[3]; for (int i = 0; i < 3; i++) { double x = (c >> (16 - 8 * i) & 255) / 255.0; v[i] = x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); } return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }
+    static double contrast(int a, int b) { double x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
 
     public static void main(String[] a) throws Exception {
         final long now = 1_766_500_000_000L;
@@ -44,6 +49,15 @@ public final class ProblemReportRun {
         p("longHead", ProblemReport.text(s, String.join("", Collections.nCopies(400, "- " + String.join("", Collections.nCopies(100, "x")) + "\n")) + "- last\n", "T", "4", now, false).replaceAll("(?s)^(UrTV problem report, )[^\n]*\n.*(- last\n)$", "$1$2"));
         p("names", String.join(";", ProblemReport.unnamed("Home: sa.urtv.home/.MainActivity"), ProblemReport.unnamed("Home: com.google.android.tvlauncher/.MainActivity"), ProblemReport.unnamed("Home: ?"),
             ProblemReport.unnamed("Screensaver: sa.urtv.screensaver/.ScreenDream"), ProblemReport.unnamed("Screensaver: null"), ProblemReport.unnamed("- Home: free")));
+        Mem f = new Mem(); ProblemReport.choose(f, true); ProblemReport.keep(f, wrong, text, "12345678", now); f.full = true; ProblemReport.choose(f, false);
+        p("full", ProblemReport.allowed(f) + " " + ProblemReport.waiting(f));
+        double box = 99, old = 99;   // the tick box on the focus fill: its line and its tick, over every look's own fill (GlassStyle)
+        for (String look : sa.urtv.home.GlassStyle.LOOKS) for (boolean light : new boolean[] {false, true}) {
+            sa.urtv.home.GlassStyle.Look l = sa.urtv.home.GlassStyle.of(look, light);
+            int fill = sa.urtv.home.GlassStyle.over(l.focus, l.dialog | 0xFF000000);
+            box = Math.min(box, Math.min(contrast(l.onFocus, fill), contrast(l.onFocus, l.focus | 0xFF000000))); old = Math.min(old, Math.min(contrast(l.sub, fill), contrast(l.accent, fill)));
+        }
+        p("box", box >= 3); p("boxOld", old >= 3);
         Mem c = new Mem(); c.put(SetupReport.STEPS, "2026-12-23 10:00:05 start grants\n");
         p("cutNothing", ProblemReport.cutIn(c));
         c.put(SetupRunner.STATE_FILE, "kind=FULL\nat=grants\nphase=started\ntime=" + System.currentTimeMillis() + "\n"); p("cut", ProblemReport.cutIn(c));

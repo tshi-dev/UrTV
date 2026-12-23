@@ -3,6 +3,8 @@ package sa.urtv.home.setup;
 import android.content.Context;
 import android.widget.Toast;
 
+import sa.urtv.home.S;
+
 /**
  * The one door the home screen uses (a single call in MainActivity.onCreate): after a Force-stop or a restart, pressing Home starts OUR home, and a home
  * switch that was cut off must not be forgotten. If the journal says «switching», the safety switch is set again from its saved deadline and one attempt
@@ -31,7 +33,7 @@ public final class SetupHook {
             SetupRecovery.rearmFromDisk(app);
             if (SetupRecovery.gaveUp(app)) {
                 new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
-                    @Override public void run() { Toast.makeText(app, SetupRecovery.GAVE_UP_NOTICE, Toast.LENGTH_LONG).show(); }
+                    @Override public void run() { Toast.makeText(app, S.tv(SetupRecovery.GAVE_UP_NOTICE), Toast.LENGTH_LONG).show(); }
                 });
                 return;
             }
@@ -137,12 +139,14 @@ public final class SetupHook {
         try {
             FileStore store = new FileStore(app);
             String t = store.get(SetupRunner.END_FILE);
+            if (setupRunning()) return;   // it goes on: nothing ended (R-625)
             if (t == null || !t.startsWith("bad\n")) return;   // ok, told already, or none
             final String text = t.substring(4).trim();
             store.put(SetupRunner.END_FILE, "bad told\n" + text + "\n");
             if (text.isEmpty()) return;
+            S.init(app);
             new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() {
-                Toast.makeText(app, "«إعداد تلفزيوني» ما كمل: " + text + " افتح «إعداد تلفزيوني» لتكمل.", Toast.LENGTH_LONG).show();
+                Toast.makeText(app, S.t("«إعداد تلفزيوني» ما كمل: %s افتح «إعداد تلفزيوني» لتكمل.", S.tv(text)), Toast.LENGTH_LONG).show();
             } });
         } catch (java.io.IOException | RuntimeException ignored) { }
     }

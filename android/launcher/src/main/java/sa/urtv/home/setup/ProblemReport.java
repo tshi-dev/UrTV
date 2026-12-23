@@ -20,10 +20,11 @@ final class ProblemReport {
 
     static boolean asked(SetupEngine.Store s) { String c = s.get(CHOICE); return c != null && c.trim().matches("yes|no"); }
     static boolean allowed(SetupEngine.Store s) { String c = s.get(CHOICE); return c != null && c.trim().equals("yes"); }
-    /** «no» also throws away what waits */
+    /** «no» also throws away what waits. The choice first; on a full disk the old «yes» goes with its file (R-626) */
     static void choose(SetupEngine.Store s, boolean yes) throws IOException {
-        if (!yes) s.put(WAITING, "");
-        s.put(CHOICE, yes ? "yes\n" : "no\n");
+        if (yes) { s.put(CHOICE, "yes\n"); return; }
+        try { s.put(CHOICE, "no\n"); } catch (IOException full) { s.drop(CHOICE); }
+        try { s.put(WAITING, ""); } catch (IOException full) { s.drop(WAITING); }
     }
 
     /** what went wrong in a run that ended, one line each; empty when nothing did (the person's own «إلغاء» and a plan not started are nothing) */

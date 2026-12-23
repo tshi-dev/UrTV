@@ -19,8 +19,11 @@ check("one address, one place that sends, and it is counted", re.findall(r'"(htt
 check("nothing is kept or sent without the yes", "!ProblemReport.allowed(s)) return;" in send and "ProblemReport.allowed(s) ? ProblemReport.waiting(s) : null" in send and send.count("post(ProblemReport.body(") == 1 and "if (wrong.isEmpty() || !allowed(s)) return false;" in src["ProblemReport"])
 go = act[act.index("private void go(final boolean undoIt)"):act.index("private void goAfterPin")]
 box = act[act.index("private TextView consentBox()"):act.index("private void reportNumber()")]
-check("the setup starts only with the box ticked, whatever button asks for it, and the undo never waits for it", "if (!undoIt && !agreed && !mode.equals(\"wifi\") && !ProblemReport.allowed(new FileStore(this))) {" in go and go.index("!agreed") < go.index("SetupGate.guard(") and act.count("goAfterPin(") == 2)
-check("the box is never ticked by us: only a yes of before, or the person's OK, which also takes it away", re.findall(r"agreed (?:\|)?= ([^;]+);", act) == ["ProblemReport.allowed(s)", "!agreed"])
+check("the setup starts only with the box ticked, whatever button asks for it, and the undo never waits for it", "if (!undoIt && !agreed && !mode.equals(\"wifi\") && (boxShown || !ProblemReport.allowed(new FileStore(this)))) {" in go and go.index("!agreed") < go.index("SetupGate.guard(") and act.count("goAfterPin(") == 2)
+check("the box is never ticked by us: only a yes of before, or the person's OK, which also takes it away", re.findall(r"agreed (?:\|)?= ([^;]+);", act) == ['b.getBoolean("agreed")', "ProblemReport.allowed(s)", "!agreed"] and "if (!boxShown) agreed = ProblemReport.allowed(s);" in box)
+save = act[act.index("protected void onSaveInstanceState("):][:260]
+check("the page made again (the language, a remote that connects) keeps the person's ticks, the box's and the apps' (R-626)", 'if (boxShown) b.putBoolean("agreed", agreed);' in save and 'b.putStringArrayList("picks"' in save
+      and act.index('b.getStringArrayList("picks")') < act.index('agreed = b.getBoolean("agreed")') < act.index("        show();\n"))
 check("the box stands before the button and says beside it what is sent and what is not", act.index("add(consent, dp(8));") < act.index("ما نرسل اسمك ولا شبكتك") < act.index("add(start, dp(12));"))
 check("no id of the TV, no network, no account is read", not re.search(r"ANDROID_ID|SERIAL|getMacAddress|WifiInfo|SSID|AccountManager|getInstalled|Settings\.Secure", send + src["ProblemReport"]))
 check("a report that fails never ends a run, and is not made on the run's or the screen's thread", "} catch (RuntimeException ignored) { }   // a report is never worth a run" in run and "new Thread(() -> ProblemSender.note(app, wrong, whole)" in src["SetupHost"] and "new Thread(() -> {" in send)
@@ -31,7 +34,7 @@ if not shutil.which("javac"):
     print("SKIP the rules on a JVM: no javac")
     sys.exit(1 if failed else 0)
 with tempfile.TemporaryDirectory() as t:
-    pure = [p for p in sorted(SETUP.glob("*.java")) if "import android." not in p.read_text(encoding="utf-8")] + [SETUP.parent / "phone/UpdateRules.java", SETUP.parent / "SuggestedApps.java", SETUP.parent / "ExtrasWords.java", SETUP.parent / "RoleBootRule.java", SETUP.parent / "StockHome.java"]
+    pure = [p for p in sorted(SETUP.glob("*.java")) if "import android." not in p.read_text(encoding="utf-8")] + [SETUP.parent / "phone/UpdateRules.java", SETUP.parent / "SuggestedApps.java", SETUP.parent / "ExtrasWords.java", SETUP.parent / "RoleBootRule.java", SETUP.parent / "StockHome.java", SETUP.parent / "GlassStyle.java"]
     c = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", t, *map(str, pure), str(ROOT / "tests/ProblemReportRun.java")], capture_output=True, text=True)
     check("the rules compile", c.returncode == 0, c.stderr[-1500:])
     if c.returncode: sys.exit(1)
@@ -53,6 +56,10 @@ check("no answer: it waits; the service has it: its number is kept for the perso
 check("the same trouble once a day; another one goes", g("again") == "false true true", g("again"))
 check("a late answer never takes a newer report", g("newer") == "33333333", g("newer"))
 check("switched off: what waits is thrown away", g("off") == "null", g("off"))
+check("switched off on a full disk: the old yes is gone all the same, and what waited (R-626)", g("full") == "false null", g("full"))
+tick = act[act.index("private final class TickBox"):act.index("private TextView text(")]
+check("the tick box while its row has the focus: the focus ink on the focus fill, 3:1 or more in every look (the accent and the dim line are not) (R-627)", g("box") == "true" and g("boxOld") == "false"
+      and "isStateful() { return true; }" in tick and "focused ? look.onFocus : on ? fill : line" in tick and "focused ? look.focus | 0xFF000000 : ink" in tick, (g("box"), g("boxOld")))
 check("never longer than the service takes", 0 < int(g("long")) <= 12000, g("long"))
 check("too long: the first line stays (the service takes nothing without it), and so does what went wrong", g("longHead") == "UrTV problem report, - last|", g("longHead")[:200])
 check("Home and the screensaver in words: ours, a home we know, none", g("names") == "Home: ours;Home: com.google.android.tvlauncher;Home: ?;Screensaver: ours;Screensaver: none;- Home: free", g("names"))

@@ -459,6 +459,11 @@ public class SetupRunnerRun {
         SetupEngineRun.Mem m17b = new SetupEngineRun.Mem(); m17b.put(SetupRunner.END_FILE, "bad\nانقطع الاتصال.\n");
         SetupRunner r17b = new SetupRunner(); r17b.restoreEnd(m17b);
         line("R17e same=" + e17.equals(r17q.end().text) + " bad=" + (r17b.end() != null && r17b.end().bad && r17b.end().text.equals("انقطع الاتصال.")));
+        // 17f. (R-625) a cut run that goes on lets the old end go before its first step
+        SetupEngineRun.Mem m17f = new SetupEngineRun.Mem(); m17f.put(SetupRunner.STATE_FILE, "kind=FULL\nat=grants\nphase=started\ntime=" + System.currentTimeMillis() + "\n"); m17f.put(SetupRunner.END_FILE, "bad\nانقطع الاتصال.\n");
+        final String[] at17f = {"?"};
+        Host h17f = new Host(SetupEngineRun.tv(), m17f) { @Override public void spawn(Runnable r) { at17f[0] = "[" + m17f.get(SetupRunner.END_FILE) + "]"; } };
+        line("R17f resumed=" + new SetupRunner().resume(h17f) + " end=" + at17f[0]);
         // 18. a fresh install signed with another key is refused
         SetupEngineRun.FakeTv t18 = SetupEngineRun.tv(); t18.installed.remove("sa.urtv.screensaver"); SetupEngineRun.Mem m18 = new SetupEngineRun.Mem(); Host h18 = new Host(t18, m18);
         h18.apkSig = "ef".repeat(32);

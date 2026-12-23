@@ -782,6 +782,7 @@ final class SetupRunner {
                 steps.add(s);
             }
         }
+        try { host.store().put(END_FILE, ""); } catch (IOException ignored) { }   // as start(): it goes on, its old end is not said meanwhile (R-625)
         changed();
         final String at = saved.get("at"), phase = saved.get("phase");
         final boolean ask = byPerson && !awaitingRestart(host.store()) && !awaitingWifi(host.store());

@@ -239,3 +239,10 @@ TCL: الإعدادات ← النظام ← حول ← «إصدار نظام An
 معلّم	Ticked
 غير معلّم	Not ticked
 وصلتنا تفاصيل آخر خلل، ورقمها %s.	The details of the last problem reached us. Its number is %s.
+الشاشة الأصلية لم تُرجَّع، افتح إعداد تلفزيوني	The TV's own home was not brought back, open “Your TV setup”
+: اضغط «تراجع».	: press «Undo».
+بدأ تبديل سابق للشاشة الرئيسية ولم يكتمل. نحاول إرجاع الشاشة الأصلية الآن؛ إن لم تظهر وحدها فاضغط «تراجع».	An earlier change of the home screen started and did not finish. We are bringing the TV's own home back now; if it does not appear by itself, press «Undo».
+يعمل إعداد آخر الآن؛ انتظر حتى ينتهي.	Another setup is running now; wait until it ends.
+«إعداد تلفزيوني» ما كمل: %s افتح «إعداد تلفزيوني» لتكمل.	“Your TV setup” did not finish: %s Open “Your TV setup” to go on.
+لم نتأكد من رجوع الشاشة الرئيسية الأصلية. إن لم تظهر فاضغط «تراجع» مرة ثانية.	We could not confirm that the TV's own home is back. If it does not appear, press «Undo» again.
+لم نتأكد من رجوع الشاشة الأصلية. اضغط «رجّع واجهة المصنع» مرة ثانية.	We could not confirm that the TV's own home is back. Press «Bring back the factory interface» again.
