@@ -377,7 +377,8 @@ public final class SetupHook {
     static void tellWatch(Context c) {
         try {
             final Context app = c.getApplicationContext();
-            final boolean wanted = "1".equals(trim(new FileStore(app).get(SetupEngine.HOME_WANTED))) && HomeState.mayTake(app);
+            final boolean wanted = "1".equals(trim(new FileStore(app).get(SetupEngine.HOME_WANTED))) && HomeState.mayTake(app)
+                || HomeState.read(app).trialWatch();   // R-621: our home coming up in the middle of the trial said «no» here, and the watch the trial had just turned on was off again
             if (toldWatch != null && toldWatch == wanted) return;
             toldWatch = wanted;
             new Thread(new Runnable() { @Override public void run() { if (!sa.urtv.home.Extras.homeWanted(app, wanted)) toldWatch = null; } }, "watch-wanted").start();

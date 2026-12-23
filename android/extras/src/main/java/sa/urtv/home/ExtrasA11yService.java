@@ -307,7 +307,7 @@ public class ExtrasA11yService extends AccessibilityService {
     /** the home says its state changed: off at once, then asked */
     static void trustChanged() {
         ExtrasA11yService s = running;
-        if (s != null) s.main.post(() -> { s.trust.off(); s.trusted(); s.askTrust(0); });
+        if (s != null) s.main.post(() -> { if (!s.watch.paused(System.currentTimeMillis())) s.starting = true; s.trust.off(); s.trusted(); s.askTrust(0); });   // R-621: the TV's home that comes before the answer is looked at again after it, as at our start (R-610)
     }
 
     /** a mouse or a gamepad connected or gone: the filter is judged again at once */

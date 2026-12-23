@@ -73,7 +73,10 @@ final class HomeTrust {
     boolean mayAnswer() { return mayTake() || state == State.TRIAL; }
 
     /** the add-on's Home watch and catch: with mayTake, and in a trial that was found to need them */
-    boolean mayWatch() { return mayTake() || state == State.TRIAL && "1".equals(get("watch")); }
+    boolean mayWatch() { return mayTake() || trialWatch(); }
+
+    /** a trial that goes on and was found to need the add-on's Home watch */
+    boolean trialWatch() { return state == State.TRIAL && "1".equals(get("watch")); }
 
     /** the add-on's key filter: as the watch; and on a TV that had UrTV before 4.4 as an app only (its taught buttons go on as they were) until something failed */
     boolean mayFilter() { return mayWatch() || state == State.NONE && "1".equals(get("old")); }

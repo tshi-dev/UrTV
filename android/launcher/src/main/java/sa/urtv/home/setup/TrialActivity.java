@@ -59,7 +59,8 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
 
     /** MainActivity: our home's window has the keys. During a trial: Home brought it, so this page comes back a moment later */
     public static void homeInFront(final Activity home, boolean focused) {
-        if (!focused || !HomeTrial.LIVE.live()) return;
+        if (!HomeTrial.LIVE.live()) return;
+        if (!focused) { HomeTrial.LIVE.homeLeft(); return; }
         boolean asked = HomeTrial.home(HomeTrial.LIVE.stage());
         HomeTrial.LIVE.homeCame();
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() { @Override public void run() { if (HomeTrial.LIVE.live() && home.hasWindowFocus() && !home.isFinishing()) open(home); } }, asked ? HOME_SHOWN_MS : 1_000);
@@ -74,6 +75,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
     @Override protected void onResume() {
         super.onResume();
         HomeTrial.LIVE.back();
+        HomeTrial.LIVE.pageBack();
         HomeTrial.LIVE.setListener(new Runnable() { @Override public void run() { handler.post(new Runnable() { @Override public void run() { build(); } }); } });
         build();
         handler.post(tick);

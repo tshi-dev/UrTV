@@ -238,6 +238,26 @@ public final class HomeTrialRun {
         }
     }
 
+    /** R-621, a maker's home that opens itself a moment after every press of Home, over ours: only the add-on's watch brings ours back, and the trial's page with it. {@code stubborn}: it wins over the watch too */
+    static final class Maker extends World {
+        final boolean stubborn; boolean over; HomeTrial.Stage was = HomeTrial.Stage.NONE;
+        Maker(SetupEngineRun.FakeTv tv, boolean stubborn) { super(Kind.FINE, Cut.NONE, 0, tv, new Disk(HomeTrust.State.NONE)); this.stubborn = stubborn; }
+        @Override public void sleep(int ms) {
+            HomeTrial.Stage s = trial.stage();
+            if (HomeTrial.home(s) && s != was) { over = false; trial.back(); trial.pageBack(); }   // the page is there again and asks for Home
+            was = s;
+            if (over) reaction = Long.MAX_VALUE;   // nobody can do the squares of a page that is not there
+            super.sleep(ms);
+            reaction = 4_000;
+            if (HomeTrial.home(s) && afterHome && !over && elapsed - stageAt >= reaction) {
+                afterHome = false;
+                over = stubborn || !trust().mayWatch();
+                trial.homeLeft();
+                if (!over) { trial.homeCame(); trial.back(); trial.pageBack(); }
+            }
+        }
+    }
+
     static World world(Kind k, Cut c, int at) {
         SetupEngineRun.FakeTv tv = SetupEngineRun.tv();
         tv.roleHolder = tv.stockPkg;
@@ -404,6 +424,18 @@ public final class HomeTrialRun {
         World g = world(Kind.FINE, Cut.NONE, 0); g.tv.refuseSwitch = true;   // a Google TV: Home opens its own home until the add-on's watch is on
         g.run(); g.after();
         line("GOOGLE " + g.result.status + " steps=" + String.join(",", g.steps) + " extras=" + g.tv.installed.contains("sa.urtv.extras") + " told=" + g.wanted + " end=" + g.trust().state);
+        for (boolean stubborn : new boolean[] {false, true}) {
+            SetupEngineRun.FakeTv tv = SetupEngineRun.tv(); tv.roleHolder = tv.stockPkg;
+            World mk = new Maker(tv, stubborn); mk.run(); mk.after();
+            line((stubborn ? "MAKER_STUBBORN " : "MAKER ") + mk.result.status + " steps=" + String.join(",", mk.steps) + " told=" + mk.wanted + " why=" + mk.trust().get("why") + " " + mk.end());
+        }
+        SetupEngineRun.FakeTv ht = SetupEngineRun.tv(); ht.roleHolder = "sa.urtv.home";   // chosen by hand: there is no adb to turn the watch on with, so it is not passed
+        World mh = new Maker(ht, false); mh.homePress(); mh.trial.takeHand();
+        line("MAKER_HAND " + mh.trial.runByHand(mh) + " " + mh.trust().get("why"));
+        // the page is in front: our home losing the keys to it is no loss, and a slow person is not sent to Home again
+        World pg = new World(Kind.FINE, Cut.NONE, 0, SetupEngineRun.tv(), new Disk(HomeTrust.State.NONE)) { @Override public void sleep(int ms) { super.sleep(ms); if (trial.stage() == HomeTrial.Stage.KEYS_AFTER && elapsed - stageAt == 1_000) { trial.homeLeft(); trial.back(); trial.pageBack(); trial.homeLeft(); } } };
+        pg.tv.roleHolder = pg.tv.stockPkg; pg.reaction = 60_000; pg.run(); pg.after();
+        line("PAGE_BACK " + pg.result.status + " steps=" + String.join(",", pg.steps));
         World slow = world(Kind.FINE, Cut.NONE, 0); slow.reaction = 110_000; slow.run(); slow.after();
         line("SLOW " + slow.result.status + " " + slow.end());
         World more = world(Kind.FINE, Cut.NONE, 0) ; more.reaction = 170_000;

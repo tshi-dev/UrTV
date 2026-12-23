@@ -33,6 +33,8 @@ final class HomeTrial {
     private Answer answer;
     private long left, awayFor = -1;
     private boolean moreUsed, hand, refused;
+    /** R-621: the trial's page is in front; our home came at Home and another screen took its place; the add-on's watch may still be tried for that */
+    private boolean page, gone, watchLeft;
     /** this trial's number (HomeBook): every word about it carries it, so a word that comes late counts for no other trial. Only the trial's own thread uses it */
     private String id = "";
     private Runnable listener;
@@ -62,11 +64,14 @@ final class HomeTrial {
     /** «أعطني وقت أكثر», once */
     synchronized boolean more() { if (!moreLeft()) return false; moreUsed = true; left += MORE_MS; return true; }
     /** Home was pressed: the trial's page is not in front any more */
-    synchronized void away() { if (home(stage) && awayFor < 0) awayFor = 0; }
+    synchronized void away() { page = false; if (home(stage) && awayFor < 0) awayFor = 0; }
     /** the trial's page is in front again: a leave of before (the setup's page over it) counts no longer */
     synchronized void back() { awayFor = -1; }
+    synchronized void pageBack() { page = true; gone = false; }
     /** our home is in front and its window has the keys (not a chooser over it) */
-    synchronized void homeCame() { if (home(stage) && answer == null) answer = Answer.DONE; }
+    synchronized void homeCame() { page = false; gone = false; if (home(stage) && answer == null) answer = Answer.DONE; }
+    /** our home was in front and lost the keys, and not to this trial's page (some makers' homes open themselves a moment after every press of Home) */
+    synchronized void homeLeft() { if (!page) gone = true; }
 
     static boolean home(Stage s) { return s == Stage.HOME || s == Stage.HOME_AGAIN; }
 
@@ -87,6 +92,7 @@ final class HomeTrial {
             synchronized (this) {
                 if (answer != null) return answer;
                 if (left <= 0) return Answer.TIMEOUT;
+                if (s == Stage.KEYS_AFTER && watchLeft) awayFor = !gone ? -1 : Math.max(awayFor, 0);
                 if (awayFor >= HOME_COMES_MS) return Answer.NO_HOME;
                 rearm = arm && moreUsed && !more;
                 now = left;
@@ -149,15 +155,18 @@ final class HomeTrial {
             if (!c.engine.trust().live(id)) return "clear";   // the rescue ended it meanwhile
         }
         Answer a = wait(Stage.HOME, HOME_MS, h, true);
-        if (a == Answer.NO_HOME && c != null) {   // the TV sends Home to its own home (Google TV): the add-on's watch, or the wizard's catch, then the person presses again
+        boolean came = a == Answer.DONE;
+        if (came) { synchronized (this) { watchLeft = c != null; } a = wait(Stage.KEYS_AFTER, KEYS_MS, h, true); }
+        if (a == Answer.NO_HOME && c != null) {   // the TV sends Home to its own home (Google TV), or that home opens itself over ours a moment later (R-621): the add-on's watch, or the wizard's catch, then the person presses again
             set(Stage.WORKING, 0);
             if (!h.trialArm(id, WATCH_MS)) return "arm";
             if (!watch(c)) return "watch";
             c.engine.backToSetup();   // that page opens the trial's again
             a = wait(Stage.HOME_AGAIN, HOME_MS, h, true);
+            came = a == Answer.DONE;
+            if (came) { synchronized (this) { watchLeft = false; } a = wait(Stage.KEYS_AFTER, KEYS_MS, h, true); }   // only once: what the watch cannot hold is not passed
         }
-        if (a != Answer.DONE) return a == Answer.NO_HOME ? "home" : "home_key";
-        if (wait(Stage.KEYS_AFTER, KEYS_MS, h, true) != Answer.DONE) return "keys_after_home";
+        if (a != Answer.DONE) return came ? "keys_after_home" : a == Answer.NO_HOME ? "home" : "home_key";
         if (wait(Stage.WAIT, WAIT_MS, h, true) == Answer.NO) return "keys_late";
         if (wait(Stage.KEYS_LATE, KEYS_MS, h, true) != Answer.DONE) return "keys_late";
         return h.trialPass(id) ? null : "save";
