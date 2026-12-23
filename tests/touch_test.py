@@ -30,7 +30,9 @@ for name, s in (("the black screen", black), ("the screensaver's preview", previ
     check(f"{name}: a tap closes it, when the finger lifts", re.search(r"dispatchTouchEvent\([^)]*\) \{\s*if \(e\.getActionMasked\(\) == android\.view\.MotionEvent\.ACTION_UP", s))
 adj = settings.split("private void adjRow(final int k)")[1].split("\n    }\n")[0]
 check("the prayer minutes: the card's halves are the arrows, a long press is zero, and OK after a tap is still zero", "ev.getX() < v.getWidth() / 2f" in adj and "== Dir.forwardKey() ? 1 : -1" in adj
-      and "tapped[0] == 0 ? 0 : PrayerAdj.step(a[k], tapped[0])" in adj and adj.count("tapped[0] = 0;") == 3 and "setOnLongClickListener" in adj)
+      and "tapped[0] == 0 ? 0 : PrayerAdj.step(a[k], tapped[0])" in adj and adj.count("tapped[0] = 0;") == 4 and "setOnLongClickListener" in adj)
+check("a long press by touch leaves its half behind (the finger lifts after it): any key forgets it before the row does its work, so OK is zero, never a minute",
+      "tapped[0] = 0;" in adj.split("setOnKeyListener(")[1].split("int d = ")[0])
 arrow = dock.split("private View arrow(")[1].split("\n    }\n")[0]
 check("the favourites' order: ▲ and ▼ are tapped, the keys and the taps move by one way (shift), and they take no focus", "shift(by)" in arrow and "setFocusable(false)" in arrow and arrow.index("setOnClickListener") < arrow.index("setFocusable(false)")
       and "KEYCODE_DPAD_UP) shift(-1);" in dock and "KEYCODE_DPAD_DOWN) shift(1);" in dock and dock.count("Collections.swap(") == 1)
