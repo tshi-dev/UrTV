@@ -438,7 +438,7 @@ public class ExtrasA11yService extends AccessibilityService {
                 if (d == null || !HOME_PKG.equals(d.getSchemeSpecificPart())) return;
                 Log.i("UrTVWatch", "home installed again catch judged again");
                 watch.reset();
-                if (olderYes) { olderOver(); trusted(); }   // the new home may know the question
+                if (olderYes) { starting = true; olderOver(); trusted(); }   // the new home may know the question; R-668: the TV's home that comes before its answer is looked at again after it
                 main.removeCallbacks(rearm);
                 main.postDelayed(rearm, REARM_MS);
                 main.postDelayed(ExtrasA11yService.this::askChoices, REARM_MS);   // 4.4: the new home may know more than the one before it (the taught buttons, the locks)

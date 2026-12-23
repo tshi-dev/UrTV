@@ -152,7 +152,7 @@ public final class HomeState {
         okWritten = -1;
         new Thread(new Runnable() {
             @Override public void run() {
-                try { long b = boot(app); boolean was = held(app); new FileStore(app).put(ShortStarts.OK_FILE, b + "\n"); okWritten = b; HomeDoor.refresh(app); if (was) SetupHook.tellWatchNow(app); }
+                try { long b = boot(app); boolean was = held(app); new FileStore(app).put(ShortStarts.OK_FILE, b + "\n"); okWritten = b; HomeDoor.refresh(app); if (was) { SetupHook.tellWatchNow(app); sa.urtv.home.Extras.trustChanged(app); } }
                 catch (Exception e) { okWritten = -2; }
             }
         }, "home-starts").start();

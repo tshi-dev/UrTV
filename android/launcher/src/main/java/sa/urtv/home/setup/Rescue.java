@@ -22,11 +22,15 @@ final class Rescue {
     private static volatile boolean opened;
 
     /** what a word of HomeBook asks for. True: this is the rescue. LATER (its alarm is set): nothing is written yet, so only what needs no state: the add-on told, the TV's home opened once */
-    static boolean on(Context c, HomeBook.Due due, boolean byHome, Runnable done) {
+    static boolean on(final Context c, HomeBook.Due due, boolean byHome, Runnable done) {
         if (due == HomeBook.Due.RESCUE) { HomeStateProvider.changed(c); go(c, byHome, done); return true; }
         if (due == HomeBook.Due.LATER) {
             tellAddon(c);
-            if (byHome || !opened && !HomeState.read(c).mayAnswer()) { opened = true; openStock(c); }
+            if (byHome || !opened && !HomeState.read(c).mayAnswer()) {
+                opened = true;
+                join(thread("rescue-aside", new Runnable() { @Override public void run() { sa.urtv.home.ExtrasTrust.call(c, sa.urtv.home.ExtrasWords.WATCH, sa.urtv.home.ExtrasWords.ASIDE, null); } }), 1_000);   // R-669: the state still says yes, so the add-on would bring ours back over it
+                openStock(c);
+            }
         }
         if (done != null) done.run();
         return false;

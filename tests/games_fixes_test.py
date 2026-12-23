@@ -120,6 +120,8 @@ check("the lobby counts its ten minutes only while the TV does not show it", "ph
 end = code(ch).split("protected void onEndRound() {")[1].split("\n")[0]
 check("«بدون كلام»: «إنهاء الجولة» works on every screen of a round: before the clock and in it the turn ends, on the turn's result the game does",
       "if (game == null || !inPlay()) return; if (screen == Screen.TURN_END) { end(); return; } game.dropTurn(); turnEnded();" in end)
+check("«اربط الكلمات»: «إنهاء الجولة» on the board at the end goes to the result, not to the same board again",
+      "protected void onEndRound() { if (screen == Screen.BOARD) { go(Screen.END); return; } if (game != null)" in code(src("LinkActivity.java")))
 check("«خمّن الكلمة»: a second «إدخال» from the phones within 1.5 s of the warning takes no try; the remote's still does",
       "if (k == Word5Keys.ENTER) { if (remote || !justWarned()) enterGuess(); return; }" in w5c and "maybe = game.typing(); maybeAt = System.currentTimeMillis();" in w5c and "WARN_MS = 1500" in w5c and "game.typing().equals(maybe) && System.currentTimeMillis() - maybeAt < WARN_MS" in w5c)
 voice = src("ReciterVoice.java")
