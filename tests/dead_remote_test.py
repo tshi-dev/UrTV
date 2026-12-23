@@ -17,7 +17,10 @@ phone, saver = read(L / "phone/PhoneActions.java"), read(ROOT / "android/app/src
 man = read(ROOT / "android/launcher/src/main/AndroidManifest.xml")
 
 create = setup[setup.index("protected void onCreate(Bundle b)"):setup.index("private void deadRemote()")]
-check("the setup: one button under every page (outside the part that is rebuilt), a click, so a mouse works", 'quiet(S.t("ريموتي ما يشتغل"))' in create and "page.content.addView(dead," in create and "dead.setOnClickListener(" in create and "body.addView(dead" not in setup)
+clear = setup[setup.index("private void clear()"):setup.index("private void hero(String title")]
+shown = setup[setup.index("private void show()"):setup.index("private String decide(")]
+check("the setup: one button under every page (its foot, outside the words that scroll; every page is made after clear()), a click, so a mouse works", 'under(S.t("ريموتي ما يشتغل"))' in clear and "dead.setOnClickListener(" in clear and "words.addView(foot," in create and "foot.addView(t," in setup
+      and shown.index("clear();") < shown.index("buildPlan(r)") and setup.count("foot.removeAllViews()") == 1 and "foot.setVisibility" not in setup)
 check("... in the trial it ends the trial, else it opens the page that asks", "if (HomeTrial.LIVE.live()) { HomeTrial.LIVE.no(); return; }" in setup and "SetupGate.guard(this, () -> RescueActivity.open(this), () -> { });" in setup)
 check("the settings' row opens it through the setup screen", 'row("ريموتي ما يشتغل", "رجّع شاشة التلفزيون الأصلية"' in saver and 'putExtra("deadRemote", deadRemote)' in saver and setup.count('getBooleanExtra("deadRemote", false)') == 2)
 rescue = page[page.index("private void rescue()"):]

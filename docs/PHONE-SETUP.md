@@ -4,13 +4,13 @@ Three ways, from the easiest. Pick by what the person has.
 
 | | What they have | What runs the setup | What it does |
 |---|---|---|---|
-| **1. The TV alone** | the TV (and its remote), nothing else | the home app **on the TV**, over the TV's own local ADB | the whole setup from one button, «جهّز كل شي»: everything `optimize/run.sh` does but the photos and sending the report; one-button undo |
+| **1. The TV alone** | the TV (and its remote), nothing else | the home app **on the TV**, over the TV's own local ADB | the whole setup from one button, «ابدأ»: everything `optimize/run.sh` does but the photos and sending the report; one-button undo |
 | **2. An Android phone** | an Android phone on the same Wi-Fi | **Termux** on the phone: the very same `optimize/` scripts | everything a computer does |
 | **3. An iPhone or iPad** | an iPhone/iPad on the same Wi-Fi | **iSH** (an Alpine shell app): the same scripts | everything a computer does, slowly; see «what we could not test» |
 
 Path 1 needs no other device at all, so it is also the answer for an iPad that cannot run path 3.
 
-## 1. The TV alone («إعداد تلفزيوني» ← «جهّز كل شي»)
+## 1. The TV alone («إعداد تلفزيوني» ← «ابدأ»)
 
 1. **Debugging on.** Settings → Device Preferences → About → press OK on **Build** seven times; then **Developer options** → **USB debugging** on. (Only the TV's own
    adb is used: this app opens no port of its own.)
@@ -20,21 +20,21 @@ Path 1 needs no other device at all, so it is also the answer for an iPad that c
    - Fallback only, if the TV cannot reach GitHub during the setup: **2927902** is the screensaver (`urtv-screensaver.apk`), installed by hand the same way.
    - Both are built and signed by GitHub Actions: the same pair `optimize/install.sh` installs. Never use an APK built anywhere else: it could not update later,
      and the setup refuses a screensaver that is not signed with the home app's own key.
-3. **Open «إعداد تلفزيوني»** from the TV's apps row and press **«جهّز كل شي»**.
+3. **Open «إعداد تلفزيوني»** from the TV's apps row, tick the box («أوافق…») and press **«ابدأ»**. Beside it the page says how USB debugging is turned on on this TV, or «جاهزين» when it is on.
 4. The TV asks **«السماح بتصحيح USB؟»** (Allow USB debugging?). Choose **«السماح دائماً»** (Always allow) with the remote, once. Stay at the TV: if the question
-   does not appear within 20 seconds the screen says «ما ظهرت الرسالة؟ أعد تشغيل التلفزيون وافتح «إعداد تلفزيوني» واضغط «جهّز كل شي» وخلك عند التلفزيون».
-5. **The plan.** Before anything is changed, the screen shows what it will do on this TV, with its real counts (for example «نوقف ٢٢ تطبيقاً من القائمة
-   الآمنة»), and one box, ticked: «ثبّت أيضاً TV Bro (متصفح) و SmartTube (يوتيوب بلا إعلانات)». Untick it to skip them. Press **«ابدأ»** (or «إلغاء»: nothing changes;
+   does not appear within 20 seconds the screen says «ما ظهرت الرسالة؟ أعد تشغيل التلفزيون وافتح إعداد تلفزيوني واضغط ابدأ وخلك عند التلفزيون».
+5. **The plan.** Before anything is changed, the screen shows what it will do on this TV in a few rows, with its real counts (for example «نوقف ٢٢ تطبيق ما
+   تحتاجها»); every line is behind «التفاصيل كاملة». A box per suggested app (TV Bro and SmartTube ticked): untick to skip. The guide's QR is there too. Press **«ابدأ»** (or «إلغاء»: nothing changes;
    with no answer for ten minutes it ends by itself, nothing changed).
 6. **Wait**, 10 to 20 minutes. One line per step: ✓ done, – تُرك (skipped, with why), ✕ not done (with why). In the middle it asks for
    the TV's own remote for two minutes: arrows, OK and Home. Then the extra apps go off and the remote is asked again. Finished: UrTV is the home. Not finished: the TV's own home
    and all its apps come back by themselves. If the TV restarts in between, the run goes on by itself; open «إعداد تلفزيوني» again to watch it.
 7. **Only on some TCL and Google TV sets** (the TV's setup wizard owns the saved Wi-Fi): before the home switch the screen asks to forget the Wi-Fi network in the
    TV's Settings ← الشبكة and join it again with the same password, then **«كمّل»**. «كمّل» without doing it is fine too: the switch then goes on with the wizard left on.
-8. **Done.** The screen shows the report as a **QR code** (it opens `docs/share`, the same page as `optimize/share.sh`, with nothing personal in it: the person
-   sends it from the phone if they want), how to turn debugging off, «لو صار شي», and «تراجع». The report rides after the `#` packed (`z.` and the
-   raw-deflated text in base64url, a third of the quoted text), so the code is small and easy to scan; it sits centred in a white card with its caption
-   under it. `docs/share` still reads a link from an older app (the quoted text).
+8. **Done.** The screen says how the home, the screensaver and the apps are now. Behind «التفاصيل والتقرير»: the report as a **QR code** (it opens `docs/share`, the same page as `optimize/share.sh`, with nothing personal in it: the person
+   sends it from the phone if they want), how to turn debugging off and what to do if something is wrong. «تراجع» is on the page. The report rides after the `#` packed (`z.` and the
+   raw-deflated text in base64url, a third of the quoted text), so the code is small and easy to scan; it sits in a white card with its words
+   beside it. `docs/share` still reads a link from an older app (the quoted text).
 
 **What it does, in this order** (the same lists and rules as `optimize/run.sh` from a computer; the lists are generated from `optimize/lists`):
 
@@ -72,7 +72,7 @@ A run cut off in the middle says what is true: with a home switch pending, the s
 **While a run goes** our screensaver does not start (it asks the home app and steps aside), and the home app holds the screen on: a USB-debugging prompt sent while
 the screensaver showed stayed pending until the TV restarted (a tester's diagnosis), and a TCL ignored the screen's keep-on flag.
 
-**With a family PIN set**, «جهّز كل شي», «كمّل» and «تراجع» ask for it first. The screen is also kept out of the home screen's own apps grid.
+**With a family PIN set**, «ابدأ», «كمّل» and «تراجع» ask for it first. The screen is also kept out of the home screen's own apps grid.
 
 **The ADB key.** While USB debugging is on, adbd listens on TCP 5555 on the whole Wi-Fi, not only on the TV: another device there can make the TV show the "Allow USB
 debugging?" prompt, but it cannot get in unless someone accepts it. «السماح دائماً» makes this app's key a standing credential. **4.4: the app keeps ONE key between the steps of a run** (the owner's TV, step 86 B: a new key at
@@ -100,11 +100,11 @@ never this app), and the speed tweaks last. If the app is closed in the middle o
 
 | It says | Do |
 |---|---|
-| «تصحيح USB مطفأ» / «debugging is off» | turn USB debugging on (step 1) and press «جهّز كل شي» again |
-| «ما ظهرت الرسالة؟ …» (after 20 s) | restart the TV, open «إعداد تلفزيوني», press «جهّز كل شي» and stay at the TV: the prompt appears within seconds. (A prompt left unanswered, e.g. under the screensaver, makes the TV skip every later one until it restarts: «prompt currently pending, skipping» in adbd's log.) |
+| «تصحيح USB مطفأ» / «debugging is off» | turn USB debugging on (step 1) and press «ابدأ» again |
+| «ما ظهرت الرسالة؟ …» (after 20 s) | restart the TV, open «إعداد تلفزيوني», press «ابدأ» and stay at the TV: the prompt appears within seconds. (A prompt left unanswered, e.g. under the screensaver, makes the TV skip every later one until it restarts: «prompt currently pending, skipping» in adbd's log.) |
 | the TV never shows the prompt, even after a restart | the TV may only offer **Wireless debugging**: see «What it cannot do» |
-| «لم تُقبل رسالة …» | press «جهّز كل شي» again and answer the prompt within three minutes |
-| a step is «تُرك» (skipped) | its line says why (no internet for the community list; WebView too old: update «Android System WebView» in the Play Store, then «جهّز كل شي» again) |
+| «لم تُقبل رسالة …» | press «ابدأ» again and answer the prompt within three minutes |
+| a step is «تُرك» (skipped) | its line says why (no internet for the community list; WebView too old: update «Android System WebView» in the Play Store, then «ابدأ» again) |
 | «قبل تبديل الشاشة الرئيسية: شبكة الواي فاي …» | step 7; «كمّل» either way |
 | the TV did not come back to the stock home | it will, after 5 minutes by itself; or press «تراجع» |
 | the TV restarted and the screen is gone | the run goes on by itself; open «إعداد تلفزيوني» to watch it |

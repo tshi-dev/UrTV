@@ -1,8 +1,8 @@
 # A setup's trouble, sent to us (4.4)
 
-When «جهّز كل شي» fails, stops or is cut, we want to know where and why, so we can fix it for everybody.
+When «ابدأ» fails, stops or is cut, we want to know where and why, so we can fix it for everybody.
 
-**Agreed first.** A tick box stands over «جهّز كل شي» on the setup's first page, with one line on what is sent and what is not. It is never ticked by us. The setup starts only with the tick (the owner's
+**Agreed first.** A tick box stands over «ابدأ» on the setup's first page, with one line on what is sent and what is not. It is never ticked by us. The setup starts only with the tick (the owner's
 decision, 23 Dec 2026); «تراجع» and everything else of UrTV never wait for it. Taking the tick away at any time stops the sending and throws away a report that waits.
 
 **What is sent** (`ProblemReport.text`, one `POST https://c.zadhm.com/r`): the TV's maker, model, Android and firmware; UrTV's version; the setup's steps, how long each took and which one failed, in our

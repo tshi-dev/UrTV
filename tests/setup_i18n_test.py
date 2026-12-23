@@ -32,10 +32,25 @@ check("recovery notifies the setup screen and updates the visible Home notice",
       and "homeNotice.setText(digits(SetupRunner.homeNotice(r.steps(), new FileStore(this), TR)))" in act)
 missing = [w for w in need if w not in words]
 check("every fixed sentence of SetupRunner's labels, plan, extras line and prompt/Wi-Fi texts is in SetupActivity.WORDS", not missing, missing[:3])
-check("the screen shows them through the table", all(x in act for x in ("S.tv(SetupRunner.label(now.id))", "S.tv(SetupRunner.PROMPT_LATE)", "S.tv(SetupRunner.PROMPT_LINE)",
+check("the screen shows them through the table", all(x in act for x in ("S.tv(SetupRunner.label(", "S.tv(SetupRunner.PROMPT_LATE)", "S.tv(SetupRunner.PROMPT_LINE)",
       "S.tv(SetupRunner.WIFI_ASK_TEXT)", "SetupRunner.planLines(p, TR)", "TR.apply(a.why)", "say(S.tv(e.text)")))
 body = act[act.index("private void buildStart"):act.index("private void buildDone")]
 bare = [l.strip() for l in body.splitlines() if re.search(r'(text|button|say)\([^S\n]*"[^"]*[؀-ۿ]', l) and "S.t" not in l]
 check("no Arabic literal of the start, plan, progress or wait screens is shown without S.t", not bare, bare[:3])
 check("the layout follows the language (Dir): text start gravity and direction", "t.setGravity(Dir.start())" in act and "t.setTextDirection(Dir.text())" in act)
+# R-672: what a person reads has no « » or “ ”, and nothing is «completed» or «continued» in stiff words; the button «كمّل» stays
+RESCUE = ROOT / "android/rescue/src/main/java/sa/urtv/home/setup"
+KEEP = {"OldWords.java", "SetupReport.java", "AdbClient.java", "WizardHome.java"}   # what an older version wrote, the reports' and the log's English lines
+STIFF = re.compile("يكمل|نكمل|كملت|كمّلنا|كتمل|لإكمال|استكمال|أكمل|تكمل|يُستأنف")
+bad = []
+for p in sorted(D.glob("*.java")) + sorted(RESCUE.glob("*.java")):
+    if p.name in KEEP: continue
+    for l in p.read_text(encoding="utf-8").splitlines():
+        if l.strip().startswith(("*", "/*", "//")): continue
+        for s in lit(re.sub(r"\s//[^\"]*$", "", l)):
+            if re.search("[«»“”]", s) and "not started" not in s or STIFF.search(s): bad.append(p.name + ": " + s[:80])
+check("R-672: no « », no “ ” and no stiff «complete» words in any sentence of the setup and the rescue app", not bad, bad[:4])
+table = [l for l in (ROOT / "i18n/en/setup.tsv").read_text(encoding="utf-8").splitlines() if "\t" in l and not l.startswith("#")]
+bad = [l[:90] for l in table if re.search('[«»“”"]', l) or STIFF.search(l) or re.search(r"\b(carr(y|ies) on|goes on|is being continued|completed?)\b", l, re.I)]
+check("R-672: ... and in the table, both sides", len(table) > 200 and not bad, bad[:4])
 sys.exit(1 if failed else 0)

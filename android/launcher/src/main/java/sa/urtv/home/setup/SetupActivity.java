@@ -24,14 +24,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * «إعداد تلفزيوني»: the whole setup, done by the TV itself with no computer, from ONE button, «جهّز كل شي». The run is SetupRunner's full run (one at a
- * time, on a thread that outlives this screen); this screen only starts it and shows it, in five states:
- *   start: «جهّز كل شي» and «تراجع». The TV asks «السماح بتصحيح USB؟» once; with no answer in 20 s the screen says how to clear a stuck prompt.
- *   plan: after the precheck (read only), what the run will do on THIS TV with its real counts, the box for TV Bro and SmartTube (on), «ابدأ».
+ * «إعداد تلفزيوني»: the whole setup, done by the TV itself with no computer, from ONE button, «ابدأ». The run is SetupRunner's full run (one at a
+ * time, on a thread that outlives this screen); this screen only starts it and shows it, in five states (the approved pictures 480 to 484: what it is on one side, what to do on the other):
+ *   start: what the person gets; beside it how USB debugging is turned on on THIS TV (or «جاهزين»), the consent box, «ابدأ»; «تراجع» under the words. The TV asks once; with no answer in 20 s the screen says how to clear a stuck prompt.
+ *   plan: after the precheck (read only), what the run will do on THIS TV in a few friendly rows with its real counts, the whole list behind «التفاصيل كاملة»; the boxes for TV Bro and SmartTube, the guide's QR, «ابدأ».
  *         Nothing is changed before «ابدأ».
- *   progress: one line per step: ✓ done, – تُرك, ✕ not done (with why).
+ *   progress: a ring with the share, the step in hand, the steps as a bar of words (SetupProgressView).
  *   wifi: the TV's setup wizard owns the saved Wi-Fi: forget the network and join it again, then «كمّل» (the run goes on at the home switch).
- *   done: the report's QR code (docs/share, the person sends it if they want), how to turn debugging off, «لو صار شي», «تراجع».
+ *   done: how the home, the screensaver and the apps really are, «يلا نبدأ», «رجّعه زي ما كان»; the report's QR code (docs/share, the person sends it if they want), how to turn debugging off and what to do if something is wrong are behind «التفاصيل».
  * «تراجع» undoes it with the same ledger and journal rules as optimize/restore.sh. Opened from the apps row (a second launcher entry of this app),
  * so it is there right after the APK is installed with the TV's Downloader app. Nothing here logs a network name, a serial or an address.
  */
@@ -44,6 +44,15 @@ public class SetupActivity extends Activity {
     private sa.urtv.home.Box page;
     private int screenW;
     private TextView homeNotice, status, detail, start, undo;
+    /** over the title (the done page's tick), the title's line (its end: the language), and under the words, never scrolled away: «ريموتي ما يشتغل» and the page's quiet button */
+    private LinearLayout over, head, foot;
+    /** the start page's rows of what the person gets (they give way to anything the page has to say), and the one line under «ابدأ» */
+    private LinearLayout offers;
+    private TextView note;
+    /** the long words of a page behind its details button, in the place of the short ones */
+    private LinearLayout longer;
+    private TextView longerBy;
+    private String longerLabel;
     private boolean running;     // a run is shown as going (this screen's thread only)
     private boolean extras = true;
     /** 4.3 «تطبيقات مقترحة»: the ticked boxes (SuggestedApps ids), SmartTube and TV Bro at first as before */
@@ -52,9 +61,9 @@ public class SetupActivity extends Activity {
     private SetupProgressView progress;                                // design/43: the phases and the main area of the progress and done screens
     private final android.os.Handler clock = new android.os.Handler(android.os.Looper.getMainLooper());
     private boolean ticking;
-    private static SetupRunner.End dismissed;
+    private static SetupRunner.End dismissed;   // a done screen the person closed: the start screen again
     /** the done screen's QR code: a multiple of 8 dp (the packed report needs a small code, tester step 18) */
-    static final int QR_DP = 160;   // 4.4 compact: smaller, but the packed report is a dense code: not under 160 dp so a phone still reads it   // a done screen the person closed with «تم»: the start screen again
+    static final int QR_DP = 160;   // 4.4 compact: smaller, but the packed report is a dense code: not under 160 dp so a phone still reads it
 
     /** «اللغة» (docs/ENGLISH.md): the done screen's own words in English when it is set (i18n/en/setup.tsv) */
     @Override protected void attachBaseContext(android.content.Context b) {
@@ -79,18 +88,29 @@ public class SetupActivity extends Activity {
         screenW = sw;
         page = sa.urtv.home.Box.make(this, sa.urtv.home.GlassPaint.fill(this, sa.urtv.home.GlassStyle.over(look.dialog, look.base), 22, look.line), TEXT, DIM, typeface("Medium"), Dir.layout());
         page.page.setBackground(probe.getBackground());
-        page.title.setText(S.t("إعداد تلفزيوني"));
+        setTitle(S.t("إعداد تلفزيوني"));
         this.col = page.box;
+        page.title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sa.urtv.home.Compact.HERO_SP);
+        Typeface big = hero();
+        if (big != null) page.title.setTypeface(big);
+        LinearLayout words = (LinearLayout) page.title.getParent();
+        words.removeView(page.title);
+        over = row();
+        head = row();
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        words.addView(head, 0, right(dp(4)));
+        words.addView(over, 0, right(0));
         body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
         page.content.addView(body, right(0));
+        longer = column();
+        page.content.addView(longer, right(0));
         status = text("", 17, "Medium", GOLD);
         page.content.addView(status, right(dp(8)));
         detail = text("", 14, "Regular", DIM);
         page.content.addView(detail, right(0));
-        TextView dead = quiet(S.t("ريموتي ما يشتغل"));   // 4.4 (R-594): on every page of the setup, for a mouse too
-        dead.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { deadRemote(); } });
-        page.content.addView(dead, right(dp(8)));
+        foot = row();
+        words.addView(foot, right(0));
         FrameLayout frame = page.page;
         setContentView(frame);
         if (b != null && b.containsKey("picks")) { picks.clear(); picks.addAll(b.getStringArrayList("picks")); }   // the same page made again (the language, a remote that connects): the person's own ticks (R-626)
@@ -99,10 +119,10 @@ public class SetupActivity extends Activity {
         if (b == null) ProblemSender.opened(this);
         if (b == null && getIntent().getBooleanExtra("deadRemote", false)) deadRemote();   // the settings' row «ريموتي ما يشتغل»
         if (SetupRecovery.pending(this) && SetupRecovery.gaveUp(this)) {
-            say(S.tv(SetupRecovery.GAVE_UP_NOTICE) + S.t(": اضغط «تراجع»."), RED);
+            say(S.tv(SetupRecovery.GAVE_UP_NOTICE) + S.t(": اضغط تراجع."), RED);
         } else if (SetupRecovery.pending(this) && !SetupRunner.get().running()) {
             // a home switch was cut off (the app was closed, the TV restarted): the safety switch is set again from its saved deadline, and one attempt is made now
-            say(S.t("بدأ تبديل سابق للشاشة الرئيسية ولم يكتمل. نحاول إرجاع الشاشة الأصلية الآن؛ إن لم تظهر وحدها فاضغط «تراجع»."), GOLD);
+            say(S.t("بدينا قبل نبدّل الشاشة الرئيسية وما خلصنا. نرجّع الشاشة الأصلية الحين، وإذا ما ظهرت وحدها اضغط تراجع."), GOLD);
             new Thread(new Runnable() {
                 @Override public void run() {
                     SetupRecovery.rearmFromDisk(SetupActivity.this);   // 4.4 QA-13: the saved deadline is read on this thread (the safety switch is set again first)
@@ -121,6 +141,9 @@ public class SetupActivity extends Activity {
         b.putStringArrayList("picks", new ArrayList<>(picks));
         if (boxShown) b.putBoolean("agreed", agreed);
     }
+
+    /** Back leaves the long words first */
+    @Override public void onBackPressed() { if (longer.getVisibility() == View.VISIBLE) details(false); else super.onBackPressed(); }
 
     /** «ريموتي ما يشتغل»: in the trial it ends the trial (the TV's own home comes back); else the rescue's page, which asks first */
     private void deadRemote() {
@@ -144,6 +167,7 @@ public class SetupActivity extends Activity {
         if (!want.equals(mode)) {
             mode = want;
             body.removeAllViews();
+            clear();
             homeNotice = null;
             progress = null;
             clock.removeCallbacks(secondTick);
@@ -180,11 +204,11 @@ public class SetupActivity extends Activity {
     /** 4.4 (user report «ماهو راضي يفعل تصحيح USB»): Developer options open from the build number, whose place differs per brand; one line each */
     static final String[] DEV_HELP = {
         S.n("خيارات المطوّر ما تفتح؟ اضغط سبع مرات على رقم الإصدار، ومكانه حسب التلفزيون:"),
-        S.n("TCL: الإعدادات ← النظام ← حول ← «إصدار نظام Android TV» (الأقدم: تفضيلات الجهاز ← حول ← Build)"),
-        S.n("شاومي: الإعدادات ← تفضيلات الجهاز ← حول ← Build (بنظام Google TV: النظام ← حول ← «إصدار نظام Android TV»)"),
-        S.n("سوني: الإعدادات ← النظام ← حول ← «إصدار نظام Android TV» (الأقدم: تفضيلات الجهاز ← حول ← Build)"),
-        S.n("سكاي ورث: الإعدادات ← تفضيلات الجهاز ← حول ← Build (بنظام Google TV: النظام ← حول ← «إصدار نظام Android TV»)"),
-        S.n("بعدها تلقى «خيارات المطوّر» تحت النظام أو تفضيلات الجهاز، وفيها «تصحيح USB»."),
+        S.n("TCL: الإعدادات ← النظام ← حول ← إصدار نظام Android TV (الأقدم: تفضيلات الجهاز ← حول ← Build)"),
+        S.n("شاومي: الإعدادات ← تفضيلات الجهاز ← حول ← Build (بنظام Google TV: النظام ← حول ← إصدار نظام Android TV)"),
+        S.n("سوني: الإعدادات ← النظام ← حول ← إصدار نظام Android TV (الأقدم: تفضيلات الجهاز ← حول ← Build)"),
+        S.n("سكاي ورث: الإعدادات ← تفضيلات الجهاز ← حول ← Build (بنظام Google TV: النظام ← حول ← إصدار نظام Android TV)"),
+        S.n("بعدها تلقى خيارات المطوّر تحت النظام أو تفضيلات الجهاز، وفيها تصحيح USB."),
     };
 
     static String devHelp() {
@@ -194,26 +218,37 @@ public class SetupActivity extends Activity {
     }
 
     private void buildStart(SetupRunner r) {
-        add(langToggle(), dp(12));
-        add(text(S.t("يجهّز التلفزيون نفسه، بدون كمبيوتر ولا جوال. اضغط «جهّز كل شي»: يسألك التلفزيون مرة واحدة «السماح بتصحيح USB؟»، ثم نعرض عليك ما سنفعله بالضبط قبل أي تغيير."), 17, "Regular", TEXT), dp(12));
-        add(text(S.t("قبل البدء: فعّل «تصحيح USB» (الإعدادات ← تفضيلات الجهاز ← حول ← اضغط «Build» سبع مرات ← خيارات المطوّر ← تصحيح USB). وخلك عند التلفزيون: لما تطلع الرسالة اختر «السماح دائماً»."), 14, "Regular", GOLD), dp(16));
-        add(text(devHelp(), 14, "Regular", TEXT), dp(16));   // 4.4: where the build number is, per brand (DEV_HELP)
-        if (SetupRunner.resumable(new FileStore(this))) add(text(S.t("إعداد سابق ما اكتمل: «جهّز كل شي» يكمله من حيث توقف."), 14, "Regular", TEXT), dp(12));
-        rescueFirst();   // 4.4: the way back with no computer, before anything is started
-        computerHelp();   // 4.4: the switch failed twice here: the computer's way (the rest of «جهّز كل شي» still runs, without the home step)
-        start = button(S.t("جهّز كل شي"));
+        hero(S.t("خلّنا نجهّز تلفزيونك"), S.t("دقايق قليلة، وتلفزيونك يصير أحلى وأسرع."));
+        TextView lang = langToggle();
+        head.addView(lang, new LinearLayout.LayoutParams(-2, -2));
+        FileStore files = new FileStore(this);
+        boolean goesOn = SetupRunner.resumable(files);
+        if (goesOn) add(text(S.t("بدينا قبل وما خلصنا. اضغط ابدأ ونمشي من وين وقفنا."), 17, "Medium", GOLD), dp(12));
+        boolean helped = computerHelp();   // 4.4: the switch failed twice here: the computer's way (the rest of the setup still runs, without the home step)
+        offers = column();
+        offers.addView(fact(sa.urtv.home.R.drawable.ln_home, S.t("شاشة رئيسية جديدة"), S.t("تطبيقاتك وصلاتك ومبارياتك قدامك")), right(dp(12)));
+        offers.addView(fact(sa.urtv.home.R.drawable.ln_moon, S.t("شاشة توقّف حلوة"), S.t("صور وساعة إذا ارتاح التلفزيون")), right(dp(12)));
+        offers.addView(fact(sa.urtv.home.R.drawable.ln_fast, S.t("تلفزيون أخف"), S.t("نوقف التطبيقات الزايدة")), right(dp(12)));
+        offers.addView(fact(sa.urtv.home.R.drawable.ln_back, S.t("ترجع متى ما بغيت"), S.t("كل شي يرجع زي ما كان بضغطة")), right(dp(8)));
+        if (!goesOn && !helped) add(offers, 0);
+        reportNumber();
+        undo = under(S.t("تراجع"));
+        undo.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(true); } });
+        // beside the words: the one thing to do before, the consent, «ابدأ»
+        LinearLayout side = SideCol.fresh(page);
+        usbShown = usbOn();
+        side.addView(usbPanel(), right(dp(8)));
+        start = button(S.t("ابدأ"));
         start.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(false); } });
         consent = consentBox();
-        add(consent, dp(8));
-        add(text(S.t("نرسل نوع التلفزيون وخطوات الإعداد ووين وقف. ما نرسل اسمك ولا شبكتك ولا حساباتك ولا تطبيقاتك. وإذا مشى كل شي تمام ما ينرسل شي."), 14, "Regular", DIM), dp(16));
-        add(start, dp(12));
-        undo = quiet(S.t("تراجع (يرجّع التلفزيون كما كان)"));
-        undo.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(true); } });
-        add(undo, dp(16));
-        reportNumber();
-        // «جهّز كل شي» has the focus once the screen is laid out (asked before that, the TV's first OK only put the focus on it: nothing happened)
-        final TextView again = refocusLang == null ? null : langButtons.get(refocusLang);
-        refocusLang = null;
+        side.addView(consent, right(dp(8)));
+        side.addView(start, right(0));
+        note = text("", 14, "Medium", GOLD);
+        note.setVisibility(View.GONE);
+        side.addView(note, right(0));
+        // «ابدأ» has the focus once the screen is laid out (asked before that, the TV's first OK only put the focus on it: nothing happened)
+        final TextView again = refocusLang ? lang : null;
+        refocusLang = false;
         final TextView first = again != null ? again : agreed ? start : consent;
         page.focusFirst(first);   // 4.4: long words are read first (Box)
         SetupRunner.End e = r.end();
@@ -221,69 +256,72 @@ public class SetupActivity extends Activity {
         else say("", GOLD);
     }
 
-    /**
-     * «العربية | English»: the first row of the start screen, two buttons side by side at the start of the line, the one in use marked the way every
-     * on/off is (three green triangles, its words in green), the other plain; no pills (radius 14 like every button), 24 px apart. Choosing one
-     * saves the language for the whole system and builds the screen again in it (SetupLang). Arabic is the one in use until the person says else.
-     */
-    private final java.util.Map<String, TextView> langButtons = new java.util.HashMap<>();
-    /** the language just chosen: the screen is built again, and the focus goes back to that button (not to «جهّز كل شي», where a second OK would start the run) */
-    static String refocusLang;
+    /** the TV's «USB debugging» is on now (Android's own setting, no permission asked) */
+    private boolean usbOn() {
+        try { return android.provider.Settings.Global.getInt(getContentResolver(), android.provider.Settings.Global.ADB_ENABLED, 0) == 1; }
+        catch (RuntimeException e) { return false; }
+    }
+    private boolean usbShown;
 
-    private View langToggle() {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setLayoutDirection(Dir.layout());
-        row.setGravity(Dir.start());
-        String[][] opts = {{SetupLang.AR, "العربية"}, {SetupLang.EN, "English"}};
-        for (int i = 0; i < opts.length; i++) {
-            final String code = opts[i][0];
-            final TextView b = button(opts[i][1]);
-            b.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
-            b.setContentDescription(opts[i][1]);
-            final boolean on = code.equals(S.lang());
-            paintLang(b, on, false);
-            b.setOnFocusChangeListener(new View.OnFocusChangeListener() { public void onFocusChange(View v, boolean has) { paintLang(b, on, has); } });
-            b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (!code.equals(S.lang())) refocusLang = code; SetupLang.choose(SetupActivity.this, code); } });
-            b.setPadding(dp(16), dp(8), dp(16), dp(8));   // the whole word inside: 24 px above and below (the 88 px box cut «English» in half, build 180)
-            b.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));
-            langButtons.put(code, b);
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(160), -2);
-            if (i > 0) p.setMarginStart(dp(12));
-            row.addView(b, p);
+    /** the way to «تصحيح USB» on this TV alone (DevWay); every other maker's is one press away (DEV_HELP). Already on: «جاهزين» */
+    private View usbPanel() {
+        LinearLayout p = column();
+        p.setPadding(dp(16), dp(12), dp(16), dp(12));
+        p.setBackground(sa.urtv.home.GlassPaint.panel(this, look, 18));
+        if (usbShown) {
+            p.addView(fact(sa.urtv.home.R.drawable.ic_check, S.t("جاهزين"), S.t("تصحيح USB شغّال. إذا سألك التلفزيون عنه اختر السماح دائماً.")), right(0));
+            return p;
         }
-        return row;
+        String maker = DevWay.maker(android.os.Build.MANUFACTURER, android.os.Build.BRAND);
+        p.addView(text(S.t("قبلها خطوة وحدة"), 17, "Medium", TEXT), right(0));
+        p.addView(text(maker.isEmpty() ? S.t("شغّل تصحيح USB في تلفزيونك") : S.t("شغّل تصحيح USB في تلفزيونك %s", S.tv(maker)), 14, "Regular", DIM), right(dp(8)));
+        String[] steps = DevWay.steps(maker, android.os.Build.VERSION.SDK_INT, googleTv());
+        for (int i = 0; i < steps.length; i++) p.addView(numbered(i + 1, digits(S.tv(steps[i])), 14), right(dp(8)));
+        final TextView ways = quiet(S.t("ما لقيتها؟ كل الطرق"));
+        small(ways);
+        ways.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            if (longer.getChildCount() == 0) {
+                longer.addView(text(digits(S.t("قبل البدء: فعّل تصحيح USB (الإعدادات ← تفضيلات الجهاز ← حول ← اضغط Build سبع مرات ← خيارات المطوّر ← تصحيح USB). وخلك عند التلفزيون: لما تطلع الرسالة اختر السماح دائماً.")), 14, "Regular", TEXT), right(dp(12)));
+                longer.addView(text(devHelp(), 14, "Regular", TEXT), right(dp(8)));   // 4.4: where the build number is, per brand (DEV_HELP)
+            }
+            details(longer.getVisibility() != View.VISIBLE);
+        } });
+        longerBy = ways;
+        longerLabel = S.t("ما لقيتها؟ كل الطرق");
+        p.addView(ways, right(0));
+        return p;
     }
 
-    /** the on/off look (OnOff): the focus fill while focused, else the panel; the one in use has the green triangles and its words in green */
-    /**
-     * 4.4 (HomeFails): where the home switch was tried twice and did not make UrTV the home, the in-app path is not offered any more; this says the one way that works
-     * on such a TV, an AI helper on a computer with docs/SETUP-PROMPT.md, and a QR to that guide. Nothing when the switch has not failed twice.
-     */
-    private void paintLang(TextView t, boolean on, boolean focused) {
-        t.setBackground(focused ? sa.urtv.home.GlassPaint.focused(this, look, 14) : sa.urtv.home.GlassPaint.panel(this, look, 14));
-        int green = sa.urtv.home.OnOff.green(focused ? look.focus : look.light ? 0xFFFFFFFF : 0xFF000000);
-        android.graphics.drawable.Drawable mark = null;
-        if (on) {
-            mark = getDrawable(sa.urtv.home.R.drawable.ic_on).mutate();
-            mark.setTint(green);
-            mark.setBounds(0, 0, dp(7), dp(22));
-        }
-        if (Dir.rtl()) t.setCompoundDrawables(null, null, mark, null); else t.setCompoundDrawables(mark, null, null, null);
-        t.setCompoundDrawablePadding(dp(8));
-        t.setTextColor(on ? green : focused ? INK : TEXT);
+    /** Google TV's own home is on this TV: its settings have the new menu */
+    private boolean googleTv() {
+        try { getPackageManager().getPackageInfo(RescuePlan.LAUNCHERX, 0); return true; }
+        catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException e) { return false; }
+    }
+
+    /** the language was just changed here: the screen is built again, and the focus goes back to its button (not to «ابدأ», where a second OK would start the run) */
+    static boolean refocusLang;
+
+    /** «English» on the Arabic page, «العربية» on the English one, small at the end of the title's line: OK saves the language for the whole system and builds the screen again in it (SetupLang). Arabic until the person says else. */
+    private TextView langToggle() {
+        final String code = SetupLang.AR.equals(S.lang()) ? SetupLang.EN : SetupLang.AR;
+        final TextView b = button(code.equals(SetupLang.EN) ? "English" : "العربية");
+        small(b);
+        b.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+        b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { refocusLang = true; SetupLang.choose(SetupActivity.this, code); } });
+        return b;
     }
 
     private TextView consent;
     private boolean agreed;   // the box is ticked (kept here too: a TV whose disk is full can still be set up)
     private boolean boxShown;   // from then on what the box says counts, not the file
 
-    /** 4.4 (the owner, 23 Dec 2026): a tick box over «جهّز كل شي»: a problem's details are sent to us. Ticked, the setup starts; not ticked, it does not. Never ticked by us; OK takes the tick away again. */
+    /** 4.4 (the owner, 23 Dec 2026): a tick box over «ابدأ»: a problem's details are sent to us. Ticked, the setup starts; not ticked, it does not. Never ticked by us; OK takes the tick away again. */
     private TextView consentBox() {
         final FileStore s = new FileStore(this);
         if (!boxShown) agreed = ProblemReport.allowed(s);
         boxShown = true;
-        final TextView row = button(S.t("أوافق: لو صار خلل في الإعداد، تنرسل لكم تفاصيله عشان تصلحونه"));
+        final TextView row = button("");
+        row.setText(two(S.t("أوافق: إذا تعثّر الإعداد توصلكم تفاصيله"), S.t("نوع التلفزيون وخطوات الإعداد ووين وقف. بدون اسمك ولا حساباتك ولا تطبيقاتك ولا شبكتك، وإذا مشى تمام ما يوصل شي.")));
         row.setGravity(Gravity.CENTER_VERTICAL | Dir.start());
         row.setCompoundDrawablePadding(dp(16));
         final Runnable paint = new Runnable() { public void run() {
@@ -294,7 +332,7 @@ public class SetupActivity extends Activity {
         row.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             agreed = !agreed;
             if (!agreed) try { ProblemReport.choose(s, false); } catch (java.io.IOException ignored) { }   // the yes is written when the setup starts, after the family's PIN; taking it away is anybody's, at once
-            say("", GOLD);
+            note("");
             paint.run();
         } });
         paint.run();
@@ -306,42 +344,43 @@ public class SetupActivity extends Activity {
     }
 
     private void buildPlan(SetupRunner r) {
-        SetupRunner.Preview p = r.preview();
-        if (p == null) p = new SetupRunner.Preview();
-        add(text(S.t("هذا ما سنفعله في تلفزيونك، بالترتيب. ما تغيّر شيء بعد:"), 17, "Medium", TEXT), dp(12));
-        // design/43: the plan in one glass panel, each line numbered by a quiet accent number, not a wall of plain lines
-        List<String> plan = SetupRunner.planLines(p, TR);
-        LinearLayout planBox = new LinearLayout(this);
-        planBox.setOrientation(LinearLayout.VERTICAL);
-        planBox.setLayoutDirection(Dir.layout());
-        planBox.setPadding(dp(24), dp(16), dp(24), dp(8));
-        planBox.setBackground(sa.urtv.home.GlassPaint.panel(this, look, 18));
-        for (int i = 0; i < plan.size(); i++) {
-            LinearLayout line = new LinearLayout(this);
-            line.setOrientation(LinearLayout.HORIZONTAL);
-            line.setLayoutDirection(Dir.layout());
-            TextView n = text(digits(String.valueOf(i + 1)), 17, "Medium", GOLD);
-            n.setMinWidth(dp(32));
-            line.addView(n, new LinearLayout.LayoutParams(-2, -2));
-            line.addView(text(digits(plan.get(i)), 17, "Regular", TEXT), new LinearLayout.LayoutParams(0, -2, 1f));
-            planBox.addView(line, right(dp(8)));
-        }
-        add(planBox, dp(16));
+        SetupRunner.Preview got = r.preview();
+        final SetupRunner.Preview p = got == null ? new SetupRunner.Preview() : got;
+        hero(S.t("هذا اللي بنسويه"), S.t("نحفظ وضع تلفزيونك الحالي أول، وبعدها نبدأ."));
+        // what is special about this TV is said here, never only in the details
+        if (p.wifiAsk) add(fact(sa.urtv.home.R.drawable.ln_wifi, S.t("خطوة منك في الواي فاي"), S.t("تنسى الشبكة وتتصل بها من جديد، فخلّ كلمة المرور قدامك")), dp(12));
+        if (p.homeOurs) add(fact(sa.urtv.home.R.drawable.ln_home, S.t("تلفزيونك هو الشاشة الرئيسية"), S.t("من قبل، ويبقى كما هو")), dp(12));
+        else if (p.stays) add(fact(sa.urtv.home.R.drawable.ln_home, S.t("الشاشة الأصلية تبقى كما هي"), S.t("وتفتح تلفزيونك من أيقونته في صف التطبيقات")), dp(12));
+        else add(fact(sa.urtv.home.R.drawable.ln_home, S.t("تلفزيونك يصير الشاشة الرئيسية"), p.trial ? S.t("بعد ما نجرّب ريموتك سوا، وإذا ما خلصت التجربة ترجع الأصلية وحدها")
+            : digits(S.t("وإذا ما اشتغلت ترجع الأصلية وحدها خلال 5 دقائق"))), dp(12));
+        add(fact(sa.urtv.home.R.drawable.ln_moon, p.saverInstalled ? S.t("نشغّل شاشة التوقف") : S.t("نثبّت شاشة التوقف ونشغّلها"), S.t("ونعطيها أذوناتها: الموقع والأذان")), dp(12));
+        boolean clears = p.tested || p.trial;
+        add(fact(sa.urtv.home.R.drawable.ln_fast, !clears ? S.t("ما نوقف أي تطبيق في تلفزيونك") : p.safe < 0 ? S.t("نوقف التطبيقات الزايدة") : p.safe == 0 ? S.t("ما لقينا تطبيقات زايدة نوقفها") : digits(appsOff(p.safe)),
+            !clears ? S.t("ما جرّبنا هذا الموديل بعد، فنخلّي تطبيقاته شغّالة") : p.safe == 0 ? S.t("ولو فيه قائمة لطراز تلفزيونك نطابقها") : S.t("إعلانات وتتبّع وعروض، وترجع بزر واحد")), dp(12));
+        if (p.restarts) add(fact(sa.urtv.home.R.drawable.ln_again, S.t("بيطفي التلفزيون ويشتغل مرتين"), S.t("ونرجع نجهّزه وحدنا بعد كل مرة")), dp(12));
+        detailsButton(S.t("التفاصيل كاملة"), new Runnable() { public void run() {
+            // the whole plan, each line numbered by a quiet accent number (design/43), and the way back with no computer
+            List<String> plan = SetupRunner.planLines(p, TR);
+            for (int i = 0; i < plan.size(); i++) longer.addView(numbered(i + 1, digits(plan.get(i)), 17), right(dp(8)));
+            rescueWords();
+        } });
+        LinearLayout side = SideCol.fresh(page);
         // 4.3: a box per suggested app the setup can install (OK ticks or unticks it); one already on the TV says so and is left
-        add(text(S.t("تطبيقات مقترحة: علّم ما تبي نثبّته معها"), 14, "Medium", TEXT), dp(8));
+        side.addView(text(S.t("تبي معها؟"), 17, "Medium", TEXT), right(dp(8)));
         final TextView summary = text("", 14, "Regular", DIM);
         final java.util.Set<String> haveIds = new java.util.HashSet<>(p.have);
         for (final sa.urtv.home.SuggestedApps.App a : sa.urtv.home.SuggestedApps.forSetup(android.os.Build.VERSION.SDK_INT)) {
             // design/43: a row per app (a button(): its guard against overlays, the look's focus fill), a tick box at its start in the accent when ticked, its name and its line; OK ticks or unticks
             final boolean have = p.have.contains(a.id);
-            final TextView row = button(a.name + "\n" + (have ? S.t("مثبّت من قبل: نتركه") : TR.apply(a.why)));
+            final TextView row = button("");
+            row.setText(two(a.name, have ? S.t("مثبّت من قبل: نتركه") : TR.apply(a.why)));
             row.setGravity(Gravity.CENTER_VERTICAL | Dir.start());
-            row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
             row.setContentDescription(a.name);
             row.setCompoundDrawablePadding(dp(16));
             final Runnable paint = new Runnable() { public void run() {
                 boolean on = !have && picks.contains(a.id);
                 row.setCompoundDrawablesRelativeWithIntrinsicBounds(new TickBox(on, look.accent, look.sub, look.light ? 0xFFFFFFFF : 0xFF14161A), null, null, null);
+                if (android.os.Build.VERSION.SDK_INT >= 30) row.setStateDescription(on ? S.t("معلّم") : S.t("غير معلّم"));
                 summary.setText(digits(S.t("%s تطبيقات مختارة", String.valueOf(chosenCount(picks, haveIds)))));   // 4.4 (step 88): an app already on the TV is not «chosen» (it said 2 with both boxes empty)
             } };
             paint.run();
@@ -352,32 +391,43 @@ public class SetupActivity extends Activity {
                     paint.run();
                 }
             });
-            body.addView(row, right(dp(8)));
+            side.addView(row, right(dp(8)));
         }
-        add(summary, dp(8));
+        side.addView(summary, right(dp(8)));
+        rescueFirst(side);   // 4.4: the way back with no computer, before anything is changed
+        LinearLayout both = row();
         final TextView begin = button(S.t("ابدأ"));
         begin.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { SetupRunner.get().confirm(new java.util.ArrayList<>(picks)); } });
-        add(begin, dp(12));
-        TextView no = quiet(S.t("إلغاء"));
+        both.addView(begin, share(2, 0));
+        TextView no = button(S.t("إلغاء"));
         no.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { SetupRunner.get().cancel(); } });
-        add(no, dp(12));
+        both.addView(no, share(1, dp(12)));
+        side.addView(both, right(0));
         page.focusFirst(begin);
         say("", GOLD);
     }
 
+    /** «نوقف ٦ تطبيقات ما تحتاجها», the count said as Arabic says it */
+    private static String appsOff(int n) {
+        return n == 1 ? S.t("نوقف تطبيق واحد ما تحتاجه") : n == 2 ? S.t("نوقف تطبيقين ما تحتاجها") : n <= 10 ? S.t("نوقف %s تطبيقات ما تحتاجها", String.valueOf(n)) : S.t("نوقف %s تطبيق ما تحتاجها", String.valueOf(n));
+    }
+
+    private static String appsAreOff(int n) {
+        return n == 1 ? S.t("خفّفنا تطبيق واحد") : n == 2 ? S.t("خفّفنا تطبيقين") : n <= 10 ? S.t("خفّفنا %s تطبيقات", String.valueOf(n)) : S.t("خفّفنا %s تطبيق", String.valueOf(n));
+    }
+
     static final int RESULT_RECHECK = 10;
 
-    /** the result page's two Home lines, as they are now; again in a second while either is not yet fine and {@code left} seconds remain */
-    private void homeLines(final TextView roleLine, final TextView watchLine, final int left) {
+    /** the result page's Home row, as it is now; again in a second while either is not yet fine and {@code left} seconds remain. {@code failed}: the home step did not finish (its words are on the page) */
+    private void homeLines(final TextView roleLine, final TextView watchLine, final boolean failed, final int left) {
         if (isFinishing() || isDestroyed()) return;
-        boolean ours = SetupHook.oursIsDefault(this), bound = extrasBound();
-        roleLine.setText(ours ? S.t("دور الشاشة الرئيسية: تلفزيونك") : S.t("دور الشاشة الرئيسية: الشاشة الأصلية للتلفزيون"));
-        watchLine.setText(bound ? S.t("مراقبة زر الرئيسية («إضافات تلفزيونك»): شغّالة، وهي اللي ترجّعك لتلفزيونك")
-            : sa.urtv.home.Extras.installed(this) ? S.t("مراقبة زر الرئيسية («إضافات تلفزيونك»): مثبّتة لكنها ما هي شغّالة")
-            : S.t("مراقبة زر الرئيسية («إضافات تلفزيونك»): غير مثبّتة"));
-        watchLine.setTextColor(bound ? GOLD : TEXT);
-        if ((ours && bound) || left <= 0 || !sa.urtv.home.Extras.installed(this)) return;
-        watchLine.postDelayed(new Runnable() { public void run() { homeLines(roleLine, watchLine, left - 1); } }, 1000);
+        boolean ours = SetupHook.oursIsDefault(this), bound = extrasBound(), extras = sa.urtv.home.Extras.installed(this);
+        roleLine.setText(!ours ? S.t("الشاشة الأصلية للتلفزيون") : failed ? S.t("ما خلص تبديلها") : S.t("تلفزيونك"));
+        watchLine.setText(bound ? S.t("إضافات تلفزيونك شغّالة، وهي اللي ترجّعك لتلفزيونك من زر الرئيسية") : extras ? S.t("إضافات تلفزيونك مثبّتة لكنها ما هي شغّالة") : failed ? S.t("إضافات تلفزيونك ما هي مثبّتة") : "");
+        watchLine.setVisibility(bound || extras || failed ? View.VISIBLE : View.GONE);
+        watchLine.setTextColor(bound || !ours ? DIM : GOLD);
+        if ((ours && bound) || left <= 0 || !extras) return;
+        watchLine.postDelayed(new Runnable() { public void run() { homeLines(roleLine, watchLine, failed, left - 1); } }, 1000);
     }
 
     /** «إضافات تلفزيونك» is running now: Android's list of running accessibility services has it (read only) */
@@ -392,56 +442,65 @@ public class SetupActivity extends Activity {
         return n;
     }
 
-    /** 4.4 «قبل ما نبدأ: لو صار شيء» (RescueInfo): three steps to «إنقاذ تلفزيونك», a QR to docs/RESCUE.md, and a photo of the screen asked for */
-    private void rescueFirst() {
-        LinearLayout words = new LinearLayout(this);
-        words.setOrientation(LinearLayout.VERTICAL);
-        words.setLayoutDirection(Dir.layout());
-        words.addView(text(S.tv(RescueInfo.TITLE), 17, "Medium", GOLD), right(dp(4)));
-        words.addView(text(digits(S.tv(RescueInfo.STEP1)), 14, "Regular", TEXT), right(dp(4)));
-        words.addView(text(RescueInfo.hasCode() ? digits(S.tv(RescueInfo.STEP2_CODE, "%s")).replace("%s", RescueInfo.DOWNLOADER_CODE) : digits(S.tv(RescueInfo.STEP2_DOC)), 14, "Regular", TEXT), right(dp(4)));   // the step's number in the person's digits, the code in Latin ones, as Downloader asks it
-        words.addView(text(digits(S.tv(RescueInfo.STEP3)), 14, "Regular", TEXT), right(dp(8)));
-        words.addView(text(S.tv(RescueInfo.PHOTO), 14, "Regular", GOLD), right(0));
-        qrBeside(words, RescueInfo.DOC_URL, sa.urtv.home.Compact.QR_DP);
+    /** 4.4 (RescueInfo): the guide on the person's phone before anything changes: a QR to docs/RESCUE.md and Downloader's code for «إنقاذ تلفزيونك»; its three steps are in the details */
+    private void rescueFirst(LinearLayout side) {
+        LinearLayout words = column();
+        words.addView(text(S.t("الدليل في جوالك"), 17, "Medium", TEXT), right(0));
+        words.addView(text(S.t("صوّر الكود، وخلّه عندك"), 14, "Regular", DIM), right(0));
+        if (RescueInfo.hasCode()) words.addView(text(S.t("كود Downloader: %s", RescueInfo.DOWNLOADER_CODE), 14, "Regular", DIM), right(0));   // in Latin digits, as Downloader asks it
+        LinearLayout p = column();
+        p.setPadding(dp(12), dp(8), dp(12), dp(8));
+        p.setBackground(sa.urtv.home.GlassPaint.panel(this, look, 18));
+        p.addView(qrBeside(words, RescueInfo.DOC_URL, sa.urtv.home.Compact.QR_DP), right(0));
+        side.addView(p, right(dp(12)));
+    }
+
+    /** the three steps to «إنقاذ تلفزيونك», and a photo of them asked for */
+    private void rescueWords() {
+        longer.addView(text(S.tv(RescueInfo.TITLE), 17, "Medium", GOLD), right(dp(4)));
+        longer.addView(text(digits(S.tv(RescueInfo.STEP1)), 14, "Regular", TEXT), right(dp(4)));
+        longer.addView(text(RescueInfo.hasCode() ? digits(S.tv(RescueInfo.STEP2_CODE, "%s")).replace("%s", RescueInfo.DOWNLOADER_CODE) : digits(S.tv(RescueInfo.STEP2_DOC)), 14, "Regular", TEXT), right(dp(4)));   // the step's number in the person's digits, the code in Latin ones, as Downloader asks it
+        longer.addView(text(digits(S.tv(RescueInfo.STEP3)), 14, "Regular", TEXT), right(dp(8)));
+        longer.addView(text(S.tv(RescueInfo.PHOTO), 14, "Regular", GOLD), right(dp(8)));
     }
 
     /**
      * 4.4 (the owner: «And the QR to the left»): the words and their QR side by side, the QR on the LEFT of the screen in both languages (the row is laid
-     * out left to right; the words keep their own direction), so the window stays short.
+     * out left to right; the words keep their own direction), so the page stays short.
      */
-    private void qrBeside(LinearLayout words, String url, int qrDp) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
+    private View qrBeside(LinearLayout words, String url, int qrDp) {
+        LinearLayout row = row();
         row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         row.setGravity(Gravity.CENTER_VERTICAL);
         try {
             QrView qr = new QrView(this);
             qr.setCode(QrCode.encodeLarge(url));
             LinearLayout card = new LinearLayout(this);
+            int quiet = dp(qrDp >= QR_DP ? 16 : 8);   // the dense report's code keeps a wide quiet zone
             card.setGravity(Gravity.CENTER);
-            card.setPadding(dp(8), dp(8), dp(8), dp(8));
+            card.setPadding(quiet, quiet, quiet, quiet);
             android.graphics.drawable.GradientDrawable white = new android.graphics.drawable.GradientDrawable();
             white.setColor(0xFFFFFFFF);
             white.setCornerRadius(dp(12));
             card.setBackground(white);
             card.addView(qr, new LinearLayout.LayoutParams(dp(qrDp), dp(qrDp)));
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            cp.rightMargin = dp(24);
+            cp.rightMargin = dp(16);
             row.addView(card, cp);
         } catch (IllegalArgumentException ignored) { }
         row.addView(words, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        add(row, dp(16));
+        return row;
     }
 
     /** RescueInfo's words, said in «اللغة» (S.tv above) */
     @SuppressWarnings("unused") private static final String[] RESCUE_WORDS = {
-        S.n("قبل ما نبدأ: لو صار شيء"), S.n("1. اضغط زر الإعدادات في الريموت ← التطبيقات ← Downloader ← فتح."), S.n("2. اكتب الكود %s وثبّت «إنقاذ تلفزيونك»."),
-        S.n("2. ثبّت «إنقاذ تلفزيونك» برابطه في الدليل (امسح الرمز)."), S.n("3. افتحه واضغط «رجّع التلفزيون كما كان»."), S.n("صوّر هذه الشاشة بجوالك الحين، عشان تكون عندك لو احتجتها."),
+        S.n("قبل ما نبدأ: لو صار شيء"), S.n("1. اضغط زر الإعدادات في الريموت ← التطبيقات ← Downloader ← فتح."), S.n("2. اكتب الكود %s وثبّت إنقاذ تلفزيونك."),
+        S.n("2. ثبّت إنقاذ تلفزيونك برابطه في الدليل (امسح الرمز)."), S.n("3. افتحه واضغط رجّع التلفزيون كما كان."), S.n("صوّر هذه الشاشة بجوالك الحين، عشان تكون عندك لو احتجتها."),
     };
 
     /** HomeKeep's words, said in «اللغة» (the runner's lines and the home notice go through S.tv) */
     @SuppressWarnings("unused") private static final String[] HOME_KEEP_WORDS = {
-        S.n("هذا التلفزيون يخرب فيه شيء مهم (الريموت أو التشغيل) إذا صارت شاشة غير شاشته هي الرئيسية، فتركنا شاشته الرئيسية كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات."),
+        S.n("هذا التلفزيون يخرب فيه شيء مهم (الريموت أو التشغيل) إذا صارت شاشة غير شاشته هي الرئيسية، فتركنا شاشته الرئيسية كما هي. افتح تلفزيونك من أيقونته في صف التطبيقات."),
         S.n("ما أوقفنا أي تطبيق في هذا التلفزيون: ما جرّبنا نظامه بعد، وبعض التطبيقات يحتاجها الريموت أو المداخل."),
         S.n("ما نعطّل واجهة المصنع في هذا التلفزيون: ما جرّبنا نظامه بعد، وتعطيلها في بعض التلفزيونات يوقف الريموت أو التشغيل. ما تغيّر شيء."),
     };
@@ -451,28 +510,28 @@ public class SetupActivity extends Activity {
         S.n("الشاشة الأصلية بقيت كما هي: تلفزيونك ما يصير الشاشة الرئيسية إلا بعد تجربة الريموت. افتحه من أيقونته في صف التطبيقات."),
         S.n("الشاشة الأصلية بقيت كما هي في هذا التلفزيون: ما جرّبنا تلفزيونك شاشة رئيسية على هذا الموديل بعد. افتح تلفزيونك من أيقونته في صف التطبيقات، وشاشة التوقف تشتغل كالعادة."),
         S.n("ما بدأت تجربة الريموت، فبقيت الشاشة الأصلية كما هي. افتح تلفزيونك من أيقونته في صف التطبيقات."),
-        S.n("التجربة تبدأ بزر «اختيار» من ريموت التلفزيون. ما وصلنا منه شيء، فبقيت الشاشة الأصلية كما هي."),
+        S.n("التجربة تبدأ بزر اختيار من ريموت التلفزيون. ما وصلنا منه شيء، فبقيت الشاشة الأصلية كما هي."),
         S.n("ما شفنا الشاشة الأصلية تفتح في هذا التلفزيون، فما بدّلنا الشاشة الرئيسية. افتح تلفزيونك من أيقونته في صف التطبيقات."),
         S.n("ما قدرنا نضبط مفتاح الأمان، فما بدّلنا الشاشة الرئيسية."),
         S.n("الريموت يشتغل مع تلفزيونك، وصار هو الشاشة الرئيسية."),
-        S.n("ما اكتملت تجربة الريموت، فرجّعنا الشاشة الأصلية للتلفزيون. تلفزيونك يبقى تطبيق تفتحه من أيقونته."),
+        S.n("ما خلصت تجربة الريموت، فرجّعنا الشاشة الأصلية للتلفزيون. تلفزيونك يبقى تطبيق تفتحه من أيقونته."),
         S.n("التطبيقات الزايدة موقوفة من تجربة الريموت."),
-        S.n("خلّ «تصحيح USB» شغّال لين ترجع تطبيقات التلفزيون كلها، نرجعها وحدنا."),
-        S.n("تركنا التطبيقات الزايدة شغّالة: المرة اللي قبل ما اكتملت تجربة الريموت بعد إيقافها، فما نجرّبها مرة ثانية على هذا التلفزيون."),
+        S.n("خلّ تصحيح USB شغّال لين ترجع تطبيقات التلفزيون كلها، نرجعها وحدنا."),
+        S.n("تركنا التطبيقات الزايدة شغّالة: المرة اللي قبل ما خلصت تجربة الريموت بعد إيقافها، فما نجرّبها مرة ثانية على هذا التلفزيون."),
         S.n("ما قدرنا نضبط الرجوع التلقائي للتطبيقات، فتركناها كلها شغّالة."),
         S.n("انتهت تجربة الريموت، فرجّعنا التطبيقات كلها."),
-        S.n("باقي نكمل إرجاع الشاشة الأصلية من التجربة السابقة، وبعدها تقدر تجرّب الريموت من جديد. خلّ التلفزيون شغال وجرّب بعد شوي."),
+        S.n("باقي نرجّع الشاشة الأصلية من التجربة السابقة، وبعدها تقدر تجرّب الريموت من جديد. خلّ التلفزيون شغال وجرّب بعد شوي."),
         S.n("تلفزيونك هو الشاشة الرئيسية في هذا التلفزيون من قبل ويشتغل، فتركناه كما هو."),
         S.n("الشاشة الأصلية للتلفزيون ما انفتحت، فتركنا تلفزيونك مكانها عشان ما يبقى التلفزيون بدون شاشة رئيسية. بنعيد المحاولة تلقائياً."),
         S.n("توقف تبديل الشاشة الرئيسية، والشاشة الأصلية للتلفزيون هي اللي تبقى."),
         S.n("رجعت الشاشة الأصلية، وباقي تطبيقات ما رجعت تشتغل؛ سنعيد المحاولة تلقائياً."),
         S.n("تركنا هذي الخطوة: ما نغيّر شي ثاني في التلفزيون قبل ما تنجح تجربة الريموت."),
         S.n("الشاشة الأصلية تبقى كما هي في هذا التلفزيون، وتلفزيونك تطبيق تفتحه من أيقونته."),
-        S.n("نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما اكتملت التجربة ترجع الشاشة الأصلية وحدها."),
+        S.n("نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما خلصت التجربة ترجع الشاشة الأصلية وحدها."),
         S.n("رجّعنا الشاشة الأصلية للتلفزيون وتأكدنا منها."),
         S.n("الشاشة الأصلية لم تُرجَّع، افتح إعداد تلفزيوني"),
-        S.n("لم نتأكد من رجوع الشاشة الرئيسية الأصلية. إن لم تظهر فاضغط «تراجع» مرة ثانية."),
-        S.n("لم نتأكد من رجوع الشاشة الأصلية. اضغط «رجّع واجهة المصنع» مرة ثانية."),
+        S.n("لم نتأكد من رجوع الشاشة الرئيسية الأصلية. إن لم تظهر فاضغط تراجع مرة ثانية."),
+        S.n("لم نتأكد من رجوع الشاشة الأصلية. اضغط رجّع واجهة المصنع مرة ثانية."),
         S.n("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً."),
         S.n("ما عرفنا الشاشة الرئيسية الأصلية لهذا التلفزيون. افتح إعدادات التلفزيون، التطبيقات، ثم التطبيقات الافتراضية."),
     };
@@ -480,33 +539,50 @@ public class SetupActivity extends Activity {
     /** HomeFails' words, said in «اللغة» (S.tv above) */
     @SuppressWarnings("unused") private static final String[] HOME_FAILS_WORDS = {
         S.n("جرّب الإعداد بمساعد ذكي من الكمبيوتر"),
-        S.n("على هذا التلفزيون ما نجح تبديل الشاشة الرئيسية من هنا مرتين. افتح على الكمبيوتر مساعداً ذكياً (مثل Claude Code) في مجلد UrTV وقل له: «اقرأ docs/SETUP-PROMPT.md وجهّز تلفزيوني». امسح الرمز لترى الدليل."),
+        S.n("على هذا التلفزيون ما نجح تبديل الشاشة الرئيسية من هنا مرتين. افتح على الكمبيوتر مساعداً ذكياً (مثل Claude Code) في مجلد UrTV، واطلب منه يقرأ docs/SETUP-PROMPT.md ويجهّز تلفزيونك. امسح الرمز لترى الدليل."),
     };
 
-    private void computerHelp() {
-        if (!HomeFails.givenUp(new FileStore(this).get(HomeFails.FILE))) return;
-        LinearLayout words = new LinearLayout(this);
-        words.setOrientation(LinearLayout.VERTICAL);
-        words.setLayoutDirection(Dir.layout());
+    /** 4.4 (HomeFails): where the home switch was tried twice and did not make UrTV the home, the one way that works on such a TV: an AI helper on a computer, and a QR to its guide. False: not such a TV */
+    private boolean computerHelp() {
+        if (!HomeFails.givenUp(new FileStore(this).get(HomeFails.FILE))) return false;
+        LinearLayout words = column();
         words.addView(text(S.tv(HomeFails.LINE), 17, "Medium", GOLD), right(dp(4)));
         words.addView(text(S.tv(HomeFails.GUIDE), 14, "Regular", TEXT), right(0));
-        qrBeside(words, HomeFails.GUIDE_URL, sa.urtv.home.Compact.QR_DP);
+        add(qrBeside(words, HomeFails.GUIDE_URL, sa.urtv.home.Compact.QR_DP), dp(12));
+        return true;
     }
 
     private void buildProgress(SetupRunner r) {
-        progress = new SetupProgressView(this, look, typeface("Medium"), typeface("Regular"));
-        body.addView(progress, right(0));
+        page.noSide();
+        page.title.setVisibility(View.GONE);   // the step in hand is this page's big line
+        progress = new SetupProgressView(this, look, hero(), typeface("Medium"), typeface("Regular"));
+        body.addView(progress, right(dp(16)));
         updateProgress(r);
     }
 
-    /** the five phases of the full run and which steps belong to each (the undo has one of its own); the screen shows phases, not the fourteen steps */
+    /** the five words of the bar and which steps belong to each, in the run's own order (the undo has one of its own); the screen shows these, not the fourteen steps */
     private static final String[][] PHASES = {
-        {"فحص", "precheck", "backup", "keep", "before"},
-        {"تجهيز", "grants"},
-        {"تثبيت", "install-saver", "screensaver", "autostart"},
-        {"تفعيل", "home", "safe", "community", "tweaks", "extras", "after"},
-        {"تقرير", "report"},
+        {"حفظ وضعك", "precheck", "backup", "keep", "before"},
+        {"شاشة التوقف", "grants", "install-saver", "screensaver", "autostart"},
+        {"الشاشة الرئيسية", "home"},
+        {"تخفيف التلفزيون", "safe", "community", "tweaks", "extras"},
+        {"جاهز", "after", "report"},
     };
+
+    /** the step in hand as the page's big line */
+    private static String now(String id) {
+        switch (id) {
+            case "precheck": return S.t("نفحص تلفزيونك");
+            case "backup": case "keep": case "before": return S.t("نحفظ وضع تلفزيونك");
+            case "grants": case "install-saver": case "screensaver": case "autostart": return S.t("نجهّز شاشة التوقف");
+            case "home": return S.t("نجهّز الشاشة الرئيسية");
+            case "safe": case "community": case "tweaks": return S.t("نخفّف التلفزيون");
+            case "extras": return S.t("نثبّت التطبيقات اللي اخترتها");
+            case "after": case "report": return S.t("نكتب التقرير");
+            case "undo": return S.t("نرجّع تلفزيونك زي ما كان");
+            default: return S.t("نجهّز تلفزيونك");
+        }
+    }
 
     private static int phaseOf(String id) {
         for (int i = 0; i < PHASES.length; i++) for (int j = 1; j < PHASES[i].length; j++) if (PHASES[i][j].equals(id)) return i;
@@ -539,7 +615,7 @@ public class SetupActivity extends Activity {
     }
 
     /** one look at the run for the progress view: the phases, the step in hand, the line it is saying, the share, the time, and (the TV is asking for USB debugging) the instruction card */
-    private SetupProgressView.Model modelOf(SetupRunner r, boolean finished) {
+    private SetupProgressView.Model modelOf(SetupRunner r) {
         List<SetupRunner.Step> steps = r.steps();
         boolean undoRun = r.kind() == SetupRunner.Kind.UNDO || r.kind() == SetupRunner.Kind.ANSWERS;
         SetupProgressView.Model m = new SetupProgressView.Model();
@@ -573,58 +649,51 @@ public class SetupActivity extends Activity {
             }
             boolean anyNow = false;
             for (SetupProgressView.Phase p : m.phases) anyNow |= p.state == SetupProgressView.NOW;
-            if (!anyNow && !finished) for (SetupProgressView.Phase p : m.phases) if (p.state == SetupProgressView.WAIT) { p.state = SetupProgressView.NOW; break; }   // between two steps: the next phase is the one in hand
+            if (!anyNow) for (SetupProgressView.Phase p : m.phases) if (p.state == SetupProgressView.WAIT) { p.state = SetupProgressView.NOW; break; }   // between two steps: the next phase is the one in hand
         }
         m.percent = steps.isEmpty() ? 0 : 100 * done / steps.size();
         m.counts = digits(S.t("%s من %s خطوة", String.valueOf(done), String.valueOf(steps.size())));
-        m.elapsed = elapsedText(r, finished);
-        m.stepName = now == null ? (r.kind() == SetupRunner.Kind.UNDO ? S.t("نرجّع التلفزيون كما كان") : S.t("نجهّز تلفزيونك")) : S.tv(SetupRunner.label(now.id));
+        m.elapsed = elapsedText(r, false);
+        m.share = digits(m.percent + (Dir.rtl() ? "٪" : "%"));
+        m.stepName = now != null ? now(now.id) : r.kind() == SetupRunner.Kind.UNDO ? now("undo") : now("");
         List<SetupRunner.Line> lines = r.linesSince(Math.max(0, r.lastSeq() - 1));
         m.doing = lines.isEmpty() ? "" : digits(lines.get(lines.size() - 1).text);
         SetupRunner.Preview pv = r.preview();
         boolean restarting = now != null && ("before".equals(now.id) || "after".equals(now.id)) && pv != null && pv.restarts;
-        m.restart = restarting ? S.t("سيعيد التلفزيون التشغيل الآن، وسيكمل بنفسه.") : "";
+        m.restart = restarting ? S.t("بيطفي التلفزيون ويشتغل، ونرجع نجهّزه وحدنا.") : "";
         m.prompt = r.promptWaiting();
         m.promptLate = r.promptLate();
         m.promptTitle = S.tv(SetupRunner.PROMPT_LINE);
         // 4.4 (step 88): the TV's focus starts on the box «السماح دائماً», and DOWN lands on «إلغاء»: the four keys in order (the drawing shows them)
-        m.promptHint = S.t("على الريموت: اختيار (يعلّم «السماح دائماً») ← تحت ← يسار ← اختيار (على «السماح»)");
+        m.promptHint = S.t("على الريموت: اختيار (يعلّم السماح دائماً) ← تحت ← يسار ← اختيار (على السماح)");
         m.artOk = S.t("اختيار");
         m.artAlways = S.t("السماح دائماً من هذا الكمبيوتر");
         m.promptLateText = S.tv(SetupRunner.PROMPT_LATE);
         m.artTitle = S.t("السماح بتصحيح USB؟");
         m.artCancel = S.t("إلغاء");
         m.artAllow = S.t("السماح");
-        m.finished = finished;
-        SetupRunner.End e = r.end();
-        m.bad = e != null && e.bad;
-        m.result = e == null ? "" : S.tv(e.text);
+        m.calm = r.kind() == SetupRunner.Kind.UNDO ? S.t("لا تطفي التلفزيون لين نخلّص.") : S.t("تقدر ترتاح، ما نحتاج منك شي الحين. بس لا تطفي التلفزيون.");
         return m;
     }
 
     private void updateProgress(SetupRunner r) {
         if (progress == null) return;
-        progress.show(modelOf(r, false));
-        // the status line under the card keeps the TV's one-line state (the same words as before), except where the card already says it
-        SetupRunner rr = r;
-        if (rr.promptLate()) say("", GOLD);
-        else if (rr.promptWaiting()) say("", GOLD);
-        else say(r.kind() == SetupRunner.Kind.UNDO ? S.t("جارٍ الرجوع…") : S.t("جارٍ الإعداد… لا تطفئ التلفزيون."), GOLD);
+        progress.show(modelOf(r));
+        say("", GOLD);   // the page says it all itself
         detail.setText("");
         if (!ticking && r.running()) { ticking = true; clock.postDelayed(secondTick, 1000); }
     }
 
-    private static String why(String reason) { return reason == null || reason.isEmpty() ? "" : " — " + reason; }
-
     private void buildWifi() {
-        add(text(S.t("خطوة منك قبل الشاشة الرئيسية"), 17, "Medium", TEXT), dp(8));
-        add(text(S.tv(SetupRunner.WIFI_ASK_TEXT), 17, "Regular", TEXT), dp(16));
+        hero(S.t("خطوة منك قبل الشاشة الرئيسية"), "");
+        add(text(S.tv(SetupRunner.WIFI_ASK_TEXT), 17, "Regular", TEXT), dp(8));
+        LinearLayout side = SideCol.fresh(page);
         final TextView more = button(S.t("كمّل"));
         more.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(false); } });
-        add(more, dp(12));
-        undo = quiet(S.t("تراجع (يرجّع التلفزيون كما كان)"));
+        side.addView(more, right(dp(12)));
+        undo = button(S.t("تراجع"));
         undo.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(true); } });
-        add(undo, dp(16));
+        side.addView(undo, right(0));
         page.focusFirst(more);
         say("", GOLD);
     }
@@ -640,7 +709,9 @@ public class SetupActivity extends Activity {
         S.n("قائمة المجتمع"),
         S.n("تسريع التلفزيون"),
         S.n("تثبيت شاشة التوقف"),
-        S.n("فحص"), S.n("تجهيز"), S.n("تثبيت"), S.n("تفعيل"), S.n("تقرير"),   // the phases of the progress screen
+        S.n("حفظ وضعك"), S.n("شاشة التوقف"), S.n("تخفيف التلفزيون"), S.n("جاهز"),   // the words of the progress screen's bar
+        S.n("شاومي"), S.n("سوني"), S.n("سكاي ورث"),   // DevWay: the makers and the ways
+        S.n("الإعدادات، ثم النظام، ثم حول"), S.n("الإعدادات، ثم تفضيلات الجهاز، ثم حول"), S.n("اضغط على إصدار نظام Android TV 7 مرات"), S.n("اضغط على Build 7 مرات"), S.n("شغّل تصحيح USB من خيارات المطوّر"),
         S.n("تفعيل شاشة التوقف"),
         S.n("TV Bro و SmartTube"),
         S.n("التشغيل التلقائي"),
@@ -650,14 +721,14 @@ public class SetupActivity extends Activity {
         S.n("التراجع"),
         S.n("أجوبة قائمة المجتمع"),
         S.n("نحفظ حالة التلفزيون الآن (نسخة احتياطية) قبل أي تغيير، ونرجّع أي ميزة محمية موقوفة (البث، الصوت، الريموت، المتجر)."),
-        S.n("نقيس الذاكرة قبل الإعداد وبعده: يُعاد تشغيل التلفزيون مرتين، ويكمل الإعداد وحده بعد كل مرة."),
+        S.n("نقيس الذاكرة قبل الإعداد وبعده: بيطفي التلفزيون ويشتغل مرتين، ونرجع نجهّزه وحدنا بعد كل مرة."),
         S.n("نقيس الذاكرة قبل الإعداد وبعده قراءةً سريعة، بدون إعادة تشغيل التلفزيون."),
         S.n("نعطي تلفزيونك أذوناته (الموقع، منبّهات الأذان، التحديثات)."),
         S.n("نوقف تطبيقات القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."),
         S.n("القائمة الآمنة: لا شيء منها شغّال في هذا التلفزيون."),
         S.n("نوقف %s تطبيقاً من القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."),
         S.n("نطابق قائمة المجتمع لطراز تلفزيونك إن وُجدت، ونترك المشكوك فيه شغّال. بدون إنترنت نتركها."),
-        S.n("بعد إيقافها نتأكد من الريموت مرة ثانية، وإذا ما اكتملت التجربة نرجعها كلها وحدنا."),
+        S.n("بعد إيقافها نتأكد من الريموت مرة ثانية، وإذا ما خلصت التجربة نرجعها كلها وحدنا."),
         S.n("نسرّع التلفزيون: حركات أقصر، ومتجر Play لا يعمل في الخلفية."),
         S.n("نحدّث شاشة التوقف إن وُجدت نسخة أحدث، ونفعّلها."),
         S.n("نثبّت شاشة التوقف من إصداراتنا (بعد التأكد أنها موقّعة بمفتاحنا)، ونفعّلها."),
@@ -668,31 +739,31 @@ public class SetupActivity extends Activity {
         S.n("نكتب تقريراً بلا أي معلومة شخصية، وتقدر ترسله برمز QR إن أردت."),
         S.n("TV Bro و SmartTube مثبّتان من قبل: نتركهما."),
         S.n("ثبّت أيضاً TV Bro (متصفح) و SmartTube (يوتيوب بلا إعلانات)"),
-        S.n("التلفزيون يسأل «السماح بتصحيح USB؟»: اختر «السماح دائماً» بالريموت."),
-        S.n("ما ظهرت الرسالة؟ أعد تشغيل التلفزيون وافتح «إعداد تلفزيوني» واضغط «جهّز كل شي» وخلك عند التلفزيون"),
+        S.n("التلفزيون يسأل عن السماح بتصحيح USB: اختر السماح دائماً بالريموت."),
+        S.n("ما ظهرت الرسالة؟ أعد تشغيل التلفزيون وافتح إعداد تلفزيوني واضغط ابدأ وخلك عند التلفزيون"),
         S.n("ما بدأنا الإعداد، وما تغيّر شيء في التلفزيون."),
-        S.n("قبل تبديل الشاشة الرئيسية: شبكة الواي فاي محفوظة باسم «وسيط الإعداد» في هذا التلفزيون، وإيقافه يمسحها. افتح إعدادات التلفزيون ← الشبكة، واختر «انسَ الشبكة»، ثم اتصل بها من جديد بنفس كلمة المرور (خلّها قدامك قبل). ما ظهر «انسَ الشبكة» أو ما رضي (مجرّبة على شاومي)؟ اتصل أول بنقطة اتصال من جوالك، بعدها انسَ شبكة البيت وارجع اتصل بها من الإعدادات. بعدها ارجع هنا واضغط «كمّل». ما تبي؟ اضغط «كمّل» بدونها، ونكمل والوسيط شغّال."),
+        S.n("قبل تبديل الشاشة الرئيسية: شبكة الواي فاي محفوظة باسم وسيط الإعداد في هذا التلفزيون، وإيقافه يمسحها. افتح إعدادات التلفزيون ← الشبكة، واختر انسَ الشبكة، ثم اتصل بها من جديد بنفس كلمة المرور (خلّها قدامك قبل). ما ظهر خيار انسَ الشبكة أو ما رضي (مجرّبة على شاومي)؟ اتصل أول بنقطة اتصال من جوالك، بعدها انسَ شبكة البيت وارجع اتصل بها من الإعدادات. بعدها ارجع هنا واضغط كمّل. ما تبي؟ اضغط كمّل بدونها، ونمشي والوسيط شغّال."),
     };
 
     // Home results are translated one sentence at a time, including after a restart.
     static final String[] HOME_WORDS = {
         S.n("تلفزيونك صار الشاشة الرئيسية."),
-        S.n("اضغط «جهّز كل شي» لإكمالها."),
+        S.n("اضغط ابدأ ونرجع لها."),
         S.n("انقطعت هذه الخطوة (أُعيد تشغيل التلفزيون أو أُغلق التطبيق) فما أعدناها وحدها."),
         S.n("لم يقل التلفزيون قائمة تطبيقاته، فما بدّلنا الشاشة الرئيسية."),
         S.n("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فتركناها كما هي."),
         S.n("لم نعرف أي تطبيق هو الشاشة الرئيسية الآن، فما بدّلناها."),
         S.n("ما قدرنا نضبط مفتاح الأمان، فما بدّلنا الشاشة الرئيسية."),
-        S.n("ما قبل التلفزيون تعيين «تلفزيونك» شاشة رئيسية."),
+        S.n("ما قبل التلفزيون تعيين تلفزيونك شاشة رئيسية."),
         S.n("هذا الجهاز لا يسمح بإيقاف شاشته الرئيسية الأصلية."),
         S.n("ما قبل التلفزيون إيقاف الشاشة الرئيسية الأصلية."),
         S.n("الشاشة الرئيسية لم تفتح تلفزيونك."),
         S.n("الواي فاي ما بقي كما كان بعد إيقاف وسيط الإعداد، فأوقفنا التبديل."),
         S.n("تلفزيونك ما ظهر في الواجهة لما شغّلناه."),
         S.n("تركنا وسيط الإعداد شغّالاً عشان ما تضيع شبكة الواي فاي المحفوظة باسمه."),
-        S.n("رجّعنا الشاشة السابقة وتأكدنا أن «تلفزيونك» مو الشاشة الرئيسية."),
+        S.n("رجّعنا الشاشة السابقة وتأكدنا أن تلفزيونك مو الشاشة الرئيسية."),
         S.n("ما تأكدنا أي شاشة تفتح الآن، ومفتاح الأمان بيحاول يرجّع السابقة."),
-        S.n("افتح «تلفزيونك» من صف التطبيقات."),
+        S.n("افتح تلفزيونك من صف التطبيقات."),
         S.n("اضغط زر الرئيسية في الريموت للتأكد."),
         S.n("انتظر 5 دقائق ثم اضغط زر الرئيسية في الريموت."),
         S.n("إن انقطع الواي فاي فاتصل به من إعدادات التلفزيون ← الشبكة."),
@@ -700,96 +771,111 @@ public class SetupActivity extends Activity {
 
     /** The ends SetupRunner.endOf says in fixed words, marked for the table (the done screen shows them with S.tv; tests/tester_fixes_test.py). */
     static final String[] ENDS = {
-        S.n("تم الرجوع. أطفئ «تصحيح USB» من خيارات المطوّر، واختر «إلغاء تراخيص تصحيح USB» لتنظيف التلفزيون."),
+        S.n("تم الرجوع. أطفئ تصحيح USB من خيارات المطوّر، واختر إلغاء تراخيص تصحيح USB لتنظيف التلفزيون."),
         S.n("انتهى الرجوع مع ملاحظات"),
         S.n("توقّفنا قبل أي تغيير."),
-        S.n("انتهى الإعداد. اضغط زر الرئيسية في الريموت. ثم أطفئ «تصحيح USB» من خيارات المطوّر واختر «إلغاء تراخيص تصحيح USB» إن لم تحتجهما (التراجع من هنا يحتاجهما)."),
+        S.n("انتهى الإعداد. اضغط زر الرئيسية في الريموت. ثم أطفئ تصحيح USB من خيارات المطوّر واختر إلغاء تراخيص تصحيح USB إن لم تحتجهما (التراجع من هنا يحتاجهما)."),
     };
+
+    private static SetupRunner.State stateOf(List<SetupRunner.Step> steps, String id) {
+        for (SetupRunner.Step s : steps) if (s.id.equals(id)) return s.state;
+        return null;
+    }
 
     private void buildDone(SetupRunner r) {
         final SetupRunner.End e = r.end();
-        say(S.tv(e.text), e.bad ? RED : GOLD);
+        final boolean undone = r.kind() == SetupRunner.Kind.UNDO, full = r.kind() == SetupRunner.Kind.FULL;
+        page.noSide();
         if (e.retry) {   // 4.4: «إلغاء» on the prompt, or no answer: nothing changed; the same job again, first and focused (a full run shows this on the start screen)
-            final boolean undoAgain = r.kind() == SetupRunner.Kind.UNDO;
-            final TextView again = button(undoAgain ? S.t("تراجع (يرجّع التلفزيون كما كان)") : S.t("جهّز كل شي"));
-            again.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { dismissed = e; go(undoAgain); } });
+            hero(S.t("ما بدأنا بعد"), S.tv(e.text));
+            final TextView again = button(undone ? S.t("تراجع") : S.t("ابدأ"));
+            again.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { dismissed = e; go(undone); } });
             add(again, dp(12));
             page.focusFirst(again);
+            say("", GOLD);
             return;
         }
-        if (r.kind() == SetupRunner.Kind.FULL) {
-            progress = new SetupProgressView(this, look, typeface("Medium"), typeface("Regular"));   // the same phases as the progress, all settled, and the result in the main area
-            body.addView(progress, right(dp(24)));
-            progress.show(modelOf(r, true));
-            say("", GOLD);
-            // 4.4 (step 88 T4): how Home works on this TV, said on the page itself, in the person's language
-            final TextView roleLine = text("", 17, "Medium", TEXT), watchLine = text("", 17, "Medium", TEXT);
-            add(roleLine, dp(4));
-            add(watchLine, dp(16));
-            // 4.4 (build 413, T1): read right after the run they said «الشاشة الأصلية» and «ما هي شغّالة» while both were fine a moment later:
-            // read again once a second for up to RESULT_RECHECK seconds, until the add-on is bound and ours is the default home
-            homeLines(roleLine, watchLine, RESULT_RECHECK);
-            String report = new FileStore(this).get(SetupReport.FILE);
-            String url = report == null || report.isEmpty() ? null : SetupRunner.shareUrl(report);
-            if (url != null) {
-                try {
-                    // the owner: «too big and dense». The packed report (SetupReport.pack) needs a far smaller code; it sits centred in a white
-                    // card (its quiet zone, 16 dp around the four white modules of the code itself), the caption under it, on the 8 dp grid
-                    QrView qr = new QrView(this);
-                    qr.setCode(QrCode.encodeLarge(url));
-                    LinearLayout card = new LinearLayout(this);
-                    card.setOrientation(LinearLayout.VERTICAL);
-                    card.setGravity(Gravity.CENTER_HORIZONTAL);
-                    card.setPadding(dp(16), dp(16), dp(16), dp(16));
-                    android.graphics.drawable.GradientDrawable white = new android.graphics.drawable.GradientDrawable();
-                    white.setColor(0xFFFFFFFF);
-                    white.setCornerRadius(dp(16));
-                    card.setBackground(white);
-                    card.addView(qr, new LinearLayout.LayoutParams(dp(QR_DP), dp(QR_DP)));
-                    LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                    cp.gravity = Gravity.CENTER_HORIZONTAL;
-                    cp.topMargin = dp(16);
-                    body.addView(card, cp);
-                    TextView caption = text(S.t("امسح الرمز بجوالك لترى تقرير الإعداد وترسله للمطوّر إن أردت (بلا أي معلومة شخصية)."), 14, "Regular", DIM);
-                    caption.setGravity(Gravity.CENTER_HORIZONTAL);
-                    caption.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
-                    LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(dp(QR_DP + 32 + 96), LinearLayout.LayoutParams.WRAP_CONTENT);
-                    tp.gravity = Gravity.CENTER_HORIZONTAL;
-                    tp.topMargin = dp(8);
-                    tp.bottomMargin = dp(16);
-                    body.addView(caption, tp);
-                } catch (IllegalArgumentException ignored) { }
-            }
+        final List<SetupRunner.Step> steps = r.steps();
+        final FileStore files = new FileStore(this);
+        final boolean whole = !e.bad && SetupRunner.DONE_TEXT.equals(e.text), good = whole || undone && SetupRunner.UNDONE_TEXT.equals(e.text);
+        final boolean ours = SetupHook.oursIsDefault(this);
+        String title, line;
+        if (whole) {
+            title = S.t("تلفزيونك جاهز");
+            boolean remote = HomeTrust.read(files.get(HomeTrust.DEBT), files.get(HomeTrust.FILE), HomeTrust.of(HomeTrust.State.NONE)).state == HomeTrust.State.PASSED;
+            line = !ours ? S.t("كل شي جاهز، وتفتح تلفزيونك من أيقونته في صف التطبيقات.") : remote ? S.t("كل شي اشتغل، والريموت تمام.") : S.t("كل شي اشتغل.");
+        } else {
+            title = good ? S.t("رجع تلفزيونك زي ما كان") : undone ? S.t("ما رجع كل شي") : r.kind() == SetupRunner.Kind.ANSWERS ? S.t("تم") : e.bad ? S.t("ما خلصنا الإعداد كله") : S.t("خلّصنا، وتركنا كم شي");
+            line = S.tv(e.text);
         }
-        computerHelp();
-        add(text(S.t("بعد الإعداد أطفئ التصحيح:"), 17, "Medium", TEXT), dp(4));
-        add(text(digits(S.t("1. الإعدادات ← تفضيلات الجهاز ← خيارات المطوّر.")), 14, "Regular", TEXT), dp(4));
-        add(text(digits(S.t("2. اختر «إلغاء تراخيص تصحيح USB».")), 14, "Regular", TEXT), dp(4));
-        add(text(digits(S.t("3. أطفئ «تصحيح USB». («تراجع» من هنا يحتاجه مفعّلاً.)")), 14, "Regular", TEXT), dp(12));
-        add(text(S.t("لو صار شي:"), 17, "Medium", TEXT), dp(4));
-        String home = r.kind() == SetupRunner.Kind.FULL ? SetupRunner.homeNotice(r.steps(), new FileStore(this), TR) : "";
-        if (home.isEmpty()) add(text(digits(S.t("الشاشة الرئيسية ما فتحت تلفزيونك: انتظر 5 دقائق ترجع الأصلية وحدها، أو اضغط «تراجع».")), 14, "Regular", TEXT), dp(4));
-        add(text(S.t("تطبيق تحتاجه صار موقوفاً: «تراجع» يرجّع كل ما أوقفناه."), 14, "Regular", TEXT), dp(4));
-        add(text(S.t("انقطع الواي فاي: اتصل به من إعدادات التلفزيون ← الشبكة."), 14, "Regular", TEXT), dp(4));
-        add(text(S.t("تبي التلفزيون كما كان: فعّل «تصحيح USB» واضغط «تراجع»."), 14, "Regular", TEXT), dp(12));
+        android.widget.ImageView badge = icon(good ? sa.urtv.home.R.drawable.ic_check : sa.urtv.home.R.drawable.ic_info, 56, good);
+        over.addView(badge, new LinearLayout.LayoutParams(dp(56), dp(56)));
+        hero(title, digits(line));
+        if (!good) for (SetupRunner.Step s : steps) if (SetupRunner.gate(s.id) && s.state == SetupRunner.State.FAILED && !s.reason.isEmpty()) add(text(digits(S.tv(s.reason)), 14, "Regular", DIM), dp(12));   // it stopped before any change: why
+        String home = full ? SetupRunner.homeNotice(steps, files, TR) : "";
         if (!home.isEmpty()) {
             homeNotice = text(digits(home), 17, "Medium", GOLD);
             add(homeNotice, dp(12));
         }
-        final TextView ok = button(S.t("تم"));
+        computerHelp();
+        if (whole && usbOn()) add(text(S.t("تقدر تطفي تصحيح USB الحين، والطريقة في التفاصيل."), 14, "Regular", DIM), dp(12));
+        LinearLayout both = row();
+        final TextView ok = button(whole ? S.t("يلا نبدأ") : S.t("تم"));
         ok.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 dismissed = e;
-                // «تم» ends the setup: the home opens and this screen goes (build 208: nothing happened, the screen stayed in front)
+                // it ends the setup: the home opens and this screen goes (build 208: nothing happened, the screen stayed in front)
                 startActivity(new android.content.Intent(SetupActivity.this, sa.urtv.home.MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP));
                 finish();
             }
         });
-        add(ok, dp(12));
-        undo = quiet(S.t("تراجع (يرجّع التلفزيون كما كان)"));
+        both.addView(ok, share(whole ? 1.3f : 2, 0));
+        undo = button(whole ? S.t("رجّعه زي ما كان") : S.t("تراجع"));
         undo.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(true); } });
-        add(undo, dp(12));
+        both.addView(undo, share(1, dp(12)));
+        add(both, dp(8));
+        if (full || whole) facts(steps, files);
+        detailsButton(S.t("التفاصيل والتقرير"), new Runnable() { public void run() { doneDetails(full || whole, steps, files, elapsedText(SetupRunner.get(), true)); } });
         page.focusFirst(ok);
+        say("", GOLD);
+    }
+
+    /** beside the result: the home, the screensaver and the apps as they really are now */
+    private void facts(List<SetupRunner.Step> steps, FileStore files) {
+        LinearLayout p = column();
+        p.setPadding(dp(16), dp(16), dp(16), dp(4));
+        p.setBackground(sa.urtv.home.GlassPaint.panel(this, look, 18));
+        final TextView roleLine = text("", 14, "Regular", DIM), watchLine = text("", 14, "Regular", DIM);
+        p.addView(fact(sa.urtv.home.R.drawable.ln_home, S.t("الشاشة الرئيسية"), roleLine, watchLine), right(dp(12)));
+        // 4.4 (build 413, T1): read right after the run it said «الشاشة الأصلية» while all was fine a moment later:
+        // read again once a second for up to RESULT_RECHECK seconds, until the add-on is bound and ours is the default home
+        homeLines(roleLine, watchLine, stateOf(steps, "home") == SetupRunner.State.FAILED, RESULT_RECHECK);
+        SetupRunner.State saver = stateOf(steps, "screensaver");
+        if (saver != null) p.addView(fact(sa.urtv.home.R.drawable.ln_moon, S.t("شاشة التوقف"), saver == SetupRunner.State.DONE ? S.t("شغّالة") : S.t("ما اشتغلت، وتقدر تختارها من إعدادات التلفزيون")), right(dp(12)));
+        int off = SetupEngine.ledgerNames(files.get(SetupCommunity.LEDGER)).size();
+        p.addView(fact(sa.urtv.home.R.drawable.ln_fast, off == 0 ? S.t("تطبيقات تلفزيونك") : digits(appsAreOff(off)), off == 0 ? S.t("ما أوقفنا منها شي") : S.t("ترجع متى ما بغيت")), right(dp(12)));
+        SideCol.fresh(page).addView(p, right(0));
+    }
+
+    private void doneDetails(boolean full, List<SetupRunner.Step> steps, FileStore files, String took) {
+        String report = full ? files.get(SetupReport.FILE) : null;
+        String url = report == null || report.isEmpty() ? null : SetupRunner.shareUrl(report);
+        if (url != null) {
+            // the owner: «too big and dense». The packed report (SetupReport.pack) needs a far smaller code; it sits in a white card (its quiet zone), its words beside it
+            LinearLayout words = column();
+            words.addView(text(S.t("امسح الرمز بجوالك لترى تقرير الإعداد وترسله للمطوّر إن أردت (بلا أي معلومة شخصية)."), 14, "Regular", TEXT), right(dp(8)));
+            if (!took.isEmpty()) words.addView(text(took, 14, "Regular", DIM), right(0));
+            longer.addView(qrBeside(words, url, QR_DP), right(dp(16)));
+        }
+        longer.addView(text(S.t("بعد الإعداد أطفئ التصحيح:"), 17, "Medium", TEXT), right(dp(4)));
+        longer.addView(text(digits(S.t("1. الإعدادات ← تفضيلات الجهاز ← خيارات المطوّر.")), 14, "Regular", TEXT), right(dp(4)));
+        longer.addView(text(digits(S.t("2. اختر إلغاء تراخيص تصحيح USB.")), 14, "Regular", TEXT), right(dp(4)));
+        longer.addView(text(digits(S.t("3. أطفئ تصحيح USB. وإذا بغيت التراجع من هنا، شغّله قبل.")), 14, "Regular", TEXT), right(dp(12)));
+        longer.addView(text(S.t("إذا احتجت شي:"), 17, "Medium", TEXT), right(dp(4)));
+        if (homeNotice == null) longer.addView(text(digits(S.t("زر الرئيسية ما فتح تلفزيونك؟ انتظر 5 دقائق ترجع الأصلية وحدها، أو اضغط زر التراجع.")), 14, "Regular", TEXT), right(dp(4)));
+        longer.addView(text(S.t("تطبيق تحتاجه صار موقوف؟ زر التراجع يرجّع كل اللي أوقفناه."), 14, "Regular", TEXT), right(dp(4)));
+        longer.addView(text(S.t("انقطع الواي فاي؟ اتصل به من إعدادات التلفزيون ← الشبكة."), 14, "Regular", TEXT), right(dp(4)));
+        longer.addView(text(S.t("تبي التلفزيون زي ما كان؟ شغّل تصحيح USB واضغط زر التراجع."), 14, "Regular", TEXT), right(dp(8)));
     }
 
     // ---- the buttons --------------------------------------------------------------------------------------------------------------
@@ -799,7 +885,7 @@ public class SetupActivity extends Activity {
         if (!undoIt && !agreed && !mode.equals("wifi") && (boxShown || !ProblemReport.allowed(new FileStore(this)))) {   // «تراجع» never waits for the box, nor does a run that only waits for the Wi-Fi (begun by a version without it)
             if (!mode.equals("start")) { dismissed = SetupRunner.get().end(); show(); }   // «again» on the result page: the box is on the start page
             if (consent != null) consent.requestFocus();
-            say(S.t("علّم المربع أول، وبعدها نبدأ الإعداد."), GOLD);
+            note(S.t("علّم المربع أول، وبعدها نبدأ الإعداد."));
             return;
         }
         // with a family PIN set, the PIN first
@@ -834,8 +920,17 @@ public class SetupActivity extends Activity {
         }
     }
 
+    /** the one line under «ابدأ» (the box is not ticked) */
+    private void note(String t) {
+        if (note == null) return;
+        note.setText(t);
+        note.setVisibility(t.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
     private void say(String t, int color) {
         status.setText(digits(t));
+        status.setVisibility(t.isEmpty() ? View.GONE : View.VISIBLE);
+        if (offers != null) offers.setVisibility(t.isEmpty() ? View.VISIBLE : View.GONE);   // what is said now comes before what the setup brings
         status.setTextColor(color);
         // the answer to the press is in sight even when the plan above pushes it under the screen's edge
         if (!t.isEmpty()) status.post(new Runnable() { @Override public void run() { status.requestRectangleOnScreen(new android.graphics.Rect(0, 0, status.getWidth(), status.getHeight())); } });
@@ -850,13 +945,14 @@ public class SetupActivity extends Activity {
             @Override public void run() { runOnUiThread(new Runnable() { @Override public void run() { show(); } }); }
         });
         SetupRunner.get().screenShown();   // the home need not open this screen again
+        if (mode.equals("start") && usbOn() != usbShown) mode = "";   // back from the TV's settings: the page says so
         show();   // a run started before this screen was opened (or while it was closed) is shown as it is now
     }
 
     /**
      * 4.4 (step 86 B): the TV's «السماح بتصحيح USB؟» is a window over this screen. When it closes this screen gets its focus back; if the run was still
      * waiting for the answer, the runner counts it as «إلغاء» unless the TV answers within a few seconds (SetupRunner.promptClosed). The screen never
-     * closes by itself: it says «ضغطت «إلغاء»…» and offers «جهّز كل شي» again.
+     * closes by itself: it says «ضغطت «إلغاء»…» and offers «ابدأ» again.
      */
     @Override public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
@@ -890,6 +986,128 @@ public class SetupActivity extends Activity {
     private String digits(String s) { return DigitsText.convert(s, Digits.latin()); }
 
     private void add(View v, int bottom) { body.addView(v, right(bottom)); }
+
+    /** a new page: nothing of the one before in the title's line, over it, under the words or behind the details */
+    private void clear() {
+        over.removeAllViews();
+        head.removeAllViews();
+        head.addView(page.title, new LinearLayout.LayoutParams(0, -2, 1f));
+        page.title.setVisibility(View.VISIBLE);
+        longer.removeAllViews();
+        longer.setVisibility(View.GONE);
+        body.setVisibility(View.VISIBLE);
+        longerBy = null;
+        offers = null;
+        note = null;
+        foot.removeAllViews();
+        TextView dead = under(S.t("ريموتي ما يشتغل"));   // 4.4 (R-594): on every page of the setup, for a mouse too
+        dead.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { deadRemote(); } });
+    }
+
+    /** the page's big first line and the short one under it */
+    private void hero(String title, String line) {
+        page.title.setText(title);
+        if (!line.isEmpty()) add(text(line, 17, "Regular", DIM), dp(16));
+    }
+
+    /** a quiet button in the row under the words */
+    private TextView under(String label) {
+        TextView t = quiet(label);
+        small(t);
+        foot.addView(t, share(1, foot.getChildCount() == 0 ? 0 : dp(8)));
+        return t;
+    }
+
+    private void small(TextView t) { t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14); t.setPadding(dp(12), dp(8), dp(12), dp(8)); }
+
+    /** the button at the page's foot that opens its long words ({@code fill} makes them, once) and closes them again */
+    private void detailsButton(String label, final Runnable fill) {
+        longerBy = under(label);
+        longerLabel = label;
+        longerBy.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            if (longer.getChildCount() == 0) fill.run();
+            details(longer.getVisibility() != View.VISIBLE);
+        } });
+    }
+
+    private void details(boolean open) {
+        longer.setVisibility(open ? View.VISIBLE : View.GONE);
+        body.setVisibility(open ? View.GONE : View.VISIBLE);
+        if (longerBy != null) longerBy.setText(open ? S.t("رجوع") : longerLabel);
+        page.scroll.scrollTo(0, 0);
+        page.focusFirst(longerBy);   // the long words are read first, then the button
+    }
+
+    private LinearLayout column() {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setLayoutDirection(Dir.layout());
+        return c;
+    }
+
+    private LinearLayout row() {
+        LinearLayout r = new LinearLayout(this);
+        r.setOrientation(LinearLayout.HORIZONTAL);
+        r.setLayoutDirection(Dir.layout());
+        r.setBaselineAligned(false);
+        return r;
+    }
+
+    private LinearLayout.LayoutParams share(float weight, int before) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, weight);
+        p.setMarginStart(before);
+        return p;
+    }
+
+    /** a line icon in the accent on its soft tile; {@code full}: the other way round, for the tick of a good ending */
+    private android.widget.ImageView icon(int res, int sizeDp, boolean full) {
+        android.widget.ImageView i = new android.widget.ImageView(this);
+        i.setImageResource(res);
+        i.setColorFilter(full ? (look.light ? 0xFFFFFFFF : 0xFF14161A) : GOLD);
+        i.setBackground(sa.urtv.home.GlassPaint.fill(this, full ? GOLD : (GOLD & 0x00FFFFFF) | 0x2B000000, sizeDp / 4f + 2, 0));
+        int pad = dp(sizeDp / 5f);
+        i.setPadding(pad, pad, pad, pad);
+        i.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return i;
+    }
+
+    private View fact(int res, String big, String small) { return fact(res, big, text(small, 14, "Regular", DIM)); }
+
+    /** an icon and what it says: a few words, and a shorter line or two under them */
+    private View fact(int res, String big, TextView... small) {
+        LinearLayout r = row();
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.addView(icon(res, 40, false), new LinearLayout.LayoutParams(dp(40), dp(40)));
+        LinearLayout words = column();
+        words.addView(text(big, 17, "Medium", TEXT), right(0));
+        for (TextView t : small) words.addView(t, right(0));
+        r.addView(words, share(1, dp(16)));
+        return r;
+    }
+
+    private View numbered(int n, String line, int sp) {
+        LinearLayout r = row();
+        TextView no = text(digits(String.valueOf(n)), sp, "Medium", GOLD);
+        no.setMinWidth(dp(24));
+        r.addView(no, new LinearLayout.LayoutParams(-2, -2));
+        r.addView(text(line, sp, "Regular", TEXT), share(1, 0));
+        return r;
+    }
+
+    /** two lines of one button: the name, and a smaller line under it */
+    private CharSequence two(String big, String small) {
+        android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder(big).append("\n");
+        int at = b.length();
+        b.append(small);
+        b.setSpan(new android.text.style.AbsoluteSizeSpan(Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 14, getResources().getDisplayMetrics()))), at, b.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return b;
+    }
+
+    /** the big first line's face (the display cut), else the medium one */
+    private Typeface hero() {
+        try { return Typeface.createFromAsset(getAssets(), "fonts/ThmanyahDisplay-Bold.otf"); }
+        catch (RuntimeException ignored) { return typeface("Medium"); }
+    }
 
     /** a button in the glass look: the panel, the solid focus fill and its ink while focused; another window over this screen cannot press it */
     private TextView button(String label) {

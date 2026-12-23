@@ -52,7 +52,8 @@ check("3. TCL: AUTO_START and ASSOC_START allowed for the add-on and written to 
       "ASSOC_START allow 2> /dev/null; appops write-settings" in eng and "sh.run(EXTRAS_APPOPS);" in eng
       and "appops set sa.urtv.extras ASSOC_START allow 2> /dev/null; appops write-settings" in text(ROOT / "optimize/dock.sh"))
 check("4. the result page says, in Arabic, who holds Home and whether the add-on's watch runs (read only: the default home, Android's running services)",
-      'S.t("دور الشاشة الرئيسية: تلفزيونك")' in act and 'S.t("مراقبة زر الرئيسية («إضافات تلفزيونك»): شغّالة، وهي اللي ترجّعك لتلفزيونك")' in act
+      'roleLine.setText(!ours ? S.t("الشاشة الأصلية للتلفزيون") : failed ? S.t("ما خلص تبديلها") : S.t("تلفزيونك"));' in act and 'S.t("إضافات تلفزيونك شغّالة، وهي اللي ترجّعك لتلفزيونك من زر الرئيسية")' in act
+      and 'S.t("إضافات تلفزيونك مثبّتة لكنها ما هي شغّالة")' in act and 'S.t("إضافات تلفزيونك ما هي مثبّتة")' in act
       and "return SetupHook.extrasBound(this);" in act and "getEnabledAccessibilityServiceList" in hook and "SetupHook.oursIsDefault(this)" in act)
 uw = eng[eng.index("private void undoWatch()"):eng.index("private void undoWatch()") + 1200]
 check("5. «تراجع» takes the add-on out of the list ALWAYS (also when nothing was recorded), the TV's other services kept, «wanted» cleared and told",

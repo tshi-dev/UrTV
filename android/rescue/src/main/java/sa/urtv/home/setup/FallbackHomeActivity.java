@@ -57,6 +57,12 @@ public class FallbackHomeActivity extends Activity {
         return b;
     }
 
+    private static LinearLayout.LayoutParams lp(int top) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.topMargin = top;
+        return p;
+    }
+
     private static final sa.urtv.home.Theme.Colors T = RescueActivity.T;
 
     @Override protected void onCreate(Bundle b) {
@@ -67,21 +73,21 @@ public class FallbackHomeActivity extends Activity {
         face.setCornerRadius(dp(sa.urtv.home.Theme.RADIUS_BOX_DP));
         sa.urtv.home.Box page = sa.urtv.home.Box.make(this, face, T.text, T.sub, Typeface.DEFAULT_BOLD, View.LAYOUT_DIRECTION_RTL);
         page.page.setBackgroundColor(T.page);
+        page.title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sa.urtv.home.Compact.HERO_SP);
         page.title.setText("تلفزيونك بدون شاشة رئيسية");
         col = page.content;
-        col.addView(text("الشاشة الرئيسية الأصلية لتلفزيونك موقوفة، وUrTV ما عاد موجوداً. هذي الشاشة الاحتياطية من «إنقاذ تلفزيونك» حتى ترجّعها.", 17, T.text, false));
+        col.addView(text("الشاشة الرئيسية الأصلية لتلفزيونك موقوفة، وUrTV ما عاد موجوداً. هذي الشاشة الاحتياطية من إنقاذ تلفزيونك حتى ترجّعها.", 17, T.text, false));
         TextView first = button("رجّع واجهة المصنع", v -> open(new Intent(this, RescueActivity.class)));
-        col.addView(first);
-        col.addView(button("افتح الإعدادات", v -> open(new Intent(Settings.ACTION_SETTINGS))));
-        col.addView(text("بدون كمبيوتر: الإعدادات ← التطبيقات ← كل التطبيقات (أو «إظهار تطبيقات النظام») ← الشاشة الرئيسية الأصلية (Google TV أو Android TV Home أو شاشة الشركة) ← تفعيل، ثم اضغط زر الرئيسية.", 14, T.warn, false));
-        if (ours() != null) col.addView(button("افتح UrTV", v -> open(ours())));
+        LinearLayout side = SideCol.fresh(page);   // the ways out beside the words, first; the TV's apps under them
+        side.addView(first);
+        side.addView(button("افتح الإعدادات", v -> open(new Intent(Settings.ACTION_SETTINGS))));
+        col.addView(text("بدون كمبيوتر: الإعدادات ← التطبيقات ← كل التطبيقات (أو إظهار تطبيقات النظام) ← الشاشة الرئيسية الأصلية (Google TV أو Android TV Home أو شاشة الشركة) ← تفعيل، ثم اضغط زر الرئيسية.", 14, T.sub, false), lp(dp(16)));
+        if (ours() != null) side.addView(button("افتح UrTV", v -> open(ours())));
         List<Intent> apps = apps();
         if (!apps.isEmpty()) {
             TextView h = text("تطبيقات التلفزيون", 17, T.text, true);
-            LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-1, -2);
-            hp.topMargin = dp(16);
-            col.addView(h, hp);
-            for (Intent i : apps) col.addView(button(i.getStringExtra(LABEL), v -> open(i)));
+            side.addView(h, lp(dp(16)));
+            for (Intent i : apps) side.addView(button(i.getStringExtra(LABEL), v -> open(i)));
         }
         setContentView(page.page);
         page.focusFirst(first);

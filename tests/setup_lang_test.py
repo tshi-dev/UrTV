@@ -44,15 +44,11 @@ check("no values-en folder: the TV's own language never picks English strings", 
 check("the installer run does not set a language (the person's choice, or the default)", "setLang" not in text(HOME / "setup/SetupEngine.java") and "saver.sh lang" not in text(HOME / "setup/SetupEngine.java"))
 
 act = text(HOME / "setup/SetupActivity.java")
-start = act[act.index("private void buildStart"):act.index("private View langToggle")]
-tog = act[act.index("private View langToggle"):act.index("private void buildPlan")]
-check("the switch is the first row of the start screen", start.index("add(langToggle(), dp(12));") < start.index("add(text(S.t(") and start.count("langToggle()") == 1)
-check("«العربية» and «English», each in its own language, Arabic first", '{SetupLang.AR, "العربية"}, {SetupLang.EN, "English"}' in tog)
-check("the one in use is the language now (Arabic until the person says else), marked as every on/off is (triangles, green words)",
-      "code.equals(S.lang())" in tog and "ic_on" in tog and "OnOff.green" in tog)
-check("laid out by Dir, 24 px apart, buttons 160 dp wide, as tall as their text needs plus 16 px above and below and 44 dp at least (4.4 compact), the buttons' 14 radius (no pills)", "row.setLayoutDirection(Dir.layout());" in tog and "p.setMarginStart(dp(12))" in tog
-      and "dp(160), -2" in tog and "b.setPadding(dp(16), dp(8), dp(16), dp(8));" in tog and "b.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in tog and "panel(this, look, 14)" in act and "setCornerRadius" not in tog)
-check("both are focusable by the D-pad (the button style) and a press chooses", "SetupLang.choose(SetupActivity.this, code)" in tog and "button(opts[i][1])" in tog)
+start = act[act.index("private void buildStart"):act.index("private boolean usbOn()")]
+tog = act[act.index("private TextView langToggle"):act.index("private TextView consent;")]
+check("the switch is on the title's line of the start screen, before all else but the title (the approved picture 480)", start.index("TextView lang = langToggle();") < start.index("head.addView(lang,") < start.index("add(text(S.t(") and start.count("langToggle()") == 1)
+check("one button, the other language in its own word: «English» on the Arabic page, «العربية» on the English one", 'SetupLang.AR.equals(S.lang()) ? SetupLang.EN : SetupLang.AR;' in tog and 'button(code.equals(SetupLang.EN) ? "English" : "العربية")' in tog)
+check("it is a button of the page (the D-pad and the focus fill, 44 dp at least, 14 radius) and a press chooses", "final TextView b = button(" in tog and "SetupLang.choose(SetupActivity.this, code)" in tog and "small(b);" in tog and "setCornerRadius" not in tog)
 sl = text(HOME / "setup/SetupLang.java")
 check("choosing keeps the language here, tells the screensaver (phone_set lang, as saver.sh lang does) and builds the screen again",
       "S.set(a, v);" in sl and "save(app, v)" in sl and "a.recreate();" in sl and '"phone_set"' in sl and 'extras.putString("lang", Tr.norm(lang))' in sl
@@ -65,6 +61,6 @@ check("the screensaver's side: phone_set takes lang and SaverReceiver.set saves 
 check("S.set keeps the choice for the next start, with only ar or en", "public static void set(Context c, String v)" in text(HOME / "S.java") and "lang = Tr.norm(v);" in text(HOME / "S.java"))
 words = text(ROOT / "i18n/en/setup.tsv")
 check("the labels are the same in both languages, so they need no table entry (never translated)", "العربية\t" not in words and "English\t" not in words)
-check("build 180: after OK on the switch the screen is built again and the focus returns to the switch (not to «جهّز كل شي», where a second OK would start the run)",
-      "if (!code.equals(S.lang())) refocusLang = code;" in tog and "static String refocusLang;" in act and "final TextView first = again != null ? again : agreed ? start : consent;" in act and "refocusLang = null;" in act)
+check("build 180: after OK on the switch the screen is built again and the focus returns to the switch (not to «ابدأ», where a second OK would start the run)",
+      tog.index("refocusLang = true;") < tog.index("SetupLang.choose(") and "static boolean refocusLang;" in act and "final TextView again = refocusLang ? lang : null;" in start and "final TextView first = again != null ? again : agreed ? start : consent;" in start and "refocusLang = false;" in start)
 sys.exit(1 if failed else 0)

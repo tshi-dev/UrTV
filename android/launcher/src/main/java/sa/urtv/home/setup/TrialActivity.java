@@ -14,22 +14,27 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
 import sa.urtv.home.Digits;
+import sa.urtv.home.Dir;
+import sa.urtv.home.R;
 import sa.urtv.home.S;
 
 /**
  * 4.4: the page of the home trial (HomeTrial runs it on the setup's thread). It says before anything happens what will happen, starts only with OK from the remote, and then
  * asks for the moving squares, Home, and the squares again. The squares take keys only; the buttons take a mouse and a remote.
+ * The approved picture 483: the words, where the person is and the two buttons on one side, the squares on the other, all in sight at once.
  */
 public final class TrialActivity extends Activity implements sa.urtv.home.phone.PrivateScreen {   // a phone's keys never reach it: they prove nothing about the remote
     /** our real home stays in front this long after the person's Home, before this page comes back over it */
     static final int HOME_SHOWN_MS = 6_000;
     private static final long OK_CLICK_MS = 1_500, STRAY_MS = 3_000;
-    private static final int MORE = 1;
+    private static final int MORE = 1, DEAD = 2, SQUARES = 3;
+    private static final int GOLD = Color.rgb(0xE0, 0xB0, 0x4A), REST = Color.rgb(0x33, 0x35, 0x3A);
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private HomeTrial.Stage shown;
@@ -37,6 +42,8 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
     private Grid grid;
     private TextView clock, hint;
     private Button more;
+    private Bars bars;
+    private View first;
     private long okAt, shownAt;
 
     @Override protected void attachBaseContext(Context b) { super.attachBaseContext(S.wrap(b)); }
@@ -90,8 +97,13 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
     private void time() {
         if (clock == null) return;
         int s = HomeTrial.LIVE.secondsLeft();
-        clock.setText(s <= 0 ? "" : sa.urtv.home.DigitsText.convert(s / 60 + ":" + (s % 60 < 10 ? "0" : "") + s % 60, Digits.latin()));
-        if (more != null) more.setVisibility(HomeTrial.LIVE.moreLeft() ? View.VISIBLE : View.GONE);
+        String left = s <= 0 ? "" : s / 60 + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
+        clock.setText(left.isEmpty() ? "" : digits(shown == HomeTrial.Stage.ASK ? S.t("ننتظرك %s", left) : shown == HomeTrial.Stage.WAIT || shown == HomeTrial.Stage.WORKING ? S.t("باقي %s", left)
+            : S.t("ما خلصت التجربة؟ عادي، شاشتك ترجع زي ما كانت وحدها بعد %s", left)));
+        if (more == null) return;
+        boolean can = HomeTrial.LIVE.moreLeft();
+        more.setVisibility(can ? View.VISIBLE : View.GONE);
+        if (first != null) first.setNextFocusDownId(can ? MORE : DEAD);   // the buttons are beside the squares, not under them: the way down is said, also when only one is left
     }
 
     private void build() {
@@ -100,81 +112,141 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
         if (s == shown) return;
         shown = s;
         shownAt = SystemClock.uptimeMillis();
-        grid = null; more = null;
+        grid = null; more = null; bars = null; first = null;
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setGravity(Gravity.CENTER);
-        int pad = dp(32);
-        col.setPadding(pad, pad, pad, pad);
-        View first = null;
+        col.setLayoutDirection(Dir.layout());
+        int picture = R.drawable.ln_remote;
         switch (s) {
             case ASK: {
                 boolean hand = HomeTrial.LIVE.byHand();
-                col.addView(text(hand ? S.t("خلّنا نتأكد من ريموتك") : S.t("نجرّب الريموت"), 26));
-                col.addView(text(hand ? S.t("اخترت تلفزيونك شاشة رئيسية. جرّب الريموت معه أول: أسهم و«اختيار» وزر الرئيسية.") : S.t("بنخلي تلفزيونك الشاشة الرئيسية كم دقيقة، وتجرّب الريموت معه: أسهم و«اختيار» وزر الرئيسية."), 18));
-                col.addView(text(S.t("إذا ما اشتغل الريموت أو ما كملت التجربة، ترجع الشاشة الأصلية وحدها. خلّك قدام التلفزيون."), 18));
-                Button go = button(S.t("ابدأ التجربة (اضغط «اختيار» من الريموت)"), v -> { if (SystemClock.uptimeMillis() - okAt < OK_CLICK_MS) HomeTrial.LIVE.done(HomeTrial.Stage.ASK); else HomeTrial.LIVE.byMouse(); });
+                col.addView(text(hand ? S.t("خلّنا نتأكد من ريموتك") : S.t("نجرّب ريموتك سوا"), 30));
+                col.addView(text(hand ? S.t("اخترت تلفزيونك شاشة رئيسية. جرّب الريموت معه أول: الأسهم وزر اختيار وزر الرئيسية.") : S.t("بنخلي تلفزيونك الشاشة الرئيسية كم دقيقة، وتجرّب الريموت معه: الأسهم وزر اختيار وزر الرئيسية."), 17));
+                col.addView(text(S.t("إذا ما اشتغل الريموت أو ما خلصت التجربة، ترجع الشاشة الأصلية وحدها. خلّك قدام التلفزيون."), 17));
+                Button go = button(S.t("ابدأ التجربة (اضغط اختيار من الريموت)"), v -> { if (SystemClock.uptimeMillis() - okAt < OK_CLICK_MS) HomeTrial.LIVE.done(HomeTrial.Stage.ASK); else HomeTrial.LIVE.byMouse(); });
                 go.setFocusableInTouchMode(true);   // after a mouse nothing else has the focus, and Android spends the remote's first «اختيار» on leaving the mouse: the answer was lost
-                col.addView(go);
-                col.addView(button(hand ? S.t("افتح الشاشة الأصلية") : S.t("لا، خلّ الشاشة الأصلية"), v -> HomeTrial.LIVE.no()));
+                row(col, go, button(hand ? S.t("افتح الشاشة الأصلية") : S.t("لا، خلّ الشاشة الأصلية"), v -> HomeTrial.LIVE.no()));
                 first = go;
                 break;
             }
             case KEYS: case KEYS_AFTER: case KEYS_LATE: {
-                col.addView(text(s == HomeTrial.Stage.KEYS ? S.t("وصّل الإطار للمربع الملوّن بالأسهم، واضغط «اختيار»") : s == HomeTrial.Stage.KEYS_AFTER ? S.t("ممتاز. مرة ثانية بعد زر الرئيسية") : S.t("آخر مرة"), 24));
+                col.addView(text(s == HomeTrial.Stage.KEYS ? S.t("جرّب ريموتك") : s == HomeTrial.Stage.KEYS_AFTER ? S.t("ممتاز. مرة ثانية بعد زر الرئيسية") : S.t("آخر مرة"), 30));
+                col.addView(text(S.t("حرّك الإطار الأبيض للمربع الذهبي، واضغط اختيار."), 17));
                 squares = new HomeTrial.Squares(s.ordinal());
-                hint = text("", 18);
-                col.addView(hint);
+                LinearLayout done = new LinearLayout(this);
+                done.setOrientation(LinearLayout.VERTICAL);
+                done.setLayoutDirection(Dir.layout());
+                done.setPadding(dp(16), dp(12), dp(16), dp(16));
+                done.setBackground(box(18));
+                hint = text("", 17);
+                hint.setPadding(0, 0, 0, dp(8));
+                done.addView(hint);
+                bars = new Bars(this);
+                done.addView(bars, new LinearLayout.LayoutParams(-1, dp(6)));
+                LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, -2);
+                dl.bottomMargin = dp(16);
+                col.addView(done, dl);
                 count();
                 grid = new Grid(this);
-                col.addView(grid, new LinearLayout.LayoutParams(dp(216), dp(216)));
+                grid.setId(SQUARES);
                 first = grid;
                 break;
             }
             case HOME: case HOME_AGAIN:
-                col.addView(text(S.t("اضغط زر الرئيسية في الريموت"), 26));
-                col.addView(text(s == HomeTrial.Stage.HOME ? S.t("بتفتح شاشة تلفزيونك، وبعدها نرجع هنا وحدنا.") : S.t("زر الرئيسية فتح الشاشة الأصلية، فشغّلنا «إضافات تلفزيونك». اضغطه مرة ثانية."), 18));
+                picture = R.drawable.ln_home;
+                col.addView(text(S.t("اضغط زر الرئيسية في الريموت"), 30));
+                col.addView(text(s == HomeTrial.Stage.HOME ? S.t("بتفتح شاشة تلفزيونك، وبعدها نرجع هنا وحدنا.") : S.t("زر الرئيسية فتح الشاشة الأصلية، فشغّلنا إضافات تلفزيونك. اضغطه مرة ثانية."), 17));
                 break;
             case WAIT:
-                col.addView(text(S.t("انتظر دقيقة"), 26));
-                col.addView(text(S.t("بعض الريموتات توقف بعد شوي، فنجرّب مرة أخيرة. لا تضغط شي."), 18));
+                col.addView(text(S.t("انتظر دقيقة"), 30));
+                col.addView(text(S.t("بعض الريموتات توقف بعد شوي، فنجرّب مرة أخيرة. لا تضغط شي."), 17));
                 break;
             default:
-                col.addView(text(S.t("لحظة…"), 26));
+                col.addView(text(S.t("لحظة…"), 30));
                 break;
         }
-        clock = text("", 16);
+        clock = text("", 14);
         col.addView(clock);
         if (s != HomeTrial.Stage.ASK && s != HomeTrial.Stage.WORKING) {
-            LinearLayout row = new LinearLayout(this);
-            row.setGravity(Gravity.CENTER);
-            more = button(S.t("أعطني وقت أكثر"), v -> { HomeTrial.LIVE.more(); time(); });
+            more = button(S.t("أبي وقت أكثر"), v -> { HomeTrial.LIVE.more(); time(); });
             Button dead = button(S.t("ريموتي ما يشتغل"), v -> {
                 long now = SystemClock.uptimeMillis();
                 if (now - okAt < OK_CLICK_MS && now - shownAt < STRAY_MS) return;   // keys still on their way from the squares, on a page that just came: not a word of the person's (a mouse always counts)
                 HomeTrial.LIVE.no();
             });
-            more.setMinWidth(dp(260)); dead.setMinWidth(dp(260));   // side by side on a 720p TV of 853 dp too
-            row.addView(more); row.addView(dead);
-            col.addView(row);
+            row(col, more, dead);
             more.setId(MORE);
-            if (grid != null) grid.setNextFocusDownId(MORE);   // one arrow too many under the squares: the harmless button first
+            dead.setId(DEAD);
+            if (grid != null) {
+                grid.setNextFocusDownId(MORE);   // one arrow too many under the squares: the harmless button first
+                more.setNextFocusUpId(SQUARES); dead.setNextFocusUpId(SQUARES);   // and the squares again from both
+            }
             if (first == null) {   // «اضغط زر الرئيسية» and «انتظر دقيقة»: an OK too many must not press «ريموتي ما يشتغل», so the words hold the focus and the buttons are one arrow away
                 first = col.getChildAt(0);
                 first.setFocusable(true);
                 first.setFocusableInTouchMode(true);
             }
         }
+        LinearLayout wide = new LinearLayout(this);
+        wide.setLayoutDirection(Dir.layout());
+        wide.setGravity(Gravity.CENTER_VERTICAL);
+        wide.setBaselineAligned(false);
+        wide.setPadding(dp(24), dp(24), dp(24), dp(24));
+        wide.setBackground(box(22));
+        wide.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
+        LinearLayout.LayoutParams other = new LinearLayout.LayoutParams(dp(SIDE), dp(SIDE));
+        other.setMarginStart(dp(32));
+        if (grid != null) wide.addView(grid, other);
+        else {
+            ImageView i = new ImageView(this);
+            i.setImageResource(picture);
+            i.setColorFilter(GOLD);
+            i.setPadding(dp(84), dp(84), dp(84), dp(84));
+            i.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            wide.addView(i, other);
+        }
+        LinearLayout middle = new LinearLayout(this);
+        middle.setGravity(Gravity.CENTER);
+        middle.setPadding(0, dp(24), 0, dp(24));
+        middle.addView(wide, new LinearLayout.LayoutParams(sa.urtv.home.Box.width(this), -2));
         ScrollView page = new ScrollView(this);
         page.setFillViewport(true);
         page.setBackgroundColor(sa.urtv.home.PlainLook.PAGE);
-        page.addView(col);
+        page.addView(middle);
         setContentView(page);
         if (first != null) first.requestFocus();
         time();
     }
 
-    private void count() { hint.setText(sa.urtv.home.DigitsText.convert(squares.hits + " / " + squares.count(), Digits.latin())); }
+    /** the squares' side */
+    private static final int SIDE = 276;
+
+    /** the page's two buttons beside each other, as wide as the words */
+    private void row(LinearLayout col, Button a, Button b) {
+        LinearLayout row = new LinearLayout(this);
+        row.setLayoutDirection(Dir.layout());
+        row.setBaselineAligned(false);
+        for (Button x : new Button[] {a, b}) {
+            x.setMinWidth(0); x.setMinimumWidth(0);
+            x.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 17);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1f);
+            if (x == b) p.setMarginStart(dp(12));
+            row.addView(x, p);
+        }
+        col.addView(row, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    private android.graphics.drawable.GradientDrawable box(int radius) {
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(Color.argb(0x10, 0xFF, 0xFF, 0xFF));
+        g.setCornerRadius(dp(radius));
+        return g;
+    }
+
+    private static String digits(String s) { return sa.urtv.home.DigitsText.convert(s, Digits.latin()); }
+
+    /** «٢ من ٤»: the square in hand, and the bars of those done */
+    private void count() { hint.setText(digits(S.t("%s من %s", String.valueOf(Math.min(squares.hits + 1, squares.count())), String.valueOf(squares.count())))); bars.invalidate(); }
 
     private static boolean okKey(int k) { return k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER || k == KeyEvent.KEYCODE_BUTTON_A; }
 
@@ -204,24 +276,39 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
         Grid(Context c) { super(c); setFocusable(true); setFocusableInTouchMode(true); setClickable(false); setContentDescription(S.t("مربعات تجربة الريموت")); }
         @Override protected void onFocusChanged(boolean on, int d, android.graphics.Rect r) { super.onFocusChanged(on, d, r); invalidate(); }
         @Override protected void onDraw(Canvas c) {
-            float cell = getWidth() / 3f, gap = dp(6);
+            float edge = dp(4), w = (getWidth() - 2 * edge) * 78 / 276f, step = w * 99 / 78f;   // the frame of an outer square stays whole
             for (int i = 0; i < 9; i++) {   // the same places in Arabic and English: the arrows are the remote's
-                float x = (i % 3) * cell + gap, y = (i / 3) * cell + gap, w = cell - 2 * gap;
+                float x = edge + (i % 3) * step, y = edge + (i / 3) * step;
                 p.setStyle(Paint.Style.FILL);
-                p.setColor(i == squares.target() ? Color.rgb(0xE0, 0xB0, 0x4A) : Color.rgb(0x33, 0x35, 0x3A));
-                c.drawRoundRect(x, y, x + w, y + w, dp(10), dp(10), p);
+                p.setColor(i == squares.target() ? GOLD : REST);
+                c.drawRoundRect(x, y, x + w, y + w, dp(18), dp(18), p);
                 if (i != squares.at || !isFocused()) continue;
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(dp(4));
                 p.setColor(Color.WHITE);
-                c.drawRoundRect(x, y, x + w, y + w, dp(10), dp(10), p);
+                c.drawRoundRect(x, y, x + w, y + w, dp(18), dp(18), p);
+            }
+        }
+    }
+
+    /** a bar per square, gold for each one done, from the start side */
+    private final class Bars extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        Bars(Context c) { super(c); }
+        @Override protected void onDraw(Canvas c) {
+            int n = squares.count();
+            float gap = dp(8), w = (getWidth() - gap * (n - 1)) / n;
+            for (int i = 0; i < n; i++) {
+                float x = (Dir.rtl() ? n - 1 - i : i) * (w + gap);
+                p.setColor(i < squares.hits ? GOLD : REST);
+                c.drawRoundRect(x, 0, x + w, getHeight(), dp(3), dp(3), p);
             }
         }
     }
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
-    private TextView text(String s, int sp) { return sa.urtv.home.PlainLook.text(this, s, sp); }
+    private TextView text(String s, int sp) { TextView t = sa.urtv.home.PlainLook.text(this, s, sp); t.setGravity(Dir.start()); t.setTextDirection(Dir.text()); return t; }
 
     private Button button(String s, View.OnClickListener l) { Button b = sa.urtv.home.PlainLook.button(this, s); b.setOnClickListener(l); return b; }
 }

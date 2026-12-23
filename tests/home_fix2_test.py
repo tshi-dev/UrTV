@@ -36,10 +36,10 @@ check("2. «wanted» reaches the add-on: before the Home check once it is bound,
 check("3. on a Google TV the success sentence says the add-on is what brings UrTV and must stay on; the report says the role and whether the watch is bound",
       "finishHome(null, WATCH_OK)" in eng and "خلّها مفعّلة" in eng and 'out.add(homeHow());' in rep and '"Home role: "' in rep and 'Home watch («إضافات تلفزيونك»): " + (watch ? "bound" : "not bound")' in rep)
 check("4. no dialog for 30 s (nothing covered the setup screen): «ما ظهرت رسالة السماح؟ أعد تشغيل التلفزيون ثم اضغط «جهّز كل شي» مرة ثانية», with the button; the screen's pause or lost focus counts as covered",
-      "NO_DIALOG_MS = 30_000" in runner and 'NO_DIALOG_TEXT = "ما ظهرت رسالة السماح؟ أعد تشغيل التلفزيون ثم اضغط «جهّز كل شي» مرة ثانية.' in runner
+      "NO_DIALOG_MS = 30_000" in runner and 'NO_DIALOG_TEXT = "ما ظهرت رسالة السماح؟ أعد تشغيل التلفزيون ثم اضغط ابدأ مرة ثانية.' in runner
       and "NO_DIALOG_TEXT.equals(text)" in runner and act.count("promptCoveredNow()") == 2)
 check("5. the dialog's hint is the four keys (اختيار ← تحت ← يسار ← اختيار), the drawing shows the box and «السماح» on the left with the four keys under it",
-      'S.t("على الريموت: اختيار (يعلّم «السماح دائماً») ← تحت ← يسار ← اختيار (على «السماح»)")' in act and 'String[] keys = {ok, "▼", "◀", ok};' in pv
+      'S.t("على الريموت: اختيار (يعلّم السماح دائماً) ← تحت ← يسار ← اختيار (على السماح)")' in act and 'String[] keys = {ok, "▼", "◀", ok};' in pv
       and "RectF a = new RectF(box.left + dp(24)" in pv and 'm.artAlways = S.t("السماح دائماً من هذا الكمبيوتر");' in act)
 check("6. the setup page asks the screensaver's language before its configuration; an app already on the TV is not counted «chosen»; no «التفاصيل فوق» anywhere",
       act.index("S.refresh(b);") < act.index("super.attachBaseContext(S.wrap(b));") and "public static void refresh(Context c)" in text(HOME / "S.java")

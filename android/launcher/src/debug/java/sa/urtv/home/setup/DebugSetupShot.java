@@ -57,7 +57,7 @@ public class DebugSetupShot extends Activity {
             if (prompt) { set(r, "promptSince", now0 - ("promptlate".equals(state) ? 25_000L : 2_000L)); set(r, "promptLate", "promptlate".equals(state)); }
             set(r, "seq", 1L);
         } else {
-            set(r, "end", new SetupRunner.End("اكتمل الإعداد.", false));
+            set(r, "end", new SetupRunner.End(SetupRunner.DONE_TEXT, false));
         }
         set(r, "steps", steps);
     }

@@ -10,23 +10,21 @@ import android.graphics.Typeface;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.view.animation.LinearInterpolator;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.List;
 
-import sa.urtv.home.CalmBar;
+import sa.urtv.home.Compact;
 import sa.urtv.home.Dir;
 import sa.urtv.home.GlassPaint;
 import sa.urtv.home.GlassStyle;
 
 /**
- * «إعداد تلفزيوني», the progress and the done screens (design/43, mockup 11 and better): five phases as a compact stepper at the start (done = a tick, now = the accent, next = dim),
- * and the main area for where the run is: the step in hand (its name big, the line the work is saying, a calm breathing indicator, the share and the time), or, while the TV waits for
- * «السماح بتصحيح USB؟», one instruction card with a picture of that dialog and its «السماح دائماً» lit, which takes the whole main area until the TV is answered; at the end the result.
- * Everything is in the glass look's colours (dark and light), laid out from the start side (right in Arabic), inside the screen's safe area. The words come in already said (Model).
+ * «إعداد تلفزيوني» while it works (the approved picture 482): a ring with the share, the step in hand big beside it with the line the work is saying, and under them the five steps as a
+ * bar of words (done = the accent, now = white and bold, next = dim, a failed one in red). While the TV waits for «السماح بتصحيح USB؟», one instruction page takes the place of the ring: the
+ * words on one side, on the other a picture of that dialog with its «السماح دائماً» lit and the four keys. No time left is ever guessed: only what has passed is said.
+ * Everything is in the glass look's colours (dark and light), laid out from the start side (right in Arabic). The words come in already said (Model).
  */
 final class SetupProgressView extends LinearLayout {
     static final int WAIT = 0, NOW = 1, DONE = 2, FAILED = 3;
@@ -41,93 +39,73 @@ final class SetupProgressView extends LinearLayout {
     /** everything the view shows, as words and numbers (made by SetupActivity) */
     static final class Model {
         List<Phase> phases;
-        String stepName = "", doing = "", counts = "", elapsed = "", restart = "";
+        String stepName = "", doing = "", calm = "", share = "", counts = "", elapsed = "", restart = "";
         int percent;
-        boolean prompt, promptLate, finished, bad;
-        String artOk = "", artAlways = "", promptTitle = "", promptHint = "", promptLateText = "", artTitle = "", artCancel = "", artAllow = "", result = "";
+        boolean prompt, promptLate;
+        String artOk = "", artAlways = "", promptTitle = "", promptHint = "", promptLateText = "", artTitle = "", artCancel = "", artAllow = "";
     }
 
     private final GlassStyle.Look look;
     private final Typeface medium, regular;
-    private final LinearLayout stepper;
-    private final LinearLayout running, promptCard, resultCard;
-    private final TextView stepName, doing, percent, counts, elapsed, restart, promptTitle, promptHint, promptLate, resultText, resultSub;
-    private final CalmBar bar;
-    private final Breath breath;
+    private final LinearLayout stepper, running, promptCard;
+    private final TextView stepName, doing, calm, counts, elapsed, restart, promptTitle, promptHint, promptLate;
+    private final Ring ring;
     private final DialogArt art;
-    private final CheckBadge badge;
 
-    SetupProgressView(Context c, GlassStyle.Look look, Typeface medium, Typeface regular) {
+    SetupProgressView(Context c, GlassStyle.Look look, Typeface big, Typeface medium, Typeface regular) {
         super(c);
         this.look = look;
         this.medium = medium;
         this.regular = regular;
-        // 4.4 compact (the owner: «toooo much»): in the 560 dp window the five steps are ONE row of plain words above the work (no side rail)
         setOrientation(VERTICAL);
         setLayoutDirection(Dir.layout());
-        stepper = new LinearLayout(c);
-        stepper.setOrientation(HORIZONTAL);
-        stepper.setLayoutDirection(Dir.layout());
-        addView(stepper, new LayoutParams(-1, -2));
 
-        FrameLayout main = new FrameLayout(c);
-        LayoutParams mp = new LayoutParams(-1, -2);
-        mp.topMargin = dp(16);
-        addView(main, mp);
-
-        running = panel();
-        breath = new Breath(c);
-        running.addView(breath, new LayoutParams(dp(96), dp(24)));
-        stepName = text(22, true, look.text);
-        running.addView(stepName, margin(dp(20), 0));
-        doing = text(17, false, look.sub);
-        doing.setMinLines(2);
-        running.addView(doing, margin(dp(8), 0));
-        LinearLayout row = new LinearLayout(c);
-        row.setLayoutDirection(Dir.layout());
-        row.setGravity(Gravity.BOTTOM);
-        percent = text(22, true, look.accent);
-        row.addView(percent, new LayoutParams(-2, -2));
+        running = across();
+        ring = new Ring(c);
+        running.addView(ring, new LayoutParams(dp(152), dp(152)));
+        LinearLayout words = words(running, 32);
+        stepName = text(Compact.HERO_SP, true, look.text);
+        if (big != null) stepName.setTypeface(big);
+        words.addView(stepName, margin(0, 0));
+        doing = text(17, false, look.text);
+        doing.setMinLines(2);   // a longer line moves nothing under it
+        words.addView(doing, margin(dp(8), 0));
+        calm = text(17, false, look.sub);
+        words.addView(calm, margin(dp(4), 0));
+        LinearLayout row = across();
         counts = text(14, false, look.sub);
-        LayoutParams cp = new LayoutParams(0, -2, 1f);
-        cp.setMarginStart(dp(24));
-        cp.bottomMargin = dp(10);
-        row.addView(counts, cp);
-        running.addView(row, margin(dp(32), 0));
-        bar = new CalmBar(c, look.line, look.accent);
-        running.addView(bar, margin(dp(8), 0));
+        row.addView(counts, new LayoutParams(-2, -2));
         elapsed = text(14, false, look.sub);
-        running.addView(elapsed, margin(dp(16), 0));
+        LayoutParams ep = new LayoutParams(0, -2, 1f);
+        ep.setMarginStart(dp(24));
+        row.addView(elapsed, ep);
+        words.addView(row, margin(dp(8), 0));
         restart = text(17, true, look.text);
         restart.setPadding(dp(12), dp(8), dp(12), dp(8));
         restart.setBackground(GlassPaint.fill(c, GlassStyle.over(look.dialog, look.base), 14, look.accent));
         restart.setVisibility(GONE);
-        running.addView(restart, margin(dp(16), 0));
-        main.addView(running);
+        words.addView(restart, margin(dp(12), 0));
+        addView(running, margin(dp(12), 0));
 
-        promptCard = panel();
-        promptTitle = text(17, true, look.text);
-        promptCard.addView(promptTitle, margin(0, 0));
-        art = new DialogArt(c);
-        promptCard.addView(art, margin(dp(12), 0, dp(220)));   // 4.4: the dialog and the four keys under it
+        promptCard = across();
+        LinearLayout say = words(promptCard, 0);
+        promptTitle = text(Compact.TITLE_SP, true, look.text);
+        say.addView(promptTitle, margin(0, 0));
         promptHint = text(17, true, look.accent);
-        promptCard.addView(promptHint, margin(dp(16), 0));
+        say.addView(promptHint, margin(dp(16), 0));
         promptLate = text(14, false, look.warn);
         promptLate.setVisibility(GONE);
-        promptCard.addView(promptLate, margin(dp(12), 0));
+        say.addView(promptLate, margin(dp(12), 0));
+        art = new DialogArt(c);
+        LayoutParams ap = new LayoutParams(0, dp(240), 1.1f);   // the dialog and the four keys under it
+        ap.setMarginStart(dp(24));
+        promptCard.addView(art, ap);
         promptCard.setVisibility(GONE);
-        main.addView(promptCard);
+        addView(promptCard, margin(dp(4), 0));
 
-        resultCard = panel();
-        resultCard.setGravity(Gravity.CENTER_VERTICAL | Dir.start());
-        badge = new CheckBadge(c);
-        resultCard.addView(badge, new LayoutParams(dp(56), dp(56)));
-        resultText = text(22, true, look.text);
-        resultCard.addView(resultText, margin(dp(24), 0));
-        resultSub = text(14, false, look.sub);
-        resultCard.addView(resultSub, margin(dp(8), 0));
-        resultCard.setVisibility(GONE);
-        main.addView(resultCard);
+        stepper = across();
+        stepper.setGravity(Gravity.TOP);
+        addView(stepper, margin(dp(32), 0));
     }
 
     void show(Model m) {
@@ -135,69 +113,68 @@ final class SetupProgressView extends LinearLayout {
         List<Phase> ph = m.phases;
         for (int i = 0; i < ph.size(); i++) {
             Phase p = ph.get(i);
-            // 4.4 (the owner: no pills; compact): plain words in one row, the step now in the accent (gold), bold, with a thin line under it; the others dim,
-            // a failed one in red; nothing rounded behind them
+            // 4.4 (the owner: no pills): a thin line and its word under it, nothing rounded behind them
             LinearLayout w = new LinearLayout(getContext());
             w.setOrientation(VERTICAL);
-            TextView t = text(17, p.state == NOW, p.state == NOW ? look.accent : p.state == FAILED ? look.warn : look.sub);
-            t.setAlpha(p.state == WAIT ? 0.7f : 1f);
-            t.setText(p.name);
-            w.addView(t, new LayoutParams(-2, -2));
+            w.setLayoutDirection(Dir.layout());
             View line = new View(getContext());
-            line.setBackgroundColor(p.state == NOW ? look.accent : 0x00000000);
-            LayoutParams lp = new LayoutParams(-1, dp(2));
-            lp.topMargin = dp(4);
-            w.addView(line, lp);
-            LayoutParams wp = new LayoutParams(-2, -2);
-            if (i > 0) wp.setMarginStart(dp(20));
+            line.setBackgroundColor(p.state == DONE ? look.accent : p.state == NOW ? look.text : p.state == FAILED ? look.warn : look.line);
+            w.addView(line, new LayoutParams(-1, dp(4)));
+            TextView t = text(14, p.state == NOW, p.state == FAILED ? look.warn : p.state == WAIT ? look.sub : look.text);
+            t.setText(p.name);
+            w.addView(t, margin(dp(8), 0));
+            LayoutParams wp = new LayoutParams(0, -2, 1f);
+            if (i > 0) wp.setMarginStart(dp(16));
             stepper.addView(w, wp);
         }
-        boolean showPrompt = m.prompt && !m.finished;
-        promptCard.setVisibility(showPrompt ? VISIBLE : GONE);
-        resultCard.setVisibility(m.finished ? VISIBLE : GONE);
-        running.setVisibility(!showPrompt && !m.finished ? VISIBLE : GONE);
-        if (showPrompt) {
+        promptCard.setVisibility(m.prompt ? VISIBLE : GONE);
+        running.setVisibility(m.prompt ? GONE : VISIBLE);
+        art.pulse(m.prompt);
+        ring.beat(!m.prompt);
+        if (m.prompt) {
             promptTitle.setText(m.promptTitle);
             promptHint.setText(m.promptHint);
             art.set(m.artTitle, m.artCancel, m.artAllow, m.artOk, m.artAlways);
             promptLate.setVisibility(m.promptLate ? VISIBLE : GONE);
             promptLate.setText(m.promptLateText);
-            breath.stop();
-            art.pulse(true);
-        } else if (m.finished) {
-            badge.set(!m.bad);
-            resultText.setText(m.result);
-            resultSub.setText(m.counts + (m.elapsed.isEmpty() ? "" : "، " + m.elapsed));   // no «·» between them (the owner's rule)
-            breath.stop();
-            art.pulse(false);
         } else {
             stepName.setText(m.stepName);
             doing.setText(m.doing);
-            percent.setText(m.percent + (Dir.rtl() ? "٪" : "%"));
+            calm.setText(m.calm);
+            ring.set(m.percent, m.share);
             counts.setText(m.counts);
-            bar.setShare(m.percent / 100.0);
             elapsed.setText(m.elapsed);
             restart.setVisibility(m.restart.isEmpty() ? GONE : VISIBLE);
             restart.setText(m.restart);
-            breath.start();
-            art.pulse(false);
         }
     }
 
     /** only the time: the screen ticks it every second without rebuilding anything */
     void tick(String elapsedText) { elapsed.setText(elapsedText); }
 
-    @Override protected void onDetachedFromWindow() { breath.stop(); art.pulse(false); super.onDetachedFromWindow(); }
+    @Override protected void onDetachedFromWindow() { ring.beat(false); art.pulse(false); super.onDetachedFromWindow(); }
 
     // ---- pieces
 
-    private LinearLayout panel() {
-        LinearLayout p = new LinearLayout(getContext());
-        p.setOrientation(VERTICAL);
-        p.setLayoutDirection(Dir.layout());
-        p.setPadding(dp(20), dp(16), dp(20), dp(16));
-        p.setBackground(GlassPaint.panel(getContext(), look, 20));
-        return p;
+    /** a row laid out from the start side */
+    private LinearLayout across() {
+        LinearLayout r = new LinearLayout(getContext());
+        r.setOrientation(HORIZONTAL);
+        r.setLayoutDirection(Dir.layout());
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setBaselineAligned(false);
+        return r;
+    }
+
+    /** the words' column of a row, taking what is left of it */
+    private LinearLayout words(LinearLayout row, int beforeDp) {
+        LinearLayout w = new LinearLayout(getContext());
+        w.setOrientation(VERTICAL);
+        w.setLayoutDirection(Dir.layout());
+        LayoutParams p = new LayoutParams(0, -2, 1f);
+        p.setMarginStart(dp(beforeDp));
+        row.addView(w, p);
+        return w;
     }
 
     private TextView text(float sp, boolean bold, int color) {
@@ -213,109 +190,51 @@ final class SetupProgressView extends LinearLayout {
     }
 
     private LayoutParams margin(int top, int bottom) { LayoutParams p = new LayoutParams(-1, -2); p.topMargin = top; p.bottomMargin = bottom; return p; }
-    private LayoutParams margin(int top, int bottom, int h) { LayoutParams p = new LayoutParams(-1, h); p.topMargin = top; p.bottomMargin = bottom; return p; }
 
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
-    /** a phase's mark on its rail: a tick on the accent (done), a ring with a dot (now), a hollow ring (next), a cross on red (failed); the rail runs through, the accent as far as the work has come */
-    private final class Mark extends View {
-        private final int state;
-        private final boolean first, last, aboveDone;
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-
-        Mark(Context c, int state, boolean first, boolean last, boolean aboveDone) {
-            super(c);
-            this.state = state; this.first = first; this.last = last; this.aboveDone = aboveDone;
-        }
-
-        @Override protected void onDraw(Canvas c) {
-            float cx = getWidth() / 2f, cy = getHeight() / 2f, r = dp(13), rail = dp(2);
-            p.setStyle(Paint.Style.FILL);
-            p.setStrokeWidth(rail);
-            p.setColor(aboveDone ? look.accent : look.line);
-            if (!first) c.drawRect(cx - rail / 2, 0, cx + rail / 2, cy - r, p);
-            p.setColor(state == DONE ? look.accent : look.line);
-            if (!last) c.drawRect(cx - rail / 2, cy + r, cx + rail / 2, getHeight(), p);
-            int ink = look.light ? 0xFFFFFFFF : 0xFF14161A;
-            if (state == DONE || state == FAILED) {
-                p.setColor(state == DONE ? look.accent : look.warn);
-                c.drawCircle(cx, cy, r, p);
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(dp(3));
-                p.setStrokeCap(Paint.Cap.ROUND);
-                p.setColor(ink);
-                Path path = new Path();
-                if (state == DONE) { path.moveTo(cx - r * .42f, cy + r * .02f); path.lineTo(cx - r * .1f, cy + r * .36f); path.lineTo(cx + r * .46f, cy - r * .32f); }
-                else { path.moveTo(cx - r * .32f, cy - r * .32f); path.lineTo(cx + r * .32f, cy + r * .32f); path.moveTo(cx + r * .32f, cy - r * .32f); path.lineTo(cx - r * .32f, cy + r * .32f); }
-                c.drawPath(path, p);
-            } else if (state == NOW) {
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(dp(3));
-                p.setColor(look.accent);
-                c.drawCircle(cx, cy, r, p);
-                p.setStyle(Paint.Style.FILL);
-                c.drawCircle(cx, cy, r * .42f, p);
-            } else {
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(dp(2));
-                p.setColor(look.line);
-                c.drawCircle(cx, cy, r, p);
-            }
-        }
-    }
-
-    /** the calm indicator: three dots that rise and fall one after the other, about two seconds a round; nothing runs while the screen is not showing the work */
-    private final class Breath extends View {
+    /** the share of the run done, as a ring with its number in it; its end breathes slowly while the work goes on, so a long step is seen to be alive */
+    private final class Ring extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private ValueAnimator anim;
         private float t;
+        private int percent;
+        private String word = "";
 
-        Breath(Context c) { super(c); }
+        Ring(Context c) { super(c); }
 
-        void start() {
+        void set(int percent, String word) { this.percent = Math.max(0, Math.min(100, percent)); this.word = word; setContentDescription(word); invalidate(); }
+
+        void beat(boolean on) {
+            if (!on) { if (anim != null) { anim.cancel(); anim = null; } return; }
             if (anim != null && anim.isRunning()) return;
             anim = ValueAnimator.ofFloat(0f, 1f);
-            anim.setDuration(2000);
+            anim.setDuration(1400);
             anim.setRepeatCount(ValueAnimator.INFINITE);
-            anim.setInterpolator(new LinearInterpolator());
+            anim.setRepeatMode(ValueAnimator.REVERSE);
             anim.addUpdateListener(a -> { t = (float) a.getAnimatedValue(); invalidate(); });
             anim.start();
         }
 
-        void stop() { if (anim != null) { anim.cancel(); anim = null; } }
-
         @Override protected void onDraw(Canvas c) {
-            float r = dp(6), gap = dp(26), cy = getHeight() / 2f;
-            float x0 = Dir.rtl() ? getWidth() - r : r, dir = Dir.rtl() ? -1 : 1;
-            for (int i = 0; i < 3; i++) {
-                float ph = (t - i * 0.16f + 1f) % 1f;
-                float k = (float) (0.5 - 0.5 * Math.cos(2 * Math.PI * ph));   // 0..1..0
-                p.setColor(look.accent);
-                p.setAlpha(Math.round(70 + 185 * k));
-                c.drawCircle(x0 + dir * i * gap, cy - dp(5) * k, r * (0.8f + 0.35f * k), p);
-            }
-        }
-    }
-
-    /** a tick in a circle, or a cross: the result of the run */
-    private final class CheckBadge extends View {
-        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private boolean good = true;
-        CheckBadge(Context c) { super(c); }
-        void set(boolean good) { this.good = good; invalidate(); }
-        @Override protected void onDraw(Canvas c) {
-            float cx = getWidth() / 2f, cy = getHeight() / 2f, r = Math.min(cx, cy) - dp(2);
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(good ? look.accent : look.warn);
-            c.drawCircle(cx, cy, r, p);
+            float w = dp(11), r = Math.min(getWidth(), getHeight()) / 2f - w, cx = getWidth() / 2f, cy = getHeight() / 2f, sweep = 3.6f * percent;
             p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(dp(6));
             p.setStrokeCap(Paint.Cap.ROUND);
-            p.setColor(look.light ? 0xFFFFFFFF : 0xFF14161A);
-            Path path = new Path();
-            if (good) { path.moveTo(cx - r * .38f, cy + r * .02f); path.lineTo(cx - r * .1f, cy + r * .32f); path.lineTo(cx + r * .42f, cy - r * .3f); }
-            else { path.moveTo(cx - r * .3f, cy - r * .3f); path.lineTo(cx + r * .3f, cy + r * .3f); path.moveTo(cx + r * .3f, cy - r * .3f); path.lineTo(cx - r * .3f, cy + r * .3f); }
-            c.drawPath(path, p);
+            p.setStrokeWidth(w);
+            p.setColor(look.line);
+            c.drawCircle(cx, cy, r, p);
+            p.setColor(look.accent);
+            if (percent > 0) c.drawArc(new RectF(cx - r, cy - r, cx + r, cy + r), -90, sweep, false, p);
+            double end = Math.toRadians(sweep - 90);
+            p.setStyle(Paint.Style.FILL);
+            p.setAlpha(Math.round(60 + 100 * t));
+            c.drawCircle(cx + (float) Math.cos(end) * r, cy + (float) Math.sin(end) * r, w * (0.6f + 0.3f * t), p);
+            p.setAlpha(255);
+            p.setColor(look.text);
+            p.setTypeface(medium);
+            p.setTextAlign(Paint.Align.CENTER);
+            p.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Compact.HERO_SP, getResources().getDisplayMetrics()));
+            c.drawText(word, cx, cy - (p.ascent() + p.descent()) / 2f, p);
         }
     }
 

@@ -422,8 +422,8 @@ public class SetupEngineRun {
         FakeTv ta3 = tv(); ta3.wizardAnswersHome = true; ta3.wizardOwnsWifi = true; ta3.wizardNets = 3; ta3.otherNets = 1;
         List<String> sa3 = new ArrayList<>(); Mem ma3 = new Mem();
         boolean asked3 = engine(ta3, ma3, new Dead(), sa3).askWifi();
-        line("A3wifi asked=" + asked3 + " file=" + ma3.get("wifi-ask.txt").trim().replaceAll("^asked .* owned=", "owned=") + " said=" + String.join("|", sa3).contains("3 من 4 شبكات واي فاي محفوظة باسم «وسيط الإعداد». انسَ كل الشبكات المحفوظة")
-            + " one=" + SetupEngine.ownersLine(1, 1).startsWith("شبكة الواي فاي المحفوظة باسم «وسيط الإعداد». انسَ كل الشبكات المحفوظة")
+        line("A3wifi asked=" + asked3 + " file=" + ma3.get("wifi-ask.txt").trim().replaceAll("^asked .* owned=", "owned=") + " said=" + String.join("|", sa3).contains("3 من 4 شبكات واي فاي محفوظة باسم وسيط الإعداد. انسَ كل الشبكات المحفوظة")
+            + " one=" + SetupEngine.ownersLine(1, 1).startsWith("شبكة الواي فاي المحفوظة باسم وسيط الإعداد. انسَ كل الشبكات المحفوظة")
             + " oneOfTwo=" + SetupEngine.ownersLine(1, 2).startsWith("شبكة من 2 شبكات واي فاي محفوظة") + " count=" + java.util.Arrays.toString(SetupEngine.owners("cname=com.google.android.tungsten.setupwraith x\n cname=android.uid.system\n")));
         // A3 (4.3): a CVTE TV (no Google home; its own com.cvte.tv.launcher answers Home): the switch is made with it as the stock home, and the undo gives it back
         FakeTv tcv = tv(); tcv.installed.remove("com.google.android.apps.tv.launcherx"); tcv.installed.add("com.cvte.tv.launcher");

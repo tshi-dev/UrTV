@@ -261,7 +261,7 @@ class Doctor:
             return "this TV keeps its own home (optimize/lists/home-keep.txt: on such TVs the remote stops answering, or the TV does not start well, with another home)"
         if not trusted(self.tv.sh(TRUST)):
             return ("this TV's own remote has not been tested with UrTV as the home (the app passes Home on to the TV's own home until then, so every angle would fail). "
-                    "On the TV, with its remote: «إعداد تلفزيوني» › «جهّز كل شي»")
+                    "On the TV, with its remote: «إعداد تلفزيوني» › «ابدأ»")
         return ""
 
     def role_to_us(self):
