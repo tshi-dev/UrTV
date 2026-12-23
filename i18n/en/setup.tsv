@@ -105,7 +105,7 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 أول شيء نفحص التلفزيون ونعرض لك بالضبط وش بيتعطّل، وما نغيّر شيء قبل ما تتأكد مرتين.	First we check the TV and show you exactly what would be turned off. Nothing changes until you confirm twice.
 وتقدر ترجّع كل شيء بضغطة وحدة.	And you can bring everything back with one press.
 التلفزيون ما ردّ على اتصال التصحيح. أطفئ تصحيح USB وشغّله من إعدادات المطوّرين ثم جرّب.	The TV did not answer the debugging connection. Turn USB debugging off and on again in the developer options, then try again.
-التلفزيون ما قبل طلبنا هالمرة. من إعدادات المطوّرين اختر إلغاء تصريحات تصحيح USB ثم جرّب من جديد.	The TV did not accept our request this time. In the developer options choose Revoke USB debugging authorizations, then try again.
+التلفزيون ما وافق على طلبنا هالمرة. من إعدادات المطوّرين اختر إلغاء تصريحات تصحيح USB ثم جرّب من جديد.	The TV did not accept our request this time. In the developer options choose Revoke USB debugging authorizations, then try again.
 ما قدرنا نكلّم التلفزيون: تأكد من تفعيل تصحيح USB، وافصل أي كمبيوتر موصول بالتلفزيون عبر adb، ثم جرّب.	We could not talk to the TV: make sure USB debugging is on, disconnect any computer connected to the TV over adb, then try again.
 هذا التلفزيون ما عرض سؤال السماح بتصحيح USB لتطبيقنا، فما نقدر نسوّي هذه الخطوة منه. ما غيّرنا شيئًا، وUrTV يشتغل ممتاز بدونها. وإن كان جهاز آخر موصول بالتلفزيون عبر adb فافصله وجرّب.	This TV did not ask to allow USB debugging for our app, so we cannot do this step from here. We changed nothing, and UrTV works fine without it. If another device is connected to the TV over adb, disconnect it and try again.
 جرّب الإعداد بمساعد ذكي من الكمبيوتر	Try the setup with an AI helper on a computer
