@@ -28,7 +28,7 @@ check("each kind has its own question and its own word over the answer; a prover
 check("the same card for every phone, and the choice stays lit until the answer", act.count("\\\"pk\\\":1") == 1 and "GamePhoneRoom.SAY, words(), asked()," in act)
 check("the round goes on from the phones to the remote and back with its points", "protected int[] goesOnWith(boolean toPhones)" in act and "protected void onSwitched(String[] seats)" in act and act.count("score.points,") == 2)
 check("what was asked is remembered whole, not only the last hundred", "GamePrefs.remember(this, id(), Collections.singletonList(q.item.id), bank.size());" in act)
-check("nothing is fetched and nothing of the players is kept but the best result of someone alone", not re.search(r"Net\.|DataHost|http|GameData\.refresh", act) and act.count("GameBest.keep(") == 1)
+check("nothing is fetched and nothing of the players is kept but the best result of someone alone", not re.search(r"Net\.|DataHost|http|GameData\.refresh", act) and act.count("keepBest(") == 1 and base.count("bestLine(") == 1)
 
 doc = (ROOT / "docs/games/WHO-SAID-SOURCES.md").read_text(encoding="utf-8")
 ids = re.findall(r"^\| `([0-9a-f]{8})` \| (\w+) \| <https://[^>]+> \|$", doc, re.M)

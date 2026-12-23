@@ -6,14 +6,14 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 
 ---
 
-## 1. الأسرع (quiz): phones only
+## 1. الأسرع (quiz): phones or one remote
 **الهدف** الكل يجاوب من جواله، والأسرع والأدق ياخذ نقاط أكثر. / Everyone answers on their own phone; the fastest right answers score most.
 **كيف تلعب**
 1. اختاروا الفئة والمستوى وعدد الأسئلة بالأسهم و«اختيار»، ثم «افتح الغرفة». / Pick the category, level and number of questions, then open the room.
 2. كل لاعب يمسح الرمز أو يفتح العنوان في جواله ويكتب اسمه. / Each player scans the code or opens the address on their phone and types a name.
-3. «ابدأ» (لاعبان أو أكثر). لكل سؤال 20 ثانية. / Start with two players or more. Each question has 20 seconds.
+3. «ابدأ». بالجوالات لكل سؤال 20 ثانية، وبالريموت تختارون الوقت. وتقدر تلعب لحالك وتكسر رقمك. / Start. On phones each question has 20 seconds; with the remote you choose the time. You can also play alone and beat your own best.
 4. اضغط جوابًا في جوالك: الضغطة الأولى تقفله. السؤال ينتهي قبل الوقت إذا جاوب الجميع. / Tap an answer on your phone: the first tap locks it. The question ends early when everyone has answered.
-**بالجوالات** اللعبة كلها بالجوالات، والريموت للمضيف. / The whole game is on phones; the remote is the host's.
+**بالجوالات** كل واحد يجاوب من جواله، والأسرع ياخذ أكثر. وبريموت واحد السؤال لفريق واحد بالدور: «اختيار» يحدد الجواب، ومرة ثانية يأكده، والصح بنقطة. / Everyone answers on their own phone and the fastest gets the most. With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it, and a right one is a point.
 **النقاط** الجواب الصحيح 500 + حتى 500 حسب الوقت الباقي. ثلاث إجابات صحيحة متتالية: +50، والرابعة +100، والخامسة وما بعدها +150. الخطأ أو عدم الجواب: صفر. / A right answer is 500 plus up to 500 for the time left; a streak adds 50, 100, then 150. Wrong or none: 0.
 **النهاية** بعد آخر سؤال يظهر منصة أول ثلاثة (▼ للقائمة كاملة): «العب مرة أخرى» أو «تغيير الإعدادات» أو «خروج». / After the last question: the podium of the first three (▼ for the full list), then play again, change settings or exit.
 
@@ -31,7 +31,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 ## 3. الكلمة المفقودة (The Missing Word)
 **الهدف** جملة ناقصة كلمة: قولوا الكلمة الصحيحة. / A sentence with a word missing: say the word.
 **كيف تلعب**
-1. اختاروا النوع (حكمة ومثل، معلومة، آية) وعدد الفرق (1 إلى 4) والأسئلة والوقت، ثم «ابدأ». / Pick the deck, teams, questions and time, then start.
+1. اختاروا النوع (حكمة ومثل، معلومة) وعدد الفرق والأسئلة والوقت، ثم «ابدأ». وتقدر تلعب لحالك وتكسر رقمك. / Choose the kind (sayings, facts), the number of teams, the questions and the time, then Start. You can also play on your own and beat your best.
 2. تظهر الجملة وفيها فراغ. الفريق صاحب الدور يقول الكلمة بصوت عالٍ في الوقت المحدد. / The sentence shows with a blank; the team in turn says the word aloud in time.
 3. «تلميح» (مرة لكل سؤال) يُظهر أول حرف. «اكشف الكلمة» تُظهر الجواب. / «تلميح» (once a question) shows the first letter; reveal shows the answer.
 4. يعلّم المضيف: «صح» أو «خطأ»؛ ومع «الخطف» يجرّب الفريق التالي. / The host marks right or wrong; with steal on, the next team tries.
@@ -80,7 +80,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 2. حرّكوا الإطار على لوحة الحروف بالأسهم و«اختيار» للكتابة. «حذف» يمسح حرفًا، «إدخال» يرسل التخمين. / Move over the letter keyboard with the arrows and OK to type; «حذف» deletes, «إدخال» sends.
 3. بعد كل تخمين: أخضر = الحرف في مكانه، أصفر = في الكلمة في مكان آخر، رمادي = ليس فيها. / After each guess: green = right place, yellow = in the word elsewhere, grey = not in it.
 4. كلمة غير معروفة تقول «ما نعرف هذي الكلمة» ولا تُحسب محاولة. / An unknown word says so and costs no try.
-**بالجوالات** يكتب كل جوال التخمين، والتلفزيون يعرض اللوحة؛ أول من يرسل تخمينه يُدخل. / Phones type the guess and the TV shows the board; the first to send is entered.
+**بالجوالات** لوحة وحدة للكل: كل الجوالات تكتب في نفس السطر، والتلفزيون يعرض كل حرف أول ما ينكتب. يكفي جوال واحد يكتب والباقين يشوفون التلفزيون. / One board for everyone: all the phones write in the same line and the TV shows each letter as it comes. One phone can also write while the rest look at the TV.
 **النقاط** لا نقاط. / No points.
 **النهاية** تفوزون إن عرفتم الكلمة، وتُعرض الكلمة بعد الفوز أو الخسارة. / You win if you find the word; the word is shown after a win or a loss.
 
@@ -152,15 +152,15 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النقاط** لا نقاط. / No points.
 **النهاية** أول فريق يكشف كل كلماته يفوز، ويُظهر التلفزيون المفتاح في النهاية. / The first team to uncover all its words wins; the TV shows the key at the end.
 
-## 15. ليل القرية (Village Night): phones only
-**الهدف** القرويون يكشفون الذئاب، والذئاب تتخلص من القرويين. / Villagers find the wolves; wolves remove the villagers.
+## 15. الذيب بيننا (Wolf Among Us): phones only
+**الهدف** القرية تكشف الذيب، والذيب ياخذ أهل القرية واحد واحد. / The village finds the wolf; the wolf takes the villagers one by one.
 **كيف تلعب**
-1. من 6 إلى 10 جوالات. كل جوال يأخذ دورًا سريًا: قروي أو ذئب أو حارس أو عرّاف. / 6 to 10 phones; each gets a secret role: villager, wolf, guard or seer.
-2. في الليل: الذئاب يختارون من يخرج من القرية، والحارس يحمي واحدًا (ليس نفسه الليلتين متتاليتين)، والعرّاف يسأل عن واحد فيسمع «ذئب» أو «ليس ذئبًا». / At night the wolves choose who leaves, the guard protects one, the seer asks about one.
-3. في الصباح تُعلن النتيجة ويظهر دور من خرج، ثم تتكلمون 90 ثانية. / In the morning the result and the role of whoever left show, then 90 seconds of talk.
-4. ثم تصوّتون من جوالاتكم؛ التعادل لا يُخرج أحدًا. / Then vote on your phones; a tie sends nobody away.
+1. من 3 إلى 10 جوالات. كل جوال ياخذ دور بالسر: ذيب أو حارس أو قصّاص الأثر أو من أهل القرية. / 3 to 10 phones; each gets a secret role: wolf, guard, tracker or villager.
+2. بالليل الكل يختار واحد من جواله: الذيب ياخذه، والحارس يحميه، وقصّاص الأثر يسأل هو ذيب ولا لا، والباقي يخمّن. / At night everyone picks someone: the wolf takes them, the guard protects them, the tracker asks if they are a wolf, the rest guess.
+3. الصباح تعرفون مين راح وتتكلمون 90 ثانية. إذا كنتم 3 أو 4 فأول ليلة ما ياخذ الذيب أحد. / In the morning you learn who is gone and talk for 90 seconds. With 3 or 4 players the wolf takes nobody the first night.
+4. ثم تصوّتون من جوالاتكم، والتعادل ما يطلّع أحد. / Then vote on your phones; a tie sends nobody away.
 **النقاط** لا نقاط. / No points.
-**النهاية** تفوز القرية حين يخرج آخر ذئب، ويفوز الذئاب حين يصبحون بعدد الباقين. / The village wins when the last wolf is out; the wolves win when they are as many as the rest.
+**النهاية** تكسب القرية إذا طلع آخر ذيب، ويكسب الذيب إذا صار الذيابة بعدد الباقين. / The village wins when the last wolf is out; the wolves win when they are as many as the rest.
 
 ## 16. ارسم وخمّن (Draw and Guess): phones only
 **الهدف** ارسم الكلمة بإصبعك، والباقون يخمّنونها. / Draw the word with a finger; the others guess it.

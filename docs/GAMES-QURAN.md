@@ -28,7 +28,7 @@ One whole verse is heard, and everyone says who recites it. One to ten people: p
 | Phones, «كل واحد لحاله» | Four names on every phone. First right 3, second 2, the others 1; wrong nothing |
 | Phones, «فريقين» | Split evenly as people come in, and shown in the room. The team's answer is what most of it chose; a tie is the one of the tied that was chosen first. A point for each right team |
 | One remote, 2 to 4 teams | In turns, one verse for each, four names on the TV. Right: a point; wrong: nothing. A draw at the end: one more verse for each of the tied (docs/GAMES-REMOTE.md, «Teams in turns») |
-| Alone, remote or one phone | How many you knew, and «أفضل نتيجة لك» is kept on this TV (`GameBest`) |
+| Alone, remote or one phone | How many you knew, and «أفضل نتيجة لك» is kept on this TV (`bestLine`) |
 
 - «سهل» asks the best known reciters only, «صعب» all of them. The wrong names come from reciters who have the same surah in the table when there are enough, so the surah gives nothing away.
 - The time to answer starts after the verse: 15 or 30 seconds, or none.

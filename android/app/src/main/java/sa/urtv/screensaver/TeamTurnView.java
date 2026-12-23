@@ -17,7 +17,7 @@ import sa.urtv.screensaver.games.remote.TeamTurns;
  */
 final class TeamTurnView {
     /** the middle of the screen, free for the game: from MID_X, MID_W wide; the game's own piece stands between TOP and FOOT */
-    static final float MID_X = 426, MID_W = 1068, TOP = 236, FOOT = 452;
+    static final float MID_X = GameActivity.MID_X, MID_W = GameActivity.MID_W, TOP = 236, FOOT = 452;
     static final int NONE = 0, MOVED = 1, CONFIRMED = 2, EXTRA = 3, NEXT = 4;
     private static final int DARK = GameLook.GREEN_DEEP;
     private final GameActivity a; private final String[] names; private final int[][] men; private final int dark;
@@ -27,34 +27,11 @@ final class TeamTurnView {
     /** `men[i]`: the characters of side i (GamePeople.look); `dark`: the ground of a dim side and of an option, 0 for the green games' */
     TeamTurnView(GameActivity a, String[] names, int[][] men, int dark) { this.a = a; this.names = names; this.men = men; this.dark = dark == 0 ? DARK : dark; }
 
-    /** «نقطة», «نقطتين», «٣ نقاط» */
-    static String points(GameActivity a, int n) { return n == 1 ? S.t("نقطة وحدة") : n == 2 ? S.t("نقطتين") : n >= 3 && n <= 10 ? S.t("%s نقاط", a.num(n)) : S.t("%s نقطة", a.num(n)); }
-
     /** «السؤال لـ %s» with a side's name; «لـ فريق النخيل» is written «لفريق النخيل» */
     static String to(String words, String name) { String s = S.tv(words, name); return S.en() ? s : s.replace("لـ فريق", "لفريق"); }
 
-    /** the sides at the edges: the first on the right in Arabic, then left, right, left */
-    void sides(TeamTurns t) {
-        int n = t.sides, rows = (n + 1) / 2; float gap = 18, h = (836 - (rows - 1) * gap) / rows;
-        for (int i = 0; i < n; i++) side(i, i == t.turn, t.score[i], i % 2 == 0 ? 1534 : 96, 104 + i / 2 * (h + gap), 290, h, rows);
-    }
-    private void side(int i, boolean lit, int points, float x, float y, float w, float h, int rows) {
-        GameScene scene = a.scene; int words = lit ? GameLook.WORD : GameLook.WHITE; float dim = lit ? 1f : .55f;
-        View box = new View(a);
-        if (lit) { LayerDrawable d = new LayerDrawable(new android.graphics.drawable.Drawable[] {a.round(GameLook.WHITE, 44), a.round(GameLook.GOLD, 36)}); d.setLayerInset(1, a.px(8), a.px(8), a.px(8), a.px(8)); box.setBackground(d); }
-        else box.setBackground(a.round(GameLook.soft(dark, 0xB0), 40));
-        box.setContentDescription(names[i] + ": " + points(a, points));
-        a.root.addView(box, scene.box(w, h, x, y));
-        float words1 = rows > 3 ? 40 : 46, low = rows > 2 ? h * .52f : 136, room = h - low; int[] m = i < men.length ? men[i] : new int[0];
-        if (scene.on() && rows < 3 && m.length > 0) {
-            if (rows == 1) { int k = Math.min(3, m.length); float mw = k == 1 ? 230 : k == 2 ? 200 : 150, step = Math.min(room / k, mw * 1.3f), top = y + 22 + (room - 22 - step * k) / 2; for (int j = 0; j < k; j++) fade(scene.man(m[j], GamePeople.CALM, x + (w - mw) / 2, top + j * step, mw * .94f, GameScene.STILL), dim); }
-            else { int k = Math.min(2, m.length); float mw = k == 1 ? 180 : 128; for (int j = 0; j < k; j++) fade(scene.man(m[j], GamePeople.CALM, x + w / 2 - (k * mw) / 2 + (k - 1 - j) * mw, y + 24 + (room - 24 - mw * 1.28f) / 2, mw * .94f, GameScene.STILL), dim); }
-        } else { low = Math.min(h, rows > 2 ? h : 200); room = (h - low) / 2; }
-        float nh = low * .54f, ph = low * .46f, top = y + room + (low - nh - ph) / 2 - 4;
-        TextView nm = a.nameIn(names[i], words1, w - 40, words); nm.setAlpha(lit ? 1f : .8f); a.root.addView(nm, scene.box(w - 24, nh + 12, x + 12, top - 6));
-        String p = points(a, points); TextView pt = a.centered(p, a.fitLine(p, 38, w - 50), words, false); pt.setSingleLine(true); pt.setAlpha(lit ? 1f : .8f); a.root.addView(pt, scene.box(w - 24, ph, x + 12, top + nh - 4));
-    }
-    private static void fade(View v, float k) { if (v != null) v.setAlpha(k); }
+    /** the sides at the edges (GameActivity.sides), the one whose question it is lit */
+    private void sides(TeamTurns t) { String[] p = new String[t.sides]; for (int i = 0; i < p.length; i++) p[i] = a.pointsWord(t.score[i]); a.sides(names, p, men, t.turn, GamePeople.CALM); }
     /** the line over the middle: whose question it is, or how it went */
     void head(String s) { TextView v = a.centered(s, a.fitLine(s, 78, MID_W), GameLook.LAMP, true); v.setSingleLine(true); a.root.addView(v, a.scene.box(MID_W, 122, MID_X, 96)); }
 

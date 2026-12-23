@@ -11,13 +11,13 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 
 | id | اللعبة | الريموت | الجوالات | سر | With one remote | With phones | Missing |
 |---|---|---|---|---|---|---|---|
-| `quiz` | الأسرع | لا | نعم | لا | — | each phone answers against the clock | No remote: the game is answering on your own phone. It could become a source of «نادوا الجواب» later (not in 4.4). |
-| `khanat` | خمس خانات | نعم | نعم | لا | answers on paper or aloud, the host marks | each phone types its boxes | — |
-| `missing-word` | الكلمة المفقودة | نعم | نعم | لا | teams say the word aloud, the host judges | each team phone types the word | — |
+| `quiz` | الأسرع | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the question belongs to one side, the same number each, a tie gets one more question each | each phone answers against the clock; one phone alone plays for its own best | — |
+| `khanat` | خمس خانات | نعم | نعم | لا | 2 to 4 teams or 2 to 10 people: answers on paper or aloud, the host marks | 2 to 10 phones, each types its boxes; the switch keeps the points | — |
+| `missing-word` | الكلمة المفقودة | نعم | نعم | لا | 2 to 4 teams say the word aloud, the host judges; or alone, the best result kept | each team phone types the word | — |
 | `odd-one` | واحد مو معنا | نعم | نعم | نعم | the remote goes round, «غطّوا عيونكم» before each word (`handOver`); the vote is by hands | each phone gets its own word under the finger, or «أنت اللي مو معنا»; the questions; the TV says «شوفوا كلماتكم في جوالاتكم»; the vote is from the phones | — |
-| `charades` | بدون كلام | نعم | نعم | نعم | the actor takes the remote; the next word waits behind a cover | the word is on the actor's phone only, and ▲ never shows it on the TV | — |
-| `letter-hive` | خلية الحروف | نعم | نعم | لا | answers aloud, the host picks who | the buzzer on the phones | — |
-| `word5` | خمّن الكلمة | نعم | نعم | لا | the letter board on the TV | each phone types a guess | — (the TV picks the word and nobody sees it) |
+| `charades` | بدون كلام | نعم | نعم | نعم | 2 to 4 teams, the actor takes the remote; the next word waits behind a cover | the word is on the actor's phone only, and ▲ never shows it on the TV; the switch keeps the points and the time | — |
+| `letter-hive` | خلية الحروف | نعم | نعم | لا | two teams, answers aloud, the host picks who | 2 to 12 phones, a buzzer each; the switch keeps the board | — |
+| `word5` | خمّن الكلمة | نعم | نعم | لا | the letter board on the TV, together or alone (the fewest tries are kept as your best) | one board for everyone: every phone writes in the same line; the switch keeps the board | — (the TV picks the word and nobody sees it) |
 | `domino` | دومينو | نعم | نعم | نعم | the hand-over: «الباقين: غطّوا عيونكم», then «أظهر أحجاري» | each hand is on its own phone, all the time; the TV shows the table and how many tiles each one holds | — |
 | `forehead` | على جبيني | نعم | نعم | نعم | a mode of «بدون كلام»: the guesser turns their back, the word is on the TV for the describers | the word is on the guesser's phone, on their forehead; the TV says «الكلمة على الجوال فقط» | — |
 | `author` | من كاتبها؟ | لا | نعم | نعم | — | each phone writes alone; the answers are shown without names | No remote: writing in secret needs a screen for each player. |
@@ -25,7 +25,7 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | `liar` | واحد يكذب | نعم | نعم | نعم | the remote goes to each of the three tellers (`handOver`); the vote is by hands | «اكذب» or «احكِ قصة حقيقية» on the teller's own phone; the vote is from the phones | — |
 | `emoji` | اقرأ الإيموجي | نعم | نعم | لا | «نادوا الجواب» (`CallAloudActivity`) | four options on each phone | — |
 | `link` | اربط الكلمات | لا | نعم | نعم | — | the colour key is on the two captains' phones only | No remote: the key would sit on the one screen in front of the guessers for the whole game. |
-| `night` | ليل القرية | لا | نعم | نعم | — | the roles, and the seer's answer, on each phone; the night choices are made on the phones | No remote: every night step would need the room's eyes closed and the remote passed in silence. Not made safe for 4.4. |
+| `night` | الذيب بيننا | لا | نعم | نعم | — | the roles, the night's choice and the morning's news, all under the finger on each phone | No remote: the whole game is a secret on every phone, and every night step would need the room's eyes closed. Least number: 3 (the first night takes nobody with 3 or 4). |
 | `draw` | ارسم وخمّن | لا | نعم | نعم | — | the word is on the drawer's phone only; you draw with a finger | No remote: you cannot draw with a remote. |
 | `quran-verse` | كمّل الآية | نعم | نعم | لا | «نادوا الجواب» | four options on each phone | — |
 | `reciter` | من القارئ؟ | نعم | نعم | لا | teams in turns (`TeamTurns`): one verse for each, four names on the TV, OK marks and a second OK confirms; or one person alone | four names on each phone, each alone or two to four teams; or one phone alone | — (needs its clips: 100 are downloaded after a yes, docs/GAMES-QURAN.md) |
@@ -33,15 +33,27 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | `maths` | سباق الحساب | نعم | نعم | لا | «نادوا الجواب» (no options, the answer is called) | each phone has a number pad | — |
 | `logic` | ألغاز المنطق | نعم | نعم | لا | «نادوا الجواب» | four options on each phone | — |
 
+## Three people (the owner, 23 Dec 2026)
+
+| game | the least | with three |
+|---|---|---|
+| «الأسرع» | 1 | three people in turns on the remote («أفراد»), or three phones |
+| «خمس خانات» | 2 | «أفراد» with 3, or three phones |
+| «الكلمة المفقودة» | 1 | three teams of one, or three phones |
+| «خلية الحروف» | 2 | two against one, or three phones (two in one team) |
+| «خمّن الكلمة» | 1 | together on one board |
+| «بدون كلام» | 4 | not really: a team needs someone who acts and someone who guesses, and there are two teams. «خمّن الكلمة» or «الأسرع» fit three better |
+
 The engine games (ids `e:…`, turned on by the release file) are played with phones only. They have no remote way, so their room has no «نلعب بالريموت».
 
-The count: 16 of the 21 games can be played with one remote, and all 21 with phones. Each of the 9 secret games keeps the secret on the player's own phone. The 5 secret games that also have a remote way pass the secret round behind «غطّوا عيونكم» or a cover. The other 4 secret games (`author`, `link`, `night`, `draw`) stay phones only.
+The count: 17 of the 21 games can be played with one remote, and all 21 with phones. Each of the 9 secret games keeps the secret on the player's own phone. The 5 secret games that also have a remote way pass the secret round behind «غطّوا عيونكم» or a cover. The other 4 secret games (`author`, `link`, `night`, `draw`) stay phones only.
 
 ## «نلعب بالريموت» in the room
 
 OK on the button closes the room. Then the game goes its remote way:
 
 - **The older games** (khanat, missing-word, odd-one, charades, letter-hive, word5, domino) start at once on the remote, with the setup page's choices.
+- **«الأسرع»** starts at once too, with the teams of its setup page.
 - **«واحد يكذب» and «أقرب رقم»** start at once too (the hand-over, or paper).
 - **«على جبيني»** opens «بدون كلام» behind the cover.
 - **The four call-aloud games** open the «نادوا الجواب» setup page, because the number of teams is a new choice there. That page used to look like the one just left: the same title and «جهّز اللعبة». The tester reported that OK «seemed to do nothing». The page now says «بالريموت: كم فريق يلعب؟», and its focus starts on «الفرق».

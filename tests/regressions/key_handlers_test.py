@@ -20,7 +20,7 @@ HANDLERS = ("onKeyDown", "onKeyUp", "onKeyLongPress", "onKey", "dispatchKeyEvent
 # app:Class.method -> why it may take every key that reaches its end
 KEEPS_ALL = {
     "saver:GameActivity.dispatchKeyEvent": "a full-screen game: Back and Home are handled before the end; the game owns the rest",
-    "saver:QuizActivity.dispatchKeyEvent": "a full-screen game (the quiz room): Back is handled before the end",
+    "saver:QuizGamesActivity.dispatchKeyEvent": "«الألعاب»: only the arrows and OK reach its end; every other key, Back included, went on before",
     "saver:MainActivity.dispatchKeyEvent": "the screensaver's preview: any key ends the preview (as the dream does), Back included",
     "launcher:BlackScreenActivity.dispatchKeyEvent": "4.4 «الشاشة السوداء» (the screen off while the Quran plays): any key but volume and mute closes it (BlackScreen.closesOn hands those on first); a key must never reach the player behind",
     "launcher:TrialActivity.dispatchKeyEvent": "4.4 the remote's trial: only the arrows and OK, and only while its squares have the focus (every other key, and down under the last row, went on before)",

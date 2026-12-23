@@ -20,6 +20,7 @@ with tempfile.TemporaryDirectory() as t:
         r = subprocess.run(["java", "-cp", t, "sa.urtv.screensaver.NewGamesTest", str(ROOT / "assets/games/author.gb"), str(ROOT / "assets/games/closest.gb"), str(ROOT / "assets/games/liar.gb"), str(ROOT / "assets/games/emoji.gb"), str(ROOT / "assets/games/link.gb"), str(ROOT / "assets/games/guess.gb"), str(ROOT / "assets/shared/verses.json"), str(ROOT / "android/launcher/src/main/assets/quran/reciters.json"), str(ROOT / "assets/games/logic.gb")], capture_output=True, text=True, timeout=120)
         for l in r.stdout.splitlines():
             if l.startswith(("PASS", "FAIL")): print(l); failed += l.startswith("FAIL")
+            elif l.startswith(("NOTE", "     ")): print(l)   # the random games' numbers
         check("the JVM test ran to the end", r.returncode == 0 or "FAIL" in r.stdout, r.stderr[-400:])
 def src(n): return (APP / n).read_text(encoding="utf-8")
 reg, gl, room, page = src("GameRegistry.java"), src("QuizGamesActivity.java"), src("GamePhoneRoom.java"), (ROOT / "assets/quiz/game.html").read_text(encoding="utf-8")
@@ -61,8 +62,16 @@ check("the phone page and room: a key card is a grid of the words coloured by th
       "c.kind === 'key'" in page and ".kc{" in page and "case KEY:" in room)
 check("the bundled link words are a bundle", (ROOT / "assets/games/link.gb").read_bytes()[:3] == b"GB1" and "بحر".encode() not in (ROOT / "assets/games/link.gb").read_bytes())
 ni = src("NightActivity.java")
-check("night: roles go only to each phone as a secret card, the TV names a role only when its player leaves or at the end; the night, the vote and the seer's answer are cards; nothing is killed in the wording",
-      "GamePhoneRoom.SECRET, names[i]" in ni and "GamePhoneRoom.PICK" in ni and ni.count("roleName(game.role[") == 3 and "game.endNight()" in ni and "game.vote(p, a)" in ni and "game.seer(p, a)" in ni)
+ncards = ni[ni.index("the phones' cards"):ni.index("// ---------------------------------------------------------------- the clock")]
+check("night: what a role knows goes only to its own phone and only under the finger (a HOLD card, or the hold box of the night's card); the TV names a role only when its player leaves by the vote and at the end; the rules are asked for every choice; nothing is killed in the wording",
+      "GamePhoneRoom.SECRET" not in ni and ncards.count("roleWord(p)") == 1 and r'",\"my\":{\"t\":" + q(roleWord(p))' in ncards and "secret(i, roleWord(i), roleNote(i)," in ncards and ni.count("roleName(game.role[") == 3
+      and "roleName(" not in ni[ni.index("case ROLES:\n"):ni.index("case VOTED:\n                head(")] and "game.endNight()" in ni and "game.choose(p, target)" in ni and "game.vote(p, voters.get(a))" in ni and not re.search("قتل|مات|يموت|kill|dead", ni))
+check("night: one card for every role: the night's card and the answer to it ask no role for their shape (opts, acts, buttons), only for the words under the finger; the same moment for all",
+      not re.search(r"game\.role|roleWord|nightNote", re.sub(r'\{\\"t\\":" \+ q\(roleWord\(p\)\) \+ ",\\"n\\":" \+ q\(nightNote\(p\)\)', "", ni[ni.index("private void sendPick(int p) {"):ni.index("/** the pictures and the colours")]))
+      and "game.role" not in ni[ni.index("private void answered("):ni.index("private void toRoles()")] and "for (int i = 0; i < game.players; i++) if (game.alive[i]) sendPick(i);" in ni)
+check("night: the night ends for everyone together, a fixed while after the LAST living phone has chosen (never with a role's), not before 15 s, not after 60 s; a phone that left is not waited for; the TV has the count and never who",
+      "NIGHT_MS = 60000, NIGHT_MIN_MS = 15000, NIGHT_AFTER_MS = 3000" in ni and "age >= NIGHT_MS || allAt != 0 && age >= NIGHT_MIN_MS && now - allAt >= NIGHT_AFTER_MS" in ni and "game.alive[i] && phones.room.connected(i)" in ni
+      and "village(null, null)" in ni[ni.index("case NIGHT:   //"):ni.index("case DAY:\n                head(")])
 gu = src("GuessActivity.java")
 check("guess: every phone bids on a number pad (a text card, self = 1), only the top bid gets the typing fields, the others wait; the topics come from the bundled bank and nothing repeats on this TV; points only",
       "GamePhoneRoom.TEXT" in gu and ", null, 1)" in gu and "phones.room.hold(i," in gu and 'GameBundles.load(this, "guess")' in gu and "GamePrefs.remember(this, id(), r)" in gu and "money" not in gu.lower())

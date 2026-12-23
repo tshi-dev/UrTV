@@ -32,13 +32,22 @@ public final class WhoSaidTest {
         check("asked by what it is: a proverb only for whom it is said to come from first, a verse for its poet, no verse with «who said it?»", asks); check("a verse has at most two lines, and every item has its line for the answer", lines);
 
         // the deal
-        Random rnd = new Random(7); boolean cycle = true, two = true; int same = 0, pairs = 0;
+        Random rnd = new Random(7); boolean two = true, once1 = true, cycle = true, spread = true; int early = 0, dealt = 0;
         for (int kind = 0; kind < WhoSaidGame.KINDS; kind++) {
-            int size = WhoSaidGame.of(all, kind).size(); List<String> recent = new ArrayList<>(), asked = new ArrayList<>(); String last = "";
-            while (asked.size() < size * 3) { WhoSaidGame.Deal d = new WhoSaidGame.Deal(all, kind, recent, rnd); for (int i = 0; i < 7 && asked.size() < size * 3; i++) { WhoSaidGame.Question q = d.next(); asked.add(q.item.id); remember(recent, q.item.id, all.size()); if (i > 0) { pairs++; if (q.item.who.equals(last)) same++; } last = q.item.who; } }
-            for (int r = 0; r < 3; r++) cycle &= new HashSet<>(asked.subList(r * size, (r + 1) * size)).size() == size;
+            List<WhoSaidGame.Item> group = WhoSaidGame.of(all, kind); Set<String> people = new HashSet<>(); for (WhoSaidGame.Item i : group) people.add(i.who); List<String> recent = new ArrayList<>(); Set<String> ever = new HashSet<>();
+            for (int g = 0; g < 60; g++) {   // sixty rounds of ten on one TV
+                WhoSaidGame.Deal d = new WhoSaidGame.Deal(all, kind, recent, rnd); Set<String> in = new HashSet<>();
+                for (int i = 0; i < 10; i++) {
+                    WhoSaidGame.Question q = d.next(); dealt++; if (in.size() < people.size()) once1 &= !in.contains(q.item.who);
+                    if (recent.contains(q.item.id) && ever.size() < group.size()) { early++; for (WhoSaidGame.Item o : group) if (!ever.contains(o.id)) cycle &= in.contains(o.who); }   // a question comes back early only when every new one is by somebody who already was the answer in this round
+                    in.add(q.item.who); ever.add(q.item.id); remember(recent, q.item.id, all.size());
+                }
+            }
+            spread &= ever.size() == group.size();
         }
-        check("over many games on one TV: nothing comes again before all the others of what was chosen", cycle); check("the same answer twice after each other is rare (" + same + " of " + pairs + ")", same * 20 < pairs);
+        check("one person is the answer once in a round, in every kind", once1); check("nothing comes again before the others, but when all the others are by people this round already had (" + early + " of " + dealt + ")", cycle && early * 5 < dealt); check("sixty rounds: every question of every kind came", spread);
+        WhoSaidGame.Deal few = new WhoSaidGame.Deal(WhoSaidGame.parse(tree(25, "[\"zz\",1,0,\"w\",\"E\",\"B\",\"C\",\"D\",\"x\"]")), 0, Collections.<String>emptyList(), rnd); Set<String> firstTwo = new HashSet<>(); firstTwo.add(few.next().item.who); firstTwo.add(few.next().item.who); int rest = 2; while (few.next() != null) rest++;
+        check("a group with few people: each once first, then again, and the round still has all its questions", firstTwo.size() == 2 && rest == 26);
         List<String> recent = new ArrayList<>(); for (WhoSaidGame.Item i : WhoSaidGame.of(all, WhoSaidGame.PROVERB)) recent.add(i.id); WhoSaidGame.Question first = new WhoSaidGame.Deal(all, WhoSaidGame.PROVERB, recent, rnd).next(); check("all were asked: the one asked longest ago comes", first.item.id.equals(recent.get(recent.size() - 1)));
         WhoSaidGame.Deal d = new WhoSaidGame.Deal(all, WhoSaidGame.ALL, Collections.<String>emptyList(), rnd); int[] at = new int[4]; boolean four = true, right = true; Set<String> once = new HashSet<>(); WhoSaidGame.Question q; Set<String> orders = new HashSet<>();
         while ((q = d.next()) != null) { at[q.right]++; four &= q.options.size() == 4 && new HashSet<>(q.options).size() == 4; right &= q.options.get(q.right).equals(q.item.who); two &= once.add(q.item.id); List<Integer> o = new ArrayList<>(); for (String s : q.options) o.add(q.item.wrong.indexOf(s)); orders.add(o.toString()); }

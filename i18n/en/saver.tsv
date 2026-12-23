@@ -834,7 +834,7 @@
 الخانة %s من %s	Box %s of %s
 %s بحرف	%s with
 صحيحة	Right
-مكررة	Same as another
+مكررة	Shared
 نتيجة الجولة	Round result
 الخانة التالية	Next box
 أمثلة	Examples
@@ -1260,49 +1260,74 @@
 دور %s: باقي %s	%s's turn: %s left
 أنهِ الدور	End the turn
 أنت الحارس	You are the guard
-أنت الذئب الوحيد	You are the only wolf
-أنت العرّاف	You are the seer
-أنت ذئب	You are a wolf
-أنت قروي	You are a villager
-أُنهيت	Ended
 ابدأ الليل	Start the night
-اكشفوا الذئاب بالسوالف والتصويت	Find the wolves by talking and voting
-الحارس أنقذ أحدًا، ما أحد طلع	The guard saved someone, nobody left
-الذئاب والحارس والعرّاف يختارون في جوالاتهم	Wolves, guard and seer choose on their phones
-العب مرة ثانية	Play again
 القرية نايمة	The village sleeps
-القرية نائمة، نم أنت أيضًا	The village sleeps, sleep too
 الليل	Night
-تعادل، ما أحد طلع	A tie, nobody left
-تكلموا: مين الذئب؟	Talk: who is the wolf?
 حارس	guard
-خرجت من القرية، تابع التلفزيون	You left the village, watch the TV
-ذئب	wolf
 شوفوا أدواركم في جوالاتكم	See your roles on your phones
 طلع الصباح	Morning has come
-طلع الصباح، تكلموا	Morning, talk
-عرّاف	seer
-عن من تسأل الليلة؟	Who do you ask about tonight?
-فاز الذئاب	The wolves win
-فازت القرية	The village wins
-قروي	villager
-كل ليلة تحمي واحدًا	Each night you protect one
-كل ليلة تسأل عن واحد: ذئب أو لا	Each night you ask about one: wolf or not
-لا تقولها بصوت عالٍ	Do not say it aloud
-ليل القرية	Village Night
-ما أحد طلع الليلة	Nobody left tonight
-من تبعدون الليلة؟	Who do you send away tonight?
-مين تحمي الليلة؟	Who do you protect tonight?
-مين يطلع من القرية؟	Who leaves the village?
-نتيجة التصويت	Vote result
-ذئاب بين القرويين، من يكشفهم؟	Wolves among villagers, who finds them?
-%s ذئب	%s is a wolf
-%s لاعبين، منهم %s ذئاب	%s players, %s of them wolves
-%s مو ذئب	%s is not a wolf
-الليلة %s	Night %s
-باقي في القرية: %s	Left in the village: %s
+الذيب بيننا	Wolf Among Us
+واحد منكم ذيب، من يكشفه؟	One of you is a wolf, who can tell?
+ذيب	wolf
+قصّاص الأثر	tracker
+من أهل القرية	villager
+أنت الذيب	You are the wolf
+أنت ذيب	You are a wolf
+أنت قصّاص الأثر	You are the tracker
+أنت من أهل القرية	You are a villager
+كل ليلة تحمي واحد من الذيب	Each night you protect one player
+كل ليلة تسأل عن واحد: ذيب ولا لا؟	Each night you ask: a wolf or not?
+اعرف مين الذيب بالسوالف	Find the wolf by talking
+كل ليلة تاخذ واحد من القرية	Each night you take one player
+الليلة بس تجربة، ما تاخذ أحد	A trial night: nobody is taken
+حميت نفسك أمس، احمِ غيرك	You protected yourself last night, pick another
+حميت %s أمس، اختر واحد ثاني	You protected %s last night, pick another
+اختر اللي تشك فيه، تخمين بس	Pick who you suspect, just a guess
+نفس اختيارك أمس، غيّره	The same as last night, change it
+ما تاخذ نفسك، غيّر اختيارك	You cannot take yourself, change it
+ما تسأل عن نفسك، غيّر اختيارك	You cannot ask about yourself, change it
+ذيب معك، غيّر اختيارك	A wolf like you, change it
+ارفع إصبعك ويختفي	Lift your finger to hide it
+تابع التلفزيون	Watch the TV
+أنا	Me
+اختر واحد الليلة	Pick one tonight
+اضغط مطوّلًا لو نسيت دورك	Press and hold if you forgot your role
+اخترت نفسك	You picked yourself
+اخترت %s	You picked %s
+ما ينفع الليلة	Not tonight
+تقدر تغيّره قبل الصباح	You can change it before morning
+اضغط مطوّلًا وشوف اختيارك	Press and hold to see your pick
+أغيّر اختياري	Change my pick
+لحظة	One moment
+اضغط مطوّلًا وشوف دورك	Press and hold to see your role
+شفته	Got it
+تمام، ننتظر الباقين	Good, waiting for the others
+خرجت من القرية	You left the village
+أخذك الذيب	The wolf took you
+مين الذيب؟	Who is the wolf?
+ما سألت عن أحد	You asked about nobody
+%s ذيب	%s is a wolf
+%s مو ذيب	%s is not a wolf
+هذا جواب قصّاص الأثر	This is the tracker's answer
+اسمع الكل قبل ما تصوّت	Hear everyone before you vote
+اضغط مطوّلًا وشوف خبر الصباح	Press and hold for the morning's news
+تكلموا الحين	Talk now
+كسبت القرية	The village wins
+كسب الذيب	The wolf wins
+كسبوا الذيابة	The wolves win
+القرية كلها باقية	The whole village stays
+تكلموا: مين الذيب؟ %s	Talk: who is the wolf? %s
+بينكم ذيب واحد	One of you is a wolf
+بينكم ذيبين	Two of you are wolves
+بينكم ثلاث ذيابة	Three of you are wolves
+كلكم اختاروا من جوالاتكم، حتى اللي ما عنده دور	Everyone picks on the phone, role or not
+اختاروا %s من %s	%s of %s have picked
+الذيب أخذ %s الليلة	The wolf took %s last night
+أول ليلة هادية، ما راح أحد	A quiet first night, nobody is gone
+ما أخذ الذيب أحد الليلة	The wolf took nobody last night
+وهذي أدواركم	And these were your roles
 خارج القرية: %s	Out of the village: %s
-الدور: %s	Was %s
+الدور: %s	Role: %s
 معك: %s	With you: %s
 أعلى مزايدة، يكتب أسماءه في جواله	The top bid types the names on their phone
 أغلق المزايدة	Close the bids
@@ -1429,12 +1454,12 @@
 اكتب الرمز	Type the code
 # ---- «طريقة اللعب»: the games' how-to panel (the texts are docs/mockups/howto/TEXTS.md)
 الكل يجاوب من جواله، والأسرع والأدق ياخذ نقاط أكثر.	Everyone answers on their own phone; the fastest right answers score most.
-اللعبة كلها بالجوالات، والريموت للمضيف.	The whole game is on phones; the remote is the host's.
+كل واحد يجاوب من جواله، والأسرع ياخذ أكثر. وبريموت واحد السؤال لفريق واحد بالدور: «اختيار» يحدد الجواب، ومرة ثانية يأكده، والصح بنقطة.	Everyone answers on their own phone and the fastest gets the most. With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it, and a right one is a point.
 الجواب الصحيح 500 + حتى 500 حسب الوقت الباقي. ثلاث إجابات صحيحة متتالية: +50، والرابعة +100، والخامسة وما بعدها +150. الخطأ أو عدم الجواب: صفر.	A right answer is 500 plus up to 500 for the time left; a streak adds 50, 100, then 150. Wrong or none: 0.
 بعد آخر سؤال يظهر منصة أول ثلاثة (▼ للقائمة كاملة): «العب مرة أخرى» أو «تغيير الإعدادات» أو «خروج».	After the last question: the podium of the first three (▼ for the full list), then play again, change settings or exit.
 اختاروا الفئة والمستوى وعدد الأسئلة بالأسهم و«اختيار»، ثم «افتح الغرفة».	Pick the category, level and number of questions, then open the room.
 كل لاعب يمسح الرمز أو يفتح العنوان في جواله ويكتب اسمه.	Each player scans the code or opens the address on their phone and types a name.
-«ابدأ» (لاعبان أو أكثر). لكل سؤال 20 ثانية.	Start with two players or more. Each question has 20 seconds.
+«ابدأ». بالجوالات لكل سؤال 20 ثانية، وبالريموت تختارون الوقت. وتقدر تلعب لحالك وتكسر رقمك.	Start. On phones each question has 20 seconds; with the remote you choose the time. You can also play alone and beat your own best.
 اضغط جوابًا في جوالك: الضغطة الأولى تقفله. السؤال ينتهي قبل الوقت إذا جاوب الجميع.	Tap an answer on your phone: the first tap locks it. The question ends early when everyone has answered.
 لكل حرف تظهر خانات (حيوان، نبات، جماد، بلاد، اسم): اكتبوا كلمة لكل خانة تبدأ بالحرف قبل الآخرين.	A letter appears; fill every box (animal, plant, thing, country, name) with a word starting with it.
 كل جوال لاعب: يكتب إجاباته، وتظهر على التلفزيون عند الكشف، ويقترح اللعب أحكامًا أولية يغيّرها المضيف.	Each phone is a player and types its answers; they show at the reveal with a first guess of the marks that the host can change.
@@ -1448,7 +1473,7 @@
 كل جوال فريق: يكتب الكلمة بنفسه، والجواب الصحيح يُحتسب فورًا، وغيره يحكم فيه المضيف.	Each phone is a team and types the word; a right word is marked at once, any other goes to the host.
 صح: 10 نقاط، وبعد التلميح 5. الخطف: 5 للفريق الذي خطف.	Right: 10, after the hint 5; a steal: 5.
 بعد آخر سؤال (5 أو 10 أو 15) يفوز الأعلى نقاطًا.	After the last question (5, 10 or 15) the highest score wins.
-اختاروا النوع (حكمة ومثل، معلومة، آية) وعدد الفرق (1 إلى 4) والأسئلة والوقت، ثم «ابدأ».	Pick the deck, teams, questions and time, then start.
+اختاروا النوع (حكمة ومثل، معلومة) وعدد الفرق والأسئلة والوقت، ثم «ابدأ». وتقدر تلعب لحالك وتكسر رقمك.	Choose the kind (sayings, facts), the number of teams, the questions and the time, then Start. You can also play on your own and beat your best.
 تظهر الجملة وفيها فراغ. الفريق صاحب الدور يقول الكلمة بصوت عالٍ في الوقت المحدد.	The sentence shows with a blank; the team in turn says the word aloud in time.
 «تلميح» (مرة لكل سؤال) يُظهر أول حرف. «اكشف الكلمة» تُظهر الجواب.	«Hint» (once a question) shows the first letter; reveal shows the answer.
 يعلّم المضيف: «صح» أو «خطأ»؛ ومع «الخطف» يجرّب الفريق التالي.	The host marks right or wrong; with steal on, the next team tries.
@@ -1478,7 +1503,7 @@
 المضيف يختار من جاوب صح: الخلية له. «ما أحد»: تبقى الخلية حرّة.	The host picks who was right: the cell is theirs. «Nobody»: it stays free.
 من جاوب صح يختار الحرف التالي (أو بالتناوب، حسب الإعداد).	Whoever was right picks the next letter (or by turns, per the setting).
 خمّنوا كلمة عربية من خمسة حروف في عدد محدود من المحاولات (6 افتراضيًا).	Guess a five-letter Arabic word in a limited number of tries (6 by default).
-يكتب كل جوال التخمين، والتلفزيون يعرض اللوحة؛ أول من يرسل تخمينه يُدخل.	Phones type the guess and the TV shows the board; the first to send is entered.
+لوحة وحدة للكل: كل الجوالات تكتب في نفس السطر، والتلفزيون يعرض كل حرف أول ما ينكتب. يكفي جوال واحد يكتب والباقين يشوفون التلفزيون.	One board for everyone: all the phones write in the same line and the TV shows each letter as it comes. One phone can also write while the rest look at the TV.
 لا نقاط.	No points.
 تفوزون إن عرفتم الكلمة، وتُعرض الكلمة بعد الفوز أو الخسارة.	You win if you find the word; the word is shown after a win or a loss.
 اختاروا المحاولات (6 أو 5 أو 7) والفئة (للجميع أو أطفال) ثم «ابدأ»: الكلمة يختارها التلفزيون ولا يراها أحد.	Pick tries and the audience, then start: the TV chooses the word and nobody sees it.
@@ -1531,12 +1556,12 @@
 قائد الفريق الذي عليه الدور يقول تلميحًا بكلمة واحدة بصوت عالٍ، ويختار في جواله كم كلمة يربط (1 إلى 9).	The captain says a one-word clue aloud and picks how many words it links (1 to 9).
 باقي أفراد الفريق يلمسون الكلمات في جوالاتهم؛ «أنهينا» ينهي الدور.	The team's other phones touch words; «We are done» ends the turn.
 كلمة فريقكم: تكملون. كلمة محايدة: ينتهي الدور. كلمة الفريق الآخر: تُحسب له وينتهي الدور. كلمة النهاية: تخسرون فورًا.	Your word: go on. Neutral: the turn ends. The other team's word counts for them and ends the turn. The ending word: you lose.
-القرويون يكشفون الذئاب، والذئاب تتخلص من القرويين.	Villagers find the wolves; wolves remove the villagers.
-تفوز القرية حين يخرج آخر ذئب، ويفوز الذئاب حين يصبحون بعدد الباقين.	The village wins when the last wolf is out; the wolves win when they are as many as the rest.
-من 6 إلى 10 جوالات. كل جوال يأخذ دورًا سريًا: قروي أو ذئب أو حارس أو عرّاف.	6 to 10 phones; each gets a secret role: villager, wolf, guard or seer.
-في الليل: الذئاب يختارون من يخرج من القرية، والحارس يحمي واحدًا (ليس نفسه الليلتين متتاليتين)، والعرّاف يسأل عن واحد فيسمع «ذئب» أو «ليس ذئبًا».	At night the wolves choose who leaves, the guard protects one, the seer asks about one.
-في الصباح تُعلن النتيجة ويظهر دور من خرج، ثم تتكلمون 90 ثانية.	In the morning the result and the role of whoever left show, then 90 seconds of talk.
-ثم تصوّتون من جوالاتكم؛ التعادل لا يُخرج أحدًا.	Then vote on your phones; a tie sends nobody away.
+القرية تكشف الذيب، والذيب ياخذ أهل القرية واحد واحد.	The village finds the wolf; the wolf takes the villagers one by one.
+تكسب القرية إذا طلع آخر ذيب، ويكسب الذيب إذا صار الذيابة بعدد الباقين.	The village wins when the last wolf is out; the wolves win when they are as many as the rest.
+من 3 إلى 10 جوالات. كل جوال ياخذ دور بالسر: ذيب أو حارس أو قصّاص الأثر أو من أهل القرية.	3 to 10 phones; each gets a secret role: wolf, guard, tracker or villager.
+بالليل الكل يختار واحد من جواله: الذيب ياخذه، والحارس يحميه، وقصّاص الأثر يسأل هو ذيب ولا لا، والباقي يخمّن.	At night everyone picks someone: the wolf takes them, the guard protects them, the tracker asks if they are a wolf, the rest guess.
+الصباح تعرفون مين راح وتتكلمون 90 ثانية. إذا كنتم 3 أو 4 فأول ليلة ما ياخذ الذيب أحد.	In the morning you learn who is gone and talk for 90 seconds. With 3 or 4 players the wolf takes nobody the first night.
+ثم تصوّتون من جوالاتكم، والتعادل ما يطلّع أحد.	Then vote on your phones; a tie sends nobody away.
 ارسم الكلمة بإصبعك، والباقون يخمّنونها.	Draw the word with a finger; the others guess it.
 أول تخمين صحيح 3، الثاني 2، الباقي 1؛ والرسّام يأخذ 1 عن كل تخمين صحيح.	First right guess 3, second 2, the rest 1; the drawer gets 1 for each right guess.
 كل لاعب يرسم مرة أو مرتين، وتنتهي الجولة أبكر إذا خمّن الجميع.	Each player draws once or twice; a round ends sooner when everyone is right.
@@ -1916,6 +1941,35 @@ tvOS	tvOS
 بنفس النقاط	The points stay
 الجولة تبدأ من جديد	The round starts again
 ما بقي جوال في اللعبة	No phone is left
+نقطة وحدة	1 point
+نقطتين	2 points
+%s نقاط	%s points
+بدون نقاط	No points
+فريق %s	%s
+أفضل نتيجة لك!	Your best result!
+أفضل نتيجة لك: %s	Your best: %s
+لحالي	On my own
+أنت	You
+السؤال لفريق %s	%s, your question
+السؤال لـ %s	%s, your question
+سؤال كسر التعادل	Tie-break question
+اضغط مرة ثانية للتأكيد	Press again to confirm
+اختيار الجواب	Pick the answer
+خطأ، شوفوا الجواب الصح	Wrong, here is the right answer
+صح، نقطة لك	Right, a point for you
+صح، نقطة لفريق %s	Right, a point for %s
+صح، نقطة لـ %s	Right, a point for %s
+جوابكم: %s	You said: %s
+جوابك: %s	You said: %s
+خلصت الأسئلة	No more questions
+السؤال الجاي لفريق %s	Next question: %s
+السؤال الجاي لـ %s	Next question: %s
+%s من %s	%s of %s
+الفوز لفريق %s	%s win
+نتيجتك	Your result
+اكتبوا في جوالاتكم	Write on your phones
+الحروف: %s	Letters: %s
+اللي يعرف يضغط من جواله أول	Know it? Press first on your phone
 تسمعون آية كاملة وتعرفون من القارئ من بين أربعة.	Hear a whole verse and name its reciter from four.
 كل واحد يختار من جواله، لحاله أو مع فريقه. جواب الفريق هو اختيار أغلبه.	Everyone picks on their own phone, alone or with a team. A team's answer is what most of it picked.
 كل واحد لحاله: أول صح 3، الثاني 2، والباقي 1. الفرق: نقطة لكل فريق صح. الخطأ ما ينقص شي.	Each alone: first right 3, second 2, the rest 1. Teams: a point for each right team. A wrong answer takes nothing.
@@ -1930,14 +1984,11 @@ tvOS	tvOS
 اللعب	Play
 كل واحد لحاله	Each alone
 فريقين	Two teams
-لحالي	Just me
 %s فرق	%s teams
 المقاطع	Clips
 لكل فريق	Each team
 وقت الجواب	Answer time
 التلاوات من mp3quran.net	Recitations from mp3quran.net
-فريق %s	Team %s
-أنت	You
 اختيار أغلب الفريق هو جوابكم	Your team goes with the most picks
 الجواب بعد ما تخلص الآية	The answer comes after the verse
 جاوبت %s من %s	You got %s of %s
@@ -1961,18 +2012,11 @@ tvOS	tvOS
 نزل %s من %s	%s of %s downloaded
 تعادل! مقطع زيادة: %s	A draw! One more clip: %s
 المقطع لـ %s	This clip is for %s
-السؤال لـ %s	The question is for %s
 اختر	Pick
 سورة %s، الآية %s	Surah %s, verse %s
 القارئ هو	The reciter is
-صح، نقطة لـ %s	Right, a point for %s
 ما صابت، القارئ هو	Not this time. The reciter is
-السؤال الجاي لـ %s	Next question: %s
 القارئ	Reciter
-هذي أفضل نتيجة لك	This is your best result
-أفضل نتيجة لك: %s من %s	Your best result: %s of %s
-عرفت	You knew
-%s من %s	%s of %s
 نزّل مقاطع اللعبة	Download the game's clips
 %s مقطع، حوالي %s ميجا. ما ينزل شي إلا إذا وافقت	%s clips, about %s MB. Nothing comes unless you agree
 إذا لعبتوها كلها، تنحذف وتنزل %s جديدة مكانها	When you've played them all, %s new ones take their place
@@ -1996,9 +2040,6 @@ tvOS	tvOS
 رجوع للإعدادات	Back to settings
 كمّل التنزيل	Go on downloading
 وقّف التنزيل	Stop the download
-نقطتين	2 points
-%s نقاط	%s points
-نقطة وحدة	1 point
 %s مقطع	%s clips
 من قالها؟	Who Said It?
 كلمة مشهورة أو بيت شعر، مين قائلها؟	A famous saying or verse: who said it?

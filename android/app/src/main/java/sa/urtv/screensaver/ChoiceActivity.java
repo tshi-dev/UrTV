@@ -16,16 +16,17 @@ abstract class ChoiceActivity extends GameActivity {
     protected TeamTurns turns; protected PhoneChoice game; protected TeamTurnView view; protected GameScore score; protected String[] names = new String[0]; protected int[][] men = new int[0][]; protected boolean people;
     /** the questions of the round; `right`: those someone alone knew */
     protected int right, total;
+    /** someone alone: their best result, for the end */
+    private String more;
     /** the button with the focus on a screen of buttons */
     protected int sel;
 
     /** the cards on the game's ground */
     protected abstract int dark();
 
-    protected final String side(String team) { return team.startsWith("فريق") || team.toLowerCase(java.util.Locale.ROOT).startsWith("team") ? team : S.t("فريق %s", team); }
     protected final void sides(int n) {   // the teams of the TV: their names, three characters each
         String[] t = teamNames(n); names = new String[n]; men = new int[n][]; people = false;
-        for (int i = 0; i < n; i++) { names[i] = side(t[i]); men[i] = new int[] {GamePeople.seat(i * 3), GamePeople.seat(i * 3 + 1), GamePeople.seat(i * 3 + 2)}; }
+        for (int i = 0; i < n; i++) { names[i] = team(t[i], true); men[i] = new int[] {GamePeople.seat(i * 3), GamePeople.seat(i * 3 + 1), GamePeople.seat(i * 3 + 2)}; }
     }
     protected final void toTurns(TeamTurns t) { turns = t; game = null; total = t.total(); view = new TeamTurnView(this, names, men, dark()); }
     protected final void toPhones(PhoneChoice g) {
@@ -39,13 +40,6 @@ abstract class ChoiceActivity extends GameActivity {
 
     // ---------------------------------------------------------------- drawing
 
-    /** the game's colour, the woven band over it, quiet stars: the approved pictures; the simple look is the colour alone */
-    protected final void ground(int flat, int top, int low) {
-        onGround(flat); root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {top, low}));
-        View stars = scene.weave("stars", 150), band = scene.weave("sadu", 60);
-        if (stars != null) { stars.setAlpha(.09f); root.addView(stars, new FrameLayout.LayoutParams(-1, -1)); }
-        if (band != null) root.addView(band, at(-1, 60, 0, 0));
-    }
     protected final TextView line(String s, float size, int colour, boolean heavy, float w, float h, float x, float y) { TextView v = oneLine(centered(s, fitLine(s, size, w), colour, heavy), w); root.addView(v, scene.box(w, h, x, y)); return v; }
     /** «السؤال ٣ من ١٠», in the corner */
     protected final void badge(String s) {
@@ -57,7 +51,7 @@ abstract class ChoiceActivity extends GameActivity {
         String[] t = teamNames(2); int[] in = phones.room.sitting(); float w = scene.on() ? 560 : 475, y = scene.on() ? 954 : 986;
         for (int s = 0; s < 2; s++) {
             StringBuilder b = new StringBuilder(); for (int i = s; i < in.length; i += 2) b.append(b.length() == 0 ? "" : en ? ", " : "، ").append(phones.room.name(in[i]));
-            String all = side(t[s]) + (b.length() == 0 ? "" : ": " + b); boolean one = measure(all, 30) <= w - 40; TextView v = centered(all, one ? fitLine(all, 36, w - 40) : 26, GameLook.WORD, true); v.setMaxLines(one ? 1 : 2); v.setEllipsize(android.text.TextUtils.TruncateAt.END); v.setLineSpacing(0, .92f); float h = one ? 72 : 92; v.setBackground(round(s == 0 ? GameLook.GOLD : GameLook.CARD, 20)); v.setPadding(px(16), 0, px(16), px(6));
+            String all = team(t[s], true) + (b.length() == 0 ? "" : ": " + b); boolean one = measure(all, 30) <= w - 40; TextView v = centered(all, one ? fitLine(all, 36, w - 40) : 26, GameLook.WORD, true); v.setMaxLines(one ? 1 : 2); v.setEllipsize(android.text.TextUtils.TruncateAt.END); v.setLineSpacing(0, .92f); float h = one ? 72 : 92; v.setBackground(round(s == 0 ? GameLook.GOLD : GameLook.CARD, 20)); v.setPadding(px(16), 0, px(16), px(6));
             root.addView(v, scene.box(w, h, (scene.on() ? 1240 : 1080) - w - s * (w + 20), y - (h - 72)));
         }
     }
@@ -71,7 +65,7 @@ abstract class ChoiceActivity extends GameActivity {
         if (game.teams > 0) {
             int n = game.sides; float gap = 40, w = (1728 - (n - 1) * gap) / n, h = 276;
             for (int s = 0; s < n; s++) {
-                float x = 1824 - w - s * (w + gap); boolean won = show && game.gained[s] > 0; String pts = TeamTurnView.points(this, score.points[s]);
+                float x = 1824 - w - s * (w + gap); boolean won = show && game.gained[s] > 0; String pts = pointsWord(score.points[s]);
                 if (scene.on()) {
                     FrameLayout card = new FrameLayout(this); card.setBackground(round(dark(), 40)); root.addView(card, scene.box(w, h, x, y));
                     int k = men[s].length; float mw = Math.min(150, (w - 40) / Math.max(1, k) - 8); for (int i = 0; i < k; i++) scene.manBehind(men[s][i], GamePeople.CALM, x + w / 2 + (k * (mw + 8)) / 2 - (i + 1) * (mw + 8) + 4, y + 14 + (150 - mw) * .8f, mw, y + h - 88, GameScene.STILL);
@@ -93,15 +87,16 @@ abstract class ChoiceActivity extends GameActivity {
         }
     }
 
-    /** the end, over the game's ground: the scores of the sides, or what someone alone knew and their best (`face`: their character's) */
-    protected final void endScreen(boolean newBest, int best, char face) {
-        if (!alone()) {
-            int[] first = score.ranked(), who = new int[names.length]; for (int i = 0; i < who.length; i++) who[i] = men[i].length > 0 ? men[i][0] : GamePeople.seat(i);
-            scores(S.t("خلصت اللعبة"), score.nobody() ? S.t("لا فائز هذه المرة") : score.tie() ? S.t("تعادل في المركز الأول") : TeamTurnView.to("الفوز لـ %s", names[first[0]]), score, names, who, false, sel);
-        } else {
-            moment(S.t("عرفت"), S.t("%s من %s", num(right), num(total)), newBest ? S.t("هذي أفضل نتيجة لك") : S.t("أفضل نتيجة لك: %s من %s", num(best), num(total)), men[0][0], face, null);
-            String[] l = endLabels(); float bw = scene.on() ? 366 : 560; for (int i = 0; i < l.length; i++) root.addView(pill(l[i], fitLine(l[i], 42, bw - 60), sel == i, i == 0), at(bw, 108, 96 + i * (bw + 16), 838));
-        }
+    /** the round is over: the best result of someone alone is kept on this TV (`variant`: the way it was played) */
+    protected final void keepBest(String variant) {
+        more = null; if (!alone()) return;
+        String k = variant + "." + total; more = bestLine(k, right, S.t("%s من %s", num(GamePrefs.best(this, id() + "." + k)), num(total)));
+    }
+    /** the end: the first three on their blocks, as every game's; a calm game has no jumping and nothing falling */
+    protected final void endScreen() {
+        gameGround(); int n = names.length; int[] order = score.ranked(), rank = new int[n], who = new int[n]; for (int i = 0; i < n; i++) { rank[i] = score.rank(i); who[i] = men[i].length > 0 ? men[i][0] : GamePeople.seat(i); }
+        String sub = alone() ? S.t("جاوبت %s من %s", num(right), num(total)) : score.nobody() ? S.t("لا فائز هذه المرة") : score.tie() ? S.t("تعادل في المركز الأول") : TeamTurnView.to("الفوز لـ %s", names[order[0]]);
+        stage(S.t("خلصت اللعبة"), sub, more, names, alone() ? new String[] {pointsWord(right)} : pointLines(score), who, rank, order, !calm && (alone() ? right > 0 : !score.nobody()), sel);
         hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }
 }

@@ -34,7 +34,7 @@ public class WhoSaidActivity extends ChoiceActivity {
     private Screen screen = Screen.SETUP;
     private List<WhoSaidGame.Item> bank; private GameChips chips; private final Random rnd = new Random();
     private WhoSaidGame.Deal deal; private WhoSaidGame.Question q;
-    private boolean chosen, newBest; private int best; private long askMs, askedAt, pausedAt;
+    private boolean chosen; private long askMs, askedAt, pausedAt;
     private TimeBar bar; private String sent = ""; private int answers = -1;
 
     @Override protected String id() { return "who-said"; }
@@ -65,7 +65,7 @@ public class WhoSaidActivity extends ChoiceActivity {
     private void rows() { boolean ph = byPhones(), team = !ph && remoteSides() > 1; chips.hide("sides", ph); chips.hide("teams", !ph); chips.hide("count", team); chips.hide("each", !team); chips.hide("kind", true); }
     @Override protected String namesKind() { return byPhones() || remoteSides() == 1 ? null : "teams"; }
     @Override protected int namesCount() { return remoteSides(); }
-    @Override protected String phoneGround() { return "clay"; }
+    @Override protected String phoneGround() { return "game"; }
     @Override protected GameChips lobbyChips() { return chips; }
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
 
@@ -80,7 +80,7 @@ public class WhoSaidActivity extends ChoiceActivity {
         closePhones(); beginRemote(remoteSides());
     }
     private void round() {
-        askMs = WhoSaidGame.SECONDS[chips.picked("time")] * 1000L; right = 0; sent = ""; newBest = false; score = new GameScore(names.length);
+        askMs = WhoSaidGame.SECONDS[chips.picked("time")] * 1000L; right = 0; sent = ""; score = new GameScore(names.length);
         deal = new WhoSaidGame.Deal(bank, chips.picked("kind"), new ArrayList<>(GamePrefs.recent(this, id())), rnd);
     }
     private void beginRemote(int n) {
@@ -153,7 +153,7 @@ public class WhoSaidActivity extends ChoiceActivity {
     private void toEnd() {
         if (turns != null) turns.finish(); else if (game != null) game.finish();
         screen = Screen.END; sel = 0; sent = "";
-        if (alone()) { String how = chips.picked("kind") + "." + total; newBest = GameBest.keep(this, id(), how, right); best = GameBest.of(this, id(), how); }
+        keepBest(String.valueOf(chips.picked("kind")));
         if (!score.nobody()) play(QuizSound.FANFARE);
         redraw();
     }
@@ -204,7 +204,6 @@ public class WhoSaidActivity extends ChoiceActivity {
     // ---------------------------------------------------------------- drawing
 
     @Override protected int dark() { return GameLook.CLAY_DEEP; }
-    private void clay() { ground(GameLook.CLAY, GameLook.CLAY_TOP, GameLook.CLAY_LOW); }
     private String round1() { return S.t("السؤال %s من %s", num(Math.min(total, (turns != null ? turns.asked : game.index) + 1)), num(total)); }
     /** the words on their card, as big as they fit */
     private void quote(float w, float h, float x, float y, float size) {
@@ -222,24 +221,22 @@ public class WhoSaidActivity extends ChoiceActivity {
             case LOBBY: drawPhoneLobby(WhoSaidGame.MIN_PLAYERS, WhoSaidGame.MAX_PLAYERS); if (chips.picked("teams") == 1) legend(); break;
             case ASK: if (turns != null) turnsAsk(); else phonesAsk(); break;
             case ANSWER: if (turns != null) turnsAnswer(); else phonesAnswer(); break;
-            default: clay(); endScreen(newBest, best, best > 0 && newBest ? GamePeople.WON : GamePeople.CALM);
+            default: endScreen();
         }
     }
     /** «وش تبون؟»: the approved page of the kinds, one more card for the world */
     private void kinds() {
-        clay(); line(S.t("وش تبون؟"), 92, GameLook.WHITE, true, 1500, 130, 210, 84);
+        gameGround(); line(S.t("وش تبون؟"), 92, GameLook.WHITE, true, 1500, 130, 210, 84);
         for (int i = 0; i < CARDS.length; i++) {
             boolean on = sel == i, wide = i == CARDS.length - 1; float w = wide ? 1656 : 810, x = wide ? 132 : i % 2 == 0 ? 978 : 132, y = 236 + i / 2 * 238; String[] k = KINDS[CARDS[i]];
-            android.graphics.drawable.Drawable in = round(on ? GameLook.GOLD : GameLook.CARD, 36); View c = new View(this);
-            if (on) { android.graphics.drawable.LayerDrawable d = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {round(GameLook.WHITE, 50), round(GameLook.CLAY_LOW, 43), in}); d.setLayerInset(1, px(8), px(8), px(8), px(8)); d.setLayerInset(2, px(15), px(15), px(15), px(15)); c.setBackground(d); }
-            else c.setBackground(new android.graphics.drawable.InsetDrawable(in, px(15)));
+            View c = new View(this); c.setBackground(on ? ringed(GameLook.GOLD, 36) : new android.graphics.drawable.InsetDrawable(round(GameLook.CARD, 36), px(11)));
             c.setContentDescription(S.tv(k[0])); root.addView(c, scene.box(w, 226, x, y));
             line(S.tv(k[0]), 68, GameLook.WORD, true, w - 90, 104, x + 45, y + 28); line(S.tv(k[1]), 40, GameLook.WORD, false, w - 90, 60, x + 45, y + 134);
         }
         hintsAt = 132; hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("ابدأ"), S.t("رجوع"), S.t("الإعدادات"));
     }
     private void turnsAsk() {
-        clay(); boolean mark = turns.marked >= 0;
+        gameGround(); boolean mark = turns.marked >= 0;
         String head = alone() ? asked() : turns.draw() ? S.t("تعادل! سؤال زيادة: %s", names[turns.turn]) : TeamTurnView.to("السؤال لـ %s", names[turns.turn]);
         view.ask(turns, head, options(), mark ? S.t("اضغط اختيار مرة ثانية للتأكيد") : alone() ? S.t("اختر الجواب") : turns.draw() ? asked() : round1() + (en ? ": " : "، ") + asked(), null);
         quote(TeamTurnView.MID_W, 212, TeamTurnView.MID_X, 240, 84); timeAt(640, 640, 219);
@@ -247,18 +244,18 @@ public class WhoSaidActivity extends ChoiceActivity {
         hintsAt = 96; hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), mark && turns.marked == view.sel ? S.t("تأكيد") : S.t("اختر"), S.t("رجوع"), S.t("إيقاف"));
     }
     private void turnsAnswer() {
-        clay(); int to = turns.after(); boolean ok = turns.wasRight(); String how = ok ? alone() ? S.t("جوابك صح") : TeamTurnView.to("صح، نقطة لـ %s", names[turns.turn]) : null, then = alone() || to < 0 ? null : TeamTurnView.to("السؤال الجاي لـ %s", names[to]);
+        gameGround(); int to = turns.after(); boolean ok = turns.wasRight(); String how = ok ? alone() ? S.t("جوابك صح") : TeamTurnView.to("صح، نقطة لـ %s", names[turns.turn]) : null, then = alone() || to < 0 ? null : TeamTurnView.to("السؤال الجاي لـ %s", names[to]);
         view.answer(turns, S.tv(TOLD[q.item.ask]), who(), ar(q.item.about), how == null ? then : then == null ? how : how + (en ? ". " : "، ") + then, to < 0 ? S.t("النتيجة") : S.t("كمّل"), null);
         hints(S.t("اختيار"), to < 0 ? S.t("النتيجة") : S.t("كمّل"), S.t("رجوع"), S.t("إيقاف"));
     }
     private void phonesAsk() {
-        clay(); badge(round1()); line(asked(), 92, GameLook.WHITE, true, 1000, 130, 460, 84);
+        gameGround(); badge(round1()); line(asked(), 92, GameLook.WHITE, true, 1000, 130, 460, 84);
         quote(1620, 320, 150, 232, 120); line(S.t("جاوب %s من %s", num(game.answers()), num(game.players)), 40, GameLook.LAMP, false, 900, 58, 510, 566); timeAt(640, 640, 636);
         everyone(680, false);
         hints(S.t("اختيار"), S.t("اكشف الجواب"), S.t("رجوع"), S.t("إيقاف"));
     }
     private void phonesAnswer() {
-        clay(); line(S.tv(TOLD[q.item.ask]), 92, GameLook.WHITE, true, 1300, 130, 310, 84);
+        gameGround(); line(S.tv(TOLD[q.item.ask]), 92, GameLook.WHITE, true, 1300, 130, 310, 84);
         FrameLayout f = new FrameLayout(this); f.setBackground(round(GameLook.GOLD, 44)); TextView v = centered(who(), fitLine(who(), 120, 1500), GameLook.WORD, true); v.setSingleLine(true); v.setPadding(0, 0, 0, px(8)); f.addView(v, new FrameLayout.LayoutParams(-1, -1)); root.addView(f, scene.box(1620, 210, 150, 232));
         line(ar(q.item.about), 54, GameLook.LAMP, false, 1620, 84, 150, 456); root.addView(pill(S.t("كمّل"), 46, true, true), scene.box(380, 104, 770, 556));
         everyone(680, true);

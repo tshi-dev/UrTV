@@ -37,10 +37,13 @@ public final class PhoneRoomTest {
                 case "pick": r.card(seat, GamePhoneRoom.PICK, "", "tiles", "note", new String[]{"3|5", "1|1", "6|2"}, new int[]{0, 2}, -1); break;
                 case "text": r.card(seat, GamePhoneRoom.TEXT, "", "who?", "", txt.isEmpty() ? new String[]{"one"} : txt.split(","), null, -1); break;
                 case "typed": { String[] t = r.typed(seat); System.out.println("TYPED " + (t == null ? "none" : String.join("|", t))); break; }
-                case "tiles": case "hold": case "say": case "faces": {   // `<title>~<text>~<opts,>~<acts,>~<x json>`: the whole-game cards as the TV writes them
+                case "tiles": case "hold": case "say": case "faces": case "picks": {   // `<title>~<text>~<opts,>~<acts,>~<x json>`: the whole-game cards as the TV writes them
                     String[] f = txt.split("~", -1); String[] o = f[2].isEmpty() ? null : f[2].split(","); int[] ac = f[3].isEmpty() ? null : Arrays.stream(f[3].split(",")).mapToInt(Integer::parseInt).toArray();
-                    r.card(seat, w[0].equals("tiles") ? GamePhoneRoom.TILES : w[0].equals("hold") ? GamePhoneRoom.HOLD : w[0].equals("say") ? GamePhoneRoom.SAY : GamePhoneRoom.VOTE, f[0], f[1], "", o, ac, w[0].equals("faces") ? seat : -1, f[4]); break;
+                    r.card(seat, w[0].equals("tiles") ? GamePhoneRoom.TILES : w[0].equals("hold") ? GamePhoneRoom.HOLD : w[0].equals("say") ? GamePhoneRoom.SAY : w[0].equals("picks") ? GamePhoneRoom.PICK : GamePhoneRoom.VOTE, f[0], f[1], "", o, ac, w[0].equals("faces") ? seat : -1, f[4]); break;
                 }
+                case "keys": r.card(seat, GamePhoneRoom.KEYS, "", "المحاولة ٢ من ٦", "", null, java.util.stream.IntStream.range(0, 33).toArray(), -1, txt); break;
+                case "more": r.more(seat, txt); break;
+                case "ground": r.ground(0xFF0C3E2E, 0xFF1B6B50); break;
                 case "simple": r.simple(seat == 1); break;
                 case "person": System.out.println("PERSON " + GamePeople.IDS[r.person(seat)] + " " + r.color(seat)); break;
                 case "state": System.out.println("STATE " + r.stateFor(r.tokenOf(seat), false)); break;

@@ -7,7 +7,7 @@ A known saying or a line of verse, and who said it among four names. One to ten 
 - **What is asked** is chosen on its own page after «ابدأ» («وش تبون؟»): Saudi words, poetry, proverbs, the world, or a mix. It is remembered.
 - **The question fits the item** (`WhoSaidGame`): a saying asks «من قالها؟», a verse «من قائل البيت؟», a proverb «من قالها أول؟» and its answer is «يقال إن أول من قالها», a song «من كتب الكلمات؟», a line from a book «من كتبها؟». The bank decides, never the screen.
 - **Respect**: kings, scholars and poets are here by name only: no picture or drawing of a real person, no joke, no sad sound, no mark of a mistake. A wrong answer shows the right name and the line about it, in silence. Keep this when you change the screens.
-- **No repeats** (`Deal`): what this TV has not asked comes first, then what was asked longest ago; never the same answer twice in a row when another is there. The right name stands equally often in each of the four places.
+- **No repeats** (`Deal`): one person is the answer once in a round while the chosen kind still has somebody else (17 of the 71 verses are al-Mutanabbi's). Inside that, what this TV has not asked comes first, then what was asked longest ago; so a question comes back early only when every new one is by somebody the round already had. The right name stands equally often in each of the four places.
 - **In English** the words and names stay Arabic, and the setup says so.
 
 ## The content

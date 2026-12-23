@@ -35,7 +35,7 @@ SECRET_PHONE = {
     "forehead": ("ForeheadActivity.java", ["phones.room.card(seat, GamePhoneRoom.TILT, names[game.team()], game.word", 'S.t("الكلمة على الجوال فقط")']),
     "liar": ("LiarActivity.java", ['phones.room.card(i, GamePhoneRoom.SECRET, names[i], S.t("اكذب: اخترع قصة")', 'phones.room.card(i, GamePhoneRoom.SECRET, names[i], S.t("احكِ قصة حقيقية")']),
     "link": ("LinkActivity.java", ["phones.room.card(s, GamePhoneRoom.KEY, names[team - 1], game.keyString()"]),
-    "night": ("NightActivity.java", ["phones.room.card(i, GamePhoneRoom.SECRET, names[i], text, note, null, null, -1);", "phones.room.card(p, GamePhoneRoom.SECRET, names[p], w ?"]),
+    "night": ("NightActivity.java", ["cards[p] = phones.room.card(p, GamePhoneRoom.HOLD, names[p], word,", "secret(i, roleWord(i), roleNote(i),"]),
     "draw": ("DrawActivity.java", ["if (i == d) phones.room.card(i, GamePhoneRoom.DRAW, S.t(\"ارسم\"), w.text(en)"]),
     "author": ("AuthorActivity.java", ['S.t("اكتب إجابة قصيرة، ولا أحد يعرف أنها لك")']),
 }
@@ -77,10 +77,10 @@ base = src("GameActivity.java")
 check("the room shows «نلعب بالريموت» only when the game has a remote way, and OK on it takes that way",
       "boolean can = missing <= 0, way = remoteWay() != null;" in base and 'if (way) root.addView(pill(S.t("نلعب بالريموت")' in base and "Runnable go = remoteWay();" in base and "protected Runnable remoteWay() { return null; }" in base)
 check("the switch while playing (the owner, 23 Dec 2026): the pause card has «كمّلوا بالريموت» / «كمّلوا بالجوالات» only for a game that has the other way, says whether the points stay, and remembers the choice",
-      "otherWay() == null ? new int[] {GO_ON, END_ROUND, HOME} : new int[] {GO_ON, SWITCH, END_ROUND, HOME}" in base and 'phones != null ? S.t("كمّلوا بالريموت") : S.t("كمّلوا بالجوالات")' in base and 'S.t("بنفس النقاط") : S.t("الجولة تبدأ من جديد")' in base
-      and "private Runnable otherWay() { return phones != null ? remoteWay() : phonesWay(); }" in base and "phonesPicked(toPhones ? 1 : 0)" in base and base.count("phonesPicked(") >= 5)
+      "otherWay() == null ? new int[] {GO_ON, END_ROUND, HOME} : new int[] {GO_ON, SWITCH, END_ROUND, HOME}" in base and 'onPhonesNow() ? S.t("كمّلوا بالريموت") : S.t("كمّلوا بالجوالات")' in base and 'S.t("بنفس النقاط") : S.t("الجولة تبدأ من جديد")' in base
+      and "private Runnable otherWay() { return onPhonesNow() ? remoteWay() : phonesWay(); }" in base and "protected boolean onPhonesNow() { return phones != null; }" in base and "phonesPicked(toPhones ? 1 : 0)" in base and base.count("phonesPicked(") >= 5)
 check("no dead end: with every phone out of a round (all left, or silent for a minute) the pause card opens by itself on «كمّلوا بالريموت», and closes by itself when a phone is back; no network leaves the round as it is",
-      "phones.room.active() == 0 || now - goneAt >= GONE_MS" in base and "gone = true; openPause(); pauseSel = 1; redraw();" in base and "if (gone && pauseCard) closePause();" in base and "if (toPhones && QuizActivity.lanAddress() == null)" in base)
+      "in[0] == 0 || now - goneAt >= GONE_MS" in base and "new int[] {phones.room.active()," in base and "gone = true; openPause(); pauseSel = 1; redraw();" in base and "if (gone && pauseCard) closePause();" in base and "if (toPhones && QuizActivity.lanAddress() == null)" in base)
 check("a remote screen that is a page of its own («نادوا الجواب», «على جبيني» behind the back) goes back to its game's phone room",
       all('putExtra("room", true)' in src(f) and "protected Runnable phonesWay()" in src(f) for f in ("CallAloudActivity.java", "CharadesActivity.java")) and 'getBooleanExtra("room", false)' in base)
 check("the engine games (from the release file) are played with phones only: no remote way, the room as every game",
@@ -88,7 +88,7 @@ check("the engine games (from the release file) are played with phones only: no 
 ca = src("CallAloudActivity.java")
 check("«نادوا الجواب» (the remote of emoji, logic, verses, sums) is plainly a new page: its own small line and the focus on «الفرق», the one choice the phone game had not",
       '@Override protected String setupLine() { return S.t("بالريموت: كم فريق يلعب؟"); }' in ca and 'chips.row = chips.rows.indexOf(chips.get("sides")); chips.col = chips.picked("sides");' in ca
-      and "title(gameName(), setupLine());" in base and 'protected String setupLine() { return S.t("جهّز اللعبة"); }' in base)
+      and "String line = setupLine();" in base and "? line : wayWord(way)" in base and 'protected String setupLine() { return S.t("جهّز اللعبة"); }' in base)
 check("its words have their mark and their English", 'S.n("بالريموت: كم فريق يلعب؟")' in src("Words.java") and "بالريموت: كم فريق يلعب؟\tOn the remote: how many teams?" in (ROOT / "i18n/en/saver.tsv").read_text(encoding="utf-8"))
 
 # the doc's table is the registry's

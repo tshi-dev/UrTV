@@ -58,19 +58,21 @@ public final class WhoSaidGame {
 
     /**
      * The questions of one round. Never the same one again before the others of what was chosen were asked: first those this TV has not asked (`recent`: what it asked, the newest first), then the one asked longest ago.
-     * Two after each other have not the same answer while there is another. The right name comes in all four places as often as in any other: a bag of the four, shuffled, and a new one when it is empty.
+     * One person is the answer once in a round while what was chosen still has somebody else, even if somebody else's question then comes back sooner; after that, not twice in a row. The right name comes in all four places as often as in any other: a bag of the four, shuffled, and a new one when it is empty.
      */
     public static final class Deal {
-        private final List<Item> left; private final List<String> recent; private final Random rnd; private final List<Integer> places = new ArrayList<>(); private String last = "";
+        private final List<Item> left; private final List<String> recent; private final Random rnd; private final List<Integer> places = new ArrayList<>(); private final Set<String> asked = new HashSet<>(); private String last = "";
         public Deal(List<Item> all, int kind, List<String> recent, Random rnd) { left = new ArrayList<>(of(all, kind)); this.recent = new ArrayList<>(recent); this.rnd = rnd; }
         public int left() { return left.size(); }
         /** the next question, null when all of them were asked in this round */
         public Question next() {
-            List<Item> fresh = new ArrayList<>(), other = new ArrayList<>(); Item oldest = null; int at = -1;
-            for (Item i : left) { int r = recent.indexOf(i.id); if (r < 0) { fresh.add(i); if (!i.who.equals(last)) other.add(i); } else if (r > at) { at = r; oldest = i; } }
-            if (!other.isEmpty()) fresh = other;
+            List<Item> from = new ArrayList<>(); for (Item i : left) if (!asked.contains(i.who)) from.add(i);
+            if (from.isEmpty()) for (Item i : left) if (!i.who.equals(last)) from.add(i);
+            if (from.isEmpty()) from = left;
+            List<Item> fresh = new ArrayList<>(); Item oldest = null; int at = -1;
+            for (Item i : from) { int r = recent.indexOf(i.id); if (r < 0) fresh.add(i); else if (r > at) { at = r; oldest = i; } }
             Item it = fresh.isEmpty() ? oldest : fresh.get(rnd.nextInt(fresh.size())); if (it == null) return null;
-            left.remove(it); last = it.who;
+            left.remove(it); last = it.who; asked.add(it.who);
             if (places.isEmpty()) { for (int i = 0; i < OPTIONS; i++) places.add(i); Collections.shuffle(places, rnd); }
             List<String> o = new ArrayList<>(it.wrong); Collections.shuffle(o, rnd); int place = places.remove(0); o.add(place, it.who);
             return new Question(it, o, place);
