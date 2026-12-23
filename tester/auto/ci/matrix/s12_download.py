@@ -3,6 +3,7 @@ It has to stay the main screen: after Home from other apps, after a wait, after 
   by hand  the person picks UrTV as the TV's Home; UrTV asks for the remote's trial, done here with keys only
   setup    «إعداد تلفزيوني» on the TV, no computer: the TV talks to its own adb; the trial in the middle is the same
 adb only watches and presses keys here. What the person does with a mouse or a settings switch and what had to be done by a command is said in the results."""
+import adbbridge
 import functools
 import html
 import http.server
@@ -168,7 +169,7 @@ def stays(tag):
     look = shot(f"12-{tag.replace(' ', '-').replace(':', '')}")
     if blank(look):
         bad.append(f"{look[0]:.0%} black")
-    result(f"12 {tag}: Home opens UrTV", "FAIL" if bad else "PASS", "; ".join(bad) or f"4 of 4 presses, the last after two minutes; HOME resolves to {resolves()}, state {trust()[0]}")
+    result(f"12 {tag}: Home opens UrTV", "FAIL" if bad else "PASS", "; ".join(bad) or f"4 of 4 presses, the last after two minutes; HOME resolves to {resolves()}, held by {holder()}, state {trust()[0]}")
     return not bad
 
 
@@ -178,11 +179,13 @@ def restart(tag):
         result(f"12 {tag}", "SKIP", "the emulator did not come back: the machine, not the app")
         return False
     out("logcat -G 8M")
+    if STATE.get("bridge"):
+        adbbridge.up()
     ok, f = ours_in_front(90)
     time.sleep(40)   # what our boot receivers do, and the TV's own home, have had their time
     f = front()
     ok = f.startswith(HOME + "/.MainActivity")
-    result(f"12 {tag}: UrTV comes up by itself", "PASS" if ok else "FAIL", f"{f} in front, HOME resolves to {resolves()}, state {trust()[0]}")
+    result(f"12 {tag}: UrTV comes up by itself", "PASS" if ok else "FAIL", f"{f} in front, HOME resolves to {resolves()}, held by {holder()}, state {trust()[0]}")
     return ok
 
 
@@ -206,6 +209,15 @@ def get_all(tag, new=""):
     return True
 
 
+def holder():
+    """who holds the HOME role (Android 10+): a Google TV resolves HOME to its own home whoever holds it"""
+    return out("cmd role get-role-holders android.app.role.HOME 2> /dev/null || cmd role holders android.app.role.HOME 2> /dev/null").strip() or out("dumpsys role | grep -A3 'android.app.role.HOME' | grep -o 'holders=.*'").strip()
+
+
+def ours_is_home():
+    return resolves().startswith(HOME) or HOME in holder()
+
+
 def pick_by_hand():
     """the person makes UrTV the TV's Home in the TV's own settings; an image with no such page: the same choice by a command, and said so"""
     names = ("تلفزيونك", "urtv")
@@ -221,7 +233,7 @@ def pick_by_hand():
                 tap(hit[0])
                 time.sleep(3)
                 press(ALLOW, 1)
-                if resolves().startswith(HOME):
+                if ours_is_home():
                     return "in the TV's settings"
                 break
             key("DPAD_DOWN")
@@ -260,8 +272,11 @@ def own_adb():
             subprocess.run(["adb", "unroot"], capture_output=True, timeout=60)   # a person's TV gives the app a plain shell, never root
             time.sleep(6)
             adb("wait-for-device", timeout=60)
-            return "opened with " + cmd if "OPEN" in out(probe, 15) else ""
-    return ""
+            if "OPEN" in out(probe, 15):
+                return "opened with " + cmd
+    adbbridge.start()   # Android 11 and older images: their adb hears the computer only
+    STATE["bridge"] = True
+    return "through the computer (no permission question)" if "OPEN" in out(probe, 15) else ""
 
 
 def by_hand():
@@ -272,16 +287,17 @@ def by_hand():
     time.sleep(15)
     shot("12-first-open")
     how = pick_by_hand()
-    if not resolves().startswith(HOME):   # the TV's own home stands above every other (its priority): no app can be picked over it, by anybody
-        out(f"am start -W -n {HOME_ACT}", 60)
-        ok, f = ours_in_front()
-        result("12 by hand", "INFO" if ok else "FAIL", f"this TV lets nobody pick another home: {resolves()} stays; UrTV opens as an app: {f}. The setup is the way")
-        return
     go_home()
     time.sleep(8)
     shot("12-first-home")
+    f = front()
+    if not f.startswith(HOME):   # the TV's own home stands above every other for the Home button (its priority), whatever the person picked
+        out(f"am start -W -n {HOME_ACT}", 60)
+        ok, app = ours_in_front()
+        result("12 by hand", "INFO" if ok else "FAIL", f"UrTV picked {how}, holder {holder() or 'not known'}, but this TV's Home button opens {f}; UrTV opens as an app: {app}. The setup is the way")
+        return
     state, why = do_trial()
-    result("12 by hand: the remote's trial", "PASS" if state == "PASSED" else "FAIL", f"UrTV picked {how}; {state}: {why}; now {front()}, HOME resolves to {resolves()}")
+    result("12 by hand: the remote's trial", "PASS" if state == "PASSED" else "FAIL", f"UrTV picked {how}; {state}: {why}; now {front()}, HOME resolves to {resolves()}, held by {holder()}")
     if state != "PASSED":
         return
     stays("by hand")
@@ -318,6 +334,8 @@ def setup():
         time.sleep(3)
         if adb("get-state", timeout=20)[0] != 0:   # the setup restarted the TV
             wait_boot()
+            if STATE.get("bridge"):
+                adbbridge.up()
             continue
         prompts()
         trial_step(done)
@@ -341,7 +359,7 @@ def setup():
     state, step, why = trust()
     ok = state == "PASSED"
     result("12 setup on the TV makes UrTV the main screen", "PASS" if ok else "FAIL",
-           f"adb on the TV: {port}; pressed {began}, plan accepted {start}, {end or 'no end page'} after {time.monotonic() - t:.0f} s; {state} {step} {why}, trial {done}; HOME resolves to {resolves()}; last words: {' / '.join(said[-3:])[:300]}")
+           f"adb on the TV: {port}; pressed {began}, plan accepted {start}, {end or 'no end page'} after {time.monotonic() - t:.0f} s; {state} {step} {why}, trial {done}; HOME resolves to {resolves()}, held by {holder()}; last words: {' / '.join(said[-3:])[:300]}")
     if ok:
         press(("done", "تم"), 3)
         stays("setup")
