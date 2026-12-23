@@ -31,7 +31,7 @@ public final class ReciterTest {
     public static void main(String[] a) throws Exception {
         String table = new String(Files.readAllBytes(new File(a[0]).toPath()), StandardCharsets.UTF_8);
         List<ReciterClips.Clip> all = ReciterClips.parse(table);
-        table(all, table); phones(all); remote(); sound(); store(all); network();
+        table(all, table); phones(all); remote(); sound(); failing(); store(all); network();
         System.out.println(failed == 0 ? "ALL OK" : failed + " FAILED"); System.exit(failed == 0 ? 0 : 1);
     }
 
@@ -107,6 +107,12 @@ public final class ReciterTest {
         check("an adhan while they think: their time stands still, and a verse asked for then waits", !g.loss(false) && g.busy()); g.want(); check("and it waits until the adhan is over", !g.mayAsk() && g.gain() && g.mayAsk());
         g.granted(); check("another app takes the sound for good: only OK brings the verse back", g.loss(true) && g.needsOk() && !g.mayAsk() && g.ok() && g.mayAsk() && g.granted()); g.over(); g.loss(true); check("taken for good while they think: the time goes on, the next verse may ask again", !g.busy()); g.want(); check("the next verse asks", g.mayAsk());
         g.idle(); check("the pause card: silent, nothing waits", g.state() == VerseGate.State.IDLE && !g.busy() && !g.loss(false));
+    }
+
+    static void failing() {
+        VerseGate g = new VerseGate(); g.want(); g.granted(); check("the player gave up once: the verse waits and is asked for again", g.failed() && g.state() == VerseGate.State.WAIT && g.mayAsk() && g.busy());
+        check("an adhan before the second try: it waits for the adhan", !g.loss(false) && !g.mayAsk() && g.gain() && g.granted()); check("the second time the clip is the one at fault", !g.failed());
+        g.idle(); g.want(); g.granted(); check("the next verse has its own second try", g.failed());
     }
 
     // ---------------------------------------------------------------- the store
