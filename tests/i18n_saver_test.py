@@ -260,4 +260,22 @@ else:
     over = [f"{table[n]} {width(table[n] + ' (20/20)', 21):.0f}>{row_text:.0f}" for n in names if n in table and width(table[n] + " (20/20)", 21) > row_text]
     check(f"every row's name fits on its one line in English, with a count after it (21 sp, {row_text:.0f} dp)", not over, over)
 
+# R-680, R-681 (the owner, 24 Dec 2026): no « » or “ ” in what a person reads: every text of the app's code, its English, the bundled questions. Kept: «من قالها؟»'s sayings (a real quotation);
+# not on a screen: the errors of a game's file and of the computer's commands
+MARKS = re.compile("[«»“”]")
+KEPT = {"WhoSaidActivity.java": 1, "GameDef.java": 2, "SaverReceiver.java": 2}
+marked = {}
+for f in sorted((ROOT / "android/app/src/main/java").rglob("*.java")):
+    k = sum(bool(MARKS.search(l)) for l in tr.strip_comments(f.read_text(encoding="utf-8")).split("\n"))
+    if k != KEPT.get(f.name, 0): marked[f.name] = k
+check("no quotation marks round names in the app's own words", not marked, marked)
+check("nor in the table (Arabic or English)", not [a for _, a, e in tr.parse((ROOT / "i18n/en/saver.tsv").read_text(encoding="utf-8")) if MARKS.search(a + e)])
+sys.path.insert(0, str(ROOT / "games/tools"))
+banks = {str(f.relative_to(ROOT)): f.read_text(encoding="utf-8") for d in ("assets/quiz", "assets/games") for f in sorted((ROOT / d).glob("*.json"))}
+try:
+    import pack_bundle
+    banks.update({f.name: pack_bundle.unpack(f.stem, f.read_bytes()).decode("utf-8") for f in sorted((ROOT / "assets/games").glob("*.gb"))})
+except ImportError: print("SKIP the packed banks: no cryptography module here")
+check("nor in the bundled questions and packs", not [n for n, t in banks.items() if MARKS.search(t)], [n for n, t in banks.items() if MARKS.search(t)])
+
 sys.exit(1 if failed else 0)

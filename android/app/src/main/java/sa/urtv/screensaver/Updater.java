@@ -259,7 +259,7 @@ final class Updater {
         out.add("الإصدار الحالي: " + arabic(Versions.withBuild(BuildConfig.MARKETING, mine)));   // «٤٫٢ (١٧٤)»: the name, then the build
         out.add("الإصدار المتاح: " + available);
         if (back) out.add(BACK_LINE);
-        out.add("طريقة التحديث: اطلب من مساعد الذكاء الاصطناعي «حدّث تلفزيوني»، وإعداداتك كلها تبقى.");
+        out.add("طريقة التحديث: اطلب من مساعد الذكاء الاصطناعي يحدّث تلفزيونك، وإعداداتك كلها تبقى.");
         return out.toArray(new String[0]);
     }
 

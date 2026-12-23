@@ -110,7 +110,7 @@ public class LinkActivity extends PartyActivity {
         int t = game.turn;
         if (i == LinkGame.CELLS) { said = S.t("%s أنهوا دورهم", names[t - 1]); last = -1; game.pass(); } else {
             if (!game.guess(i)) return false; last = i; int k = game.key[i];
-            said = k == LinkGame.END ? S.t("«%s» كلمة النهاية!", word(i)) : k == t ? S.t("صح! «%s» لكم", word(i)) : k == LinkGame.NONE ? S.t("«%s» ما هي لأحد", word(i)) : S.t("«%s» من كلمات %s", word(i), names[k - 1]);
+            said = k == LinkGame.END ? S.t("كلمة النهاية: %s!", word(i)) : k == t ? S.t("صح! كلمة %s لكم", word(i)) : k == LinkGame.NONE ? S.t("كلمة %s ما هي لأحد", word(i)) : S.t("كلمة %s من كلمات %s", word(i), names[k - 1]);
         }
         if (game.phase == LinkGame.Phase.END) { play(QuizSound.FANFARE); keep(); sendCards(); go(Screen.BOARD); return true; }
         if (last >= 0 && game.key[last] == t) play(QuizSound.CHIME);   // a wrong word is silent
@@ -171,7 +171,7 @@ public class LinkActivity extends PartyActivity {
                 hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("اكشف الكلمة"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             }
             case TURN: board(said, next, false); hints(S.t("اختيار"), S.t("كمّلوا"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
-            case BOARD: board(game.winner == 0 ? S.t("خلصت اللعبة") : S.t("الفوز لـ %s", names[game.winner - 1]), game.lostByEnd ? S.t("«%s» كلمة النهاية!", word(last)) : S.t("هذا المفتاح كله"), true); hints(S.t("اختيار"), S.t("النتيجة النهائية")); return;
+            case BOARD: board(game.winner == 0 ? S.t("خلصت اللعبة") : S.t("الفوز لـ %s", names[game.winner - 1]), game.lostByEnd ? S.t("كلمة النهاية: %s!", word(last)) : S.t("هذا المفتاح كله"), true); hints(S.t("اختيار"), S.t("النتيجة النهائية")); return;
             default: end();
         }
     }

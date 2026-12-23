@@ -9,7 +9,7 @@ final class LiteSuggest {
     private LiteSuggest() { }
 
     static final String TITLE = "اقتراح: الوضع الخفيف";
-    static final String WHY = "هذا التلفزيون بطيء شوي. «الوضع الخفيف» يخفف الحركات والصور حتى يمشي أسرع. تبي نشغّله؟";
+    static final String WHY = "هذا التلفزيون بطيء شوي. الوضع الخفيف يخفف الحركات والصور حتى يمشي أسرع. تبي نشغّله؟";
     static final String YES = "شغّله";
 
     /** the rule: the row is on «تلقائي», not asked before, the TV is not light already, and it looks weak (little memory, few cores or a slow processor) */
