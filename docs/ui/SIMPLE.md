@@ -94,7 +94,7 @@ a 4.5 decision for the owner.
   - Thmanyah instead of system sans-serif.
 - **The on-TV setup** (the owner's one box, docs/mockups/compact-setup-v2). The box and its one text style stay.
   - **The start** reads three things before its button: the welcome, the USB-debugging path, and the rescue QR with Downloader
-    steps. Make the welcome one line and «جهّز كل شي». The USB path becomes a step of its own, shown only when debugging is off.
+    steps. Make the welcome one line and «ابدأ». The USB path becomes a step of its own, shown only when debugging is off.
     The rescue QR moves to its own page before the work («صوّر هذا عشان لو احتجته»).
   - **The plan** lists five technical lines («نسخة احتياطية»، «أذونات»، «القائمة الآمنة»). Use three plain lines of what changes
     for them. The SmartTube offer moves after the setup.

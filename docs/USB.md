@@ -10,7 +10,7 @@ Since 4.3 these viewers are in `optimize/lists/keep.txt`: no list turns them off
 
 ## What to do, in order
 
-1. **Turn the viewer back on** (a TV set up before 4.3): `optimize/keep.sh` (or, on the TV, «إعداد تلفزيوني» → «جهّز كل شي»: its step
+1. **Turn the viewer back on** (a TV set up before 4.3): `optimize/keep.sh` (or, on the TV, «إعداد تلفزيوني» → «ابدأ»: its step
    «الميزات المحمية» does the same). It only turns back on what keep.txt lists; nothing else changes.
 2. **Open it from the apps row**: «الملفات», «Media Center» or the maker's name for it. A stick is not opened by the home screen itself.
 3. **The stick's format**: most TVs read **FAT32** and **exFAT**; many read **NTFS** only to play, some not at all. If the TV says nothing

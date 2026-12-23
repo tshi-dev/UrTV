@@ -31,7 +31,7 @@ check("no id of the TV, no network, no account is read", not re.search(r"ANDROID
 check("a report that fails never ends a run, and is not made on the run's or the screen's thread", "} catch (RuntimeException ignored) { }   // a report is never worth a run" in run and "new Thread(() -> ProblemSender.note(app, wrong, whole)" in src["SetupHost"] and "new Thread(() -> {" in send)
 doc = (ROOT / "docs/PROBLEM-REPORTS.md").read_text(encoding="utf-8")
 log = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-check("the changelog (the release's notes) says the tick as it is: the setup starts only with it, never «asked once»", "«أوافق»، والإعداد ما يبدأ إلا إذا علّمت عليه" in log and "يوصلنا إذا سمحت" not in log and "only if you say yes; asked once" not in log)
+check("the changelog (the release's notes) says the tick as it is: the setup starts only with it, never «asked once»", "مربع مكتوب عليه أوافق، والإعداد ما يبدأ إلا إذا علّمت عليه" in log and "يوصلنا إذا سمحت" not in log and "only if you say yes; asked once" not in log)
 check("the docs say it", "c.zadhm.com/r" in doc and "PROBLEM-REPORTS.md" in (ROOT / "docs/NETWORK.md").read_text(encoding="utf-8"))
 
 if not shutil.which("javac"):
