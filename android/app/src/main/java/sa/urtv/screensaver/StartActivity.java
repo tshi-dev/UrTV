@@ -28,7 +28,7 @@ import java.util.List;
  * app (assets/starts), decoded once, off nothing heavy: a screen opened by a person, not the home.
  */
 public class StartActivity extends Activity {
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(ScreenFit.fit(b)); }   // a TV that says twice its density
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }   // a TV that says twice its density
 
     static final String EXTRA_WELCOME = "welcome";
     private Prefs prefs;

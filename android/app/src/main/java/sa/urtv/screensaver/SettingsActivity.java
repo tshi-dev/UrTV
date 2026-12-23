@@ -307,7 +307,7 @@ public class SettingsActivity extends Activity {
         AdGate.ask(this, a -> {
             if (!a.zadhm) {
                 boolean had = adHas();
-                if (adLine != null) { root.removeView(adLine); adLine = null; }
+                if (adLine != null) { root.removeView(adLine); adLine = null; adWay(); }
                 adRoom(false);
                 if (had) adDown();
                 return;
@@ -1431,14 +1431,17 @@ public class SettingsActivity extends Activity {
 
     /** a picture of the app (assets) into the view, the one before it let go (on the pictures' thread; the view keeps its old one until the new one is here) */
     private void setAssetPicture(final ImageView v, final String path) {
+        v.setTag(path);   // what it is to show now: a slow one that comes after another was asked for is dropped
         pics.execute(() -> {
             Bitmap b = null;
             try (InputStream in = getAssets().open(path)) { b = android.graphics.BitmapFactory.decodeStream(in); } catch (java.io.IOException | RuntimeException | OutOfMemoryError e) { }
             final Bitmap got = b;
             runOnUiThread(() -> {
+                if (isDestroyed() || !path.equals(v.getTag())) { if (got != null) got.recycle(); return; }
                 android.graphics.drawable.Drawable old = v.getDrawable();
+                Bitmap was = old instanceof android.graphics.drawable.BitmapDrawable ? ((android.graphics.drawable.BitmapDrawable) old).getBitmap() : null;
                 v.setImageBitmap(got);
-                if (old instanceof android.graphics.drawable.BitmapDrawable && ((android.graphics.drawable.BitmapDrawable) old).getBitmap() != got) ((android.graphics.drawable.BitmapDrawable) old).getBitmap().recycle();
+                if (was != null && was != got && (th == null || !th.isHome(was))) was.recycle();   // the home's own picture is shown again later («tvOS»'s settings): never let go here
             });
         });
     }

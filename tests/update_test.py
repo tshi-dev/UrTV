@@ -56,7 +56,8 @@ check("free space, Wi-Fi or Ethernet, and the signer are all checked before «av
 check("install does nothing unless the checks ran and passed (state «available» with files ready)",
       re.search(r'if \(!found && \(!state\.equals\("available"\) \|\| ready\.isEmpty\(\)\)\) return status\(\);', upd) is not None, "")
 check("Rescue is visible and requires an existing installation", '<package android:name="sa.urtv.rescue" />' in manifest
-      and "if (UpdateRules.isRequired(apk[0]) || installedCode(c, apk[0]) < 0) continue;" in upd and "if (installedCode(c, apk[0]) >= 0) installed.put(" in upd and "UpdateOrder.RESCUE.equals(pkg) ? PackageInstaller.SessionParams.MODE_INHERIT_EXISTING" in install_next)
+      and "if (UpdateRules.isRequired(apk[0]) || installedCode(c, apk[0]) < 0) continue;" in upd and "if (installedCode(c, apk[0]) >= 0) installed.put(" in upd and "SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)" in install_next and "MODE_INHERIT_EXISTING" not in upd
+      and "PackageInfo installed = pm.getPackageInfo(pkg, flags());" in upd and install_next.index("verify(c, pkg, file)") < install_next.index("createSession("))   # a session that inherits refuses another version code: each update of rescue failed and stopped the home's
 check("the file is checked again right before its own turn", "verify(c, pkg, file)" in install_next, "")
 begin = install_next.find("UpdateRecords.begin(")
 commit = install_next.find("session.commit(")

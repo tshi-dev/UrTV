@@ -71,4 +71,9 @@ check("the picture's numbers: a list of 860 and a preview of 760 between the hom
       "WIDTH = 1676, LIST = 860, PREVIEW = 760" in th and "ROW = 74, GAP = 8, GROUP = 16" in th and "Math.round(v * sh / 1080f)" in th and "Math.min(1.15f," in th)
 check("no file, network or provider work added: TvosStyle is colours and numbers only", not any(w in ts for w in ("File", "ContentResolver", "Thread", "http", "query(")))
 check("no «·» or «•» in the tvOS words", not any(d in "".join(re.findall(r'"([^"]*)"', ts + th)) for d in "·•"))
+pic = cut(st, "private void setAssetPicture(", "\n    /**")
+check("the home's own picture is shown again and again: no other picture lets it go (a recycled one drawn again closed the settings), and a slow one that comes late is dropped",
+      "(th == null || !th.isHome(was))) was.recycle();" in pic and pic.index("path.equals(v.getTag())") < pic.index("v.setImageBitmap(got)") and th.count("picture.setTag(null)") == 3)
+for f in ("StartActivity.java", "LookPanelActivity.java"):
+    check(f"{f} knows the language when it is the first screen of its process", "super.attachBaseContext(S.wrap(b));" in read(APP / f))
 sys.exit(1 if failed else 0)

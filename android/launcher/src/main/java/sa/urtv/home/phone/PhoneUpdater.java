@@ -613,8 +613,7 @@ public final class PhoneUpdater {
         int id = -1;
         try {
             installer = c.getPackageManager().getPackageInstaller();
-            PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
-                    UpdateOrder.RESCUE.equals(pkg) ? PackageInstaller.SessionParams.MODE_INHERIT_EXISTING : PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);   // rescue too: a session that inherits must have the installed build's own number, so an update of it always failed, and the home after it never came (verify has just seen that it is installed)
             params.setAppPackageName(pkg);
             id = installer.createSession(params);
             PackageInstaller.Session session = installer.openSession(id);

@@ -14,7 +14,7 @@ final class GamesCopy {
     static final String[] FILES = {"games", "quiz", "gamepacks"};
     /** {name in the copy, file, key in the file, type b|i|s, the highest number allowed} */
     private static final String[][] KEYS = {
-        {"sound", "games", "sound", "b"}, {"night", "games", "night", "i", "1"}, {"palette", "games", "palette", "i", "2"}, {"filter", "games", "filter", "i", "1"},
+        {"sound", "games", "sound", "b"}, {"night", "games", "night", "i", "1"}, {"palette", "games", "palette", "i", "2"}, {"filter", "games", "filter", "i", "1"}, {"simple", "games", "simple", "b"},
         {"quizCat", "quiz", "cat", "s"}, {"quizLevel", "quiz", "level", "i", "3"}, {"quizCount", "quiz", "count", "i", "2"}, {"quizKids", "quiz", "kids", "b"},
         {"quizSound", "quiz", "sound", "b"},
     };

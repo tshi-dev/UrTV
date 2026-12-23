@@ -59,7 +59,7 @@ public final class BackupRule {
     private static final Map<String, Character> CONTROL_KEYS = keys("s", "rows off known layout");
     private static final Map<String, Character> DUAS_KEYS = keys("s", "items");
     /** the games' settings, as the screensaver's GamesCopy names them */
-    private static final Map<String, Character> GAMES_KEYS = keys("b", "sound quizKids quizSound", "i", "night palette filter quizLevel quizCount packMode_*",
+    private static final Map<String, Character> GAMES_KEYS = keys("b", "sound simple quizKids quizSound", "i", "night palette filter quizLevel quizCount packMode_*",
         "s", "quizCat chips_*");
     /** «علّم زر»: taken back only on the same model of TV (key codes differ from one remote to another) */
     private static final Map<String, Character> TAUGHT_KEYS = keys("s", "model keys names");
