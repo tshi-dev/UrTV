@@ -143,7 +143,13 @@ check("the night's two header buttons are pictures only (a moon, a palette; the 
       "GameIcons.MOON" in qg and "GameIcons.PALETTE" in qg and "GameIcons.PHONE" not in qg and "setContentDescription(label[h == MOON ? 0 : 1])" in qg and 'text(label[' not in qg and "static final int PHONE = 0, PALETTE = 1, MOON = 2" in gi and "Path.Op.DIFFERENCE" in gi
       and not re.search(r"0x[0-9A-Fa-f]{8}|Color\.parseColor", gi))
 check("the header has no explaining line (the title, the switch of the simple look, the night's buttons, the banner's place), and the page title's box is taller than its line so the tail of «ع» is not cut",
-      "TextView mode" not in qg and 'text(S.t("الألعاب"), 96, L.ink, true)' in qg and "page.addView(name, at(440, 140, 96, 36))" in qg and "page.addView(sw, at(416, 96, 432, 62))" in qg)
+      "TextView mode" not in qg and 'text(S.t("الألعاب"), 96, L.ink, true)' in qg and "page.addView(name, at(440, 140, 96, 36))" in qg and "page.addView(sw, at(408, 96, 432, 62))" in qg)
+hx = re.search(r"at\(\d+, 96, (\d+), 62\).*?float x = (\d+) \+ (\d+) \+ (\d+);.*?at\((\d+), \5, x, 72\)\); x \+= (\d+);", qg, re.S)
+last = sum(map(int, hx.groups()[1:4])) + int(hx.group(6)) + int(hx.group(5)) if hx else 9999   # the end edge of the second button (the palette, shown at night)
+slot = 1920 - 96 - 800 - 12   # where the banner's view begins: SLOT_X, SLOT_W, TakkaStrip.PAD
+check("the banner beside the title touches no button: with the night on, the palette ends before the banner's ring", hx and "SLOT_W = 800, SLOT_H = 128, SLOT_X = 96" in qg and "PAD = 12" in src("TakkaStrip.java") and last + 8 <= slot, (last, slot))
+check("a late answer about the games finds the one in focus by the row that was drawn, and the keys go by that row too; OK held down opens a game once",
+      "gs = row = shown();" in qg and "row.get(sel).id : null" in qg and "row.get(sel);" in qg and qg.count("shown()") == 4 and "dy > 0 || e.getRepeatCount() > 0) return true;" in qg)
 check("the list has no phones filter (the games' own first row «كيف تلعبون؟» chooses): no filter, no phones extra; every game that has a phone mode is still in PHONE_GAMES, only the packs page is not",
       "filter" not in qg and 'putExtra("phones"' not in qg and "FILTER_WORDS" not in qg
       and {"quiz", "khanat", "missing-word", "letter-hive", "word5", "odd-one", "charades", "domino"} <= set(re.findall(r'"([a-z0-9-]+)"', re.search(r"PHONE_GAMES = \{([^}]*)\}", src("GameRegistry.java")).group(1)))

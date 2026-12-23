@@ -123,8 +123,7 @@ public class QuizGamesActivity extends Activity {
     /** nothing is drawn behind another screen: an answer that comes then is taken at the return (onResume) */
     private void releaseChanged() {
         if (!front || isFinishing() || root == null || GameReleaseStore.signature().equals(shownSig)) return;
-        String keep = null; java.util.List<GameRegistry.Game> was = shown();
-        if (head == 0 && sel >= 0 && sel < was.size()) keep = was.get(sel).id;
+        String keep = sel >= 0 && sel < row.size() ? row.get(sel).id : null;
         shownSig = GameReleaseStore.signature();
         java.util.List<GameRegistry.Game> now = shown();
         if (keep != null) for (int i = 0; i < now.size(); i++) if (now.get(i).id.equals(keep)) { sel = i; break; }
@@ -156,7 +155,9 @@ public class QuizGamesActivity extends Activity {
         return v;
     }
 
-    /** the games on the page */
+    /** the games as they were drawn: the keys and a late answer go by what is on the screen (the store may have changed since) */
+    private java.util.List<GameRegistry.Game> row = new java.util.ArrayList<>();
+    /** the games of the page now */
     private java.util.List<GameRegistry.Game> shown() {
         java.util.List<GameRegistry.Game> v = new java.util.ArrayList<>();
         for (GameRegistry.Game g : GameRegistry.ALL) if ((!GameRegistry.held(g.id) || GameReleaseStore.nativeOn(g.id))) v.add(g);
@@ -180,7 +181,7 @@ public class QuizGamesActivity extends Activity {
     private void draw() {
         if (drawn < 0) return;
         drawn++; scene.stop(); page.removeAllViews();
-        java.util.List<GameRegistry.Game> gs = shown();
+        java.util.List<GameRegistry.Game> gs = row = shown();
         sel = Math.max(0, Math.min(gs.size() - 1, sel));
         View stars = scene.weave("sand", 170), band = scene.weave("sadu", 54);   // the full look's ground; the simple one has none
         if (stars != null) page.addView(stars, new FrameLayout.LayoutParams(-1, -1));
@@ -280,15 +281,15 @@ public class QuizGamesActivity extends Activity {
         View track = new View(this), knob = new View(this); track.setBackground(round(simple ? GameLook.SWITCH_ON : L.ink(0x66), 32)); knob.setBackground(round(GameLook.WHITE, 26));
         FrameLayout.LayoutParams rp = new FrameLayout.LayoutParams(px(112), px(62), Gravity.END | Gravity.CENTER_VERTICAL), np = new FrameLayout.LayoutParams(px(50), px(50), Gravity.END | Gravity.CENTER_VERTICAL);
         rp.setMarginEnd(px(20)); np.setMarginEnd(px(simple ? 26 : 76)); sw.addView(track, rp); sw.addView(knob, np);
-        page.addView(sw, at(416, 96, 432, 62));
+        page.addView(sw, at(408, 96, 432, 62));
         String[] label = {S.t("وضع ليلي") + ": " + S.tv(NIGHT_STATES[dark ? 1 : 0]), S.t("ألوان الليل") + ": " + S.tv(PALETTE_NAMES[GamePrefs.palette(this)])};
-        float x = 432 + 416 + 12;
+        float x = 432 + 408 + 8;   // the last one ends at 1004: clear of the banner's ring (tests/games_kit_test.py)
         for (int h : heads()) {
             if (h != MOON && h != PALETTE) continue;
             boolean focus = head == h;
             GameIcons b = new GameIcons(this, h == MOON ? GameIcons.MOON : GameIcons.PALETTE).set(h == MOON ? dark : true, GamePrefs.palette(this) + 1, focus ? (dark ? L.paper : GameLook.SAND) : L.ink, L.saff);
             b.setPadding(px(14), px(12), px(14), px(12)); b.setContentDescription(label[h == MOON ? 0 : 1]); b.setBackground(round(focus ? L.ink : L.ink(0x14), 24));
-            page.addView(b, at(76, 76, x, 72)); x += 84;
+            page.addView(b, at(76, 76, x, 72)); x += 80;
         }
     }
     /** the buttons that are shown, from the title toward the end edge */
@@ -299,7 +300,7 @@ public class QuizGamesActivity extends Activity {
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (e.getAction() != KeyEvent.ACTION_DOWN) return super.dispatchKeyEvent(e);
-        int k = e.getKeyCode(), n = shown().size();
+        int k = e.getKeyCode(), n = row.size();
         int dx = k == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : k == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : 0;
         if (Dir.rtl()) dx = -dx;
         int dy = k == KeyEvent.KEYCODE_DPAD_UP ? -1 : k == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : 0;
@@ -315,8 +316,8 @@ public class QuizGamesActivity extends Activity {
         }
         if (dy < 0) { head = SIMPLE; draw(); return true; }
         if (dx != 0) { int to = Math.max(0, Math.min(n - 1, sel + dx)); if (to != sel) { sel = to; draw(); } return true; }
-        if (dy > 0) return true;   // the games are the last line
-        GameRegistry.Game g = shown().get(sel);
+        if (dy > 0 || e.getRepeatCount() > 0) return true;   // the games are the last line; OK held down opens the game once
+        GameRegistry.Game g = row.get(sel);
         boolean opened = false;
         if (g.ready) {
             try { Intent go = new Intent().setClassName(this, getClass().getPackage().getName() + "." + g.activity); if (g.id.startsWith("e:")) go.putExtra("game", g.id.substring(2)); startActivity(go);
