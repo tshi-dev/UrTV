@@ -79,7 +79,7 @@ final class SetupTweaks {
             boolean ok = false, still = false;
             for (String l : r.split("\n")) { if (l.equals("Success")) ok = true; if (l.equals("Still")) still = true; }
             if (ok || still) jset("compiled_" + p, whole ? "speed" : "speed-profile");   // «Still» too: it ends later, and the undo must know
-            if (!ok && still) out.line("التلفزيون يكمل تجهيز " + p + " بنفسه.");
+            if (!ok && still) out.line("التلفزيون يخلّص تجهيز " + p + " بنفسه.");
             else if (ok) out.line("جهّزنا " + p + " مسبقاً ليفتح أسرع.");
             else out.line("ما جهّزنا " + p + " مسبقاً (التلفزيون لم يقبل)؛ أندرويد يجهّزه لاحقاً بنفسه.");
         }

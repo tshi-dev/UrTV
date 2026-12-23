@@ -77,7 +77,7 @@ check("compile: the whole app may take over a minute, and a command silent for 6
       "n=0; while kill -0 $p 2> /dev/null; do n=$((n+1)); [ $n -le 18 ] || { kill $p; echo Still; break; }; echo .; sleep 5; done; wait $p" in _tw and "n=0; while kill -0 \\$p 2> /dev/null; do n=\\$((n+1)); [ \\$n -le 18 ] || { kill \\$p; echo Still; break; }; echo .; sleep 5; done; wait \\$p" in _sh)
 p = Pair(files=anim, COMPILE_SLOW="yes")
 rc, out = p.shell("tweaks.sh", "apply"); res, jout = p.java("tweaks-apply")
-check("compile: a TV that takes longer: the waiting ends, said as such, and journaled so that the undo resets it", rc == 0 and res == "DONE" and "the TV finishes it by itself" in out and "يكمل تجهيز" in jout and p.same()
+check("compile: a TV that takes longer: the waiting ends, said as such, and journaled so that the undo resets it", rc == 0 and res == "DONE" and "the TV finishes it by itself" in out and "يخلّص تجهيز" in jout and p.same()
       and all(f"compiled_{o}=speed" in (p.file("java", "tweaks-journal.txt") or "").splitlines() for o in OURS) and p.file("sh", "tweaks-journal.txt") == p.file("java", "tweaks-journal.txt"), (res, out, jout, p.diff()))
 p.shell("tweaks.sh", "restore"); p.java("tweaks-restore")
 check("compile: and it is reset by the undo", all(f"cmd package compile --reset {o}" in p.changes("java") for o in OURS) and p.same(), p.diff())

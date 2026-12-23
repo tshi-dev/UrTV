@@ -77,10 +77,11 @@ act = text(HOME / "setup/SetupActivity.java")
 done = act[act.index("private void buildDone("):act.index("// ---- the buttons")]
 qrdp = re.search(r"static final int QR_DP = (\d+);", act)
 check("C10: the QR code is a multiple of 8 dp and smaller than the old 300", qrdp is not None and int(qrdp.group(1)) % 8 == 0 and int(qrdp.group(1)) < 300, qrdp and qrdp.group(1))
-check("C10: centred, in a white card with 16 dp around it, the caption centred under it", "card.setPadding(dp(16), dp(16), dp(16), dp(16));" in done
-      and "white.setColor(0xFFFFFFFF);" in done and done.count("Gravity.CENTER_HORIZONTAL") >= 3 and "Gravity.RIGHT" not in done
-      and done.index("body.addView(card, cp);") < done.index("body.addView(caption, tp);"))
-margins = [int(x) for x in re.findall(r"(?:topMargin|bottomMargin) = dp\((\d+)\)", done[done.index("QrView qr"):done.index("body.addView(caption, tp);")])]
+beside = act[act.index("private View qrBeside("):act.index("/** RescueInfo's words")]
+check("C10: in a white card with 16 dp around it, its words beside it, behind «التفاصيل والتقرير»", "int quiet = dp(qrDp >= QR_DP ? 16 : 8);" in beside and "card.setPadding(quiet, quiet, quiet, quiet);" in beside
+      and "white.setColor(0xFFFFFFFF);" in beside and "Gravity.RIGHT" not in done and beside.index("row.addView(card, cp);") < beside.index("row.addView(words,")
+      and "longer.addView(qrBeside(words, url, QR_DP), " in done and 'detailsButton(S.t("التفاصيل والتقرير")' in done)
+margins = [int(x) for x in re.findall(r"(?:rightMargin|topMargin|bottomMargin) = dp\((\d+)\)", beside)]
 check("C10: its spacing is on the 8 dp grid", margins and all(m % 8 == 0 for m in margins), margins)
 qv = text(HOME / "phone/QrView.java")
 check("C10: QrView draws whole pixels per module, centred, with the four-module quiet zone", "Math.floor(side / (float) n)" in qv and "code.size + 8" in qv and "(getWidth() - cell * n) / 2f" in qv)
@@ -92,15 +93,17 @@ check("C10: the link carries the packed report (raw deflate, base64url, «z.»)"
 sys.path.insert(0, str(ROOT / "tests"))
 setup_tsv = dict(l.split("\t", 1) for l in text(ROOT / "i18n/en/setup.tsv").splitlines() if l and not l.startswith("#"))
 home_tsv = dict(l.split("\t", 1) for l in text(ROOT / "i18n/en/home.tsv").splitlines() if l and not l.startswith("#"))
-fixed = re.findall(r'(?:text|button|quiet)\((?:digits\()?S\.t\("([^"]+)"\)', done)
-check("E17: the done screen's 13 fixed lines go through S.t (none left as a bare Arabic literal)", len(fixed) == 12 and 'add(text("' not in done and 'button("' not in done, (len(fixed), fixed))
-check("E17: every one has its English in i18n/en/setup.tsv (the title in home.tsv)", all(f in setup_tsv for f in fixed) and "إعداد تلفزيوني" in home_tsv
-      and 'page.title.setText(S.t("إعداد تلفزيوني"));' in act, [f for f in fixed if f not in setup_tsv])
+saver_tsv = dict(l.split("\t", 1) for l in text(ROOT / "i18n/en/saver.tsv").splitlines() if l and not l.startswith("#"))
+fixed = re.findall(r'S\.t\("([^"]+)"\)', done)
+bare = [x for x in re.findall(r'(S\.t\()?"([^"]*[\u0600-\u06FF][^"]*)"', re.sub(r"\s//.*|/\*\*.*?\*/", "", done)) if not x[0]]
+check("E17: the done screen's fixed lines all go through S.t (none left as a bare Arabic literal)", len(fixed) >= 30 and not bare, (len(fixed), bare))
+check("E17: every one has its English in i18n/en/setup.tsv (the title, «تم» and «شغّالة» in the other tables)", all(f in setup_tsv or f in home_tsv or f in saver_tsv for f in fixed) and "إعداد تلفزيوني" in home_tsv
+      and 'setTitle(S.t("إعداد تلفزيوني"));' in act, [f for f in fixed if f not in setup_tsv and f not in home_tsv])
 runner = text(HOME / "setup/SetupRunner.java")
 endof = runner[runner.index("static End endOf("):runner.index("A cut connection said")]
 ends = re.findall(r'S\.n\("([^"]+)"\)', act[act.index("static final String[] ENDS"):act.index("private void buildDone(")])
 fixed_ends = [e for e in re.findall(r'"([^"]*[\u0600-\u06FF][^"]*)"', endof) if "(" not in e or e.endswith(")") or "." in e]
-check("E17: the run's fixed end sentences are marked (ENDS) and shown with S.tv", all(e in endof for e in ends) and len(ends) == 4 and "say(S.tv(e.text)" in done
+check("E17: the run's fixed end sentences are marked (ENDS) and shown with S.tv", all(e in runner[runner.index("static final String DONE_TEXT"):runner.index("A cut connection said")] for e in ends) and len(ends) == 4 and "line = S.tv(e.text);" in done and "hero(title, digits(line));" in done
       and all(e in setup_tsv for e in ends))
 check("E17: the screen follows «اللغة»: S.wrap, and text starts on the right in Arabic, on the left in English", "super.attachBaseContext(S.wrap(b))" in act and "t.setGravity(Dir.start());" in act)
 

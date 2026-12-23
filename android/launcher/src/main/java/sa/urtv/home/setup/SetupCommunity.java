@@ -114,7 +114,7 @@ final class SetupCommunity {
             todo = withoutUnsafe(todo, careful);
             if (todo == null) {   // as community.sh: the third-party list is the least vetted, so without its one safety rating nothing of it is applied
                 store.put(OFFLINE, OFFLINE_SAID + "\n");
-                return skipped("قائمة المجتمع " + OFFLINE_SAID + " (فحص UAD-ng للتطبيقات غير الآمنة يحتاج الإنترنت). ما أوقفنا شيئاً منها؛ بقية الإعداد تكمل.");
+                return skipped("قائمة المجتمع " + OFFLINE_SAID + " (فحص UAD-ng للتطبيقات غير الآمنة يحتاج الإنترنت). ما أوقفنا شيئاً منها، والباقي يمشي عادي.");
             }
         }
         String base = choice.meta.name;

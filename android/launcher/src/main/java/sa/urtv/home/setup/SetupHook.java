@@ -146,7 +146,7 @@ public final class SetupHook {
             if (text.isEmpty()) return;
             S.init(app);
             new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() {
-                Toast.makeText(app, S.t("إعداد تلفزيوني ما كمل: %s افتحه لتكمل.", S.tv(text)), Toast.LENGTH_LONG).show();
+                Toast.makeText(app, S.t("إعداد تلفزيوني ما خلص: %s افتحه ونمشي من وين وقفنا.", S.tv(text)), Toast.LENGTH_LONG).show();
             } });
         } catch (java.io.IOException | RuntimeException ignored) { }
     }

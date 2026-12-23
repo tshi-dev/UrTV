@@ -467,7 +467,9 @@ public class SetupRunnerRun {
         line("R17o retry=" + (r17o.end() != null && r17o.end().retry) + " done=" + (r17p.end() != null && r17p.end().text.equals(SetupRunner.endOf(SetupRunner.Kind.FULL, new java.util.ArrayList<>()).text))
             + " keep=" + HomeKeep.LINE.equals(OldWords.now("هذا التلفزيون يخرب فيه شيء مهم (الريموت أو التشغيل) إذا صارت شاشة غير شاشته هي الرئيسية، فتركنا شاشته الرئيسية كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات."))
             + " none=" + SetupRunner.NO_DIALOG_TEXT.equals(OldWords.now("ما ظهرت رسالة السماح؟ أعد تشغيل التلفزيون ثم اضغط «جهّز كل شي» مرة ثانية. ما تغيّر شيء في التلفزيون."))
-            + " late=" + SetupRunner.NOT_ACCEPTED_TEXT.equals(OldWords.now("ما وصلنا ردّ على «السماح بتصحيح USB؟». اضغط «جهّز كل شي» مرة ثانية واختر «السماح دائماً». إذا ما ظهرت الرسالة أصلاً: أعد تشغيل التلفزيون ثم جرّب. ما تغيّر شيء في التلفزيون.")));
+            + " late=" + SetupRunner.NOT_ACCEPTED_TEXT.equals(OldWords.now("ما وصلنا ردّ على «السماح بتصحيح USB؟». اضغط «جهّز كل شي» مرة ثانية واختر «السماح دائماً». إذا ما ظهرت الرسالة أصلاً: أعد تشغيل التلفزيون ثم جرّب. ما تغيّر شيء في التلفزيون."))
+            + " cut=" + "انقطع الاتصال بالتلفزيون، والشاشة الرئيسية كما هي (ما كنا في منتصف تبديلها). اضغط ابدأ ونمشي من وين وقفنا.".equals(OldWords.now("انقطع الاتصال بالتلفزيون، والشاشة الرئيسية كما هي (ما كنا في منتصف تبديلها). اضغط «جهّز كل شي» ليكمل من حيث توقف."))
+            + " trial=" + (HomeTrial.BACK.equals(OldWords.now("ما اكتملت تجربة الريموت، فرجّعنا الشاشة الأصلية للتلفزيون. تلفزيونك يبقى تطبيق تفتحه من أيقونته.")) && SetupMeasure.FAILED.equals(OldWords.now("تعذّر القياس، كمّلنا.")) && OldWords.now(HomeTrial.BACK).equals(HomeTrial.BACK)));
         // 17f. (R-625) a cut run that goes on lets the old end go before its first step
         SetupEngineRun.Mem m17f = new SetupEngineRun.Mem(); m17f.put(SetupRunner.STATE_FILE, "kind=FULL\nat=grants\nphase=started\ntime=" + System.currentTimeMillis() + "\n"); m17f.put(SetupRunner.END_FILE, "bad\nانقطع الاتصال.\n");
         final String[] at17f = {"?"};
@@ -641,7 +643,7 @@ public class SetupRunnerRun {
         line("R30 " + full30.equals(FULLDONE(r30)) + " " + saver30 + " execs=" + h30.execs.size() + " prompts=" + promptsAfterRun + "/" + adbd.prompts.get() + " " + states(r30u)
             + " same=" + (SetupEngineRun.snapshot(t30) + "|" + new java.util.TreeSet<>(t30.installed)).equals(before30) + " shellCmds=" + (adbd.commands.size() > 100));
         // 31. a measurement command that hangs (4.2: «قياس الذاكرة قبل» looked stuck): with the TV's toybox timeout it is cut and the run goes on;
-        // without one the read times out, the step says «تعذّر القياس، كمّلنا.» and the run still goes on; a low-memory TV is not asked for the whole system's meminfo
+        // without one the read times out, the step says «ما قدرنا نقيس، ومشينا بدونه.» and the run still goes on; a low-memory TV is not asked for the whole system's meminfo
         for (String mode : new String[] {"limit", "nolimit", "lowram"}) {
             SetupEngineRun.FakeTv t31 = SetupEngineRun.tv(); t31.installed.remove("sa.urtv.screensaver");
             SetupEngineRun.Mem m31 = new SetupEngineRun.Mem();

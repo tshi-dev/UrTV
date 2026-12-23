@@ -55,6 +55,7 @@ public class FactoryActivity extends Activity {
         look = GlassSource.page(this, probe);
         box = sa.urtv.home.Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), 22, look.line), look.text, look.sub, null, Dir.layout());
         box.page.setBackground(probe.getBackground());
+        box.title.setTextSize(TypedValue.COMPLEX_UNIT_SP, sa.urtv.home.Compact.HERO_SP);   // the pages 480 to 485: a big first line, the words, and the buttons beside them
         col = box.content;
         setContentView(box.page);
         if (new FileStore(this).get(SetupEngine.FACTORY) != null && new FileStore(this).get(SetupEngine.FACTORY).startsWith("on")) showOn();
@@ -179,24 +180,23 @@ public class FactoryActivity extends Activity {
     private void pairPage(boolean needAddon) {
         col.removeAllViews();
         pairShown = true;
-        col.addView(text(S.t("إقران التلفزيون من الجوال"), 22, "Medium", look.text), lp(dp(8)));
+        page(S.t("إقران التلفزيون من الجوال"), look.text);
         col.addView(text(S.t("هذا التلفزيون ما عرض سؤال السماح بتصحيح USB لتطبيقنا. نقدر نقرنه بالتصحيح اللاسلكي، وتحتاج جوالك لأن رمز الإقران يظهر في نافذة لازم تبقى مفتوحة."), 17, "Regular", look.sub), lp(dp(12)));
+        LinearLayout row = row();
         View first = null;
         if (needAddon) {
             col.addView(text(S.t("الإقران اللاسلكي يحتاج إضافات تلفزيونك. ثبّتها أول (ما تحتاج كمبيوتر)، وبعدها ارجع هنا."), 17, "Medium", look.accent), lp(dp(8)));
-            LinearLayout r0 = row();
             first = button(S.t("ثبّت إضافات تلفزيونك"), v -> {
                 going = true;
                 try { startActivity(new android.content.Intent().setClassName(getPackageName(), "sa.urtv.home.ExtrasActivity")); } catch (RuntimeException e) { android.util.Log.w("UrTVFactory", "the add-on's install screen did not open"); }
             });
-            r0.addView(first, bw(false));
+            row.addView(first, bw(false));
         }
         for (String step : new String[] {S.t("١. اضغط ابدأ الإقران، وافتح صفحة الجوال وامسح رمزها (لو جوالك متصل ما تحتاج)."),
                 S.t("٢. من خيارات المطوّر شغّل تصحيح الأخطاء اللاسلكي ثم اضغط إقران الجهاز برمز الإقران. يظهر رمز من ٦ أرقام: اترك النافذة مفتوحة."),
                 S.t("٣. في صفحة الجوال افتح إقران التلفزيون واكتب الرمز."),
-                S.t("٤. ارجع هنا بزر الرجوع: يكمل الفحص وحده.")})
-            col.addView(text(step, 17, "Regular", look.text), lp(dp(6)));
-        LinearLayout row = row();
+                S.t("٤. ارجع هنا بزر الرجوع، ونفحص من جديد وحدنا.")})
+            col.addView(text(step, 17, "Regular", look.text), lp(dp(8)));
         View start = button(S.t("ابدأ الإقران"), v -> pin(() -> {
             pairLine.setText(S.t("نفحص هذا التلفزيون…"));
             try {
@@ -212,16 +212,17 @@ public class FactoryActivity extends Activity {
                 });
             } catch (RuntimeException ignored) { }
         }));
-        row.addView(start, bw(false));
+        row.addView(start, bw(first != null));
         row.addView(button(S.t("افتح خيارات المطوّر"), v -> {
             going = true;
             try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)); }
             catch (RuntimeException e) { try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_SETTINGS)); } catch (RuntimeException ignored) { } }
         }), bw(true));
         pairLine = text(pairWords("off", ""), 17, "Medium", look.accent);   // each state and failure is said here, under the buttons (never a toast)
-        col.addView(pairLine, lp(dp(12)));
-        LinearLayout row2 = row();
-        row2.addView(button(S.t("رجوع"), v -> { leavePairing(); finish(); }), bw(false));
+        row.addView(button(S.t("رجوع"), v -> { leavePairing(); finish(); }), bw(true));
+        LinearLayout.LayoutParams pl = lp(0);
+        pl.topMargin = dp(16);
+        row.addView(pairLine, pl);
         focus(first != null ? first : start);
         ui.removeCallbacks(pairTick);
         ui.postDelayed(pairTick, 1000);
@@ -291,7 +292,7 @@ public class FactoryActivity extends Activity {
         LinearLayout row = row();
         View cancel = button(S.t("إلغاء"), v -> finish());
         row.addView(cancel, bw(false));
-        row.addView(button(S.t("متابعة"), v -> sure()), bw(true));
+        row.addView(button(S.t("كمّل"), v -> sure()), bw(true));
         focus(cancel);   // the focus starts on «إلغاء»
     }
 
@@ -319,7 +320,7 @@ public class FactoryActivity extends Activity {
                 r = new SetupEngine.Result(SetupEngine.Status.FAILED, S.t("انقطع الاتصال بالتلفزيون أثناء التعطيل. زر رجّع واجهة المصنع يرجّع كل ما تغيّر."));
             }
             final SetupEngine.Result res = r;
-            ui.post(() -> { if (isFinishing() || isDestroyed()) return; busy = false; if (res.status == SetupEngine.Status.DONE) showOn(); else message(S.t("ما اكتمل"), S.tv(res.message), new String[] {S.t("رجوع")}); });
+            ui.post(() -> { if (isFinishing() || isDestroyed()) return; busy = false; if (res.status == SetupEngine.Status.DONE) showOn(); else message(S.t("ما خلصنا"), S.tv(res.message), new String[] {S.t("رجوع")}); });
         }, "factory-off").start();
     }
 
@@ -350,7 +351,7 @@ public class FactoryActivity extends Activity {
                 r = new SetupEngine.Result(SetupEngine.Status.FAILED, S.t("ما قدرنا نكلّم التلفزيون. تأكد من تصحيح USB وجرّب مرة ثانية."));
             }
             final SetupEngine.Result res = r;
-            ui.post(() -> { if (isFinishing() || isDestroyed()) return; busy = false; message(res.status == SetupEngine.Status.DONE ? S.t("رجعت واجهة المصنع") : S.t("ما اكتمل"), S.tv(res.message), new String[] {S.t("رجوع")}); });
+            ui.post(() -> { if (isFinishing() || isDestroyed()) return; busy = false; message(res.status == SetupEngine.Status.DONE ? S.t("رجعت واجهة المصنع") : S.t("ما خلصنا"), S.tv(res.message), new String[] {S.t("رجوع")}); });
         }, "factory-restore").start();
     }
 
@@ -391,20 +392,14 @@ public class FactoryActivity extends Activity {
     private void page(String title, int color) {
         box.title.setText(title);
         box.title.setTextColor(color);
+        box.noSide();   // a page with nothing to press is its words alone
         box.scroll.scrollTo(0, 0);
     }
 
     private sa.urtv.home.Box box;
 
-    private LinearLayout row() {
-        LinearLayout r = new LinearLayout(this);
-        r.setOrientation(LinearLayout.HORIZONTAL);
-        r.setLayoutDirection(Dir.layout());
-        LinearLayout.LayoutParams p = lp(0);
-        p.topMargin = dp(8);
-        col.addView(r, p);
-        return r;
-    }
+    /** the page's buttons, one under the other beside its words */
+    private LinearLayout row() { return SideCol.fresh(box); }
 
     private TextView button(String label, View.OnClickListener click) {
         TextView t = text(label, 17, "Medium", look.text);
@@ -420,8 +415,8 @@ public class FactoryActivity extends Activity {
     }
 
     private LinearLayout.LayoutParams bw(boolean gap) {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1f);
-        if (gap) p.setMarginStart(dp(16));
+        LinearLayout.LayoutParams p = lp(0);
+        if (gap) p.topMargin = dp(12);
         return p;
     }
 

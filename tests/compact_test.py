@@ -67,7 +67,7 @@ got = sizes(pv, arg=0)
 check("the setup's progress: only 22, 17 and 14 sp (the percentage in the title style, no 64 or 36 sp number)", got and all(sp in ALLOWED for sp, _ in got), [x for x in got if x[0] not in ALLOWED])
 draw = re.findall(r"label\(c, [^;]*?, (\d+), (?:look|0x)", pv)
 check("the dialog's drawing: its words 17 or 14 sp", draw and all(int(x) in (17, 14) for x in draw), draw)
-check("the setup's steps are one row of words above the work (no 232 dp rail beside it)", "stepper.setOrientation(HORIZONTAL);" in pv and "dp(232)" not in pv)
+check("the setup's steps are one row of words with the work (no 232 dp rail beside it)", "stepper = across();" in pv and "r.setOrientation(HORIZONTAL);" in pv and "dp(232)" not in pv)
 srcs = {n: text(p) for n, p in SCREENS.items()}
 check("ONE BOX: the setup, update, factory, install, add-on and rescue screens all are a Box (none sets its own window or full-screen column)",
       all("Box.make(" in srcs[n] for n in ("SetupActivity", "UpdateActivity", "FactoryActivity", "InstallSaverActivity", "ExtrasActivity", "RescueActivity"))
@@ -88,11 +88,15 @@ check("every screen's first focus goes through the box (read before focus)",
 check("the rescue app gets the box and its sizes from the home's own files (copied in)", "'Box.java', 'Compact.java'" in text(ROOT / "android/rescue/build.gradle"))
 sa, ua, fa, ia, ea, ra = (srcs[n] for n in ("SetupActivity", "UpdateActivity", "FactoryActivity", "InstallSaverActivity", "ExtrasActivity", "RescueActivity"))
 check("buttons 44 dp: the setup's, the language's, the update's, the factory step's, the install's, the add-on's, the rescue app's",
-      "t.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in sa and "b.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in sa and "dp(Compact.BUTTON_DP)" in ua
+      "t.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in sa and "final TextView b = button(" in sa and "dp(Compact.BUTTON_DP)" in ua
       and "t.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in fa and "button.setMinHeight(dp(Compact.BUTTON_DP));" in ia and "new LinearLayout.LayoutParams(0, dp(Compact.BUTTON_DP), 1f)" in ea
-      and "new LinearLayout.LayoutParams(-1, dp(44))" in ra)
+      and "b.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in ra)
 check("the QR of the setup's start (rescue, the computer's way) 88 dp on the left; the done screen's packed report not under 160 dp (a dense code a phone must read)",
-      sa.count("sa.urtv.home.Compact.QR_DP);") == 2 and "static final int QR_DP = 160;" in sa)
+      sa.count("sa.urtv.home.Compact.QR_DP), ") == 2 and "row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);" in sa and "row.addView(card, cp);" in sa and "qrBeside(words, url, QR_DP)" in sa and "static final int QR_DP = 160;" in sa)
+side = text(HOME / "setup/SideCol.java")
+check("the buttons beside the words (pictures 480 to 485): the setup's pages, the factory step and both rescue pages have them in SideCol, as tall as what is in it and scrolling with the focus",
+      sa.count("SideCol.fresh(page)") == 4 and "return SideCol.fresh(box);" in fa and "SideCol.fresh(page)" in ra and "SideCol.fresh(page)" in text(ROOT / "android/rescue/src/main/java/sa/urtv/home/setup/FallbackHomeActivity.java")
+      and "lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;" in side and "new ScrollView(side.getContext())" in side and "page.scroll.setFocusable(page.scroll.overflows())" in side)
 check("the focus stays: the setup's and the update's buttons keep GlassPaint.card, the rescue app the same solid focus fill from Theme (docs/design/THEME.md)",
       "sa.urtv.home.GlassPaint.card(t, look, 14);" in sa and "GlassPaint.card(p, look, 14);" in ua and "g.setColor(has ? T.focus : T.button);" in ra and "b.setTextColor(has ? T.onFocus : T.text);" in ra)
 check("the pictures of every page are in docs/mockups/compact-setup-v2/", len(list((ROOT / "docs/mockups/compact-setup-v2").glob("*.png"))) >= 8 if (ROOT / "docs/mockups/compact-setup-v2").is_dir() else False)

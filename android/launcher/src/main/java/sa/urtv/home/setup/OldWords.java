@@ -1,7 +1,7 @@
 package sa.urtv.home.setup;
 
 /**
- * 4.4 (R-672): the setup's sentences lost their « » and two buttons have another name. An end or a reason written to the disk by the version before still says them the old way:
+ * 4.4 (R-672): the setup's sentences lost their « », two buttons have another name, and nothing is «completed» any more. An end or a reason written to the disk by the version before still says them the old way:
  * it is read as today's sentence, so the page, its English and the comparisons know it. No Android in here (tests/SetupRunnerRun.java).
  */
 final class OldWords {
@@ -23,10 +23,20 @@ final class OldWords {
         {"من مربع «تلفزيونك» في", "من مربعه في"},
         {"في مجلد UrTV وقل له: «اقرأ docs/SETUP-PROMPT.md وجهّز تلفزيوني».", "في مجلد UrTV، واطلب منه يقرأ docs/SETUP-PROMPT.md ويجهّز تلفزيونك."},
         {"ثم «كمّل».", "ثم اضغط كمّل."},
+        // the stiff «complete / continue» words
+        {"ليكمل الإعداد من حيث توقف.", "ونمشي من وين وقفنا."},
+        {"ليكمل من حيث توقف.", "ونمشي من وين وقفنا."},
+        {"اضغط ابدأ لإكمالها.", "اضغط ابدأ ونرجع لها."},
+        {"باقي نكمل إرجاع الشاشة", "باقي نرجّع الشاشة"},
+        {"المرة اللي قبل ما اكتملت تجربة", "المرة اللي قبل ما خلصت تجربة"},
+        {"ما اكتملت تجربة الريموت، ف", "ما خلصت تجربة الريموت، ف"},
+        {"؛ بقية الإعداد تكمل.", "، والباقي يمشي عادي."},
+        {"أكمل الإعداد؛ تلك الميزات قد لا تعمل.", "الإعداد يمشي عادي، بس ممكن هالميزات ما تشتغل."},
+        {"تعذّر القياس، كمّلنا.", "ما قدرنا نقيس، ومشينا بدونه."},
     };
 
     static String now(String s) {
-        if (s == null || s.indexOf('«') < 0) return s;
+        if (s == null) return null;
         for (String[] p : PAIRS) s = s.replace(p[0], p[1]);
         return s.replace("«", "").replace("»", "");
     }

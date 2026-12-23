@@ -16,6 +16,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import sa.urtv.home.Dir;
 import sa.urtv.home.S;
 
 /**
@@ -45,33 +46,42 @@ public final class RescueActivity extends Activity {
     private void build() {
         handler.removeCallbacksAndMessages(null);
         String why = String.valueOf(getIntent().getStringExtra(WHY));
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setGravity(Gravity.CENTER);
-        int pad = dp(48);
-        col.setPadding(pad, pad, pad, pad);
+        LinearLayout words = column(), buttons = column();
         Button back = button(S.t("رجّع الشاشة الأصلية"), v -> rescue()), ours = button(S.t("افتح تلفزيونك"), v -> openOurs());
         Button first;
         if (STARTS.equals(why)) {
-            col.addView(text(S.t("انطفأ التلفزيون كذا مرة بعد ما اشتغل بشوي"), 26));
-            col.addView(text(S.t("إذا الريموت ما يشتغل مع تلفزيونك، رجّع الشاشة الأصلية من هنا. ما يتغير شيء إلا إذا ضغطت."), 18));
-            col.addView(ours); col.addView(back);
+            words.addView(text(S.t("انطفأ التلفزيون كذا مرة بعد ما اشتغل بشوي"), 30));
+            words.addView(text(S.t("إذا الريموت ما يشتغل مع تلفزيونك، رجّع الشاشة الأصلية من هنا. ما يتغير شيء إلا إذا ضغطت."), 17));
+            buttons.addView(ours); buttons.addView(back);
             first = ours;
         } else if (NO_STOCK.equals(why)) {
-            col.addView(text(S.t("ما انفتحت الشاشة الأصلية للتلفزيون"), 26));
-            col.addView(text(S.t("جرّب مرة ثانية، أو اختر الشاشة الرئيسية من إعدادات التلفزيون."), 18));
+            words.addView(text(S.t("ما انفتحت الشاشة الأصلية للتلفزيون"), 30));
+            words.addView(text(S.t("جرّب مرة ثانية، أو اختر الشاشة الرئيسية من إعدادات التلفزيون."), 17));
             first = button(S.t("افتح الشاشة الأصلية"), v -> openStock());
-            col.addView(first); col.addView(ours);
+            buttons.addView(first); buttons.addView(ours);
         } else {
-            col.addView(text(S.t("ريموتك ما يشتغل؟"), 26));
-            col.addView(text(S.t("نرجّع الشاشة الأصلية للتلفزيون، ويبقى تلفزيونك تطبيق تفتحه من أيقونته."), 18));
-            col.addView(back); col.addView(button(S.t("إلغاء"), v -> finish()));
+            words.addView(text(S.t("ريموتك ما يشتغل؟"), 30));
+            words.addView(text(S.t("نرجّع الشاشة الأصلية للتلفزيون، ويبقى تلفزيونك تطبيق تفتحه من أيقونته."), 17));
+            buttons.addView(back); buttons.addView(button(S.t("إلغاء"), v -> finish()));
             first = back;
         }
-        col.addView(button(S.t("إعدادات الشاشة الرئيسية"), v -> settings(Settings.ACTION_HOME_SETTINGS)));
-        col.addView(button(S.t("إعدادات التلفزيون"), v -> settings(Settings.ACTION_SETTINGS)));
-        state = text("", 16);
-        col.addView(state);
+        buttons.addView(button(S.t("إعدادات الشاشة الرئيسية"), v -> settings(Settings.ACTION_HOME_SETTINGS)));
+        buttons.addView(button(S.t("إعدادات التلفزيون"), v -> settings(Settings.ACTION_SETTINGS)));
+        state = text("", 17);
+        words.addView(state);
+        // the low wide box of the setup's pages (the approved picture 485): the words on one side, the buttons on the other
+        LinearLayout wide = new LinearLayout(this);
+        wide.setLayoutDirection(Dir.layout());
+        wide.setGravity(Gravity.CENTER_VERTICAL);
+        wide.setBaselineAligned(false);
+        wide.addView(words, new LinearLayout.LayoutParams(0, -2, 1.2f));
+        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, -2, 1f);
+        bp.setMarginStart(dp(32));
+        wide.addView(buttons, bp);
+        LinearLayout col = new LinearLayout(this);
+        col.setGravity(Gravity.CENTER);
+        col.setPadding(0, dp(24), 0, dp(24));
+        col.addView(wide, new LinearLayout.LayoutParams(sa.urtv.home.Box.width(this), -2));
         ScrollView page = new ScrollView(this);
         page.setFillViewport(true);
         page.setBackgroundColor(sa.urtv.home.PlainLook.PAGE);
@@ -121,7 +131,22 @@ public final class RescueActivity extends Activity {
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
-    private TextView text(String s, int sp) { return sa.urtv.home.PlainLook.text(this, s, sp); }
+    private LinearLayout column() {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setLayoutDirection(Dir.layout());
+        return c;
+    }
 
-    private Button button(String s, View.OnClickListener l) { Button b = sa.urtv.home.PlainLook.button(this, s); b.setOnClickListener(l); return b; }
+    private TextView text(String s, int sp) { TextView t = sa.urtv.home.PlainLook.text(this, s, sp); t.setGravity(Dir.start()); t.setTextDirection(Dir.text()); return t; }
+
+    private Button button(String s, View.OnClickListener l) {
+        Button b = sa.urtv.home.PlainLook.button(this, s);
+        b.setMinWidth(0); b.setMinimumWidth(0);
+        b.getLayoutParams().width = -1;
+        b.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 17);
+        b.setOnClickListener(l);
+        return b;
+    }
+
 }

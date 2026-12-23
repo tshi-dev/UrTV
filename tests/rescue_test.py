@@ -39,7 +39,7 @@ check("in the TV's apps list (LAUNCHER and LEANBACK_LAUNCHER), no other screen t
       "android.intent.category.LEANBACK_LAUNCHER" in man and man.count("android.intent.category.LAUNCHER") == 1 and man.count("android.intent.category.LEANBACK_LAUNCHER") == 1
       and man.count("<activity\n") == 2 and man.count("<activity-alias") == 1 and 'android:name="sa.urtv.home.setup.FallbackHomeActivity"\n            android:exported="false"' in man and 'android:protectionLevel="signature"' in man and '<package android:name="sa.urtv.home" />' in man)
 check("one big button «رجّع التلفزيون كما كان», over the TV's own adb (127.0.0.1:5555), the plan's commands only, and it says what it did",
-      'text("رجّع التلفزيون كما كان"' in act and 'AdbClient.connect("127.0.0.1", 5555' in act and "for (String c : p.commands) adb.run(c);" in act
+      'button = button("رجّع التلفزيون كما كان", 17);' in act and "side.addView(button, bp);" in act and 'AdbClient.connect("127.0.0.1", 5555' in act and "for (String c : p.commands) adb.run(c);" in act
       and "شغّلنا " in act and "زر الرئيسية يفتح الشاشة الأصلية الآن" in act and "أطفأنا إضافات تلفزيونك" in act)
 check("the home answers its ledger (what our setup turned off) to our key only", 'case ExtrasWords.LEDGER:' in text(SETUP.parent / "ExtrasBridge.java") and "public static String ledger(Context c)" in text(SETUP / "SetupHook.java"))
 wf = text(ROOT / ".github/workflows/android.yml")
@@ -47,9 +47,9 @@ check("CI builds it and publishes urtv-rescue.apk with the others", "cp android/
 check("tests/android_compile.sh compiles it", "the rescue module compiles" in text(ROOT / "tests/android_compile.sh"))
 # ---- the other ways back (4.4)
 sa = text(SETUP / "SetupActivity.java"); info = text(SETUP / "RescueInfo.java")
-start = sa[sa.index("private void buildStart("):sa.index('start = button(S.t("جهّز كل شي"));')]
-check("«قبل ما نبدأ: لو صار شيء» on the setup's start screen, before «جهّز كل شي»: three steps to «إنقاذ تلفزيونك», a QR to docs/RESCUE.md, a photo asked for",
-      "rescueFirst();" in start and "qrBeside(words, RescueInfo.DOC_URL, sa.urtv.home.Compact.QR_DP);" in sa and "QrCode.encodeLarge(url)" in sa and 'DOC_URL = "https://github.com/tshi-dev/UrTV/blob/master/docs/RESCUE.md"' in info
+plan = sa[sa.index("private void buildPlan("):sa.index('final TextView begin = button(S.t("ابدأ"));')]
+check("«الدليل في جوالك» on the plan's page, before «ابدأ» changes anything: a QR to docs/RESCUE.md and Downloader's code; the three steps to «إنقاذ تلفزيونك» and the photo behind the details button",
+      "rescueFirst(side);" in plan and "rescueWords();" in plan and "qrBeside(words, RescueInfo.DOC_URL, sa.urtv.home.Compact.QR_DP)" in sa and 'S.t("كود Downloader: %s", RescueInfo.DOWNLOADER_CODE)' in sa and "QrCode.encodeLarge(url)" in sa and 'DOC_URL = "https://github.com/tshi-dev/UrTV/blob/master/docs/RESCUE.md"' in info
       and all(w in info for w in ("زر الإعدادات في الريموت ← التطبيقات ← Downloader ← فتح", "إنقاذ تلفزيونك", "رجّع التلفزيون كما كان", "صوّر هذه الشاشة بجوالك")))
 check("the Downloader code is shown in Latin digits once there is one (until then the guide's link)", 'RescueInfo.hasCode() ? digits(S.tv(RescueInfo.STEP2_CODE, "%s")).replace("%s", RescueInfo.DOWNLOADER_CODE)' in sa and 'matches("[0-9]{4,10}")' in info)
 doc = text(ROOT / "docs/RESCUE.md")

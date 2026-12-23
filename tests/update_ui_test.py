@@ -51,16 +51,16 @@ check("the pictures workflow: this branch and master with the hook, glass and sa
 
 # the setup screen in the same language (4.3)
 sa_ = text(HOME / "setup/SetupActivity.java")
-check("setup: one card on a solid surface in the safe area (4.4: the one box, Box; tests/compact_test.py), the steps one row of plain words, «٧ من ١٥» with the calm bar",
+check("setup: one card on a solid surface in the safe area (4.4: the one box, Box; tests/compact_test.py), the steps one row of plain words, «٧ من ١٥» with the ring and its share (the approved picture 482)",
       "GlassPaint.fill(this, sa.urtv.home.GlassStyle.over(look.dialog, look.base), 22, look.line)" in sa_ and "page = sa.urtv.home.Box.make(this," in sa_ and "new SetupProgressView(this, look" in sa_
-      and 'S.t("%s من %s خطوة"' in sa_ and "new CalmBar(c, look.line, look.accent)" in (HOME / "setup/SetupProgressView.java").read_text(encoding="utf-8"))
+      and 'S.t("%s من %s خطوة"' in sa_ and "ring.set(m.percent, m.share);" in (HOME / "setup/SetupProgressView.java").read_text(encoding="utf-8"))
 check("setup: the restart notice is said before the TV restarts (the measuring steps, on a TV that survives it), one primary button of 44 dp (4.4 compact) and the other choices quiet",
-      'S.t("سيعيد التلفزيون التشغيل الآن، وسيكمل بنفسه.")' in sa_ and "pv.restarts" in sa_ and "t.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in sa_ and sa_.count("quiet(S.t(") >= 4)
+      'S.t("بيطفي التلفزيون ويشتغل، ونرجع نجهّزه وحدنا.")' in sa_ and "pv.restarts" in sa_ and "t.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in sa_ and "TextView t = quiet(label);" in sa_ and sa_.count("quiet(S.t(") + sa_.count("under(") >= 5)
 check("setup: the behaviour is the runner's, untouched: the same go/confirm/cancel calls", all(w in sa_ for w in ("SetupRunner.get().confirm(new java.util.ArrayList<>(picks))", "SetupRunner.get().cancel()", "go(false)", "go(true)", "dismissed = e;")))
 dbg = text(ROOT / "android/launcher/src/debug/java/sa/urtv/home/setup/DebugSetupShot.java")
 check("setup: the picture hook is debug only (src/debug), and sets the runner's fields, nothing runs", "SetupRunner.class.getDeclaredField(name)" in dbg and "DebugSetupShot" not in text(ROOT / "android/launcher/src/main/AndroidManifest.xml"))
 check("setup: «تم» on the done screen opens the home and closes the screen (build 208: nothing happened, the screen stayed in front)",
-      "dismissed = e;\n                // «تم» ends the setup" in sa_ and "sa.urtv.home.MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP));\n                finish();" in sa_)
+      "dismissed = e;\n                // it ends the setup" in sa_ and "sa.urtv.home.MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP));\n                finish();" in sa_)
 check("the redesigned setup is shot in the glass look, dark and light, Arabic, in seven states, including the USB prompt card and its 20 s notice",
       'for state in start plan progress restart prompt promptlate done; do' in sh and 'for appearance in dark light; do' in sh and '"after-setup-glass-$appearance-ar-$state"' in sh)
 sys.exit(1 if failed else 0)

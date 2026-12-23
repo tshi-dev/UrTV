@@ -187,7 +187,7 @@ final class SetupRunner {
         + "افتح إعدادات التلفزيون ← الشبكة، واختر انسَ الشبكة، ثم اتصل بها من جديد بنفس كلمة المرور (خلّها قدامك قبل). "
         + "ما ظهر خيار انسَ الشبكة أو ما رضي (مجرّبة على شاومي)؟ اتصل أول بنقطة اتصال من جوالك، بعدها انسَ شبكة البيت وارجع اتصل بها من الإعدادات. "
         + "بعدها ارجع هنا واضغط كمّل. "
-        + "ما تبي؟ اضغط كمّل بدونها، ونكمل والوسيط شغّال.";
+        + "ما تبي؟ اضغط كمّل بدونها، ونمشي والوسيط شغّال.";
     static final String NOT_STARTED = "ما بدأنا الإعداد، وما تغيّر شيء في التلفزيون.";
 
     static final String STATE_FILE = "runner.txt";
@@ -285,12 +285,12 @@ final class SetupRunner {
     }
 
     static final String STAYS = "الشاشة الأصلية تبقى كما هي في هذا التلفزيون، وتلفزيونك تطبيق تفتحه من أيقونته.",
-        TRIAL = "نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما اكتملت التجربة ترجع الشاشة الأصلية وحدها.";
+        TRIAL = "نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما خلصت التجربة ترجع الشاشة الأصلية وحدها.";
     static final String WAITS = "تركنا هذي الخطوة: ما نغيّر شي ثاني في التلفزيون قبل ما تنجح تجربة الريموت.";
 
     /** first line: «trial» and its number: the extra apps went off in that trial, and the TV's timer was not taken back yet; «ok»: it passed with them off, and the timer is gone. «nothing»: none went off. Second line: the lists that were done («safe», «community»): one that failed or was left is tried again by the next setup */
     static final String CLEARED = "cleared-in-trial.txt";
-    static final String LEFT_ON = "تركنا التطبيقات الزايدة شغّالة: المرة اللي قبل ما اكتملت تجربة الريموت بعد إيقافها، فما نجرّبها مرة ثانية على هذا التلفزيون.";
+    static final String LEFT_ON = "تركنا التطبيقات الزايدة شغّالة: المرة اللي قبل ما خلصت تجربة الريموت بعد إيقافها، فما نجرّبها مرة ثانية على هذا التلفزيون.";
 
     static final String STILL_OFF = "التطبيقات الزايدة موقوفة من تجربة الريموت.",
         KEEP_USB = "خلّ تصحيح USB شغّال لين ترجع تطبيقات التلفزيون كلها، نرجعها وحدنا.";
@@ -389,7 +389,7 @@ final class SetupRunner {
     static List<String> planLines(Preview p, java.util.function.UnaryOperator<String> tr) {
         List<String> l = new ArrayList<>();
         l.add(tr.apply("نحفظ حالة التلفزيون الآن (نسخة احتياطية) قبل أي تغيير، ونرجّع أي ميزة محمية موقوفة (البث، الصوت، الريموت، المتجر)."));
-        l.add(tr.apply(p.restarts ? "نقيس الذاكرة قبل الإعداد وبعده: يُعاد تشغيل التلفزيون مرتين، ويكمل الإعداد وحده بعد كل مرة."
+        l.add(tr.apply(p.restarts ? "نقيس الذاكرة قبل الإعداد وبعده: بيطفي التلفزيون ويشتغل مرتين، ونرجع نجهّزه وحدنا بعد كل مرة."
             : "نقيس الذاكرة قبل الإعداد وبعده قراءةً سريعة، بدون إعادة تشغيل التلفزيون."));
         l.add(tr.apply("نعطي تلفزيونك أذوناته (الموقع، منبّهات الأذان، التحديثات)."));
         boolean clears = p.tested || p.trial;
@@ -398,7 +398,7 @@ final class SetupRunner {
         else if (p.safe == 0) l.add(tr.apply("القائمة الآمنة: لا شيء منها شغّال في هذا التلفزيون."));
         else l.add(String.format(java.util.Locale.ROOT, tr.apply("نوقف %s تطبيقاً من القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد."), p.safe));
         if (clears) l.add(tr.apply("نطابق قائمة المجتمع لطراز تلفزيونك إن وُجدت، ونترك المشكوك فيه شغّال. بدون إنترنت نتركها."));
-        if (p.trial && p.safe != 0) l.add(tr.apply("بعد إيقافها نتأكد من الريموت مرة ثانية، وإذا ما اكتملت التجربة نرجعها كلها وحدنا."));
+        if (p.trial && p.safe != 0) l.add(tr.apply("بعد إيقافها نتأكد من الريموت مرة ثانية، وإذا ما خلصت التجربة نرجعها كلها وحدنا."));
         l.add(tr.apply("نسرّع التلفزيون: حركات أقصر، ومتجر Play لا يعمل في الخلفية."));
         l.add(tr.apply(p.saverInstalled ? "نحدّث شاشة التوقف إن وُجدت نسخة أحدث، ونفعّلها."
             : "نثبّت شاشة التوقف من إصداراتنا (بعد التأكد أنها موقّعة بمفتاحنا)، ونفعّلها."));
@@ -965,7 +965,7 @@ final class SetupRunner {
                 if (cur == null || cur.state != State.PENDING) continue;    // finished before a restart (runner.txt)
                 if (resumeAt != null && d.id.equals(resumeAt[0]) && "started".equals(resumeAt[1]) && !d.repeatable) {
                     // cut off in the middle, and not a step to run twice by itself: said, and left to the person
-                    String why = "انقطعت هذه الخطوة (أُعيد تشغيل التلفزيون أو أُغلق التطبيق) فما أعدناها وحدها. اضغط ابدأ لإكمالها.";
+                    String why = "انقطعت هذه الخطوة (أُعيد تشغيل التلفزيون أو أُغلق التطبيق) فما أعدناها وحدها. اضغط ابدأ ونرجع لها.";
                     line(why);
                     set(d.id, State.FAILED, why, host);
                     writeState(host.store(), o, d.id, "done");
@@ -1097,6 +1097,10 @@ final class SetupRunner {
         return "";
     }
 
+    /** the ends with nothing left to say: the whole setup, the whole undo */
+    static final String DONE_TEXT = "انتهى الإعداد. اضغط زر الرئيسية في الريموت. ثم أطفئ تصحيح USB من خيارات المطوّر واختر إلغاء تراخيص تصحيح USB إن لم تحتجهما (التراجع من هنا يحتاجهما).",
+        UNDONE_TEXT = "تم الرجوع. أطفئ تصحيح USB من خيارات المطوّر، واختر إلغاء تراخيص تصحيح USB لتنظيف التلفزيون.";
+
     /** The sentence at the end, exactly the one the setup screen always showed. */
     static End endOf(Kind k, List<Step> steps) {
         if (k == Kind.ANSWERS) {
@@ -1105,7 +1109,7 @@ final class SetupRunner {
         }
         if (k == Kind.UNDO) {
             boolean ok = !steps.isEmpty() && steps.get(0).state == State.DONE;
-            return new End(ok ? "تم الرجوع. أطفئ تصحيح USB من خيارات المطوّر، واختر إلغاء تراخيص تصحيح USB لتنظيف التلفزيون." : "انتهى الرجوع مع ملاحظات" + because(steps), false);
+            return new End(ok ? UNDONE_TEXT : "انتهى الرجوع مع ملاحظات" + because(steps), false);
         }
         int failed = 0, skipped = 0;
         for (Step s : steps) {
@@ -1117,7 +1121,7 @@ final class SetupRunner {
             else if (s.state == State.SKIPPED) skipped++;
         }
         if (failed == 0 && skipped == 0) {
-            return new End("انتهى الإعداد. اضغط زر الرئيسية في الريموت. ثم أطفئ تصحيح USB من خيارات المطوّر واختر إلغاء تراخيص تصحيح USB إن لم تحتجهما (التراجع من هنا يحتاجهما).", false);
+            return new End(DONE_TEXT, false);
         }
         return new End("انتهى الإعداد مع " + failed + " خطوة لم تتم و" + skipped + " تُركت" + because(steps) + " زر التراجع يرجّع كل شيء.", failed > 0);
     }
@@ -1147,8 +1151,8 @@ final class SetupRunner {
     static String cutText(String m, SetupEngine.Store store) {
         String f = friendly(m);
         if (!f.equals(CUT)) return f;
-        if (switching(store)) return "انقطع الاتصال بالتلفزيون أثناء تبديل الشاشة الرئيسية. مفتاح الأمان يرجّع الشاشة الأصلية وحده خلال 5 دقائق؛ إن لم ترجع فاضغط تراجع. وبعدها اضغط ابدأ ليكمل من حيث توقف.";
-        return "انقطع الاتصال بالتلفزيون، والشاشة الرئيسية كما هي (ما كنا في منتصف تبديلها). اضغط ابدأ ليكمل من حيث توقف.";
+        if (switching(store)) return "انقطع الاتصال بالتلفزيون أثناء تبديل الشاشة الرئيسية. مفتاح الأمان يرجّع الشاشة الأصلية وحده خلال 5 دقائق؛ إن لم ترجع فاضغط تراجع. وبعدها اضغط ابدأ ونمشي من وين وقفنا.";
+        return "انقطع الاتصال بالتلفزيون، والشاشة الرئيسية كما هي (ما كنا في منتصف تبديلها). اضغط ابدأ ونمشي من وين وقفنا.";
     }
 
     /** 4.4 (the owner's words): «إلغاء» on the prompt; nothing changed, and the screen offers «جهّز كل شي» again */
@@ -1168,7 +1172,7 @@ final class SetupRunner {
         if (AdbClient.cancelled(m)) return CANCELLED_TEXT;
         if (m.contains("permission was not accepted")) return NOT_ACCEPTED_TEXT;   // a prompt left unanswered (e.g. under the screensaver) blocks every later one until adbd restarts: TV test, 30 Oct
         if (m.contains("TLS")) return "هذا التلفزيون يطلب التصحيح اللاسلكي؛ استخدم تصحيح USB العادي.";
-        if (m.startsWith("the TV did not come back")) return "ما رجع الاتصال بالتلفزيون بعد إعادة تشغيله. تأكد أن تصحيح USB ما زال مفعّلاً، ثم اضغط ابدأ ليكمل الإعداد من حيث توقف.";
+        if (m.startsWith("the TV did not come back")) return "ما رجع الاتصال بالتلفزيون بعد إعادة تشغيله. تأكد أن تصحيح USB ما زال مفعّلاً، ثم اضغط ابدأ ونمشي من وين وقفنا.";
         return cut;
     }
 

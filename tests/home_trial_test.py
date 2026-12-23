@@ -133,5 +133,8 @@ check("an OK too many while it asks for Home, or waits, does not say «ريمو�
 check("the page is back in front: the ten seconds of «another home came» start again", "HomeTrial.LIVE.back();" in act[act.index("void onResume()"):][:120] and "void back() { awayFor = -1; }" in trial)
 check("an arrow too many at the squares' edge stays there; under them the harmless button comes first",
       "if (!squares.move(way) && way == HomeTrial.Squares.DOWN) return super.dispatchKeyEvent(e);" in act and "grid.setNextFocusDownId(MORE);" in act and "more.setId(MORE);" in act)
+check("R-675: the page is wide: the words, the count and the two buttons on one side, the nine squares (276 dp) on the other, whole on a 540 dp screen; the ways between them are said",
+      "wide.addView(grid, other);" in act and "SIDE = 276;" in act and "row(col, more, dead);" in act and "grid.setNextFocusDownId(MORE);" in act and "dead.setNextFocusUpId(SQUARES);" in act
+      and "first.setNextFocusDownId(can ? MORE : DEAD);" in act)
 print("ALL PASS" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)

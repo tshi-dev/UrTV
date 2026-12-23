@@ -263,7 +263,7 @@ final class SetupEngine {
     /** 4.4 (R-608): Android 11 alone kills an app the moment this permission of it changes («REQUEST_INSTALL_PACKAGES changed»): the setup ended there, in its middle, and so did the undo */
     static final int KILLS = 30;
     private Result grantsSaid(List<String> bad) {
-        if (!bad.isEmpty()) return failed("لم يقبل التلفزيون بعض الأذونات (" + String.join("، ", bad) + "). أكمل الإعداد؛ تلك الميزات قد لا تعمل.");
+        if (!bad.isEmpty()) return failed("لم يقبل التلفزيون بعض الأذونات (" + String.join("، ", bad) + "). الإعداد يمشي عادي، بس ممكن هالميزات ما تشتغل.");
         return done("أعطينا تلفزيونك الأذونات اللازمة.");
     }
 
@@ -748,7 +748,7 @@ final class SetupEngine {
                 }
             } else if (owner.equals("owned") && wasAsked) {
                 int[] own = wifiOwners();
-                out.line("شبكة الواي فاي ما زالت تتبع وسيط الإعداد (" + own[0] + " من " + own[1] + "؛ ما نُسيت كلها ورجع الاتصال من الإعدادات): نتركه شغّالاً كي لا تضيع الشبكة، ونكمل التبديل كما كان.");
+                out.line("شبكة الواي فاي ما زالت تتبع وسيط الإعداد (" + own[0] + " من " + own[1] + "؛ ما نُسيت كلها ورجع الاتصال من الإعدادات): نتركه شغّالاً كي لا تضيع الشبكة، ونمشي في التبديل كما كان.");
             } else {
                 out.line("وسيط الإعداد الأول في التلفزيون يملك شبكة الواي فاي المحفوظة (أو لم نعرف)، فنتركه شغّالاً كي لا تضيع الشبكة.");
             }
