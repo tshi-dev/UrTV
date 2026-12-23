@@ -38,7 +38,7 @@ final class HomeCardChoice {
         {"prayers", "prayer"}, {"prayerrow", "prayer"}, {"nextprayer", "prayer"}, {"fasting", "prayer"},
         {"forecast", "weather"}, {"hourly", "weather"},
         {"matches", "matches"}, {"nextmatch", "matches"}, {"matchday", "matches"}, {"livenow", "matches"}, {"minitable", "matches"},
-        {"nextmatches", "matches"}, {"yesterday", "matches"}, {"weekend", "matches"}, {"cuppath", "matches"}, {"formula", "matches"},
+        {"nextmatches", "matches"}, {"yesterday", "matches"}, {"weekend", "matches"}, {"cuppath", "matches"}, {"formula", "matches"}, {"national", "matches"},
         {"stocks", "markets"}, {"tasks", "tasks"}, {"adhkar", "duas"},
     };
 

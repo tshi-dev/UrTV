@@ -96,6 +96,7 @@ public class CleanActivity extends MiniPage {
         say();
         main.requestFocus();
         draw();
+        freshLayout();
     }
 
     private final List<View> bigRows = new java.util.ArrayList<>();   // the rows that are the big clock's home only
@@ -110,12 +111,10 @@ public class CleanActivity extends MiniPage {
         more.bare(S.t("أشياء ثانية"));
         col.addView(more, row(ROW_H, GAP));
         final List<Row> in = new java.util.ArrayList<>(), ticks = new java.util.ArrayList<>();
-        if (CleanKeep.masks(CleanKeep.OWN, layout)) {   // «كنبة» and «tvOS» have the one home
-            Row r = new Row(30, ROW_H);
-            choice(r, ROWS_W, S.t("الشكل"), () -> CleanKeep.LOOKS, () -> CleanMode.look(this), v -> { CleanMode.setLook(this, v); for (int i = 0; i < ticks.size(); i++) ticks.get(i).on(CleanMode.ticks(this).contains(CleanKeep.TICKS[i])); looks(); draw(); },
-                    v -> CleanKeep.OWN.equals(v) ? S.t("شكل شاشتي") : S.t("ساعة كبيرة"));
-            in.add(r);
-        }
+        shape = new Row(30, ROW_H);
+        choice(shape, ROWS_W, S.t("الشكل"), () -> CleanKeep.LOOKS, () -> CleanMode.look(this), v -> { CleanMode.setLook(this, v); for (int i = 0; i < ticks.size(); i++) ticks.get(i).on(CleanMode.ticks(this).contains(CleanKeep.TICKS[i])); looks(); draw(); },
+                v -> CleanKeep.OWN.equals(v) ? S.t("شكل شاشتي") : S.t("ساعة كبيرة"));
+        in.add(shape);
         for (final String o : CleanKeep.TICKS) {
             final Row r = new Row(30, ROW_H);
             r.label.setText(CleanKeep.WIFI.equals(o) ? S.t("علامة الواي فاي") : CleanKeep.GREETING.equals(o) ? S.t("التحية") : S.t("زر الإعدادات"));
@@ -132,9 +131,32 @@ public class CleanActivity extends MiniPage {
         }
         for (Row r : in) { r.setVisibility(View.GONE); col.addView(r, row(ROW_H, GAP)); }
         more.setOnClickListener(v -> {
-            boolean open = in.get(0).getVisibility() != View.VISIBLE;
-            for (Row r : in) r.setVisibility(open ? View.VISIBLE : View.GONE);
-            if (open) in.get(0).post(() -> in.get(0).requestFocus());
+            othersOpen = !othersOpen;
+            for (Row r : in) r.setVisibility(othersOpen && (r != shape || twoHomes()) ? View.VISIBLE : View.GONE);
+            final Row first = twoHomes() ? shape : ticks.get(0);
+            if (othersOpen) first.post(first::requestFocus);
+        });
+    }
+
+    private Row shape;   // «الشكل»
+    private boolean othersOpen;
+
+    /** «كنبة» and «tvOS» have the one home: no «الشكل» there */
+    private boolean twoHomes() { return CleanKeep.masks(CleanKeep.OWN, layout); }
+
+    /** the look as the settings have it now: this page opens from them too, before the home has read a change of it */
+    private void freshLayout() {
+        final android.content.Context app = getApplicationContext();
+        io.execute(() -> {
+            final ConfigSnapshot now = ConfigSnapshot.read(app);
+            runOnUiThread(() -> {
+                if (isDestroyed() || now == null || now.homeLayout.equals(layout)) return;
+                layout = now.homeLayout;
+                if (!twoHomes() && shape.isFocused()) main.requestFocus();
+                shape.setVisibility(othersOpen && twoHomes() ? View.VISIBLE : View.GONE);
+                looks();
+                draw();
+            });
         });
     }
 

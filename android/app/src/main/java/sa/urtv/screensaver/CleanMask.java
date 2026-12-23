@@ -29,16 +29,21 @@ final class CleanMask {
             Thread t = new Thread(() -> {
                 try {
                     int now = ask(app);
-                    if (now >= 0 && now != kept) {
-                        app.getSharedPreferences("hub_seen", Context.MODE_PRIVATE).edit().putInt("clean_mask", now).apply();   // before the broadcast: the next state() is this one
-                        app.sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(app.getPackageName()));
-                    }
+                    if (now >= 0) keep(app, now);
                 } catch (RuntimeException ignored) { /* the last answer stays */ }
                 finally { busy = false; }
             }, "clean-mask");
             t.setPriority(Thread.MIN_PRIORITY); t.setDaemon(true); t.start();
         }
         return kept;
+    }
+
+    /** the mask as the home says it now (its answer here, or its own word when the switch is pressed: ConfigProvider «clean_mask»): kept, and the screens that are up are told when it is another */
+    static synchronized void keep(Context app, int now) {
+        android.content.SharedPreferences seen = app.getSharedPreferences("hub_seen", Context.MODE_PRIVATE);
+        if (now < OFF || now > ON_PRAYER || now == seen.getInt("clean_mask", OFF)) return;
+        seen.edit().putInt("clean_mask", now).apply();   // before the broadcast: the next state() is this one
+        app.sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(app.getPackageName()));
     }
 
     /** the home's answer (a query to its process: only on a thread); -1 when it did not answer */

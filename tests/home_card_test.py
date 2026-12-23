@@ -51,7 +51,8 @@ sc_ok = ("web.onResume();\n        web.resumeTimers();" in sc and "if (web != nu
          and "!isDestroyed() && resumed) side.show(" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8"))
 # «بطاقاتك» (CardsActivity, 4.4) is the fourth: a screen of its own like «المباريات», with the same two lines; its page is let go after its last answer
 ca = (ROOT / "android/launcher/src/main/java/sa/urtv/home/CardsActivity.java").read_text(encoding="utf-8")
-ca_ok = ("super.onResume();\n        if (web != null) { web.onResume(); web.resumeTimers(); }" in ca and "super.onPause();\n        if (web != null) { web.onPause(); web.pauseTimers(); }" in ca)
+ca_ok = ("super.onResume();\n        inFront = true;\n        if (web != null) { web.onResume(); web.resumeTimers(); }" in ca and "if (inFront) { web.onResume(); web.resumeTimers(); }" in ca   # its page is made late, after onResume: resumed there too (4.4 review 3)
+         and "super.onPause();\n        inFront = false;\n        if (web != null) { web.onPause(); web.pauseTimers(); }" in ca)
 four = ["CardsActivity.java", "HomeCard.java", "MatchesActivity.java", "SideCards.java"]
 card_ok = sorted(makers) == four and sorted(timers) == four and ma_ok and sc_ok and ca_ok
 print(("PASS " if card_ok else "FAIL ") + "the launcher's WebViews are HomeCard's, «المباريات»'s, «بطاقاتك»'s and «كنبة»'s side cards', each pausing the process-wide timers when it goes and resuming them when it comes"
