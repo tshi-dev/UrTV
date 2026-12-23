@@ -50,18 +50,18 @@ public class AuthorActivity extends PartyActivity {
         if (game.phase == AuthorGame.Phase.WRITE) {
             java.util.Arrays.fill(score.last, 0);
             for (int i = 0; i < game.players; i++) phones.room.card(i, GamePhoneRoom.TEXT, "", game.prompt().text(en), S.t("اكتب إجابة قصيرة، ولا أحد يعرف أنها لك"), new String[] {S.t("إجابتك")}, null, -1);
-            go(Screen.WRITE); return;
+            turned(); go(Screen.WRITE); return;
         }
         for (int i = 0; i < game.players; i++) {   // the writer gets the very same card: a phone that shows anything else would give them away
             int[] acts = new int[game.players - 1]; int k = 0; for (int j = 0; j < game.players; j++) if (j != i) acts[k++] = j;
             phones.room.card(i, GamePhoneRoom.PICK, "", S.t("من كتب: %s؟", game.answer()), S.t("الإجابة لك؟ اختر أي اسم، وما ينحسب"), names, acts, -1);
         }
-        go(Screen.VOTE);
+        turned(); go(Screen.VOTE);
     }
     private void reveal() {
         game.reveal(); int w = game.writer(); boolean any = false;
         for (int i = 0; i < game.players; i++) { score.points[i] = game.score[i]; score.last[i] += game.gained[i]; any |= i != w && game.gained[i] > 0; }
-        play(any ? QuizSound.CHIME : QuizSound.LOW);
+        if (any) play(QuizSound.CHIME);
         for (int i = 0; i < game.players; i++) phoneSay(i, S.t("كتبها: %s", names[w]), pointsWord(game.gained[i]), "", null, null, w, GamePeople.WINK);
         go(Screen.REVEAL);
     }
@@ -74,10 +74,10 @@ public class AuthorActivity extends PartyActivity {
         if (screen == Screen.WRITE) {
             for (int p = 0; p < game.players; p++) { String[] t = phones.room.typed(p); if (t != null) game.submit(p, t[0]); all &= game.gave(p) || away(p); }
             if (all || writeMs > 0 && age >= writeMs) { game.endWrite(); next(); return; }
-            if (bar != null) bar.set(Math.max(0, writeMs - age)); if (seen != game.submitted()) { seen = game.submitted(); redraw(); }
+            if (bar != null) bar.set(Math.max(0, writeMs - age)); if (seen != game.submitted()) { came(); seen = game.submitted(); redraw(); }
         } else if (screen == Screen.VOTE) {
             for (int p = 0; p < game.players; p++) { int a = phones.room.reply(p); if (a >= 0) game.vote(p, a); all &= game.voteOf(p) >= 0 || away(p); }
-            if (all || age >= VOTE_MS) reveal(); else if (seen != game.votes()) { seen = game.votes(); redraw(); }
+            if (all || age >= VOTE_MS) reveal(); else if (seen != game.votes()) { came(); seen = game.votes(); redraw(); }
         } else if (screen == Screen.REVEAL && age >= REVEAL_MS || screen == Screen.BOARD && age >= BOARD_MS) onward();
     }
 

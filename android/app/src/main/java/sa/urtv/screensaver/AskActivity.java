@@ -85,6 +85,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     }
     /** a game over which no sound is played */
     protected boolean quiet() { return false; }
+    @Override protected String[] effects() { return quiet() ? new String[0] : new String[] {GameSounds.FLIP, GameSounds.TAP}; }
     @Override protected void onPause() { super.onPause(); keep(); }
     /** what was asked waits in the next games on this TV, the last one first */
     private void keep() {
@@ -100,7 +101,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
         if (remoteOn(chips)) {
             closePhones(); int n = counts()[chips.picked("count")];
             turns = new GameTurns(this, chips, n, questions(GameTurns.wanted(chips, n)), askMs, this, this::result);
-            if (turns.empty()) { turns = null; toast(S.t("قريبًا")); go(Screen.SETUP); } else go(Screen.TURNS);
+            if (turns.empty()) { turns = null; toast(S.t("قريبًا")); go(Screen.SETUP); } else { effect(GameSounds.FLIP, .5f, 0); go(Screen.TURNS); }
             return;
         }
         closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
@@ -118,11 +119,11 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     private void ask() {
         if (game.over()) { ended(true); return; }
         for (int i = 0; i < game.players(); i++) send(i);
-        go(Screen.ASK);
+        effect(GameSounds.FLIP, .5f, 0); go(Screen.ASK);
     }
     private void reveal() {
         game.reveal(); boolean any = false; for (int p = 0; p < game.players(); p++) { score.points[p] = game.score(p); score.last[p] = game.gained(p); any |= game.gained(p) > 0; }
-        play(any ? QuizSound.CHIME : QuizSound.LOW);
+        if (any) play(QuizSound.CHIME);
         for (int p = 0; p < game.players(); p++) { boolean won = game.gained(p) > 0; phoneSay(p, "", won ? S.t("صح! +%s", num(game.gained(p))) : S.t("شوف الجواب"), answer(), null, null, p, won ? GamePeople.WON : GamePeople.CALM); }
         go(Screen.REVEAL);
     }
@@ -143,11 +144,13 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
         if (screen == Screen.TURNS) { turns.tick(); return; }
         long age = now - phaseAt;
         if (screen == Screen.ASK) {
-            boolean all = true, typed = typed();
+            boolean all = true, typed = typed(), came = false;
             for (int p = 0; p < game.players(); p++) {
+                boolean had = game.gave(p);
                 if (typed) { String[] t = phones.room.typed(p); if (t != null) game.give(p, -1, t[0], now); } else { int a = phones.room.reply(p); if (a >= 0) game.give(p, a, null, phones.room.repliedAt(p)); }
-                all &= game.gave(p) || phones.room.left(p);
+                came |= !had && game.gave(p); all &= game.gave(p) || phones.room.left(p);
             }
+            if (came) effect(GameSounds.TAP, .4f, 0);
             if (all || askMs > 0 && age >= askMs) { reveal(); return; }
             live(Math.max(0, askMs - age));
         } else if (screen == Screen.REVEAL && age >= REVEAL_MS || screen == Screen.BOARD && age >= BOARD_MS) onward();

@@ -106,7 +106,7 @@ public class LinkActivity extends PartyActivity {
             } else phones.room.hold(s, mine ? S.t("الكابتن يعطي التلميح") : S.t("دور %s", names[game.turn - 1]));
         }
     }
-    private void clue(int n) { if (!game.clue(n)) return; last = -1; sendCards(); go(Screen.PLAY); sel = 12; redraw(); }
+    private void clue(int n) { if (!game.clue(n)) return; turned(); last = -1; sendCards(); go(Screen.PLAY); sel = 12; redraw(); }
     /** the team picked word `i` (from a phone or the remote), or ends its turn (`CELLS`); false when it did not count */
     private boolean pick(int i) {
         int t = game.turn;
@@ -115,7 +115,7 @@ public class LinkActivity extends PartyActivity {
             said = k == LinkGame.END ? S.t("«%s» كلمة النهاية!", word(i)) : k == t ? S.t("صح! «%s» لكم", word(i)) : k == LinkGame.NONE ? S.t("«%s» ما هي لأحد", word(i)) : S.t("«%s» من كلمات %s", word(i), names[k - 1]);
         }
         if (game.phase == LinkGame.Phase.END) { play(QuizSound.FANFARE); keep(); sendCards(); go(Screen.BOARD); return true; }
-        play(last >= 0 && game.key[last] == t ? QuizSound.CHIME : i == LinkGame.CELLS ? QuizSound.TICK : QuizSound.LOW);
+        if (last >= 0 && game.key[last] == t) play(QuizSound.CHIME);   // a wrong word is silent
         if (game.turn == t) { sendCards(); redraw(); return true; }
         next = S.t("الدور على %s", names[game.turn - 1]); if (onPhones()) { captains(); sendCards(); } go(Screen.TURN); return true;
     }

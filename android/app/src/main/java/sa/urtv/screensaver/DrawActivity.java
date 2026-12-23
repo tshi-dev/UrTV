@@ -58,13 +58,13 @@ public class DrawActivity extends PartyActivity {
             if (i == d) phones.room.card(i, GamePhoneRoom.DRAW, S.t("ارسم"), w.text(en), S.t("لا تكتب حروفًا ولا أرقامًا"), null, null, -1);
             else guessCard(i, "");
         }
-        go(Screen.DRAW);
+        turned(); go(Screen.DRAW);
     }
     private String word() { return en && !game.alt.isEmpty() ? game.alt : game.word; }
     private void toReveal() {
         ink = phones.room.strokes(game.drawer()); game.endRound(); keep();
         for (int i = 0; i < game.players; i++) { score.points[i] = game.score[i]; score.last[i] = game.gained[i]; }
-        play(game.correct > 0 ? QuizSound.CHIME : QuizSound.LOW);
+        if (game.correct > 0) play(QuizSound.CHIME);
         for (int i = 0; i < game.players; i++) phoneSay(i, S.t("الكلمة: %s", word()), pointsWord(game.gained[i]), "", null, null, game.drawer(), game.correct > 0 ? GamePeople.WON : GamePeople.LOST);
         go(Screen.REVEAL);
     }

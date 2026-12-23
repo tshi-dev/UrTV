@@ -122,6 +122,7 @@ public class QuizActivity extends GameActivity {
 
     // ---------------------------------------------------------------- starting, and the switch between the phones and the remote
 
+    @Override protected String[] effects() { return new String[] {GameSounds.FLIP}; }
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; start(); }; }
     @Override protected boolean onPhonesNow() { return room != null; }
     @Override protected void leaveRoom() { closeRoom(); }
@@ -260,8 +261,8 @@ public class QuizActivity extends GameActivity {
         if (screen == Screen.INTRO && now - introAt >= INTRO_MS) { startRound(); return; }
         if (p != shownPhase || room.index != shownIndex) {
             shownPhase = p; shownIndex = room.index;
-            if (p == QuizRoom.Phase.QUESTION) show(Screen.QUESTION);
-            else if (p == QuizRoom.Phase.REVEAL) { show(Screen.REVEAL); play(room.fastest() != null ? QuizSound.CHIME : QuizSound.LOW); }
+            if (p == QuizRoom.Phase.QUESTION) { effect(GameSounds.FLIP, .5f, 0); show(Screen.QUESTION); }
+            else if (p == QuizRoom.Phase.REVEAL) { show(Screen.REVEAL); if (room.fastest() != null) play(QuizSound.CHIME); }
             else if (p == QuizRoom.Phase.END && screen != Screen.LIST) ended();
             else if (p == QuizRoom.Phase.LOBBY && screen != Screen.SETUP && screen != Screen.INTRO) { seat = -1; show(Screen.LOBBY); }
             return;
@@ -419,7 +420,7 @@ public class QuizActivity extends GameActivity {
         Random rnd = new Random(); List<QuizPick.Item> picks = picks(GameTurns.wanted(chips, wanted()), rnd);
         turns = new GameTurns(this, chips, wanted(), asQuestions(picks, rnd), TIMES[chips.picked("time")] * 1000L, new GameTurns.Look() { }, this::result);
         if (turns.empty()) { turns = null; toast(S.t("قريبًا")); show(Screen.SETUP); return; }
-        remembered = picks; QuizBank.playing = true; screen = Screen.TASK; redraw();
+        remembered = picks; QuizBank.playing = true; screen = Screen.TASK; effect(GameSounds.FLIP, .5f, 0); redraw();
     }
     private List<QuizPick.Item> remembered = new ArrayList<>();
     /** only the questions that were really asked wait in the next games: the ones kept for a draw are fresh again */

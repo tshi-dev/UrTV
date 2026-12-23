@@ -96,7 +96,7 @@ public class LiarActivity extends PartyActivity {
     }
     private void reveal() {
         game.reveal(); int l = game.liar(); for (int i = 0; i < game.players; i++) { score.points[i] = game.score[i]; score.last[i] = game.gained[i]; }
-        play(game.caught ? QuizSound.CHIME : QuizSound.LOW);
+        turned(); if (game.caught) play(QuizSound.CHIME);
         if (onPhones()) for (int i = 0; i < game.players; i++) phoneSay(i, S.t("الكذّاب: %s", names[l]), pointsWord(game.gained[i]), "", null, null, l, game.caught ? GamePeople.LOST : GamePeople.WINK);
         go(Screen.REVEAL);
     }
@@ -112,11 +112,11 @@ public class LiarActivity extends PartyActivity {
             return;
         }
         if (!onPhones()) return;
-        if (screen == Screen.DEAL) { boolean all = true; int n = 0; for (int t : game.tellers()) { all &= phones.room.replied(t) || away(t); if (phones.room.replied(t)) n++; } if (all || age >= DEAL_MS) tell(); else if (n != seen) { seen = n; redraw(); } }
+        if (screen == Screen.DEAL) { boolean all = true; int n = 0; for (int t : game.tellers()) { all &= phones.room.replied(t) || away(t); if (phones.room.replied(t)) n++; } if (all || age >= DEAL_MS) tell(); else if (n != seen) { came(); seen = n; redraw(); } }
         else if (screen == Screen.VOTE) {
             int[] t = game.tellers(); boolean all = true;
             for (int p = 0; p < game.players; p++) { int a = phones.room.reply(p); if (a >= 0 && a < 3) game.vote(p, t[a]); all &= game.voteOf(p) >= 0 || away(p); }
-            if (all || age >= VOTE_MS) reveal(); else if (game.votes() != seen) { seen = game.votes(); redraw(); }
+            if (all || age >= VOTE_MS) reveal(); else if (game.votes() != seen) { came(); seen = game.votes(); redraw(); }
         } else if (screen == Screen.REVEAL && age >= REVEAL_MS || screen == Screen.BOARD && age >= BOARD_MS) onward();
     }
 

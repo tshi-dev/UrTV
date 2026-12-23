@@ -58,7 +58,7 @@ final class GameTurns {
     }
     void key(boolean back, boolean ok, int dx, int dy) {
         if (g.phase == QuizTeams.Phase.SHOWN) {
-            if (back) a.openPause(); else if (ok) { g.next(); sel = 0; marked = -1; rang = false; if (empty()) over.run(); else a.redraw(); }
+            if (back) a.openPause(); else if (ok) { g.next(); sel = 0; marked = -1; rang = false; if (empty()) over.run(); else { a.effect(GameSounds.FLIP, .5f, 0); a.redraw(); } }
             return;
         }
         if (back) { if (marked >= 0) { marked = -1; a.redraw(); } else a.openPause(); return; }
@@ -68,7 +68,7 @@ final class GameTurns {
         if (to != sel) { sel = to; marked = -1; a.redraw(); return; }
         if (!ok) return;
         if (marked != sel) { marked = sel; a.redraw(); return; }   // OK marks, OK again on the same one is final: nothing opens over the question, and a slip of the thumb costs nothing
-        if (g.answer(sel)) { a.play(g.right ? QuizSound.CHIME : QuizSound.LOW); a.redraw(); }
+        if (g.answer(sel)) { if (g.right) a.play(QuizSound.CHIME); a.redraw(); }
     }
 
     // ---- the screens

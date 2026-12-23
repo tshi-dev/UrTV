@@ -92,12 +92,12 @@ public class EngineGameActivity extends PartyActivity {
                 default: { int[] acts = new int[eng.players - 1]; int k = 0; for (int j = 0; j < eng.players; j++) if (j != p) acts[k++] = j; phones.room.card(p, GamePhoneRoom.PICK, "", q(), S.t("اختر اللاعب الأنسب"), names, acts, -1); }
             }
         }
-        go(Screen.ASK);
+        turned(); go(Screen.ASK);
     }
     private static int[] range(int n) { int[] r = new int[n]; for (int i = 0; i < n; i++) r[i] = i; return r; }
 
-    private void toReveal() { if (eng.item().t.equals("draw")) strokes = phones.room.strokes(eng.drawer()); eng.reveal(); shown(QuizSound.CHIME); }
-    private void shown(int tone) { sync(); play(tone); phones.room.waitAll(S.t("شوفوا التلفزيون")); go(Screen.REVEAL); }
+    private void toReveal() { if (eng.item().t.equals("draw")) strokes = phones.room.strokes(eng.drawer()); eng.reveal(); boolean any = false; for (int p = 0; p < eng.players; p++) any |= eng.rightOf(p); shown(any); }
+    private void shown(boolean right) { sync(); if (right) play(QuizSound.CHIME); phones.room.waitAll(S.t("شوفوا التلفزيون")); go(Screen.REVEAL); }
     private void onward() { if (screen == Screen.REVEAL) { go(Screen.BOARD); return; } eng.next(); if (eng.phase == GameEngine.Phase.ASK) toAsk(); else toEnd(); }
     private void toEnd() { keep(); play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); go(Screen.END); }
     @Override protected void onEndRound() { if (eng != null) { eng.finish(); sync(); toEnd(); } }
@@ -127,7 +127,7 @@ public class EngineGameActivity extends PartyActivity {
                         case "closest": { String[] t = phones.room.typed(p); if (t != null) { double v = GameEngine.parseNumber(t[0]); if (!Double.isNaN(v)) a = v; } break; }
                         default: { String[] t = phones.room.typed(p); if (t != null) try { a = ints(t[0]); } catch (RuntimeException e) { a = null; } }   // order and pairs
                     }
-                    if (a != null && eng.answer(p, a, age)) changed = true;
+                    if (a != null && eng.answer(p, a, age)) { came(); changed = true; }
                 }
                 if (it.t.equals("draw")) {
                     int d = eng.drawer(), rev = phones.room.drawRev(d);
@@ -145,13 +145,13 @@ public class EngineGameActivity extends PartyActivity {
     /** the phone that pressed first speaks; the others wait, the host calls it right or wrong */
     private void speaker(int p) {
         for (int i = 0; i < eng.players; i++) phones.room.hold(i, i == p ? S.t("جاوب بصوت عالٍ") : S.t("الجواب عند %s", names[p]));
-        play(QuizSound.TICK);
+        came();
     }
     private void judge(boolean ok) {
         eng.judgeBuzz(ok);
-        if (eng.phase == GameEngine.Phase.REVEAL) { shown(ok ? QuizSound.CHIME : QuizSound.LOW); return; }
+        if (eng.phase == GameEngine.Phase.REVEAL) { shown(ok); return; }
         for (int i = 0; i < eng.players; i++) { if (eng.lockedOut(i)) phones.room.hold(i, S.t("جاوبت غلط، انتظر الباقين")); else phones.room.card(i, GamePhoneRoom.ACT, "", q(), "", null, new int[] {GamePhoneRoom.ACT_BUZZ}, -1); }
-        play(QuizSound.LOW); redraw();
+        redraw();
     }
 
     @Override protected void onKey(boolean back, boolean ok, int dx, int dy) {

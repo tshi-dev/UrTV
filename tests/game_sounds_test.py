@@ -33,6 +33,13 @@ check("the sound switch rules them", "sounds.play(sound, name, volume)" in base 
 check("silent until the TV says that neither the Quran, the radio nor an adhan plays (the ads' own question), asked at each return to the game, and hushed when one begins",
       "AdGate.quiet(c)" in gs and "private boolean clear, front;" in gs and "clear = !plays && front; if (plays) hush();" in gs and "void wake() { front = true; ask(); }" in gs and "if (!clear) {" in gs and "sounds.wake();" in base.split("void onResume()")[1].split("}")[0])
 users = {f.name for f in APP.glob("*Activity.java") if "effects()" in f.read_text(encoding="utf-8")} - {"GameActivity.java"}
-check("only dominoes, «واحد مو معنا» and «الذيب بيننا» use them; the Quran games never", users == {"DominoActivity.java", "OddOneActivity.java", "NightActivity.java"} and not any("effect(" in src(n) or "GameSounds" in src(n) for n in ("QuranVerseActivity.java", "QuranReciterActivity.java")), users)
+QURAN = ("QuranVerseActivity.java", "QuranReciterActivity.java")
+check("who uses them: dominoes, «واحد مو معنا», «الذيب بيننا», «الأسرع», the party games and the question games (one place each); no other game names an effect",
+      users == {"DominoActivity.java", "OddOneActivity.java", "NightActivity.java", "QuizActivity.java", "PartyActivity.java", "AskActivity.java"}, users)
+ask = src("AskActivity.java")
+check("the Quran games never: they name no effect, and the question games' own list is empty for a quiet game, which the verse game is (no tone either)",
+      not any("effect(" in src(n) or "GameSounds" in src(n) for n in QURAN) and "effects() { return quiet() ? new String[0] :" in ask and "protected boolean quiet() { return true; }" in src("QuranVerseActivity.java") and "else sound = false;" in ask and "extends PartyActivity" not in src("QuranReciterActivity.java"))
+mine = {n: src(n) for n in ("AskActivity.java", "GameTurns.java", "QuizActivity.java", "AuthorActivity.java", "LiarActivity.java", "DrawActivity.java", "LinkActivity.java", "GuessActivity.java", "EngineGameActivity.java", "ForeheadActivity.java")}
+check("a wrong answer is silent in the party and the question games: the low tone is only the end of a guide time", {n: t.count("QuizSound.LOW") for n, t in mine.items() if "QuizSound.LOW" in t} == {"GameTurns.java": 1, "LiarActivity.java": 1} and "g.leftMs() == 0) { rang = true; a.play(QuizSound.LOW); }" in mine["GameTurns.java"] and "rang = true; play(QuizSound.LOW);" in mine["LiarActivity.java"], [n for n, t in mine.items() if "QuizSound.LOW" in t])
 check("a tile never sounds the same twice running", "(lastTile + 1 + rnd.nextInt(TILES - 1)) % TILES" in gs)
 sys.exit(1 if failed else 0)

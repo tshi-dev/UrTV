@@ -23,6 +23,11 @@ abstract class PartyActivity extends GameActivity {
     protected final Random rnd = new Random(); private long phaseAt, pausedAt;
 
     @Override protected GameChips lobbyChips() { return chips; }
+    @Override protected String[] effects() { return new String[] {GameSounds.FLIP, GameSounds.TAP}; }
+    /** a new turn, question or answer: a card on the table */
+    protected final void turned() { effect(GameSounds.FLIP, .5f, 0); }
+    /** an answer or a vote came in from a phone */
+    protected final void came() { effect(GameSounds.TAP, .4f, 0); }
     protected final boolean onPhones() { return phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
     protected final String[] onOff() { return new String[] {S.tv(ON_OFF[0]), S.tv(ON_OFF[1])}; }
     protected final String[] nums(int[] v) { String[] s = new String[v.length]; for (int i = 0; i < s.length; i++) s[i] = num(v[i]); return s; }
