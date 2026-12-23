@@ -273,8 +273,8 @@ final class SetupRunner {
         }));
         // 4.4: only after our home may be the TV's home (the remote proved itself, or ours was Home before): whatever changes more of the TV than our two apps
         // the extra apps: a new user's went off inside the trial (clearApps); outside it only a firmware of tested-tvs.txt loses any
-        p.add(new Def("safe", true, c -> !proved(c) ? waits() : c.cleared != null ? c.cleared : clearBroke(c) ? leftOn() : clearedBefore(c) ? stillOff() : c.engine.debloat()));
-        p.add(new Def("community", true, c -> !proved(c) ? waits() : c.clearedMore != null ? c.clearedMore : clearBroke(c) ? leftOn() : clearedBefore(c) ? stillOff() : community(c).apply(!c.engine.testedFirmware())));
+        p.add(new Def("safe", true, c -> !proved(c) ? waits() : c.cleared != null ? c.cleared : clearBroke(c) ? leftOn() : clearedBefore(c, "safe") ? stillOff() : c.engine.debloat()));
+        p.add(new Def("community", true, c -> !proved(c) ? waits() : c.clearedMore != null ? c.clearedMore : clearBroke(c) ? leftOn() : clearedBefore(c, "community") ? stillOff() : community(c).apply(!c.engine.testedFirmware())));
         p.add(new Def("tweaks", true, c -> proved(c) ? new SetupTweaks(c.shell, c.store, c.out).apply() : waits()));
         p.add(new Def("extras", true, c -> c.engine.trust().state == HomeTrust.State.FAILED ? waits() : install(c).extras(c.options.extras, c.options.picks, c.host)));   // apps the person ticked: they change nothing of the TV's own
         p.add(new Def("after", true, c -> measureOrGoOn(c, "after")));
@@ -286,32 +286,40 @@ final class SetupRunner {
         TRIAL = "نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما اكتملت التجربة ترجع الشاشة الأصلية وحدها.";
     static final String WAITS = "تركنا هذي الخطوة: ما نغيّر شي ثاني في التلفزيون قبل ما تنجح تجربة الريموت.";
 
-    /** «trial» and its number: the extra apps went off in that trial, and the TV's timer was not taken back yet; «ok»: it passed with them off, and the timer is gone */
+    /** first line: «trial» and its number: the extra apps went off in that trial, and the TV's timer was not taken back yet; «ok»: it passed with them off, and the timer is gone. Second line: the lists that were done («safe», «community»): one that failed or was left is tried again by the next setup */
     static final String CLEARED = "cleared-in-trial.txt";
     static final String LEFT_ON = "تركنا التطبيقات الزايدة شغّالة: المرة اللي قبل ما اكتملت تجربة الريموت بعد إيقافها، فما نجرّبها مرة ثانية على هذا التلفزيون.";
 
     static final String STILL_OFF = "التطبيقات الزايدة موقوفة من تجربة الريموت.",
         KEEP_USB = "خلّ «تصحيح USB» شغّال لين ترجع تطبيقات التلفزيون كلها، نرجعها وحدنا.";
-    private static String cleared(Context c) { return String.valueOf(c.store.get(CLEARED)).trim(); }
+    private static String cleared(Context c) { return String.valueOf(c.store.get(CLEARED)).trim().split("\n")[0]; }
+    private static String lists(Context c) { String[] l = String.valueOf(c.store.get(CLEARED)).trim().split("\n"); return l.length > 1 ? l[1] : ""; }
+    private static void mark(Context c, String state, String list, SetupEngine.Result r) throws IOException {
+        String done = (lists(c) + (r != null && r.status == SetupEngine.Status.DONE ? " " + list : "")).trim();
+        c.store.put(CLEARED, state + "\n" + (done.isEmpty() ? "" : done + "\n"));
+    }
+    /** apps of the TV are off in a trial that did not pass, and only adb gives them back: read from the disk, for the connection may be lost in the middle of the first list */
+    static boolean appsOwed(Context c) { return clearBroke(c) && !SetupEngine.ledgerNames(c.store.get(SetupCommunity.LEDGER)).isEmpty(); }
 
     /** the trial they went off in ended without a pass */
     private static boolean clearBroke(Context c) { String s = cleared(c); return s.startsWith("trial") && !passedWith(c, s); }
     private static boolean passedWith(Context c, String s) { HomeTrust t = c.engine.trust(); return t.state == HomeTrust.State.PASSED && !t.get("id").isEmpty() && s.equals("trial " + t.get("id")); }
 
     /** they went off in the trial that passed. Its end was cut before the TV's timer was taken back (adb gone, our process ended): taken back now, and the list says what is really off */
-    private static boolean clearedBefore(Context c) throws IOException {
+    private static boolean clearedBefore(Context c, String list) throws IOException {
         String s = cleared(c);
-        if (s.equals("ok")) return true;
+        boolean done = java.util.Arrays.asList(lists(c).split(" ")).contains(list);
+        if (s.equals("ok")) return done;
         if (!passedWith(c, s)) return false;
         c.shell.run(ClearGuard.TAKE);
         java.util.Set<String> off = new SetupTv(c.shell).packages("pm list packages -d");
-        if (off == null) return true;   // the TV did not say: the next setup looks again
+        if (off == null) return done;   // the TV did not say: the next setup looks again
         for (String f : new String[] {SetupCommunity.LEDGER, SetupCommunity.APPLIED}) {
             List<String> l = SetupEngine.ledgerNames(c.store.get(f));
             if (l.retainAll(off)) c.store.put(f, l.isEmpty() ? "" : String.join("\n", l) + "\n");
         }
-        c.store.put(CLEARED, "ok\n");
-        return true;
+        mark(c, "ok", "", null);
+        return done;
     }
     private static SetupEngine.Result stillOff() { return new SetupEngine.Result(SetupEngine.Status.DONE, STILL_OFF); }
     private static SetupEngine.Result leftOn() { return new SetupEngine.Result(SetupEngine.Status.DONE, LEFT_ON); }
@@ -332,14 +340,16 @@ final class SetupRunner {
         if (clearBroke(c)) { c.out.line(LEFT_ON); return; }
         c.store.put(CLEARED, "trial " + id + "\n");
         c.cleared = c.engine.debloat();
+        mark(c, "trial " + id, "safe", c.cleared);
         if (!c.host.trialArm(id, ms)) return;   // the second list has its own time; a trial that is over is seen by the caller
         c.clearedMore = community(c).apply(!c.engine.testedFirmware());
+        mark(c, "trial " + id, "community", c.clearedMore);
     }
 
     static void clearPassed(Context c) throws IOException {
         if (c.cleared == null) return;
         c.shell.run(ClearGuard.TAKE);
-        c.store.put(CLEARED, "ok\n");
+        mark(c, "ok", "", null);
     }
 
     private static boolean proved(Context c) { return c.engine.trust().mayTake(); }

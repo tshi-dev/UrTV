@@ -76,7 +76,7 @@ check("at the home's start, a TV switched from the PC: asked of the app's own pa
 if not shutil.which("javac"):
     print("SKIP the rescue home scenarios: no javac"); sys.exit(1 if failed else 0)
 with tempfile.TemporaryDirectory() as tmp:
-    pure = [p for p in sorted(SETUP.glob("*.java")) if "import android." not in text(p)] + [HOME / "phone/UpdateRules.java", HOME / "SuggestedApps.java", HOME / "ExtrasWords.java"]
+    pure = [p for p in sorted(SETUP.glob("*.java")) if "import android." not in text(p)] + [HOME / "phone/UpdateRules.java", HOME / "SuggestedApps.java", HOME / "ExtrasWords.java", HOME / "RoleBootRule.java", HOME / "StockHome.java"]
     r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, *map(str, pure), str(ROOT / "tests/SetupEngineRun.java"), str(ROOT / "tests/RescueHomeRun.java")], capture_output=True, text=True)
     check("the engine, the fake TV and the runner compile", r.returncode == 0, r.stderr[-1500:])
     if r.returncode:

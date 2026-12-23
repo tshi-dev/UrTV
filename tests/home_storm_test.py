@@ -24,7 +24,7 @@ if not shutil.which("javac"):
     sys.exit(0)
 seed, orders = (sys.argv[1:] + ["1"])[0], (sys.argv[2:] + ["24000"])[0]
 with tempfile.TemporaryDirectory() as tmp:
-    pure = [p for p in sorted((H / "setup").glob("*.java")) if "import android." not in p.read_text(encoding="utf-8")] + [H / "phone/UpdateRules.java"] + [H / f"{n}.java" for n in ("SuggestedApps", "ExtrasWords", "KeyFilterRule", "RemoteButtons", "SettingsKey")]
+    pure = [p for p in sorted((H / "setup").glob("*.java")) if "import android." not in p.read_text(encoding="utf-8")] + [H / "phone/UpdateRules.java"] + [H / f"{n}.java" for n in ("SuggestedApps", "ExtrasWords", "KeyFilterRule", "RemoteButtons", "SettingsKey", "RoleBootRule", "StockHome")]
     subprocess.run(["javac", "-encoding", "UTF-8", "-nowarn", "-d", tmp, *map(str, pure), *[str(ROOT / f"tests/{n}.java") for n in ("SetupEngineRun", "SetupRunnerRun", "AdbClientRun", "HomeStormRun")]], check=True)
     java = lambda *a: subprocess.run(["java", "-Dassets=" + str(ROOT / "android/launcher/src/main/assets"), "-cp", tmp, "sa.urtv.home.setup.HomeStormRun", *a], capture_output=True, text=True, timeout=1200, encoding="utf-8")
     r = java("replay")

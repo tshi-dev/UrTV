@@ -14,7 +14,7 @@ public final class ProblemReportRun {
 
     public static void main(String[] a) throws Exception {
         final long now = 1_766_500_000_000L;
-        SetupRunner.End good = new SetupRunner.End("تم", false), bad = new SetupRunner.End("انقطع الاتصال بـ 192.168.1.20:5555", true), cancelled = new SetupRunner.End(SetupRunner.CANCELLED_TEXT, true);
+        SetupRunner.End good = new SetupRunner.End("تم", false), bad = new SetupRunner.End("انقطع الاتصال بـ 203.0.113.20:5555", true), cancelled = new SetupRunner.End(SetupRunner.CANCELLED_TEXT, true);
         List<SetupRunner.Step> fine = Arrays.asList(step("precheck", SetupRunner.State.DONE, "")), broke = Arrays.asList(step("precheck", SetupRunner.State.DONE, ""), step("grants", SetupRunner.State.FAILED, "رفض\nme@mail.com fe80:1:2:3::4 /sdcard/x.jpg"));
         p("good", ProblemReport.wrong(good, fine, HomeTrust.State.PASSED, null));
         p("cancelled", ProblemReport.wrong(cancelled, fine, HomeTrust.State.NONE, null));
@@ -29,7 +29,7 @@ public final class ProblemReportRun {
         s.put(SetupReport.STEPS, "2026-12-23 10:00:00 start precheck\n2026-12-23 10:00:05 done precheck\n2026-12-23 10:00:05 start grants\n2026-12-23 10:00:09 failed grants (رفض)\n");
         String text = ProblemReport.text(s, wrong + "free words of nobody\n", "TCL 55 (g10), Android 11 (SDK 30), firmware X", "4.4 (build 1)", now, false);
         p("text", text);
-        s.put(SetupReport.FILE, "UrTV setup report, 2026-12-23, UrTV 4.4\n\nTV: TCL whole\nExtras: TV Bro yes, SmartTube no\nScreensaver: x\n");
+        s.put(SetupReport.FILE, "UrTV setup report, 2026-12-23, UrTV 4.4\n\nTV: TCL whole\nExtras: TV Bro yes, SmartTube no\nScreensaver: x.person/.Dream\nHome: org.person.home/.Main\nHome switch: none\n");
         p("whole", ProblemReport.text(s, wrong, "TCL", "4.4", now, true));
         p("kept", ProblemReport.keep(s, wrong, text, "12345678", now));
         String[] w = ProblemReport.waiting(s);
@@ -41,6 +41,9 @@ public final class ProblemReportRun {
         ProblemReport.answered(s, w, 204); p("newer", ProblemReport.waiting(s)[0]);
         ProblemReport.choose(s, false); p("off", ProblemReport.waiting(s));
         p("long", ProblemReport.text(s, String.join("", Collections.nCopies(400, "- " + String.join("", Collections.nCopies(100, "x")) + "\n")) + "- last\n", "T", "4", now, false).length());
+        p("longHead", ProblemReport.text(s, String.join("", Collections.nCopies(400, "- " + String.join("", Collections.nCopies(100, "x")) + "\n")) + "- last\n", "T", "4", now, false).replaceAll("(?s)^(UrTV problem report, )[^\n]*\n.*(- last\n)$", "$1$2"));
+        p("names", String.join(";", ProblemReport.unnamed("Home: sa.urtv.home/.MainActivity"), ProblemReport.unnamed("Home: com.google.android.tvlauncher/.MainActivity"), ProblemReport.unnamed("Home: ?"),
+            ProblemReport.unnamed("Screensaver: sa.urtv.screensaver/.ScreenDream"), ProblemReport.unnamed("Screensaver: null"), ProblemReport.unnamed("- Home: free")));
         Mem c = new Mem(); c.put(SetupReport.STEPS, "2026-12-23 10:00:05 start grants\n");
         p("cutNothing", ProblemReport.cutIn(c));
         c.put(SetupRunner.STATE_FILE, "kind=FULL\nat=grants\nphase=started\ntime=" + System.currentTimeMillis() + "\n"); p("cut", ProblemReport.cutIn(c));

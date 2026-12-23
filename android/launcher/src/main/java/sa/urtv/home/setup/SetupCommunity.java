@@ -124,7 +124,7 @@ final class SetupCommunity {
         if (todo == null) return failed(GUARD_SAID);
         if (todo.isEmpty()) return done("قائمة المجتمع لطراز تلفزيونك: لا شيء فيها نوقفه على هذا التلفزيون.");
         String trial = ClearGuard.trial(store.trust());
-        if (!trial.isEmpty() && !ClearGuard.set(tv::run, trial, todo)) return failed(ClearGuard.NOT_SET);
+        if (!trial.isEmpty() && !ClearGuard.set(tv::run, trial, ClearGuard.COMMUNITY, todo)) return failed(ClearGuard.NOT_SET);
         union(APPLIED, todo);   // written BEFORE the commands: a run cut half way is still undone
         union(LEDGER, todo);
         if (!ClearGuard.off(tv::run, store, todo, todo)) return failed(ClearGuard.OVER);
