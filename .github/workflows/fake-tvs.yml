@@ -52,12 +52,17 @@ jobs:
           sed -i 's#https://c\.zadhm\.com#https://counts.invalid#' "$f"
           grep -q 'HOST = "https://counts.invalid"' "$f"
           ! grep -rn 'c\.zadhm\.com' android/app/src/main/java android/launcher/src/main/java --include=*.java | grep -vE ':[0-9]+: *(\*|//|/\*)'
-      # signed with this run's debug key, so the released files could never go over them: the setup is told there is nothing newer to fetch
-      - name: No released files in the setup
+      # signed with this run's debug key, so the released files could never go over them: the setup fetches this run's own screensaver and add-on from the machine the emulator runs on
+      - name: This run's files in the setup
         run: |
-          f=android/launcher/src/main/java/sa/urtv/home/phone/UpdateRules.java
-          sed -i 's#RELEASES = "https://github.com/tshi-dev/UrTV/releases/download/"#RELEASES = "https://apk.invalid/"#' "$f"
-          grep -q 'RELEASES = "https://apk.invalid/"' "$f"
+          j=android/launcher/src/main/java/sa/urtv/home
+          sed -i 's#RELEASES = "https://github.com/tshi-dev/UrTV/releases/download/"#RELEASES = "http://10.0.2.2:8123/rel/"#' $j/phone/UpdateRules.java
+          grep -q 'RELEASES = "http://10.0.2.2:8123/rel/"' $j/phone/UpdateRules.java
+          sed -i 's# || !con.getURL().getProtocol().equals("https")##' $j/setup/SetupApks.java
+          ! grep -q 'getProtocol' $j/setup/SetupApks.java
+          n=android/launcher/src/main/res/xml/network_security_config.xml
+          sed -i 's#<base-config cleartextTrafficPermitted="false" />#<base-config cleartextTrafficPermitted="false" /><domain-config cleartextTrafficPermitted="true"><domain includeSubdomains="false">10.0.2.2</domain></domain-config>#' $n
+          grep -q '10.0.2.2' $n
       # Android 10 and later let the test open no private screen from outside: in this build alone, which nobody installs, the game screens answer to it
       - name: The game screens open for the test
         run: python3 tester/auto/ci/matrix/open_games.py

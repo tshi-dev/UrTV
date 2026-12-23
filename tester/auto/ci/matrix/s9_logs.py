@@ -50,7 +50,7 @@ def run():
         for name, rows in (("CRASHES", crash), ("ANRS", anr), ("NATIVE", native), ("FROZEN FRAMES >= 120", [f"{n} frames in {t}" for n, t in skips]),
                            ("STRICTMODE", [f"{c} x {k}" for k, c in strict.most_common(40)])):
             f.write(f"== {name}: {len(rows)}\n" + "\n".join(rows) + "\n")
-    kept = re.compile(r"FAKETV|AndroidRuntime|am_crash|am_anr|ANR in|DEBUG +:|UrTV|lowmemorykiller|Skipped \d+ frames|Input dispatching|cr_|chromium: |CONSOLE")
+    kept = re.compile(r"FAKETV|am_kill.*sa\.urtv|am_proc_died.*sa\.urtv|am_proc_start.*sa\.urtv|(Killing|Force stopping|has died|Force removing).*sa\.urtv|AndroidRuntime|am_crash|am_anr|ANR in|DEBUG +:|UrTV|lowmemorykiller|Skipped \d+ frames|Input dispatching|cr_|chromium: |CONSOLE")
     with open(f"{OUT}/logcat-short.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(l for l in lines if kept.search(l))[-6_000_000:])
     result("9 crashes", "FAIL" if crash or native else "PASS", f"{len(crash)} crashes, {len(native)} native; " + " | ".join((crash + native)[:3]))

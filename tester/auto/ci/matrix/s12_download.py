@@ -1,7 +1,8 @@
 """12 UrTV as a person gets it: an app on the TV downloads it, the TV's own installer installs it, and the person makes it the main screen on the TV itself.
 It has to stay the main screen: after Home from other apps, after a wait, after restarts and after a newer build is downloaded over it.
   by hand  the person picks UrTV as the TV's Home; UrTV asks for the remote's trial, done here with keys only
-  setup    «إعداد تلفزيوني» on the TV, no computer: the TV talks to its own adb; the trial in the middle is the same
+  setup    only the home app is installed; «إعداد تلفزيوني» on the TV does the rest, no computer: it fetches the screensaver and the add-on, the extra apps go off inside the trial
+  refuse   the same setup, but the person says «my remote does not work» after the apps went off: the TV's own home and every app come back
 adb only watches and presses keys here. What the person does with a mouse or a settings switch and what had to be done by a command is said in the results."""
 import adbbridge
 import functools
@@ -21,6 +22,16 @@ TRIAL = "TrialActivity"
 WAYS = {"KEYS": (7, 8, 1, 0), "KEYS_AFTER": (7, 8, 1, 0), "KEYS_LATE": (3, 0, 5, 8)}   # HomeTrial.Squares: WAYS[ordinal % 3]
 INSTALL = ("install", "update", "install anyway", "تثبيت", "تحديث", "continue", "got it")
 ALLOW = ("allow", "ok", "always allow", "السماح", "always allow from this computer", "yes")
+
+
+class Files(http.server.SimpleHTTPRequestHandler):
+    """the apks for the downloader, and this run's own «release» for the setup"""
+    REL = {"urtv-screensaver.apk": "app-debug.apk", "urtv-extras.apk": "extras-debug.apk", "urtv-home.apk": "launcher-debug.apk"}
+
+    def translate_path(self, path):
+        if path.startswith("/rel/"):
+            path = "/" + self.REL.get(path.rsplit("/", 1)[-1], "none")
+        return super().translate_path(path)
 
 
 def nodes():
@@ -189,7 +200,14 @@ def restart(tag):
     return ok
 
 
+def off_apps():
+    return set(re.findall(r"^package:(\S+)", out("pm list packages -d", 60), re.M))
+
+
 def fresh():
+    for p in off_apps() - STATE.get("off_before", off_apps()):
+        out(f"pm enable {p}")
+    out("rm -f /data/local/tmp/urtv-apps-back")
     out("pm enable com.google.android.tvlauncher; pm enable com.google.android.apps.tv.launcherx")   # the TV's own home first, whatever the setup did
     for p in (HOME, SAVER, EXTRAS):
         out(f"pm uninstall {p}")
@@ -198,8 +216,8 @@ def fresh():
     time.sleep(5)
 
 
-def get_all(tag, new=""):
-    for apk, pkg in (("app-debug.apk", SAVER), ("launcher-debug.apk", HOME)):
+def get_all(tag, new="", only_home=False):
+    for apk, pkg in (("app-debug.apk", SAVER), ("launcher-debug.apk", HOME))[only_home:]:
         ok, why = download(new + apk, pkg)
         if not ok:
             result(f"12 {tag}: downloaded and installed on the TV", "FAIL", f"{new}{apk}: the installer did not finish: {why}")
@@ -211,7 +229,11 @@ def get_all(tag, new=""):
 
 def holder():
     """who holds the HOME role (Android 10+): a Google TV resolves HOME to its own home whoever holds it"""
-    return out("cmd role get-role-holders android.app.role.HOME 2> /dev/null || cmd role holders android.app.role.HOME 2> /dev/null").strip() or out("dumpsys role | grep -A3 'android.app.role.HOME' | grep -o 'holders=.*'").strip()
+    h = out("cmd role get-role-holders android.app.role.HOME 2> /dev/null").strip()
+    if re.fullmatch(r"[\w.]+", h):
+        return h
+    m = re.search(r"name=android\.app\.role\.HOME\s+(?:fallback\S*\s+)?holders=([\w.]+)", out("dumpsys role 2> /dev/null", 60))   # Android 10 to 13: no such command
+    return m.group(1) if m else "not known"
 
 
 def ours_is_home():
@@ -314,22 +336,32 @@ def update(tag):
         stays(tag + " after the update and the restart")
 
 
-def setup():
+def to_no():
+    """«ريموتي ما يشتغل», with a mouse as such a person would"""
+    ns = [n for n in nodes() if n[0].strip() in ("ريموتي ما يشتغل", words("ريموتي ما يشتغل"))]
+    if ns:
+        tap(ns[0])
+    return bool(ns)
+
+
+def setup(refuse=False):
+    tag = "refuse" if refuse else "setup"
     fresh()
     out("settings put global development_settings_enabled 1; settings put global adb_enabled 1")
     port = own_adb()
     if not port:
         result("12 setup on the TV", "SKIP", "this emulator's adb does not answer on the TV itself: the image, not the app; " + " ".join(out("getprop | grep -E 'adb|build.type'; id; cat /proc/net/tcp /proc/net/tcp6 | grep ' 0A '").split())[:600])
         return
-    if not get_all("setup"):
+    STATE.setdefault("off_before", off_apps())
+    before = off_apps()
+    if not get_all(tag, only_home=True):
         return
-    if os.path.exists(f"{APKS}/extras-debug.apk"):
-        download("extras-debug.apk", EXTRAS)
     out(f"am start -W -n {HOME}/.setup.SetupActivity", 90)
     time.sleep(8)
-    shot("12-setup-start")
+    shot(f"12-{tag}-start")
     began = press((words("جهّز كل شي"), "جهّز كل شي"))
     said, done, t, start, end = [], {}, time.monotonic(), False, ""
+    seen, again, timer, refused, went = time.monotonic(), 0, "", False, set()
     while began and time.monotonic() - t < 25 * 60:
         time.sleep(3)
         if adb("get-state", timeout=20)[0] != 0:   # the setup restarted the TV
@@ -338,8 +370,23 @@ def setup():
                 adbbridge.up()
             continue
         prompts()
-        trial_step(done)
+        if trust()[1] == "KEYS_AFTER" and not timer:   # the apps are off now, and the TV's own timer has to be running by itself
+            went = off_apps() - before
+            timer = "timer runs" if "sleep 900" in out("ps -A -o ARGS 2> /dev/null") else "NO TIMER"
+            shot(f"12-{tag}-after-clearing")
+            if refuse:
+                time.sleep(2)
+                refused = to_no()
+        if not refused:
+            trial_step(done)
         f = front()
+        if "SetupActivity" in f or TRIAL in f or trust()[0] == "TRIAL":
+            seen = time.monotonic()
+        elif start and time.monotonic() - seen > 90 and again < 3:   # the setup's page is gone: the person opens it again
+            shot(f"12-{tag}-gone{again or ''}")
+            result(f"12 {tag}: the setup's page went away", "INFO", f"{f} in front after {time.monotonic() - t:.0f} s; our process: {out(f'pidof {HOME}').strip() or 'not running'}")
+            out(f"am start -W -n {HOME}/.setup.SetupActivity", 90)
+            again, seen = again + 1, time.monotonic()
         if "SetupActivity" not in f:
             continue
         ns = nodes()
@@ -348,16 +395,31 @@ def setup():
                 said.append(n[0])
         w = [n[0].strip().lower() for n in ns]
         if not start and any(x in w for x in ("start", "ابدأ")) or (not start and any("هذا ما سنفعله" in n[0] or "what we" in n[0].lower() for n in ns)):
-            shot("12-setup-plan")
+            shot(f"12-{tag}-plan")
             start = press(("start", "ابدأ"))
         elif start and any(x in w for x in ("done", "تم")):
             end = "finished"
             break
-    shot("12-setup-end")
-    with open(f"{OUT}/setup-said.txt", "w", encoding="utf-8") as x:
+    shot(f"12-{tag}-end")
+    with open(f"{OUT}/{tag}-said.txt", "w", encoding="utf-8") as x:
         x.write("\n".join(said))
     state, step, why = trust()
+    left = off_apps() - before
+    if refuse:
+        time.sleep(20)
+        left = off_apps() - before
+        go_home()
+        time.sleep(8)
+        ok = refused and state == "FAILED" and went and not left and not front().startswith(HOME)
+        result("12 refuse: the remote «does not work» after the apps went off: everything comes back", "PASS" if ok else "FAIL",
+               f"said so {refused}; {state} {step} {why}; {len(went)} apps were off, still off: {sorted(left) or 'none'}; {timer}; Home opens {front()}, held by {holder()}")
+        return
     ok = state == "PASSED"
+    have = {p: out(f"pm path {p}").strip().startswith("package:") for p in (SAVER, EXTRAS)}
+    dream = out("settings get secure screensaver_components").strip()
+    result("12 setup: the home app alone brought the screensaver", "PASS" if have[SAVER] and SAVER in dream else "FAIL", f"installed {have[SAVER]}, chosen {dream}; the add-on installed {have[EXTRAS]}")
+    result("12 setup: the extra apps are off", "PASS" if ok and left and timer == "timer runs" and not out("cat /data/local/tmp/urtv-apps-back 2> /dev/null").strip().isdigit() else "FAIL" if ok else "INFO",
+           f"{len(left)} off: {' '.join(sorted(left))}; {timer or 'not reached'}; opened again {again}")
     result("12 setup on the TV makes UrTV the main screen", "PASS" if ok else "FAIL",
            f"adb on the TV: {port}; pressed {began}, plan accepted {start}, {end or 'no end page'} after {time.monotonic() - t:.0f} s; {state} {step} {why}, trial {done}; HOME resolves to {resolves()}, held by {holder()}; last words: {' / '.join(said[-3:])[:300]}")
     if ok:
@@ -374,7 +436,7 @@ def run():
         result("12 the downloader", "BROKEN", o)
         return
     out(f"appops set {DL} REQUEST_INSTALL_PACKAGES allow; settings put global verifier_verify_adb_installs 0; settings put global package_verifier_user_consent -1")   # «let this app install apps», the switch a person turns on once
-    web = http.server.ThreadingHTTPServer(("0.0.0.0", PORT), functools.partial(http.server.SimpleHTTPRequestHandler, directory=APKS))
+    web = http.server.ThreadingHTTPServer(("0.0.0.0", PORT), functools.partial(Files, directory=APKS))
     threading.Thread(target=web.serve_forever, daemon=True).start()
     out("am start -W -a android.settings.SETTINGS", 60)
     time.sleep(3)
@@ -383,7 +445,9 @@ def run():
     STATE["home_key"] = "settings/" not in front()
     result("12 the TV before UrTV", "INFO", f"Home key {'works' if STATE['home_key'] else 'not answered by this image: the Home intent is sent'}; its own home: {resolves()}")
     try:
-        by_hand()
+        if os.environ.get("BY_HAND"):
+            by_hand()
         setup()
+        setup(refuse=True)
     finally:
         web.shutdown()
