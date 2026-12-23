@@ -75,6 +75,16 @@ check("domino: the switch is off unless the phones' view opened the game and is 
 check("domino: a hand is only ever sent to its owner's phone, also while they wait (seat i gets g.hand(i), nobody else's), never drawn on the TV in this mode, and the choices go through the table's own rules (DominoTable.moveFromPhone: select, selectEnd, ok)",
       "List<Tile> h = g.hand(i);" in dm and "phones.room.card(i, GamePhoneRoom.TILES," in dm and dm.count("g.hand(") == 2 and "&& !onPhones()) {   // a tile still in a phone's hand is never shown here" in dm and "if (onPhones()) return;   // the hands are on the phones, never on the TV" in dm
       and "tb.moveFromPhone(p," in dm and all(k in src("games/domino/DominoTable.java").split("moveFromPhone(")[1][:900] for k in ("select(", "selectEnd(", "ok()")))
+# ---- 4.4: a phone is never locked on an answer the game refused, and «تغيير الإعدادات» leads back to the lobby
+gu, ask, eg = src("GuessActivity.java"), src("AskActivity.java"), src("EngineGameActivity.java")
+check("a number the game cannot take («كم تقدر؟», the question games, the games from data): the card is sent again with what is allowed, or «بدون وقت» would wait for that phone for ever",
+      'if (game.bidOf(p) < 0) phones.room.again(p, S.t("اكتب رقم من %s إلى %s", num(1), num(game.cap())));' in gu and 'if (t != null && !had && !game.give(p, -1, t[0], now)) phones.room.again(p, S.t("اكتب رقم فقط"));' in ask
+      and "else if (t != null) phones.room.again(p, " in eg.split("eng.answer(p, a, age)")[1][:200])
+for name, a in (("domino", dm), ("word5", w5), ("missing-word", mw), ("letter-hive", hv), ("khanat", kh), ("charades", cha)):
+    st = a.split("private void start() {")[1].split("\n    }")[0]
+    check(f"{name}: «تغيير الإعدادات» after a phone round closes the room, and the start goes on at once only when every phone is still here: else a new room and its lobby",
+          "== -2) { closePhones();" in a and "allHere()" in st and "closePhones(); if (openPhones()) { screen = Screen.LOBBY;" in st and "!onPhones()" not in st)
+check("domino: Back on the end screen, and letter-hive: «إنهاء الجولة», go to the settings too: the room is closed there as well", "if (back) { closePhones(); screen = Screen.SETUP; redraw(); return; }" in dm and "leaveGame(); closePhones(); screen = Screen.SETUP;" in hv)
 # ---- G1 round 2: the start, old answers and the words, once for every game that uses the room
 import re
 games = {f.name: f.read_text(encoding="utf-8") for f in sorted(APP.glob("*Activity.java")) if "private void startWithPhones()" in f.read_text(encoding="utf-8")}

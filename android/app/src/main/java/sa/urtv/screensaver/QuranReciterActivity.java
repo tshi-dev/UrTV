@@ -29,11 +29,11 @@ import sa.urtv.screensaver.games.remote.TeamTurns;
  * the question in hand belong to this class, so the pause card's switch goes on with them.
  */
 public class QuranReciterActivity extends ChoiceActivity {
-    private enum Screen { OFFER, LOAD, SETUP, LOBBY, LISTEN, ANSWER, END, FINISHED }
+    private enum Screen { WAIT, OFFER, LOAD, SETUP, LOBBY, LISTEN, ANSWER, END, FINISHED }
     private static final int DARK = GameLook.GREEN_DEEP, GO = 20, AGAIN = 21;
     private static final long RETRY_MS = 20_000;
 
-    private Screen screen = Screen.SETUP;
+    private Screen screen = Screen.WAIT;   // WAIT: the clips' table is being read, or the clips deleted, on a thread
     private ReciterStore store; private Map<Integer, String[]> surahs = Collections.emptyMap(); private GameChips chips; private final Random rnd = new Random();
     private ReciterVoice voice;
     private ReciterGame.Question q; private String lastReciter = "";
@@ -49,7 +49,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         sound = false; confetti = false; calm = true;   // whatever the other games' switch says: nothing sounds here but the verse
-        store = ReciterStore.of(this); voice = new ReciterVoice(this); surahs = surahs();
+        voice = new ReciterVoice(this); surahs = surahs();
         String[] count = new String[ReciterGame.QUESTIONS.length], each = new String[ReciterGame.EACH.length], secs = new String[ReciterGame.SECONDS.length];
         for (int i = 0; i < count.length; i++) count[i] = num(ReciterGame.QUESTIONS[i]);
         for (int i = 0; i < each.length; i++) each[i] = num(ReciterGame.EACH[i]);
@@ -59,7 +59,10 @@ public class QuranReciterActivity extends ChoiceActivity {
         chips.add("teams", S.t("اللعب"), new String[] {S.t("كل واحد لحاله"), S.t("فريقين")}, 1).add("sides", S.t("اللعب"), new String[] {S.t("لحالي"), S.t("فريقين"), S.t("%s فرق", num(3)), S.t("%s فرق", num(4))}, 1)
             .add("count", S.t("المقاطع"), count, 1).add("each", S.t("لكل فريق"), each, 1).add("level", S.t("المستوى"), new String[] {S.t("سهل"), S.t("صعب")}, 0).add("time", S.t("وقت الجواب"), secs, 1);
         remembered(chips);
-        if (store != null) { store.pack.touch(System.currentTimeMillis()); seen = store.version(); screen = !store.pack.accepted() ? Screen.OFFER : store.pack.finished() ? Screen.FINISHED : Screen.SETUP; }
+        new Thread(() -> {   // a megabyte of names and a hundred files: never on the UI thread
+            ReciterStore s = ReciterStore.of(getApplicationContext()); if (s != null) s.pack.touch(System.currentTimeMillis());
+            runOnUiThread(() -> { if (isFinishing() || isDestroyed()) return; store = s; screen = Screen.SETUP; if (s != null) { seen = s.version(); screen = !s.pack.accepted() ? Screen.OFFER : s.pack.finished() ? Screen.FINISHED : Screen.SETUP; } redraw(); });
+        }, "reciter-open").start();
     }
     private Map<Integer, String[]> surahs() {
         Map<Integer, String[]> m = new java.util.HashMap<>();
@@ -229,7 +232,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     // ---------------------------------------------------------------- the clock
 
     @Override protected void onTick(long now) {
-        if (store == null) return;
+        if (store == null || screen == Screen.WAIT) return;
         load(now);
         if (screen == Screen.LISTEN || (screen == Screen.ANSWER && replay && !heard)) {
             if (!heard) {
@@ -286,6 +289,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     @Override protected void draw() {
         wave = null; bar = null;
         switch (screen) {
+            case WAIT: gameGround(); line(S.t("من القارئ؟"), 110, GameLook.WHITE, true, 1700, 170, 110, 110); line(S.t("لحظة"), 76, GameLook.LAMP, true, 1200, 120, 360, 480); hints(S.t("رجوع"), S.t("الألعاب")); break;
             case OFFER: offer(); break;
             case FINISHED: finished(); break;
             case LOAD: loading(); break;
@@ -361,6 +365,11 @@ public class QuranReciterActivity extends ChoiceActivity {
         int hard = easy() && !store.pack.finished() ? store.pack.coming(false) : 0;
         card(hard > 0 ? S.t("خلصت مقاطع السهل") : S.t("سمعتوا المقاطع كلها"), S.t("تبون %s مقطع جديد؟", num(ReciterPack.SIZE)), hard > 0 ? S.t("باقي %s مقطع في المستوى الصعب، من الإعدادات", num(hard)) : S.t("المقاطع القديمة تنحذف، والجديدة تاخذ مكانها"), hard > 0 ? S.t("المقاطع القديمة تنحذف، والجديدة تاخذ مكانها") : S.t("يعني ما تزيد المساحة على التلفزيون"), S.t("نزّل الجديدة"), S.t("احذفها بس"));
     }
+    /** a hundred files go on a thread; until then nothing asks the pack (it is locked), and the offer comes with its focus on the first button */
+    private void deleteClips() {
+        screen = Screen.WAIT; sel = 0; redraw(); ReciterPack p = store.pack;
+        new Thread(() -> { p.delete(); runOnUiThread(() -> { if (isFinishing() || isDestroyed()) return; screen = Screen.OFFER; sel = 0; redraw(); }); }, "reciter-delete").start();
+    }
     private boolean stopped() { return store.pack.paused() || (!store.loading() && store.last() != null && store.last() != ReciterPack.Stop.STOPPED && store.last() != ReciterPack.Stop.DONE); }
     /** all the clips are here and nothing else is wanted: nothing is left to stop or to go on with */
     private boolean done() { return store.pack.complete() && !store.loading() && !renewing && !asksNew() && waiting == null; }
@@ -380,6 +389,7 @@ public class QuranReciterActivity extends ChoiceActivity {
 
     @Override protected void onKey(boolean back, boolean ok, int dx, int dy) {
         switch (screen) {
+            case WAIT: if (back) finish(); return;
             case SETUP: if (keySetup(chips, back, ok, dx, dy)) start(); return;
             case LOBBY: if (back) { closePhones(); screen = Screen.SETUP; redraw(); } else if (ok) startWithPhones(); return;
             case OFFER: case FINISHED: {
@@ -387,7 +397,7 @@ public class QuranReciterActivity extends ChoiceActivity {
                 int v = keyButtons(sel, 2, ok, dx != 0 ? dx : dy);
                 if (v >= 0) { if (v != sel) { sel = v; redraw(); } return; }
                 if (screen == Screen.OFFER) { if (v == -2) { finish(); return; } store.pack.accept(System.currentTimeMillis()); triedAt = 0; }
-                else if (v == -2) { store.pack.delete(); screen = Screen.OFFER; sel = 0; redraw(); return; }
+                else if (v == -2) { deleteClips(); return; }
                 else { renewing = wantNew = true; store.download(true); }
                 waiting = null; screen = Screen.LOAD; sel = 0; redraw(); return;
             }

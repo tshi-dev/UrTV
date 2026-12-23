@@ -96,7 +96,7 @@ public class Word5Activity extends GameActivity {
     private void start() {
         if (words == null) { toast(S.t("قريبًا")); return; }
         if (chips.picked("phones") == 1) {
-            if (!onPhones()) { if (!openPhones()) return; screen = Screen.LOBBY; phoneLobby = true; redraw(); return; }
+            if (!allHere()) { closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); return; }   // all here: «العب مرة أخرى» with the same people
         } else closePhones();   // the switch is off: the remote plays alone, as it always did
         begin();
     }
@@ -120,7 +120,7 @@ public class Word5Activity extends GameActivity {
             if (back) { finish(); return; }
             int v = keyButtons(sel, 3, ok, dx);
             if (v >= 0) { sel = v; redraw(); }
-            else if (v == -1) start(); else if (v == -2) { screen = Screen.SETUP; redraw(); } else finish();
+            else if (v == -1) start(); else if (v == -2) { closePhones(); screen = Screen.SETUP; redraw(); } else finish();
             return;
         }
         shake = false;
