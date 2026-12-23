@@ -45,7 +45,7 @@ check("held games: the hub shows a game of GameRegistry.HELD only when GameRelea
 _man = (ROOT / "android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 _native = re.findall(r'new Game\("([a-z0-9-]+)", "[^"]*", "[^"]*", "(\w+)"', (APP / "GameRegistry.java").read_text(encoding="utf-8"))
 check("the app's own games, held or not: no activity is exported (an intent from outside cannot open one that is not released), and the phones have no list of games of their own: the hub's list (shown()) is the only one",
-      len(_native) == 20 and all(re.search(r'android:name="\.' + a + r'"\s+android:exported="false"', _man) for _, a in _native)
+      len(_native) == 22 and all(re.search(r'android:name="\.' + a + r'"\s+android:exported="false"', _man) for _, a in _native)
       and not any('"' + i + '"' in (ROOT / "assets/quiz/game.html").read_text(encoding="utf-8") for i, _ in _native))
 check("offline: the copy is the kept file (ContentFile.Kept: only an object with v = 1 is ever written, a bad answer never replaces a good one), read again after every fetch; the fetch tells when it is over",
       "KEPT.load(app)" in st and "ContentFile.refresh(app, PATH, NAME, MAX_AGE_MS," in st and "static Object valid(Object o)" in cf and "valid(MiniJson.parse(r.text())) == null) return;" in cf and "after.run()" in cf)
