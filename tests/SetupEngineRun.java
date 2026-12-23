@@ -32,7 +32,7 @@ public class SetupEngineRun {
         String device = "testdevice", buildId = "TEST.1234";   // R-560: home-keep.txt matches these
         boolean stockNeverShows;   // 4.4: the TV's own home does not come up
         boolean silent, dashFailsMarker, wizardAnswersHome, wizardOwnsWifi, castInWizard, nokia, refuseSwitch, noRoleManager, emptyResolve;
-        boolean roleRejected, homeRejected, ignoreRoleBack, appopRefused;
+        boolean roleRejected, homeRejected, ignoreRoleBack, roleStays, appopRefused;
         String exactAlarm = "default";
         String maker = "Google", adbPort = "", bucket = "10", bootId = "boot-1";
         int reboots;
@@ -207,7 +207,7 @@ public class SetupEngineRun {
             if (c.startsWith("cmd role add-role-holder")) {
                 String who = c.substring(c.lastIndexOf(' ') + 1);
                 if (roleRejected && who.equals("sa.urtv.home")) return "Error\n";
-                if (ignoreRoleBack && !who.equals("sa.urtv.home")) return "";
+                if ((ignoreRoleBack || roleStays) && !who.equals("sa.urtv.home")) return "";
                 roleHolder = who;
                 return "";
             }
@@ -473,6 +473,12 @@ public class SetupEngineRun {
         // O3 (R-611): the TV opens its own home while the role is still ours (Android 12 and later): the give-back takes the role from us too
         FakeTv tk31 = tv(); tk31.refuseSwitch = true; tk31.roleHolder = "sa.urtv.home"; Mem mk31 = new Mem(); mk31.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.FAILED).text());
         line("O3 opens=" + tk31.home() + " " + engine(tk31, mk31, new Dead(), new ArrayList<>()).rescueBack().status + " role=" + tk31.roleHolder);
+        // O4: a role that does not move is not called given back. O5: the TV's own home does not come up: the apps come on all the same, and it is tried again
+        FakeTv tk32 = tv(); tk32.refuseSwitch = true; tk32.roleStays = true; tk32.roleHolder = "sa.urtv.home"; Mem mk32 = new Mem(); mk32.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.FAILED).text());
+        line("O4 opens=" + tk32.home() + " " + engine(tk32, mk32, new Dead(), new ArrayList<>()).rescueBack().status + " role=" + tk32.roleHolder);
+        FakeTv tk33 = tv(); tk33.roleHolder = "sa.urtv.home"; tk33.stockNeverShows = true; tk33.top = "com.example/.Other"; tk33.installed.add("com.tcl.vendor"); tk33.off.add("com.tcl.vendor");
+        Mem mk33 = new Mem(); mk33.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.FAILED).text()); mk33.put("disabled-by-us.txt", "com.tcl.vendor\n");
+        line("O5 " + engine(tk33, mk33, new Dead(), new ArrayList<>()).rescueBack().status + " off=" + tk33.off.contains("com.tcl.vendor") + " role=" + tk33.roleHolder);
         // Q2 (R-608): Android 11 ends our app when its install permission changes: never sent there, by the setup nor by the undo (each of a new engine: a run that went on after a restart)
         String kills = "";
         for (String v : new String[] {"29", "30", "31"}) {

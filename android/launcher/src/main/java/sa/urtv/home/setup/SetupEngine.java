@@ -1223,13 +1223,17 @@ final class SetupEngine {
         if (was.trust.mayAnswer() || !was.trust.same(trust())) return skipped(NOT_OWED);
         String stock = stockHome();
         if (stock.isEmpty()) return failed("ما عرفنا الشاشة الرئيسية الأصلية لهذا التلفزيون. افتح إعدادات التلفزيون، التطبيقات، ثم التطبيقات الافتراضية.");
-        if (!homes.back(was, stock, journalHolder(), true)) return failed(homes.stockShut ? STOCK_NOT_SEEN : "حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
+        boolean home = homes.back(was, stock, journalHolder(), true);
+        String notYet = homes.stockShut ? STOCK_NOT_SEEN : "حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.";
+        if (!home && !was.trust.same(trust())) return failed(notYet);
+        // the apps come on whether Home was read back or not: the remote, or the TV's own home, may be waiting for one of them
         List<String> ledger = turnedOff(store);
         for (String p : ledger) sh.run("pm enable " + p);
         Set<String> off = ledger.isEmpty() ? new HashSet<>() : packages("pm list packages -d");
         if (off != null) for (String p : ledger) if (off.contains(p)) sh.run("pm enable --user 0 " + p);
         if (off != null && !ledger.isEmpty()) off = packages("pm list packages -d");
         if (off == null) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
+        if (!home) return failed(notYet);
         if (!was.trust.same(trust())) return skipped(NOT_OWED);   // another try paid it, and the list may be a new setup's
         ledger.retainAll(off);
         store.put("disabled-by-us.txt", ledger.isEmpty() ? "" : String.join("\n", ledger) + "\n");

@@ -308,7 +308,7 @@ public final class SetupHook {
     }
     /** Android names ours: from here on another name is a home somebody chose, also when it is the one of the trial's day */
     private static void oursNow(FileStore f) { try { if (!trim(f.get(AT_PASS)).isEmpty()) f.put(AT_PASS, ""); } catch (Exception ignored) { } }
-    private static boolean neverOurs(Context app) { return sa.urtv.home.RoleBootRule.neverOurs(android.os.Build.VERSION.SDK_INT, opens(app), trim(new FileStore(app).get(AT_PASS))); }
+    private static boolean neverOurs(Context app) { return sa.urtv.home.RoleBootRule.neverOurs(opens(app), trim(new FileStore(app).get(AT_PASS))); }
 
     private static String opens(Context app) {
         try {

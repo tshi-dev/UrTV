@@ -656,6 +656,7 @@ python3 tests/settings_low_ram_test.py   # R-407: a weak TV whose stock home is 
 python3 tests/app_keys_default_test.py   # R-406: TCL's YouTube, Netflix, Prime buttons and a Xiaomi Google TV's YouTube open their own app from the add-on
 python3 tests/xiaomi_home_catch_test.py   # R-405: the Home catch back on the Xiaomi Google TVs of docs/TVS.md only; R-310 for every other Xiaomi
 python3 tests/voice_keys_test.py   # R-404: SEARCH, ASSIST and VOICE_ASSIST go to Android untouched (the home after the adhan and a reminder, the add-on first)
+python3 tests/problem_report_test.py   # a setup's trouble, sent after a yes (docs/PROBLEM-REPORTS.md)
 python3 tests/role_boot_test.py   # R-401: the HOME role read again at boot and logged; given back once, else the home says so once
 python3 tests/city_keep_test.py   # R-403: the city is committed and kept; a settings file without a city gets it back (a TCL A11 power cycle)
 python3 tests/perf_snapshot_test.py   # 4.4 speed 1: one cold-start picture per state and 10 minutes, not one per app opened

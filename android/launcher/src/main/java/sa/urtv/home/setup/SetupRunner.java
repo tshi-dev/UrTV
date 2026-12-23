@@ -286,7 +286,7 @@ final class SetupRunner {
         TRIAL = "نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما اكتملت التجربة ترجع الشاشة الأصلية وحدها.";
     static final String WAITS = "تركنا هذي الخطوة: ما نغيّر شي ثاني في التلفزيون قبل ما تنجح تجربة الريموت.";
 
-    /** first line: «trial» and its number: the extra apps went off in that trial, and the TV's timer was not taken back yet; «ok»: it passed with them off, and the timer is gone. Second line: the lists that were done («safe», «community»): one that failed or was left is tried again by the next setup */
+    /** first line: «trial» and its number: the extra apps went off in that trial, and the TV's timer was not taken back yet; «ok»: it passed with them off, and the timer is gone. «nothing»: none went off. Second line: the lists that were done («safe», «community»): one that failed or was left is tried again by the next setup */
     static final String CLEARED = "cleared-in-trial.txt";
     static final String LEFT_ON = "تركنا التطبيقات الزايدة شغّالة: المرة اللي قبل ما اكتملت تجربة الريموت بعد إيقافها، فما نجرّبها مرة ثانية على هذا التلفزيون.";
 
@@ -344,6 +344,7 @@ final class SetupRunner {
         if (!c.host.trialArm(id, ms)) return;   // the second list has its own time; a trial that is over is seen by the caller
         c.clearedMore = community(c).apply(!c.engine.testedFirmware());
         mark(c, "trial " + id, "community", c.clearedMore);
+        if (SetupEngine.ledgerNames(c.store.get(SetupCommunity.LEDGER)).isEmpty()) mark(c, "nothing", "", null);   // no app went off: a trial that ends badly now says nothing about them
     }
 
     static void clearPassed(Context c) throws IOException {

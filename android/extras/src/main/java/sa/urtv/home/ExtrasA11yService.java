@@ -213,6 +213,10 @@ public class ExtrasA11yService extends AccessibilityService {
                     pinWatch.replaced(pkg); endSession();
                 }
                 if (!taught.isEmpty()) lookGone();
+                LOOKS.execute(() -> {   // a TV's own home turned on or off while we run (the update from 4.3.8 turns Google TV's on again)
+                    final Set<String> homes = stockHomeActivities(ExtrasA11yService.this);
+                    main.post(() -> { if (running != ExtrasA11yService.this || homes.equals(stockHomes)) return; stockHomes = homes; stockPackages = HomeWatch.packages(homes); filterKeys(); });
+                });
             }
         };
         IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_OFF), apps = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);

@@ -147,6 +147,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
             row.setGravity(Gravity.CENTER);
             more = button(S.t("أعطني وقت أكثر"), v -> { HomeTrial.LIVE.more(); time(); });
             Button dead = button(S.t("ريموتي ما يشتغل"), v -> HomeTrial.LIVE.no());
+            more.setMinWidth(dp(260)); dead.setMinWidth(dp(260));   // side by side on a 720p TV of 853 dp too
             row.addView(more); row.addView(dead);
             col.addView(row);
             more.setId(MORE);
@@ -168,7 +169,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
 
     private void count() { hint.setText(sa.urtv.home.DigitsText.convert(squares.hits + " / " + squares.count(), Digits.latin())); }
 
-    private static boolean okKey(int k) { return k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER; }
+    private static boolean okKey(int k) { return k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER || k == KeyEvent.KEYCODE_BUTTON_A; }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         HomeState.startIsFine(this);

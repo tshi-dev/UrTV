@@ -136,7 +136,10 @@ final class HomeSwitch {
         String h = e.resolveHome();
         if (SetupEngine.realHome(h) && !pkg(h).equals(pkg(s.home)) && (s.home.isEmpty() || !pkg(h).equals(back))) {   // not ours: it stays
             // 4.4 (R-611): from Android 12 on the TV may open its own home while the role is still ours: the role goes back to the home that opens already
-            if (pkg(h).equals(back) && !off.contains(back) && SetupEngine.SELF.equals(e.roleHolder())) e.run("cmd role add-role-holder --user 0 android.app.role.HOME " + back);
+            if (pkg(h).equals(back) && !off.contains(back) && SetupEngine.SELF.equals(e.roleHolder())) {
+                e.run("cmd role add-role-holder --user 0 android.app.role.HOME " + back);
+                if (SetupEngine.SELF.equals(e.roleHolder())) return false;   // read back: with the role still ours the next start may open ours again
+            }
             return !off.contains(stockPkg);
         }
         // before Home is moved the TV's own home must be on and seen in front; else ours stays where it is (never a TV with no home that works)
