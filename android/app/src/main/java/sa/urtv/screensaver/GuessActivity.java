@@ -80,7 +80,9 @@ public class GuessActivity extends PartyActivity {
         if (game == null || !onPhones()) return; long age = age();
         if (screen == Screen.BID) {
             boolean all = true;
-            for (int p = 0; p < game.players; p++) { String[] t = phones.room.typed(p); if (t != null) { Long n = ClosestGame.number(t[0]); if (n != null && n <= GuessGame.BID_CAP) game.bid(p, (int) (long) n); } all &= game.bidOf(p) >= 0 || away(p); }
+            for (int p = 0; p < game.players; p++) { String[] t = phones.room.typed(p); if (t != null) { Long n = ClosestGame.number(t[0]); if (n != null && n <= GuessGame.BID_CAP) game.bid(p, (int) (long) n);
+                if (game.bidOf(p) < 0) phones.room.again(p, S.t("اكتب رقم من %s إلى %s", num(1), num(game.cap()))); }   // zero or more than the topic takes: the phone writes again, or «بدون وقت» waits for it for ever
+                all &= game.bidOf(p) >= 0 || away(p); }
             if (all || bidMs > 0 && age >= bidMs) { toAnswer(); return; }
             if (seen != game.bidsIn()) { came(); seen = game.bidsIn(); redraw(); } else if (bar != null) bar.set(Math.max(0, bidMs - age));
         } else if (screen == Screen.ANSWER) {

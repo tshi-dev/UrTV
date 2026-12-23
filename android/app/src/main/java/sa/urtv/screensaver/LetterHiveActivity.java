@@ -84,7 +84,7 @@ public class LetterHiveActivity extends GameActivity {
     @Override protected GameChips lobbyChips() { return chips; }
     private void start() {
         if (chips.picked("phones") == 1) {
-            if (!onPhones()) { if (!openPhones()) return; screen = Screen.LOBBY; phoneLobby = true; redraw(); return; }
+            if (!allHere()) { closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); return; }   // all here: «العب مرة أخرى» with the same people
         } else closePhones();   // the switch is off: the remote plays alone, as it always did
         begin();
     }
@@ -126,7 +126,7 @@ public class LetterHiveActivity extends GameActivity {
     private void leaveGame() {
         if (game != null) GamePrefs.remember(this, id(), new ArrayList<>(game.asked()));
     }
-    @Override protected void onEndRound() { leaveGame(); screen = Screen.SETUP; }
+    @Override protected void onEndRound() { leaveGame(); closePhones(); screen = Screen.SETUP; }
 
     // ---------------------------------------------------------------- the keys
 
@@ -169,7 +169,7 @@ public class LetterHiveActivity extends GameActivity {
                 if (back) { finish(); return; }
                 int w = dy != 0 ? keyButtons(sel, 3, false, dy) : keyButtons(sel, 3, ok, 0);
                 if (w >= 0) { sel = w; redraw(); return; }
-                if (w == -1) start(); else if (w == -2) { screen = Screen.SETUP; redraw(); } else finish();
+                if (w == -1) start(); else if (w == -2) { closePhones(); screen = Screen.SETUP; redraw(); } else finish();
         }
     }
 

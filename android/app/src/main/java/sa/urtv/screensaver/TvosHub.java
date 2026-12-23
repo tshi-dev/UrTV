@@ -234,6 +234,7 @@ final class TvosHub {
     void icon(int res) {
         if (picture == null) return;
         shown = "icon";
+        picture.setTag(null);
         android.graphics.drawable.Drawable d = c.getDrawable(res).mutate();
         d.setTint(CouchStyle.TEXT);
         int air = px((PREVIEW * 9f / 16f - ICON) / 2f);
@@ -246,7 +247,7 @@ final class TvosHub {
 
     /** the home as it is: its own last picture, or, before there is one (or after the look changed), the ready look's */
     void home(Asset assets, String preset) {
-        if (home != null) { fill(); if (!"home".equals(shown)) { shown = "home"; picture.setImageBitmap(home); } }
+        if (home != null) { fill(); if (!"home".equals(shown)) { shown = "home"; picture.setTag(null); picture.setImageBitmap(home); } }
         else asset(assets, preset);
     }
 
@@ -260,7 +261,8 @@ final class TvosHub {
     private void fill() { picture.setPadding(0, 0, 0, 0); picture.setScaleType(ImageView.ScaleType.CENTER_CROP); }
 
     void keep(Bitmap b) { home = b; }
-    void forget() { shown = ""; if (picture != null) picture.setImageDrawable(null); }
+    void forget() { shown = ""; if (picture != null) { picture.setTag(null); picture.setImageDrawable(null); } }
+    boolean isHome(Bitmap b) { return b == home; }
 
     static final Uri HOME = Uri.parse("content://sa.urtv.home.glass/home");
 

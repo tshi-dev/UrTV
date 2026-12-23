@@ -183,6 +183,10 @@ public final class PhoneRoomTest {
         now[0] += 1500;
         int tid2 = r.card(1, GamePhoneRoom.TEXT, "", "word?", "", new String[]{"a"}, null, -1);
         check("text: an empty post, a link-long post and the wrong card are refused; a new card forgets the old post", "card".equals(r.answer(p1.token, tid2, 0, "  \n ")) && "card".equals(r.answer(p1.token, tid2, 0, "y".repeat(700))) && "stale".equals(r.answer(p1.token, tid, 0, "x")) && r.typed(1) == null);
+        int num1 = r.card(1, GamePhoneRoom.TEXT, "", "how many?", "1 to 6", new String[]{"n"}, null, 1); boolean sent = advance() && r.answer(p1.token, num1, 0, "9") == null;
+        r.again(1, "from 1 to 6"); int num2 = r.stateId(1); String st2 = r.stateFor(p1.token, false);
+        check("text: a number the game cannot take: the same card comes again as a new one with what is allowed, and the phone answers it", sent && num2 != num1 && r.typed(1) == null && st2.contains("\"text\":\"how many?\"") && st2.contains("\"note\":\"from 1 to 6\"") && st2.contains("\"self\":1")
+            && advance() && "stale".equals(r.answer(p1.token, num1, 0, "5")) && r.answer(p1.token, num2, 0, "5") == null && "5".equals(r.typed(1)[0]));
         now[0] += 1500;
         for (int i = 0; i < 3; i++) r.card(i, GamePhoneRoom.ACT, "", "buzz", "", null, new int[]{GamePhoneRoom.ACT_BUZZ}, -1);
         check("buzzer: nobody is first until a phone presses; the earliest press is first, a later one does not take it over",

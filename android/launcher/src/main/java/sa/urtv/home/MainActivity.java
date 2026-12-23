@@ -2298,6 +2298,7 @@ public class MainActivity extends Activity {
         applyPendingFocus();
         if (focusPkgAfter != null && getCurrentFocus() == null && !dockCards.isEmpty()) dockCards.get(0).requestFocus();   // FocusKeep: the kept app is gone, the first favourite as before
         focusPkgAfter = null;   // not found (the app is gone): never take the focus later
+        if (dockCards.isEmpty() && getCurrentFocus() == null) { View pill = upPill(); if (pill != null) pill.requestFocus(); }   // no app at all (kids mode before a parent allows one): a button of the top row, never nothing
         gridDone = true;
         beginPendingAppsEdit();
     }
@@ -3374,7 +3375,7 @@ public class MainActivity extends Activity {
             if (nudgeIsResume) { guarded(ParentalPolicy.PILL_LISTEN, null, "تلاوة وأذان", () -> { sa.urtv.home.tilawah.MusicService.resumeCutOff(this); updateHomeNudge(false); }); return; }   // goes on only when the person pressed it
             if (nudgeIsUpdate) { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(this, UpdateActivity.class), "تحديث تلفزيوني"); return; }   // 4.3.1: the builds differ
             if (nudgeIsCity) { openCity(); return; }   // 4.3.1: the same bar asks for the city while it is due
-            if (nudgeIsRemote) { sa.urtv.home.setup.RescueActivity.open(this); return; }   // 4.4 (R-594): its page asks first
+            if (nudgeIsRemote) { SetupGate.guard(this, () -> sa.urtv.home.setup.RescueActivity.open(this), () -> { }); return; }   // 4.4 (R-594): its page asks first
             if (nudgeIsStock) {   // 4.4: the TV's own «Home app» choice (no adb needed); where the TV has none, «إعداد تلفزيوني» and its «تراجع»
                 sa.urtv.home.setup.SetupHook.stockTaken(this);   // review A2-F1: HOME_WANTED goes too
                 Intent hs = new Intent(android.provider.Settings.ACTION_HOME_SETTINGS);

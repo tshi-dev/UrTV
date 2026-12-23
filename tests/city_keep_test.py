@@ -20,7 +20,7 @@ check("setCity forces the settings to the disk (an empty commit) and keeps the s
       "sp.edit().commit();" in th and "CityKeep.save(app, name, lat, lon, fTz, fCode);" in th and sc.index('.putString("cityCountry", code)') < sc.index("new Thread("))
 ctor = prefs.split("    Prefs(Context c) {")[1].split("\n    }\n")[0]
 check("the first Prefs of a start puts a lost city back, right after the file is opened (before anything reads it)",
-      'if (!sp.contains("cityName")) CityKeep.restore(c, sp);' in ctor and ctor.index("CityKeep.restore") < ctor.index('sp.contains("tournaments")'))
+      '!sp.contains("cityName") && CityKeep.restore(c, sp);' in ctor and ctor.index("CityKeep.restore") < ctor.index('sp.contains("tournaments")'))
 
 STUBS = {
     "android/content/SharedPreferences.java": "package android.content;\npublic interface SharedPreferences {\n  boolean contains(String k);\n  String getString(String k, String d);\n"

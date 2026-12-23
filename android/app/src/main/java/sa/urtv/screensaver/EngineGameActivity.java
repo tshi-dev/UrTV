@@ -118,16 +118,17 @@ public class EngineGameActivity extends PartyActivity {
             } else {
                 for (int p = 0; p < eng.players; p++) {
                     if (eng.hasAnswered(p)) continue;
-                    Object a = null;
+                    Object a = null; String[] t = null;
                     switch (it.t) {
                         case "choose": case "odd": { int r = phones.room.reply(p); if (r >= 0) a = r; break; }
                         case "tf": { int r = phones.room.reply(p); if (r >= 0) a = r == 0; break; }
                         case "vote": { int r = phones.room.reply(p); if (r >= 0) a = r; break; }
-                        case "word": case "blank": case "draw": { String[] t = p == eng.drawer() && it.t.equals("draw") ? null : phones.room.typed(p); if (t != null) a = t[0]; break; }
-                        case "closest": { String[] t = phones.room.typed(p); if (t != null) { double v = GameEngine.parseNumber(t[0]); if (!Double.isNaN(v)) a = v; } break; }
-                        default: { String[] t = phones.room.typed(p); if (t != null) try { a = ints(t[0]); } catch (RuntimeException e) { a = null; } }   // order and pairs
+                        case "word": case "blank": case "draw": { t = p == eng.drawer() && it.t.equals("draw") ? null : phones.room.typed(p); if (t != null) a = t[0]; break; }
+                        case "closest": { t = phones.room.typed(p); if (t != null) { double v = GameEngine.parseNumber(t[0]); if (!Double.isNaN(v)) a = v; } break; }
+                        default: { t = phones.room.typed(p); if (t != null) try { a = ints(t[0]); } catch (RuntimeException e) { a = null; } }   // order and pairs
                     }
                     if (a != null && eng.answer(p, a, age)) { came(); changed = true; }
+                    else if (t != null) phones.room.again(p, it.t.equals("closest") ? S.t("اكتب رقم فقط") : "");   // not an answer: the phone writes again
                 }
                 if (it.t.equals("draw")) {
                     int d = eng.drawer(), rev = phones.room.drawRev(d);

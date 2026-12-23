@@ -18,7 +18,7 @@ man = read(ROOT / "android/launcher/src/main/AndroidManifest.xml")
 
 create = setup[setup.index("protected void onCreate(Bundle b)"):setup.index("private void deadRemote()")]
 check("the setup: one button under every page (outside the part that is rebuilt), a click, so a mouse works", 'quiet(S.t("ريموتي ما يشتغل"))' in create and "page.content.addView(dead," in create and "dead.setOnClickListener(" in create and "body.addView(dead" not in setup)
-check("... in the trial it ends the trial, else it opens the page that asks", "if (HomeTrial.LIVE.live()) HomeTrial.LIVE.no(); else RescueActivity.open(this);" in setup)
+check("... in the trial it ends the trial, else it opens the page that asks", "if (HomeTrial.LIVE.live()) { HomeTrial.LIVE.no(); return; }" in setup and "SetupGate.guard(this, () -> RescueActivity.open(this), () -> { });" in setup)
 check("the settings' row opens it through the setup screen", 'row("ريموتي ما يشتغل", "رجّع شاشة التلفزيون الأصلية"' in saver and 'putExtra("deadRemote", deadRemote)' in saver and setup.count('getBooleanExtra("deadRemote", false)') == 2)
 rescue = page[page.index("private void rescue()"):]
 check("the page changes nothing before its button is pressed", 'button(S.t("رجّع الشاشة الأصلية"), v -> rescue())' in page and page.count("HomeState.fail") == 1 and "HomeState.failByPerson(" in rescue)
@@ -27,7 +27,7 @@ nudge = main[main.index("private void updateHomeNudge("):]
 check("the home: mouse moves and clicks are seen, a key of any kind ends it", "dispatchGenericMotionEvent(MotionEvent e) { mouseUsed(e);" in main and "dispatchTouchEvent(MotionEvent e) { mouseUsed(e);" in main
       and "if (!remoteKeyed) { remoteKeyed = true;" in main[main.index("public boolean dispatchKeyEvent(KeyEvent e)"):][:900])
 check("... only where our home may be the TV's home, and never by itself: the bar asks, its button opens the page", "HomeState.mayTake(app)" in main[main.index("private void mouseUsed("):][:1400]
-      and "nudgeIsRemote = remoteAsk && !remoteKeyed;" in nudge and "if (nudgeIsRemote) { sa.urtv.home.setup.RescueActivity.open(this); return; }" in main)
+      and "nudgeIsRemote = remoteAsk && !remoteKeyed;" in nudge and "if (nudgeIsRemote) { SetupGate.guard(this, () -> sa.urtv.home.setup.RescueActivity.open(this), () -> { }); return; }" in main)
 check("a phone's keys never reach the trial's page, nor its Home", "implements sa.urtv.home.phone.PrivateScreen" in trial and phone.index('if (a instanceof PrivateScreen) return Result.fail("private_screen")') < phone.index("a.dispatchKeyEvent(")
       and 'if (sa.urtv.home.setup.TrialActivity.live()) return Result.fail("private_screen");' in phone[phone.index('case "home":'):][:200])
 sys.exit(1 if failed else 0)

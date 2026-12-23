@@ -13,7 +13,6 @@ import android.content.SharedPreferences;
  *   nosnapshot   the home's last picture is neither shown at the start nor taken
  *   nocardglass  the cards keep their own look (no #hpanel and #hline from the tray's glass)
  *   nokeyfilter  the accessibility service does not filter the remote's keys (every key reached the home through it, on the home's own main thread, when the TV's system takes the Settings key)
- *   hometrial    4.4: «إعداد تلفزيوني» offers the home trial on this TV though its firmware is not on tested-tvs.txt (a tester who agreed; without it such a TV keeps its own home)
  *   nolift       a tile's focus does not lift it (no translationZ, so no elevation shadow)
  *   noglow       a tile's focus does not repaint the full-screen glow (animateGlow, fadeGlow)
  *   noshine      no shine fade on the focused tile
@@ -28,7 +27,7 @@ public final class DebugFlags {
     private DebugFlags() { }
 
     static final String CHANGED = "sa.urtv.home.DEBUG_CHANGED";
-    static final String[] NAMES = {"traynoglass", "nopillpanel", "nowifimark", "nosnapshot", "nocardglass", "nokeyfilter", "hometrial", "keytrace", "nolift", "noglow", "noshine", "noscale", "notitle", "plainfocus", "nobackdrop", "radioslow", "fullmeasure"};
+    static final String[] NAMES = {"traynoglass", "nopillpanel", "nowifimark", "nosnapshot", "nocardglass", "nokeyfilter", "keytrace", "nolift", "noglow", "noshine", "noscale", "notitle", "plainfocus", "nobackdrop", "radioslow", "fullmeasure"};
 
     private static SharedPreferences sp(Context c) { return c.getApplicationContext().getSharedPreferences("debug_flags", Context.MODE_PRIVATE); }
 
