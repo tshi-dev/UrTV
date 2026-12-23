@@ -530,7 +530,7 @@ python3 tests/games_fixes_test.py   # the tester's ten game bugs of build 629: t
 python3 tests/game_people_test.py   # the games' new look: one list of 20 characters for the TV and the phone, the drawings, the simple look's switch, how many play each game, what keeps a weak TV safe
 python3 tests/games_flow_test.py   # the phone / no-phone flow: one mode row on the game's page, no phones filter, the room as one block, the way out to the remote
 python3 tests/glyph_centre_shots.py   # every letter in the middle of its tile: GlyphCentre on a JVM, the ink measuring on drawn images, the glyph views in the word game and «خمس خانات» (CI also measures real shots)
-python3 tests/remote_modes_test.py   # «اللعب بالريموت بس»: «نادوا الجواب» (4 games), «على الظهر», «واحد يكذب» by hands, «أقرب رقم» on paper: the rules on a JVM and the wiring by source
+python3 tests/remote_modes_test.py   # «اللعب بالريموت بس»: the question games in turns, «على الظهر», «واحد يكذب» by hands: the rules on a JVM and the wiring by source
 python3 tests/play_modes_test.py   # the owner's rule of 1 Dec 2026: every game on phones, «نلعب بالريموت» only for a game with a remote way, a secret on its player's own phone only (docs/games/PLAY-MODES.md)
 python3 tests/domino_test.py   # «دومينو»: the rules and the computer players on a plain JVM, whole games from seeds (docs/DOMINO.md)
 #

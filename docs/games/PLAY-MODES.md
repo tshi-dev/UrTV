@@ -56,9 +56,9 @@ OK on the button closes the room. Then the game goes its remote way:
 
 - **The older games** (khanat, missing-word, odd-one, charades, letter-hive, word5, domino) start at once on the remote, with the setup page's choices.
 - **«الأسرع»** starts at once too, with the teams of its setup page.
-- **«واحد يكذب» and «أقرب رقم»** start at once too (the hand-over, or paper).
+- **«واحد يكذب» and «اربط الكلمات»** start at once too, with the hand-over (the tellers' secrets, the captain's key).
 - **«على جبيني»** opens «بدون كلام» behind the cover.
-- **The four call-aloud games** open the «نادوا الجواب» setup page, because the number of teams is a new choice there. That page used to look like the one just left: the same title and «جهّز اللعبة». The tester reported that OK «seemed to do nothing». The page now says «بالريموت: كم فريق يلعب؟», and its focus starts on «الفرق».
+- **The question games** («أقرب رقم», «اقرأ الإيموجي», «كمّل الآية», «سباق الحساب», «ألغاز المنطق») start at once with who plays on their setup page: alone, teams or individuals, one question for one side in turn.
 
 ## The switch while playing (the owner, 23 Dec 2026)
 
@@ -67,6 +67,6 @@ The phones and the remote are changed in one way everywhere: the first row of th
 - **By default the round starts again**, and the card says so beside the button: «الجولة تبدأ من جديد».
 - **A game that can keep its round** answers `goesOnWith(toPhones)` with the least and the most phones that fit it. The card then says «بنفس النقاط», and `onSwitched(seats)` is called with the names on the phones (null: the remote). The game keeps its points, sides and questions there and asks only the question in hand again. Going to the phones opens the room over the paused round (`placeFor(i)` names the side a free seat is for); Back returns to the round as it was.
 - **Every phone gone is no dead end**: when they all left, or are silent for a minute, the card opens by itself on «كمّلوا بالريموت». It closes by itself when a phone is back.
-- **A remote way on a screen of its own** (`CallAloudActivity`, «على جبيني») gives `phonesWay()`, which opens the game with the extra `room`.
+- **A remote way on a screen of its own** («على جبيني») gives `phonesWay()`, which opens the game with the extra `room`.
 
 The phone room on a phone is per token: a phone gets only its own seat's card (`GamePhoneRoom.stateFor`), so a player cannot read another player's secret.

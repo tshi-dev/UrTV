@@ -73,3 +73,9 @@ Not checked by these: a real TV at 3 m, Android 8.0, a 1 GB TV, and real old pho
 - **One remote** (`GameTurns` over `QuizTeams`, also «الأسرع»): the teams at the sides, the one whose question it is lit. OK marks, OK again confirms.
 - **The time** is a row of the setup page; its last choice is «بدون وقت».
 - **The switch** starts the round again, and the pause card says so: the two ways do not score alike.
+
+## The party games (`PartyActivity`)
+
+«واحد يكذب», «من كاتبها؟», «ارسم وخمّن», «على جبيني», «اربط الكلمات» and the games of the release file share the clock of a screen (it stands still on the pause card), the people in a row with their names (`people`, `row`), the points after a round and the keys of the end. The drawing is one part too: a square paper, as on the phone, at the end side.
+
+- **«اربط الكلمات»**: the board fills the screen, the two teams stand over it; each has its colour with how many of its words are left in it, and the same colours are on the captain's key.
