@@ -15,7 +15,7 @@ os.makedirs(os.environ.get("OUT", "matrix-out"), exist_ok=True)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tvlib import *   # noqa: E402
 
-STEPS = [("1", "s1_fresh"), ("2", "s2_cards"), ("10", "s10_games"), ("6", "s6_mouse"), ("7", "s7_kills"), ("8", "s8_memory"), ("5", "s5_net_clock"), ("4", "s4_restart"), ("3", "s3_update")]
+STEPS = [("1", "s1_fresh"), ("2", "s2_cards"), ("10", "s10_games"), ("6", "s6_mouse"), ("7", "s7_kills"), ("8", "s8_memory"), ("5", "s5_net_clock"), ("4", "s4_restart"), ("3", "s3_update"), ("11", "s11_saver14")]
 stop = threading.Event()
 
 
@@ -47,7 +47,7 @@ def main():
     only = [x for x in os.environ.get("CELL_ONLY", "").split(",") if x]
     began = time.monotonic()
     for n, mod in STEPS:
-        if only and n not in only:
+        if (only and n not in only) or (n == "11" and n not in only):
             continue
         if time.monotonic() - began > 64 * 60:   # the job ends at 85: the report is worth more than the last scenario
             result(f"{n} {mod}", "SKIP", "no time left in this job")
@@ -63,6 +63,11 @@ def main():
             result(f"{n} {mod}", "BROKEN", f"the script itself: {type(e).__name__} {e} at {traceback.extract_tb(e.__traceback__)[-1].lineno}")
         a, b = pss(HOME), pss(SAVER)
         result(f"{n} end", "INFO", f"{time.monotonic() - s:.0f} s; memory: home {a} MB, screensaver {b} MB")
+    for name, cmd in (("kernel", "sudo dmesg | grep -iE 'qemu|emulator|segfault|killed|oom|trap|kvm' | tail -12"), ("free memory", "free -m | sed -n 2,3p"), ("emulator", "pgrep -a qemu | cut -c1-120 || echo none")):   # what the machine itself says when an emulator is gone
+        try:
+            result(f"0 host: {name}", "INFO", subprocess.run(["bash", "-c", cmd], capture_output=True, text=True, timeout=30).stdout or "nothing")
+        except Exception as e:
+            result(f"0 host: {name}", "INFO", repr(e))
     time.sleep(3)
     stop.set()
     t.join(5)

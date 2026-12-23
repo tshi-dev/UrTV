@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: fake-tvs-focus   # beside the round that still runs, not instead of it
+  group: fake-tvs-saver14   # beside the round that still runs, not instead of it
   cancel-in-progress: true
 
 jobs:
@@ -92,17 +92,22 @@ jobs:
     timeout-minutes: 85
     strategy:
       fail-fast: false
-      max-parallel: 4   # the live feeds use the same runners
+      max-parallel: 7   # the live feeds use the same runners
       matrix:
         include:
-          - {api: 26, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2}
-          - {api: 28, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.3', cores: 2}
-          - {api: 30, target: google-tv, ram: 1024, screen: tv_720p, lang: ar, font: '1.3', cores: 2}
-          - {api: 33, target: android-tv, ram: 1024, screen: tv_720p, lang: en, font: '1.0', cores: 2}
+          - {api: 34, target: android-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.3', cores: 2, only: '11', app: old, gpu: swiftshader_indirect}
+          - {api: 34, target: android-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.3', cores: 2, only: '11', app: new, gpu: swiftshader_indirect}
+          - {api: 34, target: android-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.3', cores: 2, only: '1,2', app: new, gpu: swiftshader_indirect}
+          - {api: 34, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '1,2', app: new, gpu: swiftshader_indirect}
+          - {api: 34, target: android-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.0', cores: 2, only: '1,2', app: new, gpu: swiftshader_indirect}
+          - {api: 34, target: android-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.3', cores: 4, only: '1,2', app: new, gpu: swiftshader_indirect}
+          - {api: 34, target: android-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.3', cores: 2, only: '1,2', app: new, gpu: swangle_indirect}
     env:
-      CELL: api${{ matrix.api }}-${{ matrix.target }}-${{ matrix.ram }}-${{ matrix.screen }}-${{ matrix.lang }}-font${{ matrix.font }}
+      CELL: api${{ matrix.api }}-${{ matrix.target }}-${{ matrix.ram }}-${{ matrix.screen }}-${{ matrix.lang }}-font${{ matrix.font }}-${{ matrix.cores }}c-${{ matrix.app }}-${{ matrix.gpu }}-${{ matrix.only }}
       CELL_LANG: ${{ matrix.lang }}
       CELL_FONT: ${{ matrix.font }}
+      CELL_ONLY: ${{ matrix.only }}
+      CELL_BUILD: ${{ matrix.app }}
       OUT: matrix-out
       APKS: apks
       PYTHONUTF8: '1'
@@ -130,7 +135,7 @@ jobs:
           ram-size: ${{ matrix.ram }}M
           cores: ${{ matrix.cores }}
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: python3 tester/auto/ci/matrix/run.py
       - name: The table
         if: always()
