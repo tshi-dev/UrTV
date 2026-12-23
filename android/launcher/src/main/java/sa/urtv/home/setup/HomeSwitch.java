@@ -128,7 +128,9 @@ final class HomeSwitch {
         if (!s.trust.same(store.trust())) return false;
         String stockPkg = pkg(stock), back = holder.isEmpty() ? stockPkg : holder;
         if (helpers) for (String h : SetupLists.HOME_HELPERS) e.run("pm enable " + h);
-        if (!"disabled".equals(e.journal("wizard_before"))) e.run("pm enable " + SetupEngine.WRAITH);   // off when the TV came to us: the maker's doing, and it would ask for Home
+        // off when the TV came to us: the maker's doing, and it would ask for Home. Nothing written down (R-620): a computer's setup may have turned it off on a TV whose home is Google's
+        String wizard = e.journal("wizard_before");
+        if ("enabled".equals(wizard) || !"disabled".equals(wizard) && (stockPkg.equals(SetupEngine.LAUNCHERX) || stockPkg.equals(SetupEngine.TVLAUNCHER))) e.run("pm enable " + SetupEngine.WRAITH);
         e.run("pm enable " + stockPkg);
         if (!back.equals(stockPkg)) e.run("pm enable " + back);
         Set<String> off = e.packages("pm list packages -d");
@@ -155,12 +157,15 @@ final class HomeSwitch {
         if (stockPkg.equals(SetupEngine.LAUNCHERX)) e.run("cmd notification allow_listener " + SetupEngine.NOTIFICATION_LISTENER);
         for (int i = 0; ; i++) {
             e.run("input keyevent KEYCODE_HOME");
-            if (e.resolveHome().startsWith(back + "/")) return true;   // a quick TV is checked at once, before any wait
+            if (given(back)) return true;   // a quick TV is checked at once, before any wait
             if (i == 3) return false;
             e.sleep(3000);
-            if (e.resolveHome().startsWith(back + "/")) return true;
+            if (given(back)) return true;
         }
     }
+
+    /** Home opens it, and the role is not ours any more (R-620: the undo asks for both too; the next start would open ours again) */
+    private boolean given(String back) throws IOException { return e.resolveHome().startsWith(back + "/") && !SetupEngine.SELF.equals(e.roleNow()); }
 
     /** what Android itself says, with no adb */
     interface Tv {
@@ -180,7 +185,10 @@ final class HomeSwitch {
             HomeTrust t = store.trust();
             if (l == null || String.valueOf(store.get(GIVING)).startsWith("1") || !SetupEngine.realHome(tv.home())) return false;
             for (String p : SetupEngine.turnedOff(store)) if (!tv.on(p)) return false;
-            return !t.owed() || book.paid(t.get("id"));
+            if (t.owed() && !book.paid(t.get("id"))) return false;
+            String j = store.get("home-switch.json");   // R-620: the switch's own record is closed too, or every start of the TV would go on trying and at last say that nothing came back
+            if (j != null && j.contains("\"state\": \"switching\"")) store.put("home-switch.json", j.replace("\"state\": \"switching\"", "\"state\": \"restored\""));
+            return true;
         } catch (IOException ex) { return false; }
     }
 }

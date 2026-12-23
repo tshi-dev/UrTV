@@ -477,6 +477,16 @@ public final class HomeTrialRun {
         line("OWED " + (owed > 0 && told == owed) + " " + owed + "/" + told);
         World once = world(Kind.K7_VENDOR_APP, Cut.NONE, 0); once.oneConnection = true; once.run();
         line("ONCE " + once.trust().state + " owed=" + once.trust().owed() + " alarm=" + once.retry + " off=" + (once.tv.off.size() - once.offAtFirst.size()));
+        // R-620: adb goes for good in the trial, the person gives the TV its own home back in the TV's settings: paid, and the switch's record is closed with it
+        int open = 0, closed = 0;
+        for (int at = 0; at < 400; at += 7) {
+            World hand = world(Kind.FINE, Cut.ADB, at); hand.run();
+            if (!hand.trust().owed() || !hand.engineSays().equals("switching")) continue;
+            open++;
+            hand.tv.roleHolder = hand.tv.stockPkg; hand.tv.off.clear(); hand.tv.off.addAll(hand.offAtFirst); hand.store.put(HomeSwitch.GIVING, "");
+            if (hand.pay() && !hand.trust().owed() && hand.engineSays().equals("restored")) closed++;
+        }
+        line("HAND " + (open > 0 && open == closed) + " " + open + "/" + closed);
         // K8: the remote dies an hour after the trial passed. Nothing sees that by itself: the person's mouse, or pulling the plug three times and then the page's button
         World late = world(Kind.K8_LATER, Cut.NONE, 0); late.run(); late.after(); late.elapsed += 7_200_000;
         String before = late.remote() ? "alive" : "dead";

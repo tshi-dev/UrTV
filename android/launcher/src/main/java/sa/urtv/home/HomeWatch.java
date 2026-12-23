@@ -60,7 +60,7 @@ final class HomeWatch {
 
     /** the app ({@code pkg}) is the one Home was pressed over, within COME_BACK_MS of our bring, and ours was not brought again yet */
     static boolean bringAgain(String pkg, String pressedOver, long broughtAt, boolean already, long now) {
-        return pkg != null && pkg.equals(pressedOver) && broughtAt > 0 && now - broughtAt < COME_BACK_MS && !already;
+        return pkg != null && pkg.equals(pressedOver) && broughtAt > 0 && now >= broughtAt && now - broughtAt < COME_BACK_MS && !already;
     }
 
     boolean paused(long now) { return now < pausedUntil; }

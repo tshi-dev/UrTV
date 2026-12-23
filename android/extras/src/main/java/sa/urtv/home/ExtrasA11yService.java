@@ -501,7 +501,7 @@ public class ExtrasA11yService extends AccessibilityService {
         boolean fight = before == null || before.equals(HOME_PKG);   // 4.4 R2g: the stock home over OUR home is a fight; over another app, the person's press
         boolean bring = homeScreen && watch.decide(on, pkg, cls, stockHomes, chosen || wantedNow, now, fight);
         early = starting && homeScreen && !bring;
-        if (!homeScreen && on && (chosen || wantedNow) && HomeWatch.bringAgain(pkg, pkg, broughtAt, broughtAgain, now)) {
+        if (!homeScreen && on && (chosen || wantedNow) && !watch.paused(now) && HomeWatch.bringAgain(pkg, pkg, broughtAt, broughtAgain, now)) {
             broughtAgain = true;   // R-616: the stock home's own notice, put over ours right after our bring (Android TV Home's first-days dialogs): nobody asked for it; once
             if (bringOurs(22)) return;
         }
