@@ -104,6 +104,10 @@
 #   optimize/saver.sh idle 10                      the TV starts the screensaver after N idle minutes: 1 2 5 10 15 30 (a Google TV: 6 at least, R-474)
 #                                                  (the TV's own timer; left alone unless you run this)
 #   optimize/saver.sh cardstyle glass1             look of the card beside the clock: current dark1 glass1 dark3 glass3 boxes classic
+#   optimize/saver.sh matchbig on                 «مباراة فريقك كبيرة»: the live game big and the card's other games under it (off, the default: alone)
+#   optimize/saver.sh nightline mid               «وقت من الليل» under today's prayers: mid («منتصف الليل»), third («الثلث الأخير»), off (default)
+#   optimize/saver.sh duaadhan on                 «دعاء الوسيلة»: its card for a few minutes after the adhan (off by default)
+#   optimize/saver.sh goldcard only               «الذهب بالعيار» in the stocks card: with (your stocks), only (gold alone), off (default)
 #   optimize/saver.sh formstyle boxes              «شكل آخر المباريات», a club's last five in the league's table: boxes-letters (default) dots boxes
 #   optimize/saver.sh cardsize l                   the cards' size: s m (default) l
 #   optimize/saver.sh cardcorner soft              the cards' corners: style (default, each card style's own) sharp soft round
@@ -394,6 +398,10 @@ case "${1:-}" in
   minrating)set1 minrating "${2:?usage: optimize/saver.sh minrating 7}" ;;
   photos)   set1 photos "${2:?usage: optimize/saver.sh photos 30s|1|5|10|15|30|60 (minutes; 30s = every 30 seconds)}" ;;
   cardstyle)set1 cardstyle "${2:?usage: optimize/saver.sh cardstyle current|dark1|glass1|dark3|glass3|boxes}" ;;
+  matchbig) case "${2:-}" in on|off) set1 matchbig "$2" ;; *) echo "usage: optimize/saver.sh matchbig on|off"; exit 1 ;; esac ;;
+  duaadhan) case "${2:-}" in on|off) set1 duaadhan "$2" ;; *) echo "usage: optimize/saver.sh duaadhan on|off"; exit 1 ;; esac ;;
+  nightline) case "${2:-}" in off|mid|third) set1 nightline "$2" ;; *) echo "usage: optimize/saver.sh nightline off|mid|third"; exit 1 ;; esac ;;
+  goldcard) case "${2:-}" in off|with|only) set1 goldcard "$2" ;; *) echo "usage: optimize/saver.sh goldcard off|with|only"; exit 1 ;; esac ;;
   formstyle)set1 formstyle "${2:?usage: optimize/saver.sh formstyle dots|boxes|boxes-letters}" ;;
   cardsize)set1 cardsize "${2:?usage: optimize/saver.sh cardsize s|m|l}" ;;
   cardcorner)set1 cardcorner "${2:?usage: optimize/saver.sh cardcorner style|sharp|soft|round}" ;;

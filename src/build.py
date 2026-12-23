@@ -502,8 +502,28 @@ def fill(html, clubs, english_page):
     html = html.replace("__BROADCAST__", js_json(json.loads((ROOT / "assets/shared/broadcast.json").read_text(encoding="utf-8"))["rows"]))
     # __VERSES__, __HADITH__ and __QUOTES_FULL__: per page in main() (quotes_inline), the whole lists only in urtv.html
     html = html.replace("__ADHKAR__", js_json(adhkar_for_screen()))   # checked by CI
+    html = html.replace("__DUA__", js_json(dua_after_adhan())).replace("__SOUNDS__", js_json(sounds()))
     html = html.replace("__WISDOM__", js_json(json.loads((ROOT / "assets/shared/wisdom.json").read_text(encoding="utf-8"))))
     return html
+
+
+def dua_after_adhan():
+    """«دعاء الوسيلة»: the dua itself, cut out of the app's own hadith (al-Bukhari 614) from its first word to its last, harakat and all: never typed"""
+    h = next(h for h in json.loads((ROOT / "assets/shared/hadith.json").read_text(encoding="utf-8"))
+             if h.get("found") and h["full"]["book"] == "صحيح البخاري" and h["full"]["number"] == 614)
+    text = h["full"]["text"]
+    bare = re.sub("[\u064b-\u0652\u0670]", "", text)
+    if bare.count("النداء اللهم رب") != 1 or bare.count("الذي وعدته،") != 1:
+        raise SystemExit("src/build.py: al-Bukhari 614 is not the text the dua is cut from")
+    # the same places in the text with its harakat: the n-th letter of the one is the n-th letter of the other
+    at = [i for i, c in enumerate(text) if not re.match("[\u064b-\u0652\u0670]", c)]
+    start, end = bare.index("النداء اللهم رب") + len("النداء "), bare.index("الذي وعدته،") + len("الذي وعدته")
+    return {"text": text[at[start]:at[end]], "number": 614}
+
+
+def sounds():
+    """assets/sounds/<name>.mp3, the recordings we may use (assets/sounds/README.txt): none, and no sound button shows"""
+    return {f.stem: "file:///android_asset/sounds/" + f.name for f in sorted((ROOT / "assets/sounds").glob("*.mp3"))}
 
 
 QUOTES_STARTER = 20   # verses and hadith each kept in tv.html for when dist/quotes.json cannot be read (template.html quotes())
@@ -530,8 +550,8 @@ def quotes_inline(html, whole):
 
 
 def strip_css_comments(html):
-    """The pages' <style> blocks without their /* comments */ (about 11 KB of the 740 KB budget; the template keeps them for the people who read it)"""
-    return re.sub(r"(<style[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + re.sub(r"/\*.*?\*/", "", m.group(2), flags=re.S) + m.group(3), html, flags=re.S)
+    """The pages' <style> blocks without their /* comments */ and their lines' indentation (about 11 KB of the 740 KB budget; the template keeps them for the people who read it)"""
+    return re.sub(r"(<style[^>]*>)(.*?)(</style>)", lambda m: m.group(1) + re.sub(r"\n\s+", "\n", re.sub(r"/\*.*?\*/", "", m.group(2), flags=re.S)) + m.group(3), html, flags=re.S)
 
 
 REGEX_AFTER = set("(,=:[!&|?{};+-*%<>~^")
@@ -541,7 +561,8 @@ REGEX_WORDS = ("return", "typeof", "case", "in", "of", "delete", "void", "new", 
 def strip_js_comments(js):
     """A script without its // and /* */ comments (about 50 KB of the page: the template keeps them for the people who read it). Strings,
     template literals (and the code in their ${...}) and regex literals are read past, never cut. A comment alone on its line goes with its
-    line; one after code goes with the spaces before it, and its line break stays (so no two statements are joined). tests/js_strip_test.mjs
+    line; one after code goes with the spaces before it, and its line break stays (so no two statements are joined).
+    The indentation and the empty lines go too. tests/js_strip_test.mjs
     parses the script before and after with acorn and checks the two trees are the same, so nothing the page does changes."""
     out, i, n = [], 0, len(js)
     stack, depth, last, word = [], 0, "", ""   # stack: the brace depth of each open ${; last: the last code character; word: the last identifier
@@ -618,6 +639,9 @@ def strip_js_comments(js):
             while j < n and (js[j].isalnum() or js[j] in "_$"): j += 1
             word = js[i:j]; out.append(word); i = j; last = "a"
             continue
+        if c in " \t\n" and "".join(out[-1:])[-1:] == "\n":   # the indentation and the empty lines (about 12 KB): out here, never inside a string or a template
+            i += 1
+            continue
         if not c.isspace():
             last = c; word = ""
         out.append(c); i += 1
@@ -677,6 +701,9 @@ def main():
     quotes = Path(os.environ.get("URTV_DIST") or ROOT / "dist") / "quotes.json"
     quotes.write_text(json.dumps(quotes_file(), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"wrote {quotes.relative_to(ROOT) if quotes.is_relative_to(ROOT) else quotes} ({quotes.stat().st_size / 1e3:.1f} KB)")
+    dua = Path(os.environ.get("URTV_DIST") or ROOT / "dist") / "dua.json"   # the same words for the home's own card (DuaAfter.java)
+    dua.write_text(json.dumps(dua_after_adhan(), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(f"wrote {dua.relative_to(ROOT) if dua.is_relative_to(ROOT) else dua} ({dua.stat().st_size} bytes)")
     tafsir = Path(os.environ.get("URTV_DIST") or ROOT / "dist") / "tafsir.json"
     tafsir.write_text(json.dumps(tafsir_file(), ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
     print(f"wrote {tafsir.relative_to(ROOT) if tafsir.is_relative_to(ROOT) else tafsir} ({tafsir.stat().st_size / 1e6:.2f} MB)")

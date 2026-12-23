@@ -596,6 +596,9 @@ public class SettingsActivity extends Activity {
         // «بطاقة المباريات لليوم فقط»: the «المباريات» card (beside the clock, on the home) shows only the games of the city's day; off by default
         row("بطاقة المباريات لليوم فقط", prefs.matchesToday() ? "مفعّل، كل مباراة في يومها" : "متوقف، أقرب مباريات الأسبوع", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setMatchesToday(!prefs.matchesToday()); render(); } });
+        // 4.4 (PR #65's idea): the live game big and the card's other games under it; off: it shows alone, as always
+        row("مباراة فريقك كبيرة", prefs.matchBig() ? "مفعّل، وباقي المباريات تحتها" : "متوقف، مباراة فريقك وحدها", R.drawable.ic_trophy,
+            new Runnable() { public void run() { prefs.setMatchBig(!prefs.matchBig()); render(); } });
         // 4.4 beta 5 «شكل آخر المباريات»: a club's last five in the league's table (the page of «المباريات»): dots, boxes, boxes with ف ت خ
         row("شكل آخر المباريات", Prefs.formStyleLabel(prefs.formStyle()), R.drawable.ic_eye,
             new Runnable() { public void run() { pickChoice("شكل آخر المباريات", Prefs.FORM_STYLES, prefs.formStyle(), v -> prefs.setFormStyle(v)); } });
@@ -635,6 +638,11 @@ public class SettingsActivity extends Activity {
                 else if (prefs.adhanLead() == 10) prefs.setAdhanLead(15);
                 else prefs.setAdhanBar(false);
                 render(); } });
+        // 4.4 (issue #68): the dua's card for a few minutes after the adhan, on the screensaver and the home
+        row("دعاء الوسيلة", prefs.duaAdhan() ? "مفعّل، بطاقة هادية بعد الأذان" : "متوقف", R.drawable.ic_eye,
+            new Runnable() { public void run() { prefs.setDuaAdhan(!prefs.duaAdhan()); render(); } });
+        row("وقت من الليل", labelOf(Prefs.NIGHT_LINES, prefs.nightLine()), R.drawable.ic_eye,
+            new Runnable() { public void run() { pickChoice("وقت من الليل", Prefs.NIGHT_LINES, prefs.nightLine(), v -> prefs.setNightLine(v)); } });
         // from PR #28 and the requests: each off until chosen, OK flips it
         row("الشروق بعد الفجر", prefs.sunrise() ? "مفعّل، كم باقي على الشروق بعد الفجر" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setSunrise(!prefs.sunrise()); render(); } });
@@ -1007,6 +1015,8 @@ public class SettingsActivity extends Activity {
             R.drawable.ic_star, new Runnable() { public void run() { askStocks(); } });
         row("تغيّر الأسهم", labelOf(Prefs.STK_CHG, prefs.stkChg()), R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setStkChg("amount".equals(prefs.stkChg()) ? "pct" : "amount"); render(); } });
+        row("الذهب بالعيار", labelOf(Prefs.GOLD_CARDS, prefs.goldCard()), R.drawable.ic_star,   // 4.4 (issue #68): 24, 22, 21 and 18, a gram in the city's currency
+            new Runnable() { public void run() { pickChoice("الذهب بالعيار", Prefs.GOLD_CARDS, prefs.goldCard(), v -> prefs.setGoldCard(v)); } });
         }
 
         header("التوقيت");
