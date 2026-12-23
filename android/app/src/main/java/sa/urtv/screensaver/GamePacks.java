@@ -9,7 +9,7 @@ import java.util.Map;
 /**
  * The downloadable content packs of the games (docs/GAMES-PACKS.md; no Android, tests/GamePacksTest.java): what the index says, when a pack may be downloaded,
  * when a pack nobody opened deletes itself. A pack is one GameBundle file in urtv-data (games/packs/&lt;id&gt;/pack.gb) with a version, a size and a sha256 in
- * games/packs/index.json. The person chooses per pack: «احتفظ دائمًا» (KEEP) or «تلقائي» (AUTO: gone after 14 days unused, downloaded again when the game opens).
+ * games/packs/index.json. The person chooses per pack: «خلّه دايم» (KEEP) or «تلقائي» (AUTO: gone after 14 days unused, downloaded again when the game opens).
  */
 final class GamePacks {
     private GamePacks() {}
@@ -61,7 +61,7 @@ final class GamePacks {
         return out;
     }
 
-    /** a pack the person left on «تلقائي» and nobody opened for 14 days goes; «احتفظ دائمًا» never */
+    /** a pack the person left on «تلقائي» and nobody opened for 14 days goes; «خلّه دايم» never */
     static boolean expired(int mode, long lastUsed, long now) { return mode == AUTO && lastUsed > 0 && now - lastUsed > UNUSED_MS; }
 
     /** the TV has room: the pack three times over (the download and the copy) and a floor of 400 MB, so a full TV is never filled to the brim */

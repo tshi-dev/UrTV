@@ -222,10 +222,10 @@ await T('remote', async () => {
   S.reqs.length = 0;
   await p.fill('#txt', 'مرحبا بالعالم'); await p.click('#txtGo'); await until(() => posts(S, '/api/text').length);
   check('the text field sends /api/text {text}', posts(S, '/api/text')[0].body.text === 'مرحبا بالعالم' && await until(async () => (await p.inputValue('#txt')) === ''));
-  check('the result word is explained in Arabic', await until(async () => (await p.textContent('#msg')).includes('كُتب النص')));
+  check('the result word is explained in Arabic', await until(async () => (await p.textContent('#msg')).includes('انكتب النص')));
   await p.fill('#txt', 'مرة ثانية'); await p.press('#txt', 'Enter'); await until(() => posts(S, '/api/text').length === 2);
   check('Enter in the text field sends too', posts(S, '/api/text').length === 2);
-  check('the text field says what it cannot do', (await p.textContent('#t-remote')).includes('أندرويد لا يسمح لتطبيق بالكتابة داخل تطبيق آخر'));
+  check('the text field says what it cannot do', (await p.textContent('#t-remote')).includes('أندرويد ما يخلّي تطبيق يكتب داخل تطبيق ثاني'));
   await S.ctx.close();
 });
 
@@ -247,14 +247,14 @@ await T('text other apps', async () => {
   check('the mode is remembered (localStorage)', await p.evaluate(() => localStorage.getItem('urtvTxtMode')) === 'append');
   await S.ctx.close();
 
-  const words = [['typed', 'كُتب النص'], ['task', 'انضاف النص'], ['copied', 'نُسخ النص'], ['typed_other', 'تمت الكتابة في التطبيق'], ['typed_other_nosearch', 'والبحث يحتاج أندرويد ١١']];
+  const words = [['typed', 'انكتب النص'], ['task', 'انضاف النص'], ['copied', 'نسخنا النص'], ['typed_other', 'تمت الكتابة في التطبيق'], ['typed_other_nosearch', 'والبحث يحتاج أندرويد ١١']];
   for (const [r, msg] of words) {
     const W = await boot({ cfg: { textAnswer: { ok: true, result: r } } });
     await W.p.fill('#txt', 'نص'); await W.p.click('#txtGo');
     check(`result ${r}: message and the field is cleared`, await until(async () => (await W.p.textContent('#msg')).includes(msg)) && await until(async () => (await W.p.inputValue('#txt')) === ''), await W.p.textContent('#msg'));
     await W.ctx.close();
   }
-  for (const [e, msg] of [['service_off', 'فعّل خدمة إضافات تلفزيونك'], ['refused', 'ما أقدر أكتب في هذا التطبيق'], ['locked', 'مقفول بالرقم السري، افتحه على التلفزيون'], ['password_field', 'ما أكتب في حقل كلمة المرور'], ['failed', 'ما نجحت']]) {
+  for (const [e, msg] of [['service_off', 'فعّل إضافات تلفزيونك'], ['refused', 'ما أقدر أكتب في هذا التطبيق'], ['locked', 'مقفول بالرقم السري، افتحه على التلفزيون'], ['password_field', 'ما أكتب في حقل كلمة المرور'], ['failed', 'ما نجحت']]) {
     const W = await boot({ cfg: { textAnswer: { ok: false, error: e } } });
     await W.p.fill('#txt', 'نص'); await W.p.click('#txtSearch');
     check(`error ${e}: message and the text is kept`, await until(async () => (await W.p.textContent('#msg')).includes(msg)) && (await W.p.inputValue('#txt')) === 'نص', await W.p.textContent('#msg'));
@@ -280,10 +280,10 @@ await T('note', async () => {
   check('no note while our screen is in front', !own.shown);
   check('other app + a service on that reaches everything: the short note', a.shown && a.t === 'الأسهم والاختيار والرجوع والرئيسية تعمل في التطبيق الذي أمامك' && !a.warn, a.t);
   check('other app, service on but the arrows not reaching it (before Android 13, no typing/remote service): Back and Home, and what the arrows need', c.shown && c.t.includes('الرجوع والرئيسية تعمل في كل التطبيقات') && c.t.includes('أندرويد ١٣') && c.t.includes('إضافات تلفزيونك') && !c.warn, c.t);
-  check('other app, no service: the warning with the service\'s name and where to turn it on', b.shown && b.t.includes('فعّل خدمة إضافات تلفزيونك') && b.t.includes('إمكانية الوصول') && b.warn, b.t);
+  check('other app, no service: the warning with the service\'s name and where to turn it on', b.shown && b.t.includes('فعّل إضافات تلفزيونك') && b.t.includes('إمكانية الوصول') && b.warn, b.t);
   const S = await boot({ state: OLD({ foreground: 'other' }) });
   const o = OLD(); o.foreground = 'other'; S.cfg.state = o; await tab(S, 'now'); await tab(S, 'remote');
-  check('old state with another app in front: the warning with the service\'s name', (await S.p.textContent('#foreNote')).includes('فعّل خدمة إضافات تلفزيونك'));
+  check('old state with another app in front: the warning with the service\'s name', (await S.p.textContent('#foreNote')).includes('فعّل إضافات تلفزيونك'));
   await S.ctx.close();
 });
 
@@ -413,11 +413,11 @@ await T('settings', async () => {
   await q.selectOption('#aVoice', '1'); await q.locator('#aOn').click(); await until(() => posts(N, '/api/set').length >= 4);
   check('adhan voice and on/off post their keys', posts(N, '/api/set').slice(2).some(r => r.body.adhan_voice === 1) && posts(N, '/api/set').slice(2).some(r => r.body.adhan_on === false));
   await q.click('#upCheck'); await q.waitForSelector('#upGo:not(.hidden)');
-  check('update: check, then «ثبّت» appears with the status word', posts(N, '/api/update')[0].body.op === 'check' && (await q.textContent('#upState')).includes('يوجد تحديث جديد') && L(await q.textContent('#upState')).includes('42'));
+  check('update: check, then «ثبّت» appears with the status word', posts(N, '/api/update')[0].body.op === 'check' && (await q.textContent('#upState')).includes('فيه تحديث جديد') && L(await q.textContent('#upState')).includes('42'));
   await q.click('#upGo'); await until(() => posts(N, '/api/update').length === 2);
   check('update install posts op install', posts(N, '/api/update')[1].body.op === 'install');
   N.cfg.update = { ok: true, status: 'error', reason: 'offline' }; await q.click('#upCheck'); await sleep(300);
-  check('update error shows its Arabic word', (await q.textContent('#upState')).includes('لا يوجد اتصال'));
+  check('update error shows its Arabic word', (await q.textContent('#upState')).includes('ما فيه إنترنت'));
   await q.click('#out'); await q.waitForSelector('#login:not(.hidden)');
   check('«قطع الاتصال» posts /api/logout and returns to the login', posts(N, '/api/logout').length === 1 && !(await q.isVisible('#app')));
   await N.ctx.close();
@@ -573,7 +573,7 @@ await T('cards', async () => {
 });
 
 await T('key answers', async () => {
-  for (const [e, msg] of [['other_app_limited', 'ما قدرنا نحرك التركيز'], ['other_app', 'فعّل خدمة إضافات تلفزيونك']]) {
+  for (const [e, msg] of [['other_app_limited', 'ما قدرنا نحرك التركيز'], ['other_app', 'فعّل إضافات تلفزيونك']]) {
     const S = await boot({ cfg: { keyAnswer: { ok: false, error: e } } });
     await S.p.click('[data-k=ok]');
     check(`key answered ${e}: the toast says what to do`, await until(async () => (await S.p.textContent('#msg')).includes(msg)), await S.p.textContent('#msg'));

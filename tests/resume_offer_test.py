@@ -22,7 +22,7 @@ check("review F124: the stamp is refreshed every 30 s while it plays (a power-of
       "prefs.setPlayingAt(System.currentTimeMillis());   // «was playing» = the last time it was seen alive" in svc and "MAX_AGE_MS = 10L * 60_000L" in rd(H + "tilawah/ResumeOffer.java"))
 check("the bar offers it (not in kids mode, not in «الوضع البسيط», after the more urgent offers, before the city question), with its own words",
       "boolean askResume = !askStock && !askUpdate && !askExtras && !askOverlay && !kids && !cleanShown && sa.urtv.home.tilawah.MusicService.cutOff(this);" in bar
-      and "!askOverlay && !askResume && mismatch == null" in bar and 'S.t("توقفت الإذاعة فجأة")' in bar and 'S.t("كمّل الإذاعة")' in bar and 'S.t("كمّل التلاوة")' in bar)
+      and "!askOverlay && !askResume && mismatch == null" in bar and 'S.t("وقفت الإذاعة")' in bar and 'S.t("كمّل الإذاعة")' in bar and 'S.t("كمّل التلاوة")' in bar)
 click = main[main.index("nudgeCard.setOnClickListener(v -> {"):]
 click = click[:click.index("nudgeLater = text(")]
 check("it goes on only when the person presses the button (guarded like the تلاوة pill); «لاحقاً» and Back drop the offer, and nothing starts the sound by itself",

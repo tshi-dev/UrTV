@@ -54,7 +54,7 @@ input{width:100%;min-height:52px;background:var(--tile)}
 </style>
 </head>
 <body>
-<div id="wait" class="card"><p id="waitT">جارٍ الاتصال بالتلفزيون…</p><button id="again" class="lnk hidden">أعد المحاولة</button><a id="toP" class="hidden" href="/p">افتح صفحة الجوال</a></div>
+<div id="wait" class="card"><p id="waitT">جاري الاتصال بالتلفزيون…</p><button id="again" class="lnk hidden">أعد المحاولة</button><a id="toP" class="hidden" href="/p">افتح صفحة الجوال</a></div>
 <div id="app" class="hidden">
   <h1>محفظتي</h1>
   <div id="have" class="card hidden"><h2>في محفظتك</h2><div id="holds"></div></div>
@@ -85,7 +85,7 @@ input{width:100%;min-height:52px;background:var(--tile)}
   var MSG = {
     portfolio_closed: 'افتح محفظتي على التلفزيون أولًا، ثم أعد المحاولة.', no_session: 'انتهت الجلسة. اختر أسهل من الجوال على التلفزيون وامسح الرمز مرة ثانية.',
     unknown_code: 'ما وجدنا هذا الرمز في ملف الأسعار.', full: 'المحفظة ممتلئة.', bad_request: 'تحقق من الأرقام.', slow_down: 'شوي شوي، طلبات كثيرة.',
-    failed: 'ما نجح الحفظ.', wrong: 'الرمز غلط أو انتهى.', busy: 'هناك طلب آخر ينتظر موافقة التلفزيون.', locked: 'توقف التحكم لكثرة المحاولات الخاطئة.'
+    failed: 'ما نجح الحفظ.', wrong: 'الرمز غلط أو انتهى.', busy: 'هناك طلب آخر ينتظر موافقة التلفزيون.', locked: 'وقف التحكم: محاولات غلط كثيرة.'
   };
   var sess = null, data = null, pick = null, many = false, poll = null;
   try { sess = sessionStorage.getItem('urtv'); } catch (e) { }
@@ -119,14 +119,14 @@ input{width:100%;min-height:52px;background:var(--tile)}
     $('waitT').textContent = t; $('again').classList.toggle('hidden', !retry); $('toP').classList.toggle('hidden', !!retry || !!sess);
   }
   function pairToken(token) {
-    waiting('جارٍ الاتصال بالتلفزيون…', false);
+    waiting('جاري الاتصال بالتلفزيون…', false);
     api('/api/pair', { token: token }).then(function (j) {
       if (!j.ok) { waiting(MSG[j.error] || MSG.failed, false); return; }
-      waiting('بانتظار موافقة التلفزيون: اضغط سماح بالريموت.', false);
+      waiting('ننتظر موافقتك: اضغط سماح بالريموت.', false);
       var end = Date.now() + 70000;
       clearInterval(poll);
       poll = setInterval(function () {
-        if (Date.now() > end) { clearInterval(poll); waiting('انتهت المهلة.', false); return; }
+        if (Date.now() > end) { clearInterval(poll); waiting('خلص الوقت.', false); return; }
         api('/api/pair/status', { id: j.id }).then(function (s) {
           if (!s.ok || s.status === 'waiting') return;
           clearInterval(poll);

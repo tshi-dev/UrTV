@@ -47,12 +47,12 @@ public class EngineGameActivity extends PartyActivity {
     private void start() {
         keep(); eng = null;
         if (def.items.isEmpty()) { closePhones(); toast(S.t("قريبًا")); go(Screen.SETUP); return; }
-        String[] same = samePeople(); if (same != null) { begin(same); return; }   // «العب مرة أخرى»
+        String[] same = samePeople(); if (same != null) { begin(same); return; }   // «العب من جديد»
         closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
     private void startWithPhones() {
-        String[] in = takeSeats(def.minPlayers, def.maxPlayers, S.t("اللعبة تتسع لعدد أقل من اللاعبين")); if (in != null) begin(in);
+        String[] in = takeSeats(def.minPlayers, def.maxPlayers, S.t("اللعبة تاخذ لاعبين أقل")); if (in != null) begin(in);
     }
     private void begin(String[] in) {
         int n = in.length;
@@ -78,7 +78,7 @@ public class EngineGameActivity extends PartyActivity {
         for (int p = 0; p < eng.players; p++) {
             switch (it.t) {
                 case "choose": case "odd": opts = new String[it.o.size()]; for (int i = 0; i < opts.length; i++) opts[i] = it.o.get(i).get(en); phones.room.card(p, GamePhoneRoom.PICK, "", q(), "", opts, range(opts.length), -1); break;
-                case "tf": phones.room.card(p, GamePhoneRoom.PICK, "", q(), "", new String[] {S.t("صح"), S.t("خطأ")}, range(2), -1); break;
+                case "tf": phones.room.card(p, GamePhoneRoom.PICK, "", q(), "", new String[] {S.t("صح"), S.t("غلط")}, range(2), -1); break;
                 case "order": opts = new String[it.o.size()]; for (int k = 0; k < opts.length; k++) opts[k] = it.o.get(eng.shown()[k]).get(en); phones.room.card(p, GamePhoneRoom.ORDER, "", q(), S.t("من الأول إلى الأخير"), opts, null, -1); break;
                 case "pairs": {
                     int n = it.pairs.size(); opts = new String[n]; StringBuilder left = new StringBuilder();
@@ -148,7 +148,7 @@ public class EngineGameActivity extends PartyActivity {
 
     /** the phone that pressed first speaks; the others wait, the host calls it right or wrong */
     private void speaker(int p) {
-        for (int i = 0; i < eng.players; i++) phones.room.hold(i, i == p ? S.t("جاوب بصوت عالٍ") : S.t("الجواب عند %s", names[p]));
+        for (int i = 0; i < eng.players; i++) phones.room.hold(i, i == p ? S.t("جاوب بصوت عالي") : S.t("الجواب عند %s", names[p]));
         came();
     }
     private void judge(boolean ok) {
@@ -202,7 +202,7 @@ public class EngineGameActivity extends PartyActivity {
             if (!reveal) time(96, 1728, 404, eng.def.seconds * 1000L);
             switch (it.t) {
                 case "choose": case "odd": { String[] o = new String[n]; for (int i = 0; i < n; i++) o[i] = it.o.get(i).get(en); stamps(o, it.a, reveal); break; }
-                case "tf": stamps(new String[] {S.t("صح"), S.t("خطأ")}, it.tf ? 0 : 1, reveal); n = 2; break;
+                case "tf": stamps(new String[] {S.t("صح"), S.t("غلط")}, it.tf ? 0 : 1, reveal); n = 2; break;
                 case "order": case "pairs": list(it, reveal); n = it.t.equals("pairs") ? it.pairs.size() : n; break;
                 case "vote": if (reveal) { String[] v = new String[eng.players]; for (int i = 0; i < v.length; i++) v[i] = num(eng.votesFor(i)); people(all(), 96, 1728, 800, 300, GamePeople.CALM, p -> eng.topVoted().contains(p), null, v); } break;
                 case "buzz": if (spoke) { middleLine(S.t("جاوب صح؟"), 440); people(new int[] {eng.buzzer}, 96, 1728, 846, 300, GamePeople.THINK, p -> true, null, null); } else if (!reveal) middleLine(S.t("اضغطوا زر أنا في جوالاتكم، وأسرعكم يجاوب"), 540); else if (!it.answers.isEmpty()) answerCard(it.answers.get(0)); break;
@@ -212,7 +212,7 @@ public class EngineGameActivity extends PartyActivity {
             boolean room = n != 3 && n < 5 && !spoke && !(reveal && it.t.equals("vote"));   // three rows of answers leave no room for the people
             if (room) row(p -> reveal ? eng.rightOf(p) : buzz ? !eng.lockedOut(p) : eng.hasAnswered(p));
         }
-        hints(S.t("اختيار"), reveal ? S.t("الترتيب") : spoke ? S.t("صح") : S.t("كفاية، نشوف النتيجة"), spoke ? "▼" : S.t("رجوع"), spoke ? S.t("خطأ") : S.t("إيقاف مؤقت"));
+        hints(S.t("اختيار"), reveal ? S.t("الترتيب") : spoke ? S.t("صح") : S.t("كفاية، نشوف النتيجة"), spoke ? "▼" : S.t("رجوع"), spoke ? S.t("غلط") : S.t("إيقاف مؤقت"));
     }
     /** the statement of a blank: the dashed box, or the answer in its place once revealed */
     private String fill(String s, boolean reveal, GameDef.Item it) { return reveal ? s.replace("___", it.answers.get(0)) : s; }

@@ -34,15 +34,23 @@ check("the screen keeps the PIN gate and the buttons' guard against overlays (ev
       "SetupGate.guard" in act and "setFilterTouchesWhenObscured(true)" in btn and act.count("setFocusable(true)") == 1)
 check("one way to set up: the screen starts only the full run or the undo (the old five-step run is gone from the runner too)",
       "SetupRunner.Kind.FULL" in act and "Kind.SETUP" not in act and "SETUP" not in runner[runner.index("enum Kind"):runner.index("enum State")] and "SetupEngine.plan()" not in act)
-check("the screen: «جهّز كل شي», the plan with «ابدأ» and «إلغاء», a box per suggested app (4.3; SmartTube and TV Bro ticked at first), «كمّل» for the Wi-Fi, the QR of the report, «تراجع»",
-      all(w in act for w in ('button(S.t("جهّز كل شي"))', 'S.t("ابدأ")', 'S.t("إلغاء")', 'S.t("كمّل")', "private boolean extras = true;", "QrCode.encodeLarge(url)",
-                             '"تراجع (يرجّع التلفزيون كما كان)"', "SetupRunner.get().confirm(new java.util.ArrayList<>(picks))", "SuggestedApps.forSetup(android.os.Build.VERSION.SDK_INT)", "SetupRunner.get().cancel()", "SetupRunner.PROMPT_LATE", "SetupRunner.WIFI_ASK_TEXT")))
+check("the screen: «ابدأ», the plan with «ابدأ» and «إلغاء», a box per suggested app (4.3; SmartTube and TV Bro ticked at first), «كمّل» for the Wi-Fi, the QR of the report, «تراجع»",
+      all(w in act for w in ('start = button(S.t("ابدأ"));', 'final TextView begin = button(S.t("ابدأ"));', 'S.t("إلغاء")', 'S.t("كمّل")', "private boolean extras = true;", "QrCode.encodeLarge(url)",
+                             'undo = under(S.t("تراجع"));', "SetupRunner.get().confirm(new java.util.ArrayList<>(picks))", "SuggestedApps.forSetup(android.os.Build.VERSION.SDK_INT)", "SetupRunner.get().cancel()", "SetupRunner.PROMPT_LATE", "SetupRunner.WIFI_ASK_TEXT")))
 pv = (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupProgressView.java").read_text(encoding="utf-8")
-check("the progress screen (design/43): five phases on a rail (a tick done, the accent now, dim next, a cross failed) and the step in hand big, with its line, share and time; the USB prompt is one card that replaces the main area",
-      all(w in act for w in ("private static final String[][] PHASES", "SetupProgressView.Model modelOf(", "progress.show(modelOf(r, false))", "m.prompt = r.promptWaiting();", "m.promptLate = r.promptLate();"))
-      and all(w in pv for w in ("private final class Mark extends View", "private final class DialogArt extends View", "promptCard.setVisibility(showPrompt ? VISIBLE : GONE);", "running.setVisibility(!showPrompt && !m.finished ? VISIBLE : GONE);")))
+check("the progress screen (design/43): five phases as a bar of words, a ring with the share and the step in hand big, with its line, count and time passed (no time left is guessed); the USB prompt takes the main area's place",
+      all(w in act for w in ("private static final String[][] PHASES", "SetupProgressView.Model modelOf(", "progress.show(modelOf(r));", "m.prompt = r.promptWaiting();", "m.promptLate = r.promptLate();"))
+      and all(w in pv for w in ("private final class Ring extends View", "private final class DialogArt extends View", "promptCard.setVisibility(m.prompt ? VISIBLE : GONE);", "running.setVisibility(m.prompt ? GONE : VISIBLE);")))
+plan = act[act.index("private void buildPlan("):act.index("/** «نوقف ٦ تطبيقات")]
+check("R-673: the plan's page itself says what is special about this TV (the Wi-Fi step, the home is ours already or the TV's own stays, the trial, a model not tried, the two restarts), with its true count, and every line is behind «التفاصيل كاملة»",
+      all(w in plan for w in ("if (p.wifiAsk) add(fact(", "if (p.homeOurs) add(fact(", "else if (p.stays) add(fact(", 'S.t("ما جرّبنا هذا الموديل بعد، فنخلّي تطبيقاته شغّالة")', "digits(appsOff(p.safe))", "if (p.restarts) add(fact(", "SetupRunner.planLines(p, TR)", "p.trial ? S.t("))
+      and plan.index("boolean clears = p.tested || p.trial;") < plan.index("!clears ? ") and 'detailsButton(S.t("التفاصيل كاملة")' in plan)
+done = act[act.index("private void buildDone("):act.index("// ---- the buttons")]
+check("R-674: the end says how the home, the screensaver and the apps really are; a good ending only when every step is done; the help lines and the report stay behind the details button",
+      "SetupRunner.DONE_TEXT.equals(e.text)" in done and "homeLines(roleLine, watchLine," in done and 'stateOf(steps, "screensaver")' in done and "SetupEngine.ledgerNames(files.get(SetupCommunity.LEDGER)).size()" in done
+      and done.index('detailsButton(S.t("التفاصيل والتقرير")') < done.index('S.t("إذا احتجت شي:")') and 'button(whole ? S.t("رجّعه زي ما كان") : S.t("تراجع"))' in done)
 check("the counts follow the person's digits setting (the screens' DigitsText)", "DigitsText.convert(s, Digits.latin())" in act)
-check("the 20 s notice is the owner's wording", 'PROMPT_LATE = "ما ظهرت الرسالة؟ أعد تشغيل التلفزيون وافتح «إعداد تلفزيوني» واضغط «جهّز كل شي» وخلك عند التلفزيون"' in runner)
+check("the 20 s notice is the owner's wording", 'PROMPT_LATE = "ما ظهرت الرسالة؟ أعد تشغيل التلفزيون وافتح إعداد تلفزيوني واضغط ابدأ وخلك عند التلفزيون"' in runner)
 check("a run lives in a foreground service (it outlives the screen), not exported", 'android:name=".setup.SetupService" android:exported="false"' in manifest
       and "startForeground(" in service and "startForegroundService" in service)
 check("the TV's start resumes a full run when it restarted the TV on purpose, or (4.3.3) when a restart nobody asked for cut it (twice at most); 4.4: the ADB key is kept between the steps",
@@ -145,7 +153,7 @@ check("R32 (4.2.1): the run is marked as waiting for the restart BEFORE `reboot`
       got.get("R32") == "R32 resumesAtBoot=true saidBeforeWait=true resumed=true precheck:DONE,backup:DONE,keep:DONE,before:DONE kinds=[before restart]", got.get("R32"))
 check("R31 (4.2.1): a measurement command that hangs is cut by the TV's own timeout (toybox, 20 s) and the setup goes on to the end",
       got.get("R31limit") == f"R31limit {FULL_DONE} bad=false said=0 bounded=true unbounded=0 sysMeminfo=4 skipped=false timeout=null row=true", got.get("R31limit"))
-check("R31: without a timeout on the TV the read gives up, both readings say «تعذّر القياس، كمّلنا.» and the setup still goes on to the end; the screensaver timeout is put back",
+check("R31: without a timeout on the TV the read gives up, both readings say «ما قدرنا نقيس، ومشينا بدونه.» and the setup still goes on to the end; the screensaver timeout is put back",
       got.get("R31nolimit") == f"R31nolimit {FULL_SKIPPED_MEASURE} bad=false said=2 bounded=false unbounded=2 sysMeminfo=2 skipped=false timeout=null row=false", got.get("R31nolimit"))
 check("R31: a low-memory TV (under about 1 GB) is never asked for the whole system's `dumpsys meminfo`; the reading is still taken",
       got.get("R31lowram") == f"R31lowram {FULL_DONE} bad=false said=0 bounded=true unbounded=0 sysMeminfo=0 skipped=true timeout=null row=true", got.get("R31lowram"))
@@ -165,6 +173,8 @@ check("4.4: the full measure only when asked (Options.fullMeasure, kept across t
 check("4.4 (R2): the end is written for every full run that ends, let go when a new run starts, shown by the setup screen of a new process, and said once at UrTV's next start when it was bad",
       'host.store().put(END_FILE, (e.bad ? "bad" : "ok")' in SR and 'try { host.store().put(END_FILE, ""); }' in SR and "SetupRunner.get().restoreEnd(new FileStore(this));" in SA
       and "endNotSeen(app);" in SH and 'store.put(SetupRunner.END_FILE, "bad told\\n"' in SH)
+check("R17o (R-672): an end, a cancelled prompt and a reason the version before wrote with « » are read as today's sentences (the retry button and the English still know them)",
+      got.get("R17o") == "R17o retry=true done=true keep=true none=true late=true cut=true trial=true", got.get("R17o"))
 check("4.4: the full measure is a tester's switch only (dock.sh debug fullmeasure, DebugFlags), no button; the PC's is run.sh --measure",
       'o.fullMeasure = sa.urtv.home.DebugFlags.on(this, "fullmeasure");' in SA and '"fullmeasure"' in (ROOT / "android/launcher/src/main/java/sa/urtv/home/DebugFlags.java").read_text(encoding="utf-8")
       and "|fullmeasure)" in (ROOT / "optimize/dock.sh").read_text(encoding="utf-8") and "dock.sh debug fullmeasure on" in (ROOT / "docs/SETTINGS.md").read_text(encoding="utf-8"))

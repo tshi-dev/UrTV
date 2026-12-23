@@ -188,7 +188,7 @@ final class Parental {
             boolean right = gate.look(four, System.currentTimeMillis());
             a.runOnUiThread(() -> answer.accept(right));
         });
-        PinPrompt.ask(a, S.t("أدخل الرمز"), name == null || name.isEmpty() ? S.t("هذا مقفل بالرمز الأبوي") : S.t("%s مقفل بالرمز الأبوي", S.tv(name)), before,
+        PinPrompt.ask(a, S.t("أدخل الرمز"), name == null || name.isEmpty() ? S.t("هذا مقفل، يحتاج الرمز") : S.t("%s مقفل، يحتاج الرمز", S.tv(name)), before,
                 PinRecovery.LONGEST, probe, code ->
                 WORK.execute(() -> {
                     PinStore.Result r = gate.submit(code, System.currentTimeMillis());
@@ -207,7 +207,7 @@ final class Parental {
                             toast(a, tooMany(r.waitMs));
                             cancelled.run();
                         } else {
-                            toast(a, r.triesLeft > 0 && r.triesLeft < PinStore.TRIES ? S.t("الرمز غير صحيح، بقي %s محاولات", Digits.of(String.valueOf(r.triesLeft))) : S.t("الرمز غلط"));
+                            toast(a, r.triesLeft > 0 && r.triesLeft < PinStore.TRIES ? S.t("الرمز غلط، باقي %s محاولات", Digits.of(String.valueOf(r.triesLeft))) : S.t("الرمز غلط"));
                             ask(a, before, name, targets, allowed, cancelled);
                         }
                     });
@@ -217,9 +217,9 @@ final class Parental {
     /** A new PIN, typed twice. */
     static void choose(Activity a, PinPrompt.Before before, Runnable saved, Runnable cancelled) {
         PinPrompt.ask(a, S.t("رمز جديد"), S.t("اختر رمزاً من أربعة أرقام"), before, first ->
-                PinPrompt.ask(a, S.t("تأكيد الرمز"), S.t("أعد إدخال الرمز نفسه"), before, second -> {
+                PinPrompt.ask(a, S.t("تأكيد الرمز"), S.t("اكتبه مرة ثانية"), before, second -> {
                     if (!first.equals(second)) {
-                        toast(a, S.t("الرمزان غير متطابقين، لم يتغير شيء"));
+                        toast(a, S.t("الرمزين مو مثل بعض، ما تغيّر شي"));
                         cancelled.run();
                         return;
                     }

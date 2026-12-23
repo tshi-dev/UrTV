@@ -44,7 +44,7 @@ check("4.3.5 review F2: «افتح الشاشة الأصلية» opens a real st
       and "box.focusFirst(hasStock ? stock : retry);" in safe and "S.tv(hasStock ? BODY : BODY_RETRY)" in safe)   # F8: no line about a missing home
 check("«حاول مرة ثانية» clears the count and starts the home again", "CrashLoopStore.clear(this);" in safe and "MainActivity.class" in safe)
 check("SafeActivity is in the manifest, not exported", 'android:name=".SafeActivity"\n            android:exported="false"' in man)
-words = ["تلفزيونك توقف أكثر من مرة عند التشغيل", "افتح الشاشة الأصلية للتلفزيون، أو جرّب مرة ثانية. إذا تكرر، أرسل تقرير من مساعدك",
+words = ["ما فتح UrTV زين أكثر من مرة", "افتح الشاشة الأصلية للتلفزيون، أو جرّب مرة ثانية. إذا تكرر، أرسل تقرير من مساعدك",
          "افتح الشاشة الأصلية", "حاول مرة ثانية", "ما لقينا شاشة أصلية مفعّلة، افتح الإعدادات من زر الإعدادات في الريموت"]
 check("its words are in the table and in English", all(f'S.n("{w}")' in safe for w in words) and all(f"\n{w}\t" in "\n" + tsv for w in words))
 

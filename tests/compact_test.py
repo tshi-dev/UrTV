@@ -67,7 +67,7 @@ got = sizes(pv, arg=0)
 check("the setup's progress: only 22, 17 and 14 sp (the percentage in the title style, no 64 or 36 sp number)", got and all(sp in ALLOWED for sp, _ in got), [x for x in got if x[0] not in ALLOWED])
 draw = re.findall(r"label\(c, [^;]*?, (\d+), (?:look|0x)", pv)
 check("the dialog's drawing: its words 17 or 14 sp", draw and all(int(x) in (17, 14) for x in draw), draw)
-check("the setup's steps are one row of words above the work (no 232 dp rail beside it)", "stepper.setOrientation(HORIZONTAL);" in pv and "dp(232)" not in pv)
+check("the setup's steps are one row of words with the work (no 232 dp rail beside it)", "stepper = across();" in pv and "r.setOrientation(HORIZONTAL);" in pv and "dp(232)" not in pv)
 srcs = {n: text(p) for n, p in SCREENS.items()}
 check("ONE BOX: the setup, update, factory, install, add-on and rescue screens all are a Box (none sets its own window or full-screen column)",
       all("Box.make(" in srcs[n] for n in ("SetupActivity", "UpdateActivity", "FactoryActivity", "InstallSaverActivity", "ExtrasActivity", "RescueActivity"))
@@ -80,7 +80,7 @@ check("the box's title is fixed above the words, which scroll inside it with a s
       and "more.setVisibility(canScrollVertically(1) ? View.VISIBLE : View.INVISIBLE)" in box)
 rs = box[box.index("public boolean dispatchKeyEvent(KeyEvent e)"):box.index("View firstButtonInView()")]
 check("READ BEFORE FOCUS: with the words longer than the box, the reading area takes the focus first; DOWN scrolls them; only at their end does DOWN go to the button",
-      "if (scroll.overflows()) { scroll.scrollTo(0, 0); scroll.focusSelf(); }" in box and "else if (button != null) button.requestFocus();" in box
+      "if (scroll.overflows()) { scroll.setFocusable(true); scroll.scrollTo(0, 0); scroll.focusSelf(); }" in box and "else if (button != null) button.requestFocus();" in box
       and "if (canScrollVertically(1)) { smoothScrollBy(0," in rs and rs.index("canScrollVertically(1)") < rs.index("firstButtonInView()") and "b.requestFocus();" in rs)
 check("every screen's first focus goes through the box (read before focus)",
       srcs["SetupActivity"].count("page.focusFirst(") >= 5 and "box.focusFirst(focus);" in srcs["UpdateActivity"] and "box.focusFirst(v);" in srcs["FactoryActivity"]
@@ -88,11 +88,15 @@ check("every screen's first focus goes through the box (read before focus)",
 check("the rescue app gets the box and its sizes from the home's own files (copied in)", "'Box.java', 'Compact.java'" in text(ROOT / "android/rescue/build.gradle"))
 sa, ua, fa, ia, ea, ra = (srcs[n] for n in ("SetupActivity", "UpdateActivity", "FactoryActivity", "InstallSaverActivity", "ExtrasActivity", "RescueActivity"))
 check("buttons 44 dp: the setup's, the language's, the update's, the factory step's, the install's, the add-on's, the rescue app's",
-      "t.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in sa and "b.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in sa and "dp(Compact.BUTTON_DP)" in ua
+      "t.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in sa and "final TextView b = button(" in sa and "dp(Compact.BUTTON_DP)" in ua
       and "t.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in fa and "button.setMinHeight(dp(Compact.BUTTON_DP));" in ia and "t.setMinHeight(dp(Compact.BUTTON_DP));" in ea
-      and "new LinearLayout.LayoutParams(-1, dp(44))" in ra)
+      and "b.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in ra)
 check("the QR of the setup's start (rescue, the computer's way) 88 dp on the left; the done screen's packed report not under 160 dp (a dense code a phone must read)",
-      sa.count("sa.urtv.home.Compact.QR_DP);") == 2 and "static final int QR_DP = 160;" in sa)
+      sa.count("sa.urtv.home.Compact.QR_DP), ") == 2 and "row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);" in sa and "row.addView(card, cp);" in sa and "qrBeside(words, url, QR_DP)" in sa and "static final int QR_DP = 160;" in sa)
+side = text(HOME / "setup/SideCol.java")
+check("the buttons beside the words (pictures 480 to 485): the setup's pages, the factory step and both rescue pages have them in SideCol, as tall as what is in it and scrolling with the focus",
+      sa.count("SideCol.fresh(page)") == 4 and "return SideCol.fresh(box);" in fa and "SideCol.fresh(page)" in ra and "SideCol.fresh(page)" in text(ROOT / "android/rescue/src/main/java/sa/urtv/home/setup/FallbackHomeActivity.java")
+      and "lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;" in side and "new ScrollView(side.getContext())" in side and "boolean read = scroll.overflows();" in text(HOME / "Box.java") and "if (now != scroll) scroll.setFocusable(read);" in text(HOME / "Box.java"))
 check("the focus stays: the setup's and the update's buttons keep GlassPaint.card, the rescue app the same solid focus fill from Theme (docs/design/THEME.md)",
       "sa.urtv.home.GlassPaint.card(t, look, 14);" in sa and "GlassPaint.card(p, look, 14);" in ua and "g.setColor(has ? T.focus : T.button);" in ra and "b.setTextColor(has ? T.onFocus : T.text);" in ra)
 check("the pictures of every page are in docs/mockups/compact-setup-v2/", len(list((ROOT / "docs/mockups/compact-setup-v2").glob("*.png"))) >= 8 if (ROOT / "docs/mockups/compact-setup-v2").is_dir() else False)
@@ -105,6 +109,22 @@ check("no question of the home is in the TV's own narrow box (AlertDialog)", not
 narrow = [(n, m.group(0)) for n, s in bare.items() for m in re.finditer(r"(?:LayoutParams|setLayout)\((?:Math\.min\([^;]*?)?dp\((?:a, )?(?:4[5-9]\d|[5-7]\d\d|82\d)\)", s)]
 check("no page or dialog of the home is a narrow column or window (450 to 829 dp)", not narrow, narrow)
 wide, ask = text(HOME / "Wide.java"), text(HOME / "Ask.java")
+bx, teach, rep, up = (text(HOME / f) for f in ("Box.java", "TeachKeyActivity.java", "ReportActivity.java", "UpdateActivity.java"))
+check("R-689: the report's code stands right under the title, so large letters never cut it; the words under it scroll when they are cut",
+      "page.head.addView(qrBox, 1, qp);" in rep and "v.setFocusable(more); v.setVerticalScrollBarEnabled(more);" in wide)
+check("R-689: the box's row gives way first, so a line under it (the taught keys' way out) is always whole; a name alone in its row is as tall as the others",
+      "box.addView(row, new LinearLayout.LayoutParams(-1, 0, 1f));" in bx and "View empty = new android.widget.Space(this);" in teach and "LayoutParams(0, 1, 1f)" not in teach)
+check("R-689: after long words DOWN goes to the button the page chose (the safe answer), then to the first beside them",
+      "scroll.then = button;" in bx and bx.index("then.requestFocus()) return true;") < bx.index("beside.requestFocus()) return true;"))
+pin, par, cc, home = (text(HOME / f) for f in ("PinPrompt.java", "ParentalActivity.java", "ControlCenter.java", "MainActivity.java"))
+check("R-690: the focus is never left on words that all show: it goes to the page's button after each layout (the update's page opened with no focus to be seen)",
+      "if (!read && (now == scroll || now == null) && scroll.then != null && scroll.then.isShown()) scroll.then.requestFocus();" in bx)
+check("R-690: whole with large letters: the keypad's «إلغاء», the parental page's two buttons, the control centre's second line under a round toggle",
+      "new LinearLayout.LayoutParams(-1, dp(a, 48))" not in pin and "cancel.setTextSize(17);" in pin and "LayoutParams(dp(200), dp(44))" not in par and "c.setMinimumHeight(dp(44));" in par
+      and cc.count("toggleHigh(needsOn(it))") == 2 and "getConfiguration().fontScale" in cc)
+check("R-690: the bar on the home waits while the favourites are arranged (it lay over that mode's own line), and comes back after",
+      "if (edit != null) { nudge.setVisibility(View.GONE); return; }" in home and home.index("edit = new FavEdit(row") < home.index("updateHomeNudge(false);   // the bar waits") and "updateHomeNudge(false);   // what the bar had to say comes back" in home)
+check("R-689: the update's page says which version is offered", "UpdateText.offered(newest, S::tv)" in up)
 check("the wide page: one box as wide as the safe area, what it is beside its list, and the list scrolls inside",
       "new FrameLayout.LayoutParams(Box.width(a), -2, Gravity.CENTER)" in wide and "panel.addView(words, new LinearLayout.LayoutParams(dp(a, headDp), -2));" in wide and "panel.addView(scroll, p);" in wide)
 for n in ("ParentalActivity", "InputNamesActivity", "DockActivity", "TasksActivity", "TaskReminderActivity", "ReportActivity"):
@@ -112,7 +132,7 @@ for n in ("ParentalActivity", "InputNamesActivity", "DockActivity", "TasksActivi
 for n in ("FamilyDnsActivity", "WatchNextActivity", "BackupActivity", "WhatsNewActivity", "InstallPlayerActivity"):
     check(f"{n}: the one box in the wide look", "Wide.box(this)" in bare[n + ".java"])
 for n in ("UpdateActivity", "InstallSaverActivity", "ExtrasActivity", "TeachKeyActivity", "SafeActivity", "FamilyDnsActivity", "WatchNextActivity", "BackupActivity"):
-    check(f"{n}: two columns, what to press beside the words", ".side()" in bare[n + ".java"])
+    check(f"{n}: two columns, what to press beside the words", ".side()" in bare[n + ".java"] or "SideCol.fresh(page)" in bare[n + ".java"])
 for n in ("UpdateActivity", "BetaNotes", "InputNamesActivity", "TeachKeyActivity", "CountdownActivity", "MarketsActivity", "DuaActivity"):
     check(f"{n}: its short question is the low, wide one (Ask)", re.search(r"new (?:sa\.urtv\.home\.)?Ask\(this, |new Ask\(a, ", bare[n + ".java"]))
 check("the short question: its icon before the words, the answers beside them, the first one focused after the words are read, unless another is the safe one",
@@ -124,4 +144,18 @@ check("the box is as tall as its taller column: buttons beside a short line are 
       "p.height = LayoutParams.WRAP_CONTENT;\n                super.onMeasure(w, h);\n                p.height = LayoutParams.MATCH_PARENT;\n                super.onMeasure(w, MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.EXACTLY));" in box)
 check("the PIN page, the markets' dialogs and the sleep timer are as wide as the box", "w.setLayout(Box.width(a)," in bare["PinPrompt.java"] and "w.setLayout(Box.width(this)," in bare["MarketsActivity.java"]
       and "window.setLayout(sa.urtv.home.Box.width(this)," in bare["PlayerActivity.java"])
+# R-692: the setup's first page. R-693: the rescue's pages
+check("R-692: an empty line takes no room on the setup's page (it made the page longer than its box, and the words had a focus nobody saw)",
+      "private void detail(String t) { detail.setText(t); detail.setVisibility(t.isEmpty() ? View.GONE : View.VISIBLE); }" in sa and sa.count("detail.setText(") == 1 and "page.content.addView(detail, right(0));\n        detail.setVisibility(View.GONE);" in sa)
+check("R-692: after the language changes the focus is on its button, and DOWN still leads to the tick box or «ابدأ»",
+      "page.focusFirst(agreed ? start : consent);" in sa and "again.requestFocus();" in sa and sa.index("page.focusFirst(agreed ? start : consent);") < sa.index("again.requestFocus();"))
+check("R-692: with large letters: what is said stands over «ابدأ», the tick brings «ابدأ» into view, and a longer column shows its bar and a faded edge",
+      sa.index("side.addView(note, right(dp(8)));") < sa.index("side.addView(start, right(0));") and "start.requestRectangleOnScreen(" in sa
+      and "s.setScrollbarFadingEnabled(false);" in side and "s.setVerticalFadingEdgeEnabled(true);" in side)
+check("R-692: a setup that stopped says «press ابدأ again», so its page has «ابدأ», first",
+      'if (full && e.bad) {' in sa and "page.focusFirst(again != null ? again : ok);" in sa)
+rm = text(ROOT / "android/rescue/src/main/AndroidManifest.xml")
+check("R-693: the rescue may ask about Google TV's home, the homes and the apps (Android 11 hides what is not named)",
+      all(x in rm[rm.index("<queries>"):rm.index("</queries>")] for x in ("com.google.android.apps.tv.launcherx", "category.HOME", "category.LAUNCHER", "category.LEANBACK_LAUNCHER")))
+check("R-693: the rescue's answer is in sight: the long ways close and the page goes to it", "all.setVisibility(View.GONE);\n            state.post(() -> state.requestRectangleOnScreen(" in ra)
 sys.exit(1 if failed else 0)

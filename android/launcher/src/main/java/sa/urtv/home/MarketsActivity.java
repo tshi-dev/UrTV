@@ -273,7 +273,7 @@ public class MarketsActivity extends Activity {
         page.addView(text(S.t("الأسواق"), 27, "Medium", TEXT), new LinearLayout.LayoutParams(-2, -2));
         LinearLayout controls = new LinearLayout(this);
         controls.setGravity(Gravity.CENTER_VERTICAL);
-        controls.addView(liveSwitch(), new LinearLayout.LayoutParams(-2, dp(40)));
+        controls.addView(liveSwitch(), new LinearLayout.LayoutParams(-2, -2));   // as tall as its words, as its neighbour: 40 dp cut them with large letters
         fxBtn = ctlButton(S.t("صرف العملات"), v -> want(3));
         controls.addView(fxBtn, new LinearLayout.LayoutParams(-2, -2));   // its text's height plus its own padding (a fixed 40 dp cut the letters in half, step 28)
         ctl = new LinearLayout(this);
@@ -330,7 +330,7 @@ public class MarketsActivity extends Activity {
         page.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
         setContentView(root);
 
-        data = MarketFile.last();   // memory only: the files are read on the worker (onResume); until then «جارٍ التحميل…»
+        data = MarketFile.last();   // memory only: the files are read on the worker (onResume); until then «جاري التحميل…»
         loading = data == null;
         int start = Arrays.asList(TABS).indexOf(getIntent().getStringExtra(EXTRA_TAB));
         tab = -1;
@@ -427,8 +427,8 @@ public class MarketsActivity extends Activity {
         }
         s.append(S.sep());
         boolean live = liveOn && MarketData.liveFresh(liveOkAt, now);
-        if (data == null && loading) s.append(S.t("جارٍ التحميل…"));
-        else if (data == null || data.updated == 0) s.append(S.t("لا أسعار بعد: يلزم اتصال بالإنترنت"));
+        if (data == null && loading) s.append(S.t("جاري التحميل…"));
+        else if (data == null || data.updated == 0) s.append(S.t("ما فيه أسعار: نحتاج إنترنت"));
         else {
             Calendar k = Calendar.getInstance(ZoneFix.zone(zone()));
             k.setTimeInMillis(live ? liveOkAt : data.updated);
@@ -532,7 +532,7 @@ public class MarketsActivity extends Activity {
     // ---------------------------------------------------------------- «السوق»
 
     private void market() {
-        if (data == null) { content.addView(note(loading ? S.t("جارٍ التحميل…") : S.t("لا أسعار بعد: يلزم اتصال بالإنترنت")), wrap()); return; }
+        if (data == null) { content.addView(note(loading ? S.t("جاري التحميل…") : S.t("ما فيه أسعار: نحتاج إنترنت")), wrap()); return; }
         LinearLayout row1 = new LinearLayout(this);
         // TASI: value, change, and its day against yesterday's close
         MarketData.Quote tasi = data.quotes.get(MarketData.TASI);
@@ -600,7 +600,7 @@ public class MarketsActivity extends Activity {
             list.addView(r, sized(-1, 1, 8));
         }
         for (String code : downs) list.addView(stockRow(code, false), gap(ups.isEmpty() ? 0 : 6));
-        if (ups.isEmpty() && downs.isEmpty()) list.addView(note(S.t("لا تغيير بعد اليوم")), wrap());
+        if (ups.isEmpty() && downs.isEmpty()) list.addView(note(S.t("ما تغيّر شي اليوم")), wrap());
         mv.addView(list, gap(12));
         List<String> active = data.active(5);
         row2.addView(mv, weight(1f, 0));
@@ -901,7 +901,7 @@ public class MarketsActivity extends Activity {
         long at = MarketData.fxUpdated(MarketFile.fxText());
         Calendar k = Calendar.getInstance(ZoneFix.zone(zone()));
         k.setTimeInMillis(at);
-        hd.addView(text(at == 0 ? S.t("لا أسعار بعد: يلزم اتصال بالإنترنت") : S.t("آخر تحديث %s", clock(k.get(Calendar.HOUR_OF_DAY), k.get(Calendar.MINUTE))), 13, "Regular", DIM), new LinearLayout.LayoutParams(-2, -2));
+        hd.addView(text(at == 0 ? S.t("ما فيه أسعار: نحتاج إنترنت") : S.t("آخر تحديث %s", clock(k.get(Calendar.HOUR_OF_DAY), k.get(Calendar.MINUTE))), 13, "Regular", DIM), new LinearLayout.LayoutParams(-2, -2));
         list.addView(hd, wrap());
         for (String code : fxChosen()) {
             LinearLayout r = new LinearLayout(this);
@@ -1357,7 +1357,7 @@ public class MarketsActivity extends Activity {
     private void toggleWatch(String code) {
         List<String> w = watchlist();
         if (w.contains(code)) {
-            if (w.size() == 1) { toast(S.t("تبقى في قائمتك سهم واحد على الأقل")); return; }
+            if (w.size() == 1) { toast(S.t("خلّ في قائمتك سهم واحد على الأقل")); return; }
             w.remove(code);
         } else {
             if (w.size() >= 8) { toast(S.t("قائمتك ممتلئة: %s أسهم", digits(8))); return; }
@@ -1370,7 +1370,7 @@ public class MarketsActivity extends Activity {
     private void toggleBar(String key) {
         List<String> b = bar();
         if (b.contains(key)) {
-            if (b.size() == 1) { toast(S.t("يبقى في الشريط سوق واحد على الأقل")); return; }
+            if (b.size() == 1) { toast(S.t("خلّ في الشريط سوق واحد على الأقل")); return; }
             b.remove(key);
         } else {
             if (b.size() >= 4) { toast(S.t("الشريط ممتلئ: %s أسواق. أخفِ واحدًا أولًا", digits(4))); return; }
@@ -1621,7 +1621,7 @@ public class MarketsActivity extends Activity {
             }
         });
         box.addView(lock, gap(16));
-        View wipe = settingRow(S.t("احذف المحفظة"), S.t("كل الأسهم وعمليات الشراء، من هذا التلفزيون"), false, v -> confirm(S.t("أحذف المحفظة كلها من هذا التلفزيون؟ لا يمكن التراجع."), () -> {
+        View wipe = settingRow(S.t("احذف المحفظة"), S.t("كل الأسهم وعمليات الشراء، من هذا التلفزيون"), false, v -> confirm(S.t("تحذف المحفظة كلها من هالتلفزيون؟ ما ترجع بعدها."), () -> {
             Portfolio.wipe(this);
             HomeSnapshot.clear(this);
             d.dismiss();

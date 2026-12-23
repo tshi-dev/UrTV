@@ -37,6 +37,10 @@ public final class Wide {
         ScrollView words = new ScrollView(a);   // large letters only: it scrolls to what has the focus in it
         words.setVerticalScrollBarEnabled(false);
         words.setFocusable(false);
+        words.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {   // words cut at the bottom: the D-pad reaches them and scrolls
+            boolean more = v.canScrollVertically(1) || v.canScrollVertically(-1);
+            if (v.isFocusable() != more) v.post(() -> { v.setFocusable(more); v.setVerticalScrollBarEnabled(more); });
+        });
         words.addView(head, new FrameLayout.LayoutParams(-1, -2));
         panel.addView(words, new LinearLayout.LayoutParams(dp(a, headDp), -2));
         scroll = new ScrollView(a);
@@ -152,6 +156,14 @@ public final class Wide {
         t.setGravity(Dir.start());
         Typeface f = font(c, "Thmanyah-" + weight);
         if (f != null) t.setTypeface(f);
+        return t;
+    }
+
+    /** a list with nothing in it: its one line in the middle of the empty side, not a small word in its corner */
+    public static TextView nothing(Context c, String s) {
+        TextView t = text(c, s, 20, "Medium", GlassSource.look(c).sub);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, dp(c, 56), 0, dp(c, 56));
         return t;
     }
 

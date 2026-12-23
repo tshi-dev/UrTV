@@ -1,4 +1,4 @@
-const SP_STAMP = 'SPORTS_BUILD:20261223221611:';
+const SP_STAMP = 'SPORTS_BUILD:20261223234230:';
 const SP_COL = {'136013':['#1E4FA1','#FFFFFF'], '136022':['#F7C600','#1B3A8A'], '136018':['#F2C200','#111111'], '137721':['#0A7A3A','#FFFFFF'],
 '136020':['#FFFFFF','#1A1A1A'], '136017':['#0B8A3E','#D4232B'], '136015':['#C8102E','#F2C200'], '136011':['#1D6B3A','#FFFFFF'], '136012':['#F2C200','#2B5BA8'],
 '139080':['#F2C200','#0A7A3A'], '147445':['#111111','#E2001A'], '136014':['#F28C00','#1A1A1A'], '137852':['#E30613','#111111'], '136200':['#E30613','#FFFFFF'],
@@ -12,7 +12,7 @@ const spBand = id => spCrest(id, 'spcrb');
 const spForm = f => f ? `<span class="spfm">${[...String(f).slice(0, 5)].map(x => `<i class="${x === 'w' ? 'w' : x === 'd' ? 'd' : 'l'}"></i>`).join('')}</span>` : '';
 const spName = (ev, side) => teamAr(ev['str' + side + 'Team'], ev['id' + side + 'Team']);
 const spWhen = ms => (fbDayOf(ms) === cityToday() ? '' : fbDayWord(fbDayOf(ms)) + ' ') + fbClock(ms);
-const SPW = {noToday:'No match for your teams today', next:'Next: %s', startsIn:'Starts in', kick:'Kick-off', venue:'Venue', channel:'Channel', ended:'Final',
+const SPW = {noToday:'Your teams don’t play today', next:'Next: %s', startsIn:'Starts in', kick:'Kick-off', venue:'Venue', channel:'Channel', ended:'Final',
 live:'Live', minute:'Minute %s', goals:'%s goals', noLive:'No matches live now', noTable:'No table right now', pts:'%s points', noNext:'No coming matches for your teams',
 home:'At home', away:'Away', noYesterday:'No results yesterday', yours:'Your teams', noWeekend:'No matches this weekend', noCup:'No knockout rounds yet',
 noF1:'No data for the next race', race:'Race', fp1:'Practice 1', fp2:'Practice 2', fp3:'Practice 3', sq:'Sprint qualifying', sprint:'Sprint', q:'Qualifying',
@@ -329,7 +329,7 @@ const HW = {nowS:'Current', tableOf:'Final table %s', resultsOf:'Results %s', sc
 undecided:'not decided yet, open the table', ptsGap:'%s pts, %s ahead of %s', ptsLevel:'%s pts, level with %s', finalWon:'final %s against %s',
 goalsFew:'%s goals', goalsMany:'%s goals', fromArchive:'From our archive', older:'Earlier', srcChamps:'Source: match results and Wikidata',
 srcChampsWp:'Source: match results, Wikidata and Wikipedia (CC BY-SA 4.0)', srcScorers:'Source: Wikipedia and Wikidata (CC BY-SA 4.0)',
-noScorers:'This season’s top scorer is not known yet', noChamps:'This league’s champions are not known yet', honours:'Titles', lastTitle:'latest %s',
+noScorers:'We don’t know this season’s top scorer yet', noChamps:'We don’t know this league’s champions yet', honours:'Titles', lastTitle:'latest %s',
 lgScorer:'Top scorer, %s', title1:'one title', title2:'two titles', titleFew:'%s titles', titleMany:'%s titles', titlesLast:'%s, latest %s',};
 const HON_BASE = DATA_OLD + 'data-honours/';
 const honWant = (kind, id) => archWant(HON_BASE + kind + '/' + id + '.json');

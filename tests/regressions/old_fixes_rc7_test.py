@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Small fixes from the old-issues audit (docs/review/OLD-ISSUES-44.md), each with a check that fails when it is reverted:
 - install.sh updates «إنقاذ تلفزيونك» when it is on the TV and older than the home (update_rescue), and never pushes it to a TV without it;
-- «سلّموا الريموت إلى %s» (no stray «لـ» before a name), in the game, Words.java and the English table;
+- «عطوا %s الريموت» (no stray «لـ» before a name), in the game, Words.java and the English table;
 - review F111: sceneBlank is reset when the scene layer is made or removed;
 - review F113: onResume asks «الأذان لكل صلاة» and the home's rows again (prayersAsked, homeAsked);
 - the launcher's hijriMonth falls back to the tabular calendar (never 0 = «not Ramadan» by an exception);
@@ -34,8 +34,8 @@ check("review F157: a failed rescue update only warns (push_install runs in a su
       "( push_install urtv-rescue.apk sa.urtv.rescue ) ||" in fn and "if [ -n \"$r\" ]" in fn)
 
 game, words, tsv = text("android/app/src/main/java/sa/urtv/screensaver/GameActivity.java"), text("android/app/src/main/java/sa/urtv/screensaver/Words.java"), text("i18n/en/saver.tsv")
-check("the hand-over line is «سلّموا الريموت إلى %s» in the game, Words.java and the English table, and the old «لـ» form is gone",
-      'S.t("سلّموا الريموت إلى %s", handName)' in game and 'S.n("سلّموا الريموت إلى %s")' in words and "سلّموا الريموت إلى %s\tPass the remote to %s" in tsv
+check("the hand-over line is «عطوا %s الريموت» in the game, Words.java and the English table, and the old «لـ» form is gone",
+      'S.t("عطوا %s الريموت", handName)' in game and 'S.n("عطوا %s الريموت")' in words and "عطوا %s الريموت\tGive the remote to %s" in tsv
       and "سلّموا الريموت لـ" not in game + words + tsv)
 
 main = text("android/launcher/src/main/java/sa/urtv/home/MainActivity.java")

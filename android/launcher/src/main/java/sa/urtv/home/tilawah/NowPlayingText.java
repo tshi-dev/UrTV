@@ -17,11 +17,11 @@ final class NowPlayingText {
     static String who(boolean radio, String reciter) { return radio ? sa.urtv.home.S.t("بث مباشر") : reciter; }
 
     /** what the second line says instead of «يُتلى الآن» while the sound is loading */
-    static final String BUFFERING = sa.urtv.home.S.n("جارٍ التحميل…");
+    static final String BUFFERING = sa.urtv.home.S.n("جاري التحميل…");
 
     /**
-     * The same with a note in front when something is wrong or slow: «جارٍ التحميل…  ·  عبدالرحمن السديس» while it loads, or what failed
-     * («تعذّر تحميل السورة، تحقق من الإنترنت  ·  …»). An empty note is the plain line.
+     * The same with a note in front when something is wrong or slow: «جاري التحميل…  ·  عبدالرحمن السديس» while it loads, or what failed
+     * («ما تحمّلت السورة، تأكد من الإنترنت  ·  …»). An empty note is the plain line.
      */
     static String sub(boolean radio, String reciter, int sleepMinutes, String note) {
         String plain = sub(radio, reciter, sleepMinutes);

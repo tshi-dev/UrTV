@@ -887,7 +887,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         try {
             player.setDataSource(url);
             player.prepareAsync();
-            if (source == Prefs.SOURCE_RADIO) {   // a station that gives no sound and no error (step 28: station 0 stayed «جارٍ التحميل…» for minutes): said after 20 s
+            if (source == Prefs.SOURCE_RADIO) {   // a station that gives no sound and no error (step 28: station 0 stayed «جاري التحميل…» for minutes): said after 20 s
                 handler.postDelayed(() -> {
                     if (!wish.current(gen) || prepared || source != Prefs.SOURCE_RADIO || !url.equals(currentUrl)) return;
                     if (!radioDirectTried && radioAddress != null && !url.equals(radioAddress)) {   // the address we resolved gave nothing: once, the station's own address straight to the player (its redirect handled by the platform)

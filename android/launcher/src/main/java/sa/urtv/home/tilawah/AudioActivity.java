@@ -70,7 +70,7 @@ public class AudioActivity extends RowScreen {
         };
     }
 
-    @Override String hintText() { return S.t("حسنًا للفتح، ومطوّلًا للاستماع، ورجوع للعودة"); }
+    @Override String hintText() { return S.t("موافق يفتح، ومطوّل تسمعه، ورجوع يرجّعك"); }
 
     private String line(AudioStore.Item it) {
         String use = AudioUse.of(this, it.id);
@@ -91,7 +91,7 @@ public class AudioActivity extends RowScreen {
                 out.add(Row.of(S.t("استخدمه لأذان الفجر الخاص"), S.t("للفجر فقط"), () -> use(it, "own_fajr")));
                 String use = AudioUse.of(AudioActivity.this, it.id);
                 if ("own".equals(use) || "own_fajr".equals(use)) out.add(Row.of(S.t("أوقف استخدامه للأذان"), S.t("يرجع الأذان لمؤذنه"), () -> use(it, "none")));
-                out.add(Row.red(S.t("حذف"), S.t("من التلفزيون"), () -> ask(S.t("تحذف %s؟", it.name), S.t("ما يُحذف من الفلاشة ولا من الجوال"), false,
+                out.add(Row.red(S.t("حذف"), S.t("من التلفزيون"), () -> ask(S.t("تحذف %s؟", it.name), S.t("ما نحذف شي من الفلاشة ولا الجوال"), false,
                         new String[]{S.t("حذف"), S.t("إلغاء")},
                         new Runnable[]{() -> { stopPreview(); AudioUse.forget(AudioActivity.this, it.id); AudioStore.remove(AudioActivity.this, it.id); back(); }, null})));
             }
@@ -149,7 +149,7 @@ public class AudioActivity extends RowScreen {
             refresh();
             return;
         }
-        ask(S.t("سعة أكبر"), S.t("تنبيه: الملفات الكبيرة تأخذ من مساحة التلفزيون نفسها. إذا امتلأت قد تبطؤ التطبيقات أو يتوقف تحديثها. فعّلها فقط إذا كان في التلفزيون مساحة فارغة كافية."), true,
+        ask(S.t("سعة أكبر"), S.t("انتبه: الملفات الكبيرة تاخذ من مساحة التلفزيون. وإذا امتلت ممكن تبطّئ التطبيقات أو يوقف تحديثها. فعّلها بس إذا فيه مساحة فاضية تكفي."), true,
                 new String[]{S.t("فعّل: %1$s للملف و%2$s للكل", AudioRules.size(AudioRules.BIG_FILE_MAX), AudioRules.size(AudioRules.BIG_TOTAL_MAX)), S.t("إلغاء")},
                 new Runnable[]{() -> { AudioStore.setBig(this, true); refresh(); }, null});
     }

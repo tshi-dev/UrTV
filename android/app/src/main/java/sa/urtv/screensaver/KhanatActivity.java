@@ -117,7 +117,7 @@ public class KhanatActivity extends GameActivity {
     @Override protected GameChips lobbyChips() { return chips; }
     private void start() {
         if (chips.picked("phones") == 1) {
-            if (!allHere()) { if (data == null || data.letters(en, false).size() < 10) { toast(S.t("قريبًا")); return; } closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); return; }   // all here: «العب مرة أخرى» with the same people
+            if (!allHere()) { if (data == null || data.letters(en, false).size() < 10) { toast(S.t("قريبًا")); return; } closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); return; }   // all here: «العب من جديد» with the same people
             begin(phones.room.count(), phones.room.names().toArray(new String[0]));
             return;
         }
@@ -293,7 +293,7 @@ public class KhanatActivity extends GameActivity {
     private void drawWho() {
         head(S.t("من خلّص أول؟"), roundLine(), 1728);
         int n = game.score.n, total = n + 1;
-        for (int i = 0; i < total; i++) sideCard(KhanatLayout.who(total, i), i < n ? i : -1, i < n ? names[i] : S.t("لا أحد"), sel == i ? GameLook.GOLD : i < n ? GameLook.CARD : GameLook.soft(GameLook.WORD, 0x80), sel == i, sel == i && i < n ? GamePeople.WON : GamePeople.CALM, null, "");
+        for (int i = 0; i < total; i++) sideCard(KhanatLayout.who(total, i), i < n ? i : -1, i < n ? names[i] : S.t("ما أحد"), sel == i ? GameLook.GOLD : i < n ? GameLook.CARD : GameLook.soft(GameLook.WORD, 0x80), sel == i, sel == i && i < n ? GamePeople.WON : GamePeople.CALM, null, "");
         String note = S.t("من خلّص أول وكل خاناته صحيحة له %s نقاط زيادة", num(KhanatEngine.FIRST_BONUS));
         root.addView(text(note, fitLine(note, 48, 1728), GameLook.LAMP, false), at(1728, 80, 96, 740));
         hints(KhanatLayout.rows(total) > 1 ? "◀ ▶ ▲ ▼" : "◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("إيقاف مؤقت"));
@@ -308,9 +308,9 @@ public class KhanatActivity extends GameActivity {
             String verdict = typedHere() && !typedAns[i][game.box].isEmpty() ? typedAns[i][game.box] : st == KhanatEngine.VALID ? S.t("صحيحة") : st == KhanatEngine.SAME ? S.t("مكررة") : S.t("بدون");   // with phones the tile shows what was typed; its colour and points are the verdict
             sideCard(KhanatLayout.tile(n, i), i, names[i], st == KhanatEngine.VALID ? GameLook.LEAF : st == KhanatEngine.SAME ? GameLook.GOLD : GameLook.soft(GameLook.WORD, 0x80), sel == i, st == KhanatEngine.NONE ? GamePeople.CALM : GamePeople.WON, verdict, "+" + num(KhanatEngine.points(st)));
         }
-        boolean last = game.box + 1 >= game.boxes.length; String go = last ? S.t("نتيجة الجولة") : S.t("الخانة التالية");
+        boolean last = game.box + 1 >= game.boxes.length; String go = last ? S.t("نتيجة الجولة") : S.t("الخانة الجاية");
         root.addView(pill(go, fitLine(go, 48, 500), sel == n, true), at(560, 116, 96, 664)); root.addView(pill(S.t("أمثلة"), 48, sel == n + 1, false), at(360, 116, 96 + 560 + 24, 664));
-        String line = S.t("اتفقوا بصوت عالٍ، ثم علّموا كل فريق: صحيحة، مكررة مع فريق آخر، أو بدون"); if (solo()) line = S.t("اتفقوا بصوت عالٍ، ثم علّموا كل لاعب: صحيحة، مكررة مع لاعب آخر، أو بدون");
+        String line = S.t("اتفقوا بصوت عالي، وعلّموا لكل فريق: صحيحة، مكررة مع غيره، أو بدون"); if (solo()) line = S.t("اتفقوا بصوت عالي، وعلّموا لكل لاعب: صحيحة، مكررة مع غيره، أو بدون");
         if (examples) { List<String> ex = data.samples(en, game.letter, key, 5); line = ex.isEmpty() ? S.t("لا أمثلة لهذا الحرف") : android.text.TextUtils.join(en ? ", " : "، ", ex); }
         TextView tv = text(line, fitSize(line, examples ? 58 : 48, 1728, 120, 2), examples ? GameLook.LAMP : GameLook.WHITE, examples); tv.setMaxLines(2); root.addView(tv, at(1728, 140, 96, 806));
         hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), sel < n ? S.t("غيّر الحكم") : S.t("تأكيد"), S.t("رجوع"), S.t("إيقاف مؤقت"));
@@ -321,6 +321,6 @@ public class KhanatActivity extends GameActivity {
         String sub = !bonus ? roundLine() : solo() ? S.t("الأول %s: %s نقاط زيادة", names[game.finisher], num(KhanatEngine.FIRST_BONUS)) : S.t("%s خلّصوا أول: %s نقاط زيادة", names[game.finisher], num(KhanatEngine.FIRST_BONUS));
         scores(S.t("النتيجة"), sub, game.score, names, w, true, -1);
         boolean tieNext = !game.tiebreak && game.lastRound() && game.score.tie();
-        hints(S.t("اختيار"), tieNext ? S.t("جولة فاصلة") : game.lastRound() ? S.t("النتيجة النهائية") : S.t("الجولة التالية"), S.t("رجوع"), S.t("إيقاف مؤقت"));
+        hints(S.t("اختيار"), tieNext ? S.t("جولة فاصلة") : game.lastRound() ? S.t("النتيجة النهائية") : S.t("الجولة الجاية"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
 }

@@ -189,8 +189,8 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 <div class="tx"><span data-i="kbd"></span><input id="txt" dir="auto" maxlength="120" enterkeyhint="send" placeholder="Type on the TV…" aria-label="Text for the TV"><button id="txtGo" class="gold" data-i="send" aria-label="Send"><span class="sr">Send</span></button></div>
 <div class="row"><input id="dd" type="date" aria-label="Task day"><input id="tt" type="time" aria-label="Task time"></div>
 <div class="row"><div id="modes" role="group" aria-label="Typing mode"><button data-mode="replace" class="on">Replace</button><button data-mode="append">Add</button></div><button id="txtSearch" data-i="search">Search</button></div>
-<div id="svcNote" class="note warn hidden"><div>To type in other apps, turn on the UrTV Extras service in the TV’s settings</div><div>Settings → Accessibility → UrTV Extras</div></div>
-<details><summary>Where does the text go?</summary><p>It goes into the open text field, or becomes a task when Tasks is open. In other apps it goes into their field once the accessibility service is on. Without it, Android doesn’t let one app type into another, so the text is copied to the TV’s clipboard.</p></details>
+<div id="svcNote" class="note warn hidden"><div>To type in other apps, turn on UrTV Extras in the TV’s settings</div><div>Settings → Accessibility → UrTV Extras</div></div>
+<details><summary>Where does the text go?</summary><p>It goes into the open text box, or becomes a task when Tasks is open. In other apps it is typed once you turn on the accessibility service. Without it Android doesn’t let one app type into another, so we copy the text on the TV.</p></details>
 <div class="card" id="msgCard">
 <div class="ch"><span class="ic" data-i="msg"></span><h2>On the screen</h2></div>
 <input id="msgT" dir="auto" maxlength="200" placeholder="Write a message for the TV" aria-label="Message for the TV">
@@ -381,17 +381,17 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 	var STK = 'Control of other apps is stopped: the Your TV service is on, but the TV stopped it after the update. Restart the TV once.';
 	var MSG = {
 		a11y_stuck: STK,
-		other_app: 'Another app is on screen: turn on the UrTV Extras service in the TV’s accessibility settings so the buttons reach it. Volume and Play/Pause always work.',
+		other_app: 'Another app is on screen: turn on UrTV Extras in the TV’s accessibility settings so the buttons reach it. Volume and Play/Pause always work.',
 		other_app_limited: 'We couldn’t move or press in this app just now. Try Back, or use the TV remote.',
 		message_shown: 'Shown on the TV ✓',
 		message_off: 'Phone messages are turned off on this TV.',
 		message_busy_app: 'The TV is showing an app right now.',
-		private_screen: 'The permission screen can’t be used from the phone. Use the TV remote.',
-		failed: 'That didn’t work.', refused: 'The TV didn’t accept this value.', saver_missing: 'Update the Your TV Screen app on the TV.', not_saved: 'The TV didn’t save the cards. Try again, and if it happens again, update the Your TV Screen app.',
+		private_screen: 'The permission screen can’t be used from the phone. Use the remote.',
+		failed: 'That didn’t work.', refused: 'The TV didn’t accept it.', saver_missing: 'Update the Your TV Screen app on the TV.', not_saved: 'The TV didn’t save the cards. Try again, and if it happens again, update the Your TV Screen app.',
 		pin_required: 'Enter the PIN first.', pin_wrong: 'Wrong PIN.', slow_down: 'Slow down: too many requests.', no_session: 'Session ended.',
 		bad_request: 'Request not accepted.', busy: 'Another request is waiting for the TV.', wrong: 'Wrong or expired code.', locked: 'Control stopped after too many wrong tries.',
 		not_found: 'The TV couldn’t find this app.',
-		typed: 'Typed into the field.', task: 'Added as a task.', copied: 'Copied to the TV’s clipboard (no text field is open on our screens).',
+		typed: 'Typed into the field.', task: 'Added as a task.', copied: 'We copied the text on the TV (no text box is open on our screens).',
 		opened: 'Opened on the TV', pin_on_tv: 'Enter the PIN on the TV', nothing: 'No adhan is playing.',
 		typed_other: 'Typed in the app', searched: 'Searched the app for your words', copied_other: 'This app has no field we can type in. We copied the text on the TV: paste it in the app if you can.', typed_other_nosearch: 'Typed. Search needs Android 11 or later',
 		saved: 'Saved.', sent: 'Sent.', done: ''
@@ -401,7 +401,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		waiting_owner: 'Confirm the install on the TV with the remote.', done: 'Updated.', error: 'Update failed.'
 	};
 	var UPWHY = {
-		offline: 'No internet, or the file isn’t available.', other_key: 'Refused: the file’s signature differs from the installed app’s.', other_app: 'Refused: the file is for another app.',
+		offline: 'No internet, or the file isn’t there.', other_key: 'Refused: the file’s signature differs from the installed app’s.', other_app: 'Refused: the file is for another app.',
 		unsigned: 'Refused: the file or the app has no signature to compare.', unreadable: 'Refused: the file can’t be read.', need_permission: 'Allow Your TV to install apps in the TV’s settings, then try again.',
 		cannot: 'Updating from the TV doesn’t work on this device. Ask the AI assistant on your computer: update my TV (github.com/tshi-dev/UrTV)', failed: 'The update didn’t finish. Ask the AI assistant on your computer: update my TV (github.com/tshi-dev/UrTV)',
 		declined: 'You cancelled the install on the TV.', installer: 'Android’s installer refused the file.', storage: 'Not enough storage.', download: 'Couldn’t download the update file.', exception: 'Something went wrong during the update.',
@@ -409,7 +409,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		conflict: 'It conflicts with an installed version.', incompatible: 'Not compatible with this device.', record: 'Couldn’t save the update record.'
 	};
 	var TXT = {
-		service_off: 'To type in other apps, turn on the UrTV Extras service in the TV’s settings', refused: 'Can’t type in this app', locked: 'The app on screen is PIN-locked. Unlock it on the TV first',
+		service_off: 'To type in other apps, turn on UrTV Extras in the TV’s settings', refused: 'Can’t type in this app', locked: 'The app on screen is PIN-locked. Unlock it on the TV first',
 		password_field: 'Won’t type into a password field', failed: 'Typing didn’t work.'
 	};
 	var TOOLS = [['tasks', 'Tasks'], ['saver', 'Screensaver'], ['inputs', 'Inputs'], ['settings', 'Settings'], ['listen', 'Quran and Adhan']];
@@ -492,14 +492,14 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		$('loginState').textContent = 'Connecting…';
 		api('/api/pair', body).then(function (j) {
 			if (!j.ok) { $('loginState').textContent = MSG[j.error] || MSG.failed; return; }
-			$('loginState').textContent = 'Waiting for the TV: press Allow on the remote.';
+			$('loginState').textContent = 'Waiting for your OK: press Allow on the remote.';
 			pollEnd = Date.now() + 70000;
 			clearInterval(poll);
 			poll = setInterval(function () { waitFor(j.id); }, 1200);
 		});
 	}
 	function waitFor(id) {
-		if (Date.now() > pollEnd) { clearInterval(poll); $('loginState').textContent = 'Timed out.'; return; }
+		if (Date.now() > pollEnd) { clearInterval(poll); $('loginState').textContent = 'Time ran out.'; return; }
 		api('/api/pair/status', { id: id }).then(function (j) {
 			if (!j.ok || j.status === 'waiting') return;
 			clearInterval(poll);
@@ -585,7 +585,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		$('svcNote').classList.toggle('hidden', !!s.a11y_stuck || !(svcOff || (fore && s.typing_service === false)));
 		fn.textContent = s.a11y_stuck ? STK : s.dpad_everywhere ? 'Arrows, OK, Back and Home work in the app on screen'
 			: s.keys_everywhere ? 'Back and Home work in every app. Arrows and OK need Android 13 or the UrTV Extras service'
-			: 'Another app is on screen. Turn on the UrTV Extras service (Settings → Accessibility) to use the arrows, OK, Back and Home in it. Volume and Play/Pause always work.';
+			: 'Another app is on screen. Turn on UrTV Extras (Settings → Accessibility) so the arrows, OK, Back and Home work in it. Volume and Play/Pause always work.';
 		var lab = live ? (s.adhan_prayer ? s.adhan_prayer + ' adhan now' : 'Adhan now') : playLabel(s);
 		$('now').classList.toggle('hidden', !lab); $('nowT').textContent = lab;
 		$('nowS').textContent = live ? 'On the TV now' : p.source === 'radio' ? 'Live' : 'Playing on the TV';
@@ -601,7 +601,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		$('qTogT').textContent = p.playing ? 'Pause' : 'Resume';
 		$('qToggle').setAttribute('data-op', p.playing ? 'pause' : 'resume');
 		var na = s.next_adhan;
-		var nx = $('nextA'); nx.textContent = na && na.prayer ? '' : 'The next adhan time isn’t known yet.';
+		var nx = $('nextA'); nx.textContent = na && na.prayer ? '' : 'We don’t know the next adhan time yet.';
 		if (na && na.prayer) {
 			var at = typeof na.in_seconds === 'number' ? new Date(Date.now() + na.in_seconds * 1000) : null;
 			nx.appendChild(el('span', 'big', na.prayer + (at ? ' ' + at.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '')));

@@ -33,8 +33,8 @@ Navigate with the remote, or `adb shell input keyevent DPAD_DOWN|DPAD_UP|DPAD_CE
 | A3 | المدينة → open | First item «بحث عن مدينة أو قرية», then 13 regions with counts |
 | A4 | Region «منطقة الرياض» → pick «الخرج» | Dialog closes, row shows «المدينة: الخرج» |
 | A5 | المدينة → search → type `ابها` or `Abha` | Results list from the internet; pick one → row updates |
-| A6 | المدينة → search → type `zzzzqq` | Toast «لا توجد نتائج» |
-| A7 | الفرق المتابعة → «تصفح الدوريات» → each league one by one, and «المنتخبات» | Each opens at once, even offline, with every club of the last two seasons in Arabic (MLS: 30). **Record any league that is short or shows «لا توجد نتائج»** |
+| A6 | المدينة → search → type `zzzzqq` | Toast «ما فيه نتائج» |
+| A7 | الفرق المتابعة → «تصفح الدوريات» → each league one by one, and «المنتخبات» | Each opens at once, even offline, with every club of the last two seasons in Arabic (MLS: 30). **Record any league that is short or shows «ما فيه نتائج»** |
 | A8 | الفرق المتابعة → «تصفح الدوريات» → دوري روشن → pick «النصر» | Toast «تمت متابعة النصر» right away (no network needed), row shows «النصر» |
 | A9 | الفرق المتابعة → «بحث عن أي فريق أو منتخب» → `Real Madrid`, then `الاهلي`, `العربي`, `atletico` | Results at once: «ريال مدريد»; the Saudi «الأهلي» first, then «الأهلي المصري»; the Saudi «العربي» before «العربي القطري»; «أتلتيكو مدريد». Pick one → row shows its Arabic name |
 | A10 | الفرق المتابعة → دوري يلو | Every club of the league, «الزلفي» among them |
@@ -289,10 +289,10 @@ Before and after each: `adb shell pm list packages -d`, `adb shell cmd role get-
 | T3 | As T2 but first «تخلّص من واجهة المصنع» in the app; check `adb shell content query --uri content://sa.urtv.home.setupstate/factory` says `off=1`; then `optimize/install.sh launcher` | The wizard comes back on, launcherx stays off, the line names «تخلّص من واجهة المصنع» |
 | T4 | After T1: `optimize/venv/bin/python -I optimize/tv.py --reboot` | The TV starts normally, Wi-Fi as before; write down which home is in front |
 | T5 | `optimize/disable.sh` with a list that names the TV's own home package (copy a community list and add it) | «Left on, the TV starts with them (they answer Home): …»; that package not in `pm list packages -d` |
-| T6 | A TV whose setup wizard owns the saved Wi-Fi (TCL G08/G10/G14): «إعداد تلفزيوني» → «جهّز كل شي» | The start screen does NOT say we will ask to forget the Wi-Fi; no Wi-Fi question at the home step; «تخلّص من واجهة المصنع» is offered (not refused for the Wi-Fi); the Wi-Fi stays connected after a restart |
+| T6 | A TV whose setup wizard owns the saved Wi-Fi (TCL G08/G10/G14): «إعداد تلفزيوني» → «ابدأ» | The start screen does NOT say we will ask to forget the Wi-Fi; no Wi-Fi question at the home step; «تخلّص من واجهة المصنع» is offered (not refused for the Wi-Fi); the Wi-Fi stays connected after a restart |
 | T7 | `optimize/install.sh saver` (and `extras`) on Android 7+ | «Installed urtv-screensaver.apk by streaming it (no copy on the TV)»; `adb shell ls /data/local/tmp` has no urtv apk. Again with `URTV_STREAM=0`: the old upload (percent lines) and install, same result |
-| T8 | «جهّز كل شي» and, while the precheck or the backup runs, cut the TV's own adb once: Settings → Developer options → «تصحيح USB» off and on again within ~10 s (the key stays allowed: no new prompt) | A line «انقطع الاتصال بالتلفزيون؛ نعيد الاتصال ونعيد هذه الخطوة.», the step runs again and the run goes on; steps.log in the report has «reconnect …» |
-| T9 | «جهّز كل شي», and at ~20–30 % pull the TV's power for 10 s, plug in | After the start the setup screen comes back by itself and goes on from the step it was on (a cut home switch is put back first); a second power cut does the same; a third does not resume by itself (press «جهّز كل شي») |
+| T8 | «ابدأ» and, while the precheck or the backup runs, cut the TV's own adb once: Settings → Developer options → «تصحيح USB» off and on again within ~10 s (the key stays allowed: no new prompt) | A line «انقطع الاتصال بالتلفزيون؛ نعيد الاتصال ونعيد هذه الخطوة.», the step runs again and the run goes on; steps.log in the report has «reconnect …» |
+| T9 | «ابدأ», and at ~20–30 % pull the TV's power for 10 s, plug in | After the start the setup screen comes back by itself and goes on from the step it was on (a cut home switch is put back first); a second power cut does the same; a third does not resume by itself (press «ابدأ») |
 | T10 | Chromecast/Google TV paired by Wireless debugging (`optimize/find-tv.sh pair`): `optimize/venv/bin/python -I optimize/tv.py --reboot`, then `optimize/run.sh` | It finds the TV's new port by itself («TV is back») and goes on from its step; if Wireless debugging is off after the start, the !! line says to read «IP address & Port» and `optimize/find-tv.sh connect` |
 
 
@@ -303,7 +303,7 @@ Install the branch's home first (`adb install -r urtv-home.apk`). The add-on: `a
 | ID | Do | Expect |
 |---|---|---|
 | X1 | Install the branch's home on a TV where Play Protect blocked 4.3.x («بيانات حساسة») | It installs with no «sensitive data» block; `adb shell dumpsys package sa.urtv.home \| grep -i accessibility` shows no service |
-| X2 | Without the add-on: «مركز التحكم» → «أطفئ الآن» | The tile says «يحتاج تفعيل، اضغط للتفعيل»; OK opens «إضافات تلفزيونك» (the screen of the mockup: title, three numbered lines, the Play Protect box, «ثبّت الإضافة» focused, «ليس الآن»). «ليس الآن» closes it |
+| X2 | Without the add-on: «مركز التحكم» → «أطفئ الآن» | The tile says «يحتاج تفعيل، اضغط للتفعيل»; OK opens «إضافات تلفزيونك» (the screen of the mockup: title, three numbered lines, the Play Protect box, «ثبّت الإضافة» focused, «مو الحين»). «مو الحين» closes it |
 | X3 | On that screen: «ثبّت الإضافة» (the TV online; the release must have urtv-extras.apk, else install it with adb and go to X4) | «ينزّل…», «يثبّت…», Android's install screen (and Play Protect's, press «تثبيت على أي حال»); back on the screen the button says «شغّلها في «تسهيل الاستخدام»» |
 | X4 | Press it, turn «إضافات تلفزيونك» on in the TV's accessibility settings, come back | The screen closes with «إضافات تلفزيونك» شغّالة; «أطفئ الآن» now turns the screen off |
 | X5 | «مؤقت النوم» 15 min (or `optimize/dock.sh sleep 1` if allowed) | At the end the screen turns off (not the screensaver) |
@@ -330,7 +330,7 @@ Builds: `adb shell dumpsys package sa.urtv.home | grep versionCode` (and sa.urtv
 | U6 | Wi-Fi off, open the home | Nothing said, no error |
 | U7 | Uninstall the screensaver app (test TV only) and open «تلفزيونك» | «ثبّت الجزء الثاني» as before; no «في تحديث» card for it |
 | H1 | On a TV where UrTV is NOT the home: open the home | No bar «خلّ تلفزيونك يفتح على UrTV» any more, ever. The settings' row «خلّ UrTV هي الشاشة الرئيسية» is still there |
-| H2 | A TV where the switch fails (Home keeps opening the stock home): «إعداد تلفزيوني» → «جهّز كل شي» twice | Each home step fails; after the second, the start screen (and the done screen) show «جرّب الإعداد بمساعد ذكي من الكمبيوتر», the guide line and a QR to docs/SETUP-PROMPT.md; a third run skips the home step with that line (the rest still runs) |
+| H2 | A TV where the switch fails (Home keeps opening the stock home): «إعداد تلفزيوني» → «ابدأ» twice | Each home step fails; after the second, the start screen (and the done screen) show «جرّب الإعداد بمساعد ذكي من الكمبيوتر», the guide line and a QR to docs/SETUP-PROMPT.md; a third run skips the home step with that line (the rest still runs) |
 | H3 | After H2 (test TV): `adb shell run-as sa.urtv.home cat files/setup/home-fails.txt` is not possible on a release build; instead make the switch succeed once (e.g. on another TV) | A successful switch starts the count again (no QR) |
 | E1 | TCL (TclAppBoot): install the add-on, `optimize/dock.sh extras-setup` | It says «Android runs it (Bound services).»; if the TV refused the first bind, one or two lines «… the list was turned off and on again (n)» before it. `adb shell dumpsys accessibility \| grep -i ExtrasA11yService` is in Bound services |
 | E2 | Then `adb shell am force-stop sa.urtv.extras`, wait 2 minutes, open the home | The bar says «إضافات تلفزيونك مفعّلة لكن التلفزيون ما شغّلها: أطفئها وشغّلها من جديد…» with «أصلحها». OK: where UrTV holds WRITE_SECURE_SETTINGS (Family DNS set up) it re-binds by itself (toast «شغّلنا…»), else the TV's accessibility settings open; turn it off and on there. Bound again afterwards |
@@ -345,10 +345,10 @@ Install only the branch's home (`adb install -r urtv-home.apk`); the setup downl
 | ID | Do | Expect |
 |---|---|---|
 | G1 | «إعداد تلفزيوني» → the start screen | «قبل ما نبدأ: لو صار شيء», three steps, a QR (scan it: docs/RESCUE.md opens), «صوّر هذه الشاشة بجوالك…» |
-| G2 | «جهّز كل شي» on a Google TV (launcherx) | The home step: if Home already opens UrTV, done; else the line «زر الرئيسية ما زال يفتح الشاشة الأصلية…: نجرّب «إضافات تلفزيونك»…», the add-on installed (Play Protect: «تثبيت على أي حال»), «إضافات تلفزيونك» شغّالة (or «…أطفأناها وشغّلناها من جديد» on a TCL), then «زر الرئيسية يفتح تلفزيونك الآن…». `adb shell dumpsys accessibility \| grep -i ExtrasA11yService` in Bound services; `pm list packages -d` has NO launcherx / setupwraith |
+| G2 | «ابدأ» on a Google TV (launcherx) | The home step: if Home already opens UrTV, done; else the line «زر الرئيسية ما زال يفتح الشاشة الأصلية…: نجرّب «إضافات تلفزيونك»…», the add-on installed (Play Protect: «تثبيت على أي حال»), «إضافات تلفزيونك» شغّالة (or «…أطفأناها وشغّلناها من جديد» on a TCL), then «زر الرئيسية يفتح تلفزيونك الآن…». `adb shell dumpsys accessibility \| grep -i ExtrasA11yService` in Bound services; `pm list packages -d` has NO launcherx / setupwraith |
 | G3 | After G2: open YouTube, press Home on the remote (5 times, a few seconds apart) | UrTV every time (Google TV's home may flash first: write down how long) |
 | G4 | The report (QR on the done screen) | «Home: sa.urtv.home/.MainActivity» only if G3 is true; on a TV where it did not work, the stock home's component (never a false pass) |
-| G5 | A TV where it does not work (or the add-on's service turned off right before the check) | «ما قدرنا نخلي زر الرئيسية يفتح تلفزيونك على هذا التلفزيون…»; Home = the stock home; everything else of the setup done. A second «جهّز كل شي» with the same result: the start screen then shows «جرّب الإعداد بمساعد ذكي من الكمبيوتر» + QR, and a third run skips the home step |
+| G5 | A TV where it does not work (or the add-on's service turned off right before the check) | «ما قدرنا نخلي زر الرئيسية يفتح تلفزيونك على هذا التلفزيون…»; Home = the stock home; everything else of the setup done. A second «ابدأ» with the same result: the start screen then shows «جرّب الإعداد بمساعد ذكي من الكمبيوتر» + QR, and a third run skips the home step |
 | G6 | «تراجع» after G2 | The role back to the stock home, «إضافات تلفزيونك» out of enabled_accessibility_services (the list and accessibility_enabled as before the setup) |
 | R1 | Install urtv-rescue.apk (`adb install -r`, or Downloader with its code 8042301) and open «إنقاذ تلفزيونك» from the apps row (with UrTV still the home after G2) | One big button. Press it: the TV asks «السماح بتصحيح USB؟» → «السماح دائماً»; it says what it turned on, «زر الرئيسية يفتح الشاشة الأصلية الآن», «أطفأنا «إضافات تلفزيونك»». Home now opens the stock home; nothing uninstalled |
 | R2 | Turn launcherx off by hand (`adb shell pm disable-user --user 0 com.google.android.apps.tv.launcherx`, test TV only), uninstall sa.urtv.home, reach Downloader with the remote's Settings key → Apps → Downloader → Open, install and run the rescue app | launcherx back on, Home opens it (no ledger: it says it turned on what it knows) |
@@ -359,7 +359,7 @@ Install only the branch's home (`adb install -r urtv-home.apk`); the setup downl
 
 ```
 ID | PASS/FAIL | note | screenshot file
-A7 | FAIL | "الدوري الهولندي" shows لا توجد نتائج | A7.png
+A7 | FAIL | "الدوري الهولندي" shows ما فيه نتائج | A7.png
 ```
 
 Send back the table plus every FAIL screenshot/log.

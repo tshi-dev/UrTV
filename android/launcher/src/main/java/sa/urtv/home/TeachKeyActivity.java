@@ -373,8 +373,8 @@ public class TeachKeyActivity extends Activity {
         last = new LinearLayout(this);
         last.setBaselineAligned(false);
         last.addView(v, new LinearLayout.LayoutParams(0, -1, 1f));
-        View empty = new View(this);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, 1, 1f);
+        View empty = new android.widget.Space(this);   // as tall as the row, never a height of its own: beside a view 1 dp tall the name was as low as it
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1f);
         p.setMarginStart(dp(8));
         last.addView(empty, p);
         last.setTag(empty);

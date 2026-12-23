@@ -24,12 +24,14 @@ check("the box is never ticked by us: only a yes of before, or the person's OK, 
 save = act[act.index("protected void onSaveInstanceState("):][:260]
 check("the page made again (the language, a remote that connects) keeps the person's ticks, the box's and the apps' (R-626)", 'if (boxShown) b.putBoolean("agreed", agreed);' in save and 'b.putStringArrayList("picks"' in save
       and act.index('b.getStringArrayList("picks")') < act.index('agreed = b.getBoolean("agreed")') < act.index("        show();\n"))
-check("the box stands before the button and says beside it what is sent and what is not", act.index("add(consent, dp(8));") < act.index("ما نرسل اسمك ولا شبكتك") < act.index("add(start, dp(12));"))
+check("the box stands before the button and says beside it what is sent and what is not", act.index("side.addView(consent, ") < act.index("side.addView(start, ")
+      and 'two(S.t("أوافق: إذا تعثّر الإعداد توصلكم تفاصيله"), S.t("نوع التلفزيون وخطوات الإعداد ووين وقف. بدون اسمك ولا حساباتك ولا تطبيقاتك ولا شبكتك، وإذا مشى تمام ما يوصل شي."))' in box)
+check("no tick, no start, and why is said in one line over the button (R-692: under it large letters pushed it out of sight)", 'note(S.t("علّم المربع أول، وبعدها نبدأ الإعداد."));' in go and act.index("side.addView(note, ") < act.index("side.addView(start, ") and "start.setAlpha(agreed ? 1f : 0.45f);" in box)
 check("no id of the TV, no network, no account is read", not re.search(r"ANDROID_ID|SERIAL|getMacAddress|WifiInfo|SSID|AccountManager|getInstalled|Settings\.Secure", send + src["ProblemReport"]))
 check("a report that fails never ends a run, and is not made on the run's or the screen's thread", "} catch (RuntimeException ignored) { }   // a report is never worth a run" in run and "new Thread(() -> ProblemSender.note(app, wrong, whole)" in src["SetupHost"] and "new Thread(() -> {" in send)
 doc = (ROOT / "docs/PROBLEM-REPORTS.md").read_text(encoding="utf-8")
 log = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-check("the changelog (the release's notes) says the tick as it is: the setup starts only with it, never «asked once»", "«أوافق»، والإعداد ما يبدأ إلا إذا علّمت عليه" in log and "يوصلنا إذا سمحت" not in log and "only if you say yes; asked once" not in log)
+check("the changelog (the release's notes) says the tick as it is: the setup starts only with it, never «asked once»", "مربع مكتوب عليه أوافق، والإعداد ما يبدأ إلا إذا علّمت عليه" in log and "يوصلنا إذا سمحت" not in log and "only if you say yes; asked once" not in log)
 check("the docs say it", "c.zadhm.com/r" in doc and "PROBLEM-REPORTS.md" in (ROOT / "docs/NETWORK.md").read_text(encoding="utf-8"))
 
 if not shutil.which("javac"):

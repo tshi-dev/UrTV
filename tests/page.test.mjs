@@ -924,7 +924,7 @@ const stkRows = p => p.evaluate(() => ({ hd: document.getElementById('week-hd').
   check('stocks: asked as 15-minute bars of one day; codes get .SR', seen.some(s => s === '2222.SR?interval=15m&range=1d') && seen.some(s => s.startsWith('AAPL?')) && !seen.some(s => s.startsWith('2222?')), seen.join(' '));
   check('stocks: market open for Tadawul, US row marked closed (the header says nothing)', r.hd === 'الأسهم' && r.rows[2].closed && !r.rows[0].closed, JSON.stringify(r.rows.map(x => x.closed)));
   // Friday 08:00 in Riyadh: both closed. Within 24 hours of the Thursday 08:00 above, so prices fetched after that moment was set (the
-  // first load can land either side of it) are not yet «غير محدّث»
+  // first load can land either side of it) are not yet «مو محدّث»
   await p.evaluate(at('2026-10-23T05:00:00Z'));
   await p.evaluate('renderPanel(false)');
   r = await stkRows(p);
@@ -3014,7 +3014,7 @@ for (const panel of ['shows', 'prayers', 'forecast', 'hourly', 'prayerrow', 'nex
     await o.p.evaluate(HOME_SEED() + ' renderPanel(false);');
     const r = await o.p.evaluate(() => { const c = CARDS[0].el.getBoundingClientRect(), t = document.getElementById('week-list').innerText;
       return { kinds: CARDS.map(x => x.kind).join(), cs: document.documentElement.className.match(/cs-\S+/)?.[0] || '', inside: c.left >= -.5 && c.right <= innerWidth + .5 && c.bottom <= innerHeight + .5, h: Math.round(c.height),
-        text: t.length, dots: t.replace(/جارٍ التحميل…/g, '').includes('…'), bg: getComputedStyle(document.body).backgroundColor }; });   // 4.4 beta 4: offline, matches and shows say «جارٍ التحميل…» until their retry (15 s): the page's own word, not a cut text
+        text: t.length, dots: t.replace(/جاري التحميل…/g, '').includes('…'), bg: getComputedStyle(document.body).backgroundColor }; });   // 4.4 beta 4: offline, matches and shows say «جاري التحميل…» until their retry (15 s): the page's own word, not a cut text
     check(`preview ${panel} / ${style}: the card alone on a transparent page, in its style, inside the ${PREVIEW.join('x')} box, no script errors`,
       !o.errors.length && r.kinds === panel && r.cs === (style === 'current' ? '' : 'cs-' + style) && r.inside && r.text > 0 && !r.dots && r.bg === 'rgba(0, 0, 0, 0)', JSON.stringify(r) + o.errors.join('; '));
     await o.ctx.close();
@@ -3064,7 +3064,7 @@ for (const panel of ['shows', 'prayers', 'forecast', 'hourly', 'prayerrow', 'nex
   {
     const o = await session('teams=136013&panel=matches', (r, u) => /thesportsdb/.test(u.host) ? new Promise(() => {}) : r.abort());
     await o.p.waitForTimeout(700);
-    check('matches: before the first answer the slot and the card say «جارٍ التحميل…»', (await slot(o.p)) === 'جارٍ التحميل…' && (await card(o.p)) === 'جارٍ التحميل…',
+    check('matches: before the first answer the slot and the card say «جاري التحميل…»', (await slot(o.p)) === 'جاري التحميل…' && (await card(o.p)) === 'جاري التحميل…',
       (await slot(o.p)) + ' | ' + (await card(o.p)));
     await o.ctx.close();
   }
@@ -3080,7 +3080,7 @@ for (const panel of ['shows', 'prayers', 'forecast', 'hourly', 'prayerrow', 'nex
     });
     await o.p.waitForTimeout(700);
     const s0 = await slot(o.p), c0 = await card(o.p);   // 4.4 beta 4: one try that got no answer is asked again before anything is said
-    check('matches: the first try failed, its retry is still to come: the slot and the card still say «جارٍ التحميل…»', s0 === 'جارٍ التحميل…' && c0 === 'جارٍ التحميل…', s0 + ' | ' + c0);
+    check('matches: the first try failed, its retry is still to come: the slot and the card still say «جاري التحميل…»', s0 === 'جاري التحميل…' && c0 === 'جاري التحميل…', s0 + ' | ' + c0);
     await o.p.waitForTimeout(1600);   // the retry (1.5 s) failed too
     const s1 = await slot(o.p), c1 = await card(o.p);
     check('matches: requests that failed with nothing saved (the first try and its retry) say «تعذّر التحديث», in the slot and the card', s1 === 'تعذّر التحديث' && c1 === 'تعذّر التحديث', s1 + ' | ' + c1);
@@ -3236,7 +3236,7 @@ for (const panel of ['shows', 'prayers', 'forecast', 'hourly', 'prayerrow', 'nex
     const rows = () => o.p.evaluate(() => ({ old: document.querySelectorAll('#week-list li.stk.old').length, n: document.querySelectorAll('#week-list li.stk').length,
       hd: document.getElementById('week-hd').textContent, px: [...document.querySelectorAll('#week-list li.stk .px')].map(e => e.textContent).join() }));
     let r = await rows();
-    check('stocks: a fresh price carries no mark', r.n === 2 && r.old === 0 && !/آخر تحديث|غير محدّث/.test(r.hd), JSON.stringify(r));
+    check('stocks: a fresh price carries no mark', r.n === 2 && r.old === 0 && !/آخر تحديث|مو محدّث/.test(r.hd), JSON.stringify(r));
     mode = 'down';
     await o.p.evaluate(() => { BUSY.markets = false; return loadMarkets(); });
     await o.p.waitForTimeout(400);
@@ -3244,12 +3244,12 @@ for (const panel of ['shows', 'prayers', 'forecast', 'hourly', 'prayerrow', 'nex
     check('stocks: a refresh that failed keeps the prices, dims the rows and says «آخر تحديث ٣:١٥ م»', r2.n === 2 && r2.old === 2 && r2.px === r.px && /آخر تحديث [٠-٩]{1,2}:[٠-٩]{2} [صم]/.test(r2.hd), JSON.stringify(r2));
     await o.p.evaluate(() => { STOCKS['2222'].at = Date.now() - 25 * 36e5; STOCKS['AAPL'].at = Date.now() - 26 * 36e5; renderPanel(false, 'stocks'); });
     const r3 = await rows();
-    check('stocks: older than 24 hours it says «غير محدّث» instead of a time', /غير محدّث/.test(r3.hd) && !/آخر تحديث/.test(r3.hd), r3.hd);
+    check('stocks: older than 24 hours it says «مو محدّث» instead of a time', /مو محدّث/.test(r3.hd) && !/آخر تحديث/.test(r3.hd), r3.hd);
     mode = 'ok';
     await o.p.evaluate(() => { BUSY.markets = false; return loadMarkets(); });
     await o.p.waitForTimeout(400);
     const r4 = await rows();
-    check('stocks: the next good answer clears the mark', r4.old === 0 && !/آخر تحديث|غير محدّث/.test(r4.hd), JSON.stringify(r4));
+    check('stocks: the next good answer clears the mark', r4.old === 0 && !/آخر تحديث|مو محدّث/.test(r4.hd), JSON.stringify(r4));
     await o.ctx.close();
   }
   // the markets line
@@ -3271,10 +3271,10 @@ for (const panel of ['shows', 'prayers', 'forecast', 'hourly', 'prayerrow', 'nex
     check('markets line: a failed refresh keeps the prices, dims them and keeps «آخر تحديث» with the time of the last good fetch', b.old === 3 && b.px === a.px && /^آخر تحديث/.test(b.up) && /old/.test(b.cls) && b.up === a.up, JSON.stringify([a, b]));
     await o.p.evaluate(() => { TICKERS.forEach(t => { MK_LAST[t.key].at = Date.now() - 30 * 36e5; }); saveMarkets(); paintMkUp(); });
     const c = await st();
-    check('markets line: older than 24 hours says «غير محدّث»', c.up === 'غير محدّث' && c.old === 3, JSON.stringify(c));
+    check('markets line: older than 24 hours says «مو محدّث»', c.up === 'مو محدّث' && c.old === 3, JSON.stringify(c));
     await o.p.reload(); await o.p.waitForTimeout(500);
     const d = await st();
-    check('markets line: the time is kept across a restart', d.old === 3 && d.up === 'غير محدّث', JSON.stringify(d));
+    check('markets line: the time is kept across a restart', d.old === 3 && d.up === 'مو محدّث', JSON.stringify(d));
     await o.ctx.close();
   }
   // Yahoo: the proxies only for a network error; 404 once a day; one request for a symbol on the line and in the card
@@ -3356,7 +3356,7 @@ for (const panel of ['shows', 'prayers', 'forecast', 'hourly', 'prayerrow', 'nex
     check('forecast card: yesterday is dropped; today is «اليوم» and tomorrow «غداً» by their dates', r.length === 5 && r[0].startsWith('اليوم:') && r[1].startsWith('غداً:') && r[0].includes('٣٧°') && !r.join().includes('٣٨°'), r.join(' | '));
     await p.evaluate(d => { FORECAST = d; renderPanel(false); }, [day('2026-10-20'), day('2026-10-21'), day('2026-10-23', 36), day('2026-10-24', 35)]);
     const r2 = await rows(p);
-    check('forecast card: a saved forecast with no today is not shown (nothing called «اليوم»)', r2.length === 1 && r2[0].includes('لا تتوفر بيانات') && !r2.join().includes('اليوم'), r2.join(' | '));
+    check('forecast card: a saved forecast with no today is not shown (nothing called «اليوم»)', r2.length === 1 && r2[0].includes('ما فيه بيانات') && !r2.join().includes('اليوم'), r2.join(' | '));
     await p.evaluate(d => { FORECAST = d; renderPanel(false); }, [day('2026-10-22', 37), day('2026-10-24', 35)]);
     const r3 = await rows(p);
     check('forecast card: a gap in the dates is not hidden by the order: after today comes the next date, named by its weekday', r3.length === 2 && r3[0].startsWith('اليوم') && !r3[1].startsWith('غداً'), r3.join(' | '));

@@ -96,7 +96,7 @@ public class Word5Activity extends GameActivity {
     private void start() {
         if (words == null) { toast(S.t("قريبًا")); return; }
         if (chips.picked("phones") == 1) {
-            if (!allHere()) { closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); return; }   // all here: «العب مرة أخرى» with the same people
+            if (!allHere()) { closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); return; }   // all here: «العب من جديد» with the same people
         } else closePhones();   // the switch is off: the remote plays alone, as it always did
         begin();
     }
@@ -283,7 +283,7 @@ public class Word5Activity extends GameActivity {
     }
 
     private void drawEnd(float x, float w) {
-        boolean won = game.won(); String head = won ? S.t("أحسنتم!") : S.t("الكلمة كانت");
+        boolean won = game.won(); String head = won ? S.t("كفو!") : S.t("الكلمة كانت");
         root.addView(text(head, fitLine(head, 84, more == null ? w : 480), GameLook.WHITE, true), at(more == null ? w : 480, 124, x, 84));
         if (more != null) { TextView t = centered(more, fitLine(more, 42, 400), GameLook.WORD, true); t.setBackground(round(GameLook.LAMP, 24)); t.setPadding(px(16), 0, px(16), px(8)); root.addView(t, atEnd(440, 88, 96, 100)); }
         TextView word = card(answer.display, 168, won ? GameLook.GOLD : GameLook.CARD, w, 272, 1); root.addView(word, at(w, 272, x, 226)); if (won) scene.pop(word);

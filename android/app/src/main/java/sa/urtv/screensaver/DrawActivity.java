@@ -35,7 +35,7 @@ public class DrawActivity extends PartyActivity {
     private void start() {
         keep(); game = null;
         if (words == null) { closePhones(); toast(S.t("قريبًا")); go(Screen.SETUP); return; }
-        String[] same = samePeople(); if (same != null) { begin(same); return; }   // «العب مرة أخرى»
+        String[] same = samePeople(); if (same != null) { begin(same); return; }   // «العب من جديد»
         closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
@@ -83,7 +83,7 @@ public class DrawActivity extends PartyActivity {
                 if (p == d || game.isRight(p)) continue;
                 String[] t = phones.room.typed(p);
                 if (t != null && game.guess(p, t[0])) { phones.room.hold(p, S.t("صح! %s", word())); play(QuizSound.CHIME); more = true; continue; }
-                if (t != null) guessCard(p, S.t("ليست هذه، جرّب غيرها"));
+                if (t != null) guessCard(p, S.t("مو هذي، جرّب غيرها"));
                 all &= away(p);
             }
             int rev = phones.room.drawRev(d);

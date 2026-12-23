@@ -40,7 +40,7 @@ public class GuessActivity extends PartyActivity {
     private void start() {
         keep(); game = null;
         if (bank == null) { closePhones(); toast(S.t("قريبًا")); go(Screen.SETUP); return; }
-        String[] same = samePeople(); if (same != null) { begin(same); return; }   // «العب مرة أخرى»
+        String[] same = samePeople(); if (same != null) { begin(same); return; }   // «العب من جديد»
         closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }

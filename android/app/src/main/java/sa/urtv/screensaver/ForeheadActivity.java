@@ -48,7 +48,7 @@ public class ForeheadActivity extends PartyActivity {
             startActivity(new android.content.Intent(this, CharadesActivity.class).putExtra("behind", true).putExtra("again", switching()).putExtra("teams", chips.picked("teams")).putExtra("time", chips.picked("time")).putExtra("kids", chips.picked("kids")));
             finish(); return;
         }
-        keep(); game = null; if (allHere()) { begin(); return; }   // «العب مرة أخرى»
+        keep(); game = null; if (allHere()) { begin(); return; }   // «العب من جديد»
         closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
@@ -76,7 +76,7 @@ public class ForeheadActivity extends PartyActivity {
     private void ready() {
         seat = playerSeat();
         for (int i = 0; i < phones.room.count(); i++) if (i != seat) phones.room.hold(i, own() ? turnLine() + ": " + phones.room.name(seat) : turnLine());
-        phones.room.card(seat, GamePhoneRoom.ACT, turnLine(), S.t("ضع الجوال على جبينك، ثم اضغط جاهز"), "", null, new int[] {GamePhoneRoom.ACT_READY}, -1);
+        phones.room.card(seat, GamePhoneRoom.ACT, turnLine(), S.t("حط الجوال على جبينك واضغط جاهز"), "", null, new int[] {GamePhoneRoom.ACT_READY}, -1);
         turned(); go(Screen.READY);
     }
     private void count() {
@@ -126,10 +126,10 @@ public class ForeheadActivity extends PartyActivity {
         if (screen == Screen.SETUP) { setup(chips, chips.picked("phones") == 1 ? S.t("افتح الغرفة") : S.t("ابدأ")); return; }
         if (screen == Screen.LOBBY) { drawPhoneLobby(1, GamePhoneRoom.MAX_PLAYERS); return; }
         if (screen == Screen.END) { finale(score, names, who, more, sel); return; }
-        sync(); boolean end = screen == Screen.TURN_END, man = scene.on(); float[] m = middle(end ? S.t("انتهى الوقت") : turnLine(), score, names, who, game.team(), end ? game.got > 0 ? GamePeople.WON : GamePeople.LOST : GamePeople.THINK); float x = m[0], w = m[1], mid = 1920 - x - w / 2, half = (w - 24) / 2;
+        sync(); boolean end = screen == Screen.TURN_END, man = scene.on(); float[] m = middle(end ? S.t("خلص الوقت") : turnLine(), score, names, who, game.team(), end ? game.got > 0 ? GamePeople.WON : GamePeople.LOST : GamePeople.THINK); float x = m[0], w = m[1], mid = 1920 - x - w / 2, half = (w - 24) / 2;
         switch (screen) {
             case READY: {
-                root.addView(card(S.t("ضع الجوال على جبينك واضغط جاهز"), 80, GameLook.CARD, w, 200, 2), at(w, 200, x, 196));
+                root.addView(card(S.t("حط الجوال على جبينك واضغط جاهز"), 80, GameLook.CARD, w, 200, 2), at(w, 200, x, 196));
                 boolean own = own(); String name = own ? phones.room.name(seat) : S.t("اللي عليه الدور"), say = S.t("الباقين يوصفون الكلمة بدون ما يقولونها");
                 if (man) scene.man(own ? phones.room.look(seat) : who[game.team()][0], GamePeople.WINK, mid - 160, 416, 320, GameScene.BOB);
                 root.addView(plate(name, 72, true, 640), scene.box(640, 120, mid - 320, man ? 742 : 540));

@@ -105,8 +105,8 @@ check("the phone's keys and typing offer it at most once in two minutes", "now -
 # 4.4 «أزرار الريموت»: three more, each behind a press of the person: the settings' row «إضافات تلفزيونك», «علّم زر» with the add-on off, and the parental page's button
 # the sixth is the once-only bar for whoever used «فوق تطبيق آخر» on 4.3.x (OverlayOfferRule; tests/overlay_offer_test.py pins its once-flag)
 check("nothing else opens the offer (no start-up nag)", len(re.findall(r"Extras\.(?:offer\w*|intent)\(", "".join(text(p) for p in HOME.rglob("*.java") if p.name not in ("Extras.java",)))) == 9)
-check("the offer screen: the approved name and words, the Play Protect line, «ثبّت الإضافة» and «ليس الآن»",
-      all(w in act for w in ('S.t("إضافات تلفزيونك")', "يطلب بيانات حساسة", "تثبيت على أي حال", 'S.t("ثبّت الإضافة")', 'S.t("ليس الآن")', "تسهيل الاستخدام")) and "تلفزيونك بلس" not in act)
+check("the offer screen: the approved name and words, the Play Protect line, «ثبّت الإضافة» and «مو الحين»",
+      all(w in act for w in ('S.t("إضافات تلفزيونك")', "يطلب بيانات حساسة", "تثبيت على أي حال", 'S.t("ثبّت الإضافة")', 'S.t("مو الحين")', "تسهيل الاستخدام")) and "تلفزيونك بلس" not in act)
 check("the install is our release file only: our package and our key are checked before Android's installer",
       "SaverInstallRule.verify(ExtrasWords.PACKAGE," in act and "MirrorInstall.commit(this, f, ExtrasWords.PACKAGE, RESULT)" in act
       and 'URL = "https://github.com/tshi-dev/UrTV/releases/download/apk-latest/urtv-extras.apk"' in words)
@@ -134,7 +134,7 @@ heal = text(HOME / "A11yHeal.java")
 check("4.4: «turned on but not running» = listed and not bound (Extras.enabled is the service's own answer)", "static boolean listed(Context c) { return A11yList.has(read(c, LIST), TYPE); }" in heal
       and "return A11yList.has(list, TYPE) && Boolean.FALSE.equals(Extras.enabledKnown());" in heal)   # 4.4 (QA-6): only a real «off»
 check("4.4: the offer screen says the one fix (off and on again in «تسهيل الاستخدام»), after our own heal where we may write the list",
-      "if (A11yHeal.listed(this))" in act and 'A11yHeal.check(getApplicationContext(), "fix-offer")' in act and "state.setText(S.tv(STUCK_FIX));" in act and "أطفئها وشغّلها من جديد" in act)
+      "if (A11yHeal.listed(this))" in act and 'A11yHeal.check(getApplicationContext(), "fix-offer")' in act and "tell(S.tv(STUCK_FIX));" in act and "أطفئها وشغّلها من جديد" in act)
 check("4.4: the home's bar says it too (after the TV has been up 90 s, never in kids mode, its own «لاحقاً»), OK heals it or opens the accessibility settings behind the sleep lock",
       "A11yHeal.stuck(this)" in main and "elapsedRealtime() > 90_000" in main and '"extras_later_until"' in main and 'A11yHeal.check(getApplicationContext(), "fix-nudge")' in main
       and "if (nudgeIsExtras) {" in main and "ParentalPolicy.SLEEP_ACCESSIBILITY, new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)" in main)

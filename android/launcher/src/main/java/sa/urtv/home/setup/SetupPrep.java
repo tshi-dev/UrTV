@@ -76,7 +76,7 @@ final class SetupPrep {
         List<String> answers = new ArrayList<>();
         for (String l : BACKUP_LINES) answers.add(tv.text(l));
         String text = backupText(answers);
-        if (!usable(text)) return failed("قائمة تطبيقات التلفزيون رجعت فاضية (أو شبه فاضية) ونحن نحفظ حالته، فما غيّرنا شيئاً. اضغط «جهّز كل شي» مرة ثانية.");
+        if (!usable(text)) return failed("قائمة تطبيقات التلفزيون رجعت فاضية (أو شبه فاضية) ونحن نحفظ حالته، فما غيّرنا شيئاً. اضغط ابدأ مرة ثانية.");
         store.put(BACKUP, text);
         return done("حفظنا حالة التلفزيون الحالية (التطبيقات، الشاشة الرئيسية، شاشة التوقف، السرعة) قبل أي تغيير.");
     }
@@ -99,17 +99,17 @@ final class SetupPrep {
 
     SetupEngine.Result keep() throws IOException {
         Set<String> listed = disabled();
-        if (listed == null) return failed("لم يقل التلفزيون أي التطبيقات موقوفة، فما فحصنا الميزات المحمية. اضغط «جهّز كل شي» مرة ثانية.");
+        if (listed == null) return failed("لم يقل التلفزيون أي التطبيقات موقوفة، فما فحصنا الميزات المحمية. اضغط ابدأ مرة ثانية.");
         List<String> off = new ArrayList<>();
         for (String p : listed) if (has(SetupLists.KEEP, p) && !has(HOME_OWN, p)) off.add(p);
         if (off.isEmpty()) return done("الميزات المحمية (البث، الصوت، الريموت، المتجر…) كلها شغّالة.");
         for (String p : off) tv.run("pm enable " + p);
         List<String> still = stillOff(off);
-        if (still == null) return failed("لم يقل التلفزيون أي التطبيقات موقوفة بعد تشغيلها، فما تأكدنا من الميزات المحمية. اضغط «جهّز كل شي» مرة ثانية.");
+        if (still == null) return failed("لم يقل التلفزيون أي التطبيقات موقوفة بعد تشغيلها، فما تأكدنا من الميزات المحمية. اضغط ابدأ مرة ثانية.");
         if (!still.isEmpty()) {   // a second try, the way Android 9 sets want it
             for (String p : still) tv.run("pm enable --user 0 " + p);
             still = stillOff(off);
-            if (still == null) return failed("لم يقل التلفزيون أي التطبيقات موقوفة بعد تشغيلها، فما تأكدنا من الميزات المحمية. اضغط «جهّز كل شي» مرة ثانية.");
+            if (still == null) return failed("لم يقل التلفزيون أي التطبيقات موقوفة بعد تشغيلها، فما تأكدنا من الميزات المحمية. اضغط ابدأ مرة ثانية.");
         }
         if (!still.isEmpty()) {
             // what the TV itself keeps off (off before UrTV, per the backup) is not ours; with no backup nothing shows that
@@ -208,7 +208,7 @@ final class SetupPrep {
             if (st.equals("unknown")) silent += " " + p; else bad += " " + p + "(" + st + ")";
         }
         if (line.isEmpty()) return done("تطبيقاتنا غير مثبّتة بعد، فلا إذن تشغيل تلقائي نعطيه.");
-        if (!silent.isEmpty() && bad.isEmpty()) return failed("لم يقل التلفزيون إن كان يسمح لتطبيقاتنا بالعمل عند التشغيل؛ بعد إعادة التشغيل قد لا يعمل الأذان. اضغط «جهّز كل شي» مرة ثانية.");
+        if (!silent.isEmpty() && bad.isEmpty()) return failed("لم يقل التلفزيون إن كان يسمح لتطبيقاتنا بالعمل عند التشغيل؛ بعد إعادة التشغيل قد لا يعمل الأذان. اضغط ابدأ مرة ثانية.");
         if (!bad.isEmpty()) return failed("لم يسمح التلفزيون لتطبيقاتنا بالعمل عند التشغيل؛ بعد إعادة التشغيل قد لا يعمل الأذان ولا مؤقت النوم.");
         return done("سمح التلفزيون لتطبيقاتنا بالعمل عند التشغيل (الأذان ومؤقت النوم بعد إعادة التشغيل).");
     }

@@ -115,7 +115,7 @@ final class CardFit {
         if (swaps == null || swaps.isEmpty()) return null;
         StringBuilder b = new StringBuilder("حطّينا ");
         for (int i = 0; i < swaps.size(); i++) {
-            if (i > 0) b.append(" و");
+            if (i > 0) b.append("، ");
             b.append(name(swaps.get(i)[1], names)).append(" مكان ").append(name(swaps.get(i)[0], names));
         }
         return b.append(" لأنها تناسب هذا الشكل أكثر").toString();

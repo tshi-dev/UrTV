@@ -85,7 +85,7 @@ const zl = p => p.evaluate(() => [...document.querySelectorAll('#mp-list ul.mpt 
   const qv = await p.evaluate(() => { const q = document.getElementById('mp-qv'); return [!q.hidden, q.querySelector('h3').textContent, q.querySelector('.qs').textContent, q.querySelector('.qc').textContent,
     [...q.querySelectorAll('.qb button')].map(b => b.textContent + (b.classList.contains('f') ? '*' : '')).join('|'), MP.view.k, document.querySelector('ul.mpt li.f .nm span').textContent]; });
   check('OK on row 7: the club\'s quick view (its place, points, played; W D L GF GA; «صفحة النادي» lit), the table still there with its row lit',
-    qv[0] && qv[1] === 'الاتفاق' && qv[2] === 'المركز ٧، ٢٢ نقطة، لعب ١١' && qv[3] === 'فاز ٦، تعادل ١، خسر ٤، له ٢٤، عليه ١٤' && qv[4] === 'صفحة النادي*|المواجهات|أزل من فرقي'
+    qv[0] && qv[1] === 'الاتفاق' && qv[2] === 'المركز ٧، ٢٢ نقطة، لعب ١١' && qv[3] === 'فاز ٦، تعادل ١، خسر ٤، له ٢٤، عليه ١٤' && qv[4] === 'صفحة النادي*|المواجهات|شيل من فرقي'
     && qv[5] === 'league' && qv[6] === 'الاتفاق', JSON.stringify(qv));
   await key('ArrowDown');
   const down = await p.evaluate(() => document.querySelector('#mp-qv h3').textContent + '|' + document.querySelector('ul.mpt li.f .nm span').textContent);

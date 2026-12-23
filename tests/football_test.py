@@ -116,7 +116,7 @@ else:
     check("…with no settings at all, the page alone", out["pageNull"] == B + "tv.html#&matchpage=1", out["pageNull"])
 
 # step 58: one OK on the match sheet's team button never follows or unfollows by itself: the first asks, the second confirms, any other key withdraws the question
-check("match sheet: «أضف … لفرقي» / «أزل … من فرقي» asks first (the note says to press again), the second OK does it, any other key withdraws it",
+check("match sheet: «أضف … لفرقي» / «شيل … من فرقي» asks first (the note says to press again), the second OK does it, any other key withdraws it",
       "if((b.k === 'follow' || b.k === 'unfollow') && MP.ask !== b.k){ MP.ask = b.k; MP.note = FB_W.sure; return mpDetailRender(); }" in tpl and "    MP.ask = '';   // any other key withdraws the question" in tpl and "sure:'اضغط مرة ثانية للتأكيد'" in tpl)
 
 # step 59: with «توحيد المظهر» on the card is the same material as the quick buttons and the apps bar: no sheen and no bright rim of its style

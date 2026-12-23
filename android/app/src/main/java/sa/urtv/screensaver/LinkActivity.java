@@ -50,7 +50,7 @@ public class LinkActivity extends PartyActivity {
         keep(); game = null;
         if (bank == null) { closePhones(); toast(S.t("قريبًا")); go(Screen.SETUP); return; }
         if (remoteOn(chips)) { closePhones(); names = teamNames(2); who = cast(2, false); caps.round(); begin(); return; }
-        if (allHere()) { withPhones(); return; }   // «العب مرة أخرى»
+        if (allHere()) { withPhones(); return; }   // «العب من جديد»
         closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
@@ -99,7 +99,7 @@ public class LinkActivity extends PartyActivity {
             else if (mine && game.phase == LinkGame.Phase.GUESS) {
                 String[] opts = new String[LinkGame.CELLS + 1]; int[] acts = new int[LinkGame.CELLS + 1]; int k = 0;
                 for (int i = 0; i < LinkGame.CELLS; i++) { opts[i] = cells[i]; if (!game.shown[i]) acts[k++] = i; }
-                opts[LinkGame.CELLS] = S.t("أنهينا"); acts[k++] = LinkGame.CELLS;
+                opts[LinkGame.CELLS] = S.t("خلّصنا"); acts[k++] = LinkGame.CELLS;
                 phones.room.card(s, GamePhoneRoom.PICK, names[team - 1], S.t("اختاروا كلمة"), S.t("باقي %s", num(game.guessesLeft)), opts, java.util.Arrays.copyOf(acts, k), -1);
             } else phones.room.hold(s, mine ? S.t("الكابتن يعطي التلميح") : S.t("دور %s", names[game.turn - 1]));
         }
@@ -108,7 +108,7 @@ public class LinkActivity extends PartyActivity {
     /** the team picked word `i` (from a phone or the remote), or ends its turn (`CELLS`); false when it did not count */
     private boolean pick(int i) {
         int t = game.turn;
-        if (i == LinkGame.CELLS) { said = S.t("%s أنهوا دورهم", names[t - 1]); last = -1; game.pass(); } else {
+        if (i == LinkGame.CELLS) { said = S.t("%s خلّصوا دورهم", names[t - 1]); last = -1; game.pass(); } else {
             if (!game.guess(i)) return false; last = i; int k = game.key[i];
             said = k == LinkGame.END ? S.t("كلمة النهاية: %s!", word(i)) : k == t ? S.t("صح! كلمة %s لكم", word(i)) : k == LinkGame.NONE ? S.t("كلمة %s ما هي لأحد", word(i)) : S.t("كلمة %s من كلمات %s", word(i), names[k - 1]);
         }
@@ -167,7 +167,7 @@ public class LinkActivity extends PartyActivity {
                 boolean clue = game.phase == LinkGame.Phase.CLUE; int cap = onPhones() ? captains[game.turn - 1] : -1;
                 board(S.t("دور %s", names[game.turn - 1]), clue ? cap >= 0 ? S.t("الكابتن: %s", phones.room.name(cap)) : "" : null, false);
                 if (clue) { hints(S.t("رجوع"), S.t("إيقاف مؤقت")); return; }
-                String l = S.t("أنهينا"); TextView t = centered(game.guessesLeft == 1 ? S.t("آخر محاولة") : game.guessesLeft == 2 ? S.t("باقي محاولتين") : S.t("باقي %s محاولات", num(game.guessesLeft)), 46, GameLook.WHITE, true); t.setSingleLine(true); root.addView(t, at(470, 84, 560, 132)); root.addView(pill(l, fitLine(l, 44, 230), sel == LinkGame.CELLS, false), at(300, 92, 1050, 128));
+                String l = S.t("خلّصنا"); TextView t = centered(game.guessesLeft == 1 ? S.t("آخر محاولة") : game.guessesLeft == 2 ? S.t("باقي محاولتين") : S.t("باقي %s محاولات", num(game.guessesLeft)), 46, GameLook.WHITE, true); t.setSingleLine(true); root.addView(t, at(470, 84, 560, 132)); root.addView(pill(l, fitLine(l, 44, 230), sel == LinkGame.CELLS, false), at(300, 92, 1050, 128));
                 hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("اكشف الكلمة"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             }
             case TURN: board(said, next, false); hints(S.t("اختيار"), S.t("كمّلوا"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
@@ -177,7 +177,7 @@ public class LinkActivity extends PartyActivity {
     }
     private void end() {
         gameGround(); int w = game.winner, a = w != 0 ? w - 1 : game.remaining(1) <= game.remaining(2) ? 0 : 1; boolean tie = w == 0 && game.remaining(1) == game.remaining(2); int[] rank = new int[2]; rank[a] = 1; rank[1 - a] = tie ? 1 : 2;
-        stage(S.t("خلصت اللعبة"), w == 0 ? S.t("لا فائز هذه المرة") : S.t("الفوز لـ %s", names[a]), null, names, new String[] {wordsLeft(game.remaining(1)), wordsLeft(game.remaining(2))}, new int[] {who[0][0], who[1][0]}, rank, new int[] {a, 1 - a}, w != 0, sel);
+        stage(S.t("خلصت اللعبة"), w == 0 ? S.t("ما فاز أحد هالمرة") : S.t("الفوز لـ %s", names[a]), null, names, new String[] {wordsLeft(game.remaining(1)), wordsLeft(game.remaining(2))}, new int[] {who[0][0], who[1][0]}, rank, new int[] {a, 1 - a}, w != 0, sel);
         hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }
     /** a team over the board: its character, its name and, in the colour its words have, how many are left */

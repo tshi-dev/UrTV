@@ -141,12 +141,12 @@ public final class SetupHook {
             String t = store.get(SetupRunner.END_FILE);
             if (setupRunning()) return;   // it goes on: nothing ended (R-625)
             if (t == null || !t.startsWith("bad\n")) return;   // ok, told already, or none
-            final String text = t.substring(4).trim();
+            final String text = OldWords.now(t.substring(4).trim());   // written by the version before: today's words
             store.put(SetupRunner.END_FILE, "bad told\n" + text + "\n");
             if (text.isEmpty()) return;
             S.init(app);
             new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() { @Override public void run() {
-                Toast.makeText(app, S.t("«إعداد تلفزيوني» ما كمل: %s افتح «إعداد تلفزيوني» لتكمل.", S.tv(text)), Toast.LENGTH_LONG).show();
+                Toast.makeText(app, S.t("إعداد تلفزيوني ما خلص: %s افتحه ونمشي من وين وقفنا.", S.tv(text)), Toast.LENGTH_LONG).show();
             } });
         } catch (java.io.IOException | RuntimeException ignored) { }
     }

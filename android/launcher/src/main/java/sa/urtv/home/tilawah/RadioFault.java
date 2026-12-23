@@ -32,9 +32,9 @@ final class RadioFault {
 
     static String message(Reason r, int attempts) {
         switch (r) {
-            case NO_INTERNET: return sa.urtv.home.S.t("لا يوجد اتصال بالإنترنت، تحقق من الشبكة");
+            case NO_INTERNET: return sa.urtv.home.S.t("ما فيه إنترنت، تأكد من الشبكة");
             case NO_ANSWER: return sa.urtv.home.S.t("المحطة لا تردّ الآن، جرّب بعد قليل");
-            case UNSUPPORTED: return sa.urtv.home.S.t("صيغة هذا البث غير مدعومة على هذا التلفزيون");
+            case UNSUPPORTED: return sa.urtv.home.S.t("هذا البث ما يشتغل على هالتلفزيون");
             case RETRIES: return sa.urtv.home.S.t("توقف البث بعد %s محاولات", String.valueOf(attempts));
             default: return sa.urtv.home.S.t("تعذّر تشغيل البث");
         }

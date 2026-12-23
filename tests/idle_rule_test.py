@@ -43,7 +43,7 @@ check("the home refuses other minutes before adb, waits for a running setup, nee
       si.index('return "bad"') < si.index('return "busy"') < si.index("AdbKeys.exists(app)") < si.index("SetupSession.openAny("))
 check("it runs only IdleSetRule's commands, after its probe", "s.run(IdleSetRule.PROBE)" in si and "IdleSetRule.commands(ms, probe)" in si)
 check("the screensaver's minutes and the home's are the same list", 'IDLE_MINUTES = {"1", "2", "5", "10", "15", "30"}' in read(SAVER / "Prefs.java") and 'MINUTES = {"1", "2", "5", "10", "15", "30"}' in setrule)
-for w in ("أبداً (التلفزيون أوقف شاشة التوقف)", "ما تشتغل: التلفزيون موقّف شاشة التوقف", "جارٍ الضبط…", "إعداد التلفزيون شغّال الحين، جرّب بعده"):
+for w in ("أبداً (التلفزيون أوقف شاشة التوقف)", "ما تشتغل: التلفزيون موقّف شاشة التوقف", "جاري الضبط…", "إعداد التلفزيون شغّال الحين، جرّب بعده"):
     check("English and the marker for «" + w + "»", ("\n" + w + "\t") in en and 'S.n("' + w + '")' in words)
 nl = act.split('IDLE_NO_LINK = "')[1].split('";')[0]
 check("the no-link line has its English and marker", ("\n" + nl + "\t") in en and 'S.n("' + nl + '")' in words)

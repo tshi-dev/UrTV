@@ -32,10 +32,10 @@
 استبدال	Replace
 إضافة	Add
 بحث	Search
-فعّل خدمة إضافات تلفزيونك في إعدادات التلفزيون لتكتب في التطبيقات الأخرى	To type in other apps, turn on the UrTV Extras service in the TV’s settings
+فعّل إضافات تلفزيونك من إعدادات التلفزيون عشان تكتب في التطبيقات الثانية	To type in other apps, turn on UrTV Extras in the TV’s settings
 الإعدادات ← إمكانية الوصول ← إضافات تلفزيونك	Settings → Accessibility → UrTV Extras
-أين يُكتب النص؟	Where does the text go?
-يُكتب النص في الحقل النصي المفتوح، ويُضاف مهمةً إذا كانت شاشة المهام مفتوحة، وفي التطبيقات الأخرى يُكتب في حقلها بعد تفعيل خدمة إمكانية الوصول. ومن دون الخدمة: أندرويد لا يسمح لتطبيق بالكتابة داخل تطبيق آخر، فيُنسخ النص إلى حافظة التلفزيون.	It goes into the open text field, or becomes a task when Tasks is open. In other apps it goes into their field once the accessibility service is on. Without it, Android doesn’t let one app type into another, so the text is copied to the TV’s clipboard.
+وين يروح النص؟	Where does the text go?
+النص ينكتب في الخانة المفتوحة، وإذا كانت شاشة المهام مفتوحة ينضاف كمهمة. وفي التطبيقات الثانية ينكتب بعد ما تفعّل خدمة إمكانية الوصول. بدونها أندرويد ما يخلّي تطبيق يكتب داخل تطبيق ثاني، فننسخ النص على التلفزيون.	It goes into the open text box, or becomes a task when Tasks is open. In other apps it is typed once you turn on the accessibility service. Without it Android doesn’t let one app type into another, so we copy the text on the TV.
 ابحث في تطبيقات التلفزيون	Search TV apps
 المفضلة	Favorites
 بنفس ترتيب التلفزيون	Same order as the TV
@@ -85,11 +85,11 @@
 تأكيد	Confirm
 الوضع الداكن	Dark mode
 التحكم في التطبيقات الثانية متوقف: خدمة تلفزيونك مفعّلة لكن التلفزيون أوقفها بعد التحديث. أعد تشغيل التلفزيون مرة.	Control of other apps is stopped: the Your TV service is on, but the TV stopped it after the update. Restart the TV once.
-تطبيق آخر أمام الشاشة: فعّل خدمة إضافات تلفزيونك في إعدادات إمكانية الوصول بالتلفزيون لتصله الأزرار. الصوت وتشغيل/إيقاف تعمل دائمًا.	Another app is on screen: turn on the UrTV Extras service in the TV’s accessibility settings so the buttons reach it. Volume and Play/Pause always work.
+فيه تطبيق ثاني على الشاشة: فعّل إضافات تلفزيونك من إمكانية الوصول في التلفزيون عشان توصله الأزرار. الصوت وتشغيل/إيقاف تشتغل دايم.	Another app is on screen: turn on UrTV Extras in the TV’s accessibility settings so the buttons reach it. Volume and Play/Pause always work.
 ما قدرنا نحرك التركيز أو نضغط في هذا التطبيق الآن. جرّب رجوع أو افتح ما تريد بريموت التلفزيون.	We couldn’t move or press in this app just now. Try Back, or use the TV remote.
-شاشة السماح لا تُحرَّك من الجوال، استعمل ريموت التلفزيون.	The permission screen can’t be used from the phone. Use the TV remote.
-ما نجح الأمر.	That didn’t work.
-ما قبل التلفزيون هذه القيمة.	The TV didn’t accept this value.
+شاشة السماح ما تتحرك من الجوال، استخدم الريموت.	The permission screen can’t be used from the phone. Use the remote.
+ما ضبطت.	That didn’t work.
+التلفزيون ما قبلها.	The TV didn’t accept it.
 حدّث تطبيق شاشة تلفزيونك على التلفزيون.	Update the Your TV Screen app on the TV.
 التلفزيون ما حفظ البطاقات. أعد المحاولة، وإن تكرر حدّث تطبيق شاشة تلفزيونك.	The TV didn’t save the cards. Try again, and if it happens again, update the Your TV Screen app.
 اكتب الرقم السري أولًا.	Enter the PIN first.
@@ -99,32 +99,32 @@
 طلب غير مقبول.	Request not accepted.
 هناك طلب آخر ينتظر موافقة التلفزيون.	Another request is waiting for the TV.
 الرمز غلط أو انتهى.	Wrong or expired code.
-توقف التحكم لكثرة المحاولات الخاطئة.	Control stopped after too many wrong tries.
+وقف التحكم: محاولات غلط كثيرة.	Control stopped after too many wrong tries.
 ما وجد التلفزيون هذا التطبيق.	The TV couldn’t find this app.
-كُتب النص في الحقل.	Typed into the field.
+انكتب النص.	Typed into the field.
 انضاف النص كمهمة.	Added as a task.
-نُسخ النص إلى حافظة التلفزيون (لا يوجد حقل نصي مفتوح في شاشاتنا).	Copied to the TV’s clipboard (no text field is open on our screens).
+نسخنا النص على التلفزيون (ما فيه خانة كتابة مفتوحة في شاشاتنا).	We copied the text on the TV (no text box is open on our screens).
 فُتح على التلفزيون	Opened on the TV
 اكتب الرقم السري على التلفزيون	Enter the PIN on the TV
 ما فيه أذان الحين.	No adhan is playing.
 تمت الكتابة في التطبيق	Typed in the app
 فتحنا البحث في التطبيق بكلماتك	Searched the app for your words
-التطبيق الذي أمامك ما فيه خانة كتابة نقدر نكتب فيها. نسخنا النص على التلفزيون، والصقه من داخل التطبيق إن أمكن.	This app has no field we can type in. We copied the text on the TV: paste it in the app if you can.
+التطبيق اللي قدامك ما فيه خانة نقدر نكتب فيها. نسخنا النص على التلفزيون، والصقه من داخل التطبيق لو تقدر.	This app has no field we can type in. We copied the text on the TV: paste it in the app if you can.
 تمت الكتابة، والبحث يحتاج أندرويد ١١ أو أحدث	Typed. Search needs Android 11 or later
 تم الحفظ.	Saved.
 أُرسل.	Sent.
-جارٍ الفحص…	Checking…
+جاري الفحص…	Checking…
 تلفزيونك محدّث.	Your TV is up to date.
-يوجد تحديث جديد.	An update is available.
-يوجد تحديث جديد. اضغط ثبّت لينزّله التلفزيون ويتحقق منه.	An update is available. Press Install and the TV downloads and checks it.
-جارٍ التنزيل والتحقق من التوقيع…	Downloading and checking the signature…
+فيه تحديث جديد.	An update is available.
+فيه تحديث جديد. اضغط ثبّت وينزّله التلفزيون ويفحصه.	An update is available. Press Install and the TV downloads and checks it.
+ننزّله ونتأكد من توقيعه…	Downloading and checking the signature…
 أكّد التثبيت على التلفزيون بالريموت.	Confirm the install on the TV with the remote.
 تم التحديث.	Updated.
 تعذّر التحديث.	Update failed.
-لا يوجد اتصال بالإنترنت أو الملف غير متاح.	No internet, or the file isn’t available.
+ما فيه إنترنت، أو الملف مو موجود.	No internet, or the file isn’t there.
 انرفض: توقيع الملف غير توقيع التطبيق المثبّت.	Refused: the file’s signature differs from the installed app’s.
 رُفض: الملف ليس للتطبيق المطلوب.	Refused: the file is for another app.
-رُفض: الملف أو التطبيق بلا توقيع يمكن مقارنته.	Refused: the file or the app has no signature to compare.
+انرفض: الملف أو التطبيق ما له توقيع نقارنه.	Refused: the file or the app has no signature to compare.
 رُفض: تعذّرت قراءة الملف.	Refused: the file can’t be read.
 اسمح لتطبيق تلفزيونك بالتثبيت من إعدادات التلفزيون وجرّب مرة ثانية.	Allow Your TV to install apps in the TV’s settings, then try again.
 التحديث من التلفزيون ما يشتغل على هذا الجهاز. اطلب من مساعد الذكاء الاصطناعي على جهازك: حدّث تلفزيوني (github.com/tshi-dev/UrTV)	Updating from the TV doesn’t work on this device. Ask the AI assistant on your computer: update my TV (github.com/tshi-dev/UrTV)
@@ -133,7 +133,7 @@
 رفض مثبّت أندرويد الملف.	Android’s installer refused the file.
 المساحة ما تكفي.	Not enough storage.
 تعذّر تنزيل ملف التحديث.	Couldn’t download the update file.
-حدث خطأ غير متوقع أثناء التحديث.	Something went wrong during the update.
+صار خطأ وقت التحديث.	Something went wrong during the update.
 التلفزيون غير متصل بالواي فاي أو الإيثرنت.	The TV isn’t on Wi-Fi or Ethernet.
 نظام التلفزيون يمنع التثبيت.	The TV’s system blocks installs.
 يتعارض مع نسخة مثبّتة.	It conflicts with an installed version.
@@ -156,9 +156,9 @@
 أقل من دقيقة	under a minute
 \u0020و\u0020	,\u0020
 انتهت الجلسة. امسح الرمز من جديد.	Session ended. Scan the code again.
-جارٍ الاتصال…	Connecting…
-بانتظار موافقة التلفزيون: اضغط سماح بالريموت.	Waiting for the TV: press Allow on the remote.
-انتهت المهلة.	Timed out.
+جاري الاتصال…	Connecting…
+ننتظر موافقتك: اضغط سماح بالريموت.	Waiting for your OK: press Allow on the remote.
+خلص الوقت.	Time ran out.
 رفض التلفزيون الطلب.	The TV said no.
 عدد الجوالات المتصلة وصل حدّه.	Too many phones are connected.
 انتهى الطلب.	The request expired.
@@ -173,7 +173,7 @@
 بقي\u0020	Time left:\u0020
 الأسهم والاختيار والرجوع والرئيسية تعمل في التطبيق الذي أمامك	Arrows, OK, Back and Home work in the app on screen
 الرجوع والرئيسية تعمل في كل التطبيقات؛ الأسهم والاختيار تحتاج أندرويد ١٣ أو خدمة إضافات تلفزيونك	Back and Home work in every app. Arrows and OK need Android 13 or the UrTV Extras service
-يوجد تطبيق آخر أمام الشاشة. فعّل خدمة إضافات تلفزيونك (الإعدادات ← إمكانية الوصول) لتعمل الأسهم والاختيار والرجوع والرئيسية فيه. الصوت وتشغيل/إيقاف تعمل دائمًا.	Another app is on screen. Turn on the UrTV Extras service (Settings → Accessibility) to use the arrows, OK, Back and Home in it. Volume and Play/Pause always work.
+فيه تطبيق ثاني على الشاشة. فعّل إضافات تلفزيونك (الإعدادات ← إمكانية الوصول) عشان تشتغل فيه الأسهم والاختيار والرجوع والرئيسية. الصوت وتشغيل/إيقاف تشتغل دايم.	Another app is on screen. Turn on UrTV Extras (Settings → Accessibility) so the arrows, OK, Back and Home work in it. Volume and Play/Pause always work.
 الأذان الآن	Adhan now
 على التلفزيون الآن	On the TV now
 بث مباشر	Live
@@ -183,7 +183,7 @@
 متوقف مؤقتًا	Paused
 اختر القارئ والسورة ثم اضغط تشغيل.	Pick a reciter and a surah, then press Play.
 استئناف	Resume
-موعد الأذان القادم غير معروف الآن.	The next adhan time isn’t known yet.
+ما نعرف وقت الأذان الجاي للحين.	We don’t know the next adhan time yet.
 بعد\u0020	In\u0020
 ينتهي بعد\u0020	Ends in\u0020
 المؤقت متوقف.	The timer is off.
@@ -226,7 +226,7 @@
 يوم المهمة	Task day
 وقت المهمة	Task time
 # «محفظتي»'s own phone page (assets/phone/portfolio.html; src/phone_en.py writes portfolio.en.html)
-جارٍ الاتصال بالتلفزيون…	Connecting to the TV…
+جاري الاتصال بالتلفزيون…	Connecting to the TV…
 أعد المحاولة	Try again
 افتح صفحة الجوال	Open the phone page
 في محفظتك	In your portfolio
@@ -270,7 +270,7 @@
 صوتياتي	My sounds
 أدعية وأذاني	Duas and my adhan
 صوت وشاشة	Sound and screen
-إقران التلفزيون	Pair the TV
+ربط التلفزيون	Pair the TV
 رمز التصحيح اللاسلكي	Wireless debugging code
 الخروج من وضع الأطفال	Leave kids mode
 الأذان لكل صلاة	Adhan for each prayer

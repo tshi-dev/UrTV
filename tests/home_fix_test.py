@@ -70,20 +70,20 @@ check("4. AdbClient waits for the answer half a second at a time (Android 11+ to
       and "@Override public boolean cancelled() { return approval != null && approval.cancelled(); }" in host)
 check("4. the screen sees the prompt close (its focus back) and the runner counts «إلغاء» after 6 s with no answer; the words are the owner's; «جهّز كل شي» again",
       "r.promptClosed(System.currentTimeMillis())" in act and "CANCEL_GRACE_MS = 6000" in runner and "@Override public boolean cancelled() { return promptCancelled(host.now()); }" in runner
-      and 'CANCELLED_TEXT = "ضغطت «إلغاء». اضغط «جهّز كل شي» مرة ثانية واختر «السماح دائماً».' in runner and "if (e.retry)" in act)
-check("4. the setup page never closes by itself: its only finish() is «تم»", act.count("finish();") == 1 and act.index("finish();") > act.index('button(S.t("تم"))'))
+      and 'CANCELLED_TEXT = "ضغطت إلغاء. اضغط ابدأ مرة ثانية واختر السماح دائماً.' in runner and "if (e.retry)" in act)
+check("4. the setup page never closes by itself: its only finish() is «تم»", act.count("finish();") == 1 and act.index("finish();") > act.index('final TextView ok = button(whole ? S.t("يلا نبدأ") : S.t("تم"));'))
 # 5. the window
 oc = act[act.index("protected void onCreate(Bundle b)"):act.index("FrameLayout frame = page.page;") + 40]
 check("5. one box in the middle of the safe area for every page (4.4: sa.urtv.home.Box, the same size always, tests/compact_test.py)",
       "page = sa.urtv.home.Box.make(this," in oc and "FrameLayout frame = page.page;" in oc)
 check("5. the title stays at the top of the box and only what is under it scrolls, inside the box (no page-wide scroll that cut the card's top off)",
-      'page.title.setText(S.t("إعداد تلفزيوني"));' in oc and "setContentView(scroll)" not in act and "page.content.addView(body" in oc)
-qb = act[act.index("private void qrBeside("):act.index("private void qrBeside(") + 1600]
+      'setTitle(S.t("إعداد تلفزيوني"));' in oc and "words.addView(head, 0," in oc and "page.title.setText(title);" in act and "setContentView(scroll)" not in act and "page.content.addView(body" in oc)
+qb = act[act.index("private View qrBeside("):act.index("private View qrBeside(") + 1700]
 check("5. the QR on the LEFT of the screen in both languages, beside its words (the rescue block and the computer's way)",
       "row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);" in qb and qb.index("row.addView(card") < qb.index("row.addView(words")
-      and "qrBeside(words, RescueInfo.DOC_URL, sa.urtv.home.Compact.QR_DP);" in act and "qrBeside(words, HomeFails.GUIDE_URL, sa.urtv.home.Compact.QR_DP);" in act)
+      and "qrBeside(words, RescueInfo.DOC_URL, sa.urtv.home.Compact.QR_DP)" in act and "qrBeside(words, HomeFails.GUIDE_URL, sa.urtv.home.Compact.QR_DP)" in act)
 pv = text(SETUP / "SetupProgressView.java")
-check("5. the steps are plain words (no pills): the step now in the accent and bold, the others dim; no «·» between the counts and the time",
-      "p.state == NOW ? look.accent : p.state == FAILED ? look.warn : look.sub" in pv and '" · "' not in pv)
+check("5. the steps are plain words (no pills): a done step's line in the accent, the one now white and bold, the next ones dim; no «·» between the counts and the time",
+      "p.state == DONE ? look.accent : p.state == NOW ? look.text : p.state == FAILED ? look.warn : look.line" in pv and "text(14, p.state == NOW, p.state == FAILED ? look.warn : p.state == WAIT ? look.sub : look.text)" in pv and '" · "' not in pv)
 check("5. the mockup the owner sees is in docs/mockups/", (ROOT / "docs/mockups/setup-window-44.png").is_file())
 sys.exit(1 if failed else 0)

@@ -12,6 +12,21 @@
 
     <queries>
         <package android:name="sa.urtv.home" />
+        <!-- Google TV's own home: its settings have another menu (googleTv()); from Android 11 an app asks only about what is named here -->
+        <package android:name="com.google.android.apps.tv.launcherx" />
+        <!-- the fallback home shows the TV's apps and sees when the stock home is back -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
     </queries>
 
     <application

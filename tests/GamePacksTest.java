@@ -26,7 +26,7 @@ public final class GamePacksTest {
         check("«جديد»: from the day a pack is published for 21 days, not before its date, not after; no date, no tag",
             !q.get(0).isNew(dec3 - 1) && q.get(0).isNew(dec3) && q.get(0).isNew(dec3 + 21 * GamePacks.DAY_MS) && !q.get(0).isNew(dec3 + 22 * GamePacks.DAY_MS) && !q.get(1).isNew(dec3));
         long day = 24L * 3600 * 1000, now = 100 * day;
-        check("14 days: «تلقائي» goes after 14 days unused, not before; «احتفظ دائمًا» never; a pack never opened (0) is not judged",
+        check("14 days: «تلقائي» goes after 14 days unused, not before; «خلّه دايم» never; a pack never opened (0) is not judged",
             GamePacks.expired(GamePacks.AUTO, now - 15 * day, now) && !GamePacks.expired(GamePacks.AUTO, now - 13 * day, now) && !GamePacks.expired(GamePacks.KEEP, now - 500 * day, now) && !GamePacks.expired(GamePacks.AUTO, 0, now));
         check("room: a TV needs three times the pack and 400 MB free; a full TV is left alone",
             GamePacks.canDownload(500L << 20, 5_000_000) && !GamePacks.canDownload(100L << 20, 5_000_000) && !GamePacks.canDownload(500L << 20, 200_000_000L) && GamePacks.canDownload(700L << 20, 200_000_000L));

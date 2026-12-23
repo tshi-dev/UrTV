@@ -124,7 +124,7 @@ check("no side is written as a constant: Gravity.RIGHT/LEFT and a forced right-t
 for f in ("tilawah/MusicService.java", "tilawah/AdhanNotice.java"):
     check(f"{f}: speaks outside an Activity, so it reads «اللغة» first (S.init)", "sa.urtv.home.S.init(" in (HOME / f).read_text(encoding="utf-8"))
 parental = (HOME / "Parental.java").read_text(encoding="utf-8")
-check("the PIN prompt says the locked thing's name in «اللغة» (the screens pass their Arabic words)", 'S.t("%s مقفل بالرمز الأبوي", S.tv(name))' in parental)
+check("the PIN prompt says the locked thing's name in «اللغة» (the screens pass their Arabic words)", 'S.t("%s مقفل، يحتاج الرمز", S.tv(name))' in parental)
 cat = (HOME / "tilawah/Catalog.java").read_text(encoding="utf-8")
 check("a station is still found by its Arabic name (the computer's and the saved choice's key) whatever «اللغة» shows",
       "st.key = s.getString(\"name\");" in cat and "stations.get(i).key.equals(name)" in cat)

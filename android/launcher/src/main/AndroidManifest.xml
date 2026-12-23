@@ -498,14 +498,13 @@
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
         <!-- «أرسل تقرير» of the screensaver's settings: a few lines (the versions, Android, WebView) and a QR code to docs/share; nothing personal, nothing sent from here -->
-        <!-- 4.3 #53: a paired phone's short message, over what plays (see-through), 20 s; not exported: only the phone code starts it -->
+        <!-- 4.3 #53: a paired phone's short message, over what plays (see-through), 20 s; not exported: only the phone code starts it. No screenOrientation: Android 8.0 closes a see-through page that asks for one (R-691) -->
         <activity
             android:name=".MessageActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:launchMode="singleTop"
             android:taskAffinity="sa.urtv.home.message"
-            android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
         <!-- 4.3 UrTV Player's «تحديث» from inside it: sa.urtv.home.action.INSTALL_PLAYER (extra version_code), started for a result by the Player
              with its pinned certificate only (InstallPlayerActivity checks the caller); the same install path as «تطبيقات مقترحة» -->

@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
  * await=restart) BEFORE `reboot` is sent. This app runs on the TV it restarts, so it is killed while the TV goes down and nothing after `reboot`
  * runs; without the mark the TV's start did not resume the run. The restart line is said before the wait, not after it. A reading is never a
  * reason to stop: each heavy command has a time limit where the TV can set one (toybox timeout), a reading that fails ends the step with
- * «تعذّر القياس، كمّلنا.» (SetupRunner), and a low-memory TV is not asked for the whole system's `dumpsys meminfo`.
+ * «ما قدرنا نقيس، ومشينا بدونه.» (SetupRunner), and a low-memory TV is not asked for the whole system's `dumpsys meminfo`.
  */
 final class SetupMeasure {
     static final String PHASE = "measure-phase.txt", SUMMARY = "summary.md", KINDS = "measure-kinds.txt", TIMEOUT = "screen-off-timeout.txt";
@@ -29,7 +29,7 @@ final class SetupMeasure {
     static final int COMMAND_LIMIT_S = 20;
     /** A TV with less than this (kB of MemTotal, about 1 GB) is not asked for the whole system's `dumpsys meminfo` (read from the first line, no extra command). */
     static final long LOW_RAM_KB = 1_100_000;
-    static final String FAILED = "تعذّر القياس، كمّلنا.";
+    static final String FAILED = "ما قدرنا نقيس، ومشينا بدونه.";
     static final String LOW_RAM_SKIP = "(skipped: a low-memory TV)";
     /** measure.sh's batch, line for line. */
     static final String[] READ = {
@@ -103,7 +103,7 @@ final class SetupMeasure {
                 out.line("لم يقل التلفزيون رقم تشغيله، فلن نعيد تشغيله: نقيس الآن " + NO_RESTART + ".");
             } else {
                 // said first: the wait below is 15 s with nothing else on the screen (4.2: it looked stuck, then the TV went off)
-                out.line("نعيد تشغيل التلفزيون للقياس الدقيق بعد ثوانٍ. الإعداد يكمل وحده بعد التشغيل (حوالي 5 دقائق)؛ لا تطفئه.");
+                out.line("نعيد تشغيل التلفزيون للقياس الدقيق بعد ثوانٍ. بيطفي ويشتغل (حوالي 5 دقائق)، ونرجع نجهّزه وحدنا؛ لا تطفيه أنت.");
                 // Android writes what was disabled about 10 s after a change: a restart before that can lose it (optimize/settle.sh)
                 sleeper.sleep(PACKAGE_SETTLE_MS);
                 store.put(PHASE, label + " " + boot + "\n");   // BEFORE the restart: the resumed run knows it was sent, and never sends it twice

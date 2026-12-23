@@ -74,7 +74,7 @@ public final class SuggestedApps {
         new App("vlc", VLC, "VLC", "يشغّل الفيديو والصوت من ذاكرة USB ومن الشبكة", Kind.STORE, null, null, 21, false),
         // 4.3.1 Open Shelf (GPL-3.0, Android 9+): a store of open-source TV apps that installs from each project's GitHub releases. We only offer its own release file (one universal
         // APK, OpenShelf-<version>.apk, checked to be that package); nothing of it is bundled. Unticked and not a box of the setup. A third-party app we have not vetted: the line says so.
-        settingsOnly(new App("openshelf", OPENSHELF, "Open Shelf", "متجر لتطبيقات التلفزيون المفتوحة المصدر، يثبّتها من صفحاتها على GitHub. تطبيق من طرف ثالث، ما جرّبناه بأنفسنا. التطبيقات اللي يثبّتها على مسؤوليتك.", Kind.GITHUB,
+        settingsOnly(new App("openshelf", OPENSHELF, "Open Shelf", "متجر لتطبيقات التلفزيون المفتوحة المصدر، يثبّتها من صفحاتها على GitHub. التطبيق مو من عندنا وما جرّبناه بأنفسنا، واللي يثبّته على مسؤوليتك.", Kind.GITHUB,
             "wingedpanther/openshelf", "OpenShelf-[0-9.]+\\.apk", 28, false)),
     };
 
@@ -84,7 +84,7 @@ public final class SuggestedApps {
     public static final App PLAYER_APP;
 
     static {
-        App p = new App("player", PLAYER, "UrTV Player", "مشغّل تلفزيونك للفيديو والقوائم، من إصدارات تلفزيونك نفسها", Kind.MIRROR, PLAYER_REPO, PLAYER_FILE, 21, false);
+        App p = new App("player", PLAYER, "UrTV Player", "مشغّل الفيديو والقوائم من UrTV نفسه", Kind.MIRROR, PLAYER_REPO, PLAYER_FILE, 21, false);
         p.cert = PLAYER_CERT;
         p.tagPrefix = PLAYER_TAG;
         PLAYER_APP = p;

@@ -7,12 +7,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * «حزم المحتوى»: the packs of the games with their size, «احتفظ دائمًا» or «تلقائي» (a pack nobody opened for 14 days deletes itself and comes back when its game
+ * «حزم المحتوى»: the packs of the games with their size, «خلّه دايم» or «تلقائي» (a pack nobody opened for 14 days deletes itself and comes back when its game
  * opens) and «حذف الآن». Opened from the games list. docs/GAMES-PACKS.md.
  */
 public class GamePacksActivity extends GameActivity {
     private List<GamePacks.Pack> rows = new ArrayList<>();
-    private int sel, col, first;   // col: 0 «احتفظ دائمًا» / «تلقائي», 1 «حذف الآن»; first: the row at the top (the list scrolls)
+    private int sel, col, first;   // col: 0 «خلّه دايم» / «تلقائي», 1 «حذف الآن»; first: the row at the top (the list scrolls)
     private ReciterStore clips; private boolean reading; private static final String CLIPS = "reciter-clips";
     private boolean clips(GamePacks.Pack p) { return p.id.equals(CLIPS); }
     private boolean keep(GamePacks.Pack p) { return clips(p) ? clips.pack.keep() : GamePackStore.mode(this, p.id) == GamePacks.KEEP; }
@@ -58,7 +58,7 @@ public class GamePacksActivity extends GameActivity {
             root.addView(text(clip(p.name(en), 52, fresh ? 700 : 900), 52, L.ink, true), at(fresh ? 760 : 960, 64, 96, y));
             if (fresh) { TextView tag = centered(S.t("جديد"), 34, L.onSaff, true); tag.setBackgroundColor(L.saff); root.addView(tag, at(120, 48, 96 + 780, y + 8)); }
             root.addView(text((on ? S.t("محمّلة") : S.t("غير محمّلة")) + ": " + (clips(p) ? num(Math.round(bytes / 1e6f)) + " MB" : num(Math.max(1, Math.round(bytes / 1000f))) + " KB") + (clips(p) ? "   " + S.t("%s مقطع", num(clips.pack.count())) : p.count > 0 ? "   " + S.t("%s سؤال", num(p.count)) : ""), 36, L.ink(0xCC), false), at(960, 48, 96, y + 62));
-            root.addView(button(keep ? S.t("احتفظ دائمًا") : S.t("تلقائي"), sel == i && col == 0), at(360, 88, 1100, y));
+            root.addView(button(keep ? S.t("خلّه دايم") : S.t("تلقائي"), sel == i && col == 0), at(360, 88, 1100, y));
             root.addView(button(S.t("حذف الآن"), sel == i && col == 1), at(300, 88, 1480, y));
         }
         if (first > 0) root.addView(centered("▲", 36, L.ink(0xCC), true), at(64, 48, 1760, 188));            // more packs above

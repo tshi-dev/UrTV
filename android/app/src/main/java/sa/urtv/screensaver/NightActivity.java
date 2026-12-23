@@ -47,7 +47,7 @@ public class NightActivity extends GameActivity {
         names = in; who = new int[in.length]; for (int i = 0; i < who.length; i++) who[i] = phones.room.look(i);
         game = new NightGame(in.length, rnd); toRoles();
     }
-    /** «العب مرة أخرى»: the same people at once when every phone is still there, else the room opens again */
+    /** «العب من جديد»: the same people at once when every phone is still there, else the room opens again */
     private void again() {
         boolean all = onPhones(); if (all) for (int i = 0; i < phones.room.count(); i++) all &= phones.room.connected(i);
         if (all) { begin(phones.room.names().toArray(new String[0])); return; }
@@ -121,7 +121,7 @@ public class NightActivity extends GameActivity {
     }
     private void toNight() {
         go(Screen.NIGHT); java.util.Arrays.fill(chosen, false);
-        for (int i = 0; i < game.players; i++) if (game.alive[i]) sendPick(i); else out(i, S.t("خرجت من القرية"));
+        for (int i = 0; i < game.players; i++) if (game.alive[i]) sendPick(i); else out(i, S.t("طلعت من القرية"));
         effect(GameSounds.HOWL, .7f, 0); effect(GameSounds.CRICKETS, .35f, 2700);
         redraw();
     }
@@ -130,7 +130,7 @@ public class NightActivity extends GameActivity {
         if (game.phase == NightGame.Phase.END) { toEnd(); return; }
         go(Screen.DAY); effect(GameSounds.ROOSTER, .6f, 0);
         for (int i = 0; i < game.players; i++) {
-            if (!game.alive[i]) { out(i, i == game.outLast ? S.t("أخذك الذيب") : S.t("خرجت من القرية")); continue; }
+            if (!game.alive[i]) { out(i, i == game.outLast ? S.t("أخذك الذيب") : S.t("طلعت من القرية")); continue; }
             boolean asked = game.role[i] == NightGame.TRACKER; int t = game.asked;
             secret(i, !asked ? S.t("مين الذيب؟") : t < 0 ? S.t("ما سألت عن أحد") : game.askedWolf ? S.t("%s ذيب", names[t]) : S.t("%s مو ذيب", names[t]), asked ? S.t("هذا جواب قصّاص الأثر") : S.t("اسمع الكل قبل ما تصوّت"),
                 S.t("اضغط مطوّلًا وشوف خبر الصباح"), S.t("شفته"), S.t("تكلموا الحين"), false);
@@ -141,7 +141,7 @@ public class NightActivity extends GameActivity {
         game.startVote(); go(Screen.VOTE);
         voters = new ArrayList<>(); for (int i = 0; i < game.players; i++) if (game.alive[i]) voters.add(i);
         String[] opts = new String[voters.size()]; for (int i = 0; i < opts.length; i++) opts[i] = names[voters.get(i)];
-        for (int i = 0; i < game.players; i++) if (!game.alive[i]) out(i, S.t("خرجت من القرية")); else cards[i] = phones.room.card(i, GamePhoneRoom.VOTE, "", S.t("مين الذيب؟"), "", opts, null, voters.indexOf(i), "{" + faces(voters) + ",\"gr\":\"night\"}");
+        for (int i = 0; i < game.players; i++) if (!game.alive[i]) out(i, S.t("طلعت من القرية")); else cards[i] = phones.room.card(i, GamePhoneRoom.VOTE, "", S.t("مين الذيب؟"), "", opts, null, voters.indexOf(i), "{" + faces(voters) + ",\"gr\":\"night\"}");
         redraw();
     }
     private void toVoted() {
@@ -152,7 +152,7 @@ public class NightActivity extends GameActivity {
     private void toEnd() { go(Screen.END); play(QuizSound.FANFARE); redraw(); }
     private void nextNight() { game.nextNight(); toNight(); }
 
-    private String votedLine() { return game.voteOut < 0 ? S.t("ما اتفقتوا على أحد") : S.t("خارج القرية: %s", names[game.voteOut]); }
+    private String votedLine() { return game.voteOut < 0 ? S.t("ما اتفقتوا على أحد") : S.t("برا القرية: %s", names[game.voteOut]); }
     private String endLine() { return game.winner == NightGame.VILLAGE_WINS ? S.t("كسبت القرية") : game.winner == NightGame.WOLVES_WIN ? NightGame.wolvesFor(game.players) == 1 ? S.t("كسب الذيب") : S.t("كسبوا الذيابة") : S.t("خلصت اللعبة"); }
     /** after the vote and at the end the phones say what the TV says; the first phone that answers has the button that goes on */
     private void sendMoment() {
@@ -160,7 +160,7 @@ public class NightActivity extends GameActivity {
         for (int i = 0; i < game.players; i++) {
             boolean won = end && game.winner != 0 && (game.role[i] == NightGame.WOLF) == (game.winner == NightGame.WOLVES_WIN); int show = end || game.voteOut < 0 ? i : game.voteOut;
             phoneSay(i, end ? endLine() : votedLine(), end ? roleWord(i) : game.voteOut < 0 ? S.t("القرية كلها باقية") : S.t("الدور: %s", roleName(game.role[game.voteOut])), "",
-                i == by ? new String[] {end ? S.t("العب مرة أخرى") : S.t("كمّل")} : null, i == by ? new int[] {GO} : null, show, won ? GamePeople.WON : GamePeople.CALM);
+                i == by ? new String[] {end ? S.t("العب من جديد") : S.t("كمّل")} : null, i == by ? new int[] {GO} : null, show, won ? GamePeople.WON : GamePeople.CALM);
         }
         goCard = phones.room.stateId(by);
     }

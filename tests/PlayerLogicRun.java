@@ -105,7 +105,7 @@ public final class PlayerLogicRun {
                 && PlayerFault.code(1, -1007).equals("malformed") && PlayerFault.code(1, -1010).equals("unsupported")
                 && PlayerFault.code(100, 0).equals("server_died") && PlayerFault.code(1, 0).equals("unknown"));
         check("fault sentences say what failed, for a surah and for a station",
-                PlayerFault.message(false, 1, -1004).contains("تحميل السورة") && PlayerFault.message(true, 1, -1004).contains("البث")
+                PlayerFault.message(false, 1, -1004).contains("ما تحمّلت السورة") && PlayerFault.message(true, 1, -1004).contains("للبث")
                 && PlayerFault.message(false, 1, -1007).contains("السورة") && PlayerFault.message(true, 1, 0).contains("البث"));
 
         // ---- a held seek key: one seek per 250 ms, a fresh press always

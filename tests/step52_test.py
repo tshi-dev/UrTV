@@ -58,8 +58,8 @@ mact = src(SAVER / "MainActivity.java")
 check("the saver app's own page starts like the dream: SaverStart (picture, first frame, then the WebView), the same log lines, and its own snapshot capture",
       "SaverStart.begin(" in mact and "SaverSnapshot.capture(MainActivity.this" in mact)
 ca = src(SAVER / "QuizActivity.java"); room_ = src(SAVER / "QuizRoom.java"); page_ = src(ROOT / "assets/quiz/play.html")
-check("quiz: «جاوب الجميع» in the header of the reveal when it ended early (beside «الأسرع»); every sign of the bank (+ U+2212 × ÷, dashes) isolates the whole expression left to right; the phone follows the TV's digits (state dg)",
-      'S.t("جاوب الجميع")' in ca.split("String mt = ")[1][:700] and "u2212" in room_.split("MATH = ")[1][:300] and 'append(",\\"dg\\":")' in room_
+check("quiz: «الكل جاوب» in the header of the reveal when it ended early (beside «الأسرع»); every sign of the bank (+ U+2212 × ÷, dashes) isolates the whole expression left to right; the phone follows the TV's digits (state dg)",
+      'S.t("الكل جاوب")' in ca.split("String mt = ")[1][:700] and "u2212" in room_.split("MATH = ")[1][:300] and 'append(",\\"dg\\":")' in room_
       and "r.dg === 1" in page_ and "AR && !LATIN" in page_)
 sett = src(SAVER / "SettingsActivity.java")
 resm = sett.split("protected void onResume()")[1].split("\n    }\n")[0]

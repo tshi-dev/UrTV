@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261223221611">
+<meta name="urtv-build" content="20261223234230">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -1224,7 +1224,7 @@ html.frost #fb .fws b{font-size:calc(var(--u)*22)!important;font-size:max(calc(v
     <div class="week">
       <span class="frm"></span><span class="dia t"></span><span class="dia b"></span>
       <div class="hd" id="week-hd">هذا الأسبوع</div>
-      <ul id="week-list"><li class="empty">جارٍ التحميل…</li></ul>
+      <ul id="week-list"><li class="empty">جاري التحميل…</li></ul>
     </div>
   </section>
 
@@ -1244,7 +1244,7 @@ html.frost #fb .fws b{font-size:calc(var(--u)*22)!important;font-size:max(calc(v
     <div class="panel p-match">
       <div class="label" id="slot-label">المباريات</div>
       <div class="mrow" id="match-row">
-        <div class="none-week">جارٍ التحميل…</div>
+        <div class="none-week">جاري التحميل…</div>
       </div>
     </div>
   </footer>
@@ -2803,7 +2803,7 @@ i += two ? per : 1;
 return pages;
 }
 function matchesEmptyText(card){
-return MATCHES_LOADED ? (todayOnly(card) ? 'لا مباريات اليوم' : 'لا مباريات هذا الأسبوع') : MATCH_FAIL_AT && MATCH_FAILS >= FIRST_FAILS_SHOWN ? 'تعذّر التحديث' : 'جارٍ التحميل…';
+return MATCHES_LOADED ? (todayOnly(card) ? 'لا مباريات اليوم' : 'لا مباريات هذا الأسبوع') : MATCH_FAIL_AT && MATCH_FAILS >= FIRST_FAILS_SHOWN ? 'تعذّر التحديث' : 'جاري التحميل…';
 }
 const todayOnly = card => !!(CONFIG.matchesToday && card && card.kind === 'matches');
 const gameDay = (ev, t) => timeTbd(ev) && ev.dateEvent ? ev.dateEvent : FMT_DATE.format(new Date(t));
@@ -3281,7 +3281,7 @@ function staleMark(v){
 if(!v) return '';
 const old = v.at && Date.now() - v.at > DAY_MS;
 if(!v.bad && !old) return '';
-return v.at && !old ? fmtAgo(v.at) : 'غير محدّث';
+return v.at && !old ? fmtAgo(v.at) : 'مو محدّث';
 }
 let WITH_LINE = !CONFIG.widget && (CONFIG.mkBar || CONFIG.slot === 'markets');
 window.urtvMkBar = on => {
@@ -3678,7 +3678,7 @@ if(!rows.length){
 if(P === 'matches' && !MATCHES_LOADED && ul.firstElementChild && !ul.firstElementChild.classList.contains('empty')) return;
 if(P === 'matches' && ul.firstElementChild && ul.firstElementChild.classList.contains('empty') && ul.firstElementChild.textContent === matchesEmptyText(card)) return;
 ul.classList.remove('flip');
-setHTML(ul, `<li class="empty">${P === 'matches' ? matchesEmptyText(card) : P === 'tasks' ? 'لا مهام اليوم' : 'لا تتوفر بيانات الآن'}</li>`);
+setHTML(ul, `<li class="empty">${P === 'matches' ? matchesEmptyText(card) : P === 'tasks' ? 'لا مهام اليوم' : 'ما فيه بيانات الحين'}</li>`);
 return;
 }
 const per = card.cap || (P === 'matches' ? MATCH_ROWS : WEEK_ROWS);
@@ -3869,7 +3869,7 @@ const hours = nextHours(4).map(x => [x.k.replace(/\s.*$/, ''), x.v]);
 if(now || h) return {l: sdText('wx-city') || CONFIG.city, m: now ? now + ' ' + sdText('wx-desc') : `${ar(Math.round(h.temp))}° ${WX_CODES[h.code] || ''}`,
 s: d ? ['العظمى' + ` ${ar(Math.round(d.hi))}°`, 'الصغرى' + ` ${ar(Math.round(d.lo))}°`] : [], g: hours.length === 4 ? {h: hours} : null};
 }
-if(empty || !li) return {l, m: empty || 'جارٍ التحميل…', s: []};
+if(empty || !li) return {l, m: empty || 'جاري التحميل…', s: []};
 if((P === 'nextprayer' || P === 'prayers' || P === 'prayerrow') && PRAYERS.length){
 const q = couchPrayer();
 const gone = dayGone();
@@ -3936,7 +3936,7 @@ if(c.kind === 'album' && CONFIG.own){ setText(c.hd, CONFIG.albumTitle ? PANEL_TI
 if(!c.eff) continue;
 for(let k = 0; k < 14; k++){
 let f;
-try{ f = couchForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'لا تتوفر بيانات الآن', s: []}; }
+try{ f = couchForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'ما فيه بيانات الحين', s: []}; }
 if(BIG) f = CARDS.indexOf(c) ? couchFact(c, f) : Object.assign({}, f, {em: (f.s || []).filter(Boolean).slice(0, 2).join(' '), s: [], g: null});
 const s = (f.s || []).filter(Boolean).slice(0, 2);
 const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}${f.em && !f.t ? `<em dir="auto">${esc(f.em)}</em>` : ''}</div></div>${f.g || s.length ? `<div class="cfs">${f.g ? couchFig(f.g) : couchSides(s)}</div>` : ''}</li>`;
@@ -4076,7 +4076,7 @@ if(!c || c.kind === 'album' && CONFIG.own){ if(c) setText(c.hd, CONFIG.albumTitl
 if(!c.eff) return;
 for(let k = 0; k < 14; k++){
 let f;
-try{ f = heroForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'لا تتوفر بيانات الآن', s: [], x: []}; }
+try{ f = heroForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'ما فيه بيانات الحين', s: [], x: []}; }
 const s = f.s.filter(Boolean).join(HDOT), x = f.x.filter(p => p && p.k && p.v).slice(0, 5);
 const html = `<li class="hf"><div class="hl" dir="auto">${heroText(f.l)}</div><div class="hm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}</div>`
 + (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}${f.line ? couchFig(Object.assign({}, f.line, {c: ''})) : ''}</div>` : '') + (x.length ? `<div class="hx">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
@@ -5321,7 +5321,7 @@ weather:'الطقس', prayers:'أوقات الصلاة', today:'مباريات �
 feels:'المحسوسة', hum:'الرطوبة', wind:'الرياح', kmh:'%s كم/س', pct:'٪%s', live:'مباشر', ended:'انتهت', vs:'×',
 yesterday:'أمس', tday:'اليوم', tomorrow:'غدًا', g1:'مباراة واحدة', g2:'مباراتان', gFew:'%s مباريات', gMany:'%s مباراة',
 allOn:'كلها على %s', round:'الجولة %s', venue:'الملعب', channel:'القناة', withPrayer:'مع الصلاة', game:'المباراة',
-remind:'ذكّرني قبلها بنصف ساعة', reminded:'أُضيفت إلى المهام', follow:'أضف %s لفرقي', unfollow:'أزل %s من فرقي', followed:'أُضيف %s إلى فرقك', unfollowed:'أُزيل %s من فرقك', watch:'شاهد على %s', player:'شاهد المباراة', install:'ثبّت UrTV Player للمشاهدة', more:'مباريات اليوم وبكرة', failed:'ما قدرنا، جرّب مرة ثانية', sure:'اضغط مرة ثانية للتأكيد',
+remind:'ذكّرني قبلها بنصف ساعة', reminded:'انضافت للمهام', follow:'أضف %s لفرقي', unfollow:'شيل %s من فرقي', followed:'انضاف %s لفرقك', unfollowed:'شلنا %s من فرقك', watch:'شاهد على %s', player:'شاهد المباراة', install:'ثبّت UrTV Player للمشاهدة', more:'مباريات اليوم وبكرة', failed:'ما قدرنا، جرّب مرة ثانية', sure:'اضغط مرة ثانية للتأكيد',
 startsAfter:'تبدأ بعد وقت %s %s', startsBefore:'تبدأ قبل وقت %s %s', adhanAt:'أذان %s في الدقيقة %s منها', ago:'قبل %s', nextIn:'%s بعد %s',
 h1:'بساعة', h2:'بساعتين', hFew:'ب%s ساعات', hMany:'ب%s ساعة', m1:'بدقيقة', m2:'بدقيقتين', mFew:'ب%s دقائق', mMany:'ب%s دقيقة',
 am1:'ودقيقة', am2:'ودقيقتين', amFew:'و%s دقائق', amMany:'و%s دقيقة', taskText:'مباراة %s، تبدأ %s',
@@ -5330,15 +5330,15 @@ h2hAll:'%s %s فوز، %s تعادل، %s %s', h2hIn:'في %s مواجهة', h2h
 champs:'الأبطال', scorers:'الهدّافون',
 cTabs:'النادي|المباريات|النتائج|البطولات|المواجهات', places:'الأول|الثاني|الثالث|الرابع|الخامس|السادس|السابع|الثامن|التاسع|العاشر|الحادي عشر|الثاني عشر|الثالث عشر|الرابع عشر|الخامس عشر|السادس عشر|السابع عشر|الثامن عشر|التاسع عشر|العشرون',
 placeN:'المركز %s', standing:'%s في %s، %s نقطة من %s مباراة', lastTitle:'آخر بطولة: %s %s', inTable:'في الترتيب', nextGame:'المباراة القادمة', last5:'آخر خمس مباريات',
-tCols:'النادي|لعب|فاز|تعادل|خسر|له|عليه|الفارق|نقاط|آخر خمس مباريات', fWords:'فوز|تعادل|خسارة', fSay:'آخر خمس مباريات: %s', qvLine:'المركز %s، %s نقطة، لعب %s', qvCounts:'فاز %s، تعادل %s، خسر %s، له %s، عليه %s', qvPage:'صفحة النادي', qvH2h:'المواجهات', qvOn:'أضف لفرقي', qvOff:'أزل من فرقي',
+tCols:'النادي|لعب|فاز|تعادل|خسر|له|عليه|الفارق|نقاط|آخر خمس مباريات', fWords:'فوز|تعادل|خسارة', fSay:'آخر خمس مباريات: %s', qvLine:'المركز %s، %s نقطة، لعب %s', qvCounts:'فاز %s، تعادل %s، خسر %s، له %s، عليه %s', qvPage:'صفحة النادي', qvH2h:'المواجهات', qvOn:'أضف لفرقي', qvOff:'شيل من فرقي',
 qvHint:'أعلى وأسفل: النادي الذي فوقه وتحته، رجوع: الجدول', tAll:'الكل', tLive:'مع المباريات الجارية', tHome:'على أرضه', tAway:'خارج أرضه',
 zones:{acle:'دوري أبطال آسيا للنخبة', acl2:'دوري أبطال آسيا %s', ucl:'دوري أبطال أوروبا', uel:'الدوري الأوروبي', uecl:'دوري المؤتمر الأوروبي', po:'الملحق', down:'الهبوط'},
 myLeagues:'دورياتي', add:'أضف دوريًا أو فريقًا', manage:'إعدادات فرقي', noTeams:'ما تتابع فريقًا بعد', noLeagues:'ما تتابع دوريًا بعد', allLands:'كل الدول',
-lgTeams:'فرق هذا الدوري', lgOpen:'الترتيب والنتائج', followedL:'أُضيف %s إلى دورياتك', unfollowedL:'أُزيل %s من دورياتك', on:'متابَع', find:'ابحث عن فريق', found:'نتائج البحث', typeName:'اكتب اسم الفريق', full:'وصلت للحد: ٨ دوريات', fullL:'هذا الحد الأعلى: ٢٤ دوريًا حتى يبقى التلفزيون سريعًا. أزل دوريًا لتضيف غيره', fullT:'هذا الحد الأعلى: ٤٠ فريقًا حتى يبقى التلفزيون سريعًا. أزل فريقًا لتضيف غيره', fullT20:'وصلت للحد: ٢٠ فريقًا',
-warnL:'إضافة أكثر من ٨ قد تبطّئ التلفزيون إذا كان ضعيف. موافق مرة ثانية: أضف، أو رجوع', warnT:'إضافة أكثر من ٢٠ قد تبطّئ التلفزيون إذا كان ضعيف. موافق مرة ثانية: أضف، أو رجوع', choose:'اختر دوريًا',
+lgTeams:'فرق هذا الدوري', lgOpen:'الترتيب والنتائج', followedL:'انضاف %s لدورياتك', unfollowedL:'شلنا %s من دورياتك', on:'متابَع', find:'ابحث عن فريق', found:'نتائج البحث', typeName:'اكتب اسم الفريق', full:'وصلت للحد: ٨ دوريات', fullL:'الحد ٢٤ دوري عشان يبقى التلفزيون سريع. شيل دوري وأضف غيره', fullT:'الحد ٤٠ فريق عشان يبقى التلفزيون سريع. شيل فريق وأضف غيره', fullT20:'وصلت للحد: ٢٠ فريقًا',
+warnL:'أكثر من ٨ ممكن يبطّئ التلفزيون إذا كان ضعيف. موافق مرة ثانية يضيف، ورجوع يلغي', warnT:'أكثر من ٢٠ ممكن يبطّئ التلفزيون إذا كان ضعيف. موافق مرة ثانية يضيف، ورجوع يلغي', choose:'اختر دوريًا',
 h2hSum:'%s: %s %s فوز، %s تعادل، %s %s', h2h1:'آخر مواجهة', h2h2:'آخر مواجهتين', h2hN:'آخر %s مواجهات',
 marks:'فتخ', form:'آخر ٥', rank:'المركز %s',
-club:'صفحة الفريقين', last:'آخر النتائج', h2h:'المواجهات مع %s', see:'صفحة %s', loading:'جارٍ التحميل…', noData:'لا شيء هنا بعد', followT:'تابع %s', unfollowT:'ألغِ متابعة %s',
+club:'صفحة الفريقين', last:'آخر النتائج', h2h:'المواجهات مع %s', see:'صفحة %s', loading:'جاري التحميل…', noData:'ما فيه شي هنا', followT:'تابع %s', unfollowT:'ألغِ متابعة %s',
 };
 const fw = (s, ...a) => { let i = 0; return String(s).replace(/%(\d)\$s|%s|%%/g, (m, n) => m === '%%' ? '%' : String(n ? a[+n - 1] : a[i++])); };
 const FB_EN = document.documentElement.lang === 'en';

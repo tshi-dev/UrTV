@@ -21,8 +21,8 @@ ps = (APP / "GamePackStore.java").read_text(encoding="utf-8"); act = (APP / "Gam
 check("a pack is downloaded only when its game opens: not during a round, not when the TV is low on space, only after the sha256 matches (hashed as it is streamed to a temporary file), then renamed",
       "QuizBank.playing" in ps and "GamePacks.canDownload(" in ps and "GamePacks.hex(md.digest()).equals(p.sha)" in ps and "tmp.renameTo(file(app, p.id))" in ps and "tmp.length() == p.bytes" in ps)
 check("the packs come from urtv-data over Net (a size cap, no redirect) and nothing about the TV is sent", "tshi-dev/urtv-data/main/games/packs/" in ps and "Net.get(" in ps and "PACK_MAX" in ps and "getAndroidId" not in ps and "Build.SERIAL" not in ps)
-check("the packs screen lists size, «احتفظ دائمًا» / «تلقائي» and «حذف الآن»; the games list sweeps expired packs when it opens",
-      'S.t("حذف الآن")' in act and 'S.t("احتفظ دائمًا")' in act and 'S.t("تلقائي")' in act and "GamePackStore.sweep(this)" in gl)
+check("the packs screen lists size, «خلّه دايم» / «تلقائي» and «حذف الآن»; the games list sweeps expired packs when it opens",
+      'S.t("حذف الآن")' in act and 'S.t("خلّه دايم")' in act and 'S.t("تلقائي")' in act and "GamePackStore.sweep(this)" in gl)
 doc = (ROOT / "docs/GAMES-PACKS.md").read_text(encoding="utf-8") if (ROOT / "docs/GAMES-PACKS.md").exists() else ""
-check("docs/GAMES-PACKS.md says where packs live, the two modes, the 14 days, the low-storage rule and how a pack is built", all(w in doc for w in ("games/packs/", "احتفظ دائمًا", "14 days", "400 MB", "pack_bundle.py", "index.json")))
+check("docs/GAMES-PACKS.md says where packs live, the two modes, the 14 days, the low-storage rule and how a pack is built", all(w in doc for w in ("games/packs/", "خلّه دايم", "14 days", "400 MB", "pack_bundle.py", "index.json")))
 sys.exit(1 if failed else 0)

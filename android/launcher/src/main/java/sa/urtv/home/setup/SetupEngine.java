@@ -263,7 +263,7 @@ final class SetupEngine {
     /** 4.4 (R-608): Android 11 alone kills an app the moment this permission of it changes («REQUEST_INSTALL_PACKAGES changed»): the setup ended there, in its middle, and so did the undo */
     static final int KILLS = 30;
     private Result grantsSaid(List<String> bad) {
-        if (!bad.isEmpty()) return failed("لم يقبل التلفزيون بعض الأذونات (" + String.join("، ", bad) + "). أكمل الإعداد؛ تلك الميزات قد لا تعمل.");
+        if (!bad.isEmpty()) return failed("لم يقبل التلفزيون بعض الأذونات (" + String.join("، ", bad) + "). الإعداد يمشي عادي، بس ممكن هالميزات ما تشتغل.");
         return done("أعطينا تلفزيونك الأذونات اللازمة.");
     }
 
@@ -315,7 +315,7 @@ final class SetupEngine {
         remember(prev, intended);    // written BEFORE the commands: a run that dies half way is still undone by the undo
         if (!ClearGuard.off(sh, store, pkgs, intended)) return failed(ClearGuard.OVER);
         Set<String> nowOff = packages("pm list packages -d");
-        if (nowOff == null) return failed("أوقفنا التطبيقات لكن التلفزيون لم يؤكد القائمة. الزر «تراجع» يرجعها كلها بأمان.");
+        if (nowOff == null) return failed("أوقفنا التطبيقات لكن التلفزيون لم يؤكد القائمة. زر التراجع يرجعها كلها بأمان.");
         List<String> confirmed = new ArrayList<>();
         for (String p : intended) if (nowOff.contains(p)) confirmed.add(p);
         remember(prev, confirmed);   // the ledger holds what the TV says is off now
@@ -391,10 +391,10 @@ final class SetupEngine {
     Result screensaver() throws IOException {
         Set<String> pk = packages("pm list packages");
         if (pk == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فما غيّرنا شاشة التوقف.");
-        if (!pk.contains(SAVER)) return skipped("شاشة التوقف غير مثبّتة بعد: ثبّتها من «تحديث تلفزيوني» ثم أعد الإعداد. ما غيّرنا شيئاً.");
+        if (!pk.contains(SAVER)) return skipped("شاشة التوقف غير مثبّتة بعد: ثبّتها من تحديث تلفزيوني ثم أعد الإعداد. ما غيّرنا شيئاً.");
         int web = webviewMajor(text("dumpsys webviewupdate"));
         if (web < 0) return skipped("لم يقل التلفزيون نسخة WebView، فتركنا شاشة التوقف كما هي (النسخة القديمة لا تشغّلها). جرّب مرة ثانية.");
-        if (web < MIN_WEBVIEW) return skipped("نسخة WebView في التلفزيون قديمة (" + web + ") وشاشة التوقف تحتاج 80 أو أحدث. حدّث «Android System WebView» من متجر Play ثم أعد الإعداد.");
+        if (web < MIN_WEBVIEW) return skipped("نسخة WebView في التلفزيون قديمة (" + web + ") وشاشة التوقف تحتاج 80 أو أحدث. حدّث Android System WebView من متجر Play ثم أعد الإعداد.");
         // what the TV had, once, before anything is changed (null = it was never set)
         String savedBefore = store.get("screensaver-before.txt");
         if (savedBefore == null || savedBefore.trim().isEmpty()) {
@@ -406,7 +406,7 @@ final class SetupEngine {
         sh.run("settings put secure screensaver_components " + q(OURS_DREAM));
         sh.run("settings put secure screensaver_default_component " + q(OURS_DREAM));
         String got = setting("secure", "screensaver_components");
-        if (got == null || !got.contains(SAVER + "/")) return failed("التلفزيون لم يقبل شاشة التوقف؛ اخترها من إعدادات التلفزيون (شاشة التوقف). «تراجع» يرجع ما كان.");
+        if (got == null || !got.contains(SAVER + "/")) return failed("التلفزيون لم يقبل شاشة التوقف؛ اخترها من إعدادات التلفزيون (شاشة التوقف). زر التراجع يرجع ما كان.");
         store.put("saver-owned.txt", "1");   // 4.4 (R-475, SaverKeep.OWNED; written here as a name: the engine also runs on a plain JVM): our own hand-off: the keeper may put ours back if the TV resets it
         return done("فعّلنا شاشة التوقف.");
     }
@@ -589,7 +589,7 @@ final class SetupEngine {
     /** The line said with the Wi-Fi ask (4.3 A3): the count, and «forget them all» (Western digits: the screen writes them in the person's). */
     static String ownersLine(int owned, int all) {
         String n = owned > 1 ? owned + " من " + all + " شبكات واي فاي محفوظة" : all > 1 ? "شبكة من " + all + " شبكات واي فاي محفوظة" : "شبكة الواي فاي المحفوظة";
-        return n + " باسم «وسيط الإعداد». انسَ كل الشبكات المحفوظة في إعدادات التلفزيون ← الشبكة (كلها، لا الشبكة الحالية فقط)، ثم اتصل بشبكتك من جديد بكلمة المرور.";
+        return n + " باسم وسيط الإعداد. انسَ كل الشبكات المحفوظة في إعدادات التلفزيون ← الشبكة (كلها، لا الشبكة الحالية فقط)، ثم اتصل بشبكتك من جديد بكلمة المرور.";
     }
 
     /**
@@ -661,7 +661,7 @@ final class SetupEngine {
         int[] own = wifiOwners();
         if (own[0] == 0) return false;
         store.put(WIFI_ASK, (asked == null ? "" : asked) + "asked " + stamp + " owned=" + own[0] + "/" + own[1] + "\n");
-        if (asks(asked) > 0) out.line("المرة " + (asks(asked) + 1) + " من 3: الشبكة ما زالت باسم «وسيط الإعداد». غالباً بقيت شبكة محفوظة ما انسيتها: انسَ كل واحدة في القائمة، لا المتصل فيها بس.");
+        if (asks(asked) > 0) out.line("المرة " + (asks(asked) + 1) + " من 3: الشبكة ما زالت باسم وسيط الإعداد. غالباً بقيت شبكة محفوظة ما انسيتها: انسَ كل واحدة في القائمة، لا المتصل فيها بس.");
         out.line(ownersLine(own[0], own[1]));
         return true;
     }
@@ -748,7 +748,7 @@ final class SetupEngine {
                 }
             } else if (owner.equals("owned") && wasAsked) {
                 int[] own = wifiOwners();
-                out.line("شبكة الواي فاي ما زالت تتبع وسيط الإعداد (" + own[0] + " من " + own[1] + "؛ ما نُسيت كلها ورجع الاتصال من الإعدادات): نتركه شغّالاً كي لا تضيع الشبكة، ونكمل التبديل كما كان.");
+                out.line("شبكة الواي فاي ما زالت تتبع وسيط الإعداد (" + own[0] + " من " + own[1] + "؛ ما نُسيت كلها ورجع الاتصال من الإعدادات): نتركه شغّالاً كي لا تضيع الشبكة، ونمشي في التبديل كما كان.");
             } else {
                 out.line("وسيط الإعداد الأول في التلفزيون يملك شبكة الواي فاي المحفوظة (أو لم نعرف)، فنتركه شغّالاً كي لا تضيع الشبكة.");
             }
@@ -785,7 +785,7 @@ final class SetupEngine {
         journalStep("switch");
         HomeSwitch.Give given = giveUs(seen);
         if (given == HomeSwitch.Give.STOPPED) return stopped();
-        if (given == HomeSwitch.Give.REFUSED) return abort(stock, stockPkg, holder, "ما قبل التلفزيون تعيين «تلفزيونك» شاشة رئيسية." + wifiNote, false);
+        if (given == HomeSwitch.Give.REFUSED) return abort(stock, stockPkg, holder, "ما قبل التلفزيون تعيين تلفزيونك شاشة رئيسية." + wifiNote, false);
         if (trial) { journalStep("trial"); return new Result(Status.DONE, "trial"); }
         if (KEEP_STOCK_ON) {   // ours holds Home; the stock home and the wizard are left as they are
             sh.run("am force-stop com.android.tv.settings");
@@ -796,7 +796,7 @@ final class SetupEngine {
             journalStep("verify");
             if (homeKeyOpensOurs()) return finishHome(pk, "تلفزيونك الآن هو الشاشة الرئيسية. اضغط زر الرئيسية في الريموت للتأكد.");
             watchFor = new String[] {stock, stockPkg, holder};
-            out.line("زر الرئيسية ما زال يفتح الشاشة الأصلية في هذا التلفزيون: نجرّب «إضافات تلفزيونك» التي ترجّعك لتلفزيونك.");
+            out.line("زر الرئيسية ما زال يفتح الشاشة الأصلية في هذا التلفزيون: نجرّب إضافات تلفزيونك التي ترجّعك لتلفزيونك.");
             return new Result(Status.FAILED, "watch needed");
         }
         if (wizardListed) sh.run("pm disable-user --user 0 " + WRAITH);
@@ -853,7 +853,7 @@ final class SetupEngine {
         if (disable.code != 0) return abort(stock, stockPkg, holder, "ما قبل التلفزيون إيقاف الشاشة الرئيسية الأصلية.", false);
         HomeSwitch.Give given = giveUs(seen);
         if (given == HomeSwitch.Give.STOPPED) return stopped();
-        if (given == HomeSwitch.Give.REFUSED) return abort(stock, stockPkg, holder, "ما قبل التلفزيون تعيين «تلفزيونك» شاشة رئيسية.", false);
+        if (given == HomeSwitch.Give.REFUSED) return abort(stock, stockPkg, holder, "ما قبل التلفزيون تعيين تلفزيونك شاشة رئيسية.", false);
         sh.run("am force-stop com.android.tv.settings");
         sh.run("input keyevent KEYCODE_HOME");
         return null;
@@ -1058,10 +1058,10 @@ final class SetupEngine {
     }
 
     /** 4.4 (step 87): on a Google TV the Home key is the TV's own whatever the role says; the add-on's watch is what brings ours, so it must stay on */
-    static final String WATCH_OK = "زر الرئيسية يفتح تلفزيونك الآن عن طريق «إضافات تلفزيونك»: هذا التلفزيون يرسل زر الرئيسية لشاشته الأصلية دائماً، و«إضافات تلفزيونك» ترجّعك لتلفزيونك. خلّها مفعّلة. اضغط زر الرئيسية في الريموت للتأكد.";
+    static final String WATCH_OK = "زر الرئيسية يفتح تلفزيونك الآن عن طريق إضافات تلفزيونك: هذا التلفزيون يرسل زر الرئيسية لشاشته الأصلية دائماً، وإضافات تلفزيونك ترجّعك لتلفزيونك. خلّها مفعّلة. اضغط زر الرئيسية في الريموت للتأكد.";
 
     /** 4.4: Home still opens the stock home after the add-on was set up; our home stays the TV's home for everything else */
-    static final String WATCH_FAILED = "ما قدرنا نخلي زر الرئيسية يفتح تلفزيونك على هذا التلفزيون، وكل شيء غيره يشتغل: افتح تلفزيونك من أيقونته في صف التطبيقات. تلفزيونك بقي الشاشة الرئيسية، و«تراجع» يرجّع الأصلية.";
+    static final String WATCH_FAILED = "ما قدرنا نخلي زر الرئيسية يفتح تلفزيونك على هذا التلفزيون، وكل شيء غيره يشتغل: افتح تلفزيونك من أيقونته في صف التطبيقات. تلفزيونك بقي الشاشة الرئيسية، وزر التراجع يرجّع الأصلية.";
 
     /**
      * The add-on's service on, over this adb: what the TV had is kept once (EXTRAS_A11Y, «تراجع» puts it back), our entry added (the home's own entries of 4.3.2 and before
@@ -1071,11 +1071,11 @@ final class SetupEngine {
     Result enableWatch() throws IOException {
         String svc = sa.urtv.home.ExtrasWords.SERVICE;
         String list = lastLine(text("settings get secure enabled_accessibility_services")).trim(), sw = lastLine(text("settings get secure accessibility_enabled")).trim();
-        if (list.isEmpty() || sw.isEmpty()) return failed("التلفزيون لم يقل أي خدمات «تسهيل الاستخدام» مشغّلة، فما غيّرنا شيئاً.");
+        if (list.isEmpty() || sw.isEmpty()) return failed("التلفزيون لم يقل أي خدمات تسهيل الاستخدام مشغّلة، فما غيّرنا شيئاً.");
         String had = store.get(EXTRAS_A11Y);
         if (had == null || had.trim().isEmpty()) store.put(EXTRAS_A11Y, "list=" + list + "\nswitch=" + sw + "\n");
         String now = WatchList.with(list, svc);
-        if (now == null) return failed("قائمة «تسهيل الاستخدام» في هذا التلفزيون فيها ما لا نرسله، فما غيّرناها.");
+        if (now == null) return failed("قائمة تسهيل الاستخدام في هذا التلفزيون فيها ما لا نرسله، فما غيّرناها.");
         sh.run("settings put secure enabled_accessibility_services '" + now + "'");
         sh.run("settings put secure accessibility_enabled 1");
         // TCL's boot manager (TclAppBoot): after a restart it refused to bind the add-on («callee doesn't have OP_AUTO_START», step 88 T3). Both ops allowed,
@@ -1084,15 +1084,15 @@ final class SetupEngine {
         for (int i = 0; i < 3; i++) {
             sleeper.sleep(2500);
             String bound = text("dumpsys accessibility | grep -m1 'Bound services:'");
-            if (watchRuns(bound)) return done("«إضافات تلفزيونك» شغّالة.");
+            if (watchRuns(bound)) return done("إضافات تلفزيونك شغّالة.");
             if (i == 2) break;
             String rest = WatchList.without(now, svc);
             if (rest.isEmpty()) sh.run("settings delete secure enabled_accessibility_services");
             else sh.run("settings put secure enabled_accessibility_services '" + rest + "'");
             sh.run("settings put secure enabled_accessibility_services '" + now + "'");
-            out.line("التلفزيون ما شغّل «إضافات تلفزيونك» أول مرة: أطفأناها وشغّلناها من جديد.");
+            out.line("التلفزيون ما شغّل إضافات تلفزيونك أول مرة: أطفأناها وشغّلناها من جديد.");
         }
-        return failed("التلفزيون ما شغّل «إضافات تلفزيونك». افتح إعدادات التلفزيون ← تسهيل الاستخدام ← إضافات تلفزيونك، وأطفئها وشغّلها من جديد.");
+        return failed("التلفزيون ما شغّل إضافات تلفزيونك. افتح إعدادات التلفزيون ← تسهيل الاستخدام ← إضافات تلفزيونك، وأطفئها وشغّلها من جديد.");
     }
 
     /**
@@ -1137,12 +1137,12 @@ final class SetupEngine {
      * disarmed; if Home cannot be confirmed, both stay, so the safety switch keeps trying by itself.
      */
     private Result abort(String stock, String stockPkg, String holder, String why, boolean skipOnly) throws IOException {
-        return abort(stock, stockPkg, holder, why, skipOnly, " افتح «تلفزيونك» من صف التطبيقات.");
+        return abort(stock, stockPkg, holder, why, skipOnly, " افتح تلفزيونك من صف التطبيقات.");
     }
 
     private Result abort(String stock, String stockPkg, String holder, String why, boolean skipOnly, String action) throws IOException {
         if (homes.back(seen(stock), stock, holder, false)) {
-            String message = why + " رجّعنا الشاشة السابقة وتأكدنا أن «تلفزيونك» مو الشاشة الرئيسية." + action;
+            String message = why + " رجّعنا الشاشة السابقة وتأكدنا أن تلفزيونك مو الشاشة الرئيسية." + action;
             return skipOnly ? skipped(message) : failed(message);
         }
         return failed(why + " ما تأكدنا أي شاشة تفتح الآن، ومفتاح الأمان بيحاول يرجّع السابقة. انتظر 5 دقائق ثم اضغط زر الرئيسية في الريموت.");
@@ -1205,7 +1205,7 @@ final class SetupEngine {
         }
         String stock = COMPONENT.matcher(journal("stock")).matches() ? stockHome(res) : "";
         if (stock == null) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
-        if (stock.isEmpty()) return failed("سجل التبديل ناقص، فاضغط «تراجع».");
+        if (stock.isEmpty()) return failed("سجل التبديل ناقص، فاضغط تراجع.");
         if (!homes.back(was, stock, journalHolder(stock), false)) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
         return done("كان تبديل الشاشة الرئيسية قد انقطع؛ رجّعنا الشاشة الأصلية وتأكدنا منها.");
     }
@@ -1318,10 +1318,10 @@ final class SetupEngine {
         clearFile(SetupRunner.CLEARED);
         clearFile(HomeFails.FILE);   // 4.4 (step 88): a new start after «تراجع» begins with no memory of failed home switches
         String stock = stockHome(was.home);
-        if (stock == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فلم نمسّ الشاشة الرئيسية. جرّب «تراجع» مرة ثانية.");
+        if (stock == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فلم نمسّ الشاشة الرئيسية. جرّب التراجع مرة ثانية.");
         if (!stock.isEmpty()) {
-            if (!homes.back(was, stock, journalHolder(stock), true)) problems.add(triedAgain() ? "لم نتأكد من رجوع الشاشة الرئيسية الأصلية؛ تركنا مفتاح الأمان يعيد المحاولة. إن لم تظهر فاضغط «تراجع» مرة ثانية."
-                : "لم نتأكد من رجوع الشاشة الرئيسية الأصلية. إن لم تظهر فاضغط «تراجع» مرة ثانية.");
+            if (!homes.back(was, stock, journalHolder(stock), true)) problems.add(triedAgain() ? "لم نتأكد من رجوع الشاشة الرئيسية الأصلية؛ تركنا مفتاح الأمان يعيد المحاولة. إن لم تظهر فاضغط تراجع مرة ثانية."
+                : "لم نتأكد من رجوع الشاشة الرئيسية الأصلية. إن لم تظهر فاضغط تراجع مرة ثانية.");
         } else {
             problems.add("ما عرفنا الشاشة الرئيسية الأصلية، فاضغط زر الرئيسية؛ وإن لم يفتح شيء فاختر الشاشة من إعدادات التلفزيون (التطبيقات، التطبيقات الافتراضية).");
         }
@@ -1331,7 +1331,7 @@ final class SetupEngine {
         for (String p : ledger) sh.run("pm enable " + p);
         Set<String> off = packages("pm list packages -d");
         if (off == null) {
-            problems.add("أرجعنا التطبيقات لكن التلفزيون لم يؤكد القائمة؛ اضغط «تراجع» مرة ثانية.");
+            problems.add("أرجعنا التطبيقات لكن التلفزيون لم يؤكد القائمة؛ اضغط تراجع مرة ثانية.");
         } else {
             boolean again = false;
             for (String p : ledger) if (off.contains(p)) { sh.run("pm enable --user 0 " + p); again = true; }
@@ -1346,7 +1346,7 @@ final class SetupEngine {
                 for (String p : ledgerNames(store.get("community-applied.txt"))) if (keep.contains(p)) cb.append(p).append('\n');
                 store.put("community-applied.txt", cb.toString());
             }
-            if (!keep.isEmpty()) problems.add(keep.size() + " تطبيقاً لم يقبل التلفزيون تشغيله؛ جرّب «تراجع» مرة ثانية.");
+            if (!keep.isEmpty()) problems.add(keep.size() + " تطبيقاً لم يقبل التلفزيون تشغيله؛ جرّب التراجع مرة ثانية.");
         }
         // the protected features (optimize/reset.sh runs optimize/keep.sh here): only ever turned on; its own lines say what it found. Only after a
         // full setup (it saved backup.txt): the TV button's own setup never touched them, and its undo stays what it was
@@ -1380,9 +1380,9 @@ final class SetupEngine {
         // the screensaver timeout a measurement stretched (a run cut while it was), and what this setup installed (installed-by-us.txt): only that is removed
         new SetupMeasure(sh, store, out, sleeper).putTimeoutBack();
         List<String> stay = new SetupInstall(sh, null, null, store, out, sleeper).undo();
-        if (!stay.isEmpty()) problems.add("لم يقبل التلفزيون إزالة ما ثبّته الإعداد (" + String.join(" ", stay) + ")؛ اضغط «تراجع» مرة ثانية.");
+        if (!stay.isEmpty()) problems.add("لم يقبل التلفزيون إزالة ما ثبّته الإعداد (" + String.join(" ", stay) + ")؛ اضغط تراجع مرة ثانية.");
         // the tweaks last, as optimize/reset.sh does: exactly what the TV had (tweaks-journal.txt); nothing when the app never changed one
-        if (new SetupTweaks(sh, store, out).restore().status != Status.DONE) problems.add("لم يقبل التلفزيون إرجاع بعض إعدادات السرعة؛ اضغط «تراجع» مرة ثانية.");
+        if (new SetupTweaks(sh, store, out).restore().status != Status.DONE) problems.add("لم يقبل التلفزيون إرجاع بعض إعدادات السرعة؛ اضغط تراجع مرة ثانية.");
         if (!problems.isEmpty()) return failed(String.join(" ", problems));
         return done("رجّعنا تلفزيونك كما كان. تطبيق تلفزيونك يبقى مثبتاً؛ تقدر تحذفه من إعدادات التلفزيون (التطبيقات).");
     }
@@ -1452,12 +1452,12 @@ final class SetupEngine {
             String holds = resolveHome();
             if (holds.startsWith(SELF + "/")) homes.stockOff(seen(holds), stockPkg);   // never while the TV has no other home in front
             off = packages("pm list packages -d");
-            if (off == null || !off.contains(stockPkg)) return failed("ما قبل التلفزيون إيقاف الشاشة الأصلية. ما تغيّر شيء مهم؛ «رجّع واجهة المصنع» يرجّع كل ما أوقفناه.");
+            if (off == null || !off.contains(stockPkg)) return failed("ما قبل التلفزيون إيقاف الشاشة الأصلية. ما تغيّر شيء مهم؛ زر رجّع واجهة المصنع يرجّع كل ما أوقفناه.");
         }
         Result d = debloat();
         store.put(FACTORY, "on " + stamp + "\n");   // the stock home is off now: «رجّع واجهة المصنع» is offered even when the list step failed (review F2)
         if (d.status == Status.FAILED) return d;
-        return done("عطّلنا واجهة المصنع (تعطيل لا حذف). «رجّع واجهة المصنع» يرجّعها بضغطة وحدة.");
+        return done("عطّلنا واجهة المصنع (تعطيل لا حذف). زر رجّع واجهة المصنع يرجّعها بضغطة وحدة.");
     }
 
     /**
@@ -1469,10 +1469,10 @@ final class SetupEngine {
         List<String> problems = new ArrayList<>();
         HomeSwitch.Seen was = seen(resolveHome());
         String stock = stockHome(was.home);   // R-620
-        if (stock == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فلم نمسّ شيئاً. جرّب «رجّع واجهة المصنع» مرة ثانية.");
+        if (stock == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فلم نمسّ شيئاً. اضغط رجّع واجهة المصنع مرة ثانية.");
         if (!stock.isEmpty()) {
             if (!homes.back(was, stock, journalHolder(stock), true)) problems.add(triedAgain() ? "لم نتأكد من رجوع الشاشة الأصلية؛ تركنا مفتاح الأمان يعيد المحاولة."
-                : "لم نتأكد من رجوع الشاشة الأصلية. اضغط «رجّع واجهة المصنع» مرة ثانية.");
+                : "لم نتأكد من رجوع الشاشة الأصلية. اضغط رجّع واجهة المصنع مرة ثانية.");
         } else {
             problems.add("ما عرفنا الشاشة الأصلية؛ اضغط زر الرئيسية، وإن لم يفتح شيء فاختر الشاشة من إعدادات التلفزيون.");
         }
@@ -1480,7 +1480,7 @@ final class SetupEngine {
         for (String p : ledger) sh.run("pm enable " + p);
         Set<String> off = packages("pm list packages -d");
         List<String> keep = new ArrayList<>();
-        if (off == null) { keep.addAll(ledger); problems.add("أرجعنا التطبيقات لكن التلفزيون لم يؤكد القائمة؛ اضغط «رجّع واجهة المصنع» مرة ثانية."); }
+        if (off == null) { keep.addAll(ledger); problems.add("أرجعنا التطبيقات لكن التلفزيون لم يؤكد القائمة؛ اضغط رجّع واجهة المصنع مرة ثانية."); }
         else for (String p : ledger) if (off.contains(p)) keep.add(p);
         StringBuilder b = new StringBuilder();
         for (String p : keep) b.append(p).append('\n');

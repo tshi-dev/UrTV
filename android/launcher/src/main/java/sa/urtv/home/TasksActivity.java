@@ -72,11 +72,11 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
         ScrollView scroll = page.scroll;
         LinearLayout col = page.head;
         col.addView(Wide.hero(this, look, S.t("المهام")), right(dp(4)));
-        col.addView(text(S.t("اختيار على مهمة لإنجازها. اكتب مهمة جديدة في الخانة واضغط إضافة، أو اضغط تكلّم وقلها بصوتك. وتقدر تقول: خلصت … أو احذف …"), 14, "Regular", DIM), right(dp(10)));
+        col.addView(text(S.t("خلّصت مهمة؟ اضغط عليها اختيار. ولمهمة جديدة اكتبها واضغط إضافة، أو اضغط تكلّم وقلها بصوتك. وتقدر تقول: خلصت … أو احذف …"), 14, "Regular", DIM), right(dp(10)));
 
         field = new EditText(this);
         field.setId(View.generateViewId());
-        field.setHint(S.t("اكتب المهمة هنا أو أملها بميكروفون لوحة المفاتيح"));
+        field.setHint(S.t("اكتب المهمة هنا"));
         field.setHintTextColor(DIM);
         field.setTextColor(TEXT);
         field.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
@@ -142,7 +142,7 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
         scroll.setLayoutDirection(Dir.layout(!Dir.rtl()));
         setContentView(page.root);
 
-        if (!hasRecognizer()) noMic(S.t("الإدخال الصوتي غير متاح في هذا التلفزيون. اكتب المهمة في الخانة، أو استعمل ميكروفون لوحة المفاتيح"));
+        if (!hasRecognizer()) noMic(S.t("الإدخال بالصوت ما يشتغل على هالتلفزيون. اكتب المهمة في الخانة، أو استخدم مايك لوحة المفاتيح"));
     }
 
     @Override
@@ -238,7 +238,7 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
         boolean ok = loadOk;
         list.removeAllViews();
         if (!ok) status.setText(S.t("تطبيق شاشة التوقف غير مثبّت أو قديم"));
-        else if (texts.isEmpty()) list.addView(text(S.t("لا مهام اليوم"), 17, "Medium", DIM), right(0));
+        else if (texts.isEmpty()) list.addView(Wide.nothing(this, S.t("ما عندك مهام اليوم")), Wide.under(this, 0));
         View first = null, wanted = null;
         for (int i = 0; i < texts.size(); i++) {
             final String t = texts.get(i);
@@ -437,7 +437,7 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
         listenedAt = SystemClock.elapsedRealtime();
         try { startActivityForResult(speechIntent(), SPEECH); }
         catch (ActivityNotFoundException | SecurityException e) {
-            noMic(S.t("الإدخال الصوتي غير متاح في هذا التلفزيون. اكتب المهمة في الخانة"));
+            noMic(S.t("الإدخال بالصوت ما يشتغل على هالتلفزيون. اكتب المهمة في الخانة"));
             field.post(field::requestFocus);
         }
     }
@@ -447,7 +447,7 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
         super.onActivityResult(code, result, data);
         if (code == SPEECH && TaskVoice.micDead(result == RESULT_CANCELED && data == null, SystemClock.elapsedRealtime() - listenedAt)) {
             // a window that opened and closed at once with nothing (Google TV's search): the button would stay dead, so it goes
-            noMic(S.t("الإدخال الصوتي غير متاح في هذا التلفزيون (فتح وأغلق بلا صوت). اكتب المهمة في الخانة، أو استعمل ميكروفون لوحة المفاتيح"));
+            noMic(S.t("الإدخال بالصوت ما يشتغل على هالتلفزيون (فتح وقفل بدون صوت). اكتب المهمة في الخانة، أو استخدم مايك لوحة المفاتيح"));
             field.post(field::requestFocus);
             return;
         }

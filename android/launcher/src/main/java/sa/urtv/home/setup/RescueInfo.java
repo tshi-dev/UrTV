@@ -14,9 +14,9 @@ final class RescueInfo {
 
     static final String TITLE = "قبل ما نبدأ: لو صار شيء";
     static final String STEP1 = "1. اضغط زر الإعدادات في الريموت ← التطبيقات ← Downloader ← فتح.";
-    static final String STEP2_CODE = "2. اكتب الكود %s وثبّت «إنقاذ تلفزيونك».";
-    static final String STEP2_DOC = "2. ثبّت «إنقاذ تلفزيونك» برابطه في الدليل (امسح الرمز).";
-    static final String STEP3 = "3. افتحه واضغط «رجّع التلفزيون كما كان».";
+    static final String STEP2_CODE = "2. اكتب الكود %s وثبّت إنقاذ تلفزيونك.";
+    static final String STEP2_DOC = "2. ثبّت إنقاذ تلفزيونك برابطه في الدليل (امسح الرمز).";
+    static final String STEP3 = "3. افتحه واضغط رجّع التلفزيون كما كان.";
     static final String PHOTO = "صوّر هذه الشاشة بجوالك الحين، عشان تكون عندك لو احتجتها.";
 
     /** step 2 with the code when there is one */

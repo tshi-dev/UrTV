@@ -39,7 +39,7 @@ public class PrayerSoundActivity extends RowScreen {
         };
     }
 
-    @Override String hintText() { return S.t("حسنًا للاختيار: صامت، أو مثل الأذان العام، أو مؤذن، أو تسجيلي"); }
+    @Override String hintText() { return S.t("موافق للاختيار: صامت، أو مثل العام، أو مؤذن، أو تسجيلي"); }
 
     private String word(int prayer) {
         String c = prefs.prayerSound(prayer);

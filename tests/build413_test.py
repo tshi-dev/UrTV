@@ -47,7 +47,7 @@ bw = eng.split("boolean boundWithin(int ms) throws IOException {")[1].split("\n 
 check("2. bound is Android's own answer, read once a second", "dumpsys accessibility | grep -m1 'Bound services:'" in bw and "sleeper.sleep(1000);" in bw and "if (waited >= ms) return false;" in bw)
 sa = read("android/launcher/src/main/java/sa/urtv/home/setup/SetupActivity.java")
 hl = sa.split("private void homeLines(")[1].split("\n    }\n")[0]
-check("2. the result page reads the role and the add-on again once a second, up to 10 s, until both are fine", "homeLines(roleLine, watchLine, RESULT_RECHECK);" in sa and "RESULT_RECHECK = 10;" in sa
+check("2. the result page reads the role and the add-on again once a second, up to 10 s, until both are fine", "homeLines(roleLine, watchLine, stateOf(steps, \"home\") == SetupRunner.State.FAILED, RESULT_RECHECK);" in sa and "RESULT_RECHECK = 10;" in sa
       and "if ((ours && bound) || left <= 0" in hl and "postDelayed(" in hl and "left - 1" in hl)
 check("3. the guard window is 4 s", "static final long WINDOW_MS = 4_000," in read("android/launcher/src/main/java/sa/urtv/home/HomeWatch.java"))
 box = read("android/launcher/src/main/java/sa/urtv/home/Box.java")

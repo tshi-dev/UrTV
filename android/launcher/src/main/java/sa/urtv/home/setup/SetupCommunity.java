@@ -81,7 +81,7 @@ final class SetupCommunity {
     SetupEngine.Result apply(boolean careful) throws IOException {
         if (careful && ClearGuard.trial(store.trust()).isEmpty()) return done(HomeKeep.NOT_TESTED);   // outside the trial nobody asks the remote again
         Set<String> installed = tv.packages("pm list packages"), disabled = tv.packages("pm list packages -d");
-        if (installed == null || disabled == null) return failed("لم يقل التلفزيون أي التطبيقات عنده وأيها موقوف، فما طبّقنا قائمة المجتمع. اضغط «جهّز كل شي» مرة ثانية.");
+        if (installed == null || disabled == null) return failed("لم يقل التلفزيون أي التطبيقات عنده وأيها موقوف، فما طبّقنا قائمة المجتمع. اضغط ابدأ مرة ثانية.");
         CommunityMatch.Lists lists = CommunityMatch.parse(asset);
         if (lists.metas.isEmpty()) return skipped("قوائم المجتمع ليست في هذه النسخة من التطبيق، فما طبّقنا شيئاً منها.");
         // our lists know a TV when several of their TCL packages are on it (the Google ones are on every Android TV)
@@ -94,7 +94,7 @@ final class SetupCommunity {
         if (choice.meta == null) return done("ما وجدنا قائمة مجتمع لطراز تلفزيونك بالضبط، فما أوقفنا شيئاً منها (" + why(choice.why) + ").");
         out.line("قائمة المجتمع لهذا الطراز: " + choice.meta.name);   // which list was used, in the report (step 27: no line named it)
         Set<String> homes = homes(tv.text("cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2> /dev/null"));
-        if (homes.isEmpty()) return failed("لم يقل التلفزيون أي تطبيق شاشته الرئيسية، فما أوقفنا شيئاً من قائمة المجتمع. اضغط «جهّز كل شي» مرة ثانية.");
+        if (homes.isEmpty()) return failed("لم يقل التلفزيون أي تطبيق شاشته الرئيسية، فما أوقفنا شيئاً من قائمة المجتمع. اضغط ابدأ مرة ثانية.");
         List<String> pkgs = new ArrayList<>();
         for (String p : CommunityMatch.packages(choice.meta, Arrays.asList(SetupLists.KEEP), homes, installed)) if (!CommunityMatch.core(p) && !CommunityMatch.input(p)) pkgs.add(p);
         // what owners often want: left on, and asked
@@ -114,7 +114,7 @@ final class SetupCommunity {
             todo = withoutUnsafe(todo, careful);
             if (todo == null) {   // as community.sh: the third-party list is the least vetted, so without its one safety rating nothing of it is applied
                 store.put(OFFLINE, OFFLINE_SAID + "\n");
-                return skipped("قائمة المجتمع " + OFFLINE_SAID + " (فحص «UAD-ng» للتطبيقات غير الآمنة يحتاج الإنترنت). ما أوقفنا شيئاً منها؛ بقية الإعداد تكمل.");
+                return skipped("قائمة المجتمع " + OFFLINE_SAID + " (فحص UAD-ng للتطبيقات غير الآمنة يحتاج الإنترنت). ما أوقفنا شيئاً منها، والباقي يمشي عادي.");
             }
         }
         String base = choice.meta.name;
@@ -134,7 +134,7 @@ final class SetupCommunity {
         return done("أوقفنا " + off + " تطبيقاً من قائمة المجتمع لطراز تلفزيونك (CleanYourTV)" + (off < todo.size() ? "؛ " + (todo.size() - off) + " رفض التلفزيون إيقافها." : "."));
     }
 
-    static final String GUARD_SAID = "لم يقل التلفزيون أي التطبيقات تشغّل مداخل HDMI أو لوحة المفاتيح أو تفتح إعداداته وقنواته، فما أوقفنا شيئاً من قائمة المجتمع. أعد تشغيل التلفزيون ثم اضغط «جهّز كل شي» مرة ثانية.";
+    static final String GUARD_SAID = "لم يقل التلفزيون أي التطبيقات تشغّل مداخل HDMI أو لوحة المفاتيح أو تفتح إعداداته وقنواته، فما أوقفنا شيئاً من قائمة المجتمع. أعد تشغيل التلفزيون ثم اضغط ابدأ مرة ثانية.";
 
     /** disable.sh's input guard (InputGuard): the packages without those the TV says drive an input or are a keyboard; null when it did not say. */
     private List<String> guarded(List<String> pkgs) throws IOException {
@@ -164,7 +164,7 @@ final class SetupCommunity {
             for (java.util.Iterator<String> i = keep.iterator(); i.hasNext(); ) if (!"Recommended".equals(rated.get(i.next()))) i.remove();
             if (keep.size() < all) out.line("تركنا شغّالاً " + (all - keep.size()) + " تطبيقاً من القائمة ما نعرف أثرها على ريموت هذا التلفزيون.");
         }
-        if (!unsafe.isEmpty()) out.line("تركنا شغّالاً ما يصنّفه «UAD-ng» غير آمن: " + String.join(" ", unsafe));
+        if (!unsafe.isEmpty()) out.line("تركنا شغّالاً ما يصنّفه UAD-ng غير آمن: " + String.join(" ", unsafe));
         return keep;
     }
 
@@ -179,7 +179,7 @@ final class SetupCommunity {
     /** What the run left on and asks about: [package, the question in Arabic]. Only what is still asked (an answered one leaves the file). */
     static List<String[]> questions(SetupEngine.Store store) {
         List<String[]> q = new ArrayList<>();
-        for (String p : lines(store.get(ASK))) q.add(new String[] {p, "نوقف «" + p + "»؟ " + kind(p)});
+        for (String p : lines(store.get(ASK))) q.add(new String[] {p, "نوقف " + p + "؟ " + kind(p)});
         return q;
     }
 
@@ -221,6 +221,6 @@ final class SetupCommunity {
         StringBuilder b = new StringBuilder();
         for (String p : left) b.append(p).append('\n');
         store.put(ASK, b.toString());
-        return done(yes.isEmpty() ? "تركنا ما سألناك عنه شغّالاً." : "أوقفنا " + yes.size() + " مما وافقت عليه، و«تراجع» يرجعها.");
+        return done(yes.isEmpty() ? "تركنا ما سألناك عنه شغّالاً." : "أوقفنا " + yes.size() + " مما وافقت عليه، وزر التراجع يرجعها.");
     }
 }

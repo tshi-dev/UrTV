@@ -28,7 +28,7 @@ public class CountdownActivity extends MiniPage {
     /** what «بطاقاتك» does next: RESULT_OK puts the card in the place, GONE takes it out */
     static final int GONE = RESULT_FIRST_USER;
 
-    private static final int TOP = 230, ROWS_W = 680, ROW_H = 84, SAVE_H = 100, GAP = 10, CARD_W = 760, CARD_H = 160;
+    private static final int TOP = 230, ROWS_W = 840, ROW_H = 84, SAVE_H = 100, GAP = 10, CARD_W = 800, CARD_H = 160;
     static final String[] NAMES = {S.n("رحلتي"), S.n("إجازتي"), S.n("زواجي"), S.n("تخرّجي"), S.n("اختباراتي"), S.n("يوم ميلاد"), S.n("موعد مهم")};
     private static final String[] MONTHS = {S.n("يناير"), S.n("فبراير"), S.n("مارس"), S.n("أبريل"), S.n("مايو"), S.n("يونيو"), S.n("يوليو"), S.n("أغسطس"), S.n("سبتمبر"), S.n("أكتوبر"), S.n("نوفمبر"), S.n("ديسمبر")};
 

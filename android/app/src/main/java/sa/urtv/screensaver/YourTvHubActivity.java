@@ -113,7 +113,7 @@ public class YourTvHubActivity extends Activity {
         TextView title = new TextView(this);
         title.setText(Words.of("تلفزيونك"));
         title.setTextColor(look.text);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 44);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, large() ? 32 : 44);
         title.setTypeface(font("ThmanyahDisplay-Bold"));
         head.addView(title);
         page.addView(head);
@@ -169,12 +169,15 @@ public class YourTvHubActivity extends Activity {
     }
 
     /** One window: its mark at the start, its name and its line of now; the glass tile, the focus fill and ink of the settings' buttons */
+    /** the TV's large letters: the tiles' height is the screen's, so their words take less room for the second line to be whole (R-690) */
+    private boolean large() { return getResources().getConfiguration().fontScale > 1.1f; }
+
     private View card(final String[] w) {
         final LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setLayoutDirection(Dir.layout());
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(dp(24), dp(20), dp(28), dp(20));
+        card.setPadding(dp(24), dp(large() ? 8 : 20), dp(28), dp(large() ? 8 : 20));
         card.setFocusable(true);
         card.setClickable(true);
         card.setId(View.generateViewId());
@@ -193,7 +196,7 @@ public class YourTvHubActivity extends Activity {
         TextView n = new TextView(this);
         n.setText(Words.of(w[1]));
         n.setTextColor(look.text);
-        n.setTextSize(TypedValue.COMPLEX_UNIT_SP, 30);
+        n.setTextSize(TypedValue.COMPLEX_UNIT_SP, large() ? 24 : 30);
         n.setTypeface(font("Thmanyah-Medium"));
         n.setSingleLine(true);
         texts.addView(n);
@@ -203,11 +206,11 @@ public class YourTvHubActivity extends Activity {
         v.setTextColor(look.sub);
         v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         v.setTypeface(font("Thmanyah-Regular"));
-        v.setMaxLines(2);
+        v.setMaxLines(large() ? 1 : 2);
         v.setEllipsize(android.text.TextUtils.TruncateAt.END);
         v.setTextDirection(Dir.text());
         LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-2, -2);
-        vp.topMargin = dp(6);
+        vp.topMargin = dp(large() ? 0 : 6);
         texts.addView(v, vp);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1f);
         tp.setMarginStart(dp(24));
@@ -250,7 +253,7 @@ public class YourTvHubActivity extends Activity {
                 default: startActivity(new Intent(this, SettingsActivity.class));
             }
         } catch (RuntimeException e) {   // the home app missing or older: the window says so, the hub stays
-            Toast.makeText(this, Words.of("تعذّر الفتح"), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Words.of("ما انفتح"), Toast.LENGTH_SHORT).show();
         }
     }
 

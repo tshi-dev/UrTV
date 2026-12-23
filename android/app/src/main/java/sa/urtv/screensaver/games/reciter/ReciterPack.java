@@ -25,7 +25,7 @@ import java.util.concurrent.Executor;
  */
 public final class ReciterPack {
     public static final int SIZE = 100, KNOWN = 60;
-    /** nobody played for 14 days: the clips go (the packs' own rule), unless the person said «احتفظ دائمًا» */
+    /** nobody played for 14 days: the clips go (the packs' own rule), unless the person said «خلّه دايم» */
     public static final long UNUSED_MS = 14L * 24 * 3600 * 1000;
 
     /** the bytes `from`..`to` of a file of `size` bytes. An IOException: no network now, try later. Null: the server answered but this is not the file (another size, no ranges, gone). */

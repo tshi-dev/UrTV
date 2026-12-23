@@ -50,7 +50,7 @@ check("football games card: a club's name takes two lines and the league label w
 check("dist matches the source (src/build.py)", text(ROOT / "dist/tv.html").count("-webkit-line-clamp:2") >= 2 and text(ROOT / "dist/tv-en.html").count("-webkit-line-clamp:2") >= 2)
 check("markets (review R11): no file is read or parsed on the UI thread: onCreate takes the in-memory copy, the worker parses the copy on the TV and then loads, a loading note shows meanwhile",
       "data = MarketFile.last();" in mk and "MarketFile.cached(this)" not in mk and "deliver(gen, MarketFile.cached(app))" in mk and "deliver(gen, MarketFile.load(app, false))" in mk
-      and "private static volatile MarketData lastGood;" in text(HOME / "MarketFile.java") and 'loading ? S.t("جارٍ التحميل…")' in mk)
+      and "private static volatile MarketData lastGood;" in text(HOME / "MarketFile.java") and 'loading ? S.t("جاري التحميل…")' in mk)
 check("…and a result is dropped by a pause, a newer load, a finishing or destroyed page", "if (gen != loadGen || isFinishing() || isDestroyed()) return;" in mk and "loadGen++;   // a load still running" in mk)
 fav = text(HOME / "FavBar.java")
 check("favourites tray (review R10): it rests 40 px higher (94 from the bottom) so the lowered tray ends at 1026; the fully lowered state is tested in fav_bar_test", "REST_BOTTOM = BOTTOM + 40" in fav and "bar(FavBar.REST_BOTTOM)" in main)

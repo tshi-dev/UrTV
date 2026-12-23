@@ -153,7 +153,8 @@ final class PinPrompt {
             }
         }
         Button cancel = PinUi.button(a, S.t("إلغاء"));
-        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(-1, dp(a, 48));
+        cancel.setTextSize(17);   // as the other two words of the pad: whole with large letters (24 Dec 2026)
+        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(-1, dp(a, 54));
         ap.topMargin = dp(a, 12);
         keypad.addView(cancel, ap);
         cancel.setOnClickListener(v -> dialog.cancel());

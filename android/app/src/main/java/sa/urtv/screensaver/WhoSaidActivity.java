@@ -74,7 +74,7 @@ public class WhoSaidActivity extends ChoiceActivity {
         if (bank == null) { toast(S.t("قريبًا")); return; }
         if (!chosen) { screen = Screen.KIND; sel = 0; for (int i = 0; i < CARDS.length; i++) if (CARDS[i] == chips.picked("kind")) sel = i; redraw(); return; }
         if (byPhones()) {
-            if (allHere()) { beginPhones(phones.room.names().toArray(new String[0])); return; }   // «العب مرة أخرى» with the same people
+            if (allHere()) { beginPhones(phones.room.names().toArray(new String[0])); return; }   // «العب من جديد» with the same people
             closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP;
             redraw(); return;
         }
@@ -175,7 +175,7 @@ public class WhoSaidActivity extends ChoiceActivity {
             int s = game.team[p]; String head, words, note = "";
             if (end) { head = alone() ? S.t("جاوبت %s من %s", num(right), num(total)) : score.rank(s) == 1 && !score.nobody() ? game.teams > 0 ? S.t("فريقكم الأول") : S.t("أنت الأول") : game.teams > 0 ? S.t("خلصت اللعبة") : S.t("مركزك %s", num(score.rank(s))); words = game.teams > 0 ? S.t("نقاط فريقك: %s", num(score.points[s])) : S.t("نقاطك: %s", num(score.points[s])); }
             else { head = who(); note = ar(q.item.about); words = game.sideRight(s) ? game.teams > 0 ? S.t("جواب فريقك صح") : S.t("جوابك صح") : game.sideAnswer(s) < 0 ? S.t("ما فيه جواب") : game.teams > 0 ? S.t("فريقك اختار %s", ar(q.options.get(game.sideAnswer(s)))) : S.t("أنت اخترت %s", ar(q.options.get(game.sideAnswer(s)))); }
-            phoneSay(p, head, words, note, p == by ? new String[] {end ? S.t("العب مرة أخرى") : S.t("كمّل")} : null, p == by ? new int[] {GO} : null, p, GamePeople.CALM);
+            phoneSay(p, head, words, note, p == by ? new String[] {end ? S.t("العب من جديد") : S.t("كمّل")} : null, p == by ? new int[] {GO} : null, p, GamePeople.CALM);
         }
         momentBy = by; momentCard = phones.room.stateId(by);
     }

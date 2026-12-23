@@ -22,8 +22,8 @@ public final class WizardHomeRun {
               && on.contains("never turn the wizard off"));
         check("the catch off is said too", off != null && off.contains("catch is OFF") && off.contains("«تلفزيونك» tile"));
         check("no line when Home does not open the wizard", WizardHome.reportLine("sa.urtv.home/.MainActivity", true) == null && WizardHome.reportLine("?", true) == null);
-        check("the person's words name the tile and the add-on, no «·»", WizardHome.SAID_CATCH.contains("«تلفزيونك»") && WizardHome.SAID_CATCH.contains("«إضافات تلفزيونك»")
-              && !WizardHome.SAID_CATCH.contains("·") && !WizardHome.SAID_NO_CATCH.contains("·") && WizardHome.SAID_NO_CATCH.contains("«تلفزيونك»"));
+        check("the person's words name the tile and the add-on, no «·»", WizardHome.SAID_CATCH.contains("مربع تلفزيونك") && WizardHome.SAID_CATCH.contains("إضافات تلفزيونك")
+              && !WizardHome.SAID_CATCH.contains("·") && !WizardHome.SAID_NO_CATCH.contains("·") && WizardHome.SAID_NO_CATCH.contains("افتح تلفزيونك من مربعه"));
         System.out.println(failed == 0 ? "ALL PASS" : "FAILED " + failed);
         if (failed != 0) System.exit(1);
     }

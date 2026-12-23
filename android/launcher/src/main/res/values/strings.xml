@@ -13,9 +13,9 @@
     <string name="haram_live_detail">يفتح صفحة القناة الرسمية في تطبيقها أو المتصفح</string>
     <string name="haram_live_none">ما في تطبيق يفتح الرابط على هذا التلفزيون</string>
     <string name="now_playing">يُتلى الآن</string>
-    <string name="buffering">جارٍ التحميل…</string>
+    <string name="buffering">جاري التحميل…</string>
     <string name="no_connection">تعذر الاتصال</string>
-    <string name="retrying">انقطع البث، جارٍ إعادة المحاولة…</string>
+    <string name="retrying">انقطع البث، جاري إعادة المحاولة…</string>
     <string name="sleep_timer">مؤقت النوم</string>
     <string name="sleep_hint">سيتوقف الصوت بهدوء</string>
     <string name="sleep_off">إيقاف المؤقت</string>

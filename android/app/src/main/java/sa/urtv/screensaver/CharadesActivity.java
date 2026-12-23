@@ -79,7 +79,7 @@ public class CharadesActivity extends GameActivity {
     private void start() {
         if (words == null) { toast(S.t("قريبًا")); return; }
         if (chips.picked("phones") == 1) {
-            if (allHere()) { passes = 0; turns = new PhoneTurn(phones.room); begin(); return; }   // «العب مرة أخرى» with the same people
+            if (allHere()) { passes = 0; turns = new PhoneTurn(phones.room); begin(); return; }   // «العب من جديد» with the same people
             closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); return;   // the room of the round before is closed: its lobby could not start
         }
         closePhones();   // the switch is off: the remote plays alone, as it always did
@@ -212,7 +212,7 @@ public class CharadesActivity extends GameActivity {
             root.addView(centered(say, fitLine(say, 48, w), GameLook.LAMP, true), at(w, 74, x, 868));
             hints(S.t("اختيار"), S.t("ابدأ الوقت"), S.t("رجوع"), S.t("إيقاف مؤقت"));
         } else if (screen == Screen.TURN_END) {
-            float[] m = middle(game.timeUp ? S.t("انتهى الوقت") : S.t("انتهى الدور"), score, names, who, game.team, game.got > 0 ? GamePeople.WON : GamePeople.LOST); float x = m[0], w = m[1]; boolean word = game.word != null;
+            float[] m = middle(game.timeUp ? S.t("خلص الوقت") : S.t("خلص الدور"), score, names, who, game.team, game.got > 0 ? GamePeople.WON : GamePeople.LOST); float x = m[0], w = m[1]; boolean word = game.word != null;
             if (word) root.addView(card(S.t("الكلمة كانت: %s", game.word.text(en)), 90, GameLook.CARD, w, 270, 2), at(w, 270, x, 196));
             TextView got = card(S.t("جبتوا %s", num(game.got)), 150, GameLook.GOLD, w, word ? 330 : 400, 1); root.addView(got, at(w, word ? 330 : 400, x, word ? 500 : 300)); scene.pop(got);
             hints(S.t("اختيار"), S.t("كمّل"));

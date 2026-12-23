@@ -97,11 +97,11 @@ check("R: Android 12+ without the exact-alarm permission: the screen says the sa
 check("S: the safety switch retries with a growing wait, 30 s doubling, ten minutes at most", got.get("S") == "S 30 60 240 600 600", got.get("S"))
 check("T: putStockBack checks Home once before its first wait (a quick TV costs no sleep)", got.get("T") == "T sleeps=0", got.get("T"))
 check("H3: the journal says switching but ours is Home: confirmed done, the alarm cancelled", got.get("H3") == "H3 DONE done disarmed=2", got.get("H3"))
-restored = " رجّعنا الشاشة السابقة وتأكدنا أن «تلفزيونك» مو الشاشة الرئيسية. افتح «تلفزيونك» من صف التطبيقات."
+restored = " رجّعنا الشاشة السابقة وتأكدنا أن تلفزيونك مو الشاشة الرئيسية. افتح تلفزيونك من صف التطبيقات."
 verify = "الشاشة الرئيسية لم تفتح تلفزيونك."
 translations = (ROOT / "i18n/en/setup.tsv").read_text(encoding="utf-8")
 for key, expected in {
-    "RoleNotice": "ما قبل التلفزيون تعيين «تلفزيونك» شاشة رئيسية." + restored,
+    "RoleNotice": "ما قبل التلفزيون تعيين تلفزيونك شاشة رئيسية." + restored,
     "RollbackNotice": verify + restored,
     "SkipNotice": "هذا الجهاز لا يسمح بإيقاف شاشته الرئيسية الأصلية." + restored,
     "UnknownNotice": verify + " ما تأكدنا أي شاشة تفتح الآن، ومفتاح الأمان بيحاول يرجّع السابقة. انتظر 5 دقائق ثم اضغط زر الرئيسية في الريموت.",
@@ -222,7 +222,7 @@ check("4.4 (step 88): the home step never skips for HomeFails; the count is clea
 check("HF2 (4.4): a switch that worked starts the count again; two is the limit; nothing tried writes nothing", got.get("HF2") == "HF2 DONE count=0 true false false true", got.get("HF2"))
 act = (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupActivity.java").read_text(encoding="utf-8")
 check("4.4: the setup screen shows the computer's way with a QR to docs/SETUP-PROMPT.md once the switch failed twice (start and done screens)",
-      act.count("computerHelp();") == 2 and "qrBeside(words, HomeFails.GUIDE_URL, sa.urtv.home.Compact.QR_DP);" in act and "if (!HomeFails.givenUp(new FileStore(this).get(HomeFails.FILE))) return;" in act
+      act.count("computerHelp();") == 2 and "qrBeside(words, HomeFails.GUIDE_URL, sa.urtv.home.Compact.QR_DP)" in act and "if (!HomeFails.givenUp(new FileStore(this).get(HomeFails.FILE))) return false;" in act
       and 'GUIDE_URL = "https://github.com/tshi-dev/UrTV/blob/master/docs/SETUP-PROMPT.md"' in (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/HomeFails.java").read_text(encoding="utf-8"))
 check("S7 (4.3.3, A17): the wizard owns the saved Wi-Fi: the start screen does not ask about it, «تخلّص من واجهة المصنع» is offered and never names the wizard",
       got.get("S7") == "S7 owns=false refusal=none wizardInPlan=false wizardOff=false", got.get("S7"))
