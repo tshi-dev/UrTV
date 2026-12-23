@@ -236,12 +236,22 @@ public class CardsActivity extends MiniPage {
     // ---------------------------------------------------------------- the cards' own page, never seen: what each card says now
 
     /** the page with every card the tabs have, once; its words are taken a few times, kept, and it goes */
-    @SuppressLint("SetJavaScriptEnabled")
-    @SuppressWarnings("deprecation")
+    private int askTurn;
     private void ask() {
         if (web != null) return;
-        String kinds = String.join(",", CardsPlan.kinds(0, known, parts(), false));
-        String u = HomePage.fresh(this, HomeCardChoice.url(new String[] {cfg.fragment == null ? "" : parts(), kinds}));
+        final int turn = ++askTurn;   // a later ask (another list of cards) wins over one still on its way
+        final Context app = getApplicationContext();
+        final String wanted = HomeCardChoice.url(new String[] {cfg.fragment == null ? "" : parts(), String.join(",", CardsPlan.kinds(0, known, parts(), false))});
+        io.execute(() -> {   // the screensaver's newer page may be copied here (over 1 MB): never on the screen's thread
+            final String u = HomePage.fresh(app, wanted);
+            runOnUiThread(() -> { if (turn == askTurn && !isFinishing() && !isDestroyed()) ask(u); });
+        });
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @SuppressWarnings("deprecation")
+    private void ask(String u) {
+        if (web != null) return;
         WebView made = u == null || !u.contains("#") ? null : WebViews.make(this);
         if (made == null) return;   // no WebView on this TV: the kept words and the examples
         web = made;

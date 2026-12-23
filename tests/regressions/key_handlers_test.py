@@ -24,6 +24,7 @@ KEEPS_ALL = {
     "saver:MainActivity.dispatchKeyEvent": "the screensaver's preview: any key ends the preview (as the dream does), Back included",
     "launcher:BlackScreenActivity.dispatchKeyEvent": "4.4 «الشاشة السوداء» (the screen off while the Quran plays): any key but volume and mute closes it (BlackScreen.closesOn hands those on first); a key must never reach the player behind",
     "launcher:TrialActivity.dispatchKeyEvent": "4.4 the remote's trial: only the arrows and OK, and only while its squares have the focus (every other key, and down under the last row, went on before)",
+    "launcher:CardsActivity.dispatchKeyEvent": "4.4 «البطاقات»: only the four arrows reach its end (they walk the page by hand); every other key, Back included, went on before",
     "launcher:DockActivity.dispatchKeyEvent": "«ترتيب المفضلة» while an app is moved: its own keys end in return true, any other key went on before (FavEdit.owns, QA-5 fixed in 4.3.4)",
 }
 failed = 0
