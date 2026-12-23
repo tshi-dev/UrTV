@@ -30,6 +30,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
     /** our real home stays in front this long after the person's Home, before this page comes back over it */
     static final int HOME_SHOWN_MS = 6_000;
     private static final long OK_CLICK_MS = 1_500;
+    private static final int MORE = 1;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private HomeTrial.Stage shown;
@@ -149,6 +150,8 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
             Button dead = button(S.t("ريموتي ما يشتغل"), v -> HomeTrial.LIVE.no());
             row.addView(more); row.addView(dead);
             col.addView(row);
+            more.setId(MORE);
+            if (grid != null) grid.setNextFocusDownId(MORE);   // one arrow too many under the squares: the harmless button first
             if (first == null) {   // «اضغط زر الرئيسية» and «انتظر دقيقة»: an OK too many must not press «ريموتي ما يشتغل», so the words hold the focus and the buttons are one arrow away
                 first = col.getChildAt(0);
                 first.setFocusable(true);
@@ -177,7 +180,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
         if (way < 0 && !okKey(k)) return super.dispatchKeyEvent(e);
         if (e.getAction() != KeyEvent.ACTION_DOWN) return true;
         if (way >= 0) {
-            if (!squares.move(way)) return way == HomeTrial.Squares.DOWN && super.dispatchKeyEvent(e);   // under the last row: the buttons
+            if (!squares.move(way) && way == HomeTrial.Squares.DOWN) return super.dispatchKeyEvent(e);   // under the last row: the buttons. At the other edges the key ends here: Android took it to «ريموتي ما يشتغل», and the next «اختيار» ended the trial
         } else if (e.getRepeatCount() == 0 && squares.ok()) {
             count();
             if (squares.done()) HomeTrial.LIVE.done(shown);
