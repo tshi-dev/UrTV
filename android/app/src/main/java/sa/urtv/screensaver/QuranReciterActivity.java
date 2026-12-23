@@ -39,7 +39,8 @@ public class QuranReciterActivity extends ChoiceActivity {
     private ReciterGame.Question q; private String lastReciter = "";
     private boolean heard, repeated, replay; private long askMs, heardAt, pausedAt;
     private Runnable waiting; private int need;   // what starts when enough clips have come
-    private int seen; private long triedAt; private boolean renewing;
+    private int seen; private long triedAt; private boolean renewing, wantNew;   // `wantNew`: «نزّل الجديدة» was pressed; until the new hundred has taken the place of the old one, going on is asking for it again
+    private boolean asksNew() { return store.pack.finished() || wantNew && store.pack.complete(); }
     private Wave wave; private TimeBar bar; private String sent = ""; private int answers = -1; private VerseGate.State drawnState; private boolean drawnAdhan, cut;
 
     @Override protected String id() { return "reciter"; }
@@ -366,7 +367,7 @@ public class QuranReciterActivity extends ChoiceActivity {
         gameGround(); line(waiting != null ? S.t("نجهّز المقاطع") : S.t("ننزّل المقاطع"), 110, GameLook.WHITE, true, 1700, 170, 110, 110);
         line(S.t("نزل %s من %s", num(c), num(n)), 76, GameLook.LAMP, true, 1200, 120, 360, 340);
         FrameLayout f = new FrameLayout(this); f.setBackground(round(GameLook.soft(GameLook.WHITE, 0x33), 18)); f.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); View in = new View(this); in.setBackground(round(GameLook.GOLD, 18)); f.addView(in, new FrameLayout.LayoutParams(px(1200f * c / n), -1, rtl ? android.view.Gravity.RIGHT : android.view.Gravity.LEFT)); root.addView(f, scene.box(1200, 36, 360, 486));
-        String s = room ? S.t("المساحة ما تكفي على التلفزيون") : net ? p.finished() ? S.t("ما فيه نت. المقاطع القديمة باقية") : S.t("انقطع النت، ويكمّل من نفس المكان") : p.paused() ? S.t("التنزيل واقف") : waiting != null ? S.t("تبدأ اللعبة أول ما يجهز %s مقطع", num(need)) : S.t("%s من %s ميجا", num(Math.round(p.onDisk() / 1e6f)), mb(p.onDisk() + p.missingBytes()));
+        String s = room ? S.t("المساحة ما تكفي على التلفزيون") : net ? asksNew() ? S.t("ما فيه نت. المقاطع القديمة باقية") : S.t("انقطع النت، ويكمّل من نفس المكان") : p.paused() ? S.t("التنزيل واقف") : waiting != null ? S.t("تبدأ اللعبة أول ما يجهز %s مقطع", num(need)) : S.t("%s من %s ميجا", num(Math.round(p.onDisk() / 1e6f)), mb(p.onDisk() + p.missingBytes()));
         line(s, 46, GameLook.WHITE, false, 1500, 76, 210, 556);
         String a = waiting != null ? S.t("رجوع للإعدادات") : S.t("جهّز اللعبة"), b = stopped() ? S.t("كمّل التنزيل") : S.t("وقّف التنزيل");
         root.addView(pill(a, fitLine(a, 46, 380), sel == 0, true), scene.box(480, 128, 980, 720)); root.addView(pill(b, fitLine(b, 46, 380), sel == 1, false), scene.box(480, 128, 460, 720));
@@ -385,15 +386,15 @@ public class QuranReciterActivity extends ChoiceActivity {
                 if (v >= 0) { if (v != sel) { sel = v; redraw(); } return; }
                 if (screen == Screen.OFFER) { if (v == -2) { finish(); return; } store.pack.accept(System.currentTimeMillis()); triedAt = 0; }
                 else if (v == -2) { store.pack.delete(); screen = Screen.OFFER; sel = 0; redraw(); return; }
-                else { renewing = true; store.download(true); }
+                else { renewing = wantNew = true; store.download(true); }
                 waiting = null; screen = Screen.LOAD; sel = 0; redraw(); return;
             }
             case LOAD: {
                 if (back) { if (waiting == null) { finish(); return; } waiting = null; screen = Screen.SETUP; redraw(); return; }
                 int v = keyButtons(sel, 2, ok, dx != 0 ? dx : dy);
                 if (v >= 0) { if (v != sel) { sel = v; redraw(); } return; }
-                if (v == -1) { waiting = null; screen = store.pack.finished() && !store.loading() ? Screen.FINISHED : Screen.SETUP; redraw(); return; }
-                if (stopped()) { if (store.pack.finished()) { renewing = true; store.download(true); } else { store.pack.accept(System.currentTimeMillis()); triedAt = System.currentTimeMillis(); store.download(false); } } else { store.pack.pause(); }
+                if (v == -1) { waiting = null; wantNew = false; screen = store.pack.finished() && !store.loading() ? Screen.FINISHED : Screen.SETUP; redraw(); return; }
+                if (stopped()) { if (asksNew()) { renewing = true; store.download(true); } else { store.pack.accept(System.currentTimeMillis()); triedAt = System.currentTimeMillis(); store.download(false); } } else { store.pack.pause(); }
                 redraw(); return;
             }
             case END: {

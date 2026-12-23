@@ -27,14 +27,15 @@ final class Counts {
     private static SharedPreferences sp(Context c) { return c.getApplicationContext().getSharedPreferences("counts", Context.MODE_PRIVATE); }
     static boolean on(Context c) { return sp(c).getBoolean(ON, true); }
     static void setOn(Context c, boolean on) {
-        synchronized (LOCK) { turn++; sp(c).edit().clear().putBoolean(ON, on).putBoolean(ZADHM_NEW, true).apply(); }   // what the home app counted while it was off is not taken afterwards
+        final int mine;
+        synchronized (LOCK) { mine = ++turn; sp(c).edit().clear().putBoolean(ON, on).putBoolean(ZADHM_NEW, true).apply(); }   // what the home app counted while it was off is not taken afterwards
         final Context app = c.getApplicationContext();
-        Thread t = new Thread(() -> { if (on) zadhm(app, sp(app)); else homeOff(app); }, "counts");
+        Thread t = new Thread(() -> { if (on) zadhm(app, sp(app)); else homeOff(app, mine); }, "counts");
         t.setDaemon(true); t.start();
     }
     /** the home app's two sums go as well */
-    private static void homeOff(Context app) {
-        try { app.getContentResolver().call(Uri.parse("content://sa.urtv.home.nowplaying"), "counts_off", null, null); } catch (RuntimeException ignored) { }   // no home app, or an older one
+    private static void homeOff(Context app, int mine) {
+        synchronized (HOME) { if (still(mine)) try { app.getContentResolver().call(Uri.parse("content://sa.urtv.home.nowplaying"), "counts_off", null, null); } catch (RuntimeException ignored) { } }   // no home app, or an older one
     }
     private static long today() { long now = System.currentTimeMillis(); return CountRule.day(now, ZoneFix.tvZone().getOffset(now)); }
 

@@ -322,6 +322,19 @@ final class PrayerTimes {
         return c.getSharedPreferences("tilawah", Context.MODE_PRIVATE);
     }
 
+    private static String ishaKey;
+    private static long ishaAt;
+    /** a past day's Isha, with its correction from the network when that is still kept; worked out once, for the home asks each minute */
+    static synchronized long ishaOf(Context c, Calendar day, Place place) {
+        String saved = prefs(c).getString(key(day, place), null), k = key(day, place) + "|" + PrayerAdjust.text(place.adj) + "|" + saved;
+        if (!k.equals(ishaKey)) {
+            PrayerTimes t = of(day, place);
+            if (saved != null) t.apply(saved);
+            ishaAt = t.at[ISHA]; ishaKey = k;
+        }
+        return ishaAt;
+    }
+
     static String dayKey(Calendar day, Place place) { return key(day, place); }
 
     /** The day's key in the city's zone and for that city: a new city the same day asks Aladhan again. */

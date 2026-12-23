@@ -277,7 +277,7 @@ public abstract class GameActivity extends Activity {
         int k = rows[Math.min(pauseSel, rows.length - 1)];
         if (k == GO_ON) closePause();
         else if (k == SWITCH) switchWay();
-        else if (k == END_ROUND) { gone = pauseCard = false; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); onEndRound(); redraw(); }   // a hand-over that was up goes with the round
+        else if (k == END_ROUND) { gone = none = pauseCard = false; goneAt = 0; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); onEndRound(); redraw(); }   // a hand-over that was up goes with the round
         else finish();
     }
 
@@ -302,7 +302,7 @@ public abstract class GameActivity extends Activity {
     private void switchWay() {
         Runnable way = otherWay(); boolean toPhones = !onPhonesNow();
         if (toPhones && QuizActivity.lanAddress() == null) { toast(S.t("لا توجد شبكة محلية. وصّل التلفزيون بالواي فاي")); return; }   // the round is still there
-        if (goesOnWith(toPhones) == null) { gone = pauseCard = false; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); phonesPicked(toPhones ? 1 : 0); if (!toPhones) leaveRoom(); restart(way); return; }
+        if (goesOnWith(toPhones) == null) { gone = none = pauseCard = false; goneAt = 0; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); phonesPicked(toPhones ? 1 : 0); if (!toPhones) leaveRoom(); restart(way); return; }
         if (!toPhones) onRemote(); else if (openPhones()) { joining = phoneLobby = true; lobbyBtn = 0; redraw(); }
     }
     private void onRemote() { phonesPicked(0); closePhones(); goOn(null); }

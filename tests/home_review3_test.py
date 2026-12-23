@@ -97,6 +97,8 @@ else:
             r = subprocess.run(["java", "-Dstdout.encoding=UTF-8", "-cp", tmp + "/o", "sa.urtv.home.Review3Run", *tab], capture_output=True, text=True, encoding="utf-8")
             print(r.stdout, end="")
             failed += r.stdout.count("FAIL ") + (r.returncode != 0)
+times, parts = src(HOME / "tilawah/PrayerTimes.java"), src(HOME / "tilawah/DayParts.java")
+check("last night's Isha is worked out once, with its correction, not at every question of the home", "before = PrayerTimes.ishaOf(c, yesterday, place);" in parts and "if (!k.equals(ishaKey))" in times and "if (saved != null) t.apply(saved);" in body(times, "static synchronized long ishaOf("))
 home = src(HOME / "MainActivity.java")
 check("«كل التطبيقات»: with nothing under the row, down stays on it", "allAppsCard.setNextFocusDownId(last.getNextFocusDownId() == last.getId() ? allAppsCard.getId() : last.getNextFocusDownId());" in home)
 page = (ROOT / "src/template.html").read_text(encoding="utf-8"); part = page.split("const CARD_PART = {", 1)[1].split("};")[0]

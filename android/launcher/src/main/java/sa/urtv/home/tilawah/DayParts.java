@@ -55,7 +55,7 @@ public final class DayParts {
         if (now < t.at[PrayerTimes.FAJR]) {
             Calendar yesterday = Calendar.getInstance(ZoneFix.zone(place.tz), Locale.US);
             yesterday.add(Calendar.DAY_OF_MONTH, -1);
-            before = PrayerTimes.of(yesterday, place).at[PrayerTimes.ISHA];
+            before = PrayerTimes.ishaOf(c, yesterday, place);
         }
         return new DayParts(t.at[PrayerTimes.FAJR], t.at[PrayerTimes.DHUHR], t.at[PrayerTimes.ASR],
                 t.at[PrayerTimes.MAGHRIB], t.at[PrayerTimes.ISHA], before, label, clock, friday);
