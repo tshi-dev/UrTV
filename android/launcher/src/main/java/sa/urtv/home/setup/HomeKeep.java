@@ -69,7 +69,7 @@ final class HomeKeep {
     }
 
     /** the one line the setup says on such a TV (and the person sees on the setup screen) */
-    static final String LINE = "هذا التلفزيون يخرب فيه شيء مهم (الريموت أو التشغيل) إذا صارت شاشة غير شاشته هي الرئيسية، فتركنا شاشته الرئيسية كما هي. افتح تلفزيونك من أيقونته في صف التطبيقات.";
+    static final String LINE = "هذا التلفزيون (ريموته أو تشغيله) ما يضبط إلا مع شاشته الأصلية، فخلّيناها هي الرئيسية. افتح تلفزيونك من أيقونته في صف التطبيقات.";
 
     /** 4.4: such a TV where ours was the home already: it stays so */
     static final String OURS_STAYS = "تلفزيونك هو الشاشة الرئيسية في هذا التلفزيون من قبل ويشتغل، فتركناه كما هو.";

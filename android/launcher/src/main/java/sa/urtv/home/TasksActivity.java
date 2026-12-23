@@ -76,7 +76,7 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
 
         field = new EditText(this);
         field.setId(View.generateViewId());
-        field.setHint(S.t("اكتب المهمة هنا أو أملها بميكروفون لوحة المفاتيح"));
+        field.setHint(S.t("اكتب المهمة هنا"));
         field.setHintTextColor(DIM);
         field.setTextColor(TEXT);
         field.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
@@ -238,7 +238,7 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
         boolean ok = loadOk;
         list.removeAllViews();
         if (!ok) status.setText(S.t("تطبيق شاشة التوقف غير مثبّت أو قديم"));
-        else if (texts.isEmpty()) list.addView(text(S.t("لا مهام اليوم"), 17, "Medium", DIM), right(0));
+        else if (texts.isEmpty()) list.addView(Wide.nothing(this, S.t("ما عندك مهام اليوم")), Wide.under(this, 0));
         View first = null, wanted = null;
         for (int i = 0; i < texts.size(); i++) {
             final String t = texts.get(i);

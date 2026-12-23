@@ -147,14 +147,14 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 جارٍ القياس…	Measuring…
 تعذّر القياس: تأكد من الشبكة	Couldn’t measure: check the network
 اختيار على مهمة لإنجازها. اكتب مهمة جديدة في الخانة واضغط إضافة، أو اضغط تكلّم وقلها بصوتك. وتقدر تقول: خلصت … أو احذف …	Press OK on a task to mark it done. Type a new task in the box and press Add, or press Speak and say it. In Arabic you can also say done or delete
-اكتب المهمة هنا أو أملها بميكروفون لوحة المفاتيح	Type the task here, or dictate it with the keyboard’s mic
+اكتب المهمة هنا	Type the task here
 إضافة	Add
 🎤 تكلّم	🎤 Speak
 نعم	Yes
 لا	No
 الإدخال الصوتي غير متاح في هذا التلفزيون. اكتب المهمة في الخانة، أو استعمل ميكروفون لوحة المفاتيح	Voice input isn’t available on this TV. Type the task in the box, or use the keyboard’s mic
 تطبيق شاشة التوقف غير مثبّت أو قديم	The screensaver app is missing or out of date
-لا مهام اليوم	No tasks today
+ما عندك مهام اليوم	No tasks today
 أحذف %s؟	Delete %s?
 هذي المهمة منجزة	This task is already done
 تم: %s	Done: %s
@@ -198,7 +198,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 أُضيف %s	Added %s
 أسماء المصادر	Input names
 اضغط اختيار على أي مصدر وسمّه مثل ما تبي، مثل PS5. لو تركت الاسم فاضي يرجع اسم التلفزيون. ومن نفس المكان تضيفه للمفضلة أو تشيله.	Press OK on an input and name it as you like, for example PS5. Leave the name empty to bring back the TV’s name. There you can also add it to the favorites or take it off.
-التلفزيون ما أبلغ عن مصادر (HDMI أو غيرها).	The TV reported no inputs (HDMI or others).
+ما فيه أجهزة موصّلة على HDMI الحين	Nothing is plugged into HDMI right now
 اسم المصدر: %s	Input name: %s
 حفظ	Save
 الاسم حتى %s حرفاً في سطر واحد	A name of up to %s characters, on one line

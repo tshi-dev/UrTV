@@ -50,4 +50,10 @@ else:
                 n, res = line.rsplit("\t", 1)
                 check(n, res == "ok")
             check("every case ran", len(out.splitlines()) == 11, len(out.splitlines()))
+# R-691: Android 8.0 closes a see-through page that asks for an orientation («Only fullscreen opaque activities can request orientation»)
+import re
+for mod in ("app", "launcher", "extras", "rescue"):
+    man = (ROOT / f"android/{mod}/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+    bad = [re.search(r'android:name="([^"]+)"', a).group(1) for a in re.findall(r"<activity\b[^>]*>", man) if re.search(r"Translucent|Dialog|UrDialog", a) and "screenOrientation" in a]
+    check(f"R-691: no see-through page of {mod} asks for an orientation", not bad, bad)
 sys.exit(1 if failed else 0)

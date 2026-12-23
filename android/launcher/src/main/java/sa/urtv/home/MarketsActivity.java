@@ -273,7 +273,7 @@ public class MarketsActivity extends Activity {
         page.addView(text(S.t("الأسواق"), 27, "Medium", TEXT), new LinearLayout.LayoutParams(-2, -2));
         LinearLayout controls = new LinearLayout(this);
         controls.setGravity(Gravity.CENTER_VERTICAL);
-        controls.addView(liveSwitch(), new LinearLayout.LayoutParams(-2, dp(40)));
+        controls.addView(liveSwitch(), new LinearLayout.LayoutParams(-2, -2));   // as tall as its words, as its neighbour: 40 dp cut them with large letters
         fxBtn = ctlButton(S.t("صرف العملات"), v -> want(3));
         controls.addView(fxBtn, new LinearLayout.LayoutParams(-2, -2));   // its text's height plus its own padding (a fixed 40 dp cut the letters in half, step 28)
         ctl = new LinearLayout(this);

@@ -132,7 +132,7 @@ for n in ("ParentalActivity", "InputNamesActivity", "DockActivity", "TasksActivi
 for n in ("FamilyDnsActivity", "WatchNextActivity", "BackupActivity", "WhatsNewActivity", "InstallPlayerActivity"):
     check(f"{n}: the one box in the wide look", "Wide.box(this)" in bare[n + ".java"])
 for n in ("UpdateActivity", "InstallSaverActivity", "ExtrasActivity", "TeachKeyActivity", "SafeActivity", "FamilyDnsActivity", "WatchNextActivity", "BackupActivity"):
-    check(f"{n}: two columns, what to press beside the words", ".side()" in bare[n + ".java"])
+    check(f"{n}: two columns, what to press beside the words", ".side()" in bare[n + ".java"] or "SideCol.fresh(page)" in bare[n + ".java"])
 for n in ("UpdateActivity", "BetaNotes", "InputNamesActivity", "TeachKeyActivity", "CountdownActivity", "MarketsActivity", "DuaActivity"):
     check(f"{n}: its short question is the low, wide one (Ask)", re.search(r"new (?:sa\.urtv\.home\.)?Ask\(this, |new Ask\(a, ", bare[n + ".java"]))
 check("the short question: its icon before the words, the answers beside them, the first one focused after the words are read, unless another is the safe one",
@@ -144,4 +144,18 @@ check("the box is as tall as its taller column: buttons beside a short line are 
       "p.height = LayoutParams.WRAP_CONTENT;\n                super.onMeasure(w, h);\n                p.height = LayoutParams.MATCH_PARENT;\n                super.onMeasure(w, MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.EXACTLY));" in box)
 check("the PIN page, the markets' dialogs and the sleep timer are as wide as the box", "w.setLayout(Box.width(a)," in bare["PinPrompt.java"] and "w.setLayout(Box.width(this)," in bare["MarketsActivity.java"]
       and "window.setLayout(sa.urtv.home.Box.width(this)," in bare["PlayerActivity.java"])
+# R-692: the setup's first page. R-693: the rescue's pages
+check("R-692: an empty line takes no room on the setup's page (it made the page longer than its box, and the words had a focus nobody saw)",
+      "private void detail(String t) { detail.setText(t); detail.setVisibility(t.isEmpty() ? View.GONE : View.VISIBLE); }" in sa and sa.count("detail.setText(") == 1 and "page.content.addView(detail, right(0));\n        detail.setVisibility(View.GONE);" in sa)
+check("R-692: after the language changes the focus is on its button, and DOWN still leads to the tick box or «ابدأ»",
+      "page.focusFirst(agreed ? start : consent);" in sa and "again.requestFocus();" in sa and sa.index("page.focusFirst(agreed ? start : consent);") < sa.index("again.requestFocus();"))
+check("R-692: with large letters: what is said stands over «ابدأ», the tick brings «ابدأ» into view, and a longer column shows its bar and a faded edge",
+      sa.index("side.addView(note, right(dp(8)));") < sa.index("side.addView(start, right(0));") and "start.requestRectangleOnScreen(" in sa
+      and "s.setScrollbarFadingEnabled(false);" in side and "s.setVerticalFadingEdgeEnabled(true);" in side)
+check("R-692: a setup that stopped says «press ابدأ again», so its page has «ابدأ», first",
+      'if (full && e.bad) {' in sa and "page.focusFirst(again != null ? again : ok);" in sa)
+rm = text(ROOT / "android/rescue/src/main/AndroidManifest.xml")
+check("R-693: the rescue may ask about Google TV's home, the homes and the apps (Android 11 hides what is not named)",
+      all(x in rm[rm.index("<queries>"):rm.index("</queries>")] for x in ("com.google.android.apps.tv.launcherx", "category.HOME", "category.LAUNCHER", "category.LEANBACK_LAUNCHER")))
+check("R-693: the rescue's answer is in sight: the long ways close and the page goes to it", "all.setVisibility(View.GONE);\n            state.post(() -> state.requestRectangleOnScreen(" in ra)
 sys.exit(1 if failed else 0)

@@ -6,12 +6,13 @@ import android.widget.ScrollView;
 
 /**
  * 4.4 (the approved pictures 480 to 485): the second column of a setup page, made fresh: a short panel and the buttons. It is as tall as what is in it (Box gives it the words' height,
- * and a panel longer than the words would be cut), and with a larger font it scrolls with the focus. The rescue app uses it too (android/rescue/build.gradle).
+ * and a panel longer than the words would be cut), and with a larger font it
+ * scrolls with the focus: then its bar stays and its edge fades, so a button under it is not missed. The rescue app uses it too (android/rescue/build.gradle).
  */
-final class SideCol {
+public final class SideCol {
     private SideCol() { }
 
-    static LinearLayout fresh(sa.urtv.home.Box page) {
+    public static LinearLayout fresh(sa.urtv.home.Box page) {
         LinearLayout side = page.side();
         side.removeAllViews();
         ViewGroup.LayoutParams lp = side.getLayoutParams();
@@ -19,8 +20,10 @@ final class SideCol {
         side.setLayoutParams(lp);
         ScrollView s = new ScrollView(side.getContext());
         s.setFocusable(false);   // never a stop of its own: the buttons in it are
-        s.setVerticalScrollBarEnabled(false);
-        s.setClipToPadding(false);
+        s.setVerticalScrollBarEnabled(true);
+        s.setScrollbarFadingEnabled(false);
+        s.setVerticalFadingEdgeEnabled(true);
+        s.setFadingEdgeLength(Math.round(28 * side.getResources().getDisplayMetrics().density));
         LinearLayout in = new LinearLayout(side.getContext());
         in.setOrientation(LinearLayout.VERTICAL);
         in.setLayoutDirection(side.getLayoutDirection());

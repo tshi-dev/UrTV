@@ -102,7 +102,7 @@ public class ExtrasActivity extends Activity {
             : Wide.item(this, look, R.drawable.ic_lock, S.t("التطبيق المقفل يطلب الرمز"), S.t("لو فتحه زر في الريموت")), lp(12));
         col.addView(Wide.item(this, look, R.drawable.ic_bell, S.t("تنبيه المباراة والإقامة"), S.t("يظهر فوق التطبيق اللي تشاهده")), lp(12));
         col.addView(text(S.t("بعدها نفتح لك تسهيل الاستخدام عشان تشغّلها. تقدر تحذفها متى ما تبي، وتلفزيونك يشتغل بدونها."), 14, look.sub, "Thmanyah-Regular", start), lp(14));
-        LinearLayout side = page.side();
+        LinearLayout side = sa.urtv.home.setup.SideCol.fresh(page);   // it scrolls when large letters make it longer than the screen
         LinearLayout ask = Wide.panel(this, look);
         ask.addView(text(S.t("لو سألك Play Protect اختر تثبيت على أي حال. يسأل لأن الإضافة تستخدم تسهيل الاستخدام عشان تعرف أي تطبيق قدامك، وما تقرأ اللي تكتبه ولا ترسل شيئاً."),
             14, look.text, "Thmanyah-Regular", start));

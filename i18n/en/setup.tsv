@@ -105,7 +105,7 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 أول شيء نفحص التلفزيون ونعرض لك بالضبط وش بيتعطّل، وما نغيّر شيء قبل ما تتأكد مرتين.	First we check the TV and show you exactly what would be turned off. Nothing changes until you confirm twice.
 وتقدر ترجّع كل شيء بضغطة وحدة.	And you can bring everything back with one press.
 التلفزيون ما ردّ على اتصال التصحيح. أطفئ تصحيح USB وشغّله من إعدادات المطوّرين ثم جرّب.	The TV did not answer the debugging connection. Turn USB debugging off and on again in the developer options, then try again.
-التلفزيون رفض مفتاح التطبيق. من إعدادات المطوّرين اختر إلغاء تصريحات تصحيح USB ثم جرّب من جديد.	The TV rejected the app's key. In the developer options choose Revoke USB debugging authorizations, then try again.
+التلفزيون ما قبل طلبنا هالمرة. من إعدادات المطوّرين اختر إلغاء تصريحات تصحيح USB ثم جرّب من جديد.	The TV did not accept our request this time. In the developer options choose Revoke USB debugging authorizations, then try again.
 ما قدرنا نكلّم التلفزيون: تأكد من تفعيل تصحيح USB، وافصل أي كمبيوتر موصول بالتلفزيون عبر adb، ثم جرّب.	We could not talk to the TV: make sure USB debugging is on, disconnect any computer connected to the TV over adb, then try again.
 هذا التلفزيون ما عرض سؤال السماح بتصحيح USB لتطبيقنا، فما نقدر نسوّي هذه الخطوة منه. ما غيّرنا شيئًا، وUrTV يشتغل ممتاز بدونها. وإن كان جهاز آخر موصول بالتلفزيون عبر adb فافصله وجرّب.	This TV did not ask to allow USB debugging for our app, so we cannot do this step from here. We changed nothing, and UrTV works fine without it. If another device is connected to the TV over adb, disconnect it and try again.
 جرّب الإعداد بمساعد ذكي من الكمبيوتر	Try the setup with an AI helper on a computer
@@ -158,7 +158,7 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 انقطعت هذه الخطوة (أُعيد تشغيل التلفزيون أو أُغلق التطبيق) فما أعدناها وحدها.	This step was interrupted (the TV restarted or the app closed), so we did not repeat it automatically.
 اضغط ابدأ ونرجع لها.	Press Start and we get back to it.
 تلفزيونك صار الشاشة الرئيسية.	Your TV is now the Home screen.
-هذا التلفزيون يخرب فيه شيء مهم (الريموت أو التشغيل) إذا صارت شاشة غير شاشته هي الرئيسية، فتركنا شاشته الرئيسية كما هي. افتح تلفزيونك من أيقونته في صف التطبيقات.	On this TV something important breaks (the remote or the start) when another home screen is the main one, so we left its own home screen as it is. Open UrTV from its tile in the apps row.
+هذا التلفزيون (ريموته أو تشغيله) ما يضبط إلا مع شاشته الأصلية، فخلّيناها هي الرئيسية. افتح تلفزيونك من أيقونته في صف التطبيقات.	This TV (its remote or its start) only works well with its own home screen, so we kept that one. Open UrTV from its tile in the apps row.
 ما أوقفنا أي تطبيق في هذا التلفزيون: ما جرّبنا نظامه بعد، وبعض التطبيقات يحتاجها الريموت أو المداخل.	We turned no app off on this TV: we have not tested its system yet, and the remote or the inputs may need some of the apps.
 ما نعطّل واجهة المصنع في هذا التلفزيون: ما جرّبنا نظامه بعد، وتعطيلها في بعض التلفزيونات يوقف الريموت أو التشغيل. ما تغيّر شيء.	We do not turn the maker's home off on this TV: we have not tested its system yet, and on some TVs that stops the remote or the start. Nothing changed.
 الشاشة الأصلية بقيت كما هي: تلفزيونك ما يصير الشاشة الرئيسية إلا بعد تجربة الريموت. افتحه من أيقونته في صف التطبيقات.	The TV's own home stays as it is: UrTV becomes the home screen only after a test of the remote. Open it from its tile in the apps row.

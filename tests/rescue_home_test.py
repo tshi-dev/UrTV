@@ -24,7 +24,7 @@ a = alias.group(1) if alias else ""
 check("the rescue's manifest: one activity-alias sa.urtv.home.setup.RescueHome, OFF (enabled=false), MAIN + HOME + DEFAULT, onto FallbackHomeActivity",
       man.count("<activity-alias") == 1 and 'android:name="sa.urtv.home.setup.RescueHome"' in a and 'android:enabled="false"' in a
       and 'android:targetActivity="sa.urtv.home.setup.FallbackHomeActivity"' in a and "android.intent.category.HOME" in a and "android.intent.category.DEFAULT" in a, a)
-check("no other component of the rescue answers HOME (the rescue screen stays in the apps list only)", man.count("android.intent.category.HOME") == 1)
+check("no other component of the rescue answers HOME (the rescue screen stays in the apps list only)", re.sub(r"<queries>.*?</queries>", "", man, flags=re.S).count("android.intent.category.HOME") == 1)
 gradle = text(ROOT / "android/rescue/build.gradle")
 rh = text(SETUP / "RescueHome.java")
 check("RescueHome's alias is the manifest's, in the rescue's package (applicationId)", "applicationId 'sa.urtv.rescue'" in gradle

@@ -159,6 +159,14 @@ public final class Wide {
         return t;
     }
 
+    /** a list with nothing in it: its one line in the middle of the empty side, not a small word in its corner */
+    public static TextView nothing(Context c, String s) {
+        TextView t = text(c, s, 20, "Medium", GlassSource.look(c).sub);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, dp(c, 56), 0, dp(c, 56));
+        return t;
+    }
+
     public static LinearLayout.LayoutParams under(Context c, int topDp) {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
         p.topMargin = dp(c, topDp);

@@ -26,7 +26,7 @@ check("the page made again (the language, a remote that connects) keeps the pers
       and act.index('b.getStringArrayList("picks")') < act.index('agreed = b.getBoolean("agreed")') < act.index("        show();\n"))
 check("the box stands before the button and says beside it what is sent and what is not", act.index("side.addView(consent, ") < act.index("side.addView(start, ")
       and 'two(S.t("أوافق: إذا تعثّر الإعداد توصلكم تفاصيله"), S.t("نوع التلفزيون وخطوات الإعداد ووين وقف. بدون اسمك ولا حساباتك ولا تطبيقاتك ولا شبكتك، وإذا مشى تمام ما يوصل شي."))' in box)
-check("no tick, no start, and why is said in one line under the button", 'note(S.t("علّم المربع أول، وبعدها نبدأ الإعداد."));' in go and act.index("side.addView(start, ") < act.index("side.addView(note, ") and "start.setAlpha(agreed ? 1f : 0.45f);" in box)
+check("no tick, no start, and why is said in one line over the button (R-692: under it large letters pushed it out of sight)", 'note(S.t("علّم المربع أول، وبعدها نبدأ الإعداد."));' in go and act.index("side.addView(note, ") < act.index("side.addView(start, ") and "start.setAlpha(agreed ? 1f : 0.45f);" in box)
 check("no id of the TV, no network, no account is read", not re.search(r"ANDROID_ID|SERIAL|getMacAddress|WifiInfo|SSID|AccountManager|getInstalled|Settings\.Secure", send + src["ProblemReport"]))
 check("a report that fails never ends a run, and is not made on the run's or the screen's thread", "} catch (RuntimeException ignored) { }   // a report is never worth a run" in run and "new Thread(() -> ProblemSender.note(app, wrong, whole)" in src["SetupHost"] and "new Thread(() -> {" in send)
 doc = (ROOT / "docs/PROBLEM-REPORTS.md").read_text(encoding="utf-8")

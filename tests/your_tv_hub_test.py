@@ -39,7 +39,7 @@ check("the markets and the matches open the home app's own pages (class names as
 check("4.3.1: the home's «تلفزيونك» paths (the control center's row, the Settings key, the clean home's button) open the hub, one window at once with an extra, and an older screensaver without the hub gets its settings",
       'SAVER_PKG + ".YourTvHubActivity"' in home and 'SAVER_PKG + ".SettingsActivity"' in home and 'hub.putExtra("open", window)' in home)
 check("the same page as the settings: GlassSource.page, the 44 sp title «تلفزيونك», 8 dp inside, 5 % under the hint, 12 dp between the tiles, the glass tile's focus (GlassPaint.card 14)",
-      "GlassSource.page(this, root)" in hub and "TypedValue.COMPLEX_UNIT_SP, 44" in hub and "page.setPadding(dp(8), dp(32), dp(8), dp(16))" in hub
+      "GlassSource.page(this, root)" in hub and "TypedValue.COMPLEX_UNIT_SP, large() ? 32 : 44" in hub and "fontScale > 1.1f" in hub and "page.setPadding(dp(8), dp(32), dp(8), dp(16))" in hub
       and "heightPixels * 0.05f" in hub and "GlassPaint.card(card, look, 14)" in hub and "setMarginEnd(dp(12))" in hub and "bottomMargin = dp(12)" in hub)
 check("the grid walks by explicit focus ways in both directions (index 0 is the start side: right in Arabic, left in English), no wrapping",
       all(f in hub for f in ("c.setNextFocusUpId(", "c.setNextFocusDownId(", "c.setNextFocusLeftId(cards.get(rtl ? toEnd : toStart).getId());", "c.setNextFocusRightId(cards.get(rtl ? toStart : toEnd).getId());")))

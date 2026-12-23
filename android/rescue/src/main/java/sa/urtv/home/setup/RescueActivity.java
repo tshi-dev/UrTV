@@ -137,7 +137,14 @@ public class RescueActivity extends Activity {
         catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException e) { return false; }
     }
 
-    private void say(final String s) { runOnUiThread(() -> state.setText(s)); }
+    /** the answer to the press, in sight: the long ways are closed and the words start at their top */
+    private void say(final String s) {
+        runOnUiThread(() -> {
+            state.setText(s);
+            all.setVisibility(View.GONE);
+            state.post(() -> state.requestRectangleOnScreen(new android.graphics.Rect(0, 0, state.getWidth(), state.getHeight())));
+        });
+    }
 
     private void start() {
         if (working) return;

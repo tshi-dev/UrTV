@@ -109,6 +109,7 @@ public class SetupActivity extends Activity {
         page.content.addView(status, right(dp(8)));
         detail = text("", 14, "Regular", DIM);
         page.content.addView(detail, right(0));
+        detail.setVisibility(View.GONE);   // empty: no line of its own (it pushed the start page over its box: the words had the focus and nothing showed it)
         foot = row();
         words.addView(foot, right(0));
         FrameLayout frame = page.page;
@@ -173,7 +174,7 @@ public class SetupActivity extends Activity {
             clock.removeCallbacks(secondTick);
             ticking = false;
             page.scroll.scrollTo(0, 0);   // 4.4: the box never changes its size (Box); a new page starts at its top
-            detail.setText("");
+            detail("");
             if (want.equals("plan")) buildPlan(r);
             else if (want.equals("progress")) buildProgress(r);
             else if (want.equals("wifi")) buildWifi();
@@ -226,10 +227,10 @@ public class SetupActivity extends Activity {
         if (goesOn) add(text(S.t("بدينا قبل وما خلصنا. اضغط ابدأ ونمشي من وين وقفنا."), 17, "Medium", GOLD), dp(12));
         boolean helped = computerHelp();   // 4.4: the switch failed twice here: the computer's way (the rest of the setup still runs, without the home step)
         offers = column();
-        offers.addView(fact(sa.urtv.home.R.drawable.ln_home, S.t("شاشة رئيسية جديدة"), S.t("تطبيقاتك وصلاتك ومبارياتك قدامك")), right(dp(12)));
-        offers.addView(fact(sa.urtv.home.R.drawable.ln_moon, S.t("شاشة توقّف حلوة"), S.t("صور وساعة إذا ارتاح التلفزيون")), right(dp(12)));
-        offers.addView(fact(sa.urtv.home.R.drawable.ln_fast, S.t("تلفزيون أخف"), S.t("نوقف التطبيقات الزايدة")), right(dp(12)));
-        offers.addView(fact(sa.urtv.home.R.drawable.ln_back, S.t("ترجع متى ما بغيت"), S.t("كل شي يرجع زي ما كان بضغطة")), right(dp(8)));
+        offers.addView(fact(sa.urtv.home.R.drawable.ln_home, S.t("شاشة رئيسية جديدة"), S.t("تطبيقاتك وصلاتك ومبارياتك قدامك")), right(dp(8)));
+        offers.addView(fact(sa.urtv.home.R.drawable.ln_moon, S.t("شاشة توقّف حلوة"), S.t("صور وساعة إذا ارتاح التلفزيون")), right(dp(8)));
+        offers.addView(fact(sa.urtv.home.R.drawable.ln_fast, S.t("تلفزيون أخف"), S.t("نوقف التطبيقات الزايدة")), right(dp(8)));
+        offers.addView(fact(sa.urtv.home.R.drawable.ln_back, S.t("ترجع متى ما بغيت"), S.t("كل شي يرجع زي ما كان بضغطة")), right(0));
         if (!goesOn && !helped) add(offers, 0);
         reportNumber();
         undo = under(S.t("تراجع"));
@@ -242,15 +243,15 @@ public class SetupActivity extends Activity {
         start.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(false); } });
         consent = consentBox();
         side.addView(consent, right(dp(8)));
-        side.addView(start, right(0));
-        note = text("", 14, "Medium", GOLD);
+        note = text("", 14, "Medium", GOLD);   // over the button: under it, large letters pushed it out of sight
         note.setVisibility(View.GONE);
-        side.addView(note, right(0));
+        side.addView(note, right(dp(8)));
+        side.addView(start, right(0));
         // «ابدأ» has the focus once the screen is laid out (asked before that, the TV's first OK only put the focus on it: nothing happened)
         final TextView again = refocusLang ? lang : null;
         refocusLang = false;
-        final TextView first = again != null ? again : agreed ? start : consent;
-        page.focusFirst(first);   // 4.4: long words are read first (Box)
+        page.focusFirst(agreed ? start : consent);   // 4.4: long words are read first (Box)
+        if (again != null) page.scroll.post(new Runnable() { public void run() { again.requestFocus(); } });   // on the language again after it changed; the box still leads to the tick box, never back here
         SetupRunner.End e = r.end();
         if (e != null && e != dismissed) say(S.tv(e.text), e.bad ? RED : GOLD);
         else say("", GOLD);
@@ -334,6 +335,7 @@ public class SetupActivity extends Activity {
             if (!agreed) try { ProblemReport.choose(s, false); } catch (java.io.IOException ignored) { }   // the yes is written when the setup starts, after the family's PIN; taking it away is anybody's, at once
             note("");
             paint.run();
+            if (agreed) start.post(new Runnable() { public void run() { start.requestRectangleOnScreen(new android.graphics.Rect(0, 0, start.getWidth(), start.getHeight())); } });   // ticked: «ابدأ» comes into view (large letters)
         } });
         paint.run();
         return row;
@@ -500,7 +502,7 @@ public class SetupActivity extends Activity {
 
     /** HomeKeep's words, said in «اللغة» (the runner's lines and the home notice go through S.tv) */
     @SuppressWarnings("unused") private static final String[] HOME_KEEP_WORDS = {
-        S.n("هذا التلفزيون يخرب فيه شيء مهم (الريموت أو التشغيل) إذا صارت شاشة غير شاشته هي الرئيسية، فتركنا شاشته الرئيسية كما هي. افتح تلفزيونك من أيقونته في صف التطبيقات."),
+        S.n("هذا التلفزيون (ريموته أو تشغيله) ما يضبط إلا مع شاشته الأصلية، فخلّيناها هي الرئيسية. افتح تلفزيونك من أيقونته في صف التطبيقات."),
         S.n("ما أوقفنا أي تطبيق في هذا التلفزيون: ما جرّبنا نظامه بعد، وبعض التطبيقات يحتاجها الريموت أو المداخل."),
         S.n("ما نعطّل واجهة المصنع في هذا التلفزيون: ما جرّبنا نظامه بعد، وتعطيلها في بعض التلفزيونات يوقف الريموت أو التشغيل. ما تغيّر شيء."),
     };
@@ -680,7 +682,7 @@ public class SetupActivity extends Activity {
         if (progress == null) return;
         progress.show(modelOf(r));
         say("", GOLD);   // the page says it all itself
-        detail.setText("");
+        detail("");
         if (!ticking && r.running()) { ticking = true; clock.postDelayed(secondTick, 1000); }
     }
 
@@ -820,6 +822,12 @@ public class SetupActivity extends Activity {
         computerHelp();
         if (whole && usbOn()) add(text(S.t("تقدر تطفي تصحيح USB الحين، والطريقة في التفاصيل."), 14, "Regular", DIM), dp(12));
         LinearLayout both = row();
+        TextView again = null;
+        if (full && e.bad) {   // its lines say «اضغط ابدأ مرة ثانية»: the button is here
+            again = button(S.t("ابدأ"));
+            again.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(false); } });
+            both.addView(again, share(1.3f, 0));
+        }
         final TextView ok = button(whole ? S.t("يلا نبدأ") : S.t("تم"));
         ok.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
@@ -829,14 +837,14 @@ public class SetupActivity extends Activity {
                 finish();
             }
         });
-        both.addView(ok, share(whole ? 1.3f : 2, 0));
+        both.addView(ok, share(whole ? 1.3f : again != null ? 1 : 2, again != null ? dp(12) : 0));
         undo = button(whole ? S.t("رجّعه زي ما كان") : S.t("تراجع"));
         undo.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(true); } });
         both.addView(undo, share(1, dp(12)));
         add(both, dp(8));
         if (full || whole) facts(steps, files);
         detailsButton(S.t("التفاصيل والتقرير"), new Runnable() { public void run() { doneDetails(full || whole, steps, files, elapsedText(SetupRunner.get(), true)); } });
-        page.focusFirst(ok);
+        page.focusFirst(again != null ? again : ok);
         say("", GOLD);
     }
 
@@ -920,7 +928,10 @@ public class SetupActivity extends Activity {
         }
     }
 
-    /** the one line under «ابدأ» (the box is not ticked) */
+    /** the small line under the page's words; empty, it takes no room */
+    private void detail(String t) { detail.setText(t); detail.setVisibility(t.isEmpty() ? View.GONE : View.VISIBLE); }
+
+    /** the one line over «ابدأ» (the box is not ticked) */
     private void note(String t) {
         if (note == null) return;
         note.setText(t);
@@ -975,7 +986,7 @@ public class SetupActivity extends Activity {
 
     /** A line of the recovery attempt at the start of this screen (not a run: the runner's lines are shown by show()). */
     private void line(final String t) {
-        runOnUiThread(new Runnable() { @Override public void run() { detail.setText(digits(t)); } });
+        runOnUiThread(new Runnable() { @Override public void run() { detail(digits(t)); } });
     }
 
     // ---- views --------------------------------------------------------------------------------------------------------------------
