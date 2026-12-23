@@ -188,8 +188,9 @@ public final class SetupHook {
 
     private static final String TAG = "UrTVSetup";
 
-    /** our home is what Android opens for HOME now */
+    /** our home is what Android opens for HOME now. The HOME role is asked first: a Google TV names its own home here although Home opens ours, and our wish for it ended right after a passed trial */
     static boolean oursIsDefault(Context c) {
+        if (sa.urtv.home.ExtrasWords.ROLE_OURS.equals(sa.urtv.home.Extras.homeRole(c))) return true;
         try {
             android.content.pm.ResolveInfo ri = c.getPackageManager().resolveActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME),
                 android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
