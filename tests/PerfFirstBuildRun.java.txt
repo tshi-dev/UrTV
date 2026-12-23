@@ -11,9 +11,9 @@ public final class PerfFirstBuildRun {
         static ConfigSnapshot ui(Object c) { return kept; }
         String look() { return "glass"; }
     }
-    static final class CleanMode { static int apps(Object c) { return 5; } }
+    static final class CleanMode { static int apps(Object c) { return 5; } static boolean on(Object c) { return false; } }
     ConfigSnapshot simple(ConfigSnapshot k) { return k; }
-    int simpleApps; boolean cleanShown;
+    int simpleApps; boolean cleanShown, cleanOwn;
     static final class GlassSource { static boolean light(Object c) { return ConfigSnapshot.kept.light; } }
     static final class HomeCard { boolean read, couch; boolean layoutRead() { return read; } boolean couch() { return couch; } void hide(boolean on) { } }
     static final class View { interface F { void onFocusChange(View v, boolean h); } F getOnFocusChangeListener() { return null; } }

@@ -36,7 +36,7 @@ check("both answers go through one place and off the UI thread; Back on the bar 
 a = body(st, "static boolean answer(Context c, boolean yes) {")
 check("the answer is kept before anything can fail, and written to the screensaver's own setting", a.index("answered(c);") < a.index('"phone_set"') and '"lite_asked"' in a and 'if (yes && ok) Ram.lite(c, "on");' in a)
 check("the screensaver takes it, and says when its own question was answered; a choice in the row is an answer too",
-      '"1".equals(extras.getString("lite_asked"))' in cp and '{"stocks", "markets", "lite", "cards_place"}' in cp and '"apps_align", "lite_asked", "cards_place"}' in cp and cs.count("LiteOfferStore.answered(c)") == 2)
+      '"1".equals(extras.getString("lite_asked"))' in cp and '{"stocks", "markets", "lite", "cards_place", "countdown", "cdname"}' in cp and '"apps_align", "lite_asked", "cards_place"}' in cp and cs.count("LiteOfferStore.answered(c)") == 2)
 check("who already has it keeps it: decided once from the install and update times, the same in both apps, in a file no backup carries",
       all(re.search(r'contains\("kept"\).*?' + how + r'.*?putBoolean\("kept", was\)', s, re.S) for s, how in ((ram, r"i\.lastUpdateTime > i\.firstInstallTime"), (pf, r"was = !FreshInstall\.is\(c\);"))) and 'getSharedPreferences("ram"' in body(pf, "private static boolean liteKept(Context c) {"))
 check("a weak TV that waits for a yes still gives its memory back early (Ram.memory)", "Ram.trimNow(Ram.memory(this), level)" in ma)

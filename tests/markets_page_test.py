@@ -86,7 +86,7 @@ check("the settings: «افتح صفحة الأسواق» in «المباريا�
       and '{"افتح صفحة الأسواق", CONTENT}' in text(APP / "SettingsHub.java"))
 cp = text(APP / "ConfigProvider.java")
 check("the stock card's buttons change the watchlist and the bar through the screensaver's own checks (phone_set -> SaverReceiver.set)",
-      'new String[] {"stocks", "markets", "lite", "cards_place"}' in cp and 'getContentResolver().call(SAVER, "phone_set", null, e)' in act)
+      'new String[] {"stocks", "markets", "lite", "cards_place", "countdown", "cdname"}' in cp and 'getContentResolver().call(SAVER, "phone_set", null, e)' in act)
 check("the phone API cannot send stocks or markets (Schema's set has neither)", '"stocks"' not in text(HOME / "phone/Schema.java") and '"markets"' not in text(HOME / "phone/Schema.java"))
 
 # ---- the design rules
