@@ -57,12 +57,17 @@ def tap(n):
     out(f"input tap {n[2]} {n[3]}")
 
 
+def first(n):
+    """a node's own words: the first line (the setup's rows say more under it)"""
+    return n[0].strip().split("\n")[0].strip().lower()
+
+
 def press(texts, tries=25):
     """the button with one of these words: OK when it has the focus, a click when it is on the screen, else one step down"""
     texts = [t.lower() for t in texts]
     for _ in range(tries):
         ns = nodes()
-        hit = [n for n in ns if n[0].strip().lower() in texts]
+        hit = [n for n in ns if first(n) in texts]
         if hit:
             if hit[-1][4]:
                 key("DPAD_CENTER")
@@ -78,7 +83,7 @@ def tap_up(texts, tries=25):
     """press(), the other way: the button is above"""
     texts = [t.lower() for t in texts]
     for _ in range(tries):
-        hit = [n for n in nodes() if n[0].strip().lower() in texts]
+        hit = [n for n in nodes() if first(n) in texts]
         if hit:
             key("DPAD_CENTER") if hit[-1][4] else tap(hit[-1])
             return True
@@ -132,6 +137,11 @@ def squares(step):
         at = to
 
 
+def counted(ns):
+    """the squares' own count is on the page: «٢ / ٤», since 24 Dec «٢ من ٤»"""
+    return any("/" in n[0] and len(n[0].strip()) < 8 or re.fullmatch(r"\S{1,2} (?:من|of) \S{1,2}", n[0].strip()) for n in ns)
+
+
 def trial_step(done):
     """one look at the trial, and what the person would do now; done: the steps already answered"""
     f = front()
@@ -148,7 +158,7 @@ def trial_step(done):
         return
     if step in WAYS and TRIAL in f:
         time.sleep(1.5 if not done.get(step) else 8)   # answered already: the app is at work and its next page comes, a second set of keys would land there
-        if done.get(step) and (trust()[1] != step or TRIAL not in front() or not any("/" in n[0] and len(n[0].strip()) < 8 for n in nodes())):
+        if done.get(step) and (trust()[1] != step or TRIAL not in front() or not counted(nodes())):
             return
         if done.get(step, 0) == 0:
             shot("12-trial-" + step.lower())
@@ -381,6 +391,15 @@ def to_no():
     return bool(ns)
 
 
+# the setup's words, the pages before 24 Dec 2026 and the wide ones after them; each also in this emulator's language
+def said_as(*ar):
+    return tuple(dict.fromkeys(w for a in ar for w in (words(a), a)))
+
+
+GO = ("جهّز كل شي", "ابدأ")
+BOX = ("أوافق: لو صار خلل في الإعداد، تنرسل لكم تفاصيله عشان تصلحونه", "أوافق: إذا تعثّر الإعداد توصلكم تفاصيله")
+PLAN = ("هذا ما سنفعله", "هذا اللي بنسويه", "what we")
+DONE = ("تم", "يلا نبدأ")
 NOTHING_DONE = ("توقّفنا قبل أي تغيير", words("توقّفنا قبل أي تغيير."))
 
 
@@ -398,9 +417,9 @@ def setup(refuse=False):
     out(f"am start -W -n {HOME}/.setup.SetupActivity", 90)
     time.sleep(8)
     shot(f"12-{tag}-start")
-    go, box = "جهّز كل شي", "أوافق: لو صار خلل في الإعداد، تنرسل لكم تفاصيله عشان تصلحونه"
+    go, box = said_as(*GO), said_as(*BOX)
     was = trust()
-    press((words(go), go))   # the box is not ticked: nothing may start
+    press(go)   # the box is not ticked: nothing may start
     time.sleep(3)
     shot(f"12-{tag}-no-tick")
     seen_now = " ".join(n[0] for n in nodes())
@@ -408,10 +427,10 @@ def setup(refuse=False):
     held = "UsbDebugging" not in front() and trust() == was
     result(f"12 {tag}: without the tick the setup does not start, and says why", "PASS" if asked and held else "FAIL", f"said why {asked}, nothing started {held}")
     out("input keyevent KEYCODE_MOVE_HOME")
-    ticked = press((words(box), box)) or tap_up((words(box), box))
+    ticked = press(box) or tap_up(box)
     time.sleep(1)
     shot(f"12-{tag}-ticked")
-    began = ticked and press((words(go), go))   # (a fake TV's report goes nowhere: the build has another address)
+    began = ticked and press(go)   # (a fake TV's report goes nowhere: the build has another address)
     time.sleep(3)
     said, done, t, start, end = [], {}, time.monotonic(), False, ""
     seen, again, timer, refused, went = time.monotonic(), 0, "", False, set()
@@ -446,11 +465,12 @@ def setup(refuse=False):
         for n in ns:
             if len(n[0]) > 12 and n[0] not in said:
                 said.append(n[0])
-        w = [n[0].strip().lower() for n in ns]
-        if not start and any(x in w for x in ("start", "ابدأ")) or (not start and any("هذا ما سنفعله" in n[0] or "what we" in n[0].lower() for n in ns)):
+        w = [first(n) for n in ns]
+        plan = any(p in n[0].lower() for n in ns for p in PLAN) or any(x in w for x in ("start", "ابدأ")) and not any(x.lower() in w for x in box)   # the start page's own button says «ابدأ» too: there the box stands over it
+        if not start and plan:
             shot(f"12-{tag}-plan")
             start = press(("start", "ابدأ"))
-        elif start and any(x in w for x in ("done", "تم")):
+        elif start and any(x.lower() in w for x in ("done",) + said_as(*DONE)):
             end = "finished"
             break
         elif not start and any(x in n[0] for n in ns for x in NOTHING_DONE):
@@ -497,7 +517,7 @@ def setup(refuse=False):
         fine = (f.startswith(STATE["factory"]["was"]) or asks or own) and not left and state != "TRIAL"
         result("12 factory TV: UrTV did not become the home, and the TV is as it was", "PASS" if fine else "FAIL", f"Home opens {f}, still off {sorted(left) or 'none'}, state {state}; UrTV opens as an app: {out(f'am start -W -n {HOME_ACT}', 90) and ours_in_front()[1]}")
     if ok:
-        press(("done", "تم"), 3)
+        press(("done",) + said_as(*DONE), 3)
         stays("setup")
         restart("setup, restart")
         stays("setup after a restart")

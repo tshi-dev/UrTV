@@ -123,6 +123,31 @@ def dialogs(section):
     result(f"13 settings {section}: its questions", "INFO", f"{got} photographed")
 
 
+CLUBS = ("136013:Al-Hilal", "136003:Al-Nassr", "136006:Al-Ittihad")
+
+
+def short_lists():
+    """a list of one, two and three rows (R-688): the box was as low as its rows, so the title and the buttons were cut and the focus stood on a button"""
+    for n in range(1, len(CLUBS) + 1):
+        saver("--es teams '%s'" % ",".join(CLUBS[:n]))
+        out(f"am force-stop {SAVER}")
+        no = open_page(SAVER, ".SettingsActivity", "--ez manageTeams true")
+        if no:
+            result(f"13 list of {n}", "FAIL", no)
+            continue
+        time.sleep(3)
+        bad, note, ns = look(f"list-of-{n}")
+        have = " / ".join(t for x in ns for t in x[:2] if t)
+        for one_of in (("الفرق المتابعة", "Followed teams", "Teams you follow"), ("حفظ", "Save"), ("إضافة فريق", "Add a team", "Add team"), ("إلغاء", "Cancel")):
+            if not any(w in have for w in one_of):
+                bad.append("not on the screen: " + one_of[0])
+        at = [x[0] for x in ns if x[4] and x[0]]
+        if any(w in at for w in ("حفظ", "إضافة فريق", "إلغاء", "Save", "Add a team", "Cancel")):
+            bad.append("it opened on a button: " + at[0])
+        result(f"13 list of {n}", "FAIL" if bad else "PASS", "; ".join(bad + note) or "fine")
+        key("BACK", 8)
+
+
 def run():
     for apk in ("app-debug.apk", "launcher-debug.apk", "extras-debug.apk"):
         ok, o = install(apk)
@@ -153,6 +178,7 @@ def run():
             time.sleep(1)
             look(act + "-back", own=False)
             out(f"am force-stop {SAVER}")
+        short_lists()
     if part in ("all", "questions"):
         for s in SECTIONS:
             if time.monotonic() - began > 55 * 60:
