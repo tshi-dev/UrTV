@@ -16,7 +16,7 @@ def check(name, ok, detail=""):
 
 for rel in ("src/template.html", "dist/tv.html"):
     page = (ROOT / rel).read_text(encoding="utf-8")
-    m = re.search(r"function fitTafsir\(ul\)\{(.*?)\n\}\n", page, re.S)
+    m = re.search(r"function fitTafsir\(ul\)\{(.*?)\n\}\n(?:\s|//[^\n]*\n)*function pickShort\(", page, re.S)   # up to the function after it: the shipped page has no indentation to tell its own brace by
     body = m.group(1) if m else ""
     check(f"{rel}: fitTafsir found", bool(body))
     check(f"{rel}: only this list's own timer is cleared (ul.__tafsirT), never one shared by all lists",
