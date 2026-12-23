@@ -89,6 +89,18 @@ check("nothing moves with the animations off, on a weak TV or with the light mod
 kit = [f for f in ("QuizGamesActivity", "GameActivity", "GameScene", "GameArt", "DominoActivity", "OddOneActivity")]
 check("no view is told its next focus (one that named itself froze Android 8.0): the pages move their own focus by keys, and the pictures never take it",
       all("setNextFocus" not in src(f + ".java") and "nextFocus" not in src(f + ".java") for f in kit) and "v.setFocusable(false)" in scene and not re.search(r"setFocusable\(true\)|requestFocus", "".join(code(src(f + ".java")) for f in ("QuizGamesActivity", "GameScene", "DominoActivity", "OddOneActivity"))))
+def page_bytes(sel, ids):   # what the games' page shows at once at 1080p with game `sel` in focus: the wall, its people, its table, the cards (QuizGamesActivity.hero, cards)
+    g = places["games"].get(ids[sel]) or places["games"]["other"]; n = len(ids); first = max(0, min(sel - 2, n - 5)); half = lambda v: int(v + .5)
+    men = {(p[0], p[4], p[3]) for p in g["people"]}; person = lambda w: half(220 * w / 200) * half(230 * w / 200)
+    return 4 * (1728 * 440 + 900 * 440 + sum(person(w) for _, _, w in men) + sum(352 * 314 if i == sel else 320 * 286 for i in range(max(0, first - 1), min(n, first + 6))))
+room = int(re.search(r"\(low \? (\d+)L : 14L\) << 20", art).group(1)) << 20; ids_page = [g for g, _ in games]; most = max(page_bytes(i, ids_page) for i in range(len(ids_page)))
+check(f"a weak TV keeps every picture of the games' page ({most / 2**20:.1f} MB at most, room for {room >> 20} MB): a key draws only what is new", most <= room <= 10 << 20, most)
+locked = re.findall(r"synchronized (?:\w+ )?(\w+)\(", code(art))
+check("no key waits for a picture that is being drawn: only the list of finished pictures has a lock, each thread has its own pen, and a cell the painter may hold is not recycled",
+      sorted(locked) == ["bytesKept", "close", "keep", "kept"] and "ThreadLocal<Paint>" in art and "weaves.values()) b.recycle()" not in art and "if (closed) return b;" in art, locked)
+check("the drawings' files are read once for all the screens and, the first time, on the page's own thread",
+      "static volatile java.lang.ref.SoftReference<Data>" in art and "static volatile java.lang.ref.SoftReference<Places>" in art and "if (scene.art().ready()) draw(); else painter.execute(() -> { scene.art().read();" in hub
+      and "synchronized" not in code(art).split("boolean ready()")[1].split("\n    }")[0] and "if (row.isEmpty()) return true;" in hub)
 size = sum((ROOT / "assets/art" / f).stat().st_size for f in ("people.json", "scenes.json"))
 import zlib
 packed = sum(len(zlib.compress((ROOT / "assets/art" / f).read_bytes(), 9)) for f in ("people.json", "scenes.json"))
