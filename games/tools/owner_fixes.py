@@ -39,8 +39,8 @@ QUESTION = {
     "geo-lang-Q819": None,   # answer «لاو» -> «اللاوية», below
 }
 ANSWER = {"geo-lang-Q819": ("اللاوية", None)}
-KHWARIZMI = {"question": {"ar": "من العالِم الذي اشتُقّت من اسمه كلمة «خوارزمية»؟",
-                          "en": "Which scholar's name gave us the word «algorithm»?"},
+KHWARIZMI = {"question": {"ar": "من العالِم الذي اشتُقّت من اسمه كلمة خوارزمية؟",
+                          "en": "Which scholar's name gave us the word algorithm?"},
              "source": ["https://en.wikipedia.org/wiki/Algorithm"], "evidence": ["al-Khwarizmi"]}
 EN = {"How many sides does a octagon have?": "How many sides does an octagon have?"}
 

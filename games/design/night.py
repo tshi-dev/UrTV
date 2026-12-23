@@ -59,7 +59,7 @@ def hex_screen(p):
     for t, (n, c) in enumerate([("الصقور", SIDES[0]), ("النجوم", SIDES[1])]):
         on = t == 0
         panel += f'<div class="tile" style="left:96px;top:{150+t*170}px;width:520px;height:150px;{"background:"+p["ink"]+";color:"+p["paper"] if on else ""}"><div class="abs" style="right:24px;top:24px;width:48px;height:48px;background:{c}"></div><div class="abs" style="right:92px;top:16px;font-size:44px;font-weight:700">{n}</div><div class="abs" style="left:24px;top:8px;font-size:64px;font-weight:700;color:{p["saff"] if on else p["ink"]}">{["٥","٣"][t]}</div></div>'
-    panel += f'<div class="abs" style="left:96px;top:540px;width:520px;font-size:60px;font-weight:700">دور الصقور</div><div class="abs" style="left:96px;top:700px;width:520px;font-size:38px;opacity:.8">اختاروا حرفًا ثم اضغطوا «اختيار»</div>'
+    panel += f'<div class="abs" style="left:96px;top:540px;width:520px;font-size:60px;font-weight:700">دور الصقور</div><div class="abs" style="left:96px;top:700px;width:520px;font-size:38px;opacity:.8">حددوا حرفًا ثم اضغطوا اختيار</div>'
     return f'<style>{css(p)}</style><div class="abs" style="right:96px;left:660px;top:0;bottom:0">{cells}</div>{panel}'
 
 def question_screen(p):
