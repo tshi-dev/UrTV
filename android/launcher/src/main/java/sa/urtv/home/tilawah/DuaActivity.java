@@ -180,16 +180,14 @@ public class DuaActivity extends RowScreen {
     }
 
     private void rename() {
-        final android.widget.EditText field = new android.widget.EditText(this);
-        field.setText(edit.name);
-        field.setSingleLine(true);
-        field.setSelection(field.getText().length());
-        sa.urtv.home.FocusGuard.dialog(new android.app.AlertDialog.Builder(this).setTitle(S.t("الاسم")).setView(field)
-                .setPositiveButton(S.t("حفظ"), (dlg, w) -> {
-                    String n = AudioRules.name(field.getText().toString() + ".x");
-                    if (!n.isEmpty()) { edit.name = n; keep(); refresh(); }
-                })
-                .setNegativeButton(S.t("إلغاء"), null).show());
+        sa.urtv.home.Ask q = new sa.urtv.home.Ask(this, sa.urtv.home.R.drawable.ic_note, S.t("الاسم"), null);
+        final android.widget.EditText field = q.field(edit.name, null);
+        q.answer(S.t("حفظ"), () -> {
+            String n = AudioRules.name(field.getText().toString() + ".x");
+            if (!n.isEmpty()) { edit.name = n; keep(); refresh(); }
+            return true;
+        });
+        q.answer(S.t("إلغاء"), null).show();
     }
 
     // ---- the days

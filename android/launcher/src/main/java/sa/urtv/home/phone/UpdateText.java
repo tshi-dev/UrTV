@@ -31,7 +31,7 @@ public final class UpdateText {
     private static String isolate(String s) { return "⁧" + s + "⁩"; }
 
     /** The sentences with the version in them (and the failed step's): the Arabic templates, one %s each (Tr.format, as «اللغة» writes them). */
-    public static final String INSTALLED = "الإصدار المثبّت %s", UP_TO_DATE = "تلفزيونك محدّث: %s", AVAILABLE = "تحديث جديد %s، اضغط للتحديث",
+    public static final String INSTALLED = "الإصدار المثبّت %s", UP_TO_DATE = "تلفزيونك محدّث: %s", AVAILABLE = "فيه تحديث جديد",
             DONE = "تم التحديث ✓ %s", FAILED_STEP = "الخطوة: %s";
 
     /**
@@ -47,8 +47,8 @@ public final class UpdateText {
     public static String upToDate(String version) { return upToDate(version, ARABIC); }
     public static String upToDate(String version, Say say) { return say.t(UP_TO_DATE, isolate(version)); }
 
-    public static String available(String version) { return available(version, ARABIC); }
-    public static String available(String version, Say say) { return say.t(AVAILABLE, isolate(version)); }
+    public static String available() { return available(ARABIC); }
+    public static String available(Say say) { return say.t(AVAILABLE); }
 
     public static String done(String version) { return done(version, ARABIC); }
     public static String done(String version, Say say) { return say.t(DONE, isolate(version)); }

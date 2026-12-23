@@ -29,7 +29,7 @@ for f, d, call in (("DockActivity", "LTR", "Dir.layout(!Dir.rtl())"), ("TasksAct
                    ("PhoneActivity", "RTL", "Dir.layout()")):
     s = (HOME / f"{f}.java").read_text(encoding="utf-8")
     i = s.find(f"scroll.setLayoutDirection({call});")
-    check(f"{f}: its direction is pinned before setContentView ({d} in Arabic, mirrored in English)", i >= 0 and i < s.index("setContentView(scroll)"))
+    check(f"{f}: its direction is pinned before setContentView ({d} in Arabic, mirrored in English)", i >= 0 and i < s.index("setContentView(scroll)" if f == "PhoneActivity" else "setContentView(page.root)"))
     check(f"{f}: no side or direction written as a constant any more", not re.search(r"Gravity\.(RIGHT|LEFT)\b|LAYOUT_DIRECTION_(RTL|LTR)|\b(left|right)Margin\s*=", s))
 surah = (HOME / "tilawah/SurahActivity.java").read_text(encoding="utf-8")
 check("SurahActivity: a first press at an end of the grid is consumed, not handed to Android's search", "CellWalk.consume(false, e.getRepeatCount(), onCell())" in surah)

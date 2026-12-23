@@ -51,6 +51,6 @@ check("OK on the countdown's card opens its page, on any other card it is the ch
 check("back changes nothing; a card that is there already is not taken out by a new date", "res == RESULT_CANCELED) return;" in cards and "if (there == (res == CountdownActivity.GONE)) choose(COUNTDOWN);" in cards)
 check("one write, by the settings app's own checks (a real date, a name of 40 at most, no name without a date), and no other", act.count("LayoutsActivity.write(") == 1 and '"cards_place", "countdown", "cdname"}' in prov
       and '!isDate(cd)' in recv and "cdName.length() > 40" in recv and "cdname" not in phone)
-check("a typed name is cleaned as an input's name is; the keyboard's dictionary does not keep it", "InputNames.clean(" in act and "TYPE_TEXT_FLAG_NO_SUGGESTIONS" in act and int(re.search(r"MAX_LEN = (\d+)", r(HOME / "InputNames.java"))[1]) <= 40)
+check("a typed name is cleaned as an input's name is; the keyboard's dictionary does not keep it", "InputNames.clean(" in act and "q.field(" in act and "TYPE_TEXT_FLAG_NO_SUGGESTIONS" in r(HOME / "Ask.java") and int(re.search(r"MAX_LEN = (\d+)", r(HOME / "InputNames.java"))[1]) <= 40)
 print("all passed" if not failed else f"{failed} failed")
 sys.exit(bool(failed))

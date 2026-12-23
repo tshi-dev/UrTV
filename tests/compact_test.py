@@ -89,11 +89,39 @@ check("the rescue app gets the box and its sizes from the home's own files (copi
 sa, ua, fa, ia, ea, ra = (srcs[n] for n in ("SetupActivity", "UpdateActivity", "FactoryActivity", "InstallSaverActivity", "ExtrasActivity", "RescueActivity"))
 check("buttons 44 dp: the setup's, the language's, the update's, the factory step's, the install's, the add-on's, the rescue app's",
       "t.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in sa and "b.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in sa and "dp(Compact.BUTTON_DP)" in ua
-      and "t.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in fa and "button.setMinHeight(dp(Compact.BUTTON_DP));" in ia and "new LinearLayout.LayoutParams(0, dp(Compact.BUTTON_DP), 1f)" in ea
+      and "t.setMinHeight(dp(sa.urtv.home.Compact.BUTTON_DP));" in fa and "button.setMinHeight(dp(Compact.BUTTON_DP));" in ia and "t.setMinHeight(dp(Compact.BUTTON_DP));" in ea
       and "new LinearLayout.LayoutParams(-1, dp(44))" in ra)
 check("the QR of the setup's start (rescue, the computer's way) 88 dp on the left; the done screen's packed report not under 160 dp (a dense code a phone must read)",
       sa.count("sa.urtv.home.Compact.QR_DP);") == 2 and "static final int QR_DP = 160;" in sa)
 check("the focus stays: the setup's and the update's buttons keep GlassPaint.card, the rescue app the same solid focus fill from Theme (docs/design/THEME.md)",
       "sa.urtv.home.GlassPaint.card(t, look, 14);" in sa and "GlassPaint.card(p, look, 14);" in ua and "g.setColor(has ? T.focus : T.button);" in ra and "b.setTextColor(has ? T.onFocus : T.text);" in ra)
 check("the pictures of every page are in docs/mockups/compact-setup-v2/", len(list((ROOT / "docs/mockups/compact-setup-v2").glob("*.png"))) >= 8 if (ROOT / "docs/mockups/compact-setup-v2").is_dir() else False)
+
+# ---- 24 Dec 2026 (R-676, R-677, R-678): every box, question and page of the home is as wide as the safe area: no narrow column with empty sides
+mine = [p for p in sorted(HOME.rglob("*.java")) if "setup" not in p.relative_to(HOME).parts]
+bare = {p.name: re.sub(r"//[^\n]*|/\*.*?\*/", "", text(p), flags=re.S) for p in mine}
+system = [n for n, s in bare.items() if "AlertDialog" in s]
+check("no question of the home is in the TV's own narrow box (AlertDialog)", not system, system)
+narrow = [(n, m.group(0)) for n, s in bare.items() for m in re.finditer(r"(?:LayoutParams|setLayout)\((?:Math\.min\([^;]*?)?dp\((?:a, )?(?:4[5-9]\d|[5-7]\d\d|82\d)\)", s)]
+check("no page or dialog of the home is a narrow column or window (450 to 829 dp)", not narrow, narrow)
+wide, ask = text(HOME / "Wide.java"), text(HOME / "Ask.java")
+check("the wide page: one box as wide as the safe area, what it is beside its list, and the list scrolls inside",
+      "new FrameLayout.LayoutParams(Box.width(a), -2, Gravity.CENTER)" in wide and "panel.addView(words, new LinearLayout.LayoutParams(dp(a, headDp), -2));" in wide and "panel.addView(scroll, p);" in wide)
+for n in ("ParentalActivity", "InputNamesActivity", "DockActivity", "TasksActivity", "TaskReminderActivity", "ReportActivity"):
+    check(f"{n}: the wide page with its list beside the words", "Wide.page(this, " in bare[n + ".java"] and "setContentView(page.root);" in bare[n + ".java"])
+for n in ("FamilyDnsActivity", "WatchNextActivity", "BackupActivity", "WhatsNewActivity", "InstallPlayerActivity"):
+    check(f"{n}: the one box in the wide look", "Wide.box(this)" in bare[n + ".java"])
+for n in ("UpdateActivity", "InstallSaverActivity", "ExtrasActivity", "TeachKeyActivity", "SafeActivity", "FamilyDnsActivity", "WatchNextActivity", "BackupActivity"):
+    check(f"{n}: two columns, what to press beside the words", ".side()" in bare[n + ".java"])
+for n in ("UpdateActivity", "BetaNotes", "InputNamesActivity", "TeachKeyActivity", "CountdownActivity", "MarketsActivity", "DuaActivity"):
+    check(f"{n}: its short question is the low, wide one (Ask)", re.search(r"new (?:sa\.urtv\.home\.)?Ask\(this, |new Ask\(a, ", bare[n + ".java"]))
+check("the short question: its icon before the words, the answers beside them, the first one focused after the words are read, unless another is the safe one",
+      "box.lead(Wide.icon(" in ask and "box.side().addView(t," in ask and "box.focusFirst(focus != null ? focus : first);" in ask and "FocusGuard.dialog(new Dialog(" in ask)
+check("with a line to type in, the line has the focus, its keyboard opens and ▼ goes to the main answer",
+      "field.setNextFocusDownId(first.getId());" in ask and "SOFT_INPUT_STATE_VISIBLE" in ask and "if (field != null) field.requestFocus();" in ask)
+check("deleting from «محفظتي»: «لا» has the focus", '.warn().answer(S.t("لا"), null).safe();' in bare["MarketsActivity.java"])
+check("the box is as tall as its taller column: buttons beside a short line are never cut (a match-parent column is not counted by the framework)",
+      "p.height = LayoutParams.WRAP_CONTENT;\n                super.onMeasure(w, h);\n                p.height = LayoutParams.MATCH_PARENT;\n                super.onMeasure(w, MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.EXACTLY));" in box)
+check("the PIN page, the markets' dialogs and the sleep timer are as wide as the box", "w.setLayout(Box.width(a)," in bare["PinPrompt.java"] and "w.setLayout(Box.width(this)," in bare["MarketsActivity.java"]
+      and "window.setLayout(sa.urtv.home.Box.width(this)," in bare["PlayerActivity.java"])
 sys.exit(1 if failed else 0)

@@ -46,7 +46,17 @@ public final class Box {
         box.setPadding(dp(d, 24), dp(d, 20), dp(d, 24), dp(d, 12));
         if (boxBackground != null) box.setBackground(boxBackground);
         page.addView(box, new FrameLayout.LayoutParams(width(c), -2, Gravity.CENTER));   // as low as its words, never taller than the safe area (the page's padding), where the words scroll
-        row = new LinearLayout(c);
+        row = new LinearLayout(c) {
+            /** As tall as the taller column. A match-parent column is not counted by the framework beside a wrapped one: with more buttons than words the last of them were cut. */
+            @Override protected void onMeasure(int w, int h) {
+                android.view.ViewGroup.LayoutParams p = side == null || side.getVisibility() == GONE ? null : side.getLayoutParams();
+                if (p == null || p.height != LayoutParams.MATCH_PARENT) { super.onMeasure(w, h); return; }
+                p.height = LayoutParams.WRAP_CONTENT;
+                super.onMeasure(w, h);
+                p.height = LayoutParams.MATCH_PARENT;
+                super.onMeasure(w, MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.EXACTLY));
+            }
+        };
         row.setLayoutDirection(direction);
         row.setBaselineAligned(false);
         box.addView(row, new LinearLayout.LayoutParams(-1, -2));
@@ -106,6 +116,19 @@ public final class Box {
         }
         side.setVisibility(View.VISIBLE);
         return side;
+    }
+
+    /** A short question (picture 485): {@code v}, its icon, before the words, and the three of them in the middle of each other. Once, before the box is shown. */
+    public void lead(View v) {
+        float d = page.getResources().getDisplayMetrics().density;
+        box.setPadding(dp(d, 24), dp(d, 28), dp(d, 24), dp(d, 28));
+        more.setVisibility(View.GONE);
+        scroll.more = null;
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(v.getLayoutParams());
+        p.setMarginEnd(dp(d, 20));
+        row.addView(v, 0, p);
+        side().getLayoutParams().height = -2;
     }
 
     public void noSide() { if (side != null) { side.removeAllViews(); side.setVisibility(View.GONE); } }

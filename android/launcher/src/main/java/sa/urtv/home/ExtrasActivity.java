@@ -91,39 +91,40 @@ public class ExtrasActivity extends Activity {
         Box page = Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), Theme.RADIUS_BOX_DP, look.line), look.text, look.sub, font("Thmanyah-Medium"), Dir.layout());
         page.page.setBackgroundColor((look.base & 0x00FFFFFF) | 0xF0000000);
         page.title.setText(S.t("إضافات تلفزيونك"));
+        Wide.big(page);
         LinearLayout col = page.content;
         forOverlay = getIntent() != null && "overlay".equals(getIntent().getStringExtra(EXTRA_FOR));
-        col.addView(text(lead(getIntent() == null ? null : getIntent().getStringExtra(EXTRA_FOR)), 17, look.text, "Thmanyah-Medium", start), lp(10));
-        col.addView(text(S.t("١. زر الرئيسية يرجّعك لتلفزيونك لو فتح التلفزيون شاشته الأصلية (أجهزة Google TV).") + "\n"
-            + S.t("٢. الكتابة من الجوال داخل التطبيقات الثانية، ومؤقت النوم يطفي الشاشة.") + "\n"
-            + (KeyButton.mayFilter() ? S.t("٣. زر الإعدادات في الريموت يشتغل وأنت تشاهد فيديو HDR.") : S.t("٣. التطبيق المقفل يطلب الرمز لو فتحه زر في الريموت.")) + "\n"
-            + S.t("٤. تنبيه المباراة والإقامة يظهر فوق التطبيق الذي تشاهده."), 17, look.text, "Thmanyah-Regular", start), lp(10));
-        TextView warn = text(S.t("لو سألك Play Protect اختر تثبيت على أي حال. يسأل لأن الإضافة تستخدم تسهيل الاستخدام عشان تعرف أي تطبيق قدامك، وما تقرأ اللي تكتبه ولا ترسل شيئاً."),
-            17, look.text, "Thmanyah-Regular", start);
-        warn.setBackground(GlassPaint.fill(this, look.panel, Theme.RADIUS_BUTTON_DP, look.line));
-        warn.setPadding(dp(16), dp(10), dp(16), dp(10));
-        col.addView(warn, lp(16));
-        col.addView(text(S.t("بعدها نفتح لك تسهيل الاستخدام عشان تشغّلها. تقدر تحذفها متى ما تبي، وتلفزيونك يشتغل بدونها."), 17, look.sub, "Thmanyah-Regular", start), lp(10));
+        col.addView(text(lead(getIntent() == null ? null : getIntent().getStringExtra(EXTRA_FOR)), 17, look.text, "Thmanyah-Medium", start), lp(0));
+        // two columns (24 Dec 2026, the approved pictures): what comes with it, each beside its icon; then what Android asks, and the buttons
+        col.addView(Wide.item(this, look, R.drawable.ic_home, S.t("زر الرئيسية يرجّعك لتلفزيونك"), S.t("لو فتح التلفزيون شاشته الأصلية (أجهزة Google TV)")), lp(14));
+        col.addView(Wide.item(this, look, R.drawable.ic_phone, S.t("تكتب من جوالك داخل التطبيقات الثانية"), S.t("ومؤقت النوم يطفي الشاشة")), lp(12));
+        col.addView(KeyButton.mayFilter() ? Wide.item(this, look, R.drawable.ic_settings, S.t("زر الإعدادات في الريموت يشتغل"), S.t("وأنت تشاهد فيديو HDR"))
+            : Wide.item(this, look, R.drawable.ic_lock, S.t("التطبيق المقفل يطلب الرمز"), S.t("لو فتحه زر في الريموت")), lp(12));
+        col.addView(Wide.item(this, look, R.drawable.ic_bell, S.t("تنبيه المباراة والإقامة"), S.t("يظهر فوق التطبيق اللي تشاهده")), lp(12));
+        col.addView(text(S.t("بعدها نفتح لك تسهيل الاستخدام عشان تشغّلها. تقدر تحذفها متى ما تبي، وتلفزيونك يشتغل بدونها."), 14, look.sub, "Thmanyah-Regular", start), lp(14));
+        LinearLayout side = page.side();
+        LinearLayout ask = Wide.panel(this, look);
+        ask.addView(text(S.t("لو سألك Play Protect اختر تثبيت على أي حال. يسأل لأن الإضافة تستخدم تسهيل الاستخدام عشان تعرف أي تطبيق قدامك، وما تقرأ اللي تكتبه ولا ترسل شيئاً."),
+            14, look.text, "Thmanyah-Regular", start));
+        side.addView(ask, lp(0));
         state = text("", 17, look.accent, "Thmanyah-Regular", start);
-        col.addView(state, lp(10));
+        side.addView(state, lp(10));
         LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setOrientation(LinearLayout.VERTICAL);
         button = text(S.t("ثبّت الإضافة"), 17, look.text, "Thmanyah-Medium", Gravity.CENTER);
         TextView later = text(S.t("ليس الآن"), 17, look.text, "Thmanyah-Medium", Gravity.CENTER);
         for (TextView t : new TextView[] {button, later}) {
             t.setFocusable(true);
             t.setClickable(true);
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(Compact.BUTTON_DP), 1f);   // 4.4 compact: 44 dp
-            p.setMargins(dp(8), 0, dp(8), 0);
-            row.addView(t, p);
+            t.setMinHeight(dp(Compact.BUTTON_DP));   // 4.4 compact: 44 dp, taller when large letters need a second line
+            t.setPadding(dp(16), dp(4), dp(16), dp(4));
+            row.addView(t, lp(t == button ? 0 : 10));
         }
         GlassPaint.card(button, look, Theme.RADIUS_BUTTON_DP);   // both: the panel, the solid focus fill and its ink while focused
         GlassPaint.card(later, look, Theme.RADIUS_BUTTON_DP);
         button.setOnClickListener(v -> act());
         later.setOnClickListener(v -> finish());
-        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(-1, -2);
-        rp.topMargin = dp(8);
-        col.addView(row, rp);
+        side.addView(row, lp(12));
         setContentView(page.page);
         page.focusFirst(button);
         InternalReceivers.register(this, result, new IntentFilter(RESULT));

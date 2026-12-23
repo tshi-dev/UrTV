@@ -1,14 +1,12 @@
 package sa.urtv.home;
 
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.RectF;
 import android.os.Bundle;
-import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -41,7 +39,7 @@ public class CountdownActivity extends MiniPage {
     private Row what, on;
     private View card;
     private TextView note;
-    private AlertDialog editor;
+    private Dialog editor;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -171,30 +169,24 @@ public class CountdownActivity extends MiniPage {
         return r;
     }
 
-    /** the TV's keyboard in a small box; «حفظ» only takes the name, the page writes it with the date */
+    /** the TV's keyboard in a wide, low box (Ask); «حفظ» only takes the name, the page writes it with the date */
     private void type() {
-        final EditText in = new EditText(this);
-        in.setSingleLine(true);
-        in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);   // the person's own words are not for the keyboard's dictionary
-        in.setText(java.util.Arrays.asList(names()).indexOf(name) == 0 && !S.tv(NAMES[0]).equals(name) ? name : "");
-        in.setSelection(in.getText().length());
-        in.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
-        editor = new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert).setTitle(S.t("اسم تاريخك")).setView(in)
-                .setPositiveButton(S.t("حفظ"), null).setNegativeButton(S.t("إلغاء"), null).create();
-        editor.setOnDismissListener(d -> editor = null);
-        editor.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
-        FocusGuard.dialog(editor).show();
-        editor.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+        Ask q = new Ask(this, R.drawable.ic_note, S.t("اسم تاريخك"), null);
+        final EditText in = q.field(java.util.Arrays.asList(names()).indexOf(name) == 0 && !S.tv(NAMES[0]).equals(name) ? name : "", null);
+        q.answer(S.t("حفظ"), () -> {
             String s = InputNames.clean(in.getText().toString());
-            if (s == null) { Toast.makeText(this, S.t("الاسم حتى %s حرفاً في سطر واحد", Digits.of(String.valueOf(InputNames.MAX_LEN))), Toast.LENGTH_SHORT).show(); return; }
-            editor.dismiss();
-            if (s.isEmpty()) return;
+            if (s == null) { Toast.makeText(this, S.t("الاسم حتى %s حرفاً في سطر واحد", Digits.of(String.valueOf(InputNames.MAX_LEN))), Toast.LENGTH_SHORT).show(); return false; }
+            if (s.isEmpty()) return true;
             name = s;
             what.paint.run();
             draw();
             on.requestFocus();
+            return true;
         });
-        in.requestFocus();
+        q.answer(S.t("إلغاء"), null);
+        editor = q.dialog;
+        editor.setOnDismissListener(d -> editor = null);
+        q.show();
     }
 
     private void save(final String date, final String called) {

@@ -352,7 +352,9 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 ألغيت التثبيت.	You cancelled the install.
 الإصدار المثبّت %s	Installed version %s
 تلفزيونك محدّث: %s	Your TV is up to date: %s
-تحديث جديد %s، اضغط للتحديث	New update %s, press to update
+فيه تحديث جديد	There is a new update
+حدّث الحين	Update now
+بعدين	Later
 تم التحديث ✓ %s	Updated ✓ %s
 الخطوة: %s	Step: %s
 تعذّر تنزيل ملف %s	Couldn’t download the file %s
@@ -748,9 +750,12 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 الملف وصل ناقصاً. جرّب مرة ثانية	The file arrived incomplete. Try again
 هذه الميزة	this feature
 وافق على التثبيت في الشاشة اللي ظهرت، ولو سألك Play Protect اختر تثبيت على أي حال	Accept the install on the screen that came up; if Play Protect asks, choose Install anyway
-١. زر الرئيسية يرجّعك لتلفزيونك لو فتح التلفزيون شاشته الأصلية (أجهزة Google TV).	1. The Home button brings you back to UrTV if the TV opens its own home (Google TV sets).
-٢. الكتابة من الجوال داخل التطبيقات الثانية، ومؤقت النوم يطفي الشاشة.	2. Typing from the phone inside other apps, and the sleep timer turns the screen off.
-٣. زر الإعدادات في الريموت يشتغل وأنت تشاهد فيديو HDR.	3. The remote’s Settings button works while you watch HDR video.
+زر الرئيسية يرجّعك لتلفزيونك	The Home button brings you back to UrTV
+لو فتح التلفزيون شاشته الأصلية (أجهزة Google TV)	If the TV opens its own home (Google TV sets)
+تكتب من جوالك داخل التطبيقات الثانية	You type from your phone inside other apps
+ومؤقت النوم يطفي الشاشة	And the sleep timer turns the screen off
+زر الإعدادات في الريموت يشتغل	The remote’s Settings button works
+وأنت تشاهد فيديو HDR	While you watch HDR video
 تحديث إضافات تلفزيونك	Updating UrTV Extras
 صوتياتي	My sounds
 اختر الصوت	Choose the sound
@@ -937,7 +942,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 افتح الشاشة الأصلية	Open the TV's home screen
 حاول مرة ثانية	Try again
 ما لقينا شاشة أصلية مفعّلة، افتح الإعدادات من زر الإعدادات في الريموت	No TV home screen is turned on; open Settings with the remote's Settings button
-٤. تنبيه المباراة والإقامة يظهر فوق التطبيق الذي تشاهده.	4. The kick-off and iqama alerts show over the app you are watching.
+تنبيه المباراة والإقامة	The kick-off and iqama alerts
+يظهر فوق التطبيق اللي تشاهده	They show over the app you are watching
 التنبيه فوق تطبيق آخر	alerts over other apps
 التنبيه فوق تطبيق آخر يحتاج إضافات تلفزيونك، وهي غير مثبّتة	Alerts over other apps need UrTV Extras, which is not installed
 التنبيه فوق تطبيق آخر جاهز	Alerts over other apps are ready
@@ -1104,7 +1110,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 هذا زر يد ألعاب. اضغط زر من الريموت.	That is a game controller's button. Press one on the remote.
 هذا الزر ما له رقم نعرفه به.	This button has no number we can know it by.
 هذا الزر أساسي في الريموت، فما ينفع نغيّره.	This is one of the remote's basic buttons, so it cannot be changed.
-٣. التطبيق المقفل يطلب الرمز لو فتحه زر في الريموت.	3. A locked app asks for the PIN when a remote button opens it.
+التطبيق المقفل يطلب الرمز	A locked app asks for the PIN
+لو فتحه زر في الريموت	When a remote button opens it
 الأزرار اللي علّمتها ما ترجع: هذا تلفزيون من نوع ثاني.	The buttons you taught will not come back: this is a different kind of TV.
 ترتيب الشاشة	Screen arrangement
 صف بطاقات	A row of cards

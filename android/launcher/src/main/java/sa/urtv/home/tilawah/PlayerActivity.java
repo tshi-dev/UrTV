@@ -245,7 +245,7 @@ public class PlayerActivity extends Activity {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
             window.setDimAmount(0.62f);
-            window.setLayout((int) (getResources().getDisplayMetrics().density * 620),
+            window.setLayout(sa.urtv.home.Box.width(this),   // wide and low (24 Dec 2026): its choices two in a row
                     ViewGroup.LayoutParams.WRAP_CONTENT);
         }
 
@@ -257,7 +257,12 @@ public class PlayerActivity extends Activity {
                 Ui.digits(Ui.str(this, R.string.sleep_30)), Ui.digits(Ui.str(this, R.string.sleep_60)), Ui.digits(Ui.str(this, R.string.sleep_90)),
                 Ui.str(this, R.string.sleep_off), sa.urtv.home.S.t("شاشة سوداء"), Ui.str(this, R.string.stop_now)   // 4.4 #62: the picture off, the sound on
         };
+        LinearLayout pair = null;
         for (int i = 0; i < labels.length; i++) {
+            if (i % 2 == 0) {
+                pair = new LinearLayout(this);
+                items.addView(pair, new LinearLayout.LayoutParams(-1, -2));
+            }
             TextView row = (TextView) getLayoutInflater().inflate(R.layout.item_sleep, items, false);
             row.setText(labels[i]);
             Ui.text(row, "Thmanyah-Medium.otf", 20, i == labels.length - 1 ? R.color.red : R.color.sand);
@@ -266,7 +271,11 @@ public class PlayerActivity extends Activity {
                 applySleep(which);
                 dialog.dismiss();
             });
-            items.addView(row);
+            LinearLayout.LayoutParams at = (LinearLayout.LayoutParams) row.getLayoutParams();
+            at.width = 0;
+            at.weight = 1f;
+            if (i % 2 == 1) at.setMarginStart(Math.round(12 * getResources().getDisplayMetrics().density));
+            pair.addView(row, at);
         }
 
         dialog.setOnShowListener(d -> {

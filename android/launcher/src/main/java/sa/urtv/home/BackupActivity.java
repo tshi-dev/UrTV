@@ -9,9 +9,7 @@ import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.List;
@@ -37,6 +35,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
     private GlassStyle.Look look;
     private LinearLayout col;
     private View screen;
+    private Box box;
     private TextView status;
     private boolean verified, busy;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -46,19 +45,11 @@ public class BackupActivity extends Activity implements PrivateScreen {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Digits.init(this);
-        FrameLayout root = new FrameLayout(this);
-        glass(root);
-        ScrollView scroll = new ScrollView(this);
-        scroll.setVerticalScrollBarEnabled(false);
-        col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        int safe = Math.round(getResources().getDisplayMetrics().heightPixels * 0.05f);
-        col.setPadding(0, Math.max(dp(28), safe), 0, Math.max(dp(16), safe));
-        scroll.addView(col, new FrameLayout.LayoutParams(-1, -2));
-        root.addView(scroll, new FrameLayout.LayoutParams(dp(700), -1, Gravity.CENTER_HORIZONTAL));
-        root.setLayoutDirection(Dir.layout());
-        setContentView(root);
-        screen = root;
+        box = Wide.box(this);   // the words, and what to press beside them (24 Dec 2026)
+        glass(box.page);
+        col = box.content;
+        setContentView(box.page);
+        screen = box.page;
     }
 
     @Override
@@ -92,7 +83,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
     protected void onStop() {
         super.onStop();
         verified = false;
-        col.removeAllViews();   // the PIN again next time; nothing of a file stays on the screen
+        page("");   // the PIN again next time; nothing of a file stays on the screen
     }
 
     @Override
@@ -124,19 +115,19 @@ public class BackupActivity extends Activity implements PrivateScreen {
     // ---------------------------------------------------------------- the first screen
 
     private void first(String said) {
-        col.removeAllViews();
-        col.addView(text(S.t("نسخة احتياطية"), 28, "Medium", TEXT), row(dp(8)));
+        page(S.t("نسخة احتياطية"));
         col.addView(text(S.t("تحفظ إعداداتك كلها: الشكل والمفضلة وترتيبها، والمدينة والأذان، وشاشة التوقف والمباريات. ترجّعها هنا أو على تلفزيون ثاني. ما فيها رمز الرقابة ولا صورك ولا مهامك."),
-                15, "Regular", DIM), row(dp(6)));
-        col.addView(text(S.t("إذا بتحذف التطبيق وتثبّته من جديد، أو تنقل لتلفزيون ثاني، احفظها في جوالك: نسخة التلفزيون ما تطلع بعدها."), 15, "Regular", DIM), row(dp(22)));
+                17, "Regular", DIM), row(dp(10)));
+        col.addView(text(S.t("إذا بتحذف التطبيق وتثبّته من جديد، أو تنقل لتلفزيون ثاني، احفظها في جوالك: نسخة التلفزيون ما تطلع بعدها."), 14, "Regular", DIM), row(0));
         View save = card(S.t("احفظ نسخة على التلفزيون"), v -> saveHere());
-        col.addView(save, row(dp(10)));
-        col.addView(card(S.t("احفظها في جوالك"), v -> toPhone()), row(dp(10)));
-        col.addView(card(S.t("رجّع نسخة من التلفزيون"), v -> listHere()), row(dp(10)));
-        col.addView(card(S.t("رجّع نسخة من جوالك"), v -> toPhone()), row(dp(14)));
+        LinearLayout side = box.side();
+        side.addView(save, row(dp(10)));
+        side.addView(card(S.t("احفظها في جوالك"), v -> toPhone()), row(dp(10)));
+        side.addView(card(S.t("رجّع نسخة من التلفزيون"), v -> listHere()), row(dp(10)));
+        side.addView(card(S.t("رجّع نسخة من جوالك"), v -> toPhone()), row(dp(12)));
         status = text(said == null ? "" : said, 15, "Medium", GOLD);
-        col.addView(status, row(0));
-        save.post(save::requestFocus);
+        side.addView(status, row(0));
+        box.focusFirst(save);
     }
 
     private void say(String s) { if (status != null) status.setText(s); }
@@ -178,8 +169,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
     }
 
     private void showList(List<Backup.Saved> files) {
-        col.removeAllViews();
-        col.addView(text(S.t("اختر النسخة"), 28, "Medium", TEXT), row(dp(18)));
+        page(S.t("اختر النسخة"));
         View firstCard = null;
         for (Backup.Saved f : files) {
             String when = Digits.of(new java.text.SimpleDateFormat("yyyy/MM/dd  HH:mm", java.util.Locale.ROOT).format(new java.util.Date(f.at)));
@@ -187,9 +177,9 @@ public class BackupActivity extends Activity implements PrivateScreen {
             if (firstCard == null) firstCard = c;
             col.addView(c, row(dp(10)));
         }
-        if (files.isEmpty()) col.addView(text(S.t("ما فيه نسخ محفوظة على هذا التلفزيون. احفظ وحدة أول، أو رجّعها من جوالك."), 15, "Regular", DIM), row(dp(18)));
+        if (files.isEmpty()) col.addView(text(S.t("ما فيه نسخ محفوظة على هذا التلفزيون. احفظ وحدة أول، أو رجّعها من جوالك."), 17, "Regular", DIM), row(0));
         View back = card(S.t("رجوع"), v -> first(null));
-        col.addView(back, row(0));
+        box.side().addView(back, row(0));
         View f = firstCard != null ? firstCard : back;
         f.post(f::requestFocus);
     }
@@ -213,7 +203,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
     private void confirm(String text, String from, String said) {
         if (busy) return;
         busy = true;
-        col.removeAllViews();
+        page(S.t("نسخة احتياطية"));
         col.addView(text(S.t("جارٍ القراءة…"), 18, "Medium", TEXT), row(0));
         worker.execute(() -> {
             BackupRule.Read r = BackupRule.decode(text);
@@ -238,9 +228,8 @@ public class BackupActivity extends Activity implements PrivateScreen {
     }
 
     private void showChanges(List<BackupRule.Change> changes, String from, BackupRule.Read r, boolean otherTv, String said) {
-        col.removeAllViews();
-        if (said != null) col.addView(text(said, 15, "Medium", GOLD), row(dp(16)));
-        col.addView(text(S.t("راح يتغيّر"), 28, "Medium", TEXT), row(dp(6)));
+        page(S.t("راح يتغيّر"));
+        if (said != null) col.addView(text(said, 17, "Medium", GOLD), row(dp(12)));
         // the file's name on its own left-to-right line, its date on its own line in words (never the two in one mixed line)
         TextView source = text(from, 14, "Regular", DIM);
         if (from.endsWith(".json")) { source.setTextDirection(View.TEXT_DIRECTION_LTR); source.setGravity(Dir.start()); }
@@ -249,33 +238,27 @@ public class BackupActivity extends Activity implements PrivateScreen {
         if (!when.isEmpty()) col.addView(text(when, 14, "Regular", DIM), row(dp(16)));
         if (otherTv) col.addView(text(S.t("الأزرار اللي علّمتها ما ترجع: هذا تلفزيون من نوع ثاني."), 14, "Regular", DIM), row(dp(16)));
         if (changes.isEmpty()) {
-            col.addView(text(S.t("النسخة نفس إعداداتك الحالية، ما فيه شي يتغيّر."), 17, "Regular", TEXT), row(dp(20)));
+            col.addView(text(S.t("النسخة نفس إعداداتك الحالية، ما فيه شي يتغيّر."), 17, "Regular", TEXT), row(0));
             View back = card(S.t("رجوع"), v -> first(null));
-            col.addView(back, row(0));
-            back.post(back::requestFocus);
+            box.side().addView(back, row(0));
+            box.focusFirst(back);
             return;
         }
-        for (String line : BackupRule.summary(changes, Digits.latin())) col.addView(text(S.tv(line), 18, "Regular", TEXT), row(dp(8)));
+        for (String line : BackupRule.summary(changes, Digits.latin())) col.addView(text(S.tv(line), 17, "Regular", TEXT), row(dp(8)));
         if (!Backup.saverIsOurs(this) && !BackupRule.toWrite(changes, BackupRule.SAVER).isEmpty())
             col.addView(text(S.t("تطبيق شاشة التوقف مو مثبّت: إعداداتها ما راح ترجع."), 14, "Regular", RED), row(dp(8)));
-        LinearLayout buttons = new LinearLayout(this);
-        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout side = box.side();
         View yes = card(S.t("رجّعها"), v -> apply(changes));
         View no = card(S.t("إلغاء"), v -> first(null));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1f);
-        p.setMarginEnd(dp(12));
-        buttons.addView(yes, p);   // the start button first: the screen reads right to left (English: left to right)
-        buttons.addView(no, new LinearLayout.LayoutParams(0, -2, 1f));
-        LinearLayout.LayoutParams bp = row(0);
-        bp.topMargin = dp(18);
-        col.addView(buttons, bp);
-        no.post(no::requestFocus);   // the safe answer is under a stray press
+        side.addView(yes, row(dp(12)));
+        side.addView(no, row(0));
+        box.focusFirst(no);   // the safe answer is under a stray press
     }
 
     private void apply(List<BackupRule.Change> changes) {
         if (busy) return;
         busy = true;
-        col.removeAllViews();
+        page(S.t("نسخة احتياطية"));
         col.addView(text(S.t("جارٍ الإرجاع…"), 18, "Medium", TEXT), row(0));
         worker.execute(() -> {
             String failed = Backup.restore(this, changes);
@@ -291,15 +274,14 @@ public class BackupActivity extends Activity implements PrivateScreen {
 
     // ---------------------------------------------------------------- pieces (as WatchNextActivity)
 
-    private View card(String title, View.OnClickListener click) {
-        TextView c = text(title, 18, "Medium", TEXT);
-        c.setGravity(Gravity.CENTER);
-        c.setPadding(dp(16), dp(12), dp(16), dp(12));
-        c.setFocusable(true);
-        c.setClickable(true);
-        GlassPaint.card(c, look, 14);
-        c.setOnClickListener(click);
-        return c;
+    private View card(String title, View.OnClickListener click) { return Wide.button(this, look, title, click); }
+
+    /** a page of its own: its big first line, nothing under it or beside it yet */
+    private void page(String title) {
+        col.removeAllViews();
+        box.noSide();
+        box.title.setText(title);
+        box.scroll.scrollTo(0, 0);
     }
 
     private TextView text(String s, float sp, String weight, int color) {

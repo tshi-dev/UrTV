@@ -939,7 +939,7 @@ public class MarketsActivity extends Activity {
         final int keepScroll = pickedScroll;
         pickedCode = null;
         Dialog d = dialog();
-        LinearLayout box = dialogBox(d, 640);
+        LinearLayout box = dialogBox(d);
         box.addView(text(S.t("اختر العملات"), 24, "Medium", TEXT), wrap());
         ScrollView sv = new ScrollView(this);
         sv.setVerticalScrollBarEnabled(false);
@@ -968,8 +968,9 @@ public class MarketsActivity extends Activity {
             });
             if (first == null) first = holder[0];
             if (code.equals(keepCode)) kept = holder[0];
-            rows.addView(holder[0], gap(rows.getChildCount() == 0 ? 12 : 4));
+            two(rows, holder[0]);
         }
+        lastOfTwo(rows);
         box.addView(sv, sized(-1, 300, 12));   // the list leaves room for the button under it on a 1080p screen (at 380 the button was squeezed to 64 px and its label vanished)
         box.addView(button(S.t("تم"), true, v -> d.dismiss()), gap(16));
         d.setOnDismissListener(x -> {
@@ -988,7 +989,7 @@ public class MarketsActivity extends Activity {
     /** one currency picked from the whole list, for the converter's two ends */
     private void pickCurrency(java.util.function.Consumer<String> done) {
         Dialog d = dialog();
-        LinearLayout box = dialogBox(d, 640);
+        LinearLayout box = dialogBox(d);
         box.addView(text(S.t("اختر العملة"), 24, "Medium", TEXT), wrap());
         ScrollView sv = new ScrollView(this);
         sv.setVerticalScrollBarEnabled(false);
@@ -1000,8 +1001,9 @@ public class MarketsActivity extends Activity {
             final String code = c[0];
             View row = settingRow(ccyName(code), code, false, v -> { d.dismiss(); done.accept(code); });
             if (first == null) first = row;
-            rows.addView(row, gap(rows.getChildCount() == 0 ? 12 : 4));
+            two(rows, row);
         }
+        lastOfTwo(rows);
         box.addView(sv, sized(-1, 380, 12));
         d.show();
         if (first != null) first.requestFocus();
@@ -1012,8 +1014,9 @@ public class MarketsActivity extends Activity {
         final java.util.Map<String, Double> rates = fxRates();
         final String[] ends = {from0, to0};
         Dialog d = dialog();
-        LinearLayout box = dialogBox(d, 560);
-        box.addView(text(S.t("حوّل العملات"), 24, "Medium", TEXT), wrap());
+        LinearLayout box = dialogBox(d);
+        LinearLayout[] half = halves(box);   // the amount and its two ends, the number pad beside them
+        half[0].addView(text(S.t("حوّل العملات"), 24, "Medium", TEXT), wrap());
         final StringBuilder amount = new StringBuilder("1");
         final boolean[] untouched = {true};   // the first key replaces the 1 that shows at first
         final TextView shown = ltrStart(text("", 30, "Medium", TEXT)), result = ltrStart(text("", 22, "Medium", ACCENT)), fromB = (TextView) button("", false, null), toB = (TextView) button("", false, null);
@@ -1028,15 +1031,12 @@ public class MarketsActivity extends Activity {
         };
         fromB.setOnClickListener(v -> pickCurrency(c -> { ends[0] = c; paint.run(); }));
         toB.setOnClickListener(v -> pickCurrency(c -> { ends[1] = c; paint.run(); }));
-        LinearLayout pair = new LinearLayout(this);
-        pair.setLayoutDirection(Dir.layout());
-        pair.addView(fromB, weight(1f, 0));
         View swap = button("⇄", false, v -> { String t = ends[0]; ends[0] = ends[1]; ends[1] = t; paint.run(); });
-        pair.addView(swap, buttonParams(8));
-        pair.addView(toB, weight(1f, 8));
-        box.addView(pair, gap(12));
-        box.addView(shown, gap(12));
-        box.addView(result, gap(4));
+        half[0].addView(fromB, gap(12));
+        half[0].addView(swap, gap(8));
+        half[0].addView(toB, gap(8));
+        half[0].addView(shown, gap(12));
+        half[0].addView(result, gap(4));
         String[] keys = {"1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"};
         LinearLayout pad = new LinearLayout(this);
         pad.setOrientation(LinearLayout.VERTICAL);
@@ -1062,7 +1062,7 @@ public class MarketsActivity extends Activity {
             }
             pad.addView(line, gap(r == 0 ? 0 : 8));
         }
-        box.addView(pad, gap(12));
+        half[1].addView(pad, wrap());
         d.setOnKeyListener((di, keyCode, e) -> {
             if (e.getAction() != KeyEvent.ACTION_DOWN) return false;
             if (keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9) { if (untouched[0]) { amount.setLength(0); untouched[0] = false; } if (amount.length() < 12) amount.append((char) ('0' + keyCode - KeyEvent.KEYCODE_0)); paint.run(); return true; }
@@ -1234,7 +1234,7 @@ public class MarketsActivity extends Activity {
                 if (from != null && !isFinishing() && !isDestroyed() && from.isAttachedToWindow() && from.isFocusable()) from.requestFocus();
             });
         });
-        LinearLayout box = dialogBox(d, 760);
+        LinearLayout box = dialogBox(d);
         // the card must fit the screen's 5 % safe area (y 54 to 1026 at 1080p): its text part (name, chart, figures, source) is a scroll view that gives way when the card is too tall,
         // the buttons and «رجوع» under it are always whole and on screen (step 30: the card was taller than the screen, «رجوع» never showed and the action button was squeezed to 36 px)
         final ScrollView bodyScroll = new ScrollView(this);
@@ -1298,7 +1298,7 @@ public class MarketsActivity extends Activity {
         box.addView(buttons, gap(16));
         // too tall for the safe area (y 54 to 1026 at 1080p): the text part is given the height that is left once the buttons and «رجوع» have theirs, worked out BEFORE the window opens
         // (build 191: the window clipped the box, the last child was squeezed to 61 px and «رجوع» showed no label). The text part then scrolls, and has a ring when it holds the focus.
-        int sw = Math.min(getResources().getDisplayMetrics().widthPixels - dp(48), dp(760)) - box.getPaddingLeft() - box.getPaddingRight();
+        int sw = Box.width(this) - box.getPaddingLeft() - box.getPaddingRight();
         int wide = View.MeasureSpec.makeMeasureSpec(sw, View.MeasureSpec.EXACTLY), any = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
         inner.measure(wide, any);
         int foot = 0;
@@ -1429,7 +1429,7 @@ public class MarketsActivity extends Activity {
 
     private void pick() {
         Dialog d = dialog();
-        LinearLayout box = dialogBox(d, 760);
+        LinearLayout box = dialogBox(d);
         box.addView(text(S.t("أضف سهمًا"), 24, "Medium", TEXT), wrap());
         box.addView(text(S.t("أسهم أكبر %s شركة في تداول. لو تبي سهم أمريكي أو رمز ثاني، أضفه من الجوال.", digits(MarketData.TADAWUL.length)), 14, "Regular", DIM), gap(8));
         ScrollView sv = new ScrollView(this);
@@ -1465,12 +1465,13 @@ public class MarketsActivity extends Activity {
     /** the large number pad for the quantity and the average cost (§7, markets-portfolio-add-tv.png) */
     private void numberPad(String code, double qty, double avg) {
         Dialog d = dialog();
-        LinearLayout box = dialogBox(d, 480);
+        LinearLayout box = dialogBox(d);
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.BOTTOM);
         head.addView(text(S.tv(MarketData.name(code)), 26, "Medium", TEXT), new LinearLayout.LayoutParams(0, -2, 1f));
+        LinearLayout[] half = halves(box);   // the two values and what to do with them, the number pad beside them
         head.addView(ltrStart(text(MarketData.isSaudi(code) ? S.t("%s، ر.س", code) : S.t("%s، بالدولار", code), 14, "Regular", DIM)), new LinearLayout.LayoutParams(-2, -2));
-        box.addView(head, wrap());
+        half[0].addView(head, wrap());
         final StringBuilder[] values = {new StringBuilder(Double.isNaN(qty) ? "" : trim(qty)), new StringBuilder(Double.isNaN(avg) ? "" : trim(avg))};
         final int[] field = {0};
         final TextView[] shown = new TextView[2];
@@ -1498,7 +1499,7 @@ public class MarketsActivity extends Activity {
             boxes[i] = f;
             fields.addView(f, weight(1f, i == 0 ? 0 : 16));
         }
-        box.addView(fields, gap(16));
+        half[0].addView(fields, gap(16));
         String[] keys = {"1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"};
         LinearLayout pad = new LinearLayout(this);
         pad.setOrientation(LinearLayout.VERTICAL);
@@ -1524,11 +1525,10 @@ public class MarketsActivity extends Activity {
             }
             pad.addView(line, gap(r == 0 ? 0 : 8));
         }
-        box.addView(pad, gap(16));
+        half[1].addView(pad, wrap());
         final TextView missing = text("", 16, "Medium", look.warn);   // what «احفظ» still needs, in the dialog (a toast is not seen on every TV)
         missing.setVisibility(View.GONE);
-        box.addView(missing, gap(12));
-        LinearLayout bottom = new LinearLayout(this);
+        half[0].addView(missing, gap(12));
         View save = button(S.t("احفظ"), true, v -> {
             Holdings.Buy b = Holdings.buy(values[0].toString(), values[1].toString());
             if (b == null) { missing.setText(Holdings.missing(values[0].toString(), values[1].toString()) == 0 ? S.t("اكتب الكمية") : Holdings.missing(values[0].toString(), values[1].toString()) == 1 ? S.t("اكتب متوسط التكلفة") : S.t("اكتب الكمية ومتوسط التكلفة")); missing.setVisibility(View.VISIBLE); return; }
@@ -1540,9 +1540,8 @@ public class MarketsActivity extends Activity {
             scroll.post(() -> focusHolding(code));   // after redraw's own scroll: the new holding's row, else «أضف سهمًا» (it landed on «أخفِ المبالغ», step 27)
         });
         save.setBackground(GlassPaint.focused(this, look, ACCENT, 14));
-        bottom.addView(save, weight(1f, 0));
-        bottom.addView(button(S.t("أسهل من الجوال"), false, v -> { d.dismiss(); fromPhone(); }), weight(1f, 16));
-        box.addView(bottom, gap(16));
+        half[0].addView(save, gap(16));
+        half[0].addView(button(S.t("أسهل من الجوال"), false, v -> { d.dismiss(); fromPhone(); }), gap(12));
         // the remote's digits type too; ◀▶ on the fields' row moves between them; OK on the pad presses a key
         d.setOnKeyListener((di, keyCode, e) -> {
             if (e.getAction() != KeyEvent.ACTION_DOWN) return false;
@@ -1606,7 +1605,7 @@ public class MarketsActivity extends Activity {
 
     private void options() {
         Dialog d = dialog();
-        LinearLayout box = dialogBox(d, 600);
+        LinearLayout box = dialogBox(d);
         box.addView(text(S.t("خيارات محفظتي"), 24, "Medium", TEXT), wrap());
         boolean pinSet = Parental.state(this).pinSet;
         boolean on = Portfolio.locked(this) && pinSet;
@@ -1674,20 +1673,11 @@ public class MarketsActivity extends Activity {
         return r;
     }
 
+    /** a question of yes or no (Ask, picture 485); the safe answer is under a stray press */
     private void confirm(String question, Runnable yes) {
-        Dialog d = dialog();
-        LinearLayout box = dialogBox(d, 520);
-        box.addView(text(question, 19, "Medium", TEXT), wrap());
-        LinearLayout b = new LinearLayout(this);
-        View no = button(S.t("لا"), false, v -> d.dismiss());
-        View ok = button(S.t("نعم"), false, v -> { d.dismiss(); yes.run(); });
-        ((TextView) ok).setTextColor(look.warn);
-        GlassPaint.follow(ok, look);
-        b.addView(ok, weight(1f, 0));
-        b.addView(no, weight(1f, 16));
-        box.addView(b, gap(20));
-        d.show();
-        no.requestFocus();   // the safe answer under a stray press
+        Ask q = new Ask(this, R.drawable.ic_info, question, null).answer(S.t("نعم"), () -> { yes.run(); return true; }).warn().answer(S.t("لا"), null).safe();
+        dialogs.add(q.dialog);   // ended with the page, as the others
+        q.show();
     }
 
     // ---------------------------------------------------------------- pieces
@@ -1865,7 +1855,36 @@ public class MarketsActivity extends Activity {
         }
     };
 
-    private LinearLayout dialogBox(Dialog d, int widthDp) {
+    /** what is said, and what to press beside it (24 Dec 2026): the two columns of a dialog's box, at the start and at the end */
+    private LinearLayout[] halves(LinearLayout box) {
+        LinearLayout row = new LinearLayout(this), words = new LinearLayout(this), side = new LinearLayout(this);
+        row.setBaselineAligned(false);
+        words.setOrientation(LinearLayout.VERTICAL);
+        side.setOrientation(LinearLayout.VERTICAL);
+        row.addView(words, weight(1f, 0));
+        row.addView(side, weight(1f, 32));
+        box.addView(row, wrap());
+        return new LinearLayout[] {words, side};
+    }
+
+    /** {@code row} in a list of two in a row */
+    private void two(LinearLayout rows, View row) {
+        LinearLayout last = rows.getChildCount() == 0 ? null : (LinearLayout) rows.getChildAt(rows.getChildCount() - 1);
+        boolean start = last == null || last.getChildCount() == 2;
+        if (start) {
+            last = new LinearLayout(this);
+            last.setBaselineAligned(false);
+            rows.addView(last, gap(rows.getChildCount() == 0 ? 12 : 8));
+        }
+        last.addView(row, weight(1f, start ? 0 : 8));
+    }
+
+    private void lastOfTwo(LinearLayout rows) {
+        LinearLayout last = (LinearLayout) rows.getChildAt(rows.getChildCount() - 1);
+        if (last != null && last.getChildCount() == 1) last.addView(new View(this), weight(1f, 8));
+    }
+
+    private LinearLayout dialogBox(Dialog d) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutDirection(Dir.layout());
@@ -1878,7 +1897,7 @@ public class MarketsActivity extends Activity {
             w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
             w.setDimAmount(0.6f);
             w.setBackgroundDrawable(new ColorDrawable(0));
-            w.setLayout(Math.min(getResources().getDisplayMetrics().widthPixels - dp(48), dp(widthDp)), ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setLayout(Box.width(this), ViewGroup.LayoutParams.WRAP_CONTENT);
         }
         return box;
     }

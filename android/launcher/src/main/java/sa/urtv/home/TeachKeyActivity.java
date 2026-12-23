@@ -1,19 +1,17 @@
 package sa.urtv.home;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -45,7 +43,7 @@ public class TeachKeyActivity extends Activity {
     private GlassStyle.Look look;
     private Box box;
     private TextView count, said;
-    private AlertDialog editor;
+    private Dialog editor;
     /** the fixed button under the box's words (a mouse has no Back); the page's number: what a thread brings for an earlier page is dropped */
     private TextView foot;
     private int pageNo;
@@ -69,6 +67,7 @@ public class TeachKeyActivity extends Activity {
         look = GlassSource.look(this);
         box = Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), Theme.RADIUS_BOX_DP, look.line), look.text, look.sub, font("Thmanyah-Medium"), Dir.layout());
         box.page.setBackgroundColor((look.base & 0x00FFFFFF) | 0xF0000000);
+        Wide.big(box);
         setContentView(box.page);
         TaughtKeys.Key k = asked(getIntent());
         if (k != null) { code = k.code; scan = k.scan; state = SHOWN; }
@@ -149,9 +148,9 @@ public class TeachKeyActivity extends Activity {
         listening = false;
         page(S.t("علّم زر جديد"));
         words(S.t("اضغط الزر اللي تبيه في الريموت"), look.text);
-        count = text(Digits.of(String.valueOf(SECONDS)), Compact.TITLE_SP, look.accent, "Thmanyah-Medium");
+        count = text(Digits.of(String.valueOf(SECONDS)), 2 * Compact.HERO_SP, look.accent, "Thmanyah-Medium");
         count.setGravity(Gravity.CENTER);
-        box.content.addView(count, row(16));
+        beside(count);
         said = words("", look.text);
         if (!KeyButton.taughtAllowed()) words(S.t("في هذا التلفزيون يشتغل على الشاشة الرئيسية فقط."), look.sub);   // no key filter here (KeyFilterRule): said before the press
         words(S.t("زر الرجوع يلغي."), look.sub);
@@ -221,6 +220,8 @@ public class TeachKeyActivity extends Activity {
     private void choose() {
         state = SHOWN;
         page(S.t("وصل الزر. وش يفتح؟"));
+        rows = Wide.column(this);
+        box.content.addView(rows);
         TaughtKeys.Key now = TaughtKeys.find(Dock.taught(this), code, scan);
         final String was = now == null ? null : now.target;
         View first = null, picked = null;
@@ -290,23 +291,14 @@ public class TeachKeyActivity extends Activity {
     }
 
     private void rename(final TaughtKeys.Key k) {
-        final EditText in = new EditText(this);
-        in.setSingleLine(true);
-        in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        Ask q = new Ask(this, R.drawable.ic_center, S.t("غيّر الاسم"), null);
+        final EditText in = q.field(Dock.taughtName(this, k), null);
         in.setFilters(new android.text.InputFilter[] {new android.text.InputFilter.LengthFilter(TaughtKeys.NAME_MAX)});
-        in.setText(Dock.taughtName(this, k));
-        in.setSelection(in.getText().length());
-        in.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
-        editor = new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-            .setTitle(S.t("غيّر الاسم"))
-            .setView(in)
-            .setPositiveButton(S.t("حفظ"), (d, w) -> { Dock.renameTaught(this, k, in.getText().toString()); result(); })
-            .setNegativeButton(S.t("إلغاء"), null)
-            .create();
+        q.answer(S.t("حفظ"), () -> { Dock.renameTaught(this, k, in.getText().toString()); result(); return true; });
+        q.answer(S.t("إلغاء"), null);
+        editor = q.dialog;
         editor.setOnDismissListener(d -> editor = null);
-        editor.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
-        FocusGuard.dialog(editor).show();
-        in.requestFocus();
+        q.show();
     }
 
     /** the settings' rows (NowPlayingProvider "taught_keys"): "CODE:SCAN<tab>name<tab>what it opens" a line */
@@ -343,6 +335,9 @@ public class TeachKeyActivity extends Activity {
         count = null;
         box.title.setText(title);
         box.content.removeAllViews();
+        box.noSide();
+        sided = false;
+        rows = null;
         box.scroll.scrollTo(0, 0);
     }
 
@@ -353,24 +348,66 @@ public class TeachKeyActivity extends Activity {
         return t;
     }
 
-    /** «إلغاء» under the box's words, always in sight: nothing is changed. {@code focus}: the D-pad reaches it too */
+    /** «إلغاء» under the box's words (or the last of the buttons beside them), always in sight: nothing is changed. {@code focus}: the D-pad reaches it too */
     private void cancel(boolean focus) {
-        foot = button(S.t("إلغاء"), this::finish);
-        box.content.removeView(foot);
+        TextView last = made(S.t("إلغاء"), this::finish);
+        if (focus && sided) { beside(last); return; }   // with the page's own buttons, the last of them
+        foot = last;
         foot.setFocusable(focus);
         box.box.addView(foot, row(8));
     }
 
+    /** what a button may open: many short names, two in a row over the whole box; null on every other page */
+    private LinearLayout rows;
+
+    private void grid(View v) {
+        LinearLayout last = rows.getChildCount() == 0 ? null : (LinearLayout) rows.getChildAt(rows.getChildCount() - 1);
+        if (last != null && last.getTag() != null) {   // the half that waited for it
+            last.removeView((View) last.getTag());
+            last.setTag(null);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1f);
+            p.setMarginStart(dp(8));
+            last.addView(v, p);
+            return;
+        }
+        last = new LinearLayout(this);
+        last.setBaselineAligned(false);
+        last.addView(v, new LinearLayout.LayoutParams(0, -1, 1f));
+        View empty = new View(this);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, 1, 1f);
+        p.setMarginStart(dp(8));
+        last.addView(empty, p);
+        last.setTag(empty);
+        rows.addView(last, row(8));
+    }
+
+    /** a button of the page: beside its words, or in the names' two columns */
     private TextView button(String s, final Runnable act) {
+        TextView t = made(s, act);
+        if (rows != null) { t.setGravity(Gravity.CENTER_VERTICAL | Dir.start()); grid(t); }
+        else beside(t);
+        return t;
+    }
+
+    /** something is beside the words of this page */
+    private boolean sided;
+
+    private void beside(View v) {
+        sided = true;
+        LinearLayout side = box.side();
+        side.setGravity(Gravity.CENTER_VERTICAL);
+        side.addView(v, row(side.getChildCount() == 0 ? 0 : 8));
+    }
+
+    private TextView made(String s, final Runnable act) {
         TextView t = text(s, Compact.BODY_SP, look.text, "Thmanyah-Medium");
-        t.setGravity(Gravity.CENTER_VERTICAL | Dir.start());
+        t.setGravity(Gravity.CENTER);
         t.setPadding(dp(16), dp(8), dp(16), dp(8));
         t.setMinHeight(dp(Compact.BUTTON_DP));
         t.setFocusable(true);
         t.setClickable(true);
         t.setOnClickListener(v -> act.run());
         GlassPaint.card(t, look, Theme.RADIUS_BUTTON_DP);
-        box.content.addView(t, row(8));
         return t;
     }
 

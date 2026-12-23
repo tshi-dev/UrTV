@@ -9,9 +9,7 @@ import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.ByteArrayOutputStream;
@@ -26,30 +24,19 @@ import java.nio.charset.StandardCharsets;
 public class WhatsNewActivity extends Activity {
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
 
-    private int GOLD, TEXT, DIM;
-    private LinearLayout col;
-    private ScrollView scroll;
+    private int GOLD, TEXT;
+    private Box box;
     private final Handler main = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Digits.init(this);
-        FrameLayout root = new FrameLayout(this);
-        GlassStyle.Look look = GlassSource.page(this, root);   // the home's look, light or dark, on this page
-        GOLD = look.accent; TEXT = look.text; DIM = look.sub;
-        scroll = new ScrollView(this);
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.setFocusable(true);   // ▲ ▼ scroll the page: nothing in it is to be pressed
-        scroll.setFocusableInTouchMode(true);
-        col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        int safe = Math.round(getResources().getDisplayMetrics().heightPixels * 0.05f);
-        col.setPadding(0, Math.max(dp(28), safe), 0, Math.max(dp(28), safe));
-        scroll.addView(col, new FrameLayout.LayoutParams(-1, -2));
-        root.addView(scroll, new FrameLayout.LayoutParams(dp(760), -1, Gravity.CENTER_HORIZONTAL));
-        root.setLayoutDirection(Dir.layout());
-        setContentView(root);
+        box = Wide.box(this);   // the home's look, light or dark, on this page; ▲ ▼ scroll its words: nothing in it is to be pressed
+        GlassStyle.Look look = GlassSource.page(this, box.page);
+        GOLD = look.accent; TEXT = look.text;
+        box.box.setVisibility(android.view.View.INVISIBLE);   // until the file is read
+        setContentView(box.page);
         final Context app = getApplicationContext();
         final boolean english = S.en();
         new Thread(() -> {
@@ -59,21 +46,33 @@ public class WhatsNewActivity extends Activity {
     }
 
     private void show(WhatsNewRule.Page p) {
-        col.removeAllViews();
         if (p == null) { finish(); return; }   // no page for this version: nothing to show (never an empty screen)
-        col.addView(text(WhatsNewRule.title(p.version, Digits.latin()), 28, "Medium", TEXT), row(dp(18)));
+        box.box.setVisibility(android.view.View.VISIBLE);
+        box.title.setText(WhatsNewRule.title(p.version, Digits.latin()));
+        // what is new in the first column, what got better or was fixed beside it (24 Dec 2026)
+        LinearLayout both = new LinearLayout(this), first = Wide.column(this), second = Wide.column(this);
+        both.setBaselineAligned(false);
+        both.addView(first, new LinearLayout.LayoutParams(0, -2, 1f));
+        box.content.addView(both);
         String group = null;
+        LinearLayout col = first;
         for (String[] l : p.lines) {
             if (!l[0].equals(group)) {
+                if (group != null && col == first) {
+                    col = second;
+                    LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, -2, 1f);
+                    sp.setMarginStart(dp(32));
+                    both.addView(second, sp);
+                }
                 group = l[0];
                 LinearLayout.LayoutParams gp = row(dp(8));
-                gp.topMargin = dp(group.equals(p.lines.get(0)[0]) ? 0 : 18);
+                gp.topMargin = dp(col.getChildCount() == 0 ? 0 : 18);
                 col.addView(text(S.tv(group), 20, "Medium", GOLD), gp);
             }
             TextView line = text("•  " + Digits.of(l[1]), 17, "Regular", TEXT);   // a line wraps; it never shrinks or cuts (font scale 1.3)
             col.addView(line, row(dp(10)));
         }
-        scroll.requestFocus();
+        box.scroll.requestFocus();
     }
 
     /** the page of this version (its own file, else its x.y one), in the TV's language; null for none */

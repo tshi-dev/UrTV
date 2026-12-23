@@ -79,7 +79,8 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         col.setPadding(0, Math.max(dp(28), safe), 0, Math.max(dp(16), safe));
         // wide enough for the code's two columns (the QR beside the address and the code) on one TV screen, no scrolling
         int wide = Math.min(Math.round(getResources().getDisplayMetrics().widthPixels / getResources().getDisplayMetrics().density) - 96, 1000);
-        frame.addView(col, new FrameLayout.LayoutParams(dp(wide), -2, Gravity.CENTER_HORIZONTAL));
+        scroll.setFillViewport(true);
+        frame.addView(col, new FrameLayout.LayoutParams(dp(wide), -2, Gravity.CENTER));   // a short question in the middle of the screen
         scroll.setLayoutDirection(Dir.layout());   // its buttons and D-pad ids are right-to-left (English: left-to-right, ids swapped): pinned, so a TV set to the other language does not mirror them
         setContentView(scroll);
     }
@@ -163,18 +164,19 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         keepAwake(control.isOn());
         col.removeAllViews();
         shownToken = "";
-        col.addView(text(S.t("تحكم من الجوال"), 26, "Medium", TEXT, Dir.start()), right(0));
+        if (control.isOn()) col.addView(text(S.t("تحكم من الجوال"), 26, "Medium", TEXT, Dir.start()), right(0));
         View focus;
         if (!control.isOn()) {
-            col.addView(text(S.t("يشتغل على واي فاي بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال."),
-                14, "Regular", DIM, Dir.start()), right(dp(8)));
-            col.addView(text(S.t("امسح الرمز بكاميرا الجوال، ثم اضغط سماح هنا بالريموت."), 14, "Regular", DIM, Dir.start()), right(dp(20)));
+            LinearLayout[] two = question(R.drawable.ic_phone, S.t("تحكم من الجوال"));
+            two[0].addView(text(S.t("يشتغل على واي فاي بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال."),
+                17, "Regular", DIM, Dir.start()), right(dp(8)));
+            two[0].addView(text(S.t("امسح الرمز بكاميرا الجوال، ثم اضغط سماح هنا بالريموت."), 17, "Regular", DIM, Dir.start()), right(0));
             String why = control.lastStop();
-            if (!why.isEmpty()) col.addView(text(stopText(why), 14, "Medium", GOLD, Dir.start()), right(dp(14)));
+            if (!why.isEmpty()) two[1].addView(text(stopText(why), 14, "Medium", GOLD, Dir.start()), right(dp(14)));
             focus = button(S.t("تشغيل"), GOLD, new View.OnClickListener() {
                 @Override public void onClick(View v) { turnOn(); }
             });
-            col.addView(focus, button());
+            two[1].addView(focus, button());
         } else {
             focus = renderOn();
         }
@@ -190,8 +192,8 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         View focus = null;
         LinearLayout below = col;   // where the phones and «إيقاف» go: under the code, in the right column, when the code is shown
         if (pending != null && pending.waiting()) {
-            col.addView(text(S.t("جوال جديد يطلب التحكم"), 22, "Medium", GOLD, Dir.start()), right(dp(4)));
-            col.addView(text(S.t("العنوان: %s. اضغط سماح فقط إذا كان هذا جوالك.", ltr(pending.ip)), 15, "Regular", TEXT, Dir.start()), right(dp(14)));
+            LinearLayout[] two = question(R.drawable.ic_phone, S.t("جوال جديد يطلب التحكم"));
+            two[0].addView(text(S.t("العنوان: %s. اضغط سماح فقط إذا كان هذا جوالك.", ltr(pending.ip)), 17, "Regular", TEXT, Dir.start()), right(0));
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             View deny = button(S.t("رفض"), RED, new View.OnClickListener() {
@@ -204,7 +206,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
             p.setMarginEnd(dp(12));   // the screen is pinned right-to-left (English left-to-right): the end is between the two buttons
             row.addView(allow, p);   // the start button first: the screen reads right to left (English: left to right)
             row.addView(deny, new LinearLayout.LayoutParams(0, dp(52), 1f));
-            col.addView(row, button());
+            two[1].addView(row, button());
             focus = deny;   // the safe answer is the one under a stray press
             if (Dir.rtl()) deny.setNextFocusRightId(allow.getId()); else deny.setNextFocusLeftId(allow.getId());
             if (Dir.rtl()) allow.setNextFocusLeftId(deny.getId()); else allow.setNextFocusRightId(deny.getId());
@@ -315,6 +317,24 @@ public class PhoneActivity extends Activity implements PrivateScreen {
     }
 
     // ---------------------------------------------------------------- helpers
+
+    /** a short question of this page (24 Dec 2026, picture 485): a low, wide box with its icon; the words' column, and the one for what to press beside it */
+    private LinearLayout[] question(int icon, String title) {
+        LinearLayout q = new LinearLayout(this);
+        q.setGravity(Gravity.CENTER_VERTICAL);
+        q.setPadding(dp(24), dp(28), dp(24), dp(20));
+        q.setBackground(Wide.face(this, look));
+        q.addView(Wide.icon(this, look, icon, 64));
+        LinearLayout words = Wide.column(this), side = Wide.column(this);
+        words.addView(Wide.hero(this, look, title), right(dp(8)));
+        LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(0, -2, 1.2f), sp = new LinearLayout.LayoutParams(0, -2, 1f);
+        wp.setMarginStart(dp(20));
+        sp.setMarginStart(dp(32));
+        q.addView(words, wp);
+        q.addView(side, sp);
+        col.addView(q, right(dp(16)));
+        return new LinearLayout[] {words, side};
+    }
 
     /** A value that must stand out (the address, the code): large, in a framed box of its own. */
     private TextView boxed(String s, float sp, int color, float spacing) {

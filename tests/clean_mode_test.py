@@ -39,7 +39,7 @@ check("the focus starts on the switch; one press turns it on, one more off; the 
       "main.requestFocus();" in act and "pin(() -> { CleanMode.setOn(this, !CleanMode.on(this)); say(); })" in act and act.count("CleanMode.setOn(") == 1
       and "if (!Parental.state(this).pinSet) { go.run(); return; }" in act and "Parental.confirm(this, Parental.adhanFirst(this)," in act and "go, () -> { });" in act)
 check("the page says it can be turned off any time, that the adhan stays when it is on, and where the other apps are",
-      "أطفئه في أي وقت، وترجع شاشتك مثل ما كانت" in act and "if (sa.urtv.home.tilawah.NowPlaying.adhanOn(this))" in act and "الأذان يبقى شغّال مثل ما ضبطته" in act and "ثم «كل التطبيقات»" in act)
+      "أطفئه في أي وقت، وترجع شاشتك مثل ما كانت" in act and "if (sa.urtv.home.tilawah.NowPlaying.adhanOn(this))" in act and "الأذان يبقى شغّال مثل ما ضبطته" in act and "ثم اختر كل التطبيقات" in act)
 check("each choice is seen in the picture at once, drawn off the UI thread; an older answer is dropped; a line with nothing to say now is said in words, never drawn with made-up ones",
       act.count("draw();") >= 3 and "io.execute(" in act and "if (g != asked || b == null || isDestroyed()) return;" in act and "سطر المباراة يظهر لما تقرب مباراة لفريق تتابعه" in act)
 check("exported only behind a signature permission (same key), which the settings hold: no other app opens it",

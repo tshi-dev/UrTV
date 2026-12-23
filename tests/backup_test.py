@@ -162,13 +162,13 @@ check("the taught buttons and the duas come back through their own checks", "Tau
 
 # ---- the screen on the TV
 check("«راح يتغيّر» first, always: the file is read and compared on the worker, nothing is written before «رجّعها»; the focus starts on «إلغاء»",
-      "here = r.ok() ? Backup.now(this)" in fn(screen, "private void confirm(") and "BackupRule.changes(here, r)" in fn(screen, "private void confirm(") and "no.post(no::requestFocus);" in screen
+      "here = r.ok() ? Backup.now(this)" in fn(screen, "private void confirm(") and "BackupRule.changes(here, r)" in fn(screen, "private void confirm(") and "side.addView(no, row(0));\n        box.focusFirst(no);" in screen
       and "Backup.restore(this, changes)" in fn(screen, "private void apply(") and screen.count("Backup.restore(") == 1)
 check("«راح يتغيّر»: the file's name on its own left-to-right line, the date on its own line", "source.setTextDirection(View.TEXT_DIRECTION_LTR);" in screen
       and "BackupRule.madeLine(r.made, Digits.latin())" in screen and "S.sep() + Digits.of(r.made)" not in screen)
 check("a PrivateScreen (a phone's remote keys never reach it: no phone presses «رجّعها» for itself), behind «قفل الإعدادات», nothing left on the screen when it goes",
       "class BackupActivity extends Activity implements PrivateScreen" in screen and "ParentalPolicy.targets(ParentalPolicy.OUR_SETTINGS, null)" in screen
-      and "col.removeAllViews();   // the PIN again next time" in screen)
+      and "page(\"\");   // the PIN again next time" in screen and "col.removeAllViews();" in fn(screen, "private void page("))
 check("the manifest: behind OPEN_PHONE (our signature), like PhoneActivity", re.search(r'android:name="\.BackupActivity"\s+android:exported="true"\s+android:permission="sa\.urtv\.home\.OPEN_PHONE"', manifest))
 check("files and providers off the UI thread: every Backup call of the screen runs on its worker",
       all(f"Backup.{c}(" in screen for c in ("save", "list", "read", "restore", "now")) and screen.count("worker.execute(") >= 4)
