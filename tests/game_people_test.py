@@ -56,7 +56,8 @@ for line in re.findall(r'case ("[^:]+(?:: case "[^:]+)*): return new int\[\] \{(
 wrong = []
 for g, act in games:
     t = src(act + ".java") if (APP / f"{act}.java").exists() else ""; m = re.search(r"drawPhoneLobby\(([^,]+), ([^;]+)\);", t)
-    if m and said.get(g) != (const(m.group(1), act), const(m.group(2), act)): wrong.append((g, said.get(g), m.group(1), m.group(2)))
+    least = {"forehead": 2}.get(g)   # people, not phones: one phone goes round, but one person cannot play
+    if m and said.get(g) != (least or const(m.group(1), act), const(m.group(2), act)): wrong.append((g, said.get(g), m.group(1), m.group(2)))
 check("how many play, as the page says it, is what each game's own room takes", not wrong and len(said) >= 17, wrong)
 check("the page shows what the registry and the release rules allow, by the same gate as before (held, nativeOn), and works with any number of games (first() keeps the focus on the row)",
       "if ((!GameRegistry.held(g.id) || GameReleaseStore.nativeOn(g.id))) v.add(g);" in hub and "Math.max(0, Math.min(sel - 2, n - 5))" in hub)
