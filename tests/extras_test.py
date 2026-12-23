@@ -108,7 +108,7 @@ check("the activity is exported only behind the signature permission OPEN_EXTRAS
 ev = svc.split("public void onAccessibilityEvent(AccessibilityEvent e) {")[1].split("\n    }\n")[0]
 check("the Home watch reads of a window only its package and class, and asks HomeWatch",
       "if (!stockPackages.contains(pkg)) return;" in ev and "watch.decide(on, pkg, cls, stockHomes, chosen || wantedNow, now, fight)" in ev and not re.search(r"getText|getSource|getContentDescription", ev))
-check("the watch is on by default only on a Google TV home (launcherx), and the home can switch it", 'return installed(c, "com.google.android.apps.tv.launcherx");' in svc and "case ExtrasWords.WATCH:" in prov)
+check("the watch is on by default on a Google TV home (launcherx) and wherever the setup made ours the home («Android TV Home» keeps the Home key too); a switch of the person comes first", 'if (sp.contains("watch")) return sp.getBoolean("watch", false);\n        return installed(c, "com.google.android.apps.tv.launcherx") || wanted(c);' in svc and "case ExtrasWords.WATCH:" in prov)
 check("the stock homes the watch knows are never ours, the setup wizard or a settings app", "SettingsKey.stockHomeOn(java.util.Collections.singletonList(ri.activityInfo.packageName), HOME_PKG)" in svc)
 # scripts and CI
 wf, ins, dock = text(ROOT / ".github/workflows/android.yml"), text(ROOT / "optimize/install.sh"), text(ROOT / "optimize/dock.sh")

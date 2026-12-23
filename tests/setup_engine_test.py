@@ -234,7 +234,7 @@ check("PC (T3): a CVTE board with ro.CVT_EN_COMMON_HOME_INTENT=1 and a set whose
       got.get("PC") == "PC SKIPPED armed=0 SKIPPED factory=FAILED true off=false changes=0", got.get("PC"))
 check("PV (T3): the key=value entries: maker, model start, two keys joined, a package on the TV, the board; an unknown key, an empty value and a silent TV never match",
       got.get("PV") == "PV false true true false true true true false", got.get("PV"))
-check("NT (T3): on a firmware that is not on tested-tvs.txt the safe list goes off (the remote's trial checks after it), the factory step still turns nothing off, and what an older setup turned off by mistake comes back",
-      got.get("NT") == "NT DONE disables=18 healed=true left=0 factory=FAILED false", got.get("NT"))
+check("NT (T3): on a firmware that is not on tested-tvs.txt outside the remote's trial the safe list and the factory step turn nothing off, and what an older setup turned off by mistake still comes back",
+      got.get("NT") == "NT DONE disables=0 healed=true left=17 factory=FAILED false", got.get("NT"))
 
 sys.exit(1 if failed else 0)

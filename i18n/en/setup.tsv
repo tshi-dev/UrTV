@@ -41,6 +41,11 @@ TV Bro و SmartTube	TV Bro and SmartTube
 القائمة الآمنة: لا شيء منها شغّال في هذا التلفزيون.	Safe list: none of it is running on this TV.
 نوقف %s تطبيقاً من القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد.	We turn off %s safe-list apps (ads, tracking and promos) and record them so one button turns them back on.
 نطابق قائمة المجتمع لطراز تلفزيونك إن وُجدت، ونترك المشكوك فيه شغّال. بدون إنترنت نتركها.	We match the community list for your TV model if there is one, and leave anything doubtful on. Without internet we skip it.
+تركنا التطبيقات الزايدة شغّالة: المرة اللي قبل ما اكتملت تجربة الريموت بعد إيقافها، فما نجرّبها مرة ثانية على هذا التلفزيون.	We left the extra apps on: last time the remote's trial was not finished after they went off, so we do not try that again on this TV.
+ما قدرنا نضبط الرجوع التلقائي للتطبيقات، فتركناها كلها شغّالة.	We could not set the apps to come back by themselves, so we left all of them on.
+انتهت تجربة الريموت، فرجّعنا التطبيقات كلها.	The remote's trial ended, so we turned all the apps back on.
+التطبيقات الزايدة موقوفة من تجربة الريموت.	The extra apps are off since the remote's trial.
+خلّ «تصحيح USB» شغّال لين ترجع تطبيقات التلفزيون كلها، نرجعها وحدنا.	Keep USB debugging on until all of the TV's apps are back; we turn them on by ourselves.
 بعد إيقافها نتأكد من الريموت مرة ثانية، وإذا ما اكتملت التجربة نرجعها كلها وحدنا.	After that we check the remote again, and if the trial is not finished we turn them all back on by ourselves.
 نسرّع التلفزيون: حركات أقصر، ومتجر Play لا يعمل في الخلفية.	We speed up the TV: shorter animations, and the Play Store stops running in the background.
 نحدّث شاشة التوقف إن وُجدت نسخة أحدث، ونفعّلها.	We update the screensaver if a newer version exists, and turn it on.

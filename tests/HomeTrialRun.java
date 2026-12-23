@@ -438,6 +438,20 @@ public final class HomeTrialRun {
         World v1 = world(Kind.K7_VENDOR_APP, Cut.NONE, 0); v1.run(); v1.after(); String ve = v1.end();
         World v2 = new World(Kind.K7_VENDOR_APP, Cut.NONE, 0, v1.tv, v1.store); v2.boot = v1.boot; v2.elapsed = v1.elapsed; int offs = v1.tv.count("pm disable-user"); v2.run(); v2.after();
         line("NEEDS_APP " + ve + " " + v2.result.status + " more=" + (v1.tv.count("pm disable-user") - offs) + " " + v2.end());
+        // it passed, and the adb was gone before the timer was taken back: the apps are on again, and the next setup makes the list say what is really off
+        World cutAt = world(Kind.FINE, Cut.ADB, 0); boolean seen = false; String how = "";
+        for (int at = 0; at < 400 && !seen; at++) {
+            cutAt = world(Kind.FINE, Cut.ADB, at); cutAt.run();
+            seen = cutAt.trust().state == HomeTrust.State.PASSED && !cutAt.tv.backFile.isEmpty() && cutAt.tv.count("pm disable-user") == 17;
+        }
+        cutAt.after(); cutAt.adb = true;
+        int offNow = cutAt.tv.off.size() - cutAt.offAtFirst.size(), more7 = cutAt.tv.count("pm disable-user"), listed = SetupEngine.ledgerNames(cutAt.store.get("disabled-by-us.txt")).size();
+        try {
+            SetupRunner.Session s = cutAt.open(0, null, x -> { });
+            SetupRunner.Context c = new SetupRunner.Context(s.engine(), s.shell(), cutAt.store, new SetupRunner.Options(), x -> { }, new SetupRunner(), cutAt);
+            for (SetupRunner.Def d : SetupRunner.fullPlan()) if (d.id.equals("safe") || d.id.equals("community")) how += d.body.run(c).status + ",";
+        } catch (Exception e) { how += e; }
+        line("PASS_CUT seen=" + seen + " off=" + offNow + " listed=" + listed + " then=" + how + SetupEngine.ledgerNames(cutAt.store.get("disabled-by-us.txt")).size() + " more=" + (cutAt.tv.count("pm disable-user") - more7) + " mark=" + String.valueOf(cutAt.store.get(SetupRunner.CLEARED)).trim() + " file=[" + cutAt.tv.backFile + "]");
         // the TV takes no timer: nothing goes off, the rest goes on
         World nt = world(Kind.FINE, Cut.NONE, 0); nt.tv.noTimer = true; nt.run(); nt.after();
         line("NO_TIMER " + nt.result.status + " off=" + nt.tv.count("pm disable-user") + " " + nt.end());

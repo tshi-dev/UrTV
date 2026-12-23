@@ -7,7 +7,7 @@ opened and scanned is added up without a name or an id, and has a switch: [COUNT
 | Where | What | Code |
 |---|---|---|
 | The games page (`QuizGamesActivity`) | Takka's small banner beside the title, 800 x 128: the whole logo with its clock, «ألعاب تفهمك», «اضغط لمزيد من التفاصيل», and a game's name in the website's own box | `TakkaStrip` |
-| OK on it | Takka's page: the logo's intro, the slogan, five games' names, the QR code | `TakkaActivity` |
+| OK on it | Takka's page: the logo's intro, the slogan, nine games' names in the order its owner gave, the QR code | `TakkaActivity` |
 | «تلاوة» (`tilawah.MainActivity`) | Zadhm's banner in the empty corner | `ZadhmBanner` |
 | The settings (4.3.2, football, «كنبة», «tvOS») | Zadhm's thin line over everything | `ZadhmLine` (screensaver app) |
 | OK on either | Zadhm's page: the logo, the slogan, a phone's picture, the QR code | `ZadhmActivity` (home app) |
@@ -40,7 +40,7 @@ and no button there names itself: at an edge the way is empty and the key ends (
 
 ## Movement
 
-`AdKit.Move` is the one clock. It sets places, sizes, turns and alpha only. Takka's logo comes once on its page; on the small banner it comes once, then its clock's hands spin and its bells ring every 6 seconds (`TakkaStrip.EVERY`) and the next game's name comes into the box, each time after a fresh question. Zadhm comes once and stands still.
+`AdKit.Move` is the one clock. It sets places, sizes, turns and alpha only. Takka's logo comes once on its page; on the small banner it comes once, then its clock's hands spin, stop on 12 exactly and its bells ring every 6 seconds (`TakkaStrip.EVERY`) and the next game's name comes into the box, each time after a fresh question. Zadhm comes once and stands still.
 
 - only while the screen is in front and the view is on it: `onPause` stops it and takes back a start that still waits, and so does leaving the window;
 - not when the TV's animations are off, not with «الوضع الخفيف» or on a weak TV, not while the Quran, the radio or an adhan plays: the finished picture stands there instead;

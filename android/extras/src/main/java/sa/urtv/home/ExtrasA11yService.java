@@ -685,11 +685,14 @@ public class ExtrasA11yService extends AccessibilityService {
         if (s != null) s.main.post(s::filterKeys);   // the Home key catch follows the person's home
     }
 
-    /** the watch's switch (the home turns it with WATCH; on by default on a TV whose stock home is Google TV's) */
+    /**
+     * the watch's switch: the person's own word (WATCH on / off) first; without one it is on where the stock home is Google TV's, and (4.4) wherever the setup made ours the person's
+     * home: «Android TV Home» (tvlauncher), the home of most cheap TVs, keeps the Home key too, and there nothing brought ours back (seven fake TVs, 23 Dec 2026)
+     */
     static boolean watchOn(Context c) {
         SharedPreferences sp = c.getSharedPreferences("extras", MODE_PRIVATE);
         if (sp.contains("watch")) return sp.getBoolean("watch", false);
-        return installed(c, "com.google.android.apps.tv.launcherx");
+        return installed(c, "com.google.android.apps.tv.launcherx") || wanted(c);
     }
 
     static void setWatch(Context c, boolean on) { c.getSharedPreferences("extras", MODE_PRIVATE).edit().putBoolean("watch", on).apply(); }

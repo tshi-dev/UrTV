@@ -19,9 +19,9 @@ final class TakkaStrip extends AdKit.Box {
     private static final int RADIUS = 26, PANEL = 320, TEXT = 340, EVERY = 6000, CHIP = 184;
     private static final float LOGO = 94, CLOCK_X = 67, CLOCK_Y = 74;   // the logo's size and its clock's middle: the whole logo in the middle of the light end
     private final AdKit.Card card; private final AdKit.Move come, again;
-    /** five of the website's games in its own order: their names' pictures (drawn at 38, docs/ADS.md), shown at 25 */
-    private static final int[] GAMES = {R.drawable.ad_takka_g1, R.drawable.ad_takka_g4, R.drawable.ad_takka_g5, R.drawable.ad_takka_g3, R.drawable.ad_takka_g2};
-    private static final float[][] SIZES = {{153.3f, 46.5f}, {241.4f, 47.2f}, {132.6f, 37.7f}, {201.4f, 42.1f}, {185.5f, 42.8f}};
+    /** nine of the website's games in its owner's order: their names' pictures (drawn at 38, docs/ADS.md) and sizes, shown at 25 here; Takka's page has them too */
+    static final int[] GAMES = {R.drawable.ad_takka_g1, R.drawable.ad_takka_g2, R.drawable.ad_takka_g3, R.drawable.ad_takka_g4, R.drawable.ad_takka_g5, R.drawable.ad_takka_g6, R.drawable.ad_takka_g7, R.drawable.ad_takka_g8, R.drawable.ad_takka_g9};
+    static final float[][] SIZES = {{153.3f, 46.5f}, {201.4f, 42.1f}, {185.5f, 42.8f}, {117.0f, 37.5f}, {186.6f, 45.5f}, {83.3f, 36.4f}, {243.2f, 36.8f}, {241.4f, 47.2f}, {132.6f, 37.7f}};
     private static final float NAME = 25f / 38;
     private final View[] names = new View[GAMES.length]; private int at, was; private float seen; private boolean turning;
     private boolean front, came; private final Runnable next = this::next;

@@ -79,6 +79,7 @@ final class SetupCommunity {
 
     /** {@code careful}: a firmware we have not tested: of the list only what UAD-ng itself recommends to remove goes off; the rest is left on */
     SetupEngine.Result apply(boolean careful) throws IOException {
+        if (careful && ClearGuard.trial(store.trust()).isEmpty()) return done(HomeKeep.NOT_TESTED);   // outside the trial nobody asks the remote again
         Set<String> installed = tv.packages("pm list packages"), disabled = tv.packages("pm list packages -d");
         if (installed == null || disabled == null) return failed("لم يقل التلفزيون أي التطبيقات عنده وأيها موقوف، فما طبّقنا قائمة المجتمع. اضغط «جهّز كل شي» مرة ثانية.");
         CommunityMatch.Lists lists = CommunityMatch.parse(asset);
@@ -106,7 +107,8 @@ final class SetupCommunity {
         if (!ask.isEmpty()) out.line("تركنا " + ask.size() + " تطبيقاً من قائمة المجتمع شغّالاً حتى تقرر (تحديثات، صوت، ربط الجوال، مشغّل فيديو).");
         // already off before we came: not ours
         List<String> todo = new ArrayList<>();
-        for (String p : pkgs) if (!disabled.contains(p)) todo.add(p);
+        Set<String> came = SetupPrep.section(store.get(SetupPrep.BACKUP), "disabled packages");   // as SetupEngine.debloat
+        for (String p : pkgs) if (!disabled.contains(p) && !came.contains(p)) todo.add(p);
         store.put(OFFLINE, "");
         if (!todo.isEmpty()) {
             todo = withoutUnsafe(todo, careful);
