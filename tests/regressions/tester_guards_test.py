@@ -94,9 +94,9 @@ ppa = text(SAVER / "PhotoPacksActivity.java")
 cr = body(ppa, "private void showCredits() {")
 check("step 38: «حقوق الصور» puts each file name in a left-to-right isolate (PhotoPacks.isolate(r[0]))",
       'append(PhotoPacks.isolate(r[0]))' in cr and not re.search(r'append\(r\[0\]\)', cr), cr[:300])
-check("step 38: …and «إغلاق» is drawn in the page's text colour once the dialog is shown",
-      re.search(r"d\.show\(\);\s*android\.widget\.Button close = d\.getButton\(android\.content\.DialogInterface\.BUTTON_POSITIVE\);\s*"
-                r"if \(close != null\) close\.setTextColor\(look\.text\);", body(ppa, "private void creditsDialog(String text) {")), cr[-400:])   # 4.4 QA-13: the dialog is built after the thread that reads the files
+wide = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/WideBox.java").read_text(encoding="utf-8")
+check("step 38: …and «إغلاق» is drawn in the page's text colour (the box's buttons all are: WideBox, 24 Dec 2026), in the focus ink while it has the focus",
+      "new WordsBuilder(this, look)" in body(ppa, "private void creditsDialog(String text) {") and "new int[] {look.onFocus, look.text}" in wide)
 if shutil.which("javac") and shutil.which("java"):
     with tempfile.TemporaryDirectory() as t:
         run = Path(t) / "src/sa/urtv/screensaver/TesterIsolateRun.java"

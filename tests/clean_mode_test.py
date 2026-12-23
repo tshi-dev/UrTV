@@ -31,7 +31,7 @@ check("it writes its own file only (clean_mode), never a setting of the person's
 check("one mode: «نظيف» and «بسيط» of the first screen are this one (no look, no part turned off), the page opens; no other «النظيف» or «بسيط» start is left",
       '{"clean", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null}' in parts and '{"simple", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null}' in parts
       and "if (SIMPLE.equals(key) || simpleOn(key)) simplePage();" in start and '"sa.urtv.home.CleanActivity"' in start)
-check("a start or a look chosen while it is on is kept, and the words say when it shows", 'if ("same".equals(key) || CleanMask.state(this) == CleanMask.OFF) return false;' in start and "انحفظ. يظهر على شاشتك لما تطفّي «الوضع البسيط»" in start
+check("a start or a look chosen while it is on is kept, and the words say when it shows", 'if ("same".equals(key) || CleanMask.state(this) == CleanMask.OFF) return false;' in start and "انحفظ. يظهر على شاشتك لما تطفّي الوضع البسيط" in start
       and "simpleNote();" in body(saver, "private void applyPreset(String key, boolean noCards)"))
 
 # ---- its page

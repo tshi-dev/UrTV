@@ -223,7 +223,7 @@ public class LetterHiveActivity extends GameActivity {
             if (confetti) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));
             hints("▲ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
         } else {
-            String how = S.t("اختاروا حرفًا ثم اضغطوا «اختيار»"); root.addView(card(how, 52, GameLook.CARD, PANEL_W, 216, 3), at(PANEL_W, 216, x, 690));
+            String how = S.t("حددوا حرفًا ثم اضغطوا اختيار"); root.addView(card(how, 52, GameLook.CARD, PANEL_W, 216, 3), at(PANEL_W, 216, x, 690));
             hints("◀ ▶ ▲ ▼", S.t("الحرف"), S.t("اختيار"), S.t("السؤال"), S.t("رجوع"), S.t("توقف"));
         }
     }

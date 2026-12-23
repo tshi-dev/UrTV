@@ -26403,7 +26403,7 @@
 "difficulty": 2,
 "age": "kids",
 "question": {
-"ar": "أي حيوان مفترس إفريقي يُلقّب بـ«الضاحك» لصوته؟",
+"ar": "أي حيوان مفترس إفريقي يُلقّب بالضاحك لصوته؟",
 "en": "Which African predator is nicknamed the laughing one for its call?"
 },
 "answer": {
@@ -26550,8 +26550,8 @@
 "difficulty": 3,
 "age": "all",
 "question": {
-"ar": "من العالِم الذي اشتُقّت من اسمه كلمة «خوارزمية»؟",
-"en": "Which scholar's name gave us the word «algorithm»?"
+"ar": "من العالِم الذي اشتُقّت من اسمه كلمة خوارزمية؟",
+"en": "Which scholar's name gave us the word algorithm?"
 },
 "answer": {
 "ar": "الخوارزمي",

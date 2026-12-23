@@ -191,11 +191,11 @@ check("phone control (4.4 «الجوالات المسموح لها», the owner'
 check("its line does not claim it is off (this app cannot see the home's switch): the screen it opens shows the state",
       'row("الجوالات المسموح لها", "متوقف' not in st and 'row("الجوالات المسموح لها", "ربط جوال والتحكم منه"' in st)
 check("opening it never fails silently: no home installed says so, and the target is exported in the home's manifest",
-      "ثبّت الواجهة الرئيسية" in st[st.index("private void openPhoneControl()"):].split("\n    }\n")[0]
+      "ثبّت تطبيق تلفزيونك أولاً" in st[st.index("private void openPhoneControl()"):].split("\n    }\n")[0]
       and re.search(r'<activity\s+android:name="\.PhoneActivity"\s+android:exported="true"', (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8")) is not None)
 check("«أرسل تقرير» opens the home's ReportActivity (exported), and says so when the home is missing or older",
       re.search(r'<activity\s+android:name="\.ReportActivity"\s+android:exported="true"', (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8")) is not None
-      and 'setClassName("sa.urtv.home", "sa.urtv.home.ReportActivity")' in st and "حدّث الواجهة الرئيسية" in st[st.index("private void openReport()"):].split("\n    }\n")[0])
+      and 'setClassName("sa.urtv.home", "sa.urtv.home.ReportActivity")' in st and "حدّث تطبيق تلفزيونك أو ثبّته أولاً" in st[st.index("private void openReport()"):].split("\n    }\n")[0])
 # ---- the TV test of 3.145: after going down and up again the header stayed hidden; once, two screens were drawn over each other
 top = st[st.index("private void topWhenFirst(View v)"):].split("\n    }\n")[0]
 check("the first row brings the page back to its very top (the section's name and line show again), after the scroll view's own move",

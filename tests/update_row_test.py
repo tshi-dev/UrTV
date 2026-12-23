@@ -19,7 +19,7 @@ render = st[st.index("    private void render() {"):].split("\n    }\n")[0]
 row = re.search(r'View last = row\("([^"]+)", "([^"]+)", R\.drawable\.ic_sync, new Runnable\(\) \{ public void run\(\) \{ updateNow\(\); \} \}\);', render)
 check("the page's update row is «تحديث صفحة شاشة التوقف» and still runs the same update (updateNow)", row and row.group(1) == "تحديث صفحة شاشة التوقف", row and row.group(0))
 check("its line says the page only and points to «تحديث تلفزيوني» for the two apps",
-      row and "فقط" in row.group(2) and "لتحديث التطبيقين: «تحديث تلفزيوني»" in row.group(2), row and row.group(2))
+      row and "فقط" in row.group(2) and "لتحديث التطبيقين ادخل تحديث تلفزيوني" in row.group(2), row and row.group(2))
 check("«تحديث تلفزيوني» says it updates the two apps", 'row("تحديث تلفزيوني", "تحديث التطبيقين: ' in render)
 check("both rows sit in the same category («تحديث تلفزيوني»), so «في نفس القسم» is true",
       '{"تحديث تلفزيوني", UPDATE}' in hub and '{"تحديث صفحة شاشة التوقف", UPDATE}' in hub)

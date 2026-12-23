@@ -55,7 +55,7 @@ check("Compact: ONE box (864 dp wide), ONE text style (22 title, 17 body, 14 sec
 SCREENS = {
     "UpdateActivity": HOME / "UpdateActivity.java", "InstallSaverActivity": HOME / "InstallSaverActivity.java", "ExtrasActivity": HOME / "ExtrasActivity.java",
     "FactoryActivity": HOME / "setup/FactoryActivity.java", "SetupActivity": HOME / "setup/SetupActivity.java",
-    "RescueActivity": ROOT / "android/rescue/src/main/java/sa/urtv/home/setup/RescueActivity.java", "UpdateCover": ROOT / "android/app/src/main/java/sa/urtv/screensaver/UpdateCover.java",
+    "RescueActivity": ROOT / "android/rescue/src/main/java/sa/urtv/home/setup/RescueActivity.java", "UpdateCover": ROOT / "android/app/src/main/java/sa/urtv/screensaver/WideBox.java",
 }
 ALLOWED = {30, 22, 17, 14}   # 30: the big first line of a page (24 Dec 2026)
 for name, path in SCREENS.items():

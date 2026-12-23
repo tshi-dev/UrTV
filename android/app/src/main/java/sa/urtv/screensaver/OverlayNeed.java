@@ -21,7 +21,7 @@ final class OverlayNeed {
     /** the plain words of the request (docs/ui/SIMPLE.md: at most 8 words a line) */
     static final String TITLE = "شاشة التوقف تحتاج إذنك";
     static final String WHY = "عشان تشتغل شاشة التوقف بعد كل تشغيل";
-    static final String HOW = "فعّل «الظهور فوق التطبيقات» لـUrTV";
+    static final String HOW = "فعّل الظهور فوق التطبيقات لـUrTV";
     static final String ROW = "إذن شاشة التوقف";
     static final String HIDDEN = "التلفزيون يخفي هذا الإذن، يُعطى من الكمبيوتر";
 

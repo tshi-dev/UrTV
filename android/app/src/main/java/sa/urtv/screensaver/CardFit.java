@@ -98,7 +98,7 @@ final class CardFit {
 
     /**
      * the cards the home shows with this layout: each unsuited card swapped for its nearest (when that one is not shown already), the others kept
-     * (with their note). {@code out} gets one «بدّلنا X بـ Y» per swap.
+     * (with their note). {@code out} gets one {X, Y} per swap.
      */
     static List<String> fitted(List<String> cards, String layout, List<String[]> swaps) {
         List<String> out = new ArrayList<>();
@@ -113,13 +113,13 @@ final class CardFit {
     /** the note for the swaps (shown as the settings' own notice, SettingsActivity.notice) (names from Prefs.PANELS), or null */
     static String swapNote(List<String[]> swaps, String[][] names) {
         if (swaps == null || swaps.isEmpty()) return null;
-        StringBuilder b = new StringBuilder("بدّلنا ");
+        StringBuilder b = new StringBuilder("حطّينا ");
         for (int i = 0; i < swaps.size(); i++) {
             if (i > 0) b.append(" و");
-            b.append(name(swaps.get(i)[0], names)).append(" بـ").append(name(swaps.get(i)[1], names));
+            b.append(name(swaps.get(i)[1], names)).append(" مكان ").append(name(swaps.get(i)[0], names));
         }
-        return b.append(" لأنها ما تناسب هذا الشكل").toString();
+        return b.append(" لأنها تناسب هذا الشكل أكثر").toString();
     }
 
-    private static String name(String k, String[][] names) { for (String[] n : names) if (n[0].equals(k)) return "«" + n[1] + "»"; return k; }
+    private static String name(String k, String[][] names) { for (String[] n : names) if (n[0].equals(k)) return n[1]; return k; }
 }

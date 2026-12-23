@@ -175,9 +175,9 @@ public class LeaguesActivity extends Activity {
         for (int i = v.size() - 1; i >= 0; i--) if (CatalogueLeagues.same(v.get(i), stored)) { v.remove(i); had = true; }
         if (!had) {   // 4.4 past 8 the one warning (once), at 24 the words that say so (FollowLimit)
             int st = FollowLimit.check(FollowLimit.LEAGUES, v.size(), prefs.followWarned(FollowLimit.LEAGUES));
-            if (st == FollowLimit.FULL) { dialog().setTitle(FollowLimit.full(FollowLimit.LEAGUES)).setPositiveButton("حسنًا", null).show(); return; }
+            if (st == FollowLimit.FULL) { dialog().setIcon(R.drawable.ic_trophy).setTitle(FollowLimit.full(FollowLimit.LEAGUES)).setPositiveButton("حسنًا", null).show(); return; }
             if (st == FollowLimit.WARN) {
-                dialog().setTitle(FollowLimit.warning(FollowLimit.LEAGUES))
+                dialog().setIcon(R.drawable.ic_trophy).setTitle(FollowLimit.warning(FollowLimit.LEAGUES))
                     .setPositiveButton("أضف", (d, w) -> { prefs.setFollowWarned(FollowLimit.LEAGUES); toggleLeague(stored, tag); })
                     .setNegativeButton("لا", null)
                     .show();
@@ -196,7 +196,7 @@ public class LeaguesActivity extends Activity {
         countView.setText(S.t("اخترت %s من %s", String.valueOf(chosenNow.size()), String.valueOf(Prefs.MAX_LEAGUES)));   // 4.4 of the ceiling (24); past 8 the warning says the rest
     }
 
-    private WordsBuilder dialog() { return new WordsBuilder(this, look.light ? R.style.UrDialogLight : R.style.UrDialog); }
+    private WordsBuilder dialog() { return new WordsBuilder(this, look); }
 
     private void fill() {
         h.removeCallbacks(searchNow);

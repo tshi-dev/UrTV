@@ -16,7 +16,7 @@ ROWS = [
    [("السلمندر", "Salamander"), ("الحرباء", "Chameleon"), ("السلحفاة", "Turtle")], [("Frog", r"tailless amphibian")], "animals"),
  R("hv-fog", 2, "all", ("ما اسم السحابة المنخفضة من قطرات الماء الدقيقة قرب سطح الأرض؟", "What is the low cloud of tiny water droplets near the ground called?"), ("الضباب", "Fog"),
    [("الندى", "Dew"), ("الصقيع", "Frost"), ("الرعد", "Thunder")], [("Fog", r"tiny water droplets or ice crystals held in the air\s+near the Earth's surface")], "science"),
- R("hv-hyena", 2, "kids", ("أي حيوان مفترس إفريقي يُلقّب بـ«الضاحك» لصوته؟", "Which African predator is nicknamed the laughing one for its call?"), ("الضبع", "Hyena"),
+ R("hv-hyena", 2, "kids", ("أي حيوان مفترس إفريقي يُلقّب بالضاحك لصوته؟", "Which African predator is nicknamed the laughing one for its call?"), ("الضبع", "Hyena"),
    [("الفهد", "Cheetah"), ("الأسد", "Lion"), ("الذئب", "Wolf")], [("Spotted hyena", r"laughing hyena")], "animals"),
  R("hv-light", 1, "kids", ("ما الذي إذا حجبه جسمٌ تكوّن الظل؟", "What, when blocked by an object, makes a shadow?"), ("الضوء", "Light"),
    [("الصوت", "Sound"), ("الحرارة", "Heat"), ("الهواء", "Air")], [("Shadow", r"light from a light source is blocked")], "science"),

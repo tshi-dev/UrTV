@@ -129,7 +129,7 @@ public class ForeheadActivity extends PartyActivity {
         sync(); boolean end = screen == Screen.TURN_END, man = scene.on(); float[] m = middle(end ? S.t("انتهى الوقت") : turnLine(), score, names, who, game.team(), end ? game.got > 0 ? GamePeople.WON : GamePeople.LOST : GamePeople.THINK); float x = m[0], w = m[1], mid = 1920 - x - w / 2, half = (w - 24) / 2;
         switch (screen) {
             case READY: {
-                root.addView(card(S.t("ضع الجوال على جبينك واضغط «جاهز»"), 80, GameLook.CARD, w, 200, 2), at(w, 200, x, 196));
+                root.addView(card(S.t("ضع الجوال على جبينك واضغط جاهز"), 80, GameLook.CARD, w, 200, 2), at(w, 200, x, 196));
                 boolean own = own(); String name = own ? phones.room.name(seat) : S.t("اللي عليه الدور"), say = S.t("الباقين يوصفون الكلمة بدون ما يقولونها");
                 if (man) scene.man(own ? phones.room.look(seat) : who[game.team()][0], GamePeople.WINK, mid - 160, 416, 320, GameScene.BOB);
                 root.addView(plate(name, 72, true, 640), scene.box(640, 120, mid - 320, man ? 742 : 540));

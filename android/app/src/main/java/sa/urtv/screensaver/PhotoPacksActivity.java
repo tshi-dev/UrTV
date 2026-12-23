@@ -114,7 +114,7 @@ public class PhotoPacksActivity extends Activity {
         LinearLayout foot = new LinearLayout(this);
         foot.setLayoutDirection(Dir.layout());
         foot.setGravity(Gravity.CENTER_VERTICAL);
-        TextView note = text(w("بلا أشخاص، وكل صورة بمصدرها ورخصتها في «حقوق الصور»."), 14, "Regular", look.sub);
+        TextView note = text(w("بلا أشخاص، ومصدر كل صورة ورخصتها في حقوق الصور."), 14, "Regular", look.sub);
         foot.addView(note, new LinearLayout.LayoutParams(0, -2, 1f));
         free = text(conv(w("المساحة الفاضية: %s", freeText())), 14, "Regular", look.sub);
         foot.addView(free, new LinearLayout.LayoutParams(-2, -2));
@@ -262,7 +262,7 @@ public class PhotoPacksActivity extends Activity {
     private void choose(PhotoPacks.Pack p, boolean active) {
         Integer share = prefs.packShares().get(p.id);
         String[] items = {w(active ? "إيقاف" : "تشغيل"), w("حذف"), conv(w("النسبة: %s", shareLabel(share == null ? 0 : share)))};
-        WordsBuilder dlg = new WordsBuilder(this, look.light ? R.style.UrDialogLight : R.style.UrDialog).own();   // the pack's name is data, not a word to translate
+        WordsBuilder dlg = new WordsBuilder(this, look).own();   // the pack's name is data, not a word to translate
         dlg.setTitle(S.en() ? p.nameEn : p.name)
             .setItems(active ? items : java.util.Arrays.copyOf(items, 2), (d, i) -> {   // «النسبة» only for a pack that is on
                 if (i == 0) prefs.setPacksOn(PhotoPacks.toggled(prefs.packsOn(), p.id, !active));
@@ -284,7 +284,7 @@ public class PhotoPacksActivity extends Activity {
         String[] labels = new String[PhotoPacks.SHARES.length];
         int at = 0;
         for (int i = 0; i < labels.length; i++) { labels[i] = conv(shareLabel(PhotoPacks.SHARES[i])); if (now != null && now == PhotoPacks.SHARES[i]) at = i; }
-        WordsBuilder dlg = new WordsBuilder(this, look.light ? R.style.UrDialogLight : R.style.UrDialog).own();
+        WordsBuilder dlg = new WordsBuilder(this, look).own();
         dlg.setTitle(conv(w("النسبة: %s", S.en() ? p.nameEn : p.name)))
             .setSingleChoiceItems(labels, at, (d, i) -> { prefs.setPackShare(p.id, PhotoPacks.SHARES[i]); d.dismiss(); render(); })
             .show();
@@ -318,11 +318,9 @@ public class PhotoPacksActivity extends Activity {
         body.setPadding(dp(24), dp(16), dp(24), dp(8));
         ScrollView sv = new ScrollView(this);
         sv.addView(body);
-        android.app.AlertDialog d = new WordsBuilder(this, look.light ? R.style.UrDialogLight : R.style.UrDialog).setTitle(w("حقوق الصور")).setView(sv)
+        android.app.AlertDialog d = new WordsBuilder(this, look).setTitle(w("حقوق الصور")).setView(sv)
             .setPositiveButton(w("إغلاق"), null).create();
         d.show();
-        android.widget.Button close = d.getButton(android.content.DialogInterface.BUTTON_POSITIVE);
-        if (close != null) close.setTextColor(look.text);   // «إغلاق» in the page's text colour: the dialog's own accent was pale on its fill
     }
 
     // ---- small things ----

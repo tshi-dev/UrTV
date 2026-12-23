@@ -90,7 +90,7 @@ for p in main_src:
     if "setNextFocusForwardId" in s and p.name != "FocusLoop.java": forward.append(p.name)
     if re.search(r"getWindow\(\)\.setCallback\(", s): setcb.append(p.name)
 check("every dialog and popup of both apps goes through FocusGuard (dialog, box or frame)", not bare, bare)
-check("the screensaver app's builder does it for all its dialogs", "@Override public AlertDialog create() { return FocusGuard.dialog(super.create()); }" in read(A / "WordsBuilder.java"))
+check("the screensaver app's builder does it for all its dialogs", "AlertDialog d = FocusGuard.dialog(super.create());" in read(A / "WordsBuilder.java"))
 check("nothing takes a window's callback away from the guard", not setcb, setcb)
 check("no TAB chain of ours (its way back is searched by another method, which the guard does not walk)", not forward, forward)
 others = [str(p.relative_to(ROOT)) for m in ("extras", "rescue") for p in (ROOT / f"android/{m}/src").rglob("*.java") if "setNextFocus" in read(p)]
