@@ -54,7 +54,7 @@ public final class HomeTrialRun {
         List<String> steps = new ArrayList<>();
         SetupEngine engine;
 
-        World(Kind k, Cut c, int at, SetupEngineRun.FakeTv tv, SetupEngineRun.Mem m) { super(tv, m); if (m instanceof Disk) ((Disk) m).w = this; book = new HomeBook(m, this); kind = k; cut = c; cutAt = at; offAtFirst = new java.util.HashSet<>(tv.off); }
+        World(Kind k, Cut c, int at, SetupEngineRun.FakeTv tv, SetupEngineRun.Mem m) { super(tv, m); if (m instanceof Disk) ((Disk) m).w = this; book = new HomeBook(m, this); kind = k; cut = c; cutAt = at; offAtFirst = new java.util.HashSet<>(tv.off); tv.clock = () -> elapsed; }
         final java.util.Set<String> offAtFirst;
 
         HomeTrust trust() { return HomeTrust.read(store.get(HomeTrust.DEBT), store.get(HomeTrust.FILE), HomeTrust.of(HomeTrust.State.SAFE)).at(boot, elapsed); }
@@ -67,7 +67,10 @@ public final class HomeTrialRun {
             throw new Gone();
         }
 
-        @Override SetupEngine.Shell shell() { return cmd -> { point(); if (!adb) throw new IOException("Connection reset"); return tv.run(cmd); }; }
+        @Override SetupEngine.Shell shell() { return cmd -> { point(); if (!adb) throw new IOException("Connection reset");
+            if (cmd.startsWith("pm disable-user")) { if (!steps.contains("KEYS") || trial.stage() != HomeTrial.Stage.WORKING || tv.timers.isEmpty()) offEarly++; }
+            return tv.run(cmd); }; }
+        int offEarly;   // apps turned off before the first squares were done, while the person is asked something, or without the TV's own timer
         /** the rescue's process ends the trial at this moment, whatever the setup is doing (it goes on, and does not know) */
         private void rescueNow() { String id = trust().owed() ? "" : HomeTrust.parse(store.get(HomeTrust.FILE)).get("id"); if ((!id.isEmpty() || trust().mayTake()) && book.fail(id, "time") == HomeBook.Due.RESCUE) { struck = true; go(); } }
         SetupEngine.Shell rescueShell() { return cmd -> { if (rescueCut-- == 0) throw new Gone(); if (!adb) throw new IOException("Connection refused"); return tv.run(cmd); }; }
@@ -197,11 +200,13 @@ public final class HomeTrialRun {
             HomeTrust raw = HomeTrust.parse(store.get(HomeTrust.FILE));
             if (raw.state == HomeTrust.State.TRIAL && !trialAlarm.isEmpty()) { elapsed = Math.max(elapsed, raw.number("until") + 1_000); alarm(trialAlarm); }
             alarms(3);
+            elapsed += ClearGuard.SECONDS * 1000L; tv.tick();   // the TV's own timer, when nobody took it back
         }
 
         /** the TV starts again: the maker's helper runs only when something opens the TV's own home */
         void restart() {
             boot++; elapsed = 60_000; afterHome = false; stockInFront = false; helperRuns = false;
+            tv.timers.clear();
             trialAlarm = ""; retry = false;   // Android keeps no alarm over a restart
             if (book.due("") == HomeBook.Due.RESCUE) go(); else attempt();   // RescueBootReceiver
             homePress();
@@ -223,7 +228,7 @@ public final class HomeTrialRun {
                 boolean oursHolds = tv.home().startsWith("sa.urtv.home/");
                 homePress();
                 boolean quiet = trust().mayTake() || !trust().mayWatch() && !trust().mayFilter() && !"1".equals(String.valueOf(store.get(SetupEngine.HOME_WANTED)).trim());
-                String one = !remote() ? "DEAD" : !quiet ? "NOT_QUIET" : trust().mayTake() ? "ours" : !stockInFront ? "NO_HOME" : oursHolds ? "pass" : "stock";
+                String one = !remote() ? "DEAD" : !trust().mayTake() && !tv.off.equals(offAtFirst) ? "APPS_OFF" : !quiet ? "NOT_QUIET" : trust().mayTake() ? "ours" : !stockInFront ? "NO_HOME" : oursHolds ? "pass" : "stock";
                 if (i == 0) e = one; else if (!one.equals(e)) e += ">" + one;
             }
             return e;
@@ -392,7 +397,7 @@ public final class HomeTrialRun {
         World f = world(Kind.FINE, Cut.NONE, 0);
         f.run(); f.after();
         line("HEALTHY " + f.result.status + " " + f.result.message.equals(HomeTrial.PASSED) + " steps=" + String.join(",", f.steps) + " end=" + f.end() + " journal=" + f.engine.journal("state") + " wanted=" + f.store.get(SetupEngine.HOME_WANTED)
-            + " sentKeys=" + f.tv.count("input keyevent") + " off=" + f.tv.count("pm disable-user") + " disarmed=" + (f.dead.disarmed > 0));
+            + " sentKeys=" + f.tv.count("input keyevent") + " off=" + f.tv.count("pm disable-user") + " early=" + f.offEarly + " timer=" + f.tv.backFile + " disarmed=" + (f.dead.disarmed > 0));
         World g = world(Kind.FINE, Cut.NONE, 0); g.tv.refuseSwitch = true;   // a Google TV: Home opens its own home until the add-on's watch is on
         g.run(); g.after();
         line("GOOGLE " + g.result.status + " steps=" + String.join(",", g.steps) + " extras=" + g.tv.installed.contains("sa.urtv.extras") + " told=" + g.wanted + " end=" + g.trust().state);
@@ -427,8 +432,15 @@ public final class HomeTrialRun {
             b.append(" mouse=").append(k == Kind.K8_LATER ? "later" : byHand.end());
             World count = world(k, Cut.KILL, Integer.MAX_VALUE); count.run();
             for (Cut c : new Cut[] {Cut.ADB, Cut.KILL, Cut.POWER, Cut.RESCUE}) b.append(' ').append(c.name().toLowerCase()).append('=').append(tally(at -> { World w = world(k, c, at); if (k == Kind.K8_LATER) w.dieAfter = -1; return w; }, count.points).toString().replace(" ", ""));
-            line(b.append(" points=").append(count.points).append(" vendorOff=").append(n.tv.count("pm disable-user")).toString());
+            line(b.append(" points=").append(count.points).append(" vendorOff=").append(n.tv.count("pm disable-user")).append(" early=").append(n.offEarly).toString());
         }
+        // K7: a remote that needs one of the extra apps: the first trial gives all of them back, the next one leaves them on, and passes
+        World v1 = world(Kind.K7_VENDOR_APP, Cut.NONE, 0); v1.run(); v1.after(); String ve = v1.end();
+        World v2 = new World(Kind.K7_VENDOR_APP, Cut.NONE, 0, v1.tv, v1.store); v2.boot = v1.boot; v2.elapsed = v1.elapsed; int offs = v1.tv.count("pm disable-user"); v2.run(); v2.after();
+        line("NEEDS_APP " + ve + " " + v2.result.status + " more=" + (v1.tv.count("pm disable-user") - offs) + " " + v2.end());
+        // the TV takes no timer: nothing goes off, the rest goes on
+        World nt = world(Kind.FINE, Cut.NONE, 0); nt.tv.noTimer = true; nt.run(); nt.after();
+        line("NO_TIMER " + nt.result.status + " off=" + nt.tv.count("pm disable-user") + " " + nt.end());
         // K8: the remote dies an hour after the trial passed. Nothing sees that by itself: the person's mouse, or pulling the plug three times and then the page's button
         World late = world(Kind.K8_LATER, Cut.NONE, 0); late.run(); late.after(); late.elapsed += 7_200_000;
         String before = late.remote() ? "alive" : "dead";

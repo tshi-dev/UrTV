@@ -188,7 +188,7 @@ case "${1:-}:$#" in
         # (or at a boot). Only when the TV's own answer says which services are bound and ours is not among them, the same list goes back
         # through a change Android listens to: ours out for a moment, then the list exactly as it was (other apps' entries untouched).
         bound=$("$PY" -I optimize/tv.py "dumpsys accessibility" | tr -d '\r' | grep -m1 'Bound services:' || true)
-        if [ -n "$bound" ] && [[ "$bound" != *"$svc"* ]] && [[ "$now" =~ ^[A-Za-z0-9_.\$/:]+$ ]]; then
+        if [ -n "$bound" ] && [[ "$bound" != *"$svc"* && ( "$svc" != sa.urtv.extras/* || "$bound" != *"label=إضافات تلفزيونك"* ) ]] && [[ "$now" =~ ^[A-Za-z0-9_.\$/:]+$ ]]; then
           rest=$(tr ':' '\n' <<< "$now" | grep -vxF "$svc" | paste -sd: - || true)
           if [ -n "$rest" ]; then "$PY" -I optimize/tv.py "settings put secure enabled_accessibility_services '$rest'" >/dev/null
           else "$PY" -I optimize/tv.py "settings delete secure enabled_accessibility_services" >/dev/null; fi
@@ -214,7 +214,7 @@ case "${1:-}:$#" in
       sleep 2
       b=$("$PY" -I optimize/tv.py "dumpsys accessibility" | tr -d '\r' | grep -m1 'Bound services:' || true)
       [ -n "$b" ] || break
-      if [[ "$b" == *"$svc"* ]]; then bound=yes; break; fi
+      if [[ "$b" == *"$svc"* || ( "$svc" == sa.urtv.extras/* && "$b" == *"label=إضافات تلفزيونك"* ) ]]; then bound=yes; break; fi   # plain Android names a bound service by its label only
       bound=no
       [ "$try" = 3 ] && break
       now=$("$PY" -I optimize/tv.py "settings get secure enabled_accessibility_services" | tail -n 1 | tr -d '\r')

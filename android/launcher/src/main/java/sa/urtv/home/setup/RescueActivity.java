@@ -4,12 +4,10 @@ import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -76,9 +74,10 @@ public final class RescueActivity extends Activity {
         col.addView(state);
         ScrollView page = new ScrollView(this);
         page.setFillViewport(true);
-        page.setBackgroundColor(Color.rgb(0x17, 0x18, 0x1B));
+        page.setBackgroundColor(sa.urtv.home.PlainLook.PAGE);
         page.addView(col);
         setContentView(page);
+        first.setFocusableInTouchMode(true);   // after a mouse the remote's first OK counts too
         first.requestFocus();
     }
 
@@ -122,22 +121,7 @@ public final class RescueActivity extends Activity {
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
-    private TextView text(String s, int sp) {
-        TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextColor(Color.WHITE);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(0, 0, 0, dp(16));
-        return t;
-    }
+    private TextView text(String s, int sp) { return sa.urtv.home.PlainLook.text(this, s, sp); }
 
-    private Button button(String s, View.OnClickListener l) {
-        Button b = new Button(this);
-        b.setText(s);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        b.setAllCaps(false);
-        b.setOnClickListener(l);
-        return b;
-    }
+    private Button button(String s, View.OnClickListener l) { Button b = sa.urtv.home.PlainLook.button(this, s); b.setOnClickListener(l); return b; }
 }

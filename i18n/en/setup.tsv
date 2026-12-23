@@ -40,7 +40,8 @@ TV Bro و SmartTube	TV Bro and SmartTube
 نوقف تطبيقات القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد.	We turn off the safe-list apps (ads, tracking and promos) and record them so one button turns them back on.
 القائمة الآمنة: لا شيء منها شغّال في هذا التلفزيون.	Safe list: none of it is running on this TV.
 نوقف %s تطبيقاً من القائمة الآمنة (إعلانات وتتبّع وعروض)، ونسجّلها لنرجعها بزر واحد.	We turn off %s safe-list apps (ads, tracking and promos) and record them so one button turns them back on.
-نطابق قائمة المجتمع لطراز تلفزيونك إن وُجدت، ونسألك عن المشكوك فيه. بدون إنترنت نتركها.	We match the community list for your TV model if there is one, and ask you about anything doubtful. Without internet we skip it.
+نطابق قائمة المجتمع لطراز تلفزيونك إن وُجدت، ونترك المشكوك فيه شغّال. بدون إنترنت نتركها.	We match the community list for your TV model if there is one, and leave anything doubtful on. Without internet we skip it.
+بعد إيقافها نتأكد من الريموت مرة ثانية، وإذا ما اكتملت التجربة نرجعها كلها وحدنا.	After that we check the remote again, and if the trial is not finished we turn them all back on by ourselves.
 نسرّع التلفزيون: حركات أقصر، ومتجر Play لا يعمل في الخلفية.	We speed up the TV: shorter animations, and the Play Store stops running in the background.
 نحدّث شاشة التوقف إن وُجدت نسخة أحدث، ونفعّلها.	We update the screensaver if a newer version exists, and turn it on.
 نثبّت شاشة التوقف من إصداراتنا (بعد التأكد أنها موقّعة بمفتاحنا)، ونفعّلها.	We install the screensaver from our releases (after checking it is signed with our key), and turn it on.

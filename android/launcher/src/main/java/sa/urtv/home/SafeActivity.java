@@ -4,9 +4,7 @@ import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.ResolveInfo;
-import android.graphics.Color;
 import android.os.Bundle;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -38,7 +36,7 @@ public class SafeActivity extends Activity {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER);
-        col.setBackgroundColor(Color.rgb(0x17, 0x18, 0x1B));
+        col.setBackgroundColor(PlainLook.PAGE);
         int pad = Math.round(48 * getResources().getDisplayMetrics().density);
         col.setPadding(pad, pad, pad, pad);
         col.addView(text(S.tv(TITLE), 26));
@@ -122,21 +120,7 @@ public class SafeActivity extends Activity {
         return null;
     }
 
-    private TextView text(String s, int sp) {
-        TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextColor(Color.WHITE);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        t.setGravity(Gravity.CENTER);
-        t.setPadding(0, 0, 0, Math.round(16 * getResources().getDisplayMetrics().density));
-        return t;
-    }
+    private TextView text(String s, int sp) { return PlainLook.text(this, s, sp); }
 
-    private Button button(String s) {
-        Button b = new Button(this);
-        b.setText(s);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        b.setAllCaps(false);
-        return b;
-    }
+    private Button button(String s) { return PlainLook.button(this, s); }
 }
