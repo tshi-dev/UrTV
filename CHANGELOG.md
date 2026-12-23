@@ -264,6 +264,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 - **«أرسل تقرير»:** الشاشة تفتح على طول وتعرض الرمز بعد ما تجهز أسماء الأخطاء أو بعد انتظار قصير، عشان ما يعلّق التلفزيون وهو يقرأ السجل.
 - **بطاقتان صغيرتان لموقعين:** «تكّة» جنب عنوان الألعاب، و«زادهم» في زاوية «تلاوة وأذان» وسطر فوق الإعدادات. غير مدفوعة، بدون صوت، وما ترسل ولا تحمّل أي شي؛ تفتحه بزر اختيار ويطلع لك كود تصوّره بجوالك. (Two small cards, for Takka beside the games' title and Zadhm in the corner of Quran and Adhan and over the settings. Neither is paid for; each makes no sound, and fetches and sends nothing; OK shows a QR code for your phone.)
 - **الإعلان ما يضايقك:** الريموت يبدأ من نفس المكان اللي تعوّدت عليه، وما يظهر الإعلان في وضع الأطفال ولا إذا الألعاب أو «تلاوة» مقفلة بالرمز، ويوقف عن الحركة أول ما يشتغل القرآن أو الراديو أو الأذان. ومع «UrTV النظيف» ما يطلع سطر «زادهم» فوق الإعدادات. (The remote starts where it always did; no ad in kids mode or where the family lock closes the games or the Quran, and it stops moving the moment the Quran, the radio or an adhan starts. With Clean UrTV on, the settings have no Zadhm line.)
+- **الضغطة ما تروح لزر غيره:** أول ما تشتغل الشاشة الرئيسية ينبني صف التطبيقات أكثر من مرة، وكان زر فوق ينفتح لحظة ويزحزح اللي جنبه، فضغطة الماوس وقتها تفتح الزر الغلط. الحين ما يتحرك شي فوق. (While the app row was being built again a button of the top row opened for a moment and moved its neighbour, so a click just then opened the wrong one. Nothing moves up there now.)
 
 ## 4.3.8
 
