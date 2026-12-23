@@ -40,6 +40,8 @@ public class QuizGamesActivity extends Activity {
         S.n("الذيب بيننا"), S.n("واحد منكم ذيب، من يكشفه؟"),
         S.n("ارسم وخمّن"), S.n("ارسم بإصبعك والباقي يخمّن"),
         S.n("كمّل الآية"), S.n("أكمل الآية من أربعة خيارات"),
+        S.n("من القارئ؟"), S.n("اسمعوا آية كاملة واعرفوا القارئ"),
+        S.n("من قالها؟"), S.n("كلمة مشهورة أو بيت شعر، مين قائلها؟"),
         S.n("سباق الحساب"), S.n("أسرع من يحسب أولًا"),
         S.n("ألغاز المنطق"), S.n("فكّروا قبل لا يسبقكم غيركم"),
         S.n("حزم المحتوى"), S.n("حجم ما حمّلتموه من الألعاب، واحتفظوا به أو احذفوه"),
@@ -80,6 +82,7 @@ public class QuizGamesActivity extends Activity {
         scene = new GameScene(this, page, scale, display, !GamePrefs.simple(this), anim > 0 && !low && !new Prefs(this).liteNow(this), low, Dir.rtl());
         light();
         GamePackStore.sweep(this);   // a «تلقائي» pack nobody opened for 14 days goes
+        ReciterStore.sweep(this);   // and the clips of «من القارئ؟», by the same rule
         sel = GameRegistry.firstFocus(shown(), GamePrefs.last(this));
         draw();
         // the engine's games (GameReleaseStore): a background answer may add tiles; until then (and with no file) the page is as it always was

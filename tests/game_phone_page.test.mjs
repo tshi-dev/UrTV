@@ -177,6 +177,12 @@ try {
   check('say: the questions and «خلصنا» are buttons and the own word is only a box to hold', (await a.pg.$$('[data-a]')).length === 3 && !(await has(a.pg)) && !!(await a.pg.$('#pad')));
   s1 = await small(a.pg); check('say: the sizes hold here too', good(s1), JSON.stringify(s1));
   await a.pg.click('[data-a="13"]'); await a.pg.waitForTimeout(400); check('say: a question\'s own number is the answer', (await ask('reply 0')) === 'REPLY 13');
+  // ---- «من القارئ؟»: four names; what was chosen stays lit until the answer comes, and can not be changed
+  await a.pg.waitForTimeout(1100);
+  send('say 0 من القارئ؟~~سعود الشريم,ماهر المعيقلي,ياسر الدوسري,مشاري العفاسي~0,1,2,3~' + X({ w: 'reem', f: 'n', k: 0, gr: 'felt', pk: 1 })); await a.pg.waitForFunction(() => document.querySelectorAll('[data-a]').length === 4, null, { timeout: 5000 });
+  s1 = await small(a.pg); check('pick: four names, none lit, the sizes hold', good(s1) && (await a.pg.$$('.go2.on')).length === 0, JSON.stringify(s1));
+  await a.pg.click('[data-a="1"]'); await a.pg.waitForSelector('.go2.on', { timeout: 5000 });
+  check('pick: the one that was chosen stays lit, all four are off, and it went to the TV', (await ask('reply 0')) === 'REPLY 1' && (await a.pg.$$('.go2.on')).length === 1 && await a.pg.$eval('.go2.on', x => x.dataset.a === '1' && x.disabled && x.getAttribute('aria-pressed') === 'true') && (await a.pg.$$('.go2[data-a][disabled]')).length === 4);
   // ---- the vote by faces
   await a.pg.waitForTimeout(1100);
   send('faces 0 ~مين اللي مو معنا؟~Sara,Omar~~' + X({ who: ['reem', 'fahd'], ks: [1, 2] })); await a.pg.waitForSelector('.fc', { timeout: 5000 });

@@ -87,11 +87,11 @@ check("draw: only /api/draw may carry more than a kilobyte (8 KB), the room take
       'static final int BODY_MAX = 1024, DRAW_MAX = 8192' in srv and 'rl[1].equals("/api/draw") ? DRAW_MAX : BODY_MAX' in srv and "DRAW_PER_SEC = 8" in room and "DRAW_STROKES = 300" in room and "DRAW_POINTS = 6000" in room and "!DRAW.equals(s.kind)" in room
       and "default String draw(" in src("PhoneRoom.java") and srv.count("DRAW_MAX") == 2)
 check("draw: the phone page sends strokes in small posts to /api/draw and builds nothing from them", "'/api/draw'" in page and "c.kind === 'draw'" in page and "setPointerCapture" in page)
-qv = src("QuranVerseActivity.java"); qr = src("QuranReciterActivity.java")
+qv = src("QuranVerseActivity.java")
 check("quran-verse: the text comes only from the verified mushaf file (shared/verses.json), shown as stored (no digits changed, nothing replaced); nothing repeats on this TV; no sound at all in this game",
       'getAssets().open("shared/verses.json")' in qv and "QuranItems.verses(" in qv and "GamePrefs.remember(this, id(), r)" in qv and "protected boolean quiet() { return true; }" in qv and "else sound = false;" in qv and "protected String words(String s) { return s; }" in qv and ".replace(" not in (APP / "QuranVerseActivity.java").read_text(encoding="utf-8"))
-check("reciter: built but HIDDEN: an activity in the manifest, no registry entry and no filter entry until the terms of mp3quran are read (docs/GAMES-QURAN.md); it streams a short clip at play time and stores nothing",
-      "QuranReciterActivity" in manifest and "QuranReciterActivity" not in reg and '"reciter"' not in reg and "setDataSource(url)" in qr and "CLIP_SECONDS * 1000L" in qr and "FileOutputStream" not in qr and "DownloadManager" not in qr)
+check("reciter: shown for everyone since the terms of mp3quran were read (docs/GAMES-QURAN.md), playable without phones; its own test is reciter_test.py",
+      "QuranReciterActivity" in manifest and 'new Game("reciter", "من القارئ؟"' in reg and '"QuranReciterActivity", true, true)' in reg and '"reciter"' not in reg.split("HELD = {")[1].split("}")[0] and "clips(" not in src("games/quran/QuranItems.java"))
 ma = src("MathActivity.java")
 check("maths: made by code, no bank; the numbers are typed on a number pad (a text card, self = 1) with the task in both languages, the sum on the TV is the same in both; with one remote there are four answers",
       "MathGame.generate(" in ma and ", null, 1)" in ma and 'q.ar + "  " + q.en' in ma and "MathGame.options(q.answer, rnd)" in ma and "GameBundles" not in ma)

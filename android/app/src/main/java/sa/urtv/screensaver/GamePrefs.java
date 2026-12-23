@@ -66,10 +66,12 @@ final class GamePrefs {
         return v;
     }
     /** this round's ids go to the front of the last 100 */
-    static void remember(Context c, String id, List<String> asked) {
+    static void remember(Context c, String id, List<String> asked) { remember(c, id, asked, RECENT_MAX); }
+    /** the same with a game's own length: a small bank remembers all of it, so nothing comes again before the rest was asked */
+    static void remember(Context c, String id, List<String> asked, int max) {
         List<String> all = new ArrayList<>(asked);
         for (String x : recent(c, id)) if (!all.contains(x)) all.add(x);
-        if (all.size() > RECENT_MAX) all = all.subList(0, RECENT_MAX);
+        if (all.size() > max) all = all.subList(0, max);
         sp(c).edit().putString("recent." + id, String.join(",", all)).apply();
     }
 }

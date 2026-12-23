@@ -541,6 +541,8 @@ python3 tests/game_people_test.py   # the games' new look: one list of 20 charac
 python3 tests/games_flow_test.py   # the phone / no-phone flow: one mode row on the game's page, no phones filter, the room as one block, the way out to the remote
 python3 tests/glyph_centre_shots.py   # every letter in the middle of its tile: GlyphCentre on a JVM, the ink measuring on drawn images, the glyph views in the word game and «خمس خانات» (CI also measures real shots)
 python3 tests/remote_modes_test.py   # «اللعب بالريموت بس»: the question games in turns, «على الظهر», «واحد يكذب» by hands: the rules on a JVM and the wiring by source
+python3 tests/reciter_test.py   # «من القارئ؟»: its table of verses, the rules on phones and in turns on one remote, the clips' store against a small server, and the respect rules by source (docs/GAMES-QURAN.md)
+python3 tests/who_said_test.py   # «من قالها؟»: the bundled bank whole, how each kind is asked, never the same question before the others, the four places, and the respect rules by source (docs/GAMES-WHO-SAID.md)
 python3 tests/play_modes_test.py   # the owner's rule of 1 Dec 2026: every game on phones, «نلعب بالريموت» only for a game with a remote way, a secret on its player's own phone only (docs/games/PLAY-MODES.md)
 python3 tests/domino_test.py   # «دومينو»: the rules and the computer players on a plain JVM, whole games from seeds (docs/DOMINO.md)
 #

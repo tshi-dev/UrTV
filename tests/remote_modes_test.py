@@ -37,10 +37,10 @@ base, ask, li, fo, ch = src("GameActivity.java"), src("AskActivity.java"), src("
 manifest = (ROOT / "android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 asked = {"ClosestActivity.java", "EmojiActivity.java", "LogicActivity.java", "QuranVerseActivity.java", "MathActivity.java"}   # their screens are AskActivity's
 party = {"AskActivity.java", "LiarActivity.java", "ForeheadActivity.java", "LinkActivity.java"}
-check("«ريموت واحد» is the choice of the first row «كيف تلعبون؟» (modeChip, default «جوالات») of the nine phone games and nowhere else; the old switch and remoteChip are gone",
+check("«ريموت واحد» is the choice of the first row «كيف تلعبون؟» (modeChip, default «جوالات») of the nine phone games and of «من القارئ؟» and «من قالها؟», and nowhere else; the old switch and remoteChip are gone",
       'c.add("phones", S.t("كيف تلعبون؟"), new String[]{S.t("ريموت واحد"), S.t("جوالات")}, def)' in base and "remoteChip" not in base and 'c.add("remote"' not in base
       and all("modeChip(chips, 1);" in src(f) for f in party) and "protected final boolean remoteOn(GameChips c) { return c.get(\"phones\") != null && c.picked(\"phones\") == 0; }" in base
-      and {f.name for f in APP.glob("*Activity.java") if "modeChip(chips, 1)" in f.read_text(encoding="utf-8")} == party | {"QuizActivity.java"}
+      and {f.name for f in APP.glob("*Activity.java") if "modeChip(chips, 1)" in f.read_text(encoding="utf-8")} == party | {"QuizActivity.java", "QuranReciterActivity.java", "WhoSaidActivity.java"}
       and all(re.search(r"class \w+ extends (AskActivity|PickActivity)\b", src(f)) for f in asked))   # «الأسرع» since 23 Dec 2026: teams in turns
 check("the question games with one remote (the owner, 23 Dec 2026): the question belongs to one team, someone alone or people in turns (GameTurns over QuizTeams); the room's «نلعب بالريموت» takes the same road",
       "if (remoteOn(chips)) {" in ask and "turns = new GameTurns(this, chips, n, questions(GameTurns.wanted(chips, n)), askMs, this, this::result);" in ask and "protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; start(); }; }" in ask)
@@ -48,7 +48,7 @@ check("«على جبيني» and «واحد يكذب» leave the phone road as i
       "if (remoteOn(chips)) {   // «ريموت واحد»: «على جبيني» is a mode of «بدون كلام»" in fo and "if (remoteOn(chips)) { startRemote(); return; }" in li
       and all("protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }" in src(f) for f in ("LiarActivity.java", "ForeheadActivity.java")))
 check("the old «نادوا الجواب» and the paper of «أقرب رقم» are gone: no screen, no rules, nothing in the manifest",
-      not (APP / "CallAloudActivity.java").exists() and not (APP / "games/remote").exists() and not (APP / "games/closest/PaperPlaces.java").exists() and "CallAloud" not in manifest)
+      not (APP / "CallAloudActivity.java").exists() and not (APP / "games/remote/CallAloudRound.java").exists() and not (APP / "games/closest/PaperPlaces.java").exists() and "CallAloud" not in manifest)
 check("«واحد يكذب» with one remote: the remote goes to each teller (handOver), the room votes by pointing (the host picks), one verdict for everyone; the least is the phones' (LiarGame.MIN_PLAYERS, 3)",
       "handOver(names[p], game.liarIs(p)" in li and "game.room(sel < 3 ? game.tellers()[sel] : -1); reveal();" in li and "LiarGame.MIN_PLAYERS + chips.picked(\"players\")" in li and "MIN_PLAYERS = 3" in src("games/liar/LiarGame.java"))
 check("«واحد يكذب»: the switch keeps the same people, points and round, and gives the secret again the new way",

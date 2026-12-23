@@ -28,6 +28,8 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 | `night` | الذيب بيننا | لا | نعم | نعم | — | the roles, the night's choice and the morning's news, all under the finger on each phone | No remote: the whole game is a secret on every phone, and every night step would need the room's eyes closed. Least number: 3 (the first night takes nobody with 3 or 4). |
 | `draw` | ارسم وخمّن | لا | نعم | نعم | — | the word is on the drawer's phone only; you draw with a finger | No remote: the phone is the pen, and a remote cannot draw. 3 people are enough. |
 | `quran-verse` | كمّل الآية | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the verse belongs to one side | 1 to 10 phones, four endings on each; one phone alone plays for its own best | — |
+| `reciter` | من القارئ؟ | نعم | نعم | لا | teams in turns (`TeamTurns`): one verse for each, four names on the TV, OK marks and a second OK confirms; or one person alone | four names on each phone, each alone or two to four teams; or one phone alone | — (needs its clips: 100 are downloaded after a yes, docs/GAMES-QURAN.md) |
+| `who-said` | من قالها؟ | نعم | نعم | لا | teams in turns (`TeamTurns`): the words and four names on the TV, OK marks and a second OK confirms; or one person alone | the words and four names on each phone, each alone or two to four teams; or one phone alone | — |
 | `maths` | سباق الحساب | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the sum belongs to one side, with four answers | 1 to 8 phones, each has a number pad; one phone alone plays for its own best | — |
 | `logic` | ألغاز المنطق | نعم | نعم | لا | teams in turns (2 to 4), people (2 to 6) or one alone: the puzzle belongs to one side | 1 to 8 phones, four answers on each; one phone alone plays for its own best | — |
 
@@ -49,7 +51,7 @@ In the table, «نعم» means yes and «لا» means no. The columns are: ال�
 
 The engine games (ids `e:…`, turned on by the release file) are played with phones only. They have no remote way, so their room has no «نلعب بالريموت».
 
-The count: 16 of the 19 games can be played with one remote, and all 19 with phones. Each of the 9 secret games keeps the secret on the player's own phone. The 6 secret games that also have a remote way pass the secret round behind «غطّوا عيونكم» or a cover. The other 3 secret games (`author`, `night`, `draw`) stay phones only.
+The count: 18 of the 21 games can be played with one remote, and all 21 with phones. Each of the 9 secret games keeps the secret on the player's own phone. The 6 secret games that also have a remote way pass the secret round behind «غطّوا عيونكم» or a cover. The other 3 secret games (`author`, `night`, `draw`) stay phones only.
 
 ## «نلعب بالريموت» in the room
 

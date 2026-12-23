@@ -384,7 +384,8 @@ public abstract class GameActivity extends Activity {
     protected final String num(int v) { return DigitsText.convert(String.valueOf(v), latin); }
     /** an Arabic text of the data in the person's digits (the English text is left as it is) */
     protected final String digits(String s) { return en ? s : DigitsText.convert(s, latin); }
-    /** the small line of the setup page's title: «جهّز اللعبة»; a screen that a game opens for its remote way says that instead (docs/games/PLAY-MODES.md) */
+    /** the small line of the setup page's title: «جهّز اللعبة»; a game may say something else there («من القارئ؟»: where its verses come from) */
+    protected String setupLine() { return S.t("جهّز اللعبة"); }
     protected String gameName() { GameRegistry.Game g = GameRegistry.byId(id()); return g == null ? "" : S.tv(g.name); }
     protected final void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
     /** one of the existing tones (QuizSound.TICK, CHIME, LOW, FANFARE), when the sound chip is on */
@@ -461,6 +462,8 @@ public abstract class GameActivity extends Activity {
     protected final float measure(String s, float size) { android.graphics.Paint paint = new android.graphics.Paint(); paint.setTypeface(display()); paint.setTextSize(size * scale); return paint.measureText(s) / scale; }
     /** the biggest size from `size` down (never under 24) at which `s` stands on one line of `w` design pixels */
     protected final float fitLine(String s, float size, float w) { float f = size; while (f > 24 && measure(s, f) > w) f -= 2; return f; }
+    /** one line, made smaller until it stands in `w` design pixels in its OWN face: `fitLine` measures the heavy one, and the light one can be wider */
+    protected final TextView oneLine(TextView v, float w) { v.setSingleLine(true); float f = v.getTextSize(), least = 24 * scale; while (f > least && v.getPaint().measureText(v.getText().toString()) > w * scale) v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, f -= 2 * scale); return v; }
     /** a size by length: `big` up to `a` characters, `mid` up to `b`, else `small` */
     protected final int sizeFor(String s, int big, int mid, int small, int a, int b) { return s.length() <= a ? big : s.length() <= b ? mid : small; }
 
@@ -718,7 +721,7 @@ public abstract class GameActivity extends Activity {
         c.hasHelp = howtoContent() != null; boolean full = scene.on();
         titleInset = c.hasHelp ? 80 : 0;   // the small line makes room for the «!» at the end corner
         boolean asks = c.get("phones") != null; int way = GameRegistry.needsPhones(id()) ? 2 : 0;
-        String line = S.t("جهّز اللعبة");
+        String line = setupLine();
         page(gameName(), asks || !line.equals(S.t("جهّز اللعبة")) ? line : wayWord(way));   // how it is played, in a word, for a game that does not ask «كيف تلعبون؟» in its first row and has no line of its own
         titleInset = 0;
         if (c.hasHelp) {   // the «!»: a small mark at the top end corner, quiet like a hint key; with the focus the same size in a white ring
@@ -745,7 +748,7 @@ public abstract class GameActivity extends Activity {
         else hints("▲ ▼", S.t("السطر"), "◀ ▶", S.t("الاختيار"), S.t("اختيار"), c.onButton() ? (c.btn == 1 ? S.t("الأسماء") : startLabel) : S.t("تأكيد"), S.t("رجوع"), S.t("الألعاب"));
     }
     /** the white ring with its dark gap around what has the focus */
-    private android.graphics.drawable.Drawable ringed(int fill, float radius) {
+    protected final android.graphics.drawable.Drawable ringed(int fill, float radius) {
         android.graphics.drawable.LayerDrawable d = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] {round(GameLook.WHITE, radius + 9), round(GameLook.WORD, radius + 4), round(fill, radius)});
         d.setLayerInset(1, px(6), px(6), px(6), px(6)); d.setLayerInset(2, px(11), px(11), px(11), px(11)); return d;
     }
@@ -1115,6 +1118,7 @@ public abstract class GameActivity extends Activity {
      * The points between rounds and at the end: the winner stands large beside the list, every player's row has their character (the simple look: their colour), what they just won and
      * their total. `who`: the character of each player; `btn` 0 or more: the three buttons of the end, that one with the focus.
      */
+    protected boolean calm;   // a game about the Quran: the characters stay calm, nobody jumps, nothing falls from above
     protected final void scores(String head, String sub, GameScore s, String[] names, int[] who, boolean withLast, int btn) {
         boolean full = scene.on(), end = btn >= 0; int[] order = s.ranked(); int n = order.length, best = s.nobody() ? -1 : order[0];
         root.addView(text(head, fitSize(head, 92, full ? 1150 : 1728, 130, 1), GameLook.WHITE, true), at(full ? 1180 : 1728, 134, 96, full ? 92 : 60));
@@ -1124,7 +1128,7 @@ public abstract class GameActivity extends Activity {
             int p = order[i], rank = s.rank(p); boolean first = rank == 1 && best >= 0; float y = top + i * step; int words = first ? GameLook.WORD : GameLook.WHITE;
             FrameLayout row = new FrameLayout(this); row.setLayoutDirection(Dir.layout()); row.setBackground(round(first ? GameLook.GOLD : GameLook.soft(GameLook.WORD, 0x66), Math.min(26, h * .3f)));
             TextView rk = centered(num(rank), size, words, true); row.addView(rk, new FrameLayout.LayoutParams(px(84), -1, Gravity.START));
-            android.graphics.Bitmap face = full ? scene.art().person(who[p], first ? GamePeople.WON : GamePeople.CALM, px(h * 1.1f)) : null;
+            android.graphics.Bitmap face = full ? scene.art().person(who[p], first && !calm ? GamePeople.WON : GamePeople.CALM, px(h * 1.1f)) : null;
             FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(px(h * 1.2f), px(full ? h : h * .5f), Gravity.START | Gravity.CENTER_VERTICAL); fp.setMarginStart(px(84));
             if (face != null) { android.widget.ImageView v = new android.widget.ImageView(this); v.setImageBitmap(face); v.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); row.addView(v, fp); }
             else if (!full) { View c = new View(this); c.setBackground(round(playerColour(p), 12)); fp.width = px(h * .5f); fp.setMarginStart(px(96)); row.addView(c, fp); }
@@ -1137,11 +1141,11 @@ public abstract class GameActivity extends Activity {
         }
         if (full) {   // the winner, large; with nobody ahead everyone's place stays the list
             int show = best >= 0 ? best : order[0]; float mw = 500;
-            scene.man(who[show], best >= 0 ? GamePeople.WON : GamePeople.THINK, 120, 250, mw, best >= 0 ? GameScene.ACT : GameScene.BOB);
+            scene.man(who[show], calm ? GamePeople.CALM : best >= 0 ? GamePeople.WON : GamePeople.THINK, 120, 250, mw, calm ? GameScene.STILL : best >= 0 ? GameScene.ACT : GameScene.BOB);
             root.addView(plate(names[show], 60, best >= 0, 460), scene.box(460, 100, 140, 800));
         }
         if (end) { String[] l = endLabels(); float bw = full ? 366 : 560; for (int i = 0; i < l.length; i++) root.addView(pill(l[i], fitLine(l[i], 42, bw - 60), btn == i, i == 0), at(bw, 108, 96 + i * (bw + 16), 838)); }
-        if (end && confetti && !s.nobody()) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));
+        if (end && confetti && !calm && !s.nobody()) root.addView(new QuizActivity.ConfettiView(this), new FrameLayout.LayoutParams(-1, -1));
     }
 
     // ---- the question games' pieces: the question's card, the answers, the teams at the sides, the end on its blocks

@@ -33,6 +33,8 @@ final class GameRegistry {
         new Game("night", "الذيب بيننا", "واحد منكم ذيب، من يكشفه؟", "NightActivity", true, true),
         new Game("draw", "ارسم وخمّن", "ارسم بإصبعك والباقي يخمّن", "DrawActivity", true, true),
         new Game("quran-verse", "كمّل الآية", "أكمل الآية من أربعة خيارات", "QuranVerseActivity", true, true),
+        new Game("reciter", "من القارئ؟", "اسمعوا آية كاملة واعرفوا القارئ", "QuranReciterActivity", true, true),
+        new Game("who-said", "من قالها؟", "كلمة مشهورة أو بيت شعر، مين قائلها؟", "WhoSaidActivity", true, true),
         new Game("maths", "سباق الحساب", "أسرع من يحسب أولًا", "MathActivity", true, true),
         new Game("logic", "ألغاز المنطق", "فكّروا قبل لا يسبقكم غيركم", "LogicActivity", true, true),
         new Game("packs", "حزم المحتوى", "حجم ما حمّلتموه من الألعاب، واحتفظوا به أو احذفوه", "GamePacksActivity", false, true),
@@ -47,6 +49,7 @@ final class GameRegistry {
             case "closest": case "emoji": case "quran-verse": return new int[] {1, 10};
             case "maths": case "logic": return new int[] {1, 8};
             case "missing-word": return new int[] {1, 4};
+            case "reciter": case "who-said": return new int[] {1, 10};
             case "domino": return new int[] {2, 4};
             case "odd-one": case "author": case "draw": case "liar": case "night": return new int[] {3, 10};
             case "link": return new int[] {4, 10};
@@ -55,7 +58,7 @@ final class GameRegistry {
     }
 
     /** the games that can be played with the phones (every game that has a phone mode: «الأسرع», the party games and the older games' phase 1): the list's tag and the «بالجوالات» filter use this list, so every game with the phone picture stays when the list is filtered; a game whose phone mode is added later goes here */
-    static final String[] PHONE_GAMES = {"quiz", "khanat", "missing-word", "letter-hive", "word5", "odd-one", "charades", "domino", "forehead", "author", "closest", "liar", "emoji", "link", "night", "draw", "quran-verse", "maths", "logic"};
+    static final String[] PHONE_GAMES = {"quiz", "khanat", "missing-word", "letter-hive", "word5", "odd-one", "charades", "domino", "forehead", "author", "closest", "liar", "emoji", "link", "night", "draw", "quran-verse", "reciter", "who-said", "maths", "logic"};
     /** the engine games (GameReleaseStore) are played with phones, and their ids in the hub start with «e:» */
     static boolean inPhones(String id) { if (id.startsWith("e:")) return true; return inPhonesList(id); }
     private static boolean inPhonesList(String id) { for (String g : PHONE_GAMES) if (g.equals(id)) return true; return false; }
@@ -82,6 +85,8 @@ final class GameRegistry {
         {"night", "القرية تكشف الذيب، والذيب ياخذ أهل القرية واحد واحد.", "", "لا نقاط.", "تكسب القرية إذا طلع آخر ذيب، ويكسب الذيب إذا صار الذيابة بعدد الباقين.", "من 3 إلى 10 جوالات. كل جوال ياخذ دور بالسر: ذيب أو حارس أو قصّاص الأثر أو من أهل القرية.", "بالليل الكل يختار واحد من جواله: الذيب ياخذه، والحارس يحميه، وقصّاص الأثر يسأل هو ذيب ولا لا، والباقي يخمّن.", "الصباح تعرفون مين راح وتتكلمون 90 ثانية. إذا كنتم 3 أو 4 فأول ليلة ما ياخذ الذيب أحد.", "ثم تصوّتون من جوالاتكم، والتعادل ما يطلّع أحد."},
         {"draw", "ارسموا الكلمة بالإصبع، والباقي يخمّنها.", "", "أول تخمين صح 3، الثاني 2، والباقي 1. ومن يرسم له نقطة عن كل تخمين صح.", "كل واحد يرسم مرة أو مرتين، ويفوز الأعلى.", "من 3 إلى 10 جوالات. الجوال هو القلم، والكلمة على جوال من يرسم وحده.", "جوال واحد يستلم كلمة ويرسمها، والرسم يطلع على التلفزيون أول بأول.", "الباقي يكتبون تخمينهم في جوالاتهم. بدون حروف ولا أرقام في الرسم.", "يخلص الدور إذا خمّن الكل أو خلص الوقت، وتقدرون تلعبون بدون وقت."},
         {"quran-verse", "أكمل الآية باختيار تمامها من أربعة.", "كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد.", "بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء.", "بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك.", "اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد.", "بريموت واحد السؤال لفريق واحد بالدور: «اختيار» يحدد الجواب، ومرة ثانية يأكده.", "بعد كل سؤال يظهر اسم السورة ورقم الآية. وهذه اللعبة بدون أي صوت."},
+        {"reciter", "تسمعون آية كاملة وتعرفون من القارئ من بين أربعة.", "كل واحد يختار من جواله، لحاله أو مع فريقه. جواب الفريق هو اختيار أغلبه.", "كل واحد لحاله: أول صح 3، الثاني 2، والباقي 1. الفرق: نقطة لكل فريق صح. الخطأ ما ينقص شي.", "بعد آخر مقطع يفوز الأعلى. بالريموت وعند التعادل: مقطع زيادة لكل فريق متعادل.", "اختاروا الجوالات أو الريموت، وفريقين أو كل واحد لحاله، ثم «ابدأ». واللي لحاله يلعب ويحفظ أفضل نتيجة له.", "أول مرة يسألكم التلفزيون قبل ما ينزّل 100 مقطع. ما ينزل شي إلا إذا وافقتوا.", "الآية تنسمع لآخرها، والجواب ما يطلع إلا بعدها. «نعيدها» تعيدها مرة وحدة.", "بالريموت كل مقطع لفريق: «اختيار» مرة تعلّم الجواب، ومرة ثانية تأكده.", "بعد الجواب يطلع اسم القارئ والسورة ورقم الآية."},
+        {"who-said", "كلمة مشهورة أو بيت شعر أو مثل، وتعرفون من قائلها من بين أربعة أسماء.", "كل واحد يختار من جواله، لحاله أو مع فريقه. جواب الفريق هو اختيار أغلبه.", "كل واحد لحاله: أول صح 3، الثاني 2، والباقي 1. الفرق: نقطة لكل فريق صح. الخطأ ما ينقص شي.", "بعد آخر سؤال يفوز الأعلى. بالريموت وعند التعادل: سؤال زيادة لكل فريق متعادل.", "اختاروا الجوالات أو الريموت، وفريقين أو كل واحد لحاله، ثم «ابدأ». واللي لحاله يلعب ويحفظ أفضل نتيجة له.", "بعدها اختاروا وش تبون: كلمات سعودية، شعر، أمثال، من العالم، أو خلطة من كل شي.", "الكلمة تطلع على التلفزيون، والأسماء الأربعة على الجوالات. والمثل نسأل عن أول من يقال إنه قاله.", "بالريموت كل سؤال لفريق: «اختيار» مرة تعلّم الجواب، ومرة ثانية تأكده.", "بعد الجواب يطلع الاسم الصحيح ومعلومة قصيرة عن الكلمة."},
         {"maths", "احسب المسألة قبل الباقين.", "كل واحد يكتب الجواب بلوحة الأرقام في جواله، ويكفي جوال واحد.", "بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء.", "بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك.", "اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد.", "بريموت واحد السؤال لفريق واحد بالدور: «اختيار» يحدد الجواب، ومرة ثانية يأكده.", "اختاروا المستوى (سهل، متوسط، صعب) والوقت، أو العبوا بدون وقت."},
         {"logic", "فكّروا وحلّوا اللغز قبل الباقين.", "كل واحد يختار الجواب من أربعة في جواله، ويكفي جوال واحد.", "بريموت واحد: نقطة لكل جواب صح. بالجوالات: الأول 3، الثاني 2، والباقي 1. الخطأ ما يخصم شيء.", "بعد آخر سؤال يفوز الأعلى. وإذا تعادلوا بالريموت، سؤال زيادة لكل واحد. ولحالك: التلفزيون يحفظ أفضل نتيجة لك.", "اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد.", "بريموت واحد السؤال لفريق واحد بالدور: «اختيار» يحدد الجواب، ومرة ثانية يأكده.", "الألغاز: من الأطول أو الأقصر، العدد التالي، العدد المختلف، والأعمار."},
     };
@@ -99,7 +104,7 @@ final class GameRegistry {
     /** how a game can be played, for the tile's tag: 0 one remote only, 1 the remote or phones (the player chooses on the setup page), 2 phones only */
     static int way(String id) { return needsPhones(id) ? (remoteWay(id) ? 1 : 2) : inPhones(id) ? 1 : 0; }
     /** the party games that also have a one-remote way (they ask «كيف تلعبون؟», and their room has «نلعب بالريموت»; docs/GAMES-REMOTE.md) */
-    static final String[] REMOTE_WAY = {"quiz", "forehead", "closest", "liar", "emoji", "link", "quran-verse", "maths", "logic"};
+    static final String[] REMOTE_WAY = {"quiz", "forehead", "closest", "liar", "emoji", "link", "quran-verse", "reciter", "who-said", "maths", "logic"};
     static boolean remoteWay(String id) { for (String g : REMOTE_WAY) if (g.equals(id)) return true; return false; }
     /** the game can be played with ONE remote (docs/games/PLAY-MODES.md): an older game (it has «كيف تلعبون؟» with «ريموت واحد») or a party game of REMOTE_WAY. These, and only these, have
      *  «نلعب بالريموت» in their phone room (their activity overrides GameActivity.remoteWay; tests/play_modes_test.py keeps the two the same). «حزم المحتوى» is not a game. */
