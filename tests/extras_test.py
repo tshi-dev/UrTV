@@ -47,8 +47,16 @@ check("the add-on's download takes the TV's channel (UpdateChannel.read, on the 
 
 man, xman = text(ROOT / "android/launcher/src/main/AndroidManifest.xml"), text(EXT / "AndroidManifest.xml")
 svc, prov = text(EXT / "java/sa/urtv/home/ExtrasA11yService.java"), text(EXT / "java/sa/urtv/home/ExtrasCallProvider.java")
+on = svc[svc.index("if (Intent.ACTION_SCREEN_ON.equals(a)) {"):][:900]
+check("R-628: after a long sleep the yes has run out: at the screen's on, and for a window that comes before it, the TV's own home is looked at again after the new answer, but not in a pause",
+      "if (!mayTake() && !watch.paused(System.currentTimeMillis())) {" in on and on.index("starting = true;") < on.index("if (owed && lastPkg != null && stockPackages.contains(lastPkg)) early = true;") < on.index("askTrust(0);")
+      and svc.index("if (trust.ranOut(android.os.SystemClock.elapsedRealtime())) starting = true;") < svc.index("early = starting && homeScreen"))
+ask = svc[svc.index("private void askTrust("):svc.index("private void trustLater(")]
+check("R-632: an older home (no such provider in the installed app, ours, turned on) is a yes as before; its yes ends at once when the home is replaced or a home that has the provider does not answer",
+      "old = pi == null && olderHome();" in ask and "older || said && b.getBoolean(ExtrasWords.TAKE)" in ask and "if (!said) olderOver();" in ask and "{ olderOver(); trusted();" in ask
+      and "p.applicationInfo.enabled" in ask and "own.equals(SignDigest.of(this, HOME_PKG))" in ask and "MATCH_DISABLED_COMPONENTS" in ask and "if (olderYes) { olderOver(); trusted(); }" in svc)
 check("R-610: the TV's own home that came before our home's first word is looked at again when the word comes, once, and only while it is still in front",
-      "if (said) { if (early && mayTake() && watchOn(this) && (wanted(this) || oursChosen())) bringOurs(21); starting = early = false; }" in svc and "early = starting && homeScreen && !bring;" in svc
+      "if (said) { if (early && mayTake() && watchOn(this) && (wanted(this) || oursChosen())) bringOurs(21); starting = early = false; }" in svc and "early = starting && homeScreen && !bring && !watch.paused(now);" in svc
       and "if (!keyboard) { lastPkg = pkg; early = false; }" in svc and "starting = true;" in svc.split("void onServiceConnected()")[1][:1600])
 words, ext, bridge, act = text(HOME / "ExtrasWords.java"), text(HOME / "Extras.java"), text(HOME / "ExtrasBridge.java"), text(HOME / "ExtrasActivity.java")
 gradle = text(ROOT / "android/extras/build.gradle")

@@ -79,6 +79,9 @@ check("«تراجع»: a focus request the chip refuses (not laid out yet) is ma
 check("«تراجع»: a rewiring of the screen while the mode is on (the row, the pills) ends with the mode's own wiring",
       fn("private void wireFocus()").rstrip().split("\n")[-2].strip() == "if (edit != null) wireEditFocus();   // a rewiring while «تعديل المفضلة» is on (the row, the pills) keeps the mode's own"
       and fn("private void wireFocus()").rstrip().endswith("if (appsEdit != null) wireAppsEditFocus();"))
+check("R-635: the light turning by itself while the favourites or the apps are arranged waits for the end of it",
+      main.count("handler.post(this::relight);") == 2 and "handler.post(this::buildApps)" not in fn("private void applyLook(boolean light)") and "relightOwed = edit != null || appsEdit != null;" in fn("private void relight()")
+      and all("if (relightOwed) handler.post(() -> { if (relightOwed) relight(); });" in fn(f) for f in ("private void endEditUi(int focus)", "private void endAppsEditUi(String focusPkg)")))
 check("«تراجع»: leaving the mode wires the row's own ways again (up to the pills)", "wireFocus();" in fn("private void endEditUi(int focus)"))
 check("«تراجع»: Back while it shows undoes (FavEdit.back), checked case by case below", "if (undoAvailable(now)) return undo(now);" in edit.split("int back(long now)")[1].split("\n    }\n")[0])
 dock_sh = (ROOT / "optimize/dock.sh").read_text(encoding="utf-8")

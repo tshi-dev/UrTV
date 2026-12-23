@@ -27,6 +27,7 @@ public class ExtrasCallProvider extends ContentProvider {
                 out.putBoolean(ExtrasWords.ON, ExtrasA11yService.enabled());
                 out.putBoolean(ExtrasWords.WATCH, ExtrasA11yService.watchOn(getContext()));
                 out.putBoolean(ExtrasWords.KEYS_OVER, ExtrasA11yService.keysOver(getContext()));   // 4.4 «علّم زر»: a taught button works over other apps here
+                out.putBoolean(ExtrasWords.KEYS_LATER, ExtrasA11yService.keysLater(getContext()));   // R-630
                 out.putBoolean(ExtrasWords.CAN_DRAW, ExtrasNotice.canDraw(getContext()));   // 4.4: the TV lets this app draw over apps (no service needed for that)
                 break;
             case ExtrasWords.NOTICE:   // 4.4 «فوق تطبيق آخر»: the corner notice over the app in front
@@ -53,6 +54,7 @@ public class ExtrasCallProvider extends ContentProvider {
                 break;
             case ExtrasWords.WATCH:
                 if ("on".equals(arg) || "off".equals(arg)) ExtrasA11yService.setWatch(getContext(), "on".equals(arg));
+                if (ExtrasWords.ASIDE.equals(arg)) ExtrasA11yService.standAside();   // R-629
                 if (ExtrasWords.WANTED.equals(arg) || ExtrasWords.UNWANTED.equals(arg)) ExtrasA11yService.setWanted(getContext(), ExtrasWords.WANTED.equals(arg));   // 4.4
                 out.putBoolean(ExtrasWords.WATCH, ExtrasA11yService.watchOn(getContext()));
                 out.putBoolean(ExtrasWords.WANTED, ExtrasA11yService.wanted(getContext()));

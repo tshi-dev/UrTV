@@ -120,6 +120,8 @@ check("the card in focus is not the one that goes", "if (!held(turn + 1)) return
 side = cut(main, "private boolean moveFocusSideways(", "/** 16:9 container. */")
 check("from the notice the arrows lead on to the cards beside it", "couch.holds(parent)" in side and side.index("couch.holds(parent)") < side.index("ViewGroup row = null;"))
 check("the scenes turned off: the scene stays until the photo and its clock are whole", ".clear()" not in cut(stage, "    void set(boolean scenes", "    private void read()") and "if (covers()) leave();" in cut(stage, "    void wall(final Bitmap photo)", "    private void leave()"))
+lv = cut(stage, "private void leave()", "private void wallGone()")
+check("R-637: a scene that leaves in the middle of a fade takes the one under it along (its own end never comes)", "under = slots[1 - front]" in lv and lv.index("under.animate().cancel();") < lv.index("under.clear();") < lv.index("s.animate().cancel();"))
 check("the photos go only once a scene is whole on the screen, and with them their clock", stage.count("home.photos(false)") == 1 and "home.photos(false);" in cut(stage, "private void wallGone()", "private void wallAgain()") and "wall = null;" in cut(stage, "private void wallGone()", "private void wallAgain()"))
 check("a scene that left is not kept, nor its clock made any more", "show.forget();" in cut(stage, "private void leave()", "private void wallGone()"))
 check("the packs on the disk are looked at, and the old ones deleted, off the home's thread", not any(x in cut(down, "static void fetchIfNeeded(", "new Thread(") for x in ("have(", "delete(", "getSharedPreferences")))

@@ -280,7 +280,9 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
 
     /** the photo and its clock are whole under the scene: the scene goes, and with it its picture and its clock's minute */
     private void leave() {
-        final Slot s = slots[front];
+        final Slot s = slots[front], under = slots[1 - front];
+        under.animate().cancel();
+        under.clear();   // R-637: a fade cut here never ends, and the scene it covered would stay with its stopped clock
         leaving = true;
         Runnable gone = () -> { leaving = false; s.clear(); show.forget(); };
         s.animate().cancel();

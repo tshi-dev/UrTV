@@ -1540,7 +1540,7 @@ public class MainActivity extends Activity {
                 if (control != null && centerPill != null && !Parental.state(this).kids) {   // kids mode has no pill, so no panel either
                     final String ccview = i.getStringExtra("ccview");   // DebugControlShot only: an item or "custom" to start on
                     i.removeExtra("ccview");
-                    handler.post(() -> guarded(ParentalPolicy.PILL_CENTER, null, ControlText.NAME, () -> control.open(centerPill, ccview)));
+                    handler.post(() -> guarded(ParentalPolicy.PILL_CENTER, null, ControlText.NAME, () -> control.open(centerAnchor(), ccview)));
                 }
                 break;
             default:
@@ -1614,7 +1614,7 @@ public class MainActivity extends Activity {
         switch (t) {
             case TaughtKeys.NONE: case TaughtKeys.HOME: return;   // on our home already
             case TaughtKeys.SETTINGS: if (!kids) launchGuarded(ParentalPolicy.REMOTE_SETTINGS, Extras.tvSettingsIntent(this), "إعدادات التلفزيون"); return;
-            case TaughtKeys.CENTER: if (!kids && control != null && centerPill != null) guarded(ParentalPolicy.PILL_CENTER, null, ControlText.NAME, () -> control.open(centerPill)); return;
+            case TaughtKeys.CENTER: if (!kids && control != null && centerPill != null) guarded(ParentalPolicy.PILL_CENTER, null, ControlText.NAME, () -> control.open(centerAnchor())); return;
             case TaughtKeys.INPUTS: if (!kids && inputsAnchor() != null) showInputs(inputsAnchor(), ParentalPolicy.PILL_INPUTS); return;
             default:
                 if (isInstalled(t) && ParentalPolicy.visible(Parental.state(this), t)) guarded(ParentalPolicy.REMOTE_APP, t, labelOf(t), () -> openPackage(t));
@@ -1896,6 +1896,7 @@ public class MainActivity extends Activity {
     private void buildApps() {
         if (edit != null) abandonEdit();
         if (appsEdit != null) abandonAppsEdit();   // the grid it edits is stale: nothing saved, as «تعديل المفضلة»
+        relightOwed = false;
         gridDone = false;
         PackageManager pm = getPackageManager();
         android.content.pm.ChangedPackages changed = pm.getChangedPackages(packageSeq);
@@ -3029,6 +3030,7 @@ public class MainActivity extends Activity {
             if (!kindRevealed && !kindToldOnce) { kindToldOnce = true; android.util.Log.i("UrTVHome", "kind rows: down not from the tray or the last row above, nothing built"); }   // once
             return false;
         }
+        if (onTray && trayBelow(from)) return false;   // R-634
         kindRevealed = true;
         boolean had = !kindCards.isEmpty();
         showKindRows();
@@ -3045,6 +3047,14 @@ public class MainActivity extends Activity {
             }
         });
         return true;   // the focus stays on the tray this one frame; never lost
+    }
+
+    /** «زجاجي» in rows: ▼ on this tile goes to another tile of the tray */
+    private boolean trayBelow(View c) {
+        int id = c.getNextFocusDownId();
+        if (id == View.NO_ID || id == c.getId()) return false;
+        for (View t : dockCards) if (t.getId() == id) return true;
+        return allAppsCard != null && allAppsCard.getId() == id || settingsCard != null && settingsCard.getId() == id;
     }
 
     private void clearKindRows() {
@@ -3221,14 +3231,13 @@ public class MainActivity extends Activity {
         if (above != null) {
             for (int i = 0; i < above.size(); i++) above.get(i).setNextFocusDownId(first.get(Math.min(i, first.size() - 1)).getId());
         } else {
-            java.util.Set<Integer> inTray = new java.util.HashSet<>();
-            for (View c : dockCards) inTray.add(c.getId());
             for (int i = 0; i < d; i++) {   // «زجاجي» in rows: a card whose ▼ stays in the tray keeps it
                 View c = dockCards.get(i);
-                if (!inTray.contains(c.getNextFocusDownId()) || c.getNextFocusDownId() == c.getId()) c.setNextFocusDownId(first.get(Math.min(i, first.size() - 1)).getId());
+                if (!trayBelow(c)) c.setNextFocusDownId(first.get(Math.min(i, first.size() - 1)).getId());
             }
-            if (allAppsCard != null && d > 0) allAppsCard.setNextFocusDownId(dockCards.get(d - 1).getNextFocusDownId());
-            if (settingsCard != null) settingsCard.setNextFocusDownId(d > 0 ? dockCards.get(d - 1).getNextFocusDownId() : first.get(0).getId());
+            int end = first.get(Math.max(0, Math.min(d, first.size()) - 1)).getId();
+            if (allAppsCard != null && d > 0 && !trayBelow(allAppsCard)) allAppsCard.setNextFocusDownId(end);
+            if (settingsCard != null && !trayBelow(settingsCard)) settingsCard.setNextFocusDownId(end);
         }
         for (int j = 0; j < Math.min(cols, g); j++) gridCards.get(j).setNextFocusUpId(bottom.get(Math.min(j, bottom.size() - 1)).getId());
     }
@@ -3974,6 +3983,7 @@ public class MainActivity extends Activity {
         endEditUi(at);
         if (e.changed()) {
             focusPkgAfter = row.get(at);
+            relightOwed = false;   // built from the save
             Dock.save(this, InputFav.keepInputs(InputFav.unreported(Dock.saved(this), editStart), row, Dock.MAX));   // a saved input the TV did not report is not lost (review F100, second pass); one the person removed is   // the same store as «ترتيب المفضلة» and dock.sh; its broadcast builds the row from it
         }
     }
@@ -3995,6 +4005,7 @@ public class MainActivity extends Activity {
         wireFocus();   // the row's own ways again (up to the pills, down to the apps)
         if (!dockCards.isEmpty()) dockCards.get(Math.min(focus, dockCards.size() - 1)).requestFocus();
         for (View c : dockCards) liftCard(c, false);
+        if (relightOwed) handler.post(() -> { if (relightOwed) relight(); });
     }
 
     /** One key while the mode is on. True: it is ours (FavEdit.owns: the arrows, OK, Back and what would move the focus; every other key goes on). */
@@ -4222,6 +4233,7 @@ public class MainActivity extends Activity {
             for (String p : e.toFavourites()) if (!row.contains(p) && row.size() < MAX_DOCK) row.add(p);
         }
         focusPkgAfter = at;
+        relightOwed = false;   // built from the save
         Dock.saveApps(this, e.moved() ? order : null, e.hiddenNow(), e.shownNow(), row);
     }
 
@@ -4246,6 +4258,7 @@ public class MainActivity extends Activity {
         View f = focusPkg == null ? null : cardByPkg.get(focusPkg);
         if (f != null && gridCards.contains(f) && homeGrid()) f.requestFocus();
         else if (!dockCards.isEmpty()) dockCards.get(0).requestFocus();
+        if (relightOwed) handler.post(() -> { if (relightOwed) relight(); });
     }
 
     /**
@@ -5092,7 +5105,7 @@ public class MainActivity extends Activity {
             ConfigSnapshot.expire();
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
-                if (ok) card.moved(); else { toast(S.t("ما انحفظ. حدّث «شاشة التوقف» وجرّب مرة ثانية")); card.undo(); }
+                if (ok) card.moved(); else { if (resumed) toast(S.t("ما انحفظ. حدّث «شاشة التوقف» وجرّب مرة ثانية")); card.undo(); }
             });
         }, "cards-order").start();
     }
@@ -5163,6 +5176,13 @@ public class MainActivity extends Activity {
     private View inputsAnchor() {
         if (!pills.isEmpty()) return pills.get(0);
         return dockCards.isEmpty() ? null : dockCards.get(0);
+    }
+
+    /** where «مركز التحكم» hangs: its button, or while that is hidden (#52) what the Sources hang on, or the window itself: never a view that is not on the screen (R-633) */
+    private View centerAnchor() {
+        if (centerPill != null && centerPill.getParent() == pillRow) return centerPill;
+        View v = inputsAnchor();
+        return v != null ? v : getWindow().getDecorView();
     }
 
     private void showInputs(View anchor, int path) {
@@ -5309,13 +5329,20 @@ public class MainActivity extends Activity {
         scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, Look.scrim(palette().scrim, bigClockOn)));
     }
 
+    private boolean relightOwed;
+    /** the apps' tiles made again in the new light; while they are being arranged it waits for the end of it (R-635: a new build throws the unsaved order away) */
+    private void relight() {
+        relightOwed = edit != null || appsEdit != null;
+        if (!relightOwed) buildApps();
+    }
+
     private void applyLook(boolean light) {
         GlassSource.setHomeLight(this, light);   // «تلقائي» on the other screens follows the home (kept only when it changes)
         String key = lookNow + "|" + GlassStyle.barPercent() + "|" + GlassStyle.dimPercent() + "|" + GlassStyle.focusStyle() + "|" + GlassStyle.of(lookNow, false).accent + "|" + GlassStyle.materialKey();   // a touch of «اللون والتحكم» repaints too
         if (stage() != null) key += (tv != null ? "|tvos" : "|couch") + light;
         if (nightOn) key += "|night";
         final boolean cardsLight = light;
-        if (stage() != null) { if (ownLight() != light) { ownLight(light); handler.post(this::buildApps); } light = false; }   // LAYOUT.md §10: only its glass turns light; the photo, the clock and the words over it stay
+        if (stage() != null) { if (ownLight() != light) { ownLight(light); handler.post(this::relight); } light = false; }   // LAYOUT.md §10: only its glass turns light; the photo, the clock and the words over it stay
         if (light == lightNow && key.equals(paletteLook)) return;
         applyGlowMode();
         boolean lightTurned = light != lightNow;
@@ -5327,7 +5354,7 @@ public class MainActivity extends Activity {
         title.setShadowLayer(dp(18), 0, 0, p.titleShadow);
         if (zoomName != null) zoomLabel(light);
         for (GradientDrawable e : tileEdges) e.setStroke(Math.max(1, bar(1.5f)), tileEdge(light));
-        if (lightTurned) handler.post(this::buildApps);   // LAYOUT.md §5, §8: the gear, «كل التطبيقات» and the monograms are in the light's own ink: made again once, after this repaint
+        if (lightTurned) handler.post(this::relight);   // LAYOUT.md §5, §8: the gear, «كل التطبيقات» and the monograms are in the light's own ink: made again once, after this repaint
         SceneHome scenes = sceneHome;   // LAYOUT.md: the big clock reads on the light veil too (only while the layer exists)
         if (scenes != null) scenes.light(light);
         PhotoGlass photoClock = photoGlass;
@@ -5475,6 +5502,7 @@ public class MainActivity extends Activity {
                 @Override public int cards() { return homeCard == null || cleanShown ? 0 : homeCard.shownCards(); }
             });
             if (couch != null) couch.noticeIn(nudge);
+            stage().night(nightOn);   // R-638: before its first photo, or that one has the day's glass and words
             Drawable d = wallFront.getDrawable();
             if (d instanceof BitmapDrawable && ((BitmapDrawable) d).getBitmap() != null) stage().wall(((BitmapDrawable) d).getBitmap());
         } else ownLeave(cfg);
@@ -7316,8 +7344,7 @@ public class MainActivity extends Activity {
                 Intent panel = new Intent(SettingsKey.NOTIFICATION_PANEL_ACTION);
                 if (getPackageManager().resolveActivity(panel, 0) != null) launchGuarded(ParentalPolicy.REMOTE_SETTINGS, panel, "إعدادات التلفزيون");
                 else if (control != null && centerPill != null && !Parental.state(this).kids) {
-                    final View anchor = centerPill.getParent() == pillRow || pills.isEmpty() ? centerPill : pills.get(0);   // the pill may be hidden (#52): the first pill holds the place
-                    guarded(ParentalPolicy.PILL_CENTER, null, ControlText.NAME, () -> control.open(anchor));
+                    guarded(ParentalPolicy.PILL_CENTER, null, ControlText.NAME, () -> control.open(centerAnchor()));
                 } else launchGuarded(ParentalPolicy.REMOTE_SETTINGS, new Intent(Settings.ACTION_SETTINGS), "إعدادات التلفزيون");
                 break;
             }

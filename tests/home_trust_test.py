@@ -127,6 +127,6 @@ with tempfile.TemporaryDirectory() as tmp:
     out += subprocess.run(["java", "-cp", tmp, "sa.urtv.home.setup.TimeLimitRun"], capture_output=True).stdout.decode("utf-8").splitlines()
 print("\n".join(out))
 failed += sum(not l.startswith("PASS ") for l in out)
-check("every rule ran", len(out) == 53, len(out))
+check("every rule ran", len(out) == 57, len(out))
 print("ALL PASS" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)
