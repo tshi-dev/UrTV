@@ -395,8 +395,10 @@ final class PhoneActions implements Actions {
     }
 
     @Override public Result restore(String text) {
+        // Android 10+ opens no screen from behind another app, and says nothing: asked before our screen is up, so the phone is told what to do then
+        boolean seen = android.os.Build.VERSION.SDK_INT < 29 || Foreground.current() != null;
         String why = sa.urtv.home.Backup.fromPhone(app, text);
-        return why == null ? Result.ok("on_tv") : Result.fail(why);
+        return why != null ? Result.fail(why) : seen ? Result.ok("on_tv") : Result.fail("open_home");
     }
 
     @Override public Result adbPair(String code) {

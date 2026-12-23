@@ -27,6 +27,9 @@ aa = (H / "AllAppsActivity.java").read_text(encoding="utf-8")
 check("«كل التطبيقات»: the panel stays inside the 90 % safe area (78 % x 86 %, centred)", "Math.round(dm.widthPixels * 0.78f), Math.round(dm.heightPixels * 0.86f), Gravity.CENTER" in aa)
 check("«كل التطبيقات»: once a row is laid out the grid takes whole rows (GridFit), the rest below it, once", "GridFit.height(room, grid.getChildAt(0).getHeight(), dp(10), grid.getPaddingTop(), grid.getPaddingBottom())" in aa
       and "grid.removeOnLayoutChangeListener(this);" in aa and "gp.bottomMargin = room - h;" in aa and "grid.setVerticalSpacing(dp(10));" in aa)
+one = aa[aa.index("for (int i = 0; i < got.size() && alive; i++) {"):].split("if (i % 10 == 9")[0]
+check("«كل التطبيقات»: one app's broken icon never stops the ones after it: every read of it is inside the try", one.index("try {") < one.index("IconStore.read(") and "loadIcon(" not in one[:one.index("try {")]
+      and one.rindex("loadIcon(") < one.index("} catch (RuntimeException | OutOfMemoryError e) { it.icon = null; }"))
 check("«كل التطبيقات»: no faded top row", "grid.setVerticalFadingEdgeEnabled(false);" in aa)
 check("tests/run.sh runs the browser half", "node tests/fb_focus.test.mjs" in (ROOT / "tests/run.sh").read_text(encoding="utf-8"))
 

@@ -88,6 +88,18 @@ check("the words at the top are white like the digits, on the approved shade in 
 
 # ---- the wiring, in the source
 r = lambda n: (HOME / n).read_text(encoding="utf-8")
+un = get("under")
+check("a card's focus target is over its own card in every place (a column's three were all over the lowest)", all(x[2] == x[3] for x in un)
+      and len({x[2] for x in un if x[:2] == ["side", "3"]}) == 3 and "targetParams.bottomMargin = CouchPlan.under(params.bottomMargin, params.height, top, targetParams.height);" in r("HomeCard.java"), un)
+hc = r("HomeCard.java")
+check("the strip moved (a notice came): every card's target is asked for again once the page has laid out", "idle.postDelayed(seat, 300);" in hc[hc.index("    void fit() {"):].split("\n    }\n")[0]
+      and "run() { placeTarget(); placeMarket(); placeSpots(); }" in hc)
+rd = hc[hc.index("    private final class Read {"):].split("\n    }\n")[0]
+fields = __import__("re").findall(r"(\w+) = r\.\1;", hc[hc.index("    private void take(Read r) {"):].split("\n    }\n")[0])
+check("the settings are read whole off the UI thread and taken on it, only while still asked for; the old page goes first, with its own cards", len(fields) == 14
+      and all(__import__("re").search(r"\b%s\b[^;]*;" % f, rd.split("String url()")[0]) for f in fields)
+      and "if (want == null || !want.equals(url)) destroy();" in hc and hc.index("destroy();   // the old page goes") < hc.index("                            take(now);") < hc.index("applyUrl(want);")
+      and hc.count("take(now);") == 1 and "gen != refreshGen) return;" in hc and "if (held == null) take(r);" in hc, fields)
 stage, clock, glass, main, page = r("CouchStage.java"), r("CouchClock.java"), r("CouchGlass.java"), r("MainActivity.java"), r("CouchHome.java")
 make = stage[stage.index("public CouchShow.Shot make("):stage.index("private static Picture miss(")]
 check("the mountain is cut out of the clock's own bitmap (DST_OUT), no view of its own; no cut-out read: no scene", "PorterDuff.Mode.DST_OUT" in clock and 'return miss(s, "cut-out")' in make and "ImageView mask" not in stage)

@@ -12,6 +12,11 @@ public final class CouchPlanRun {
         for (int n = 1; n <= 3; n++) for (int rtl = 0; rtl < 2; rtl++) for (int i = 0; i < n; i++)
             System.out.println("card\t" + n + "\t" + rtl + "\t" + i + "\t" + CouchPlan.cardLeft(i, n, rtl == 1) + "\t" + CouchPlan.card(n));
         for (int c = 0; c <= 5; c++) System.out.println("page\t" + c + "\t" + CouchPlan.pageCards(c, false) + "\t" + CouchPlan.pageCards(c, true));
+        for (String place : new String[] {CouchPlan.ROW, CouchPlan.ONE, CouchPlan.SIDES}) for (int n = 1; n <= 3; n++) {   // the focus targets: where a card's box ends up, and its glass
+            int[] b = CouchPlan.page(place, n, false, true);
+            for (int[] p : CouchPlan.panes(place, n, false, true))
+                System.out.println("under\t" + place + "\t" + n + "\t" + (1080 - CouchPlan.under(1080 - b[1] - b[3], b[3], p[1] - b[1], p[3]) - p[3]) + "\t" + p[1]);
+        }
         int[] sky = new int[96];
         for (int peak : new int[] {1080, 440, 365, 349, 330, 180}) {
             java.util.Arrays.fill(sky, peak);
