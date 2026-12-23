@@ -247,6 +247,7 @@ def fresh():
 
 
 def get_all(tag, new="", only_home=False):
+    out(f"appops set {DL} REQUEST_INSTALL_PACKAGES allow; appops write-settings")   # a TV that is switched off soon after may forget the switch (Android 14, factory g)
     for apk, pkg in (("app-debug.apk", SAVER), ("launcher-debug.apk", HOME))[only_home:]:
         ok, why = download(new + apk, pkg)
         if not ok:
