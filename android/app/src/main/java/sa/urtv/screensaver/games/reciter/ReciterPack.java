@@ -137,8 +137,8 @@ public final class ReciterPack {
     public synchronized boolean complete() { return accepted && here.size() >= pack.size(); }
     /** every clip of the hundred came and was played */
     public synchronized boolean finished() { return accepted && complete() && played.containsAll(pack); }
-    /** the bytes on the disk */
-    public synchronized long onDisk() { long n = 0; for (String s : here) n += file(s).length(); return n; }
+    /** the bytes on the disk, by the table: the screens ask at every drawing, a hundred files are not looked at for it */
+    public synchronized long onDisk() { return bytes(here, byId); }
     /** what is left to come */
     public synchronized long missingBytes() { List<String> v = new ArrayList<>(pack); v.removeAll(here); return bytes(v, byId); }
     /** clips on the TV nobody has heard yet; `easy`: of the best known reciters only */
@@ -199,7 +199,8 @@ public final class ReciterPack {
         stop = false;
         byte[] first = null; String firstId = null;
         if (renew) {
-            List<String> plan; synchronized (this) { offerBytes(); plan = new ArrayList<>(next); if (!room.ok(bytes(plan, byId))) return Stop.NO_ROOM; }
+            List<String> plan; synchronized (this) { if (next.isEmpty()) { next.addAll(plan()); save(); } plan = new ArrayList<>(next);   // also when only the easy ones of the old hundred are through
+                if (!room.ok(bytes(plan, byId))) return Stop.NO_ROOM; }
             for (int i = 0, lost = 0; i < plan.size() && first == null; i++) {   // the first of the new ones is fetched before anything is deleted
                 if (stop) return Stop.STOPPED;
                 try { first = clip(byId.get(plan.get(i)), net); if (first != null) firstId = plan.get(i); else synchronized (this) { bad.add(plan.get(i)); next.remove(plan.get(i)); } }
@@ -207,6 +208,7 @@ public final class ReciterPack {
             }
             if (first == null) return Stop.NO_NETWORK;
             synchronized (this) {
+                if (stop || !next.contains(firstId)) return Stop.STOPPED;   // deleted, or the screen left, while the first one was coming: nothing is accepted for the person
                 for (String s : new ArrayList<>(here)) file(s).delete();
                 here.clear(); played.clear(); pack.clear(); pack.addAll(next); next.clear(); accepted = true; paused = false; while (pack.size() < SIZE) { int n = pack.size(); refill(); if (pack.size() == n) break; }
                 if (write(file(firstId), first)) here.add(firstId);

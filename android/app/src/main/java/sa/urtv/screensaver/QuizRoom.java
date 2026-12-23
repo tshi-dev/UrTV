@@ -164,8 +164,8 @@ final class QuizRoom implements PhoneRoom {
 
     // ---------------------------------------------------------------- the game
 
-    synchronized boolean canStart() { return phase == Phase.LOBBY && connectedCount() >= 1; }   // one is enough: someone alone plays for their own best result
-    private int connectedCount() { int n = 0; long now = clock.getAsLong(); for (Player p : players) if (!p.left && now - p.lastSeen <= CONNECTED_MS) n++; return n; }
+    /** who sits in the lobby can play, as in the other games' room: a phone whose screen went dark is still there. One is enough: someone alone plays for their own best result */
+    synchronized boolean canStart() { return phase == Phase.LOBBY && activeCount() >= 1; }
 
     /** OK on the TV with at least one player in: the first question opens */
     synchronized boolean start(List<Q> qs) {

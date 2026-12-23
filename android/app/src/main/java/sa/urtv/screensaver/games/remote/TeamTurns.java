@@ -74,9 +74,21 @@ public final class TeamTurns {
     /** who has the next question, -1 when this was the last (the answer screen says it) */
     public int after() {
         if (phase != Phase.ANSWER) return -1;
-        TeamTurns t = new TeamTurns(sides, each, score, turn); t.asked = asked; t.extraLeft = extraLeft; t.extra = extra == null ? null : extra.clone(); t.phase = Phase.ANSWER; t.next();
+        TeamTurns t = copy(); t.next();
         return t.phase == Phase.END ? -1 : t.turn;
     }
+    /** the round goes on on the phones, where a question is for every side: how many are still to come, the one in hand among them (0: the answer on the screen was the last). A draw's extra questions become one. */
+    public int forAll() {
+        boolean over = phase == Phase.ANSWER; if (phase == Phase.END || (over && after() < 0)) return 0;
+        int left = sides * each - asked - (over ? 1 : 0); return extra != null || left <= 0 ? 1 : PhoneChoice.eachFrom(left, sides);
+    }
+    /** the sides that still play for a draw, when that question on the phones is the extra one; null: it is a question of the round, for everybody */
+    public boolean[] drawn() {
+        if (phase == Phase.ASK) { if (extra == null) return null; boolean[] v = extra.clone(); v[turn] = true; return v; }
+        if (phase != Phase.ANSWER || after() < 0) return null;
+        TeamTurns t = copy(); t.next(); return t.drawn();
+    }
+    private TeamTurns copy() { TeamTurns t = new TeamTurns(sides, each, score, turn); t.asked = asked; t.extraLeft = extraLeft; t.extra = extra == null ? null : extra.clone(); t.phase = phase; return t; }
     /** ended from the pause card, or nothing is left to ask */
     public void finish() { phase = Phase.END; }
 }

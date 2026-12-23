@@ -39,7 +39,7 @@ Together 116985 bytes (the limit is 250 KB, `tests/game_sounds_test.py`).
 - **Never while the Quran, the radio or an adhan plays.** That is asked each time the game comes to the front, the same way the ads ask (`AdGate.quiet`); until the answer is «nothing plays» all is silent, and a change while the game is open silences them at once.
 - **Never in the Quran games** (`quran-verse`, the reciter): they name no effect, and the test keeps it so.
 - **Silent on a wrong answer** in «الأسرع», «من قالها؟», the question games and the party games.
-- The four tones of `QuizSound` stay where no effect fits: the clock's tick, the pass in dominoes, the points and the end.
+- The four tones of `QuizSound` stay where no effect fits: the clock's tick, the pass in dominoes, the points and the end. They keep every rule above, in every game: only `GameSounds.tone` plays them (`GameActivity.play`).
 
 ## Recordings (none yet)
 A person's voice is not an effect: it has its own folder, `assets/recordings/`, one mp3 file each. The app shows no sound button until the file is there.

@@ -81,10 +81,10 @@ base = src("GameActivity.java")
 check("the room shows «نلعب بالريموت» only when the game has a remote way, and OK on it takes that way",
       "boolean can = missing <= 0, way = remoteWay() != null;" in base and 'if (way) root.addView(pill(S.t("نلعب بالريموت")' in base and "Runnable go = remoteWay();" in base and "protected Runnable remoteWay() { return null; }" in base)
 check("the switch while playing (the owner, 23 Dec 2026): the pause card has «كمّلوا بالريموت» / «كمّلوا بالجوالات» only for a game that has the other way, says whether the points stay, and remembers the choice",
-      "otherWay() == null ? new int[] {GO_ON, END_ROUND, HOME} : new int[] {GO_ON, SWITCH, END_ROUND, HOME}" in base and 'onPhonesNow() ? S.t("كمّلوا بالريموت") : S.t("كمّلوا بالجوالات")' in base and 'S.t("بنفس النقاط") : S.t("الجولة تبدأ من جديد")' in base
+      ": otherWay() == null ? new int[] {GO_ON, END_ROUND, HOME} : new int[] {GO_ON, SWITCH, END_ROUND, HOME}" in base and 'onPhonesNow() ? S.t("كمّلوا بالريموت") : S.t("كمّلوا بالجوالات")' in base and 'S.t("بنفس النقاط") : S.t("الجولة تبدأ من جديد")' in base
       and "private Runnable otherWay() { return onPhonesNow() ? remoteWay() : phonesWay(); }" in base and "protected boolean onPhonesNow() { return phones != null; }" in base and "phonesPicked(toPhones ? 1 : 0)" in base and base.count("phonesPicked(") >= 5)
 check("no dead end: with every phone out of a round (all left, or silent for a minute) the pause card opens by itself on «كمّلوا بالريموت», and closes by itself when a phone is back; no network leaves the round as it is",
-      "in[0] == 0 || now - goneAt >= GONE_MS" in base and "new int[] {phones.room.active()," in base and "gone = true; openPause(); pauseSel = 1; redraw();" in base and "if (gone && pauseCard) closePause();" in base and "if (toPhones && QuizActivity.lanAddress() == null)" in base)
+      "in[0] == 0 || now - goneAt >= GONE_MS" in base and "new int[] {phones.room.active()," in base and "gone = true; openPause(); pauseSel = none ? 0 : 1; redraw();" in base and "if (gone && pauseCard) closePause();" in base and "if (toPhones && QuizActivity.lanAddress() == null)" in base)
 check("a remote screen that is a page of its own («على جبيني» behind the back) goes back to its game's phone room",
       all('putExtra("room", true)' in src(f) and "protected Runnable phonesWay()" in src(f) for f in ("CharadesActivity.java",)) and 'getBooleanExtra("room", false)' in base)
 check("the engine games (from the release file) are played with phones only: no remote way, the room as every game",
@@ -103,4 +103,10 @@ for line in doc.splitlines():
     if m: rows[m.group(1)] = (m.group(2) == "نعم", m.group(3) == "نعم", m.group(4) == "نعم")
 want = {g: (remote(g, p), g in phone_list, g in secret) for g, _, _, p in GAMES}
 check("docs/games/PLAY-MODES.md: one row per game, its remote / phones / secret columns as the registry says", rows == want, {k: (rows.get(k), v) for k, v in want.items() if rows.get(k) != v})
+# the review of 23 December 2026
+join = base.split("private void keyJoining(")[1].split("\n    }")[0]
+check("«نلعب بالريموت» in the room that opened over a paused remote round only goes back to that round: nothing is switched (the choice games crashed there)", "if (lobbyBtn == 1) { closePhones(); closePause(); return; }" in join and "onRemote()" not in join)
+check("every phone left: the card has no «متابعة» and Back stays on it, until a phone comes back; phones that are only silent keep both", "none ? new int[] {SWITCH, END_ROUND, HOME} :" in base and "if (back) { if (!none) closePause(); return; }" in base and "if (none != (in[0] == 0)) { none = !none;" in base)
+check("one way to ask whether the people of the last round are all still here (allHere), for «العب مرة أخرى»", "if (!phones.room.connected(i)) return false;" in base.split("protected final boolean allHere()")[1].split("\n    }")[0])
+check("the TV's networks are asked once when a room opens, not at every drawing of it", "onCable()" not in base.split("private void lobbyWifi(")[1].split("\n    }")[0] and "cable = QuizActivity.onCable();" in base)
 print("failed" if failed else "ok"); sys.exit(1 if failed else 0)

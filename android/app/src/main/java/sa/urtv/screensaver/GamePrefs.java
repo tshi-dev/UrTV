@@ -24,6 +24,8 @@ final class GamePrefs {
     static String last(Context c) { return sp(c).getString("last", ""); }
     static void setLast(Context c, String id) { sp(c).edit().putString("last", id).apply(); }
     static boolean sound(Context c) { return sp(c).getBoolean("sound", true); }
+    /** somebody used the switch in one of the games */
+    static boolean soundChosen(Context c) { return sp(c).contains("sound"); }
     static void setSound(Context c, boolean on) { sp(c).edit().putBoolean("sound", on).apply(); }
 
     /** the best result of someone who played `key` («word5.5») alone on this TV: a number, nothing else */

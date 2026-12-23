@@ -119,6 +119,8 @@ public final class QuizTest {
         QuizRoom.Player p1 = join(r, "A"), p2 = join(r, "B");
         QuizRoom one = room(); join(one, "solo");   // since 23 Dec 2026 someone alone may play for their own best result (the owner)
         check("start: needs a connected player; one is enough", !room().canStart() && one.canStart() && r.canStart());
+        QuizRoom dark = room(); join(dark, "A"); now[0] += QuizRoom.CONNECTED_MS + 4000;
+        check("start: who sits in the lobby can play, also with a dark phone (the button says «ابدأ»)", dark.canStart() && dark.start(qs(3)) && dark.phase == QuizRoom.Phase.QUESTION);
         check("start: the first question opens, the clock starts", r.start(qs(3)) && r.phase == QuizRoom.Phase.QUESTION && r.index == 0 && r.leftMs() == 20000);
         String st = r.stateFor(p1.token);
         check("state: the question is sent without the right answer before the reveal", st.contains("\"ph\":\"question\"") && !st.contains("\"rv\"") && !st.contains("correct") && st.contains("\"pick\":-1"));

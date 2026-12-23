@@ -14,8 +14,8 @@ import sa.urtv.screensaver.games.remote.TeamTurns;
  */
 abstract class ChoiceActivity extends GameActivity {
     protected TeamTurns turns; protected PhoneChoice game; protected TeamTurnView view; protected GameScore score; protected String[] names = new String[0]; protected int[][] men = new int[0][]; protected boolean people;
-    /** the questions of the round; `right`: those someone alone knew */
-    protected int right, total;
+    /** the questions of the round; `right`: those someone alone knew; `before`: those that were over when the remote took over from the phones (its own count starts at 0) */
+    protected int right, total, before;
     /** someone alone: their best result, for the end */
     private String more;
     /** the button with the focus on a screen of buttons */
@@ -28,11 +28,15 @@ abstract class ChoiceActivity extends GameActivity {
         String[] t = teamNames(n); names = new String[n]; men = new int[n][]; people = false;
         for (int i = 0; i < n; i++) { names[i] = team(t[i], true); men[i] = new int[] {GamePeople.seat(i * 3), GamePeople.seat(i * 3 + 1), GamePeople.seat(i * 3 + 2)}; }
     }
-    protected final void toTurns(TeamTurns t) { turns = t; game = null; total = t.total(); view = new TeamTurnView(this, names, men, dark()); }
+    protected final void toTurns(TeamTurns t, int over) { turns = t; game = null; before = over; total = over + t.total(); view = new TeamTurnView(this, names, men, dark()); }
     protected final void toPhones(PhoneChoice g) {
         game = g; turns = null; view = null; total = g.total;
         if (g.teams > 0) for (int s = 0; s < g.sides; s++) { int k = 0; for (int t : g.team) if (t == s) k++; men[s] = new int[k]; k = 0; for (int p = 0; p < g.players; p++) if (g.team[p] == s) men[s][k++] = phones.room.look(p); }
     }
+    /** the question on the screen, counted from 1 over the whole round: the switch between the phones and the remote does not start it again */
+    protected final int number() { return Math.min(total, over() + 1); }
+    /** how many questions were over before this one */
+    protected final int over() { return turns != null ? before + turns.asked : game.index; }
     protected final boolean alone() { return names.length == 1; }
     @Override protected String placeFor(int i) { return names.length < 2 ? null : names[i % names.length]; }
     protected final boolean onPhones() { return game != null && phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
@@ -48,13 +52,15 @@ abstract class ChoiceActivity extends GameActivity {
     }
     /** the two teams under the tent: who sits in which, from the moment they come in */
     protected final void legend() {
-        String[] t = teamNames(2); int[] in = phones.room.sitting(); float w = scene.on() ? 560 : 475, y = scene.on() ? 954 : 986;
+        String[] t = teamNames(2); int[] in = phones.room.sitting(); float w = scene.on() ? 560 : 475, y = 954;   // down to 1026: inside the 5% that some TVs cut
         for (int s = 0; s < 2; s++) {
             StringBuilder b = new StringBuilder(); for (int i = s; i < in.length; i += 2) b.append(b.length() == 0 ? "" : en ? ", " : "، ").append(phones.room.name(in[i]));
             String all = team(t[s], true) + (b.length() == 0 ? "" : ": " + b); boolean one = measure(all, 30) <= w - 40; TextView v = centered(all, one ? fitLine(all, 36, w - 40) : 26, GameLook.WORD, true); v.setMaxLines(one ? 1 : 2); v.setEllipsize(android.text.TextUtils.TruncateAt.END); v.setLineSpacing(0, .92f); float h = one ? 72 : 92; v.setBackground(round(s == 0 ? GameLook.GOLD : GameLook.CARD, 20)); v.setPadding(px(16), 0, px(16), px(6));
             root.addView(v, scene.box(w, h, (scene.on() ? 1240 : 1080) - w - s * (w + 20), y - (h - 72)));
         }
     }
+
+    @Override protected int tagButton() { return 132; }   // the two teams stand under them
 
     protected final void two(String a, String b, float y) {
         root.addView(pill(a, fitLine(a, 46, 300), sel == 0 || b == null, true), scene.box(380, 112, b == null ? 770 : 970, y));
@@ -80,7 +86,7 @@ abstract class ChoiceActivity extends GameActivity {
         int n = game.players, rows = n > 5 ? 2 : 1, cols = (n + rows - 1) / rows; float cw = Math.min(400, 1728f / cols), ch = 280f / rows;
         for (int i = 0; i < n; i++) {
             int c = i % cols, r = i / cols, in = Math.min(cols, n - r * cols); float x = 960 + (in / 2f - c - 1) * cw, top = y + r * ch; boolean on = show ? game.gained[i] > 0 : game.answered(i);
-            String name = show && game.gained[i] > 0 ? names[i] + " +" + num(game.gained[i]) : names[i];
+            String name = show && game.gained[i] > 0 ? names[i] + " \u2066+" + num(game.gained[i]) + "\u2069" : names[i];
             if (scene.on() && rows == 1) { float mw = 150; scene.man(men[i][0], GamePeople.CALM, x + (cw - mw) / 2, top, mw, GameScene.STILL); TextView p = plate(name, 40, on, cw - 24); root.addView(p, scene.box(cw - 24, 78, x + 12, top + 176)); }
             else if (scene.on()) { float mw = 96; scene.man(men[i][0], GamePeople.CALM, x + cw - mw - 4, top + 4, mw, GameScene.STILL); TextView p = plate(name, 34, on, cw - mw - 20); root.addView(p, scene.box(cw - mw - 20, 72, x + 8, top + 38)); }
             else { float h = rows == 1 ? 150 : 110; TextView t = tag(clip(name, fitLine(name, 48, cw - 60), cw - 60), fitLine(name, 48, cw - 60), on ? GameLook.GOLD : GameLook.soft(GameLook.WHITE, 0x24), on ? GameLook.WORD : GameLook.WHITE, h); root.addView(t, scene.box(cw - 24, h, x + 12, top + 10)); }
