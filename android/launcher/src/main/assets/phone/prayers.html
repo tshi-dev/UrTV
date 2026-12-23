@@ -40,14 +40,14 @@ a{color:var(--acc)}
 <p id="t2">اختر لكل صلاة: صوت وشاشة، أو الصوت فقط، أو الشاشة فقط، أو لا شيء.</p>
 <div id="list"></div>
 <p id="state" role="status"></p>
-<p id="none" class="hidden"><span id="t4">افتح صفحة الجوال وامسح الرمز من «أسهل من الجوال» على التلفزيون أولاً.</span> <a href="/" id="t5">صفحة الجوال</a></p>
+<p id="none" class="hidden"><span id="t4">اختر أسهل من الجوال على التلفزيون وامسح الرمز، ثم ارجع إلى هنا.</span> <a href="/" id="t5">صفحة الجوال</a></p>
 <script nonce="__NONCE__">
 (function () {
   try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
   var EN = document.documentElement.lang === 'en';
   var W = EN ? {
     t1: 'Adhan for each prayer', t2: 'For each prayer pick: sound and screen, sound only, screen only, or none.',
-    t4: 'Open the phone page and scan the code from «Easier from the phone» on the TV first.', t5: 'Phone page',
+    t4: 'Choose Easier from the phone on the TV and scan the code, then come back here.', t5: 'Phone page',
     names: ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'], states: ['Sound and screen', 'Sound only', 'Screen only', 'None'],
     saved: 'Saved ✓', failed: 'Not saved: check the Wi-Fi and try again.', no_session: 'The session ended.', pin: 'The family PIN (4 digits):', old: 'This TV has not got this setting: update its apps.'
   } : {

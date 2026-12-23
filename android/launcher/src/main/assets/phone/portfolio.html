@@ -83,7 +83,7 @@ input{width:100%;min-height:52px;background:var(--tile)}
   var EN = document.documentElement.lang === 'en';
   var LOC = EN ? 'en-US' : 'ar-SA-u-nu-arab';
   var MSG = {
-    portfolio_closed: 'افتح «محفظتي» على التلفزيون أولًا، ثم أعد المحاولة.', no_session: 'انتهت الجلسة. امسح الرمز من «أسهل من الجوال» على التلفزيون.',
+    portfolio_closed: 'افتح محفظتي على التلفزيون أولًا، ثم أعد المحاولة.', no_session: 'انتهت الجلسة. اختر أسهل من الجوال على التلفزيون وامسح الرمز مرة ثانية.',
     unknown_code: 'ما وجدنا هذا الرمز في ملف الأسعار.', full: 'المحفظة ممتلئة.', bad_request: 'تحقق من الأرقام.', slow_down: 'شوي شوي، طلبات كثيرة.',
     failed: 'ما نجح الحفظ.', wrong: 'الرمز غلط أو انتهى.', busy: 'هناك طلب آخر ينتظر موافقة التلفزيون.', locked: 'توقف التحكم لكثرة المحاولات الخاطئة.'
   };
@@ -122,7 +122,7 @@ input{width:100%;min-height:52px;background:var(--tile)}
     waiting('جارٍ الاتصال بالتلفزيون…', false);
     api('/api/pair', { token: token }).then(function (j) {
       if (!j.ok) { waiting(MSG[j.error] || MSG.failed, false); return; }
-      waiting('بانتظار موافقة التلفزيون: اضغط «سماح» بالريموت.', false);
+      waiting('بانتظار موافقة التلفزيون: اضغط سماح بالريموت.', false);
       var end = Date.now() + 70000;
       clearInterval(poll);
       poll = setInterval(function () {
@@ -170,7 +170,7 @@ input{width:100%;min-height:52px;background:var(--tile)}
       var ed = el('button', 'lnk', 'عدّل'); ed.onclick = function () { choose(h.code, h.buys); };
       var rm = el('button', 'lnk', 'احذف');
       rm.onclick = function () {
-        if (!confirm('أحذف «%s» من محفظتك؟'.replace('%s', h.name))) return;
+        if (!confirm('أحذف %s من محفظتك؟'.replace('%s', h.name))) return;
         api('/api/portfolio', { code: h.code, buys: [] }).then(done);
       };
       row.appendChild(ed); row.appendChild(rm);
@@ -272,7 +272,7 @@ input{width:100%;min-height:52px;background:var(--tile)}
   var m = /^#([0-9a-f]{32})$/.exec(location.hash);
   if (m) { history.replaceState(null, '', '/m'); pairToken(m[1]); }
   else if (sess) load();
-  else waiting('امسح الرمز من «أسهل من الجوال» في «محفظتي» على التلفزيون، أو ادخل من صفحة الجوال ثم «محفظتي».', false);
+  else waiting('افتح محفظتي على التلفزيون واختر أسهل من الجوال، ثم امسح الرمز. أو ادخل من صفحة الجوال ثم اختر محفظتي.', false);
 })();
 </script>
 </body>

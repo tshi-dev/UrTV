@@ -83,7 +83,7 @@ input{width:100%;min-height:52px;background:var(--tile)}
   var EN = document.documentElement.lang === 'en';
   var LOC = EN ? 'en-US' : 'ar-SA-u-nu-arab';
   var MSG = {
-    portfolio_closed: 'Open “My portfolio” on the TV first, then try again.', no_session: 'The session ended. Scan the code from “Easier from the phone” on the TV.',
+    portfolio_closed: 'Open My portfolio on the TV first, then try again.', no_session: 'The session ended. Choose Easier from the phone on the TV and scan the code again.',
     unknown_code: 'This code is not in the price file.', full: 'The portfolio is full.', bad_request: 'Check the numbers.', slow_down: 'Slow down: too many requests.',
     failed: 'Saving failed.', wrong: 'Wrong or expired code.', busy: 'Another request is waiting for the TV.', locked: 'Control stopped after too many wrong tries.'
   };
@@ -170,7 +170,7 @@ input{width:100%;min-height:52px;background:var(--tile)}
       var ed = el('button', 'lnk', 'Edit'); ed.onclick = function () { choose(h.code, h.buys); };
       var rm = el('button', 'lnk', 'Delete');
       rm.onclick = function () {
-        if (!confirm('Delete “%s” from your portfolio?'.replace('%s', h.name))) return;
+        if (!confirm('Delete %s from your portfolio?'.replace('%s', h.name))) return;
         api('/api/portfolio', { code: h.code, buys: [] }).then(done);
       };
       row.appendChild(ed); row.appendChild(rm);
@@ -272,7 +272,7 @@ input{width:100%;min-height:52px;background:var(--tile)}
   var m = /^#([0-9a-f]{32})$/.exec(location.hash);
   if (m) { history.replaceState(null, '', '/m'); pairToken(m[1]); }
   else if (sess) load();
-  else waiting('Scan the code from “Easier from the phone” in “My portfolio” on the TV, or sign in on the phone page, then “My portfolio”.', false);
+  else waiting('Open My portfolio on the TV, choose Easier from the phone and scan the code. Or sign in on the phone page, then choose My portfolio.', false);
 })();
 </script>
 </body>
