@@ -356,8 +356,8 @@ public abstract class GameActivity extends Activity {
             return;
         }
         company(GamePeople.THINK); String to = S.t("سلّموا الريموت إلى %s", handName);
-        root.addView(white(to, fitSize(to, 128, 1700, 230, 1), true), at(1728, 240, 96, 240));
-        root.addView(centered(S.t("الباقين: غطّوا عيونكم"), fitLine(S.t("الباقين: غطّوا عيونكم"), 72, 1700), GameLook.LAMP, true), at(1728, 130, 96, 480));
+        root.addView(white(to, fitSize(to, 128, 1700, 230, 1), true), at(1728, 240, 96, 200));
+        root.addView(centered(S.t("الباقين: غطّوا عيونكم"), fitLine(S.t("الباقين: غطّوا عيونكم"), 72, 1200), GameLook.LAMP, true), at(1240, 100, 340, 432));   // above the company's heads and clear of them (the English line touched one)
         if (hand == 2) { handCount = centered(num(HAND_COUNT_MS / 1000), 200, GameLook.WHITE, true); root.addView(handCount, at(1728, 270, 96, 640)); }
         else root.addView(pill(S.t("أنا جاهز"), 56, true, true), at(640, 146, 640, 680));
     }
@@ -475,7 +475,7 @@ public abstract class GameActivity extends Activity {
     protected final void title(String big, String small) {
         band(200);
         root.addView(text(big, 96, L.onDeep, true), at(1100, 130, 96, 40));   // 14 px higher than before: the tails and the dots under ب ج ع clear the band's edge (a taller or padded line box CLIPPED the dots: shot of 24b2b06c)
-        if (small != null) { TextView s = text(small, 40, L.saff, false); s.setGravity(Gravity.END); s.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); root.addView(s, atEnd(700, 56, 96 + titleInset, 84)); }
+        if (small != null) { TextView s = text(small, 40, L.saff, false); s.setGravity(Gravity.END); s.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); root.addView(oneLine(s, 690), atEnd(700, 56, 96 + titleInset, 84)); }
     }
     /** the bottom line: pairs of (key, what it does), so every screen says its next key in words */
     protected final void hints(String... kv) {

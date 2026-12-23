@@ -772,7 +772,7 @@
 الموضوع: %s	Topic: %s
 الجولة %s من %s	Round %s of %s
 ابدأ	Start
-دور %s	%s's turn
+دور %s	%s to play
 قل جملة وحدة عن الكلمة بدون ما تقولها	Say one sentence about the word without saying it
 التصويت	The vote
 اللي بعده	Next player
@@ -890,7 +890,7 @@
 السؤال	Question
 توقف	Pause
 حرف %s، فرصة %s	Letter %s, %s can steal
-حرف %s، دور %s	Letter %s, %s's turn
+حرف %s، دور %s	Letter %s, %s to play
 اذكر دولة أو مدينة أو حيوانًا يبدأ بحرف %s	Name a country, a city or an animal that starts with %s
 اذكر اسمًا يبدأ بحرف %s	Say a name that starts with %s
 جاوبوا بصوت مسموع	Say your answer out loud
@@ -1183,7 +1183,7 @@
 
 حزم المحتوى	Content packs
 حجم ما حمّلتموه من الألعاب، واحتفظوا به أو احذفوه	What you downloaded for the games: keep it or delete it
-المحتوى الكبير يتحمّل، وما يجي مع التطبيق	Big content is downloaded, it does not come with the app
+المحتوى الكبير يتحمّل، وما يجي مع التطبيق	Big content is downloaded separately
 ما فيه حزم الآن	No packs right now
 محمّلة	Downloaded
 غير محمّلة	Not downloaded
@@ -1203,7 +1203,7 @@
 على جبيني	On my forehead
 الجوال على جبينك، والفريق يوصف لك الكلمة	The phone on your forehead, your team describes the word
 الجوال على جبين %s	The phone is on %s's forehead
-دور %s: %s	%s's turn: %s
+دور %s: %s	%s to play: %s
 تخطّينا %s	Skipped %s
 الدور الجاي	Next turn
 إجابتك	Your answer
@@ -1261,10 +1261,10 @@
 اربط الكلمات	Link the Words
 تلميح بكلمة واحدة يربط كلمات فريقك على اللوحة	A one-word clue links your team's words on the board
 باقي %s	%s left
-دور %s: الكابتن يعطي التلميح	%s's turn: the captain gives the clue
+دور %s: الكابتن يعطي التلميح	%s to play: the captain gives the clue
 الفوز لـ %s: الكلمة الأخيرة وقعت على الثاني	%s won: the other team touched the ending word
 فريقك يخمّن، باقي %s	Your team is guessing, %s left
-دور %s: باقي %s	%s's turn: %s left
+دور %s: باقي %s	%s to play: %s left
 أنهِ الدور	End the turn
 أنت الحارس	You are the guard
 ابدأ الليل	Start the night
