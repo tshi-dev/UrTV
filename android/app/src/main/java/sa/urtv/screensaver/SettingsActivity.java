@@ -1959,7 +1959,7 @@ public class SettingsActivity extends Activity {
 
     private boolean looksOpen;   // on the first screen, the ready looks are shown (OK on «الشكل»)
     private String tvRow;        // the row of the first screen opened last
-    private boolean homeRead;    // the home's own picture was asked for on this visit
+    private long homeAt = -1;    // the home's own picture was asked for on this visit, for the look chosen at this time: another look, asked again
     private static final String LOOKS_ROW = "looks:";
 
     /** the screen's name over its rows («الإعدادات» on the first), and the preview beside them: the home as it is now, a title and two short lines */
@@ -1977,12 +1977,13 @@ public class SettingsActivity extends Activity {
         th.forget();
         if (adLine != null) adLine.colours();
         th.preview(side, TvosHub.PREVIEW_TOP - (adRoomOn ? ZadhmLine.Y + ZadhmLine.TV_H + 8 - ZadhmLine.ROOM : 0));
-        if (!homeRead) {
-            homeRead = true;
-            final long since = prefs.previousLookAt();
+        final long since = prefs.previousLookAt();
+        if (homeAt != since) {
+            homeAt = since;
+            th.keep(null);
             pics.execute(() -> {
                 final Bitmap b = TvosHub.homePicture(getApplicationContext(), since);
-                if (b != null) runOnUiThread(() -> { if (isDestroyed() || isFinishing()) return; th.keep(b); if (tvShown != null) tvosShow(tvShown); });
+                if (b != null) runOnUiThread(() -> { if (isDestroyed() || isFinishing() || homeAt != since) return; th.keep(b); if (tvShown != null) tvosShow(tvShown); });
             });
         }
         if (screen != null) { TvosHub.Row at = tvRow == null ? null : TvosHub.of(tvRow); tvosShow(at != null && at.section.equals(screen) ? tvRow : screen); }
@@ -5023,6 +5024,7 @@ public class SettingsActivity extends Activity {
         });
         card.setOnLongClickListener(v -> { tapped[0] = 0; int[] a = prefs.prayerAdj(); a[k] = 0; prefs.setPrayerAdj(a); show.run(); return true; });   // by touch the way back to zero
         card.setOnKeyListener((v, code, ev) -> {
+            tapped[0] = 0;   // a key now: a long press by touch leaves its half here, and OK would move a minute
             int d = code == Dir.forwardKey() ? 1 : code == Dir.backKey() ? -1 : 0;
             if (d == 0) return false;
             if (ev.getAction() == android.view.KeyEvent.ACTION_DOWN) {

@@ -3,7 +3,8 @@ name: Regressions gate
 # The release gate (docs/dev/RELEASE.md): the «regressions» group (every guard in docs/dev/REGRESSIONS.md and the gate's own rules) and the
 # API surface diff against the previous release tag, printed in the run's summary for review. It fails on a failed guard or on a new
 # UI-thread path to a cross-process call (the 4.3.3 TCL freeze). android.yml runs it before publishing to apk-latest; promote-beta.yml runs it
-# on the commit of the build it promotes. It can also be run by hand on any branch or sha.
+# on the commit of the build it promotes. It can also be run by hand on any branch or sha; with «release»
+# ticked it asks what a publish to apk-latest asks (the review, no «pending» game), so all of it is known before the merge to master.
 on:
   workflow_call:
     inputs:
@@ -24,6 +25,11 @@ on:
         required: false
         type: string
         default: ''
+      release:
+        description: 'Check it as a release: the review of this version and no ready game still «pending» (docs/dev/RELEASE.md, step 2)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
