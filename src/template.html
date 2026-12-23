@@ -1491,6 +1491,8 @@ __NIGHT_SET__
 // the app passes the chosen city in the URL fragment: #city=..&lat=..&lon=..&tz=..
 const _Q = new URLSearchParams((location.hash || '').replace(/^#/, ''));
 if(_Q.get('clean'))document.documentElement.classList.add('clean','cl'+_Q.get('clean'));
+// a 4.3 app takes this page from master by itself, before its own update: what it has no switch for is not shown there. formstyle is on every address of a 4.4 app
+const APP44 = _Q.has('formstyle');
 const _list = k => (_Q.get(k) || '').split(',').map(x=>x.trim()).filter(Boolean);
 // 4.4: the one separator between two parts of a line («سورة المؤمنون، الآية ٩٧»), never «·»; the English page has its own
 const SEP = '، ';
@@ -4519,6 +4521,7 @@ function couchForm(c){
   const P = c.eff, li = c.ul.firstElementChild, hd = (c.hd.querySelector('span') || c.hd).textContent.trim();
   const l = c.kind === 'nextmatch' ? 'مباراة فريقك' : PANEL_TITLE[P] || hd, empty = txt(c.ul, 'li.empty');
   if(P === 'hourly'){   // the weather now, with the day's highest and lowest
+    wxExpire();   // as the screensaver: a reading older than 3 hours is not «now»
     const today = cityToday(), d = FORECAST.find(x => x.date === today), now = sdText('wx-temp'), h = HOURLY.find(x => x.t > hourKey() && x.temp != null);
     const hours = nextHours(4).map(x => [x.k.replace(/\s.*$/, ''), x.v]);
     if(now || h) return {l: sdText('wx-city') || CONFIG.city, m: now ? now + ' ' + sdText('wx-desc') : `${ar(Math.round(h.temp))}° ${WX_CODES[h.code] || ''}`,
@@ -4542,8 +4545,8 @@ function couchForm(c){
     return {l, m: li.textContent.trim(), s: []};
   }
   if(P === 'stocks'){
-    const d = stockQuote(CARD_STOCKS.find(stockQuote)), chg = txt(li, '.chg'), line = d && Array.isArray(d.c) && d.c.length > 2 && li.querySelector('svg.up,svg.down');
-    return {l: [stocksTitle(), CONFIG.gold && isGold(CARD_STOCKS.find(stockQuote)) ? txt(c.hd, '.until') : txt(c.hd, '.until:not(.gper)').split(SEP)[0] || txt(li, '.cl')].filter(Boolean).join(SEP), m: `${(li.querySelector('.nm') || li).firstChild.textContent.trim()} ${txt(li, '.px')}`, s: [chg],
+    const k = li.dataset.k, d = stockQuote(k), chg = txt(li, '.chg'), line = d && Array.isArray(d.c) && d.c.length > 2 && li.querySelector('svg.up,svg.down');
+    return {l: [stocksTitle(), isGold(k) ? txt(c.hd, '.until') : txt(c.hd, '.until:not(.gper)').split(SEP)[0] || txt(li, '.cl')].filter(Boolean).join(SEP), m: `${(li.querySelector('.nm') || li).firstChild.textContent.trim()} ${txt(li, '.px')}`, s: [chg],
       g: line ? {l: figLine(d.c), u: line.classList.contains('up') ? 1 : 0, c: chg} : null};
   }
   if(P === 'fasting') return fastCard();
@@ -5228,7 +5231,7 @@ function stocksCard(){
     const d = stockQuote(k), v = d.v, pct = v ? (d.p - v) / v * 100 : null;
     const up = pct !== null ? pct >= 0 : d.c.length > 1 ? d.c[d.c.length - 1] >= d.c[0] : null;
     const cls = up === null ? '' : up ? 'up' : 'down';
-    return `<li class="stk${staleMark(d) ? ' old' : ''}"><span class="nm">${esc(stockName(k))}${mixed && !tradeOpen(k) ? '<span class="cl">مغلق</span>' : ''}</span>`
+    return `<li class="stk${staleMark(d) ? ' old' : ''}" data-k="${esc(k)}"><span class="nm">${esc(stockName(k))}${mixed && !tradeOpen(k) ? '<span class="cl">مغلق</span>' : ''}</span>`
       + (up === null ? '' : spark(d.c, up)) + `<span class="px">${num(d.p, d.p >= 1e5 ? 0 : 2)}</span>`
       + (pct === null ? '' : `<span class="chg ${cls}">${pct >= 0 ? '▲' : '▼'} ${CONFIG.stkChg === 'amount'
           ? num(Math.abs(d.p - v), 2) : num(Math.abs(pct), 2) + (LATIN ? '%' : '٪')}</span>`) + '</li>';
@@ -7205,7 +7208,7 @@ function bootMatchPage(){
 // alert (on unless #ko=0, for followed teams) needs it
 let SPORTS = null;
 function loadSportsJs(){
-  if(SPORTS || !(CONFIG.matchPage || CONFIG.cards.some(k => SPORT_KINDS.includes(k)) || (CONFIG.teamIds.length && _Q.get('ko') !== '0'))) return;   // 4.5 «المباريات»: the honours
+  if(SPORTS || !(CONFIG.matchPage || CONFIG.cards.some(k => SPORT_KINDS.includes(k)) || (CONFIG.teamIds.length && _Q.get('ko') !== '0' && (CONFIG.widget || APP44)))) return;   // 4.5 «المباريات»: the honours
   const stamp = document.querySelector('meta[name="urtv-build"]').content, f = document.documentElement.lang === 'en' ? 'sports-en.js' : 'sports.js';
   const urls = [f, 'file:///android_asset/' + f, 'file:///android_asset/web/' + f, 'https://raw.githubusercontent.com/tshi-dev/UrTV/master/dist/' + f];
   const next = i => {
@@ -7266,7 +7269,7 @@ function boot(){
   if(cs) cs.textContent = clockSubText();
   const cn = document.getElementById('citynote');
   if(cn && CONFIG.cityNote){   // Location.note in the app says the same in the settings' top row
-    cn.textContent = 'المدينة: ' + CONFIG.city + '. لتغييرها: الإعدادات ثم اللغة والموقع';   // words, not arrows (not in Thmanyah)
+    cn.textContent = 'المدينة: ' + CONFIG.city + (APP44 ? '. لتغييرها: الإعدادات ثم اللغة والموقع' : '. لتغييرها: الإعدادات ثم الموقع');   // words, not arrows (not in Thmanyah)
     cn.hidden = false;
     setTimeout(() => { cn.hidden = true; }, 10*60*1000);
   }

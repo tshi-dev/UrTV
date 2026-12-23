@@ -253,6 +253,22 @@ for (const file of ['tv.html', 'tv-en.html']) for (const u of [1, 2 / 3]) for (c
   await shot(p, `fig-${file.replace('.html', '')}-${u < 1 ? 720 : 1080}${pale ? '-pale' : ''}`);
   await ctx.close();
 }
+// R-647: more than one symbol: the card, its line and its side words are of the row that shows, on every page; gold keeps its unit and «تقريبي» only on its own row
+for (const file of ['tv.html', 'tv-en.html']) {
+  const { p, ctx } = await open(file, 'stocks,hourly', { extra: '&gold=with&goldcc=SA' });
+  const r = await p.evaluate(at => { STOCKS['GC=F'] = { p: 4000, v: 4040, c: [4040, 4030, 4000], at };
+    return [0, 1, 2, 3, 4, 6, 7, 8].map(n => { const c = CARDS[0]; c.page = n; renderCard(c, false); const f = couchForm(c), k = CARD_STOCKS.filter(stockQuote)[n % 7], q = stockQuote(k); return { k, l: f.l, m: f.m, g: f.g && f.g.l.join(), want: q.c.length > 2 ? figLine(q.c).join() : null, name: stockName(k), up: f.g && f.g.u }; }); }, NOW);
+  const per = file === 'tv.html' ? /تقريبي/ : /approx/;
+  check(`${file}: a stocks card of many pages: each page's name and small line are the same symbol's`, new Set(r.map(x => x.k)).size === 7 && r.every(x => x.m.startsWith(x.name) && (x.g || null) === x.want), JSON.stringify(r));
+  check(`${file}: gold says its unit and «approximate», a share never does`, r.every(x => per.test(x.l) === /^XAU/.test(x.k)), JSON.stringify(r.map(x => [x.k, x.l])));
+  await ctx.close();
+}
+{   // R-648: the internet dropped: an old reading is not «now» on the home either; a fresh one stays
+  const { p, ctx } = await open('tv.html', 'hourly', { width: 497 });
+  const r = await p.evaluate(() => { const o = [], go = h => { setText(document.getElementById('wx-temp'), '٤٤°'); setText(document.getElementById('wx-desc'), 'صافي'); WX.at = Date.now() - h * 36e5; renderPanel(false, 'hourly'); o.push(CARDS[0].out.textContent); }; go(2); go(4); return o; });
+  check('the weather on the home: a reading of 2 hours is «now», one of 4 hours is gone (as on the screensaver)', r[0].includes('٤٤°') && !r[1].includes('٤٤°') && r[1].length > 0, JSON.stringify(r));
+  await ctx.close();
+}
 for (const [kind, width] of [['nextprayer', 330], ['hourly', 280], ['stocks', 330]]) {
   const { ctx, cards } = await open('tv.html', kind, { width });
   check(`${kind}: no room for the picture: the lines it stands for, in its place`, !cards[0].fig && cards[0].s.length > 0 && !whole(cards[0], 1), JSON.stringify(cards[0]));
