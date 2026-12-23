@@ -1,0 +1,166 @@
+"""13 every page, question and box of UrTV opened by itself and photographed (24 December 2026: wide, calm boxes and plain words). Only where CELL_ONLY names it.
+What a script can see is judged here: the page comes, something has the focus, no word stands outside the screen, no « » is left in our own words. The rest is for the eyes: shots/13-*.png.
+open_games.py opens the private screens in this build alone."""
+import os
+import re
+import time
+from tvlib import *
+
+HOMES = [
+    ("setup", ".setup.SetupActivity", ""), ("setup-dead-remote", ".setup.SetupActivity", "--ez deadRemote true"), ("setup-factory", ".setup.FactoryActivity", ""),
+    ("setup-rescue", ".setup.RescueActivity", ""), ("crash", ".SafeActivity", ""),
+    ("update", ".UpdateActivity", ""), ("update-found", ".UpdateActivity", "--es preview found"), ("update-downloading", ".UpdateActivity", "--es preview downloading"), ("update-asks", ".UpdateActivity", "--es preview waiting_owner"), ("update-done", ".UpdateActivity", "--es preview done"), ("update-failed", ".UpdateActivity", "--es preview failed"),
+    ("whatsnew", ".WhatsNewActivity", ""), ("install-saver", ".InstallSaverActivity", ""), ("install-player", ".InstallPlayerActivity", ""), ("extras", ".ExtrasActivity", ""), ("suggested-apps", ".SuggestedAppsActivity", ""),
+    ("teach-key", ".TeachKeyActivity", ""), ("input-names", ".InputNamesActivity", ""), ("dock", ".DockActivity", ""), ("parental", ".ParentalActivity", ""), ("family-dns", ".FamilyDnsActivity", ""),
+    ("tasks", ".TasksActivity", ""), ("task-reminder", ".TaskReminderActivity", ""), ("watch-next", ".WatchNextActivity", ""), ("backup", ".BackupActivity", ""), ("report", ".ReportActivity", ""), ("phone", ".PhoneActivity", ""),
+    ("clean", ".CleanActivity", ""), ("layouts", ".LayoutsActivity", ""), ("cards", ".CardsActivity", ""), ("countdown", ".CountdownActivity", ""), ("markets", ".MarketsActivity", ""), ("matches", ".MatchesActivity", ""),
+    ("photo-add", ".PhotoAddActivity", ""), ("all-apps", ".AllAppsActivity", ""), ("icon-editor", ".IconEditorActivity", "--es pkg com.android.tv.settings"), ("message", ".MessageActivity", "--es text سلام"),
+    ("tilawah", ".tilawah.MainActivity", ""), ("adhan", ".tilawah.AdhanActivity", ""), ("iqama", ".tilawah.IqamaActivity", ""), ("dua", ".tilawah.DuaActivity", ""), ("audio", ".tilawah.AudioActivity", ""),
+    ("adhan-volume", ".tilawah.AdhanVolumeActivity", ""), ("prayer-sound", ".tilawah.PrayerSoundActivity", ""), ("quiet", ".tilawah.QuietActivity", ""),
+]
+SAVERS = [("start", ".StartActivity", ""), ("hub", ".YourTvHubActivity", ""), ("games-list", ".QuizGamesActivity", ""), ("packs", ".GamePacksActivity", ""), ("photo-packs", ".PhotoPacksActivity", ""), ("leagues", ".LeaguesActivity", ""),
+          ("settings", ".SettingsActivity", "")]
+SECTIONS = ("pray", "photos", "look", "saver", "apps", "content", "family", "lang", "update")
+GAMES = ("QuizActivity", "WhoSaidActivity", "CharadesActivity", "DominoActivity", "Word5Activity", "LinkActivity", "NightActivity", "QuranReciterActivity")
+MARKS = re.compile("[«»“”]")
+KEEPS = ("WhoSaid", "dua")   # real quotations stand there
+SEEN = {}
+
+
+def look(name, own=True):
+    """one picture and what a script can say about it"""
+    time.sleep(1)
+    s = shot(f"13-{name}")
+    ns = dump(f"13-{name}")
+    size = [int(v) for v in re.findall(r"\d+", out("wm size").split(":")[-1])[:2]] or [1920, 1080]
+    w, h = max(size), min(size)
+    bad, note = [], []
+    if own and not front().startswith("sa.urtv."):
+        bad.append(f"{front()} is in front, not ours")
+    if blank(s):
+        bad.append(f"an empty screen ({s[0]:.0%} black)")
+    marks = [t for n in ns for t in n[:2] if t and MARKS.search(t)]
+    if marks and not any(k in name for k in KEEPS):
+        bad.append("marks are left: " + " / ".join(dict.fromkeys(marks))[:300])
+    if ns and not any(n[4] for n in ns):
+        note.append("nothing has the focus")
+    if any(n[0] and not (0 <= n[2] <= w and 0 <= n[3] <= h) for n in ns):
+        note.append("words outside the screen")
+    SEEN[name] = [t for n in ns for t in n[:2] if t]
+    return bad, note, ns
+
+
+def windows(pkg):
+    return len(set(re.findall(r"Window\{\w+ u\d+ (%s/\S+|\S*%s\S*)\}" % (re.escape(pkg), re.escape(pkg)), out("dumpsys window windows"))) | set(re.findall(r"Window #\d+ (Window\{\w+ \S+ \S*%s\S*\})" % re.escape(pkg), out("dumpsys window windows"))))
+
+
+def open_page(pkg, act, extra=""):
+    said = out(f"am start -W --activity-clear-task -n {pkg}/{act} {extra}", 60)
+    for _ in range(10):
+        if front().startswith(pkg + "/") and front().split("/")[1].endswith(act.split(".")[-1]):
+            return ""
+        time.sleep(1)
+    return " ".join(said.split())[:200] or "it did not come"
+
+
+def one(pkg, name, act, extra="", keys=()):
+    p = pid(pkg)
+    no = open_page(pkg, act, extra)
+    if no:
+        result(f"13 {name}", "INFO", f"did not stay in front: {front()}; {no}")
+        shot(f"13-{name}-gone")
+        return False
+    time.sleep(3)
+    bad, note, ns = look(name)
+    for i, k in enumerate(keys):
+        key(k, 8)
+        time.sleep(1.5)
+    if keys:
+        b, n, _ = look(name + "-then")
+        bad += b
+        note += n
+    if p and pid(pkg) != p:
+        note.append("the app's process is a new one")
+    result(f"13 {name}", "FAIL" if bad else "PASS", "; ".join(bad + note) or "fine")
+    return True
+
+
+def dialogs(section):
+    """OK on every row of one section: a question or list that opens over the page is photographed, then Back"""
+    if not one(SAVER, f"settings-{section}", ".SettingsActivity", f"--es screen {section} --es hubAt {section}"):
+        return
+    n0, got, last, still = windows(SAVER), 0, "", 0
+    for row in range(26):
+        key("DPAD_CENTER", 8)
+        time.sleep(1.6)
+        if not front().startswith(f"{SAVER}/.SettingsActivity"):
+            if front().startswith("sa.urtv."):
+                look(f"settings-{section}-{row:02d}-page")
+            open_page(SAVER, ".SettingsActivity", f"--es screen {section} --es hubAt {section}")
+            time.sleep(2)
+            for _ in range(row):
+                key("DPAD_DOWN", 8)
+        elif windows(SAVER) > n0:
+            bad, note, _ = look(f"settings-{section}-{row:02d}")
+            got += 1
+            if bad or note:
+                result(f"13 settings {section}, row {row}", "FAIL" if bad else "INFO", "; ".join(bad + note))
+            for _ in range(3):
+                key("BACK", 8)
+                time.sleep(1)
+                if windows(SAVER) <= n0:
+                    break
+        else:
+            key("DPAD_CENTER", 8)   # a switch: as it was
+            time.sleep(0.5)
+        key("DPAD_DOWN", 8)
+        time.sleep(0.4)
+        now = focus()
+        still = still + 1 if now == last else 0
+        last = now
+        if still >= 2:
+            break
+    result(f"13 settings {section}: its questions", "INFO", f"{got} photographed")
+
+
+def run():
+    for apk in ("app-debug.apk", "launcher-debug.apk", "extras-debug.apk"):
+        ok, o = install(apk)
+        if not ok:
+            result("13 install", "FAIL", f"{apk}: {o}")
+            return
+    out(f"am start -W -n {HOME_ACT}", 90)
+    time.sleep(12)
+    saver("--es start same")
+    if LANG == "en":
+        saver("--es lang en")
+    make_default()
+    out(f"am force-stop {HOME}")
+    open_home(15)
+    look("home")
+    part = os.environ.get("CELL_FACTORY", "") or "all"
+    began = time.monotonic()
+    if part in ("all", "pages"):
+        for name, act, extra in HOMES:
+            one(HOME, name, act, extra)
+            key("BACK", 8)
+        for name, act, extra in SAVERS:
+            one(SAVER, name, act, extra)
+            key("BACK", 8)
+        for act in GAMES:
+            one(SAVER, act, "." + act, "", ("DPAD_CENTER",))
+            key("BACK", 8)
+            time.sleep(1)
+            look(act + "-back", own=False)
+            out(f"am force-stop {SAVER}")
+    if part in ("all", "questions"):
+        for s in SECTIONS:
+            if time.monotonic() - began > 55 * 60:
+                result(f"13 settings {s}", "SKIP", "no time left")
+                continue
+            dialogs(s)
+    words = sorted({t for v in SEEN.values() for t in v})
+    with open(f"{OUT}/words.txt", "w", encoding="utf-8") as f:
+        f.write("\n".join(words))
+    stiff = [t for t in words if re.search("يكتمل|اكتمل|تكتمل|يُستكمل|استكمال|يكمل", t)]
+    result("13 stiff words", "INFO", " / ".join(stiff)[:500] or "none")
