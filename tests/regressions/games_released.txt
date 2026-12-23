@@ -21,7 +21,7 @@ night | 4.4 | the owner's OK, 23 Dec 2026
 draw | 4.4 | the owner's OK, 23 Dec 2026
 quran-verse | 4.4 | the owner's OK, 23 Dec 2026
 reciter | 4.4 | the owner's OK, 23 Dec 2026
-who-said | pending | the owner's OK, 23 Dec 2026; «4.4» here once its sayings are checked by a second reader
+who-said | 4.4 | the owner's OK, 23 Dec 2026; its 149 sayings read by a second checker
 maths | 4.4 | the owner's OK, 23 Dec 2026
 logic | 4.4 | the owner's OK, 23 Dec 2026
 packs | always | «حزم المحتوى»: not a game, the packs screen (the owner, 18 Nov)
