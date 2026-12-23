@@ -83,6 +83,12 @@ check("O7: ours chosen by hand on such a TV: the maker's home comes back; the Go
 check("O7b: Google TV's home off by the maker and Android TV's in use: the one in use, before and while ours is Home; one OUR list turned off is still the TV's own",
       got.get("O7b") == "O7b com.google.android.tvlauncher/.home.HomeActivity com.google.android.tvlauncher/.home.HomeActivity byUs=com.google.android.apps.tv.launcherx/.home.HomeActivity", got.get("O7b"))
 check("O8: «تراجع» with a HOME role that does not leave us is not called done; a role nobody holds is not read as the next one's (R-620)", got.get("O8") == "O8 FAILED role=sa.urtv.home noHolder=[]", got.get("O8"))
+check("O9: a TV whose maker turned Google's home off, set up by 4.3.8 (its journal says Google's): the rescue, a cut switch, «تراجع» and «رجّع واجهة المصنع» give the maker's home back and Google's stays off (R-622)",
+      got.get("O9") == "O9 " + " ".join(f"{w}=DONE,com.maker.desk,true" for w in ("rescue", "cut", "undo", "factory", "holder")), got.get("O9"))
+check("O9b: ... but one our own list turned off, or one that is on now, is the TV's own", got.get("O9b") == "O9b true true", got.get("O9b"))
+check("O10: the home of before was taken off the TV since: «تراجع» gives the TV's own back (R-623)", got.get("O10") == "O10 DONE role=com.google.android.apps.tv.launcherx", got.get("O10"))
+check("O11: another home opens while the role is still ours: the role leaves us whichever it is, else the debt never closes (R-623)", got.get("O11") == "O11 DONE role=com.persons.home", got.get("O11"))
+check("O12: a failed give-back says it is tried again by itself only where it is (R-624)", got.get("O12") == "O12 done=FAILED,false done=FAILED,false owed=FAILED,true owed=FAILED,true gaveUp=FAILED,false gaveUp=FAILED,false", got.get("O12"))
 check("O4: a HOME role that does not leave us is not called given back: tried again (R-614)", got.get("O4") == "O4 opens=com.google.android.apps.tv.launcherx/.home.HomeActivity FAILED role=sa.urtv.home", got.get("O4"))
 check("O5: the TV's own home does not come up: the apps we turned off come on all the same (R-614)", got.get("O5") == "O5 FAILED off=false role=sa.urtv.home", got.get("O5"))
 check("Q2: Android 11 ends an app when its install permission changes: the setup and the undo leave it alone there; a run that goes on after a restart asks the TV its version (R-608)",

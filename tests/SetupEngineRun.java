@@ -320,6 +320,15 @@ public class SetupEngineRun {
 
     static void line(String s) { System.out.println(s); }
 
+    /** home-switch.json as 4.3.8 writes it (SetupEngine.journalWrite of v4.3.737) */
+    static String journal438(String state, String holder, String stockBefore) {
+        return "{\n  \"nonce\": \"app\",\n  \"state\": \"" + state + "\",\n  \"stock\": \"" + GOOGLE_TV + "/.home.HomeActivity\",\n  \"role_holder_before\": \"" + holder
+            + "\",\n  \"wizard_before\": \"enabled\",\n  \"stock_before\": \"" + stockBefore + "\",\n  \"safety_switch\": \"armed\",\n  \"written\": \"2026-10-27 12:00:00\",\n  \"step\": \"verify\"\n}\n";
+    }
+
+    /** Google's home is on it and off, its maker's own is in use; ours holds Home now */
+    static FakeTv makerTv() { FakeTv t = tv(); t.stockPkg = "com.maker.desk"; t.installed.add("com.maker.desk"); t.off.add(GOOGLE_TV); t.roleHolder = "sa.urtv.home"; return t; }
+
     public static void main(String[] a) throws Exception {
         testedTvs();
         SetupEngine.KEEP_STOCK_ON = false;   // these scenarios are the OLD switch's rules (the safe order, the wizard asked about the Wi-Fi); 4.3.2's keep-the-stock-home switch has its own scenarios (stockhome_test.py)
@@ -501,6 +510,39 @@ public class SetupEngineRun {
         FakeTv tk39 = tv(); tk39.refuseSwitch = true; tk39.roleStays = true; tk39.roleHolder = "sa.urtv.home"; Mem mk39 = new Mem();
         FakeTv tk40 = tv(); tk40.oldRoleCmd = true; tk40.roleHolder = ""; tk40.rolesTail = "      }\n      {\n        name=android.app.role.HOME\n        holders=sa.urtv.home\n";
         line("O8 " + engine(tk39, mk39, new Dead(), new ArrayList<>()).undo().status + " role=" + tk39.roleHolder + " noHolder=[" + engine(tk40, new Mem(), new Dead(), new ArrayList<>()).roleNow() + "]");
+        // O9 (R-622): a TV whose maker turned Google's home off, set up by 4.3.8 (its journal, word for word): the rescue, a cut switch, «تراجع» and «رجّع واجهة المصنع» give the maker's home back, Google's stays off
+        String o9 = "";
+        for (String way : new String[] {"rescue", "cut", "undo", "factory", "holder"}) {
+            FakeTv t9 = makerTv(); Mem m9 = new Mem(way.equals("rescue") || way.equals("holder") ? HomeTrust.State.FAILED : HomeTrust.State.PASSED);
+            m9.put("home-switch.json", journal438(way.equals("cut") ? "switching" : "done", way.equals("holder") ? GOOGLE_TV : "", "disabled"));
+            if (way.equals("cut")) t9.refuseSwitch = true;   // the TV opens its own home, the role is still ours
+            SetupEngine e9 = engine(t9, m9, new Dead(), new ArrayList<>());
+            SetupEngine.Result r9 = way.equals("cut") ? e9.recoverIfCutOff() : way.equals("undo") ? e9.undo() : way.equals("factory") ? e9.restoreFactory() : e9.rescueBack();
+            o9 += " " + way + "=" + r9.status + "," + t9.roleHolder + "," + t9.off.contains(GOOGLE_TV);
+        }
+        line("O9" + o9);
+        // O9b: the same words, but our own list turned Google's off, or it is on now: it is the TV's own
+        FakeTv t9b = makerTv(); Mem m9b = new Mem(); m9b.put("home-switch.json", journal438("done", "", "disabled")); m9b.put("disabled-by-us.txt", GOOGLE_TV + "\n");
+        String own9 = engine(t9b, m9b, new Dead(), new ArrayList<>()).stockHome(); m9b.put("disabled-by-us.txt", ""); t9b.off.remove(GOOGLE_TV);
+        line("O9b " + own9.startsWith(GOOGLE_TV + "/") + " " + engine(t9b, m9b, new Dead(), new ArrayList<>()).stockHome().startsWith(GOOGLE_TV + "/"));
+        // O10 (R-623): the home the person had before was taken off the TV since: the TV's own comes back
+        FakeTv t10 = tv(); t10.roleHolder = "sa.urtv.home"; Mem m10 = new Mem(); m10.put("home-switch.json", journal438("done", "com.persons.home", "enabled"));
+        line("O10 " + engine(t10, m10, new Dead(), new ArrayList<>()).undo().status + " role=" + t10.roleHolder);
+        // O11 (R-623): it is there, the TV opens its own home while the role is still ours: the role leaves us all the same
+        FakeTv t11 = tv(); t11.refuseSwitch = true; t11.roleHolder = "sa.urtv.home"; t11.installed.add("com.persons.home"); Mem m11 = new Mem(HomeTrust.State.FAILED); m11.put("home-switch.json", journal438("done", "com.persons.home", "enabled"));
+        line("O11 " + engine(t11, m11, new Dead(), new ArrayList<>()).rescueBack().status + " role=" + t11.roleHolder);
+        // O12 (R-624): a give-back that did not work promises a try by itself only where one comes: never on a finished switch with no debt
+        String o12 = "";
+        for (String how : new String[] {"done", "owed", "gaveUp"}) for (boolean factory : new boolean[] {false, true}) {
+            FakeTv t12 = tv(); t12.refuseSwitch = true; t12.roleStays = true; t12.roleHolder = "sa.urtv.home"; Mem m12 = new Mem();
+            m12.put("home-switch.json", journal438("done", "", "enabled"));
+            if (!how.equals("done")) m12.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.FAILED).with("owed", 1).text());
+            if (how.equals("gaveUp")) m12.put(HomeBook.Tries.FILE, HomeBook.Tries.CAP + "\n");
+            SetupEngine e12 = engine(t12, m12, new Dead(), new ArrayList<>());
+            SetupEngine.Result r12 = factory ? e12.restoreFactory() : e12.undo();
+            o12 += " " + how + "=" + r12.status + "," + r12.message.contains("مفتاح الأمان");
+        }
+        line("O12" + o12);
         // O4: a role that does not move is not called given back. O5: the TV's own home does not come up: the apps come on all the same, and it is tried again
         FakeTv tk32 = tv(); tk32.refuseSwitch = true; tk32.roleStays = true; tk32.roleHolder = "sa.urtv.home"; Mem mk32 = new Mem(); mk32.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.FAILED).text());
         line("O4 opens=" + tk32.home() + " " + engine(tk32, mk32, new Dead(), new ArrayList<>()).rescueBack().status + " role=" + tk32.roleHolder);
