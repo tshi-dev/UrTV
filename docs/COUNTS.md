@@ -26,6 +26,6 @@ they lead to the website itself.
 limit for each (what is over it is not counted), so a faked request stays small; the numbers are still what TVs say, not a proof.
 
 Zadhm's banner in «تلاوة» and its page are in the home app: it keeps two sums that only grow, and the screensaver app reads them with the ads' answer (`zadhm_shown`, `zadhm_open`). A new game is
-counted by its id in `GameRegistry` (`countId`), once from its first screen to its result; the service must know the id too. The downloaded engine games are not counted.
+counted by its id in `GameRegistry` (`countId`), once from its first screen to its result (a switch between the phones and the remote in the middle is the same round, `GameActivity.restart`); the service must know the id too. The downloaded engine games are not counted.
 
 Code: `CountRule`, `Counts` (screensaver app), `Ads.count` (home app). Test: `tests/counts_test.py`.

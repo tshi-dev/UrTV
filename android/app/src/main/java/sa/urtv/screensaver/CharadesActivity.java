@@ -57,7 +57,7 @@ public class CharadesActivity extends GameActivity {
             chips.get("phones").picked = 0;
         }
         onChips(chips);
-        if (behind) new android.os.Handler(android.os.Looper.getMainLooper()).post(this::start);   // the forehead's setup page was the setup: straight to the cover
+        if (behind) new android.os.Handler(android.os.Looper.getMainLooper()).post(getIntent().getBooleanExtra("again", false) ? this::startAgain : this::start);   // the forehead's setup page was the setup: straight to the cover
     }
     /** «مخالفة» belongs to «وصّف» only */
     @Override protected void onChips(GameChips c) { c.setOff("foul", 1, c.picked("mode") == 0); }
@@ -73,8 +73,9 @@ public class CharadesActivity extends GameActivity {
     @Override protected GameChips lobbyChips() { return chips; }
     /** «على جبيني» goes on with the phones on its own screen */
     @Override protected Runnable phonesWay() {
-        return !behind ? super.phonesWay() : () -> { startActivity(new android.content.Intent(this, ForeheadActivity.class).putExtra("room", true)); finish(); };
+        return !behind ? super.phonesWay() : () -> { startActivity(new android.content.Intent(this, ForeheadActivity.class).putExtra("room", true).putExtra("again", switching())); finish(); };
     }
+    private void startAgain() { restart(this::start); }
     private void start() {
         if (words == null) { toast(S.t("قريبًا")); return; }
         if (chips.picked("phones") == 1) { if (!openPhones()) return; screen = Screen.LOBBY; phoneLobby = true; redraw(); return; }

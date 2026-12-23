@@ -45,7 +45,7 @@ public class ForeheadActivity extends PartyActivity {
     private void start() {
         if (words == null) { toast(S.t("قريبًا")); return; }
         if (remoteOn(chips)) {   // «ريموت واحد»: «على جبيني» is a mode of «بدون كلام»: the word on the TV, the guesser's back to it
-            startActivity(new android.content.Intent(this, CharadesActivity.class).putExtra("behind", true).putExtra("teams", chips.picked("teams")).putExtra("time", chips.picked("time")).putExtra("kids", chips.picked("kids")));
+            startActivity(new android.content.Intent(this, CharadesActivity.class).putExtra("behind", true).putExtra("again", switching()).putExtra("teams", chips.picked("teams")).putExtra("time", chips.picked("time")).putExtra("kids", chips.picked("kids")));
             finish(); return;
         }
         keep(); game = null; closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
@@ -74,7 +74,7 @@ public class ForeheadActivity extends PartyActivity {
         seat = playerSeat();
         for (int i = 0; i < phones.room.count(); i++) if (i != seat) phones.room.hold(i, own() ? turnLine() + ": " + phones.room.name(seat) : turnLine());
         phones.room.card(seat, GamePhoneRoom.ACT, turnLine(), S.t("ضع الجوال على جبينك، ثم اضغط جاهز"), "", null, new int[] {GamePhoneRoom.ACT_READY}, -1);
-        go(Screen.READY);
+        turned(); go(Screen.READY);
     }
     private void count() {
         game.ready(); for (int i = 0; i < phones.room.count(); i++) phones.room.hold(i, i == seat ? S.t("ثبّت الجوال على جبينك") : S.t("استعدوا، الوقت يبدأ"));

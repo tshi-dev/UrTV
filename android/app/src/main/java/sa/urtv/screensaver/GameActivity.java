@@ -122,7 +122,7 @@ public abstract class GameActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         h.removeCallbacks(loop); h.post(loop); scene.wake(); if (sounds != null) sounds.wake();
         redraw();
-        if (getIntent() != null && getIntent().getBooleanExtra("room", false)) { getIntent().removeExtra("room"); phonesPicked(1); if (phonesWay() != null) phonesWay().run(); }   // another screen of the same game sent the people here to play with the phones
+        if (getIntent() != null && getIntent().getBooleanExtra("room", false)) { getIntent().removeExtra("room"); phonesPicked(1); boolean same = getIntent().getBooleanExtra("again", false); if (phonesWay() != null) { if (same) restart(phonesWay()); else phonesWay().run(); } }   // another screen of the same game sent the people here to play with the phones
     }
     /** HOME or another app in front: a round is paused, and a secret on the screen goes back behind its pass screen */
     @Override protected void onPause() {
@@ -153,9 +153,16 @@ public abstract class GameActivity extends Activity {
 
     /** draw again: the pause card, the hand-over, or the game's own screen */
     private boolean counted;   // this round is in the day's sums (Counts)
+    /** the round starts again only because the people changed between the phones and the remote: it is the same one for the day's sums. The setup page drawn for anything else ends it. */
+    private boolean again, switching;
+    /** for a game whose other way is a screen of its own: the extra `again` it opens that screen with */
+    protected final boolean switching() { return switching; }
+    protected final void restart(Runnable way) { switching = again = true; way.run(); switching = false; }
     protected final void redraw() {
         if (root == null) return;
-        if (gameOn() != counted) { counted = !counted; if (counted) Counts.played(this, countId(), countPhones()); }
+        boolean on = gameOn();
+        if (on != counted) { counted = on; if (on && !again) Counts.played(this, countId(), countPhones()); }
+        if (on) again = false;
         scene.stop(); look(); onColour = false; hintsAt = 96;
         if (howtoOpen) { showHowTo(); return; }
         root.removeAllViews(); handCount = null;
@@ -291,9 +298,9 @@ public abstract class GameActivity extends Activity {
     /** the room is open over the paused round: who comes in goes on with it */
     private boolean joining;
     private void switchWay() {
-        Runnable again = otherWay(); boolean toPhones = !onPhonesNow();
+        Runnable way = otherWay(); boolean toPhones = !onPhonesNow();
         if (toPhones && QuizActivity.lanAddress() == null) { toast(S.t("لا توجد شبكة محلية. وصّل التلفزيون بالواي فاي")); return; }   // the round is still there
-        if (goesOnWith(toPhones) == null) { gone = pauseCard = false; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); phonesPicked(toPhones ? 1 : 0); if (!toPhones) leaveRoom(); again.run(); return; }
+        if (goesOnWith(toPhones) == null) { gone = pauseCard = false; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); phonesPicked(toPhones ? 1 : 0); if (!toPhones) leaveRoom(); restart(way); return; }
         if (!toPhones) onRemote(); else if (openPhones()) { joining = phoneLobby = true; lobbyBtn = 0; redraw(); }
     }
     private void onRemote() { phonesPicked(0); closePhones(); goOn(null); }
@@ -707,6 +714,7 @@ public abstract class GameActivity extends Activity {
 
     /** the ready screen: up to eight rows of chips and the big start button, which has the focus when the screen opens (OK starts with last time's choices); the game's own colours and two of its people beside the rows */
     protected final void setup(GameChips c, String startLabel) {
+        if (!switching) again = false;
         c.hasHelp = howtoContent() != null; boolean full = scene.on();
         titleInset = c.hasHelp ? 80 : 0;   // the small line makes room for the «!» at the end corner
         boolean asks = c.get("phones") != null; int way = GameRegistry.needsPhones(id()) ? 2 : 0;
