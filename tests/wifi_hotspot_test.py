@@ -22,9 +22,9 @@ check("…as tested on a Xiaomi", "(مجرّبة على شاومي)" in text)
 check("the step's marker and English follow the text", 'S.n("' + text + '")' in read("android/launcher/src/main/java/sa/urtv/home/setup/SetupActivity.java")
       and any(l.startswith(text + "\t") and "hotspot" in l for l in read("i18n/en/setup.tsv").splitlines()))
 res = read("docs/RESCUE.md")
-ar = res.split("## الواي فاي محفوظ عند «وسيط الإعداد» (طريقة مجرّبة)")[1].split("## English")[0]
+ar = res.split("## الواي فاي محفوظ عند وسيط الإعداد (طريقة مجرّبة)")[1].split("## English")[0]
 check("RESCUE.md: the route in three steps, hotspot, forget, rejoin from Settings", ar.index("1. شغّل **نقطة اتصال**") < ar.index("2. وهو على نقطة الاتصال") < ar.index("3. ارجع اتصل بشبكة البيت من **الإعدادات**"))
-check("RESCUE.md: never delete the network another way, never the wizard by hand", "لا تحذف الشبكة ولا ملفاتها" in ar and "ولا توقف «وسيط الإعداد» بنفسك" in ar)
+check("RESCUE.md: never delete the network another way, never the wizard by hand", "لا تحذف الشبكة ولا ملفاتها" in ar and "ولا توقف وسيط الإعداد بنفسك" in ar)
 check("RESCUE.md English: the same tested route", "a tested route" in res and "hotspot" in res.split("## English")[1] and "never turn the setup wizard off by hand" in res)
 check("the agent's row gives the person the route in Arabic", "(a Xiaomi user's tested route): «" + ROUTE in read("docs/SETUP-PROMPT.md"))
 sys.exit(1 if failed else 0)
