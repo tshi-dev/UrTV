@@ -12,12 +12,13 @@ So that we know which games people play, and what the two ads (docs/ADS.md) are 
 | `ad.takka.open`, `ad.zadhm.open` | how many times its page was opened |
 
 **What is not:** no id of the TV or of a person, no name, no answer, no score, no city, no model, no version, no time of anything. The request carries the TV's IP address, as every request
-does: our service uses it to refuse a flood and does not store it, and it passes through Cloudflare's network. What is kept is one sum a day of all TVs together, so what one TV did cannot be read from it.
+does: our service uses it to refuse a flood and does not store it, and it passes through Cloudflare's network. The service also adds one to `tvs` for each day's sums that come in, so that we know how many TVs the numbers are from. What is kept is one sum a day of all TVs together, so what one TV did cannot be read from it.
 
 **When:** the first time the screensaver starts or the games page opens on a new day (`Counts.sendIfDue`), so the display is on. Nothing to say, nothing is sent. With no answer the sums wait on the
 TV, and it tries again after six hours at the earliest. If an answer is lost on its way, that day's sums may be counted twice.
 
-**The switch:** «إحصائية الاستخدام» in the settings, under «تحديث تلفزيوني», on by default. Off throws away what is on the TV and sends nothing.
+**The switch:** «إحصائية الاستخدام» in the settings, under «تحديث تلفزيوني», on by default. Off throws away what is on the TV, in both apps, and from then on
+nothing is added and nothing is sent.
 
 **The QR codes:** the codes on the two ads' pages lead to `https://c.zadhm.com/a/takka` and `/a/zadhm`, which add one to `ad.<name>.scan` and send the phone on to the website. With the switch off
 they lead to the website itself.

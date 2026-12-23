@@ -107,7 +107,7 @@ final class Updater {
     }
 
     /** PowerManager.isInteractive(); true when it cannot be read (a check is not lost for that). */
-    private static boolean displayOn(Context c) {
+    static boolean displayOn(Context c) {
         try {
             android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
             return pm == null || pm.isInteractive();

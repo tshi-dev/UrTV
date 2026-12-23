@@ -22,6 +22,7 @@ public class TakkaActivity extends Activity {
         final QrCode q = QrCode.encode(to);
         square.put(AdKit.qr(this, q.size, q::dark, TakkaLogo.INK), 0, 0, 500, 500);
     }
+    private boolean counted;   // one opening is one, and only when the page may be here
     private AdKit.Move move; private boolean played, front; private final Runnable begin = this::begin;
 
     @Override protected void attachBaseContext(Context base) { super.attachBaseContext(S.wrap(base)); }
@@ -65,7 +66,7 @@ public class TakkaActivity extends Activity {
         setContentView(page);
         AdKit.close(page, new AdKit.Card(s, saffron, 24, 6, ink, 6, ink, AdKit.Card.room(6)).ring(ink), ink, 7.3f, S.t("إغلاق"), v -> finish());
         move.hold();
-        if (b == null) Counts.add(this, "ad.takka.open", 1);
+        counted = b != null;
     }
 
     /** the lock and kids mode are asked at every return, not at the first opening only: closed at once when the page may no longer be here */
@@ -83,6 +84,7 @@ public class TakkaActivity extends Activity {
         code(Counts.link(this, "takka", URL));
         AdGate.ask(this, a -> {
             if (!a.takka) { finish(); return; }
+            if (!counted) { counted = true; Counts.add(this, "ad.takka.open", 1); }
             if (front && !played) { played = true; getWindow().getDecorView().post(begin); }
         });
     }

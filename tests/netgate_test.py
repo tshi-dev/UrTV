@@ -84,5 +84,7 @@ cid = method(up, "static void checkIfDue(")
 check("Updater.checkIfDue: not with the display off, and before lastCheck is touched", "displayOn(app)" in cid and cid.index("displayOn(app)") < cid.index('"lastCheck"'))
 job = src(A / "UpdateJob.java")
 check("UpdateJob: still only wakes the process (no network)", "return false;" in method(job, "public boolean onStartJob(") and "Updater." not in method(job, "public boolean onStartJob("))
+_rows = [l.rstrip("| ").split("|")[-1].strip() for l in src(ROOT / "docs/NETWORK.md").splitlines() if l.startswith("| ") and not l.startswith("| What |")]
+check("docs/NETWORK.md: its count is its rows", "**Counts:** %d rows: %d ok, %d fixed, %d exempt." % (len(_rows), *(sum(r.startswith(v) for r in _rows) for v in ("ok", "fixed", "exempt"))) in src(ROOT / "docs/NETWORK.md"))
 check("docs/NETWORK.md exists and is linked from the README", (ROOT / "docs/NETWORK.md").is_file() and "docs/NETWORK.md" in src(ROOT / "README.md"))
 sys.exit(1 if failed else 0)

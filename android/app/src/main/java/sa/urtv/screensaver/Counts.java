@@ -27,11 +27,14 @@ final class Counts {
     private static SharedPreferences sp(Context c) { return c.getApplicationContext().getSharedPreferences("counts", Context.MODE_PRIVATE); }
     static boolean on(Context c) { return sp(c).getBoolean(ON, true); }
     static void setOn(Context c, boolean on) {
-        synchronized (LOCK) { turn++; sp(c).edit().putBoolean(ON, on).remove(BAG).putBoolean(ZADHM_NEW, true).apply(); }   // what the home app counted while it was off is not taken afterwards
-        if (!on) return;
+        synchronized (LOCK) { turn++; sp(c).edit().clear().putBoolean(ON, on).putBoolean(ZADHM_NEW, true).apply(); }   // what the home app counted while it was off is not taken afterwards
         final Context app = c.getApplicationContext();
-        Thread t = new Thread(() -> zadhm(app, sp(app)), "counts");
+        Thread t = new Thread(() -> { if (on) zadhm(app, sp(app)); else homeOff(app); }, "counts");
         t.setDaemon(true); t.start();
+    }
+    /** the home app's two sums go as well */
+    private static void homeOff(Context app) {
+        try { app.getContentResolver().call(Uri.parse("content://sa.urtv.home.nowplaying"), "counts_off", null, null); } catch (RuntimeException ignored) { }   // no home app, or an older one
     }
     private static long today() { long now = System.currentTimeMillis(); return CountRule.day(now, ZoneFix.tvZone().getOffset(now)); }
 
@@ -42,7 +45,7 @@ final class Counts {
             Map<String, Integer> bag = CountRule.read(sp.getString(BAG, ""));
             CountRule.put(bag, name, n);
             SharedPreferences.Editor e = sp.edit().putString(BAG, CountRule.write(bag));
-            if (!sp.contains(DAY)) e.putLong(DAY, today());   // the first day is sent when it is over
+            if (!sp.contains(DAY) && CountRule.real(today())) e.putLong(DAY, today());   // the first day is sent when it is over
             e.apply();
         }
     }
@@ -55,7 +58,7 @@ final class Counts {
     static void sendIfDue(Context c) {
         final Context app = c.getApplicationContext();
         SharedPreferences sp = sp(app);
-        if (!on(app)) return;
+        if (!on(app) || !Updater.displayOn(app)) return;
         if (!sp.contains(DAY)) { if (CountRule.real(today())) sp.edit().putLong(DAY, today()).apply(); return; }
         if (!CountRule.due(today(), sp.getLong(DAY, 0), System.currentTimeMillis(), sp.getLong(TRY, 0)) || !BUSY.compareAndSet(false, true)) return;
         Thread t = new Thread(() -> { try { send(app); } catch (RuntimeException ignored) { } finally { BUSY.set(false); } }, "counts");

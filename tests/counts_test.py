@@ -54,7 +54,14 @@ both = counts + rule
 check("nothing that names a TV or a person can get in", not re.search(r"ANDROID_ID|Settings\.Secure|Build\.|UUID|getSerial|AdvertisingId|GamePrefs|\bnames?\(\)|cityTz|VERSION|Random|setRequestProperty\(\"(?!Content-Type|User-Agent)", both), re.findall(r"ANDROID_ID|Build\.|UUID|VERSION|Random", both))
 check("the request names no model of the TV", '"User-Agent", "urtv/2 (Android TV)"' in counts)
 check("one address, one place that sends", re.findall(r'"(https?://[^"]+)"', both) == ["https://c.zadhm.com"] and counts.count("openConnection()") == 1 and 'HOST + "/c"' in counts)
-check("the switch: nothing is added, sent or led through us with it off", all(x in counts for x in ("if (!sp.getBoolean(ON, true)) return;", "if (!on(app)) return;", 'return on(c) ? HOST + "/a/" + ad : site;')) and "remove(BAG)" in counts[counts.index("static void setOn"):][:300])
+check("the switch: nothing is added, sent or led through us with it off", all(x in counts for x in ("if (!sp.getBoolean(ON, true)) return;", "if (!on(app)) return;", 'return on(c) ? HOST + "/a/" + ad : site;')) and "edit().clear().putBoolean(ON, on)" in counts[counts.index("static void setOn"):][:300])
+check("off: the home app's two sums go too, and it adds nothing while it is off", '"counts_off"' in counts and "else homeOff(app);" in counts and "READ_NOW_PLAYING" in code(H / "tilawah/NowPlayingProvider.java").split('"counts_off"')[1][:200] and "Ads.forget(getContext());" in code(H / "tilawah/NowPlayingProvider.java")
+      and 'if (link(app, "").isEmpty()) sums(app).edit().clear().apply();' in code(H / "Ads.java"))
+check("only our own screensaver, with our key, says where a code leads", "if (!saverIsOurs(c)) return site;" in code(H / "Ads.java") and "SIGNATURE_MATCH" in code(H / "Ads.java") and '"sa.urtv.screensaver".equals(p.packageName)' in code(H / "Ads.java"))
+check("nothing is sent with the display off", "if (!on(app) || !Updater.displayOn(app)) return;" in counts)
+check("a clock that is not set yet is no first day", "if (!sp.contains(DAY) && CountRule.real(today()))" in counts)
+for f, may, n in ((A / "TakkaActivity.java", "if (!a.takka) { finish(); return; }", "Counts.add("), (H / "ZadhmActivity.java", "if (!may) { finish(); return; }", "Ads.count(")):
+    s = code(f); check(f"{f.stem}: an opening counts once, after the page is allowed", s.count(n) == 1 and s.index(may) < s.index("if (!counted) { counted = true; " + n) and "counted = b != null;" in s)
 callers = {p.stem for p in A.rglob("*.java") if "Counts.sendIfDue(" in code(p)}
 check("sent from the screensaver's start and the games page only, no job and no alarm", callers == {"ScreenView", "QuizGamesActivity"}, callers)
 check("on a thread of its own", 'new Thread(' in counts and '"counts")' in counts and "send(app)" in counts)
@@ -79,7 +86,7 @@ check("every game's id is a name the bag takes", ids and all(re.fullmatch(r"[a-z
 
 prov, ads = code(H / "tilawah/NowPlayingProvider.java"), code(H / "Ads.java")
 check("the home app's two sums, read with the ads' answer", '"zadhm_shown", "zadhm_open"' in prov and '"zadhm_shown"' in counts and '"zadhm_open"' in counts and "http" not in ads)
-check("the home app counts the banner and the page", "Ads.count(getContext(), Ads.SHOWN)" in code(H / "ZadhmBanner.java") and "Ads.count(this, Ads.OPEN)" in code(H / "ZadhmActivity.java"))
+check("the home app counts the banner and the page", "Ads.count(getContext(), Ads.SHOWN)" in code(H / "ZadhmBanner.java") and "Ads.count(app, Ads.OPEN)" in code(H / "ZadhmActivity.java"))
 conf = code(A / "ConfigProvider.java"); part = conf[conf.index('"counts_on"'):][:420]
 check("only our home app may ask for the link", "READ_CONFIG" in part and "SecurityException" in part)
 

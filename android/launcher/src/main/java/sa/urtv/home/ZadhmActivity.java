@@ -23,6 +23,7 @@ public class ZadhmActivity extends Activity {
         final QrCode q = QrCode.encode(to);
         square.put(AdKit.qr(this, q.size, q::dark, 0xFF14261C), 0, 0, 396, 396);
     }
+    private boolean counted;   // one opening is one, and only when the page may be here
     private int asked;   // the newest question only: a slow answer from before the switch changes nothing
     private AdKit.Move move; private boolean played, front; private final Runnable begin = this::begin;
 
@@ -61,7 +62,7 @@ public class ZadhmActivity extends Activity {
         setContentView(page);
         AdKit.close(page, new AdKit.Card(s, 0xFFE8F1EB, 14, 4, green, 0, 0, AdKit.Card.room(0)).ring(green), green, 4.8f, S.t("إغلاق"), v -> finish());
         move.hold();
-        if (b == null) Ads.count(this, Ads.OPEN);
+        counted = b != null;
     }
 
     /** the family's settings are read (on a thread) at every return: closed at once when the page may not be here; it comes the first time only */
@@ -74,9 +75,10 @@ public class ZadhmActivity extends Activity {
             final boolean may = Ads.zadhm(app);
             final String to = may ? Ads.link(app, URL) : URL;
             runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed()) return;
+                if (mine != asked || isFinishing() || isDestroyed()) return;
                 if (!may) { finish(); return; }
-                if (mine == asked) code(to);
+                code(to);
+                if (!counted) { counted = true; Ads.count(app, Ads.OPEN); }
                 if (front && !played) { played = true; getWindow().getDecorView().post(begin); }
             });
         }, "ad-page");
