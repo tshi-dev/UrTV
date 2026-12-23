@@ -199,6 +199,10 @@ public class ExtrasA11yService extends AccessibilityService {
                 if (Intent.ACTION_SCREEN_OFF.equals(a)) { awake = false; filterKeys(); }   // 4.4: no key filter in the dark
                 if (Intent.ACTION_SCREEN_OFF.equals(a)) { main.removeCallbacksAndMessages(WAKE_LOOK); pinWatch.sleep(); endSession(); return; }
                 if (Intent.ACTION_SCREEN_ON.equals(a)) {
+                    if (!mayTake() && !watch.paused(System.currentTimeMillis())) {   // R-628: the yes ran out while the TV slept: its home is looked at again after the new answer, as at our start
+                        starting = true;
+                        if (owed && lastPkg != null && stockPackages.contains(lastPkg)) early = true;
+                    }
                     askTrust(0);
                     main.removeCallbacksAndMessages(WAKE_LOOK);
                     final int wake = pinWatch.woke();
@@ -265,21 +269,46 @@ public class ExtrasA11yService extends AccessibilityService {
         final int ask = trust.ask();
         trustAt = android.os.SystemClock.uptimeMillis();
         main.removeCallbacksAndMessages(TRUST_TIMES);
-        main.postAtTime(() -> { if (trust.late(ask)) { trusted(); trustLater(false, again); } }, TRUST_TIMES, android.os.SystemClock.uptimeMillis() + TrustLease.ANSWER_MS);
+        main.postAtTime(() -> { if (trust.late(ask)) { olderOver(); trusted(); trustLater(false, again); } }, TRUST_TIMES, android.os.SystemClock.uptimeMillis() + TrustLease.ANSWER_MS);
         new Thread(() -> {
             Bundle b = null;
+            boolean old = false;
             try {
                 android.content.pm.ProviderInfo pi = getPackageManager().resolveContentProvider(ExtrasWords.TRUST_AUTHORITY, 0);
                 if (pi != null && HOME_PKG.equals(pi.packageName)) b = getContentResolver().call(Uri.parse("content://" + ExtrasWords.TRUST_AUTHORITY), ExtrasWords.TRUST, null, null);
+                old = pi == null && olderHome();
             } catch (RuntimeException ignored) { }
-            final boolean said = b != null && b.containsKey(ExtrasWords.TAKE), take = said && b.getBoolean(ExtrasWords.TAKE), filter = said && b.getBoolean(ExtrasWords.FILTER);
+            final boolean older = old, said = older || b != null && b.containsKey(ExtrasWords.TAKE), take = older || said && b.getBoolean(ExtrasWords.TAKE), filter = older || said && b.getBoolean(ExtrasWords.FILTER);
             main.post(() -> {
                 if (running != this || !trust.answer(ask, said, take, filter, android.os.SystemClock.elapsedRealtime())) return;   // too late, or a newer question goes on
+                if (!said) olderOver();
+                olderYes = older;
                 trusted();
                 if (said) { if (early && mayTake() && watchOn(this) && (wanted(this) || oursChosen())) bringOurs(21); starting = early = false; }
                 trustLater(said, again);
             });
         }, "extras-trust").start();
+    }
+
+    /** R-632: the last yes was only because the home is one from before the question */
+    private boolean olderYes;
+
+    /** that home was replaced, or does not look like one any more: its yes ends now */
+    private void olderOver() { if (olderYes) { olderYes = false; trust.off(); } }
+
+    /**
+     * R-632: the add-on was updated and the home is still an older one (4.3.8, a beta of 4.4), which has no such provider and was never asked: the watch and the keys go on as they were with it.
+     * Read from the installed app itself (signed as we are, turned on), its turned-off providers too; the provider is there, or anything cannot be read: no. Off the main thread.
+     */
+    private boolean olderHome() {
+        try {
+            android.content.pm.PackageInfo p = getPackageManager().getPackageInfo(HOME_PKG, PackageManager.GET_PROVIDERS | PackageManager.MATCH_DISABLED_COMPONENTS | PackageManager.MATCH_DIRECT_BOOT_AWARE | PackageManager.MATCH_DIRECT_BOOT_UNAWARE);
+            if (p.providers == null || p.applicationInfo == null || !p.applicationInfo.enabled) return false;
+            Set<String> doors = new HashSet<>();
+            for (android.content.pm.ProviderInfo i : p.providers) if (i.authority != null) doors.addAll(java.util.Arrays.asList(i.authority.split(";")));
+            String own = SignDigest.of(this, getPackageName());
+            return TrustLease.older(doors, ExtrasWords.TRUST_AUTHORITY) && own != null && own.equals(SignDigest.of(this, HOME_PKG));
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) { return false; }
     }
 
     /** the one clock of the questions: a new question clears it */
@@ -409,6 +438,7 @@ public class ExtrasA11yService extends AccessibilityService {
                 if (d == null || !HOME_PKG.equals(d.getSchemeSpecificPart())) return;
                 Log.i("UrTVWatch", "home installed again catch judged again");
                 watch.reset();
+                if (olderYes) { olderOver(); trusted(); }   // the new home may know the question
                 main.removeCallbacks(rearm);
                 main.postDelayed(rearm, REARM_MS);
                 main.postDelayed(ExtrasA11yService.this::askChoices, REARM_MS);   // 4.4: the new home may know more than the one before it (the taught buttons, the locks)
@@ -500,7 +530,8 @@ public class ExtrasA11yService extends AccessibilityService {
         long now = System.currentTimeMillis();
         boolean fight = before == null || before.equals(HOME_PKG);   // 4.4 R2g: the stock home over OUR home is a fight; over another app, the person's press
         boolean bring = homeScreen && watch.decide(on, pkg, cls, stockHomes, chosen || wantedNow, now, fight);
-        early = starting && homeScreen && !bring;
+        if (trust.ranOut(android.os.SystemClock.elapsedRealtime())) starting = true;   // R-628: it came after a long sleep, before the screen's own word
+        early = starting && homeScreen && !bring && !watch.paused(now);
         if (!homeScreen && on && (chosen || wantedNow) && !watch.paused(now) && HomeWatch.bringAgain(pkg, pkg, broughtAt, broughtAgain, now)) {
             broughtAgain = true;   // R-616: the stock home's own notice, put over ours right after our bring (Android TV Home's first-days dialogs): nobody asked for it; once
             if (bringOurs(22)) return;
@@ -712,6 +743,9 @@ public class ExtrasA11yService extends AccessibilityService {
         return installed(c, "com.google.android.apps.tv.launcherx") || wanted(c);
     }
 
+    /** R-629: the person opens the TV's own home from our crash page: the watch leaves it there (HomeWatch.aside) */
+    static void standAside() { ExtrasA11yService s = running; if (s != null) s.main.post(() -> { s.early = false; s.watch.aside(System.currentTimeMillis()); }); }
+
     static void setWatch(Context c, boolean on) { c.getSharedPreferences("extras", MODE_PRIVATE).edit().putBoolean("watch", on).apply(); }
 
     private boolean oursChosen() {
@@ -912,12 +946,18 @@ public class ExtrasA11yService extends AccessibilityService {
 
     // ---------------------------------------------------------------- 4.4 «علّم زر» (TaughtKeys)
 
+    /** R-630: what drops the filter for the moment lets it on now (filterKeys): our home's word, the screen, no mouse or gamepad, no firmware that runs the buttons */
+    private boolean keysNow() { return mayFilter() && KeyFilterRule.now(awake, pointer, firmwareKeys); }
+
+    /** a taught button could work over apps here, but not now: the teach screen says so instead of blaming the TV or the button */
+    static boolean keysLater(Context c) { ExtrasA11yService s = running; return s != null && KeyButton.taughtAllowed() && keyFilter(c) && !s.keysNow(); }
+
     private boolean teaching() { return teachUntil != 0 && android.os.SystemClock.uptimeMillis() < teachUntil; }
 
-    /** the home's teach screen: listen for the next press (at most TEACH_MS), or stop; false: this TV gets no filter for it, the person's switch is off, or the service is */
+    /** the home's teach screen: listen for the next press (at most TEACH_MS), or stop; false: this TV gets no filter for it (at all, or now), the person's switch is off, or the service is */
     static boolean teach(Context c, boolean on) {
         final ExtrasA11yService s = running;
-        if (s == null || on && !(KeyButton.taughtAllowed() && keyFilter(c))) return false;
+        if (s == null || on && (!(KeyButton.taughtAllowed() && keyFilter(c)) || !s.keysNow())) return false;
         s.teachUntil = on ? android.os.SystemClock.uptimeMillis() + TEACH_MS : 0;
         s.main.post(() -> {
             if (on) s.teachCode = s.teachScan = -1;
@@ -931,6 +971,7 @@ public class ExtrasA11yService extends AccessibilityService {
     static boolean keysOver(Context c) {
         ExtrasA11yService s = running;
         if (s == null || !keyFilter(c)) return false;
+        if (!s.keysNow()) return false;
         boolean low = Ram.memory(c) == Ram.LOW;
         return TaughtKeys.overApps(KeyButton.taughtAllowed(), low,
             low && (SettingsKey.lowRamCatch(false, stockHomeOn(c), true, stockHomeOff(c), Build.VERSION.SDK_INT) || s.homeKeyActive()));
@@ -975,7 +1016,7 @@ public class ExtrasA11yService extends AccessibilityService {
     private void openTaught(String target) {
         switch (target) {
             case TaughtKeys.NONE: log("taught key=nothing"); return;
-            case TaughtKeys.HOME: main.post(() -> bringOurs(21)); return;
+            case TaughtKeys.HOME: main.post(() -> { if (mayTake()) bringOurs(21); else openOurs(); }); return;
             case TaughtKeys.SETTINGS: case TaughtKeys.CENTER: case TaughtKeys.INPUTS:   // the home opens them, behind its own locks and never in kids mode (MainActivity.openTaught)
                 try {
                     startActivity(new Intent().setClassName(HOME_PKG, HOME_PKG + ".MainActivity").putExtra(ExtrasWords.EXTRA_KEY_TARGET, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -985,6 +1026,16 @@ public class ExtrasA11yService extends AccessibilityService {
                 }
                 return;
             default: openKeyApp(target);
+        }
+    }
+
+    /** R-631: UrTV is only an app here: its screen by its name, as its tile opens it. As a HOME press our own door would hand it on to the TV's home (HomeDoor) */
+    private void openOurs() {
+        try {
+            startActivity(new Intent().setClassName(HOME_PKG, HOME_PKG + ".MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            log("taught key=screen");
+        } catch (RuntimeException e) {
+            log("taught key=failed");
         }
     }
 

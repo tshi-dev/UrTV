@@ -27,6 +27,7 @@ public class SafeActivity extends Activity {
             ENABLING = S.n("نشغّل الشاشة الأصلية…"),
             MANUAL = S.n("الشاشة الأصلية موقوفة. شغّلها: الإعدادات ← التطبيقات ← تطبيقات النظام ← %s ← تفعيل، ثم اضغط زر الرئيسية.");
     private TextView state;
+    private static final long ASIDE_MS = 1_500;
 
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
 
@@ -78,13 +79,21 @@ public class SafeActivity extends Activity {
     }
 
     private void launch() {
-        ComponentName c = stockHome();
-        try {
-            if (c == null) throw new IllegalStateException();
-            startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (RuntimeException e) {
-            say(S.tv(NO_STOCK));
-        }
+        final ComponentName c = stockHome();
+        if (c == null) { say(S.tv(NO_STOCK)); return; }
+        final Runnable open = new Runnable() {
+            private boolean done;
+            @Override public void run() {
+                if (done || isFinishing() || isDestroyed()) return;
+                done = true;
+                try { startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+                catch (RuntimeException e) { say(S.tv(NO_STOCK)); }
+            }
+        };
+        // R-629: the add-on is told first, or its Home watch brings ours back over it at once. On a thread, and opened anyway when it does not answer
+        final android.content.Context app = getApplicationContext();
+        new Thread(() -> { ExtrasTrust.call(app, ExtrasWords.WATCH, ExtrasWords.ASIDE, null); runOnUiThread(open); }, "safe-aside").start();
+        state.postDelayed(open, ASIDE_MS);
     }
 
     private void say(String s) {

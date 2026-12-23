@@ -63,6 +63,9 @@ final class HomeWatch {
         return pkg != null && pkg.equals(pressedOver) && broughtAt > 0 && now >= broughtAt && now - broughtAt < COME_BACK_MS && !already;
     }
 
+    /** R-629: the person asked for the TV's own home from our own page: it is no fight, so it stays as in a pause */
+    void aside(long now) { pausedUntil = now + PAUSE_MS; }
+
     boolean paused(long now) { return now < pausedUntil; }
 
     /**

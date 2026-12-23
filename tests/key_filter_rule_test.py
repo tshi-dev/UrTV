@@ -38,7 +38,7 @@ caught = svc.split("private boolean homeKeyCaught(KeyEvent e) {")[1].split("\n  
 check("a cancelled Home press opens nothing", caught.index("e.isCanceled()") < caught.index("startActivity("))
 check("each use asks the same rule with this TV's own names", "KeyFilterRule.tv(TV, Build.MANUFACTURER, Build.BRAND, Build.MODEL, Build.VERSION.SDK_INT)" in kb and "KeyFilterRule.may(use, TV, Build.MANUFACTURER, Build.BRAND, Build.MODEL, Build.VERSION.SDK_INT)" in kb
       and all(f"return may(KeyFilterRule.{u});" in kb for u in ("TAUGHT", "APP_BUTTON", "HOME_CATCH", "XIAOMI_GTV_BUTTON")))
-check("teaching, a taught button and the Home catch ask it before they start", "!(KeyButton.taughtAllowed() && keyFilter(c))" in svc and "!KeyButton.taughtAllowed() || " in svc and "homeKey(this) && KeyButton.homeCatchSafe()" in svc)
+check("teaching, a taught button and the Home catch ask it before they start", "(!(KeyButton.taughtAllowed() && keyFilter(c)) || !s.keysNow())) return false;" in svc and "!KeyButton.taughtAllowed() || " in svc and "homeKey(this) && KeyButton.homeCatchSafe()" in svc)
 check("the family PIN's watch does not need the filter", "KeyButton" not in svc[svc.index("private void askPin("):svc.index("private void pinAnswer(")] and "pinWatch.on()" in svc.split("public void onAccessibilityEvent(AccessibilityEvent e) {")[1].split("\n    }\n")[0])
 check("nobody is told the add-on helps there with the buttons: no hint, no «on» for the Home key, the teach page says our home only",
       "OverlayOfferRule.KEY_MIN_SDK && KeyButton.mayFilter() ? Extras.askNow()" in main and "ExtrasA11yService.homeKey(getContext()) && KeyButton.homeCatchSafe()" in prov

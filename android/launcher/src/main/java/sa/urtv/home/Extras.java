@@ -146,6 +146,12 @@ public final class Extras {
         return b != null && b.getBoolean(ExtrasWords.ON, false) && b.getBoolean(ExtrasWords.KEYS_OVER, false);
     }
 
+    /** R-630: it could, but not now. Off the UI thread */
+    static boolean keysLater(Context c) {
+        Bundle b = ExtrasTrust.call(c, ExtrasWords.STATUS, null, null);
+        return b != null && b.getBoolean(ExtrasWords.ON, false) && b.getBoolean(ExtrasWords.KEYS_LATER, false);
+    }
+
     /**
      * 4.4 (step 86 B): whether the person's chosen home is ours (the setup confirmed a switch, «تراجع» not pressed). The add-on's Home watch then brings
      * our home forward even when the TV gave the HOME role back to its own home. Quiet without the add-on.

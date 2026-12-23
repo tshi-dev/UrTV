@@ -39,6 +39,15 @@ public final class TrustLeaseRun {
         ok("add-on: another button taken while Home is held: each UP is its own press's, and the filter waits for both", k.ours(20, false, 6) && !k.home(20) && k.up(20) && k.held(7) && k.ours(home, false, 7) && k.home(home) && k.up(home) && !k.held(8));
         k.down(home, false, false, 30);
         ok("add-on: a press we let through stays the TV's", !k.held(31) && !k.ours(home, false, 31));
+        TrustLease s = new TrustLease();
+        ok("R-628: no word yet, or a no, has not run out", !s.ranOut(5) && s.answer(s.ask(), true, false, true, 0) && !s.ranOut(TrustLease.GOOD_MS + 1));
+        s.answer(s.ask(), true, true, true, 0);
+        ok("R-628: a yes that ended by itself in a long sleep is known as one, until the next word", !s.ranOut(TrustLease.GOOD_MS - 1) && s.ranOut(TrustLease.GOOD_MS) && s.answer(s.ask(), true, true, true, TrustLease.GOOD_MS + 5) && !s.ranOut(TrustLease.GOOD_MS + 6));
+        s.off();
+        ok("R-628: a yes the home took back did not run out", !s.ranOut(Long.MAX_VALUE));
+        java.util.List<String> had = java.util.Arrays.asList("sa.urtv.home.lang", "sa.urtv.home.extras"), has = java.util.Arrays.asList("sa.urtv.home.lang", "sa.urtv.home.trust");
+        ok("R-632: only a home whose own list lacks the question's provider is an older one; nothing read is not", TrustLease.older(had, "sa.urtv.home.trust") && !TrustLease.older(has, "sa.urtv.home.trust")
+            && !TrustLease.older(null, "sa.urtv.home.trust") && !TrustLease.older(new java.util.ArrayList<String>(), "sa.urtv.home.trust"));
         ok("add-on: a no is a no at once", d.answer(d.ask(), true, false, false, 2) && !d.filter(2) && d.left(2) == 0);
     }
 }
