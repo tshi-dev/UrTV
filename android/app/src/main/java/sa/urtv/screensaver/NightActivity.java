@@ -273,26 +273,26 @@ public class NightActivity extends GameActivity {
             case LOBBY: drawPhoneLobby(NightGame.MIN_PLAYERS, NightGame.MAX_PLAYERS); break;
             case ROLES:
                 head(false, S.t("شوفوا أدواركم في جوالاتكم"), wolves(), S.t("شافوا %s من %s", num(answers()), num(game.players))); village(null, null);
-                hints(S.t("اختيار"), S.t("ابدأ الليل"), S.t("رجوع"), S.t("إيقاف"));
+                hints(S.t("اختيار"), S.t("ابدأ الليل"), S.t("رجوع"), S.t("إيقاف مؤقت"));
                 break;
             case NIGHT:   // how many, never who: nothing here may tell a quick role from a slow one
                 head(false, S.t("القرية نايمة"), S.t("كلكم اختاروا من جوالاتكم، حتى اللي ما عنده دور"), S.t("اختاروا %s من %s", num(answers()), num(game.aliveCount()))); village(null, null);
-                hints(S.t("اختيار"), S.t("طلع الصباح"), S.t("رجوع"), S.t("إيقاف"));
+                hints(S.t("اختيار"), S.t("طلع الصباح"), S.t("رجوع"), S.t("إيقاف مؤقت"));
                 break;
             case DAY:
                 head(true, S.t("طلع الصباح"), game.outLast >= 0 ? S.t("الذيب أخذ %s الليلة", names[game.outLast]) : game.night == 1 && NightGame.quietFirst(game.players) ? S.t("أول ليلة هادية، ما راح أحد") : S.t("ما أخذ الذيب أحد الليلة"), talkLine((int) ((TALK_MS - Math.min(TALK_MS, (pausedAt != 0 ? pausedAt : System.currentTimeMillis()) - phaseAt) + 999) / 1000)));
                 village(null, null);
-                hints(S.t("اختيار"), S.t("نصوّت"), S.t("رجوع"), S.t("إيقاف"));
+                hints(S.t("اختيار"), S.t("نصوّت"), S.t("رجوع"), S.t("إيقاف مؤقت"));
                 break;
             case VOTE: {
                 head(true, S.t("مين الذيب؟"), S.t("صوّتوا من جوالاتكم"), S.t("صوّت %s من %s", num(answers()), num(game.aliveCount())));
                 boolean[] on = new boolean[game.players]; for (int i = 0; i < on.length; i++) on[i] = game.alive[i] && phones != null && phones.room.replied(i); village(on, null);
-                hints(S.t("اختيار"), S.t("عدّوا الأصوات"), S.t("رجوع"), S.t("إيقاف"));
+                hints(S.t("اختيار"), S.t("عدّوا الأصوات"), S.t("رجوع"), S.t("إيقاف مؤقت"));
                 break;
             }
             case VOTED:
                 head(true, votedLine(), game.voteOut < 0 ? S.t("القرية كلها باقية") : S.t("الدور: %s", roleName(game.role[game.voteOut])), null); village(null, null);
-                hints(S.t("اختيار"), S.t("الليل"), S.t("رجوع"), S.t("إيقاف"));
+                hints(S.t("اختيار"), S.t("الليل"), S.t("رجوع"), S.t("إيقاف مؤقت"));
                 break;
             default: {
                 head(game.winner != NightGame.WOLVES_WIN, endLine(), S.t("وهذي أدواركم"), null);
