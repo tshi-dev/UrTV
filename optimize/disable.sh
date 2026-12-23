@@ -48,6 +48,18 @@ tvlist() {   # command -> package names, one per line; fails when the end marker
   [ "$(tail -n 1 <<< "$raw")" = END_OF_LIST ] || return 1
   sed -n 's/^package://p' <<< "$raw"
 }
+# F142: turns these packages (one per line) on and takes out of the ledger only the ones the TV no longer lists as off: one it refused, or a TV
+# that did not answer, stays in the ledger, so a restore still knows it (SetupEngine.healKept does the same on the TV).
+turn_back_on() {   # names, the words to say
+  local off on
+  printf '%s\n' "$1" | awk '{print "pm enable --user 0 " $1}' | "$PY" -I optimize/tv.py --batch
+  off=$(tvlist "pm list packages -d") || { echo "The TV did not say what is off now, so the list of what we turned off stays as it is: $(paste -sd' ' - <<< "$1")" >&2; return 0; }
+  on=$(printf '%s\n' "$1" | awk 'NR==FNR { if ($0 != "") s[$0] = 1; next } !($0 in s)' <(printf '%s\n' "$off") -)
+  [ -n "$on" ] || return 0
+  echo "$2: $(paste -sd' ' - <<< "$on")" >&2
+  grep -Fxv -f <(printf '%s\n' "$on") "$LEDGER" > "$LEDGER.tmp" || true
+  mv "$LEDGER.tmp" "$LEDGER"
+}
 RUN="${URTV_RUN_DIR:-optimize/run}"
 mkdir -p "$RUN"
 LEDGER="$RUN/disabled-by-us.txt"
@@ -68,10 +80,7 @@ fi
 if [ -s "$LEDGER" ]; then
   healed=$(grep -E '^[A-Za-z0-9_.]+$' "$LEDGER" | grep -Fx -f <(grep -vE '^[[:space:]]*(#|$)' "$KEEP" | awk '{print $1}') | grep -Fx -e com.tcl.partnercustomizer -e com.google.android.partnersetup -e com.google.android.syncadapters.calendar -e com.google.android.syncadapters.contacts -e com.google.android.sss.authbridge -e com.google.android.backuptransport -e com.tcl.usercenter -e com.tcl.assistant -e com.google.android.tvrecommendations -e com.google.android.apps.tv.dreamx -e com.mitv.overseaservice -e com.xiaomi.tvqs.overseas.y24 -e com.xiaomi.mitv.smartpanel -e com.tianci.user -e com.tianci.ipc -e com.sony.dtv.sensingfusionservice -e com.sony.dtv.customersupport -e com.mediatek.backgrounddetection | grep -Fx -f <(printf '%s\n' "$was_off" | grep . || echo '#none#') || true)
   if [ -n "$healed" ]; then
-    echo "Turned back on, they are on the never-turn-off list now: $(paste -sd' ' - <<< "$healed")" >&2
-    printf '%s\n' "$healed" | awk '{print "pm enable --user 0 " $1}' | "$PY" -I optimize/tv.py --batch
-    grep -Fxv -f <(printf '%s\n' "$healed") "$LEDGER" > "$LEDGER.tmp" || true
-    mv "$LEDGER.tmp" "$LEDGER"
+    turn_back_on "$healed" "Turned back on, they are on the never-turn-off list now"
   fi
 fi
 # 4.3.8 (reports 858, 859: «the Wi-Fi turns itself off», «Play Store says there is no Wi-Fi though the Wi-Fi works»): a package of the connectivity path
@@ -80,10 +89,7 @@ fi
 if [ -s "$LEDGER" ]; then
   netback=$(grep -E '^[A-Za-z0-9_.]+$' "$LEDGER" | grep -E '^(.*(wifi|connectivity|captiveportal|networkrecommendation|networkscor|carrierconfig).*|com\.mediatek\.network)$' | grep -Fx -f <(printf '%s\n' "$was_off" | grep . || echo '#none#') || true)
   if [ -n "$netback" ]; then
-    echo "Turned back on, they are the Wi-Fi and connectivity path (never turned off now): $(paste -sd' ' - <<< "$netback")" >&2
-    printf '%s\n' "$netback" | awk '{print "pm enable --user 0 " $1}' | "$PY" -I optimize/tv.py --batch
-    grep -Fxv -f <(printf '%s\n' "$netback") "$LEDGER" > "$LEDGER.tmp" || true
-    mv "$LEDGER.tmp" "$LEDGER"
+    turn_back_on "$netback" "Turned back on, they are the Wi-Fi and connectivity path (never turned off now)"
   fi
 fi
 # 4.4: only on a tested firmware (tested-tvs.txt; the same rule as HomeKeep.tested on the TV)

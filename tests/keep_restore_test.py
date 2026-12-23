@@ -150,6 +150,16 @@ check("4.3.8: the connectivity packages the ledger holds are turned back on and 
       and "pm enable --user 0 com.amazon.wifilocker" not in log.read_text() and "-com.maker.wifioff" in state.read_text().split() and "com.tcl.bi" in left,
       r.stdout + r.stderr + log.read_text() + str(left))
 
+# ---- R-619 (review F142): one the TV refuses to turn on stays in the ledger, so a restore still knows it
+(runs / "disabled-by-us.txt").write_text("com.tcl.partnercustomizer\ncom.tcl.usercenter\ncom.android.carrierconfig\ncom.mediatek.network\n")
+tvstate("-!com.tcl.partnercustomizer", "-com.tcl.usercenter", "-!com.android.carrierconfig", "-com.mediatek.network", "-com.tcl.bi", "com.tcl.messagebox")
+r = subprocess.run(["bash", str(ROOT / "optimize/disable.sh"), "optimize/lists/tcl-safe.txt"], capture_output=True, text=True, env={**env(), "URTV_RUN_DIR": str(runs)}, cwd=ROOT)
+left = (runs / "disabled-by-us.txt").read_text().split()
+said = [l for l in (r.stdout + r.stderr).splitlines() if l.startswith("Turned back on")]
+check("R-619: a refused «pm enable» stays in the ledger and is not told as on; the ones that came on leave it",
+      "com.tcl.partnercustomizer" in left and "com.android.carrierconfig" in left and "com.tcl.usercenter" not in left and "com.mediatek.network" not in left
+      and len(said) == 2 and not any("partnercustomizer" in l or "com.android.carrierconfig" in l for l in said), r.stdout + r.stderr + str(left))
+
 # ---- offlist directly
 r = lambda *a: subprocess.run([sys.executable, "-I", str(ROOT / "optimize/offlist.py"), *a], capture_output=True, text=True, env=env())
 check("name of an unknown app is its last word", r("name", "com.some.brandapp").stdout.strip() == "brandapp")
