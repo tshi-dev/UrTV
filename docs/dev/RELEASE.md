@@ -3,20 +3,52 @@
 The owner's rule (17 Nov 2026, after 4.3.4): **every new update is validated so nothing comes back.** Nothing reaches `master` (and so
 `apk-latest`, which every installed TV updates from) until all six steps hold, **in this order, on the exact commit that will be merged**.
 The release branch is `work/rel-<version>`; its tip sha is «the sha» below. A change after a step starts the steps again from step 1 (step 3
-only for the changed files, see «A fix after the review»).
+only for the changed files, see «A fix after the review»). The review file and the games' lines of step 5 are commits too: the last run of
+steps 1 and 2 is on the sha that holds them, and **both are green on exactly that sha before master moves**.
+
+**Why before, not after:** the page does not wait for the APKs. A TV with 4.3.8 (and any later one with «التحديث التلقائي» on) fetches
+`master/dist/tv.html` or `tv-en.html` by itself (`Updater.URL_PAGE`, `PhotoCache.REPO`), so the new page reaches it the moment master moves,
+also when a gate then fails and no APK comes out. So the page of a release must work inside the app of the release before it: what that app has
+no switch for is not shown there (`APP44` in src/template.html; `tests/sports_cards.test.mjs`).
 
 | # | Step | Who | Evidence | Stops the release when |
 |---|---|---|---|---|
 | 1 | **Checks green on the sha** | CI | `checks.yml` on the release branch push: `tests/run.sh` (about 15 min) | any failure |
-| 2 | **Regressions group green** | CI, or `bash tests/run.sh regressions` | `regressions.yml` run by hand on the branch (Actions → «Regressions gate» → ref = the sha): every guard of `docs/dev/REGRESSIONS.md`, the gate's rules, the API surface diff in the run's summary | a failed guard; a new UI-thread path to a cross-process call |
+| 2 | **Regressions group green** | CI, or `bash tests/run.sh regressions` | `regressions.yml` run by hand on the branch (Actions → «Regressions gate» → ref = the sha, **«release» ticked**: also `review_gate.py` and no ready game «pending», as the publish asks; these two stay red until steps 3 and 5 are in the sha): every guard of `docs/dev/REGRESSIONS.md`, the gate's rules, the API surface diff in the run's summary | a failed guard; a new UI-thread path to a cross-process call |
 | 3 | **Independent review, no blocker/high open** | a fresh reviewer (below) | `docs/dev/reviews/<version>.md`, `python3 .github/tools/review_gate.py` PASS | a blocker or high finding open, or accepted without the owner |
 | 4 | **Tester: RELEASE-SMOKE PASS** | the supervisor, through the tester | `tester/RELEASE-SMOKE.md` on the `apk-next` build of the sha, the report's S-01…S-19 lines | any FAIL |
 | 5 | **Owner OK** | the owner | their «OK» on the summary (steps 1–4, the API diff's new lines, the review's counts), and per new game: its line in `tests/regressions/games_released.txt` moves from «pending» to the version | no OK; a ready game «pending» and not held back (GameRegistry.HELD, the release switch) stops the publish (`games_release_test.py`) |
-| 6 | **master** | the supervisor | merge the sha, nothing else; android.yml runs checks and the gate (with step 3's check) again before it publishes | the publish stops by itself if 1–3 fail on master |
+| 6 | **master** | the supervisor | 1 and 2 (with «release») green on this exact sha, the services it needs are up (below); then merge the sha, nothing else; android.yml runs checks and the gate (with step 3's check) again before it publishes | the publish stops by itself if 1–3 fail on master |
 
 CI enforces 1–3 on master by itself: `android.yml`'s `apk` job needs `checks` and `regressions` (with `release: true`, which runs
 `review_gate.py`); `promote-beta.yml` runs the gate (without the review) on the commit the promoted build came from. Steps 4 and 5 are
 people; they are what CI cannot see (a remote's latency on a TCL, a word cut on a 720p panel).
+
+## Before master moves: the services the release talks to
+
+- 4.4: the reports part of `c.zadhm.com` (`/r`, `urtv-counts/worker.js` with its `reports` table and `REPORT_LIMIT`) is deployed **before** the
+  release, with the owner's OK for that deploy. Until it answers 204 a TV keeps its report and tries again only when the setup's page is
+  opened again, so nothing is lost, but nobody hears of a setup that failed.
+
+## A gate fails after master moved
+
+No APK is published, but the TVs already fetch the new page (above). Do not leave it so:
+
+1. A flake (network, a runner): run the failed jobs of that same run again. Nothing else changes.
+2. A real failure that cannot touch the page inside the old app: fix it on the release branch, steps 1 to 5 for the fix, merge again.
+3. The page itself is wrong, or the fix takes more than a few hours: tell the owner, and with their OK put the page of the last release back on
+   master **with a stamp of now**. The old files as they were do not do: an app refuses a page whose stamp is older than its own
+   (`PageStamp`; 4.3.8's page on its tag is older than the one in its APK), so the wrong page would stay on the TV. In a worktree of the last
+   `v*` tag: `URTV_BUILD=$(date -u +%Y%m%d%H%M%S) python3 src/build.py`, then commit only its `dist/tv.html` and `dist/tv-en.html` on master
+   (`dist/` alone starts no APK build). TVs take it at their next check, within 6 hours of use. The fixed release needs a commit in `src/`
+   later than that stamp, and its own `dist/` built after it, or the old page wins in the new app too.
+
+Never move or delete `apk-latest`, a tag or a published file for this.
+
+## After the publish: the beta channel
+
+A TV on «النسخ التجريبية» reads `apk-beta`. When `apk-latest` holds the release, the owner runs `promote-beta.yml` with source = `apk-latest`
+and the build number of its `version.txt`, so those TVs get the same files and none stays on an older beta.
 
 ## Step 2 in detail: what the gate checks
 

@@ -45,6 +45,10 @@ steps = " ".join(str(s.get("run", "")) for s in g["jobs"]["regressions"]["steps"
 check("the gate runs the regressions group and the API surface diff", "tests/run.sh regressions" in steps and ".github/tools/api_surface_diff.py" in steps)
 on = g.get("on") or g.get(True)
 check("the gate can be called (workflow_call) and run by hand", "workflow_call" in on and "workflow_dispatch" in on)
+rel = (on.get("workflow_dispatch") or {}).get("inputs", {}).get("release", {})
+check("run by hand it can check as a release before the merge: a boolean, off unless ticked; no other trigger; RELEASE.md step 2 says it",
+      rel.get("type") == "boolean" and rel.get("default") is False and set(on) == {"workflow_call", "workflow_dispatch"}
+      and "**«release» ticked**" in (ROOT / "docs/dev/RELEASE.md").read_text(encoding="utf-8"))
 check("the gate checks the released commits' attribution with the full history (ATTRIBUTION_STRICT=1)",
       any(str(st.get("env", {}).get("ATTRIBUTION_STRICT")) == "1" and "tests/run.sh regressions" in str(st.get("run", "")) for st in g["jobs"]["regressions"]["steps"]))
 check("a release (release: true) also refuses a ready game still «pending» (GAMES_RELEASE_STRICT)",
