@@ -63,6 +63,8 @@ final class HomeTrial {
     synchronized boolean more() { if (!moreLeft()) return false; moreUsed = true; left += MORE_MS; return true; }
     /** Home was pressed: the trial's page is not in front any more */
     synchronized void away() { if (home(stage) && awayFor < 0) awayFor = 0; }
+    /** the trial's page is in front again: a leave of before (the setup's page over it) counts no longer */
+    synchronized void back() { awayFor = -1; }
     /** our home is in front and its window has the keys (not a chooser over it) */
     synchronized void homeCame() { if (home(stage) && answer == null) answer = Answer.DONE; }
 

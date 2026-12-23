@@ -110,5 +110,10 @@ setup_page = code(read("SetupActivity.java"))
 check("the trial's page comes also when the trial began after the setup's screen was in front again (Android 13: nobody saw it)",
       "if (resumedNow && HomeTrial.LIVE.live()) TrialActivity.open(SetupActivity.this);" in setup_page[setup_page.index("Runnable secondTick"):][:600])
 check("the first OK after a mouse starts the trial, it is not spent on leaving the mouse", "go.setFocusableInTouchMode(true);" in act)
+hook = code(read("SetupHook.java"))
+check("a Google TV that names its own home while ours holds the role: ours is the home, the wish for it stays after a passed trial",
+      "ROLE_OURS.equals(sa.urtv.home.Extras.homeRole(c))) return true;" in hook[hook.index("static boolean oursIsDefault"):][:220])
+check("an OK too many while it asks for Home, or waits, does not say «ريموتي ما يشتغل»", "first = dead" not in act and "first = col.getChildAt(0);" in act)
+check("the page is back in front: the ten seconds of «another home came» start again", "HomeTrial.LIVE.back();" in act[act.index("void onResume()"):][:120] and "void back() { awayFor = -1; }" in trial)
 print("ALL PASS" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)

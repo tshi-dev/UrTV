@@ -73,6 +73,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
 
     @Override protected void onResume() {
         super.onResume();
+        HomeTrial.LIVE.back();
         HomeTrial.LIVE.setListener(new Runnable() { @Override public void run() { handler.post(new Runnable() { @Override public void run() { build(); } }); } });
         build();
         handler.post(tick);
@@ -148,7 +149,11 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
             Button dead = button(S.t("ريموتي ما يشتغل"), v -> HomeTrial.LIVE.no());
             row.addView(more); row.addView(dead);
             col.addView(row);
-            if (first == null) first = dead;
+            if (first == null) {   // «اضغط زر الرئيسية» and «انتظر دقيقة»: an OK too many must not press «ريموتي ما يشتغل», so the words hold the focus and the buttons are one arrow away
+                first = col.getChildAt(0);
+                first.setFocusable(true);
+                first.setFocusableInTouchMode(true);
+            }
         }
         ScrollView page = new ScrollView(this);
         page.setFillViewport(true);
