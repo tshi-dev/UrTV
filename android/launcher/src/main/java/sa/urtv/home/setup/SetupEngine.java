@@ -294,6 +294,10 @@ final class SetupEngine {
         List<String> back = healed(prev, wasOff);
         if (back.isEmpty()) return;
         for (String p : back) sh.run("pm enable --user 0 " + p);
+        Set<String> still = packages("pm list packages -d");
+        if (still == null) return;   // the TV did not say: the ledger keeps them, «تراجع» still knows them (F142)
+        back.removeAll(still);
+        if (back.isEmpty()) return;
         List<String> rest = new ArrayList<>(prev);
         rest.removeAll(back);
         store.put("disabled-by-us.txt", ledgerText(rest, new ArrayList<String>(), store.get(SetupPrep.BACKUP)));

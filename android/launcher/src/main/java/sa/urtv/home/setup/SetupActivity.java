@@ -115,7 +115,9 @@ public class SetupActivity extends Activity {
 
     /** «ريموتي ما يشتغل»: in the trial it ends the trial (the TV's own home comes back); else the rescue's page, which asks first */
     private void deadRemote() {
-        if (HomeTrial.LIVE.live()) HomeTrial.LIVE.no(); else RescueActivity.open(this);
+        if (HomeTrial.LIVE.live()) { HomeTrial.LIVE.no(); return; }
+        // with a family PIN set, the PIN first: the page gives the TV's own home and settings back (a child could leave kids mode with it)
+        SetupGate.guard(this, () -> RescueActivity.open(this), () -> { });
     }
 
     @Override protected void onNewIntent(android.content.Intent i) {
@@ -336,13 +338,7 @@ public class SetupActivity extends Activity {
 
     /** «إضافات تلفزيونك» is running now: Android's list of running accessibility services has it (read only) */
     private boolean extrasBound() {
-        try {
-            android.view.accessibility.AccessibilityManager am = (android.view.accessibility.AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
-            if (am == null) return false;
-            for (android.accessibilityservice.AccessibilityServiceInfo i : am.getEnabledAccessibilityServiceList(android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK))
-                if (i.getId() != null && i.getId().startsWith(sa.urtv.home.ExtrasWords.PACKAGE + "/")) return true;
-        } catch (RuntimeException ignored) { }
-        return false;
+        return SetupHook.extrasBound(this);
     }
 
     /** the boxes that are ticked: picked AND not already on the TV (those show an empty box and are left) */

@@ -74,6 +74,9 @@ final class SettingsCopyRule {
         return true;
     }
 
+    /** a restore that comes late, or into a settings file with something in it, leaves what is there; «tournaments» is written by the first start itself */
+    static boolean staysOwn(String key, boolean here) { return here && !key.equals("tournaments"); }
+
     /** the home keeps a new copy only when it is a real one; an empty or broken answer never wipes the kept copy */
     static boolean worthKeeping(String incoming, String kept) {
         return decode(incoming) != null && !incoming.equals(kept);

@@ -21,7 +21,9 @@ final class SettingsCopy {
     static final String HOME_PKG = "sa.urtv.home";
     static final String HOME_AUTHORITY = "sa.urtv.home.nowplaying";
     static final String TRIED = "settings_copy_tried", PENDING = "settings_copy_pending";
-    private static volatile boolean busy;
+    private static volatile boolean busy, later;   // later: the home did not answer in this process, the next start of the app asks again
+    static final String STARTS = "settings_copy_starts";
+    static final int MAX_STARTS = 5;
 
     /**
      * ConfigProvider's answer to the home: the settings as text; null while a fresh install has not asked for the home's copy yet (the home must not
@@ -40,23 +42,33 @@ final class SettingsCopy {
     }
 
     /** Prefs' first start on a fresh install: the home's copy is asked for on a thread, once; never on the UI thread */
-    static void restoreSoon(Context c, Set<String> ownKeys) {
+    static void restoreSoon(Context c, Set<String> ownKeys, boolean lost) {
         final Context app = c.getApplicationContext() != null ? c.getApplicationContext() : c;
         final SharedPreferences seen = app.getSharedPreferences("hub_seen", Context.MODE_PRIVATE);
-        if (busy) return;
-        boolean pending = seen.getBoolean(PENDING, false);
-        if (!pending && !SettingsCopyRule.shouldRestore(ownKeys, seen.getBoolean(TRIED, false))) return;
+        if (busy || later) return;
+        final boolean pending = seen.getBoolean(PENDING, false);
+        if (!pending && !lost && !SettingsCopyRule.shouldRestore(ownKeys, seen.getBoolean(TRIED, false))) return;
         busy = true;
         if (!pending) seen.edit().putBoolean(PENDING, true).putBoolean(TRIED, true).apply();   // once per install: a person who resets the settings later is not overruled
         Thread t = new Thread(() -> {
+            boolean noAnswer = false;
             try {
                 if (!homeIsOurs(app)) return;
-                Bundle b = app.getContentResolver().call(Uri.parse("content://" + HOME_AUTHORITY), "saver_settings_copy", null, null);
-                Map<String, Object> vals = SettingsCopyRule.decode(b == null ? null : b.getString("copy"));
+                Bundle b = null;
+                int tries = 0;
+                while (b == null && tries < 4) {   // F138: a home that is being updated, starting or slow is asked again (5, 10, 20 s); null = it died while answering
+                    if (tries > 0) Thread.sleep(2500L << tries);
+                    tries++;
+                    try { b = app.getContentResolver().call(Uri.parse("content://" + HOME_AUTHORITY), "saver_settings_copy", null, null); } catch (RuntimeException ignored) { }
+                }
+                if (b == null) { noAnswer = true; return; }
+                boolean keepOwn = lost || pending || tries > 1;   // not the first moment of a fresh install: what is here already (the kept city, a choice made meanwhile) stays
+                Map<String, Object> vals = SettingsCopyRule.decode(b.getString("copy"));
                 if (vals == null) return;
                 SharedPreferences sp = app.getSharedPreferences("settings", Context.MODE_PRIVATE);
                 SharedPreferences.Editor e = sp.edit();
                 for (Map.Entry<String, Object> v : vals.entrySet()) {
+                    if (keepOwn && SettingsCopyRule.staysOwn(v.getKey(), sp.contains(v.getKey()))) continue;
                     Object x = v.getValue();
                     if (x instanceof Boolean) e.putBoolean(v.getKey(), (Boolean) x);
                     else if (x instanceof Integer) e.putInt(v.getKey(), (Integer) x);
@@ -68,9 +80,12 @@ final class SettingsCopy {
                 if (!e.commit()) return;
                 android.util.Log.i("UrTVSaver", "settings restored from the home's copy: " + vals.size() + " values");
                 app.sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(app.getPackageName()));   // a dream or a page already up starts over with them
-            } catch (RuntimeException ignored) {   // no home, an older one, refused: the defaults stay
+            } catch (RuntimeException | InterruptedException ignored) {   // refused: the defaults stay
             } finally {
-                seen.edit().putBoolean(PENDING, false).commit();   // asked once: from now on the home may keep a copy of what is here
+                int starts = noAnswer ? seen.getInt(STARTS, 0) + 1 : MAX_STARTS;
+                later = noAnswer;
+                // answered (or no home of ours): from now on the home may keep a copy of what is here. No answer: its good copy is not written over, the next starts ask again
+                seen.edit().putBoolean(PENDING, starts < MAX_STARTS).putInt(STARTS, starts < MAX_STARTS ? starts : 0).commit();
                 busy = false;
             }
         }, "settings-restore");

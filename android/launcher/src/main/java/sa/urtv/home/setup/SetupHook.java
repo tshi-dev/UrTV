@@ -54,6 +54,9 @@ public final class SetupHook {
     static void migrate(final Context app) {
         try {
             FileStore store = new FileStore(app);
+            // on a Google TV the Home key goes to its own home as soon as that is on, whatever the role says: it stays as 4.3.8 left it until the add-on that
+            // brings Home back to ours is running (the next starts look again)
+            if (googleTv(app) && AdbKeys.exists(app) && !extrasBound(app)) return;
             String j = store.get("home-switch.json");
             if (j == null || !StockMigration.due(field(j, "state"), field(j, "stock_before"), field(j, "wizard_before"), store.get(SetupEngine.FACTORY), store.get(StockMigration.MARK))) {
                 noJournal(app, store);   // 4.4 (R7): a TV switched the old way from the PC
@@ -74,6 +77,22 @@ public final class SetupHook {
         } catch (RuntimeException ignored) {
             // the home screen comes first
         }
+    }
+
+    /** Google TV's own home is on this TV (on or off) */
+    private static boolean googleTv(Context c) {
+        try { c.getPackageManager().getPackageInfo(SetupEngine.LAUNCHERX, 0); return true; } catch (android.content.pm.PackageManager.NameNotFoundException e) { return false; }
+    }
+
+    /** «إضافات تلفزيونك» is running now: Android's list of running accessibility services has it (read only) */
+    static boolean extrasBound(Context c) {
+        try {
+            android.view.accessibility.AccessibilityManager am = (android.view.accessibility.AccessibilityManager) c.getSystemService(Context.ACCESSIBILITY_SERVICE);
+            if (am == null) return false;
+            for (android.accessibilityservice.AccessibilityServiceInfo i : am.getEnabledAccessibilityServiceList(android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK))
+                if (i.getId() != null && i.getId().startsWith(sa.urtv.home.ExtrasWords.PACKAGE + "/")) return true;
+        } catch (RuntimeException ignored) { }
+        return false;
     }
 
     /**

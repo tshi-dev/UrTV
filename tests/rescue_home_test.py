@@ -65,6 +65,9 @@ check("the rescue's own restore turns the alias off once Home is the stock one's
 check("the fallback screen runs on Android 5 (the rescue's minSdk 21): no List.sort", ".sort(" not in fb.replace("Collections.sort(", ""))
 
 hook = text(SETUP / "SetupHook.java")
+mig = hook[hook.index("static void migrate("):hook.index("private static boolean googleTv(")]
+check("a Google TV's own home stays off until the add-on that brings Home back to ours is running", "if (googleTv(app) && AdbKeys.exists(app) && !extrasBound(app)) return;" in mig
+      and mig.index("!extrasBound(app)") < mig.index("migrateStockHome()"))
 nj = hook[hook.index("private static void noJournal("):]
 check("at the home's start, a TV switched from the PC: asked of the app's own package manager first; adb only where this app's key exists (no «السماح بتصحيح USB؟» at a start), else told once",
       "queryIntentActivities(" in nj and nj.index("if (!AdbKeys.exists(app))") < nj.index("SetupSession.openAny(") and "StockMigration.TOLD_MARK" in nj and "migrateStockNoJournal()" in nj
