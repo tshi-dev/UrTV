@@ -74,6 +74,19 @@ def press(texts, tries=25):
     return False
 
 
+def tap_up(texts, tries=25):
+    """press(), the other way: the button is above"""
+    texts = [t.lower() for t in texts]
+    for _ in range(tries):
+        hit = [n for n in nodes() if n[0].strip().lower() in texts]
+        if hit:
+            key("DPAD_CENTER") if hit[-1][4] else tap(hit[-1])
+            return True
+        key("DPAD_UP")
+        time.sleep(0.4)
+    return False
+
+
 def download(apk, pkg):
     """the TV's own way: fetched by an app on the TV, installed by the TV's installer after the person's OK. True, or what was seen"""
     before = out(f"dumpsys package {pkg} | grep -m1 lastUpdateTime").strip()
@@ -378,10 +391,21 @@ def setup(refuse=False):
     out(f"am start -W -n {HOME}/.setup.SetupActivity", 90)
     time.sleep(8)
     shot(f"12-{tag}-start")
-    began = press((words("جهّز كل شي"), "جهّز كل شي"))
+    go, box = "جهّز كل شي", "أوافق: لو صار خلل في الإعداد، تنرسل لكم تفاصيله عشان تصلحونه"
+    was = trust()
+    press((words(go), go))   # the box is not ticked: nothing may start
     time.sleep(3)
-    shot(f"12-{tag}-may-we-send")
-    press((words("لا، شكراً"), "لا، شكراً"), 4)   # may its trouble be sent to us? never from a fake TV
+    shot(f"12-{tag}-no-tick")
+    seen_now = " ".join(n[0] for n in nodes())
+    asked = any(w in seen_now for w in ("علّم المربع أول، وبعدها نبدأ الإعداد.", words("علّم المربع أول، وبعدها نبدأ الإعداد.")))
+    held = "UsbDebugging" not in front() and trust() == was
+    result(f"12 {tag}: without the tick the setup does not start, and says why", "PASS" if asked and held else "FAIL", f"said why {asked}, nothing started {held}")
+    out("input keyevent KEYCODE_MOVE_HOME")
+    ticked = press((words(box), box)) or tap_up((words(box), box))
+    time.sleep(1)
+    shot(f"12-{tag}-ticked")
+    began = ticked and press((words(go), go))   # (a fake TV's report goes nowhere: the build has another address)
+    time.sleep(3)
     said, done, t, start, end = [], {}, time.monotonic(), False, ""
     seen, again, timer, refused, went = time.monotonic(), 0, "", False, set()
     while began and time.monotonic() - t < 25 * 60:
