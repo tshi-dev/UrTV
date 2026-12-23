@@ -11,4 +11,7 @@ lm = (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding
 app = re.search(r"<application\b[^>]*>", lm, re.S).group(0)
 ok2 = 'android:requestLegacyExternalStorage="true"' in app
 print(("PASS" if ok2 else "FAIL") + " Android 10: the home asks for the legacy storage view, so «أضف من فلاشة أو التنزيلات» and «أذاني من ملف» list the files of Downloads (review F97; the API 29 emulator step of auto-round.yml showed «لا صور هنا» without it)")
-sys.exit(0 if ok and ok2 else 1)
+su = re.search(r'<activity\s[^>]*android:name="\.setup\.SetupActivity"[^>]*>', lm, re.S)
+ok3 = bool(su) and 'android:taskAffinity="sa.urtv.home.setup"' in su.group(0)
+print(("PASS" if ok3 else "FAIL") + " «إعداد تلفزيوني»: its own task, so its icon opens it also after our home came over it (R-617, fake TVs of Android 8 to 10)")
+sys.exit(0 if ok and ok2 and ok3 else 1)

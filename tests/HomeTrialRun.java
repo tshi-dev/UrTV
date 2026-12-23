@@ -73,7 +73,7 @@ public final class HomeTrialRun {
         int offEarly;   // apps turned off before the first squares were done, while the person is asked something, or without the TV's own timer
         /** the rescue's process ends the trial at this moment, whatever the setup is doing (it goes on, and does not know) */
         private void rescueNow() { String id = trust().owed() ? "" : HomeTrust.parse(store.get(HomeTrust.FILE)).get("id"); if ((!id.isEmpty() || trust().mayTake()) && book.fail(id, "time") == HomeBook.Due.RESCUE) { struck = true; go(); } }
-        SetupEngine.Shell rescueShell() { return cmd -> { if (rescueCut-- == 0) throw new Gone(); if (!adb) throw new IOException("Connection refused"); return tv.run(cmd); }; }
+        SetupEngine.Shell rescueShell() { return cmd -> { if (rescueCut-- == 0) throw new Gone(); if (!adb || oneConnection) throw new IOException("Connection refused"); return tv.run(cmd); }; }
 
         /** the keys reach us: decided by what kills this TV's remote. With the TV's own home in front (and its helper running) the remote is as the maker made it */
         boolean remote() {
@@ -138,6 +138,9 @@ public final class HomeTrialRun {
         }
         @Override public void trialFail(String id, String step) { if (book.fail(id, step) == HomeBook.Due.RESCUE) go(); }
         @Override public void trialNotTaken() { book.asked(); }
+
+        @Override public void trialBack() { if (pay()) retry = false; }
+        boolean oneConnection;   // «السماح» without «دائماً»: the TV knows the setup's connection only
 
         /** the person's word on the plain page */
         void rescue(String why) { if (book.fail("", why) == HomeBook.Due.RESCUE) go(); }
@@ -472,6 +475,8 @@ public final class HomeTrialRun {
             if (offs2 > 0 && offs2 < 17 && w.trust().state == HomeTrust.State.FAILED) { owed++; if (w.said.contains(SetupRunner.KEEP_USB)) told++; }
         }
         line("OWED " + (owed > 0 && told == owed) + " " + owed + "/" + told);
+        World once = world(Kind.K7_VENDOR_APP, Cut.NONE, 0); once.oneConnection = true; once.run();
+        line("ONCE " + once.trust().state + " owed=" + once.trust().owed() + " alarm=" + once.retry + " off=" + (once.tv.off.size() - once.offAtFirst.size()));
         // K8: the remote dies an hour after the trial passed. Nothing sees that by itself: the person's mouse, or pulling the plug three times and then the page's button
         World late = world(Kind.K8_LATER, Cut.NONE, 0); late.run(); late.after(); late.elapsed += 7_200_000;
         String before = late.remote() ? "alive" : "dead";

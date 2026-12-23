@@ -70,6 +70,7 @@ final class SetupHost implements SetupRunner.Host {
         SetupHook.passed(app);
         return true;
     }
+    @Override public void trialBack() { HomeState.paid(app); }
     @Override public void trialFail(String id, String step) { HomeState.fail(app, id, step); }
     @Override public void trialNotTaken() { HomeState.asked(app); Rescue.openStock(app); }
 

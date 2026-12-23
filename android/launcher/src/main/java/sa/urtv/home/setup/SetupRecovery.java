@@ -45,6 +45,7 @@ final class SetupRecovery {
             }
             return r;
         } catch (Exception e) {
+            if (was.trust.owed()) HomeState.paid(c);   // Android itself may say that all is back already (the setup's own connection did it)
             return null;    // the TV did not answer: the alarm set above tries again
         }
     }

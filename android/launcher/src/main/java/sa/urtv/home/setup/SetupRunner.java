@@ -117,6 +117,8 @@ final class SetupRunner {
         default void trialNotTaken() { }
         /** the rescue, now */
         default void trialFail(String id, String step) { }
+        /** the setup's own connection gave Home and the apps back: Android is asked, and the debt ends when it says so too */
+        default void trialBack() { }
         /** 4.4 (R-409): the setup wizard owns Home here: «إضافات تلفزيونك»'s Home key catch turned on (true when the add-on said on); quiet without it */
         default boolean homeCatchOn() { return false; }
         void sleep(int ms) throws IOException;

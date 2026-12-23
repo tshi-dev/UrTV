@@ -93,6 +93,7 @@ check("a list that failed is not written as done, and the next setup does not sa
 check("adb lost in the middle of the first list: the person is told to keep «تصحيح USB» on, every time", g("OWED").startswith("true "), g("OWED"))
 act = code(read("TrialActivity.java"))
 check("a stray OK of the squares does not say «ريموتي ما يشتغل» on the page after them; a mouse always does", "if (now - okAt < OK_CLICK_MS && now - shownAt < STRAY_MS) return;" in act and "HomeTrial.LIVE.no();" in act.split("STRAY_MS) return;")[1][:60], act.count("STRAY_MS"))
+check("«السماح» without «دائماً»: the setup's own connection gives all back, and nothing stays owed (R-618)", g("ONCE") == "FAILED owed=false alarm=false off=0", g("ONCE"))
 check("a TV that does not take the timer: no app goes off", g("NO_TIMER") == "DONE off=0 ours", g("NO_TIMER"))
 check("K8, an hour after a passed trial: three short starts bring the plain page, its button gives the TV's own home back", g("LATE") == "dead held_after=3 page=true then=FAILED home=true front=true", g("LATE"))
 check("... and with the adb gone: ours holds Home and passes the press on", g("LATECUT") == "FAILED holds=true press=true front=true", g("LATECUT"))
