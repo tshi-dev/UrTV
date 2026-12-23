@@ -47,6 +47,9 @@ check("the add-on's download takes the TV's channel (UpdateChannel.read, on the 
 
 man, xman = text(ROOT / "android/launcher/src/main/AndroidManifest.xml"), text(EXT / "AndroidManifest.xml")
 svc, prov = text(EXT / "java/sa/urtv/home/ExtrasA11yService.java"), text(EXT / "java/sa/urtv/home/ExtrasCallProvider.java")
+check("R-610: the TV's own home that came before our home's first word is looked at again when the word comes, once, and only while it is still in front",
+      "if (said) { if (early && mayTake() && watchOn(this) && (wanted(this) || oursChosen())) bringOurs(21); starting = early = false; }" in svc and "early = starting && homeScreen && !bring;" in svc
+      and "if (!keyboard) { lastPkg = pkg; early = false; }" in svc and "starting = true;" in svc.split("void onServiceConnected()")[1][:1600])
 words, ext, bridge, act = text(HOME / "ExtrasWords.java"), text(HOME / "Extras.java"), text(HOME / "ExtrasBridge.java"), text(HOME / "ExtrasActivity.java")
 gradle = text(ROOT / "android/extras/build.gradle")
 

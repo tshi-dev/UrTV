@@ -94,6 +94,7 @@ public class SetupActivity extends Activity {
         FrameLayout frame = page.page;
         setContentView(frame);
         show();
+        if (b == null) ProblemSender.opened(this);
         if (b == null && getIntent().getBooleanExtra("deadRemote", false)) deadRemote();   // the settings' row «ريموتي ما يشتغل»
         if (SetupRecovery.pending(this) && SetupRecovery.gaveUp(this)) {
             say(SetupRecovery.GAVE_UP_NOTICE + ": اضغط «تراجع».", RED);
@@ -145,6 +146,7 @@ public class SetupActivity extends Activity {
             else if (want.equals("progress")) buildProgress(r);
             else if (want.equals("wifi")) buildWifi();
             else if (want.equals("done")) buildDone(r);
+            else if (want.equals("ask")) buildAsk();
             else buildStart(r);
         } else if (homeNotice != null) homeNotice.setText(digits(SetupRunner.homeNotice(r.steps(), new FileStore(this), TR)));
         if (mode.equals("progress")) updateProgress(r);
@@ -154,6 +156,7 @@ public class SetupActivity extends Activity {
 
     private String decide(SetupRunner r) {
         if (r.running()) return r.awaitingConfirm() ? "plan" : "progress";
+        if (asking) return "ask";
         SetupRunner.End e = r.end();
         if ((e != null && e.wifi) || (e == null && SetupRunner.awaitingWifi(new FileStore(this)))) return "wifi";
         if (e == null || e == dismissed || SetupRunner.NOT_STARTED.equals(e.text)) return "start";
@@ -198,6 +201,7 @@ public class SetupActivity extends Activity {
         undo = quiet(S.t("تراجع (يرجّع التلفزيون كما كان)"));
         undo.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(true); } });
         add(undo, dp(16));
+        reportRow();
         // «جهّز كل شي» has the focus once the screen is laid out (asked before that, the TV's first OK only put the focus on it: nothing happened)
         final TextView again = refocusLang == null ? null : langButtons.get(refocusLang);
         refocusLang = null;
@@ -259,6 +263,47 @@ public class SetupActivity extends Activity {
         if (Dir.rtl()) t.setCompoundDrawables(null, null, mark, null); else t.setCompoundDrawables(mark, null, null, null);
         t.setCompoundDrawablePadding(dp(8));
         t.setTextColor(on ? green : focused ? INK : TEXT);
+    }
+
+    private boolean asking, askedNow;   // on the screen now; asked once in this opening, whatever became of the answer
+
+    /** 4.4 (the owner): once, before the first setup: may its trouble be sent to us? Two equal answers; nothing is sent without the first one. Then the setup starts. */
+    private void buildAsk() {
+        add(text(S.t("لو صار خلل في الإعداد، ترسله لنا عشان نصلحه؟"), 22, "Medium", TEXT), dp(12));
+        add(text(S.t("نرسل: نوع التلفزيون ونسخته، وخطوات الإعداد، ووين وقف وليش."), 17, "Regular", TEXT), dp(8));
+        add(text(S.t("ما نرسل: اسمك، ولا شبكتك، ولا حساباتك، ولا التطبيقات اللي ثبّتها."), 17, "Regular", TEXT), dp(8));
+        add(text(S.t("إذا مشى كل شي تمام ما ينرسل شي. وتقدر تغيّر رأيك من صفحة الإعداد."), 14, "Regular", DIM), dp(16));
+        TextView yes = button(S.t("نعم، أرسلوه")), no = button(S.t("لا، شكراً"));
+        yes.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { answer(true); } });
+        no.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { answer(false); } });
+        add(yes, dp(12));
+        add(no, dp(16));
+        page.focusFirst(yes);
+        say("", GOLD);
+    }
+    private void answer(boolean yes) {
+        try { ProblemReport.choose(new FileStore(this), yes); } catch (java.io.IOException ignored) { }   // not written: nothing is sent, and it is asked again another time
+        asking = false;
+        goAfterPin(false);
+    }
+
+    /** the answer, on the start page: OK changes it; and the number of the last report that reached us */
+    private void reportRow() {
+        final FileStore s = new FileStore(this);
+        if (!ProblemReport.asked(s)) return;
+        final TextView row = quiet("");
+        final Runnable paint = new Runnable() { public void run() { row.setText(ProblemReport.allowed(s) ? S.t("إرسال تفاصيل الخلل: مشغّل") : S.t("إرسال تفاصيل الخلل: متوقف")); } };
+        paint.run();
+        row.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            try { ProblemReport.choose(s, !ProblemReport.allowed(s)); } catch (java.io.IOException ignored) { }
+            paint.run();
+        } });
+        add(row, dp(8));
+        reportNumber();
+    }
+    private void reportNumber() {
+        String n = ProblemReport.number(new FileStore(this));
+        if (!n.isEmpty()) add(text(digits(S.t("وصلتنا تفاصيل آخر خلل، ورقمها %s.", n)), 14, "Regular", DIM), dp(8));
     }
 
     private void buildPlan(SetupRunner r) {
@@ -755,6 +800,7 @@ public class SetupActivity extends Activity {
 
     private void goAfterPin(final boolean undoIt) {
         if (running) return;
+        if (!undoIt && !ProblemReport.asked(new FileStore(this)) && !askedNow) { askedNow = asking = true; show(); return; }
         // the run itself is the runner's (one at a time, on a thread that outlives this screen): this screen starts it and shows what it says
         SetupRunner.Options o = new SetupRunner.Options();
         o.extras = extras;

@@ -228,6 +228,7 @@ public final class SetupHook {
             final Context app = c.getApplicationContext();
             final FileStore store = new FileStore(app);
             if (!"1".equals(trim(store.get(SetupEngine.HOME_WANTED))) || !HomeState.mayTake(app) || stockBackOffered(app) || SetupRecovery.pending(app) || SetupRunner.get().running() || oursIsDefault(app)) return;
+            if (neverOurs(app)) return;
             if (leftToThem(app)) return;
             if (!trim(store.get(SetupEngine.HOME_REAPPLIED)).isEmpty()) {
                 if (reapplyTried == 0) { reapplyTried = 1; android.util.Log.i(TAG, "home role: lost again after one re-apply; left as it is"); }
@@ -297,6 +298,24 @@ public final class SetupHook {
             String now = sa.urtv.home.RoleBootRule.seen(HomeState.boot(app), PROOF.holds(in));
             if (!now.equals(trim(f.get(OURS_SEEN)))) f.put(OURS_SEEN, now);
         } catch (Exception ignored) { }
+    }
+
+    /** what Android named for Home when the remote's trial passed, where that was not ours (RoleBootRule.neverOurs) */
+    private static final String AT_PASS = "home-at-pass.txt";
+
+    static void passed(Context app) {
+        try { new FileStore(app).put(AT_PASS, oursIsDefault(app) ? "" : opens(app)); } catch (Exception ignored) { }
+    }
+    private static boolean neverOurs(Context app) { return sa.urtv.home.RoleBootRule.neverOurs(android.os.Build.VERSION.SDK_INT, opens(app), trim(new FileStore(app).get(AT_PASS))); }
+
+    private static String opens(Context app) {
+        try {
+            android.content.pm.ResolveInfo ri = app.getPackageManager().resolveActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN)
+                .addCategory(android.content.Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
+            return ri == null || ri.activityInfo == null ? "" : ri.activityInfo.packageName;
+        } catch (RuntimeException e) {
+            return "";
+        }
     }
 
     /** who took Home from ours (RoleBootRule) */
@@ -416,6 +435,7 @@ public final class SetupHook {
             String notice = trim(store.get(ROLE_NOTICE));
             if (ours) { if (!notice.isEmpty()) store.put(ROLE_NOTICE, ""); if (!trim(store.get(OURS_SEEN)).startsWith(HomeState.boot(app) + " ")) noteOurs(app, -1); return; }
             boolean busy = stockBackOffered(app) || SetupRecovery.pending(app) || SetupRunner.get().running();
+            if (wanted && neverOurs(app)) return;
             if (wanted && !busy && leftToThem(app)) return;
             int d = sa.urtv.home.RoleBootRule.decide(wanted, false, pkg, !trim(store.get(SetupEngine.HOME_REAPPLIED)).isEmpty(), notice, busy);
             if (d == sa.urtv.home.RoleBootRule.NOTICE) {

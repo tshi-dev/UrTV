@@ -175,7 +175,7 @@ final class SetupEngine {
     /** What Home resolves to now («pkg/.Activity»), or «» when the TV said nothing. */
     String resolveHome() throws IOException { return lastLine(text(RESOLVE_HOME)); }
 
-    private String roleHolder() throws IOException {
+    String roleHolder() throws IOException {
         String l = text(ROLE_HOLDERS).trim().split("\n")[0].trim();
         return PKG.matcher(l).matches() ? l : "";
     }

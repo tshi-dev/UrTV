@@ -76,6 +76,7 @@ check("O: a journal value is never pasted into a shell command as it is (a holde
       got.get("O") == "O holderOk=true com.google.android.apps.tv.launcherx" and got.get("O2") == "O2 quoted=true", (got.get("O"), got.get("O2")))
 check("Q: the permissions are read back (a refused appop is FAILED, said); the exact-alarm mode is given back as it was, and untouched when it was already allowed",
       got.get("Q") == "Q FAILED alreadyAllow=allow/0 ignore->allow->ignore", got.get("Q"))
+check("O3: where the TV opens its own home while the role is still ours, the give-back takes the role from us too (R-611)", got.get("O3") == "O3 opens=com.google.android.apps.tv.launcherx/.home.HomeActivity DONE role=com.google.android.apps.tv.launcherx", got.get("O3"))
 check("Q2: Android 11 ends an app when its install permission changes: the setup and the undo leave it alone there; a run that goes on after a restart asks the TV its version (R-608)",
       got.get("Q2") == "Q2 29=1,1,0 30=0,0,0 31=1,1,1", got.get("Q2"))
 check("R: Android 12+ without the exact-alarm permission: the screen says the safety switch can be late", got.get("R") == "R late=true", got.get("R"))

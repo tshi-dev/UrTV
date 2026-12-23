@@ -100,9 +100,9 @@ public class SetupEngineRun {
 
         String answer(String c) {
             if (c.equals(ClearGuard.TAKE)) { backFile = ""; return ""; }
-            if (c.contains("; setsid sh -c 'sleep ")) {
+            if (c.contains("; setsid sh -c 'echo ")) {
                 if (noTimer) return "";
-                backFile = c.substring(5, c.indexOf(" > "));
+                backFile = c.replaceAll("(?s).*setsid sh -c 'echo (\\d+) > .*", "$1");
                 timers.add(new Object[] {clock.getAsLong() + ClearGuard.SECONDS * 1000L, backFile, c.replaceAll("(?s).*for p in (.*); do pm enable.*", "$1")});
                 return backFile + "\n";
             }
@@ -467,6 +467,9 @@ public class SetupEngineRun {
         FakeTv tg3 = tv(); tg3.exactAlarm = "ignore"; Mem mg3 = new Mem(); SetupEngine eg3 = engine(tg3, mg3, new Dead(), new ArrayList<>());
         eg3.precheck(); eg3.grants(); String during = tg3.exactAlarm; eg3.undo();
         line("Q " + rg1.status + " alreadyAllow=" + tg2.exactAlarm + "/" + tg2.count("appops set sa.urtv.home SCHEDULE_EXACT_ALARM") + " ignore->" + during + "->" + tg3.exactAlarm);
+        // O3 (R-611): the TV opens its own home while the role is still ours (Android 12 and later): the give-back takes the role from us too
+        FakeTv tk31 = tv(); tk31.refuseSwitch = true; tk31.roleHolder = "sa.urtv.home"; Mem mk31 = new Mem(); mk31.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.FAILED).text());
+        line("O3 opens=" + tk31.home() + " " + engine(tk31, mk31, new Dead(), new ArrayList<>()).rescueBack().status + " role=" + tk31.roleHolder);
         // Q2 (R-608): Android 11 ends our app when its install permission changes: never sent there, by the setup nor by the undo (each of a new engine: a run that went on after a restart)
         String kills = "";
         for (String v : new String[] {"29", "30", "31"}) {
