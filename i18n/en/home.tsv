@@ -73,9 +73,9 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 ما يشارك	Nothing shared
 كمّل الإذاعة	Resume the radio
 كمّل التلاوة	Resume the recitation
-توقفت الإذاعة فجأة	The radio stopped suddenly
-توقفت التلاوة فجأة	The recitation stopped suddenly
-التطبيقات على هذا التلفزيون ما تشارك ما تتابعه مع الشاشة الرئيسية	The apps on this TV do not share what you are watching with the home screen
+وقفت الإذاعة	The radio stopped
+وقفت التلاوة	The recitation stopped
+تطبيقات هالتلفزيون ما تقول للشاشة الرئيسية وش تتابع	The apps on this TV don’t tell the home screen what you are watching
 الموسم %s	Season %s
 الحلقة %s	Episode %s
 تفاصيل التطبيق	App info
@@ -85,7 +85,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 اختر تطبيقًا لتحريكه، × للحذف، رجوع للإنهاء	Pick an app to move it, × to remove, Back when done
 أرسل تقرير	Send a report
 امسح الرمز بكاميرا الجوال وتفتح لك صفحة فيها هذا التقرير. اكتب فيها المشكلة بكلماتك، ولا يوصلنا شيء إلا إذا ضغطت أرسل.	Scan the code with your phone’s camera: it opens a page with this report. Describe the problem there in your own words. Nothing reaches us unless you press Send.
-ما في التقرير:	What the report contains:
+وش في التقرير:	What’s in the report:
 رجوع للإعدادات	Back to settings
 المهام	Tasks
 كل التطبيقات	All apps
@@ -115,22 +115,22 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 الإعدادات	Settings
 إلغاء	Cancel
 أدخل الرمز	Enter PIN
-هذا مقفل بالرمز الأبوي	This is locked with the parental PIN
-%s مقفل بالرمز الأبوي	%s is locked with the parental PIN
-الرمز غير صحيح، بقي %s محاولات	Wrong PIN, %s tries left
+هذا مقفل، يحتاج الرمز	This is locked, it needs the PIN
+%s مقفل، يحتاج الرمز	%s is locked, it needs the PIN
+الرمز غلط، باقي %s محاولات	Wrong PIN, %s tries left
 الرمز غلط	Wrong PIN
 رمز جديد	New PIN
 اختر رمزاً من أربعة أرقام	Choose a 4-digit PIN
 تأكيد الرمز	Confirm PIN
-أعد إدخال الرمز نفسه	Enter the same PIN again
-الرمزان غير متطابقين، لم يتغير شيء	The PINs don’t match, nothing changed
+اكتبه مرة ثانية	Type it again
+الرمزين مو مثل بعض، ما تغيّر شي	The PINs don’t match, nothing changed
 %s ثانية	%s sec
 محاولات كثيرة، انتظر %s	Too many tries, wait %s
 يُفتح تلقائياً بعد الرقم الرابع\nاستخدم أرقام الريموت أو الأسهم	Opens by itself after the fourth digit\nUse the remote’s number keys or the arrows
 مسح	Clear
 حذف	Delete
 أطفئ الآن	Turn off now
-تُطفأ الشاشة فورًا	The screen turns off at once
+تنطفي على طول	The screen turns off at once
 إعادة التشغيل	Restart
 من قائمة الطاقة في تلفزيونك	From your TV’s power menu
 اضغط زر الطاقة في الريموت ضغطة طويلة، واختر إعادة التشغيل	Hold the remote’s power key, then choose Restart
@@ -144,15 +144,15 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 يعمل: باقي %s د	On: %s min left
 ١٥ إلى ٩٠ دقيقة	15 to 90 minutes
 أُلغي، اضغط اختيار للبدء	Cancelled, press OK to start
-جارٍ القياس…	Measuring…
+جاري القياس…	Measuring…
 تعذّر القياس: تأكد من الشبكة	Couldn’t measure: check the network
-اختيار على مهمة لإنجازها. اكتب مهمة جديدة في الخانة واضغط إضافة، أو اضغط تكلّم وقلها بصوتك. وتقدر تقول: خلصت … أو احذف …	Press OK on a task to mark it done. Type a new task in the box and press Add, or press Speak and say it. In Arabic you can also say done or delete
+خلّصت مهمة؟ اضغط عليها اختيار. ولمهمة جديدة اكتبها واضغط إضافة، أو اضغط تكلّم وقلها بصوتك. وتقدر تقول: خلصت … أو احذف …	Done with a task? Press OK on it. For a new one, type it and press Add, or press Speak and say it. In Arabic you can also say done or delete
 اكتب المهمة هنا	Type the task here
 إضافة	Add
 🎤 تكلّم	🎤 Speak
 نعم	Yes
 لا	No
-الإدخال الصوتي غير متاح في هذا التلفزيون. اكتب المهمة في الخانة، أو استعمل ميكروفون لوحة المفاتيح	Voice input isn’t available on this TV. Type the task in the box, or use the keyboard’s mic
+الإدخال بالصوت ما يشتغل على هالتلفزيون. اكتب المهمة في الخانة، أو استخدم مايك لوحة المفاتيح	Voice input doesn’t work on this TV. Type the task in the box, or use the keyboard’s mic
 تطبيق شاشة التوقف غير مثبّت أو قديم	The screensaver app is missing or out of date
 ما عندك مهام اليوم	No tasks today
 أحذف %s؟	Delete %s?
@@ -163,15 +163,15 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 أُضيفت: %s	Added: %s
 ما أضفت المهمة: القائمة ممتلئة (%s) أو النص فاضي	Not added: the list is full (%s) or the text is empty
 تعذّر التعديل، افتح المهام من جديد	Couldn’t change it, open Tasks again
-الإدخال الصوتي غير متاح في هذا التلفزيون. اكتب المهمة في الخانة	Voice input isn’t available on this TV. Type the task in the box
-الإدخال الصوتي غير متاح في هذا التلفزيون (فتح وأغلق بلا صوت). اكتب المهمة في الخانة، أو استعمل ميكروفون لوحة المفاتيح	Voice input isn’t available on this TV (it opened and closed with no sound). Type the task in the box, or use the keyboard’s mic
+الإدخال بالصوت ما يشتغل على هالتلفزيون. اكتب المهمة في الخانة	Voice input doesn’t work on this TV. Type the task in the box
+الإدخال بالصوت ما يشتغل على هالتلفزيون (فتح وقفل بدون صوت). اكتب المهمة في الخانة، أو استخدم مايك لوحة المفاتيح	Voice input doesn’t work on this TV (it opened and closed with no sound). Type the task in the box, or use the keyboard’s mic
 سمعت: %s	Heard: %s
 أضيف %s؟	Add %s?
 خلصت %s؟	Is %s done?
 ما لقيت مهمة تطابق %s	No task matches %s
 أكثر من مهمة تطابق %s، قل جزءاً أوضح	More than one task matches %s, say a clearer part
 ما فهمت. قل: أضف مهمة … أو خلصت … أو احذف …	Didn’t catch that. Say, in Arabic: add a task, done or delete
-قفل عائلي على ما تفتحه شاشة تلفزيونك الرئيسية، وليس قفلاً كاملاً للتلفزيون.	A family lock on what the Your TV home screen opens, not a lock on the whole TV.
+قفل عائلي على اللي تفتحه من شاشة تلفزيونك، مو قفل كامل للتلفزيون.	A family lock on what the Your TV home screen opens, not a lock on the whole TV.
 إيقاف الرقابة الأبوية	Turn off parental controls
 إيقاف	Off
 أُوقفت الرقابة الأبوية	Parental controls are off
@@ -212,22 +212,22 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 العنوان: %s. اضغط سماح فقط إذا كان هذا جوالك.	Address: %s. Press Allow only if this is your phone.
 رفض	Deny
 سماح	Allow
-لا يوجد رمز جاهز.	No code is ready.
+ما فيه رمز جاهز.	No code is ready.
 افتح هذا العنوان في متصفح الجوال	Open this address in your phone’s browser
 واكتب هذا الرمز	and type this code
 أو امسح الرمز بكاميرا الجوال	Or scan the code with your phone’s camera
 الجوالات المتصلة	Connected phones
-لا يوجد جوال متصل.	No phone is connected.
+ما فيه جوال متصل.	No phone is connected.
 أُلغي اتصال الجوال	Phone disconnected
 جوال %s، %s	Phone %s, %s
 إيقاف التحكم من الجوال	Turn off phone control
 الجلسة تنتهي بعد %s دقيقة بلا استخدام أو %s ساعات كحد أقصى، ولا يُحفظ شيء بعد إعادة التشغيل.	A session ends after %s minutes unused, or %s hours at most, and nothing is kept after a restart.
 ينتهي هذا الرمز بعد %s ويتجدد وحده، ويصلح لجوال واحد مرة واحدة.	This code ends in %s and renews itself; it works once, for one phone.
-اتصل بشبكة واي فاي أولًا: هذا الخيار يعمل على الواي فاي فقط	Connect to Wi-Fi first: this works only on Wi-Fi
-تعذّر التشغيل، حاول من جديد	Couldn’t turn it on, try again
-توقف التحكم من الجوال لأن الرمز أُدخل خطأ خمس مرات.	Phone control stopped: the code was entered wrong five times.
-توقف التحكم من الجوال لأن آخر جوال انتهت جلسته.	Phone control stopped: the last phone’s session ended.
-توقف التحكم من الجوال لأنه لم يتصل أي جوال.	Phone control stopped: no phone connected.
+وصّل الواي فاي أول: هذا ما يشتغل إلا على الواي فاي	Connect to Wi-Fi first: this works only on Wi-Fi
+ما اشتغل، جرّب مرة ثانية	It didn’t start, try again
+وقف التحكم من الجوال: الرمز انكتب غلط خمس مرات.	Phone control stopped: the code was entered wrong five times.
+وقف التحكم من الجوال: آخر جوال انتهى اتصاله.	Phone control stopped: the last phone disconnected.
+وقف التحكم من الجوال: ما اتصل أي جوال.	Phone control stopped: no phone connected.
 تصفية المواقع مفعّلة	Site filter is on
 الحماية شغّالة من قبل بإعداد ثاني، ما غيّرنا شي	Protection was already on with another setting, nothing changed
 يحتاج تفعيل من الكمبيوتر	Needs to be enabled from the computer
@@ -245,10 +245,10 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 مفعّلة	On
 متوقفة	Off
 تصفية المواقع (DNS)	Site filter (DNS)
-يرجع الإعداد القديم تلقائياً فقط أثناء الفحص (٢٠ ثانية). بعدها توقفها من هنا، وتشتغل بدون إنترنت.	The old setting comes back by itself only during the check (20 seconds). After that you turn it off here, and it works without internet.
+الإعداد القديم يرجع لحاله وقت الفحص بس (٢٠ ثانية). بعدها توقّفها من هنا، حتى بدون إنترنت.	The old setting comes back by itself only during the check (20 seconds). After that you turn it off here, even without internet.
 غير متاح	Not available
-اطلب من وكيلك تشغيل: optimize/dock.sh familydns grant	Ask your agent to run: optimize/dock.sh familydns grant
-جارٍ الفحص…	Checking…
+اطلب من مساعدك يشغّل: optimize/dock.sh familydns grant	Ask your assistant to run: optimize/dock.sh familydns grant
+جاري الفحص…	Checking…
 انتظر	Wait
 مفعّلة من الكمبيوتر، أوقفها من هناك	Turned on from the computer, turn it off there
 الحالة: %s	Status: %s
@@ -257,7 +257,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 الرياض	Riyadh
 يُتلى الآن، %s، %s	Now playing, %s, %s
 إعداد تلفزيوني	Your TV setup
-تحت المفضلة: ما وقفته في نصه والحلقة الجاية، من تطبيقاتك. تحتاج الواجهة إذن قراءة هذه القائمة من التلفزيون مرة واحدة، ولا يُرسل شيء خارج التلفزيون.	Under your favorites: what you stopped halfway and the next episode, from your apps. The home needs the TV’s permission to read this list once, and nothing leaves the TV.
+تحت المفضلة: اللي ما خلّصته والحلقة الجاية، من تطبيقاتك. نحتاج إذنك مرة وحدة نقرأ هذي القائمة من التلفزيون، وما ينرسل شي برا التلفزيون.	Under your favorites: what you haven’t finished and the next episode, from your apps. We need your permission once to read this list from the TV, and nothing is sent outside the TV.
 السماح	Allow
 سورة %s	Surah %s
 الصوت مشغول	The sound is busy
@@ -270,15 +270,15 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 تسجيلك على هذا التلفزيون فقط	Your recording, on this TV only
 الشروق	Sunrise
 الغروب	Sunset
-تعذّر الاتصال بالبث، تحقق من الإنترنت	Couldn’t reach the stream, check the internet
-تعذّر تحميل السورة، تحقق من الإنترنت	Couldn’t load the surah, check the internet
+ما وصلنا للبث، تأكد من الإنترنت	Couldn’t reach the stream, check the internet
+ما تحمّلت السورة، تأكد من الإنترنت	Couldn’t load the surah, check the internet
 صيغة البث غير مدعومة	The stream’s format isn’t supported
 ملف السورة غير صالح	The surah’s file is broken
 توقف المشغّل	The player stopped
 تعذّر تشغيل البث	Couldn’t play the stream
 تعذّر تشغيل السورة	Couldn’t play the surah
 بث مباشر	Live
-جارٍ التحميل…	Loading…
+جاري التحميل…	Loading…
 %s، نوم %s د	%s, sleep %s min
 اختيار: إيقاف/تشغيل، مطولًا: فتح	OK: pause/play, hold: open
 اختيار: تشغيل، رجوع: إغلاق، مطولًا: فتح	OK: play, Back: close, hold: open
@@ -297,7 +297,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 ما في تطبيق يفتح الرابط على هذا التلفزيون	No app on this TV can open the link
 يُتلى الآن	Now playing
 تعذر الاتصال	Couldn’t connect
-انقطع البث، جارٍ إعادة المحاولة…	The stream dropped, trying again…
+انقطع البث، جاري إعادة المحاولة…	The stream dropped, trying again…
 سيتوقف الصوت بهدوء	The sound will fade out
 إيقاف المؤقت	Turn off the timer
 ٣٠ دقيقة	30 min
@@ -344,8 +344,8 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 التحديث من التلفزيون ما يشتغل على هذا الجهاز.\nاطلب من مساعد الذكاء الاصطناعي على جهازك:\nحدّث تلفزيوني	Updating from the TV doesn’t work on this device.\nAsk the AI assistant on your computer:\nUpdate Your TV
 لازم تسمح لتطبيق تلفزيونك بتثبيت التحديثات.	Allow the Your TV app to install updates.
 فتح شاشة السماح	Open the permission screen
-جارٍ التحقق…	Checking…
-جارٍ تنزيل التحديث والتحقق منه…	Downloading and checking the update…
+جاري التحقق…	Checking…
+ننزّل التحديث ونتأكد منه…	Downloading and checking the update…
 أكّد التثبيت على شاشة أندرويد بالريموت.	Confirm the install on Android’s screen with the remote.
 اعرض شاشة التثبيت	Show the install screen
 ما تم التحديث	The update didn’t finish
@@ -360,20 +360,20 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 تعذّر تنزيل ملف %s	Couldn’t download the file %s
 تعذّر تنزيل ملف التحديث	Couldn’t download the update file
 التلفزيون غير متصل بالواي فاي أو الإيثرنت	The TV isn’t connected to Wi-Fi or Ethernet
-ما يكفي المساحة الفارغة على التلفزيون	There isn’t enough free space on the TV
+المساحة ما تكفي على التلفزيون	There is not enough room on the TV
 الملف لا يطابق توقيع التطبيق	The file doesn’t match the app’s signature
 الملف ليس للتطبيق المطلوب	The file isn’t for the expected app
 تعذّرت قراءة الملف	The file couldn’t be read
 الملف ليس أحدث من المثبّت	The file isn’t newer than the installed app
 تعذّر فتح شاشة السماح بالتثبيت	Couldn’t open the install permission screen
-حدث خطأ غير متوقع أثناء التحديث	An unexpected error happened during the update
+صار خطأ وقت التحديث	Something went wrong during the update
 ما وصلت ملفات للتحديث	No update files arrived
 تعذّر حفظ سجل التحديث	Couldn’t save the update record
 نظام التلفزيون يمنع التثبيت	The TV’s system blocks the install
 رفض مثبّت أندرويد الملف	Android’s installer refused the file
 الملف يتعارض مع نسخة مثبّتة	The file conflicts with an installed version
 الملف لا يناسب هذا الجهاز	The file doesn’t suit this device
-تحديث تطبيق الحافظة	Updating the screensaver app
+تحديث شاشة التوقف	Updating the screensaver
 تحديث تطبيق الإنقاذ	Updating the rescue app
 تطبيقات تلفزيونك على إصدارات مختلفة	Your UrTV apps are on different builds
 تحديث الواجهة الرئيسية	Updating the home screen
@@ -390,13 +390,13 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 قُفل، ويطلب الرمز	Locked: it asks for the PIN
 الرقابة الأبوية متوقفة	Parental controls are off
 حط رمز من أربعة أرقام، واختر وش يتقفل. بدون رمز ما يتقفل شيء، والشاشة الرئيسية مثل ما هي.	Set a four-digit PIN, then choose what to lock. Without a PIN nothing is locked and the home screen stays as it is.
-ما الذي يُقفل؟	What gets locked?
+وش يتقفل؟	What gets locked?
 فعّل الرقابة الأبوية	Turn on parental controls
 الرقابة الأبوية مفعّلة	Parental controls are on
 غيّر الرمز	Change the PIN
 التطبيقات المقفلة	Locked apps
 يقفل إعدادات تلفزيونك، وخيارات التطبيقات، وترتيب المفضلة.	Locks Your TV’s settings, the app options, and the favorites order.
-التطبيقات التي تختارها، وإعدادات تلفزيونك وخيارات التطبيقات، والأزرار في الأعلى إن أردت، ووضع الأطفال الذي لا يُظهر إلا ما تسمح به. التلفزيون نفسه يبقى كما هو.	The apps you choose, Your TV’s settings and the app options, the buttons at the top if you like, and kids mode, which shows only what you allow. The TV itself stays as it is.
+التطبيقات اللي تختارها، وإعدادات تلفزيونك وخيارات التطبيقات، والأزرار اللي فوق لو تبي، ووضع الأطفال ما يطلع فيه إلا اللي تسمح به. التلفزيون نفسه ما يتغير.	The apps you choose, Your TV’s settings and the app options, the buttons at the top if you like, and kids mode, which shows only what you allow. The TV itself does not change.
 لا تطبيق مقفل	No app locked
 تطبيق واحد مقفل	One app locked
 تطبيقان مقفلان	Two apps locked
@@ -443,7 +443,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 تداول مغلق	Tadawul closed
 يغلق بعد %s	closes in %s
 يفتح %s %s	Opens %s %s
-لا أسعار بعد: يلزم اتصال بالإنترنت	No prices yet: the TV needs the internet
+ما فيه أسعار: نحتاج إنترنت	No prices yet: we need the internet
 آخر تحديث %s، أسعار متأخرة	Updated %s, delayed prices
 الأحد	Sunday
 الاثنين	Monday
@@ -461,7 +461,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 الأحد إلى الخميس	Sunday to Thursday
 %s، مزاد الإغلاق إلى %s	%s, closing auction to %s
 الأكثر ارتفاعًا وانخفاضًا	Top gainers and losers
-لا تغيير بعد اليوم	No change yet today
+ما تغيّر شي اليوم	Nothing has changed today
 الأكثر نشاطًا	Most active
 بالكمية، من أكبر %s شركة	By volume, of the largest %s companies
 الخط المتقطع: إغلاق أمس	Dashed line: yesterday’s close
@@ -510,10 +510,10 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 أضف إلى قائمتي	Add to my list
 أخفه من شريط الأسواق	Hide from markets bar
 أظهره في شريط الأسواق	Show in markets bar
-تبقى في قائمتك سهم واحد على الأقل	Your list keeps at least one stock
+خلّ في قائمتك سهم واحد على الأقل	Keep at least one stock in your list
 قائمتك ممتلئة: %s أسهم	Your list is full: %s stocks
 تم الحفظ	Saved
-يبقى في الشريط سوق واحد على الأقل	The bar keeps at least one market
+خلّ في الشريط سوق واحد على الأقل	Keep at least one market in the bar
 الشريط ممتلئ: %s أسواق. أخفِ واحدًا أولًا	The bar is full: %s markets. Hide one first
 ما حُفظ: حدّث تطبيق شاشة تلفزيونك	Not saved: update the UrTV screensaver app
 أسهم أكبر %s شركة في تداول. لو تبي سهم أمريكي أو رمز ثاني، أضفه من الجوال.	The largest %s companies on Tadawul. For a US stock or another code, add it from the phone.
@@ -530,7 +530,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 ضع رقمًا سريًا من الرقابة الأبوية أولًا	Set a PIN in parental controls first
 احذف المحفظة	Delete the portfolio
 كل الأسهم وعمليات الشراء، من هذا التلفزيون	Every stock and buy, from this TV
-أحذف المحفظة كلها من هذا التلفزيون؟ لا يمكن التراجع.	Delete the whole portfolio from this TV? This cannot be undone.
+تحذف المحفظة كلها من هالتلفزيون؟ ما ترجع بعدها.	Delete the whole portfolio from this TV? It cannot come back.
 حُذفت المحفظة	Portfolio deleted
 %s م سهم	%s M shares
 أسبوع	Week
@@ -641,9 +641,9 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 الصلاة والأذان	Prayer and adhan
 الصوت	Sound
 التحكم من الجوال	Phone control
-غير ذلك	Something else
-عن ماذا المشكلة؟ اختر واحدًا:	What is the problem about? Pick one:
-مشغّل تلفزيونك للفيديو والقوائم، من إصدارات تلفزيونك نفسها	UrTV's own player for video and lists, from UrTV's own releases
+شي ثاني	Something else
+وش المشكلة؟ اختر وحدة:	What is wrong? Pick one:
+مشغّل الفيديو والقوائم من UrTV نفسه	UrTV’s own player for video and playlists
 مثبّت	Installed
 تحديث متوفر	Update available
 الوضع البسيط	Simple mode
@@ -683,15 +683,15 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 الصلاة القادمة: %s %s، %s	Next prayer: %s %s, %s
 يحتاج تفعيل، اضغط للتفعيل	Needs turning on, press to set up
 يحتاج تفعيل	Needs turning on
-لا يوجد اتصال بالإنترنت، تحقق من الشبكة	No internet connection, check the network
+ما فيه إنترنت، تأكد من الشبكة	No internet connection, check the network
 المحطة لا تردّ الآن، جرّب بعد قليل	The station is not answering, try again soon
-صيغة هذا البث غير مدعومة على هذا التلفزيون	This stream format is not supported on this TV
+هذا البث ما يشتغل على هالتلفزيون	This stream doesn’t play on this TV
 توقف البث بعد %s محاولات	The stream stopped after %s tries
 نحاول نرجّع البث…	We are trying to bring the stream back…
 نحاول نرجّع البث… لا يوجد إنترنت	We are trying to bring the stream back… no internet
 نحاول نرجّع البث… المحطة لا تردّ	We are trying to bring the stream back… the station is not answering
 نحاول نرجّع البث… البث يتقطّع	We are trying to bring the stream back… the stream keeps cutting
-متجر لتطبيقات التلفزيون المفتوحة المصدر، يثبّتها من صفحاتها على GitHub. تطبيق من طرف ثالث، ما جرّبناه بأنفسنا. التطبيقات اللي يثبّتها على مسؤوليتك.	A store of open-source TV apps; it installs them from their GitHub pages. A third-party app we haven't vetted ourselves. Apps it installs are at your own risk.
+متجر لتطبيقات التلفزيون المفتوحة المصدر، يثبّتها من صفحاتها على GitHub. التطبيق مو من عندنا وما جرّبناه بأنفسنا، واللي يثبّته على مسؤوليتك.	A store of open-source TV apps; it installs them from their GitHub pages. It is not our app and we haven’t tested it ourselves. What it installs is at your own risk.
 للطقس والصلاة	For weather and prayer
 اختر مدينتك للطقس والصلاة	Pick your city for weather and prayer times
 اختر المدينة	Choose city
@@ -739,7 +739,6 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 لو سألك Play Protect اختر تثبيت على أي حال. يسأل لأن الإضافة تستخدم تسهيل الاستخدام عشان تعرف أي تطبيق قدامك، وما تقرأ اللي تكتبه ولا ترسل شيئاً.	If Play Protect asks, choose Install anyway. It asks because the add-on uses Accessibility to know which app is in front; it does not read what you type and sends nothing.
 فعّل إضافات تلفزيونك	Turn on UrTV Extras
 إطفاء الشاشة يحتاج إضافات تلفزيونك	Turning the screen off needs UrTV Extras
-ليس الآن	Not now
 ما قدرنا نثبّتها. جرّب مرة ثانية	We could not install it. Try again
 ما قدرنا ننزّلها: تأكد أن التلفزيون متصل بالإنترنت وجرّب مرة ثانية	We could not download it: check that the TV is online and try again
 انلغى التثبيت. جرّب مرة ثانية واختر تثبيت	The install was cancelled. Try again and choose Install
@@ -771,7 +770,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 سعة أكبر	More room
 مفعّل: %1$s للملف و%2$s للكل	On: %1$s a file and %2$s in all
 متوقف: %1$s للملف و%2$s للكل	Off: %1$s a file and %2$s in all
-حسنًا للفتح، ومطوّلًا للاستماع، ورجوع للعودة	OK: open, hold: listen, Back: return
+موافق يفتح، ومطوّل تسمعه، ورجوع يرجّعك	OK opens, hold to listen, Back goes back
 أذاني الخاص	My adhan
 أذان الفجر الخاص	My Fajr adhan
 %1$s، %2$s	%1$s, %2$s
@@ -786,14 +785,14 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 يرجع الأذان لمؤذنه	The adhan goes back to its muezzin
 من التلفزيون	From the TV
 تحذف %s؟	Delete %s?
-ما يُحذف من الفلاشة ولا من الجوال	Nothing is deleted from the stick or the phone
+ما نحذف شي من الفلاشة ولا الجوال	Nothing is deleted from the stick or the phone
 الأذان خمس دقائق على الأكثر	An adhan is at most 5 minutes
 تعذّر نسخ الملف	Couldn’t copy the file
 رجع الأذان لمؤذنه	The adhan is back to its muezzin
 صار أذانك ✓	It is your adhan now ✓
 هذا ليس ملفًا صوتيًا يشتغل على التلفزيون	This is not a sound the TV can play
 احذف بعض الملفات أولًا: المحفوظ أكبر من السعة العادية	Delete some files first: what is kept is over the usual room
-تنبيه: الملفات الكبيرة تأخذ من مساحة التلفزيون نفسها. إذا امتلأت قد تبطؤ التطبيقات أو يتوقف تحديثها. فعّلها فقط إذا كان في التلفزيون مساحة فارغة كافية.	Warning: big files take the TV’s own storage. When it fills up, apps can slow down or stop updating. Turn this on only if the TV has enough free space.
+انتبه: الملفات الكبيرة تاخذ من مساحة التلفزيون. وإذا امتلت ممكن تبطّئ التطبيقات أو يوقف تحديثها. فعّلها بس إذا فيه مساحة فاضية تكفي.	Note: big files take the TV’s own storage. When it fills up, apps can slow down or stop updating. Turn this on only if there is enough free space.
 فعّل: %1$s للملف و%2$s للكل	Turn on: %1$s a file and %2$s in all
 ما وجدنا فلاشة: ركّبها في التلفزيون وانتظر ثواني	No stick found: plug it into the TV and wait a few seconds
 اختر الفلاشة	Choose the stick
@@ -812,14 +811,14 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 ما بقي مكان: الحد لكل الصوتيات %s	No room left: all sounds together are up to %s
 وصلت الحد: %s ملفًا	The limit is reached: %s files
 الملف فارغ	The file is empty
-حسنًا للاختيار، ومطوّلًا لخيارات أكثر، ورجوع للعودة	OK: choose, hold: more, Back: return
+موافق يختار، ومطوّل خيارات أكثر، ورجوع يرجّعك	OK chooses, hold for more, Back goes back
 الأدعية والتذكيرات	Duas and reminders
 أصوات تختارها تُشغَّل في وقتها، مثل الأذان	Sounds you pick, played at their time like the adhan
 %s مفعّلة	%s on
 تُشغَّل فوق الرئيسية وشاشة التوقف، وتوقف التلاوة ثم تعيدها	They play over the home and the screensaver, pausing the recitation and bringing it back
 إضافة دعاء أو تذكير	Add a dua or reminder
 صوت من صوتياتي	A sound from My sounds
-حسنًا للفتح والتعديل، ومطوّلًا للاستماع الآن	OK: open and edit, hold: listen now
+موافق يفتح ويعدّل، ومطوّل تسمعه الحين	OK opens and edits, hold to listen now
 وصلت الحد: %s	The limit is reached: %s
 الملف محذوف: اختر صوتًا آخر	The file was deleted: pick another sound
 المرة القادمة: %s	Next time: %s
@@ -877,7 +876,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 تذكير	Reminder
 اختيار يوقفه، والتلاوة تعود بعده	OK stops it; the recitation comes back after
 %s، صامت	%s, silent
-حسنًا للاختيار: صامت، أو مثل الأذان العام، أو مؤذن، أو تسجيلي	OK: choose silent, like the general adhan, a muezzin or my recording
+موافق للاختيار: صامت، أو مثل العام، أو مؤذن، أو تسجيلي	OK: choose silent, like the general adhan, a muezzin or my recording
 مثل الأذان العام (%s)	Like the general adhan (%s)
 مثل الأذان العام	Like the general adhan
 ساعات الهدوء	Quiet hours
@@ -885,7 +884,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 من	From
 إلى	To
 الأذان فيها	The adhan in them
-حسنًا للتغيير، ويمين ويسار للوقت، ورجوع للعودة	OK: change, left and right: the time, Back: return
+موافق يغيّر، ويمين ويسار للوقت، ورجوع يرجّعك	OK changes it, left and right set the time, Back goes back
 الفجر فقط	Fajr only
 يُسمع	Heard
 من %1$s إلى %2$s	%1$s to %2$s
@@ -908,7 +907,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 الصوت يستمر والصورة تنطفئ	The sound goes on, the picture goes off
 بدأت المباراة	Kick-off
 يعيد الاتصال…	Reconnecting…
-حسنًا للاختيار، ويمين ويسار للتغيير مع سماعه، ورجوع للعودة	OK to choose, left and right to change it and hear it, Back to go back
+موافق يختار، ويمين ويسار يغيّره وتسمعه، ورجوع يرجّعك	OK chooses, left and right change it and you hear it, Back goes back
 كل الصلوات بصوت عدا الفجر	Every prayer heard except Fajr
 كل صلاة	Each prayer
 لا يتغير صوت التلفزيون	The TV's volume is not changed
@@ -937,7 +936,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 هذا التحديث نسخة تجريبية: فيها مزايا جديدة وقد تكون فيها أخطاء. تبي تحمّلها؟	This update is a beta: it has new features and may have bugs. Download it?
 حمّل	Download
 هذا التلفزيون ما فيه متصفح النظام، فالصفحة ما تفتح	This TV has no system browser (WebView), so the page cannot open
-تلفزيونك توقف أكثر من مرة عند التشغيل	UrTV stopped more than once while starting
+ما فتح UrTV زين أكثر من مرة	UrTV had trouble opening more than once
 افتح الشاشة الأصلية للتلفزيون، أو جرّب مرة ثانية. إذا تكرر، أرسل تقرير من مساعدك	Open the TV's own home screen, or try again. If it keeps happening, send a report through your assistant
 افتح الشاشة الأصلية	Open the TV's home screen
 حاول مرة ثانية	Try again
@@ -949,7 +948,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 التنبيه فوق تطبيق آخر جاهز	Alerts over other apps are ready
 اسمح بالظهور فوق التطبيقات	Allow showing over apps
 الإضافة مثبّتة: بقي السماح لها بالظهور فوق التطبيقات	The add-on is installed: it still needs to be allowed to show over apps
-هذا التلفزيون يخفي هذا الإذن، فيُعطى من الكمبيوتر	This TV hides this permission: it is given from the computer
+هالتلفزيون يخفي الإذن، ويتفعّل من الكمبيوتر	This TV hides this permission: turn it on from a computer
 شغّلها	Turn it on
 التنبيه فوق تطبيق آخر صار في إضافات تلفزيونك: شغّلها عشان يبقى يظهر لك	Alerts over other apps now live in UrTV Extras: turn it on to keep seeing them
 جرّب مرة ثانية. إذا تكرر، أرسل تقرير من مساعدك	Try again. If it keeps happening, send a report through your assistant
@@ -1039,14 +1038,14 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 احفظها في جوالك	Save it on your phone
 رجّع نسخة من التلفزيون	Restore a backup from the TV
 رجّع نسخة من جوالك	Restore a backup from your phone
-جارٍ الحفظ…	Saving…
+جاري الحفظ…	Saving…
 ما انحفظت: مساحة التلفزيون ما تكفي أو التخزين مقفل.	Not saved: the TV is out of space or its storage is locked.
 انحفظت في %s	Saved in %s
 ما قدرنا نفتح صفحة الجوال.	Could not open the phone page.
 اختر النسخة	Pick the backup
 ما فيه نسخ محفوظة على هذا التلفزيون. احفظ وحدة أول، أو رجّعها من جوالك.	No backups on this TV. Save one first, or restore one from your phone.
 ما قدرنا نقرأ الملف.	Could not read the file.
-جارٍ القراءة…	Reading…
+جاري القراءة…	Reading…
 هذي النسخة من إصدار أحدث: حدّث تطبيقات تلفزيونك أول.	This backup is from a newer version: update the TV apps first.
 الملف كبير، وما هو نسخة من تلفزيونك.	The file is too big to be a backup of your TV.
 النسخة فاضية: ما فيها إعدادات نعرفها.	The backup is empty: no settings we know.
@@ -1055,7 +1054,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 النسخة نفس إعداداتك الحالية، ما فيه شي يتغيّر.	The backup is the same as your settings now: nothing changes.
 تطبيق شاشة التوقف مو مثبّت: إعداداتها ما راح ترجع.	The screensaver app is not installed: its settings will not come back.
 رجّعها	Restore
-جارٍ الإرجاع…	Restoring…
+جاري الإرجاع…	Restoring…
 رجعت إعداداتك ✓	Your settings are back ✓
 ما رجعت: شاشة التوقف ما ردّت. حدّثها وجرّب مرة ثانية.	Not restored: the screensaver did not answer. Update it and try again.
 ما رجعت: ما قدرنا نكتب الإعدادات.	Not restored: the settings could not be written.

@@ -50,7 +50,7 @@ public final class UpdateOrder {
 
     /** The step's name on the screen. */
     public static String label(String step) {
-        if (SAVER.equals(step)) return "تحديث تطبيق الحافظة";
+        if (SAVER.equals(step)) return "تحديث شاشة التوقف";
         if (RESCUE.equals(step)) return "تحديث تطبيق الإنقاذ";
         if (LAUNCHER.equals(step)) return "تحديث الواجهة الرئيسية";
         if (EXTRAS.equals(step)) return "تحديث إضافات تلفزيونك";

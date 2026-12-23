@@ -213,7 +213,7 @@ public class QuranReciterActivity extends ChoiceActivity {
             if (end) { head = alone() ? S.t("جاوبت %s من %s", num(right), num(total)) : score.rank(s) == 1 && !score.nobody() ? game.teams > 0 ? S.t("فريقكم الأول") : S.t("أنت الأول") : game.teams > 0 ? S.t("خلصت اللعبة") : S.t("مركزك %s", num(score.rank(s))); words = game.teams > 0 ? S.t("نقاط فريقك: %s", num(score.points[s])) : S.t("نقاطك: %s", num(score.points[s])); }
             else { head = reciter(q.clip.reciter); words = game.sideRight(s) ? game.teams > 0 ? S.t("جواب فريقك صح") : S.t("جوابك صح") : game.sideAnswer(s) < 0 ? S.t("ما فيه جواب") : game.teams > 0 ? S.t("فريقك اختار %s", reciter(q.options.get(game.sideAnswer(s)))) : S.t("أنت اخترت %s", reciter(q.options.get(game.sideAnswer(s)))); }
             String[] o = null; int[] a = null;
-            if (p == by && !(replay && !heard)) { if (end) { o = new String[] {S.t("العب مرة أخرى")}; a = new int[] {GO}; } else if (repeated) { o = new String[] {S.t("كمّل")}; a = new int[] {GO}; } else { o = new String[] {S.t("كمّل"), S.t("نعيدها")}; a = new int[] {GO, AGAIN}; } }
+            if (p == by && !(replay && !heard)) { if (end) { o = new String[] {S.t("العب من جديد")}; a = new int[] {GO}; } else if (repeated) { o = new String[] {S.t("كمّل")}; a = new int[] {GO}; } else { o = new String[] {S.t("كمّل"), S.t("نعيدها")}; a = new int[] {GO, AGAIN}; } }
             phoneSay(p, head, words, "", o, a, p, GamePeople.CALM);
         }
         momentBy = by; momentCard = phones.room.stateId(by);

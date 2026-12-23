@@ -1,4 +1,4 @@
-"""4.4 four ideas from people on GitHub («وقت من الليل», «دعاء الوسيلة», «الذهب بالعيار», «مباراة فريقك كبيرة»): their settings from the command to the
+"""4.4 four ideas from people on GitHub («أوقات الليل», «دعاء الوسيلة», «الذهب بالعيار», «تكبير مباراة فريقك»): their settings from the command to the
 page's address, off by default, the dua's words and its times on the home (tests/PeopleIdeasRun.java, on a JVM). What the page shows is
 tests/people_page_test.mjs, the export and import tests/settings_move_test.py.
 Run: python3 tests/people_ideas_test.py"""
@@ -32,9 +32,9 @@ sh, docs, tree, feats = text(ROOT / "optimize/saver.sh"), text(ROOT / "docs/SETT
 parts, rule, tpl = text(SAVER / "Parts.java"), text(HOME / "BackupRule.java"), text(ROOT / "src/template.html")
 fragment = prefs.split("String fragment()")[1].split("\n    }\n")[0]
 # title, command, its words, key in the settings file, the page's address, section
-ROWS = [("مباراة فريقك كبيرة", "matchbig", ("on", "off"), "matchBig", "&mbig=1", "CONTENT"),
+ROWS = [("تكبير مباراة فريقك", "matchbig", ("on", "off"), "matchBig", "&mbig=1", "CONTENT"),
         ("دعاء الوسيلة", "duaadhan", ("on", "off"), "duaAdhan", "&duaadhan=1", "PRAY"),
-        ("وقت من الليل", "nightline", ("off", "mid", "third"), "nightLine", "&nline=", "PRAY"),
+        ("أوقات الليل", "nightline", ("off", "mid", "third"), "nightLine", "&nline=", "PRAY"),
         ("الذهب بالعيار", "goldcard", ("off", "with", "only"), "goldCard", "&gold=", "CONTENT")]
 for title, cmd, vals, key, frag, sec in ROWS:
     switch = vals == ("on", "off")

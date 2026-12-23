@@ -104,8 +104,8 @@
 #   optimize/saver.sh idle 10                      the TV starts the screensaver after N idle minutes: 1 2 5 10 15 30 (a Google TV: 6 at least, R-474)
 #                                                  (the TV's own timer; left alone unless you run this)
 #   optimize/saver.sh cardstyle glass1             look of the card beside the clock: current dark1 glass1 dark3 glass3 boxes classic
-#   optimize/saver.sh matchbig on                 «مباراة فريقك كبيرة»: the live game big and the card's other games under it (off, the default: alone)
-#   optimize/saver.sh nightline mid               «وقت من الليل» under today's prayers: mid («منتصف الليل»), third («الثلث الأخير»), off (default)
+#   optimize/saver.sh matchbig on                 «تكبير مباراة فريقك»: the live game big and the card's other games under it (off, the default: alone)
+#   optimize/saver.sh nightline mid               «أوقات الليل» under today's prayers: mid («منتصف الليل»), third («الثلث الأخير»), off (default)
 #   optimize/saver.sh duaadhan on                 «دعاء الوسيلة»: its card for a few minutes after the adhan (off by default)
 #   optimize/saver.sh goldcard only               «الذهب بالعيار» in the stocks card: with (your stocks), only (gold alone), off (default)
 #   optimize/saver.sh formstyle boxes              «شكل آخر المباريات», a club's last five in the league's table: boxes-letters (default) dots boxes

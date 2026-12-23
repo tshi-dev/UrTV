@@ -10,8 +10,8 @@ public final class UpdateText {
     public static final String AI_MESSAGE = "التحديث من التلفزيون ما يشتغل على هذا الجهاز.\nاطلب من مساعد الذكاء الاصطناعي على جهازك:\nحدّث تلفزيوني";
     public static final String NEED_PERMISSION = "لازم تسمح لتطبيق تلفزيونك بتثبيت التحديثات.";
     public static final String OPEN_PERMISSION = "فتح شاشة السماح";
-    public static final String WORKING = "جارٍ التحقق…";
-    public static final String DOWNLOADING = "جارٍ تنزيل التحديث والتحقق منه…";
+    public static final String WORKING = "جاري التحقق…";
+    public static final String DOWNLOADING = "ننزّل التحديث ونتأكد منه…";
     public static final String CONFIRM = "أكّد التثبيت على شاشة أندرويد بالريموت.";
     public static final String SHOW_CONFIRM = "اعرض شاشة التثبيت";
     public static final String NOT_DONE = "ما تم التحديث";
@@ -19,9 +19,9 @@ public final class UpdateText {
 
     /** R-288: what failed, in a plain sentence (the failure screen says it first, the AI assistant line last). One %s: the file's name. */
     public static final String DOWNLOAD_FILE = "تعذّر تنزيل ملف %s", DOWNLOAD = "تعذّر تنزيل ملف التحديث", NETWORK = "التلفزيون غير متصل بالواي فاي أو الإيثرنت",
-            STORAGE = "ما يكفي المساحة الفارغة على التلفزيون", SIGNATURE = "الملف لا يطابق توقيع التطبيق", OTHER_APP = "الملف ليس للتطبيق المطلوب",
+            STORAGE = "المساحة ما تكفي على التلفزيون", SIGNATURE = "الملف لا يطابق توقيع التطبيق", OTHER_APP = "الملف ليس للتطبيق المطلوب",
             UNREADABLE = "تعذّرت قراءة الملف", NOT_NEWER = "الملف ليس أحدث من المثبّت", PERMISSION = "تعذّر فتح شاشة السماح بالتثبيت",
-            UNEXPECTED = "حدث خطأ غير متوقع أثناء التحديث", NOTHING = "ما وصلت ملفات للتحديث", RECORD = "تعذّر حفظ سجل التحديث",
+            UNEXPECTED = "صار خطأ وقت التحديث", NOTHING = "ما وصلت ملفات للتحديث", RECORD = "تعذّر حفظ سجل التحديث",
             BLOCKED = "نظام التلفزيون يمنع التثبيت", INSTALLER_REFUSED = "رفض مثبّت أندرويد الملف", CONFLICT = "الملف يتعارض مع نسخة مثبّتة",
             INCOMPATIBLE = "الملف لا يناسب هذا الجهاز";
 

@@ -106,8 +106,8 @@ check("server: a locked address gets a page or a 429 JSON, the body is read firs
 check("drawing: the answer letters are drawn on the glyph's ink bounds (InkLetter: getTextBounds, baseline = box/2 - (top+bottom)/2), not centred by the font's line box",
       "static final class InkLetter extends View" in act and "static float baseline(float boxH, int inkTop, int inkBottom) { return boxH / 2f - (inkTop + inkBottom) / 2f; }" in act
       and "new QuizActivity.InkLetter(this, tab," in kit and "choice(letter(i)," in act)
-check("end: «لا فائز هذه المرة» when the best has 0, a tie for first is said; «جاوب الجميع» when the question ended early; places are the shared ones (p.rank)",
-      '!won ? n > 1 ? S.t("لا فائز هذه المرة")' in act and 'S.t("تعادل في المركز الأول")' in act and 'room.endedEarly ? S.t("جاوب الجميع")' in act and "rank[i] = p.rank;" in act and "num(p.rank)" in act)
+check("end: «ما فاز أحد هالمرة» when the best has 0, a tie for first is said; «الكل جاوب» when the question ended early; places are the shared ones (p.rank)",
+      '!won ? n > 1 ? S.t("ما فاز أحد هالمرة")' in act and 'S.t("تعادل في المركز الأول")' in act and 'room.endedEarly ? S.t("الكل جاوب")' in act and "rank[i] = p.rank;" in act and "num(p.rank)" in act)
 check("phone: «gone» keeps the token and says «خرجت من الغرفة، ادخل من جديد»; the room code is 0-9 in the Arabic page; sums are isolated by the TV before they reach the phone",
       "e === 'gone'" in page and "e_gone: 'خرجت من الغرفة، ادخل من جديد'" in page and "function roomLabel()" in page and "QuizRoom.isolateMath(" in act)
 check("language: the TV shows the question and the four answers in UrTV's language (q.text(en), q.opt(i, en)); the letters are A B C D in English and أ ب ج د in Arabic on the TV; the setup page's chips follow it (S.tv)",

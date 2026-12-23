@@ -22,7 +22,7 @@ public final class Report {
 
     public static final String TITLE = S.n("أرسل تقرير");
     public static final String HOW = S.n("امسح الرمز بكاميرا الجوال وتفتح لك صفحة فيها هذا التقرير. اكتب فيها المشكلة بكلماتك، ولا يوصلنا شيء إلا إذا ضغطت أرسل.");
-    public static final String WHAT = S.n("ما في التقرير:");
+    public static final String WHAT = S.n("وش في التقرير:");
     public static final String BACK = S.n("رجوع للإعدادات");
 
     /** The report's lines: the apps' versions, the TV's Android and its WebView. */
@@ -38,8 +38,8 @@ public final class Report {
     /** what the report is about, one pick from a short list (slug in the report, the words on the screen): the person need not type */
     public static final String[][] TOPICS = {
         {"home", S.n("الشاشة الرئيسية")}, {"saver", S.n("شاشة التوقف")}, {"prayer", S.n("الصلاة والأذان")}, {"matches", S.n("المباريات")},
-        {"sound", S.n("الصوت")}, {"phone", S.n("التحكم من الجوال")}, {"other", S.n("غير ذلك")}};
-    public static final String ABOUT = S.n("عن ماذا المشكلة؟ اختر واحدًا:");
+        {"sound", S.n("الصوت")}, {"phone", S.n("التحكم من الجوال")}, {"other", S.n("شي ثاني")}};
+    public static final String ABOUT = S.n("وش المشكلة؟ اختر وحدة:");
 
     /**
      * The same with what it is about and the screen's state: «Extras: about=…», «Home: look=…, appearance=…, layout=…» and, when the home's own log has

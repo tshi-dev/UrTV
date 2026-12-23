@@ -101,7 +101,7 @@ abstract class ChoiceActivity extends GameActivity {
     /** the end: the first three on their blocks, as every game's; a calm game has no jumping and nothing falling */
     protected final void endScreen() {
         gameGround(); int n = names.length; int[] order = score.ranked(), rank = new int[n], who = new int[n]; for (int i = 0; i < n; i++) { rank[i] = score.rank(i); who[i] = men[i].length > 0 ? men[i][0] : GamePeople.seat(i); }
-        String sub = alone() ? S.t("جاوبت %s من %s", num(right), num(total)) : score.nobody() ? S.t("لا فائز هذه المرة") : score.tie() ? S.t("تعادل في المركز الأول") : TeamTurnView.to("الفوز لـ %s", names[order[0]]);
+        String sub = alone() ? S.t("جاوبت %s من %s", num(right), num(total)) : score.nobody() ? S.t("ما فاز أحد هالمرة") : score.tie() ? S.t("تعادل في المركز الأول") : TeamTurnView.to("الفوز لـ %s", names[order[0]]);
         stage(S.t("خلصت اللعبة"), sub, more, names, alone() ? new String[] {pointsWord(right)} : pointLines(score), who, rank, order, !calm && (alone() ? right > 0 : !score.nobody()), sel);
         hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }

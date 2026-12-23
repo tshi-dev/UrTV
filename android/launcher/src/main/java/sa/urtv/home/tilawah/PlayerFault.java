@@ -27,7 +27,7 @@ final class PlayerFault {
         switch (code(what, extra)) {
             case "io":
             case "timeout":
-                return radio ? sa.urtv.home.S.t("تعذّر الاتصال بالبث، تحقق من الإنترنت") : sa.urtv.home.S.t("تعذّر تحميل السورة، تحقق من الإنترنت");
+                return radio ? sa.urtv.home.S.t("ما وصلنا للبث، تأكد من الإنترنت") : sa.urtv.home.S.t("ما تحمّلت السورة، تأكد من الإنترنت");
             case "malformed":
             case "unsupported":
                 return radio ? sa.urtv.home.S.t("صيغة البث غير مدعومة") : sa.urtv.home.S.t("ملف السورة غير صالح");

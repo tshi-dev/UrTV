@@ -1,6 +1,6 @@
 // 4.5 «الأبطال», «الهدّافون» and a league's past seasons (docs/HONOURS-STUDY.md), offline in a real browser: the side's seasons, a past
 // season's final table and results from its own file, the champions newest first (the archive's with points, older ones by name, the season
-// under way «لم يُحسم بعد» and OK opens its table), the top scorers with their source, the club page's titles (a count only when the
+// under way «ما انحسم» and OK opens its table), the top scorers with their source, the club page's titles (a count only when the
 // league's list is complete), English, 720p. The honours part is in dist/sports.js, loaded beside the page.
 //   node tests/honours.test.mjs
 import { chromium } from 'playwright';
@@ -95,15 +95,15 @@ const key = async (p, k, n = 1) => { for (let i = 0; i < n; i++) { await p.keybo
   await p.evaluate(() => mpGo({ k: 'league', id: '4668', tab: 3 }));
   await p.waitForTimeout(800);
   const r = await rows(p), t = await text(p);
-  check('«الأبطال»: the season under way first «لم يُحسم بعد، افتح الجدول» (the focus on it), then the archive\'s champions with points and the margin',
-    !errors.length && r[0] === '٢٠٢٦-٢٠٢٧ لم يُحسم بعد، افتح الجدول' && r[1] === '٢٠٢٥-٢٠٢٦: النصر ٨٦ نقطة، بفارق ٢ عن الهلال', JSON.stringify(r) + errors.join('|'));
+  check('«الأبطال»: the season under way first «ما انحسم، افتح الجدول» (the focus on it), then the archive\'s champions with points and the margin',
+    !errors.length && r[0] === '٢٠٢٦-٢٠٢٧ ما انحسم، افتح الجدول' && r[1] === '٢٠٢٥-٢٠٢٦: النصر ٨٦ نقطة، بفارق ٢ عن الهلال', JSON.stringify(r) + errors.join('|'));
   check('…a season the weekly check held (its sources disagreed) is not shown, even though the archive names it', !t.includes('٢٠٢٤-٢٠٢٥'), t.slice(0, 400));
   check('…older seasons under «قبل ذلك», by name only', t.includes('قبل ذلك') && r.includes('٢٠١٧-٢٠١٨: الهلال') && r.includes('١٩٧٧-١٩٧٨: الأهلي'), JSON.stringify(r));
   check('…the source under the list, Wikipedia\'s licence named because a season came from it', t.includes('المصدر: نتائج المباريات وويكي بيانات وويكيبيديا (CC BY-SA 4.0)'), t.slice(-200));
-  check('the focus starts on «لم يُحسم بعد»', await p.evaluate(() => /لم يُحسم بعد/.test((document.querySelector('#mp li.mpg.f') || {}).innerText || '')));
+  check('the focus starts on «ما انحسم»', await p.evaluate(() => /ما انحسم/.test((document.querySelector('#mp li.mpg.f') || {}).innerText || '')));
   const v = await p.evaluate(() => { MP.zone = 'rows'; MP.r = 0; MP.rows[0].act(); return [MP.view.tab || 0, MP.view.season || '']; });
   await p.waitForTimeout(300);
-  check('OK on «لم يُحسم بعد»: the season under way\'s table', JSON.stringify(v) === '[0,""]' && /^١ الهلال /.test((await rows(p))[0] || ''), JSON.stringify(v));
+  check('OK on «ما انحسم»: the season under way\'s table', JSON.stringify(v) === '[0,""]' && /^١ الهلال /.test((await rows(p))[0] || ''), JSON.stringify(v));
   const c = await p.evaluate(() => { MP.view.tab = 3; mpRender(); MP.zone = 'rows'; MP.r = 1; MP.rows[1].act(); return MP.view.k + ':' + MP.view.id; });
   check('OK on a champion: that club\'s page', c === 'club:136014', c);
   check('no «·» or «•»', !/[·•]/.test(t), '');
@@ -167,7 +167,7 @@ const key = async (p, k, n = 1) => { for (let i = 0; i < n; i++) { await p.keybo
   await p.evaluate(() => { const i = MP.leagues.findIndex(g => g.key === 'season2025-2026'); MP.leagues[i].pick(); });
   await p.waitForTimeout(300);
   const t3 = await text(p);
-  check('a season with none: said so, no source line', t3.includes('لا نعرف هدّاف هذا الموسم بعد') && !t3.includes('المصدر'), t3.slice(0, 300));
+  check('a season with none: said so, no source line', t3.includes('ما نعرف هدّاف هالموسم للحين') && !t3.includes('المصدر'), t3.slice(0, 300));
   await ctx.close();
 }
 {   // the club page: its titles, the latest only while the list is incomplete; the count once it is complete

@@ -123,7 +123,7 @@ public class AppearanceActivity extends Activity {
     /** «المظهر»: one place for the look of both apps; each category is a tile with a picture of what is chosen now */
     private void renderMain() {
         col.addView(text(w("المظهر"), 28, "Medium", look.text), line(dp(8)));
-        col.addView(text(w("كل ما يخص شكل التلفزيون في مكان واحد، وكل خيار يظهر قبل أن تختاره."), 16, "Regular", look.sub), line(dp(24)));
+        col.addView(text(w("كل شي يخص شكل التلفزيون في مكان واحد، وتشوفه قبل ما تختاره."), 16, "Regular", look.sub), line(dp(24)));
         boolean light = "light".equals(prefs.appearance());
         List<View> cells = new ArrayList<>();
         for (final String[] c : CATS) {
@@ -187,7 +187,7 @@ public class AppearanceActivity extends Activity {
                 cells.add(tile("sync:on", new Mock(Mock.SYNC, "on", home), w(OnOff.ON_WORD), on, v -> { prefs.setLookSync(true); render(); }));
                 cells.add(tile("sync:off", new Mock(Mock.SYNC, "off", home), w(OnOff.OFF_WORD), !on, v -> { prefs.setLookSync(false); render(); }));
                 grid(cells, 3);
-                col.addView(text(w(on ? "مفعّل: الأزرار العلوية والبطاقات وشريط التطبيقات بمادة وحدة. غيّر شفافية الشريط أو اللون فيتغيّر الثلاثة معًا."
+                col.addView(text(w(on ? "مفعّل: الأزرار العلوية والبطاقات وشريط التطبيقات بشكل واحد. غيّر شفافية الشريط أو اللون وتتغيّر كلها سوا."
                         : "متوقف: كل سطح له شفافيته وتعبئته. الشكل واللون وشكل التركيز واحد للكل."), 16, "Regular", look.sub), line(dp(16)));
                 if (!on) for (int i = 0; i < GlassStyle.SURFACES.length; i++) {
                     final int s = i;
@@ -343,7 +343,7 @@ public class AppearanceActivity extends Activity {
         // named by where they show: the screensaver's and the home's tiles sit one above the other and were both «صوري» (step 47: the wrong one was pressed)
         String ownName = own == 0 ? w("صوري في شاشة التوقف") : only ? w("صوري فقط في شاشة التوقف") : albumOnly ? w("صوري للألبوم فقط في شاشة التوقف") : w("صوري مع صورنا في شاشة التوقف");
         row.addView(tile("own", new Mock(Mock.PHOTOS, "own", look), ownName, own > 0, v -> {
-            if (Own.count(this) == 0) { toast(w("لا صور لك بعد. تضاف من الجوال.")); return; }
+            if (Own.count(this) == 0) { toast(w("ما عندك صور. أضفها من الجوال.")); return; }
             prefs.setOwnMode(only ? Own.ALBUM : albumOnly ? Own.MIX : Own.ONLY);   // one tile that goes round: with ours, only, only the album card, with ours again
             render();
         }), tileParams());
@@ -365,7 +365,7 @@ public class AppearanceActivity extends Activity {
         final String mode = prefs.homeMineEffective();
         String mineName = Own.count(this) == 0 ? w("صوري في الرئيسية") : "only".equals(mode) ? w("صوري فقط في الرئيسية") : "off".equals(mode) ? w("بدون صوري في الرئيسية") : w("صوري مع صورنا في الرئيسية");
         mineRow.addView(tile("home:mine", new Mock(Mock.PHOTOS, "own", look), mineName, !"off".equals(mode) && Own.count(this) > 0, v -> {
-            if (Own.count(this) == 0) { toast(w("لا صور لك بعد. تضاف من الجوال.")); return; }
+            if (Own.count(this) == 0) { toast(w("ما عندك صور. أضفها من الجوال.")); return; }
             prefs.setHomeMine("mix".equals(mode) ? "only" : "only".equals(mode) ? "off" : "mix");
             render();
         }), tileParams());

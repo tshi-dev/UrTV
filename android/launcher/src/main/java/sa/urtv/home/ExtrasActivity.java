@@ -29,7 +29,7 @@ import java.util.Set;
  * for a feature that needs the add-on and the add-on cannot act: the end of «مؤقت النوم» or «أطفئ الآن» (the screen off), the phone's keys or typing in
  * another app. It says what the add-on does, why Play Protect may warn («يطلب بيانات حساسة»: an accessibility service) and that it reads nothing it keeps;
  * then one button: «ثبّت الإضافة» (our release file, checked: our package, our key, then Android's installer), or once installed «شغّلها» (the TV's
- * accessibility settings, where the person turns «إضافات تلفزيونك» on). «ليس الآن» closes it; UrTV works without it.
+ * accessibility settings, where the person turns «إضافات تلفزيونك» on). «مو الحين» closes it; UrTV works without it.
  */
 public class ExtrasActivity extends Activity {
     private static final String TAG = "UrTVExtras", RESULT = "sa.urtv.home.EXTRAS_INSTALL_RESULT";
@@ -113,7 +113,7 @@ public class ExtrasActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.VERTICAL);
         button = text(S.t("ثبّت الإضافة"), 17, look.text, "Thmanyah-Medium", Gravity.CENTER);
-        TextView later = text(S.t("ليس الآن"), 17, look.text, "Thmanyah-Medium", Gravity.CENTER);
+        TextView later = text(S.t("مو الحين"), 17, look.text, "Thmanyah-Medium", Gravity.CENTER);
         for (TextView t : new TextView[] {button, later}) {
             t.setFocusable(true);
             t.setClickable(true);
@@ -206,7 +206,7 @@ public class ExtrasActivity extends Activity {
         try {
             if (getPackageManager().resolveActivity(i, 0) != null) { startActivity(i); return; }
         } catch (RuntimeException ignored) { }
-        say(S.t("هذا التلفزيون يخفي هذا الإذن، فيُعطى من الكمبيوتر"));
+        say(S.t("هالتلفزيون يخفي الإذن، ويتفعّل من الكمبيوتر"));
     }
 
     private boolean canInstall() { return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls(); }

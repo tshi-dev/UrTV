@@ -142,14 +142,14 @@ public final class RadioPolicyRun {
             pick(base + "/drop?ms=400", null, 2000, 30, false);
             long reconnects = steps.stream().filter("RECONNECT"::equals).count();
             check("a stream that keeps dropping: " + RadioPolicy.RECONNECTS + " quiet reconnects, then the tries, then «تعذّر الاتصال بالبث»", reconnects == RadioPolicy.RECONNECTS
-                && steps.get(steps.size() - 1).equals("FAIL") && "تعذّر الاتصال بالبث، تحقق من الإنترنت".equals(said), steps + " " + said);
+                && steps.get(steps.size() - 1).equals("FAIL") && "ما وصلنا للبث، تأكد من الإنترنت".equals(said), steps + " " + said);
             // a 500 every time with a second source: the second source plays
             hits500 = 0;
             pick(base + "/e500", base + "/icy", 2000, 6, false);
             check("a 500 every time (qurango's 177 bytes): this source is done, the second source plays", steps.equals(java.util.Arrays.asList("500", "ALT", "playing")) && said == null, steps);
             // a 500 every time and no second source: said as a connection fault
             pick(base + "/e500", null, 2000, 6, false);
-            check("a 500 every time and no second source: «تعذّر الاتصال بالبث», never «صيغة البث غير مدعومة»", steps.equals(java.util.Arrays.asList("500", "FAIL")) && "تعذّر الاتصال بالبث، تحقق من الإنترنت".equals(said), steps + " " + said);
+            check("a 500 every time and no second source: «تعذّر الاتصال بالبث», never «صيغة البث غير مدعومة»", steps.equals(java.util.Arrays.asList("500", "FAIL")) && "ما وصلنا للبث، تأكد من الإنترنت".equals(said), steps + " " + said);
             // a station whose format the TV cannot play, every try and never a sound: only then «صيغة»
             pick(base + "/icy", null, 2000, 6, true);
             check("never a sound and «unsupported» every try: then (and only then) «صيغة البث غير مدعومة»", steps.get(steps.size() - 1).equals("FAIL") && "صيغة البث غير مدعومة".equals(said)
@@ -169,7 +169,7 @@ public final class RadioPolicyRun {
         RadioPolicy.State f = new RadioPolicy.State();
         RadioPolicy.started(f);
         while (RadioPolicy.after(f, 1, PlayerFault.UNSUPPORTED, false, 5) != RadioPolicy.Step.FAIL) { }
-        check("a station that played, whatever its last error, is said as a connection fault", "تعذّر الاتصال بالبث، تحقق من الإنترنت".equals(RadioPolicy.message(f, 1, PlayerFault.UNSUPPORTED)), RadioPolicy.message(f, 1, PlayerFault.UNSUPPORTED));
+        check("a station that played, whatever its last error, is said as a connection fault", "ما وصلنا للبث، تأكد من الإنترنت".equals(RadioPolicy.message(f, 1, PlayerFault.UNSUPPORTED)), RadioPolicy.message(f, 1, PlayerFault.UNSUPPORTED));
         check("the platform player's own death keeps its words", "توقف المشغّل".equals(RadioPolicy.message(new RadioPolicy.State(), PlayerFault.SERVER_DIED, 0)), "");
         check("ExoPlayer's codes as MediaPlayer's: 2001 io, 2002 timeout, 3001 malformed, 4001 unsupported, 1000 unknown",
             RadioPolicy.extraForExo(2001) == PlayerFault.IO && RadioPolicy.extraForExo(2002) == PlayerFault.TIMED_OUT && RadioPolicy.extraForExo(3001) == PlayerFault.MALFORMED

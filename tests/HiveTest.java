@@ -186,7 +186,7 @@ check("board: 25 cells, every neighbour link goes both ways, 56 links in all (5 
         check("turn: OK shows the answer, «صح» gives the hexagon to the team in turn and the turn passes", g.reveal() && g.phase() == HiveGame.Phase.JUDGE && g.judge(true) && g.board.owner[c] == HiveBoard.TEAM_SIDES
             && g.phase() == HiveGame.Phase.PICK && g.turn() == HiveBoard.TEAM_TOP && !g.pick(c));
         c = cellOf(g, 'ت'); g.pick(c); String missed = g.question().item.id; g.reveal();
-        check("turn: «خطأ» leaves the hexagon free and passes the turn", g.judge(false) && g.board.owner[c] == HiveBoard.FREE && g.turn() == HiveBoard.TEAM_SIDES);
+        check("turn: «غلط» leaves the hexagon free and passes the turn", g.judge(false) && g.board.owner[c] == HiveBoard.FREE && g.turn() == HiveBoard.TEAM_SIDES);
         g.pick(c);
         check("no repeats: the other team picking that hexagon gets another question (the answer of the first was shown)", !g.question().item.id.equals(missed));
         String second = g.question().item.id; g.reveal(); g.judge(false); g.pick(c); String third2 = g.question().item.id; g.reveal(); g.judge(false); g.pick(c);

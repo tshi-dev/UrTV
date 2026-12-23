@@ -67,7 +67,7 @@ public class ReportActivity extends Activity {
         refresh[0] = () -> {
             for (int i = 0; i < rowsOf.length; i++) rowsOf[i].setText((Report.TOPICS[i][0].equals(topic) ? "✓ " : "") + S.tv(Report.TOPICS[i][1]));
             if (loading) {
-                shown.setText(S.t("جارٍ التحميل…"));
+                shown.setText(S.t("جاري التحميل…"));
                 return;
             }
             List<String> lines = Report.lines(homeV, saverV, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, webView(), topic,
@@ -184,7 +184,7 @@ public class ReportActivity extends Activity {
 
     }
 
-    private String topic = "other";   // the pick; «غير ذلك» until the person chooses
+    private String topic = "other";   // the pick; «شي ثاني» until the person chooses
 
     private static String webView() {
         try {

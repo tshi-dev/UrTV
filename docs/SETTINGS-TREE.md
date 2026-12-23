@@ -57,7 +57,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
      القيم المقبولة: on|off
 —— شريط الوقت بين الصلاتين [شاشة التوقف]
    مثال للوكيل: optimize/saver.sh prayerbar on  (`off` = the default)
-—— وقت من الليل [الرئيسية وشاشة التوقف]
+—— أوقات الليل [الرئيسية وشاشة التوقف]
    الخيارات: بدون / منتصف الليل / الثلث الأخير
    مثال للوكيل: optimize/saver.sh nightline <off, mid, third>  (`mid` «منتصف الليل»: half way from Maghrib to the next Fajr; `third` «الثلث الأخير»: where the night's last third starts)
 —— المواقيت
@@ -499,7 +499,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— بطاقة المباريات لليوم فقط [الرئيسية]
     مثال للوكيل: optimize/saver.sh matchestoday on  (`off` = the default: the week's next games, as always)
       القيم المقبولة: on|off
-——— مباراة فريقك كبيرة [الرئيسية وشاشة التوقف]
+——— تكبير مباراة فريقك [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh matchbig on  (`off` = the default: the live game shows alone, as always)
       القيم المقبولة: on|off
 ——— شكل آخر المباريات [الرئيسية وشاشة التوقف]

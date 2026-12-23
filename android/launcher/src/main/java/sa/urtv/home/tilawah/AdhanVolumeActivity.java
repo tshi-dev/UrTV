@@ -38,7 +38,7 @@ public class AdhanVolumeActivity extends RowScreen {
         };
     }
 
-    @Override String hintText() { return S.t("حسنًا للاختيار، ويمين ويسار للتغيير مع سماعه، ورجوع للعودة"); }
+    @Override String hintText() { return S.t("موافق يختار، ويمين ويسار يغيّره وتسمعه، ورجوع يرجّعك"); }
 
     /** a prayer's line: «مثل العام (٣٠٪)» or its own */
     private String word(int prayer) {

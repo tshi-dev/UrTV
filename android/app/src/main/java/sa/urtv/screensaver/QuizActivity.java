@@ -146,7 +146,7 @@ public class QuizActivity extends GameActivity {
     private void openRoom() {
         if (room != null) { show(Screen.LOBBY); return; }
         InetAddress lan = lanAddress();
-        if (lan == null) { noRoom(S.t("لا توجد شبكة محلية. وصّل التلفزيون بالواي فاي")); return; }
+        if (lan == null) { noRoom(S.t("ما فيه شبكة. وصّل التلفزيون بالواي فاي")); return; }
         Random rnd = new java.security.SecureRandom();   // the room code and the players' tokens are not guessable from a seed
         room = new QuizRoom(QuizRoom.freshCode(rnd, System.currentTimeMillis()), System::currentTimeMillis, rnd);
         room.latinDigits = latin;   // «سارة 2», not «سارة ٢», when the person's digits are Latin
@@ -255,7 +255,7 @@ public class QuizActivity extends GameActivity {
         if (room == null) return;
         if (now - netCheckAt > 2000) {   // the TV lost its local network: the room closes (the phones cannot reach it any more and say so)
             netCheckAt = now;
-            if (lanAddress() == null) { closeRoom(); shownPhase = null; toast(S.t("انقطعت الشبكة، أُغلقت الغرفة")); show(Screen.SETUP); return; }
+            if (lanAddress() == null) { closeRoom(); shownPhase = null; toast(S.t("انقطعت الشبكة وتقفّلت الغرفة")); show(Screen.SETUP); return; }
         }
         room.simple(!scene.on()); room.tick();
         QuizRoom.Phase p = room.phase;
@@ -340,7 +340,7 @@ public class QuizActivity extends GameActivity {
         if (fast != null) {
             String sec = DigitsText.convert(String.format(java.util.Locale.US, "%.1f", fast.answerMs / 1000.0), latin); if (!latin) sec = sec.replace('.', '٫');
             mt = S.t("الأسرع: %s، %s ثانية", fast.name, sec);
-        } else if (reveal) mt = room.endedEarly ? S.t("جاوب الجميع") : S.t("انتهى الوقت");   // all answered early: not «time's up»
+        } else if (reveal) mt = room.endedEarly ? S.t("الكل جاوب") : S.t("خلص الوقت");   // all answered early: not «time's up»
         root.addView(text(mt, fitLine(mt, 58, reveal ? cw : 1400), GameLook.LAMP, true), at(reveal ? cw : 1400, 92, 96, 92));
         String qText = q.text(en);   // the TV's own language: English UrTV, English question
         root.addView(card(qText, 92, GameLook.CARD, cw, 262, 3), at(cw, 262, 96, 196));
@@ -361,7 +361,7 @@ public class QuizActivity extends GameActivity {
                 if (full) scene.man(look(p), right ? GamePeople.WON : GamePeople.LOST, px0, y + 42, 84, GameScene.STILL); else { View v = new View(this); v.setBackground(round(colour(p), 12)); root.addView(v, scene.box(Math.min(56, step - 8), 56, px0, y + 56)); }
             }
         }
-        if (reveal) { hints(S.t("اختيار"), alone() ? S.t("السؤال التالي") : S.t("الترتيب"), S.t("رجوع"), S.t("إيقاف مؤقت")); return; }
+        if (reveal) { hints(S.t("اختيار"), alone() ? S.t("السؤال الجاي") : S.t("الترتيب"), S.t("رجوع"), S.t("إيقاف مؤقت")); return; }
         // everyone in the round along the bottom: dim until their phone has answered
         List<QuizRoom.Player> in = new ArrayList<>(); for (QuizRoom.Player p : ps) if (!p.left && !p.waiting) in.add(p);
         float each = Math.min(230, 1728f / Math.max(1, in.size())), left = 960 + each * in.size() / 2f;
@@ -385,7 +385,7 @@ public class QuizActivity extends GameActivity {
         GameScore s = new GameScore(n); String[] nm = new String[n]; int[] w = new int[n]; seatColours = new int[n];
         for (int i = 0; i < n; i++) { QuizRoom.Player p = r.get(i); s.points[i] = p.score; s.last[i] = p.lastPoints; nm[i] = p.name; w[i] = look(p); seatColours[i] = colour(p); }
         scores(S.t("الترتيب"), S.t("بعد السؤال %s من %s", num(room.index + 1), num(room.total())), s, nm, w, true, -1);
-        hints(S.t("اختيار"), room.index + 1 >= room.total() ? S.t("النتيجة النهائية") : S.t("السؤال التالي"), S.t("رجوع"), S.t("إيقاف مؤقت"));
+        hints(S.t("اختيار"), room.index + 1 >= room.total() ? S.t("النتيجة النهائية") : S.t("السؤال الجاي"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
     private int[] seatColours = new int[0];
     @Override protected int playerColour(int p) { return room != null && p < seatColours.length ? seatColours[p] : super.playerColour(p); }
@@ -394,7 +394,7 @@ public class QuizActivity extends GameActivity {
         gameGround(); List<QuizRoom.Player> r = room.ranked(); int n = r.size(); boolean won = n > 0 && r.get(0).score > 0;
         String[] nm = new String[n], pt = new String[n]; int[] w = new int[n], rank = new int[n], order = new int[n];
         for (int i = 0; i < n; i++) { QuizRoom.Player p = r.get(i); nm[i] = p.name; pt[i] = pointsWord(p.score); w[i] = look(p); rank[i] = p.rank; order[i] = i; }
-        String sub = n == 0 ? null : !won ? n > 1 ? S.t("لا فائز هذه المرة") : null : n > 1 && r.get(1).score == r.get(0).score ? S.t("تعادل في المركز الأول") : n > 1 ? S.t("الفوز لـ %s", r.get(0).name) : null;
+        String sub = n == 0 ? null : !won ? n > 1 ? S.t("ما فاز أحد هالمرة") : null : n > 1 && r.get(1).score == r.get(0).score ? S.t("تعادل في المركز الأول") : n > 1 ? S.t("الفوز لـ %s", r.get(0).name) : null;
         stage(S.t("خلصت اللعبة"), sub, more, nm, pt, w, rank, order, won, sel);
         if (n > 3) hints("◀ ▶", S.t("الاختيار"), "▼", S.t("الترتيب الكامل")); else hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }

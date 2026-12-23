@@ -21,7 +21,7 @@ import sa.urtv.screensaver.games.hive.HiveGame;
 
 /**
  * «خلية الحروف» (games/letter-hive/SPEC.md, docs/GAMES-KIT.md, docs/GAMES-LOOK.md): two teams, one remote. The board is 5 rows of 5 hexagons and fills the screen; the team in
- * turn moves over it and presses OK on a letter, answers its question aloud, OK shows the answer and the host says «صح» or «خطأ». The first team to join its
+ * turn moves over it and presses OK on a letter, answers its question aloud, OK shows the answer and the host says «صح» or «غلط». The first team to join its
  * two sides wins. The rules are HiveGame (plain Java, tests/HiveTest.java); this class only draws and passes the keys on.
  */
 public class LetterHiveActivity extends GameActivity {
@@ -84,7 +84,7 @@ public class LetterHiveActivity extends GameActivity {
     @Override protected GameChips lobbyChips() { return chips; }
     private void start() {
         if (chips.picked("phones") == 1) {
-            if (!allHere()) { closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); return; }   // all here: «العب مرة أخرى» with the same people
+            if (!allHere()) { closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); return; }   // all here: «العب من جديد» with the same people
         } else closePhones();   // the switch is off: the remote plays alone, as it always did
         begin();
     }
@@ -186,7 +186,7 @@ public class LetterHiveActivity extends GameActivity {
             int b = phones.room.firstReplied();
             if (b >= 0) {   // the first phone to buzz: its team answers; the other phones are told
                 buzzed = b; play(QuizSound.CHIME);
-                for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.WAIT, names[teamOf(i)], i == b ? S.t("أنت أول واحد! جاوب بصوت عالٍ") : S.t("أول ضغطة من %s", phones.room.name(b)), "", null, null, -1);
+                for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.WAIT, names[teamOf(i)], i == b ? S.t("أنت أول واحد! جاوب بصوت عالي") : S.t("أول ضغطة من %s", phones.room.name(b)), "", null, null, -1);
                 redraw();
             }
         }
@@ -252,9 +252,9 @@ public class LetterHiveActivity extends GameActivity {
         drawn = ph; drawnUp = game.timeUp();
         boolean judge = ph == HiveGame.Phase.JUDGE, first = buzzed >= 0 && onPhones();
         String who = names[first ? teamOf(buzzed) : game.answering() - 1], letter = String.valueOf(q.letter); float x = MID_X, w = MID_W;
-        String meta = judge ? S.t("حرف %s، من جاوب؟", letter) : game.timeUp() ? S.t("انتهى الوقت") : ph == HiveGame.Phase.STEAL ? S.t("حرف %s، فرصة %s", letter, who) : S.t("حرف %s، دور %s", letter, who);
+        String meta = judge ? S.t("حرف %s، من جاوب؟", letter) : game.timeUp() ? S.t("خلص الوقت") : ph == HiveGame.Phase.STEAL ? S.t("حرف %s، فرصة %s", letter, who) : S.t("حرف %s، دور %s", letter, who);
         String words = q.kind == HiveGame.Kind.BANK ? digits(q.item.q[en ? 1 : 0])
-            : q.kind == HiveGame.Kind.CATEGORY ? S.t("اذكر دولة أو مدينة أو حيوانًا يبدأ بحرف %s", letter) : S.t("اذكر اسمًا يبدأ بحرف %s", letter);
+            : q.kind == HiveGame.Kind.CATEGORY ? S.t("قل دولة أو مدينة أو حيوان يبدأ بحرف %s", letter) : S.t("قل اسم يبدأ بحرف %s", letter);
         sides(names, new String[] {S.t("الحروف: %s", num(cells(0))), S.t("الحروف: %s", num(cells(1)))}, this.who, judge ? sel < 2 ? sel : -1 : first ? teamOf(buzzed) : game.answering() - 1, judge ? GamePeople.WON : GamePeople.THINK);
         root.addView(centered(meta, fitLine(meta, 66, w), GameLook.LAMP, true), at(w, 110, x, 78));
         root.addView(card(words, 76, GameLook.CARD, w, 300, 4), at(w, 300, x, 196));
@@ -267,7 +267,7 @@ public class LetterHiveActivity extends GameActivity {
         } else if (judge && q.kind == HiveGame.Kind.BANK) {
             TextView a = card(digits(q.item.a[en ? 1 : 0]), 110, GameLook.GOLD, w, 236, 2); root.addView(a, at(w, 236, x, 536));
         } else {
-            String line = !judge ? (first ? S.t("أول ضغطة من %s: %s", phones.room.name(buzzed), names[teamOf(buzzed)]) : onPhones() ? S.t("اللي يعرف يضغط من جواله أول") : S.t("جاوبوا بصوت مسموع")) : S.t("الحكم لكم: أي جواب صحيح يُحسب");
+            String line = !judge ? (first ? S.t("أول ضغطة من %s: %s", phones.room.name(buzzed), names[teamOf(buzzed)]) : onPhones() ? S.t("اللي يعرف يضغط من جواله أول") : S.t("جاوبوا بصوت عالي")) : S.t("الحكم لكم: أي جواب صح ينحسب");
             root.addView(centered(line, fitLine(line, 60, w), GameLook.WHITE, true), at(w, 100, x, judge && q.kind == HiveGame.Kind.CATEGORY ? 520 : 600));
             if (judge && q.kind == HiveGame.Kind.CATEGORY) { String ex = S.t("أمثلة: %s", android.text.TextUtils.join(en ? ", " : "، ", q.hints)); root.addView(card(ex, 56, GameLook.GOLD, w, 164, 2), at(w, 164, x, 626)); }
         }

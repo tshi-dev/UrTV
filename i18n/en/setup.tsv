@@ -128,13 +128,13 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 ما انقبل الرمز. اكتب الرمز الجديد الظاهر على التلفزيون.	The code was not accepted. Type the new code the TV shows.
 ما قدرنا نقرن. جرّب من جديد.	Could not pair. Try again.
 اضغط ابدأ الإقران.	Press Start pairing.
-إقران التلفزيون من الجوال	Pair the TV from the phone
+ربط التلفزيون من الجوال	Pair the TV from the phone
 هذا التلفزيون ما عرض سؤال السماح بتصحيح USB لتطبيقنا. نقدر نقرنه بالتصحيح اللاسلكي، وتحتاج جوالك لأن رمز الإقران يظهر في نافذة لازم تبقى مفتوحة.	This TV did not ask to allow USB debugging for our app. We can pair it by wireless debugging; you need your phone, because the pairing code shows in a window that has to stay open.
 الإقران اللاسلكي يحتاج إضافات تلفزيونك. ثبّتها أول (ما تحتاج كمبيوتر)، وبعدها ارجع هنا.	Wireless pairing needs UrTV Extras. Install it first (no computer needed), then come back here.
 ثبّت إضافات تلفزيونك	Install UrTV Extras
 ١. اضغط ابدأ الإقران، وافتح صفحة الجوال وامسح رمزها (لو جوالك متصل ما تحتاج).	1. Press Start pairing, and open the phone page and scan its code (not needed if your phone is connected).
 ٢. من خيارات المطوّر شغّل تصحيح الأخطاء اللاسلكي ثم اضغط إقران الجهاز برمز الإقران. يظهر رمز من ٦ أرقام: اترك النافذة مفتوحة.	2. In Developer options turn on Wireless debugging, then press Pair device with pairing code. A 6-digit code appears: leave the window open.
-٣. في صفحة الجوال افتح إقران التلفزيون واكتب الرمز.	3. On the phone page open Pair the TV and type the code.
+٣. في صفحة الجوال افتح ربط التلفزيون واكتب الرمز.	3. On the phone page open Pair the TV and type the code.
 ٤. ارجع هنا بزر الرجوع، ونفحص من جديد وحدنا.	4. Come back here with Back, and we check again by ourselves.
 ابدأ الإقران	Start pairing
 افتح خيارات المطوّر	Open Developer options

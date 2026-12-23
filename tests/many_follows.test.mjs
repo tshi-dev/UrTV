@@ -90,7 +90,7 @@ for (const [lowram, max] of [['', 48], ['&lowram=1', 24]]) {   // the bar on the
   const { p, ctx, errors } = await open(`teams=${TEAMS.slice(0, 20).join(',')}&matchpage=1`, { init: host });
   const step = () => p.evaluate(() => { mpFollowTeam('999001'); return { note: MP.note, calls: window.__calls.slice() }; });
   const a = await step();
-  check('past 20 clubs, the first OK: the warning, nothing followed', a.note.includes('إضافة أكثر من ٢٠ قد تبطّئ التلفزيون إذا كان ضعيف') && !a.calls.some(c => c.startsWith('follow')), JSON.stringify(a));
+  check('past 20 clubs, the first OK: the warning, nothing followed', a.note.includes('أكثر من ٢٠ ممكن يبطّئ التلفزيون إذا كان ضعيف') && !a.calls.some(c => c.startsWith('follow')), JSON.stringify(a));
   const b = await step();
   check('the second OK is «أضف»: the app remembers it and the club is followed (no third OK)', b.calls.includes('warned:teams') && b.calls.includes('follow:999001'), JSON.stringify(b));
   const c = await p.evaluate(() => { window.__calls = []; mpFollowTeam('999002'); mpFollowTeam('999002'); return { calls: window.__calls, note: MP.note }; });
@@ -98,7 +98,7 @@ for (const [lowram, max] of [['', 48], ['&lowram=1', 24]]) {   // the bar on the
   const d = await p.evaluate(() => { window.__state = 'full'; window.__calls = []; mpFollowTeam('999003'); mpFollowTeam('999003'); return { calls: window.__calls, note: MP.note }; });
   check('at the ceiling: the words that say so, never a silent no', d.note.includes('٤٠') && !d.calls.some(x => x.startsWith('follow')), JSON.stringify(d));
   const e = await p.evaluate(() => { window.__state = 'warn'; window.__calls = []; mpFollowLeague({ id: '5099', ar: 'دوري', en: 'X League' }); return { calls: window.__calls, note: MP.note }; });
-  check('a league past 8: its own warning', e.note.includes('إضافة أكثر من ٨') && e.calls.includes('check:leagues') && !e.calls.some(x => x.startsWith('league:')), JSON.stringify(e));
+  check('a league past 8: its own warning', e.note.includes('أكثر من ٨ ممكن يبطّئ') && e.calls.includes('check:leagues') && !e.calls.some(x => x.startsWith('league:')), JSON.stringify(e));
   check('no script error', !errors.length, errors.join('|'));
   await ctx.close();
   const old = `window.UrtvMatches = { follow: () => (window.__f = 1, true), unfollow: () => true };`;   // an older screensaver: no followCheck

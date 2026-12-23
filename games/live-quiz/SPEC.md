@@ -10,7 +10,7 @@ The one game that **needs phones**: everyone answers the same question on their 
 ## Look and sound rules (so it stays ours)
 - The four answers are marked by **the Arabic letters أ ب ج د** on tiles in four of our own palette colours; no triangle, diamond, circle and square set, and no red, blue, yellow, green quartet in that order. The designer picks the four hues from the games palette in design/43b.
 - Our own sound set: a short tick for the timer in the last 5 seconds, a soft chime for a correct reveal, a low note for a miss, a short fanfare for the podium. Original, no melody borrowed from any show; all can be muted.
-- Wording is ours: «جاهزين؟», «انطلقوا», «سجّلنا جوابك», «انتهى الوقت».
+- Wording is ours: «جاهزين؟», «انطلقوا», «سجّلنا جوابك», «خلص الوقت».
 
 ## Join
 1. On the TV: games hub, tile «الأسرع», ready screen. The TV starts a **game-only server** on the local network and shows a QR code, the web address and a **short room code** (4 digits, random for each game), under the list of joined players.
@@ -39,7 +39,7 @@ The one game that **needs phones**: everyone answers the same question on their 
 
 ## End
 - After the last reveal: the **podium** with the top 3 (confetti, our fanfare), then the full list scrolling.
-- «العب مرة أخرى» keeps the players connected with their scores reset to 0 and the chips as they were; «تغيير الإعدادات» goes back to the chips; «خروج» closes the room.
+- «العب من جديد» keeps the players connected with their scores reset to 0 and the chips as they were; «تغيير الإعدادات» goes back to the chips; «خروج» closes the room.
 
 ## No phones fallback
 The game **needs phones**. If fewer than 2 phones have joined after 60 seconds (or the TV has no network), the TV says «هذي اللعبة تحتاج جوالات» and offers **«سؤال وجواب»** (the remote-only quiz, `games/COMMON.md`) with the same chips. The hub tile carries a phone icon and the caption «بالجوالات» so nobody starts it by mistake.

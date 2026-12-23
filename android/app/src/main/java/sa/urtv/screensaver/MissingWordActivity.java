@@ -10,7 +10,7 @@ import java.util.Random;
 /**
  * «الكلمة المفقودة» on the TV (games/missing-word/SPEC.md, the remote-only flow; the rules, the picking and the data check are MissingWord, the screens
  * the kit's blocks: docs/GAMES-KIT.md, docs/GAMES-LOOK.md). The teams stand at the two sides and the statement on a card between them, with a dashed box for the hidden word; the team in turn says the
- * word aloud, OK shows it, and the host says how it went: «صح», «خطأ», or, with «الخطف» on, the next team that said it right before the reveal.
+ * word aloud, OK shows it, and the host says how it went: «صح», «غلط», or, with «الخطف» on, the next team that said it right before the reveal.
  */
 public class MissingWordActivity extends GameActivity {
     enum Screen { SETUP, LOBBY, ASK, SHOWN, END }
@@ -79,14 +79,14 @@ public class MissingWordActivity extends GameActivity {
     @Override protected GameChips lobbyChips() { return chips; }
     private void start() {
         if (chips.picked("phones") == 1) {
-            if (allHere()) { begin(phones.room.count(), phones.room.names().toArray(new String[0])); return; }   // «العب مرة أخرى» with the same people
+            if (allHere()) { begin(phones.room.count(), phones.room.names().toArray(new String[0])); return; }   // «العب من جديد» with the same people
             closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); return;
         }
         closePhones();   // the switch is off: the remote plays alone, as it always did
         begin(TEAMS[chips.picked("teams")], null);
     }
     private void startWithPhones() {
-        String[] in = takeSeats(1, TEAMS[TEAMS.length - 1], S.t("اللعبة تتسع لأربعة فرق")); if (in == null) return;
+        String[] in = takeSeats(1, TEAMS[TEAMS.length - 1], S.t("اللعبة تاخذ أربعة فرق")); if (in == null) return;
         begin(in.length, in);
     }
     private void begin(int teams, String[] phoneNames) {
@@ -144,7 +144,7 @@ public class MissingWordActivity extends GameActivity {
                 int n = game.canSteal() ? 3 : 2;
                 int v = keyButtons(sel, n, ok, dx);
                 if (v >= 0) { if (v != sel) { sel = v; redraw(); } return; }
-                int pick = -1 - v;   // the buttons from the start: «صح», («خطف»), «خطأ»
+                int pick = -1 - v;   // the buttons from the start: «صح», («خطف»), «غلط»
                 int verdict = pick == 0 ? MissingWord.Engine.CORRECT : pick == n - 1 ? MissingWord.Engine.WRONG : MissingWord.Engine.STOLEN;
                 game.judge(verdict);
                 if (game.phase == MissingWord.Engine.Phase.END) end(true);
@@ -184,16 +184,16 @@ public class MissingWordActivity extends GameActivity {
         TextView c = card(blanked(words, MissingWord.BLANK, word, game.hinted ? it.firstLetter(en) : null, shown), 84, GameLook.CARD, w, 344, 4); root.addView(c, at(w, 344, x, 196)); if (shown) scene.pop(c);
         if (!shown) {
             long total = MissingWord.SECONDS[chips.picked("time")] * 1000L; bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 562), GameLook.soft(GameLook.WORD, 0x66), total); bar.set(timeUp ? 0 : clock.leftMs(System.currentTimeMillis()));
-            String line = timeUp ? S.t("انتهى الوقت") : onPhones() ? S.t("الكلمة تنكتب في جوال %s", team) : S.t("قولوا الكلمة بصوت عالٍ");
+            String line = timeUp ? S.t("خلص الوقت") : onPhones() ? S.t("الكلمة تنكتب في جوال %s", team) : S.t("قولوا الكلمة بصوت عالي");
             root.addView(centered(line, fitLine(line, 56, w), timeUp ? GameLook.LAMP : GameLook.WHITE, true), at(w, 90, x, 596));
             String[] l = {S.t("اكشف الكلمة"), game.hinted ? S.t("أول حرف ظاهر") : S.t("تلميح بنصف النقاط")};
             pills(l, sel, x, w, 712); if (game.hinted) root.getChildAt(root.getChildCount() - 1).setAlpha(.5f);
             hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), sel == 0 ? S.t("اكشف الكلمة") : S.t("تلميح"), S.t("رجوع"), S.t("إيقاف مؤقت"));
         } else {
-            String line = one ? S.t("هل قلتم الكلمة؟ صح بـ %s نقاط", num(game.worth())) : S.t("جواب %s صحيح؟ صح بـ %s نقاط", team, num(game.worth()));
+            String line = one ? S.t("قلتوا الكلمة؟ الصح بـ %s نقاط", num(game.worth())) : S.t("جواب %s صح؟ الصح بـ %s نقاط", team, num(game.worth()));
             root.addView(centered(line, fitLine(line, 56, w), GameLook.WHITE, true), at(w, 90, x, typed == null ? 580 : 556));
             if (typed != null) { String t = S.t("جواب %s: %s", team, typed); root.addView(centered(clip(t, 44, w - 40), 44, GameLook.LAMP, false), at(w, 70, x, 636)); }
-            pills(game.canSteal() ? new String[]{S.t("صح"), S.t("خطف %s", names[game.stealer()]), S.t("خطأ")} : new String[]{S.t("صح"), S.t("خطأ")}, sel, x, w, 712);
+            pills(game.canSteal() ? new String[]{S.t("صح"), S.t("خطف %s", names[game.stealer()]), S.t("غلط")} : new String[]{S.t("صح"), S.t("غلط")}, sel, x, w, 712);
             hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("إيقاف مؤقت"));
         }
         if (!one) root.addView(centered(count, 42, GameLook.LAMP, false), at(w, 66, x, 868));

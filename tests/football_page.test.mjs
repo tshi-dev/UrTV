@@ -276,7 +276,7 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
   const { p, ctx } = await open('city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&teams=136013&matchpage=1&tour=1', { rows: ROWS, height: 1080, tour: { ...TOUR, delay: 6000 } });
   await p.waitForSelector('#mp-list section[data-g="more"]', { timeout: 4000 }).catch(() => {});
   const line = await p.$eval('#mp-list section[data-g="more"]', x => x.textContent).catch(() => '');
-  check('tournaments: until the first load answers, the section says «جارٍ التحميل…»', /مباريات اليوم وبكرة/.test(line) && /جارٍ التحميل/.test(line), line);
+  check('tournaments: until the first load answers, the section says «جاري التحميل…»', /مباريات اليوم وبكرة/.test(line) && /جاري التحميل/.test(line), line);
   await ctx.close();
 }
 // ---- no duplicates, ever: one game in the team's copy, the league's file and the tournaments file (another id for the same day and clubs there), and a league added after a team of it was followed
@@ -459,9 +459,9 @@ const TOUR = { updated: '2026-11-04T03:00:00Z', names: { '4490': 'دوري ال�
   const w3 = await p.evaluate(() => { const ev = { ...MP.detail, idLeague: '4328' }; window.UrtvMatches = { appOf: () => 'x', open: () => true, follow: () => true, remind: () => true, unfollow: () => true }; mpOpen(ev); return [...document.querySelectorAll('.mdb button')].map(b => b.dataset.k); });
   check('matches page: a competition with no verified row (the Premier League here) never shows «شاهد على …», installed or not', JSON.stringify(w3) === '["remind","follow"]', JSON.stringify(w3));
   const w4 = await p.evaluate(() => { CONFIG.teamIds.push(String(MP.detail.idHomeTeam), String(MP.detail.idAwayTeam)); window.UrtvMatches = { appOf: () => '', unfollow: id => (window.__unf = id, true), remind: () => true, follow: () => true, open: () => true }; mpOpen(MP.detail); return [...document.querySelectorAll('.mdb button')].map(b => [b.dataset.k, b.textContent.trim()]); });
-  check('matches page: both teams already followed: «أزل … من فرقي» instead of the add button', w4.length === 2 && w4[1][0] === 'unfollow' && /^أزل .+ من فرقي$/.test(w4[1][1]), JSON.stringify(w4));
+  check('matches page: both teams already followed: «شيل … من فرقي» instead of the add button', w4.length === 2 && w4[1][0] === 'unfollow' && /^شيل .+ من فرقي$/.test(w4[1][1]), JSON.stringify(w4));
   await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('Enter'); await p.keyboard.press('Enter');   // the first OK asks, the second removes
-  check('matches page: OK on the ringed «أزل … من فرقي» removes exactly that team (nothing else)', await p.evaluate(() => window.__unf === String(MP.detail.idHomeTeam) && window.__fol === undefined), '');
+  check('matches page: OK on the ringed «شيل … من فرقي» removes exactly that team (nothing else)', await p.evaluate(() => window.__unf === String(MP.detail.idHomeTeam) && window.__fol === undefined), '');
   await p.evaluate(() => { CONFIG.teamIds = CONFIG.teamIds.filter(x => x !== String(MP.detail.idAwayTeam) && x !== String(MP.detail.idHomeTeam)); delete window.UrtvMatches; });
   check('matches page: Back closes the card first, then leaves', await p.evaluate(() => mpBack() === 'closed' && mpBack() === 'out'));
   await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowUp');

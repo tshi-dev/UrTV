@@ -30,7 +30,7 @@ CHOICES = {
     "الأفق يتبع الوقت": (None, None, "sceneByTime"),
     "الأفق يتبع الطقس": (None, None, "sceneByWeather"),
     "شكل البطاقة": ("CARD_STYLES", None, "cardStyle"),
-    "وقت من الليل": ("NIGHT_LINES", None, "nightLine"),
+    "أوقات الليل": ("NIGHT_LINES", None, "nightLine"),
     "الذهب بالعيار": ("GOLD_CARDS", None, "goldCard"),
     "شكل آخر المباريات": ("FORM_STYLES", None, "formStyle"),
     "حجم البطاقات": ("CARD_SIZES", "CARD_SIZE_NAMES", "cardSize"),

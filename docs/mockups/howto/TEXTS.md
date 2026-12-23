@@ -12,88 +12,88 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 1. اختاروا الفئة والمستوى وعدد الأسئلة بالأسهم وزر اختيار، ثم افتحوا الغرفة. / Pick the category, level and number of questions, then open the room.
 2. كل لاعب يمسح الرمز أو يفتح العنوان في جواله ويكتب اسمه. / Each player scans the code or opens the address on their phone and types a name.
 3. اضغطوا ابدأ. بالجوالات لكل سؤال 20 ثانية، وبالريموت تختارون الوقت. وتقدر تلعب لحالك وتكسر رقمك. / Start. On phones each question has 20 seconds; with the remote you choose the time. You can also play alone and beat your own best.
-4. اضغط جوابًا في جوالك: الضغطة الأولى تقفله. السؤال ينتهي قبل الوقت إذا جاوب الجميع. / Tap an answer on your phone: the first tap locks it. The question ends early when everyone has answered.
+4. اضغط الجواب في جوالك، وأول ضغطة هي اللي تنحسب. إذا جاوب الكل يخلص السؤال بدري. / Tap the answer on your phone; the first tap is the one that counts. When everyone has answered, the question ends early.
 **بالجوالات** كل واحد يجاوب من جواله، والأسرع ياخذ أكثر. وبريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يأكده، والصح بنقطة. / Everyone answers on their own phone and the fastest gets the most. With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it, and a right one is a point.
-**النقاط** الجواب الصحيح 500 + حتى 500 حسب الوقت الباقي. ثلاث إجابات صحيحة متتالية: +50، والرابعة +100، والخامسة وما بعدها +150. الخطأ أو عدم الجواب: صفر. / A right answer is 500 plus up to 500 for the time left; a streak adds 50, 100, then 150. Wrong or none: 0.
-**النهاية** بعد آخر سؤال تظهر منصة أول ثلاثة (▼ للقائمة كاملة)، وبعدها تلعبون مرة أخرى أو تغيّرون الإعدادات أو تخرجون. / After the last question: the podium of the first three (▼ for the full list), then play again, change settings or exit.
+**النقاط** الجواب الصح 500، ومعه لين 500 حسب الوقت الباقي. ثلاث إجابات صح ورا بعض: +50، والرابعة +100، والخامسة وما بعدها +150. الغلط أو بدون جواب: صفر. / A right answer is 500, plus up to 500 for the time left. Three right in a row: +50, the fourth +100, the fifth and on +150. Wrong or no answer: 0.
+**النهاية** بعد آخر سؤال يطلع أول ثلاثة (▼ للقائمة كاملة)، وبعدها تلعبون من جديد أو تغيّرون الإعدادات أو تطلعون. / After the last question the top three show (▼ for the full list). Then play again, change the settings or leave.
 
 ## 2. خمس خانات (Five Boxes)
-**الهدف** لكل حرف تظهر خانات (حيوان، نبات، جماد، بلاد، اسم): اكتبوا كلمة لكل خانة تبدأ بالحرف قبل الآخرين. / A letter appears; fill every box (animal, plant, thing, country, name) with a word starting with it.
+**الهدف** يطلع حرف ومعه خانات (حيوان، نبات، جماد، بلاد، اسم): اكتبوا لكل خانة كلمة تبدأ بالحرف قبل غيركم. / A letter comes up with boxes (animal, plant, object, country, name). Write a word for each box that starts with the letter, before the others.
 **كيف تلعب**
 1. اختاروا الجولات والوقت ونوع اللعب (فرق أو أفراد) ثم اضغطوا ابدأ. / Pick rounds, time and teams or individuals, then start.
 2. الحرف يلف ثم يوقف: اكتبوا على ورقة أو قولوا أجوبتكم. / The letter spins and stops: write on paper, or just say your answers.
 3. من يخلّص أول يضغط زر اختيار ويقول خلّصنا، ثم تختارون من خلّص أول. / Whoever finishes first presses OK; then you pick who it was.
-4. تُكشف الخانات واحدة واحدة: اتفقوا بصوت عالٍ، وعلّموا جواب كل فريق بزر اختيار: صحيحة أو مكررة أو بدون. وزر أمثلة يُظهر أمثلة للحرف. / The boxes are revealed one by one: agree aloud and mark each team valid, same, or none. «أمثلة» shows samples.
-**بالجوالات** كل جوال لاعب: يكتب إجاباته، وتظهر على التلفزيون عند الكشف، ويقترح اللعب أحكامًا أولية يغيّرها المضيف. / Each phone is a player and types its answers; they show at the reveal with a first guess of the marks that the host can change.
-**النقاط** 10 لإجابة صحيحة لم يكتبها غيرك، 5 إذا كتبها غيرك أيضًا، صفر لا شيء. من خلّص أول وكل خاناته صحيحة: +5. / 10 for a valid answer nobody else gave, 5 if another side gave it too, 0 for none; +5 for the first to finish with every box valid.
-**النهاية** بعد آخر جولة (3 أو 5 أو 8) يفوز الأعلى نقاطًا؛ التعادل في المركز الأول تحسمه جولة فاصلة بخانة واحدة. / After the last round (3, 5 or 8) the highest score wins; a tie for first is settled by one tie-break round.
+4. نكشف الخانات وحدة وحدة: اتفقوا بصوت عالي، وعلّموا على جواب كل فريق بزر اختيار: صحيحة أو مكررة أو بدون. وزر أمثلة يساعدكم. / The boxes open one by one. Agree out loud and mark each team's answer with OK: right, same or none. The Examples button helps you.
+**بالجوالات** كل واحد يكتب إجاباته في جواله، وتطلع وقت الكشف على التلفزيون. اللعبة تحكم، واللي معه الريموت يغيّر. / Everyone types answers on their own phone, and they show on the TV at the reveal. The game marks them, and whoever has the remote can change a mark.
+**النقاط** 10 للجواب الصح اللي ما كتبه غيرك، 5 إذا كتبه غيرك، صفر إذا ما فيه جواب. واللي يخلّص أول وكله صح: +5. / 10 for a right answer nobody else wrote, 5 if someone else wrote it too, 0 for no answer. The first to finish with everything right: +5.
+**النهاية** بعد آخر جولة (3 أو 5 أو 8) يفوز الأعلى نقاط. وإذا تعادلتوا على الأول، تحسمها جولة زيادة بخانة وحدة. / After the last round (3, 5 or 8) the highest score wins. If you tie for first, one extra round with one box settles it.
 
 ## 3. الكلمة المفقودة (The Missing Word)
 **الهدف** جملة ناقصة كلمة: قولوا الكلمة الصحيحة. / A sentence with a word missing: say the word.
 **كيف تلعب**
 1. اختاروا النوع (حكمة ومثل، معلومة) وعدد الفرق والأسئلة والوقت، ثم اضغطوا ابدأ. وتقدر تلعب لحالك وتكسر رقمك. / Choose the kind (sayings, facts), the number of teams, the questions and the time, then Start. You can also play on your own and beat your best.
-2. تظهر الجملة وفيها فراغ. الفريق صاحب الدور يقول الكلمة بصوت عالٍ في الوقت المحدد. / The sentence shows with a blank; the team in turn says the word aloud in time.
-3. زر تلميح (مرة لكل سؤال) يُظهر أول حرف، وزر اكشف الكلمة يُظهر الجواب. / «تلميح» (once a question) shows the first letter; reveal shows the answer.
-4. يعلّم المضيف الجواب صح أو خطأ، ومع الخطف يجرّب الفريق التالي. / The host marks right or wrong; with steal on, the next team tries.
-**بالجوالات** كل جوال فريق: يكتب الكلمة بنفسه، والجواب الصحيح يُحتسب فورًا، وغيره يحكم فيه المضيف. / Each phone is a team and types the word; a right word is marked at once, any other goes to the host.
-**النقاط** صح: 10 نقاط، وبعد التلميح 5. الخطف: 5 للفريق الذي خطف. / Right: 10, after the hint 5; a steal: 5.
+2. تطلع جملة وفيها فراغ، والفريق اللي عليه الدور يقول الكلمة قبل ما يخلص الوقت. / A sentence comes up with a blank, and the team whose turn it is says the word before the time runs out.
+3. زر تلميح (مرة لكل سؤال) يبيّن أول حرف، وزر اكشف الكلمة يبيّن الجواب. / The Hint button (once a question) shows the first letter, and Show the word shows the answer.
+4. اللي معه الريموت يختار صح أو غلط، ومع الخطف يجرّب فريق ثاني. / Whoever has the remote marks it right or wrong. With steal on, another team tries.
+**بالجوالات** كل فريق يكتب الكلمة من جواله. الصح ينحسب على طول، وغيره يحكم فيه اللي معه الريموت. / Each team types the word on its phone. A right word counts at once; whoever has the remote judges the rest.
+**النقاط** صح: 10 نقاط، وبعد التلميح 5. الخطف: 5 للفريق اللي خطف. / Right: 10 points, 5 after the hint. Steal: 5 to the team that stole it.
 **النهاية** بعد آخر سؤال (5 أو 10 أو 15) يفوز الأعلى نقاطًا. / After the last question (5, 10 or 15) the highest score wins.
 
 ## 4. واحد مو معنا (The Odd One Out)
-**الهدف** الكل يعرف الكلمة إلا واحد: اكشفوه، أو إن كنت أنت هو فاخفِ أنك لا تعرفها. / Everyone knows the word but one: find them, or if it is you, hide that you do not know it.
+**الهدف** الكل يعرف الكلمة إلا واحد. اكشفوه، وإذا كنت أنت هو لا تبيّن إنك ما تدري. / Everyone knows the word but one. Find them, and if it is you, don't show that you don't know it.
 **كيف تلعب**
 1. من 3 إلى 10 لاعبين، ثم اختاروا الجولات والكلام (لفّة أو لفّتان) واضغطوا ابدأ. / 3 to 10 players, rounds and talk laps, then start.
-2. الريموت يمشي بين اللاعبين: كل واحد يشوف كلمته وحده ويخفيها بزر اختيار. الذي برا السالفة يشوف الموضوع فقط. / The remote goes round: each sees their word alone (OK hides it). The odd one sees only the topic.
+2. الريموت يمشي بين اللاعبين: كل واحد يشوف كلمته وحده ويخفيها بزر اختيار. اللي برا السالفة يشوف الموضوع بس. / The remote goes round: each one sees their word alone and hides it with OK. The odd one sees only the topic.
 3. كل واحد يتكلم عن الكلمة بدون أن يقولها، وزر اختيار ينقل الدور. / Each talks about the word without saying it; OK moves on.
-4. يشير الجميع على من يظنونه، والمضيف يختار اللي عليه أصابع أكثر، أو ما اتفقنا إذا اختلفتوا. / Everyone points; the host picks the most pointed at (or «ما اتفقنا»).
+4. الكل يأشّر على اللي يشك فيه، واختاروا اللي عليه أصابع أكثر، أو ما اتفقنا إذا اختلفتوا. / Everyone points at who they suspect. Pick the most pointed at, or We can't agree when you are split.
 5. إذا انكشف يحاول تخمين الكلمة. / If caught, the odd one guesses the word.
-**بالجوالات** كل جوال يشوف كلمته فورًا، والتصويت من الجوالات. / Each phone shows its own word at once and the vote is on the phones.
-**النقاط** انكشف وأخطأ التخمين: نقطة لكل لاعب آخر. انكشف وأصاب: نقطة له. لم ينكشف: نقطتان له. / Caught and wrong: 1 to every other player. Caught but right: 1 to the odd one. Not caught: 2 to the odd one.
-**النهاية** بعد آخر جولة (3 أو 5) يفوز الأعلى؛ التعادل يتشاركونه. / After the last round (3 or 5) the highest wins; ties share.
+**بالجوالات** كل واحد يشوف كلمته في جواله، ويصوّت منه. / Everyone sees their word on their phone, and votes there.
+**النقاط** انكشف وخمّن غلط: نقطة لكل واحد غيره. انكشف وخمّن صح: نقطة له. ما انكشف: نقطتين له. / Caught and guessed wrong: 1 point to each of the others. Caught but guessed right: 1 to the odd one. Not caught: 2 to the odd one.
+**النهاية** بعد آخر جولة (3 أو 5) يفوز الأعلى، والمتعادلين سوا. / After the last round (3 or 5) the highest score wins; a tie is shared.
 
 ## 5. بدون كلام (Charades)
-**الهدف** مثّل الكلمة (أو وصّفها) ليخمّنها فريقك قبل انتهاء الوقت. / Act (or describe) the word so your team guesses it before time is up.
+**الهدف** مثّل الكلمة (أو وصّفها) وفريقك يخمّن قبل لا يخلص الوقت. / Act the word (or describe it) and your team guesses before the time runs out.
 **كيف تلعب**
 1. اختاروا الطريقة (بدون كلام أو وصّف)، والفرق (2 إلى 4، أو كلكم سوا إذا كنتم قليل)، والوقت (45 أو 60 أو 90 ثانية)، ثم اضغطوا ابدأ. / Choose the way (No talking or Describe), the teams (2 to 4, or all together when you are few) and the time (45, 60 or 90 seconds), then press Start.
-2. من يمثّل يستلم الريموت ويشوف الكلمة وحده، ثم يخفيها بزر اختيار ويبدأ الوقت. / The actor takes the remote, sees the word alone, then OK hides it and starts the clock.
-3. زر اختيار = صح والكلمة التالية. ◀ = تخطّي (3 مرات في الدور). ▲ تُظهر الكلمة 3 ثوانٍ. ▼ = مخالفة (في طريقة وصّف إذا كانت مفعّلة). / OK = right and next word. ◀ = skip (3 a turn). ▲ shows the word for 3 seconds. ▼ = foul (in «وصّف» when on).
-**بالجوالات** الكلمة تظهر على جوال الممثل فقط، والتلفزيون لا يعرضها أبدًا. / The word shows only on the actor's phone, never on the TV.
-**النقاط** نقطة لكل كلمة صحيحة، والمخالفة تخصم نقطة (ليست أقل من صفر). / 1 per right word; a foul takes 1 off (never below 0).
+2. اللي يمثّل ياخذ الريموت ويشوف الكلمة وحده، ويخفيها بزر اختيار ويبدأ الوقت. / Whoever acts takes the remote and sees the word alone, then hides it with OK and the clock starts.
+3. زر اختيار = صح والكلمة الجاية. ◀ = تخطّي (3 مرات في الدور). ▲ تورّيك الكلمة 3 ثواني. ▼ = مخالفة (في وصّف إذا كانت مفعّلة). / OK = right and the next word. ◀ = skip (3 times a turn). ▲ shows the word for 3 seconds. ▼ = foul (in Describe It, when it is on).
+**بالجوالات** الكلمة تطلع على جوال الممثل بس، وما تطلع على التلفزيون. / The word shows only on the actor's phone, never on the TV.
+**النقاط** نقطة لكل كلمة صح، والمخالفة تنقص نقطة (وما تنزل عن الصفر). / A point for each right word. A foul takes 1 off, never below 0.
 **النهاية** كل فريق يلعب 3 أدوار. التعادل في الصدارة: كلمة واحدة لكل فريق متعادل في 30 ثانية. وإذا لعبتوا كلكم سوا: ثلاثة أدوار، والتلفزيون يحفظ أفضل نتيجة لكم. / Each team plays 3 turns. A tie for first: one word each in 30 seconds. Playing all together: three turns, and the TV keeps your best result.
 
 ## 6. خلية الحروف (Letter Hive)
-**الهدف** صلوا الجهتين المخصصتين لفريقكم على لوحة الخلايا السداسية قبل الفريق الآخر. / Connect your team's two sides of the hexagon board before the other team.
+**الهدف** وصّلوا بين جهتي فريقكم على لوحة الخلية قبل الفريق الثاني. / Connect your team's two sides of the board before the other team.
 **كيف تلعب**
-1. الفريق الأول يصل يمين اللوحة بيسارها، والثاني أعلاها بأسفلها. / The first team joins right to left, the second top to bottom.
-2. الفريق صاحب الدور يحرّك الإطار بالأسهم إلى خلية حرّة ويضغط اختيار، ويظهر سؤال جوابه يبدأ بحرف الخلية. / The team in turn moves the frame to a free cell and presses OK: a question appears whose answer starts with the cell's letter.
-3. جاوبوا بصوت عالٍ. زر خيارات يُظهر خيارات كلها تبدأ بحرف الخلية، وزر اكشف الجواب يُظهره. / Answer aloud. «خيارات» shows choices that all start with the cell's letter. Reveal shows the answer.
-4. المضيف يختار من جاوب صح والخلية له. وإذا اختار ما أحد تبقى الخلية حرّة. / The host picks who was right: the cell is theirs. «ما أحد»: it stays free.
+1. الفريق الأول يوصّل اليمين باليسار، والثاني يوصّل فوق بتحت. / The first team joins right to left, the second top to bottom.
+2. الفريق اللي عليه الدور يروح بالأسهم لخلية فاضية ويضغط اختيار، ويطلع سؤال جوابه يبدأ بحرف الخلية. / The team whose turn it is moves to a free cell with the arrows and presses OK. A question comes up whose answer starts with the cell's letter.
+3. جاوبوا بصوت عالي. زر خيارات فيه خيارات كلها تبدأ بحرف الخلية، وزر اكشف الجواب يبيّنه. / Answer out loud. The Options button gives choices that all start with the cell's letter, and Show the answer reveals it.
+4. اختاروا مين جاوب صح، والخلية له. وإذا اخترتوا ما أحد تبقى فاضية. / Pick who was right, and the cell is theirs. If it was nobody, the cell stays free.
 5. من جاوب صح يختار الحرف التالي (أو بالتناوب، حسب الإعداد). / Whoever was right picks the next letter (or by turns, per the setting).
-**بالجوالات** على كل سؤال أسرع من يضغط زر الجرس في جواله هو من يجاوب. الجوالات تأخذ الفريقين بالتناوب. / On each question the first phone to press the buzzer answers; phones take the two teams in turn.
-**النقاط** لا نقاط: اللوحة هي التي تحسم. / No points: the board decides.
-**النهاية** أول فريق يوصل سلسلة بين جهتيه يفوز، وتُضاء السلسلة. / The first team to complete a connected chain between its sides wins, and the chain lights up.
+**بالجوالات** في كل سؤال، أول واحد يضغط الجرس في جواله يجاوب. والجوالات تتوزع على الفريقين بالدور. / On each question, whoever presses the buzzer on their phone first answers. The phones are shared between the two teams in turn.
+**النقاط** بدون نقاط، واللوحة تحسم. / No points: the board decides.
+**النهاية** أول فريق يوصّل سلسلة بين جهتيه يفوز، وتضوي السلسلة. / The first team to join its two sides with a chain wins, and the chain lights up.
 
 ## 7. خمّن الكلمة (Guess the Word)
-**الهدف** خمّنوا كلمة عربية من خمسة حروف في عدد محدود من المحاولات (6 افتراضيًا). / Guess a five-letter Arabic word in a limited number of tries (6 by default).
+**الهدف** خمّنوا كلمة عربية من خمسة حروف، ولكم 6 محاولات إلا إذا غيّرتوها. / Guess a five-letter Arabic word. You have 6 tries unless you change that.
 **كيف تلعب**
-1. اختاروا المحاولات (6 أو 5 أو 7) والفئة (للجميع أو أطفال) ثم اضغطوا ابدأ. الكلمة يختارها التلفزيون ولا يراها أحد. / Pick tries and the audience, then start: the TV chooses the word and nobody sees it.
-2. حرّكوا الإطار على لوحة الحروف بالأسهم واكتبوا بزر اختيار. زر حذف يمسح حرفًا، وزر إدخال يرسل التخمين. / Move over the letter keyboard with the arrows and OK to type; «حذف» deletes, «إدخال» sends.
-3. بعد كل تخمين: أخضر = الحرف في مكانه، أصفر = في الكلمة في مكان آخر، رمادي = ليس فيها. / After each guess: green = right place, yellow = in the word elsewhere, grey = not in it.
-4. إذا كانت الكلمة غير معروفة يقول لكم التلفزيون، ولا تُحسب محاولة. / An unknown word says so and costs no try.
+1. اختاروا المحاولات (6 أو 5 أو 7) والفئة (للجميع أو أطفال) ثم اضغطوا ابدأ. التلفزيون يختار الكلمة وما يشوفها أحد. / Pick the tries (6, 5 or 7) and who it is for (everyone or kids), then press Start. The TV picks the word and nobody sees it.
+2. تنقّلوا بين الحروف بالأسهم واكتبوا بزر اختيار. زر حذف يمسح حرف، وزر إدخال يرسل التخمين. / Move between the letters with the arrows and type with OK. Delete removes a letter, Enter sends the guess.
+3. بعد كل تخمين: أخضر = الحرف في مكانه، أصفر = في الكلمة بس مو مكانه، رمادي = مو فيها. / After each guess: green = the letter is in its place, yellow = in the word but somewhere else, grey = not in it.
+4. إذا التلفزيون ما عرف الكلمة يقول لكم، وما تنحسب محاولة. / If the TV doesn't know the word it tells you, and it costs no try.
 **بالجوالات** لوحة وحدة للكل: كل الجوالات تكتب في نفس السطر، والتلفزيون يعرض كل حرف أول ما ينكتب. يكفي جوال واحد يكتب والباقين يشوفون التلفزيون. / One board for everyone: all the phones write in the same line and the TV shows each letter as it comes. One phone can also write while the rest look at the TV.
 **النقاط** لا نقاط. / No points.
-**النهاية** تفوزون إن عرفتم الكلمة، وتُعرض الكلمة بعد الفوز أو الخسارة. / You win if you find the word; the word is shown after a win or a loss.
+**النهاية** تفوزون إذا عرفتوا الكلمة، وتطلع لكم في الآخر فزتوا أو لا. / Find the word and you win. It shows at the end, win or lose.
 
 ## 8. دومينو (Dominoes)
-**الهدف** تخلّص من أحجارك أولًا، أو اجعل مجموع نقاط أحجارك أقل ما يمكن. / Get rid of your tiles first, or hold the fewest pips.
+**الهدف** خلّص أحجارك أول واحد، أو خلّ مجموع نقاطها أقل ما يمكن. / Be the first to play all your tiles, or keep their total as low as you can.
 **كيف تلعب**
 1. اختاروا اللاعبين (1 إلى 4) والكمبيوتر ومستواه والهدف (50 أو 100 أو 150) ثم اضغطوا ابدأ. / Pick players, computer players and level, and the target, then start.
-2. الريموت يمشي بين اللاعبين: اضغط أظهر أحجاري، ثم ◀ ▶ لاختيار حجر وزر اختيار لوضعه. / The remote goes round: show your tiles, then ◀ ▶ picks a tile and OK places it.
+2. الريموت يمشي بين اللاعبين: اضغط أظهر أحجاري، واختر الحجر بـ◀ ▶ وحطّه بزر اختيار. / The remote goes round: press Show my tiles, pick a tile with ◀ ▶ and lay it with OK.
 3. إذا صلح الحجر على الطرفين اختر الطرف بـ◀ ▶. / If it fits both ends, pick the end with ◀ ▶.
-4. إذا ما عندك حجر مناسب اسحب من المخزون حتى يصلح حجر، وإذا انتهى المخزون مرّر الدور. / No tile fits: draw until one does, then pass when the boneyard is empty.
-**بالجوالات** كل جوال هو يد صاحبه، والتلفزيون يعرض السلسلة وعدد أحجار كل لاعب. / Each phone is its owner's hand; the TV shows the chain and how many tiles each player holds.
-**النقاط** من يلعب كل أحجاره يأخذ مجموع نقاط أحجار الباقين. في الجولة المسدودة يفوز الأقل نقاطًا ويأخذ مجموع الباقين. / Going out scores the pips left in the others' hands; in a blocked round the lowest count wins and scores the others' pips.
-**النهاية** أول من يصل إلى الهدف يفوز. / The first to reach the target wins.
+4. إذا ما عندك حجر يركب، اسحب لين يجيك واحد. وإذا خلصت أحجار السحب مرّر الدور. / If none of your tiles fits, draw until one does. When there are none left to draw, pass.
+**بالجوالات** أحجارك في جوالك، والتلفزيون يعرض الطاولة وكم حجر مع كل لاعب. / Your tiles are on your phone. The TV shows the table and how many tiles each player has.
+**النقاط** اللي يخلّص أحجاره ياخذ مجموع نقاط أحجار الباقين. وإذا قفلت الجولة يفوز الأقل نقاط وياخذ مجموع الباقين. / Whoever plays all their tiles gets the total of the others' tiles. If the round is blocked, the lowest count wins and gets the others' total.
+**النهاية** أول واحد يوصل الهدف يفوز. / The first to reach the target wins.
 
 ## 9. على جبيني (On My Forehead)
 **الهدف** خمّن الكلمة اللي على جبينك، والباقين يوصفونها بدون ما يقولونها. / Guess the word on your forehead while the others describe it without saying it.
@@ -101,7 +101,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 1. اختاروا ريموت واحد أو جوالات، وفريقين إلى أربعة، أو كلكم سوا إذا كنتم قليل. / Pick one remote or phones, and two to four teams, or all together when you are few.
 2. بريموت واحد: اللي يخمّن يعطي ظهره للتلفزيون، والكلمة على الشاشة للباقين. / One remote: the one who guesses turns their back to the TV, and the word is on the screen for the others.
 3. زر اختيار = صح والكلمة اللي بعدها. ◀ = تخطّي. / OK = right and the next word. ◀ = skip.
-**بالجوالات** ضع الجوال على جبينك واضغط جاهز. نزّله: صح. ارفعه: تخطّي. ويكفي جوال واحد. / Hold the phone to your forehead and press Ready. Tilt it down: right. Tilt it up: skip. One phone is enough.
+**بالجوالات** حط الجوال على جبينك واضغط جاهز. نزّله: صح. ارفعه: تخطّي. ويكفي جوال واحد. / Hold the phone to your forehead and press Ready. Tilt it down: right. Tilt it up: skip. One phone is enough.
 **النقاط** نقطة لكل كلمة صح. التخطّي ما يخصم شيء. / A point for each right word. Skipping costs nothing.
 **النهاية** بعد آخر دور يفوز الأعلى. وإذا لعبتوا كلكم سوا، التلفزيون يحفظ أفضل نتيجة لكم. / After the last turn the highest score wins. Playing all together, the TV keeps your best result.
 
@@ -151,7 +151,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **كيف تلعب**
 1. فريقين من 4 إلى 10 أشخاص: كل فريق كابتن ومعه واحد يخمّن على الأقل. / Two teams of 4 to 10 people: each has a captain and at least one who guesses.
 2. بريموت واحد: الكابتن ياخذ الريموت والباقي يغطّون عيونهم، يشوف المفتاح ويحدد العدد ويخفيه. / One remote: the captain takes it while the rest cover their eyes, sees the key, picks the number and hides it.
-3. الكابتن يقول كلمة وحدة وكم كلمة تربط، والفريق يختار من اللوحة. وزر أنهينا يوقف الدور. / The captain says one word and how many words it links, and the team picks from the board. The We are done button ends the turn.
+3. الكابتن يقول كلمة وحدة وكم كلمة تربط، والفريق يختار من اللوحة. وزر خلّصنا يوقف الدور. / The captain says one word and how many words it links, and the team picks from the board. The We are done button ends the turn.
 4. كلمتكم: كمّلوا. كلمة ما هي لأحد أو للفريق الثاني: يخلص دوركم. / Your word: go on. A word of nobody or of the other team: your turn ends.
 **بالجوالات** من 4 إلى 10 جوالات. أول جوال في كل فريق للكابتن، والمفتاح عليه وحده، والباقي يلمسون الكلمات. / 4 to 10 phones. The first phone of each team is the captain's and only it has the key; the others touch the words.
 **النقاط** ما فيه نقاط. / No points.

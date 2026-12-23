@@ -253,7 +253,7 @@ public class YourTvHubActivity extends Activity {
                 default: startActivity(new Intent(this, SettingsActivity.class));
             }
         } catch (RuntimeException e) {   // the home app missing or older: the window says so, the hub stays
-            Toast.makeText(this, Words.of("تعذّر الفتح"), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Words.of("ما انفتح"), Toast.LENGTH_SHORT).show();
         }
     }
 

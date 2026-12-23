@@ -234,7 +234,7 @@ final class ControlCenter {
         Item test = tile("speed", S.t("اختبار السرعة"), S.t("اضغط اختيار للبدء"), R.drawable.ic_speed, null);
         test.action = () -> speedTest(test);
         tile("sleep", S.t("مؤقت النوم"), sleepLine(), R.drawable.ic_sleep, () -> { dismiss(); host.openSleep(anchor); });
-        Item off = tile("off", S.t("أطفئ الآن"), Extras.enabled() ? S.t("تُطفأ الشاشة فورًا") : S.t("يحتاج تفعيل، اضغط للتفعيل"),
+        Item off = tile("off", S.t("أطفئ الآن"), Extras.enabled() ? S.t("تنطفي على طول") : S.t("يحتاج تفعيل، اضغط للتفعيل"),
                 R.drawable.ic_power, null);
         off.action = () -> turnOffNow();
         off.hold = () -> {   // a long OK: «إضافات تلفزيونك» (install it, or turn its service on), behind the same lock as the sleep timer's own line
@@ -1015,7 +1015,7 @@ final class ControlCenter {
         }
         final SpeedTest test = new SpeedTest();
         speed = test;
-        t.setValue(S.t("جارٍ القياس…"));
+        t.setValue(S.t("جاري القياس…"));
         new Thread(() -> {
             String said;
             try {

@@ -41,7 +41,7 @@ final class WordMatch {
         for (int i = 0; i < patterns.length; i++) regex[i] = compile(patterns[i]);
     }
 
-    /** «تمت متابعة %s» as a regular expression: the words as they are, each %s one value */
+    /** «صرت تتابع %s» as a regular expression: the words as they are, each %s one value */
     static Pattern compile(String pattern) {
         StringBuilder b = new StringBuilder();
         String[] bits = pattern.split("%s", -1);

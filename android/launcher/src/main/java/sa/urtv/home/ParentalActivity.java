@@ -50,7 +50,7 @@ public class ParentalActivity extends Activity {
         Wide page = Wide.page(this, 232);   // what it is, and its rows beside it (24 Dec 2026)
         glass(page.root);   // the glass look: the home's photo, small and blurred once, under its veil
         ScrollView scroll = page.scroll;
-        page.say(S.t("الرقابة الأبوية"), S.t("قفل عائلي على ما تفتحه شاشة تلفزيونك الرئيسية، وليس قفلاً كاملاً للتلفزيون."));
+        page.say(S.t("الرقابة الأبوية"), S.t("قفل عائلي على اللي تفتحه من شاشة تلفزيونك، مو قفل كامل للتلفزيون."));
         list = page.list;
         // the D-pad ids of these rows are left-to-right: pinned, so a TV set to Arabic does not mirror the rows under them. English is the
         // mirror of the Arabic screen: the same rows laid out right to left, their margins at the start and their ◀▶ ids swapped (wire)
@@ -101,10 +101,10 @@ public class ParentalActivity extends Activity {
         rows.clear();
         ParentalPolicy.State s = Parental.state(this);
 
-        // the card and its two buttons (docs/UX-REVIEW.md): off, «فعّل الرقابة الأبوية» and «ما الذي يُقفل؟»; on, «التطبيقات المقفلة» and «غيّر الرمز»
+        // the card and its two buttons (docs/UX-REVIEW.md): off, «فعّل الرقابة الأبوية» and «وش يتقفل؟»; on, «التطبيقات المقفلة» and «غيّر الرمز»
         if (!s.pinSet) {
             list.addView(card(S.t("الرقابة الأبوية متوقفة"), S.t("حط رمز من أربعة أرقام، واختر وش يتقفل. بدون رمز ما يتقفل شيء، والشاشة الرئيسية مثل ما هي.")), cardParams());
-            View what = button(S.t("ما الذي يُقفل؟"), v -> explain());
+            View what = button(S.t("وش يتقفل؟"), v -> explain());
             View start = primary(button(S.t("فعّل الرقابة الأبوية"), v -> choosePin(false)));
             list.addView(buttons(what, start), rowParams());
             explainAt = list.getChildCount();
@@ -335,10 +335,10 @@ public class ParentalActivity extends Activity {
         t.setTextColor(GlassStyle.contrast(0xFFFFFFFF, look.accent) >= GlassStyle.contrast(0xFF000000, look.accent) ? 0xFFFFFFFF : 0xFF14161A);
     }
 
-    /** «ما الذي يُقفل؟»: the long answer under the buttons, once (OK again hides it). */
+    /** «وش يتقفل؟»: the long answer under the buttons, once (OK again hides it). */
     private void explain() {
         if (list.getChildCount() > explainAt) { list.removeViewAt(explainAt); return; }
-        list.addView(text(S.t("التطبيقات التي تختارها، وإعدادات تلفزيونك وخيارات التطبيقات، والأزرار في الأعلى إن أردت، ووضع الأطفال الذي لا يُظهر إلا ما تسمح به. التلفزيون نفسه يبقى كما هو."),
+        list.addView(text(S.t("التطبيقات اللي تختارها، وإعدادات تلفزيونك وخيارات التطبيقات، والأزرار اللي فوق لو تبي، ووضع الأطفال ما يطلع فيه إلا اللي تسمح به. التلفزيون نفسه ما يتغير."),
                 14, "Regular", DIM), explainAt, right(dp(8)));
     }
 

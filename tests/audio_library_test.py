@@ -36,7 +36,7 @@ check("the stick's files are read only after the person allows it (READ_MEDIA_AU
       'android:name="android.permission.READ_MEDIA_AUDIO"' in man and 'android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"' in man
       and "requestPermissions(" in act and "if (!mayRead()) { askRead(); return; }" in act)
 check("«سعة أكبر» is behind a red warning about the TV's storage, and turning it off never deletes anything",
-      "ask(S.t(\"سعة أكبر\"), S.t(\"تنبيه: الملفات الكبيرة تأخذ من مساحة التلفزيون نفسها" in act and "\"), true," in act[act.index("private void toggleBig()"):]
+      "ask(S.t(\"سعة أكبر\"), S.t(\"انتبه: الملفات الكبيرة تاخذ من مساحة التلفزيون" in act and "\"), true," in act[act.index("private void toggleBig()"):]
       and "AudioRules.mayShrink(used(c), largest)" in store and "static final int WARN = 0xFFFF6B60;" in read(T / "RowScreen.java"))
 check("the phone: a piece is at most 512 KB, the same number on both sides", "MAX_AUDIO_BODY = 512 * 1024" in srv and "CHUNK = 512 * 1024" in rules)
 au = api[api.index("if (r.path.equals(PhoneServer.AUDIO_PATH))"):]

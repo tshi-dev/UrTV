@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """No trailing «…» on a menu item (the owner: "why the dots"). Every item of the home's menus (the app's long-press menu, «المصادر», the
 lists made with inputRow) and the menu texts of the screensaver's settings lists end in a word, not in «…». A text that is still working
-(«جارٍ التحقق…») is a status, not an item, and keeps it. Read from the source.   Run: python3 tests/menu_dots_test.py"""
+(«جاري التحقق…») is a status, not an item, and keeps it. Read from the source.   Run: python3 tests/menu_dots_test.py"""
 import re, sys
 from pathlib import Path
 
@@ -27,5 +27,5 @@ labels = re.findall(r'labels\[[^\]]*\] = "([^"]*)"', saver)
 check(f"the screensaver settings' list items end in a word ({len(labels)} read)", labels and not [l for l in labels if l.endswith("…")], labels)
 for name in ("بحث عن مدينة أو قرية", "تصفح الدوريات", "بحث عن أي فريق أو منتخب"):
     check(f"«{name}» is there without dots", f'"{name}"' in saver)
-check("a status that is still working keeps its «…» (it is not an item)", '"جارٍ التحقق…"' in (home / "phone/UpdateText.java").read_text(encoding="utf-8"))
+check("a status that is still working keeps its «…» (it is not an item)", '"جاري التحقق…"' in (home / "phone/UpdateText.java").read_text(encoding="utf-8"))
 sys.exit(1 if failed else 0)
