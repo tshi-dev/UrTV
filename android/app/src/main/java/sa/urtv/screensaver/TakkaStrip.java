@@ -67,10 +67,11 @@ final class TakkaStrip extends AdKit.Box {
     void start() { if (front) return; front = true; post(next); }
     /** no longer in front: nothing of it is left to start, and it stands finished */
     void stop() { front = false; removeCallbacks(next); come.stop(); again.stop(); }
+    @Override protected void onDetachedFromWindow() { stop(); super.onDetachedFromWindow(); }
     /** the logo comes the first time, its clock rings the next ones; each asks first whether something plays, and nothing moves on a TV that wants no movement */
     private void next() {
         if (!front || !isAttachedToWindow()) return;
-        if (came) again.play(); else { came = true; come.play(); }
+        if (!come.running() && !again.running()) { if (came) again.play(); else { came = true; come.play(); } }   // a TV with slowed animations: the one before ends first
         if (AdKit.moves(getContext())) postDelayed(next, EVERY);
     }
 }
