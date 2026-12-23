@@ -23,7 +23,7 @@ code = lambda s: re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
 trial, act, runner, host = code(read("HomeTrial.java")), code(read("TrialActivity.java")), code(read("SetupRunner.java")), code(read("SetupHost.java"))
 check("the trial sends no key and never opens a screen by adb while the remote is asked", "keyevent" not in trial and "keyevent" not in act)
 check("a mouse cannot do a square: they take keys, and the start needs OK", "setOnClickListener" not in act.split("class Grid")[1].split("private int dp")[0] and "SystemClock.uptimeMillis() - okAt < OK_CLICK_MS" in act and "HomeTrial.LIVE.byMouse()" in act)
-check("every stage after the switch has the way out for a mouse", 'S.t("ريموتي ما يشتغل"), v -> HomeTrial.LIVE.no()' in act)
+check("every stage after the switch has the way out for a mouse", re.search(r'S\.t\("ريموتي ما يشتغل"\), v -> \{\s*long now = SystemClock\.uptimeMillis\(\);\s*if \(now - okAt < OK_CLICK_MS && now - shownAt < STRAY_MS\) return;[^\n]*\n\s*HomeTrial\.LIVE\.no\(\);', act) is not None)   # the one press that does not count is a key's (okAt), never a mouse's
 check("the screensaver does not start over it", "PowerManager.SCREEN_BRIGHT_WAKE_LOCK" in read("SetupService.java"))   # the setup's service holds the screen for the whole run (fix7_test: no window flag of its own)
 check("every new user is offered the trial in the setup (the owner, 22 Dec 2026), or a downloaded UrTV never becomes the home; a TV of home-keep.txt is answered before it", "public boolean trialOffered(boolean tested) { return true; }" in host
       and "p.trial = !may && c.host.trialOffered(p.tested) && !c.engine.keepsOwnHome();" in runner and trial.index("c.engine.home()") < trial.index("h.trialOffered("))
