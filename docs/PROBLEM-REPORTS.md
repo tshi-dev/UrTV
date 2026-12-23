@@ -2,8 +2,8 @@
 
 When «جهّز كل شي» fails, stops or is cut, we want to know where and why, so we can fix it for everybody.
 
-**Asked first.** Before the first setup the TV asks once: «لو صار خلل في الإعداد، ترسله لنا عشان نصلحه؟», with two equal answers. Nothing is sent without «نعم، أرسلوه». The setup's page has a line that
-changes the answer at any time; «متوقف» also throws away a report that waits, and «مشغّل» asks for the family PIN where there is one.
+**Agreed first.** A tick box stands over «جهّز كل شي» on the setup's first page, with one line on what is sent and what is not. It is never ticked by us. The setup starts only with the tick (the owner's
+decision, 23 Dec 2026); «تراجع» and everything else of UrTV never wait for it. Taking the tick away at any time stops the sending and throws away a report that waits.
 
 **What is sent** (`ProblemReport.text`, one `POST https://c.zadhm.com/r`): the TV's maker, model, Android and firmware; UrTV's version; the setup's steps, how long each took and which one failed, in our
 own words; the remote's trial (which step it ended at); the checks at the end of the setup (docs/share has the same lines). A crash of ours: its kind and our own lines of code.

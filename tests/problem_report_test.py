@@ -17,8 +17,11 @@ src = {n: (SETUP / f"{n}.java").read_text(encoding="utf-8") for n in ("ProblemRe
 act, send, run = src["SetupActivity"], src["ProblemSender"], src["SetupRunner"]
 check("one address, one place that sends, and it is counted", re.findall(r'"(https?://[^"]+)"', src["ProblemReport"] + send) == ["https://c.zadhm.com/r"] and send.count("openConnection()") == 1 and "NetLog.count(" in send)
 check("nothing is kept or sent without the yes", "!ProblemReport.allowed(s)) return;" in send and "ProblemReport.allowed(s) ? ProblemReport.waiting(s) : null" in send and send.count("post(ProblemReport.body(") == 1 and "if (wrong.isEmpty() || !allowed(s)) return false;" in src["ProblemReport"])
-check("asked before the first setup only (not before the undo), two answers of the same look, and either goes on to the setup",
-      "if (!undoIt && !ProblemReport.asked(new FileStore(this)) && !askedNow) { askedNow = asking = true; show(); return; }" in act and 'yes = button(S.t("نعم، أرسلوه")), no = button(S.t("لا، شكراً"))' in act and re.search(r"void answer\(boolean yes\).*?asking = false;\s*goAfterPin\(false\);", act, re.S))
+go = act[act.index("private void go(final boolean undoIt)"):act.index("private void goAfterPin")]
+box = act[act.index("private TextView consentBox()"):act.index("private void reportNumber()")]
+check("the setup starts only with the box ticked, whatever button asks for it, and the undo never waits for it", "if (!undoIt && !agreed && !mode.equals(\"wifi\") && !ProblemReport.allowed(new FileStore(this))) {" in go and go.index("!agreed") < go.index("SetupGate.guard(") and act.count("goAfterPin(") == 2)
+check("the box is never ticked by us: only a yes of before, or the person's OK, which also takes it away", re.findall(r"agreed (?:\|)?= ([^;]+);", act) == ["ProblemReport.allowed(s)", "!agreed"])
+check("the box stands before the button and says beside it what is sent and what is not", act.index("add(consent, dp(8));") < act.index("ما نرسل اسمك ولا شبكتك") < act.index("add(start, dp(12));"))
 check("no id of the TV, no network, no account is read", not re.search(r"ANDROID_ID|SERIAL|getMacAddress|WifiInfo|SSID|AccountManager|getInstalled|Settings\.Secure", send + src["ProblemReport"]))
 check("a report that fails never ends a run, and is not made on the run's or the screen's thread", "} catch (RuntimeException ignored) { }   // a report is never worth a run" in run and "new Thread(() -> ProblemSender.note(app, wrong, whole)" in src["SetupHost"] and "new Thread(() -> {" in send)
 doc = (ROOT / "docs/PROBLEM-REPORTS.md").read_text(encoding="utf-8")
@@ -53,7 +56,8 @@ check("switched off: what waits is thrown away", g("off") == "null", g("off"))
 check("never longer than the service takes", 0 < int(g("long")) <= 12000, g("long"))
 check("too long: the first line stays (the service takes nothing without it), and so does what went wrong", g("longHead") == "UrTV problem report, - last|", g("longHead")[:200])
 check("Home and the screensaver in words: ours, a home we know, none", g("names") == "Home: ours;Home: com.google.android.tvlauncher;Home: ?;Screensaver: ours;Screensaver: none;- Home: free", g("names"))
-check("a «yes» on the setup's page asks for the family PIN, a «no» does not", "if (yes) SetupGate.guard(SetupActivity.this, set," in act and "else set.run();" in act)
+check("a «yes» is written only when the setup starts, after the family's PIN; a «no» at once, by anybody", act.count("ProblemReport.choose(") == 2 and "if (!agreed) try { ProblemReport.choose(s, false); }" in box
+      and "if (!undoIt && agreed) try { ProblemReport.choose(new FileStore(this), true); }" in act[act.index("private void goAfterPin"):])
 check("our app closed in the middle: the step it was in; not without a run to go on, not after the step's end", (g("cutNothing"), g("cut"), g("cutDone")) == ("", "grants", ""), (g("cutNothing"), g("cut"), g("cutDone")))
 print("failed" if failed else "ok")
 sys.exit(1 if failed else 0)
