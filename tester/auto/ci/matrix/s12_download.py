@@ -1,0 +1,357 @@
+"""12 UrTV as a person gets it: an app on the TV downloads it, the TV's own installer installs it, and the person makes it the main screen on the TV itself.
+It has to stay the main screen: after Home from other apps, after a wait, after restarts and after a newer build is downloaded over it.
+  by hand  the person picks UrTV as the TV's Home; UrTV asks for the remote's trial, done here with keys only
+  setup    «إعداد تلفزيوني» on the TV, no computer: the TV talks to its own adb; the trial in the middle is the same
+adb only watches and presses keys here. What the person does with a mouse or a settings switch and what had to be done by a command is said in the results."""
+import functools
+import http.server
+import os
+import re
+import subprocess
+import threading
+import time
+from tvlib import *
+
+PORT = 8123
+DL = "ci.urtv.downloader"
+EXTRAS = "sa.urtv.extras"
+TRIAL = "TrialActivity"
+WAYS = {"KEYS": (7, 8, 1, 0), "KEYS_AFTER": (7, 8, 1, 0), "KEYS_LATE": (3, 0, 5, 8)}   # HomeTrial.Squares: WAYS[ordinal % 3]
+INSTALL = ("install", "update", "install anyway", "تثبيت", "تحديث", "continue", "got it")
+ALLOW = ("allow", "ok", "always allow", "السماح", "always allow from this computer", "yes")
+
+
+def nodes():
+    """(text, id, x, y, focused, checked, clickable, package) of what is on the screen"""
+    x = ""
+    for _ in range(3):
+        out("rm -f /sdcard/m.xml; uiautomator dump /sdcard/m.xml", 60)
+        x = out("cat /sdcard/m.xml", 30)
+        if "<node " in x:
+            break
+        time.sleep(1)
+    r = []
+    for n in re.findall(r"<node [^>]*>", x):
+        g = dict(re.findall(r'([\w-]+)="([^"]*)"', n))
+        b = [int(v) for v in re.findall(r"-?\d+", g.get("bounds", ""))]
+        if len(b) == 4 and b[2] > b[0] and b[3] > b[1]:
+            r.append((g.get("text", "") or g.get("content-desc", ""), g.get("resource-id", ""), (b[0] + b[2]) // 2, (b[1] + b[3]) // 2, g.get("focused") == "true", g.get("checked") == "true", g.get("clickable") == "true", g.get("package", "")))
+    return r
+
+
+def tap(n):
+    out(f"input tap {n[2]} {n[3]}")
+
+
+def press(texts, tries=25):
+    """the button with one of these words: OK when it has the focus, a click when it is on the screen, else one step down"""
+    texts = [t.lower() for t in texts]
+    for _ in range(tries):
+        ns = nodes()
+        hit = [n for n in ns if n[0].strip().lower() in texts]
+        if hit:
+            if hit[-1][4]:
+                key("DPAD_CENTER")
+            else:
+                tap(hit[-1])
+            return True
+        key("DPAD_DOWN")
+        time.sleep(0.4)
+    return False
+
+
+def download(apk, pkg):
+    """the TV's own way: fetched by an app on the TV, installed by the TV's installer after the person's OK. True, or what was seen"""
+    before = out(f"dumpsys package {pkg} | grep -m1 lastUpdateTime").strip()
+    out(f"am start -n {DL}/.Main --es url http://10.0.2.2:{PORT}/{apk}")
+    seen, t = [], time.monotonic()
+    while time.monotonic() - t < 240:
+        time.sleep(3)
+        now = out(f"dumpsys package {pkg} | grep -m1 lastUpdateTime").strip()
+        if now and now != before:
+            time.sleep(4)
+            press(("done", "تم"), 1)
+            return True, ""
+        for n in nodes():
+            if n[0] and n[0] not in seen:
+                seen.append(n[0])
+            if n[0].strip().lower() in INSTALL and any(x in n[7] for x in ("packageinstaller", "vending", "gms")):   # the installer's own buttons, or Play Protect's over it
+                if n[4]:
+                    key("DPAD_CENTER")
+                else:
+                    tap(n)
+                break
+    shot("12-install-stuck-" + pkg)
+    return False, " | ".join(seen)[:300]
+
+
+def trust():
+    """the state UrTV itself keeps (HomeTrust): state and the trial's step"""
+    t = out(f"run-as {HOME} cat files/setup/home-debt.txt files/setup/home-trial.txt 2> /dev/null")
+    f = dict(re.findall(r"^(\w+)=(.*)$", t, re.M))
+    return f.get("state", "none"), f.get("step", ""), f.get("why", "")
+
+
+def squares(step):
+    """to the corner first, so a key that was lost changes nothing; then the lit ones in their order"""
+    for k in ("UP", "UP", "LEFT", "LEFT"):
+        key("DPAD_" + k)
+    at = 0
+    for to in WAYS[step]:
+        r, c = to // 3 - at // 3, to % 3 - at % 3
+        for k in ["DOWN" if r > 0 else "UP"] * abs(r) + ["RIGHT" if c > 0 else "LEFT"] * abs(c):
+            key("DPAD_" + k)
+        key("DPAD_CENTER")
+        at = to
+
+
+def trial_step(done):
+    """one look at the trial, and what the person would do now; done: the steps already answered"""
+    f = front()
+    state, step, _ = trust()
+    if TRIAL not in f and not (state == "TRIAL" and step in ("HOME", "HOME_AGAIN")):
+        return
+    if state != "TRIAL":
+        if TRIAL in f and "ask" not in done:
+            time.sleep(1.5)
+            shot("12-trial-ask")
+            key("DPAD_CENTER")
+            done["ask"] = 1
+        return
+    if step in WAYS and TRIAL in f:
+        time.sleep(1.5)
+        if done.get(step, 0) == 0:
+            shot("12-trial-" + step.lower())
+        squares(step)
+        done[step] = done.get(step, 0) + 1
+    elif step in ("HOME", "HOME_AGAIN") and done.get(step, 0) < 3 and TRIAL in f:
+        time.sleep(1.5)
+        go_home()
+        done[step] = done.get(step, 0) + 1
+        time.sleep(8)
+
+
+def do_trial(secs=600):
+    done, t = {}, time.monotonic()
+    while time.monotonic() - t < secs:
+        state, step, why = trust()
+        if state in ("PASSED", "FAILED"):
+            return state, f"{why or step} after {time.monotonic() - t:.0f} s, {done}"
+        if done and state == "NONE" and TRIAL not in front():
+            return "NONE", f"the trial was left, {done}"
+        trial_step(done)
+        time.sleep(2)
+    return trust()[0], f"no end in {secs} s, {done}, {front()}"
+
+
+def ours_in_front(secs=20):
+    took = wait_front(HOME, secs)
+    time.sleep(4)   # one that came and was taken away again does not count
+    f = front()
+    return took is not None and f.startswith(HOME + "/.MainActivity"), f
+
+
+def stays(tag):
+    """Home from another app, three times, then after two minutes"""
+    bad = []
+    for n in range(4):
+        if n == 3:
+            time.sleep(120)
+        out("am start -W -a android.settings.SETTINGS", 60)
+        time.sleep(4)
+        go_home()
+        ok, f = ours_in_front()
+        if not ok:
+            bad.append(f"press {n + 1}: {f}")
+    look = shot(f"12-{tag.replace(' ', '-').replace(':', '')}")
+    if blank(look):
+        bad.append(f"{look[0]:.0%} black")
+    result(f"12 {tag}: Home opens UrTV", "FAIL" if bad else "PASS", "; ".join(bad) or f"4 of 4 presses, the last after two minutes; HOME resolves to {resolves()}, state {trust()[0]}")
+    return not bad
+
+
+def restart(tag):
+    adb("reboot")
+    if wait_boot() is None:
+        result(f"12 {tag}", "SKIP", "the emulator did not come back: the machine, not the app")
+        return False
+    out("logcat -G 8M")
+    ok, f = ours_in_front(90)
+    time.sleep(40)   # what our boot receivers do, and the TV's own home, have had their time
+    f = front()
+    ok = f.startswith(HOME + "/.MainActivity")
+    result(f"12 {tag}: UrTV comes up by itself", "PASS" if ok else "FAIL", f"{f} in front, HOME resolves to {resolves()}, state {trust()[0]}")
+    return ok
+
+
+def fresh():
+    for p in (HOME, SAVER, EXTRAS):
+        out(f"pm uninstall {p}")
+    time.sleep(3)
+    go_home()
+    time.sleep(5)
+
+
+def get_all(tag, new=""):
+    for apk, pkg in (("app-debug.apk", SAVER), ("launcher-debug.apk", HOME)):
+        ok, why = download(new + apk, pkg)
+        if not ok:
+            result(f"12 {tag}: downloaded and installed on the TV", "FAIL", f"{new}{apk}: the installer did not finish: {why}")
+            return False
+    how = " ".join(out(f"dumpsys package {HOME} | grep -iE 'installerPackageName|installInitiat|packageSource|versionCode'").split())
+    result(f"12 {tag}: downloaded and installed on the TV", "FAIL" if "installerPackageName=null" in how.replace(" ", "") else "PASS", how[:300])
+    return True
+
+
+def pick_by_hand():
+    """the person makes UrTV the TV's Home in the TV's own settings; an image with no such page: the same choice by a command, and said so"""
+    names = ("تلفزيونك", "urtv")
+    for act in ("android.settings.HOME_SETTINGS", "android.settings.MANAGE_DEFAULT_APPS_SETTINGS"):
+        o = out(f"am start -W -a {act}", 60)
+        time.sleep(4)
+        if "Error" in o or "unable to resolve" in o:
+            continue
+        for _ in range(12):
+            hit = [n for n in nodes() if n[0].strip().lower().startswith(names) and "sa.urtv" not in n[7]]
+            if hit:
+                shot("12-pick")
+                tap(hit[0])
+                time.sleep(3)
+                press(ALLOW, 1)
+                if resolves().startswith(HOME):
+                    return "in the TV's settings"
+                break
+            key("DPAD_DOWN")
+    out(f"cmd role add-role-holder --user 0 android.app.role.HOME {HOME}; cmd package set-home-activity --user 0 {HOME_ACT}")
+    return "by a command (this image has no page for it)"
+
+
+def prompts():
+    """the TV's own «Allow USB debugging?»"""
+    f = front()
+    if "UsbDebugging" not in f and "systemui" not in f:
+        return
+    ns = nodes()
+    for n in ns:
+        if n[0].lower().startswith("always allow") and not n[5]:
+            tap(n)
+            time.sleep(1)
+    for n in ns:
+        if n[0].strip().lower() in ("allow", "ok", "السماح"):
+            tap(n)
+            return
+
+
+def own_adb():
+    """does this TV's adb answer on its own port, as a real TV's does with «USB debugging» on? An emulator's may listen for the computer only: then it is told to listen there too"""
+    probe = "(toybox nc -w 3 127.0.0.1 5555 < /dev/null > /dev/null 2>&1 && echo OPEN) || echo CLOSED"
+    if "OPEN" in out(probe, 15):
+        return "open"
+    for cmd in ("setprop service.adb.listen_addrs vsock:5555,tcp:5555", "setprop service.adb.tcp.port 5555"):
+        subprocess.run(["adb", "root"], capture_output=True, timeout=60)
+        adb("wait-for-device", timeout=60)
+        out(f"su 0 {cmd} || {cmd}; (sleep 1; su 0 setprop ctl.restart adbd || setprop ctl.restart adbd) > /dev/null 2>&1 &")
+        time.sleep(10)
+        adb("wait-for-device", timeout=60)
+        if "OPEN" in out(probe, 15):
+            subprocess.run(["adb", "unroot"], capture_output=True, timeout=60)   # a person's TV gives the app a plain shell, never root
+            time.sleep(6)
+            adb("wait-for-device", timeout=60)
+            return "opened with " + cmd if "OPEN" in out(probe, 15) else ""
+    return ""
+
+
+def by_hand():
+    fresh()
+    if not get_all("by hand"):
+        return
+    out(f"am start -W -n {HOME_ACT}", 90)   # its tile among the apps
+    time.sleep(15)
+    shot("12-first-open")
+    how = pick_by_hand()
+    go_home()
+    time.sleep(8)
+    shot("12-first-home")
+    state, why = do_trial()
+    result("12 by hand: the remote's trial", "PASS" if state == "PASSED" else "FAIL", f"UrTV picked {how}; {state}: {why}; now {front()}, HOME resolves to {resolves()}")
+    if state != "PASSED":
+        return
+    stays("by hand")
+    restart("by hand, restart 1")
+    stays("by hand after a restart")
+    if os.path.exists(f"{APKS}/next-launcher-debug.apk") and get_all("a newer build over it", "next-"):
+        go_home()
+        stays("after the update")
+        restart("after the update, restart 2")
+
+
+def setup():
+    fresh()
+    out("settings put global development_settings_enabled 1; settings put global adb_enabled 1")
+    port = own_adb()
+    if not port:
+        result("12 setup on the TV", "SKIP", "this emulator's adb does not answer on the TV itself: the image, not the app")
+        return
+    if not get_all("setup"):
+        return
+    if os.path.exists(f"{APKS}/extras-debug.apk"):
+        download("extras-debug.apk", EXTRAS)
+    out(f"am start -W -n {HOME}/.setup.SetupActivity", 90)
+    time.sleep(8)
+    shot("12-setup-start")
+    began = press((words("جهّز كل شي"), "جهّز كل شي"))
+    said, done, t, start, end = [], {}, time.monotonic(), False, ""
+    while began and time.monotonic() - t < 25 * 60:
+        time.sleep(3)
+        if adb("get-state", timeout=20)[0] != 0:   # the setup restarted the TV
+            wait_boot()
+            continue
+        prompts()
+        trial_step(done)
+        f = front()
+        if "SetupActivity" not in f:
+            continue
+        ns = nodes()
+        for n in ns:
+            if len(n[0]) > 12 and n[0] not in said:
+                said.append(n[0])
+        w = [n[0].strip().lower() for n in ns]
+        if not start and any(x in w for x in ("start", "ابدأ")) or (not start and any("هذا ما سنفعله" in n[0] or "what we" in n[0].lower() for n in ns)):
+            shot("12-setup-plan")
+            start = press(("start", "ابدأ"))
+        elif start and any(x in w for x in ("done", "تم")):
+            end = "finished"
+            break
+    shot("12-setup-end")
+    with open(f"{OUT}/setup-said.txt", "w", encoding="utf-8") as x:
+        x.write("\n".join(said))
+    state, step, why = trust()
+    ok = state == "PASSED"
+    result("12 setup on the TV makes UrTV the main screen", "PASS" if ok else "FAIL",
+           f"adb on the TV: {port}; pressed {began}, plan accepted {start}, {end or 'no end page'} after {time.monotonic() - t:.0f} s; {state} {step} {why}, trial {done}; HOME resolves to {resolves()}; last words: {' / '.join(said[-3:])[:300]}")
+    if ok:
+        press(("done", "تم"), 3)
+        stays("setup")
+        restart("setup, restart")
+        stays("setup after a restart")
+
+
+def run():
+    ok, o = install("downloader.apk")
+    if not ok:
+        result("12 the downloader", "BROKEN", o)
+        return
+    out(f"appops set {DL} REQUEST_INSTALL_PACKAGES allow; settings put global verifier_verify_adb_installs 0; settings put global package_verifier_user_consent -1")   # «let this app install apps», the switch a person turns on once
+    web = http.server.ThreadingHTTPServer(("0.0.0.0", PORT), functools.partial(http.server.SimpleHTTPRequestHandler, directory=APKS))
+    threading.Thread(target=web.serve_forever, daemon=True).start()
+    out("am start -W -a android.settings.SETTINGS", 60)
+    time.sleep(3)
+    key("HOME")   # does this image answer the Home key at all (s1_fresh)?
+    time.sleep(4)
+    STATE["home_key"] = "settings/" not in front()
+    result("12 the TV before UrTV", "INFO", f"Home key {'works' if STATE['home_key'] else 'not answered by this image: the Home intent is sent'}; its own home: {resolves()}")
+    try:
+        by_hand()
+        setup()
+    finally:
+        web.shutdown()

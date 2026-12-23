@@ -335,7 +335,7 @@ def words(ar):
     """the word as this emulator's language shows it (i18n/en)"""
     if LANG != "en":
         return ar
-    for f in ("saver", "home", "page"):
+    for f in ("saver", "home", "page", "setup"):
         for line in open(f"i18n/en/{f}.tsv", encoding="utf-8"):
             p = line.rstrip("\n").split("\t")
             if p[0] == ar and len(p) > 1:
