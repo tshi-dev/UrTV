@@ -28,7 +28,7 @@ check("1. R2g: a press over another app always brought (even paused); over ours 
       "if (!fight) return true;" in watch and "BURST_MS = 700" in watch and "WINDOW_MS = 4_000, PAUSE_MS = 30_000" in watch and "recent >= MAX_BRINGS - 1" in watch
       and "boolean fight = before == null || before.equals(HOME_PKG);" in ev)
 check("1. R2g: the app Home was pressed over, back within 1.5 s of our bring, gets ours once more (once); the app is kept in memory only, never logged",
-      "COME_BACK_MS = 1_500" in watch and "HomeWatch.bringAgain(pkg, pressedOver, broughtAt, broughtAgain, t)" in ev and "if (!homeScreen && on && (chosen || wantedNow) && HomeWatch.bringAgain(pkg, pkg, broughtAt, broughtAgain, now)) {" in ev and "broughtAgain = true;" in ev
+      "COME_BACK_MS = 1_500" in watch and "HomeWatch.bringAgain(pkg, pressedOver, broughtAt, broughtAgain, t)" in ev and "if (!homeScreen && on && (chosen || wantedNow) && !watch.paused(now) && HomeWatch.bringAgain(pkg, pkg, broughtAt, broughtAgain, now)) {" in ev and "broughtAgain = true;" in ev
       and 'Log.i("UrTVWatch", "the app came back after our bring brought again")' in svc)
 check("1. not shipped from the tester's build: the forced key filter (R3 is a switch: on by default on a Google TV from build 413, tests/build413_test.py)",
       "want = true;" not in svc and "UrTVKey" not in svc and "if (e.getKeyCode() == KeyEvent.KEYCODE_HOME && homeKeyActive()) return homeKeyCaught(e);" in svc

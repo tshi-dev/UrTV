@@ -186,7 +186,7 @@ final class SetupEngine {
     String roleNow() throws IOException {
         String h = roleHolder();
         if (!h.isEmpty()) return h;
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("holders=([A-Za-z0-9_.]+)").matcher(text(ROLES));
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("holders=([A-Za-z0-9_.]+)").matcher(text(ROLES).split("\\}", 2)[0]);   // the first block only: with no holder the next role, or another profile's, is not Home's
         return m.find() ? m.group(1) : "";
     }
 
@@ -502,14 +502,20 @@ final class SetupEngine {
     String ownHome(Set<String> pk, String res) throws IOException {
         String g = pk.contains(LAUNCHERX) ? LAUNCHERX_HOME : pk.contains(TVLAUNCHER) ? TVLAUNCHER_HOME : null;
         if (g == null) return otherHome(pk);
-        String gp = g.substring(0, g.indexOf('/') + 1), was = journal("stock");
-        if (realHome(res) && !res.startsWith(gp) && !res.startsWith(LAUNCHERX + "/") && !res.startsWith(TVLAUNCHER + "/")) {
-            Set<String> own = packages("pm list packages -s"), off = packages("pm list packages -d");
+        String gp = g.substring(0, g.indexOf('/') + 1), gPkg = gp.substring(0, gp.length() - 1), was = journal("stock");
+        Set<String> off = packages("pm list packages -d");
+        boolean makerOff = off != null && off.contains(gPkg) && !turnedOff(store).contains(gPkg) && !(was.startsWith(gp) && "enabled".equals(journal("stock_before")));   // off, and not by us
+        if (realHome(res) && !res.startsWith(gp)) {
+            if (makerOff) return res;
+            Set<String> own = res.startsWith(TVLAUNCHER + "/") ? null : packages("pm list packages -s");
             if (own != null && own.contains(res.substring(0, res.indexOf('/')))) return res;
-            boolean byUs = was.startsWith(gp) && "enabled".equals(journal("stock_before"));
-            if (off != null && off.contains(gp.substring(0, gp.length() - 1)) && !byUs) return res;
         }
         if (res.startsWith(SELF + "/") && COMPONENT.matcher(was).matches() && realHome(was) && pk.contains(was.substring(0, was.indexOf('/')))) return was;   // ours holds Home: what an earlier switch wrote down
+        if (makerOff) {   // R-620: ours was chosen by hand or by a computer, so nothing is written down: the home that still answers, never the one its maker turned off
+            String other = otherHome(pk);
+            if (other != null) return other;
+            if (g.equals(LAUNCHERX_HOME) && pk.contains(TVLAUNCHER) && !off.contains(TVLAUNCHER)) return TVLAUNCHER_HOME;
+        }
         return g;
     }
 
@@ -1379,7 +1385,7 @@ final class SetupEngine {
         // 4.4 (R7): only where Home does not open ours without it (the switch, the add-on's watch included, failed: HomeFails), and only with the rescue's fallback home
         if (HomeFails.count(store.get(HomeFails.FILE)) < 1) return new FactoryOffer(RescueHome.NOT_NEEDED, "", new ArrayList<String>());
         if (!pk.contains(RescueHome.PKG)) return new FactoryOffer(RescueHome.NEED, "", new ArrayList<String>());
-        String stock = pk.contains(LAUNCHERX) ? LAUNCHERX_HOME : pk.contains(TVLAUNCHER) ? TVLAUNCHER_HOME : otherHome(pk);
+        String stock = ownHome(pk, resolveHome());   // R-620
         if (keepsOwnHome() || !testedFirmware()) return new FactoryOffer(HomeKeep.NO_FACTORY, "", new ArrayList<String>());
         if (stock == null || stock.isEmpty()) return new FactoryOffer("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فما نعطّل شيئاً.", "", new ArrayList<String>());
         if (wizardOwnsWifi())
@@ -1441,7 +1447,7 @@ final class SetupEngine {
         if (stock.isEmpty() || !COMPONENT.matcher(stock).matches()) {
             Set<String> pk = packages("pm list packages");
             if (pk == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فلم نمسّ شيئاً. جرّب «رجّع واجهة المصنع» مرة ثانية.");
-            stock = pk.contains(LAUNCHERX) ? LAUNCHERX_HOME : pk.contains(TVLAUNCHER) ? TVLAUNCHER_HOME : otherHome(pk);
+            stock = ownHome(pk, was.home);   // R-620
             if (stock == null) stock = "";
         }
         if (!stock.isEmpty()) {

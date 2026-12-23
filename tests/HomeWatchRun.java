@@ -73,6 +73,7 @@ public final class HomeWatchRun {
         check("R2g: the app Home was pressed over comes back within 1.5 s of our bring: ours once more, only once, only that app",
               HomeWatch.bringAgain("com.google.android.youtube.tv", "com.google.android.youtube.tv", 10_000, false, 10_700)
               && !HomeWatch.bringAgain("com.google.android.youtube.tv", "com.google.android.youtube.tv", 10_000, true, 10_700)
+              && !HomeWatch.bringAgain("com.google.android.youtube.tv", "com.google.android.youtube.tv", 10_000, false, 4_000)   // the TV's clock was put back meanwhile (R-620)
               && !HomeWatch.bringAgain("com.google.android.youtube.tv", "com.google.android.youtube.tv", 10_000, false, 11_600)
               && !HomeWatch.bringAgain("com.netflix.ninja", "com.google.android.youtube.tv", 10_000, false, 10_700)
               && !HomeWatch.bringAgain("com.google.android.youtube.tv", null, 10_000, false, 10_700));

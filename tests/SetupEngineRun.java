@@ -21,6 +21,7 @@ public class SetupEngineRun {
     }
 
     /** A fake Android TV: the commands the engine sends, with the answers the real ones give. */
+    static final String GOOGLE_TV = "com.google.android.apps.tv.launcherx";
     static final class FakeTv implements SetupEngine.Shell {
         final Set<String> installed = new LinkedHashSet<>(), off = new LinkedHashSet<>();
         final Map<String, String> settings = new HashMap<>(), appops = new HashMap<>();
@@ -32,6 +33,7 @@ public class SetupEngineRun {
         String device = "testdevice", buildId = "TEST.1234";   // R-560: home-keep.txt matches these
         boolean stockNeverShows;   // 4.4: the TV's own home does not come up
         boolean silent, dashFailsMarker, wizardAnswersHome, wizardOwnsWifi, castInWizard, nokia, refuseSwitch, noRoleManager, emptyResolve;
+        String rolesTail = "";   // more of `dumpsys role` after the HOME role: the next role, another profile
         boolean roleRejected, homeRejected, ignoreRoleBack, roleStays, oldRoleCmd, appopRefused;
         String exactAlarm = "default";
         String maker = "Google", adbPort = "", bucket = "10", bootId = "boot-1";
@@ -203,7 +205,7 @@ public class SetupEngineRun {
             if (c.startsWith("dumpsys accessibility")) return extrasBound() ? (makerNamesService ? "  Bound services:{Service[label=x, component=ComponentInfo{sa.urtv.extras/sa.urtv.home.ExtrasA11yService}]}\n" : "     Bound services:{Service[label=إضافات تلفزيونك, feedbackType[FEEDBACK_GENERIC], capabilities=1, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=0, requestA11yBtn=false]}\n") : "  Bound services:{}\n";
             if (c.startsWith("am start -a android.settings.SETTINGS")) { top = "com.android.tv.settings/.MainSettings"; return ""; }
             if (c.startsWith("settings delete ")) { String[] w = c.split(" "); settings.remove(w[2] + "/" + w[3]); return ""; }
-            if (c.startsWith("dumpsys role")) return noRoleManager ? "" : "        name=android.app.role.HOME\n        fallback_enabled=true\n        holders=" + roleHolder + "\n";
+            if (c.startsWith("dumpsys role")) return noRoleManager ? "" : "        name=android.app.role.HOME\n        fallback_enabled=true\n        holders=" + roleHolder + "\n" + rolesTail;
             if (oldRoleCmd && c.startsWith("cmd role get-role-holders")) return "Unknown command: get-role-holders\n";   // Android 10 to 13
             if (c.startsWith("cmd role get-role-holders")) return noRoleManager ? "" : roleHolder + "\n";
             if (c.startsWith("cmd role add-role-holder")) {
@@ -483,6 +485,22 @@ public class SetupEngineRun {
         String own35 = ek35.stockHome(); mk35.put("home-switch.json", "{\"state\": \"done\", \"stock\": \"\", \"stock_before\": \"\"}");
         tk35.off.remove("com.google.android.apps.tv.launcherx");
         line("O6 " + own35 + " personsOwn=" + ek35.stockHome());
+        // O7 (R-620): the same TV with ours chosen by hand (nothing written down): the maker's home comes back, never the Google home nor the wizard its maker turned off
+        FakeTv tk36 = tv(); tk36.stockPkg = "com.maker.desk"; tk36.roleHolder = "sa.urtv.home"; tk36.installed.add("com.maker.desk"); tk36.installed.add(GOOGLE_TV); tk36.off.add(GOOGLE_TV);
+        tk36.installed.add("com.google.android.tungsten.setupwraith"); tk36.off.add("com.google.android.tungsten.setupwraith");
+        Mem mk36 = new Mem(); mk36.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.FAILED).text());
+        line("O7 " + engine(tk36, mk36, new Dead(), new ArrayList<>()).rescueBack().status + " role=" + tk36.roleHolder + " googleOff=" + tk36.off.contains(GOOGLE_TV) + " wizardOff=" + tk36.off.contains("com.google.android.tungsten.setupwraith"));
+        // O7b: Google TV's home turned off by the maker, Android TV's own in use. O7c: turned off by OUR list: it is the TV's own and comes back
+        FakeTv tk37 = tv(); tk37.stockPkg = "com.google.android.tvlauncher"; tk37.roleHolder = "com.google.android.tvlauncher"; tk37.installed.add("com.google.android.tvlauncher"); tk37.installed.add(GOOGLE_TV); tk37.off.add(GOOGLE_TV);
+        String own37 = engine(tk37, new Mem(), new Dead(), new ArrayList<>()).stockHome(); tk37.roleHolder = "sa.urtv.home";
+        own37 += " " + engine(tk37, new Mem(), new Dead(), new ArrayList<>()).stockHome();
+        FakeTv tk38 = tv(); tk38.roleHolder = "sa.urtv.home"; tk38.off.add(GOOGLE_TV); tk38.otherHomes = "    com.persons.home/.Main\n"; tk38.installed.add("com.persons.home"); tk38.stockPkg = "com.persons.home";
+        Mem mk38 = new Mem(); mk38.put("disabled-by-us.txt", GOOGLE_TV + "\n");
+        line("O7b " + own37 + " byUs=" + engine(tk38, mk38, new Dead(), new ArrayList<>()).stockHome());
+        // O8 (R-620): «تراجع» on a TV whose HOME role does not leave us is not called done. O8b: a role nobody holds is not the next one's holder
+        FakeTv tk39 = tv(); tk39.refuseSwitch = true; tk39.roleStays = true; tk39.roleHolder = "sa.urtv.home"; Mem mk39 = new Mem();
+        FakeTv tk40 = tv(); tk40.oldRoleCmd = true; tk40.roleHolder = ""; tk40.rolesTail = "      }\n      {\n        name=android.app.role.HOME\n        holders=sa.urtv.home\n";
+        line("O8 " + engine(tk39, mk39, new Dead(), new ArrayList<>()).undo().status + " role=" + tk39.roleHolder + " noHolder=[" + engine(tk40, new Mem(), new Dead(), new ArrayList<>()).roleNow() + "]");
         // O4: a role that does not move is not called given back. O5: the TV's own home does not come up: the apps come on all the same, and it is tried again
         FakeTv tk32 = tv(); tk32.refuseSwitch = true; tk32.roleStays = true; tk32.roleHolder = "sa.urtv.home"; Mem mk32 = new Mem(); mk32.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.FAILED).text());
         line("O4 opens=" + tk32.home() + " " + engine(tk32, mk32, new Dead(), new ArrayList<>()).rescueBack().status + " role=" + tk32.roleHolder);
