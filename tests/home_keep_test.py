@@ -15,7 +15,7 @@ def check(name, ok, detail=""):
 
 src = (ROOT / "optimize/install.sh").read_text(encoding="utf-8")
 m0 = re.search(r'\n  home_keep=no\n.*?\n  fi\n(?=\n  # The switch ended another way)', src, re.S)
-m1 = re.search(r'\n  rc=0; if \[ "\$home_keep" = yes \]; then rc=14;[^\n]*\n', src)
+m1 = re.search(r'\n  rc=0; if \[ "\$home_keep" = yes \] && \[ "\$already" = no \]; then rc=14;[^\n]*\n', src)
 check("install.sh launcher has the home-keep block before the switch, and the switch line asks it first", m0 is not None and m1 is not None and m0.end() < m1.start(), (m0, m1))
 class M:   # the block, then the switch line, run together
     def group(self, _): return m0.group(0) + m1.group(0)
@@ -53,8 +53,12 @@ def run(device, sdk, build, already, stock="com.tcl.home/.Home", journal=False, 
 out, log = run("tcl_eu", "26", "OTT1.180130.001", "no")
 check("the Percee, not switched yet: no switch, result 14, nothing sent", "RC=14 KEEP=yes" in out and log == "", (out, log))
 out, log = run("tcl_eu", "26", "OTT1.180130.001", "yes", journal=True)
-check("4.4: the Percee with ours as Home and working: nothing is moved, the journal untouched, one plain line, result 14 (Home never goes to a stock home nobody has seen open)",
-      "RC=14 KEEP=yes" in out and "Home stays with the new launcher" in out and log == "", (out, log))
+check("4.4: the Percee with ours as Home and working: nothing is moved, the journal untouched, one plain line, no «skipped, it keeps its own home» (R-653; Home never goes to a stock home nobody has seen open)",
+      "RC=0 KEEP=yes" in out and "Home stays with the new launcher" in out and log == "", (out, log))
+tail = re.search(r'\n  if \[ "\$home_skipped" = 0 \] && \[ "\$home_keep" = yes \].*?\n  fi\n', src, re.S)
+d = Path(tempfile.mkdtemp()); (d / "home-skipped.txt").write_text("old"); (d / "py").write_text(f'#!/usr/bin/env bash\ncat >> "{d}/log"\n'); (d / "py").chmod(0o755)
+r = subprocess.run(["bash", "-c", f'set -euo pipefail\ncd "{ROOT}"\nPY="{d}/py"\nURTV_RUN_DIR="{d}"\nhome_skipped=0\nhome_keep=yes\nKEEP_STOCK=0\n' + (tail.group(0) if tail else "false")], capture_output=True, text=True)
+check("…and after it nothing of the stock home is turned off there, and no old «skipped» line stays in the report", r.returncode == 0 and not (d / "log").exists() and not (d / "home-skipped.txt").exists(), r.stdout + r.stderr)
 out, log = run("tcl_eu", "28", "OTT1.180130.001", "no")
 check("the same device name on another Android: switched as before", "RC=0 KEEP=no" in out and "SWITCH" in log, (out, log))
 out, log = run("tcl_eu", "26", "PPR1.180610.011", "no")
