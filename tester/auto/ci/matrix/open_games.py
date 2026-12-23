@@ -13,6 +13,7 @@ open(MAN, "w", encoding="utf-8").write(s)
 for m in (MAN, "android/launcher/src/main/AndroidManifest.xml"):
     t = open(m, encoding="utf-8").read()
     t, n = re.subn(r'(<activity\b[^>]*?android:exported=")false"', r'\1true"', t)
+    t, k = re.subn(r'(<activity\b[^>]*?)\s+android:permission="[^"]*"', r'\1', t)   # the pages only our own apps may open (seen in round 14: 17 pages stayed closed)
     open(m, "w", encoding="utf-8").write(t)
-    print(n, "more pages open in", m)
+    print(n, "more pages open in", m, "and", k, "without their permission")
 print(len(set(acts)), "screens open for the test")

@@ -44,6 +44,12 @@ def look(name, own=True):
         bad.append("marks are left: " + " / ".join(dict.fromkeys(marks))[:300])
     if ns and not any(n[4] for n in ns):
         note.append("nothing has the focus")
+    try:
+        held = [n for n in re.findall(r"<node [^>]*>", open(f"{OUT}/xml/13-{name}.xml", encoding="utf-8").read()) if 'focused="true"' in n and 'class="android.widget.ScrollView"' in n and 'scrollable="false"' in n]
+        if held:
+            bad.append("the words hold the focus though they all show: nobody sees where it is")
+    except OSError:
+        pass
     if any(n[0] and not (0 <= n[2] <= w and 0 <= n[3] <= h) for n in ns):
         note.append("words outside the screen")
     SEEN[name] = [t for n in ns for t in n[:2] if t]
