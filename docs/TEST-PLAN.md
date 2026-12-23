@@ -33,8 +33,8 @@ Navigate with the remote, or `adb shell input keyevent DPAD_DOWN|DPAD_UP|DPAD_CE
 | A3 | المدينة → open | First item «بحث عن مدينة أو قرية», then 13 regions with counts |
 | A4 | Region «منطقة الرياض» → pick «الخرج» | Dialog closes, row shows «المدينة: الخرج» |
 | A5 | المدينة → search → type `ابها` or `Abha` | Results list from the internet; pick one → row updates |
-| A6 | المدينة → search → type `zzzzqq` | Toast «لا توجد نتائج» |
-| A7 | الفرق المتابعة → «تصفح الدوريات» → each league one by one, and «المنتخبات» | Each opens at once, even offline, with every club of the last two seasons in Arabic (MLS: 30). **Record any league that is short or shows «لا توجد نتائج»** |
+| A6 | المدينة → search → type `zzzzqq` | Toast «ما فيه نتائج» |
+| A7 | الفرق المتابعة → «تصفح الدوريات» → each league one by one, and «المنتخبات» | Each opens at once, even offline, with every club of the last two seasons in Arabic (MLS: 30). **Record any league that is short or shows «ما فيه نتائج»** |
 | A8 | الفرق المتابعة → «تصفح الدوريات» → دوري روشن → pick «النصر» | Toast «تمت متابعة النصر» right away (no network needed), row shows «النصر» |
 | A9 | الفرق المتابعة → «بحث عن أي فريق أو منتخب» → `Real Madrid`, then `الاهلي`, `العربي`, `atletico` | Results at once: «ريال مدريد»; the Saudi «الأهلي» first, then «الأهلي المصري»; the Saudi «العربي» before «العربي القطري»; «أتلتيكو مدريد». Pick one → row shows its Arabic name |
 | A10 | الفرق المتابعة → دوري يلو | Every club of the league, «الزلفي» among them |
@@ -303,7 +303,7 @@ Install the branch's home first (`adb install -r urtv-home.apk`). The add-on: `a
 | ID | Do | Expect |
 |---|---|---|
 | X1 | Install the branch's home on a TV where Play Protect blocked 4.3.x («بيانات حساسة») | It installs with no «sensitive data» block; `adb shell dumpsys package sa.urtv.home \| grep -i accessibility` shows no service |
-| X2 | Without the add-on: «مركز التحكم» → «أطفئ الآن» | The tile says «يحتاج تفعيل، اضغط للتفعيل»; OK opens «إضافات تلفزيونك» (the screen of the mockup: title, three numbered lines, the Play Protect box, «ثبّت الإضافة» focused, «ليس الآن»). «ليس الآن» closes it |
+| X2 | Without the add-on: «مركز التحكم» → «أطفئ الآن» | The tile says «يحتاج تفعيل، اضغط للتفعيل»; OK opens «إضافات تلفزيونك» (the screen of the mockup: title, three numbered lines, the Play Protect box, «ثبّت الإضافة» focused, «مو الحين»). «مو الحين» closes it |
 | X3 | On that screen: «ثبّت الإضافة» (the TV online; the release must have urtv-extras.apk, else install it with adb and go to X4) | «ينزّل…», «يثبّت…», Android's install screen (and Play Protect's, press «تثبيت على أي حال»); back on the screen the button says «شغّلها في «تسهيل الاستخدام»» |
 | X4 | Press it, turn «إضافات تلفزيونك» on in the TV's accessibility settings, come back | The screen closes with «إضافات تلفزيونك» شغّالة; «أطفئ الآن» now turns the screen off |
 | X5 | «مؤقت النوم» 15 min (or `optimize/dock.sh sleep 1` if allowed) | At the end the screen turns off (not the screensaver) |
@@ -359,7 +359,7 @@ Install only the branch's home (`adb install -r urtv-home.apk`); the setup downl
 
 ```
 ID | PASS/FAIL | note | screenshot file
-A7 | FAIL | "الدوري الهولندي" shows لا توجد نتائج | A7.png
+A7 | FAIL | "الدوري الهولندي" shows ما فيه نتائج | A7.png
 ```
 
 Send back the table plus every FAIL screenshot/log.

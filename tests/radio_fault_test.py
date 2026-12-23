@@ -50,7 +50,7 @@ check("the network check is the TV's own (ConnectivityManager, a permission the 
 check("ExoPlayback hands over the HTTP status and the decoder (public fields of Media3's exceptions), nothing else",
       "InvalidResponseCodeException" in ex and "httpCode = " in ex and "decoder = " in ex and "int httpCode" in pb and "String decoder" in pb)
 check("the record reaches the status line (radio_fault=) which the report reads", "RadioFault.record(" in ms and "radio_fault=" in rc)
-check("every new line has its English", all(s in tr for s in ("لا يوجد اتصال بالإنترنت، تحقق من الشبكة\t", "المحطة لا تردّ الآن، جرّب بعد قليل\t", "صيغة هذا البث غير مدعومة على هذا التلفزيون\t", "توقف البث بعد %s محاولات\t")))
+check("every new line has its English", all(s in tr for s in ("ما فيه إنترنت، تأكد من الشبكة\t", "المحطة لا تردّ الآن، جرّب بعد قليل\t", "هذا البث ما يشتغل على هالتلفزيون\t", "توقف البث بعد %s محاولات\t")))
 share = read(ROOT / "optimize/share.py")
 check("the report carries 'Radio, last error' when the TV answers, from the record only", "def radio_line(" in share and "radio_fault=" in share and "Radio, last error" in share)
 import importlib.util

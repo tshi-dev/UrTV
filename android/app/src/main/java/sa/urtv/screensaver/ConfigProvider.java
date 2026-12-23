@@ -279,7 +279,7 @@ public class ConfigProvider extends ContentProvider {
                 out.putBoolean("ok", true);
                 return out;
             }
-            case "phone_unfollow": {   // «أزل … من فرقي» on a game's card: arg is the team's id
+            case "phone_unfollow": {   // «شيل … من فرقي» on a game's card: arg is the team's id
                 out.putBoolean("ok", arg != null && arg.matches("\\d{1,9}") && p.removeTeam(arg));
                 return out;
             }

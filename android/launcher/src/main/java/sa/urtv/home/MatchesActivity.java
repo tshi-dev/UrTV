@@ -214,7 +214,7 @@ public class MatchesActivity extends Activity {
             return true;
         }
 
-        /** «أزل … من فرقي»: from the screensaver's list and the home's own (4.3.3), true when it was in either */
+        /** «شيل … من فرقي»: from the screensaver's list and the home's own (4.3.3), true when it was in either */
         @JavascriptInterface public boolean unfollow(String id) {
             if (id == null || !id.matches("\\d{1,9}")) return false;
             boolean home = HomeFollows.removeTeam(c, id);
@@ -250,7 +250,7 @@ public class MatchesActivity extends Activity {
         }
     }
 
-    /** the bridge's other asks: «أزل … من فرقي», and the broadcaster's app («شاهد على …») */
+    /** the bridge's other asks: «شيل … من فرقي», and the broadcaster's app («شاهد على …») */
     static String installedOf(android.content.pm.PackageManager pm, String csv) {
         if (csv == null) return "";
         for (String pkg : csv.split(",")) {

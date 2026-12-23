@@ -20,7 +20,7 @@ final class KhanatLayout {
         return new float[] {LEFT + (i % cols) * (w + GAP), 332 + (i / cols) * (148 + 16), w, 148};
     }
 
-    /** «من خلّص أول؟»: one button per side plus «لا أحد»: columns per row (a single row up to five buttons, tall enough for a character over the name) */
+    /** «من خلّص أول؟»: one button per side plus «ما أحد»: columns per row (a single row up to five buttons, tall enough for a character over the name) */
     static int whoCols(int buttons) { return buttons <= 5 ? buttons : (buttons + 1) / 2; }
     /** button `i` of `buttons`: {x, y, w, h}, one row 360 high, two rows 168 high 24 apart, from y 320 */
     static float[] who(int buttons, int i) {

@@ -182,7 +182,7 @@ final class QuizRoom implements PhoneRoom {
     synchronized void next() {
         if (phase != Phase.REVEAL && phase != Phase.LOBBY) return;
         if (index + 1 >= questions.size()) { phase = Phase.END; endAt = clock.getAsLong(); bump(); return; }
-        index++; phase = Phase.QUESTION; qStart = clock.getAsLong(); nonce = Long.toString(rnd.nextLong() >>> 1, 36);   // a new one for every question, never reused (also across «العب مرة أخرى»)
+        index++; phase = Phase.QUESTION; qStart = clock.getAsLong(); nonce = Long.toString(rnd.nextLong() >>> 1, 36);   // a new one for every question, never reused (also across «العب من جديد»)
         for (Player p : players) { p.answer = -1; p.answerMs = -1; p.waiting = false; p.lastOk = null; p.lastPoints = 0; }
         counts = new int[4]; bump();
     }
@@ -296,7 +296,7 @@ final class QuizRoom implements PhoneRoom {
     }
     /** «إنهاء اللعبة» from the pause card: the podium so far */
     synchronized void finish() { if (phase == Phase.QUESTION || phase == Phase.REVEAL || phase == Phase.PAUSED) { phase = Phase.END; endAt = clock.getAsLong(); bump(); } }
-    /** «العب مرة أخرى»: the same players, scores at 0, back to the lobby */
+    /** «العب من جديد»: the same players, scores at 0, back to the lobby */
     synchronized void playAgain() {
         if (phase != Phase.END) return;
         for (Player p : players) { p.score = 0; p.streak = 0; p.waiting = false; p.lastOk = null; p.answer = -1; p.rank = 0; p.prevRank = 0; }

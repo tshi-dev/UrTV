@@ -19,7 +19,7 @@ import java.util.List;
  * and the setup wizard would take the Home key).
  */
 public class SafeActivity extends Activity {
-    static final String TITLE = S.n("تلفزيونك توقف أكثر من مرة عند التشغيل"),
+    static final String TITLE = S.n("ما فتح UrTV زين أكثر من مرة"),
             BODY = S.n("افتح الشاشة الأصلية للتلفزيون، أو جرّب مرة ثانية. إذا تكرر، أرسل تقرير من مساعدك"),
             BODY_RETRY = S.n("جرّب مرة ثانية. إذا تكرر، أرسل تقرير من مساعدك"),
             STOCK = S.n("افتح الشاشة الأصلية"), RETRY = S.n("حاول مرة ثانية"),

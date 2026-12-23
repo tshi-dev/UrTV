@@ -93,7 +93,7 @@ public final class LookPanelActivity extends Activity {
     private void build() {
         list.removeAllViews();
         list.addView(text("المظهر", CouchStyle.TITLE, CouchStyle.WHITE, true));
-        list.addView(text("التركيز يعرض الشكل على الرئيسية، وموافق يثبّته، ورجوع يرجّع شكلك", CouchStyle.HINT, CouchStyle.SUB, false));
+        list.addView(text("وقّف على الشكل وتشوفه على الرئيسية. موافق يثبّته، ورجوع يلغيه", CouchStyle.HINT, CouchStyle.SUB, false));
         View first = null;
         if (prefs.uiUndo() && prefs.hasPreviousLook()) first = row("رجّع الشكل السابق", prefs.previousLookName(), () -> { prefs.restorePreviousLook(); build(); });
         list.addView(head("أشكال جاهزة"));

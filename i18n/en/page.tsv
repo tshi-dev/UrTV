@@ -9,7 +9,7 @@
 بيتكوين	Bitcoin
 بتوقيت الرياض	Time in Riyadh
 هذا الأسبوع	This week
-جارٍ التحميل…	Loading…
+جاري التحميل…	Loading…
 الصلاة القادمة	Next prayer
 رمضان ١٤٤٨	Ramadan 1448
 المباريات	Matches
@@ -306,7 +306,7 @@
 اليوم\u0020	Today\u0020
 \u0020من رمضان	\u0020of Ramadan
 ٪	%
-غير محدّث	Out of date
+مو محدّث	Out of date
 لا جديد هذا الأسبوع	Nothing new this week
 ٫	.
 يومك	Your day
@@ -328,7 +328,7 @@
 المهمة	Task
 المناسبة القادمة	Next occasion
 لا مهام اليوم	No tasks today
-لا تتوفر بيانات الآن	No data right now
+ما فيه بيانات الحين	No data right now
 الإقامة	Iqama
 غداً	Tomorrow
 \u0020س	\u0020h
@@ -455,11 +455,11 @@
 القناة	Channel
 مع الصلاة	With the prayers
 ذكّرني قبلها بنصف ساعة	Remind me 30 min before
-أُضيفت إلى المهام	Added to your tasks
+انضافت للمهام	Added to your tasks
 أضف %s لفرقي	Add %s to my teams
-أُضيف %s إلى فرقك	%s was added to your teams
-أزل %s من فرقي	Remove %s from my teams
-أُزيل %s من فرقك	%s was removed from your teams
+انضاف %s لفرقك	%s was added to your teams
+شيل %s من فرقي	Remove %s from my teams
+شلنا %s من فرقك	%s was removed from your teams
 شاهد على %s	Watch on %s
 ما قدرنا، جرّب مرة ثانية	That didn’t work, try again
 تبدأ بعد وقت %s %s	Starts %2$s after %1$s
@@ -488,8 +488,8 @@
 كل الدول	All countries
 فرق هذا الدوري	Teams of this league
 الترتيب والنتائج	Table and results
-أُضيف %s إلى دورياتك	%s added to your leagues
-أُزيل %s من دورياتك	%s removed from your leagues
+انضاف %s لدورياتك	%s added to your leagues
+شلنا %s من دورياتك	%s removed from your leagues
 متابَع	Followed
 ابحث عن فريق	Find a team
 نتائج البحث	Search results
@@ -511,7 +511,7 @@
 آخر مواجهتين	Last 2 meetings
 آخر %s مواجهات	Last %s meetings
 صفحة %s	%s page
-لا شيء هنا بعد	Nothing here yet
+ما فيه شي هنا	Nothing here yet
 تابع %s	Follow %s
 ألغِ متابعة %s	Unfollow %s
 دوري روشن	Roshn League
@@ -575,14 +575,14 @@
 السعودي للاستثمار	SAIB
 أي زر يوقفه	any key stops it
 اختيار يوقفه	OK stops it
-لا مباراة لفرقك اليوم	No match for your teams today
+فرقك ما تلعب اليوم	Your teams don’t play today
 القادمة: %s	Next: %s
 تبدأ بعد	Starts in
 الانطلاقة	Kick-off
 الدقيقة %s	Minute %s
 أهداف %s	%s goals
 لا مباريات جارية الآن	No matches live now
-لا مباريات قادمة لفرقك	No coming matches for your teams
+ما لفرقك مباريات جاية	No coming matches for your teams
 على أرضه	At home
 خارج أرضه	Away
 لا نتائج أمس	No results yesterday
@@ -594,7 +594,7 @@
 التجربة الثالثة	Practice 3
 تأهيل السبرنت	Sprint qualifying
 التأهيل	Qualifying
-لا مباراة قادمة للمنتخب	No coming match for the national team
+ما للمنتخب مباراة جاية	No coming match for the national team
 المركز %s، %s نقطة	Place %s, %s points
 %s الأول بـ%s نقطة	%s top with %s points
 بدأت المباراة	Kick-off
@@ -610,11 +610,11 @@
 المصدر لا يذكر أسماء الهدّافين لهذه المباراة	The source does not name the scorers for this game
 
 صفحة	page
-هذا الحد الأعلى: ٢٤ دوريًا حتى يبقى التلفزيون سريعًا. أزل دوريًا لتضيف غيره	That is the most: 24 leagues, so the TV stays fast. Remove a league to add another
-هذا الحد الأعلى: ٤٠ فريقًا حتى يبقى التلفزيون سريعًا. أزل فريقًا لتضيف غيره	That is the most: 40 teams, so the TV stays fast. Remove a team to add another
+الحد ٢٤ دوري عشان يبقى التلفزيون سريع. شيل دوري وأضف غيره	The most is 24 leagues, so the TV stays fast. Remove one to add another
+الحد ٤٠ فريق عشان يبقى التلفزيون سريع. شيل فريق وأضف غيره	The most is 40 teams, so the TV stays fast. Remove one to add another
 وصلت للحد: ٢٠ فريقًا	Limit reached: 20 teams
-إضافة أكثر من ٨ قد تبطّئ التلفزيون إذا كان ضعيف. موافق مرة ثانية: أضف، أو رجوع	More than 8 may slow a weak TV down. OK again: add, or Back
-إضافة أكثر من ٢٠ قد تبطّئ التلفزيون إذا كان ضعيف. موافق مرة ثانية: أضف، أو رجوع	More than 20 may slow a weak TV down. OK again: add, or Back
+أكثر من ٨ ممكن يبطّئ التلفزيون إذا كان ضعيف. موافق مرة ثانية يضيف، ورجوع يلغي	More than 8 may slow a weak TV down. OK again adds it, Back cancels
+أكثر من ٢٠ ممكن يبطّئ التلفزيون إذا كان ضعيف. موافق مرة ثانية يضيف، ورجوع يلغي	More than 20 may slow a weak TV down. OK again adds it, Back cancels
 الترتيب غير متاح لهذا الدوري	No table for this league
 لعب %s	played %s
 %s %s فوز، %s تعادل، %s %s	%s %s wins, %s draws, %s %s
@@ -635,7 +635,7 @@
 فاز %s، تعادل %s، خسر %s، له %s، عليه %s	Won %s, drawn %s, lost %s, for %s, against %s
 صفحة النادي	Club page
 أضف لفرقي	Follow
-أزل من فرقي	Unfollow
+شيل من فرقي	Unfollow
 المواجهات	Head to head
 أعلى وأسفل: النادي الذي فوقه وتحته، رجوع: الجدول	Up and down: the club above or below. Back: the table
 النادي|المباريات|النتائج|البطولات|المواجهات	Club|Games|Results|Titles|Head to head
@@ -650,7 +650,7 @@
 نتائج %s	Results %s
 الهدّافون %s	Top scorers %s
 البطل	champions
-لم يُحسم بعد، افتح الجدول	not decided yet, open the table
+ما انحسم، افتح الجدول	not decided yet, open the table
 %s نقطة، بفارق %s عن %s	%s pts, %s ahead of %s
 %s نقطة، بالتساوي مع %s	%s pts, level with %s
 النهائي %s على %s	final %s against %s
@@ -661,8 +661,8 @@
 المصدر: نتائج المباريات وويكي بيانات	Source: match results and Wikidata
 المصدر: نتائج المباريات وويكي بيانات وويكيبيديا (CC BY-SA 4.0)	Source: match results, Wikidata and Wikipedia (CC BY-SA 4.0)
 المصدر: ويكيبيديا وويكي بيانات (CC BY-SA 4.0)	Source: Wikipedia and Wikidata (CC BY-SA 4.0)
-لا نعرف هدّاف هذا الموسم بعد	This season’s top scorer is not known yet
-لا نعرف أبطال هذا الدوري بعد	This league’s champions are not known yet
+ما نعرف هدّاف هالموسم للحين	We don’t know this season’s top scorer yet
+ما نعرف أبطال هالدوري للحين	We don’t know this league’s champions yet
 البطولات	Titles
 آخرها %s	latest %s
 هدّاف %s	Top scorer, %s

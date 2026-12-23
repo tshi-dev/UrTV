@@ -42,7 +42,7 @@ One whole verse is heard, and everyone says who recites it. One to ten people: p
 - The table as it stands: 1080 clips of 39 reciters (674 of them of 15 of the best known), 8 to 16 seconds each verse, 14 KB packed; a hundred is about 18 MB. Proof: 120 of its clips were fetched afresh with the very bytes a TV asks for and decoded: the first and last tenth of a second are at least 13 dB under the voice in every one. Left out: files with a variable rate (one reciter whole) and three reciters with too few clear pauses.
 - **Asked first.** The first time the game opens it says how many clips and how many megabytes (worked out from the table). Nothing comes before «نزّل». One hundred at a time; a stop or a cut goes on where it was; play starts as soon as the round's clips are there.
 - A clip that was played is not asked again. When the hundred is finished: «نزّل الجديدة» or «احذفها بس». The first new clip is fetched before the old ones are deleted, so without a network nothing is lost, and the two hundreds are never on the TV together. When every clip of the table was used the order starts again, mixed.
-- Room, 14 days unused, «احتفظ دائمًا» and «حذف الآن»: as every pack (docs/GAMES-PACKS.md).
+- Room, 14 days unused, «خلّه دايم» and «حذف الآن»: as every pack (docs/GAMES-PACKS.md).
 - A file that has changed (another size), a server that ignores `Range`, a variable rate, a page instead of sound: the clip is refused and another one takes its place. No more than 700 KB are ever read for one clip.
 
 ### The adhan and the TV's sound

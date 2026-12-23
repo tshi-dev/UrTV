@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """4.4 more than 8 leagues and 20 clubs (the owner): 8 and 20 stay the soft limits; the 9th league or 21st club shows ONE warning, once
-(«إضافة أكثر من ٨ قد تبطّئ التلفزيون إذا كان ضعيف», «أضف» / «لا»; after «أضف» never again); at most 24 leagues and 40 clubs, with words that
+(«أكثر من ٨ ممكن يبطّئ التلفزيون إذا كان ضعيف», «أضف» / «لا»; after «أضف» never again); at most 24 leagues and 40 clubs, with words that
 say so at the ceiling (never a silent no). The decision runs on a JVM (tests/FollowLimitRun.java); every place a person adds one is pinned:
 the settings (a club, the two lists of leagues), «الدوريات كاملة», the launcher's matches page (through the screensaver's provider).
 The page's side (pacing, the bar, the warning's two OKs, 720p) is tests/many_follows.test.mjs.

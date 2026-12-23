@@ -97,14 +97,14 @@ public class DominoActivity extends GameActivity {
     @Override protected GameChips lobbyChips() { return chips; }
     private void start() {
         if (chips.picked("phones") == 1) {
-            if (allHere()) { begin(phones.room.count(), phones.room.names().toArray(new String[0])); return; }   // «العب مرة أخرى» with the same people
+            if (allHere()) { begin(phones.room.count(), phones.room.names().toArray(new String[0])); return; }   // «العب من جديد» with the same people
             closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); return;
         }
         closePhones();   // the switch is off: the remote plays alone, as it always did
         begin(chips.picked("people") + 1, null);
     }
     private void startWithPhones() {
-        String[] in = takeSeats(2, 4, S.t("اللعبة تتسع لأربعة لاعبين")); if (in == null) return;
+        String[] in = takeSeats(2, 4, S.t("اللعبة تاخذ أربعة لاعبين")); if (in == null) return;
         begin(in.length, in);
     }
     /**
@@ -156,7 +156,7 @@ public class DominoActivity extends GameActivity {
         for (int i = 0; i < phones.room.count(); i++) {
             boolean won = end ? score.rank(i) == 1 && !score.nobody() : r != null && r.winner == i;
             String head = end ? score.rank(i) == 1 && !score.nobody() ? S.t("أنت الأول") : S.t("مركزك %s", num(score.rank(i))) : r.winner < 0 ? S.t("تعادل") : won ? S.t("كسبت الجولة") : S.t("الجولة لـ %s", names[r.winner]);
-            phoneSay(i, head, S.t("نقاطك: %s", num(score.points[i])), "", i == host ? new String[] {end ? S.t("العب مرة أخرى") : S.t("الجولة التالية")} : null, i == host ? new int[] {1} : null, i, won ? GamePeople.WON : GamePeople.CALM);
+            phoneSay(i, head, S.t("نقاطك: %s", num(score.points[i])), "", i == host ? new String[] {end ? S.t("العب من جديد") : S.t("الجولة الجاية")} : null, i == host ? new int[] {1} : null, i, won ? GamePeople.WON : GamePeople.CALM);
         }
         resultCard = phones.room.stateId(host);
     }
@@ -201,13 +201,13 @@ public class DominoActivity extends GameActivity {
             case PLAY: drawTable(); break;
             case ROUND: {
                 DominoGame.RoundResult r = tb.game.lastRound(); ground();
-                scores(S.t("انتهت الجولة"), r.winner < 0 ? S.t("مقفلة بالتعادل: لا نقاط") : r.blocked ? S.t("مقفلة، والجولة لـ %s بأقل مجموع", names[r.winner]) : S.t("الجولة لـ %s", names[r.winner]), score, names, who, true, -1);
-                hints(S.t("اختيار"), S.t("الجولة التالية"), S.t("رجوع"), S.t("الإيقاف"));
+                scores(S.t("خلصت الجولة"), r.winner < 0 ? S.t("مقفلة بالتعادل: لا نقاط") : r.blocked ? S.t("مقفلة، والجولة لـ %s بأقل مجموع", names[r.winner]) : S.t("الجولة لـ %s", names[r.winner]), score, names, who, true, -1);
+                hints(S.t("اختيار"), S.t("الجولة الجاية"), S.t("رجوع"), S.t("الإيقاف"));
                 break;
             }
             default: {
                 int[] best = score.ranked(); ground();
-                scores(S.t("خلصت اللعبة"), score.nobody() ? S.t("لا فائز هذه المرة") : score.tie() ? S.t("تعادل في المركز الأول") : S.t("الفوز لـ %s", names[best[0]]), score, names, who, false, endSel);
+                scores(S.t("خلصت اللعبة"), score.nobody() ? S.t("ما فاز أحد هالمرة") : score.tie() ? S.t("تعادل في المركز الأول") : S.t("الفوز لـ %s", names[best[0]]), score, names, who, false, endSel);
                 hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
             }
         }
@@ -273,7 +273,7 @@ public class DominoActivity extends GameActivity {
                 }
             }
             if (ph && !full) {
-                String t = turn < 0 ? S.t("انتهت الجولة") : S.t("دور %s", names[turn]);
+                String t = turn < 0 ? S.t("خلصت الجولة") : S.t("دور %s", names[turn]);
                 TextView v = text(t, fitSize(t, 84, 1150, 116, 1), GameLook.WHITE, true); v.setSingleLine(true); root.addView(v, at(1150, 116, 110, 66));
                 TextView g = text(S.t("اللعب لـ %s", num(tb.game.target)), 44, GameLook.PALE, false); g.setGravity(Gravity.END); g.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); root.addView(g, atEnd(500, 64, 110, 92));
             }
@@ -317,7 +317,7 @@ public class DominoActivity extends GameActivity {
             int b = ph ? -1 : tb.button(); String said = null;
             if (!g.events().isEmpty()) {
                 DominoGame.Event e = g.events().get(g.events().size() - 1);
-                said = e.kind == DominoGame.PASS ? S.t("تمرير الدور: %s", names[e.player]) : e.kind == DominoGame.DRAW ? S.t("سحب حجر: %s", names[e.player]) : null;
+                said = e.kind == DominoGame.PASS ? S.t("%s مرّر الدور", names[e.player]) : e.kind == DominoGame.DRAW ? S.t("%s سحب حجر", names[e.player]) : null;
             }
             String target = S.t("اللعب لـ %s", num(g.target)), left = g.players == 2 ? S.t("السحب: %s", num(g.boneyard())) : null;
             if (ph) {
@@ -330,7 +330,7 @@ public class DominoActivity extends GameActivity {
             if (b != -1) {
                 String w = b == DominoGame.DRAW ? S.t("سحب") : S.t("تمرير");
                 root.addView(pill(w, 42, true, true), at(380, 94, 88, ROW_Y - 14));
-                TextView why = text(b == DominoGame.DRAW ? S.t("لا حجر يناسب، اسحب حجرًا") : S.t("لا حجر يناسب ولا سحب، مرّر الدور"), 38, GameLook.WHITE, false); root.addView(why, at(760, 60, 490, ROW_Y + 6));
+                TextView why = text(b == DominoGame.DRAW ? S.t("ما عندك حجر يركب، اسحب") : S.t("ما عندك حجر يركب ولا سحب، مرّر"), 38, GameLook.WHITE, false); root.addView(why, at(760, 60, 490, ROW_Y + 6));
             } else if (said != null) root.addView(text(said, 42, GameLook.WHITE, true), at(1000, 62, 96, ROW_Y + 2));
             root.addView(text(target, 38, GameLook.PALE, false), atEnd(260, 60, 96, ROW_Y + 6));
             if (left != null) root.addView(text(left, 38, GameLook.PALE, false), atEnd(250, 60, 96 + 260 + 24, ROW_Y + 6));
@@ -346,9 +346,9 @@ public class DominoActivity extends GameActivity {
                 case HANDOVER: hints(S.t("اختيار"), S.t("أظهر أحجاري"), S.t("رجوع"), S.t("الإيقاف")); break;
                 case TURN:
                     if (b != -1) hints(S.t("اختيار"), b == DominoGame.DRAW ? S.t("سحب") : S.t("تمرير"), S.t("رجوع"), S.t("الإيقاف"));
-                    else hints("◀ ▶", S.t("الحجر"), S.t("اختيار"), S.t("ضع الحجر"), S.t("رجوع"), S.t("الإيقاف"));
+                    else hints("◀ ▶", S.t("الحجر"), S.t("اختيار"), S.t("حط الحجر"), S.t("رجوع"), S.t("الإيقاف"));
                     break;
-                case CHOOSE_END: hints("◀ ▶", S.t("الطرف"), S.t("اختيار"), S.t("ضع الحجر"), S.t("رجوع"), S.t("غيّر الحجر")); break;
+                case CHOOSE_END: hints("◀ ▶", S.t("الطرف"), S.t("اختيار"), S.t("حط الحجر"), S.t("رجوع"), S.t("غيّر الحجر")); break;
                 case BOT: hints(S.t("اختيار"), S.t("تخطَّ"), S.t("رجوع"), S.t("الإيقاف")); break;
                 default: break;
             }

@@ -13,7 +13,7 @@ final class TvRowsPick {
     static final String WATCH_NEXT = "watchnext";
     static final String WATCH_NEXT_TITLE = S.n("كمّل المشاهدة");
     /** GitHub #56 (Xiaomi): the row said «يعمل» and showed nothing. When the TV's provider holds no row at all, the row says so instead of staying hidden */
-    static final String NOTHING_SHARED = S.n("ما يشارك"), NOTHING_SHARED_LINE = S.n("التطبيقات على هذا التلفزيون ما تشارك ما تتابعه مع الشاشة الرئيسية");
+    static final String NOTHING_SHARED = S.n("ما يشارك"), NOTHING_SHARED_LINE = S.n("تطبيقات هالتلفزيون ما تقول للشاشة الرئيسية وش تتابع");
 
     // android.media.tv.TvContract.WatchNextPrograms' types: what one is in the middle of (0), its next episode (1); a new
     // season (2) and a watchlist (3) are the app's promotion, not something watched

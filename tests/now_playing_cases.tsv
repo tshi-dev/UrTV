@@ -11,8 +11,8 @@ sub	0	مشاري العفاسي	120	مشاري العفاسي، نوم ١٢٠ د
 hint	0			اختيار: إيقاف/تشغيل، يمين/يسار: السورة، مطولًا: فتح	a surah: OK, ◀ ▶ the surah, a long OK opens the player
 hint	1			اختيار: إيقاف/تشغيل، مطولًا: فتح	a station: no ◀ ▶ (nothing to skip to)
 note	تعذّر تحميل السورة	1		تعذّر تحميل السورة	what failed comes before loading
-note		1		جارٍ التحميل…	loading, nothing failed
+note		1		جاري التحميل…	loading, nothing failed
 note		0			nothing to say
-subnote	0	عبدالرحمن السديس	0:جارٍ التحميل…	جارٍ التحميل…، عبدالرحمن السديس	loading: the note first, then who recites
-subnote	1		5:تعذّر الاتصال بالبث، تحقق من الإنترنت	تعذّر الاتصال بالبث، تحقق من الإنترنت، بث مباشر، نوم ٥ د	a station that failed, with the sleep timer
+subnote	0	عبدالرحمن السديس	0:جاري التحميل…	جاري التحميل…، عبدالرحمن السديس	loading: the note first, then who recites
+subnote	1		5:ما وصلنا للبث، تأكد من الإنترنت	ما وصلنا للبث، تأكد من الإنترنت، بث مباشر، نوم ٥ د	a station that failed, with the sleep timer
 subnote	0	مشاري العفاسي	0:	مشاري العفاسي	no note: the plain line

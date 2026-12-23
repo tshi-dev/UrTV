@@ -36,7 +36,7 @@ SECRET_PHONE = {
     "charades": ("CharadesActivity.java", ['phones.room.card(actor, GamePhoneRoom.SECRET, S.t("الكلمة لك وحدك"), game.word.text(en)', "if (onPhones()) return; game.peek();"]),
     "domino": ("DominoActivity.java", ["phones.room.card(i, GamePhoneRoom.TILES,", "// the hands are on the phones, never on the TV"]),
     "forehead": ("ForeheadActivity.java", ["phones.room.card(seat, GamePhoneRoom.TILT, turnLine(), game.word", 'S.t("الكلمة على الجوال فقط")']),
-    "liar": ("LiarActivity.java", ['if (!game.isTeller(i)) phones.room.hold(i,', 'else phones.room.card(i, GamePhoneRoom.SECRET, names[i], game.liarIs(i) ? S.t("اكذب: اخترع قصة") : S.t("احكِ قصة حقيقية")']),
+    "liar": ("LiarActivity.java", ['if (!game.isTeller(i)) phones.room.hold(i,', 'else phones.room.card(i, GamePhoneRoom.SECRET, names[i], game.liarIs(i) ? S.t("اكذب: ألّف قصة") : S.t("احكِ قصة حقيقية")']),
     "link": ("LinkActivity.java", ["phones.room.card(s, GamePhoneRoom.KEY, colour(team), game.keyString()", "if (s == captains[team - 1])"]),
     "night": ("NightActivity.java", ["cards[p] = phones.room.card(p, GamePhoneRoom.HOLD, names[p], word,", "secret(i, roleWord(i), roleNote(i),"]),
     "draw": ("DrawActivity.java", ["if (i == d) phones.room.card(i, GamePhoneRoom.DRAW, S.t(\"ارسم\"), w.text(en)"]),
@@ -113,7 +113,7 @@ again = {f: src(f + ".java") for f in ("AskActivity", "LiarActivity", "LinkActiv
 def begins(t):
     st = code(t).split("private void start() {")[1].split("\n    }")[0]; here = min((st.find(w) for w in ("samePeople()", "allHere()") if w in st), default=-1)
     return here >= 0 and "closePhones(); if (" in st[here:]   # asked before the room is closed
-check("«العب مرة أخرى» in every game starts at once with the same phones when all are here; the room closes only after that was asked", all(begins(t) for t in again.values()), [f for f, t in again.items() if not begins(t)])
-check("one way to ask whether the people of the last round are all still here (allHere), for «العب مرة أخرى»", "if (!phones.room.connected(i)) return false;" in base.split("protected final boolean allHere()")[1].split("\n    }")[0])
+check("«العب من جديد» in every game starts at once with the same phones when all are here; the room closes only after that was asked", all(begins(t) for t in again.values()), [f for f, t in again.items() if not begins(t)])
+check("one way to ask whether the people of the last round are all still here (allHere), for «العب من جديد»", "if (!phones.room.connected(i)) return false;" in base.split("protected final boolean allHere()")[1].split("\n    }")[0])
 check("the TV's networks are asked once when a room opens, not at every drawing of it", "onCable()" not in base.split("private void lobbyWifi(")[1].split("\n    }")[0] and "cable = QuizActivity.onCable();" in base)
 print("failed" if failed else "ok"); sys.exit(1 if failed else 0)

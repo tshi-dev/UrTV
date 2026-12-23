@@ -34,7 +34,7 @@ public class AuthorActivity extends PartyActivity {
 
     private void start() {
         if (bank == null) { toast(S.t("قريبًا")); return; }
-        keep(); game = null; String[] same = samePeople(); if (same != null) { begin(same); return; }   // «العب مرة أخرى»
+        keep(); game = null; String[] same = samePeople(); if (same != null) { begin(same); return; }   // «العب من جديد»
         closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
@@ -113,7 +113,7 @@ public class AuthorActivity extends PartyActivity {
                 moment(game.answer(), names[w], got.isEmpty() ? S.t("ما أحد عرف. النقاط للكاتب: %s", num(game.gained[w])) : S.t("عرفها: %s", join(got)), who[w][0], got.isEmpty() ? GamePeople.WON : GamePeople.WINK, names[w]);
                 hints(S.t("اختيار"), game.shown + 1 < game.answersCount() ? S.t("الإجابة الجاية") : S.t("الترتيب"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             }
-            case BOARD: points(S.t("الترتيب"), at); hints(S.t("اختيار"), game.index + 1 >= game.total ? S.t("النتيجة النهائية") : S.t("السؤال التالي"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
+            case BOARD: points(S.t("الترتيب"), at); hints(S.t("اختيار"), game.index + 1 >= game.total ? S.t("النتيجة النهائية") : S.t("السؤال الجاي"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             default: finale(score, names, who, null, sel);
         }
     }

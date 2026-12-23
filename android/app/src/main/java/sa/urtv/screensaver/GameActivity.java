@@ -302,7 +302,7 @@ public abstract class GameActivity extends Activity {
     private boolean joining;
     private void switchWay() {
         Runnable way = otherWay(); boolean toPhones = !onPhonesNow();
-        if (toPhones && QuizActivity.lanAddress() == null) { toast(S.t("لا توجد شبكة محلية. وصّل التلفزيون بالواي فاي")); return; }   // the round is still there
+        if (toPhones && QuizActivity.lanAddress() == null) { toast(S.t("ما فيه شبكة. وصّل التلفزيون بالواي فاي")); return; }   // the round is still there
         if (goesOnWith(toPhones) == null) { gone = none = pauseCard = false; goneAt = 0; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); phonesPicked(toPhones ? 1 : 0); if (!toPhones) leaveRoom(); restart(way); return; }
         if (!toPhones) onRemote(); else if (openPhones()) { joining = phoneLobby = true; lobbyBtn = 0; redraw(); }
     }
@@ -359,7 +359,7 @@ public abstract class GameActivity extends Activity {
             hints(S.t("اختيار"), S.t("أخفِ الكلمة"));
             return;
         }
-        company(GamePeople.THINK); String to = S.t("سلّموا الريموت إلى %s", handName);
+        company(GamePeople.THINK); String to = S.t("عطوا %s الريموت", handName);
         root.addView(white(to, fitSize(to, 128, 1700, 230, 1), true), at(1728, 240, 96, 200));
         root.addView(centered(S.t("الباقين: غطّوا عيونكم"), fitLine(S.t("الباقين: غطّوا عيونكم"), 72, 1200), GameLook.LAMP, true), at(1240, 100, 340, 432));   // above the company's heads and clear of them (the English line touched one)
         if (hand == 2) { handCount = centered(num(HAND_COUNT_MS / 1000), 200, GameLook.WHITE, true); root.addView(handCount, at(1728, 270, 96, 640)); }
@@ -668,12 +668,12 @@ public abstract class GameActivity extends Activity {
     }
 
     /** the three buttons of every end screen */
-    protected final String[] endLabels() { return new String[]{S.t("العب مرة أخرى"), S.t("تغيير الإعدادات"), S.t("خروج")}; }
+    protected final String[] endLabels() { return new String[]{S.t("العب من جديد"), S.t("تغيير الإعدادات"), S.t("خروج")}; }
 
     /** the end: «خلصت اللعبة», who won (or a tie, or nobody), the three buttons (`sel` has the focus), the podium of the first three and the fanfare's confetti */
     protected final void podium(GameScore s, String[] names, int sel) {
         int[] r = s.ranked();
-        String small = s.n == 1 ? S.t("%s نقطة", num(s.points[0])) : s.nobody() ? S.t("لا فائز هذه المرة") : s.tie() ? S.t("تعادل في المركز الأول") : S.t("الفوز لـ %s", names[r[0]]);
+        String small = s.n == 1 ? S.t("%s نقطة", num(s.points[0])) : s.nobody() ? S.t("ما فاز أحد هالمرة") : s.tie() ? S.t("تعادل في المركز الأول") : S.t("الفوز لـ %s", names[r[0]]);
         title(S.t("خلصت اللعبة"), small);
         buttons(endLabels(), sel, 520, 232);
         int[] cols = {L.ok, L.saff, 0xFFF08A6E}; float[] hs = {512, 400, 300}; int[] place = {1, 0, 2};   // 1st tallest and in the middle; on the screen 2nd, 1st, 3rd
@@ -902,19 +902,19 @@ public abstract class GameActivity extends Activity {
     /** opens the room and its server; false (with a word on the screen) when the TV has no local network */
     protected final boolean openPhones() {
         if (phones != null) return true;
-        if (QuizActivity.lanAddress() == null) { toast(S.t("لا توجد شبكة محلية. وصّل التلفزيون بالواي فاي")); return false; }
+        if (QuizActivity.lanAddress() == null) { toast(S.t("ما فيه شبكة. وصّل التلفزيون بالواي فاي")); return false; }
         phones = PhonePlay.open(this, gameName()); cable = QuizActivity.onCable();
         if (phones == null) { toast(S.t("ما انفتحت الغرفة")); return false; }
         GameArt.Game a = scene.art().game(lookId()); if (a != null) phones.room.ground(a.top, a.low);
         return true;
     }
-    /** «العب مرة أخرى»: the phones of the round that is over are all still here, so it can start again with them; else the room is opened anew (closePhones, then the lobby) */
+    /** «العب من جديد»: the phones of the round that is over are all still here, so it can start again with them; else the room is opened anew (closePhones, then the lobby) */
     protected final boolean allHere() {
         if (phones == null || phones.room.phase() != GamePhoneRoom.Phase.PLAY) return false;
         for (int i = 0; i < phones.room.count(); i++) if (!phones.room.connected(i)) return false;
         return true;
     }
-    /** the names of the last round's people, seat by seat, when they are all still here: «العب مرة أخرى» starts with them at once. Null: the room is opened anew. */
+    /** the names of the last round's people, seat by seat, when they are all still here: «العب من جديد» starts with them at once. Null: the room is opened anew. */
     protected final String[] samePeople() { return allHere() ? phones.room.names().toArray(new String[0]) : null; }
     protected final void closePhones() { phoneLobby = joining = false; lobbyBtn = 0; seated.clear(); if (phones != null) { phones.close(); phones = null; } }
     @Override protected void onDestroy() { closePhones(); if (sounds != null) sounds.close(); if (root != null) root.removeAllViews(); if (scene != null) scene.close(); super.onDestroy(); }
@@ -1285,7 +1285,7 @@ public abstract class GameActivity extends Activity {
     /** the end of a game of points: `stage` from its score */
     protected final void finale(GameScore s, String[] names, int[][] who, String more, int sel) {
         gameGround(); int[] order = s.ranked(), rank = new int[s.n], w = new int[s.n]; for (int i = 0; i < s.n; i++) { rank[i] = s.rank(i); w[i] = who[i][0]; }
-        String sub = s.n == 1 ? null : s.nobody() ? S.t("لا فائز هذه المرة") : s.tie() ? S.t("تعادل في المركز الأول") : S.t("الفوز لـ %s", names[order[0]]);
+        String sub = s.n == 1 ? null : s.nobody() ? S.t("ما فاز أحد هالمرة") : s.tie() ? S.t("تعادل في المركز الأول") : S.t("الفوز لـ %s", names[order[0]]);
         stage(S.t("خلصت اللعبة"), sub, more, names, pointLines(s), w, rank, order, !s.nobody(), sel);
         hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }

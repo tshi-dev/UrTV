@@ -152,14 +152,14 @@ const ids = (p, key) => p.evaluate(k => ((MP.leagues.find(x => x.key === k) || {
   check('A2: Back closes the card, then the club\'s page, back to the day as it was', await p.evaluate(() => [mpBack(), !!MP.view, mpBack(), MP.view, mpBack()].join()) === 'closed,true,closed,,out');
   await ctx.close();
 }
-{   // a club with no archive file: its page still opens, with what the page has and «لا شيء هنا بعد»
+{   // a club with no archive file: its page still opens, with what the page has and «ما فيه شي هنا»
   const { p, ctx, errors } = await open('teams=136014&matchpage=1', { archive: {} });
   await p.evaluate(() => mpGo({k: 'club', id: '136014'}));
   await p.waitForTimeout(400);
   const none = await p.$$eval('#mp-list .fnone', ns => ns.map(n => n.textContent));
   await p.evaluate(() => { MP.view.tab = 2; mpRender(); });
   const none2 = await p.$$eval('#mp-list .fnone', ns => ns.map(n => n.textContent));
-  check('A2: no file, no error: the empty lists say so (the coming games on «النادي», the results on «النتائج»)', !errors.length && none.length === 1 && none2.length === 1 && none.concat(none2).every(t => t === 'لا شيء هنا بعد'), errors.join(' | ') + none.join(' / ') + ' // ' + none2.join(' / '));
+  check('A2: no file, no error: the empty lists say so (the coming games on «النادي», the results on «النتائج»)', !errors.length && none.length === 1 && none2.length === 1 && none.concat(none2).every(t => t === 'ما فيه شي هنا'), errors.join(' | ') + none.join(' / ') + ' // ' + none2.join(' / '));
   await ctx.close();
 }
 
@@ -237,7 +237,7 @@ const ids = (p, key) => p.evaluate(k => ((MP.leagues.find(x => x.key === k) || {
   check('native: one OK asks again, follows nothing', await p.evaluate(() => !__calls.length) && await p.textContent('#mp-age') === 'اضغط مرة ثانية للتأكيد');
   await p.keyboard.press('Enter');
   check('native: the second OK follows the league by its own file\'s name (a built-in one)', await p.evaluate(() => __calls.join()) === 'followLeague:4337:الدوري الهولندي:Dutch Eredivisie:Dutch Eredivisie', await p.evaluate(() => __calls.join()));
-  check('native: the page has it at once (pinned, «دورياتي»)', await p.evaluate(() => CONFIG.ownLeagues.includes('Dutch Eredivisie') && mpPins().some(x => x.pin === '4337')) && await p.textContent('#mp-age') === 'أُضيف الدوري الهولندي إلى دورياتك', await p.textContent('#mp-age'));
+  check('native: the page has it at once (pinned, «دورياتي»)', await p.evaluate(() => CONFIG.ownLeagues.includes('Dutch Eredivisie') && mpPins().some(x => x.pin === '4337')) && await p.textContent('#mp-age') === 'انضاف الدوري الهولندي لدورياتك', await p.textContent('#mp-age'));
   await p.evaluate(() => { MP.zone = 'rows'; MP.r = 1; mpRender(); });
   await p.keyboard.press('Enter');
   await p.evaluate(() => { MP.zone = 'btns'; MP.b = 0; mpRender(); });   // 4.4 follow is the club page's first button, under the tabs

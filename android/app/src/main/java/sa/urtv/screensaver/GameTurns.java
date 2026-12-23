@@ -95,14 +95,14 @@ final class GameTurns {
     }
     private void answer() {
         QuizRoom.Q q = g.current(); int s = g.side(), next = g.nextSide(); boolean one = g.n == 1; String note = look.note(q);
-        String line = !g.right ? S.t("خطأ، شوفوا الجواب الصح") : one ? S.t("صح، نقطة لك") : asTeams ? S.t("صح، نقطة لفريق %s", bare(s)) : S.t("صح، نقطة لـ %s", names[s]);
+        String line = !g.right ? S.t("غلط، شوفوا الجواب الصح") : one ? S.t("صح، نقطة لك") : asTeams ? S.t("صح، نقطة لفريق %s", bare(s)) : S.t("صح، نقطة لـ %s", names[s]);
         float[] m = frame(line, g.right ? GamePeople.WON : GamePeople.LOST, 272); float x = m[0], w = m[1];
         TextView f = a.card(look.answer(a, q), 110, GameLook.GOLD, w, 236, 2); a.root.addView(f, a.at(w, 236, x, 500)); a.scene.pop(f);
         String under = note != null ? note : g.right ? null : one ? S.t("جوابك: %s", q.opt(g.picked, a.en)) : S.t("جوابكم: %s", q.opt(g.picked, a.en));
         if (under != null) a.root.addView(a.white(a.clip(under, 44, w), 44, false), a.at(w, 74, x, 744));
         String after = next < 0 ? S.t("خلصت الأسئلة") : one ? null : asTeams ? S.t("السؤال الجاي لفريق %s", bare(next)) : S.t("السؤال الجاي لـ %s", names[next]);
         if (after != null) a.root.addView(a.white(after, a.fitLine(after, 54, w), true), a.at(w, 90, x, 838));
-        a.hints(S.t("اختيار"), next < 0 ? S.t("النتيجة النهائية") : S.t("السؤال التالي"), S.t("رجوع"), S.t("إيقاف مؤقت"));
+        a.hints(S.t("اختيار"), next < 0 ? S.t("النتيجة النهائية") : S.t("السؤال الجاي"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
     /** the round is done: alone, every question answered, it is a result to keep (`variant`: the level) */
     void result(String variant) {
@@ -111,7 +111,7 @@ final class GameTurns {
     }
     void end(int btn) {
         a.gameGround(); int n = g.n; System.arraycopy(g.points, 0, score.points, 0, n); int[] order = score.ranked(), rank = new int[n], w = new int[n]; for (int i = 0; i < n; i++) { rank[i] = score.rank(i); w[i] = who[i][0]; }
-        String sub = n == 1 ? S.t("%s من %s", a.num(g.points[0]), a.num(g.asked[0])) : score.nobody() ? S.t("لا فائز هذه المرة") : score.tie() ? S.t("تعادل في المركز الأول") : asTeams ? S.t("الفوز لفريق %s", bare(order[0])) : S.t("الفوز لـ %s", names[order[0]]);
+        String sub = n == 1 ? S.t("%s من %s", a.num(g.points[0]), a.num(g.asked[0])) : score.nobody() ? S.t("ما فاز أحد هالمرة") : score.tie() ? S.t("تعادل في المركز الأول") : asTeams ? S.t("الفوز لفريق %s", bare(order[0])) : S.t("الفوز لـ %s", names[order[0]]);
         a.stage(S.t("خلصت اللعبة"), sub, more, labels(), a.pointLines(score), w, rank, order, !score.nobody(), btn);
         a.hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }

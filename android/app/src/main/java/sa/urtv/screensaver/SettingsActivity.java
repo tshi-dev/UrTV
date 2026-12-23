@@ -316,7 +316,7 @@ public class SettingsActivity extends Activity {
             adRoom(true);
             adLine = new ZadhmLine(this, th, v -> {
                 try { startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.ZadhmActivity")); }
-                catch (RuntimeException e) { toast("تعذّر الفتح"); }
+                catch (RuntimeException e) { toast("ما انفتح"); }
             });
             adLine.setId(R.id.ad_line);
             adLine.setOnKeyListener((v, code, e) -> {   // down goes back to where the person was; the other arrows stay
@@ -576,7 +576,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.setPrayerAdjOn(!prefs.prayerAdjOn()); render(); } });
         if (prefs.prayerAdjOn()) for (int k = 0; k < PrayerAdj.COUNT; k++) adjRow(k);
         String fixed = PrayerFix.applied(prefs.prayerAdjOn(), prefs.prayerAdj(), prefs.prayerFixKnown(() -> { if (!isFinishing() && !isDestroyed()) renderSoon(); }));   // 4.3.3: never silent
-        if (!fixed.isEmpty()) { line("تصحيح منشور لأوقات اليوم، وتعديلك لأي صلاة يبقى هو المعتمد", look.sub, 0); line(fixed, look.sub, 0); }
+        if (!fixed.isEmpty()) { line("فيه تصحيح معلن لأوقات اليوم، وتعديلك لأي صلاة هو اللي يمشي", look.sub, 0); line(fixed, look.sub, 0); }
         if (on(SettingsHub.LANG) || on(SettingsHub.PRAY)) line(Location.HELP, look.sub, 0);
 
         header("المباريات");
@@ -597,14 +597,14 @@ public class SettingsActivity extends Activity {
         row("بطاقة المباريات لليوم فقط", prefs.matchesToday() ? "مفعّل، كل مباراة في يومها" : "متوقف، أقرب مباريات الأسبوع", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setMatchesToday(!prefs.matchesToday()); render(); } });
         // 4.4 (PR #65's idea): the live game big and the card's other games under it; off: it shows alone, as always
-        row("مباراة فريقك كبيرة", prefs.matchBig() ? "مفعّل، وباقي المباريات تحتها" : "متوقف، مباراة فريقك وحدها", R.drawable.ic_trophy,
+        row("تكبير مباراة فريقك", prefs.matchBig() ? "مفعّل، وباقي المباريات تحتها" : "متوقف، مباراة فريقك وحدها", R.drawable.ic_trophy,
             new Runnable() { public void run() { prefs.setMatchBig(!prefs.matchBig()); render(); } });
         // 4.4 beta 5 «شكل آخر المباريات»: a club's last five in the league's table (the page of «المباريات»): dots, boxes, boxes with ف ت خ
         row("شكل آخر المباريات", Prefs.formStyleLabel(prefs.formStyle()), R.drawable.ic_eye,
             new Runnable() { public void run() { pickChoice("شكل آخر المباريات", Prefs.FORM_STYLES, prefs.formStyle(), v -> prefs.setFormStyle(v)); } });
 
         row("رياضات أخرى", labels(Prefs.EVENTS, prefs.list("events"), "بدون"), R.drawable.ic_trophy,
-            new Runnable() { public void run() { pickMany("events", "رياضات أخرى", Prefs.EVENTS, "بدون اختيار = بدون"); } });
+            new Runnable() { public void run() { pickMany("events", "رياضات أخرى", Prefs.EVENTS, "لو ما اخترت: بدون"); } });
 
         // 4.4 «تنبيه بداية المباراة» (the home app plays the whistle and draws the notice; this app keeps the choices)
         row("تنبيه بداية المباراة", prefs.kickoff() ? "مفعّل لفرقك" : "متوقف", R.drawable.ic_trophy,
@@ -641,8 +641,8 @@ public class SettingsActivity extends Activity {
         // 4.4 (issue #68): the dua's card for a few minutes after the adhan, on the screensaver and the home
         row("دعاء الوسيلة", prefs.duaAdhan() ? "مفعّل، بطاقة هادية بعد الأذان" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setDuaAdhan(!prefs.duaAdhan()); render(); } });
-        row("وقت من الليل", labelOf(Prefs.NIGHT_LINES, prefs.nightLine()), R.drawable.ic_eye,
-            new Runnable() { public void run() { pickChoice("وقت من الليل", Prefs.NIGHT_LINES, prefs.nightLine(), v -> prefs.setNightLine(v)); } });
+        row("أوقات الليل", labelOf(Prefs.NIGHT_LINES, prefs.nightLine()), R.drawable.ic_eye,
+            new Runnable() { public void run() { pickChoice("أوقات الليل", Prefs.NIGHT_LINES, prefs.nightLine(), v -> prefs.setNightLine(v)); } });
         // from PR #28 and the requests: each off until chosen, OK flips it
         row("الشروق بعد الفجر", prefs.sunrise() ? "مفعّل، كم باقي على الشروق بعد الفجر" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setSunrise(!prefs.sunrise()); render(); } });
@@ -777,7 +777,7 @@ public class SettingsActivity extends Activity {
         else row("تخلّص من واجهة المصنع", "عطّل واجهة المصنع وخلّ UrTV هو الأساس، وبضغطة ترجع", R.drawable.ic_eye, factoryGo);
         // 4.3.2 «قبل ما تحذف التطبيق…»: «تخلّص من واجهة المصنع» turns the TV's own home off; deleting UrTV after it left a black screen (no home at all). The row says so and
         // where the undo is, and opens «رجّع واجهة المصنع» from its own button.
-        row("قبل ما تحذف التطبيق…", factoryOn ? "واجهة المصنع معطّلة الحين: ارجعها قبل ما تحذف UrTV" : "اقرأ هذا قبل ما تحذف UrTV من التلفزيون", R.drawable.ic_eye,
+        row("قبل ما تحذف التطبيق…", factoryOn ? "واجهة المصنع معطّلة الحين: رجّعها قبل ما تحذف UrTV" : "اقرأ هذا قبل ما تحذف UrTV من التلفزيون", R.drawable.ic_eye,
             new Runnable() { public void run() { uninstallWarning(factoryOn); } });
         // «المظهر»: one page for everything about the look of both apps (AppearanceActivity), each choice with its picture
         // 4.3.3 «الواجهة»: the home as it was (the default), the football home, or «الآفاق» (a scene with the glass clock behind its scenery); and the scene packs
@@ -834,7 +834,7 @@ public class SettingsActivity extends Activity {
         row("صفوف شريط tvOS", Prefs.glassRowsLabel(prefs.glassRows()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("صفوف شريط tvOS", Prefs.GLASS_ROWS_NAMES, java.util.Arrays.asList(Prefs.GLASS_ROWS).indexOf(prefs.glassRows()), i -> prefs.setGlassRows(Prefs.GLASS_ROWS[i])); } });
         row("حزم الآفاق", labels(Prefs.SCENE_PACKS, prefs.scenePacks(), "آفاق السعودية"), R.drawable.ic_eye,
-            new Runnable() { public void run() { pickMany("scenePacks", "حزم الآفاق", Prefs.SCENE_PACKS, "بدون اختيار = آفاق السعودية"); } });
+            new Runnable() { public void run() { pickMany("scenePacks", "حزم الآفاق", Prefs.SCENE_PACKS, "لو ما اخترت: آفاق السعودية"); } });
         row("بقاء كل أفق", Prefs.sceneStayLabel(prefs.sceneStay()), R.drawable.ic_eye, new Runnable() { public void run() { pickSceneStay(); } });
         row("الأفق يتبع الوقت", prefs.sceneByTime() ? "مفعّل (أفق الليل من المغرب إلى الفجر)" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setSceneByTime(!prefs.sceneByTime()); render(); } });
@@ -1204,7 +1204,7 @@ public class SettingsActivity extends Activity {
             int i = order.get(k);
             if (i == HEAD_FULL) { names[k] = "تصميم كامل"; about[k] = "الرئيسية والتطبيقات والساعة والخلفية وشاشة الإعدادات"; continue; }
             if (i == HEAD_SIMPLE) { names[k] = "أشكال بسيطة"; about[k] = "الرئيسية فقط، والإعدادات كما هي"; continue; }
-            if (i == MIX) { names[k] = "تركيبات مقترحة"; about[k] = "شكل من الستة مع تغيير أو اثنين"; pics[k] = "combos"; continue; }
+            if (i == MIX) { names[k] = "تركيبات مقترحة"; about[k] = "شكل جاهز مع تغيير أو اثنين"; pics[k] = "combos"; continue; }
             names[k] = Prefs.PRESET_NAMES[i]; about[k] = Prefs.PRESET_ABOUT[i]; pics[k] = keys[k] = Prefs.PRESETS[i];
             if (Prefs.PRESETS[i].equals(prefs.preset()) && prefs.presetCombo().isEmpty()) about[k] = String.format(java.util.Locale.ROOT, "الحالي، %s", about[k]);   // the owner: the one on now says so
         }
@@ -2804,7 +2804,7 @@ public class SettingsActivity extends Activity {
     private void searchCity(final int country) {
         ask("اسم المدينة أو القرية", q -> {
             final String code = country < 0 ? "" : Location.COUNTRIES[country][0];
-            toast("جارٍ البحث…");   // the first search reads the list: a second or two on a weak TV
+            toast("جاري البحث…");   // the first search reads the list: a second or two on a weak TV
             new Thread(() -> {
                 final List<CitiesMore.Place> found = CitySearch.find(q, code, 30);
                 runOnUiThread(() -> {
@@ -2841,7 +2841,7 @@ public class SettingsActivity extends Activity {
             JSONArray all = new JSONObject(json).optJSONArray("results"), a = new JSONArray();
             for (int k = 0; all != null && k < all.length() && a.length() < 20; k++)
                 if (PrayerMethod.searchable(all.getJSONObject(k).optString("country_code"))) a.put(all.getJSONObject(k));
-            if (a.length() == 0) { toast("لا توجد نتائج"); return; }
+            if (a.length() == 0) { toast("ما فيه نتائج"); return; }
             final int n = a.length();
             final String[] names = new String[n], lats = new String[n], lons = new String[n], zones = new String[n], countries = new String[n], rows = new String[n];
             for (int i = 0; i < n; i++) {
@@ -2869,7 +2869,7 @@ public class SettingsActivity extends Activity {
         try {
             if (getPackageManager().resolveActivity(i, 0) != null) { startActivity(i); return; }
         } catch (RuntimeException ignored) { }
-        toast("هذا التلفزيون يخفي هذا الإذن، فيُعطى من الكمبيوتر");
+        toast("هالتلفزيون يخفي الإذن، ويتفعّل من الكمبيوتر");
     }
 
     /** review F141: the processor and the memory are read off the UI thread (a sysfs file), the question comes back on it */
@@ -2955,7 +2955,7 @@ public class SettingsActivity extends Activity {
                 prefs.setList("teams", v);
                 render();
             })
-            .setTitle(cur.isEmpty() ? "لا توجد فرق متابعة" : "الفرق المتابعة (ألغِ التحديد للحذف)");
+            .setTitle(cur.isEmpty() ? "ما تتابع أي فريق" : "الفرق المتابعة (شيل الصح للحذف)");
         b.setNeutralButton("إضافة فريق", (d, w) -> askFollow(FollowLimit.TEAMS, () -> pickTeam(0)));   // 4.4 at the ceiling it says so, never a missing button
         if (!cur.isEmpty()) b.setMultiChoiceItems(labels, keep, (d, i, checked) -> keep[i] = checked);
         b.show();
@@ -2964,7 +2964,7 @@ public class SettingsActivity extends Activity {
     private void addTeam(String id, String name) {
         for (String t : prefs.teams()) if (t.startsWith(id + "|")) { toast("متابَع مسبقاً"); return; }
         askFollow(FollowLimit.TEAMS, () -> {
-            if (prefs.addTeam(id, name)) toast("تمت متابعة " + name);
+            if (prefs.addTeam(id, name)) toast("صرت تتابع " + name);
             render();
         });
     }
@@ -2976,7 +2976,7 @@ public class SettingsActivity extends Activity {
     private void askFollow(final String kind, final Runnable go) {
         int st = prefs.followState(kind);
         if (st == FollowLimit.ADD) { go.run(); return; }
-        if (st == FollowLimit.FULL) { new Dlg(this).setIcon(R.drawable.ic_trophy).setTitle(FollowLimit.full(kind, prefs.teamCap())).setPositiveButton("حسنًا", null).show(); return; }
+        if (st == FollowLimit.FULL) { new Dlg(this).setIcon(R.drawable.ic_trophy).setTitle(FollowLimit.full(kind, prefs.teamCap())).setPositiveButton("تمام", null).show(); return; }
         new Dlg(this).setIcon(R.drawable.ic_trophy).setTitle(FollowLimit.warning(kind))
             .setPositiveButton("أضف", (d, w) -> { prefs.setFollowWarned(kind); go.run(); })
             .setNegativeButton("لا", null)
@@ -3006,7 +3006,7 @@ public class SettingsActivity extends Activity {
         if (st == FollowLimit.ADD) return;
         on[i] = false;
         d.getListView().setItemChecked(i, false);
-        if (st == FollowLimit.FULL) { new Dlg(this).setIcon(R.drawable.ic_trophy).setTitle(FollowLimit.full(FollowLimit.LEAGUES)).setPositiveButton("حسنًا", null).show(); return; }
+        if (st == FollowLimit.FULL) { new Dlg(this).setIcon(R.drawable.ic_trophy).setTitle(FollowLimit.full(FollowLimit.LEAGUES)).setPositiveButton("تمام", null).show(); return; }
         new Dlg(this).setIcon(R.drawable.ic_trophy).setTitle(FollowLimit.warning(FollowLimit.LEAGUES))
             .setPositiveButton("أضف", (x, w) -> { prefs.setFollowWarned(FollowLimit.LEAGUES); on[i] = true; d.getListView().setItemChecked(i, true); })
             .setNegativeButton("لا", null)
@@ -3064,7 +3064,7 @@ public class SettingsActivity extends Activity {
                     if (!found.isEmpty()) showOurs(found.subList(0, Math.min(found.size(), 30)), "اختر الفريق", true);
                     else if (!Arabic.hasArabic(q))   // a club outside our list: TheSportsDB's search, in English only
                         fetch(SPORTS + "searchteams.php?t=" + Uri.encode(q), json -> showTeams(slot, json, "اختر الفريق", null));
-                    else toast("لا توجد نتائج، جرّب اسم الفريق بالإنجليزية");
+                    else toast("ما فيه نتائج، جرّب اسم الفريق بالإنجليزية");
                 });
             }, "team-search").start();
         });
@@ -3101,7 +3101,7 @@ public class SettingsActivity extends Activity {
             if (inLeague) a.put(t);
         }
         if (a.length() == 0) {
-            toast(league == null ? "لا توجد نتائج" : "تعذّر تحميل هذا الدوري، جرّب البحث عن الفريق");
+            toast(league == null ? "ما فيه نتائج" : "تعذّر تحميل هذا الدوري، جرّب البحث عن الفريق");
             return;
         }
         final int n = Math.min(a.length(), 60);
@@ -3124,7 +3124,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void pickMany(final String key, String title, final String[][] options) {
-        pickMany(key, title, options, "بدون اختيار = الكل");
+        pickMany(key, title, options, "لو ما اخترت: الكل");
     }
 
     private void pickMany(final String key, String title, final String[][] options, String hint) {
@@ -3174,7 +3174,7 @@ public class SettingsActivity extends Activity {
                 render();
             })
             .setNeutralButton("كل الدوريات…", (d, w) -> { prefs.setList("leagues", ticked(keys, on)); render(); openCatalogue(); })   // what is ticked is kept
-            .setTitle("الدوريات كاملة (بدون اختيار = بدون)")
+            .setTitle("الدوريات كاملة (لو ما اخترت: بدون)")
             .setMultiChoiceItems(labels.toArray(new String[0]), on, (d, i, checked) -> { if (checked) tickLeague((AlertDialog) d, on, i, 0); })
             .show();
     }
@@ -3204,7 +3204,7 @@ public class SettingsActivity extends Activity {
             return;
         }
         final boolean[] cancelled = {false};
-        final AlertDialog wait = new Dlg(this).setIcon(R.drawable.ic_trophy).setTitle("كل الدوريات").setMessage("جارٍ تنزيل قائمة الدوريات…")
+        final AlertDialog wait = new Dlg(this).setIcon(R.drawable.ic_trophy).setTitle("كل الدوريات").setMessage("جاري تنزيل قائمة الدوريات…")
             .setNegativeButton("إلغاء", (d, w) -> { cancelled[0] = true; catalogueBusy = false; })
             .setOnCancelListener(d -> { cancelled[0] = true; catalogueBusy = false; }).show();
         new Thread(() -> {
@@ -3327,7 +3327,7 @@ public class SettingsActivity extends Activity {
                 prefs.setList("shows", v);
                 render();
             })
-            .setTitle(cur.isEmpty() ? "لا توجد مسلسلات مختارة" : "المسلسلات المختارة (ألغِ التحديد للحذف)")
+            .setTitle(cur.isEmpty() ? "لا توجد مسلسلات مختارة" : "المسلسلات المختارة (شيل الصح للحذف)")
             .setNeutralButton("إضافة مسلسل", (d, w) -> searchShow());
         if (!cur.isEmpty()) b.setMultiChoiceItems(labels, keep, (d, i, checked) -> keep[i] = checked);
         b.show();
@@ -3336,7 +3336,7 @@ public class SettingsActivity extends Activity {
     private void searchShow() {
         ask("اسم المسلسل", q -> fetch("https://api.tvmaze.com/search/shows?q=" + Uri.encode(q), json -> {
             JSONArray a = new JSONArray(json);
-            if (a.length() == 0) { toast("لا توجد نتائج"); return; }
+            if (a.length() == 0) { toast("ما فيه نتائج"); return; }
             final int n = Math.min(a.length(), 15);
             final String[] ids = new String[n], names = new String[n], rows = new String[n];
             for (int i = 0; i < n; i++) {
@@ -3438,7 +3438,7 @@ public class SettingsActivity extends Activity {
 
     private String watchNextLabel() {
         if (!prefs.watchNext()) return "متوقف";
-        return homeMayReadWatchNext() ? "مفعّل، ما وقفته في نصه، تحت المفضلة" : "مفعّل، يحتاج السماح مرة واحدة: اختيار";
+        return homeMayReadWatchNext() ? "مفعّل، اللي ما خلّصته، تحت المفضلة" : "مفعّل، يحتاج السماح مرة واحدة: اختيار";
     }
 
     /** 4.4 «الجديد في التحديث» lives in the home app (the page's file is in its APK). */
@@ -4025,7 +4025,7 @@ public class SettingsActivity extends Activity {
     }
 
     private String countdownLabel() {
-        if (prefs.countdownDate().isEmpty()) return "لم يُحدَّد";
+        if (prefs.countdownDate().isEmpty()) return "مو محدد";
         if (Prefs.SCHOOL.equals(prefs.countdownDate())) return Prefs.SCHOOL_LABEL;
         String name = prefs.countdownName();
         return CountdownText.label(prefs.countdownDate(), name);
@@ -4265,7 +4265,7 @@ public class SettingsActivity extends Activity {
                 // the home's adb link below
             }
         }
-        toast("جارٍ الضبط…");
+        toast("جاري الضبط…");
         new Thread(() -> {
             final String r = NowPlayingBridge.setIdle(getApplicationContext(), minutes);
             runOnUiThread(() -> {
@@ -4287,7 +4287,7 @@ public class SettingsActivity extends Activity {
     /** the hub's line under «شاشة التوقف»: when it starts, or that the TV turned it off */
     private String idleSummary() {
         int k = IdleRule.kind(Prefs.idleMs(this));
-        if (k == IdleRule.UNKNOWN) return "يبدأ وقت ما يحدده التلفاز";
+        if (k == IdleRule.UNKNOWN) return "يبدأ حسب التلفزيون";
         if (k == IdleRule.NEVER) return "ما تشتغل: التلفزيون موقّف شاشة التوقف";
         return "تبدأ بعد " + idleLabel();
     }
@@ -4295,7 +4295,7 @@ public class SettingsActivity extends Activity {
     private String idleLabel() {
         long ms = Prefs.idleMs(this);
         switch (IdleRule.kind(ms)) {
-            case IdleRule.UNKNOWN: return "يحدده التلفاز";
+            case IdleRule.UNKNOWN: return "حسب التلفزيون";
             case IdleRule.NEVER: return IDLE_NEVER;
             case IdleRule.SECONDS: return arabicNum((int) (ms / 1000)) + " ثانية";
             default: return minutesLabel((int) (ms / 60000));
@@ -4310,7 +4310,7 @@ public class SettingsActivity extends Activity {
     }
 
     private void updateNow() {
-        toast("جارٍ التحقق…");
+        toast("جاري التحقق…");
         new Thread(() -> {
             final String msg = Updater.check(getApplicationContext(), true);
             runOnUiThread(() -> { toast(msg); if (!isFinishing()) render(); });
@@ -4321,7 +4321,7 @@ public class SettingsActivity extends Activity {
 
     /** Wikidata's Arabic name (or a transliteration) fetched off the UI thread. */
     private void inArabic(final String en, final java.util.regex.Pattern kind, final Text then) {
-        toast("جارٍ جلب الاسم بالعربية…");
+        toast("نجيب الاسم بالعربي…");
         new Thread(() -> {
             String k = kind == Arabic.TEAM ? Arabic.known(getApplicationContext(), en) : null;
             final String ar = k != null ? k : Arabic.lookup(en, kind);
@@ -5222,7 +5222,7 @@ public class SettingsActivity extends Activity {
 
     /** GET on a background thread, result handled on the UI thread. */
     private void fetch(final String url, final Json then) {
-        toast("جارٍ البحث…");
+        toast("جاري البحث…");
         new Thread(() -> {
             String body = null;
             HttpURLConnection con = null;

@@ -85,7 +85,7 @@ final class Prefs {
     static final String[][] CARD_STYLES = {{"current", "الحالية"}, {"dark1", "داكنة"}, {"glass1", "زجاجية"},
         {"dark3", "داكنة بإطار"}, {"glass3", "زجاجية بإطار"}, {"boxes", "مربعات"}, {"classic", "الشكل السابق"}};
     // 4.4 beta 5 «شكل آخر المباريات»: how a club's last five show in the league's table and on its page (sent as #formstyle=; always sent: boxes-letters is the default of the app; a page with no value reads dots)
-    // 4.4, from people on GitHub, each off until chosen: «وقت من الليل» under today's prayers (#nline=) and «الذهب بالعيار» in the stocks card (#gold=)
+    // 4.4, from people on GitHub, each off until chosen: «أوقات الليل» under today's prayers (#nline=) and «الذهب بالعيار» in the stocks card (#gold=)
     static final String[][] NIGHT_LINES = {{"off", "بدون"}, {"mid", "منتصف الليل"}, {"third", "الثلث الأخير"}};
     static final String[][] GOLD_CARDS = {{"off", "بدون"}, {"with", "مع أسهمك"}, {"only", "الذهب وحده"}};
     static final String[][] FORM_STYLES = {{"dots", "نقاط"}, {"boxes", "مربعات"}, {"boxes-letters", "مربعات بحروف"}};
@@ -383,7 +383,7 @@ final class Prefs {
         return true;
     }
 
-    /** «أزل … من فرقي» on a game's card: false when the team was not followed */
+    /** «شيل … من فرقي» on a game's card: false when the team was not followed */
     boolean removeTeam(String id) {
         List<String> v = teams();
         boolean had = v.removeIf(t -> t.startsWith(id + "|"));

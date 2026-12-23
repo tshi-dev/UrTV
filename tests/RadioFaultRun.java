@@ -19,7 +19,7 @@ public final class RadioFaultRun {
         check("anything else is the plain «could not play»", RadioFault.reason(true, "unknown", 0, false, false, 3) == RadioFault.Reason.UNKNOWN
             && RadioFault.reason(true, "server_died", 0, false, false, 1) == RadioFault.Reason.UNKNOWN, "");
         check("the lines are Arabic words, the number is Latin, no exception text", RadioFault.message(RadioFault.Reason.RETRIES, 5).equals("توقف البث بعد 5 محاولات")
-            && RadioFault.message(RadioFault.Reason.NO_INTERNET, 0).contains("الإنترنت") && !RadioFault.message(RadioFault.Reason.UNKNOWN, 0).contains("Exception"), RadioFault.message(RadioFault.Reason.RETRIES, 5));
+            && RadioFault.message(RadioFault.Reason.NO_INTERNET, 0).equals("ما فيه إنترنت، تأكد من الشبكة") && !RadioFault.message(RadioFault.Reason.UNKNOWN, 0).contains("Exception"), RadioFault.message(RadioFault.Reason.RETRIES, 5));
         String rec = RadioFault.record("saudi-quran", "io", 404, 34, "OMX.google.aac.decoder");
         check("the record: station, category, HTTP, SDK, decoder", rec.equals("station=saudi-quran category=io http=404 sdk=34 decoder=OMX.google.aac.decoder"), rec);
         String bad = RadioFault.record("https://x.example/a?token=abc", "io", -5, 28, null);

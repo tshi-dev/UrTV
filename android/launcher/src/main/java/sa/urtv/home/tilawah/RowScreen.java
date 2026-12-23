@@ -55,7 +55,7 @@ abstract class RowScreen extends Activity {
     abstract Page first();
 
     /** the line at the bottom */
-    String hintText() { return sa.urtv.home.S.t("حسنًا للاختيار، ومطوّلًا لخيارات أكثر، ورجوع للعودة"); }
+    String hintText() { return sa.urtv.home.S.t("موافق يختار، ومطوّل خيارات أكثر، ورجوع يرجّعك"); }
 
     @Override protected void onCreate(Bundle state) {
         setTheme(Ui.theme(this));

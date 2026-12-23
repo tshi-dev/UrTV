@@ -213,7 +213,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         } else {
             Pairing.Offer o = control.offer();
             if (o == null) {
-                col.addView(text(control.lastStop().isEmpty() ? S.t("لا يوجد رمز جاهز.") : stopText(control.lastStop()), 16, "Medium", GOLD, Dir.start()), right(dp(14)));
+                col.addView(text(control.lastStop().isEmpty() ? S.t("ما فيه رمز جاهز.") : stopText(control.lastStop()), 16, "Medium", GOLD, Dir.start()), right(dp(14)));
             } else {
                 // one page, two columns (the owner, on the TV test: no scrolling, the address and the code stand out): on the right the
                 // address and the 6-digit code each in their own large box, the countdown, the phones and «إيقاف»; on the left the QR code
@@ -253,7 +253,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         }
 
         below.addView(text(S.t("الجوالات المتصلة"), 16, "Medium", GOLD, Dir.start()), right(dp(4)));
-        if (phones.isEmpty()) below.addView(text(S.t("لا يوجد جوال متصل."), 14, "Regular", DIM, Dir.start()), right(dp(8)));
+        if (phones.isEmpty()) below.addView(text(S.t("ما فيه جوال متصل."), 14, "Regular", DIM, Dir.start()), right(dp(8)));
         int n = 0;
         for (final Sessions.Info s : phones) {
             n++;
@@ -302,16 +302,16 @@ public class PhoneActivity extends Activity implements PrivateScreen {
 
     private void turnOn() {
         PhoneControl.Start r = PhoneHost.turnOn(this);
-        if (r == PhoneControl.Start.NO_WIFI) toast(S.t("اتصل بشبكة واي فاي أولًا: هذا الخيار يعمل على الواي فاي فقط"));
-        else if (r == PhoneControl.Start.FAILED) toast(S.t("تعذّر التشغيل، حاول من جديد"));
+        if (r == PhoneControl.Start.NO_WIFI) toast(S.t("وصّل الواي فاي أول: هذا ما يشتغل إلا على الواي فاي"));
+        else if (r == PhoneControl.Start.FAILED) toast(S.t("ما اشتغل، جرّب مرة ثانية"));
         render();
     }
 
     private static String stopText(String why) {
         switch (why) {
-            case "locked": return S.t("توقف التحكم من الجوال لأن الرمز أُدخل خطأ خمس مرات.");
-            case "ended": return S.t("توقف التحكم من الجوال لأن آخر جوال انتهت جلسته.");
-            case "unused": return S.t("توقف التحكم من الجوال لأنه لم يتصل أي جوال.");
+            case "locked": return S.t("وقف التحكم من الجوال: الرمز انكتب غلط خمس مرات.");
+            case "ended": return S.t("وقف التحكم من الجوال: آخر جوال انتهى اتصاله.");
+            case "unused": return S.t("وقف التحكم من الجوال: ما اتصل أي جوال.");
             default: return "";
         }
     }

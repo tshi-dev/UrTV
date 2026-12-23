@@ -29,7 +29,7 @@ public final class SuggestedAppsRun {
             && "https://github.com/wingedpanther/openshelf/releases/download/v0.6.0/OpenShelf-0.6.0.apk".equals(SuggestedApps.pickAsset(shelf.file, "arm64-v8a,armeabi-v7a",
                 "{\"browser_download_url\": \"https://github.com/wingedpanther/openshelf/releases/download/v0.6.0/OpenShelf-0.6.0.apk\"}, {\"browser_download_url\": \"https://github.com/wingedpanther/openshelf/archive/refs/tags/v0.6.0.zip\"}"))
             && SuggestedApps.githubOk(shelf, "https://github.com/wingedpanther/openshelf/releases/download/v0.6.0/OpenShelf-0.6.0.apk") && !SuggestedApps.githubOk(shelf, "https://github.com/evil/openshelf/releases/download/v0.6.0/OpenShelf-0.6.0.apk"));
-        check("Open Shelf's line carries the disclaimer: a third-party app we have not vetted, its apps at the person's risk", shelf.why.contains("تطبيق من طرف ثالث، ما جرّبناه بأنفسنا") && shelf.why.contains("على مسؤوليتك"));
+        check("Open Shelf's line carries the disclaimer: a third-party app we have not vetted, its apps at the person's risk", shelf.why.contains("التطبيق مو من عندنا وما جرّبناه بأنفسنا") && shelf.why.contains("على مسؤوليتك"));
         check("the setup's first ticks are TV Bro and SmartTube, as the one box was", SuggestedApps.defaults(34).equals(Arrays.asList("tvbro", "smarttube")));
         check("the setup's boxes: the two it can install, TV Bro then SmartTube (no store app)", SuggestedApps.forSetup(34).size() == 2 && SuggestedApps.forSetup(34).get(1) == tube);
         check("saved ticks read back: known setup ids, once, in order; a store app or a stranger dropped", SuggestedApps.parse("smarttube,vlc,x,tivimate,tvbro,smarttube").equals(Arrays.asList("tvbro", "smarttube"))

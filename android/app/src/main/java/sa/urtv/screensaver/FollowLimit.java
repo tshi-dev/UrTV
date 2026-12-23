@@ -43,16 +43,16 @@ final class FollowLimit {
 
     /** the owner's words; the number is the soft limit of that kind */
     static String warning(String kind) {
-        return LEAGUES.equals(kind) ? "إضافة أكثر من ٨ قد تبطّئ التلفزيون إذا كان ضعيف" : "إضافة أكثر من ٢٠ قد تبطّئ التلفزيون إذا كان ضعيف";
+        return LEAGUES.equals(kind) ? "أكثر من ٨ ممكن يبطّئ التلفزيون إذا كان ضعيف" : "أكثر من ٢٠ ممكن يبطّئ التلفزيون إذا كان ضعيف";
     }
 
     static String full(String kind) { return full(kind, MAX_TEAMS); }
 
     /** the clubs' words name the ceiling the person chose, and where to raise it */
     static String full(String kind, int teamCap) {
-        if (LEAGUES.equals(kind)) return "هذا الحد الأعلى: ٢٤ دوريًا حتى يبقى التلفزيون سريعًا. أزل دوريًا لتضيف غيره";
+        if (LEAGUES.equals(kind)) return "الحد ٢٤ دوري عشان يبقى التلفزيون سريع. شيل دوري وأضف غيره";
         int c = teamCap(teamCap);
-        return "هذا الحد الأعلى: " + (c == 80 ? "٨٠" : "٤٠") + " فريقًا حتى يبقى التلفزيون سريعًا. أزل فريقًا لتضيف غيره\nأو ارفع الحد من خيار حد الفرق";
+        return "الحد " + (c == 80 ? "٨٠" : "٤٠") + " فريق عشان يبقى التلفزيون سريع. شيل فريق وأضف غيره\nأو ارفع الحد من خيار حد الفرق";
     }
 
     /** the state as words, for the launcher's page (ConfigProvider's phone_follow_check) */

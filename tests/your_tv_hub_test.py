@@ -44,8 +44,8 @@ check("the same page as the settings: GlassSource.page, the 44 sp title «تلف
 check("the grid walks by explicit focus ways in both directions (index 0 is the start side: right in Arabic, left in English), no wrapping",
       all(f in hub for f in ("c.setNextFocusUpId(", "c.setNextFocusDownId(", "c.setNextFocusLeftId(cards.get(rtl ? toEnd : toStart).getId());", "c.setNextFocusRightId(cards.get(rtl ? toStart : toEnd).getId());")))
 check("every word it says is in the English table and in Words (the settings' own mechanism)",
-      all(f'S.n("{w}")' in words for w in ("الألعاب", "قريبًا", "السوق السعودي مفتوح", "السوق السعودي مغلق", "اختر فرقك", "فرقك أولًا", "تعذّر الفتح"))
-      and all(re.search(rf"(?m)^{w}\t", tsv) for w in ("الألعاب", "قريبًا", "السوق السعودي مفتوح", "السوق السعودي مغلق", "اختر فرقك", "فرقك أولًا", "تعذّر الفتح", "الأسواق", "المباريات", "الإعدادات", "تلفزيونك")))
+      all(f'S.n("{w}")' in words for w in ("الألعاب", "قريبًا", "السوق السعودي مفتوح", "السوق السعودي مغلق", "اختر فرقك", "فرقك أولًا", "ما انفتح"))
+      and all(re.search(rf"(?m)^{w}\t", tsv) for w in ("الألعاب", "قريبًا", "السوق السعودي مفتوح", "السوق السعودي مغلق", "اختر فرقك", "فرقك أولًا", "ما انفتح", "الأسواق", "المباريات", "الإعدادات", "تلفزيونك")))
 check("no «·» between texts in what it shows", "·" not in re.sub(r"/\*.*?\*/|//[^\n]*", "", hub, flags=re.S))
 nm = (APP / "NextMatch.java").read_text(encoding="utf-8")
 check("«المباريات» shows the real next match of the followed teams (NextMatch, cached 30 min), the generic line stays when nothing is known",

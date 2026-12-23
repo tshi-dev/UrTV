@@ -14,8 +14,10 @@ public class FollowLimitRun {
             && FollowLimit.check(T, 39, true) == FollowLimit.ADD, "");
         check("the ceiling: 24 leagues, 40 clubs, warned or not", FollowLimit.check(L, 24, true) == FollowLimit.FULL && FollowLimit.check(L, 24, false) == FollowLimit.FULL
             && FollowLimit.check(T, 40, true) == FollowLimit.FULL && FollowLimit.check(T, 55, false) == FollowLimit.FULL, "");
-        check("the owner's words, each kind its own number", FollowLimit.warning(L).equals("إضافة أكثر من ٨ قد تبطّئ التلفزيون إذا كان ضعيف")
-            && FollowLimit.warning(T).equals("إضافة أكثر من ٢٠ قد تبطّئ التلفزيون إذا كان ضعيف") && FollowLimit.full(L).contains("٢٤") && FollowLimit.full(T).contains("٤٠"), FollowLimit.warning(T));
+        check("the owner's words, each kind its own number", FollowLimit.warning(L).equals("أكثر من ٨ ممكن يبطّئ التلفزيون إذا كان ضعيف")
+            && FollowLimit.warning(T).equals("أكثر من ٢٠ ممكن يبطّئ التلفزيون إذا كان ضعيف") && FollowLimit.full(L).contains("٢٤") && FollowLimit.full(T).contains("٤٠"), FollowLimit.warning(T));
+        String end = " فريق عشان يبقى التلفزيون سريع. شيل فريق وأضف غيره\nأو ارفع الحد من خيار حد الفرق";   // the table's two lines (tests/i18n_saver_test.py has their English)
+        check("the ceiling's words, built from pieces, are the table's own for 40 and for 80", FollowLimit.full(T, 40).equals("الحد ٤٠" + end) && FollowLimit.full(T, 80).equals("الحد ٨٠" + end), FollowLimit.full(T, 80));
         check("the words the launcher's page reads", FollowLimit.word(FollowLimit.ADD).equals("add") && FollowLimit.word(FollowLimit.WARN).equals("warn") && FollowLimit.word(FollowLimit.FULL).equals("full"), "");
         System.exit(failed == 0 ? 0 : 1);
     }

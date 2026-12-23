@@ -41,7 +41,7 @@ check("odd-one: a tie or no name is «ما اتفقنا»; the start needs 3 pho
 check("charades: the word is on the actor's phone alone (the TV never draws it, never peeks it), the clock starts when the actor taps",
       "game.wordVisible() && !onPhones()" in cha and "if (onPhones()) return; game.peek();" in cha and "game.ready(); game.hide();" in cha and "phones.room.replied(actor)" in cha and "if (game.phase == CharadesGame.Phase.PLAY) game.hide();" in cha)
 check("the base opens a room only on the person's switch, closes it with the screen, and says so when there is no local network",
-      "protected final boolean openPhones()" in ga and "phones = PhonePlay.open(this, gameName());" in ga and "protected void onDestroy() { closePhones();" in ga and 'S.t("لا توجد شبكة محلية. وصّل التلفزيون بالواي فاي")' in ga)
+      "protected final boolean openPhones()" in ga and "phones = PhonePlay.open(this, gameName());" in ga and "protected void onDestroy() { closePhones();" in ga and 'S.t("ما فيه شبكة. وصّل التلفزيون بالواي فاي")' in ga)
 check("the games list: no phones filter and no extra: the tile says «ريموت», «جوالات» or «ريموت أو جوالات», and the choice is the game's first row",
       'PHONE_GAMES = {"quiz", "khanat", "missing-word", "letter-hive", "word5", "odd-one", "charades", "domino"' in reg and "filter" not in gl and 'putExtra("phones"' not in gl and "GameRegistry.way(g.id)" in gl)
 check("the phone page: no outside address, no innerHTML or eval, text built with text nodes; it talks only to /api/",

@@ -59,7 +59,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     /** what player `p` wrote, over their head once the answer is shown; null: nothing */
     protected String wrote(int p) { return null; }
     /** the line over the answer: `f` was first (-1: nobody) */
-    protected String told(int f, boolean alone) { return f < 0 ? alone ? S.t("خطأ، شوفوا الجواب الصح") : S.t("ما أحد عرفها") : alone ? S.t("صح، نقطة لك") : S.t("الأول: %s", names[f]); }
+    protected String told(int f, boolean alone) { return f < 0 ? alone ? S.t("غلط، شوفوا الجواب الصح") : S.t("ما أحد عرفها") : alone ? S.t("صح، نقطة لك") : S.t("الأول: %s", names[f]); }
     private boolean typed() { return now().optsBy[0].length == 0; }
 
     // ---------------------------------------------------------------- the frame
@@ -104,7 +104,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
             if (turns.empty()) { turns = null; toast(S.t("قريبًا")); go(Screen.SETUP); } else { effect(GameSounds.FLIP, .5f, 0); go(Screen.TURNS); }
             return;
         }
-        String[] same = samePeople(); if (same != null) { begin(same); return; }   // «العب مرة أخرى»
+        String[] same = samePeople(); if (same != null) { begin(same); return; }   // «العب من جديد»
         closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
@@ -191,7 +191,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
             case ASK: case REVEAL: gameGround(); drawAsk(screen == Screen.REVEAL); return;
             case BOARD:
                 gameGround(); scores(S.t("الترتيب"), S.t("بعد السؤال %s من %s", num(game.index() + 1), num(game.total())), score, names, looks(), true, -1);
-                hints(S.t("اختيار"), game.index() + 1 >= game.total() ? S.t("النتيجة النهائية") : S.t("السؤال التالي"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
+                hints(S.t("اختيار"), game.index() + 1 >= game.total() ? S.t("النتيجة النهائية") : S.t("السؤال الجاي"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             default: finale(score, names, who, more, sel);
         }
     }
@@ -212,7 +212,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
         else options(q, reveal);
         if (!reveal || typed) strip(reveal);
         if (!reveal) live(timed ? Math.max(0, askMs - ((pausedAt != 0 ? pausedAt : System.currentTimeMillis()) - phaseAt)) : 0);
-        hints(S.t("اختيار"), !reveal ? S.t("اكشف الجواب") : alone() ? S.t("السؤال التالي") : S.t("الترتيب"), S.t("رجوع"), S.t("إيقاف مؤقت"));
+        hints(S.t("اختيار"), !reveal ? S.t("اكشف الجواب") : alone() ? S.t("السؤال الجاي") : S.t("الترتيب"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
     private void options(QuizRoom.Q q, boolean reveal) {
         boolean lines = lines(); float tw = lines ? 1728 : 864, th = lines ? reveal ? 112 : 96 : reveal ? 172 : 152;

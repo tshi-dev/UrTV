@@ -12,8 +12,8 @@ def check(name, ok, detail=""):
     failed += not ok
 
 act = (HOME / "ParentalActivity.java").read_text(encoding="utf-8")
-check("off: the card says it is off, with «فعّل الرقابة الأبوية» (focused) and «ما الذي يُقفل؟» under it",
-      'card(S.t("الرقابة الأبوية متوقفة")' in act and 'button(S.t("فعّل الرقابة الأبوية"), v -> choosePin(false))' in act and 'button(S.t("ما الذي يُقفل؟"), v -> explain())' in act)
+check("off: the card says it is off, with «فعّل الرقابة الأبوية» (focused) and «وش يتقفل؟» under it",
+      'card(S.t("الرقابة الأبوية متوقفة")' in act and 'button(S.t("فعّل الرقابة الأبوية"), v -> choosePin(false))' in act and 'button(S.t("وش يتقفل؟"), v -> explain())' in act)
 check("on: the card says it is on and what is locked, with «التطبيقات المقفلة» (focused) and «غيّر الرمز»",
       'card(S.t("الرقابة الأبوية مفعّلة"), Digits.of(ParentalText.summary(' in act and 'button(S.t("غيّر الرمز"), v -> choosePin(true))' in act
       and 'button(S.t("التطبيقات المقفلة"), v -> focusAfter(appsRow, 1))' in act)

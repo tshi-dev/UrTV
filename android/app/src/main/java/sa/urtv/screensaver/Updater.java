@@ -152,17 +152,17 @@ final class Updater {
             String head = new String(body, 0, Math.min(body.length, 4096), "UTF-8");
             String tail = new String(body, Math.max(0, body.length - 4096), Math.min(body.length, 4096), "UTF-8");
             // never swap in a truncated or wrong file
-            if (body.length < 30_000 || !head.contains("<html") || !tail.contains("</html>")) return "ملف التحديث غير صالح";
+            if (body.length < 30_000 || !head.contains("<html") || !tail.contains("</html>")) return "ملف التحديث خربان";
             // a copy older than the page the app carries (a CDN serves old ones for minutes) is not kept, whatever its file time will be
             boolean older = Tr.AR.equals(lang) ? PageStamp.newer(assetStamp(c), PageStamp.of(head)) : PageStamp.newer(assetStamp(c, lang), PageStamp.of(head));
             if (older) return "الصفحة المرفقة أحدث من المنزّلة";
 
             File dir = out.getParentFile();
-            if (!dir.isDirectory() && !dir.mkdirs()) return "تعذر الحفظ";
+            if (!dir.isDirectory() && !dir.mkdirs()) return "ما انحفظ";
             File tmp = new File(dir, "page.tmp");
             FileOutputStream fo = new FileOutputStream(tmp);
             try { fo.write(body); } finally { fo.close(); }
-            if (!tmp.renameTo(out)) return "تعذر الحفظ";
+            if (!tmp.renameTo(out)) return "ما انحفظ";
             sp.edit().putString(etagKey(lang), con.getHeaderField("ETag")).apply();
             return "تم التحديث";
         } catch (Exception e) {

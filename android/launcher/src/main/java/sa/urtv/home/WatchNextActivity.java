@@ -33,7 +33,7 @@ public class WatchNextActivity extends Activity {
         glass(page.page);   // the glass look: the home's photo, small and blurred once, under its veil
         page.lead(Wide.icon(this, look, R.drawable.ic_play, 64));
         page.title.setText(S.t("كمّل المشاهدة"));
-        page.content.addView(Wide.text(this, S.t("تحت المفضلة: ما وقفته في نصه والحلقة الجاية، من تطبيقاتك. تحتاج الواجهة إذن قراءة هذه القائمة من التلفزيون مرة واحدة، ولا يُرسل شيء خارج التلفزيون."), 17, "Regular", DIM));
+        page.content.addView(Wide.text(this, S.t("تحت المفضلة: اللي ما خلّصته والحلقة الجاية، من تطبيقاتك. نحتاج إذنك مرة وحدة نقرأ هذي القائمة من التلفزيون، وما ينرسل شي برا التلفزيون."), 17, "Regular", DIM));
         allow = Wide.button(this, look, S.t("السماح"), v -> requestPermissions(new String[]{TvRows.PERMISSION, TvRows.EPG}, ASK));
         page.side().addView(allow, Wide.under(this, 0));
         setContentView(page.page);

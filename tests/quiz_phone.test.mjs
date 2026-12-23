@@ -110,7 +110,7 @@ const stampCheck = (p, n = 4) => p.evaluate(n => {
 // 1. the whole game, for ar/en x dark/light at 360x740
 // ======================================================================================
 const STR = {
-  ar: { inn: 'أنت داخل', saved: 'سجّلنا جوابك', right: 'صح', wrong: 'غلط', pts: '+' + AD(820), end: 'أنت الثالث', score: AD(2480), closed: 'أُغلقت الغرفة', bad: 'الرمز غلط', paused: 'اللعبة متوقفة', wait: 'انتظر السؤال التالي', timeup: 'انتهى الوقت', cnt: [AD(1), AD(1), AD(3), AD(1)], q: QA },
+  ar: { inn: 'أنت داخل', saved: 'سجّلنا جوابك', right: 'صح', wrong: 'غلط', pts: '+' + AD(820), end: 'أنت الثالث', score: AD(2480), closed: 'أُغلقت الغرفة', bad: 'الرمز غلط', paused: 'اللعبة متوقفة', wait: 'انتظر السؤال الجاي', timeup: 'خلص الوقت', cnt: [AD(1), AD(1), AD(3), AD(1)], q: QA },
   en: { inn: "You're in", saved: 'Answer saved', right: 'Right', wrong: 'Wrong', pts: '+820', end: "You're 3rd", score: '2480', closed: 'The room is closed', bad: 'The code is not right', paused: 'Game paused', wait: 'Wait for the next question', timeup: "Time's up", cnt: ['1', '1', '3', '1'], q: QE }
 };
 for (const lang of ['ar', 'en']) for (const theme of ['dark', 'light']) {
@@ -248,7 +248,7 @@ await run('time over', async () => {
   await p.fill('#nm', 'Reem'); await p.click('#go');
   server.set('question', { q: { ...QA, ms: 600 } });
   await at(p, 'question');
-  await p.waitForFunction(() => document.body.innerText.includes('انتهى الوقت'), null, { timeout: 3000 });
+  await p.waitForFunction(() => document.body.innerText.includes('خلص الوقت'), null, { timeout: 3000 });
   await p.locator('.stamp').nth(0).click();
   await p.waitForTimeout(300);
   check('time over: text shown and a tap sends nothing', server.of('/api/answer').length === 0);

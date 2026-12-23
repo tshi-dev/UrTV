@@ -40,7 +40,7 @@ public class FamilyDnsActivity extends Activity {
         glass(page.page);   // the glass look: the home's photo, small and blurred once, under its veil
         page.title.setText(S.t("تصفية المواقع (DNS)"));
         page.content.addView(text(S.t("تحجب المواقع غير المناسبة للعائلة على كل التلفزيون. قبل التفعيل نتأكد أن الخدمة تشتغل، وإذا وقف الإنترنت نرجّع الإعداد القديم تلقائياً."), 17, "Regular", DIM), right(dp(14)));
-        hint = text(S.t("يرجع الإعداد القديم تلقائياً فقط أثناء الفحص (٢٠ ثانية). بعدها توقفها من هنا، وتشتغل بدون إنترنت."), 14, "Regular", DIM);
+        hint = text(S.t("الإعداد القديم يرجع لحاله وقت الفحص بس (٢٠ ثانية). بعدها توقّفها من هنا، حتى بدون إنترنت."), 14, "Regular", DIM);
         page.content.addView(hint, right(0));
         LinearLayout side = page.side();
         side.setGravity(Gravity.CENTER_VERTICAL);
@@ -88,12 +88,12 @@ public class FamilyDnsActivity extends Activity {
             onState(false);
             button.setText(S.t("غير متاح"));
             button.setAlpha(.5f);
-            message.setText(S.t("اطلب من وكيلك تشغيل: optimize/dock.sh familydns grant"));
+            message.setText(S.t("اطلب من مساعدك يشغّل: optimize/dock.sh familydns grant"));
             return;
         }
         button.setAlpha(1f);
         if (FamilyDnsAndroid.busy()) {   // a check takes up to about 40 seconds
-            state.setText(S.t("جارٍ الفحص…"));
+            state.setText(S.t("جاري الفحص…"));
             onState(false);
             button.setText(S.t("انتظر"));
             message.setText("");

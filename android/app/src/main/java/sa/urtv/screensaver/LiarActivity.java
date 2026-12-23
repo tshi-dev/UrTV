@@ -44,7 +44,7 @@ public class LiarActivity extends PartyActivity {
         keep(); game = null;
         if (bank == null) { closePhones(); toast(S.t("قريبًا")); go(Screen.SETUP); return; }
         if (remoteOn(chips)) { startRemote(); return; }
-        String[] same = samePeople(); if (same != null) { withPhones(same); return; }   // «العب مرة أخرى»
+        String[] same = samePeople(); if (same != null) { withPhones(same); return; }   // «العب من جديد»
         closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
@@ -76,18 +76,18 @@ public class LiarActivity extends PartyActivity {
         String topic = S.t("الموضوع: %s", game.topic().text(en));
         for (int i = 0; i < game.players; i++) {
             if (!game.isTeller(i)) phones.room.hold(i, S.t("%s يحكون، استعدوا للأسئلة", tellers()));
-            else phones.room.card(i, GamePhoneRoom.SECRET, names[i], game.liarIs(i) ? S.t("اكذب: اخترع قصة") : S.t("احكِ قصة حقيقية"), topic, null, null, -1);
+            else phones.room.card(i, GamePhoneRoom.SECRET, names[i], game.liarIs(i) ? S.t("اكذب: ألّف قصة") : S.t("احكِ قصة حقيقية"), topic, null, null, -1);
         }
     }
     private void dealNext() {
         if (game == null || game.phase != LiarGame.Phase.DEAL || onPhones()) return;
         int[] t = game.tellers(); if (dealt >= t.length) { tell(); return; }
         final LiarGame g = game; final int p = t[dealt];
-        handOver(names[p], game.liarIs(p) ? S.t("اكذب: اخترع قصة") : S.t("احكِ قصة حقيقية"), S.t("الموضوع: %s", game.topic().text(en)), () -> { if (g != game) return; dealt++; dealNext(); });
+        handOver(names[p], game.liarIs(p) ? S.t("اكذب: ألّف قصة") : S.t("احكِ قصة حقيقية"), S.t("الموضوع: %s", game.topic().text(en)), () -> { if (g != game) return; dealt++; dealNext(); });
     }
     private String tellers() { List<Integer> v = new ArrayList<>(); for (int t : game.tellers()) v.add(t); return join(v); }
     private void tell() { rang = false; game.startTelling(); tellCards(); go(Screen.TELL); }
-    private void tellCards() { if (onPhones()) for (int i = 0; i < game.players; i++) phones.room.hold(i, game.isTeller(i) ? S.t("احكِ قصتك، وجاوب على الأسئلة") : S.t("اسألوهم، ومن يكذب؟")); }
+    private void tellCards() { if (onPhones()) for (int i = 0; i < game.players; i++) phones.room.hold(i, game.isTeller(i) ? S.t("احكِ قصتك، وجاوب على الأسئلة") : S.t("اسألوهم: مين يكذب؟")); }
     private void vote() { game.endTelling(); seen = 0; voteCards(); go(Screen.VOTE); }
     /** every phone gets the same card, the liar's too, so no phone says whose it is; nobody can name themselves */
     private void voteCards() {

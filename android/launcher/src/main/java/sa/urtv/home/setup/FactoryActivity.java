@@ -180,7 +180,7 @@ public class FactoryActivity extends Activity {
     private void pairPage(boolean needAddon) {
         col.removeAllViews();
         pairShown = true;
-        page(S.t("إقران التلفزيون من الجوال"), look.text);
+        page(S.t("ربط التلفزيون من الجوال"), look.text);
         col.addView(text(S.t("هذا التلفزيون ما عرض سؤال السماح بتصحيح USB لتطبيقنا. نقدر نقرنه بالتصحيح اللاسلكي، وتحتاج جوالك لأن رمز الإقران يظهر في نافذة لازم تبقى مفتوحة."), 17, "Regular", look.sub), lp(dp(12)));
         LinearLayout row = row();
         View first = null;
@@ -194,7 +194,7 @@ public class FactoryActivity extends Activity {
         }
         for (String step : new String[] {S.t("١. اضغط ابدأ الإقران، وافتح صفحة الجوال وامسح رمزها (لو جوالك متصل ما تحتاج)."),
                 S.t("٢. من خيارات المطوّر شغّل تصحيح الأخطاء اللاسلكي ثم اضغط إقران الجهاز برمز الإقران. يظهر رمز من ٦ أرقام: اترك النافذة مفتوحة."),
-                S.t("٣. في صفحة الجوال افتح إقران التلفزيون واكتب الرمز."),
+                S.t("٣. في صفحة الجوال افتح ربط التلفزيون واكتب الرمز."),
                 S.t("٤. ارجع هنا بزر الرجوع، ونفحص من جديد وحدنا.")})
             col.addView(text(step, 17, "Regular", look.text), lp(dp(8)));
         View start = button(S.t("ابدأ الإقران"), v -> pin(() -> {

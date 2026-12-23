@@ -105,8 +105,8 @@ check("the phone's keys and typing offer it at most once in two minutes", "now -
 # 4.4 «أزرار الريموت»: three more, each behind a press of the person: the settings' row «إضافات تلفزيونك», «علّم زر» with the add-on off, and the parental page's button
 # the sixth is the once-only bar for whoever used «فوق تطبيق آخر» on 4.3.x (OverlayOfferRule; tests/overlay_offer_test.py pins its once-flag)
 check("nothing else opens the offer (no start-up nag)", len(re.findall(r"Extras\.(?:offer\w*|intent)\(", "".join(text(p) for p in HOME.rglob("*.java") if p.name not in ("Extras.java",)))) == 9)
-check("the offer screen: the approved name and words, the Play Protect line, «ثبّت الإضافة» and «ليس الآن»",
-      all(w in act for w in ('S.t("إضافات تلفزيونك")', "يطلب بيانات حساسة", "تثبيت على أي حال", 'S.t("ثبّت الإضافة")', 'S.t("ليس الآن")', "تسهيل الاستخدام")) and "تلفزيونك بلس" not in act)
+check("the offer screen: the approved name and words, the Play Protect line, «ثبّت الإضافة» and «مو الحين»",
+      all(w in act for w in ('S.t("إضافات تلفزيونك")', "يطلب بيانات حساسة", "تثبيت على أي حال", 'S.t("ثبّت الإضافة")', 'S.t("مو الحين")', "تسهيل الاستخدام")) and "تلفزيونك بلس" not in act)
 check("the install is our release file only: our package and our key are checked before Android's installer",
       "SaverInstallRule.verify(ExtrasWords.PACKAGE," in act and "MirrorInstall.commit(this, f, ExtrasWords.PACKAGE, RESULT)" in act
       and 'URL = "https://github.com/tshi-dev/UrTV/releases/download/apk-latest/urtv-extras.apk"' in words)

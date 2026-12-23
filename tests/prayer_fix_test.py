@@ -29,7 +29,7 @@ check("the file: the kept copy at once, fetched in the background at most twice 
       "ContentFile.refresh(app, PrayerFix.PATH, PrayerFix.NAME, 12 * 3600_000L)" in prefs and "valid(MiniJson.parse(r.text())) == null) return;" in cf
       and "tmp.renameTo(f)" in cf and 'DataHost.NEW + path' in cf and "new Thread(" in cf)
 check("the settings screen says when a correction is applied, and that the person's own wins", "PrayerFix.applied(prefs.prayerAdjOn(), prefs.prayerAdj(), prefs.prayerFixKnown(" in st
-      and "تعديلك لأي صلاة يبقى هو المعتمد" in st)
+      and "تعديلك لأي صلاة هو اللي يمشي" in st)
 
 if not shutil.which("javac"):
     print("SKIP the run: no javac")

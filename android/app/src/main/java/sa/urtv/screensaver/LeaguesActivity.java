@@ -175,7 +175,7 @@ public class LeaguesActivity extends Activity {
         for (int i = v.size() - 1; i >= 0; i--) if (CatalogueLeagues.same(v.get(i), stored)) { v.remove(i); had = true; }
         if (!had) {   // 4.4 past 8 the one warning (once), at 24 the words that say so (FollowLimit)
             int st = FollowLimit.check(FollowLimit.LEAGUES, v.size(), prefs.followWarned(FollowLimit.LEAGUES));
-            if (st == FollowLimit.FULL) { dialog().setIcon(R.drawable.ic_trophy).setTitle(FollowLimit.full(FollowLimit.LEAGUES)).setPositiveButton("حسنًا", null).show(); return; }
+            if (st == FollowLimit.FULL) { dialog().setIcon(R.drawable.ic_trophy).setTitle(FollowLimit.full(FollowLimit.LEAGUES)).setPositiveButton("تمام", null).show(); return; }
             if (st == FollowLimit.WARN) {
                 dialog().setIcon(R.drawable.ic_trophy).setTitle(FollowLimit.warning(FollowLimit.LEAGUES))
                     .setPositiveButton("أضف", (d, w) -> { prefs.setFollowWarned(FollowLimit.LEAGUES); toggleLeague(stored, tag); })
@@ -255,7 +255,7 @@ public class LeaguesActivity extends Activity {
             for (View v : sections.get(i)) list.addView(v, line(dp(8)));
         }
         if (more) list.addView(text(S.t("اكتب أكثر لترى بقية النتائج"), 18, "Regular", look.sub), line(dp(8)));
-        if (searching && list.getChildCount() == 0) list.addView(text(S.t("لا توجد نتائج"), 18, "Regular", look.sub), line(dp(8)));
+        if (searching && list.getChildCount() == 0) list.addView(text(S.t("ما فيه نتائج"), 18, "Regular", look.sub), line(dp(8)));
         showCount();
         if (want != null && !(want instanceof String && ((String) want).isEmpty())) { View again = list.findViewWithTag(want); if (again != null) again.requestFocus(); }
     }

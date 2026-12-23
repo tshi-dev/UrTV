@@ -37,8 +37,8 @@ check("step 41: the page stays 5 % inside the top and bottom edges (the last til
       "heightPixels * 0.05f" in act and "PackStore.names(app)" in act and "names.containsKey(id)" in act)
 check("step 41: the «تلقائي» mock shows both lights (split) and a glass card has its hairline, so it is not missing on a dark ground",
       '"auto".equals(a) ? GlassStyle.of(prefs.look(), true)' in act and "c.clipRect(w / 2, 0, w, h)" in act and "paint.setColor(l.line);" in act)
-check("step 41: a pack that failed to download says «تعذّر التنزيل، حاول مرة ثانية» on its tile and stays a button that tries again",
-      "failed.add(p.id)" in packs and '"failed".equals(state)' in packs and "تعذّر التنزيل، حاول مرة ثانية" in text(SAVER / "Words.java"))
+check("step 41: a pack that failed to download says «ما نزل، جرّب مرة ثانية» on its tile and stays a button that tries again",
+      "failed.add(p.id)" in packs and '"failed".equals(state)' in packs and "ما نزل، جرّب مرة ثانية" in text(SAVER / "Words.java"))
 check("4.3 «المظهر»: a main page of six category tiles (look, accent, light, cards, wall, density), each with its picture and value, and one open at a time; Back from a category returns to the page",
       all(w in act for w in ('CATS = {{"look", "الشكل"}', '"accent", "اللون"', "private void renderMain()", "private void renderSub()", "public void onBackPressed()", "if (sub != null)")))
 check("the accent, tray strength, wallpaper dimming and focus style have their controls here (a left-right stepper, tiles with their own picture), the nine looks and the layout too",

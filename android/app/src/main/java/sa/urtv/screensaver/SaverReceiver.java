@@ -74,10 +74,10 @@ import java.util.Locale;
  * national = auto (as always from now: the quiet green look on National Day, 21-25 September, and Founding Day, 20-24 February) or off.
  * cardstyle = the look of the card beside the clock (Prefs.CARD_STYLES; current is the plain card).
  * sidecards = off|a|b: «كنبة»'s side cards (4.4 beta 4, «b» by default since the owner's pick of 28 Nov 2026: Prefs.SIDE_CARDS_DEFAULT).
- * nightline = «وقت من الليل»: a line under today's prayers, half of the night (mid) or its last third (third), from Maghrib to the next Fajr; off is the default.
+ * nightline = «أوقات الليل»: a line under today's prayers, half of the night (mid) or its last third (third), from Maghrib to the next Fajr; off is the default.
  * duaadhan = «دعاء الوسيلة»: its card for a few minutes after the adhan, on the screensaver and the home; off is the default, never in kids mode.
  * goldcard = «الذهب بالعيار»: 24, 22, 21 and 18 in the stocks card, with the stocks (with) or alone (only), a gram in the city's currency.
- * matchbig = «مباراة فريقك كبيرة»: a followed team's live game big and the card's other games under it; off (the default) shows it alone.
+ * matchbig = «تكبير مباراة فريقك»: a followed team's live game big and the card's other games under it; off (the default) shows it alone.
  * formstyle = «شكل آخر المباريات», a club's last five in the league's table (Prefs.FORM_STYLES; boxes-letters is the default).
  * cardsize = s|m|l, cardcorner = style|sharp|soft|round: «حجم البطاقات» and «زوايا البطاقات» (4.4 beta 4; m and style change nothing).
  * design = the screensaver's design (Prefs.SAVER_DESIGNS; info is the page as it always was); bar = a centred bar (none, prayers, slot: the left slot's

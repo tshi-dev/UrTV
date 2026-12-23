@@ -135,7 +135,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
     private void saveHere() {
         if (busy) return;
         busy = true;
-        say(S.t("جارٍ الحفظ…"));
+        say(S.t("جاري الحفظ…"));
         worker.execute(() -> {
             String where = Backup.save(this, Backup.file(this));
             main.post(() -> {
@@ -159,7 +159,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
     private void listHere() {
         if (busy) return;
         busy = true;
-        say(S.t("جارٍ البحث…"));
+        say(S.t("جاري البحث…"));
         worker.execute(() -> {
             List<Backup.Saved> files = Backup.list(this);
             main.post(() -> {
@@ -204,7 +204,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
         if (busy) return;
         busy = true;
         page(S.t("نسخة احتياطية"));
-        col.addView(text(S.t("جارٍ القراءة…"), 18, "Medium", TEXT), row(0));
+        col.addView(text(S.t("جاري القراءة…"), 18, "Medium", TEXT), row(0));
         worker.execute(() -> {
             BackupRule.Read r = BackupRule.decode(text);
             Map<String, Map<String, ?>> here = r.ok() ? Backup.now(this) : null;
@@ -259,7 +259,7 @@ public class BackupActivity extends Activity implements PrivateScreen {
         if (busy) return;
         busy = true;
         page(S.t("نسخة احتياطية"));
-        col.addView(text(S.t("جارٍ الإرجاع…"), 18, "Medium", TEXT), row(0));
+        col.addView(text(S.t("جاري الإرجاع…"), 18, "Medium", TEXT), row(0));
         worker.execute(() -> {
             String failed = Backup.restore(this, changes);
             main.post(() -> {

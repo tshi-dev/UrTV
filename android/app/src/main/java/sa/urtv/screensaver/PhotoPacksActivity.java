@@ -109,7 +109,7 @@ public class PhotoPacksActivity extends Activity {
             grid.addView(row, new LinearLayout.LayoutParams(-1, -2));
         }
         if (loaded && packs.isEmpty()) grid.addView(text(w("لا توجد مجموعات للتنزيل الآن."), 16, "Regular", look.sub), line(dp(16)));
-        if (!loaded) grid.addView(text(w("جارٍ التحميل…"), 16, "Regular", look.sub), line(dp(16)));
+        if (!loaded) grid.addView(text(w("جاري التحميل…"), 16, "Regular", look.sub), line(dp(16)));
 
         LinearLayout foot = new LinearLayout(this);
         foot.setLayoutDirection(Dir.layout());
@@ -189,13 +189,13 @@ public class PhotoPacksActivity extends Activity {
         np.setMarginStart(dp(8));
         head.addView(n, np);
         body.addView(head, new LinearLayout.LayoutParams(-1, -2));
-        String word = state == null ? (active ? "مفعّل" : "متوقف") : "downloading".equals(state) ? "جارٍ التنزيل…" : "failed".equals(state) ? "تعذّر التنزيل، حاول مرة ثانية" : "on".equals(state) ? "مفعّل" : "off".equals(state) ? "متوقف" : "نزّل";
+        String word = state == null ? (active ? "مفعّل" : "متوقف") : "downloading".equals(state) ? "جاري التنزيل…" : "failed".equals(state) ? "ما نزل، جرّب مرة ثانية" : "on".equals(state) ? "مفعّل" : "off".equals(state) ? "متوقف" : "نزّل";
         TextView st = text(w(word), 16, "Medium", active ? OnOff.green(look.light ? 0xFFFFFFFF : 0xFF000000) : look.accent);
         body.addView(st, line(dp(8)));
         body.addView(text(meta, 14, "Regular", look.sub), line(dp(4)));
         body.addView(text(source, 14, "Regular", look.sub), line(0));
         // «بلا أشخاص» on each card (haramain: the mosques' own people are not in the picture's front, so «في الواجهة»)
-        body.addView(text(w(p != null && "haramain".equals(p.id) ? "بلا أشخاص في الواجهة" : "بلا أشخاص"), 14, "Regular", look.sub), line(dp(4)));
+        body.addView(text(w(p != null && "haramain".equals(p.id) ? "بدون أشخاص قريبين" : "بلا أشخاص"), 14, "Regular", look.sub), line(dp(4)));
         card.addView(body, new LinearLayout.LayoutParams(-1, -2));
         GlassPaint.card(card, look, 14);
         return card;
@@ -250,8 +250,8 @@ public class PhotoPacksActivity extends Activity {
                 if (why == null) { prefs.setPacksOn(PhotoPacks.toggled(prefs.packsOn(), p.id, true)); }
                 if (!isFinishing()) {
                     toast(why == null ? w("تم التنزيل، والمجموعة مفعّلة")
-                        : "sha".equals(why) ? w("الملف لم يطابق بصمته فلم يُستخدم")
-                        : "space".equals(why) ? w("لا توجد مساحة كافية") : "bad".equals(why) ? w("المجموعة غير صالحة") : w("تعذّر التنزيل، تحقق من الإنترنت"));
+                        : "sha".equals(why) ? w("الملف مو مطابق، فما استخدمناه")
+                        : "space".equals(why) ? w("المساحة ما تكفي") : "bad".equals(why) ? w("المجموعة خربانة") : w("ما نزلت، تأكد من الإنترنت"));
                     render();
                 }
             });

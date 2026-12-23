@@ -38,7 +38,7 @@ check("the builder: how an item is asked, an id that does not change with the ma
       and b.ident("أنا أخو نورة") == b.ident("انا اخو نُورة") and b.problems([x]) == [] and all(b.problems([{**x, **y}]) for y in ({"w": ["اسم", "ثان", "ثالث"]}, {"src": ""}, {"q": "ا" * 101}, {"q": "ا · ب"})) and b.problems([x, x]))
 
 choice = src("ChoiceActivity.java")
-check("«العب مرة أخرى» starts at once only when every phone is still here, else the room opens anew", "if (allHere()) { beginPhones(phones.room.names()" in act and "closePhones(); if (openPhones())" in act and "Phase.PLAY) { beginPhones" not in act)
+check("«العب من جديد» starts at once only when every phone is still here, else the room opens anew", "if (allHere()) { beginPhones(phones.room.names()" in act and "closePhones(); if (openPhones())" in act and "Phase.PLAY) { beginPhones" not in act)
 check("a switch keeps the count of the whole round («السؤال ٦ من ١٠», the best result), and the phones that came in after the last answer get the result", "num(number()), num(total)" in act and "toTurns(new TeamTurns(n, Math.max(" in act and "over() + (done ? 1 : 0));" in act and "total = over + t.total();" in choice and act.index("toPhones(new PhoneChoice(seats.length") < act.index("if (more == 0) { toEnd(); return; }"))
 check("a draw goes on on the phones with its extra question, for the tied only", "turns.forAll()" in act and "boolean[] drawn = turns.drawn();" in act and "game.drawn = drawn;" in act)
 check("«+٣» beside a name keeps its sign on the left", '" \\u2066+" + num(game.gained[i]) + "\\u2069"' in choice)

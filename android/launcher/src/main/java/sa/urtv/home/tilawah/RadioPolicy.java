@@ -5,7 +5,7 @@ package sa.urtv.home.tilawah;
  * a failure, with no Android in it (tests/radio_policy_test.py runs it, with a scripted local server for StreamUrl).
  *
  * - A station that played and then stopped (its stream dropped, a server hiccup mid-stream, a segment that failed, the end of an Icecast
- *   stream) is joined again quietly, after StreamUrl's growing wait, up to RECONNECTS times in WINDOW_MS: «جارٍ إعادة المحاولة…», no fault.
+ *   stream) is joined again quietly, after StreamUrl's growing wait, up to RECONNECTS times in WINDOW_MS: «جاري إعادة المحاولة…», no fault.
  * - A station that does not start is tried TRIES times in all (StreamUrl.TRIES), then its second source when it has one (stations.json «alt»),
  *   tried the same way.
  * - Only then is a fault said, and it is «تعذّر الاتصال بالبث» unless the station never played and every try said its format is not one the
@@ -87,7 +87,7 @@ final class RadioPolicy {
         String code = PlayerFault.code(what, extra);
         if (code.equals("server_died")) return sa.urtv.home.S.t("توقف المشغّل");
         if (!s.played && s.formatEveryTime && (code.equals("malformed") || code.equals("unsupported"))) return sa.urtv.home.S.t("صيغة البث غير مدعومة");
-        return sa.urtv.home.S.t("تعذّر الاتصال بالبث، تحقق من الإنترنت");
+        return sa.urtv.home.S.t("ما وصلنا للبث، تأكد من الإنترنت");
     }
 
     /**

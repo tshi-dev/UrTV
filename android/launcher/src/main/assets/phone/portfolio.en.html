@@ -122,11 +122,11 @@ input{width:100%;min-height:52px;background:var(--tile)}
     waiting('Connecting to the TV…', false);
     api('/api/pair', { token: token }).then(function (j) {
       if (!j.ok) { waiting(MSG[j.error] || MSG.failed, false); return; }
-      waiting('Waiting for the TV: press Allow on the remote.', false);
+      waiting('Waiting for your OK: press Allow on the remote.', false);
       var end = Date.now() + 70000;
       clearInterval(poll);
       poll = setInterval(function () {
-        if (Date.now() > end) { clearInterval(poll); waiting('Timed out.', false); return; }
+        if (Date.now() > end) { clearInterval(poll); waiting('Time ran out.', false); return; }
         api('/api/pair/status', { id: j.id }).then(function (s) {
           if (!s.ok || s.status === 'waiting') return;
           clearInterval(poll);

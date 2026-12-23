@@ -4,7 +4,7 @@ import android.content.Context;
 
 /**
  * 4.4 beta 3, what the phone page and the TV's factory page share about the wireless-debugging pairing (the pairing itself runs in the add-on: PairRoute). The TV's page
- * ARMS it (behind the family PIN); only then does the phone page show «إقران التلفزيون» and take six digits, which go to the add-on and are never logged or kept here.
+ * ARMS it (behind the family PIN); only then does the phone page show «ربط التلفزيون» and take six digits, which go to the add-on and are never logged or kept here.
  * The phone page asks the state often, so it is kept HERE while armed: the add-on is asked only while this home armed it (never when it did not). Every call that reaches
  * the add-on is made on the caller's thread: the phone server's and the factory page's background threads, never a UI thread.
  */
