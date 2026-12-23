@@ -443,6 +443,8 @@ final class ConfigSnapshot {
      */
     /** 4.4 beta 3 «رجوع مرتين يفتح شاشة التوقف»: on unless the screensaver says off (an older one says nothing: on) */
     /** 4.4 beta 4: the bar's lead, 15 only when the fragment says so (&adhanlead=15), otherwise 10 */
+    /** 4.4 «دعاء الوسيلة» after the adhan (the screensaver's setting, in its fragment only while it is on) */
+    boolean duaAdhan() { return fragment != null && ("&" + fragment + "&").contains("&duaadhan=1&"); }
     int adhanLead() { return fragment != null && (fragment.contains("&adhanlead=15") || fragment.startsWith("adhanlead=15")) ? 15 : 10; }
     boolean backTwice() { return fragment != null && (fragment.contains("&backtwice=1") || fragment.startsWith("backtwice=1")); }
     Boolean backSaver() { return stale || fragment == null ? null : (fragment.contains("&backsaver=1") || fragment.startsWith("backsaver=1")); }

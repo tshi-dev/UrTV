@@ -26,7 +26,8 @@ final class ReminderCard {
 
     private final Context c;
     private final FrameLayout card;
-    private final TextView title, sub, ok, later;
+    private final TextView title, sub, ok, later, words, source;   // words, source: «دعاء الوسيلة» only (dua)
+    private String dua, duaShut;   // the day and the prayer of the dua on the card, and of the last one put away
     private final ReminderKeys keys = new ReminderKeys();
     private ReminderPlan.Row row;
     private int focus;
@@ -53,17 +54,29 @@ final class ReminderCard {
         bell.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         bell.setBackground(fill(0xFFE6F3EC, 8, 0, 0));
         head.addView(bell, new LinearLayout.LayoutParams(dp(40), dp(40)));
-        LinearLayout words = new LinearLayout(c);
-        words.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout lines = new LinearLayout(c);
+        lines.setOrientation(LinearLayout.VERTICAL);
         title = text(20, "Medium", 0xFF1C2420);
         title.setMaxLines(2);
         sub = text(14, "Regular", 0xFF5A645F);
-        words.addView(title, new LinearLayout.LayoutParams(-1, -2));
-        words.addView(sub, new LinearLayout.LayoutParams(-1, -2));
+        lines.addView(title, new LinearLayout.LayoutParams(-1, -2));
+        lines.addView(sub, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(0, -2, 1f);
         wp.setMarginStart(dp(16));
-        head.addView(words, wp);
+        head.addView(lines, wp);
         box.addView(head, new LinearLayout.LayoutParams(-1, -2));
+
+        words = text(20, "Regular", 0xFF1C2420);   // the hadith's own Arabic words, whatever the app's language
+        words.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+        words.setTextLocale(new java.util.Locale("ar"));
+        words.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);   // from the side its first letter reads from
+        words.setLineSpacing(0, 1.25f);
+        words.setPadding(0, dp(8), 0, dp(4));
+        words.setVisibility(View.GONE);
+        source = text(14, "Regular", 0xFF5A645F);
+        source.setVisibility(View.GONE);
+        box.addView(words, new LinearLayout.LayoutParams(-1, -2));
+        box.addView(source, new LinearLayout.LayoutParams(-1, -2));
 
         buttons = new LinearLayout(c);
         ok = button(S.t("تم"), true);
@@ -127,6 +140,45 @@ final class ReminderCard {
         if (p.topMargin != top) { p.topMargin = top; card.setLayoutParams(p); }
     }
 
+    /**
+     * 4.4 «دعاء الوسيلة»: the dua of this prayer on the card (id: its day and the prayer), or null when it is not its time. A task's card goes first; put
+     * away with any key it does not come back for this prayer. The sound's button only with a recording in the app (DuaSound).
+     */
+    void dua(String id, String prayer) {
+        if (id == null || row != null || id.equals(duaShut)) { if (dua != null) hide(); return; }
+        if (id.equals(dua)) return;
+        String t = DuaAfter.text(c);
+        if (t.isEmpty()) return;
+        dua = id;
+        focus = 0;
+        title.setText(S.t("دعاء الوسيلة"));
+        sub.setText(S.t("بعد أذان %s", prayer));
+        words.setText(t);
+        source.setText(DuaAfter.source());
+        duaView(true);
+        paint();
+        card.setVisibility(View.VISIBLE);
+        place();
+        card.post(this::place);
+    }
+
+    private void duaView(boolean on) {
+        words.setVisibility(on ? View.VISIBLE : View.GONE);
+        source.setVisibility(on ? View.VISIBLE : View.GONE);
+        later.setVisibility(!on || DuaSound.ready(c, DuaSound.WASEELA) ? View.VISIBLE : View.GONE);
+        if (on) later.setText(DuaSound.playing() ? S.t("أوقف الصوت") : S.t("شغّل الصوت"));
+    }
+
+    private void pressDua(int which) {
+        if (which == 1) {
+            if (DuaSound.playing()) DuaSound.stop(); else DuaSound.play(c, DuaSound.WASEELA, () -> { if (dua != null) duaView(true); });
+            duaView(true);
+            return;
+        }
+        duaShut = dua;
+        hide();
+    }
+
     boolean showing() { return card.getVisibility() == View.VISIBLE; }
 
     /** the card for what is due now, if there is one (called when the alarm says so and when the home comes back to the front) */
@@ -172,7 +224,8 @@ final class ReminderCard {
         List<ReminderPlan.Row> due = ReminderPlan.showing(rows, now);
         ReminderPlan.Row next = null;
         for (ReminderPlan.Row r : due) if (!shut.contains(ReminderPlan.key(r))) { next = r; break; }
-        if (next == null) { hide(); return; }
+        if (next == null) { if (dua == null) hide(); return; }
+        if (dua != null) hide();   // one card at a time: the task's
         if (row == null || row.id != next.id || row.fireAt() != next.fireAt()) {
             row = next;
             focus = 0;
@@ -189,6 +242,7 @@ final class ReminderCard {
 
     void hide() {
         row = null;
+        if (dua != null) { dua = null; DuaSound.stop(); duaView(false); }
         card.setVisibility(View.GONE);
     }
 
@@ -197,12 +251,13 @@ final class ReminderCard {
         int d = keys.decide(e.getKeyCode(), e.getAction(), e.getRepeatCount(), showing());
         if (d == ReminderKeys.PASS) return false;
         if (d == ReminderKeys.OK) press(focus);
-        else if (d == ReminderKeys.MOVE) { focus = 1 - focus; paint(); }
+        else if (d == ReminderKeys.MOVE) { if (later.getVisibility() == View.VISIBLE) { focus = 1 - focus; paint(); } }
         else if (d == ReminderKeys.AWAY) away();
         return true;
     }
 
     private void press(final int which) {
+        if (dua != null) { pressDua(which); return; }
         if (row == null) return;
         ReminderPlan.Row r = row;
         shut.add(ReminderPlan.key(r));
@@ -219,6 +274,7 @@ final class ReminderCard {
     }
 
     private void away() {
+        if (dua != null) { pressDua(0); return; }
         if (row != null) shut.add(ReminderPlan.key(row));
         hide();
         refresh();

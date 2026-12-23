@@ -5939,7 +5939,22 @@ public class MainActivity extends Activity {
         if (words != null) adhanBar.setText(words);
         // any key stops the adhan (AdhanKeys) and the focus stays where it was; with «إيقاف الأذان بأي زر» off the bar is focusable (UP reaches it) and OK on it stops it
         adhanBar.setFocusable(words != null && AdhanBar.playing(cfg));
+        showDuaAfter(cfg);
         if (duaCard != null) duaCard.show(NowPlaying.duaName(), getCurrentFocus());   // 4.4: a dua's card, with the focus on «إيقاف»
+    }
+
+    /** 4.4 «دعاء الوسيلة» for a few minutes after the adhan (DuaAfter; off by default): not in kids mode, not while the adhan or a dua plays, not for a prayer that does not show */
+    private void showDuaAfter(ConfigSnapshot cfg) {
+        boolean plays = NowPlaying.adhanLive();
+        DuaAfter.heard(plays && NowPlaying.duaName() == null ? NowPlaying.adhanPrayer() : -1, System.currentTimeMillis());
+        if (reminder == null) return;
+        int p = -1;
+        if (cfg.duaAdhan() && resumed && !plays && !cfg.partOff("prayer") && !Parental.state(this).kids) try {
+            sa.urtv.home.tilawah.DayParts d = sa.urtv.home.tilawah.DayParts.now(this, cfg.placeFragment(), cfg.placeTicket());
+            p = DuaAfter.due(System.currentTimeMillis(), new long[]{d.fajr, d.dhuhr, d.asr, d.maghrib, d.isha}, sa.urtv.home.tilawah.PrayerScreen.mask(this));
+            if (p >= 0) reminder.dua(d.fajr + "-" + p, AdhanBarText.prayer(p, d.friday));
+        } catch (RuntimeException ignored) { }
+        if (p < 0) reminder.dua(null, null);
     }
 
     /**

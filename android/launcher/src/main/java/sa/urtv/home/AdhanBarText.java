@@ -54,6 +54,12 @@ final class AdhanBarText {
         return (name == null ? S.t("الأذان") : S.t("أذان %s", S.tv(name))) + S.sep() + S.tv(stopAny ? STOP_ANY : STOP_OK);
     }
 
+    /** a prayer's name by its number (PrayerTimes), a Friday's Dhuhr as «الجمعة»; "" for another number */
+    static String prayer(int p, boolean friday) {
+        for (int i = 0; i < HIDE_BIT.length; i++) if (HIDE_BIT[i] == p) return S.tv(i == 1 && friday ? "الجمعة" : NAMES[i]);
+        return "";
+    }
+
     /** «١ دقيقة», «دقيقتين», «٨ دقائق», «١٢ دقيقة»: as the page says them. */
     static String minutes(int n, boolean latin) {
         if (n == 2) return S.t("دقيقتين");
