@@ -43,7 +43,7 @@ MIGRATIONS = {}
 # the table in `paths()` below. Never a deny-list: anything not named here (the TV also answers with other lines) is never read
 # into the file.
 # TODO(parental PIN, branch work/parental): the PIN must NEVER be added here, and must never be exported by any other way.
-ALLOWED_TOP = ("schema", "city", "digits", "prayer", "hijri_offset", "clock24", "clock_size", "card_style", "form_style", "cards",
+ALLOWED_TOP = ("schema", "city", "digits", "prayer", "hijri_offset", "clock24", "clock_size", "clock_face", "card_style", "form_style", "cards",
                "greeting", "listen_pill", "update_bell", "markets", "teams", "adhan", "sunrise", "prayerbar", "wxmore", "months",
                "lang", "fav_bar", "reciter_favs", "pagesdark", "matchestoday", "matchbig", "duaadhan", "night_line", "gold_card", "pills_hidden", "home_photos", "home_packs", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "glow",
                "accent", "bar_opacity", "wall_dim", "focus_style", "look_sync")
@@ -58,6 +58,7 @@ NIGHT_LINES = ("off", "mid", "third")   # 4.4 «وقت من الليل»
 GOLD_CARDS = ("off", "with", "only")   # 4.4 «الذهب بالعيار»
 FORM_STYLES = ("dots", "boxes", "boxes-letters")   # 4.4 beta 5 «شكل آخر المباريات»
 CLOCK_SIZES = ("large", "medium", "small")
+CLOCK_FACES = ("digits", "hands")   # 4.4 «شكل الساعة»
 MK_STYLES = ("arrows", "prices")
 MONTHS = ("default", "levant")
 LANGS = ("ar", "en")   # «اللغة» (Tr.java: ar, the default, or en)
@@ -168,7 +169,7 @@ def read_tv(keep_own=False):
         s["city"] = {"name": m.group(1), "lat": float(m.group(2)), "lon": float(m.group(3)), "tz": g["timezone"]}
         if "country" in g and re.fullmatch(r"(?:[A-Z]{2})?", g["country"]):
             s["city"]["country"] = g["country"]
-    for key, name in (("digits", "digits"), ("clock_size", "clocksize"), ("card_style", "cardstyle"), ("form_style", "formstyle"), ("night_line", "nightline"), ("gold_card", "goldcard")):
+    for key, name in (("digits", "digits"), ("clock_size", "clocksize"), ("clock_face", "clockface"), ("card_style", "cardstyle"), ("form_style", "formstyle"), ("night_line", "nightline"), ("gold_card", "goldcard")):
         if name in g:
             s[key] = g[name]
     if "clock24" in g:
@@ -322,7 +323,7 @@ def flat(s):
         out["city"] = (c["name"], float(c["lat"]), float(c["lon"]), c["tz"])
         if "country" in c:
             out["city"] += (c["country"],)
-    for k in ("digits", "clock24", "clock_size", "card_style", "form_style", "greeting", "listen_pill", "update_bell", "hijri_offset", "sunrise", "prayerbar", "wxmore", "months",
+    for k in ("digits", "clock24", "clock_size", "clock_face", "card_style", "form_style", "greeting", "listen_pill", "update_bell", "hijri_offset", "sunrise", "prayerbar", "wxmore", "months",
               "lang", "fav_bar", "pagesdark", "matchestoday", "matchbig", "duaadhan", "night_line", "gold_card", "home_photos", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "glow",
               "accent", "bar_opacity", "wall_dim", "focus_style", "look_sync"):
         if k in s:
@@ -502,7 +503,7 @@ def validate(d):
                 out["city"] = {k: c[k] for k in ("name", "lat", "lon", "tz")}
                 if "country" in c:
                     out["city"]["country"] = c["country"].upper()
-    for key, allowed in (("digits", DIGITS), ("clock_size", CLOCK_SIZES), ("card_style", CARD_STYLES), ("form_style", FORM_STYLES), ("night_line", NIGHT_LINES), ("gold_card", GOLD_CARDS)):
+    for key, allowed in (("digits", DIGITS), ("clock_size", CLOCK_SIZES), ("clock_face", CLOCK_FACES), ("card_style", CARD_STYLES), ("form_style", FORM_STYLES), ("night_line", NIGHT_LINES), ("gold_card", GOLD_CARDS)):
         if key in d and choice(d[key], allowed, key, errs):
             out[key] = d[key]
     if "months" in d and choice(d["months"], MONTHS, "months", errs):
@@ -749,6 +750,8 @@ def ops(values, names):
             es("digits", v)
         elif p == "clock24":
             es("clock24", flag(v))
+        elif p == "clock_face":
+            es("clockface", v)
         elif p == "clock_size":
             es("clocksize", v)
         elif p == "card_style":
