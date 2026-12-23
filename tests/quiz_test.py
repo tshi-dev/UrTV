@@ -84,7 +84,7 @@ page = (ROOT / "assets/quiz/play.html").read_text(encoding="utf-8")
 # the room is the kit's own (GameActivity.drawRoom): one room for every game. Someone alone may start since the owner's rule of 23 Dec 2026
 check("lobby: the kit's room with the quiz's own people and address; the address is the whole host:port/code, left to right, on one line; one phone is enough to start",
       "drawRoom(in, 1, QuizRoom.MAX_PLAYERS, url, seat," in act and "link.replace(\"http://\", \"\")" in kit and "TEXT_DIRECTION_LTR" in kit and "addr.setSingleLine(true)" in kit
-      and "room.canStart()" in act and "connectedCount() >= 1" in room)
+      and "room.canStart()" in act and "activeCount() >= 1" in room)
 check("names are cut with «…» by measuring (the list, the simple look's tiles; the podium's plates by the kit's nameIn), not left to the view", act.count("clip(p.name") == 2 and "nameIn(names[p]" in kit and 'cut + "…"' in kit)
 check("reveal: the four answers end at y 850 (506 + 2 x 172), above the hint line at 978, drawn at once at full size (no scale-in from 0); who chose what stands on the answer; no «·»",
       "tw = 864, th = 172;" in act and "y = 506 + (i / 2) * th" in act and "setScaleX(0)" not in act and "choice(letter(i), a, right ? STAMP_RIGHT : reveal ? STAMP_WRONG : STAMP, tw, th, keep)" in act)
@@ -135,4 +135,8 @@ check("the quiz bank adds the questions of every installed pack of kind «quiz»
       "static void withExtras(" in _qb and "merge(base, extra)" in _qb and "for (GamePacks.Pack p : packs)" in _qb and "GamePackStore.quizPacks(c)" in _qb and "GameBundles.peekBytes(c, p.id)" in _qb and "if (ids.add(it.id)) out.add(it)" in _qb and "catch (RuntimeException e)" in _qb)
 check("a quiz screen fetches the new packs (a small index first, a pack only when the TV has room and the sha256 matches); the downloaded questions are in no public file and no question is bundled in the app",
       "GamePackStore.ensureQuiz(c, null)" in _qb and "static void ensureQuiz" in _ps and "GamePacks.canDownload(app.getFilesDir().getUsableSpace(), p.bytes)" in _ps and not (ROOT / "assets/games/bank-extra.gb").exists() and "bank-extra" not in "".join(f.read_text(encoding="utf-8") for f in APP.glob("*.java")))
+teams, opened = act.split("private void startTeams() {")[1].split("\n    }")[0], act.split("private void openRoom() {")[1].split("\n    }")[0]
+check("one remote closes the room that stayed open behind «تغيير الإعدادات», before anything else", teams.strip().startswith("closeRoom();"))
+check("a room that does not open leads to the setup page, drawn again (the pause card stood there)", opened.count("noRoom(") == 2 and "toast(" not in opened and "private void noRoom(String why) { closeRoom(); toast(why); show(Screen.SETUP); }" in act)
+check("the game's old sound switch is read only until the shared one was used once", "if (!GamePrefs.soundChosen(this)) sound = QuizBank.sound(this);" in act and act.count("QuizBank.sound(") == 1 and 'contains("sound")' in (APP / "GamePrefs.java").read_text(encoding="utf-8"))
 sys.exit(1 if failed else 0)

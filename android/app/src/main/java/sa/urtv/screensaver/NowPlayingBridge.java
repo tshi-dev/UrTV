@@ -245,7 +245,7 @@ final class NowPlayingBridge {
     public String adhan() {
         JSONObject o = adhanState(app);
         rememberAdhan(o);
-        return o.optBoolean("live") ? o.toString() : "";
+        return o.optBoolean("live") || o.optInt("hide") != 0 ? o.toString() : "";   // 4.4: the prayers that do not show are said between the adhans too (the bar before one, «دعاء الوسيلة»)
     }
 
     /** true while the reminder's card is on the screen: ScreenDream then gives the keys to it (ReminderKeys) */

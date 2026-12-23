@@ -43,9 +43,9 @@ MIGRATIONS = {}
 # the table in `paths()` below. Never a deny-list: anything not named here (the TV also answers with other lines) is never read
 # into the file.
 # TODO(parental PIN, branch work/parental): the PIN must NEVER be added here, and must never be exported by any other way.
-ALLOWED_TOP = ("schema", "city", "digits", "prayer", "hijri_offset", "clock24", "clock_size", "card_style", "form_style", "cards",
+ALLOWED_TOP = ("schema", "city", "digits", "prayer", "hijri_offset", "clock24", "clock_size", "clock_face", "card_style", "form_style", "cards",
                "greeting", "listen_pill", "update_bell", "markets", "teams", "adhan", "sunrise", "prayerbar", "wxmore", "months",
-               "lang", "fav_bar", "reciter_favs", "pagesdark", "matchestoday", "pills_hidden", "home_photos", "home_packs", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "glow",
+               "lang", "fav_bar", "reciter_favs", "pagesdark", "matchestoday", "matchbig", "duaadhan", "night_line", "gold_card", "pills_hidden", "home_photos", "home_packs", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "glow",
                "accent", "bar_opacity", "wall_dim", "focus_style", "look_sync")
 # NEVER here: the hidden update-channel switch (updatechannel) and the parental PIN. tests/settings_move_test.py checks both.
 
@@ -54,8 +54,11 @@ ALLOWED_TOP = ("schema", "city", "digits", "prayer", "hijri_offset", "clock24", 
 DIGITS = ("hindi", "latin")
 PRAYER_METHODS = ("auto", "gulf", "jafari")
 CARD_STYLES = ("current", "dark1", "glass1", "dark3", "glass3", "boxes", "classic")
+NIGHT_LINES = ("off", "mid", "third")   # 4.4 «وقت من الليل»
+GOLD_CARDS = ("off", "with", "only")   # 4.4 «الذهب بالعيار»
 FORM_STYLES = ("dots", "boxes", "boxes-letters")   # 4.4 beta 5 «شكل آخر المباريات»
 CLOCK_SIZES = ("large", "medium", "small")
+CLOCK_FACES = ("digits", "hands")   # 4.4 «شكل الساعة»
 MK_STYLES = ("arrows", "prices")
 MONTHS = ("default", "levant")
 LANGS = ("ar", "en")   # «اللغة» (Tr.java: ar, the default, or en)
@@ -72,11 +75,11 @@ ALBUM_FITS, ALBUM_SIZES = ("fit", "fill"), ("normal", "tall")   # the photo whol
 HOME_PHOTOS = ("same", "own")   # the home's wallpaper: the screensaver's packs (same) or a set of its own (own)
 PACK_ID = re.compile(r"[a-z][a-z0-9-]{1,30}")   # a photo pack's id (PhotoPacks.validId)
 MAX_HOME_PACKS = 12   # docs/PHOTO-PACKS.md: at most 12 packs
-SWITCHES = ("greeting", "sunrise", "prayerbar", "wxmore", "pagesdark", "matchestoday")   # on/off switches the TV reports as «on» / «off»
+SWITCHES = ("greeting", "sunrise", "prayerbar", "wxmore", "pagesdark", "matchestoday", "matchbig", "duaadhan")   # on/off switches the TV reports as «on» / «off»
 MARKETS = ("tasi", "aramco", "spx", "btc", "gold", "gold21", "silver", "oil", "xrp")
 MAX_MARKETS = 4
 PANELS = ("shows", "prayers", "forecast", "hourly", "prayerrow", "nextprayer", "matches", "nextmatch", "matchday", "livenow", "minitable", "nextmatches", "yesterday", "weekend", "cuppath", "formula", "national", "verse", "hadith", "wisdom", "adhkar",
-          "stocks", "tasks", "year", "smart", "today", "album", "countdown", "none")
+          "stocks", "tasks", "year", "smart", "today", "album", "countdown", "fasting", "none")
 HOME_ONLY = ("nextprayer",)   # Prefs.homeOnly: offered on the home cards, never as the screensaver's panel
 HOME_CARDS = 3
 MAX_TEAMS = 40   # 4.4 the ceiling (FollowLimit.MAX_TEAMS; past 20 the TV warns once when the person adds one)
@@ -166,7 +169,7 @@ def read_tv(keep_own=False):
         s["city"] = {"name": m.group(1), "lat": float(m.group(2)), "lon": float(m.group(3)), "tz": g["timezone"]}
         if "country" in g and re.fullmatch(r"(?:[A-Z]{2})?", g["country"]):
             s["city"]["country"] = g["country"]
-    for key, name in (("digits", "digits"), ("clock_size", "clocksize"), ("card_style", "cardstyle"), ("form_style", "formstyle")):
+    for key, name in (("digits", "digits"), ("clock_size", "clocksize"), ("clock_face", "clockface"), ("card_style", "cardstyle"), ("form_style", "formstyle"), ("night_line", "nightline"), ("gold_card", "goldcard")):
         if name in g:
             s[key] = g[name]
     if "clock24" in g:
@@ -320,8 +323,8 @@ def flat(s):
         out["city"] = (c["name"], float(c["lat"]), float(c["lon"]), c["tz"])
         if "country" in c:
             out["city"] += (c["country"],)
-    for k in ("digits", "clock24", "clock_size", "card_style", "form_style", "greeting", "listen_pill", "update_bell", "hijri_offset", "sunrise", "prayerbar", "wxmore", "months",
-              "lang", "fav_bar", "pagesdark", "matchestoday", "home_photos", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "glow",
+    for k in ("digits", "clock24", "clock_size", "clock_face", "card_style", "form_style", "greeting", "listen_pill", "update_bell", "hijri_offset", "sunrise", "prayerbar", "wxmore", "months",
+              "lang", "fav_bar", "pagesdark", "matchestoday", "matchbig", "duaadhan", "night_line", "gold_card", "home_photos", "home_ours", "album_mode", "album_date", "album_title", "album_fit", "album_size", "clear_text", "glow",
               "accent", "bar_opacity", "wall_dim", "focus_style", "look_sync"):
         if k in s:
             out[k] = s[k]
@@ -500,7 +503,7 @@ def validate(d):
                 out["city"] = {k: c[k] for k in ("name", "lat", "lon", "tz")}
                 if "country" in c:
                     out["city"]["country"] = c["country"].upper()
-    for key, allowed in (("digits", DIGITS), ("clock_size", CLOCK_SIZES), ("card_style", CARD_STYLES), ("form_style", FORM_STYLES)):
+    for key, allowed in (("digits", DIGITS), ("clock_size", CLOCK_SIZES), ("clock_face", CLOCK_FACES), ("card_style", CARD_STYLES), ("form_style", FORM_STYLES), ("night_line", NIGHT_LINES), ("gold_card", GOLD_CARDS)):
         if key in d and choice(d[key], allowed, key, errs):
             out[key] = d[key]
     if "months" in d and choice(d["months"], MONTHS, "months", errs):
@@ -538,7 +541,7 @@ def validate(d):
             errs.append(f"home_packs must be a list of up to {MAX_HOME_PACKS} different photo pack ids (empty: none)")
         else:
             out["home_packs"] = v
-    for key in ("clock24", "greeting", "listen_pill", "update_bell", "sunrise", "prayerbar", "wxmore", "pagesdark", "matchestoday", "home_ours", "album_date", "album_title", "clear_text", "look_sync"):
+    for key in ("clock24", "greeting", "listen_pill", "update_bell", "sunrise", "prayerbar", "wxmore", "pagesdark", "matchestoday", "matchbig", "duaadhan", "home_ours", "album_date", "album_title", "clear_text", "look_sync"):
         if key in d:
             n = len(errs)
             boolean(d[key], key, errs)
@@ -747,13 +750,19 @@ def ops(values, names):
             es("digits", v)
         elif p == "clock24":
             es("clock24", flag(v))
+        elif p == "clock_face":
+            es("clockface", v)
         elif p == "clock_size":
             es("clocksize", v)
         elif p == "card_style":
             es("cardstyle", v)
         elif p == "form_style":
             es("formstyle", v)
-        elif p in ("greeting", "sunrise", "prayerbar", "wxmore", "pagesdark", "matchestoday"):
+        elif p == "night_line":
+            es("nightline", v)
+        elif p == "gold_card":
+            es("goldcard", v)
+        elif p in ("greeting", "sunrise", "prayerbar", "wxmore", "pagesdark", "matchestoday", "matchbig", "duaadhan"):
             es(p, flag(v))
         elif p == "months":
             es("months", v)

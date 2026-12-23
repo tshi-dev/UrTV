@@ -31,14 +31,14 @@ final class Parts {
     /** the settings rows (FocusKey.key, SettingsHub.ROWS) each part takes with it; a row of no part always shows */
     static final String[][] ROWS = {
         {"الأذان", PRAYER}, {"المؤذن", PRAYER}, {"أذاني من ملف", PRAYER}, {"الأذان لكل صلاة", PRAYER}, {"تنبيه قبل الأذان", PRAYER},
-        {"صوتياتي", PRAYER}, {"الشروق بعد الفجر", PRAYER}, {"شريط الوقت بين الصلاتين", PRAYER}, {"طريقة الحساب", PRAYER}, {"تعديل وقت الصلاة", PRAYER},
+        {"صوتياتي", PRAYER}, {"دعاء الوسيلة", PRAYER}, {"وقت من الليل", PRAYER}, {"الشروق بعد الفجر", PRAYER}, {"شريط الوقت بين الصلاتين", PRAYER}, {"طريقة الحساب", PRAYER}, {"تعديل وقت الصلاة", PRAYER},
         {"افتح تلاوة وأذان", TILAWAH}, {"زر تلاوة وأذان", TILAWAH},
         {"مباريات اليوم", MATCHES}, {"الفرق المتابعة", MATCHES}, {"تطبيق المباريات", MATCHES}, {"الدوريات كاملة", MATCHES},
         {"بطاقة المباريات لليوم فقط", MATCHES}, {"رياضات أخرى", MATCHES}, {"إخفاء المباريات المنتهية", MATCHES}, {"تنبيه بداية المباراة", MATCHES},
         {"صوت التنبيه", MATCHES}, {"عند الهدف", MATCHES}, {"صافرة النهاية", MATCHES}, {"فوق تطبيق آخر", MATCHES}, {"جرّب التنبيه", MATCHES},
         {"زر المباريات", MATCHES},
         {"افتح صفحة الأسواق", MARKETS}, {"شريط الأسواق", MARKETS}, {"الأسواق", MARKETS}, {"عرض الأسواق", MARKETS}, {"قائمة الأسهم", MARKETS},
-        {"تغيّر الأسهم", MARKETS}, {"زر الأسواق", MARKETS},
+        {"تغيّر الأسهم", MARKETS}, {"الذهب بالعيار", MARKETS}, {"زر الأسواق", MARKETS},
         {"الرطوبة والرياح", WEATHER}, {"مكان الطقس", WEATHER},
         {"شكل البطاقة", CARDS}, {"حجم البطاقات", CARDS}, {"زوايا البطاقات", CARDS}, {"البطاقة الأولى", CARDS}, {"البطاقة الثانية", CARDS},
         {"البطاقة الثالثة", CARDS}, {"رجّع بطاقاتك", CARDS},

@@ -39,7 +39,8 @@ public class QuranReciterActivity extends ChoiceActivity {
     private ReciterGame.Question q; private String lastReciter = "";
     private boolean heard, repeated, replay; private long askMs, heardAt, pausedAt;
     private Runnable waiting; private int need;   // what starts when enough clips have come
-    private int seen; private long triedAt; private boolean renewing;
+    private int seen; private long triedAt; private boolean renewing, wantNew;   // `wantNew`: «نزّل الجديدة» was pressed; until the new hundred has taken the place of the old one, going on is asking for it again
+    private boolean asksNew() { return store.pack.finished() || wantNew && store.pack.complete(); }
     private Wave wave; private TimeBar bar; private String sent = ""; private int answers = -1; private VerseGate.State drawnState; private boolean drawnAdhan, cut;
 
     @Override protected String id() { return "reciter"; }
@@ -89,7 +90,7 @@ public class QuranReciterActivity extends ChoiceActivity {
         if (store == null) { toast(S.t("قريبًا")); return; }
         if (byPhones()) {
             int n = ReciterGame.QUESTIONS[chips.picked("count")];
-            enough(n, 1, () -> { if (phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY) { beginPhones(phones.room.names().toArray(new String[0])); return; } if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); });
+            enough(n, 1, () -> { if (allHere()) { beginPhones(phones.room.names().toArray(new String[0])); return; } closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); });
             return;
         }
         closePhones(); int s = remoteSides(), n = s == 1 ? ReciterGame.QUESTIONS[chips.picked("count")] : ReciterGame.EACH[chips.picked("each")] * s;
@@ -108,7 +109,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     private void beginRemote(int n) {
         sides(n); if (n == 1) { names[0] = S.t("أنت"); men[0] = new int[] {GamePeople.seat(0)}; people = true; }
         int each = n == 1 ? need : Math.max(1, Math.min(ReciterGame.EACH[chips.picked("each")], need / n));
-        round(); toTurns(new TeamTurns(n, each, null, 0));
+        round(); toTurns(new TeamTurns(n, each, null, 0), 0);
         ask(null);
     }
     private void round() { askMs = ReciterGame.SECONDS[chips.picked("time")] * 1000L; right = 0; sent = ""; lastReciter = ""; score = new GameScore(names.length); }
@@ -132,13 +133,13 @@ public class QuranReciterActivity extends ChoiceActivity {
     @Override protected void onSwitched(String[] seats) {
         boolean done = screen == Screen.ANSWER; int n = names.length;
         if (seats != null) {
-            int left = turns.sides * turns.each - turns.asked - (done ? 1 : 0), more = turns.draw() ? 1 : ReciterGame.eachFrom(Math.max(0, left), n), index = (turns.asked + (done ? 1 : 0)) / n;
-            if (left <= 0) { toEnd(); return; }
+            int more = turns.forAll(), over = over() + (done ? 1 : 0); boolean[] drawn = turns.drawn();
             if (people) { names = seats; for (int i = 0; i < n; i++) men[i] = new int[] {phones.room.look(i)}; }
-            sent = ""; toPhones(new ReciterGame(seats.length, people ? 0 : n, index + more, score.points, index));
+            sent = ""; toPhones(new ReciterGame(seats.length, people ? 0 : n, over + more, score.points, over)); game.drawn = drawn;
+            if (more == 0) { toEnd(); return; }   // the last answer was on the screen: the phones that came in get the result
         } else {
             int left = game.total - game.index - (done ? 1 : 0); if (left <= 0) { toEnd(); return; }
-            toTurns(new TeamTurns(n, Math.max(1, Math.min(ReciterGame.eachFrom(left, n), store.pack.coming(easy()) / n)), score.points, 0));
+            toTurns(new TeamTurns(n, Math.max(1, Math.min(ReciterGame.eachFrom(left, n), store.pack.coming(easy()) / n)), score.points, 0), over() + (done ? 1 : 0));
         }
         ask(done ? null : q);   // the question in hand is asked again, no other
     }
@@ -265,7 +266,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     // ---------------------------------------------------------------- drawing
 
     @Override protected int dark() { return DARK; }
-    private String round1() { return S.t("المقطع %s من %s", num(Math.min(total, (turns != null ? turns.asked : game.index) + 1)), num(total)); }
+    private String round1() { return S.t("المقطع %s من %s", num(number()), num(total)); }
     private void badge() {
         if (turns != null && turns.draw()) return;
         badge(round1());
@@ -366,7 +367,7 @@ public class QuranReciterActivity extends ChoiceActivity {
         gameGround(); line(waiting != null ? S.t("نجهّز المقاطع") : S.t("ننزّل المقاطع"), 110, GameLook.WHITE, true, 1700, 170, 110, 110);
         line(S.t("نزل %s من %s", num(c), num(n)), 76, GameLook.LAMP, true, 1200, 120, 360, 340);
         FrameLayout f = new FrameLayout(this); f.setBackground(round(GameLook.soft(GameLook.WHITE, 0x33), 18)); f.setLayoutDirection(View.LAYOUT_DIRECTION_LTR); View in = new View(this); in.setBackground(round(GameLook.GOLD, 18)); f.addView(in, new FrameLayout.LayoutParams(px(1200f * c / n), -1, rtl ? android.view.Gravity.RIGHT : android.view.Gravity.LEFT)); root.addView(f, scene.box(1200, 36, 360, 486));
-        String s = room ? S.t("المساحة ما تكفي على التلفزيون") : net ? p.finished() ? S.t("ما فيه نت. المقاطع القديمة باقية") : S.t("انقطع النت، ويكمّل من نفس المكان") : p.paused() ? S.t("التنزيل واقف") : waiting != null ? S.t("تبدأ اللعبة أول ما يجهز %s مقطع", num(need)) : S.t("%s من %s ميجا", num(Math.round(p.onDisk() / 1e6f)), mb(p.onDisk() + p.missingBytes()));
+        String s = room ? S.t("المساحة ما تكفي على التلفزيون") : net ? asksNew() ? S.t("ما فيه نت. المقاطع القديمة باقية") : S.t("انقطع النت، ويكمّل من نفس المكان") : p.paused() ? S.t("التنزيل واقف") : waiting != null ? S.t("تبدأ اللعبة أول ما يجهز %s مقطع", num(need)) : S.t("%s من %s ميجا", num(Math.round(p.onDisk() / 1e6f)), mb(p.onDisk() + p.missingBytes()));
         line(s, 46, GameLook.WHITE, false, 1500, 76, 210, 556);
         String a = waiting != null ? S.t("رجوع للإعدادات") : S.t("جهّز اللعبة"), b = stopped() ? S.t("كمّل التنزيل") : S.t("وقّف التنزيل");
         root.addView(pill(a, fitLine(a, 46, 380), sel == 0, true), scene.box(480, 128, 980, 720)); root.addView(pill(b, fitLine(b, 46, 380), sel == 1, false), scene.box(480, 128, 460, 720));
@@ -385,15 +386,15 @@ public class QuranReciterActivity extends ChoiceActivity {
                 if (v >= 0) { if (v != sel) { sel = v; redraw(); } return; }
                 if (screen == Screen.OFFER) { if (v == -2) { finish(); return; } store.pack.accept(System.currentTimeMillis()); triedAt = 0; }
                 else if (v == -2) { store.pack.delete(); screen = Screen.OFFER; sel = 0; redraw(); return; }
-                else { renewing = true; store.download(true); }
+                else { renewing = wantNew = true; store.download(true); }
                 waiting = null; screen = Screen.LOAD; sel = 0; redraw(); return;
             }
             case LOAD: {
                 if (back) { if (waiting == null) { finish(); return; } waiting = null; screen = Screen.SETUP; redraw(); return; }
                 int v = keyButtons(sel, 2, ok, dx != 0 ? dx : dy);
                 if (v >= 0) { if (v != sel) { sel = v; redraw(); } return; }
-                if (v == -1) { waiting = null; screen = store.pack.finished() && !store.loading() ? Screen.FINISHED : Screen.SETUP; redraw(); return; }
-                if (stopped()) { if (store.pack.finished()) { renewing = true; store.download(true); } else { store.pack.accept(System.currentTimeMillis()); triedAt = System.currentTimeMillis(); store.download(false); } } else { store.pack.pause(); }
+                if (v == -1) { waiting = null; wantNew = false; screen = store.pack.finished() && !store.loading() ? Screen.FINISHED : Screen.SETUP; redraw(); return; }
+                if (stopped()) { if (asksNew()) { renewing = true; store.download(true); } else { store.pack.accept(System.currentTimeMillis()); triedAt = System.currentTimeMillis(); store.download(false); } } else { store.pack.pause(); }
                 redraw(); return;
             }
             case END: {

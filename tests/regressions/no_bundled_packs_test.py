@@ -25,7 +25,7 @@ big = [str(p.relative_to(ROOT)) for p in (ROOT / "android").glob("*/src/main/**/
 check("no image over 600 KB inside an app's sources", not big, big)
 check("assets/ has no packs folder", not any((ROOT / "assets").glob("*pack*")), list((ROOT / "assets").glob("*pack*")))
 # the public starter content of «الألعاب» (4.4, next): every other *.gb is a pack, downloaded on the TV, never in an APK
-STARTER_GB = {"author.gb", "closest.gb", "emoji.gb", "guess.gb", "liar.gb", "link.gb", "logic.gb"}
+STARTER_GB = {"author.gb", "closest.gb", "emoji.gb", "guess.gb", "liar.gb", "link.gb", "logic.gb", "who-said.gb"}   # who-said: 149 sayings, read by a second checker, and the game approved by the owner (23 Dec 2026)
 STARTER_QUIZ = {"bank.json", "starter.json", "game.html", "play.html"}
 gb = sorted(str(p.relative_to(ROOT)) for p in ROOT.glob("assets/**/*.gb") if p.name not in STARTER_GB)
 gb += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "android").glob("*/src/main/assets/**/*.gb"))

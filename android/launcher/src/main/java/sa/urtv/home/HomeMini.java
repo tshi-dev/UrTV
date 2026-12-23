@@ -49,7 +49,7 @@ final class HomeMini {
         pale = GlassSource.light(c);
         String tz = cfg.cityZone() == null ? java.util.TimeZone.getDefault().getID() : cfg.cityZone()[1];
         Calendar now = ClockZone.at(System.currentTimeMillis(), tz);
-        String time = ClockText.face(now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), cfg.clock24(), Digits.latin());
+        String time = AdhanBar.clock(c, cfg, now);
         boolean photos = !"scenes".equals(cfg.homeBg);
         aside = CouchPlan.aside(cfg.cardsPlace, cfg.simple ? 0 : cfg.cards().size(), Dir.rtl());
         still = CouchStage.still(c, cfg, false, photos ? photo() : null, time, light, W, H, aside);
@@ -144,9 +144,9 @@ final class HomeMini {
     }
 
     /** today's five as the home's strip (MainActivity.showPrayerCard), by the same rule (PrayerCardBox) on the TV's own screen */
-    private void strip(Canvas g, String[] five, String place, boolean match) {
+    private void strip(Canvas g, String[] five, String place, boolean match) {   // its dp are the home's own (ScreenFit): this context is the app's
         android.util.DisplayMetrics dm = c.getResources().getDisplayMetrics();
-        float d = dm.density, sp = d * c.getResources().getConfiguration().fontScale, k = H / (float) dm.heightPixels;
+        float d = ScreenFit.fit(c).getResources().getDisplayMetrics().density, sp = d * c.getResources().getConfiguration().fontScale, k = H / (float) dm.heightPixels;
         int[] b = PrayerCardBox.place(place, Dir.rtl(), dm.widthPixels, dm.heightPixels, d, CouchPlan.clockBox(dm.widthPixels, dm.heightPixels), new int[0][], CouchPlan.linesFoot(dm.heightPixels, match));
         RectF r = new RectF(b[0] * k, b[1] * k, b[2] * k, b[3] * k);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);

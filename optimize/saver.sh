@@ -12,7 +12,7 @@
 #   optimize/saver.sh find-team الهلال             a club's id (Arabic or English name): id:Name | league
 #   optimize/saver.sh teams 136013:Al-Hilal 150643:Al-Zulfi    followed teams in order (up to the TV's limit, 40 unless teamcap raised it; more are left out and listed; past 20 the TV warns once when the person adds one, an agent's list is taken as it is);
 #                                                  `teams none` (or `teams ""`) follows no team: the defaults (الهلال، المنتخب السعودي) go
-#   optimize/saver.sh card prayers                 beside the clock: shows prayers forecast hourly prayerrow matches nextmatch matchday livenow minitable nextmatches yesterday weekend cuppath formula national verse wisdom adhkar stocks tasks year smart today album countdown none
+#   optimize/saver.sh card prayers                 beside the clock: shows prayers forecast hourly prayerrow matches nextmatch matchday livenow minitable nextmatches yesterday weekend cuppath formula national verse wisdom adhkar stocks tasks year smart today album countdown fasting none
 #   optimize/saver.sh card2 hourly                 a second card beside the clock, shown only while the clock is small (clocksize small):
 #                                                  the same choices but nextprayer and the first card; card2 none = one card (default)
 #   optimize/saver.sh home-card verse,hourly,year  on the home screen (launcher): up to 3 cards, same choices and nextprayer (home only), in this order
@@ -104,6 +104,10 @@
 #   optimize/saver.sh idle 10                      the TV starts the screensaver after N idle minutes: 1 2 5 10 15 30 (a Google TV: 6 at least, R-474)
 #                                                  (the TV's own timer; left alone unless you run this)
 #   optimize/saver.sh cardstyle glass1             look of the card beside the clock: current dark1 glass1 dark3 glass3 boxes classic
+#   optimize/saver.sh matchbig on                 «مباراة فريقك كبيرة»: the live game big and the card's other games under it (off, the default: alone)
+#   optimize/saver.sh nightline mid               «وقت من الليل» under today's prayers: mid («منتصف الليل»), third («الثلث الأخير»), off (default)
+#   optimize/saver.sh duaadhan on                 «دعاء الوسيلة»: its card for a few minutes after the adhan (off by default)
+#   optimize/saver.sh goldcard only               «الذهب بالعيار» in the stocks card: with (your stocks), only (gold alone), off (default)
 #   optimize/saver.sh formstyle boxes              «شكل آخر المباريات», a club's last five in the league's table: boxes-letters (default) dots boxes
 #   optimize/saver.sh cardsize l                   the cards' size: s m (default) l
 #   optimize/saver.sh cardcorner soft              the cards' corners: style (default, each card style's own) sharp soft round
@@ -130,6 +134,7 @@
 #   optimize/saver.sh lite on                      «الوضع الخفيف»: auto (default: on by itself on a weak TV: little memory or 2 cores) | on | off: fewer animations, slower refresh, smaller photos, no blur
 #   optimize/saver.sh ramtier low|mid|normal|auto   a test switch: the memory tier the screensaver uses (auto = the TV's real one); counts from the next start of the app
 #   optimize/saver.sh clock24 on                   every time of day as 24-hour (١٩:٣٠) instead of 12-hour (٧:٣٠ م): on | off (default off)
+#   optimize/saver.sh clockface hands              «شكل الساعة»: a dial with hands on the screensaver and in «كنبة» (hands), or the digits (digits, the default)
 #   optimize/saver.sh seconds on                   the seconds on the screensaver's clock, small beside the minutes: on | off (default off)
 #   optimize/saver.sh backexit hold                «الخروج من تلفزيونك», where the TV keeps its own home: press (default: one Back leaves ours), hold (a long Back) or three (three Backs)
 #   optimize/saver.sh lang en                      «اللغة»: ar (default) | en: the screensaver page and its settings in English, left to right
@@ -393,6 +398,10 @@ case "${1:-}" in
   minrating)set1 minrating "${2:?usage: optimize/saver.sh minrating 7}" ;;
   photos)   set1 photos "${2:?usage: optimize/saver.sh photos 30s|1|5|10|15|30|60 (minutes; 30s = every 30 seconds)}" ;;
   cardstyle)set1 cardstyle "${2:?usage: optimize/saver.sh cardstyle current|dark1|glass1|dark3|glass3|boxes}" ;;
+  matchbig) case "${2:-}" in on|off) set1 matchbig "$2" ;; *) echo "usage: optimize/saver.sh matchbig on|off"; exit 1 ;; esac ;;
+  duaadhan) case "${2:-}" in on|off) set1 duaadhan "$2" ;; *) echo "usage: optimize/saver.sh duaadhan on|off"; exit 1 ;; esac ;;
+  nightline) case "${2:-}" in off|mid|third) set1 nightline "$2" ;; *) echo "usage: optimize/saver.sh nightline off|mid|third"; exit 1 ;; esac ;;
+  goldcard) case "${2:-}" in off|with|only) set1 goldcard "$2" ;; *) echo "usage: optimize/saver.sh goldcard off|with|only"; exit 1 ;; esac ;;
   formstyle)set1 formstyle "${2:?usage: optimize/saver.sh formstyle dots|boxes|boxes-letters}" ;;
   cardsize)set1 cardsize "${2:?usage: optimize/saver.sh cardsize s|m|l}" ;;
   cardcorner)set1 cardcorner "${2:?usage: optimize/saver.sh cardcorner style|sharp|soft|round}" ;;
@@ -425,6 +434,7 @@ case "${1:-}" in
               off|on) set1 mkbar "$2" ;;
               *) set1 markets "$2" && set1 mkbar on > /dev/null ;;   # choosing markets shows the line
             esac ;;
+  clockface) case "${2:-}" in digits|hands) set1 clockface "$2" ;; *) echo "usage: optimize/saver.sh clockface digits|hands"; exit 1 ;; esac ;;
   clocksize)set1 clocksize "${2:?usage: optimize/saver.sh clocksize large|medium|small}" ;;
   stkchg)   set1 stkchg "${2:?usage: optimize/saver.sh stkchg pct|amount}" ;;
   mkstyle)  set1 mkstyle "${2:?usage: optimize/saver.sh mkstyle prices}" ;;

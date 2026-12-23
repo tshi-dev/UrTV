@@ -49,11 +49,17 @@ the phone page's key, «مركز التحكم» the control centre's row that op
      القيم المقبولة: 10|15
 —— صوتياتي [كل التلفزيون]
    مثال للوكيل: optimize/music.sh adhan add FILE
+—— دعاء الوسيلة [الرئيسية وشاشة التوقف]
+   مثال للوكيل: optimize/saver.sh duaadhan on  (`off` = the default)
+     القيم المقبولة: on|off
 —— الشروق بعد الفجر [الرئيسية وشاشة التوقف]
    مثال للوكيل: optimize/saver.sh sunrise on  (`off` = the default, the panel as always)
      القيم المقبولة: on|off
 —— شريط الوقت بين الصلاتين [شاشة التوقف]
    مثال للوكيل: optimize/saver.sh prayerbar on  (`off` = the default)
+—— وقت من الليل [الرئيسية وشاشة التوقف]
+   الخيارات: بدون / منتصف الليل / الثلث الأخير
+   مثال للوكيل: optimize/saver.sh nightline <off, mid, third>  (`mid` «منتصف الليل»: half way from Maghrib to the next Fajr; `third` «الثلث الأخير»: where the night's last third starts)
 —— المواقيت
 ——— طريقة الحساب [كل التلفزيون]
     مثال للوكيل: optimize/saver.sh prayermethod jafari
@@ -206,6 +212,11 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     الأصل: عادية
     مثال للوكيل: optimize/saver.sh clock plain
       القيم المقبولة: plain|glass
+——— شكل الساعة [الرئيسية وشاشة التوقف]
+    الخيارات: أرقام / عقارب
+    الأصل: أرقام
+    مثال للوكيل: optimize/saver.sh clockface hands  (`digits` = the default, the clock as always)
+      القيم المقبولة: digits|hands
 ——— إظهار الثواني [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh seconds on  (`off` = the default, the clock as always)
       القيم المقبولة: on|off
@@ -288,7 +299,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
    مثال للوكيل: optimize/saver.sh wx <auto, usual, clock, corner, off>  (`auto` = as the design has it, the default: its place at the top in `info` and `dayline`, hidden in the others)
 —— بجانب الساعة
 ——— المحتوى [شاشة التوقف]
-    مثال للوكيل: optimize/saver.sh card <shows, prayers, forecast, hourly, prayerrow, matches, nextmatch, matchday, livenow, minitable, nextmatches, yesterday, weekend, cuppath, formula, national, verse, hadith, wisdom, adhkar, stocks, tasks, year, smart, today, album, countdown, none>  (the app's own list, Prefs.SAVER_PANELS; `nextprayer` is a home-screen card only: `home-card`)
+    مثال للوكيل: optimize/saver.sh card <shows, prayers, forecast, hourly, prayerrow, matches, nextmatch, matchday, livenow, minitable, nextmatches, yesterday, weekend, cuppath, formula, national, verse, hadith, wisdom, adhkar, stocks, tasks, year, smart, today, album, countdown, fasting, none>  (the app's own list, Prefs.SAVER_PANELS; `nextprayer` is a home-screen card only: `home-card`)
 ——— بطاقة ثانية [شاشة التوقف]
     مثال للوكيل: optimize/saver.sh card2 <the same list as card, but never the card that is already first>  (`card2 none` = one card, the default; the second card can't repeat the first, and needs a first card: `card verse` first)
 ——— تبديل الآية والحديث [الرئيسية وشاشة التوقف]
@@ -488,6 +499,9 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— بطاقة المباريات لليوم فقط [الرئيسية]
     مثال للوكيل: optimize/saver.sh matchestoday on  (`off` = the default: the week's next games, as always)
       القيم المقبولة: on|off
+——— مباراة فريقك كبيرة [الرئيسية وشاشة التوقف]
+    مثال للوكيل: optimize/saver.sh matchbig on  (`off` = the default: the live game shows alone, as always)
+      القيم المقبولة: on|off
 ——— شكل آخر المباريات [الرئيسية وشاشة التوقف]
     الخيارات: نقاط / مربعات / مربعات بحروف
     الأصل: مربعات بحروف
@@ -544,6 +558,10 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     الأصل: بالنسبة ٪
     مثال للوكيل: optimize/saver.sh stkchg amount
       القيم المقبولة: pct|amount
+——— الذهب بالعيار [الرئيسية وشاشة التوقف]
+    الخيارات: بدون / مع أسهمك / الذهب وحده
+    مثال للوكيل: optimize/saver.sh goldcard <off, with, only>  (`with`: the four karats above the person's stocks; `only`: gold alone in the card)
+    مثال للوكيل: optimize/saver.sh card stocks
 —— جديد المسلسلات
 ——— التصنيفات [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh genres Drama,Comedy

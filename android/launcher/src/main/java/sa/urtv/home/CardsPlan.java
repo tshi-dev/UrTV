@@ -15,7 +15,7 @@ final class CardsPlan {
     static final int PLACES = 3;
     /** each tab's cards (CardExamples.TABS), the most asked for first; «الكل» is the FIRST ones, then every other */
     private static final String[][] KINDS = {
-        {"nextprayer", "prayers", "prayerrow", "verse", "hadith", "adhkar"},
+        {"nextprayer", "prayers", "prayerrow", "verse", "hadith", "adhkar", "fasting"},
         {"nextmatch", "matches", "nextmatches", "matchday", "livenow", "minitable", "yesterday", "weekend", "cuppath", "national", "formula"},
         {"hourly", "forecast"},
         {"stocks"},

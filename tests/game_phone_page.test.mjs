@@ -16,7 +16,7 @@ let failed = 0;
 const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + detail)); if (!ok) failed++; };
 
 const out = mkdtempSync(path.join(tmpdir(), 'gamephone-'));
-execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', out, ...['PhoneRoom', 'GamePhoneRoom', 'GamePeople', 'QuizRoom', 'QuizServer', 'DigitsText'].map(n => path.join(APP, n + '.java')), path.join(ROOT, 'tests/PhoneRoomTest.java')], { stdio: 'pipe' });
+execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', out, ...['PhoneRoom', 'GamePhoneRoom', 'PhoneTurn', 'LinkCaptains', 'GamePeople', 'QuizRoom', 'QuizServer', 'DigitsText'].map(n => path.join(APP, n + '.java')), path.join(ROOT, 'tests/PhoneRoomTest.java')], { stdio: 'pipe' });
 const jv = spawn('java', ['-cp', out, 'sa.urtv.screensaver.PhoneRoomTest', 'serve', path.join(ROOT, 'assets/quiz/game.html'), path.join(ROOT, 'assets/art/people.json')]);
 let buf = '';
 const waiters = [];
@@ -177,6 +177,25 @@ try {
   check('say: the questions and «خلصنا» are buttons and the own word is only a box to hold', (await a.pg.$$('[data-a]')).length === 3 && !(await has(a.pg)) && !!(await a.pg.$('#pad')));
   s1 = await small(a.pg); check('say: the sizes hold here too', good(s1), JSON.stringify(s1));
   await a.pg.click('[data-a="13"]'); await a.pg.waitForTimeout(400); check('say: a question\'s own number is the answer', (await ask('reply 0')) === 'REPLY 13');
+  // ---- «واحد مو معنا»: the box of the own word is the same for the one outside, closed and open, on every size of phone and in both languages
+  for (const [w, hh] of [[320, 568], [360, 640], [390, 780], [430, 932], [780, 360]]) for (const [word, out] of [['قلم', 'أنت اللي مو معنا'], ['Pen', 'You are the odd one'], ['فرشاة أسنان كهربائية', 'أنت اللي مو معنا']]) {
+    await a.pg.setViewportSize({ width: w, height: hh }); await b.pg.setViewportSize({ width: w, height: hh });
+    const at = p => p.evaluate(() => { const r = e => { const x = e.getBoundingClientRect(); return [x.x, x.y, x.width, x.height].map(Math.round).join(); }; return [r(document.getElementById('pad')), r(document.getElementById('leave')), document.documentElement.scrollHeight].join(' '); });
+    const press = async p => { const r = await (await p.$('#pad')).boundingBox(); await p.mouse.move(r.x + 40, r.y + 30); await p.mouse.down(); };
+    for (const kind of ['hold', 'say']) {
+      const x = my => kind === 'hold' ? 'Sara~' + my + '~~~' + X({ s: 'لا تبيّن!' }) : 'اسمعوا الجواب زين~x~~~' + X({ w: 'fahd', f: 'n', k: 2, gr: 'brick', my: { t: my } });
+      send(kind + ' 0 ' + x(word)); send(kind + ' 1 ' + x(out)); for (const p of [a.pg, b.pg]) await p.waitForFunction(k => document.querySelector('[data-s="card-' + k + '"]') && document.getElementById('pad') && !document.querySelector('#pad .w'), kind, { timeout: 5000 }); await a.pg.waitForTimeout(700);
+      const shut = [await at(a.pg), await at(b.pg)]; await press(a.pg); await press(b.pg); const open = [await at(a.pg), await at(b.pg)];
+      const whole = await b.pg.$eval('#pad .w', e => e.scrollWidth <= e.clientWidth + 1); await a.pg.mouse.up(); await b.pg.mouse.up();
+      check(`one box: ${kind} ${w}x${hh} «${word}»: nothing moves under the finger, for anyone`, new Set(shut.concat(open)).size === 1 && whole, shut.concat(open).join(' / '));
+    }
+  }
+  await a.pg.setViewportSize({ width: 390, height: 780 }); await b.pg.setViewportSize({ width: 390, height: 780 });
+  // ---- «اربط الكلمات»: the captain's key lies as the board on the TV, whatever language the phone reads
+  for (const [x, side] of [['', 1], ['{"ltr":1}', -1]]) {
+    send('key 0 ' + x); await a.pg.waitForFunction(d => { const k = document.querySelector('.keyg'); return k && (getComputedStyle(k).direction === 'ltr') === (d < 0); }, side, { timeout: 3000 }).catch(() => {});
+    check('key: the first word stands ' + (side > 0 ? 'right' : 'left') + ' as on the TV', await a.pg.$$eval('.kc', (k, d) => k.length === 25 && (k[0].getBoundingClientRect().x - k[4].getBoundingClientRect().x) * d > 0, side));
+  }
   // ---- «من القارئ؟»: four names; what was chosen stays lit until the answer comes, and can not be changed
   await a.pg.waitForTimeout(1100);
   send('say 0 من القارئ؟~~سعود الشريم,ماهر المعيقلي,ياسر الدوسري,مشاري العفاسي~0,1,2,3~' + X({ w: 'reem', f: 'n', k: 0, gr: 'felt', pk: 1 })); await a.pg.waitForFunction(() => document.querySelectorAll('[data-a]').length === 4, null, { timeout: 5000 });

@@ -24,7 +24,7 @@ public class LinkActivity extends PartyActivity {
     private enum Screen { SETUP, LOBBY, PASS, KEY, PLAY, TURN, BOARD, END }
     static final long KEY_MS = 60_000, TURN_MS = 5_000;
     private Screen screen = Screen.SETUP;
-    private List<String[]> bank; private LinkGame game; private int number, last = -1; private final int[] captains = {-1, -1}; private String said = "", next = "";
+    private List<String[]> bank; private LinkGame game; private int number, last = -1; private final LinkCaptains caps = new LinkCaptains(); private final int[] captains = caps.seat; private String said = "", next = "";
 
     @Override protected String id() { return "link"; }
     @Override protected boolean inPlay() { return screen != Screen.SETUP && screen != Screen.LOBBY && screen != Screen.END; }
@@ -49,17 +49,17 @@ public class LinkActivity extends PartyActivity {
     private void start() {
         keep(); game = null; closePhones();
         if (bank == null) { toast(S.t("قريبًا")); go(Screen.SETUP); return; }
-        if (remoteOn(chips)) { names = teamNames(2); who = cast(2, false); begin(); return; }
+        if (remoteOn(chips)) { names = teamNames(2); who = cast(2, false); caps.round(); begin(); return; }
         if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
     private void startWithPhones() {
         if (takeSeats(LinkGame.MIN_PLAYERS, LinkGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")) == null) return;
-        seats(); begin();
+        caps.round(); seats(); begin();
     }
-    /** the phones take the teams in turn: the first of each team is its captain; the characters beside the board are theirs */
+    /** the phones take the teams in turn: the first of each team is its captain (LinkCaptains); the characters beside the board are theirs */
     private void seats() {
-        names = teamNames(2); int n = phones.room.count(); who = new int[2][]; captains[0] = captains[1] = -1;
+        names = teamNames(2); int n = phones.room.count(); who = new int[2][]; caps.room(phones.room);
         for (int t = 0; t < 2; t++) { who[t] = new int[Math.min(3, (n + 1 - t) / 2)]; for (int k = 0; k < who[t].length; k++) who[t][k] = phones.room.look(t + 2 * k); }
     }
     private void begin() { game = new LinkGame(LinkGame.pick(bank, new HashSet<>(GamePrefs.recent(this, id())), rnd), rnd); keep(); last = -1; turn(); }
@@ -81,12 +81,8 @@ public class LinkActivity extends PartyActivity {
         screen = Screen.PASS; number = 2; final LinkGame g = game;
         handOver(S.t("كابتن %s", names[game.turn - 1]), null, null, () -> { if (g == game && game.phase == LinkGame.Phase.CLUE) go(Screen.KEY); });
     }
-    /** the first phone of each team that is still here; true when one of them changed */
-    private boolean captains() {
-        boolean moved = false;
-        for (int t = 0; t < 2; t++) { int c = -1; for (int s = t; s < phones.room.count() && c < 0; s += 2) if (!away(s)) c = s; if (c != captains[t]) { captains[t] = c; moved = true; } }
-        return moved;
-    }
+    /** who the captains are now (LinkCaptains); true when one of them changed */
+    private boolean captains() { return caps.settle(game.phase == LinkGame.Phase.CLUE ? game.turn - 1 : -1, System.currentTimeMillis()); }
     /** every phone gets what its role needs: the captains the key (the one whose turn it is also the numbers), the team's other phones the words to touch */
     private void sendCards() {
         if (!onPhones()) return;
@@ -97,8 +93,9 @@ public class LinkActivity extends PartyActivity {
             if (s == captains[team - 1]) {
                 int[] nums = mine && game.phase == LinkGame.Phase.CLUE ? new int[] {1, 2, 3, 4, 5, 6, 7, 8, 9} : new int[0];
                 String note = mine ? (game.phase == LinkGame.Phase.CLUE ? S.t("قل التلميح بصوت عالٍ، ثم اختر عدد الكلمات") : S.t("فريقك يخمّن، باقي %s", num(game.guessesLeft))) : S.t("دور الفريق الثاني");
-                phones.room.card(s, GamePhoneRoom.KEY, colour(team), game.keyString(), note, cells, nums, -1);
-            } else if (mine && game.phase == LinkGame.Phase.GUESS) {
+                phones.room.card(s, GamePhoneRoom.KEY, colour(team), game.keyString(), note, cells, nums, -1, rtl ? "" : "{\"ltr\":1}"); caps.tell(s);   // the words stand as on the TV, whatever language the phone reads
+            } else if (mine && game.phase == LinkGame.Phase.GUESS && caps.knows(s)) phones.room.hold(s, S.t("شفت المفتاح، خلّ فريقك يخمّن"));
+            else if (mine && game.phase == LinkGame.Phase.GUESS) {
                 String[] opts = new String[LinkGame.CELLS + 1]; int[] acts = new int[LinkGame.CELLS + 1]; int k = 0;
                 for (int i = 0; i < LinkGame.CELLS; i++) { opts[i] = cells[i]; if (!game.shown[i]) acts[k++] = i; }
                 opts[LinkGame.CELLS] = S.t("أنهينا"); acts[k++] = LinkGame.CELLS;

@@ -65,7 +65,7 @@ final class NextMatch {
         boolean same = key.equals(sp.getString("key", ""));
         long when = sp.getLong("start", 0);
         boolean fresh = same && now - sp.getLong("got", 0) < KEEP_MS;
-        if (!fresh) refresh(c, prefs, key, onNew);
+        if (!fresh && Updater.displayOn(c)) refresh(c, prefs, key, onNew);
         if (!same || when <= now) return null;
         Ev e = new Ev(sp.getString("home", ""), sp.getString("away", ""), sp.getString("homeId", ""), sp.getString("awayId", ""), when);
         return describe(c, prefs, e, now);

@@ -14,6 +14,8 @@ public class PhoneChoice {
     public enum Phase { ASK, ANSWER, END }
     public final int players, teams, sides, total; public final int[] team, score, gained;
     public Phase phase = Phase.ASK; public int index; private int options, right; private boolean held;
+    /** a draw is played out: only these sides can win a point, and it is one (null: everybody, as always) */
+    public boolean[] drawn;
     private final int[] chosen; private final long[] at;
 
     /** `teams` 0: everyone alone. `points` (one for each side) and `index` go on from another way of playing. */
@@ -58,6 +60,7 @@ public class PhoneChoice {
             int before = 0; for (int o = 0; o < players; o++) if (o != p && chosen[o] == right && (at[o] < at[p] || (at[o] == at[p] && o < p))) before++;
             gained[p] = players == 1 ? 1 : before == 0 ? 3 : before == 1 ? 2 : 1;
         }
+        if (drawn != null) for (int s = 0; s < sides; s++) gained[s] = drawn[s] ? Math.min(1, gained[s]) : 0;
         for (int s = 0; s < sides; s++) score[s] += gained[s];
         return true;
     }

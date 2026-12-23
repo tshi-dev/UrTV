@@ -118,6 +118,12 @@ public class NowPlayingProvider extends ContentProvider {
             b.putString("copy", sa.urtv.home.SaverSettingsCopy.kept(getContext()));
             return b;
         }
+        // 4.4 «إحصائية الاستخدام» was turned off in the screensaver's settings (same key only): the ads' two sums here go too (docs/COUNTS.md)
+        if ("counts_off".equals(method) && getContext() != null
+                && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
+            sa.urtv.home.Ads.forget(getContext());
+            return new Bundle();
+        }
         if (("cache_size".equals(method) || "clear_cache".equals(method)) && getContext() != null
                 && getContext().checkCallingPermission("sa.urtv.home.READ_NOW_PLAYING") == PackageManager.PERMISSION_GRANTED) {
             java.io.File cache = getContext().getCacheDir();

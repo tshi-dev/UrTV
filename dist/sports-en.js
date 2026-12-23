@@ -1,8 +1,8 @@
-const SP_STAMP = 'SPORTS_BUILD:20261223005759:';
+const SP_STAMP = 'SPORTS_BUILD:20261223043524:';
 const SP_COL = {'136013':['#1E4FA1','#FFFFFF'], '136022':['#F7C600','#1B3A8A'], '136018':['#F2C200','#111111'], '137721':['#0A7A3A','#FFFFFF'],
-  '136020':['#FFFFFF','#1A1A1A'], '136017':['#0B8A3E','#D4232B'], '136015':['#C8102E','#F2C200'], '136011':['#1D6B3A','#FFFFFF'], '136012':['#F2C200','#2B5BA8'],
-  '139080':['#F2C200','#0A7A3A'], '147445':['#111111','#E2001A'], '136014':['#F28C00','#1A1A1A'], '137852':['#E30613','#111111'], '136200':['#E30613','#FFFFFF'],
-  '147444':['#5B2C83','#FFFFFF'], '149112':['#C8102E','#FFFFFF'], '150638':['#1E4FA1','#F2C200'], '150637':['#111111','#2BB5A8'], '136137':['#0A7A3A','#FFFFFF']};
+'136020':['#FFFFFF','#1A1A1A'], '136017':['#0B8A3E','#D4232B'], '136015':['#C8102E','#F2C200'], '136011':['#1D6B3A','#FFFFFF'], '136012':['#F2C200','#2B5BA8'],
+'139080':['#F2C200','#0A7A3A'], '147445':['#111111','#E2001A'], '136014':['#F28C00','#1A1A1A'], '137852':['#E30613','#111111'], '136200':['#E30613','#FFFFFF'],
+'147444':['#5B2C83','#FFFFFF'], '149112':['#C8102E','#FFFFFF'], '150638':['#1E4FA1','#F2C200'], '150637':['#111111','#2BB5A8'], '136137':['#0A7A3A','#FFFFFF']};
 const SP_KSA = '136137';
 const spCol = id => SP_COL[String(id)] || ['#8A8F98', '#5A5F68'];
 const spCrestOf = id => { const c = typeof CRESTS !== 'undefined' && CRESTS[String(id)]; return (c && (c.d || c.u)) || ''; };
@@ -13,14 +13,14 @@ const spForm = f => f ? `<span class="spfm">${[...String(f).slice(0, 5)].map(x =
 const spName = (ev, side) => teamAr(ev['str' + side + 'Team'], ev['id' + side + 'Team']);
 const spWhen = ms => (fbDayOf(ms) === cityToday() ? '' : fbDayWord(fbDayOf(ms)) + ' ') + fbClock(ms);
 const SPW = {noToday:'No match for your teams today', next:'Next: %s', startsIn:'Starts in', kick:'Kick-off', venue:'Venue', channel:'Channel', ended:'Final',
-  live:'Live', minute:'Minute %s', goals:'%s goals', noLive:'No matches live now', noTable:'No table right now', pts:'%s points', noNext:'No coming matches for your teams',
-  home:'At home', away:'Away', noYesterday:'No results yesterday', yours:'Your teams', noWeekend:'No matches this weekend', noCup:'No knockout rounds yet',
-  noF1:'No data for the next race', race:'Race', fp1:'Practice 1', fp2:'Practice 2', fp3:'Practice 3', sq:'Sprint qualifying', sprint:'Sprint', q:'Qualifying',
-  noNat:'No coming match for the national team', lastMeet:'Last meeting', place:'Place %s, %s points', top:'%s top with %s points', inRound:'%s in %s', countdown:'in %s',
-  outIn:'%s went out in the %s', through:'Through', out:'Out', agg:'On aggregate', phase:'League phase', matchday:'Round %s of %s', placeOf:'%s of %s, %s pts', noScorers:'The source does not name the scorers for this game'};
+live:'Live', minute:'Minute %s', goals:'%s goals', noLive:'No matches live now', noTable:'No table right now', pts:'%s points', noNext:'No coming matches for your teams',
+home:'At home', away:'Away', noYesterday:'No results yesterday', yours:'Your teams', noWeekend:'No matches this weekend', noCup:'No knockout rounds yet',
+noF1:'No data for the next race', race:'Race', fp1:'Practice 1', fp2:'Practice 2', fp3:'Practice 3', sq:'Sprint qualifying', sprint:'Sprint', q:'Qualifying',
+noNat:'No coming match for the national team', lastMeet:'Last meeting', place:'Place %s, %s points', top:'%s top with %s points', inRound:'%s in %s', countdown:'in %s',
+outIn:'%s went out in the %s', through:'Through', out:'Out', agg:'On aggregate', phase:'League phase', matchday:'Round %s of %s', placeOf:'%s of %s, %s pts', noScorers:'The source does not name the scorers for this game'};
 (() => {
-  const st = document.createElement('style');
-  st.textContent = `
+const st = document.createElement('style');
+st.textContent = `
 .week li.spr{display:block;text-align:center}
 .spsw{display:inline-block;width:.62em;height:.62em;border-radius:.14em;margin-inline-end:.35em;vertical-align:.02em;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
 .spband{display:block;width:3.2em;height:.28em;border-radius:.14em;margin:0 auto .3em;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
@@ -75,275 +75,262 @@ html.row #spkick .kt{display:none}html.row #spkick .km{margin:0}html.row #spkick
 html.hlt .week .spbox{border-color:rgba(0,0,0,.14);background:rgba(0,0,0,.035)}html.hlt .week .spbox.on{background:#EBC77F;border-color:#D4A94F}
 html.hlt .week .spbar{background:rgba(0,0,0,.1)}html.hlt .week .splive{color:#B3261E}
 html.hlt .week .spband,html.hlt .week .spsw,html.hlt .week .spfm i{box-shadow:0 0 0 1px rgba(0,0,0,.22)}`;
-  oldStyle(st);
-  document.head.appendChild(st);
+oldStyle(st);
+document.head.appendChild(st);
 })();
-
 const SP = {lg: {}, f1: null, nat: null, told: new Set(), score: {}};
 const spUses = k => CARDS.some(c => c.kind === k);
 function spLeagueIds(){
-  const ids = [];
-  CONFIG.leagues.forEach(n => { const id = catId(n) || (LEAGUE_DATA[n] && ((LEAGUE_DATA[n].events || []).find(e => e && e.idLeague) || {}).idLeague); if(id) ids.push(String(id)); });
-  matchEvents().filter(fbMine).forEach(ev => { if(ev.idLeague) ids.push(String(ev.idLeague)); });
-  const ix = (ARCH_C[ARCH_BASE + 'index.json'] || {}).j, teams = ix && ix.teams || {};
-  CONFIG.teamIds.forEach(id => ((teams[id] || {}).leagues || []).forEach(l => ids.push(String(l))));
-  return [...new Set(ids)].slice(0, 6);
+const ids = [];
+CONFIG.leagues.forEach(n => { const id = catId(n) || (LEAGUE_DATA[n] && ((LEAGUE_DATA[n].events || []).find(e => e && e.idLeague) || {}).idLeague); if(id) ids.push(String(id)); });
+matchEvents().filter(fbMine).forEach(ev => { if(ev.idLeague) ids.push(String(ev.idLeague)); });
+const ix = (ARCH_C[ARCH_BASE + 'index.json'] || {}).j, teams = ix && ix.teams || {};
+CONFIG.teamIds.forEach(id => ((teams[id] || {}).leagues || []).forEach(l => ids.push(String(l))));
+return [...new Set(ids)].slice(0, 6);
 }
 async function spLoad(){
-  if(spUses('cuppath')) await archLoad('index.json').catch(() => null);
-  if(CARDS.some(c => SPORT_KINDS.includes(c.kind) && c.kind !== 'formula' && c.kind !== 'national'))
-    await Promise.all(spLeagueIds().map(async id => { const j = await archLoad('sports/' + id + '.json').catch(() => null); if(j) SP.lg[id] = j; }));
-  if(spUses('formula')) SP.f1 = await archLoad('f1/next.json').catch(() => null) || SP.f1;
-  if(spUses('national')) SP.nat = await archLoad('teams/' + SP_KSA + '.json').catch(() => null) || SP.nat;
-  renderPanel(false, ...SPORT_KINDS);
-  spHandOff();
-  spSaverKick();
-  spScoreWatch(Date.now());
+if(spUses('cuppath')) await archLoad('index.json').catch(() => null);
+if(CARDS.some(c => SPORT_KINDS.includes(c.kind) && c.kind !== 'formula' && c.kind !== 'national'))
+await Promise.all(spLeagueIds().map(async id => { const j = await archLoad('sports/' + id + '.json').catch(() => null); if(j) SP.lg[id] = j; }));
+if(spUses('formula')) SP.f1 = await archLoad('f1/next.json').catch(() => null) || SP.f1;
+if(spUses('national')) SP.nat = await archLoad('teams/' + SP_KSA + '.json').catch(() => null) || SP.nat;
+renderPanel(false, ...SPORT_KINDS);
+spHandOff();
+spSaverKick();
+spScoreWatch(Date.now());
 }
 const spEv = g => archEv(g);
-
 function spToday(now){
-  const today = cityToday(now), mine = matchEvents().filter(ev => fbMine(ev) && !calledOff(ev) && fbDayOf(fbKick(ev)) === today).sort((a, b) => fbKick(a) - fbKick(b));
-  return mine.find(ev => !fbDone(ev, now)) || mine[mine.length - 1] || null;
+const today = cityToday(now), mine = matchEvents().filter(ev => fbMine(ev) && !calledOff(ev) && fbDayOf(fbKick(ev)) === today).sort((a, b) => fbKick(a) - fbKick(b));
+return mine.find(ev => !fbDone(ev, now)) || mine[mine.length - 1] || null;
 }
 function spRow(ev, id){
-  const t = SP.lg[String(ev.idLeague)], rows = (t && t.table) || [], i = rows.findIndex(r => r.id === String(id));
-  return i < 0 ? null : {rank: i + 1, pts: rows[i].pts, f: rows[i].f};
+const t = SP.lg[String(ev.idLeague)], rows = (t && t.table) || [], i = rows.findIndex(r => r.id === String(id));
+return i < 0 ? null : {rank: i + 1, pts: rows[i].pts, f: rows[i].f};
 }
 const spGoal = x => {
-  let m = /^(\d+(?:\+\d+)?)'?\s*:?\s*(.+)$/.exec(x);
-  if(m) return `${m[2].trim()} ${ar(m[1])}`;
-  m = /^(.+?)\s+(\d+(?:\+\d+)?)'?$/.exec(x);
-  return m ? `${m[1].trim()} ${ar(m[2])}` : x;
+let m = /^(\d+(?:\+\d+)?)'?\s*:?\s*(.+)$/.exec(x);
+if(m) return `${m[2].trim()} ${ar(m[1])}`;
+m = /^(.+?)\s+(\d+(?:\+\d+)?)'?$/.exec(x);
+return m ? `${m[1].trim()} ${ar(m[2])}` : x;
 };
 const spGoals = s => String(s || '').split(';').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).map(spGoal).join(', ');
 function spMatchday(card, now){
-  const ev = spToday(now);
-  document.documentElement.classList.toggle('sptake', false);
-  card.el.classList.remove('sptk');
-  if(!ev){
-    const n = nextTeamGame(now);
-    return {rows: [`<li class="spr spf">${SPW.noToday}${n ? `<div class="sps">${esc(fw(SPW.next, spName(n, 'Home') + ' × ' + spName(n, 'Away') + ', ' + spWhen(fbKick(n))))}</div>` : ''}</li>`,
-      `<li class="spc">${SPW.noToday}</li>`]};
-  }
-  const k = fbKick(ev), live = fbLive(ev, now), done = fbDone(ev, now), m = markOf(ev);
-  const side = s => { const id = ev['id' + s + 'Team'], r = spRow(ev, id);
-    return `<div class="spt">${spBand(id)}<b>${esc(spName(ev, s))}</b>${!live && !done && r ? `<span class="sps">${fw(SPW.place, ar(r.rank), ar(r.pts))}</span>${spForm(r.f)}` : ''}</div>`; };
-  const score = `${ar(+ev.intHomeScore || 0)} - ${ar(+ev.intAwayScore || 0)}`;
-  const mid = live ? `<b>${score}</b><span class="sps splive">${esc(fbStatus(ev, now))}</span>`
-    : done ? `<b>${fbScored(ev) ? score : '×'}</b><span class="sps">${SPW.ended}</span>` : `<span class="sps">${SPW.startsIn}</span><b>${esc(shortRemaining(k - now))}</b>`;
-  const rows = [`<li class="spr spf"><div class="spgame">${side('Home')}<div class="spm">${mid}</div>${side('Away')}</div></li>`];
-  if(live) rows.push(`<li class="spr spf"><div class="spbar"><i style="width:${Math.min(100, Math.max(2, (now - k) / FB_DUR * 100)).toFixed(0)}%"></i></div></li>`);
-  if(!live && !done){
-    rows.push(`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(3,1fr)"><div class="spbox"><span class="sps">${SPW.kick}</span><b>${fbClock(k)}</b></div>`
-      + `<div class="spbox"><span class="sps">${SPW.venue}</span><b>${esc(ev.strVenue ? venueName(ev.strVenue) : '—')}</b></div><div class="spbox"><span class="sps">${SPW.channel}</span><b>${esc(m ? m.mark : '—')}</b></div></div></li>`);
-    const meet = h2hLine(ev);
-    if(meet) rows.push(`<li class="spr spf"><span class="sps">${esc(meet)}</span></li>`);
-  } else {
-    const g = [['Home', ev.strHomeGoalDetails], ['Away', ev.strAwayGoalDetails]].filter(x => spGoals(x[1]));
-    if(g.length) rows.push(`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${g.length},1fr)">${g.map(([s, d]) => `<div class="spbox"><span class="sps">${esc(fw(SPW.goals, spName(ev, s)))}</span><b>${esc(spGoals(d))}</b></div>`).join('')}</div></li>`);
-    else if(+ev.intHomeScore + +ev.intAwayScore > 0) rows.push(`<li class="spr spf"><span class="sps">${SPW.noScorers}</span></li>`);
-    if(!g.length && done){ const t = SP.lg[String(ev.idLeague)], r = t && t.table && t.table[0]; if(r) rows.push(`<li class="spr spf"><span class="sps">${esc(fw(SPW.top, r.ar || teamAr(r.n, r.id), ar(r.pts)))}</span></li>`); }
-  }
-  rows.push(`<li class="spc"><b>${esc(spName(ev, 'Home'))} ${live || done ? score : '×'} ${esc(spName(ev, 'Away'))}</b><span class="sps">${esc(live ? SPW.live + ', ' + fbStatus(ev, now) : done ? SPW.ended : fbClock(k) + ', ' + fw(SPW.countdown, shortRemaining(k - now)))}</span></li>`);
-  const take = !CONFIG.widget && now >= k - 3 * 3600000 && now <= k + FB_DUR + 3600000;
-  document.documentElement.classList.toggle('sptake', take);
-  card.el.classList.toggle('sptk', take);
-  return {title: take ? `<span>${esc(PANEL_TITLE.matchday)}</span><span class="spclk">${esc(fbClock(now))}</span>` : '', titleHtml: take, rows};
+const ev = spToday(now);
+document.documentElement.classList.toggle('sptake', false);
+card.el.classList.remove('sptk');
+if(!ev){
+const n = nextTeamGame(now);
+return {rows: [`<li class="spr spf">${SPW.noToday}${n ? `<div class="sps">${esc(fw(SPW.next, spName(n, 'Home') + ' × ' + spName(n, 'Away') + ', ' + spWhen(fbKick(n))))}</div>` : ''}</li>`,
+`<li class="spc">${SPW.noToday}</li>`]};
 }
-
+const k = fbKick(ev), live = fbLive(ev, now), done = fbDone(ev, now), m = markOf(ev);
+const side = s => { const id = ev['id' + s + 'Team'], r = spRow(ev, id);
+return `<div class="spt">${spBand(id)}<b>${esc(spName(ev, s))}</b>${!live && !done && r ? `<span class="sps">${fw(SPW.place, ar(r.rank), ar(r.pts))}</span>${spForm(r.f)}` : ''}</div>`; };
+const score = `${ar(+ev.intHomeScore || 0)} - ${ar(+ev.intAwayScore || 0)}`;
+const mid = live ? `<b>${score}</b><span class="sps splive">${esc(fbStatus(ev, now))}</span>`
+: done ? `<b>${fbScored(ev) ? score : '×'}</b><span class="sps">${SPW.ended}</span>` : `<span class="sps">${SPW.startsIn}</span><b>${esc(shortRemaining(k - now))}</b>`;
+const rows = [`<li class="spr spf"><div class="spgame">${side('Home')}<div class="spm">${mid}</div>${side('Away')}</div></li>`];
+if(live) rows.push(`<li class="spr spf"><div class="spbar"><i style="width:${Math.min(100, Math.max(2, (now - k) / FB_DUR * 100)).toFixed(0)}%"></i></div></li>`);
+if(!live && !done){
+rows.push(`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(3,1fr)"><div class="spbox"><span class="sps">${SPW.kick}</span><b>${fbClock(k)}</b></div>`
++ `<div class="spbox"><span class="sps">${SPW.venue}</span><b>${esc(ev.strVenue ? venueName(ev.strVenue) : '—')}</b></div><div class="spbox"><span class="sps">${SPW.channel}</span><b>${esc(m ? m.mark : '—')}</b></div></div></li>`);
+const meet = h2hLine(ev);
+if(meet) rows.push(`<li class="spr spf"><span class="sps">${esc(meet)}</span></li>`);
+} else {
+const g = [['Home', ev.strHomeGoalDetails], ['Away', ev.strAwayGoalDetails]].filter(x => spGoals(x[1]));
+if(g.length) rows.push(`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${g.length},1fr)">${g.map(([s, d]) => `<div class="spbox"><span class="sps">${esc(fw(SPW.goals, spName(ev, s)))}</span><b>${esc(spGoals(d))}</b></div>`).join('')}</div></li>`);
+else if(+ev.intHomeScore + +ev.intAwayScore > 0) rows.push(`<li class="spr spf"><span class="sps">${SPW.noScorers}</span></li>`);
+if(!g.length && done){ const t = SP.lg[String(ev.idLeague)], r = t && t.table && t.table[0]; if(r) rows.push(`<li class="spr spf"><span class="sps">${esc(fw(SPW.top, r.ar || teamAr(r.n, r.id), ar(r.pts)))}</span></li>`); }
+}
+rows.push(`<li class="spc"><b>${esc(spName(ev, 'Home'))} ${live || done ? score : '×'} ${esc(spName(ev, 'Away'))}</b><span class="sps">${esc(live ? SPW.live + ', ' + fbStatus(ev, now) : done ? SPW.ended : fbClock(k) + ', ' + fw(SPW.countdown, shortRemaining(k - now)))}</span></li>`);
+const take = !CONFIG.widget && now >= k - 3 * 3600000 && now <= k + FB_DUR + 3600000;
+document.documentElement.classList.toggle('sptake', take);
+card.el.classList.toggle('sptk', take);
+return {title: take ? `<span>${esc(PANEL_TITLE.matchday)}</span><span class="spclk">${esc(fbClock(now))}</span>` : '', titleHtml: take, rows};
+}
 function spLivenow(now){
-  const live = matchEvents().filter(ev => fbLive(ev, now) && !calledOff(ev)).sort((a, b) => (fbMine(b) - fbMine(a)) || fbKick(a) - fbKick(b)).slice(0, 4);
-  if(!live.length) return {rows: [`<li class="spr spf">${SPW.noLive}</li>`, `<li class="spc">${SPW.noLive}</li>`]};
-  return {rows: live.map(ev => `<li class="spr spf"><div class="sprow${fbMine(ev) ? ' on' : ''}"><b class="h">${spSw(ev.idHomeTeam)}${esc(spName(ev, 'Home'))}</b><b class="x">${ar(+ev.intHomeScore || 0)} - ${ar(+ev.intAwayScore || 0)}</b>`
-    + `<b class="a">${spSw(ev.idAwayTeam)}${esc(spName(ev, 'Away'))}</b><span class="sps splive">${esc(fbStatus(ev, now))}</span></div></li>`)
-    .concat(`<li class="spc"><b>${esc(spName(live[0], 'Home'))} ${ar(+live[0].intHomeScore || 0)} - ${ar(+live[0].intAwayScore || 0)} ${esc(spName(live[0], 'Away'))}</b><span class="sps">${esc(fbStatus(live[0], now))}</span></li>`)};
+const live = matchEvents().filter(ev => fbLive(ev, now) && !calledOff(ev)).sort((a, b) => (fbMine(b) - fbMine(a)) || fbKick(a) - fbKick(b)).slice(0, 4);
+if(!live.length) return {rows: [`<li class="spr spf">${SPW.noLive}</li>`, `<li class="spc">${SPW.noLive}</li>`]};
+return {rows: live.map(ev => `<li class="spr spf"><div class="sprow${fbMine(ev) ? ' on' : ''}"><b class="h">${spSw(ev.idHomeTeam)}${esc(spName(ev, 'Home'))}</b><b class="x">${ar(+ev.intHomeScore || 0)} - ${ar(+ev.intAwayScore || 0)}</b>`
++ `<b class="a">${spSw(ev.idAwayTeam)}${esc(spName(ev, 'Away'))}</b><span class="sps splive">${esc(fbStatus(ev, now))}</span></div></li>`)
+.concat(`<li class="spc"><b>${esc(spName(live[0], 'Home'))} ${ar(+live[0].intHomeScore || 0)} - ${ar(+live[0].intAwayScore || 0)} ${esc(spName(live[0], 'Away'))}</b><span class="sps">${esc(fbStatus(live[0], now))}</span></li>`)};
 }
-
 function spTableOf(){
-  for(const id of CONFIG.teamIds) for(const t of Object.values(SP.lg)) if((t.table || []).some(r => r.id === id) && !t.cup) return {t, me: id};
-  const t = Object.values(SP.lg).find(x => (x.table || []).length && !x.cup);
-  return t ? {t, me: ''} : null;
+for(const id of CONFIG.teamIds) for(const t of Object.values(SP.lg)) if((t.table || []).some(r => r.id === id) && !t.cup) return {t, me: id};
+const t = Object.values(SP.lg).find(x => (x.table || []).length && !x.cup);
+return t ? {t, me: ''} : null;
 }
 function spMinitable(){
-  const q = spTableOf();
-  if(!q) return {rows: [`<li class="spr spf">${SPW.noTable}</li>`, `<li class="spc">${SPW.noTable}</li>`]};
-  const rows = q.t.table, mi = rows.findIndex(r => r.id === q.me), pick = new Set([0, 1, 2, 3]);
-  if(mi > 3){ [mi - 1, mi, mi + 1].forEach(i => { if(i >= 0 && i < rows.length) pick.add(i); }); } else [4, 5, 6].forEach(i => { if(i < rows.length) pick.add(i); });
-  let prev = -1;
-  const out = [...pick].sort((a, b) => a - b).map(i => { const r = rows[i], gap = prev >= 0 && i > prev + 1 ? '<div class="sps">…</div>' : ''; prev = i;
-    return `${gap}<div class="sptr${i === mi ? ' on' : ''}"><span>${ar(i + 1)}</span><b>${spSw(r.id)}${esc(r.ar || teamAr(r.n, r.id))}</b>${spForm(r.f)}<b>${ar(r.pts)}</b></div>`; }).join('');
-  const me = mi >= 0 ? rows[mi] : rows[0];
-  return {title: q.t.ar || leagueName({idLeague: q.t.id, strLeague: q.t.en}) || PANEL_TITLE.minitable,
-    rows: [`<li class="spr spf">${out}</li>`, `<li class="spc" data-n="${esc(me.ar || teamAr(me.n, me.id))}" data-at="${(mi >= 0 ? mi : 0) + 1}" data-pts="${+me.pts || 0}" data-p="${+me.p || 0}"><b>${esc(me.ar || teamAr(me.n, me.id))} ${fw(SPW.place, ar((mi >= 0 ? mi : 0) + 1), ar(me.pts))}</b></li>`]};
+const q = spTableOf();
+if(!q) return {rows: [`<li class="spr spf">${SPW.noTable}</li>`, `<li class="spc">${SPW.noTable}</li>`]};
+const rows = q.t.table, mi = rows.findIndex(r => r.id === q.me), pick = new Set([0, 1, 2, 3]);
+if(mi > 3){ [mi - 1, mi, mi + 1].forEach(i => { if(i >= 0 && i < rows.length) pick.add(i); }); } else [4, 5, 6].forEach(i => { if(i < rows.length) pick.add(i); });
+let prev = -1;
+const out = [...pick].sort((a, b) => a - b).map(i => { const r = rows[i], gap = prev >= 0 && i > prev + 1 ? '<div class="sps">…</div>' : ''; prev = i;
+return `${gap}<div class="sptr${i === mi ? ' on' : ''}"><span>${ar(i + 1)}</span><b>${spSw(r.id)}${esc(r.ar || teamAr(r.n, r.id))}</b>${spForm(r.f)}<b>${ar(r.pts)}</b></div>`; }).join('');
+const me = mi >= 0 ? rows[mi] : rows[0];
+return {title: q.t.ar || leagueName({idLeague: q.t.id, strLeague: q.t.en}) || PANEL_TITLE.minitable,
+rows: [`<li class="spr spf">${out}</li>`, `<li class="spc" data-n="${esc(me.ar || teamAr(me.n, me.id))}" data-at="${(mi >= 0 ? mi : 0) + 1}" data-pts="${+me.pts || 0}" data-p="${+me.p || 0}"><b>${esc(me.ar || teamAr(me.n, me.id))} ${fw(SPW.place, ar((mi >= 0 ? mi : 0) + 1), ar(me.pts))}</b></li>`]};
 }
-
 function spNextmatches(now){
-  const games = CONFIG.teamIds.map(id => { const ev = teamNext(id).find(e => e && e.idEvent && !calledOff(e) && fbKick(e) + durMs(e) > now); return ev && {id, ev}; }).filter(Boolean).slice(0, 3);
-  if(!games.length) return {rows: [`<li class="spr spf">${SPW.noNext}</li>`, `<li class="spc">${SPW.noNext}</li>`]};
-  const box = ({id, ev}) => { const home = String(ev.idHomeTeam) === id, k = fbKick(ev);
-    return `<div class="spbox">${spBand(id)}<b>${esc(teamAr(home ? ev.strHomeTeam : ev.strAwayTeam, id))}</b><span class="sps">× ${esc(home ? spName(ev, 'Away') : spName(ev, 'Home'))}</span>`
-      + `<b>${esc(fbDayWord(fbDayOf(k)))}</b><b>${fbClock(k)}</b><span class="sps">${esc(fbRound(ev))}</span><span class="sps">${home ? SPW.home : SPW.away}</span></div>`; };
-  const f = games[0];
-  return {rows: [`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${games.length},1fr)">${games.map(box).join('')}</div></li>`,
-    `<li class="spc"><b>${esc(spName(f.ev, 'Home'))} × ${esc(spName(f.ev, 'Away'))}</b><span class="sps">${esc(spWhen(fbKick(f.ev)))}</span></li>`]};
+const games = CONFIG.teamIds.map(id => { const ev = teamNext(id).find(e => e && e.idEvent && !calledOff(e) && fbKick(e) + durMs(e) > now); return ev && {id, ev}; }).filter(Boolean).slice(0, 3);
+if(!games.length) return {rows: [`<li class="spr spf">${SPW.noNext}</li>`, `<li class="spc">${SPW.noNext}</li>`]};
+const box = ({id, ev}) => { const home = String(ev.idHomeTeam) === id, k = fbKick(ev);
+return `<div class="spbox">${spBand(id)}<b>${esc(teamAr(home ? ev.strHomeTeam : ev.strAwayTeam, id))}</b><span class="sps">× ${esc(home ? spName(ev, 'Away') : spName(ev, 'Home'))}</span>`
++ `<b>${esc(fbDayWord(fbDayOf(k)))}</b><b>${fbClock(k)}</b><span class="sps">${esc(fbRound(ev))}</span><span class="sps">${home ? SPW.home : SPW.away}</span></div>`; };
+const f = games[0];
+return {rows: [`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${games.length},1fr)">${games.map(box).join('')}</div></li>`,
+`<li class="spc"><b>${esc(spName(f.ev, 'Home'))} × ${esc(spName(f.ev, 'Away'))}</b><span class="sps">${esc(spWhen(fbKick(f.ev)))}</span></li>`]};
 }
-
 function spYesterday(now){
-  const day = fbDayAdd(cityToday(now), -1), seen = new Set(), all = [];
-  const take = ev => { if(ev && ev.idEvent && !seen.has(String(ev.idEvent)) && fbDayOf(fbKick(ev)) === day && fbDone(ev, now) && fbScored(ev)){ seen.add(String(ev.idEvent)); all.push(ev); } };
-  matchEvents().forEach(take);
-  Object.values(SP.lg).forEach(t => (t.last || []).map(spEv).forEach(take));
-  if(!all.length) return {rows: [`<li class="spr spf">${SPW.noYesterday}</li>`, `<li class="spc">${SPW.noYesterday}</li>`]};
-  const mine = all.filter(fbMine), rest = all.filter(ev => !fbMine(ev)), by = {};
-  rest.forEach(ev => { const k = String(ev.idLeague || ''); (by[k] = by[k] || []).push(ev); });
-  const groups = (mine.length ? [[SPW.yours, mine]] : []).concat(Object.entries(by).map(([k, v]) => [leagueName(v[0]) || '', v]));
-  let n = 0;
-  const line = ev => { const h = +ev.intHomeScore, a = +ev.intAwayScore;
-    return `<div class="sprow${fbMine(ev) ? ' on' : ''}"><span class="h">${h > a ? '<b>' : ''}${spSw(ev.idHomeTeam)}${esc(spName(ev, 'Home'))}${h > a ? '</b>' : ''}</span><b class="x">${ar(h)} - ${ar(a)}</b>`
-      + `<span class="a">${a > h ? '<b>' : ''}${spSw(ev.idAwayTeam)}${esc(spName(ev, 'Away'))}${a > h ? '</b>' : ''}</span><span></span></div>`; };
-  const html = groups.map(([name, evs]) => { const take = evs.slice(0, Math.max(0, 7 - n)); n += take.length; return take.length ? `<div class="spsec">${esc(name)}</div>` + take.map(line).join('') : ''; }).join('');
-  const f = (mine[0] || all[0]);
-  return {rows: [`<li class="spr spf">${html}</li>`, `<li class="spc"><b>${esc(spName(f, 'Home'))} ${ar(+f.intHomeScore)} - ${ar(+f.intAwayScore)} ${esc(spName(f, 'Away'))}</b></li>`]};
+const day = fbDayAdd(cityToday(now), -1), seen = new Set(), all = [];
+const take = ev => { if(ev && ev.idEvent && !seen.has(String(ev.idEvent)) && fbDayOf(fbKick(ev)) === day && fbDone(ev, now) && fbScored(ev)){ seen.add(String(ev.idEvent)); all.push(ev); } };
+matchEvents().forEach(take);
+Object.values(SP.lg).forEach(t => (t.last || []).map(spEv).forEach(take));
+if(!all.length) return {rows: [`<li class="spr spf">${SPW.noYesterday}</li>`, `<li class="spc">${SPW.noYesterday}</li>`]};
+const mine = all.filter(fbMine), rest = all.filter(ev => !fbMine(ev)), by = {};
+rest.forEach(ev => { const k = String(ev.idLeague || ''); (by[k] = by[k] || []).push(ev); });
+const groups = (mine.length ? [[SPW.yours, mine]] : []).concat(Object.entries(by).map(([k, v]) => [leagueName(v[0]) || '', v]));
+let n = 0;
+const line = ev => { const h = +ev.intHomeScore, a = +ev.intAwayScore;
+return `<div class="sprow${fbMine(ev) ? ' on' : ''}"><span class="h">${h > a ? '<b>' : ''}${spSw(ev.idHomeTeam)}${esc(spName(ev, 'Home'))}${h > a ? '</b>' : ''}</span><b class="x">${ar(h)} - ${ar(a)}</b>`
++ `<span class="a">${a > h ? '<b>' : ''}${spSw(ev.idAwayTeam)}${esc(spName(ev, 'Away'))}${a > h ? '</b>' : ''}</span><span></span></div>`; };
+const html = groups.map(([name, evs]) => { const take = evs.slice(0, Math.max(0, 7 - n)); n += take.length; return take.length ? `<div class="spsec">${esc(name)}</div>` + take.map(line).join('') : ''; }).join('');
+const f = (mine[0] || all[0]);
+return {rows: [`<li class="spr spf">${html}</li>`, `<li class="spc"><b>${esc(spName(f, 'Home'))} ${ar(+f.intHomeScore)} - ${ar(+f.intAwayScore)} ${esc(spName(f, 'Away'))}</b></li>`]};
 }
-
 function spWeekend(now){
-  const t = cityToday(now), wd = new Date(t + 'T12:00:00Z').getUTCDay(), start = fbDayAdd(t, wd >= 4 && wd <= 6 ? 4 - wd : (4 - wd + 7) % 7), days = [0, 1, 2].map(i => fbDayAdd(start, i));
-  const seen = new Set(), by = {};
-  const take = ev => { if(ev && ev.idEvent && !seen.has(String(ev.idEvent)) && !calledOff(ev) && days.includes(fbDayOf(fbKick(ev)))){ seen.add(String(ev.idEvent)); (by[fbDayOf(fbKick(ev))] = by[fbDayOf(fbKick(ev))] || []).push(ev); } };
-  matchEvents().forEach(take);
-  Object.values(SP.lg).forEach(x => (x.next || []).map(spEv).forEach(take));
-  const total = Object.values(by).reduce((a, v) => a + v.length, 0);
-  if(!total) return {rows: [`<li class="spr spf">${SPW.noWeekend}</li>`, `<li class="spc">${SPW.noWeekend}</li>`]};
-  const box = d => `<div class="spbox"><b>${esc(fbDayWord(d))}</b>${(by[d] || []).sort((a, b) => (fbMine(b) - fbMine(a)) || fbKick(a) - fbKick(b)).slice(0, 3).map(ev =>
-    `<div class="${fbMine(ev) ? 'spbox on' : ''}" style="margin-top:.3em"><div style="font-weight:700;font-size:.85em">${esc(spName(ev, 'Home'))} × ${esc(spName(ev, 'Away'))}</div><span class="sps">${fbClock(fbKick(ev))}</span></div>`).join('')}</div>`;
-  const first = days.map(d => (by[d] || []).sort((a, b) => fbKick(a) - fbKick(b))[0]).find(Boolean);
-  return {rows: [`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(3,1fr)">${days.map(box).join('')}</div></li>`,
-    `<li class="spc"><b>${esc(fw(fbCount(total)))}</b><span class="sps">${esc(spName(first, 'Home') + ' × ' + spName(first, 'Away') + ', ' + spWhen(fbKick(first)))}</span></li>`]};
+const t = cityToday(now), wd = new Date(t + 'T12:00:00Z').getUTCDay(), start = fbDayAdd(t, wd >= 4 && wd <= 6 ? 4 - wd : (4 - wd + 7) % 7), days = [0, 1, 2].map(i => fbDayAdd(start, i));
+const seen = new Set(), by = {};
+const take = ev => { if(ev && ev.idEvent && !seen.has(String(ev.idEvent)) && !calledOff(ev) && days.includes(fbDayOf(fbKick(ev)))){ seen.add(String(ev.idEvent)); (by[fbDayOf(fbKick(ev))] = by[fbDayOf(fbKick(ev))] || []).push(ev); } };
+matchEvents().forEach(take);
+Object.values(SP.lg).forEach(x => (x.next || []).map(spEv).forEach(take));
+const total = Object.values(by).reduce((a, v) => a + v.length, 0);
+if(!total) return {rows: [`<li class="spr spf">${SPW.noWeekend}</li>`, `<li class="spc">${SPW.noWeekend}</li>`]};
+const box = d => `<div class="spbox"><b>${esc(fbDayWord(d))}</b>${(by[d] || []).sort((a, b) => (fbMine(b) - fbMine(a)) || fbKick(a) - fbKick(b)).slice(0, 3).map(ev =>
+`<div class="${fbMine(ev) ? 'spbox on' : ''}" style="margin-top:.3em"><div style="font-weight:700;font-size:.85em">${esc(spName(ev, 'Home'))} × ${esc(spName(ev, 'Away'))}</div><span class="sps">${fbClock(fbKick(ev))}</span></div>`).join('')}</div>`;
+const first = days.map(d => (by[d] || []).sort((a, b) => fbKick(a) - fbKick(b))[0]).find(Boolean);
+return {rows: [`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(3,1fr)">${days.map(box).join('')}</div></li>`,
+`<li class="spc"><b>${esc(fw(fbCount(total)))}</b><span class="sps">${esc(spName(first, 'Home') + ' × ' + spName(first, 'Away') + ', ' + spWhen(fbKick(first)))}</span></li>`]};
 }
-
 function spCuppath(){
-  const ids = new Set(CONFIG.teamIds), mineT = t => ids.has(String(t.a)) || ids.has(String(t.b));
-  const cups = Object.values(SP.lg).filter(x => x.cup && ((x.cup.rounds || []).length || x.cup.phase));
-  const ko = cups.find(x => (x.cup.rounds || []).some(r => (r.ties || []).some(mineT)));
-  const ph = !ko && cups.find(x => x.cup.phase && x.cup.phase.groups.some(g => g.some(r => ids.has(String(r.id)))));
-  const t = ko || ph || cups[0];
-  if(!t) return {rows: [`<li class="spr spf">${SPW.noCup}</li>`, `<li class="spc">${SPW.noCup}</li>`]};
-  const title = t.ar || leagueName({idLeague: t.id, strLeague: t.en}) || PANEL_TITLE.cuppath;
-  const nm = (id, en) => teamAr(en, String(id));
-  if(!ko && t.cup.phase && (ph || !(t.cup.rounds || []).length)){
-    const p = t.cup.phase, g = p.groups.find(x => x.some(r => ids.has(String(r.id)))) || p.groups[0], mi = g.findIndex(r => ids.has(String(r.id)));
-    const pick = [...new Set([0, 1, 2, ...(mi > 2 ? [mi - 1, mi] : [3, 4])])].filter(i => i >= 0 && i < g.length).sort((a, b) => a - b);
-    let prev = -1;
-    const rows = pick.map(i => { const r = g[i], gap = prev >= 0 && i > prev + 1 ? '<div class="sps">…</div>' : ''; prev = i;
-      return `${gap}<div class="sptr${i === mi ? ' on' : ''}"><span>${ar(i + 1)}</span><b>${spSw(r.id)}${esc(r.ar || nm(r.id, r.n))}</b>${spForm(r.f)}<b>${ar(r.pts)}</b></div>`; }).join('');
-    const me = mi >= 0 ? g[mi] : null, md = fw(SPW.matchday, ar(p.md), ar(p.of));
-    return {title, rows: [`<li class="spr spf"><div class="sps">${esc(SPW.phase + ', ' + md)}</div>${rows}</li>`,
-      `<li class="spc"><b>${esc(me ? (me.ar || nm(me.id, me.n)) + ' ' + fw(SPW.placeOf, ar(mi + 1), ar(g.length), ar(me.pts)) : SPW.phase)}</b><span class="sps">${esc(md)}</span></li>`]};
-  }
-  const rounds = (t.cup.rounds || []).filter(r => !ko || (r.ties || []).some(mineT)).slice(-4);
-  const side = tie => { const a = ids.has(String(tie.b)) ? 1 : 0, us = a ? [tie.b, tie.bn] : [tie.a, tie.an], them = a ? [tie.a, tie.an] : [tie.b, tie.bn];
-    return {us, them, ag: tie.ag ? [tie.ag[a], tie.ag[1 - a]] : null}; };
-  const col = r => { const tie = (r.ties || []).find(mineT) || (r.ties || [])[0];
-    if(!tie) return `<div class="spbox"><span class="sps">${esc(r.ar)}</span></div>`;
-    const s = side(tie), nxt = tie.legs.find(l => l.hs == null || l.hs === ''), legs = tie.legs.length;
-    const res = s.ag ? `${ar(s.ag[0])} - ${ar(s.ag[1])}` : nxt ? esc(spWhen(Date.parse(nxt.t))) : '×';
-    const verdict = !ko || !s.ag ? '' : s.ag[0] > s.ag[1] ? SPW.through : s.ag[0] < s.ag[1] ? SPW.out : '';
-    return `<div class="spbox${ko ? ' on' : ''}"><span class="sps">${esc(r.ar)}</span><b>× ${esc(nm(s.them[0], s.them[1]))}</b><b>${res}</b>`
-      + `<span class="sps">${esc([legs > 1 && s.ag ? SPW.agg : '', verdict].filter(Boolean).join(', '))}</span></div>`; };
-  const last = rounds[rounds.length - 1], lt = last && ((last.ties || []).find(mineT) || null), club = lt && side(lt).us;
-  const lost = lt && lt.ag && side(lt).ag[0] < side(lt).ag[1];
-  return {title, rows: [`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${rounds.length || 1},1fr);align-items:start">${rounds.map(col).join('')}</div></li>`,
-    `<li class="spc"><b>${esc(club ? fw(lost ? SPW.outIn : SPW.inRound, nm(club[0], club[1]), last.ar) : title)}</b></li>`]};
+const ids = new Set(CONFIG.teamIds), mineT = t => ids.has(String(t.a)) || ids.has(String(t.b));
+const cups = Object.values(SP.lg).filter(x => x.cup && ((x.cup.rounds || []).length || x.cup.phase));
+const ko = cups.find(x => (x.cup.rounds || []).some(r => (r.ties || []).some(mineT)));
+const ph = !ko && cups.find(x => x.cup.phase && x.cup.phase.groups.some(g => g.some(r => ids.has(String(r.id)))));
+const t = ko || ph || cups[0];
+if(!t) return {rows: [`<li class="spr spf">${SPW.noCup}</li>`, `<li class="spc">${SPW.noCup}</li>`]};
+const title = t.ar || leagueName({idLeague: t.id, strLeague: t.en}) || PANEL_TITLE.cuppath;
+const nm = (id, en) => teamAr(en, String(id));
+if(!ko && t.cup.phase && (ph || !(t.cup.rounds || []).length)){
+const p = t.cup.phase, g = p.groups.find(x => x.some(r => ids.has(String(r.id)))) || p.groups[0], mi = g.findIndex(r => ids.has(String(r.id)));
+const pick = [...new Set([0, 1, 2, ...(mi > 2 ? [mi - 1, mi] : [3, 4])])].filter(i => i >= 0 && i < g.length).sort((a, b) => a - b);
+let prev = -1;
+const rows = pick.map(i => { const r = g[i], gap = prev >= 0 && i > prev + 1 ? '<div class="sps">…</div>' : ''; prev = i;
+return `${gap}<div class="sptr${i === mi ? ' on' : ''}"><span>${ar(i + 1)}</span><b>${spSw(r.id)}${esc(r.ar || nm(r.id, r.n))}</b>${spForm(r.f)}<b>${ar(r.pts)}</b></div>`; }).join('');
+const me = mi >= 0 ? g[mi] : null, md = fw(SPW.matchday, ar(p.md), ar(p.of));
+return {title, rows: [`<li class="spr spf"><div class="sps">${esc(SPW.phase + ', ' + md)}</div>${rows}</li>`,
+`<li class="spc"><b>${esc(me ? (me.ar || nm(me.id, me.n)) + ' ' + fw(SPW.placeOf, ar(mi + 1), ar(g.length), ar(me.pts)) : SPW.phase)}</b><span class="sps">${esc(md)}</span></li>`]};
 }
-
+const rounds = (t.cup.rounds || []).filter(r => !ko || (r.ties || []).some(mineT)).slice(-4);
+const side = tie => { const a = ids.has(String(tie.b)) ? 1 : 0, us = a ? [tie.b, tie.bn] : [tie.a, tie.an], them = a ? [tie.a, tie.an] : [tie.b, tie.bn];
+return {us, them, ag: tie.ag ? [tie.ag[a], tie.ag[1 - a]] : null}; };
+const col = r => { const tie = (r.ties || []).find(mineT) || (r.ties || [])[0];
+if(!tie) return `<div class="spbox"><span class="sps">${esc(r.ar)}</span></div>`;
+const s = side(tie), nxt = tie.legs.find(l => l.hs == null || l.hs === ''), legs = tie.legs.length;
+const res = s.ag ? `${ar(s.ag[0])} - ${ar(s.ag[1])}` : nxt ? esc(spWhen(Date.parse(nxt.t))) : '×';
+const verdict = !ko || !s.ag ? '' : s.ag[0] > s.ag[1] ? SPW.through : s.ag[0] < s.ag[1] ? SPW.out : '';
+return `<div class="spbox${ko ? ' on' : ''}"><span class="sps">${esc(r.ar)}</span><b>× ${esc(nm(s.them[0], s.them[1]))}</b><b>${res}</b>`
++ `<span class="sps">${esc([legs > 1 && s.ag ? SPW.agg : '', verdict].filter(Boolean).join(', '))}</span></div>`; };
+const last = rounds[rounds.length - 1], lt = last && ((last.ties || []).find(mineT) || null), club = lt && side(lt).us;
+const lost = lt && lt.ag && side(lt).ag[0] < side(lt).ag[1];
+return {title, rows: [`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${rounds.length || 1},1fr);align-items:start">${rounds.map(col).join('')}</div></li>`,
+`<li class="spc"><b>${esc(club ? fw(lost ? SPW.outIn : SPW.inRound, nm(club[0], club[1]), last.ar) : title)}</b></li>`]};
+}
 function spF1(now){
-  const f = SP.f1;
-  if(!f || !Array.isArray(f.sessions) || !f.sessions.length) return {rows: [`<li class="spr spf">${SPW.noF1}</li>`, `<li class="spc">${SPW.noF1}</li>`]};
-  const ss = f.sessions.map(s => ({k: s.k, t: Date.parse(s.t)})).filter(s => !isNaN(s.t)), race = ss.find(s => s.k === 'race') || ss[ss.length - 1];
-  const show = ss.filter(s => ['q', 'sprint', 'race'].includes(s.k) || ss.length <= 3).slice(-3), nxt = ss.find(s => s.t + 2 * 3600000 > now) || race;
-  const name = f.ar || f.name;
-  return {title: PANEL_TITLE.formula, rows: [`<li class="spr spf"><b style="font-size:1.2em">${esc(name)}</b><div class="sps">${esc(f.circuit || '')}</div>`
-      + `<div class="spbx" style="grid-template-columns:repeat(${show.length + 1},1fr)">${show.map(s => `<div class="spbox${s === nxt ? ' on' : ''}"><span class="sps">${esc(SPW[s.k] || s.k)}</span><b>${esc(fbDayWord(fbDayOf(s.t)))}</b><b>${fbClock(s.t)}</b></div>`).join('')}`
-      + `<div class="spbox"><span class="sps">${esc(SPW.race)}</span><b>${race.t > now ? esc(fw(SPW.countdown, shortRemaining(race.t - now).split(', ')[0])) : SPW.ended}</b></div></div></li>`,
-    `<li class="spc"><b>${esc(name)}</b><span class="sps">${esc(SPW.race + ' ' + spWhen(race.t))}</span></li>`]};
+const f = SP.f1;
+if(!f || !Array.isArray(f.sessions) || !f.sessions.length) return {rows: [`<li class="spr spf">${SPW.noF1}</li>`, `<li class="spc">${SPW.noF1}</li>`]};
+const ss = f.sessions.map(s => ({k: s.k, t: Date.parse(s.t)})).filter(s => !isNaN(s.t)), race = ss.find(s => s.k === 'race') || ss[ss.length - 1];
+const show = ss.filter(s => ['q', 'sprint', 'race'].includes(s.k) || ss.length <= 3).slice(-3), nxt = ss.find(s => s.t + 2 * 3600000 > now) || race;
+const name = f.ar || f.name;
+return {title: PANEL_TITLE.formula, rows: [`<li class="spr spf"><b style="font-size:1.2em">${esc(name)}</b><div class="sps">${esc(f.circuit || '')}</div>`
++ `<div class="spbx" style="grid-template-columns:repeat(${show.length + 1},1fr)">${show.map(s => `<div class="spbox${s === nxt ? ' on' : ''}"><span class="sps">${esc(SPW[s.k] || s.k)}</span><b>${esc(fbDayWord(fbDayOf(s.t)))}</b><b>${fbClock(s.t)}</b></div>`).join('')}`
++ `<div class="spbox"><span class="sps">${esc(SPW.race)}</span><b>${race.t > now ? esc(fw(SPW.countdown, shortRemaining(race.t - now).split(', ')[0])) : SPW.ended}</b></div></div></li>`,
+`<li class="spc"><b>${esc(name)}</b><span class="sps">${esc(SPW.race + ' ' + spWhen(race.t))}</span></li>`]};
 }
-
 function spNational(now){
-  const own = teamNext(SP_KSA).find(e => e && e.idEvent && !calledOff(e) && fbKick(e) + durMs(e) > now);
-  const arch = SP.nat && (SP.nat.next || []).map(g => archEv(g, SP.nat)).find(e => e && fbKick(e) + durMs(e) > now);
-  const ev = own || arch;
-  if(!ev) return {rows: [`<li class="spr spf">${SPW.noNat}</li>`, `<li class="spc">${SPW.noNat}</li>`]};
-  const k = fbKick(ev), other = String(ev.idHomeTeam) === SP_KSA ? 'Away' : 'Home', r = h2hOf(SP_KSA, ev['id' + other + 'Team']);
-  const side = s => `<div class="spt">${spBand(ev['id' + s + 'Team'])}<b>${esc(spName(ev, s))}</b>${spForm(formOf(ev['id' + s + 'Team']).join(''))}</div>`;
-  const boxes = (leagueName(ev) ? [`<div class="spbox"><span class="sps">${esc(leagueName(ev))}</span><b>${esc(fbRoundNo(ev) || leagueName(ev))}</b></div>`] : [])
-    .concat(r ? [`<div class="spbox"><span class="sps">${SPW.lastMeet}</span><b>${esc(h2hLine(ev).split(': ').pop())}</b></div>`] : []);
-  return {rows: [`<li class="spr spf"><div class="spgame">${side('Home')}<div class="spm"><b style="font-size:1.4em">${esc(fbDayWord(fbDayOf(k)))}</b><span class="sps">${fbClock(k)}</span></div>${side('Away')}</div></li>`]
-    .concat(boxes.length ? [`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${boxes.length},1fr)">${boxes.join('')}</div></li>`] : []).concat([
-    `<li class="spc"><b>${esc(spName(ev, 'Home'))} × ${esc(spName(ev, 'Away'))}</b><span class="sps">${esc(spWhen(k))}</span></li>`])};
+const own = teamNext(SP_KSA).find(e => e && e.idEvent && !calledOff(e) && fbKick(e) + durMs(e) > now);
+const arch = SP.nat && (SP.nat.next || []).map(g => archEv(g, SP.nat)).find(e => e && fbKick(e) + durMs(e) > now);
+const ev = own || arch;
+if(!ev) return {rows: [`<li class="spr spf">${SPW.noNat}</li>`, `<li class="spc">${SPW.noNat}</li>`]};
+const k = fbKick(ev), other = String(ev.idHomeTeam) === SP_KSA ? 'Away' : 'Home', r = h2hOf(SP_KSA, ev['id' + other + 'Team']);
+const side = s => `<div class="spt">${spBand(ev['id' + s + 'Team'])}<b>${esc(spName(ev, s))}</b>${spForm(formOf(ev['id' + s + 'Team']).join(''))}</div>`;
+const boxes = (leagueName(ev) ? [`<div class="spbox"><span class="sps">${esc(leagueName(ev))}</span><b>${esc(fbRoundNo(ev) || leagueName(ev))}</b></div>`] : [])
+.concat(r ? [`<div class="spbox"><span class="sps">${SPW.lastMeet}</span><b>${esc(h2hLine(ev).split(': ').pop())}</b></div>`] : []);
+return {rows: [`<li class="spr spf"><div class="spgame">${side('Home')}<div class="spm"><b style="font-size:1.4em">${esc(fbDayWord(fbDayOf(k)))}</b><span class="sps">${fbClock(k)}</span></div>${side('Away')}</div></li>`]
+.concat(boxes.length ? [`<li class="spr spf"><div class="spbx" style="grid-template-columns:repeat(${boxes.length},1fr)">${boxes.join('')}</div></li>`] : []).concat([
+`<li class="spc"><b>${esc(spName(ev, 'Home'))} × ${esc(spName(ev, 'Away'))}</b><span class="sps">${esc(spWhen(k))}</span></li>`])};
 }
-
 let spHanded = '';
 function spHandOff(){
-  if(!CONFIG.widget || _Q.get('ko') === '0') return;
-  const now = Date.now(), seen = new Set();
-  const list = matchEvents().filter(ev => fbMine(ev) && !calledOff(ev) && fbKick(ev) > now && fbKick(ev) - now < 8 * 86400000 && /^\d+$/.test(String(ev.idEvent)) && !seen.has(ev.idEvent) && seen.add(ev.idEvent))
-    .slice(0, 12).map(ev => ({id: String(ev.idEvent), t: String(fbKick(ev)), h: spName(ev, 'Home'), a: spName(ev, 'Away'), hc: spCol(ev.idHomeTeam), ac: spCol(ev.idAwayTeam),
-      lg: fbRound(ev)}));
-  spHanded = JSON.stringify(list);
+if(!CONFIG.widget || _Q.get('ko') === '0') return;
+const now = Date.now(), seen = new Set();
+const list = matchEvents().filter(ev => fbMine(ev) && !calledOff(ev) && fbKick(ev) > now && fbKick(ev) - now < 8 * 86400000 && /^\d+$/.test(String(ev.idEvent)) && !seen.has(ev.idEvent) && seen.add(ev.idEvent))
+.slice(0, 12).map(ev => ({id: String(ev.idEvent), t: String(fbKick(ev)), h: spName(ev, 'Home'), a: spName(ev, 'Away'), hc: spCol(ev.idHomeTeam), ac: spCol(ev.idAwayTeam),
+lg: fbRound(ev)}));
+spHanded = JSON.stringify(list);
 }
 function spKickList(){ return spHanded; }
 function spKick(json){
-  let d; try{ d = typeof json === 'string' ? JSON.parse(json) : json; }catch(e){ return false; }
-  if(!d || !d.h || !d.a) return false;
-  const old = document.getElementById('spkick'); if(old) old.remove();
-  const sw = id => id ? spCrest(id, 'kcr') : '';
-  const top = d.kind === 'goal' ? (d.min ? fw(SPW.minute, ar(d.min)) : SPW.live) : d.kind === 'end' ? SPW.ended : SPW.kickoff;
-  const mid = d.kind === 'start' || !d.kind ? '×' : `${ar(+d.hs || 0)} - ${ar(+d.as || 0)}`;
-  document.body.insertAdjacentHTML('beforeend', `<div id="spkick" class="out${d.kind === 'goal' ? ' goal' : ''}"><div class="kt"><span>${esc(top)}</span><i>${esc(d.lg || '')}</i></div>`
-    + `<div class="km"><span>${sw(d.hid)}${esc(d.h)}</span><span>${mid}</span><span>${esc(d.a)}${sw(d.aid)}</span></div><div class="kb"></div></div>`);
-  const el = document.getElementById('spkick');
-  requestAnimationFrame(() => el.classList.remove('out'));
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 600); }, 8000);
-  return true;
+let d; try{ d = typeof json === 'string' ? JSON.parse(json) : json; }catch(e){ return false; }
+if(!d || !d.h || !d.a) return false;
+const old = document.getElementById('spkick'); if(old) old.remove();
+const sw = id => id ? spCrest(id, 'kcr') : '';
+const top = d.kind === 'goal' ? (d.min ? fw(SPW.minute, ar(d.min)) : SPW.live) : d.kind === 'end' ? SPW.ended : SPW.kickoff;
+const mid = d.kind === 'start' || !d.kind ? '×' : `${ar(+d.hs || 0)} - ${ar(+d.as || 0)}`;
+document.body.insertAdjacentHTML('beforeend', `<div id="spkick" class="out${d.kind === 'goal' ? ' goal' : ''}"><div class="kt"><span>${esc(top)}</span><i>${esc(d.lg || '')}</i></div>`
++ `<div class="km"><span>${sw(d.hid)}${esc(d.h)}</span><span>${mid}</span><span>${esc(d.a)}${sw(d.aid)}</span></div><div class="kb"></div></div>`);
+const el = document.getElementById('spkick');
+requestAnimationFrame(() => el.classList.remove('out'));
+setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 600); }, 8000);
+return true;
 }
 SPW.kickoff = 'Kick-off';
-
 let spSaverT = 0;
 function spSaverKick(){
-  if(CONFIG.widget || _Q.get('ko') === '0' || _Q.get('kids') === '1' || _Q.get('matchpage') === '1') return;
-  clearTimeout(spSaverT);
-  const now = Date.now();
-  const ev = matchEvents().filter(e => fbMine(e) && !calledOff(e) && !timeTbd(e) && fbKick(e) > now - 30000 && fbKick(e) - now < 3600000).sort((a, b) => fbKick(a) - fbKick(b))[0];
-  if(!ev) return;
-  const id = String(ev.idEvent);
-  spSaverT = setTimeout(() => {
-    const now2 = Date.now(), e2 = matchEvents().find(e => String(e.idEvent) === id) || ev;
-    if(SP.told.has('s' + id) || calledOff(e2) || navigator.onLine === false || Math.abs(fbKick(e2) - now2) > 900000) return;
-    SP.told.add('s' + id);
-    spKick({kind: 'start', h: spName(e2, 'Home'), a: spName(e2, 'Away'), hid: String(e2.idHomeTeam), aid: String(e2.idAwayTeam), lg: fbRound(e2)});
-  }, Math.max(0, fbKick(ev) - now));
+if(CONFIG.widget || _Q.get('ko') === '0' || _Q.get('kids') === '1' || _Q.get('matchpage') === '1') return;
+clearTimeout(spSaverT);
+const now = Date.now();
+const ev = matchEvents().filter(e => fbMine(e) && !calledOff(e) && !timeTbd(e) && fbKick(e) > now - 30000 && fbKick(e) - now < 3600000).sort((a, b) => fbKick(a) - fbKick(b))[0];
+if(!ev) return;
+const id = String(ev.idEvent);
+spSaverT = setTimeout(() => {
+const now2 = Date.now(), e2 = matchEvents().find(e => String(e.idEvent) === id) || ev;
+if(SP.told.has('s' + id) || calledOff(e2) || navigator.onLine === false || Math.abs(fbKick(e2) - now2) > 900000) return;
+SP.told.add('s' + id);
+spKick({kind: 'start', h: spName(e2, 'Home'), a: spName(e2, 'Away'), hid: String(e2.idHomeTeam), aid: String(e2.idAwayTeam), lg: fbRound(e2)});
+}, Math.max(0, fbKick(ev) - now));
 }
 function spScoreWatch(now){
-  const goal = _Q.get('kogoal') === '1', end = _Q.get('koend') === '1';
-  if(!goal && !end || _Q.get('ko') === '0' || (!CONFIG.widget && _Q.get('kids') === '1')) return;
-  matchEvents().filter(fbMine).forEach(ev => {
-    const id = String(ev.idEvent), hs = +ev.intHomeScore || 0, as = +ev.intAwayScore || 0, live = fbLive(ev, now), done = fbDone(ev, now) && ev.intHomeScore != null && ev.intHomeScore !== '';
-    const was = SP.score[id];
-    SP.score[id] = {hs, as, live, done};
-    if(!was || calledOff(ev)) return;
-    const base = {h: spName(ev, 'Home'), a: spName(ev, 'Away'), hid: String(ev.idHomeTeam), aid: String(ev.idAwayTeam), lg: fbRound(ev), hs, as};
-    if(end && done && !was.done && was.live) spKick(Object.assign({}, base, {kind: 'end'}));
-    else if(goal && live && (hs + as) > (was.hs + was.as)) spKick(Object.assign({}, base, {kind: 'goal', min: String(ev.strProgress || '').replace(/\D/g, '')}));
-  });
+const goal = _Q.get('kogoal') === '1', end = _Q.get('koend') === '1';
+if(!goal && !end || _Q.get('ko') === '0' || (!CONFIG.widget && _Q.get('kids') === '1')) return;
+matchEvents().filter(fbMine).forEach(ev => {
+const id = String(ev.idEvent), hs = +ev.intHomeScore || 0, as = +ev.intAwayScore || 0, live = fbLive(ev, now), done = fbDone(ev, now) && ev.intHomeScore != null && ev.intHomeScore !== '';
+const was = SP.score[id];
+SP.score[id] = {hs, as, live, done};
+if(!was || calledOff(ev)) return;
+const base = {h: spName(ev, 'Home'), a: spName(ev, 'Away'), hid: String(ev.idHomeTeam), aid: String(ev.idAwayTeam), lg: fbRound(ev), hs, as};
+if(end && done && !was.done && was.live) spKick(Object.assign({}, base, {kind: 'end'}));
+else if(goal && live && (hs + as) > (was.hs + was.as)) spKick(Object.assign({}, base, {kind: 'goal', min: String(ev.strProgress || '').replace(/\D/g, '')}));
+});
 }
-
 const HW = {nowS:'Current', tableOf:'Final table %s', resultsOf:'Results %s', scorersOf:'Top scorers %s', champMark:'champions',
-  undecided:'not decided yet, open the table', ptsGap:'%s pts, %s ahead of %s', ptsLevel:'%s pts, level with %s', finalWon:'final %s against %s',
-  goalsFew:'%s goals', goalsMany:'%s goals', fromArchive:'From our archive', older:'Earlier', srcChamps:'Source: match results and Wikidata',
-  srcChampsWp:'Source: match results, Wikidata and Wikipedia (CC BY-SA 4.0)', srcScorers:'Source: Wikipedia and Wikidata (CC BY-SA 4.0)',
-  noScorers:'This season’s top scorer is not known yet', noChamps:'This league’s champions are not known yet', honours:'Titles', lastTitle:'latest %s',
-  lgScorer:'Top scorer, %s', title1:'one title', title2:'two titles', titleFew:'%s titles', titleMany:'%s titles', titlesLast:'%s, latest %s',};
+undecided:'not decided yet, open the table', ptsGap:'%s pts, %s ahead of %s', ptsLevel:'%s pts, level with %s', finalWon:'final %s against %s',
+goalsFew:'%s goals', goalsMany:'%s goals', fromArchive:'From our archive', older:'Earlier', srcChamps:'Source: match results and Wikidata',
+srcChampsWp:'Source: match results, Wikidata and Wikipedia (CC BY-SA 4.0)', srcScorers:'Source: Wikipedia and Wikidata (CC BY-SA 4.0)',
+noScorers:'This season’s top scorer is not known yet', noChamps:'This league’s champions are not known yet', honours:'Titles', lastTitle:'latest %s',
+lgScorer:'Top scorer, %s', title1:'one title', title2:'two titles', titleFew:'%s titles', titleMany:'%s titles', titlesLast:'%s, latest %s',};
 const HON_BASE = DATA_OLD + 'data-honours/';
 const honWant = (kind, id) => archWant(HON_BASE + kind + '/' + id + '.json');
 const honSeasonName = x => ar(String(x));
@@ -352,143 +339,140 @@ const honGoals = n => fw(n <= 10 ? HW.goalsFew : HW.goalsMany, ar(n));
 const honTitles = n => fw(n === 1 ? HW.title1 : n === 2 ? HW.title2 : n <= 10 ? HW.titleFew : HW.titleMany, ar(n));
 const honSeasons = sp => ((sp && Array.isArray(sp.seasons) && sp.seasons) || []).filter(honOk).map(String).slice(0, 8);
 function honPins(v, list, chosen){
-  if(list.length < 2) return [];
-  return list.map((x, i) => ({key: 'season' + x, side: honSeasonName(x), mark: i ? '' : HW.nowS, sel: x === chosen, games: [],
-    pick: () => { v.season = x; MP.zone = 'rows'; MP.r = 0; mpRender(); }}));
+if(list.length < 2) return [];
+return list.map((x, i) => ({key: 'season' + x, side: honSeasonName(x), mark: i ? '' : HW.nowS, sel: x === chosen, games: [],
+pick: () => { v.season = x; MP.zone = 'rows'; MP.r = 0; mpRender(); }}));
 }
 function honTable(v, id){
-  const f = archWant('sports/' + id + '/' + v.season + '.json'), ch = f && f.champ, rows = [];
-  const own = ((f && !f.cup && Array.isArray(f.table) && f.table) || []).filter(x => x && /^\d+$/.test(String(x.id)) && x.p > 0);
-  if(own.length && typeof mptGroup === 'function')
-    return [mptGroup({id, rows: own, past: 1, champ: ch && ch.id, champW: HW.champMark, name: fw(HW.tableOf, honSeasonName(v.season))})];
-  own.forEach((x, i) =>
-    rows.push(mpItem(ar(i + 1) + '. ' + clubNm(x.ar, x.n, String(x.id)), (ch && String(ch.id) === String(x.id) ? HW.champMark + ', ' : '')
-      + fw(FB_W.pts, ar(+x.pts || 0)) + ', ' + fw(FB_W.played, ar(+x.p || 0)), () => mpGo({k: 'club', id: String(x.id)}))));
-  if(!rows.length && ch) rows.push(honChampRow(v, ch));
-  return [{key: 't', name: fw(HW.tableOf, honSeasonName(v.season)), games: rows, none: f === undefined ? FB_W.loading : FB_W.noData}];
+const f = archWant('sports/' + id + '/' + v.season + '.json'), ch = f && f.champ, rows = [];
+const own = ((f && !f.cup && Array.isArray(f.table) && f.table) || []).filter(x => x && /^\d+$/.test(String(x.id)) && x.p > 0);
+if(own.length && typeof mptGroup === 'function')
+return [mptGroup({id, rows: own, past: 1, champ: ch && ch.id, champW: HW.champMark, name: fw(HW.tableOf, honSeasonName(v.season))})];
+own.forEach((x, i) =>
+rows.push(mpItem(ar(i + 1) + '. ' + clubNm(x.ar, x.n, String(x.id)), (ch && String(ch.id) === String(x.id) ? HW.champMark + ', ' : '')
++ fw(FB_W.pts, ar(+x.pts || 0)) + ', ' + fw(FB_W.played, ar(+x.p || 0)), () => mpGo({k: 'club', id: String(x.id)}))));
+if(!rows.length && ch) rows.push(honChampRow(v, ch));
+return [{key: 't', name: fw(HW.tableOf, honSeasonName(v.season)), games: rows, none: f === undefined ? FB_W.loading : FB_W.noData}];
 }
 function honResults(v, id){
-  const f = archWant('sports/' + id + '/' + v.season + '.json'), by = new Map(), groups = [];
-  ((f && f.results) || []).map(g => archEv(g)).filter(Boolean).forEach(ev => { const k = fbRound(ev) || FB_W.results; if(!by.has(k)) by.set(k, []); by.get(k).push(ev); });
-  by.forEach((games, k) => groups.push({key: 'r' + groups.length, name: k, games, dated: 1}));
-  return groups.length ? groups : [{key: 'r', name: fw(HW.resultsOf, honSeasonName(v.season)), games: [], none: f === undefined ? FB_W.loading : FB_W.noData}];
+const f = archWant('sports/' + id + '/' + v.season + '.json'), by = new Map(), groups = [];
+((f && f.results) || []).map(g => archEv(g)).filter(Boolean).forEach(ev => { const k = fbRound(ev) || FB_W.results; if(!by.has(k)) by.set(k, []); by.get(k).push(ev); });
+by.forEach((games, k) => groups.push({key: 'r' + groups.length, name: k, games, dated: 1}));
+return groups.length ? groups : [{key: 'r', name: fw(HW.resultsOf, honSeasonName(v.season)), games: [], none: f === undefined ? FB_W.loading : FB_W.noData}];
 }
 function honChampList(id, sp){
-  const h = honWant('champions', id), list = ((h && Array.isArray(h.seasons) && h.seasons) || []).filter(c => c && honOk(c.s));
-  const have = new Set(list.map(c => String(c.s)).concat((h && h.held) || []));
-  const own = ((sp && sp.champs) || []).filter(c => c && honOk(c.s) && !have.has(String(c.s))).map(c => Object.assign({src: 'archive'}, c, {en: c.n}));
-  return {list: own.concat(list).sort((a, b) => String(b.s).localeCompare(String(a.s))), file: h};
+const h = honWant('champions', id), list = ((h && Array.isArray(h.seasons) && h.seasons) || []).filter(c => c && honOk(c.s));
+const have = new Set(list.map(c => String(c.s)).concat((h && h.held) || []));
+const own = ((sp && sp.champs) || []).filter(c => c && honOk(c.s) && !have.has(String(c.s))).map(c => Object.assign({src: 'archive'}, c, {en: c.n}));
+return {list: own.concat(list).sort((a, b) => String(b.s).localeCompare(String(a.s))), file: h};
 }
 function honChampRow(v, c){
-  const name = clubNm(c.ar, c.en || c.n, c.id ? String(c.id) : ''), them = c.vs || c.vn ? clubNm(c.var, c.vn, String(c.vs || '')) : '';
-  const sub = c.pts != null && them ? fw(c.gap ? HW.ptsGap : HW.ptsLevel, ar(c.pts), ...(c.gap ? [ar(c.gap), them] : [them]))
-    : Array.isArray(c.score) && them ? fw(HW.finalWon, ar(c.score[0]) + '-' + ar(c.score[1]), them) : '';
-  return mpItem(honSeasonName(c.s) + ': ' + name, sub, c.id ? () => mpGo({k: 'club', id: String(c.id)}) : () => {});
+const name = clubNm(c.ar, c.en || c.n, c.id ? String(c.id) : ''), them = c.vs || c.vn ? clubNm(c.var, c.vn, String(c.vs || '')) : '';
+const sub = c.pts != null && them ? fw(c.gap ? HW.ptsGap : HW.ptsLevel, ar(c.pts), ...(c.gap ? [ar(c.gap), them] : [them]))
+: Array.isArray(c.score) && them ? fw(HW.finalWon, ar(c.score[0]) + '-' + ar(c.score[1]), them) : '';
+return mpItem(honSeasonName(c.s) + ': ' + name, sub, c.id ? () => mpGo({k: 'club', id: String(c.id)}) : () => {});
 }
 function honChamps(v, id, sp){
-  const {list, file} = honChampList(id, sp), cur = sp && honOk(sp.season) ? String(sp.season) : '';
-  const recent = [], older = [];
-  if(cur && !list.some(c => String(c.s) === cur))
-    recent.push(mpItem(honSeasonName(cur), HW.undecided, () => { v.tab = 0; v.season = undefined; MP.l = MP.r = 0; mpRender(); }));
-  list.forEach(c => (/archive/.test(String(c.src || '')) ? recent : older).push(honChampRow(v, c)));
-  const foot = list.some(c => /wikipedia/.test(String(c.src || ''))) ? HW.srcChampsWp : HW.srcChamps;
-  if(!list.length) return [{key: 'c', name: FB_W.champs, games: recent, none: file === undefined || sp === undefined ? FB_W.loading : HW.noChamps}];
-  return [{key: 'c', name: HW.fromArchive, games: recent, foot: older.length ? '' : foot}].filter(g => g.games.length)
-    .concat(older.length ? [{key: 'o', name: HW.older, games: older, foot}] : []);
+const {list, file} = honChampList(id, sp), cur = sp && honOk(sp.season) ? String(sp.season) : '';
+const recent = [], older = [];
+if(cur && !list.some(c => String(c.s) === cur))
+recent.push(mpItem(honSeasonName(cur), HW.undecided, () => { v.tab = 0; v.season = undefined; MP.l = MP.r = 0; mpRender(); }));
+list.forEach(c => (/archive/.test(String(c.src || '')) ? recent : older).push(honChampRow(v, c)));
+const foot = list.some(c => /wikipedia/.test(String(c.src || ''))) ? HW.srcChampsWp : HW.srcChamps;
+if(!list.length) return [{key: 'c', name: FB_W.champs, games: recent, none: file === undefined || sp === undefined ? FB_W.loading : HW.noChamps}];
+return [{key: 'c', name: HW.fromArchive, games: recent, foot: older.length ? '' : foot}].filter(g => g.games.length)
+.concat(older.length ? [{key: 'o', name: HW.older, games: older, foot}] : []);
 }
 function honScorerSeasons(sc, sp){
-  const all = new Set(honSeasons(sp).concat(Object.keys((sc && sc.seasons) || {}).filter(honOk)));
-  return [...all].sort((a, b) => b.localeCompare(a)).slice(0, 8);
+const all = new Set(honSeasons(sp).concat(Object.keys((sc && sc.seasons) || {}).filter(honOk)));
+return [...all].sort((a, b) => b.localeCompare(a)).slice(0, 8);
 }
 const honTop = (sc, x) => ((sc && sc.seasons && sc.seasons[x] && sc.seasons[x].top) || []).filter(t => t && (t.ar || t.en) && +t.goals > 0);
 function honScorers(sc, x){
-  const top = honTop(sc, x);
-  return [{key: 's', name: x ? fw(HW.scorersOf, honSeasonName(x)) : FB_W.scorers, games: top.map(t => mpItem(plNm(t), honGoals(+t.goals), () => {})),
-    none: sc === undefined ? FB_W.loading : HW.noScorers, foot: top.length ? HW.srcScorers : ''}];
+const top = honTop(sc, x);
+return [{key: 's', name: x ? fw(HW.scorersOf, honSeasonName(x)) : FB_W.scorers, games: top.map(t => mpItem(plNm(t), honGoals(+t.goals), () => {})),
+none: sc === undefined ? FB_W.loading : HW.noScorers, foot: top.length ? HW.srcScorers : ''}];
 }
 function honClub(id, j){
-  const lgs = new Set();
-  ((j && j.last) || []).concat((j && j.next) || []).forEach(g => g && g.lg && lgs.add(String(g.lg)));
-  fbGames().forEach(ev => { if(String(ev.idHomeTeam) === id || String(ev.idAwayTeam) === id) lgs.add(String(ev.idLeague || '')); });
-  const rows = [];
-  [...lgs].filter(x => /^\d+$/.test(x)).forEach(lg => {
-    const {list, file} = honChampList(lg, archWant('sports/' + lg + '.json')), won = list.filter(c => String(c.id || '') === id);
-    if(!won.length) return;
-    const n = file && file.complete && file.titles && +file.titles[id];
-    rows.push(mpItem(lgName(lg), n > 0 ? fw(HW.titlesLast, honTitles(n), honSeasonName(won[0].s)) : fw(HW.lastTitle, honSeasonName(won[0].s)),
-      () => { mpGo({k: 'league', id: lg, tab: 3}); MP.d = Math.max(0, (MP.tabs || []).findIndex(x => x.on)); }));
-  });
-  [...lgs].filter(x => /^\d+$/.test(x)).forEach(lg => {
-    const sc = honWant('scorers', lg), x = honScorerSeasons(sc, null).find(k => { const t = honTop(sc, k); return t.length === 1 && String(t[0].team || '') === id; });
-    if(!x) return;
-    const t = honTop(sc, x)[0];
-    rows.push(mpItem(fw(HW.lgScorer, lgName(lg)), honSeasonName(x) + ': ' + plNm(t) + ', ' + honGoals(+t.goals), () => { mpGo({k: 'league', id: lg, tab: 4}); }));
-  });
-  return rows.length ? [{key: 'hon', name: HW.honours, games: rows}] : [];
+const lgs = new Set();
+((j && j.last) || []).concat((j && j.next) || []).forEach(g => g && g.lg && lgs.add(String(g.lg)));
+fbGames().forEach(ev => { if(String(ev.idHomeTeam) === id || String(ev.idAwayTeam) === id) lgs.add(String(ev.idLeague || '')); });
+const rows = [];
+[...lgs].filter(x => /^\d+$/.test(x)).forEach(lg => {
+const {list, file} = honChampList(lg, archWant('sports/' + lg + '.json')), won = list.filter(c => String(c.id || '') === id);
+if(!won.length) return;
+const n = file && file.complete && file.titles && +file.titles[id];
+rows.push(mpItem(lgName(lg), n > 0 ? fw(HW.titlesLast, honTitles(n), honSeasonName(won[0].s)) : fw(HW.lastTitle, honSeasonName(won[0].s)),
+() => { mpGo({k: 'league', id: lg, tab: 3}); MP.d = Math.max(0, (MP.tabs || []).findIndex(x => x.on)); }));
+});
+[...lgs].filter(x => /^\d+$/.test(x)).forEach(lg => {
+const sc = honWant('scorers', lg), x = honScorerSeasons(sc, null).find(k => { const t = honTop(sc, k); return t.length === 1 && String(t[0].team || '') === id; });
+if(!x) return;
+const t = honTop(sc, x)[0];
+rows.push(mpItem(fw(HW.lgScorer, lgName(lg)), honSeasonName(x) + ': ' + plNm(t) + ', ' + honGoals(+t.goals), () => { mpGo({k: 'league', id: lg, tab: 4}); }));
+});
+return rows.length ? [{key: 'hon', name: HW.honours, games: rows}] : [];
 }
 function honLastTitle(id, j){
-  const lgs = new Set();
-  ((j && j.last) || []).concat((j && j.next) || []).forEach(g => g && g.lg && lgs.add(String(g.lg)));
-  let best = null;
-  [...lgs].filter(x => /^\d+$/.test(x)).forEach(lg => {
-    const w = honChampList(lg, archWant('sports/' + lg + '.json')).list.find(c => String(c.id || '') === id);
-    if(w && (!best || String(w.s) > best.s)) best = {lg, s: String(w.s)};
-  });
-  return best;
+const lgs = new Set();
+((j && j.last) || []).concat((j && j.next) || []).forEach(g => g && g.lg && lgs.add(String(g.lg)));
+let best = null;
+[...lgs].filter(x => /^\d+$/.test(x)).forEach(lg => {
+const w = honChampList(lg, archWant('sports/' + lg + '.json')).list.find(c => String(c.id || '') === id);
+if(w && (!best || String(w.s) > best.s)) best = {lg, s: String(w.s)};
+});
+return best;
 }
-
 function honHas(id){
-  const sp = archWant('sports/' + id + '.json'), {list} = honChampList(id, sp), sc = honWant('scorers', id);
-  return {champs: list.length > 0, scorers: Object.keys((sc && sc.seasons) || {}).some(x => honTop(sc, x).length)};
+const sp = archWant('sports/' + id + '.json'), {list} = honChampList(id, sp), sc = honWant('scorers', id);
+return {champs: list.length > 0, scorers: Object.keys((sc && sc.seasons) || {}).some(x => honTop(sc, x).length)};
 }
 function honLeague(v, id, tab){
-  const sp0 = archWant('sports/' + id + '.json'), cur = sp0 && sp0.season ? String(sp0.season) : '';
-  if(tab === 3) return {pins: [], groups: honChamps(v, id, sp0)};
-  if(tab === 4){ const sc = honWant('scorers', id), list = honScorerSeasons(sc, sp0), pick = v.season || list.find(x => honTop(sc, x).length) || list[0];
-    return {pins: honPins(v, list, pick), groups: honScorers(sc, pick)}; }
-  if(tab > 1) return {pins: []};
-  const pins = honPins(v, honSeasons(sp0), v.season || cur);
-  return v.season && v.season !== cur ? {pins, groups: tab ? honResults(v, id) : honTable(v, id)} : {pins};
+const sp0 = archWant('sports/' + id + '.json'), cur = sp0 && sp0.season ? String(sp0.season) : '';
+if(tab === 3) return {pins: [], groups: honChamps(v, id, sp0)};
+if(tab === 4){ const sc = honWant('scorers', id), list = honScorerSeasons(sc, sp0), pick = v.season || list.find(x => honTop(sc, x).length) || list[0];
+return {pins: honPins(v, list, pick), groups: honScorers(sc, pick)}; }
+if(tab > 1) return {pins: []};
+const pins = honPins(v, honSeasons(sp0), v.season || cur);
+return v.season && v.season !== cur ? {pins, groups: tab ? honResults(v, id) : honTable(v, id)} : {pins};
 }
-
 const spWithCrest = r => { const c = spCrestOf(r.id); return c ? Object.assign(r, {crest: c}) : r; };
 function spTops(n){
-  n = Math.max(1, Math.min(+n || 3, 10));
-  let ready = true;
-  const ids = [...new Set(CONFIG.leagues.map(x => catId(x) || (LEAGUE_DATA[x] && ((LEAGUE_DATA[x].events || []).find(e => e && e.idLeague) || {}).idLeague)).filter(Boolean).map(String))];
-  const leagues = [];
-  ids.forEach(id => {
-    const sp = archWant('sports/' + id + '.json');
-    if(sp === undefined){ ready = false; return; }
-    const own = sp && !sp.cup && Array.isArray(sp.table) ? sp.table.filter(r => r && /^\d+$/.test(String(r.id)) && +r.p > 0) : [];
-    if(own.length){
-      const last = ((sp.last || []).map(g => g && g.t).filter(Boolean).sort().pop()) || sp.updated || '';
-      leagues.push({id, name: lgName(id), season: String(sp.season || ''), round: Math.max(...own.map(r => +r.p || 0)), asOf: last, src: 'archive',
-        rows: own.slice(0, n).map((r, i) => spWithCrest({rank: i + 1, id: String(r.id), name: clubNm(r.ar, r.n, String(r.id)), pts: +r.pts || 0, p: +r.p || 0}))});
-      return;
-    }
-    if(sp && sp.cup) return;
-    const g = fbGames().find(ev => String(ev.idLeague) === id && ev.strSeason), u = g ? tableUrl(id, String(g.strSeason)) : '';
-    const t = u ? archWant(u) : null;
-    if(t === undefined){ ready = false; return; }
-    const rows = ((t && Array.isArray(t.table) && t.table) || []).filter(x => x && /^\d+$/.test(String(x.idTeam)) && +x.intRank > 0 && +x.intPlayed > 0)
-      .sort((a, b) => +a.intRank - +b.intRank);
-    if(rows.length) leagues.push({id, name: lgName(id), season: String(g.strSeason), round: Math.max(...rows.map(x => +x.intPlayed || 0)), asOf: String(rows[0].dateUpdated || ''),
-      src: 'thesportsdb', rows: rows.slice(0, n).map(x => spWithCrest({rank: +x.intRank, id: String(x.idTeam), name: teamAr(x.strTeam, String(x.idTeam)), pts: +x.intPoints || 0, p: +x.intPlayed || 0}))});
-  });
-  return {ready, leagues};
+n = Math.max(1, Math.min(+n || 3, 10));
+let ready = true;
+const ids = [...new Set(CONFIG.leagues.map(x => catId(x) || (LEAGUE_DATA[x] && ((LEAGUE_DATA[x].events || []).find(e => e && e.idLeague) || {}).idLeague)).filter(Boolean).map(String))];
+const leagues = [];
+ids.forEach(id => {
+const sp = archWant('sports/' + id + '.json');
+if(sp === undefined){ ready = false; return; }
+const own = sp && !sp.cup && Array.isArray(sp.table) ? sp.table.filter(r => r && /^\d+$/.test(String(r.id)) && +r.p > 0) : [];
+if(own.length){
+const last = ((sp.last || []).map(g => g && g.t).filter(Boolean).sort().pop()) || sp.updated || '';
+leagues.push({id, name: lgName(id), season: String(sp.season || ''), round: Math.max(...own.map(r => +r.p || 0)), asOf: last, src: 'archive',
+rows: own.slice(0, n).map((r, i) => spWithCrest({rank: i + 1, id: String(r.id), name: clubNm(r.ar, r.n, String(r.id)), pts: +r.pts || 0, p: +r.p || 0}))});
+return;
 }
-
+if(sp && sp.cup) return;
+const g = fbGames().find(ev => String(ev.idLeague) === id && ev.strSeason), u = g ? tableUrl(id, String(g.strSeason)) : '';
+const t = u ? archWant(u) : null;
+if(t === undefined){ ready = false; return; }
+const rows = ((t && Array.isArray(t.table) && t.table) || []).filter(x => x && /^\d+$/.test(String(x.idTeam)) && +x.intRank > 0 && +x.intPlayed > 0)
+.sort((a, b) => +a.intRank - +b.intRank);
+if(rows.length) leagues.push({id, name: lgName(id), season: String(g.strSeason), round: Math.max(...rows.map(x => +x.intPlayed || 0)), asOf: String(rows[0].dateUpdated || ''),
+src: 'thesportsdb', rows: rows.slice(0, n).map(x => spWithCrest({rank: +x.intRank, id: String(x.idTeam), name: teamAr(x.strTeam, String(x.idTeam)), pts: +x.intPoints || 0, p: +x.intPlayed || 0}))});
+});
+return {ready, leagues};
+}
 SPORTS = {
-  stamp: SP_STAMP,
-  tops: spTops,
-  hon: {league: honLeague, club: honClub, lastTitle: honLastTitle, has: honHas, champList: honChampList, champRow: honChampRow, top: honTop, scorers: honScorers,
-    scorerSeasons: honScorerSeasons, want: honWant},
-  load: spLoad,
-  card(card, P){
-    const now = Date.now();
-    const q = P === 'matchday' ? spMatchday(card, now) : P === 'livenow' ? spLivenow(now) : P === 'minitable' ? spMinitable() : P === 'nextmatches' ? spNextmatches(now)
-      : P === 'yesterday' ? spYesterday(now) : P === 'weekend' ? spWeekend(now) : P === 'cuppath' ? spCuppath() : P === 'formula' ? spF1(now) : spNational(now);
-    return q;
-  },
+stamp: SP_STAMP,
+tops: spTops,
+hon: {league: honLeague, club: honClub, lastTitle: honLastTitle, has: honHas, champList: honChampList, champRow: honChampRow, top: honTop, scorers: honScorers,
+scorerSeasons: honScorerSeasons, want: honWant},
+load: spLoad,
+card(card, P){
+const now = Date.now();
+const q = P === 'matchday' ? spMatchday(card, now) : P === 'livenow' ? spLivenow(now) : P === 'minitable' ? spMinitable() : P === 'nextmatches' ? spNextmatches(now)
+: P === 'yesterday' ? spYesterday(now) : P === 'weekend' ? spWeekend(now) : P === 'cuppath' ? spCuppath() : P === 'formula' ? spF1(now) : spNational(now);
+return q;
+},
 };

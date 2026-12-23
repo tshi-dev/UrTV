@@ -2,6 +2,8 @@ package sa.urtv.home;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Bundle;
 
 import java.util.Set;
 
@@ -46,11 +48,26 @@ final class CleanMode {
     /** every write goes through here: the first one of 4.4 writes down which home this TV has, before the file stops looking like 4.3's (or like a new one) */
     private static SharedPreferences.Editor edit(Context c) { return prefs(c).edit().putString(LOOK, look(c)); }
 
-    static void setOn(Context c, boolean on) { edit(c).putBoolean(ON, on).apply(); }
+    static void setOn(Context c, boolean on) { edit(c).putBoolean(ON, on).apply(); tell(c); }
+
+    /**
+     * The settings app keeps a copy of this switch (its CleanMask), which its «تلفزيونك» and its screensaver open with: told at once, on a thread, or their first open after a change
+     * was still the old one. Each telling says what stands when its turn comes, so the last one is right whatever was pressed meanwhile. An older app does not know the word: it asks as before.
+     */
+    private static void tell(Context c) {
+        final Context app = c.getApplicationContext();
+        new Thread(() -> {
+            synchronized (CleanMode.class) {
+                Bundle b = new Bundle();
+                b.putInt("mask", !on(app) ? 0 : SimpleNow.prayer(app) ? 2 : 1);
+                try { app.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "clean_mask", null, b); } catch (RuntimeException ignored) { }   // not installed, or it did not answer
+            }
+        }, "clean-tell").start();
+    }
 
     static void setKeep(Context c, Set<String> keep) { edit(c).putString(KEEP, CleanKeep.join(keep)).apply(); }
 
-    static void setPrayer(Context c, String v) { edit(c).putString(PRAYER, CleanKeep.prayer(v)).apply(); }
+    static void setPrayer(Context c, String v) { edit(c).putString(PRAYER, CleanKeep.prayer(v)).apply(); if (on(c)) tell(c); }
 
     static void setPlace(Context c, String v) { edit(c).putString(PLACE, CleanKeep.place(v)).apply(); }
 

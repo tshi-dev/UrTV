@@ -52,6 +52,9 @@ python3 tests/lite_offer_test.py   # 4.4: «الوضع الخفيف» never on b
 python3 tests/lite_auto_test.py   # 4.4 beta 3: «الوضع الخفيف» تلقائي also from what this TV shows (memory low in front, a slow first frame, a low-memory kill): said once, never on the UI thread
 python3 tests/cpu_class_test.py   # 4.4 beta 4: the processor's class turns lite mode on
 python3 tests/matches_today_test.py   # «بطاقة المباريات لليوم فقط» (PR #65): the setting from the command to the page
+python3 tests/people_ideas_test.py   # 4.4 the ideas from people on GitHub: their settings from the command to the page, the dua's words, its time on the home (PeopleIdeasRun.java)
+python3 tests/card_keys_test.py   # 4.4 the keys while a card is over the screensaver or its preview: never kept by a mark left over (CardKeys)
+node tests/people_page_test.mjs   # the same four on the page: the night line, gold by karat, the big game, the dua card
 python3 tests/scene_blank_test.py   # 4.4 beta 4: no scene draws: logged, and the wall photos instead of a black home
 python3 tests/scene_home_test.py   # 4.3.3 «المشاهد»: the scene rules per tier on a JVM, the Saudi pack's files and sizes, the Couch TV download checks, the wiring
 python3 tests/presets_test.py   # 4.4 «أشكال جاهزة»: six looks, the person's own values kept and put back, «مخصّص», the flags, saver.sh preset
@@ -502,6 +505,7 @@ node tests/js_strip_test.mjs   # the pages ship without the script's comments: t
 python3 tests/ui_thread_channel_test.py   # 4.3.3 hotfix: no query to the screensaver on the home's UI thread (the TCL remote froze)
 python3 tests/ui_thread_44_test.py   # 4.4 (QA-6..QA-10, R1): the add-on, the home key, the adhan preview, the follows and the notices file off the UI thread
 python3 tests/home_review2_test.py   # 4.4 review round 2: the kept settings copy, the tasks focus, the language guard, the page copy lock, the markets queue, the overlay notice token
+python3 tests/home_review3_test.py   # 4.4 review round 3: «بطاقاتك»'s timers, the simple mode heard at once, the gear's arrows, the national card's part, the countdown's old words, the night photo's turn
 python3 tests/black_video_test.py   # 4.4: no page of ours keeps working behind another app (the screensaver activity, every WebView owner, the page's hidden gate)
 python3 tests/games_open_test.py   # 4.3.4: «الألعاب» opens a fresh «تلفزيونك» on its games (an open settings task came back instead)
 python3 tests/hidden_apps_way_test.py   # 4.3.4: a way back to hidden apps (settings «التطبيقات المخفية»), the toast names it, the mode survives onResume
@@ -584,6 +588,8 @@ node tests/add_lag.test.mjs   # 4.4 beta 2: the page's chooser of 800 leagues dr
 node tests/phone_page.test.mjs
 node tests/sync_cards.test.mjs   # «توحيد المظهر» on the page: the cards in the material's fill, line and ink, readable on a light look
 node tests/couch_form.test.mjs   # 4.4 «كنبة»: every card in the one low form (#couch=1), nothing cut, Arabic and English
+node tests/hands.test.mjs   # 4.4 «شكل الساعة: عقارب»: the dial in every minute of the day, both digits, every size and design; nothing extra on a weak TV
+python3 tests/hands_test.py   # 4.4 «شكل الساعة: عقارب» on «كنبة»: HandsPlan's words, angles and gold bead, the same dial as the page's
 node tests/hero_form.test.mjs   # 4.4 «tvOS»: every card in the one large form (#hero=1), its turns, nothing cut, Arabic and English
 node tests/couch_row.test.mjs   # 4.4 the page: «كنبة» (#row=1, the cards in one strip above the tray) and «مربعات» (today's prayers as boxes in a row, the next one lit with its countdown)
 node tests/tvos_row.test.mjs   # 4.4 beta 2 «tvOS»: the page's old glass row (a home not updated yet): two cards wide, four days, rowOverflow

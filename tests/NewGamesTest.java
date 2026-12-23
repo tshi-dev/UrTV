@@ -272,6 +272,9 @@ public final class NewGamesTest {
         for (int i = 0; i < 6; i++) if (g.alive[i] && i != w) g.vote(i, w);
         g.endVote();
         check("night: the clear most-voted leaves, and with the last wolf out the village wins", g.voteOut == w && g.phase == NightGame.Phase.END && g.winner == NightGame.VILLAGE_WINS);
+        NightGame q = new NightGame(6, new java.util.Random(3)); boolean none = !q.stands(w) && !q.stands(v); q.choose(w, w); q.choose(v, w); boolean no = !q.stands(w) && q.stands(v); q.choose(w, v); boolean yes = q.stands(w); q.change(w);
+        check("night: a refused choice is still waited for, and so is one that is being changed; what was chosen before counts if the morning comes first", none && no && yes && !q.stands(w) && q.choice(w) == v);
+        q.choose(w, gd); q.endNight(); q.startVote(); q.endVote(); q.nextNight(); check("night: the next night waits for everyone again", q.night == 2 && !q.stands(w) && !q.stands(v));
         NightGame h = new NightGame(6, new java.util.Random(5));
         int hw = who(h, NightGame.WOLF), hg = who(h, NightGame.GUARD), hv = who(h, NightGame.VILLAGER);
         h.choose(hw, hv); h.choose(hg, hv); h.endNight();

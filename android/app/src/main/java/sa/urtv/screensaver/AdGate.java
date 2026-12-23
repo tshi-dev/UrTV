@@ -62,19 +62,25 @@ final class AdGate {
 
     /** the home app's answer; no home app on this TV: no kids mode and no lock, so the games' ad alone; no answer: no ad */
     private static Answer read(Context app) {
+        final int mine = ASKED.incrementAndGet();
         Cursor q = null;
         try {
             q = app.getContentResolver().query(ASK, null, null, null, null);
-            if (q == null) return here(app) ? new Answer(false, false, true) : keep(app, new Answer(true, false, false));
+            if (q == null) return here(app) ? new Answer(false, false, true) : keep(app, mine, new Answer(true, false, false));
             if (q.getColumnIndex("takka") < 0 || !q.moveToFirst()) return new Answer(false, false, true);   // an older home app
-            return keep(app, new Answer(q.getInt(q.getColumnIndexOrThrow("takka")) == 1, q.getInt(q.getColumnIndexOrThrow("zadhm")) == 1, q.getInt(q.getColumnIndexOrThrow("playing")) != 0));
+            return keep(app, mine, new Answer(q.getInt(q.getColumnIndexOrThrow("takka")) == 1, q.getInt(q.getColumnIndexOrThrow("zadhm")) == 1, q.getInt(q.getColumnIndexOrThrow("playing")) != 0));
         } catch (RuntimeException e) {
             return new Answer(false, false, true);
         } finally {
             if (q != null) try { q.close(); } catch (RuntimeException ignored) { }
         }
     }
-    private static Answer keep(Context app, Answer a) {
+    private static final java.util.concurrent.atomic.AtomicInteger ASKED = new java.util.concurrent.atomic.AtomicInteger();
+    private static int kept;
+    /** a slow answer from before the lock is never kept over a newer one */
+    private static synchronized Answer keep(Context app, int mine, Answer a) {
+        if (mine < kept) return a;
+        kept = mine;
         SharedPreferences sp = kept(app);
         if (!sp.contains(TAKKA_KEY) || sp.getBoolean(TAKKA_KEY, false) != a.takka || sp.getBoolean(ZADHM_KEY, false) != a.zadhm) sp.edit().putBoolean(TAKKA_KEY, a.takka).putBoolean(ZADHM_KEY, a.zadhm).apply();
         return a;

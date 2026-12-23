@@ -97,6 +97,7 @@ public class DockActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        if (moving >= 0) drop();   // left with an app in the hand (Home, or a finger that never put it down): it stays where it stands, as on the home
         PinPrompt.dismiss(this);
     }
 

@@ -46,7 +46,8 @@ public abstract class Context {
     public Context getApplicationContext() { return this; } public String getPackageName() { return "x"; }
 }""",
 "android/content/Intent.java": "package android.content; public class Intent { public Intent(String a) { } public Intent setPackage(String p) { return this; } }",
-"android/content/ContentResolver.java": "package android.content; public interface ContentResolver { android.database.Cursor query(android.net.Uri u, String[] a, String b, String[] c, String d); }",
+"android/content/ContentResolver.java": "package android.content; public interface ContentResolver { android.database.Cursor query(android.net.Uri u, String[] a, String b, String[] c, String d); default android.os.Bundle call(android.net.Uri u, String m, String a, android.os.Bundle b) { return null; } }",
+"android/os/Bundle.java": "package android.os; public class Bundle { public void putInt(String k, int v) { } }",
 "android/database/Cursor.java": "package android.database; public interface Cursor { boolean moveToFirst(); int getColumnIndex(String n); int getInt(int i); void close(); }",
 "android/net/Uri.java": "package android.net; public class Uri { public static Uri parse(String s) { return new Uri(); } }",
 "sa/urtv/screensaver/Prefs.java": 'package sa.urtv.screensaver; final class Prefs { static final String CHANGED = "changed"; }',

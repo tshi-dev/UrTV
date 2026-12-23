@@ -15,7 +15,7 @@ def check(what, ok, extra=""):
 if not shutil.which("javac"):
     print("SKIP phone room: no javac"); sys.exit(1)
 with tempfile.TemporaryDirectory() as tmp:
-    src = [str(APP / f"{n}.java") for n in ("PhoneRoom", "GamePhoneRoom", "GamePeople", "QuizRoom", "QuizServer", "DigitsText")] + [str(ROOT / "tests/PhoneRoomTest.java")]
+    src = [str(APP / f"{n}.java") for n in ("PhoneRoom", "GamePhoneRoom", "PhoneTurn", "LinkCaptains", "GamePeople", "QuizRoom", "QuizServer", "DigitsText")] + [str(ROOT / "tests/PhoneRoomTest.java")]
     c = subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-d", tmp, *src], capture_output=True, text=True)
     check("the phone room compiles on a plain JVM (no Android in the rules or the server)", c.returncode == 0, c.stderr[-600:])
     if c.returncode == 0:

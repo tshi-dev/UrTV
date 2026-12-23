@@ -121,6 +121,7 @@ for n, s, off in (("the settings' line", line, "void stop()"), ("«تلاوة»'
     check(f"a start that waits is taken back, and asks whether the screen is in front: {n}", "removeCallbacks(begin)" in body(s, off) and "front = false;" in body(s, off) and re.search(r"void begin\(\) \{ if \(front\) (?:come|move)\.play\(\); \}", s))
 check("a late answer puts nothing in after onPause: settings", "if (!front || adLine != null" in sett and "front = false;" in body(sett, "void onPause()") and 0 < sett.find("front = true;") < sett.find("        adAsk();\n        lite"))
 gate = src["screensaver/AdGate"]
+check("an older answer that comes late is never kept over a newer one", "final int mine = ASKED.incrementAndGet();" in body(gate, "private static Answer read(") and gate.count("keep(app, mine,") == 2 and "if (mine < kept) return a;" in gate and "static synchronized Answer keep(" in gate)
 check("only the newest question of a screen is answered: a slow one from before the lock never brings the ad back", "NEWEST.put(a, mine);" in body(gate, "static void ask(") and "if (NEWEST.get(a) == mine && !a.isFinishing()" in body(gate, "static void ask("))
 check("a late start after onPause: «تلاوة»", "list.removeCallbacks(adReady);" in body(til, "void onPause()") and "if (front && ad != null) ad.ready();" in til)
 check("animations off or «الوضع الخفيف»: none", "Motion.move(c) > 0" in kit and "ANIMATOR_DURATION_SCALE" in kit)
@@ -144,7 +145,7 @@ check("an ad's button is silent", "setSoundEffectsEnabled(false)" in kit)
 urls = {n: re.findall(r'"(https?://[^"]+)"', s) for n, s in src.items() if '"http' in s}
 check("the two addresses, for the QR codes only", urls == {"screensaver/TakkaActivity": ["https://takkagames.com"], "home/ZadhmActivity": ["https://zadhm.com"]} 
       and 'code(Counts.link(this, "takka", URL));' in body(src["screensaver/TakkaActivity"], "void onResume()") and src["screensaver/TakkaActivity"].count("URL") == 2
-      and "Ads.link(app, URL) : URL" in src["home/ZadhmActivity"] and "if (mine == asked) code(to);" in src["home/ZadhmActivity"] and "        code(URL);" in src["home/ZadhmActivity"] and src["home/ZadhmActivity"].count("URL") == 4, urls)
+      and "Ads.link(app, URL) : URL" in src["home/ZadhmActivity"] and "if (mine != asked || isFinishing() || isDestroyed()) return;\n                if (!may) { finish(); return; }\n                code(to);" in src["home/ZadhmActivity"] and "        code(URL);" in src["home/ZadhmActivity"] and src["home/ZadhmActivity"].count("URL") == 4, urls)
 am, hm = read(AM / "AndroidManifest.xml"), read(HM / "AndroidManifest.xml")
 def act(m, n): return re.search(r"<activity(?:(?!/?>).)*?" + re.escape(f'"{n}"') + r".*?>", m, re.S).group(0)
 check("Takka's page is ours alone", 'android:exported="false"' in act(am, ".TakkaActivity"))

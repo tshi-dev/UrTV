@@ -80,7 +80,7 @@ check("home: no way into the markets, matches or games pages while it is on", "i
       and "if (!cleanShown) guarded(ParentalPolicy.WIDGET_MATCHES" in main and "if (!cleanShown) launchGuarded(ParentalPolicy.WIDGET_MATCHES" in main)
 tick = body(main, "private void updateClock(ConfigSnapshot cfg)")
 check("on or off: the home is built again, once, as a start builds it, before anything of this one is touched, so off is the very home there was (not one put back piece by piece)",
-      tick.index("if (CleanMode.on(this) != cleanShown || cleanShown && cfg != null && CleanKeep.masks(CleanMode.look(this), cfg.homeLayout) != cleanOwn) {") < tick.index("simple(cfg)") and "if (!cleanAsked) { cleanAsked = true; recreate(); }\n            return;" in tick
+      "private boolean otherHome(String layout) { return CleanMode.on(this) != cleanShown || cleanShown && layout != null && CleanKeep.masks(CleanMode.look(this), layout) != cleanOwn; }" in main and -1 < tick.find("if (otherHome(cfg == null ? null : cfg.homeLayout)) {") < tick.index("simple(cfg)") and "if (!cleanAsked) { cleanAsked = true; recreate(); }\n            return;" in tick
       and clean.split("{\n", 1)[1].lstrip().startswith("if (!cleanShown) return;") and main.count("cleanShown = ") == 1 and "cleanShown = CleanMode.on(this);" in main and main.count("cleanOwn = ") == 1 and "cleanOwn = cleanShown && !k.simple;" in main)
 check("▲ from the apps never lands on a button in a row the mask hid", "(pillBar == null || pillBar.getVisibility() == View.VISIBLE) && p.getVisibility() == View.VISIBLE" in body(main, "private boolean onTopRow(View p)"))
 

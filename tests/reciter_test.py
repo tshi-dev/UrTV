@@ -34,6 +34,13 @@ check("the same card for every phone: the four names and the player's own charac
 check("the round goes on from the phones to the remote and back with its points", "protected int[] goesOnWith(boolean toPhones)" in act and "protected void onSwitched(String[] seats)" in act and act.count("score.points,") == 2)
 check("one remote: the turns are the shared part, which knows nothing of reciters", "eciter" not in re.sub(r"/\*.*?\*/|//[^\n]*", "", view + src("games/remote/TeamTurns.java"), flags=re.S))
 
+choice = src("ChoiceActivity.java")
+check("«العب مرة أخرى» starts at once only when every phone is still here, else the room opens anew", "if (allHere()) { beginPhones(phones.room.names()" in act and "closePhones(); if (openPhones())" in act and "Phase.PLAY) { beginPhones" not in act)
+check("«كمّل التنزيل» goes on with the NEW hundred while the old one still stands", "wantNew && store.pack.complete()" in act and "if (stopped()) { if (asksNew()) { renewing = true; store.download(true); }" in act)
+check("a switch keeps the count of the whole round («السؤال ٦ من ١٠», the best result), and the phones that came in after the last answer get the result", "num(number()), num(total)" in act and "toTurns(new TeamTurns(n, Math.max(" in act and "over() + (done ? 1 : 0));" in act and "total = over + t.total();" in choice and act.index("toPhones(new ReciterGame(seats.length") < act.index("if (more == 0) { toEnd(); return; }"))
+check("a draw goes on on the phones with its extra question, for the tied only", "turns.forAll()" in act and "boolean[] drawn = turns.drawn();" in act and "game.drawn = drawn;" in act)
+check("«+٣» beside a name keeps its sign on the left", '" \\u2066+" + num(game.gained[i]) + "\\u2069"' in choice)
+
 if not shutil.which("javac"):
     print("SKIP reciter: no javac"); sys.exit(1)
 with tempfile.TemporaryDirectory() as tmp:

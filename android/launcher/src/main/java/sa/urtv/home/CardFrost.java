@@ -61,13 +61,27 @@ final class CardFrost extends View {
 
     /**
      * Asks the page where its cards are (cardRects()) a few times after it loads (fonts and the first rows settle the sizes), then every 20 s while it is on
-     * the screen; each answer also brings the material and the backdrop of now. Ends by itself when the view leaves the window.
+     * the screen; each answer also brings the material and the backdrop of now. Ends by itself when the view leaves the window. Between them the page says when a
+     * card's place or size changed (sayRects: one console line a change, none while nothing moves), and it is asked at once: data that comes late never stands outside its glass.
      */
     void watch(android.webkit.WebView w) {
         watched = w;
         polls = 0;
+        w.setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
+                if (w == watched && m.message() != null && m.message().startsWith(SAID)) ask(w);
+                return false;   // and to the log, as before
+            }
+        });
         removeCallbacks(poll);
         post(poll);
+    }
+
+    /** how the page's line starts (sayRects in template.html) */
+    static final String SAID = "UrTVRects ";
+
+    private void ask(android.webkit.WebView w) {
+        w.evaluateJavascript("typeof cardRects==='function'?cardRects():''", v -> { cards(v); LayoutProbe.frost(CardFrost.this); });   // the probe says it once per home screen (LayoutProbe.reset)
     }
 
     private final Runnable poll = new Runnable() { @Override public void run() {
@@ -86,7 +100,7 @@ final class CardFrost extends View {
         if (b != backdrop || flat != Ram.low(c)) backdrop(b, Ram.low(c));
         getLocationInWindow(at);
         if (at[0] != drawnAt[0] || at[1] != drawnAt[1]) invalidate();   // moved with no layout (a slide of its parent): the photo behind it is another piece
-        w.evaluateJavascript("typeof cardRects==='function'?cardRects():''", v -> { cards(v); LayoutProbe.frost(CardFrost.this); });   // the probe says it once per home screen (LayoutProbe.reset)
+        ask(w);
         polls++;
         postDelayed(this, polls < 2 ? 400 : polls < 5 ? 1500 : 20_000);
     } };

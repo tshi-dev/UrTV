@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -91,6 +92,11 @@ public final class ReciterTest {
         n = new int[2]; TeamTurns two = new TeamTurns(2, 1, null, 0); while (two.phase != TeamTurns.Phase.END) { n[two.turn]++; play(two, true); two.next(); } check("still equal after the extra ones: it ends there, the place is shared", n[0] == 2 && n[1] == 2 && two.score[0] == two.score[1]);
         TeamTurns z = new TeamTurns(2, 1, null, 0); while (z.phase != TeamTurns.Phase.END) { play(z, false); z.next(); } check("nobody has a point: no extra questions", z.asked == 2);
         TeamTurns one = new TeamTurns(1, 5, null, 0); while (one.phase != TeamTurns.Phase.END) { play(one, one.asked != 2); one.next(); } check("alone: five questions, no draw", one.asked == 5 && one.score[0] == 4);
+        TeamTurns w = new TeamTurns(2, 3, null, 0); check("to the phones: a question there is for every team, the one in hand among them", w.forAll() == 3 && w.drawn() == null); play(w, true); check("and after an answer what is left, rounded up", w.forAll() == 3); w.next(); play(w, true); check("two of six answered: two for everybody", w.forAll() == 2 && w.drawn() == null);
+        TeamTurns last = new TeamTurns(2, 1, null, 0); play(last, true); last.next(); play(last, false); check("the last answer on the screen: nothing is left, the phones get the result", last.forAll() == 0);
+        TeamTurns tie = new TeamTurns(3, 1, null, 0); play(tie, true); tie.next(); play(tie, false); tie.next(); play(tie, true); check("a draw is known on the last answer: one question more, for the tied", tie.forAll() == 1 && Arrays.equals(tie.drawn(), new boolean[] {true, false, true}));
+        tie.next(); check("the same with the extra question in hand", tie.draw() && tie.forAll() == 1 && Arrays.equals(tie.drawn(), new boolean[] {true, false, true})); play(tie, true); check("one of the tied had its question: only the other one still has one", tie.forAll() == 1 && Arrays.equals(tie.drawn(), new boolean[] {false, false, true}) && tie.turn == 0 && tie.asked == 3);
+        ReciterGame out = new ReciterGame(3, 0, 5, new int[] {1, 0, 1}, 4); out.drawn = new boolean[] {true, false, true}; out.ask(4, 2, false); out.answer(1, 2, 1); out.answer(0, 2, 2); out.reveal(); check("the extra question on the phones: one point, and only a tied one can win it", out.score[0] == 2 && out.score[1] == 0 && out.score[2] == 1 && out.gained[1] == 0);
         TeamTurns go = new TeamTurns(4, 2, new int[] {1, 0, 2, 0}, 1); check("from the phones to the remote: the points stay", go.score[2] == 2 && go.turn == 1 && ReciterGame.eachFrom(7, 2) == 4 && ReciterGame.eachFrom(1, 4) == 1);
     }
 
@@ -110,6 +116,7 @@ public final class ReciterTest {
     static final ReciterPack.Room ROOM = b -> true;
     static List<String> files(File d) { List<String> v = new ArrayList<>(); String[] f = d.list(); if (f != null) for (String s : f) if (s.endsWith(".mp3")) v.add(s.substring(0, s.length() - 4)); Collections.sort(v); return v; }
 
+    static long bytes(File d) { long n = 0; for (String s : files(d)) n += new File(d, s + ".mp3").length(); return n; }
     static void store(List<ReciterClips.Clip> all) throws Exception {
         Map<String, ReciterClips.Clip> by = ReciterClips.byId(all); Map<String, ReciterClips.Clip> at = new HashMap<>(); for (ReciterClips.Clip c : all) at.put(c.reciter + "/" + c.name() + "/" + c.from(), c);
         AtomicInteger asked = new AtomicInteger(); boolean[] net = {true}; ReciterPack.Fetch f = (r, n, x, y, s) -> { if (!net[0]) throw new IOException("no network"); asked.incrementAndGet(); return made(at.get(r + "/" + n + "/" + x)); };
@@ -122,11 +129,19 @@ public final class ReciterTest {
         check("it goes on where it stopped, also after the TV was off; half a file is cleared away", p.count() == 37 && !new File(d, "half.mp3.tmp").exists() && p.accepted());
         final ReciterPack pp = p; int[] k = {0}; check("«وقّف التنزيل» stops it", p.download(false, f, ROOM, () -> { if (++k[0] == 5) pp.pause(); }) == ReciterPack.Stop.STOPPED && p.count() == 42 && new ReciterPack(d, all, new Random(3)).paused());
         p.accept(2000); check("and it goes on: only what was missing is asked for", p.download(false, f, ROOM, null) == ReciterPack.Stop.DONE && p.complete() && asked.get() == 63 && files(d).size() == 100 && !p.paused());
-        check("the size on the disk is what was said", Math.abs(p.onDisk() - offer) < offer / 50);
+        check("the size on the disk is what was said", Math.abs(p.onDisk() - offer) < offer / 50 && Math.abs(p.onDisk() - bytes(d)) < offer / 50);
         Set<String> first = new LinkedHashSet<>(files(d)); int known = 0; Map<String, Integer> per = new HashMap<>(); for (String s : first) { if (by.get(s).known) known++; per.merge(by.get(s).reciter, 1, Integer::sum); } check("a hundred has 60 of the best known and many reciters (" + per.size() + ")", known == 60 && per.size() >= 20 && Collections.max(per.values()) <= 9);
         Set<String> heard = new HashSet<>(); ReciterClips.Clip c; boolean twice = false; int easy = 0; while ((c = p.take(true, Collections.<String>emptyList(), "")) != null) { twice |= !heard.add(c.id); p.played(c, 3000); easy++; } check("the easy level asks the best known only, none twice", easy == 60 && !twice && p.ready(true) == 0 && p.ready(false) == 40 && !p.finished());
         ReciterPack q = new ReciterPack(d, all, new Random(5)); check("what was played is still known after the TV was off", q.ready(false) == 40 && q.coming(true) == 0);
         String last = ""; int same = 0; while ((c = q.take(false, Collections.<String>emptyList(), last)) != null) { twice |= !heard.add(c.id); if (c.reciter.equals(last)) same++; last = c.reciter; q.played(c, 4000); } check("all hundred were played once, and it knows that it is finished", !twice && heard.size() == 100 && q.finished() && same <= 3);
+        ReciterPack half = new ReciterPack(dir("half"), all, new Random(21)); half.offerBytes(); half.accept(1); half.download(false, f, ROOM, null); while ((c = half.take(true, Collections.<String>emptyList(), "")) != null) half.played(c, 2);
+        check("the easy ones are through, the hard ones not: «نزّل الجديدة» brings a new hundred all the same", !half.finished() && half.coming(true) == 0 && half.download(true, f, ROOM, null) == ReciterPack.Stop.DONE && half.coming(true) >= ReciterPack.KNOWN && half.ready(false) == 100);
+        for (int way = 0; way < 2; way++) {   // «نزّل الجديدة», and while its first clip is on the way: deleted, or the screen left
+            File x = dir("stop" + way); ReciterPack s = new ReciterPack(x, all, new Random(20)); s.offerBytes(); s.accept(1); s.download(false, f, ROOM, null); List<String> had = files(x); for (String y : had) s.played(by.get(y), 2); final int w = way; int[] came = {0};
+            ReciterPack.Stop end = s.download(true, (r, m, a, b, z) -> { byte[] v = f.get(r, m, a, b, z); if (came[0]++ == 0) { if (w == 0) s.delete(); else s.rest(); } return v; }, ROOM, null);
+            if (way == 0) check("deleted while the first new clip was coming: it stays deleted, nothing is accepted again", end == ReciterPack.Stop.STOPPED && !s.accepted() && files(x).isEmpty() && s.onDisk() == 0);
+            else check("the screen left while the first new clip was coming: the old hundred is still there", end == ReciterPack.Stop.STOPPED && s.accepted() && files(x).equals(had) && had.size() == 100);
+        }
         net[0] = false; check("a new hundred without a network: nothing is lost", q.download(true, f, ROOM, null) == ReciterPack.Stop.NO_NETWORK && files(d).equals(new ArrayList<>(first)) && q.finished());
         net[0] = true; int[] most = {0}, i = {0}; boolean[] mixed = {false}; q.download(true, f, ROOM, () -> { List<String> v = files(d); most[0] = Math.max(most[0], v.size()); if (i[0]++ == 0) for (String s : v) mixed[0] |= first.contains(s); });
         List<String> second = files(d); boolean old = false; for (String s : second) old |= first.contains(s); check("the new hundred takes the old one's place: never both on the TV, none of the old again", !mixed[0] && most[0] == 100 && second.size() == 100 && !old && q.ready(false) == 100 && !q.finished());

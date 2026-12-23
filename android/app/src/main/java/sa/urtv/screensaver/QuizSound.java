@@ -5,7 +5,7 @@ import android.media.AudioFormat;
 import android.media.AudioTrack;
 
 /** «الأسرع»: our own four sounds, made here from plain tones (a tick for the last 5 seconds, a soft chime for a right answer, a low note for a miss, a short
- *  fanfare for the podium): no melody of any show, no audio file, nothing to download. They can be switched off («الصوت» in the game's chips). */
+ *  fanfare for the podium): no melody of any show, no audio file, nothing to download. Whether one may sound now is GameSounds' to say (tone): nothing else plays them. */
 final class QuizSound {
     private QuizSound() {}
 
@@ -34,8 +34,8 @@ final class QuizSound {
         return out;
     }
 
-    static void play(boolean on, int which) {
-        if (!on) return;
+    /** plays it and gives it back, so that it can be cut; null when this TV has no sound */
+    static AudioTrack play(int which) {
         try {
             final short[] pcm = make(which);
             final AudioTrack t = new AudioTrack.Builder()
@@ -48,9 +48,9 @@ final class QuizSound {
                 @Override public void onMarkerReached(AudioTrack a) { a.release(); }
                 @Override public void onPeriodicNotification(AudioTrack a) { }
             });
-            t.play();
+            t.play(); return t;
         } catch (RuntimeException ignored) {
-            // no audio output: the game is as playable without
+            return null;   // no audio output: the game is as playable without
         }
     }
 }

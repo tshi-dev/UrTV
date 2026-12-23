@@ -36,7 +36,7 @@ REASON = {"greeting": "the weather's last answer (some minutes old, as the clock
           "home_follows": "«المباريات»'s page", "portfolio": "«الأسهم»'s page", "markets_fx": "«الأسهم»'s page", "suggested": "its page", "control": "«مركز التحكم»'s page",
           "scenes": "a pack's download (SceneHome.word has the scene)", "a11y": "repairs", "beta_notes": "asked once", "beta_update": "asked once", "update_carry": "repairs", "mute_keep": "the sound",
           "crashloop": "repairs", "ledger_push": "the setup", "saver_hold": "the setup", "parts": "the setup", "ad_sums": "the day's counts (Ads.sums): nothing on the home is drawn from it"}
-LEFT_OUT = {"wallpaper", "wallpaperAt", "photoIndex", "photoIndexAt", "ownRev", "homePacksRev", "glass_key", "glass_hi", "glass_lo", "glass_home_light", "options_hint", "options_hint_en", "options_hint_v"}
+LEFT_OUT = {"wallpaper", "wallpaperAt", "wallNight", "wallSmallNight", "photoIndex", "photoIndexAt", "ownRev", "homePacksRev", "glass_key", "glass_hi", "glass_lo", "glass_home_light", "options_hint", "options_hint_en", "options_hint_v"}
 code = {p: p.read_text(encoding="utf-8") for p in sorted((ROOT / "android/launcher/src/main/java").rglob("*.java"))}
 names = {m[1]: m[2] for t in code.values() for m in re.finditer(r'String (NUDGE_PREFS|BETA_PREFS) = "(\w+)"', t)}
 opened = set()

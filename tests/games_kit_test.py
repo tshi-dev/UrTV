@@ -66,9 +66,9 @@ check("low-RAM TVs and reduced motion: no animation; a mid TV keeps the small mo
 check("language, direction and digits follow UrTV's settings (S, Dir, DigitsText); the arrows are turned for Arabic once, in the base", "latin = DigitsText.isLatin(prefs.digits()); en = S.en(); rtl = Dir.rtl();" in base and "if (rtl) dx = -dx;" in base and "root.setLayoutDirection(Dir.layout());" in base)
 check("the setup opens with the start button focused (a round starts with one OK), and a picked chip is remembered", "row = rows.size(); return this;" in src("GameChips.java") and "GamePrefs.saveChips(this, id(), c.save());" in base)
 check("«إنهاء الجولة» while a hand-over is up drops it (cancelHandOver, also for a game to call); ten sides fit: ten colours, ten names, rank rows of 64 from the ninth",
-      "pauseCard = false; cancelHandOver(); onPauseChanged(false" in base and "protected final void cancelHandOver() { hand = 0; handDone = null;" in base and "static final int MAX = 10;" in src("GameScore.java")
+      "END_ROUND) { gone = none = pauseCard = false; goneAt = 0; cancelHandOver(); onPauseChanged(false" in base and "toPhones) == null) { gone = none = pauseCard = false; goneAt = 0; cancelHandOver();" in base and "protected final void cancelHandOver() { hand = 0; handDone = null;" in base and "static final int MAX = 10;" in src("GameScore.java")
       and len(re.findall(r"0xFF[0-9A-F]{6}", look.split("SIDES = {")[1].split("}")[0])) == 10 and "tiny ? 72 : small ? 90 : 142" in base and 236 + 9 * 72 + 64 <= 960 and 236 + 7 * 90 + 80 <= 960)
-check("the sounds are the existing tones (QuizSound), behind the one sound switch", "QuizSound.play(sound, which)" in base and "AudioTrack" not in base)
+check("the sounds are the existing tones (QuizSound), behind the one sound switch", "sounds.tone(sound, which)" in base and "AudioTrack" not in base)
 check("one look: the paper by day and three night palettes, decided in one place (GamePrefs.nightNow); a game writes no colour of its own",
       "static final GameLook PAPER" in look and "NIGHTS = {" in look and look.count("new GameLook(true") == 4 and "static GameLook of(Context c)" in look and "return GamePrefs.chose(c) && GamePrefs.nightNow(c) ? NIGHTS[GamePrefs.palette(c)] : SLATE;" in look and "static final GameLook SLATE" in look and "if (GlassSource.light(c)) return PAPER;" in look
       and all(not re.search(r"0xFF[0-9A-Fa-f]{6}", code(src(f"{g[3]}.java"))) for g in games if g[5] == "true" and g[4] == "false"))
@@ -143,7 +143,13 @@ check("the night's two header buttons are pictures only (a moon, a palette; the 
       "GameIcons.MOON" in qg and "GameIcons.PALETTE" in qg and "GameIcons.PHONE" not in qg and "setContentDescription(label[h == MOON ? 0 : 1])" in qg and 'text(label[' not in qg and "static final int PHONE = 0, PALETTE = 1, MOON = 2" in gi and "Path.Op.DIFFERENCE" in gi
       and not re.search(r"0x[0-9A-Fa-f]{8}|Color\.parseColor", gi))
 check("the header has no explaining line (the title, the switch of the simple look, the night's buttons, the banner's place), and the page title's box is taller than its line so the tail of «ع» is not cut",
-      "TextView mode" not in qg and 'text(S.t("الألعاب"), 96, L.ink, true)' in qg and "page.addView(name, at(440, 140, 96, 36))" in qg and "page.addView(sw, at(416, 96, 432, 62))" in qg)
+      "TextView mode" not in qg and 'text(S.t("الألعاب"), 96, L.ink, true)' in qg and "page.addView(name, at(440, 140, 96, 36))" in qg and "page.addView(sw, at(408, 96, 432, 62))" in qg)
+hx = re.search(r"at\(\d+, 96, (\d+), 62\).*?float x = (\d+) \+ (\d+) \+ (\d+);.*?at\((\d+), \5, x, 72\)\); x \+= (\d+);", qg, re.S)
+last = sum(map(int, hx.groups()[1:4])) + int(hx.group(6)) + int(hx.group(5)) if hx else 9999   # the end edge of the second button (the palette, shown at night)
+slot = 1920 - 96 - 800 - 12   # where the banner's view begins: SLOT_X, SLOT_W, TakkaStrip.PAD
+check("the banner beside the title touches no button: with the night on, the palette ends before the banner's ring", hx and "SLOT_W = 800, SLOT_H = 128, SLOT_X = 96" in qg and "PAD = 12" in src("TakkaStrip.java") and last + 8 <= slot, (last, slot))
+check("a late answer about the games finds the one in focus by the row that was drawn, and the keys go by that row too; OK held down opens a game once",
+      "gs = row = shown();" in qg and "row.get(sel).id : null" in qg and "row.get(sel);" in qg and qg.count("shown()") == 4 and "dy > 0 || e.getRepeatCount() > 0) return true;" in qg)
 check("the list has no phones filter (the games' own first row «كيف تلعبون؟» chooses): no filter, no phones extra; every game that has a phone mode is still in PHONE_GAMES, only the packs page is not",
       "filter" not in qg and 'putExtra("phones"' not in qg and "FILTER_WORDS" not in qg
       and {"quiz", "khanat", "missing-word", "letter-hive", "word5", "odd-one", "charades", "domino"} <= set(re.findall(r'"([a-z0-9-]+)"', re.search(r"PHONE_GAMES = \{([^}]*)\}", src("GameRegistry.java")).group(1)))

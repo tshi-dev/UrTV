@@ -58,7 +58,7 @@ public class QuizActivity extends GameActivity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        sound &= QuizBank.sound(this);   // this game had a switch of its own before it shared the games' one
+        if (!GamePrefs.soundChosen(this)) sound = QuizBank.sound(this);   // this game had a switch of its own before it shared the games' one: read until the shared one is used
         final List<QuizPick.Item> base = QuizBank.load(this);
         bank = QuizPick.forLang(base, S.en());   // an English room plays only the items whose English text is really English
         QuizBank.withExtras(this, base, merged -> {   // the packs of questions come from a thread (they are parsed slowly), then the screen has them
@@ -145,7 +145,7 @@ public class QuizActivity extends GameActivity {
     private void openRoom() {
         if (room != null) { show(Screen.LOBBY); return; }
         InetAddress lan = lanAddress();
-        if (lan == null) { toast(S.t("لا توجد شبكة محلية. وصّل التلفزيون بالواي فاي")); return; }
+        if (lan == null) { noRoom(S.t("لا توجد شبكة محلية. وصّل التلفزيون بالواي فاي")); return; }
         Random rnd = new java.security.SecureRandom();   // the room code and the players' tokens are not guessable from a seed
         room = new QuizRoom(QuizRoom.freshCode(rnd, System.currentTimeMillis()), System::currentTimeMillis, rnd);
         room.latinDigits = latin;   // «سارة 2», not «سارة ٢», when the person's digits are Latin
@@ -159,13 +159,13 @@ public class QuizActivity extends GameActivity {
             code = room.code;
             url = "http://" + lan.getHostAddress() + ":" + port + "/" + code;
         } catch (java.io.IOException e) {
-            closeRoom();
-            toast(S.t("ما انفتحت الغرفة"));
-            return;
+            noRoom(S.t("ما انفتحت الغرفة")); return;
         }
-        shownPhase = QuizRoom.Phase.LOBBY; shownVersion = -1; shownIndex = -1; turns = null; lobbyBtn = 0; seat = -1;
+        shownPhase = QuizRoom.Phase.LOBBY; shownVersion = -1; shownIndex = -1; turns = null; cable = onCable(); lobbyBtn = 0; seat = -1;
         show(Screen.LOBBY);
     }
+    /** it did not open: the setup page is drawn again, also when the pause card was on the screen (the switch in the middle of a round) */
+    private void noRoom(String why) { closeRoom(); toast(why); show(Screen.SETUP); }
     private static byte[] asset(Context c, String name) {
         try (java.io.InputStream in = c.getAssets().open(name)) { return Bounded.readAll(in, 4 << 20); } catch (Exception e) { return null; }
     }
@@ -417,6 +417,7 @@ public class QuizActivity extends GameActivity {
     // ---------------------------------------------------------------- one remote: the question belongs to one team, in turns; or someone alone
 
     private void startTeams() {
+        closeRoom();   // the room of a game on the phones stays open behind «تغيير الإعدادات»; with one remote nobody needs it
         Random rnd = new Random(); List<QuizPick.Item> picks = picks(GameTurns.wanted(chips, wanted()), rnd);
         turns = new GameTurns(this, chips, wanted(), asQuestions(picks, rnd), TIMES[chips.picked("time")] * 1000L, new GameTurns.Look() { }, this::result);
         if (turns.empty()) { turns = null; toast(S.t("قريبًا")); show(Screen.SETUP); return; }
