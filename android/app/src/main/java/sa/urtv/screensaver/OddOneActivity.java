@@ -67,7 +67,8 @@ public class OddOneActivity extends GameActivity {
     private void start() {
         if (topics == null) { toast(S.t("قريبًا")); return; }
         if (chips.picked("phones") == 1) {
-            if (onPhones()) { begin(phones.room.count(), phones.room.names().toArray(new String[0])); return; }   // «العب مرة أخرى» with the same people
+            if (onPhones() && phones.room.active() == phones.room.count()) { begin(phones.room.count(), phones.room.names().toArray(new String[0])); return; }   // «العب مرة أخرى» with the same people
+            closePhones();   // someone left: the room opens again, or they would be dealt a word
             if (!openPhones()) return; screen = Screen.LOBBY; phoneLobby = true; redraw(); return;
         }
         closePhones();   // the switch is off: the remote plays alone, as it always did

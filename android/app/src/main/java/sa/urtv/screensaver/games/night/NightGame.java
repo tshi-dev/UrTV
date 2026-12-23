@@ -23,7 +23,7 @@ public final class NightGame {
     public final int players; public final int[] role; public final boolean[] alive;
     /** who was taken last night, who left by the vote (-1 nobody), and what the tracker asked last night with the answer */
     public Phase phase = Phase.NIGHT; public int night = 1, winner, outLast = NONE, voteOut = NONE, asked = NONE; public boolean askedWolf;
-    private final int[] pick, vote; private int lastGuarded = NONE; private final Random rnd;
+    private final boolean[] stands; private final int[] pick, vote; private int lastGuarded = NONE; private final Random rnd;
 
     /** one wolf at every size: with two from seven and three for ten the village won only 2 to 15 of 100 games of chance (tests/NewGamesTest), with one 40 to 59 */
     public static int wolvesFor(int n) { return 1; }
@@ -33,7 +33,7 @@ public final class NightGame {
 
     public NightGame(int players, Random rnd) {
         if (players < MIN_PLAYERS || players > MAX_PLAYERS) throw new IllegalArgumentException("players");
-        this.players = players; this.rnd = rnd; role = new int[players]; alive = new boolean[players]; pick = new int[players]; vote = new int[players];
+        this.players = players; this.rnd = rnd; role = new int[players]; alive = new boolean[players]; stands = new boolean[players]; pick = new int[players]; vote = new int[players];
         List<Integer> order = new ArrayList<>(); for (int i = 0; i < players; i++) order.add(i);
         Collections.shuffle(order, rnd);
         int k = 0, w = wolvesFor(players);
@@ -55,7 +55,11 @@ public final class NightGame {
         return role[p] == WOLF ? role[target] != WOLF : role[p] == GUARD ? target != lastGuarded : role[p] != TRACKER || target != p;
     }
     /** tonight's choice of a living player; it can be changed until the night ends. False: refused, and what was chosen before stays */
-    public boolean choose(int p, int target) { if (!may(p, target)) return false; pick[p] = target; return true; }
+    public boolean choose(int p, int target) { boolean ok = may(p, target); if (p >= 0 && p < players) stands[p] = ok; if (ok) pick[p] = target; return ok; }
+    /** `p` chooses again: the night waits for them, and what was chosen before counts if they do not come back in time */
+    public void change(int p) { stands[p] = false; }
+    /** the last choice of `p` was taken and is not being changed: nothing of theirs is waited for */
+    public boolean stands(int p) { return stands[p]; }
     public int choice(int p) { return pick[p]; }
     /** who the guard kept safe last night (-1 nobody): not again tonight */
     public int lastGuarded() { return lastGuarded; }
@@ -98,7 +102,7 @@ public final class NightGame {
         if (voteOut >= 0) alive[voteOut] = false;
         phase = check() ? Phase.END : Phase.VOTED;
     }
-    public void nextNight() { if (phase == Phase.VOTED) { night++; phase = Phase.NIGHT; Arrays.fill(pick, NONE); } }
+    public void nextNight() { if (phase == Phase.VOTED) { night++; phase = Phase.NIGHT; Arrays.fill(pick, NONE); Arrays.fill(stands, false); } }
     /** ended from the pause card: nobody won */
     public void finish() { phase = Phase.END; }
 

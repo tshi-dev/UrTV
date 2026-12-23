@@ -26,7 +26,7 @@ public class CharadesActivity extends GameActivity {
     private enum Screen { SETUP, LOBBY, ACTOR, BACK, PLAY, TURN_END, END }
     private Screen screen = Screen.SETUP;
     private GameChips chips; private List<CharadesWords.Word> words; private CharadesGame game; private GameScore score; private String[] names;
-    private String more; private int sel, actor, passes; private TimeBar bar; private TextView secs; private int[][] who = new int[0][]; private final Random rnd = new Random();
+    private String more; private int sel, actor, passes; private PhoneTurn turns; private TimeBar bar; private TextView secs; private int[][] who = new int[0][]; private final Random rnd = new Random();
     private boolean behind;   // «على جبيني» with one remote (opened by ForeheadActivity): the word on the TV for all but the guesser
     private CharadesWords.Word pushed; private boolean pushedSkip, pushedFoul;   // what the actor's phone shows now
 
@@ -85,7 +85,7 @@ public class CharadesActivity extends GameActivity {
     /** the lobby's start: the phones that came in are the actors' phones, in turn (two at least, so there is someone else to guess) */
     private void startWithPhones() {
         if (takeSeats(2, GamePhoneRoom.MAX_PLAYERS, null) == null) return;
-        passes = 0;
+        passes = 0; turns = new PhoneTurn(phones.room);
         begin();
     }
     private boolean onPhones() { return phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
@@ -109,15 +109,21 @@ public class CharadesActivity extends GameActivity {
         final CharadesGame g = game; final int turn = g.turn, sudden = g.sudden, team = g.team;
         g.ready();
         if (g.phase == CharadesGame.Phase.END) { end(); return; }
-        if (onPhones()) { toActor(); return; }
+        if (onPhones()) { passes++; toActor(actorSeat()); return; }
         handOver(together() ? S.t("اللي عليه الدور") : names[team], g.word.text(en), S.t("الوقت يبدأ لما تخفي الكلمة"), () -> {
             if (g != game || g.turn != turn || g.sudden != sudden || g.team != team || (g.phase != CharadesGame.Phase.PASS && g.phase != CharadesGame.Phase.PLAY)) return;   // ended from the pause card meanwhile
             g.ready(); g.hide();
         });
     }
+    /** the phones act in turn, a team's own ones when the teams share them evenly; one that is not there is passed over (PhoneTurn) */
+    private int actorSeat() {
+        int n = phones.room.count(), nth = passes - 1, step = n % game.teams == 0 ? game.teams : 1; List<Integer> mine = new ArrayList<>(), all = new ArrayList<>();
+        for (int s = 0; s < n; s++) { all.add(s); if (s % step == nth % step) mine.add(s); }
+        int s = turns.next(mine, nth / step); if (s < 0) s = turns.next(all, nth); return s < 0 ? host() : s;
+    }
     /** with phones: the word goes to the actor's phone alone (the turns go round the phones); the clock starts when the actor says they have it */
-    private void toActor() {
-        actor = passes++ % phones.room.count();
+    private void toActor(int seat) {
+        actor = seat;
         phones.room.waitAll(S.t("شوفوا التلفزيون"));
         phones.room.card(actor, GamePhoneRoom.SECRET, S.t("الكلمة لك وحدك"), game.word.text(en), S.t("الوقت يبدأ لما تضغط شفتها"), null, null, -1);
         pushed = null; screen = Screen.ACTOR; redraw();
@@ -161,16 +167,19 @@ public class CharadesActivity extends GameActivity {
     // the switch keeps the points and the time: the phones are the actors' phones in turn; the actor's word goes to their phone, or stays hidden and is seen again with ▲
     @Override protected int[] goesOnWith(boolean toPhones) { return game == null || behind ? null : new int[] {2, GamePhoneRoom.MAX_PLAYERS}; }
     @Override protected void onSwitched(String[] seats) {
-        game.coverNext = !onPhones(); passes = 0;
+        game.coverNext = !onPhones(); passes = 0; if (onPhones()) turns = new PhoneTurn(phones.room);
         if (screen == Screen.TURN_END) { if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); return; }
         game.resume(); if (!game.clockRunning()) { pass(); return; }   // the turn had not begun: from the hand-over
         screen = Screen.PLAY; if (!onPhones()) return;
-        if (game.covered()) game.uncover(); game.hide(); game.pause(); toActor();   // the clock waits until the actor has read the word
+        if (game.covered()) game.uncover(); game.hide(); game.pause(); passes++; toActor(actorSeat());   // the clock waits until the actor has read the word
     }
 
     private int seconds() { return (int) ((game.leftMs() + 999) / 1000); }
     @Override protected void onTick(long now) {
         if (screen == Screen.ACTOR && phones != null && phones.room.replied(actor)) { actorReady(); return; }
+        if (onPhones() && (screen == Screen.ACTOR && turns.gone(actor, now) || screen == Screen.PLAY && phones.room.left(actor)) && game.phase != CharadesGame.Phase.TURN_END) {   // another phone acts; one that only sleeps in the middle of the acting keeps the word, and the remote marks
+            int s = actorSeat(); if (s != actor) { game.pause(); toActor(s); return; }
+        }
         if (screen == Screen.PLAY && onPhones() && game.phase == CharadesGame.Phase.PLAY) phoneActions();
         if (screen != Screen.PLAY || game.phase != CharadesGame.Phase.PLAY) return;
         boolean changed = game.tick();

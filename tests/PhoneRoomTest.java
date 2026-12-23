@@ -34,6 +34,7 @@ public final class PhoneRoomTest {
                 case "act": r.card(seat, GamePhoneRoom.ACT, "act", txt, "", null, new int[]{0, 1, 2}, -1); break;
                 case "order": r.card(seat, GamePhoneRoom.ORDER, "", "order these", "note", new String[]{"first", "second", "third"}, null, -1); break;
                 case "wait": r.hold(seat, txt); break;
+                case "key": { String[] o = new String[25]; for (int i = 0; i < 25; i++) o[i] = "w" + i; r.card(seat, GamePhoneRoom.KEY, "t", "1122nx1122n1122n1122n1122", "", o, new int[0], -1, txt); break; }
                 case "pick": r.card(seat, GamePhoneRoom.PICK, "", "tiles", "note", new String[]{"3|5", "1|1", "6|2"}, new int[]{0, 2}, -1); break;
                 case "text": r.card(seat, GamePhoneRoom.TEXT, "", "who?", "", txt.isEmpty() ? new String[]{"one"} : txt.split(","), null, -1); break;
                 case "typed": { String[] t = r.typed(seat); System.out.println("TYPED " + (t == null ? "none" : String.join("|", t))); break; }
@@ -96,6 +97,31 @@ public final class PhoneRoomTest {
                 new String(GamePeople.page(page, cast, true, "a<b\""), StandardCharsets.UTF_8).equals("x {\"a\":1} y {\"sm\":1,\"g\":\"ab\\\"\"} z") && new String(GamePeople.page(page, "</script>".getBytes(StandardCharsets.UTF_8)), StandardCharsets.UTF_8).contains("@people@") && GamePeople.page(page, null, false, null) != null && GamePeople.page(null, cast, false, null) == null);
             boolean all = true; for (int i = 0; i < 40; i++) all &= GamePeople.seat(i) >= 0 && GamePeople.seat(i) < GamePeople.COMPUTER && GamePeople.bot(i) >= 0 && GamePeople.bot(i) < GamePeople.IDS.length; int[] many = new int[20]; for (int i = 0; i < 20; i++) many[i] = i;
             check("character: any seat number has one, also with everyone taken", all && GamePeople.free(many) >= 0 && GamePeople.index(null) == -1);
+        }
+        {   // whose phone has the turn when one is not there (PhoneTurn), «بدون كلام» and «على جبيني»
+            GamePhoneRoom g = room(); QuizRoom.Player[] p = new QuizRoom.Player[4]; for (int i = 0; i < 4; i++) p[i] = join(g, "P" + i); g.start(); PhoneTurn t = new PhoneTurn(g); List<Integer> four = Arrays.asList(0, 1, 2, 3), odd = Arrays.asList(1, 3);
+            check("turn: with everyone there the turns go round", t.next(four, 0) == 0 && t.next(four, 5) == 1 && t.next(odd, 1) == 3);
+            g.leave(p[1].token); check("turn: a phone that left has no turn, and one that holds it is given up at once", t.next(odd, 0) == 3 && t.next(odd, 1) == 3 && t.gone(1, now[0]));
+            now[0] += GamePhoneRoom.CONNECTED_MS + 1; for (int i : new int[] {0, 2}) g.stateFor(p[i].token, false);
+            check("turn: a phone that only sleeps still gets its turn and has a while to wake", t.next(odd, 0) == 3 && !t.gone(3, now[0]) && !t.gone(3, now[0] + PhoneTurn.WAIT_MS - 1));
+            check("turn: silent too long, it is passed over from then on", t.gone(3, now[0] + PhoneTurn.WAIT_MS) && t.next(odd, 0) == -1 && t.next(four, 3) == 2);
+            g.stateFor(p[3].token, false); check("turn: it answered again: its turns are back, and the wait starts from nothing the next time", !t.gone(3, now[0]) && t.next(odd, 0) == 3 && !t.gone(3, now[0]));
+        }
+        {   // «اربط الكلمات»: the captains' phones
+            GamePhoneRoom g = room(); QuizRoom.Player[] p = new QuizRoom.Player[7]; for (int i = 0; i < 7; i++) p[i] = join(g, "P" + i); g.start();   // team 0: seats 0 2 4 6, team 1: 1 3 5
+            LinkCaptains c = new LinkCaptains(); c.round(); c.room(g); c.settle(0, now[0]); check("captains: the first phone of each team", c.seat[0] == 0 && c.seat[1] == 1); c.tell(0); c.tell(1);
+            now[0] += GamePhoneRoom.CONNECTED_MS + 1; for (int i : new int[] {2, 3, 4, 5, 6}) g.stateFor(p[i].token, false);
+            check("captains: a phone that is locked for a moment stays the captain", !c.settle(0, now[0]) && !c.settle(0, now[0] + PhoneTurn.WAIT_MS - 1) && c.seat[0] == 0);
+            check("captains: nobody else sees the key while no clue is waited for", !c.settle(-1, now[0] + 10 * PhoneTurn.WAIT_MS) && c.seat[1] == 1);
+            check("captains: silent too long with the clue waited for, the next phone of the team takes over", c.settle(0, now[0] + PhoneTurn.WAIT_MS) && c.seat[0] == 2 && c.seat[1] == 1); c.tell(2);
+            g.stateFor(p[0].token, false); check("captains: the first one is back: the new captain stays, and whoever saw the key is known (never a guesser again)", !c.settle(0, now[0]) && c.seat[0] == 2 && c.knows(0) && c.knows(2) && !c.knows(4));
+            g.leave(p[2].token); check("captains: then the next to give clues is the one who knows the key already, no new guesser is spent", c.settle(0, now[0]) && c.seat[0] == 0);
+            g.leave(p[0].token); c.settle(0, now[0]); c.tell(c.seat[0]); boolean third = c.seat[0] == 4; g.leave(p[4].token);
+            check("captains: the last one who has not seen the key stays a guesser: the remote gives the clue", third && c.settle(0, now[0]) && c.seat[0] == -1 && !c.settle(0, now[0]) && !c.knows(6));
+            g.join("4321", "", -1, p[4].token); check("captains: one who knows the key and comes back is the captain again", c.settle(0, now[0]) && c.seat[0] == 4);
+            GamePhoneRoom n = room(); for (int i : new int[] {2, 1, 0, 3, 8, 5}) join(n, "P" + i); n.start(); c.room(n); c.settle(0, now[0]);   // seats: P2 P1 P0 P3 P8 P5
+            check("captains: after the remote and back the same people are known by their names", c.knows(0) && c.knows(1) && c.knows(2) && !c.knows(3) && !c.knows(4) && c.seat[0] == 0 && c.seat[1] == 1);
+            c.round(); check("captains: a new board, a clean start", !c.knows(0));
         }
         {   // the whole-game cards: a hand of dominoes, a word under the finger, buttons with words
             GamePhoneRoom g = room(); QuizRoom.Player a0 = join(g, "A"), a1 = join(g, "B"); g.start();
