@@ -28,7 +28,7 @@ import sa.urtv.home.S;
 public final class TrialActivity extends Activity implements sa.urtv.home.phone.PrivateScreen {   // a phone's keys never reach it: they prove nothing about the remote
     /** our real home stays in front this long after the person's Home, before this page comes back over it */
     static final int HOME_SHOWN_MS = 6_000;
-    private static final long OK_CLICK_MS = 1_500;
+    private static final long OK_CLICK_MS = 1_500, STRAY_MS = 3_000;
     private static final int MORE = 1;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -37,7 +37,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
     private Grid grid;
     private TextView clock, hint;
     private Button more;
-    private long okAt;
+    private long okAt, shownAt;
 
     @Override protected void attachBaseContext(Context b) { super.attachBaseContext(S.wrap(b)); }
 
@@ -97,6 +97,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
         if (s == HomeTrial.Stage.NONE) { finish(); return; }
         if (s == shown) return;
         shown = s;
+        shownAt = SystemClock.uptimeMillis();
         grid = null; more = null;
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -146,7 +147,11 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
             LinearLayout row = new LinearLayout(this);
             row.setGravity(Gravity.CENTER);
             more = button(S.t("أعطني وقت أكثر"), v -> { HomeTrial.LIVE.more(); time(); });
-            Button dead = button(S.t("ريموتي ما يشتغل"), v -> HomeTrial.LIVE.no());
+            Button dead = button(S.t("ريموتي ما يشتغل"), v -> {
+                long now = SystemClock.uptimeMillis();
+                if (now - okAt < OK_CLICK_MS && now - shownAt < STRAY_MS) return;   // keys still on their way from the squares, on a page that just came: not a word of the person's (a mouse always counts)
+                HomeTrial.LIVE.no();
+            });
             more.setMinWidth(dp(260)); dead.setMinWidth(dp(260));   // side by side on a 720p TV of 853 dp too
             row.addView(more); row.addView(dead);
             col.addView(row);
