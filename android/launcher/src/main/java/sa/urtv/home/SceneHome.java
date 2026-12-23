@@ -172,8 +172,8 @@ final class SceneHome extends FrameLayout {
 
     void stop() { running = false; ui.removeCallbacksAndMessages(null); }
 
-    /** the system asks for memory (Ram.trimNow): the slot not showing lets its pictures go */
-    void trim() { slots[1 - front].release(); }
+    /** the system asks for memory (Ram.trimNow): the slot not showing lets its pictures go; not while the new scene still fades in over it (the fade's end does it) */
+    void trim() { if (slots[front].box.getAlpha() >= 1f) slots[1 - front].release(); }
 
     private void schedule() {
         ui.removeCallbacksAndMessages(null);
