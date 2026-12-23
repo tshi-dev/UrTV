@@ -23,7 +23,7 @@ code = lambda s: re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
 trial, act, runner, host = code(read("HomeTrial.java")), code(read("TrialActivity.java")), code(read("SetupRunner.java")), code(read("SetupHost.java"))
 check("the trial sends no key and never opens a screen by adb while the remote is asked", "keyevent" not in trial and "keyevent" not in act)
 check("a mouse cannot do a square: they take keys, and the start needs OK", "setOnClickListener" not in act.split("class Grid")[1].split("private int dp")[0] and "SystemClock.uptimeMillis() - okAt < OK_CLICK_MS" in act and "HomeTrial.LIVE.byMouse()" in act)
-check("every stage after the switch has the way out for a mouse", 'S.t("ريموتي ما يشتغل"), v -> HomeTrial.LIVE.no()' in act)
+check("every stage after the switch has the way out for a mouse", re.search(r'S\.t\("ريموتي ما يشتغل"\), v -> \{\s*long now = SystemClock\.uptimeMillis\(\);\s*if \(now - okAt < OK_CLICK_MS && now - shownAt < STRAY_MS\) return;[^\n]*\n\s*HomeTrial\.LIVE\.no\(\);', act) is not None)   # the one press that does not count is a key's (okAt), never a mouse's
 check("the screensaver does not start over it", "PowerManager.SCREEN_BRIGHT_WAKE_LOCK" in read("SetupService.java"))   # the setup's service holds the screen for the whole run (fix7_test: no window flag of its own)
 check("every new user is offered the trial in the setup (the owner, 22 Dec 2026), or a downloaded UrTV never becomes the home; a TV of home-keep.txt is answered before it", "public boolean trialOffered(boolean tested) { return true; }" in host
       and "p.trial = !may && c.host.trialOffered(p.tested) && !c.engine.keepsOwnHome();" in runner and trial.index("c.engine.home()") < trial.index("h.trialOffered("))
@@ -91,6 +91,9 @@ check("a remote that needs one of the extra apps: all of them come back with the
 check("passed, but the adb was gone before the timer was taken back: the apps are on, and the next setup only puts the list right: nothing goes off without a trial", g("PASS_CUT") == "seen=true off=0 listed=17 then=DONE,DONE,0 more=0 mark=ok/safe community file=[]", g("PASS_CUT"))
 check("a list that failed is not written as done, and the next setup does not say its apps are off", g("HALF").endswith("saidOff=false") and "safe" not in g("HALF").split()[0], g("HALF"))
 check("adb lost in the middle of the first list: the person is told to keep «تصحيح USB» on, every time", g("OWED").startswith("true "), g("OWED"))
+act = code(read("TrialActivity.java"))
+check("a stray OK of the squares does not say «ريموتي ما يشتغل» on the page after them; a mouse always does", "if (now - okAt < OK_CLICK_MS && now - shownAt < STRAY_MS) return;" in act and "HomeTrial.LIVE.no();" in act.split("STRAY_MS) return;")[1][:60], act.count("STRAY_MS"))
+check("«السماح» without «دائماً»: the setup's own connection gives all back, and nothing stays owed (R-618)", g("ONCE") == "FAILED owed=false alarm=false off=0", g("ONCE"))
 check("a TV that does not take the timer: no app goes off", g("NO_TIMER") == "DONE off=0 ours", g("NO_TIMER"))
 check("K8, an hour after a passed trial: three short starts bring the plain page, its button gives the TV's own home back", g("LATE") == "dead held_after=3 page=true then=FAILED home=true front=true", g("LATE"))
 check("... and with the adb gone: ours holds Home and passes the press on", g("LATECUT") == "FAILED holds=true press=true front=true", g("LATECUT"))

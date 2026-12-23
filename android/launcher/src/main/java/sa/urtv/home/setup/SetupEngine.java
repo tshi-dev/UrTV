@@ -180,6 +180,16 @@ final class SetupEngine {
         return PKG.matcher(l).matches() ? l : "";
     }
 
+    static final String ROLES = "dumpsys role 2> /dev/null | grep -A 4 'name=android.app.role.HOME'";
+
+    /** who holds the HOME role now, on Android 10 to 13 too: only 14 knows the command above (four fake TVs, R-611); "" when the TV does not say */
+    String roleNow() throws IOException {
+        String h = roleHolder();
+        if (!h.isEmpty()) return h;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("holders=([A-Za-z0-9_.]+)").matcher(text(ROLES));
+        return m.find() ? m.group(1) : "";
+    }
+
     /** A value of `settings get`: null when the TV said nothing; the word «null» means «not set». */
     private String setting(String ns, String key) throws IOException {
         String t = lastLine(text("settings get " + ns + " " + key));
@@ -485,6 +495,24 @@ final class SetupEngine {
         return true;
     }
 
+    /**
+     * The TV's own home as a component; null when not known. 4.4 (R-615): many a cheap TV has Google's home in it, off or never used, and its maker's own home answers Home (and
+     * drives the remote): that one is the TV's. A home the person installed is not, as long as Google's is on.
+     */
+    String ownHome(Set<String> pk, String res) throws IOException {
+        String g = pk.contains(LAUNCHERX) ? LAUNCHERX_HOME : pk.contains(TVLAUNCHER) ? TVLAUNCHER_HOME : null;
+        if (g == null) return otherHome(pk);
+        String gp = g.substring(0, g.indexOf('/') + 1), was = journal("stock");
+        if (realHome(res) && !res.startsWith(gp) && !res.startsWith(LAUNCHERX + "/") && !res.startsWith(TVLAUNCHER + "/")) {
+            Set<String> own = packages("pm list packages -s"), off = packages("pm list packages -d");
+            if (own != null && own.contains(res.substring(0, res.indexOf('/')))) return res;
+            boolean byUs = was.startsWith(gp) && "enabled".equals(journal("stock_before"));
+            if (off != null && off.contains(gp.substring(0, gp.length() - 1)) && !byUs) return res;
+        }
+        if (res.startsWith(SELF + "/") && COMPONENT.matcher(was).matches() && realHome(was) && pk.contains(was.substring(0, was.indexOf('/')))) return was;   // ours holds Home: what an earlier switch wrote down
+        return g;
+    }
+
     static String otherHome(String query, Set<String> installed) {
         Set<String> cand = new java.util.TreeSet<>();
         for (String l : (query == null ? "" : query).split("\n")) {
@@ -670,10 +698,9 @@ final class SetupEngine {
     private Result homeSwitch(boolean trial) throws IOException {
         Set<String> pk = packages("pm list packages");
         if (pk == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فما بدّلنا الشاشة الرئيسية." + CHECK_HOME);
-        String stock = pk.contains(LAUNCHERX) ? LAUNCHERX_HOME : pk.contains(TVLAUNCHER) ? TVLAUNCHER_HOME : otherHome(pk);
+        String res = resolveHome(), stock = ownHome(pk, res);
         if (stock == null) return skipped("ما عرفنا ما الشاشة الرئيسية الأصلية لهذا التلفزيون، فتركناها كما هي." + CHECK_HOME);
         String stockPkg = stock.substring(0, stock.indexOf('/'));
-        String res = resolveHome();
         if (keepsOwnHome()) {   // R-560: a TV of home-keep.txt (the TCL Percee OTT box) never gets the switch; if ours holds Home already, the stock home gets it back
             // 4.4: where ours holds Home already and works (an update of a TV set up before the list knew it), nothing is moved: on such a TV the switch itself is the danger
             return res.startsWith(SELF + "/") && trust().mayTake() ? done(HomeKeep.OURS_STAYS) : skipped(HomeKeep.LINE);
@@ -1207,8 +1234,8 @@ final class SetupEngine {
         if (!stock.isEmpty() && COMPONENT.matcher(stock).matches()) return stock;
         Set<String> pk = packages("pm list packages");
         if (pk == null) return "";
-        String other = pk.contains(LAUNCHERX) || pk.contains(TVLAUNCHER) ? null : otherHome(pk);
-        return pk.contains(LAUNCHERX) ? LAUNCHERX_HOME : pk.contains(TVLAUNCHER) ? TVLAUNCHER_HOME : other != null ? other : "";
+        String own = ownHome(pk, resolveHome());
+        return own != null ? own : "";
     }
 
     /**
@@ -1223,13 +1250,17 @@ final class SetupEngine {
         if (was.trust.mayAnswer() || !was.trust.same(trust())) return skipped(NOT_OWED);
         String stock = stockHome();
         if (stock.isEmpty()) return failed("ما عرفنا الشاشة الرئيسية الأصلية لهذا التلفزيون. افتح إعدادات التلفزيون، التطبيقات، ثم التطبيقات الافتراضية.");
-        if (!homes.back(was, stock, journalHolder(), true)) return failed(homes.stockShut ? STOCK_NOT_SEEN : "حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
+        boolean home = homes.back(was, stock, journalHolder(), true);
+        String notYet = homes.stockShut ? STOCK_NOT_SEEN : "حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.";
+        if (!home && !was.trust.same(trust())) return failed(notYet);
+        // the apps come on whether Home was read back or not: the remote, or the TV's own home, may be waiting for one of them
         List<String> ledger = turnedOff(store);
         for (String p : ledger) sh.run("pm enable " + p);
         Set<String> off = ledger.isEmpty() ? new HashSet<>() : packages("pm list packages -d");
         if (off != null) for (String p : ledger) if (off.contains(p)) sh.run("pm enable --user 0 " + p);
         if (off != null && !ledger.isEmpty()) off = packages("pm list packages -d");
         if (off == null) return failed("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً.");
+        if (!home) return failed(notYet);
         if (!was.trust.same(trust())) return skipped(NOT_OWED);   // another try paid it, and the list may be a new setup's
         ledger.retainAll(off);
         store.put("disabled-by-us.txt", ledger.isEmpty() ? "" : String.join("\n", ledger) + "\n");
@@ -1255,8 +1286,8 @@ final class SetupEngine {
         if (stock.isEmpty() || !COMPONENT.matcher(stock).matches()) {
             Set<String> pk = packages("pm list packages");
             if (pk == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فلم نمسّ الشاشة الرئيسية. جرّب «تراجع» مرة ثانية.");
-            String other = pk.contains(LAUNCHERX) || pk.contains(TVLAUNCHER) ? null : otherHome(pk);
-            stock = pk.contains(LAUNCHERX) ? LAUNCHERX_HOME : pk.contains(TVLAUNCHER) ? TVLAUNCHER_HOME : other != null ? other : "";
+            String own = ownHome(pk, was.home);
+            stock = own != null ? own : "";
         }
         if (!stock.isEmpty()) {
             if (!homes.back(was, stock, journalHolder(), true)) problems.add("لم نتأكد من رجوع الشاشة الرئيسية الأصلية؛ تركنا مفتاح الأمان يعيد المحاولة. إن لم تظهر فاضغط «تراجع» مرة ثانية.");

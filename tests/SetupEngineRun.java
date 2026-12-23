@@ -32,7 +32,7 @@ public class SetupEngineRun {
         String device = "testdevice", buildId = "TEST.1234";   // R-560: home-keep.txt matches these
         boolean stockNeverShows;   // 4.4: the TV's own home does not come up
         boolean silent, dashFailsMarker, wizardAnswersHome, wizardOwnsWifi, castInWizard, nokia, refuseSwitch, noRoleManager, emptyResolve;
-        boolean roleRejected, homeRejected, ignoreRoleBack, appopRefused;
+        boolean roleRejected, homeRejected, ignoreRoleBack, roleStays, oldRoleCmd, appopRefused;
         String exactAlarm = "default";
         String maker = "Google", adbPort = "", bucket = "10", bootId = "boot-1";
         int reboots;
@@ -203,11 +203,13 @@ public class SetupEngineRun {
             if (c.startsWith("dumpsys accessibility")) return extrasBound() ? (makerNamesService ? "  Bound services:{Service[label=x, component=ComponentInfo{sa.urtv.extras/sa.urtv.home.ExtrasA11yService}]}\n" : "     Bound services:{Service[label=إضافات تلفزيونك, feedbackType[FEEDBACK_GENERIC], capabilities=1, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=0, requestA11yBtn=false]}\n") : "  Bound services:{}\n";
             if (c.startsWith("am start -a android.settings.SETTINGS")) { top = "com.android.tv.settings/.MainSettings"; return ""; }
             if (c.startsWith("settings delete ")) { String[] w = c.split(" "); settings.remove(w[2] + "/" + w[3]); return ""; }
+            if (c.startsWith("dumpsys role")) return noRoleManager ? "" : "        name=android.app.role.HOME\n        fallback_enabled=true\n        holders=" + roleHolder + "\n";
+            if (oldRoleCmd && c.startsWith("cmd role get-role-holders")) return "Unknown command: get-role-holders\n";   // Android 10 to 13
             if (c.startsWith("cmd role get-role-holders")) return noRoleManager ? "" : roleHolder + "\n";
             if (c.startsWith("cmd role add-role-holder")) {
                 String who = c.substring(c.lastIndexOf(' ') + 1);
                 if (roleRejected && who.equals("sa.urtv.home")) return "Error\n";
-                if (ignoreRoleBack && !who.equals("sa.urtv.home")) return "";
+                if ((ignoreRoleBack || roleStays) && !who.equals("sa.urtv.home")) return "";
                 roleHolder = who;
                 return "";
             }
@@ -473,6 +475,20 @@ public class SetupEngineRun {
         // O3 (R-611): the TV opens its own home while the role is still ours (Android 12 and later): the give-back takes the role from us too
         FakeTv tk31 = tv(); tk31.refuseSwitch = true; tk31.roleHolder = "sa.urtv.home"; Mem mk31 = new Mem(); mk31.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.FAILED).text());
         line("O3 opens=" + tk31.home() + " " + engine(tk31, mk31, new Dead(), new ArrayList<>()).rescueBack().status + " role=" + tk31.roleHolder);
+        FakeTv tk34 = tv(); tk34.refuseSwitch = true; tk34.oldRoleCmd = true; tk34.roleHolder = "sa.urtv.home"; Mem mk34 = new Mem(); mk34.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.FAILED).text());
+        line("O3b " + engine(tk34, mk34, new Dead(), new ArrayList<>()).rescueBack().status + " role=" + tk34.roleHolder);
+        // O6 (R-615): Google's home is on the TV and off, the maker's own answers Home: that one is the TV's own. A TV where we turned Google's off, or where ours holds Home: as it was
+        FakeTv tk35 = tv(); tk35.stockPkg = "com.maker.desk"; tk35.roleHolder = "com.maker.desk"; tk35.installed.add("com.maker.desk"); tk35.installed.add("com.google.android.apps.tv.launcherx"); tk35.off.add("com.google.android.apps.tv.launcherx");
+        Mem mk35 = new Mem(); SetupEngine ek35 = engine(tk35, mk35, new Dead(), new ArrayList<>());
+        String own35 = ek35.stockHome(); mk35.put("home-switch.json", "{\"state\": \"done\", \"stock\": \"\", \"stock_before\": \"\"}");
+        tk35.off.remove("com.google.android.apps.tv.launcherx");
+        line("O6 " + own35 + " personsOwn=" + ek35.stockHome());
+        // O4: a role that does not move is not called given back. O5: the TV's own home does not come up: the apps come on all the same, and it is tried again
+        FakeTv tk32 = tv(); tk32.refuseSwitch = true; tk32.roleStays = true; tk32.roleHolder = "sa.urtv.home"; Mem mk32 = new Mem(); mk32.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.FAILED).text());
+        line("O4 opens=" + tk32.home() + " " + engine(tk32, mk32, new Dead(), new ArrayList<>()).rescueBack().status + " role=" + tk32.roleHolder);
+        FakeTv tk33 = tv(); tk33.roleHolder = "sa.urtv.home"; tk33.stockNeverShows = true; tk33.top = "com.example/.Other"; tk33.installed.add("com.tcl.vendor"); tk33.off.add("com.tcl.vendor");
+        Mem mk33 = new Mem(); mk33.put(HomeTrust.FILE, HomeTrust.of(HomeTrust.State.FAILED).text()); mk33.put("disabled-by-us.txt", "com.tcl.vendor\n");
+        line("O5 " + engine(tk33, mk33, new Dead(), new ArrayList<>()).rescueBack().status + " off=" + tk33.off.contains("com.tcl.vendor") + " role=" + tk33.roleHolder);
         // Q2 (R-608): Android 11 ends our app when its install permission changes: never sent there, by the setup nor by the undo (each of a new engine: a run that went on after a restart)
         String kills = "";
         for (String v : new String[] {"29", "30", "31"}) {

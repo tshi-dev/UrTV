@@ -213,6 +213,10 @@ public class ExtrasA11yService extends AccessibilityService {
                     pinWatch.replaced(pkg); endSession();
                 }
                 if (!taught.isEmpty()) lookGone();
+                LOOKS.execute(() -> {   // a TV's own home turned on or off while we run (the update from 4.3.8 turns Google TV's on again)
+                    final Set<String> homes = stockHomeActivities(ExtrasA11yService.this);
+                    main.post(() -> { if (running != ExtrasA11yService.this || homes.equals(stockHomes)) return; stockHomes = homes; stockPackages = HomeWatch.packages(homes); filterKeys(); });
+                });
             }
         };
         IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_OFF), apps = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
@@ -497,6 +501,10 @@ public class ExtrasA11yService extends AccessibilityService {
         boolean fight = before == null || before.equals(HOME_PKG);   // 4.4 R2g: the stock home over OUR home is a fight; over another app, the person's press
         boolean bring = homeScreen && watch.decide(on, pkg, cls, stockHomes, chosen || wantedNow, now, fight);
         early = starting && homeScreen && !bring;
+        if (!homeScreen && on && (chosen || wantedNow) && HomeWatch.bringAgain(pkg, pkg, broughtAt, broughtAgain, now)) {
+            broughtAgain = true;   // R-616: the stock home's own notice, put over ours right after our bring (Android TV Home's first-days dialogs): nobody asked for it; once
+            if (bringOurs(22)) return;
+        }
         watchLog(fight ? 23 : 24);
         // fixed words only (the log never names a package or a class): which rule matched, then the decision
         watchLog(stockHomes.contains(pkg + "/" + cls) ? 6 : homeScreen ? 7 : 8);

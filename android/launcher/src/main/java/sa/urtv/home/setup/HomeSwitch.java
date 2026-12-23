@@ -128,7 +128,7 @@ final class HomeSwitch {
         if (!s.trust.same(store.trust())) return false;
         String stockPkg = pkg(stock), back = holder.isEmpty() ? stockPkg : holder;
         if (helpers) for (String h : SetupLists.HOME_HELPERS) e.run("pm enable " + h);
-        e.run("pm enable " + SetupEngine.WRAITH);
+        if (!"disabled".equals(e.journal("wizard_before"))) e.run("pm enable " + SetupEngine.WRAITH);   // off when the TV came to us: the maker's doing, and it would ask for Home
         e.run("pm enable " + stockPkg);
         if (!back.equals(stockPkg)) e.run("pm enable " + back);
         Set<String> off = e.packages("pm list packages -d");
@@ -136,7 +136,10 @@ final class HomeSwitch {
         String h = e.resolveHome();
         if (SetupEngine.realHome(h) && !pkg(h).equals(pkg(s.home)) && (s.home.isEmpty() || !pkg(h).equals(back))) {   // not ours: it stays
             // 4.4 (R-611): from Android 12 on the TV may open its own home while the role is still ours: the role goes back to the home that opens already
-            if (pkg(h).equals(back) && !off.contains(back) && SetupEngine.SELF.equals(e.roleHolder())) e.run("cmd role add-role-holder --user 0 android.app.role.HOME " + back);
+            if (pkg(h).equals(back) && !off.contains(back) && SetupEngine.SELF.equals(e.roleNow())) {
+                e.run("cmd role add-role-holder --user 0 android.app.role.HOME " + back);
+                if (SetupEngine.SELF.equals(e.roleNow())) return false;   // read back: with the role still ours the next start may open ours again
+            }
             return !off.contains(stockPkg);
         }
         // before Home is moved the TV's own home must be on and seen in front; else ours stays where it is (never a TV with no home that works)

@@ -87,6 +87,7 @@ public final class HomeState {
         final android.content.pm.PackageManager pm = c.getPackageManager();
         return HomeSwitch.pay(new FileStore(c), book(c), new HomeSwitch.Tv() {
             @Override public String home() {
+                if (sa.urtv.home.ExtrasWords.ROLE_OURS.equals(sa.urtv.home.Extras.homeRole(c))) return SetupEngine.HOME_ACTIVITY;   // R-611: another home may open while the role is still ours
                 android.content.pm.ResolveInfo r = pm.resolveActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
                 return r == null || r.activityInfo == null ? "" : r.activityInfo.packageName + "/" + r.activityInfo.name;
             }

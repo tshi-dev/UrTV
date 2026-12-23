@@ -209,6 +209,7 @@ final class HomeTrial {
         c.host.trialFail(id, step);            // FAILED is written, the add-on told, the TV's own home opened, and the rescue goes on by itself from here
         c.runner.wantScreen();
         SetupEngine.Result back = c.engine.rescueBack();   // the same give-back at once over the connection that is open now
+        if (back.status == SetupEngine.Status.DONE) c.host.trialBack();   // the rescue's own connection may never open: «السماح» without «دائماً» counts for this one only (R-618)
         if (SetupRunner.appsOwed(c) && back.status != SetupEngine.Status.DONE && c.engine.trust().owed()) c.out.line(SetupRunner.KEEP_USB);
         return said(c, SetupEngine.Status.FAILED, why);
     }

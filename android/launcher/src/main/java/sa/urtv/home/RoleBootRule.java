@@ -33,10 +33,10 @@ public final class RoleBootRule {
 
     /**
      * 4.4 (R-609): Android 8 and 9 have no HOME role, and where the TV's own home asks for Home first Android names that one also right after it was given to ours; the add-on's watch is what
-     * brings ours there. So the same name as at the moment the remote's trial passed is no loss: nobody took anything.
+     * brings ours there. So it is on a later Android whose role did not take ours (a Google TV that refuses it). So the same name as at the moment the remote's trial passed is no loss: nobody took anything.
      * @param holder what Android opens for HOME now   @param atPass what it named when the trial passed ("" or null: ours, or no trial)
      */
-    public static boolean neverOurs(int sdk, String holder, String atPass) { return sdk < 29 && holder != null && !holder.isEmpty() && holder.equals(atPass); }
+    public static boolean neverOurs(String holder, String atPass) { return holder != null && !holder.isEmpty() && holder.equals(atPass); }
 
     /** who took Home from ours: nobody real holds it (the chooser, the setup wizard, a settings stand-in), the person, the TV, or it is not known */
     public static final int NOBODY = 0, PERSON = 1, TV = 2, DOUBT = 3;

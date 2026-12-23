@@ -256,10 +256,11 @@
 
         <!-- «إعداد تلفزيوني»: the setup done by the TV itself over its own local adb, no computer. A launcher entry of its own (apps row), so it is there
              right after the APK is installed with the TV's Downloader app, before this app is Home. Nothing outside the app can start the run: the
-             buttons are on this screen. -->
+             buttons are on this screen. Its task is its own (R-617): our home came into it, and the icon then showed the home instead of the setup. -->
         <activity
             android:name=".setup.SetupActivity"
             android:exported="true"
+            android:taskAffinity="sa.urtv.home.setup"
             android:label="إعداد تلفزيوني"
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar">

@@ -37,7 +37,7 @@ check("a fresh install asks once (Prefs: nothing saved yet, or a restore still p
       "if (lost || sp.getAll().size() <= 1 || SettingsCopy.pending(c)) SettingsCopy.restoreSoon(c, sp.getAll().keySet(), lost);" in prefs
       and "SettingsCopyRule.shouldRestore(ownKeys, seen.getBoolean(TRIED, false))" in sc and "if (vals == null) return;" in sc and "if (!e.commit()) return;" in sc)
 check("the export says nothing while a fresh install has not asked yet (the home never keeps its defaults over the person's settings)",
-      "if (busy || c.getSharedPreferences(\"hub_seen\", Context.MODE_PRIVATE).getBoolean(PENDING, false)) return null;" in sc)
+      "if (BUSY.get() || c.getSharedPreferences(\"hub_seen\", Context.MODE_PRIVATE).getBoolean(PENDING, false)) return null;" in sc)
 check("F137: a settings file the TV lost (its city gone, the kept one there) asks the home too, and the kept city stays",
       'boolean lost = !sp.contains("cityName") && CityKeep.restore(c, sp);' in prefs and "if (!pending && !lost && !SettingsCopyRule.shouldRestore(" in sc
       and "boolean keepOwn = lost || pending || tries > 1;" in sc and "if (keepOwn && SettingsCopyRule.staysOwn(v.getKey(), sp.contains(v.getKey()))) continue;" in sc)
