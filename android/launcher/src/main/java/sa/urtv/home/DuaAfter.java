@@ -12,7 +12,7 @@ import java.io.InputStream;
  * none played. The card is a view of the home itself, so it is never over another app.
  */
 final class DuaAfter {
-    static final long AFTER = 4 * 60_000L, STAY = 5 * 60_000L;
+    static final long AFTER = 4 * 60_000L, STAY = 5 * 60_000L, EARLY = 10 * 60_000L;
     /** the prayers' numbers (PrayerTimes) in the order of due()'s times */
     static final int[] IDS = {0, 2, 3, 4, 5};
 
@@ -29,16 +29,34 @@ final class DuaAfter {
         live = prayer;
     }
 
-    /** the prayer whose dua shows now, -1 for none. hide: the prayers that do not show on the screen (PrayerScreen's mask) */
-    static int due(long now, long[] at, int hide) { return due(now, at, hide, live, ended, endedAt); }
+    /**
+     * The dua that shows now as its id, null for none. at: the five of today, then last night's Isha (0: not asked for): one just before midnight has its
+     * adhan's end, or the minutes after it, in the new day. hide: the prayers that do not show on the screen (PrayerScreen's mask)
+     */
+    static String due(long now, long[] at, int hide) { return due(now, at, hide, live, ended, endedAt); }
 
-    static int due(long now, long[] at, int hide, int live, int ended, long endedAt) {
-        if (live >= 0) return -1;
-        for (int i = 0; i < IDS.length && i < at.length; i++) {
-            long from = ended == IDS[i] && now - endedAt < 3600_000L ? Math.max(at[i], endedAt) : at[i] + AFTER;
-            if (now >= from && now < from + STAY) return (hide >> IDS[i] & 1) != 0 ? -1 : IDS[i];
+    static String due(long now, long[] at, int hide, int live, int ended, long endedAt) {
+        if (live >= 0) return null;
+        for (int i = 0; i < at.length; i++) {
+            if (at[i] <= 0) continue;
+            int p = IDS[Math.min(i, 4)];
+            boolean here = ended == p && now - endedAt < 3600_000L && endedAt > at[i] - EARLY;   // this TV's adhan of this very prayer, not one tried hours before it
+            long from = here ? Math.max(at[i], endedAt) : at[i] + AFTER;
+            if (now >= from && now < from + STAY) return (hide >> p & 1) != 0 ? null : id(p, at[i]);
         }
-        return -1;
+        return null;
+    }
+
+    /** a prayer of a day by its own moment, so midnight does not make another of it */
+    static String id(int prayer, long at) { return prayer + "@" + at; }
+
+    static int prayer(String id) { return Integer.parseInt(id.substring(0, id.indexOf('@'))); }
+
+    /** the same prayer of the same day: its moment may move by minutes between two readings (the correction that comes from the network) */
+    static boolean same(String a, String b) {
+        if (a == null || b == null) return false;
+        try { return prayer(a) == prayer(b) && Math.abs(Long.parseLong(a.substring(a.indexOf('@') + 1)) - Long.parseLong(b.substring(b.indexOf('@') + 1))) < 12 * 3600_000L; }
+        catch (RuntimeException e) { return false; }
     }
 
     /** the dua's words, "" when the file is not there (an app built without the page): no card then */
