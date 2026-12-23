@@ -54,8 +54,8 @@ check("once: marked seen when the bar was on screen 4 s or more and the person l
       and "static final int VERSION = 1" in read(HOME / "OverlayOfferRule.java"))
 check("«شغّلها» opens the add-on's own offer for the overlay, behind the TV-settings lock", 'Extras.intent(this, overlayForKey ? "settingskey" : "overlay")' in main and "ParentalPolicy.PILL_TV_SETTINGS" in main.split("nudgeIsOverlay) { launchGuarded")[1][:80])
 check("the bar says what is missing and the way (R2), and has English words",
-      "«فوق تطبيق آخر» صار في «إضافات تلفزيونك»" in main
-      and "«فوق تطبيق آخر» صار في «إضافات تلفزيونك»: شغّلها ليبقى التنبيه فوق التطبيق\t" in read(ROOT / "i18n/en/home.tsv") and "\nشغّلها\t" in read(ROOT / "i18n/en/home.tsv"))
+      "التنبيه فوق تطبيق آخر صار في إضافات تلفزيونك" in main
+      and "التنبيه فوق تطبيق آخر صار في إضافات تلفزيونك: شغّلها عشان يبقى يظهر لك\t" in read(ROOT / "i18n/en/home.tsv") and "\nشغّلها\t" in read(ROOT / "i18n/en/home.tsv"))
 # R-564 (report 843: the remote's Settings key works on our home, not inside YouTube): outside our home only the add-on's service catches it (SettingsKey,
 # Android 9+). The same bar tells it once (its own versioned flag) to whoever has the add-on missing or off; never with a stock home on, in kids mode or a setup
 rule = read(HOME / "OverlayOfferRule.java")
@@ -72,9 +72,9 @@ check("R-564: seen (answered, «لاحقاً», or 4 s on screen) writes the Set
       "if (forKey) e.putInt(OverlayOfferRule.KEY_KEY, OverlayOfferRule.KEY_VERSION).apply();" in main and "final boolean forKey = overlayForKey;" in main)
 # 4.4: the same offer now names every button the add-on is needed for (YouTube, Netflix, Settings), not the Settings key alone
 check("R-564: the bar's words, the offer screen's lead, and their English",
-      'overlayForKey ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج «إضافات تلفزيونك»")' in main
+      'overlayForKey ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج إضافات تلفزيونك")' in main
       and '"settingskey".equals(what) ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات)")' in read(HOME / "ExtrasActivity.java")
-      and "أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج «إضافات تلفزيونك»\t" in read(ROOT / "i18n/en/home.tsv"))
+      and "أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج إضافات تلفزيونك\t" in read(ROOT / "i18n/en/home.tsv"))
 cl = read(ROOT / "CHANGELOG.md")
 sec = cl[cl.index("## 4.4"):cl.index("## 4.3.5")]
 check("the 4.4 changelog says whoever used «فوق تطبيق آخر» must turn «إضافات تلفزيونك» on again, and where, in Arabic then English",

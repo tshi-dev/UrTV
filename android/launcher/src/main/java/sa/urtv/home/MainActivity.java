@@ -2240,7 +2240,7 @@ public class MainActivity extends Activity {
         wireFocus();
         if (simpleApps == 0 && IconsNote.due(Dock.prefs(this).getBoolean(IconsNote.KEY, false), resumed && !isFinishing(), homeGrid(), rest.size())) {   // report 847: once, where the other apps went
             Dock.prefs(this).edit().putBoolean(IconsNote.KEY, true).apply();
-            Toast.makeText(this, S.t("باقي تطبيقاتك في «كل التطبيقات» آخر الصف"), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, S.t("باقي تطبيقاتك في كل التطبيقات، آخر الصف"), Toast.LENGTH_LONG).show();
         }
         if (!dock.isEmpty()) { title.setText(dock.get(0).label); setGlow(dock.get(0).color); }
         focusPkgAfter = keepPkg;   // FocusKeep: the same app gets the focus back once its tile exists (a grid app comes with its row, addGridRows)
@@ -3394,7 +3394,7 @@ public class MainActivity extends Activity {
             }
             if (nudgeIsOverlay) { launchGuarded(ParentalPolicy.PILL_TV_SETTINGS, Extras.intent(this, overlayForKey ? "settingskey" : "overlay"), "إضافات تلفزيونك"); overlayAfterOffer(); return; }   // 4.4: the add-on's own offer for «فوق تطبيق آخر»; the bar is done either way
             if (nudgeIsExtras) {   // 4.4: we heal it where we may write the list; else the TV's accessibility settings, behind the sleep lock
-                if (A11yHeal.canHeal(this)) { A11yHeal.check(getApplicationContext(), "fix-nudge"); android.widget.Toast.makeText(this, S.t("شغّلنا «إضافات تلفزيونك» من جديد"), android.widget.Toast.LENGTH_LONG).show(); handler.postDelayed(() -> updateHomeNudge(false), 4000); return; }
+                if (A11yHeal.canHeal(this)) { A11yHeal.check(getApplicationContext(), "fix-nudge"); android.widget.Toast.makeText(this, S.t("شغّلنا إضافات تلفزيونك من جديد"), android.widget.Toast.LENGTH_LONG).show(); handler.postDelayed(() -> updateHomeNudge(false), 4000); return; }
                 android.widget.Toast.makeText(this, S.tv(ExtrasActivity.STUCK_FIX), android.widget.Toast.LENGTH_LONG).show();
                 launchGuarded(ParentalPolicy.SLEEP_ACCESSIBILITY, new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS), "إعدادات التلفزيون");
                 return;
@@ -3813,7 +3813,7 @@ public class MainActivity extends Activity {
         else if (askDoctor) nudgeAsk.setText(doctorCodeShown ? S.t("افتح Downloader واكتب الرمز") + " " + doctorOn.code : S.t("ساعدنا نحسّن UrTV، ثبّت فحص تلفزيونك، مجاني"));
         else if (askLite) nudgeAsk.setText(S.tv(LiteOfferStore.ASK));
         else if (askWhatsNew) nudgeAsk.setText(S.t("تحدّث تلفزيونك ✨ شوف وش الجديد"));
-        else if (askUpdate) nudgeAsk.setText(card.line); else if (askExtras) nudgeAsk.setText(S.tv(ExtrasActivity.STUCK_FIX)); else if (askOverlay) nudgeAsk.setText(overlayForKey ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج «إضافات تلفزيونك»") : S.t("«فوق تطبيق آخر» صار في «إضافات تلفزيونك»: شغّلها ليبقى التنبيه فوق التطبيق")); else if (askCity) nudgeAsk.setText(S.tv(CITY_ASK));
+        else if (askUpdate) nudgeAsk.setText(card.line); else if (askExtras) nudgeAsk.setText(S.tv(ExtrasActivity.STUCK_FIX)); else if (askOverlay) nudgeAsk.setText(overlayForKey ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج إضافات تلفزيونك") : S.t("التنبيه فوق تطبيق آخر صار في إضافات تلفزيونك: شغّلها عشان يبقى يظهر لك")); else if (askCity) nudgeAsk.setText(S.tv(CITY_ASK));
         nudgeAsk.setVisibility(askStock || askUpdate || askExtras || askOverlay || askResume || askWhatsNew || askLite || askCity || askDoctor || notice != null ? View.VISIBLE : View.GONE);
         nudgeCard.setVisibility(noticeFixed ? View.GONE : View.VISIBLE);
         nudgeLater.setVisibility(notice != null ? View.GONE : View.VISIBLE);
@@ -4153,7 +4153,7 @@ public class MainActivity extends Activity {
             if (kidsNoEdit()) return true;
             guarded(ParentalPolicy.MENU_ARRANGE, null, S.t("ترتيب كل التطبيقات"), () -> {
                 Dock.resetAppsOrder(this);   // its broadcast builds the grid again, by name
-                Toast.makeText(this, S.t("رجع ترتيب «كل التطبيقات» للأصل (حسب الاسم)"), Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, S.t("رجع ترتيب كل التطبيقات للأصل (حسب الاسم)"), Toast.LENGTH_SHORT).show();
             });
             return true;
         }
@@ -4302,7 +4302,7 @@ public class MainActivity extends Activity {
                 handler.postDelayed(appsUndoExpiry, FavEdit.UNDO_MS + 50);
                 break;
             case AppsEdit.FAVOURITES_FULL:
-                Toast.makeText(this, S.t("المفضلة ممتلئة (%s تطبيقات): احذف واحدًا منها بـ«تعديل المفضلة» أولاً", arabicDigits(String.valueOf(MAX_DOCK))), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, S.t("المفضلة ممتلئة (%s تطبيقات): احذف واحدًا منها أولاً من تعديل المفضلة", arabicDigits(String.valueOf(MAX_DOCK))), Toast.LENGTH_LONG).show();
                 break;
             case AppsEdit.TO_FAVOURITES: {
                 List<String> to = e.toFavourites();
@@ -4546,7 +4546,7 @@ public class MainActivity extends Activity {
                 if (inDock && dock.size() <= MIN_DOCK) { toast(S.t("المفضلة لا تقل عن %s", arabicDigits(String.valueOf(MIN_DOCK)))); return; }
                 if (inDock) { dock.remove(pkg); saveDock(dock, dock.isEmpty() ? null : dock.get(Math.max(0, i - 1))); }
                 Dock.hideOrShow(this, Collections.singletonList(pkg), true);   // back from «تعديل التطبيقات» ← «المخفية»
-                toast(S.t("أُخفي، ويرجع من الإعدادات: «التطبيقات المخفية»"));   // 4.3.4: the old line named a button the menu does not have
+                toast(S.t("أُخفي. ترجّعه من التطبيقات المخفية في الإعدادات"));   // 4.3.4: the old line named a button the menu does not have
             };
         }
         ParentalPolicy.State family = Parental.state(this);
@@ -5105,7 +5105,7 @@ public class MainActivity extends Activity {
             ConfigSnapshot.expire();
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
-                if (ok) card.moved(); else { if (resumed) toast(S.t("ما انحفظ. حدّث «شاشة التوقف» وجرّب مرة ثانية")); card.undo(); }
+                if (ok) card.moved(); else { if (resumed) toast(S.t("ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية")); card.undo(); }
             });
         }, "cards-order").start();
     }
@@ -5244,7 +5244,7 @@ public class MainActivity extends Activity {
         for (int m : SleepTimer.MINUTES) rows.add(inputRow(S.t("%s دقيقة", arabicDigits(String.valueOf(m))), () -> SleepTimer.start(this, m)));
         if (SleepTimer.minutesLeft(this) > 0) rows.add(inputRow(S.t("إلغاء"), () -> SleepTimer.start(this, 0)));
         if (!Extras.enabled()) {   // without «إضافات تلفزيونك» the end only stops the sound and brings the screensaver: say so, and offer it (4.3.3)
-            rows.add(inputRow(S.t("لإطفاء الشاشة: «إضافات تلفزيونك»"), () -> launchGuarded(ParentalPolicy.SLEEP_ACCESSIBILITY, Extras.intent(this, "sleep"), "إعدادات التلفزيون")));
+            rows.add(inputRow(S.t("إطفاء الشاشة يحتاج إضافات تلفزيونك"), () -> launchGuarded(ParentalPolicy.SLEEP_ACCESSIBILITY, Extras.intent(this, "sleep"), "إعدادات التلفزيون")));
         }
         for (TextView r : rows) {
             r.setOnClickListener(v -> { pw.dismiss(); ((Runnable) v.getTag()).run(); });

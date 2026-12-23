@@ -41,7 +41,7 @@ public class ExtrasActivity extends Activity {
     private TextView state, button;
     private boolean healTried;
     /** 4.4: the one fix when the add-on is turned on in the TV's list but Android does not run it */
-    static final String STUCK_FIX = S.n("«إضافات تلفزيونك» مفعّلة لكن التلفزيون ما شغّلها: أطفئها وشغّلها من جديد في «تسهيل الاستخدام»");
+    static final String STUCK_FIX = S.n("إضافات تلفزيونك مفعّلة لكن التلفزيون ما شغّلها: أطفئها وشغّلها من جديد من تسهيل الاستخدام");
     private boolean registered, working, askedSource, sentToSettings;
     /** «فوق تطبيق آخر» asked for the add-on: what matters is its «الظهور فوق التطبيقات» permission, not its accessibility service; the answer of the last ask (a thread) */
     private boolean forOverlay;
@@ -53,7 +53,7 @@ public class ExtrasActivity extends Activity {
             if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
                 Intent screen = i.getParcelableExtra(Intent.EXTRA_INTENT);
                 try {
-                    if (screen != null) { startActivity(screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); say(S.t("وافق على التثبيت في الشاشة التي ظهرت، ولو قال Play Protect شيئاً اضغط «تثبيت على أي حال»")); return; }
+                    if (screen != null) { startActivity(screen.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); say(S.t("وافق على التثبيت في الشاشة اللي ظهرت، ولو سألك Play Protect اختر تثبيت على أي حال")); return; }
                 } catch (RuntimeException e) { Log.w(TAG, "confirm: " + e.getClass().getSimpleName()); }
                 failed();
                 return;
@@ -76,8 +76,8 @@ public class ExtrasActivity extends Activity {
 
     /** the line that names what asked for the add-on */
     static String lead(String what) {
-        String f = "sleep".equals(what) ? S.t("«إطفاء الشاشة»") : "type".equals(what) ? S.t("«الكتابة من الجوال»") : "keys".equals(what) ? S.t("«أزرار الجوال داخل التطبيقات»") : "pin".equals(what) ? S.t("«الرمز مع أزرار الريموت»") : "overlay".equals(what) ? S.t("«فوق تطبيق آخر»") : "settingskey".equals(what) ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات)") : S.t("هذه الميزة");
-        return S.t("%s تحتاج إضافة صغيرة منّا اسمها «إضافات تلفزيونك». فيها أربع ميزات:", f);
+        String f = "sleep".equals(what) ? S.t("إطفاء الشاشة") : "type".equals(what) ? S.t("الكتابة من الجوال") : "keys".equals(what) ? S.t("أزرار الجوال داخل التطبيقات") : "pin".equals(what) ? S.t("الرمز مع أزرار الريموت") : "overlay".equals(what) ? S.t("التنبيه فوق تطبيق آخر") : "settingskey".equals(what) ? S.t("أزرار الريموت (يوتيوب، نتفليكس، الإعدادات)") : S.t("هذه الميزة");
+        return S.t("عشان %s تحتاج إضافة صغيرة منّا، وتجيك معها:", f);
     }
 
     private Typeface font(String f) { try { return Typeface.createFromAsset(getAssets(), "fonts/" + f + ".otf"); } catch (RuntimeException e) { return null; } }
@@ -98,12 +98,12 @@ public class ExtrasActivity extends Activity {
             + S.t("٢. الكتابة من الجوال داخل التطبيقات الثانية، ومؤقت النوم يطفي الشاشة.") + "\n"
             + (KeyButton.mayFilter() ? S.t("٣. زر الإعدادات في الريموت يشتغل وأنت تشاهد فيديو HDR.") : S.t("٣. التطبيق المقفل يطلب الرمز لو فتحه زر في الريموت.")) + "\n"
             + S.t("٤. تنبيه المباراة والإقامة يظهر فوق التطبيق الذي تشاهده."), 17, look.text, "Thmanyah-Regular", start), lp(10));
-        TextView warn = text(S.t("عند التثبيت ممكن يقول Play Protect إن التطبيق «يطلب بيانات حساسة». هذا لأن الإضافة تستخدم «تسهيل الاستخدام» لتعرف أي تطبيق قدامك فقط: ما تقرأ اللي تكتبه ولا ترسل شيئاً. اضغط «تثبيت على أي حال»."),
+        TextView warn = text(S.t("لو سألك Play Protect اختر تثبيت على أي حال. يسأل لأن الإضافة تستخدم تسهيل الاستخدام عشان تعرف أي تطبيق قدامك، وما تقرأ اللي تكتبه ولا ترسل شيئاً."),
             17, look.text, "Thmanyah-Regular", start);
         warn.setBackground(GlassPaint.fill(this, look.panel, Theme.RADIUS_BUTTON_DP, look.line));
         warn.setPadding(dp(16), dp(10), dp(16), dp(10));
         col.addView(warn, lp(16));
-        col.addView(text(S.t("بعد التثبيت نفتح لك «تسهيل الاستخدام» لتشغّل «إضافات تلفزيونك». تقدر تحذفها متى ما تبي، وتلفزيونك يشتغل بدونها."), 17, look.sub, "Thmanyah-Regular", start), lp(10));
+        col.addView(text(S.t("بعدها نفتح لك تسهيل الاستخدام عشان تشغّلها. تقدر تحذفها متى ما تبي، وتلفزيونك يشتغل بدونها."), 17, look.sub, "Thmanyah-Regular", start), lp(10));
         state = text("", 17, look.accent, "Thmanyah-Regular", start);
         col.addView(state, lp(10));
         LinearLayout row = new LinearLayout(this);
@@ -156,10 +156,10 @@ public class ExtrasActivity extends Activity {
     /** the button says what is next: install, or turn the service on; once it runs, the screen closes */
     private void refresh() {
         if (working) return;
-        if (!Extras.installed(this)) { button.setText(S.t("ثبّت الإضافة")); if (forOverlay) state.setText(S.t("«فوق تطبيق آخر» يحتاج «إضافات تلفزيونك» وهي غير مثبّتة")); return; }
+        if (!Extras.installed(this)) { button.setText(S.t("ثبّت الإضافة")); if (forOverlay) state.setText(S.t("التنبيه فوق تطبيق آخر يحتاج إضافات تلفزيونك، وهي غير مثبّتة")); return; }
         if (forOverlay) {   // the notice needs the add-on's «الظهور فوق التطبيقات», not its accessibility service
             if (canDraw) {
-                android.widget.Toast.makeText(this, S.t("«فوق تطبيق آخر» جاهز"), android.widget.Toast.LENGTH_LONG).show();
+                android.widget.Toast.makeText(this, S.t("التنبيه فوق تطبيق آخر جاهز"), android.widget.Toast.LENGTH_LONG).show();
                 finish();
                 return;
             }
@@ -168,30 +168,30 @@ public class ExtrasActivity extends Activity {
             return;
         }
         if (Extras.enabled()) {
-            android.widget.Toast.makeText(this, S.t("«إضافات تلفزيونك» شغّالة"), android.widget.Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(this, S.t("إضافات تلفزيونك شغّالة"), android.widget.Toast.LENGTH_LONG).show();
             finish();
             return;
         }
-        button.setText(S.t("شغّلها في «تسهيل الاستخدام»"));
+        button.setText(S.t("شغّلها من تسهيل الاستخدام"));
         if (A11yHeal.listed(this)) {   // 4.4: turned on, but Android does not run it (a TCL refused the first bind; a force-stop): the one fix, after our own try where we may
             if (!healTried && A11yHeal.canHeal(this)) { healTried = true; A11yHeal.check(getApplicationContext(), "fix-offer"); state.postDelayed(this::refresh, 4000); }
             state.setText(S.tv(STUCK_FIX));
             return;
         }
-        state.setText(sentToSettings ? S.t("اختر «إضافات تلفزيونك» وشغّلها، ثم ارجع") : S.t("الإضافة مثبّتة: بقي تشغيلها"));
+        state.setText(sentToSettings ? S.t("اختر إضافات تلفزيونك وشغّلها، ثم ارجع") : S.t("الإضافة مثبّتة: بقي تشغيلها"));
     }
 
     private void act() {
         if (working) return;
         if (!Extras.installed(this)) { install(); return; }
-        if (Parental.needsPin(this, ParentalPolicy.targets(ParentalPolicy.SLEEP_ACCESSIBILITY, null))) { say(S.t("إعدادات التلفزيون مقفولة بالرقم السري: افتحها من «مركز التحكم» واختر «إضافات تلفزيونك»")); return; }
+        if (Parental.needsPin(this, ParentalPolicy.targets(ParentalPolicy.SLEEP_ACCESSIBILITY, null))) { say(S.t("إعدادات التلفزيون مقفولة بالرقم السري: افتحها من مركز التحكم واختر إضافات تلفزيونك")); return; }
         if (forOverlay) { allowOverlay(); return; }
         try {
             sentToSettings = true;
             startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-            android.widget.Toast.makeText(this, S.t("فعّل «إضافات تلفزيونك»"), android.widget.Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(this, S.t("فعّل إضافات تلفزيونك"), android.widget.Toast.LENGTH_LONG).show();
         } catch (RuntimeException e) {
-            say(S.t("افتح إعدادات التلفزيون ← تسهيل الاستخدام، وشغّل «إضافات تلفزيونك»"));
+            say(S.t("افتح إعدادات التلفزيون ← تسهيل الاستخدام، وشغّل إضافات تلفزيونك"));
         }
     }
 
@@ -230,7 +230,7 @@ public class ExtrasActivity extends Activity {
                     if (sigs != null) for (android.content.pm.Signature s : sigs) signers.add(SuggestedApps.hex(java.security.MessageDigest.getInstance("SHA-256").digest(s.toByteArray())));
                 }
                 String no = SaverInstallRule.verify(ExtrasWords.PACKAGE, info == null ? null : info.packageName, MirrorInstall.signers(getPackageManager(), getPackageName()), signers);
-                if (no != null) { f.delete(); working = false; say("other_key".equals(no) ? S.t("الملف ليس موقّعًا بمفتاح UrTV، فما ثبّتناه") : S.t("الملف ليس «إضافات تلفزيونك»، فما ثبّتناه")); return; }
+                if (no != null) { f.delete(); working = false; say("other_key".equals(no) ? S.t("الملف ليس موقّعًا بمفتاح UrTV، فما ثبّتناه") : S.t("الملف ما هو من إضافات تلفزيونك، فما ثبّتناه")); return; }
                 say(S.t("يثبّت…"));
                 MirrorInstall.commit(this, f, ExtrasWords.PACKAGE, RESULT);
             } catch (Exception e) {

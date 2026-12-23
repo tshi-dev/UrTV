@@ -50,8 +50,8 @@ public class AudioActivity extends RowScreen {
             @Override public void rows(List<Row> out) {
                 out.add(Row.head(S.t("إضافة")));
                 out.add(Row.of(S.t("أضف من فلاشة أو التنزيلات"), S.t("يُنسخ الملف إلى التلفزيون ولا يُشغَّل من الفلاشة"), AudioActivity.this::openUsb));
-                out.add(Row.of(S.t("من الجوال"), S.t("صفحة الجوال، ثم «صوتياتي»"),
-                        () -> toast(S.t("افتح صفحة الجوال من زر «الجوال» في الشاشة الرئيسية، ثم «صوتياتي»، واختر الملف"))));
+                out.add(Row.of(S.t("من الجوال"), S.t("صفحة الجوال، ثم صوتياتي"),
+                        () -> toast(S.t("افتح صفحة الجوال من زر الجوال في الشاشة الرئيسية، ثم صوتياتي، واختر الملف"))));
                 List<AudioStore.Item> items = AudioStore.list(AudioActivity.this);
                 boolean big = AudioStore.big(AudioActivity.this);
                 out.add(Row.head(S.t("الملفات: %1$s من %2$s", AudioRules.size(AudioStore.used(AudioActivity.this)), AudioRules.size(AudioRules.totalMax(big)))));
@@ -91,7 +91,7 @@ public class AudioActivity extends RowScreen {
                 out.add(Row.of(S.t("استخدمه لأذان الفجر الخاص"), S.t("للفجر فقط"), () -> use(it, "own_fajr")));
                 String use = AudioUse.of(AudioActivity.this, it.id);
                 if ("own".equals(use) || "own_fajr".equals(use)) out.add(Row.of(S.t("أوقف استخدامه للأذان"), S.t("يرجع الأذان لمؤذنه"), () -> use(it, "none")));
-                out.add(Row.red(S.t("حذف"), S.t("من التلفزيون"), () -> ask(S.t("تحذف «%s»؟", it.name), S.t("ما يُحذف من الفلاشة ولا من الجوال"), false,
+                out.add(Row.red(S.t("حذف"), S.t("من التلفزيون"), () -> ask(S.t("تحذف %s؟", it.name), S.t("ما يُحذف من الفلاشة ولا من الجوال"), false,
                         new String[]{S.t("حذف"), S.t("إلغاء")},
                         new Runnable[]{() -> { stopPreview(); AudioUse.forget(AudioActivity.this, it.id); AudioStore.remove(AudioActivity.this, it.id); back(); }, null})));
             }
@@ -195,7 +195,7 @@ public class AudioActivity extends RowScreen {
 
     /** the copy runs off the screen's thread; the screen says what happened and then asks what the file is for */
     private void copy(File f) {
-        toast(S.t("ينسخ «%s»…", f.getName()));
+        toast(S.t("ينسخ %s…", f.getName()));
         new Thread(() -> {
             AudioStore.Added a = AudioStore.add(this, f, f.getName());
             // «أذاني من ملف»: the copy into the adhan and what follows it run here, off the screen's thread (review F93); the screen only says the result

@@ -20,7 +20,7 @@ check("every Friday, an hour after Fajr", "d.rule.day = DuaRule.WEEKDAYS;" in ka
       and "d.rule.offset = 60;" in kahf and "d.rule.at = DuaRule.AFTER;" in kahf)
 check("offered only while there is none, and its page opens", "if (!hasKahf()) out.add(" in act and "openDua(edit.id);" in kahf)
 check("its sound is the reciter's own address for surah 018, as «تلاوة» plays it", 'cat.reciters.get(r).server + String.format(java.util.Locale.US, "%03d", n) + ".mp3"' in store)
-check("its reciter can be changed, or a file used instead", "chooseReciter" in act and 'S.t("ملف من «صوتياتي»")' in act)
+check("its reciter can be changed, or a file used instead", "chooseReciter" in act and 'S.t("ملف من صوتياتي")' in act)
 if shutil.which("javac"):
     run = """package sa.urtv.home.tilawah;
 public class KahfRun { public static void main(String[] a) {

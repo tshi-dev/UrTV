@@ -51,7 +51,7 @@
     <string name="adhan_takbir">تكبير فقط</string>
     <string name="adhan_stopkey">إيقاف الأذان بأي زر</string>
     <string name="adhan_stopkey_on">مفعّل، أي زر يوقف الأذان (ما عدا الصوت والطاقة)</string>
-    <string name="adhan_stopkey_off">متوقف، «اختيار» على شريط الأذان يوقفه</string>
+    <string name="adhan_stopkey_off">متوقف، اضغط اختيار على شريط الأذان ويوقف</string>
     <string name="adhan_saver_only">الأذان على شاشة التوقف فقط</string>
     <string name="adhan_notice">تنبيه عند الأذان</string>
     <string name="adhan_saver_at">شاشة التوقف وقت الأذان</string>

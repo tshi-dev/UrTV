@@ -53,7 +53,7 @@ public class InputNamesActivity extends Activity {
         col.setPadding(0, dp(36), 0, dp(48));
         frame.addView(col, new FrameLayout.LayoutParams(dp(600), -2, Gravity.CENTER_HORIZONTAL));
         col.addView(text(S.t("أسماء المصادر"), 26, "Medium", TEXT, false), right(0));
-        col.addView(text(S.t("اختيار على مصدر لتغيير اسمه في قائمة «المصادر» (مثل PS5). اترك الاسم فارغاً لرجوع اسم التلفزيون. ومن نفس المربع تضيفه للمفضلة أو تشيله."), 14, "Regular", DIM, false), right(dp(24)));
+        col.addView(text(S.t("اضغط اختيار على أي مصدر وسمّه مثل ما تبي، مثل PS5. لو تركت الاسم فاضي يرجع اسم التلفزيون. ومن نفس المكان تضيفه للمفضلة أو تشيله."), 14, "Regular", DIM, false), right(dp(24)));
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         col.addView(list, new LinearLayout.LayoutParams(-1, -2));

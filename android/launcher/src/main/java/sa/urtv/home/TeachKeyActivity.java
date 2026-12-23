@@ -126,7 +126,7 @@ public class TeachKeyActivity extends Activity {
     private void addon() {
         state = LOOKING;
         page(S.t("علّم زر جديد"));
-        words(S.t("عشان الزر يشتغل وأنت داخل أي تطبيق نحتاج «إضافات تلفزيونك». بدونها يشتغل على شاشة UrTV الرئيسية بس، وفيه أزرار ما توصلنا."), look.text);
+        words(S.t("عشان الزر يشتغل وأنت داخل أي تطبيق نحتاج إضافات تلفزيونك. بدونها يشتغل على شاشة UrTV الرئيسية بس، وفيه أزرار ما توصلنا."), look.text);
         View first = button(Extras.installed(this) ? S.t("شغّل الإضافة") : S.t("ثبّت الإضافة"), () ->
             Parental.guard(this, adhan, "إضافات تلفزيونك", ParentalPolicy.targets(ParentalPolicy.PILL_TV_SETTINGS, null), () -> {
                 away = true;
@@ -192,8 +192,8 @@ public class TeachKeyActivity extends Activity {
         android.util.Log.i(TAG, l ? "teach nothing came, the add-on listened" : "teach nothing came");
         page(S.t("ما وصلنا الزر"));
         words(l ? S.t("تلفزيونك ما يوصّل هذا الزر للتطبيقات، فما نقدر نغيّره. وما تغيّر أي شيء.")
-                : later ? S.t("«إضافات تلفزيونك» ما تقدر تسمع أزرار الريموت الحين، فما عرفنا الزر. إذا فيه ماوس أو يد ألعاب موصّلة بالتلفزيون افصلها وجرّب مرة ثانية. وما تغيّر أي شيء.")
-                : KeyButton.taughtAllowed() ? S.t("هذا الزر ما وصل شاشة UrTV. ممكن يوصل مع «إضافات تلفزيونك» إذا كانت شغّالة. وما تغيّر أي شيء.")
+                : later ? S.t("إضافات تلفزيونك ما تقدر تسمع أزرار الريموت الحين، فما عرفنا الزر. إذا فيه ماوس أو يد ألعاب موصّلة بالتلفزيون افصلها وجرّب مرة ثانية. وما تغيّر أي شيء.")
+                : KeyButton.taughtAllowed() ? S.t("هذا الزر ما وصل شاشة UrTV. ممكن يوصل مع إضافات تلفزيونك إذا كانت شغّالة. وما تغيّر أي شيء.")
                 : S.t("تلفزيونك ما يوصّل هذا الزر لشاشة UrTV، فما نقدر نغيّره. وما تغيّر أي شيء."), look.text);
         View first = button(S.t("جرّب مرة ثانية"), () -> { state = LOOKING; without = false; look(); });
         button(S.t("تم"), this::finish);
@@ -204,7 +204,7 @@ public class TeachKeyActivity extends Activity {
     private void came(int c, int s) {
         if (state != WAITING) return;
         android.util.Log.i(TAG, "teach key=" + c + " scan=" + s);   // the numbers only
-        if (KeyButton.known(c, s)) { said.setText(S.t("هذا الزر موجود في «أزرار الريموت» باسمه، غيّره من هناك.")); return; }
+        if (KeyButton.known(c, s)) { said.setText(S.t("هذا الزر موجود باسمه في أزرار الريموت، غيّره من هناك.")); return; }
         stopWaiting();
         code = c;
         scan = s;
@@ -264,7 +264,7 @@ public class TeachKeyActivity extends Activity {
         final String name = Dock.taughtName(this, k);
         page(name);
         boolean none = k.target.equals(TaughtKeys.NONE);
-        words(none ? S.t("«%s» ما يفتح شيء.", name) : S.t("«%s» يفتح: %s", name, Dock.taughtWhat(this, k.target)), look.text);
+        words(none ? S.t("ما يفتح شيء.") : S.t("يفتح: %s", Dock.taughtWhat(this, k.target)), look.text);
         words(where(), look.sub);
         View first = null;
         if (!none) first = button(S.t("جرّبه الآن"), () -> tryIt(k.target));
@@ -279,7 +279,7 @@ public class TeachKeyActivity extends Activity {
     private String where() {
         if (over) return S.t("يشتغل على الشاشة الرئيسية وفوق التطبيقات.");
         if (later) return S.t("الحين يشتغل على الشاشة الرئيسية فقط.");
-        if (KeyButton.taughtAllowed() && !addonOn) return S.t("يشتغل على الشاشة الرئيسية فقط (وفوق التطبيقات مع «إضافات تلفزيونك»).");
+        if (KeyButton.taughtAllowed() && !addonOn) return S.t("يشتغل على الشاشة الرئيسية فقط، ومع إضافات تلفزيونك يشتغل فوق التطبيقات بعد.");
         return S.t("في هذا التلفزيون يشتغل على الشاشة الرئيسية فقط.");
     }
 

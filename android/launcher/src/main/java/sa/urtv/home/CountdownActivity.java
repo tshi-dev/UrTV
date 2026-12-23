@@ -210,7 +210,7 @@ public class CountdownActivity extends MiniPage {
             runOnUiThread(() -> {
                 busy = false;
                 if (isDestroyed()) return;
-                if (!ok) { Toast.makeText(this, S.t("ما انحفظ. حدّث «شاشة التوقف» وجرّب مرة ثانية"), Toast.LENGTH_LONG).show(); return; }
+                if (!ok) { Toast.makeText(this, S.t("ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية"), Toast.LENGTH_LONG).show(); return; }
                 setResult(RESULT_OK);
                 finish();
             });

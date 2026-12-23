@@ -166,9 +166,9 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         col.addView(text(S.t("تحكم من الجوال"), 26, "Medium", TEXT, Dir.start()), right(0));
         View focus;
         if (!control.isOn()) {
-            col.addView(text(S.t("يشغّل هذا الخيار خادمًا صغيرًا يعمل على شبكة الواي فاي في بيتك فقط. لا يعمل شيء حتى تضغط «تشغيل»، ويتوقف وحده عندما ينتهي آخر جوال."),
+            col.addView(text(S.t("يشتغل على واي فاي بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال."),
                 14, "Regular", DIM, Dir.start()), right(dp(8)));
-            col.addView(text(S.t("تمسح رمز الاستجابة السريعة بالجوال، ثم تضغط «سماح» هنا بالريموت."), 14, "Regular", DIM, Dir.start()), right(dp(20)));
+            col.addView(text(S.t("امسح الرمز بكاميرا الجوال، ثم اضغط سماح هنا بالريموت."), 14, "Regular", DIM, Dir.start()), right(dp(20)));
             String why = control.lastStop();
             if (!why.isEmpty()) col.addView(text(stopText(why), 14, "Medium", GOLD, Dir.start()), right(dp(14)));
             focus = button(S.t("تشغيل"), GOLD, new View.OnClickListener() {
@@ -191,7 +191,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         LinearLayout below = col;   // where the phones and «إيقاف» go: under the code, in the right column, when the code is shown
         if (pending != null && pending.waiting()) {
             col.addView(text(S.t("جوال جديد يطلب التحكم"), 22, "Medium", GOLD, Dir.start()), right(dp(4)));
-            col.addView(text(S.t("العنوان: %s. اضغط «سماح» فقط إذا كان هذا جوالك.", ltr(pending.ip)), 15, "Regular", TEXT, Dir.start()), right(dp(14)));
+            col.addView(text(S.t("العنوان: %s. اضغط سماح فقط إذا كان هذا جوالك.", ltr(pending.ip)), 15, "Regular", TEXT, Dir.start()), right(dp(14)));
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             View deny = button(S.t("رفض"), RED, new View.OnClickListener() {

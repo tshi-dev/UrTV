@@ -51,7 +51,7 @@ check("the screensaver: the provider adds the name as a third column (older scre
 check("the screens: the list, one dua's page with every setting, the time in three steps, delete behind a question",
       all(w in act for w in ('S.t("إضافة دعاء أو تذكير")', 'S.t("الأيام")', 'S.t("الوقت")', 'S.t("يتكرر")', 'S.t("مستوى الصوت")', 'S.t("فوق تطبيق آخر يشغّل صوتًا")',
                              'S.t("استمع الآن")', 'S.t("في ساعة محددة")', 'S.t("قبل صلاة")', 'S.t("بعد صلاة")', 'S.t("تاريخ هجري")', 'S.t("تاريخ ميلادي")'))
-      and "ask(S.t(\"تحذف «%s»؟\"" in act)
+      and "ask(S.t(\"تحذف %s؟\"" in act)
 check("every change is kept and the alarm set again", "DuaStore.put(this, edit)" in act and "DuaScheduler.schedule(this);" in act)
 check("a deleted sound turns its duas off (they stay)", "DuaStore.soundGone(c, id);" in read(T / "AudioStore.java") and "d.on = false;" in store[store.index("static synchronized void soundGone"):])
 

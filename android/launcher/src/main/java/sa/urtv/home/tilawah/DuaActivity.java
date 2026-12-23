@@ -22,9 +22,9 @@ public class DuaActivity extends RowScreen {
             @Override public String title() { return S.t("الأدعية والتذكيرات"); }
             @Override public String tagline() { return S.t("تُشغَّل فوق الرئيسية وشاشة التوقف، وتوقف التلاوة ثم تعيدها"); }
             @Override public void rows(List<Row> out) {
-                out.add(Row.of(S.t("إضافة دعاء أو تذكير"), S.t("صوت من «صوتياتي»"), DuaActivity.this::add));
+                out.add(Row.of(S.t("إضافة دعاء أو تذكير"), S.t("صوت من صوتياتي"), DuaActivity.this::add));
                 // touch: a ready one that needs no file: «سورة الكهف» by a reciter of «تلاوة», every Friday an hour after Fajr
-                if (!hasKahf()) out.add(Row.of(S.t("سورة الكهف يوم الجمعة"), S.t("جاهز: قارئ من «تلاوة»، الجمعة بعد الفجر بساعة"), DuaActivity.this::addKahf));
+                if (!hasKahf()) out.add(Row.of(S.t("سورة الكهف يوم الجمعة"), S.t("جاهز: قارئ من التلاوة، الجمعة بعد الفجر بساعة"), DuaActivity.this::addKahf));
                 for (DuaStore.Dua d : DuaStore.list(DuaActivity.this)) {
                     String state = d.on ? S.t("مفعّل") : S.t("متوقف");
                     out.add(Row.of(d.name, state + ": " + DuaWords.line(d.rule), () -> openDua(d.id)).onLong(() -> listen(d)));
@@ -77,7 +77,7 @@ public class DuaActivity extends RowScreen {
     /** the sound: a file of «صوتياتي», or a reciter of «تلاوة» for the surah it plays */
     private void chooseSound() {
         if (!edit.sound.startsWith("q:")) { pickSound(); return; }
-        ask(S.t("الصوت"), null, false, new String[]{S.t("قارئ من «تلاوة»"), S.t("ملف من «صوتياتي»")},
+        ask(S.t("الصوت"), null, false, new String[]{S.t("قارئ من التلاوة"), S.t("ملف من صوتياتي")},
                 new Runnable[]{this::chooseReciter, this::pickSound});
     }
 
@@ -148,7 +148,7 @@ public class DuaActivity extends RowScreen {
                         () -> { edit.overOthers = !edit.overOthers; keep(); refresh(); }));
                 out.add(Row.of(S.t("التشغيل"), edit.on ? S.t("مفعّل") : S.t("متوقف"), () -> { edit.on = !edit.on; keep(); refresh(); }));
                 out.add(Row.of(S.t("استمع الآن"), "", () -> listen(edit)));
-                out.add(Row.red(S.t("حذف"), "", () -> ask(S.t("تحذف «%s»؟", edit.name), S.t("الملف يبقى في «صوتياتي»"), false,
+                out.add(Row.red(S.t("حذف"), "", () -> ask(S.t("تحذف %s؟", edit.name), S.t("الملف يبقى في صوتياتي"), false,
                         new String[]{S.t("حذف"), S.t("إلغاء")},
                         new Runnable[]{() -> { DuaStore.remove(DuaActivity.this, edit.id); DuaScheduler.schedule(DuaActivity.this); back(); }, null})));
             }

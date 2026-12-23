@@ -133,7 +133,7 @@ public class ParentalActivity extends Activity {
         list.addView(text(S.t("يقفل إعدادات تلفزيونك، وخيارات التطبيقات، وترتيب المفضلة."), 12, "Regular", DIM), right(dp(8)));
         kidsRow = rows.size();
         list.addView(row(S.t("وضع الأطفال"), null, state(s.kids, v -> kids())), rowParams());
-        list.addView(text(S.t("يُظهر في الشاشة الرئيسية التطبيقات المعلَّمة «يظهر للأطفال» فقط، والخروج منه يحتاج الرمز."), 12, "Regular", DIM), right(dp(8)));
+        list.addView(text(S.t("يظهر في الشاشة الرئيسية التطبيقات اللي سمحت بها للأطفال فقط، والخروج منه يحتاج الرمز."), 12, "Regular", DIM), right(dp(8)));
         list.addView(row(S.t("إيقاف الرقابة الأبوية"), null, button(S.t("إيقاف"), v -> Parental.confirm(this, adhan, "إيقاف الرقابة الأبوية", () -> {
             Parental.turnOff(this);
             toast(S.t("أُوقفت الرقابة الأبوية"));
@@ -146,7 +146,7 @@ public class ParentalActivity extends Activity {
         }
         list.addView(header(S.t("التطبيقات")));
         // 4.4 (PinWatch): the TV can open an app past our home (a remote button, its inputs panel); only the add-on sees that, so the page says it needs it
-        list.addView(text(S.t("أزرار الريموت ولوحة المصادر ممكن تفتح التطبيق المقفل بدون رمز. «إضافات تلفزيونك» تخلّيها تطلب الرمز."), 12, "Regular", DIM), right(dp(8)));
+        list.addView(text(S.t("أزرار الريموت ولوحة المصادر ممكن تفتح التطبيق المقفل بدون رمز، ومع إضافات تلفزيونك تطلب الرمز."), 12, "Regular", DIM), right(dp(8)));
         if (!Extras.enabled())
             list.addView(row(S.t("إضافات تلفزيونك"), null, button(Extras.installed(this) ? S.t("شغّل الإضافة") : S.t("ثبّت الإضافة"), v -> startActivity(Extras.intent(this, "pin")))), rowParams());
         appsRow = rows.size();
@@ -193,7 +193,7 @@ public class ParentalActivity extends Activity {
             return;
         }
         if (!ParentalPolicy.canStartKids(s)) {
-            toast(S.t("حدّد تطبيق واحد على الأقل «يظهر للأطفال» أول"));
+            toast(S.t("اسمح للأطفال بتطبيق واحد على الأقل أول"));
             return;
         }
         Parental.setKids(this, true);

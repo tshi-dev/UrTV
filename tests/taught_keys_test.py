@@ -80,7 +80,7 @@ check("dock.sh key list|learn|forget, checked before they are sent, documented",
 for bad in (["key", "learn", "4:158", "x;reboot"], ["key", "learn", "a:b", "@home"], ["key", "forget", "1;2"], ["key", "learn", "190:1", "@rm"], ["key", "nothing"]):
     r = subprocess.run(["bash", "optimize/dock.sh", *bad], cwd=ROOT, capture_output=True, text=True)
     check("dock.sh refuses " + " ".join(bad), r.returncode == 1 and "usage" in r.stdout, (r.returncode, r.stdout, r.stderr))
-check("the hint after the setup names the buttons, and is looked at again once our home is the person's", "أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج «إضافات تلفزيونك»" in main and "MainActivity.offerAgain();" in extras)
+check("the hint after the setup names the buttons, and is looked at again once our home is the person's", "أزرار الريموت (يوتيوب، نتفليكس، الإعدادات) تحتاج إضافات تلفزيونك" in main and "MainActivity.offerAgain();" in extras)
 
 if not shutil.which("javac"):
     print("SKIP taught keys: no javac here")

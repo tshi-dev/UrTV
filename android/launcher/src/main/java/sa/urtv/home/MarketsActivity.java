@@ -757,7 +757,7 @@ public class MarketsActivity extends Activity {
         list.addView(hd, wrap());
         List<String> codes = watchlist();
         for (String code : codes) list.addView(watchRow(code), gap(4));
-        if (codes.isEmpty()) list.addView(note(S.t("قائمتك فارغة. افتح سهمًا من «السوق» واختر «أضف إلى قائمتي».")), wrap());
+        if (codes.isEmpty()) list.addView(note(S.t("قائمتك فارغة. افتح سهمًا من السوق واختر أضف إلى قائمتي.")), wrap());
         row.addView(list, weight(1.75f, 0));
 
         LinearLayout side = new LinearLayout(this);
@@ -1097,7 +1097,7 @@ public class MarketsActivity extends Activity {
         if (all.isEmpty()) {
             LinearLayout e = card();
             e.addView(text(S.t("لا أسهم في محفظتك بعد"), 20, "Medium", TEXT), wrap());
-            e.addView(text(S.t("اضغط «أضف سهمًا»، أو أضفها من الجوال: افتح «التحكم من الجوال» وامسح الرمز، ثم «محفظتي»."), 15, "Regular", DIM), gap(8));
+            e.addView(text(S.t("اضغط أضف سهمًا، أو أضفها من جوالك: افتح التحكم من الجوال وامسح الرمز، ثم اختر محفظتي."), 15, "Regular", DIM), gap(8));
             content.addView(e, wrap());
             content.addView(privacyNote(), gap(16));
             return;
@@ -1276,7 +1276,7 @@ public class MarketsActivity extends Activity {
         if (inPortfolio) {
             Holdings.Holding h = mine.get(at);
             made.add(button(S.t("عدّل"), true, v -> { d.dismiss(); numberPad(code, h.qty(), h.avg()); }));
-            made.add(button(S.t("احذف"), false, v -> confirm(S.t("أحذف «%s» من محفظتك؟", S.tv(MarketData.name(code))), () -> {
+            made.add(button(S.t("احذف"), false, v -> confirm(S.t("أحذف %s من محفظتك؟", S.tv(MarketData.name(code))), () -> {
                 d.dismiss();
                 Portfolio.save(this, Holdings.remove(Portfolio.load(this), code));
                 redraw();
@@ -1402,7 +1402,7 @@ public class MarketsActivity extends Activity {
                 if (saved) { done.run(); return; }
                 if (!value.equals(this.saved.get(key))) return;   // a later press already replaced it: that one decides, not this refusal
                 if (was == null) this.saved.remove(key); else this.saved.put(key, was);
-                toast(S.t("ما حُفظ: حدّث تطبيق «شاشة تلفزيونك»"));
+                toast(S.t("ما حُفظ: حدّث تطبيق شاشة تلفزيونك"));
                 undone.run();
             });
         });
@@ -1431,7 +1431,7 @@ public class MarketsActivity extends Activity {
         Dialog d = dialog();
         LinearLayout box = dialogBox(d, 760);
         box.addView(text(S.t("أضف سهمًا"), 24, "Medium", TEXT), wrap());
-        box.addView(text(S.t("أسهم أكبر %s شركة في تداول. لسهم أمريكي أو رمز آخر: «أسهل من الجوال».", digits(MarketData.TADAWUL.length)), 14, "Regular", DIM), gap(8));
+        box.addView(text(S.t("أسهم أكبر %s شركة في تداول. لو تبي سهم أمريكي أو رمز ثاني، أضفه من الجوال.", digits(MarketData.TADAWUL.length)), 14, "Regular", DIM), gap(8));
         ScrollView sv = new ScrollView(this);
         sv.setVerticalScrollBarEnabled(false);
         LinearLayout grid = new LinearLayout(this);
@@ -1598,7 +1598,7 @@ public class MarketsActivity extends Activity {
         try {
             startActivity(new Intent(this, PhoneActivity.class).putExtra(PhoneActivity.EXTRA_PORTFOLIO, true));
         } catch (RuntimeException e) {
-            toast(S.t("ما قدرنا نفتح «التحكم من الجوال»"));
+            toast(S.t("ما قدرنا نفتح التحكم من الجوال"));
         }
     }
 

@@ -1037,7 +1037,7 @@ final class ControlCenter {
         final Context app = act.getApplicationContext();
         new Thread(() -> {
             if (Extras.powerMenu()) return;
-            ui.post(() -> android.widget.Toast.makeText(app, S.t("اضغط زر الطاقة في الريموت ضغطة طويلة، واختر «إعادة التشغيل»"), android.widget.Toast.LENGTH_LONG).show());
+            ui.post(() -> android.widget.Toast.makeText(app, S.t("اضغط زر الطاقة في الريموت ضغطة طويلة، واختر إعادة التشغيل"), android.widget.Toast.LENGTH_LONG).show());
         }, "power-menu").start();
     }
 
