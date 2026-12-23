@@ -4,6 +4,7 @@ It has to stay the main screen: after Home from other apps, after a wait, after 
   setup    «إعداد تلفزيوني» on the TV, no computer: the TV talks to its own adb; the trial in the middle is the same
 adb only watches and presses keys here. What the person does with a mouse or a settings switch and what had to be done by a command is said in the results."""
 import functools
+import html
 import http.server
 import os
 import re
@@ -35,7 +36,7 @@ def nodes():
         g = dict(re.findall(r'([\w-]+)="([^"]*)"', n))
         b = [int(v) for v in re.findall(r"-?\d+", g.get("bounds", ""))]
         if len(b) == 4 and b[2] > b[0] and b[3] > b[1]:
-            r.append((g.get("text", "") or g.get("content-desc", ""), g.get("resource-id", ""), (b[0] + b[2]) // 2, (b[1] + b[3]) // 2, g.get("focused") == "true", g.get("checked") == "true", g.get("clickable") == "true", g.get("package", "")))
+            r.append((re.sub("[\u200b-\u200f\u202a-\u202e\u2066-\u2069]", "", html.unescape(g.get("text", "") or g.get("content-desc", ""))), g.get("resource-id", ""), (b[0] + b[2]) // 2, (b[1] + b[3]) // 2, g.get("focused") == "true", g.get("checked") == "true", g.get("clickable") == "true", g.get("package", "")))
     return r
 
 
@@ -112,11 +113,12 @@ def trial_step(done):
     if TRIAL not in f and not (state == "TRIAL" and step in ("HOME", "HOME_AGAIN")):
         return
     if state != "TRIAL":
-        if TRIAL in f and "ask" not in done:
+        if TRIAL in f and done.get("ask", 0) < 3:
             time.sleep(1.5)
-            shot("12-trial-ask")
+            shot(f"12-trial-ask{done.get('ask', 0) or ''}")
             key("DPAD_CENTER")
-            done["ask"] = 1
+            done["ask"] = done.get("ask", 0) + 1   # more than one: an OK was lost
+            time.sleep(6)
         return
     if step in WAYS and TRIAL in f:
         time.sleep(1.5)
@@ -185,6 +187,7 @@ def restart(tag):
 
 
 def fresh():
+    out("pm enable com.google.android.tvlauncher; pm enable com.google.android.apps.tv.launcherx")   # the TV's own home first, whatever the setup did
     for p in (HOME, SAVER, EXTRAS):
         out(f"pm uninstall {p}")
     time.sleep(3)
@@ -244,7 +247,7 @@ def prompts():
 
 def own_adb():
     """does this TV's adb answer on its own port, as a real TV's does with «USB debugging» on? An emulator's may listen for the computer only: then it is told to listen there too"""
-    probe = "(toybox nc -w 3 127.0.0.1 5555 < /dev/null > /dev/null 2>&1 && echo OPEN) || echo CLOSED"
+    probe = "cat /proc/net/tcp /proc/net/tcp6 2> /dev/null | grep -q ':15B3 .* 0A ' && echo OPEN; (toybox nc -w 3 127.0.0.1 5555 < /dev/null > /dev/null 2>&1 && echo OPEN) || echo CLOSED"
     if "OPEN" in out(probe, 15):
         return "open"
     for cmd in ("setprop service.adb.listen_addrs vsock:5555,tcp:5555", "setprop service.adb.tcp.port 5555"):
@@ -269,6 +272,11 @@ def by_hand():
     time.sleep(15)
     shot("12-first-open")
     how = pick_by_hand()
+    if not resolves().startswith(HOME):   # the TV's own home stands above every other (its priority): no app can be picked over it, by anybody
+        out(f"am start -W -n {HOME_ACT}", 60)
+        ok, f = ours_in_front()
+        result("12 by hand", "INFO" if ok else "FAIL", f"this TV lets nobody pick another home: {resolves()} stays; UrTV opens as an app: {f}. The setup is the way")
+        return
     go_home()
     time.sleep(8)
     shot("12-first-home")
@@ -279,10 +287,15 @@ def by_hand():
     stays("by hand")
     restart("by hand, restart 1")
     stays("by hand after a restart")
-    if os.path.exists(f"{APKS}/next-launcher-debug.apk") and get_all("a newer build over it", "next-"):
+    update("by hand")
+
+
+def update(tag):
+    if os.path.exists(f"{APKS}/next-launcher-debug.apk") and get_all(tag + ", a newer build over it", "next-"):
         go_home()
-        stays("after the update")
-        restart("after the update, restart 2")
+        stays(tag + " after the update")
+        restart(tag + " after the update, restart 2")
+        stays(tag + " after the update and the restart")
 
 
 def setup():
@@ -290,7 +303,7 @@ def setup():
     out("settings put global development_settings_enabled 1; settings put global adb_enabled 1")
     port = own_adb()
     if not port:
-        result("12 setup on the TV", "SKIP", "this emulator's adb does not answer on the TV itself: the image, not the app")
+        result("12 setup on the TV", "SKIP", "this emulator's adb does not answer on the TV itself: the image, not the app; " + " ".join(out("getprop | grep -E 'adb|build.type'; id; cat /proc/net/tcp /proc/net/tcp6 | grep ' 0A '").split())[:600])
         return
     if not get_all("setup"):
         return
@@ -334,6 +347,7 @@ def setup():
         stays("setup")
         restart("setup, restart")
         stays("setup after a restart")
+        update("setup")
 
 
 def run():
