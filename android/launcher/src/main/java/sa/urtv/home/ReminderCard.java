@@ -26,7 +26,9 @@ final class ReminderCard {
 
     private final Context c;
     private final FrameLayout card;
-    private final TextView title, sub, ok, later, words, source;   // words, source: «دعاء الوسيلة» only (dua)
+    private final TextView title, sub, ok, later;
+    private final LinearLayout box, duaBox;   // the task's card, and «دعاء الوسيلة»'s (DuaAfter): one of them shows
+    private final TextView duaSub, words, source, duaOk, duaSound;
     private String dua, duaShut;   // the day and the prayer of the dua on the card, and of the last one put away
     private final ReminderKeys keys = new ReminderKeys();
     private ReminderPlan.Row row;
@@ -40,7 +42,7 @@ final class ReminderCard {
         card = new FrameLayout(c);
         card.setVisibility(View.GONE);
         card.setLayoutDirection(rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
-        LinearLayout box = new LinearLayout(c);
+        box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(16), dp(16), dp(16), dp(16));
         box.setBackground(fill(0xF7FFFDFA, 14, 0, 0));
@@ -66,18 +68,6 @@ final class ReminderCard {
         head.addView(lines, wp);
         box.addView(head, new LinearLayout.LayoutParams(-1, -2));
 
-        words = text(20, "Regular", 0xFF1C2420);   // the hadith's own Arabic words, whatever the app's language
-        words.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
-        words.setTextLocale(new java.util.Locale("ar"));
-        words.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);   // from the side its first letter reads from
-        words.setLineSpacing(0, 1.25f);
-        words.setPadding(0, dp(8), 0, dp(4));
-        words.setVisibility(View.GONE);
-        source = text(14, "Regular", 0xFF5A645F);
-        source.setVisibility(View.GONE);
-        box.addView(words, new LinearLayout.LayoutParams(-1, -2));
-        box.addView(source, new LinearLayout.LayoutParams(-1, -2));
-
         buttons = new LinearLayout(c);
         ok = button(S.t("تم"), true);
         later = button("", false);
@@ -90,6 +80,46 @@ final class ReminderCard {
         box.addView(buttons, bp);
         ok.setOnClickListener(v -> press(0));
         later.setOnClickListener(v -> press(1));
+
+        duaBox = new LinearLayout(c);   // wide and low: under the clock and above the apps, with the large text too
+        duaBox.setOrientation(LinearLayout.VERTICAL);
+        duaBox.setPadding(dp(20), dp(12), dp(20), dp(12));
+        duaBox.setBackground(fill(0xFFFFFDFA, 14, 0, 0));   // solid: nothing shows through the words
+        duaBox.setVisibility(View.GONE);
+        LinearLayout top = new LinearLayout(c);
+        top.setBaselineAligned(true);
+        TextView name = text(20, "Medium", 0xFF1C2420);
+        name.setText(S.t("دعاء الوسيلة"));
+        duaSub = text(14, "Regular", 0xFF5A645F);
+        top.addView(name, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, -2, 1f);
+        sp.setMarginStart(dp(12));
+        top.addView(duaSub, sp);
+        duaBox.addView(top, new LinearLayout.LayoutParams(-1, -2));
+        words = text(20, "Regular", 0xFF1C2420);   // the hadith's own Arabic words, whatever the app's language
+        words.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+        words.setTextLocale(new java.util.Locale("ar"));
+        words.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);   // from the side its first letter reads from
+        words.setLineSpacing(0, 1.12f);
+        words.setPadding(0, dp(4), 0, dp(4));
+        duaBox.addView(words, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout foot = new LinearLayout(c);
+        foot.setGravity(Gravity.CENTER_VERTICAL);
+        source = text(14, "Regular", 0xFF5A645F);
+        foot.addView(source, new LinearLayout.LayoutParams(0, -2, 1f));
+        duaOk = button(S.t("تم"), true);
+        duaSound = button("", false);
+        for (TextView b : new TextView[]{duaOk, duaSound}) {
+            b.setMinWidth(dp(120));
+            LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(-2, dp(40));
+            q.setMarginStart(dp(8));
+            foot.addView(b, q);
+        }
+        duaBox.addView(foot, new LinearLayout.LayoutParams(-1, -2));
+        card.addView(duaBox, new FrameLayout.LayoutParams(-1, -2));
+        card.addOnLayoutChangeListener((v, l, tp, rt, b, ol, ot, or, ob) -> { if (dua != null && b - tp != ob - ot) card.post(this::place); });   // its height is known: its place from it
+        duaOk.setOnClickListener(v -> press(0));
+        duaSound.setOnClickListener(v -> press(1));
 
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(dp(380), -2, Dir.start() | Gravity.TOP);
         p.setMarginStart(dp(60));
@@ -119,6 +149,7 @@ final class ReminderCard {
      * weather, the clock, the date and its lines), never above 60 dp; when that would take its bottom off the screen it goes up as far as needed
      */
     private void place() {
+        if (dua != null) { placeDua(); return; }
         FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) card.getLayoutParams();
         int top = dp(60), y = under == null ? -1 : under.bottom(), width = dp(380);
         if (y > 0) top = Math.max(top, y + dp(16));
@@ -131,13 +162,27 @@ final class ReminderCard {
             else top = Math.max(top, big[3] + dp(16));   // too narrow there: under the digits
         }
         stack(width < dp(320));   // narrow: «تم» over «ذكّرني بعد ١٠ دقائق», never cut
-        if (p.width != width) { p.width = width; card.setLayoutParams(p); }
+        if (p.width != width || p.getMarginStart() != dp(60)) { p.width = width; p.setMarginStart(dp(60)); card.setLayoutParams(p); }
         int room = (card.getParent() instanceof View ? ((View) card.getParent()).getHeight() : 0) - card.getHeight() - dp(16);
         if (card.getHeight() > 0 && room > 0) top = Math.min(top, room);
         int floor = under == null ? -1 : under.floor();   // run 32: its bottom touched the focused tile; it ends 8 dp above the apps row when it can
         int above = floor - card.getHeight() - dp(8);     // without going back over the clock column (the bug it fixes)
         if (floor > 0 && card.getHeight() > 0 && above < top && above >= (y > 0 ? y + dp(8) : dp(16))) top = above;
         if (p.topMargin != top) { p.topMargin = top; card.setLayoutParams(p); }
+    }
+
+    /** the dua's card: under the clock column, or under the big clock's digits and in the middle of the screen as they are; its bottom 8 dp above the apps */
+    private void placeDua() {
+        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) card.getLayoutParams();
+        View parent = card.getParent() instanceof View ? (View) card.getParent() : null;
+        if (parent == null || parent.getWidth() == 0) return;
+        int width = Math.min(dp(700), parent.getWidth() - dp(120)), y = under == null ? -1 : under.bottom(), floor = under == null ? -1 : under.floor();
+        int[] big = under == null ? null : under.bigClock();
+        int start = big != null ? (parent.getWidth() - width) / 2 : dp(60);
+        int top = big != null ? Math.max(big[3], y) + dp(16) : Math.max(dp(60), y + dp(16));
+        int low = (floor > 0 ? floor - (big != null ? dp(8) : 0) : parent.getHeight() - dp(16)) - card.getHeight();
+        if (card.getHeight() > 0) top = Math.max(dp(16), big != null ? low : Math.min(top, low));
+        if (p.width != width || p.topMargin != top || p.getMarginStart() != start) { p.width = width; p.topMargin = top; p.setMarginStart(start); card.setLayoutParams(p); }
     }
 
     /**
@@ -151,8 +196,7 @@ final class ReminderCard {
         if (t.isEmpty()) return;
         dua = id;
         focus = 0;
-        title.setText(S.t("دعاء الوسيلة"));
-        sub.setText(S.t("بعد أذان %s", prayer));
+        duaSub.setText(S.t("بعد أذان %s", prayer));
         words.setText(t);
         source.setText(DuaAfter.source());
         duaView(true);
@@ -163,10 +207,10 @@ final class ReminderCard {
     }
 
     private void duaView(boolean on) {
-        words.setVisibility(on ? View.VISIBLE : View.GONE);
-        source.setVisibility(on ? View.VISIBLE : View.GONE);
-        later.setVisibility(!on || DuaSound.ready(c, DuaSound.WASEELA) ? View.VISIBLE : View.GONE);
-        if (on) later.setText(DuaSound.playing() ? S.t("أوقف الصوت") : S.t("شغّل الصوت"));
+        box.setVisibility(on ? View.GONE : View.VISIBLE);
+        duaBox.setVisibility(on ? View.VISIBLE : View.GONE);
+        duaSound.setVisibility(DuaSound.ready(c, DuaSound.WASEELA) ? View.VISIBLE : View.GONE);
+        if (on) duaSound.setText(DuaSound.playing() ? S.t("أوقف الصوت") : S.t("شغّل الصوت"));
     }
 
     private void pressDua(int which) {
@@ -251,7 +295,7 @@ final class ReminderCard {
         int d = keys.decide(e.getKeyCode(), e.getAction(), e.getRepeatCount(), showing());
         if (d == ReminderKeys.PASS) return false;
         if (d == ReminderKeys.OK) press(focus);
-        else if (d == ReminderKeys.MOVE) { if (later.getVisibility() == View.VISIBLE) { focus = 1 - focus; paint(); } }
+        else if (d == ReminderKeys.MOVE) { if (dua == null || duaSound.getVisibility() == View.VISIBLE) { focus = 1 - focus; paint(); } }
         else if (d == ReminderKeys.AWAY) away();
         return true;
     }
@@ -301,6 +345,17 @@ final class ReminderCard {
     private void paint() {
         ok.setBackground(fill(0xFF23996B, 8, focus == 0 ? 0xFF1F8A5B : 0xFF23996B, focus == 0 ? 3 : 2));
         later.setBackground(fill(0xFFFFFFFF, 8, focus == 1 ? 0xFF1F8A5B : 0xFFD8DDD9, focus == 1 ? 3 : 2));
+        duaOk.setBackground(ring(0xFF23996B, focus == 0));
+        duaSound.setBackground(focus == 1 ? ring(0xFFE6F3EC, true) : fill(0xFFFFFFFF, 8, 0xFFD8DDD9, 2));
+        duaOk.setPadding(dp(24), 0, dp(24), 0);   // after the background: the ring's insets are not the words' room
+        duaSound.setPadding(dp(24), 0, dp(24), 0);
+    }
+
+    /** the button OK presses: a dark ring with a light line inside it, seen on the green too (as on the screensaver's card) */
+    private android.graphics.drawable.Drawable ring(int color, boolean on) {
+        if (!on) return fill(color, 8, 0, 0);
+        return new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{fill(0xFF0F5C3A, 8, 0, 0),
+            new android.graphics.drawable.InsetDrawable(fill(0xFFFFFDFA, 6, 0, 0), dp(3)), new android.graphics.drawable.InsetDrawable(fill(color, 4, 0, 0), dp(5))});
     }
 
     private TextView button(String label, boolean primary) {
