@@ -52,7 +52,11 @@ final class SetupHost implements SetupRunner.Host {
 
     @Override public void undone() { HomeState.paid(app); HomeState.clear(app); SetupSession.dropKey(app); }
 
-    @Override public boolean trialOffered(boolean tested) { return tested || sa.urtv.home.DebugFlags.on(app, "hometrial") || HomeState.wasHome(app); }
+    /**
+     * The owner, 22 and 23 Dec 2026: every new user gets the remote's trial in the setup, so a downloaded UrTV can become the TV's home and stay it. The trial is the safety, not a list of
+     * models: nobody finished it = the TV's own home comes back. A TV of home-keep.txt never gets this far (SetupEngine.home).
+     */
+    @Override public boolean trialOffered(boolean tested) { return true; }
     @Override public boolean trialArm(String id, long ms) { return HomeState.extend(app, id, ms); }
     @Override public String trialStart(long ms) { return HomeState.begin(app, ms); }
     @Override public boolean trialNote(String id, String key, String value) { return HomeState.field(app, id, key, value); }

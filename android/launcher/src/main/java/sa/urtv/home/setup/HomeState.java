@@ -49,9 +49,6 @@ public final class HomeState {
         } catch (RuntimeException e) { return HomeTrust.Holder.UNKNOWN; }
     }
 
-    /** ours is this TV's home now, by the person's hand, or was it before an update found another home there: the trial may be offered on such a TV */
-    static boolean wasHome(Context c) { return "1".equals(read(c).get("lost")) || holder(c) == HomeTrust.Holder.OURS; }
-
     /** our home may take Home and keep it (never throws; not readable = no) */
     public static boolean mayTake(Context c) { try { return read(c).mayTake(); } catch (RuntimeException e) { return false; } }
 
