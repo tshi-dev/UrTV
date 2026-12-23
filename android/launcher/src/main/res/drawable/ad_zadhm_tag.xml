@@ -1,4 +1,0 @@
-<!-- «إعلان», made by .github/tools/make_ad_words.py (docs/ADS.md) -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="21.2dp" android:height="9.3dp" android:viewportWidth="423" android:viewportHeight="185">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M54,41q-9,0 -9,-8q0,-9 9,-9q8,0 8,9q0,8 -8,8zM107,125q0,24 -16,38q-15,12 -38,12q-27,0 -41,-19q-12,-14 -12,-34q0,-18 9,-31l14,-3q-10,15 -10,33q0,18 12,30q11,11 28,11q20,0 31,-11q9,-10 9,-26l0,-72l14,-7l0,79zM259,122l7,0l0,13l-9,0q-19,0 -29,-13q-10,13 -29,13l-69,0l7,-13l32,0l0,-87l14,-8l0,95l14,0q24,0 24,-24l0,-91l14,-7l0,46l0,52q0,24 24,24zM369,122l0,13l-107,0l0,-13l35,0q-13,-13 -13,-35q0,-21 14,-34q12,-10 27,-10q22,0 34,17l0,14q-12,-18 -32,-18l-1,0q-12,0 -20,8q-8,9 -8,23q0,16 9,26q10,9 25,9l37,0zM399,135l0,-128l14,-7l0,135l-14,0zM387,185l4,-8l5,0q-2,-3 -2,-7q0,-6 4,-10q5,-5 11,-5q4,0 9,3l0,8q-4,-3 -8,-3q-4,0 -6,2q-2,2 -2,5q0,4 3,7l18,0l-4,8l-32,0z" />
-</vector>
