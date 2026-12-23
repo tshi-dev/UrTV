@@ -54,6 +54,8 @@ check("the box is its own, after «كمّل المشاهدة» and before «كل
       and main.count("showKindRows();") == 2 and "if (kindRevealed) showKindRows();" in fn(main, "private void showApps(") and "kindRevealed = true;" in fn(main, "private boolean revealKindRows("))
 dispatch = fn(main, "private boolean dispatchKey(KeyEvent e)")
 check("built only on ▼ from the favourites (or the last row of «كمّل المشاهدة»), before Android looks for the next focus: the key goes on to them",
+      "if (onTray && trayBelow(from)) return false;" in fn(main, "private boolean revealKindRows(") and "allAppsCard.getId() == id" in fn(main, "private boolean trayBelow(")   # R-634: glass in rows, the rest of the tray first
+      and "if (!trayBelow(c)) c.setNextFocusDownId(" in main and
       "if (e.getAction() == KeyEvent.ACTION_DOWN && e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && revealKindRows(getCurrentFocus())) return true;" in dispatch
       and "removeOnGlobalLayoutListener(this);" in fn(main, "private boolean revealKindRows(") and "first.get(Math.min(at, first.size() - 1)).requestFocus();" in fn(main, "private boolean revealKindRows(")
       and dispatch.index("revealKindRows(") < dispatch.rindex("return super.dispatchKeyEvent(e);")
@@ -70,7 +72,7 @@ check("▲ row by row to the favourites (or «كمّل المشاهدة»), ▼ 
       "wireKindRows();" in fn(main, "private void wireFocus()") and fn(main, "private void wireFocus()").index("wireKindRows();") < fn(main, "private void wireFocus()").index("if (edit != null) wireEditFocus();")
       and "d > 0 ? dockCards.get(Math.min(i, d - 1)).getId()" in wire and "above.get(i).setNextFocusDownId(first.get(" in wire
       and "gridCards.get(j).setNextFocusUpId(bottom.get(" in wire and "allAppsCard.setNextFocusDownId(" in wire)
-check("«زجاجي» in rows keeps its own ▼ inside the tray", "if (!inTray.contains(c.getNextFocusDownId()) || c.getNextFocusDownId() == c.getId())" in wire)
+check("«زجاجي» in rows keeps its own ▼ inside the tray", "if (!trayBelow(c)) c.setNextFocusDownId(" in wire and "if (id == View.NO_ID || id == c.getId()) return false;" in fn(main, "private boolean trayBelow(") and "!trayBelow(allAppsCard)" in wire)
 check("the focus is never lost: a card built again gets it back at its place, rows that go hand it to the favourites",
       "kindCards.get(hadRow).get(Math.min(hadAt, kindCards.get(hadRow).size() - 1)).requestFocus();" in show
       and "if (had && !dockCards.isEmpty()) dockCards.get(0).requestFocus();" in fn(main, "private void clearKindRows()"))

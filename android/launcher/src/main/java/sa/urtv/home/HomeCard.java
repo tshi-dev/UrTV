@@ -297,7 +297,7 @@ final class HomeCard {
     }
 
     /** it was not written: the page is made again in the order that is kept */
-    void undo() { url = ""; refresh(); }
+    void undo() { url = ""; if (resumed) refresh(); }   // R-636: behind another app only marked: the next return (refresh) makes it again
 
     /** the new order was written: the page on the screen already has it, so its next address is not a reason to load it again */
     void moved() {

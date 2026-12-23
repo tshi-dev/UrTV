@@ -105,7 +105,7 @@ page = (ROOT / "src/template.html").read_text(encoding="utf-8"); part = page.spl
 rows = re.findall(r'\{"(\w+)", "(\w+)"\}', src(HOME / "HomeCardChoice.java").split("CARD_PARTS", 1)[1].split("};")[0])
 odd = [k for k, v in rows if not re.search(r"\b%s: '%s'" % (k, v), part)]
 check("the screensaver's page and the home hide the same cards when a part is off", len(rows) > 15 and not odd, odd)
-check("«الإعدادات»: down goes on to «صفوف تحت المفضلة», and builds them, as from «كل التطبيقات»", "if (settingsCard != null) settingsCard.setNextFocusDownId(d > 0 ? dockCards.get(d - 1).getNextFocusDownId() : first.get(0).getId());" in home and "(from == settingsCard && settingsCard != null);" in home)
+check("«الإعدادات»: down goes on to «صفوف تحت المفضلة», and builds them, as from «كل التطبيقات»", "int end = first.get(Math.max(0, Math.min(d, first.size()) - 1)).getId();" in home and "if (settingsCard != null && !trayBelow(settingsCard)) settingsCard.setNextFocusDownId(end);" in home and "(from == settingsCard && settingsCard != null);" in home)
 check("back with the simple mode's other look: judged by the person's own layout, not by the simple home's", "otherHome(chosenLayout)" in home and home.index("chosenLayout = cfg.homeLayout;") < home.index("cfg = nightTick(simple(cfg));"))
 check("the countdown's old page says nothing after a new date", "if (asked != web || isDestroyed()) return;" in cards and cards.index("letGo(); words.remove(COUNTDOWN);") < cards.index("CardWords.drop(app, COUNTDOWN);"))
 print("all passed" if not failed else f"{failed} failed")
