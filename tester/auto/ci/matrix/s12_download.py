@@ -134,7 +134,9 @@ def trial_step(done):
             time.sleep(6)
         return
     if step in WAYS and TRIAL in f:
-        time.sleep(1.5)
+        time.sleep(1.5 if not done.get(step) else 8)   # answered already: the app is at work and its next page comes, a second set of keys would land there
+        if done.get(step) and (trust()[1] != step or TRIAL not in front() or not any("/" in n[0] and len(n[0].strip()) < 8 for n in nodes())):
+            return
         if done.get(step, 0) == 0:
             shot("12-trial-" + step.lower())
         squares(step)
