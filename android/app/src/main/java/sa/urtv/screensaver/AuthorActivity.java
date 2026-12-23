@@ -34,11 +34,14 @@ public class AuthorActivity extends PartyActivity {
 
     private void start() {
         if (bank == null) { toast(S.t("قريبًا")); return; }
-        keep(); game = null; closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
+        keep(); game = null; String[] same = samePeople(); if (same != null) { begin(same); return; }   // «العب مرة أخرى»
+        closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
     private void startWithPhones() {
-        String[] in = takeSeats(AuthorGame.MIN_PLAYERS, AuthorGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in == null) return;
+        String[] in = takeSeats(AuthorGame.MIN_PLAYERS, AuthorGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in != null) begin(in);
+    }
+    private void begin(String[] in) {
         names = in; who = cast(in.length, true); score = new GameScore(in.length); writeMs = AuthorGame.WRITE_SECONDS[chips.picked("time")] * 1000L;
         game = new AuthorGame(in.length, AuthorGame.pick(bank, AuthorGame.QUESTIONS[chips.picked("count")], chips.picked("kids") == 1, new HashSet<>(GamePrefs.recent(this, id())), rnd), rnd);
         next();

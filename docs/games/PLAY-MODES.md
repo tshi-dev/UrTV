@@ -69,7 +69,7 @@ The phones and the remote are changed in one way everywhere: the first row of th
 
 - **By default the round starts again**, and the card says so beside the button: «الجولة تبدأ من جديد».
 - **A game that can keep its round** answers `goesOnWith(toPhones)` with the least and the most phones that fit it. The card then says «بنفس النقاط», and `onSwitched(seats)` is called with the names on the phones (null: the remote). The game keeps its points, sides and questions there and asks only the question in hand again. Going to the phones opens the room over the paused round (`placeFor(i)` names the side a free seat is for); Back returns to the round as it was, and «نلعب بالريموت» in that room goes straight on with it.
-- **Every phone gone is no dead end**: when they all left, or are silent for a minute, the card opens by itself on «كمّلوا بالريموت». It closes by itself when a phone is back. When they all left there is no «متابعة» and Back stays on the card: nobody is there to go on with.
+- **Every phone gone is no dead end**: when they all left, or are silent for a minute, the card opens by itself on «كمّلوا بالريموت» (a game with phones only opens it too, without that line, so it never plays on alone). It closes by itself when a phone is back. When they all left there is no «متابعة» and Back stays on the card: nobody is there to go on with.
 - **«العب مرة أخرى» on the phones** starts at once only when everyone is still here (`allHere()`); else the room opens anew.
 - **A draw on the remote that goes on on the phones** is one more question there: only the tied can win it, one point (`TeamTurns.forAll`, `drawn`).
 - **A remote way on a screen of its own** («على جبيني») gives `phonesWay()`, which opens the game with the extra `room`.

@@ -80,6 +80,7 @@ public class QuizActivity extends GameActivity {
         offers();
     }
     @Override protected void onDestroy() { closeRoom(); super.onDestroy(); }
+    @Override protected void onPause() { super.onPause(); asked(); }   // the screen may not come back
 
     // ---------------------------------------------------------------- the choices
 
@@ -161,7 +162,7 @@ public class QuizActivity extends GameActivity {
         } catch (java.io.IOException e) {
             noRoom(S.t("ما انفتحت الغرفة")); return;
         }
-        shownPhase = QuizRoom.Phase.LOBBY; shownVersion = -1; shownIndex = -1; turns = null; cable = onCable(); lobbyBtn = 0; seat = -1;
+        shownPhase = QuizRoom.Phase.LOBBY; shownVersion = -1; shownIndex = -1; if (turns != null) keep(); turns = null; cable = onCable(); lobbyBtn = 0; seat = -1;
         show(Screen.LOBBY);
     }
     /** it did not open: the setup page is drawn again, also when the pause card was on the screen (the switch in the middle of a round) */
@@ -192,8 +193,8 @@ public class QuizActivity extends GameActivity {
     }
     private void closeRoom() {
         QuizBank.playing = false; lobbyBtn = 0;
-        if (server != null) { server.stop(); server = null; }
-        if (room != null) { room.close(); room = null; }
+        if (room != null) { room.close(); room = null; }   // first the room: the phones hear that it is closed before nobody answers them
+        if (server != null) { server.stopSoon(); server = null; }
     }
 
     /** the player the host stands on in the room (-1: the buttons), and the one whose name asks «أزل؟» */
@@ -425,7 +426,8 @@ public class QuizActivity extends GameActivity {
     }
     private List<QuizPick.Item> remembered = new ArrayList<>();
     /** only the questions that were really asked wait in the next games: the ones kept for a draw are fresh again */
-    private void keep() { QuizBank.remember(this, remembered.subList(0, Math.min(turns.asked(), remembered.size()))); QuizBank.playing = false; }
+    private void asked() { if (turns != null) QuizBank.remember(this, remembered.subList(0, Math.min(turns.asked(), remembered.size()))); }
+    private void keep() { asked(); QuizBank.playing = false; }
     private void result() {
         if (turns == null) { show(Screen.SETUP); return; }
         keep(); turns.result(String.valueOf(levelValue())); play(QuizSound.FANFARE); show(Screen.RESULT);

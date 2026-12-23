@@ -107,4 +107,22 @@ check("10: with the sound row and the phones row, a game's rows (counted from it
 qz = (APP / "QuizActivity.java").read_text(encoding="utf-8")   # «الأسرع» asks six things with phones; with one remote it also asks who plays, how many and the time: nine, and only the ninth, «الصوت», waits under the arrow
 check("10: «الأسرع» has nine rows with one remote and the last is «الصوت»; with phones three of them are hidden", counts["QuizActivity.java"] == 5 and src("GameTurns.java").count('.add("') == 2 and fits(8) and 'return new String[] {"who", "sides", "time"};' in qz and qz.index("modeChip(chips, 1);") < qz.index("remembered(soundChip(chips));"))
 
+# the review of 23 December 2026 (R-657 to R-667)
+keys = code(base).split("public boolean dispatchKeyEvent(KeyEvent e) {")[1].split("\n    }")[0]
+check("a held OK or Back is one press: its repeats are swallowed before any screen gets them (the arrows go on repeating); Menu and a colour key the same",
+      0 < keys.find("if ((ok || back) && e.getRepeatCount() > 0) return true;") < keys.find("if (howtoOpen) { if (back)") and "ACTION_DOWN && e.getRepeatCount() == 0) {\n                if (howtoOpen) closeHowTo();" in keys and "if (e.getRepeatCount() > 0 && colourUsed == colour) return true;" in keys)
+quiz = code(src("QuizActivity.java")); room_open = quiz.split("private void openRoom() {")[1].split("\n    }")[0]; shut = quiz.split("private void closeRoom() {")[1].split("\n    }")[0]
+check("«الأسرع» with one remote: what was asked is kept also when the round is left or goes to the phones, not only at the result",
+      "protected void onPause() { super.onPause(); asked(); }" in quiz and "if (turns != null) keep(); turns = null;" in room_open and "private void keep() { asked(); QuizBank.playing = false; }" in quiz)
+check("a room is closed before its server, which goes by itself a moment later: the phones say «closed», not «your Wi-Fi»",
+      "void close() { room.close(); server.stopSoon(); }" in src("PhonePlay.java") and 0 < shut.find("room.close();") < shut.find("server.stopSoon();"))
+check("the lobby counts its ten minutes only while the TV does not show it", "phones.room.shown(true)" in base.split("protected void onResume()")[1].split("\n    }")[0] and "phones.room.shown(false)" in base.split("protected void onPause()")[1].split("\n    }")[0])
+end = code(ch).split("protected void onEndRound() {")[1].split("\n")[0]
+check("«بدون كلام»: «إنهاء الجولة» works on every screen of a round: before the clock and in it the turn ends, on the turn's result the game does",
+      "if (game == null || !inPlay()) return; if (screen == Screen.TURN_END) { end(); return; } game.dropTurn(); turnEnded();" in end)
+check("«خمّن الكلمة»: a second «إدخال» from the phones within 1.5 s of the warning takes no try; the remote's still does",
+      "if (k == Word5Keys.ENTER) { if (remote || !justWarned()) enterGuess(); return; }" in w5c and "maybe = game.typing(); maybeAt = System.currentTimeMillis();" in w5c and "WARN_MS = 1500" in w5c and "game.typing().equals(maybe) && System.currentTimeMillis() - maybeAt < WARN_MS" in w5c)
+voice = src("ReciterVoice.java")
+check("«من القارئ؟»: a clip that fails is tried once more after 2 s and only then given up (and deleted)", "if (gate.failed()) { h.removeCallbacks(again); h.postDelayed(again, RETRY_MS); return; } broken = true;" in voice and "RETRY_MS = 2000" in voice)
+
 print("failed" if failed else "ok"); sys.exit(1 if failed else 0)

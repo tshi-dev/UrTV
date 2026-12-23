@@ -41,18 +41,19 @@ public class LiarActivity extends PartyActivity {
 
     @Override protected Runnable remoteWay() { return () -> { screen = Screen.SETUP; redraw(); start(); }; }
     private void start() {
-        keep(); game = null; closePhones();
-        if (bank == null) { toast(S.t("قريبًا")); go(Screen.SETUP); return; }
+        keep(); game = null;
+        if (bank == null) { closePhones(); toast(S.t("قريبًا")); go(Screen.SETUP); return; }
         if (remoteOn(chips)) { startRemote(); return; }
-        if (!openPhones()) { go(Screen.SETUP); return; }
+        String[] same = samePeople(); if (same != null) { withPhones(same); return; }   // «العب مرة أخرى»
+        closePhones(); if (!openPhones()) { go(Screen.SETUP); return; }
         phoneLobby = true; go(Screen.LOBBY);
     }
     private void startWithPhones() {
-        String[] in = takeSeats(LiarGame.MIN_PLAYERS, LiarGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in == null) return;
-        names = in; who = cast(in.length, true); begin();
+        String[] in = takeSeats(LiarGame.MIN_PLAYERS, LiarGame.MAX_PLAYERS, S.t("اللعبة تاخذ لين عشرة لاعبين")); if (in != null) withPhones(in);
     }
+    private void withPhones(String[] in) { names = in; who = cast(in.length, true); begin(); }
     /** one remote: the players have the names people wrote, or their numbers; the remote goes round for the secret, the room votes by pointing */
-    private void startRemote() { int n = namesCount(); names = playerNames(n); people(n); begin(); }
+    private void startRemote() { closePhones(); int n = namesCount(); names = playerNames(n); people(n); begin(); }
     private void people(int n) { who = new int[n][1]; for (int i = 0; i < n; i++) who[i][0] = GamePeople.seat(i); }
     private void begin() {
         List<AuthorGame.Prompt> picks = AuthorGame.pick(bank, LiarGame.ROUNDS[chips.picked("rounds")], chips.picked("kids") == 1, new HashSet<>(GamePrefs.recent(this, id())), rnd);
