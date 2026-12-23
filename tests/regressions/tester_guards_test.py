@@ -141,7 +141,7 @@ for page, said in (("index.html", "اكتب الرسالة أولًا."), ("inde
 # step 47 (build 228): after clean mode was turned off the quick-buttons box came back narrower (x 96–240, was 104–264): not measured again
 # 4.4 «الوضع البسيط»: nothing is put back piece by piece any more: the switch builds the home again, so every box is made and measured as at a start
 check("step 47: turning clean mode on or off builds the home again (recreate), once",
-      re.search(r"if \(CleanMode\.on\(this\) != cleanShown \|\|[^\n]*\) \{[^\n]*\n\s*if \(!cleanAsked\) \{ cleanAsked = true; recreate\(\); \}", ma))
+      re.search(r"private boolean otherHome\(ConfigSnapshot cfg\) \{ return CleanMode\.on\(this\) != cleanShown \|\|", ma) and re.search(r"if \(otherHome\(cfg\)\) \{[^\n]*\n\s*if \(!cleanAsked\) \{ cleanAsked = true; recreate\(\); \}", ma))
 check("step 47: …and the mask is decided only while a home is built: nothing lifts it from a home that is on the screen",
       len(re.findall(r"\bcleanShown = ", ma)) == 1 and "if (!cleanShown) return;" in body(ma, "private void applyClean() {") and "lock(false)" not in ma, re.findall(r"\bcleanShown = [^;]*", ma))
 lock = body(text(HOME / "PillBar.java"), "void lock(boolean on) {")
