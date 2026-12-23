@@ -791,7 +791,7 @@ final class Prefs {
     String goldCard() { return choice(GOLD_CARDS, "goldCard"); }
     void setGoldCard(String v) { sp.edit().putString("goldCard", v).apply(); }
     /** the saved value of a choice, or its first one (the default) */
-    private String choice(String[][] all, String key) { String v = sp.getString(key, all[0][0]); for (String[] c : all) if (c[0].equals(v)) return v; return all[0][0]; }
+    private String choice(String[][] table, String key) { String v = sp.getString(key, table[0][0]); for (String[] row : table) if (row[0].equals(v)) return v; return table[0][0]; }
     /** «دعاء الوسيلة» after the adhan, on the screensaver and the home */
     boolean duaAdhan() { return sp.getBoolean("duaAdhan", false); }
     void setDuaAdhan(boolean v) { sp.edit().putBoolean("duaAdhan", v).apply(); }
