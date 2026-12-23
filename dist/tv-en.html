@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261223032022">
+<meta name="urtv-build" content="20261223041629">
 <title>Your TV Screen</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -340,6 +340,7 @@ html:not(.cso) .week li.prow .pc.next{background:#EBC67D;box-shadow:none}
 html:not(.cso) .week li.prow .pc.next b,html:not(.cso) .week li.prow .pc.next i{color:#1A1409}
 .week li.lv{display:block;white-space:normal;text-align:center;border-bottom:none;padding:.5vh 0 .2vh}
 .week li.lv.bg{border-bottom:1px solid rgba(var(--gold-rgb),.3);padding-bottom:1.3vh;margin-bottom:.4vh}   
+.week li.lv.bg:last-child{border-bottom:0;padding-bottom:.2vh;margin-bottom:0}
 .week li.lv .lvm{font-size:.8em;color:#E6DCC4;margin-bottom:.35em}
 .week li.lv .lvt{display:flex;align-items:center;justify-content:center;gap:.55em;white-space:nowrap;overflow:hidden;
 font-size:calc(2vw*var(--z,1)*var(--k,1));font-size:calc(clamp(21px,2vw,38px)*var(--z,1)*var(--k,1));font-weight:500;line-height:1.35}
@@ -1337,7 +1338,7 @@ weekWindowDays: 7,
 nightLine: (v => ['mid', 'third'].includes(v) ? v : '')(_Q.get('nline')),
 duaAdhan: _Q.get('duaadhan') === '1' && _Q.get('kids') !== '1',
 gold: (v => ['with', 'only'].includes(v) ? v : '')(_Q.get('gold')),
-goldCc: (_Q.get('goldcc') || 'SA').toUpperCase(),
+goldCc: (_Q.has('goldcc') ? _Q.get('goldcc') : 'SA').toUpperCase(),
 matchBig: _Q.get('mbig') === '1',
 matchesToday: _Q.get('mtoday') === '1',
 photoMinutes: (m => [0.5,1,5,10,15,30,60].includes(m) ? m : 30)(_num('photos', 30)),
@@ -1457,7 +1458,7 @@ if (PARTS_OFF.size) {
 if (partGone(CONFIG.panel)) CONFIG.panel = 'none';
 if (partGone(CONFIG.panel2)) CONFIG.panel2 = 'none';
 CONFIG.cards = CONFIG.cards.filter(k => !partGone(k));
-if (PARTS_OFF.has('prayer')) { CONFIG.adhanBar = false; CONFIG.prayerBar = false; CONFIG.sunrise = false; if (CONFIG.bar === 'prayers') CONFIG.bar = 'none'; }
+if (PARTS_OFF.has('prayer')) { CONFIG.adhanBar = false; CONFIG.prayerBar = false; CONFIG.sunrise = false; CONFIG.duaAdhan = false; CONFIG.nightLine = ''; if (CONFIG.bar === 'prayers') CONFIG.bar = 'none'; }
 if (PARTS_OFF.has('weather')) { CONFIG.wxAt = 'off'; CONFIG.wxMore = false; if (CONFIG.bar === 'weather') CONFIG.bar = 'none'; if (CONFIG.slot === 'weather') CONFIG.slot = 'none'; }
 if (PARTS_OFF.has('matches')) { CONFIG.football = false; if (CONFIG.slot === 'matches') CONFIG.slot = 'none'; }
 if (PARTS_OFF.has('markets')) { CONFIG.mkBar = false; if (CONFIG.slot === 'markets') CONFIG.slot = 'none'; }
@@ -1684,8 +1685,8 @@ HANDS.m.setAttribute('transform', `rotate(${p.mi * 6} 100 100)`);
 handsMark(p);
 }
 function handsMark(p){
-const now = p.h * 60 + p.mi, x = PARTS_OFF.has('prayer') || !PRAYERS.length ? null : PRAYERS.find(q => q.h * 60 + q.mi > now) || PRAYERS[0];
-const m = x ? x.h * 60 + x.mi : -1, at = x && (m - now + 1440) % 1440 < 720 ? m % 720 : -1;
+const now = p.h * 60 + p.mi, shown = PARTS_OFF.has('prayer') ? [] : PRAYERS.filter(q => !adhanHidden(ADHAN_BIT[q.key])), x = shown.find(q => q.h * 60 + q.mi > now) || shown[0];
+const m = x ? x.h * 60 + x.mi : -1, at = x && m !== now && (m - now + 1440) % 1440 < 720 ? m % 720 : -1;
 if(at === HANDS.at) return;
 HANDS.at = at;
 HANDS.mk.style.display = at < 0 ? 'none' : '';
@@ -1965,7 +1966,7 @@ const n = ADHAN_LIVE.prayer === 2 && isFriday() ? 'Jumuah' : ADHAN_PRAYER_NAMES[
 return (n ? n + ' adhan' : 'Adhan') + SEP + (ADHAN_LIVE.any ? 'Any button stops the adhan' : 'OK stops the adhan');
 }
 function adhanLiveTick(){
-if(CONFIG.widget || !(CONFIG.adhanBar || CONFIG.duaAdhan) || !(window.UrtvNative && window.UrtvNative.adhan)) return;
+if(CONFIG.widget || !(CONFIG.adhanBar || CONFIG.duaAdhan || HANDS) || !(window.UrtvNative && window.UrtvNative.adhan)) return;
 let s = null;
 try{ const raw = window.UrtvNative.adhan(); s = raw ? JSON.parse(raw) : null; }catch(e){}
 ADHAN_HIDE = s && typeof s.hide === 'number' ? s.hide | 0 : 0;
@@ -1973,6 +1974,7 @@ const was = ADHAN_LIVE;
 ADHAN_LIVE = s && s.live && typeof s.prayer === 'number' && isFinite(s.prayer) ? {prayer: +s.prayer, any: !!s.any, name: typeof s.name === 'string' ? s.name.slice(0, 60) : ''} : null;
 if(was && !ADHAN_LIVE && !was.name) DUA_END = {k: was.prayer, at: Date.now()};
 tickAdhanBar();
+if(HANDS) handsMark(riyadhParts());
 if(CONFIG.duaAdhan) duaDraw();
 }
 function adhanBarText(){
@@ -2042,7 +2044,7 @@ remDraw();
 }
 function reminderKey(k){
 if(DUA_NOW){ duaKey(k); return true; }
-if(!REM_NOW) return false;
+if(!REM_NOW){ remNative('reminderShown', false); return false; }
 if(k === 'ok') remAct(REM_FOCUS);
 else if(k === 'move') remFocus(1 - REM_FOCUS);
 else { REM_NOW.shut = true; remDraw(); }
@@ -2064,10 +2066,11 @@ let DUA_END = null, DUA_NOW = '', DUA_FOCUS = 0, DUA_AUDIO = null;
 function duaCurrent(now){
 if(!CONFIG.duaAdhan || CONFIG.widget || ADHAN_LIVE || REM_NOW || !PRAYERS.length) return null;
 const p = riyadhParts(new Date(now)), mins = p.h * 60 + p.mi + p.s / 60;
-for(const x of PRAYERS){
-const k = ADHAN_BIT[x.key], at = x.h * 60 + x.mi, end = DUA_END && DUA_END.k === k && now - DUA_END.at < 3600000 ? mins - (now - DUA_END.at) / 60000 : at + DUA_AFTER;
-if(mins < Math.max(at, end) || mins >= Math.max(at, end) + DUA_STAY || adhanHidden(k)) continue;
-const id = p.y + '-' + p.mo + '-' + p.d + '-' + k;
+for(const [x, back] of PRAYERS.map(x => [x, 0]).concat(PRAYERS.filter(x => x.key === 'Isha').map(x => [x, 1]))){
+const k = ADHAN_BIT[x.key], at = x.h * 60 + x.mi - back * 1440, end = DUA_END && DUA_END.k === k && now - DUA_END.at < 3600000 ? mins - (now - DUA_END.at) / 60000 : -9999;
+const from = end > at - 10 ? Math.max(at, end) : at + DUA_AFTER;
+if(mins < from || mins >= from + DUA_STAY || adhanHidden(k)) continue;
+const id = new Date(Date.UTC(p.y, p.mo - 1, p.d - back)).toISOString().slice(0, 10) + '-' + k;
 let shut = ''; try{ shut = localStorage.getItem('duaShut'); }catch(e){}
 return shut === id ? null : {id, name: prayerName(x)};
 }
@@ -3050,7 +3053,7 @@ const over = mins >= (mag === null ? FAST_TODAY_UNTIL * 60 : mag), today = fastA
 const said = (k, v) => k + ' ' + (en ? v.charAt(0).toLowerCase() + v.slice(1) : v);
 const put = (l, k, v, s, more) => Object.assign({l, k, v, r: s.join(' '), m: said(k, v), s, x: []}, more);
 const day = (l, when, name, s, more) => put(l, name, when, s, Object.assign({m: when + (en ? ': ' : ' ') + name}, more));
-if(today.h.m === 9 && !(over && next.h.m !== 9)){
+if(today.h.m === 9 && !(over && next.h.m !== 9 && (mag === null || mins >= mag + 20))){
 const l = 'Ramadan', pair = (k, m) => m === null ? [] : [{k, v: time(m)}], x = pair('Iftar', mag);
 const left = m => Math.max(60, Math.round(m * 60)), cd = (k, m, s, x, g) => put(l, k, 'In ' + humanRemaining(left(m)), s, {short: said(k, 'In ' + shortHM(left(m))), x, g});
 if(over) return mag !== null && mins < mag + 20 ? put(l, 'Time for iftar', '', side('Maghrib'), {m: 'Time for iftar'})
@@ -3891,7 +3894,7 @@ return {l, m: li.textContent.trim(), s: []};
 }
 if(P === 'stocks'){
 const d = stockQuote(CARD_STOCKS.find(stockQuote)), chg = txt(li, '.chg'), line = d && Array.isArray(d.c) && d.c.length > 2 && li.querySelector('svg.up,svg.down');
-return {l: [stocksTitle(), CONFIG.gold && isGold(CARD_STOCKS.find(stockQuote)) ? txt(c.hd, '.until') : txt(c.hd, '.until:last-child').split(SEP)[0] || txt(li, '.cl')].filter(Boolean).join(SEP), m: `${(li.querySelector('.nm') || li).firstChild.textContent.trim()} ${txt(li, '.px')}`, s: [chg],
+return {l: [stocksTitle(), CONFIG.gold && isGold(CARD_STOCKS.find(stockQuote)) ? txt(c.hd, '.until') : txt(c.hd, '.until:not(.gper)').split(SEP)[0] || txt(li, '.cl')].filter(Boolean).join(SEP), m: `${(li.querySelector('.nm') || li).firstChild.textContent.trim()} ${txt(li, '.px')}`, s: [chg],
 g: line ? {l: figLine(d.c), u: line.classList.contains('up') ? 1 : 0, c: chg} : null};
 }
 if(P === 'fasting') return fastCard();
@@ -3990,7 +3993,7 @@ x: PRAYERS.map((x, k) => ({k: prayerName(x), v: timeParts(x.h, x.mi).t, on: k ==
 const HDOT = '\u0001';
 const heroText = s => esc(s).replace(/([0-9\u0660-\u0669])\u0001(?=[0-9\u0660-\u0669])/g, '$1' + SEP).split(HDOT).join('<i class="hdot">' + (document.documentElement.lang === 'en' ? '\u002c' : '\u060c') + ' </i>');
 const heroSides = ev => [teamAr(ev.strHomeTeam, ev.idHomeTeam), teamAr(ev.strAwayTeam, ev.idAwayTeam)];
-function heroMatch(){
+function heroMatch(others){
 const now = Date.now(), live = bigGame(now) || focusGames(now, true)[0], ev = live || nextTeamGame(now);
 if(!ev) return null;
 const on = live || fbLive(ev, now), p = hmParts(toDate(ev)), score = on && ev.intHomeScore != null && ev.intAwayScore != null ? `${ar(+ev.intHomeScore)} - ${ar(+ev.intAwayScore)}` : '×';
@@ -3998,7 +4001,7 @@ const nm = heroSides(ev), mark = markOf(ev), when = timeTbd(ev) ? matchDay(toDat
 if(mark && mark.detail) x.push({k: FB_W.channel, v: String(mark.detail)});
 if(ev.strVenue) x.push({k: FB_W.venue, v: venueName(ev.strVenue)});
 const after = matchEvents().filter(e => fbMine(e) && e.idEvent !== ev.idEvent && !calledOff(e) && !timeTbd(e) && fbKick(e) > Math.max(now, fbKick(ev))).sort((a, b) => fbKick(a) - fbKick(b))[0];
-if(live && CONFIG.matchBig){
+if(live && CONFIG.matchBig && others){
 const more = matchEvents().filter(e => e.idEvent !== ev.idEvent && !calledOff(e) && !timeTbd(e) && (fbLive(e, now) || fbKick(e) > now)).sort((a, b) => (fbLive(b, now) - fbLive(a, now)) || fbKick(a) - fbKick(b)).slice(0, 3);
 if(more.length) x.splice(0, x.length, ...more.map(e => ({k: heroSides(e).map(n => TEAM_SHORT[n] || n).join(fbLive(e, now) && fbScored(e) ? ` ${ar(+e.intHomeScore)} - ${ar(+e.intAwayScore)} ` : ' × '), v: fbLive(e, now) ? 'Live' : matchNear(toDate(e), now), on: fbLive(e, now)})));
 }
@@ -4014,7 +4017,7 @@ const hdir = s => /[A-Za-z\u0621-\u064a]/.test(s) ? 'auto' : document.documentEl
 function heroForm(c){
 const P = c.eff, rows = [...c.ul.children].filter(li => !li.classList.contains('empty'));
 if((P === 'nextprayer' || P === 'prayers' || P === 'prayerrow') && PRAYERS.length){ const f = heroPrayer(); if(P === 'prayers') f.s.push(nightWords()); return f; }
-if(P === 'matches'){ const m = heroMatch(); if(m) return m; }
+if(P === 'matches'){ const m = heroMatch(c.kind !== 'nextmatch'); if(m) return m; }
 const f = couchForm(c), out = {l: f.l, m: f.m, t: f.t, h: f.h, q: f.q, short: f.short, s: f.s || [], x: []};
 if(P === 'hourly') out.x = nextHours(5);
 else if(P === 'forecast'){
@@ -4516,7 +4519,7 @@ return `<li class="stk${staleMark(d) ? ' old' : ''}"><span class="nm">${esc(stoc
 ? num(Math.abs(d.p - v), 2) : num(Math.abs(pct), 2) + (LATIN ? '%' : '%')}</span>`) + '</li>';
 });
 const note = [allClosed ? 'Market closed' : '', stale.length ? staleMark(stale[0]) : shown.some(k => tradeOpen(k) && Date.now() - stockQuote(k).at > LATE_MS) ? 'delayed' : ''].filter(Boolean).join(SEP);
-const per = shown.some(isGold) ? `<span class="until near">${CUR_BY[goldCur().c] + SEP + 'approx.'}</span>` : '';
+const per = shown.some(isGold) ? `<span class="until near gper">${CUR_BY[goldCur().c] + SEP + 'approx.'}</span>` : '';
 return {hd: `<span>${stocksTitle()}</span>` + per + (note ? `<span class="until near">${note}</span>` : ''), rows};
 }
 let VERSES = [{"text":"إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرٗا","surah":"سورة الشرح","ayah":6,"page":596},{"text":"وَإِلَىٰ رَبِّكَ فَٱرۡغَب","surah":"سورة الشرح","ayah":8,"page":596},{"text":"قَدۡ أَفۡلَحَ مَن تَزَكَّىٰ","surah":"سورة الأعلى","ayah":14,"page":591},{"text":"فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا","surah":"سورة الشرح","ayah":5,"page":596},{"text":"قُلۡ هُوَ ٱللَّهُ أَحَدٌ","surah":"سورة الإخلاص","ayah":1,"page":604},{"text":"قَدۡ أَفۡلَحَ ٱلۡمُؤۡمِنُونَ","surah":"سورة المؤمنون","ayah":1,"page":342},{"text":"وَسَلَٰمٌ عَلَى ٱلۡمُرۡسَلِينَ","surah":"سورة الصافات","ayah":181,"page":452},{"text":"كُلُّ مَنۡ عَلَيۡهَا فَانٖ","surah":"سورة الرحمن","ayah":26,"page":532},{"text":"قَدۡ أَفۡلَحَ مَن زَكَّىٰهَا","surah":"سورة الشمس","ayah":9,"page":595},{"text":"وَقَدۡ خَابَ مَن دَسَّىٰهَا","surah":"سورة الشمس","ayah":10,"page":595},{"text":"أَلَمۡ نَشۡرَحۡ لَكَ صَدۡرَكَ","surah":"سورة الشرح","ayah":1,"page":596},{"text":"فَإِذَا فَرَغۡتَ فَٱنصَبۡ","surah":"سورة الشرح","ayah":7,"page":596},{"text":"ٱقۡرَأۡ وَرَبُّكَ ٱلۡأَكۡرَمُ","surah":"سورة العلق","ayah":3,"page":597},{"text":"أَلۡهَىٰكُمُ ٱلتَّكَاثُرُ","surah":"سورة التكاثر","ayah":1,"page":600},{"text":"إِنَّ ٱلۡإِنسَٰنَ لَفِي خُسۡرٍ","surah":"سورة العصر","ayah":2,"page":601},{"text":"ٱللَّهُ ٱلصَّمَدُ","surah":"سورة الإخلاص","ayah":2,"page":604},{"text":"لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ","surah":"سورة الإخلاص","ayah":3,"page":604},{"text":"قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ","surah":"سورة الناس","ayah":1,"page":604},{"text":"وَلِرَبِّكَ فَٱصۡبِرۡ","surah":"سورة المدثر","ayah":7,"page":575},{"text":"وَهُوَ ٱلۡغَفُورُ ٱلۡوَدُودُ","surah":"سورة البروج","ayah":14,"page":590}];
