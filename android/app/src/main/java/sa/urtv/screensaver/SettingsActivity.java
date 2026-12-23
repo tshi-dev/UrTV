@@ -139,10 +139,10 @@ public class SettingsActivity extends Activity {
     protected void attachBaseContext(android.content.Context base) {
         android.content.Context en = S.wrap(base);
         if (S.en()) { super.attachBaseContext(TextScale.fit(en)); return; }   // 4.4 beta 4: the words scaled to the screen (TextScale)
-        android.content.res.Configuration c = new android.content.res.Configuration(base.getResources().getConfiguration());
+        android.content.res.Configuration c = new android.content.res.Configuration(en.getResources().getConfiguration());
         c.setLocale(new java.util.Locale("ar"));
         c.setLayoutDirection(new java.util.Locale("ar"));
-        super.attachBaseContext(TextScale.fit(base.createConfigurationContext(c)));
+        super.attachBaseContext(TextScale.fit(en.createConfigurationContext(c)));
     }
 
     private FrameLayout root;
@@ -416,7 +416,7 @@ public class SettingsActivity extends Activity {
         front = true;
         adAsk();
         liteSuggestSoon();   // review F141: «الوضع الخفيف» is suggested once on a slow processor, never turned on by itself
-        // the home writes its state a moment after «UrTV النظيف» closes: one more question 1.5 s later, drawn only when the answer differs
+        // the home writes its state a moment after «الوضع البسيط» closes: one more question 1.5 s later, drawn only when the answer differs
         root.postDelayed(() -> { if (!isFinishing() && !isDestroyed()) { cleanAsked = false; homeCleanSeen(); } }, 1500);
         root.postDelayed(() -> { if (front && adLine != null) adAsk(); }, 1500);   // and Zadhm's line goes with it
     }
@@ -492,7 +492,7 @@ public class SettingsActivity extends Activity {
      * list stays where it was scrolled to. A screen just opened starts at its top: the first row, or on the categories the tile last
      * opened (the first one the first time).
      */
-    // 4.4 speed 9: the home's late answers (the adhan, its prayers, «UrTV النظيف», the taught buttons…) come together, and each built the whole list again:
+    // 4.4 speed 9: the home's late answers (the adhan, its prayers, «الوضع البسيط», the taught buttons…) come together, and each built the whole list again:
     // those that came by the next frame are one build. A press's own build stays at once (render).
     private boolean justMade, renderDue;
     private final Runnable renderNow = () -> { renderDue = false; if (!isFinishing() && !isDestroyed()) render(); };
@@ -559,6 +559,9 @@ public class SettingsActivity extends Activity {
         if (screen == null && prefs.cityNoteDue()) line(Location.note(Words.city(prefs.city())), look.accent, dp(14));   // still the install's Riyadh: say where to change it
         actions.clear();
 
+        // 4.4 «الوضع البسيط» (until 4.3 «UrTV النظيف»), the first row of the settings in every style: the page of the switch is the home's (CleanActivity: what stays, the picture,
+        // the family PIN). The line says «مفعّل» (the on/off rule) while it is on; the home answers (read once per visit, the last answer kept).
+        row("الوضع البسيط", simpleLine(), R.drawable.ic_eye, new Runnable() { public void run() { openClean(); } });
         row("معاينة الشاشة", "شاهد الشاشة الآن", R.drawable.ic_play, new Runnable() { public void run() {
             startActivity(new Intent(SettingsActivity.this, MainActivity.class)); } });
 
@@ -667,7 +670,11 @@ public class SettingsActivity extends Activity {
         // shown by default as always; OK hides it (and shows it again)
         row("المناسبة القادمة", prefs.occasion() ? "ظاهرة، كم باقي على رمضان والأعياد" : "مخفية، كم باقي على رمضان والأعياد", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setOccasion(!prefs.occasion()); render(); } });
-        row("تعتيم الليل", prefs.nightDim() ? "مفعّل، من ٩ مساءً إلى ٧ الصباح" : "متوقف، نفس الإضاءة طول الليل", R.drawable.ic_eye,
+        // 4.4 «صور ليلية»: dark pictures and soft words from Isha to Fajr, on the home and the screensaver, in place of the dimming (NightPics)
+        if (prefs.nightPics()) OwnDark.soon(this, () -> runOnUiThread(() -> { if (!isDestroyed()) render(); }));
+        row("صور ليلية", prefs.nightPicsLabel(), R.drawable.ic_eye,
+            new Runnable() { public void run() { prefs.setNightPics(!prefs.nightPics()); render(); } });
+        row("تعتيم الليل", prefs.nightPics() ? "«صور ليلية» تعمل بدله" : prefs.nightDim() ? "مفعّل، من ٩ مساءً إلى ٧ الصباح" : "متوقف، نفس الإضاءة طول الليل", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setNightDim(!prefs.nightDim()); render(); } });
         row("المناسبات الوطنية", Prefs.nationalLabel(prefs.national()), R.drawable.ic_eye,
             new Runnable() { public void run() { pickNational(); } });
@@ -697,7 +704,7 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.setSeconds(!prefs.seconds()); render(); } });
         row("الخانة اليسرى", Prefs.slotLabel(prefs.slot()), R.drawable.ic_eye,
             new Runnable() { public void run() { pickSlot(); } });
-        if ("countdown".equals(prefs.slot()) || !prefs.countdownDate().isEmpty())
+        if ("countdown".equals(prefs.slot()) || !prefs.countdownDate().isEmpty() || "countdown".equals(prefs.panel()) || prefs.homePanels().contains("countdown"))
             row("العدّ التنازلي", countdownLabel(), R.drawable.ic_eye,
                 new Runnable() { public void run() { manageCountdown(); } });
 
@@ -761,16 +768,16 @@ public class SettingsActivity extends Activity {
         // where the undo is, and opens «رجّع واجهة المصنع» from its own button.
         row("قبل ما تحذف التطبيق…", factoryOn ? "واجهة المصنع معطّلة الحين: ارجعها قبل ما تحذف UrTV" : "اقرأ هذا قبل ما تحذف UrTV من التلفزيون", R.drawable.ic_eye,
             new Runnable() { public void run() { uninstallWarning(factoryOn); } });
-        // «UrTV النظيف»: the essentials only; the launcher's CleanActivity says what it does first and asks for the confirmation (and the family PIN)
-        // the line says «مفعّل» (the on/off rule: the value starts with the state word) while the mask is on; the home answers (read once per visit, the last answer kept)
-        row("\u2066UrTV\u2069 النظيف", Boolean.TRUE.equals(homeCleanSeen()) ? "مفعّل، الأساسيات بس، وبضغطة ترجع الشاشة كاملة" : "الأساسيات فقط، وبضغطة ترجع الشاشة الكاملة", R.drawable.ic_eye, new Runnable() { public void run() { openClean(); } });
         // «المظهر»: one page for everything about the look of both apps (AppearanceActivity), each choice with its picture
         // 4.3.3 «الواجهة»: the home as it was (the default), the football home, or «الآفاق» (a scene with the glass clock behind its scenery); and the scene packs
         // 4.4 the owner: one switch; on applies the Couch preset and keeps the person's own values, off puts them back (Prefs.setCouch)
         // 4.4 the owner: «أشكال جاهزة», six looks at once (Prefs.setPreset); with PRESETS_REPLACE_COUCH it takes the place of «شكل كنبة»
         // 4.5 «المظهر» over the live home (LookPanelActivity): the looks and the parts, each shown on the home under the focus, kept with OK
         if (prefs.uiPanel()) row("المظهر على الرئيسية", "الأشكال الجاهزة والتخطيط والخلفية والساعة وشكل التطبيقات، تراها على الرئيسية قبل ما تختار", R.drawable.ic_eye,
-            new Runnable() { public void run() { LookPanelActivity.open(SettingsActivity.this); } });
+            new Runnable() { public void run() {
+                // the panel shows each look on the live home: under «الوضع البسيط» there is nothing to see, so the switch comes first
+                if (Boolean.TRUE.equals(homeCleanSeen())) { toast("طفّ «الوضع البسيط» أول، عشان تشوف الأشكال على شاشتك"); openClean(); return; }
+                LookPanelActivity.open(SettingsActivity.this); } });
         // 4.5 «رجّع الشكل السابق» (the owner approved it): the first row after a change of the look, the look before by name (its time is in the panel's row); pressed again, it comes back
         if (prefs.uiUndo() && prefs.hasPreviousLook()) row("رجّع الشكل السابق", prefs.previousLookName(), R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.restorePreviousLook(); render(); } });
@@ -795,6 +802,10 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.restoreHiddenCards(); String n = prefs.takeFitNote(); render(); if (n != null) notice(n); } });
         if (!Prefs.PRESETS_REPLACE_COUCH) row("شكل كنبة", prefs.couchLabel(), R.drawable.ic_eye, new Runnable() { public void run() { flipCouch(); } });
         row("التخطيط", Prefs.homeLayoutLabel(prefs.homeLayout()), R.drawable.ic_eye, new Runnable() { public void run() { pickHomeLayout(); } });
+        // 4.4 «ترتيب الشاشة»: where the cards are, by picture (the home's page: LayoutsActivity)
+        row("ترتيب الشاشة", "couch".equals(prefs.homeLayout()) ? Prefs.cardsPlaceLabel(prefs.cardsPlace()) : "صف بطاقات أو بطاقة كبيرة أو على الجنب", R.drawable.ic_eye, new Runnable() { public void run() {
+            if (Boolean.TRUE.equals(homeCleanSeen())) { toast("طفّ «الوضع البسيط» أول، عشان تشوف الأشكال على شاشتك"); openClean(); return; }
+            openHomePage("LayoutsActivity"); } });
         row("الخلفية", Prefs.homeBgLabel(prefs.homeBg()), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("الخلفية", Prefs.HOME_BG_NAMES, java.util.Arrays.asList(Prefs.HOME_BGS).indexOf(prefs.homeBg()), i -> prefs.setLookPart("bg", Prefs.HOME_BGS[i])); } });
         row("الساعة", Prefs.homeClockLabel(prefs.homeClock()) + couchFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
@@ -829,6 +840,10 @@ public class SettingsActivity extends Activity {
             new Runnable() { public void run() { prefs.setUiUndo(!prefs.uiUndo()); render(); } });
         row("تبديل الشكل بلا وميض", prefs.uiSmooth() ? "مفعّل، الرئيسية تتغير مرة وحدة بتلاشٍ قصير" : "متوقف، كما كان", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setUiSmooth(!prefs.uiSmooth()); render(); } });
+        // 4.4 «بطاقاتك»: the places and the cards by picture (the home's page: CardsActivity); the three rows under it are the same choice as a list
+        row("بطاقاتك", "اختر مكاناً، ثم بطاقته، بالصورة", R.drawable.ic_eye, new Runnable() { public void run() {
+            if (Boolean.TRUE.equals(homeCleanSeen())) { toast("طفّ «الوضع البسيط» أول، عشان تشوف الأشكال على شاشتك"); openClean(); return; }
+            openHomePage("CardsActivity"); } });
         // up to three cards left of the clock; each place takes any card, or «بدون» (the ones after it move up)
         for (int k = 0; k < Prefs.HOME_CARDS; k++) {
             final int place = k;
@@ -1599,6 +1614,7 @@ public class SettingsActivity extends Activity {
     private void applyPreset(String key, boolean noCards) {
         String style = prefs.settingsStyle();
         prefs.setPreset(key, noCards);
+        simpleNote();
         afterLook(style);
     }
 
@@ -1752,6 +1768,7 @@ public class SettingsActivity extends Activity {
     /** a section button's line under its name (the first screen of «أزرار» and tvOS): what is set now in it */
     private String classicSummary(String cat) {
         switch (cat) {
+            case "simple": return simpleLine();
             case "pray": {
                 Boolean on = homeAdhanSeen();   // the home's switch as last known; null when the home cannot say (not installed, or older)
                 String m = PrayerMethod.label(prefs.prayerMethod(), prefs.cityCountry(), prefs.cityTz());
@@ -1772,6 +1789,7 @@ public class SettingsActivity extends Activity {
 
     private static int classicIcon(String cat) {
         switch (cat) {
+            case "simple": case TvosHub.CLEAN: return R.drawable.ic_eye;
             case "pray": return R.drawable.ic_bell;
             case "photos": return R.drawable.ic_eye;
             case "look": return R.drawable.ic_category;
@@ -1874,6 +1892,7 @@ public class SettingsActivity extends Activity {
         card.addView(n, tp);
         card.setOnClickListener(x -> {
             if (SettingsHub.SEARCH.equals(cat)) { searchSettings(); return; }
+            if (SettingsHub.SIMPLE.equals(cat)) { openClean(); return; }   // one row: its page at once
             if (!cat.equals(screen)) open(cat);
             else restoreFocus(lastRow.get(screen), 0, scroll.getScrollY());   // into the rows: the one last focused there, else the first
         });
@@ -2355,6 +2374,7 @@ public class SettingsActivity extends Activity {
     private static int hubIcon(String cat) {
         switch (cat) {
             case SettingsHub.SEARCH: return R.drawable.ic_search;
+            case SettingsHub.SIMPLE: return R.drawable.ic_eye;
             case SettingsHub.LANG: return R.drawable.ic_language;
             case SettingsHub.PHOTOS: return R.drawable.ic_eye;
             case SettingsHub.LOOK: return R.drawable.ic_category;
@@ -2372,6 +2392,7 @@ public class SettingsActivity extends Activity {
     private String hubSummary(String cat) {
         switch (cat) {
             case SettingsHub.SEARCH: return "اكتب كلمة وانتقل إلى الصف";
+            case SettingsHub.SIMPLE: return "";   // its one row says it
             case SettingsHub.LANG: return langLabel() + "، " + Words.city(prefs.city());
             case SettingsHub.PHOTOS: return "صوري " + arabicNum(Own.count(this)) + "، " + packsLabel();
             case SettingsHub.LOOK: return Prefs.lookLabel(prefs.look()) + "، " + Prefs.appearanceLabel(prefs.appearance());
@@ -2491,10 +2512,10 @@ public class SettingsActivity extends Activity {
         return k > 0 ? "جديد من الجوال: " + DigitsText.convert(String.valueOf(k), latinDigits) : "أدعية وتذكيرات بوقتها، بصوتك أو بصوتنا";
     }
 
-    private Boolean cleanSeen, factorySeen;   // «UrTV النظيف» and «واجهة المصنع» off, as the home last said
+    private Boolean cleanSeen, factorySeen;   // «الوضع البسيط» and «واجهة المصنع» off, as the home last said
     private boolean cleanAsked;
 
-    /** «UrTV النظيف» is on in the home: the last answer at once, one question on a thread each time the settings come to the front (as the adhan's) */
+    /** «الوضع البسيط» is on in the home: the last answer at once, one question on a thread each time the settings come to the front (as the adhan's) */
     private Boolean homeCleanSeen() {
         if (cleanSeen == null) {
             int v = getSharedPreferences("hub_seen", MODE_PRIVATE).getInt("clean_on", -1);
@@ -2546,7 +2567,6 @@ public class SettingsActivity extends Activity {
                     if (isFinishing() || isDestroyed() || java.util.Objects.equals(now, liteLineKnown)) return;
                     liteLineKnown = now;
                     render();
-                    if (now != null && !now.isEmpty() && "auto".equals(prefs.lite()) && !prefs.liteAsked()) askLiteSuggest(LiteSuggest.WHY_SIGNS);   // review F141: the home's signs say this TV lags: suggested once, never turned on by itself
                 });
             }, "lite-line").start();
         }
@@ -2843,9 +2863,10 @@ public class SettingsActivity extends Activity {
         liteChecked = true;
         final android.content.Context app = getApplicationContext();
         new Thread(() -> {
-            boolean weak = CpuClass.weak(Runtime.getRuntime().availableProcessors(), CpuClass.maxKhz());
-            boolean lightByMemory = Prefs.ramTier(app) == Prefs.RAM_LOW;
-            if (!LiteSuggest.suggest(lite, false, lightByMemory, weak)) return;
+            if (NowPlayingBridge.launcherHere(app)) return;   // 4.4: with our home on the TV its own message asks (LiteOffer), at most twice; this question is for a TV with the screensaver alone
+            boolean weak = Prefs.ramFound(app) == Prefs.RAM_LOW || CpuClass.weak(Runtime.getRuntime().availableProcessors(), CpuClass.maxKhz());
+            boolean lightAlready = Prefs.ramTier(app) == Prefs.RAM_LOW;
+            if (!LiteSuggest.suggest(lite, false, lightAlready, weak)) return;
             runOnUiThread(() -> { if (!isFinishing() && !isDestroyed() && !prefs.liteAsked()) askLiteSuggest(LiteSuggest.WHY); });
         }, "lite-suggest").start();
     }
@@ -3551,7 +3572,6 @@ public class SettingsActivity extends Activity {
         }
     }
 
-    /** «UrTV النظيف» lives in the launcher (it holds the home it masks and the family PIN) */
     private void openFactory() {
         try {
             startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.setup.FactoryActivity"));
@@ -3571,9 +3591,22 @@ public class SettingsActivity extends Activity {
         d.show();
     }
 
-    private void openClean() {
+    private String simpleLine() {
+        return Boolean.TRUE.equals(homeCleanSeen()) ? "مفعّل، وبضغطة ترجع شاشتك مثل ما كانت" : "ساعة وتطبيقاتك، وبس";
+    }
+
+    /** a look, a layout or a card chosen while «الوضع البسيط» is on is kept, and seen once it is off: said at the choice, so nobody thinks it did not work */
+    private void simpleNote() {
+        if (Boolean.TRUE.equals(homeCleanSeen())) toast("انحفظ. يظهر على شاشتك لما تطفّي «الوضع البسيط»");
+    }
+
+    /** «الوضع البسيط» lives in the launcher (it holds the home it masks and the family PIN) */
+    private void openClean() { openHomePage("CleanActivity"); }
+
+    /** a page of ours that lives in the home (it draws the home in small) */
+    private void openHomePage(String page) {
         try {
-            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home.CleanActivity"));
+            startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home." + page));
         } catch (RuntimeException e) {
             toast("حدّث الواجهة الرئيسية «تلفزيونك» أو ثبّتها أولاً");
         }
@@ -3739,7 +3772,7 @@ public class SettingsActivity extends Activity {
                 wp.leftMargin = wp.rightMargin = dp(pad);
                 stage.addView(web[0], wp);
             } else {   // the page reads its settings once, when it starts: load it again, no reload() (that would redo the old URL)
-                web[0].loadUrl(u);
+                web[0].loadUrl(ScreenFit.page(web[0], u));
             }
             handler.removeCallbacks(measure);
             handler.postDelayed(measure, 900);
@@ -3981,12 +4014,12 @@ public class SettingsActivity extends Activity {
         return CountdownText.label(prefs.countdownDate(), name);
     }
 
-    /** The date is set from the computer (optimize/saver.sh countdown); here it can be cleared. */
+    /** The date is set on the countdown's card in «بطاقاتك» (the home's CountdownActivity) or from the computer (optimize/saver.sh countdown); here it can be cleared. */
     private void manageCountdown() {
         if (prefs.countdownDate().isEmpty()) {
             // 4.4: the next school break needs no date from anyone (the official calendar comes with the data); another date, from the computer
             new Dlg(this).setTitle("العدّ التنازلي")
-                .setMessage("ما فيه تاريخ محدد. اختر «إجازات المدارس» لأقرب إجازة، أو يحدد المساعد تاريخ ثاني من الكمبيوتر.")
+                .setMessage("ما فيه تاريخ محدد. حط تاريخك من «بطاقاتك»، بطاقة «العدّ التنازلي»، أو اختر «إجازات المدارس» لأقرب إجازة.")
                 .setPositiveButton(Prefs.SCHOOL_LABEL, (d, w) -> { prefs.setCountdown(Prefs.SCHOOL, ""); render(); })
                 .setNegativeButton("إلغاء", null).show();
             return;
@@ -5106,7 +5139,7 @@ public class SettingsActivity extends Activity {
     /** «ابدأ من جديد»'s line: the start chosen, or what it does */
     private String startLabel() {
         String[] st = Parts.start(prefs.start());
-        return st == null || st[4] == null ? "نظيف، كامل، كنبة، والمزيد" : st[1];
+        return st == null || st[4] == null ? "بسيط، كامل، كنبة، والمزيد" : st[1];
     }
 
     /** «أجزاء UrTV»'s line: all on, or which are off (with the adhan said when the prayers are off: the owner) */

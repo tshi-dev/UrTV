@@ -52,7 +52,7 @@ ads, prov = src["home/Ads"], code(H / "tilawah/NowPlayingProvider.java")
 check("a state that cannot be read shows no ad", ads.count("catch (RuntimeException e) { return false; }") == 3)
 check("the provider's row", '"takka", "zadhm", "playing"' in prov and "Ads.games(getContext())" in prov and "Ads.line(getContext())" in prov and "Ads.zadhm(" not in prov and "MusicService.carryOurPlaying()" in prov)
 gate = src["screensaver/AdGate"]
-check("«UrTV النظيف» takes the settings' line only", "CleanMode.on(c)" in body(ads, "public static boolean line") and "CleanMode" not in body(ads, "public static boolean zadhm") + body(ads, "public static boolean games"))
+check("«الوضع البسيط» (4.3: «UrTV النظيف») takes the settings' line only", "CleanMode.on(c)" in body(ads, "public static boolean line") and "CleanMode" not in body(ads, "public static boolean zadhm") + body(ads, "public static boolean games"))
 check("the home app is there but silent, or old: no ad", gate.count("return new Answer(false, false, true);") == 2 and "here(app) ? new Answer(false, false, true) :" in gate)
 check("the home app is asked on a thread of its own", gate.count("new Thread(") == 2 and "LOOKS.execute(() -> h.heard(" in gate and "read(" not in body(gate, "static Answer last"))
 
@@ -94,7 +94,7 @@ way = body(sett, "private void adWay")
 check("settings: the top buttons lead up to the line, never to themselves", "t.getNextFocusUpId() == View.NO_ID) t.setNextFocusUpId(R.id.ad_line)" in way and "t.getId()" not in way and "t.setNextFocusUpId(View.NO_ID)" in way)
 line = src["screensaver/ZadhmLine"]
 check("settings: «tvOS» has the line too, as a row of its own look, and its first row leads up to it", "adPlace" not in sett and "new ZadhmLine(this, th, v ->" in sett and "adWay();" in body(sett, "private void tvosHub") and "TV_H = TvosHub.ROW" in line and "tv.wide()" in line and "tv::focus" in line)
-check("settings: gone when «UrTV النظيف» came on meanwhile", "postDelayed(() -> { if (front && adLine != null) adAsk(); }, 1500)" in body(sett, "protected void onResume()"))
+check("settings: gone when «الوضع البسيط» came on meanwhile", "postDelayed(() -> { if (front && adLine != null) adAsk(); }, 1500)" in body(sett, "protected void onResume()"))
 check("«تلاوة»: no focus on the banner before the list has it", "setFocusable(false);" in src["home/ZadhmBanner"] and "list.post(adReady)" in til and 0 < til.find("focusList(target);") < til.find("list.post(adReady)"))
 tk = body(til, "public boolean onKeyDown")
 check("«تلاوة»: up from the tabs reaches it, down leaves it", "if (ad != null) ad.requestFocus(); return true;" in tk and "KEYCODE_DPAD_DOWN) { tabViews[tab].requestFocus(); return true; }" in tk)

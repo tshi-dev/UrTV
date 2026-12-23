@@ -38,6 +38,7 @@ public class WhoSaidActivity extends ChoiceActivity {
     private TimeBar bar; private String sent = ""; private int answers = -1;
 
     @Override protected String id() { return "who-said"; }
+    @Override protected String[] effects() { return new String[] {GameSounds.FLIP, GameSounds.TAP}; }   // a card for each question, a knock for each answer that came in (docs/SOUNDS.md)
     @Override protected boolean inPlay() { return screen == Screen.ASK || screen == Screen.ANSWER; }
 
     @Override protected void onCreate(Bundle b) {
@@ -135,7 +136,7 @@ public class WhoSaidActivity extends ChoiceActivity {
         } else q = again;
         screen = Screen.ASK; sel = 0; answers = -1; askedAt = System.currentTimeMillis();
         if (turns != null) { turns.ask(q.options.size(), q.right, false); view.sel = 0; } else { game.ask(q.options.size(), q.right, false); cards(); }
-        redraw();
+        effect(GameSounds.FLIP, .5f, 0); redraw();
     }
     private void answered() {
         screen = Screen.ANSWER; sel = 0; sent = ""; score.newRound(); boolean ok = false;
@@ -181,6 +182,7 @@ public class WhoSaidActivity extends ChoiceActivity {
     private void fromPhones() {
         if (screen == Screen.ASK) {
             for (int p = 0; p < game.players; p++) if (!game.answered(p)) { int r = phones.room.reply(p); if (r >= 0) game.answer(p, r, phones.room.repliedAt(p)); }
+            boolean came = game.answers() > Math.max(0, answers); if (came) effect(GameSounds.TAP, .4f, 0);
             if (everyoneIn()) { reveal(); return; }
             if (game.answers() != answers) { answers = game.answers(); redraw(); }
         } else if (screen == Screen.ANSWER || screen == Screen.END) {
@@ -241,25 +243,25 @@ public class WhoSaidActivity extends ChoiceActivity {
         view.ask(turns, head, options(), mark ? S.t("اضغط اختيار مرة ثانية للتأكيد") : alone() ? S.t("اختر الجواب") : turns.draw() ? asked() : round1() + (en ? ": " : "، ") + asked(), null);
         quote(TeamTurnView.MID_W, 212, TeamTurnView.MID_X, 240, 84); timeAt(640, 640, 219);
         if (alone()) badge(round1());
-        hintsAt = 96; hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), mark && turns.marked == view.sel ? S.t("تأكيد") : S.t("اختر"), S.t("رجوع"), S.t("إيقاف"));
+        hintsAt = 96; hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), mark && turns.marked == view.sel ? S.t("تأكيد") : S.t("اختر"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
     private void turnsAnswer() {
         gameGround(); int to = turns.after(); boolean ok = turns.wasRight(); String how = ok ? alone() ? S.t("جوابك صح") : TeamTurnView.to("صح، نقطة لـ %s", names[turns.turn]) : null, then = alone() || to < 0 ? null : TeamTurnView.to("السؤال الجاي لـ %s", names[to]);
         view.answer(turns, S.tv(TOLD[q.item.ask]), who(), ar(q.item.about), how == null ? then : then == null ? how : how + (en ? ". " : "، ") + then, to < 0 ? S.t("النتيجة") : S.t("كمّل"), null);
-        hints(S.t("اختيار"), to < 0 ? S.t("النتيجة") : S.t("كمّل"), S.t("رجوع"), S.t("إيقاف"));
+        hints(S.t("اختيار"), to < 0 ? S.t("النتيجة") : S.t("كمّل"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
     private void phonesAsk() {
         gameGround(); badge(round1()); line(asked(), 92, GameLook.WHITE, true, 1000, 130, 460, 84);
         quote(1620, 320, 150, 232, 120); line(S.t("جاوب %s من %s", num(game.answers()), num(game.players)), 40, GameLook.LAMP, false, 900, 58, 510, 566); timeAt(640, 640, 636);
         everyone(680, false);
-        hints(S.t("اختيار"), S.t("اكشف الجواب"), S.t("رجوع"), S.t("إيقاف"));
+        hints(S.t("اختيار"), S.t("اكشف الجواب"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
     private void phonesAnswer() {
         gameGround(); line(S.tv(TOLD[q.item.ask]), 92, GameLook.WHITE, true, 1300, 130, 310, 84);
         FrameLayout f = new FrameLayout(this); f.setBackground(round(GameLook.GOLD, 44)); TextView v = centered(who(), fitLine(who(), 120, 1500), GameLook.WORD, true); v.setSingleLine(true); v.setPadding(0, 0, 0, px(8)); f.addView(v, new FrameLayout.LayoutParams(-1, -1)); root.addView(f, scene.box(1620, 210, 150, 232));
         line(ar(q.item.about), 54, GameLook.LAMP, false, 1620, 84, 150, 456); root.addView(pill(S.t("كمّل"), 46, true, true), scene.box(380, 104, 770, 556));
         everyone(680, true);
-        hints(S.t("اختيار"), S.t("كمّل"), S.t("رجوع"), S.t("إيقاف"));
+        hints(S.t("اختيار"), S.t("كمّل"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
 
     // ---------------------------------------------------------------- the keys

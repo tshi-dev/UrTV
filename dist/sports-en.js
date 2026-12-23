@@ -175,7 +175,7 @@ function spMinitable(){
     return `${gap}<div class="sptr${i === mi ? ' on' : ''}"><span>${ar(i + 1)}</span><b>${spSw(r.id)}${esc(r.ar || teamAr(r.n, r.id))}</b>${spForm(r.f)}<b>${ar(r.pts)}</b></div>`; }).join('');
   const me = mi >= 0 ? rows[mi] : rows[0];
   return {title: q.t.ar || leagueName({idLeague: q.t.id, strLeague: q.t.en}) || PANEL_TITLE.minitable,
-    rows: [`<li class="spr spf">${out}</li>`, `<li class="spc"><b>${esc(me.ar || teamAr(me.n, me.id))} ${fw(SPW.place, ar((mi >= 0 ? mi : 0) + 1), ar(me.pts))}</b></li>`]};
+    rows: [`<li class="spr spf">${out}</li>`, `<li class="spc" data-n="${esc(me.ar || teamAr(me.n, me.id))}" data-at="${(mi >= 0 ? mi : 0) + 1}" data-pts="${+me.pts || 0}" data-p="${+me.p || 0}"><b>${esc(me.ar || teamAr(me.n, me.id))} ${fw(SPW.place, ar((mi >= 0 ? mi : 0) + 1), ar(me.pts))}</b></li>`]};
 }
 
 function spNextmatches(now){

@@ -78,7 +78,7 @@ final class Pill extends LinearLayout {
     void couch(boolean on) { if (couch != on) { couch = on; apply(); } }
     private boolean couch;
 
-    /** another icon (the control center's pill is the settings button in «UrTV النظيف») */
+    /** another icon (the control center's pill is the settings button in «الوضع البسيط») */
     void setIcon(int res) { glyph = getContext().getDrawable(res).mutate(); icon.setImageDrawable(glyph); paint(); }
 
     /** the icon in gold while something runs (the sleep timer), so an unfocused pill still says so */

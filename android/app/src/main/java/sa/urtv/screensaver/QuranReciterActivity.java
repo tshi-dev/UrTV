@@ -307,14 +307,14 @@ public class QuranReciterActivity extends ChoiceActivity {
         if (alone()) badge(); else { String r = round1(); if (!turns.draw()) line(r, 36, GameLook.LAMP, false, 500, 56, 710, 208); }
         timeAt(640, 424);
         hintsAt = 96;
-        hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), turns.marked >= 0 && turns.marked == view.sel ? S.t("تأكيد") : S.t("اختر"), S.t("رجوع"), S.t("إيقاف"));
+        hints("◀ ▶ ▲ ▼", S.t("الاختيار"), S.t("اختيار"), turns.marked >= 0 && turns.marked == view.sel ? S.t("تأكيد") : S.t("اختر"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
     private String where() { String[] s = surahs.get(q.clip.surah); return S.t("سورة %s، الآية %s", s == null ? num(q.clip.surah) : s[en ? 1 : 0], num(q.clip.ayah)); }
     private void turnsAnswer() {
         gameGround(); int to = turns.after(); boolean ok = turns.wasRight();
         String head = alone() ? ok ? S.t("جوابك صح") : S.t("القارئ هو") : ok ? TeamTurnView.to("صح، نقطة لـ %s", names[turns.turn]) : S.t("ما صابت، القارئ هو");
         view.answer(turns, head, reciter(q.clip.reciter), where(), alone() || to < 0 ? null : TeamTurnView.to("السؤال الجاي لـ %s", names[to]), to < 0 ? S.t("النتيجة") : S.t("كمّل"), repeated ? null : S.t("نعيدها"));
-        hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("إيقاف"));
+        hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
 
     private void phonesAsk() {
@@ -323,14 +323,14 @@ public class QuranReciterActivity extends ChoiceActivity {
         if (heard) waveAt(680, 116, 620, 356); else waveAt(800, 170, 560, 366);
         if (heard) { two(S.t("الجواب"), repeated ? null : S.t("نعيدها"), 494); timeAt(640, 634); }
         everyone(680, screen == Screen.ANSWER);
-        if (heard) hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("إيقاف")); else hints(S.t("رجوع"), S.t("إيقاف"));
+        if (heard) hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("إيقاف مؤقت")); else hints(S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
     private void phonesAnswer() {
         gameGround(); boolean silent = replay && !heard; String who = reciter(q.clip.reciter);
         line(S.t("القارئ"), 54, GameLook.LAMP, false, 800, 80, 560, 92); line(who, 132, GameLook.WHITE, true, 1700, 250, 110, 146); line(where(), 54, GameLook.LAMP, false, 1500, 84, 210, 392);
         if (silent) waveAt(560, 110, 680, 496); else two(S.t("كمّل"), repeated ? null : S.t("نعيدها"), 496);
         everyone(680, screen == Screen.ANSWER);
-        if (silent) hints(S.t("رجوع"), S.t("إيقاف")); else hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("إيقاف"));
+        if (silent) hints(S.t("رجوع"), S.t("إيقاف مؤقت")); else hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"), S.t("رجوع"), S.t("إيقاف مؤقت"));
     }
 
     // ---------------------------------------------------------------- the clips: asking first, the progress, a new hundred

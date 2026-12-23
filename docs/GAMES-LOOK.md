@@ -64,3 +64,18 @@ Every move goes through `GameScene`: `sway` (breathing, a jump), `pop` (someone 
 `tests/game_people_test.py` (the list, the drawings, the switch, the numbers, a weak TV), `tests/phone_room_test.py`, `tests/domino_test.py`, `tests/game_phone_page.test.mjs` (the real page and room in a browser).
 
 Not checked by these: a real TV at 3 m, Android 8.0, a 1 GB TV, and real old phones.
+
+## The question games (`AskActivity`, `GameTurns`)
+
+«سباق الحساب», «ألغاز المنطق», «اقرأ الإيموجي», «كمّل الآية» and «أقرب رقم» share one set of screens. A game gives its questions, its rules (`games/AskRound`) and what is special about its look.
+
+- **Phones** (`AskActivity`): the question on a card over the whole width, the four answers under it (or «اكتبوا الجواب في جوالاتكم»), everyone along the bottom, dim until their phone has answered. A phone that left is not waited for. The answer shows who was first and who chose what, then the points. One phone alone skips the points and plays for its own best result.
+- **One remote** (`GameTurns` over `QuizTeams`, also «الأسرع»): the teams at the sides, the one whose question it is lit. OK marks, OK again confirms.
+- **The time** is a row of the setup page; its last choice is «بدون وقت».
+- **The switch** starts the round again, and the pause card says so: the two ways do not score alike.
+
+## The party games (`PartyActivity`)
+
+«واحد يكذب», «من كاتبها؟», «ارسم وخمّن», «على جبيني», «اربط الكلمات» and the games of the release file share the clock of a screen (it stands still on the pause card), the people in a row with their names (`people`, `row`), the points after a round and the keys of the end. The drawing is one part too: a square paper, as on the phone, at the end side.
+
+- **«اربط الكلمات»**: the board fills the screen, the two teams stand over it; each has its colour with how many of its words are left in it, and the same colours are on the captain's key.

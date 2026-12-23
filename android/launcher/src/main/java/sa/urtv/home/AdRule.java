@@ -18,6 +18,6 @@ final class AdRule {
     /** `listening`: this build has «تلاوة» at all */
     static boolean zadhm(ParentalPolicy.State s, boolean listening) { return ZADHM && listening && !s.kids && !locked(s, ParentalPolicy.LISTEN); }
 
-    /** its line at the top of the settings: not with «UrTV النظيف» on (the ads in the games list and in «تلاوة» stay) */
+    /** its line at the top of the settings: not with «الوضع البسيط» on (the ads in the games list and in «تلاوة» stay) */
     static boolean line(ParentalPolicy.State s, boolean listening, boolean clean) { return zadhm(s, listening) && !clean; }
 }

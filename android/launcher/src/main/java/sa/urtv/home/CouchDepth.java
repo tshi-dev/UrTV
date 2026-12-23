@@ -21,6 +21,9 @@ final class CouchDepth {
     /** the clock in front of the picture, at its usual height: a photo of the person's own, a scene the table does not know */
     static final CouchDepth FRONT = new CouchDepth(0, CouchPlan.CLOCK_TOP, null, null, -1);
 
+    /** this scene's own dark, the clock in front of it at its usual height */
+    CouchDepth front() { return cut == null && top == CouchPlan.CLOCK_TOP ? this : new CouchDepth(bytes, CouchPlan.CLOCK_TOP, null, null, tint); }
+
     static Map<String, CouchDepth> parse(String tsv) {
         Map<String, CouchDepth> m = new HashMap<>();
         if (tsv == null) return m;

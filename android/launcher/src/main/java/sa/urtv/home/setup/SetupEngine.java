@@ -1290,7 +1290,7 @@ final class SetupEngine {
         if (!problems.isEmpty()) return failed(String.join(" ", problems));
         return done("رجّعنا تلفزيونك كما كان. تطبيق تلفزيونك يبقى مثبتاً؛ تقدر تحذفه من إعدادات التلفزيون (التطبيقات).");
     }
-    // ---- «تخلّص من واجهة المصنع» (UrTV النظيف, the second step): turning the stock interface off from the TV, and giving it back --------------------------
+    // ---- «تخلّص من واجهة المصنع» (asked for from the settings): turning the stock interface off from the TV, and giving it back --------------------------
 
     /** what the step wrote: «on <stamp>» while the stock interface is off by this step, «off <stamp>» after the one-press restore */
     static final String FACTORY = "factory-off.txt";

@@ -8,14 +8,17 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
+import sa.urtv.screensaver.games.AskRound;
+
 /**
  * «أقرب رقم»: the items and the rules (no Android, tests/NewGamesTest.java). A question whose answer is a whole number; everyone types a guess on their phone; the
  * closest wins 3 points (5 for the exact number), the next 2, the next 1; guesses at the same distance share the same points. The file:
+ * Someone alone gets a point for a guess that is NEAR. On the one remote the nearest of four numbers is picked (`options`).
  * {"v":1,"items":[{"i","q":["ar","en"],"v":86400,"u":["ثانية","seconds"],"d":1,"k":1,"s":"source"}]}; an unusable item is skipped, not the file. docs/GAMES-NEW.md.
  */
-public final class ClosestGame {
-    public static final int MIN_PLAYERS = 2, MAX_PLAYERS = 10, ITEMS_MIN = 40, EXACT = 5;
-    public static final int[] QUESTIONS = {8, 10, 12}, SECONDS = {20, 30, 45};
+public final class ClosestGame implements AskRound {
+    public static final int MIN_PLAYERS = 1, MAX_PLAYERS = 10, ITEMS_MIN = 40, EXACT = 5;
+    public static final int[] QUESTIONS = {8, 10, 12}, SECONDS = {20, 30, 60, 0};   // 0: no time
     public static final long VALUE_MAX = 9_999_999_999_999L;
 
     public static final class Item {
@@ -69,6 +72,22 @@ public final class ClosestGame {
         return Long.parseLong(b.toString());
     }
 
+    /**
+     * Four numbers for the one remote, from small to big; one of them is the nearest to the answer, at any place. A small answer stands among them as it is, each step an eighth of it; from ten
+     * thousand up all four are round numbers, each more than half as big again as the one before.
+     */
+    public static long[] options(long value, Random r) {
+        long[] o = new long[4]; boolean big = value >= 10_000; long step = Math.max(1, Math.round(value / 8.0)); int k = r.nextInt(4); if (!big) k = (int) Math.min(k, Math.max(0, (value - 1) / step));
+        for (int i = 0; i < 4; i++) o[i] = big ? round2(value * Math.pow(1.6, i - k)) : value + (i - k) * step;
+        return o;
+    }
+    /** two digits that count, then zeros: 2381741 -> 2400000 */
+    static long round2(double v) { long u = 1; while (v / u >= 100) u *= 10; return Math.round(v / u) * u; }
+    /** the place of the option that is nearest to `value` */
+    public static int nearest(long[] o, long value) { int b = 0; for (int i = 1; i < o.length; i++) if (Math.abs(o[i] - value) < Math.abs(o[b] - value)) b = i; return b; }
+    /** near enough for someone alone: a fifth of the answer away at most */
+    public static boolean near(long guess, long value) { return Math.abs(guess - value) * 5 <= value; }
+
     // ---------------------------------------------------------------- the game
 
     public enum Phase { ASK, REVEAL, END }
@@ -94,7 +113,7 @@ public final class ClosestGame {
     public Long guessOf(int p) { return guess[p]; }
 
     /** the answer is shown: the guesses ranked by distance; 3, 2, 1 points to the first three distances (5 for the exact one), ties share */
-    public void reveal() {
+    @Override public void reveal() {
         if (phase != Phase.ASK) return;
         long v = item().value;
         java.util.Arrays.fill(gained, 0);
@@ -106,7 +125,7 @@ public final class ClosestGame {
             long d = Math.abs(guess[p] - v);
             if (d != last) { place++; last = d; }
             if (place > 3) break;
-            gained[p] = place == 1 ? (d == 0 ? EXACT : 3) : place == 2 ? 2 : 1;
+            gained[p] = players == 1 ? near(guess[p], v) ? 1 : 0 : place == 1 ? (d == 0 ? EXACT : 3) : place == 2 ? 2 : 1;
         }
         for (int p = 0; p < players; p++) score[p] += gained[p];
         phase = Phase.REVEAL;
@@ -115,11 +134,19 @@ public final class ClosestGame {
     public List<Integer> ranking() { return ranking; }
     public long distance(int p) { return guess[p] == null ? -1 : Math.abs(guess[p] - item().value); }
 
-    public void next() {
+    @Override public void next() {
         if (phase != Phase.REVEAL) return;
         index++; java.util.Arrays.fill(guess, null);
         phase = index >= total ? Phase.END : Phase.ASK;
     }
-    public void finish() { phase = Phase.END; }
+    @Override public void finish() { phase = Phase.END; }
+    @Override public int players() { return players; }
+    @Override public int total() { return total; }
+    @Override public int index() { return index; }
+    @Override public boolean over() { return phase == Phase.END; }
+    @Override public boolean give(int p, int act, String text, long atMs) { return submit(p, text); }
+    @Override public boolean gave(int p) { return guess[p] != null; }
+    @Override public int score(int p) { return score[p]; }
+    @Override public int gained(int p) { return gained[p]; }
     public List<String> asked() { List<String> v = new ArrayList<>(); for (int i = 0; i < Math.min(total, index + 1); i++) v.add(items.get(i).id); return v; }
 }

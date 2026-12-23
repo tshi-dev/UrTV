@@ -87,9 +87,9 @@ public abstract class GameActivity extends Activity {
     @Override protected void attachBaseContext(Context base) {
         Context e = S.wrap(base);
         if (S.en()) { super.attachBaseContext(e); return; }
-        android.content.res.Configuration c = new android.content.res.Configuration(base.getResources().getConfiguration());
+        android.content.res.Configuration c = new android.content.res.Configuration(e.getResources().getConfiguration());
         c.setLocale(new java.util.Locale("ar")); c.setLayoutDirection(new java.util.Locale("ar"));
-        super.attachBaseContext(base.createConfigurationContext(c));
+        super.attachBaseContext(e.createConfigurationContext(c));
     }
 
     @Override protected void onCreate(Bundle b) {
@@ -122,7 +122,7 @@ public abstract class GameActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         h.removeCallbacks(loop); h.post(loop); scene.wake(); if (sounds != null) sounds.wake();
         redraw();
-        if (getIntent() != null && getIntent().getBooleanExtra("room", false)) { getIntent().removeExtra("room"); phonesPicked(1); if (phonesWay() != null) phonesWay().run(); }   // another screen of the same game sent the people here to play with the phones
+        if (getIntent() != null && getIntent().getBooleanExtra("room", false)) { getIntent().removeExtra("room"); phonesPicked(1); boolean same = getIntent().getBooleanExtra("again", false); if (phonesWay() != null) { if (same) restart(phonesWay()); else phonesWay().run(); } }   // another screen of the same game sent the people here to play with the phones
     }
     /** HOME or another app in front: a round is paused, and a secret on the screen goes back behind its pass screen */
     @Override protected void onPause() {
@@ -139,7 +139,8 @@ public abstract class GameActivity extends Activity {
         if (pauseCard || howtoOpen) return;
         if (hand == 2) {
             long left = HAND_COUNT_MS - (now - handAt);
-            if (left <= 0) { hand = 3; handAt = now; redraw(); }
+            if (left <= 0 && handSecret == null) { hand = 0; Runnable d = handDone; handDone = null; if (d != null) d.run(); redraw(); }   // the game's own secret page
+            else if (left <= 0) { hand = 3; handAt = now; redraw(); }
             else if (handCount != null) handCount.setText(num((int) ((left + 999) / 1000)));
             return;
         }
@@ -152,9 +153,16 @@ public abstract class GameActivity extends Activity {
 
     /** draw again: the pause card, the hand-over, or the game's own screen */
     private boolean counted;   // this round is in the day's sums (Counts)
+    /** the round starts again only because the people changed between the phones and the remote: it is the same one for the day's sums. The setup page drawn for anything else ends it. */
+    private boolean again, switching;
+    /** for a game whose other way is a screen of its own: the extra `again` it opens that screen with */
+    protected final boolean switching() { return switching; }
+    protected final void restart(Runnable way) { switching = again = true; way.run(); switching = false; }
     protected final void redraw() {
         if (root == null) return;
-        if (gameOn() != counted) { counted = !counted; if (counted) Counts.played(this, countId(), countPhones()); }
+        boolean on = gameOn();
+        if (on != counted) { counted = on; if (on && !again) Counts.played(this, countId(), countPhones()); }
+        if (on) again = false;
         scene.stop(); look(); onColour = false; hintsAt = 96;
         if (howtoOpen) { showHowTo(); return; }
         root.removeAllViews(); handCount = null;
@@ -244,9 +252,11 @@ public abstract class GameActivity extends Activity {
         root.addView(text(big, fitSize(big, 92, 1080, 130, 1), GameLook.WHITE, true), at(1100, 134, 96, 84));
         if (small != null) { TextView s = text(small, fitLine(small, 42, 520), GameLook.LAMP, true); s.setGravity(Gravity.END); s.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_END); s.setSingleLine(true); root.addView(s, atEnd(540, 64, 96 + titleInset, 112)); }
     }
+    /** whose colours and people the screens have */
+    protected String lookId() { return id(); }
     /** the game's own ground: its two colours from the games list, the stars and the sadu band (58 px); one flat colour in the simple look */
     protected final void gameGround() {
-        GameArt.Game a = scene.art().game(id().replace("-remote", "")); int top = a == null ? GameLook.FELT_DARK : a.top, low = a == null ? GameLook.FELT : a.low;
+        GameArt.Game a = scene.art().game(lookId()); int top = a == null ? GameLook.FELT_DARK : a.top, low = a == null ? GameLook.FELT : a.low;
         onGround(top); if (!scene.on()) return;
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {top, low}));
         View stars = scene.weave("stars", 150); if (stars != null) { stars.setAlpha(.12f); root.addView(stars, new FrameLayout.LayoutParams(-1, -1)); }
@@ -254,7 +264,7 @@ public abstract class GameActivity extends Activity {
     }
     /** two of the game's own people beside the page's rows */
     private void company(char face) {
-        GameArt.Game a = scene.on() ? scene.art().game(id().replace("-remote", "")) : null; if (a == null || a.people.isEmpty()) return;
+        GameArt.Game a = scene.on() ? scene.art().game(lookId()) : null; if (a == null || a.people.isEmpty()) return;
         int n = a.people.size(); scene.man(GamePeople.index((String) a.people.get(1 % n)[0]), face, 90, 470, 250, GameScene.BOB); scene.man(GamePeople.index((String) a.people.get(0)[0]), face, 230, 520, 330, GameScene.BOB);
     }
     private void keyPause(boolean back, boolean ok, int dy) {
@@ -288,9 +298,9 @@ public abstract class GameActivity extends Activity {
     /** the room is open over the paused round: who comes in goes on with it */
     private boolean joining;
     private void switchWay() {
-        Runnable again = otherWay(); boolean toPhones = !onPhonesNow();
+        Runnable way = otherWay(); boolean toPhones = !onPhonesNow();
         if (toPhones && QuizActivity.lanAddress() == null) { toast(S.t("لا توجد شبكة محلية. وصّل التلفزيون بالواي فاي")); return; }   // the round is still there
-        if (goesOnWith(toPhones) == null) { gone = pauseCard = false; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); phonesPicked(toPhones ? 1 : 0); if (!toPhones) leaveRoom(); again.run(); return; }
+        if (goesOnWith(toPhones) == null) { gone = pauseCard = false; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); phonesPicked(toPhones ? 1 : 0); if (!toPhones) leaveRoom(); restart(way); return; }
         if (!toPhones) onRemote(); else if (openPhones()) { joining = phoneLobby = true; lobbyBtn = 0; redraw(); }
     }
     private void onRemote() { phonesPicked(0); closePhones(); goOn(null); }
@@ -325,7 +335,7 @@ public abstract class GameActivity extends Activity {
     /**
      * One person must see `secret` and the others must not (games/COMMON.md). The pass screen names who takes the remote; OK, a two-second count, the
      * secret alone and large; OK hides it and runs `done`. Back on the secret hides it first; a secret left up hides by itself; never two secrets at once.
-     * `note` is a short line under the secret (may be empty).
+     * `note` is a short line under the secret (may be empty). A null `secret`: after the count `done` runs, and the game draws its own secret page (the colour key of «اربط الكلمات»).
      */
     protected final void handOver(String name, String secret, String note, Runnable done) {
         handName = name; handSecret = secret; handNote = note == null ? "" : note; handDone = done; hand = 1;
@@ -374,7 +384,7 @@ public abstract class GameActivity extends Activity {
     protected final String num(int v) { return DigitsText.convert(String.valueOf(v), latin); }
     /** an Arabic text of the data in the person's digits (the English text is left as it is) */
     protected final String digits(String s) { return en ? s : DigitsText.convert(s, latin); }
-    /** the small line of the setup page's title: «جهّز اللعبة»; a screen that a game opens for its remote way says that instead (docs/games/PLAY-MODES.md) */
+    /** the small line of the setup page's title: «جهّز اللعبة»; a game may say something else there («من القارئ؟»: where its verses come from) */
     protected String setupLine() { return S.t("جهّز اللعبة"); }
     protected String gameName() { GameRegistry.Game g = GameRegistry.byId(id()); return g == null ? "" : S.tv(g.name); }
     protected final void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
@@ -685,12 +695,6 @@ public abstract class GameActivity extends Activity {
 
     // ---------------------------------------------------------------- the quick setup
 
-    /** the one-remote screen opened from a phone game's setup: the choices already made go along (count, time, for kids, level), so nothing is asked twice */
-    protected final android.content.Intent remoteIntent(Class<?> to, GameChips c) {
-        android.content.Intent in = new android.content.Intent(this, to);
-        for (String k : new String[] {"count", "time", "kids", "level"}) if (c.get(k) != null) in.putExtra(k, c.picked(k));
-        return in;
-    }
     /** «ريموت واحد» is picked on the first row «كيف تلعبون؟» of a phone game that has a one-remote way (docs/GAMES-REMOTE.md): the game then plays on the one remote */
     protected final boolean remoteOn(GameChips c) { return c.get("phones") != null && c.picked("phones") == 0; }
     /** the chips every game shares: «الصوت» (one switch for all the remote-only games) */
@@ -713,6 +717,7 @@ public abstract class GameActivity extends Activity {
 
     /** the ready screen: up to eight rows of chips and the big start button, which has the focus when the screen opens (OK starts with last time's choices); the game's own colours and two of its people beside the rows */
     protected final void setup(GameChips c, String startLabel) {
+        if (!switching) again = false;
         c.hasHelp = howtoContent() != null; boolean full = scene.on();
         titleInset = c.hasHelp ? 80 : 0;   // the small line makes room for the «!» at the end corner
         boolean asks = c.get("phones") != null; int way = GameRegistry.needsPhones(id()) ? 2 : 0;
@@ -894,7 +899,7 @@ public abstract class GameActivity extends Activity {
         if (QuizActivity.lanAddress() == null) { toast(S.t("لا توجد شبكة محلية. وصّل التلفزيون بالواي فاي")); return false; }
         phones = PhonePlay.open(this, gameName());
         if (phones == null) { toast(S.t("ما انفتحت الغرفة")); return false; }
-        GameArt.Game a = scene.art().game(id().replace("-remote", "")); if (a != null) phones.room.ground(a.top, a.low);
+        GameArt.Game a = scene.art().game(lookId()); if (a != null) phones.room.ground(a.top, a.low);
         return true;
     }
     protected final void closePhones() { phoneLobby = joining = false; lobbyBtn = 0; seated.clear(); if (phones != null) { phones.close(); phones = null; } }
@@ -1168,7 +1173,7 @@ public abstract class GameActivity extends Activity {
         FrameLayout t = new FrameLayout(this); t.setBackground(round(paper ? GameLook.WORD : GameLook.soft(GameLook.WHITE, 0x26), 20)); boolean sign = state == STAMP_RIGHT || state == MARKED;
         t.addView(sign ? new Mark(this, true) : new QuizActivity.InkLetter(this, tab, tabW * .56f * scale, GameLook.WHITE, display()), new FrameLayout.LayoutParams(-1, -1));
         FrameLayout.LayoutParams tp = new FrameLayout.LayoutParams(px(tabW), px(tabW), Gravity.START | Gravity.CENTER_VERTICAL); tp.setMarginStart(px(in)); f.addView(t, tp);
-        TextView a = text(words, fitSize(words, 62, w - tabW - 2 * in - 36 - keep, hgt - 44, hgt < 180 ? 2 : 3, 32), ink, true); a.setMaxLines(3); a.setLineSpacing(0, .98f); a.setEllipsize(android.text.TextUtils.TruncateAt.END); a.setGravity(Gravity.CENTER_VERTICAL);
+        TextView a = text(words, fitSize(words, 62, w - tabW - 2 * in - 36 - keep, hgt < 120 ? hgt - 28 : hgt - 44, hgt < 120 ? 1 : hgt < 180 ? 2 : 3, 32), ink, true); a.setMaxLines(3); a.setLineSpacing(0, .98f); a.setEllipsize(android.text.TextUtils.TruncateAt.END); a.setGravity(Gravity.CENTER_VERTICAL);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-1, -1); p.setMarginStart(px(tabW + in + 20)); p.setMarginEnd(px(in + keep)); p.bottomMargin = px(6); f.addView(a, p);
         if (off) f.setAlpha(.6f); f.setContentDescription(tab + ". " + words); return f;
     }
@@ -1249,7 +1254,10 @@ public abstract class GameActivity extends Activity {
     protected final float[] middle(String line, GameScore s, String[] names, int[][] who, int turn, char face) {
         gameGround(); boolean one = s.n == 1; float x = one ? 96 : MID_X, w = one ? 1296 : MID_W;
         if (!one) sides(names, pointLines(s), who, turn, face);
-        else if (scene.on()) { scene.man(who[0][0], face, 110, 300, 400, face == GamePeople.WON ? GameScene.ACT : GameScene.BOB); root.addView(plate(pointsWord(s.points[0]), 54, true, 380), scene.box(380, 96, 120, 726)); }
+        else if (scene.on() && who[0].length > 2) {   // people who play together: three of them
+            for (int k = 0; k < 3; k++) scene.man(who[0][k], face, k == 0 ? 200 : k == 1 ? 60 : 300, k == 0 ? 230 : 440, k == 0 ? 220 : 200, k == 0 ? GameScene.BOB : GameScene.STILL);
+            root.addView(plate(pointsWord(s.points[0]), 54, true, 380), scene.box(380, 96, 120, 726));
+        } else if (scene.on()) { scene.man(who[0][0], face, 110, 300, 400, face == GamePeople.WON ? GameScene.ACT : GameScene.BOB); root.addView(plate(pointsWord(s.points[0]), 54, true, 380), scene.box(380, 96, 120, 726)); }
         else root.addView(tag(pointsWord(s.points[0]), 60, GameLook.GOLD, GameLook.WORD, 180), scene.box(380, 180, 110, 400));
         root.addView(centered(line, fitLine(line, 66, w), GameLook.LAMP, true), at(w, 110, x, 78));
         return new float[] {x, w};

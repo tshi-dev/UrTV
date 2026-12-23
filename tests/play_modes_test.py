@@ -14,7 +14,10 @@ def check(what, ok, extra=""):
     global failed
     print(("PASS " if ok else "FAIL ") + what + ("" if ok else "  -> " + str(extra)))
     if not ok: failed += 1
-def src(n): return (APP / n).read_text(encoding="utf-8")
+def src(n):
+    """a screen's source; a question game's with the screens it is built on (AskActivity, PickActivity, PartyActivity)"""
+    t = (APP / n).read_text(encoding="utf-8"); m = re.search(r"class \w+ extends (AskActivity|PickActivity|PartyActivity)\b", t)
+    return t + (src(m.group(1) + ".java") if m else "")
 def code(s): return re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
 def strings(name, text):
     m = re.search(r"static final String\[\] " + name + r" = \{([^}]*)\};", text)
@@ -32,19 +35,20 @@ SECRET_PHONE = {
     "odd-one": ("OddOneActivity.java", ["phones.room.card(p, GamePhoneRoom.HOLD, names[p], secretWord(p)", 'S.t("شوفوا كلماتكم في جوالاتكم")']),
     "charades": ("CharadesActivity.java", ['phones.room.card(actor, GamePhoneRoom.SECRET, S.t("الكلمة لك وحدك"), game.word.text(en)', "if (onPhones()) return; game.peek();"]),
     "domino": ("DominoActivity.java", ["phones.room.card(i, GamePhoneRoom.TILES,", "// the hands are on the phones, never on the TV"]),
-    "forehead": ("ForeheadActivity.java", ["phones.room.card(seat, GamePhoneRoom.TILT, names[game.team()], game.word", 'S.t("الكلمة على الجوال فقط")']),
-    "liar": ("LiarActivity.java", ['phones.room.card(i, GamePhoneRoom.SECRET, names[i], S.t("اكذب: اخترع قصة")', 'phones.room.card(i, GamePhoneRoom.SECRET, names[i], S.t("احكِ قصة حقيقية")']),
-    "link": ("LinkActivity.java", ["phones.room.card(s, GamePhoneRoom.KEY, names[team - 1], game.keyString()"]),
+    "forehead": ("ForeheadActivity.java", ["phones.room.card(seat, GamePhoneRoom.TILT, turnLine(), game.word", 'S.t("الكلمة على الجوال فقط")']),
+    "liar": ("LiarActivity.java", ['if (!game.isTeller(i)) phones.room.hold(i,', 'else phones.room.card(i, GamePhoneRoom.SECRET, names[i], game.liarIs(i) ? S.t("اكذب: اخترع قصة") : S.t("احكِ قصة حقيقية")']),
+    "link": ("LinkActivity.java", ["phones.room.card(s, GamePhoneRoom.KEY, colour(team), game.keyString()", "if (s == captains[team - 1])"]),
     "night": ("NightActivity.java", ["cards[p] = phones.room.card(p, GamePhoneRoom.HOLD, names[p], word,", "secret(i, roleWord(i), roleNote(i),"]),
     "draw": ("DrawActivity.java", ["if (i == d) phones.room.card(i, GamePhoneRoom.DRAW, S.t(\"ارسم\"), w.text(en)"]),
-    "author": ("AuthorActivity.java", ['S.t("اكتب إجابة قصيرة، ولا أحد يعرف أنها لك")']),
+    "author": ("AuthorActivity.java", ['S.t("اكتب إجابة قصيرة، ولا أحد يعرف أنها لك")', 'S.t("الإجابة لك؟ اختر أي اسم، وما ينحسب")']),
 }
 SECRET_REMOTE = {
     "odd-one": ("OddOneActivity.java", ['handOver(names[p], w == null ? S.t("أنت برا السالفة") : w.text(en)']),
-    "charades": ("CharadesActivity.java", ["handOver(names[team], g.word.text(en)", "game.coverNext = !onPhones();"]),
+    "charades": ("CharadesActivity.java", ["S.t(\"اللي عليه الدور\") : names[team], g.word.text(en)", "game.coverNext = !onPhones();"]),
     "domino": ("DominoActivity.java", ['S.t("الباقين: غطّوا عيونكم")', "if (st == DominoTable.State.HANDOVER) {   // no hand on the screen until its owner says so"]),
     "forehead": ("ForeheadActivity.java", ['putExtra("behind", true)']),   # the word is on the TV for the describers, the guesser's back is to it
     "liar": ("LiarActivity.java", ["handOver(names[p], game.liarIs(p) ?"]),
+    "link": ("LinkActivity.java", ['handOver(S.t("كابتن %s", names[game.turn - 1]), null, null,', "if (screen == Screen.KEY) { if (age() >= KEY_MS) turn(); return; }", "if (!paused && screen == Screen.KEY) turn();", "case KEY:\n                if (back) turn();"]),
 }
 
 for gid, name, act, phones_only in GAMES:
@@ -81,15 +85,15 @@ check("the switch while playing (the owner, 23 Dec 2026): the pause card has «�
       and "private Runnable otherWay() { return onPhonesNow() ? remoteWay() : phonesWay(); }" in base and "protected boolean onPhonesNow() { return phones != null; }" in base and "phonesPicked(toPhones ? 1 : 0)" in base and base.count("phonesPicked(") >= 5)
 check("no dead end: with every phone out of a round (all left, or silent for a minute) the pause card opens by itself on «كمّلوا بالريموت», and closes by itself when a phone is back; no network leaves the round as it is",
       "in[0] == 0 || now - goneAt >= GONE_MS" in base and "new int[] {phones.room.active()," in base and "gone = true; openPause(); pauseSel = 1; redraw();" in base and "if (gone && pauseCard) closePause();" in base and "if (toPhones && QuizActivity.lanAddress() == null)" in base)
-check("a remote screen that is a page of its own («نادوا الجواب», «على جبيني» behind the back) goes back to its game's phone room",
-      all('putExtra("room", true)' in src(f) and "protected Runnable phonesWay()" in src(f) for f in ("CallAloudActivity.java", "CharadesActivity.java")) and 'getBooleanExtra("room", false)' in base)
+check("a remote screen that is a page of its own («على جبيني» behind the back) goes back to its game's phone room",
+      all('putExtra("room", true)' in src(f) and "protected Runnable phonesWay()" in src(f) for f in ("CharadesActivity.java",)) and 'getBooleanExtra("room", false)' in base)
 check("the engine games (from the release file) are played with phones only: no remote way, the room as every game",
       "protected Runnable remoteWay()" not in src("EngineGameActivity.java") and "drawPhoneLobby(" in src("EngineGameActivity.java"))
-ca = src("CallAloudActivity.java")
-check("«نادوا الجواب» (the remote of emoji, logic, verses, sums) is plainly a new page: its own small line and the focus on «الفرق», the one choice the phone game had not",
-      '@Override protected String setupLine() { return S.t("بالريموت: كم فريق يلعب؟"); }' in ca and 'chips.row = chips.rows.indexOf(chips.get("sides")); chips.col = chips.picked("sides");' in ca
-      and "String line = setupLine();" in base and "? line : wayWord(way)" in base and 'protected String setupLine() { return S.t("جهّز اللعبة"); }' in base)
-check("its words have their mark and their English", 'S.n("بالريموت: كم فريق يلعب؟")' in src("Words.java") and "بالريموت: كم فريق يلعب؟\tOn the remote: how many teams?" in (ROOT / "i18n/en/saver.tsv").read_text(encoding="utf-8"))
+ask, turns = src("AskActivity.java"), src("GameTurns.java")
+check("the question games with one remote: the question belongs to one side, OK marks and OK again confirms, nothing opens over the question, the time only tells (GameTurns, the same one «الأسرع» uses)",
+      "new GameTurns(this," in ask and "new GameTurns(this," in src("QuizActivity.java") and "if (marked != sel) { marked = sel; a.redraw(); return; }" in turns and "if (g.answer(sel))" in turns and "g.leftMs() == 0) { rang = true; a.play(QuizSound.LOW); }" in turns)
+check("the question games with phones: one phone is enough, a phone that left is not waited for, alone the best result is kept",
+      "takeSeats(1, most()," in ask and "drawPhoneLobby(1, most())" in ask and "game.gave(p) || phones.room.left(p)" in ask and "alone() && whole) more = bestLine(" in ask)
 
 # the doc's table is the registry's
 doc = (ROOT / "docs/games/PLAY-MODES.md").read_text(encoding="utf-8")

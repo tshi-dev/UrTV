@@ -40,7 +40,7 @@ check("the picture hook is for debug builds: the extra is read only when BuildCo
       and "DebugUpdateShot" not in text(ROOT / "android/launcher/src/main/AndroidManifest.xml"))
 wf = text(ROOT / ".github/workflows/update-shots.yml")
 sh = text(ROOT / ".github/screens/update_shots.sh")
-check("a picture is taken only while UpdateActivity is the resumed activity (else the script fails), and only a successful run commits, and only all 100 pictures (72, 14 of the redesigned setup, 4 of the control center, 2 of the home's stand-in picture, 4 of the «تلفزيونك» entry and 4 of «UrTV النظيف»)",
+check("a picture is taken only while UpdateActivity is the resumed activity (else the script fails), and only a successful run commits, and only all 100 pictures (72, 14 of the redesigned setup, 4 of the control center, 2 of the home's stand-in picture, 4 of the «تلفزيونك» entry and 4 of «الوضع البسيط»)",
       'grep -q "$expect"' in sh and "topResumedActivity" in sh and sh.count("exit 1") >= 2 and "sa.urtv.home/.DebugUpdateShot" in sh and "sa.urtv.home/.setup.DebugSetupShot" in sh
       and "if: success() && contains(join(github.event.commits.*.message, ' '), '[shots]')" in wf and "= 100" in wf)
 check("the pictures workflow: this branch and master with the hook, glass and sand, Arabic and English, published to data-screens on «[shots]», never committed to the pushed branch",

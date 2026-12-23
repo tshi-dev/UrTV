@@ -27,11 +27,11 @@ final class MoveExportRule {
     static final int FORMAT = 1, MAX_FILES = 5000;
 
     /** the settings files that are carried */
-    static final String[] PREFS = {"settings", "hub_seen", "games", "quiz", "gamepacks", "city_keep", "idle_keep", "counts"};   // counts: «إحصائية الاستخدام» off stays off
+    static final String[] PREFS = {"settings", "hub_seen", "games", "quiz", "gamepacks", "city_keep", "idle_keep", "ram", "counts"};   // ram: «الوضع الخفيف» was on by itself here before 4.4 (it stays); counts: «إحصائية الاستخدام» off stays off
 
     /** what is not carried, and why: "secret", or "redownload" (made or downloaded again) */
     static final String[][] LEFT = {
-        {"prefs/games_release", "secret"}, {"prefs/nextmatch", "redownload"}, {"prefs/clock_check", "redownload"},
+        {"prefs/games_release", "secret"}, {"prefs/nextmatch", "redownload"}, {"prefs/clock_check", "redownload"}, {"prefs/own_dark", "redownload"},
         {"files/photos", "redownload"}, {"files/web", "redownload"}, {"cache", "redownload"}, {"webview", "redownload"},
     };
 

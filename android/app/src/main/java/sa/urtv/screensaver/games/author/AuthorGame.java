@@ -15,7 +15,7 @@ import java.util.Set;
  */
 public final class AuthorGame {
     public static final int MIN_PLAYERS = 3, MAX_PLAYERS = 10, NAME_MAX = 30, ITEMS_MIN = 40;
-    public static final int[] QUESTIONS = {6, 8, 10}, WRITE_SECONDS = {45, 60, 90};
+    public static final int[] QUESTIONS = {6, 8, 10}, WRITE_SECONDS = {45, 60, 90, 0};
 
     public static final class Prompt {
         public final String id; public final String[] q; public final boolean kids;
@@ -84,6 +84,7 @@ public final class AuthorGame {
         }
         return b.toString().trim();
     }
+    public boolean gave(int p) { return written[p] != null; }
     public int submitted() { int n = 0; for (String s : written) if (s != null) n++; return n; }
     public boolean allSubmitted() { return submitted() == players; }
 
@@ -104,20 +105,20 @@ public final class AuthorGame {
     public int shownWriter() { return order.get(shown); }
     public int answersCount() { return order.size(); }
 
-    /** a vote: `p` says `guess` wrote the shown answer; the writer does not vote, nobody votes for themselves, once each */
+    /** a vote: `p` says `guess` wrote the shown answer; nobody votes for themselves, once each. The writer's own vote is taken like the others, so no phone says whose the answer is, and counts for nothing */
     public boolean vote(int p, int guess) {
-        if (phase != Phase.VOTE || p < 0 || p >= players || guess < 0 || guess >= players || p == guess || p == shownWriter() || vote[p] >= 0) return false;
+        if (phase != Phase.VOTE || p < 0 || p >= players || guess < 0 || guess >= players || p == guess || vote[p] >= 0) return false;
         vote[p] = guess; return true;
     }
     public int votes() { int n = 0; for (int i = 0; i < players; i++) if (vote[i] >= 0) n++; return n; }
-    public boolean allVoted() { return votes() == players - 1; }
+    public boolean allVoted() { return votes() == players; }
 
     /** the writer is shown; points: a right guess 1 for the voter, a wrong one 1 for the writer */
     public void reveal() {
         if (phase != Phase.VOTE) return;
         int w = shownWriter();
         java.util.Arrays.fill(gained, 0);
-        for (int p = 0; p < players; p++) if (vote[p] >= 0) { if (vote[p] == w) gained[p]++; else gained[w]++; }
+        for (int p = 0; p < players; p++) if (p != w && vote[p] >= 0) { if (vote[p] == w) gained[p]++; else gained[w]++; }
         for (int p = 0; p < players; p++) score[p] += gained[p];
         phase = Phase.REVEAL;
     }

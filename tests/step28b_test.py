@@ -88,7 +88,7 @@ check("14: the stock card fits the safe area: its text part is a scroll view tha
 check("14: after an action that draws the page again the focus is on the row that opened the card (its place is kept), not on «مباشر»", "focusIndexAfter = from == null ? -1 : all.indexOf(from);" in sc and "if (at < 0 && focusIndexAfter >= 0) at = focusIndexAfter;" in mka)
 check("15: both number pads' key rows are not baseline-aligned (the bigger «٫» pushed the other keys 8 px down and cut their bottoms)", mka.count("line.setBaselineAligned(false);") == 2)
 gt = text(HOME / "GreetingText.java")
-check("16: the greeting is «مساء الخير» until two hours after Isha (not «تصبح على خير» at 19:18), and the plain one says the night from 22:00", "now < isha + NIGHT_AFTER_ISHA_MS" in gt and "2 * 3600_000L" in gt and text(HOME / "Greeting.java").count("hour < 4 || hour >= 22") == 2)
+check("16: the greeting is «مساء الخير» until two hours after Isha (not «تصبح على خير» at 19:18), and the plain one says the night from 22:00", "now < isha + NIGHT_AFTER_ISHA_MS" in gt and "2 * 3600_000L" in gt and text(HOME / "Greeting.java").count("hour < 4 || hour >= 22") == 1 and text(HOME / "Greeting.java").count("greeting.setText(words(") == 2)
 check("17: the followed teams' games are kept on the TV and a team whose requests were all refused is asked again once, 20 s later (a quick reopen lost «فرقك» when the sports server refused it)",
       "localStorage.getItem('teamData')" in tpl and "saveTeamData();" in tpl and "setTimeout(loadMatches, 20000)" in tpl and "if(!got) failed.push(id);" in tpl)
 

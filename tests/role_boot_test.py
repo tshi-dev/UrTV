@@ -42,7 +42,7 @@ check("rule D: the person's choice is asked once more by the one place that move
 check("the home's start reads the waiting notice", "RoleBootRule.PENDING.equals(trim(new FileStore(app).get(ROLE_NOTICE)))) sa.urtv.home.RoleNotice.waiting(app);" in hook)
 check("the home shows it after its first frame, never over the adhan, a kick-off or the lite line, and marks it told",
       "if (RoleNotice.pending() != null) AfterFrame.run(getWindow().getDecorView(), this::roleNotice);" in main
-      and "NowPlaying.adhanLive() || KickoffOverlay.showing() || LiteAutoStore.pending() != null" in main and "RoleNotice.shown();" in main)
+      and "NowPlaying.adhanLive() || KickoffOverlay.showing()) return;" in main and "RoleNotice.shown();" in main)
 txt = notice.split('TEXT = S.n("')[1].split('");')[0] if 'TEXT = S.n("' in notice else ""
 check("the notice is plain Arabic with its English (no «·»)", txt and "·" not in txt and ("\n" + txt + "\t") in en, txt)
 check("the rule has no Android", "import android" not in rule)

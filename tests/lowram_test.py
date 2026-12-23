@@ -29,9 +29,11 @@ def text(p):
 STUBS = {
     "android/content/Context.java": "package android.content;\npublic abstract class Context { public static final String ACTIVITY_SERVICE = \"activity\";"
                                     " public static final int MODE_PRIVATE = 0; public abstract Context getApplicationContext(); public abstract Object getSystemService(String n);"
-                                    " public abstract android.content.SharedPreferences getSharedPreferences(String n, int m); }\n",
-    "android/content/SharedPreferences.java": "package android.content;\npublic interface SharedPreferences { String getString(String k, String d); Editor edit();"
-                                              " interface Editor { Editor putString(String k, String v); boolean commit(); void apply(); } }\n",
+                                    " public abstract android.content.SharedPreferences getSharedPreferences(String n, int m); public abstract android.content.pm.PackageManager getPackageManager(); public abstract String getPackageName(); }\n",
+    "android/content/SharedPreferences.java": "package android.content;\npublic interface SharedPreferences { String getString(String k, String d); boolean getBoolean(String k, boolean d); boolean contains(String k); Editor edit();"
+                                              " interface Editor { Editor putString(String k, String v); Editor putBoolean(String k, boolean v); boolean commit(); void apply(); } }\n",
+    "android/content/pm/PackageInfo.java": "package android.content.pm;\npublic class PackageInfo { public long firstInstallTime, lastUpdateTime; }\n",
+    "android/content/pm/PackageManager.java": "package android.content.pm;\npublic abstract class PackageManager { public static class NameNotFoundException extends Exception { } public abstract PackageInfo getPackageInfo(String p, int f) throws NameNotFoundException; }\n",
     "android/app/ActivityManager.java": "package android.app;\npublic class ActivityManager { public boolean isLowRamDevice() { return false; }"
                                         " public void getMemoryInfo(MemoryInfo m) { } public static class MemoryInfo { public long totalMem; } }\n",
 }
@@ -85,7 +87,7 @@ check("the clock's tick: the minute guard for Wi-Fi broadcasts, the settings rea
       and "if (isDestroyed() || !resumed) return;" in tick and "clockDrawnAt = ms;" in ma and "clockReads.shutdownNow();" in ma)
 trim = ma[ma.index("public void onTrimMemory(int level)"):ma.index("private boolean wallTrimmed;")]
 check("onTrimMemory (hotfix 4.3): only when the system really asks, with another app in front (Ram.trimNow: LOW from UI_HIDDEN, MID from MODERATE, NORMAL never): the card page and both photos let go, a stand-in always kept; onResume shows a photo at once",
-      "if (resumed || !Ram.trimNow(Ram.tier(this), level)) return;" in trim and "homeCard.destroy();" in trim and "thinWallpaper();" in trim and "wallFront.setImageBitmap(thumb)" in ma and "v.setImageDrawable(null);   // both photos" in ma
+      "if (resumed || !Ram.trimNow(Ram.memory(this), level)) return;" in trim and "homeCard.destroy();" in trim and "thinWallpaper();" in trim and "wallFront.setImageBitmap(thumb)" in ma and "v.setImageDrawable(null);   // both photos" in ma
       and "if (wallTrimmed || wallIndex < 0" in ma)
 mk = text(HOME / "MarketsActivity.java")
 check("markets: «عادي» at first on a LOW TV, and the live pace from liveDelay(…, Ram.tier(this))", "if (Ram.low(this)) liveOn = false;" in mk

@@ -17,6 +17,14 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ```text
 الإعدادات
 — بحث في الإعدادات
+— الوضع البسيط
+—— الوضع البسيط [الرئيسية وشاشة التوقف]
+   مثال للوكيل: optimize/saver.sh simple on  (`off`, `status`)
+   مثال للوكيل: optimize/saver.sh simple extras weather,match,scenes  (or `none`)
+   مثال للوكيل: optimize/saver.sh simple prayer line  (`none`, or `card center|below|opposite`: today's five in one strip, 4.3's «بطاقة الصلاة» with its place; a TV that chose it in 4.3 keeps it)
+   مثال للوكيل: optimize/saver.sh simple apps 5  (`3`, `7`)
+   مثال للوكيل: optimize/saver.sh simple ticks wifi,greeting,settings  (or `none`)
+   مثال للوكيل: optimize/saver.sh simple look new  (ساعة كبيرة)
 — الصلاة والأذان
 —— الأذان [كل التلفزيون]
    مثال للوكيل: optimize/music.sh adhan
@@ -150,9 +158,11 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     الأصل: تلفزيونك
     مثال للوكيل: optimize/saver.sh homelayout classic  (تلفزيونك, the default)
       القيم المقبولة: classic|couch|football
+——— ترتيب الشاشة [الرئيسية]
+    مثال للوكيل: optimize/saver.sh cards-place row  («صف بطاقات», the default: as it was)
+      القيم المقبولة: row|one|side|none
 ——— ابدأ من جديد [كل التلفزيون]
-    مثال للوكيل: optimize/saver.sh start clean  (`full`, `couch`, `prayer`, `sport`, `kids`, `simple`, `same`)
-      القيم المقبولة: clean|full|couch|prayer|sport|kids|simple|same
+    مثال للوكيل: optimize/saver.sh start full  (`couch`, `prayer`, `sport`, `kids`, `same`; `clean` and `simple` are `simple on`)
 ——— أجزاء UrTV [كل التلفزيون]
     مثال للوكيل: optimize/saver.sh part matches off  (`on` brings it back)
       القيم المقبولة: prayer|tilawah|matches|markets|weather|cards|saver|games|tasks|duas off|on
@@ -162,6 +172,8 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh appearance auto
       القيم المقبولة: dark|light|auto
 —— البطاقات
+——— بطاقاتك [الرئيسية]
+    مثال للوكيل: optimize/saver.sh home-card nextprayer,nextmatch,hourly  (the same list as the three rows «البطاقة الأولى، الثانية، الثالثة»)
 ——— شكل البطاقة [الرئيسية وشاشة التوقف]
     الخيارات: الحالية / داكنة / زجاجية / داكنة بإطار / زجاجية بإطار / مربعات / الشكل السابق
     الأصل: الحالية
@@ -201,6 +213,9 @@ the phone page's key, «مركز التحكم» the control centre's row that op
       القيم المقبولة: on|off
 ——— نص أوضح [الرئيسية]
     مثال للوكيل: optimize/saver.sh cleartext on  (`off` = the default)
+      القيم المقبولة: on|off
+——— صور ليلية [الرئيسية وشاشة التوقف]
+    مثال للوكيل: optimize/saver.sh nightpics on  (`off` = the default)
       القيم المقبولة: on|off
 ——— تعتيم الليل [شاشة التوقف]
     مثال للوكيل: optimize/saver.sh nightdim off  (`on` = the default, as always: darker from 21:00, the most from 23:00 to 05:00, normal again at 07:00, by the city's clock)
@@ -273,7 +288,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
    مثال للوكيل: optimize/saver.sh wx <auto, usual, clock, corner, off>  (`auto` = as the design has it, the default: its place at the top in `info` and `dayline`, hidden in the others)
 —— بجانب الساعة
 ——— المحتوى [شاشة التوقف]
-    مثال للوكيل: optimize/saver.sh card <shows, prayers, forecast, hourly, prayerrow, matches, nextmatch, matchday, livenow, minitable, nextmatches, yesterday, weekend, cuppath, formula, national, verse, hadith, wisdom, adhkar, stocks, tasks, year, smart, today, album, none>  (the app's own list, Prefs.SAVER_PANELS; `nextprayer` is a home-screen card only: `home-card`)
+    مثال للوكيل: optimize/saver.sh card <shows, prayers, forecast, hourly, prayerrow, matches, nextmatch, matchday, livenow, minitable, nextmatches, yesterday, weekend, cuppath, formula, national, verse, hadith, wisdom, adhkar, stocks, tasks, year, smart, today, album, countdown, none>  (the app's own list, Prefs.SAVER_PANELS; `nextprayer` is a home-screen card only: `home-card`)
 ——— بطاقة ثانية [شاشة التوقف]
     مثال للوكيل: optimize/saver.sh card2 <the same list as card, but never the card that is already first>  (`card2 none` = one card, the default; the second card can't repeat the first, and needs a first card: `card verse` first)
 ——— تبديل الآية والحديث [الرئيسية وشاشة التوقف]
@@ -287,6 +302,7 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     الأصل: المباريات
     مثال للوكيل: optimize/saver.sh slot <matches, weather, fasting, countdown, markets, none>
 ——— العدّ التنازلي [شاشة التوقف]
+    مثال للوكيل: optimize/saver.sh home-card countdown  (also `card countdown`)
     مثال للوكيل: optimize/saver.sh countdown <YYYY-MM-DD> '<name>'
     مثال للوكيل: optimize/saver.sh slot countdown  (`countdown clear` removes it)
       القيم المقبولة: fasting
@@ -316,8 +332,6 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
 ——— قبل ما تحذف التطبيق… [كل التلفزيون]
     إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
-——— ⁦UrTV⁩ النظيف [الرئيسية وشاشة التوقف]
-    من التلفزيون فقط (بلا أمر، عن قصد)
 ——— الخروج من تلفزيونك [كل التلفزيون]
     مثال للوكيل: optimize/saver.sh backexit hold  (a long Back, about a second, leaves)
       القيم المقبولة: press|hold|three

@@ -39,8 +39,8 @@ check("a trim always leaves a stand-in: the small copy, else a 160 px copy of wh
 check("the home's own provider and disk reads (ownInfo, homePackInfo, remotePhotos) run in the photo thread, not on the main thread", main.split("final int gen = ++wallGen;")[1].split("new Thread(() -> {")[1][:900].count("ownInfo()") == 1
       and main.split("private void nextWallpaper()")[1].split("final int gen = ++wallGen;")[0].count("ownInfo()") == 0 and main.split("private void nextWallpaper()")[1].split("final int gen = ++wallGen;")[0].count("remotePhotos()") == 0)
 cp = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/ConfigProvider.java").read_text(encoding="utf-8")
-check("the screensaver app does not stat every photo for the home's wallpaper: the dates are read only when the query asks for them; the home asks for n, mode, rev and home", 'contains("dates")' in cp
-      and 'new String[] {"n", "mode", "rev", "home"}' in main)
+check("the screensaver app does not stat every photo for the home's wallpaper: the dates are read only when the query asks for them; the home asks for n, mode, rev, home and dark (a column of settings, not a date)", 'contains("dates")' in cp
+      and 'new String[] {"n", "mode", "rev", "home", "dark"}' in main)
 check("the backdrop's hardware layer is off on a tight TV (LOW or MID) as well as on the low-RAM flag", "&& !Ram.tight(this)) backdrop.setLayerType" in main)
 snap = (H / "HomeSnapshot.java").read_text(encoding="utf-8")
 check("UrTVHome logs: snapshot capture ok or failed with the reason, the overlay shown or none and for how long, the trim level, resume to the first photo frame", 'snapshot capture ok' in snap and snap.count("snapshot capture failed") >= 3

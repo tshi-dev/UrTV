@@ -29,7 +29,7 @@ check("dock.sh's SET_DOCK saves through Dock.saveExact (4.4, cause 11: exactly t
 check("Dock.save keeps the order in the \"dock\" preference and tells the home screen", 'putString("dock"' in dock.split("static void save")[1] and "CHANGED" in dock.split("static void save")[1])
 check("an unchanged row is not saved (no top-up kept by a visit)", "if (e.changed())" in leave)
 check("the mode asks the settings' lock before it starts (ParentalPolicy.MENU_ARRANGE, «قفل الإعدادات»); in kids mode it does not start",
-      re.search(r"private void beginEdit\(String pkg\) \{\s*if \(kidsNoEdit\(\)\) return;\s*guarded\(ParentalPolicy\.MENU_ARRANGE, null, S\.t\(\"تعديل المفضلة\"\), \(\) -> startEdit\(pkg\)\);", main) is not None)
+      re.search(r"private void beginEdit\(String pkg\) \{\s*if \(kidsNoEdit\(\) \|\| simpleNoEdit\(\)\) return;\s*guarded\(ParentalPolicy\.MENU_ARRANGE, null, S\.t\(\"تعديل المفضلة\"\), \(\) -> startEdit\(pkg\)\);", main) is not None)
 check("startEdit is reached only through beginEdit", len(re.findall(r"startEdit\(", main)) == 2)
 check("the adhan rule is asked before the mode sees a key",
       main.index("if (adhanTakes(e)) return true;") < main.index("if (edit != null && editKey(e)) return true;"))

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Second review pass, F121 and F122: «كنبة»'s side cards are a second WebView page. (F121) A trim of the home's memory lets it go with the home's card. (F122) «UrTV النظيف»
+"""Second review pass, F121 and F122: «كنبة»'s side cards are a second WebView page. (F121) A trim of the home's memory lets it go with the home's card. (F122) «الوضع البسيط»
 is bare: no side cards while the mask is on, and they come back when it goes."""
 import shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -14,7 +14,7 @@ check("F121: a trim of the memory drops the side cards beside the home's card (w
 rs = s.split("private void refreshSideCards() {")[1].split("\n    }\n")[0]
 check("F122: with the clean home on, refreshSideCards draws nothing and drops what is there", rs.lstrip().startswith("if (cleanShown) { if (sideCards != null) sideCards.drop(); return; }"))
 ac = s.split("private void applyClean() {")[1].split("\n    }\n")[0]
-check("F122: applyClean asks for the side cards again (so they go with the mask and come back without it)", "refreshSideCards();" in ac and ac.index("homeCard.hide(on);") < ac.index("refreshSideCards();"))
+check("F122: applyClean asks for the side cards again (so they go with the mask; off is a home built again)", "refreshSideCards();" in ac and ac.index("homeCard.hide(true);") < ac.index("refreshSideCards();"))
 # 4.4: the look turns «كنبة» (or the clean home comes) while the column's settings are read: the home's own refreshSideCards, its answer coming late
 RUN = """public final class SideLate {
     interface Strip { int at(); }

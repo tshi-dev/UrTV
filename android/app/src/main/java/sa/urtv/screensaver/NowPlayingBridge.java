@@ -133,7 +133,7 @@ final class NowPlayingBridge {
     }
 
     /** on a thread: the launcher is installed, so an answer is to come */
-    private static boolean launcherHere(Context c) {
+    static boolean launcherHere(Context c) {
         try { c.getPackageManager().getPackageInfo(CoverRule.HOME_PKG, 0); return true; }
         catch (Exception e) { return false; }
     }

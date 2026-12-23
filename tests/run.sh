@@ -47,6 +47,8 @@ python3 tests/cast_test.py   # «البث من الجوال»: a Chromecast keep
 python3 tests/step52_test.py   # the tester's step 52 findings in the source: the saver's first frame, the debug switches, the top row's layout, the dark patch, the clean row
 python3 tests/party_games_test.py   # «واحد مو معنا» and «بدون كلام / وصّف»: the rules on a plain JVM, the bundled word files
 python3 tests/ram_tier_test.py   # the three memory tiers (LOW under 2000 MB, MID under 2600, NORMAL), one rule per app, the test switch
+python3 tests/night_pics_test.py   # 4.4 «صور ليلية»: the rule, the photos' light, the wiring
+python3 tests/lite_offer_test.py   # 4.4: «الوضع الخفيف» never on by itself: one small message on the home offers it, twice at most, never after an answer
 python3 tests/lite_auto_test.py   # 4.4 beta 3: «الوضع الخفيف» تلقائي also from what this TV shows (memory low in front, a slow first frame, a low-memory kill): said once, never on the UI thread
 python3 tests/cpu_class_test.py   # 4.4 beta 4: the processor's class turns lite mode on
 python3 tests/matches_today_test.py   # «بطاقة المباريات لليوم فقط» (PR #65): the setting from the command to the page
@@ -325,6 +327,9 @@ python3 tests/apps_align_test.py   # 4.4 beta 2 «محاذاة التطبيقا�
 python3 tests/tile_art_test.py   # 4.4 beta 2 (the owner's test of 525): an app's tile (banner, else its icon on a neutral tile; tiny, wide, white, transparent) and the grid's whole-row scroll
 python3 tests/couch_faces_test.py   # 4.4 beta 4: couch-tv's app faces for «أيقونات» (one table, MIT notice, the marks listed)
 python3 tests/couch_plan_test.py   # 4.4 «كنبة»: where everything stands (one to three cards, 5 to 14 apps, nothing cut or overlapping, 1080 and 720)
+python3 tests/cards_place_test.py   # 4.4 «ترتيب الشاشة»: a row, one big card, a column or none; clear of the clock and the tray, the row as it was
+python3 tests/cards_pick_test.py   # 4.4 «بطاقاتك»: a place and its card by picture, a card moved on the home by hand
+python3 tests/countdown_page_test.py   # 4.4 «العدّ التنازلي» set on the TV: the next time a day comes, how it is said, one checked write
 python3 tests/tvos_plan_test.py   # 4.4 «tvOS» (LAYOUT.md §11): the approved numbers, every word readable on all 16 scenes and any sky, whose turn it is among the cards
 python3 tests/couch_clock_test.py   # 4.4 «كنبة»: the clock behind the scenery stays readable in every minute of the day, on every cut-out scene
 python3 tests/couch_show_test.py   # 4.4 «كنبة»: clock and mountain are one finished picture after any order of events
@@ -426,6 +431,7 @@ python3 tests/ar_style_test.py   # docs/STYLE-AR.md: the Arabic wording check wa
 # English phase 1 (the screensaver app): its new tests go right under this line
 python3 tests/i18n_saver_test.py   # the settings in English (Words, WordMatch, Places), Arabic as it was, «اللغة» in «المزيد»
 python3 tests/joined_words_test.py   # 4.4: every value a settings row can have is English whole; nothing is joined before it is put into English
+python3 tests/screen_fit_test.py   # 4.4 a TV that says twice its density (1080p at 640): our screens keep their size
 python3 tests/text_scale_test.py   # 4.4 beta 4: the settings' words scaled to the screen (720p and 1080p)
 #
 # English phase 2 (the page): its new tests go right under this line
@@ -443,8 +449,9 @@ python3 tests/run_resume_test.py
 python3 tests/prefetch_test.py
 # 4.4: tests that existed but CI never ran (all pass on next; about 50 s together)
 python3 tests/adhan_late_test.py   # Hotfix 4.3 «الأذان الساعة 12 الليل»: an adhan alarm that arrives late, early, with no prayer time or not near
-python3 tests/clean_mode_test.py   # «UrTV النظيف» part A (the clean home): it is a MASK over the home (nothing deleted, none of the person's choic
-python3 tests/clean_prayer_card_test.py   # «UrTV النظيف»'s prayer card («بطاقة الصلاة»: بدون / سطر تحت التاريخ / بطاقة; «مكان البطاقة»: وسط / تحت الساعة
+python3 tests/clean_update_43_test.py   # a TV that used 4.3's «UrTV النظيف»: every choice of it is there after the update, on and off
+python3 tests/clean_mode_test.py   # 4.4 «الوضع البسيط» (until 4.3 «UrTV النظيف»): a mask over the home; off is the home as it was, for every look; three presses from a fresh TV
+python3 tests/clean_prayer_card_test.py   # the prayer card of «الوضع البسيط» (4.3's «UrTV النظيف») («بطاقة الصلاة»: بدون / سطر تحت التاريخ / بطاقة; «مكان البطاقة»: وسط / تحت الساعة
 python3 tests/clear_text_test.py   # «نص أوضح» (4.3.1): one setting that makes the grey words and numbers of the home and the screensaver as clear
 python3 tests/start_fit_test.py   # 4.4: the first screen ends on the screen with the TV's font at 1.3
 python3 tests/control_shape_test.py   # 4.3.1 «شكل لوحة التحكم»: the control center is the tall panel (default, as 4.3) or a wide page; both fit 1080p
@@ -533,7 +540,7 @@ python3 tests/game_sounds_test.py   # the games' sounds: small files, each one's
 python3 tests/game_people_test.py   # the games' new look: one list of 20 characters for the TV and the phone, the drawings, the simple look's switch, how many play each game, what keeps a weak TV safe
 python3 tests/games_flow_test.py   # the phone / no-phone flow: one mode row on the game's page, no phones filter, the room as one block, the way out to the remote
 python3 tests/glyph_centre_shots.py   # every letter in the middle of its tile: GlyphCentre on a JVM, the ink measuring on drawn images, the glyph views in the word game and «خمس خانات» (CI also measures real shots)
-python3 tests/remote_modes_test.py   # «اللعب بالريموت بس»: «نادوا الجواب» (4 games), «على الظهر», «واحد يكذب» by hands, «أقرب رقم» on paper: the rules on a JVM and the wiring by source
+python3 tests/remote_modes_test.py   # «اللعب بالريموت بس»: the question games in turns, «على الظهر», «واحد يكذب» by hands: the rules on a JVM and the wiring by source
 python3 tests/reciter_test.py   # «من القارئ؟»: its table of verses, the rules on phones and in turns on one remote, the clips' store against a small server, and the respect rules by source (docs/GAMES-QURAN.md)
 python3 tests/who_said_test.py   # «من قالها؟»: the bundled bank whole, how each kind is asked, never the same question before the others, the four places, and the respect rules by source (docs/GAMES-WHO-SAID.md)
 python3 tests/play_modes_test.py   # the owner's rule of 1 Dec 2026: every game on phones, «نلعب بالريموت» only for a game with a remote way, a secret on its player's own phone only (docs/games/PLAY-MODES.md)
@@ -555,6 +562,8 @@ node tests/fb_focus.test.mjs   # 4.4 beta 4: the football widgets' focus is a sc
 node tests/pack_fallback.test.mjs   # 4.4 beta 3: a pack or «صوري» photo that does not load never leaves the screensaver black (a bundled photo shows)
 node tests/tafsir.test.mjs   # «التفسير الميسر» (#tafsir=1): every verse of the deck has its tafsir, whole, in pages of three lines at most, never «…»
 node tests/saver_designs.test.mjs   # 4.4 the screensaver's designs (the owner approved them): each shows what it should; a prayer's name and time never touch
+node tests/night_pics_page.test.mjs   # 4.4 «صور ليلية» on the page: Isha, Fajr, the first frame, never with the dimming
+node tests/screen_fit_page.test.mjs   # 4.4 the page of a TV that says twice its density: every box where the usual TV has it
 node tests/lone_card_fit.test.mjs   # 4.4 the owner: a lone card on the launcher is fitted to its box, never a row cut at the bottom
 node tests/saver_depth.test.mjs   # 4.4 «نظيفة» with depth on the screensaver: the photo's own cut-out, never off its pixels, never over unreadable digits
 node tests/verse_hadith.test.mjs   # 4.4 «آية» and «حديث» at once: the hadith card beside the verse card, each its own

@@ -11,7 +11,7 @@ import sa.urtv.screensaver.games.guess.GuessGame;
  */
 public final class DrawGame {
     public static final int MIN_PLAYERS = 3, MAX_PLAYERS = 10, GUESS_MAX = 40;
-    public static final int[] TURNS = {1, 2}, SECONDS = {60, 90, 120};
+    public static final int[] TURNS = {1, 2}, SECONDS = {60, 90, 120, 0};   // 0: no time
     public enum Phase { DRAW, REVEAL, END }
 
     public final int players, turns; public final int[] score, gained; public Phase phase = Phase.DRAW; public int round, correct;

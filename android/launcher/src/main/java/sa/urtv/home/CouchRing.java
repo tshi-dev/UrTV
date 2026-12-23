@@ -38,6 +38,10 @@ final class CouchRing extends Drawable {
         return r;
     }
 
+    /** 4.4 «صور ليلية»: every ring in the soft white (UI thread) */
+    private static int ink = 0xFFFFFFFF;
+    static void ink(int color) { ink = color; }
+
     /** 0 hidden, 1 whole; asked again at every step of the icon's move, so the ring follows it */
     void show(float share) { shown = share; invalidateSelf(); }
 
@@ -46,6 +50,7 @@ final class CouchRing extends Drawable {
         c.save();
         c.translate(icon.getLeft(), icon.getTop());
         c.concat(icon.getMatrix());
+        paint.setColor(ink);
         paint.setAlpha(Math.round(235 * Math.min(1f, shown)));
         float o = width / 2f;
         c.drawRoundRect(-o, -o, icon.getWidth() + o, icon.getHeight() + o, radius, radius, paint);

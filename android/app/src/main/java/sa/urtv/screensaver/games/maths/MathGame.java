@@ -7,16 +7,17 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+import sa.urtv.screensaver.games.AskRound;
 import sa.urtv.screensaver.games.closest.ClosestGame;
 
 /**
  * «سباق الحساب» (no Android, tests/NewGamesTest.java): quick mental arithmetic, made by code (always right, endless, no bank). Everyone types the answer on their phone
- * (a number pad); the first right answer scores 3, the second 2, every other right answer 1; a wrong answer costs nothing. Three levels. A question is the same in both
+ * (a number pad); the first right answer scores 3, the second 2, every other right answer 1 (someone alone: 1 for each); a wrong answer costs nothing. On the one remote the answer is picked from four. Three levels. A question is the same in both
  * languages: the expression in digits, with a short instruction in Arabic and in English that the TV shows together. docs/GAMES-NEW.md.
  */
-public final class MathGame {
-    public static final int MIN_PLAYERS = 2, MAX_PLAYERS = 8;
-    public static final int[] QUESTIONS = {10, 15, 20}, SECONDS = {15, 25, 40};
+public final class MathGame implements AskRound {
+    public static final int MIN_PLAYERS = 1, MAX_PLAYERS = 8;
+    public static final int[] QUESTIONS = {10, 15, 20}, SECONDS = {15, 30, 60, 0};   // 0: no time
     public enum Phase { ASK, REVEAL, END }
 
     /** `expr` is in plain digits and signs (the TV shows it in the person's digits); the two lines tell what to do */
@@ -70,6 +71,13 @@ public final class MathGame {
     }
     private static Question div(Random r) { int a = between(r, 3, 9), b = between(r, 12, 49), e = between(r, 3, 29); return new Question(a * b + " ÷ " + a + " + " + e, CALC_AR, CALC_EN, b + e); }
 
+    /** four answers to choose from on the one remote, the right one among them: the others are near it (a slip of one, of ten, two digits the wrong way round), never negative, never the same */
+    public static List<Long> options(long answer, Random r) {
+        List<Long> near = new ArrayList<>(); long turned = answer >= 10 && answer < 100 ? answer % 10 * 10 + answer / 10 : -1;
+        for (long v : new long[] {answer + 1, answer - 1, answer + 2, answer - 2, answer + 10, answer - 10, answer + 20, turned}) if (v >= 0 && v != answer && !near.contains(v)) near.add(v);
+        java.util.Collections.shuffle(near, r); List<Long> four = new ArrayList<>(near.subList(0, 3)); four.add(answer); java.util.Collections.shuffle(four, r); return four;
+    }
+
     // ---------------------------------------------------------------- the game
 
     public final int players, total; public final int[] score, gained; public Phase phase = Phase.ASK; public int index; private final List<Question> questions;
@@ -92,21 +100,28 @@ public final class MathGame {
     public int answered() { int n = 0; for (boolean b : in) if (b) n++; return n; }
     public boolean right(int p) { return in[p] && typed[p] == question().answer; }
     public long givenBy(int p) { return typed[p]; }
-    public boolean gave(int p) { return in[p]; }
+    @Override public boolean gave(int p) { return in[p]; }
 
-    public void reveal() {
+    @Override public void reveal() {
         if (phase != Phase.ASK) return;
         List<Integer> ok = new ArrayList<>(); for (int p = 0; p < players; p++) if (right(p)) ok.add(p);
         ok.sort((x, y) -> Long.compare(at[x], at[y]));
         Arrays.fill(gained, 0);
-        for (int i = 0; i < ok.size(); i++) gained[ok.get(i)] = i == 0 ? 3 : i == 1 ? 2 : 1;
+        for (int i = 0; i < ok.size(); i++) gained[ok.get(i)] = players == 1 ? 1 : i == 0 ? 3 : i == 1 ? 2 : 1;
         for (int p = 0; p < players; p++) score[p] += gained[p];
         phase = Phase.REVEAL;
     }
-    public void next() {
+    @Override public void next() {
         if (phase != Phase.REVEAL) return;
         index++; Arrays.fill(in, false); Arrays.fill(gained, 0); arrived = 0;
         phase = index >= total ? Phase.END : Phase.ASK;
     }
-    public void finish() { phase = Phase.END; }
+    @Override public void finish() { phase = Phase.END; }
+    @Override public int players() { return players; }
+    @Override public int total() { return total; }
+    @Override public int index() { return index; }
+    @Override public boolean over() { return phase == Phase.END; }
+    @Override public boolean give(int p, int act, String text, long atMs) { return submit(p, text, atMs); }
+    @Override public int score(int p) { return score[p]; }
+    @Override public int gained(int p) { return gained[p]; }
 }

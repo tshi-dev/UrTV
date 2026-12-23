@@ -27,7 +27,7 @@ One constant each. `false` takes the ad out of every place, its page too:
 - never in kids mode;
 - Takka: not when the family lock closes «تلفزيونك» (the games are inside it); Zadhm: not when it closes «تلاوة», and not in a build without «تلاوة». A lock opened with the PIN still counts;
 - the home app is there but gives no answer: no ad. No home app on this TV at all: no kids mode and no lock exist, so the games list may have its ad;
-- «UrTV النظيف» on: no line in the settings (`AdRule.line`). The ads in the games list and in «تلاوة» stay;
+- «الوضع البسيط» (until 4.3 «UrTV النظيف») on: no line in the settings (`AdRule.line`). The ads in the games list and in «تلاوة» stay;
 - a page asks again at every return to it and closes at once when it may no longer be there;
 - an ad is never pushed in once a key was pressed: it waits for the next time the screen opens.
 

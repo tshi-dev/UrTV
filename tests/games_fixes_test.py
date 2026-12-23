@@ -105,6 +105,6 @@ for f in sorted(APP.glob("*Activity.java")):
     if "extends GameActivity" in t: counts[f.name] = n
 check("10: with the sound row and the phones row, a game's rows (counted from its chips.add calls) all fit: nine or fewer", all(fits(n + 2 if n else 2) for g, n in counts.items() if n + 2 <= 9 and g != "QuizActivity.java") and max(counts.values()) <= 9, counts)
 qz = (APP / "QuizActivity.java").read_text(encoding="utf-8")   # «الأسرع» asks six things with phones; with one remote it also asks who plays, how many and the time: nine, and only the ninth, «الصوت», waits under the arrow
-check("10: «الأسرع» has nine rows with one remote and the last is «الصوت»; with phones three of them are hidden", counts["QuizActivity.java"] == 7 and fits(8) and 'return new String[] {"who", "sides", "time"};' in qz and qz.index("modeChip(chips, 1);") < qz.index("remembered(soundChip(chips));"))
+check("10: «الأسرع» has nine rows with one remote and the last is «الصوت»; with phones three of them are hidden", counts["QuizActivity.java"] == 5 and src("GameTurns.java").count('.add("') == 2 and fits(8) and 'return new String[] {"who", "sides", "time"};' in qz and qz.index("modeChip(chips, 1);") < qz.index("remembered(soundChip(chips));"))
 
 print("failed" if failed else "ok"); sys.exit(1 if failed else 0)

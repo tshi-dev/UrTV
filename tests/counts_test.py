@@ -66,10 +66,12 @@ check("the ads' names", names == {"ad.takka.shown", "ad.takka.open", "ad.zadhm.s
 plays = sorted(p.stem for p in A.rglob("*.java") if "Counts.played(" in code(p))
 check("a game is counted in one place, for every game", plays == ["GameActivity"], plays)
 game = code(A / "GameActivity.java")
-check("once a round: when it begins, not at each drawing", "if (gameOn() != counted) { counted = !counted; if (counted) Counts.played(this, countId()," in game)
+check("once a round: when it begins, not at each drawing", "if (on != counted) { counted = on; if (on && !again) Counts.played(this, countId()," in game)
+check("changing between the phones and the remote is the same round, whether it goes on or starts again, also when the other way is another screen: not counted twice; the setup page ends that",
+      "if (on) again = false;" in game and "restart(way); return;" in game and "if (!switching) again = false;" in game and all('putExtra("again", switching())' in code(A / n) for n in ("ForeheadActivity.java", "CharadesActivity.java")) and 'getBooleanExtra("again", false) ? this::startAgain' in code(A / "CharadesActivity.java"))
 for n in ("SETUP", "LOBBY", "END"): check(f"«على جبيني»: the pause between two players is the same game ({n})", f"screen != Screen.{n}" in re.search(r"boolean inPlay\(\) \{(.*?)\}", code(A / "ForeheadActivity.java")).group(1) and "boolean gameOn() { return inPlay(); }" in game and "gameOn" not in code(A / "ForeheadActivity.java"))
 check("«الأسرع»: counted by the same rule, with its own room's phones", "int countPhones() { return room == null ? 0 : room.players().size(); }" in code(A / "QuizActivity.java") and "Counts.played(" not in code(A / "QuizActivity.java"))
-check("the remote ways are counted under their game", "return lastId();" in game and 'behind ? "forehead" : id()' in code(A / "CharadesActivity.java") and "return src;" in code(A / "CallAloudActivity.java"))
+check("the remote ways are counted under their game", "return lastId();" in game and 'behind ? "forehead" : id()' in code(A / "CharadesActivity.java"))
 check("the switch during a send: nothing goes out, nothing new is taken away", "turn++" in counts and "con.connect();\n            if (!still(mine)) return -1;" in counts and "if (mine != turn) return;" in counts)
 check("the home app is read by one thread at a time, and an answer from before the switch is dropped", "synchronized (HOME) { zadhmNow(app, sp); }" in counts and counts.count("zadhmNow(") == 2 and "if (mine != turn || !on(app)) return;" in counts)
 ids = [i for i in re.findall(r'new Game\("([^"]+)"', code(A / "GameRegistry.java")) if i != "packs"]

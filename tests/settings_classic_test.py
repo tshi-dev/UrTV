@@ -42,8 +42,8 @@ if shutil.which("javac"):
     same = all(r[("432",) + k[1:]] == v for k, v in r.items() if k[0] == "44")
     check("the buttons' layout and the side list answer the same: the same first screen, the same section for each row, the same search, the same old keys",
           same and len([k for k in r if k[0] == "44"]) > 10, {k: (r.get(("432",) + k[1:]), v) for k, v in r.items() if k[0] == "44" and r.get(("432",) + k[1:]) != v})
-    check("the first screen: the search (the wide one, the only button that runs a row) and the nine sections, none is a screen of buttons",
-          r[("432", "tiles")] == ["search,pray,photos,look,saver,apps,content,family,lang,update"] and r[("432", "cards")] == [""] and r[("432", "more")] == [""]
+    check("the first screen: «الوضع البسيط» (4.4, the owner: the first of the settings; the wide one), the search and the nine sections, none is a screen of buttons",
+          r[("432", "tiles")] == ["simple,search,pray,photos,look,saver,apps,content,family,lang,update"] and r[("432", "cards")] == [""] and r[("432", "more")] == [""]
           and r[("432", "wide")] == ["true"] and r[("432", "direct")] == ["null", "بحث في الإعدادات"], r)
     check("each row in its one section: the city with the language, the adhan with the prayers, the card beside the clock in the screensaver, the digits with the language, the shows' filters with the matches",
           [r[("432", "of", x)] for x in ("المدينة", "الأذان", "المحتوى", "الأرقام", "التصنيفات")] == ["lang", "pray", "saver", "lang", "content"])

@@ -114,5 +114,5 @@ ref = card[card.index("    void refresh() {"):]; ref = ref[:ref.index("\n    }\n
 check("the cards come on a later turn than onResume's wiring: the home is told, and wires the new ones (they had no ▲ of their own)",
       inorder(ref, "final WebView before = web;", "applyUrl(want);", "if (web != before) live.changed();") and "@Override public void changed() { if (!isDestroyed()) wireFocus(); }" in main)
 clean = main[main.index("    private void applyClean() {"):]; clean = clean[:clean.index("\n    }\n")]
-check("«UrTV النظيف» hides buttons: the ways are wired again as it comes on", inorder(clean, "maskVis(centerPill", "} else if (!was) wireFocus();"))
+check("«الوضع البسيط» hides buttons: the ways are wired again as it comes on", inorder(clean, "boolean wire = pillBar != null && (pillBar.getVisibility() !=", "pillBar.setVisibility(", "if (wire) wireFocus();"))
 sys.exit(1 if failed else 0)

@@ -55,21 +55,17 @@ leave() { key BACK DPAD_DOWN DPAD_DOWN DPAD_CENTER; sleep 2; }   # the pause car
 list
 shot list-00 2
 
-# ---- «نادوا الجواب» with «اقرأ الإيموجي»
+# ---- «اقرأ الإيموجي» with one remote: the question belongs to one side; OK marks, OK again confirms
 tile 12
-remote_on callaloud
+remote_on emoji
 key DPAD_CENTER; sleep 3
-shot callaloud-setup-prefilled 1
-key DPAD_CENTER; sleep 3
-shot callaloud-a-question 2
+shot emoji-a-question 2
 key DPAD_CENTER
-shot callaloud-b-reveal 1
+shot emoji-b-marked 1
 key DPAD_CENTER
-shot callaloud-c-who-first 1
-key DPAD_LEFT
-shot callaloud-c2-who-first-focus 1
+shot emoji-c-reveal 1.5
 key DPAD_CENTER; sleep 1
-shot callaloud-d-next-with-score 1.5
+shot emoji-d-next-with-score 1.5
 leave
 
 # ---- «على جبيني» as a mode of «بدون كلام»
@@ -104,19 +100,17 @@ key DPAD_CENTER
 shot liar-f-result 2
 leave
 
-# ---- «أقرب رقم» on paper
+# ---- «أقرب رقم» with one remote: the question belongs to one side; OK marks, OK again confirms
 tile 10
 remote_on closest
 key DPAD_CENTER; sleep 3
-shot closest-a-paper 2
+shot closest-a-question 2
 key DPAD_CENTER
-shot closest-b-reveal 1.5
+shot closest-b-marked 1
 key DPAD_CENTER
-shot closest-c-first-place 1.5
-key DPAD_CENTER
-shot closest-c2-second-place 1.5
-key DPAD_LEFT DPAD_CENTER; sleep 1
-shot closest-d-next-with-score 2
+shot closest-c-reveal 1.5
+key DPAD_CENTER; sleep 1
+shot closest-d-next-with-score 1.5
 leave
 
 # ---- two old games with the new score cells

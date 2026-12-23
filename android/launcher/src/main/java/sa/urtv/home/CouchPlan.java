@@ -21,6 +21,57 @@ final class CouchPlan {
     // ---- the cards
     static final int CARD_H = 128, CARD_GAP = 28, CARD_RADIUS = 28, CARD_BOTTOM = 242, CARDS = 3;
 
+    /** «الوضع البسيط»: the team's match, one line in its own small glass where the cards would be */
+    static final int LINE = 30, LINE_H = 64;
+    /** where the free band between the clock and the apps ends on a screen of {@code h}: the focused icon's top, or the match's line */
+    static int linesFoot(int h, boolean match) { return px(1080 - (match ? CARD_BOTTOM + 12 + LINE_H : TRAY_BOTTOM + TRAY_H - TRAY_Y + LIFT + Math.round(ICON * (FOCUS - 1) / 2)), h); }
+
+    // ---- «ترتيب الشاشة» (the owner's «yes» on v-layouts, 22 Dec): where the look's cards are. A row (as it always was), one big card with the others as small
+    // facts at its end, a column at the start side with the clock moved over, or none. Every number is the approved pictures' own
+    static final String ROW = "row", ONE = "one", SIDES = "side", NONE = "none";
+    static final String[] PLACES = {ROW, ONE, SIDES, NONE};
+    static final int BIG_H = 168, BIG_RADIUS = 32, COL_W = 430, COL_TOP = 250, COL_GAP = 22, ASIDE = 260;
+
+    static String place(String said) { for (String p : PLACES) if (p.equals(said)) return p; return ROW; }
+
+    /** how far the clock and the date stand from the screen's middle (px of 1920): away from the column of cards */
+    static int aside(String place, int cards, boolean rtl) { return SIDES.equals(place) && cards > 0 ? rtl ? -ASIDE : ASIDE : 0; }
+
+    /** the page's box for {@code cards} cards in that place: {left, top, width, height}; {@code notice}: the notice's card is there too (in a row it has the last place, under a column its own) */
+    static int[] page(String place, int cards, boolean notice, boolean rtl) {
+        int p = Math.max(1, cards);
+        if (SIDES.equals(place)) return new int[] {rtl ? 1920 - SIDE - COL_W : SIDE, COL_TOP, COL_W, p * CARD_H + (p - 1) * COL_GAP};
+        boolean big = ONE.equals(place);
+        int n = big ? notice ? 3 : 1 : Math.max(p, cards + (notice ? 1 : 0)), first = big ? notice ? 2 : 1 : p, h = big ? BIG_H : CARD_H;
+        if (big && !notice) return new int[] {SIDE, 1080 - CARD_BOTTOM - h, WIDTH, h};
+        int a = cardLeft(rtl ? first - 1 : 0, n, rtl), b = cardLeft(rtl ? 0 : first - 1, n, rtl) + card(n);
+        return new int[] {a, 1080 - CARD_BOTTOM - h, b - a, h};
+    }
+
+    /** the notice's box beside {@code cards} cards */
+    static int[] noticeBox(String place, int cards, boolean rtl) {
+        boolean big = ONE.equals(place) && cards > 0;
+        int n = SIDES.equals(place) ? 1 : big ? 3 : cards + 1, h = big ? BIG_H : CARD_H;
+        return new int[] {cardLeft(n - 1, n, rtl), 1080 - CARD_BOTTOM - h, card(n), h};
+    }
+
+    /** the glass under the page's words, one box a card (the big one is one) */
+    static int[][] panes(String place, int cards, boolean notice, boolean rtl) {
+        if (cards <= 0) return new int[0][];
+        int[] b = page(place, cards, notice, rtl);
+        if (ONE.equals(place)) return new int[][] {b};
+        int[][] out = new int[cards][];
+        int n = cards + (notice ? 1 : 0);
+        for (int i = 0; i < cards; i++) out[i] = SIDES.equals(place) ? new int[] {b[0], COL_TOP + i * (CARD_H + COL_GAP), COL_W, CARD_H} : new int[] {cardLeft(i, n, rtl), b[1], card(n), CARD_H};
+        return out;
+    }
+
+    /** what the tray's width goes by: the cards that stand on it, edge to edge (tray()) */
+    static int over(String place, int cards, boolean notice) {
+        if (SIDES.equals(place)) return notice ? 1 : 0;
+        return ONE.equals(place) && cards > 0 ? CARDS : cards + (notice ? 1 : 0);
+    }
+
     // ---- the top
     static final int DATE = 34, DATE_TOP = 60, HELLO = 28, HELLO_TOP = 62, BUTTON = 72, BUTTON_TOP = 50;
 
@@ -61,6 +112,7 @@ final class CouchPlan {
     }
 
     /** the cards the page shows: at most three with the notice's card, which takes the last place */
+    static int pageCards(String place, int chosen, boolean notice) { return pageCards(chosen, notice && !SIDES.equals(place)); }   // the column keeps all its cards: the notice has a place of its own
     static int pageCards(int chosen, boolean notice) { return Math.max(0, Math.min(chosen, notice ? CARDS - 1 : CARDS)); }
 
     /**
@@ -83,9 +135,10 @@ final class CouchPlan {
     }
 
     /** the digits' box {left, top, right, bottom} on a w x h screen (what the other blocks keep clear of) */
-    static int[] clockBox(int w, int h) {
-        int half = px(380, h), top = px(CLOCK_TOP - 24, h);
-        return new int[] {w / 2 - half, top, w / 2 + half, px(CLOCK_TOP + DIGIT + 12, h)};
+    static int[] clockBox(int w, int h) { return clockBox(w, h, 0); }
+    static int[] clockBox(int w, int h, int aside) {
+        int half = px(380, h), top = px(CLOCK_TOP - 24, h), mid = w / 2 + px(aside, h);
+        return new int[] {mid - half, top, mid + half, px(CLOCK_TOP + DIGIT + 12, h)};
     }
 
     // ---- the colours: a scene's own dark, in the shades over the photo and in the glass
@@ -119,16 +172,20 @@ final class CouchPlan {
     static float lum(int rgb) { return 0.2126f * LINEAR[(rgb >> 16) & 255] + 0.7152f * LINEAR[(rgb >> 8) & 255] + 0.0722f * LINEAR[rgb & 255]; }
     private static final float[] LINEAR = new float[256];
     static { for (int c = 0; c < 256; c++) { float v = c / 255f; LINEAR[c] = v <= 0.03928f ? v / 12.92f : (float) Math.pow((v + 0.055f) / 1.055f, 2.4f); } }
+    /** 4.4 «صور ليلية»: its soft words need this much more from what is behind them than white ones do for the same contrast */
+    static final float NIGHT_ASK = 1.05f / (lum(NightPics.INK) + 0.05f);
     static float contrast(float a, float b) { return (Math.max(a, b) + 0.05f) / (Math.min(a, b) + 0.05f); }
 
     /** where those words are (px of 1920 x 1080): the date in the middle, the greeting at the start side; {left, right}, both between WORDS_TOP and WORDS_END */
     static final int WORDS_TOP = 54, WORDS_END = 98;
-    static int[][] words(boolean rtl) { return new int[][] {{660, 1260}, rtl ? new int[] {1220, 1920 - SIDE} : new int[] {SIDE, 700}}; }
+    static int[][] words(boolean rtl) { return words(rtl, 0); }
+    static int[][] words(boolean rtl, int aside) { return new int[][] {{660 + aside, 1260 + aside}, rtl ? new int[] {1220, 1920 - SIDE} : new int[] {SIDE, 700}}; }
 
     /** the least contrast the words have over the photo ({@code px}, w x h, the whole screen) under a top shade of {@code top}: white ones, or dark ones; one pixel in twenty may be worse */
-    static float reads(int[] px, int w, int h, int tint, boolean rtl, boolean dark, float top) {
+    static float reads(int[] px, int w, int h, int tint, boolean rtl, boolean dark, float top) { return reads(px, w, h, tint, rtl, dark, top, 0); }
+    static float reads(int[] px, int w, int h, int tint, boolean rtl, boolean dark, float top, int aside) {
         float least = 21f, ink = dark ? lum(INK) : 1f;
-        for (int[] box : words(rtl)) {
+        for (int[] box : words(rtl, aside)) {
             int x0 = box[0] * w / 1920, x1 = Math.max(x0 + 1, box[1] * w / 1920), y0 = WORDS_TOP * h / 1080, y1 = Math.max(y0 + 1, (WORDS_END * h + 1079) / 1080), n = 0;
             float[] l = new float[(x1 - x0) * (y1 - y0)];
             for (int y = y0; y < y1; y++) {
@@ -147,14 +204,14 @@ final class CouchPlan {
     private static int mix(int under, int over, float a) { return Math.round((under & 255) * (1 - a) + (over & 255) * a); }
 
     /** the ink of the words at the top and how strong the shade behind them is, for this photo: {1 dark or 0 white, the shade's strength at the very top} */
-    static float[] top(int[] px, int w, int h, int tint, boolean rtl) { return top(px, w, h, tint, rtl, true); }
+    static float[] top(int[] px, int w, int h, int tint, boolean rtl) { return top(px, w, h, tint, rtl, true, 1f, 0); }
 
     /** {@code dark}: dark words may be taken; over a sky that is made darker for the digits (sky()) they are white like the digits */
-    private static float[] top(int[] px, int w, int h, int tint, boolean rtl, boolean dark) {
-        if (px == null || px.length < w * h || reads(px, w, h, tint, rtl, false, SHADE_TOP) >= CONTRAST_WHITE) return new float[] {0, SHADE_TOP};   // as the approved pictures
-        if (dark && reads(px, w, h, tint, rtl, true, 0f) >= CONTRAST) return new float[] {1, 0f};   // a pale sky: dark words on the sky itself
+    private static float[] top(int[] px, int w, int h, int tint, boolean rtl, boolean dark, float ask, int aside) {
+        if (px == null || px.length < w * h || reads(px, w, h, tint, rtl, false, SHADE_TOP, aside) >= CONTRAST_WHITE * ask) return new float[] {0, SHADE_TOP};   // as the approved pictures
+        if (dark && reads(px, w, h, tint, rtl, true, 0f, aside) >= CONTRAST) return new float[] {1, 0f};   // a pale sky: dark words on the sky itself
         float a = SHADE_TOP;
-        while (a < 0.95f && reads(px, w, h, tint, rtl, false, a) < CONTRAST_WHITE) a += 0.03f;   // half sky, half rock: white, on as much more shade as it takes
+        while (a < 0.95f && reads(px, w, h, tint, rtl, false, a, aside) < CONTRAST_WHITE * ask) a += 0.03f;   // half sky, half rock: white, on as much more shade as it takes
         return new float[] {0, Math.min(0.95f, a)};
     }
 
@@ -206,14 +263,15 @@ final class CouchPlan {
      * The least contrast any part of any digit has: the clock's whole width is looked at (every minute is somewhere in it), a small piece
      * (PART_W x PART_H) at a time. {@code glass}: the blurred copy the digits are filled with; {@code shade}: the top shade's strength, which lies over both.
      */
-    static float digitsRead(int[] px, int[] glass, int w, int h, int tint, int top, boolean pale, float lift, float shade) {
-        int x0 = 580 * w / 1920, x1 = 1340 * w / 1920, y0 = top * h / 1080, y1 = Math.min(h, (top + DIGIT) * h / 1080), cols = x1 - x0, rows = y1 - y0;
+    static float digitsRead(int[] px, int[] glass, int w, int h, int tint, int top, boolean pale, float lift, float shade) { return digitsRead(px, glass, w, h, tint, top, pale, lift, shade, false, 0); }
+    static float digitsRead(int[] px, int[] glass, int w, int h, int tint, int top, boolean pale, float lift, float shade, boolean night, int aside) {
+        int x0 = (580 + aside) * w / 1920, x1 = (1340 + aside) * w / 1920, y0 = top * h / 1080, y1 = Math.min(h, (top + DIGIT) * h / 1080), cols = x1 - x0, rows = y1 - y0;
         float[] ink = new float[cols * rows], sky = new float[cols * rows];
         for (int y = 0; y < rows; y++) {
             float at = (y + y0 + 0.5f) * 1080 / h, u = Math.max(0f, Math.min(1f, (at - top) / DIGIT)), dim = dimAt(at, lift), s = shade * Math.max(0f, 1f - at / 1080 / SHADE_AT[1]);
             for (int x = 0; x < cols; x++) {
                 int i = (y + y0) * w + x + x0, back = over(over(px[i], tint, dim), pale ? 0xFFFFFF : tint, (pale ? 0.16f : shadow(lift)) * SHADOW_EDGE);
-                ink[y * cols + x] = lum(over(digit(glass[i], u, pale, lift), tint, s));
+                ink[y * cols + x] = lum(over(night ? NightPics.INK : digit(glass[i], u, pale, lift), tint, s));
                 sky[y * cols + x] = lum(over(back, tint, s));
             }
         }
@@ -228,11 +286,13 @@ final class CouchPlan {
     }
 
     /** a scene's three numbers at the top, for this photo: {how much the digits need (lift), the words' ink, the shade behind them} (top()) */
-    static float[] sky(int[] px, int[] glass, int w, int h, int tint, int digitsTop, boolean pale, boolean rtl) {
+    static float[] sky(int[] px, int[] glass, int w, int h, int tint, int digitsTop, boolean pale, boolean rtl) { return sky(px, glass, w, h, tint, digitsTop, pale, rtl, false, 0); }
+    /** {@code night}: 4.4 «صور ليلية», the digits and the words in the soft warm white, never dark */
+    static float[] sky(int[] px, int[] glass, int w, int h, int tint, int digitsTop, boolean pale, boolean rtl, boolean night, int aside) {
         for (int step = 0; ; step++) {
             float lift = step / 20f;
-            float[] t = top(dimmed(px, w, h, tint, lift), w, h, tint, rtl, lift <= 0f);
-            if (pale || step == 20 || glass == null || digitsRead(px, glass, w, h, tint, digitsTop, false, lift, t[1]) >= DIGITS_ASK) return new float[] {lift, t[0], t[1]};
+            float[] t = top(dimmed(px, w, h, tint, lift), w, h, tint, rtl, lift <= 0f && !night, night ? NIGHT_ASK : 1f, aside);
+            if (pale || step == 20 || glass == null || digitsRead(px, glass, w, h, tint, digitsTop, false, lift, t[1], night, aside) >= DIGITS_ASK) return new float[] {lift, t[0], t[1]};
         }
     }
 

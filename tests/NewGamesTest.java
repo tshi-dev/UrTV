@@ -36,8 +36,9 @@ public final class NewGamesTest {
         g.nextTurn(); check("forehead: the next team's turn", g.phase == ForeheadGame.Phase.READY && g.team() == 1 && g.round() == 0 && g.got == 0);
         for (int i = 0; i < 3; i++) { g.ready(); t[0] += 3100; g.tick(); g.right(); t[0] += 61_000; g.tick(); g.nextTurn(); }
         check("forehead: every team plays its turns (2 x 2 = 4), then the end; the leaders are the teams with most points", g.phase == ForeheadGame.Phase.END && g.turn == 4 && g.leaders().size() >= 1 && g.score[0] + g.score[1] == 4);
-        boolean threw = false; try { new ForeheadGame(1, 1, 60, () -> "", () -> t[0]); } catch (IllegalArgumentException e) { threw = true; }
-        check("forehead: one team is refused (the game needs two to four)", threw);
+        boolean threw = false; try { new ForeheadGame(0, 1, 60, () -> "", () -> t[0]); } catch (IllegalArgumentException e) { threw = true; }
+        ForeheadGame one = new ForeheadGame(1, 3, 60, () -> "x", () -> t[0]); for (int i = 0; i < 3; i++) { one.ready(); t[0] += 3100; one.tick(); one.right(); t[0] += 61_000; one.tick(); one.nextTurn(); }
+        check("forehead: one to four teams; everyone together is one team that plays its turns (the owner, 23 Dec 2026: three people are enough)", threw && one.phase == ForeheadGame.Phase.END && one.score[0] == 3);
     }
 
     static List<AuthorGame.Prompt> prompts(int n) {
@@ -61,14 +62,14 @@ public final class NewGamesTest {
         check("author: all four answered", g.allSubmitted() && g.submitted() == 4);
         g.endWrite();
         int w = g.shownWriter();
-        check("author: the answers are shown without a writer; the writer is not known before the reveal; the writer cannot vote, nobody votes for themselves, a vote is once",
-            g.phase == AuthorGame.Phase.VOTE && g.writer() == -1 && !g.vote(w, (w + 1) % 4) && !g.vote((w + 1) % 4, (w + 1) % 4) && g.vote((w + 1) % 4, w) && !g.vote((w + 1) % 4, (w + 2) % 4));
+        check("author: the answers are shown without a writer; the writer is not known before the reveal; nobody votes for themselves, a vote is once",
+            g.phase == AuthorGame.Phase.VOTE && g.writer() == -1 && !g.vote(w, w) && !g.vote((w + 1) % 4, (w + 1) % 4) && g.vote((w + 1) % 4, w) && !g.vote((w + 1) % 4, (w + 2) % 4));
         int a1 = (w + 2) % 4, a2 = (w + 3) % 4;
         g.vote(a1, a2);   // a wrong guess: the writer scores
         check("author: not all voted yet", !g.allVoted() && g.votes() == 2); g.vote(a2, w);
-        check("author: all voted (every player but the writer)", g.allVoted());
+        check("author: the writer votes too, so no phone says whose answer it is", !g.allVoted() && g.vote(w, a1) && g.allVoted());
         g.reveal();
-        check("author: a right guess scores 1 for the voter, each wrong guess 1 for the writer", g.phase == AuthorGame.Phase.REVEAL && g.writer() == w && g.score[(w + 1) % 4] == 1 && g.score[a2] == 1 && g.score[w] == 1 && g.score[a1] == 0);
+        check("author: a right guess scores 1 for the voter, each wrong guess 1 for the writer, whose own vote counts for nothing", g.phase == AuthorGame.Phase.REVEAL && g.writer() == w && g.score[(w + 1) % 4] == 1 && g.score[a2] == 1 && g.score[w] == 1 && g.score[a1] == 0);
         int shownBefore = g.shown; g.next();
         check("author: the next answer is shown, votes and the gains start again", g.phase == AuthorGame.Phase.VOTE && g.shown == shownBefore + 1 && g.votes() == 0);
         for (int i = 0; i < 6; i++) { if (g.phase == AuthorGame.Phase.VOTE) g.reveal(); if (g.phase == AuthorGame.Phase.REVEAL) g.next(); if (g.phase == AuthorGame.Phase.WRITE) { g.submit(0, "x"); g.endWrite(); } }
@@ -106,8 +107,17 @@ public final class NewGamesTest {
             g.gained[1] == 3 && g.gained[0] == 2 && g.gained[2] == 0 && g.gained[3] == 0);
         g.next();
         check("closest: the end", g.phase == ClosestGame.Phase.END && g.score[1] == 8);
-        boolean threw = false; try { new ClosestGame(1, two); } catch (IllegalArgumentException e) { threw = true; }
-        check("closest: one player is refused (two to ten)", threw);
+        boolean threw = false; try { new ClosestGame(0, two); } catch (IllegalArgumentException e) { threw = true; }
+        try { new ClosestGame(11, two); threw = false; } catch (IllegalArgumentException e) { }
+        check("closest: one to ten players (one phone is enough, the owner, 23 Dec 2026)", threw && new ClosestGame(1, two).players == 1);
+        ClosestGame one = new ClosestGame(1, two); one.submit(0, "1200"); one.reveal(); int near = one.gained[0]; one.next(); one.submit(0, "1300"); one.reveal();
+        check("closest: someone alone gets one point for a guess a fifth of the answer away at most, nothing for a far one", near == 1 && one.gained[0] == 0 && one.score[0] == 1);
+        boolean four = true, ranks = true; boolean[] at = new boolean[4]; Random or = new Random(11);
+        for (long v : new long[] {0, 1, 2, 3, 5, 7, 12, 60, 365, 999, 9_999, 10_000, 86_400, 2_381_741, 9_372_610, 1_410_000_000L, ClosestGame.VALUE_MAX}) for (int i = 0; i < 60; i++) {
+            long[] o = ClosestGame.options(v, or); int b = ClosestGame.nearest(o, v); if (v > 1000) at[b] = true;
+            for (int k = 0; k < 4; k++) { four &= o[k] >= 0 && (k == 0 || o[k] > o[k - 1]); if (k != b) ranks &= Math.abs(o[k] - v) > Math.abs(o[b] - v); }
+        }
+        check("closest on one remote: four different numbers from small to big, one of them nearer than the others at any place", four && ranks && at[0] && at[1] && at[2] && at[3]);
         Set<String> recent = new HashSet<>(); for (int i = 0; i < 40; i++) recent.add("c" + i);
         List<ClosestGame.Item> pk = ClosestGame.pick(all, 8, false, recent, new Random(3));
         check("closest: nothing repeats: the picks are the items this TV has not asked while there are enough", pk.size() == 8 && pk.stream().noneMatch(p -> recent.contains(p.id)));
@@ -122,12 +132,11 @@ public final class NewGamesTest {
         check("liar: three different tellers, exactly one of them the liar; the TV does not know the liar before the reveal",
             t.length == 3 && t[0] != t[1] && t[1] != t[2] && t[0] != t[2] && java.util.stream.IntStream.of(t).filter(g::liarIs).count() == 1 && g.liar() == -1 && g.phase == LiarGame.Phase.DEAL);
         g.startTelling(); check("liar: the telling is on", g.phase == LiarGame.Phase.TELL && !g.vote(0, t[0])); g.endTelling();
-        int voter1 = -1, voter2 = -1; for (int p = 0; p < 5; p++) if (!g.isTeller(p)) { if (voter1 < 0) voter1 = p; else voter2 = p; }
-        int liarP = -1; for (int x : t) if (g.liarIs(x)) liarP = x; int other = -1; for (int x : t) if (x != liarP) other = x;
-        check("liar: a teller cannot vote, a vote must name one of the three, once each", !g.vote(t[0], t[1]) && !g.vote(voter1, voter1) && g.vote(voter1, liarP) && !g.vote(voter1, other));
-        g.vote(voter2, other); check("liar: all voted (the five minus the three)", g.allVoted());
+        int v1 = -1, v2 = -1; for (int p = 0; p < 5; p++) if (!g.isTeller(p)) { if (v1 < 0) v1 = p; else v2 = p; }
+        int liarP = -1, h1 = -1, h2 = -1; for (int x : t) if (g.liarIs(x)) liarP = x; else if (h1 < 0) h1 = x; else h2 = x;
+        check("liar: everyone votes, the tellers too, once each, for one of the three and never for themselves", !g.vote(h1, h1) && !g.vote(v1, v2) && g.vote(v1, liarP) && !g.vote(v1, h1) && g.vote(h1, liarP) && g.vote(v2, h1) && g.vote(h2, h1) && !g.allVoted() && g.vote(liarP, h1) && g.allVoted());
         g.reveal();
-        check("liar: finding the liar scores 2, each wrong vote scores 1 for the liar; the liar is named only now", g.liar() == liarP && g.gained[voter1] == 2 && g.gained[liarP] == 1 && g.gained[voter2] == 0);
+        check("liar: finding the liar is 1 point; found by half of the others or more, the liar gets nothing and their own vote counts for nothing; the liar is named only now", g.liar() == liarP && g.caught && g.gained[v1] == 1 && g.gained[h1] == 1 && g.gained[v2] == 0 && g.gained[h2] == 0 && g.gained[liarP] == 0);
         int[] before = g.told.clone(); g.next();
         int[] t2 = g.tellers(); boolean fresh = true; for (int x : t2) fresh &= before[x] == 1 || before[x] == 0;
         check("liar: the next round's tellers are the players who have told the fewest times", g.phase == LiarGame.Phase.DEAL && g.index == 1 && fresh);
@@ -136,8 +145,15 @@ public final class NewGamesTest {
         for (int r = 0; r < 4; r++) { for (int x : h.tellers()) counts[x]++; h.startTelling(); h.endTelling(); h.reveal(); h.next(); }
         int mn = 99, mx = 0; for (int c : counts) { mn = Math.min(mn, c); mx = Math.max(mx, c); }
         check("liar: over four rounds of six players everyone has told at least once and nobody more than twice", mn >= 1 && mx <= 3 && h.phase == LiarGame.Phase.END);
-        boolean threw = false; try { new LiarGame(3, prompts(60), new Random(1)); } catch (IllegalArgumentException e) { threw = true; }
-        check("liar: three players are refused (four to ten)", threw);
+        LiarGame three = new LiarGame(3, prompts(60).subList(0, 3), new Random(2)); int[] all = three.tellers(); int l = -1; for (int x : all) if (three.liarIs(x)) l = x;
+        three.startTelling(); three.endTelling(); for (int x : all) three.vote(x, x == l ? (l + 1) % 3 : 3 - x - l); three.reveal();
+        check("liar with three: all of them tell; when neither of the two finds the liar, the liar gets 2", three.phase == LiarGame.Phase.REVEAL && !three.caught && three.score[l] == LiarGame.HIDDEN && three.score[(l + 1) % 3] == 0);
+        three.next(); three.startTelling(); three.endTelling(); all = three.tellers(); for (int x : all) if (three.liarIs(x)) l = x; int before3 = three.score[l]; three.room(l); three.reveal();
+        check("liar on one remote: the room found them: a point for everyone else", three.caught && three.score[l] == before3 && three.gained[(l + 1) % 3] == 1 && three.gained[(l + 2) % 3] == 1);
+        three.next(); three.startTelling(); three.endTelling(); for (int x : three.tellers()) if (three.liarIs(x)) l = x; three.room(-1); three.reveal();
+        check("liar on one remote: «ما اتفقنا» is not found: 2 for the liar", !three.caught && three.gained[l] == 2 && three.gained[(l + 1) % 3] == 0);
+        boolean threw = false; try { new LiarGame(2, prompts(60), new Random(1)); } catch (IllegalArgumentException e) { threw = true; }
+        check("liar: two players are refused (three to ten: three is enough since everyone votes, the owner, 23 Dec 2026)", threw);
         byte[] json = GameBundle.open("liar", java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(bundleFile)));
         List<AuthorGame.Prompt> real = json == null ? null : AuthorGame.parse(MiniJson.parse(new String(json, java.nio.charset.StandardCharsets.UTF_8)));
         check("liar: the bundled topics open and parse (" + (real == null ? 0 : real.size()) + ", at least 80), each with an English text", real != null && real.size() >= 80 && real.stream().allMatch(p -> !p.q[1].isEmpty()));
@@ -164,8 +180,9 @@ public final class NewGamesTest {
         g.next(); g.answer(0, g.rightIndex(), 1); g.answer(1, g.rightIndex(), 2); g.answer(2, g.rightIndex(), 3); g.reveal();
         boolean third = g.gained[2] == 1 && g.score[0] == 5; g.next();
         check("emoji: the third right answer and every later one score 1; the game ends after the last puzzle", third && g.phase == EmojiGame.Phase.END);
-        boolean threw = false; try { new EmojiGame(1, all.subList(0, 2), all, false, new Random(1)); } catch (IllegalArgumentException e) { threw = true; }
-        check("emoji: one player is refused (two to ten)", threw);
+        boolean threw = false; try { new EmojiGame(0, all.subList(0, 2), all, false, new Random(1)); } catch (IllegalArgumentException e) { threw = true; }
+        EmojiGame one = new EmojiGame(1, all.subList(0, 2), all, false, new Random(1)); one.answer(0, one.rightIndex(), 5); one.reveal();
+        check("emoji: one to ten players; someone alone gets one point for each right answer", threw && one.score[0] == 1);
         Set<String> recent = new HashSet<>(); for (int i = 0; i < 60; i++) recent.add("e" + i);
         check("emoji: nothing repeats while there are enough fresh puzzles", EmojiGame.pick(all, 8, false, recent, new Random(3)).stream().noneMatch(p -> recent.contains(p.id)));
         byte[] json = GameBundle.open("emoji", java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(bundleFile)));
@@ -365,7 +382,10 @@ public final class NewGamesTest {
         g.next(); g.reveal(); g.next();
         check("maths: after the last question the game ends", g.phase == MathGame.Phase.END);
         boolean threw = false; try { new MathGame(9, MathGame.generate(1, 1, r)); } catch (IllegalArgumentException e) { threw = true; }
-        check("maths: nine players are refused (two to eight)", threw);
+        MathGame one = new MathGame(1, MathGame.generate(1, 2, r)); one.submit(0, String.valueOf(one.question().answer), 9); one.reveal();
+        check("maths: one to eight players; someone alone gets one point for each right answer", threw && one.score[0] == 1);
+        boolean good = true; for (long v = 0; v < 3000; v++) { List<Long> o = MathGame.options(v, r); good &= o.size() == 4 && new HashSet<>(o).size() == 4 && o.contains(v); for (long x : o) good &= x >= 0; }
+        check("maths on one remote: four different answers with the right one among them, none below zero", good);
     }
 
     static void logic(String bundleFile) throws Exception {
@@ -384,7 +404,7 @@ public final class NewGamesTest {
                 String want = null; for (String n : all) { boolean noOneAbove = true, noOneBelow = !over.containsKey(n); for (java.util.Set<String> b : over.values()) if (b.contains(n)) noOneAbove = false; if (tallest ? noOneAbove : noOneBelow) want = n; }
                 orderOk &= want != null && p.a[0].startsWith(want + " /");
             } else if (p.id.startsWith("lg-seq-")) {
-                seqs++; String[] t = ar.substring(0, ar.indexOf("ما العدد")).replace("?", "").trim().split(",\\s*"); long[] v = new long[t.length]; for (int i = 0; i < t.length; i++) v[i] = Long.parseLong(t[i].trim());
+                seqs++; String[] t = ar.substring(ar.indexOf('\n') + 1).replace("؟", "").trim().split(",\\s*"); long[] v = new long[t.length]; for (int i = 0; i < t.length; i++) v[i] = Long.parseLong(t[i].trim());
                 long d1 = v[1] - v[0], d2 = v[2] - v[1]; long want;
                 boolean arith = true, geo = v[0] != 0, sq = true, alt = true; for (int i = 1; i < v.length; i++) { arith &= v[i] - v[i - 1] == d1; geo &= v[i] * v[0] == v[i - 1] * v[1]; }
                 for (int i = 0; i < v.length; i++) { double q = Math.sqrt(v[i]); sq &= q == Math.rint(q) && (i == 0 || Math.rint(Math.sqrt(v[i])) - Math.rint(Math.sqrt(v[i - 1])) == 1); }
@@ -399,6 +419,7 @@ public final class NewGamesTest {
                 ageOk &= f && Integer.parseInt(p.a[0]) == (ar.contains("مجموع") ? diff + 2 * young : young + diff);
             }
         }
+        check("logic: a screen shows one language of a prompt and of an option; a sequence has its numbers in both", LogicItems.side("سارة / Sara", true).equals("Sara") && LogicItems.side("سارة / Sara", false).equals("سارة") && LogicItems.side("64", true).equals("64") && gen.stream().filter(p -> p.id.startsWith("lg-seq-")).allMatch(p -> LogicItems.side(p.emoji, true).matches("(?s).*\\d, \\d.*") && LogicItems.side(p.emoji, true).indexOf('ا') < 0));
         check("logic: 300 generated puzzles each have four different options with the answer among them and both languages", shape && gen.size() == 300);
         check("logic: all four kinds appear (" + orders + " order, " + seqs + " sequence, " + odds + " odd one, " + ages + " ages) and each answer is confirmed by an independent re-solve of the prompt", orders > 30 && seqs > 30 && odds > 30 && ages > 30 && orderOk && seqOk && oddOk && ageOk);
         EmojiGame g = new EmojiGame(2, gen.subList(0, 3), gen.subList(0, 3), false, new java.util.Random(2));

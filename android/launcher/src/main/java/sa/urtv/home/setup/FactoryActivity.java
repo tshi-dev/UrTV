@@ -23,7 +23,7 @@ import sa.urtv.home.PinGuard;
 import sa.urtv.home.S;
 
 /**
- * «تخلّص من واجهة المصنع»: the second step of «UrTV النظيف», offered only from inside it. The screen first checks this TV (SetupEngine.factoryOffer: it refuses with the reason where the
+ * «تخلّص من واجهة المصنع»: opened from its own row in the settings. The screen first checks this TV (SetupEngine.factoryOffer: it refuses with the reason where the
  * setup wizard owns the Wi-Fi, where the safety switch cannot be set, where debugging is off), then lists EXACTLY what it will turn off, by readable name, says «تعطيل لا حذف», what stays
  * protected and how it is undone, and asks twice: a first screen and a «متأكد؟» one, each with the focus on «إلغاء», and the family PIN when one is set. Nothing is changed before the second
  * «نعم». When it is on, the same screen shows the ledger and «رجّع واجهة المصنع» (one press, the PIN when set). It never uninstalls and never touches the protected features.
@@ -358,7 +358,7 @@ public class FactoryActivity extends Activity {
 
     /** the family PIN first when one is set (a wrong or cancelled PIN changes nothing) */
     private void pin(final Runnable go) {
-        PinGuard.confirm(this, "\u2066UrTV\u2069 النظيف", go, () -> { });
+        PinGuard.confirm(this, "تخلّص من واجهة المصنع", go, () -> { });
     }
 
     /** the readable name of each package (its label when the TV knows it, else the package's own name), one a line */

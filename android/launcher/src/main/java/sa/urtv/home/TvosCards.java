@@ -30,7 +30,7 @@ final class TvosCards {
     interface Around { void words(List<TvosPlan.Line> lines); void dots(int n, int at); void held(RectF box); }
 
     /** what the home does: the focus, OK on a card that opens something, the target came or went, the target goes while it has the focus */
-    interface Home { void focus(View target, boolean has); void open(String kind); void changed(); void lost(); }
+    interface Home { void focus(View target, boolean has); void open(String kind); void changed(); void lost(); void hold(String card); }
 
     private final Activity a;
     private final ViewGroup parent;
@@ -43,7 +43,7 @@ final class TvosCards {
     private final int sh, left, top;
     private boolean front, animations = true, gone;
     private int n, at, asked;
-    private String kind = "";
+    private String kind = "", card = "";   // what shows, and the person's card that shows it («البطاقة الذكية» shows others)
     private RectF box;
     private long keyAt = -TvosPlan.TURN_MS;
 
@@ -62,6 +62,7 @@ final class TvosCards {
         target.setVisibility(View.GONE);
         target.setOnFocusChangeListener((v, has) -> { around.held(has ? box : null); home.focus(v, has); later(); });
         target.setOnClickListener(v -> { if (opens(kind)) home.open(kind); else ask(1); });   // a card that opens nothing: OK is the next one
+        target.setOnLongClickListener(v -> { home.hold(card); return true; });   // 4.4 «بطاقاتك»: this card's place
         parent.addView(target, place);
     }
 
@@ -109,6 +110,7 @@ final class TvosCards {
             n = Math.max(0, Math.min(12, j.getInt("n")));
             at = Math.max(0, Math.min(n - 1, j.getInt("i")));
             kind = j.optString("k");
+            card = j.optString("c", kind);
             float d = a.getResources().getDisplayMetrics().density, k = 1080f / sh;   // the page's px are dp
             List<TvosPlan.Line> lines = new ArrayList<>();
             RectF all = new RectF();

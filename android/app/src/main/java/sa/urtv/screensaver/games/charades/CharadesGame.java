@@ -14,7 +14,7 @@ public final class CharadesGame {
     public interface Clock { long now(); }
     public enum Phase { PASS, PLAY, TURN_END, END }
 
-    public static final int MIN_TEAMS = 2, MAX_TEAMS = 4, DEFAULT_TURNS = 3, SKIPS_MAX = 3, SUDDEN_MAX = 3;
+    public static final int MIN_TEAMS = 1, MAX_TEAMS = 4, DEFAULT_TURNS = 3, SKIPS_MAX = 3, SUDDEN_MAX = 3;
     public static final int[] SECONDS = {45, 60, 90};
     public static final long WORD_MS = 4000, PEEK_MS = 3000, GUARD_MS = 600, SUDDEN_MS = 30000;
 
