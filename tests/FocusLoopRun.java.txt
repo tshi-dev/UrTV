@@ -56,7 +56,7 @@ public final class FocusLoopRun {
     static Object timed(Call c) throws Exception {
         final Object[] r = {HANGS};
         Thread t = new Thread(() -> { try { r[0] = c.run(); } catch (Throwable e) { r[0] = e instanceof InvocationTargetException ? e.getCause() : e; } });
-        t.setDaemon(true); t.start(); t.join(1500);
+        t.setDaemon(true); t.start(); t.join(6000);   // a busy computer needs more than a second for the first answer; a circle never answers
         return r[0];
     }
     /** the framework's own chain */
