@@ -9,9 +9,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.text.SimpleDateFormat;
@@ -52,21 +50,14 @@ public class TaskReminderActivity extends Activity {
         } catch (RuntimeException e) {
             zone = ZoneFix.tvZone();
         }
-        ScrollView scroll = new ScrollView(this);
-        look = GlassSource.page(this, scroll);
+        Wide page = Wide.page(this, 272);   // the task beside its reminder (24 Dec 2026)
+        look = GlassSource.page(this, page.root);
         TEXT = look.text; DIM = look.sub;
-        scroll.setVerticalScrollBarEnabled(false);
-        FrameLayout frame = new FrameLayout(this);
-        scroll.addView(frame);
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(0, dp(40), 0, dp(48));
-        frame.addView(col, new FrameLayout.LayoutParams(dp(600), -2, Gravity.CENTER_HORIZONTAL));
-        col.addView(text(S.t("مهمة"), 26, "Medium", TEXT), gap(dp(16)));
+        page.head.addView(Wide.hero(this, look, S.t("مهمة")));
         name = text(taskText, 20, "Medium", TEXT);
         name.setPadding(dp(16), dp(16), dp(16), dp(16));
         GlassPaint.card(name, look, 14);
-        col.addView(name, gap(dp(8)));
+        page.head.addView(name, Wide.under(this, 12));
 
         String[] names = {S.t("ذكّرني"), S.t("التاريخ"), S.t("الساعة"), S.t("قبلها بـ"), S.t("يتكرر"), S.t("صوت خفيف"), S.t("أين يظهر")};
         rows = new LinearLayout[names.length];
@@ -76,7 +67,7 @@ public class TaskReminderActivity extends Activity {
             final int row = k;
             LinearLayout r = new LinearLayout(this);
             r.setGravity(Gravity.CENTER_VERTICAL);
-            r.setPadding(dp(16), dp(16), dp(16), dp(16));
+            r.setPadding(dp(16), dp(12), dp(16), dp(12));
             r.setFocusable(true);
             r.setClickable(true);
             r.setId(View.generateViewId());
@@ -96,15 +87,15 @@ public class TaskReminderActivity extends Activity {
                 return false;
             });
             rows[k] = r;
-            col.addView(r, gap(dp(8)));
+            page.list.addView(r, gap(dp(k == names.length - 1 ? 0 : 8)));
         }
         TextView hint = text(S.t("◀ ▶ تغيّر القيمة، واختيار يتقدم بها. التغييرات تُحفظ فوراً."), 14, "Regular", DIM);
-        col.addView(hint, gap(0));
-        scroll.setLayoutDirection(Dir.layout(Dir.rtl()));
-        setContentView(scroll);
+        page.head.addView(hint, Wide.under(this, 16));
+        page.scroll.setLayoutDirection(Dir.layout(Dir.rtl()));
+        setContentView(page.root);
         // 4.4 QA-12: the task is read from the screensaver's provider on a thread (never on the UI thread); the page shows when it is here, and
         // leaves when the task is gone or the app is too old for reminders, as it did when it waited
-        shown = frame;
+        shown = page.box;
         shown.setVisibility(View.INVISIBLE);
         final android.content.Context app = getApplicationContext();
         io.execute(() -> {

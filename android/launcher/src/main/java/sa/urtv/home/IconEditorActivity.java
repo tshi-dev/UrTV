@@ -247,7 +247,7 @@ public final class IconEditorActivity extends Activity {
         own = true;
         zoom = 1f; dx = 0; dy = 0; colour = 0; shape = GlassArt.ROUNDED;
         render();
-        Toast.makeText(this, S.t("الأيقونة الأصلية: اضغط «حفظ»"), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, S.t("رجعت الأيقونة الأصلية، اضغط حفظ"), Toast.LENGTH_SHORT).show();
     }
 
     private void save() {

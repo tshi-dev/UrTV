@@ -59,7 +59,7 @@ public class InstallSaverActivity extends Activity {
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
-        t.setGravity(Gravity.CENTER);
+        t.setGravity(Dir.start());
         try { t.setTypeface(Typeface.createFromAsset(getAssets(), "fonts/" + font + ".otf")); } catch (RuntimeException ignored) { }
         return t;
     }
@@ -74,31 +74,25 @@ public class InstallSaverActivity extends Activity {
         Box box = Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), Theme.RADIUS_BOX_DP, look.line), look.text, look.sub, font("Thmanyah-Medium"), Dir.layout());
         box.page.setBackgroundColor((look.base & 0x00FFFFFF) | 0xF0000000);
         box.title.setText(S.t("ثبّت الجزء الثاني"));
-        LinearLayout col = box.content;
-        col.setGravity(Gravity.CENTER_HORIZONTAL);
-        TextView why = text(S.t("الإعدادات والمدينة والفرق وشاشة التوقف في الجزء الثاني من UrTV، وهو غير مثبّت على هذا التلفزيون."), 17, look.sub, "Thmanyah-Regular");
-        LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(-2, -2);
-        wp.topMargin = dp(16);
-        col.addView(why, wp);
+        Wide.big(box);
+        // two columns (24 Dec 2026, the approved pictures): what is missing and how it goes, then the button and the other way beside them
+        box.content.addView(text(S.t("الإعدادات والمدينة والفرق وشاشة التوقف في الجزء الثاني من UrTV، وهو غير مثبّت على هذا التلفزيون."), 17, look.sub, "Thmanyah-Regular"));
+        state = text("", 17, look.accent, "Thmanyah-Regular");
+        box.content.addView(state, Wide.under(this, 16));
+        LinearLayout side = box.side();
         button = text(S.t("نزّل وثبّت"), 17, look.text, "Thmanyah-Medium");
-        button.setPadding(dp(32), dp(8), dp(32), dp(8));
+        button.setGravity(Gravity.CENTER);
+        button.setPadding(dp(16), dp(8), dp(16), dp(8));
         button.setMinHeight(dp(Compact.BUTTON_DP));   // 4.4 compact: 44 dp
         button.setFocusable(true);
         button.setClickable(true);
         button.setOnClickListener(v -> start());
         GlassPaint.card(button, look, Theme.RADIUS_BUTTON_DP);   // the panel, the solid focus fill and its ink while focused
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2);
-        bp.topMargin = dp(20);
-        col.addView(button, bp);
-        state = text("", 17, look.accent, "Thmanyah-Regular");
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-2, -2);
-        sp.topMargin = dp(16);
-        col.addView(state, sp);
-        LinearLayout.LayoutParams dp0 = new LinearLayout.LayoutParams(-2, -2);
-        dp0.topMargin = dp(20);
-        col.addView(text(S.t("أو من تطبيق Downloader: اكتب الكود"), 17, look.sub, "Thmanyah-Regular"), dp0);
-        TextView code = text(SaverInstallRule.DOWNLOADER_CODE, 22, look.text, "Thmanyah-Medium");   // Latin digits, as Downloader asks them
-        col.addView(code);
+        side.addView(button, Wide.under(this, 0));
+        LinearLayout other = Wide.panel(this, look);
+        other.addView(text(S.t("أو من تطبيق Downloader: اكتب الكود"), 17, look.sub, "Thmanyah-Regular"));
+        other.addView(text(SaverInstallRule.DOWNLOADER_CODE, 22, look.text, "Thmanyah-Medium"));   // Latin digits, as Downloader asks them
+        side.addView(other, Wide.under(this, 16));
         setContentView(box.page);
         box.focusFirst(button);
         InternalReceivers.register(this, result, new IntentFilter(RESULT));

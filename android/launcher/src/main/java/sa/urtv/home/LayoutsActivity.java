@@ -57,7 +57,7 @@ public class LayoutsActivity extends MiniPage {
 
     private void mark(ConfigSnapshot k) {
         now = "couch".equals(k.homeLayout) ? k.cardsPlace : null;
-        under.setText(now == null ? S.t("هذي الترتيبات لشكل «كنبة»، وإذا اخترت واحد يصير شكل شاشتك") : S.t("اضغط موافق على الشكل اللي يعجبك"));
+        under.setText(now == null ? S.t("هذي الترتيبات لشكل كنبة، وإذا اخترت واحد يصير شكل شاشتك") : S.t("اضغط موافق على الشكل اللي يعجبك"));
         for (Cell c : cells) c.mark(c.place.equals(now));
     }
 
@@ -90,7 +90,7 @@ public class LayoutsActivity extends MiniPage {
             final ConfigSnapshot cfg = ConfigSnapshot.read(app);
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
-                if (!ok) { Toast.makeText(this, S.t("ما انحفظ. حدّث «شاشة التوقف» وجرّب مرة ثانية"), Toast.LENGTH_LONG).show(); return; }
+                if (!ok) { Toast.makeText(this, S.t("ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية"), Toast.LENGTH_LONG).show(); return; }
                 mark(cfg);
             });
         });

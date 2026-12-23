@@ -46,7 +46,8 @@ check("screen: asks for the PIN itself, with «قفل الإعدادات» (the 
 check("screen: a dialog or the PIN keypad is dismissed when the screen pauses", "PinPrompt.dismiss(this)" in act and "editor.dismiss()" in act)
 check("screen: lists only the inputs the TV reports now", "InputLabels.reported(this)" in act)
 check("screen: the name is cleaned by InputNames.clean before it is kept; a name that can't be kept leaves the box open",
-      "InputNames.clean(in.getText().toString())" in act and "setPositiveButton(S.t(\"حفظ\"), null)" in act)
+      "InputNames.clean(in.getText().toString())" in act and re.search(r"if \(name == null\) \{ toast\([^\n]*return false; \}", act)
+      and "if (act == null || act.run()) dialog.dismiss();" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/Ask.java").read_text(encoding="utf-8"))
 check("screen: a Latin name keeps its order in the Arabic row (first-strong text direction)", "TEXT_DIRECTION_FIRST_STRONG" in act)
 check("screen: Arabic copy says «اختيار», not «OK»", "OK" not in re.sub(r"[A-Za-z]+\.", "", " ".join(re.findall(r'"[^"]*[؀-ۿ][^"]*"', act))))
 m = re.search(r'<activity\s+android:name="\.InputNamesActivity"(.*?)/>', manifest, re.S)
@@ -60,7 +61,7 @@ check("screensaver settings: a row «أسماء المصادر» in the home-scr
 
 check("the sources popup row stays one line, ellipsized at the end, direction by its first letter (a long name cannot push the list out)",
       all(x in main.split("private TextView inputRow(String label, Runnable action) {")[1].split("return r;")[0] for x in ("setSingleLine(true)", "TruncateAt.END", "TEXT_DIRECTION_FIRST_STRONG")))
-check("the name box asks the keyboard for no suggestions (the owner's names stay out of its dictionary)", "TYPE_TEXT_FLAG_NO_SUGGESTIONS" in act)
+check("the name box asks the keyboard for no suggestions (the owner's names stay out of its dictionary)", "q.field(" in act and "TYPE_TEXT_FLAG_NO_SUGGESTIONS" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/Ask.java").read_text(encoding="utf-8"))
 # the receiver
 check("receiver: INPUT_NAMES lists id | shown | the TV's name | ours, only the reported inputs",
       '"sa.urtv.home.INPUT_NAMES"' in recv and "InputLabels.reported(c)" in recv)

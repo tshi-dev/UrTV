@@ -21,7 +21,7 @@ public final class Report {
     public static final int MAX_BYTES = 2953;
 
     public static final String TITLE = S.n("أرسل تقرير");
-    public static final String HOW = S.n("امسح الرمز بكاميرا الجوال: تفتح صفحة فيها هذا التقرير، ولا يوصلنا شيء إلا إذا ضغطت «أرسل» فيها. اكتب فيها المشكلة بكلماتك.");
+    public static final String HOW = S.n("امسح الرمز بكاميرا الجوال وتفتح لك صفحة فيها هذا التقرير. اكتب فيها المشكلة بكلماتك، ولا يوصلنا شيء إلا إذا ضغطت أرسل.");
     public static final String WHAT = S.n("ما في التقرير:");
     public static final String BACK = S.n("رجوع للإعدادات");
 

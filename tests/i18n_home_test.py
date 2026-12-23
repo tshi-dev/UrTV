@@ -93,6 +93,16 @@ home_rows = tr.parse((ROOT / "i18n/en/home.tsv").read_text(encoding="utf-8"), "h
 check(f"i18n/en/home.tsv: {len(home_rows)} entries, none of them written «=» (the home has no word that stays Arabic in English)",
       len(home_rows) > 300 and all(ar != en for _, ar, en in home_rows))
 
+# ---- 2b. the words rule (the owner, 24 Dec 2026): no « », no “ ” round a name in what a person reads
+QUOTES = re.compile("[«»“”]")
+said = [f"{p.relative_to(HOME)}: {m.group(1)[:60]}" for p in sorted(HOME.rglob("*.java")) if not p.relative_to(HOME).as_posix().startswith("setup/")
+        for m in LIT.finditer(tr.strip_comments(p.read_text(encoding="utf-8")))
+        if QUOTES.search(tr.java_unescape(m.group(1))) and (p.relative_to(HOME).as_posix(), tr.java_unescape(m.group(1))) not in KEEP_LINES]
+said += [f"home.tsv: {ar[:60]}" for _, ar, en in home_rows if QUOTES.search(ar + en) or re.search(r'"', en)]
+for f in ("launcher/src/main/res/values/strings.xml", "extras/src/main/res/values/strings.xml", "launcher/src/main/assets/whatsnew/4.4.json"):
+    said += [f"{f}: {l.strip()[:60]}" for l in re.sub(r"<!--.*?-->", "", (ROOT / "android" / f).read_text(encoding="utf-8"), flags=re.S).split("\n") if QUOTES.search(l)]
+check("the words rule: names of buttons, apps and settings stand plain, with no « » or “ ”, in the home, the add-on, their English and what's new", not said, said[:10])
+
 # ---- 3. the screens
 acts = [p for p in SOURCES if re.search(r"class \w+ extends (android\.app\.)?Activity\b", p.read_text(encoding="utf-8"))]
 no_wrap = [p.name for p in acts if not re.search(r"protected void attachBaseContext\(android\.content\.Context b\) \{\s(?:[^{}]*;[^\n]*\n\s*)?super\.attachBaseContext\((sa\.urtv\.home\.)?S\.wrap\(b\)\);\s+\}",
@@ -114,7 +124,7 @@ check("no side is written as a constant: Gravity.RIGHT/LEFT and a forced right-t
 for f in ("tilawah/MusicService.java", "tilawah/AdhanNotice.java"):
     check(f"{f}: speaks outside an Activity, so it reads «اللغة» first (S.init)", "sa.urtv.home.S.init(" in (HOME / f).read_text(encoding="utf-8"))
 parental = (HOME / "Parental.java").read_text(encoding="utf-8")
-check("the PIN prompt says the locked thing's name in «اللغة» (the screens pass their Arabic words)", 'S.t("«%s» مقفل بالرمز الأبوي", S.tv(name))' in parental)
+check("the PIN prompt says the locked thing's name in «اللغة» (the screens pass their Arabic words)", 'S.t("%s مقفل بالرمز الأبوي", S.tv(name))' in parental)
 cat = (HOME / "tilawah/Catalog.java").read_text(encoding="utf-8")
 check("a station is still found by its Arabic name (the computer's and the saved choice's key) whatever «اللغة» shows",
       "st.key = s.getString(\"name\");" in cat and "stations.get(i).key.equals(name)" in cat)

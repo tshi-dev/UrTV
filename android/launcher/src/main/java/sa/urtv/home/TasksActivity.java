@@ -20,7 +20,6 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -68,18 +67,12 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Digits.init(this);
-        ScrollView scroll = new ScrollView(this);
-        glass(scroll);   // the glass look: the home's photo, small and blurred once, under its veil
-        scroll.setVerticalScrollBarEnabled(false);
-        FrameLayout frame = new FrameLayout(this);
-        scroll.addView(frame);
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(0, dp(36), 0, dp(48));
-        frame.addView(col, new FrameLayout.LayoutParams(dp(600), -2, Gravity.CENTER_HORIZONTAL));
-
-        col.addView(text(S.t("المهام"), 26, "Medium", TEXT), right(0));
-        col.addView(text(S.t("اختيار على مهمة لإنجازها. اكتب مهمة جديدة في الخانة ثم «إضافة». أو اضغط «تكلّم» وقل المهمة، أو: خلصت … / احذف …"), 14, "Regular", DIM), right(dp(10)));
+        Wide page = Wide.page(this, 288);   // a new task, and the list beside it (24 Dec 2026)
+        glass(page.root);   // the glass look: the home's photo, small and blurred once, under its veil
+        ScrollView scroll = page.scroll;
+        LinearLayout col = page.head;
+        col.addView(Wide.hero(this, look, S.t("المهام")), right(dp(4)));
+        col.addView(text(S.t("اختيار على مهمة لإنجازها. اكتب مهمة جديدة في الخانة واضغط إضافة، أو اضغط تكلّم وقلها بصوتك. وتقدر تقول: خلصت … أو احذف …"), 14, "Regular", DIM), right(dp(10)));
 
         field = new EditText(this);
         field.setId(View.generateViewId());
@@ -114,8 +107,8 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
         actions.addView(addBtn, new LinearLayout.LayoutParams(dp(110), dp(40)));
         mic = pill(S.t("🎤 تكلّم"), GOLD, v -> listen());
         LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(dp(140), dp(40));
-        mp.setMarginEnd(dp(10));
-        actions.addView(mic, mp);   // to the left of «إضافة» (the right in English: the screen is mirrored, below)
+        mp.setMarginStart(dp(10));
+        actions.addView(mic, mp);   // to the left of «إضافة» (the right in English)
         col.addView(actions, new LinearLayout.LayoutParams(-1, -2));
         field.setNextFocusDownId(addBtn.getId());
         addBtn.setNextFocusUpId(field.getId());
@@ -138,18 +131,16 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
         no = pill(S.t("لا"), DIM, v -> answer(false));
         buttons.addView(yes, new LinearLayout.LayoutParams(dp(90), dp(38)));
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(dp(90), dp(38));
-        np.setMarginEnd(dp(10));
+        np.setMarginStart(dp(10));
         buttons.addView(no, np);
         confirm.addView(buttons, new LinearLayout.LayoutParams(-1, -2));
         col.addView(confirm, right(dp(12)));
 
-        list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        col.addView(list, new LinearLayout.LayoutParams(-1, -2));
+        list = page.list;
         // the D-pad ids of these rows are left-to-right: pinned, so a TV set to Arabic does not mirror the rows under them. English is the
         // mirror of the Arabic screen: the same rows laid out right to left, their margins at the end and their ◀▶ ids swapped (Dir.rtl())
         scroll.setLayoutDirection(Dir.layout(!Dir.rtl()));
-        setContentView(scroll);
+        setContentView(page.root);
 
         if (!hasRecognizer()) noMic(S.t("الإدخال الصوتي غير متاح في هذا التلفزيون. اكتب المهمة في الخانة، أو استعمل ميكروفون لوحة المفاتيح"));
     }
@@ -255,7 +246,7 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
             final long id = ids.get(i);
             LinearLayout r = new LinearLayout(this);
             r.setMinimumHeight(dp(56));   // every row the same height, its card and buttons filling it: the gap between two rows is the same everywhere (16, then 20, step 27)
-            View del = pill(S.t("حذف"), look.warn, v -> ask(S.t("أحذف «%s»؟", t), () -> delete(t, id)));
+            View del = pill(S.t("حذف"), look.warn, v -> ask(S.t("أحذف %s؟", t), () -> delete(t, id)));
             r.addView(del, new LinearLayout.LayoutParams(dp(84), -1));
             final long due = i < dues.size() ? dues.get(i) : 0L;
             View bell = null;
@@ -435,7 +426,7 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
     /** no (working) voice here: no dead button, the typed field is the way */
     private void noMic(String why) {
         mic.setVisibility(View.GONE);
-        if (Dir.rtl()) addBtn.setNextFocusLeftId(addBtn.getId()); else addBtn.setNextFocusRightId(addBtn.getId());
+        if (Dir.rtl()) addBtn.setNextFocusLeftId(View.NO_ID); else addBtn.setNextFocusRightId(View.NO_ID);   // on to the list beside it
         status.setText(why);
     }
 
@@ -478,24 +469,24 @@ public class TasksActivity extends Activity implements sa.urtv.home.phone.TextTa
         switch (r.kind) {
             case ADD: {
                 final String t = clip(r.text);
-                ask(S.t("أضيف «%s»؟", t), () -> add(t));
+                ask(S.t("أضيف %s؟", t), () -> add(t));
                 break;
             }
             case DONE: {
                 final String t = r.text;
-                ask(S.t("أعلّم «%s» منجزة؟", t), () -> markDone(t, 0));
+                ask(S.t("خلصت %s؟", t), () -> markDone(t, 0));
                 break;
             }
             case DELETE: {
                 final String t = r.text;
-                ask(S.t("أحذف «%s»؟", t), () -> delete(t, 0));
+                ask(S.t("أحذف %s؟", t), () -> delete(t, 0));
                 break;
             }
             case NO_MATCH:
-                status.setText(S.t("ما لقيت مهمة تطابق «%s»", r.text));
+                status.setText(S.t("ما لقيت مهمة تطابق %s", r.text));
                 break;
             case AMBIGUOUS:
-                status.setText(S.t("أكثر من مهمة تطابق «%s»، قل جزءاً أوضح", r.text));
+                status.setText(S.t("أكثر من مهمة تطابق %s، قل جزءاً أوضح", r.text));
                 break;
             default:
                 status.setText(S.t("ما فهمت. قل: أضف مهمة … أو خلصت … أو احذف …"));

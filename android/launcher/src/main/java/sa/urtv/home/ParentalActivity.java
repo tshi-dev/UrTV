@@ -9,7 +9,6 @@ import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -48,25 +47,16 @@ public class ParentalActivity extends Activity {
         adhan = Parental.adhanFirst(this);
         apps = Dock.launchable(this);
 
-        ScrollView scroll = new ScrollView(this);
-        glass(scroll);   // the glass look: the home's photo, small and blurred once, under its veil
-        scroll.setVerticalScrollBarEnabled(false);
-        FrameLayout frame = new FrameLayout(this);
-        scroll.addView(frame);
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(0, dp(36), 0, dp(48));
-        frame.addView(col, new FrameLayout.LayoutParams(dp(600), -2, Gravity.CENTER_HORIZONTAL));
-        col.addView(text(S.t("الرقابة الأبوية"), 26, "Medium", TEXT), right(0));
-        col.addView(text(S.t("قفل عائلي على ما تفتحه شاشة تلفزيونك الرئيسية، وليس قفلاً كاملاً للتلفزيون."), 14, "Regular", DIM), right(dp(24)));
-        list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        col.addView(list, new LinearLayout.LayoutParams(-1, -2));
+        Wide page = Wide.page(this, 232);   // what it is, and its rows beside it (24 Dec 2026)
+        glass(page.root);   // the glass look: the home's photo, small and blurred once, under its veil
+        ScrollView scroll = page.scroll;
+        page.say(S.t("الرقابة الأبوية"), S.t("قفل عائلي على ما تفتحه شاشة تلفزيونك الرئيسية، وليس قفلاً كاملاً للتلفزيون."));
+        list = page.list;
         // the D-pad ids of these rows are left-to-right: pinned, so a TV set to Arabic does not mirror the rows under them. English is the
         // mirror of the Arabic screen: the same rows laid out right to left, their margins at the start and their ◀▶ ids swapped (wire)
         scroll.setLayoutDirection(Dir.layout(!Dir.rtl()));
-        setContentView(scroll);
-        screen = scroll;
+        setContentView(page.root);
+        screen = page.root;
     }
 
     @Override
@@ -130,10 +120,10 @@ public class ParentalActivity extends Activity {
         list.addView(buttons(pin, locked), rowParams());
         list.addView(row(S.t("قفل الإعدادات"), null, toggle(s.locked.contains(ParentalPolicy.OWN_SETTINGS), S.t("مقفل"), S.t("مفتوح"),
             on -> Parental.setLocked(this, ParentalPolicy.OWN_SETTINGS, on))), rowParams());
-        list.addView(text(S.t("يقفل إعدادات تلفزيونك، وخيارات التطبيقات، وترتيب المفضلة."), 12, "Regular", DIM), right(dp(8)));
+        list.addView(text(S.t("يقفل إعدادات تلفزيونك، وخيارات التطبيقات، وترتيب المفضلة."), 14, "Regular", DIM), right(dp(8)));
         kidsRow = rows.size();
         list.addView(row(S.t("وضع الأطفال"), null, state(s.kids, v -> kids())), rowParams());
-        list.addView(text(S.t("يُظهر في الشاشة الرئيسية التطبيقات المعلَّمة «يظهر للأطفال» فقط، والخروج منه يحتاج الرمز."), 12, "Regular", DIM), right(dp(8)));
+        list.addView(text(S.t("يظهر في الشاشة الرئيسية التطبيقات اللي سمحت بها للأطفال فقط، والخروج منه يحتاج الرمز."), 14, "Regular", DIM), right(dp(8)));
         list.addView(row(S.t("إيقاف الرقابة الأبوية"), null, button(S.t("إيقاف"), v -> Parental.confirm(this, adhan, "إيقاف الرقابة الأبوية", () -> {
             Parental.turnOff(this);
             toast(S.t("أُوقفت الرقابة الأبوية"));
@@ -146,7 +136,7 @@ public class ParentalActivity extends Activity {
         }
         list.addView(header(S.t("التطبيقات")));
         // 4.4 (PinWatch): the TV can open an app past our home (a remote button, its inputs panel); only the add-on sees that, so the page says it needs it
-        list.addView(text(S.t("أزرار الريموت ولوحة المصادر ممكن تفتح التطبيق المقفل بدون رمز. «إضافات تلفزيونك» تخلّيها تطلب الرمز."), 12, "Regular", DIM), right(dp(8)));
+        list.addView(text(S.t("أزرار الريموت ولوحة المصادر ممكن تفتح التطبيق المقفل بدون رمز، ومع إضافات تلفزيونك تطلب الرمز."), 14, "Regular", DIM), right(dp(8)));
         if (!Extras.enabled())
             list.addView(row(S.t("إضافات تلفزيونك"), null, button(Extras.installed(this) ? S.t("شغّل الإضافة") : S.t("ثبّت الإضافة"), v -> startActivity(Extras.intent(this, "pin")))), rowParams());
         appsRow = rows.size();
@@ -193,7 +183,7 @@ public class ParentalActivity extends Activity {
             return;
         }
         if (!ParentalPolicy.canStartKids(s)) {
-            toast(S.t("حدّد تطبيق واحد على الأقل «يظهر للأطفال» أول"));
+            toast(S.t("اسمح للأطفال بتطبيق واحد على الأقل أول"));
             return;
         }
         Parental.setKids(this, true);
@@ -270,14 +260,17 @@ public class ParentalActivity extends Activity {
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL | Dir.start());
         for (View c : cells) {
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(150), dp(40));
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(146), -2);
             p.setMarginStart(dp(8));
+            c.setMinimumHeight(dp(40));   // taller when large letters need two lines
             r.addView(c, p);
         }
-        r.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
         TextView name = text(label, 16, "Medium", TEXT);
         name.setSingleLine(true);
-        r.addView(name, new LinearLayout.LayoutParams(-2, -2));
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(0, -2, 1f);
+        np.setMarginStart(dp(12));
+        r.addView(name, np);
         if (pkg != null) {
             ImageView ic = new ImageView(this);
             try {

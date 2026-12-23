@@ -6,14 +6,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageInstaller;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
-import android.util.TypedValue;
-import android.view.Gravity;
-import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import java.io.File;
@@ -53,16 +49,11 @@ public class InstallPlayerActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        FrameLayout frame = new FrameLayout(this);
         GlassStyle.Look look = GlassSource.look(this);   // the theme family (docs/design/THEME.md): the soft dark unless the person switched
-        frame.setBackgroundColor((look.base & 0x00FFFFFF) | 0xF0000000);
-        line = new TextView(this);
-        line.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        line.setTextColor(look.text);
-        line.setGravity(Gravity.CENTER);
-        try { line.setTypeface(Typeface.createFromAsset(getAssets(), "fonts/Thmanyah-Medium.otf")); } catch (RuntimeException ignored) { }
-        frame.addView(line, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
-        setContentView(frame);
+        Box box = Wide.box(this);   // the low, wide box of picture 485, its one line the big one
+        box.lead(Wide.icon(this, look, R.drawable.ic_update, 64));
+        line = box.title;
+        setContentView(box.page);
         // who asks: only a start for a result names the caller; only the Player with its own key, only for a version that is really there
         String caller = getCallingPackage();
         final int code = getIntent() == null || !ACTION.equals(getIntent().getAction()) ? 0 : getIntent().getIntExtra(EXTRA, 0);

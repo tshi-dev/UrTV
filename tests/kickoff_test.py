@@ -86,7 +86,7 @@ check("without the add-on the person is told on screen (Arabic, with its English
       "if (Boolean.FALSE.equals(extrasHere)) { offerExtras(); return; }" in act and '"sa.urtv.home.ExtrasActivity"' in act and '"sa.urtv.home.EXTRAS_FOR", "overlay"' in act
       and "الظهور فوق تطبيق آخر يحتاج إضافات تلفزيونك: بنفتح لك تثبيتها" in act and "مفعّل، لكنه يحتاج إضافات تلفزيونك" in act
       and all("\t" in l for l in read(ROOT / "i18n/en/saver.tsv").splitlines() if "فوق تطبيق آخر» يحتاج" in l)
-      and "«فوق تطبيق آخر» يحتاج «إضافات تلفزيونك» وهي غير مثبّتة" in xact and '"overlay".equals(' in xact and "allowOverlay()" in xact
+      and "التنبيه فوق تطبيق آخر يحتاج إضافات تلفزيونك، وهي غير مثبّتة" in xact and '"overlay".equals(' in xact and "allowOverlay()" in xact
       and '"package:" + ExtrasWords.PACKAGE' in xact and 'android:name="sa.urtv.home.OPEN_EXTRAS"' in man)
 check("agents: saver.sh kickoff/kickoffgoal/kickoffend/kickoffover, and show says them", all(f"set1 {k} " in sh for k in ("kickoff", "kickoffgoal", "kickoffend", "kickoffover"))
       and all(f'"\\n{k}: "' in srcv for k in ("kickoff", "kickoffgoal", "kickoffend", "kickoffover")))

@@ -8,9 +8,7 @@ import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 /**
@@ -38,36 +36,22 @@ public class FamilyDnsActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        ScrollView scroll = new ScrollView(this);
-        glass(scroll);   // the glass look: the home's photo, small and blurred once, under its veil
-        scroll.setVerticalScrollBarEnabled(false);
-        FrameLayout frame = new FrameLayout(this);
-        scroll.addView(frame);
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(0, dp(36), 0, dp(48));
-        frame.addView(col, new FrameLayout.LayoutParams(dp(600), -2, Gravity.CENTER_HORIZONTAL));
-
-        col.addView(text(S.t("تصفية المواقع (DNS)"), 26, "Medium", TEXT), right(0));
-        col.addView(text(S.t("تحجب المواقع غير المناسبة للعائلة على كل التلفزيون. قبل التفعيل نتأكد أن الخدمة تشتغل، وإذا وقف الإنترنت نرجّع الإعداد القديم تلقائياً."), 14, "Regular", DIM), right(dp(14)));
+        Box page = Wide.box(this);   // what it does, and beside it how it is now with its one button (24 Dec 2026)
+        glass(page.page);   // the glass look: the home's photo, small and blurred once, under its veil
+        page.title.setText(S.t("تصفية المواقع (DNS)"));
+        page.content.addView(text(S.t("تحجب المواقع غير المناسبة للعائلة على كل التلفزيون. قبل التفعيل نتأكد أن الخدمة تشتغل، وإذا وقف الإنترنت نرجّع الإعداد القديم تلقائياً."), 17, "Regular", DIM), right(dp(14)));
+        hint = text(S.t("يرجع الإعداد القديم تلقائياً فقط أثناء الفحص (٢٠ ثانية). بعدها توقفها من هنا، وتشتغل بدون إنترنت."), 14, "Regular", DIM);
+        page.content.addView(hint, right(0));
+        LinearLayout side = page.side();
+        side.setGravity(Gravity.CENTER_VERTICAL);
         state = text("", 17, "Medium", GOLD);
-        col.addView(state, right(dp(18)));
-
-        button = text("", 18, "Medium", TEXT);
-        button.setGravity(Gravity.CENTER);
-        button.setPadding(dp(16), dp(14), dp(16), dp(14));
-        button.setFocusable(true);
-        button.setClickable(true);
-        GlassPaint.card(button, look, 14);   // the panel, the solid focus fill and its ink while focused
-        button.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { toggle(); } });
-        col.addView(button, right(dp(16)));
-
+        side.addView(state, right(dp(14)));
+        button = Wide.button(this, look, "", new View.OnClickListener() { public void onClick(View v) { toggle(); } });
+        side.addView(button, right(dp(12)));
         message = text("", 14, "Regular", DIM);
-        col.addView(message, right(dp(10)));
-        hint = text(S.t("يرجع الإعداد القديم تلقائياً فقط أثناء الفحص (٢٠ ثانية). بعدها توقفها من هنا، وتشتغل بدون إنترنت."), 13, "Regular", DIM);
-        col.addView(hint, right(0));
-        setContentView(scroll);
-        button.requestFocus();
+        side.addView(message, right(0));
+        setContentView(page.page);
+        page.focusFirst(button);
     }
 
     @Override protected void onResume() { super.onResume(); refresh(); }

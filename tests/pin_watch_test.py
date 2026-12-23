@@ -48,7 +48,7 @@ check("a stock home that came in the dark is answered when the screen is on", "i
 check("an answer is for its own visit", "final int visit = pinWatch.visit();" in svc and "pinWatch.answer(pkg, visit, needs," in svc and "pinWatch.again(pkg, visit)" in svc)
 check("the log never names the app", not re.search(r'log\("pin watch=[a-z]*" ?\+', svc) and len(set(re.findall(r'log\("pin watch=([a-z]+)"\)', svc))) == 5)
 check("our home asks the PIN for a locked app the add-on names, and opens it only after", "ParentalPolicy.lockedApps(Parental.state(this)).contains(pkg)" in main and "putExtra(ExtrasWords.EXTRA_KEY_APP, pkg)" in svc[svc.index("private void pinAnswer("):][:1200])
-check("the parental page says the remote's buttons need the add-on, with a way to it while it is off", "«إضافات تلفزيونك» تخلّيها تطلب الرمز." in page and 'Extras.intent(this, "pin")' in page and "if (!Extras.enabled())" in page)
+check("the parental page says the remote's buttons need the add-on, with a way to it while it is off", "ومع إضافات تلفزيونك تطلب الرمز." in page and 'Extras.intent(this, "pin")' in page and "if (!Extras.enabled())" in page)
 
 if not shutil.which("javac"):
     print("SKIP pin watch: no javac here")

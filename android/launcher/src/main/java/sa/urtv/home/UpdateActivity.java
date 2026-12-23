@@ -53,7 +53,7 @@ public class UpdateActivity extends Activity {
         S.n("ألغيت التثبيت."),
         S.n("الإصدار المثبّت %s"),
         S.n("تلفزيونك محدّث: %s"),
-        S.n("تحديث جديد %s، اضغط للتحديث"),
+        S.n("فيه تحديث جديد"),
         S.n("تم التحديث ✓ %s"),
         S.n("الخطوة: %s"),
         S.n("تعذّر تنزيل ملف %s"),
@@ -102,6 +102,7 @@ public class UpdateActivity extends Activity {
         box = Box.make(this, GlassPaint.fill(this, GlassStyle.over(look.dialog, look.base), 22, look.line), TEXT, DIM, face("Medium"), Dir.layout());
         box.page.setBackground(probe.getBackground());
         box.title.setText(S.tv(UpdateText.TITLE));
+        Wide.big(box);   // what is going on, in one big line; the buttons beside it (24 Dec 2026)
         col = box.content;
         setContentView(box.page);
         // the record of an update that replaced the launcher: shown here once, then removed
@@ -138,8 +139,10 @@ public class UpdateActivity extends Activity {
 
     private void render() {
         col.removeAllViews();
+        box.noSide();
+        title(S.tv(UpdateText.TITLE), TEXT);
         box.scroll.scrollTo(0, 0);
-        col.addView(text(UpdateText.installed(PhoneUpdater.installedName(this), S::tv), 17, "Regular", DIM, Dir.start()), right(dp(24)));
+        col.addView(text(UpdateText.installed(PhoneUpdater.installedName(this), S::tv), 17, "Regular", DIM, Dir.start()), right(dp(16)));
         if (!PhoneUpdater.isBusy() && UpdateOrder.buildsDiffer(UpdateRules.baseFor(UpdateChannel.cached()), BuildConfig.VERSION_CODE,
                 PhoneUpdater.installedCode(this, UpdateOrder.SAVER), PhoneUpdater.installedCode(this, UpdateOrder.RESCUE), PhoneUpdater.installedCode(this, UpdateOrder.EXTRAS))) {
             col.addView(text(S.t("تطبيقات تلفزيونك على إصدارات مختلفة"), 14, "Regular", GOLD, Dir.start()), right(dp(16)));
@@ -155,24 +158,29 @@ public class UpdateActivity extends Activity {
         }
     }
 
+    /** the state in the box's big first line */
+    private void title(String s, int color) {
+        box.title.setText(s);
+        box.title.setTextColor(color);
+    }
+
     /** 4.3.4: «نسخة تجريبية»: the found update is a beta build. «حمّل» downloads and installs it; «لاحقاً» skips this build (an official one is still offered) */
     static final String BETA_TITLE = S.n("نسخة تجريبية"), BETA_TEXT = S.n("هذا التحديث نسخة تجريبية: فيها مزايا جديدة وقد تكون فيها أخطاء. تبي تحمّلها؟"),
             BETA_YES = S.n("حمّل"), BETA_LATER = S.n("لاحقاً");
 
     private void askBeta() {
         if (isFinishing() || isDestroyed()) return;
-        FocusGuard.dialog(new android.app.AlertDialog.Builder(this)
-            .setTitle(S.tv(BETA_TITLE))
-            .setMessage(S.tv(BETA_TEXT))
-            .setPositiveButton(S.tv(BETA_YES), (d, w) -> { PhoneUpdater.betaAnswer(this, true); installGuarded(); })
-            .setNegativeButton(S.tv(BETA_LATER), (d, w) -> {
+        new Ask(this, R.drawable.ic_update, S.tv(BETA_TITLE), S.tv(BETA_TEXT))
+            .answer(S.tv(BETA_YES), () -> { PhoneUpdater.betaAnswer(this, true); installGuarded(); return true; })
+            .answer(S.tv(BETA_LATER), () -> {
                 PhoneUpdater.betaAnswer(this, false);
                 result = null;
                 PhoneUpdater.reset();
                 PhoneUpdater.check(this);   // again without this build: an official update, or «لا يوجد أحدث»
                 render();
+                return true;
             })
-            .show());
+            .show();
     }
 
     /** with a family PIN set and «قفل الإعدادات» on, an install from the TV's own screen asks for it too (the phone's does, PhoneApi) */
@@ -192,10 +200,10 @@ public class UpdateActivity extends Activity {
     private View renderRecord() {
         if (result.kind == UpdateRecords.Kind.SUCCESS) {
             steps(4);
-            col.addView(text(UpdateText.done(UpdateText.versionOf(BuildConfig.MARKETING, result.target), S::tv), 17, "Medium", GOLD, Dir.start()), right(dp(8)));
+            title(UpdateText.done(UpdateText.versionOf(BuildConfig.MARKETING, result.target), S::tv), GOLD);
             return doneButton();
         } else {
-            col.addView(text(S.tv(UpdateText.NOT_DONE), 17, "Medium", RED, Dir.start()), right(dp(6)));
+            title(S.tv(UpdateText.NOT_DONE), RED);
             col.addView(text(UpdateText.failedStep(S.tv(UpdateOrder.label(result.step)), S::tv), 14, "Regular", DIM, Dir.start()), right(dp(14)));
             aiMessage();
         }
@@ -211,34 +219,38 @@ public class UpdateActivity extends Activity {
         String newest = UpdateText.versionOf(BuildConfig.MARKETING, b == null ? 0 : ((Long) b).intValue());
         switch (s) {
             case "checking":
-                col.addView(text(S.tv(UpdateText.WORKING), 17, "Medium", GOLD, Dir.start()), right(dp(8)));
+                title(S.tv(UpdateText.WORKING), GOLD);
                 return null;
             case "downloading": {
                 long[] pr = progress();
                 steps(pr[2] == 1 ? 1 : 0);
-                col.addView(text(S.tv(UpdateText.DOWNLOADING), 17, "Medium", GOLD, Dir.start()), right(dp(16)));
+                title(S.tv(UpdateText.DOWNLOADING), GOLD);
                 bar(pr[0], pr[1]);
                 return null;
             }
             case "uptodate":
-                col.addView(text(UpdateText.upToDate(PhoneUpdater.installedName(this), S::tv), 17, "Medium", GOLD, Dir.start()), right(dp(16)));
+                title(UpdateText.upToDate(PhoneUpdater.installedName(this), S::tv), GOLD);
                 return checkButton();
             case "found":       // the phone page only read version.txt: pressing downloads, checks, then installs
-            case "available":
+            case "available": {
                 steps(-1);
                 if (getIntent().getBooleanExtra("ask_beta", false)) {   // 4.3.4: the phone page's «ثبّت» on a beta build: the question here, once
                     getIntent().removeExtra("ask_beta");
                     if (PhoneUpdater.betaQuestion()) col.post(new Runnable() { @Override public void run() { askBeta(); } });
                 }
-                return button(UpdateText.available(newest, S::tv), GOLD, new View.OnClickListener() {
+                title(UpdateText.available(S::tv), TEXT);
+                View go = button(S.t("حدّث الحين"), GOLD, new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         if (PhoneUpdater.betaQuestion()) { askBeta(); return; }   // 4.3.4: a beta build asks first (BETA_TITLE)
                         installGuarded();
                     }
                 });
+                button(S.t("بعدين"), GOLD, new View.OnClickListener() { @Override public void onClick(View v) { finish(); } });   // as Back
+                return go;
+            }
             case "waiting_owner":
                 steps(2);
-                col.addView(text(S.tv(UpdateText.CONFIRM), 17, "Medium", GOLD, Dir.start()), right(dp(6)));
+                title(S.tv(UpdateText.CONFIRM), GOLD);
                 if (!detail.isEmpty()) col.addView(text(S.tv(UpdateOrder.label(detail)), 14, "Regular", DIM, Dir.start()), right(dp(14)));
                 if (PhoneUpdater.confirmWaiting()) {
                     getWindow().getDecorView().post(new Runnable() { @Override public void run() { if (PhoneUpdater.confirmWaiting()) PhoneUpdater.showConfirm(UpdateActivity.this); } });
@@ -251,7 +263,7 @@ public class UpdateActivity extends Activity {
                 return null;
             case "done":
                 steps(4);
-                col.addView(text(UpdateText.done(newest, S::tv), 17, "Medium", GOLD, Dir.start()), right(dp(8)));
+                title(UpdateText.done(newest, S::tv), GOLD);
                 return doneButton();
             case "error":
                 return renderError(why, detail, st.containsKey("why") ? (String) st.get("why") : "");   // «why»: the installer's word for «failed», the file for «cannot»
@@ -263,10 +275,10 @@ public class UpdateActivity extends Activity {
     private View renderError(String why, String detail, String extra) {
         switch (why) {
             case "offline":
-                col.addView(text(S.tv(UpdateText.OFFLINE), 17, "Medium", RED, Dir.start()), right(dp(16)));
+                title(S.tv(UpdateText.OFFLINE), RED);
                 return checkButton();
             case "need_permission":
-                col.addView(text(S.tv(UpdateText.NEED_PERMISSION), 17, "Medium", TEXT, Dir.start()), right(dp(14)));
+                title(S.tv(UpdateText.NEED_PERMISSION), TEXT);
                 return button(S.tv(UpdateText.OPEN_PERMISSION), GOLD, new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         if (PhoneUpdater.openPermissionScreen(UpdateActivity.this)) askedPermission = true;
@@ -274,11 +286,11 @@ public class UpdateActivity extends Activity {
                     }
                 });
             case "declined":
-                col.addView(text(S.tv(UpdateText.NOT_DONE), 17, "Medium", RED, Dir.start()), right(dp(6)));
+                title(S.tv(UpdateText.NOT_DONE), RED);
                 col.addView(text(S.tv(UpdateText.DECLINED), 14, "Regular", DIM, Dir.start()), right(dp(16)));
                 return checkButton();
             case "failed":
-                col.addView(text(S.tv(UpdateText.NOT_DONE), 17, "Medium", RED, Dir.start()), right(dp(6)));
+                title(S.tv(UpdateText.NOT_DONE), RED);
                 col.addView(text(UpdateText.failedStep(S.tv(UpdateOrder.label(detail)), S::tv), 14, "Regular", DIM, Dir.start()), right(dp(14)));
                 reasonLine(extra, "");
                 aiMessage();
@@ -431,9 +443,11 @@ public class UpdateActivity extends Activity {
         p.setClickable(true);
         GlassPaint.card(p, look, 14);   // the panel, the solid focus fill and its ink while focused
         p.setOnClickListener(click);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(Compact.BUTTON_DP));   // the one button of a state: 44 dp (4.4 compact), full width, 16 dp below what it answers
-        lp.topMargin = dp(16);
-        col.addView(p, lp);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(Compact.BUTTON_DP));   // the one button of a state: 44 dp (4.4 compact), as wide as its column, 16 dp under another
+        LinearLayout side = box.side();   // beside the words, in the middle of them (24 Dec 2026)
+        side.setGravity(Gravity.CENTER_VERTICAL);
+        if (side.getChildCount() > 0) lp.topMargin = dp(16);
+        side.addView(p, lp);
         return p;
     }
 

@@ -34,16 +34,18 @@ public class SafeActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setGravity(Gravity.CENTER);
-        col.setBackgroundColor(PlainLook.PAGE);
-        int pad = Math.round(48 * getResources().getDisplayMetrics().density);
-        col.setPadding(pad, pad, pad, pad);
-        col.addView(text(S.tv(TITLE), 26));
+        // the one wide box (24 Dec 2026): what happened, and what to press beside it; plain views only, as before
+        Box box = Box.make(this, PlainLook.panel(this), android.graphics.Color.WHITE, android.graphics.Color.WHITE, PlainLook.face(this, "Medium"), Dir.layout());
+        box.page.setBackgroundColor(PlainLook.PAGE);
+        box.title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, Compact.HERO_SP);
+        box.title.setText(S.tv(TITLE));
+        LinearLayout col = box.side();
+        col.setGravity(Gravity.CENTER_VERTICAL);
         // 4.3.5 review F2: no dead button. 4.4 (step 100): a known stock home that an earlier setup turned off counts too: the button turns it back on first
         boolean hasStock = stockHome() != null || disabledStock() != null;
-        col.addView(text(S.tv(hasStock ? BODY : BODY_RETRY), 18));   // review F8: no line about a home that is not there
+        TextView body = text(S.tv(hasStock ? BODY : BODY_RETRY), 17);
+        body.setGravity(Dir.start());
+        box.content.addView(body);   // review F8: no line about a home that is not there
         Button stock = button(S.tv(STOCK));
         stock.setOnClickListener(v -> openStock());
         Button retry = button(S.tv(RETRY));
@@ -55,9 +57,14 @@ public class SafeActivity extends Activity {
         if (hasStock) col.addView(stock);
         col.addView(retry);
         state = text("", 16);   // what the button did, said here (never a silent press)
-        col.addView(state);
-        setContentView(col);
-        (hasStock ? stock : retry).requestFocus();
+        state.setGravity(Dir.start());
+        box.content.addView(state);
+        for (Button x : new Button[] {stock, retry}) {   // as wide as their column
+            x.setMinWidth(0);
+            ((LinearLayout.LayoutParams) x.getLayoutParams()).width = -1;
+        }
+        setContentView(box.page);
+        box.focusFirst(hasStock ? stock : retry);
     }
 
     /** the TV's own home (StockHome.decide): a known stock home that is off is turned back on first over our adb key, else the way by hand is said; never a silent press */

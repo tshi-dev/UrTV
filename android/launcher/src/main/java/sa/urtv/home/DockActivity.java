@@ -8,7 +8,6 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -51,29 +50,20 @@ public class DockActivity extends Activity {
         apps = Dock.launchable(this);
         row.addAll(Dock.shown(this, apps));
 
-        scroll = new ScrollView(this);
-        glass(scroll);   // the glass look: the home's photo, small and blurred once, under its veil
-        scroll.setVerticalScrollBarEnabled(false);
-        FrameLayout frame = new FrameLayout(this);
-        scroll.addView(frame);
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setPadding(0, dp(36), 0, dp(48));
-        frame.addView(col, new FrameLayout.LayoutParams(dp(600), -2, Gravity.CENTER_HORIZONTAL));
+        Wide page = Wide.page(this, 252);   // what it is, and its rows beside it (24 Dec 2026)
+        glass(page.root);   // the glass look: the home's photo, small and blurred once, under its veil
+        scroll = page.scroll;
 
-        col.addView(text(S.t("ترتيب المفضلة"), 26, "Medium", TEXT), right(0));
-        col.addView(text(S.t("اختيار على تطبيق لتحريكه بالأسهم (أعلى/أسفل) ثم اختيار لتثبيته. من %s إلى %s تطبيقات.", ar(Dock.MIN),
-            ar(Dock.MAX)), 14, "Regular", DIM), right(dp(6)));
+        page.say(S.t("ترتيب المفضلة"), S.t("اختيار على تطبيق لتحريكه بالأسهم (أعلى/أسفل) ثم اختيار لتثبيته. من %s إلى %s تطبيقات.", ar(Dock.MIN),
+            ar(Dock.MAX)));
         count = text("", 13, "Medium", GOLD);
-        col.addView(count, right(dp(24)));
-        list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        col.addView(list, new LinearLayout.LayoutParams(-1, -2));
+        page.head.addView(count, Wide.under(this, 12));
+        list = page.list;
         // the D-pad ids of these rows are left-to-right: pinned, so a TV set to Arabic does not mirror the rows under them. English is the
         // mirror of the Arabic screen: the same rows laid out right to left, their margins at the start and their ◀▶ ids swapped
         scroll.setLayoutDirection(Dir.layout(!Dir.rtl()));
-        setContentView(scroll);
-        screen = scroll;
+        setContentView(page.root);
+        screen = page.root;
         render(0);
     }
 
