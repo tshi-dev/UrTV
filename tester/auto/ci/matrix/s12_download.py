@@ -216,7 +216,13 @@ def restart(tag):
     f = front()
     ok = f.startswith((HOME + "/.MainActivity", SAVER + "/.StartActivity"))
     maker = STATE.get("factory") and "boot" in STATE["factory"]["habit"] and f.startswith(STATE["factory"]["home"])   # this maker opens its own home by itself after a start: the Home key has to bring ours (stays)
-    result(f"12 {tag}: UrTV comes up by itself", "PASS" if ok else "INFO" if maker else "FAIL", f"{f} in front, HOME resolves to {resolves()}, held by {holder()}, state {trust()[0]}")
+    chooser = ".profile.chooser." in f and holder() == HOME   # Google TV asks who is watching after a start (a parent's gate too, so ours does not cover it): one press of Home from there has to bring ours
+    if chooser:
+        shot(f"12-{tag.replace(' ', '-').replace(',', '')}-who-is-watching")
+        go_home()
+        chooser = ours_in_front(15)[0]
+        f += f", Google TV's question; then Home opens ours: {chooser};"
+    result(f"12 {tag}: UrTV comes up by itself", "PASS" if ok else "INFO" if maker or chooser else "FAIL", f"{f} in front, HOME resolves to {resolves()}, held by {holder()}, state {trust()[0]}")
     return ok
 
 
@@ -486,7 +492,8 @@ def setup(refuse=False):
         time.sleep(10)
         f = front()
         asks = no and "ResolverActivity" in f   # two homes and nobody chose yet: Android asks, as it does after any second home
-        fine = (f.startswith(STATE["factory"]["was"]) or asks) and not left and state != "TRIAL"
+        own = "key" in STATE["factory"]["habit"] and f.startswith(STATE["factory"]["home"])   # the maker's home opens itself at Home, with us or without
+        fine = (f.startswith(STATE["factory"]["was"]) or asks or own) and not left and state != "TRIAL"
         result("12 factory TV: UrTV did not become the home, and the TV is as it was", "PASS" if fine else "FAIL", f"Home opens {f}, still off {sorted(left) or 'none'}, state {state}; UrTV opens as an app: {out(f'am start -W -n {HOME_ACT}', 90) and ours_in_front()[1]}")
     if ok:
         press(("done", "تم"), 3)
