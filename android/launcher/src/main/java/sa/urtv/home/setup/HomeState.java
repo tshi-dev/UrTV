@@ -152,20 +152,23 @@ public final class HomeState {
         okWritten = -1;
         new Thread(new Runnable() {
             @Override public void run() {
-                try { long b = boot(app); boolean was = held(app); new FileStore(app).put(ShortStarts.OK_FILE, b + "\n"); okWritten = b; HomeDoor.refresh(app); if (was) { SetupHook.tellWatchNow(app); sa.urtv.home.Extras.trustChanged(app); } }
+                try { long b = boot(app); boolean was = heldStart(app); new FileStore(app).put(ShortStarts.OK_FILE, b + "\n"); okWritten = b; HomeDoor.refresh(app); if (was) { SetupHook.tellWatchNow(app); sa.urtv.home.Extras.trustChanged(app); } }
                 catch (Exception e) { okWritten = -2; }
             }
         }, "home-starts").start();
     }
 
     /** this start is counted (once per start of the TV, whoever asks first); true: our home, its watch, catch and filter are held back now */
-    static boolean held(Context c) {
+    static boolean held(Context c) { return heldStart(c) && SystemClock.elapsedRealtime() < ShortStarts.LONG_ENOUGH_MS; }
+
+    /** the same whatever the time: at the ten minutes' end the hold is over, and those who were held must hear it (R-668) */
+    private static boolean heldStart(Context c) {
         try {
             FileStore f = new FileStore(c);
             long boot = boot(c), ok = okBoot(f);
             ShortStarts last = ShortStarts.parse(f.get(ShortStarts.FILE)), now = ShortStarts.at(last, ok, boot);
             if (now != last) f.put(ShortStarts.FILE, now.text());
-            return now.held(ok) && SystemClock.elapsedRealtime() < ShortStarts.LONG_ENOUGH_MS;
+            return now.held(ok);
         } catch (Exception e) {
             return false;
         }
