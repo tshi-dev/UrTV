@@ -35,7 +35,7 @@ final class HomeCardChoice {
     /** Is «المهام» one of the cards a pick shows? Then the card is a button on the home screen (the page is told with live=1). */
     /** 4.4 «أجزاء UrTV»: each card and the part it goes with (a card of no part stays whatever is off) */
     static final String[][] CARD_PARTS = {
-        {"prayers", "prayer"}, {"prayerrow", "prayer"}, {"nextprayer", "prayer"},
+        {"prayers", "prayer"}, {"prayerrow", "prayer"}, {"nextprayer", "prayer"}, {"fasting", "prayer"},
         {"forecast", "weather"}, {"hourly", "weather"},
         {"matches", "matches"}, {"nextmatch", "matches"}, {"matchday", "matches"}, {"livenow", "matches"}, {"minitable", "matches"},
         {"nextmatches", "matches"}, {"yesterday", "matches"}, {"weekend", "matches"}, {"cuppath", "matches"}, {"formula", "matches"},

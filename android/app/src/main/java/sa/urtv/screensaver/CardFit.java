@@ -61,6 +61,7 @@ final class CardFit {
         {"year", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
         {"smart", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
         {"countdown", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
+        {"fasting", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
         {"today", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
         {"album", FITS, FITS, FITS, FITS, FITS, FITS, FITS, FITS},
     };

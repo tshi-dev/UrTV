@@ -34,6 +34,7 @@ CHOICES = {
     "حجم البطاقات": ("CARD_SIZES", "CARD_SIZE_NAMES", "cardSize"),
     "زوايا البطاقات": ("CARD_CORNERS", "CARD_CORNER_NAMES", "cardCorner"),
     "حجم الساعة": ("CLOCK_SIZES", None, "clockSize"),
+    "شكل الساعة": ("CLOCK_FACES", None, "clockFace"),
     "تصميم شاشة التوقف": ("SAVER_DESIGNS", None, "design"),
     "الشريط في الوسط": ("SAVER_BARS", None, "bar"),
     "مكان الشريط": ("BAR_PLACES", None, "barAt"),

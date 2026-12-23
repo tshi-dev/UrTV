@@ -584,6 +584,8 @@ node tests/add_lag.test.mjs   # 4.4 beta 2: the page's chooser of 800 leagues dr
 node tests/phone_page.test.mjs
 node tests/sync_cards.test.mjs   # «توحيد المظهر» on the page: the cards in the material's fill, line and ink, readable on a light look
 node tests/couch_form.test.mjs   # 4.4 «كنبة»: every card in the one low form (#couch=1), nothing cut, Arabic and English
+node tests/hands.test.mjs   # 4.4 «شكل الساعة: عقارب»: the dial in every minute of the day, both digits, every size and design; nothing extra on a weak TV
+python3 tests/hands_test.py   # 4.4 «شكل الساعة: عقارب» on «كنبة»: HandsPlan's words, angles and gold bead, the same dial as the page's
 node tests/hero_form.test.mjs   # 4.4 «tvOS»: every card in the one large form (#hero=1), its turns, nothing cut, Arabic and English
 node tests/couch_row.test.mjs   # 4.4 the page: «كنبة» (#row=1, the cards in one strip above the tray) and «مربعات» (today's prayers as boxes in a row, the next one lit with its countdown)
 node tests/tvos_row.test.mjs   # 4.4 beta 2 «tvOS»: the page's old glass row (a home not updated yet): two cards wide, four days, rowOverflow

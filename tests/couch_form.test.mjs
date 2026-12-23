@@ -104,7 +104,7 @@ function whole(c, u) {   // every word inside the card with air round it, the si
   return !out.length && !over && !c.cut.length ? '' : JSON.stringify([c.box, out, over, c.cut]);
 }
 const KINDS = ['nextprayer', 'nextmatch', 'hourly', 'prayers', 'prayerrow', 'forecast', 'matches', 'stocks', 'tasks', 'shows', 'today', 'year', 'smart', 'verse', 'hadith', 'wisdom', 'adhkar',
-  'matchday', 'livenow', 'minitable', 'nextmatches', 'yesterday', 'weekend', 'cuppath', 'formula', 'national', 'album', 'countdown'];
+  'matchday', 'livenow', 'minitable', 'nextmatches', 'yesterday', 'weekend', 'cuppath', 'formula', 'national', 'album', 'countdown', 'fasting'];
 const SHOTS = process.env.SHOTS, shot = async (p, n) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, n + '.png'), omitBackground: true }); };
 const only = process.env.ONLY ? process.env.ONLY.split(',') : KINDS;
 for (const file of ['tv.html', 'tv-en.html']) for (const data of [true, false]) for (const [u, tag] of data ? [[1, '1080'], [2 / 3, '720']] : [[1, '1080']]) {
@@ -119,6 +119,51 @@ for (const file of ['tv.html', 'tv-en.html']) for (const data of [true, false]) 
     await shot(p, `${file.replace('.html', '')}-${tag}-${data ? 'data' : 'empty'}-${set[0]}`);
     await ctx.close();
   }
+}
+// 4.4 «الصيام»: the next fast, or in Ramadan what is left; never a fast on the Eids or the days of Tashreeq; every state whole in the narrowest card. (Riyadh's times)
+const F = (d, t) => Date.parse(`${d}T${t}:00+03:00`);
+for (const [what, file, extra, at, l, m, side] of [
+  ['tomorrow, Monday', 'tv.html', '', F('2026-12-27', '10:00'), 'الصيام', /^غدًا صيام الإثنين$/, /^الفجر,٥:١[٠-٩]$/], ['the same in English', 'tv-en.html', '', F('2026-12-27', '10:00'), 'Fasting', /^Tomorrow: Monday fast$/, /^Fajr,5:1\d$/],
+  ['the day itself: its Maghrib', 'tv.html', '', F('2026-12-28', '12:00'), 'الصيام', /^اليوم صيام الإثنين$/, /^المغرب,٥:[٠-٩][٠-٩]$/], ['the day itself before Fajr', 'tv.html', '', F('2026-12-28', '03:00'), 'الصيام', /^اليوم صيام الإثنين$/, /^الفجر,/],
+  ['after its Maghrib: the next one', 'tv.html', '', F('2026-12-28', '20:00'), 'الصيام', /^صيام الخميس$/, /^بعد ٣ أيام,٣١ ديسمبر$/],
+  ['the longest name', 'tv-en.html', '', F('2026-12-21', '19:00'), 'Fasting', /^Tomorrow: White Days fast$/, /^Fajr,/], ['the white days', 'tv.html', '', F('2026-12-21', '19:00'), 'الصيام', /^غدًا صيام الأيام البيض$/, /^الفجر,/],
+  ['«فرق التاريخ الهجري» moves them', 'tv.html', '&hijri=1', F('2026-12-21', '12:00'), 'الصيام', /^اليوم صيام الأيام البيض$/, /^المغرب,/], ['…the other way: the day itself is only a Monday', 'tv.html', '&hijri=-1', F('2026-12-21', '12:00'), 'الصيام', /^اليوم صيام الإثنين$/, /^المغرب,/],
+  ['the eve of Ramadan', 'tv.html', '', F('2027-02-07', '21:00'), 'الصيام', /^غدًا أول رمضان$/, /^متوقّع$/], ['…a day later with the offset', 'tv.html', '&hijri=-1', F('2027-02-08', '12:00'), 'الصيام', /^غدًا أول رمضان$/, /^متوقّع$/],
+  ['Ramadan: to the iftar', 'tv.html', '', F('2027-02-20', '17:05'), 'رمضان', /^الإفطار بعد ٤[٠-٩] دقيقة$/, /^المغرب,٥:٥[٠-٩]$/], ['…with hours', 'tv.html', '', F('2027-02-20', '09:03'), 'رمضان', /^الإفطار بعد (٨ ساعات و ٤[٠-٩] دقيقة|٨ س و ٤[٠-٩] د)$/, /^المغرب,٥:٥[٠-٩]$/],
+  ['…in English', 'tv-en.html', '', F('2027-02-20', '09:03'), 'Ramadan', /^Iftar in 8 h(ours)?, 4\d m(in)?$/, /^Maghrib,5:5\d$/], ['at the iftar', 'tv.html', '', F('2027-02-20', '17:55'), 'رمضان', /^حان وقت الإفطار$/, /^المغرب,/],
+  ['the evening', 'tv.html', '', F('2027-02-20', '21:00'), 'رمضان', /^غدًا ١٤ رمضان$/, /^الفجر,/], ['after midnight: to the imsak', 'tv.html', '', F('2027-02-21', '02:30'), 'رمضان', /^الإمساك بعد (ساعتين|٢ س) و \S+ (دقيقة|دقائق|د)$/, /^الفجر,/],
+  ['the last night', 'tv.html', '', F('2027-03-08', '20:00'), 'الصيام', /^غدًا عيد الفطر$/, /^متوقّع$/], ['Eid al-Fitr', 'tv.html', '', F('2027-03-09', '10:00'), 'الصيام', /^عيد الفطر$/, /^لا صيام اليوم$/],
+  ['the day after it is a day like the others', 'tv.html', '', F('2027-03-10', '10:00'), 'الصيام', /^غدًا صيام الخميس$/, /^الفجر,/],
+  ['the eve of Arafah', 'tv.html', '', F('2027-05-14', '12:00'), 'الصيام', /^غدًا صيام عرفة$/, /^الفجر,/], ['its evening', 'tv.html', '', F('2027-05-15', '20:00'), 'الصيام', /^عيد الأضحى$/, /^لا صيام غدًا$/],
+  ['Eid al-Adha', 'tv.html', '', F('2027-05-16', '10:00'), 'الصيام', /^عيد الأضحى$/, /^لا صيام اليوم$/], ['Tashreeq, a Monday', 'tv.html', '', F('2027-05-17', '10:00'), 'الصيام', /^أيام التشريق$/, /^لا صيام اليوم$/],
+  ['the last of Tashreeq, one of the white days', 'tv.html', '', F('2027-05-19', '10:00'), 'الصيام', /^أيام التشريق$/, /^لا صيام اليوم$/], ['Ashura', 'tv.html', '', F('2027-06-14', '20:00'), 'الصيام', /^غدًا صيام عاشوراء$/, /^الفجر,/]]) {
+  const { ctx, p, cards, errors } = await open(file, 'fasting', { width: 497, extra, at });
+  const s = await p.evaluate(() => { const e = document.querySelector('.cfs'); return e ? [...e.querySelectorAll('div,.cfg i')].map(x => x.textContent.trim()).filter(Boolean).join() : ''; });
+  check(`the fasts: ${what}`, !errors.length && cards[0].l === l && m.test(cards[0].m) && side.test(s) && !whole(cards[0], 1), JSON.stringify([cards[0], s, errors]));
+  if (what === 'tomorrow, Monday') {   // three years, each day at noon and at 21:00: a fast is said only on a day that may be fasted, and never on its own Eid or Tashreeq; every state has words
+    const bad = await p.evaluate(() => {
+      const out = [];
+      for (const k of [-2, -1, 0, 1, 2]) {
+        CONFIG.hijri = k;
+        for (let d = 0; d < 1100; d++) for (const h of [2, 9, 18]) {
+          const now = new Date(Date.UTC(2026, 11, 1 + d, h)), f = fastCard(now), t = riyadhParts(now), i = /^غدًا/.test(f.m) || f.s[0] === 'لا صيام غدًا' ? 1 : 0, u = fastAhead(i, now), banned = u.h.m === 10 && u.h.d === 1 || u.h.m === 12 && u.h.d >= 10 && u.h.d <= 13;
+          const says = /صيام (الإثنين|الخميس|الأيام|عرفة|تاسوعاء|عاشوراء)|رمضان|الإفطار|الإمساك/.test(f.m) && /^(غدًا|اليوم|الإفطار|الإمساك|حان)/.test(f.m);
+          if (!f.m || /undefined|NaN/.test(JSON.stringify(f)) || banned && says || says && !u.why.length || f.x.some(x => !x.k || !x.v)) out.push([k, now.toISOString(), f.m, f.s, u.h]);
+          if (u.h.m === 9 && i === 0 && t.h >= 6 && t.h < 17 && !/^الإفطار بعد/.test(f.m)) out.push(['no iftar', k, now.toISOString(), f.m]);
+        }
+      }
+      CONFIG.hijri = 0;
+      return out;
+    });
+    check('the fasts: three years of days, with every offset of the Hijri date: never on an Eid or in Tashreeq, never empty, the iftar all through Ramadan', !bad.length, JSON.stringify(bad.slice(0, 4)));
+  }
+  await ctx.close();
+}
+{   // no prayer times: still the day, without a time
+  const { ctx, p, errors } = await open('tv.html', 'fasting', { width: 497, at: F('2026-12-27', '10:00') });
+  const f = await p.evaluate(() => { PRAYERS = []; return [fastCard(), fastCard(new Date('2027-02-20T17:05:00+03:00'))]; });
+  check('the fasts: with no prayer times, the day alone', !errors.length && f[0].m === 'غدًا صيام الإثنين' && !f[0].s.length && f[1].m === 'اليوم ١٣ رمضان' && !f[1].x.length, JSON.stringify(f));
+  await ctx.close();
 }
 // «العدّ التنازلي»: the person's own date first, else what comes next; the day itself has its own words; no digit of an occasion's day is made up (the moon decides it)
 for (const [what, file, extra, at, l, m, side] of [
@@ -221,7 +266,7 @@ for (const [kind, width] of [['nextprayer', 330], ['hourly', 280], ['stocks', 33
   await ctx.close();
 }
 for (const file of ['tv.html', 'tv-en.html']) {
-  const all = ['nextprayer', 'prayers', 'prayerrow', 'verse', 'hadith', 'adhkar', 'wisdom', 'nextmatch', 'matches', 'nextmatches', 'matchday', 'livenow', 'minitable', 'yesterday', 'weekend', 'cuppath', 'national', 'formula', 'hourly', 'forecast', 'stocks', 'tasks', 'today', 'smart', 'album', 'shows', 'year', 'countdown'];
+  const all = ['nextprayer', 'prayers', 'prayerrow', 'verse', 'hadith', 'adhkar', 'wisdom', 'nextmatch', 'matches', 'nextmatches', 'matchday', 'livenow', 'minitable', 'yesterday', 'weekend', 'cuppath', 'national', 'formula', 'hourly', 'forecast', 'stocks', 'tasks', 'today', 'smart', 'album', 'shows', 'year', 'countdown', 'fasting'];
   const { p, ctx } = await open(file, all.join(), { extra: '&gallery=1' });
   const w = await p.evaluate(() => JSON.parse(cardWords())), said = w.filter(x => !x.none);
   check(`${file} «بطاقاتك»: every card says its words, the photo album aside (${said.length} with words, ${w.length - said.length} with nothing to say)`, w.length === all.length - 1 && w.every(x => x.none || x.l && x.m && x.s.length <= 2), JSON.stringify(all.filter(k => !w.some(x => x.k === k)).concat(w.filter(x => !x.none && !(x.l && x.m)))));

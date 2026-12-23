@@ -25,7 +25,7 @@ import java.util.Locale;
  *       [--es photos 30] [--es idle 10] [--es digits hindi|latin] [--es hijrioffset -2..2] [--es hijriline on|off] [--es clock24 on|off] [--es ramtier low|mid|normal|auto] [--es lite auto|on|off] [--es lang ar|en]
  *       [--es design info|clean|big|frame|dayline] [--es bar none|prayers|slot|weather] [--es barat bottom|clock] [--es wx auto|usual|clock|corner|off]
  *       [--es cardstyle current|dark1|glass1|dark3|glass3|boxes] [--es formstyle dots|boxes|boxes-letters] [--es national auto|off] [--es scenepacks saudi,couch] [--es scenestay 10|20|60|300] [--es scenetime on|off] [--es sceneweather on|off] [--es background photos|scenes] [--es clock plain|glass] [--es appsstyle frame|zoom] [--es couch on|off]
- *       [--es markets tasi,gold,btc] [--es mkstyle arrows|prices] [--es mkbar on|off] [--es clocksize large|medium|small] [--es stocks 2222,1120,AAPL] [--es stkchg pct|amount]
+ *       [--es markets tasi,gold,btc] [--es mkstyle arrows|prices] [--es mkbar on|off] [--es clocksize large|medium|small] [--es clockface digits|hands] [--es stocks 2222,1120,AAPL] [--es stkchg pct|amount]
  *       [--es leagues 'Saudi-Arabian Pro League,NBA']
  *       [--es prayermethod jafari|gulf|auto]   («طريقة الحساب»: auto = the country's own, gulf = the Gulf method for any place, jafari = Shia Ithna-Ashari)
  *       [--es prayeradj on|off] [--es adj_fajr +2 --es adj_dhuhr 0 --es adj_asr 0 --es adj_maghrib -1 --es adj_isha 0]   («تعديل وقت الصلاة», minutes -20..20)
@@ -67,6 +67,7 @@ import java.util.Locale;
  * verse = day (the default: a verse one day, a hadith the next) or 3 (a new one every 3 minutes): the verse-or-hadith card (QuoteEvery).
  * versekind = both (the default, as always), verse or hadith: what that card shows (VerseKind).
  * seconds = on or off (the default): «إظهار الثواني», the seconds on the screensaver's clock.
+ * clockface = digits (the default) or hands: «شكل الساعة», a dial with hands on the screensaver and in «كنبة».
  * backexit = press (the default, as always), hold or three: «الخروج من تلفزيونك», how Back leaves our home where the TV keeps its own (HomeExit).
  * slot = what the bottom-left slot shows (Prefs.SLOTS). countdown = the date (YYYY-MM-DD) slot=countdown counts down to, or
  * "clear"; cdname = its name (up to 40 characters).
@@ -462,6 +463,9 @@ public class SaverReceiver extends BroadcastReceiver {
         String clockSize = i.getStringExtra("clocksize");
         if (clockSize != null && !isChoice(Prefs.CLOCK_SIZES, clockSize))
             return "error: clocksize is one of " + choices(Prefs.CLOCK_SIZES);
+        String clockFace = i.getStringExtra("clockface");
+        if (clockFace != null && !isChoice(Prefs.CLOCK_FACES, clockFace))
+            return "error: clockface is one of " + choices(Prefs.CLOCK_FACES);
         List<String> markets = codes(i.getStringExtra("markets"), Prefs.MARKETS);
         if (markets != null) {
             if (markets.contains(null)) return "error: markets are " + names(Prefs.MARKETS);
@@ -650,6 +654,7 @@ public class SaverReceiver extends BroadcastReceiver {
         if (markets != null) p.setMarkets(markets);
         if (mkBar != null) p.setMarketsOn("on".equals(mkBar));
         if (clockSize != null) p.setClockSize(clockSize);
+        if (clockFace != null) p.setClockFace(clockFace);
         if (stocks != null) p.setStocks(stocks);
         if (stkChg != null) p.setStkChg(stkChg);
         if (slot != null) p.setSlot(slot);
@@ -839,7 +844,7 @@ public class SaverReceiver extends BroadcastReceiver {
             + "\ncardstyle: " + p.cardStyle()
             + "\ncardsize: " + p.cardSize() + "\ncardcorner: " + p.cardCorner() + "\ncards_place: " + p.cardsPlace() + "\nsidecards: " + p.sideCards() + "\nparts off: " + (p.partsOff().isEmpty() ? "none" : p.partsOff()) + "\nstart: " + (p.startSeen() ? (p.start().isEmpty() ? "same" : p.start()) : "not asked yet")
             + "\ndesign: " + p.design() + "\nbar: " + p.bar() + "\nbarat: " + p.barAt() + "\nwx: " + p.wxAt()
-            + "\nmarkets: " + (p.marketsOn() ? "" : "off ") + Prefs.join(p.markets(), ",") + "\nclocksize: " + p.clockSize() + "\nmkstyle: " + p.mkStyle()
+            + "\nmarkets: " + (p.marketsOn() ? "" : "off ") + Prefs.join(p.markets(), ",") + "\nclocksize: " + p.clockSize() + "\nclockface: " + p.clockFace() + "\nmkstyle: " + p.mkStyle()
             + "\nstocks: " + Prefs.join(p.stocks(), ",") + "\nstkchg: " + p.stkChg()
             + "\nslot: " + p.slot()
             + "\ncountdown: " + (p.countdownDate().isEmpty() ? "none" : p.countdownDate() + " " + p.countdownName())
