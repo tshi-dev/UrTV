@@ -110,6 +110,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
                 col.addView(text(hand ? S.t("اخترت تلفزيونك شاشة رئيسية. جرّب الريموت معه أول: أسهم و«اختيار» وزر الرئيسية.") : S.t("بنخلي تلفزيونك الشاشة الرئيسية كم دقيقة، وتجرّب الريموت معه: أسهم و«اختيار» وزر الرئيسية."), 18));
                 col.addView(text(S.t("إذا ما اشتغل الريموت أو ما كملت التجربة، ترجع الشاشة الأصلية وحدها. خلّك قدام التلفزيون."), 18));
                 Button go = button(S.t("ابدأ التجربة (اضغط «اختيار» من الريموت)"), v -> { if (SystemClock.uptimeMillis() - okAt < OK_CLICK_MS) HomeTrial.LIVE.done(HomeTrial.Stage.ASK); else HomeTrial.LIVE.byMouse(); });
+                go.setFocusableInTouchMode(true);   // after a mouse nothing else has the focus, and Android spends the remote's first «اختيار» on leaving the mouse: the answer was lost
                 col.addView(go);
                 col.addView(button(hand ? S.t("افتح الشاشة الأصلية") : S.t("لا، خلّ الشاشة الأصلية"), v -> HomeTrial.LIVE.no()));
                 first = go;
@@ -210,6 +211,7 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
         t.setText(s);
         t.setTextColor(Color.WHITE);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        t.setTypeface(face(sp >= 24 ? "Medium" : "Regular"));
         t.setGravity(Gravity.CENTER);
         t.setPadding(0, 0, 0, dp(12));
         return t;
@@ -220,7 +222,31 @@ public final class TrialActivity extends Activity implements sa.urtv.home.phone.
         b.setText(s);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         b.setAllCaps(false);
+        b.setTypeface(face("Medium"));
+        b.setMinWidth(dp(420));
+        b.setPadding(dp(20), dp(10), dp(20), dp(10));
+        b.setStateListAnimator(null);
+        android.graphics.drawable.StateListDrawable look = new android.graphics.drawable.StateListDrawable();   // the setup's own buttons: a quiet card, white under the focus
+        look.addState(new int[] {android.R.attr.state_focused}, box(Color.WHITE, Color.WHITE));
+        look.addState(new int[0], box(Color.rgb(0x26, 0x29, 0x30), Color.rgb(0x3A, 0x3E, 0x47)));
+        b.setBackground(look);
+        b.setTextColor(new android.content.res.ColorStateList(new int[][] {{android.R.attr.state_focused}, {}}, new int[] {Color.rgb(0x17, 0x18, 0x1B), Color.WHITE}));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+        p.setMargins(dp(6), dp(6), dp(6), dp(6));
+        b.setLayoutParams(p);
         b.setOnClickListener(l);
         return b;
+    }
+
+    private android.graphics.drawable.GradientDrawable box(int fill, int line) {
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setColor(fill);
+        g.setCornerRadius(dp(14));
+        g.setStroke(dp(1), line);
+        return g;
+    }
+
+    private android.graphics.Typeface face(String weight) {
+        try { return android.graphics.Typeface.createFromAsset(getAssets(), "fonts/Thmanyah-" + weight + ".otf"); } catch (RuntimeException e) { return android.graphics.Typeface.DEFAULT; }
     }
 }

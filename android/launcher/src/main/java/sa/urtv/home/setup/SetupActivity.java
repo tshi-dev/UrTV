@@ -461,12 +461,13 @@ public class SetupActivity extends Activity {
         return -1;
     }
 
-    /** every second while the work is shown: only the elapsed time moves */
+    /** every second while the work is shown: only the elapsed time moves; and the remote's trial, when it began after this screen was in front again (Android 13: its page never came, the person saw «جارٍ الإعداد» until its time was over) */
     private final Runnable secondTick = new Runnable() {
         @Override public void run() {
             SetupRunner r = SetupRunner.get();
             if (progress != null && mode.equals("progress") && r.running()) {
                 progress.tick(elapsedText(r, false));
+                if (resumedNow && HomeTrial.LIVE.live()) TrialActivity.open(SetupActivity.this);
                 clock.postDelayed(this, 1000);
             } else ticking = false;
         }

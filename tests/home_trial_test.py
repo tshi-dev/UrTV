@@ -106,5 +106,9 @@ check("a model of home-keep.txt where ours was the home before: a setup moves no
 check("ours picked by hand on a TV that never tried its remote: the trial is offered, and passes", g("HAND_FINE_does") == "ask=true true PASSED again=false ours", g("HAND_FINE_does"))
 check("... ignored, or started with a mouse: Home is passed on from then, and it is not asked again", all(g(f"HAND_FINE_{k}") == "ask=true false NONE again=false pass" for k in ("ignores", "mouse")), g("HAND_FINE_ignores"))
 check("... the remote dies in it: the TV's own home", all(g(f"HAND_{k}_does") == "ask=true false FAILED again=false stock" for k in ("K1_HELPER", "K3_AFTER_HOME")), g("HAND_K1_HELPER_does"))
+setup_page = code(read("SetupActivity.java"))
+check("the trial's page comes also when the trial began after the setup's screen was in front again (Android 13: nobody saw it)",
+      "if (resumedNow && HomeTrial.LIVE.live()) TrialActivity.open(SetupActivity.this);" in setup_page[setup_page.index("Runnable secondTick"):][:600])
+check("the first OK after a mouse starts the trial, it is not spent on leaving the mouse", "go.setFocusableInTouchMode(true);" in act)
 print("ALL PASS" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)
