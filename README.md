@@ -162,6 +162,8 @@ The code is MIT. The games' content (the banks, prompts, puzzles and packs of th
 
 ## Credits
 
+**شكرًا** to everyone who sent code, ideas and reports: [docs/THANKS.md](docs/THANKS.md).
+
 UrTV is MIT-licensed; the launcher is adapted from tv-home (MIT).
 
 Photos: Unsplash photographers, listed in [docs/PHOTO-CREDITS.md](docs/PHOTO-CREDITS.md). Fonts: Thmanyah, and

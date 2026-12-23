@@ -36,6 +36,7 @@ Every guide to UrTV. The guides sit directly in this folder; developer and teste
 | [TILAWAH.md](TILAWAH.md) | «تلاوة وأذان»: القرآن والإذاعات والأذان · the Quran, the radio and the adhan |
 | [QUIZ.md](QUIZ.md) · [DOMINO.md](DOMINO.md) · [GAMES-PARTY.md](GAMES-PARTY.md) | الألعاب العائلية · the family games |
 | [ENGLISH.md](ENGLISH.md) | الواجهة الإنجليزية · the English interface |
+| [THANKS.md](THANKS.md) | شكرًا لمن ساعد · people who helped |
 | [PHOTO-CREDITS.md](PHOTO-CREDITS.md) | مصادر الصور · photo credits |
 
 ## للمطوّرين · For developers
