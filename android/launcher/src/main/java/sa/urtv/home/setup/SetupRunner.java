@@ -94,6 +94,8 @@ final class SetupRunner {
         void spawn(Runnable job);
         /** After EVERY end of a run, when its connection is closed (4.4: the ADB key is kept between the steps, SetupSession.keepKey; undone() deletes it). */
         void finished();
+        /** 4.4: a full run ended: what went wrong in it, one line each (ProblemReport); {@code whole}: its own report was written. Only sent when the person said yes */
+        default void trouble(String wrong, boolean whole) { }
         /** 4.4 review F20: «تراجع» ended and its step is done: the ADB key goes now (SetupSession.dropKey), unless something still waits for it. */
         default void undone() { }
         /**
@@ -858,6 +860,7 @@ final class SetupRunner {
 
     private void run(Kind k, Options o, Host host, String[] resumeAt, boolean ask) {
         End e;
+        String crash = null;
         boolean complete = false;
         try {
             e = runSteps(k, o, host, resumeAt, ask);
@@ -879,6 +882,7 @@ final class SetupRunner {
             synchronized (this) { why = promptAbort; promptAbort = null; }
             e = new End(why != null && AdbClient.cancelled(ex.getMessage()) ? why : cutText(ex.getMessage(), host.store()), true);
         } catch (RuntimeException ex) {
+            crash = ProblemReport.crash(ex);
             e = new End("حدث خطأ غير متوقع، ما غيّرنا شيئاً بعده. جرّب «تراجع» ثم أعد.", true);
         }
         if (k == Kind.FULL && e != null && !e.wifi) {   // 4.4 (R2): the end is kept, so a run that ended while nobody looked (a boot, the app closed) is still said
@@ -895,6 +899,14 @@ final class SetupRunner {
             } catch (IOException ignored) { }
         }
         try { host.finished(); } catch (RuntimeException ignored) { }
+        if (k == Kind.FULL && e != null && !e.wifi) {
+            try {
+                Step rep = step("report");
+                HomeTrust t = HomeTrust.read(host.store().get(HomeTrust.DEBT), host.store().get(HomeTrust.FILE), HomeTrust.of(HomeTrust.State.NONE));
+                String wrong = ProblemReport.wrong(e, steps(), t.state, crash);
+                if (!wrong.isEmpty()) host.trouble(wrong, rep != null && rep.state == State.DONE);
+            } catch (RuntimeException ignored) { }   // a report is never worth a run
+        }
         boolean undone;
         synchronized (this) { undone = k == Kind.UNDO && complete && !steps.isEmpty() && steps.get(0).state == State.DONE; }
         if (undone) { try { host.undone(); } catch (RuntimeException ignored) { } }

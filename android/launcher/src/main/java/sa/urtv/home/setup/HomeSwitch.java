@@ -134,7 +134,11 @@ final class HomeSwitch {
         Set<String> off = e.packages("pm list packages -d");
         if (off == null) return false;
         String h = e.resolveHome();
-        if (SetupEngine.realHome(h) && !pkg(h).equals(pkg(s.home)) && (s.home.isEmpty() || !pkg(h).equals(back))) return !off.contains(stockPkg);   // not ours: it stays
+        if (SetupEngine.realHome(h) && !pkg(h).equals(pkg(s.home)) && (s.home.isEmpty() || !pkg(h).equals(back))) {   // not ours: it stays
+            // 4.4 (R-611): from Android 12 on the TV may open its own home while the role is still ours: the role goes back to the home that opens already
+            if (pkg(h).equals(back) && !off.contains(back) && SetupEngine.SELF.equals(e.roleHolder())) e.run("cmd role add-role-holder --user 0 android.app.role.HOME " + back);
+            return !off.contains(stockPkg);
+        }
         // before Home is moved the TV's own home must be on and seen in front; else ours stays where it is (never a TV with no home that works)
         if (off.contains(back) || !pkg(h).equals(back) && !e.opens(back, stock)) { stockShut = true; return false; }
         e.run(RescueHome.DISARM);   // 4.4 (R7): the stock home is back, the fallback home is not needed

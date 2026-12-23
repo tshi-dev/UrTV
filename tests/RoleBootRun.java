@@ -41,6 +41,8 @@ public final class RoleBootRun {
         check("R-592: ours, the chooser, the setup wizard, a settings stand-in, nobody: nobody took it", RoleBootRule.took(me, "x.Main", me, false, false, left, 7, min) == RoleBootRule.NOBODY && RoleBootRule.took(w, "x.Main", me, true, false, left, 7, min) == RoleBootRule.NOBODY
               && RoleBootRule.took("android", "com.android.internal.app.ResolverActivity", me, true, false, left, 7, min) == RoleBootRule.NOBODY
               && RoleBootRule.took("com.android.settings", "com.android.settings.FallbackHome", me, true, false, left, 7, min) == RoleBootRule.NOBODY && RoleBootRule.took(null, null, me, false, false, left, 7, min) == RoleBootRule.NOBODY);
+        check("R-609: Android 8 and 9 name the TV's own home also when it was given to ours: the same name as when the trial passed is no loss; another one is, and from Android 10 the role says it",
+              RoleBootRule.neverOurs(26, g, g) && RoleBootRule.neverOurs(28, g, g) && !RoleBootRule.neverOurs(28, "x.other", g) && !RoleBootRule.neverOurs(28, g, "") && !RoleBootRule.neverOurs(28, "", "") && !RoleBootRule.neverOurs(28, g, null) && !RoleBootRule.neverOurs(29, g, g));
         RoleBootRule.Proof p = new RoleBootRule.Proof();
         p.shown(); p.found(p.look());
         boolean held = p.holds();

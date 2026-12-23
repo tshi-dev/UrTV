@@ -118,6 +118,8 @@ public class ExtrasA11yService extends AccessibilityService {
         keyChoices = KeyApps.parse(getSharedPreferences("extras", MODE_PRIVATE).getString(ExtrasWords.KEY_APPS, ""));
         stockPackages = HomeWatch.packages(stockHomes);
         trust.off();
+        starting = true;
+        early = false;
         toldTake = toldFilter = false;
         askTrust(0);   // 4.4: until our home's word came, the key filter, the watch and the catch are off
         awake = screenOn();
@@ -270,6 +272,7 @@ public class ExtrasA11yService extends AccessibilityService {
             main.post(() -> {
                 if (running != this || !trust.answer(ask, said, take, filter, android.os.SystemClock.elapsedRealtime())) return;   // too late, or a newer question goes on
                 trusted();
+                if (said) { if (early && mayTake() && watchOn(this) && (wanted(this) || oursChosen())) bringOurs(21); starting = early = false; }
                 trustLater(said, again);
             });
         }, "extras-trust").start();
@@ -324,6 +327,11 @@ public class ExtrasA11yService extends AccessibilityService {
     private static final Object WAKE_LOOK = new Object();
     /** the stock home came while the screen was off: ours comes when it is on, if the stock one is still in front */
     private boolean owed;
+    /**
+     * 4.4 (R-610): the TV starts, its own home comes, and our home's word (may ours be the home?) is still on its way: half a second on a slow TV. The look was «off» then and nobody looked
+     * again, so the TV stayed on its own home until the first Home press. {@code starting}: no word yet since we started; {@code early}: its home came meanwhile and is still in front
+     */
+    private boolean starting, early;
 
     /** the screen is on (a screensaver counts): our home is never brought to the front of a TV that sleeps, some wake up for it */
     private boolean screenOn() {
@@ -458,7 +466,7 @@ public class ExtrasA11yService extends AccessibilityService {
         String pkg = e.getPackageName().toString(), cls = e.getClassName() == null ? null : e.getClassName().toString();
         if (system(pkg)) return;   // a volume bar or a system dialog over the app: the app in front did not change
         boolean keyboard = pinWatch.on() && keyboard(pkg);
-        if (!keyboard) lastPkg = pkg;
+        if (!keyboard) { lastPkg = pkg; early = false; }
         String before = prevPkg;   // 4.4 R2g: the app in front before this window (kept in memory only, never logged)
         if (!stockPackages.contains(pkg)) prevPkg = pkg;
         long t = System.currentTimeMillis();
@@ -488,6 +496,7 @@ public class ExtrasA11yService extends AccessibilityService {
         long now = System.currentTimeMillis();
         boolean fight = before == null || before.equals(HOME_PKG);   // 4.4 R2g: the stock home over OUR home is a fight; over another app, the person's press
         boolean bring = homeScreen && watch.decide(on, pkg, cls, stockHomes, chosen || wantedNow, now, fight);
+        early = starting && homeScreen && !bring;
         watchLog(fight ? 23 : 24);
         // fixed words only (the log never names a package or a class): which rule matched, then the decision
         watchLog(stockHomes.contains(pkg + "/" + cls) ? 6 : homeScreen ? 7 : 8);

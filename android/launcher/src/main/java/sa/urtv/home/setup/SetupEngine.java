@@ -175,7 +175,7 @@ final class SetupEngine {
     /** What Home resolves to now («pkg/.Activity»), or «» when the TV said nothing. */
     String resolveHome() throws IOException { return lastLine(text(RESOLVE_HOME)); }
 
-    private String roleHolder() throws IOException {
+    String roleHolder() throws IOException {
         String l = text(ROLE_HOLDERS).trim().split("\n")[0].trim();
         return PKG.matcher(l).matches() ? l : "";
     }
@@ -192,9 +192,18 @@ final class SetupEngine {
 
     // ---- 1. the checks --------------------------------------------------------------------------------------------------------------
 
+    /** the TV's Android version; asked when it is not known yet: a run that goes on after a restart, and the undo, do not start with the checks (4.4, R-608) */
+    private int sdk() throws IOException {
+        if (sdk == 0) {
+            String t = lastLine(text("getprop ro.build.version.sdk")).replaceAll("[^0-9]", "");
+            sdk = t.isEmpty() ? 0 : Integer.parseInt(t);
+        }
+        return sdk;
+    }
+
     Result precheck() throws IOException {
-        String sdkText = lastLine(text("getprop ro.build.version.sdk")).replaceAll("[^0-9]", "");
-        sdk = sdkText.isEmpty() ? 0 : Integer.parseInt(sdkText);
+        sdk = 0;
+        sdk();
         String features = text("pm list features");
         if (!features.contains("feature:")) return failed("لم يقل التلفزيون ما هو (قائمة مزاياه جاءت فارغة)، فما غيّرنا شيئاً. انتظر دقيقة وجرّب مرة ثانية.");
         if (!features.contains("feature:android.software.leanback")) return failed("هذا الجهاز مو تلفزيون أندرويد (ما فيه leanback)، فما غيّرنا شيئاً.");
@@ -216,7 +225,7 @@ final class SetupEngine {
     Result grants() throws IOException {
         List<String> bad = new ArrayList<>();
         if (sh.run("pm grant " + SELF + " android.permission.ACCESS_FINE_LOCATION").code != 0) bad.add("الموقع");
-        if (sdk >= 31) {
+        if (sdk() >= 31) {
             // exact alarms for the adhan; the mode it had is kept once, so the undo gives back that and nothing else
             String was = modeOf(text("appops get " + SELF + " SCHEDULE_EXACT_ALARM"));
             if (!was.equals("allow")) {
@@ -228,6 +237,7 @@ final class SetupEngine {
         }
         // «install unknown apps» for the TV's own update: the mode it had is kept once, and only Android's own default is replaced
         String saved = store.get("install-appop.txt");
+        if (sdk() == KILLS) return grantsSaid(bad);   // asked at the first update there, by Android itself
         if (saved == null || saved.trim().isEmpty()) {
             String mode = modeOf(text("appops get " + SELF + " REQUEST_INSTALL_PACKAGES"));
             if (!mode.isEmpty()) { store.put("install-appop.txt", mode + "\n"); saved = mode; }
@@ -236,6 +246,11 @@ final class SetupEngine {
             sh.run("appops set " + SELF + " REQUEST_INSTALL_PACKAGES allow");
             if (!modeOf(text("appops get " + SELF + " REQUEST_INSTALL_PACKAGES")).equals("allow")) bad.add("تثبيت التحديثات");
         }
+        return grantsSaid(bad);
+    }
+    /** 4.4 (R-608): Android 11 alone kills an app the moment this permission of it changes («REQUEST_INSTALL_PACKAGES changed»): the setup ended there, in its middle, and so did the undo */
+    static final int KILLS = 30;
+    private Result grantsSaid(List<String> bad) {
         if (!bad.isEmpty()) return failed("لم يقبل التلفزيون بعض الأذونات (" + String.join("، ", bad) + "). أكمل الإعداد؛ تلك الميزات قد لا تعمل.");
         return done("أعطينا تلفزيونك الأذونات اللازمة.");
     }
@@ -429,7 +444,7 @@ final class SetupEngine {
     /** Home is given to ours, on what the caller saw. STOPPED: ours may not be the home (any more), or somebody chose another; what was sent already is given back where ours may not stay */
     private HomeSwitch.Give giveUs(HomeSwitch.Seen s) throws IOException {
         if (!(trialId.isEmpty() ? s.trust.mayTake() : s.trust.live(trialId))) return HomeSwitch.Give.STOPPED;
-        HomeSwitch.Give g = homes.give(s, sdk > 0 && sdk < 29);
+        HomeSwitch.Give g = homes.give(s, sdk() > 0 && sdk() < 29);
         if (g == HomeSwitch.Give.CUT || g == HomeSwitch.Give.STOPPED && !KEEP_STOCK_ON) { rescueBack(seen("")); return HomeSwitch.Give.STOPPED; }   // (the old switch has the stock home off by now)
         return g;
     }
@@ -1297,7 +1312,7 @@ final class SetupEngine {
             store.put("exact-alarm-appop.txt", "");
         }
         String mode = store.get("install-appop.txt");
-        if (mode != null && mode.trim().matches("allow|ignore|deny|default|foreground")) sh.run("appops set " + SELF + " REQUEST_INSTALL_PACKAGES " + mode.trim());
+        if (sdk() != KILLS && mode != null && mode.trim().matches("allow|ignore|deny|default|foreground")) sh.run("appops set " + SELF + " REQUEST_INSTALL_PACKAGES " + mode.trim());
         // TCL's auto-start, back to what each op had (autostart-before.txt)
         new SetupPrep(sh, store, out).autostartUndo();
         // the screensaver timeout a measurement stretched (a run cut while it was), and what this setup installed (installed-by-us.txt): only that is removed

@@ -18,13 +18,16 @@ final class ClearGuard {
 
     private ClearGuard() { }
 
-    /** one fixed shape for every TV (PairGuard.shape: numbers and a run of names), or the add-on's route would refuse it: the trial's number in digits, and never one name alone */
+    /**
+     * The number is written by the timer itself, once it has a session of its own, and the line waits for it: before (R-612) a slow TV closed the line first and took the timer with it.
+     * One fixed shape for every TV (PairGuard.shape: numbers and a run of names), or the add-on's route would refuse it: the trial's number in digits, and never one name alone
+     */
     static String command(String trial, List<String> apps) {
         String id = number(trial);
         List<String> pkgs = new ArrayList<>(apps);
         if (pkgs.size() == 1) pkgs.add(pkgs.get(0));
-        return "echo " + id + " > " + FILE + "; setsid sh -c 'sleep " + SECONDS + "; if [ \"$(cat " + FILE + ")\" = " + id + " ]; then for p in " + String.join(" ", pkgs)
-            + "; do pm enable --user 0 $p; done; fi' > /dev/null 2>&1 < /dev/null & cat " + FILE;
+        return TAKE + "; setsid sh -c 'echo " + id + " > " + FILE + "; sleep " + SECONDS + "; if [ \"$(cat " + FILE + ")\" = " + id + " ]; then for p in " + String.join(" ", pkgs)
+            + "; do pm enable --user 0 $p; done; fi' > /dev/null 2>&1 < /dev/null & for i in 1 2 3 4 5 6; do if [ \"$(cat " + FILE + " 2> /dev/null)\" = " + id + " ]; then break; fi; sleep 1; done; cat " + FILE;
     }
 
     static String number(String trial) { return String.valueOf(trial.hashCode() & 0x7fffffff); }

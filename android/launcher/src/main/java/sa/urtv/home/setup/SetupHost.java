@@ -50,6 +50,11 @@ final class SetupHost implements SetupRunner.Host {
         SetupHook.tellWatchNow(app);   // 4.4 (step 88): after every end the add-on hears HOME_WANTED as it is now (set by a confirmed switch, cleared by «تراجع»)
     }
 
+    @Override public void trouble(final String wrong, final boolean whole) {
+        Thread t = new Thread(() -> ProblemSender.note(app, wrong, whole), "problem-report");
+        t.setDaemon(true); t.start();
+    }
+
     @Override public void undone() { HomeState.paid(app); HomeState.clear(app); SetupSession.dropKey(app); }
 
     /**
@@ -60,7 +65,11 @@ final class SetupHost implements SetupRunner.Host {
     @Override public boolean trialArm(String id, long ms) { return HomeState.extend(app, id, ms); }
     @Override public String trialStart(long ms) { return HomeState.begin(app, ms); }
     @Override public boolean trialNote(String id, String key, String value) { return HomeState.field(app, id, key, value); }
-    @Override public boolean trialPass(String id) { return HomeState.pass(app, id); }
+    @Override public boolean trialPass(String id) {
+        if (!HomeState.pass(app, id)) return false;
+        SetupHook.passed(app);
+        return true;
+    }
     @Override public void trialFail(String id, String step) { HomeState.fail(app, id, step); }
     @Override public void trialNotTaken() { HomeState.asked(app); Rescue.openStock(app); }
 
