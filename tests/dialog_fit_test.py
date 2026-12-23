@@ -56,6 +56,16 @@ check("fitList: the list's rows are measured at its width and its height set by 
       and "if (h < 0) return;" in fit and "lp.height = h;" in fit and "lv.setLayoutParams(lp);" in fit)
 check("fitList: a dialog with no rows (no team followed yet) is left as it is", "if (lv == null || save == null) return;" in fit)
 
+# 24 Dec 2026 (R-682): no narrow box with empty sides: every dialog of the app is the wide box, made in one place
+wb, box, cover = ((APP / f).read_text(encoding="utf-8") for f in ("WordsBuilder.java", "WideBox.java", "UpdateCover.java"))
+check("every dialog is laid out by the one shared box; only the three with a wide page of their own (and super.whole()) keep the title above it",
+      "if (!whole) WideBox.lay(d, look, title, message, icon, panel, list);" in wb and st.count(".whole()") == 4
+      and not [f.name for f in APP.rglob("*.java") if f.name != "WordsBuilder.java" and re.search(r"new (android\.app\.)?AlertDialog\.Builder\(|new Dialog\(", f.read_text(encoding="utf-8"))], st.count(".whole()"))
+check("the box moves the dialog's own buttons (never copies), hides their old row, and gives the first focus back",
+      "((ViewGroup) b.getParent()).removeView(b);" in box and "bar.setVisibility(View.GONE);" in box and "focus.requestFocus();" in box and "setOnClickListener" not in box)
+check("its width and height are DialogFit's", "DialogFit.width(dm.widthPixels, dm.density)" in box and "DialogFit.boxHeight(" in box)
+check("the update cover is the same box", "WideBox.question(this, look," in cover and "WideBox.width(this)" in cover)
+
 if not shutil.which("javac"):
     print("SKIP dialog fit: no javac here")
     sys.exit(1 if failed else 0)
