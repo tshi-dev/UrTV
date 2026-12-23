@@ -124,12 +124,15 @@ final class HomeTrial {
             String broke = proof(h, c);
             if (broke != null) return failed(c, broke, BACK);
             armed = false;
-            c.engine.confirmTrial();
-            SetupRunner.clearPassed(c);
+            try {
+                c.engine.confirmTrial();
+                SetupRunner.clearPassed(c);
+            } catch (IOException e) { c.out.line(PASSED); throw e; }   // it passed: only the last words to the TV did not arrive, the next setup says them (SetupRunner.clearedBefore)
             c.runner.wantScreen();
             return said(c, SetupEngine.Status.DONE, PASSED);
         } catch (IOException | RuntimeException e) {
             if (armed) h.trialFail(id, "adb");
+            if (armed && c.cleared != null) c.out.line(SetupRunner.KEEP_USB);
             throw e;
         } finally {
             set(Stage.NONE, 0);
@@ -142,7 +145,7 @@ final class HomeTrial {
         if (c != null) {   // the remote works on our home: now the extra apps go off, and everything after this asks the remote again without them
             set(Stage.WORKING, 0);
             if (!h.trialArm(id, WATCH_MS)) return "arm";
-            SetupRunner.clearApps(c);
+            SetupRunner.clearApps(c, id, WATCH_MS);
             if (!c.engine.trust().live(id)) return "clear";   // the rescue ended it meanwhile
         }
         Answer a = wait(Stage.HOME, HOME_MS, h, true);
@@ -205,7 +208,8 @@ final class HomeTrial {
     private SetupEngine.Result failed(SetupRunner.Context c, String step, String why) throws IOException {
         c.host.trialFail(id, step);            // FAILED is written, the add-on told, the TV's own home opened, and the rescue goes on by itself from here
         c.runner.wantScreen();
-        c.engine.rescueBack();             // the same give-back at once over the connection that is open now
+        SetupEngine.Result back = c.engine.rescueBack();   // the same give-back at once over the connection that is open now
+        if (c.cleared != null && back.status != SetupEngine.Status.DONE && c.engine.trust().owed()) c.out.line(SetupRunner.KEEP_USB);
         return said(c, SetupEngine.Status.FAILED, why);
     }
 

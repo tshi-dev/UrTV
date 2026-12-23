@@ -243,8 +243,8 @@ final class SetupEngine {
     // ---- 3. the safe list (optimize/disable.sh) -------------------------------------------------------------------------------------
 
     /**
-     * 4.4 (the owner, 23 Dec 2026: the extra apps have to go on every TV): only where our home may be the TV's home, and for a new user inside the remote's trial (SetupRunner.clearApps):
-     * the remote is asked again after it, and a trial that does not pass turns every one of them on again (rescueBack).
+     * 4.4 (the owner, 23 Dec 2026: the extra apps have to go on every TV): on a firmware we have not tested only inside the remote's trial (SetupRunner.clearApps): the remote is asked
+     * again after it, and a trial that does not pass turns every one of them on again (rescueBack). Outside a trial nobody would ask the remote, so nothing goes off there.
      */
     Result debloat() throws IOException {
         List<String> pkgs = filterSafe(SetupLists.SAFE);
@@ -253,6 +253,9 @@ final class SetupEngine {
             return failed("لم يقل التلفزيون أي التطبيقات عنده وأيها موقوف أصلاً، فما أوقفنا شيئاً (ما نقدر نرجعها بدقة). جرّب مرة ثانية.");
         }
         healKept(wasOff);
+        if (ClearGuard.trial(trust()).isEmpty() && !testedFirmware()) return done(HomeKeep.NOT_TESTED);   // done, not «left»: there is nothing for the person to go back to
+        Set<String> came = SetupPrep.section(store.get(SetupPrep.BACKUP), "disabled packages");   // off when the TV came to us and on now: somebody wanted it on, and the ledger would not name it (ledgerText)
+        pkgs.removeAll(came);
         List<String> intended = new ArrayList<>();
         for (String p : pkgs) if (installed.contains(p) && !wasOff.contains(p)) intended.add(p);
         if (!intended.isEmpty()) {   // disable.sh's handler guard (4.4): what opens the TV's Settings, channels or inputs stays on
@@ -987,7 +990,7 @@ final class SetupEngine {
     /** Android's own answer to this app (its list of running services), where the setup runs on the TV: Android 8 writes no «Bound services» line, and a second service stands on a line of its own */
     static volatile java.util.function.BooleanSupplier runsHere = () -> false;
 
-    private static boolean watchRuns(String line) { return sa.urtv.home.ExtrasWords.bound(line) || runsHere.getAsBoolean(); }
+    static boolean watchRuns(String line) { return sa.urtv.home.ExtrasWords.bound(line) || runsHere.getAsBoolean(); }
 
     boolean boundWithin(int ms) throws IOException {
         for (int waited = 0; ; waited += 1000) {

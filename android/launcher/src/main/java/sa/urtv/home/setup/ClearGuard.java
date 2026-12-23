@@ -7,12 +7,13 @@ import java.util.List;
 /**
  * 4.4: the way back for the apps that go off inside the remote's trial. Only adb can turn an app on again, so when the connection is lost right after they went off, on a TV whose
  * remote needs one of them, nobody could give the remote back. So before the first of them goes off, the TV's own shell gets a timer that turns them on again by itself; a trial
- * that passed takes it back. The timer lives in a process of the TV: a start of the TV ends it, and then the rescue's own try over adb comes (RescueBootReceiver).
+ * that passed takes it back. The timer lives in a process of the TV's adb: it goes on when the connection or our process is lost. A start of
+ * the TV, or «USB debugging» switched off, ends it; then the rescue's own tries over adb are what is left (RescueBootReceiver, SetupRecovery), so the person is told to keep it on.
  * It reads the trial's number when it wakes up: a timer of an older trial does nothing in a newer one. No Android in here.
  */
 final class ClearGuard {
-    /** longer than everything the person can take after the apps went off */
-    static final int SECONDS = 900;
+    /** longer than everything after the apps went off: the stages of HomeTrial (900 s with the extra time) and the clearing itself (240 s) */
+    static final int SECONDS = 1200;
     static final String FILE = "/data/local/tmp/urtv-apps-back", TAKE = "rm -f " + FILE;
 
     private ClearGuard() { }
@@ -34,7 +35,11 @@ final class ClearGuard {
     /** false: the TV did not take the timer, so nothing may go off */
     static boolean set(SetupEngine.Shell sh, String id, List<String> pkgs) throws IOException {
         for (String p : pkgs) if (!p.matches("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)+")) return false;
-        return number(id).equals(sh.run(command(id, pkgs)).output.trim());
+        try {
+            return number(id).equals(sh.run(command(id, pkgs)).output.trim());
+        } catch (IOException e) {   // an add-on of before 4.4 refuses the line, or adb is gone: nothing is off yet, and it stays so
+            return false;
+        }
     }
 
     /**

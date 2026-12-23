@@ -33,7 +33,7 @@ check("what changes more of the TV than our apps comes after the home step", pla
 check("... and waits when the remote did not prove itself", all(re.search(rf'new Def\("{x}", true, c -> !?proved\(c\)', runner) for x in ("safe", "community", "tweaks")) and 'HomeTrust.State.FAILED ? waits()' in runner)
 rows = [l for l in (ROOT / "optimize/lists/tested-tvs.txt").read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")]
 check("no firmware is listed as tested: the scripts of a computer turn apps off without asking the remote again", not rows, rows)
-clear = trial.index("SetupRunner.clearApps(c);")
+clear = trial.index("SetupRunner.clearApps(c, id, WATCH_MS);")
 check("the extra apps go off inside the trial only: after the first squares, before Home and the two later rounds of squares, and never in a trial by hand", trial.index("wait(Stage.KEYS, ") < clear < trial.index("wait(Stage.HOME, ") < trial.index("wait(Stage.KEYS_AFTER, ") < trial.index("wait(Stage.KEYS_LATE, ") and trial.count("clearApps(") == 1 and "if (c != null) {" in trial[:clear])
 check("both lists turn apps off through ClearGuard: the TV's own timer first, then only while the trial goes on", all("ClearGuard.set(" in s and s.index("ClearGuard.set(") < s.index("ClearGuard.off(") for s in (code(read("SetupEngine.java")), code(read("SetupCommunity.java")))))
 
@@ -88,6 +88,7 @@ for k, what in WHAT.items():
     check(f"{k}: nothing of the TV is turned off before the first squares were done, or without the TV's own timer", f.get("early") == "0" and (int(f.get("vendorOff", -1)) == 0) == (k in ("K1_HELPER", "K5_HANG")), s)
     print(f"     {k}: " + "; ".join(f"{c} {v}" for c, v in t.items()))
 check("a remote that needs one of the extra apps: all of them come back with the TV's own home; the next trial leaves them on and passes", g("NEEDS_APP") == "stock DONE more=0 ours", g("NEEDS_APP"))
+check("passed, but the adb was gone before the timer was taken back: the apps are on, and the next setup only puts the list right: nothing goes off without a trial", g("PASS_CUT") == "seen=true off=0 listed=17 then=DONE,DONE,0 more=0 mark=ok file=[]", g("PASS_CUT"))
 check("a TV that does not take the timer: no app goes off", g("NO_TIMER") == "DONE off=0 ours", g("NO_TIMER"))
 check("K8, an hour after a passed trial: three short starts bring the plain page, its button gives the TV's own home back", g("LATE") == "dead held_after=3 page=true then=FAILED home=true front=true", g("LATE"))
 check("... and with the adb gone: ours holds Home and passes the press on", g("LATECUT") == "FAILED holds=true press=true front=true", g("LATECUT"))
