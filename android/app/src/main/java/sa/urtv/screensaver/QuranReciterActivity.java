@@ -89,7 +89,7 @@ public class QuranReciterActivity extends ChoiceActivity {
         if (store == null) { toast(S.t("قريبًا")); return; }
         if (byPhones()) {
             int n = ReciterGame.QUESTIONS[chips.picked("count")];
-            enough(n, 1, () -> { if (phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY) { beginPhones(phones.room.names().toArray(new String[0])); return; } if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); });
+            enough(n, 1, () -> { if (allHere()) { beginPhones(phones.room.names().toArray(new String[0])); return; } closePhones(); if (openPhones()) { screen = Screen.LOBBY; phoneLobby = true; } else screen = Screen.SETUP; redraw(); });
             return;
         }
         closePhones(); int s = remoteSides(), n = s == 1 ? ReciterGame.QUESTIONS[chips.picked("count")] : ReciterGame.EACH[chips.picked("each")] * s;
@@ -108,7 +108,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     private void beginRemote(int n) {
         sides(n); if (n == 1) { names[0] = S.t("أنت"); men[0] = new int[] {GamePeople.seat(0)}; people = true; }
         int each = n == 1 ? need : Math.max(1, Math.min(ReciterGame.EACH[chips.picked("each")], need / n));
-        round(); toTurns(new TeamTurns(n, each, null, 0));
+        round(); toTurns(new TeamTurns(n, each, null, 0), 0);
         ask(null);
     }
     private void round() { askMs = ReciterGame.SECONDS[chips.picked("time")] * 1000L; right = 0; sent = ""; lastReciter = ""; score = new GameScore(names.length); }
@@ -132,13 +132,13 @@ public class QuranReciterActivity extends ChoiceActivity {
     @Override protected void onSwitched(String[] seats) {
         boolean done = screen == Screen.ANSWER; int n = names.length;
         if (seats != null) {
-            int left = turns.sides * turns.each - turns.asked - (done ? 1 : 0), more = turns.draw() ? 1 : ReciterGame.eachFrom(Math.max(0, left), n), index = (turns.asked + (done ? 1 : 0)) / n;
-            if (left <= 0) { toEnd(); return; }
+            int more = turns.forAll(), over = over() + (done ? 1 : 0); boolean[] drawn = turns.drawn();
             if (people) { names = seats; for (int i = 0; i < n; i++) men[i] = new int[] {phones.room.look(i)}; }
-            sent = ""; toPhones(new ReciterGame(seats.length, people ? 0 : n, index + more, score.points, index));
+            sent = ""; toPhones(new ReciterGame(seats.length, people ? 0 : n, over + more, score.points, over)); game.drawn = drawn;
+            if (more == 0) { toEnd(); return; }   // the last answer was on the screen: the phones that came in get the result
         } else {
             int left = game.total - game.index - (done ? 1 : 0); if (left <= 0) { toEnd(); return; }
-            toTurns(new TeamTurns(n, Math.max(1, Math.min(ReciterGame.eachFrom(left, n), store.pack.coming(easy()) / n)), score.points, 0));
+            toTurns(new TeamTurns(n, Math.max(1, Math.min(ReciterGame.eachFrom(left, n), store.pack.coming(easy()) / n)), score.points, 0), over() + (done ? 1 : 0));
         }
         ask(done ? null : q);   // the question in hand is asked again, no other
     }
@@ -265,7 +265,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     // ---------------------------------------------------------------- drawing
 
     @Override protected int dark() { return DARK; }
-    private String round1() { return S.t("المقطع %s من %s", num(Math.min(total, (turns != null ? turns.asked : game.index) + 1)), num(total)); }
+    private String round1() { return S.t("المقطع %s من %s", num(number()), num(total)); }
     private void badge() {
         if (turns != null && turns.draw()) return;
         badge(round1());
