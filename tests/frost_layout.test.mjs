@@ -79,6 +79,30 @@ for (const file of ['tv.html', 'tv-en.html']) {
   check(`${file} strip: the focused card keeps its corners and its box (no scale out of its place)`, foc.lf[0] && foc.radius[0] === strip.radius[0]
     && foc.transform[0] === 'none' && JSON.stringify(foc.cards) === JSON.stringify(strip.cards), JSON.stringify([foc.lf, foc.radius, strip.radius, foc.transform, foc.cards, strip.cards]));
 
+  // a card's data that comes late: the page says the cards' new places on its console, and the launcher's glass is asked for at that word (CardFrost.SAID, perf_frost_test.py)
+  const ctx = await browser.newContext({ viewport: { width: 268, height: 420 }, deviceScaleFactor: 2 });
+  const day = k => new Date(AT + k * 864e5).toISOString().slice(0, 10);
+  const wx = { current: { temperature_2m: 14, weather_code: 0, is_day: 1, relative_humidity_2m: 40, wind_speed_10m: 5 }, daily: { time: [0, 1, 2, 3, 4, 5].map(day), weather_code: Array(6).fill(0), temperature_2m_max: Array(6).fill(21), temperature_2m_min: Array(6).fill(9) },
+    hourly: { time: Array.from({ length: 48 }, (_, i) => day(Math.floor(i / 24)) + 'T' + String(i % 24).padStart(2, '0') + ':00'), weather_code: Array(48).fill(0), temperature_2m: Array(48).fill(12) } };
+  let go;
+  const held = new Promise(r => { go = r; });
+  await ctx.route(/^https?:/, async r => { if (!/open-meteo/.test(r.request().url())) return r.abort(); await held; await r.fulfill({ json: wx, headers: { 'Access-Control-Allow-Origin': '*' } }).catch(() => {}); });
+  const p = await ctx.newPage(), said = [];
+  await p.clock.setFixedTime(AT);
+  p.on('console', m => { if (m.text().startsWith('UrTVRects ')) said.push(JSON.parse(m.text().slice(10)).cards); });
+  await p.goto('file://' + path.join(ROOT, 'dist', file) + `#lat=24.7&lon=46.7&city=x&widget=1&frost=1&u=${U}&home_panel=hourly,verse&${LIGHT}`);
+  await p.waitForSelector('.week li', { timeout: 8000 });
+  await p.waitForTimeout(1500);
+  const empty = said[said.length - 1], n = said.length;
+  go();
+  await p.waitForFunction(() => /12/.test(document.querySelector('.week').textContent) && document.querySelector('.week').textContent.length > 40, null, { timeout: 8000 }).catch(() => {});
+  await p.waitForTimeout(400);
+  const now = await p.evaluate(() => cardRects().split(';').map(x => x.split(',').map(Number))), full = said[said.length - 1];
+  check(`${file}: the hours come late: their card grows, and the page says its new place at once`, empty && full && said.length > n && full[0][3] - full[0][1] > empty[0][3] - empty[0][1] + 10 && JSON.stringify(full) === JSON.stringify(now), JSON.stringify([empty, full, now]));
+  const m = said.length;
+  await p.waitForTimeout(1500);
+  check(`${file}: nothing moves: nothing said`, said.length === m, JSON.stringify(said.slice(m)));
+  await ctx.close();
 }
 await browser.close();
 console.log(failed ? `${failed} failed` : 'all passed');

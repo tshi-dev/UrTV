@@ -16,6 +16,12 @@ public final class PerfFrostRun {
         }
         System.out.println(what + "=" + drawn);
     }
+    /** the page wrote a line on its console, between two looks */
+    static void said(String what, String line) {
+        if (web.client != null) web.client.onConsoleMessage(new android.webkit.ConsoleMessage(line));
+        System.out.println(what + "=" + (frost.dirty ? 1 : 0));
+        if (frost.dirty) { frost.dirty = false; frost.onDraw(new Canvas()); }
+    }
     public static void main(String[] a) {
         web = new android.webkit.WebView();
         new android.widget.FrameLayout().addView(web, 0, new android.widget.FrameLayout.LayoutParams());
@@ -32,5 +38,10 @@ public final class PerfFrostRun {
         frost.y = 40; run("moved", 1);
         frost.trim(); run("after-a-trim", 1);
         run("idle-again", 15);
+        web.answer = "10,10,100,190"; said("data-came", "UrTVRects {\"id\":\"cards\"}");
+        int before = web.asked;
+        said("other-lines", "hello");
+        if (web.asked != before) System.out.println("other-lines=asked");
+        said("said-the-same", "UrTVRects {}");
     }
 }
