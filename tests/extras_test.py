@@ -134,7 +134,7 @@ heal = text(HOME / "A11yHeal.java")
 check("4.4: «turned on but not running» = listed and not bound (Extras.enabled is the service's own answer)", "static boolean listed(Context c) { return A11yList.has(read(c, LIST), TYPE); }" in heal
       and "return A11yList.has(list, TYPE) && Boolean.FALSE.equals(Extras.enabledKnown());" in heal)   # 4.4 (QA-6): only a real «off»
 check("4.4: the offer screen says the one fix (off and on again in «تسهيل الاستخدام»), after our own heal where we may write the list",
-      "if (A11yHeal.listed(this))" in act and 'A11yHeal.check(getApplicationContext(), "fix-offer")' in act and "state.setText(S.tv(STUCK_FIX));" in act and "أطفئها وشغّلها من جديد" in act)
+      "if (A11yHeal.listed(this))" in act and 'A11yHeal.check(getApplicationContext(), "fix-offer")' in act and "tell(S.tv(STUCK_FIX));" in act and "أطفئها وشغّلها من جديد" in act)
 check("4.4: the home's bar says it too (after the TV has been up 90 s, never in kids mode, its own «لاحقاً»), OK heals it or opens the accessibility settings behind the sleep lock",
       "A11yHeal.stuck(this)" in main and "elapsedRealtime() > 90_000" in main and '"extras_later_until"' in main and 'A11yHeal.check(getApplicationContext(), "fix-nudge")' in main
       and "if (nudgeIsExtras) {" in main and "ParentalPolicy.SLEEP_ACCESSIBILITY, new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)" in main)

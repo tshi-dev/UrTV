@@ -14,10 +14,6 @@ final class SideCol {
     static LinearLayout fresh(sa.urtv.home.Box page) {
         LinearLayout side = page.side();
         side.removeAllViews();
-        if (side.getTag() == null) {   // with no button among the words the reading area is a stop by itself, also when there is nothing to scroll: an unseen focus. Only while the words are longer than the box
-            side.setTag(page);
-            page.scroll.getViewTreeObserver().addOnGlobalLayoutListener(() -> { if (!page.scroll.isFocused()) page.scroll.setFocusable(page.scroll.overflows()); });
-        }
         ViewGroup.LayoutParams lp = side.getLayoutParams();
         lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
         side.setLayoutParams(lp);

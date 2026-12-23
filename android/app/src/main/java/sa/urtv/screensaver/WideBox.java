@@ -33,9 +33,10 @@ final class WideBox {
     static void lay(AlertDialog d, GlassStyle.Look look, CharSequence title, CharSequence message, int icon, boolean panel, boolean list) {
         d.create();   // its views, now; show() does not make them again
         ViewGroup content = d.findViewById(android.R.id.content);
-        View own = content.getChildAt(0), had = content.findFocus();
+        View own = content.getChildAt(0);
         Context c = content.getContext();
-        LinearLayout buttons = column(c), box = panel ? new Row(c) : question(c, look, title, message, icon);
+        LinearLayout buttons = column(c);
+        Row box = panel ? new Row(c) : question(c, look, title, message, icon);
         boolean across = panel && !list;   // under a field or a picture the buttons stand side by side (481), else one under the other (485)
         if (across) buttons.setOrientation(LinearLayout.HORIZONTAL);
         Button first = null;
@@ -66,14 +67,15 @@ final class WideBox {
             LinearLayout.LayoutParams under = new LinearLayout.LayoutParams(-1, -2);
             under.topMargin = dp(c, 14);
             if (first != null) (list ? what : todo).addView(buttons, under);
+            box.tall = what;
             box.addView(what, new LinearLayout.LayoutParams(0, -1, 1f));
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1.25f);
             p.setMarginStart(dp(c, 32));
             box.addView(todo, p);
         }
         content.addView(box, new FrameLayout.LayoutParams(-1, -2));
-        View focus = had != null && panel && !(had instanceof Button) ? had : first;
-        if (focus != null) focus.requestFocus();
+        // the list (on the choice of now) or the field first, a question's first button else. Asked here: the framework gives a list its rows after its own focus step, and Android 8 and 9 have no such step
+        if (!(panel && own.requestFocus()) && first != null) first.requestFocus();
         if (title != null) d.getWindow().setTitle(title);   // what a screen reader says as it opens
         d.getWindow().setBackgroundDrawable(GlassPaint.fill(c, GlassStyle.over(look.dialog, look.base), 22, look.line));
         d.getWindow().setLayout(width(c), ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -85,8 +87,8 @@ final class WideBox {
     }
 
     /** a low wide box: the icon and the words, in one row (the caller adds what stands beside them) */
-    static LinearLayout question(Context c, GlassStyle.Look look, CharSequence title, CharSequence message, int icon) {
-        LinearLayout box = new Row(c);
+    static Row question(Context c, GlassStyle.Look look, CharSequence title, CharSequence message, int icon) {
+        Row box = new Row(c);
         box.setGravity(Gravity.CENTER_VERTICAL);
         box.setPadding(dp(c, 36), dp(c, 40), dp(c, 36), dp(c, 40));
         ImageView i = new ImageView(c);
@@ -175,12 +177,19 @@ final class WideBox {
     private static int dp(Context c, int v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }
 
     /** a row that is never taller than the safe area */
-    private static final class Row extends LinearLayout {
+    static final class Row extends LinearLayout {
+        /** the column of the title and the buttons, match-parent beside the list: the framework does not count such a column, so a list of one or two rows cut the title and the buttons (as Box) */
+        View tall;
         Row(Context c) { super(c); setLayoutDirection(Dir.layout()); setBaselineAligned(false); }
         @Override protected void onMeasure(int w, int h) {
             int most = DialogFit.boxHeight(getResources().getDisplayMetrics().heightPixels);
             if (MeasureSpec.getMode(h) != MeasureSpec.UNSPECIFIED) most = Math.min(most, MeasureSpec.getSize(h));
-            super.onMeasure(w, MeasureSpec.makeMeasureSpec(most, MeasureSpec.AT_MOST));
+            int at = MeasureSpec.makeMeasureSpec(most, MeasureSpec.AT_MOST);
+            if (tall == null) { super.onMeasure(w, at); return; }
+            tall.getLayoutParams().height = LayoutParams.WRAP_CONTENT;
+            super.onMeasure(w, at);
+            tall.getLayoutParams().height = LayoutParams.MATCH_PARENT;
+            super.onMeasure(w, MeasureSpec.makeMeasureSpec(getMeasuredHeight(), MeasureSpec.EXACTLY));
         }
     }
 }

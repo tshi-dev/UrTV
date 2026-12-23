@@ -37,6 +37,10 @@ public final class Wide {
         ScrollView words = new ScrollView(a);   // large letters only: it scrolls to what has the focus in it
         words.setVerticalScrollBarEnabled(false);
         words.setFocusable(false);
+        words.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {   // words cut at the bottom: the D-pad reaches them and scrolls
+            boolean more = v.canScrollVertically(1) || v.canScrollVertically(-1);
+            if (v.isFocusable() != more) v.post(() -> { v.setFocusable(more); v.setVerticalScrollBarEnabled(more); });
+        });
         words.addView(head, new FrameLayout.LayoutParams(-1, -2));
         panel.addView(words, new LinearLayout.LayoutParams(dp(a, headDp), -2));
         scroll = new ScrollView(a);

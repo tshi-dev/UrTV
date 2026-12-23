@@ -108,7 +108,8 @@ public class ExtrasActivity extends Activity {
             14, look.text, "Thmanyah-Regular", start));
         side.addView(ask, lp(0));
         state = text("", 17, look.accent, "Thmanyah-Regular", start);
-        side.addView(state, lp(10));
+        side.addView(state, lp(6));
+        state.setVisibility(View.GONE);
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.VERTICAL);
         button = text(S.t("ثبّت الإضافة"), 17, look.text, "Thmanyah-Medium", Gravity.CENTER);
@@ -118,13 +119,13 @@ public class ExtrasActivity extends Activity {
             t.setClickable(true);
             t.setMinHeight(dp(Compact.BUTTON_DP));   // 4.4 compact: 44 dp, taller when large letters need a second line
             t.setPadding(dp(16), dp(4), dp(16), dp(4));
-            row.addView(t, lp(t == button ? 0 : 10));
+            row.addView(t, lp(t == button ? 0 : 8));
         }
         GlassPaint.card(button, look, Theme.RADIUS_BUTTON_DP);   // both: the panel, the solid focus fill and its ink while focused
         GlassPaint.card(later, look, Theme.RADIUS_BUTTON_DP);
         button.setOnClickListener(v -> act());
         later.setOnClickListener(v -> finish());
-        side.addView(row, lp(12));
+        side.addView(row, lp(8));
         setContentView(page.page);
         page.focusFirst(button);
         InternalReceivers.register(this, result, new IntentFilter(RESULT));
@@ -139,11 +140,14 @@ public class ExtrasActivity extends Activity {
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
-    private void say(String s) { runOnUiThread(() -> state.setText(s)); }
+    private void say(String s) { runOnUiThread(() -> tell(s)); }
+
+    /** the line over the buttons; with nothing to say it takes no room (large letters need it for the buttons) */
+    private void tell(String s) { state.setText(s); state.setVisibility(s.isEmpty() ? View.GONE : View.VISIBLE); }
 
     private void failed() { failed(S.t("ما قدرنا نثبّتها. جرّب مرة ثانية")); }
 
-    private void failed(String why) { working = false; runOnUiThread(() -> { state.setText(why); button.setText(S.t("جرّب مرة ثانية")); }); }
+    private void failed(String why) { working = false; runOnUiThread(() -> { tell(why); button.setText(S.t("جرّب مرة ثانية")); }); }
 
     @Override protected void onResume() {
         super.onResume();
@@ -157,7 +161,7 @@ public class ExtrasActivity extends Activity {
     /** the button says what is next: install, or turn the service on; once it runs, the screen closes */
     private void refresh() {
         if (working) return;
-        if (!Extras.installed(this)) { button.setText(S.t("ثبّت الإضافة")); if (forOverlay) state.setText(S.t("التنبيه فوق تطبيق آخر يحتاج إضافات تلفزيونك، وهي غير مثبّتة")); return; }
+        if (!Extras.installed(this)) { button.setText(S.t("ثبّت الإضافة")); if (forOverlay) tell(S.t("التنبيه فوق تطبيق آخر يحتاج إضافات تلفزيونك، وهي غير مثبّتة")); return; }
         if (forOverlay) {   // the notice needs the add-on's «الظهور فوق التطبيقات», not its accessibility service
             if (canDraw) {
                 android.widget.Toast.makeText(this, S.t("التنبيه فوق تطبيق آخر جاهز"), android.widget.Toast.LENGTH_LONG).show();
@@ -165,7 +169,7 @@ public class ExtrasActivity extends Activity {
                 return;
             }
             button.setText(S.t("اسمح بالظهور فوق التطبيقات"));
-            state.setText(S.t("الإضافة مثبّتة: بقي السماح لها بالظهور فوق التطبيقات"));
+            tell(S.t("الإضافة مثبّتة: بقي السماح لها بالظهور فوق التطبيقات"));
             return;
         }
         if (Extras.enabled()) {
@@ -176,10 +180,10 @@ public class ExtrasActivity extends Activity {
         button.setText(S.t("شغّلها من تسهيل الاستخدام"));
         if (A11yHeal.listed(this)) {   // 4.4: turned on, but Android does not run it (a TCL refused the first bind; a force-stop): the one fix, after our own try where we may
             if (!healTried && A11yHeal.canHeal(this)) { healTried = true; A11yHeal.check(getApplicationContext(), "fix-offer"); state.postDelayed(this::refresh, 4000); }
-            state.setText(S.tv(STUCK_FIX));
+            tell(S.tv(STUCK_FIX));
             return;
         }
-        state.setText(sentToSettings ? S.t("اختر إضافات تلفزيونك وشغّلها، ثم ارجع") : S.t("الإضافة مثبّتة: بقي تشغيلها"));
+        tell(sentToSettings ? S.t("اختر إضافات تلفزيونك وشغّلها، ثم ارجع") : S.t("الإضافة مثبّتة: بقي تشغيلها"));
     }
 
     private void act() {

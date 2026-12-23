@@ -52,7 +52,7 @@ public class UpdateActivity extends Activity {
         S.n("ما تم التحديث"),
         S.n("ألغيت التثبيت."),
         S.n("الإصدار المثبّت %s"),
-        S.n("تلفزيونك محدّث: %s"),
+        S.n("تلفزيونك محدّث: %s"), S.n("الإصدار المتاح: %s"),
         S.n("فيه تحديث جديد"),
         S.n("تم التحديث ✓ %s"),
         S.n("الخطوة: %s"),
@@ -239,6 +239,7 @@ public class UpdateActivity extends Activity {
                     if (PhoneUpdater.betaQuestion()) col.post(new Runnable() { @Override public void run() { askBeta(); } });
                 }
                 title(UpdateText.available(S::tv), TEXT);
+                if (b != null) col.addView(text(UpdateText.offered(newest, S::tv), 17, "Regular", DIM, Dir.start()), right(dp(16)));
                 View go = button(S.t("حدّث الحين"), GOLD, new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         if (PhoneUpdater.betaQuestion()) { askBeta(); return; }   // 4.3.4: a beta build asks first (BETA_TITLE)

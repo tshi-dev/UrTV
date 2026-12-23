@@ -80,7 +80,7 @@ check("the box's title is fixed above the words, which scroll inside it with a s
       and "more.setVisibility(canScrollVertically(1) ? View.VISIBLE : View.INVISIBLE)" in box)
 rs = box[box.index("public boolean dispatchKeyEvent(KeyEvent e)"):box.index("View firstButtonInView()")]
 check("READ BEFORE FOCUS: with the words longer than the box, the reading area takes the focus first; DOWN scrolls them; only at their end does DOWN go to the button",
-      "if (scroll.overflows()) { scroll.scrollTo(0, 0); scroll.focusSelf(); }" in box and "else if (button != null) button.requestFocus();" in box
+      "if (scroll.overflows()) { scroll.setFocusable(true); scroll.scrollTo(0, 0); scroll.focusSelf(); }" in box and "else if (button != null) button.requestFocus();" in box
       and "if (canScrollVertically(1)) { smoothScrollBy(0," in rs and rs.index("canScrollVertically(1)") < rs.index("firstButtonInView()") and "b.requestFocus();" in rs)
 check("every screen's first focus goes through the box (read before focus)",
       srcs["SetupActivity"].count("page.focusFirst(") >= 5 and "box.focusFirst(focus);" in srcs["UpdateActivity"] and "box.focusFirst(v);" in srcs["FactoryActivity"]
@@ -96,7 +96,7 @@ check("the QR of the setup's start (rescue, the computer's way) 88 dp on the lef
 side = text(HOME / "setup/SideCol.java")
 check("the buttons beside the words (pictures 480 to 485): the setup's pages, the factory step and both rescue pages have them in SideCol, as tall as what is in it and scrolling with the focus",
       sa.count("SideCol.fresh(page)") == 4 and "return SideCol.fresh(box);" in fa and "SideCol.fresh(page)" in ra and "SideCol.fresh(page)" in text(ROOT / "android/rescue/src/main/java/sa/urtv/home/setup/FallbackHomeActivity.java")
-      and "lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;" in side and "new ScrollView(side.getContext())" in side and "page.scroll.setFocusable(page.scroll.overflows())" in side)
+      and "lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;" in side and "new ScrollView(side.getContext())" in side and "if (!scroll.isFocused()) scroll.setFocusable(scroll.overflows());" in text(HOME / "Box.java"))
 check("the focus stays: the setup's and the update's buttons keep GlassPaint.card, the rescue app the same solid focus fill from Theme (docs/design/THEME.md)",
       "sa.urtv.home.GlassPaint.card(t, look, 14);" in sa and "GlassPaint.card(p, look, 14);" in ua and "g.setColor(has ? T.focus : T.button);" in ra and "b.setTextColor(has ? T.onFocus : T.text);" in ra)
 check("the pictures of every page are in docs/mockups/compact-setup-v2/", len(list((ROOT / "docs/mockups/compact-setup-v2").glob("*.png"))) >= 8 if (ROOT / "docs/mockups/compact-setup-v2").is_dir() else False)
@@ -109,6 +109,14 @@ check("no question of the home is in the TV's own narrow box (AlertDialog)", not
 narrow = [(n, m.group(0)) for n, s in bare.items() for m in re.finditer(r"(?:LayoutParams|setLayout)\((?:Math\.min\([^;]*?)?dp\((?:a, )?(?:4[5-9]\d|[5-7]\d\d|82\d)\)", s)]
 check("no page or dialog of the home is a narrow column or window (450 to 829 dp)", not narrow, narrow)
 wide, ask = text(HOME / "Wide.java"), text(HOME / "Ask.java")
+bx, teach, rep, up = (text(HOME / f) for f in ("Box.java", "TeachKeyActivity.java", "ReportActivity.java", "UpdateActivity.java"))
+check("R-689: the report's code stands right under the title, so large letters never cut it; the words under it scroll when they are cut",
+      "page.head.addView(qrBox, 1, qp);" in rep and "v.setFocusable(more); v.setVerticalScrollBarEnabled(more);" in wide)
+check("R-689: the box's row gives way first, so a line under it (the taught keys' way out) is always whole; a name alone in its row is as tall as the others",
+      "box.addView(row, new LinearLayout.LayoutParams(-1, 0, 1f));" in bx and "View empty = new android.widget.Space(this);" in teach and "LayoutParams(0, 1, 1f)" not in teach)
+check("R-689: after long words DOWN goes to the button the page chose (the safe answer), then to the first beside them",
+      "scroll.then = button;" in bx and bx.index("then.requestFocus()) return true;") < bx.index("beside.requestFocus()) return true;"))
+check("R-689: the update's page says which version is offered", "UpdateText.offered(newest, S::tv)" in up)
 check("the wide page: one box as wide as the safe area, what it is beside its list, and the list scrolls inside",
       "new FrameLayout.LayoutParams(Box.width(a), -2, Gravity.CENTER)" in wide and "panel.addView(words, new LinearLayout.LayoutParams(dp(a, headDp), -2));" in wide and "panel.addView(scroll, p);" in wide)
 for n in ("ParentalActivity", "InputNamesActivity", "DockActivity", "TasksActivity", "TaskReminderActivity", "ReportActivity"):

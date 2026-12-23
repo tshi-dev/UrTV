@@ -93,9 +93,9 @@ public class ReportActivity extends Activity {
         GlassPaint.card(back, look, 14);   // the focus fill and the focus ink, as every button of the glass look
         back.setOnClickListener(v -> finish());
         col.addView(back, new LinearLayout.LayoutParams(-2, -2));
-        LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(-2, -2);   // the code under what to do with it, the choices beside them (24 Dec 2026)
-        qp.topMargin = dp(12);
-        page.head.addView(qrBox, qp);
+        LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(-2, -2);   // the code right under the title, whole with large letters too; what to do with it under it, the choices beside them (24 Dec 2026)
+        qp.topMargin = dp(8);
+        page.head.addView(qrBox, 1, qp);
         setContentView(page.root);
         rowsOf[0].post(rowsOf[0]::requestFocus);
         // 4.4 QA-13, 4.3.9: logcat of this process is read on a thread (a child process: never on the UI thread), 1.5 s at most; the lines and the code come after it

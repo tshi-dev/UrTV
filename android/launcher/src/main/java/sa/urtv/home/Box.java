@@ -59,7 +59,7 @@ public final class Box {
         };
         row.setLayoutDirection(direction);
         row.setBaselineAligned(false);
-        box.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        box.addView(row, new LinearLayout.LayoutParams(-1, 0, 1f));   // gives way first: a line under it (the taught keys' way out) is always whole
         LinearLayout words = new LinearLayout(c);
         words.setOrientation(LinearLayout.VERTICAL);
         words.setLayoutDirection(direction);
@@ -92,7 +92,7 @@ public final class Box {
         scroll.more = more;
         ViewTreeObserver.OnScrollChangedListener s = scroll::hint;
         scroll.getViewTreeObserver().addOnScrollChangedListener(s);
-        scroll.getViewTreeObserver().addOnGlobalLayoutListener(scroll::hint);
+        scroll.getViewTreeObserver().addOnGlobalLayoutListener(() -> { scroll.hint(); if (!scroll.isFocused()) scroll.setFocusable(scroll.overflows()); });   // a stop of the D-pad only while there are words to read: else an unseen focus
     }
 
     public static Box make(Context c, Drawable boxBackground, int titleColor, int hintColor, Typeface titleFace, int direction) {
@@ -141,9 +141,10 @@ public final class Box {
 
     /** The first focus of a page: the reading area when the words are longer than the box (read before focus), else {@code button} at once. */
     public void focusFirst(final View button) {
+        scroll.then = button;
         scroll.post(() -> {
             scroll.hint();
-            if (scroll.overflows()) { scroll.scrollTo(0, 0); scroll.focusSelf(); }
+            if (scroll.overflows()) { scroll.setFocusable(true); scroll.scrollTo(0, 0); scroll.focusSelf(); }
             else if (button != null) button.requestFocus();
         });
     }
@@ -155,6 +156,8 @@ public final class Box {
         TextView more;
         /** the column beside the words: past their end DOWN goes to its first button */
         View beside;
+        /** the button the page would have focused with fewer words: the same one after them, so a question's safe answer stays the first */
+        View then;
 
         ReadScroll(Context c) {
             super(c);
@@ -186,6 +189,7 @@ public final class Box {
                     if (canScrollVertically(1)) { smoothScrollBy(0, Math.max(1, Math.round(getHeight() * 0.7f))); return true; }
                     View b = firstButtonInView();
                     if (b != null) { b.requestFocus(); return true; }
+                    if (then != null && then.isShown() && then.requestFocus()) return true;
                     if (beside != null && beside.isShown() && beside.requestFocus()) return true;
                     return true;   // nothing to go to: stay on the words
                 }

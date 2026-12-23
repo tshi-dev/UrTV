@@ -4748,10 +4748,7 @@ public class SettingsActivity extends Activity {
         final android.widget.Button save = d.getButton(AlertDialog.BUTTON_POSITIVE);
         if (lv == null || save == null) return;   // no rows (no team followed yet): the buttons are all there is
         if (lv.getId() == View.NO_ID) lv.setId(View.generateViewId());
-        for (int which : new int[] {AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL}) {
-            android.widget.Button b = d.getButton(which);
-            if (b != null) b.setNextFocusUpId(lv.getId());   // UP from a button goes back to the list
-        }
+        save.setNextFocusUpId(lv.getId());   // UP from the first button goes back to the list; the others are under it, their UP is the one above
         lv.setOnKeyListener((v, code, ev) -> {
             if (ev.getAction() != android.view.KeyEvent.ACTION_DOWN) return false;
             // LEFT or RIGHT (a list of ticks has no use for them) goes to «حفظ» from any row, so a long list (the catalogue's hundreds) never hides it; DOWN on the last row does too
@@ -4991,7 +4988,7 @@ public class SettingsActivity extends Activity {
         box.addView(row, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL));
         box.addView(in, new FrameLayout.LayoutParams(-1, boxH));
         box.setPadding(dp(16), dp(12), dp(16), dp(4));
-        final AlertDialog dialog = new Dlg(this).setTitle("اكتب الرمز").setView(box).setNegativeButton("إلغاء", null).create();
+        final AlertDialog dialog = new Dlg(this).whole().setTitle("اكتب الرمز").setView(box).setNegativeButton("إلغاء", null).create();
         in.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence c, int a, int b, int d) { }
             @Override public void onTextChanged(CharSequence c, int a, int b, int d) { }
