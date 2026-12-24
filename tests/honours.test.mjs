@@ -128,7 +128,7 @@ const key = async (p, k, n = 1) => { for (let i = 0; i < n; i++) { await p.keybo
   const { p, ctx } = await open(ONE);
   await p.evaluate(() => mpGo({ k: 'league', id: '4668' }));
   await p.waitForTimeout(900);
-  check('only scorers known: four tabs, «الهدّافون» the fourth, and it opens', await p.$$eval('#mp-days li', ls => ls.map(l => l.textContent).join()) === 'جدول الترتيب,النتائج,المباريات,الهدّافون'
+  check('only scorers known: «الهدّافون» the fourth, before the clubs, and it opens', await p.$$eval('#mp-days li', ls => ls.map(l => l.textContent).join()) === 'جدول الترتيب,النتائج,المباريات,الهدّافون,الأندية'
     && await p.evaluate(() => { MP.tabs[3].act(); return MP.view.tab === 4; }), await p.$$eval('#mp-days li', ls => ls.map(l => l.textContent).join()));
   await ctx.close();
 }
