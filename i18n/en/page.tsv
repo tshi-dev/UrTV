@@ -686,6 +686,19 @@
 مباريات	matches
 الأول،الثاني،الثالث،الرابع،الخامس،السادس،السابع،الثامن،التاسع،العاشر،الحادي عشر،الثاني عشر،الثالث عشر،الرابع عشر،الخامس عشر،السادس عشر،السابع عشر،الثامن عشر،التاسع عشر،العشرون	1st,2nd,3rd,4th,5th,6th,7th,8th,9th,10th,11th,12th,13th,14th,15th,16th,17th,18th,19th,20th
 العدّ التنازلي	Countdown
+ختمة البيت	Family Khatma
+باقي جزء واحد	1 juz left
+باقي جزأين	2 juz left
+باقي %s أجزاء	%s juz left
+باقي %s جزء	%s juz left
+إلى نهاية رمضان	by the end of Ramadan
+إلى %s	by %s
+خلص الجزء %s	Juz %s done
+الجزء %s	Juz %s
+ابدأوها سوا	Start it together
+ثلاثين جزء، وكل واحد ياخذ له جزء	Thirty parts, each person takes one
+تمّت ختمتكم	Khatma complete
+%s من %s	%s of %s
 صيام عرفة	Arafah fast
 صيام تاسوعاء	Tasua fast
 صيام عاشوراء	Ashura fast
