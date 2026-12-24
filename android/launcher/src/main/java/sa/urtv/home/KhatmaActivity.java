@@ -590,7 +590,7 @@ public class KhatmaActivity extends MiniPage {
 
     // ---------------------------------------------------------------- pieces
 
-    private int gold() { return look.light ? 0xFFB86A00 : 0xFFEBC77F; }
+    private int gold() { return look.light ? 0xFF965600 : 0xFFEBC77F; }
     private int soft() { return gold() & 0xFFFFFF | (look.light ? 0x2E000000 : 0x33000000); }
 
     private Row button(String words, final Runnable go) {
