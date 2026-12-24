@@ -24,7 +24,7 @@ def run():
         f = l.split()
         mine = len(f) > 3 and f[2] in ours
         if tag == "s14_broken" and ("am_crash" in l or "am_anr" in l or "Fatal signal" in l or "AndroidRuntime" in l or "UrTVCrash" in l):
-            if "AndroidRuntime" in l and "Process: sa.urtv." in l and "broken on purpose" not in " ".join(lines[i + 1:i + 4]):
+            if "AndroidRuntime" in l and "Process: sa.urtv." in l and not re.search("broken on purpose|shell-induced crash", " ".join(lines[i + 1:i + 4])):
                 crash.append(f"[{tag}] {l.split('Process:')[-1][:60]} {' '.join(x[-120:] for x in lines[i + 1:i + 3])}")   # one that nobody asked for
         elif "AndroidRuntime" in l and "Process: sa.urtv." in l:   # our process ends itself after a crash (R-718): Android writes no am_crash for it
             crash.append(f"[{tag}] {l.split('Process:')[-1][:60]} {' '.join(x[-120:] for x in lines[i + 1:i + 3])}")

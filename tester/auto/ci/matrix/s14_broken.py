@@ -3,6 +3,7 @@ A person with no computer sits in front of this. Never a black screen for long, 
 import os
 import re
 import time
+import zipfile
 from tvlib import *
 
 SAFE = HOME + "/.SafeActivity"
@@ -66,6 +67,121 @@ def case(name, line, secs, done, why, dark):
     return ok
 
 
+# ---- the screensaver, broken on purpose too
+
+DREAM = SAVER + "/.ScreenDream"
+
+
+def dreaming():
+    """a screensaver is on, as Android's own service says"""
+    names = re.findall(r"mCurrentDream(?:Name)?=(\S+)", out("dumpsys dreams"))
+    return any(n not in ("null", "") for n in names)
+
+
+def start_dream():
+    """the TV's own way; an image that has none of them: our preview, the same window without its count of starts"""
+    out("input keyevent WAKEUP")
+    for how in ("am start -n com.android.systemui/.Somnambulator", "cmd dreams start-dreaming"):
+        out(how)
+        for _ in range(4):
+            time.sleep(1)
+            if dreaming():
+                return "dream"
+    out(f"am start -n {SAVER}/.MainActivity")
+    return "preview"
+
+
+def resting(name, secs, say, why, dark, before=None):
+    """the screensaver comes and nobody presses anything: the longest time with nothing on it, what our net said, then one key: it goes"""
+    out("logcat -c -b main")
+    if before:
+        before()
+    out("logcat -c -b main")
+    kind = start_dream()
+    t0, since, longest, pictures = time.monotonic(), 0.0, 0.0, 0
+    while time.monotonic() - t0 < secs:
+        now = look(12)
+        t = time.monotonic() - t0
+        if now and now[0] < 0.995 and now[1] >= 3:   # a clock on black is a picture
+            longest, since = max(longest, t - (t if since is None else since)), None
+            if pictures < 2 and t > 6 and (pictures == 0 or t > secs * 0.7):
+                shot(f"14-{name.replace(' ', '-').replace(',', '')}-{pictures}")
+                pictures += 1
+        elif now:
+            since = t if since is None else since
+            longest = max(longest, t - since)
+        time.sleep(1)
+    said = [x.strip() for x in re.findall(r"UrTVSaver\s*:\s*(net: .{0,70})", out("logcat -d -b main -s UrTVSaver:*"))]
+    on = dreaming() if kind == "dream" else SAVER in front()
+    key("DPAD_LEFT")
+    time.sleep(4)
+    off = not dreaming() if kind == "dream" else not front().startswith(SAVER + "/.MainActivity")
+    ok = longest <= dark and any(say in x for x in said) and (off or not on)
+    result(f"14 {name}", "PASS" if ok else "FAIL", f"wanted: {why}. {kind}; longest with nothing on the screen {longest:.0f} s (at most {dark}); on at the end {on}, one key ends it {off}; log: {'; '.join(said)[:400] or 'nothing'}")
+    return kind
+
+
+def savers():
+    out(f"settings put secure screensaver_components {DREAM}; settings put secure screensaver_enabled 1; settings put secure screensaver_activate_on_sleep 1")
+    saver("--es start same")
+    # the TV's own web view is off: it is being updated, or a cheap TV has a broken one
+    off = []
+
+    def no_web():
+        for _ in range(3):
+            m = re.search(r"Current WebView package[^:]*: \(([\w.]+)", out("dumpsys webviewupdate"))
+            if not m or m.group(1) in off:
+                break
+            off.append(m.group(1))
+            out(f"pm disable-user --user 0 {m.group(1)}")
+            time.sleep(2)
+        out(f"am force-stop {SAVER}")
+
+    try:
+        if old_web_view():
+            result("14 screensaver, no web view", "SKIP", "this image names none")
+        else:
+            resting("screensaver, no web view", 30, "could not be made", "the plain clock at once", 8, no_web)
+    finally:
+        for p in off:
+            out(f"pm enable {p}")
+        time.sleep(5)
+    # a downloaded page that is broken: its script dies in its first line
+    with zipfile.ZipFile(f"{APKS}/app-debug.apk") as z:
+        page = z.read("assets/tv.html").decode("utf-8")
+    bad = re.sub(r'(urtv-build" content=")[0-9]{14}', r"\g<1>29991231235959", page).replace("function boot(){", "function boot(){ throw 1;", 1)
+    with open(f"{OUT}/bad.html", "w", encoding="utf-8") as f:
+        f.write(bad)
+    adb("push", f"{OUT}/bad.html", "/data/local/tmp/bad.html")
+    os.remove(f"{OUT}/bad.html")
+
+    def dead_page():
+        out(f"chmod 644 /data/local/tmp/bad.html; run-as {SAVER} sh -c 'mkdir -p files/web; cp /data/local/tmp/bad.html files/web/tv.html'; am force-stop {SAVER}")
+
+    if "29991231235959" not in bad or "throw 1;" not in bad:
+        result("14 screensaver, a broken page", "BROKEN", "the page could not be broken")
+    else:
+        resting("screensaver, a broken page", 95, "never came up", "the plain clock in 16 seconds, then our own page", 22, dead_page)
+    out(f"run-as {SAVER} rm -f files/web/tv.html; am force-stop {SAVER}")
+    # it dies at every start: the third one is the plain clock
+
+    def dies():
+        for _ in range(2):
+            if start_dream() != "dream":
+                return
+            time.sleep(1.5)
+            out(f"am crash {SAVER}")
+            time.sleep(5)
+
+    if resting("screensaver, it crashes at every start", 25, "starts in a row with no picture", "the plain clock at the third start", 10, dies) != "dream":
+        result("14 screensaver, it crashes at every start", "INFO", "this image starts no dream from the shell: only its preview was looked at, which does not count its starts")
+    out(f"run-as {SAVER} rm -f files/saver_net")
+
+
+def old_web_view():
+    return not re.search(r"Current WebView package[^:]*: \(([\w.]+)", out("dumpsys webviewupdate"))
+
+
 def run():
     for apk in ("app-debug.apk", "launcher-debug.apk"):
         ok, o = install(apk)
@@ -112,3 +228,4 @@ def run():
     out(f"am force-stop {HOME}")
     open_home(12)
     judge("14 whole again: remote, 12 keys", walk(12))
+    savers()
