@@ -54,6 +54,10 @@ check("the row is in the first group of «الشكل» (one tree for every setti
       and 'if (!sp.contains("settingsStyleBefore")) sp.edit().putString("settingsStyleBefore", settingsStyle()).apply();' in prefs
       and 'if (sb != null) sp.edit().putString("settingsStyle", sb).remove("settingsStyleBefore").apply();' in prefs
       and '"رجّع الشكل السابق", "أشكال جاهزة", "تخصيص", "رجّع بطاقاتك", "شكل كنبة",' in hub and 'H + "خيارات أخرى للشكل", "شكل شاشة الإعدادات",' in hub and all(f'{{"{r}", LOOK}}' in hub for r in ("أشكال جاهزة", "شكل شاشة الإعدادات", "تخصيص", "رجّع بطاقاتك", "شكل كنبة")) and '{LOOK, H + "أشكال جاهزة والتخطيط", "المظهر على الرئيسية", "رجّع الشكل السابق", "أشكال جاهزة",' in hub)
+put = st[st.index("    private void applyPreset(String key, boolean noCards) {"):].split("\n    }\n")[0]
+mix = st[st.index("    private void applyCombo(String key) {"):].split("\n    }\n")[0]
+check("R-774: OK on the look (or the mix) that is on throws nothing of the person's away (its cases: tests/saver_cards_test.py)",
+      "if (noCards || !key.equals(prefs.lookKey())) prefs.setPreset(key, noCards);" in put and "if (!key.equals(prefs.lookKey())) prefs.setCombo(key);" in mix)
 pics = [ROOT / f"android/app/src/main/assets/presets/{k}.jpg" for k in keys]
 check("each look's picture is in the app, small (under 40 KB)", all(p.is_file() and p.stat().st_size < 40 * 1024 for p in pics), [p.name for p in pics if not p.is_file()])
 check("saver.sh preset tv|couch|tvos|clean|family|sport|calm; show says «preset: family» or «family (custom)»; given before any one row",

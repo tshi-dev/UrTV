@@ -47,6 +47,7 @@ public final class SaverCardsRun {
       System.out.println((got.equals(st[1]) ? "PASS " : "FAIL ") + "home_panel '" + st[0] + "' is stored as " + st[1] + " (got " + got + ")");
     }
     couch(sp, c);
+    kept(sp, c);
     olds(sp, c);
   }
 
@@ -80,6 +81,64 @@ public final class SaverCardsRun {
     p.setPreset("sport");
     p.setPreset("couch");
     say("couch after another look: the approved row again", String.join(",", p.homePanels()), three);
+  }
+
+  static String look(Prefs p) { return p.preset() + " " + p.homeLayout() + " " + p.homeClock() + " " + p.appsStyle() + " " + p.homePanel() + " " + p.settingsStyle(); }
+
+  /** R-774 (the TV test of build 739): what the person changed on a ready look comes back when it is chosen again; the other looks stay as they come */
+  static void kept(SP sp, Context c) {
+    String pure = "couch couch glass icons nextprayer,nextmatch,hourly couch", mine = "couch couch glass zoom verse tvos";
+    sp.m.clear();
+    sp.m.put("settingsStyle", "buttons");
+    Prefs p = new Prefs(c);
+    String usual = look(p);
+    p.setPreset("couch");
+    say("kept: the look as it comes, the first time", look(p), pure);
+    p.setHomePanels(new ArrayList<>(Arrays.asList("verse")));
+    p.setAppsStyle("zoom");
+    p.setSettingsStyle("tvos");
+    say("kept: the person's changes on it", look(p), mine);
+    p.setPreset("tv");
+    say("kept: the usual look has none of them (the settings screen is the person's own choice, as before)", look(p), usual.replace("buttons", "tvos"));
+    p.setPreset("tvos");
+    say("kept: nor has another look", look(p), "tvos tvos plain glass none tvos");
+    String[] seen = p.lookOf("couch");
+    p.setPreset("couch");
+    say("kept: chosen again, the changes are back", look(p), mine);
+    say("kept: they still read as changes", p.presetChanged(), Arrays.asList("شكل التطبيقات", "البطاقات"));
+    say("kept: the preview showed the same", seen[3] + " " + seen[5], "zoom verse");
+    p.setPreset("family"); p.setPreset("sport"); p.setPreset("couch");
+    say("kept: a second round loses nothing", look(p), mine);
+    p.setAppsStyle("icons");
+    p.setPreset("tv"); p.setPreset("couch");
+    say("kept: a change taken back does not return", p.appsStyle() + " " + p.homePanel(), "icons verse");
+    p.setPreset("couch");
+    say("kept: `saver.sh preset` of the look that is on gives the look as it comes", p.presetChanged(), new ArrayList<String>());
+    p.setPreset("tv"); p.setPreset("couch");
+    say("kept: ...and what it dropped does not return", p.presetChanged(), new ArrayList<String>());
+
+    sp.m.clear();
+    p.setHomePanels(new ArrayList<>(Arrays.asList("hourly")));
+    p.setPreset("couch");
+    p.setHomePanels(new ArrayList<>(Arrays.asList("verse")));
+    p.setHomeClock("plain");
+    p.setPreset("tv");
+    say("kept: the question about the cards names the ones that come back", p.keptCards("couch"), Arrays.asList("verse"));
+    p.setPreset("couch", true);
+    say("kept: «بدون بطاقات» is newer than the cards kept; the other changes are back", p.homePanel() + " " + p.homeClock(), "none plain");
+    p.setPreset("tv");
+    say("kept: the usual look has its own card again", p.homePanel(), "hourly");
+    p.setPreset("couch");
+    say("kept: «خلّ بطاقاتي» after a design without cards: the cards are there", p.homePanel(), "hourly");
+
+    sp.m.clear();
+    p.setPreset("couch-prayers");
+    p.setHomeClock("plain");
+    p.setPreset("couch");
+    say("kept: a mix and its look do not share changes", p.lookKey() + " " + p.homeClock(), "couch glass");
+    p.setPreset("couch-prayers");
+    say("kept: the mix has its own back", p.lookKey() + " " + p.homeClock() + " " + p.homePanel(), "couch-prayers plain prayerrow");
+    sp.m.clear();
   }
 
   /** every old TV: the settings an earlier version (or an earlier 4.4 beta) may have left, each with each. Reading the look never goes round for ever, and the way back works */
