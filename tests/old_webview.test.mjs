@@ -90,7 +90,7 @@ function cssHits(css, where = ''){
 const files = ['dist/tv.html', 'dist/tv-en.html', 'dist/sports.js', 'dist/sports-en.js', 'dist/eid.js', 'dist/eid-en.js', 'dist/iftar.js', 'dist/iftar-en.js'];
 for(const f of files){
   const all = read(f), html = f.endsWith('html');
-  const sheets = html ? [...all.matchAll(/<style[^>]*>([^]*?)<\/style>/g)].map(m => m[1]) : [...all.matchAll(/st\.textContent = `([^]*?)`/g)].map(m => m[1]);
+  const sheets = html ? [...all.matchAll(/<style[^>]*>([^]*?)<\/style>/g)].map(m => m[1]) : [...all.matchAll(/st\.textContent ?= ?`([^]*?)`/g)].map(m => m[1]);
   check(`${f}: its sheets were read (${sheets.length})`, sheets.length > 0 && sheets.join('').length > (f.includes('iftar') ? 1500 : 2000), sheets.join('').length);
   let bad = report(f, new Map(sheets.flatMap(s => [...cssHits(oldSheet(s, true).replace(/\$\{[^}]*\}/g, '0'))])));
   check(`${f}: no CSS newer than Chrome 58 is left after oldSheet(), but the harmless ones`, !bad.length, bad.join(', '));
@@ -115,8 +115,8 @@ for(const f of files){
 const now = files.map(read), css = now[0];
 check('the reasons hold: @supports gives --ckf and --k a plain value, each mask-image has its -webkit- one before it, each scrollbar-width its ::-webkit-scrollbar, the page brings Object.fromEntries and asks before AbortController',
   /@supports not \(width:clamp\(1px,1px,1px\)\)\{html\.ck-small\{--ckf:[\d.]+vw\}#fb\{--k:1\}\}/.test(css) && [...css.matchAll(/(.{0,120})(?<!-)mask-image:/g)].every(m => /-webkit-mask-image:[^;]*;$/.test(m[1]))
-  && [...css.matchAll(/([^{}]*)\{[^{}]*scrollbar-width:none/g)].every(m => css.includes(m[1].trim() + '::-webkit-scrollbar{display:none}')) && now.every(s => s.indexOf('Object.fromEntries') === -1 || /if\s*\(!Object\.fromEntries\) Object\.fromEntries = function/.test(s) || !/Object\.fromEntries\(/.test(s))
-  && now.slice(0, 2).every(s => (s.match(/new AbortController/g) || []).length === (s.match(/window\.AbortController \? new AbortController\(\) : null/g) || []).length), '');
+  && [...css.matchAll(/([^{}]*)\{[^{}]*scrollbar-width:none/g)].every(m => css.includes(m[1].trim() + '::-webkit-scrollbar{display:none}')) && now.every(s => s.indexOf('Object.fromEntries') === -1 || /if\s*\(!Object\.fromEntries\) ?Object\.fromEntries ?= ?function/.test(s) || !/Object\.fromEntries\(/.test(s))
+  && now.slice(0, 2).every(s => (s.match(/new AbortController/g) || []).length === (s.match(/window\.AbortController ?\? ?new AbortController\(\) ?: ?null/g) || []).length), '');
 check('every name in SAFE is still used (take it out when it is not)', Object.keys(SAFE).every(n => seen.has(n)), Object.keys(SAFE).filter(n => !seen.has(n)).join(', '));
 
 // the test sees what it should
