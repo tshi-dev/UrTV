@@ -56,6 +56,11 @@ check('they said yes: «بكرة العيد», its date, the dawn and the sunris
 check('nothing is cut, nothing runs into another, and the page under it is not drawn', !r.bad.length && r.stage === 'hidden' && !r.errors.length, J([r.bad, r.stage, r.errors]));
 r = await open('2027-03-09T09:10', '&eidsaid=2027-03-10');
 check('they said no: on the 30th nothing of the Eid, and the page counts the iftar', !r.up && !/عيد/.test(r.occ) && /الإفطار/.test(r.occ), J(r));
+const cards = p => p.evaluate(() => { const f = fastAhead(0, new Date()), c = countdownList().find(x => /الفطر/.test(x.name)); return { why: f.why[0] || '', day: f.h.d, fast: Object.values(fastCard()).filter(x => typeof x === 'string').join(' '), fitr: c && c.n }; });
+r = await open('2027-03-09T09:10', '&eidsaid=2027-03-10', { then: cards });
+check('the fasting card and the countdown ask the same day: the 30th is a fast, the Fitr is tomorrow', r.more.why === 'ramadan' && r.more.day === 30 && !/عيد/.test(r.more.fast) && r.more.fitr === 1, J(r.more));
+r = await open('2027-03-08T09:10', '', { then: cards });
+check('and with no answer they are as they were', r.more.why === 'ramadan' && r.more.day === 29 && r.more.fitr === 1, J(r.more));
 r = await open('2027-03-09T19:05', '&eidsaid=2027-03-10');
 check('and from its Maghrib the eve, of the day they said', r.up && r.title === 'بكرة العيد' && /الأربعاء ١٠ مارس، ١ شوال/.test(r.over) && /٣٠ رمضان/.test(r.date), J(r));
 r = await open('2027-03-10T10:05', '&eidsaid=2027-03-10');

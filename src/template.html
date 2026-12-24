@@ -2066,8 +2066,6 @@ function hijriAt(d){
   const t = Date.UTC(p.y, p.mo - 1, p.d + k, 12);   // noon of the target day: a spring-forward at midnight cannot move it off its day
   return new Date(t - tzOffsetMs(t));
 }
-// the same for a date held as UTC noon of a day
-const hijriUtc = d => CONFIG.hijri ? new Date(d.getTime() + CONFIG.hijri*86400000) : d;
 
 // 4.4 beta 4 (a user: a wrong Gregorian year on the screensaver): the app compares the TV's clock with the network's (ClockCheck); when it is far
 // off, the date line says so instead of a date that is wrong. Nothing changes while it is right or not known (no app, no network yet).
@@ -3631,7 +3629,7 @@ function fastReasons(hm, hd, wd){
 // the day i days from now: its date (UTC noon), its Hijri day («فرق التاريخ الهجري» in it) and why it is fasted
 function fastAhead(i, now){
   const p = riyadhParts(now), date = new Date(Date.UTC(p.y, p.mo - 1, p.d + i, 12));
-  const u = hijriUtc(date), h = hijriDay(u.getUTCFullYear(), u.getUTCMonth() + 1, u.getUTCDate());
+  const h = houseHijri(dayNo(p.y, p.mo, p.d) + i);   // and the answer to «العيد بكرة؟»: the 30th of a house that said no is a fast
   return {i, date, h, why: fastReasons(h.m, h.d, date.getUTCDay())};
 }
 // The next day to fast from `now`: {key, days (0 = today), day (Hijri), wd, date (UTC noon)}, or null.
@@ -3750,7 +3748,7 @@ function countdownList(){
     const val = [], noon0 = Date.UTC(now.y, now.mo - 1, now.d, 12);
     const all = OCCASIONS.length + (CONFIG.national !== 'off' ? NATIONAL.length : 0);
     for(let i = 0; i < 390 && val.length < all; i++){
-      const noon = noon0 + i * DAY_MS, h = hijriOf(hijriAt(new Date(noon - tzOffsetMs(noon)))), g = new Date(noon);
+      const noon = noon0 + i * DAY_MS, h = houseHijri(dayNo(now.y, now.mo, now.d) + i), g = new Date(noon);
       OCCASIONS.forEach(o => { if(h.m === o.hm && h.d === o.hd && !val.some(x => x.name === o.name)) val.push({name:o.name, n:i, on:noon, hy:o.year ? h.y : 0, moon:true, today:o.today}); });
       if(CONFIG.national !== 'off') NATIONAL.forEach(e => { if(g.getUTCMonth() + 1 === e.mo && g.getUTCDate() === e.d && !val.some(x => x.name === e.short)) val.push({name:e.short, n:i, on:noon, hy:0, moon:false, today:'كل عام والوطن بخير'}); });
     }
