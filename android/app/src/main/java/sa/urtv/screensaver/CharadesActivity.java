@@ -75,6 +75,14 @@ public class CharadesActivity extends GameActivity {
     @Override protected Runnable phonesWay() {
         return !behind ? super.phonesWay() : () -> { startActivity(new android.content.Intent(this, ForeheadActivity.class).putExtra("room", true).putExtra("again", switching())); finish(); };
     }
+    /** in the middle of a round it goes with it: the points, whose turn it is, the time and the words that were seen */
+    @Override protected boolean openJoin() {
+        if (!behind) return super.openJoin();
+        HeadRound r = new HeadRound(); r.points = game.score.clone(); r.turn = game.turn; r.each = game.turns; r.got = game.got; r.skipped = game.skips; r.over = game.phase == CharadesGame.Phase.TURN_END; r.left = game.rest(); r.sudden = game.sudden; r.tiedAt = game.tiedAt(); r.words = game.recent();
+        List<Integer> t = game.suddenTeams(); r.tied = new int[t.size()]; for (int i = 0; i < r.tied.length; i++) r.tied[i] = t.get(i);
+        startActivity(r.into(new android.content.Intent(this, ForeheadActivity.class).putExtra("room", true).putExtra("again", true).putExtra("teams", chips.picked("teams")).putExtra("time", chips.picked("time")).putExtra("kids", chips.picked("age"))));
+        finish(); return false;
+    }
     private void startAgain() { restart(this::start); }
     private void start() {
         if (words == null) { toast(S.t("قريبًا")); return; }
@@ -93,13 +101,14 @@ public class CharadesActivity extends GameActivity {
     }
     private boolean onPhones() { return phones != null && phones.room.phase() == GamePhoneRoom.Phase.PLAY; }
     private void begin() {
-        List<String> recent = new ArrayList<>(GamePrefs.recent(this, id())); Collections.reverse(recent);
+        List<String> recent = new ArrayList<>(GamePrefs.recent(this, id())); Collections.reverse(recent); HeadRound c = behind ? HeadRound.from(getIntent()) : null; if (c != null) { c.seen(recent); getIntent().removeExtra(HeadRound.KEY); }
         boolean describe = behind || chips.picked("mode") == 1;   // «على جبيني» uses the «وصّف» words
         game = new CharadesGame(new CharadesWords.Deck(words, describe, chips.picked("age") == 1, recent, rnd), describe, TEAMS[chips.picked("teams")],
-            CharadesGame.SECONDS[chips.picked("time")], CharadesGame.DEFAULT_TURNS, chips.picked("foul") == 1, System::currentTimeMillis);
+            CharadesGame.SECONDS[chips.picked("time")], c != null ? c.each : behind ? getIntent().getIntExtra("turns", CharadesGame.DEFAULT_TURNS) : CharadesGame.DEFAULT_TURNS, chips.picked("foul") == 1, System::currentTimeMillis);
         game.behind = behind && !onPhones();
         game.coverNext = !onPhones();   // with one remote a new word waits behind a cover (the TV is where the guessers look); with phones it is on the actor's phone
         score = new GameScore(game.teams); names = together() ? new String[] {S.t("كلكم سوا")} : teamNames(game.teams); more = null; who = cast(game.teams, false);
+        if (c != null) { game.carry(c.points, c.turn, c.got, c.skipped, c.left, c.over, c.sudden, c.tied, c.tiedAt); if (c.over) { turnEnded(); redraw(); return; } }
         pass();
     }
     /** no teams: whoever's turn it is acts, all the others guess, and the TV keeps their best result (three people are enough) */
@@ -169,7 +178,7 @@ public class CharadesActivity extends GameActivity {
     @Override protected void onEndRound() { if (game == null || !inPlay()) return; if (screen == Screen.TURN_END) { end(); return; } game.dropTurn(); turnEnded(); }
 
     // the switch keeps the points and the time: the phones are the actors' phones in turn; the actor's word goes to their phone, or stays hidden and is seen again with ▲
-    @Override protected int[] goesOnWith(boolean toPhones) { return game == null || behind ? null : new int[] {2, GamePhoneRoom.MAX_PLAYERS}; }
+    @Override protected int[] goesOnWith(boolean toPhones) { return game == null || !inPlay() ? null : new int[] {2, GamePhoneRoom.MAX_PLAYERS}; }
     @Override protected void onSwitched(String[] seats) {
         game.coverNext = !onPhones(); passes = 0; if (onPhones()) turns = new PhoneTurn(phones.room);
         if (screen == Screen.TURN_END) { if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); return; }

@@ -30,7 +30,7 @@ public final class CharadesGame {
     public boolean timeUp;                 // TURN_END: the clock ended it (ring the bell, show the word to everyone)
     public int sudden;                     // 0, or which sudden-death go this is (1 to SUDDEN_MAX)
     private List<Integer> tied = new ArrayList<>(); private int tiedAt;
-    private boolean visible, started, covered; private long hideAt, guardUntil, deadline, leftAtPause = -1, held = -1;
+    private boolean visible, started, covered; private long hideAt, guardUntil, deadline, leftAtPause = -1, held = -1, given = -1;
     /** a new word waits behind a cover (the TV is where the guessers look: it never shows a word by itself); off with phones (the word is on the actor's phone) */
     public boolean coverNext = true;
     /** «على جبيني» with one remote: the word stays on the TV for everybody but the guesser (who stands with their back to it); the clock starts at once, OK is «صح», nothing hides or covers */
@@ -42,7 +42,17 @@ public final class CharadesGame {
         score = new int[this.teams];
         begin();
     }
-    private void begin() { got = skips = fouled = 0; timeUp = false; started = visible = covered = false; word = null; leftAtPause = -1; held = -1; phase = Phase.PASS; }
+    private void begin() { got = skips = fouled = 0; timeUp = false; started = visible = covered = false; word = null; leftAtPause = held = given = -1; phase = Phase.PASS; }
+
+    /** «على جبيني» goes on from the phones: the points, whose turn it is, what the turn has so far and its time (`left` ms, -1: all of it); `over`: the turn had ended, its result is on the screen */
+    public void carry(int[] points, int turn, int got, int skips, long left, boolean over, int sudden, int[] tied, int tiedAt) {
+        System.arraycopy(points, 0, score, 0, Math.min(teams, points.length)); this.turn = turn; this.sudden = sudden; this.tiedAt = tiedAt; this.tied = new ArrayList<>(); for (int t : tied) this.tied.add(t);
+        team = sudden > 0 ? tied[tiedAt] : turn % teams; begin(); this.got = got; this.skips = Math.min(SKIPS_MAX, skips); given = left; if (over) { phase = Phase.TURN_END; timeUp = true; }
+    }
+    /** the time that is left of a turn that has begun, -1: all of it */
+    public long rest() { return phase == Phase.PLAY && started ? Math.max(1, leftMs()) : given; }
+    public int tiedAt() { return tiedAt; }
+    private long limit() { long v = given > 0 ? given : turnMs(); given = -1; return v; }
 
     public int round() { return turn / teams; }
     public long turnMs() { return sudden > 0 ? SUDDEN_MS : seconds * 1000L; }
@@ -56,7 +66,7 @@ public final class CharadesGame {
         if (word == null) word = deck.draw();
         if (word == null) { phase = Phase.END; return; }
         visible = true; hideAt = Long.MAX_VALUE; phase = Phase.PLAY;
-        if (behind) { started = true; deadline = clock.now() + turnMs(); guardUntil = clock.now() + GUARD_MS; }
+        if (behind) { started = true; deadline = clock.now() + limit(); guardUntil = clock.now() + GUARD_MS; }
     }
     public boolean wordVisible() { return phase == Phase.PLAY && visible; }
     /** a new word is drawn and waits hidden: the actor presses OK (the guessers cover their eyes) to see it, and the clock stands still while it is open */
