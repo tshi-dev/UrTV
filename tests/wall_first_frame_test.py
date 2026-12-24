@@ -41,7 +41,10 @@ check("the home's own provider and disk reads (ownInfo, homePackInfo, remotePhot
 cp = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/ConfigProvider.java").read_text(encoding="utf-8")
 check("the screensaver app does not stat every photo for the home's wallpaper: the dates are read only when the query asks for them; the home asks for n, mode, rev, home and dark (a column of settings, not a date)", 'contains("dates")' in cp
       and 'new String[] {"n", "mode", "rev", "home", "dark"}' in main)
-check("the backdrop's hardware layer is off on a tight TV (LOW or MID) as well as on the low-RAM flag", "&& !Ram.tight(this)) backdrop.setLayerType" in main)
+back = (H / "BackLayer.java").read_text(encoding="utf-8")   # R-775; run in tests/back_layer_test.py
+check("the backdrop's hardware layer is never there in the first pictures of a return on a tight TV: LOW and the low-RAM flag have none at all, MID gets it after 1.5 s in front and loses it when the home is left",
+      "return none || tier == Ram.LOW ? NEVER : tier == Ram.MID ? FRONT : ALWAYS;" in back and "AFTER_MS = 1500" in back and "h.postDelayed(on, AFTER_MS);" in back
+      and "backLayer.left();" in main.split("protected void onStop() {")[1].split("\n    }\n")[0])
 snap = (H / "HomeSnapshot.java").read_text(encoding="utf-8")
 check("UrTVHome logs: snapshot capture ok or failed with the reason, the overlay shown or none and for how long, the trim level, resume to the first photo frame", 'snapshot capture ok' in snap and snap.count("snapshot capture failed") >= 3
       and 'snapshot overlay: picture shown' in main and 'snapshot overlay: gone after' in main and '"trim level "' in main and 'resume to first photo frame' in main)

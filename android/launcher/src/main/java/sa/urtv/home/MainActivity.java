@@ -131,6 +131,7 @@ public class MainActivity extends Activity {
     private PhotoGlass photoGlass;   // 4.4 «الساعة: زجاجية» over the home's own photos: made only while chosen (null otherwise: no cut-out is read or downloaded)
     private String wallShownRev = "";   // the packs' word when that photo was shown (HomeSnapshot)
     private String wallShownKey;   // the home's key of the photo on the screen (pack:, photo:, bundled:, own:), for its cut-out
+    private BackLayer backLayer;   // the backdrop as one ready picture (R-775)
     private FrameLayout sceneBackdrop;   // where it goes when chosen: over the photos, under the dimming and the scrims
     private View gridShade;
     private String[] wallpapers = new String[0];
@@ -480,6 +481,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         shown = false;
+        if (backLayer != null) backLayer.left();
         if (homeLook != null) homeLook.finishNow();   // a cover still up when the screen was left: the change is complete, nothing to fade
         super.onStop();
     }
@@ -508,6 +510,7 @@ public class MainActivity extends Activity {
         if (sceneHome != null) sceneHome.start();
         if (resumeAt == 0) resumeAt = SystemClock.elapsedRealtime();
         firstFrameWallpaper();   // (a return that did not restart: the photo may have been let go by onTrimMemory)
+        if (backLayer != null) backLayer.came();
         AfterFrame.run(getWindow().getDecorView(), this::checkLiteOffer);   // 4.4: «الوضع الخفيف» is offered to a weak TV, never turned on by itself
         handler.postDelayed(snapTick, HomeSnapshot.IDLE_MS);
         if (sa.urtv.home.setup.SetupReopen.take(this)) {   // show a displaced setup or offer to continue an interrupted one
@@ -616,6 +619,7 @@ public class MainActivity extends Activity {
         super.onTrimMemory(level);
         android.util.Log.i("UrTVHome", "trim level " + level + " (resumed=" + resumed + ", ram tier " + Ram.tier(this) + ")");
         if (resumed && level >= TRIM_MEMORY_RUNNING_LOW && level < TRIM_MEMORY_UI_HIDDEN) LiteAutoStore.note(this, LiteAuto.TRIM);   // 4.4 beta 3: memory ran low with the home in front
+        if (backLayer != null) backLayer.trim(level);
         if (resumed || !Ram.trimNow(Ram.memory(this), level)) return;   // only when the system really asks (LOW: behind another app; MID: MODERATE and worse; NORMAL: never)
         homeCard.destroy();
         if (sideCards != null) sideCards.drop();   // review F121: «كنبة»'s side cards are a second page in memory: let go with the first (onResume makes it again)
@@ -1069,11 +1073,11 @@ public class MainActivity extends Activity {
         root.setLayoutDirection(Dir.layout());
 
         // Wallpaper: two stacked layers so a new photo can crossfade in over the old one.
-        // The backdrop (the photos, the dimming and the scrims) is one view that holds them, kept as ONE hardware layer unless the TV is low on RAM or a tester turned it off (dock.sh debug nobackdrop):
+        // The backdrop (the photos, the dimming and the scrims) is one view that holds them, kept as ONE hardware layer (BackLayer: when) unless the TV is low on RAM or a tester turned it off (dock.sh debug nobackdrop):
         // every frame of the tray's focus move then blits one texture instead of drawing a photo and three translucent full-screen layers (the render thread's cost was 14-18 ms issue + 18-28 ms gpu per frame)
         FrameLayout backdrop = new FrameLayout(this);
         backdrop.setClipChildren(false);
-        if (!DebugFlags.on(this, "nobackdrop") && !((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).isLowRamDevice() && !Ram.tight(this)) backdrop.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        backLayer = new BackLayer(this, backdrop, handler);
         if (LightStart.on()) { final Context app = getApplicationContext(); backdrop.setBackground(PhotoGround.home(this, "home", () -> !sa.urtv.home.setup.HomeCare.fell(app))); }   // one photo of ours, small, after the first picture; none when a light home fell with it
         root.addView(backdrop, new FrameLayout.LayoutParams(-1, -1));
         wallBack = wallpaperLayer();
@@ -7377,6 +7381,7 @@ public class MainActivity extends Activity {
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) watchKey();   // 4.4 beta 3: the frozen-screen watchdog
         sa.urtv.home.setup.HomeState.startIsFine(this);   // 4.4: a key came: this start of the TV is not a short one (ShortStarts)
         if (!remoteKeyed) { remoteKeyed = true; if (nudgeIsRemote) updateHomeNudge(false); }   // 4.4 (R-594): a key came: the remote lives
+        CouchStage.keyAt = e.getEventTime();   // R-775: a scene does not change under a walking hand
         if (e.getAction() == KeyEvent.ACTION_DOWN) keyedSinceHome = true;   // the person has moved: their place is kept from now on
         if (e.getAction() != KeyEvent.ACTION_DOWN || !DebugFlags.on(this, "keytrace")) return dispatchKey(e);
         KeyTrace trace = KeyTrace.begin(this, e);   // debug only: where the time of this key goes (dock.sh debug keytrace on)

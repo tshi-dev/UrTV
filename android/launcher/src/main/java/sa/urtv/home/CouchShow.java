@@ -24,6 +24,7 @@ final class CouchShow {
         void later(long ms, Runnable r);     // one timer: a new one takes the old one's place
         void stopLater();
         void none(boolean none);       // no scene can be drawn (true), one can again (false)
+        long quiet();                  // how long nobody has pressed a key, in ms
     }
 
     private final Hands hands;
@@ -108,7 +109,14 @@ final class CouchShow {
 
     private void wait4() {
         hands.stopLater();
-        if (running && (scenes.size() > 1 && stay != HOLD || waiting())) hands.later(every(), this::next);
+        if (running && (scenes.size() > 1 && stay != HOLD || waiting())) hands.later(every(), this::turn);
+    }
+
+    /** R-775: two whole pictures fading into each other are the dearest thing the home draws (30 pictures a second on a TCL's chip): never while somebody walks the row, it waits for a quiet hand */
+    static final long HAND_MS = 3000;
+    private void turn() {
+        long quiet = hands.quiet();
+        if (quiet < HAND_MS && !waiting()) hands.later(HAND_MS - Math.max(0, quiet), this::turn); else next();
     }
 
     private void next() {
