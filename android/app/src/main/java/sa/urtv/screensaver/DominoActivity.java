@@ -107,6 +107,20 @@ public class DominoActivity extends GameActivity {
         String[] in = takeSeats(2, 4, S.t("اللعبة تاخذ أربعة لاعبين")); if (in == null) return;
         begin(in.length, in);
     }
+    // the switch keeps the names, the points and the round. To the phones: the table stays as it lies and each hand goes to its owner's phone. To one remote: with two people or more the hands were secret, so the round is dealt again.
+    @Override protected int[] goesOnWith(boolean toPhones) { return tb == null || !inPlay() ? null : new int[] {tb.people(), tb.people()}; }
+    @Override protected String placeFor(int i) { return tb != null && i < tb.people() ? names[i] : null; }
+    private boolean dealsAgain(boolean toPhones) { return !toPhones && tb.people() > 1 && screen == Screen.PLAY && tb.game.phase() == DominoGame.Phase.PLAY; }
+    @Override protected String switchNote(boolean toPhones) { return goesOnWith(toPhones) != null && dealsAgain(toPhones) ? S.t("بنفس النقاط، ونوزّع الأحجار من جديد") : super.switchNote(toPhones); }
+    @Override protected void onSwitched(String[] seats) {
+        freshHands(); goneShown = false;
+        if (seats != null) for (int i = 0; i < seats.length; i++) { names[i] = seats[i]; who[i] = phones.room.look(i); }
+        else if (dealsAgain(false)) { later(null, 0); tb.redeal(); effect(GameSounds.SHUFFLE); }
+    }
+    /** a name on a phone: a computer player's in the phone's language */
+    private String seatName(int i) { int bots = tb.game.players - tb.people(); return i < tb.people() ? names[i] : bots == 1 ? S.p("الكمبيوتر") : S.p("الكمبيوتر %s", num(i - tb.people() + 1)); }
+    /** who has the turn, also a computer player, who has no phone */
+    private String turnPerson(int i, char face) { return i < phones.room.count() ? phonePerson(i, face) : "\"w\":\"" + GamePeople.id(who[i]) + "\",\"f\":\"" + face + "\",\"k\":" + i + ",\"gr\":\"" + phoneGround() + "\""; }
     /**
      * Every phone holds its own hand, also while it waits: seat i gets the tiles of player i and of nobody else. On its turn the tiles that fit say on which ends (1 left, 2 right,
      * 3 both: the phone asks which when the ends differ), and with none that fits there is one button, draw or pass.
@@ -125,9 +139,9 @@ public class DominoActivity extends GameActivity {
                 if (ask) { acts.add(k * 4 + 1); acts.add(k * 4 + 2); } else if (fit > 0) acts.add(k * 4);
             }
             if (press != -1) acts.add(PRESS);
-            String title = on ? S.p("دورك يا %s", names[i]) : S.p("دور %s", names[turn]);
-            String note = on ? press == DominoGame.DRAW ? S.p("ما عندك حجر يركب، اسحب") : press == DominoGame.PASS ? S.p("ما عندك حجر يركب، مرّر") : S.p("اضغط حجر مضوّي") : (turn + 1) % n == i ? S.p("الدور الجاي لك") : S.p("أحجارك قدامك");
-            String x = "{" + phonePerson(turn, on ? GamePeople.CALM : GamePeople.THINK) + ",\"on\":" + (on ? 1 : 0) + ",\"l\":" + g.left() + ",\"r\":" + g.right() + ",\"h\":[" + t + "]"
+            String title = on ? S.p("دورك يا %s", names[i]) : S.p("دور %s", seatName(turn));
+            String note = on ? press == DominoGame.DRAW ? S.p("ما عندك حجر يركب، اسحب") : press == DominoGame.PASS ? S.p("ما عندك حجر يركب، مرّر") : S.p("اضغط حجر مضوّي") : (turn + 1) % g.players == i ? S.p("الدور الجاي لك") : S.p("أحجارك قدامك");
+            String x = "{" + turnPerson(turn, on ? GamePeople.CALM : GamePeople.THINK) + ",\"on\":" + (on ? 1 : 0) + ",\"l\":" + g.left() + ",\"r\":" + g.right() + ",\"h\":[" + t + "]"
                 + (press == -1 ? "" : ",\"b\":" + GamePhoneRoom.esc(press == DominoGame.DRAW ? S.p("سحب") : S.p("تمرير"))) + "}";
             String key = g.round() + ":" + (on ? g.events().size() : 0) + title + note + x + over; if (key.equals(sentKeys[i])) continue; sentKeys[i] = key;
             int[] a = new int[acts.size()]; for (int k = 0; k < a.length; k++) a[k] = acts.get(k);
@@ -155,7 +169,7 @@ public class DominoActivity extends GameActivity {
         DominoGame.RoundResult r = tb.game.lastRound(); boolean end = screen == Screen.END; resultHost = host;
         for (int i = 0; i < phones.room.count(); i++) {
             boolean won = end ? score.rank(i) == 1 && !score.nobody() : r != null && r.winner == i;
-            String head = end ? score.rank(i) == 1 && !score.nobody() ? S.p("أنت الأول") : S.p("مركزك %s", num(score.rank(i))) : r.winner < 0 ? S.p("تعادل") : won ? S.p("كسبت الجولة") : S.p("الجولة لـ %s", names[r.winner]);
+            String head = end ? score.rank(i) == 1 && !score.nobody() ? S.p("أنت الأول") : S.p("مركزك %s", num(score.rank(i))) : r.winner < 0 ? S.p("تعادل") : won ? S.p("كسبت الجولة") : S.p("الجولة لـ %s", seatName(r.winner));
             phoneSay(i, head, S.p("نقاطك: %s", num(score.points[i])), "", i == host ? new String[] {end ? S.p("العب من جديد") : S.p("الجولة الجاية")} : null, i == host ? new int[] {1} : null, i, won ? GamePeople.WON : GamePeople.CALM);
         }
         resultCard = phones.room.stateId(host);
