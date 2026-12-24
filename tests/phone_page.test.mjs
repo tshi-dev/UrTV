@@ -85,10 +85,6 @@ async function boot({ state = NEW(), w = 360, h = 740, scheme = 'dark', hash = '
       await sleep(70); c.iconNow--;
       return route.fulfill({ status: 200, contentType: 'image/png', headers: { 'Cache-Control': 'private, max-age=86400' }, body: PNG });
     }
-    if (p === '/api/do' && c.pin && body && body.op === 'sleep_cancel') {
-      if (body.pin === undefined) return J({ ok: false, error: 'pin_required' }, 403);
-      if (body.pin !== '1234') return J({ ok: false, error: 'pin_wrong' }, 403);
-    }
     if (p === '/api/set' && c.setDelay) await sleep(c.setDelay);
     if (p === '/api/set' && c.pin) {
       if (!body || body.pin === undefined) return J({ ok: false, error: 'pin_required' }, 403);
@@ -364,17 +360,14 @@ await T('now', async () => {
   await tab(N, 'now');
   check('next adhan is shown', (await N.p.textContent('#nextA')).includes('العصر') && L(await N.p.textContent('#nextA')).includes('20 دقيقة'), await N.p.textContent('#nextA'));
   check('no adhan live: no stop button', !(await N.p.isVisible('#adhanStop2')));
-  await N.p.locator('#sleepOpts button', { hasText: '٣٠' }).click(); await until(() => posts(N, '/api/set').length);
-  check('the sleep card posts /api/set {sleep_minutes: 30}', JSON.stringify(posts(N, '/api/set')[0].body) === '{"sleep_minutes":30}', JSON.stringify(posts(N, '/api/set')[0].body));
-  const opts = await N.p.$$eval('#sleepOpts button', bs => bs.map(b => b.textContent.trim())).then(a => a.map(L));
-  check('sleep options 15/30/60/90', opts.length === 4 && ['15', '30', '60', '90'].every((m, i) => opts[i].startsWith(m)), opts.join());
-  await N.p.click('#sleepCancel'); await until(() => posts(N, '/api/do').length);
-  check('«إلغاء» posts /api/do {op: sleep_cancel}', JSON.stringify(posts(N, '/api/do')[0].body) === '{"op":"sleep_cancel"}');
-  await N.p.click('#saverGo'); await until(() => posts(N, '/api/do').length === 2);
-  check('screensaver card posts /api/do {op: screensaver}', JSON.stringify(posts(N, '/api/do')[1].body) === '{"op":"screensaver"}');
+  // 4.5: the sleep timer became «وقت المشاهدة»; its choices, more time and an end to it are on their own small page (tests/phone_watch.test.mjs), the card says how it stands and opens it
+  check('the watch time card: it says what is left and opens /w', L(await N.p.textContent('#sleepNow')).includes('10') && await N.p.getAttribute('a[href="/w"]', 'href') === '/w' && await N.p.isVisible('a[href="/w"]'), await N.p.textContent('#sleepNow'));
+  check('and nothing on the card starts or ends a time by itself', !(await N.p.$('#sleepOpts')) && !(await N.p.$('#sleepCancel')));
+  await N.p.click('#saverGo'); await until(() => posts(N, '/api/do').length === 1);
+  check('screensaver card posts /api/do {op: screensaver}', JSON.stringify(posts(N, '/api/do')[0].body) === '{"op":"screensaver"}');
   check('idle picker shows the current value', (await N.p.inputValue('#saverIdle')) === '10');
-  await N.p.selectOption('#saverIdle', '5'); await until(() => posts(N, '/api/set').length === 2);
-  check('idle minutes post /api/set {saver_idle: 5} as a number', JSON.stringify(posts(N, '/api/set')[1].body) === '{"saver_idle":5}', JSON.stringify(posts(N, '/api/set')[1].body));
+  await N.p.selectOption('#saverIdle', '5'); await until(() => posts(N, '/api/set').length === 1);
+  check('idle minutes post /api/set {saver_idle: 5} as a number', JSON.stringify(posts(N, '/api/set')[0].body) === '{"saver_idle":5}', JSON.stringify(posts(N, '/api/set')[0].body));
   await N.ctx.close();
 });
 
@@ -423,17 +416,12 @@ await T('settings', async () => {
   await N.ctx.close();
 });
 
-// ---- sleep cancel is PIN-protected like /api/set
-await T('sleep cancel pin', async () => {
+// ---- the screensaver asks no PIN (the watch time does: its own page, tests/phone_watch.test.mjs)
+await T('the screensaver and the pin', async () => {
   const S = await boot({ cfg: { pin: true } });
   await tab(S, 'now');
-  await S.p.click('#sleepCancel'); await S.p.waitForSelector('#dlg:not(.hidden)');
-  check('do sleep_cancel answered pin_required opens the PIN prompt', posts(S, '/api/do').length === 1 && !('pin' in posts(S, '/api/do')[0].body));
-  await S.p.fill('#pin', '1234'); await S.p.click('#pinOk');
-  await until(() => posts(S, '/api/do').length === 2); await sleep(150);
-  check('and is resent with the pin', JSON.stringify(posts(S, '/api/do')[1].body) === '{"op":"sleep_cancel","pin":"1234"}' && !(await S.p.isVisible('#dlg')), JSON.stringify(posts(S, '/api/do')[1].body));
-  await S.p.click('#saverGo'); await until(() => posts(S, '/api/do').length === 3);
-  check('do screensaver carries no pin prompt', JSON.stringify(posts(S, '/api/do')[2].body.op) === '"screensaver"' && !(await S.p.isVisible('#dlg')) || posts(S, '/api/do')[2].body.op === 'screensaver');
+  await S.p.click('#saverGo'); await until(() => posts(S, '/api/do').length === 1); await sleep(150);
+  check('do screensaver carries no pin prompt', posts(S, '/api/do')[0].body.op === 'screensaver' && !(await S.p.isVisible('#dlg')));
   await S.ctx.close();
 });
 
@@ -711,7 +699,7 @@ await T('counting and the delay', async () => {
   const sel = (await p.$$eval('#saverIdle option', os => os.map(o => [o.value, o.textContent, o.selected]))).map(([v, t, on]) => [v, L(t), on]);
   check('a 45 s delay is shown as the current choice «45 ثانية», the minutes after it', JSON.stringify(sel[0]) === '["","45 ثانية",true]' && sel.length === 7, JSON.stringify(sel));
   check('the minutes counted right: دقيقة, دقيقتين, 5 دقائق, 10 دقائق, 15 دقيقة', sel.slice(1).map(o => o[1]).join('|') === 'دقيقة|دقيقتين|5 دقائق|10 دقائق|15 دقيقة|30 دقيقة', sel.map(o => o[1]).join('|'));
-  check('the sleep timer chips: 15 دقيقة … 90 دقيقة', L(await p.textContent('#sleepOpts')).includes('15 دقيقة'));
+  check('the watch time card: 10 دقائق left', L(await p.textContent('#sleepNow')).includes('10 دقائق'), await p.textContent('#sleepNow'));
   const before = posts(S, '/api/set').length;
   await p.selectOption('#saverIdle', '2'); await until(() => posts(S, '/api/set').length > before);
   check('choosing a minute still saves it', JSON.stringify(posts(S, '/api/set').pop().body) === '{"saver_idle":2}');

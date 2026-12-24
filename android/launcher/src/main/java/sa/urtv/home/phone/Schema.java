@@ -24,6 +24,8 @@ public final class Schema {
     /** «مؤقت النوم» of the home (SleepTimer.MINUTES, and 0 = cancel) and the screensaver's idle minutes (Prefs.IDLE_MINUTES): tests/phone_test.py checks they agree. */
     public static final int[] SLEEP_MINUTES = {0, 15, 30, 60, 90};
     public static final int[] SAVER_IDLE = {1, 2, 5, 10, 15, 30};
+    /** «وقت المشاهدة»: the sheet's own choices (WatchTimeActivity.CHOICES and MORE): tests/phone_test.py checks they agree */
+    public static final int[] WATCH_MINUTES = {30, 60, 120, 180}, WATCH_MORE = {15, 30, 60};
     public static final String[] DO_OPS = {"screensaver", "sleep_cancel"};
     public static final String[] TOOLS = {"@tasks", "@saver", "@inputs", "@settings", "@listen", "@parental", "@guests"};   // 4.4 beta 3: «@parental», kids mode's way out (its screen asks the PIN on the TV)
     /** «واي فاي الضيوف»: the longest name of a network (its own rule, in bytes, is WifiQr's) */
@@ -139,6 +141,18 @@ public final class Schema {
                 if (!plainText(body.get("name"), MAX_WIFI, true)) return no("bad name");
                 if (body.containsKey("password") && !(body.get("password") instanceof String && ((String) body.get("password")).length() <= 2 * MAX_WIFI)) return no("bad password");
                 for (String k : new String[] {"open", "hidden"}) if (body.containsKey(k) && !(body.get(k) instanceof Boolean)) return no("bad " + k);
+                return c;
+            }
+            case "watch": {   // 4.5 «وقت المشاهدة»: {"op":"start","minutes":120,"kids":true}, {"op":"until","at":1260,"kids":false} (minutes from midnight, on a quarter), {"op":"more","minutes":30}, {"op":"day"} (start the children's day) or {"op":"stop"}
+                Clean c = only(body, "op", "minutes", "at", "kids", "pin");
+                if (!c.ok()) return c;
+                if (!pin(body)) return no("bad pin");
+                Object op = body.get("op");
+                boolean start = "start".equals(op), until = "until".equals(op), more = "more".equals(op);
+                if (!start && !until && !more && !"stop".equals(op) && !"day".equals(op)) return no("bad op");
+                if (start || more ? !oneOf(body.get("minutes"), start ? WATCH_MINUTES : WATCH_MORE) : body.containsKey("minutes")) return no("bad minutes");
+                if (until ? !range(body.get("at"), 0, 1439) || (Long) body.get("at") % 15 != 0 : body.containsKey("at")) return no("bad at");
+                if (body.containsKey("kids") && !((start || until) && body.get("kids") instanceof Boolean)) return no("bad kids");
                 return c;
             }
             case "message": {   // 4.3 #53: a short message for the TV's screen (up to 200 characters, a few lines)

@@ -104,6 +104,10 @@ public interface Actions {
     default Map<String, Object> guests() { return new java.util.LinkedHashMap<>(); }
     /** the guests' Wi-Fi typed on the phone, kept on the TV: ok "saved", else a fixed word for what is wrong; null name: forget it (ok "cleared") */
     default Result guestsWifi(String name, String password, boolean open, boolean hidden) { return Result.fail("failed"); }
+    /** 4.5 «وقت المشاهدة»: how the time stands: left (seconds), ends (the TV's clock), kids, over, pin (there is a family PIN), off (the TV can be turned off), day (minutes left of the children's day, -1 without one), begin (it waits for a parent) */
+    default Map<String, Object> watch() { return new java.util.LinkedHashMap<>(); }
+    /** its choices (Schema "watch"): op start, until, day, more or stop; ok, or a fixed word its page explains */
+    default Result watchOp(Map<String, Object> v) { return Result.fail("failed"); }
     /** 4.4 «نسخة احتياطية»: the TV's settings as a backup file: {its name, its text}, or null when they could not be read */
     default String[] backup() { return null; }
     /** 4.4: a backup file the phone sent (its text): checked, then shown on the TV for the person to confirm («on_tv»); nothing is written from here */

@@ -38,6 +38,7 @@ public final class PhoneHost {
                 @Override public String audioHtml() { return onePage(app, "phone/audio.html", actions.lang()); }
                 @Override public String prayersHtml() { return onePage(app, "phone/prayers.html", actions.lang()); }
                 @Override public String guestsHtml() { return onePage(app, "phone/guests.html", actions.lang()); }
+                @Override public String watchHtml() { return onePage(app, "phone/watch.html", actions.lang()); }
                 @Override public String backupHtml() { return onePage(app, "phone/backup.html", actions.lang()); }
                 @Override public String adbHtml() { return onePage(app, "phone/adb.html", actions.lang()); }
             }, new java.util.function.Predicate<java.net.InetAddress>() {
