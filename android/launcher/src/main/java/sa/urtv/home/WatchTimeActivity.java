@@ -276,10 +276,12 @@ public class WatchTimeActivity extends Activity {
             @Override public boolean onKeyDown(int code, KeyEvent e) {
                 int later = Dir.rtl() ? KeyEvent.KEYCODE_DPAD_LEFT : KeyEvent.KEYCODE_DPAD_RIGHT, sooner = Dir.rtl() ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT;
                 int by = code == later || code == KeyEvent.KEYCODE_DPAD_UP ? 1 : code == sooner || code == KeyEvent.KEYCODE_DPAD_DOWN ? -1 : 0;
-                if (by == 0) return super.onKeyDown(code, e);
-                at = WatchRule.step(at, by, minuteNow());
-                show.run();
-                return true;
+                if (by != 0) {
+                    at = WatchRule.step(at, by, minuteNow());
+                    show.run();
+                    return true;
+                }
+                return super.onKeyDown(code, e);
             }
         };
         box.setLayoutDirection(Dir.layout());

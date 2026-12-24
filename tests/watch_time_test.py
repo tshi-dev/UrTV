@@ -47,7 +47,7 @@ check("the page's white button too", 'turnsOff ? S.t("أطفئ التلفزيو�
 check("and the sheet offers the way to it", 'Extras.intent(this, "sleep")' in sheet and "SLEEP_ACCESSIBILITY" in sheet)
 
 # the end
-look = body(watch, "private static void look(final Context app, final Runnable end, boolean deep)")
+look = body(watch, "private static void look(final Context app, final Runnable end, boolean idle)")
 check("a dark screen: nothing is said and nothing turned off", look.count("awake(app)") == 3)
 check("the end is the same way as «أطفئ الآن»", "SleepTimer.fire(app, end)" in look and "String done = turnOff(c, end);" in timer)
 page = body(watch, "private static void page(Context app)")
@@ -93,7 +93,7 @@ check("without the add-on the page says an open app cannot be stopped, with one 
 check("kids mode and the PIN reset are heard at once", body(parental, "static void setKids(").count("WatchTime.family(c)") == 1 and "WatchTime.family(c)" in body(parental, "static String turnOff(") and "WatchTime.wipe(c)" in body(parental, "static String adbReset("))
 count = body(watch, "private static void plan(Context c, long after, boolean wake)")
 check("the count never wakes a sleeping TV", "wake ? AlarmManager.ELAPSED_REALTIME_WAKEUP : AlarmManager.ELAPSED_REALTIME" in count and "plan(app, d.next, d.wake);" in watch)
-check("the minute's look is on a thread of its own, and reads the clock under the lock", '"watch-look").start()' in watch and look.index("synchronized (WatchTime.class)") < look.index("now(app)") and look.index("saver(app)") < look.index("synchronized (WatchTime.class)"))
+check("the minute's look is on a thread of its own, and reads the clock under the lock", '"watch-look").start()' in watch and look.index("synchronized (WatchTime.class)") < look.index("now(app)") and "saver(app)" not in look and "look(app, end, counts() && saver(app));" in watch and "look(c.getApplicationContext(), null, false)" in watch)
 check("our screensaver is not asked for while something else plays (it would be started for nothing)", "isMusicActive() && !NowPlaying.playing()) return false;" in watch)
 check("the moon on its way shows at a return to the home, once for 15, 5 and 1", "watchLook(true);" in main and main.count("watchLook(true)") == 1 and "WatchRule.stage(left) < watchSeen" in main and "watchSeen = WatchRule.stage(" in main)
 check("Back leaves the moon on its way, and does nothing at the end", "if (!over && e.getAction() == KeyEvent.ACTION_UP) host.first();" in over)

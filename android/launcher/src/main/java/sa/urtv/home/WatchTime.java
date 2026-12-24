@@ -219,7 +219,7 @@ final class WatchTime {
         final Context app = c.getApplicationContext();
         new Thread(() -> {
             try {
-                look(app, end, true);
+                look(app, end, counts() && saver(app));
             } catch (RuntimeException e) {   // it looks every minute: whatever a TV refuses must never take the home down
                 android.util.Log.w("UrTVWatch", "look: " + e.getClass().getSimpleName());
                 if (end != null) end.run();
@@ -227,11 +227,10 @@ final class WatchTime {
         }, "watch-look").start();
     }
 
-    /** What is due is done, and the next look is planned. */
-    private static void look(final Context app, final Runnable end, boolean deep) {
+    /** What is due is done, and the next look is planned. {@code idle}: our screensaver is on, so nobody watches (only a thread asks it) */
+    private static void look(final Context app, final Runnable end, boolean idle) {
         final WatchRule.Do d;
         final boolean was, is, kids;
-        final boolean idle = deep && counts() && saver(app);
         synchronized (WatchTime.class) {
             WatchRule.State s = state(app);
             WatchRule.Now n = now(app);
