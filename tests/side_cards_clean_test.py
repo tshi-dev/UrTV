@@ -21,16 +21,17 @@ RUN = """public final class SideLate {
     static final class SideCards { boolean shown; int asked; SideCards(Object... a) { } int ask() { return ++asked; } void answered(int n) { } String read() { return "u"; } void drop() { shown = false; } void show(String u) { shown = true; } }
     static final class HomeCard { String glassed(String u) { return u; } void fit() { } int stripTop() { return 0; } }
     static final class Loader { Runnable r; boolean isShutdown() { return false; } void execute(Runnable x) { r = x; } }
-    SideCards sideCards; HomeCard homeCard = new HomeCard(); Loader tvLoader = new Loader(); Object couch; Object stage() { return couch; } boolean cleanShown, guests, resumed = true; boolean guestsUp() { return guests; }
+    SideCards sideCards; HomeCard homeCard = new HomeCard(); Loader tvLoader = new Loader(); Object couch; Object stage() { return couch; } boolean cleanShown, guests, resumed = true; boolean guestsUp() { return guests; } boolean iftar; boolean iftarUp() { return iftar; }
     boolean isFinishing() { return false; } boolean isDestroyed() { return false; } void runOnUiThread(Runnable r) { r.run(); }
     @METHOD@
     public static void main(String[] a) {
-        for (int k = 0; k < 4; k++) {
+        for (int k = 0; k < 5; k++) {
             SideLate h = new SideLate();
             h.refreshSideCards();
             if (k == 1) h.couch = "couch";
             if (k == 2) h.cleanShown = true;
             if (k == 3) h.guests = true;   // 4.5 «وضع الضيوف»: their screen is over the home
+            if (k == 4) h.iftar = true;   // 4.5 «رمضان في البيت»: the countdown is
             h.tvLoader.r.run();
             System.out.print(h.sideCards.shown + " ");
         }
@@ -45,7 +46,7 @@ if shutil.which("javac"):
         r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, tmp + "/SideLate.java"], capture_output=True, text=True)
         out = subprocess.run(["java", "-cp", tmp, "SideLate"], capture_output=True, text=True).stdout.split() if r.returncode == 0 else r.stderr[-400:]
     print("" if r.returncode == 0 else out)
-    check("the column's late answer: shown on the home that asked, never over «كنبة», «tvOS» (either has a stage) or the clean home or the guests' screen that came meanwhile", out == ["true", "false", "false", "false"])
+    check("the column's late answer: shown on the home that asked, never over «كنبة», «tvOS» (either has a stage) or the clean home or the guests' screen or the iftar's that came meanwhile", out == ["true", "false", "false", "false", "false"])
 else:
     print("SKIP the late answer: no javac here")
 sys.exit(1 if failed else 0)
