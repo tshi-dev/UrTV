@@ -27,6 +27,12 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     protected final List<String> ids = new ArrayList<>();
     private GameTurns turns; private GameScore score; private int[][] who = new int[0][]; private String more; private int sel; private long phaseAt, askMs, pausedAt; private TimeBar bar; private TextView secs; private int shownSecs;
     private final List<View[]> strip = new ArrayList<>();
+    /**
+     * A round goes on when it moves between the phones and the remote. The sides are the same ones, with their names, characters and points: people, or teams (`team`; then the phones play for them in turns
+     * and `raw` are the teams' bare names). `before`: the questions that were over at the last move; `planned`: those of the whole round; `had`: how many each side had to itself on the remote.
+     * `drawn`: the sides that still play for a draw, in its extra round number `extras`.
+     */
+    private boolean team; private String[] raw = new String[0]; private int before, planned, extras; private int[] had = new int[0]; private boolean[] drawn;
 
     // ---------------------------------------------------------------- what a game gives
 
@@ -38,9 +44,11 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     protected void rows(GameChips c) { }
     /** false: the questions are not on this TV */
     protected boolean ready() { return true; }
-    /** `n` questions for the remote, four answers each; and the round of the phones: both fill `ids` */
-    protected abstract List<QuizRoom.Q> questions(int n);
-    protected abstract AskRound open(int players, int n);
+    /** `n` more questions for this round, one `ids` each; one that is in it already never comes again. An empty `ids` begins a new round. */
+    protected abstract void deal(int n);
+    /** the questions of the round from number `from` on, for the remote (four answers each); and for the phones, up to `to` */
+    protected abstract List<QuizRoom.Q> questions(int from);
+    protected abstract AskRound open(int players, int from, int to);
     /** the question on the screen now; its `opts` are empty when the phones write the answer */
     protected abstract QuizRoom.Q now();
     /** the right answer in words */
@@ -48,7 +56,9 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     /** the option player `p` chose, -1: none */
     protected int choiceOf(int p) { return -1; }
     /** the question goes to a phone: the four answers to pick from */
-    protected void send(int seat) { QuizRoom.Q q = now(); int[] acts = {0, 1, 2, 3}; phones.room.card(seat, GamePhoneRoom.PICK, "", phoneText(), S.p("اختر الجواب"), q.optsBy[en ? 1 : 0], acts, -1); }
+    protected void send(int seat) { QuizRoom.Q q = now(); int[] acts = {0, 1, 2, 3}; phones.room.card(seat, GamePhoneRoom.PICK, "", phoneText(), said(seat, S.p("اختر الجواب")), q.optsBy[en ? 1 : 0], acts, -1); }
+    /** the small line of a phone's card; a phone that plays for a team reads there which one */
+    protected final String said(int seat, String note) { if (!team) return note; String t = S.p("فريق %s", phoneName(raw[side(seat)])); return note.isEmpty() ? t : t + ": " + note; }
     protected String phoneText() { return now().text(en); }
     protected String howToAnswer() { return S.t("اكتبوا الجواب في جوالاتكم"); }
     /** what makes one best result another one's equal: the level */
@@ -89,7 +99,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     @Override protected void onPause() { super.onPause(); keep(); }
     /** what was asked waits in the next games on this TV, the last one first */
     private void keep() {
-        int n = turns != null ? turns.asked() : game != null ? Math.min(game.total(), game.index() + 1) : 0; List<String> r = new ArrayList<>();
+        int n = turns != null ? before + turns.asked() : game != null ? before + Math.min(game.total(), game.index() + 1) : 0; List<String> r = new ArrayList<>();
         for (int i = 0; i < Math.min(n, ids.size()); i++) if (ids.get(i) != null) r.add(ids.get(i));
         if (!r.isEmpty()) { Collections.reverse(r); GamePrefs.remember(this, id(), r); }
     }
@@ -97,10 +107,10 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
 
     private void start() {
         if (!ready()) { toast(S.t("قريبًا")); go(Screen.SETUP); return; }
-        keep(); game = null; turns = null; more = null; ids.clear(); askMs = times()[chips.picked("time")] * 1000L;
+        keep(); game = null; turns = null; more = null; ids.clear(); team = false; before = extras = 0; drawn = null; askMs = times()[chips.picked("time")] * 1000L;
         if (remoteOn(chips)) {
             closePhones(); int n = counts()[chips.picked("count")];
-            turns = new GameTurns(this, chips, n, questions(GameTurns.wanted(chips, n)), askMs, this, this::result);
+            deal(GameTurns.wanted(chips, n)); turns = new GameTurns(this, chips, n, questions(0), askMs, this, this::result); planned = turns.g.total();
             if (turns.empty()) { turns = null; toast(S.t("قريبًا")); go(Screen.SETUP); } else { effect(GameSounds.FLIP, .5f, 0); go(Screen.TURNS); }
             return;
         }
@@ -116,25 +126,60 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
         String[] in = takeSeats(1, most(), S.t("اللعبة تاخذ لين %s لاعبين", num(most()))); if (in != null) begin(in);
     }
     private void begin(String[] in) {
-        names = in; game = open(in.length, counts()[chips.picked("count")]); score = new GameScore(in.length); who = cast(in.length, true); ask();
+        ids.clear(); before = extras = 0; drawn = null; team = false; deal(counts()[chips.picked("count")]); planned = ids.size();
+        names = raw = in; had = new int[in.length]; game = open(in.length, 0, planned); score = new GameScore(in.length); who = cast(in.length, true); ask();
     }
+    /** the side of a phone: a team, or the person */
+    private int side(int p) { return team ? p % names.length : p; }
+    private boolean plays(int p) { return drawn == null || drawn[side(p)]; }
+    private boolean won(int p) { return score.last[side(p)] > 0; }
+
+    // ---------------------------------------------------------------- phones or remote, the same round (GameActivity's switch)
+
+    @Override protected int[] goesOnWith(boolean toPhones) {
+        if (!inPlay() || (turns == null && game == null)) return null;
+        int n = turns != null ? turns.g.n : names.length; return new int[] {toPhones ? n : 1, toPhones && !(turns != null ? turns.asTeams : team) ? n : most()};
+    }
+    @Override protected String placeFor(int i) { return turns == null || turns.g.n < 2 ? null : turns.asTeams ? team(turns.names[i % turns.g.n], true) : i < turns.g.n ? turns.names[i] : null; }
+    /** the question in hand is asked again, no other; one whose answer was shown is over */
+    @Override protected void onSwitched(String[] seats) { if (seats != null) toPhones(seats); else toRemote(); }
+    private void toPhones(String[] seats) {
+        QuizTeams g = turns.g; int n = g.n, over = g.over(), left = g.forPhones(planned); drawn = g.drawn(); extras = g.extras();
+        if (left > 0) deal(Math.max(0, over + left - ids.size())); left = Math.min(left, ids.size() - over);
+        if (left <= 0) { phones.room.waitAll(S.p("شوفوا التلفزيون")); result(); return; }   // the last answer was on the screen: the phones that came in get the result
+        score = new GameScore(n); System.arraycopy(g.points, 0, score.points, 0, n); had = g.asked.clone(); if (g.phase == QuizTeams.Phase.ASK) had[g.side()]--;
+        team = turns.asTeams; raw = team ? turns.names : seats; who = team ? turns.who : cast(n, true); names = raw.clone(); if (team) for (int i = 0; i < n; i++) names[i] = team(raw[i], true);
+        turns = null; before = over; if (drawn == null) planned = Math.max(planned, over + left); game = open(seats.length, over, over + left); ask();
+    }
+    private void toRemote() {
+        boolean done = screen != Screen.ASK; int n = names.length, over = before + game.index() + (done ? 1 : 0); if (done && drawn != null) level();
+        int left = drawn != null ? 0 : planned - over; if (drawn == null && left <= 0) { ended(true); return; }
+        deal(Math.max(0, QuizTeams.ready(left, n) + over - ids.size())); if (n == 1) had[0] = over;
+        GameTurns t = new GameTurns(this, raw, who, team, new QuizTeams(score.points, had, over, left, drawn, extras, questions(over), askMs, System::currentTimeMillis), this, this::result);
+        if (t.empty()) { ended(true); return; }
+        turns = t; game = null; before = over; effect(GameSounds.FLIP, .5f, 0); go(Screen.TURNS);
+    }
+    /** after a question of a draw: who is still level plays on, `drawn` null when it is settled or enough were asked */
+    private void level() { drawn = ++extras > QuizTeams.EXTRA ? null : QuizTeams.level(score.points); }
+
     private boolean alone() { return names.length == 1; }
     private void ask() {
         if (game.over()) { ended(true); return; }
-        for (int i = 0; i < game.players(); i++) send(i);
+        for (int i = 0; i < game.players(); i++) if (plays(i)) send(i); else phones.room.hold(i, S.p("شوفوا التلفزيون"));
         effect(GameSounds.FLIP, .5f, 0); go(Screen.ASK);
     }
     private void reveal() {
-        game.reveal(); boolean any = false; for (int p = 0; p < game.players(); p++) { score.points[p] = game.score(p); score.last[p] = game.gained(p); any |= game.gained(p) > 0; }
+        game.reveal(); boolean any = false; int[] of = new int[game.players()]; for (int p = 0; p < of.length; p++) of[p] = side(p);
+        for (int s = 0; s < names.length; s++) { int g = team ? game.right(of, s) ? 1 : 0 : game.gained(s); if (drawn != null) g = drawn[s] ? Math.min(1, g) : 0; score.last[s] = g; score.points[s] += g; any |= g > 0; }   // a question of a draw is one point, for those who play it
         if (any) play(QuizSound.CHIME);
-        for (int p = 0; p < game.players(); p++) { boolean won = game.gained(p) > 0; phoneSay(p, "", won ? S.p("صح! +%s", num(game.gained(p))) : S.p("شوف الجواب"), answer(), null, null, p, won ? GamePeople.WON : GamePeople.CALM); }
+        for (int p = 0; p < game.players(); p++) { boolean won = won(p); phoneSay(p, "", won ? S.p("صح! +%s", num(score.last[side(p)])) : S.p("شوف الجواب"), answer(), null, null, p, won ? GamePeople.WON : GamePeople.CALM); }
         go(Screen.REVEAL);
     }
-    private void onward() { if (screen == Screen.REVEAL && !alone()) { go(Screen.BOARD); return; } game.next(); ask(); }
+    private void onward() { if (screen == Screen.REVEAL && !alone()) { go(Screen.BOARD); return; } if (drawn != null) { level(); if (drawn == null) { ended(true); return; } } game.next(); ask(); }
     private void ended(boolean whole) {
         keep(); int all = game.total(); String k = "phone." + all + "." + variant();
-        if (alone() && whole) more = bestLine(k, score.points[0], S.t("%s من %s", num(GamePrefs.best(this, id() + "." + k)), num(all)));   // a round that was cut short is not a result
-        play(QuizSound.FANFARE); phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.END);
+        if (alone() && whole && before == 0) more = bestLine(k, score.points[0], S.t("%s من %s", num(GamePrefs.best(this, id() + "." + k)), num(all)));   // a round that was cut short is not a result
+        play(QuizSound.FANFARE); if (phones != null) phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.END);
     }
 
     @Override protected void onPauseChanged(boolean paused, long now) {
@@ -151,7 +196,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
             for (int p = 0; p < game.players(); p++) {
                 boolean had = game.gave(p);
                 if (typed) { String[] t = phones.room.typed(p); if (t != null && !had && !game.give(p, -1, t[0], now)) phones.room.again(p, S.p("اكتب رقم فقط")); } else { int a = phones.room.reply(p); if (a >= 0) game.give(p, a, null, phones.room.repliedAt(p)); }
-                came |= !had && game.gave(p); all &= game.gave(p) || phones.room.left(p);
+                came |= !had && game.gave(p); all &= game.gave(p) || phones.room.left(p) || !plays(p);
             }
             if (came) effect(GameSounds.TAP, .4f, 0);
             if (all || askMs > 0 && age >= askMs) { reveal(); return; }
@@ -190,17 +235,20 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
             case RESULT: turns.end(sel); return;
             case ASK: case REVEAL: gameGround(); drawAsk(screen == Screen.REVEAL); return;
             case BOARD:
-                gameGround(); scores(S.t("الترتيب"), S.t("بعد السؤال %s من %s", num(game.index() + 1), num(game.total())), score, names, looks(), true, -1);
-                hints(S.t("اختيار"), game.index() + 1 >= game.total() ? S.t("النتيجة النهائية") : S.t("السؤال الجاي"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
+                gameGround(); scores(S.t("الترتيب"), S.t("بعد السؤال %s من %s", num(before + game.index() + 1), num(Math.max(planned, before + game.index() + 1))), score, names, looks(), true, -1);
+                hints(S.t("اختيار"), drawn == null && game.index() + 1 >= game.total() ? S.t("النتيجة النهائية") : S.t("السؤال الجاي"), S.t("رجوع"), S.t("إيقاف مؤقت")); return;
             default: finale(score, names, who, more, sel);
         }
     }
     private int[] looks() { int[] v = new int[names.length]; for (int i = 0; i < v.length; i++) v[i] = who[i][0]; return v; }
-    private int first() { int f = -1; for (int p = 0; p < game.players(); p++) if (game.gained(p) > 0 && (f < 0 || game.gained(p) > game.gained(f))) f = p; return f; }
+    /** who holds phone `p`: in a team it is the phone's own name and character */
+    private String name(int p) { return team ? phones.room.name(p) : names[p]; }
+    private int face(int p) { return team ? phones.room.look(p) : who[p][0]; }
+    private int first() { int f = -1; for (int p = 0; p < game.players(); p++) if (won(p) && game.gained(p) > 0 && (f < 0 || game.gained(p) > game.gained(f))) f = p; return f; }
 
     private void drawAsk(boolean reveal) {
         QuizRoom.Q q = now(); boolean typed = typed(), timed = askMs > 0; int f = reveal ? first() : -1; float h = lines() ? 190 : 262, y = 196 + h; String note = reveal ? note(q) : null;
-        String head = !reveal ? S.t("السؤال %s من %s", num(game.index() + 1), num(game.total())) : told(f, alone());
+        String head = !reveal ? drawn != null ? S.t("سؤال كسر التعادل") : S.t("السؤال %s من %s", num(before + game.index() + 1), num(planned)) : told(f < 0 ? f : side(f), alone());
         root.addView(text(head, fitLine(head, 58, 1400), GameLook.LAMP, true), at(1400, 92, 96, 92));
         root.addView(question(this, q, 1728, h), at(1728, h, 96, 196));
         if (!reveal && timed) {
@@ -222,7 +270,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
             root.addView(choice(letter(i), q.opt(i, en), right ? STAMP_RIGHT : reveal ? STAMP_WRONG : STAMP, tw, th, room), at(tw, th, x, y));
             for (int k = 0; k < chose.size(); k++) {   // who chose it, at the end side of the answer
                 int p = chose.get(k); float px0 = 1920 - x - tw + 32 + (chose.size() - 1 - k) * step;
-                if (scene.on()) scene.man(who[p][0], right ? GamePeople.WON : GamePeople.LOST, px0, y + (th - w) / 2, w, GameScene.STILL); else { View v = new View(this); v.setBackground(round(playerColour(p), 12)); root.addView(v, scene.box(Math.min(56, step - 8), 56, px0, y + th / 2 - 28)); }
+                if (scene.on()) scene.man(face(p), right ? GamePeople.WON : GamePeople.LOST, px0, y + (th - w) / 2, w, GameScene.STILL); else { View v = new View(this); v.setBackground(round(playerColour(p), 12)); root.addView(v, scene.box(Math.min(56, step - 8), 56, px0, y + th / 2 - 28)); }
             }
         }
     }
@@ -230,8 +278,8 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     private void strip(boolean reveal) {
         int n = game.players(); boolean full = scene.on(), big = typed(); float each = Math.min(big ? 300 : 230, 1728f / n), left = 960 + each * n / 2f, w = Math.min(big ? 200 : 112, each - 16), ph = big ? 62 : 50, size = big ? 38 : 30;
         for (int p = 0; p < n; p++) {
-            boolean won = reveal && game.gained(p) > 0; float x = left - (p + 1) * each; View m = scene.man(who[p][0], reveal ? won ? GamePeople.WON : GamePeople.CALM : GamePeople.THINK, x + (each - w) / 2, 962 - ph - w * .86f, w, GameScene.STILL);
-            String name = won ? names[p] + " \u2066+" + num(game.gained(p)) + "\u2069" : names[p];
+            boolean won = reveal && won(p); float x = left - (p + 1) * each; View m = scene.man(face(p), reveal ? won ? GamePeople.WON : GamePeople.CALM : GamePeople.THINK, x + (each - w) / 2, 962 - ph - w * .86f, w, GameScene.STILL);
+            String name = won ? name(p) + " \u2066+" + num(score.last[side(p)]) + "\u2069" : name(p);
             TextView t = full ? plate(name, size, won, each - 8) : tag(clip(name, big ? 44 : 36, each - 40), big ? 44 : 36, playerColour(p), GameLook.WORD, 84);
             root.addView(t, full ? scene.box(each - 8, ph, x + 4, 962 - ph) : scene.box(each - 14, 84, x + 7, 862));
             String wrote = reveal ? wrote(p) : null; if (wrote != null) root.addView(white(wrote, fitLine(wrote, 46, each - 16), true), scene.box(each - 8, 66, x + 4, full ? 662 : 780));

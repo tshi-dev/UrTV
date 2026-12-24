@@ -24,15 +24,17 @@ abstract class PickActivity extends AskActivity {
     @Override protected int[] counts() { return EmojiGame.QUESTIONS; }
     @Override protected int[] times() { return new int[] {15, 30, 60, 0}; }
 
-    private EmojiGame deal(int players, int n) {
-        List<EmojiGame.Puzzle> v = pick(n); for (EmojiGame.Puzzle p : v) ids.add(kept(p.id) ? p.id : null);
-        return new EmojiGame(players, v, pool(), en, rnd);
+    /** the puzzles of this round in the order they are asked */
+    private final List<EmojiGame.Puzzle> deck = new ArrayList<>();
+    @Override protected void deal(int n) {
+        int all = ids.size() + n; if (ids.isEmpty()) deck.clear();
+        for (EmojiGame.Puzzle p : pick(all)) { boolean had = deck.size() >= all; for (EmojiGame.Puzzle q : deck) had |= q.id.equals(p.id) || q.emoji.equals(p.emoji) && q.a[0].equals(p.a[0]); if (!had) { deck.add(p); ids.add(kept(p.id) ? p.id : null); } }
     }
     /** the puzzle in play, in the person's digits */
     private QuizRoom.Q q(EmojiGame g) { String[] o = new String[g.options().size()]; for (int i = 0; i < o.length; i++) o[i] = words(g.options().get(i)); return new QuizRoom.Q(words(g.puzzle().emoji), o, g.rightIndex()); }
     protected String words(String s) { return DigitsText.convert(s, latin); }
-    @Override protected List<QuizRoom.Q> questions(int n) { EmojiGame g = deal(1, n); List<QuizRoom.Q> v = new ArrayList<>(); while (!g.over()) { v.add(q(g)); g.reveal(); g.next(); } return v; }   // the same dealer as on the phones
-    @Override protected AskRound open(int players, int n) { return deal(players, n); }
+    @Override protected List<QuizRoom.Q> questions(int from) { EmojiGame g = (EmojiGame) open(1, from, deck.size()); List<QuizRoom.Q> v = new ArrayList<>(); while (!g.over()) { v.add(q(g)); g.reveal(); g.next(); } return v; }   // the same dealer as on the phones
+    @Override protected AskRound open(int players, int from, int to) { return new EmojiGame(players, new ArrayList<>(deck.subList(from, to)), pool(), en, rnd); }
     @Override protected QuizRoom.Q now() { return q((EmojiGame) game); }
     @Override protected int choiceOf(int p) { return ((EmojiGame) game).choiceOf(p); }
 }

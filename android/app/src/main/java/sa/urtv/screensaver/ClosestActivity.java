@@ -11,7 +11,7 @@ import sa.urtv.screensaver.games.closest.ClosestGame;
  * or to someone alone, who picks the nearest of four numbers. The rules and the items are ClosestGame (no Android); the items are the bundled bank assets/games/closest.gb, nothing repeats on this TV.
  */
 public class ClosestActivity extends AskActivity {
-    private List<ClosestGame.Item> bank, items = new ArrayList<>();
+    private List<ClosestGame.Item> bank; private final List<ClosestGame.Item> items = new ArrayList<>();   // items: those of this round in the order they are asked
     @Override protected String id() { return "closest"; }
     @Override protected void onCreate(android.os.Bundle b) { super.onCreate(b); bank = ClosestGame.parse(GameBundles.load(this, "closest")); }
     @Override protected boolean ready() { return bank != null; }
@@ -21,13 +21,16 @@ public class ClosestActivity extends AskActivity {
     @Override protected void rows(GameChips c) { c.add("kids", S.t("للأطفال"), new String[] {S.tv(ON_OFF[0]), S.tv(ON_OFF[1])}, 0); }
     @Override protected String variant() { return String.valueOf(chips.picked("kids")); }
 
-    private List<ClosestGame.Item> pick(int n) { items = ClosestGame.pick(bank, n, chips.picked("kids") == 1, recent(), rnd); for (ClosestGame.Item it : items) ids.add(it.id); return items; }
-    @Override protected List<QuizRoom.Q> questions(int n) {
+    @Override protected void deal(int n) {
+        int all = ids.size() + n; if (ids.isEmpty()) items.clear();
+        for (ClosestGame.Item it : ClosestGame.pick(bank, all, chips.picked("kids") == 1, recent(), rnd)) if (items.size() < all && !ids.contains(it.id)) { items.add(it); ids.add(it.id); }
+    }
+    @Override protected List<QuizRoom.Q> questions(int from) {
         List<QuizRoom.Q> v = new ArrayList<>();
-        for (ClosestGame.Item it : pick(n)) { long[] o = ClosestGame.options(it.value, rnd); String[] w = new String[4]; for (int i = 0; i < 4; i++) w[i] = groups(o[i]); v.add(new QuizRoom.Q(digits(it.text(en)), w, ClosestGame.nearest(o, it.value))); }
+        for (ClosestGame.Item it : items.subList(from, items.size())) { long[] o = ClosestGame.options(it.value, rnd); String[] w = new String[4]; for (int i = 0; i < 4; i++) w[i] = groups(o[i]); v.add(new QuizRoom.Q(digits(it.text(en)), w, ClosestGame.nearest(o, it.value))); }
         return v;
     }
-    @Override protected AskRound open(int players, int n) { return new ClosestGame(players, pick(n)); }
+    @Override protected AskRound open(int players, int from, int to) { return new ClosestGame(players, new ArrayList<>(items.subList(from, to))); }
     private ClosestGame.Item item() { return ((ClosestGame) game).item(); }
     @Override protected QuizRoom.Q now() { return new QuizRoom.Q(digits(item().text(en)), new String[0], 0); }
     private String whole(ClosestGame.Item it) { String u = it.unit(en); return groups(it.value) + (u.isEmpty() ? "" : " " + u); }
@@ -36,7 +39,7 @@ public class ClosestActivity extends AskActivity {
     @Override public String answer(GameActivity a, QuizRoom.Q q) { for (ClosestGame.Item it : items) if (digits(it.text(en)).equals(q.text(en))) return whole(it); return q.opt(q.correct, en); }
     @Override protected String howToAnswer() { return S.t("اكتبوا أقرب رقم في جوالاتكم"); }
     @Override protected void send(int seat) {   // self = 1: the phone shows a number pad
-        String unit = item().unit(en); phones.room.card(seat, GamePhoneRoom.TEXT, "", phoneText(), unit.isEmpty() ? "" : S.p("الوحدة: %s", unit), new String[] {unit.isEmpty() ? S.p("رقم") : unit}, null, 1);
+        String unit = item().unit(en); phones.room.card(seat, GamePhoneRoom.TEXT, "", phoneText(), said(seat, unit.isEmpty() ? "" : S.p("الوحدة: %s", unit)), new String[] {unit.isEmpty() ? S.p("رقم") : unit}, null, 1);
     }
     @Override protected String wrote(int p) { Long g = ((ClosestGame) game).guessOf(p); return g == null ? null : groups(g); }
     @Override protected String told(int f, boolean alone) { return f < 0 ? alone ? S.t("بعيد هالمرة") : S.t("ما أحد أجاب") : alone ? S.t("قريب، نقطة لك") : S.t("الأقرب: %s", names[f]); }
