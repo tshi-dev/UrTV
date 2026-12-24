@@ -6444,11 +6444,11 @@ public class MainActivity extends Activity {
             String key = null;
             if (idx >= base) {
                 int n = dark[idx - base];
-                try { bm = decode(() -> getContentResolver().openInputStream(OWN.buildUpon().appendPath(String.valueOf(n)).build())); key = "own:" + n + ":" + own[2]; } catch (java.io.IOException | RuntimeException ignored) { }
+                try { bm = decode(() -> getContentResolver().openInputStream(OWN.buildUpon().appendPath(String.valueOf(n)).build())); key = "own:" + n + ":" + own[2]; } catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) { }
             }
             for (int i = 0; bm == null && i < ours.size(); i++) {
                 String f = ours.get((idx + i) % ours.size());
-                try { bm = decode(() -> getAssets().open(f)); key = "bundled:" + f; } catch (java.io.IOException | RuntimeException ignored) { }
+                try { bm = decode(() -> getAssets().open(f)); key = "bundled:" + f; } catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) { }
             }
             showWallpaperIfCurrent(bm, gen, key);
             if (gen == wallGen && bm != null) { GlassSource.update(this, bm, key); readGlassBackdrop(); }
@@ -6676,7 +6676,7 @@ public class MainActivity extends Activity {
                 for (java.util.Map.Entry<String, Integer> e : packs.entrySet()) {
                     if (k < e.getValue()) {
                         final Uri photo = HOME_PACK.buildUpon().appendPath(e.getKey()).appendPath(String.valueOf(k + 1)).build();
-                        try { bm = decode(() -> getContentResolver().openInputStream(photo)); packKey = "pack:" + e.getKey() + ":" + (k + 1); } catch (java.io.IOException | RuntimeException ignored) { }
+                        try { bm = decode(() -> getContentResolver().openInputStream(photo)); packKey = "pack:" + e.getKey() + ":" + (k + 1); } catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) { }
                         break;
                     }
                     k -= e.getValue();
@@ -6685,19 +6685,19 @@ public class MainActivity extends Activity {
                 final Uri photo = OWN.buildUpon().appendPath(String.valueOf(idx - base + 1)).build();
                 try {
                     bm = decode(() -> getContentResolver().openInputStream(photo));
-                } catch (java.io.IOException | RuntimeException ignored) { }
+                } catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) { }
             } else if (idx >= wallpapers.length && idx - wallpapers.length < remote.length) {
                 f = new java.io.File(getFilesDir(), "photos/" + remote[idx - wallpapers.length]);
                 if (f.isFile()) {
                     final java.io.File kept = f;
-                    try { bm = decode(() -> new java.io.FileInputStream(kept)); } catch (java.io.IOException | RuntimeException ignored) { }
+                    try { bm = decode(() -> new java.io.FileInputStream(kept)); } catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) { }
                 }
             }
             final boolean needsDownload = f != null && bm == null;
             String key = bm == null ? null : packKey != null ? packKey : idx >= base ? "own:" + (idx - base + 1) + ":" + own[2] : f != null ? "photo:" + f.getName() : null;
             if (bm == null) {
                 try { bm = decode(() -> getAssets().open(fallback)); key = "bundled:" + fallback; }
-                catch (java.io.IOException ignored) { }
+                catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) { }   // R-772: no memory for a photo now: the one on the screen stays (it ended the whole home)
             }
             showWallpaperIfCurrent(bm, gen, key);
             if (gen == wallGen) GlassSource.update(this, bm, key);   // the glass look's backdrop: made again only for another photo
@@ -6725,7 +6725,7 @@ public class MainActivity extends Activity {
                 showWallpaperIfCurrent(fresh, gen, "photo:" + got.getName());
                 if (gen == wallGen) GlassSource.update(this, fresh, "photo:" + got.getName());
                 if (gen == wallGen) readGlassBackdrop();
-            } catch (java.io.IOException | RuntimeException ignored) { }
+            } catch (java.io.IOException | RuntimeException | OutOfMemoryError ignored) { }
         }).start();
         scheduleWallpaper(WALLPAPER_INTERVAL_MS);
     }
