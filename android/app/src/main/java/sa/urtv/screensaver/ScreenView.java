@@ -22,8 +22,8 @@ final class ScreenView {
     interface Gone { void onGone(WebView dead); }
 
     private static final Object KILLED = new Object();
-    /** Android ended this view's renderer for memory: nothing is wrong with the page */
-    static boolean killed(WebView dead) { return dead.getTag() == KILLED; }
+    /** Android ended this view's renderer for memory: nothing is wrong with the page. null: there was no view (a TV with no web view) */
+    static boolean killed(WebView dead) { return dead != null && dead.getTag() == KILLED; }
 
     /** start: the dream's own start (it counts toward the first-run note's three); false for the preview and a renderer's re-creation */
     static WebView create(final Context c, Gone gone, boolean start) { return build(c, new Prefs(c).screenUrl(c, start), true, gone); }

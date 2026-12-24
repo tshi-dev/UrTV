@@ -65,6 +65,7 @@ check("R-735: the count and the restore run in the rescue's process, one after t
       and "if (restore && due != HomeBook.Due.RESCUE && due != HomeBook.Due.LATER) factoryRestore(" in run and "new Thread(" not in recv
       and "store.lock(BootGuard.LOCK, BootGuard.LOCK_MS)" in recv and "store.lock(BootGuard.LOCK, BootGuard.LOCK_MS)" in hook and "BootGuard.FILE" not in home_recv
       and re.search(r'\.setup\.RescueBootReceiver"[^>]*android:process=":rescue"', man) is not None)
+check("R-751: a repair is compared only with a start whose clock was set (a TV that wakes in 1970)", "r.repairedAt > since && since > HomeRest.CLOCK_SET" in (SETUP / "HomeState.java").read_text(encoding="utf-8"))
 check("R-735: the TV's adb may come later than the broadcast: asked again while the broadcast has time", "SystemClock.elapsedRealtime() + ADB_AGAIN_MS >= until) return;" in recv and "SystemClock.sleep(ADB_AGAIN_MS);" in recv and "+ Rescue.ADB_MS;" in recv)
 if not shutil.which("javac"):
     print("SKIP factory logic: no javac"); sys.exit(1 if failed else 0)
@@ -92,7 +93,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("boot counter: the first boot after switching on counts nothing; a boot with no home and a crash counts, the second one restores", b.get("b1") == "0 false false" and b.get("b2") == "1 false" and b.get("b3") == "2 true", (b.get("b1"), b.get("b2"), b.get("b3")))
     check("boot counter: a home that came up resets the count; a boot with no home and no crash (the TV started in an HDMI input) does not count; an Android that cannot say crashes counts a boot with no home",
           b.get("reset") == "0 false" and b.get("hdmi") == "0 false" and b.get("unknown") == "2 true", (b.get("reset"), b.get("hdmi"), b.get("unknown")))
-    check("R-751 boot counter: Android 8 to 10: a start whose home showed its picture and was not found broken is no failed one (the plug was pulled); the others count as before", b.get("drew") == "0 -1 -1 -1 -1 2", b.get("drew"))
+    check("R-751 boot counter: Android 8 to 10: a start whose home showed its picture and was not found broken is no failed one (the plug was pulled); the others count as before", b.get("drew") == "0 -1 -1 -1 -1 2 0 0 8 9", b.get("drew"))
     check("R-735 boot counter: a second broadcast of the same start counts and restores nothing more", b.get("twice") == "2 true 2 false 8", b.get("twice"))
     check("R-735 boot counter: our home that lived before a late broadcast keeps its good start", b.get("early") == "0 true false 0 false", b.get("early"))
     check("R-735 boot counter: a home that comes up and dies in every start: the TV's own interface comes back at the second", b.get("dies") == "false false true true", b.get("dies"))

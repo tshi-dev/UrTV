@@ -619,7 +619,7 @@ public final class SetupHook {
         if (android.os.Build.VERSION.SDK_INT >= 30) return;
         try {
             final Context app = c.getApplicationContext();
-            new Thread(() -> { try { if (factoryOff(app)) new FileStore(app).put(BootGuard.DREW, HomeState.boot(app) + "\n"); } catch (Exception ignored) { } }, "home-drew").start();
+            new Thread(() -> { try { if (factoryOff(app)) { FileStore f = new FileStore(app); f.put(BootGuard.DREW, BootGuard.drew(f.get(BootGuard.DREW), HomeState.boot(app)) + "\n"); } } catch (Exception ignored) { } }, "home-drew").start();
         } catch (RuntimeException ignored) { }
     }
 

@@ -72,10 +72,17 @@ final class BootGuard {
     }
 
     /**
-     * R-751: Android 8 to 10 cannot say how a process ended ({@code crashes} -1), and every short start of the TV counted there: a home that showed its picture in it ({@code drew}, the number
-     * kept in DREW) and was not found broken ({@code broke}: HomeState.broke) did not fail, the plug was pulled. One that never drew counts as before.
+     * R-751: Android 8 to 10 cannot say how a process ended ({@code crashes} -1), and every short start of the TV counted there: a home that showed its picture in it ({@code drew}: DREW
+     * keeps the last two numbers, our home often draws before the broadcast of the same start asks about the one before) and was not found broken ({@code broke}: HomeState.broke) did not fail, the plug was pulled. One that never drew counts as before.
      */
-    static int crashes(int crashes, String drew, State prev, boolean broke) { return crashes >= 0 || broke || prev.boot < 0 || drew == null || !drew.trim().equals(String.valueOf(prev.boot)) ? crashes : 0; }
+    static int crashes(int crashes, String drew, State prev, boolean broke) { return crashes >= 0 || broke || prev.boot < 0 || drew == null || !java.util.Arrays.asList(drew.trim().split(" ")).contains(String.valueOf(prev.boot)) ? crashes : 0; }
+
+    /** what DREW keeps when our home draws in start {@code boot}: the one before it, and this one */
+    static String drew(String was, long boot) {
+        String[] p = was == null ? new String[0] : was.trim().split(" ");
+        String last = p.length == 0 ? "" : p[p.length - 1], now = String.valueOf(boot);
+        return last.equals(now) ? was.trim() : (last + " " + now).trim();
+    }
 
     /** our home drew and lived its first minute in this start of the TV: this boot is fine and the count starts again */
     static State homeUp(State s, long boot) { return new State(0, true, s.bootAt, boot); }

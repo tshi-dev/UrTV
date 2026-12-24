@@ -15,6 +15,8 @@ final class HomeRest {
     static final long[] LIGHTS = {HOUR, DAY, 3 * DAY};
     /** repairs older than this are not counted any more */
     static final long REPAIRS_FOR = 7 * DAY;
+    /** a time before 2020 was written by a TV whose clock was not set yet: nothing is compared with it */
+    static final long CLOCK_SET = 1_577_836_800_000L;
 
     final long code;
     int repairs, rests;

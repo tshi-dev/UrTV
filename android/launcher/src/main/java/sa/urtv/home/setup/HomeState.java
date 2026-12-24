@@ -166,7 +166,7 @@ public final class HomeState {
     static boolean alone(Context c) { long b = boot(c); return b >= 0 && number(new FileStore(c), ShortStarts.ALONE_FILE) == b; }
 
     /** R-751: our home failed and did not live since, or it was repaired after {@code since}: for an Android that cannot say how a process ended */
-    static boolean broke(Context c, long since) { HomeRest r = rest(c); return r.open() || r.repairedAt > since; }
+    static boolean broke(Context c, long since) { HomeRest r = rest(c); return r.open() || r.repairedAt > since && since > HomeRest.CLOCK_SET; }
 
     private static void fine(final Context c, final boolean key) {
         final Context app = c.getApplicationContext();
