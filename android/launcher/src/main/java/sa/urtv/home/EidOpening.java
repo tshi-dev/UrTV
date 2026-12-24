@@ -159,9 +159,11 @@ final class EidOpening extends FrameLayout {
         TextView t = new TextView(getContext());
         t.setText(s);
         t.setSingleLine(true);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(size));
         t.setTextColor(color);
         t.setTypeface(face);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(size));
+        float room = px((1920 - EidEnvelope.BIG) / 2 - EidScreen.EDGE - 30), now = t.getPaint().measureText(s);   // beside the envelope, not on it
+        if (now > room) t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(size) * room / now * .985f);
         t.setGravity(Dir.start());
         t.setTextDirection(Dir.text());
         return t;

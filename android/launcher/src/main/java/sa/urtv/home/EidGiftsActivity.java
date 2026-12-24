@@ -173,7 +173,7 @@ public class EidGiftsActivity extends MiniPage {
         row.removeAllViews();
         all.clear();
         int many = box.cards.size();
-        float foot = box.hidden ? EidGifts.foot(many) : WRITE_FOOT - (big > 1.05f ? 26 : 0);
+        float foot = box.hidden ? EidGifts.foot(many) + (eid == EidRule.ADHA && many <= 6 ? 24 : 0) : WRITE_FOOT - (big > 1.05f ? 26 : 0);
         for (int i = 0; i < many; i++) all.add(new Envelope(i, many, foot));
         Go go = kids ? null : box.hidden ? new Go(S.t("ظروف ثانية"), true, v -> again()) : new Go(S.t("خبّها واخلطها"), false, v -> hide());
         if (box.hidden) { if (go != null) row.addView(go, at(-2, Math.round(92 * big), Dir.end(), EDGE, 92)); }
@@ -236,7 +236,7 @@ public class EidGiftsActivity extends MiniPage {
     private static EidEnvelope.Words words(String card) {
         if (card.equals(EidGifts.GIFT)) return new EidEnvelope.Words(S.t("هدية"), null);
         if (card.startsWith(EidGifts.OWN)) return new EidEnvelope.Words(card.substring(1), null);
-        return new EidEnvelope.Words(Digits.of(card), S.t("ريال"));
+        return new EidEnvelope.Words(Digits.of(card), S.t("%s ريال", "").trim());   // the word alone is a football club in the table
     }
 
     private static String said(String card) { EidEnvelope.Words w = words(card); return w.small == null ? w.large : w.large + " " + w.small; }
