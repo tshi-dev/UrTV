@@ -94,6 +94,7 @@ public class FamilyDnsActivity extends Activity {
         handler.removeCallbacks(poll);
         if (!FamilyDnsAndroid.supported(this)) {
             state.setText(S.t("غير مدعومة في هذا التلفزيون (أندرويد قديم)"));
+            hint.setVisibility(View.GONE);   // no word about a test that cannot be made here
             button.setText(S.t("غير متاح"));
             button.setAlpha(.5f);
             message.setText("");

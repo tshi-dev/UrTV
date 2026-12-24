@@ -25,6 +25,9 @@ final class CleanMode {
 
     static boolean on(Context c) { return prefs(c).getBoolean(ON, false); }
 
+    /** the home draws it now: the person's switch, or a light start after a repair (R-715: nothing is written) */
+    static boolean shown(Context c) { return LightStart.on() || on(c); }
+
     static Set<String> keep(Context c) { return CleanKeep.parse(prefs(c).getString(KEEP, null)); }
 
     static String prayer(Context c) { return CleanKeep.prayer(prefs(c).getString(PRAYER, null)); }
@@ -34,6 +37,9 @@ final class CleanMode {
     static String look(Context c) { return CleanKeep.look(prefs(c).getString(LOOK, null), !prefs(c).getAll().isEmpty()); }
 
     static Set<String> ticks(Context c) { return CleanKeep.ticks(prefs(c).getString(TICKS, null), look(c)); }
+
+    /** what the home shows of them now: on a light start the settings and the network, whatever is chosen */
+    static Set<String> shownTicks(Context c) { return LightStart.on() ? new java.util.HashSet<>(java.util.Arrays.asList(CleanKeep.SETTINGS, CleanKeep.WIFI)) : ticks(c); }
 
     static int apps(Context c) { return CleanKeep.apps(prefs(c).getInt(APPS, CleanKeep.DEFAULT_APPS)); }
 

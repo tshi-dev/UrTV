@@ -67,7 +67,7 @@ clean = body(main, "private void applyClean()")
 check("no «يُتلى الآن», notices, continue-watching or rows of kinds; the buttons, the greeting and the Wi-Fi mark only by their ticks (4.3's, back in 4.4), and then the settings button alone",
       "pillBar.lock(true);" in clean and "for (View v : new View[] {phonePill, nowCard, weatherLine, zoneLine, nudge, tvRowsBox}) if (v != null) v.setVisibility(View.GONE);" in clean and
       "pillBar.setVisibility(bar ? View.VISIBLE : View.GONE);" in clean and "centerPill.setVisibility(gear ? View.VISIBLE : View.GONE);" in clean and "netIcon.setVisibility(wifi ? View.VISIBLE : View.GONE);" in clean
-      and "greeting.setVisibility(CleanMode.ticks(this).contains(CleanKeep.GREETING) ? View.VISIBLE : View.GONE);" in body(main, "private void footballHeader()") and "clearKindRows();" in clean
+      and "greeting.setVisibility(CleanMode.shownTicks(this).contains(CleanKeep.GREETING) ? View.VISIBLE : View.GONE);" in body(main, "private void footballHeader()") and "clearKindRows();" in clean
       and "void lock(boolean on)" in bar and "if (locked) return;" in bar)
 check("no card and no page for one: the cards' WebView is let go, not hidden, and the side cards with it", "homeCard.hide(true);" in clean and "if (want == null || hidden)" in card and "refreshSideCards();" in clean
       and "if (tvRowsBox == null || cleanShown) return;" in main)
@@ -80,8 +80,8 @@ check("home: no way into the markets, matches or games pages while it is on", "i
       and "if (!cleanShown) guarded(ParentalPolicy.WIDGET_MATCHES" in main and "if (!cleanShown) launchGuarded(ParentalPolicy.WIDGET_MATCHES" in main)
 tick = body(main, "private void updateClock(ConfigSnapshot cfg)")
 check("on or off: the home is built again, once, as a start builds it, before anything of this one is touched, so off is the very home there was (not one put back piece by piece)",
-      "private boolean otherHome(String layout) { return CleanMode.on(this) != cleanShown || cleanShown && layout != null && CleanKeep.masks(CleanMode.look(this), layout) != cleanOwn; }" in main and -1 < tick.find("if (otherHome(cfg == null ? null : cfg.homeLayout)) {") < tick.index("simple(cfg)") and "if (!cleanAsked) { cleanAsked = true; recreate(); }\n            return;" in tick
-      and clean.split("{\n", 1)[1].lstrip().startswith("if (!cleanShown) return;") and main.count("cleanShown = ") == 1 and "cleanShown = CleanMode.on(this);" in main and main.count("cleanOwn = ") == 1 and "cleanOwn = cleanShown && !k.simple;" in main)
+      "private boolean otherHome(String layout) { return CleanMode.shown(this) != cleanShown || cleanShown && !LightStart.on() && layout != null && CleanKeep.masks(CleanMode.look(this), layout) != cleanOwn; }" in main and -1 < tick.find("if (otherHome(cfg == null ? null : cfg.homeLayout)) {") < tick.index("simple(cfg)") and "if (!cleanAsked) { cleanAsked = true; recreate(); }\n            return;" in tick
+      and clean.split("{\n", 1)[1].lstrip().startswith("if (!cleanShown) return;") and main.count("cleanShown = ") == 1 and "cleanShown = CleanMode.shown(this);" in main and "static boolean shown(Context c) { return LightStart.on() || on(c); }" in mode and main.count("cleanOwn = ") == 1 and "cleanOwn = cleanShown && !k.simple;" in main)
 check("▲ from the apps never lands on a button in a row the mask hid", "(pillBar == null || pillBar.getVisibility() == View.VISIBLE) && p.getVisibility() == View.VISIBLE" in body(main, "private boolean onTopRow(View p)"))
 
 # ---- the screensaver, its page and the hub, through the provider

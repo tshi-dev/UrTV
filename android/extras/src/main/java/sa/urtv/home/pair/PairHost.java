@@ -95,6 +95,9 @@ public final class PairHost {
         return id;
     }
 
+    /** R-748: a setup goes over the paired route now, or the six digits are being checked: this process may not end itself (ExtrasA11yService.endStuck) */
+    public static boolean busy() { return PairState.PAIRING.equals(status()) || OPEN.busy(60_000); }
+
     private static PairClient.Connection get(String id) throws IOException {
         PairClient.Connection conn = OPEN.use(id);   // marked in a call: PairHost.run / exec end it (OPEN.done)
         if (conn == null) throw new IOException("closed");

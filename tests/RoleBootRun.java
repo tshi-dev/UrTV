@@ -43,6 +43,9 @@ public final class RoleBootRun {
               && RoleBootRule.took("com.android.settings", "com.android.settings.FallbackHome", me, true, false, left, 7, min) == RoleBootRule.NOBODY && RoleBootRule.took(null, null, me, false, false, left, 7, min) == RoleBootRule.NOBODY);
         check("R-609: Android 8 and 9 name the TV's own home also when it was given to ours: the same name as when the trial passed is no loss; another one is",
               RoleBootRule.neverOurs(g, g) && !RoleBootRule.neverOurs("x.other", g) && !RoleBootRule.neverOurs(g, "") && !RoleBootRule.neverOurs("", "") && !RoleBootRule.neverOurs(g, null));
+        check("R-737: Android 8 and 9 take Home from a home that crashes: only after a death of ours, only there, and only when nobody's choice is written down",
+              RoleBootRule.crashTook(true, 26, false) && RoleBootRule.crashTook(true, 28, false) && !RoleBootRule.crashTook(false, 28, false) && !RoleBootRule.crashTook(true, 29, false) && !RoleBootRule.crashTook(true, 28, true));
+        check("R-737: ... then it is given back once more for each version of ours, never twice for one", RoleBootRule.crashBack(true, "", 44) && RoleBootRule.crashBack(true, "43", 44) && !RoleBootRule.crashBack(true, "44", 44) && !RoleBootRule.crashBack(false, "", 44));
         RoleBootRule.Proof p = new RoleBootRule.Proof();
         p.shown(); p.found(p.look());
         boolean held = p.holds();

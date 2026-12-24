@@ -264,16 +264,17 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle b) {
+        CrashLoopStore.asked = true;   // R-713
         super.onCreate(b);
-        if (sa.urtv.home.setup.HomeDoor.handled(this, getIntent())) {   // 4.4: our home may not be this TV's home now (HomeTrust): the TV's own was opened, nothing is drawn here
+        // R-713: this first, before the door: a home that dies on its way through the door would never be seen. The page passes the press on where ours may not be the home (HomeCare.plan)
+        if (CrashLoopStore.safe(this) && openSafePage()) {   // 4.3.5 (R7): the home died twice right after starting: the safe page, never a black screen
             safeRedirect = true;
+            sa.urtv.home.setup.HomeDoor.crashed(this);   // 4.4: during the home trial that is a failed trial
             finish();
             return;
         }
-        if (CrashLoopStore.safe(this)) {   // 4.3.5 (R7): the home died twice right after starting: the safe page, never a black screen
+        if (sa.urtv.home.setup.HomeDoor.handled(this, getIntent())) {   // 4.4: our home may not be this TV's home now (HomeTrust): the TV's own was opened, nothing is drawn here
             safeRedirect = true;
-            sa.urtv.home.setup.HomeDoor.crashed(this);   // 4.4: during the home trial that is a failed trial
-            openSafePage();
             finish();
             return;
         }
@@ -295,7 +296,7 @@ public class MainActivity extends Activity {
                         | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
         setContentView(buildUi());
         nightPeek();   // 4.4 «صور ليلية»: which half of the day the first pictures are of
-        showSnapshot();   // a cold start: the home's last picture when there is a good one, at once; it fades out when the live views have painted. Never a skeleton, never black blocks
+        if (!LightStart.on()) showSnapshot();   // a cold start: the home's last picture when there is a good one, at once; it fades out when the live views have painted. Never a skeleton, never black blocks
         resumeAt = SystemClock.elapsedRealtime();
         firstFrameWallpaper();   // the small copy of the last photo in the first frame
         getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> { KeyTrace.focusChanged(); placeName(); });   // FavBar: the name only in the bar
@@ -500,6 +501,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        if (CrashLoopStore.lightOver()) LightStart.set(false);   // R-715: the light time is over: otherHome() below draws the full one
         sa.urtv.home.setup.HomeDoor.resumed(this, () -> resumed);   // 4.4: the rescue came while our home was up
         if (sceneHome != null) sceneHome.start();
         if (resumeAt == 0) resumeAt = SystemClock.elapsedRealtime();
@@ -749,7 +751,7 @@ public class MainActivity extends Activity {
     private volatile String smallOf;   // the photo the small copy on the disk is of (null: not known in this process)
 
     private void firstFrameWallpaper() {
-        if (wallFront == null) return;
+        if (wallFront == null || LightStart.on()) return;   // R-715: no photo, the look's colour
         boolean has = wallFront.getDrawable() != null;
         // 4.4 QA-13: only the copy in memory is drawn in the first frame; the copy on disk is decoded on a thread and drawn when it is here (the
         // look's colour stays behind it meanwhile, never black), and only when no photo has come in the view by then
@@ -924,9 +926,9 @@ public class MainActivity extends Activity {
         if (stage() != null) { if (sideCards != null) sideCards.drop(); return; }   // LAYOUT.md §10: «كنبة» has one row of cards, no side column
         if (sideCards == null) sideCards = new SideCards(this, (android.view.ViewGroup) findViewById(android.R.id.content), () -> homeCard == null ? -1 : homeCard.stripTop(), () -> scroll == null ? 0 : scroll.getScrollY(), this::pillBarBottom, this::dockTopInWindow);
         final SideCards side = sideCards;
-        if (loader.isShutdown()) return;
+        if (tvLoader.isShutdown()) return;
         final int asked = side.ask();
-        loader.execute(() -> {
+        tvLoader.execute(() -> {   // R-717: not the apps' thread: a screensaver that does not answer kept the row empty
             final String u = side.read();
             runOnUiThread(() -> { if (stage() != null || cleanShown) side.drop();   // «كنبة» or «الوضع البسيط» came while the settings were read: a late answer never puts the column over them
                 else if (!isFinishing() && !isDestroyed() && resumed) side.show(u == null || homeCard == null ? u : homeCard.glassed(u)); side.answered(asked); if (homeCard != null) homeCard.fit(); });   // the strip beside the column or across (HomeGrid.strip)   // never after onPause (it resumes the page's timers)
@@ -973,8 +975,8 @@ public class MainActivity extends Activity {
     };
 
     /** 4.3.5 (R7): never behind the family lock: a home that keeps dying cannot ask for the PIN, and the page only offers the TV's own home */
-    private void openSafePage() {
-        launch(new Intent(this, SafeActivity.class));
+    private boolean openSafePage() {
+        return launch(new Intent(this, SafeActivity.class).putExtra(SafeActivity.TRIED, LightStart.on()).putExtra(SafeActivity.HOME, sa.urtv.home.setup.HomeDoor.homePress(getIntent())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
     /** only this screen, never an address from outside: the new one asks the family lock itself, as at any start */
@@ -1887,6 +1889,10 @@ public class MainActivity extends Activity {
     static final int BATCH_ROWS = 2;   // grid rows added per pass of the UI thread
 
     private int dockRetries;
+    /** R-717: the apps' list failed this many times in a row; how often and how soon it is asked again */
+    private volatile int listFails;
+    private static final int LIST_TRIES = 10;
+    private static final long LIST_AGAIN_MS = 3_000;
     private final Runnable dockRetry = () -> { if (!isDestroyed() && !isFinishing()) buildApps(); };
 
     /** 4.5 the last buildApps' row is shown (HomeLook waits for it: a new way of the apps is never seen half built) */
@@ -1906,7 +1912,14 @@ public class MainActivity extends Activity {
         if (loader.isShutdown()) return;
         loader.execute(() -> {
             if (FavBar.ICONS.equals(appsLook)) loadFaces(getPackageManager());   // 4.4 beta 4: couch-tv's faces, once, here on the loader
-            final List<App> all = loadApps(wanted, gen);
+            final List<App> all;
+            try { all = loadApps(wanted, gen); }
+            catch (RuntimeException | LinkageError | OutOfMemoryError e) {   // R-717: the list itself failed (the TV's package manager was busy): asked again, a home without its apps is not one
+                android.util.Log.w("UrTVHome", "the apps could not be listed: " + e.getClass().getName());
+                if (gen == appsGen && listFails++ < LIST_TRIES) handler.postDelayed(dockRetry, LIST_AGAIN_MS);
+                return;
+            }
+            listFails = 0;
             if (all == null) return;   // a newer build was asked meanwhile: it is next on this thread
             runOnUiThread(() -> { if (gen == appsGen && !isDestroyed()) showApps(all, wanted, gen); });
         });
@@ -1920,9 +1933,9 @@ public class MainActivity extends Activity {
         ConfigSnapshot k = ConfigSnapshot.known();
         if (k == null) k = ConfigSnapshot.ui(this);
         k = simple(k);
-        cleanShown = CleanMode.on(this);
+        cleanShown = CleanMode.shown(this);
         cleanOwn = cleanShown && !k.simple;   // the row is built once, for this home, and the cards' page is never made
-        simpleApps = k.simple ? CleanMode.apps(this) : 0;
+        simpleApps = fewApps(k);
         if (cleanShown && homeCard != null) homeCard.hide(true);
         lookNow = k.look();
         lightNow = GlassSource.light(this);   // what the home last showed; applyLook still paints everything (paletteLook is null) and builds again only if it was wrong
@@ -1945,15 +1958,34 @@ public class MainActivity extends Activity {
             if (gen != appsGen) return null;   // its result would be dropped: the newer build starts now, not after this one
             ActivityInfo ai = ri.activityInfo;
             if (!ParentalPolicy.visible(family, ai.packageName)) continue;
-            App app = appOf(ri, pm, given);   // its art only for an app that shows
-            if (FavBar.GLASS.equals(appsLook)) glassIcon(app, ri, pm);
-            out.add(app);
+            App app;
+            try {
+                app = appOf(ri, pm, given);   // its art only for an app that shows
+                if (FavBar.GLASS.equals(appsLook)) glassIcon(app, ri, pm);
+            } catch (RuntimeException | LinkageError | OutOfMemoryError e) {   // R-717: one app's picture that cannot be read (broken, or far too big) ended the whole home at every start: that app has its letter
+                android.util.Log.w("UrTVHome", "an app's picture could not be read: " + e.getClass().getName());
+                app = lettered(ri, given);
+            }
+            if (app != null) out.add(app);
         }
         for (String w : wanted) {   // an input the owner put in the favourites («أسماء المصادر»): a tile of its own (InputFav)
             App in = InputFav.isInput(w) ? inputApp(w) : null;
             if (in != null) out.add(in);
         }
         return out;
+    }
+
+    /** R-717: the app with its letter only; null when even that fails */
+    private App lettered(ResolveInfo ri, Map<String, String> given) {
+        try {
+            App a = new App();
+            a.pkg = ri.activityInfo.packageName;
+            a.label = AppNames.label(this, ri, given);
+            a.component = new ComponentName(ri.activityInfo.packageName, ri.activityInfo.name);
+            a.category = Dock.isTv(ri) ? Intent.CATEGORY_LEANBACK_LAUNCHER : Intent.CATEGORY_LAUNCHER;
+            a.kind = ri.activityInfo.applicationInfo.category;
+            return monogramApp(a);
+        } catch (RuntimeException | OutOfMemoryError e) { return null; }
     }
 
     /**
@@ -5399,7 +5431,7 @@ public class MainActivity extends Activity {
 
     private void applyClean() {
         if (!cleanShown) return;
-        java.util.Set<String> ticks = CleanMode.ticks(this);
+        java.util.Set<String> ticks = CleanMode.shownTicks(this);
         boolean gear = ticks.contains(CleanKeep.SETTINGS), wifi = ticks.contains(CleanKeep.WIFI), bar = cleanOwn || gear && centerPill != null && centerPill.getParent() == pillRow;
         boolean wire = pillBar != null && (pillBar.getVisibility() != (bar ? View.VISIBLE : View.GONE) || bar && centerPill != null && centerPill.getVisibility() != (gear ? View.VISIBLE : View.GONE) || !cleanWired);
         cleanWired = true;
@@ -5426,7 +5458,7 @@ public class MainActivity extends Activity {
     private void footballHeader() {
         if (greeting == null) return;
         if (cleanShown) {   // «الوضع البسيط»: the greeting only when the person kept it, never its weather line (the new look has the weather in the clock's line)
-            greeting.setVisibility(CleanMode.ticks(this).contains(CleanKeep.GREETING) ? View.VISIBLE : View.GONE);
+            greeting.setVisibility(CleanMode.shownTicks(this).contains(CleanKeep.GREETING) ? View.VISIBLE : View.GONE);
             weatherLine.setVisibility(View.GONE);
             return;
         }
@@ -5832,13 +5864,17 @@ public class MainActivity extends Activity {
 
     /** «الوضع البسيط» is on: the settings as its home reads them (ConfigSnapshot.simple); off: as they are */
     private ConfigSnapshot simple(ConfigSnapshot cfg) {
+        if (LightStart.on() && cfg != null) return cfg.simple(false, false);   // R-715
         if (!CleanMode.on(this) || CleanKeep.masks(CleanMode.look(this), cfg.homeLayout)) return cfg;   // 4.3's mask: the person's own look, as it is
         java.util.Set<String> keep = CleanMode.keep(this);
         return cfg.simple(keep.contains(CleanKeep.WEATHER), keep.contains(CleanKeep.SCENES));
     }
 
+    /** «الوضع البسيط» shows this many apps (0: all of them, as on a light start: R-715) */
+    private int fewApps(ConfigSnapshot cfg) { return cfg.simple && !LightStart.on() ? CleanMode.apps(this) : 0; }
+
     /** the home on the screen is not the one the switch says now */
-    private boolean otherHome(String layout) { return CleanMode.on(this) != cleanShown || cleanShown && layout != null && CleanKeep.masks(CleanMode.look(this), layout) != cleanOwn; }
+    private boolean otherHome(String layout) { return CleanMode.shown(this) != cleanShown || cleanShown && !LightStart.on() && layout != null && CleanKeep.masks(CleanMode.look(this), layout) != cleanOwn; }
     private String chosenLayout;   // «شكل الشاشة» as it is in the settings: lastCfg has the simple home's own instead
 
     private void updateClock(ConfigSnapshot cfg) {
@@ -5896,7 +5932,7 @@ public class MainActivity extends Activity {
         glassK = kNow;
         glassRowsN = rowsNow;
         if (couchTurned) appsLook = "";   // the row, its tray and its place made again
-        int few = cfg.simple ? CleanMode.apps(this) : 0;   // «الوضع البسيط» came, went or has another number of apps
+        int few = fewApps(cfg);   // «الوضع البسيط» came, went or has another number of apps
         boolean fewNew = few != simpleApps;
         simpleApps = few;
         if (glassNew || fewNew && wayNow.equals(appsLook)) {
@@ -6026,7 +6062,7 @@ public class MainActivity extends Activity {
 
     private void updateSimpleLines(final ConfigSnapshot cfg) {
         if (couch == null) { updatePrayerLine(); return; }   // 4.3's mask: its own line, or the strip
-        final java.util.Set<String> keep = cleanShown && cfg != null ? CleanMode.keep(this) : java.util.Collections.<String>emptySet();
+        final java.util.Set<String> keep = cleanShown && !LightStart.on() && cfg != null ? CleanMode.keep(this) : java.util.Collections.<String>emptySet();
         final boolean prayer = cleanShown && cfg != null && CleanKeep.LINE.equals(CleanMode.prayer(this)), match = keep.contains(CleanKeep.MATCH);
         updatePrayerLine();
         final String[] wx = keep.contains(CleanKeep.WEATHER) ? greetingLine.now(cfg) : null;
@@ -6567,7 +6603,7 @@ public class MainActivity extends Activity {
         final boolean stay = wallStay || lastCfg != null && lastCfg.still;   // «الوضع البسيط» without «تبديل المنظر»: the same photo
         wallStay = false;
         handler.removeCallbacks(rotateWallpaper);
-        if (scenesOn) return;   // 4.3.3 «الآفاق»: no ordinary photo is decoded while the scene home shows
+        if (scenesOn || LightStart.on()) return;   // 4.3.3 «الآفاق»: no ordinary photo is decoded while the scene home shows. R-715: nor on a light start
         if (wallpapers.length == 0) return;
         if (!stay) prefs().edit().putLong("wallpaperAt", System.currentTimeMillis()).apply();   // the interval starts now (on this thread: the return's check sees it at once)
         final int gen = ++wallGen;   // a photo that arrives after a newer request is not shown

@@ -6,7 +6,7 @@ package sa.urtv.home.setup;
  * Android's own boot number, at the next start. No Android in here: tests/HomeTrustRun.java.
  */
 final class ShortStarts {
-    static final String FILE = "home-starts.txt", OK_FILE = "home-starts-ok.txt";
+    static final String FILE = "home-starts.txt", OK_FILE = "home-starts-ok.txt", ALONE_FILE = "home-starts-alone.txt";
     static final int LIMIT = 3;
     static final long LONG_ENOUGH_MS = 10 * 60_000L;
 
@@ -32,4 +32,7 @@ final class ShortStarts {
 
     /** our home is held back, with the add-on's watch, catch and filter: until a key comes or the TV is on long enough */
     boolean held(long okBoot) { return shorts >= LIMIT && okBoot != boot; }
+
+    /** the hold is not over yet: ten minutes, and for this whole start of the TV when nobody pressed anything on the page (R-747: a TV that stays on with its own home says nothing about the remote on ours) */
+    static boolean holds(long onMs, boolean alone) { return alone || onMs < LONG_ENOUGH_MS; }
 }

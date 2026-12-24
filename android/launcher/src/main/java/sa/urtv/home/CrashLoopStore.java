@@ -7,7 +7,7 @@ import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 
 /** CrashLoop's file in the app's own files (written at once: the process may be dying), and the process's hook. Never throws. */
-final class CrashLoopStore {
+public final class CrashLoopStore {
     private CrashLoopStore() { }
 
     static CrashLoop read(Context c) {
@@ -56,30 +56,89 @@ final class CrashLoopStore {
         save(c, s);
     }
 
+    /** R-713: over the file's own bytes, always as many: a TV with a full storage has no room for a new one, and that is when the home dies (it was emptied first and stayed empty) */
     static void write(Context c, CrashLoop s) {
-        try (FileOutputStream o = new FileOutputStream(new File(c.getFilesDir(), CrashLoop.FILE))) {
-            o.write(s.text().getBytes(StandardCharsets.UTF_8));
+        byte[] b = java.util.Arrays.copyOf(s.text().getBytes(StandardCharsets.UTF_8), SIZE);
+        for (int i = b.length - 1; i >= 0 && b[i] == 0; i--) b[i] = '\n';
+        try (java.io.RandomAccessFile o = new java.io.RandomAccessFile(new File(c.getFilesDir(), CrashLoop.FILE), "rw")) {
+            o.write(b);
+            if (o.length() != SIZE) o.setLength(SIZE);
             o.getFD().sync();
         } catch (Exception ignored) {
         }
     }
 
+    private static final int SIZE = 512;
+
+    /** R-713: the clock of the counts (CrashLoop.baseFor): it does not jump when the network sets the TV's own */
+    private static volatile long base;
+
+    static long now() { long b = base; return b == 0 ? System.currentTimeMillis() : b + android.os.SystemClock.elapsedRealtime(); }
+
     /** HomeApp.onCreate, first: this start is counted (in memory at once, on disk behind it), and a crash of this process is written before the old handler takes it down */
     static void hook(final Context app) {
-        final long now = System.currentTimeMillis();
-        step(app, s -> s.started(now, BuildConfig.VERSION_CODE));   // a new version starts with nothing counted (review F5)
+        final long boot = sa.urtv.home.setup.HomeState.boot(app), wall = System.currentTimeMillis(), on = android.os.SystemClock.elapsedRealtime();
+        step(app, s -> { base = s.baseFor(boot, wall, on); return s.started(base + on, BuildConfig.VERSION_CODE, boot).on(base); });   // a new version starts with nothing counted (review F5)
+        LightStart.set(state.light(now()));
+        if (state.prevCounted) sa.urtv.home.setup.SetupHook.lostByCrash(app);   // R-737: Android 8 and 9 may have taken Home for it (a crash outside Java)
+        if (LightStart.on()) android.util.Log.i("UrTVCrash", "a light start after a repair");
         if (android.os.Build.VERSION.SDK_INT >= 30) {   // 4.4 beta 3: how the last process ended, asked of Android off the UI thread (an older TV cannot say: nothing counted)
             try { EXITS.execute(() -> exits(app)); } catch (RuntimeException ignored) { }
         }
         final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
             try {
-                CrashLoop s;
-                synchronized (LOCK) { s = (state != null ? state : read(app)).crashed(System.currentTimeMillis()); state = s; }
-                synchronized (FILE_LOCK) { write(app, s); }   // the process is dying: written now
+                if (Front.homeFalls()) crash(app);   // a game or a settings page that failed goes back to the home: that one is well
             } catch (Throwable ignored) { }
+            // R-718: Android takes the place of the TV's home away from an app of ours that «crashed» (AppErrors: its preferred home is cleared, and on some versions its role): Home then opened a question or the
+            // TV's own home, and nothing of ours ran to repair it. A process that just ends keeps it, and Android opens the home again. The trace is in the log already (Android 8's own first handler)
+            try { sign(app); } catch (Throwable ignored) { }
+            try { android.os.Process.killProcess(android.os.Process.myPid()); } catch (Throwable ignored) { }
             if (prev != null) prev.uncaughtException(t, e);
         });
+    }
+
+    /** the process ends by a crash, or by StuckWatch before any page: counted and written now, on the caller's thread */
+    static void crash(Context app) {
+        CrashLoop s;
+        synchronized (LOCK) { s = (state != null ? state : read(app)).crashed(now(), asked); state = s; }
+        synchronized (FILE_LOCK) { write(app, s); }
+        if (bareStart && !asked) lastStep(app);
+    }
+
+    /** this start left the extras out (HomeApp) */
+    static volatile boolean bareStart;
+
+    /** R-713: it died before any screen even without its extras: there is nothing left to leave out, so the rescue's page comes (it opens the TV's own home). Only while Android has us in front: a broadcast that woke us shows nobody anything */
+    private static void lastStep(Context app) {
+        try {
+            android.app.ActivityManager.RunningAppProcessInfo me = new android.app.ActivityManager.RunningAppProcessInfo();
+            android.app.ActivityManager.getMyMemoryState(me);
+            if (me.importance != FOREGROUND || !NetGateAndroid.displayOn(app)) return;
+            app.startActivity(new android.content.Intent(app, SafeActivity.class).putExtra(SafeActivity.TRIED, true).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Throwable ignored) { }
+    }
+
+    private static volatile int told = -1;
+
+    /** R-718: the process is about to end itself because it failed: Android 11 and newer keep that with its end (failed), and a page that is not the home is closed, or Android would open it again */
+    static void sign(Context app) {
+        if (android.os.Build.VERSION.SDK_INT >= 30) { try { ((android.app.ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE)).setProcessStateSummary(new byte[] {FAILED}); } catch (RuntimeException ignored) { } }
+        Front.closeOther();
+    }
+
+    private static final byte FAILED = 2;
+
+    /** R-718: an end of the home's process that it signed itself; for Android it is a plain kill */
+    @android.annotation.TargetApi(30)
+    public static boolean signed(android.app.ApplicationExitInfo e) { byte[] s = e.getProcessStateSummary(); return s != null && s.length == 1 && s[0] == FAILED; }
+
+    /** which page is in front, kept by Android with the process (Android 11 and newer): an end of it for memory while a game was in front is not the home's (exits) */
+    static void front(Context c, final boolean home) {
+        if (android.os.Build.VERSION.SDK_INT < 30 || told == (home ? 1 : 0)) return;
+        told = home ? 1 : 0;
+        final Context app = c.getApplicationContext();
+        try { EXITS.execute(() -> { try { ((android.app.ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE)).setProcessStateSummary(new byte[] {(byte) (home ? 1 : 0)}); } catch (RuntimeException ignored) { } }); } catch (RuntimeException ignored) { }
     }
 
     private static final java.util.concurrent.ExecutorService EXITS = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
@@ -103,36 +162,53 @@ final class CrashLoopStore {
             android.content.SharedPreferences sp = app.getSharedPreferences("crashloop", Context.MODE_PRIVATE);
             long seen = sp.getLong("oom_seen", 0), latest = seen;
             if (android.os.Build.VERSION.SDK_INT < 30) return;   // (the hook checks it too; ApplicationExitInfo is Android 11's)
+            boolean first = true;
             for (android.app.ApplicationExitInfo e : am.getHistoricalProcessExitReasons(app.getPackageName(), 0, 8)) {
-                long[] k = kill(e);   // {at, importance} of a low-memory kill of the home's process; null for any other end
+                long[] k = kill(e);   // {at, importance, why} of an end of the home's process that says it failed; null for any other end
                 if (e.getTimestamp() > latest) latest = e.getTimestamp();
-                if (k == null || k[0] <= seen) continue;
-                final long at = k[0], now = System.currentTimeMillis();
-                final boolean front = k[1] <= FOREGROUND;
-                android.util.Log.i("UrTVCrash", "low-memory kill, importance " + k[1]);
+                if (!"sa.urtv.home".equals(e.getProcessName()) || e.getTimestamp() <= seen) continue;
+                if (first && k == null && fine(e.getReason())) step(app, CrashLoop::lastEndWasFine);   // R-713: the last one (they come newest first) was closed, not broken
+                first = false;
+                if (k == null) continue;
+                final long now = now(), at = now - Math.max(0, System.currentTimeMillis() - k[0]);
+                final byte[] page = e.getProcessStateSummary();   // front(): null where it was never told
+                final boolean front = k[1] <= FOREGROUND && (page == null || page.length != 1 || page[0] != 0);
+                android.util.Log.i("UrTVCrash", (k[2] == android.app.ApplicationExitInfo.REASON_LOW_MEMORY ? "low-memory kill" : "ended, reason " + k[2]) + ", importance " + k[1]);
                 step(app, s -> s.lowMemoryKill(at, front, now));
-                if (k[1] <= PERCEPTIBLE) LiteAutoStore.noteAt(app, LiteAuto.OOM, at);   // at the kill's own time (old ones fall out of LiteAuto's 14 days)
+                if (k[2] == android.app.ApplicationExitInfo.REASON_LOW_MEMORY && k[1] <= PERCEPTIBLE) LiteAutoStore.noteAt(app, LiteAuto.OOM, k[0]);   // at the kill's own time (old ones fall out of LiteAuto's 14 days)
             }
             if (latest != seen) sp.edit().putLong("oom_seen", latest).commit();
         } catch (RuntimeException ignored) { }
     }
 
-    /** {at, importance} when Android says this ended the home's own process for memory, else null */
+    /** R-713: the person closed the app, a permission was changed, an app was updated: nothing of ours failed */
+    private static boolean fine(int reason) {
+        return reason == android.app.ApplicationExitInfo.REASON_USER_REQUESTED || reason == android.app.ApplicationExitInfo.REASON_USER_STOPPED || reason == android.app.ApplicationExitInfo.REASON_PERMISSION_CHANGE
+            || reason == 15 || reason == 16;   // PACKAGE_STATE_CHANGE, PACKAGE_UPDATED (Android 14's)
+    }
+
+    /** {at, importance, why} when Android says the home's own process was ended for memory, crashed outside Java or did not answer (R-713), else null. A crash in Java wrote itself down */
     @android.annotation.TargetApi(30)
     private static long[] kill(Object o) {   // (an Object: the class is named only after the version check, for an Android 8 TV)
         if (android.os.Build.VERSION.SDK_INT < 30 || !(o instanceof android.app.ApplicationExitInfo)) return null;
         android.app.ApplicationExitInfo e = (android.app.ApplicationExitInfo) o;
-        if (e.getReason() != android.app.ApplicationExitInfo.REASON_LOW_MEMORY || !"sa.urtv.home".equals(e.getProcessName())) return null;
-        return new long[] {e.getTimestamp(), e.getImportance()};
+        int why = e.getReason();
+        boolean failed = why == android.app.ApplicationExitInfo.REASON_LOW_MEMORY || why == android.app.ApplicationExitInfo.REASON_CRASH_NATIVE || why == android.app.ApplicationExitInfo.REASON_ANR
+            || why == android.app.ApplicationExitInfo.REASON_INITIALIZATION_FAILURE || why == android.app.ApplicationExitInfo.REASON_SIGNALED && e.getStatus() != 9;
+        if (!failed || !"sa.urtv.home".equals(e.getProcessName())) return null;
+        return new long[] {e.getTimestamp(), e.getImportance(), why};
     }
 
     /** MainActivity.onCreate: the state in memory (the hook's), never the disk */
-    static boolean safe(Context c) { CrashLoop s = state; return (s != null ? s : read(c)).safe(System.currentTimeMillis()); }
+    static boolean safe(Context c) { CrashLoop s = state; return (s != null ? s : read(c)).safe(now()); }
+
+    /** R-713: the process died again and again before any screen opened: this start leaves out what is not the home itself (HomeApp) */
+    static boolean bare(Context c) { CrashLoop s = state; return (s != null ? s : read(c)).bare(now()); }
 
     /** the home screen opened (MainActivity.onCreate, not in safe mode): it must draw within CrashLoop.FRAME_MS */
     static void opened(Context c) {
         drewMarked = false;   // a second home screen in this process (the activity made again) is judged on its own first frame (4.4 review F8)
-        final long now = System.currentTimeMillis();
+        final long now = now();
         step(c, s -> s.opened(now));
     }
 
@@ -142,12 +218,66 @@ final class CrashLoopStore {
     static void drew(Context c) {
         if (drewMarked) return;
         drewMarked = true;
-        final long now = System.currentTimeMillis();
+        final long now = now();
         CrashLoop was = state;   // 4.4 beta 3 (LiteAuto): a first frame slower than SLOW_MS is a sign of a weak TV
         if (was != null && was.openedAt > 0 && now - was.openedAt > LiteAuto.SLOW_MS) LiteAutoStore.note(c, LiteAuto.SLOW);
         step(c, s -> s.drewFrame(now));
+        final Context app = c.getApplicationContext();
+        sa.urtv.home.setup.SetupHook.homeDrew(app);
+        if (!living) { living = true; new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> lived(app), CrashLoop.QUICK_MS); }
     }
 
-    /** «حاول مرة ثانية» */
+    static boolean hasDrawn() { return drewMarked; }
+
+    /** the home screen was asked for in this process: from the first line of MainActivity.onCreate */
+    static volatile boolean asked;
+
+    static boolean suspect() { CrashLoop s = state; return s != null && s.suspect(now()); }
+
+    private static boolean living;
+    private static volatile boolean livedNow;
+
+    /** R-713: a minute after its first picture this home is still here: a good start. What a repair had put aside comes back (HomeState.lives) */
+    private static void lived(Context app) {
+        livedNow = true;
+        step(app, CrashLoop::lived);
+        sa.urtv.home.setup.HomeState.lives(app);
+        sa.urtv.home.setup.SetupHook.homeLived(app);   // R-735: this start of the TV is a good one
+    }
+
+    /** R-713: the home screen left the front (or came back): only in the first minute, when it matters whether an end came with it in front */
+    static void left(Context c, boolean gone) {
+        CrashLoop s = state;
+        if (!livedNow && s != null && s.left != gone) step(c, x -> x.left(gone));
+    }
+
+    /** R-714: the page in front stopped answering {@code ago} ms ago, or never drew, and the process is being ended (StuckWatch): written at once, on the caller's thread. Another page than the home counts nothing */
+    static void stuck(Context app, long ago, boolean home) {
+        CrashLoop s;
+        final long now = now();
+        synchronized (LOCK) { s = state != null ? state : read(app); if (home) s = s.stuck(now - ago, now); state = s; }
+        synchronized (FILE_LOCK) { write(app, s); }
+    }
+
+    /** R-716: the rescue's process: the try after the repair is written down as failed */
+    static boolean failed(Context c) {
+        CrashLoop s = read(c);
+        return s.safe(clock(c, s));
+    }
+
+    private static long clock(Context c, CrashLoop s) {
+        long on = android.os.SystemClock.elapsedRealtime();
+        return s.baseFor(sa.urtv.home.setup.HomeState.boot(c), System.currentTimeMillis(), on) + on;
+    }
+
+    /** R-715: the rescue's process, with the home's own ended: nothing counted, the next start is the one try after the repair, light for {@code lightMs} */
+    static void again(Context c, long lightMs) {
+        synchronized (FILE_LOCK) { CrashLoop s = read(c); write(c, s.again(clock(c, s) + lightMs)); }
+    }
+
+    /** R-715: the light time is over and this home lived: the full one is drawn at this return (MainActivity) */
+    static boolean lightOver() { CrashLoop s = state; return LightStart.on() && livedNow && s != null && !s.light(now()); }
+
+    /** the last failed starts are forgotten */
     static void clear(Context c) { step(c, CrashLoop::cleared); }
 }

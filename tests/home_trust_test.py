@@ -24,7 +24,7 @@ code = lambda s: re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
 A = "{http://schemas.android.com/apk/res/android}"
 man = ET.parse(ROOT / "android/launcher/src/main/AndroidManifest.xml").getroot().find("application")
 part = {e.get(A + "name"): e for e in man if e.get(A + "name")}
-RESCUE = (".setup.HomeStateProvider", ".setup.SetupRevertReceiver", ".setup.RescueBootReceiver", ".setup.RescueActivity")
+RESCUE = (".setup.HomeStateProvider", ".setup.SetupRevertReceiver", ".setup.RestOverReceiver", ".setup.RescueBootReceiver", ".setup.RescueActivity", ".SafeActivity")   # R-716: the page after a home that failed
 check("the rescue's parts run in their own process, and nothing else does", all(part[n].get(A + "process") == ":rescue" for n in RESCUE) and sum(e.get(A + "process") is not None for e in part.values()) == len(RESCUE))
 check("the door the add-on asks is guarded by the signature permission", part[RESCUE[0]].get(A + "permission") == "sa.urtv.permission.EXTRAS")
 check("our home stays the HOME entry, always on", any(c.get(A + "name") == "android.intent.category.HOME" for c in part[".MainActivity"].iter("category")) and part[".MainActivity"].get(A + "enabled") is None)
@@ -56,13 +56,21 @@ check("the trial's alarm and the give-back's are two, and the trial's carries it
 
 main = code(read(HOME / "MainActivity.java"))
 cr = main[main.index("protected void onCreate(Bundle b)"):]
-check("our home asks first in onCreate, before the crash page, the setup's checks and any view", cr.index("HomeDoor.handled(this, getIntent())") < cr.index("CrashLoopStore.safe(this)") < cr.index("SetupHook.atHomeStart") < cr.index("setContentView("))
+check("our home asks first in onCreate, before the setup's checks and any view; only its own crashes come before (R-713: one that dies at the door is seen, and that page passes the press on: HomeCare.plan)",
+      cr.index("CrashLoopStore.safe(this)") < cr.index("HomeDoor.handled(this, getIntent())") < cr.index("SetupHook.atHomeStart") < cr.index("setContentView("))
 ni = main[main.index("protected void onNewIntent(Intent intent)"):][:1000]
 check("Home pressed twice at a cold start: a home that drew nothing and is closing touches no view (it crashed on a Google TV 14)",
       "if (safeRedirect) {" in ni and ni.index("setIntent(intent);") < ni.index("if (safeRedirect) {") < ni.index("            return;\n        }") < ni.index("HomeDoor.handled(this, intent)"))
 check("the UI thread reads nothing for it: only what is kept in memory", not re.search(r"FileStore|HomeState\.|getPackageManager|read\(", re.search(r"static boolean handled\(.*?\n    }\n", code(read(SETUP / "HomeDoor.java")), re.S).group(0)) and "HomeDoor.warm(" in read(HOME / "HomeApp.java")
       and "new Thread(" in code(read(SETUP / "DoorActivity.java")).split("private void ask()")[1][:600], "")
 check("... in onNewIntent and in onResume", "if (sa.urtv.home.setup.HomeDoor.handled(this, intent)) return;" in ni and "HomeDoor.resumed(this, () -> resumed);" in main[main.index("protected void onResume()"):][:600] and "handled(a, a.getIntent());" in read(SETUP / "HomeDoor.java").split("void resumed(")[1][:700])
+da = code(read(SETUP / "DoorActivity.java"))
+late, ask = da[da.index("private void late()"):].split("\n    }\n")[0], da[da.index("private void ask()"):].split("\n    }\n")[0]
+check("R-739: the empty page has a time limit: no answer after four seconds opens our home, and the late answer is dropped", "ANSWER_MS = 4_000" in da and "if (mine == asks && !isFinishing()) { asks++; late(); }" in ask and "}, ANSWER_MS);" in ask
+      and ask.index("ANSWER_MS") < ask.index("new Thread(") and "if (mine == asks && !isFinishing()) { handler.removeCallbacksAndMessages(null); go(go, l); }" in ask)
+check("R-739: ... as an app: a HOME of ours would come back to the same empty page", "sa.urtv.home.MainActivity" in late and "CATEGORY_HOME" not in late and "ACTION_MAIN" not in late and "finish();" in late)
+check("R-738: the door writes down when the TV's own home covered it, and a round that was called broken ends", "came = SystemClock.elapsedRealtime(); passing = false; finish();" in da and "marked, SystemClock.elapsedRealtime(), came)" in da
+      and "PassRule.broken(f.get(TRIES), SystemClock.elapsedRealtime())" in read(SETUP / "HomeDoor.java") and "new FileStore(app).drop(HomeDoor.TRIES);" in read(SETUP / "RescueActivity.java"))
 door = code(read(SETUP / "HomeDoor.java"))
 check("the pass-through needs no adb and turns nothing on or off", not re.search(r"SetupSession|AdbClient|setComponentEnabledSetting", door) and "setComponent(stock)" in door)
 
@@ -127,6 +135,6 @@ with tempfile.TemporaryDirectory() as tmp:
     out += subprocess.run(["java", "-cp", tmp, "sa.urtv.home.setup.TimeLimitRun"], capture_output=True).stdout.decode("utf-8").splitlines()
 print("\n".join(out))
 failed += sum(not l.startswith("PASS ") for l in out)
-check("every rule ran", len(out) == 57, len(out))
+check("every rule ran", len(out) == 64, len(out))
 print("ALL PASS" if not failed else f"{failed} FAILED")
 sys.exit(1 if failed else 0)

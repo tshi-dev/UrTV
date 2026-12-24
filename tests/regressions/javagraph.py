@@ -29,6 +29,7 @@ SINKS = {
     "ipc:ContentResolver.query": r"\bgetContentResolver\(\)\s*\.\s*query\s*\(|\bresolver\s*\.\s*query\s*\(|\bcr\s*\.\s*query\s*\(",
     "ipc:ContentResolver.call": r"\bgetContentResolver\(\)\s*\.\s*call\s*\(",
     "ipc:ContentResolver.write": r"\bgetContentResolver\(\)\s*\.\s*(insert|update|delete|bulkInsert|openInputStream|openOutputStream|openFileDescriptor)\s*\(",
+    "ipc:ContentProviderClient": r"\bacquire(Unstable)?ContentProviderClient\s*\(",
     "ipc:ConfigSnapshot.read": r"\bConfigSnapshot\s*\.\s*read\s*\(",
     "ipc:UpdateChannel.read": r"\bUpdateChannel\s*\.\s*(read|beta)\s*\(",
     "disk:stream": r"\bnew\s+(FileInputStream|FileOutputStream|FileReader|FileWriter|RandomAccessFile)\s*\(",

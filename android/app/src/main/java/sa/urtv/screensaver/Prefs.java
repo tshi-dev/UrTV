@@ -1045,7 +1045,7 @@ final class Prefs {
         if (own != null) return own;
         File remote = Updater.pageFile(c);
         boolean useRemote = false;
-        if (autoUpdate() && remote.isFile()) {
+        if (autoUpdate() && remote.isFile() && !SaverNet.bad(c, remote)) {
             try { useRemote = PageStamp.newer(Updater.fileStamp(remote), Updater.assetStamp(c)); }
             catch (Exception ignored) { }
         }

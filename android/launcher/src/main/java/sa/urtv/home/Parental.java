@@ -32,6 +32,10 @@ final class Parental {
         return c.getApplicationContext().getSharedPreferences("Parental", Context.MODE_PRIVATE);
     }
 
+    /** the rescue's process (SafeActivity): the home's process may have set a PIN or a lock since this one read them, so the file is read again */
+    @SuppressWarnings("deprecation")
+    static void reread(Context c) { c.getApplicationContext().getSharedPreferences("Parental", Context.MODE_MULTI_PROCESS); }
+
     private static PinStore store;   // one for the process, so the check on the worker thread and ADB's change share its lock
 
     static synchronized PinStore pin(Context c) {

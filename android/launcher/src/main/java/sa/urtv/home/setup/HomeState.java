@@ -15,11 +15,11 @@ public final class HomeState {
 
     static final String AUTHORITY = sa.urtv.home.ExtrasWords.TRUST_AUTHORITY;
     /** the provider's words: TRUST is the add-on's question; the others are this app's own */
-    static final String TRUST = sa.urtv.home.ExtrasWords.TRUST, SETTLE = "settle", START = "start", EXTEND = "extend", FIELD = "field", PASS = "pass", FAIL = "fail", DUE = "due", PAID = "paid", ASKED = "asked", CLEAR = "clear";
+    static final String TRUST = sa.urtv.home.ExtrasWords.TRUST, SETTLE = "settle", START = "start", EXTEND = "extend", FIELD = "field", PASS = "pass", FAIL = "fail", DUE = "due", PAID = "paid", ASKED = "asked", CLEAR = "clear", LIVES = "lives";
     static final String TAKE = sa.urtv.home.ExtrasWords.TAKE, FILTER = sa.urtv.home.ExtrasWords.FILTER, RESULT = "result", FOR = "for", ID = "id", KEY = "key", VALUE = "value";
 
     /** Android's own number of this start of the TV; -1 when it does not say (before Android 7) */
-    static long boot(Context c) {
+    public static long boot(Context c) {
         try { return Settings.Global.getInt(c.getContentResolver(), "boot_count", -1); } catch (RuntimeException e) { return -1; }
     }
 
@@ -115,6 +115,17 @@ public final class HomeState {
     /** the rescue: FAILED is written, the add-on told, the TV's own home opened and given Home back (Rescue). Never waits for the whole of it */
     static boolean fail(Context c, String id, String why) { Bundle b = new Bundle(); b.putString(VALUE, why); return ok(call(c, FAIL, id, b)); }
 
+    /** R-716: our home rests after it failed (HomeRest): a small file, read where the state is read */
+    static HomeRest rest(Context c) { return HomeRest.parse(new FileStore(c).get(HomeRest.FILE), sa.urtv.home.BuildConfig.VERSION_CODE); }
+
+    static boolean resting(Context c) { return rest(c).resting(System.currentTimeMillis()); }
+
+    /** R-716: our home drew and lived a minute: what it rested for is over, and the add-on may watch again. On a thread; nothing is asked when nothing was written */
+    public static void lives(final Context c) {
+        final Context app = c.getApplicationContext();
+        new Thread(new Runnable() { @Override public void run() { try { if (rest(app).open()) call(app, LIVES, null, null); } catch (RuntimeException ignored) { } } }, "home-lives").start();
+    }
+
     /** the person says the remote is dead: whatever the state is */
     public static boolean failByPerson(Context c) { return fail(c, "", "person"); }
 
@@ -140,32 +151,43 @@ public final class HomeState {
 
     /** at the start of the home's process: ten minutes after the TV's start this start is a good one, key or no key */
     public static void startIsFineLater(final Context c) {
-        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { @Override public void run() { startIsFine(c); } }, Math.max(0, ShortStarts.LONG_ENOUGH_MS - SystemClock.elapsedRealtime()));
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { @Override public void run() { fine(c, false); } }, Math.max(0, ShortStarts.LONG_ENOUGH_MS - SystemClock.elapsedRealtime()));
     }
 
     private static volatile long okWritten = -2;
 
     /** a key came to one of our screens, or the TV is on long enough: this start is a good one. Cheap after the first time; written on a thread */
-    public static void startIsFine(final Context c) {
+    public static void startIsFine(final Context c) { fine(c, true); }
+
+    /** R-736: the page after short starts opened the TV's own home by itself: from here only a key makes this start a good one. A TV that is on for ten minutes with its own home says nothing about the remote on ours, and the next start would be dead again */
+    static void nobodyCame(Context c) { try { new FileStore(c).put(ShortStarts.ALONE_FILE, boot(c) + "\n"); HomeStateProvider.changed(c); } catch (java.io.IOException ignored) { } }
+
+    /** R-747: that was in this start of the TV: ours stays held back for all of it, not for ten minutes, or the add-on's watch brought the dead remote back */
+    static boolean alone(Context c) { long b = boot(c); return b >= 0 && number(new FileStore(c), ShortStarts.ALONE_FILE) == b; }
+
+    /** R-751: our home failed and did not live since, or it was repaired after {@code since}: for an Android that cannot say how a process ended */
+    static boolean broke(Context c, long since) { HomeRest r = rest(c); return r.open() || r.repairedAt > since && since > HomeRest.CLOCK_SET; }
+
+    private static void fine(final Context c, final boolean key) {
         final Context app = c.getApplicationContext();
         if (okWritten != -2) return;
         okWritten = -1;
         new Thread(new Runnable() {
             @Override public void run() {
-                try { long b = boot(app); boolean was = heldStart(app); new FileStore(app).put(ShortStarts.OK_FILE, b + "\n"); okWritten = b; HomeDoor.refresh(app); if (was) { SetupHook.tellWatchNow(app); sa.urtv.home.Extras.trustChanged(app); } }
+                try { long b = boot(app); boolean was = heldStart(app); boolean good = key || !alone(app); if (good) new FileStore(app).put(ShortStarts.OK_FILE, b + "\n"); okWritten = good ? b : -2; HomeDoor.refresh(app); if (was) { SetupHook.tellWatchNow(app); sa.urtv.home.Extras.trustChanged(app); } }
                 catch (Exception e) { okWritten = -2; }
             }
         }, "home-starts").start();
     }
 
     /** this start is counted (once per start of the TV, whoever asks first); true: our home, its watch, catch and filter are held back now */
-    static boolean held(Context c) { return heldStart(c) && SystemClock.elapsedRealtime() < ShortStarts.LONG_ENOUGH_MS; }
+    static boolean held(Context c) { return heldStart(c) && ShortStarts.holds(SystemClock.elapsedRealtime(), alone(c)); }
 
     /** the same whatever the time: at the ten minutes' end the hold is over, and those who were held must hear it (R-668) */
     private static boolean heldStart(Context c) {
         try {
             FileStore f = new FileStore(c);
-            long boot = boot(c), ok = okBoot(f);
+            long boot = boot(c), ok = number(f, ShortStarts.OK_FILE);
             ShortStarts last = ShortStarts.parse(f.get(ShortStarts.FILE)), now = ShortStarts.at(last, ok, boot);
             if (now != last) f.put(ShortStarts.FILE, now.text());
             return now.held(ok);
@@ -174,5 +196,5 @@ public final class HomeState {
         }
     }
 
-    private static long okBoot(FileStore f) { try { return Long.parseLong(SetupHook.trim(f.get(ShortStarts.OK_FILE))); } catch (NumberFormatException e) { return -1; } }
+    private static long number(FileStore f, String file) { try { return Long.parseLong(SetupHook.trim(f.get(file))); } catch (NumberFormatException e) { return -1; } }
 }

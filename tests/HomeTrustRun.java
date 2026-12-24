@@ -80,6 +80,30 @@ public final class HomeTrustRun {
         f = PassRule.passed(null, true, 5_000);
         for (int i = 1; i <= PassRule.BACKS; i++) f = PassRule.passed(f, false, 5_000 + i * 1_000);
         ok("Home that comes back by itself at once, on a TV that marks the presses: a home that does not stay", PassRule.broken(f) && !PassRule.broken(PassRule.passed(f, true, 9_000)) && !PassRule.broken(PassRule.passed(f, false, 60_000)) && !PassRule.broken("x") && !PassRule.broken(null));
+        // R-738: a TV that was never seen to mark the remote's press. at: the last time Home was passed on; the TV's own home covers our page a while later (came)
+        f = null; presses = false;
+        long at = 5_000;
+        for (int i = 0; i < 60; i++) { f = PassRule.passed(f, false, at, at - 150); presses |= PassRule.broken(f); at += 300; }
+        ok("R-738: sixty presses one after another, the TV's own home in front between each two: a person, never a loop", !presses);
+        f = null; presses = false;
+        for (int i = 0; i < 40; i++) { f = PassRule.passed(f, false, at, i == 0 ? -1 : 6_000); presses |= PassRule.broken(f); at += 1_500; }
+        ok("R-738: presses that come before the TV's own home does (a slow TV) are no returns", !presses);
+        f = null; presses = false;
+        for (int i = 0; i < 30; i++) { f = PassRule.passed(f, false, at, at - 800); presses |= PassRule.broken(f); at += i % 5 == 4 ? 4_000 : i % 3 == 2 ? 400 : 1_600; f = i % 5 == 4 ? PassRule.passed(f, false, at, at - 3_500) : f; }
+        ok("R-738: presses as people make them, quick and slow ones mixed: never a loop", !presses);
+        f = PassRule.passed(null, false, at, -1);
+        int rounds = 0;
+        while (!PassRule.broken(f) && rounds < 20) { rounds++; at += 2_500; f = PassRule.passed(f, false, at, at - 700); }
+        ok("R-738: the TV's own home falls down again and again on such a TV: the page at the sixth return", rounds == PassRule.BACKS_BLIND && rounds == 6);
+        boolean slow = true;
+        for (int m = 0; m < 2; m++) {
+            f = PassRule.passed(null, m == 1, at, -1);
+            rounds = 0;
+            while (!PassRule.broken(f) && rounds < 20) { rounds++; at += 6_000; f = PassRule.passed(f, false, at, at - 1_200); }   // five seconds to start, one to fall
+            slow &= rounds == (m == 1 ? PassRule.BACKS : PassRule.BACKS_BLIND);
+        }
+        ok("R-738: a TV whose home takes long to start: the time counts from when it came, on both kinds of TV", slow);
+        ok("R-738: the page is no trap: it ends after ten minutes, and at the next start of the TV", PassRule.broken(f, at + 1_000) && !PassRule.broken(f, at + PassRule.BROKEN_MS) && !PassRule.broken(f, 2_000) && !PassRule.broken(null, at));
         // short starts
         ShortStarts s = ShortStarts.parse(null);
         boolean held = false;
@@ -88,6 +112,7 @@ public final class HomeTrustRun {
         ok("a key now lets our home go on, and the next start is not held", !s.held(13) && ShortStarts.at(s, 13, 14).shorts == 0);
         ok("one good start in between begins again", ShortStarts.at(new ShortStarts(20, 2), 20, 21).shorts == 0 && ShortStarts.at(new ShortStarts(20, 2), 19, 21).shorts == 3);
         ok("a factory reset, a start we did not see, a TV that does not number its starts: nothing counted", ShortStarts.at(new ShortStarts(20, 2), -1, 1).shorts == 0 && ShortStarts.at(new ShortStarts(20, 2), -1, 25).shorts == 0 && ShortStarts.at(new ShortStarts(-1, 0), -1, -1).shorts == 0);
+        ok("R-747: the hold ends after ten minutes; with nobody at the page it lasts for the whole start", ShortStarts.holds(599_000, false) && !ShortStarts.holds(600_000, false) && ShortStarts.holds(9 * 3_600_000L, true));
         ok("the line reads back", ShortStarts.parse(s.text()).shorts == 3 && ShortStarts.parse(s.text()).boot == 13 && ShortStarts.parse("a b").shorts == 0);
     }
 }

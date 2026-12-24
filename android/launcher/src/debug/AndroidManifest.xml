@@ -9,5 +9,7 @@
         <activity android:name="sa.urtv.home.DebugNudgeShot" android:exported="true" android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true" />
         <activity android:name="sa.urtv.home.DebugUpdateShot" android:exported="true" android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true" />
         <activity android:name="sa.urtv.home.setup.DebugSetupShot" android:exported="true" android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true" />
+        <!-- debug builds only: breaks the home on purpose, as files/break.txt says (nothing without that file) -->
+        <provider android:name="sa.urtv.home.DebugBreak" android:authorities="sa.urtv.home.debugbreak" android:exported="false" android:initOrder="100" />
     </application>
 </manifest>

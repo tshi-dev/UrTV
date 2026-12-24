@@ -42,6 +42,7 @@ python3 tests/home_update_key_test.py   # 4.4 beta 2: the first Home after an up
 python3 tests/pair_commands_test.py   # 4.4 beta 3: the paired route only for our home with our certificate, and only the setup's own commands (by shape)
 python3 tests/pair_test.py   # 4.4 beta 3: wireless debugging in the add-on only (pinned libraries), the home through its provider, 5555 first, fails closed
 python3 tests/extras_test.py   # 4.3.3 «إضافات تلفزيونك»: the add-on with the accessibility service, the home without one
+python3 tests/addon_net_test.py   # R-730: a frozen add-on ends itself (the remote was slow at every key); R-731: the Settings key and the app buttons without our home
 python3 tests/stock_kept_test.py   # 4.3.3: the computer's home switch keeps the stock home and the wizard on; the factory provider
 python3 tests/cast_test.py   # «البث من الجوال»: a Chromecast keeps its setup wizard (the cast credentials); dock.sh cast on|off|status
 python3 tests/step52_test.py   # the tester's step 52 findings in the source: the saver's first frame, the debug switches, the top row's layout, the dark patch, the clean row
@@ -246,6 +247,7 @@ python3 tests/keep_test.py
 python3 tests/keep_restore_test.py
 python3 tests/accounts_keep_test.py   # R-450: no list turns off an account, sign-in, sync, partner-setup or Assistant app; an earlier run's are turned back on
 python3 tests/home_focus_keep_test.py   # R-451: a rebuild of the favourites and the grid gives the focus back to the same app (by package), never to the first one
+python3 tests/saver_net_test.py   # R-720 to R-724: the screensaver is never blank: a plain clock when the page cannot, the app ends itself when it is stuck
 python3 tests/dream_hold_test.py   # R-452: the dream asks the launcher on a thread (setupWaiting, setupRunning), never on its main thread
 python3 tests/settings_copy_test.py   # R-453: the home keeps a copy of the screensaver's settings and a fresh install takes it back, once, from our own signed home
 python3 tests/soak_test.py   # R-454: the soak's judge (growth, a restart, an ANR) on made-up series, the manual workflow, and the session sends only what changed
@@ -518,6 +520,7 @@ python3 tests/beta_newest_test.py   # 4.3.4: «النسخ التجريبية» t
 python3 tests/beta_confirm_test.py   # 4.3.4: a beta build asks «نسخة تجريبية» on the TV before anything is downloaded
 python3 tests/webview_guard_test.py   # 4.3.5: no WebView on the TV: the home draws without its card, never a crash at start (a CVTE Android 9 black screen)
 python3 tests/crash_loop_test.py   # 4.3.5 (R7): two crashes right after start open SafeActivity (the TV's own home one press away), never a black screen
+python3 tests/safety_net_test.py   # R-713 to R-717: never a blank screen: every end of the home counts, a page that stopped is started again, the page that repairs by itself, a light home, ours rests
 python3 tests/safe_stock_test.py   # 4.4 (step 100): «افتح الشاشة الأصلية» turns a stock home an earlier setup turned off back on (our key), else says the way by hand; never silent
 python3 tests/api28_compile_test.py   # 4.3.5: the home compiles against Android 9 with every newer API behind a Build.VERSION check; the reports name the WebView
 python3 tests/api26_compile_test.py   # 4.3.6: the home against Android 8.0 (its minSdk): every newer API behind a version check for 27 or newer (a Percee OTT box)
@@ -557,6 +560,7 @@ node tests/prayer_crosscheck_world_page.mjs
 node tests/hijri_crosscheck_page.mjs
 node tests/page.test.mjs
 node tests/old_webview_page.test.mjs   # 4.4 Android 8 to 10: the page without AbortController, inset-inline, clamp and a right Hijri Intl; a failed load asked again soon
+node tests/saver_net_page.test.mjs   # R-721: does the page live, what the app asks it every few seconds
 node tests/mkbar_push.test.mjs   # 4.4 beta 4: «شريط الأسواق» on or off reaches the running page
 node tests/clock_off.test.mjs   # 4.4 beta 4: a TV clock far off: «ساعة التلفزيون غير مضبوطة» instead of a wrong date
 node tests/photo_log.test.mjs   # 4.4 beta 4: a photo that does not load is said, and a bundled one that loads stands in

@@ -369,6 +369,10 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 تعذّر تنزيل ملف التحديث	Couldn’t download the update file
 التلفزيون غير متصل بالواي فاي أو الإيثرنت	The TV isn’t connected to Wi-Fi or Ethernet
 المساحة ما تكفي على التلفزيون	There is not enough room on the TV
+وصّله بالإنترنت وجرّب مرة ثانية.	Connect it to the internet and try again.
+جرّب مرة ثانية بعد شوي.	Try again in a while.
+احذف تطبيق ما تستخدمه وجرّب مرة ثانية.	Remove an app you do not use and try again.
+جرّب مرة ثانية. وإذا تكرر، طفّ التلفزيون من الفيش وشغّله وجرّب.	Try again. If it happens again, unplug the TV, plug it back in, and try.
 الملف لا يطابق توقيع التطبيق	The file doesn’t match the app’s signature
 الملف ليس للتطبيق المطلوب	The file isn’t for the expected app
 تعذّرت قراءة الملف	The file couldn’t be read
@@ -944,11 +948,23 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 هذا التحديث نسخة تجريبية: فيها مزايا جديدة وقد تكون فيها أخطاء. تبي تحمّلها؟	This update is a beta: it has new features and may have bugs. Download it?
 حمّل	Download
 هذا التلفزيون ما فيه متصفح النظام، فالصفحة ما تفتح	This TV has no system browser (WebView), so the page cannot open
-ما فتح UrTV زين أكثر من مرة	UrTV had trouble opening more than once
-افتح الشاشة الأصلية للتلفزيون، أو جرّب مرة ثانية. إذا تكرر، أرسل تقرير من مساعدك	Open the TV's own home screen, or try again. If it keeps happening, send a report through your assistant
+لحظة، نرتّب لك الشاشة	One moment, we are fixing your screen
+وقفت الشاشة الرئيسية ونرجّعها الحين. إعداداتك وتطبيقاتك مثل ما هي.	The home screen stopped and is coming back now. Your settings and apps are as they were.
+جاري الترتيب…	Working on it…
+تم، نفتحها لك…	Done, opening it…
+نفتح لك شاشة التلفزيون الأصلية	Opening the TV's own home screen
+تلفزيونك سليم. شاشة UrTV ما فتحت زين هالمرة، وبنجرّبها لك من جديد بعد شوي.	Your TV is fine. The UrTV screen did not open well this time. We will try it again for you in a while.
+تفتح لحالها بعد %s ثانية	Opens by itself in %s seconds
+تفتح لحالها بعد %s ثواني	Opens by itself in %s seconds
+هذي تطبيقاتك	Here are your apps
+اختر اللي تبيه الحين، وبنجرّب شاشة UrTV لك من جديد بعد شوي.	Pick the one you want now. We will try the UrTV screen again for you in a while.
+افتحها الحين	Open it now
+جرّب شاشة UrTV	Try the UrTV screen
+شف إذا فيه تحديث	Look for an update
+ما انفتح التطبيق	The app did not open
 افتح الشاشة الأصلية	Open the TV's home screen
-حاول مرة ثانية	Try again
 ما لقينا شاشة أصلية مفعّلة، افتح الإعدادات من زر الإعدادات في الريموت	No TV home screen is turned on; open Settings with the remote's Settings button
+ما قدرنا نفتح شاشة التلفزيون الأصلية. اضغط زر الإعدادات في الريموت.	We could not open the TV's own home screen. Press the Settings button on the remote.
 تنبيه المباراة والإقامة	The kick-off and iqama alerts
 يظهر فوق التطبيق اللي تشاهده	They show over the app you are watching
 التنبيه فوق تطبيق آخر	alerts over other apps
@@ -959,9 +975,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 هالتلفزيون يخفي الإذن، ويتفعّل من الكمبيوتر	This TV hides this permission: turn it on from a computer
 شغّلها	Turn it on
 التنبيه فوق تطبيق آخر صار في إضافات تلفزيونك: شغّلها عشان يبقى يظهر لك	Alerts over other apps now live in UrTV Extras: turn it on to keep seeing them
-جرّب مرة ثانية. إذا تكرر، أرسل تقرير من مساعدك	Try again. If it keeps happening, send a report through your assistant
 نشغّل الشاشة الأصلية…	Turning the TV's own home back on…
-الشاشة الأصلية موقوفة. شغّلها: الإعدادات ← التطبيقات ← تطبيقات النظام ← %s ← تفعيل، ثم اضغط زر الرئيسية.	The TV's own home is turned off. Turn it on: Settings → Apps → System apps → %s → Enable, then press Home.
+الشاشة الأصلية مطفّية. شغّلها من: الإعدادات ← التطبيقات ← تطبيقات النظام ← %s ← تفعيل، بعدها اضغط زر الرئيسية.	The TV's own home is turned off. Turn it on: Settings → Apps → System apps → %s → Enable, then press Home.
 ابحث عن تطبيق	Search apps
 الصورة	Image
 المعاينة: اضغط اختيار ثم الأسهم لتحريك الصورة	Preview: press OK, then the arrows to move the image

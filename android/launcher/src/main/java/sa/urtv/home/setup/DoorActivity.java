@@ -16,6 +16,10 @@ public final class DoorActivity extends Activity {
     static final String MARKED = "marked";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    /** R-739: the state is asked of the rescue's process: one that hangs must not leave this empty page on the screen */
+    static final long ANSWER_MS = 4_000;
+    /** when the TV's own home covered this page last (PassRule.passed) */
+    private static volatile long came = -1;
     private boolean front, passing;
     private int asks;
 
@@ -27,6 +31,7 @@ public final class DoorActivity extends Activity {
         handler.removeCallbacksAndMessages(null);
         passing = false;
         final int mine = ++asks;
+        handler.postDelayed(new Runnable() { @Override public void run() { if (mine == asks && !isFinishing()) { asks++; late(); } } }, ANSWER_MS);
         final boolean marked = getIntent().getBooleanExtra(MARKED, false);
         final Context app = getApplicationContext();
         new Thread(new Runnable() { @Override public void run() {
@@ -34,12 +39,12 @@ public final class DoorActivity extends Activity {
             int d = l.decide(true);
             if (d == PassRule.PASS) {
                 FileStore f = new FileStore(app);
-                String line = PassRule.passed(f.get(HomeDoor.TRIES), marked, SystemClock.elapsedRealtime());
+                String line = PassRule.passed(f.get(HomeDoor.TRIES), marked, SystemClock.elapsedRealtime(), came);
                 try { f.put(HomeDoor.TRIES, line); } catch (java.io.IOException ignored) { }
                 if (PassRule.broken(line)) d = PassRule.PAGE;
             }
             final int go = d;
-            runOnUiThread(new Runnable() { @Override public void run() { if (mine == asks && !isFinishing()) go(go, l); } });
+            runOnUiThread(new Runnable() { @Override public void run() { if (mine == asks && !isFinishing()) { handler.removeCallbacksAndMessages(null); go(go, l); } } });
         } }, "home-door").start();
     }
 
@@ -53,6 +58,7 @@ public final class DoorActivity extends Activity {
                     return;
                 case PassRule.ASK: TrialActivity.byHand(this); finish(); return;
                 case PassRule.SHOW: ours(); return;
+                case PassRule.APPS: startActivity(new Intent().setClassName(this, "sa.urtv.home.SafeActivity").putExtra(sa.urtv.home.SafeActivity.APPS, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish(); return;   // R-716
                 default: page(d == PassRule.HELD ? RescueActivity.STARTS : RescueActivity.NO_STOCK); return;
             }
         } catch (RuntimeException e) {
@@ -71,7 +77,7 @@ public final class DoorActivity extends Activity {
     @Override protected void onPause() { front = false; super.onPause(); }
 
     /** something covers this page: the TV's own home came */
-    @Override protected void onStop() { super.onStop(); if (passing) { passing = false; finish(); } }
+    @Override protected void onStop() { super.onStop(); if (passing) { came = SystemClock.elapsedRealtime(); passing = false; finish(); } }
 
     private void page(String why) {
         passing = false;
@@ -81,6 +87,12 @@ public final class DoorActivity extends Activity {
 
     private void ours() {
         try { startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setClassName(this, "sa.urtv.home.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException ignored) { }
+        finish();
+    }
+
+    /** no answer: our home, as an app (no HOME in the intent: that one would come back here and ask again). The late answer is dropped, and the next press of Home asks again */
+    private void late() {
+        try { startActivity(new Intent().setClassName(this, "sa.urtv.home.MainActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException ignored) { }
         finish();
     }
 

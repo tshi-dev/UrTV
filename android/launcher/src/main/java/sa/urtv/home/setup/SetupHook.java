@@ -226,6 +226,7 @@ public final class SetupHook {
      * The person's chosen home is ours (HOME_WANTED) and the switch is done, but Android's default home is not ours any more: the TV took the role back
      * by itself. Given back ONCE over this app's own adb (the key is kept), on a background thread; a second loss is logged and left (it may be the
      * person's own choice in the TV's settings; «تراجع» or «إعداد تلفزيوني» from there). At most one try every ten minutes while adb does not answer.
+     * R-737: a loss that follows a crash of ours ({@link #lostByCrash}) has one time of its own per version; when that does not bring it back, the home says the way once (RoleNotice).
      */
     public static void reapplyIfLost(Context c) {
         try {
@@ -234,8 +235,11 @@ public final class SetupHook {
             if (!"1".equals(trim(store.get(SetupEngine.HOME_WANTED))) || !HomeState.mayTake(app) || stockBackOffered(app) || SetupRecovery.pending(app) || SetupRunner.get().running() || oursIsDefault(app)) return;
             if (neverOurs(app)) return;
             if (leftToThem(app)) return;
-            if (!trim(store.get(SetupEngine.HOME_REAPPLIED)).isEmpty()) {
+            final boolean crash = crashTook(app), more = sa.urtv.home.RoleBootRule.crashBack(crash, trim(store.get(CRASH_BACK)), sa.urtv.home.BuildConfig.VERSION_CODE);
+            final String once = trim(store.get(SetupEngine.HOME_REAPPLIED));
+            if (!once.isEmpty() && !more) {
                 if (reapplyTried == 0) { reapplyTried = 1; android.util.Log.i(TAG, "home role: lost again after one re-apply; left as it is"); }
+                if (crash) homeLost(app);
                 return;
             }
             long now = System.currentTimeMillis();
@@ -246,14 +250,49 @@ public final class SetupHook {
                     try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
                         boolean ok = s.engine.reapplyHomeRole(() -> !leftToThem(app));
                         android.util.Log.i(TAG, "home role: the TV took it back; re-applied once: " + (ok ? "ours again" : "not ours"));
+                        if (more && !once.equals(trim(store.get(SetupEngine.HOME_REAPPLIED)))) {   // the crash's own time was used, not the one of the person's switch
+                            store.put(CRASH_BACK, sa.urtv.home.BuildConfig.VERSION_CODE + "\n");
+                            store.put(SetupEngine.HOME_REAPPLIED, once);
+                        }
+                        if (ok && sa.urtv.home.RoleBootRule.PENDING.equals(trim(store.get(ROLE_NOTICE)))) store.put(ROLE_NOTICE, "");
+                        if (!ok && crash && "1".equals(trim(store.get(SetupEngine.HOME_WANTED)))) homeLost(app);
                     } catch (Exception e) {
                         android.util.Log.i(TAG, "home role: the TV took it back; re-apply waits (adb did not answer)");
+                        if (crash) homeLost(app);
                     }
                 }
             }, "home-reapply").start();
         } catch (RuntimeException ignored) {
             // the home screen comes first
         }
+    }
+
+    /** the version of ours whose crash cost Home and got it back once (RoleBootRule.crashBack) */
+    static final String CRASH_BACK = "home-crash-back.txt";
+    private static volatile boolean died;
+
+    /**
+     * R-737: our home died, and it was counted (CrashLoop). Called in the process that starts after it, once it is known; never throws, reads nothing here. Where Android 8 or 9 took Home
+     * from us for it, it is given back over adb ({@link #reapplyIfLost}); where Home is still ours, or the person chose another one, nothing happens.
+     */
+    public static void lostByCrash(Context c) {
+        try {
+            died = true;
+            final Context app = c.getApplicationContext();
+            LOOKS.execute(() -> { try { reapplyIfLost(app); } catch (RuntimeException ignored) { } });
+        } catch (RuntimeException ignored) { }
+    }
+
+    /** after a death of ours nobody's choice for Home is written in Android's own list: Android itself took it (RoleBootRule.crashTook) */
+    @SuppressWarnings("deprecation")
+    private static boolean crashTook(Context app) {
+        if (!died || android.os.Build.VERSION.SDK_INT >= 29) return false;
+        boolean chosen = false;
+        java.util.List<android.content.IntentFilter> what = new java.util.ArrayList<>();
+        java.util.List<android.content.ComponentName> who = new java.util.ArrayList<>();
+        try { app.getPackageManager().getPreferredActivities(what, who, null); } catch (RuntimeException e) { return false; }
+        for (int i = 0; i < what.size() && i < who.size(); i++) chosen |= what.get(i).hasCategory(android.content.Intent.CATEGORY_HOME) && !app.getPackageName().equals(who.get(i).getPackageName());
+        return sa.urtv.home.RoleBootRule.crashTook(true, android.os.Build.VERSION.SDK_INT, chosen);
     }
 
     private static volatile Boolean toldWatch;
@@ -268,7 +307,7 @@ public final class SetupHook {
         android.os.PowerManager p = (android.os.PowerManager) app.getSystemService(Context.POWER_SERVICE);
         if (p != null && !p.isInteractive()) return;
         PROOF.left();   // here, whenever the disk hears of it
-        new Thread(() -> written(app, -1), "home-left").start();
+        new Thread(() -> { written(app, -1); if (android.os.Build.VERSION.SDK_INT < 30) livedNow(app); }, "home-left").start();   // R-735: an older Android can not say that a home died: one that somebody left while it worked is a good one too
         look(app);
         android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
         for (long ms : LEFT_LOOKS_MS) h.postDelayed(new Runnable() { @Override public void run() { later(app); } }, ms);
@@ -331,6 +370,7 @@ public final class SetupHook {
                 .addCategory(android.content.Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
             if (ri == null || ri.activityInfo == null || "android".equals(ri.activityInfo.packageName)) return sa.urtv.home.RoleBootRule.NOBODY;   // the chooser: nobody chose yet
             boolean system = (ri.activityInfo.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
+            if (system && crashTook(app)) return sa.urtv.home.RoleBootRule.TV;
             int in = PROOF.stay();
             int who = sa.urtv.home.RoleBootRule.took(ri.activityInfo.packageName, ri.activityInfo.name, app.getPackageName(), system, PROOF.holds(), PROOF.neverLeft() ? trim(new FileStore(app).get(OURS_SEEN)) : "", HomeState.boot(app),
                 android.os.SystemClock.elapsedRealtime());
@@ -541,7 +581,7 @@ public final class SetupHook {
         new Thread(new Runnable() { @Override public void run() { HomeState.clear(app); } }, "home-state").start();   // 4.4: and a Home press that still reaches ours is passed on
     }
 
-    /** Our home reached the screen (MainActivity.onResume): this boot is fine and BootGuard's count starts again (the factory step's, and 4.4 the home's own). One small read; a write only when it changes. */
+    /** Our home is in front again (MainActivity.onResume). That it came is no proof that it works: BootGuard's count ends in {@link #homeLived} */
     public static void homeUp(final Context c) { PROOF.shown(); later(c); }
 
     private static void later(final Context c) {
@@ -561,17 +601,43 @@ public final class SetupHook {
         look(c.getApplicationContext());
         confirmIfDrawn(c);
         tellWatch(c);
+    }
+
+    /**
+     * R-735: our home drew and lived a minute: this start of the TV is a good one and BootGuard's count begins again (the factory step's, and the home's own). Until 4.4 its return alone
+     * said so, and a home that came up and died at every start never got the TV's own screen back. On a thread of its own; never throws.
+     */
+    public static void homeLived(Context c) {
         try {
-            FileStore store = new FileStore(c.getApplicationContext());
-            BootGuard.State g = BootGuard.State.parse(store.get(HOME_GUARD));
-            if (!g.up || g.failed != 0) store.put(HOME_GUARD, BootGuard.homeUp(g).text());
-            String f = store.get(SetupEngine.FACTORY);
-            if (f == null || !f.startsWith("on")) return;
-            BootGuard.State s = BootGuard.State.parse(store.get(BootGuard.FILE));
-            if (s.up && s.failed == 0) return;
-            store.put(BootGuard.FILE, BootGuard.homeUp(s).text());
+            final Context app = c.getApplicationContext();
+            new Thread(new Runnable() { @Override public void run() { livedNow(app); } }, "home-lived").start();
+        } catch (RuntimeException ignored) { }
+    }
+
+    /** R-751: our home shows its first picture (CrashLoopStore.drew, once in a process): written down only where the factory interface is off and Android cannot say how a process ends */
+    public static void homeDrew(Context c) {
+        if (android.os.Build.VERSION.SDK_INT >= 30) return;
+        try {
+            final Context app = c.getApplicationContext();
+            new Thread(() -> { try { if (factoryOff(app)) { FileStore f = new FileStore(app); f.put(BootGuard.DREW, BootGuard.drew(f.get(BootGuard.DREW), HomeState.boot(app)) + "\n"); } } catch (Exception ignored) { } }, "home-drew").start();
+        } catch (RuntimeException ignored) { }
+    }
+
+    private static void livedNow(Context app) {
+        try {
+            FileStore store = new FileStore(app);
+            long boot = HomeState.boot(app);
+            lived(store, HOME_GUARD, boot);
+            if (factoryOff(app)) lived(store, BootGuard.FILE, boot);
         } catch (Exception ignored) {
             // the home screen comes first
+        }
+    }
+
+    private static void lived(FileStore store, String file, long boot) throws java.io.IOException {
+        try (java.io.Closeable l = store.lock(BootGuard.LOCK, BootGuard.LOCK_MS)) {   // the rescue's process counts the start in the same file
+            BootGuard.State s = BootGuard.State.parse(store.get(file));
+            if (!s.up || s.failed != 0 || s.boot != boot) store.put(file, BootGuard.homeUp(s, boot).text());
         }
     }
 }

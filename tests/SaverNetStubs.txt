@@ -1,0 +1,69 @@
+//// android/os/Looper.java
+package android.os;
+public final class Looper {
+    static volatile Thread thread;
+    public static final java.util.concurrent.ScheduledThreadPoolExecutor UI = new java.util.concurrent.ScheduledThreadPoolExecutor(1, r -> { Thread t = new Thread(r, "ui"); t.setDaemon(true); thread = t; return t; });
+    static { UI.prestartAllCoreThreads(); }
+    public static Looper getMainLooper() { return new Looper(); }
+    public Thread getThread() { return thread; }
+}
+//// android/os/Handler.java
+package android.os;
+public final class Handler {
+    private final java.util.Map<Runnable, java.util.concurrent.Future<?>> later = new java.util.concurrent.ConcurrentHashMap<>();
+    public Handler(Looper l) { }
+    public boolean post(Runnable r) { Looper.UI.submit(r); return true; }
+    public boolean postDelayed(Runnable r, long ms) { later.put(r, Looper.UI.schedule(r, ms, java.util.concurrent.TimeUnit.MILLISECONDS)); return true; }
+    public void removeCallbacks(Runnable r) { java.util.concurrent.Future<?> f = later.remove(r); if (f != null) f.cancel(false); }
+}
+//// android/os/SystemClock.java
+package android.os;
+public final class SystemClock { public static long uptimeMillis() { return System.nanoTime() / 1_000_000; } }
+//// android/os/Process.java
+package android.os;
+public final class Process { public static volatile int killed; public static int myPid() { return 1; } public static void killProcess(int p) { killed++; } }
+//// android/util/Log.java
+package android.util;
+public final class Log { public static int i(String t, String m) { return 0; } public static int w(String t, String m) { return 0; } public static int e(String t, String m) { return 0; } }
+//// android/view/View.java
+package android.view;
+public class View { public volatile boolean gone; public volatile ViewGroup up; public Object getParent() { return up; } }
+//// android/view/ViewGroup.java
+package android.view;
+public class ViewGroup extends View { public void removeView(View v) { v.gone = true; v.up = null; } }
+//// android/webkit/ValueCallback.java
+package android.webkit;
+public interface ValueCallback<T> { void onReceiveValue(T v); }
+//// android/webkit/WebView.java
+package android.webkit;
+public class WebView { public volatile String answer; public void evaluateJavascript(String s, ValueCallback<String> c) { final String a = answer; if (a != null) android.os.Looper.UI.submit(() -> c.onReceiveValue(a)); } }
+//// android/content/SharedPreferences.java
+package android.content;
+public final class SharedPreferences {
+    private final java.util.Map<String, Long> m = new java.util.concurrent.ConcurrentHashMap<>();
+    public long getLong(String k, long d) { Long v = m.get(k); return v == null ? d : v; }
+    public SharedPreferences edit() { return this; }
+    public SharedPreferences putLong(String k, long v) { m.put(k, v); return this; }
+    public void apply() { }
+}
+//// android/content/Context.java
+package android.content;
+public class Context {
+    public static final int MODE_PRIVATE = 0;
+    private final SharedPreferences p = new SharedPreferences();
+    public Context getApplicationContext() { return this; }
+    public java.io.File getFilesDir() { return new java.io.File(System.getProperty("files")); }
+    public SharedPreferences getSharedPreferences(String n, int m) { return p; }
+}
+//// android/net/Uri.java
+package android.net;
+public final class Uri { private final String p; private Uri(String p) { this.p = p; } public static Uri parse(String s) { return new Uri(java.net.URI.create(s).getPath()); } public String getPath() { return p; } }
+//// sa/urtv/screensaver/BuildConfig.java
+package sa.urtv.screensaver;
+final class BuildConfig { static volatile int VERSION_CODE = 1; }
+//// sa/urtv/screensaver/NowPlayingBridge.java
+package sa.urtv.screensaver;
+final class NowPlayingBridge { static void clearCard() { } }
+//// sa/urtv/screensaver/PlainClock.java
+package sa.urtv.screensaver;
+final class PlainClock extends android.view.View { PlainClock(android.content.Context c) { } }

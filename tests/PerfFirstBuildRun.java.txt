@@ -11,7 +11,8 @@ public final class PerfFirstBuildRun {
         static ConfigSnapshot ui(Object c) { return kept; }
         String look() { return "glass"; }
     }
-    static final class CleanMode { static int apps(Object c) { return 5; } static boolean on(Object c) { return false; } }
+    static final class CleanMode { static int apps(Object c) { return 5; } static boolean on(Object c) { return false; } static boolean shown(Object c) { return false; } }
+    int fewApps(ConfigSnapshot k) { return k.simple ? CleanMode.apps(this) : 0; }
     ConfigSnapshot simple(ConfigSnapshot k) { return k; }
     int simpleApps; boolean cleanShown, cleanOwn;
     static final class GlassSource { static boolean light(Object c) { return ConfigSnapshot.kept.light; } }

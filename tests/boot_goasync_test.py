@@ -32,7 +32,10 @@ else:
 
 src = (SETUP / "SetupBootReceiver.java").read_text(encoding="utf-8")
 code = "\n".join(l for l in src.splitlines() if not l.lstrip().startswith(("*", "//", "/*")))
-check("the boot receiver calls goAsync() exactly once (in onReceive)", len(re.findall(r"\bgoAsync\(\)", code)) == 1 and code.index("goAsync()") < code.index("factoryGuard(app, count)"))
+check("the boot receiver calls goAsync() exactly once (in onReceive)", len(re.findall(r"\bgoAsync\(\)", code)) == 1 and code.index("goAsync()") < code.index("homeGuard(app);"))
+work = (SETUP / "RescueBootReceiver.java").read_text(encoding="utf-8")
+check("R-735: ... and the rescue's own, which holds the factory guard now, through the one place that holds a broadcast", "goAsync(" not in work and work.count("SetupRevertReceiver.work(this,") == 1
+      and work.index("SetupRevertReceiver.work(this,") < work.index("factoryGuard(app);") and "factoryGuard" not in code)
 check("every task takes a hold before its thread and lets go in finally; onReceive lets go once at its end",
       code.count("count.hold();") >= 2 and code.count("count.release();") >= 3 and "pending.finish()" in code and code.count("pending.finish()") == 1)
 sys.exit(1 if failed else 0)

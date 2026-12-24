@@ -42,8 +42,9 @@ check("R-668: after three short starts, when the ten minutes are over the add-on
       "if (was) { SetupHook.tellWatchNow(app); sa.urtv.home.Extras.trustChanged(app); }" in text(SETUP / "HomeState.java")
       and "boolean was = heldStart(app);" in text(SETUP / "HomeState.java") and "LONG_ENOUGH_MS" not in text(SETUP / "HomeState.java").split("private static boolean heldStart(Context c) {")[1].split("\n    }")[0])
 late = text(SETUP / "Rescue.java").split("if (due == HomeBook.Due.LATER) {")[1].split("if (done != null)")[0]
+aside = text(SETUP / "Rescue.java").split("static void aside(final Context c) {")[1].split("\n    }\n")[0]
 check("R-669: a rescue that could not write its word yet: the add-on stands aside before the TV's own home is opened, waited for one second at most",
-      0 < late.find("ExtrasWords.ASIDE, null); } }), 1_000);") < late.find("openStock(c);"))
+      0 < late.find("aside(c);") < late.find("openStock(c);") and 'join(thread("rescue-aside"' in aside and aside.rstrip().endswith("ExtrasWords.ASIDE, null); } }), 1_000);"))
 check("R-621: the trial hears when our home loses the keys", "if (!focused) { HomeTrial.LIVE.homeLeft(); return; }" in page)
 check("2. the home step is never skipped for old failures; «تراجع» and an update clear the count",
       "HomeFails.givenUp" not in eng and "clearFile(HomeFails.FILE);" in eng[eng.index("Result undo()"):] and "clearOldFails(app);" in hook

@@ -279,6 +279,10 @@ public class SetupRunnerRun {
         SetupRunner.Step sC = new SetupRunner.Step("tweaks"); sC.state = SetupRunner.State.DONE;
         ends.add(sA); ends.add(sB); ends.add(sC);
         line("R5g " + SetupRunner.because(ends));
+        // R-746: the end is said in everyday words, and the page's list is the steps that did not finish (a gate and a done step are not in it)
+        SetupRunner.Step sG = new SetupRunner.Step("precheck"); sG.state = SetupRunner.State.DONE; ends.add(sG);
+        java.util.function.Function<String, String> en746 = x -> x.equals("ما قدرنا.") ? "We could not." : x;
+        line("R5h " + SetupRunner.endOf(SetupRunner.Kind.FULL, ends).text + " | " + SetupRunner.left(ends).size() + " | " + SetupRunner.said("ما قدرنا. جرّب.", en746));
         // 6. the undo through the runner: one step, the old sentence
         SetupRunner r6 = new SetupRunner();
         SetupEngineRun.FakeTv t6 = SetupEngineRun.tv(); SetupEngineRun.Mem m6 = new SetupEngineRun.Mem(); Host h6 = new Host(t6, m6);

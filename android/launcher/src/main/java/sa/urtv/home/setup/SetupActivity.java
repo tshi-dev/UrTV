@@ -420,16 +420,16 @@ public class SetupActivity extends Activity {
 
     static final int RESULT_RECHECK = 10;
 
-    /** the result page's Home row, as it is now; again in a second while either is not yet fine and {@code left} seconds remain. {@code failed}: the home step did not finish (its words are on the page) */
+    /** the result page's Home row, as it is now; again in a second while either is not yet fine and {@code left} seconds remain, then every five seconds while the page shows (R-746: the add-on can start late, and the line stayed wrong). {@code failed}: the home step did not finish (its words are on the page) */
     private void homeLines(final TextView roleLine, final TextView watchLine, final boolean failed, final int left) {
         if (isFinishing() || isDestroyed()) return;
         boolean ours = SetupHook.oursIsDefault(this), bound = extrasBound(), extras = sa.urtv.home.Extras.installed(this);
         roleLine.setText(!ours ? S.t("الشاشة الأصلية للتلفزيون") : failed ? S.t("ما خلص تبديلها") : S.t("تلفزيونك"));
         watchLine.setText(bound ? S.t("إضافات تلفزيونك شغّالة، وهي اللي ترجّعك لتلفزيونك من زر الرئيسية") : extras ? S.t("إضافات تلفزيونك مثبّتة لكنها ما هي شغّالة") : failed ? S.t("إضافات تلفزيونك ما هي مثبّتة") : "");
-        watchLine.setVisibility(bound || extras || failed ? View.VISIBLE : View.GONE);
+        watchLine.setVisibility(bound || ours && (extras || failed) ? View.VISIBLE : View.GONE);   // the TV's own home is the home: the add-on has nothing to do there
         watchLine.setTextColor(bound || !ours ? DIM : GOLD);
-        if ((ours && bound) || left <= 0 || !extras) return;
-        watchLine.postDelayed(new Runnable() { public void run() { homeLines(roleLine, watchLine, failed, left - 1); } }, 1000);
+        if ((ours && bound) || !extras || left < RESULT_RECHECK && !watchLine.isAttachedToWindow()) return;
+        watchLine.postDelayed(new Runnable() { public void run() { homeLines(roleLine, watchLine, failed, left - 1); } }, left > 0 ? 1000 : 5000);
     }
 
     /** «إضافات تلفزيونك» is running now: Android's list of running accessibility services has it (read only) */
@@ -827,6 +827,9 @@ public class SetupActivity extends Activity {
             title = good ? S.t("رجع تلفزيونك زي ما كان") : undone ? S.t("ما رجع كل شي") : r.kind() == SetupRunner.Kind.ANSWERS ? S.t("تم") : e.bad ? S.t("ما خلصنا الإعداد كله") : S.t("خلّصنا، وتركنا كم شي");
             line = S.tv(e.text);
         }
+        final List<SetupRunner.Step> left = SetupRunner.left(steps);
+        final boolean count = !good && r.kind() != SetupRunner.Kind.ANSWERS && e.text.indexOf(':') > 0 && !left.isEmpty();   // R-746: how many, then each one on a line of its own; it was one long sentence of counts, Arabic in English too
+        if (count) line = undone ? S.t("رجّعنا اللي قدرنا عليه، وفيه شي ما رجع. اضغط تراجع مرة ثانية.") : leftLine(left.size());
         android.widget.ImageView badge = icon(good ? sa.urtv.home.R.drawable.ic_check : sa.urtv.home.R.drawable.ic_info, 56, good);
         over.addView(badge, new LinearLayout.LayoutParams(dp(56), dp(56)));
         hero(title, digits(line));
@@ -835,6 +838,15 @@ public class SetupActivity extends Activity {
         if (!home.isEmpty()) {
             homeNotice = text(digits(home), 17, "Medium", GOLD);
             add(homeNotice, dp(12));
+        }
+        if (count) {
+            int n = 0;
+            for (SetupRunner.Step s : left) {
+                if (!home.isEmpty() && "home".equals(s.id)) continue;   // its words are just above
+                if (n++ == 2) break;   // the rest is in the details
+                String why = s.reason == null ? "" : SetupRunner.said(s.reason.trim(), TR);
+                add(text(digits(undone ? why : S.tv(SetupRunner.label(s.id)) + (why.isEmpty() ? "" : ": " + why)), 14, "Regular", DIM), dp(8));
+            }
         }
         computerHelp();
         if (whole && usbOn()) add(text(S.t("تقدر تطفي تصحيح USB الحين، والطريقة في التفاصيل."), 14, "Regular", DIM), dp(12));
@@ -867,6 +879,11 @@ public class SetupActivity extends Activity {
         detailsButton(S.t("التفاصيل والتقرير"), new Runnable() { public void run() { doneDetails(full || whole, steps, elapsedText(SetupRunner.get(), true)); } });
         page.focusFirst(again != null ? again : ok);
         say("", GOLD);
+    }
+
+    private static String leftLine(int n) {
+        return n == 1 ? S.t("فيه شي واحد ما تم، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.") : n == 2 ? S.t("فيه شيئين ما تمّت، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.")
+             : S.t("فيه %s أشياء ما تمّت، والباقي تمام. تبي ترجّع كل شي؟ اضغط تراجع.", String.valueOf(n));
     }
 
     /** beside the result: the home, the screensaver and the apps as they really are now */

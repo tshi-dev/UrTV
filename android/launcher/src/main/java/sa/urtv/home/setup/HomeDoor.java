@@ -26,15 +26,15 @@ public final class HomeDoor {
     /** what one read of the disk said */
     static final class Look {
         HomeTrust t;
-        boolean held, broken;
+        boolean held, alone, broken, rest;
         long boot;
         ComponentName stock;
-        int decide(boolean homePress) { return PassRule.decide(homePress, t.at(boot, SystemClock.elapsedRealtime()), held && SystemClock.elapsedRealtime() < ShortStarts.LONG_ENOUGH_MS, stock != null, broken); }
+        int decide(boolean homePress) { return PassRule.decide(homePress, rest, t.at(boot, SystemClock.elapsedRealtime()), held && ShortStarts.holds(SystemClock.elapsedRealtime(), alone), stock != null, broken); }
     }
 
     private static volatile Look last;
 
-    static boolean homePress(Intent i) { return i != null && Intent.ACTION_MAIN.equals(i.getAction()) && i.hasCategory(Intent.CATEGORY_HOME); }
+    public static boolean homePress(Intent i) { return i != null && Intent.ACTION_MAIN.equals(i.getAction()) && i.hasCategory(Intent.CATEGORY_HOME); }
     static boolean marked(Intent i) { return i != null && i.getBooleanExtra(FROM_KEY, false); }
 
     /** at the start of the home's process: the first read, on a thread, and the ear for later changes */
@@ -66,9 +66,11 @@ public final class HomeDoor {
             l.t = HomeTrial.LIVE.asked(t);
             if (l.t != t) HomeState.asked(c);   // the person's no is not on the disk yet: written again
             l.held = HomeState.held(c);
+            l.alone = l.held && HomeState.alone(c);
             if (f.get(HomeTrust.FILE) == null && !"1".equals(t.get("wait"))) HomeState.settle(c);   // Android says now who Home is
-            if (!l.t.mayAnswer() || l.held) {
-                l.broken = PassRule.broken(f.get(TRIES));
+            l.rest = HomeState.resting(c);
+            if (!l.t.mayAnswer() || l.held || l.rest) {
+                l.broken = PassRule.broken(f.get(TRIES), SystemClock.elapsedRealtime());
                 l.stock = stock(c);
                 HomeTrust raw = HomeTrust.parse(f.get(HomeTrust.FILE));
                 if (l.t.state == HomeTrust.State.FAILED && !l.t.owed() && raw.state == HomeTrust.State.TRIAL) HomeState.due(c, raw.get("id"));   // a trial nobody finished: the rescue says so
@@ -129,5 +131,24 @@ public final class HomeDoor {
             if (first == null) first = n;
         }
         return first;
+    }
+
+    /**
+     * R-735: only for who found no home of the TV ({@link #stock}): the fallback home of «إنقاذ تلفزيونك» (RescueHome), where the setup turned it on before it turned the TV's own off; it
+     * shows the person's apps and the ways back. null: not there, or off. It is no home of the TV: StockHome.real never takes it for one. Asks Android: never on the UI thread; never throws
+     */
+    public static ComponentName fallback(Context c) {
+        try {
+            for (ResolveInfo r : c.getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(RescueHome.PKG), 0))
+                if (r.activityInfo != null && RescueHome.ALIAS_CLASS.equals(r.activityInfo.name)) return new ComponentName(RescueHome.PKG, RescueHome.ALIAS_CLASS);
+        } catch (RuntimeException ignored) { }   // a page that found nothing else asks this: it must not die of it
+        return null;
+    }
+
+    /** the home that is opened in place of ours: the TV's own, else the fallback; null: neither is there. Never throws */
+    static ComponentName other(Context c) {
+        ComponentName s = null;
+        try { s = stock(c); } catch (RuntimeException ignored) { }
+        return s != null ? s : fallback(c);
     }
 }
