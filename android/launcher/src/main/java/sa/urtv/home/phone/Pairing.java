@@ -6,8 +6,9 @@ import java.security.SecureRandom;
 
 /**
  * The one-time way in. The TV shows a token (128 random bits, in the QR code) and, under it, a 6-digit code for typing; both belong to the same
- * offer, last two minutes and work once: using either spends the offer. Anything that is not the current token or code counts as a wrong try
- * (so does one that arrived late); after five wrong tries in all, nothing is accepted again and the server is stopped by its owner.
+ * offer, last two minutes and work once: using either spends the offer. While an offer is good, anything that is not its token or code counts as a
+ * wrong try; after five wrong tries in all, nothing is accepted again and its owner stops the server, or with a phone connected takes no new one.
+ * R-786: with no good offer (none on show, spent, run out) there is nothing to guess: the answer is «wrong» and it counts for nothing.
  * Times are given in, in milliseconds, so a test can move the clock. No Android in it.
  */
 public final class Pairing {
@@ -56,9 +57,8 @@ public final class Pairing {
     /** A token (isCode false) or a code (true) from the phone. OK spends the offer. */
     public synchronized Result redeem(String given, boolean isCode, long now) {
         if (wrong >= MAX_WRONG) return Result.LOCKED;
-        String want = isCode ? code : token;
-        boolean good = want != null && now < expiresAt && same(want, given);
-        if (good) {
+        if (token == null || now >= expiresAt) return Result.WRONG;
+        if (same(isCode ? code : token, given)) {
             token = null;
             code = null;
             return Result.OK;

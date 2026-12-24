@@ -17,7 +17,7 @@ final class ReminderStore {
     /** every task that has a reminder; empty when the screensaver app is missing, too old or refuses us */
     static List<ReminderPlan.Row> read(Context c) {
         List<ReminderPlan.Row> out = new ArrayList<>();
-        try (Cursor cur = c.getApplicationContext().getContentResolver().query(TASKS, null, null, null, null)) {
+        try (Cursor cur = !HomePage.providerIsOurs(c) ? null : c.getApplicationContext().getContentResolver().query(TASKS, null, null, null, null)) {
             if (cur == null || cur.getColumnIndex("due") < 0) return out;   // an older screensaver app has no reminders
             int id = cur.getColumnIndexOrThrow("id"), t = cur.getColumnIndexOrThrow("t"), done = cur.getColumnIndexOrThrow("done"), due = cur.getColumnIndexOrThrow("due");
             int bf = cur.getColumnIndexOrThrow("bf"), snd = cur.getColumnIndexOrThrow("snd"), wh = cur.getColumnIndexOrThrow("wh"), sn = cur.getColumnIndexOrThrow("sn");

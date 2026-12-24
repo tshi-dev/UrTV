@@ -23,7 +23,7 @@ for f in ("NetLog.java", "NetLogcat.java"):
 check("the screensaver's page: each request it sends to the network is counted (not what PhotoCache serves from the disk)",
       re.search(r"PhotoCache\.serve\(app, r\.getUrl\(\)\.toString\(\)\);\s*if \(res != null\) return res;[^\n]*\n\s*NetLog\.count\(r\.getUrl\(\)\.toString\(\)\);", text(APP / "ScreenView.java")) is not None)
 check("the home's card page and the matches page: counted before they go to the network",
-      "NetLog.count(s);" in text(HOME / "HomeCard.java") and "NetLog.count(u);" in text(HOME / "MatchesActivity.java"))
+      "NetLog.count(s);" in text(HOME / "HomeCard.java") and "NetLog.count(r.getUrl().toString());" in text(HOME / "MatchesActivity.java"))
 check("Net counts each call, in both apps", all("NetLog.count(url);" in text(d / "Net.java") for d in (APP, HOME)))
 missing = []
 for d in (APP, HOME):

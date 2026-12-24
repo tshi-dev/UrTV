@@ -128,6 +128,7 @@ python3 tests/home_nudge_test.py   # «خلّ تلفزيونك يفتح على U
 python3 tests/look_tweaks_test.py   # «اللون والتحكم»: accents, tray strength, wallpaper dimming, focus style
 python3 tests/photo_dim_test.py   # 4.4: the photo's darkness is --pdim, never the colour --dim (an opacity read from a colour is 1: a solid black photo)
 python3 tests/security_43_test.py   # 4.3 security and speed round
+python3 tests/provider_ours_test.py   # R-789: photos, tasks and settings go only to our own screensaver app
 python3 tests/appearance_test.py   # the look and backgrounds page
 python3 tests/sync_look_test.py   # 4.3 «توحيد المظهر»: one material for the home's upper buttons, cards and apps bar in every look; off, each on its own
 python3 tests/home_packs_test.py   # photo packs on the home, shuffled
@@ -604,6 +605,7 @@ node tests/tvos_row.test.mjs   # 4.4 beta 2 «tvOS»: the page's old glass row (
 node tests/card_title.test.mjs   # 4.4 the owner: a home card's title clear of its rounded corner and the rule, at the start, in every style and layout
 node tests/photo_mask_page.test.mjs   # 4.4 the phone page «صوري»: a photo with its mask, checked on the phone, previewed, sent after the photo; the page's own CSP
 node tests/photo_full_page.test.mjs   # report 842 (R-560): «صوري» full from the phone says the number (a count, not the space), keeps the ones that arrived, shows the list again
+node tests/phone_pin_pages.test.mjs   # R-788: «صوري» and «صوتياتي» on the phone ask for the family PIN before a delete or a sound's use, Arabic and English
 node tests/reminder_page.test.mjs   # the screensaver's reminder card: its time, «الآن», «تم», the snooze, the keys, the adhan, English
 node tests/new_day_page.test.mjs   # R-767: the TV's date put right while the screensaver is on gives that day's prayer times at once; one retry waits, not a pile
 node tests/tvports_page.test.mjs   # the packaged page with simulated webOS and Tizen keys
@@ -613,6 +615,7 @@ python3 tests/game_packs_test.py   # the games' packs
 python3 tests/new_games_test.py   # the new games' rules and screens
 python3 tests/game_engine_test.py   # the games engine and its remote release switch (docs/GAME-ENGINE.md, docs/GAMES-RELEASE.md)
 python3 tests/saver_review44_test.py   # 4.4 review fixes in the screensaver app (F12-F15)
+python3 tests/saver_once_test.py   # R-790: the screensaver's page is built once at a start
 python3 tests/saver_gate_test.py   # 4.4 review: a settings change during the page start is kept and looked at again (F1)
 python3 tests/saver_prayerfix_test.py   # 4.4 review: the late prayer correction reaches a running dream (F2)
 python3 tests/saver_kids_keep_test.py   # 4.4 review: the kids copy keeps its last real answer (F3)

@@ -14,7 +14,7 @@ import java.util.function.Predicate;
  * «تحكم من الجوال», the owner's switch. Off is the whole state of an app that has not been asked: no socket, no thread, nothing listening.
  * start() (the owner pressing «تشغيل») opens the server on the Wi-Fi address and a random high port; stop() closes it and forgets every
  * pairing offer and session. It stops by itself when the last phone's session ends, when nobody paired within 15 minutes, and when the pairing
- * is locked by five wrong tries. Nothing is written to disk. No Android in it: the Binder, Actions and Page come in from outside.
+ * is locked by five wrong tries with no phone connected (with one, only the pairing stays locked). Nothing is written to disk. No Android in it: the Binder, Actions and Page come in from outside.
  */
 public final class PhoneControl {
     public interface Clock { long now(); }
@@ -233,6 +233,9 @@ public final class PhoneControl {
         return o != null ? o : pairing.offer(now);
     }
 
+    /** Five wrong codes while a phone is connected: control goes on for it, and no code is shown until it is turned off and on. */
+    public synchronized boolean pairingLocked() { return pairing != null && pairing.locked(); }
+
     public synchronized String pairUrl(Pairing.Offer o) { return o == null || server == null ? null : address() + "/p#" + o.token; }
 
     /** Drops the offer on show (the screen with the code was left); a new one is made when it is shown again. */
@@ -291,8 +294,13 @@ public final class PhoneControl {
         long now = clock.now();
         if (pending != null && pending.expired(now)) pending = null;   // 4.3 S11: an unread answer expires too
         if (pending != null) return new Object[] {Pair.BUSY, null};
+        boolean was = pairing.locked();
         Pairing.Result r = pairing.redeem(given, isCode, now);
-        if (r == Pairing.Result.LOCKED) { stopSoon("locked"); return new Object[] {Pair.LOCKED, null}; }
+        if (r == Pairing.Result.LOCKED) {   // R-786: anyone on the Wi-Fi can type wrong codes: a phone the owner let in goes on, only a new one is not taken
+            if (sessions.count(now) == 0) stopSoon("locked");
+            else if (!was) changed();   // the TV's screen takes the code away and says why
+            return new Object[] {Pair.LOCKED, null};
+        }
         if (r != Pairing.Result.OK) return new Object[] {Pair.WRONG, null};
         StringBuilder id = new StringBuilder();
         byte[] b = new byte[16];

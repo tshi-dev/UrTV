@@ -45,6 +45,7 @@ check("only the owner's button can turn it on: PhoneHost.turnOn is called from P
 act = text(JAVA / "PhoneActivity.java")
 on_create = act.split("protected void onCreate")[1].split("protected void onResume")[0]
 check("opening the screen starts nothing (no turnOn or start in onCreate)", "turnOn" not in on_create and ".start(" not in on_create, "")
+check("R-786: five wrong codes with a phone connected: the TV says in words why no code is shown and how to add a phone", 'control.pairingLocked() ? S.t("الرمز انكتب غلط خمس مرات، فما نستقبل جوال جديد الآن. ' in act, "")
 click = re.search(r'button\(S\.t\("تشغيل"\).*?\}\s*\}\);', act, re.S)
 check("«تشغيل» is a button the owner presses with the remote", bool(click) and "turnOn()" in click.group(0), "")
 others = [f.name for f in all_java if re.search(r"PhoneHost\.|\bPhoneControl\b", text(f)) and "/phone/" not in str(f) and f.name not in ("PhoneActivity.java",)]
@@ -186,6 +187,8 @@ check("kids mode and the locks reach the phone at once: the cache is cleared whe
       "PhoneApps.invalidate();" in text(JAVA / "Parental.java") and text(JAVA / "Parental.java").count("PhoneApps.invalidate();") == 3
       and "ParentalPolicy.visible(Parental.state(app), target)" in apps_src)
 check("kids mode: a pill request from the phone is ignored by the home (it shows none); only its way out «@parental» opens (4.4 beta 3)", 'if (t.startsWith("@") && !"@parental".equals(t) && Parental.state(this).kids) return;' in main_src)
+check("R-788: so is deleting a photo or a sound, and choosing what a sound is for", 'endpoint.equals("photodel") || endpoint.equals("audio");' in api
+      and 'only(body, "id", "pin")' in text(PHONE / "Schema.java") and 'only(body, "op", "id", "as", "pin")' in text(PHONE / "Schema.java"))
 check("cancelling the sleep timer from the phone is a PIN-protected change", '(endpoint.equals("do") && "sleep_cancel".equals(v.get("op")))' in api and 'only(body, "op", "pin")' in text(PHONE / "Schema.java"))
 check("the new settings are the app's lists", re.findall(r"MINUTES = \{([0-9, ]+)\}", text(JAVA / "SleepTimer.java"))[0].replace(" ", "") == "15,30,60,90"
       and re.findall(r"IDLE_MINUTES = \{([^}]*)\}", text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/Prefs.java"))[0].replace('"', "").replace(" ", "") == "1,2,5,10,15,30", "")

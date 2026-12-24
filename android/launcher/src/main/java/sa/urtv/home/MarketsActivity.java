@@ -1393,7 +1393,7 @@ public class MarketsActivity extends Activity {
             try {
                 Bundle e = new Bundle();
                 e.putString(key, value);
-                Bundle r = app.getContentResolver().call(SAVER, "phone_set", null, e);
+                Bundle r = !HomePage.providerIsOurs(app) ? null : app.getContentResolver().call(SAVER, "phone_set", null, e);
                 ok = r != null && r.getBoolean("ok");
             } catch (RuntimeException ignored) { }
             final boolean saved = ok;

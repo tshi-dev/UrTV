@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
 
     private void rebuild() {
         if (!alive || web == null) return;
-        if (new Prefs(this).screenUrl(this, false).equals(shownUrl)) return;   // as the dream (S6): a change the page is not opened with leaves it as it is (the late prayer correction, kids mode, are in the address)
+        if (new Prefs(this).stillPage(this, shownUrl)) return;   // as the dream (S6): a change the page is not opened with leaves it as it is (the late prayer correction, kids mode, are in the address)
         WebView old = web;
         web = null;
         ScreenView.release(old);
@@ -97,7 +97,8 @@ public class MainActivity extends Activity {
             }
             @Override public void noPage(Throwable why) { gate.created(token); net.noPage(why); }
             @Override public WebView createPage() {
-                web = ScreenView.create(MainActivity.this, MainActivity.this::gone, false);
+                shownUrl = new Prefs(MainActivity.this).screenUrl(MainActivity.this, false);
+                web = ScreenView.create(MainActivity.this, MainActivity.this::gone, false);   // R-790: with the address noted just before, as the dream
                 gate.created(token);
                 if (gate.takeDirty()) snapHandler.post(MainActivity.this::rebuild);   // a change came in during the start: the preview starts over with it
                 return web;
