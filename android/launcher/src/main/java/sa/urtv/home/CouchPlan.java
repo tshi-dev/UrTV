@@ -15,7 +15,7 @@ final class CouchPlan {
     static final int ICON = 112, ICON_GAP = 26, ICON_GAP_MAX = 64, ICON_RADIUS = 28, TRAY_X = 28, TRAY_Y = 22, TRAY_H = ICON + 2 * TRAY_Y, TRAY_RADIUS = 44, TRAY_BOTTOM = 54;
     /** the focused icon: grown about its centre, a little up, a white ring round it; its name under the tray */
     static final float FOCUS = 1.16f;
-    static final int LIFT = 8, RING = 4, NAME = 22, NAME_GAP = 5;
+    static final int LIFT = 8, RING = 4, NAME = 22, NAME_GAP = 5, NAME_W = 900, NAME_H = 48;
     static final long FOCUS_MS = 240;
 
     // ---- the cards
@@ -73,6 +73,30 @@ final class CouchPlan {
     static int over(String place, int cards, boolean notice) {
         if (SIDES.equals(place)) return notice ? 1 : 0;
         return ONE.equals(place) && cards > 0 ? CARDS : cards + (notice ? 1 : 0);
+    }
+
+    // ---- the rows ▼ brings under the tray: between the look's two edges, whatever the tray's width; the page moves for them so that nothing is cut (R-776, R-777)
+    static final int CELL_GAP = 24, ROWS_SAFE = 54, ROWS_FOOT = 320, ROW_TOP = 20, ROW_TITLE_GAP = 16, ROW_NAME_GAP = 18, ROW_NAME = 30, ROW_NAME_OUT = 40;
+
+    /**
+     * How far down the page goes for the row {@code at} of rows (each from its title's {@code top} to its cards' {@code foot} and its app's name's {@code bottom}), every number px of
+     * a screen {@code h} tall: the nearest place where that row is whole inside the safe edges and nothing at the top is cut, neither a row's title or cards nor one of {@code over}
+     * (the cards and the tray, {top, bottom}).
+     */
+    static int rowsY(int[][] over, int[] top, int[] foot, int[] bottom, int at, int h) {
+        int safe = px(ROWS_SAFE, h), n = top.length, need = bottom[at] + safe - h;
+        java.util.TreeSet<Integer> stops = new java.util.TreeSet<>();
+        stops.add(bottom[n - 1] + safe - h);   // all of them, when they fit: the page goes no farther than its end
+        for (int[] b : over) { stops.add(b[0] - safe); stops.add(b[1]); }
+        for (int t : top) stops.add(t - safe);
+        for (int y : stops) {
+            if (y < need || y < 0) continue;
+            boolean cut = false;
+            for (int[] b : over) cut |= b[0] < y + safe / 3 && b[1] > y;
+            for (int i = 0; i <= at; i++) cut |= top[i] < y + safe / 3 && (i == at ? bottom : foot)[i] > y;
+            if (!cut) return y;
+        }
+        return Math.max(0, need);   // a screen too low for one row and its edges: its foot
     }
 
     // ---- the top

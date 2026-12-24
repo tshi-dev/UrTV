@@ -1106,7 +1106,7 @@ public class MainActivity extends Activity {
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
         scroll.setFillViewport(true);
         scroll.setOnFocusChangeListener((v, has) -> { if (has) handler.post(this::offScroll); });
-        scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> { if (sideCards != null) sideCards.refit(); });   // «كنبة»'s side cards leave with the first screen
+        scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> { if (sideCards != null) sideCards.refit(); if (!scrollGliding) couchAway(y); });   // «كنبة»'s side cards leave with the first screen
         root.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
 
         content = new LinearLayout(this);
@@ -2282,7 +2282,8 @@ public class MainActivity extends Activity {
         }
         addAllAppsTile();
         applyTrayHeight();
-        appsLabel.setVisibility(rest.isEmpty() || tv != null ? View.GONE : View.VISIBLE);
+        appsRest = rest.size();
+        appsTitle();
         wireFocus();
         if (simpleApps == 0 && IconsNote.due(Dock.prefs(this).getBoolean(IconsNote.KEY, false), resumed && !isFinishing(), homeGrid(), rest.size())) {   // report 847: once, where the other apps went
             Dock.prefs(this).edit().putBoolean(IconsNote.KEY, true).apply();
@@ -2307,6 +2308,20 @@ public class MainActivity extends Activity {
         if (kindRevealed) showKindRows();   // revealed once: they follow the apps (built again only when what they show changed)
         addGridRows(rest, 0, gen);
         nightTiles();
+    }
+
+    private int appsRest;   // how many apps the list under the favourites has
+
+    /** the list's own title. «tvOS» (R-779): only once the rows by kind stand over it, as one of theirs (without them its first row looks in under the tray, the approved picture) */
+    private void appsTitle() {
+        appsLabel.setVisibility(appsRest == 0 || !homeGrid() || tv != null && kindCards.isEmpty() ? View.GONE : View.VISIBLE);
+        ViewGroup.MarginLayoutParams p = (ViewGroup.MarginLayoutParams) appsLabel.getLayoutParams();
+        int over = dp(tv != null ? 14 : 8), under = dp(tv != null ? 10 : 18);
+        if (p.topMargin == over && p.bottomMargin == under) return;
+        p.topMargin = over;
+        p.bottomMargin = under;
+        appsLabel.setLayoutParams(p);
+        appsLabel.setShadowLayer(tv != null ? dp(3) : 0, 0, dp(1), palette().shadow);
     }
 
     /**
@@ -2543,7 +2558,7 @@ public class MainActivity extends Activity {
                 .setComponent(app.component)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))));
         card.setOnFocusChangeListener((v, has) -> {
-            if (stage() != null && inDock) { if (tv != null) tvFocus(v, has); else couchFocus(v, has); if (has) { optionsHint(false); title.setText(app.label); } return; }
+            if (stage() != null && inDock) { if (tv != null) tvFocus(v, has); else couchFocus(v, has); if (has) optionsHint(false); return; }   // R-781: no words for the name above the tray here: nobody sees it in these looks, and each new one laid the whole home out again
             final int dbg = dbgFocus;   // 0 normally: every switch below is off (dock.sh debug nolift|noglow|noshine|noscale|notitle|plainfocus)
             final boolean zoom = inDock && appsZoom;   // 4.4 «شكل التطبيقات: تكبير وظل»: larger with a soft shadow, no ring, the name under it
             float s = has ? (inDock ? (zoom ? FavBar.ZOOM_SCALE : FavBar.FOCUS_SCALE) : 1.1f) : 1f;   // the owner (19 Nov): the focus is the size, also on a weak TV and in «tvOS» (no ring); a weak TV sets it at once (Motion)
@@ -2805,12 +2820,16 @@ public class MainActivity extends Activity {
 
     /** The page's scroll, by its spring; from where the page is now when nothing was moving it. */
     private void glideTo(int y) {
+        couchAway(y);
         if (!motionOn()) { scrollSpring.snap(y); scroll.scrollTo(0, y); return; }
         if (!scrollGliding) scrollSpring.snap(scroll.getScrollY());   // from where the page is (nothing was gliding it)
         scrollSpring.target = y;
         scrollGliding = true;
         startMotion();
     }
+
+    /** R-777 «كنبة»: the big clock leaves as the page goes down to the rows, and is there again as it goes back up */
+    private void couchAway(int y) { if (couch != null) couch.away(y > 0, motionOn() ? Motion.move(this) : 0); }
 
     private boolean animationsOn = true;   // the TV's animator scale, read on each return to the front (not on every key)
     private final android.view.Choreographer.FrameCallback motionFrame = this::doMotion;   // one callback, posted again and again
@@ -2940,14 +2959,15 @@ public class MainActivity extends Activity {
         tvRowsBox.removeAllViews();
         tvCards.clear();
         tvNames.clear();
-        int n = Math.min(barShown(), TvRowsPick.cells(dockCards.size(), MIN_DOCK));   // never one cell (TvRowsPick.cells); at most the cells a tray shows: no scroll here, no card cut
+        int n = rowCells();
         tvCells = n;
+        rowsCouch = couch != null;
         for (TvRows.Row r : rows) {
             TextView name = text(11, "sans-serif-medium", lightNow || nightOn || "sand".equals(lookNow) ? palette().gold : GOLD);
-            name.setShadowLayer(dp(3), 0, dp(1), palette().shadow);   // a halo in the light look, as the clock's lines
+            rowHalo(name);
             name.setText(S.tv(TvRowsPick.WATCH_NEXT_TITLE));   // our words, whatever the apps call it
             tvNames.add(name);
-            tvRowsBox.addView(name, llp(-2, -2, 0, dp(14), 0, dp(10)));
+            tvRowsBox.addView(name, rowTitle());
             LinearLayout line = new LinearLayout(this);
             line.setOrientation(LinearLayout.HORIZONTAL);
             line.setClipChildren(false);
@@ -2956,17 +2976,64 @@ public class MainActivity extends Activity {
             int shown = Math.min(n, r.items.size());
             for (int i = 0; i < shown; i++) {
                 View box = tvCard(r.items.get(i));
-                line.addView(box, dockCell(i, n, dockCards.size()));
+                line.addView(box, underCell(i, n));
                 cards.add(((ViewGroup) box).getChildAt(0));
             }
-            for (int i = shown; i < n; i++) line.addView(new View(this), dockCell(i, n, dockCards.size()));   // fewer cards: still a favourite's width each
-            tvRowsBox.addView(line, new LinearLayout.LayoutParams(-1, -2));
+            for (int i = shown; i < n; i++) line.addView(new View(this), underCell(i, n));   // fewer cards: still a favourite's width each
+            tvRowsBox.addView(line, llp(-1, -2, 0, 0, 0, couch != null ? bar(CouchPlan.ROW_NAME_GAP + CouchPlan.ROW_NAME) : 0));   // «كنبة»: as far from the next row as the rows of apps
             tvCards.add(cards);
         }
         wireFocus();
         if (had && !tvCards.isEmpty()) tvCards.get(0).get(Math.min(hadAt, tvCards.get(0).size() - 1)).requestFocus();   // the same card
         else if (had && !dockCards.isEmpty()) dockCards.get(0).requestFocus();   // the row went: back to the favourites
         fitTray();   // the bar is the screen's width while the row is under it, its tiles' width without it
+    }
+
+    /** how many cards a row under the tray holds: never one (TvRowsPick.cells), at most the cells a tray shows: no scroll here, no card cut */
+    private int rowCells() { return couch != null ? barShown() : Math.min(barShown(), TvRowsPick.cells(dockCards.size(), MIN_DOCK)); }
+
+    /** card {@code i} of {@code n}: a favourite's cell; «كنبة» (R-777): the row fills the width between the look's two edges, whatever the tray's own */
+    private LinearLayout.LayoutParams underCell(int i, int n) {
+        if (couch == null) return dockCell(i, n, dockCards.size());
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1f);
+        p.setMarginStart(i == 0 ? 0 : bar(CouchPlan.CELL_GAP));
+        return p;
+    }
+
+    /** the place of a row's title over its cards */
+    private LinearLayout.LayoutParams rowTitle() { return couch != null ? llp(-2, -2, 0, bar(CouchPlan.ROW_TOP), 0, bar(CouchPlan.ROW_TITLE_GAP)) : llp(-2, -2, 0, dp(14), 0, dp(10)); }
+
+    /** a halo in the light look, as the clock's lines; «كنبة»: a darker one, its rows' titles stand on the sky itself once the clock and its shade have left */
+    private void rowHalo(TextView name) { name.setShadowLayer(dp(couch != null ? 5 : 3), 0, dp(1), couch != null ? 0xCC000000 : palette().shadow); }
+
+    private boolean rowsCouch;   // «كمّل المشاهدة» was built with «كنبة»'s cells
+
+    /** the rows' own room: «كنبة»'s cards stand on its edges, and the page can go far enough for the last row to be whole (CouchPlan.rowsY) */
+    private void rowsRoom() {
+        if (tvRowsBox == null || kindRowsBox == null) return;
+        int side = couch != null ? 0 : bar(FavBar.PAD_SIDE), foot = couch != null ? bar(CouchPlan.ROWS_FOOT) : 0;
+        boolean kinds = kindRowsBox.getChildCount() > 0;
+        tvRowsBox.setPadding(side, 0, side, kinds || tvRowsBox.getChildCount() == 0 ? 0 : foot);
+        kindRowsBox.setPadding(side, 0, side, kinds ? foot : 0);
+        if (rowsCouch != (couch != null) && !tvShown.isEmpty()) { rowsCouch = couch != null; handler.post(() -> { if (!isDestroyed()) showTvRows(tvShown); }); }
+    }
+
+    /** «كنبة»: the page for one row under the tray (R-776): whole, with its title and its app's name; false: another look */
+    private boolean scrollToCouchRow(View line) {
+        if (couch == null) return false;
+        List<int[]> rows = new ArrayList<>();
+        int at = 0;
+        for (LinearLayout box : new LinearLayout[] {tvRowsBox, kindRowsBox}) for (int i = 1; i < box.getChildCount(); i += 2) {   // each row's name, then its cards
+            ViewGroup cards = (ViewGroup) box.getChildAt(i);
+            if (cards == line) at = rows.size();
+            int y = box.getTop() + cards.getTop(), high = ((ViewGroup) cards.getChildAt(0)).getChildAt(0).getHeight();
+            rows.add(new int[] {box.getTop() + box.getChildAt(i - 1).getTop(), y + high, y + cards.getHeight()});
+        }
+        if (rows.isEmpty()) return false;
+        int[] top = new int[rows.size()], foot = new int[top.length], bottom = new int[top.length];
+        for (int i = 0; i < top.length; i++) { top[i] = rows.get(i)[0]; foot[i] = rows.get(i)[1]; bottom[i] = rows.get(i)[2]; }
+        glideTo(Math.max(0, Math.min(CouchPlan.rowsY(couch.over(), top, foot, bottom, at, sh()), Math.max(0, content.getHeight() - scroll.getHeight()))));
+        return true;
     }
 
     private boolean isInTvRows(View v) {
@@ -3044,6 +3111,7 @@ public class MainActivity extends Activity {
 
     /** «كمّل المشاهدة» below the first screen: the row (its name over it) a little above the screen's middle. */
     private void scrollToTvRow(View line) {
+        if (scrollToCouchRow(line)) return;
         int y = tvRowsBox.getTop() + line.getTop();
         int max = Math.max(0, content.getHeight() - scroll.getHeight());
         glideTo(Math.max(0, Math.min(y - (int) (getResources().getDisplayMetrics().heightPixels * 0.42f), max)));
@@ -3117,6 +3185,8 @@ public class MainActivity extends Activity {
         kindNames.clear();
         kindSig = "";
         kindRevealed = false;
+        rowsRoom();
+        appsTitle();
         wireFocus();
         if (had && !dockCards.isEmpty()) dockCards.get(0).requestFocus();   // never lost: back to the favourites
     }
@@ -3126,7 +3196,7 @@ public class MainActivity extends Activity {
         if (!kindRowsWanted()) { if (!kindSig.isEmpty() || kindRowsBox.getChildCount() > 0) clearKindRows(); return; }
         ConfigSnapshot snap = ConfigSnapshot.known();
         String match = snap == null || "auto".equals(snap.matchApp) || "none".equals(snap.matchApp) ? null : snap.matchApp;
-        int n = Math.min(barShown(), TvRowsPick.cells(dockCards.size(), MIN_DOCK));
+        int n = rowCells();
         Map<String, App> by = new HashMap<>();
         List<String> pkgs = new ArrayList<>(), kinds = new ArrayList<>();
         for (App a : kindApps) {
@@ -3136,7 +3206,7 @@ public class MainActivity extends Activity {
             kinds.add(AppKinds.of(a.pkg, a.kind, match));
         }
         List<String[]> rows = AppKinds.rows(pkgs, kinds, n);
-        StringBuilder sig = new StringBuilder().append(n).append(';').append(dockCards.size()).append(';').append(lookNow).append(lightNow);
+        StringBuilder sig = new StringBuilder().append(n).append(';').append(dockCards.size()).append(';').append(lookNow).append(lightNow).append(couch != null);
         for (String[] r : rows) sig.append('|').append(String.join(",", r));
         if (sig.toString().equals(kindSig)) return;   // the same rows: the cards (and the focus on one) stay
         View f = getCurrentFocus();
@@ -3148,10 +3218,10 @@ public class MainActivity extends Activity {
         kindNames.clear();
         for (String[] r : rows) {
             TextView name = text(11, "sans-serif-medium", lightNow || nightOn || "sand".equals(lookNow) ? palette().gold : GOLD);
-            name.setShadowLayer(dp(3), 0, dp(1), palette().shadow);   // as «كمّل المشاهدة»'s name
+            rowHalo(name);
             name.setText(S.tv(AppKinds.title(r[0])));
             kindNames.add(name);
-            kindRowsBox.addView(name, llp(-2, -2, 0, dp(14), 0, dp(10)));
+            kindRowsBox.addView(name, rowTitle());
             LinearLayout line = new LinearLayout(this);
             line.setOrientation(LinearLayout.HORIZONTAL);
             line.setClipChildren(false);
@@ -3160,14 +3230,16 @@ public class MainActivity extends Activity {
             int shown = r.length - 1;
             for (int i = 0; i < shown; i++) {
                 View box = kindCard(by.get(r[i + 1]), r[0]);
-                line.addView(box, dockCell(i, n, dockCards.size()));
+                line.addView(box, underCell(i, n));
                 cards.add(((ViewGroup) box).getChildAt(0));
             }
-            for (int i = shown; i < n; i++) line.addView(new View(this), dockCell(i, n, dockCards.size()));   // fewer apps: still a favourite's width each
-            kindRowsBox.addView(line, llp(-1, -2, 0, 0, 0, tv != null ? bar(TvosPlan.TILE_GAP) : 0));   // «tvOS»: the other apps follow with no name over them
+            for (int i = shown; i < n; i++) line.addView(new View(this), underCell(i, n));   // fewer apps: still a favourite's width each
+            kindRowsBox.addView(line, llp(-1, -2, 0, 0, 0, tv != null ? bar(TvosPlan.TILE_GAP) : 0));   // «tvOS»: the same step from every row to the next title
             kindCards.add(cards);
         }
         nightTiles();
+        rowsRoom();
+        appsTitle();
         wireFocus();
         if (hadRow >= 0) {   // the card had the focus and was built again: the same place, or the nearest one left
             if (hadRow < kindCards.size()) kindCards.get(hadRow).get(Math.min(hadAt, kindCards.get(hadRow).size() - 1)).requestFocus();
@@ -3222,6 +3294,8 @@ public class MainActivity extends Activity {
         shine.setAlpha(0f);
         card.addView(shine, new FrameLayout.LayoutParams(-1, -1));
         box.addView(card, new LinearLayout.LayoutParams(-1, -2));
+        final TextView under = couch == null ? null : rowName(app.label);   // R-776 «كنبة»: the focused app's name under it, as under the tray
+        if (under != null) box.addView(under, llp(-1, -2, -bar(CouchPlan.ROW_NAME_OUT), bar(CouchPlan.ROW_NAME_GAP), -bar(CouchPlan.ROW_NAME_OUT), 0));
         final String pkg = app.pkg, label = app.label, category = app.category;
         final ComponentName component = app.component;
         card.setOnClickListener(v -> guarded(ParentalPolicy.GRID, pkg, label, () -> launch(new Intent(Intent.ACTION_MAIN)
@@ -3232,6 +3306,7 @@ public class MainActivity extends Activity {
             scaleTo(v, has ? 1.12f : 1f);   // as a favourite, as «كمّل المشاهدة»
             v.animate().translationZ(has ? dp(GlowLook.LIFT_DP) : 0).setInterpolator(Motion.ease()).setDuration(Motion.move(MainActivity.this)).start();
             shine.animate().alpha(has ? 1f : 0f).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
+            if (under != null) under.animate().alpha(has ? 1f : 0f).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
             if (!has) return;
             lastFocusedId = v.getId();
             fadeGlow(1f);
@@ -3240,6 +3315,20 @@ public class MainActivity extends Activity {
             scrollToKindRow(line);
         });
         return box;
+    }
+
+    /** an app's name in a row of «كنبة»: laid out with the row (no work at a key), seen while its card has the focus; a little wider than the card, so a long one is whole */
+    private TextView rowName(String label) {
+        TextView t = text(24, "sans-serif-medium", nightOn ? palette().ink : Color.WHITE);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(CouchPlan.NAME) * CouchHome.big(getResources().getConfiguration().fontScale));
+        t.setShadowLayer(dp(12), 0, 0, 0x99000000);   // as the name under the tray (zoomLabel)
+        t.setText(label);
+        t.setGravity(Gravity.CENTER);
+        t.setSingleLine(true);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.setAlpha(0f);
+        t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return t;
     }
 
     /** the row (its name over it) a little above the screen's middle, as «كمّل المشاهدة»; a row just built is placed once it is laid out */
@@ -3253,6 +3342,7 @@ public class MainActivity extends Activity {
             });
             return;
         }
+        if (scrollToCouchRow(line)) return;
         int y = kindRowsBox.getTop() + line.getTop();
         int max = Math.max(0, content.getHeight() - scroll.getHeight());
         glideTo(Math.max(0, Math.min(y - (int) (getResources().getDisplayMetrics().heightPixels * 0.42f), max)));
@@ -3302,7 +3392,7 @@ public class MainActivity extends Activity {
         int at = grid.indexOfChild(row);
         int screenH = getResources().getDisplayMetrics().heightPixels;
         int max = Math.max(0, content.getHeight() - scroll.getHeight());
-        if (at == 0 && tvCards.isEmpty()) {   // the first grid row: the dock band slides up to the top edge (the tray, then the row under it)
+        if (at == 0 && tvCards.isEmpty() && kindCards.isEmpty()) {   // the first grid row: the dock band slides up to the top edge (the tray, then the row under it); with rows between them it is a row like the others (R-779: it was under the screen)
             gridFirst = 0;
             // 4.4 beta 4 (the tester, step 71: the iqama bar over the apps page's first row): the bar keeps the top edge, the tray stops under it
             int barH = adhanBar.getVisibility() == View.VISIBLE ? Math.max(adhanBar.getHeight(), dp(26)) : 0;
@@ -4812,7 +4902,9 @@ public class MainActivity extends Activity {
             int left = FavBar.alignedLeft(appsAlignNow) ? 0 : FavBar.alignedRight(appsAlignNow) ? free : free / 2;   // the screen's own left and right (absolute, as alignGravity): named by FavBar, not written as a side here
             ViewGroup.MarginLayoutParams t = (ViewGroup.MarginLayoutParams) tvRowsBox.getLayoutParams();
             int l = bar(FavBar.SIDE) + left, r = bar(FavBar.SIDE) + free - left;
-            if (stage() != null) { int d = bar(ownSide()) - bar(FavBar.SIDE); l += d; r += d; }
+            if (couch != null) l = r = bar(CouchPlan.SIDE);   // R-777: its rows stand on the look's own edges
+            else if (stage() != null) { int d = bar(ownSide()) - bar(FavBar.SIDE); l += d; r += d; }
+            rowsRoom();
             if (t.leftMargin != l || t.rightMargin != r) { t.leftMargin = l; t.rightMargin = r; tvRowsBox.setLayoutParams(t); }
             if (kindRowsBox != null && kindRowsBox.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {   // «صفوف تحت المفضلة»: the same
                 ViewGroup.MarginLayoutParams k = (ViewGroup.MarginLayoutParams) kindRowsBox.getLayoutParams();
@@ -5010,6 +5102,24 @@ public class MainActivity extends Activity {
         zoomName.setShadowLayer(dp(light ? 8 : 12), 0, 0, light ? 0xB3FFFFFF : 0x99000000);
     }
 
+    /**
+     * R-781 «كنبة»: the name under the tray has one box, its words in the middle: another app's name draws this one view again. A box as wide as its words asked for a layout of the
+     * whole home at every arrow, twice (the words, and once more as the icon had come up). The other looks' name keeps its own width (its back, its place over «زجاجي»).
+     */
+    private boolean nameBox() {
+        boolean fixed = couch != null && !glassWay();
+        ViewGroup.LayoutParams p = zoomName.getLayoutParams();
+        int w = fixed ? bar(CouchPlan.NAME_W) : -2, high = fixed ? bar(CouchPlan.NAME_H) : -2;
+        if (p.width == w && p.height == high) return fixed;
+        zoomName.setSingleLine(!fixed);
+        if (fixed) zoomName.setMaxLines(1);
+        zoomName.setGravity(fixed ? Gravity.TOP | Gravity.CENTER_HORIZONTAL : Gravity.TOP | Gravity.START);
+        p.width = w;
+        p.height = high;
+        zoomName.setLayoutParams(p);
+        return fixed;
+    }
+
     private void placeZoomName(View f) {
         if (f == null) { if (zoomName != null && zoomName.getAlpha() > 0f) zoomName.animate().alpha(0f).setDuration(FavBar.MS).start(); return; }
         if (zoomName == null) {
@@ -5029,19 +5139,19 @@ public class MainActivity extends Activity {
         }
         zoomWaits = 0;
         Object tag = f.getTag();
-        if (tag instanceof App) zoomName.setText(((App) tag).label);
-        else if (f == allAppsCard) zoomName.setText(S.t("كل التطبيقات"));
-        else if (f == settingsCard) zoomName.setText(S.t("الإعدادات"));
+        String said = tag instanceof App ? ((App) tag).label : f == allAppsCard ? S.t("كل التطبيقات") : f == settingsCard ? S.t("الإعدادات") : null;
+        boolean fixed = nameBox();
+        if (said != null && !said.contentEquals(zoomName.getText())) zoomName.setText(said);
         zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(stage() != null ? CouchPlan.NAME * CouchHome.big(getResources().getConfiguration().fontScale) : FavBar.NAME_PX * 0.8f));
         zoomName.setIncludeFontPadding(stage() == null);
         nameBack();
-        zoomName.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        if (!fixed) zoomName.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         int[] a = new int[2], h = new int[2], t = new int[2];
         f.getLocationInWindow(a);
         hero.getLocationInWindow(h);
         tray.getLocationInWindow(t);
         float centre = a[0] + f.getWidth() * f.getScaleX() / 2f;   // the tile grows about its centre
-        zoomName.setX(centre - h[0] - zoomName.getMeasuredWidth() / 2f);   // its place on the screen, whichever side it starts from
+        zoomName.setX(centre - h[0] - (fixed ? zoomName.getLayoutParams().width : zoomName.getMeasuredWidth()) / 2f);   // its place on the screen, whichever side it starts from
         if (glassWay()) zoomName.setTranslationY(t[1] - h[1] + FavBar.glassGrow(getResources().getDisplayMetrics().heightPixels, glassK) - zoomName.getMeasuredHeight() - bar(10));   // «زجاجي»: over the bar, alone
         else zoomName.setTranslationY(t[1] - h[1] + tray.getHeight() + bar(couch != null ? CouchPlan.NAME_GAP : tv != null ? TvosPlan.NAME_GAP : 8));
         if (zoomName.getAlpha() < 1f) zoomName.animate().alpha(1f).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
@@ -5440,8 +5550,8 @@ public class MainActivity extends Activity {
         for (TextView t : new TextView[]{greeting, ampm, zoneLine, appsLabel}) t.setTextColor(p.gold);
         for (TextView t : new TextView[]{greeting, weatherLine, clock, ampm, date, zoneLine, prayerLine}) t.setShadowLayer(dp(3), 0, dp(1), p.shadow);
         for (TextView t : gridLabels) t.setTextColor(p.ink);
-        for (TextView t : tvNames) { t.setTextColor(p.gold); t.setShadowLayer(dp(3), 0, dp(1), p.shadow); }
-        for (TextView t : kindNames) { t.setTextColor(p.gold); t.setShadowLayer(dp(3), 0, dp(1), p.shadow); }
+        for (TextView t : tvNames) { t.setTextColor(p.gold); rowHalo(t); }
+        for (TextView t : kindNames) { t.setTextColor(p.gold); rowHalo(t); }
         paintScrim();
         gridShade.setBackgroundColor(p.shade);
         boolean noGlass = DebugFlags.on(this, "traynoglass");   // a tester's switch (dock.sh debug traynoglass): no fill and no line behind the tiles
@@ -5590,7 +5700,7 @@ public class MainActivity extends Activity {
                 @Override public void rowChanged() { handler.post(() -> { if (couch == null || isDestroyed()) return; if (homeCard != null) homeCard.fit(); if (dockRow != null) relayDock(); fitTray(); wireFocus(); }); }
                 @Override public int cards() { return homeCard == null || cleanShown ? 0 : homeCard.shownCards(); }
             });
-            if (couch != null) couch.noticeIn(nudge);
+            if (couch != null) { couch.noticeIn(nudge); couchAway(scroll.getScrollY()); }
             stage().night(nightOn);   // R-638: before its first photo, or that one has the day's glass and words
             Drawable d = wallFront.getDrawable();
             if (d instanceof BitmapDrawable && ((BitmapDrawable) d).getBitmap() != null) stage().wall(((BitmapDrawable) d).getBitmap());

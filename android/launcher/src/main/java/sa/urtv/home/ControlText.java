@@ -169,7 +169,7 @@ final class ControlText {
             case BLUETOOTH_A2DP: return S.t("بلوتوث");
             case HDMI: return "HDMI";
             case HDMI_ARC:
-            case HDMI_EARC: return S.t("HDMI ARC (مضخم أو ساوند بار)");
+            case HDMI_EARC: return S.t("مضخم أو ساوند بار");
             case USB_DEVICE:
             case USB_ACCESSORY:
             case USB_HEADSET: return "USB";
@@ -201,7 +201,7 @@ final class ControlText {
         if (p.isEmpty() || lower.equals("hdmi") || lower.equals("usb") || lower.equals("bluetooth") || lower.equals("hdmi arc")
                 || lower.equals("hdmi earc") || lower.equals("unknown") || kind.startsWith(p)) return kind;
         if (p.length() > 24) p = p.substring(0, 24).trim() + "…";
-        return kind + ": " + p;
+        return (type == HDMI_ARC || type == HDMI_EARC ? "HDMI ARC" : kind) + ": " + p;   // R-780: a sound bar that says its name needs no word more, and the line fits
     }
 
     /**

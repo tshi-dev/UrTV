@@ -233,6 +233,9 @@ check("Back inside «تخصيص» goes back to the panel's list, not out of it (
       "pw = new PopupWindow(root, W, H, true) {" in cc and "if (customising && !closeNow && body != null) { backFromCustom = true; showMain(); return; }" in cc
       and "void dismiss() { if (pw != null) { closeNow = true;" in cc and "custom.setOnClickListener(v -> { customKey = null; showCustom(); });" in cc and "c.item.key.equals(customKey)" in cc
       and "scroller.scrollTo(0, 0)" in cc and cc.count("setAutoSizeTextTypeUniformWithConfiguration(11, 16, 1, TypedValue.COMPLEX_UNIT_SP)") == 2 and "PANEL_W * 0.30f" in cc)
+check("R-780: the line at a row's end is whole at every letter size: two lines, smaller letters after that, never dots while it can still shrink; the panel's own title shrinks beside «تخصيص» too",
+      "if (act.getResources().getConfiguration().fontScale > 1.15f) { value.setSingleLine(false)" not in cc and "value.setMaxLines(2);\n            value.setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, TypedValue.COMPLEX_UNIT_SP);" in cc
+      and "title.setAutoSizeTextTypeUniformWithConfiguration(15, 22, 1, TypedValue.COMPLEX_UNIT_SP);" in cc and "fits(title);" in cc)
 main_src = (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8")
 check("the tray's scroll does no avoidable work per step: the name row's fade starts only when it changes, the Wi-Fi mark is touched only when it changes",
       "if (nameShown != inBar || (!inBar && nameRow.getAlpha() > 0f && !nameHiding)) {" in main_src and "if (netShown == (online ? 1 : 0) && netInk == ink) return;" in main_src)

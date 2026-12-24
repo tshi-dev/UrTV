@@ -16,18 +16,18 @@ network	0	1	"<unknown ssid>"	0	واي فاي|افتح إعدادات الشبك�
 network	1	0	null	0	شبكة سلكية|اتصال ثابت	the cable
 network	0	0	null	0	غير متصل|افتح إعدادات الشبكة	not connected
 output	2				سماعات التلفزيون	the TV's own speakers
-output	10				HDMI ARC (مضخم أو ساوند بار)	ARC
-output	29				HDMI ARC (مضخم أو ساوند بار)	eARC says the same
+output	10				مضخم أو ساوند بار	ARC
+output	29				مضخم أو ساوند بار	eARC says the same
 output	2,8,8				بلوتوث	the speakers are not where the sound goes while a Bluetooth device is there; named once
 output	8				بلوتوث	Bluetooth
 output	0,15,16				لا يُعرف	types that are not outputs a person names
 output					لا يُعرف	the TV said nothing
 output	8	JBL Flip 5			بلوتوث: JBL Flip 5	the product name the device reports
-output	10	Sony HT-A7000			HDMI ARC (مضخم أو ساوند بار): Sony HT-A7000	the soundbar's own name on ARC
-output	29	HDMI			HDMI ARC (مضخم أو ساوند بار)	a name that only repeats the kind is left out
+output	10	Sony HT-A7000			HDMI ARC: Sony HT-A7000	the soundbar's own name on ARC
+output	29	HDMI			مضخم أو ساوند بار	a name that only repeats the kind is left out
 output	2,9	TCL 4K TV|HDMI			سماعات التلفزيون	the TV's own model name is not said for its speakers; a plain HDMI out is not the sound's way when there are speakers
 output	9	HDMI			HDMI	plain HDMI is all there is
-output	2,10	TCL 4K TV|			HDMI ARC (مضخم أو ساوند بار)	ARC connected: the speakers are not named
+output	2,10	TCL 4K TV|			مضخم أو ساوند بار	ARC connected: the speakers are not named
 output	11	   			USB	a blank name is no name
 output	11	Logitech Z407 Speaker System Extra Long Name Here			USB: Logitech Z407 Speaker Sy…	a long name is cut
 output	8,22	Buds|Headset X			بلوتوث: Buds، USB: Headset X	two devices, each with its name
