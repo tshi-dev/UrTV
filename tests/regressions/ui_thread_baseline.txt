@@ -139,7 +139,6 @@ ipc:ContentResolver.write | launcher:MainActivity.onCreate | HomeCard.ownPhoto |
 
 # 4.4 (next 68735302 merged into the gate, 18 Nov): its new paths, each with its reason; QA-6..QA-10 (real R1 findings) were fixed on work/44-uithread and their lines removed
 disk:Files | launcher:MainActivity.onCreate | CrashLoopStore.read | 4.4 safe mode by design: the crash-loop count must be on disk before the screen builds (a few bytes, the app's own file)
-disk:Files | launcher:SafeActivity.onCreate | CrashLoopStore.read | 4.4 safe mode by design: the crash-loop count must be on disk before the screen builds (a few bytes, the app's own file)
 disk:prefs.commit | launcher:ExtrasActivity.onCreate | Parental.pin | the PIN state in the app's own prefs, as MainActivity's at 4.3.4
 disk:prefs.commit | launcher:ExtrasActivity.onCreate | Parental.put | the PIN state in the app's own prefs, as MainActivity's at 4.3.4
 disk:prefs.commit | launcher:ExtrasActivity.onCreate | Parental.remove | the PIN state in the app's own prefs, as MainActivity's at 4.3.4

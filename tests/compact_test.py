@@ -132,7 +132,7 @@ for n in ("ParentalActivity", "InputNamesActivity", "DockActivity", "TasksActivi
 for n in ("FamilyDnsActivity", "WatchNextActivity", "BackupActivity", "WhatsNewActivity", "InstallPlayerActivity"):
     check(f"{n}: the one box in the wide look", "Wide.box(this)" in bare[n + ".java"])
 for n in ("UpdateActivity", "InstallSaverActivity", "ExtrasActivity", "TeachKeyActivity", "SafeActivity", "FamilyDnsActivity", "WatchNextActivity", "BackupActivity"):
-    check(f"{n}: two columns, what to press beside the words", ".side()" in bare[n + ".java"] or "SideCol.fresh(page)" in bare[n + ".java"])
+    check(f"{n}: two columns, what to press beside the words", ".side()" in bare[n + ".java"] or re.search(r"SideCol\.fresh\((page|box)\)", bare[n + ".java"]))
 for n in ("UpdateActivity", "BetaNotes", "InputNamesActivity", "TeachKeyActivity", "CountdownActivity", "MarketsActivity", "DuaActivity"):
     check(f"{n}: its short question is the low, wide one (Ask)", re.search(r"new (?:sa\.urtv\.home\.)?Ask\(this, |new Ask\(a, ", bare[n + ".java"]))
 check("the short question: its icon before the words, the answers beside them, the first one focused after the words are read, unless another is the safe one",

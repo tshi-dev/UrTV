@@ -18,10 +18,11 @@ def text(p): return Path(p).read_text(encoding="utf-8")
 
 safe, hook, stock = text(HOME / "SafeActivity.java"), text(SETUP / "SetupHook.java"), text(HOME / "StockHome.java")
 op = safe[safe.index("private void openStock()"):safe.index("private void launch()")]
-check("the button is there when a stock home is on OR a known one is off (no dead page)", "boolean hasStock = stockHome() != null || disabledStock() != null;" in safe)
+check("the button is there when a stock home is on OR a known one is off (no dead page)", "private boolean hasStock() { return stockHome() != null || disabledStock() != null; }" in safe)
 check("the press: a known stock home that is off is turned on first over our key (off the UI thread), then opened; else the way by hand; never silent",
       "StockHome.decide(off, stockHome() != null, sa.urtv.home.setup.SetupHook.hasKey(this))" in op and "new Thread(" in op and "SetupHook.enableStock(app, off)" in op
-      and "launch(); else say(manual(off));" in op and "case StockHome.MANUAL: say(manual(off)); return;" in op and "default: say(S.tv(NO_STOCK));" in op)
+      and "launch(); else none(manual(off));" in op and "case StockHome.MANUAL: if (stockHome() != null) launch(); else none(manual(off)); return;" in op and "default: none(S.tv(NO_STOCK));" in op
+      and "private void none(String why) { apps(); say(why); }" in safe and "none(off == null ? S.tv(NO_STOCK) : manual(off));" in safe)
 check("what it did is written on the page itself (and a toast), not only a toast", "state = text(\"\", 16);" in safe and "if (state != null) state.setText(s);" in safe)
 la = safe[safe.index("private void launch()"):safe.index("private void say(")]
 prov, ext = (text(ROOT / "android/extras/src/main/java/sa/urtv/home" / n) for n in ("ExtrasCallProvider.java", "ExtrasA11yService.java"))

@@ -22,7 +22,7 @@ public final class HomeStateProvider extends ContentProvider {
         if (c == null || method == null) return out;
         if (HomeState.TRUST.equals(method)) {
             HomeTrust t = HomeState.read(c);
-            boolean held = HomeState.held(c);
+            boolean held = HomeState.held(c) || HomeState.resting(c);   // R-716: while ours rests nothing of it is brought over the TV's own home
             out.putBoolean(HomeState.TAKE, t.mayWatch() && !held);
             out.putBoolean(HomeState.FILTER, t.mayFilter() && !held);
             return out;
@@ -47,12 +47,24 @@ public final class HomeStateProvider extends ContentProvider {
             case HomeState.PAID: ok = HomeState.pay(c); break;
             case HomeState.ASKED: ok = book.asked(); break;
             case HomeState.CLEAR: ok = book.clear(); break;
+            case HomeState.LIVES: ok = lives(c); break;
             default: return out;
         }
         out.putBoolean(HomeState.RESULT, ok);
         if (ok) changed(c);
         if (ok && !HomeState.FAIL.equals(method) && !HomeState.DUE.equals(method) && !HomeState.EXTEND.equals(method) && !HomeState.SETTLE.equals(method)) Rescue.tellAddon(c);
         return out;
+    }
+
+    /** R-716: written here only (and by HomeCare, in this process) */
+    static boolean lives(Context c) {
+        HomeRest r = HomeState.rest(c);
+        r.lives();
+        return write(c, r);
+    }
+
+    static boolean write(Context c, HomeRest r) {
+        try { new FileStore(c).put(HomeRest.FILE, r.text()); return true; } catch (java.io.IOException e) { return false; }
     }
 
     /** the home's screen keeps the state in memory (HomeDoor): it reads it again */

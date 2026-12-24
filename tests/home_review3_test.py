@@ -45,7 +45,7 @@ check("4: …after the tick is registered (onPause takes it off)", turn in res a
 first = body(main, "private void updateClock() {")
 create = body(main, "protected void onCreate(Bundle b) {") or main.split("void onCreate(", 1)[1].split("\n    }\n")[0]
 check("4: …never a second time: only a return asks (clockFirstDone is this screen's own, set by its first resume), and a screen is made with the switch as it stands", "clockFirstDone = true;" in first and -1 < res.find("clockFirstDone") < res.index("updateClock();")
-      and "static boolean clockReading" not in main and "firstLook();" in create and "cleanShown = CleanMode.on(this);" in body(main, "private void firstLook() {") and main.count("recreate(); }") <= 3)
+      and "static boolean clockReading" not in main and "firstLook();" in create and "cleanShown = CleanMode.shown(this);" in body(main, "private void firstLook() {") and main.count("recreate(); }") <= 3)
 swipe = main.split("nowCard.setOnTouchListener(", 1)[1].split("});")[0]
 check("10: a slow swipe on «يُتلى الآن» is not a long press", "ACTION_MOVE" in swipe and swipe.index("cancelLongPress()") < swipe.index("ACTION_UP"))
 

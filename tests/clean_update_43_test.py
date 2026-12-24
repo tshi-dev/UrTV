@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory() as tmp:
     files = []
     for n, t in STUBS.items():
         p = Path(tmp) / "src" / n; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(t, encoding="utf-8"); files.append(str(p))
-    files += [str(HOME / n) for n in ("CleanMode.java", "CleanKeep.java", "PrayerCardBox.java", "SimpleNow.java")] + [str(APP / "CleanMask.java"), str(ROOT / "tests/CleanUpdate43Run.java")]
+    files += [str(HOME / n) for n in ("CleanMode.java", "LightStart.java", "CleanKeep.java", "PrayerCardBox.java", "SimpleNow.java")] + [str(APP / "CleanMask.java"), str(ROOT / "tests/CleanUpdate43Run.java")]
     r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp + "/out", *files], capture_output=True, text=True)
     check("the apps' own classes compile here", r.returncode == 0, r.stderr[-900:])
     if r.returncode: sys.exit(1)

@@ -1,0 +1,69 @@
+package sa.urtv.home;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+
+/**
+ * R-714: the thread that notices when the page in front has stopped (StuckRule). Android itself says so only after a key, with a question many TVs do not show, and then waits for an answer: the
+ * person had a dead picture and nothing to press. The process is ended after it was written down (CrashLoopStore.stuck), and Android opens the home again by itself. It sleeps while
+ * no page of ours is in front.
+ */
+final class StuckWatch {
+    private StuckWatch() { }
+
+    private static final Object BELL = new Object();
+    private static volatile int asked, answered;
+
+    /** a page came or went (Front) */
+    static void ring() { synchronized (BELL) { BELL.notifyAll(); } }
+
+    static void start(Context c) {
+        final Context app = c.getApplicationContext();
+        Thread t = new Thread(() -> { try { watch(app); } catch (InterruptedException ignored) { } }, "stuck-watch");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private static void watch(Context app) throws InterruptedException {
+        final Handler main = new Handler(Looper.getMainLooper());
+        final StuckRule rule = new StuckRule();
+        int was = 0;
+        while (true) {
+            int page;
+            synchronized (BELL) { while ((page = Front.page()) == 0) { was = 0; BELL.wait(); } }
+            if (page != was) { rule.reset(); was = page; }
+            if (answered == asked) { final int n = ++asked; main.post(() -> answered = n); }
+            long from = SystemClock.uptimeMillis();
+            Thread.sleep(StuckRule.TICK_MS);
+            long now = SystemClock.uptimeMillis();
+            if (Front.page() != page) continue;
+            boolean home = Front.home();
+            int r = rule.tick(answered == asked, !home || CrashLoopStore.hasDrawn(), CrashLoopStore.suspect(), sa.urtv.home.setup.SetupHook.setupRunning(), now - from, now);
+            if (r == StuckRule.FINE) continue;
+            if (!NetGateAndroid.displayOn(app) || android.os.Debug.isDebuggerConnected()) { rule.reset(); continue; }
+            end(app, r, r == StuckRule.STUCK ? now - rule.since() : 0, home);
+        }
+    }
+
+    private static void end(final Context app, int why, final long ago, final boolean home) throws InterruptedException {
+        try { android.util.Log.w("UrTVCrash", (why == StuckRule.STUCK ? "the page in front stopped answering " + ago / 1000 + " s ago" : "the home never drew") + "; started again. " + where()); } catch (RuntimeException ignored) { }
+        Thread w = new Thread(() -> CrashLoopStore.stuck(app, ago, home), "stuck-write");   // on a thread of its own: a disk that does not answer must not keep the dead picture up
+        w.start();
+        w.join(2_000);
+        android.os.Process.killProcess(android.os.Process.myPid());
+        Thread.sleep(10_000);
+    }
+
+    /** where the page's thread stands: class and method names only */
+    private static String where() {
+        StringBuilder b = new StringBuilder();
+        int n = 0;
+        for (StackTraceElement e : Looper.getMainLooper().getThread().getStackTrace()) {
+            if (n++ == 12) break;
+            b.append(n == 1 ? "" : " < ").append(e.getClassName()).append('.').append(e.getMethodName()).append(':').append(e.getLineNumber());
+        }
+        return b.toString();
+    }
+}

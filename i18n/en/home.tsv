@@ -944,10 +944,20 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 هذا التحديث نسخة تجريبية: فيها مزايا جديدة وقد تكون فيها أخطاء. تبي تحمّلها؟	This update is a beta: it has new features and may have bugs. Download it?
 حمّل	Download
 هذا التلفزيون ما فيه متصفح النظام، فالصفحة ما تفتح	This TV has no system browser (WebView), so the page cannot open
-ما فتح UrTV زين أكثر من مرة	UrTV had trouble opening more than once
-افتح الشاشة الأصلية للتلفزيون، أو جرّب مرة ثانية. إذا تكرر، أرسل تقرير من مساعدك	Open the TV's own home screen, or try again. If it keeps happening, send a report through your assistant
+لحظة، نرتّب لك الشاشة	One moment, we are fixing your screen
+وقفت الشاشة الرئيسية ونرجّعها الحين. إعداداتك وتطبيقاتك مثل ما هي.	The home screen stopped and is coming back now. Your settings and apps are as they were.
+جاري الترتيب…	Working on it…
+تم، نفتحها لك…	Done, opening it…
+نفتح لك شاشة التلفزيون الأصلية	Opening the TV's own home screen
+تلفزيونك سليم. شاشة UrTV ما اشتغلت زين هالمرة، ونجرّبها لك مرة ثانية لحالنا بعد شوي.	Your TV is fine. The UrTV screen did not work well this time. We will try it again for you in a while.
+تفتح لحالها خلال ثواني (%s)	Opens by itself in seconds (%s)
+هذي تطبيقاتك	Here are your apps
+اختر اللي تبيه. شاشة UrTV ترتاح شوي، ونجرّبها لك لحالنا.	Pick the one you want. The UrTV screen is resting, and we will try it again for you.
+افتحها الحين	Open it now
+جرّب شاشة UrTV	Try the UrTV screen
+شف إذا فيه تحديث	Look for an update
+ما انفتح التطبيق	The app did not open
 افتح الشاشة الأصلية	Open the TV's home screen
-حاول مرة ثانية	Try again
 ما لقينا شاشة أصلية مفعّلة، افتح الإعدادات من زر الإعدادات في الريموت	No TV home screen is turned on; open Settings with the remote's Settings button
 تنبيه المباراة والإقامة	The kick-off and iqama alerts
 يظهر فوق التطبيق اللي تشاهده	They show over the app you are watching
@@ -959,7 +969,6 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 هالتلفزيون يخفي الإذن، ويتفعّل من الكمبيوتر	This TV hides this permission: turn it on from a computer
 شغّلها	Turn it on
 التنبيه فوق تطبيق آخر صار في إضافات تلفزيونك: شغّلها عشان يبقى يظهر لك	Alerts over other apps now live in UrTV Extras: turn it on to keep seeing them
-جرّب مرة ثانية. إذا تكرر، أرسل تقرير من مساعدك	Try again. If it keeps happening, send a report through your assistant
 نشغّل الشاشة الأصلية…	Turning the TV's own home back on…
 الشاشة الأصلية موقوفة. شغّلها: الإعدادات ← التطبيقات ← تطبيقات النظام ← %s ← تفعيل، ثم اضغط زر الرئيسية.	The TV's own home is turned off. Turn it on: Settings → Apps → System apps → %s → Enable, then press Home.
 ابحث عن تطبيق	Search apps

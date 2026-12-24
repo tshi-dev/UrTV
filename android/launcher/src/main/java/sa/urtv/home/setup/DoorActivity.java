@@ -53,6 +53,7 @@ public final class DoorActivity extends Activity {
                     return;
                 case PassRule.ASK: TrialActivity.byHand(this); finish(); return;
                 case PassRule.SHOW: ours(); return;
+                case PassRule.APPS: startActivity(new Intent().setClassName(this, "sa.urtv.home.SafeActivity").putExtra(sa.urtv.home.SafeActivity.APPS, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish(); return;   // R-716
                 default: page(d == PassRule.HELD ? RescueActivity.STARTS : RescueActivity.NO_STOCK); return;
             }
         } catch (RuntimeException e) {

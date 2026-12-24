@@ -75,12 +75,18 @@ final class Rescue {
     static void openStockOnce(Context c) { if ("1".equals(SetupHook.trim(new FileStore(c).get(HomeBook.Tries.FILE)))) openStock(c); }
 
     /** our home's process, when it runs: it may be the one that hangs. Android starts it again when it is needed, and then it passes Home on */
-    private static void endHome(Context c) {
+    static void endHome(Context c) {
+        int pid = homeProcess(c);
+        if (pid != 0) { android.os.Process.killProcess(pid); android.util.Log.i(TAG, "rescue: our home was ended"); }
+    }
+
+    /** the number of our home's process; 0: it does not run */
+    static int homeProcess(Context c) {
         android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         java.util.List<android.app.ActivityManager.RunningAppProcessInfo> all = am == null ? null : am.getRunningAppProcesses();
-        if (all == null) return;
-        for (android.app.ActivityManager.RunningAppProcessInfo p : all)
-            if (p.processName.equals(c.getPackageName()) && p.uid == android.os.Process.myUid() && p.pid != android.os.Process.myPid()) { android.os.Process.killProcess(p.pid); android.util.Log.i(TAG, "rescue: our home was ended"); }
+        if (all != null) for (android.app.ActivityManager.RunningAppProcessInfo p : all)
+            if (p.processName.equals(c.getPackageName()) && p.uid == android.os.Process.myUid() && p.pid != android.os.Process.myPid()) return p.pid;
+        return 0;
     }
 
     /** the add-on asks the state again; until it has a yes its filter, watch and catch are off. No answer: go on (it asks by itself at its start) */

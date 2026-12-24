@@ -4,7 +4,7 @@ package sa.urtv.home.setup;
 final class PassRule {
     private PassRule() { }
 
-    static final int SHOW = 0, PASS = 1, PAGE = 2, HELD = 3, ASK = 4;
+    static final int SHOW = 0, PASS = 1, PAGE = 2, HELD = 3, ASK = 4, APPS = 5;
 
     /**
      * SHOW: our home, as always. PASS: the TV's own home is opened at once, nothing of ours is drawn. PAGE: the plain page (no home of the TV, or it did not come). HELD: the
@@ -18,6 +18,12 @@ final class PassRule {
         if (!stock) return t.state == HomeTrust.State.FAILED ? PAGE : SHOW;   // ours is the only home: it stays usable
         if ((t.state == HomeTrust.State.NONE || t.state == HomeTrust.State.SAFE) && !"1".equals(t.get("asked"))) return ASK;
         return broken ? PAGE : PASS;
+    }
+
+    /** R-716: the same while our home rests after it failed ({@code rest}, HomeRest): a press of Home goes to the TV's own home. APPS: a TV that has none, or whose own does not
+     * come: the person's apps, on the page that tries ours again when its rest is over (SafeActivity) */
+    static int decide(boolean homePress, boolean rest, HomeTrust t, boolean held, boolean stock, boolean broken) {
+        return homePress && rest ? stock && !broken ? PASS : APPS : decide(homePress, t, held, stock, broken);
     }
 
     /** the TV's own home has this long to cover our empty page, and once more the same while it is still coming (a slow TV) */

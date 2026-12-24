@@ -24,7 +24,7 @@ code = lambda s: re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
 A = "{http://schemas.android.com/apk/res/android}"
 man = ET.parse(ROOT / "android/launcher/src/main/AndroidManifest.xml").getroot().find("application")
 part = {e.get(A + "name"): e for e in man if e.get(A + "name")}
-RESCUE = (".setup.HomeStateProvider", ".setup.SetupRevertReceiver", ".setup.RescueBootReceiver", ".setup.RescueActivity")
+RESCUE = (".setup.HomeStateProvider", ".setup.SetupRevertReceiver", ".setup.RescueBootReceiver", ".setup.RescueActivity", ".SafeActivity")   # R-716: the page after a home that failed
 check("the rescue's parts run in their own process, and nothing else does", all(part[n].get(A + "process") == ":rescue" for n in RESCUE) and sum(e.get(A + "process") is not None for e in part.values()) == len(RESCUE))
 check("the door the add-on asks is guarded by the signature permission", part[RESCUE[0]].get(A + "permission") == "sa.urtv.permission.EXTRAS")
 check("our home stays the HOME entry, always on", any(c.get(A + "name") == "android.intent.category.HOME" for c in part[".MainActivity"].iter("category")) and part[".MainActivity"].get(A + "enabled") is None)
@@ -56,7 +56,8 @@ check("the trial's alarm and the give-back's are two, and the trial's carries it
 
 main = code(read(HOME / "MainActivity.java"))
 cr = main[main.index("protected void onCreate(Bundle b)"):]
-check("our home asks first in onCreate, before the crash page, the setup's checks and any view", cr.index("HomeDoor.handled(this, getIntent())") < cr.index("CrashLoopStore.safe(this)") < cr.index("SetupHook.atHomeStart") < cr.index("setContentView("))
+check("our home asks first in onCreate, before the setup's checks and any view; only its own crashes come before (R-713: one that dies at the door is seen, and that page passes the press on: HomeCare.plan)",
+      cr.index("CrashLoopStore.safe(this)") < cr.index("HomeDoor.handled(this, getIntent())") < cr.index("SetupHook.atHomeStart") < cr.index("setContentView("))
 ni = main[main.index("protected void onNewIntent(Intent intent)"):][:1000]
 check("Home pressed twice at a cold start: a home that drew nothing and is closing touches no view (it crashed on a Google TV 14)",
       "if (safeRedirect) {" in ni and ni.index("setIntent(intent);") < ni.index("if (safeRedirect) {") < ni.index("            return;\n        }") < ni.index("HomeDoor.handled(this, intent)"))

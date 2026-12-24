@@ -15,11 +15,11 @@ public final class HomeState {
 
     static final String AUTHORITY = sa.urtv.home.ExtrasWords.TRUST_AUTHORITY;
     /** the provider's words: TRUST is the add-on's question; the others are this app's own */
-    static final String TRUST = sa.urtv.home.ExtrasWords.TRUST, SETTLE = "settle", START = "start", EXTEND = "extend", FIELD = "field", PASS = "pass", FAIL = "fail", DUE = "due", PAID = "paid", ASKED = "asked", CLEAR = "clear";
+    static final String TRUST = sa.urtv.home.ExtrasWords.TRUST, SETTLE = "settle", START = "start", EXTEND = "extend", FIELD = "field", PASS = "pass", FAIL = "fail", DUE = "due", PAID = "paid", ASKED = "asked", CLEAR = "clear", LIVES = "lives";
     static final String TAKE = sa.urtv.home.ExtrasWords.TAKE, FILTER = sa.urtv.home.ExtrasWords.FILTER, RESULT = "result", FOR = "for", ID = "id", KEY = "key", VALUE = "value";
 
     /** Android's own number of this start of the TV; -1 when it does not say (before Android 7) */
-    static long boot(Context c) {
+    public static long boot(Context c) {
         try { return Settings.Global.getInt(c.getContentResolver(), "boot_count", -1); } catch (RuntimeException e) { return -1; }
     }
 
@@ -114,6 +114,17 @@ public final class HomeState {
 
     /** the rescue: FAILED is written, the add-on told, the TV's own home opened and given Home back (Rescue). Never waits for the whole of it */
     static boolean fail(Context c, String id, String why) { Bundle b = new Bundle(); b.putString(VALUE, why); return ok(call(c, FAIL, id, b)); }
+
+    /** R-716: our home rests after it failed (HomeRest): a small file, read where the state is read */
+    static HomeRest rest(Context c) { return HomeRest.parse(new FileStore(c).get(HomeRest.FILE), sa.urtv.home.BuildConfig.VERSION_CODE); }
+
+    static boolean resting(Context c) { return rest(c).resting(System.currentTimeMillis()); }
+
+    /** R-716: our home drew and lived a minute: what it rested for is over, and the add-on may watch again. On a thread; nothing is asked when nothing was written */
+    public static void lives(final Context c) {
+        final Context app = c.getApplicationContext();
+        new Thread(new Runnable() { @Override public void run() { try { if (rest(app).open()) call(app, LIVES, null, null); } catch (RuntimeException ignored) { } } }, "home-lives").start();
+    }
 
     /** the person says the remote is dead: whatever the state is */
     public static boolean failByPerson(Context c) { return fail(c, "", "person"); }

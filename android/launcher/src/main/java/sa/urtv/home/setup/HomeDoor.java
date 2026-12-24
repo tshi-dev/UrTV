@@ -26,15 +26,15 @@ public final class HomeDoor {
     /** what one read of the disk said */
     static final class Look {
         HomeTrust t;
-        boolean held, broken;
+        boolean held, broken, rest;
         long boot;
         ComponentName stock;
-        int decide(boolean homePress) { return PassRule.decide(homePress, t.at(boot, SystemClock.elapsedRealtime()), held && SystemClock.elapsedRealtime() < ShortStarts.LONG_ENOUGH_MS, stock != null, broken); }
+        int decide(boolean homePress) { return PassRule.decide(homePress, rest, t.at(boot, SystemClock.elapsedRealtime()), held && SystemClock.elapsedRealtime() < ShortStarts.LONG_ENOUGH_MS, stock != null, broken); }
     }
 
     private static volatile Look last;
 
-    static boolean homePress(Intent i) { return i != null && Intent.ACTION_MAIN.equals(i.getAction()) && i.hasCategory(Intent.CATEGORY_HOME); }
+    public static boolean homePress(Intent i) { return i != null && Intent.ACTION_MAIN.equals(i.getAction()) && i.hasCategory(Intent.CATEGORY_HOME); }
     static boolean marked(Intent i) { return i != null && i.getBooleanExtra(FROM_KEY, false); }
 
     /** at the start of the home's process: the first read, on a thread, and the ear for later changes */
@@ -67,7 +67,8 @@ public final class HomeDoor {
             if (l.t != t) HomeState.asked(c);   // the person's no is not on the disk yet: written again
             l.held = HomeState.held(c);
             if (f.get(HomeTrust.FILE) == null && !"1".equals(t.get("wait"))) HomeState.settle(c);   // Android says now who Home is
-            if (!l.t.mayAnswer() || l.held) {
+            l.rest = HomeState.resting(c);
+            if (!l.t.mayAnswer() || l.held || l.rest) {
                 l.broken = PassRule.broken(f.get(TRIES));
                 l.stock = stock(c);
                 HomeTrust raw = HomeTrust.parse(f.get(HomeTrust.FILE));

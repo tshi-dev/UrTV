@@ -213,11 +213,14 @@
         android:supportsRtl="true"
         android:theme="@style/Home">
 
-        <!-- 4.3.5 (R7): what the home opens instead of its screen after it died twice right after starting (CrashLoop): plain views, the TV's own home one press away -->
+        <!-- 4.3.5 (R7): what the home opens instead of its screen after it died twice right after starting (CrashLoop): plain views. R-716: in the rescue's process, so what ends the home leaves it; a task of its own, under the home it tries again -->
         <activity
             android:name=".SafeActivity"
             android:exported="false"
             android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:process=":rescue"
             android:screenOrientation="landscape" />
 
         <activity
