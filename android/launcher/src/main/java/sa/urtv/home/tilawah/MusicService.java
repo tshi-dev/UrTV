@@ -699,6 +699,9 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     private boolean fireCannon(Runnable adhan) {
         try {
             if (audio == null || audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 || !requestFocus()) return false;
+            releasePlayer();   // what played or was still loading is let go now, not when the adhan's recording starts: it would speak over the cannon, or take a key meant for nothing
+            wish.newPlayer();
+            prepared = false;
             if (!cannon.fire(new CannonSound(this), adhan, sa.urtv.home.IftarPlan.CANNON_MS)) return false;
         } catch (RuntimeException | LinkageError e) { cannon.drop(); return false; }
         Log.i("UrTVAdhan", "iftar cannon");
@@ -1254,6 +1257,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     }
 
     void toggle() {
+        if (cannon.waiting()) return;   // 4.5: the adhan is on its way behind the cannon: play is what happens already, and «the last surah» would take its place
         if (fadeStep > 0) { setSleep(0); return; }   // 4.4: OK (or play) in the sleep timer's fade is «I am awake»: the timer ends, the sound back to full, it plays on
         if (player == null) { resumeLastInternal(); return; }
         if (playing || (buffering && wish.wants())) pause(); else resume();
@@ -1284,6 +1288,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     }
 
     void resume() {
+        if (cannon.waiting()) return;   // as in toggle(): the session says «loading», so Android sends play for the remote's play/pause
         if (player == null) { resumeLastInternal(); return; }
         if (!prepared) {   // still loading: it plays when it arrives
             wish.ask();

@@ -1,0 +1,116 @@
+package sa.urtv.home.tilawah;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * For tests/iftar_cannon_test.py: MusicService's own play, pause and toggle (their real text is put in at the mark) while the cannon sounds and the adhan is on its way
+ * behind it, with a player, a sound and a clock of our own. The real IftarCannon and PlayIntent decide.
+ */
+public final class CannonKeysRun {
+    interface Audio { int getStreamVolume(int s); }
+    static final class AudioManager { static final int STREAM_MUSIC = 3; }
+    static final class Log { static void i(String t, String m) { } }
+    static final class Prefs { static final int SOURCE_NONE = 0, SOURCE_SURAH = 1, SOURCE_RADIO = 2, SOURCE_ADHAN = 3; int source() { return SOURCE_SURAH; } String reciter() { return "r"; } int surah() { return 18; } int position() { return 5; } int station() { return 0; } }
+    static final class Cat { final List<String> reciters = new ArrayList<>(); }
+    static final class CannonSound implements IftarCannon.Sound {
+        CannonSound(Object service) { log.add("boom"); }
+        @Override public void start() { }
+        @Override public void stop() { }
+    }
+    /** what plays: a surah's player, or the adhan's */
+    static final class Player {
+        final String what; boolean gone;
+        Player(String what) { this.what = what; }
+        void start() { if (!gone) log.add(what); }
+        void pause() { }
+        void reset() { gone = true; }
+        void release() { gone = true; }
+        void setVolume(float a, float b) { }
+    }
+
+    static final List<String> log = new ArrayList<>();
+    static final List<Object[]> clock = new ArrayList<>();
+    final Prefs prefs = new Prefs();
+    final Cat cat = new Cat();
+    final Audio audio = s -> 5;
+    final PlayIntent wish = new PlayIntent();
+    final IftarCannon cannon = new IftarCannon(new IftarCannon.Clock() {
+        @Override public boolean in(Runnable r, long ms) { clock.add(new Object[] {r}); return true; }
+        @Override public void cancel(Runnable r) { clock.removeIf(x -> x[0] == r); }
+    });
+    Player player;
+    boolean playing, buffering, prepared, resumeOnFocus, waitingFocus;
+    int fadeStep, source = Prefs.SOURCE_NONE, position, duration;
+    String error;
+    AutoCloseable louder;
+
+    void setSleep(int m) { }
+    void endFocusWatch() { }
+    void updateSession() { }
+    void updateNotification() { }
+    void abandonFocus() { }
+    void playbackPaused() { }
+    void playbackStarted() { }
+    void save() { }
+    void resetSeekBurst() { }
+    void releaseWifi() { }
+    boolean requestFocus() { return true; }
+    void playSurahById(String r, int n, int at) { cannon.drop(); log.add("an old surah"); }
+    void playSurah(int r, int n, int at) { cannon.drop(); log.add("an old surah"); }
+    void playRadio(int n) { cannon.drop(); log.add("an old station"); }
+
+    /*SERVICE*/
+
+    /** startUrl's part: a player that says it is ready later, through the same questions the service asks */
+    Runnable load(String what) {
+        releasePlayer();
+        final int gen = wish.newPlayer();
+        final Player mine = new Player(what);
+        player = mine;
+        buffering = true; playing = false; prepared = false;
+        return () -> {
+            if (!wish.current(gen)) return;
+            prepared = true; buffering = false;
+            if (!wish.wants()) return;
+            mine.start(); playing = true;
+        };
+    }
+
+    /** playAdhan's part: what was there is paused, the adhan is wanted, the cannon goes first */
+    void adhan() {
+        if (player != null) player.pause();
+        playing = false;
+        source = Prefs.SOURCE_ADHAN;
+        wish.ask();
+        Runnable start = () -> load("adhan").run();
+        if (!fireCannon(start)) start.run();
+    }
+
+    static void minute() { List<Object[]> all = new ArrayList<>(clock); clock.clear(); for (Object[] x : all) ((Runnable) x[0]).run(); }
+
+    interface Press { void on(CannonKeysRun s); }
+
+    static void run(String name, String before, Press press) {
+        log.clear(); clock.clear();
+        CannonKeysRun s = new CannonKeysRun();
+        Runnable late = null;
+        if (!before.equals("nothing")) { s.source = Prefs.SOURCE_SURAH; s.wish.ask(); late = s.load("an old surah"); }
+        if (before.equals("paused")) { late.run(); s.pause(); late = null; log.clear(); }
+        s.adhan();
+        press.on(s);
+        if (late != null) late.run();   // the surah's address answers in the middle of the cannon
+        minute();
+        System.out.println((log.toString().equals("[boom, adhan]") ? "PASS " : "FAIL ") + "during the cannon, " + name + ": the adhan, once, and nothing else" + (log.toString().equals("[boom, adhan]") ? "" : "  -> " + log));
+    }
+
+    public static void main(String[] a) {
+        for (String before : new String[] {"nothing", "paused", "loading"}) {
+            String had = before.equals("nothing") ? "nothing played before" : before.equals("paused") ? "a surah paused before" : "a surah still loading";
+            run(had + ", no key", before, s -> { });
+            run(had + ", play/pause", before, CannonKeysRun::toggle);
+            run(had + ", play", before, CannonKeysRun::resume);
+            run(had + ", pause", before, CannonKeysRun::pause);
+        }
+    }
+}
