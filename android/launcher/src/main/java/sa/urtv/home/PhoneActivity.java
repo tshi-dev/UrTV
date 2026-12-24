@@ -213,7 +213,8 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         } else {
             Pairing.Offer o = control.offer();
             if (o == null) {
-                col.addView(text(control.lastStop().isEmpty() ? S.t("ما فيه رمز جاهز.") : stopText(control.lastStop()), 16, "Medium", GOLD, Dir.start()), right(dp(14)));
+                col.addView(text(control.pairingLocked() ? S.t("الرمز انكتب غلط خمس مرات، فما نستقبل جوال جديد الآن. الجوال المتصل يكمل عادي. إذا تبي تضيف جوال، أوقف التحكم وشغّله من جديد.")
+                        : control.lastStop().isEmpty() ? S.t("ما فيه رمز جاهز.") : stopText(control.lastStop()), 16, "Medium", GOLD, Dir.start()), right(dp(14)));
             } else {
                 // one page, two columns (the owner, on the TV test: no scrolling, the address and the code stand out): on the right the
                 // address and the 6-digit code each in their own large box, the countdown, the phones and «إيقاف»; on the left the QR code
