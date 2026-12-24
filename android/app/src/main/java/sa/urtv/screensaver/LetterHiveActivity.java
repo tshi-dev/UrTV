@@ -42,6 +42,7 @@ public class LetterHiveActivity extends GameActivity {
     private long pausedAt, pausedFor;
 
     @Override protected String id() { return "letter-hive"; }
+    @Override protected String[] effects() { return new String[] {GameSounds.FLIP, GameSounds.TAP}; }
     @Override protected boolean inPlay() { return screen == Screen.BOARD || screen == Screen.ASK; }
 
     @Override protected void onCreate(Bundle b) {
@@ -143,7 +144,7 @@ public class LetterHiveActivity extends GameActivity {
             case BOARD:
                 if (back) { openPause(); return; }
                 if (ok) {
-                    if (game.pick(focus)) { screen = Screen.ASK; sel = 0; play(QuizSound.CHIME); toAskPhones(); } else play(QuizSound.LOW);   // a taken hexagon
+                    if (game.pick(focus)) { screen = Screen.ASK; sel = 0; effect(GameSounds.FLIP, .5f, 0); toAskPhones(); } else play(QuizSound.LOW);   // a taken hexagon
                 } else {   // the focus moved: only the honeycomb is painted again (the whole screen was rebuilt per key: 19 % janky frames)
                     focus = HiveBoard.move(focus, dx > 0 ? HiveBoard.NEXT : dx < 0 ? HiveBoard.PREV : dy < 0 ? HiveBoard.UP : HiveBoard.DOWN);
                     if (hexBoard != null) { hexBoard.invalidate(); return; }
@@ -163,7 +164,7 @@ public class LetterHiveActivity extends GameActivity {
                     if (game.phase() == HiveGame.Phase.WON) { leaveGame(); screen = Screen.WON; sel = 0; play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); }
                     else { screen = Screen.BOARD; if (who != 0) focus = nearestFree(focus); toBoardPhones(); }
                 } else if (chosen == 1) game.showOptions();
-                else game.reveal();
+                else if (game.reveal()) effect(GameSounds.FLIP, .5f, 0);
                 sel = game.phase() == HiveGame.Phase.JUDGE ? (buzzed >= 0 && onPhones() ? teamOf(buzzed) : game.answering() - 1) : 0;   // «من جاوب؟» starts on the team of the phone that buzzed, else the team that was answering
                 redraw();
                 break;
@@ -187,7 +188,7 @@ public class LetterHiveActivity extends GameActivity {
         if (screen == Screen.ASK && game != null && onPhones() && buzzed < 0 && !game.timeUp() && game.phase() != HiveGame.Phase.JUDGE) {
             int b = phones.room.firstReplied();
             if (b >= 0) {   // the first phone to buzz: its team answers; the other phones are told
-                buzzed = b; play(QuizSound.CHIME);
+                buzzed = b; effect(GameSounds.TAP, .7f, 0);
                 for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.WAIT, phoneName(names[teamOf(i)]), i == b ? S.p("أنت أول واحد! جاوب بصوت عالي") : S.p("أول ضغطة من %s", phones.room.name(b)), "", null, null, -1);
                 redraw();
             }

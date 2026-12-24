@@ -24,6 +24,7 @@ public class MissingWordActivity extends GameActivity {
     private final GameClock clock = new GameClock(); private TimeBar bar; private final Random rnd = new Random();
 
     @Override protected String id() { return "missing-word"; }
+    @Override protected String[] effects() { return new String[] {GameSounds.FLIP, GameSounds.TAP}; }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -101,7 +102,7 @@ public class MissingWordActivity extends GameActivity {
         ask();
     }
     private void ask() {
-        timeUp = false; typed = null; clock.start(MissingWord.SECONDS[chips.picked("time")] * 1000L, System.currentTimeMillis()); go(Screen.ASK);
+        timeUp = false; typed = null; clock.start(MissingWord.SECONDS[chips.picked("time")] * 1000L, System.currentTimeMillis()); effect(GameSounds.FLIP, .5f, game.index > 0 ? 350 : 0); go(Screen.ASK);   // the next statement: a card put down, after the tone of the verdict
         if (onPhones() && game.current() != null) {   // the statement goes to the phone of the team whose turn it is; the others wait
             for (int i = 0; i < phones.room.count(); i++) {
                 if (i == game.turn) phones.room.card(i, GamePhoneRoom.TEXT, "", digits(game.current().text(en)).replace(MissingWord.BLANK, "_____"), S.p("اكتبوا الكلمة الناقصة"), new String[]{S.p("الكلمة")}, null, -1);
@@ -111,7 +112,7 @@ public class MissingWordActivity extends GameActivity {
     }
     /** the team's phone sent a word: the right one (spellings meet) is marked right at once, any other goes to the host with what was typed */
     private void fromPhone(String word) {
-        typed = word; clock.stop(); game.reveal();
+        typed = word; clock.stop(); game.reveal(); effect(GameSounds.TAP, .4f, 0);
         if (MissingWord.sameWord(word, game.current().word(en))) {
             game.judge(MissingWord.Engine.CORRECT);
             if (game.phase == MissingWord.Engine.Phase.END) end(true); else { play(QuizSound.CHIME); ask(); }
@@ -136,7 +137,7 @@ public class MissingWordActivity extends GameActivity {
                 int v = keyButtons(sel, 2, ok, dx);
                 if (v >= 0) { if (v != sel) { sel = v; redraw(); } return; }
                 if (v == -2) { if (game.hint()) { sel = 0; redraw(); } return; }
-                clock.stop(); game.reveal(); go(Screen.SHOWN);
+                clock.stop(); game.reveal(); effect(GameSounds.FLIP, .5f, 0); go(Screen.SHOWN);
                 return;
             }
             case SHOWN: {

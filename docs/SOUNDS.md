@@ -10,8 +10,8 @@ Short real effects, no music and nothing like it. Every one is cut from a record
 | `howl` | one real wolf, far away | «Cooper Creek 20160313_014852 solitary wolf howl very clear», betchkal, 30 Dec 2019 (Wrangell-St. Elias, Alaska) | https://freesound.org/s/500646/ | «الذيب بيننا»: the night begins |
 | `crickets` | crickets at night | «Crickets Ambient Noise - Loopable», Wolfgang_, 3 Sep 2021 | https://opengameart.org/content/crickets-ambient-noise-loopable | «الذيب بيننا»: after the howl |
 | `rooster` | a rooster | «Rooster Crow 1», BenjaminNelan, 26 Jul 2018 | https://freesound.org/s/435508/ | «الذيب بيننا»: the morning |
-| `flip` | a card put on a table | `card-place-1` of «Casino Audio» 1.1, Kenney | https://kenney.nl/assets/casino-audio | «واحد مو معنا» and «الذيب بيننا»: who it was; «الأسرع», «من قالها؟», the question games and the party games: a new question, turn or answer (at half volume) |
-| `tap` | a knock on wood, soft | «Wood Knock», Mrguff, 2 Dec 2016 | https://freesound.org/s/369710/ | «واحد مو معنا» and «الذيب بيننا»: a vote came in; «من قالها؟», the party games and the question games with phones: an answer came in (at two fifths) |
+| `flip` | a card put on a table | `card-place-1` of «Casino Audio» 1.1, Kenney | https://kenney.nl/assets/casino-audio | «واحد مو معنا» and «الذيب بيننا»: who it was; «الأسرع», «من قالها؟», the question games and the party games: a new question, turn or answer; the five older games: a new letter, statement, word or turn, a hexagon's question, an answer turned over, a guess taken (at half volume) |
+| `tap` | a knock on wood, soft | «Wood Knock», Mrguff, 2 Dec 2016 | https://freesound.org/s/369710/ | «واحد مو معنا» and «الذيب بيننا»: a vote came in; «من قالها؟», the party games and the question games with phones: an answer came in; «الكلمة المفقودة», «خمس خانات» and «بدون كلام»: a phone sent its word or is ready (at two fifths); «خلية الحروف»: the first phone on the buzzer (at seven tenths) |
 
 The Freesound recordings were taken from the page's own public preview (the site's high-quality ogg, the same licence): the original files need an account, and we made none.
 
@@ -39,7 +39,7 @@ Together 116985 bytes (the limit is 250 KB, `tests/game_sounds_test.py`).
 - **Never while the Quran, the radio or an adhan plays.** That is asked each time the game comes to the front, the same way the ads ask (`AdGate.quiet`); until the answer is «nothing plays» all is silent, and a change while the game is open silences them at once.
 - **Never in the Quran games** (`quran-verse`, the reciter): they name no effect, and the test keeps it so.
 - **Silent on a wrong answer** in «الأسرع», «من قالها؟», the question games and the party games.
-- The four tones of `QuizSound` stay where no effect fits: the clock's tick, the pass in dominoes, the points and the end. They keep every rule above, in every game: only `GameSounds.tone` plays them (`GameActivity.play`).
+- The four tones of `QuizSound` stay where no effect fits: the clock's tick, the pass in dominoes, the points and the end; in «خمس خانات», «الكلمة المفقودة», «بدون كلام», «خلية الحروف» and «خمّن الكلمة» also a right answer, a key that does nothing, and the end of the time. They keep every rule above, in every game: only `GameSounds.tone` plays them (`GameActivity.play`).
 
 ## Recordings (none yet)
 A person's voice is not an effect: it has its own folder, `assets/recordings/`, one mp3 file each. The app shows no sound button until the file is there.
