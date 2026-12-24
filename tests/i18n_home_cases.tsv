@@ -48,7 +48,7 @@ tvrows	كمّل المشاهدة / الموسم 2، الحلقة 1، Netflix
 input	HDMI 1، وضع الاستعداد
 familydns.ENABLED	تصفية المواقع مفعّلة
 familydns.ALREADY_ON_BY_OTHER	الحماية شغّالة من قبل بإعداد ثاني، ما غيّرنا شي
-familydns.NEEDS_GRANT	يحتاج تفعيل من الكمبيوتر
+familydns.NEEDS_GRANT	ينقصه إذن، اضغط مرة ثانية
 familydns.NO_ROUTE	ما قدرنا نوصل لخدمة الحماية، ما تغيّر شي
 familydns.UNREADABLE_VALUE	ما قدرنا نقرأ إعداد التلفزيون الحالي، ما تغيّر شي
 familydns.NOT_RECORDED	ما قدرنا نحفظ الإعداد القديم، ما تغيّر شي

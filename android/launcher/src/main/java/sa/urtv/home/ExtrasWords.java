@@ -66,6 +66,8 @@ public final class ExtrasWords {
      * home to heal it now (A11yHeal, after its settle, on a thread); answers at once.
      */
     public static final String HEAL = "heal";
+    /** R-711: is a page of our home's app the resumed one now? A window of the TV's own home over it is then no page, but something the person opened */
+    public static final String HOME_FRONT = "home_front";
     public static final String HOME_ROLE = "home_role", ROLE_OURS = "ours", ROLE_NOT = "not", ROLE_UNKNOWN = "unknown";
     /**
      * 4.4 beta 3, wireless debugging (the libraries live in the add-on only; the home's setup asks through these). PAIR_ARM / PAIR_DISARM / PAIR_RETRY: the TV's factory

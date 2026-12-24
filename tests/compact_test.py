@@ -176,4 +176,18 @@ check("R-701: where the focus stands is settled after a layout, when the words g
       "addOnGlobalLayoutListener(settle::run);" in bx and "if (has) scroll.post(settle);" in bx and "scroll.postDelayed(settle, SETTLE_MS);" in bx and bx.index("settle = () -> {") < bx.index("if (has) scroll.post(settle);"))
 check("R-704: the arrow of the focused row on the audio pages points on in English too",
       all(re.search(r"\w+\.setVisibility\(View\.VISIBLE\); \w+\.setScaleX\(sa\.urtv\.home\.Dir\.rtl\(\) \? 1f : -1f\);", text(HOME / "tilawah" / f)) for f in ("AdhanActivity.java", "RowScreen.java", "MainActivity.java")))
+rs, au, wd, rp, cc = (text(HOME / f) for f in ("tilawah/RowScreen.java", "tilawah/AudioActivity.java", "Wide.java", "ReportActivity.java", "ControlCenter.java"))
+APP = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
+sa, lg = text(APP / "SettingsActivity.java"), text(APP / "LeaguesActivity.java")
+check("R-708: the line of an audio page stands beside its title only when it fits there in one line, else under it across the page",
+      "head.setOrientation(beside ? android.widget.LinearLayout.HORIZONTAL : android.widget.LinearLayout.VERTICAL);" in rs and "<= m.widthPixels - sides;" in rs and "tagline.setText(p.tagline());\n        placeLine();" in rs)
+check("R-709: the numbers in the pickers, the leagues' count and the sounds' sizes have the digits the person chose",
+      "conv(Prefs.favBarLabel(" in sa and "names[k] = conv(Prefs.glassSizeLabel(" in sa and 'countView.setText(conv(S.t("اخترت %s من %s"' in lg
+      and au.count("AudioRules.size(") == 1 and 'return sa.urtv.home.Digits.of(AudioRules.size(bytes).replace(".0 MB", " MB"));' in au)
+pre = sa[sa.index("    private void pickWithPreview("):][:2600]
+check("R-710: with large letters nothing is cut in the middle: the wide page's two columns and the looks beside their preview fade at the edge, the code leaves room for its words, a value of the control centre takes two lines in a taller row",
+      wd.count("soft(words);") == 1 and wd.count("soft(scroll);") == 1 and "s.setVerticalFadingEdgeEnabled(true);" in wd and "lv.setVerticalFadingEdgeEnabled(true);" in pre
+      and "fontScale > 1.15f && code.size <= 125 ? 200 : 260" in rp and "value.setSingleLine(false); value.setMaxLines(2);" in cc and cc.count("rowHigh())") == 2)
+check("R-711: a refused file's words have the chosen digits too, and the control centre's lines that may shrink are looked at in their width",
+      "toast(sa.urtv.home.Digits.of(AudioStore.refusal(this, a.why)" in au and "t.setSingleLine(false); t.setMaxLines(1);" in cc and cc.count("fits(name);") == 2 and cc.count("fits(note);") == 1)
 sys.exit(1 if failed else 0)

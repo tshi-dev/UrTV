@@ -62,6 +62,9 @@ final class AdbClient implements Closeable {
         default boolean cancelled() { return false; }
     }
 
+    /** … and of a prompt nobody answered in time */
+    static final String NOT_ACCEPTED = "debugging permission was not accepted on the TV";
+
     /** the words of the IOException a «إلغاء» on the prompt ends with (SetupRunner.friendly says it to the person) */
     static final String CANCELLED = "the person pressed Cancel on «Allow USB debugging?»";
 
@@ -162,7 +165,7 @@ final class AdbClient implements Closeable {
                         long until = System.currentTimeMillis() + approvalMs;
                         while (adb.in.available() == 0) {
                             if (approval != null && approval.cancelled()) { note("the prompt was answered with Cancel"); throw new IOException(CANCELLED); }
-                            if (System.currentTimeMillis() > until) throw new IOException("debugging permission was not accepted on the TV");
+                            if (System.currentTimeMillis() > until) throw new IOException(NOT_ACCEPTED);
                             try {
                                 Thread.sleep(500);
                             } catch (InterruptedException e) {
@@ -177,7 +180,7 @@ final class AdbClient implements Closeable {
                         long until = System.currentTimeMillis() + approvalMs;
                         while (adb.in.available() == 0) {
                             if (approval != null && approval.cancelled()) { note("the prompt was answered with Cancel"); throw new IOException(CANCELLED); }
-                            if (System.currentTimeMillis() > until) throw new IOException("debugging permission was not accepted on the TV");
+                            if (System.currentTimeMillis() > until) throw new IOException(NOT_ACCEPTED);
                             try {
                                 Thread.sleep(2000);
                             } catch (InterruptedException e) {

@@ -201,6 +201,7 @@ public class SettingsActivity extends Activity {
         }
         if (cs != null) {
             list.setPadding(cs.px(CouchStyle.PAD), 0, cs.px(CouchStyle.PAD), cs.px(3f));
+            list.setClipToPadding(false);   // R-706: the lit row grows into this padding; clipped there its round corners were cut off
         }
         frame.addView(list, new FrameLayout.LayoutParams(-1, -2));
         scroll.addView(frame);
@@ -221,8 +222,11 @@ public class SettingsActivity extends Activity {
         // 5 up the list went from the left half to the right half and back); the rows' width changes only between the categories and a category
         sideWidth = cs != null ? cs.px(CouchStyle.SIDE) : th != null ? th.px(TvosHub.PREVIEW) + 2 * th.px(TvosHub.PAD) : Math.round(width * 0.36f) - dp(36);
         pageWidth = width;
-        LinearLayout.LayoutParams sideLp = new LinearLayout.LayoutParams(sideWidth, -1);
-        sideLp.setMarginEnd(gapPx);
+        int grow = cs != null ? cs.px(CouchStyle.SIDE_GROW) : 0;   // R-706: the lit section grows a little past the side's edges: its box is that much wider, everything stays where it was
+        LinearLayout.LayoutParams sideLp = new LinearLayout.LayoutParams(sideWidth + 2 * grow, -1);
+        sideLp.setMarginStart(-grow);
+        sideLp.setMarginEnd(gapPx - grow);
+        if (grow > 0) { side.setPadding(grow, 0, grow, side.getPaddingBottom()); side.setClipToPadding(false); }
         if (ts == null) {
         panes.addView(sideScroll, sideLp);
         panes.addView(scroll, new LinearLayout.LayoutParams(width - sideWidth - gapPx + (cs != null ? cs.px(CouchStyle.PAD) : 0), -1));
@@ -235,6 +239,7 @@ public class SettingsActivity extends Activity {
         }
         LinearLayout column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
+        if (grow > 0) column.setClipChildren(false);
         LinearLayout.LayoutParams panesLp = new LinearLayout.LayoutParams(width, 0, 1f);
         panesLp.gravity = Gravity.CENTER_HORIZONTAL;
         if (cs != null) panesLp.topMargin = cs.px(CouchStyle.SAFE_Y);
@@ -291,7 +296,10 @@ public class SettingsActivity extends Activity {
         int room = Math.round(ZadhmLine.ROOM * s), under = Math.round((ZadhmLine.Y + ZadhmLine.H + 8) * s);   // the couch settings have 64 of their own over them
         if (ts != null) under = Math.round((ZadhmLine.Y + ZadhmLine.TV_H + 8) * s);
         settingsColumn.setPadding(0, !on ? 0 : cs != null ? room : under, 0, 0);
-        if (cs != null) return;
+        if (cs != null) {   // R-706: the whole side list fits under the line, its title never half under it
+            for (java.util.Map.Entry<String, View> i : sideItems.entrySet()) if (!SettingsHub.SEARCH.equals(i.getKey())) i.getValue().setMinimumHeight(secHeight());
+            return;
+        }
         int own = adOwn();
         list.setPadding(list.getPaddingLeft(), list.getPaddingTop() + (on ? -own : own), list.getPaddingRight(), list.getPaddingBottom());
         side.setPadding(side.getPaddingLeft(), side.getPaddingTop() + (on ? -own : own), side.getPaddingRight(), side.getPaddingBottom());
@@ -299,6 +307,9 @@ public class SettingsActivity extends Activity {
         h.topMargin += on ? room : -room;
         hint.setLayoutParams(h);
     }
+
+    /** a section's height in the side list: a little less while Zadhm's line takes its room over it */
+    private int secHeight() { return cs.px(adRoomOn ? CouchStyle.SEC_H_LINE : CouchStyle.SEC_H); }
 
     /** the 4.3.2 screen and «tvOS» have a space of their own inside the two panes: that much less of it under the line («tvOS»: its title and rows go 92 down, as the others) */
     private int adOwn() { return ts == null ? dp(24) : th.px(ZadhmLine.Y + ZadhmLine.TV_H + 8 - ZadhmLine.ROOM); }
@@ -829,7 +840,7 @@ public class SettingsActivity extends Activity {
         // 4.5 «زجاجي»: its size and rows (the two rows always here, so the way can be set up before it is chosen)
         row("حجم شريط tvOS", Prefs.glassSizeLabel(prefs.glassSize()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
             String[] names = new String[Prefs.GLASS_SIZES.length];
-            for (int k = 0; k < names.length; k++) names[k] = Prefs.glassSizeLabel(Prefs.GLASS_SIZES[k]);
+            for (int k = 0; k < names.length; k++) names[k] = conv(Prefs.glassSizeLabel(Prefs.GLASS_SIZES[k]));   // the digits of «الأرقام»
             pickOne("حجم شريط tvOS", names, java.util.Arrays.asList(Prefs.GLASS_SIZES).indexOf(prefs.glassSize()), i -> prefs.setGlassSize(Prefs.GLASS_SIZES[i])); } });
         row("صفوف شريط tvOS", Prefs.glassRowsLabel(prefs.glassRows()) + tvosFixed(), R.drawable.ic_eye, new Runnable() { public void run() {
             pickOne("صفوف شريط tvOS", Prefs.GLASS_ROWS_NAMES, java.util.Arrays.asList(Prefs.GLASS_ROWS).indexOf(prefs.glassRows()), i -> prefs.setGlassRows(Prefs.GLASS_ROWS[i])); } });
@@ -2120,7 +2131,7 @@ public class SettingsActivity extends Activity {
         bar.setVisibility(View.GONE);
         ic.setVisibility(View.GONE);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setMinimumHeight(cs.px(CouchStyle.SEC_H));
+        card.setMinimumHeight(secHeight());
         card.setPaddingRelative(cs.px(CouchStyle.PAD), 0, cs.px(CouchStyle.PAD), 0);
         card.setBackground(cs.card(0, CouchStyle.SEC_ON, CouchStyle.SEC_RADIUS));
         n.setTextColor(CouchStyle.ink(CouchStyle.SEC, CouchStyle.WHITE, CouchStyle.INK));
@@ -3724,6 +3735,8 @@ public class SettingsActivity extends Activity {
         box.setPadding(dp(12), dp(4), dp(12), dp(4));
         final android.widget.ListView lv = new android.widget.ListView(this);
         lv.setDividerHeight(0);
+        lv.setVerticalFadingEdgeEnabled(true);   // a choice that goes on under the edge fades there, never cut hard (large letters)
+        lv.setFadingEdgeLength(dp(28));
         lv.setSelector(GlassPaint.focused(this, look, 12));
         lv.setAdapter(new android.widget.BaseAdapter() {
             @Override public int getCount() { return values.length; }
@@ -4503,7 +4516,7 @@ public class SettingsActivity extends Activity {
 
     private void pickFavBar() {
         final String[] labels = new String[Prefs.FAV_BARS.length];
-        for (int i = 0; i < labels.length; i++) labels[i] = Prefs.favBarLabel(Prefs.FAV_BARS[i]);
+        for (int i = 0; i < labels.length; i++) labels[i] = conv(Prefs.favBarLabel(Prefs.FAV_BARS[i]));   // the digits of «الأرقام»
         new Dlg(this).setTitle("تطبيقات في الشريط")
             .setSingleChoiceItems(labels, java.util.Arrays.asList(Prefs.FAV_BARS).indexOf(prefs.favBar()), (d, i) -> {
                 prefs.setFavBar(Prefs.FAV_BARS[i]);

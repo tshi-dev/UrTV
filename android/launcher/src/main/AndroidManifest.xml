@@ -38,7 +38,7 @@
     <!-- the adhan sets the TV's volume to its own level and puts it back afterwards -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
-    <!-- «حماية العائلة (DNS)»: Private DNS (Settings.Global). Granted only over ADB by `optimize/dock.sh familydns grant`;
+    <!-- «حماية العائلة (DNS)»: Private DNS (Settings.Global). Granted only over ADB: by the first press on its switch (R-712), or `optimize/dock.sh familydns grant`;
          without it the feature says so and does nothing. -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <!-- «تحكم من الجوال»: changes the city and the home cards through the screensaver's provider (signature permission, same key); step 41: it

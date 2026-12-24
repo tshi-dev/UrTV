@@ -48,7 +48,7 @@ import java.util.Set;
 public class ExtrasA11yService extends AccessibilityService {
     private static volatile ExtrasA11yService running;
     static final String TAG = "UrTVType";
-    private static final String HOME_PKG = "sa.urtv.home";
+    private static final String HOME_PKG = "sa.urtv.home", SAVER_PKG = "sa.urtv.screensaver";
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final SettingsKey settingsKey = new SettingsKey();
@@ -501,7 +501,7 @@ public class ExtrasA11yService extends AccessibilityService {
         String pkg = e.getPackageName().toString(), cls = e.getClassName() == null ? null : e.getClassName().toString();
         if (system(pkg)) return;   // a volume bar or a system dialog over the app: the app in front did not change
         boolean keyboard = pinWatch.on() && keyboard(pkg);
-        if (!keyboard) { lastPkg = pkg; early = false; }
+        if (!keyboard) { lastPkg = pkg; early = false; toldOurs = HomeWatch.toldOurs(toldOurs, pkg, cls, HOME_PKG, SAVER_PKG, stockPackages); }
         String before = prevPkg;   // 4.4 R2g: the app in front before this window (kept in memory only, never logged)
         if (!stockPackages.contains(pkg)) prevPkg = pkg;
         long t = System.currentTimeMillis();
@@ -510,6 +510,8 @@ public class ExtrasA11yService extends AccessibilityService {
             if (mayTake()) bringOurs(22);
             return;
         }
+        if (cls != null && !cls.startsWith("android.") && HomeWatch.ours(pkg, cls, HOME_PKG, SAVER_PKG)) lookLater();   // R-705
+        else if (toldOurs && stockPackages.contains(pkg) && !main.hasMessages(0, BROUGHT_LOOK)) lookLater();   // R-711: a window of the TV's home without a name, long after ours came: the one with the name may be lost
         boolean front = pkg.equals(HOME_PKG);
         if (front && cls != null && cls.equals(HOME_PKG + ".MainActivity")) pinWatch.ended(pinWatch.unsure());   // it closed its session as it came up (MainActivity.onResume)
         if (pinWatch.on() && !pkg.equals(getPackageName())) {   // 4.4: no PIN or no locked app: nothing here
@@ -546,26 +548,39 @@ public class ExtrasA11yService extends AccessibilityService {
             broughtAt = System.currentTimeMillis();
             broughtAgain = false;
             pressedOver = before != null && !before.equals(HOME_PKG) ? before : null;
-            main.removeCallbacksAndMessages(BROUGHT_LOOK);
-            for (int ms : HomeWatch.LOOKS_MS) main.postAtTime(() -> lookBrought(null), BROUGHT_LOOK, android.os.SystemClock.uptimeMillis() + ms);
+            lookLater();
         }
     }
 
     private static final Object BROUGHT_LOOK = new Object();
+    /** R-705: as far as we were told ours is in front ({@link HomeWatch#toldOurs}) */
+    private boolean toldOurs;
 
-    /** R-702: a moment after a bring, is the TV's own home in front though the last window we were told of is ours? Ours again. Only the package of the window in front is read. Seen twice, {@link HomeWatch#SURE_MS} apart: the word of a window the person just opened is that late */
+    /** R-702, R-705: ours came to the front, by us or by Android: is it still there a moment later? */
+    private void lookLater() {
+        if (stockPackages.isEmpty()) return;
+        long up = android.os.SystemClock.uptimeMillis();
+        main.removeCallbacksAndMessages(BROUGHT_LOOK);
+        for (int ms : HomeWatch.LOOKS_MS) main.postAtTime(() -> lookBrought(null), BROUGHT_LOOK, up + ms);
+    }
+
+    /** R-702: is the TV's own home in front though as far as we were told ours is? Ours again. Only the package of the window in front is read. Seen twice, {@link HomeWatch#SURE_MS} apart: the word of a window the person just opened is that late */
     private void lookBrought(final String before) {
-        if (running != this || !HOME_PKG.equals(lastPkg) || !screenOn()) return;
+        if (running != this || !toldOurs || !watchOn(this) || !mayTake() || !screenOn()) return;
         LOOKS.execute(() -> {
             String top = null;
             try {
                 AccessibilityNodeInfo root = getRootInActiveWindow();
                 if (root != null && root.getPackageName() != null) top = root.getPackageName().toString();
             } catch (RuntimeException ignored) { }
+            if (before != null && before.equals(top)) {   // R-711: about to bring ours: with our home still resumed under it, it is a list of sources or a quick menu of the TV's home, opened on purpose
+                Bundle b = askHome(this, ExtrasWords.HOME_FRONT, null, null);
+                if (b != null && b.getBoolean(ExtrasWords.RESULT)) return;
+            }
             final String seen = top;
             main.post(() -> {
-                if (running != this || !watch.untold(watchOn(this) && mayTake(), oursChosen() || wanted(this), lastPkg, HOME_PKG, seen, stockPackages, System.currentTimeMillis())) return;
-                if (seen.equals(before)) bringOurs(25);
+                if (running != this || !watch.untold(watchOn(this) && mayTake(), oursChosen() || wanted(this), toldOurs, seen, stockPackages, System.currentTimeMillis())) return;
+                if (seen.equals(before)) { if (watch.lookBring(System.currentTimeMillis())) bringOurs(25); else toldOurs = false; }
                 else if (before == null) main.postAtTime(() -> lookBrought(seen), BROUGHT_LOOK, android.os.SystemClock.uptimeMillis() + HomeWatch.SURE_MS);
             });
         });
@@ -768,7 +783,7 @@ public class ExtrasA11yService extends AccessibilityService {
     }
 
     /** R-629: the person opens the TV's own home from our crash page: the watch leaves it there (HomeWatch.aside) */
-    static void standAside() { ExtrasA11yService s = running; if (s != null) s.main.post(() -> { s.early = false; s.watch.aside(System.currentTimeMillis()); }); }
+    static void standAside() { ExtrasA11yService s = running; if (s != null) s.main.post(() -> { s.early = s.toldOurs = false; s.watch.aside(System.currentTimeMillis()); }); }
 
     static void setWatch(Context c, boolean on) { c.getSharedPreferences("extras", MODE_PRIVATE).edit().putBoolean("watch", on).apply(); }
 

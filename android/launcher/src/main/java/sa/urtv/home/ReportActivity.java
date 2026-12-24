@@ -79,8 +79,10 @@ public class ReportActivity extends Activity {
             String url = Report.url(lines);
             if (url != null) {
                 QrView qr = new QrView(this);
-                qr.setCode(QrCode.encodeLarge(url));
-                qrBox.addView(qr, new LinearLayout.LayoutParams(dp(260), dp(260)));
+                QrCode code = QrCode.encodeLarge(url);
+                qr.setCode(code);
+                int side = dp(getResources().getConfiguration().fontScale > 1.15f && code.size <= 125 ? 200 : 260);   // large letters: room for the words under it, still read from the sofa (a long report's small squares keep the wide code)
+                qrBox.addView(qr, new LinearLayout.LayoutParams(side, side));
             }
         };
         refresh[0].run();

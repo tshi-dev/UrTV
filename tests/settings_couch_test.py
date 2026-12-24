@@ -22,7 +22,7 @@ num = lambda name: float(re.search(rf"\b{name} = ([0-9.]+)f", cs).group(1))
 # ---- 22 December 2026: the owner approved the picture settings.jpg (docs/design/LAYOUT.md §10): two columns, a plain list at the side
 sec = st[st.index("    private void couchSection("):].split("\n    }\n")[0]
 check("the side is a plain list: the name alone in one size (no icon, no bar mark, no line that opens under the focus), so it never moves",
-      "ic.setVisibility(View.GONE);" in sec and "bar.setVisibility(View.GONE);" in sec and "card.setMinimumHeight(cs.px(CouchStyle.SEC_H));" in sec
+      "ic.setVisibility(View.GONE);" in sec and "bar.setVisibility(View.GONE);" in sec and "card.setMinimumHeight(secHeight());" in sec and "return cs.px(adRoomOn ? CouchStyle.SEC_H_LINE : CouchStyle.SEC_H);" in st
       and "couchSectionFocus" not in st and "SEC2_" not in cs and "if (cs == null)\n            x.setAlpha(" in st)
 short = dict(zip(re.findall(r"\w+", hub.split("static final String[] SHORT_KEYS = {")[1].split("};")[0]),
                  re.findall(r'"([^"]+)"', hub.split("static final String[] SHORT_LINES = {")[1].split("};")[0])))
@@ -33,6 +33,20 @@ check("the approved picture's numbers in rem (a 120th of the screen's width; 1 r
       "rem = c.getResources().getDisplayMetrics().widthPixels / 120f;" in cs
       and [num(k) * 16 for k in ("SAFE_X", "SIDE", "GAP", "TOP", "SEC_H", "SEC_GAP", "ROW_H", "ROW_GAP", "ROW_RADIUS", "SEC_RADIUS")] == [98, 560, 78, 186, 72, 4, 86, 10, 22, 22]
       and [num(k) * 16 for k in ("TITLE", "HEAD", "SEC_TEXT", "ROW_TEXT", "ROW_VALUE", "SHEAD", "HINT", "BOX", "THUMB_W", "THUMB_H", "THUMB_RADIUS", "HINT_BOTTOM", "PAD")] == [46, 38, 30, 30, 26, 24, 24, 40, 104, 58, 12, 58, 24])
+room = int(re.search(r"\bROOM = (\d+)", (APP / "ZadhmLine.java").read_text(encoding="utf-8")).group(1))
+sections = len(short)
+for line, high in ((0, "SEC_H"), (room, "SEC_H_LINE")):
+    box = 1080 - line - 16 * (num("SAFE_Y") + num("HINT_BOTTOM") + 3.25)
+    need = 16 * (num("TOP") - num("SAFE_Y") + sections * (num(high) + num("SEC_GAP")) + 1)
+    check(f"R-706: the title and all {sections} sections fit the side {'under the line at the top' if line else 'without the line'}: nothing scrolls, so the title is never cut in half", need <= box, (need, box))
+check("R-706: the lit row and the lit section grow inside their boxes: their round corners are never cut",
+      "list.setClipToPadding(false);   // R-706" in st and "if (grow > 0) { side.setPadding(grow, 0, grow, side.getPaddingBottom()); side.setClipToPadding(false); }" in st and "if (grow > 0) column.setClipChildren(false);" in st
+      and num("SIDE") * (num("SEC_SCALE") - 1) / 2 <= num("SIDE_GROW") and (107.75 - num("SIDE") - num("GAP")) * (num("ROW_SCALE") - 1) / 2 <= num("PAD"))
+check("R-707: a row and a section are lit only while their own window has the keys: under a question the row it came from is plain",
+      "static final int[] LIT = {android.R.attr.state_focused, android.R.attr.state_window_focused};" in cs and cs.count("android.R.attr.state_focused") == 1 and "s.addState(LIT, " in cs and "new int[][] {LIT, " in cs
+      and "boolean focused = hasWindowFocus() && (" in cs)
+check("R-711: the wide cards of the tvOS look (search, Zadhm's line) are lit by the same rule as their words, so a word is never white on white under a question",
+      "bg.addState(CouchStyle.LIT, box(CouchStyle.WHITE));" in (APP / "TvosHub.java").read_text(encoding="utf-8") and "new int[] {android.R.attr.state_focused}" not in (APP / "TvosHub.java").read_text(encoding="utf-8"))
 check("…its colours: the home's scene blurred under a veil that leaves a third of its light, rows 8.5 % white, the shown section 15 %, the value 70 %, the focus white with #16141c, the toggle's green #32c75f",
       "SHEET = 0xA8100E14" in cs and "ROW = 0x16FFFFFF" in cs and "SEC_ON = 0x26FFFFFF" in cs and "VALUE = 0xB3FFFFFF" in cs and "INK = 0xFF16141C" in cs and "GREEN = 0xFF32C75F" in cs)
 check("…its focus: x1.02 and a shadow, in 200 ms on cubic-bezier(.2,.8,.2,1)",

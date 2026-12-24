@@ -352,7 +352,8 @@ public class UpdateActivity extends Activity {
     private Map<String, Object> status() {
         if (preview == null) return PhoneUpdater.status();
         Map<String, Object> m = new HashMap<>();
-        m.put("status", preview);
+        m.put("status", preview.equals("failed") ? "error" : preview);
+        if (preview.equals("failed")) { m.put("reason", "failed"); m.put("detail", sa.urtv.home.phone.UpdateOrder.LAUNCHER); m.put("why", "network"); }
         m.put("build", 1L);
         return m;
     }

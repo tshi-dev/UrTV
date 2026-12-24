@@ -33,9 +33,9 @@ final class CouchStyle {
     /** the settings sheet's own: the home's scene, blurred, at about a third of its light; on a weak TV one flat colour */
     static int SHEET = 0xA8100E14, SHEET_LITE = 0xFF17151D;
     // sizes, in rem
-    static final float SAFE_X = 6.125f, SAFE_Y = 4f, SIDE = 35f, GAP = 4.875f, TOP = 11.625f, HINT_BOTTOM = 3.625f;   // TOP: the first section's and the first row's edge, 186 px
+    static final float SAFE_X = 6.125f, SAFE_Y = 4f, SIDE = 35f, SIDE_GROW = 0.5f, GAP = 4.875f, TOP = 11.625f, HINT_BOTTOM = 3.625f;   // TOP: the first section's and the first row's edge, 186 px
     static final float TITLE = 2.875f, TITLE_LINE = 3.75f, TITLE_TOP = 0.75f, TITLE_BOTTOM = 2.5f, TITLE_SIDE = 1.5f, FIND = 3.75f;
-    static final float SEC_H = 4.5f, SEC_TEXT = 1.875f, SEC_ICON_BOX = 3.25f, SEC_ICON = 1.875f, SEC_GAP = 0.25f, SEC_RADIUS = 1.375f, SEC_ICON_RADIUS = 1f;
+    static final float SEC_H = 4.5f, SEC_H_LINE = 3.9f, SEC_TEXT = 1.875f, SEC_ICON_BOX = 3.25f, SEC_ICON = 1.875f, SEC_GAP = 0.25f, SEC_RADIUS = 1.375f, SEC_ICON_RADIUS = 1f;
     static final float CRUMB = 1.3125f, CRUMB_H = 2f, HEAD = 2.375f, HEAD_LINE = 3f, PAD = 1.5f;
     static final float ROW_H = 5.375f, ROW_TEXT = 1.875f, ROW_VALUE = 1.625f, ROW_SUB = 1.25f, ROW_GAP = 0.625f, ROW_RADIUS = 1.375f, ROW_PAD_Y = 0.75f;
     static final float SHEAD = 1.5f, SHEAD_TOP = 1f, HINT = 1.5f, BOX = 2.5f, MARK = 1.875f, THUMB_W = 6.5f, THUMB_H = 3.625f, THUMB_RADIUS = 0.75f;
@@ -66,10 +66,13 @@ final class CouchStyle {
     static final long MS = Motion.MS;
     static android.view.animation.Interpolator ease() { return Motion.ease(); }   // couch-tv's cubic-bezier(.2,.8,.2,1), the same everywhere
 
+    /** R-707: lit only while this window has the keys: under a question the row it came from stood out white past the question's round corner */
+    static final int[] LIT = {android.R.attr.state_focused, android.R.attr.state_window_focused};
+
     /** a card: white when focused, else `rest` (a section: SEC_ON when it is the one shown) */
     Drawable card(int rest, int selected, float radius) {
         StateListDrawable s = new StateListDrawable();
-        s.addState(new int[] {android.R.attr.state_focused}, round(WHITE, radius));
+        s.addState(LIT, round(WHITE, radius));
         s.addState(new int[] {android.R.attr.state_selected}, round(selected, radius));
         s.addState(new int[] {}, rest == 0 ? new ColorDrawable(0) : round(rest, radius));
         return s;
@@ -78,7 +81,7 @@ final class CouchStyle {
 
     /** a text's colour: ink on the white focus, else its own (a section's brighter while it is the one shown) */
     static ColorStateList ink(int rest, int selected, int focused) {
-        return new ColorStateList(new int[][] {{android.R.attr.state_focused}, {android.R.attr.state_selected}, {}}, new int[] {focused, selected, rest});
+        return new ColorStateList(new int[][] {LIT, {android.R.attr.state_selected}, {}}, new int[] {focused, selected, rest});
     }
 
     /** the focus: a short scale over the neighbours, couch-tv's curve */
@@ -96,7 +99,7 @@ final class CouchStyle {
         @Override protected void drawableStateChanged() { super.drawableStateChanged(); invalidate(); }
         @Override protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight(), s = Math.min(w, h);
-            boolean focused = isFocused() || (getParent() instanceof View && ((View) getParent()).isFocused());
+            boolean focused = hasWindowFocus() && (isFocused() || (getParent() instanceof View && ((View) getParent()).isFocused()));
             p.setStrokeCap(Paint.Cap.ROUND);
             p.setStrokeJoin(Paint.Join.ROUND);
             if (kind == RING_ON || kind == RING_OFF) {

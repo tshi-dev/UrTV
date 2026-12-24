@@ -14,6 +14,7 @@ public final class HomeApp extends Application {
         // home then starts without that part) and only the step and the class name are logged (UrTVCrash)
         try { sa.urtv.home.setup.HomeState.startIsFineLater(this); } catch (RuntimeException e) { startStep("starts", e); }   // 4.4: on for ten minutes: not a short start
         try { if (BuildConfig.DEBUG) strict(); } catch (RuntimeException e) { startStep("strict", e); }   // 4.4 beta 4 (lag switching apps): a debug build logs disk and slow work on the main thread (tag StrictMode), never a release
+        registerActivityLifecycleCallbacks(new Front());   // 4.4 (R-711)
         try { FocusGuard.start(this); } catch (RuntimeException e) { startStep("focus", e); }   // 4.4: Android 8.0's focus search can go round for ever
         try { Extras.init(this); } catch (RuntimeException e) { startStep("extras", e); }   // 4.3.3 «إضافات تلفزيونك»: the add-on is asked with this process's context
         try { MuteKeep.start(this); } catch (RuntimeException e) { startStep("mutekeep", e); }

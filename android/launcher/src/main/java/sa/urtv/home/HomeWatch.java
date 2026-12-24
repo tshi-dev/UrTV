@@ -68,14 +68,53 @@ final class HomeWatch {
 
     /**
      * R-702 (a fake TV of 24 Dec 2026, a maker's home that opens itself at every press of Home): two windows within a tenth of a second reach the add-on as one, the last of them. Ours came,
-     * the maker's came over it, and our own late word hid that: nothing brought ours back. So the front is looked at again these times after a bring.
+     * the maker's came over it, and a late word hid that: nothing brought ours back. So the front is looked at again these times after ours came. R-705: after every coming of ours, not only
+     * after our own bring; and at 6 s, as Android 11 and older hold such a maker's home back for 5 s after the Home key.
      */
-    static final int[] LOOKS_MS = {1_500, 4_000, 8_000};
+    static final int[] LOOKS_MS = {1_500, 4_000, 6_000, 8_500};
     static final int SURE_MS = 400;
+    /**
+     * R-711: ours brought by a look so many times in so long is a firmware that pins its home: the watch steps aside, as in a fight. The first pair is a quick one (a person's own
+     * presses of Home come 7 s apart at the soonest there), the second a slow one, which would change the picture every few seconds for ever.
+     */
+    static final int LOOK_BRINGS = 6, LOOK_BRINGS_LONG = 20;
+    static final long LOOK_WINDOW_MS = 30_000, LOOK_WINDOW_LONG_MS = 300_000;
+    private final long[] lookBrings = new long[LOOK_BRINGS_LONG - 1];
 
-    /** the look found {@code top} in front though the last window we were told of ({@code told}) is ours: the TV's home nobody told us about; never while the person asked for it */
-    boolean untold(boolean on, boolean oursChosen, String told, String ours, String top, Set<String> stockPackages, long now) {
-        return on && oursChosen && ours.equals(told) && top != null && stockPackages.contains(top) && now >= openingUntil && now >= pausedUntil;
+    /** a look is about to bring ours: may it? */
+    boolean lookBring(long now) {
+        int recent = 0, all = 0, oldest = 0;
+        for (int i = 0; i < lookBrings.length; i++) {
+            if (lookBrings[i] > 0 && now - lookBrings[i] < LOOK_WINDOW_MS) recent++;
+            if (lookBrings[i] > 0 && now - lookBrings[i] < LOOK_WINDOW_LONG_MS) all++;
+            if (lookBrings[i] < lookBrings[oldest]) oldest = i;
+        }
+        if (recent >= LOOK_BRINGS - 1 || all >= LOOK_BRINGS_LONG - 1) {
+            pausedUntil = now + PAUSE_MS;
+            java.util.Arrays.fill(lookBrings, 0);
+            return false;
+        }
+        lookBrings[oldest] = now;
+        return true;
+    }
+
+    /** our home, or the screensaver's welcome over it */
+    static boolean ours(String pkg, String cls, String home, String saver) {
+        return pkg != null && (pkg.equals(home) || pkg.equals(saver) && (saver + ".StartActivity").equals(cls));
+    }
+
+    /**
+     * R-705: is ours in front as far as we were told? {@code was}: the answer before this window. A window of the TV's own home that comes without its own name (its first empty frame) says
+     * nothing yet: the one with the name may be lost, so the look decides.
+     */
+    static boolean toldOurs(boolean was, String pkg, String cls, String home, String saver, Set<String> stockPackages) {
+        if (ours(pkg, cls, home, saver)) return true;
+        return was && stockPackages.contains(pkg) && (cls == null || cls.startsWith("android."));
+    }
+
+    /** the look found {@code top} in front though as far as we were told ({@link #toldOurs}) ours is: the TV's home nobody told us about; never while the person asked for it */
+    boolean untold(boolean on, boolean oursChosen, boolean toldOurs, String top, Set<String> stockPackages, long now) {
+        return on && oursChosen && toldOurs && top != null && stockPackages.contains(top) && now >= openingUntil && now >= pausedUntil;
     }
 
     /** R-629: the person asked for the TV's own home from our own page: it is no fight, so it stays as in a pause */
@@ -101,6 +140,7 @@ final class HomeWatch {
         openingUntil = 0;
         lastBurst = 0;
         java.util.Arrays.fill(brings, 0);
+        java.util.Arrays.fill(lookBrings, 0);
     }
 
     /** the packages of the stock homes' HOME activities ("package/class") */

@@ -37,6 +37,7 @@ public final class Wide {
         ScrollView words = new ScrollView(a);   // large letters only: it scrolls to what has the focus in it
         words.setVerticalScrollBarEnabled(false);
         words.setFocusable(false);
+        soft(words);
         words.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {   // words cut at the bottom: the D-pad reaches them and scrolls
             boolean more = v.canScrollVertically(1) || v.canScrollVertically(-1);
             if (v.isFocusable() != more) v.post(() -> { v.setFocusable(more); v.setVerticalScrollBarEnabled(more); });
@@ -47,12 +48,19 @@ public final class Wide {
         scroll = new ScrollView(a);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setFocusable(false);   // its buttons are the stops; an empty list held a focus nobody saw
+        soft(scroll);
         list = new LinearLayout(a);   // its direction is the scroll's: some lists pin the other one (their D-pad ids)
         list.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(list, new FrameLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1f);
         if (Dir.rtl()) p.rightMargin = dp(a, 32); else p.leftMargin = dp(a, 32);   // not «start»: that is read in the list's own direction, which some pages turn (English lost the gap)
         panel.addView(scroll, p);
+    }
+
+    /** what goes on past the edge fades out there, never cut in the middle of a line (docs/design/LAYOUT.md §6) */
+    private static void soft(ScrollView s) {
+        s.setVerticalFadingEdgeEnabled(true);
+        s.setFadingEdgeLength(dp(s.getContext(), 28));
     }
 
     /** a page with a list; {@code headDp}: how wide the words beside it are */

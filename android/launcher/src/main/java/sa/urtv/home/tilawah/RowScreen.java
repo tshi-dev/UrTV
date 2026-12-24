@@ -130,10 +130,23 @@ abstract class RowScreen extends Activity {
 
     void toast(String text) { android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show(); }
 
+    /** the page's line stands beside its title when it fits there in one line, else under it across the page (it was squeezed into a thin column beside a long English title) */
+    private void placeLine() {
+        android.widget.LinearLayout head = (android.widget.LinearLayout) title.getParent();
+        android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+        int gap = Math.round(20 * m.density), sides = ((View) head.getParent()).getPaddingLeft() + ((View) head.getParent()).getPaddingRight();
+        boolean beside = title.getPaint().measureText(title.getText().toString()) + gap + tagline.getPaint().measureText(tagline.getText().toString()) + 2 * m.density <= m.widthPixels - sides;
+        head.setOrientation(beside ? android.widget.LinearLayout.HORIZONTAL : android.widget.LinearLayout.VERTICAL);
+        android.widget.LinearLayout.LayoutParams lp = (android.widget.LinearLayout.LayoutParams) tagline.getLayoutParams();
+        lp.setMarginStart(beside ? gap : 0);
+        tagline.setLayoutParams(lp);
+    }
+
     private void show(int focus) {
         Page p = pages.get(pages.size() - 1);
         title.setText(p.title());
         tagline.setText(p.tagline());
+        placeLine();
         hint.setText(hintText());
         rows.clear();
         p.rows(rows);

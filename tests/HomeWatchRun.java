@@ -84,13 +84,41 @@ public final class HomeWatchRun {
               && !HomeWatch.bringAgain("com.google.android.youtube.tv", null, 10_000, false, 10_700));
         Set<String> pk = HomeWatch.packages(stock);
         HomeWatch u = new HomeWatch();
-        check("R-702: the look after a bring finds the TV's own home though the last window we were told of is ours: ours again", u.untold(true, true, "sa.urtv.home", "sa.urtv.home", lx, pk, 5_000));
+        final String own = "sa.urtv.home", saver = "sa.urtv.screensaver";
+        boolean told = HomeWatch.toldOurs(false, own, own + ".MainActivity", own, saver, pk);
+        check("R-702: the look after a bring finds the TV's own home though the last window we were told of is ours: ours again", told && u.untold(true, true, told, lx, pk, 5_000));
         check("R-702: ours or an app in front, a window we were told of, the watch off, another home chosen, no answer: left alone",
-              !u.untold(true, true, "sa.urtv.home", "sa.urtv.home", "sa.urtv.home", pk, 5_000) && !u.untold(true, true, "sa.urtv.home", "sa.urtv.home", "com.netflix.ninja", pk, 5_000)
-              && !u.untold(true, true, lx, "sa.urtv.home", lx, pk, 5_000) && !u.untold(true, true, null, "sa.urtv.home", lx, pk, 5_000) && !u.untold(false, true, "sa.urtv.home", "sa.urtv.home", lx, pk, 5_000)
-              && !u.untold(true, false, "sa.urtv.home", "sa.urtv.home", lx, pk, 5_000) && !u.untold(true, true, "sa.urtv.home", "sa.urtv.home", null, pk, 5_000));
+              !u.untold(true, true, true, own, pk, 5_000) && !u.untold(true, true, true, "com.netflix.ninja", pk, 5_000)
+              && !u.untold(true, true, HomeWatch.toldOurs(true, lx, home, own, saver, pk), lx, pk, 5_000) && !u.untold(true, true, HomeWatch.toldOurs(false, lx, null, own, saver, pk), lx, pk, 5_000)
+              && !u.untold(false, true, true, lx, pk, 5_000) && !u.untold(true, false, true, lx, pk, 5_000) && !u.untold(true, true, true, null, pk, 5_000));
+        check("R-705: the screensaver's welcome over our home is ours too; the screensaver itself and any app are not",
+              HomeWatch.toldOurs(false, saver, saver + ".StartActivity", own, saver, pk) && !HomeWatch.toldOurs(true, saver, "android.service.dreams.DreamActivity", own, saver, pk)
+              && !HomeWatch.toldOurs(true, "com.netflix.ninja", "com.netflix.ninja.MainActivity", own, saver, pk) && !HomeWatch.toldOurs(true, "com.netflix.ninja", "android.widget.FrameLayout", own, saver, pk));
+        check("R-705: the first empty frame of the TV's own home, over ours, says nothing yet; over an app it does not make ours the one in front; its page with a name does",
+              HomeWatch.toldOurs(true, lx, "android.widget.FrameLayout", own, saver, pk) && HomeWatch.toldOurs(true, lx, null, own, saver, pk) && !HomeWatch.toldOurs(false, lx, "android.widget.FrameLayout", own, saver, pk)
+              && !HomeWatch.toldOurs(true, lx, lx + ".apps.YourAppsActivity", own, saver, pk));
+        int late = 0;
+        for (int ms : HomeWatch.LOOKS_MS) if (ms >= 5_500) late++;
+        check("R-705: Android 11 and older hold a maker's home back for 5 s after Home: two looks come after that", late >= 2 && HomeWatch.LOOKS_MS[0] <= 1_500);
+        HomeWatch pins = new HomeWatch(), person = new HomeWatch();
+        int brought = 0;
+        for (int i = 0; i < 20 && !pins.paused(100_000 + i * 2_200L); i++) if (pins.untold(true, true, true, lx, pk, 100_000 + i * 2_200L) && pins.lookBring(100_000 + i * 2_200L)) brought++;
+        check("R-711: a firmware that pins its home is brought away by the looks five times, then the watch steps aside (never a circle)", brought == 5 && pins.paused(100_000 + 5 * 2_200L) && !pins.untold(true, true, true, lx, pk, 100_000 + 5 * 2_200L));
+        boolean every = true;
+        for (int i = 0; i < 19; i++) every &= person.untold(true, true, true, lx, pk, 100_000 + i * 7_000L) && person.lookBring(100_000 + i * 7_000L);
+        check("R-711: a person who presses Home again and again on a TV whose maker's home comes 5 s late gets ours every time", every);
+        for (long gap : new long[] {4_200, 6_000, 8_400}) {
+            HomeWatch slow = new HomeWatch();
+            int n = 0;
+            for (int i = 0; i < 100 && !slow.paused(100_000 + i * gap); i++) if (slow.lookBring(100_000 + i * gap)) n++;
+            check("R-711: a firmware that brings its home back every " + gap + " ms has an end too, within three minutes", n == 19 || n == 5);
+        }
+        HomeWatch rare = new HomeWatch();
+        boolean always = true;
+        for (int i = 0; i < 200; i++) always &= rare.lookBring(100_000 + i * 20_000L);
+        check("R-711: one every 20 s the whole evening is always brought", always);
         u.aside(6_000);
-        check("R-702: the person asked for the TV's own home: it stays", !u.untold(true, true, "sa.urtv.home", "sa.urtv.home", lx, pk, 7_500) && u.untold(true, true, "sa.urtv.home", "sa.urtv.home", lx, pk, 6_000 + HomeWatch.PAUSE_MS));
+        check("R-702: the person asked for the TV's own home: it stays", !u.untold(true, true, true, lx, pk, 7_500) && u.untold(true, true, true, lx, pk, 6_000 + HomeWatch.PAUSE_MS));
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         System.exit(bad == 0 ? 0 : 1);
     }

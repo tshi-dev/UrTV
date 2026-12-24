@@ -233,7 +233,7 @@ public final class FamilyDns {
         switch (r) {
             case ENABLED: return S.t("تصفية المواقع مفعّلة");
             case ALREADY_ON_BY_OTHER: return S.t("الحماية شغّالة من قبل بإعداد ثاني، ما غيّرنا شي");
-            case NEEDS_GRANT: return S.t("يحتاج تفعيل من الكمبيوتر");
+            case NEEDS_GRANT: return S.t("ينقصه إذن، اضغط مرة ثانية");
             case NO_ROUTE: return S.t("ما قدرنا نوصل لخدمة الحماية، ما تغيّر شي");
             case UNREADABLE_VALUE: return S.t("ما قدرنا نقرأ إعداد التلفزيون الحالي، ما تغيّر شي");
             case NOT_RECORDED: return S.t("ما قدرنا نحفظ الإعداد القديم، ما تغيّر شي");

@@ -142,7 +142,7 @@ final class TvosHub {
     /** a wide card over the list and the preview, in the rows' own colours (ZadhmLine) */
     android.graphics.drawable.Drawable wide() {
         android.graphics.drawable.StateListDrawable bg = new android.graphics.drawable.StateListDrawable();
-        bg.addState(new int[] {android.R.attr.state_focused}, box(CouchStyle.WHITE));
+        bg.addState(CouchStyle.LIT, box(CouchStyle.WHITE));   // R-711: as its words (CouchStyle.ink)
         bg.addState(new int[] {}, box(look.light ? CouchStyle.ROW : 0x1AFFFFFF));
         return bg;
     }
