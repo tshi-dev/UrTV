@@ -115,9 +115,9 @@ public class WatchTimeActivity extends Activity {
     /** the children's day waits: is it still theirs? The first box is, and so is no answer */
     private void who() {
         sheet(true, S.t("مين يتفرّج الحين؟"));
-        side(S.t("إذا ما رد أحد نحسبه وقت العيال"));
+        side(S.t("إذا ما رد أحد نحسبه من وقت الأطفال"));
         WatchChip[] row = {
-                chip(2, S.t("العيال"), S.t("باقي لهم اليوم %s", WatchWords.span(Math.max(1, WatchTime.dayLeft(this)))), () -> answer(false)),
+                chip(2, S.t("الأطفال"), S.t("باقي لهم اليوم %s", WatchWords.span(Math.max(1, WatchTime.dayLeft(this)))), () -> answer(false)),
                 chip(2, S.t("الكبار"), KidsNow.on(this) ? S.t("برقمكم السري، ونطلع من وضع الأطفال") : S.t("برقمكم السري"), () -> {
                     pin = true;
                     Parental.confirm(this, adhan, WatchWords.NAME, () -> answer(true), () -> { pin = false; if (!WatchTime.asking(this)) finish(); });

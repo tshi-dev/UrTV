@@ -51,6 +51,7 @@ CASES = [
     ("25.2900,51.5300", "Asia/Qatar QA"),
     ("24.7000,46.7000", "Asia/Riyadh SA"),     # a Saudi list city carries no zone: Riyadh's
     ("0.0000,-30.0000", "none"),              # the middle of the Atlantic: the TV's zone, as before
+    ("-10.4217,105.6791", "Asia/Jakarta CX"),  # 4.5: its town left the list (tests/cities_world_test.py); one saved from the computer, without its zone, keeps its country and its hours (+7, no summer time)
     ("x,y", "none"), ("91,0", "none"),
 ]
 javac, java = shutil.which("javac"), shutil.which("java")

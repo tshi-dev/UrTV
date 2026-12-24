@@ -257,7 +257,7 @@ public class CountdownActivity extends MiniPage {
         card.invalidate();
         String words = paid || citizen ? S.t("لو جا يوم جمعة ينزل الخميس قبله، ولو جا سبت ينزل الأحد بعده") : "";
         if (own) words += (words.isEmpty() ? "" : "\n") + S.t("أقرب مرة يجي فيها تاريخك: %s", date(CountdownPlan.next(today, day, month)) + " " + Digits.of(String.valueOf(CountdownPlan.next(today, day, month).getYear())));
-        if (words.isEmpty()) words = S.t("بدون شي منها، البطاقة تعدّ لأقرب مناسبة");
+        if (words.isEmpty()) words = S.t("إذا ما شغّلت شي، البطاقة تعدّ لأقرب مناسبة");
         note.setText(words);
     }
 

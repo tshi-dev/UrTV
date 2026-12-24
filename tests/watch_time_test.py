@@ -37,7 +37,7 @@ check("R-803: a new children's time asks the PIN where the TV is theirs, both wa
       and "start(0)" in body(sheet, "private void pick()") and "KidsDay.asks(day, s, n," in body(watch, "static synchronized boolean asks("))
 check("R-803: and without it a start is nobody's word about the clock", watch.count("asked || !KidsDay.theirs(day, n)") == 2 and watch.count("minutes, kids, false)") == 1 and watch.count("at, kids, false)") == 1)
 face = body(sheet, "private void who()")
-check("R-804: who is watching now: the children first, the grown-ups by the PIN, Back and no answer are the children", face.index('S.t("العيال")') < face.index('S.t("الكبار")') and "WatchChip.focus(row[0]);" in face and "Parental.confirm(this" in face
+check("R-804: who is watching now: the children first, the grown-ups by the PIN, Back and no answer are the children", face.index('S.t("الأطفال")') < face.index('S.t("الكبار")') and "WatchChip.focus(row[0]);" in face and "Parental.confirm(this" in face
       and "if (who) { answer(false); return; }" in body(sheet, "@Override public void onBackPressed()") and "ANSWER = 30_000L" in src("KidsDay.java"))
 check("R-804: it comes over an app too (the add-on opens it), and kids mode is left for the grown-ups", "Extras.watchTime()" in body(watch, "private static void ask(Context app)") and "case ExtrasWords.WATCH_TIME:" in src("ExtrasCallProvider.java", EXTRAS)
       and "Parental.setKids(app, false)" in body(watch, "static void answer(Context c, boolean grown)") and '"watch-grown").start()' in watch)
@@ -128,7 +128,7 @@ check("R-802: it is closed when it is left, by the TV's own button too, and «ا
 flip = body(page3, "private void flip()")
 check("it is not turned on without a family PIN: the page says why, and makes one", flip.index("Parental.pin(this).isSet()") < flip.index("new Ask(") and "Parental.choose(this, adhan, () -> keep(d -> d.on = true)" in flip)
 check("off until the parents turn it on, and off again when the PIN goes", "boolean on;" in src("KidsDay.java") and "if (!n.pin) d.on = false;" in src("KidsDay.java"))
-check("without the add-on the page says an open app cannot be stopped, with one press to turn it on", "ما نقدر نوقف تطبيق مفتوح" in page3 and 'Extras.intent(this, "pin")' in page3 and 'off ? S.t("ينام القمر ونص دقيقة وينطفي' in page3)
+check("without the add-on the page says an open app cannot be stopped, with one press to turn it on", "ما نقدر نوقف تطبيق مفتوح" in page3 and 'Extras.intent(this, "pin")' in page3 and 'off ? S.t("ينام القمر، وبعد نص دقيقة ينطفي' in page3)
 check("kids mode and the PIN reset are heard at once", body(parental, "static void setKids(").count("WatchTime.family(c)") == 1 and "WatchTime.family(c)" in body(parental, "static String turnOff(") and "WatchTime.wipe(c)" in body(parental, "static String adbReset("))
 count = body(watch, "private static void plan(Context c, long after, boolean wake)")
 check("the count never wakes a sleeping TV", "wake ? AlarmManager.ELAPSED_REALTIME_WAKEUP : AlarmManager.ELAPSED_REALTIME" in count and "plan(app, d.next, d.wake);" in watch)

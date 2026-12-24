@@ -1,4 +1,4 @@
-const IFT_STAMP='IFTAR_BUILD:20261224201205:';
+const IFT_STAMP='IFTAR_BUILD:20261224201615:';
 const IFT_AFTER=600000,IFT_FLOOR=Date.UTC(2026,11,1);
 let IFT='',IFT_OF='',IFT_EL=null,IFT_T=0,IFT_SAID='',IFT_KEY='',IFT_CARD=false;
 function iftarPhase(now,fajr,maghrib,month,lead,suhoor){
@@ -22,10 +22,10 @@ const T=x=>fmtTime(x.h,x.mi),tomorrow=hijriToday(1).m;
 const k=iftarKhatma(),wird=[k?'Family Khatma':'Daily Quran','Juz '+ ar(k||Math.max(1,Math.min(30,h.d)))];
 if(ph==='suhoor'){
 const m=d.m.h*60 + d.m.mi - d.f.h*60 - d.f.mi;
-return{l:'Time to imsak',a:'Fajr adhan '+ T(d.f),b:[['Iftar',T(d.m)],['Fasting hours',ar(Math.floor(m / 60)+':'+ pad(m%60))+' hours'],wird]};
+return{l:'Time left to imsak',a:'Fajr adhan '+ T(d.f),b:[['Iftar',T(d.m)],['Fasting hours',ar(Math.floor(m / 60)+':'+ pad(m%60))+' hours'],wird]};
 }
 const tw=CONFIG.taraweeh.split(':');
-return{l:'Time to iftar',a:'Maghrib adhan '+ T(d.m),b:tomorrow!==9?[['Isha',T(d.i)],['Fajr',T(d.f)],wird]
+return{l:'Time left to iftar',a:'Maghrib adhan '+ T(d.m),b:tomorrow!==9?[['Isha',T(d.i)],['Fajr',T(d.f)],wird]
 :[['Taraweeh',CONFIG.taraweeh?fmtTime(+tw[0],+tw[1]):'After Isha '+ T(d.i)],['Imsak',T(d.f)],wird]};
 }
 function iftarDraw(){

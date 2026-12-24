@@ -41,7 +41,7 @@ a{color:var(--acc)}
 <div id="app" class="hidden">
   <div class="box" id="run"><b id="now"></b><span id="ends"></span>
     <div class="chips" id="more"></div><button id="stop" class="quiet" type="button">أوقف الوقت</button></div>
-  <div class="box" id="pick"><b id="t3">كم تتفرّجون؟</b>
+  <div class="box" id="pick"><b id="t3">كم نتفرّج؟</b>
     <div class="chips" id="start"></div>
     <label for="at"><span id="t4">أو إلى ساعة معيّنة</span><input id="at" type="time" step="900"></label><button id="until" type="button">ابدأ</button>
     <label class="sw" for="kids" id="kidsL"><span id="t5">للأطفال: ما يفتح بعدها إلا برقمكم السري</span><input id="kids" type="checkbox"></label>
@@ -56,7 +56,7 @@ a{color:var(--acc)}
   var EN = document.documentElement.lang === 'en';
   var W = EN ? {
     t1: 'Watch time', off: 'When the time ends the TV turns off by itself.', noOff: 'When the time ends the sound stops and the screensaver comes up. To turn the TV off, turn on UrTV Extras on the TV.',
-    t3: 'How long do you watch?', t4: 'Or until a set time', t5: 'For children: after it, only your PIN opens the TV', until: 'Start',
+    t3: 'How long do we watch?', t4: 'Or until a set time', t5: 'For children: after it, only your PIN opens the TV', until: 'Start',
     noPin: 'For children it needs a family PIN. Make it once on the TV: Watch time, then For children.', stop: 'Stop the timer', open: 'Open the TV, no timer',
     s30: 'Half an hour', s60: '1 hour', s120: '2 hours', s180: '3 hours', m15: '15 min more', m30: '30 min more', m60: '1 hour more',
     left: ' left', h: ' h', m: ' min', ends: 'Until ', over: 'Their time is over for today', over2: 'Give them more, or open the TV.',

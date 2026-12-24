@@ -10,7 +10,7 @@ if(f>=.5&&s>.1&&s<.99)document.querySelector('meta[name=viewport]').content='wid
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261224201205">
+<meta name="urtv-build" content="20261224201615">
 <title>Your TV Screen</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -3267,7 +3267,7 @@ const khGoal=(g,d)=>(g[0]==='r'&&khAt(d)?khLast(Math.floor(khAt(d)/ 864e5))*864e
 const khRing=n=>`<svg class="khr" viewBox="-105 -105 210 210">${'x'.repeat(30).replace(/x/g,(_,i)=>`<line y1="-72" y2="-98" transform="rotate(${12*i})"${i<n?' class="on"':''}/>`)}</svg>`;
 function khWords(){
 const k=CONFIG.khatma||{};
-return k.n>29?{n:30,m:'Khatma complete',s:[khDay(k.on)],w:1,x:[]}:!k.who?{n:0,m:'Start it together',s:['Thirty parts, each person takes one'],w:1,x:[]}
+return k.n>29?{n:30,m:'Khatma complete',s:[khDay(k.on)],w:1,x:[]}:!k.who?{n:0,m:'Start it together',s:['Thirty juz, each person takes one'],w:1,x:[]}
 :{n:k.n,m:'%s of %s'.replace('%s',ar(k.n)).replace('%s',ar(30)),s:[khLeft(30 - k.n),khGoal(k.goal,k.goal.slice(1))],
 x:k.who.map(([a,twin,part,is])=>({k:unescape(a).slice(0,48)+(twin>1?' '+ ar(twin):''),v:(is==='d'?'Juz %s done':'Juz %s').replace('%s',ar(part)),on:is==='d'}))};
 }

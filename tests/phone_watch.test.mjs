@@ -48,7 +48,7 @@ const fits = S => S.p.evaluate(() => document.documentElement.scrollWidth <= inn
 
 for (const en of [false, true]) {
   const l = en ? 'en' : 'ar', S = await boot({ en }), { p } = S;
-  check(`${l}: no time runs: how long, and nothing to stop`, await text(S, 't3') === (en ? 'How long do you watch?' : 'كم تتفرّجون؟') && !(await p.isVisible('#run')) && (await p.$$('#start button')).length === 4);
+  check(`${l}: no time runs: how long, and nothing to stop`, await text(S, 't3') === (en ? 'How long do we watch?' : 'كم نتفرّج؟') && !(await p.isVisible('#run')) && (await p.$$('#start button')).length === 4);
   check(`${l}: no family PIN: the children's switch is not there, and it says where to make one`, !(await p.isVisible('#kids')) && await p.isVisible('#noPin'));
   check(`${l}: it says the TV turns off by itself`, (await text(S, 't2')).includes(en ? 'the TV turns off by itself' : 'ينطفي التلفزيون وحده'));
   check(`${l}: nothing runs off the page, every button is at least 44 px`, await fits(S));
