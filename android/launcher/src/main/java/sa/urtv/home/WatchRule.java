@@ -5,11 +5,12 @@ import java.util.TimeZone;
 
 /**
  * «وقت المشاهدة», every rule of it, with no Android in it (tests/WatchRuleRun.java runs it): one running time for the whole TV, the kind words
- * before it ends, the end, and with «للأطفال» the page that stays until 04:00 or the family PIN. WatchTime is the Android side: it asks look()
+ * before it ends, the end, and with «للأطفال» the page that stays until 04:00 (eight hours at most) or the family PIN. WatchTime is the Android side: it asks look()
  * at each alarm, start of the TV, change of the clock and return to the home, does what it says, and keeps the State.
  *
  * Grown-ups: when the time ends the TV turns off, and that is all; a restart forgets it (as «مؤقت النوم» always did).
- * «للأطفال» (only while there is a PIN): it goes on over a restart, and when it ends our page says so until 04:00 of the TV's next day.
+ * «للأطفال» (only while there is a PIN): it goes on over a restart when the TV is back within the hour, else it is quietly over; and when it ends our page says so until
+ * 04:00 of the TV's next day, never longer than eight hours.
  */
 final class WatchRule {
     private WatchRule() { }
@@ -19,11 +20,17 @@ final class WatchRule {
     static final int[] WARN = {15, 5, 1};
     /** the moon's page is seen this long before the TV turns off */
     static final long PAGE_FIRST = 30_000L;
-    /** an end that comes this late (the TV slept through it) turns nothing off: a grown-up has just turned it on */
+    /** an end that comes this late (the TV slept through it) turns nothing off: somebody has just turned it on */
     static final long LATE = 3 * MIN;
+    /** the children's time is over until 04:00, and never longer than this: one that ends just after 04:00 does not close the whole next day */
+    static final long SHUT = 8 * 60 * MIN;
+    /** a children's time that was running when the TV lost its power goes on only when the TV is back within this */
+    static final long POWER = 60 * MIN;
+    /** while a children's time runs it is looked at this often (never waking the TV): a TV that starts again with a wrong clock knows how much of it was used */
+    static final long TICK = MIN;
     /** the adhan is never cut: the end waits for it, a third of a minute at a time, but not longer than ten minutes */
     static final long ADHAN = 20_000L;
-    static final int ADHAN_TIMES = 30;
+    static final int ADHAN_TIMES = 30;   // the TV's turning off waits as long for a parent who is typing the PIN
     static final int NONE = 99;
     /** the longest time a person may ask for, in minutes */
     static final int LONGEST = 600;
@@ -58,6 +65,12 @@ final class WatchRule {
         boolean day, overDay;
         /** a grown-ups' time that waits under it: when it ends, and since when */
         long restEnd, restSince;
+        /** the TV's zone when it was started, in millis from UTC (another zone set later brings no 04:00 nearer); -1: not known (a line of an older version) */
+        long zone = -1;
+        /** a children's time was running when the TV lost its power, and how long it was off is not known yet (WatchClock.guess) */
+        boolean cut;
+        /** a children's time ended because the TV was off too long: the sheet says so until then (our clock); 0: no */
+        long lost;
     }
 
     /** What the look needs to know of the TV. */
@@ -65,6 +78,8 @@ final class WatchRule {
         long wall, up;
         int boot;
         boolean auto, pin, adhan;
+        /** the sheet is in front: a parent may be typing the PIN */
+        boolean sheet;
         /** kids mode is on; somebody is really watching (the screen is on, and not our screensaver): KidsDay's */
         boolean kidsMode, using;
         TimeZone zone = TimeZone.getTimeZone("UTC");   // WatchTime.now gives the city's
@@ -80,6 +95,8 @@ final class WatchRule {
         boolean page;
         /** the page was seen: turn off now */
         boolean off;
+        /** the children's day was left for an hour or more: ask who is there now (KidsDay) */
+        boolean ask;
         /** look again after this long (millis); -1: nothing is waited for */
         long next = -1;
         /** the TV may be woken for it */
@@ -89,23 +106,32 @@ final class WatchRule {
     // ------------------------------------------------------------------ what a person does
 
     /** A new time of so many minutes; it takes the place of the one before. */
-    static void start(State s, Now n, int minutes, boolean kids) {
+    static void start(State s, Now n, int minutes, boolean kids) { start(s, n, minutes, kids, true); }
+
+    /** {@code parent}: the clock on the wall is right, by a parent's word; without it (nobody was asked for the PIN: KidsDay.asks) our own clock goes on */
+    static void start(State s, Now n, int minutes, boolean kids, boolean parent) {
         settle(s, n);
-        s.clock.trust(n.wall);
-        begin(s, n, Math.max(1, Math.min(LONGEST, minutes)) * MIN, false, kids);
+        if (parent) s.clock.trust(n.wall);
+        begin(s, n, length(minutes), false, kids);
         s.lastMinutes = minutes;
         s.lastKids = kids;
     }
 
     /** A time that ends at an hour of the day (minutes from midnight): its next coming. */
-    static void startUntil(State s, Now n, int at, boolean kids) {
+    static void startUntil(State s, Now n, int at, boolean kids) { startUntil(s, n, at, kids, true); }
+
+    static void startUntil(State s, Now n, int at, boolean kids, boolean parent) {
         settle(s, n);
-        s.clock.trust(n.wall);
-        begin(s, n, nextAt(n.wall, n.zone, at) - n.wall, true, kids);
+        if (parent) s.clock.trust(n.wall);
+        begin(s, n, until(n, at), true, kids);
         s.lastMinutes = 0;
         s.lastAt = at;
         s.lastKids = kids;
     }
+
+    /** how long a time of so many minutes is, and one until an hour of the day */
+    static long length(int minutes) { return Math.max(1, Math.min(LONGEST, minutes)) * MIN; }
+    static long until(Now n, int at) { return nextAt(n.wall, n.zone, at) - n.wall; }
 
     private static void begin(State s, Now n, long left, boolean until, boolean kids) {
         s.end = s.clock.at + left;
@@ -118,15 +144,16 @@ final class WatchRule {
         s.over = 0;
         s.offUp = 0;
         s.held = 0;
-        s.day = s.overDay = false;
-        s.restEnd = 0;
+        s.day = s.overDay = s.cut = false;
+        s.restEnd = s.lost = 0;
+        s.zone = n.zone.getOffset(n.wall);
     }
 
     /** «زيادة»: more minutes on the running time, or a new kids' time after it was over. Nothing running and nothing over: nothing. */
     static void more(State s, Now n, int minutes) {
         settle(s, n);
         trust(s, n);
-        long m = Math.max(1, Math.min(LONGEST, minutes)) * MIN;
+        long m = length(minutes);
         if (s.end > 0) {
             long left = Math.max(0, s.end - s.clock.at) + m;
             s.end = s.clock.at + left;
@@ -181,20 +208,29 @@ final class WatchRule {
         s.kids = false;
         s.over = 0;
         s.offUp = 0;
-        s.day = s.overDay = false;
-        s.restEnd = 0;
+        s.day = s.overDay = s.cut = false;
+        s.restEnd = s.lost = 0;
     }
 
     // ------------------------------------------------------------------ the look
 
-    /** The clock and what a restart, a PIN that is gone or a new day changed; nothing is said or done yet. */
-    static void settle(State s, Now n) {
+    /** The clock and what a restart, a PIN that is gone or a new day changed; nothing is said or done yet. Returns how far the network's word moved our clock (not the time the TV was off) */
+    static long settle(State s, Now n) {
         boolean restarted = s.clock.at != 0 && !(s.clock.boot == n.boot && n.up >= s.clock.up);
         long moved = s.clock.look(n.wall, n.up, n.boot, n.auto);
         long now = s.clock.at;
         if (s.restEnd > 0) s.restEnd = restarted ? 0 : s.restEnd + moved;
         if (s.end > 0 && moved != 0 && !s.until) s.end += moved;   // the network set the clock right: two hours are still two hours
-        if (restarted) s.offUp = 0;
+        if (restarted) {
+            s.offUp = 0;
+            if (s.end > 0 && s.kids && !s.day) s.cut = true;
+        }
+        if (s.cut && s.clock.off > POWER) {   // it was off too long: no page and no turning off for whoever is there now
+            s.end = s.over = s.offUp = 0;
+            s.kids = false;
+            s.lost = newDay(now, n.zone);
+        }
+        if (!s.clock.guess) s.cut = false;
         if (!n.pin) {   // no PIN: nobody could open it again
             if (s.day) pause(s);
             s.kids = false;
@@ -203,9 +239,12 @@ final class WatchRule {
             s.overDay = false;
         }
         if (s.end > 0 && !s.kids && restarted) s.end = 0;
-        if (s.over > 0 && moved != 0) s.over = Math.min(s.over, newDay(now, n.zone));
+        if (s.over > 0 && moved != 0) s.over = Math.min(s.over, newDay(now, zone(s, n)));
         if (s.over > 0 && now >= s.over) { s.over = 0; s.offUp = 0; s.overDay = false; }
+        return moved;
     }
+
+    private static TimeZone zone(State s, Now n) { return s.zone == -1 ? n.zone : new java.util.SimpleTimeZone((int) s.zone, "TV"); }
 
     static Do look(State s, Now n) {
         settle(s, n);
@@ -231,26 +270,28 @@ final class WatchRule {
                 s.held++;
                 s.end = now + ADHAN;
             } else {
-                boolean kids = s.kids;
-                long ended = s.end;
+                boolean kids = s.kids, late = -left > LATE;
+                long shut = Math.min(newDay(s.end, zone(s, n)), s.end + SHUT);
                 s.overDay = s.day;
                 s.end = 0;
                 s.kids = s.day = false;
                 s.restEnd = 0;
                 if (!kids) {
-                    d.end = -left <= LATE;
-                } else if (newDay(ended, n.zone) > now) {
-                    s.over = newDay(ended, n.zone);
-                    s.offUp = n.up + PAGE_FIRST;
+                    d.end = !late;
+                } else if (shut > now) {
+                    s.over = shut;
+                    if (!late) s.offUp = n.up + PAGE_FIRST;
                     d.page = true;
                 }
             }
         }
         if (s.offUp > 0 && !d.page && n.up >= s.offUp) {
-            if (n.adhan && s.held < ADHAN_TIMES) { s.held++; s.offUp = n.up + ADHAN; }
+            if (n.up - s.offUp > LATE) s.offUp = 0;   // the TV slept through this too
+            else if ((n.adhan || n.sheet) && s.held < ADHAN_TIMES) { s.held++; s.offUp = n.up + ADHAN; }
             else { s.offUp = 0; d.off = true; }
         }
         d.next = next(s, n);
+        if (s.end > 0 && s.kids && d.next > TICK) { d.next = TICK; d.wake = false; }
         return d;
     }
 
@@ -332,6 +373,7 @@ final class WatchRule {
                 + ";end=" + s.end + ";since=" + s.since + ";total=" + s.total + ";until=" + (s.until ? 1 : 0) + ";kids=" + (s.kids ? 1 : 0)
                 + ";from=" + s.from + ";warned=" + s.warned + ";over=" + s.over + ";off=" + s.offUp + ";held=" + s.held
                 + ";day=" + (s.day ? 1 : 0) + ";od=" + (s.overDay ? 1 : 0) + ";re=" + s.restEnd + ";rs=" + s.restSince
+                + ";guess=" + (s.clock.guess ? 1 : 0) + ";z=" + s.zone + ";cut=" + (s.cut ? 1 : 0) + ";lost=" + s.lost
                 + ";m=" + s.lastMinutes + ";a=" + s.lastAt + ";k=" + (s.lastKids ? 1 : 0);
     }
 
@@ -364,6 +406,10 @@ final class WatchRule {
                     case "od": s.overDay = v == 1; break;
                     case "re": s.restEnd = v; break;
                     case "rs": s.restSince = v; break;
+                    case "guess": s.clock.guess = v == 1; break;
+                    case "z": s.zone = v; break;
+                    case "cut": s.cut = v == 1; break;
+                    case "lost": s.lost = v; break;
                     case "m": s.lastMinutes = (int) v; break;
                     case "a": s.lastAt = (int) v; break;
                     case "k": s.lastKids = v == 1; break;

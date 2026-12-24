@@ -14,7 +14,8 @@ public final class WatchRuleRun {
     static final class Tv {
         long real, moved, started;
         int boot = 5;
-        boolean auto = true, pin = true, adhan;
+        boolean auto = true, pin = true, adhan, sheet;
+        TimeZone zone = RIYADH;
         WatchRule.State s = new WatchRule.State();
         String said = "";
         Tv(int h, int mi) {
@@ -26,7 +27,7 @@ public final class WatchRuleRun {
         }
         WatchRule.Now now() {
             WatchRule.Now n = new WatchRule.Now();
-            n.wall = real + moved; n.up = real - started; n.boot = boot; n.auto = auto; n.pin = pin; n.adhan = adhan; n.zone = RIYADH;
+            n.wall = real + moved; n.up = real - started; n.boot = boot; n.auto = auto; n.pin = pin; n.adhan = adhan; n.sheet = sheet; n.zone = zone;
             return n;
         }
         WatchRule.Do look() {
@@ -53,6 +54,8 @@ public final class WatchRuleRun {
         /** no look at all (nobody wakes us) */
         Tv sleep(long ms) { real += ms; return this; }
         Tv off(long ms) { real += ms; started = real; boot++; return this; }
+        /** the plug out for so long, on a TV that starts with a wrong clock and hears from the network a minute later */
+        Tv plug(long ms) { off(ms); moved = -300 * 24 * HOUR; look(); pass(MIN); moved = 0; look(); return this; }
         long left() { return WatchRule.left(s, now()); }
         int minutes() { return WatchRule.minutes(left()); }
         boolean over() { return WatchRule.over(s, now()); }
@@ -114,9 +117,9 @@ public final class WatchRuleRun {
         check("never before now", WatchRule.step(18 * 60 + 15, -1, 18 * 60 + 2) == 18 * 60 + 15);
         check("never the quarter that is a minute away", WatchRule.step(18 * 60 + 15, -1, 18 * 60 + 13) == 18 * 60 + 30);
         check("over midnight", WatchRule.step(23 * 60 + 45, 1, 22 * 60) == 0);
-        int at = 20 * 60;
-        for (int i = 0; i < 100; i++) at = WatchRule.step(at, 1, 18 * 60);
-        check("never more than twelve hours ahead", at == 6 * 60);
+        int hour = 20 * 60;
+        for (int i = 0; i < 100; i++) hour = WatchRule.step(hour, 1, 18 * 60);
+        check("never more than twelve hours ahead", hour == 6 * 60);
 
         // the children's time
         t = new Tv(18, 0);
@@ -128,10 +131,27 @@ public final class WatchRuleRun {
         t.pass(MIN);
         t.said();
         check("it is over still, and the TV is not turned off a second time", t.over() && t.look().off == false);
+        t.pass(7 * HOUR + 55 * MIN);
+        check("five minutes before eight hours are over: still over", t.over() && hm(t.real).equals("2:56"));
+        t.pass(5 * MIN);
+        check("eight hours after the end: a normal TV", !t.over() && t.said().isEmpty());
+        t = new Tv(22, 0);
+        WatchRule.start(t.s, t.now(), 60, true);
+        t.pass(5 * HOUR + 59 * MIN);
+        check("ended at eleven: over until four", t.over() && hm(t.real).equals("3:59"));
+        t.pass(MIN);
+        check("at four a new day", !t.over());
+        t = new Tv(4, 30);
+        WatchRule.start(t.s, t.now(), 30, true);
+        t.pass(31 * MIN);
+        check("ended at five in the morning: over", t.over() && t.said().equals("w15 w5 w1 page off"));
         t.pass(8 * HOUR);
-        check("at three in the morning still over", t.over() && hm(t.real).startsWith("3:"));
-        t.pass(HOUR);
-        check("at four a new day", !t.over() && t.said().isEmpty());
+        check("but not for the whole day after it", !t.over());
+        t = new Tv(18, 0);
+        WatchRule.start(t.s, t.now(), 60, true);
+        t.zone = TimeZone.getTimeZone("Pacific/Auckland");   // there it is four in the morning
+        t.pass(61 * MIN);
+        check("another time zone set before the end brings no four o'clock nearer", t.over() && t.s.over - t.real > 7 * HOUR);
 
         t = new Tv(18, 0);
         WatchRule.start(t.s, t.now(), 60, true);
@@ -175,6 +195,84 @@ public final class WatchRuleRun {
         WatchRule.start(t.s, t.now(), 60, false);
         t.sleep(3 * HOUR);
         check("grown-ups: a TV that slept through the end is not turned off in the face of who turned it on", !t.look().end && t.left() == 0);
+
+        // the plug, and a TV that starts with a wrong clock
+        t = new Tv(18, 0);
+        WatchRule.start(t.s, t.now(), 120, true);
+        t.pass(100 * MIN).plug(MIN);
+        check("100 of 120 minutes used, the plug out for a minute: 18 are left, not the whole of it", t.minutes() == 18);
+        for (int i = 0; i < 5; i++) t.pass(2 * MIN).plug(MIN);
+        check("five times more: it is used up as it should be", t.minutes() <= 1 || t.over());
+        t = new Tv(18, 0);
+        WatchRule.start(t.s, t.now(), 120, true);
+        WatchRule.Do look = t.look();
+        check("while a children's time runs it is looked at once a minute, and the TV is not woken for it", look.next == MIN && !look.wake);
+        t = new Tv(18, 0);
+        WatchRule.start(t.s, t.now(), 120, true);
+        t.pass(30 * MIN).off(59 * MIN).look();
+        check("off for 59 minutes: it goes on, and those are gone", t.minutes() == 31);
+        t = new Tv(18, 0);
+        WatchRule.start(t.s, t.now(), 120, true);
+        t.pass(30 * MIN).off(61 * MIN).look();
+        t.pass(3 * HOUR);
+        check("off for more than an hour: it is over quietly, no page and no turning off", t.said().isEmpty() && t.left() == 0 && !t.over());
+        check("and the sheet can say why, for today", t.s.lost > t.s.clock.at);
+        WatchRule.start(t.s, t.now(), 30, true);
+        check("until a new time is chosen", t.s.lost == 0 && t.minutes() == 30);
+        t = new Tv(18, 0);
+        WatchRule.start(t.s, t.now(), 120, true);
+        t.pass(90 * MIN).off(11 * HOUR).look();
+        t.pass(HOUR);
+        check("the next morning: a normal TV, whoever is there", t.said().isEmpty() && t.left() == 0 && !t.over());
+        t = new Tv(20, 0);
+        WatchRule.start(t.s, t.now(), 120, true);
+        t.pass(30 * MIN).plug(11 * HOUR);
+        t.pass(3 * HOUR);
+        check("and with a wrong clock at the start: the same, as soon as the network says so", t.said().isEmpty() && t.left() == 0 && !t.over());
+        t = new Tv(18, 0);
+        WatchRule.start(t.s, t.now(), 60, true);
+        t.pass(61 * MIN).off(3 * HOUR).look();
+        check("one that was over already stays over, however long the TV was off", t.over());
+        t = new Tv(18, 0);
+        t.moved = -10 * HOUR;
+        t.auto = false;
+        WatchRule.start(t.s, t.now(), 60, true, false);
+        check("a time that nobody typed the PIN for says nothing about the clock", t.minutes() == 60 && t.s.clock.at == t.now().wall);
+        t = new Tv(18, 0);
+        WatchRule.start(t.s, t.now(), 60, true);
+        t.look();
+        t.auto = false;
+        t.moved = 12 * HOUR;
+        t.look();
+        long at = t.s.clock.at;
+        WatchRule.start(t.s, t.now(), 60, true, false);
+        check("moved by hand and started anew: our own clock goes on", t.s.clock.at == at && t.minutes() == 60);
+
+        // the TV turns off half a minute after the page
+        t = new Tv(18, 0);
+        WatchRule.start(t.s, t.now(), 60, true);
+        t.pass(60 * MIN + 5000);
+        t.said();
+        t.sleep(2 * HOUR).look();
+        t.pass(5 * MIN);
+        check("it slept through that: turned on two hours later, it is not turned off in the face of who did", t.over() && t.said().isEmpty());
+        t = new Tv(18, 0);
+        WatchRule.start(t.s, t.now(), 60, true);
+        t.pass(60 * MIN + 5000);
+        t.said();
+        t.sheet = true;
+        t.pass(4 * MIN);
+        check("a parent is at the sheet, the PIN half typed: it waits", t.over() && t.said().isEmpty());
+        t.sheet = false;
+        t.pass(MIN);
+        check("and turns off when nobody is", t.said().equals("off"));
+        t = new Tv(18, 0);
+        WatchRule.start(t.s, t.now(), 60, true);
+        t.pass(60 * MIN);
+        t.said();
+        t.sheet = true;
+        t.pass(12 * MIN);
+        check("but not for ever", t.said().equals("off"));
 
         // no PIN
         t = new Tv(18, 0);
