@@ -197,7 +197,7 @@ public class ExtrasA11yService extends AccessibilityService {
             @Override public void onReceive(Context c, Intent i) {
                 String a = i == null ? null : i.getAction();
                 if (Intent.ACTION_SCREEN_OFF.equals(a)) { awake = false; filterKeys(); }   // 4.4: no key filter in the dark
-                if (Intent.ACTION_SCREEN_OFF.equals(a)) { main.removeCallbacksAndMessages(WAKE_LOOK); pinWatch.sleep(); endSession(); return; }
+                if (Intent.ACTION_SCREEN_OFF.equals(a)) { main.removeCallbacksAndMessages(BROUGHT_LOOK); main.removeCallbacksAndMessages(WAKE_LOOK); pinWatch.sleep(); endSession(); return; }
                 if (Intent.ACTION_SCREEN_ON.equals(a)) {
                     if (!mayTake() && !watch.paused(System.currentTimeMillis())) {   // R-628: the yes ran out while the TV slept: its home is looked at again after the new answer, as at our start
                         starting = true;
@@ -415,6 +415,7 @@ public class ExtrasA11yService extends AccessibilityService {
         running = null;
         if (unlock != null) { try { unregisterReceiver(unlock); } catch (RuntimeException ignored) { } unlock = null; }
         main.removeCallbacksAndMessages(WAKE_LOOK);
+        main.removeCallbacksAndMessages(BROUGHT_LOOK);
         if (imeChanged != null) { try { getContentResolver().unregisterContentObserver(imeChanged); } catch (RuntimeException ignored) { } imeChanged = null; }
         if (changes != null) { try { unregisterReceiver(changes); } catch (RuntimeException ignored) { } changes = null; }
         if (pointers != null) { try { ((android.hardware.input.InputManager) getSystemService(Context.INPUT_SERVICE)).unregisterInputDeviceListener(pointers); } catch (RuntimeException ignored) { } pointers = null; }
@@ -545,7 +546,27 @@ public class ExtrasA11yService extends AccessibilityService {
             broughtAt = System.currentTimeMillis();
             broughtAgain = false;
             pressedOver = before != null && !before.equals(HOME_PKG) ? before : null;
+            main.removeCallbacksAndMessages(BROUGHT_LOOK);
+            for (int ms : HomeWatch.LOOKS_MS) main.postAtTime(this::lookBrought, BROUGHT_LOOK, android.os.SystemClock.uptimeMillis() + ms);
         }
+    }
+
+    private static final Object BROUGHT_LOOK = new Object();
+
+    /** R-702: a moment after a bring, is the TV's own home in front though the last window we were told of is ours? Ours again. Only the package of the window in front is read, and these looks bring no new ones */
+    private void lookBrought() {
+        if (running != this || !HOME_PKG.equals(lastPkg) || !screenOn()) return;
+        LOOKS.execute(() -> {
+            String top = null;
+            try {
+                AccessibilityNodeInfo root = getRootInActiveWindow();
+                if (root != null && root.getPackageName() != null) top = root.getPackageName().toString();
+            } catch (RuntimeException ignored) { }
+            final String seen = top;
+            main.post(() -> {
+                if (running == this && watch.untold(watchOn(this) && mayTake(), oursChosen() || wanted(this), lastPkg, HOME_PKG, seen, stockPackages, System.currentTimeMillis())) bringOurs(25);
+            });
+        });
     }
 
     /** the TV's keyboard over an app is not another app: typing in a search is not a new visit (PinWatch) */
@@ -656,6 +677,7 @@ public class ExtrasA11yService extends AccessibilityService {
             case 21: Log.i("UrTVWatch", "home=brought"); break;
             case 22: Log.i("UrTVWatch", "the app came back after our bring brought again"); break;
             case 23: Log.i("UrTVWatch", "came over ours counted"); break;
+            case 25: Log.i("UrTVWatch", "stock home found by a look brought again"); break;
             case 24: Log.i("UrTVWatch", "came over an app a press not counted"); break;
             default: Log.i("UrTVWatch", "wanted=no"); break;
         }

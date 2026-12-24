@@ -53,4 +53,13 @@ check("R-672: no « », no “ ” and no stiff «complete» words in any senten
 table = [l for l in (ROOT / "i18n/en/setup.tsv").read_text(encoding="utf-8").splitlines() if "\t" in l and not l.startswith("#")]
 bad = [l[:90] for l in table if re.search('[«»“”"]', l) or STIFF.search(l) or re.search(r"\b(carr(y|ies) on|goes on|is being continued|completed?)\b", l, re.I)]
 check("R-672: ... and in the table, both sides", len(table) > 200 and not bad, bad[:4])
+# R-703: why it stopped before any change (the gates: the checks and the backup) is shown on the page, so it is in the table, in plain words
+eng, prep = (D / "SetupEngine.java").read_text(encoding="utf-8"), (D / "SetupPrep.java").read_text(encoding="utf-8")
+part = lambda src, head: src[src.index(head):].split("\n    }\n")[0]
+gates = lit("\n".join(re.findall(r"failed\((.*?)\);", part(eng, "    Result precheck() throws") + part(prep, "    SetupEngine.Result backup() throws")))) + lit(re.search(r"NOT_A_TV = (.*?);\n", eng).group(1))
+ends = set(re.findall(r'S\.n\("((?:[^"\\]|\\.)*)"\)', act[act.index("static final String[] STOPS"):act.index("static final String[] ENDS")]))
+gates = [g for g in gates if len(g) > 20]
+check("R-703: every reason of a stop before any change is in SetupActivity.STOPS, with no technical word", len(gates) >= 4 and not [g for g in gates if g not in ends or "leanback" in g], [g for g in gates if g not in ends][:3])
+check("R-703: a box that is no Android TV gets Android's own choice of a home there, not a start that ends the same way",
+      "if (noTv) homeSettings(); else go(false);" in act and "Settings.ACTION_HOME_SETTINGS, android.provider.Settings.ACTION_SETTINGS}" in act and "hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)" in act)
 sys.exit(1 if failed else 0)

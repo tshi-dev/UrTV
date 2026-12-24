@@ -773,6 +773,14 @@ public class SetupActivity extends Activity {
         S.n("إن انقطع الواي فاي فاتصل به من إعدادات التلفزيون ← الشبكة."),
     };
 
+    /** Why it stopped before any change (SetupEngine.precheck, SetupPrep.backup), shown on that page (R-703). */
+    static final String[] STOPS = {
+        S.n("هذا الجهاز يشتغل بنظام الجوالات مو نظام التلفزيونات، فما غيّرنا فيه شي. تقدر تختار تلفزيونك من إعدادات الشاشة الرئيسية."),
+        S.n("ما قال لنا التلفزيون وش هو، فما غيّرنا شي. انتظر دقيقة وجرّب مرة ثانية."),
+        S.n("ما قال لنا التلفزيون وش تطبيقاته، فما غيّرنا شي. جرّب مرة ثانية."),
+        S.n("ما قدرنا نحفظ وضع تلفزيونك الحالي، فما غيّرنا شي. اضغط ابدأ مرة ثانية."),
+    };
+
     /** The ends SetupRunner.endOf says in fixed words, marked for the table (the done screen shows them with S.tv; tests/tester_fixes_test.py). */
     static final String[] ENDS = {
         S.n("تم الرجوع. أطفئ تصحيح USB من خيارات المطوّر، واختر إلغاء تراخيص تصحيح USB لتنظيف التلفزيون."),
@@ -784,6 +792,12 @@ public class SetupActivity extends Activity {
     private static SetupRunner.State stateOf(List<SetupRunner.Step> steps, String id) {
         for (SetupRunner.Step s : steps) if (s.id.equals(id)) return s.state;
         return null;
+    }
+
+    /** Android's own page to choose the home; a TV without it: its settings */
+    private void homeSettings() {
+        for (String a : new String[] {android.provider.Settings.ACTION_HOME_SETTINGS, android.provider.Settings.ACTION_SETTINGS})
+            try { startActivity(new android.content.Intent(a)); return; } catch (RuntimeException e) { }   // none here, or not ours to open: the next
     }
 
     private void buildDone(SetupRunner r) {
@@ -826,9 +840,10 @@ public class SetupActivity extends Activity {
         LinearLayout both = row();
         TextView again = null;
         if ((full || r.kind() == null) && e.bad) {   // its lines say «اضغط ابدأ مرة ثانية»: the button is here (no kind: the end of a full run read back after the app was closed)
-            again = button(S.t("ابدأ"));
-            again.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(false); } });
-            both.addView(again, share(1.3f, 0));
+            final boolean noTv = !getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK);   // R-703: starting again ends the same way there; Android's own choice of a home works
+            again = button(noTv ? S.t("إعدادات الشاشة الرئيسية") : S.t("ابدأ"));
+            again.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (noTv) homeSettings(); else go(false); } });
+            both.addView(again, share(noTv ? 2 : 1.3f, 0));
         }
         final TextView ok = button(whole ? S.t("يلا نبدأ") : S.t("تم"));
         ok.setOnClickListener(new View.OnClickListener() {

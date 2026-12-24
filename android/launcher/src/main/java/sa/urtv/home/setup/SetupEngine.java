@@ -213,14 +213,17 @@ final class SetupEngine {
         return sdk;
     }
 
+    /** a box that runs the phones' Android (R-703) */
+    static final String NOT_A_TV = "هذا الجهاز يشتغل بنظام الجوالات مو نظام التلفزيونات، فما غيّرنا فيه شي. تقدر تختار تلفزيونك من إعدادات الشاشة الرئيسية.";
+
     Result precheck() throws IOException {
         sdk = 0;
         sdk();
         String features = text("pm list features");
-        if (!features.contains("feature:")) return failed("لم يقل التلفزيون ما هو (قائمة مزاياه جاءت فارغة)، فما غيّرنا شيئاً. انتظر دقيقة وجرّب مرة ثانية.");
-        if (!features.contains("feature:android.software.leanback")) return failed("هذا الجهاز مو تلفزيون أندرويد (ما فيه leanback)، فما غيّرنا شيئاً.");
+        if (!features.contains("feature:")) return failed("ما قال لنا التلفزيون وش هو، فما غيّرنا شي. انتظر دقيقة وجرّب مرة ثانية.");
+        if (!features.contains("feature:android.software.leanback")) return failed(NOT_A_TV);
         Set<String> pk = packages("pm list packages");
-        if (pk == null) return failed("لم يقل التلفزيون قائمة تطبيقاته، فما غيّرنا شيئاً. جرّب مرة ثانية.");
+        if (pk == null) return failed("ما قال لنا التلفزيون وش تطبيقاته، فما غيّرنا شي. جرّب مرة ثانية.");
         return done("التلفزيون جاهز: أندرويد تلفزيون، ويجاوب.");
     }
 

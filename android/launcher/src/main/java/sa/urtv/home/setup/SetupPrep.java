@@ -76,7 +76,7 @@ final class SetupPrep {
         List<String> answers = new ArrayList<>();
         for (String l : BACKUP_LINES) answers.add(tv.text(l));
         String text = backupText(answers);
-        if (!usable(text)) return failed("قائمة تطبيقات التلفزيون رجعت فاضية (أو شبه فاضية) ونحن نحفظ حالته، فما غيّرنا شيئاً. اضغط ابدأ مرة ثانية.");
+        if (!usable(text)) return failed("ما قدرنا نحفظ وضع تلفزيونك الحالي، فما غيّرنا شي. اضغط ابدأ مرة ثانية.");
         store.put(BACKUP, text);
         return done("حفظنا حالة التلفزيون الحالية (التطبيقات، الشاشة الرئيسية، شاشة التوقف، السرعة) قبل أي تغيير.");
     }

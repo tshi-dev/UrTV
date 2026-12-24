@@ -134,7 +134,7 @@ public final class UpdateCarry {
             @Override public void alarm(long delayMs, int slot) { UpdateCarry.alarm(c, rec.gen, delayMs, slot); }
             @Override public void toast() {
                 new Handler(Looper.getMainLooper()).post(() -> {
-                    try { Toast.makeText(c, S.t("بعد التحديث توقفت خدمة الكتابة من الجوال. شغّلها من إعدادات التلفزيون: إمكانية الوصول، تلفزيونك."), Toast.LENGTH_LONG).show(); } catch (RuntimeException ignored) { }
+                    try { Toast.makeText(c, S.t("بعد التحديث توقفت خدمة الكتابة من الجوال. شغّلها من إعدادات التلفزيون: تسهيل الاستخدام، تلفزيونك."), Toast.LENGTH_LONG).show(); } catch (RuntimeException ignored) { }
                 });
             }
             @Override public void log(String stage, String result, String more) { UpdateCarry.log(stage, rec.gen, result, more); }

@@ -116,7 +116,7 @@ check("tvOS Launcher credited: its copyright and the Apache-2.0 notice in each a
 own = {"android/app/src/main/assets/presets/tvos.jpg"}
 check("nothing of tvOS Launcher's images in the apps or the pages (no picture named after it but our own renders)",
       not any("tvos" in p.name.lower() and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif") and str(p.relative_to(ROOT)) not in own for p in ROOT.rglob("*")
-              if ".git" not in p.parts and "node_modules" not in p.parts and "mockups" not in p.parts))
+              if ".git" not in p.parts and "node_modules" not in p.parts and "mockups" not in p.parts and "build" not in p.parts))
 
 # ---- the words
 new = allapps + editor + art + bar + grid + store

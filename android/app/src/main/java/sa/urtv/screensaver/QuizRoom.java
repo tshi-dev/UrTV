@@ -154,7 +154,7 @@ final class QuizRoom implements PhoneRoom {
     static String arabicDigits(int v) { return DigitsText.convert(String.valueOf(v), false); }
     private String newToken() { StringBuilder b = new StringBuilder(); for (int i = 0; i < 16; i++) b.append("0123456789abcdefghijklmnopqrstuvwxyz".charAt(rnd.nextInt(36))); return b.toString(); }
 
-    /** tokens of players removed from the room (the lobby clean-up, the host's «أزل»): their phone is told «gone», not sent to the join form without a word */
+    /** tokens of players removed from the room (the lobby clean-up, the host's «نشيله»): their phone is told «gone», not sent to the join form without a word */
     private final java.util.LinkedHashSet<String> goneTokens = new java.util.LinkedHashSet<>();
     private void forget(Player p) { goneTokens.add(p.token); if (goneTokens.size() > 64) goneTokens.remove(goneTokens.iterator().next()); }
 

@@ -897,7 +897,7 @@ final class SetupRunner {
             e = new End(why != null && AdbClient.cancelled(ex.getMessage()) ? why : cutText(ex.getMessage(), host.store()), true);
         } catch (RuntimeException ex) {
             crash = ProblemReport.crash(ex);
-            e = new End("حدث خطأ غير متوقع، ما غيّرنا شيئاً بعده. جرّب التراجع ثم أعد.", true);
+            e = new End("صار شي ما توقعناه ووقفنا عنده. اضغط تراجع وجرّب من جديد.", true);
         }
         if (k == Kind.FULL && e != null && !e.wifi) {   // 4.4 (R2): the end is kept, so a run that ended while nobody looked (a boot, the app closed) is still said
             try { host.store().put(END_FILE, (e.bad ? "bad" : "ok") + "\n" + e.text + "\n"); } catch (IOException ignored) { }

@@ -188,8 +188,8 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 <div class="tx"><span data-i="kbd"></span><input id="txt" dir="auto" maxlength="120" enterkeyhint="send" placeholder="اكتب على التلفزيون…" aria-label="نص للتلفزيون"><button id="txtGo" class="gold" data-i="send" aria-label="أرسل"><span class="sr">أرسل</span></button></div>
 <div class="row"><input id="dd" type="date" aria-label="يوم المهمة"><input id="tt" type="time" aria-label="وقت المهمة"></div>
 <div class="row"><div id="modes" role="group" aria-label="طريقة الكتابة"><button data-mode="replace" class="on">استبدال</button><button data-mode="append">إضافة</button></div><button id="txtSearch" data-i="search">بحث</button></div>
-<div id="svcNote" class="note warn hidden"><div>فعّل إضافات تلفزيونك من إعدادات التلفزيون عشان تكتب في التطبيقات الثانية</div><div>الإعدادات ← إمكانية الوصول ← إضافات تلفزيونك</div></div>
-<details><summary>وين يروح النص؟</summary><p>النص ينكتب في الخانة المفتوحة، وإذا كانت شاشة المهام مفتوحة ينضاف كمهمة. وفي التطبيقات الثانية ينكتب بعد ما تفعّل خدمة إمكانية الوصول. بدونها أندرويد ما يخلّي تطبيق يكتب داخل تطبيق ثاني، فننسخ النص على التلفزيون.</p></details>
+<div id="svcNote" class="note warn hidden"><div>فعّل إضافات تلفزيونك من إعدادات التلفزيون عشان تكتب في التطبيقات الثانية</div><div>الإعدادات ← تسهيل الاستخدام ← إضافات تلفزيونك</div></div>
+<details><summary>وين يروح النص؟</summary><p>النص ينكتب في الخانة المفتوحة، وإذا كانت شاشة المهام مفتوحة ينضاف كمهمة. وفي التطبيقات الثانية ينكتب بعد ما تفعّل خدمة تسهيل الاستخدام. بدونها أندرويد ما يخلّي تطبيق يكتب داخل تطبيق ثاني، فننسخ النص على التلفزيون.</p></details>
 <div class="card" id="msgCard">
 <div class="ch"><span class="ic" data-i="msg"></span><h2>على الشاشة</h2></div>
 <input id="msgT" dir="auto" maxlength="200" placeholder="اكتب رسالة للتلفزيون" aria-label="رسالة للتلفزيون">
@@ -380,7 +380,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 	var STK = 'التحكم في التطبيقات الثانية متوقف: خدمة تلفزيونك مفعّلة لكن التلفزيون أوقفها بعد التحديث. أعد تشغيل التلفزيون مرة.';
 	var MSG = {
 		a11y_stuck: STK,
-		other_app: 'فيه تطبيق ثاني على الشاشة: فعّل إضافات تلفزيونك من إمكانية الوصول في التلفزيون عشان توصله الأزرار. الصوت وتشغيل/إيقاف تشتغل دايم.',
+		other_app: 'فيه تطبيق ثاني على الشاشة: فعّل إضافات تلفزيونك من تسهيل الاستخدام في التلفزيون عشان توصله الأزرار. الصوت وتشغيل/إيقاف تشتغل دايم.',
 		other_app_limited: 'ما قدرنا نحرك التركيز أو نضغط في هذا التطبيق الآن. جرّب رجوع أو افتح ما تريد بريموت التلفزيون.',
 		message_shown: 'ظهرت على التلفزيون ✓',
 		message_off: 'رسائل الجوال موقوفة.',
@@ -584,7 +584,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		$('svcNote').classList.toggle('hidden', !!s.a11y_stuck || !(svcOff || (fore && s.typing_service === false)));
 		fn.textContent = s.a11y_stuck ? STK : s.dpad_everywhere ? 'الأسهم والاختيار والرجوع والرئيسية تعمل في التطبيق الذي أمامك'
 			: s.keys_everywhere ? 'الرجوع والرئيسية تعمل في كل التطبيقات؛ الأسهم والاختيار تحتاج أندرويد ١٣ أو خدمة إضافات تلفزيونك'
-			: 'فيه تطبيق ثاني على الشاشة. فعّل إضافات تلفزيونك (الإعدادات ← إمكانية الوصول) عشان تشتغل فيه الأسهم والاختيار والرجوع والرئيسية. الصوت وتشغيل/إيقاف تشتغل دايم.';
+			: 'فيه تطبيق ثاني على الشاشة. فعّل إضافات تلفزيونك (الإعدادات ← تسهيل الاستخدام) عشان تشتغل فيه الأسهم والاختيار والرجوع والرئيسية. الصوت وتشغيل/إيقاف تشتغل دايم.';
 		var lab = live ? 'الأذان الآن' + (s.adhan_prayer ? ': ' + s.adhan_prayer : '') : playLabel(s);
 		$('now').classList.toggle('hidden', !lab); $('nowT').textContent = lab;
 		$('nowS').textContent = live ? 'على التلفزيون الآن' : p.source === 'radio' ? 'بث مباشر' : 'يُتلى الآن على التلفزيون';

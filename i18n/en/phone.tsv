@@ -33,9 +33,9 @@
 إضافة	Add
 بحث	Search
 فعّل إضافات تلفزيونك من إعدادات التلفزيون عشان تكتب في التطبيقات الثانية	To type in other apps, turn on UrTV Extras in the TV’s settings
-الإعدادات ← إمكانية الوصول ← إضافات تلفزيونك	Settings → Accessibility → UrTV Extras
+الإعدادات ← تسهيل الاستخدام ← إضافات تلفزيونك	Settings → Accessibility → UrTV Extras
 وين يروح النص؟	Where does the text go?
-النص ينكتب في الخانة المفتوحة، وإذا كانت شاشة المهام مفتوحة ينضاف كمهمة. وفي التطبيقات الثانية ينكتب بعد ما تفعّل خدمة إمكانية الوصول. بدونها أندرويد ما يخلّي تطبيق يكتب داخل تطبيق ثاني، فننسخ النص على التلفزيون.	It goes into the open text box, or becomes a task when Tasks is open. In other apps it is typed once you turn on the accessibility service. Without it Android doesn’t let one app type into another, so we copy the text on the TV.
+النص ينكتب في الخانة المفتوحة، وإذا كانت شاشة المهام مفتوحة ينضاف كمهمة. وفي التطبيقات الثانية ينكتب بعد ما تفعّل خدمة تسهيل الاستخدام. بدونها أندرويد ما يخلّي تطبيق يكتب داخل تطبيق ثاني، فننسخ النص على التلفزيون.	It goes into the open text box, or becomes a task when Tasks is open. In other apps it is typed once you turn on the accessibility service. Without it Android doesn’t let one app type into another, so we copy the text on the TV.
 ابحث في تطبيقات التلفزيون	Search TV apps
 المفضلة	Favorites
 بنفس ترتيب التلفزيون	Same order as the TV
@@ -85,7 +85,7 @@
 تأكيد	Confirm
 الوضع الداكن	Dark mode
 التحكم في التطبيقات الثانية متوقف: خدمة تلفزيونك مفعّلة لكن التلفزيون أوقفها بعد التحديث. أعد تشغيل التلفزيون مرة.	Control of other apps is stopped: the Your TV service is on, but the TV stopped it after the update. Restart the TV once.
-فيه تطبيق ثاني على الشاشة: فعّل إضافات تلفزيونك من إمكانية الوصول في التلفزيون عشان توصله الأزرار. الصوت وتشغيل/إيقاف تشتغل دايم.	Another app is on screen: turn on UrTV Extras in the TV’s accessibility settings so the buttons reach it. Volume and Play/Pause always work.
+فيه تطبيق ثاني على الشاشة: فعّل إضافات تلفزيونك من تسهيل الاستخدام في التلفزيون عشان توصله الأزرار. الصوت وتشغيل/إيقاف تشتغل دايم.	Another app is on screen: turn on UrTV Extras in the TV’s accessibility settings so the buttons reach it. Volume and Play/Pause always work.
 ما قدرنا نحرك التركيز أو نضغط في هذا التطبيق الآن. جرّب رجوع أو افتح ما تريد بريموت التلفزيون.	We couldn’t move or press in this app just now. Try Back, or use the TV remote.
 شاشة السماح ما تتحرك من الجوال، استخدم الريموت.	The permission screen can’t be used from the phone. Use the remote.
 ما ضبطت.	That didn’t work.
@@ -173,7 +173,7 @@
 بقي\u0020	Time left:\u0020
 الأسهم والاختيار والرجوع والرئيسية تعمل في التطبيق الذي أمامك	Arrows, OK, Back and Home work in the app on screen
 الرجوع والرئيسية تعمل في كل التطبيقات؛ الأسهم والاختيار تحتاج أندرويد ١٣ أو خدمة إضافات تلفزيونك	Back and Home work in every app. Arrows and OK need Android 13 or the UrTV Extras service
-فيه تطبيق ثاني على الشاشة. فعّل إضافات تلفزيونك (الإعدادات ← إمكانية الوصول) عشان تشتغل فيه الأسهم والاختيار والرجوع والرئيسية. الصوت وتشغيل/إيقاف تشتغل دايم.	Another app is on screen. Turn on UrTV Extras (Settings → Accessibility) so the arrows, OK, Back and Home work in it. Volume and Play/Pause always work.
+فيه تطبيق ثاني على الشاشة. فعّل إضافات تلفزيونك (الإعدادات ← تسهيل الاستخدام) عشان تشتغل فيه الأسهم والاختيار والرجوع والرئيسية. الصوت وتشغيل/إيقاف تشتغل دايم.	Another app is on screen. Turn on UrTV Extras (Settings → Accessibility) so the arrows, OK, Back and Home work in it. Volume and Play/Pause always work.
 الأذان الآن	Adhan now
 على التلفزيون الآن	On the TV now
 بث مباشر	Live

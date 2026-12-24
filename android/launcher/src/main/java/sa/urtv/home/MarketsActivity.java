@@ -1283,7 +1283,7 @@ public class MarketsActivity extends Activity {
             })));
         } else if (!code.startsWith("^")) {
             boolean listed = watchlist().contains(code);
-            made.add(button(listed ? S.t("أزل من قائمتي") : S.t("أضف إلى قائمتي"), true, v -> { d.dismiss(); toggleWatch(code); }));
+            made.add(button(listed ? S.t("شيله من قائمتي") : S.t("أضف إلى قائمتي"), true, v -> { d.dismiss(); toggleWatch(code); }));
         }
         String key = barKey(code);
         if (key != null) {
