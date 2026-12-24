@@ -99,7 +99,16 @@ public final class HomeWatchRun {
               && !HomeWatch.toldOurs(true, lx, lx + ".apps.YourAppsActivity", own, saver, pk));
         int late = 0;
         for (int ms : HomeWatch.LOOKS_MS) if (ms >= 5_500) late++;
-        check("R-705: Android 11 and older hold a maker's home back for 5 s after Home: two looks come after that", late >= 2 && HomeWatch.LOOKS_MS[0] <= 1_500 && HomeWatch.LOOK_REST_MS > HomeWatch.SURE_MS);
+        check("R-705: Android 11 and older hold a maker's home back for 5 s after Home: two looks come after that", late >= 2 && HomeWatch.LOOKS_MS[0] <= 1_500);
+        HomeWatch pins = new HomeWatch(), person = new HomeWatch();
+        int brought = 0;
+        for (int i = 0; i < 20 && !pins.paused(100_000 + i * 2_200L); i++) if (pins.untold(true, true, true, lx, pk, 100_000 + i * 2_200L) && pins.lookBring(100_000 + i * 2_200L)) brought++;
+        check("R-711: a firmware that pins its home is brought away by the looks five times, then the watch steps aside (never a circle)", brought == 5 && pins.paused(100_000 + 5 * 2_200L) && !pins.untold(true, true, true, lx, pk, 100_000 + 5 * 2_200L));
+        boolean every = true;
+        for (int i = 0; i < 40; i++) every &= person.untold(true, true, true, lx, pk, 100_000 + i * 7_000L) && person.lookBring(100_000 + i * 7_000L);
+        check("R-711: a person who presses Home again and again on a TV whose maker's home comes 5 s late gets ours every time", every);
+        check("R-711: a page of the TV's own home fills the screen; a list of sources or a quick menu opened over ours does not, and is left alone",
+              HomeWatch.fills(1920, 1080, 1920, 1080) && HomeWatch.fills(1920, 1008, 1920, 1080) && !HomeWatch.fills(480, 1080, 1920, 1080) && !HomeWatch.fills(1920, 300, 1920, 1080) && !HomeWatch.fills(0, 0, 1920, 1080));
         u.aside(6_000);
         check("R-702: the person asked for the TV's own home: it stays", !u.untold(true, true, true, lx, pk, 7_500) && u.untold(true, true, true, lx, pk, 6_000 + HomeWatch.PAUSE_MS));
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");

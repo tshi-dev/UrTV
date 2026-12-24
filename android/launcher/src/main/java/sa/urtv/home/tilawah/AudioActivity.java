@@ -202,7 +202,7 @@ public class AudioActivity extends RowScreen {
             final String why = a.item != null && !pick && useAs != null ? AudioUse.set(this, a.item, useAs) : null;
             runOnUiThread(() -> {
                 if (isFinishing()) return;
-                if (a.item == null) { toast(AudioStore.refusal(this, a.why)); return; }
+                if (a.item == null) { toast(sa.urtv.home.Digits.of(AudioStore.refusal(this, a.why).replace(".0 MB", " MB"))); return; }
                 while (pagesAboveFirst()) back();
                 refresh();
                 if (pick) { hand(a.item); return; }

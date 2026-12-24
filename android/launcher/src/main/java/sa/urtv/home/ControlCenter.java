@@ -699,6 +699,9 @@ final class ControlCenter {
         return t;
     }
 
+    /** R-711: one line that may shrink (setAutoSizeText…): Android looks at the width only when the text is not a «single line» one */
+    private static void fits(TextView t) { t.setSingleLine(false); t.setMaxLines(1); }
+
     // ---------------------------------------------------------------- the cells
 
     /** One focusable thing in the panel; its fill comes in over FOCUS_MS when it has the focus, solid, with the look's ink over it. */
@@ -768,8 +771,9 @@ final class ControlCenter {
                 TextView note = text(S.t("يحتاج تفعيل"), 11, ACCENT, "sans-serif");
                 note.setGravity(Gravity.CENTER);
                 note.setPadding(dp(2), 0, dp(2), 0);
+                fits(note);
                 note.setAutoSizeTextTypeUniformWithConfiguration(8, 11, 1, TypedValue.COMPLEX_UNIT_SP);
-                addView(note, new LayoutParams(-1, -2));
+                addView(note, new LayoutParams(-1, Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 18, act.getResources().getDisplayMetrics()))));
             }
             circle.setShape(GradientDrawable.OVAL);
         }
@@ -781,8 +785,9 @@ final class ControlCenter {
             glyph = icon(item.icon, 24);
             addView(glyph, new LayoutParams(dp(24), dp(24)));
             name = text(item.name, 16, TEXT, "sans-serif-medium");
+            fits(name);
             name.setAutoSizeTextTypeUniformWithConfiguration(11, 16, 1, TypedValue.COMPLEX_UNIT_SP);   // the title shrinks to fit before it is cut («إعدادات تلفزيونك» in a 280 dp panel)
-            LayoutParams nlp = new LayoutParams(0, -2, 1f);
+            LayoutParams nlp = new LayoutParams(0, -1, 1f);
             nlp.setMarginStart(dp(12));
             addView(name, nlp);
             value = text(item.value, 13, SUB, "sans-serif");
@@ -813,8 +818,9 @@ final class ControlCenter {
             glp.setMarginStart(dp(12));
             addView(glyph, glp);
             name = text(item.name, 16, TEXT, "sans-serif-medium");
+            fits(name);
             name.setAutoSizeTextTypeUniformWithConfiguration(11, 16, 1, TypedValue.COMPLEX_UNIT_SP);
-            LayoutParams nlp = new LayoutParams(0, -2, 1f);
+            LayoutParams nlp = new LayoutParams(0, -1, 1f);
             nlp.setMarginStart(dp(12));
             addView(name, nlp);
             chevron2 = icon(R.drawable.ic_chevron, 16);   // the two arrows shown on the focused row, in the order of the keys: «˄» (Right in Arabic) then «˅»

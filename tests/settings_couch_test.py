@@ -43,8 +43,10 @@ check("R-706: the lit row and the lit section grow inside their boxes: their rou
       "list.setClipToPadding(false);   // R-706" in st and "if (grow > 0) { side.setPadding(grow, 0, grow, side.getPaddingBottom()); side.setClipToPadding(false); }" in st and "if (grow > 0) column.setClipChildren(false);" in st
       and num("SIDE") * (num("SEC_SCALE") - 1) / 2 <= num("SIDE_GROW") and (107.75 - num("SIDE") - num("GAP")) * (num("ROW_SCALE") - 1) / 2 <= num("PAD"))
 check("R-707: a row and a section are lit only while their own window has the keys: under a question the row it came from is plain",
-      "private static final int[] LIT = {android.R.attr.state_focused, android.R.attr.state_window_focused};" in cs and cs.count("android.R.attr.state_focused") == 1 and "s.addState(LIT, " in cs and "new int[][] {LIT, " in cs
+      "static final int[] LIT = {android.R.attr.state_focused, android.R.attr.state_window_focused};" in cs and cs.count("android.R.attr.state_focused") == 1 and "s.addState(LIT, " in cs and "new int[][] {LIT, " in cs
       and "boolean focused = hasWindowFocus() && (" in cs)
+check("R-711: the wide cards of the tvOS look (search, Zadhm's line) are lit by the same rule as their words, so a word is never white on white under a question",
+      "bg.addState(CouchStyle.LIT, box(CouchStyle.WHITE));" in (APP / "TvosHub.java").read_text(encoding="utf-8") and "new int[] {android.R.attr.state_focused}" not in (APP / "TvosHub.java").read_text(encoding="utf-8"))
 check("…its colours: the home's scene blurred under a veil that leaves a third of its light, rows 8.5 % white, the shown section 15 %, the value 70 %, the focus white with #16141c, the toggle's green #32c75f",
       "SHEET = 0xA8100E14" in cs and "ROW = 0x16FFFFFF" in cs and "SEC_ON = 0x26FFFFFF" in cs and "VALUE = 0xB3FFFFFF" in cs and "INK = 0xFF16141C" in cs and "GREEN = 0xFF32C75F" in cs)
 check("…its focus: x1.02 and a shadow, in 200 ms on cubic-bezier(.2,.8,.2,1)",

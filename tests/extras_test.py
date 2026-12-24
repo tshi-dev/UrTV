@@ -144,13 +144,17 @@ check("4.4: dock.sh extras-setup reads Android's Bound services after writing th
 check("4.4 review F9: the offer asks the add-on on a thread when it resumes and looks again on the UI thread when it answers (not only the kept answer)",
       "protected void onResume() {" in act and 'new Thread(() -> { Extras.askNow(); runOnUiThread(() -> { if (!isFinishing() && !isDestroyed()) refresh(); }); }, "extras-offer").start();' in act.split("protected void onResume() {")[1].split("}\n\n")[0] + "}")
 svc = (ROOT / "android/extras/src/main/java/sa/urtv/home/ExtrasA11yService.java").read_text(encoding="utf-8")
+watch_src = (ROOT / "android/launcher/src/main/java/sa/urtv/home/HomeWatch.java").read_text(encoding="utf-8")
 look = svc[svc.index("    private void lookBrought(final String before) {"):].split("\n    }\n")[0]
-check("R-702: after a bring the front is looked at again, off the screen's thread, only its package; it is seen twice before ours comes, and no look is left when the screen goes off or the service ends",
-      "for (int ms : HomeWatch.LOOKS_MS) main.postAtTime(() -> lookBrought(null), BROUGHT_LOOK," in svc and "LOOKS.execute(" in look and "watch.untold(" in look and "if (seen.equals(before)) { if (bringOurs(25)) lookedAt =" in look and "else if (before == null) main.postAtTime(() -> lookBrought(seen), BROUGHT_LOOK," in look
+check("R-702: after a bring the front is looked at again, off the screen's thread, only its package and its size; it is seen twice before ours comes, and no look is left when the screen goes off or the service ends",
+      "for (int ms : HomeWatch.LOOKS_MS) main.postAtTime(() -> lookBrought(null), BROUGHT_LOOK," in svc and "LOOKS.execute(" in look and "watch.untold(" in look and "if (seen.equals(before)) { if (watch.lookBring(System.currentTimeMillis())) bringOurs(25); }" in look and "else if (before == null) main.postAtTime(() -> lookBrought(seen), BROUGHT_LOOK," in look
       and "getText" not in look and svc.count("main.removeCallbacksAndMessages(BROUGHT_LOOK);") == 3)
 event = svc[svc.index("    @Override public void onAccessibilityEvent("):].split("\n    }\n")[0]
 later = svc[svc.index("    private void lookLater() {"):].split("\n    }\n")[0]
-check("R-705: every coming of our home (by Android's Home too) starts the looks, not only our own bring; ours that came by a look starts none for a while, and a TV without a home of its own is never looked at",
-      "HomeWatch.ours(pkg, cls, HOME_PKG, SAVER_PKG)) lookLater();" in event and event.count("lookLater();") == 2 and "toldOurs = HomeWatch.toldOurs(toldOurs, pkg, cls," in event
-      and "stockPackages.isEmpty() || lookedAt > 0 && up - lookedAt < HomeWatch.LOOK_REST_MS" in later and "if (running != this || !toldOurs || !watchOn(this) || !mayTake() || !screenOn()) return;" in look)
+check("R-705: every coming of our home (by Android's Home too) starts the looks, not only our own bring; and a TV without a home of its own is never looked at",
+      "HomeWatch.ours(pkg, cls, HOME_PKG, SAVER_PKG)) lookLater();" in event and event.count("lookLater();") == 3 and "toldOurs = HomeWatch.toldOurs(toldOurs, pkg, cls," in event
+      and "if (stockPackages.isEmpty()) return;" in later and "if (running != this || !toldOurs || !watchOn(this) || !mayTake() || !screenOn()) return;" in look)
+check("R-711: a window of the TV's home without a name starts the looks too when none is waiting (it never puts off the ones that are); a window smaller than the screen is not the TV's home; our add-on installed anew counts afresh",
+      "else if (toldOurs && stockPackages.contains(pkg) && !main.hasMessages(0, BROUGHT_LOOK)) lookLater();" in event and "if (HomeWatch.fills(r.width(), r.height(), d.widthPixels, d.heightPixels)) top = " in look
+      and "java.util.Arrays.fill(lookBrings, 0);" in watch_src.split("void reset() {")[1].split("\n    }")[0])
 sys.exit(1 if failed else 0)

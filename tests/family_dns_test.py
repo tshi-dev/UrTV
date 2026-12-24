@@ -42,7 +42,7 @@ check("off with no record: NOTHING_TO_RESTORE and nothing touched", out[10] == "
 check("status: off, on (by us), unknown when unreadable; on by someone else is left alone",
       out[11] == "off (none) | on (us) | unknown (none) | on (other) | ALREADY_ON_BY_OTHER 0 true", out[11])
 check("a record that cannot be saved: nothing written", out[12] == "NOT_RECORDED 0", out[12])
-check("Arabic copy for the row", out[13] == "ما قدرنا نوصل لخدمة الحماية، ما تغيّر شي | الإنترنت وقف فرجّعنا الإعداد القديم | يحتاج تفعيل من الكمبيوتر", out[13])
+check("Arabic copy for the row", out[13] == "ما قدرنا نوصل لخدمة الحماية، ما تغيّر شي | الإنترنت وقف فرجّعنا الإعداد القديم | ينقصه إذن، اضغط مرة ثانية", out[13])
 check("API below 28: UNSUPPORTED, nothing written, status never ON, supported=no",
       out[14] == "UNSUPPORTED 0 true false off (none) true", out[14])
 check("Private DNS never validated (cached DNS): REVERTED, originals back, record and flag cleared", out[15] == "REVERTED opportunistic/x.example true 0", out[15])
@@ -83,6 +83,15 @@ check("DockReceiver answers: off at once, on 'started (on)', status ends with su
 check("manifest: the permission is declared and DockReceiver takes FAMILY_DNS",
       "android.permission.WRITE_SECURE_SETTINGS" in (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
       and 'sa.urtv.home.FAMILY_DNS' in (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8"))
+page = (ROOT / "android/launcher/src/main/java/sa/urtv/home/FamilyDnsActivity.java").read_text(encoding="utf-8")
+hook = (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupHook.java").read_text(encoding="utf-8")
+engine = (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/SetupEngine.java").read_text(encoding="utf-8")
+ask = page[page.index("    private void askPermission() {"):].split("\n    }\n")[0]
+check("R-712: the switch without its permission asks the TV for it over the app's own adb, off the UI thread, and goes on when it came; a TV that refuses, and one whose adb does not answer, are told apart; no computer's command on the page",
+      "canWriteSecure()) { askPermission(); return; }" in page and "new Thread(() -> {" in ask and "SetupHook.askSecure(app)" in ask and "if (can) toggle(); else refresh();" in ask
+      and "yes == null ? NO_WAY : REFUSED" in ask and "dock.sh" not in page.split("public class")[1] and '"pm grant " + c.getPackageName() + " android.permission.WRITE_SECURE_SETTINGS"' in hook)
+check("R-712: only the person's press gives it (docs/FEATURES.md promises so): the setup never does, and nothing else asks for it",
+      "WRITE_SECURE_SETTINGS" not in engine and sum(p.read_text(encoding="utf-8").count("askSecure(") for p in (ROOT / "android").glob("*/src/main/java/**/*.java")) == 2)
 check("the check fails and the old values cannot go back: RESTORE_FAILED (not REVERTED), our values still on, record and flag kept",
       out[23] == "RESTORE_FAILED hostname/family.adguard-dns.com true true", out[23])
 check("the partial write that cannot be undone: RESTORE_FAILED, record and flag kept", out[24] == "RESTORE_FAILED true true", out[24])

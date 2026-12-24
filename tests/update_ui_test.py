@@ -38,6 +38,8 @@ check("PhoneUpdater only counts bytes for the bar (read-only: progress(), told a
 check("the picture hook is for debug builds: the extra is read only when BuildConfig.DEBUG, the receiver lives in src/debug",
       "if (BuildConfig.DEBUG) preview = getIntent().getStringExtra(\"preview\");" in ua and "extends Activity" in text(ROOT / "android/launcher/src/debug/java/sa/urtv/home/DebugUpdateShot.java")
       and "DebugUpdateShot" not in text(ROOT / "android/launcher/src/main/AndroidManifest.xml"))
+check("R-712: the picture asked for with «failed» is the page of a failed update (its status is «error»), not the page before any check",
+      'm.put("status", preview.equals("failed") ? "error" : preview);' in ua and 'm.put("reason", "failed");' in ua)
 wf = text(ROOT / ".github/workflows/update-shots.yml")
 sh = text(ROOT / ".github/screens/update_shots.sh")
 check("a picture is taken only while UpdateActivity is the resumed activity (else the script fails), and only a successful run commits, and only all 100 pictures (72, 14 of the redesigned setup, 4 of the control center, 2 of the home's stand-in picture, 4 of the «تلفزيونك» entry and 4 of «الوضع البسيط»)",

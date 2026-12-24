@@ -67,7 +67,7 @@ final class CouchStyle {
     static android.view.animation.Interpolator ease() { return Motion.ease(); }   // couch-tv's cubic-bezier(.2,.8,.2,1), the same everywhere
 
     /** R-707: lit only while this window has the keys: under a question the row it came from stood out white past the question's round corner */
-    private static final int[] LIT = {android.R.attr.state_focused, android.R.attr.state_window_focused};
+    static final int[] LIT = {android.R.attr.state_focused, android.R.attr.state_window_focused};
 
     /** a card: white when focused, else `rest` (a section: SEC_ON when it is the one shown) */
     Drawable card(int rest, int selected, float radius) {

@@ -511,6 +511,7 @@ public class ExtrasA11yService extends AccessibilityService {
             return;
         }
         if (cls != null && !cls.startsWith("android.") && HomeWatch.ours(pkg, cls, HOME_PKG, SAVER_PKG)) lookLater();   // R-705
+        else if (toldOurs && stockPackages.contains(pkg) && !main.hasMessages(0, BROUGHT_LOOK)) lookLater();   // R-711: a window of the TV's home without a name, long after ours came: the one with the name may be lost
         boolean front = pkg.equals(HOME_PKG);
         if (front && cls != null && cls.equals(HOME_PKG + ".MainActivity")) pinWatch.ended(pinWatch.unsure());   // it closed its session as it came up (MainActivity.onResume)
         if (pinWatch.on() && !pkg.equals(getPackageName())) {   // 4.4: no PIN or no locked app: nothing here
@@ -552,31 +553,35 @@ public class ExtrasA11yService extends AccessibilityService {
     }
 
     private static final Object BROUGHT_LOOK = new Object();
-    /** R-705: as far as we were told ours is in front ({@link HomeWatch#toldOurs}); when a look last brought ours */
+    /** R-705: as far as we were told ours is in front ({@link HomeWatch#toldOurs}) */
     private boolean toldOurs;
-    private long lookedAt;
 
     /** R-702, R-705: ours came to the front, by us or by Android: is it still there a moment later? */
     private void lookLater() {
+        if (stockPackages.isEmpty()) return;
         long up = android.os.SystemClock.uptimeMillis();
-        if (stockPackages.isEmpty() || lookedAt > 0 && up - lookedAt < HomeWatch.LOOK_REST_MS) return;
         main.removeCallbacksAndMessages(BROUGHT_LOOK);
         for (int ms : HomeWatch.LOOKS_MS) main.postAtTime(() -> lookBrought(null), BROUGHT_LOOK, up + ms);
     }
 
-    /** R-702: is the TV's own home in front though as far as we were told ours is? Ours again. Only the package of the window in front is read. Seen twice, {@link HomeWatch#SURE_MS} apart: the word of a window the person just opened is that late */
+    /** R-702: is the TV's own home in front though as far as we were told ours is? Ours again. Only the package and the size of the window in front are read. Seen twice, {@link HomeWatch#SURE_MS} apart: the word of a window the person just opened is that late */
     private void lookBrought(final String before) {
         if (running != this || !toldOurs || !watchOn(this) || !mayTake() || !screenOn()) return;
         LOOKS.execute(() -> {
             String top = null;
             try {
                 AccessibilityNodeInfo root = getRootInActiveWindow();
-                if (root != null && root.getPackageName() != null) top = root.getPackageName().toString();
+                if (root != null && root.getPackageName() != null) {
+                    android.graphics.Rect r = new android.graphics.Rect();
+                    root.getBoundsInScreen(r);
+                    android.util.DisplayMetrics d = getResources().getDisplayMetrics();
+                    if (HomeWatch.fills(r.width(), r.height(), d.widthPixels, d.heightPixels)) top = root.getPackageName().toString();
+                }
             } catch (RuntimeException ignored) { }
             final String seen = top;
             main.post(() -> {
                 if (running != this || !watch.untold(watchOn(this) && mayTake(), oursChosen() || wanted(this), toldOurs, seen, stockPackages, System.currentTimeMillis())) return;
-                if (seen.equals(before)) { if (bringOurs(25)) lookedAt = android.os.SystemClock.uptimeMillis(); }
+                if (seen.equals(before)) { if (watch.lookBring(System.currentTimeMillis())) bringOurs(25); }
                 else if (before == null) main.postAtTime(() -> lookBrought(seen), BROUGHT_LOOK, android.os.SystemClock.uptimeMillis() + HomeWatch.SURE_MS);
             });
         });

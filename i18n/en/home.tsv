@@ -232,7 +232,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 وقف التحكم من الجوال: ما اتصل أي جوال.	Phone control stopped: no phone connected.
 تصفية المواقع مفعّلة	Site filter is on
 الحماية شغّالة من قبل بإعداد ثاني، ما غيّرنا شي	Protection was already on with another setting, nothing changed
-يحتاج تفعيل من الكمبيوتر	Needs to be enabled from the computer
+ينقصه إذن، اضغط مرة ثانية	A permission is missing, press again
 ما قدرنا نوصل لخدمة الحماية، ما تغيّر شي	Couldn’t reach the protection service, nothing changed
 ما قدرنا نقرأ إعداد التلفزيون الحالي، ما تغيّر شي	Couldn’t read the TV’s current setting, nothing changed
 ما قدرنا نحفظ الإعداد القديم، ما تغيّر شي	Couldn’t save the old setting, nothing changed
@@ -249,7 +249,11 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 تصفية المواقع (DNS)	Site filter (DNS)
 الإعداد القديم يرجع لحاله وقت الفحص بس (٢٠ ثانية). بعدها توقّفها من هنا، حتى بدون إنترنت.	The old setting comes back by itself only during the check (20 seconds). After that you turn it off here, even without internet.
 غير متاح	Not available
-اطلب من مساعدك يشغّل: optimize/dock.sh familydns grant	Ask your assistant to run: optimize/dock.sh familydns grant
+أول مرة بس: إذا سألك التلفزيون عن تصحيح USB اختر السماح.	First time only: if the TV asks about USB debugging, choose Allow.
+نطلب الإذن من التلفزيون…	Asking the TV for permission…
+ما قدرنا ناخذ الإذن من التلفزيون	We couldn’t get the permission from the TV
+شغّل إعداد تلفزيوني مرة، وجرّب من هنا.	Run Your TV setup once, then try from here.
+تلفزيونك ما يسمح بهالإذن	This TV doesn’t allow this permission
 جاري الفحص…	Checking…
 انتظر	Wait
 مفعّلة من الكمبيوتر، أوقفها من هناك	Turned on from the computer, turn it off there

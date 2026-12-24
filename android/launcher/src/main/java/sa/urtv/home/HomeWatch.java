@@ -73,8 +73,29 @@ final class HomeWatch {
      */
     static final int[] LOOKS_MS = {1_500, 4_000, 6_000, 8_500};
     static final int SURE_MS = 400;
-    /** R-705: ours that came by such a look starts no new looks for this long: a firmware that pins its home gets the looks of one coming, never a circle */
-    static final int LOOK_REST_MS = 3_000;
+    /** R-711: ours brought by a look so many times in so long is a firmware that pins its home (a person's own presses of Home come 7 s apart at the soonest there): the watch steps aside, as in a fight */
+    static final int LOOK_BRINGS = 6;
+    static final long LOOK_WINDOW_MS = 30_000;
+    private final long[] lookBrings = new long[LOOK_BRINGS - 1];
+
+    /** a look is about to bring ours: may it? */
+    boolean lookBring(long now) {
+        int recent = 0, oldest = 0;
+        for (int i = 0; i < lookBrings.length; i++) {
+            if (lookBrings[i] > 0 && now - lookBrings[i] < LOOK_WINDOW_MS) recent++;
+            if (lookBrings[i] < lookBrings[oldest]) oldest = i;
+        }
+        if (recent == lookBrings.length) {
+            pausedUntil = now + PAUSE_MS;
+            java.util.Arrays.fill(lookBrings, 0);
+            return false;
+        }
+        lookBrings[oldest] = now;
+        return true;
+    }
+
+    /** R-711: a window of {@code w} x {@code h} is a page of the TV's own home; a smaller one is something the person opened over ours (a list of sources, a quick menu), which has no name of its own either */
+    static boolean fills(int w, int h, int screenW, int screenH) { return w >= screenW * 0.9f && h >= screenH * 0.9f; }
 
     /** our home, or the screensaver's welcome over it */
     static boolean ours(String pkg, String cls, String home, String saver) {
@@ -118,6 +139,7 @@ final class HomeWatch {
         openingUntil = 0;
         lastBurst = 0;
         java.util.Arrays.fill(brings, 0);
+        java.util.Arrays.fill(lookBrings, 0);
     }
 
     /** the packages of the stock homes' HOME activities ("package/class") */
