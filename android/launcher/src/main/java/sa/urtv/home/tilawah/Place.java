@@ -67,6 +67,12 @@ final class Place {
         return new Place(f.lat, f.lng, f.tz, f.adj, f.pm, false);
     }
 
+    /** the last good place this app kept, and nobody is asked (the page after a failed home); null when none was ever read */
+    static Place kept(Context c) {
+        PlaceFragment f = PlaceFragment.parse(store(c).load());
+        return f == null ? null : new Place(f.lat, f.lng, f.tz, f.adj, f.pm, false);
+    }
+
     private static Place bundled(Context c) {
         return new Place(number(c.getString(R.string.latitude), 24.6877),
                 number(c.getString(R.string.longitude), 46.7219),

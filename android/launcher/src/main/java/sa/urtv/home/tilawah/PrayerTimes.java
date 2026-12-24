@@ -132,6 +132,9 @@ final class PrayerTimes {
     /** The next of the five prayers to show, looking at tomorrow when today's Isha has passed. One 20 seconds away is already «الآن». */
     static Next next(Context c) { return next(c, 30_000); }
 
+    /** The same for a place the caller already has. */
+    static Next next(Context c, Place place) { return next(c, 30_000, place); }
+
     /** The next prayer the adhan alarm is for: one still due even a second from now, so a refresh just before it keeps it. */
     static Next nextAlarm(Context c) { return next(c, 0, Place.get(c)); }
 
