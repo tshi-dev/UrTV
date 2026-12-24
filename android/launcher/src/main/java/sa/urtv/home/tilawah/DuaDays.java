@@ -15,6 +15,7 @@ final class DuaDays implements DuaRule.Days {
     private final DuaRule.Day[] cache = new DuaRule.Day[DuaRule.HORIZON + 2];   // -1 (yesterday) to HORIZON
     /** «فرق التاريخ الهجري» (4.4: the duas' Hijri date moves with the home's) */
     private final int hijriShift;
+    private final String fragment;
     private final Calendar start;
 
     DuaDays(Context c) {
@@ -22,7 +23,8 @@ final class DuaDays implements DuaRule.Days {
         this.place = Place.get(c);
         start = Calendar.getInstance(sa.urtv.home.ZoneFix.zone(place.tz), Locale.US);
         start.set(Calendar.HOUR_OF_DAY, 0); start.set(Calendar.MINUTE, 0); start.set(Calendar.SECOND, 0); start.set(Calendar.MILLISECOND, 0);
-        hijriShift = sa.urtv.home.HijriShift.fromFragment(this.c.getSharedPreferences("place", Context.MODE_PRIVATE).getString("fragment", null));
+        fragment = this.c.getSharedPreferences("place", Context.MODE_PRIVATE).getString("fragment", null);
+        hijriShift = sa.urtv.home.HijriShift.fromFragment(fragment);
     }
 
     @Override public DuaRule.Day day(int k) {
@@ -47,6 +49,8 @@ final class DuaDays implements DuaRule.Days {
             hy = h.get(android.icu.util.Calendar.EXTENDED_YEAR);
             hm = h.get(android.icu.util.Calendar.MONTH) + 1;
             hd = h.get(android.icu.util.Calendar.DAY_OF_MONTH);
+            int[] moved = sa.urtv.home.Eid.moved(c, fragment, d);   // 4.5: the family's answer to «العيد بكرة؟»: a thirtieth fast, or the Eid a day earlier
+            if (moved != null) { hy = moved[0]; hm = moved[1]; hd = moved[2]; }
         } catch (Throwable ignored) { }
         final Calendar day = d;
         cache[k + 1] = new DuaRule.Day(d.get(Calendar.DAY_OF_WEEK) - 1, d.get(Calendar.YEAR), d.get(Calendar.MONTH) + 1, d.get(Calendar.DAY_OF_MONTH),

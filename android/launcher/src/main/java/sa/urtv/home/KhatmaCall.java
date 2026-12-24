@@ -22,11 +22,12 @@ public final class KhatmaCall {
         final KhatmaRule.State state;
         /** names this TV already knows (the greeting's, the games'), for the first names of a khatma */
         final String[] known;
-        Got(Bundle b) {
+        Got(Bundle b, int shift, long said) {
             word = b.getString("word", "");
             past = KhatmaRule.past(b.getString("past"));
             who = b.getInt("who");
             state = KhatmaRule.parse(b.getString("state"));
+            state.goal = KhatmaDays.house(state.goal, shift, said);
             known = b.getStringArray("known") == null ? new String[0] : b.getStringArray("known");
         }
         boolean ok() { return word.equals(KhatmaRule.OK) || word.equals(KhatmaRule.SAME); }
@@ -39,7 +40,8 @@ public final class KhatmaCall {
         try {
             Bundle b = c.getContentResolver().call(Uri.parse("content://sa.urtv.screensaver.config"), "phone_khatma", how, in);
             if (b == null || b.getString("state") == null) return null;
-            Got g = new Got(b);
+            ConfigSnapshot cfg = ConfigSnapshot.known();
+            Got g = new Got(b, HijriShift.fromFragment(cfg == null ? null : cfg.fragment), Eid.said(c));
             if (KhatmaRule.OK.equals(g.word) && how != null) {   // the cards behind, and the TV's page when a phone changed it
                 ConfigSnapshot.expire();
                 c.sendBroadcast(new Intent(HomeCard.CHANGED).setPackage(c.getPackageName()));
@@ -68,15 +70,10 @@ public final class KhatmaCall {
     static String goal(Context c, String kind) {
         if ("month".equals(kind)) return KhatmaDays.month(today(c));
         if (!"ramadan".equals(kind)) return "";
-        try {
-            final android.icu.util.Calendar h = android.icu.util.Calendar.getInstance(android.icu.util.TimeZone.getTimeZone("UTC"), new android.icu.util.ULocale("en@calendar=islamic-umalqura"));
-            final boolean ours = "islamic-umalqura".equals(h.getType());
-            return KhatmaDays.ramadan(today(c), d -> {
-                if (!ours) return 0;
-                h.setTimeInMillis(d.toEpochDay() * 86_400_000L + 43_200_000L);
-                return h.get(android.icu.util.Calendar.MONTH) + 1;
-            });
-        } catch (RuntimeException e) { return ""; }
+        ConfigSnapshot cfg = config(c);
+        final int shift = HijriShift.fromFragment(cfg == null ? null : cfg.fragment);
+        final long said = Eid.said(c);
+        return KhatmaDays.ramadan(today(c), d -> EidRule.house(d.toEpochDay(), shift, said)[1]);   // this house's Ramadan
     }
 
     // ---------------------------------------------------------------- its words, the same on the page and (assets/phone/khatma.html) on the phone

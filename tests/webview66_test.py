@@ -36,7 +36,7 @@ check("flex gap: on an engine without it (before Chrome 84) the gaps become marg
 check("a size set from the script: clamp() only where the engine has it",
       "const CLAMP_OK = !!(window.CSS && CSS.supports && CSS.supports('width','clamp(1px,1px,1px)'));" in page and "(CLAMP_OK ? 'clamp(11px,.92vw,17px)' : oldLen('clamp(11px,.92vw,17px)'))" in page)
 check("the Hijri date: worked out in the page from Umm al-Qura's own months, with our month names; Intl only outside them, and only where its known day, month and year are right (4.4: Android 8 and 9 gave the year right and the month wrong)",
-      "function hijriDay(y, mo, d){" in page and "const HIJRI_INTL = " in page and "k.m === 7 && k.d === 13" in page and "const t = hijriOf(hijriAt(now))" in page and "HIJRI_OK" not in page
+      "function hijriDay(y, mo, d){" in page and "const HIJRI_INTL = " in page and "k.m === 7 && k.d === 13" in page and "const t = hijriToday()" in page and "const hijriToday = (add = 0) => { const p = riyadhParts(); return houseHijri(" in page and "HIJRI_OK" not in page
       and page.count("u-ca-islamic") == 1 and "'جمادى الأولى'" in page and "'ذو الحجة'" in page)
 if shutil.which("node"):
     fn = re.search(r"const UQ = .*?;", page).group(0) + "\nconst HIJRI_INTL = null;\n" + re.search(r"function hijriDay\(y, mo, d\)\{.*?\n\}", page, re.S).group(0)

@@ -5,13 +5,12 @@ import android.content.Context;
 import java.util.Calendar;
 import java.util.Locale;
 
-import sa.urtv.home.HijriShift;
+import sa.urtv.home.Eid;
 import sa.urtv.home.ZoneFix;
-import sa.urtv.home.ZoneIcu;
 
 /**
- * 4.5 «رمضان في البيت»: today in the person's city: the Hijri day (Umm al-Qura with their «فرق التاريخ الهجري», as the home's date and the duas) and the adhan's own times.
- * null when the city is not known (nothing was ever read of it) or the calendar is not there: no screen then, nothing is guessed.
+ * 4.5 «رمضان في البيت»: today in the person's city: the Hijri day as this house keeps it (Eid.house: Umm al-Qura, their «فرق التاريخ الهجري» and their answer to «العيد بكرة؟»,
+ * so a thirtieth day has its evening and an Eid has none) and the adhan's own times. null when the city is not known (nothing was ever read of it): no screen then, nothing is guessed.
  */
 public final class RamadanDay {
     public final int year, month, day, tomorrowsMonth;
@@ -36,22 +35,16 @@ public final class RamadanDay {
     public static RamadanDay of(Context c, String fragment, String placeFragment, long ticket) {
         try {
             Place place = Place.get(c, placeFragment, ticket);
-            return place.bundled ? null : of(place, PrayerTimes.today(c, place), HijriShift.fromFragment(fragment));
+            return place.bundled ? null : of(place, PrayerTimes.today(c, place), c, fragment);
         } catch (RuntimeException | LinkageError e) { return null; }
     }
 
-    private static RamadanDay of(Place place, PrayerTimes times, int shift) {
+    private static RamadanDay of(Place place, PrayerTimes times, Context c, String fragment) {
         Calendar noon = Calendar.getInstance(ZoneFix.zone(place.tz), Locale.US);
         noon.set(Calendar.HOUR_OF_DAY, 12); noon.set(Calendar.MINUTE, 0); noon.set(Calendar.SECOND, 0); noon.set(Calendar.MILLISECOND, 0);
         String date = String.format(Locale.US, "%04d-%02d-%02d", noon.get(Calendar.YEAR), noon.get(Calendar.MONTH) + 1, noon.get(Calendar.DAY_OF_MONTH));
-        int[] today = hijri(place, noon, shift), tomorrow = hijri(place, noon, shift + 1);
-        return new RamadanDay(today, tomorrow[1], times, date);
-    }
-
-    private static int[] hijri(Place place, Calendar noon, int days) {
-        android.icu.util.Calendar h = android.icu.util.Calendar.getInstance(ZoneIcu.of(place.tz), new android.icu.util.ULocale("en-u-ca-islamic-umalqura"));
-        h.setTime(HijriShift.date(noon, days));
-        return new int[] {h.get(android.icu.util.Calendar.EXTENDED_YEAR), h.get(android.icu.util.Calendar.MONTH) + 1, h.get(android.icu.util.Calendar.DAY_OF_MONTH)};
+        long n = Eid.dayOf(noon);
+        return new RamadanDay(Eid.house(c, fragment, n), Eid.house(c, fragment, n + 1)[1], times, date);
     }
 
     /** is the Maghrib adhan heard on this TV (the settings' page says when the cannon has nothing to go with) */

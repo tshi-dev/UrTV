@@ -27,7 +27,7 @@ if not shutil.which("javac"):
 first = datetime.date(2026, 1, 1)
 every = [str(first + datetime.timedelta(days=i)) for i in range(0, 1500)]
 with tempfile.TemporaryDirectory() as tmp:
-    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(SRC), str(ROOT / "tests/KhatmaDaysRun.java")], check=True)
+    subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(SRC), str(SRC.with_name("EidRule.java")), str(ROOT / "tests/KhatmaDaysRun.java")], check=True)
     out = subprocess.run(["java", "-cp", tmp, "sa.urtv.home.KhatmaDaysRun", *every], capture_output=True, text=True, check=True).stdout
 got = {l.split("\t")[0]: l.split("\t")[1:] for l in out.splitlines()}
 D = datetime.date.fromisoformat

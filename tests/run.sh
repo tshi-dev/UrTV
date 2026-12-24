@@ -698,5 +698,6 @@ python3 tests/focus_loop_test.py   # 4.4 Android 8.0: a focus chain that goes ro
 python3 tests/idle_keep_test.py   # R-400: the idle delay the person chose goes back at boot when the firmware reset it to «never» (Skyworth A11)
 python3 tests/ads_test.py   # 4.4 the two ads (docs/ADS.md): who sees them, one switch each, the remote, no movement while the Quran plays, no network
 python3 tests/iftar_test.py   # 4.5 «رمضان في البيت»: when the iftar's screen is up and what it counts, the cannon's rule, and the adhan that always comes
+python3 tests/one_calendar_test.py   # 4.5: the answer to «العيد بكرة؟» decides the day for the iftar's evening, its cannon, the khatma's goal and the date line, the home's rule and the page's side by side
 node tests/iftar_page.test.mjs   # 4.5: the same rule and screen on the screensaver, second by second
 python3 tests/iftar_cannon_test.py   # 4.5 «مدفع الإفطار»: the sound measured, and the service around it

@@ -19,6 +19,12 @@ final class KhatmaDays {
         return "m" + end;
     }
 
+    /** a goal as it was kept, said for this house: «إلى نهاية رمضان» ends with the Ramadan they fasted, whatever the calendar had said when it was chosen */
+    static String house(String goal, int shift, long said) {
+        if (goal == null || !goal.startsWith("r")) return goal;
+        try { return "r" + LocalDate.ofEpochDay(EidRule.lastOfRamadan(LocalDate.parse(goal.substring(1)).toEpochDay(), shift, said)); } catch (java.time.DateTimeException e) { return goal; }
+    }
+
     /** the last day of this Ramadan, or of the next one; "" when this TV has no Hijri calendar */
     static String ramadan(LocalDate today, Hijri h) {
         boolean in = false;

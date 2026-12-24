@@ -64,7 +64,7 @@ final class HomeMini {
         try { return Typeface.createFromAsset(c.getAssets(), "fonts/Thmanyah-" + weight + ".otf"); } catch (RuntimeException e) { return Typeface.create("sans-serif", Typeface.NORMAL); }
     }
 
-    private String day(Calendar now, String tz, boolean noHijri) { return Digits.of(CouchDate.line(now, tz, HijriShift.fromFragment(cfg.fragment), MonthNames.levant(cfg.fragment), noHijri, S.en())); }
+    private String day(Calendar now, String tz, boolean noHijri) { return Digits.of(CouchDate.line(now, tz, HijriShift.fromFragment(cfg.fragment), Eid.moved(c, cfg.fragment, now), MonthNames.levant(cfg.fragment), noHijri, S.en())); }
 
     /** the home's own photo: the small copy it keeps of the last one, else the first that comes with the app */
     private Bitmap photo() {

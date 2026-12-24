@@ -2,7 +2,7 @@ package sa.urtv.home;
 
 /**
  * 4.5 «رمضان في البيت»: when the iftar's screen is up, what it counts and says, and when the cannon sounds. The times are the ones the prayer card and the adhan
- * use, the day is the Hijri one of the rest of the app (Umm al-Qura with the person's «فرق التاريخ الهجري»); nothing is worked out a second way here. The screensaver's
+ * use, the day is the Hijri one of the whole house (EidRule.house: Umm al-Qura, «فرق التاريخ الهجري» and the family's answer to «العيد بكرة؟»); nothing is worked out a second way here. The screensaver's
  * page has the same rule (template.html iftarPhase), both run on tests/iftar_cases.tsv. The settings come in the settings' fragment and only with a city the person
  * chose: no word there, no screen and no cannon. No Android in here (tests/IftarPlanRun.java runs it).
  */
@@ -80,7 +80,7 @@ public final class IftarPlan {
 
     // ---------------------------------------------------------------- the boxes
 
-    /** no taraweeh and no imsak are said on the last evening of the calendar's month: «العشاء» and «الفجر» are true whatever the moon says */
+    /** no taraweeh and no imsak are said on the last evening of the month, the calendar's or the one the family said: «العشاء» and «الفجر» are true whatever the moon says */
     static boolean lastEvening(int tomorrowsMonth) { return tomorrowsMonth != RAMADAN; }
 
     /** the day's part of the Quran: day 12 is part 12, day 30 is part 30 */

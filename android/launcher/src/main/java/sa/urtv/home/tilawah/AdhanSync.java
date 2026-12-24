@@ -36,6 +36,9 @@ public final class AdhanSync {
         if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) new Thread(set, "adhan-sync").start(); else set.run();
     }
 
+    /** 4.5: the family's answer to «العيد بكرة؟» moved the Hijri day: the duas' alarm only, the adhan's times are the same. Off the UI thread. */
+    public static void duas(Context app) { DuaScheduler.schedule(app); }
+
     /** The shell asks (and 4.4 «نسخة احتياطية» after a restore): whatever the settings say now, set the alarm for it. */
     public static void reschedule(Context c) {
         AdhanScheduler.schedule(c, Place.get(c));

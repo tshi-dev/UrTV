@@ -1,7 +1,7 @@
 // 4.5 «رمضان في البيت» (#iftar=15, #suhoor=30, #taraweeh=20:15): the last minutes before Maghrib in Ramadan are one big countdown over the screensaver, its last minute the seconds
 // alone, then one calm line for ten minutes; before the imsak the same, when asked for. Built into dist/iftar.js (and iftar-en.js through i18n/en/page.tsv) by src/build.py and read by the
 // page (iftarTick, loadPart) only in Ramadan and only beside the page of its own build; it uses the page's own helpers and costs tv.html nothing.
-// iftarPhase is IftarPlan.java's rule (tests/iftar_cases.tsv runs both); the day and the times are the page's own (Umm al-Qura with «فرق التاريخ الهجري», PRAYERS). The cannon and the
+// iftarPhase is IftarPlan.java's rule (tests/iftar_cases.tsv runs both); the day and the times are the page's own (hijriToday: Umm al-Qura, «فرق التاريخ الهجري» and the answer to «العيد بكرة؟»; PRAYERS). The cannon and the
 // adhan are the home app's. A clock that is wrong shows nothing (clockOff).
 const IFT_STAMP = 'IFTAR_BUILD:__BUILD__:';
 const IFT_AFTER = 600000, IFT_FLOOR = Date.UTC(2026, 11, 1);
@@ -22,14 +22,14 @@ function iftarDay(now){   // today's two times in ms, and the names' own words; 
     lead: adhanHidden(ADHAN_BIT.Maghrib) ? 0 : CONFIG.iftar, suhoor: adhanHidden(ADHAN_BIT.Fajr) ? 0 : CONFIG.suhoor};   // a prayer that does not show on the screen has no countdown
 }
 function iftarWords(ph, d, h){   // {l, a, b}: over the digits, under them, the three boxes
-  const T = x => fmtTime(x.h, x.mi), tomorrow = hijriOf(hijriAt(new Date(Date.now() + 86400000))).m;
+  const T = x => fmtTime(x.h, x.mi), tomorrow = hijriToday(1).m;
   const wird = ['ورد اليوم', 'الجزء ' + ar(Math.max(1, Math.min(30, h.d)))];
   if(ph === 'suhoor'){
     const m = d.m.h*60 + d.m.mi - d.f.h*60 - d.f.mi;
     return {l: 'باقي على الإمساك', a: 'أذان الفجر ' + T(d.f), b: [['الإفطار', T(d.m)], ['مدة الصيام', ar(Math.floor(m / 60) + ':' + pad(m % 60)) + ' ساعة'], wird]};
   }
   const tw = CONFIG.taraweeh.split(':');
-  return {l: 'باقي على الإفطار', a: 'أذان المغرب ' + T(d.m), b: tomorrow !== 9 ? [['العشاء', T(d.i)], ['الفجر', T(d.f)], wird]   // the calendar's last evening: whether another night of Ramadan comes is not ours to say
+  return {l: 'باقي على الإفطار', a: 'أذان المغرب ' + T(d.m), b: tomorrow !== 9 ? [['العشاء', T(d.i)], ['الفجر', T(d.f)], wird]   // the last evening, the calendar's or the one they said
     : [['التراويح', CONFIG.taraweeh ? fmtTime(+tw[0], +tw[1]) : 'بعد العشاء ' + T(d.i)], ['الإمساك', T(d.f)], wird]};
 }
 function iftarDraw(){
@@ -39,7 +39,7 @@ function iftarDraw(){
   let ph = '', h = null;
   if(d){
     ph = iftarPhase(now, d.fajr, d.maghrib, 9, d.lead, d.suhoor);   // the time first: the calendar and the app are asked only when it is one of these minutes
-    if(ph){ h = hijriOf(hijriAt(new Date(now))); if(h.m !== 9 || clockOff()) ph = ''; }
+    if(ph){ h = hijriToday(); if(h.m !== 9 || clockOff()) ph = ''; }
     if(!ph) for(const s of [d.lead && d.maghrib - d.lead*60000, d.suhoor && d.fajr - d.suhoor*60000]) if(s > now && s - now < 16000) IFT_T = setTimeout(iftarDraw, s - now + 20);
   }
   IFT_KEY = ph ? d.date + (ph === 'suhoor' ? 's' : '') : '';

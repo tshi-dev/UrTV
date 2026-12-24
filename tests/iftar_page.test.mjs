@@ -114,6 +114,27 @@ await seen('the 29th of a Ramadan of 30 days is not its last evening', '2030-02-
 await seen('the last evening of 30 days: part 30', '2030-02-03', 300, ON, r => up('iftar', '٣٠ رمضان ١٤٥١')(r) && r.b[0].startsWith('العشاء=') && r.b[2].endsWith('الجزء ٣٠'));
 await seen('the person\'s own day (one more): the evening before day 1 is their first', '2027-02-07', 300, ON + '&hijri=1', up('iftar', '١ رمضان ١٤٤٨'));
 await seen('the person\'s own day (one less): the calendar\'s first is still Shaaban', '2027-02-08', 300, ON + '&hijri=-1', none);
+// one calendar: what the family answered to «العيد بكرة؟» (#eidsaid, EidRule.house) decides these evenings (tests/one_calendar_test.py runs every one of them beside the home's rule)
+await seen('they said no on the 29th: another night of Ramadan comes, التراويح and الإمساك', '2027-03-08', 300, ON + '&eidsaid=2027-03-10', r => up('iftar', '٢٩ رمضان ١٤٤٨')(r) && r.b[0].startsWith('التراويح=') && r.b[1].startsWith('الإمساك='));
+await seen('they said no: the thirtieth evening has its countdown, and is the last', '2027-03-09', 300, ON + '&eidsaid=2027-03-10', r => up('iftar', '٣٠ رمضان ١٤٤٨')(r) && r.b[0].startsWith('العشاء=') && r.b[2].endsWith('الجزء ٣٠'), { shot: 'saver-thirtieth-ar-1080' });
+await seen('they said no: nothing on the evening of their Eid', '2027-03-10', 300, ON + '&eidsaid=2027-03-10', none);
+await seen('they said yes on the 29th of thirty days: that evening is the last', '2030-02-02', 300, ON + '&eidsaid=2030-02-03', r => up('iftar', '٢٩ رمضان ١٤٥١')(r) && r.b[0].startsWith('العشاء='));
+await seen('they said yes: the next day has no countdown', '2030-02-03', 300, ON + '&eidsaid=2030-02-03', none);
+{   // the date line, and Ramadan's own card, on the same evenings
+  const line = async (at, hash) => {
+    const o = await open(at, hash), r = await o.p.evaluate(() => { tickDates(); tickOccasion(); const t = i => document.getElementById(i).textContent; return [t('hijri'), t('occ-label')]; });
+    await o.ctx.close();
+    return r;
+  };
+  let r = await line('2027-03-09T18:00:00Z', 'digits=hindi&eidsaid=2027-03-10');
+  check('the thirtieth in words, and after its iftar the card waits for the Eid, not for an imsak that does not come', r[0].includes('٣٠ رمضان ١٤٤٨') && r[1].startsWith('عيد الفطر'), r.join(' | '));
+  r = await line('2027-03-09T18:00:00Z', 'digits=hindi&datenum=1&eidsaid=2027-03-10');
+  check('and in numbers', r[0].includes('٣٠/٠٩/١٤٤٨'), r[0]);
+  r = await line('2027-03-08T18:00:00Z', 'digits=hindi&eidsaid=2027-03-10');
+  check('after the 29th iftar of a house that fasts tomorrow: the imsak', r[1] === 'الإمساك', r.join(' | '));
+  r = await line('2027-03-09T18:00:00Z', 'digits=hindi');
+  check('nobody answered: the calendar, as always', r[0].includes('١ شوال ١٤٤٨'), r[0]);
+}
 await seen('a TV turned on two minutes after Maghrib: the calm line, no countdown', '2027-02-19', -120, ON, up('after'));
 await seen('a clock of a factory\'s year: nothing', '2024-03-15', 300, ON, none);
 await seen('a clock the app knows is wrong: nothing', '2027-02-19', 300, ON, none, { native: 'window.UrtvNative = {clockOff: () => "1"};' });

@@ -42,6 +42,23 @@ final class EidRule {
         return new int[] {h[0], 10, (int) (day - said) + 1};
     }
 
+    /** the same, for a line that writes the date out: null on the days that are the calendar's own (nearly all: their line is written as ever), else the day their word made of it */
+    static int[] moved(long day, int shift, long said) {
+        if (said == 0) return null;
+        int[] h = house(day, shift, said);
+        return java.util.Arrays.equals(h, hijri(day + shift)) ? null : h;
+    }
+
+    /**
+     * The last day of the Ramadan that a kept day belongs to («إلى نهاية رمضان» of the khatma is kept as the calendar's last day): the calendar, the correction and their word may have
+     * moved it since, by a day or a few. The kept day itself when no Ramadan ends near it. The page has the same (khGoal).
+     */
+    static long lastOfRamadan(long kept, int shift, long said) {
+        for (int k = 0; k <= 4; k++) for (long d = kept - k; d <= kept + k; d += Math.max(1, 2 * k))
+            if (house(d, shift, said)[1] == 9 && house(d + 1, shift, said)[1] == 10) return d;
+        return kept;
+    }
+
     // ---------------------------------------------------------------- what shows
 
     static final int NONE = 0, ASK = 1, EVE = 2, DAY = 3;

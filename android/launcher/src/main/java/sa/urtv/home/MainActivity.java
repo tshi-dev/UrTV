@@ -6238,25 +6238,26 @@ public class MainActivity extends Activity {
             formatZone = tz;
         }
         String hijri = "";
+        int[] moved = Eid.moved(this, cfg.fragment, now);   // 4.5: the day their answer to «العيد بكرة؟» made of it; null on every other day
         try {
             int shift = HijriShift.fromFragment(cfg.fragment);   // «فرق التاريخ الهجري»: 0 unless the settings say so
-            if (hijriFormat != null && shift == 0) hijri = hijriFormat.format(now.getTime()).replaceAll("\\s*هـ\\s*$", "") + " هـ";
+            if (hijriFormat != null && shift == 0 && moved == null) hijri = hijriFormat.format(now.getTime()).replaceAll("\\s*هـ\\s*$", "") + " هـ";
             else if (hijriFormat != null) {   // the day, month and year move by the offset; the weekday is today's
                 if (hijriWeekday == null) hijriWeekday = new android.icu.text.SimpleDateFormat("EEEE", new android.icu.util.ULocale("ar_SA@calendar=islamic-umalqura"));
                 hijriWeekday.setTimeZone(ZoneIcu.of(tz));
-                hijri = hijriWeekday.format(now.getTime()) + "، " + hijriDay.format(HijriShift.date(now, shift)).replaceAll("\\s*هـ\\s*$", "") + " هـ";
+                hijri = hijriWeekday.format(now.getTime()) + "، " + (moved != null ? MonthNames.house(moved, false) : hijriDay.format(HijriShift.date(now, shift)).replaceAll("\\s*هـ\\s*$", "")) + " هـ";
             }
         } catch (Exception ignored) { }
         String greg = MonthNames.of(GregDate.line(gregFormat.format(now.getTime()), gregYear.format(now.getTime())), MonthNames.levant(cfg.fragment));   // «تشرين الأول» when chosen
         if (DateNum.on(cfg.fragment)) {   // 4.3.3 «التاريخ بالأرقام»: 06/06/1448 هـ and 16/11/2026, in the digits chosen
-            String n = numericDates(now, tz, HijriShift.fromFragment(cfg.fragment), DateNum.hijriOff(cfg.fragment));
+            String n = numericDates(now, tz, HijriShift.fromFragment(cfg.fragment), moved, DateNum.hijriOff(cfg.fragment));
             if (n != null) { hijri = ""; greg = n; }
         }
         if (DateNum.hijriOff(cfg.fragment)) hijri = "";   // GitHub #15 «التاريخ الهجري» off: the Gregorian date alone
         date.setText(arabicDigits(hijri.isEmpty() ? greg : hijri + "  –  " + greg));
-        if (S.en()) date.setText(arabicDigits(englishDate(now, tz, HijriShift.fromFragment(cfg.fragment), DateNum.on(cfg.fragment), DateNum.hijriOff(cfg.fragment))).replace("  –  ", couch != null ? "  –  " : dateLines ? "\n" : "  –  "));   // the same line in English (MonthNames.hijriEn)
+        if (S.en()) date.setText(arabicDigits(englishDate(now, tz, HijriShift.fromFragment(cfg.fragment), moved, DateNum.on(cfg.fragment), DateNum.hijriOff(cfg.fragment))).replace("  –  ", couch != null ? "  –  " : dateLines ? "\n" : "  –  "));   // the same line in English (MonthNames.hijriEn)
         if (couch != null) {
-            String day = DateNum.on(cfg.fragment) ? date.getText().toString() : arabicDigits(CouchDate.line(now, tz, HijriShift.fromFragment(cfg.fragment), MonthNames.levant(cfg.fragment), DateNum.hijriOff(cfg.fragment) || cfg.simple && CleanMode.shortDay(this), S.en()));
+            String day = DateNum.on(cfg.fragment) ? date.getText().toString() : arabicDigits(CouchDate.line(now, tz, HijriShift.fromFragment(cfg.fragment), moved, MonthNames.levant(cfg.fragment), DateNum.hijriOff(cfg.fragment) || cfg.simple && CleanMode.shortDay(this), S.en()));
             couch.tick(clock.getText(), couchFace, day, greeting.getText(), greeting.getVisibility() == View.VISIBLE);
         }
         tvMinute(cfg);
@@ -6470,8 +6471,8 @@ public class MainActivity extends Activity {
      * 4.3.3 «التاريخ بالأرقام»: «الاثنين، 06/06/1448 هـ  –  16/11/2026», day/month/year in Latin digits (arabicDigits turns them to the digits chosen);
      * null when the TV's ICU has no Umm al-Qura calendar (the line stays in words).
      */
-    private String numericDates(Calendar now, String tz, int shift, boolean noHijri) {
-        String n = numericParts(now, tz, shift);
+    private String numericDates(Calendar now, String tz, int shift, int[] moved, boolean noHijri) {
+        String n = numericParts(now, tz, shift, moved);
         if (n == null) return null;
         SimpleDateFormat day = new SimpleDateFormat("EEEE", new Locale("ar"));
         day.setTimeZone(ZoneFix.zone(tz));
@@ -6479,31 +6480,32 @@ public class MainActivity extends Activity {
     }
 
     /** "06/06/1448|16/11/2026" (Hijri moved by the offset), or null without an Umm al-Qura calendar */
-    private static String numericParts(Calendar now, String tz, int shift) {
+    private static String numericParts(Calendar now, String tz, int shift, int[] moved) {
         try {
             android.icu.util.Calendar h = android.icu.util.Calendar.getInstance(ZoneIcu.of(tz), new android.icu.util.ULocale("en@calendar=islamic-umalqura"));
             if (!"islamic-umalqura".equals(h.getType())) return null;
             h.setTime(shift == 0 ? now.getTime() : HijriShift.date(now, shift));
             Calendar g = Calendar.getInstance(ZoneFix.zone(tz));
             g.setTimeInMillis(now.getTimeInMillis());
-            return DateNum.ddmmyyyy(h.get(android.icu.util.Calendar.DAY_OF_MONTH), h.get(android.icu.util.Calendar.MONTH) + 1, h.get(android.icu.util.Calendar.YEAR))
+            return (moved != null ? DateNum.ddmmyyyy(moved[2], moved[1], moved[0]) : DateNum.ddmmyyyy(h.get(android.icu.util.Calendar.DAY_OF_MONTH), h.get(android.icu.util.Calendar.MONTH) + 1, h.get(android.icu.util.Calendar.YEAR)))
                     + "|" + DateNum.ddmmyyyy(g.get(Calendar.DAY_OF_MONTH), g.get(Calendar.MONTH) + 1, g.get(Calendar.YEAR));
         } catch (RuntimeException e) {
             return null;
         }
     }
 
-    private static String englishDate(Calendar now, String tz, int shift, boolean numeric, boolean noHijri) {
+    private static String englishDate(Calendar now, String tz, int shift, int[] moved, boolean numeric, boolean noHijri) {
         java.util.TimeZone zone = ZoneFix.zone(tz);
         SimpleDateFormat greg = new SimpleDateFormat("d MMMM yyyy", Locale.ENGLISH), day = new SimpleDateFormat("EEEE", Locale.ENGLISH);   // 4.3.3: with the year
         greg.setTimeZone(zone);
         day.setTimeZone(zone);
         String g = greg.format(now.getTime());
         if (numeric) {
-            String n = numericParts(now, tz, shift);
+            String n = numericParts(now, tz, shift, moved);
             if (n != null) return noHijri ? DateNum.lineGreg(day.format(now.getTime()), n, false) : DateNum.line(day.format(now.getTime()), n, false);
         }
         if (noHijri) return day.format(now.getTime()) + ", " + g;
+        if (moved != null) return MonthNames.hijriEn(day.format(now.getTime()), moved[2], moved[1] - 1, moved[0]) + "  –  " + g;
         try {
             android.icu.util.Calendar h = android.icu.util.Calendar.getInstance(ZoneIcu.of(tz),
                     new android.icu.util.ULocale("en@calendar=islamic-umalqura"));

@@ -584,7 +584,7 @@ public class KhatmaActivity extends MiniPage {
         c.set(Integer.parseInt(kept.substring(0, 4)), Integer.parseInt(kept.substring(5, 7)) - 1, Integer.parseInt(kept.substring(8)), 12, 0);
         try {
             String f = cfg == null ? "" : cfg.fragment;
-            return Digits.of(CouchDate.line(c, "UTC", HijriShift.fromFragment(f), MonthNames.levant(f), DateNum.hijriOff(f), S.en()));
+            return Digits.of(CouchDate.line(c, "UTC", HijriShift.fromFragment(f), Eid.moved(this, f, c), MonthNames.levant(f), DateNum.hijriOff(f), S.en()));
         } catch (RuntimeException e) { return KhatmaCall.day(this, kept, true); }
     }
 

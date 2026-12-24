@@ -2076,16 +2076,6 @@ function nationalNow(){
   return null;
 }
 
-// «فرق التاريخ الهجري»: the instant to give the Umm al-Qura calendar
-// plus CONFIG.hijri days. At 0 it is `d` itself
-function hijriAt(d){
-  const k = CONFIG.hijri;
-  if(!k) return d;
-  const p = riyadhParts(d);
-  const t = Date.UTC(p.y, p.mo - 1, p.d + k, 12);   // noon of the target day: a spring-forward at midnight cannot move it off its day
-  return new Date(t - tzOffsetMs(t));
-}
-
 // 4.4 beta 4 (a user: a wrong Gregorian year on the screensaver): the app compares the TV's clock with the network's (ClockCheck); when it is far
 // off, the date line says so instead of a date that is wrong. Nothing changes while it is right or not known (no app, no network yet).
 const CLOCK_OFF = 'ساعة التلفزيون غير مضبوطة';
@@ -2103,8 +2093,8 @@ function tickDates(){
   document.documentElement.classList.toggle('nat', !!nat);
   nl.hidden = !nat;
   if(nat) setText(nl, nat.name + ' ' + ar(nat.n) + nat.unit);
-  try{   // the day, month and year move with «فرق التاريخ الهجري»; the weekday is today's
-    const t = hijriOf(hijriAt(now)), en = typeof HIJRI_EN !== 'undefined';   // the English page: its own month names
+  try{   // the day, month and year move with «فرق التاريخ الهجري» and the answer to «العيد بكرة؟»; the weekday is today's
+    const t = hijriToday(), en = typeof HIJRI_EN !== 'undefined';   // the English page: its own month names
     setText(document.getElementById('hijri'), FMT_WEEKDAY.format(now) + (en ? ', ' : '، ') + ar(t.d) + ' ' + (en ? HIJRI_EN : HIJRI_MONTHS)[t.m - 1] + ' ' + ar(t.y) + (en ? ' AH' : ' هـ'));
   }catch(e){}
   try{
@@ -2113,10 +2103,10 @@ function tickDates(){
     }).format(now));
   }catch(e){}
   if(CONFIG.dateNum) try{
-    const n = (c, d) => { if(c !== 'gregory'){ const t = hijriOf(d); return ar(('0' + t.d).slice(-2) + '/' + ('0' + t.m).slice(-2) + '/' + t.y); } const p = new Intl.DateTimeFormat('en-u-ca-' + c + '-nu-latn', {timeZone: CONFIG.timezone, day:'2-digit', month:'2-digit', year:'numeric'})
+    const n = (c, d) => { if(c !== 'gregory'){ const t = hijriToday(); return ar(('0' + t.d).slice(-2) + '/' + ('0' + t.m).slice(-2) + '/' + t.y); } const p = new Intl.DateTimeFormat('en-u-ca-' + c + '-nu-latn', {timeZone: CONFIG.timezone, day:'2-digit', month:'2-digit', year:'numeric'})
       .formatToParts(d).reduce((a, x) => (a[x.type] = x.value, a), {}); return ar(p.day + '/' + p.month + '/' + parseInt(p.year)); };
     const wd = new Intl.DateTimeFormat(GREG, {timeZone: CONFIG.timezone, weekday:'long'}).format(now) + '، ';
-    setText(document.getElementById('hijri'), wd + n('islamic-umalqura', hijriAt(now)) + ' هـ');
+    setText(document.getElementById('hijri'), wd + n('hijri') + ' هـ');
     setText(document.getElementById('greg'), wd + n('gregory', now));
   }catch(e){}
   clockOffLine();   // last: over whichever date was written
@@ -2496,7 +2486,7 @@ document.getElementById('rm-sz').onclick = () => remAct(1);
 let IFTAR = null, IFTAR_ASKED = 0, IFTAR_SHUT = '';
 function iftarTick(){
   if(IFTAR) return IFTAR.tick();
-  if(Math.abs(Date.now() - IFTAR_ASKED) < 300000 || hijriOf(hijriAt(new Date())).m !== 9) return;
+  if(Math.abs(Date.now() - IFTAR_ASKED) < 300000 || hijriToday().m !== 9) return;
   IFTAR_ASKED = Date.now();
   loadPart('iftar', () => { if(IFTAR) IFTAR.tick(); });
 }
@@ -2655,12 +2645,12 @@ const OCC_TEXT = {unit:'يوم', expected:'متوقّع'};   // the moon decides
 
 // Today's occasion, or the next one with the days left and its day
 let OCC_CACHE = {day:'', val:null};
-function occasionNow(){
-  const dayKey = FMT_DATE.format(new Date());
+function occasionNow(late){   // `late`: this day's own occasion is over (Ramadan, after its last iftar)
+  const dayKey = FMT_DATE.format(new Date()) + (late || '');
   if(OCC_CACHE.day === dayKey) return OCC_CACHE.val;
   const now = riyadhParts();
   let val = null, found = {};
-  for(let i = 0; i < 400 && !val; i++){
+  for(let i = late ? 1 : 0; i < 400 && !val; i++){
     const noon = Date.UTC(now.y, now.mo - 1, now.d + i, 12), d = new Date(noon - tzOffsetMs(noon)), h = houseHijri(dayNo(now.y, now.mo, now.d) + i);   // the city's noon of each day: steps of 24 hours jump over a day where the clocks change
     if(i === 0){
       const o = OCCASIONS.find(o => h.m === o.hm && h.d >= o.hd && h.d < o.hd + o.days);
@@ -2692,6 +2682,8 @@ function houseHijri(n, shift = CONFIG.hijri, said = EID_SAID){
   if(n === said - 1) return h.m === 9 ? h : {y: h.y, m: 9, d: 30};
   return {y: h.y, m: 10, d: n - said + 1};
 }
+// today's (add = 1: tomorrow's), in the city
+const hijriToday = (add = 0) => { const p = riyadhParts(); return houseHijri(dayNo(p.y, p.mo, p.d) + add); };
 // what is drawn, and when, is dist/eid.js (src/eid.js), read only in the days an Eid can be in
 let EID = null, EID_READY = false, EID_HOUR = -1;
 function eidTick(){
@@ -2702,7 +2694,7 @@ function eidTick(){
 }
 
 // `raw`: the calendar's own month, without «فرق التاريخ الهجري» and without the answer to «العيد بكرة؟»
-const hijriMonthNow = raw => { if(raw) return hijriOf(new Date()).m; const p = riyadhParts(); return houseHijri(dayNo(p.y, p.mo, p.d)).m; };
+const hijriMonthNow = raw => raw ? hijriOf(new Date()).m : hijriToday().m;
 function tickOccasion(){
   const elL=document.getElementById('occ-label'),
         elD=document.getElementById('occ-days'),
@@ -2718,9 +2710,9 @@ function tickOccasion(){
   }
 
   // ---- Ramadan mode: iftar / suhoor instead of the countdown ----
-  if(hijriMonthNow() === 9 && PRAYERS.length){
-    const rp = riyadhParts();
-    const mins = rp.h*60 + rp.mi + rp.s/60;
+  const rp = riyadhParts(), mins = rp.h*60 + rp.mi + rp.s/60, sunset = PRAYERS.find(p => p.key === 'Maghrib'), fast = hijriMonthNow() === 9 && !!sunset;
+  const late = fast && hijriToday(1).m !== 9 && mins >= sunset.h*60 + sunset.mi;   // after the last iftar there is no imsak to wait for: the next occasion is the Eid
+  if(fast && !late){
     const fajr = PRAYERS.find(p=>p.key==='Fajr');
     const maghrib = PRAYERS.find(p=>p.key==='Maghrib');
     const fajrM = fajr.h*60 + fajr.mi, maghribM = maghrib.h*60 + maghrib.mi;
@@ -2737,7 +2729,7 @@ function tickOccasion(){
   }
 
   // ---- the occasion's day, or the countdown to the next one ----
-  const oc = occasionNow();
+  const oc = occasionNow(late);
   if(!oc){ setText(elL, ''); setText(elD, '—'); setText(elS, ''); return; }
   const o = oc.o;
   setText(elL, o.name + (o.year ? ' ' + ar(oc.hy) : ''));
@@ -2748,7 +2740,7 @@ function tickOccasion(){
   }
   setHTML(elD, ar(oc.days) + ' <span class="unit">' + unitOf(oc.days, UNIT.day) + '</span>');   // «١٠٩ أيام», «٥٧ يومًا»
   setHTML(elS, esc(gregFmt({timeZone:'UTC',weekday:'long',day:'numeric',month:'long'})
-      .format(new Date(Date.UTC(oc.y, oc.mo-1, oc.d, 12))).replace('،','') + SEP + OCC_TEXT.expected)
+      .format(new Date(Date.UTC(oc.y, oc.mo-1, oc.d, 12))).replace('،','') + (dayNo(oc.y, oc.mo, oc.d) === EID_SAID ? '' : SEP + OCC_TEXT.expected))   // they said so themselves
     + (o.note ? '<div class="note">' + esc(o.note) + '</div>' : ''));
 }
 
@@ -3800,7 +3792,9 @@ const cdRows = () => countdownList().slice(0, 4).map((x, i) => OLD_LOOK ? tdRow(
 const khLeft = n => (n === 1 ? 'باقي جزء واحد' : n === 2 ? 'باقي جزأين' : n > 2 && n < 11 ? 'باقي %s أجزاء' : 'باقي %s جزء').replace('%s', ar(n));
 const khAt = d => Date.parse(d + 'T12:00:00Z');   // a day of the address; NaN for none
 const khDay = d => khAt(d) ? gregFmt({timeZone:'UTC', day:'numeric', month:'long'}).format(khAt(d)) : '';
-const khGoal = (g, d) => khAt(d) >= cdToday() ? g[0] === 'r' ? 'إلى نهاية رمضان' : 'إلى %s'.replace('%s', khDay(d)) : '';
+// «إلى نهاية رمضان» ends with the Ramadan of this house: the correction and the answer to «العيد بكرة؟» may have moved the day that was kept (EidRule.lastOfRamadan)
+function khLast(n){ for(let k = 0; k <= 4; k++) for(const d of k ? [n - k, n + k] : [n]) if(houseHijri(d).m === 9 && houseHijri(d + 1).m === 10) return d; return n; }
+const khGoal = (g, d) => (g[0] === 'r' && khAt(d) ? khLast(Math.floor(khAt(d) / 864e5)) * 864e5 + 432e5 : khAt(d)) >= cdToday() ? g[0] === 'r' ? 'إلى نهاية رمضان' : 'إلى %s'.replace('%s', khDay(d)) : '';
 // thirty equal pieces from the top, the way a clock goes; drawn once, still
 const khRing = n => `<svg class="khr" viewBox="-105 -105 210 210">${'x'.repeat(30).replace(/x/g, (_, i) => `<line y1="-72" y2="-98" transform="rotate(${12 * i})"${i < n ? ' class="on"' : ''}/>`)}</svg>`;
 function khWords(){   // {n, m: the strong line, s: the lines under it, w: words only, x: who has what}; KhatmaRule writes a name's own signs as %2C, one byte each
