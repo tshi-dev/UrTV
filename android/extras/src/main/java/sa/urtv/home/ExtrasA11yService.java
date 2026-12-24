@@ -547,14 +547,14 @@ public class ExtrasA11yService extends AccessibilityService {
             broughtAgain = false;
             pressedOver = before != null && !before.equals(HOME_PKG) ? before : null;
             main.removeCallbacksAndMessages(BROUGHT_LOOK);
-            for (int ms : HomeWatch.LOOKS_MS) main.postAtTime(this::lookBrought, BROUGHT_LOOK, android.os.SystemClock.uptimeMillis() + ms);
+            for (int ms : HomeWatch.LOOKS_MS) main.postAtTime(() -> lookBrought(null), BROUGHT_LOOK, android.os.SystemClock.uptimeMillis() + ms);
         }
     }
 
     private static final Object BROUGHT_LOOK = new Object();
 
-    /** R-702: a moment after a bring, is the TV's own home in front though the last window we were told of is ours? Ours again. Only the package of the window in front is read, and these looks bring no new ones */
-    private void lookBrought() {
+    /** R-702: a moment after a bring, is the TV's own home in front though the last window we were told of is ours? Ours again. Only the package of the window in front is read. Seen twice, {@link HomeWatch#SURE_MS} apart: the word of a window the person just opened is that late */
+    private void lookBrought(final String before) {
         if (running != this || !HOME_PKG.equals(lastPkg) || !screenOn()) return;
         LOOKS.execute(() -> {
             String top = null;
@@ -564,7 +564,9 @@ public class ExtrasA11yService extends AccessibilityService {
             } catch (RuntimeException ignored) { }
             final String seen = top;
             main.post(() -> {
-                if (running == this && watch.untold(watchOn(this) && mayTake(), oursChosen() || wanted(this), lastPkg, HOME_PKG, seen, stockPackages, System.currentTimeMillis())) bringOurs(25);
+                if (running != this || !watch.untold(watchOn(this) && mayTake(), oursChosen() || wanted(this), lastPkg, HOME_PKG, seen, stockPackages, System.currentTimeMillis())) return;
+                if (seen.equals(before)) bringOurs(25);
+                else if (before == null) main.postAtTime(() -> lookBrought(seen), BROUGHT_LOOK, android.os.SystemClock.uptimeMillis() + HomeWatch.SURE_MS);
             });
         });
     }

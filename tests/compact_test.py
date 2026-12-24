@@ -159,7 +159,8 @@ check("R-693: the rescue may ask about Google TV's home, the homes and the apps 
       all(x in rm[rm.index("<queries>"):rm.index("</queries>")] for x in ("com.google.android.apps.tv.launcherx", "category.HOME", "category.LAUNCHER", "category.LEANBACK_LAUNCHER")))
 check("R-693: the rescue's answer is in sight: the long ways close and the page goes to it", "all.setVisibility(View.GONE);\n            state.post(() -> state.requestRectangleOnScreen(" in ra)
 lr = text(HOME / "setup/RescueActivity.java")
-check("R-694: while a setup runs, «إلغاء» has the focus on the rescue's page: a stray OK never ends the setup", "first = SetupRunner.get().running() ? no : back;" in lr)
+check("R-694: while a setup runs, «إلغاء» has the focus on the rescue's page: a stray OK never ends the setup", "first = getIntent().getBooleanExtra(BUSY, false) ? no : back;" in lr and ".putExtra(BUSY, SetupRunner.get().running());" in lr
+      and 'android:process=":rescue"' in text(ROOT / "android/launcher/src/main/AndroidManifest.xml").split('".setup.RescueActivity"')[1][:400])   # its page is in another process: there SetupRunner knows of no run
 check("R-694: a stopped setup read back from the disk (no kind) has «ابدأ» too; the details say the button by the name it has; «USB is off» goes once it is on",
       "if ((full || r.kind() == null) && e.bad) {" in sa and sa.count("undo.getText())") == 3 and "زر التراجع" not in sa and "if (!usbShown && e != null && e.text.startsWith(" in sa)
 page_src = text(ROOT / "src/template.html")

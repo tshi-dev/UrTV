@@ -24,7 +24,7 @@ import sa.urtv.home.S;
  * (ShortStarts), and the one when the TV's own home did not open. Every button works with a mouse and with a remote. Nothing is switched without a press here.
  */
 public final class RescueActivity extends Activity {
-    public static final String WHY = "why", DEAD = "dead", STARTS = "starts", NO_STOCK = "no_stock";
+    public static final String WHY = "why", DEAD = "dead", STARTS = "starts", NO_STOCK = "no_stock", BUSY = "busy";
     static final int SETTLE_MS = 8_000;
 
     private TextView state;
@@ -34,7 +34,7 @@ public final class RescueActivity extends Activity {
 
     /** the page of «ريموتي ما يشتغل», from any of our screens */
     public static void open(Context c) {
-        Intent i = new Intent(c, RescueActivity.class).putExtra(WHY, DEAD);
+        Intent i = new Intent(c, RescueActivity.class).putExtra(WHY, DEAD).putExtra(BUSY, SetupRunner.get().running());   // said by the process the setup runs in: this page lives in another
         if (!(c instanceof Activity)) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try { c.startActivity(i); } catch (RuntimeException ignored) { }
     }
@@ -65,7 +65,7 @@ public final class RescueActivity extends Activity {
             words.addView(text(S.t("نرجّع الشاشة الأصلية للتلفزيون، ويبقى تلفزيونك تطبيق تفتحه من أيقونته."), 17));
             Button no = button(S.t("إلغاء"), v -> finish());
             buttons.addView(back); buttons.addView(no);
-            first = SetupRunner.get().running() ? no : back;   // in the middle of a setup: a stray second OK must not end it
+            first = getIntent().getBooleanExtra(BUSY, false) ? no : back;   // in the middle of a setup: a stray second OK must not end it
         }
         buttons.addView(button(S.t("إعدادات الشاشة الرئيسية"), v -> settings(Settings.ACTION_HOME_SETTINGS)));
         buttons.addView(button(S.t("إعدادات التلفزيون"), v -> settings(Settings.ACTION_SETTINGS)));
