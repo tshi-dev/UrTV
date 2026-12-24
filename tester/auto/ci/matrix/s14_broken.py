@@ -60,6 +60,14 @@ def watch(name, secs, done):
     return {"front": front(), "dark": longest, "took": since, "story": " > ".join(f"{s} at {t:.0f}" for t, s in story)}
 
 
+def device(name):
+    """what the TV itself kept of the last minutes (the log that goes over adb loses lines on Android 8), and our small files"""
+    log = out("logcat -d -v threadtime -b main,events -s UrTVCrash UrTVRescue UrTVBreak UrTVWatch UrTVHome am_proc_start am_proc_died am_create_activity am_restart_activity am_resume_activity am_finish_activity am_destroy_activity am_new_intent am_kill am_on_resume_called am_on_paused_called", 60)
+    files = "".join(f"== {f}\n" + out(f"run-as {HOME} cat files/{f}") + "\n" for f in ("crash-loop.txt", "setup/home-rest.txt", "setup/home-trial.txt"))
+    with open(f"{OUT}/device-{name}.txt", "w", encoding="utf-8") as f:
+        f.write(out("date '+%m-%d %H:%M:%S'") + "\n" + files + "\n".join(log.split("\n")[-500:]) + "\n")
+
+
 def case(name, line, secs, done, why, dark):
     if not broken(line):
         result(f"14 {name}", "BROKEN", "files/break.txt was not written")
@@ -190,7 +198,7 @@ def savers():
             if start_dream() != "dream":
                 return
             time.sleep(1.5)
-            out(f"am crash {SAVER}")
+            out(f"am crash $(pidof {SAVER} || echo {SAVER})")   # by its number: by the name Android may take the web view's own process, and the screensaver lives on
             time.sleep(5)
 
     if not WAYS:
@@ -288,6 +296,7 @@ def run():
     case("crash, only the full home", "crash create full", 120, back, "ours again by itself, the light one", 25)
     case("crash at every start", "crash create always", 180, own, where, 25)
     dump("14-crash-at-every-start-end")
+    device("after-every-start")
     # ours rests now; the fault is gone
     out(f"run-as {HOME} rm -f files/break.txt")   # a process that waits behind sees it too (DebugBreak.act)
     go_home()
@@ -297,6 +306,7 @@ def run():
     out(f"am start -n {HOME_ACT}")
     r = watch("our-icon-while-it-rests", 60, ours)
     result("14 our own icon opens ours", "PASS" if r["took"] is not None else "FAIL", r["story"])
+    device("after-our-icon")
     time.sleep(70)   # it lives its minute: the rest is over
     out("am start -a android.settings.SETTINGS")
     time.sleep(4)
