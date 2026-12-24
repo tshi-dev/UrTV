@@ -176,8 +176,8 @@ final class Updater {
     /** one of the page's parts, from the build's own branch as the page is; null when that branch has none */
     static byte[] part(String file) throws java.io.IOException {
         HttpURLConnection con = (HttpURLConnection) new URL(PhotoCache.REPO + "dist/" + file).openConnection();
+        NetLog.count(String.valueOf(con.getURL()));   // G3: the request log (NetLog)
         try {
-            NetLog.count(String.valueOf(con.getURL()));   // G3: the request log (NetLog)
             con.setConnectTimeout(15000);
             con.setReadTimeout(30000);
             int code = con.getResponseCode();
