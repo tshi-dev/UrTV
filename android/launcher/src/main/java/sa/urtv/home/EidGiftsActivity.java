@@ -171,7 +171,7 @@ public class EidGiftsActivity extends MiniPage {
     private void say(String just) {
         boolean over = box.over();
         String t = over ? S.t("عيدكم مبارك") : just != null ? S.t("عيدك مبارك") : S.t("العيدية");
-        String l = over ? S.t("انفتحت البطاقات كلها") : just != null ? just : box.hidden ? S.t("كل واحد يختار بطاقة ويفتحها") : S.t("اختيار يبدّل البطاقة، واضغط مطوّل تكتب كلامك");
+        String l = over ? S.t("انفتحت البطاقات كلها") : just != null ? just : box.hidden ? S.t("كل واحد يختار بطاقة ويفتحها") : S.t("كل ضغطة تبدّل المبلغ، واضغط مطوّل وتكتب كلامك");
         put(title, t, px(76));
         put(line, l, px(32) * big);
     }

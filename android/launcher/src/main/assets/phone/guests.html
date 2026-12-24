@@ -46,7 +46,7 @@ a{color:var(--acc)}
     <button id="save" type="submit">احفظ</button><button id="clear" class="alt hidden" type="button">امسح الشبكة من التلفزيون</button></form>
 </div>
 <p id="state" role="status"></p>
-<p id="none" class="hidden"><span id="t9">امسح الرمز من صفحة وضع الضيوف في التلفزيون، أو ادخل من صفحة الجوال.</span> <a href="/" id="t10">صفحة الجوال</a></p>
+<p id="none" class="hidden"><span id="t9">في وضع الضيوف على التلفزيون اضغط زر اكتبها من جوالك وصوّر المربع، أو ادخل من صفحة الجوال.</span> <a href="/" id="t10">صفحة الجوال</a></p>
 <script nonce="__NONCE__">
 (function () {
   try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
@@ -54,22 +54,22 @@ a{color:var(--acc)}
   var W = EN ? {
     t1: 'Guests mode', t2: 'A welcome for your guests on the TV. Your photos, tasks and portfolio stay away until they leave.', t3: 'Guests\' Wi-Fi',
     t4: 'Type it once: the TV shows a code your guest scans to connect. It is kept on the TV only.', t5: 'Network name', t6: 'Password', t7: 'No password', t8: 'Hidden network',
-    save: 'Save', clear: 'Remove the network from the TV', t9: 'Scan the code from Guests mode on the TV, or come from the phone page.', t10: 'Phone page',
+    save: 'Save', clear: 'Remove the network from the TV', t9: 'In Guests mode on the TV press the button Type it on your phone and scan the code, or come from the phone page.', t10: 'Phone page',
     is_on: 'It is on now', is_on2: 'When they leave, everything comes back as it was.', is_off: 'It is off now', is_off2: 'One press, and the TV is ready for them.', start: 'Turn on guests mode', stop: 'The guests left',
     has: 'There is a network on the TV. To change it, type the new one.',
     connecting: 'Connecting to the TV…', waiting: 'Waiting for the TV: press Allow with the remote.', denied: 'The TV said no.', ended: 'The request ended.', timeout: 'Time ran out.',
     opened: 'Done ✓', pin_on_tv: 'Type the family PIN on the TV.', saved: 'Saved on the TV ✓', cleared: 'Removed ✓', pin: 'The family PIN (4 digits):', pin_wrong: 'The PIN is not right.',
     no_name: 'Type the network name.', long_name: 'The network name is longer than allowed.', short_password: 'The password is 8 characters or more.', long_password: 'The password is longer than allowed.',
-    odd_password: 'The password is English letters, digits and marks only.', not_found: 'This is not available on the TV right now.',
+    odd_password: 'Type the password in English, not in Arabic.', not_found: 'This is not available on the TV right now.',
     no_session: 'The session ended. Scan the code again.', failed: 'It did not work: check the Wi-Fi and try again.', wrong: 'The code is wrong or expired.', busy: 'Another phone is waiting for the TV.',
     locked: 'Phone control stopped after too many wrong tries.', slow_down: 'Too many requests, slow down.', old: 'This TV has not got guests mode: update its apps.'
   } : {
-    is_on: 'شغّال الحين', is_on2: 'إذا راحوا يرجع كل شي مثل ما كان.', is_off: 'موقّف الحين', is_off2: 'ضغطة وحدة ويكون التلفزيون جاهز لهم.', start: 'شغّل وضع الضيوف', stop: 'الضيوف راحوا',
+    is_on: 'شغّال الحين', is_on2: 'إذا راحوا يرجع كل شي مثل ما كان.', is_off: 'متوقف الحين', is_off2: 'ضغطة وحدة ويكون التلفزيون جاهز لهم.', start: 'شغّل وضع الضيوف', stop: 'الضيوف راحوا',
     has: 'فيه شبكة محفوظة في التلفزيون. إذا بتغيّرها اكتب الجديدة.',
     connecting: 'جاري الاتصال بالتلفزيون…', waiting: 'ننتظر موافقتك: اضغط سماح بالريموت.', denied: 'رفض التلفزيون الطلب.', ended: 'انتهى الطلب.', timeout: 'خلص الوقت.',
     opened: 'تم ✓', pin_on_tv: 'اكتب رمز الرقابة على التلفزيون.', saved: 'انحفظت في التلفزيون ✓', cleared: 'انمسحت ✓', pin: 'رمز الرقابة الأبوية (٤ أرقام):', pin_wrong: 'الرمز غلط.',
     no_name: 'اكتب اسم الشبكة.', long_name: 'اسم الشبكة أطول من المسموح.', short_password: 'الرقم السري ٨ خانات أو أكثر.', long_password: 'الرقم السري أطول من المسموح.',
-    odd_password: 'الرقم السري حروف إنجليزية وأرقام بس.', not_found: 'هذا مو متاح في التلفزيون الحين.',
+    odd_password: 'اكتب الرقم السري بالإنجليزي، مو بالعربي.', not_found: 'هذا مو متاح في التلفزيون الحين.',
     no_session: 'انتهت الجلسة. امسح الرمز من جديد.', failed: 'ما نجح: تأكد من الواي فاي وجرّب مرة ثانية.', wrong: 'الرمز غلط أو انتهى.', busy: 'فيه جوال ثاني ينتظر موافقة التلفزيون.',
     locked: 'وقف التحكم: محاولات غلط كثيرة.', slow_down: 'شوي شوي، طلبات كثيرة.', old: 'هذا التلفزيون ما عنده وضع الضيوف: حدّث تطبيقاته.'
   };

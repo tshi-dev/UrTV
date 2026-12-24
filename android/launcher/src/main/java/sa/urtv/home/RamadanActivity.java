@@ -107,7 +107,7 @@ public class RamadanActivity extends MiniPage {
 
     /** nothing is guessed: without the city there is no Maghrib to count to */
     private void noCity(int top) {
-        TextView t = text(S.t("اختر مدينتك أول، ويعرف وقت المغرب عندك"), 34, regular, look.text);
+        TextView t = text(S.t("اختر مدينتك أول، عشان نعرف وقت المغرب عندك"), 34, regular, look.text);
         t.setBackground(GlassPaint.fill(this, panel(), 14, 0));
         t.setPadding(px(32), px(24), px(32), px(26));
         LinearLayout col = new LinearLayout(this);
@@ -181,7 +181,7 @@ public class RamadanActivity extends MiniPage {
         dress(shot, only ? IftarPlan.SUHOOR : IftarPlan.IFTAR);
         shot.left((only ? suhoor : lead == 0 ? IftarPlan.LEADS[3] : lead) * 60 - 1);
         shot.view.setAlpha(lead == 0 && suhoor == 0 ? 0.35f : 1f);
-        note.setText(cannon && !sounds ? S.t("المدفع يطلع مع أذان المغرب بس، والأذان عندك بدون صوت") : lead == 0 && suhoor == 0 ? S.t("ما يطلع شي على شاشتك قبل المغرب")
+        note.setText(cannon && !sounds ? S.t("ما راح تسمع المدفع، لأن أذان المغرب عندك بدون صوت") : lead == 0 && suhoor == 0 ? S.t("ما يطلع شي على شاشتك قبل المغرب")
                 : S.t("يطلع وحده على شاشتك وشاشة التوقف، وفوق تطبيق ثاني ما يطلع"));
     }
 

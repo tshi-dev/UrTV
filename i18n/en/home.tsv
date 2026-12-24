@@ -1241,7 +1241,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 رمضان والعيدين والحج واليوم الوطني	Ramadan, the Eids, Hajj and National Day
 من تقويم وزارة التعليم	From the Ministry of Education's calendar
 لو جا يوم جمعة ينزل الخميس قبله، ولو جا سبت ينزل الأحد بعده	On a Friday it comes the Thursday before, on a Saturday the Sunday after
-بدون شي منها، البطاقة تعدّ لأقرب مناسبة	With none of them, the card counts to the next occasion
+إذا ما شغّلت شي، البطاقة تعدّ لأقرب مناسبة	If none is on, the card counts to the next occasion
 رحلتي	My trip
 إجازتي	My holiday
 زواجي	My wedding
@@ -1280,7 +1280,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 اسم الشبكة أطول من المسموح	The network name is longer than allowed
 الرقم السري %s خانات أو أكثر	The password is %s characters or more
 الرقم السري أطول من المسموح	The password is longer than allowed
-الرقم السري حروف إنجليزية وأرقام بس	The password is English letters and digits only
+اكتب الرقم السري بالإنجليزي، مو بالعربي	Type the password in English, not in Arabic
 عندك تذكير، يطلع بعد وضع الضيوف	You have a reminder. It shows after guests mode
 ترحيب لضيوفك، وأشياءك تختفي لين يروحون	A welcome for your guests, and your things stay away until they leave
 اسم الشبكة	Network name
@@ -1293,11 +1293,11 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 مربع واي فاي الضيوف	The guests' Wi-Fi code
 يصوّره ضيفك ويتصل على طول	Your guest scans this and connects at once
 يختفي لين يروحون	Away until they leave
-صورك وألبوماتك، المهام، المحفظة، تابع المشاهدة، اسمك، مواعيدك، ورسائل الجوال	Your photos and albums, tasks, portfolio, continue watching, your name, your dates, and phone messages
+صورك وألبوماتك، المهام، محفظتك، كمّل المشاهدة، اسمك، مواعيدك، ورسائل الجوال	Your photos and albums, tasks, portfolio, continue watching, your name, your dates, and phone messages
 يبقى مثل ما هو	Stays as it is
 الصلاة والأذان، الأدعية، الطقس، المباريات، التطبيقات والألعاب	Prayer times and the adhan, duas, weather, matches, apps and games
 إذا راحوا	When they leave
-اضغط الضيوف راحوا، ويرجع كل شي مثل ما كان	Press The guests left, and everything comes back as it was
+اضغط زر الضيوف راحوا، ويرجع كل شي مثل ما كان	Press the button The guests left, and everything comes back
 الضيوف راحوا	The guests left
 وضع الضيوف شغّال	Guests mode is on
 شغّل وضع الضيوف	Turn on guests mode
@@ -1325,7 +1325,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 صوّر المربع بجوالك وتتصل على طول	Scan the code with your phone to connect
 أضف واي فاي الضيوف	Add the guests' Wi-Fi
 تكتبه مرة، ويطلع مربع يصوّره ضيفك	Type it once. Your guests scan a code
-رحّب بضيوفك	Welcome
+رحّب بضيوفك	Welcome your guests
 رقمها السري	Password
 العيدية	Eidiya
 للصغار، بس للوناسة	For the kids, just for fun
@@ -1336,8 +1336,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 عيدك مبارك	Eid Mubarak to you
 انفتحت البطاقات كلها	Every card is open
 كل واحد يختار بطاقة ويفتحها	Everyone picks a card and opens it
-اختيار يبدّل البطاقة، واضغط مطوّل تكتب كلامك	OK changes a card, hold OK for your own words
-هدية	A present
+كل ضغطة تبدّل المبلغ، واضغط مطوّل وتكتب كلامك	OK changes the amount, hold OK for your own words
+هدية	A gift
 %s ريال	%s riyals
 اكتب بطاقة وحدة على الأقل	Write at least one card
 تكتبون بطاقات ثانية؟	Write new cards?
@@ -1412,13 +1412,13 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 باقي لكم	You have
 القمر نام	The moon is asleep
 وقت الأطفال كل يوم	Children's time every day
-يختار الأهل كم، والقمر يقول لهم متى يوقفون	The parents choose how long, and the moon tells them when to stop
+تختارون كم، والقمر يقول لهم متى يوقفون	You choose how long, and the moon tells them when to stop
 وقت معيّن كل يوم	A set time every day
 متى يبدأ	When it starts
-إذا بدأناه إحنا	When we start it
+إذا بدأتوه أنتم	When you start it
 مع وضع الأطفال	With kids mode
 كيف نحسبه	How we count it
-مدة في اليوم	So long in a day
+مدة كل يوم	Time each day
 أيام المدرسة	School days
 الجمعة والسبت	Friday and Saturday
 ابدأ وقتهم الحين	Start their time now
@@ -1431,17 +1431,17 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 إذا خلص وقتهم	When their time is over
 شغّل إضافات تلفزيونك	Turn on UrTV Extras
 القمر ينزل مع وقتهم	The moon goes down with their time
-اليوم مفتوح لهم	Today is open for them
+اليوم مفتوح لهم	No limit for them today
 باقي لهم اليوم %s	Left for them today: %s
 ابدأ وقتهم اليوم: %s	Start their time today: %s
 مين يتفرّج الحين؟	Who is watching now?
-إذا ما رد أحد نحسبه وقت العيال	No answer counts as the children
-العيال	The children
+إذا ما رد أحد نحسبه من وقت الأطفال	No answer counts as the children
+الأطفال	The children
 الكبار	The grown-ups
 برقمكم السري	With your PIN
 برقمكم السري، ونطلع من وضع الأطفال	With your PIN, and we leave kids mode
 خلص وقت الأطفال لأن التلفزيون انطفى أكثر من ساعة	The children's time ended because the TV was off for more than an hour
-ينام القمر ونص دقيقة وينطفي التلفزيون. وقت زيادة برقمكم السري، وبكرة يبدأ من جديد	The moon goes to sleep, and half a minute later the TV turns off. More time with your PIN, and tomorrow it starts again
+ينام القمر، وبعد نص دقيقة ينطفي التلفزيون. وقت زيادة برقمكم السري، وبكرة يبدأ من جديد	The moon goes to sleep, and half a minute later the TV turns off. More time with your PIN, and tomorrow it starts again
 ينام القمر ويوقف الفيلم. وقت زيادة برقمكم السري، وبكرة يبدأ من جديد	The moon goes to sleep and the film stops. More time with your PIN, and tomorrow it starts again
 التنبيه الهادي يطلع فوق أي تطبيق، وبعد النهاية ما يفتح تطبيق إلا برقمكم	The calm reminder shows over any app, and after the end apps open only with your PIN
 بدون إضافات تلفزيونك ما نقدر نوقف تطبيق مفتوح: يطلع لهم سطر صغير، والقمر يشوفونه إذا رجعوا للشاشة الرئيسية	Without UrTV Extras we cannot stop an app that is open: they get one small line, and see the moon when they come back to the home screen
@@ -1456,12 +1456,12 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 أضيفوا أسماء أهل البيت	Add the names of your family
 أضيفوه	Add
 أنهوها	End it
-إذا انشال الاسم، أجزاؤه اللي ما خلصت ترجع فاضية	If you take the name out, its unread juz are free again
+إذا انشال الاسم، أجزاؤه اللي ما خلصت ترجع متاحة	If you take the name out, its unread juz are free again
 إذا خلص اضغطوا عليه	Press it when it is read
 إلى %s	by %s
 إلى متى	Finish by
 خيارات الختمة	Khatma options
-موعد هادي لكم كلكم، وتقدرون تغيّرونه أي وقت	A calm date for all of you, and you can change it any time
+موعد يناسبكم كلكم، وتقدرون تغيّرونه أي وقت	A date that suits you all, and you can change it any time
 إلى نهاية رمضان	by the end of Ramadan
 إنهاء الختمة	End this khatma
 ابدأوا ختمة	Start a khatma
@@ -1476,12 +1476,12 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 اكتبوا الاسم أول	Type the name first
 اكتبوه مثل ما تنادونه في البيت	Type it the way you say it at home
 الأجزاء اللي تختارونها تصير لهذا الاسم. ضغطة ثانية تغيّره أو تشيله	The juz you press go to this name. Press again to change it or take it out
-الأجزاء ترجع فاضية، والأسماء تبقى للختمة الجاية	All juz become free. The names stay for the next khatma
+الأجزاء ترجع متاحة، والأسماء تبقى للختمة الجاية	All juz become free. The names stay for the next khatma
 الجزء %1$s صار مع %2$s قبل شوي	Juz %1$s just went to %2$s
 الجزء %s	Juz %s
 الجزء %s خلص قبل شوي	Juz %s was just read
-الجزء %s رجع فاضي قبل شوي	Juz %s just became free
-الختمة تغيّرت من جوال ثاني، وهذا الجديد	Another phone changed the khatma. This is how it is now
+الجزء %s رجع متاح قبل شوي	Juz %s just became free
+أحد غيّر الختمة قبل شوي، وهذي هي الحين	Someone just changed the khatma. This is how it is now
 خلص	Read
 خلص، باسم %s	Read by %s
 خلص، وضغطة ترجّعه مثل ما كان	Read. Press it to undo
@@ -1495,16 +1495,16 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 ثلاثين جزء، وكل واحد من أهل البيت ياخذ له جزء	Thirty juz, shared by the whole family
 جزء	juz
 ختمة البيت تبقى مثل ما هي الحين.	Your family khatma stays as it is now.
-ختمة البيت تحتاج تطبيق شاشة التوقف بآخر نسخة	The family khatma needs the latest screensaver app
+حدّث تطبيق شاشة التوقف وتفتح لكم ختمة البيت	Update the screensaver app to open the family khatma
 خلّوها	Keep it
-خلّوه فاضي	Make it free
+خلّوه متاح	Make it free
 خلّوه مع %s	Give it to %s
 شوفوا الأجزاء	See the juz
 شيلوا الاسم	Take the name out
 رجّعوا الختمة اللي أنهيتوها	Bring back the khatma you ended
 رجّعوا %s	Bring %s back
 يرجع الاسم ومعه أجزاؤه	The name comes back with its juz
-فاضي	Free
+متاح	Free
 قبلها %s ختمات	%s khatmas before it
 قبلها %s ختمة	%s khatmas before it
 قبلها ختمة واحدة	1 khatma before it
@@ -1522,8 +1522,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 والباقي يبان على الشاشة للكل	Everyone sees on the screen what is left
 وزّعوا الأجزاء على الأسماء	Share the juz among the names
 وزّعوا الباقي على الأسماء	Share the rest among the names
-باقي على الإفطار	Time to iftar
-باقي على الإمساك	Time to imsak
+باقي على الإفطار	Time left to iftar
+باقي على الإمساك	Time left to imsak
 تقبّل الله	May Allah accept it
 أذان المغرب %s	Maghrib adhan %s
 أذان الفجر %s	Fajr adhan %s
@@ -1537,7 +1537,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 زر الرجوع يقفلها	Back closes this
 رمضان في البيت	Ramadan at home
 آخر الدقائق قبل المغرب في رمضان، عدّ كبير على شاشتك	In Ramadan, the last minutes before Maghrib as one big countdown
-اختر مدينتك أول، ويعرف وقت المغرب عندك	Choose your city first, so it knows your Maghrib time
+اختر مدينتك أول، عشان نعرف وقت المغرب عندك	Choose your city first, so we know your Maghrib time
 اختر مدينتك	Choose your city
 العدّ قبل المغرب	Countdown before Maghrib
 العدّ قبل الإمساك	Countdown before imsak
@@ -1545,7 +1545,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 آخر %s دقائق	The last %s minutes
 آخر %s دقيقة	The last %s minutes
 شوفها الحين	See it now
-المدفع يطلع مع أذان المغرب بس، والأذان عندك بدون صوت	The cannon only comes with the Maghrib adhan, and yours is silent
+ما راح تسمع المدفع، لأن أذان المغرب عندك بدون صوت	You will not hear the cannon, because your Maghrib adhan is silent
 ما يطلع شي على شاشتك قبل المغرب	Nothing comes on your screen before Maghrib
 يطلع وحده على شاشتك وشاشة التوقف، وفوق تطبيق ثاني ما يطلع	It comes by itself on your home and the screensaver, never over another app
 التلفزيون ما عطانا التطبيقات، جرّب بعد شوي	Your TV gave us no apps. Try again in a moment

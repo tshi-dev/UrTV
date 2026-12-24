@@ -613,7 +613,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		$('sleepCard').classList.toggle('hidden', !st);
 		if (st) {
 			var left = st.left_seconds || 0;
-			$('sleepNow').textContent = left > 0 ? 'Ends in ' + dur(left) : 'Choose how long, and add to it from the phone.';
+			$('sleepNow').textContent = left > 0 ? 'Ends in ' + dur(left) : 'Choose how long. You can add more from here.';
 		}
 		$('saverCard').classList.toggle('hidden', !s.saver_idle_options);
 		if (s.family) famDraw(s.family); else if (!famSeen) $('famCard').classList.add('hidden');

@@ -85,26 +85,26 @@ a{color:var(--acc)}
   try { var th = localStorage.getItem('urtvTheme'); if (th === 'light' || th === 'dark') document.documentElement.setAttribute('data-theme', th); } catch (e) { }
   var EN = document.documentElement.lang === 'en';
   var W = EN ? {
-    t1: 'Family Khatma', whoT: 'Who are you reading for?', whoN: 'Who is reading?', nameL: 'The name, the way you say it at home', add: 'Add', save: 'Save', out: 'Take the name out', no: 'Cancel', plus: '+ Name',
+    t1: 'Family Khatma', whoT: 'Choose your name', whoN: 'Who is reading?', nameL: 'The name, the way you say it at home', add: 'Add', save: 'Save', out: 'Take the name out', no: 'Cancel', plus: '+ Name',
     start: 'Start a khatma', again: 'Start a new khatma', share: 'Share the rest among the names', shareAll: 'Share the juz among the names', goalL: 'Finish by', none: 'no date', ramadan: 'end of Ramadan',
     stop: 'End this khatma', stopQ: 'End this khatma? All juz become free. The names stay for the next one.', outQ: 'Take this name out? Its unread juz are free again.', see: 'See the juz', hide: 'Hide the juz',
     hintNo: 'Thirty juz, shared by the whole family.', hint0: 'Press a juz when it is read.', hint1: 'Press a juz to take it. When it is read, press again.', done: 'Your family khatma is complete',
     juz: 'Juz %s', of: 'of 30', free: 'Free', isFree: 'Juz %s is free', took: 'Juz %s is with %n', read: 'Juz %s is read', undo: 'Undo', letGo: 'Make it free', shared: 'Shared ✓', added: '%n is in ✓', saved: 'Saved ✓', undone: 'Undone ✓',
-    late_t: 'Juz %s just went to %n.', late_d: 'Juz %s was just read.', late_f: 'Juz %s just became free.', oldK: 'The khatma was changed from another place. This is how it is now.', full: '12 names at most.', noName: 'Type the name first.',
+    late_t: 'Juz %s just went to %n.', late_d: 'Juz %s was just read.', late_f: 'Juz %s just became free.', oldK: 'Someone just changed the khatma. This is how it is now.', full: '12 names at most.', noName: 'Type the name first.',
     stopped: 'The khatma is ended.', dropped: 'The name is out.', bring: 'Bring back the khatma you ended', bringName: 'Bring %n back', nobody: 'That name was just taken out.',
-    noneT: 'Scan the code from Family Khatma on the TV, or come from the phone page.', noneA: 'Phone page', off: 'The TV is off or out of reach. Turn it on and the khatma is here.',
+    noneT: 'In Family Khatma on the TV open Khatma options, then From your phone, and scan the code. Or come from the phone page.', noneA: 'Phone page', off: 'The TV is off or out of reach. Turn it on and the khatma is here.',
     connecting: 'Connecting to the TV…', waiting: 'Waiting for the TV: press Allow with the remote.', denied: 'The TV said no.', ended: 'The request ended.', phones: 'Too many phones are connected.', timeout: 'Time ran out.',
     wrong: 'The code is wrong or expired.', busy: 'Another phone is waiting for the TV.', locked: 'Phone control stopped after too many wrong tries.', slow_down: 'Too many requests, slow down.',
     old: 'This TV needs its latest update for the family khatma.', guests_on: 'You have guests now. The khatma is back when they leave.', failed: 'Not saved, please try again.'
   } : {
-    t1: 'ختمة البيت', whoT: 'تقرأ باسم مين؟', whoN: 'مين معكم؟', nameL: 'الاسم مثل ما تنادونه في البيت', add: 'أضف', save: 'احفظ', out: 'شيلوا الاسم', no: 'إلغاء', plus: '+ اسم',
+    t1: 'ختمة البيت', whoT: 'اختر اسمك', whoN: 'مين معكم؟', nameL: 'الاسم مثل ما تنادونه في البيت', add: 'أضف', save: 'احفظ', out: 'شيلوا الاسم', no: 'إلغاء', plus: '+ اسم',
     start: 'ابدأوا ختمة', again: 'ابدأوا ختمة جديدة', share: 'وزّعوا الباقي على الأسماء', shareAll: 'وزّعوا الأجزاء على الأسماء', goalL: 'إلى متى', none: 'بدون موعد', ramadan: 'نهاية رمضان',
-    stop: 'إنهاء الختمة', stopQ: 'تنهون هذه الختمة؟ الأجزاء ترجع فاضية، والأسماء تبقى للختمة الجاية.', outQ: 'تشيلون هذا الاسم؟ أجزاؤه اللي ما خلصت ترجع فاضية.', see: 'شوفوا الأجزاء', hide: 'اخفوا الأجزاء',
+    stop: 'إنهاء الختمة', stopQ: 'تنهون هذه الختمة؟ الأجزاء ترجع متاحة، والأسماء تبقى للختمة الجاية.', outQ: 'تشيلون هذا الاسم؟ أجزاؤه اللي ما خلصت ترجع متاحة.', see: 'شوفوا الأجزاء', hide: 'اخفوا الأجزاء',
     hintNo: 'ثلاثين جزء، وكل واحد من أهل البيت ياخذ له جزء.', hint0: 'إذا خلص جزء اضغطوا عليه.', hint1: 'اضغط على الجزء ويصير لك. وإذا خلص، ضغطة ثانية.', done: 'تمّت ختمة البيت',
-    juz: 'الجزء %s', of: 'من ٣٠', free: 'فاضي', isFree: 'الجزء %s فاضي', took: 'الجزء %s مع %n', read: 'الجزء %s خلص', undo: 'تراجع', letGo: 'خلّوه فاضي', shared: 'توزّعت ✓', added: 'انضاف %n ✓', saved: 'انحفظ ✓', undone: 'رجعت ✓',
-    late_t: 'الجزء %s صار مع %n قبل شوي.', late_d: 'الجزء %s خلص قبل شوي.', late_f: 'الجزء %s رجع فاضي قبل شوي.', oldK: 'الختمة تغيّرت من مكان ثاني، وهذا الجديد.', full: '١٢ اسم كحد أقصى.', noName: 'اكتبوا الاسم أول.',
+    juz: 'الجزء %s', of: 'من ٣٠', free: 'متاح', isFree: 'الجزء %s متاح', took: 'الجزء %s مع %n', read: 'الجزء %s خلص', undo: 'تراجع', letGo: 'خلّوه متاح', shared: 'توزّعت ✓', added: 'انضاف %n ✓', saved: 'انحفظ ✓', undone: 'رجعت ✓',
+    late_t: 'الجزء %s صار مع %n قبل شوي.', late_d: 'الجزء %s خلص قبل شوي.', late_f: 'الجزء %s رجع متاح قبل شوي.', oldK: 'أحد غيّر الختمة قبل شوي، وهذي هي الحين.', full: '١٢ اسم كحد أقصى.', noName: 'اكتبوا الاسم أول.',
     stopped: 'أنهيتوا الختمة.', dropped: 'انشال الاسم.', bring: 'رجّعوا الختمة اللي أنهيتوها', bringName: 'رجّعوا %n', nobody: 'هذا الاسم انشال قبل شوي.',
-    noneT: 'امسح الرمز من صفحة ختمة البيت في التلفزيون، أو ادخل من صفحة الجوال.', noneA: 'صفحة الجوال', off: 'التلفزيون مطفي أو بعيد. شغّلوه وتلقون الختمة هنا.',
+    noneT: 'في ختمة البيت على التلفزيون افتح خيارات الختمة، ثم من جوالكم، وصوّر المربع. أو ادخل من صفحة الجوال.', noneA: 'صفحة الجوال', off: 'التلفزيون مطفي أو بعيد. شغّلوه وتلقون الختمة هنا.',
     connecting: 'جاري الاتصال بالتلفزيون…', waiting: 'ننتظر موافقتك: اضغط سماح بالريموت.', denied: 'رفض التلفزيون الطلب.', ended: 'انتهى الطلب.', phones: 'عدد الجوالات المتصلة وصل حدّه.', timeout: 'خلص الوقت.',
     wrong: 'الرمز غلط أو انتهى.', busy: 'فيه جوال ثاني ينتظر موافقة التلفزيون.', locked: 'وقف التحكم: محاولات غلط كثيرة.', slow_down: 'شوي شوي، طلبات كثيرة.',
     old: 'ختمة البيت تحتاج آخر تحديث لتلفزيونك.', guests_on: 'عندكم ضيوف الحين. الختمة ترجع إذا راحوا.', failed: 'ما انحفظ، جرّبوا مرة ثانية.'

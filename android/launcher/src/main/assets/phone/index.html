@@ -612,7 +612,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		$('sleepCard').classList.toggle('hidden', !st);
 		if (st) {
 			var left = st.left_seconds || 0;
-			$('sleepNow').textContent = left > 0 ? 'ينتهي بعد ' + dur(left) : 'اختاروا كم، وزيدوا عليه من الجوال.';
+			$('sleepNow').textContent = left > 0 ? 'ينتهي بعد ' + dur(left) : 'اختاروا كم، وتقدرون تزيدونه من هنا.';
 		}
 		$('saverCard').classList.toggle('hidden', !s.saver_idle_options);
 		if (s.family) famDraw(s.family); else if (!famSeen) $('famCard').classList.add('hidden');

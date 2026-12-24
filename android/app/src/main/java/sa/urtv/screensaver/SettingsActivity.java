@@ -3675,7 +3675,7 @@ public class SettingsActivity extends Activity {
     /** a page of ours that lives in the home (it draws the home in small) */
     /** «رمضان في البيت» in the list: what it does now */
     private String iftarSaid() {
-        if (!prefs.cityChosen()) return "اختر مدينتك أول، ويعرف وقت المغرب عندك";
+        if (!prefs.cityChosen()) return "اختر مدينتك أول، عشان نعرف وقت المغرب عندك";
         return prefs.iftarLead() == 0 ? "متوقف" : prefs.iftarLead() <= 10 ? S.t("عدّ كبير آخر %s دقائق قبل المغرب", prefs.iftarLead()) : S.t("عدّ كبير آخر %s دقيقة قبل المغرب", prefs.iftarLead());
     }
 

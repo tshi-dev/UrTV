@@ -143,7 +143,7 @@ await seen('closed on the home this evening: not here either', '2027-02-19', 300
 await seen('closed yesterday: it comes', '2027-02-19', 300, ON, up('iftar'), { native: 'window.UrtvNative = {adhan: () => JSON.stringify({live: false, iftar_off: "2027-02-18"})};' });
 await seen('the prayer part is off: nothing', '2027-02-19', 300, ON + '&off=prayer', none);
 await seen('the mosque\'s own time', '2027-02-19', 300, ON + '&taraweeh=20:15', r => !!r && r.b[0] === 'التراويح=٨:١٥ م');
-await seen('English, and it fits', '2027-02-19', 300, ON, r => !!r && r.l === 'Time to iftar' && /^After Isha /.test(r.b[0].split('=')[1]) && r.b[2] === 'Daily Quran=Juz 12', { en: true, shot: 'saver-iftar-en-1080' });
+await seen('English, and it fits', '2027-02-19', 300, ON, r => !!r && r.l === 'Time left to iftar' && /^After Isha /.test(r.b[0].split('=')[1]) && r.b[2] === 'Daily Quran=Juz 12', { en: true, shot: 'saver-iftar-en-1080' });
 await seen('720 lines', '2027-02-19', 300, ON, up('iftar'), { width: 1280, height: 720, shot: 'saver-iftar-ar-720' });
 await seen('English at 720', '2027-02-19', 300, ON, up('iftar'), { en: true, width: 1280, height: 720, shot: 'saver-iftar-en-720' });
 await seen('a weak TV', '2027-02-19', 300, ON + '&lowram=1', up('iftar'));
