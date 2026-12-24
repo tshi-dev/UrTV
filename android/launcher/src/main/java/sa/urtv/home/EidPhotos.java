@@ -41,6 +41,9 @@ final class EidPhotos {
         return n > 0 && dark ? EVENING : all[Math.min(n, all.length - 1)];
     }
 
+    /** one of ours at this size (never theirs) */
+    static Bitmap ours(Context c, int eid, int n, boolean dark, int w, int h) { final String name = ours(eid, n, dark); return decode(c, () -> c.getAssets().open(name), w, h); }
+
     /** @param turn  which of theirs come first: the next ones every time the greeting comes */
     static Band read(Context c, int eid, int n, boolean dark, int turn, int w, int h) {
         Band b = new Band();

@@ -29,6 +29,8 @@ final class EidScreen {
         void apps();
         /** nothing more of this Eid */
         void stop();
+        /** «العيدية» (EidGiftsActivity) */
+        void gifts();
     }
 
     /** what it says; nothing here is asked of anybody while it is drawn */
@@ -48,6 +50,9 @@ final class EidScreen {
     private static final int[] FITR_DAY = {0xFFFBF7EC, INK, 0xFF8A5A12, INK_SOFT, 0xFFF1EAD7, 0x1217150F, INK, WHITE, SOFT}, FITR_NIGHT = {0xFF0E1220, WHITE, 0xFFEBC77F, SOFT, 0x14FFFFFF, 0x1FFFFFFF, WHITE, INK, INK_SOFT},
             ADHA_DAY = {0xFFF6EBDD, 0xFF1B120D, 0xFF9B3A22, 0xFF5F4B3E, 0xFFECDCC8, 0x121B120D, 0xFF1B120D, WHITE, SOFT}, ADHA_NIGHT = {0xFF17100D, WHITE, 0xFFE9A566, SOFT, 0x14FFFFFF, 0x1FFFFFFF, WHITE, INK, INK_SOFT};
 
+    /** the colours above, for the Eid's other page too */
+    static int[] look(int eid, boolean dark) { return eid == EidRule.FITR ? dark ? FITR_NIGHT : FITR_DAY : dark ? ADHA_NIGHT : ADHA_DAY; }
+
     final FrameLayout view;
     private final Context c;
     private final Typeface display, medium, regular;
@@ -61,15 +66,18 @@ final class EidScreen {
     private final List<List<View>> rows = new ArrayList<>();   // the buttons, as they stand
     private Button first;
     final String key;
+    final boolean dark;
     private boolean closed;
 
-    /** @param stop  the button that turns the greeting off; a look from the settings has none */
-    EidScreen(Context c, Words w, final Host host, boolean stop, Typeface display, Typeface medium, Typeface regular) {
+    /** @param stop  the button that turns the greeting off; a look from the settings has none
+     *  @param gifts the button of «العيدية», on the days */
+    EidScreen(Context c, Words w, final Host host, boolean stop, boolean gifts, Typeface display, Typeface medium, Typeface regular) {
         this.c = c;
         this.display = display;
         this.medium = medium;
         this.regular = regular;
         key = w.key();
+        dark = w.dark;
         big = Math.max(1f, Math.min(1.3f, c.getResources().getConfiguration().fontScale));
         final boolean large = big > 1.05f;
         k = Math.min(big, 1.19f);
@@ -78,7 +86,7 @@ final class EidScreen {
         screenH = c.getResources().getDisplayMetrics().heightPixels;
         screenW = c.getResources().getDisplayMetrics().widthPixels;
         final boolean fitr = w.eid == EidRule.FITR;
-        look = fitr ? w.dark ? FITR_NIGHT : FITR_DAY : w.dark ? ADHA_NIGHT : ADHA_DAY;
+        look = look(w.eid, w.dark);
         view = new FrameLayout(c);
         view.setLayoutDirection(Dir.layout());
         view.setBackgroundColor(look[0]);   // never see-through: the home is under it
@@ -143,10 +151,14 @@ final class EidScreen {
             if (w.sunrise != null) box(r, card(S.t("الشروق"), w.sunrise, half, pad));
         }
         final int room1 = times && stop ? half : all;
-        first = new Button(S.t("التطبيقات"), S.t("شاشتك مثل ما هي"), room1, pad, v -> host.apps());
+        first = new Button(S.t("التطبيقات"), S.t("شاشتك مثل ما هي"), gifts && !times ? half : room1, pad, v -> host.apps());
         List<View> main = new ArrayList<>();
         main.add(first);
         if (stop) main.add(new Button(S.t("أوقف تهنئة العيد"), S.t("وترجع العيد الجاي"), room1, pad, v -> host.stop()));
+        if (gifts && !times) {
+            buttons(side, java.util.Arrays.asList(first, new Button(S.t("العيدية"), S.t("للصغار، بس للوناسة"), half, pad, v -> host.gifts())));
+            main.remove(first);
+        }
         if (times || main.size() == 1) buttons(side, main);
         else for (View b : main) buttons(side, java.util.Collections.singletonList(b));   // two calm rows on the days
         view.addView(side, at(SIDE, -2, Dir.end() | Gravity.BOTTOM, EDGE, foot));

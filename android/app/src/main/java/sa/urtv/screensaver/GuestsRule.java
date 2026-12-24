@@ -74,7 +74,7 @@ final class GuestsRule {
         {"page:WhatsNewActivity", STAYS, "news of an update"}, {"page:ExtrasActivity", STAYS, "settings"}, {"page:SuggestedAppsActivity", STAYS, "apps"},
         {"page:InstallPlayerActivity", STAYS, "apps"}, {"page:InstallSaverActivity", STAYS, "apps"}, {"page:IconEditorActivity", STAYS, "settings"}, {"page:DockActivity", STAYS, "settings"},
         {"page:InputNamesActivity", STAYS, "settings"}, {"page:TeachKeyActivity", STAYS, "settings"}, {"page:FamilyDnsActivity", STAYS, "settings"}, {"page:PhoneActivity", STAYS, "settings"},
-        {"page:BackupActivity", STAYS, "settings"}, {"page:CleanActivity", STAYS, "settings"}, {"page:LayoutsActivity", STAYS, "settings"}, {"page:CountdownActivity", STAYS, "settings"}, {"page:EidActivity", STAYS, "settings"},
+        {"page:BackupActivity", STAYS, "settings"}, {"page:CleanActivity", STAYS, "settings"}, {"page:LayoutsActivity", STAYS, "settings"}, {"page:CountdownActivity", STAYS, "settings"}, {"page:EidActivity", STAYS, "settings"}, {"page:EidGiftsActivity", HIDDEN, "what the family wrote for its children"},
         {"page:CardsActivity", STAYS, "settings"}, {"page:ParentalActivity", STAYS, "settings"}, {"page:setup.SetupActivity", STAYS, "settings"}, {"page:setup.TrialActivity", STAYS, "settings"},
         {"page:setup.DoorActivity", STAYS, "the TV's own home"}, {"page:setup.RescueActivity", STAYS, "the TV's own home"}, {"page:setup.FallbackHomeActivity", STAYS, "the TV's own home"},
         {"page:setup.FactoryActivity", STAYS, "settings"},

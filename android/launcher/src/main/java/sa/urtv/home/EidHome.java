@@ -46,7 +46,7 @@ final class EidHome {
     private ConfigSnapshot cfg;
     private Calendar at;
     private String tz;
-    private long keyAt, shownAt;
+    private long keyAt, shownAt, swept = -1;
     private boolean fresh = true;   // the home has just come to the front: the greeting need not wait for quiet
     private Dialog ask;
     private final SharedPreferences.OnSharedPreferenceChangeListener changed = (p, k) -> { if (cfg != null) tick(cfg, at, tz); };   // held here: the listeners are weak
@@ -75,6 +75,7 @@ final class EidHome {
         int[] sun = {-1, -1, -1};
         if (near(day, shift)) try { sun = EidTimes.today(a, cfg.placeFragment(), cfg.placeTicket()); } catch (RuntimeException ignored) { }   // the rest of the year nothing is worked out
         now = Eid.now(a, day, minute, sun[1], sun[2], shift);
+        if (day != swept && !host.io().isShutdown()) { swept = day; host.io().execute(() -> EidGiftsActivity.forget(a, day)); }   // «العيدية» is its day's only
         if (now.what == EidRule.NONE) { down(); return; }
         if (now.what == EidRule.ASK) { down(); question(day); return; }
         boolean quiet = fresh || SystemClock.uptimeMillis() - keyAt > BUSY_MS;
@@ -143,13 +144,14 @@ final class EidHome {
                 down();
                 Toast.makeText(a, S.t("انطفت تهنئة العيد، وترجع العيد الجاي"), Toast.LENGTH_LONG).show();
             }
+            @Override public void gifts() { if (now != null && screen != null) EidGiftsActivity.open(a, now, screen.dark, host.kids()); }
         };
     }
 
     private void show(EidScreen.Words w) {
         final boolean first = screen == null, had = first || slot.hasFocus();
         if (screen != null) { screen.close(); slot.removeAllViews(); }
-        final EidScreen s = screen = new EidScreen(a, w, doors(), !host.kids(), host.font("display"), host.font("medium"), host.font("regular"));
+        final EidScreen s = screen = new EidScreen(a, w, doors(), !host.kids(), w.n > 0 && !Guests.on(a) && (!host.kids() || EidGiftsActivity.hidden(a)), host.font("display"), host.font("medium"), host.font("regular"));
         slot.addView(s.view, new FrameLayout.LayoutParams(-1, -1));
         slot.setVisibility(View.VISIBLE);
         if (first) {

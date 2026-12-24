@@ -145,7 +145,8 @@ public class EidActivity extends MiniPage {
         EidScreen s = new EidScreen(this, w, new EidScreen.Host() {
             @Override public void apps() { shut(); }
             @Override public void stop() { }
-        }, false, Wide.font(this, "ThmanyahDisplay-Bold"), medium, regular);
+            @Override public void gifts() { }
+        }, false, false, Wide.font(this, "ThmanyahDisplay-Bold"), medium, regular);
         long on = n.first + (eve ? -1 : n.n - 1);
         int[] h = EidRule.house(on, shift, Eid.said(this));
         s.clock(ClockText.time(eve ? 20 : 9, eve ? 15 : 30, cfg.clock24(), Digits.latin()), Digits.of(EidHome.date(EidHome.noon(on, tz), tz, h, cfg)));
@@ -190,6 +191,7 @@ public class EidActivity extends MiniPage {
         return whole.key(e, new EidScreen.Host() {
             @Override public void apps() { shut(); }
             @Override public void stop() { }
+            @Override public void gifts() { }
         }) || super.dispatchKeyEvent(e);
     }
 }
