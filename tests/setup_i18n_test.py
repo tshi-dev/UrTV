@@ -61,5 +61,5 @@ ends = set(re.findall(r'S\.n\("((?:[^"\\]|\\.)*)"\)', act[act.index("static fina
 gates = [g for g in gates if len(g) > 20]
 check("R-703: every reason of a stop before any change is in SetupActivity.STOPS, with no technical word", len(gates) >= 4 and not [g for g in gates if g not in ends or "leanback" in g], [g for g in gates if g not in ends][:3])
 check("R-703: a box that is no Android TV gets Android's own choice of a home there, not a start that ends the same way",
-      "if (noTv) SetupGate.guard(SetupActivity.this, () -> homeSettings(), () -> { }); else go(false);" in act and "Settings.ACTION_HOME_SETTINGS, android.provider.Settings.ACTION_SETTINGS}" in act and "hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)" in act)
+      "if (noTv) SetupGate.guard(SetupActivity.this, () -> homeSettings(), () -> { }); else go(false);" in act and "Settings.ACTION_HOME_SETTINGS, android.provider.Settings.ACTION_SETTINGS}" in act and "phones |= SetupEngine.NOT_A_TV.equals(s.reason);" in act)
 sys.exit(1 if failed else 0)

@@ -841,7 +841,9 @@ public class SetupActivity extends Activity {
         LinearLayout both = row();
         TextView again = null;
         if ((full || r.kind() == null) && e.bad) {   // its lines say «اضغط ابدأ مرة ثانية»: the button is here (no kind: the end of a full run read back after the app was closed)
-            final boolean noTv = !getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK);   // R-703: starting again ends the same way there; Android's own choice of a home works
+            boolean phones = false;
+            for (SetupRunner.Step s : steps) phones |= SetupEngine.NOT_A_TV.equals(s.reason);
+            final boolean noTv = phones;   // R-703: starting again ends the same way there; Android's own choice of a home works
             again = button(noTv ? S.t("إعدادات الشاشة الرئيسية") : S.t("ابدأ"));
             again.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (noTv) SetupGate.guard(SetupActivity.this, () -> homeSettings(), () -> { }); else go(false); } });
             both.addView(again, share(noTv ? 2 : 1.3f, 0));
