@@ -2,6 +2,14 @@
 
 **بالعربي أولاً. English below.**
 
+**قبل كل شي: UrTV يصلح نفسه (من 4.4).** لو وقفت شاشتنا أو علّقت ما تبقى الشاشة سوداء:
+
+1. نرتّبها ونفتحها لك من جديد خلال ثواني، أخف شوي، بدون ما تضغط شي. إعداداتك وتطبيقاتك مثل ما هي.
+2. لو رجعت ووقفت، نفتح لك **شاشة تلفزيونك الأصلية** لحالنا، ونجرّب شاشتنا مرة ثانية بعدين لحالنا.
+3. لو ما فيه شاشة أصلية، تطلع لك صفحة فيها **تطبيقاتك** تفتحها منها، ومعها زر يشوف إذا فيه تحديث.
+
+في نفس الصفحة أزرار: افتحها الحين، جرّب شاشة UrTV، شف إذا فيه تحديث، إعدادات التلفزيون. إذا ما نفع هذا كله، كمّل تحت.
+
 تطمّن، تلفزيونك يرجع مثل ما كان. الشاشة الأصلية ووسيط الإعداد باقيين شغّالين (من 4.3.2). ولو لاحظت شي غريب، مثل زر الرئيسية ما يفتح شي أو التلفزيون يعيد التشغيل، فهذي الطرق من الأسهل للأطول. **ابدأ بالأولى**:
 
 | الطريقة | تحتاج |
@@ -71,6 +79,8 @@ pm enable com.google.android.apps.tv.launcherx; pm enable com.google.android.tvl
 ---
 
 ## English
+
+**First: UrTV mends itself (since 4.4).** If our home stops or freezes, the screen does not stay black. We tidy it and open it again within seconds, a little lighter, with no press; your settings and apps stay as they are. If it stops again we open the TV's own home by ourselves and try ours later. A TV with no home of its own gets a page with your apps, a button that looks for an update, and the TV's settings. If none of that helped, go on below.
 
 Your TV can go back to how it was. Its own home and its setup wizard stay on (since 4.3.2). If something looks odd, for example Home opens nothing or the TV keeps restarting, use one of these routes, easiest first:
 
