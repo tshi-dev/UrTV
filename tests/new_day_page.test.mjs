@@ -38,6 +38,16 @@ await p.clock.runFor(4 * MIN);
 check('an ordinary midnight waits for its answer as before', await p.evaluate(() => PRAYERS_DAY === window.__was));
 await p.close();
 
+// asked before midnight, answered after a date that moved meanwhile: the answer of the old day is not put over the new day's times
+p = await open(DEC, '');
+await p.evaluate(() => { window.__go = null; window.fetchT = fetchT = () => new Promise(r => { window.__go = r; }); loadPrayers(); });
+await p.clock.setSystemTime(DEC + 3 * 86400000);
+await p.clock.runFor(2 * MIN);
+const moved = await p.evaluate(async () => { const was = PRAYERS_DAY; const T = {}; ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach((k, i) => { T[k] = '0' + (i + 1) + ':11'; });
+  __go({ json: async () => ({ code: 200, data: { timings: T, date: { gregorian: { date: '20-12-2026' } } } }) }); await new Promise(r => queueMicrotask(() => queueMicrotask(r))); await 0; await 0; await 0; return [was, PRAYERS_DAY]; });
+check('yesterday\'s answer that comes late is dropped', moved[0].startsWith('23-12-2026') && moved[1] === moved[0], JSON.stringify(moved));
+await p.close();
+
 const asked = [];
 p = await open(DEC, '&teams=2939&panel=matches', asked);
 await p.clock.runFor(90 * MIN);

@@ -57,7 +57,7 @@ check("the row is in the first group of «الشكل» (one tree for every setti
 put = st[st.index("    private void applyPreset(String key, boolean noCards) {"):].split("\n    }\n")[0]
 mix = st[st.index("    private void applyCombo(String key) {"):].split("\n    }\n")[0]
 check("R-774: OK on the look (or the mix) that is on throws nothing of the person's away (its cases: tests/saver_cards_test.py)",
-      "if (noCards || !key.equals(prefs.lookKey())) prefs.setPreset(key, noCards);" in put and "if (!key.equals(prefs.lookKey())) prefs.setCombo(key);" in mix)
+      "prefs.chooseLook(key, noCards);" in put and "prefs.chooseLook(key, false);" in mix and "if (noCards || !key.equals(lookKey())) { setPreset(key, noCards); return; }" in prefs)
 pics = [ROOT / f"android/app/src/main/assets/presets/{k}.jpg" for k in keys]
 check("each look's picture is in the app, small (under 40 KB)", all(p.is_file() and p.stat().st_size < 40 * 1024 for p in pics), [p.name for p in pics if not p.is_file()])
 check("saver.sh preset tv|couch|tvos|clean|family|sport|calm; show says «preset: family» or «family (custom)»; given before any one row",

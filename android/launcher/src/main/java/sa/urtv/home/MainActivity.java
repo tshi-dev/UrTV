@@ -2249,7 +2249,8 @@ public class MainActivity extends Activity {
         if (again >= 0) { dockRetries++; handler.postDelayed(dockRetry, again); android.util.Log.i("UrTVHome", "favourites: " + dock.size() + " of " + wanted.length + " found, building the row again in " + again + " ms"); }
         // 4.4 (a report: «the focus jumps and another app opens»): the app that has the focus is kept by its package, not by the view's id: every tile
         // gets a new id here, so the old id was never found and the focus fell to the first favourite, where the next OK opened it (FocusKeep)
-        if (cardByPkg.isEmpty()) keyedSinceHome = false;   // R-769: no app was on the home until now: a key pressed meanwhile chose no place (a button of the top row only had Android's first focus)
+        if (cardByPkg.isEmpty() && !walkedEarly) keyedSinceHome = false;   // R-769: no app was on the home until now: a key pressed meanwhile chose no place (a button of the top row only had Android's first focus)
+        walkedEarly = false;
         String keepPkg = FocusKeep.keep(keyedSinceHome, focusedPkg(), focusPkgAfter);
         cardByPkg.clear();
         List<App> rest = new ArrayList<>(byPkg.values());   // by name, then in the owner's order (inSavedOrder)
@@ -5107,10 +5108,14 @@ public class MainActivity extends Activity {
 
     /** R-769: the arrows and OK while the home starts (EarlyKeys); not on the bar, which may have the focus before the apps come, and not when the apps' list failed */
     private final EarlyKeys early = new EarlyKeys();
+    private boolean walkedEarly;   // an arrow or OK went through while no app was there (the bar had the focus, the list failed, or it took longer than EarlyKeys waits): the place they stand on is theirs
 
     private boolean earlyKey(KeyEvent e) {
         boolean waits = nudgeCard != null && !appsShown && listFails == 0 && !nudgeCard.hasFocus() && !nudgeLater.hasFocus();
-        if (!early.take(e.getKeyCode(), e.getAction() == KeyEvent.ACTION_DOWN, e.getRepeatCount(), waits, SystemClock.uptimeMillis())) return false;
+        if (!early.take(e.getKeyCode(), e.getAction() == KeyEvent.ACTION_DOWN, e.getRepeatCount(), waits, SystemClock.uptimeMillis())) {
+            if (!appsShown && e.getAction() == KeyEvent.ACTION_DOWN && EarlyKeys.walks(e.getKeyCode())) walkedEarly = true;
+            return false;
+        }
         handler.removeCallbacks(frozenCheck);   // nothing is drawn for it: not a frozen screen
         return true;
     }

@@ -117,21 +117,24 @@ final class PhotoGround extends Drawable {
         } catch (OutOfMemoryError | RuntimeException e) { said(e); }   // no thread to be had: the colours
     }
 
+    private int readers;   // two may stand beside each other (hidden and seen again within PROVEN_MS): the mark goes with the last one
+    private File marked;
+
     private void file(final int mine) {
-        File m = null;
+        synchronized (this) { readers++; }
         try {
             if (may != null && !may.photo()) return;
             File f = new File(c.getFilesDir(), "photo-" + mark);
             String now = BuildConfig.VERSION_CODE + " " + android.os.Process.myPid(), left = f.isFile() ? text(f) : now;
             if (left.startsWith(BuildConfig.VERSION_CODE + " ") && !left.equals(now)) { android.util.Log.w(TAG, "the photo ended this page once: the colours alone"); return; }
-            m = f;
+            synchronized (this) { marked = f; }
             write(f, now);
             final Bitmap b = small(c, asset);
             if (b == null) return;
             ui.post(new Runnable() { @Override public void run() { if (mine != asks) return; photo = b; since = SystemClock.uptimeMillis(); invalidateSelf(); } });
             SystemClock.sleep(PROVEN_MS);
         } catch (IOException | RuntimeException | LinkageError | OutOfMemoryError e) { said(e); }
-        finally { if (m != null) m.delete(); }
+        finally { synchronized (this) { if (--readers == 0 && marked != null) { marked.delete(); marked = null; } } }
     }
 
     private static final String TAG = "UrTVPhoto";

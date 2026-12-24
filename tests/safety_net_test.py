@@ -122,7 +122,7 @@ check("R-717: a list that failed is asked again a few times, never thrown out of
 aa = text(HOME / "AllAppsActivity.java")
 ld = part(aa, "    private void load() {", "\n    }\n")
 check("R-773: the page of all apps does the same: its list that failed is asked again a few times and the page stays; nothing leaves the page's thread",
-      "try { got = items(); }" in ld and "catch (RuntimeException | LinkageError | OutOfMemoryError e) {" in ld and "if (alive && tries++ < TRIES) grid.postDelayed(() -> { if (alive) load(); }, AGAIN_MS);" in ld
+      "try { got = items(); }" in ld and "catch (RuntimeException | LinkageError | OutOfMemoryError e) {" in ld and "if (tries++ < TRIES) { grid.postDelayed(() -> { if (alive) load(); }, AGAIN_MS); return; }" in ld and "finish();" in ld
       and ld.index("try { got = items(); }") < ld.index("return;") < ld.index("all.addAll(got);") and "Dock.catalogue(" not in ld and "Dock.catalogue(this)" in part(aa, "private List<Item> items() {", "\n    }\n"))
 sc = part(main, "private void refreshSideCards() {", "\n    }\n")
 check("R-717: a screensaver that does not answer does not keep the row of apps empty: its settings are read on another thread than the apps", "tvLoader.execute(() -> {" in sc and "\n        loader.execute" not in sc)

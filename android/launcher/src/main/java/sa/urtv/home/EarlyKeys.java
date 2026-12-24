@@ -16,11 +16,14 @@ final class EarlyKeys {
     private int n, held;
     private long since = -1;
 
+    /** the keys that choose a place or open one */
+    static boolean walks(int key) { return key >= UP && key <= OK || key == ENTER || key == PAD_ENTER || key == BUTTON_A; }
+
     /** true: the key is ours. {@code waiting}: no app is on the home yet; {@code now}: uptime */
     boolean take(int key, boolean down, int repeat, boolean waiting, long now) {
         if (!down) { boolean ours = key == held; if (ours) held = 0; return ours; }   // the release of a press that was ours
         held = 0;
-        if (!waiting || !(key >= UP && key <= OK || key == ENTER || key == PAD_ENTER || key == BUTTON_A)) return false;
+        if (!waiting || !walks(key)) return false;
         if (since < 0) since = now;
         if (now - since > WAIT_MS) { n = 0; return false; }
         held = key;

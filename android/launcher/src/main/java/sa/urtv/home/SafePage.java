@@ -74,6 +74,7 @@ final class SafePage extends ViewGroup {
     private boolean refit = true;   // the words changed: their size is chosen again (and on another screen: fitW, fitH)
     private int fitW, fitH;
     private View want;
+    private boolean walked;   // an arrow moved the focus on this page
 
     SafePage(Context c) {
         super(c);
@@ -161,6 +162,8 @@ final class SafePage extends ViewGroup {
     /** the page: its words and buttons (null: one that is hidden, it leaves no gap); {@code apps} null: they are on their way, their place is kept. The first app has the focus, else the first button */
     void set(int kind, String head, String text, List<App> apps, View.OnClickListener open, Button... buttons) {
         if (kind == WORKS && this.kind != WORKS || fill.since == 0) fill.since = SystemClock.uptimeMillis();
+        int theirs = walked && this.kind == kind ? sheet.keys.indexOf(findFocus()) : -1;   // the apps came while they stood on a button they had walked to: it stays theirs
+        if (this.kind != kind) walked = false;
         this.kind = kind;
         body = text;
         title.setText(head);
@@ -171,7 +174,7 @@ final class SafePage extends ViewGroup {
         keep = kind == LISTS && (apps == null || !apps.isEmpty());
         ring.set(0, 0, "");
         lastButton = lastApp = 0;
-        want = stop(SafePlan.first(sheet.keys.size(), cells.getChildCount()));
+        want = stop(theirs >= 0 && theirs < sheet.keys.size() ? theirs : SafePlan.first(sheet.keys.size(), cells.getChildCount()));
         refit = true;
         requestLayout();
     }
@@ -255,8 +258,8 @@ final class SafePage extends ViewGroup {
         if (at >= n) lastApp = at - n; else if (at >= 0) lastButton = at;
         int to = SafePlan.go(at, way, n, cells.getChildCount(), lastButton, lastApp);
         View v = stop(to);
-        if (v != null && to != at && v.requestFocus()) playSoundEffect(way == SafePlan.UP ? SoundEffectConstants.NAVIGATION_UP : way == SafePlan.DOWN ? SoundEffectConstants.NAVIGATION_DOWN
-                : e.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT ? SoundEffectConstants.NAVIGATION_LEFT : SoundEffectConstants.NAVIGATION_RIGHT);
+        if (v != null && to != at && v.requestFocus()) { walked = true; playSoundEffect(way == SafePlan.UP ? SoundEffectConstants.NAVIGATION_UP : way == SafePlan.DOWN ? SoundEffectConstants.NAVIGATION_DOWN
+                : e.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT ? SoundEffectConstants.NAVIGATION_LEFT : SoundEffectConstants.NAVIGATION_RIGHT); }
         return true;
     }
 
