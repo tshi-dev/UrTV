@@ -135,7 +135,7 @@ public abstract class GameActivity extends Activity {
 
     private void step() {
         long now = System.currentTimeMillis();
-        if (joining) { if (phones != null && phones.room.version() != phoneSeen) redraw(); return; }
+        if (joining) { if (joinChanged()) redraw(); return; }
         anyPhone(now);
         if (pauseCard || howtoOpen) return;
         long up = android.os.SystemClock.elapsedRealtime();
@@ -169,7 +169,7 @@ public abstract class GameActivity extends Activity {
         if (howtoOpen) { showHowTo(); return; }
         root.removeAllViews(); handCount = null;
         root.setBackgroundColor(L.paper);
-        if (namesMode > 0) drawNames(); else if (joining) { int[] n = goesOnWith(true); drawPhoneLobby(n[0], n[1]); } else if (pauseCard) drawPause(); else if (hand > 0) drawHand(); else draw();
+        if (namesMode > 0) drawNames(); else if (joining) { int[] n = goesOnWith(true); drawJoin(n[0], n[1]); } else if (pauseCard) drawPause(); else if (hand > 0) drawHand(); else draw();
     }
 
     /** «الشكل البسيط» as it is saved now, for this screen and for the phones that are in: read at every drawing, so a change reaches both; the seats keep their characters */
@@ -249,7 +249,7 @@ public abstract class GameActivity extends Activity {
         for (int i = 0; i < rows.length; i++) {
             float y = 300 + i * 136; int k = rows[i]; String word = k == SWITCH ? onPhonesNow() ? S.t("كمّلوا بالريموت") : S.t("كمّلوا بالجوالات") : labels[k == GO_ON ? 0 : k - 1];
             root.addView(pill(word, fitLine(word, 50, 560), pauseSel == i, k == GO_ON), at(640, 124, 96 - 13, y));
-            if (k == SWITCH) { String t = goesOnWith(!onPhonesNow()) != null ? S.t("بنفس النقاط") : S.t("الجولة تبدأ من جديد"); TextView v = text(t, fitLine(t, 42, 440), GameLook.LAMP, false); v.setGravity(Gravity.CENTER_VERTICAL); root.addView(v, at(470, 124, 752, y)); }
+            if (k == SWITCH) { String t = switchNote(!onPhonesNow()); TextView v = text(t, fitSize(t, 42, 440, 116, 2), GameLook.LAMP, false); v.setMaxLines(2); v.setGravity(Gravity.CENTER_VERTICAL); root.addView(v, at(470, 124, 752, y)); }
         }
         if (none) hints("▲ ▼", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد")); else hints("▲ ▼", S.t("الاختيار"), S.t("رجوع"), S.t("متابعة"));
     }
@@ -299,6 +299,8 @@ public abstract class GameActivity extends Activity {
      * the round has to start again, which the pause card says in one line. A game that answers here gets `onSwitched` and asks only the question in hand again.
      */
     protected int[] goesOnWith(boolean toPhones) { return null; }
+    /** what the pause card says beside the switch: what stays. A game whose next turn has to be dealt again says so too. */
+    protected String switchNote(boolean toPhones) { return goesOnWith(toPhones) != null ? S.t("بنفس النقاط") : S.t("الجولة تبدأ من جديد"); }
     /** the round goes on the other way: `seats` are the names on the phones, seat by seat, or null when the remote plays now (the room is closed). Its points, sides and questions are the game's own to keep. */
     protected void onSwitched(String[] seats) { }
     /** whose place the free seat `i` is while phones come into a round that is being played (a team's name); null: «مكانك» */
@@ -310,20 +312,31 @@ public abstract class GameActivity extends Activity {
 
     /** the room is open over the paused round: who comes in goes on with it */
     private boolean joining;
+    /** the room is for a round that is being played: its button says «كمّلوا» */
+    protected boolean goingOn() { return joining; }
+    /** the room over the paused round: opened, drawn, changed since it was drawn, and its people taken into the round (null: not yet). «الأسرع» has a room of its own and answers these itself. */
+    protected boolean openJoin() { return openPhones(); }
+    protected void drawJoin(int min, int max) { drawPhoneLobby(min, max); }
+    protected boolean joinChanged() { return phones != null && phones.room.version() != phoneSeen; }
+    /** the place that waits for the next phone when `here` came in already */
+    protected int nextPlace(int here, String[] places) { return phones == null ? here : phones.room.next(places); }
+    protected String[] joinSeats(int min, int max) { phones.room.sit(places(min)); return takeSeats(min, max, null); }
+    /** the names of the places that wait for a phone: a phone with the same name gets that place, so the points stay with the person who won them */
+    protected final String[] places(int n) { String[] v = new String[n]; for (int i = 0; i < n; i++) v[i] = placeFor(i); return v; }
     private void switchWay() {
         Runnable way = otherWay(); boolean toPhones = !onPhonesNow();
         if (toPhones && QuizActivity.lanAddress() == null) { toast(S.t("ما فيه شبكة. وصّل التلفزيون بالواي فاي")); return; }   // the round is still there
         if (goesOnWith(toPhones) == null) { gone = none = pauseCard = false; goneAt = 0; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); phonesPicked(toPhones ? 1 : 0); if (!toPhones) leaveRoom(); restart(way); return; }
-        if (!toPhones) onRemote(); else if (openPhones()) { joining = phoneLobby = true; lobbyBtn = 0; redraw(); }
+        if (!toPhones) onRemote(); else if (openJoin()) { joining = phoneLobby = true; lobbyBtn = 0; redraw(); }
     }
-    private void onRemote() { phonesPicked(0); closePhones(); goOn(null); }
+    private void onRemote() { phonesPicked(0); leaveRoom(); closePhones(); goOn(null); }
     private void goOn(String[] seats) { joining = pauseCard = gone = none = false; goneAt = 0; cancelHandOver(); onPauseChanged(false, System.currentTimeMillis()); onSwitched(seats); redraw(); }
     private void keyJoining(boolean back, boolean ok, int d) {
-        if (back) { joining = false; closePhones(); redraw(); return; }   // to the pause card, the round as it was
+        if (back) { leaveRoom(); closePhones(); redraw(); return; }   // to the pause card, the round as it was
         if (d != 0) { lobbyBtn = Math.max(0, Math.min(1, lobbyBtn + d)); redraw(); return; }
         if (!ok) return;
-        if (lobbyBtn == 1) { closePhones(); closePause(); return; }   // the remote plays this round already: it goes on where it was paused, nothing is switched
-        int[] n = goesOnWith(true); String[] in = takeSeats(n[0], n[1], null);
+        if (lobbyBtn == 1) { leaveRoom(); closePhones(); closePause(); return; }   // the remote plays this round already: it goes on where it was paused, nothing is switched
+        int[] n = goesOnWith(true); String[] in = joinSeats(n[0], n[1]);
         if (in != null) { phonesPicked(1); goOn(in); }
     }
 
@@ -981,7 +994,7 @@ public abstract class GameActivity extends Activity {
         int missing = min - here; boolean can = missing <= 0, way = remoteWay() != null;
         if (!way) lobbyBtn = 0;
         String word = can ? S.t("ابدأ") : missing == 1 ? S.t("ناقص لاعب") : S.t("ناقص %s", num(missing));
-        if (can && joining) word = S.t("كمّلوا");
+        if (can && goingOn()) word = S.t("كمّلوا");
         if (scene.on()) {
             root.addView(pill(word, fitLine(word, can ? 60 : 46, 350), seat < 0 && lobbyBtn == 0, can), scene.box(426, way ? 118 : 130, 1347, way ? 790 : 830));
             if (way) root.addView(pill(S.t("نلعب بالريموت"), fitLine(S.t("نلعب بالريموت"), 40, 350), seat < 0 && lobbyBtn == 1, false), scene.box(426, 96, 1347, 928));
@@ -1014,7 +1027,7 @@ public abstract class GameActivity extends Activity {
             }
         }
     }
-    private String freeSeat(int i, String word) { String p = joining ? placeFor(i) : null; return p != null ? p : word.equals("مكانك") ? S.t("مكانك") : S.t("باقي مكان"); }
+    private String freeSeat(int i, String word) { String p = joining ? placeFor(nextPlace(i, places(goesOnWith(true)[0]))) : null; return p != null ? p : word.equals("مكانك") ? S.t("مكانك") : S.t("باقي مكان"); }
     /** the simple look: a name on its own colour, two in a row, three from the fifth on */
     private void tags(java.util.List<Sitter> in, int here, int shown, int seat, String ask) {
         root.addView(text(gameName(), fitSize(gameName(), 104, 960, 140, 1), GameLook.WHITE, true), scene.box(970, 150, 110, 70));
@@ -1303,7 +1316,7 @@ public abstract class GameActivity extends Activity {
     /** the end of a game of points: `stage` from its score */
     protected final void finale(GameScore s, String[] names, int[][] who, String more, int sel) {
         gameGround(); int[] order = s.ranked(), rank = new int[s.n], w = new int[s.n]; for (int i = 0; i < s.n; i++) { rank[i] = s.rank(i); w[i] = who[i][0]; }
-        String sub = s.n == 1 ? null : s.nobody() ? S.t("ما فاز أحد هالمرة") : s.tie() ? S.t("تعادل في المركز الأول") : S.t("الفوز لـ %s", names[order[0]]);
+        String sub = s.n == 1 ? null : s.nobody() ? S.t("ما فاز أحد هالمرة") : s.tie() ? S.t("تعادل في المركز الأول") : TeamTurnView.to(S.n("الفوز لـ %s"), names[order[0]]);
         stage(S.t("خلصت اللعبة"), sub, more, names, pointLines(s), w, rank, order, !s.nobody(), sel);
         hints("◀ ▶", S.t("الاختيار"), S.t("اختيار"), S.t("تأكيد"));
     }
