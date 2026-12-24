@@ -12,12 +12,15 @@ public final class HomeCare {
 
     /** repair ours and try it once more; the TV's own home, and ours rests; the TV's own home at once: ours may not be the home now (HomeTrust), or its trial just failed (HomeDoor.crashed) */
     public static final int REPAIR = 0, OWN = 1, PASS = 2;
+    /** the first rest: what the page keeps to by itself where the storage is full and no rest can be written */
+    public static final long FIRST_REST_MS = HomeRest.RESTS[0];
 
     /** {@code home}: a press of Home reached the home that failed; {@code tried}: it failed on the try after a repair */
     public static int plan(Context c, boolean home, boolean tried) {
         try {
             HomeTrust t = HomeState.read(c);
             if (t.state == HomeTrust.State.TRIAL || home && !t.mayAnswer() && !"1".equals(t.get("wait")) && HomeDoor.stock(c) != null) return PASS;
+            if (HomeState.resting(c)) return OWN;   // it rests already (the page was made again, or our icon was pressed): no other repair
         } catch (RuntimeException ignored) { }
         return tried ? OWN : REPAIR;
     }
@@ -32,15 +35,15 @@ public final class HomeCare {
         return light;
     }
 
-    /** ours rests from now on, and the add-on hears it: @return how long the home is light when it comes back */
+    /** ours rests from now on (one that rests already goes on resting, not longer), and the add-on hears it: @return how long the home is light when it comes back */
     public static long rest(Context c) {
         Rescue.endHome(c);
         HomeRest r = HomeState.rest(c);
         long now = System.currentTimeMillis();
-        r.rest(now);
-        HomeStateProvider.write(c, r);
+        if (!r.resting(now)) { r.rest(now); HomeStateProvider.write(c, r); }
         HomeStateProvider.changed(c);
         Rescue.tellAddon(c);
+        RestOverReceiver.in(c, r.until - now);
         return r.until - now + HomeRest.HOUR;
     }
 
@@ -51,6 +54,7 @@ public final class HomeCare {
         r.wake();
         HomeStateProvider.write(c, r);
         HomeStateProvider.changed(c);
+        Rescue.tellAddon(c);
         return HomeRest.HOUR;
     }
 

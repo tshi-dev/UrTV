@@ -303,6 +303,8 @@
         </service>
         <!-- the in-app safety switch of the home switch: puts the stock home back after 5 minutes unless it was confirmed (ours only) -->
         <receiver android:name=".setup.SetupRevertReceiver" android:exported="false" android:process=":rescue" />
+        <!-- R-716: the rest of a home that failed is over: the add-on hears it -->
+        <receiver android:name=".setup.RestOverReceiver" android:exported="false" android:process=":rescue" />
         <!-- 4.4, the remote's safety: whether our home may be the TV's home (HomeTrust) has one writer, in a process of its own, so a home that hangs holds neither it nor the
              rescue; the add-on asks it before its key filter, watch or catch are on -->
         <provider

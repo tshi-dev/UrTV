@@ -15,14 +15,20 @@ final class Front implements Application.ActivityLifecycleCallbacks {
 
     static int page() { Activity a = on != null ? on : making; return a == null ? 0 : System.identityHashCode(a) | 1; }
 
+    /** an end now is the home's: no page is there yet, or it is the home, or the door the home goes through */
+    static boolean homeFalls() { Activity a = on != null ? on : making; return a == null || a instanceof MainActivity || a instanceof sa.urtv.home.setup.DoorActivity; }
+
+    /** the process is ending by itself (CrashLoopStore): another page than the home is closed, or Android would open it again */
+    static void closeOther() { Activity a = on != null ? on : making; if (a != null && !homeFalls()) a.finish(); }
+
     /** the page in front (or being made) is the home screen */
     static boolean home() { return (on != null ? on : making) instanceof MainActivity; }
 
-    @Override public void onActivityResumed(Activity a) { on = a; making = null; StuckWatch.ring(); if (a instanceof MainActivity) CrashLoopStore.left(a, false); }
+    @Override public void onActivityResumed(Activity a) { on = a; making = null; StuckWatch.ring(); if (a instanceof MainActivity) CrashLoopStore.left(a, false); CrashLoopStore.front(a, a instanceof MainActivity); }
     @Override public void onActivityPaused(Activity a) { if (on == a) on = null; if (a instanceof MainActivity) CrashLoopStore.left(a, true); }   // the next page may have resumed already
     @Override public void onActivityCreated(Activity a, Bundle b) { making = a; StuckWatch.ring(); }
     @Override public void onActivityStarted(Activity a) { }
-    @Override public void onActivityStopped(Activity a) { }
+    @Override public void onActivityStopped(Activity a) { if (making == a) making = null; }   // covered before it was ever in front: nobody looks at it
     @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }
     @Override public void onActivityDestroyed(Activity a) { if (on == a) on = null; if (making == a) making = null; }
 }

@@ -51,8 +51,8 @@ man = text(ROOT / "android/launcher/src/main/AndroidManifest.xml")
 entry = man[man.index('android:name=".SafeActivity"'):][:400]
 check("R-716: the page lives in the rescue's process, in a task of its own under the home it tries", 'android:process=":rescue"' in entry and 'android:taskAffinity=""' in entry and 'android:launchMode="singleTask"' in entry)
 check("R-716: no press is needed: repaired, tried, and the TV's own home after OWN_S seconds", "on(mine, this::tryOurs);" in safe and "if (left <= 0) { openStock(); return; }" in safe and "count(OWN_S);" in safe and "static final int OWN_S = 15" in safe)
-check("R-716: it stays under the home it tried: a home that falls uncovers it, one that never came is given up", "handler.postDelayed(() -> { own(); rests(); }, HOME_COMES_MS);" in safe and "if (fell) { own(); rests(); } else finish();" in safe and "postDelayed(this::finish, UNDER_MS)" in safe)
-check("R-716: a TV's own home that does not come leaves the person's apps, never this page alone; ours is tried again when its rest is over", "if (!up) return; String off = disabledStock(); none(" in safe and "if (wait == 0 && up) again();" in safe)
+check("R-716: it stays under the home it tried: a home that falls uncovers it, one that never came is given up", "handler.postDelayed(this::fallen, HOME_COMES_MS);" in safe and "if (fell) fallen(); else finish();" in safe and "postDelayed(this::finish, UNDER_MS)" in safe)
+check("R-716: a TV's own home that does not come leaves the person's apps, never this page alone; ours is tried again when its rest is over", "if (!up || mine != asks) return;" in safe and "if (!front && waits > 1) { came(mine, waits - 1); return; }" in safe and "none(off == null ? S.tv(NO_STOCK) : manual(off));" in safe and "if (wait == 0) again();" in safe)
 check("R-716: the family's lock holds on this page: only the apps that need no PIN, no settings and no update", "!ParentalPolicy.visible(family, pkg) || family.pinSet && family.locked.contains(pkg)" in safe and safe.count("return family ? null : button(") == 2 and "family = true;" in safe)
 cl = part(care, "private static void clean(Context c) {", "private static void caches(")
 check("R-716: the repair deletes only what is made again: caches and the kept copy of the photo; never the settings, the setup's files, or through a link", "getCacheDir()" in cl and "wall-small.webp" in cl and "shared_prefs" not in care and "databases" not in care and "FileStore" not in cl
@@ -61,6 +61,27 @@ check("R-716: our place as the TV's home is never touched by it, and no setting 
 check("R-716: while ours rests the add-on brings nothing of it (no watch, no catch, no filter), and hears when the rest begins and when it is over", "HomeState.held(c) || HomeState.resting(c);" in prov and "Rescue.tellAddon(c);" in part(care, "public static long rest(", "\n    }\n")
       and "!HomeState.SETTLE.equals(method)) Rescue.tellAddon(c);" in prov and "case HomeState.LIVES: ok = lives(c); break;" in prov and "HomeState.lives(app);" in store)
 check("R-716: a press of Home meanwhile goes to the TV's own home (HomeDoor reads the rest with the state)", "l.rest = HomeState.resting(c);" in door and "PassRule.decide(homePress, rest, " in door and "case PassRule.APPS:" in text(SETUP / "DoorActivity.java"))
+
+# ---- R-719: what two fresh reviews found in the above
+mis = lambda *w: [x for x in w if x not in safe]
+check("R-719: a TV with no home of its own: ours rests whichever way the list of apps came, written by the step itself (the list and ours took turns for ever)", not mis("if (plan == HomeCare.OWN) rest(app);", "HOMES.execute(() -> quiet(() -> { if (left(app) == 0) rest(app); }));", "restedAt + HomeCare.FIRST_REST_MS"), mis("if (plan == HomeCare.OWN) rest(app);"))
+check("R-719: …and one that rests already does not rest longer, nor is it repaired again when Android makes the page again", "if (!r.resting(now)) { r.rest(now); HomeStateProvider.write(c, r); }" in care and "if (HomeState.resting(c)) return OWN;" in care and "begin(b != null);" in safe and "final boolean tried = !again && " in safe)
+check("R-719: our home or an app over the page already: nothing is opened over it and nothing of ours is ended", safe.count("if (!up) { waits(); return; }") == 2 and "owed = true;" in part(safe, "private void waits() {", "\n    }\n") and "rests" not in part(safe, "private void waits() {", "\n    }\n"))
+check("R-719: a step of the repair that fails or hangs keeps nobody on the page: it goes on without it", "handler.postDelayed(this::fallen, STEP_MS);" in part(safe, "private void repairing() {", "\n    }\n") and "handler.postDelayed(this::fallen, STEP_MS);" in part(safe, "private void uncovered() {", "\n    }\n")
+      and "catch (RuntimeException | LinkageError | OutOfMemoryError e)" in safe)
+check("R-719: what repairs, rests and wakes ours goes one after the other", "HOMES = java.util.concurrent.Executors.newSingleThreadExecutor(" in safe and not re.search(r"OFF\.execute\([^\n]*(HomeCare\.(repair|rest|wake)|rest\(app\))", safe))
+check("R-719: a home that fell before its first picture only paused the page: it looks then too", "if (stage != TRIES || !paused) return;" in part(safe, "protected void onResume() {", "\n    }\n"))
+check("R-719: the family's PIN and locks are read again in this process, not as they were when it began", safe.count("Parental.reread(c);") == 2 and 'getSharedPreferences("Parental", Context.MODE_MULTI_PROCESS)' in text(HOME / "Parental.java"))
+check("R-719: a page that was covered before it ever came to the front is not watched any more", "onActivityStopped(Activity a) { if (making == a) making = null; }" in front)
+check("R-719: a game or a settings page that ends the process is not held against the home, also when Android ended it for memory", "if (Front.homeFalls()) crash(app);" in store and "CrashLoopStore.front(a, a instanceof MainActivity);" in front and "page[0] != 0" in store)
+check("R-719: a start that hangs before any page is ended and counted; one that dies even without its extras opens the rescue's page, only when Android has us in front",
+      "began(app, main);" in watch and "end(app, StuckRule.NO_START, " in watch and "if (bareStart && !asked) lastStep(app);" in store and "if (me.importance != FOREGROUND || !NetGateAndroid.displayOn(app)) return;" in store)
+check("R-719: the end of the rest is told to the add-on, which does not ask again by itself after a no", "RestOverReceiver.in(c, r.until - now);" in care and "Extras.trustChanged(app)" in text(SETUP / "RestOverReceiver.java") and "Rescue.tellAddon(c);" in part(care, "public static long wake(Context c) {", "\n    }\n"))
+
+# ---- R-718: the TV's home stays ours when our process fails
+check("R-718: our process ends itself after the count (Android takes the TV's home away from an app that «crashed»), signed for Android 11 and newer, and the page that failed is closed first",
+      store.index("if (Front.homeFalls()) crash(app);") < store.index("try { sign(app); }") < store.index("killProcess(android.os.Process.myPid())") < store.index("prev.uncaughtException(t, e)") and "setProcessStateSummary(new byte[] {FAILED})" in store
+      and "Front.closeOther();" in part(store, "static void sign(Context app) {", "\n    }\n") and "CrashLoopStore.sign(app); }, \"stuck-write\")" in watch and "sa.urtv.home.CrashLoopStore.signed(e)" in text(SETUP / "SetupBootReceiver.java"))
 
 # ---- R-717: one bad app
 la = part(main, "private List<App> loadApps(String[] wanted, int gen) {", "\n    }\n")
@@ -87,6 +108,8 @@ loop = [
     ([boots(S), f"o {S+500}", f"d {S+900}", "v"] + [x for i in range(1, 4) for x in (f"c {S+i*4*M}", boots(S+i*4*M+3000), f"o {S+i*4*M+3500}", f"d {S+i*4*M+3900}", "v")] + [f"q {S+13*M}"], ["home"], "…three times: the home"),
     ([boots(S), f"o {S+500}", f"u {S+500} {S+50000}", boots(S+53000), f"o {S+53500}", f"u {S+53500} {S+80000}", boots(S+83000), f"q {S+83001}"], ["safe"], "R-714: a home that stops answering right after its start, twice: the safe page"),
     ([boots(S), f"o {S+500}", f"d {S+900}", f"u {S+30000} {S+70000}", boots(S+73000), f"q {S+73001}", "w"], ["home", f"{S+73000}|{S+70000}|0", "0", "0|470|" + str(S), "1|5", "0", "0", "1", "0|||0", "0", "0|"], "…once: the home again, counted by when it stopped, not by when it was ended, and only once"),
+    ([boots(S), f"o {S+500}", "l", boots(S+9000), f"o {S+9500}", "l", boots(S+20000), f"q {S+20001}"], ["home"], "R-719: slow to its first picture, left for an app and ended there: not a hang"),
+    ([boots(S), f"o {S+500}", "v", boots(S+90000), f"o {S+90500}", "v", boots(S+180000), f"q {S+180001}"], ["home"], "…nor one that drew late and lived its minute"),
     ([boots(S), f"C {S+300}", boots(S+3000), f"C {S+3300}", boots(S+6000), f"q {S+6001}"], ["safe"], "R-713: a home that dies while its screen is being made (or at the door it goes through), twice: the safe page"),
     ([f"B {S} 470 5", f"c {S+2000}", f"B {S+4000} 470 5", f"c {S+6000}", f"B {S+8000} 470 5", f"b {S+8001}", f"c {S+10000}", f"B {S+12000} 470 5", f"q {S+12001}", f"b {S+12001}", f"b {S+15*M}"], ["whole", "home", "bare", "whole"],
      "R-713: three crashes before any screen: the start without the extras, not the safe page, and only for a while"),

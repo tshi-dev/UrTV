@@ -949,16 +949,18 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 جاري الترتيب…	Working on it…
 تم، نفتحها لك…	Done, opening it…
 نفتح لك شاشة التلفزيون الأصلية	Opening the TV's own home screen
-تلفزيونك سليم. شاشة UrTV ما اشتغلت زين هالمرة، ونجرّبها لك مرة ثانية لحالنا بعد شوي.	Your TV is fine. The UrTV screen did not work well this time. We will try it again for you in a while.
-تفتح لحالها خلال ثواني (%s)	Opens by itself in seconds (%s)
+تلفزيونك سليم. شاشة UrTV ما فتحت زين هالمرة، وبنجرّبها لك من جديد بعد شوي.	Your TV is fine. The UrTV screen did not open well this time. We will try it again for you in a while.
+تفتح لحالها بعد %s ثانية	Opens by itself in %s seconds
+تفتح لحالها بعد %s ثواني	Opens by itself in %s seconds
 هذي تطبيقاتك	Here are your apps
-اختر اللي تبيه. شاشة UrTV ترتاح شوي، ونجرّبها لك لحالنا.	Pick the one you want. The UrTV screen is resting, and we will try it again for you.
+اختر اللي تبيه الحين، وبنجرّب شاشة UrTV لك من جديد بعد شوي.	Pick the one you want now. We will try the UrTV screen again for you in a while.
 افتحها الحين	Open it now
 جرّب شاشة UrTV	Try the UrTV screen
 شف إذا فيه تحديث	Look for an update
 ما انفتح التطبيق	The app did not open
 افتح الشاشة الأصلية	Open the TV's home screen
 ما لقينا شاشة أصلية مفعّلة، افتح الإعدادات من زر الإعدادات في الريموت	No TV home screen is turned on; open Settings with the remote's Settings button
+ما قدرنا نفتح شاشة التلفزيون الأصلية. اضغط زر الإعدادات في الريموت.	We could not open the TV's own home screen. Press the Settings button on the remote.
 تنبيه المباراة والإقامة	The kick-off and iqama alerts
 يظهر فوق التطبيق اللي تشاهده	They show over the app you are watching
 التنبيه فوق تطبيق آخر	alerts over other apps
@@ -970,7 +972,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 شغّلها	Turn it on
 التنبيه فوق تطبيق آخر صار في إضافات تلفزيونك: شغّلها عشان يبقى يظهر لك	Alerts over other apps now live in UrTV Extras: turn it on to keep seeing them
 نشغّل الشاشة الأصلية…	Turning the TV's own home back on…
-الشاشة الأصلية موقوفة. شغّلها: الإعدادات ← التطبيقات ← تطبيقات النظام ← %s ← تفعيل، ثم اضغط زر الرئيسية.	The TV's own home is turned off. Turn it on: Settings → Apps → System apps → %s → Enable, then press Home.
+الشاشة الأصلية مطفّية. شغّلها من: الإعدادات ← التطبيقات ← تطبيقات النظام ← %s ← تفعيل، بعدها اضغط زر الرئيسية.	The TV's own home is turned off. Turn it on: Settings → Apps → System apps → %s → Enable, then press Home.
 ابحث عن تطبيق	Search apps
 الصورة	Image
 المعاينة: اضغط اختيار ثم الأسهم لتحريك الصورة	Preview: press OK, then the arrows to move the image

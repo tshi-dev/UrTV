@@ -10,8 +10,10 @@ package sa.urtv.home;
 final class StuckRule {
     static final long TICK_MS = 2_000, LATE_MS = 1_000;
     static final int LIMIT = 12, FIRST_LIMIT = 20, BUSY_LIMIT = 90, NO_PICTURE = 25;
+    /** the process's own start, before any page: no picture is late yet, and a slow TV has more to do */
+    static final int START_LIMIT = 30;
 
-    static final int FINE = 0, STUCK = 1, NO_FRAME = 2;
+    static final int FINE = 0, STUCK = 1, NO_FRAME = 2, NO_START = 3;
 
     private int silent, dark;
     private long silentSince;

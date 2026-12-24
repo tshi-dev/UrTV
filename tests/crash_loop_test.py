@@ -26,9 +26,11 @@ tsv = (ROOT / "i18n/en/home.tsv").read_text(encoding="utf-8")
 oncreate = app.split("public void onCreate() {")[1]
 check("the process's start is counted first in HomeApp (before anything that could crash); the rescue's own process (4.4) is not the home and counts nothing",
       oncreate.split("\n")[2].strip().startswith("if (rescue()) return;") and oncreate.split("\n")[3].strip().startswith("CrashLoopStore.hook(this);"))
-check("a crash is written at once (synced) before the old handler takes the process down",
-      ".crashed(now(), asked); state = s; }" in store and "synchronized (FILE_LOCK) { write(app, s); }   // the process is dying" in store and "o.getFD().sync();" in store
-      and store.index("crashed(") < store.index("prev.uncaughtException(t, e)"))
+dies = store.split("Thread.setDefaultUncaughtExceptionHandler((t, e) -> {")[1].split("\n        });")[0]
+count = store.split("static void crash(Context app) {")[1].split("\n    }\n")[0]
+check("a crash is written at once (synced) before the process is taken down",
+      ".crashed(now(), asked); state = s; }" in count and "synchronized (FILE_LOCK) { write(app, s); }" in count and "o.getFD().sync();" in store
+      and dies.index("crash(app);") < dies.index("killProcess(") < dies.index("prev.uncaughtException(t, e)"))
 mc = main.split("protected void onCreate(Bundle b) {\n        CrashLoopStore.asked = true;   // R-713\n        super.onCreate(b);")[1]
 check("MainActivity asks first (R-713: before the door too, a home that dies on its way through it was never seen): in safe mode it opens SafeActivity and finishes, building nothing; a page that does not open leaves the home",
       re.sub(r"^\s*//.*\n", "", mc.lstrip("\n")).lstrip().startswith("if (CrashLoopStore.safe(this) && openSafePage()) {") and mc.index("CrashLoopStore.safe(this)") < mc.index("HomeDoor.handled(this, getIntent())")
@@ -113,7 +115,7 @@ check("4.4 beta 3: how the last process ended is asked of Android (ApplicationEx
       "if (android.os.Build.VERSION.SDK_INT >= 30) {" in hk and "EXITS.execute(() -> exits(app));" in hk and '"crash-exits"' in store)
 check("4.4 beta 3: only a low-memory kill of the home's own process; each once (the last judged is kept); in front it counts toward safe mode, in front or perceptible it feeds «الوضع الخفيف»",
       "k[2] == android.app.ApplicationExitInfo.REASON_LOW_MEMORY && k[1] <= PERCEPTIBLE" in ex and '"sa.urtv.home".equals(e.getProcessName())' in ex and 'sp.getLong("oom_seen", 0)' in ex and 'sp.edit().putLong("oom_seen", latest).commit();' in ex
-      and "step(app, s -> s.lowMemoryKill(at, front, now));" in ex and "LiteAutoStore.noteAt(app, LiteAuto.OOM, k[0]);" in ex and "final boolean front = k[1] <= FOREGROUND;" in ex)
+      and "step(app, s -> s.lowMemoryKill(at, front, now));" in ex and "LiteAutoStore.noteAt(app, LiteAuto.OOM, k[0]);" in ex and "final boolean front = k[1] <= FOREGROUND && (page == null || page.length != 1 || page[0] != 0);" in ex)
 # R-567 (reports 832/833: a black screen, restarted more than once; «the system crashes sometimes and comes back"): a throw in HomeApp.onCreate comes before any
 # screen opened, so CrashLoop never counts it (review F3) and the safe page never comes: every call after the hook is held on its own
 body = oncreate.split("\n    }\n")[0]

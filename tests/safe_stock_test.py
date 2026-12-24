@@ -27,7 +27,7 @@ check("what it did is written on the page itself (and a toast), not only a toast
 la = safe[safe.index("private void launch()"):safe.index("private void say(")]
 prov, ext = (text(ROOT / "android/extras/src/main/java/sa/urtv/home" / n) for n in ("ExtrasCallProvider.java", "ExtrasA11yService.java"))
 check("R-629: the add-on is told to let the TV's own home be before it is opened, on a thread; it is opened anyway, once, when the add-on does not answer",
-      la.index("ExtrasTrust.call(app, ExtrasWords.WATCH, ExtrasWords.ASIDE, null); runOnUiThread(open);") < la.index("state.postDelayed(open, ASIDE_MS);") and "if (done || isFinishing() || isDestroyed()) return;" in la
+      la.index("ExtrasTrust.call(app, ExtrasWords.WATCH, ExtrasWords.ASIDE, null); runOnUiThread(open);") < la.index("state.postDelayed(open, ASIDE_MS);") and "if (done || mine != asks || isFinishing() || isDestroyed()) return;" in la
       and "if (ExtrasWords.ASIDE.equals(arg)) ExtrasA11yService.standAside();" in prov and "s.watch.aside(System.currentTimeMillis());" in ext)
 check("the way by hand names the app as the TV shows it (a turned-off app's label), and is in the English table",
       "MATCH_DISABLED_COMPONENTS" in safe and "%s ← تفعيل" in safe and "%s ← تفعيل" in text(ROOT / "i18n/en/home.tsv"))

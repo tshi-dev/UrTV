@@ -127,7 +127,7 @@ public class SetupBootReceiver extends BroadcastReceiver {
             for (android.app.ApplicationExitInfo e : am.getHistoricalProcessExitReasons(c.getPackageName(), 0, 20)) {
                 int r = e.getReason();
                 if (e.getTimestamp() > since && (r == android.app.ApplicationExitInfo.REASON_CRASH || r == android.app.ApplicationExitInfo.REASON_CRASH_NATIVE
-                        || r == android.app.ApplicationExitInfo.REASON_ANR || r == android.app.ApplicationExitInfo.REASON_INITIALIZATION_FAILURE)) n++;
+                        || r == android.app.ApplicationExitInfo.REASON_ANR || r == android.app.ApplicationExitInfo.REASON_INITIALIZATION_FAILURE || sa.urtv.home.CrashLoopStore.signed(e))) n++;   // signed: R-718, our home ended itself because it failed
             }
             return n;
         } catch (RuntimeException e) {

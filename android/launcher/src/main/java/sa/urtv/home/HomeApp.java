@@ -17,7 +17,7 @@ public final class HomeApp extends Application {
         try { registerActivityLifecycleCallbacks(new Front()); } catch (Throwable e) { startStep("front", e); }   // 4.4 (R-711)
         try { StuckWatch.start(this); } catch (Throwable e) { startStep("stuckwatch", e); }   // R-714: a page in front that stopped is started again
         try { FocusGuard.start(this); } catch (Throwable e) { startStep("focus", e); }   // 4.4: Android 8.0's focus search can go round for ever
-        if (CrashLoopStore.bare(this)) { android.util.Log.w("UrTVCrash", "a bare start: the home without its extras"); return; }   // R-713: something below ended the process three times before any screen came
+        if (CrashLoopStore.bare(this)) { CrashLoopStore.bareStart = true; android.util.Log.w("UrTVCrash", "a bare start: the home without its extras"); return; }   // R-713: something below ended the process three times before any screen came
         try { Extras.init(this); } catch (Throwable e) { startStep("extras", e); }   // 4.3.3 «إضافات تلفزيونك»: the add-on is asked with this process's context
         try { MuteKeep.start(this); } catch (Throwable e) { startStep("mutekeep", e); }
         try { sa.urtv.home.setup.LedgerPush.maybe(this); } catch (Throwable e) { startStep("ledger", e); }   // the ledger of what the setup turned off, copied to the rescue app when it changed (LedgerKeep)

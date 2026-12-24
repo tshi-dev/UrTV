@@ -36,15 +36,15 @@ public class SafeActivity extends Activity {
             BODY = S.n("وقفت الشاشة الرئيسية ونرجّعها الحين. إعداداتك وتطبيقاتك مثل ما هي."),
             WORKING = S.n("جاري الترتيب…"), OPENING = S.n("تم، نفتحها لك…"),
             OWN_TITLE = S.n("نفتح لك شاشة التلفزيون الأصلية"),
-            OWN_BODY = S.n("تلفزيونك سليم. شاشة UrTV ما اشتغلت زين هالمرة، ونجرّبها لك مرة ثانية لحالنا بعد شوي."),
-            SOON = S.n("تفتح لحالها خلال ثواني (%s)"),
+            OWN_BODY = S.n("تلفزيونك سليم. شاشة UrTV ما فتحت زين هالمرة، وبنجرّبها لك من جديد بعد شوي."),
+            SOON = S.n("تفتح لحالها بعد %s ثانية"), SOONER = S.n("تفتح لحالها بعد %s ثواني"),
             APPS_TITLE = S.n("هذي تطبيقاتك"),
-            APPS_BODY = S.n("اختر اللي تبيه. شاشة UrTV ترتاح شوي، ونجرّبها لك لحالنا."),
+            APPS_BODY = S.n("اختر اللي تبيه الحين، وبنجرّب شاشة UrTV لك من جديد بعد شوي."),
             NOW = S.n("افتحها الحين"), STOCK = S.n("افتح الشاشة الأصلية"), RETRY = S.n("جرّب شاشة UrTV"), UPDATE = S.n("شف إذا فيه تحديث"), SETTINGS = S.n("إعدادات التلفزيون"),
-            NO_STOCK = S.n("ما لقينا شاشة أصلية مفعّلة، افتح الإعدادات من زر الإعدادات في الريموت"),
+            NO_STOCK = S.n("ما قدرنا نفتح شاشة التلفزيون الأصلية. اضغط زر الإعدادات في الريموت."),
             NO_APP = S.n("ما انفتح التطبيق"), NO_SETTINGS = S.n("ما انفتحت إعدادات التلفزيون"),
             ENABLING = S.n("نشغّل الشاشة الأصلية…"),
-            MANUAL = S.n("الشاشة الأصلية موقوفة. شغّلها: الإعدادات ← التطبيقات ← تطبيقات النظام ← %s ← تفعيل، ثم اضغط زر الرئيسية.");
+            MANUAL = S.n("الشاشة الأصلية مطفّية. شغّلها من: الإعدادات ← التطبيقات ← تطبيقات النظام ← %s ← تفعيل، بعدها اضغط زر الرئيسية.");
     /** MainActivity: it failed on the try after a repair; a press of Home reached it. DoorActivity: ours rests and this TV has no other home */
     public static final String TRIED = "tried", HOME = "home", APPS = "apps";
 
@@ -54,36 +54,41 @@ public class SafeActivity extends Activity {
     /** the TV's own home opens by itself after this; a person who moves on the page gets more time */
     static final int OWN_S = 15, MOVED_S = 60;
     static final long STOCK_COMES_MS = 10_000;
+    /** a step of the repair that failed or hangs keeps nobody on this page: then it goes on without it */
+    static final long STEP_MS = 25_000;
 
     /** what the page is doing: ours is being repaired; ours was asked for; the TV's own home is coming; it was asked for; the apps are listed */
     private static final int REPAIRS = 1, TRIES = 2, COUNTS = 3, LEAVES = 4, LISTS = 5;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private TextView state;
-    private int stage, asks, left;
-    private boolean up, covered, family = true;   // family: something is behind the PIN (until it is known, yes)
+    private int stage, asks, left, next = OWN_S;   // asks: the page changed, what was on its way for the one before is dropped; next: how long the count is when the page is seen again
+    private boolean up, front, paused, owed, family = true;   // family: something is behind the PIN (until it is known, yes); owed: ours was not asked for yet, something is over this page
 
     @Override protected void attachBaseContext(android.content.Context b) {
         S.reread(b);   // the language of now: this process may be older than the last change
         super.attachBaseContext(S.wrap(b));
     }
 
-    @Override protected void onCreate(Bundle b) { super.onCreate(b); begin(); }
+    @Override protected void onCreate(Bundle b) { super.onCreate(b); begin(b != null); }
 
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); begin(); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); begin(false); }
 
-    private void begin() {
+    /** {@code again}: Android made this page again after it had ended its process: what failed then is counted already */
+    private void begin(boolean again) {
         S.reread(this);
         handler.removeCallbacksAndMessages(null);
-        final int mine = ++asks;
+        asks++;
         if (getIntent().getBooleanExtra(APPS, false)) { apps(); return; }
-        final boolean tried = getIntent().getBooleanExtra(TRIED, false), home = getIntent().getBooleanExtra(HOME, false);
+        final boolean tried = !again && getIntent().getBooleanExtra(TRIED, false), home = getIntent().getBooleanExtra(HOME, false);
         if (tried) own(); else repairing();
+        final int mine = asks;
         final Context app = getApplicationContext();
-        OFF.execute(() -> quiet(() -> {
+        HOMES.execute(() -> quiet(() -> {
             final int plan = HomeCare.plan(app, home, tried);
+            if (plan == HomeCare.OWN) rest(app);   // whatever the page does meanwhile
             final boolean locks = locks(app);
-            on(mine, () -> { family = locks; if (plan == HomeCare.PASS) launch(); else if (plan == HomeCare.OWN) { own(); rests(); } else repair(); });
+            on(mine, () -> { if (stage == LISTS) return; family = locks; if (plan == HomeCare.PASS) launch(); else if (plan == HomeCare.OWN) own(); else repair(); });
         }));
     }
 
@@ -91,74 +96,112 @@ public class SafeActivity extends Activity {
 
     private void repairing() {
         stage = REPAIRS;
-        Button stock = button(S.tv(STOCK), v -> { asks++; handler.removeCallbacksAndMessages(null); own(); rests(); openStock(); });
+        Button stock = button(S.tv(STOCK), v -> { own(); rests(); openStock(); });
         page(TITLE, BODY, hasStock() ? new Button[] {stock} : new Button[0]);
         state.setText(S.tv(WORKING));
+        handler.postDelayed(this::fallen, STEP_MS);
     }
 
     private void repair() {
         final int mine = asks;
         final long from = SystemClock.uptimeMillis();
         final Context app = getApplicationContext();
-        OFF.execute(() -> quiet(() -> {
+        HOMES.execute(() -> quiet(() -> {
             CrashLoopStore.again(app, HomeCare.repair(app));
-            SystemClock.sleep(Math.max(0, from + REPAIR_MS - SystemClock.uptimeMillis()));
-            on(mine, this::tryOurs);
+            on(mine, () -> handler.postDelayed(this::tryOurs, Math.max(0, from + REPAIR_MS - SystemClock.uptimeMillis())));
         }));
     }
 
     /** this page stays under our home until it lived: it is what the person sees when it falls */
     private void tryOurs() {
+        if (!up) { waits(); return; }
+        handler.removeCallbacksAndMessages(null);
         stage = TRIES;
+        owed = paused = false;
         state.setText(S.tv(OPENING));
-        try { startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); } catch (RuntimeException e) { own(); rests(); return; }
-        handler.postDelayed(() -> { own(); rests(); }, HOME_COMES_MS);
+        try { startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)); } catch (RuntimeException e) { fallen(); return; }
+        handler.postDelayed(this::fallen, HOME_COMES_MS);
+    }
+
+    /** something is over this page already: our home, which a press of Home opened, or an app. Nothing is opened over it and nothing of ours is ended; ours is tried when this page is seen again */
+    private void waits() {
+        handler.removeCallbacksAndMessages(null);
+        stage = TRIES;
+        owed = true;
+        handler.postDelayed(this::finish, UNDER_MS);
+    }
+
+    /** ours did not come: the TV's own home, and ours rests */
+    private void fallen() {
+        if (!up) { waits(); return; }
+        own();
+        rests();
     }
 
     /** we are seen again after our home was asked for: it fell, or it was closed */
     private void uncovered() {
         final int mine = asks;
         final Context app = getApplicationContext();
+        handler.postDelayed(this::fallen, STEP_MS);
         OFF.execute(() -> quiet(() -> {
             final boolean fell = !HomeCare.homeRuns(app) || CrashLoopStore.failed(app);
-            on(mine, () -> { if (!up || stage != TRIES) return; if (fell) { own(); rests(); } else finish(); });
+            on(mine, () -> { if (!up || stage != TRIES) return; if (fell) fallen(); else finish(); });
         }));
     }
 
     @Override protected void onStart() {
         super.onStart();
         up = true;
-        if (!covered) return;
-        covered = false;
-        if (stage == TRIES) { handler.removeCallbacksAndMessages(null); handler.postDelayed(this::uncovered, 1_000); }
-        else if (stage == COUNTS) count(MOVED_S);
+        if (stage == COUNTS) count(next);
+        else if (stage == LISTS) { handler.removeCallbacksAndMessages(null); handler.postDelayed(this::rested, HOME_COMES_MS); }
+    }
+
+    @Override protected void onPause() { front = false; paused = true; super.onPause(); }
+
+    /** in front again after something was: a home of ours that fell before its first picture never stopped this page, it only paused it */
+    @Override protected void onResume() {
+        super.onResume();
+        front = true;
+        if (stage != TRIES || !paused) return;
+        handler.removeCallbacksAndMessages(null);
+        if (owed) tryOurs(); else handler.postDelayed(this::uncovered, 1_000);
     }
 
     @Override protected void onStop() {
         super.onStop();
         up = false;
-        covered = true;
         if (stage == TRIES) { handler.removeCallbacksAndMessages(null); handler.postDelayed(this::finish, UNDER_MS); }
-        else if (stage == COUNTS) handler.removeCallbacksAndMessages(null);
+        else if (stage == COUNTS) { next = MOVED_S; handler.removeCallbacksAndMessages(null); }
+        else if (stage == LISTS) handler.removeCallbacksAndMessages(null);
         else if (stage == LEAVES) finish();
     }
 
     // ---------------------------------------------------------------- the TV's own home
 
     private void own() {
+        asks++;
         stage = COUNTS;
         handler.removeCallbacksAndMessages(null);
         // 4.3.5 review F2: no dead button. 4.4 (step 100): a known stock home that an earlier setup turned off counts too: the button turns it back on first
         boolean hasStock = hasStock();
         if (!hasStock) { apps(); return; }
         page(OWN_TITLE, OWN_BODY, button(S.tv(NOW), v -> openStock()), retry(), update(), settings());
-        count(OWN_S);
+        next = OWN_S;
+        if (up) count(OWN_S);   // else when it is seen (onStart)
     }
 
     /** ours rests: written, the add-on told, its process ended. When it comes back it is the light one again */
     private void rests() {
         final Context app = getApplicationContext();
-        OFF.execute(() -> quiet(() -> CrashLoopStore.again(app, HomeCare.rest(app))));
+        HOMES.execute(() -> quiet(() -> rest(app)));
+    }
+
+    /** the last rest of ours as this process knows it: a TV with a full storage cannot write one */
+    private static volatile long restedAt;
+
+    private static void rest(Context app) {
+        restedAt = SystemClock.elapsedRealtime();
+        CrashLoopStore.again(app, HomeCare.rest(app));
     }
 
     private void count(int from) {
@@ -170,7 +213,7 @@ public class SafeActivity extends Activity {
     private void tick() {
         if (stage != COUNTS) return;
         if (left <= 0) { openStock(); return; }
-        state.setText(left > OWN_S ? "" : String.format(S.tv(SOON), left));
+        state.setText(left > OWN_S ? "" : String.format(S.tv(left > 10 ? SOON : SOONER), left));
         left--;
         handler.postDelayed(this::tick, 1_000);
     }
@@ -178,6 +221,7 @@ public class SafeActivity extends Activity {
     /** the TV's own home (StockHome.decide): a known stock home that is off is turned back on first over our adb key, else the way by hand is said; never a silent press */
     private void openStock() {
         handler.removeCallbacksAndMessages(null);
+        final int mine = ++asks;
         stage = LEAVES;
         final String off = disabledStock();
         switch (StockHome.decide(off, stockHome() != null, sa.urtv.home.setup.SetupHook.hasKey(this))) {
@@ -186,7 +230,7 @@ public class SafeActivity extends Activity {
                 final Context app = getApplicationContext();
                 new Thread(() -> {
                     boolean on = sa.urtv.home.setup.SetupHook.enableStock(app, off);
-                    runOnUiThread(() -> { if (isFinishing() || isDestroyed()) return; if (on && stockHome() != null) launch(); else none(manual(off)); });
+                    on(mine, () -> { if (on && stockHome() != null) launch(); else none(manual(off)); });
                 }, "safe-stock").start();
                 return;
             case StockHome.MANUAL: if (stockHome() != null) launch(); else none(manual(off)); return;   // another home answers: it may be a stand-in that opens nothing, then the way by hand comes
@@ -196,23 +240,35 @@ public class SafeActivity extends Activity {
     }
 
     private void launch() {
+        handler.removeCallbacksAndMessages(null);
         stage = LEAVES;
         final ComponentName c = stockHome();
         if (c == null) { none(S.tv(NO_STOCK)); return; }
+        final int mine = asks;
         final Runnable open = new Runnable() {
             private boolean done;
             @Override public void run() {
-                if (done || isFinishing() || isDestroyed()) return;
+                if (done || mine != asks || isFinishing() || isDestroyed()) return;
                 done = true;
                 try { startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
                 catch (RuntimeException e) { none(S.tv(NO_STOCK)); return; }
-                handler.postDelayed(() -> { if (!up) return; String off = disabledStock(); none(off == null ? S.tv(NO_STOCK) : manual(off)); }, STOCK_COMES_MS);   // it never covered us
+                came(mine, 2);
             }
         };
         // R-629: the add-on is told first, or its Home watch brings ours back over it at once. On a thread, and opened anyway when it does not answer
         final Context app = getApplicationContext();
         new Thread(() -> { ExtrasTrust.call(app, ExtrasWords.WATCH, ExtrasWords.ASIDE, null); runOnUiThread(open); }, "safe-aside").start();
         state.postDelayed(open, ASIDE_MS);
+    }
+
+    /** it never covered us: said after STOCK_COMES_MS; while it is on its way (this page is paused) it has as long again */
+    private void came(final int mine, final int waits) {
+        handler.postDelayed(() -> {
+            if (!up || mine != asks) return;
+            if (!front && waits > 1) { came(mine, waits - 1); return; }
+            String off = disabledStock();
+            none(off == null ? S.tv(NO_STOCK) : manual(off));
+        }, STOCK_COMES_MS);
     }
 
     /** the TV's own home does not open: the apps are here, with what is to do by hand */
@@ -227,6 +283,7 @@ public class SafeActivity extends Activity {
         page(APPS_TITLE, APPS_BODY, retry(), update(), settings());
         handler.postDelayed(this::rested, HOME_COMES_MS);
         final Context app = getApplicationContext();
+        HOMES.execute(() -> quiet(() -> { if (left(app) == 0) rest(app); }));   // whichever way this list came: ours rests while it is here, or the two would take turns
         OFF.execute(() -> quiet(() -> {
             final java.util.LinkedHashMap<String, Intent> all = found(app);
             final boolean locks = locks(app);
@@ -248,13 +305,16 @@ public class SafeActivity extends Activity {
     private void rested() {
         final int mine = asks;
         final Context app = getApplicationContext();
-        OFF.execute(() -> quiet(() -> { final long wait = HomeCare.left(app); on(mine, () -> { if (stage != LISTS) return; if (wait == 0 && up) again(); else handler.postDelayed(this::rested, Math.max(wait, HOME_COMES_MS)); }); }));
+        OFF.execute(() -> quiet(() -> { final long wait = left(app); on(mine, () -> { if (stage != LISTS || !up) return; if (wait == 0) again(); else handler.postDelayed(this::rested, Math.max(wait, HOME_COMES_MS)); }); }));
     }
+
+    private static long left(Context app) { return Math.max(HomeCare.left(app), restedAt == 0 ? 0 : Math.max(0, restedAt + HomeCare.FIRST_REST_MS - SystemClock.elapsedRealtime())); }
 
     /** the apps by their names, as the home lists them; the family's lock holds here too: only what needs no PIN */
     private static java.util.LinkedHashMap<String, Intent> found(Context c) {
         java.util.LinkedHashMap<String, Intent> out = new java.util.LinkedHashMap<>();
         try {
+            Parental.reread(c);
             ParentalPolicy.State family = Parental.state(c);
             for (String kind : new String[] {Intent.CATEGORY_LEANBACK_LAUNCHER, Intent.CATEGORY_LAUNCHER}) {
                 for (ResolveInfo r : c.getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(kind), 0)) {
@@ -277,7 +337,7 @@ public class SafeActivity extends Activity {
         final int mine = ++asks;
         repairing();
         final Context app = getApplicationContext();
-        OFF.execute(() -> quiet(() -> { CrashLoopStore.again(app, HomeCare.wake(app)); on(mine, this::tryOurs); }));
+        HOMES.execute(() -> quiet(() -> { restedAt = 0; CrashLoopStore.again(app, HomeCare.wake(app)); on(mine, this::tryOurs); }));
     }
 
     /** a version of ours that broke: its repair is an update, and the way to it does not need the home. Behind the family's lock, as on the home */
@@ -288,7 +348,7 @@ public class SafeActivity extends Activity {
     }
 
     private static boolean locks(Context c) {
-        try { ParentalPolicy.State s = Parental.state(c); return s.kids || s.pinSet && !s.locked.isEmpty(); } catch (RuntimeException e) { return true; }
+        try { Parental.reread(c); ParentalPolicy.State s = Parental.state(c); return s.kids || s.pinSet && !s.locked.isEmpty(); } catch (RuntimeException e) { return true; }
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
@@ -304,7 +364,10 @@ public class SafeActivity extends Activity {
     /** what is read, written or asked of another process: never on the page's own thread, and never the end of this process */
     private static final java.util.concurrent.ExecutorService OFF = java.util.concurrent.Executors.newCachedThreadPool(r -> { Thread t = new Thread(r, "safe-step"); t.setDaemon(true); return t; });
 
-    private static void quiet(Runnable r) { try { r.run(); } catch (RuntimeException e) { android.util.Log.w("UrTVCrash", "the safe page: a step failed: " + e.getClass().getName()); } }
+    /** what repairs, ends, rests or wakes our home: one after the other, in the order it was asked for */
+    private static final java.util.concurrent.ExecutorService HOMES = java.util.concurrent.Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "safe-homes"); t.setDaemon(true); return t; });
+
+    private static void quiet(Runnable r) { try { r.run(); } catch (RuntimeException | LinkageError | OutOfMemoryError e) { android.util.Log.w("UrTVCrash", "the safe page: a step failed: " + e.getClass().getName()); } }
 
     private void on(final int mine, final Runnable r) { runOnUiThread(() -> { if (mine == asks && !isFinishing() && !isDestroyed()) r.run(); }); }
 

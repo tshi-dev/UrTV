@@ -24,7 +24,7 @@ code = lambda s: re.sub(r"/\*.*?\*/|//[^\n]*", "", s, flags=re.S)
 A = "{http://schemas.android.com/apk/res/android}"
 man = ET.parse(ROOT / "android/launcher/src/main/AndroidManifest.xml").getroot().find("application")
 part = {e.get(A + "name"): e for e in man if e.get(A + "name")}
-RESCUE = (".setup.HomeStateProvider", ".setup.SetupRevertReceiver", ".setup.RescueBootReceiver", ".setup.RescueActivity", ".SafeActivity")   # R-716: the page after a home that failed
+RESCUE = (".setup.HomeStateProvider", ".setup.SetupRevertReceiver", ".setup.RestOverReceiver", ".setup.RescueBootReceiver", ".setup.RescueActivity", ".SafeActivity")   # R-716: the page after a home that failed
 check("the rescue's parts run in their own process, and nothing else does", all(part[n].get(A + "process") == ":rescue" for n in RESCUE) and sum(e.get(A + "process") is not None for e in part.values()) == len(RESCUE))
 check("the door the add-on asks is guarded by the signature permission", part[RESCUE[0]].get(A + "permission") == "sa.urtv.permission.EXTRAS")
 check("our home stays the HOME entry, always on", any(c.get(A + "name") == "android.intent.category.HOME" for c in part[".MainActivity"].iter("category")) and part[".MainActivity"].get(A + "enabled") is None)

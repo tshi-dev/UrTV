@@ -135,12 +135,12 @@ final class CrashLoop {
 
     /**
      * the process started now, as versionCode {@code ver}: another version than the last start's begins with nothing counted (review F5). {@code bootNow}: the number of this
-     * start of the TV: a home that drew, was in front and never lived its first minute died there, when the TV was on all the time (R-713)
+     * start of the TV: a home that never drew in time, or that drew, was in front and never lived its first minute died there, when the TV was on all the time (R-713)
      */
     CrashLoop started(long now, long ver, long bootNow) {
         long[] r = recent(now);
         boolean same = boot < 0 || bootNow < 0 || boot == bootNow;   // the plug pulled in the first seconds is not a hang; one that lasts StuckWatch counts by itself
-        boolean hung = openedAt > 0 && !drew && !crashCounted && same, gone = openedAt > 0 && drew && !crashCounted && !left && !lived && boot >= 0 && boot == bootNow;
+        boolean hung = openedAt > 0 && !drew && !crashCounted && !left && !lived && same, gone = openedAt > 0 && drew && !crashCounted && !left && !lived && boot >= 0 && boot == bootNow;
         if (hung || gone) r = add(r, openedAt, now);
         boolean other = code != 0 && ver != code;
         if (other) r = new long[0];

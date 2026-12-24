@@ -29,6 +29,7 @@ final class StuckWatch {
     private static void watch(Context app) throws InterruptedException {
         final Handler main = new Handler(Looper.getMainLooper());
         final StuckRule rule = new StuckRule();
+        began(app, main);
         int was = 0;
         while (true) {
             int page;
@@ -47,9 +48,22 @@ final class StuckWatch {
         }
     }
 
-    private static void end(final Context app, int why, final long ago, final boolean home) throws InterruptedException {
-        try { android.util.Log.w("UrTVCrash", (why == StuckRule.STUCK ? "the page in front stopped answering " + ago / 1000 + " s ago" : "the home never drew") + "; started again. " + where()); } catch (RuntimeException ignored) { }
-        Thread w = new Thread(() -> CrashLoopStore.stuck(app, ago, home), "stuck-write");   // on a thread of its own: a disk that does not answer must not keep the dead picture up
+    /** the start of the process itself, before any page of ours is there: a main thread that hangs in it never gets to one */
+    private static void began(Context app, Handler main) throws InterruptedException {
+        final int n = ++asked;
+        main.post(() -> answered = n);
+        for (int silent = 0; answered != n && Front.page() == 0; ) {
+            long from = SystemClock.uptimeMillis();
+            Thread.sleep(StuckRule.TICK_MS);
+            if (SystemClock.uptimeMillis() - from > StuckRule.TICK_MS + StuckRule.LATE_MS || ++silent < StuckRule.START_LIMIT) continue;
+            if (!NetGateAndroid.displayOn(app) || android.os.Debug.isDebuggerConnected()) { silent = 0; continue; }
+            if (answered != n && Front.page() == 0) end(app, StuckRule.NO_START, silent * StuckRule.TICK_MS, CrashLoopStore.asked);
+        }
+    }
+
+    private static void end(final Context app, final int why, final long ago, final boolean home) throws InterruptedException {
+        try { android.util.Log.w("UrTVCrash", (why == StuckRule.STUCK ? "the page in front stopped answering " + ago / 1000 + " s ago" : why == StuckRule.NO_START ? "the start stopped before any page" : "the home never drew") + "; started again. " + where()); } catch (RuntimeException ignored) { }
+        Thread w = new Thread(() -> { if (why == StuckRule.NO_START && !home) CrashLoopStore.crash(app); else CrashLoopStore.stuck(app, ago, home); CrashLoopStore.sign(app); }, "stuck-write");   // on a thread of its own: a disk that does not answer must not keep the dead picture up
         w.start();
         w.join(2_000);
         android.os.Process.killProcess(android.os.Process.myPid());
