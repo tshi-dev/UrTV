@@ -30,7 +30,7 @@ import java.util.List;
  */
 public class MainActivity extends Activity {
     /** «اللغة» (docs/ENGLISH.md): with Arabic the context itself, with English an English one */
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.S.box(b)); }
 
 
     /** opens the screen on its «الأذان» tab: the adhan's settings from the home's app menu and from the screensaver's settings (value "adhan") */

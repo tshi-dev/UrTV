@@ -24,7 +24,7 @@ import sa.urtv.home.R;
  * the red warning of «سعة أكبر») is a page of its own on the same list; Back goes back one page. No dialogs, no pills.
  */
 abstract class RowScreen extends Activity {
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(sa.urtv.home.S.box(b)); }
 
     /** one row: a heading (header), or a row with what OK, a long OK and left/right do */
     static final class Row {

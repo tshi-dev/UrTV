@@ -57,7 +57,7 @@ public final class AllAppsActivity extends Activity {
         volatile android.graphics.drawable.Drawable icon;
     }
 
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
