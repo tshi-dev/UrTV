@@ -32,7 +32,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **الهدف** جملة ناقصة كلمة: قولوا الكلمة الصحيحة. / A sentence with a word missing: say the word.
 **كيف تلعب**
 1. اختاروا النوع (حكمة ومثل، معلومة) وعدد الفرق والأسئلة والوقت، ثم اضغطوا ابدأ. وتقدر تلعب لحالك وتكسر رقمك. / Choose the kind (sayings, facts), the number of teams, the questions and the time, then Start. You can also play on your own and beat your best.
-2. تطلع جملة وفيها فراغ، والفريق اللي عليه الدور يقول الكلمة قبل ما يخلص الوقت. / A sentence comes up with a blank, and the team whose turn it is says the word before the time runs out.
+2. تطلع جملة وفيها فراغ، والفريق اللي عليه الدور يقول الكلمة قبل ما يخلص الوقت. وتقدرون تلعبون بدون وقت. / A sentence comes up with a blank, and the team whose turn it is says the word before the time runs out. You can also play with no timer.
 3. زر تلميح (مرة لكل سؤال) يبيّن أول حرف، وزر اكشف الكلمة يبيّن الجواب. / The Hint button (once a question) shows the first letter, and Show the word shows the answer.
 4. اللي معه الريموت يختار صح أو غلط، ومع الخطف يجرّب فريق ثاني. / Whoever has the remote marks it right or wrong. With steal on, another team tries.
 **بالجوالات** كل فريق يكتب الكلمة من جواله. الصح ينحسب على طول، وغيره يحكم فيه اللي معه الريموت. / Each team types the word on its phone. A right word counts at once; whoever has the remote judges the rest.
@@ -66,7 +66,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **كيف تلعب**
 1. الفريق الأول يوصّل اليمين باليسار، والثاني يوصّل فوق بتحت. / The first team joins right to left, the second top to bottom.
 2. الفريق اللي عليه الدور يروح بالأسهم لخلية فاضية ويضغط اختيار، ويطلع سؤال جوابه يبدأ بحرف الخلية. / The team whose turn it is moves to a free cell with the arrows and presses OK. A question comes up whose answer starts with the cell's letter.
-3. جاوبوا بصوت عالي. زر خيارات فيه خيارات كلها تبدأ بحرف الخلية، وزر اكشف الجواب يبيّنه. / Answer out loud. The Options button gives choices that all start with the cell's letter, and Show the answer reveals it.
+3. جاوبوا بصوت عالي، بوقت أو بدون وقت. زر خيارات فيه خيارات كلها تبدأ بحرف الخلية، وزر اكشف الجواب يبيّنه. / Answer out loud, with a timer or without. The Options button gives choices that all start with the cell's letter, and Show the answer reveals it.
 4. اختاروا مين جاوب صح، والخلية له. وإذا اخترتوا ما أحد تبقى فاضية. / Pick who was right, and the cell is theirs. If it was nobody, the cell stays free.
 5. من جاوب صح يختار الحرف التالي (أو بالتناوب، حسب الإعداد). / Whoever was right picks the next letter (or by turns, per the setting).
 **بالجوالات** في كل سؤال، أول واحد يضغط الجرس في جواله يجاوب. والجوالات تتوزع على الفريقين بالدور. / On each question, whoever presses the buzzer on their phone first answers. The phones are shared between the two teams in turn.

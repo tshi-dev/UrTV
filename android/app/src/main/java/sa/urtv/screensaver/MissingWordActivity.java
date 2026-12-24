@@ -34,7 +34,7 @@ public class MissingWordActivity extends GameActivity {
             .add("deck", S.t("النوع"), new String[]{S.tv(DECK_WORDS[0]), S.tv(DECK_WORDS[1]), S.tv(DECK_WORDS[2])}, 0)
             .add("teams", S.t("الفرق"), new String[]{S.t("لحالي"), num(2), num(3), num(4)}, 1)
             .add("count", S.t("الأسئلة"), new String[]{num(5), num(10), num(15)}, 1)
-            .add("time", S.t("الوقت"), new String[]{S.t("%s ثانية", num(10)), S.t("%s ثانية", num(15)), S.t("%s ثانية", num(30))}, 1)
+            .add("time", S.t("الوقت"), new String[]{S.t("%s ثانية", num(10)), S.t("%s ثانية", num(15)), S.t("%s ثانية", num(30)), S.t("بدون وقت")}, 1)
             .add("kids", S.t("للأطفال"), new String[]{S.tv(ON_OFF[0]), S.tv(ON_OFF[1])}, 0)
             .add("steal", S.t("الخطف"), new String[]{S.tv(ON_OFF[0]), S.tv(ON_OFF[1])}, 0);
             modeChip(chips);
@@ -183,7 +183,8 @@ public class MissingWordActivity extends GameActivity {
         float[] m = middle(one ? count : S.t("دور %s", team), game.score, names, who, game.turn, GamePeople.THINK); float x = m[0], w = m[1];
         TextView c = card(blanked(words, MissingWord.BLANK, word, game.hinted ? it.firstLetter(en) : null, shown), 84, GameLook.CARD, w, 344, 4); root.addView(c, at(w, 344, x, 196)); if (shown) scene.pop(c);
         if (!shown) {
-            long total = MissingWord.SECONDS[chips.picked("time")] * 1000L; bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 562), GameLook.soft(GameLook.WORD, 0x66), total); bar.set(timeUp ? 0 : clock.leftMs(System.currentTimeMillis()));
+            long total = MissingWord.SECONDS[chips.picked("time")] * 1000L;   // 0: no time, no bar, the statement waits for OK or the phone
+            if (total > 0) { bar = new TimeBar(w, 18, scene.box(w, 18, 1920 - x - w, 562), GameLook.soft(GameLook.WORD, 0x66), total); bar.set(timeUp ? 0 : clock.leftMs(System.currentTimeMillis())); }
             String line = timeUp ? S.t("خلص الوقت") : onPhones() ? S.t("الكلمة تنكتب في جوال %s", team) : S.t("قولوا الكلمة بصوت عالي");
             root.addView(centered(line, fitLine(line, 56, w), timeUp ? GameLook.LAMP : GameLook.WHITE, true), at(w, 90, x, 596));
             String[] l = {S.t("اكشف الكلمة"), game.hinted ? S.t("أول حرف ظاهر") : S.t("تلميح: أول حرف")};

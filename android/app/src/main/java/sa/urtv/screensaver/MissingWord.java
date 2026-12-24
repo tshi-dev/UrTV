@@ -22,7 +22,7 @@ final class MissingWord {
     /** the «النوع» chips, in order, and their Arabic names */
     static final String[] DECKS = {MIX, SAYING, FACT}, DECK_NAMES = {"مزيج", "حكمة ومثل", "معلومة"};
     static final int RECENT_MAX = 100;
-    static final int[] COUNTS = {5, 10, 15}, SECONDS = {10, 15, 30};
+    static final int[] COUNTS = {5, 10, 15}, SECONDS = {10, 15, 30, 0};   // 0: no time (last, so the choice kept on a TV stays what it was)
     static final int BYTES_MAX = 300_000, ITEMS_MAX = 5000, PUBLISHED_MIN = 100, STARTER_MIN = 40, TEXT_LEN = 90, WORD_MAX = 60;
 
     static final class Item {

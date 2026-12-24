@@ -151,7 +151,7 @@ public class KhanatActivity extends GameActivity {
             if (!settled && t < SPIN_MS) { if (spinView != null) { List<String> all = data.letters(en, false); spinView.set(all.get(rnd.nextInt(all.size()))); } }   // the wheel: a letter every tick
             else if (!settled) { settled = true; if (spinView != null) spinView.set(game.letter); play(QuizSound.CHIME); }
             else if (t >= LETTER_MS) beginWriting();
-        } else if (screen == Screen.WRITING && clock.running()) {
+        } else if (screen == Screen.WRITING && (clock.running() || clock.total() == 0)) {   // «بدون وقت»: no clock, but the phones' answers end the round all the same
             if (bar != null) bar.set(clock.leftMs(now));
             if (onPhones()) {   // the first phone to send ends the writing for everyone after a short grace; when every phone has sent, at once
                 if (firstSeat < 0) { int f = phones.room.firstReplied(); if (f >= 0) { firstSeat = f; graceAt = now + 8000; play(QuizSound.CHIME); redraw(); } }

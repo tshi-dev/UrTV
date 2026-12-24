@@ -31,10 +31,10 @@ public final class HiveGame {
     public enum Kind { BANK, CATEGORY, NAME }
 
     public static final int LEVEL_MIXED = 0, LEVEL_EASY = 1, LEVEL_MEDIUM = 2;
-    public static final int[] SECONDS = {15, 20, 30};
+    public static final int[] SECONDS = {15, 20, 30, 0};   // 0: no time (last, so the choice kept on a TV stays what it was)
 
     public static final class Settings {
-        public int level = LEVEL_MIXED, seconds = 15;
+        public int level = LEVEL_MIXED, seconds = 15;   // seconds 0: the question waits for the host's OK, however long; a steal, which begins when the time ends, never comes
         public boolean kids, challenge, steal, english;
         /** false (the default): the team that answered right picks the next letter, and when nobody did the turn passes to the other team. true: the turns alternate whoever answered. */
         public boolean alternate;
@@ -121,7 +121,7 @@ public final class HiveGame {
     public boolean timeUp() { return timeUp; }
     public int winner() { return winner; }
     public int[] chain() { return chain; }
-    public long leftMs() { return phase == Phase.ASK || phase == Phase.STEAL ? Math.max(0, deadline - clock.getAsLong()) : 0; }
+    public long leftMs() { return settings.seconds > 0 && (phase == Phase.ASK || phase == Phase.STEAL) ? Math.max(0, deadline - clock.getAsLong()) : 0; }
 
     private static int other(int team) { return team == HiveBoard.TEAM_SIDES ? HiveBoard.TEAM_TOP : HiveBoard.TEAM_SIDES; }
 
@@ -193,7 +193,7 @@ public final class HiveGame {
 
     /** call it a few times a second: the time running out */
     public void tick() {
-        if ((phase != Phase.ASK && phase != Phase.STEAL) || timeUp || clock.getAsLong() < deadline) return;
+        if (settings.seconds <= 0 || (phase != Phase.ASK && phase != Phase.STEAL) || timeUp || clock.getAsLong() < deadline) return;
         if (phase == Phase.ASK && settings.steal) {
             phase = Phase.STEAL; answering = other(turn);
             deadline = clock.getAsLong() + settings.seconds * 1000L;

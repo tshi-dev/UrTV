@@ -9,7 +9,7 @@ A board of 28 hexagons (4 rows by 7), one for each letter of the alphabet. Team 
 4 rows by 7 hexagons, one per letter of the 28-letter alphabet (the approved mockup), shuffled for each game; the hexagons are the only focusable things. Team A color goes right-to-left (RTL reading) across the 7 columns, team B top-to-bottom across the 4 rows. Each team's two edges are painted in its color.
 
 ## Remote-only flow (default)
-1. Ready screen: chips for الفرق (two, with avatars; or 2 against 2 players), مستوى الأسئلة (سهل، متوسط، متنوع; default متنوع), الفئة (للجميع / أطفال), الوقت لكل سؤال (15 s default), button «ابدأ».
+1. Ready screen: chips for الفرق (two, with avatars; or 2 against 2 players), مستوى الأسئلة (سهل، متوسط، متنوع; default متنوع), الفئة (للجميع / أطفال), الوقت لكل سؤال (15 s default; the last choice is «بدون وقت»: the question waits for the host's OK, and the row for the other team's turn goes), button «ابدأ».
 2. **Turn.** The team in turn moves focus with arrows to a free hexagon and presses OK. The question appears (from the bank, `answer` starts with that letter), with its four options **hidden by default**; a button «خيارات» shows the 4 options at a cost (see scoring), as a help.
 3. The team says the answer within 15 seconds. OK reveals; «صح» claims the hexagon for the team in turn; «خطأ» passes the turn and the hexagon stays free (it can be tried again by the other team, who then get the same question without the first team's wrong answer).
 4. After a claim the engine checks for a winning chain (flood fill from team A's left edge to its right edge, etc.). The winning chain is highlighted, then the winner screen.
