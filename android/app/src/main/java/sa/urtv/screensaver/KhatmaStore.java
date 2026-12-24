@@ -9,7 +9,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 4.5 «ختمة البيت»: where the family's khatma is kept, on this TV only (two texts in the settings' own file, in the person's backup on purpose, never in a report or a log). The
+ * 4.5 «ختمة البيت»: where the family's khatma is kept, on this TV only (two texts in the settings' own file, in the person's backup on purpose, never in a report or a log; and what
+ * one press can still bring back, khatmaGone, which stays out of the backup too). The
  * home's page and the phones change it through the one door here ({@link ConfigProvider} «phone_khatma», our signature only), one change at a time (KhatmaRule.run).
  */
 final class KhatmaStore {
@@ -23,14 +24,18 @@ final class KhatmaStore {
     static Bundle call(final Context c, String how, Bundle in) {
         final SharedPreferences sp = sp(c);
         KhatmaRule.Out o;
-        if (how == null) o = new KhatmaRule.Out(KhatmaRule.SAME, KhatmaRule.parse(sp.getString("khatma", "")), KhatmaRule.past(sp.getString("khatmaPast", "")), 0);
+        if (how == null) {
+            o = new KhatmaRule.Out(KhatmaRule.SAME, KhatmaRule.parse(sp.getString("khatma", "")), KhatmaRule.past(sp.getString("khatmaPast", "")), 0);
+            o.gone = KhatmaRule.gone(sp.getString("khatmaGone", ""));
+        }
         else {
             Map<String, String> q = new HashMap<>();
             for (String w : WORDS) if (in != null && in.getString(w) != null) q.put(w, in.getString(w));
             o = KhatmaRule.run(new KhatmaRule.Shelf() {
                 @Override public String state() { return sp.getString("khatma", ""); }
                 @Override public String past() { return sp.getString("khatmaPast", ""); }
-                @Override public boolean keep(String state, String past) { return sp.edit().putString("khatma", state).putString("khatmaPast", past).commit(); }   // on the disk before the person is told
+                @Override public String gone() { return sp.getString("khatmaGone", ""); }
+                @Override public boolean keep(String state, String past, String gone) { return sp.edit().putString("khatma", state).putString("khatmaPast", past).putString("khatmaGone", gone).commit(); }   // on the disk before the person is told
             }, how, q, today(c), Long.toString(System.currentTimeMillis(), 36));
             if (o.changed()) c.sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(c.getPackageName()));
         }
@@ -39,6 +44,7 @@ final class KhatmaStore {
         out.putInt("who", o.who);
         out.putString("state", o.state.text());
         out.putString("past", o.past);
+        out.putString("gone", o.gone.text());
         if (how == null) out.putStringArray("known", known(c, o.state));
         return out;
     }

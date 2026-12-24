@@ -14,11 +14,12 @@ public class KhatmaRuleRun {
     static String b(String s) { return Base64.getEncoder().encodeToString(s.getBytes(StandardCharsets.UTF_8)); }
 
     static final class Mem implements KhatmaRule.Shelf {
-        String state = "", past = "";
+        String state = "", past = "", gone = "";
         boolean full, slow;
         @Override public String state() { if (slow) Thread.yield(); return state; }
         @Override public String past() { return past; }
-        @Override public boolean keep(String s, String p) { if (full) return false; if (slow) Thread.yield(); state = s; past = p; return true; }
+        @Override public String gone() { return gone; }
+        @Override public boolean keep(String s, String p, String g) { if (full) return false; if (slow) Thread.yield(); state = s; past = p; gone = g; return true; }
     }
 
     static Map<String, String> words(String[] q, int from) {
@@ -66,7 +67,9 @@ public class KhatmaRuleRun {
         while (in.hasNextLine()) {
             String[] q = in.nextLine().split("\t", -1);
             switch (q[0]) {
-                case "set": m.state = un(q[1]); m.past = un(q[2]); out.println("-"); break;
+                case "set": m.state = un(q[1]); m.past = un(q[2]); if (q.length < 4) m.gone = ""; out.println("-"); break;   // a fourth word: a restored copy, which does not know what went away here
+                case "gone": m.gone = un(q[1]); out.println("-"); break;
+                case "back": { KhatmaRule.State s = KhatmaRule.parse(m.state); KhatmaRule.Gone g = KhatmaRule.gone(m.gone); KhatmaRule.Person p = g.name(s); out.println(g.khatma(s) + "\t" + (p == null ? "" : p.id + ":" + b(p.name))); break; }
                 case "full": m.full = q[1].equals("1"); out.println("-"); break;
                 case "do": {   // how, today, fresh, words…
                     KhatmaRule.Out o = KhatmaRule.run(m, q[1], words(q, 4), q[2], q[3]);

@@ -9,8 +9,8 @@ import java.util.Map;
  * (tests/khatma_rule_test.py runs them); the file is the same in both apps but for its package: the settings app keeps the text, the home and the phones ask for changes.
  *
  * A change says what the person SAW ({@code was}) and what they want ({@code to}). When the part is no longer as they saw it, nothing changes and the answer is LATE with the
- * fresh khatma: of two people who take one part at the same time, the first keeps it. The way back is the same change turned round. Nothing here counts what one person read
- * against another, and nothing is ever late.
+ * fresh khatma: of two people who take one part at the same time, the first keeps it. The way back is the same change turned round; the two that take something away, ending the
+ * khatma and taking a name out, are noted ({@link Gone}) and come back until a new khatma starts. Nothing here counts what one person read against another, and nothing is ever late.
  */
 final class KhatmaRule {
     private KhatmaRule() { }
@@ -175,23 +175,60 @@ final class KhatmaRule {
 
     // ---------------------------------------------------------------- the changes
 
+    /**
+     * What one press can still bring back, until a new khatma starts: the khatma that was ended last, and the name that was taken out last with the khatma as it was before that. A third
+     * text beside the two, never in a backup.
+     */
+    static final class Gone {
+        private State ended, out;
+        private int who;
+
+        /** the number of the khatma that can come back; "" for none, and while one goes on */
+        String khatma(State now) { return ended == null || now.active() ? "" : ended.id; }
+        /** the person who can come back; null for nobody */
+        Person name(State now) { return out == null || now.person(who) != null ? null : out.person(who); }
+
+        String text() { return ended == null && out == null ? "" : (ended == null ? "" : ended.text()) + "/" + (out == null ? "" : who + "~" + out.text()); }   // both signs are wrapped in a name
+    }
+
+    static Gone gone(String text) {
+        Gone g = new Gone();
+        String[] f = text == null ? new String[0] : text.split("/", -1);
+        if (f.length != 2) return g;
+        State k = parse(f[0]);
+        if (k.active()) g.ended = k;
+        int at = f[1].indexOf('~'), who = at < 1 ? 0 : number(f[1].substring(0, at));
+        State o = at < 1 ? new State() : parse(f[1].substring(at + 1));
+        if (o.person(who) != null) { g.out = o; g.who = who; }
+        return g;
+    }
+
     /** what is kept, and the days the khatmas before it were finished (comma separated, "-" for a day nobody knows) */
     static final class Out {
         final String word, past;
         final State state;
         /** the new person's number, after a name was added */
         final int who;
+        Gone gone = new Gone();
         Out(String word, State state, String past, int who) { this.word = word; this.state = state; this.past = past; this.who = who; }
         boolean changed() { return OK.equals(word); }
     }
 
     /**
-     * One change. {@code how}: start, stop, seen, name, rename, drop, part, share, unshare, goal; {@code q} its words (id, part, was, to, who, name, goal, share);
+     * One change. {@code how}: start, stop, unstop, seen, name, rename, drop, undrop, part, share, unshare, goal; {@code q} its words (id, part, was, to, who, name, goal, share);
      * {@code today} yyyy-MM-dd or "-"; {@code fresh} a new khatma's id.
      */
-    static Out change(String kept, String past, String how, Map<String, String> q, String today, String fresh) {
-        State s = parse(kept);
-        String old = past(past);
+    static Out change(String kept, String past, String how, Map<String, String> q, String today, String fresh) { return change(kept, past, "", how, q, today, fresh); }
+
+    /** {@code gone} the third text ({@link Gone}) */
+    static Out change(String kept, String past, String gone, String how, Map<String, String> q, String today, String fresh) {
+        Gone g = gone(gone);
+        Out o = change(parse(kept), past(past), g, how, q, today, fresh);
+        o.gone = g;
+        return o;
+    }
+
+    private static Out change(State s, String old, Gone lost, String how, Map<String, String> q, String today, String fresh) {
         String day = day(today) ? today : "-";
         if (how == null) return new Out(BAD, s, old, 0);
         switch (how) {   // the names are there before a khatma and after it
@@ -201,7 +238,46 @@ final class KhatmaRule {
                 String id = fresh == null || !fresh.matches("[0-9a-z]{1,16}") ? "k" : fresh;
                 if (id.equals(s.id)) id = id.length() < 16 ? id + "a" : id.substring(1);
                 blank(s, id);
+                lost.ended = lost.out = null;
                 return new Out(OK, s, old, 0);
+            }
+            case "unstop": {   // the khatma that was ended last, as it was; the names are the ones there are now
+                State k = lost.ended;
+                if (s.active()) return new Out(s.id.equals(q.get("id")) ? SAME : OLD, s, old, 0);   // pressed twice, or on two phones
+                if (k == null || !k.id.equals(q.get("id"))) return new Out(OLD, s, old, 0);
+                if (k.whole() && ("," + old).endsWith("," + k.on)) old = old.substring(0, Math.max(0, old.length() - k.on.length() - 1));   // its day went to the ones before
+                s.id = k.id;
+                s.on = k.on;
+                s.goal = k.goal;
+                s.share = k.share;
+                s.seen = k.seen;
+                s.rev++;
+                for (int i = 0; i < PARTS; i++) {
+                    boolean there = k.who[i] == 0 || s.person(k.who[i]) != null;
+                    s.how[i] = !there && k.how[i] == TAKEN ? FREE : k.how[i];
+                    s.who[i] = there ? k.who[i] : 0;
+                    s.when[i] = s.how[i] == FREE ? 0 : k.when[i];
+                }
+                if (lost.out != null && s.person(lost.who) == null && k.person(lost.who) != null) {   // taken out after the end: what they had was in this one
+                    k.people.set(k.people.indexOf(k.person(lost.who)), lost.out.person(lost.who));
+                    lost.out = k;
+                }
+                lost.ended = null;
+                return new Out(OK, s, old, 0);
+            }
+            case "undrop": {   // the name that was taken out last, at its place, with what it had and nobody has touched since
+                int who = num(q.get("who"));
+                if (s.person(who) != null) return new Out(SAME, s, old, who);
+                if (lost.out == null || lost.who != who) return new Out(OLD, s, old, 0);
+                if (s.people.size() >= PEOPLE) return new Out(FULL, s, old, 0);
+                Person p = lost.out.person(who);
+                s.people.add(Math.min(lost.out.people.indexOf(p), s.people.size()), p);
+                s.next = Math.max(s.next, who + 1);
+                s.rev++;
+                give(s, lost.out, who);
+                if (lost.ended != null && lost.ended.person(who) == null) { lost.ended.people.add(p); give(lost.ended, lost.out, who); }   // taken out before the end: theirs again when that one comes back
+                lost.out = null;
+                return new Out(OK, s, old, who);
             }
             case "name": {
                 String n = clean(q.get("name"));
@@ -226,6 +302,8 @@ final class KhatmaRule {
                 int who = num(q.get("who"));
                 Person p = s.person(who);
                 if (p == null) return new Out(SAME, s, old, 0);
+                lost.out = parse(s.text());
+                lost.who = who;
                 s.people.remove(p);
                 s.rev++;
                 for (int i = 0; i < PARTS; i++) if (s.who[i] == who) { if (s.how[i] == TAKEN) set(s, i, FREE, 0); else s.who[i] = 0; }
@@ -237,6 +315,7 @@ final class KhatmaRule {
         switch (how) {
             case "stop":
                 if (s.whole()) old = add(old, s.on);
+                lost.ended = parse(s.text());
                 blank(s, "");
                 return new Out(OK, s, old, 0);
             case "seen":
@@ -290,6 +369,15 @@ final class KhatmaRule {
 
     private static int num(String s) { return s == null ? 0 : number(s); }
     private static void set(State s, int i, char how, int who) { s.how[i] = how; s.who[i] = who; s.when[i] = how == FREE ? 0 : s.rev; }
+    /** what this person had in the khatma as it {@code was}, where nobody has touched it since */
+    private static void give(State s, State was, int who) {
+        if (!s.active() || !s.id.equals(was.id)) return;
+        for (int i = 0; i < PARTS; i++) {
+            if (was.who[i] != who) continue;
+            if (was.how[i] == TAKEN && s.how[i] == FREE) { s.how[i] = TAKEN; s.who[i] = who; s.when[i] = was.when[i]; }
+            else if (was.how[i] == DONE && s.how[i] == DONE && s.who[i] == 0 && s.when[i] == was.when[i]) s.who[i] = who;
+        }
+    }
     private static void blank(State s, String id) { s.id = id; s.on = s.goal = ""; s.seen = false; s.share = 0; s.wipe(); }
 
     /** how many of the free parts each person gets: whoever has fewest first, in the order of the names, so it comes out even whatever was taken by hand */
@@ -323,13 +411,14 @@ final class KhatmaRule {
     interface Shelf {
         String state();
         String past();
+        String gone();
         /** false: it could not be kept */
-        boolean keep(String state, String past);
+        boolean keep(String state, String past, String gone);
     }
 
     static synchronized Out run(Shelf shelf, String how, Map<String, String> q, String today, String fresh) {
-        Out o = change(shelf.state(), shelf.past(), how, q, today, fresh);
-        if (o.changed() && !shelf.keep(o.state.text(), o.past)) return new Out(BAD, parse(shelf.state()), past(shelf.past()), 0);
+        Out o = change(shelf.state(), shelf.past(), shelf.gone(), how, q, today, fresh);
+        if (o.changed() && !shelf.keep(o.state.text(), o.past, o.gone.text())) return new Out(BAD, parse(shelf.state()), past(shelf.past()), 0);
         return o;
     }
 

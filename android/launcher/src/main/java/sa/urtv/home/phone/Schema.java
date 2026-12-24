@@ -28,7 +28,7 @@ public final class Schema {
     public static final int[] WATCH_MINUTES = {30, 60, 120, 180}, WATCH_MORE = {15, 30, 60};
     public static final String[] DO_OPS = {"screensaver", "sleep_cancel"};
     /** 4.5 «ختمة البيت»: what its page may ask, beside looking */
-    static final String[] KHATMA_OPS = {"start", "stop", "name", "rename", "drop", "part", "share", "unshare", "goal"};
+    static final String[] KHATMA_OPS = {"start", "stop", "unstop", "name", "rename", "drop", "undrop", "part", "share", "unshare", "goal"};
     public static final String[] TOOLS = {"@tasks", "@saver", "@inputs", "@settings", "@listen", "@parental", "@guests"};   // 4.4 beta 3: «@parental», kids mode's way out (its screen asks the PIN on the TV)
     /** «واي فاي الضيوف»: the longest name of a network (its own rule, in bytes, is WifiQr's) */
     public static final int MAX_WIFI = 32;
@@ -169,7 +169,7 @@ public final class Schema {
                 if (body.containsKey("name") && !plainText(body.get("name"), 80, true, true)) return no("bad name");   // a sign newer than this Android is let through: KhatmaRule.clean leaves it out
                 if (body.containsKey("goal") && !Arrays.asList("", "month", "ramadan").contains(body.get("goal"))) return no("bad goal");
                 List<String> own = "part".equals(op) ? Arrays.asList("id", "part", "was", "to") : "name".equals(op) ? Arrays.asList("name") : "rename".equals(op) ? Arrays.asList("who", "name")
-                    : "drop".equals(op) ? Arrays.asList("who") : "unshare".equals(op) ? Arrays.asList("id", "share") : "goal".equals(op) ? Arrays.asList("id", "goal") : "start".equals(op) ? Arrays.<String>asList() : Arrays.asList("id");
+                    : "drop".equals(op) || "undrop".equals(op) ? Arrays.asList("who") : "unshare".equals(op) ? Arrays.asList("id", "share") : "goal".equals(op) ? Arrays.asList("id", "goal") : "start".equals(op) ? Arrays.<String>asList() : Arrays.asList("id");
                 for (String k : body.keySet()) if (!k.equals("op") && !own.contains(k)) return no(k + " is not of this op");
                 for (String k : own) if (!body.containsKey(k)) return no("no " + k);
                 return c;

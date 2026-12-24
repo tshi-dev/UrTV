@@ -21,20 +21,23 @@ function tv(names = [], parts = 'f '.repeat(30).trim().split(' '), more = {}) {
   T.say = () => { const done = T.parts.filter(p => p[0] === 'd').length, whole = T.active && done === 30;
     return { ok: true, id: T.id, active: T.active, whole, on: whole ? '2026-12-24' : '', done, goal: whole ? '' : T.goal, share: T.share, people: T.people.map(p => ({ ...p, twin: twin(p) })), parts: T.parts, past: T.past,
       until: T.goal && !whole ? (T.goal[0] === 'r' ? (T.en ? 'by the end of Ramadan' : 'إلى نهاية رمضان') : T.en ? 'by 31 December' : 'إلى ٣١ ديسمبر') : '', goalSay: T.goal ? (T.en ? '31 December' : '٣١ ديسمبر') : '',
-      onSay: whole ? (T.en ? '24 December 2026' : '٢٤ ديسمبر ٢٠٢٦') : '', before: T.past.length ? (T.en ? '1 khatma before it: 19 March 2026' : 'قبلها ختمة واحدة: ١٩ مارس ٢٠٢٦') : '' }; };
+      onSay: whole ? (T.en ? '24 December 2026' : '٢٤ ديسمبر ٢٠٢٦') : '', before: T.past.length ? (T.en ? '1 khatma before it: 19 March 2026' : 'قبلها ختمة واحدة: ١٩ مارس ٢٠٢٦') : '',
+      ...(T.ended && !T.active ? { ended: T.ended.id } : {}), ...(T.out && !T.people.some(p => p.id === T.out.p.id) ? { out: T.out.p } : {}) }; };   // KhatmaJson.back
   T.look = () => ({ ...T.say(), known: T.known, begins: T.parts.map((_, i) => ['سورة', i + 1]), monthSay: T.en ? '31 December' : '٣١ ديسمبر', ramadan: 'r2027-03-08' });
   T.press = b => {
     const was = JSON.stringify([T.parts, T.people, T.goal, T.active, T.share]); let word = 'ok', who = 0;
-    if (b.op === 'start') { if (T.active && !T.say().whole) word = 'same'; else { if (T.say().whole) T.past.push('2026-12-24'); T.id += 'x'; T.active = true; T.parts = T.parts.map(() => 'f'); T.goal = ''; } }
+    if (b.op === 'start') { if (T.active && !T.say().whole) word = 'same'; else { if (T.say().whole) T.past.push('2026-12-24'); T.id += 'x'; T.active = true; T.parts = T.parts.map(() => 'f'); T.goal = ''; T.ended = T.out = null; } }
+    else if (b.op === 'unstop') { if (T.ended && T.ended.id === b.id) { Object.assign(T, T.ended, { active: true }); T.ended = null; } else word = T.id === b.id ? 'same' : 'old'; }
+    else if (b.op === 'undrop') { if (T.out && T.out.p.id === b.who) { T.people.splice(T.out.at, 0, T.out.p); T.parts = T.out.parts; T.out = null; who = b.who; } else word = 'old'; }
     else if (b.op === 'name') { if (T.people.length >= 12) word = 'full'; else T.people.push({ id: who = T.next++, name: b.name }); }
     else if (b.op === 'rename') T.people.find(p => p.id === b.who).name = b.name;
-    else if (b.op === 'drop') { T.people = T.people.filter(p => p.id !== b.who); T.parts = T.parts.map(p => p === 't' + b.who ? 'f' : p === 'd' + b.who ? 'd0' : p); }
+    else if (b.op === 'drop') { T.out = { at: T.people.findIndex(p => p.id === b.who), p: T.people.find(p => p.id === b.who), parts: [...T.parts] }; T.people = T.people.filter(p => p.id !== b.who); T.parts = T.parts.map(p => p === 't' + b.who ? 'f' : p === 'd' + b.who ? 'd0' : p); }
     else if (b.id !== T.id) word = 'old';
     else if (b.op === 'part') word = T.parts[b.part - 1] === b.to ? 'same' : T.parts[b.part - 1] !== b.was ? 'late' : (T.parts[b.part - 1] = b.to, 'ok');
     else if (b.op === 'share') { T.share = 7; T.given = []; let k = 0; T.parts = T.parts.map((p, i) => p === 'f' ? (T.given.push(i), 't' + T.people[k++ % T.people.length].id) : p); }
     else if (b.op === 'unshare') { T.given.forEach(i => { T.parts[i] = 'f'; }); T.share = 0; }
     else if (b.op === 'goal') T.goal = b.goal === 'month' ? 'm2026-12-31' : b.goal ? 'r2027-03-08' : '';
-    else if (b.op === 'stop') { T.active = false; T.id = ''; T.parts = T.parts.map(() => 'f'); T.goal = ''; }
+    else if (b.op === 'stop') { T.ended = { id: T.id, parts: [...T.parts], goal: T.goal }; T.active = false; T.id = ''; T.parts = T.parts.map(() => 'f'); T.goal = ''; }
     return { ...T.say(), word, who, moved: was !== JSON.stringify([T.parts, T.people, T.goal, T.active, T.share]) };
   };
   return T;
@@ -168,6 +171,36 @@ for (const en of [false, true]) {
   await S.p.fill('#name', "$& a$`b$'"); await S.p.click('#nameGo'); await rest(S);
   check(`${l}: a name with a dollar sign in it is said as it is`, (await text(S, 'state')).includes("$& a$`b$'"), await text(S, 'state'));
   check(`${l}: no script error in any of it`, S.errors.length === 0, S.errors.join()); await S.ctx.close();
+}
+// ---- R-818: the two presses that take something away come back by one press too, until a new khatma starts
+for (const en of [false, true]) {
+  const l = en ? 'en' : 'ar', names = en ? ['Salem', 'Noura', 'Fahad'] : ['سالم', 'نورة', 'فهد'], T = tv(names, ['d1', 't2', ...'f '.repeat(28).trim().split(' ')], { goal: 'r2027-03-08' }), S = await boot(T, { en, me: 1 }), { p } = S;
+  p.on('dialog', d => d.accept());
+  await p.click('#stop'); await rest(S);
+  check(`${l}: the khatma ended by a hasty yes: the page says so with undo beside it`, !T.active && await p.isVisible('#undo') && (await text(S, 'state')).length > 5 && !await p.isVisible('#bring'), await text(S, 'state'));
+  await shot(S, `phone-khatma-ended-${l}`, false);
+  await p.click('#undo'); await rest(S);
+  check(`${l}: … and it is all there again`, T.active && T.parts[0] === 'd1' && T.parts[1] === 't2' && T.goal && await p.isVisible('#grid') && S.posts.at(-1).op === 'unstop' && !await p.isVisible('#undo'), JSON.stringify(S.posts.at(-1)));
+  await p.click('#stop'); await rest(S); await p.reload(); await rest(S);
+  check(`${l}: the next day, or on another phone, one button brings it back`, await p.isVisible('#bring') && await p.isVisible('#start') && await ok(S) && await text(S, 'bring') === (en ? 'Bring back the khatma you ended' : 'رجّعوا الختمة اللي أنهيتوها'), await text(S, 'bring').catch(() => ''));
+  await shot(S, `phone-khatma-bring-${l}`);
+  await p.click('#bring'); await rest(S);
+  check(`${l}: … by one press, and the button is gone`, T.active && T.parts[0] === 'd1' && !await p.isVisible('#bring'));
+  await p.locator('#names button').nth(1).click(); await p.locator('#names button').nth(1).click(); await p.click('#nameOut'); await rest(S);
+  check(`${l}: a name taken out: undo beside the line, and no second button for the same thing`, T.people.length === 2 && T.parts[1] === 'f' && await p.isVisible('#undo') && await p.locator('#names button').count() === 3, await p.textContent('#names'));
+  await p.click('#undo'); await rest(S);
+  check(`${l}: … it is back at its place with its part`, T.people.map(x => x.name).join() === names.join() && T.parts[1] === 't2' && await tile(S, 2).locator('small').textContent() === names[1]);
+  await p.locator('#names button').nth(1).click(); await p.click('#nameOut').catch(() => { }); await rest(S);
+  if (T.people.length === 3) { await p.locator('#names button').nth(1).click(); await p.click('#nameOut'); await rest(S); }
+  await p.reload(); await rest(S);
+  const chip = p.locator('#names button').filter({ hasText: en ? 'Bring Noura back' : 'رجّعوا نورة' });
+  check(`${l}: after that visit a button among the names brings it back`, await chip.count() === 1 && await ok(S), await p.textContent('#names'));
+  await shot(S, `phone-khatma-name-back-${l}`);
+  await chip.click(); await rest(S);
+  check(`${l}: … by one press`, T.people.length === 3 && T.parts[1] === 't2' && await p.locator('#names button').count() === 4, await p.textContent('#names'));
+  await p.click('#stop'); await rest(S); await p.click('#start'); await rest(S);
+  check(`${l}: a new khatma starts: nothing of the old one is offered`, T.active && !await p.isVisible('#bring') && !await p.isVisible('#undo') && await p.locator('#names button').count() === 4);
+  check(`${l}: no script error in any of that`, S.errors.length === 0, S.errors.join()); await S.ctx.close();
 }
 {   // a page of yesterday, its session over, and the TV's code read again: the old session's answer never writes over the waiting
   const S = await boot(tv(FAMILY, undefined, { gone: true, pairing: { ok: true, status: 'waiting' } }), { hash: '#' + 'a'.repeat(32) }); await S.p.waitForTimeout(6000);

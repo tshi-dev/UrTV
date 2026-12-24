@@ -45,7 +45,7 @@ public final class KhatmaPhone {
 
     /** what the page draws, with the days written as this TV writes them */
     private static Map<String, Object> now(Context c, KhatmaCall.Got g, String today) {
-        Map<String, Object> m = KhatmaJson.state(g.state, g.past, today);
+        Map<String, Object> m = KhatmaJson.back(KhatmaJson.state(g.state, g.past, today), g.state, g.gone);
         m.put("until", KhatmaCall.until(c, g.state));
         m.put("goalSay", g.state.goal.isEmpty() ? "" : KhatmaCall.day(c, g.state.goal.substring(1), false));
         m.put("onSay", KhatmaCall.day(c, g.state.on, true));

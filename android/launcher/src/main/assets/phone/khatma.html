@@ -68,6 +68,7 @@ a{color:var(--acc)}
     <form id="nameF" class="hidden" autocomplete="off"><label for="name"><span id="nameL"></span><input id="name" type="text" dir="auto" maxlength="24" autocomplete="off" spellcheck="false"></label>
       <button id="nameGo" class="big" type="submit"></button><button id="nameOut" class="alt red hidden" type="button"></button><button id="nameNo" class="alt" type="button"></button></form></div>
   <button id="start" class="big hidden" type="button"></button>
+  <button id="bring" class="alt hidden" type="button"></button>
   <div id="grid" class="hidden"></div>
   <div id="more" class="hidden">
     <button id="share" class="alt" type="button"></button>
@@ -89,7 +90,8 @@ a{color:var(--acc)}
     stop: 'End this khatma', stopQ: 'End this khatma? All juz become free. The names stay for the next one.', outQ: 'Take this name out? Its unread juz are free again.', see: 'See the juz', hide: 'Hide the juz',
     hintNo: 'Thirty juz, shared by the whole family.', hint0: 'Press a juz when it is read.', hint1: 'Press a juz to take it. When it is read, press again.', done: 'Your family khatma is complete',
     juz: 'Juz %s', of: 'of 30', free: 'Free', isFree: 'Juz %s is free', took: 'Juz %s is with %n', read: 'Juz %s is read', undo: 'Undo', letGo: 'Make it free', shared: 'Shared ✓', added: '%n is in ✓', saved: 'Saved ✓', undone: 'Undone ✓',
-    late_t: 'Juz %s just went to %n.', late_d: 'Juz %s was just read.', late_f: 'Juz %s just became free.', oldK: 'The khatma was changed from another place. This is how it is now.', full: '12 names at most.', noName: 'Type the name first.', nobody: 'That name was just taken out.',
+    late_t: 'Juz %s just went to %n.', late_d: 'Juz %s was just read.', late_f: 'Juz %s just became free.', oldK: 'The khatma was changed from another place. This is how it is now.', full: '12 names at most.', noName: 'Type the name first.',
+    stopped: 'The khatma is ended.', dropped: 'The name is out.', bring: 'Bring back the khatma you ended', bringName: 'Bring %n back', nobody: 'That name was just taken out.',
     noneT: 'Scan the code from Family Khatma on the TV, or come from the phone page.', noneA: 'Phone page', off: 'The TV is off or out of reach. Turn it on and the khatma is here.',
     connecting: 'Connecting to the TV…', waiting: 'Waiting for the TV: press Allow with the remote.', denied: 'The TV said no.', ended: 'The request ended.', phones: 'Too many phones are connected.', timeout: 'Time ran out.',
     wrong: 'The code is wrong or expired.', busy: 'Another phone is waiting for the TV.', locked: 'Phone control stopped after too many wrong tries.', slow_down: 'Too many requests, slow down.',
@@ -100,7 +102,8 @@ a{color:var(--acc)}
     stop: 'إنهاء الختمة', stopQ: 'تنهون هذه الختمة؟ الأجزاء ترجع فاضية، والأسماء تبقى للختمة الجاية.', outQ: 'تشيلون هذا الاسم؟ أجزاؤه اللي ما خلصت ترجع فاضية.', see: 'شوفوا الأجزاء', hide: 'اخفوا الأجزاء',
     hintNo: 'ثلاثين جزء، وكل واحد من أهل البيت ياخذ له جزء.', hint0: 'إذا خلص جزء اضغطوا عليه.', hint1: 'اضغط على الجزء ويصير لك. وإذا خلص، ضغطة ثانية.', done: 'تمّت ختمة البيت',
     juz: 'الجزء %s', of: 'من ٣٠', free: 'فاضي', isFree: 'الجزء %s فاضي', took: 'الجزء %s مع %n', read: 'الجزء %s خلص', undo: 'تراجع', letGo: 'خلّوه فاضي', shared: 'توزّعت ✓', added: 'انضاف %n ✓', saved: 'انحفظ ✓', undone: 'رجعت ✓',
-    late_t: 'الجزء %s صار مع %n قبل شوي.', late_d: 'الجزء %s خلص قبل شوي.', late_f: 'الجزء %s رجع فاضي قبل شوي.', oldK: 'الختمة تغيّرت من مكان ثاني، وهذا الجديد.', full: '١٢ اسم كحد أقصى.', noName: 'اكتبوا الاسم أول.', nobody: 'هذا الاسم انشال قبل شوي.',
+    late_t: 'الجزء %s صار مع %n قبل شوي.', late_d: 'الجزء %s خلص قبل شوي.', late_f: 'الجزء %s رجع فاضي قبل شوي.', oldK: 'الختمة تغيّرت من مكان ثاني، وهذا الجديد.', full: '١٢ اسم كحد أقصى.', noName: 'اكتبوا الاسم أول.',
+    stopped: 'أنهيتوا الختمة.', dropped: 'انشال الاسم.', bring: 'رجّعوا الختمة اللي أنهيتوها', bringName: 'رجّعوا %n', nobody: 'هذا الاسم انشال قبل شوي.',
     noneT: 'امسح الرمز من صفحة ختمة البيت في التلفزيون، أو ادخل من صفحة الجوال.', noneA: 'صفحة الجوال', off: 'التلفزيون مطفي أو بعيد. شغّلوه وتلقون الختمة هنا.',
     connecting: 'جاري الاتصال بالتلفزيون…', waiting: 'ننتظر موافقتك: اضغط سماح بالريموت.', denied: 'رفض التلفزيون الطلب.', ended: 'انتهى الطلب.', phones: 'عدد الجوالات المتصلة وصل حدّه.', timeout: 'خلص الوقت.',
     wrong: 'الرمز غلط أو انتهى.', busy: 'فيه جوال ثاني ينتظر موافقة التلفزيون.', locked: 'وقف التحكم: محاولات غلط كثيرة.', slow_down: 'شوي شوي، طلبات كثيرة.',
@@ -109,7 +112,7 @@ a{color:var(--acc)}
   var $ = function (id) { return document.getElementById(id); }, SVG = 'http://www.w3.org/2000/svg';
   var num = function (n) { return EN ? String(n) : String(n).replace(/\d/g, function (d) { return String.fromCharCode(0x660 + +d); }); };
   var fill = function (t, n, name) { return t.replace('%s', num(n)).replace('%n', function () { return name || ''; }); };   // a function: a name with «$&» in it is only a name
-  [['t1', 't1'], ['nameL', 'nameL'], ['nameNo', 'no'], ['nameOut', 'out'], ['stop', 'stop'], ['goalL', 'goalL'], ['noneT', 'noneT'], ['noneA', 'noneA'], ['undo', 'undo'], ['free', 'letGo'], ['endT', 'done']].forEach(function (k) { $(k[0]).textContent = W[k[1]]; });
+  [['t1', 't1'], ['nameL', 'nameL'], ['nameNo', 'no'], ['nameOut', 'out'], ['stop', 'stop'], ['goalL', 'goalL'], ['noneT', 'noneT'], ['noneA', 'noneA'], ['undo', 'undo'], ['free', 'letGo'], ['endT', 'done'], ['bring', 'bring']].forEach(function (k) { $(k[0]).textContent = W[k[1]]; });
   document.title = W.t1;
 
   var sess = null, poll = null, asking = false, K = null, me = 0, back = null, last = 0, busy = 0, parts = false, editing = 0, away = false, words = {};
@@ -155,7 +158,7 @@ a{color:var(--acc)}
     var grid = K.active && (!K.whole || parts), free = K.parts.filter(function (p) { return p === 'f'; }).length;
     $('hint').textContent = !K.active ? W.hintNo : K.whole ? '' : K.people.length ? W.hint1 : W.hint0;
     show('now', K.active && !K.whole); show('end', K.whole); show('who', !K.whole); show('start', !K.active || K.whole); show('grid', grid); show('more', K.active && !K.whole);
-    show('see', K.whole); $('see').textContent = parts ? W.hide : W.see; $('start').textContent = K.whole ? W.again : W.start;
+    show('see', K.whole); $('see').textContent = parts ? W.hide : W.see; $('start').textContent = K.whole ? W.again : W.start; show('bring', !!K.ended && !(back && back.op === 'unstop'));
     if (K.whole) { ring($('ringE'), 30, true); $('endD').textContent = K.onSay || ''; } else if (K.active) { ring($('ring'), K.done); $('left').textContent = left(30 - K.done); $('until').textContent = K.until || ''; }
     $('before').textContent = K.active && !K.whole ? '' : K.before || '';
     show('share', free > 0 && K.people.length > 0); $('share').textContent = free === 30 ? W.shareAll : W.share;
@@ -174,6 +177,7 @@ a{color:var(--acc)}
       if (K.people.some(function (p) { return p.name.toLowerCase() === n.toLowerCase(); })) return;
       var b = el('button', '', '+ ' + n); b.type = 'button'; b.onclick = function () { if (!busy) send({ op: 'name', name: n }); }; box.appendChild(b);   // a double press is one name: two of one name are allowed, so only the page can tell
     });
+    if (K.out && !(back && back.op === 'undrop')) { var o = el('button', '', fill(W.bringName, 0, K.out.name)); o.type = 'button'; o.onclick = function () { if (!busy) bring({ op: 'undrop', who: K.out.id }); }; box.appendChild(o); }
     var b = el('button', '', W.plus); b.type = 'button'; b.onclick = function () { edit({ id: 0, name: '' }); }; box.appendChild(b);
   }
   function tiles() {
@@ -216,9 +220,9 @@ a{color:var(--acc)}
       if (!j || !j.ok) { back = null; last = 0; buttons(); if (!ended(j)) { away = true; say(W[j && j.error] || W.failed, true); } return; }
       var good = j.word === 'ok' || j.word === 'same';
       if (good && body.op === 'name') { me = j.who; try { localStorage.setItem('urtvKhatma', String(me)); } catch (e) { } }
+      back = good && way ? way(j) : null; if (!good) last = 0;
       if (!busy) take(j); else K = j;
-      if (good) { back = way ? way(j) : null; say(then || (body.op === 'name' ? fill(W.added, 0, called(j.who)) : '')); }
-      else { back = null; last = 0; say(sorry(j, body), true); }
+      if (good) say(then || (body.op === 'name' ? fill(W.added, 0, called(j.who)) : '')); else say(sorry(j, body), true);
       buttons();
     });
   }
@@ -243,13 +247,16 @@ a{color:var(--acc)}
     if (p === 'f' && K.people.length && !me) { say(W.whoT); $('who').scrollIntoView({ block: 'center' }); return; }
     part(n, p === 'f' ? (K.people.length ? 't' + me : 'd0') : p.charAt(0) === 't' ? 'd' + p.slice(1) : +p.slice(1) ? 't' + p.slice(1) : 'f');
   }
-  $('undo').onclick = function () { var b = back; back = null; if (!b) return; last = 0; send(b, W.undone); };
+  $('undo').onclick = function () { var b = back; back = null; if (b) bring(b); };
+  /** the way back of a press: the last one's, or (until a new khatma starts) of the khatma that was ended and the name that was taken out */
+  function bring(b) { last = 0; send(b, W.undone); }
+  $('bring').onclick = function () { if (K.ended && !busy) bring({ op: 'unstop', id: K.ended }); };
   $('free').onclick = function () { if (last) part(last, 'f'); };
   $('start').onclick = function () { back = null; last = 0; parts = false; send({ op: 'start' }); };
   $('see').onclick = function () { parts = !parts; paint(); };
   $('share').onclick = function () { last = 0; send({ op: 'share', id: K.id }, W.shared, function (j) { return j.share ? { op: 'unshare', id: j.id, share: j.share } : null; }); };
   $('goal').onchange = function () { var v = this.value; this.blur(); send({ op: 'goal', id: K.id, goal: v }, W.saved); };
-  $('stop').onclick = function () { if (window.confirm(W.stopQ)) { last = 0; send({ op: 'stop', id: K.id }); } };
+  $('stop').onclick = function () { if (window.confirm(W.stopQ)) { last = 0; send({ op: 'stop', id: K.id }, W.stopped, function (j) { return j.ended ? { op: 'unstop', id: j.ended } : null; }); } };
 
   // ---- a name: a new one, or the chosen one again to change it
   function edit(p) {
@@ -257,7 +264,7 @@ a{color:var(--acc)}
     $('name').value = p.name; $('nameGo').textContent = p.id ? W.save : W.add; show('nameOut', !!p.id); $('name').focus();
   }
   $('nameNo').onclick = function () { edit(null); };
-  $('nameOut').onclick = function () { if (!window.confirm(W.outQ)) return; var id = editing; edit(null); last = 0; send({ op: 'drop', who: id }, W.saved); };
+  $('nameOut').onclick = function () { if (!window.confirm(W.outQ)) return; var id = editing; edit(null); last = 0; send({ op: 'drop', who: id }, W.dropped, function (j) { return j.out ? { op: 'undrop', who: j.out.id } : null; }); };
   $('nameF').onsubmit = function (e) {
     e.preventDefault();
     var n = $('name').value.replace(/\s+/g, ' ').trim(), id = editing;

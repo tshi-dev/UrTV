@@ -381,10 +381,17 @@ public final class PhoneRun {
         String before = String.valueOf(e.actions.khatma(null));
         String[] bad = {"{}", "{\"op\":\"seen\",\"id\":\"" + id + "\"}", "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":31,\"was\":\"f\",\"to\":\"t1\"}", "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":1,\"was\":\"f\"}",
             "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":1,\"was\":\"f\",\"to\":\"x\"}", "{\"op\":\"part\",\"id\":\"a|b\",\"part\":1,\"was\":\"f\",\"to\":\"t1\"}", "{\"op\":\"name\",\"name\":\"\"}", "{\"op\":\"name\",\"name\":\"a\\nb\"}",
-            "{\"op\":\"name\",\"name\":\"" + "a".repeat(81) + "\"}", "{\"op\":\"name\",\"name\":\"a\",\"who\":1}", "{\"op\":\"goal\",\"id\":\"" + id + "\",\"goal\":\"m2026-12-31\"}", "{\"op\":\"drop\",\"who\":\"1\"}", "{\"op\":\"start\",\"more\":1}"};
+            "{\"op\":\"name\",\"name\":\"" + "a".repeat(81) + "\"}", "{\"op\":\"name\",\"name\":\"a\",\"who\":1}", "{\"op\":\"goal\",\"id\":\"" + id + "\",\"goal\":\"m2026-12-31\"}", "{\"op\":\"drop\",\"who\":\"1\"}", "{\"op\":\"unstop\"}", "{\"op\":\"undrop\",\"id\":\"k1\"}", "{\"op\":\"unstop\",\"id\":\"k1\",\"who\":1}", "{\"op\":\"start\",\"more\":1}"};
         StringBuilder let = new StringBuilder();
         for (String x : bad) if (authed(e, "POST", url, x, one).status == 200) let.append(x);
         check("khatma: a wrong request does nothing", let.length() == 0 && before.equals(String.valueOf(e.actions.khatma(null))), let.toString());
+        authed(e, "POST", url, "{\"op\":\"stop\",\"id\":\"" + id + "\"}", one);
+        Reply there = authed(e, "GET", url, null, two), back = authed(e, "POST", url, "{\"op\":\"unstop\",\"id\":\"" + id + "\"}", two), twice = authed(e, "POST", url, "{\"op\":\"unstop\",\"id\":\"" + id + "\"}", one);
+        check("khatma: ended on one phone, the other one still has the way back, and a second press of it is no fault (R-818)", id.equals(there.json().get("ended")) && "ok".equals(back.json().get("word"))
+            && before.equals(String.valueOf(e.actions.khatma(null))) && !back.json().containsKey("ended") && "same".equals(twice.json().get("word")), there.body + back.body);
+        Reply out = authed(e, "POST", url, "{\"op\":\"drop\",\"who\":2}", one), in = authed(e, "POST", url, "{\"op\":\"undrop\",\"who\":2}", two);
+        check("khatma: a name taken out on one phone comes back from the other, with its parts", "Noura".equals(String.valueOf(((java.util.Map<?, ?>) out.json().get("out")).get("name")))
+            && "ok".equals(in.json().get("word")) && before.equals(String.valueOf(e.actions.khatma(null))) && !in.json().containsKey("out"), out.body + in.body);
         Reply unseen = authed(e, "POST", url, "{\"op\":\"name\",\"name\":\"ريم \uD83E\uDEFF\"}", one);   // a sign newer than this TV's Android (nobody's yet)
         List<?> people = (List<?>) unseen.json().get("people");
         check("khatma: a name with a sign this TV does not know goes in without the sign (R-817)", unseen.status == 200 && "ok".equals(unseen.json().get("word")) && people.size() == 3
