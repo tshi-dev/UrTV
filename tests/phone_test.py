@@ -187,6 +187,8 @@ check("kids mode and the locks reach the phone at once: the cache is cleared whe
       "PhoneApps.invalidate();" in text(JAVA / "Parental.java") and text(JAVA / "Parental.java").count("PhoneApps.invalidate();") == 3
       and "ParentalPolicy.visible(Parental.state(app), target)" in apps_src)
 check("kids mode: a pill request from the phone is ignored by the home (it shows none); only its way out «@parental» opens (4.4 beta 3)", 'if (t.startsWith("@") && !"@parental".equals(t) && Parental.state(this).kids) return;' in main_src)
+check("R-788: so is deleting a photo or a sound, and choosing what a sound is for", 'endpoint.equals("photodel") || endpoint.equals("audio");' in api
+      and 'only(body, "id", "pin")' in text(PHONE / "Schema.java") and 'only(body, "op", "id", "as", "pin")' in text(PHONE / "Schema.java"))
 check("cancelling the sleep timer from the phone is a PIN-protected change", '(endpoint.equals("do") && "sleep_cancel".equals(v.get("op")))' in api and 'only(body, "op", "pin")' in text(PHONE / "Schema.java"))
 check("the new settings are the app's lists", re.findall(r"MINUTES = \{([0-9, ]+)\}", text(JAVA / "SleepTimer.java"))[0].replace(" ", "") == "15,30,60,90"
       and re.findall(r"IDLE_MINUTES = \{([^}]*)\}", text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/Prefs.java"))[0].replace('"', "").replace(" ", "") == "1,2,5,10,15,30", "")

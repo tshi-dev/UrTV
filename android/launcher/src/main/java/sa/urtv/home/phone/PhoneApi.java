@@ -161,7 +161,8 @@ final class PhoneApi implements PhoneServer.Handler {
 
         // cancelling the sleep timer is a change like the others: a child's phone must not undo a parent's bedtime timer (the screensaver, which only opens a screen, is not)
         boolean protectedChange = endpoint.equals("set") || (endpoint.equals("update") && "install".equals(v.get("op")))
-            || (endpoint.equals("do") && "sleep_cancel".equals(v.get("op")));
+            || (endpoint.equals("do") && "sleep_cancel".equals(v.get("op")))
+            || endpoint.equals("photodel") || endpoint.equals("audio");   // R-788: deleting a photo or a sound, or making a sound the adhan: on the TV these pages are behind the family PIN
         PinGate gate = control.pinGate();
         if (protectedChange && gate.required()) {
             Object given = v.get("pin");

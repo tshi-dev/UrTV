@@ -81,6 +81,8 @@ public final class PhoneRun {
         @Override public Result launch(String target) { calls.add("launch:" + target); return target.equals("@tasks") ? Result.ok("pin_on_tv") : Result.ok("opened"); }
         @Override public Result adhanStop() { calls.add("adhan_stop"); return Result.ok("done"); }
         @Override public Result doOp(String op) { calls.add("do:" + op); return Result.ok("done"); }
+        @Override public Result photoDelete(String id) { calls.add("photo_del:" + id); return Result.ok("deleted"); }
+        @Override public Result audioOp(String op, Long id, String as) { calls.add("audio:" + op + ":" + id + ":" + as); return Result.ok("saved"); }
         @Override public Map<String, Object> family() {
             calls.add("family");
             Map<String, Object> m = new LinkedHashMap<>();
@@ -979,6 +981,33 @@ public final class PhoneRun {
         int last = authed(e, "POST", "/api/set", "{\"adhan_on\":true,\"pin\":\"0000\"}", sess).status;
         check("five wrong PINs end that phone's session (it was the only one, so the server stops too)", last == 401 && refusedConnection(e.port) && e.ctl.phones().isEmpty(), "" + last);
         e.ctl.stop("owner");
+
+        // R-788: deleting a photo or a sound, or making a sound the adhan, asks for the PIN like the other changes; without a PIN set nothing is asked
+        for (boolean locked : new boolean[] {true, false}) {
+            e = started();
+            final boolean on = locked;
+            e.ctl.setPinGate(new PinGate() {
+                @Override public boolean required() { return on; }
+                @Override public boolean verify(String pin) { return pin.equals("1234"); }
+            });
+            sess = pair(e);
+            String[][] asks = {{"/api/photo_del", "{\"id\":\"3:1763300000000\"", "photo_del:3:1763300000000"}, {"/api/audio", "{\"op\":\"delete\",\"id\":3", "audio:delete:3:null"}, {"/api/audio", "{\"op\":\"use\",\"id\":3,\"as\":\"own\"", "audio:use:3:own"}};
+            for (String[] q : asks) {
+                e.actions.calls.clear();
+                Reply bare = authed(e, "POST", q[0], q[1] + "}", sess);
+                if (!on) {
+                    check("R-788: no PIN is set: " + q[2] + " goes through as before", bare.status == 200 && e.actions.calls.equals(Arrays.asList(q[2])), bare.body);
+                    continue;
+                }
+                boolean asked = bare.status == 403 && "pin_required".equals(bare.json().get("error")) && e.actions.calls.isEmpty();
+                Reply no = authed(e, "POST", q[0], q[1] + ",\"pin\":\"9999\"}", sess);
+                boolean turnedAway = no.status == 403 && "pin_wrong".equals(no.json().get("error")) && e.actions.calls.isEmpty();
+                Reply yes = authed(e, "POST", q[0], q[1] + ",\"pin\":\"1234\"}", sess);
+                check("R-788: " + q[2] + " needs the family PIN: asked for, a wrong one refused, the right one goes through", asked && turnedAway && yes.status == 200 && e.actions.calls.equals(Arrays.asList(q[2])), bare.body + no.body + yes.body);
+            }
+            check("R-788: looking at them asks nothing", authed(e, "GET", "/api/photos", null, sess).status == 200 && authed(e, "GET", "/api/audio", null, sess).status == 200, "");
+            e.ctl.stop("owner");
+        }
 
         // the PIN hook is off by default
         e = started();
