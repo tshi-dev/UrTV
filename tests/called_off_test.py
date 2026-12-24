@@ -6,6 +6,7 @@ import re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+from tight import tight   # the built page has no spaces beside signs
 failed = 0
 def check(name, ok, detail=""):
     global failed
@@ -14,7 +15,7 @@ def check(name, ok, detail=""):
 
 for f in ("src/template.html", "dist/tv.html", "dist/tv-en.html"):
     t = (ROOT / f).read_text(encoding="utf-8")
-    m = re.search(r"const CALLED_OFF = /(.*?)/i;", t)
+    m = re.search(r"const CALLED_OFF ?= ?/(.*?)/i;", t)
     check(f"{f}: CALLED_OFF is there", m is not None)
     if not m:
         continue
@@ -29,10 +30,10 @@ for f in ("src/template.html", "dist/tv.html", "dist/tv-en.html"):
     check(f"{f}: the events' list leaves called-off ones out too", "calledOff(e)" in over, over[:200])
     check(f"{f}: every list of games asks calledOff (result, pending, team card, team week, team today, league, the matches page, loadLive, events)",
           t.count("calledOff(") >= 14, t.count("calledOff("))
-    check(f"{f}: loadLive never asks for a called-off game or one with no time", "calledOff(ev) || timeTbd(ev)) return false" in t)
-    check(f"{f}: A3: two empty «next games» answers in a row drop a kept fixture that has not kicked off", "(NEXT_EMPTY[id] = (NEXT_EMPTY[id] || 0) + 1) >= 2" in t and "delete MATCHES[id]" in t)
-    check(f"{f}: A2: the matches page reads each game from the copy further on, not the league file's always", "matchEvents().map(ev => lg.has(" not in t)
-    check(f"{f}: a postponed game first in eventsnext does not hide the next real one", "evs.find(ev => ev && !calledOff(ev))" in t)
+    check(f"{f}: loadLive never asks for a called-off game or one with no time", tight("calledOff(ev) || timeTbd(ev)) return false") in tight(t))
+    check(f"{f}: A3: two empty «next games» answers in a row drop a kept fixture that has not kicked off", tight("(NEXT_EMPTY[id] = (NEXT_EMPTY[id] || 0) + 1) >= 2") in tight(t) and "delete MATCHES[id]" in t)
+    check(f"{f}: A2: the matches page reads each game from the copy further on, not the league file's always", tight("matchEvents().map(ev => lg.has(") not in tight(t))
+    check(f"{f}: a postponed game first in eventsnext does not hide the next real one", tight("evs.find(ev => ev && !calledOff(ev))") in tight(t))
 
 # behaviour, in node: the page's own functions
 import shutil, subprocess, json

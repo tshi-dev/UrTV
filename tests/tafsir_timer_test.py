@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+from tight import tight   # the built page has no spaces beside signs
 failed = 0
 
 
@@ -21,7 +22,7 @@ for rel in ("src/template.html", "dist/tv.html"):
     check(f"{rel}: fitTafsir found", bool(body))
     check(f"{rel}: only this list's own timer is cleared (ul.__tafsirT), never one shared by all lists",
           "clearInterval(ul.__tafsirT)" in body and "clearInterval(TAFSIR_PG.t)" not in body, body[:120])
-    check(f"{rel}: the timer started is kept on its list", "ul.__tafsirT = setInterval(" in body)
+    check(f"{rel}: the timer started is kept on its list", tight("ul.__tafsirT = setInterval(") in tight(body))
     # WebView 66: no optional catch binding, no ?., no ??, no object spread in the function
     check(f"{rel}: ES2017 only in fitTafsir (no ?. ?? or optional catch)", not re.search(r"\?\.|\?\?|catch\s*\{", body))
 raise SystemExit(1 if failed else 0)

@@ -174,24 +174,24 @@ quotes_file = json.loads((ROOT / "dist/quotes.json").read_text(encoding="utf-8")
 verses, hadith = quotes_file["verses"], quotes_file["hadith"]
 for name in ("tv.html", "tv-en.html"):
     pg = (ROOT / "dist" / name).read_text(encoding="utf-8")
-    sv = json.loads(re.search(r"let VERSES = (\[.*?\]);", pg, re.S).group(1))
-    sh = json.loads(re.search(r"let HADITH = (\[.*?\]);", pg, re.S).group(1))
+    sv = json.loads(re.search(r"let VERSES ?= ?(\[.*?\]);", pg, re.S).group(1))
+    sh = json.loads(re.search(r"let HADITH ?= ?(\[.*?\]);", pg, re.S).group(1))
     check(f"{name}: a starter of 20 verses and 20 hadith, each one of quotes.json's, in its order, and quotes.json read when one is drawn",
           len(sv) == 20 and len(sh) == 20 and all(x in verses for x in sv) and all(x in hadith for x in sh)
-          and [verses.index(x) for x in sv] == sorted(verses.index(x) for x in sv) and "let QUOTES_FULL = false;" in pg and "'quotes.json'" in pg, (len(sv), len(sh)))
+          and [verses.index(x) for x in sv] == sorted(verses.index(x) for x in sv) and re.search(r"let QUOTES_FULL ?= ?false;", pg) is not None and "'quotes.json'" in pg, (len(sv), len(sh)))
 urtv = (ROOT / "dist/urtv.html").read_text(encoding="utf-8")
-check("urtv.html (stand-alone) keeps the whole lists inline", "let QUOTES_FULL = true;" in urtv
-      and json.loads(re.search(r"let VERSES = (\[.*?\]);", urtv, re.S).group(1)) == verses)
+check("urtv.html (stand-alone) keeps the whole lists inline", re.search(r"let QUOTES_FULL ?= ?true;", urtv) is not None
+      and json.loads(re.search(r"let VERSES ?= ?(\[.*?\]);", urtv, re.S).group(1)) == verses)
 gradle = (ROOT / "android/app/build.gradle").read_text(encoding="utf-8") + (ROOT / "android/launcher/build.gradle").read_text(encoding="utf-8")
 check("quotes.json goes into both apps beside the page (the screensaver's assets, the launcher's web/) and into the TV ports",
       gradle.count("'quotes.json'") == 2 and 'out["quotes.json"]' in (ROOT / "ports/tvports/common.py").read_text(encoding="utf-8"))
 check("verses present", len(verses) >= 200, len(verses))
 check("hadith present", len(hadith) >= 200, len(hadith))
-wisdom = json.loads(re.search(r"const WISDOM = (\[.*?\]);", page, re.S).group(1))
+wisdom = json.loads(re.search(r"const WISDOM ?= ?(\[.*?\]);", page, re.S).group(1))
 check("wisdom: at least 50 sayings, none twice, each short, each with a source",
       len(wisdom) >= 50 and len({w["text"] for w in wisdom}) == len(wisdom)
       and all(0 < len(w["text"]) <= 90 and w["source"] for w in wisdom), len(wisdom))
-adhkar = json.loads(re.search(r"const ADHKAR = (\[.*?\]);", page, re.S).group(1))
+adhkar = json.loads(re.search(r"const ADHKAR ?= ?(\[.*?\]);", page, re.S).group(1))
 adhkar_raw = json.loads((ROOT / "assets/shared/adhkar.json").read_text(encoding="utf-8"))
 BOOKS_OK = ("صحيح البخاري", "صحيح مسلم", "سنن أبي داود", "جامع الترمذي", "سنن النسائي", "سنن ابن ماجه", "سورة")
 check("adhkar data: when, text, count and a source in the six books or the Quran; no text twice",

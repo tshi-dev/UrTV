@@ -72,7 +72,7 @@ final class IftarHome {
         suhoor = (hidden >> FAJR & 1) != 0 ? 0 : IftarPlan.suhoor(cfg.fragment);
         if (lead == 0 && suhoor == 0) return IftarPlan.OFF;
         String[] zone = cfg.cityZone();
-        java.util.TimeZone tz = zone == null ? java.util.TimeZone.getDefault() : ZoneFix.zone(zone[1]);
+        java.util.TimeZone tz = zone == null ? ZoneFix.tvZone() : ZoneFix.zone(zone[1]);
         String of = (ms + tz.getOffset(ms)) / 86_400_000L + "|" + tz.getID() + "|" + Eid.said(a) + "|" + cfg.fragment;   // and the answer to «العيد بكرة؟»: it changes the day at once
         if (!of.equals(dayOf)) { day = RamadanDay.of(a, cfg.fragment, cfg.placeFragment(), cfg.placeTicket()); dayOf = day == null ? "" : of; }
         return day == null ? IftarPlan.OFF : IftarPlan.phase(ms, day.fajr, day.maghrib, day.month, lead, suhoor);

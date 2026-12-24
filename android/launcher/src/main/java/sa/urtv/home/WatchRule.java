@@ -67,7 +67,7 @@ final class WatchRule {
         boolean auto, pin, adhan;
         /** kids mode is on; somebody is really watching (the screen is on, and not our screensaver): KidsDay's */
         boolean kidsMode, using;
-        TimeZone zone = TimeZone.getDefault();
+        TimeZone zone = TimeZone.getTimeZone("UTC");   // WatchTime.now gives the city's
     }
 
     /** What is to be done now. */

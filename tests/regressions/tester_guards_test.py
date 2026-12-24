@@ -14,6 +14,8 @@ import json, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tests"))
+from tight import tight   # the built page has no spaces beside signs
 HOME = ROOT / "android/launcher/src/main/java/sa/urtv/home"
 SAVER = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
 PHONE = ROOT / "android/launcher/src/main/assets/phone"
@@ -72,8 +74,8 @@ for name in ("src/template.html", "dist/tv.html"):
     fb = body(pg, "function fbRender(){")
     check(f"step 28: {name}: the games widget is titled «المباريات القادمة» when none of its games is today, «مباريات اليوم» otherwise",
           "upcoming:'المباريات القادمة'" in pg and "today:'مباريات اليوم'" in pg
-          and "const upcoming = list.length && !list.some(ev => fbDayOf(fbKick(ev)) === cityToday(now));" in fb
-          and "for(const id of ['fb-mt', 'fb-row'])" in fb and "t.nodeValue = upcoming ? FB_W.upcoming : FB_W.today;" in fb, fb[:300])
+          and all(tight(x) in tight(fb) for x in ("const upcoming = list.length && !list.some(ev => fbDayOf(fbKick(ev)) === cityToday(now));", "for(const id of ['fb-mt', 'fb-row'])",
+                                                  "t.nodeValue = upcoming ? FB_W.upcoming : FB_W.today;")), fb[:300])
 check("step 28: «المباريات القادمة» has its English", re.search(r"^المباريات القادمة\t\S", text(ROOT / "i18n/en/saver.tsv"), re.M))
 
 # step 38: the photo packs list was empty on next-channel builds: the index a build reads is photos/packs.json on its own branch, and it existed

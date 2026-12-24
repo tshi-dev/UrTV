@@ -11,6 +11,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+from tight import tight   # the built page has no spaces beside signs
 APP = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
 failed = 0
 def check(name, ok, detail=""):
@@ -28,7 +29,7 @@ check("ScreenDream: an answer other than true (an older page) builds the page ag
 check("«شريط الأسواق» in the settings tells a running screensaver", "prefs.setMarketsOn(!prefs.marketsOn()); render(); sendBroadcast(new android.content.Intent(Prefs.CHANGED).setPackage(getPackageName()));" in sett)
 for page in ("src/template.html", "dist/tv.html", "dist/tv-en.html"):
     s = (ROOT / page).read_text(encoding="utf-8")
-    check(f"{page}: the page has urtvMkBar, and the line's requests follow it (WITH_LINE is recomputed)", "window.urtvMkBar = on =>" in s and "let WITH_LINE" in s)
+    check(f"{page}: the page has urtvMkBar, and the line's requests follow it (WITH_LINE is recomputed)", tight("window.urtvMkBar = on =>") in tight(s) and "let WITH_LINE" in s)
 check("tests/run.sh runs the browser half", "node tests/mkbar_push.test.mjs" in (ROOT / "tests/run.sh").read_text(encoding="utf-8"))
 
 if not shutil.which("javac"):

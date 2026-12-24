@@ -257,7 +257,7 @@ public class KhatmaActivity extends MiniPage {
         else if (next == WHOLE) whole();
         else {
             sub.setText(S.t("ختمة البيت تحتاج تطبيق شاشة التوقف بآخر نسخة"));
-            Row r = button(S.t("رجوع"), this::finish);
+            Row r = button(S.t("رجوع"), () -> finish());
             body.addView(r, at(420, 84, Dir.start(), EDGE, TOP + 30 + lower()));
             first(r);
         }
@@ -399,7 +399,7 @@ public class KhatmaActivity extends MiniPage {
         row.setGravity(Gravity.CENTER);
         row.setClipChildren(false);
         Row see = button(S.t("شوفوا الأجزاء"), () -> { parts = true; draw(); });
-        Row[] all = {button(S.t("ابدأوا ختمة جديدة"), () -> { back = null; at = 0; send("start"); }), see, button(S.t("رجوع"), this::finish)};
+        Row[] all = {button(S.t("ابدأوا ختمة جديدة"), () -> { back = null; at = 0; send("start"); }), see, button(S.t("رجوع"), () -> finish())};
         for (int i = 0; i < all.length; i++) {
             all[i].label.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(px(i == 0 ? 480 : 330), px(88));

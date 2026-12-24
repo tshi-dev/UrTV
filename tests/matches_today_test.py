@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+from tight import tight   # the built page has no spaces beside signs
 SAVER = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
 failed = 0
 
@@ -47,7 +48,7 @@ check("page: #mtoday=1 is read, only a card of kind «المباريات» keeps
 check("page: a game's day is the city's (FMT_DATE); a game with no time set keeps its own date",
       "const gameDay = (ev, t) => timeTbd(ev) && ev.dateEvent ? ev.dateEvent : FMT_DATE.format(new Date(t));" in tpl)
 for name in ("tv.html", "tv-en.html"):
-    check(f"dist/{name} is built from this template (src/build.py)", "const todayOnly = card =>" in text(ROOT / "dist" / name))
+    check(f"dist/{name} is built from this template (src/build.py)", tight("const todayOnly = card =>") in tight(text(ROOT / "dist" / name)))
 docs = text(ROOT / "docs/SETTINGS.md")
 check("docs/SETTINGS.md: a row says the command and where it is on the TV", "`optimize/saver.sh matchestoday on`" in docs and TITLE in docs)
 sys.exit(1 if failed else 0)

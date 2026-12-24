@@ -10,6 +10,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+from tight import tight   # the built page has no spaces beside signs
 SAVER = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
 HOME = ROOT / "android/launcher/src/main/java/sa/urtv/home"
 failed = 0
@@ -71,7 +72,7 @@ check("dua on the home: the one put away is kept in a file, so a home that is ma
       ".putString(SHUT, dua).apply();" in card and ".getString(SHUT, null))" in card and "duaShut" not in card and "DuaAfter.same(id, dua)" in card)
 check("dua on the home: last night's Isha is asked for until Fajr", "d.isha, d.ishaBefore}" in main and "yesterday.add(Calendar.DAY_OF_MONTH, -1);" in text(HOME / "tilawah/DayParts.java"))
 sounds = [f.name for f in (ROOT / "assets/recordings").glob("*.mp3")]
-check("sound: no recording yet, so no file in the page and no button", bool(sounds) or "const SOUNDS = {}" in text(ROOT / "dist/tv.html"), sounds)
+check("sound: no recording yet, so no file in the page and no button", bool(sounds) or tight("const SOUNDS = {}") in tight(text(ROOT / "dist/tv.html")), sounds)
 
 STUBS = {"android/content/Context.java": "package android.content; public class Context { public Assets getAssets() { return null; } public static class Assets { public java.io.InputStream open(String s) { return null; } } }",
          "org/json/JSONObject.java": "package org.json; public class JSONObject { public JSONObject(String s) { } public int getInt(String k) { return 0; } public String getString(String k) { return null; } }",

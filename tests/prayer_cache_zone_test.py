@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+from tight import tight   # the built page has no spaces beside signs
 failed = 0
 def check(name, ok, detail=""):
     global failed
@@ -21,10 +22,10 @@ def check(name, ok, detail=""):
 
 for page in ("src/template.html", "dist/tv.html", "dist/tv-en.html"):
     s = (ROOT / page).read_text(encoding="utf-8")
-    m = re.search(r"const PT = ([^;]+);", s)
+    m = re.search(r"const PT ?= ?([^;]+);", s)
     check(f"{page}: the kept prayer times are keyed by the place, the method AND the zone", bool(m) and "CONFIG.timezone" in m.group(1), m and m.group(1))
     check(f"{page}: Aladhan is asked in the same zone the key names", "timezonestring=${encodeURIComponent(CONFIG.timezone)}" in s)
-    check(f"{page}: another place's or zone's kept day is let go", "k.startsWith('ptimes:') && k !== PT" in s)
+    check(f"{page}: another place's or zone's kept day is let go", tight("k.startsWith('ptimes:') && k !== PT") in tight(s))
 
 if shutil.which("node"):
     s = (ROOT / "src/template.html").read_text(encoding="utf-8")

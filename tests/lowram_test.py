@@ -11,6 +11,7 @@ import re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+from tight import tight   # the built page has no spaces beside signs
 HOME = ROOT / "android/launcher/src/main/java/sa/urtv/home"
 SAVER = ROOT / "android/app/src/main/java/sa/urtv/screensaver"
 failed = 0
@@ -99,15 +100,15 @@ check("the screensaver sends #lowram=1 on a LOW TV and #midram=1 on a MID one (t
 check("a city saved before 4.1 gets its country found once and kept; cityTz uses the map, not a scan", 'sp.edit().putString("cityCountry", code).apply();' in pf
       and "for (Cities.Region r : Cities.REGIONS)" not in pf[pf.index("String cityTz()"):pf.index("String cityTz()") + 600])
 for name in ("src/template.html", "dist/tv.html", "dist/tv-en.html"):
-    t = text(ROOT / name)
+    t = tight(text(ROOT / name))
     check(f"{name}: #lowram=1: no seconds, the markets every 15 min, the adhan check every 15 s, reminders every 5 s, no transitions; else as before",
-          "lowram: _Q.get('lowram') === '1'," in t and "seconds: _Q.get('seconds') === '1' && _Q.get('lowram') !== '1'," in t
-          and t.count("(CONFIG.lowram ? 15 : CONFIG.midram ? 10 : 5)*60*1000") == 2 and "setInterval(adhanLiveTick, CONFIG.lowram ? 15000 : 3000);" in t
-          and "setInterval(remDraw, CONFIG.lowram ? 5000 : 1000)" in t and "html.lowram *, html.lowram *::before, html.lowram *::after { transition: none !important; }" in t
-          and t.count("if(CONFIG.lowram) document.documentElement.classList.add('lowram');") == 2)
+          tight("lowram: _Q.get('lowram') === '1',") in t and tight("seconds: _Q.get('seconds') === '1' && _Q.get('lowram') !== '1',") in t
+          and t.count(tight("(CONFIG.lowram ? 15 : CONFIG.midram ? 10 : 5)*60*1000")) == 2 and tight("setInterval(adhanLiveTick, CONFIG.lowram ? 15000 : 3000);") in t
+          and tight("setInterval(remDraw, CONFIG.lowram ? 5000 : 1000)") in t and tight("html.lowram *, html.lowram *::before, html.lowram *::after { transition: none !important; }") in t
+          and t.count(tight("if(CONFIG.lowram) document.documentElement.classList.add('lowram');")) == 2)
 check("the photo's minute-long settle is drawn in 60 steps (one frame a second), not 60 frames a second: the page's idle cost on a TV that is not weak",
       ".photo.settle{animation:settle 60s steps(60,end) both}" in open(ROOT / "src/template.html", encoding="utf-8").read())
 check("a weak TV's screensaver page: no animation at all (the photo's minute-long settle, the cards' fade-ins), kept photos 1280 on the long side (C05: CPU idle 16 %, two 1.5 GB sets)",
-      "html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip .mblock, html.lowram .week li.yr.fill .r { animation: none !important; }" in t
+      tight("html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip .mblock, html.lowram .week li.yr.fill .r { animation: none !important; }") in t
       and "LOW_PX = 1280" in (ROOT / "android/app/src/main/java/sa/urtv/screensaver/PhotoCache.java").read_text(encoding="utf-8"))
 sys.exit(1 if failed else 0)
