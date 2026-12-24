@@ -25,6 +25,8 @@ public final class Schema {
     public static final int[] SLEEP_MINUTES = {0, 15, 30, 60, 90};
     public static final int[] SAVER_IDLE = {1, 2, 5, 10, 15, 30};
     public static final String[] DO_OPS = {"screensaver", "sleep_cancel"};
+    /** 4.5 «ختمة البيت»: what its page may ask, beside looking */
+    static final String[] KHATMA_OPS = {"start", "stop", "name", "rename", "drop", "part", "share", "unshare", "goal"};
     public static final String[] TOOLS = {"@tasks", "@saver", "@inputs", "@settings", "@listen", "@parental", "@guests"};   // 4.4 beta 3: «@parental», kids mode's way out (its screen asks the PIN on the TV)
     /** «واي فاي الضيوف»: the longest name of a network (its own rule, in bytes, is WifiQr's) */
     public static final int MAX_WIFI = 32;
@@ -139,6 +141,23 @@ public final class Schema {
                 if (!plainText(body.get("name"), MAX_WIFI, true)) return no("bad name");
                 if (body.containsKey("password") && !(body.get("password") instanceof String && ((String) body.get("password")).length() <= 2 * MAX_WIFI)) return no("bad password");
                 for (String k : new String[] {"open", "hidden"}) if (body.containsKey(k) && !(body.get(k) instanceof Boolean)) return no("bad " + k);
+                return c;
+            }
+            case "khatma": {   // 4.5 «ختمة البيت»: one press: {"op":"part","id":"…","part":12,"was":"f","to":"t3"}, a name, sharing out, a goal by its word, start or stop
+                Clean c = only(body, "op", "id", "part", "was", "to", "who", "name", "goal", "share");
+                if (!c.ok()) return c;
+                Object op = body.get("op");
+                if (!Arrays.asList(KHATMA_OPS).contains(op)) return no("bad op");
+                if (body.containsKey("id") && !(body.get("id") instanceof String && ((String) body.get("id")).matches("[0-9a-z]{1,16}"))) return no("bad id");
+                if (body.containsKey("part") && !range(body.get("part"), 1, 30)) return no("bad part");
+                for (String k : new String[] {"was", "to"}) if (body.containsKey(k) && !(body.get(k) instanceof String && ((String) body.get(k)).matches("f|[td]\\d{1,9}"))) return no("bad " + k);
+                for (String k : new String[] {"who", "share"}) if (body.containsKey(k) && !range(body.get(k), 1, 999_999_999)) return no("bad " + k);
+                if (body.containsKey("name") && !plainText(body.get("name"), 80, true)) return no("bad name");
+                if (body.containsKey("goal") && !Arrays.asList("", "month", "ramadan").contains(body.get("goal"))) return no("bad goal");
+                List<String> own = "part".equals(op) ? Arrays.asList("id", "part", "was", "to") : "name".equals(op) ? Arrays.asList("name") : "rename".equals(op) ? Arrays.asList("who", "name")
+                    : "drop".equals(op) ? Arrays.asList("who") : "unshare".equals(op) ? Arrays.asList("id", "share") : "goal".equals(op) ? Arrays.asList("id", "goal") : "start".equals(op) ? Arrays.<String>asList() : Arrays.asList("id");
+                for (String k : body.keySet()) if (!k.equals("op") && !own.contains(k)) return no(k + " is not of this op");
+                for (String k : own) if (!body.containsKey(k)) return no("no " + k);
                 return c;
             }
             case "message": {   // 4.3 #53: a short message for the TV's screen (up to 200 characters, a few lines)

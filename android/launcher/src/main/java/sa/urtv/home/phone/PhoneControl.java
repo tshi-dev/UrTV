@@ -36,6 +36,7 @@ public final class PhoneControl {
         default String adbHtml() { return null; }
         default String prayersHtml() { return null; }   // 4.4 beta 4 «الأذان لكل صلاة»
         default String guestsHtml() { return null; }   // 4.5 «وضع الضيوف»
+        default String khatmaHtml() { return null; }   // 4.5 «ختمة البيت»
         default String backupHtml() { return null; }   // 4.4 «نسخة احتياطية»
     }
 

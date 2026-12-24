@@ -97,6 +97,9 @@ public final class PhoneRun {
             net = name == null ? null : new String[] {name, password, open + "", hidden + ""};
             return Result.ok(name == null ? "cleared" : "saved");
         }
+        /** 4.5 «ختمة البيت»: the real rule on a shelf in memory (tests/KhatmaTv.java) */
+        final sa.urtv.home.KhatmaTv khatma = new sa.urtv.home.KhatmaTv();
+        @Override public Map<String, Object> khatma(Map<String, Object> v) { return khatma.answer(v); }
         /** the TV's «محفظتي» window (Portfolio.editing): the tab open on the TV, or «أسهل من الجوال» */
         boolean editing;
         @Override public Map<String, Object> portfolio() {
@@ -243,6 +246,7 @@ public final class PhoneRun {
         remoteV2();
         portfolio();
         guests();
+        khatma();
         hardening43();
         System.out.println(failed == 0 ? "ALL PASS" : failed + " FAILED");
         System.exit(failed == 0 ? 0 : 1);
@@ -281,6 +285,62 @@ public final class PhoneRun {
         Reply none = authed(e, "POST", "/api/guests", body, sess), wrong = authed(e, "POST", "/api/guests", body.replace("{\"op\"", "{\"pin\":\"0000\",\"op\""), sess);
         check("guests: with a family PIN the network is changed only with it", none.status == 403 && "pin_required".equals(none.json().get("error")) && wrong.status == 403 && "pin_wrong".equals(wrong.json().get("error")) && e.actions.net == null, none.body + wrong.body);
         check("guests: and with it, it is", authed(e, "POST", "/api/guests", body.replace("{\"op\"", "{\"pin\":\"1234\",\"op\""), sess).status == 200 && e.actions.net != null, "");
+        e.ctl.stop("owner");
+    }
+
+    /** 4.5 «ختمة البيت»: the family's phones on one khatma: the first press on a part keeps it, the second is told whose it is and gets the fresh list; what is no press does nothing */
+    static void khatma() throws Exception {
+        Env e = started();
+        final String url = "/api/khatma";
+        check("khatma: no session, no name and no press", send(e, "GET", url, null).status == 401 && send(e, "POST", url, "{\"op\":\"start\"}").status == 401 && !(Boolean) e.actions.khatma(null).get("active"), "");
+        String one = pair(e), two = pair(e);
+        authed(e, "POST", url, "{\"op\":\"name\",\"name\":\"سالم\"}", one);
+        Reply second = authed(e, "POST", url, "{\"op\":\"name\",\"name\":\"Noura\"}", two), start = authed(e, "POST", url, "{\"op\":\"start\"}", one), again = authed(e, "POST", url, "{\"op\":\"start\"}", two);
+        String id = String.valueOf(start.json().get("id"));
+        check("khatma: two phones start it: it is one khatma, with both names", "same".equals(again.json().get("word")) && id.equals(again.json().get("id")) && ((List<?>) again.json().get("people")).size() == 2
+            && Long.valueOf(2).equals(second.json().get("who")), again.body);
+        String press = "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":12,\"was\":\"f\",\"to\":\"t";
+        Reply a = authed(e, "POST", url, press + "1\"}", one), b = authed(e, "POST", url, press + "2\"}", two);
+        check("khatma: both saw the part free: the first has it, the second is told and sees whose it is", "ok".equals(a.json().get("word")) && b.status == 200 && "late".equals(b.json().get("word"))
+            && "t1".equals(((List<?>) b.json().get("parts")).get(11)) && "t1".equals(((List<?>) authed(e, "GET", url, null, two).json().get("parts")).get(11)), b.body);
+        final java.util.concurrent.atomic.AtomicInteger won = new java.util.concurrent.atomic.AtomicInteger(), late = new java.util.concurrent.atomic.AtomicInteger();
+        final List<String> odd = java.util.Collections.synchronizedList(new ArrayList<String>());
+        for (int n = 13; n <= 30; n++) {   // the same moment, eighteen times
+            final java.util.concurrent.CyclicBarrier go = new java.util.concurrent.CyclicBarrier(2);
+            Thread[] both = new Thread[2];
+            for (int k = 0; k < 2; k++) {
+                final String who = k == 0 ? one : two, body = "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":" + n + ",\"was\":\"f\",\"to\":\"t" + (k + 1) + "\"}", mine = "t" + (k + 1);
+                final int part = n;
+                both[k] = new Thread(() -> {
+                    try {
+                        go.await();
+                        Reply r = authed(e, "POST", url, body, who);
+                        String word = String.valueOf(r.json().get("word"));
+                        boolean has = mine.equals(((List<?>) r.json().get("parts")).get(part - 1));
+                        if (word.equals("ok") && has) won.incrementAndGet(); else if (word.equals("late") && !has) late.incrementAndGet(); else odd.add(part + word + has);
+                    } catch (Exception x) { odd.add(String.valueOf(x)); }
+                });
+                both[k].start();
+            }
+            for (Thread t : both) t.join();
+        }
+        check("khatma: two phones on one part at the same moment, eighteen times: one of them has it, the other is told", won.get() == 18 && late.get() == 18 && odd.isEmpty(), won + " " + late + " " + odd);
+        String before = String.valueOf(e.actions.khatma(null));
+        String[] bad = {"{}", "{\"op\":\"seen\",\"id\":\"" + id + "\"}", "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":31,\"was\":\"f\",\"to\":\"t1\"}", "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":1,\"was\":\"f\"}",
+            "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":1,\"was\":\"f\",\"to\":\"x\"}", "{\"op\":\"part\",\"id\":\"a|b\",\"part\":1,\"was\":\"f\",\"to\":\"t1\"}", "{\"op\":\"name\",\"name\":\"\"}", "{\"op\":\"name\",\"name\":\"a\\nb\"}",
+            "{\"op\":\"name\",\"name\":\"" + "a".repeat(81) + "\"}", "{\"op\":\"name\",\"name\":\"a\",\"who\":1}", "{\"op\":\"goal\",\"id\":\"" + id + "\",\"goal\":\"m2026-12-31\"}", "{\"op\":\"drop\",\"who\":\"1\"}", "{\"op\":\"start\",\"more\":1}"};
+        StringBuilder let = new StringBuilder();
+        for (String x : bad) if (authed(e, "POST", url, x, one).status == 200) let.append(x);
+        check("khatma: a wrong request does nothing", let.length() == 0 && before.equals(String.valueOf(e.actions.khatma(null))), let.toString());
+        e.ctl.setPinGate(new PinGate() {
+            @Override public boolean required() { return true; }
+            @Override public boolean verify(String pin) { return false; }
+        });
+        check("khatma: a child marks their part without the family PIN, and takes it back", "ok".equals(authed(e, "POST", url, "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":12,\"was\":\"t1\",\"to\":\"d1\"}", two).json().get("word"))
+            && "ok".equals(authed(e, "POST", url, "{\"op\":\"part\",\"id\":\"" + id + "\",\"part\":12,\"was\":\"d1\",\"to\":\"t1\"}", two).json().get("word")), "");
+        e.actions.khatma.guests = true;
+        Reply hid = authed(e, "GET", url, null, one);
+        check("khatma: with guests in the house the phone gets one word and no name", "guests_on".equals(hid.json().get("error")) && !hid.body.contains("سالم") && !hid.body.contains("Noura"), hid.body);
         e.ctl.stop("owner");
     }
 
