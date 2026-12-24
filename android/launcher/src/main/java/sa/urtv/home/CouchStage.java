@@ -257,6 +257,7 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         if (photo == null || over || covers() && !wantsPhoto()) return;
         if (time.isEmpty()) { early = photo; return; }
         early = null;
+        alone = false;   // the photo's own clock comes: no minute puts the one without a picture in its place
         final int g = ++wallGen;
         final String t = time;
         final boolean dark = softWords;
