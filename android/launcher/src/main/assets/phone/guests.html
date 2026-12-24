@@ -10,8 +10,8 @@
 /* 4.5 «وضع الضيوف» from the phone: its own small page. The first button turns it on (or «الضيوف راحوا», where the TV asks for the family PIN when one is set);
    under it the guests' Wi-Fi is typed once: it goes to the TV (/api/guests), is kept there only, and never comes back here: this page is told that there is
    one, not which. The TV's QR opens /g#token and pairs as the main page does; a phone already paired comes with its session. */
-:root { --bg:#1e2126; --card:rgba(42,46,53,.92); --line:rgba(255,255,255,.12); --acc:#54c08a; --text:#eef0f2; --dim:#c4c9d0; --ink:#1e2126; --bad:#ff8a80 }
-:root[data-theme="light"] { --bg:#f6f4ef; --card:#fff; --line:#e3dfd5; --acc:#166a45; --text:#1b1f1d; --dim:#545a57; --ink:#fff; --bad:#b3261e }
+:root { color-scheme:dark; --bg:#1e2126; --card:rgba(42,46,53,.92); --line:rgba(255,255,255,.12); --acc:#54c08a; --text:#eef0f2; --dim:#c4c9d0; --ink:#1e2126; --bad:#ff8a80 }
+:root[data-theme="light"] { color-scheme:light; --bg:#f6f4ef; --card:#fff; --line:#e3dfd5; --acc:#166a45; --text:#1b1f1d; --dim:#545a57; --ink:#fff; --bad:#b3261e }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 @font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}
 html,body{margin:0;color:var(--text);background:var(--bg);font:16px/1.45 'Thmanyah',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}

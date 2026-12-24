@@ -9,8 +9,8 @@
 <style>
 /* 4.5 «وقت المشاهدة» from the phone: the same choices as the TV's sheet, and the same more time. Each press goes to /api/watch behind the phone's session; with a
    family PIN on the TV every change asks for it here, as every setting does. Come here from the phone page (a phone paired there comes with its session). */
-:root { --bg:#1e2126; --card:rgba(42,46,53,.92); --line:rgba(255,255,255,.12); --acc:#54c08a; --text:#eef0f2; --dim:#c4c9d0; --ink:#1e2126; --bad:#ff8a80 }
-:root[data-theme="light"] { --bg:#f6f4ef; --card:#fff; --line:#e3dfd5; --acc:#166a45; --text:#1b1f1d; --dim:#545a57; --ink:#fff; --bad:#b3261e }
+:root { color-scheme:dark; --bg:#1e2126; --card:rgba(42,46,53,.92); --line:rgba(255,255,255,.12); --acc:#54c08a; --text:#eef0f2; --dim:#c4c9d0; --ink:#1e2126; --bad:#ff8a80 }
+:root[data-theme="light"] { color-scheme:light; --bg:#f6f4ef; --card:#fff; --line:#e3dfd5; --acc:#166a45; --text:#1b1f1d; --dim:#545a57; --ink:#fff; --bad:#b3261e }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 @font-face{font-family:'Thmanyah';font-weight:400;font-display:swap;src:url(/fonts/Thmanyah-Regular.woff2) format("woff2")}
 html,body{margin:0;color:var(--text);background:var(--bg);font:16px/1.45 'Thmanyah',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
@@ -27,6 +27,7 @@ label{display:block;margin:12px 0 0;font-size:15px}
 input[type=time]{display:block;width:100%;min-height:56px;margin-top:6px;padding:0 14px;font:inherit;font-size:20px;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:16px}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .chips button{margin:0}
+.chips button:last-child:nth-child(odd){grid-column:1/-1}
 button.quiet{background:transparent;color:var(--text);border:1px solid var(--line)}
 label.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
 label.sw input{width:26px;height:26px;accent-color:var(--acc)}
