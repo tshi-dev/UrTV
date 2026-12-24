@@ -80,6 +80,7 @@ public final class CrashLoopStore {
         final long boot = sa.urtv.home.setup.HomeState.boot(app), wall = System.currentTimeMillis(), on = android.os.SystemClock.elapsedRealtime();
         step(app, s -> { base = s.baseFor(boot, wall, on); return s.started(base + on, BuildConfig.VERSION_CODE, boot).on(base); });   // a new version starts with nothing counted (review F5)
         LightStart.set(state.light(now()));
+        if (state.prevCounted) sa.urtv.home.setup.SetupHook.lostByCrash(app);   // R-737: Android 8 and 9 may have taken Home for it (a crash outside Java)
         if (LightStart.on()) android.util.Log.i("UrTVCrash", "a light start after a repair");
         if (android.os.Build.VERSION.SDK_INT >= 30) {   // 4.4 beta 3: how the last process ended, asked of Android off the UI thread (an older TV cannot say: nothing counted)
             try { EXITS.execute(() -> exits(app)); } catch (RuntimeException ignored) { }
@@ -240,6 +241,7 @@ public final class CrashLoopStore {
         livedNow = true;
         step(app, CrashLoop::lived);
         sa.urtv.home.setup.HomeState.lives(app);
+        sa.urtv.home.setup.SetupHook.homeLived(app);   // R-735: this start of the TV is a good one
     }
 
     /** R-713: the home screen left the front (or came back): only in the first minute, when it matters whether an end came with it in front */

@@ -27,6 +27,10 @@ public final class Digits {
         remember(c, ConfigSnapshot.ui(c));   // 4.4 QA-11: the kept answer; the fresh one is read on a thread (ConfigSnapshot.ui) and passed to remember there
     }
 
+    /** a screen in a process of its own (S.reread): the last known setting, read from the file again; the screensaver is not asked */
+    @SuppressWarnings("deprecation")
+    public static void reread(Context c) { latin = c.getSharedPreferences(PREFS, Context.MODE_MULTI_PROCESS).getBoolean("latin", false); }
+
     /** the home screen's minute tick already reads the snapshot: it passes it on */
     static void remember(Context c, ConfigSnapshot snap) {
         S.remember(c, snap);   // «اللغة» travels the same road (docs/ENGLISH.md)

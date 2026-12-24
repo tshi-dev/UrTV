@@ -62,6 +62,17 @@ check("it steps aside by itself when a stock home answers Home again (its own al
       "RescueHome.stockHomeOn(homePackages())" in res and "COMPONENT_ENABLED_STATE_DISABLED" in res and res.index("setComponentEnabledSetting") < res.index("CATEGORY_HOME"))
 check("the rescue's own restore turns the alias off once Home is the stock one's again", "if (!p.home.isEmpty())" in text(RESCUE / "java/sa/urtv/home/setup/RescueActivity.java")
       and "RescueHome.ALIAS_CLASS" in text(RESCUE / "java/sa/urtv/home/setup/RescueActivity.java"))
+check("R-735: UrTV is there and only does not work: other words, calm ones; «افتح UrTV» opens the home by its tile, never the setup (the only plain LAUNCHER entry); the words follow when UrTV is removed",
+      'ours != null ? "هذي تطبيقاتك لين يرجع UrTV" : "تلفزيونك بدون شاشة رئيسية"' in fb and 'if (ours != null) side.addView(button("افتح UrTV", v -> open(ours)));' in fb
+      and "getLeanbackLaunchIntentForPackage(HOME)" in fb and fb.index("getLeanbackLaunchIntentForPackage(HOME)") < fb.index("getLaunchIntentForPackage(HOME)")
+      and '.startsWith(HOME + ".setup.") ? new Intent(i).setClassName(HOME, HOME + ".HomeTile") : i;' in fb and "if (withUrtv != (ours() != null)) { recreate(); return; }" in fb)
+lman = text(ROOT / "android/launcher/src/main/AndroidManifest.xml")
+check("R-735: ... the tile is our home, not the setup", re.search(r'<activity-alias\s+android:name="\.HomeTile"\s+android:targetActivity="\.MainActivity"\s+android:exported="true"', lman) is not None and 'HomeTile' not in lman.split('".setup.SetupActivity"')[1])
+door, resc = text(SETUP / "HomeDoor.java"), text(SETUP / "Rescue.java")
+fall = door[door.index("public static ComponentName fallback("):].split("\n    }\n")[0]
+check("R-735: the TV's own home is off: the rescue opens the fallback home, only when it is turned on, only after no home of the TV was found; it is never taken for one",
+      "setPackage(RescueHome.PKG)" in fall and "RescueHome.ALIAS_CLASS.equals(r.activityInfo.name)" in fall and "try { s = stock(c); } catch (RuntimeException ignored) { }\n        return s != null ? s : fallback(c);" in door
+      and "catch (RuntimeException ignored)" in fall and "HomeDoor.other(c)" in resc[resc.index("static boolean openStock("):][:200] and 'pkg.startsWith("sa.urtv.")' in text(HOME / "StockHome.java") and door.count("fallback(") == 2)
 check("the fallback screen runs on Android 5 (the rescue's minSdk 21): no List.sort", ".sort(" not in fb.replace("Collections.sort(", ""))
 
 hook = text(SETUP / "SetupHook.java")

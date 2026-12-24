@@ -8,7 +8,14 @@
 2. لو رجعت ووقفت، نفتح لك **شاشة تلفزيونك الأصلية** لحالنا، ونجرّب شاشتنا مرة ثانية بعدين لحالنا.
 3. لو ما فيه شاشة أصلية، تطلع لك صفحة فيها **تطبيقاتك** تفتحها منها، ومعها زر يشوف إذا فيه تحديث.
 
-في نفس الصفحة أزرار: افتحها الحين، جرّب شاشة UrTV، شف إذا فيه تحديث، إعدادات التلفزيون. إذا ما نفع هذا كله، كمّل تحت.
+في نفس الصفحة أزرار: افتحها الحين، جرّب شاشة UrTV، شف إذا فيه تحديث، إعدادات التلفزيون. 
+
+وحالتين ثانية يساعدك فيها التلفزيون بنفسه:
+
+- انطفأ التلفزيون كذا مرة بعد ما اشتغل بشوي؟ تطلع لك صفحة فيها الحل. وإذا ما ضغطت شيء، تفتح الشاشة الأصلية وحدها بعد ٣٠ ثانية، وإعداداتك ما تتغير.
+- طفيت الشاشة الأصلية من إعداد تلفزيوني، وUrTV ما يفتح؟ تطبيق إنقاذ تلفزيونك يطلع لك صفحة فيها تطبيقاتك كلها، تفتحها من هناك لين يرجع UrTV.
+
+إذا ما نفع هذا كله، كمّل تحت.
 
 تطمّن، تلفزيونك يرجع مثل ما كان. الشاشة الأصلية ووسيط الإعداد باقيين شغّالين (من 4.3.2). ولو لاحظت شي غريب، مثل زر الرئيسية ما يفتح شي أو التلفزيون يعيد التشغيل، فهذي الطرق من الأسهل للأطول. **ابدأ بالأولى**:
 
@@ -80,9 +87,9 @@ pm enable com.google.android.apps.tv.launcherx; pm enable com.google.android.tvl
 
 ## English
 
-**First: UrTV mends itself (since 4.4).** If our home stops or freezes, the screen does not stay black. We tidy it and open it again within seconds, a little lighter, with no press; your settings and apps stay as they are. If it stops again we open the TV's own home by ourselves and try ours later. A TV with no home of its own gets a page with your apps, a button that looks for an update, and the TV's settings. If none of that helped, go on below.
+**First, UrTV and the TV help by themselves (since 4.4).** If our home stops or freezes, the screen does not stay black. We tidy it and open it again within seconds, a little lighter, with no press; your settings and apps stay as they are. If it stops again we open the TV's own home by ourselves and try ours later. A TV with no home of its own gets a page with your apps, a button that looks for an update, and the TV's settings. And if the TV went off a few times soon after it started, a page shows the way out; when nobody presses anything, the TV's own home opens by itself after 30 seconds and no setting changes.
 
-Your TV can go back to how it was. Its own home and its setup wizard stay on (since 4.3.2). If something looks odd, for example Home opens nothing or the TV keeps restarting, use one of these routes, easiest first:
+Your TV can also go back to how it was. Its own home and its setup wizard stay on (since 4.3.2). If something still looks odd, for example Home opens nothing or the TV keeps restarting, use one of these routes, easiest first:
 
 1. **The TV alone (remote only).** Settings → Apps → Default apps → Home app → the stock home (Google TV / Android TV Home); not every TV has it. If the stock home was turned off: Settings → Apps → See all apps → Show system apps → Google TV Home (or Android TV Home) → Enable; the same for the setup wizard. Press Home.
 2. **On the TV: إنقاذ تلفزيونك (UrTV Rescue), no phone.** Remote's Settings key → Apps → Downloader → Open; in Downloader enter **8042301** (or the whole link: `https://github.com/tshi-dev/UrTV/releases/download/apk-latest/urtv-rescue.apk`), install, open, press رجّع التلفزيون كما كان. When the TV asks about USB debugging, choose Always allow. It turns on what our setup turned off, the stock home and the setup wizard, gives Home back to the stock home and turns إضافات تلفزيونك off. Nothing is removed. The screensaver stays ours (the owner, 4.4): the rescue says so and where to change it (the TV's Settings, Screen saver). Needs USB debugging on.

@@ -6,7 +6,7 @@ package sa.urtv.home.setup;
  * Android's own boot number, at the next start. No Android in here: tests/HomeTrustRun.java.
  */
 final class ShortStarts {
-    static final String FILE = "home-starts.txt", OK_FILE = "home-starts-ok.txt";
+    static final String FILE = "home-starts.txt", OK_FILE = "home-starts-ok.txt", ALONE_FILE = "home-starts-alone.txt";
     static final int LIMIT = 3;
     static final long LONG_ENOUGH_MS = 10 * 60_000L;
 

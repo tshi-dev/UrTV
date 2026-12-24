@@ -28,7 +28,7 @@ final class Rescue {
             tellAddon(c);
             if (byHome || !opened && !HomeState.read(c).mayAnswer()) {
                 opened = true;
-                join(thread("rescue-aside", new Runnable() { @Override public void run() { sa.urtv.home.ExtrasTrust.call(c, sa.urtv.home.ExtrasWords.WATCH, sa.urtv.home.ExtrasWords.ASIDE, null); } }), 1_000);   // R-669: the state still says yes, so the add-on would bring ours back over it
+                aside(c);   // R-669: the state still says yes, so the add-on would bring ours back over it
                 openStock(c);
             }
         }
@@ -64,11 +64,17 @@ final class Rescue {
 
     private static void join(Thread t, long ms) { try { t.join(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); } }
 
-    static void openStock(Context c) {
-        android.content.ComponentName s = HomeDoor.stock(c);
-        if (s == null) { android.util.Log.w(TAG, "rescue: the TV has no home of its own that is on"); return; }
-        try { c.startActivity(HomeDoor.intent(s)); android.util.Log.i(TAG, "rescue: the TV's own home asked for"); }
-        catch (RuntimeException e) { android.util.Log.w(TAG, "rescue: the TV's own home did not open"); }
+    /** the TV's own home, else the fallback home of «إنقاذ تلفزيونك» (R-735: the TV's own was turned off). False: neither is there, or it did not open */
+    static boolean openStock(Context c) {
+        android.content.ComponentName s = HomeDoor.other(c);
+        if (s == null) { android.util.Log.w(TAG, "rescue: the TV has no home of its own that is on"); return false; }
+        try { c.startActivity(HomeDoor.intent(s)); android.util.Log.i(TAG, RescueHome.PKG.equals(s.getPackageName()) ? "rescue: the fallback home asked for" : "rescue: the TV's own home asked for"); return true; }
+        catch (RuntimeException e) { android.util.Log.w(TAG, "rescue: the TV's own home did not open"); return false; }
+    }
+
+    /** the add-on lets the TV's own home be for now, or its watch brings ours back over it at once (R-629, R-669). Not longer than a second: an add-on that hangs holds nothing */
+    static void aside(final Context c) {
+        join(thread("rescue-aside", new Runnable() { @Override public void run() { sa.urtv.home.ExtrasTrust.call(c, sa.urtv.home.ExtrasWords.WATCH, sa.urtv.home.ExtrasWords.ASIDE, null); } }), 1_000);
     }
 
     /** the first retry opens the TV's own home once more (the first try may have come before it was ready); never later, over whatever the person watches */

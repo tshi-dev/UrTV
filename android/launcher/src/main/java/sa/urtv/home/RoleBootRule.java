@@ -78,6 +78,16 @@ public final class RoleBootRule {
         public boolean neverLeft() { return stay == 0; }
     }
 
+    /**
+     * R-737: Android 8 and 9 keep who is Home in a list of the person's choices, and take a home that is not the TV's own out of it when it crashes again and again. So after a counted death of
+     * ours, with no choice of anybody left in that list, it was Android that took Home. A later Android has the HOME role, which a crash does not end.
+     * @param died a counted death of ours came before this process   @param chosen another home than ours stands in Android's list of choices for Home
+     */
+    public static boolean crashTook(boolean died, int sdk, boolean chosen) { return died && sdk < 29 && !chosen; }
+
+    /** ... then Home is given back once more for each version of ours, beside the one time since the person's last switch. {@code backAt}: the version that had it */
+    public static boolean crashBack(boolean crashTook, String backAt, long version) { return crashTook && !String.valueOf(version).equals(backAt); }
+
     /** the line of a look that found ours as Home: in front (nobody can be in the TV's settings), or not */
     public static String seen(long boot, boolean front) { return boot + (front ? " front" : " left"); }
 
