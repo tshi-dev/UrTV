@@ -2541,7 +2541,7 @@ public class MainActivity extends Activity {
                 .setComponent(app.component)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))));
         card.setOnFocusChangeListener((v, has) -> {
-            if (stage() != null && inDock) { if (tv != null) tvFocus(v, has); else couchFocus(v, has); if (has) { optionsHint(false); title.setText(app.label); } return; }
+            if (stage() != null && inDock) { if (tv != null) tvFocus(v, has); else couchFocus(v, has); if (has) optionsHint(false); return; }   // R-781: no words for the name above the tray here: nobody sees it in these looks, and each new one laid the whole home out again
             final int dbg = dbgFocus;   // 0 normally: every switch below is off (dock.sh debug nolift|noglow|noshine|noscale|notitle|plainfocus)
             final boolean zoom = inDock && appsZoom;   // 4.4 «شكل التطبيقات: تكبير وظل»: larger with a soft shadow, no ring, the name under it
             float s = has ? (inDock ? (zoom ? FavBar.ZOOM_SCALE : FavBar.FOCUS_SCALE) : 1.1f) : 1f;   // the owner (19 Nov): the focus is the size, also on a weak TV and in «tvOS» (no ring); a weak TV sets it at once (Motion)
@@ -5085,6 +5085,24 @@ public class MainActivity extends Activity {
         zoomName.setShadowLayer(dp(light ? 8 : 12), 0, 0, light ? 0xB3FFFFFF : 0x99000000);
     }
 
+    /**
+     * R-781 «كنبة»: the name under the tray has one box, its words in the middle: another app's name draws this one view again. A box as wide as its words asked for a layout of the
+     * whole home at every arrow, twice (the words, and once more as the icon had come up). The other looks' name keeps its own width (its back, its place over «زجاجي»).
+     */
+    private boolean nameBox() {
+        boolean fixed = couch != null && !glassWay();
+        ViewGroup.LayoutParams p = zoomName.getLayoutParams();
+        int w = fixed ? bar(CouchPlan.NAME_W) : -2, high = fixed ? bar(CouchPlan.NAME_H) : -2;
+        if (p.width == w && p.height == high) return fixed;
+        zoomName.setSingleLine(!fixed);
+        if (fixed) zoomName.setMaxLines(1);
+        zoomName.setGravity(fixed ? Gravity.TOP | Gravity.CENTER_HORIZONTAL : Gravity.TOP | Gravity.START);
+        p.width = w;
+        p.height = high;
+        zoomName.setLayoutParams(p);
+        return fixed;
+    }
+
     private void placeZoomName(View f) {
         if (f == null) { if (zoomName != null && zoomName.getAlpha() > 0f) zoomName.animate().alpha(0f).setDuration(FavBar.MS).start(); return; }
         if (zoomName == null) {
@@ -5104,19 +5122,19 @@ public class MainActivity extends Activity {
         }
         zoomWaits = 0;
         Object tag = f.getTag();
-        if (tag instanceof App) zoomName.setText(((App) tag).label);
-        else if (f == allAppsCard) zoomName.setText(S.t("كل التطبيقات"));
-        else if (f == settingsCard) zoomName.setText(S.t("الإعدادات"));
+        String said = tag instanceof App ? ((App) tag).label : f == allAppsCard ? S.t("كل التطبيقات") : f == settingsCard ? S.t("الإعدادات") : null;
+        boolean fixed = nameBox();
+        if (said != null && !said.contentEquals(zoomName.getText())) zoomName.setText(said);
         zoomName.setTextSize(TypedValue.COMPLEX_UNIT_PX, bar(stage() != null ? CouchPlan.NAME * CouchHome.big(getResources().getConfiguration().fontScale) : FavBar.NAME_PX * 0.8f));
         zoomName.setIncludeFontPadding(stage() == null);
         nameBack();
-        zoomName.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        if (!fixed) zoomName.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         int[] a = new int[2], h = new int[2], t = new int[2];
         f.getLocationInWindow(a);
         hero.getLocationInWindow(h);
         tray.getLocationInWindow(t);
         float centre = a[0] + f.getWidth() * f.getScaleX() / 2f;   // the tile grows about its centre
-        zoomName.setX(centre - h[0] - zoomName.getMeasuredWidth() / 2f);   // its place on the screen, whichever side it starts from
+        zoomName.setX(centre - h[0] - (fixed ? zoomName.getLayoutParams().width : zoomName.getMeasuredWidth()) / 2f);   // its place on the screen, whichever side it starts from
         if (glassWay()) zoomName.setTranslationY(t[1] - h[1] + FavBar.glassGrow(getResources().getDisplayMetrics().heightPixels, glassK) - zoomName.getMeasuredHeight() - bar(10));   // «زجاجي»: over the bar, alone
         else zoomName.setTranslationY(t[1] - h[1] + tray.getHeight() + bar(couch != null ? CouchPlan.NAME_GAP : tv != null ? TvosPlan.NAME_GAP : 8));
         if (zoomName.getAlpha() < 1f) zoomName.animate().alpha(1f).setDuration(Motion.MS).setInterpolator(Motion.ease()).start();
