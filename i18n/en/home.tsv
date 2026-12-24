@@ -208,7 +208,7 @@
 رجع اسم التلفزيون	The TV’s name is back
 تم حفظ الاسم	Name saved
 تحكم من الجوال	Phone control
-يشتغل على واي فاي بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال.	It works on your home Wi-Fi only, and starts only when you press Turn on. It stops by itself after the last phone.
+يشتغل على شبكة بيتك فقط، ولا يبدأ إلا إذا ضغطت تشغيل. ويوقف وحده بعد آخر جوال.	It works on your home network only, and starts only when you press Turn on. It stops by itself after the last phone.
 امسح الرمز بكاميرا الجوال، ثم اضغط سماح هنا بالريموت.	Scan the code with your phone’s camera, then press Allow here with the remote.
 تشغيل	Turn on
 جوال جديد يطلب التحكم	A new phone asks for control
@@ -227,7 +227,7 @@
 إيقاف التحكم من الجوال	Turn off phone control
 الجلسة تنتهي بعد %s دقيقة بلا استخدام أو %s ساعات كحد أقصى، ولا يُحفظ شيء بعد إعادة التشغيل.	A session ends after %s minutes unused, or %s hours at most, and nothing is kept after a restart.
 ينتهي هذا الرمز بعد %s ويتجدد وحده، ويصلح لجوال واحد مرة واحدة.	This code ends in %s and renews itself; it works once, for one phone.
-وصّل الواي فاي أول: هذا ما يشتغل إلا على الواي فاي	Connect to Wi-Fi first: this works only on Wi-Fi
+وصّل التلفزيون بشبكة البيت أول، بالواي فاي أو بالكيبل	Connect the TV to your home network first, by Wi-Fi or cable
 ما اشتغل، جرّب مرة ثانية	It didn’t start, try again
 وقف التحكم من الجوال: الرمز انكتب غلط خمس مرات.	Phone control stopped: the code was entered wrong five times.
 وقف التحكم من الجوال: آخر جوال انتهى اتصاله.	Phone control stopped: the last phone disconnected.

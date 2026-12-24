@@ -24,12 +24,27 @@ public final class Guard {
         public Candidate(String name, byte[] ipv4, boolean up) { this.name = name; this.ipv4 = ipv4; this.up = up; }
     }
 
-    /** The Wi-Fi interface's private IPv4 address among the candidates (names wlan*), else null. Never a wildcard, never a mobile or wired link. */
-    public static byte[] wifiAddress(List<Candidate> all) {
+    /** links that never lead to the home network: a VPN, a dial-up, the mobile network, Wi-Fi Direct */
+    private static final java.util.regex.Pattern AWAY = java.util.regex.Pattern.compile("(?:tun|tap|wg|ipsec|ppp|pptp|l2tp|p2p|rmnet|ccmni|pdp|clat|v4-|lo|dummy).*");
+
+    /**
+     * The TV's private IPv4 address on the home network, else null: Wi-Fi (wlan*) or the network cable (eth0, eth1…; #68, R-935). With both up it is the
+     * one the TV itself goes out by (route: the system's default network), which the router's phones reach; not known (no default, a VPN over
+     * it), Wi-Fi first as always, then the cable. routeWired: the system says the default network is a cable, whatever the box calls the link.
+     * Never a wildcard, a VPN, a mobile link or Wi-Fi Direct.
+     */
+    public static byte[] homeAddress(List<Candidate> all, String route, boolean routeWired) {
+        byte[] wifi = null, cable = null;
         for (Candidate c : all) {
-            if (c.up && c.name != null && c.name.toLowerCase(Locale.ROOT).startsWith("wlan") && c.ipv4 != null && c.ipv4.length == 4 && privateV4(c.ipv4)) return c.ipv4;
+            if (!c.up || c.name == null || !privateV4(c.ipv4)) continue;
+            String n = c.name.toLowerCase(Locale.ROOT);
+            if (AWAY.matcher(n).matches()) continue;
+            boolean isWifi = n.startsWith("wlan"), isCable = n.matches("eth[0-9]+"), isRoute = c.name.equals(route);
+            if (isRoute && (isWifi || isCable || routeWired)) return c.ipv4;
+            if (isWifi && wifi == null) wifi = c.ipv4;
+            if (isCable && cable == null) cable = c.ipv4;
         }
-        return null;
+        return wifi != null ? wifi : cable;
     }
 
     /** 10/8, 172.16/12 and 192.168/16: the ranges set aside for networks at home. */
