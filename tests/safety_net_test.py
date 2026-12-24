@@ -93,7 +93,7 @@ check("R-749: the page made again by Android long after, under a home that is we
 ag = part(store, "static void again(Context c, long lightMs) {", "\n    }\n")
 check("R-762: …and so after every repair, rest and «try ours»: the new count is written, a home that came back meanwhile is ended, and what it wrote is written over; nobody else writes that count",
       ag.count("write(c, fresh);") == 2 and ag.index("write(c, fresh);") < ag.index("HomeCare.end(c);") < ag.rindex("write(c, fresh);")
-      and all(f"CrashLoopStore.again(app, HomeCare.{w}(app))" in safe for w in ("repair", "rest", "wake")) and store.count(".again(clock(") == 1
+      and all(f"CrashLoopStore.again(app, HomeCare.{w}(app))" in safe for w in ("repair", "wake")) and "long light = HomeCare.rest(app);\n        CrashLoopStore.again(app, light);" in safe and store.count(".again(clock(") == 1
       and "public static void end(Context c) { Rescue.endHome(c); }" in care)
 check("R-752: turning the TV's own home on again has an end: the way by hand is said after STEP_MS", "handler.postDelayed(() -> { if (mine == asks) none(manual(off)); }, STEP_MS);" in part(safe, "private void openStock() {", "\n    }\n"))
 check("R-718: our process ends itself after the count (Android takes the TV's home away from an app that «crashed»), signed for Android 11 and newer, and the page that failed is closed first",
