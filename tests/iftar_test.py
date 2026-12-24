@@ -57,5 +57,6 @@ check("Home closes it; a pause stops its seconds; the picture for the next start
       "iftar.home();" in main and "iftar.pause();" in main and "iftar.destroy();" in main and "if (iftarUp()) return false;" in main)
 check("closed on one screen is closed on both: one word, checked, only between the two apps", '"iftar_off"' in prov and '"iftar_closed".equals(method)' in prov and "IftarPlan.validKey" in closed
       and "READ_NOW_PLAYING" in prov[prov.index('"iftar_closed"'):][:400] and '"iftar_closed"' in bridge and "remNative('iftarClosed', IFT_KEY)" in part)
+check("the screensaver tells its page that the key was Back", 'e.getKeyCode() == KeyEvent.KEYCODE_BACK ? "back" : "away"' in read(S / "CardKeys.java"))
 check("no motion, no shadow and no blur in it, on either side", not re.search(r"text-shadow|box-shadow|filter:|transition|animation", part) and not re.search(r"setShadowLayer|animate\(\)|ValueAnimator|RenderEffect|setElevation", read(H / "IftarScreen.java")))
 sys.exit(1 if failed else 0)
