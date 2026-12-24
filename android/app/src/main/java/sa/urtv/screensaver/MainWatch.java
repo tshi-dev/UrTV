@@ -39,8 +39,8 @@ final class MainWatch {
                 ui.post(() -> { taken = true; if (thread != null) look.run(); });
             } else if (++missed >= SaverNetRule.STUCK) {
                 StringBuilder at = new StringBuilder();
-                StackTraceElement[] st = Looper.getMainLooper().getThread().getStackTrace();
-                for (int i = 0; i < Math.min(8, st.length); i++) at.append(i > 0 ? " < " : "").append(st[i].getClassName()).append('.').append(st[i].getMethodName());
+                StackTraceElement[] st = new ShortAsk<StackTraceElement[]>().ask(() -> Looper.getMainLooper().getThread().getStackTrace(), 2000);   // where, for a report: never what the end waits for
+                for (int i = 0; st != null && i < Math.min(8, st.length); i++) at.append(i > 0 ? " < " : "").append(st[i].getClassName()).append('.').append(st[i].getMethodName());
                 android.util.Log.e("UrTVSaver", "net: the main thread is stuck, this app ends itself: " + at);
                 android.os.Process.killProcess(android.os.Process.myPid());
                 return;
