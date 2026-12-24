@@ -71,6 +71,15 @@ public final class NowPlaying {
         } catch (RuntimeException e) { return null; }
     }
 
+    /** the same from the place this app kept, no other app is asked: the page after a failed home; null when no place was ever read. Off the UI thread. */
+    public static String keptPrayer(Context c) {
+        try {
+            Place p = Place.kept(c);
+            PrayerTimes.Next n = p == null ? null : PrayerTimes.next(c, p);
+            return n == null ? null : sa.urtv.home.S.tv(n.name()) + " " + PrayerTimes.faceText(n.clock);
+        } catch (RuntimeException e) { return null; }
+    }
+
     public static State read(Context c) {
         int source = MusicService.currentSource();
         boolean radio = source == Prefs.SOURCE_RADIO;

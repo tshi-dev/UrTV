@@ -103,7 +103,7 @@ check("the preview is never saved: it is a broadcast to the home with the candid
       and "prefs." not in pv and "lookOf" in panel and "String[] lookOf(String key)" in prefs and "sp.edit()" not in body(prefs, "    String[] lookOf(String key) {"))
 check("a look or a part is shown only once the focus rests on it (REST_MS = 330, a passing focus shows nothing), and only OK keeps it",
       "REST_MS = 330" in panel and "ui.postDelayed(r, REST_MS)" in panel and "rest(() -> preview(prefs.lookOf(key)))" in panel
-      and "prefs.setPreset(key)" in panel and "prefs.setLookPart(PARTS[part], value)" in panel)
+      and "prefs.chooseLook(key, false)" in panel and "prefs.setLookPart(PARTS[part], value)" in panel)
 dk = body(panel, "    public boolean dispatchKeyEvent(KeyEvent e) {")
 check("Back always puts the saved look back (the preview ended first), closes the open choices, then the panel",
       dk.index("previewOff();") < dk.index("closeChoices()") and "finish();" in dk)

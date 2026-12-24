@@ -22,6 +22,13 @@ check("the favourites' own label is in no window (the name has its place above t
       "if (!inDock) {\n            box.addView(label" in tile and "if (!inDock) label.animate()" in tile and tile.count("label.animate()") == 1)
 check("the name keeps its shadow and its width (the look is not touched)", "title.setShadowLayer(dp(18), 0, 0, 0x66000000);" in main and "titleRow.addView(title, new LinearLayout.LayoutParams(-2, -2));" in main)
 check("only the entrance sets the name's alpha by hand, and it says where it goes", main.count("title.setAlpha(") == 1 and main.count("title.animate()") == 2 and "title.setAlpha(0f);\n        titleTo = 1f;" in main)
+# R-781 «كنبة» and «tvOS»: an arrow lays nothing out. Two whole layouts of the home at every one: the words of a name nobody sees there, and the box of the one they see
+focus = tile[tile.index("if (stage() != null && inDock) {"):].split("return; }")[0]
+check("R-781: in the looks with their own stage no words go to the name above the tray (it is not seen there)", "couchFocus(v, has)" in focus and "title" not in focus, focus)
+place = main[main.index("    private void placeZoomName(View f) {"):].split("\n    }\n")[0]
+check("R-781: the name under «كنبة»'s tray has one box for every name; its words are set only when they are others, and it is measured only where it has no box",
+      "private boolean nameBox()" in main and "if (p.width == w && p.height == high) return fixed;" in main and "if (said != null && !said.contentEquals(zoomName.getText())) zoomName.setText(said);" in place
+      and "if (!fixed) zoomName.measure(" in place and place.count("zoomName.setText(") == 1)
 if not shutil.which("javac"):
     print("SKIP the count: no javac here"); sys.exit(1 if failed else 0)
 code = main[main.index("    private float titleTo = 1f;"):main.index("    private void placeName() {")]

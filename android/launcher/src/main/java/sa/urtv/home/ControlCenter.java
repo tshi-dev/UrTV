@@ -421,6 +421,8 @@ final class ControlCenter {
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         title = text(S.tv(ControlText.NAME), 22, TEXT, "sans-serif-medium");
+        fits(title);   // «Control Centre» beside «Customise»
+        title.setAutoSizeTextTypeUniformWithConfiguration(15, 22, 1, TypedValue.COMPLEX_UNIT_SP);
         head.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
         Cell custom = new Cell(Cell.PILL, null);
         custom.label(S.t("تخصيص"), ACCENT);
@@ -793,7 +795,9 @@ final class ControlCenter {
             value = text(item.value, 13, SUB, "sans-serif");
             value.setMaxWidth(Math.round(act.getResources().getDisplayMetrics().widthPixels * PANEL_W * 0.30f * grow));   // the line under a title never takes the title's room
             value.setGravity(Dir.end() | Gravity.CENTER_VERTICAL);
-            if (act.getResources().getConfiguration().fontScale > 1.15f) { value.setSingleLine(false); value.setMaxLines(2); }   // large letters: two lines before a word is cut
+            value.setSingleLine(false);   // R-780: two lines, and smaller letters after that («HDMI ARC» with a sound bar's long name), before a word is cut
+            value.setMaxLines(2);
+            value.setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, TypedValue.COMPLEX_UNIT_SP);
             item.valueView = value;
             LayoutParams vlp = new LayoutParams(-2, -2);
             vlp.setMarginStart(dp(8));

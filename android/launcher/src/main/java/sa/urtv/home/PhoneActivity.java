@@ -67,7 +67,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         portfolio = getIntent().getBooleanExtra(EXTRA_PORTFOLIO, false);
         backup = getIntent().getBooleanExtra(EXTRA_BACKUP, false);
         control.setOnSessionEnd(Portfolio::closeEditing);   // a phone revoked, logged out or control stopped: «محفظتي»'s window closes
-        control.setPinGate(new sa.urtv.home.phone.PinStoreGate(Parental.pin(this), System::currentTimeMillis));   // with a family PIN, the phone's changes ask for it (same lockout as the TV's keypad)
+        control.setPinGate(new sa.urtv.home.phone.PinStoreGate(Parental.pin(this), android.os.SystemClock::elapsedRealtime));   // with a family PIN, the phone's changes ask for it (same lockout as the TV's keypad)
         ScrollView scroll = new ScrollView(this);
         glass(scroll);   // the glass look: the home's photo, small and blurred once, under its veil
         scroll.setVerticalScrollBarEnabled(false);
@@ -213,7 +213,8 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         } else {
             Pairing.Offer o = control.offer();
             if (o == null) {
-                col.addView(text(control.lastStop().isEmpty() ? S.t("ما فيه رمز جاهز.") : stopText(control.lastStop()), 16, "Medium", GOLD, Dir.start()), right(dp(14)));
+                col.addView(text(control.pairingLocked() ? S.t("الرمز انكتب غلط خمس مرات، فما نستقبل جوال جديد الآن. الجوال المتصل يكمل عادي. إذا تبي تضيف جوال، أوقف التحكم وشغّله من جديد.")
+                        : control.lastStop().isEmpty() ? S.t("ما فيه رمز جاهز.") : stopText(control.lastStop()), 16, "Medium", GOLD, Dir.start()), right(dp(14)));
             } else {
                 // one page, two columns (the owner, on the TV test: no scrolling, the address and the code stand out): on the right the
                 // address and the 6-digit code each in their own large box, the countdown, the phones and «إيقاف»; on the left the QR code
@@ -295,7 +296,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         if (o == null) return;
         if (!shownToken.isEmpty() && !o.token.equals(shownToken) && control.pending() == null) { render(); return; }
         if (countdown != null) {
-            long left = Math.max(0, (o.expiresAt - System.currentTimeMillis()) / 1000);
+            long left = Math.max(0, (o.expiresAt - android.os.SystemClock.elapsedRealtime()) / 1000);
             countdown.setText(S.t("ينتهي هذا الرمز بعد %s ويتجدد وحده، ويصلح لجوال واحد مرة واحدة.", Digits.of(String.format(java.util.Locale.ROOT, "%d:%02d", left / 60, left % 60))));
         }
     }

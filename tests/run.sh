@@ -128,6 +128,7 @@ python3 tests/home_nudge_test.py   # «خلّ تلفزيونك يفتح على U
 python3 tests/look_tweaks_test.py   # «اللون والتحكم»: accents, tray strength, wallpaper dimming, focus style
 python3 tests/photo_dim_test.py   # 4.4: the photo's darkness is --pdim, never the colour --dim (an opacity read from a colour is 1: a solid black photo)
 python3 tests/security_43_test.py   # 4.3 security and speed round
+python3 tests/provider_ours_test.py   # R-789: photos, tasks and settings go only to our own screensaver app
 python3 tests/appearance_test.py   # the look and backgrounds page
 python3 tests/sync_look_test.py   # 4.3 «توحيد المظهر»: one material for the home's upper buttons, cards and apps bar in every look; off, each on its own
 python3 tests/home_packs_test.py   # photo packs on the home, shuffled
@@ -247,6 +248,7 @@ python3 tests/keep_test.py
 python3 tests/keep_restore_test.py
 python3 tests/accounts_keep_test.py   # R-450: no list turns off an account, sign-in, sync, partner-setup or Assistant app; an earlier run's are turned back on
 python3 tests/home_focus_keep_test.py   # R-451: a rebuild of the favourites and the grid gives the focus back to the same app (by package), never to the first one
+python3 tests/early_keys_test.py   # R-769: a key pressed while the home starts never leaves the focus on the buttons at the top; left and right walk the row once it is there
 python3 tests/saver_opening_test.py   # R-757: the screensaver opens with a soft picture and the real clock; the page is shown when it is finished
 python3 tests/saver_net_test.py   # R-720 to R-724: the screensaver is never blank: a plain clock when the page cannot, the app ends itself when it is stuck
 python3 tests/dream_hold_test.py   # R-452: the dream asks the launcher on a thread (setupWaiting, setupRunning), never on its main thread
@@ -333,6 +335,7 @@ python3 tests/apps_align_test.py   # 4.4 beta 2 «محاذاة التطبيقا�
 python3 tests/tile_art_test.py   # 4.4 beta 2 (the owner's test of 525): an app's tile (banner, else its icon on a neutral tile; tiny, wide, white, transparent) and the grid's whole-row scroll
 python3 tests/couch_faces_test.py   # 4.4 beta 4: couch-tv's app faces for «أيقونات» (one table, MIT notice, the marks listed)
 python3 tests/couch_plan_test.py   # 4.4 «كنبة»: where everything stands (one to three cards, 5 to 14 apps, nothing cut or overlapping, 1080 and 720)
+python3 tests/couch_rows_test.py   # 4.4 «كنبة»: the rows ▼ brings are whole with their title and the app's name (R-776), the clock leaves for them, one pair of edges (R-777)
 python3 tests/cards_place_test.py   # 4.4 «ترتيب الشاشة»: a row, one big card, a column or none; clear of the clock and the tray, the row as it was
 python3 tests/cards_pick_test.py   # 4.4 «بطاقاتك»: a place and its card by picture, a card moved on the home by hand
 python3 tests/countdown_page_test.py   # 4.4 «العدّ التنازلي» set on the TV: the next time a day comes, how it is said, one checked write
@@ -522,6 +525,7 @@ python3 tests/beta_confirm_test.py   # 4.3.4: a beta build asks «نسخة تج�
 python3 tests/webview_guard_test.py   # 4.3.5: no WebView on the TV: the home draws without its card, never a crash at start (a CVTE Android 9 black screen)
 python3 tests/crash_loop_test.py   # 4.3.5 (R7): two crashes right after start open SafeActivity (the TV's own home one press away), never a black screen
 python3 tests/safety_net_test.py   # R-713 to R-717: never a blank screen: every end of the home counts, a page that stopped is started again, the page that repairs by itself, a light home, ours rests
+python3 tests/safe_look_test.py   # 4.4 the safe pages: one packed photo after the first picture, whatever fails leaves the colours, none after a light home fell; the row of 0, 3 and 40 apps; the D-pad
 python3 tests/safe_stock_test.py   # 4.4 (step 100): «افتح الشاشة الأصلية» turns a stock home an earlier setup turned off back on (our key), else says the way by hand; never silent
 python3 tests/api28_compile_test.py   # 4.3.5: the home compiles against Android 9 with every newer API behind a Build.VERSION check; the reports name the WebView
 python3 tests/api26_compile_test.py   # 4.3.6: the home against Android 8.0 (its minSdk): every newer API behind a version check for 27 or newer (a Percee OTT box)
@@ -602,7 +606,9 @@ node tests/tvos_row.test.mjs   # 4.4 beta 2 «tvOS»: the page's old glass row (
 node tests/card_title.test.mjs   # 4.4 the owner: a home card's title clear of its rounded corner and the rule, at the start, in every style and layout
 node tests/photo_mask_page.test.mjs   # 4.4 the phone page «صوري»: a photo with its mask, checked on the phone, previewed, sent after the photo; the page's own CSP
 node tests/photo_full_page.test.mjs   # report 842 (R-560): «صوري» full from the phone says the number (a count, not the space), keeps the ones that arrived, shows the list again
+node tests/phone_pin_pages.test.mjs   # R-788: «صوري» and «صوتياتي» on the phone ask for the family PIN before a delete or a sound's use, Arabic and English
 node tests/reminder_page.test.mjs   # the screensaver's reminder card: its time, «الآن», «تم», the snooze, the keys, the adhan, English
+node tests/new_day_page.test.mjs   # R-767: the TV's date put right while the screensaver is on gives that day's prayer times at once; one retry waits, not a pile
 node tests/tvports_page.test.mjs   # the packaged page with simulated webOS and Tizen keys
 node tests/game_phone_page.test.mjs   # The party games' phone page (assets/quiz/game.html) in a real browser against the REAL room and server (tests/
 python3 tests/game_bundle_test.py   # the games' bundled data and its checks
@@ -610,6 +616,7 @@ python3 tests/game_packs_test.py   # the games' packs
 python3 tests/new_games_test.py   # the new games' rules and screens
 python3 tests/game_engine_test.py   # the games engine and its remote release switch (docs/GAME-ENGINE.md, docs/GAMES-RELEASE.md)
 python3 tests/saver_review44_test.py   # 4.4 review fixes in the screensaver app (F12-F15)
+python3 tests/saver_once_test.py   # R-790: the screensaver's page is built once at a start
 python3 tests/saver_gate_test.py   # 4.4 review: a settings change during the page start is kept and looked at again (F1)
 python3 tests/saver_prayerfix_test.py   # 4.4 review: the late prayer correction reaches a running dream (F2)
 python3 tests/saver_kids_keep_test.py   # 4.4 review: the kids copy keeps its last real answer (F3)

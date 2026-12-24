@@ -138,9 +138,22 @@ final class CouchStage extends FrameLayout implements CouchShow.Hands {
         return (p == null ? "" : p.scene == null ? "photo" : p.scene.pack + "/" + p.scene.id) + "|" + (byTime ? night ? "night" : "day" : "") + "|" + (byWeather && fog ? "fog" : "");
     }
 
-    /** the picture asked last is on the screen, whole, alone, and says the minute of now */
+    /** R-777: ▼ to the rows of apps: the clock leaves softly, and it is back with ▲ (every one of them: a scene that comes meanwhile brings none). It fades where it
+     *  stands: a mountain in front of it is cut out of its picture. At once when {@code ms} is 0. */
+    void away(boolean on, long ms) {
+        if (on == away) return;
+        away = on;
+        for (View c : new View[] {slots[0].clock, slots[1].clock, wallClock}) {
+            c.animate().cancel();
+            if (ms <= 0 || !c.isShown()) c.setAlpha(on ? 0f : 1f);
+            else c.animate().alpha(on ? 0f : 1f).setDuration(ms).setInterpolator(Motion.ease()).start();
+        }
+    }
+    private boolean away;
+
+    /** the picture asked last is on the screen, whole, alone, with its clock, and says the minute of now */
     boolean settled() {
-        if (over || leaving || covers() == wantsPhoto()) return false;
+        if (over || leaving || away || wallClock.getAlpha() < 1f || slots[front].clock.getAlpha() < 1f || covers() == wantsPhoto()) return false;
         if (covers()) return !reading && wall == null && slots[front].getAlpha() >= 1f && slots[1 - front].getVisibility() != VISIBLE && show.settled();
         return wall != null && wall.time.equals(time);
     }

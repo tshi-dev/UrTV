@@ -15,7 +15,7 @@ const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: p
 const T0 = Date.UTC(2026, 10, 5, 13, 0, 0);   // 5 Nov 2026, 16:00 in Riyadh
 
 // rem: [[id, fire, due, rep, snd, where, text]]; bridge: what the app's UrtvNative says (adhan live or not)
-async function open(file, rem, { adhan = false, bridge = true } = {}) {
+async function open(file, rem, { adhan = false, bridge = true, more = '', tz = 'Asia%2FRiyadh' } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   await ctx.route(/^https?:/, r => r.abort());
   const p = await ctx.newPage();
@@ -31,7 +31,7 @@ async function open(file, rem, { adhan = false, bridge = true } = {}) {
     window.__adhan = adhan;
   }, { adhan, bridge });
   const lines = rem.map(r => r.join('|')).join('\n');
-  await p.goto('file://' + path.join(ROOT, 'dist', file) + '#tz=Asia%2FRiyadh&rem=' + encodeURIComponent(lines));
+  await p.goto('file://' + path.join(ROOT, 'dist', file) + '#tz=' + tz + '&rem=' + encodeURIComponent(lines) + more);
   await p.clock.runFor(1500);
   return p;
 }
@@ -119,6 +119,66 @@ p = await open('tv.html', [rem(7, 0, 30)], { bridge: false });
 check('with no app (a browser, another TV) the card still shows and OK puts it away', (await state(p)).shown && (await p.keyboard.press('Enter'), !(await state(p)).shown));
 p = await open('tv.html', []);
 check('no reminders: the card never shows', !(await state(p)).shown);
+
+// R-766: a daily or weekly one comes again on its next day while the screensaver stays on; a single one never does
+const on = async (p, ms) => { await p.clock.fastForward(ms); await p.clock.runFor(3000); };   // hours at once: every timer that is due once, then three seconds as they are
+const again = (rep, fireIn, dueIn) => { const r = rem(7, fireIn, dueIn, 1); r[3] = rep; return r; };
+p = await open('tv.html', [again(1, 0, 30)]);
+await p.keyboard.press('Enter');   // done half an hour before the appointment
+await on(p, 23 * 60 * MIN);
+check('a daily one that was done stays away until its next day', !(await state(p)).shown);
+await on(p, 61 * MIN);
+s = await state(p);
+check('a daily one is back the next day, as long before its hour as the first time, with its chime', s.shown && /^الساعة ٤:٣٠ م، بعد/.test(s.sub) && s.calls.filter(c => c[0] === 'chime').length === 2, JSON.stringify(s));
+await on(p, 24 * 60 * MIN);
+check('nobody answered: it is there the day after too', (await state(p)).shown);
+await p.close();
+// a snoozed one: its card time is the snooze's, the minutes before are sent beside it
+p = await open('tv.html', [(r => { r[5] = '0:30'; return r; })(again(1, 10, 0))]);   // the appointment is now, «ذكّرني بعد ١٠ دقائق» was pressed
+await on(p, 11 * MIN);
+await p.keyboard.press('Enter');
+await on(p, 23 * 60 * MIN + 21 * MIN);   // half an hour before the next one, and two minutes
+s = await state(p);
+check('a snoozed daily one comes its own minutes before the next time', s.shown && /بعد/.test(s.sub), JSON.stringify(s));
+await p.close();
+// Cairo, the night summer time begins (24 Apr 2026, 00:00 becomes 01:00): a daily one at 00:30
+p = await open('tv.html', [], { tz: 'Africa%2FCairo' });
+const cairo = await p.evaluate(() => {
+  const at = Date.UTC(2026, 3, 22, 22, 30);   // 23 April, 00:30 in Cairo
+  REMS.push({ id: 1, fire: at, due: at, days: 1, ahead: 0, text: 'x' });
+  const out = [];
+  for (let k = 0; k < 4; k++) { remRoll(REMS[0].due + 31 * 60000); out.push(FMT_HM.format(new Date(REMS[0].due))); }
+  return out;
+});
+check('a night without the hour moves a daily one for that night only', cairo.slice(1).every(x => /^(00|24):30$/.test(x)), JSON.stringify(cairo));
+await p.close();
+p = await open('tv.html', [again(2, 0, 0)]);
+await on(p, 6 * 24 * 60 * MIN);
+check('a weekly one is not there on the sixth day', !(await state(p)).shown);
+await on(p, 24 * 60 * MIN + MIN);
+check('and is there on the seventh', (await state(p)).shown);
+await p.close();
+p = await open('tv.html', [again(1, 0, 0)]);
+await p.clock.setSystemTime(T0 + 4000 * 24 * 60 * MIN - 60 * MIN);   // the TV's clock jumps by years
+await on(p, 2 * MIN);
+check('after a jump of the clock the next hour is the coming one', !(await state(p)).shown);
+await on(p, 60 * MIN);
+check('and it comes then', (await state(p)).shown);
+await p.close();
+p = await open('tv.html', [rem(7, 0, 0)]);
+await on(p, 24 * 60 * MIN + MIN);
+check('a single one does not come again', !(await state(p)).shown);
+await p.close();
+// «تم» on a single one takes it off the card «المهام» as well; a daily one stays there
+const list = p => p.evaluate(() => CONFIG.tasks.slice());
+for (const [rep, left] of [[0, 1], [1, 2]]) {
+  const r = rem(7, 0, 30); r[3] = rep;
+  p = await open('tv.html', [r], { more: '&panel=tasks&tasks=' + encodeURIComponent('موعد طبيب الأسنان\nشراء الخبز') });
+  const before = (await list(p)).length;
+  await p.keyboard.press('Enter');
+  check('the list after «تم», repeat ' + rep, before === 2 && (await list(p)).length === left && (await list(p)).includes('شراء الخبز'), JSON.stringify(await list(p)));
+  await p.close();
+}
 
 // a long task, in both languages
 for (const f of ['tv.html', 'tv-en.html']) {

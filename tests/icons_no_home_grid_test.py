@@ -31,6 +31,13 @@ check("the dock's DOWN still uses g (so with no grid it is the cards row or the 
 e = body("    private void endAppsEditUi(String focusPkg) {")
 check("leaving «تعديل التطبيقات» in «أيقونات» puts the focus on the row, not on a hidden grid tile",
       "if (f != null && gridCards.contains(f) && homeGrid()) f.requestFocus();" in e and e.index("wireFocus();") < e.index("homeGrid()"))
+s = body("    private void showApps(List<App> all, String[] wanted, int gen) {")
+seen = "keepPkg = FocusKeep.seen(keepPkg, cardByPkg.containsKey(keepPkg), homeGrid());"
+check("R-768: …nor when the save has built the rows again: an app only the hidden grid has is not asked for, the first favourite takes the focus",
+      seen in s and s.index("dockRow.addView(tile") < s.index(seen) < s.index("focusPkgAfter = keepPkg;") < s.index("(keepPkg == null || cardByPkg.containsKey(keepPkg))"))
+p = body("    private void applyPendingFocus() {")
+check("R-768: …and a look or its preview never gives the focus to a tile of the grid it hides",
+      "if (gridCards.contains(c) && !homeGrid()) c = dockCards.isEmpty() ? null : dockCards.get(0);" in p and p.index("!homeGrid()") < p.index("c.requestFocus();"))
 check("the start focus is the first favourite when nothing was focused before",
       "else if (!dockCards.isEmpty()) dockCards.get(0).requestFocus();" in main)
 sys.exit(1 if failed else 0)

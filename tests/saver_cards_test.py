@@ -2,7 +2,7 @@
 """The screensaver's save of the home cards (SaverReceiver.set, which the phone page reaches through ConfigProvider) on a plain JVM against
 Robolectric's android-all jar: a card, then «بدون» (none), three cards, the empty string, a card, none again: each is what is stored.
 The owner's TV test twice said «بدون» from the phone page did not reach the TV; this keeps the screensaver's half of that path honest. And «كنبة»'s cards and scenery: its own at first, the person's
-whenever they chose, all put back by «شكلك المعتاد» (LAYOUT.md §10).
+whenever they chose, all put back by «شكلك المعتاد» (LAYOUT.md §10). R-774: what the person changed on a ready look comes back when it is chosen again.
 Needs javac and the cached android-all jar (the one tests/android_compile.sh keeps; SKIP without either, never a failure).
 Run: python3 tests/saver_cards_test.py"""
 import os
@@ -32,7 +32,7 @@ out = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8"
 lines = [l for l in out.splitlines() if l.startswith(("PASS ", "FAIL "))]
 print("\n".join(lines))
 bad = [l for l in lines if l.startswith("FAIL ")]
-if len(lines) != 16 or bad:
+if len(lines) != 38 or bad:
     print("FAIL every step of the sequence ran and passed", out[-300:])
     sys.exit(1)
 print("ALL PASS")

@@ -176,6 +176,7 @@ screen's height, and lives in **one file with no Android in it**, `CouchPlan` (t
 | **The greeting / the button** | 28 at the start side; one round button of 72 at the end side, the others come out beside it | `CouchHome`, `PillBar.couch` |
 | **The cards** | one row, three at most, 128 high, 28 between, radius 28, their foot 242 over the screen's | `CouchPlan.card`, `cardLeft` |
 | **The tray** | icons of 112 (radius 28), 26 between, 28 and 22 inside, radius 44, 54 from the foot; settings and all apps last; more than eleven scroll | `CouchPlan.tray` |
+| **The rows under it** (▼) | from 186 to 1734 like the tray, 24 between the cards; the focused row whole, its title and its app's name with it, 54 clear of the screen's edges; the clock leaves meanwhile | `CouchPlan.rowsY`, `CouchStage.away` |
 | **The focus** | 1.16, 8 up, a white ring of 4 outside the icon, the name under the tray; 240 ms | `MainActivity.couchFocus`, `CouchRing` |
 | **The settings** | two columns: a plain list of sections, rows of 86; the focus a white row | `CouchStyle` |
 
@@ -222,7 +223,7 @@ in **one file with no Android in it**, `TvosPlan` (the home), and in `TvosHub` (
 | **The card** | one at a time, words only, on the photo: a label (28), one strong line (84), one line (30), and up to five small columns; 316 from the top | `src/template.html` `#hero=1`, `HomeCard` |
 | **The dots** | 716: 9 wide, 26 for the card that shows, 12 between | `TvosPlan.dots` |
 | **The tray** | six tiles of 240 x 144 (radius 20), 36 between, 28 inside, 200 high at 752, radius 36 | `TvosPlan.TILE_W`, `TRAY_TOP` |
-| **The rest of the apps** | the same six columns, from 988; the page scrolls | `MainActivity` |
+| **The rest of the apps** | the same six columns, from 988; the page scrolls; under the rows by kind the list has its own title, like theirs | `MainActivity` |
 | **The focus** | a tile 1.14; the card gets the glass under its words; 240 ms | `TvosPlan.FOCUS`, `TvosHome.Plate` |
 | **The settings** | a list of 860 and a preview of 760; rows of 74 in groups; the focus a white row, 1.035 | `TvosHub` |
 

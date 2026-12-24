@@ -31,7 +31,7 @@ check("both keep their place at the end: re-added after a reorder, a new favouri
       "if (settingsBox != null) dockRow.addView(settingsBox);" in main and main.index("if (settingsBox != null) dockRow.addView(settingsBox);") < main.index("if (allAppsBox != null) dockRow.addView(allAppsBox);")
       and "if (settingsBox != null || allAppsBox != null) relayDock();" in main
       and "View endFirst = settingsBox != null && settingsBox.getParent() == dockRow ? settingsBox : allAppsBox;" in main)
-check("their names show under the bar while focused, as an app's", "f == allAppsCard || f == settingsCard" in main and 'else if (f == settingsCard) zoomName.setText(S.t("الإعدادات"));' in main)
+check("their names show under the bar while focused, as an app's", "f == allAppsCard || f == settingsCard" in main and 'f == settingsCard ? S.t("الإعدادات") : null;' in main and "zoomName.setText(said);" in main)
 lift = main[main.index("    private void applyLift() {"):]
 lift = lift[:lift.index("\n    }\n") + 6]
 check("the date centred just above the big clock's digits in «كنبة», with the cards in their row or «بدون» (the tester, build 654: with «بدون» it went up into the weather's column), the zone and prayer lines with it; otherwise no sideways move",

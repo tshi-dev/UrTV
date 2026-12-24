@@ -114,7 +114,7 @@ final class PhoneActions implements Actions {
         v.put("due", due);
         v.put("bf", 0);
         try {
-            boolean ok = app.getContentResolver().insert(android.net.Uri.parse("content://sa.urtv.screensaver.config/tasks"), v) != null;
+            boolean ok = sa.urtv.home.PhoneApps.saverIsOurs(app) && app.getContentResolver().insert(android.net.Uri.parse("content://sa.urtv.screensaver.config/tasks"), v) != null;
             if (ok) sa.urtv.home.ReminderScheduler.schedule(app);
             return ok ? Result.ok("task") : Result.fail("failed");
         } catch (RuntimeException e) {
@@ -177,7 +177,7 @@ final class PhoneActions implements Actions {
 
     private Bundle saver(String method, String arg, Bundle extras) {
         try {
-            return app.getContentResolver().call(SAVER, method, arg, extras);
+            return !sa.urtv.home.PhoneApps.saverIsOurs(app) ? null : app.getContentResolver().call(SAVER, method, arg, extras);
         } catch (RuntimeException e) {
             return null;   // the screensaver app is missing, older, or not signed with our key
         }

@@ -40,6 +40,19 @@ check("S1: a page is taken from the screensaver provider only when it is sa.urtv
       "providerIsOurs(c)" in page and "checkSignatures(c.getPackageName(), pi.packageName) == android.content.pm.PackageManager.SIGNATURE_MATCH" in page
       and 'FileGate.allowed(r.getUrl().getPath(), page == null ? null : Uri.parse(page).getPath())' in card and "WebResourceResponse fixed = served(activity, r, url);" in card
       and "WebResourceResponse fixed = HomeCard.served(activity, r, shown);" in side and "if (fixed != null) return fixed;" in side and "FileGate.allowed(r.getUrl().getPath(), pagePath)" in view and "403" in card and "403" in view)
+# R-785: found by reading the source, not by a list of names, so a new page with files on cannot be forgotten (the matches page was)
+makers = {f.name: text(f) for f in sorted((ROOT / "android").rglob("*.java")) if "setAllowFileAccess(true)" in text(f) or "new WebView(" in text(f) and f.name != "WebViews.java"}
+def gated(src):
+    """each web view client of the file asks the gate first in shouldInterceptRequest, and gives its answer"""
+    asks = src.split("WebResourceResponse shouldInterceptRequest(")[1:]
+    return bool(asks) and len(asks) == src.count("setAllowFileAccess(true)") and all(
+        ("served(" in a[:400] and "if (fixed != null) return fixed;" in a[:600]) or 'if ("file".equals(r.getUrl().getScheme()) && !FileGate.allowed(' in a[:300] for a in asks)
+check("S1 R-785: every page that may open files has the gate: the home's cards, the side cards, «بطاقاتك», the matches page and the screensaver",
+      sorted(makers) == ["CardsActivity.java", "HomeCard.java", "MatchesActivity.java", "ScreenView.java", "SideCards.java"] and all(gated(s) for s in makers.values()),
+      {n: gated(s) for n, s in makers.items()})
+mat = text(HOME / "MatchesActivity.java")
+check("R-785: the matches page's gate knows the address before the page is loaded, and reads it safely from the web view's own thread",
+      "HomeCard.served(MatchesActivity.this, r, page)" in mat and "private volatile String page;" in mat and "page = url; web.loadUrl(ScreenFit.page(web, url));" in mat and mat.count("loadUrl(") == 1)
 pc = text(SAVER / "PhotoCache.java")
 check("S4 S9 P6: a hosted photo that failed is an empty 404 (not null); a kept one is answered without the download lock, its time renewed at most once an hour",
       "notFound()" in pc and "private static final Object DOWNLOAD = new Object();" in pc and "if (kept(f)) return f;" in pc and "TOUCH_EVERY_MS" in pc and "static synchronized File hosted" not in pc)
@@ -47,7 +60,7 @@ rcv = text(SAVER / "SaverReceiver.java")
 check("S5: the update broadcast is finished in a finally; S11: putInt's answer is read", "finally { pending.finish(); }" in rcv and "if (!Settings.System.putInt(" in rcv)
 dream = text(SAVER / "ScreenDream.java")
 check("S6: the dream's page is built again only when the address it is opened with changed; S11: the renderer guards count with elapsedRealtime",
-      "if (new Prefs(c).screenUrl(c, false).equals(shownUrl)) return;" in dream and "currentTimeMillis" not in dream.split("private void gone")[1] and "SystemClock.elapsedRealtime()" in card and "SystemClock.elapsedRealtime()" in text(SAVER / "MainActivity.java"))
+      "if (new Prefs(c).stillPage(c, shownUrl)) return;" in dream and "currentTimeMillis" not in dream.split("private void gone")[1] and "SystemClock.elapsedRealtime()" in card and "SystemClock.elapsedRealtime()" in text(SAVER / "MainActivity.java"))
 cc = text(HOME / "ControlCenter.java")
 check("S8: the network tile reads one WifiInfo and any RuntimeException leaves the panel open", "WifiInfo info = wm == null ? null : wm.getConnectionInfo();" in cc and "catch (RuntimeException e) {   // S8" in cc)
 check("S11: the card's rectangle from the page is ignored when it has NaN, Infinity or an absurd number", "Float.isNaN(f) || Float.isInfinite(f) || Math.abs(f) > 20000f" in card)

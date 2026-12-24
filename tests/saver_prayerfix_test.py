@@ -20,6 +20,6 @@ check("F2: the broadcast is sent from the background thread, not the UI thread",
 load = (APP / "ContentFile.java").read_text(encoding="utf-8").split("synchronized void load(", 1)[1].split("}\n    }", 1)[0]
 check("F2: no loop: Kept.load keeps the value when the file's time and size did not move", "if (t == at && n == size) return;" in load)
 check("F2: the receivers (dream, preview) rebuild only when the address differs",
-      "screenUrl(c, false).equals(shownUrl)) return;" in (APP / "ScreenDream.java").read_text(encoding="utf-8")
-      and "screenUrl(this, false).equals(shownUrl)) return;" in (APP / "MainActivity.java").read_text(encoding="utf-8"))
+      "stillPage(c, shownUrl)) return;" in (APP / "ScreenDream.java").read_text(encoding="utf-8")
+      and "stillPage(this, shownUrl)) return;" in (APP / "MainActivity.java").read_text(encoding="utf-8"))
 sys.exit(1 if failed else 0)

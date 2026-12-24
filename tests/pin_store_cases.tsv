@@ -114,10 +114,48 @@ set	4321		ok
 verify	٤٣٢١	1	WRONG left=4 wait=0
 clear			ok
 set	4321		ok
-# a broken lock value is read as no tries; a clock set far back never waits longer than the last wait
+# a broken lock value is read as no tries
 corrupt			ok
 fails			0
 verify	4321	2	OK
-clock	1000	99999999999	900000
+# R-787: NOW is the time since the TV was started. A wait that began in an earlier start counts from the beginning of this one: not over at once, never longer than it was
+new			-
+boot	1		-
+set	4321		ok
+verify	0000	360000000	WRONG left=4 wait=0
+verify	0000	360000001	WRONG left=3 wait=0
+verify	0000	360000002	WRONG left=2 wait=0
+verify	0000	360000003	WRONG left=1 wait=0
+verify	0000	360000004	WRONG left=0 wait=60000
+wait	360030004		30000
+boot	2		-
+wait	0		60000
+verify	4321	20000	LOCKED wait=40000
+wait	59999		1
+# once this start has lasted as long as the wait, it is over for good, also when it has lasted as long as the earlier one had when the lock was made
+wait	60000		0
+wait	360000004		0
+wait	360000010		0
+verify	0000	61000	WRONG left=4 wait=0
+verify	0000	62000	WRONG left=3 wait=0
+verify	0000	63000	WRONG left=2 wait=0
+verify	0000	64000	WRONG left=1 wait=0
+verify	0000	65000	WRONG left=0 wait=300000
+# started again early in the wait: the same wait from the beginning, however often
+boot	3		-
+wait	30000		270000
+boot	4		-
+wait	30000		270000
+wait	70000		230000
+wait	300000		0
+verify	4321	300000	OK
+fails			0
+# the record of an older version (it ended by the TV's clock): counted from this start too, so never endless
+old	1000	5	59000
+old	61000	5	0
+old	10000	15	890000
+old	900000	15	0
+old	900000	7	0
+fails			7
 # two records of one PIN differ (salted), each checks, another PIN does not
 same	1234	1235	true
