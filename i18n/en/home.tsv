@@ -216,7 +216,7 @@
 رفض	Deny
 سماح	Allow
 ما فيه رمز جاهز.	No code is ready.
-الرمز انكتب غلط خمس مرات، فما نستقبل جوال جديد الآن. الجوال المتصل يكمل عادي. إذا تبي تضيف جوال، أوقف التحكم وشغّله من جديد.	The code was entered wrong five times, so no new phone can connect now. The connected phone goes on as usual. To add a phone, stop phone control and start it again.
+الرمز انكتب غلط خمس مرات، ووقّفنا إضافة الجوالات. الجوال المتصل شغّال مثل ما هو. تبي تضيف جوال؟ أوقف التحكم وشغّله من جديد.	The code was entered wrong five times, so adding phones is off. The connected phone goes on as usual. To add a phone, stop phone control and start it again.
 افتح هذا العنوان في متصفح الجوال	Open this address in your phone’s browser
 واكتب هذا الرمز	and type this code
 أو امسح الرمز بكاميرا الجوال	Or scan the code with your phone’s camera

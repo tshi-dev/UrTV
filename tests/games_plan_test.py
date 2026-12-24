@@ -30,4 +30,13 @@ check("R-926: no time bar is drawn when there is no time (its share of nothing i
 check("R-926: the hive with no time offers no turn to the other team, which only comes when the time ends", 'c.hide("steal", HiveGame.SECONDS[c.picked("time")] == 0)' in lh and "onChips(chips);" in lh)
 check("R-926: with phones and no time the answers are still seen: five boxes, the missing word and the hive ask the phones before or without the clock",
       "screen == Screen.WRITING && (clock.running() || clock.total() == 0)" in kh and mwa.index("phones.room.typed(game.turn)") < mwa.index("|| !clock.running()) return;") and lh.index("phones.room.firstReplied()") < lh.index("game.tick();"))
+
+# ---- R-929: plain lines
+home = dict(l.split("\t")[:2] for l in (ROOT / "i18n/en/home.tsv").read_text(encoding="utf-8").splitlines() if "\t" in l)
+shown = reg + src("QuizGamesActivity.java") + src("Words.java") + (ROOT / "docs/mockups/howto/TEXTS.md").read_text(encoding="utf-8")
+phone = (ROOT / "android/launcher/src/main/java/sa/urtv/home/PhoneActivity.java").read_text(encoding="utf-8")
+stiff = ("من يكملها؟", "أكمل الآية", "باختيار تمامها", "فما نستقبل جوال جديد", "المتصل يكمل عادي")
+check("R-929: the stiff lines are gone from the games' list, the page of the rules and the phone's page, and from the English table", not [w for w in stiff if w in shown + phone or any(w in k for k in list(tsv) + list(home))], [w for w in stiff if w in shown + phone])
+line = next(k for k in home if k.startswith("الرمز انكتب غلط خمس مرات، "))
+check("R-929: the phone's page still says all of it: five wrong codes, no new phone, the connected one goes on, and what to do", line in phone and all(w in line for w in ("إضافة الجوالات", "الجوال المتصل", "أوقف التحكم وشغّله من جديد")) and "five times" in home[line])
 sys.exit(1 if failed else 0)

@@ -764,7 +764,7 @@
 خمس خانات	Five Boxes
 حرف واحد، وخانة لكل من حيوان ونبات وجماد وبلاد واسم	One letter, five boxes: animal, plant, object, country, name
 الكلمة المفقودة	Missing Word
-جملة ناقصة كلمة، من يكملها؟	A sentence with one word missing. Who can finish it?
+جملة ناقصها كلمة، مين يعرفها؟	A sentence with one word missing. Who knows it?
 الكل يعرف الكلمة إلا واحد، مين؟	Everyone knows the word but one. Who is it?
 مثّل الكلمة وفريقك يخمّنها	Act the word and your team guesses it
 خلية الحروف	Letter Hive
@@ -1375,7 +1375,7 @@
 الدور %s من %s	Turn %s of %s
 خمّنوا: %s	Guessed: %s
 صح! %s	Right! %s
-أكمل الآية من أربعة خيارات	Finish the verse from four choices
+اختاروا تكملة الآية من أربعة	Finish the verse from four choices
 اختاروا تمام الآية من جوالاتكم	Pick the end of the verse on your phones
 اختر تمام الآية	Pick the end of the verse
 تمام الآية	The end of the verse
@@ -1541,7 +1541,7 @@
 بالليل الكل يختار واحد من جواله: الذيب ياخذه، والحارس يحميه، وقصّاص الأثر يسأل هو ذيب ولا لا، والباقي يخمّن.	At night everyone picks someone: the wolf takes them, the guard protects them, the tracker asks if they are a wolf, the rest guess.
 الصباح تعرفون مين راح وتتكلمون 90 ثانية. إذا كنتم 3 أو 4 فأول ليلة ما ياخذ الذيب أحد.	In the morning you learn who is gone and talk for 90 seconds. With 3 or 4 players the wolf takes nobody the first night.
 ثم تصوّتون من جوالاتكم، والتعادل ما يطلّع أحد.	Then vote on your phones; a tie sends nobody away.
-أكمل الآية باختيار تمامها من أربعة.	Finish the verse by picking its end from four.
+تطلع لكم آية، واختاروا تكملتها من أربعة.	A verse comes up, and you pick its ending from four.
 احسب المسألة قبل الباقين.	Work out the sum before the others.
 فكّروا وحلّوا اللغز قبل الباقين.	Think and solve the puzzle before the others.
 طريقة اللعب	How to play

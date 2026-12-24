@@ -178,7 +178,7 @@ Every text is written from the game's real rules: its SPEC (`games/<id>/SPEC.md`
 **النهاية** كل واحد يرسم مرة أو مرتين، ويفوز الأعلى. / Everyone draws once or twice, and the highest score wins.
 
 ## 17. كمّل الآية (Finish the Verse)
-**الهدف** أكمل الآية باختيار تمامها من أربعة. / Complete the verse by picking its ending from four.
+**الهدف** تطلع لكم آية، واختاروا تكملتها من أربعة. / A verse comes up, and you pick its ending from four.
 **كيف تلعب**
 1. اختاروا ريموت واحد أو جوالات، ومن يلعب: لحالي أو فرق أو أفراد. / Pick one remote or phones, and who plays: on your own, teams or individuals.
 2. بريموت واحد السؤال لفريق واحد بالدور: زر اختيار يحدد الجواب، ومرة ثانية يأكده. / With one remote the question belongs to one team in turn: OK marks the answer, OK again confirms it.
