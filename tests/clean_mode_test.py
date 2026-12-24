@@ -80,7 +80,7 @@ check("home: no way into the markets, matches or games pages while it is on", "i
       and "if (!cleanShown) guarded(ParentalPolicy.WIDGET_MATCHES" in main and "if (!cleanShown) launchGuarded(ParentalPolicy.WIDGET_MATCHES" in main)
 tick = body(main, "private void updateClock(ConfigSnapshot cfg)")
 check("on or off: the home is built again, once, as a start builds it, before anything of this one is touched, so off is the very home there was (not one put back piece by piece)",
-      "private boolean otherHome(String layout) { return CleanMode.shown(this) != cleanShown || cleanShown && !LightStart.on() && layout != null && CleanKeep.masks(CleanMode.look(this), layout) != cleanOwn; }" in main and -1 < tick.find("if (otherHome(cfg == null ? null : cfg.homeLayout)) {") < tick.index("simple(cfg)") and "if (!cleanAsked) { cleanAsked = true; recreate(); }\n            return;" in tick
+      "private boolean otherHome(String layout) { return Guests.on(this) != (guests != null) || CleanMode.shown(this) != cleanShown || cleanShown && !LightStart.on() && layout != null && CleanKeep.masks(CleanMode.look(this), layout) != cleanOwn; }" in main and -1 < tick.find("if (otherHome(cfg == null ? null : cfg.homeLayout)) {") < tick.index("simple(cfg)") and "if (!cleanAsked) { cleanAsked = true; recreate(); }\n            return;" in tick
       and clean.split("{\n", 1)[1].lstrip().startswith("if (!cleanShown) return;") and main.count("cleanShown = ") == 1 and "cleanShown = CleanMode.shown(this);" in main and "static boolean shown(Context c) { return LightStart.on() || on(c); }" in mode and main.count("cleanOwn = ") == 1 and "cleanOwn = cleanShown && !k.simple;" in main)
 check("▲ from the apps never lands on a button in a row the mask hid", "(pillBar == null || pillBar.getVisibility() == View.VISIBLE) && p.getVisibility() == View.VISIBLE" in body(main, "private boolean onTopRow(View p)"))
 
@@ -106,7 +106,7 @@ if not shutil.which("javac"):
 cfg = src("ConfigSnapshot.java")
 top = cfg[cfg.index("final class ConfigSnapshot {"):cfg.index("    private ConfigSnapshot(String fragment, ")]
 top = "\n".join(l for l in top.split("\n") if "Uri.parse" not in l) + body(cfg, "    private ConfigSnapshot(String fragment, ") + body(cfg, "    ConfigSnapshot withLook(") + body(cfg, "    private ConfigSnapshot with(ConfigSnapshot c)") \
-    + "    boolean simple, still; private boolean weatherLine;\n" + body(cfg, "    ConfigSnapshot simple(boolean weather, boolean scenes)")
+    + "    boolean simple, still; private boolean weatherLine; private ConfigSnapshot whole;\n" + body(cfg, "    ConfigSnapshot simple(boolean weather, boolean scenes)")
 PRESETS = re.findall(r'"([a-z]+)"', prefsj.split("String[] PRESETS = {")[1].split("}")[0])
 RUN = """package sa.urtv.home;
 import java.lang.reflect.Field;

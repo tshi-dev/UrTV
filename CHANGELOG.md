@@ -5,6 +5,7 @@ Newest first. `next` is where changes land first; a release is what was tested t
 ## 4.5 (قيد العمل)
 
 - **العدّ التنازلي صار يعدّ للراتب وحساب المواطن:** تشغّل اللي تبيه منها، ومعها إجازات المدارس وتاريخك أنت، كلها سوا. الأقرب كبير ومعه خط رفيع يبيّن كم راح من الانتظار، والباقي سطور تحته. الراتب يوم ٢٧ أو اليوم اللي تختاره، وحساب المواطن يوم ١٠، وإذا جا جمعة ينزل الخميس وإذا جا سبت ينزل الأحد. ينحسب في التلفزيون بدون نت وبدون أي مبلغ. من بطاقاتك، موافق على بطاقة العدّ التنازلي. (The countdown card now counts to payday, the 27th or your own day, and to Citizen Account on the 10th, beside the school breaks and your own date, all at once: the nearest one big with a thin line of the wait, the others under it. A Friday goes to Thursday, a Saturday to Sunday.)
+- **وضع الضيوف:** ضغطة من مركز التحكم أو من جوالك، وشاشتك ترحّب بهم: مربع الواي فاي يصوّرونه ويتصلون، والألعاب جاهزة، وصورك ومهامك ومحفظتك واسمك تختفي من الشاشة الرئيسية وشاشة التوقف. الشبكة تكتبها مرة وتبقى في تلفزيونك وبس. وإذا راحوا ضغطة ويرجع كل شي مثل ما كان، وإذا نسيته يسألك الصباح مرة. (Guests mode: one press and the home welcomes them, with the Wi-Fi as a code they scan and the games at hand, while your photos, tasks, portfolio and name are away. One press brings it all back.)
 
 ## 4.4
 

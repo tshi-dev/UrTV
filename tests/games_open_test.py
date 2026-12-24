@@ -18,7 +18,7 @@ hub = (ROOT / "android/app/src/main/java/sa/urtv/screensaver/YourTvHubActivity.j
 body = home.split("private void openOurSettings(boolean orTvSettings, String window) {")[1].split("\n    }\n")[0]
 win = body.split("Intent i = ")[0]
 
-check("the control center's «الألعاب» asks for the games window", 'openGames() { MainActivity.this.openOurSettings(false, "games"); }' in home)
+check("the control center's «الألعاب» asks for the games window", 'openGames() { if (guests != null) guestGames(); else MainActivity.this.openOurSettings(false, "games"); }' in home)
 check("a window asked for: the hub gets it as the extra «open»", 'hub.putExtra("open", window)' in win, win)
 check("a window asked for starts a fresh task (an open settings or preview never comes back instead)",
       "FLAG_ACTIVITY_NEW_TASK" in win and "FLAG_ACTIVITY_CLEAR_TASK" in win, win)

@@ -89,6 +89,14 @@ public final class PhoneRun {
             return m;
         }
         @Override public Map<String, Object> update(String op) { calls.add("update:" + op); Map<String, Object> m = new LinkedHashMap<>(); m.put("status", "idle"); return m; }
+        /** 4.5 «وضع الضيوف»: what the TV keeps (GuestsWifi) and what it says (GuestsNow: on or off, and that there is one) */
+        String[] net;
+        @Override public Map<String, Object> guests() { Map<String, Object> m = new LinkedHashMap<>(); m.put("on", false); m.put("wifi", net != null); return m; }
+        @Override public Result guestsWifi(String name, String password, boolean open, boolean hidden) {
+            calls.add("guestsWifi");
+            net = name == null ? null : new String[] {name, password, open + "", hidden + ""};
+            return Result.ok(name == null ? "cleared" : "saved");
+        }
         /** the TV's «محفظتي» window (Portfolio.editing): the tab open on the TV, or «أسهل من الجوال» */
         boolean editing;
         @Override public Map<String, Object> portfolio() {
@@ -234,6 +242,7 @@ public final class PhoneRun {
         controller();
         remoteV2();
         portfolio();
+        guests();
         hardening43();
         System.out.println(failed == 0 ? "ALL PASS" : failed + " FAILED");
         System.exit(failed == 0 ? 0 : 1);
@@ -243,6 +252,38 @@ public final class PhoneRun {
      * «محفظتي» (docs/PROPOSALS-NOV2.md §7): the holdings go only to a paired phone, and only while the TV is editing them; a save is checked by
      * Schema first; /m (the page) needs no session, like /p, and carries no holding.
      */
+    /** 4.5 «وضع الضيوف»: its Wi-Fi goes to the TV behind the session and the family PIN, and no answer of the server ever has it back */
+    static void guests() throws Exception {
+        Env e = started();
+        String name = "Guest;net, \"1\"", pw = "sup3r:secret\\pw";
+        String body = "{\"op\":\"wifi\",\"name\":\"Guest;net, \\\"1\\\"\",\"password\":\"sup3r:secret\\\\pw\",\"open\":false,\"hidden\":true}";
+        check("guests: no session, no answer and nothing kept", send(e, "GET", "/api/guests", null).status == 401 && send(e, "POST", "/api/guests", body).status == 401 && e.actions.net == null, "");
+        String sess = pair(e);
+        List<String> said = new ArrayList<>();
+        Reply before = authed(e, "GET", "/api/guests", null, sess), kept = authed(e, "POST", "/api/guests", body, sess), after = authed(e, "GET", "/api/guests", null, sess);
+        check("guests: the network arrives as it was typed", kept.status == 200 && e.actions.net != null && e.actions.net[0].equals(name) && e.actions.net[1].equals(pw) && e.actions.net[2].equals("false") && e.actions.net[3].equals("true"), kept.body);
+        check("guests: the page is told on or off and that there is a network, and nothing else", Boolean.FALSE.equals(before.json().get("wifi")) && Boolean.TRUE.equals(after.json().get("wifi"))
+            && after.json().keySet().equals(new java.util.LinkedHashSet<String>(Arrays.asList("ok", "on", "wifi"))), after.body);
+        for (Reply r : new Reply[] {before, kept, after, authed(e, "GET", "/api/state", null, sess), authed(e, "GET", "/api/apps", null, sess), authed(e, "GET", "/api/family", null, sess), send(e, "GET", "/g", null)}) said.add(r.head + r.body);
+        String all = said.toString();
+        check("guests: no answer has the name or the password", !all.contains("Guest;net") && !all.contains("sup3r") && !all.contains("secret"), "");
+        e.actions.calls.clear();
+        String[] bad = {"{\"op\":\"wifi\"}", "{\"op\":\"wifi\",\"name\":\"\"}", "{\"op\":\"wifi\",\"name\":\"a\\nb\"}", "{\"op\":\"wifi\",\"name\":\"a\",\"password\":5}", "{\"op\":\"wifi\",\"name\":\"a\",\"open\":\"yes\"}",
+            "{\"op\":\"clear\",\"name\":\"a\"}", "{\"op\":\"show\"}", "{\"op\":\"wifi\",\"name\":\"a\",\"more\":1}", "{\"op\":\"wifi\",\"name\":\"" + "a".repeat(33) + "\"}"};
+        StringBuilder let = new StringBuilder();
+        for (String b : bad) if (authed(e, "POST", "/api/guests", b, sess).status == 200) let.append(b);
+        check("guests: a wrong request does nothing", let.length() == 0 && e.actions.calls.isEmpty(), let.toString());
+        check("guests: forgotten again", "cleared".equals(authed(e, "POST", "/api/guests", "{\"op\":\"clear\"}", sess).json().get("result")) && e.actions.net == null, "");
+        e.ctl.setPinGate(new PinGate() {
+            @Override public boolean required() { return true; }
+            @Override public boolean verify(String pin) { return "1234".equals(pin); }
+        });
+        Reply none = authed(e, "POST", "/api/guests", body, sess), wrong = authed(e, "POST", "/api/guests", body.replace("{\"op\"", "{\"pin\":\"0000\",\"op\""), sess);
+        check("guests: with a family PIN the network is changed only with it", none.status == 403 && "pin_required".equals(none.json().get("error")) && wrong.status == 403 && "pin_wrong".equals(wrong.json().get("error")) && e.actions.net == null, none.body + wrong.body);
+        check("guests: and with it, it is", authed(e, "POST", "/api/guests", body.replace("{\"op\"", "{\"pin\":\"1234\",\"op\""), sess).status == 200 && e.actions.net != null, "");
+        e.ctl.stop("owner");
+    }
+
     /** 4.3 S2 and S11: a throwing session-end callback never keeps the server up; an answered pairing request the phone never reads expires. */
     static void hardening43() throws Exception {
         Env e = started();

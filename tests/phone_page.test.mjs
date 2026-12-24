@@ -756,18 +756,21 @@ for (const scheme of ['dark', 'light']) for (const w of [320, 360]) await T(`on 
   const box = sel => p.evaluate(sel => [...document.querySelectorAll(sel)].map(e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e);
     return { href: e.getAttribute('href'), w: b.width, h: b.height, l: b.left, r: b.right, radius: c.borderTopLeftRadius, svg: e.querySelectorAll('svg').length, text: e.textContent, deco: c.textDecorationLine, chev: getComputedStyle(e, '::after').width }; }), sel);
   const card = await p.evaluate(() => { const c = document.getElementById('msgCard'); return { head: c.querySelector('h2').textContent, kids: [...c.children].map(e => e.id || e.className), ph: document.getElementById('msgT').placeholder, in: c.closest('#t-remote') !== null }; });
-  check(`${scheme} ${w}: one card «على الشاشة» on the remote tab: heading, the field, the button, then four rows (4.4: «الأذان لكل صلاة» and «صوتياتي»)`, card.in && card.head === 'على الشاشة' && card.kids.join() === 'ch,msgT,msgGo,rw,rw,aRw,rw' && card.ph === 'اكتب رسالة للتلفزيون', JSON.stringify(card));
+  check(`${scheme} ${w}: one card «على الشاشة» on the remote tab: heading, the field, the button, then four rows (4.4: «الأذان لكل صلاة» and «صوتياتي») and 4.5's «وضع الضيوف»`, card.in && card.head === 'على الشاشة' && card.kids.join() === 'ch,msgT,msgGo,gst,rw,rw,aRw,rw' && card.ph === 'اكتب رسالة للتلفزيون', JSON.stringify(card));
   const rows = await box('#msgCard a.rw');
   check(`${scheme} ${w}: «ارسم» opens /d, «صوري» /u, «الأذان لكل صلاة» /y and «صوتياتي» /a, each with its icon, label, short line and chevron`, rows.length === 4 && rows[0].href === '/d' && rows[1].href === '/u' && rows[2].href === '/y' && rows[3].href === '/a' && rows[0].text === 'ارسماكتب بإصبعك على الشاشة' && rows[1].text === 'صوريخلفيات وصور التلفزيون' && rows[2].text === 'الأذان لكل صلاةصوت وشاشة' && rows[3].text === 'صوتياتيأدعية وأذاني' && rows.every(r => r.svg === 1 && r.chev === '8px' && r.deco === 'none'), JSON.stringify(rows));
   check(`${scheme} ${w}: the rows are 56 px, one line each, as wide as the field, 16 px corners`, rows.every(r => r.h >= 56 && r.h < 60 && r.radius === '16px' && r.l >= 0 && r.r <= w) && Math.abs(rows[0].w - (await box('#msgT'))[0].w) < 1, JSON.stringify(rows));
   await p.fill('#msgT', '  أهلًا  بكم '); await p.click('#msgGo');
   await until(() => posts(S, '/api/message').length === 1);
   check(`${scheme} ${w}: the message still goes as before (/api/message {text})`, posts(S, '/api/message')[0].body.text === 'أهلًا بكم');
+  await p.click('#gst');
+  await until(() => posts(S, '/api/launch').length === 1);
+  check(`${scheme} ${w}: 4.5 «وضع الضيوف» is one press: /api/launch {target:'@guests'}`, posts(S, '/api/launch')[0]?.body.target === '@guests');
   await tab(S, 'settings');
   const two = await box('#t-settings .q button'), wallet = await box('#t-settings > a.rw');
   check(`${scheme} ${w}: light/dark and the language are two real buttons, 52 px, icon and label, side by side`, two.length === 2 && two.every(b => b.h >= 52 && b.w >= 120 && b.svg === 1 && b.radius === '16px') && Math.abs(two[0].w - two[1].w) < 1
     && two[0].text === (scheme === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح') && two[1].text === 'English', JSON.stringify(two));
-  check(`${scheme} ${w}: «محفظتي» is a full row to /m`, wallet.length === 1 && wallet[0].href === '/m' && wallet[0].text === 'محفظتي' && wallet[0].h >= 56 && wallet[0].w >= w - 33 && wallet[0].svg === 1, JSON.stringify(wallet));
+  check(`${scheme} ${w}: «محفظتي» is a full row to /m, and 4.5's «واي فاي الضيوف» one to /g`, wallet.length === 2 && wallet[1].href === '/g' && wallet[1].text === 'واي فاي الضيوف' && wallet[1].h >= 56 && wallet[1].svg === 1 && wallet[0].href === '/m' && wallet[0].text === 'محفظتي' && wallet[0].h >= 56 && wallet[0].w >= w - 33 && wallet[0].svg === 1, JSON.stringify(wallet));
   const page = await p.evaluate(() => ({ lnk: document.querySelectorAll('.lnk').length, bare: [...document.querySelectorAll('a')].filter(a => !a.classList.contains('rw')).length, sw: document.documentElement.scrollWidth, pills: [...document.querySelectorAll('.rw, .q button')].filter(e => e.getBoundingClientRect().height > 0 && parseFloat(getComputedStyle(e).borderTopLeftRadius) * 2 >= e.getBoundingClientRect().height).length }));
   check(`${scheme} ${w}: no bare text link left, no pill shape among the new controls, no sideways scroll`, page.lnk === 0 && page.bare === 0 && page.pills === 0 && page.sw <= w, JSON.stringify(page));
   await S.ctx.close();

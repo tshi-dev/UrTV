@@ -35,7 +35,7 @@ check("…put in or taken out every time the control centre's place is (a return
       main.index("applyKidsExit();") < main.index("boolean want = centerWanted(), has = centerPill.getParent() == pillRow;"))
 check("…always shown, never behind the row's closed state (one of its main buttons)", "right.mains(centerPill, phonePill, kidsExitPill);" in main)
 check("the phone: «@parental» is a tool the page may ask for, the one the home opens even in kids mode, «الرقابة الأبوية» on the TV",
-      '"@parental"}' in schema and '!"@parental".equals(t) && Parental.state(this).kids' in main and 'case "@parental": openParental(); break;' in main)
+      '"@parental", "@guests"}' in schema and '!"@parental".equals(t) && Parental.state(this).kids' in main and 'case "@parental": openParental(); break;' in main)
 for name, page, words in (("Arabic", ar, "الخروج من وضع الأطفال"), ("English", en, "Leave kids mode")):
     check(f"the phone page ({name}): the button while kids mode is on and only then, asking for «@parental»",
           f'<button id="kidsOut" class="wide hidden">{words}</button>' in page and "$('kidsOut').classList.toggle('hidden', !fam.kids);" in page

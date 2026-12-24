@@ -119,6 +119,13 @@ ph = text(ROOT / "android/launcher/src/main/assets/phone/photos.html")   # 4.4: 
 used_ph = {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", ph) if u in ("/api/photos", "/api/photo_del", "/api/photo_thumb/")}
 bk = text(ROOT / "android/launcher/src/main/assets/phone/backup.html")   # 4.4 «نسخة احتياطية» (/b): its file comes from /api/backup (its restore is a raw route)
 used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", bk) if u == "/api/backup"}
+gu = text(ROOT / "android/launcher/src/main/assets/phone/guests.html")   # 4.5 «وضع الضيوف» (/g): the guests' Wi-Fi typed on the phone
+used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", gu) if u == "/api/guests"}
+check("guests.html builds no HTML from data, has one script with the nonce, sends the session the same way, takes the token out of the address bar before pairing and keeps nothing typed",
+      not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|setTimeout\(\s*['\"]", gu)
+      and gu.count("<script") == 1 and '<script nonce="__NONCE__">' in gu and "'X-UrTV-Session'" in gu and "credentials: 'same-origin'" in gu
+      and gu.index("history.replaceState") < gu.index("pairToken(m[1])") and "localStorage.setItem" not in gu and "$('pw').value = ''" in gu
+      and [k for k in re.findall(r"sessionStorage\.setItem\('([a-z]+)'", gu)] == ["urtv"], "")
 used = set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", page)) | set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", pf)) | set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", text(ROOT / "android/launcher/src/main/assets/phone/adb.html"))) | set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", au)) | used_ph   # 4.4 beta 3: + the pairing code page (adb.html)
 check("every call of the page (and of portfolio.html and audio.html) is an endpoint the server has, and the reverse", used == served, (used ^ served))
 check("the page says plainly what it cannot do: keys to other apps, and text outside our screens",

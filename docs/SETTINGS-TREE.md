@@ -574,6 +574,9 @@ the phone page's key, «مركز التحكم» the control centre's row that op
 ——— أقل تقييم [الرئيسية وشاشة التوقف]
     مثال للوكيل: optimize/saver.sh minrating 7
 — العائلة والجوال
+—— وضع الضيوف [الرئيسية وشاشة التوقف]
+   إجراء أو شاشة من التلفزيون (ما فيه قيمة يضبطها أمر)
+   مركز التحكم: guests
 —— الرقابة الأبوية [كل التلفزيون]
    مثال للوكيل: optimize/dock.sh pin set 1234  (4 digits; sets or changes it, never printed back)
 —— تصفية المواقع [كل التلفزيون]

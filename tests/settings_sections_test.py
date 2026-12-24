@@ -64,7 +64,7 @@ check("the places of the findability review (4.4 beta 4): the clock's look and t
       and "place" not in by and "buttons" not in by and all(n in by["apps"] for n in ("مركز التحكم", "التطبيقات المخفية", "زر يوتيوب في الريموت"))
       and all(n in by["content"] for n in ("التصنيفات", "اللغات", "مسلسلات مختارة", "أقل تقييم"))
       and all(n in by["apps"] for n in ("تطبيقات في الشريط", "ترتيب كل التطبيقات", "قفل التطبيقات"))
-      and sorted(by["family"]) == sorted(["الرقابة الأبوية", "تصفية المواقع", "الجوالات المسموح لها"]), {k: len(v) for k, v in by.items()})
+      and sorted(by["family"]) == sorted(["وضع الضيوف", "الرقابة الأبوية", "تصفية المواقع", "الجوالات المسموح لها"]), {k: len(v) for k, v in by.items()})
 check("the Hijri shift is a row (it was a shell command only), in «اللغة»", 'row("فرق التاريخ الهجري"' in st and "فرق التاريخ الهجري" in by["lang"])
 check("search: a typed word finds the row by its name (الأذان first), by an alias (صوت → الأذان), by its section's name",
       search["الأذان"][0][0] == "الأذان" and ["الأذان", "pray"] in search["صوت"] and ["الجوالات المسموح لها", "family"] in search["جوال"] and ["فرق التاريخ الهجري", "lang"] in search["هجري"]
