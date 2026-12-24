@@ -199,6 +199,23 @@ await seen('a weak TV', '2027-02-19', 300, ON + '&lowram=1', up('iftar'));
   check('while the adhan sounds its bar is over the calm line, a card over both, the night\'s dimmer over all', z[0] === false && z[1] < z[2] && z[2] < z[3] && z[3] < z[4], z.join());
   await o.ctx.close();
 }
+{   // R-825: the third box and the family's khatma, asked of the app
+  const native = n => `window.UrtvNative = {khatmaNext: () => '${n}'};`;
+  for (const [n, want, what] of [['7', 'ختمة البيت=الجزء ٧', 'a khatma runs: its next part nobody has read'], ['', 'ورد اليوم=الجزء ١٢', 'none runs (or guests are there): the day\'s part'], ['31', 'ورد اليوم=الجزء ١٢', 'a word that is no part: the day\'s']]) {
+    const o = await open(await at('2027-02-19', 300), ON, { native: native(n) }), r = await o.read();
+    check(what, r && r.b[2] === want, JSON.stringify(r));
+    if (n === '7') await shot(o, 'saver-iftar-khatma-ar-1080');
+    await o.ctx.close();
+  }
+}
+{   // R-826: the source's own times come while it counts: the digits and the words follow
+  const o = await open(await at('2027-02-19', 300), ON), a = await o.read();
+  await o.p.evaluate(() => { const x = PRAYERS.find(q => q.key === 'Maghrib'); x.mi += 2; if (x.mi > 59) { x.mi -= 60; x.h++; } });
+  await o.tick(1000);
+  const b = await o.read();
+  check('two minutes later in the source: two minutes more, and the adhan\'s new time under them', a.n === '٠٥:٠٠' && b.n === '٠٦:٥٩' && a.a !== b.a && /^أذان المغرب ٥:٥/.test(b.a), JSON.stringify([a.n, a.a, b.n, b.a]));
+  await o.ctx.close();
+}
 {   // 4.5: one full page at a time. On the last evening the countdown and its calm line are first; the Eid's greeting comes the moment they have gone
   const eid = o => o.p.evaluate(() => { const e = document.querySelector('body > .eid'); return e ? e.querySelector('.eid-title').textContent : ''; });
   for (const [date, said, which] of [['2027-03-08', '2027-03-09', 'the 29th, and they said the Eid is tomorrow'], ['2027-03-09', '2027-03-10', 'the 30th they said they fast']]) {

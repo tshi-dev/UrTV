@@ -78,7 +78,7 @@ final class EidHome {
         if (near(day, shift)) try { sun = EidTimes.today(a, cfg.placeFragment(), cfg.placeTicket()); } catch (RuntimeException ignored) { }   // the rest of the year nothing is worked out
         now = Eid.now(a, day, minute, sun[1], sun[2], shift);
         if (day != swept && !host.io().isShutdown()) { swept = day; host.io().execute(() -> EidGiftsActivity.forget(a, day)); }   // «العيدية» is its day's only
-        if (now.what == EidRule.NONE) { down(); return; }
+        if (now.what == EidRule.NONE || IftarPlan.clockOff(cfg.fragment)) { down(); return; }   // a wrong clock: no greeting and no question, as on the screensaver
         if (now.what == EidRule.ASK) { down(); question(day); return; }
         boolean quiet = fresh || SystemClock.uptimeMillis() - keyAt > BUSY_MS;
         if (screen == null && !(Eid.greets(a, now) && quiet && host.free(fresh))) { fresh = false; return; }

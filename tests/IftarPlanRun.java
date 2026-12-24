@@ -52,6 +52,15 @@ public final class IftarPlanRun {
         out("a number that is not offered is off, a time that is none is «بعد العشاء»", IftarPlan.lead("iftar=600") == 0 && IftarPlan.lead("iftar=-5") == 0 && IftarPlan.suhoor("suhoor=x") == 0
                 && IftarPlan.taraweeh("taraweeh=24:00").isEmpty() && IftarPlan.taraweeh("taraweeh=8:15").isEmpty() && IftarPlan.taraweeh("taraweeh=20:60").isEmpty());
 
+        // R-826: the day that was read is kept for its minute only: a source's times that come later are in the countdown at the next one, as in the adhan's alarm
+        long m = maghrib - 5 * 60_000L;
+        String kept = IftarPlan.kept(m, "Asia/Riyadh", 0, on);
+        out("the day is kept within its minute, and read again at the next", kept.equals(IftarPlan.kept(m + 59_000, "Asia/Riyadh", 0, on)) && !kept.equals(IftarPlan.kept(m + 60_000, "Asia/Riyadh", 0, on)));
+        out("and at once with another answer, city or setting", !kept.equals(IftarPlan.kept(m, "Asia/Riyadh", 20885, on)) && !kept.equals(IftarPlan.kept(m, "Asia/Dubai", 0, on)) && !kept.equals(IftarPlan.kept(m, "Asia/Riyadh", 0, "city=y")));
+
+        // R-827: a clock far from the network's
+        out("the settings app's word about a wrong clock", IftarPlan.clockOff("city=x&clockoff=1") && !IftarPlan.clockOff("city=x&clockoff=0") && !IftarPlan.clockOff(on) && !IftarPlan.clockOff(null));
+
         // the boxes
         boolean juz = true;
         for (int d = 1; d <= 30; d++) juz &= IftarPlan.juz(d) == d;

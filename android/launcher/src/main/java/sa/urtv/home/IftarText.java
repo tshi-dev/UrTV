@@ -14,9 +14,10 @@ final class IftarText {
     /**
      * The three boxes: {title, words}. Times are "HH:mm" in the city. {@code taraweeh}: what the person typed, else it is said as it is known, after Isha with Isha's time.
      * The last evening of the calendar's month says «العشاء» and «الفجر» (IftarPlan.lastEvening): whether there is another night of Ramadan is not ours to say.
+     * {@code khatma}: the next part nobody has read yet of the khatma this home has now, 0 with none: then it is the day's part, the same for every home.
      */
-    static String[][] boxes(int phase, String fajr, String maghrib, String isha, String taraweeh, int day, boolean last, boolean clock24, boolean latin) {
-        String[] wird = {S.t("ورد اليوم"), S.t("الجزء %s", DigitsText.convert(String.valueOf(IftarPlan.juz(day)), latin))};
+    static String[][] boxes(int phase, String fajr, String maghrib, String isha, String taraweeh, int day, boolean last, int khatma, boolean clock24, boolean latin) {
+        String[] wird = {khatma > 0 ? S.t("ختمة البيت") : S.t("ورد اليوم"), S.t("الجزء %s", DigitsText.convert(String.valueOf(khatma > 0 ? khatma : IftarPlan.juz(day)), latin))};
         if (phase == IftarPlan.SUHOOR) return new String[][] {{S.t("الإفطار"), ClockText.time(maghrib, clock24, latin)}, {S.t("مدة الصيام"), S.t("%s ساعة", DigitsText.convert(length(fajr, maghrib), latin))}, wird};
         if (last) return new String[][] {{S.t("العشاء"), ClockText.time(isha, clock24, latin)}, {S.t("الفجر"), ClockText.time(fajr, clock24, latin)}, wird};
         return new String[][] {{S.t("التراويح"), taraweeh.isEmpty() ? S.t("بعد العشاء %s", ClockText.time(isha, clock24, latin)) : ClockText.time(taraweeh, clock24, latin)},

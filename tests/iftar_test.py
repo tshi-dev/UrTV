@@ -28,7 +28,7 @@ if shutil.which("javac"):
         r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(H / "IftarPlan.java"), str(H / "tilawah/IftarCannon.java"), str(ROOT / "tests/IftarPlanRun.java"), str(ROOT / "tests/IftarCannonRun.java")], capture_output=True, text=True)
         check("the rule and the cannon compile without Android", r.returncode == 0, r.stderr)
         if r.returncode == 0:
-            for cls, args, least in (("sa.urtv.home.IftarPlanRun", [str(CASES)], len(cases) + 15), ("sa.urtv.home.tilawah.IftarCannonRun", [], 11)):
+            for cls, args, least in (("sa.urtv.home.IftarPlanRun", [str(CASES)], len(cases) + 18), ("sa.urtv.home.tilawah.IftarCannonRun", [], 11)):
                 o = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", tmp, cls, *args], capture_output=True, text=True, encoding="utf-8")
                 check(f"every case ran ({cls.split('.')[-1]})", passed(o) >= least and o.returncode == 0, o.stderr)
         r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(S / "IftarSetting.java"), str(ROOT / "tests/IftarSettingRun.java")], capture_output=True, text=True)
@@ -51,6 +51,9 @@ check("the home's page writes them through the settings app's own checks", "for 
 check("a place nobody chose gives no day: no screen, no cannon", "place.bundled ? null" in day)
 check("the home: never outside its own screen (a view of it, not a window over the TV)", "WindowManager" not in home and "TYPE_APPLICATION_OVERLAY" not in home and "root.addView(screen.view" in home)
 check("the home: the light start, the prayer part and a hidden prayer keep it away", all(w in home for w in ("LightStart.on()", 'cfg.partOff("prayer")', "PrayerScreen.mask(a)")))
+check("R-826: the times are read again each minute, so an answer of the source that came late moves the countdown with the adhan", "String of = IftarPlan.kept(ms, tz.getID(), Eid.said(a), cfg.fragment);" in home and "day = RamadanDay.of(a, cfg.fragment, cfg.placeFragment(), cfg.placeTicket())" in home and "86_400_000L" not in home)
+check("R-827: a clock far from the network's counts nothing, on the home as on the page: one judge for both (ClockCheck), said in the settings' text only while it is off", "IftarPlan.clockOff(cfg.fragment)" in home[home.index("private int now("):home.index("private void look()")]
+      and "|| IftarPlan.clockOff(cfg.fragment)) { down(); return; }" in read(H / "EidHome.java") and "p.fragment() + ClockCheck.fragment(getContext())" in config and 'return state() == 1 ? "&clockoff=1" : "";' in read(S / "ClockCheck.java") and "ClockCheck.state()" in bridge)
 check("the home asks nothing of the disk or the other app each second", (lambda sec: "ConfigSnapshot" not in sec and "RamadanDay" not in sec and "IftarClosed" not in sec)(home[home.index("private void second()"):home.index("private void close(")]))
 check("the adhan's keys and a task's card come before it, everything else of the home after", main.index("if (adhanTakes(e)) return true;") < main.index("reminder.key(e)) return true;") < main.index("iftar.key(e)) return true;") < main.index("if (cardKey(e)) return true;"))
 check("Home closes it; a pause stops its seconds; the picture for the next start is not taken of it",

@@ -354,8 +354,14 @@ final class KhatmaRule {
         }
     }
 
+    /** the next part nobody has read yet, the first of them; 0 with no khatma, or one that is finished */
+    static int next(State s) {
+        if (s.active()) for (int i = 0; i < PARTS; i++) if (s.how[i] != DONE) return i + 1;
+        return 0;
+    }
+
     /**
-     * What the page's address says for the card: read;goal and its day;finished day;name~twin~part~how,… ("" while there is no khatma). Three people at most: the card is a card,
+     * What the page's address says for the card: read;goal and its day;finished day;name~twin~part~how,…;the next part nobody has read yet ("" while there is no khatma). Three people at most: the card is a card,
      * the page has them all. A finished one nobody has seen the end of on this TV says «!» there: the home opens its page once.
      */
     static String card(State s) {
@@ -363,10 +369,13 @@ final class KhatmaRule {
         StringBuilder b = new StringBuilder().append(s.done()).append(';').append(s.goal).append(';').append(s.on).append(';');
         String sep = "";
         if (s.whole()) b.append(s.seen ? "" : "!");
-        else for (int n : lines(s, 3)) {
-            Person p = s.person(s.who[n - 1]);
-            b.append(sep).append(wrap(p.name)).append('~').append(s.twin(p.id)).append('~').append(n).append('~').append(s.how[n - 1]);
-            sep = ",";
+        else {
+            for (int n : lines(s, 3)) {
+                Person p = s.person(s.who[n - 1]);
+                b.append(sep).append(wrap(p.name)).append('~').append(s.twin(p.id)).append('~').append(n).append('~').append(s.how[n - 1]);
+                sep = ",";
+            }
+            b.append(';').append(next(s));
         }
         return b.toString();
     }

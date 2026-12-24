@@ -53,9 +53,14 @@ public final class KhatmaCall {
     private static ConfigSnapshot config(Context c) { ConfigSnapshot s = ConfigSnapshot.known(); return s != null ? s : ConfigSnapshot.ui(c); }
 
     /** the settings' fragment says a khatma is done and its end was not seen on this TV (KhatmaRule.card) */
-    static boolean unseen(String fragment) {
-        if (fragment != null) for (String p : fragment.split("&")) if (p.startsWith("khatma=")) return Uri.decode(p.substring(7)).endsWith(";!");
-        return false;
+    static boolean unseen(String fragment) { return word(fragment).endsWith(";!"); }
+
+    /** the next part nobody has read yet, for the iftar's box; 0: no khatma runs now, or the settings app is older and does not say */
+    static int next(String fragment) { return KhatmaDays.next(word(fragment)); }
+
+    private static String word(String fragment) {
+        if (fragment != null) for (String p : fragment.split("&")) if (p.startsWith("khatma=")) return Uri.decode(p.substring(7));
+        return "";
     }
 
     /** today in the TV's city */

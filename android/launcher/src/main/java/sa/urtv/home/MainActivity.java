@@ -1432,7 +1432,15 @@ public class MainActivity extends Activity {
             @Override public int place() { return root.indexOfChild(adhanBar); }
             @Override public void cover(boolean up) { settle(); }
             @Override public boolean canOpen() { return getResources().getBoolean(R.bool.show_listening) && !Parental.state(MainActivity.this).kids; }
-            @Override public void wird(int surah) { launchGuarded(ParentalPolicy.PILL_LISTEN, sa.urtv.home.tilawah.SurahActivity.at(MainActivity.this, surah), "تلاوة وأذان"); }
+            @Override public void wird(int surah) {
+                if (tvLoader.isShutdown()) return;
+                final Context app = getApplicationContext();
+                tvLoader.execute(() -> {   // the reciters' list is read from the disk the first time: never here
+                    final Intent i = sa.urtv.home.tilawah.SurahActivity.at(app, surah);
+                    runOnUiThread(() -> { if (resumed && !isDestroyed()) launchGuarded(ParentalPolicy.PILL_LISTEN, i, "تلاوة وأذان"); });
+                });
+            }
+            @Override public void khatma() { khatmaPage(); }
             @Override public Typeface font(String name) { return MainActivity.this.font(name); }
         };
     }

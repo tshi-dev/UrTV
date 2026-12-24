@@ -28,6 +28,8 @@ final class IftarHome {
         /** «ورد اليوم»: the listening page at this surah */
         void wird(int surah);
         boolean canOpen();
+        /** the family's khatma */
+        void khatma();
         Typeface font(String name);
     }
 
@@ -69,14 +71,14 @@ final class IftarHome {
     void hush() { if (screen == null) return; close(false); handler.removeCallbacks(look); handler.postDelayed(look, 1000); }
 
     private int now(long ms) {
-        if (cfg == null || cfg.fragment == null || LightStart.on() || cfg.partOff("prayer")) return IftarPlan.OFF;
+        if (cfg == null || cfg.fragment == null || LightStart.on() || cfg.partOff("prayer") || IftarPlan.clockOff(cfg.fragment)) return IftarPlan.OFF;
         int hidden = PrayerScreen.mask(a);   // 4.4 beta 4: a prayer that does not show on the screen
         lead = (hidden >> MAGHRIB & 1) != 0 ? 0 : IftarPlan.lead(cfg.fragment);
         suhoor = (hidden >> FAJR & 1) != 0 ? 0 : IftarPlan.suhoor(cfg.fragment);
         if (lead == 0 && suhoor == 0) return IftarPlan.OFF;
         String[] zone = cfg.cityZone();
         java.util.TimeZone tz = zone == null ? ZoneFix.tvZone() : ZoneFix.zone(zone[1]);
-        String of = (ms + tz.getOffset(ms)) / 86_400_000L + "|" + tz.getID() + "|" + Eid.said(a) + "|" + cfg.fragment;   // and the answer to «العيد بكرة؟»: it changes the day at once
+        String of = IftarPlan.kept(ms, tz.getID(), Eid.said(a), cfg.fragment);   // and the answer to «العيد بكرة؟»: it changes the day at once
         if (!of.equals(dayOf)) { day = RamadanDay.of(a, cfg.fragment, cfg.placeFragment(), cfg.placeTicket()); dayOf = day == null ? "" : of; }
         return day == null ? IftarPlan.OFF : IftarPlan.phase(ms, day.fajr, day.maghrib, day.month, lead, suhoor);
     }
@@ -112,7 +114,7 @@ final class IftarHome {
         String city = zone == null ? "" : S.tv(zone[0]);
         screen.top(IftarText.date(day.day, day.year, latin), air == null ? city : city + S.sep() + air[0]);
         screen.show(p, IftarText.label(p), IftarText.line(p, day.fajrClock, day.maghribClock, h24, latin),
-                IftarText.boxes(p, day.fajrClock, day.maghribClock, day.ishaClock, IftarPlan.taraweeh(cfg.fragment), day.day, IftarPlan.lastEvening(day.tomorrowsMonth), h24, latin));
+                IftarText.boxes(p, day.fajrClock, day.maghribClock, day.ishaClock, IftarPlan.taraweeh(cfg.fragment), day.day, IftarPlan.lastEvening(day.tomorrowsMonth), khatma(), h24, latin));
     }
 
     /** the digits, and the next change of them; the clock is read again each time, so a late tick or a clock that was set shows the true second */
@@ -139,7 +141,13 @@ final class IftarHome {
         host.cover(false);
     }
 
-    private void open(boolean pressed) { if (pressed && day != null && host.canOpen()) host.wird(IftarPlan.surahOf(IftarPlan.juz(day.day))); }
+    /** the next part of the family's khatma that nobody has read yet; 0: none runs, and the box is the day's own part */
+    private int khatma() { return cfg == null ? 0 : KhatmaCall.next(cfg.fragment); }
+    private boolean canOpen() { return khatma() > 0 || host.canOpen(); }
+    private void open(boolean pressed) {
+        if (!pressed || day == null || !canOpen()) return;
+        if (khatma() > 0) host.khatma(); else host.wird(IftarPlan.surahOf(IftarPlan.juz(day.day)));
+    }
 
     /** True: the press is this screen's. The arrows, OK, Menu and Back are; the volume, the shortcut keys and the voice go on as over the home. */
     boolean key(KeyEvent e) {
@@ -151,10 +159,10 @@ final class IftarHome {
         switch (k) {
             case KeyEvent.KEYCODE_BACK: case KeyEvent.KEYCODE_ESCAPE: close(true); break;
             case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER: case KeyEvent.KEYCODE_NUMPAD_ENTER:
-                if (phase == IftarPlan.AFTER) close(true); else if (screen.chosen()) open(true); else screen.choose(host.canOpen());
+                if (phase == IftarPlan.AFTER) close(true); else if (screen.chosen()) open(true); else screen.choose(canOpen());
                 break;
             case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN: case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_DPAD_RIGHT: case KeyEvent.KEYCODE_MENU:
-                if (phase == IftarPlan.AFTER) close(true); else screen.choose(host.canOpen());   // after the adhan nothing is counted: any key is the home's again
+                if (phase == IftarPlan.AFTER) close(true); else screen.choose(canOpen());   // after the adhan nothing is counted: any key is the home's again
                 break;
             default: return false;
         }

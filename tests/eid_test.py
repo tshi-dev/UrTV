@@ -77,7 +77,7 @@ check("a light start has none of it", re.search(r"if \(!LightStart\.on\(\)\) \{\
 free = body(main, "@Override public boolean free(boolean came)")
 check("it waits for the adhan, a goal, the setup and «الوضع البسيط»", all(x in free for x in ("!adhan()", "!KickoffOverlay.showing()", "!sa.urtv.home.setup.SetupHook.setupRunning()", "!cleanShown", "resumed")), free)
 check("the adhan sends it away", re.search(r"if \(plays && eidUp\(\)\) eid\.hush\(\);", main) is not None and "host.adhan()" in body(home, "void tick("))
-check("Back, Home and its first button are the home", "host.apps()" in body(screen, "boolean key(") and "if (eidUp()) eid.aside();" in main)
+check("Back, Home and its first button are the home", "host.apps()" in body(screen, "boolean key(") and "if (eidUp() && !away) eid.aside();" in main)
 check("one press turns it off for this Eid", "Eid.stop(a, now)" in body(home, "@Override public void stop()") and "OFF, n.key()" in state)
 
 # ---- calm: nothing runs on, nothing heavy

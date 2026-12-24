@@ -30,4 +30,7 @@ final class ClockSkew {
         if (netMs <= 0) return -1;
         return Math.abs(tvMs - netMs) > LIMIT_MS ? 1 : 0;
     }
+
+    /** 4.5: what an answer says of the clock as it is now: {@code net} the network's time then, {@code upThen} and {@code up} the TV's own count since it started. A clock set after the answer is right again */
+    static int now(long tvMs, long net, long upThen, long up) { return net <= 0 || up < upThen ? -1 : judge(tvMs, net + up - upThen); }
 }
