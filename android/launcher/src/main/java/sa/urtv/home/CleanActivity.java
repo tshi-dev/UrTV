@@ -134,7 +134,7 @@ public class CleanActivity extends MiniPage {
             othersOpen = !othersOpen;
             for (Row r : in) r.setVisibility(othersOpen && (r != shape || twoHomes()) ? View.VISIBLE : View.GONE);
             final Row first = twoHomes() ? shape : ticks.get(0);
-            if (othersOpen) first.post(first::requestFocus);
+            if (othersOpen) first.post(() -> first.requestFocus());
         });
     }
 
