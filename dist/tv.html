@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261224165038">
+<meta name="urtv-build" content="20261224181834">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -1926,7 +1926,8 @@ tickPrayer(); renderPanel(false, 'prayers', 'adhkar', 'prayerrow', 'nextprayer',
 try{
 if(CONFIG.prayerMethod >= 100) throw 0;
 const r = await fetchT(url, 12000);
-const t = checkedTimings(await r.json(), want);
+const t = checkedTimings(await r.json(), want), n = riyadhParts();
+if(`${pad(n.d)}-${pad(n.mo)}-${n.y}` !== want) return;
 if(!t) throw 0;
 buildPrayers(t);
 PRAYERS_DAY = want + '|api';
@@ -2022,7 +2023,7 @@ if(t !== AD_SAID){ AD_SAID = t; tickPrayer(); }
 const REM_GRACE = 30*60000, REM_SNOOZE = 10;
 const REMS = (_Q.get('rem') || '').split('\n').map(l => {
 const p = l.split('|');
-return p.length < 7 ? null : {id: +p[0], fire: +p[1], due: +p[2], days: p[3] === '1' ? 1 : p[3] === '2' ? 7 : 0, ahead: Math.max(0, p[2] - p[1]), snd: p[4] === '1', text: p.slice(6).join('|').trim().slice(0, 60), shut: false, chimed: false};
+return p.length < 7 ? null : {id: +p[0], fire: +p[1], due: +p[2], days: p[3] === '1' ? 1 : p[3] === '2' ? 7 : 0, ahead: /:\d+$/.test(p[5]) ? p[5].split(':')[1]*60000 : Math.max(0, p[2] - p[1]), snd: p[4] === '1', text: p.slice(6).join('|').trim().slice(0, 60), shut: false, chimed: false};
 }).filter(r => r && r.id > 0 && isFinite(r.fire) && isFinite(r.due) && r.text).slice(0, 12);
 let REM_NOW = null, REM_FOCUS = 0;
 function remNative(fn, ...a){ try{ if(window.UrtvNative && window.UrtvNative[fn]) window.UrtvNative[fn](...a); }catch(e){} }
@@ -2030,7 +2031,7 @@ function remRoll(now){
 const mins = ms => { const h = FMT_HM.format(new Date(ms)).split(':'); return h[0]*60 + +h[1]; };
 REMS.forEach(r => {
 if(!r.days || !r.done && now < Math.max(r.due, r.fire) + REM_GRACE) return;
-const step = r.days*86400000, at = mins(r.due), past = Math.max(now, r.due);
+const step = r.days*86400000, at = r.at == null ? r.at = mins(r.due) : r.at, past = Math.max(now, r.due);
 let d = r.due + Math.max(0, Math.floor((past - r.due) / step) - 1)*step;
 while(d <= past) d += step;
 d += ((at - mins(d) + 2160) % 1440 - 720)*60000;
@@ -4907,10 +4908,28 @@ Promise.race([fonts, new Promise(r => setTimeout(r, OPENS ? 3000 : 800))])
 .then(() => { document.documentElement.classList.add('ready'); if(OPENS) opened(); });
 }
 let OPENS = false;
+let OPEN_PHOTO = '', OPEN_KEPT = null;
+const OPEN_PHOTO_MS = 25000, OPEN_KEEP_MS = 8000, OPEN_KEEP_GAP_MS = 600000;
+function openPhoto(){
+try{ OPEN_PHOTO = window.UrtvNative.openingPhoto ? String(window.UrtvNative.openingPhoto() || '') : ''; }catch(e){}
+if(OPEN_PHOTO) setTimeout(() => { OPEN_PHOTO = ''; applyBackground(true); }, OPEN_PHOTO_MS);
+}
+const photoShade = ph => { const veil = document.querySelector('.veil'); return [(1 - (1 - (+ph.style.getPropertyValue('--pdim') || 0)) * (1 - CONFIG.wallDim / 100)).toFixed(2), !!veil && getComputedStyle(veil).display !== 'none']; };
+const photoUrl = ph => (/url\(["']?(.*?)["']?\)$/.exec(ph.style.backgroundImage) || [])[1] || '';
+function openPhotoNext(){
+if(OPEN_KEPT === null || !window.UrtvNative.openingNext) return;
+clearTimeout(openPhotoNext.t);
+openPhotoNext.t = setTimeout(() => {
+const ph = document.querySelector('.photo');
+OPEN_KEPT = Date.now();
+try{ window.UrtvNative.openingNext(photoUrl(ph), ...photoShade(ph)); }catch(e){}
+}, Math.max(OPEN_KEEP_MS, OPEN_KEPT + OPEN_KEEP_GAP_MS - Date.now()));
+}
 const OPEN_LAST_MS = 9000, FRESH_MS = 8000;
 const LOADING = 'جاري التحميل…';
 function openingStart(){
 OPENS = true;
+openPhoto();
 document.documentElement.classList.add('opens', 'fresh', ...(CONFIG.wxAt === 'off' ? [] : ['wxroom']));
 setTimeout(reveal, OPEN_LAST_MS);
 waitLook();
@@ -4925,15 +4944,15 @@ document.querySelectorAll('.markets .mk').forEach(e => e.classList.toggle('wait'
 }
 async function opened(){
 for(let i = 0; !tickClock.n; i++){ if(i > 40) return; await new Promise(r => setTimeout(r, 250)); }
-const ph = document.querySelector('.photo'), url = (/url\(["']?(.*?)["']?\)$/.exec(ph.style.backgroundImage) || [])[1] || '', wait = ms => new Promise(r => setTimeout(r, ms));
+const ph = document.querySelector('.photo'), url = photoUrl(ph), wait = ms => new Promise(r => setTimeout(r, ms));
 try{ if(url){ const i = new Image(); i.src = url; await Promise.race([i.decode(), wait(1500)]); } }catch(e){}
 await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), wait(300)]);
 let clock = '';
 try{ clock = clockPlace(); }catch(e){}
-const dark = 1 - (1 - (+ph.style.getPropertyValue('--pdim') || 0)) * (1 - CONFIG.wallDim / 100), veil = document.querySelector('.veil');
 document.documentElement.classList.add('in');
 setTimeout(() => document.documentElement.classList.remove('opens', 'in'), 3000);
-try{ window.UrtvNative.pageReady(clock, url, dark.toFixed(2), !!veil && getComputedStyle(veil).display !== 'none'); }catch(e){}
+try{ window.UrtvNative.pageReady(clock, url, ...photoShade(ph)); }catch(e){}
+OPEN_KEPT = 0;
 }
 function clockPlace(){
 const W = innerWidth, H = innerHeight, box = e => e.getBoundingClientRect(), f = v => (+v.toFixed(5)).toString(), el = q => document.querySelector(q);
@@ -4967,14 +4986,14 @@ function showBackground(url, b){
 const ph = document.querySelector('.photo');
 reveal();
 if(!ph) return;
-const next = "url('" + url + "')";
-if(ph.style.backgroundImage === next) return;
+if(photoUrl(ph) === url) return;
 photoOver(ph);
-ph.style.backgroundImage = next;
+ph.style.backgroundImage = "url('" + url + "')";
 ph.style.setProperty('--pdim', (1 - (b.d || 0.95)).toFixed(2));
 ph.classList.remove('settle'); void ph.offsetWidth; ph.classList.add('settle');
 cardBlurLater(url);
 if(CONFIG.design === 'clean' && !CONFIG.widget) sdPhoto();
+if(OPENS) openPhotoNext();
 const cr = document.getElementById('credit');
 if(cr) cr.textContent = b.c ? 'الصورة: ' + b.c : '';
 }
@@ -5123,9 +5142,10 @@ if(!only){
 const ours = night ? NIGHTS.map(b => ({url: b.u, b, bundled: true})) : !CONFIG.ours ? [] : set.length ? set.map(b => ({url: PHOTO_BASE + b.f, b})) : mine.length ? BGS.map(b => ({url: b.u, b, bundled: true})) : [];
 pool = ours.concat(mine);
 }
-if(!pool.length){ showBackground(local.u, local); return; }
+const first = OPEN_PHOTO && (pool.find(x => x.url === OPEN_PHOTO) || !only && !night && (CONFIG.ours || !pool.length) && BGS.map(b => ({url: b.u, b, bundled: true})).find(x => x.url.endsWith(OPEN_PHOTO)));
+if(!pool.length){ if(first) showBackground(first.url, first.b); else showBackground(local.u, local); return; }
 const shuf = (a, seed) => { const r = a.slice(); let x = (seed + 1) * 2654435761 >>> 0 || 1; for(let i = r.length - 1; i > 0; i--){ x = (x * 1664525 + 1013904223) >>> 0; const j = x % (i + 1); [r[i], r[j]] = [r[j], r[i]]; } return r; };
-const pick = (only ? pool : shuf(pool, Math.floor(slot / pool.length)))[slot % pool.length], url = pick.url, b = pick.b;
+const pick = first || (only ? pool : shuf(pool, Math.floor(slot / pool.length)))[slot % pool.length], url = pick.url, b = pick.b;
 if(mine.includes(pick)){ showOwn(pick, mine, local); return; }
 if(pick.bundled){ showBackground(url, b); return; }
 let done = false;
