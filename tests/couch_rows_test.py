@@ -80,6 +80,13 @@ check("the page can go far enough for the last row", "bar(CouchPlan.ROWS_FOOT)" 
 card = fn(main, "private View kindCard(")
 check("the focused app's name is under its card, laid out with the row and only shown by the focus", "couch == null ? null : rowName(app.label)" in card and "if (under != null) under.animate().alpha(has ? 1f : 0f)" in card and "t.setAlpha(0f);" in fn(main, "private TextView rowName("))
 
+first = fn(main, "private void scrollToTvRow(View line)")
+check("R-793: «كمّل المشاهدة» built again under the focus: its place is asked for after the layout, once, and only while the focus is still there",
+      first.index("if (!line.isLaidOut()) {") < first.index("removeOnGlobalLayoutListener(this);") < first.index("if (!isDestroyed() && line.hasFocus()) scrollToTvRow(line);") < first.index("return;") < first.index("if (scrollToCouchRow(line)) return;"))
+again = fn(main, "private void tvRowsAgain()")
+check("R-796: it is built again only when its cells change (what it was cut into, not how many favourites there are), and then its pictures are asked for again",
+      "tvCells != rowCells()) tvRowsAgain();" in main and "tvCells != dockCards" not in main and main.count("showTvRows(tvShown)") == 1 and again.index("showTvRows(tvShown);") < again.index("loadTvRows();"))
+
 # ---- the clock, and the edges
 check("R-777: the page's way down takes the clock with it, its way up brings it back, however the page moves", "couchAway(y);" in fn(main, "private void glideTo(int y)") and "if (!scrollGliding) couchAway(y);" in main
       and "couch.away(y > 0, motionOn() ? Motion.move(this) : 0);" in main and "couchAway(scroll.getScrollY());" in main)

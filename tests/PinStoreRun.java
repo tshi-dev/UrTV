@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** For tests/pin_store_test.py: PinStore and PinCrypto on tests/pin_store_cases.tsv, one answer line per case line. A PinStore lives from one "new" line to the next.
- *  ops (tab separated, then the expected answer): new | set PIN | clear | verify PIN NOW | isset | fails | wait NOW | plain PIN (does any kept value contain it?) | peek (the kept
+ *  ops (tab separated, then the expected answer): new | set PIN | clear | verify PIN NOW | isset | fails | wait NOW | settle NOW (Parental's look when the wait is over: the kept value after it) | plain PIN (does any kept value contain it?) | peek (the kept
  *  keys) | corrupt (a broken lock value) | old NOW FAILS (the record of an older version, by the TV's clock, asked at NOW) | boot N (the TV was started again) | same PIN PIN2 (two records of one PIN differ) */
 public final class PinStoreRun {
     public static void main(String[] args) throws IOException {
@@ -38,6 +38,7 @@ public final class PinStoreRun {
                             : r.kind == PinStore.LOCKED ? "LOCKED wait=" + r.waitMs : "WRONG left=" + r.triesLeft + " wait=" + r.waitMs).append('\n');
                     break;
                 }
+                case "settle": store.settle(Long.parseLong(f[1])); out.append(kept.getOrDefault("pinlock", "none")).append('\n'); break;
                 case "plain": {
                     boolean found = false;
                     for (String v : kept.values()) found |= v.contains(f[1]);

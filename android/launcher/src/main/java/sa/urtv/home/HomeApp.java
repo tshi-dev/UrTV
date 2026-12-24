@@ -40,7 +40,7 @@ public final class HomeApp extends Application {
     }
 
     /** this is the ":rescue" process (HomeStateProvider, Rescue) */
-    private static boolean rescue() {
+    static boolean rescue() {
         if (android.os.Build.VERSION.SDK_INT >= 28) return String.valueOf(getProcessName()).endsWith(":rescue");
         try (java.io.FileInputStream in = new java.io.FileInputStream("/proc/self/cmdline")) {
             byte[] b = new byte[256];

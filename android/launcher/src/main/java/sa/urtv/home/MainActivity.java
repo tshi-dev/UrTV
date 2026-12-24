@@ -2302,7 +2302,7 @@ public class MainActivity extends Activity {
         if (entranceDue) { entranceDue = false; playEntrance(); }
         applyPendingFocus();
         beginPendingEdit();
-        if (!tvShown.isEmpty() && tvCells != dockCards.size()) showTvRows(tvShown);   // the favourites came (or changed): the row's cells follow
+        if (!tvShown.isEmpty() && tvCells != rowCells()) tvRowsAgain();   // the favourites came (or changed): the row's cells follow
         kindApps = new ArrayList<>(dock);   // «صفوف تحت المفضلة»: the favourites first, then «كل التطبيقات» in its order
         kindApps.addAll(rest);
         if (kindRevealed) showKindRows();   // revealed once: they follow the apps (built again only when what they show changed)
@@ -2879,7 +2879,7 @@ public class MainActivity extends Activity {
     private static final long TV_PICTURES_MS = 8000;   // the pictures of one visit; what is not there by then keeps its title
     private String tvShownSig = "";
     private List<TvRows.Row> tvShown = new ArrayList<>();
-    private int tvCells;   // the cells «كمّل المشاهدة» was cut into (the favourites' count then): built again when that changes
+    private int tvCells;   // the cells «كمّل المشاهدة» was cut into (rowCells() then): built again when that changes
     private final java.util.Map<TvRows.Item, ImageView> tvPics = new java.util.HashMap<>();
     private final java.util.Map<TvRows.Item, TextView> tvPlain = new java.util.HashMap<>();
     private final java.util.Set<TvRows.Item> tvPictured = new java.util.HashSet<>();
@@ -2989,6 +2989,12 @@ public class MainActivity extends Activity {
         fitTray();   // the bar is the screen's width while the row is under it, its tiles' width without it
     }
 
+    /** R-796: the same rows in other cells: new cards have no picture yet, so they are asked for again (the words are not) */
+    private void tvRowsAgain() {
+        showTvRows(tvShown);
+        loadTvRows();
+    }
+
     /** how many cards a row under the tray holds: never one (TvRowsPick.cells), at most the cells a tray shows: no scroll here, no card cut */
     private int rowCells() { return couch != null ? barShown() : Math.min(barShown(), TvRowsPick.cells(dockCards.size(), MIN_DOCK)); }
 
@@ -3015,7 +3021,7 @@ public class MainActivity extends Activity {
         boolean kinds = kindRowsBox.getChildCount() > 0;
         tvRowsBox.setPadding(side, 0, side, kinds || tvRowsBox.getChildCount() == 0 ? 0 : foot);
         kindRowsBox.setPadding(side, 0, side, kinds ? foot : 0);
-        if (rowsCouch != (couch != null) && !tvShown.isEmpty()) { rowsCouch = couch != null; handler.post(() -> { if (!isDestroyed()) showTvRows(tvShown); }); }
+        if (rowsCouch != (couch != null) && !tvShown.isEmpty()) { rowsCouch = couch != null; handler.post(() -> { if (!isDestroyed()) tvRowsAgain(); }); }
     }
 
     /** «كنبة»: the page for one row under the tray (R-776): whole, with its title and its app's name; false: another look */
@@ -3111,6 +3117,15 @@ public class MainActivity extends Activity {
 
     /** «كمّل المشاهدة» below the first screen: the row (its name over it) a little above the screen's middle. */
     private void scrollToTvRow(View line) {
+        if (!line.isLaidOut()) {   // R-793: the row was built again under the focus: its place is known after the next layout (before it the page went to a wrong one, the card under the screen)
+            line.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                @Override public void onGlobalLayout() {
+                    line.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                    if (!isDestroyed() && line.hasFocus()) scrollToTvRow(line);
+                }
+            });
+            return;
+        }
         if (scrollToCouchRow(line)) return;
         int y = tvRowsBox.getTop() + line.getTop();
         int max = Math.max(0, content.getHeight() - scroll.getHeight());

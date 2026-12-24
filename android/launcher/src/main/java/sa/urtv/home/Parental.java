@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.widget.Toast;
@@ -46,15 +48,26 @@ final class Parental {
             Context app = c.getApplicationContext();
             store = new PinStore(new PinStore.Backing() {
                 @Override public String get(String key) { return p.getString(key, null); }
-                @Override public void put(String key, String value) { p.edit().putString(key, value).commit(); }
+                @Override public void put(String key, String value) {
+                    p.edit().putString(key, value).commit();
+                    settleLater(store);
+                }
                 @Override public void remove(String key) { p.edit().remove(key).commit(); }
                 @Override public String start() {
                     try { return String.valueOf(Settings.Global.getInt(app.getContentResolver(), Settings.Global.BOOT_COUNT, 0)); }
                     catch (RuntimeException e) { return ""; }
                 }
             });
+            settleLater(store);   // a wait from before this process (or this start of the TV)
         }
         return store;
+    }
+
+    /** R-795: looks again when the wait after wrong tries (the remote's or the phone's) is over, and writes that down (PinStore.settle): turned off and on after it, the TV does not begin the wait again */
+    private static void settleLater(PinStore s) {
+        long wait = s.waitLeft(SystemClock.elapsedRealtime());
+        if (wait == 0 && s.fails() < PinStore.TRIES || HomeApp.rescue()) return;   // the rescue's process only reads the family's file (reread)
+        new Handler(Looper.getMainLooper()).postDelayed(() -> WORK.execute(() -> s.settle(SystemClock.elapsedRealtime())), wait);
     }
 
     static ParentalPolicy.State state(Context c) {
