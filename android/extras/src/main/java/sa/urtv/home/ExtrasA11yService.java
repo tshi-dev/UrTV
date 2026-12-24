@@ -1139,7 +1139,7 @@ public class ExtrasA11yService extends AccessibilityService {
             case TaughtKeys.NONE: log("taught key=nothing"); return;
             case TaughtKeys.HOME: main.post(() -> { if (mayTake()) bringOurs(21); else openOurs(); }); return;
             case TaughtKeys.WATCH:   // over the app in front, which stays under it; the home's sheet asks the PIN itself where one is needed
-                log(openWatchTime() ? "taught key=watch" : "taught key=failed");
+                if (openWatchTime()) log("taught key=watch"); else log("taught key=failed");
                 return;
             case TaughtKeys.SETTINGS: case TaughtKeys.CENTER: case TaughtKeys.INPUTS:   // the home opens them, behind its own locks and never in kids mode (MainActivity.openTaught)
                 try {
