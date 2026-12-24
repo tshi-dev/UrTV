@@ -989,7 +989,7 @@ public class SettingsActivity extends Activity {
         // 4.4 «الجديد في التحديث»: what changed for the person in this version (the home's WhatsNewActivity; the same page its one-time offer opens)
         row("الجديد في التحديث", "وش تغيّر في هذا الإصدار، باختصار", R.drawable.ic_sync, new Runnable() { public void run() { openWhatsNew(); } });
         // two buttons of the first screen that do one thing (SettingsHub.direct): the home's «مركز التحكم», and the report's QR code
-        row("مركز التحكم", "مؤقت النوم والشبكة والصوت وإعدادات التلفزيون", R.drawable.ic_settings,
+        row("مركز التحكم", "وقت المشاهدة والشبكة والصوت وإعدادات التلفزيون", R.drawable.ic_settings,
             new Runnable() { public void run() { openHome("center"); } });
         // the first screen's last button (SettingsHub.SEARCH): type a word, pick the row, land on it in its section
         row("بحث في الإعدادات", "اكتب كلمة، مثل: صوت، لون، مدينة", R.drawable.ic_search, new Runnable() { public void run() { searchSettings(); } });

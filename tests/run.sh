@@ -264,6 +264,9 @@ python3 tests/task_ids_test.py
 python3 tests/task_typed_test.py
 python3 tests/render_gone_test.py
 python3 tests/sleep_boot_test.py
+python3 tests/watch_rule_test.py
+python3 tests/watch_time_test.py
+python3 tests/kids_day_test.py   # 4.5 «وقت الأطفال كل يوم»: what counts, the day at 04:00, clocks that are moved, the power button and the plug, the parents' extra time, 400 families in any order
 python3 tests/photo_prep_test.py
 python3 tests/photos_sh_test.py
 python3 tests/music_adhan_own_test.py
@@ -595,6 +598,7 @@ node tests/sport_tops.test.mjs   # «رياضي»: SPORTS.tops(n), the top of ev
 node tests/matches_archive.test.mjs   # «المباريات» with the match archive (data-archive): every followed team, yesterday's results, a club, a league, the chooser
 node tests/add_lag.test.mjs   # 4.4 beta 2: the page's chooser of 800 leagues draws round the focus; the club search draws once the typing rests
 node tests/phone_page.test.mjs
+node tests/phone_watch.test.mjs   # 4.5 «وقت المشاهدة»: its small page on the phone (/w), what it sends to /api/watch and what it says, the PIN, both languages
 node tests/sync_cards.test.mjs   # «توحيد المظهر» on the page: the cards in the material's fill, line and ink, readable on a light look
 node tests/guests_page.test.mjs   # 4.5 «وضع الضيوف»: the pages opened with a stripped address draw nothing of the family
 node tests/guests_phone.test.mjs   # 4.5 «وضع الضيوف»: the phone's page for it: the Wi-Fi goes once and nothing of it stays or comes back, the PIN, both languages
