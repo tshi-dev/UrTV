@@ -268,7 +268,7 @@ public final class SetupHook {
         android.os.PowerManager p = (android.os.PowerManager) app.getSystemService(Context.POWER_SERVICE);
         if (p != null && !p.isInteractive()) return;
         PROOF.left();   // here, whenever the disk hears of it
-        new Thread(() -> written(app, -1), "home-left").start();
+        new Thread(() -> { written(app, -1); if (android.os.Build.VERSION.SDK_INT < 30) livedNow(app); }, "home-left").start();   // R-735: an older Android can not say that a home died: one that somebody left while it worked is a good one too
         look(app);
         android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
         for (long ms : LEFT_LOOKS_MS) h.postDelayed(new Runnable() { @Override public void run() { later(app); } }, ms);
@@ -541,7 +541,7 @@ public final class SetupHook {
         new Thread(new Runnable() { @Override public void run() { HomeState.clear(app); } }, "home-state").start();   // 4.4: and a Home press that still reaches ours is passed on
     }
 
-    /** Our home reached the screen (MainActivity.onResume): this boot is fine and BootGuard's count starts again (the factory step's, and 4.4 the home's own). One small read; a write only when it changes. */
+    /** Our home is in front again (MainActivity.onResume). That it came is no proof that it works: BootGuard's count ends in {@link #homeLived} */
     public static void homeUp(final Context c) { PROOF.shown(); later(c); }
 
     private static void later(final Context c) {
@@ -561,17 +561,34 @@ public final class SetupHook {
         look(c.getApplicationContext());
         confirmIfDrawn(c);
         tellWatch(c);
+    }
+
+    /**
+     * R-735: our home drew and lived a minute: this start of the TV is a good one and BootGuard's count begins again (the factory step's, and the home's own). Until 4.4 its return alone
+     * said so, and a home that came up and died at every start never got the TV's own screen back. On a thread of its own; never throws.
+     */
+    public static void homeLived(Context c) {
         try {
-            FileStore store = new FileStore(c.getApplicationContext());
-            BootGuard.State g = BootGuard.State.parse(store.get(HOME_GUARD));
-            if (!g.up || g.failed != 0) store.put(HOME_GUARD, BootGuard.homeUp(g).text());
-            String f = store.get(SetupEngine.FACTORY);
-            if (f == null || !f.startsWith("on")) return;
-            BootGuard.State s = BootGuard.State.parse(store.get(BootGuard.FILE));
-            if (s.up && s.failed == 0) return;
-            store.put(BootGuard.FILE, BootGuard.homeUp(s).text());
+            final Context app = c.getApplicationContext();
+            new Thread(new Runnable() { @Override public void run() { livedNow(app); } }, "home-lived").start();
+        } catch (RuntimeException ignored) { }
+    }
+
+    private static void livedNow(Context app) {
+        try {
+            FileStore store = new FileStore(app);
+            long boot = HomeState.boot(app);
+            lived(store, HOME_GUARD, boot);
+            if (factoryOff(app)) lived(store, BootGuard.FILE, boot);
         } catch (Exception ignored) {
             // the home screen comes first
+        }
+    }
+
+    private static void lived(FileStore store, String file, long boot) throws java.io.IOException {
+        try (java.io.Closeable l = store.lock(BootGuard.LOCK, BootGuard.LOCK_MS)) {   // the rescue's process counts the start in the same file
+            BootGuard.State s = BootGuard.State.parse(store.get(file));
+            if (!s.up || s.failed != 0 || s.boot != boot) store.put(file, BootGuard.homeUp(s, boot).text());
         }
     }
 }

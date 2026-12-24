@@ -17,7 +17,8 @@ def check(name, ok, detail=""):
 act = (SETUP / "FactoryActivity.java").read_text(encoding="utf-8")
 clean = (HOME / "CleanActivity.java").read_text(encoding="utf-8")
 eng = (SETUP / "SetupEngine.java").read_text(encoding="utf-8")
-recv = (SETUP / "SetupBootReceiver.java").read_text(encoding="utf-8")
+recv, home_recv = ((SETUP / f).read_text(encoding="utf-8") for f in ("RescueBootReceiver.java", "SetupBootReceiver.java"))   # R-735: the factory guard is the rescue's
+hook = (SETUP / "SetupHook.java").read_text(encoding="utf-8")
 sess = (SETUP / "SetupSession.java").read_text(encoding="utf-8")
 man = (ROOT / "android/launcher/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 mainsrc = (HOME / "MainActivity.java").read_text(encoding="utf-8")
@@ -47,11 +48,24 @@ check("step 62: the page keeps the screen on while it waits (a sleeping screen s
 check("it refuses with the reason where debugging is off (the connect says so), and the engine refuses where the wizard owns the Wi-Fi or the safety switch cannot be set",
       "debugging is off" in act and "تصحيح USB مطفأ" in act and "wizardOwnsWifi()" in eng.split("FactoryOffer factoryOffer()")[1][:1800] and "deadman.arm(30)" in eng.split("FactoryOffer factoryOffer()")[1][:2400])   # (4.4 R7: two refusals first)
 check("the ADB key is kept while the step is on (the automatic restore needs it) and deleted once the interface is given back (4.4 F20: the screen's restore and the boot restore, only when DONE); the restore at boot is tried again at the next boot when it did not finish",
-      "static void keepKey(" in sess and "AdbKeys.delete(c);" in sess and "SetupBootReceiver" in recv and "restoreFactory()" in recv and "the next boot tries again" in recv
-      and "SetupSession.dropKey(app)" in recv and "Status.DONE) { store.put(BootGuard.FILE" in recv
+      "static void keepKey(" in sess and "AdbKeys.delete(c);" in sess and "restoreFactory()" in recv and "restoreFactory()" not in home_recv and "the next boot tries again" in recv
+      and "SetupSession.dropKey(app)" in recv and "Status.DONE) { new FileStore(app).put(BootGuard.FILE" in recv
       and "if (r.status == SetupEngine.Status.DONE) SetupSession.dropKey(this);" in (SETUP / "FactoryActivity.java").read_text(encoding="utf-8"))
-check("the boot counter: a boot counts only when our home did not come up in it (MainActivity.onResume says so) and our process crashed in it (ApplicationExitInfo; older Android: no home is enough); two in a row restore",
-      "SetupHook.homeUp(this)" in mainsrc and "getHistoricalProcessExitReasons" in recv and "REASON_CRASH" in recv and "BootGuard.onBoot(prev, crashesSince(app, prev.bootAt), now)" in recv)
+check("the boot counter: a boot counts only when our home did not come up in it and our process crashed in it (ApplicationExitInfo; older Android: no home is enough); two in a row restore",
+      "SetupHook.homeUp(this)" in mainsrc and "getHistoricalProcessExitReasons" in home_recv and "REASON_CRASH" in home_recv and "BootGuard.onBoot(prev, SetupBootReceiver.crashesSince(app, prev.bootAt), now, HomeState.boot(app))" in recv)
+body = lambda s, sig: s[s.index(sig):].split("\n    }\n")[0]
+check("R-735: that our home came back to the front does not say that it works: only homeLived writes the two files (it drew and lived a minute), on a thread of its own, and it never throws",
+      "BootGuard" not in body(hook, "private static void homeUpNow(") and hook.count("BootGuard.homeUp(") == 1 and "BootGuard.homeUp(s, boot)" in body(hook, "private static void lived(")
+      and '"home-lived").start();' in body(hook, "public static void homeLived(Context c)") and "catch (RuntimeException ignored)" in body(hook, "public static void homeLived(Context c)")
+      and "lived(store, HOME_GUARD, boot);" in body(hook, "private static void livedNow(") and "if (factoryOff(app)) lived(store, BootGuard.FILE, boot);" in body(hook, "private static void livedNow("))
+check("R-735: ... and on an Android that can not say a home died, a home that somebody left while it worked counts as one that lived", "SDK_INT < 30) livedNow(app);" in body(hook, "public static void homeLeft("))
+run = recv[recv.index("public void run(Runnable end)"):recv.index("private static boolean factoryGuard(")]
+check("R-735: the count and the restore run in the rescue's process, one after the other with its own give-back and never beside it; both writers of the file hold one lock",
+      run.index("factoryGuard(app);") < run.index("SetupRecovery.attempt(") < run.index("factoryRestore(app, until);") < run.index("Rescue.on(app, due, false, end);")
+      and "if (restore && due != HomeBook.Due.RESCUE && due != HomeBook.Due.LATER) factoryRestore(" in run and "new Thread(" not in recv
+      and "store.lock(BootGuard.LOCK, BootGuard.LOCK_MS)" in recv and "store.lock(BootGuard.LOCK, BootGuard.LOCK_MS)" in hook and "BootGuard.FILE" not in home_recv
+      and re.search(r'\.setup\.RescueBootReceiver"[^>]*android:process=":rescue"', man) is not None)
+check("R-735: the TV's adb may come later than the broadcast: asked again while the broadcast has time", "SystemClock.elapsedRealtime() + ADB_AGAIN_MS >= until) return;" in recv and "SystemClock.sleep(ADB_AGAIN_MS);" in recv and "+ Rescue.ADB_MS;" in recv)
 if not shutil.which("javac"):
     print("SKIP factory logic: no javac"); sys.exit(1 if failed else 0)
 with tempfile.TemporaryDirectory() as tmp:
@@ -78,5 +92,9 @@ with tempfile.TemporaryDirectory() as tmp:
     check("boot counter: the first boot after switching on counts nothing; a boot with no home and a crash counts, the second one restores", b.get("b1") == "0 false false" and b.get("b2") == "1 false" and b.get("b3") == "2 true", (b.get("b1"), b.get("b2"), b.get("b3")))
     check("boot counter: a home that came up resets the count; a boot with no home and no crash (the TV started in an HDMI input) does not count; an Android that cannot say crashes counts a boot with no home",
           b.get("reset") == "0 false" and b.get("hdmi") == "0 false" and b.get("unknown") == "2 true", (b.get("reset"), b.get("hdmi"), b.get("unknown")))
+    check("R-735 boot counter: a second broadcast of the same start counts and restores nothing more", b.get("twice") == "2 true 2 false 8", b.get("twice"))
+    check("R-735 boot counter: our home that lived before a late broadcast keeps its good start", b.get("early") == "0 true false 0 false", b.get("early"))
+    check("R-735 boot counter: a home that comes up and dies in every start: the TV's own interface comes back at the second", b.get("dies") == "false false true true", b.get("dies"))
+    check("R-735 boot counter file: the start's number is kept; a file of an older version has none and counts on", b.get("number") == "9 1 -1 1", b.get("number"))
     check("boot counter file: round trip; a damaged or missing file is clean (no false alarm)", b.get("file") == "1 false 123" and b.get("damaged") == "0 true" and b.get("none") == "true", (b.get("file"), b.get("damaged"), b.get("none")))
 sys.exit(1 if failed else 0)

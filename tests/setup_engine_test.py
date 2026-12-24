@@ -188,7 +188,8 @@ check("4.4 (step 86 B, F20): the ADB key is kept between the steps of a run and 
 check("4.4 (F20, the owner's decision): the key is DELETED at «تراجع» (the runner tells the host once the undo step is done) and when the factory interface is given back, only through SetupSession.dropKey, which keeps it while a home switch or a run still waits for it",
       "static synchronized void delete(Context c)" in all_setup["AdbKeys.java"]
       and [n for n, t in all_setup.items() if "AdbKeys.delete(" in t] == ["SetupSession.java"]
-      and sorted(n for n, t in all_setup.items() if "SetupSession.dropKey(" in t and n != "SetupSession.java") == ["FactoryActivity.java", "SetupBootReceiver.java", "SetupHost.java"]
+      and sorted(n for n, t in all_setup.items() if "SetupSession.dropKey(" in t and n != "SetupSession.java") == ["FactoryActivity.java", "RescueBootReceiver.java", "SetupHost.java"]   # R-735: the restore after bad boots moved to the rescue's process
+      and "if (r.status == SetupEngine.Status.DONE) {" in all_setup["RescueBootReceiver.java"].split("SetupSession.dropKey(")[0].splitlines()[-1]
       and "SetupRecovery.pending(c) || SetupRunner.awaiting(new FileStore(c))" in sess_src
       and "undone = k == Kind.UNDO && complete" in runner_src and "host.undone()" in runner_src and "default void undone()" in runner_src, "")
 main_src = (ROOT / "android/launcher/src/main/java/sa/urtv/home/MainActivity.java").read_text(encoding="utf-8")

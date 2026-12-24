@@ -67,7 +67,7 @@ check("fails closed: when neither answers, the 5555 reason is kept and the paire
       and 'return answered(firstMessage) ? firstMessage : firstMessage + "; paired route: " + pairedWhy;' in read(SETUP / "PairFallback.java")
       and all(w in route for w in ('"no_addon"', '"old_addon"', '"old_android"', '"not_paired"', '"paired"')))
 check("the whole run, its restores and the home's start hooks go through openAny (the paired route where 5555 does not answer)",
-      "SetupSession.openAny(app, approvalMs" in read(SETUP / "SetupHost.java") and "SetupSession.openAny(" in read(SETUP / "SetupBootReceiver.java") and "SetupSession.openAny(" in read(SETUP / "SetupRecovery.java")
+      "SetupSession.openAny(app, approvalMs" in read(SETUP / "SetupHost.java") and "SetupSession.openAny(" in read(SETUP / "RescueBootReceiver.java") and "SetupSession.open(" not in read(SETUP / "RescueBootReceiver.java") + read(SETUP / "SetupBootReceiver.java") and "SetupSession.openAny(" in read(SETUP / "SetupRecovery.java")
       and "SetupSession.open(" not in read(SETUP / "SetupHook.java") and "s.adb" not in read(SETUP / "SetupHost.java"))
 check("the one-time file: random token, read only, deleted right after the install; signature-guarded",
       "UUID.randomUUID()" in files and 'if (!"r".equals(mode))' in files and "PairFiles.drop(c, token);" in route and 'android:name=".setup.PairFiles"' in read(ROOT / "android/launcher/src/main/AndroidManifest.xml"))

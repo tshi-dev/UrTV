@@ -16,8 +16,7 @@ public class SetupBootReceiver extends BroadcastReceiver {
         final PendingResult pending = goAsync();   // F133: ONE goAsync for the whole boot (a second call returns null): every task holds the same count
         final AsyncCount count = new AsyncCount(pending == null ? null : new Runnable() { @Override public void run() { pending.finish(); } });
         try {
-            factoryGuard(app, count);
-            homeGuard(app);
+            homeGuard(app);   // (the factory step's own count is RescueBootReceiver's, R-735)
             SetupHook.tellWatch(app);   // 4.4: the add-on's watch knows the person's home after a restart
             SetupHook.roleAtBoot(app);   // 4.4 (R-401): the holder read again and logged; the role given back once, else the home says so once
             SetupHook.reapplyIfLost(app);   // 4.4: the TV took the HOME role back by itself: given back once (after roleAtBoot, which marks its own try: never twice)
@@ -66,38 +65,6 @@ public class SetupBootReceiver extends BroadcastReceiver {
     }
 
     /**
-     * While the stock interface is off (SetupEngine.FACTORY says «on»): this boot is counted by BootGuard from the last one (did our home come up, did our process crash), and two failed boots
-     * in a row give the factory interface back (SetupEngine.restoreFactory, over the TV's own ADB: the key is kept while the step is on). A restore that did not finish is tried again at the next boot.
-     */
-    private void factoryGuard(final Context app, final AsyncCount count) {
-        try {
-            final FileStore store = new FileStore(app);
-            String f = store.get(SetupEngine.FACTORY);
-            if (f == null || !f.startsWith("on")) return;
-            BootGuard.State prev = BootGuard.State.parse(store.get(BootGuard.FILE));
-            long now = System.currentTimeMillis();
-            final BootGuard.Decision d = BootGuard.onBoot(prev, crashesSince(app, prev.bootAt), now);
-            store.put(BootGuard.FILE, d.state.text());
-            if (!d.restore) return;
-            count.hold();
-            new Thread(new Runnable() {
-                @Override public void run() {
-                    try (SetupSession s = SetupSession.openAny(app, 0, null, new SetupEngine.Out() { @Override public void line(String text) { } })) {
-                        SetupEngine.Result r = s.engine.restoreFactory();
-                        if (r.status == SetupEngine.Status.DONE) { store.put(BootGuard.FILE, BootGuard.fresh(System.currentTimeMillis()).text()); SetupSession.dropKey(app); }
-                    } catch (Exception e) {
-                        // the TV did not answer (ADB off): the count stays at the limit and the next boot tries again
-                    } finally {
-                        count.release();
-                    }
-                }
-            }, "factory-restore").start();
-        } catch (Exception ignored) {
-            // the boot must not be broken by this
-        }
-    }
-
-    /**
      * 4.4: the home's own check. While our home is the TV's Home (and «تخلّص من واجهة المصنع» is off: that has its own restore), a boot where our home never came up
      * and our process crashed counts (Android 11+; an older TV cannot say, and a boot with no home of ours is not counted there: someone may go straight to HDMI);
      * two in a row and the next time our app runs it offers «رجّع الواجهة الأصلية» first. Nothing is changed by itself.
@@ -110,7 +77,7 @@ public class SetupBootReceiver extends BroadcastReceiver {
             android.content.pm.ResolveInfo ri = app.getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY);
             if (ri == null || ri.activityInfo == null || !app.getPackageName().equals(ri.activityInfo.packageName)) return;
             BootGuard.State prev = BootGuard.State.parse(store.get(SetupHook.HOME_GUARD));
-            BootGuard.Decision d = BootGuard.onBoot(prev, Math.max(0, crashesSince(app, prev.bootAt)), System.currentTimeMillis());
+            BootGuard.Decision d = BootGuard.onBoot(prev, Math.max(0, crashesSince(app, prev.bootAt)), System.currentTimeMillis(), HomeState.boot(app));
             store.put(SetupHook.HOME_GUARD, d.state.text());
             if (d.restore) store.put(SetupHook.STOCK_OFFER, "1 " + System.currentTimeMillis() + "\n");
         } catch (Exception ignored) {

@@ -67,7 +67,7 @@ boot, hook, main = text(SETUP / "SetupBootReceiver.java"), text(SETUP / "SetupHo
 check("the home's own check: two boots in a row where our home (the TV's Home) never came up and crashed: the next start offers «رجّع الواجهة الأصلية» first (nothing done by itself)",
       "homeGuard(app);" in boot and "BootGuard.onBoot(prev, Math.max(0, crashesSince(app, prev.bootAt))" in boot and "store.put(SetupHook.STOCK_OFFER" in boot
       and "boolean askStock = sa.urtv.home.setup.SetupHook.stockBackOffered(this);" in main and 'askStock ? S.t("رجّع الواجهة الأصلية")' in main
-      and "Settings.ACTION_HOME_SETTINGS" in main and "clearStockBackOffer" in main and "BootGuard.homeUp(g)" in hook)
+      and "Settings.ACTION_HOME_SETTINGS" in main and "clearStockBackOffer" in main and "lived(store, HOME_GUARD, boot);" in hook and "BootGuard.homeUp(s, boot)" in hook)
 eng = text(SETUP / "SetupEngine.java")
 home = eng[eng.index("    private Result homeSwitch(boolean trial) throws IOException {"):eng.index("    // ---- 4.4: the Home key, checked the person's way")]
 check("the 5-minute safety switch is armed on every path of the switch before the role is touched, and the switch does not start without it",

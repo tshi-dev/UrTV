@@ -14,7 +14,7 @@ public final class BootGuardRun {
         System.out.println("b3 " + d.state.failed + " " + d.restore);
         // a home that came up resets
         d = BootGuard.onBoot(d.state, 0, 500);
-        BootGuard.State up = BootGuard.homeUp(d.state);
+        BootGuard.State up = BootGuard.homeUp(d.state, -1);
         d = BootGuard.onBoot(up, 5, 600);
         System.out.println("reset " + d.state.failed + " " + d.restore);
         // a boot with no home and no crash (the TV started in an HDMI input) does not count
@@ -23,9 +23,24 @@ public final class BootGuardRun {
         // an Android that cannot say crashes (-1): a boot with no home counts
         d = BootGuard.onBoot(new BootGuard.State(1, false, 1), -1, 800);
         System.out.println("unknown " + d.state.failed + " " + d.restore);
+        // R-735: one start of the TV (its number) is counted once: a second broadcast adds nothing and asks for nothing again
+        BootGuard.State n = new BootGuard.State(1, false, 1, 7);
+        BootGuard.Decision one = BootGuard.onBoot(n, 1, 900, 8), two = BootGuard.onBoot(one.state, -1, 901, 8);
+        System.out.println("twice " + one.state.failed + " " + one.restore + " " + two.state.failed + " " + two.restore + " " + two.state.boot);
+        // our home lived its minute before the broadcast came (a TV that holds it back): this start stays a good one, and the next one counts nothing
+        BootGuard.State before = BootGuard.homeUp(n, 8);
+        BootGuard.Decision late = BootGuard.onBoot(before, 3, 902, 8), next = BootGuard.onBoot(late.state, 3, 903, 9);
+        System.out.println("early " + late.state.failed + " " + late.state.up + " " + late.restore + " " + next.state.failed + " " + next.state.up);
+        // a home that comes and dies in every start (its return writes nothing): the second start restores
+        BootGuard.State loop = BootGuard.fresh(0);
+        StringBuilder b = new StringBuilder("dies");
+        for (int boot = 20; boot < 24; boot++) { d = BootGuard.onBoot(loop, 2, boot, boot); loop = d.state; b.append(' ').append(d.restore); }
+        System.out.println(b);
         // the file: round trip, and a damaged one is clean
         BootGuard.State r = BootGuard.State.parse(new BootGuard.State(1, false, 123).text());
         System.out.println("file " + r.failed + " " + r.up + " " + r.bootAt);
+        BootGuard.State r9 = BootGuard.State.parse(new BootGuard.State(1, false, 123, 9).text()), old = BootGuard.State.parse("failed=1\nup=0\nat=123\n");
+        System.out.println("number " + r9.boot + " " + r9.failed + " " + old.boot + " " + old.failed);
         BootGuard.State bad = BootGuard.State.parse("failed=x\nup=0\n");
         System.out.println("damaged " + bad.failed + " " + bad.up);
         System.out.println("none " + BootGuard.State.parse(null).up);

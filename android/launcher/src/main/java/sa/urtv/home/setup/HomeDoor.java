@@ -130,4 +130,23 @@ public final class HomeDoor {
         }
         return first;
     }
+
+    /**
+     * R-735: only for who found no home of the TV ({@link #stock}): the fallback home of «إنقاذ تلفزيونك» (RescueHome), where the setup turned it on before it turned the TV's own off; it
+     * shows the person's apps and the ways back. null: not there, or off. It is no home of the TV: StockHome.real never takes it for one. Asks Android: never on the UI thread; never throws
+     */
+    public static ComponentName fallback(Context c) {
+        try {
+            for (ResolveInfo r : c.getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(RescueHome.PKG), 0))
+                if (r.activityInfo != null && RescueHome.ALIAS_CLASS.equals(r.activityInfo.name)) return new ComponentName(RescueHome.PKG, RescueHome.ALIAS_CLASS);
+        } catch (RuntimeException ignored) { }   // a page that found nothing else asks this: it must not die of it
+        return null;
+    }
+
+    /** the home that is opened in place of ours: the TV's own, else the fallback; null: neither is there. Never throws */
+    static ComponentName other(Context c) {
+        ComponentName s = null;
+        try { s = stock(c); } catch (RuntimeException ignored) { }
+        return s != null ? s : fallback(c);
+    }
 }
