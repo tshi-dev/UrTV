@@ -127,8 +127,8 @@ public class CharadesActivity extends GameActivity {
     /** with phones: the word goes to the actor's phone alone (the turns go round the phones); the clock starts when the actor says they have it */
     private void toActor(int seat) {
         actor = seat;
-        phones.room.waitAll(S.t("شوفوا التلفزيون"));
-        phones.room.card(actor, GamePhoneRoom.SECRET, S.t("الكلمة لك وحدك"), game.word.text(en), S.t("الوقت يبدأ لما تضغط شفتها"), null, null, -1);
+        phones.room.waitAll(S.p("شوفوا التلفزيون"));
+        phones.room.card(actor, GamePhoneRoom.SECRET, S.p("الكلمة لك وحدك"), game.word.text(en), S.p("الوقت يبدأ لما تضغط شفتها"), null, null, -1);
         pushed = null; screen = Screen.ACTOR; redraw();
     }
     private void actorReady() {
@@ -141,7 +141,7 @@ public class CharadesActivity extends GameActivity {
         pushed = game.word; pushedSkip = game.canSkip(); pushedFoul = game.canFoul();
         List<Integer> a = new ArrayList<>(); a.add(GamePhoneRoom.ACT_OK); if (pushedSkip) a.add(GamePhoneRoom.ACT_SKIP); if (pushedFoul) a.add(GamePhoneRoom.ACT_FOUL);
         int[] acts = new int[a.size()]; for (int i = 0; i < acts.length; i++) acts[i] = a.get(i);
-        phones.room.card(actor, GamePhoneRoom.ACT, game.describe ? S.t("وصّفها بدون ما تقولها") : S.t("مثّلها بدون كلام"), game.word.text(en), "", null, acts, -1);
+        phones.room.card(actor, GamePhoneRoom.ACT, game.describe ? S.p("وصّفها بدون ما تقولها") : S.p("مثّلها بدون كلام"), game.word.text(en), "", null, acts, -1);
     }
     /** what the actor pressed on the phone, in order; the word that comes next is hidden on the TV at once */
     private void phoneActions() {
@@ -160,9 +160,9 @@ public class CharadesActivity extends GameActivity {
     private void end() {
         keep(); sync();
         if (together() && game.turn >= game.turns) more = bestLine("together." + (behind ? 2 : chips.picked("mode")) + "." + game.seconds + "." + chips.picked("age"), score.points[0], null);   // a game that was cut short is not a result
-        if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); screen = Screen.END; sel = 0; play(QuizSound.FANFARE); redraw();
+        if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); screen = Screen.END; sel = 0; play(QuizSound.FANFARE); redraw();
     }
-    private void turnEnded() { sync(); screen = Screen.TURN_END; if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); }
+    private void turnEnded() { sync(); screen = Screen.TURN_END; if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); }
 
     @Override protected void onPauseChanged(boolean paused, long now) { if (game != null) { if (paused) game.pause(); else game.resume(); if (!paused && screen == Screen.ACTOR && game.clockRunning()) game.pause(); } }   // the clock waits while the actor reads the word on their phone
     /** the turn ends with what it has, also before its clock has started; on the turn's own result the game ends */
@@ -172,7 +172,7 @@ public class CharadesActivity extends GameActivity {
     @Override protected int[] goesOnWith(boolean toPhones) { return game == null || behind ? null : new int[] {2, GamePhoneRoom.MAX_PLAYERS}; }
     @Override protected void onSwitched(String[] seats) {
         game.coverNext = !onPhones(); passes = 0; if (onPhones()) turns = new PhoneTurn(phones.room);
-        if (screen == Screen.TURN_END) { if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); return; }
+        if (screen == Screen.TURN_END) { if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); return; }
         game.resume(); if (!game.clockRunning()) { pass(); return; }   // the turn had not begun: from the hand-over
         screen = Screen.PLAY; if (!onPhones()) return;
         if (game.covered()) game.uncover(); game.hide(); game.pause(); passes++; toActor(actorSeat());   // the clock waits until the actor has read the word

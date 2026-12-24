@@ -38,6 +38,55 @@ one = [g for g in games if re.search(r"setBackgroundColor\(", code(raw(g)))]
 check("R-798: no game paints a plain ground of its own", not one, one)
 check("R-798: the names' list has the game's people beside it, like the setup page it opens from", "company(GamePeople.CALM)" in body(kit, "private void drawNames()"))
 
+# ---- R-799: a phone reads its own language, whatever the TV's is
+def closed(s, i):
+    """s[i] is a bracket: the place just after the one that closes it (letters inside quotes do not count)"""
+    depth, q, k = 0, None, i
+    while k < len(s):
+        c = s[k]
+        if q: k += c == "\\"; q = None if c == q else q
+        elif c in "\"'": q = c
+        elif c in "([{": depth += 1
+        elif c in ")]}":
+            depth -= 1
+            if depth == 0: return k + 1
+        k += 1
+    return len(s)
+def without_both(s):
+    """the text without its S.both(...) parts: what is inside is written in both languages"""
+    while (m := re.search(r"\bS\.both\(", s)): s = s[:m.start()] + '""' + s[closed(s, m.end() - 1):]
+    return s
+SENT = re.compile(r"\bphones\.room\.(?:card|hold|again|waitAll|more)\(|\bphoneSay\(")
+ONE = re.compile(r"\bS\.(?:t|tv|sep)\(")
+def blocks(s): return [(m.start(), m.group(1), closed(s, m.end() - 1)) for m in re.finditer(r"^    (?:@Override )?(?:(?:private|protected|public|static|final|synchronized) )*[\w<>\[\], ]+? (\w+)\([^)]*\) \{", s, re.M)]
+def one_language(name):
+    """the words that a game sends to a phone in the TV's language only: in the call itself, in what its method put into a variable for it, and in the game's own methods that wrote it"""
+    s = code(raw(name)); out = set(); heads = blocks(s)
+    methods = {**{n: kit[a:b] for a, n, b in blocks(kit) if not n.startswith("phone")}, **{n: s[a:b] for a, n, b in heads}}   # the kit's words («نقطتين») are the TV's; its phoneName and phoneNum have both
+    todo, seen = [], set()
+    for m in SENT.finditer(s):
+        inside = next((s[a:b] for a, n, b in heads if a <= m.start() < b), None)
+        if inside and not re.match(r"    protected final void phoneSay\(", inside): todo.append((s[m.end() - 1:closed(s, m.end() - 1)], inside))
+    while todo:
+        text, inside = todo.pop(); text = without_both(text)
+        if (text, inside) in seen: continue
+        seen.add((text, inside))
+        if ONE.search(text): out.add(text[:160])
+        for v in set(re.findall(r"\b[a-z]\w*\b(?!\()", re.sub(r'"(?:\\.|[^"\\])*"', '""', text))):
+            for a in re.finditer(rf"\bString(?:\[\])? (?:[^;{{}}]*?, )?{v} = |(?<![\w.]){v}(?:\[\w+\])? = ", inside): todo.append((inside[a.end():inside.find(";", a.end())], inside))
+        for f in set(re.findall(r"(?<![\w.])([a-z]\w*)\(", text)):
+            if f in methods and re.match(r"    [^\n(]*\bString(?:\[\])? ", methods[f]): todo += [(r, methods[f]) for r in re.findall(r"\breturn ([^;]+);|\.append\(([^;]+)\);", methods[f]) for r in r if r]
+    return out
+senders = [g for g in games + ["PartyActivity", "ChoiceActivity", "EngineGameActivity"] if (APP / f"{g}.java").exists() and SENT.search(code(raw(g)))]
+bare = {g: sorted(w) for g in senders if (w := one_language(g))}
+check(f"R-799: the words that a game sends to a phone ({len(senders)} games) are written in both languages (S.p, S.both), never in the TV's alone", len(senders) >= 18 and not bare, bare)
+s_java = code(raw("S")); page = (ROOT / "assets/quiz/game.html").read_text(encoding="utf-8")
+check("R-799: the TV writes both halves, the room gives a phone its own (tests/PhoneRoomTest.java plays it)", "QuizRoom.both(Tr.t(Tr.AR, null, ar, args), Tr.t(Tr.EN, table(), ar, en))" in s_java and 'half(s.title, en)' in raw("GamePhoneRoom"))
+teams = re.search(r"protected final String phoneName\(String name\) \{", kit)
+told = re.findall(r"phones\.room\.card\(\w+, GamePhoneRoom\.\w+, names\[\w+(?:\(| - )[^\]]*\]", "".join(code(raw(g)) for g in senders))
+check("R-799: a name that the TV gave («الصقور», «لاعب ٢») goes to a phone in its language too, a name that people wrote stays", teams and not told, told)
+check("R-799: the game's name over the join form (the simple look has it) is in the phone's language", "S.both(() -> gameName())" in kit and "L === 'en' && ROOM.e || ROOM.g" in page)
+
 # ---- R-831: only the button with the focus looks chosen
 rows = body(kit, "protected final void pills(")
 check("R-831: a row of answers has saffron and the ring on one button (the kit's row: «خلية الحروف», «الكلمة المفقودة»)", "sel == i, sel == i)" in rows and "i == 0" not in rows, rows)

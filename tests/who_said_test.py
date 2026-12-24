@@ -25,7 +25,7 @@ check("over a name there is no sad sound, no joke and no mark of a mistake: the 
       "QuizSound.LOW" not in act and "if (ok) play(QuizSound.CHIME);" in act and not re.search(r"GamePeople\.(LOST|WINK|THINK)|STAMP_WRONG|L\.pink|ما صابت|غلط|خطأ", act) and act.count("S.tv(TOLD[q.item.ask])") == 2
       and not re.search(r"GamePeople\.(LOST|WINK|WON)", view + base))
 check("each kind has its own question and its own word over the answer; a proverb never says «قالها» alone", 'S.n("من قالها؟"), S.n("من قائل البيت؟"), S.n("من قالها أول؟"), S.n("من كتب الكلمات؟"), S.n("من كتبها؟")' in act and 'S.n("قالها"), S.n("قائل البيت"), S.n("يقال إن أول من قالها"), S.n("كتب الكلمات"), S.n("كتبها")' in act)
-check("the same card for every phone, and the choice stays lit until the answer", act.count("\\\"pk\\\":1") == 1 and "GamePhoneRoom.SAY, words(), asked()," in act)
+check("the same card for every phone, and the choice stays lit until the answer", act.count("\\\"pk\\\":1") == 1 and "GamePhoneRoom.SAY, words(), S.both(() -> asked())," in act)
 check("the round goes on from the phones to the remote and back with its points", "protected int[] goesOnWith(boolean toPhones)" in act and "protected void onSwitched(String[] seats)" in act and act.count("score.points,") == 2)
 check("what was asked is remembered whole, not only the last hundred", "GamePrefs.remember(this, id(), Collections.singletonList(q.item.id), bank.size());" in act)
 check("nothing is fetched and nothing of the players is kept but the best result of someone alone", not re.search(r"Net\.|DataHost|http|GameData\.refresh", act) and act.count("keepBest(") == 1 and base.count("bestLine(") == 1)

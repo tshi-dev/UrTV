@@ -45,7 +45,8 @@ final class GamePeople {
     static byte[] page(byte[] page, byte[] people, boolean simple, String game) {
         byte[] b = page(page, people); if (b == null) return null;
         String p = new String(b, StandardCharsets.UTF_8); int at = p.indexOf(ROOM); if (at < 0) return b;
-        return (p.substring(0, at) + "{\"sm\":" + (simple ? 1 : 0) + ",\"g\":" + QuizRoom.esc(game == null ? "" : game.replace("<", "")) + "}" + p.substring(at + ROOM.length())).getBytes(StandardCharsets.UTF_8);
+        String both = game == null ? "" : game.replace("<", ""), ar = QuizRoom.half(both, false), name = QuizRoom.half(both, true);   // the game's name in the page's own language
+        return (p.substring(0, at) + "{\"sm\":" + (simple ? 1 : 0) + ",\"g\":" + QuizRoom.esc(ar) + (name.equals(ar) ? "" : ",\"e\":" + QuizRoom.esc(name)) + "}" + p.substring(at + ROOM.length())).getBytes(StandardCharsets.UTF_8);
     }
     /** the page with the drawings inside it; a page or drawings that cannot be read leave the page as it is (it then shows names only) */
     static byte[] page(byte[] page, byte[] people) {

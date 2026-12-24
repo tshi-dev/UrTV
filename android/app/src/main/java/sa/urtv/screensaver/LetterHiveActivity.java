@@ -108,20 +108,20 @@ public class LetterHiveActivity extends GameActivity {
     @Override protected String placeFor(int i) { return names[teamOf(i)]; }
     @Override protected void onSwitched(String[] seats) {
         people(); buzzed = -1; if (!onPhones()) return;
-        if (screen == Screen.BOARD) toBoardPhones(); else if (game.phase() == HiveGame.Phase.JUDGE || game.timeUp()) phones.room.waitAll(S.t("شوفوا التلفزيون")); else toAskPhones();
+        if (screen == Screen.BOARD) toBoardPhones(); else if (game.phase() == HiveGame.Phase.JUDGE || game.timeUp()) phones.room.waitAll(S.p("شوفوا التلفزيون")); else toAskPhones();
     }
 
     /** between questions every phone looks at the TV; its title says whose team it is */
     private void toBoardPhones() {
         buzzed = -1;
         if (!onPhones()) return;
-        for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.WAIT, names[teamOf(i)], S.t("اختاروا حرفًا من الخلية"), "", null, null, -1);
+        for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.WAIT, phoneName(names[teamOf(i)]), S.p("اختاروا حرفًا من الخلية"), "", null, null, -1);
     }
     /** a question is open: every phone has the buzzer, the first tap is who answers */
     private void toAskPhones() {
         buzzed = -1;
         if (!onPhones()) return;
-        for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.ACT, names[teamOf(i)], S.t("حرف %s", String.valueOf(game.question().letter)), "", null, new int[] {GamePhoneRoom.ACT_BUZZ}, -1);
+        for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.ACT, phoneName(names[teamOf(i)]), S.p("حرف %s", String.valueOf(game.question().letter)), "", null, new int[] {GamePhoneRoom.ACT_BUZZ}, -1);
     }
     private void leaveGame() {
         if (game != null) GamePrefs.remember(this, id(), new ArrayList<>(game.asked()));
@@ -158,7 +158,7 @@ public class LetterHiveActivity extends GameActivity {
                     int who = chosen == 2 ? 0 : chosen == 0 ? HiveBoard.TEAM_SIDES : HiveBoard.TEAM_TOP;   // the buttons: team 1, team 2, nobody
                     game.judge(who);
                     play(who != 0 ? QuizSound.CHIME : QuizSound.LOW);
-                    if (game.phase() == HiveGame.Phase.WON) { leaveGame(); screen = Screen.WON; sel = 0; play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.t("شوفوا التلفزيون")); }
+                    if (game.phase() == HiveGame.Phase.WON) { leaveGame(); screen = Screen.WON; sel = 0; play(QuizSound.FANFARE); if (onPhones()) phones.room.waitAll(S.p("شوفوا التلفزيون")); }
                     else { screen = Screen.BOARD; if (who != 0) focus = nearestFree(focus); toBoardPhones(); }
                 } else if (chosen == 1) game.showOptions();
                 else game.reveal();
@@ -186,7 +186,7 @@ public class LetterHiveActivity extends GameActivity {
             int b = phones.room.firstReplied();
             if (b >= 0) {   // the first phone to buzz: its team answers; the other phones are told
                 buzzed = b; play(QuizSound.CHIME);
-                for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.WAIT, names[teamOf(i)], i == b ? S.t("أنت أول واحد! جاوب بصوت عالي") : S.t("أول ضغطة من %s", phones.room.name(b)), "", null, null, -1);
+                for (int i = 0; i < phones.room.count(); i++) phones.room.card(i, GamePhoneRoom.WAIT, phoneName(names[teamOf(i)]), i == b ? S.p("أنت أول واحد! جاوب بصوت عالي") : S.p("أول ضغطة من %s", phones.room.name(b)), "", null, null, -1);
                 redraw();
             }
         }

@@ -144,7 +144,7 @@ var TK = 'urtv.game.t.' + code, PK = 'urtv.quiz.me';
 var token = code ? (sg(TK) || '') : '';
 var prof = { n: '', k: Math.floor(Math.random() * 8) };
 try { var pp = JSON.parse(sg(PK) || 'null'); if (pp && typeof pp.n === 'string') { prof.n = pp.n.slice(0, 12); if (pp.k >= 0 && pp.k < 8) prof.k = pp.k | 0; } } catch (e) {}
-var CAST = "@people@", ROOM = "@room@";   // the TV puts its drawings and its look here (GamePeople.page); a page without them shows names and colours
+var CAST = "@people@", ROOM = "@room@";   // the TV puts its drawings, its look and the game's name (g, and e in English) here (GamePeople.page); a page without them shows names and colours
 if (typeof CAST === 'string') CAST = null;
 if (typeof ROOM === 'string') ROOM = { sm: 1, g: '' };
 prof.p = ''; prof.s = 0;
@@ -240,7 +240,7 @@ function joinScreen() {
       b.style.background = c; return b;
     }), { role: 'radiogroup', 'aria-label': S.yourColour });
     radios(box, '.cl', function (v) { prof.k = +v; });
-    kids = [h('div', 'ttl', ROOM.g || NAME[L]), inp, err, h('div', 'lb', S.yourColour), box];
+    kids = [h('div', 'ttl', L === 'en' && ROOM.e || ROOM.g || NAME[L]), inp, err, h('div', 'lb', S.yourColour), box];
   } else {
     var big = h('div', 'big1', [man(toned(prof.p, prof.s), 'n', 150)]), tones = h('div', 'tones', [], { role: 'radiogroup', 'aria-label': S.tone, id: 'tones' });
     var show = function (f) { big.textContent = ''; big.appendChild(man(toned(prof.p, prof.s), f, 150)); };

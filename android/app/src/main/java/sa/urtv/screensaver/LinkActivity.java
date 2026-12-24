@@ -87,21 +87,21 @@ public class LinkActivity extends PartyActivity {
     /** every phone gets what its role needs: the captains the key (the one whose turn it is also the numbers), the team's other phones the words to touch */
     private void sendCards() {
         if (!onPhones()) return;
-        if (game.phase == LinkGame.Phase.END) { phones.room.waitAll(S.t("شوفوا التلفزيون")); return; }
+        if (game.phase == LinkGame.Phase.END) { phones.room.waitAll(S.p("شوفوا التلفزيون")); return; }
         String[] cells = new String[LinkGame.CELLS]; for (int i = 0; i < cells.length; i++) cells[i] = word(i);
         for (int s = 0; s < phones.room.count(); s++) {
             int team = 1 + s % 2; boolean mine = game.turn == team;
             if (s == captains[team - 1]) {
                 int[] nums = mine && game.phase == LinkGame.Phase.CLUE ? new int[] {1, 2, 3, 4, 5, 6, 7, 8, 9} : new int[0];
-                String note = mine ? (game.phase == LinkGame.Phase.CLUE ? S.t("قل التلميح بصوت عالٍ، ثم اختر عدد الكلمات") : S.t("فريقك يخمّن، باقي %s", num(game.guessesLeft))) : S.t("دور الفريق الثاني");
-                phones.room.card(s, GamePhoneRoom.KEY, colour(team), game.keyString(), note, cells, nums, -1, rtl ? "" : "{\"ltr\":1}"); caps.tell(s);   // the words stand as on the TV, whatever language the phone reads
-            } else if (mine && game.phase == LinkGame.Phase.GUESS && caps.knows(s)) phones.room.hold(s, S.t("شفت المفتاح، خلّ فريقك يخمّن"));
+                String note = mine ? (game.phase == LinkGame.Phase.CLUE ? S.p("قل التلميح بصوت عالٍ، ثم اختر عدد الكلمات") : S.p("فريقك يخمّن، باقي %s", num(game.guessesLeft))) : S.p("دور الفريق الثاني");
+                phones.room.card(s, GamePhoneRoom.KEY, S.both(() -> colour(team)), game.keyString(), note, cells, nums, -1, rtl ? "" : "{\"ltr\":1}"); caps.tell(s);   // the words stand as on the TV, whatever language the phone reads
+            } else if (mine && game.phase == LinkGame.Phase.GUESS && caps.knows(s)) phones.room.hold(s, S.p("شفت المفتاح، خلّ فريقك يخمّن"));
             else if (mine && game.phase == LinkGame.Phase.GUESS) {
                 String[] opts = new String[LinkGame.CELLS + 1]; int[] acts = new int[LinkGame.CELLS + 1]; int k = 0;
                 for (int i = 0; i < LinkGame.CELLS; i++) { opts[i] = cells[i]; if (!game.shown[i]) acts[k++] = i; }
-                opts[LinkGame.CELLS] = S.t("خلّصنا"); acts[k++] = LinkGame.CELLS;
-                phones.room.card(s, GamePhoneRoom.PICK, names[team - 1], S.t("اختاروا كلمة"), S.t("باقي %s", num(game.guessesLeft)), opts, java.util.Arrays.copyOf(acts, k), -1);
-            } else phones.room.hold(s, mine ? S.t("الكابتن يعطي التلميح") : S.t("دور %s", names[game.turn - 1]));
+                opts[LinkGame.CELLS] = S.p("خلّصنا"); acts[k++] = LinkGame.CELLS;
+                phones.room.card(s, GamePhoneRoom.PICK, phoneName(names[team - 1]), S.p("اختاروا كلمة"), S.p("باقي %s", num(game.guessesLeft)), opts, java.util.Arrays.copyOf(acts, k), -1);
+            } else phones.room.hold(s, mine ? S.p("الكابتن يعطي التلميح") : S.p("دور %s", phoneName(names[game.turn - 1])));
         }
     }
     private void clue(int n) { if (!game.clue(n)) return; turned(); last = -1; sendCards(); go(Screen.PLAY); sel = 12; redraw(); }

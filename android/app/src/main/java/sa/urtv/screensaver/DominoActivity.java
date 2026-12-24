@@ -125,10 +125,10 @@ public class DominoActivity extends GameActivity {
                 if (ask) { acts.add(k * 4 + 1); acts.add(k * 4 + 2); } else if (fit > 0) acts.add(k * 4);
             }
             if (press != -1) acts.add(PRESS);
-            String title = on ? S.t("دورك يا %s", names[i]) : S.t("دور %s", names[turn]);
-            String note = on ? press == DominoGame.DRAW ? S.t("ما عندك حجر يركب، اسحب") : press == DominoGame.PASS ? S.t("ما عندك حجر يركب، مرّر") : S.t("اضغط حجر مضوّي") : (turn + 1) % n == i ? S.t("الدور الجاي لك") : S.t("أحجارك قدامك");
+            String title = on ? S.p("دورك يا %s", names[i]) : S.p("دور %s", names[turn]);
+            String note = on ? press == DominoGame.DRAW ? S.p("ما عندك حجر يركب، اسحب") : press == DominoGame.PASS ? S.p("ما عندك حجر يركب، مرّر") : S.p("اضغط حجر مضوّي") : (turn + 1) % n == i ? S.p("الدور الجاي لك") : S.p("أحجارك قدامك");
             String x = "{" + phonePerson(turn, on ? GamePeople.CALM : GamePeople.THINK) + ",\"on\":" + (on ? 1 : 0) + ",\"l\":" + g.left() + ",\"r\":" + g.right() + ",\"h\":[" + t + "]"
-                + (press == -1 ? "" : ",\"b\":" + GamePhoneRoom.esc(press == DominoGame.DRAW ? S.t("سحب") : S.t("تمرير"))) + "}";
+                + (press == -1 ? "" : ",\"b\":" + GamePhoneRoom.esc(press == DominoGame.DRAW ? S.p("سحب") : S.p("تمرير"))) + "}";
             String key = g.round() + ":" + (on ? g.events().size() : 0) + title + note + x + over; if (key.equals(sentKeys[i])) continue; sentKeys[i] = key;
             int[] a = new int[acts.size()]; for (int k = 0; k < a.length; k++) a[k] = acts.get(k);
             handCards[i] = phones.room.card(i, GamePhoneRoom.TILES, title, "", note, null, a, -1, x);
@@ -155,8 +155,8 @@ public class DominoActivity extends GameActivity {
         DominoGame.RoundResult r = tb.game.lastRound(); boolean end = screen == Screen.END; resultHost = host;
         for (int i = 0; i < phones.room.count(); i++) {
             boolean won = end ? score.rank(i) == 1 && !score.nobody() : r != null && r.winner == i;
-            String head = end ? score.rank(i) == 1 && !score.nobody() ? S.t("أنت الأول") : S.t("مركزك %s", num(score.rank(i))) : r.winner < 0 ? S.t("تعادل") : won ? S.t("كسبت الجولة") : S.t("الجولة لـ %s", names[r.winner]);
-            phoneSay(i, head, S.t("نقاطك: %s", num(score.points[i])), "", i == host ? new String[] {end ? S.t("العب من جديد") : S.t("الجولة الجاية")} : null, i == host ? new int[] {1} : null, i, won ? GamePeople.WON : GamePeople.CALM);
+            String head = end ? score.rank(i) == 1 && !score.nobody() ? S.p("أنت الأول") : S.p("مركزك %s", num(score.rank(i))) : r.winner < 0 ? S.p("تعادل") : won ? S.p("كسبت الجولة") : S.p("الجولة لـ %s", names[r.winner]);
+            phoneSay(i, head, S.p("نقاطك: %s", num(score.points[i])), "", i == host ? new String[] {end ? S.p("العب من جديد") : S.p("الجولة الجاية")} : null, i == host ? new int[] {1} : null, i, won ? GamePeople.WON : GamePeople.CALM);
         }
         resultCard = phones.room.stateId(host);
     }

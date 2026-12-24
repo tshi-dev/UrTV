@@ -36,7 +36,7 @@ public class ClosestActivity extends AskActivity {
     @Override public String answer(GameActivity a, QuizRoom.Q q) { for (ClosestGame.Item it : items) if (digits(it.text(en)).equals(q.text(en))) return whole(it); return q.opt(q.correct, en); }
     @Override protected String howToAnswer() { return S.t("اكتبوا أقرب رقم في جوالاتكم"); }
     @Override protected void send(int seat) {   // self = 1: the phone shows a number pad
-        String unit = item().unit(en); phones.room.card(seat, GamePhoneRoom.TEXT, "", phoneText(), unit.isEmpty() ? "" : S.t("الوحدة: %s", unit), new String[] {unit.isEmpty() ? S.t("رقم") : unit}, null, 1);
+        String unit = item().unit(en); phones.room.card(seat, GamePhoneRoom.TEXT, "", phoneText(), unit.isEmpty() ? "" : S.p("الوحدة: %s", unit), new String[] {unit.isEmpty() ? S.p("رقم") : unit}, null, 1);
     }
     @Override protected String wrote(int p) { Long g = ((ClosestGame) game).guessOf(p); return g == null ? null : groups(g); }
     @Override protected String told(int f, boolean alone) { return f < 0 ? alone ? S.t("بعيد هالمرة") : S.t("ما أحد أجاب") : alone ? S.t("قريب، نقطة لك") : S.t("الأقرب: %s", names[f]); }

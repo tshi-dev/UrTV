@@ -201,7 +201,7 @@ public class QuranReciterActivity extends ChoiceActivity {
     /** the same card for everyone: their own character, the four names; what was chosen stays lit until the answer */
     private void cards() {
         String[] o = new String[q.options.size()]; int[] a = new int[o.length]; for (int i = 0; i < o.length; i++) { o[i] = reciter(q.options.get(i)); a[i] = i; }
-        for (int p = 0; p < game.players; p++) phones.room.card(p, GamePhoneRoom.SAY, S.t("من القارئ؟"), "", game.teams > 0 ? S.t("اختيار أغلب الفريق هو جوابكم") : S.t("الجواب بعد ما تخلص الآية"), o, a, -1, "{" + phonePerson(p, GamePeople.CALM) + ",\"pk\":1}");
+        for (int p = 0; p < game.players; p++) phones.room.card(p, GamePhoneRoom.SAY, S.p("من القارئ؟"), "", game.teams > 0 ? S.p("اختيار أغلب الفريق هو جوابكم") : S.p("الجواب بعد ما تخلص الآية"), o, a, -1, "{" + phonePerson(p, GamePeople.CALM) + ",\"pk\":1}");
         sent = "ask";
     }
     private int momentBy, momentCard;
@@ -210,10 +210,10 @@ public class QuranReciterActivity extends ChoiceActivity {
         int by = host(); boolean end = screen == Screen.END; String key = screen + ":" + game.index + ":" + by + ":" + repeated + ":" + (replay && !heard); if (key.equals(sent)) return; sent = key;
         for (int p = 0; p < game.players; p++) {
             int s = game.team[p]; String head, words;
-            if (end) { head = alone() ? S.t("جاوبت %s من %s", num(right), num(total)) : score.rank(s) == 1 && !score.nobody() ? game.teams > 0 ? S.t("فريقكم الأول") : S.t("أنت الأول") : game.teams > 0 ? S.t("خلصت اللعبة") : S.t("مركزك %s", num(score.rank(s))); words = game.teams > 0 ? S.t("نقاط فريقك: %s", num(score.points[s])) : S.t("نقاطك: %s", num(score.points[s])); }
-            else { head = reciter(q.clip.reciter); words = game.sideRight(s) ? game.teams > 0 ? S.t("جواب فريقك صح") : S.t("جوابك صح") : game.sideAnswer(s) < 0 ? S.t("ما فيه جواب") : game.teams > 0 ? S.t("فريقك اختار %s", reciter(q.options.get(game.sideAnswer(s)))) : S.t("أنت اخترت %s", reciter(q.options.get(game.sideAnswer(s)))); }
+            if (end) { head = alone() ? S.p("جاوبت %s من %s", num(right), num(total)) : score.rank(s) == 1 && !score.nobody() ? game.teams > 0 ? S.p("فريقكم الأول") : S.p("أنت الأول") : game.teams > 0 ? S.p("خلصت اللعبة") : S.p("مركزك %s", num(score.rank(s))); words = game.teams > 0 ? S.p("نقاط فريقك: %s", num(score.points[s])) : S.p("نقاطك: %s", num(score.points[s])); }
+            else { head = reciter(q.clip.reciter); words = game.sideRight(s) ? game.teams > 0 ? S.p("جواب فريقك صح") : S.p("جوابك صح") : game.sideAnswer(s) < 0 ? S.p("ما فيه جواب") : game.teams > 0 ? S.p("فريقك اختار %s", reciter(q.options.get(game.sideAnswer(s)))) : S.p("أنت اخترت %s", reciter(q.options.get(game.sideAnswer(s)))); }
             String[] o = null; int[] a = null;
-            if (p == by && !(replay && !heard)) { if (end) { o = new String[] {S.t("العب من جديد")}; a = new int[] {GO}; } else if (repeated) { o = new String[] {S.t("كمّل")}; a = new int[] {GO}; } else { o = new String[] {S.t("كمّل"), S.t("نعيدها")}; a = new int[] {GO, AGAIN}; } }
+            if (p == by && !(replay && !heard)) { if (end) { o = new String[] {S.p("العب من جديد")}; a = new int[] {GO}; } else if (repeated) { o = new String[] {S.p("كمّل")}; a = new int[] {GO}; } else { o = new String[] {S.p("كمّل"), S.p("نعيدها")}; a = new int[] {GO, AGAIN}; } }
             phoneSay(p, head, words, "", o, a, p, GamePeople.CALM);
         }
         momentBy = by; momentCard = phones.room.stateId(by);

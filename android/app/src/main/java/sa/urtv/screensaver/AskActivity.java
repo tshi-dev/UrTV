@@ -48,7 +48,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     /** the option player `p` chose, -1: none */
     protected int choiceOf(int p) { return -1; }
     /** the question goes to a phone: the four answers to pick from */
-    protected void send(int seat) { QuizRoom.Q q = now(); int[] acts = {0, 1, 2, 3}; phones.room.card(seat, GamePhoneRoom.PICK, "", phoneText(), S.t("اختر الجواب"), q.optsBy[en ? 1 : 0], acts, -1); }
+    protected void send(int seat) { QuizRoom.Q q = now(); int[] acts = {0, 1, 2, 3}; phones.room.card(seat, GamePhoneRoom.PICK, "", phoneText(), S.p("اختر الجواب"), q.optsBy[en ? 1 : 0], acts, -1); }
     protected String phoneText() { return now().text(en); }
     protected String howToAnswer() { return S.t("اكتبوا الجواب في جوالاتكم"); }
     /** what makes one best result another one's equal: the level */
@@ -127,14 +127,14 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
     private void reveal() {
         game.reveal(); boolean any = false; for (int p = 0; p < game.players(); p++) { score.points[p] = game.score(p); score.last[p] = game.gained(p); any |= game.gained(p) > 0; }
         if (any) play(QuizSound.CHIME);
-        for (int p = 0; p < game.players(); p++) { boolean won = game.gained(p) > 0; phoneSay(p, "", won ? S.t("صح! +%s", num(game.gained(p))) : S.t("شوف الجواب"), answer(), null, null, p, won ? GamePeople.WON : GamePeople.CALM); }
+        for (int p = 0; p < game.players(); p++) { boolean won = game.gained(p) > 0; phoneSay(p, "", won ? S.p("صح! +%s", num(game.gained(p))) : S.p("شوف الجواب"), answer(), null, null, p, won ? GamePeople.WON : GamePeople.CALM); }
         go(Screen.REVEAL);
     }
     private void onward() { if (screen == Screen.REVEAL && !alone()) { go(Screen.BOARD); return; } game.next(); ask(); }
     private void ended(boolean whole) {
         keep(); int all = game.total(); String k = "phone." + all + "." + variant();
         if (alone() && whole) more = bestLine(k, score.points[0], S.t("%s من %s", num(GamePrefs.best(this, id() + "." + k)), num(all)));   // a round that was cut short is not a result
-        play(QuizSound.FANFARE); phones.room.waitAll(S.t("شوفوا التلفزيون")); go(Screen.END);
+        play(QuizSound.FANFARE); phones.room.waitAll(S.p("شوفوا التلفزيون")); go(Screen.END);
     }
 
     @Override protected void onPauseChanged(boolean paused, long now) {
@@ -150,7 +150,7 @@ abstract class AskActivity extends GameActivity implements GameTurns.Look {
             boolean all = true, typed = typed(), came = false;
             for (int p = 0; p < game.players(); p++) {
                 boolean had = game.gave(p);
-                if (typed) { String[] t = phones.room.typed(p); if (t != null && !had && !game.give(p, -1, t[0], now)) phones.room.again(p, S.t("اكتب رقم فقط")); } else { int a = phones.room.reply(p); if (a >= 0) game.give(p, a, null, phones.room.repliedAt(p)); }
+                if (typed) { String[] t = phones.room.typed(p); if (t != null && !had && !game.give(p, -1, t[0], now)) phones.room.again(p, S.p("اكتب رقم فقط")); } else { int a = phones.room.reply(p); if (a >= 0) game.give(p, a, null, phones.room.repliedAt(p)); }
                 came |= !had && game.gave(p); all &= game.gave(p) || phones.room.left(p);
             }
             if (came) effect(GameSounds.TAP, .4f, 0);

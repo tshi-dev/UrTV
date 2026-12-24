@@ -164,10 +164,10 @@ unsafe = [ar for ar in page_words if ar in table and set(table[ar]) & tr.UNSAFE]
 check("an entry a page uses has no ' \" ` < > & backslash or line break (’ for an apostrophe)", not unsafe, unsafe[:5])
 
 # the extractor itself
-src = 'class A { void f() { /* S.t("في تعليق") */ // S.t("سطر تعليق")\n a(S.t("حفظ")); b(S.t( "بقي %s دقيقة" , n)); c(sa.urtv.home.S.t("سطر\\nثان")); d("S.t(\\"ليس نداء\\")"); e(S.n("هندية")); f(S.tv(label)); } }'
-check("the extractor: S.t and S.n calls in code, comments skipped, escapes read, a string that only looks like a call skipped, S.tv not read",
-      [ar for _, ar in tr.java_literals(src)] == ["حفظ", "بقي %s دقيقة", "سطر\nثان", "هندية"], tr.java_literals(src))
-check("the extractor refuses S.t(variable) and S.t(\"a\" + b)", _try(lambda: tr.java_literals('x(S.t(name));')) and _try(lambda: tr.java_literals('x(S.t("أ" + b));')))
+src = 'class A { void f() { /* S.t("في تعليق") */ // S.t("سطر تعليق")\n a(S.t("حفظ")); b(S.t( "بقي %s دقيقة" , n)); c(sa.urtv.home.S.t("سطر\\nثان")); d("S.t(\\"ليس نداء\\")"); e(S.n("هندية")); f(S.tv(label)); g(S.p("دورك يا %s", x)); } }'
+check("the extractor: S.t, S.n and S.p calls in code, comments skipped, escapes read, a string that only looks like a call skipped, S.tv not read",
+      [ar for _, ar in tr.java_literals(src)] == ["حفظ", "بقي %s دقيقة", "سطر\nثان", "هندية", "دورك يا %s"], tr.java_literals(src))
+check("the extractor refuses S.t(variable) and S.t(\"a\" + b), and the same with S.p", _try(lambda: tr.java_literals('x(S.t(name));')) and _try(lambda: tr.java_literals('x(S.p(name));')) and _try(lambda: tr.java_literals('x(S.t("أ" + b));')))
 
 # ---- 3. Arabic stays byte for byte
 for area, f, _ in HTML:

@@ -395,7 +395,7 @@ public abstract class GameActivity extends Activity {
     }
     protected final Typeface display() { return font("ThmanyahDisplay-Bold"); }
     /** a number in the person's digits */
-    protected final String num(int v) { return DigitsText.convert(String.valueOf(v), latin); }
+    protected final String num(int v) { return DigitsText.convert(String.valueOf(v), latin || S.forEnglish()); }
     /** an Arabic text of the data in the person's digits (the English text is left as it is) */
     protected final String digits(String s) { return en ? s : DigitsText.convert(s, latin); }
     /** the small line of the setup page's title: «جهّز اللعبة»; a game may say something else there («من القارئ؟»: where its verses come from) */
@@ -913,7 +913,7 @@ public abstract class GameActivity extends Activity {
     protected final boolean openPhones() {
         if (phones != null) return true;
         if (QuizActivity.lanAddress() == null) { toast(S.t("ما فيه شبكة. وصّل التلفزيون بالواي فاي")); return false; }
-        phones = PhonePlay.open(this, gameName()); cable = QuizActivity.onCable();
+        S.ready(); phones = PhonePlay.open(this, S.both(() -> gameName())); cable = QuizActivity.onCable();
         if (phones == null) { toast(S.t("ما انفتحت الغرفة")); return false; }
         GameArt.Game a = scene.art().game(lookId()); if (a != null) phones.room.ground(a.top, a.low);
         return true;
@@ -1134,6 +1134,14 @@ public abstract class GameActivity extends Activity {
     /** a phone shows words, the picture of `who` (a seat, -1 none) with a face, and the buttons `opts` whose answers are `acts` */
     protected final void phoneSay(int seat, String title, String words, String note, String[] opts, int[] acts, int who, char face) {
         phones.room.card(seat, GamePhoneRoom.SAY, title, words, note, opts, acts, -1, who < 0 ? "" : "{" + phonePerson(who, face) + "}");
+    }
+    /** a number that stands by itself on a phone, in the digits of each language */
+    protected final String phoneNum(int n) { return S.both(() -> num(n)); }
+    /** a name as a phone says it: what people wrote stays as it is, a name the TV gave («الصقور», «لاعب ٢», «كلكم سوا») follows the phone's language */
+    protected final String phoneName(String name) {
+        for (String t : GameScore.TEAMS) if (name.equals(S.tv(t))) return S.both(() -> S.tv(t));
+        for (int i = 1; i <= GameNames.SLOTS; i++) { int k = i; if (name.equals(S.t("لاعب %s", num(k)))) return S.both(() -> S.t("لاعب %s", num(k))); }
+        return name.equals(S.t("كلكم سوا")) ? S.p("كلكم سوا") : name.equals(S.t("نتيجتك")) ? S.p("نتيجتك") : name;
     }
     /** "w", "f", "k" and "gr" of a card: whose picture, with which face, their colour for the simple look, and the page's ground */
     protected final String phonePerson(int seat, char face) { return "\"w\":\"" + GamePeople.id(phones.room.look(seat)) + "\",\"f\":\"" + face + "\",\"k\":" + phones.room.color(seat) + ",\"gr\":\"" + phoneGround() + "\""; }
