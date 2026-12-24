@@ -65,8 +65,8 @@ check("from the apps already in memory: no query, no picture fetched, no thread;
       "getContentResolver" not in show and "execute(" not in show and "new Thread" not in show and "if (sig.toString().equals(kindSig)) return;" in show
       and "cs.newDrawable(getResources())" in fn(main, "private View kindCard("))
 check("no card cut, no row that scrolls: at most the cells a tray shows (as «كمّل المشاهدة»), each a favourite's width, the rest empty cells",
-      "HorizontalScrollView" not in show and "int n = Math.min(barShown(), TvRowsPick.cells(dockCards.size(), MIN_DOCK));" in show
-      and "line.addView(box, dockCell(i, n, dockCards.size()));" in show and "line.addView(new View(this), dockCell(i, n, dockCards.size()));" in show)
+      "HorizontalScrollView" not in show and "int n = rowCells();" in show and "couch != null ? barShown() : Math.min(barShown(), TvRowsPick.cells(dockCards.size(), MIN_DOCK));" in main
+      and "line.addView(box, underCell(i, n));" in show and "line.addView(new View(this), underCell(i, n));" in show and "if (couch == null) return dockCell(i, n, dockCards.size());" in main)   # «كنبة»'s own cells: tests/couch_rows_test.py
 wire = fn(main, "private void wireKindRows()")
 check("▲ row by row to the favourites (or «كمّل المشاهدة»), ▼ to the apps; the row above leads down into them and the first apps row up from the last",
       "wireKindRows();" in fn(main, "private void wireFocus()") and fn(main, "private void wireFocus()").index("wireKindRows();") < fn(main, "private void wireFocus()").index("if (edit != null) wireEditFocus();")

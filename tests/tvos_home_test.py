@@ -40,6 +40,13 @@ check("each slot's CardFit decision for the look and the background is a provide
 check("the home: the layout tvos is the large card (#hero=1) in one fixed place, no row, no slots; and the old row's sums are gone",
       '"&hero=1&u="' in card and "tvosSlots" not in card + main + box and "tvosRow" not in card + main + box)
 check("one tray of six wide tiles, the rest of the apps in the same six columns", "TvosPlan.TILES" in main and "TvosPlan.TILE_W" in main and "TvosPlan.TILE_H" in main)
+fn = lambda name: main[main.index(name):].split("\n    }\n")[0] if name in main else ""
+check("R-779: once the rows by kind stand over it, the full list has its title, one of theirs in place and halo; without them its first row looks in under the tray, with no title (the approved picture)",
+      "tv != null && kindCards.isEmpty() ? View.GONE : View.VISIBLE" in fn("private void appsTitle()") and "int over = dp(tv != null ? 14 : 8), under = dp(tv != null ? 10 : 18);" in fn("private void appsTitle()")
+      and all("appsTitle();" in fn(f) for f in ("private void showKindRows()", "private void clearKindRows()")) and "appsRest = rest.size();\n        appsTitle();" in main
+      and "bar(TvosPlan.TILE_GAP) : 0));" in fn("private void showKindRows()"))
+check("R-779: the list's first row under the rows by kind is a row like the others: the page goes to it (it went back to the tray, and the focus was under the screen)",
+      "if (at == 0 && tvCards.isEmpty() && kindCards.isEmpty()) {" in main)
 check("the page: html.tvos glass rectangles (flat on a weak TV), #fit= as each slot's class (two wide, four days), rowOverflow for a row with more cards than slots",
       "if(_Q.get('tvos') === '1') document.documentElement.classList.add('tvos');" in page and "html.tvos.lowram .week" in page
       and "if(FIT[c.i] === 'wide') c.el.classList.add('fwide');" in page and "html.tvos .mid .week.fwide{grid-column:span 2}" in page

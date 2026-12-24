@@ -253,6 +253,9 @@ final class CouchClock {
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);   // the header's clock says the time to a screen reader
         }
 
+        /** it fades with no picture of the whole screen made for it: the dark over the sky and the digits each with their own share (a slow TV) */
+        @Override public boolean hasOverlappingRendering() { return false; }
+
         void art(Art a) { if (a != null && a != art) { art = a; invalidate(); } }
         void clear() { art = null; }
         Art art() { return art; }

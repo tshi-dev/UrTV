@@ -223,6 +223,17 @@ final class CouchHome {
         if (net != null) hero.removeView(net);
     }
 
+    /** the page is down at the rows of apps (R-777), or back up */
+    void away(boolean on, long ms) { stage.away(on, ms); }
+
+    /** what stands over the rows on the page, {top, bottom} on the first screen: the cards' glass and the tray */
+    int[][] over() {
+        int[][] o = new int[cards.at.length + 1][];
+        for (int i = 0; i < cards.at.length; i++) o[i] = new int[] {px(cards.at[i][1]), px(cards.at[i][1] + cards.at[i][3])};
+        o[cards.at.length] = new int[] {sh - px(CouchPlan.TRAY_BOTTOM + CouchPlan.TRAY_H), sh - px(CouchPlan.TRAY_BOTTOM)};
+        return o;
+    }
+
     /** the home goes behind an app: no timer, no fade; the photo of now is kept for the other screens' and the settings' glass (GlassSource) */
     void stop() {
         stage.stop();
