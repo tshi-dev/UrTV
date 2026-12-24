@@ -42,7 +42,6 @@ button.red{color:var(--red);border-color:var(--red);background:none}
 .wide{width:100%;margin:8px 0}
 input,select{width:100%;min-height:52px}
 select{appearance:none;-webkit-appearance:none;padding-left:34px;background:var(--tile) linear-gradient(135deg,transparent 50%,var(--dim) 50%) 14px 50%/7px 7px no-repeat}
-/* on/off: three green triangles and --y when on, else --n (notes/settings-proto) */
 input[type=checkbox]{appearance:none;-webkit-appearance:none;width:104px;height:48px;min-height:48px;flex:0 0 104px;padding:0;margin:0;border:0;border-radius:0;background:none;position:relative;cursor:pointer;font:inherit}
 input[type=checkbox]::before{content:"";position:absolute;top:9px;inset-inline-start:0;width:10px;height:30px;background:var(--on);clip-path:polygon(100% 0,0 17%,100% 33%,0 50%,100% 67%,0 83%,100% 100%);visibility:hidden}
 input[type=checkbox]::after{content:var(--n);position:absolute;inset-inline-start:20px;line-height:48px;color:var(--dim)}
@@ -244,6 +243,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 <div class="row q"><button id="theme" data-i="sun">الوضع الفاتح</button><button id="lang" class="hidden" data-i="globe" lang="en">English</button></div>
 <a class="rw" href="/m" data-i="wallet"><b>محفظتي</b></a>
 <a class="rw" href="/g" data-i="wifi"><b>واي فاي الضيوف</b></a>
+<a class="rw" href="/k" data-i="moon"><b>ختمة البيت</b></a>
 <div class="card">
 <div class="ch"><span class="ic" data-i="pin"></span><div><h2>المدينة</h2><p id="cityNow"></p></div></div>
 <div class="row"><input id="cityQ" placeholder="ابحث عن مدينة" maxlength="30" aria-label="مدينة"><button id="cityGo" style="flex:0 0 90px">بحث</button></div>
