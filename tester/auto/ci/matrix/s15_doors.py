@@ -19,7 +19,12 @@ def denied(action, pkg):
         m = re.search(DENIED.format(a, a), log[max(0, log.rfind(door)):])
         if m:
             return m.group(0)[:160]
-    return ""
+    # Android 14 writes nothing in its log: its own list of the last broadcasts has who was left out, and why
+    kept = re.search(r"act=" + a + r"\b.*?(?=\n\s*(?:Historical )?[Bb]roadcast\S* |\n\s*#\d+:|\Z)", out("dumpsys activity broadcasts", 60), re.S)
+    m = re.search(r"[^\n]*(?:Permission|Exported) Denial[^\n]*|[^\n]*(?:SKIPPED|skipped)[^\n]*", kept.group(0)) if kept else None
+    if not m:
+        say("the broadcast as Android kept it: " + (" / ".join(kept.group(0).split("\n"))[:900] if kept else "not in its list"))
+    return " ".join(m.group(0).split())[:200] if m else ""
 
 
 def web():
