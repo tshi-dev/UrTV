@@ -528,7 +528,35 @@ def setup(refuse=False):
         stays("setup")
         restart("setup, restart")
         stays("setup after a restart")
+        site_filter()
         update("setup")
+
+
+def site_filter():
+    """R-712: the family's site filter without a computer: the first press on its switch asks the TV for the permission over the app's own adb, then it is on; a second press gives the TV's own setting back"""
+    mode = lambda: out("settings get global private_dns_mode").strip()
+    given = lambda: "android.permission.WRITE_SECURE_SETTINGS: granted=true" in out(f"dumpsys package {HOME}", 60)
+    was, had, words = mode(), given(), []
+    out(f"su 0 am start -W -n {HOME}/.FamilyDnsActivity || am start -W -n {HOME}/.FamilyDnsActivity", 60)
+    time.sleep(3)
+    if "FamilyDnsActivity" not in front():
+        result("12 the site filter from the TV alone", "INFO", f"its page did not open from here: {front()}")
+        return
+    pressed = press(("turn protection on", "تفعيل الحماية"), 4)
+    for _ in range(30):
+        time.sleep(3)
+        prompts()
+        words = [n[0] for n in nodes() if n[7] == HOME and n[0]]
+        if mode() == "hostname" and any(first((w,)) in ("turn protection off", "إيقاف الحماية") for w in words) or any("couldn\u2019t" in w.lower() or "internet stopped" in w.lower() or "ما قدرنا" in w or "فرجّعنا" in w or "ما يسمح" in w for w in words):
+            break
+    shot("12-site-filter")
+    on, ok = mode() == "hostname", given()
+    if on:
+        press(("turn protection off", "إيقاف الحماية"), 4)
+        time.sleep(4)
+    result("12 the site filter from the TV alone", "PASS" if ok and on and mode() == was else "INFO" if ok and mode() == was else "FAIL",
+           f"pressed {pressed}; the permission before {had}, now {ok}; on {on}; the TV's setting {was} -> {mode()}; its words: {' / '.join(words)[-200:]}")
+    go_home()
 
 
 def run():
