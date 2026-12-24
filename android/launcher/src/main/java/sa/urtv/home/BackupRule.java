@@ -46,7 +46,7 @@ public final class BackupRule {
     private static final Map<String, Character> SAVER_KEYS = keys(
         "s", "accent appearance appsAlign appsStyle albumFit albumMode albumSize bar barAt cardCorner cardSize cardStyle cd cdMore cdName cityCountry cityLat cityLon cityName cityTz"
             + " cardsPlace clockFace clockSize design digits favBar focusStyle formStyle goldCard glassRows glassSize glowMode greeting_name homeBg homeClock homeExit homeLayout homePacksOn homePanel"
-            + " homePanelHidden homePanelMine lang lite look matchApp minRating mkStyle months national nightLine packShares packsOn pageZone panel panel2 partsOff photoMinutes"
+            + " homePanelHidden homePanelMine khatma khatmaPast lang lite look matchApp minRating mkStyle months national nightLine packShares packsOn pageZone panel panel2 partsOff photoMinutes"
             + " pillsHidden prayerAdj prayerMethod preset presetCombo quoteEvery sceneStay settingsStyle sideCards slot stkChg verseKind wxAt"
             + " events genres langs leagues markets scenePacks shows stocks teams tournamentsOff keyApp_* surfaceFill*",
         "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone greeting hijriShown homeOursOn homeRows homeSame"
@@ -150,7 +150,7 @@ public final class BackupRule {
      * buttons (an empty list would take the other TV's away), nor «ابدأ بـ» already answered: it would be asked again.
      */
     private static boolean mayUnset(String section, String key) {
-        return !DUAS.equals(section) && !TAUGHT.equals(section) && allowed(section).containsKey(key) && !"startSeen".equals(key);
+        return !DUAS.equals(section) && !TAUGHT.equals(section) && allowed(section).containsKey(key) && !"startSeen".equals(key) && !key.startsWith("khatma");   // a khatma begun after the copy was made is not taken away by it
     }
 
     /** the allowed keys that hold nothing here; a prefix stands for its keys that are not in the file. One that holds a value the file leaves out is not named */
@@ -419,6 +419,7 @@ public final class BackupRule {
         {S.n("مركز التحكم"), ""},
         {S.n("الأدعية والتذكيرات"), ""},
         {S.n("الألعاب"), ""},
+        {S.n("ختمة البيت"), "khatma khatmaPast"},   // 4.5: the family's own, in the copy on purpose
         {S.n("الشكل والشاشة الرئيسية"), "*"},
     };
 
