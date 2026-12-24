@@ -234,9 +234,8 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 <p>Starts by itself after</p><select id="saverIdle" aria-label="Idle time"></select>
 </div>
 <div class="card hidden" id="sleepCard">
-<div class="ch"><span class="ic" data-i="timer"></span><div><h2>Sleep timer</h2><p id="sleepNow"></p></div></div>
-<div id="sleepOpts" class="chips"></div>
-<button id="sleepCancel" class="red wide hidden">Cancel</button>
+<div class="ch"><span class="ic" data-i="timer"></span><div><h2>Watch time</h2><p id="sleepNow"></p></div></div>
+<a class="rw" href="/w" data-i="timer"><b>How long do we watch?</b></a>
 </div>
 </div>
 
@@ -614,8 +613,7 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		$('sleepCard').classList.toggle('hidden', !st);
 		if (st) {
 			var left = st.left_seconds || 0;
-			$('sleepNow').textContent = left > 0 ? 'Ends in ' + dur(left) : 'The timer is off.';
-			$('sleepCancel').classList.toggle('hidden', left <= 0);
+			$('sleepNow').textContent = left > 0 ? 'Ends in ' + dur(left) : 'Choose how long, and add to it from the phone.';
 		}
 		$('saverCard').classList.toggle('hidden', !s.saver_idle_options);
 		if (s.family) famDraw(s.family); else if (!famSeen) $('famCard').classList.add('hidden');
@@ -640,10 +638,6 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 		var si = $('saverIdle'), io = (s.saver_idle_options || []).map(String), sec = s.saver_idle_s != null ? +s.saver_idle_s : s.saver_idle * 60; si.textContent = '';
 		if (sec >= 0 && io.indexOf(String(sec / 60)) < 0) opt(si, '', sec < 60 ? (sec ? nn(sec, ['second', '2 seconds', 'seconds']) : 'under a minute') : nn(Math.round(sec / 60), MN), true);
 		io.forEach(function (m) { opt(si, m, nn(+m, MN), +m * 60 === sec); });
-		var so = $('sleepOpts'); so.textContent = '';
-		((st && st.options) || [15, 30, 60, 90]).forEach(function (m) {
-			var b = el('button', '', nn(m, MN)); b.onclick = function () { set({ sleep_minutes: m }); }; so.appendChild(b);
-		});
 	}
 	var famSeen = false;
 	function famDraw(fam) {
@@ -707,7 +701,6 @@ header.top .sub{display:block;font-weight:400;font-size:14px;color:var(--dim)}
 	$('aVol').oninput = function () { $('aVolN').textContent = this.value + '%'; };
 	$('aVol').onchange = function () { set({ adhan_volume: parseInt(this.value, 10) }); };
 	$('saverIdle').onchange = function () { if (this.value) set({ saver_idle: parseInt(this.value, 10) }); };
-	$('sleepCancel').onclick = function () { gated('/api/do', { op: 'sleep_cancel' }).then(function (j) { say(j); refresh(); }); };
 	$('saverGo').onclick = function () { api('/api/do', { op: 'screensaver' }).then(function (j) { say(j); }); };
 	function stopAdhan() { api('/api/adhan_stop', {}).then(function (j) { say(j); setTimeout(refresh, 800); }); }
 	$('adhanStop1').onclick = stopAdhan; $('adhanStop2').onclick = stopAdhan;

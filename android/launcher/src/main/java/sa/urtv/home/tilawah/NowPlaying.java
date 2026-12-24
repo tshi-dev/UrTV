@@ -91,6 +91,9 @@ public final class NowPlaying {
     /** an adhan for a prayer is playing (not a preview, not a surah): the home's bar says so and how to stop it */
     public static boolean adhanLive() { return MusicService.adhanLive(); }
 
+    /** something of ours is heard: the recitation, a station, a dua or an adhan */
+    public static boolean playing() { return MusicService.isPlaying(); }
+
     /** 4.4: the dua or reminder playing now (the home's card names it), null when none */
     public static String duaName() { return MusicService.duaName(); }
 

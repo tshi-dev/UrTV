@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The sleep timer after a restart (F30): its alarm is gone, so it must not be shown as running, and it never starts late.
+"""The sleep timer after a restart (F30): its alarm is gone, so it must not be shown as running, and it never starts late. 4.5: it is «وقت المشاهدة» (WatchTime, WatchRule) and only the children's goes on.
 SleepWindow.java runs for real (tests/SleepWindowRun.java); the wiring is read from the source and the manifest.
 Run: python3 tests/sleep_boot_test.py"""
 import shutil, subprocess, sys, tempfile
@@ -16,19 +16,22 @@ def check(name, ok, detail=""):
 
 A = "{http://schemas.android.com/apk/res/android}"
 timer = (HOME / "SleepTimer.java").read_text(encoding="utf-8")
-check("the end is read through SleepWindow, with the time since boot", "SleepWindow.running(" in timer and "SystemClock.elapsedRealtime()" in timer)
+watch, rule = (HOME / "WatchTime.java").read_text(encoding="utf-8"), (HOME / "WatchRule.java").read_text(encoding="utf-8")
+check("the end is read through SleepWindow, with the time since boot", "WatchTime.left(c)" in timer and "SleepWindow.running(" in rule and "SystemClock.elapsedRealtime()" in watch)
 check("a timer saved before a restart is forgotten at boot, and nothing is started", "static void forgetAfterBoot" in timer
       and "setExact" not in timer[timer.index("static void forgetAfterBoot"):timer.index("static int minutesLeft")])
+boot = (HOME / "SleepBootReceiver.java").read_text(encoding="utf-8")
 app = ET.parse(ROOT / "android/launcher/src/main/AndroidManifest.xml").getroot().find("application")
 rec = next((r for r in app.findall("receiver") if r.get(A + "name") == ".SleepBootReceiver"), None)
 actions = set() if rec is None else {a.get(A + "name") for a in rec.find("intent-filter").findall("action")}
 check("manifest: the boot receiver exists, is for the system/shell only and hears the boot", rec is not None
       and rec.get(A + "permission") == "android.permission.DUMP" and "android.intent.action.BOOT_COMPLETED" in actions, actions)
-check("the boot receiver calls forgetAfterBoot", "SleepTimer.forgetAfterBoot(c)" in (HOME / "SleepBootReceiver.java").read_text(encoding="utf-8"))
+check("the boot receiver calls forgetAfterBoot", "SleepTimer.forgetAfterBoot(c, " in boot)
+check("the look is on a thread: the receiver holds the process until it is done (it may be all the process was started for)", "goAsync()" in boot and boot.count("pr.finish()") == 2)
 
 recv = (HOME / "SleepReceiver.java").read_text(encoding="utf-8")
 check("4.4 review F6: the alarm's receiver holds goAsync() and finishes it when the thread that asks the add-on ends (on every path)",
-      "goAsync()" in recv and "SleepTimer.fire(c, " in recv and "pr.finish()" in recv and "finally {" in timer
+      "goAsync()" in recv and "WatchTime.look(c, " in recv and "SleepTimer.fire(app, end)" in watch and "pr.finish()" in recv and "finally {" in timer
       and "if (!later && end != null) end.run();" in timer and timer.count("end.run()") == 2)
 if not shutil.which("javac"):
     print("SKIP sleep window: no javac here")

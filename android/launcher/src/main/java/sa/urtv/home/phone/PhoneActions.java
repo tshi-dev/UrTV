@@ -406,6 +406,22 @@ final class PhoneActions implements Actions {
         return "ok".equals(r) ? Result.ok("pairing") : Result.fail(r);
     }
 
+    // 4.5 «وقت المشاهدة»: the sheet's choices from the phone (WatchTime); a change comes here after the page's own PIN question
+    @Override public Map<String, Object> watch() { return sa.urtv.home.WatchPhone.state(app); }
+
+    @Override public Result watchOp(Map<String, Object> v) {
+        boolean kids = Boolean.TRUE.equals(v.get("kids"));
+        String r;
+        switch (String.valueOf(v.get("op"))) {
+            case "start": r = sa.urtv.home.WatchPhone.start(app, ((Long) v.get("minutes")).intValue(), kids); break;
+            case "until": r = sa.urtv.home.WatchPhone.until(app, ((Long) v.get("at")).intValue(), kids); break;
+            case "day": r = sa.urtv.home.WatchPhone.day(app); break;
+            case "more": r = sa.urtv.home.WatchPhone.more(app, ((Long) v.get("minutes")).intValue()); break;
+            default: r = sa.urtv.home.WatchPhone.stop(app);
+        }
+        return "ok".equals(r) ? Result.ok("done") : Result.fail(r);
+    }
+
     // 4.5 «وضع الضيوف»: its Wi-Fi from the phone, kept on the TV (GuestsWifi); the phone is told that there is one, never which
     @Override public Map<String, Object> guests() {
         Map<String, Object> m = new java.util.LinkedHashMap<>();

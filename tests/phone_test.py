@@ -126,6 +126,16 @@ check("guests.html builds no HTML from data, has one script with the nonce, send
       and gu.count("<script") == 1 and '<script nonce="__NONCE__">' in gu and "'X-UrTV-Session'" in gu and "credentials: 'same-origin'" in gu
       and gu.index("history.replaceState") < gu.index("pairToken(m[1])") and "localStorage.setItem" not in gu and "$('pw').value = ''" in gu
       and [k for k in re.findall(r"sessionStorage\.setItem\('([a-z]+)'", gu)] == ["urtv"], "")
+wa = text(ROOT / "android/launcher/src/main/assets/phone/watch.html")   # 4.5 «وقت المشاهدة» (/w)
+used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", wa) if u == "/api/watch"}
+check("watch.html builds no HTML from data, has one script with the nonce, sends the session the same way, and keeps no PIN",
+      not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|setTimeout\(\s*['\"]", wa)
+      and wa.count("<script") == 1 and '<script nonce="__NONCE__">' in wa and "'X-UrTV-Session'" in wa and "credentials: 'same-origin'" in wa and "Storage.setItem" not in wa, "")
+lists = lambda src, name: re.search(r"\b" + name + r" = \{([0-9, ]+)\}", src).group(1).replace(" ", "")
+sheet = text(ROOT / "android/launcher/src/main/java/sa/urtv/home/WatchTimeActivity.java"); schema = text(PHONE / "Schema.java")
+check("the phone's watch times are the sheet's own: how long, and how much more (the sheet, Schema and the page agree)",
+      lists(schema, "WATCH_MINUTES") == lists(sheet, "CHOICES") == re.search(r"\[([0-9, ]+)\]\.forEach\(function \(m\) \{ chip\('start'", wa).group(1).replace(" ", "")
+      and lists(schema, "WATCH_MORE") == lists(sheet, "MORE") == re.search(r"\[([0-9, ]+)\]\.forEach\(function \(m\) \{ chip\('more'", wa).group(1).replace(" ", ""), "")
 used = set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", page)) | set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", pf)) | set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", text(ROOT / "android/launcher/src/main/assets/phone/adb.html"))) | set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", au)) | used_ph   # 4.4 beta 3: + the pairing code page (adb.html)
 check("every call of the page (and of portfolio.html and audio.html) is an endpoint the server has, and the reverse", used == served, (used ^ served))
 check("the page says plainly what it cannot do: keys to other apps, and text outside our screens",

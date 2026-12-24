@@ -237,7 +237,7 @@ public class MainActivity extends Activity {
     };
     // the sleep timer started, ended or was cancelled (here, or from the computer): the pill follows at once
     private final BroadcastReceiver sleepChanged = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { updateSleepPill(); }
+        @Override public void onReceive(Context c, Intent i) { updateSleepPill(); watchLook(false); }
     };
     private final BroadcastReceiver packages = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { AskOnce.PACKAGES.forget(); PhoneApps.invalidate(); if (!resumed) { appsStale = true; return; } buildApps(); }   // P2: while another app is in front the rows are built at the return, once; buildApps ends «تعديل المفضلة» and «تعديل التطبيقات» without saving: what they edit is stale
@@ -482,6 +482,7 @@ public class MainActivity extends Activity {
         shown = false;
         if (homeLook != null) homeLook.finishNow();   // a cover still up when the screen was left: the change is complete, nothing to fade
         if (guests != null && guestsAside) guestsFront(true);   // back from an app: the guests' screen again
+        watchAside = false;   // and the moon's page (its look is at the return)
         super.onStop();
     }
 
@@ -558,6 +559,8 @@ public class MainActivity extends Activity {
         if (last != null) last.requestFocus();
         if (guestsUp()) guests.focus();
         if (eidUp()) eid.focus();
+        WatchTime.resumed(this);
+        watchLook(true);   // 4.5 «وقت المشاهدة»: the moon's page while the children's time is over
         if ("open".equals(getIntent().getStringExtra("bar")) && pillBar != null) { barHeld = true; pillBar.focusInside(true); }   // a picture of the open row (DebugBarShot); nothing else sets it
         updateHomeNudge(true);   // the bar: an update of ours (4.4), the city, a notice (no bar asks to make UrTV the home any more)
         // Catch installs/removals that happened while another app was in front. G4: asked after the return's first frame (a package manager call), not before it
@@ -929,7 +932,7 @@ public class MainActivity extends Activity {
 
     /** 4.4 beta 4 SideCards: the screensaver's settings read on the loader, the column placed (or taken away) on the UI thread */
     private void refreshSideCards() {
-        if (cleanShown || guestsUp() || eidUp()) { if (sideCards != null) sideCards.drop(); return; }   // review F122: «الوضع البسيط» is bare: no side cards
+        if (cleanShown || guestsUp() || eidUp() || watchUp()) { if (sideCards != null) sideCards.drop(); return; }   // review F122: «الوضع البسيط» is bare: no side cards
         if (stage() != null) { if (sideCards != null) sideCards.drop(); return; }   // LAYOUT.md §10: «كنبة» has one row of cards, no side column
         if (sideCards == null) sideCards = new SideCards(this, (android.view.ViewGroup) findViewById(android.R.id.content), () -> homeCard == null ? -1 : homeCard.stripTop(), () -> scroll == null ? 0 : scroll.getScrollY(), this::pillBarBottom, this::dockTopInWindow);
         final SideCards side = sideCards;
@@ -937,7 +940,7 @@ public class MainActivity extends Activity {
         final int asked = side.ask();
         tvLoader.execute(() -> {   // R-717: not the apps' thread: a screensaver that does not answer kept the row empty
             final String u = side.read();
-            runOnUiThread(() -> { if (stage() != null || cleanShown || guestsUp() || eidUp()) side.drop();   // «كنبة» or «الوضع البسيط» came while the settings were read: a late answer never puts the column over them
+            runOnUiThread(() -> { if (stage() != null || cleanShown || guestsUp() || eidUp() || watchUp()) side.drop();   // «كنبة» or «الوضع البسيط» came while the settings were read: a late answer never puts the column over them
                 else if (!isFinishing() && !isDestroyed() && resumed) side.show(u == null || homeCard == null ? u : homeCard.glassed(u)); side.answered(asked); if (homeCard != null) homeCard.fit(); });   // the strip beside the column or across (HomeGrid.strip)   // never after onPause (it resumes the page's timers)
         });
     }
@@ -951,6 +954,7 @@ public class MainActivity extends Activity {
         Guests.listen(this, guestsChanged, false);
         if (guests != null) { GuestsWifi.listen(this, guestsWifiChanged, false); guests.close(); }
         if (eid != null) eid.close();
+        if (watch != null) watch.close();
         KeyTrace.release();
         unregisterReceiver(dockChanged);
         try { unregisterReceiver(debugChanged); } catch (IllegalArgumentException ignored) { }
@@ -1022,6 +1026,7 @@ public class MainActivity extends Activity {
         keyTargetRequested(intent);   // 4.4: a taught button that opens one of our screens
         if (guests != null && guestsAside) guestsFront(true);   // «وضع الضيوف»: Home is the guests' screen
         if (eidUp()) eid.aside();   // «العيد»: Home pressed at the greeting is the home itself
+        if (watch != null && watchAside) { watchAside = false; watchLook(false); }   // «وقت المشاهدة»: Home is the moon's page while the time is over
         // Home pressed while already home: jump back to the first dock app.
         if (inputsPopup != null) inputsPopup.dismiss();
         if (control != null) { control.dismiss(); control.forgetLast(); }
@@ -1041,6 +1046,7 @@ public class MainActivity extends Activity {
         // Home has nowhere to go back to; Back from the grid returns to the dock.
         boolean scrolled = scroll.getScrollY() > 0 && !dockCards.isEmpty();
         if (scrolled) dockCards.get(0).requestFocus();
+        else if (watch != null && watchAside) { watchAside = false; watchLook(false); }   // «وقت المشاهدة»: from the home back to the moon's page
         else if (guests != null && guestsAside) guestsFront(true);   // «وضع الضيوف»: from the apps back to the guests' screen
         // opened from its tile while the TV keeps its own home: Back at the top leaves, to the home that opened it
         else if (HomeBack.leaves(isDefaultHome(), false)) finish();
@@ -1416,6 +1422,83 @@ public class MainActivity extends Activity {
         };
     }
 
+    // ---- 4.5 «وقت المشاهدة» (WatchTime, WatchRule, WatchOver): while the children's time is over the moon's page is over this home, until 04:00 or the PIN. The home under it stays
+    // whole, and its button shows it: the clock, the prayers, the screensaver and the TV's settings; what plays asks the PIN (Parental.needsPin).
+    private WatchOver watch;   // null: nothing to show
+    private boolean watchOver;   // it is the end's page; else the moon on its way, in the last quarter of an hour
+    private boolean watchAside;   // the home is shown beside the end's page for a while
+    private int watchSeen = WatchRule.NONE;   // the last of 15, 5 and 1 the children have seen here
+
+    private boolean watchUp() { return watch != null && !watchAside; }
+
+    /** the page comes, stays or goes, as the time says now: at each change and each minute, and {@code back}: at each return, when the moon on its way may come (once for 15, for 5 and for 1) */
+    private void watchLook(boolean back) {
+        if (scroll == null || isDestroyed() || isFinishing()) return;
+        boolean light = LightStart.on(), over = !light && WatchTime.over(this);
+        long ms = over || light || !WatchTime.kids(this) ? 0 : WatchTime.left(this);
+        int left = WatchRule.minutes(ms);
+        if (left == 0 || left > WatchRule.WARN[0]) { left = 0; watchSeen = WatchRule.NONE; }
+        boolean way = left > 0 && (watch != null && !watchOver || back && WatchRule.stage(left) < watchSeen);
+        if (watch != null && (over != watchOver || !over && !way)) {
+            homeRoot.removeView(watch.view);
+            watch.close();
+            watch = null;
+            watchAside = false;
+            if (!over && !way) underWatch(false);
+        }
+        if (!over && !way) return;
+        if (watch == null) {
+            watchOver = over;
+            watch = new WatchOver(this, new WatchOver.Host() {
+                @Override public void first() { if (watchOver) SleepTimer.turnOff(MainActivity.this); else watchOn(); }
+                @Override public void more() { showWatch(); }
+                @Override public void home() { watchAside = true; watch.view.setVisibility(View.GONE); underWatch(false); }
+            }, new WatchChip.Ui(this, font("display"), font("medium"), font("regular")), over, WatchTime.turnsOff());
+            homeRoot.addView(watch.view, homeRoot.indexOfChild(guests != null ? guests.view : scroll) + 1, new FrameLayout.LayoutParams(-1, -1));   // under the adhan's bar, as the guests' screen
+            watch.load(clockReads);
+            watchAside = false;
+        } else if (watchAside) return;
+        if (way) {
+            watch.left(left, WatchRule.share(ms, WatchTime.copy(this).total));
+            final WatchOver shown = watch;
+            watch.view.postDelayed(() -> { if (watch == shown) watchLook(false); }, 15_000);
+        }
+        watch.view.setVisibility(View.VISIBLE);
+        underWatch(true);
+        watch.focus();
+    }
+
+    /** «كمّلوا المشاهدة»: the home again, until the next of the kind words */
+    private void watchOn() {
+        watchSeen = WatchRule.stage(Math.max(1, WatchRule.minutes(WatchTime.left(this))));
+        homeRoot.removeView(watch.view);
+        watch.close();
+        watch = null;
+        underWatch(false);
+    }
+
+    /** the home under the moon's page: no card's page runs and nothing takes the focus there; and as it was again */
+    private void underWatch(boolean under) {
+        if (guests != null && !guestsAside) { if (under) guests.view.setVisibility(View.INVISIBLE); else guestsFront(true); return; }
+        if (under) {
+            if (scroll.getDescendantFocusability() != ViewGroup.FOCUS_BLOCK_DESCENDANTS) scrollFocus = scroll.getDescendantFocusability();
+            scroll.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+            scroll.setVisibility(View.INVISIBLE);
+            scroll.scrollTo(0, 0);
+            if (control != null) control.dismiss();
+            if (homeCard != null) homeCard.hide(true);
+            if (sideCards != null) sideCards.drop();
+            return;
+        }
+        scroll.setVisibility(View.VISIBLE);
+        scroll.setDescendantFocusability(scrollFocus);
+        if (homeCard != null) { homeCard.hide(cleanShown); homeCard.refresh(); }
+        refreshSideCards();
+        applyClean();
+        wireFocus();
+        if (!dockCards.isEmpty()) dockCards.get(0).requestFocus();
+    }
+
     /** the games, never behind the PIN (ParentalPolicy's names lock the settings app, not its games): straight to their list, and Back from it is this screen */
     private void guestGames() {
         Intent i = new Intent(Intent.ACTION_MAIN).setComponent(new ComponentName(SAVER_PKG, SAVER_PKG + ".YourTvHubActivity"))
@@ -1735,6 +1818,7 @@ public class MainActivity extends Activity {
         final String pkg = i == null ? null : i.getStringExtra(ExtrasWords.EXTRA_KEY_APP);
         if (pkg == null) return;
         i.removeExtra(ExtrasWords.EXTRA_KEY_APP);
+        if (WatchTime.over(this)) return;   // «وقت المشاهدة»: the moon's page is the answer, not a PIN for each app; a parent has the button on it
         if (!KeyApps.chosen(pkg) || !keyAppKnown(pkg) || !ParentalPolicy.visible(Parental.state(this), pkg)) return;
         handler.post(() -> guarded(ParentalPolicy.REMOTE_APP, pkg, labelOf(pkg), () -> openPackage(pkg)));
     }
@@ -1761,6 +1845,7 @@ public class MainActivity extends Activity {
             case TaughtKeys.SETTINGS: if (!kids) launchGuarded(ParentalPolicy.REMOTE_SETTINGS, Extras.tvSettingsIntent(this), "إعدادات التلفزيون"); return;
             case TaughtKeys.CENTER: if (!kids && control != null && centerPill != null) guarded(ParentalPolicy.PILL_CENTER, null, ControlText.NAME, () -> control.open(centerAnchor())); return;
             case TaughtKeys.INPUTS: if (!kids && inputsAnchor() != null) showInputs(inputsAnchor(), ParentalPolicy.PILL_INPUTS); return;
+            case TaughtKeys.WATCH: guarded(ParentalPolicy.PILL_SLEEP, null, WatchWords.NAME, this::showWatch); return;   // in kids mode too: the sheet asks the PIN itself
             default:
                 if (isInstalled(t) && ParentalPolicy.visible(Parental.state(this), t)) guarded(ParentalPolicy.REMOTE_APP, t, labelOf(t), () -> openPackage(t));
         }
@@ -1977,7 +2062,7 @@ public class MainActivity extends Activity {
             @Override public void openGuests() { openGuestsPage(); }
             @Override public String updateLine() { return MainActivity.this.buildMismatchLine(); }
             @Override public void openUpdate() { launchGuarded(ParentalPolicy.PILL_UPDATES, new Intent(MainActivity.this, UpdateActivity.class), "تحديث تلفزيوني"); }
-            @Override public void openSleep(View anchor) { guarded(ParentalPolicy.PILL_SLEEP, null, S.t("مؤقت النوم"), () -> showSleep(anchor)); }
+            @Override public void openSleep(View anchor) { guarded(ParentalPolicy.PILL_SLEEP, null, WatchWords.NAME, () -> showWatch()); }
             @Override public boolean saverInstalled() { return isInstalled(SAVER_PKG); }
             @Override public long[] adhanTimes() {   // 4.3.3 «الأذان والإقامة»: the adhan bar's own times
                 if (lastCfg == null) return null;
@@ -5421,35 +5506,9 @@ public class MainActivity extends Activity {
         rows.get(0).requestFocus();
     }
 
-    /** «مؤقت النوم»: 15, 30, 60, 90 minutes, or cancel; at the end the TV goes to sleep (SleepTimer says how). */
-    private void showSleep(View anchor) {
-        LinearLayout list = new LinearLayout(this);
-        list.setOrientation(LinearLayout.VERTICAL);
-        list.setPadding(dp(8), dp(8), dp(8), dp(8));
-        list.setBackground(GlassPaint.fill(this, opaque(homeGlass().dialog), 16, homeGlass().line));   // the glass of a dialog
-        PopupWindow pw = new PopupWindow(FocusGuard.box(list), dp(220), -2, true);
-        List<TextView> rows = new ArrayList<>();
-        for (int m : SleepTimer.MINUTES) rows.add(inputRow(S.t("%s دقيقة", arabicDigits(String.valueOf(m))), () -> SleepTimer.start(this, m)));
-        if (SleepTimer.minutesLeft(this) > 0) rows.add(inputRow(S.t("إلغاء"), () -> SleepTimer.start(this, 0)));
-        if (!Extras.enabled()) {   // without «إضافات تلفزيونك» the end only stops the sound and brings the screensaver: say so, and offer it (4.3.3)
-            rows.add(inputRow(S.t("إطفاء الشاشة يحتاج إضافات تلفزيونك"), () -> launchGuarded(ParentalPolicy.SLEEP_ACCESSIBILITY, Extras.intent(this, "sleep"), "إعدادات التلفزيون")));
-        }
-        for (TextView r : rows) {
-            r.setOnClickListener(v -> { pw.dismiss(); ((Runnable) v.getTag()).run(); });
-            list.addView(r, new LinearLayout.LayoutParams(-1, dp(36)));
-        }
-        for (int i = 0; i < rows.size(); i++) {
-            TextView r = rows.get(i);
-            r.setNextFocusUpId(rows.get(Math.max(0, i - 1)).getId());
-            r.setNextFocusDownId(rows.get(Math.min(rows.size() - 1, i + 1)).getId());
-            r.setNextFocusLeftId(r.getId());
-            r.setNextFocusRightId(r.getId());
-        }
-        pw.setOutsideTouchable(true);
-        pw.setElevation(dp(16));
-        pw.setOnDismissListener(() -> anchor.requestFocus());
-        pw.showAsDropDown(anchor, 0, dp(8), Gravity.END);   // from the pill's left edge towards the right: the pill (the «مركز التحكم» one) is near the left edge of the screen
-        rows.get(0).requestFocus();
+    /** «وقت المشاهدة» (4.5; «مؤقت النوم» before it): the one sheet at the bottom: how long, more of it, or an end to it */
+    private void showWatch() {
+        launch(new Intent(this, WatchTimeActivity.class));
     }
 
     /** «مركز التحكم»'s pill is gold while the timer runs (its tile says how long is left). */
@@ -7382,6 +7441,7 @@ public class MainActivity extends Activity {
         // the remote's shortcut keys (YouTube, Netflix, Settings, the star): with the stock launcher off nothing else answers them
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0)
             android.util.Log.d("UrTVKeys", "key=" + e.getKeyCode() + " scan=" + e.getScanCode());   // for the TV test: does the shortcut key reach the home screen at all? (codes only)
+        if (watchUp() && watch.key(e)) return true;   // «وقت المشاهدة»: the moon's page has the arrows; OK is its buttons'
         // «أزرار الريموت»: a button of this remote the owner gave an app that is on the TV opens it here, first (Xiaomi's burst is one press; kids mode's
         // hidden app opens nothing; the family PIN as for its tile). A button on its default goes to RemoteKeys below, exactly as before anyone chose.
         String keyId = KeyButton.of(e);

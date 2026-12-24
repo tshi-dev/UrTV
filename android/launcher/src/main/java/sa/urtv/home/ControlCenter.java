@@ -236,7 +236,7 @@ final class ControlCenter {
         };
         Item test = tile("speed", S.t("اختبار السرعة"), S.t("اضغط اختيار للبدء"), R.drawable.ic_speed, null);
         test.action = () -> speedTest(test);
-        tile("sleep", S.t("مؤقت النوم"), sleepLine(), R.drawable.ic_sleep, () -> { dismiss(); host.openSleep(anchor); });
+        tile("sleep", S.tv(WatchWords.NAME), sleepLine(), R.drawable.ic_sleep, () -> { dismiss(); host.openSleep(anchor); });
         Item off = tile("off", S.t("أطفئ الآن"), Extras.enabled() ? S.t("تنطفي على طول") : S.t("يحتاج تفعيل، اضغط للتفعيل"),
                 R.drawable.ic_power, null);
         off.action = () -> turnOffNow();
@@ -910,7 +910,7 @@ final class ControlCenter {
 
     private String sleepLine() {
         int left = SleepTimer.minutesLeft(act);
-        return Digits.of(left > 0 ? S.t("يعمل: باقي %s د", left) : S.t("١٥ إلى ٩٠ دقيقة"));
+        return left > 0 ? WatchWords.left(left) : S.t("كم نتفرّج؟");
     }
 
     /** the network by name, as the TV reports it (the cable, the Wi-Fi's name, or not connected); read now, once (no polling) */

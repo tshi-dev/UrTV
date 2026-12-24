@@ -33,8 +33,9 @@ def guarded_near(lines, i, back=3):
     return any("guarded(" in lines[k] or "launchGuarded(" in lines[k] for k in range(max(0, i - back), i + 1))
 
 # ---- 1. every way in asks
-sites = {"launch": {"launchGuarded", "openPackage", "startSaver", "openPassthroughInput", "openUpdates", "openSafePage", "askSelfAgain", "guestGames"},   # guestGames (4.5 «وضع الضيوف»): the list of games only, the settings app opens nothing else for it (guests_test.py); the helpers a guarded call reaches (openUpdates: the bell, which calls it only from guarded(...)); openSafePage (4.3.5): the crash-loop page, which a dying home cannot put behind a PIN
+sites = {"launch": {"launchGuarded", "openPackage", "startSaver", "openPassthroughInput", "openUpdates", "openSafePage", "askSelfAgain", "guestGames", "showWatch"},   # showWatch (4.5 «وقت المشاهدة»): the sheet's only opener, its callers are looked at below; guestGames (4.5 «وضع الضيوف»): the list of games only, the settings app opens nothing else for it (guests_test.py); the helpers a guarded call reaches (openUpdates: the bell, which calls it only from guarded(...)); openSafePage (4.3.5): the crash-loop page, which a dying home cannot put behind a PIN
          "openPackage": {"startSaver", "openPassthroughInput"}, "startSaver": set(), "openPassthroughInput": {"showInputsNow"},
+         "showWatch": {"watchLook"},   # the button of the moon's page: the sheet itself asks the PIN before it shows or gives anything of the children's (tests/watch_time_test.py)
          "showSleep": set(), "openUpdates": set(), "showInputsNow": set(), "showAppMenuNow": set()}
 for fn, inner in sites.items():
     bad = []

@@ -62,6 +62,11 @@ final class Parental {
             more.addAll(GuestsRule.locks(targets));
             s = new ParentalPolicy.State(true, s.kids, more, s.allowed);
         }
+        if (s.pinSet && WatchTime.over(c)) {   // «وقت المشاهدة» is over: whatever plays asks for the PIN until 04:00 (nothing is written: the lists stay the owner's)
+            Set<String> more = new java.util.HashSet<>(s.locked);
+            more.addAll(WatchTime.locks(targets));
+            s = new ParentalPolicy.State(true, s.kids, more, s.allowed);
+        }
         return ParentalPolicy.needsPin(s, SESSION, targets);
     }
 
@@ -84,6 +89,7 @@ final class Parental {
         PhoneApps.invalidate();
         prefs(c).edit().putBoolean("kids", on).commit();
         changed(c);
+        WatchTime.family(c);   // 4.5 «وقت الأطفال»: their day begins or rests with it
     }
 
     private static void toggle(Context c, String key, String item, boolean on) {
@@ -111,6 +117,7 @@ final class Parental {
         SESSION.clear();
         Dock.tellExtras(c);   // no PIN: the add-on watches nothing
         changed(c);
+        WatchTime.family(c);
         return status(c);
     }
 
@@ -122,6 +129,7 @@ final class Parental {
         pin(c).clear();
         prefs(c).edit().clear().commit();
         Portfolio.wipe(c);
+        WatchTime.wipe(c);
         HomeSnapshot.clear(c);   // the home's last picture may show what was wiped
         SESSION.clear();
         Dock.tellExtras(c);

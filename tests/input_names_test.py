@@ -30,7 +30,7 @@ manifest = read("android/launcher/src/main/AndroidManifest.xml")
 saver = read("android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java")
 
 # the sources popup
-popup = main.split("private void showInputsNow", 1)[1].split("/** «مؤقت النوم»", 1)[0]
+popup = main.split("private void showInputsNow", 1)[1].split("/** «وقت المشاهدة» (4.5; «مؤقت النوم» before it)", 1)[0]
 check("popup: each input shows InputLabels.rowLabel (the saved name, else the CEC device's, else the TV's own; tests/input_display_test.py)", "InputLabels.rowLabel(this, t, given)" in popup)
 check("popup: the inputs come from InputLabels.reported, sorted by the TV's own names (renaming moves nothing)",
       "InputLabels.reported(this)" in popup and "Collections.sort(inputs, (x, y) -> own(c, x).compareToIgnoreCase(own(c, y)))" in labels)

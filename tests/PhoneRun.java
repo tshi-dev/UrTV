@@ -97,6 +97,9 @@ public final class PhoneRun {
             net = name == null ? null : new String[] {name, password, open + "", hidden + ""};
             return Result.ok(name == null ? "cleared" : "saved");
         }
+        /** 4.5 «وقت المشاهدة»: what /w asks for, as it came through the checks */
+        @Override public Map<String, Object> watch() { Map<String, Object> m = new LinkedHashMap<>(); m.put("left", 60L); return m; }
+        @Override public Result watchOp(Map<String, Object> v) { calls.add("watch:" + v.get("op") + ":" + v.get("minutes") + ":" + v.get("at") + ":" + v.get("kids") + (v.containsKey("pin") ? ":pin" : "")); return "more".equals(v.get("op")) ? Result.fail("not_running") : Result.ok("done"); }
         /** the TV's «محفظتي» window (Portfolio.editing): the tab open on the TV, or «أسهل من الجوال» */
         boolean editing;
         @Override public Map<String, Object> portfolio() {
@@ -243,6 +246,7 @@ public final class PhoneRun {
         remoteV2();
         portfolio();
         guests();
+        watch();
         hardening43();
         System.out.println(failed == 0 ? "ALL PASS" : failed + " FAILED");
         System.exit(failed == 0 ? 0 : 1);
@@ -281,6 +285,46 @@ public final class PhoneRun {
         Reply none = authed(e, "POST", "/api/guests", body, sess), wrong = authed(e, "POST", "/api/guests", body.replace("{\"op\"", "{\"pin\":\"0000\",\"op\""), sess);
         check("guests: with a family PIN the network is changed only with it", none.status == 403 && "pin_required".equals(none.json().get("error")) && wrong.status == 403 && "pin_wrong".equals(wrong.json().get("error")) && e.actions.net == null, none.body + wrong.body);
         check("guests: and with it, it is", authed(e, "POST", "/api/guests", body.replace("{\"op\"", "{\"pin\":\"1234\",\"op\""), sess).status == 200 && e.actions.net != null, "");
+        e.ctl.stop("owner");
+    }
+
+    /** 4.5 «وقت المشاهدة»: how it stands and its choices go only to a paired phone, a change waits for the family PIN, and only the sheet's own choices pass */
+    static void watch() throws Exception {
+        Env e = started();
+        String two = "{\"op\":\"start\",\"minutes\":120}";
+        check("watch: no session, no answer and nothing done", send(e, "GET", "/api/watch", null).status == 401 && send(e, "POST", "/api/watch", two).status == 401 && e.actions.calls.isEmpty(), "");
+        String sess = pair(e);
+        e.actions.calls.clear();
+        check("watch: how it stands", Long.valueOf(60).equals(authed(e, "GET", "/api/watch", null, sess).json().get("left")), "");
+        boolean ok = true;
+        for (int m : sa.urtv.home.phone.Schema.WATCH_MINUTES) ok &= authed(e, "POST", "/api/watch", "{\"op\":\"start\",\"minutes\":" + m + ",\"kids\":true}", sess).status == 200;
+        ok &= authed(e, "POST", "/api/watch", "{\"op\":\"until\",\"at\":0}", sess).status == 200 && authed(e, "POST", "/api/watch", "{\"op\":\"until\",\"at\":1425,\"kids\":false}", sess).status == 200
+            && authed(e, "POST", "/api/watch", "{\"op\":\"day\"}", sess).status == 200 && authed(e, "POST", "/api/watch", "{\"op\":\"stop\"}", sess).status == 200;
+        check("watch: each choice arrives as it was pressed", ok && e.actions.calls.equals(Arrays.asList("watch:start:30:null:true", "watch:start:60:null:true", "watch:start:120:null:true", "watch:start:180:null:true",
+            "watch:until:null:0:null", "watch:until:null:1425:false", "watch:day:null:null:null", "watch:stop:null:null:null")), e.actions.calls.toString());
+        Reply late = authed(e, "POST", "/api/watch", "{\"op\":\"more\",\"minutes\":15}", sess);
+        check("watch: more time when it has just ended is told so", "not_running".equals(late.json().get("error")), late.body);
+        e.actions.calls.clear();
+        StringBuilder let = new StringBuilder();
+        for (String b : new String[] {"{}", "{\"op\":\"start\"}", "{\"op\":\"start\",\"minutes\":45}", "{\"op\":\"start\",\"minutes\":\"60\"}", "{\"op\":\"start\",\"minutes\":-30}", "{\"op\":\"start\",\"minutes\":60,\"at\":60}",
+                "{\"op\":\"start\",\"minutes\":60,\"kids\":1}", "{\"op\":\"until\"}", "{\"op\":\"until\",\"at\":1440}", "{\"op\":\"until\",\"at\":7}", "{\"op\":\"until\",\"at\":-15}", "{\"op\":\"until\",\"at\":60,\"minutes\":30}",
+                "{\"op\":\"more\",\"minutes\":120}", "{\"op\":\"more\",\"minutes\":15,\"kids\":true}", "{\"op\":\"stop\",\"minutes\":15}", "{\"op\":\"off\"}", "{\"op\":\"day\",\"minutes\":30}", "{\"op\":\"stop\",\"now\":true}"})
+            if (authed(e, "POST", "/api/watch", b, sess).status != 400) let.append(b);
+        check("watch: anything else does nothing", let.length() == 0 && e.actions.calls.isEmpty(), let + e.actions.calls.toString());
+        e.ctl.setPinGate(new PinGate() {
+            @Override public boolean required() { return true; }
+            @Override public boolean verify(String pin) { return "1234".equals(pin); }
+        });
+        e.now[0] += 6_000;
+        for (String b : new String[] {two, "{\"op\":\"more\",\"minutes\":60}", "{\"op\":\"stop\"}"}) {
+            Reply none = authed(e, "POST", "/api/watch", b, sess);
+            if (none.status != 403 || !"pin_required".equals(none.json().get("error"))) let.append(b);
+        }
+        Reply wrong = authed(e, "POST", "/api/watch", "{\"op\":\"stop\",\"pin\":\"9999\"}", sess);
+        check("watch: with a family PIN every change waits for it, looking does not", let.length() == 0 && "pin_wrong".equals(wrong.json().get("error")) && e.actions.calls.isEmpty()
+            && authed(e, "GET", "/api/watch", null, sess).status == 200, let + wrong.body);
+        check("watch: with it, it is done, and the PIN goes no further", authed(e, "POST", "/api/watch", "{\"op\":\"stop\",\"pin\":\"1234\"}", sess).status == 200 && e.actions.calls.equals(Arrays.asList("watch:stop:null:null:null")), e.actions.calls.toString());
+        check("watch: its page is a small page of its own, only to look at", send(e, "POST", "/w", "{}").status == 405, "");
         e.ctl.stop("owner");
     }
 

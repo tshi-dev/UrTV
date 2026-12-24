@@ -143,8 +143,6 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 إعدادات الصوت	Sound settings
 شاشة التوقف	Screensaver
 ابدأها الآن	Start it now
-يعمل: باقي %s د	On: %s min left
-١٥ إلى ٩٠ دقيقة	15 to 90 minutes
 أُلغي، اضغط اختيار للبدء	Cancelled, press OK to start
 جاري القياس…	Measuring…
 تعذّر القياس: تأكد من الشبكة	Couldn’t measure: check the network
@@ -750,7 +748,6 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 شغّلها من تسهيل الاستخدام	Turn it on in Accessibility
 لو سألك Play Protect اختر تثبيت على أي حال. يسأل لأن الإضافة تستخدم تسهيل الاستخدام عشان تعرف أي تطبيق قدامك، وما تقرأ اللي تكتبه ولا ترسل شيئاً.	If Play Protect asks, choose Install anyway. It asks because the add-on uses Accessibility to know which app is in front; it does not read what you type and sends nothing.
 فعّل إضافات تلفزيونك	Turn on UrTV Extras
-إطفاء الشاشة يحتاج إضافات تلفزيونك	Turning the screen off needs UrTV Extras
 ما قدرنا نثبّتها. جرّب مرة ثانية	We could not install it. Try again
 ما قدرنا ننزّلها: تأكد أن التلفزيون متصل بالإنترنت وجرّب مرة ثانية	We could not download it: check that the TV is online and try again
 انلغى التثبيت. جرّب مرة ثانية واختر تثبيت	The install was cancelled. Try again and choose Install
@@ -764,7 +761,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 زر الرئيسية يرجّعك لتلفزيونك	The Home button brings you back to UrTV
 لو فتح التلفزيون شاشته الأصلية (أجهزة Google TV)	If the TV opens its own home (Google TV sets)
 تكتب من جوالك داخل التطبيقات الثانية	You type from your phone inside other apps
-ومؤقت النوم يطفي الشاشة	And the sleep timer turns the screen off
+ووقت المشاهدة يطفي التلفزيون	And watch time turns the TV off
 زر الإعدادات في الريموت يشتغل	The remote’s Settings button works
 وأنت تشاهد فيديو HDR	While you watch HDR video
 تحديث إضافات تلفزيونك	Updating UrTV Extras
@@ -1375,3 +1372,73 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 ليلة العيد	Eid eve
 أيام التشريق	Days of Tashreeq
 تجي من مغرب ليلة العيد، وصورك فوقها إذا عندك ألبوم. زر واحد يطفيها لهذا العيد	It comes at sunset on the eve, with your own photos over it if you have an album. One button turns it off for this Eid
+وقت المشاهدة	Watch time
+كم نتفرّج؟	How long do we watch?
+نص ساعة	Half an hour
+ساعة	hour
+ساعتين	2 hours
+٣ ساعات	3 hours
+إلى ساعة معيّنة	Until a set time
+مثل %s	Such as %s
+إلى أي ساعة؟	Until what time?
+يعني %s	That is %s
+الأسهم تزيد وتنقص ربع ساعة، وزر الاختيار يبدأ	The arrows add or take a quarter of an hour, and OK starts it
+كم نزيدهم؟	How much more?
+ربع ساعة	15 minutes
+زيادة ربع ساعة	15 min more
+زيادة نص ساعة	30 min more
+زيادة ساعة	1 hour more
+بدون وقت	No timer
+التلفزيون يفتح عادي	The TV opens as always
+أوقف الوقت	Stop the timer
+التلفزيون ما ينطفي	The TV stays on
+خلص وقتهم اليوم	Their time is over for today
+للأطفال: ما يفتح بعدها إلا برقمكم السري	For children: after it, only your PIN opens the TV
+طافي	Off
+عشان ينطفي التلفزيون وحده، شغّل إضافات تلفزيونك	To let the TV turn off by itself, turn on UrTV Extras
+تلفزيونك ما يخلّينا نطفيه، إذا خلص الوقت نوقف الصوت وتطلع شاشة التوقف	This TV does not let us turn it off. When the time ends, the sound stops and the screensaver comes up
+ينطفي التلفزيون الساعة %s	The TV turns off at %s
+إلى الساعة %s	Until %s
+باقي %s	%s left
+باقي لكم %s	You have %s left
+دقيقة وحدة	1 min
+%s دقايق	%s min
+ساعة وحدة	1 hour
+%s ساعة	%s hours
+%1$s و%2$s	%1$s %2$s
+باقي لكم	You have
+القمر نام	The moon is asleep
+وقت الأطفال كل يوم	Children's time every day
+يختار الأهل كم، والقمر يقول لهم متى يوقفون	The parents choose how long, and the moon tells them when to stop
+وقت معيّن كل يوم	A set time every day
+متى يبدأ	When it starts
+إذا بدأناه إحنا	When we start it
+مع وضع الأطفال	With kids mode
+كيف نحسبه	How we count it
+مدة في اليوم	So long in a day
+أيام المدرسة	School days
+الجمعة والسبت	Friday and Saturday
+ابدأ وقتهم الحين	Start their time now
+بدأ وقتهم	Their time has started
+نحتاج رقم سري للعائلة	We need a family PIN
+عشان ما يزيد الوقت ولا يوقفه إلا أنتم. أربعة أرقام تختارونها مرة وحدة	So only you can give more time or stop it. Four digits, chosen once
+نختار الرقم	Choose the PIN
+وش نحسب	What we count
+بس وقت ما يتفرّجون. إذا انطفت الشاشة أو طلعت شاشة التوقف يوقف العدّ	Only the time they watch. When the screen is off or the screensaver is on, the count waits
+إذا خلص وقتهم	When their time is over
+شغّل إضافات تلفزيونك	Turn on UrTV Extras
+القمر ينزل مع وقتهم	The moon goes down with their time
+اليوم مفتوح لهم	Today is open for them
+باقي لهم اليوم %s	Left for them today: %s
+ابدأ وقتهم اليوم: %s	Start their time today: %s
+ينام القمر ونص دقيقة وينطفي التلفزيون. وقت زيادة برقمكم السري، وبكرة يبدأ من جديد	The moon goes to sleep, and half a minute later the TV turns off. More time with your PIN, and tomorrow it starts again
+ينام القمر ويوقف الفيلم. وقت زيادة برقمكم السري، وبكرة يبدأ من جديد	The moon goes to sleep and the film stops. More time with your PIN, and tomorrow it starts again
+التنبيه الهادي يطلع فوق أي تطبيق، وبعد النهاية ما يفتح تطبيق إلا برقمكم	The calm reminder shows over any app, and after the end apps open only with your PIN
+بدون إضافات تلفزيونك ما نقدر نوقف تطبيق مفتوح: يطلع لهم سطر صغير، والقمر يشوفونه إذا رجعوا للشاشة الرئيسية	Without UrTV Extras we cannot stop an app that is open: they get one small line, and see the moon when they come back to the home screen
+خلص وقتنا اليوم، نشوفكم بكرة	Our time is over for today. See you tomorrow
+إذا وصل القمر للأرض نوقف ونكمل بكرة	When the moon touches the ground we stop, and go on tomorrow
+أطفئ التلفزيون	Turn the TV off
+كمّلوا المشاهدة	Keep watching
+وقت زيادة	More time
+برقم سري للأهل	With the parents’ PIN
+الساعة وأوقات الصلاة	The clock and prayer times
