@@ -53,7 +53,7 @@ check("the pickers save like the agent's commands", "prefs.setVerseKind(VerseKin
 check("the rows' categories", '{"الآية والحديث", SAVER}' in hub and '{"إظهار الثواني", LOOK}' in hub and '{"الخروج من تلفزيونك", APPS}' in hub)
 check("home: BackExit sees Back last, after the adhan, the shortcut keys and the edit modes, and only when it guards",
       main.index("if (adhanTakes(e)) return true;") < main.index("if (edit != null && editKey(e)) return true;")
-      < main.index("if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && backExitTakes(e)) return true;")
+      < main.rindex("if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && backExitTakes(e)) return true;")   # the last one: the first is the guests' screen (4.5), where nothing is edited
       and "backGuarded = BackExit.guards(mode, isDefaultHome(), scrolled);" in main and "if (!backGuarded) return false;" in main)
 check("home: a new visit starts the count and the hint again", "backExit.reset(); backGuarded = false;" in main)
 check("home: one press as always still goes to onBackPressed (HomeBack.leaves)", "else if (HomeBack.leaves(isDefaultHome(), false)) finish();" in main)

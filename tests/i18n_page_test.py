@@ -46,6 +46,10 @@ markup = re.sub(r"<script>.*?</script>|<style>.*?</style>|<!--.*?-->", "", en, f
 check("tv-en.html: no Arabic in the markup", not AR.search(markup), AR.findall(markup)[:5])
 script = en[en.index("<script>"):]
 code = re.sub(r"^(?:const|let) (ADHKAR|DUA|VERSES|HADITH|WISDOM|EVENTS|TEAM_AR|TEAM_BY_ID|BGS|BROADCAST)\b.*$", "", script, flags=re.M)
+# 4.5 «مكان الصورة»: a photo's place is data in both languages, side by side (p and pe); the English page writes pe
+places = re.findall(r', p:("[^"]*"), pe:("[^"]*")\}', code)
+check("tv-en.html: every photo's place has its English beside it", places and code.count(', p:"') == len(places) and not any(AR.search(e) or e == '""' for _, e in places), places)
+code = re.sub(r', p:"[^"]*"(?=, pe:"[^"]*"\})', "", code)
 dead = ("const TL_WORDS", "const TL_LETTERS", "function translitAr")
 left = [a for _, _, a in tr.arabic_literals(code)]
 check("tv-en.html: no Arabic literal left in the page's code (the data and the unused transliteration aside)",

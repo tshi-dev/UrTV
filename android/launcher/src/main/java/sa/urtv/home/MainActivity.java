@@ -480,8 +480,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         shown = false;
-        if (guests != null && guestsAside) guestsFront(true);   // back from an app: the guests' screen again
         if (homeLook != null) homeLook.finishNow();   // a cover still up when the screen was left: the change is complete, nothing to fade
+        if (guests != null && guestsAside) guestsFront(true);   // back from an app: the guests' screen again
         super.onStop();
     }
 

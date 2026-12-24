@@ -61,7 +61,7 @@ final class GuestsRule {
     static final String[][] PLACES = {
         // ---- the home app's pages
         {"page:MainActivity", PARTLY, "the guests' screen; behind it the home without what is hidden here"},
-        {"page:TasksActivity", HIDDEN, "tasks"}, {"page:TaskReminderActivity", HIDDEN, "tasks"}, {"page:MarketsActivity", HIDDEN, "their shares and the portfolio"},
+        {"page:TasksActivity", HIDDEN, "tasks"}, {"page:TaskReminderActivity", HIDDEN, "tasks"}, {"page:MarketsActivity", HIDDEN, "their shares and what they hold of them"},
         {"page:MessageActivity", HIDDEN, "messages and drawings from the phone"}, {"page:PhotoAddActivity", HIDDEN, "their own photos"}, {"page:WatchNextActivity", HIDDEN, "continue watching"},
         {"page:GuestsActivity", STAYS, "the mode's own page (the family PIN when one is set)"},
         {"page:AllAppsActivity", STAYS, "the apps"}, {"page:MatchesActivity", STAYS, "matches"}, {"page:ZadhmActivity", STAYS, "an app's page"},
@@ -89,7 +89,7 @@ final class GuestsRule {
         {"page:CharadesActivity", PARTLY, "a game"}, {"page:LetterHiveActivity", PARTLY, "a game"}, {"page:Word5Activity", PARTLY, "a game"}, {"page:DominoActivity", PARTLY, "a game"},
         // ---- the home's top row
         {"pill:inputs", STAYS, "the TV's inputs"}, {"pill:tasks", HIDDEN, "tasks"}, {"pill:tilawah", STAYS, "Quran and adhan"}, {"pill:center", STAYS, "the control centre"},
-        {"pill:kidsExit", STAYS, "the way out of kids mode"}, {"pill:markets", HIDDEN, "their shares and the portfolio"}, {"pill:matches", STAYS, "matches"},
+        {"pill:kidsExit", STAYS, "the way out of kids mode"}, {"pill:markets", HIDDEN, "their shares and what they hold of them"}, {"pill:matches", STAYS, "matches"},
         {"pill:phone", HIDDEN, "the phones' names"}, {"pill:search", STAYS, "search"}, {"pill:update", HIDDEN, "for the owner"}, {"pill:bell", HIDDEN, "for the owner"},
         // ---- under and beside the favourites
         {"row:favourites", STAYS, "the apps"}, {"row:apps", STAYS, "the apps"}, {"row:kinds", STAYS, "the apps by kind"}, {"row:watchnext", HIDDEN, "continue watching"},

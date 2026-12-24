@@ -50,7 +50,7 @@ check("QA-3: the card is shown on the UI thread (card.post), and a refresh asked
       and "if (readAgain) { readAgain = false; refresh(); }" in thread)
 show = body(card, "private void show(List<ReminderPlan.Row> rows, TimeZone zone) {")
 check("QA-3: the return to the home asks the alarm's reschedule of the card's thread, not of the UI thread",
-      "if (reminder != null) reminder.refresh(true);" in main and "ReminderScheduler.schedule(this); }   // a card" not in main
+      "if (reminder != null && guests == null) reminder.refresh(true);" in main and "ReminderScheduler.schedule(this); }   // a card" not in main
       and "if (reschedule) ReminderScheduler.scheduleSoon();" in ref and "if (ReminderScheduler.takeSoon()) ReminderScheduler.schedule(app);" in thread)
 pr = body(card, "private void press(final int which) {")
 prt = body(pr, "new Thread(() -> {")

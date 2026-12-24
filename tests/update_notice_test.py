@@ -31,8 +31,8 @@ if shutil.which("javac") and shutil.which("java"):
             check("every rule ran", "ALL PASS" in out, out[-200:])
 main = (HOME / "MainActivity.java").read_text(encoding="utf-8")
 un = (HOME / "UpdateNotice.java").read_text(encoding="utf-8")
-check("a pill «تحديث جديد» opens the update screen (behind its lock) and is in the row only while UpdateNotice says so, never in kids mode",
-      'new Intent(this, UpdateActivity.class)' in main and "UpdateNotice.wanted(this)" in main and "!Parental.state(this).kids && UpdateNotice.wanted(this)" in main)
+check("a pill «تحديث جديد» opens the update screen (behind its lock) and is in the row only while UpdateNotice says so, never in kids mode or before guests",
+      'new Intent(this, UpdateActivity.class)' in main and "UpdateNotice.wanted(this)" in main and main.count("!Parental.state(this).kids && guests == null && UpdateNotice.wanted(this)") == 2)
 check("the release of the person's channel (apk-latest, or apk-next for a tester) is read off the main thread, at most every 6 hours, only its first 64 bytes, never during playback or the adhan; nothing is installed from the notice",
       "new Thread(" in un and "Net.get(base + \"version.txt\", null, 10000, 12000, 64)" in un and "UpdateChannel.cached()" in un
       and "MusicService.carryOurPlaying() || sa.urtv.home.tilawah.NowPlaying.adhanLive()" in un and "UpdateNoticeRule.due(" in un and "PackageInstaller" not in un and "ACTION_VIEW" not in un)

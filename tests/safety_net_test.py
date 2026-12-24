@@ -34,13 +34,13 @@ check("R-713: a start step that throws anything (also an Error) is held on its o
       "catch (RuntimeException e) { startStep(" not in app and app.index("StuckWatch.start(this)") < app.index("FocusGuard.start(this)") < app.index("if (CrashLoopStore.bare(this))") < app.index("        parts(this);") and "MuteKeep.start(app)" in part(app, "private static void parts(Application app) {", "\n    }\n"))
 
 # ---- R-714: a page that stopped
-check("R-714: any page of ours is watched from its first moment to its pause; the thread sleeps when none is there", "making = a; StuckWatch.ring();" in front and "while ((page = Front.page()) == 0) { was = 0; BELL.wait(); }" in watch)
+check("R-714: any page of ours is watched from its first moment to its pause; the thread sleeps when none is there", re.search(r"making = a;\s*StuckWatch\.ring\(\);", front) and "while ((page = Front.page()) == 0) { was = 0; BELL.wait(); }" in watch)
 check("R-714: written down before the end, on a thread of its own with a limit (a stuck disk does not keep the dead picture)", watch.index("CrashLoopStore.stuck(app, ago, home)") < watch.index("w.join(2_000);") < watch.index("killProcess(android.os.Process.myPid())"))
 check("R-714: never with the screen off, and only another page than the home counts nothing", "if (!NetGateAndroid.displayOn(app) || android.os.Debug.isDebuggerConnected()) { rule.reset(); continue; }" in watch and "if (home) s = s.stuck(now - ago, now, !drewMarked);" in store)
 check("R-714: what it logs is class and method names, never a message or a value", "getMessage" not in watch and "e.getClassName()" in watch)
 
 # ---- R-715: the light home
-check("R-715: a light home loads no last picture, no photo and no scene, makes no web card, and draws the settings' button and the network", "if (!LightStart.on()) showSnapshot();" in main and "if (wallFront == null || LightStart.on()) return;" in main
+check("R-715: a light home loads no last picture, no photo and no scene, makes no web card, and draws the settings' button and the network", "if (!LightStart.on() && guests == null) showSnapshot();" in main and "if (wallFront == null || LightStart.on() || guests != null) return;" in main
       and "if (scenesOn || LightStart.on()) return;" in main and "if (LightStart.on() && cfg != null) return cfg.simple(false, false);" in main and "CleanKeep.SETTINGS, CleanKeep.WIFI" in clean
       and "if (cleanShown && homeCard != null) homeCard.hide(true);" in main)
 check("R-715: nothing the person chose is written over: the mask is only read, and the switch's own page and the settings app read the person's", "return LightStart.on() || on(c);" in clean and "edit" not in light and "CleanMode.shown(" not in text(HOME / "CleanActivity.java") + text(HOME / "SimpleNow.java"))

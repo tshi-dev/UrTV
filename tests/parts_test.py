@@ -90,8 +90,8 @@ check("the owner: «الوضع البسيط» turns no part off and sets no look
       '{"clean", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null}' in parts and '{"simple", "الوضع البسيط", "ساعة وتطبيقاتك، وبس", "", null}' in parts
       and "if (SIMPLE.equals(key) || simpleOn(key)) simplePage();" in start and 'setClassName("sa.urtv.home", "sa.urtv.home.CleanActivity")' in start
       and '{"couch", "كنبة", "ساعة كبيرة في الوسط", "couch", "cards,matches"}' in parts and 'static final String[] FAV_BARS = {"5",' in prefs)
-check("once by itself: a new TV with the focus on «كامل» (F147: not on «نظيف»), never during a setup, an updated one as a welcome on «خلّه مثل ما هو»; Back is «خلّه مثل ما هو»; never in kids mode",
-      'putExtra("welcome", !fresh)' in main and "if (startAsked || cfg.startSeen() || !resumed || cleanShown || Parental.state(this).kids || sa.urtv.home.setup.SetupHook.setupRunning()) return;" in main and '"full".equals(k)) focus = t;' in start
+check("once by itself: a new TV with the focus on «كامل» (F147: not on «نظيف»), never during a setup, an updated one as a welcome on «خلّه مثل ما هو»; Back is «خلّه مثل ما هو»; never in kids mode or before guests",
+      'putExtra("welcome", !fresh)' in main and "if (startAsked || cfg.startSeen() || !resumed || cleanShown || guests != null || Parental.state(this).kids || sa.urtv.home.setup.SetupHook.setupRunning()) return;" in main and '"full".equals(k)) focus = t;' in start
       and 'choose("same");   // Back' in start and '(startSeen() ? "" : "&ask=1")' in prefs)
 check("focus: tiles grow with a shadow; rows and buttons take the look's fill (docs/ui/SIMPLE.md), no ring",
       "scaleX(has ? 1.06f : 1f)" in start and "bg.setColor(has ? look.focus : look.panel)" in start and "0x14FFFFFF" not in start and "setStroke" not in start)

@@ -84,7 +84,7 @@ check("C10: in a white card with 16 dp around it, its words beside it, behind «
 margins = [int(x) for x in re.findall(r"(?:rightMargin|topMargin|bottomMargin) = dp\((\d+)\)", beside)]
 check("C10: its spacing is on the 8 dp grid", margins and all(m % 8 == 0 for m in margins), margins)
 qv = text(HOME / "phone/QrView.java")
-check("C10: QrView draws whole pixels per module, centred, with the four-module quiet zone", "Math.floor(side / (float) n)" in qv and "code.size + 8" in qv and "(getWidth() - cell * n) / 2f" in qv)
+check("C10: QrView draws whole pixels per module, centred, with the four-module quiet zone (none of its own only on a card that is it: onCard, 4.5)", "Math.floor(side / (float) n)" in qv and "code.size + 2 * quiet" in qv and "quiet = 4;" in qv and "(getWidth() - cell * n) / 2f" in qv)
 rep = text(HOME / "setup/SetupReport.java")
 check("C10: the link carries the packed report (raw deflate, base64url, «z.»)", 'PAGE + "#" + PACKED + pack(report)' in rep and "new java.util.zip.Deflater(java.util.zip.Deflater.BEST_COMPRESSION, true)" in rep
       and "getUrlEncoder().withoutPadding()" in rep and 'PACKED = "z."' in rep)

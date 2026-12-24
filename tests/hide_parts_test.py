@@ -58,8 +58,8 @@ check("home: hiding takes it out of the row and out of the pills, the focus to �
       and "pillRow.addView(tasksPill, inputsIn ? pillRow.indexOfChild(inputsPill) + 1 : 1," in apply and "pills.add(inputsIn ? pills.indexOf(inputsPill) + 1 : 0, tasksPill);" in apply
       and "wireFocus();" in apply and "isInstalled(SAVER_PKG)" in apply)
 check("home: the minute tick applies it, beside the «تلاوة وأذان» button", "applyListenPill(cfg.listenPillOn);\n        applyTasksPill(cfg.tasksPillOn());" in main)
-check("home: the phone's and the card's ways into the list do not look at it",
-      'case "@tasks": launchGuarded(ParentalPolicy.PILL_TASKS, new Intent(this, TasksActivity.class), "المهام"); break;' in main
+check("home: the phone's and the card's ways into the list do not look at it (only «وضع الضيوف» closes the phone's, 4.5)",
+      'case "@tasks": if (guests == null) launchGuarded(ParentalPolicy.PILL_TASKS, new Intent(this, TasksActivity.class), "المهام"); break;' in main
       and "tasksPill" not in text(HOME / "HomeCard.java"))
 
 tmp = tempfile.mkdtemp()
