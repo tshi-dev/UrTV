@@ -182,6 +182,10 @@ def short_lists():
 
 
 def run():
+    part, _, dense = (os.environ.get("CELL_FACTORY", "") or "all").partition("-")   # «pages-160»: a factory that says a low density for its large screen (R-753: the boxes were narrow there)
+    if dense:
+        out(f"wm density {int(dense)}")
+        time.sleep(5)
     for apk in ("app-debug.apk", "launcher-debug.apk", "extras-debug.apk"):
         ok, o = install(apk)
         if not ok:
@@ -196,7 +200,6 @@ def run():
     out(f"am force-stop {HOME}")
     open_home(15)
     look("home")
-    part = os.environ.get("CELL_FACTORY", "") or "all"
     began = time.monotonic()
     if part in ("all", "pages"):
         for name, act, extra in HOMES:
