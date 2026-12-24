@@ -593,6 +593,7 @@ node tests/matches_archive.test.mjs   # «المباريات» with the match ar
 node tests/add_lag.test.mjs   # 4.4 beta 2: the page's chooser of 800 leagues draws round the focus; the club search draws once the typing rests
 node tests/phone_page.test.mjs
 node tests/sync_cards.test.mjs   # «توحيد المظهر» on the page: the cards in the material's fill, line and ink, readable on a light look
+node tests/countdown_card.test.mjs   # 4.5 «العدّ التنازلي»: the salary and «حساب المواطن» with their weekend rule, several days at once, the nearest one big with its thin line
 node tests/couch_form.test.mjs   # 4.4 «كنبة»: every card in the one low form (#couch=1), nothing cut, Arabic and English
 node tests/hands.test.mjs   # 4.4 «شكل الساعة: عقارب»: the dial in every minute of the day, both digits, every size and design; nothing extra on a weak TV
 python3 tests/hands_test.py   # 4.4 «شكل الساعة: عقارب» on «كنبة»: HandsPlan's words, angles and gold bead, the same dial as the page's

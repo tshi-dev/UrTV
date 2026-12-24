@@ -90,6 +90,7 @@
   html.couch li.cf .cfl{display:block;white-space:nowrap;font-weight:400;font-size:calc(22*var(--u)*var(--cl,1));line-height:1.5;color:var(--hsub,rgba(255,255,255,.8))}
   html.couch li.cf .cfm{display:block;white-space:nowrap;font-weight:500;font-size:calc(var(--cm,34)*var(--u));line-height:1.45;color:var(--hink,#fff)}
   html.couch li.cf .cfm.two{white-space:normal;line-height:1.35}
+  html.couch li.cf .cdl{height:calc(6*var(--u));border-radius:calc(3*var(--u));margin:calc(8*var(--u)) 0 0;background:rgba(128,128,128,.4)}html.couch li.cf .cdl b,html.hero li.hf .cdl b{border-radius:inherit;background:var(--fday,#ffd08a)}
   html.couch li.cf .cfm.txt{white-space:normal;font-weight:400;line-height:1.5;padding-top:.2em}   /* the high marks (the one over «الله») stay clear of the label */
   html.couch li.cf .cfm span{display:inline!important;overflow:visible!important;white-space:normal!important;max-width:none!important;margin:0!important;padding:0!important}
   html.couch li.cf .cfm.quran{line-height:1.75}html.couch li.cf .cfm.quran .qt{font-family:'UthmanicHafs','Thmanyah',serif;font-size:1.2em}
@@ -147,6 +148,7 @@
   html.hero li.hf .hm .orn{font-family:'NotoMarks','Noto Naskh Arabic',serif}
   html.hero li.hf .hs{font-weight:400;font-size:calc(var(--hs,30)*var(--u));line-height:1.35;margin-top:calc(12*var(--u));opacity:.86;white-space:nowrap}
   html.hero li.hf .hs.two{white-space:normal}
+  html.hero li.hf .cdl{width:calc(520*var(--u));height:calc(8*var(--u));border-radius:calc(4*var(--u));margin:calc(22*var(--u)) 0 0;background:rgba(255,255,255,.3)}
   html.hero li.hf .brk,html.hero li.hf .brk span{overflow-wrap:break-word!important}   /* a word longer than the place itself */
   html.hero li.hf .hs .cfg{display:inline-block;-webkit-margin-start:calc(24*var(--u));margin-inline-start:calc(24*var(--u));vertical-align:middle}html.hero li.hf .cfg svg{display:block;width:calc(160*var(--u));height:calc(40*var(--u));overflow:visible;fill:none;stroke:#6fe39a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}html.hero li.hf .cfg.dw svg{stroke:#ff9a8f}
   html.hero li.hf .hdot{font-size:0}
@@ -217,8 +219,8 @@
   html.hlt .week .next,html.hlt .week .next .dt,html.hlt .week .next i,html.hlt .week .yt b{color:var(--hacc)!important}
   html.hlt .week .up{color:#166A45!important}html.hlt .week .down{color:#8E2A10!important}
   /* the 4.4 cards' own light words, on a light look the look's ink; the next prayer a tint of its accent */
-  html.hlt .week .hc i,html.hlt .week .fc .hi,html.hlt .week li.np .t,html.hlt .week li.np .r,html.hlt .week ul.pgrid li:not(.next):not(.past) span,html.hlt .week li.prow .pc:not(.next):not(.past) b,html.hlt .week li.prow .pc:not(.next):not(.past) i,html.hlt .week .mg .mwhen{color:var(--hink)!important}
-  html.hlt .week li.src,html.hlt .week li.np .iq,html.hlt .week .fc .lo,html.hlt .week .past *{color:var(--hsub)!important}
+  html.hlt .week .hc i,html.hlt .week .fc .hi,html.hlt .week li.np .t,html.hlt .week li.np .r,html.hlt .week ul.pgrid li:not(.next):not(.past) span,html.hlt .week li.prow .pc:not(.next):not(.past) b,html.hlt .week li.prow .pc:not(.next):not(.past) i,html.hlt .week .mg .mwhen,html.hlt .week li.cdb .v,html.hlt .week li.cdr .k,html.hlt .week li.cdr .v{color:var(--hink)!important}
+  html.hlt .week li.src,html.hlt .week li.np .iq,html.hlt .week .fc .lo,html.hlt .week .past *,html.hlt .week li.cdb .r,html.hlt .week li.cdr .r{color:var(--hsub)!important}
   html.hlt .week ul.pgrid li.next,html.hlt .week li.prow .pc.next{background:rgba(var(--haccrgb,0,0,0),.14)!important;border-color:var(--hacc)!important}
   html.hlt .week .next *{color:var(--hacc)!important}
   html.widget .week.boxes{padding:1.7vh 1.4vw;padding:max(1.7vh,10px) max(1.4vw,14px)}   /* the prayer boxes keep a clear, even distance from the card's edge */
@@ -457,6 +459,17 @@
   .week li.td .k{font-size:.74em;color:#9C9279;white-space:nowrap}
   .week li.td .v{color:#F6EEDC;min-width:0;line-height:1.35}
   .week li.td .r{font-size:.74em;color:var(--gold-3);white-space:nowrap}
+  /* «العدّ التنازلي»: the nearest day big, with the thin line of its wait */
+  .week li.cdb{display:block;white-space:normal;padding-top:.1em}
+  .week li.cdb > span{display:block;max-width:none;overflow:visible;text-overflow:clip;padding:0;margin:0}
+  .week li.cdb .k{font-size:1em;color:var(--gold-3);line-height:1.4}
+  .week li.cdb .v{font-size:2.7em;font-weight:500;line-height:1.25;color:#FFF}
+  .week li.cdb .r{font-size:1em;color:#CFC6B2;line-height:1.5}
+  .week li.cdr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.1em .7em;align-items:baseline;white-space:normal}   /* the next ones: the name and its date, how long at the other end */
+  .week li.cdr > span{max-width:none;overflow:visible;text-overflow:clip;padding:0;margin:0}
+  .week li.cdr .k{color:#F6EEDC}.week li.cdr .r{font-size:.78em;color:#CFC6B2;white-space:nowrap}.week li.cdr .v{color:#F6EEDC;white-space:nowrap}
+  .cdl{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden;margin:.55em 0 .25em}
+  .cdl b{display:block;height:100%;border-radius:2px;background:var(--gold-3,#EBC77F)}
   .week li.past{color:#8F8670}
   .week li.next{color:var(--gold-hi)}
   .week li.next .dt{color:var(--gold-3)}
@@ -1333,6 +1346,11 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost .week li.np .r{flex-basis:100%!important;width:auto!important}
   html.frost .week li.np .r.wiq{flex-basis:auto!important;margin-inline-end:calc(10*var(--u))}   /* «بعد ٣٨ دقيقة   الإقامة ٥:٢٤ م» on one line when it fits, else two (no separator: it would start the second line) */
   html.frost .week li.np .pb{display:none!important}   /* the day's bar under the iqama read as a stray dash (the supervisor, round 1): the countdown says it in words */
+  html.frost .week li.cdb{padding:0!important}
+  html.frost .week li.cdb .k{color:var(--hacc,#E8C27A)!important}
+  html.frost .week li.cdb .v,html.frost .week li.cdr .k,html.frost .week li.cdr .v{color:var(--hink,#EEF0F2)!important}
+  html.frost .week li.cdb .r,html.frost .week li.cdr .r{color:var(--hsub,#C4C9D0)!important;font-size:.8em;font-size:max(calc(22*var(--u)),.8em)}
+  html.frost .week li.cdb .cdl{background:rgba(128,128,128,.4)}
   /* «الساعات القادمة»: six columns, the hour 22, the sign 32, the degrees 28 */
   html.frost .week li.hrs{gap:calc(6*var(--u))!important;padding:calc(4*var(--u)) 0 0!important}
   html.frost .week li.hrs .hc{gap:calc(6*var(--u))!important}
@@ -1623,6 +1641,12 @@ const CONFIG = {
   cdName: (_Q.get('cdname') || '').trim().slice(0, 40),
   // #cd=school (4.4, a user report): the next Saudi school break from the official calendar (urtv-data calendar/sa-school.json), named
   cdSchool: _Q.get('cd') === 'school',
+  // #cdmore=salary,citizen,school: what else the card counts to, beside the own date. salary-25: the 25th in the place of the 27th
+  cdMore: (_Q.get('cdmore') || '').split(',').reduce((o, k) => {
+    const m = /^(salary|citizen|school)(?:-([1-9]|[12]\d|3[01]))?$/.exec(k);
+    if(m) o[m[1]] = m[1] === 'salary' ? +(m[2] || 27) : m[1] === 'citizen' ? 10 : 1;
+    return o;
+  }, {}),
   // shown as always unless hidden in the settings
   // suhoor; the place stays, so nothing else moves) and #nightdim=0 keeps the night as bright as the day (no dimmer)
   occasion: _Q.get('occasion') !== '0',
@@ -3633,15 +3657,20 @@ function fastCard(now = new Date()){
 // the app): {source, breaks: [{name, from: YYYY-MM-DD, to}]}. The countdown goes to the next break's first day, with its name; kept a day.
 const SCHOOL_URL = 'https://raw.githubusercontent.com/tshi-dev/urtv-data/data/calendar/sa-school.json';
 let SCHOOL = null;
-function schoolNext(){
-  if(!SCHOOL || !Array.isArray(SCHOOL.breaks)) return;
+function schoolBreak(){   // the next break: {name, from}, or null
+  if(!SCHOOL || !Array.isArray(SCHOOL.breaks)) return null;
   const p = riyadhParts(), today = `${p.y}-${String(p.mo).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`;
   const b = SCHOOL.breaks.filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.from) && x.from >= today).sort((x, y) => x.from < y.from ? -1 : 1)[0];
+  return b ? {name: String(b.name || '').trim().slice(0, 40), from: b.from} : null;
+}
+function schoolNext(){
+  if(!CONFIG.cdSchool || !SCHOOL || !Array.isArray(SCHOOL.breaks)) return;
+  const b = schoolBreak();
   CONFIG.cd = b ? b.from : '';
-  CONFIG.cdName = b ? String(b.name || '').trim().slice(0, 40) : '';
+  CONFIG.cdName = b ? b.name : '';
 }
 async function loadSchool(){
-  if(!CONFIG.cdSchool) return;
+  if(!CONFIG.cdSchool && !CONFIG.cdMore.school) return;
   try{ const c = JSON.parse(localStorage.getItem('school') || 'null'); if(c && c.at > Date.now() - DAY_MS && c.j){ SCHOOL = c.j; schoolNext(); renderSlot(); renderPanel(false, 'countdown'); return; } }catch(e){}
   try{
     const r = await fetchT(SCHOOL_URL, 15000);
@@ -3660,11 +3689,34 @@ function countdownDays(){
   const p = riyadhParts(), n = (Date.parse(CONFIG.cd + 'T00:00:00Z') - Date.UTC(p.y, p.mo - 1, p.d)) / 86400000;
   return n >= 0 ? n : null;
 }
-// ---- «العدّ التنازلي», the card: the person's own date first (#cd=, its name), then what comes next of the occasions the page already knows: Ramadan, the Eids, the Hajj,
+// a day of every month that a weekend moves: a Friday goes to the Thursday before it, a Saturday to the Sunday after it (salaries on the 27th: the Ministry of Finance;
+// «حساب المواطن» on the 10th: the programme's own questions page says the same rule). A month without that day has its last one. t: UTC noon
+function payDay(y, m, dom){   // m from 0, and past either end of the year
+  const t = Date.UTC(y, m, Math.min(dom, new Date(Date.UTC(y, m + 1, 0)).getUTCDate()), 12), w = new Date(t).getUTCDay();
+  return w === 5 ? t - DAY_MS : w === 6 ? t + DAY_MS : t;
+}
+function payNext(dom, today){   // {on: the next one, today counts, was: the one before it}
+  const d = new Date(today), all = [-2, -1, 0, 1, 2].map(i => payDay(d.getUTCFullYear(), d.getUTCMonth() + i, dom)), k = all.findIndex(t => t >= today);
+  return {on: all[k], was: all[k - 1]};
+}
+// what the person turned on, the nearest first: the own date (#cd=, its name) and #cdmore=
+const PAY_NAME = {salary:'الراتب', citizen:'حساب المواطن'};
+const cdToday = () => { const p = riyadhParts(); return Date.UTC(p.y, p.mo - 1, p.d, 12); };
+function cdChosen(){
+  const own = countdownDays(), today = cdToday(), out = [], put = (name, on, was) => out.push({name: name || SLOT_LABEL.countdown, given: name, n: Math.round((on - today) / DAY_MS), on, was, hy:0, moon:false, today:'اليوم'});
+  if(own !== null) put(CONFIG.cdName, Date.parse(CONFIG.cd + 'T12:00:00Z'));
+  const b = CONFIG.cdMore.school && !CONFIG.cdSchool && schoolBreak();
+  if(b) put(b.name, Date.parse(b.from + 'T12:00:00Z'));
+  Object.keys(PAY_NAME).forEach(k => { if(CONFIG.cdMore[k]){ const q = payNext(CONFIG.cdMore[k], today); put(PAY_NAME[k], q.on, q.was); } });
+  return out.sort((x, y) => x.n - y.n);
+}
+// the thin line: how much of the wait is behind us, 0 to 1. A monthly day from the one before it, any other over its last 30 days; further than that no line
+const cdDone = x => x.was ? (cdToday() - x.was) / (x.on - x.was) : x.n <= 30 ? 1 - x.n / 30 : null;
+// ---- «العدّ التنازلي», the card: what the person turned on first, then what comes next of the occasions the page already knows: Ramadan, the Eids, the Hajj,
 // National and Founding Day. {name, n: days, on: its day (UTC noon), hy: the Hijri year in its name, moon: only expected, today: what is said on the day}
 let CD_CACHE = {day:'', val:[]};
 function countdownList(){
-  const now = riyadhParts(), day = FMT_DATE.format(new Date()), out = [], own = countdownDays();
+  const now = riyadhParts(), day = FMT_DATE.format(new Date()), out = cdChosen();
   if(CD_CACHE.day !== day){
     const val = [], noon0 = Date.UTC(now.y, now.mo - 1, now.d, 12);
     const all = OCCASIONS.length + (CONFIG.national !== 'off' ? NATIONAL.length : 0);
@@ -3675,16 +3727,20 @@ function countdownList(){
     }
     CD_CACHE = {day, val};
   }
-  if(own !== null) out.push({name:CONFIG.cdName || SLOT_LABEL.countdown, n:own, on:Date.parse(CONFIG.cd + 'T12:00:00Z'), hy:0, moon:false, today:'اليوم'});
-  return out.concat(CD_CACHE.val.filter(x => !out.length || x.name !== out[0].name));
+  return out.concat(CD_CACHE.val.filter(x => !out.some(y => y.name === x.name)));
 }
 const cdWhen = x => x.n === 0 ? x.today : x.n === 1 ? 'غداً' : 'بعد ' + qty(x.n, UNIT.day);
 const cdDate = x => gregFmt({timeZone:'UTC', day:'numeric', month:'long'}).format(new Date(x.on));
-const cdRows = () => countdownList().slice(0, 4).map(x => tdRow(esc(x.name) + (x.hy ? ' ' + ar(x.hy) : ''), cdWhen(x), x.n ? cdDate(x) : ''));
+const cdLong = x => gregFmt({timeZone:'UTC', weekday:'long', day:'numeric', month:'long'}).format(new Date(x.on)).replace('،', '');
+const cdLine = x => { const d = cdDone(x); return d === null ? '' : `<i class="cdl"><b style="width:${Math.round(100 * d)}%"></b></i>`; };
+const cdLabel = x => esc(x.name) + (x.hy ? ' ' + ar(x.hy) : '');
+// the nearest one big with its thin line, the next ones as lines under it («الشكل السابق»: four lines alike)
+const cdRows = () => countdownList().slice(0, 4).map((x, i) => OLD_LOOK ? tdRow(cdLabel(x), cdWhen(x), x.n ? cdDate(x) : '')
+  : i ? `<li class="cdr"><span class="k">${cdLabel(x)}</span><span class="r">${x.n ? cdDate(x) : ''}</span><span class="v">${cdWhen(x)}</span></li>` : `<li class="cdb"><span class="k">${cdLabel(x)}</span><span class="v">${cdWhen(x)}</span>${x.n ? `<span class="r">${cdLong(x)}${x.moon ? SEP + OCC_TEXT.expected : ''}</span>` : ''}${cdLine(x)}</li>`);
 // what the slot shows now: matches with no team, and a countdown that has passed, show the weather
 function slotNow(){
   if(CONFIG.slot === 'none') return 'none';
-  if(CONFIG.slot === 'countdown' && countdownDays() !== null) return 'countdown';
+  if(CONFIG.slot === 'countdown' && cdChosen().length) return 'countdown';
   if(CONFIG.slot === 'markets') return 'markets';
   return CONFIG.slot === 'fasting' ? 'fasting' : SLOT_MATCHES ? 'matches' : 'weather';
 }
@@ -3720,18 +3776,18 @@ function slotHTML(s){
         + (staleMark(v) ? `${v.pct === null ? '' : SEP}<span class="old">${staleMark(v)}</span>` : '')); }).join('');
   }
   if(s === 'countdown'){
-    const n = countdownDays(), cd = new Date(CONFIG.cd + 'T12:00:00Z');
+    const x = cdChosen()[0], n = x.n, cd = new Date(x.on);   // the nearest of what is turned on
     const days = '<span class="num">' + ar(n) + '</span> <span class="unit">' + unitOf(n, UNIT.day) + '</span>';
-    if(OLD_LOOK) return slotBlock(n === 0 ? 'اليوم' : days, CONFIG.cdName ? esc(CONFIG.cdName) : gregFmt({timeZone:'UTC', day:'numeric', month:'long'}).format(cd));
+    if(OLD_LOOK) return slotBlock(n === 0 ? 'اليوم' : days, x.given ? esc(x.given) : gregFmt({timeZone:'UTC', day:'numeric', month:'long'}).format(cd));
     // 4.4: the name is the label (renderSlot), the days in words, the date under them
-    return slotBlock(n === 0 ? 'اليوم' : n === 1 ? 'غداً' : days, gregFmt({timeZone:'UTC', weekday:'long', day:'numeric', month:'long'}).format(cd).replace('،', ''));
+    return slotBlock(n === 0 ? 'اليوم' : n === 1 ? 'غداً' : days, cdLong(x));
   }
   return null;
 }
 function renderSlot(){
   const s = slotNow();
   if(s === 'none') return;
-  setText(document.getElementById('slot-label'), s === 'countdown' && CONFIG.cdName && !OLD_LOOK ? CONFIG.cdName : SLOT_LABEL[s]);
+  setText(document.getElementById('slot-label'), s === 'countdown' && !OLD_LOOK ? cdChosen()[0].name : SLOT_LABEL[s]);
   if(s === 'matches'){ renderMatches(); setText(document.getElementById('slot-label'), SLOT_LABEL.matches + (matchesStaleNote() ? SEP + matchesStaleNote() : '')); return; }
   const row = document.getElementById('match-row'), h = slotHTML(s);
   if(h !== null && setHTML(row, h)) fitMatches(row);
@@ -4157,7 +4213,7 @@ function liveRect(kind = 'tasks'){
 let FORECAST = [];
 try{ FORECAST = JSON.parse(localStorage.getItem(LS.forecast) || '[]') || []; }catch(e){}
 const PANEL_TITLE = {fasting:'الصيام', countdown:'العدّ التنازلي', album:'ألبوم صوري', today:'يومك', shows:'هذا الأسبوع', prayers:'مواقيت اليوم', nextprayer:'الصلاة القادمة', nextmatch:'مباراة فريقك القادمة', matchday:'مباراة اليوم', livenow:'مباشر الآن', minitable:'جدول الترتيب', nextmatches:'مباريات فرقك القادمة', yesterday:'نتائج أمس', weekend:'نهاية الأسبوع', cuppath:'طريق الكأس', formula:'فورمولا ١', national:'المنتخب', forecast:'الأيام القادمة', hourly:'الساعات القادمة', matches:CONFIG.leagues.length ? 'المباريات' : 'مباريات فرقك', tasks:'المهام', year:'السنة'};
-const LISTS = ['matches', 'stocks', 'tasks', 'shows'];   // the kinds that page through their rows
+const LISTS = ['matches', 'stocks', 'tasks', 'shows', 'countdown'];   // the kinds that page through their rows, or leave out the last ones (the countdown)
 
 // ---- «يومك» (today): the day in one card
 // occasion. A line with nothing to say is left out.
@@ -4318,7 +4374,7 @@ function drawCard(card, animate, keepSize){
   else if(P === 'year') rows = [yearCard(card)];
   else if(P === 'album') rows = [albumCard(card)];
   else if(P === 'today'){ const q = todayCard(); paintHd(hd, q.title); rows = q.rows; }
-  else if(P === 'countdown') rows = cdRows();
+  else if(P === 'countdown') rows = cdRows().slice(0, card.cap || 4);   // too little room: the nearest day stays, the later ones go
   else if(P === 'fasting'){ const q = fastCard(); paintHd(hd, q.l); rows = [tdRow(q.k, q.v, q.r)].concat(q.x.map(x => tdRow(x.k, x.v))); }
   else if(P === 'tasks') rows = CONFIG.tasks.map(t => `<li class="task"><span>${esc(t)}</span></li>`);
   // 4.4 (a user report): «حديث اليوم» as its own card, so a verse and a hadith can show together; with it beside, «آية…» keeps to the verse
@@ -4575,7 +4631,7 @@ function couchForm(c){
       g: line ? {l: figLine(d.c), u: line.classList.contains('up') ? 1 : 0, c: chg} : null};
   }
   if(P === 'fasting') return fastCard();
-  if(P === 'countdown'){ const x = countdownList()[0]; return {l: x.name, m: cdWhen(x), s: !x.n ? [] : x.hy ? [ar(x.hy)] : [cdDate(x), x.moon ? OCC_TEXT.expected : '']}; }
+  if(P === 'countdown'){ const x = countdownList()[0]; return {l: x.name, m: cdWhen(x), bar: cdLine(x), s: !x.n ? [] : x.hy ? [ar(x.hy)] : [cdDate(x), x.moon ? OCC_TEXT.expected : '']}; }
   if(P === 'tasks') return {l, m: li.textContent.trim(), s: CONFIG.tasks.length > 1 ? [qty(CONFIG.tasks.length, UNIT.task)] : []};
   if(P === 'shows') return {l, m: txt(li, 'span'), s: [txt(li, '.ep'), txt(li, '.dt')]};
   if(P === 'today'){ const x = c.ul.children[c.page % c.ul.children.length]; return {l: txt(x, '.k'), m: txt(x, '.v').replace(SEP, ' '), s: andSplit(txt(x, '.r'))}; }
@@ -4624,7 +4680,7 @@ function couchCards(){
       try{ f = couchForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'ما فيه بيانات الحين', s: []}; }
       if(BIG) f = CARDS.indexOf(c) ? couchFact(c, f) : Object.assign({}, f, {em: (f.s || []).filter(Boolean).slice(0, 2).join(' '), s: [], g: null});
       const s = (f.s || []).filter(Boolean).slice(0, 2);
-      const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}${f.em && !f.t ? `<em dir="auto">${esc(f.em)}</em>` : ''}</div></div>${f.g || s.length ? `<div class="cfs">${f.g ? couchFig(f.g) : couchSides(s)}</div>` : ''}</li>`;
+      const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}${f.em && !f.t ? `<em dir="auto">${esc(f.em)}</em>` : ''}</div>${f.bar || ''}</div>${f.g || s.length ? `<div class="cfs">${f.g ? couchFig(f.g) : couchSides(s)}</div>` : ''}</li>`;
       if(!setHTML(c.out, html) && c.fitW === wide(c) && c.fitted) break;
       if(!c.el.offsetParent){ c.fitted = false; break; }
       c.fitted = couchFit(c.out.firstElementChild, f);
@@ -4702,7 +4758,7 @@ function heroForm(c){
   const P = c.eff, rows = [...c.ul.children].filter(li => !li.classList.contains('empty'));
   if((P === 'nextprayer' || P === 'prayers' || P === 'prayerrow') && PRAYERS.length){ const f = heroPrayer(); if(P === 'prayers') f.s.push(nightWords()); return f; }
   if(P === 'matches'){ const m = heroMatch(c.kind !== 'nextmatch'); if(m) return m; }
-  const f = couchForm(c), out = {l: f.l, m: f.m, t: f.t, h: f.h, q: f.q, short: f.short, s: f.s || [], x: []};
+  const f = couchForm(c), out = {l: f.l, m: f.m, t: f.t, h: f.h, q: f.q, short: f.short, s: f.s || [], x: [], bar: f.bar};
   if(P === 'hourly') out.x = nextHours(5);
   else if(P === 'forecast'){
     const days = [...c.ul.querySelectorAll('li.fc')].map(x => ({k: txt(x, 'span'), v: txt(x, '.hi'), lo: txt(x, '.lo')}));
@@ -4712,7 +4768,7 @@ function heroForm(c){
   else if(P === 'countdown'){
     const [x, ...more] = countdownList();
     out.l = x.name + (x.hy ? ' ' + ar(x.hy) : '');
-    out.s = x.n ? [gregFmt({timeZone:'UTC', weekday:'long', day:'numeric', month:'long'}).format(new Date(x.on)).replace('،', ''), x.moon ? OCC_TEXT.expected : ''] : [];
+    out.s = x.n ? [cdLong(x), x.moon ? OCC_TEXT.expected : ''] : [];
     out.x = more.slice(0, 3).map(y => ({k: y.name, v: cdWhen(y)}));
   }else if(P === 'fasting') out.x = fastCard().x;
   else if(P === 'tasks') out.s = CONFIG.tasks.slice(1, 3);
@@ -4773,7 +4829,7 @@ function heroCards(){
     try{ f = heroForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'ما فيه بيانات الحين', s: [], x: []}; }
     const s = f.s.filter(Boolean).join(HDOT), x = f.x.filter(p => p && p.k && p.v).slice(0, 5);
     const html = `<li class="hf"><div class="hl" dir="auto">${heroText(f.l)}</div><div class="hm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}</div>`
-      + (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}${f.line ? couchFig(Object.assign({}, f.line, {c: ''})) : ''}</div>` : '') + (x.length ? `<div class="hx">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
+      + (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}${f.line ? couchFig(Object.assign({}, f.line, {c: ''})) : ''}</div>` : '') + (f.bar || '') + (x.length ? `<div class="hx">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
     if(!setHTML(c.out, html) && c.fitW === innerWidth && c.fitted) return;
     if(!c.el.offsetParent){ c.fitted = false; return; }
     c.fitW = innerWidth;
