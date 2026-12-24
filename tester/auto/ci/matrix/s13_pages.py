@@ -76,7 +76,7 @@ def one(pkg, name, act, extra="", keys=()):
         result(f"13 {name}", "INFO", f"did not stay in front: {front()}; {no}")
         shot(f"13-{name}-gone")
         return False
-    time.sleep(3)
+    time.sleep(0 if name == "crash" else 3)   # the safe page is there for four seconds, then the home opens over it: three seconds later the picture was of the change between them
     bad, note, ns = look(name)
     for i, k in enumerate(keys):
         key(k, 8)
