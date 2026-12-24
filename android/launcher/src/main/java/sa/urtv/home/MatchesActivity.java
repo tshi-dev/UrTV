@@ -16,7 +16,6 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-import java.util.Collections;
 
 /**
  * «المباريات» (docs/PROPOSALS-NOV2.md §1): the page of the games, opened with OK on the football home's games (on the chosen one's card) and
@@ -35,8 +34,8 @@ public class MatchesActivity extends Activity {
     static final String EXTRA_EVENT = "event";
     private static final Uri CONFIG = Uri.parse("content://sa.urtv.screensaver.config");
     private static final Uri TASKS = Uri.parse("content://sa.urtv.screensaver.config/tasks");
-    private static final String FONTS = "https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/";
     private WebView web;
+    private volatile String page;   // the address loaded (the web view's own thread reads it for the file gate)
 
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
 
@@ -85,18 +84,10 @@ public class MatchesActivity extends Activity {
                 return true;
             }
 
-            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {   // the fonts from the APK, as HomeCard
-                String u = r.getUrl().toString();
-                if (u.startsWith(FONTS)) {
-                    String name = u.substring(FONTS.length());
-                    if (name.matches("[A-Za-z0-9_-]+\\.woff2")) {
-                        try {
-                            return new WebResourceResponse("font/woff2", null, 200, "OK",
-                                    Collections.singletonMap("Access-Control-Allow-Origin", "*"), getAssets().open("fonts/" + name));
-                        } catch (java.io.IOException ignored) { }
-                    }
-                }
-                NetLog.count(u);   // G3: the request log
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                WebResourceResponse fixed = HomeCard.served(MatchesActivity.this, r, page);   // R-785: the file gate every page of ours has (its own file and the assets, nothing of the app's folders), and the fonts from the APK
+                if (fixed != null) return fixed;
+                NetLog.count(r.getUrl().toString());   // G3: the request log
                 return super.shouldInterceptRequest(v, r);
             }
         });
@@ -111,7 +102,7 @@ public class MatchesActivity extends Activity {
         final String wanted = HomeCardChoice.matchesUrl(frag, event) + (dark ? "&pagedark=1" : "");   // «صفحات الأسهم والمباريات داكنة»: the page in its dark theme
         new Thread(() -> {
             final String url = HomePage.fresh(syncApp, wanted);
-            runOnUiThread(() -> { if (web != null && !isDestroyed()) web.loadUrl(ScreenFit.page(web, url)); });
+            runOnUiThread(() -> { if (web != null && !isDestroyed()) { page = url; web.loadUrl(ScreenFit.page(web, url)); } });
         }, "matches-page").start();
         web.requestFocus();
     }
