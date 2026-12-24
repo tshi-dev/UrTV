@@ -64,6 +64,10 @@ check("the UI thread reads nothing for it: only what is kept in memory", not re.
       and "new Thread(" in code(read(SETUP / "DoorActivity.java")).split("private void ask()")[1][:600], "")
 check("... in onNewIntent and in onResume", "if (sa.urtv.home.setup.HomeDoor.handled(this, intent)) return;" in ni and "HomeDoor.resumed(this, () -> resumed);" in main[main.index("protected void onResume()"):][:600] and "handled(a, a.getIntent());" in read(SETUP / "HomeDoor.java").split("void resumed(")[1][:700])
 da = code(read(SETUP / "DoorActivity.java"))
+late, ask = da[da.index("private void late()"):].split("\n    }\n")[0], da[da.index("private void ask()"):].split("\n    }\n")[0]
+check("R-739: the empty page has a time limit: no answer after four seconds opens our home, and the late answer is dropped", "ANSWER_MS = 4_000" in da and "if (mine == asks && !isFinishing()) { asks++; late(); }" in ask and "}, ANSWER_MS);" in ask
+      and ask.index("ANSWER_MS") < ask.index("new Thread(") and "if (mine == asks && !isFinishing()) { handler.removeCallbacksAndMessages(null); go(go, l); }" in ask)
+check("R-739: ... as an app: a HOME of ours would come back to the same empty page", "sa.urtv.home.MainActivity" in late and "CATEGORY_HOME" not in late and "ACTION_MAIN" not in late and "finish();" in late)
 check("R-738: the door writes down when the TV's own home covered it, and a round that was called broken ends", "came = SystemClock.elapsedRealtime(); passing = false; finish();" in da and "marked, SystemClock.elapsedRealtime(), came)" in da
       and "PassRule.broken(f.get(TRIES), SystemClock.elapsedRealtime())" in read(SETUP / "HomeDoor.java") and "new FileStore(app).drop(HomeDoor.TRIES);" in read(SETUP / "RescueActivity.java"))
 door = code(read(SETUP / "HomeDoor.java"))
