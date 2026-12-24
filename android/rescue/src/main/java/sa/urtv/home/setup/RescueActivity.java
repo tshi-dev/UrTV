@@ -192,7 +192,7 @@ public class RescueActivity extends Activity {
             else if (m.contains("TLS")) say("هذا التلفزيون يطلب التصحيح اللاسلكي؛ فعّل تصحيح USB العادي ثم اضغط الزر مرة ثانية.");
             else say("انقطع الاتصال بالتلفزيون. اضغط الزر مرة ثانية.");
         } catch (RuntimeException e) {
-            say("حدث خطأ؛ ما غيّرنا شيئاً بعده. اضغط الزر مرة ثانية.");
+            say("ما ضبطت معنا هالمرة، وما غيّرنا شي بعدها. اضغط الزر مرة ثانية.");
         } finally {
             if (adb != null) adb.close();
             working = false;

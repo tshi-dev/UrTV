@@ -93,7 +93,7 @@ public final class LookPanelActivity extends Activity {
     private void build() {
         list.removeAllViews();
         list.addView(text("المظهر", CouchStyle.TITLE, CouchStyle.WHITE, true));
-        list.addView(text("وقّف على الشكل وتشوفه على الرئيسية. موافق يثبّته، ورجوع يلغيه", CouchStyle.HINT, CouchStyle.SUB, false));
+        list.addView(text("وقّف على الشكل وتشوفه على الرئيسية. اختيار يثبّته، ورجوع يلغيه", CouchStyle.HINT, CouchStyle.SUB, false));
         View first = null;
         if (prefs.uiUndo() && prefs.hasPreviousLook()) first = row("رجّع الشكل السابق", prefs.previousLookName(), () -> { prefs.restorePreviousLook(); build(); });
         list.addView(head("أشكال جاهزة"));
@@ -113,7 +113,7 @@ public final class LookPanelActivity extends Activity {
             final int part = k;
             row(PART_NAMES[k], valueName(k, prefs.presetField(PARTS[k])), () -> openChoices(part));
         }
-        list.addView(text("موافق يثبّت، ورجوع يرجّع الشكل المحفوظ", CouchStyle.HINT, CouchStyle.DIM, false));
+        list.addView(text("اختيار يثبّت، ورجوع يرجّع الشكل المحفوظ", CouchStyle.HINT, CouchStyle.DIM, false));
         View focus = first != null ? first : cards.isEmpty() ? null : cards.get(Math.max(0, java.util.Arrays.asList(Prefs.PRESETS).indexOf(now)));
         if (focus != null) focus.requestFocus();
     }

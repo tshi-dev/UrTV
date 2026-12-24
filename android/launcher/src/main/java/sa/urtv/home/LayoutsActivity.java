@@ -31,7 +31,7 @@ public class LayoutsActivity extends MiniPage {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        under = head(S.t("ترتيب الشاشة"), S.t("اضغط موافق على الشكل اللي يعجبك"), Math.min(big, 1.15f), big > 1f ? 44 : 62);   // the four pictures fill the page: its title grows less than the rest
+        under = head(S.t("ترتيب الشاشة"), S.t("اضغط اختيار على الشكل اللي يعجبك"), Math.min(big, 1.15f), big > 1f ? 44 : 62);   // the four pictures fill the page: its title grows less than the rest
         String[] names = {S.t("صف بطاقات"), S.t("بطاقة كبيرة"), S.t("بطاقات على الجنب"), S.t("بلا بطاقات")};
         int left = (1920 - 2 * CELL_W - GAP_X) / 2;
         for (int i = 0; i < cells.length; i++) {
@@ -57,7 +57,7 @@ public class LayoutsActivity extends MiniPage {
 
     private void mark(ConfigSnapshot k) {
         now = "couch".equals(k.homeLayout) ? k.cardsPlace : null;
-        under.setText(now == null ? S.t("هذي الترتيبات لشكل كنبة، وإذا اخترت واحد يصير شكل شاشتك") : S.t("اضغط موافق على الشكل اللي يعجبك"));
+        under.setText(now == null ? S.t("هذي الترتيبات لشكل كنبة، وإذا اخترت واحد يصير شكل شاشتك") : S.t("اضغط اختيار على الشكل اللي يعجبك"));
         for (Cell c : cells) c.mark(c.place.equals(now));
     }
 

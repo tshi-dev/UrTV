@@ -214,6 +214,8 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 بدينا قبل نبدّل الشاشة الرئيسية وما خلصنا. نرجّع الشاشة الأصلية الحين، وإذا ما ظهرت وحدها اضغط تراجع.	We started changing the home screen before and didn't get to the end. We're bringing the TV's own home back now; if it doesn't appear by itself, press Undo.
 يعمل إعداد آخر الآن؛ انتظر حتى ينتهي.	Another setup is running now; wait until it ends.
 إعداد تلفزيوني ما خلص: %s افتحه ونمشي من وين وقفنا.	Your TV setup isn't done yet: %s Open it and we pick up where we stopped.
+ما تأكدنا أن الشاشة الأصلية رجعت، ونعيد المحاولة وحدنا. إذا ما ظهرت اضغط تراجع مرة ثانية.	We could not confirm that the TV's own home is back, and we keep trying by ourselves. If it does not appear, press Undo again.
+ما تأكدنا أن الشاشة الأصلية رجعت، ونعيد المحاولة وحدنا.	We could not confirm that the TV's own home is back, and we keep trying by ourselves.
 لم نتأكد من رجوع الشاشة الرئيسية الأصلية. إن لم تظهر فاضغط تراجع مرة ثانية.	We could not confirm that the TV's own home is back. If it does not appear, press Undo again.
 لم نتأكد من رجوع الشاشة الأصلية. اضغط رجّع واجهة المصنع مرة ثانية.	We could not confirm that the TV's own home is back. Press Restore factory home again.
 خلّنا نجهّز تلفزيونك	Let’s get your TV ready
@@ -311,10 +313,10 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 ما أوقفنا منها شي	We switched none of them off
 3. أطفئ تصحيح USB. وإذا بغيت التراجع من هنا، شغّله قبل.	3. Turn off USB debugging. To undo from here later, turn it on first.
 إذا احتجت شي:	If you need anything:
-زر الرئيسية ما فتح تلفزيونك؟ انتظر 5 دقائق ترجع الأصلية وحدها، أو اضغط زر التراجع.	The Home button didn’t open UrTV? Wait 5 minutes and the TV’s own home comes back by itself, or press the undo button.
-تطبيق تحتاجه صار موقوف؟ زر التراجع يرجّع كل اللي أوقفناه.	An app you need is switched off? The undo button brings back everything we switched off.
+زر الرئيسية ما فتح تلفزيونك؟ انتظر 5 دقائق ترجع الأصلية وحدها، أو اضغط %s.	The Home button didn’t open UrTV? Wait 5 minutes and the TV’s own home comes back by itself, or press %s.
+تطبيق تحتاجه صار موقوف؟ اضغط %s ويرجع كل اللي أوقفناه.	An app you need is switched off? Press %s and everything we switched off comes back.
 انقطع الواي فاي؟ اتصل به من إعدادات التلفزيون ← الشبكة.	Lost the Wi-Fi? Join it again in the TV’s settings → Network.
-تبي التلفزيون زي ما كان؟ شغّل تصحيح USB واضغط زر التراجع.	Want the TV as it was? Turn on USB debugging and press the undo button.
+تبي التلفزيون زي ما كان؟ شغّل تصحيح USB واضغط %s.	Want the TV as it was? Turn on USB debugging and press %s.
 ننتظرك %s	We’ll wait for you: %s
 ما خلصت التجربة؟ عادي، شاشتك ترجع زي ما كانت وحدها بعد %s	Didn’t get to the end? That’s fine, your own home comes back by itself in %s
 نجرّب ريموتك سوا	Let’s try your remote together
@@ -324,3 +326,7 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 حرّك الإطار الأبيض للمربع الذهبي، واضغط اختيار.	Move the white frame to the gold square and press OK.
 أبي وقت أكثر	I need more time
 إضافات تلفزيونك ما هي مثبّتة	UrTV Extras isn’t installed
+هذا الجهاز يشتغل بنظام الجوالات مو نظام التلفزيونات، فما غيّرنا فيه شي. تقدر تختار تلفزيونك من إعدادات الشاشة الرئيسية.	This box runs the Android of phones, not of TVs, so we changed nothing on it. You can choose UrTV in the home screen settings.
+ما قال لنا التلفزيون وش هو، فما غيّرنا شي. انتظر دقيقة وجرّب مرة ثانية.	The TV did not say what it is, so we changed nothing. Wait a minute and try again.
+ما قال لنا التلفزيون وش تطبيقاته، فما غيّرنا شي. جرّب مرة ثانية.	The TV did not list its apps, so we changed nothing. Try again.
+ما قدرنا نحفظ وضع تلفزيونك الحالي، فما غيّرنا شي. اضغط ابدأ مرة ثانية.	We could not save how your TV is now, so we changed nothing. Press Start again.

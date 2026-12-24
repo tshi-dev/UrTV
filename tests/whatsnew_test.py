@@ -92,4 +92,5 @@ check("the row «الجديد في التحديث» in «حول والتحديث
       and "| حول ← الجديد في التحديث |" in read(ROOT / "docs/SETTINGS.md"))
 
 print("FAILED: %d" % failed if failed else "all passed")
+check("R-697: the page's title is in the person's language", "WhatsNewRule.title(S.tv(WhatsNewRule.NEW_IN), p.version, Digits.latin())" in (ROOT / "android/launcher/src/main/java/sa/urtv/home/WhatsNewActivity.java").read_text(encoding="utf-8"))
 sys.exit(1 if failed else 0)

@@ -42,7 +42,7 @@ gs = (APP / "GlassSource.java").read_text(encoding="utf-8")
 check("the scene shows through on the refresh too: the veil is part of the page's one drawable (the refresh used to put the look's page back over it)",
       "look = GlassSource.page(this, root, couchVeil());" in st and gs.count("root.setBackground(drawn(a, bm") == 2 and "root.setBackground(GlassPaint.page" not in gs)
 check("one line of help under the rows, over nothing (the rows' box ends above it)",
-      '"موافق للتغيير، رجوع للخروج"' in st and "panesLp.bottomMargin = cs.px(CouchStyle.HINT_BOTTOM + 3.25f);" in st and "hintAt.bottomMargin = cs.px(CouchStyle.HINT_BOTTOM);" in st)
+      '"اختيار للتغيير، رجوع للخروج"' in st and "panesLp.bottomMargin = cs.px(CouchStyle.HINT_BOTTOM + 3.25f);" in st and "hintAt.bottomMargin = cs.px(CouchStyle.HINT_BOTTOM);" in st)
 check("a row this look decides itself says so and keeps the person's choice for the other looks", st.count("+ couchFixed(),") == 4 and '(tvosFixed().isEmpty() ? couchFixed() : "")' in st
       and st.count("+ tvosFixed(),") == 2 and '"، ثابت في شكل كنبة" : tvosFixed(); }' in st)   # «tvOS» (LAYOUT.md §11) fixes the same rows and its bar's two; the alignment of the apps is the person's there
 check("CouchStyle is made whenever the 4.3.2 hub is not (4.4 beta 2: «شكل شاشة الإعدادات» = «كنبة», prefs.settingsStyle(); tests/settings_one_form_test.py)",
@@ -101,4 +101,15 @@ public class Run { public static void main(String[] a) {
               out == "أفق الليل من المغرب إلى الفجر|تتبع مظهر الرئيسية||true|false|false", out)
 else:
     print("NOTE javac not found: CouchText not run here (CI runs it)")
+late = []   # R-698: a view that follows its parent's state must say so BEFORE it is put in (View.setDuplicateParentStateEnabled)
+for p in sorted((ROOT / "android").glob("*/src/main/java/**/*.java")):
+    t = p.read_text(encoding="utf-8")
+    for m in re.finditer(r"\b(\w+)\.setDuplicateParentStateEnabled\(true\)", t):
+        body = t[max(t.rfind("\n    }\n", 0, m.start()), 0):m.start()]
+        if re.search(r"addView\(%s\b" % m.group(1), body) or not re.search(r"\b%s = " % m.group(1), body):
+            late.append(f"{p.name}: {m.group(1)}")
+check("R-698: every view that follows its row's focus is told so before it is put in the row", not late and "if (cs != null) n.setDuplicateParentStateEnabled(true);" in st, late)
+check("R-699: a switch's words lose the English comma too; the rescue's page reads the language each time it opens",
+      's.startsWith("،") || s.startsWith(",")' in (ROOT / "android/app/src/main/java/sa/urtv/screensaver/CouchText.java").read_text(encoding="utf-8")
+      and (ROOT / "android/launcher/src/main/java/sa/urtv/home/setup/RescueActivity.java").read_text(encoding="utf-8").count("S.reread(") == 2)
 sys.exit(1 if failed else 0)

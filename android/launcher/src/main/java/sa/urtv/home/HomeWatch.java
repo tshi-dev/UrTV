@@ -66,6 +66,17 @@ final class HomeWatch {
         return pkg != null && pkg.equals(pressedOver) && broughtAt > 0 && now >= broughtAt && now - broughtAt < COME_BACK_MS && !already;
     }
 
+    /**
+     * R-702 (a fake TV of 24 Dec 2026, a maker's home that opens itself at every press of Home): two windows within a tenth of a second reach the add-on as one, the last of them. Ours came,
+     * the maker's came over it, and our own late word hid that: nothing brought ours back. So the front is looked at again these times after a bring.
+     */
+    static final int[] LOOKS_MS = {1_500, 4_000, 8_000};
+
+    /** the look found {@code top} in front though the last window we were told of ({@code told}) is ours: the TV's home nobody told us about; never while the person asked for it */
+    boolean untold(boolean on, boolean oursChosen, String told, String ours, String top, Set<String> stockPackages, long now) {
+        return on && oursChosen && ours.equals(told) && top != null && stockPackages.contains(top) && now >= openingUntil && now >= pausedUntil;
+    }
+
     /** R-629: the person asked for the TV's own home from our own page: it is no fight, so it stays as in a pause */
     void aside(long now) { pausedUntil = now + PAUSE_MS; openingUntil = now + OPENING_MS; }
 

@@ -32,7 +32,7 @@ final class AppOptions {
 
     /** the words: the rows, and the two icon buttons' names for a screen reader */
     static final String MOVE = S.n("انقل"), HIDE = S.n("أخفِ"), LOCK = S.n("اقفل"), UNLOCK = S.n("افتح القفل"),
-            ADD_FAV = S.n("أضف للمفضلة"), REMOVE_FAV = S.n("أزل من المفضلة"), INFO = S.n("تفاصيل التطبيق"),
+            ADD_FAV = S.n("أضف للمفضلة"), REMOVE_FAV = S.n("شيله من المفضلة"), INFO = S.n("تفاصيل التطبيق"),
             UNINSTALL = S.n("إلغاء التثبيت"), STORE = S.n("صفحته في المتجر"), ICON_ROW = S.n("تغيير الأيقونة"), ALL_APPS = S.n("كل التطبيقات");
 
     /** What the box offers for this app, and what each does (null: the row is not there; kids mode moves and hides nothing). */

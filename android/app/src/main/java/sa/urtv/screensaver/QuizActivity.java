@@ -197,13 +197,13 @@ public class QuizActivity extends GameActivity {
         if (server != null) { server.stopSoon(); server = null; }
     }
 
-    /** the player the host stands on in the room (-1: the buttons), and the one whose name asks «أزل؟» */
+    /** the player the host stands on in the room (-1: the buttons), and the one whose name asks «نشيله؟» */
     private int seat = -1; private String armedKick = "";
     private List<QuizRoom.Player> inRoom() { List<QuizRoom.Player> v = room.players(); v.removeIf(p -> p.left); return v; }
     private void drawLobby() {
         shownVersion = room.version(); List<QuizRoom.Player> ps = inRoom(); if (seat >= ps.size()) { seat = -1; armedKick = ""; }
         List<Sitter> in = new ArrayList<>(); for (QuizRoom.Player p : ps) in.add(new Sitter((int) p.order, p.name, GamePeople.look(p.person, p.tone), colour(p), room.connected(p)));
-        drawRoom(in, 1, QuizRoom.MAX_PLAYERS, url, seat, seat >= 0 && ps.get(seat).token.equals(armedKick) ? S.t("أزل؟") : null);
+        drawRoom(in, 1, QuizRoom.MAX_PLAYERS, url, seat, seat >= 0 && ps.get(seat).token.equals(armedKick) ? S.t("نشيله؟") : null);
     }
     private static int colour(QuizRoom.Player p) { return GameLook.SIDES[p.color % GameLook.SIDES.length]; }
     /** the seats and the two buttons: toward the end of the line from the buttons are the seats, ▲ ▼ go between their rows; OK twice on a seat takes that player out */

@@ -30,7 +30,7 @@ public final class RescueActivity extends Activity {
     private TextView state;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
-    @Override protected void attachBaseContext(Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(Context b) { S.reread(b); super.attachBaseContext(S.wrap(b)); }
 
     /** the page of «ريموتي ما يشتغل», from any of our screens */
     public static void open(Context c) {
@@ -44,6 +44,7 @@ public final class RescueActivity extends Activity {
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); build(); }
 
     private void build() {
+        S.reread(this);   // opened again in a process that stayed: today's language
         handler.removeCallbacksAndMessages(null);
         String why = String.valueOf(getIntent().getStringExtra(WHY));
         LinearLayout words = column(), buttons = column();
@@ -62,8 +63,9 @@ public final class RescueActivity extends Activity {
         } else {
             words.addView(text(S.t("ريموتك ما يشتغل؟"), 30));
             words.addView(text(S.t("نرجّع الشاشة الأصلية للتلفزيون، ويبقى تلفزيونك تطبيق تفتحه من أيقونته."), 17));
-            buttons.addView(back); buttons.addView(button(S.t("إلغاء"), v -> finish()));
-            first = back;
+            Button no = button(S.t("إلغاء"), v -> finish());
+            buttons.addView(back); buttons.addView(no);
+            first = SetupRunner.get().running() ? no : back;   // in the middle of a setup: a stray second OK must not end it
         }
         buttons.addView(button(S.t("إعدادات الشاشة الرئيسية"), v -> settings(Settings.ACTION_HOME_SETTINGS)));
         buttons.addView(button(S.t("إعدادات التلفزيون"), v -> settings(Settings.ACTION_SETTINGS)));

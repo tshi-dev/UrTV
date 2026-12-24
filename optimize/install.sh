@@ -1067,8 +1067,8 @@ if [ "$what" = launcher ] || [ "$what" = all ]; then
         mkdir -p "${URTV_RUN_DIR:-optimize/run}"
         echo "Home switch: skipped, this TV keeps its own home screen (its remote needs it, R-560; open UrTV from its «تلفزيونك» tile in the apps row)" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
     15) home_skipped=1
-        echo "Home switch skipped: the TV's own home stays, because its remote has not been tested with UrTV yet, and only the TV itself can do that (with the remote in the person's hand). UrTV works as an app from its «تلفزيونك» tile and as the screensaver. This is not an error, and trying again from the computer will not change it. If the person wants UrTV as the home: on the TV, «إعداد تلفزيوني» › «جهّز كل شي», which offers the test where the model allows it; then this command goes on."
-        echo "للشخص: شاشة التلفزيون الأصلية بقيت كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات، وما يصير الشاشة الرئيسية إلا بعد تجربة الريموت من التلفزيون نفسه: «إعداد تلفزيوني» ثم «جهّز كل شي»."
+        echo "Home switch skipped: the TV's own home stays, because its remote has not been tested with UrTV yet, and only the TV itself can do that (with the remote in the person's hand). UrTV works as an app from its «تلفزيونك» tile and as the screensaver. This is not an error, and trying again from the computer will not change it. If the person wants UrTV as the home: on the TV, «إعداد تلفزيوني» › «ابدأ», which offers the test where the model allows it; then this command goes on."
+        echo "للشخص: شاشة التلفزيون الأصلية بقيت كما هي. تلفزيونك يشتغل من أيقونة «تلفزيونك» في صف التطبيقات، وما يصير الشاشة الرئيسية إلا بعد تجربة الريموت من التلفزيون نفسه: «إعداد تلفزيوني» ثم «ابدأ»."
         mkdir -p "${URTV_RUN_DIR:-optimize/run}"
         echo "Home switch: skipped, the remote has not been tested with UrTV on this TV yet (open UrTV from its «تلفزيونك» tile in the apps row)" > "${URTV_RUN_DIR:-optimize/run}/home-skipped.txt" ;;
     17) home_skipped=1

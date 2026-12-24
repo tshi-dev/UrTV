@@ -70,7 +70,7 @@ public class AudioActivity extends RowScreen {
         };
     }
 
-    @Override String hintText() { return S.t("موافق يفتح، ومطوّل تسمعه، ورجوع يرجّعك"); }
+    @Override String hintText() { return S.t("اختيار يفتح، ومطوّل تسمعه، ورجوع يرجّعك"); }
 
     private String line(AudioStore.Item it) {
         String use = AudioUse.of(this, it.id);

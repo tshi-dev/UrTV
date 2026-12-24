@@ -93,7 +93,7 @@ public class InputNamesActivity extends Activity {
             list.addView(c, rowParams());
         }
         if (cards.isEmpty()) {
-            list.addView(Wide.nothing(this, S.t("ما فيه أجهزة موصّلة على HDMI الحين")), Wide.under(this, 0));
+            list.addView(Wide.nothing(this, S.t("تلفزيونك ما عطانا أسماء مداخله")), Wide.under(this, 0));
             return;
         }
         for (int i = 0; i < cards.size(); i++) {

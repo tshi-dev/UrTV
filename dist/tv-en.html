@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261223234230">
+<meta name="urtv-build" content="20261224000757">
 <title>Your TV Screen</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -5953,7 +5953,7 @@ function mpOpen(ev){ MP.detail = ev; MP.btn = mpButtons(ev, Date.now())[0] && /^
 MP.note = ''; mpDetailRender(); }
 function mpBack(){
 if(MP.detail){ MP.detail = null; document.getElementById('mp-detail').hidden = true; mpRender(); return 'closed'; }
-if(MP.qv){ MP.qv = null; mpRender(); return 'closed'; }
+if(MP.qv){ MP.qv = null; MP.ask = ''; MP.note = ''; mpRender(); return 'closed'; }
 if(MP.fx){ MP.fx = 0; MP.zone = 'days'; mpRender(); return 'closed'; }
 if(!MP.view) return 'out';
 const v = MP.stack.pop() || null;
@@ -6085,6 +6085,7 @@ function mpQvKey(e, fwd, back){
 const k = e.key, x = mpQvClub();
 if(!x){ MP.qv = null; return false; }
 const btns = mpQvButtons(x.tr.id, x.t);
+if(/^Arrow/.test(k)) MP.ask = MP.note = '';
 if(k === 'Escape' || k === 'Backspace'){ mpBack(); return true; }
 if(k === 'ArrowDown' || k === 'ArrowUp'){ let i = MP.r; do { i += k === 'ArrowDown' ? 1 : -1; } while(MP.rows[i] && !MP.rows[i].tr); if(MP.rows[i]) MP.r = i; }
 else if(k === fwd) MP.qv.b = Math.min(btns.length - 1, MP.qv.b + 1);

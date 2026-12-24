@@ -20,7 +20,7 @@ MODELS = ("TCL G10/G08", "Changhong", "Sony BRAVIA VH21", "Xiaomi MiTV-AFMU0/1")
 
 gl = rep.split("static String googleTvLine(boolean watch) {")[1].split("\n    }\n")[0]
 check("the report's Google TV line: bound says the add-on path is how it works", "Google TV: Home works through the add-on's watch" in gl and "This is how it works on Google TV" in gl)
-check("…not bound says the add-on is the only way, and how to turn it on", "is NOT bound" in gl and "«جهّز كل شي»" in gl)
+check("…not bound says the add-on is the only way, and how to turn it on", "is NOT bound" in gl and "«ابدأ» again" in gl)
 check("…both say never turn launcherx off, and neither is a !! guard", gl.count("never turn launcherx off") == 2 and "!!" not in gl)
 check("the line is added only on a Google TV (launcherx installed), after homeHow", "out.add(homeHow());\n        if (installed != null && installed.contains(RescuePlan.LAUNCHERX)) out.add(googleTvLine(watchBound));" in rep)
 check("homeHow keeps what it read of the watch for it", "watchBound = watch;" in rep.split("private String homeHow()")[1].split("\n    }\n")[0])

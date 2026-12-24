@@ -48,7 +48,7 @@ public class WhatsNewActivity extends Activity {
     private void show(WhatsNewRule.Page p) {
         if (p == null) { finish(); return; }   // no page for this version: nothing to show (never an empty screen)
         box.box.setVisibility(android.view.View.VISIBLE);
-        box.title.setText(WhatsNewRule.title(p.version, Digits.latin()));
+        box.title.setText(WhatsNewRule.title(S.tv(WhatsNewRule.NEW_IN), p.version, Digits.latin()));
         // what is new in the first column, what got better or was fixed beside it (24 Dec 2026)
         LinearLayout both = new LinearLayout(this), first = Wide.column(this), second = Wide.column(this);
         both.setBaselineAligned(false);

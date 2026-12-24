@@ -51,7 +51,7 @@ for k in ("adhan_on", "adhan_short_on", "adhan_stopkey_on"): values.append(("hom
 for k in ("adhan_off", "adhan_short_off", "adhan_stopkey_off"): values.append(("home " + k, "off", strings[k]))
 for w in ("مفعّل", "متوقف"): values.append(("plain", "on" if w == "مفعّل" else "off", w))
 values.append(("not one", "none", "شاشة التوقف · الشاشة الرئيسية"))
-values.append(("not one", "none", "يسار + · يمين − · موافق للتصفير"))
+values.append(("not one", "none", "يسار + · يمين − · اختيار للتصفير"))
 
 if not shutil.which("javac"):
     print("SKIP on/off: no javac here")

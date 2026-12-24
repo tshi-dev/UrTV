@@ -239,7 +239,7 @@ final class SetupReport {
     static String googleTvLine(boolean watch) {
         return watch
             ? "Google TV: Home works through the add-on's watch («إضافات تلفزيونك», bound); here the Home key goes to Google TV's home whatever the role says, and the watch brings ours. This is how it works on Google TV: do not chase the role, never turn launcherx off"
-            : "Google TV: the add-on's watch («إضافات تلفزيونك») is NOT bound, so Home stays with Google TV's home: on Google TV the add-on is the only way Home opens ours (the role alone never moves the key here). Turn the add-on on («جهّز كل شي» again); never turn launcherx off";
+            : "Google TV: the add-on's watch («إضافات تلفزيونك») is NOT bound, so Home stays with Google TV's home: on Google TV the add-on is the only way Home opens ours (the role alone never moves the key here). Turn the add-on on («ابدأ» again); never turn launcherx off";
     }
 
     private List<String> checks() throws IOException {

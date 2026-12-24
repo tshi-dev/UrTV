@@ -532,6 +532,8 @@ public class SetupActivity extends Activity {
         S.n("نجرّب الريموت معك دقيقتين وتلفزيونك هو الشاشة الرئيسية. إذا ما خلصت التجربة ترجع الشاشة الأصلية وحدها."),
         S.n("رجّعنا الشاشة الأصلية للتلفزيون وتأكدنا منها."),
         S.n("الشاشة الأصلية لم تُرجَّع، افتح إعداد تلفزيوني"),
+        S.n("ما تأكدنا أن الشاشة الأصلية رجعت، ونعيد المحاولة وحدنا. إذا ما ظهرت اضغط تراجع مرة ثانية."),
+        S.n("ما تأكدنا أن الشاشة الأصلية رجعت، ونعيد المحاولة وحدنا."),
         S.n("لم نتأكد من رجوع الشاشة الرئيسية الأصلية. إن لم تظهر فاضغط تراجع مرة ثانية."),
         S.n("لم نتأكد من رجوع الشاشة الأصلية. اضغط رجّع واجهة المصنع مرة ثانية."),
         S.n("حاولنا إرجاع الشاشة الأصلية ولم نتأكد منها بعد؛ سنعيد المحاولة تلقائياً."),
@@ -771,6 +773,14 @@ public class SetupActivity extends Activity {
         S.n("إن انقطع الواي فاي فاتصل به من إعدادات التلفزيون ← الشبكة."),
     };
 
+    /** Why it stopped before any change (SetupEngine.precheck, SetupPrep.backup), shown on that page (R-703). */
+    static final String[] STOPS = {
+        S.n("هذا الجهاز يشتغل بنظام الجوالات مو نظام التلفزيونات، فما غيّرنا فيه شي. تقدر تختار تلفزيونك من إعدادات الشاشة الرئيسية."),
+        S.n("ما قال لنا التلفزيون وش هو، فما غيّرنا شي. انتظر دقيقة وجرّب مرة ثانية."),
+        S.n("ما قال لنا التلفزيون وش تطبيقاته، فما غيّرنا شي. جرّب مرة ثانية."),
+        S.n("ما قدرنا نحفظ وضع تلفزيونك الحالي، فما غيّرنا شي. اضغط ابدأ مرة ثانية."),
+    };
+
     /** The ends SetupRunner.endOf says in fixed words, marked for the table (the done screen shows them with S.tv; tests/tester_fixes_test.py). */
     static final String[] ENDS = {
         S.n("تم الرجوع. أطفئ تصحيح USB من خيارات المطوّر، واختر إلغاء تراخيص تصحيح USB لتنظيف التلفزيون."),
@@ -782,6 +792,12 @@ public class SetupActivity extends Activity {
     private static SetupRunner.State stateOf(List<SetupRunner.Step> steps, String id) {
         for (SetupRunner.Step s : steps) if (s.id.equals(id)) return s.state;
         return null;
+    }
+
+    /** Android's own page to choose the home; a TV without it: its settings */
+    private void homeSettings() {
+        for (String a : new String[] {android.provider.Settings.ACTION_HOME_SETTINGS, android.provider.Settings.ACTION_SETTINGS})
+            try { startActivity(new android.content.Intent(a)); return; } catch (RuntimeException e) { }   // none here, or not ours to open: the next
     }
 
     private void buildDone(SetupRunner r) {
@@ -823,10 +839,11 @@ public class SetupActivity extends Activity {
         if (whole && usbOn()) add(text(S.t("تقدر تطفي تصحيح USB الحين، والطريقة في التفاصيل."), 14, "Regular", DIM), dp(12));
         LinearLayout both = row();
         TextView again = null;
-        if (full && e.bad) {   // its lines say «اضغط ابدأ مرة ثانية»: the button is here
-            again = button(S.t("ابدأ"));
-            again.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { go(false); } });
-            both.addView(again, share(1.3f, 0));
+        if ((full || r.kind() == null) && e.bad) {   // its lines say «اضغط ابدأ مرة ثانية»: the button is here (no kind: the end of a full run read back after the app was closed)
+            final boolean noTv = !getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK);   // R-703: starting again ends the same way there; Android's own choice of a home works
+            again = button(noTv ? S.t("إعدادات الشاشة الرئيسية") : S.t("ابدأ"));
+            again.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { if (noTv) homeSettings(); else go(false); } });
+            both.addView(again, share(noTv ? 2 : 1.3f, 0));
         }
         final TextView ok = button(whole ? S.t("يلا نبدأ") : S.t("تم"));
         ok.setOnClickListener(new View.OnClickListener() {
@@ -843,7 +860,8 @@ public class SetupActivity extends Activity {
         both.addView(undo, share(1, dp(12)));
         add(both, dp(8));
         if (full || whole) facts(steps, files);
-        detailsButton(S.t("التفاصيل والتقرير"), new Runnable() { public void run() { doneDetails(full || whole, steps, files, elapsedText(SetupRunner.get(), true)); } });
+        readReport(files);
+        detailsButton(S.t("التفاصيل والتقرير"), new Runnable() { public void run() { doneDetails(full || whole, steps, elapsedText(SetupRunner.get(), true)); } });
         page.focusFirst(again != null ? again : ok);
         say("", GOLD);
     }
@@ -865,9 +883,19 @@ public class SetupActivity extends Activity {
         SideCol.fresh(page).addView(p, right(0));
     }
 
-    private void doneDetails(boolean full, List<SetupRunner.Step> steps, FileStore files, String took) {
-        String report = full ? files.get(SetupReport.FILE) : null;
-        String url = report == null || report.isEmpty() ? null : SetupRunner.shareUrl(report);
+    /** the last report's address for its code: read from the disk when the result's page is built, on a thread, long before «التفاصيل والتقرير» is pressed */
+    private volatile String reportUrl;
+
+    private void readReport(final FileStore files) {
+        reportUrl = null;
+        new Thread(new Runnable() { @Override public void run() {
+            String report = files.get(SetupReport.FILE);
+            if (report != null && !report.isEmpty()) reportUrl = SetupRunner.shareUrl(report);
+        } }, "setup-report").start();
+    }
+
+    private void doneDetails(boolean full, List<SetupRunner.Step> steps, String took) {
+        String url = full ? reportUrl : null;
         if (url != null) {
             // the owner: «too big and dense». The packed report (SetupReport.pack) needs a far smaller code; it sits in a white card (its quiet zone), its words beside it
             LinearLayout words = column();
@@ -880,10 +908,10 @@ public class SetupActivity extends Activity {
         longer.addView(text(digits(S.t("2. اختر إلغاء تراخيص تصحيح USB.")), 14, "Regular", TEXT), right(dp(4)));
         longer.addView(text(digits(S.t("3. أطفئ تصحيح USB. وإذا بغيت التراجع من هنا، شغّله قبل.")), 14, "Regular", TEXT), right(dp(12)));
         longer.addView(text(S.t("إذا احتجت شي:"), 17, "Medium", TEXT), right(dp(4)));
-        if (homeNotice == null) longer.addView(text(digits(S.t("زر الرئيسية ما فتح تلفزيونك؟ انتظر 5 دقائق ترجع الأصلية وحدها، أو اضغط زر التراجع.")), 14, "Regular", TEXT), right(dp(4)));
-        longer.addView(text(S.t("تطبيق تحتاجه صار موقوف؟ زر التراجع يرجّع كل اللي أوقفناه."), 14, "Regular", TEXT), right(dp(4)));
+        if (homeNotice == null) longer.addView(text(digits(S.t("زر الرئيسية ما فتح تلفزيونك؟ انتظر 5 دقائق ترجع الأصلية وحدها، أو اضغط %s.", undo.getText())), 14, "Regular", TEXT), right(dp(4)));
+        longer.addView(text(S.t("تطبيق تحتاجه صار موقوف؟ اضغط %s ويرجع كل اللي أوقفناه.", undo.getText()), 14, "Regular", TEXT), right(dp(4)));
         longer.addView(text(S.t("انقطع الواي فاي؟ اتصل به من إعدادات التلفزيون ← الشبكة."), 14, "Regular", TEXT), right(dp(4)));
-        longer.addView(text(S.t("تبي التلفزيون زي ما كان؟ شغّل تصحيح USB واضغط زر التراجع."), 14, "Regular", TEXT), right(dp(8)));
+        longer.addView(text(S.t("تبي التلفزيون زي ما كان؟ شغّل تصحيح USB واضغط %s.", undo.getText()), 14, "Regular", TEXT), right(dp(8)));
     }
 
     // ---- the buttons --------------------------------------------------------------------------------------------------------------
@@ -956,7 +984,11 @@ public class SetupActivity extends Activity {
             @Override public void run() { runOnUiThread(new Runnable() { @Override public void run() { show(); } }); }
         });
         SetupRunner.get().screenShown();   // the home need not open this screen again
-        if (mode.equals("start") && usbOn() != usbShown) mode = "";   // back from the TV's settings: the page says so
+        if (mode.equals("start") && usbOn() != usbShown) {   // back from the TV's settings: the page says so
+            mode = "";
+            SetupRunner.End e = SetupRunner.get().end();
+            if (!usbShown && e != null && e.text.startsWith("تصحيح USB مطفأ")) dismissed = e;   // it is on now: the line that says it is off goes
+        }
         show();   // a run started before this screen was opened (or while it was closed) is shown as it is now
     }
 

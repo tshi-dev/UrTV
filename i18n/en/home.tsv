@@ -118,6 +118,8 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 هذا مقفل، يحتاج الرمز	This is locked, it needs the PIN
 %s مقفل، يحتاج الرمز	%s is locked, it needs the PIN
 الرمز غلط، باقي %s محاولات	Wrong PIN, %s tries left
+الرمز غلط، باقي محاولة وحدة	Wrong PIN, one try left
+الرمز غلط، باقي محاولتين	Wrong PIN, 2 tries left
 الرمز غلط	Wrong PIN
 رمز جديد	New PIN
 اختر رمزاً من أربعة أرقام	Choose a 4-digit PIN
@@ -198,7 +200,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 أُضيف %s	Added %s
 أسماء المصادر	Input names
 اضغط اختيار على أي مصدر وسمّه مثل ما تبي، مثل PS5. لو تركت الاسم فاضي يرجع اسم التلفزيون. ومن نفس المكان تضيفه للمفضلة أو تشيله.	Press OK on an input and name it as you like, for example PS5. Leave the name empty to bring back the TV’s name. There you can also add it to the favorites or take it off.
-ما فيه أجهزة موصّلة على HDMI الحين	Nothing is plugged into HDMI right now
+تلفزيونك ما عطانا أسماء مداخله	Your TV gave us no input names
 اسم المصدر: %s	Input name: %s
 حفظ	Save
 الاسم حتى %s حرفاً في سطر واحد	A name of up to %s characters, on one line
@@ -383,7 +385,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 اقفل	Lock
 افتح القفل	Unlock
 أضف للمفضلة	Add to favorites
-أزل من المفضلة	Remove from favorites
+شيله من المفضلة	Remove from favorites
 أُخفي. ترجّعه من التطبيقات المخفية في الإعدادات	Hidden. Bring it back from Hidden apps in the settings
 ما فيه تطبيقات مخفية	No hidden apps
 فُتح القفل	Unlocked
@@ -411,7 +413,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 إعدادات الأذان	Adhan settings
 للخروج من تلفزيونك اضغط رجوع ثلاث مرات	To leave Your TV, press Back three times
 للخروج من تلفزيونك اضغط رجوع مطوّلًا	To leave Your TV, hold Back
-بعد التحديث توقفت خدمة الكتابة من الجوال. شغّلها من إعدادات التلفزيون: إمكانية الوصول، تلفزيونك.	After the update, typing from the phone stopped. Turn it on in the TV settings: Accessibility, Your TV.
+بعد التحديث توقفت خدمة الكتابة من الجوال. شغّلها من إعدادات التلفزيون: تسهيل الاستخدام، تلفزيونك.	After the update, typing from the phone stopped. Turn it on in the TV settings: Accessibility, Your TV.
 مكة المكرمة، قناة القرآن الكريم	Makkah, Quran channel
 المدينة المنورة، قناة السنة النبوية	Madinah, Sunnah channel
 مهمة	Task
@@ -506,7 +508,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 عدّل	Edit
 احذف	Delete
 أحذف %s من محفظتك؟	Delete %s from your portfolio?
-أزل من قائمتي	Remove from my list
+شيله من قائمتي	Remove from my list
 أضف إلى قائمتي	Add to my list
 أخفه من شريط الأسواق	Hide from markets bar
 أظهره في شريط الأسواق	Show in markets bar
@@ -770,7 +772,7 @@ HDMI ARC (مضخم أو ساوند بار)	HDMI ARC (amplifier or soundbar)
 سعة أكبر	More room
 مفعّل: %1$s للملف و%2$s للكل	On: %1$s a file and %2$s in all
 متوقف: %1$s للملف و%2$s للكل	Off: %1$s a file and %2$s in all
-موافق يفتح، ومطوّل تسمعه، ورجوع يرجّعك	OK opens, hold to listen, Back goes back
+اختيار يفتح، ومطوّل تسمعه، ورجوع يرجّعك	OK opens, hold to listen, Back goes back
 أذاني الخاص	My adhan
 أذان الفجر الخاص	My Fajr adhan
 %1$s، %2$s	%1$s, %2$s
@@ -811,14 +813,14 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 ما بقي مكان: الحد لكل الصوتيات %s	No room left: all sounds together are up to %s
 وصلت الحد: %s ملفًا	The limit is reached: %s files
 الملف فارغ	The file is empty
-موافق يختار، ومطوّل خيارات أكثر، ورجوع يرجّعك	OK chooses, hold for more, Back goes back
+اختيار يحدد، ومطوّل خيارات أكثر، ورجوع يرجّعك	OK chooses, hold for more, Back goes back
 الأدعية والتذكيرات	Duas and reminders
 أصوات تختارها تُشغَّل في وقتها، مثل الأذان	Sounds you pick, played at their time like the adhan
 %s مفعّلة	%s on
 تُشغَّل فوق الرئيسية وشاشة التوقف، وتوقف التلاوة ثم تعيدها	They play over the home and the screensaver, pausing the recitation and bringing it back
 إضافة دعاء أو تذكير	Add a dua or reminder
 صوت من صوتياتي	A sound from My sounds
-موافق يفتح ويعدّل، ومطوّل تسمعه الحين	OK opens and edits, hold to listen now
+اختيار يفتح ويعدّل، ومطوّل تسمعه الحين	OK opens and edits, hold to listen now
 وصلت الحد: %s	The limit is reached: %s
 الملف محذوف: اختر صوتًا آخر	The file was deleted: pick another sound
 المرة القادمة: %s	Next time: %s
@@ -876,7 +878,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 تذكير	Reminder
 اختيار يوقفه، والتلاوة تعود بعده	OK stops it; the recitation comes back after
 %s، صامت	%s, silent
-موافق للاختيار: صامت، أو مثل العام، أو مؤذن، أو تسجيلي	OK: choose silent, like the general adhan, a muezzin or my recording
+اختيار يبدّل: صامت، أو مثل العام، أو مؤذن، أو تسجيلي	OK: choose silent, like the general adhan, a muezzin or my recording
 مثل الأذان العام (%s)	Like the general adhan (%s)
 مثل الأذان العام	Like the general adhan
 ساعات الهدوء	Quiet hours
@@ -884,7 +886,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 من	From
 إلى	To
 الأذان فيها	The adhan in them
-موافق يغيّر، ويمين ويسار للوقت، ورجوع يرجّعك	OK changes it, left and right set the time, Back goes back
+اختيار يغيّر، ويمين ويسار للوقت، ورجوع يرجّعك	OK changes it, left and right set the time, Back goes back
 الفجر فقط	Fajr only
 يُسمع	Heard
 من %1$s إلى %2$s	%1$s to %2$s
@@ -907,7 +909,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 الصوت يستمر والصورة تنطفئ	The sound goes on, the picture goes off
 بدأت المباراة	Kick-off
 يعيد الاتصال…	Reconnecting…
-موافق يختار، ويمين ويسار يغيّره وتسمعه، ورجوع يرجّعك	OK chooses, left and right change it and you hear it, Back goes back
+اختيار يحدد، ويمين ويسار يغيّره وتسمعه، ورجوع يرجّعك	OK chooses, left and right change it and you hear it, Back goes back
 كل الصلوات بصوت عدا الفجر	Every prayer heard except Fajr
 كل صلاة	Each prayer
 لا يتغير صوت التلفزيون	The TV's volume is not changed
@@ -956,19 +958,19 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 الشاشة الأصلية موقوفة. شغّلها: الإعدادات ← التطبيقات ← تطبيقات النظام ← %s ← تفعيل، ثم اضغط زر الرئيسية.	The TV's own home is turned off. Turn it on: Settings → Apps → System apps → %s → Enable, then press Home.
 ابحث عن تطبيق	Search apps
 الصورة	Image
-المعاينة: اضغط موافق ثم الأسهم لتحريك الصورة	Preview: press OK, then the arrows to move the image
+المعاينة: اضغط اختيار ثم الأسهم لتحريك الصورة	Preview: press OK, then the arrows to move the image
 تغيير الأيقونة	Change icon
 دائرة	Circle
 مربع بحواف دائرية	Rounded square
 مربع	Square
 من USB	From USB
 من التخزين	From storage
-موافق على المعاينة ثم الأسهم لتحريك الصورة	OK on the preview, then the arrows to move the image
+اختيار على المعاينة ثم الأسهم لتحريك الصورة	OK on the preview, then the arrows to move the image
 الأيقونة الأصلية	Original icon
 الحجم	Size
 تصغير	Smaller
 تكبير	Bigger
-حرّك بالأسهم، وموافق للإنهاء	Move with the arrows, OK to finish
+حرّك بالأسهم، واختيار للإنهاء	Move with the arrows, OK to finish
 في الوسط	Centre
 لون الخلفية	Background colour
 ما انحفظت الأيقونة	The icon was not saved
@@ -991,7 +993,6 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 آخر أذان ما اشتغل لأنه ما كان محفوظًا على التلفزيون وما كان فيه إنترنت	The last adhan did not play because it was not saved on the TV and there was no internet
 ما فتح؟ افتح متصفح الجوال واكتب العنوان بنفسك	Didn't open? Open the phone's browser and type the address yourself
 التلفزيون ما عاد يعرض هذا المصدر	The TV no longer lists this input
-شيله من المفضلة	Take off the favourites
 أضفه للمفضلة	Add to the favourites
 انشال من المفضلة	Taken off the favourites
 انضاف للمفضلة	Added to the favourites
@@ -1117,7 +1118,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 بطاقة كبيرة	One big card
 بطاقات على الجنب	Cards at the side
 بلا بطاقات	No cards
-اضغط موافق على الشكل اللي يعجبك	Press OK on the one you like
+اضغط اختيار على الشكل اللي يعجبك	Press OK on the one you like
 هذي الترتيبات لشكل كنبة، وإذا اخترت واحد يصير شكل شاشتك	These belong to the Couch look; choosing one makes it your screen’s look
 شاشتك الآن	Your screen now
 ما انحفظ. حدّث تطبيق شاشة التوقف وجرّب مرة ثانية	Not saved. Update the screensaver app and try again
@@ -1188,8 +1189,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 البطاقات موقفة من أجزاء UrTV، وتظهر إذا شغّلتها	Cards are off in UrTV’s parts, and show once you turn them on
 شاشتك الآن بلا بطاقات، وإذا اخترت بطاقة ترجع	Your screen has no cards now. Pick one and they come back
 اختر مكاناً، ثم اختر بطاقته. الأول هو البطاقة الكبيرة	Pick a place, then its card. The first is the big card
-موافق يفتح البطاقات، وعلى شاشتك طوّل الضغط على البطاقة وحرّكها	OK goes to the cards. On your screen, hold OK on a card to move it
-هذي في مكانها، وموافق يشيلها	This one is in its place. OK takes it out
+اختيار يفتح البطاقات، وعلى شاشتك طوّل الضغط على البطاقة وحرّكها	OK goes to the cards. On your screen, hold OK on a card to move it
+هذي في مكانها، واختيار يشيلها	This one is in its place. OK takes it out
 هذا مثال، وعلى شاشتك تطلع بياناتك أنت	This is an example. Your screen shows your own data
 البطاقة تظهر مثل ما بتشوفها على شاشتك	A card looks here as it will on your screen
 هذا كلام البطاقة الآن، وشكلها على شاشتك حسب التخطيط	What the card says now. Its look follows your screen's layout
@@ -1197,8 +1198,8 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 مكان فاضي	Empty place
 مثال	example
 المكان %s	Place %s
-فوق وتحت يحرّكها، وموافق يثبتها	Up and down move it, OK puts it down
-يمين ويسار يحرّكها، وموافق يثبتها	Left and right move it, OK puts it down
+فوق وتحت يحرّكها، واختيار يثبتها	Up and down move it, OK puts it down
+يمين ويسار يحرّكها، واختيار يثبتها	Left and right move it, OK puts it down
 العدّ التنازلي	Countdown
 الصيام	Fasting
 غدًا صيام الإثنين	Tomorrow: Monday fast
@@ -1224,7 +1225,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 أقرب مرة يجي فيها: %s	Next time it comes: %s
 وبعد ما يعدّي، ترجع البطاقة لأقرب مناسبة	Once it passes, the card goes back to the next occasion
 اسم تاريخك	Your date’s name
-موافق يفتحها: تاريخك أنت، أو أقرب المناسبات	OK opens it: your own date, or the next occasions
+اختيار يفتحها: تاريخك أنت، أو أقرب المناسبات	OK opens it: your own date, or the next occasions
 يناير	January
 فبراير	February
 مارس	March

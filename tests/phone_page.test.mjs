@@ -260,7 +260,7 @@ await T('text other apps', async () => {
     check(`error ${e}: message and the text is kept`, await until(async () => (await W.p.textContent('#msg')).includes(msg)) && (await W.p.inputValue('#txt')) === 'نص', await W.p.textContent('#msg'));
     if (e === 'service_off') {
       const n = await W.p.textContent('#svcNote');
-      check('service_off: the permanent note with the path, visible after the toast is gone', n.includes('الإعدادات ← إمكانية الوصول ← إضافات تلفزيونك') && await W.p.isVisible('#svcNote'));
+      check('service_off: the permanent note with the path, visible after the toast is gone', n.includes('الإعدادات ← تسهيل الاستخدام ← إضافات تلفزيونك') && await W.p.isVisible('#svcNote'));
       await sleep(3800);
       check('the note stays', await W.p.isVisible('#svcNote'));
     }
@@ -280,7 +280,7 @@ await T('note', async () => {
   check('no note while our screen is in front', !own.shown);
   check('other app + a service on that reaches everything: the short note', a.shown && a.t === 'الأسهم والاختيار والرجوع والرئيسية تعمل في التطبيق الذي أمامك' && !a.warn, a.t);
   check('other app, service on but the arrows not reaching it (before Android 13, no typing/remote service): Back and Home, and what the arrows need', c.shown && c.t.includes('الرجوع والرئيسية تعمل في كل التطبيقات') && c.t.includes('أندرويد ١٣') && c.t.includes('إضافات تلفزيونك') && !c.warn, c.t);
-  check('other app, no service: the warning with the service\'s name and where to turn it on', b.shown && b.t.includes('فعّل إضافات تلفزيونك') && b.t.includes('إمكانية الوصول') && b.warn, b.t);
+  check('other app, no service: the warning with the service\'s name and where to turn it on', b.shown && b.t.includes('فعّل إضافات تلفزيونك') && b.t.includes('تسهيل الاستخدام') && b.warn, b.t);
   const S = await boot({ state: OLD({ foreground: 'other' }) });
   const o = OLD(); o.foreground = 'other'; S.cfg.state = o; await tab(S, 'now'); await tab(S, 'remote');
   check('old state with another app in front: the warning with the service\'s name', (await S.p.textContent('#foreNote')).includes('فعّل إضافات تلفزيونك'));

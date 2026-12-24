@@ -529,7 +529,7 @@ public class SettingsActivity extends Activity {
         groupCat = null;
         hint.setVisibility(View.GONE);   // the audit: «اختيار يفتح، ورجوع يرجّعك خطوة» on every screen, over the first row (the remote's keys say it)
         if (cs != null) {   // «كنبة» (the approved picture): one line under the rows, over nothing
-            hint.setText(conv(page != null ? "موافق للاختيار، رجوع للصفحة السابقة" : "موافق للتغيير، رجوع للخروج"));
+            hint.setText(conv(page != null ? "اختيار يحدد، رجوع للصفحة السابقة" : "اختيار للتغيير، رجوع للخروج"));
             hint.setTextColor(CouchStyle.DIM);
             hint.setVisibility(View.VISIBLE);
         }
@@ -887,7 +887,7 @@ public class SettingsActivity extends Activity {
         row("افتح تلاوة وأذان", "القرآن والإذاعات ومواقيت الأذان", R.drawable.ic_play,
             new Runnable() { public void run() { openHome("listen"); } });
         // hiding removes only the button; the help line says where the screen opens from then
-        row("زر تلاوة وأذان", prefs.listenPill() ? "ظاهر" : "مخفي، والأذان والتلاوة تعمل، وتفتح شاشتها من هنا أو من بطاقة يُتلى الآن", R.drawable.ic_eye,
+        row("زر تلاوة وأذان", prefs.listenPill() ? "ظاهر" : "مخفي، والأذان والتلاوة تعمل، وتفتح شاشتها من خيار افتح تلاوة وأذان أو من بطاقة يُتلى الآن", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setListenPill(!prefs.listenPill()); render(); } });
         // #52: the other quick buttons of the home can be hidden too; a hidden one only leaves the row (its page opens from elsewhere: the markets and games by the phone, the Control Center by the Quick Settings key)
         row("زر المصادر", prefs.pillHidden("inputs") ? "مخفي، والمصادر تنفتح من زرّها في الريموت ومن مركز التحكم" : "ظاهر", R.drawable.ic_eye,
@@ -1209,6 +1209,7 @@ public class SettingsActivity extends Activity {
             if (Prefs.PRESETS[i].equals(prefs.preset()) && prefs.presetCombo().isEmpty()) about[k] = String.format(java.util.Locale.ROOT, "الحالي، %s", about[k]);   // the owner: the one on now says so
         }
         final FrameLayout frame = new FrameLayout(this);
+        frame.setTag(WideBox.OWN);   // its own ink: the quiet second lines, and «الحالي» in green (dress() painted them all one colour)
         final LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.HORIZONTAL);
         box.setLayoutDirection(Dir.layout());
@@ -1367,6 +1368,7 @@ public class SettingsActivity extends Activity {
     /** a short question: its line, then the choices each with its plain line under it; OK picks, Back cancels (nothing changes) */
     private void pickOneWithLines(String title, String line, final String[] labels, final String[] subs, final OnChoice then) {
         final LinearLayout box = new LinearLayout(this);
+        box.setTag(WideBox.OWN);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setLayoutDirection(Dir.layout());
         box.setPadding(dp(16), dp(4), dp(16), dp(8));
@@ -1467,7 +1469,7 @@ public class SettingsActivity extends Activity {
             panel.setOrientation(LinearLayout.VERTICAL);
             panel.setLayoutDirection(Dir.layout());
             panel.setPadding(dp(22), dp(16), dp(22), dp(18));
-            panel.setBackground(GlassPaint.fill(SettingsActivity.this, GlassStyle.over(look.dialog, look.base), 22, look.line));   // the theme family (design review B3): its words are look.text, so the look's own dialog glass, not a fixed dark panel
+            panel.setBackground(GlassPaint.fill(SettingsActivity.this, GlassStyle.over(look.dialog, look.base), 22, 0));   // no line: the window has its own   // the theme family (design review B3): its words are look.text, so the look's own dialog glass, not a fixed dark panel
             TextView h = new TextView(SettingsActivity.this);
             h.setText(conv("تركيبات مقترحة"));
             h.setTextColor(look.text);
@@ -1489,6 +1491,7 @@ public class SettingsActivity extends Activity {
             // 4.4 beta 2 (the owner's test of build 525): every mix reachable, the list scrolls with the focus and says where it is («٢ من ٤»)
             android.widget.HorizontalScrollView strip = new android.widget.HorizontalScrollView(SettingsActivity.this);
             strip.setHorizontalScrollBarEnabled(false);
+            strip.setFocusable(false);   // the focus is on a mix, never on the strip
             strip.setHorizontalFadingEdgeEnabled(true);
             strip.setFadingEdgeLength(dp(40));
             strip.addView(row);
@@ -1566,8 +1569,10 @@ public class SettingsActivity extends Activity {
             panel.post(() -> {
                 int at = 0;   // the focus on the mix on now, else the first
                 for (int i = 0; i < Prefs.COMBOS.length; i++) if (Prefs.COMBOS[i][0].equals(prefs.presetCombo())) at = i;
-                cards.get(at).requestFocus();
-                animate(true, null);
+                final View first = cards.get(at);
+                first.requestFocus();
+                list.setFocusable(false);   // it lies under the mixes: the focus went back to it and no mix was lit (24 Dec 2026)
+                animate(true, () -> { if (!panel.hasFocus()) first.requestFocus(); });
             });
         }
 
@@ -1577,8 +1582,9 @@ public class SettingsActivity extends Activity {
             if (moving) return true;
             shown = false;
             animate(false, () -> {
-                panel.setVisibility(View.INVISIBLE);
+                list.setFocusable(true);
                 list.requestFocus();
+                panel.setVisibility(View.INVISIBLE);
                 list.setSelection(list.getCount() - 2);   // the focus to the look above the tile (the tile is last): it does not open again at once
             });
             return true;
@@ -1913,6 +1919,7 @@ public class SettingsActivity extends Activity {
         n.setTextDirection(Dir.text());
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1f);
         tp.setMarginStart(dp(12));
+        if (cs != null) n.setDuplicateParentStateEnabled(true);   // before it is put in: after it Android tells the words nothing of the row's focus (white words on the white row)
         card.addView(n, tp);
         card.setOnClickListener(x -> {
             if (SettingsHub.SEARCH.equals(cat)) { searchSettings(); return; }
@@ -2116,7 +2123,6 @@ public class SettingsActivity extends Activity {
         card.setMinimumHeight(cs.px(CouchStyle.SEC_H));
         card.setPaddingRelative(cs.px(CouchStyle.PAD), 0, cs.px(CouchStyle.PAD), 0);
         card.setBackground(cs.card(0, CouchStyle.SEC_ON, CouchStyle.SEC_RADIUS));
-        n.setDuplicateParentStateEnabled(true);
         n.setTextColor(CouchStyle.ink(CouchStyle.SEC, CouchStyle.WHITE, CouchStyle.INK));
         n.setTextSize(TypedValue.COMPLEX_UNIT_PX, cs.px(CouchStyle.SEC_TEXT));
         n.setTypeface(font(cat.equals(screen) ? "Thmanyah-Medium" : "Thmanyah-Regular"));
@@ -3610,7 +3616,7 @@ public class SettingsActivity extends Activity {
         AlertDialog.Builder d = new Dlg(this).setIcon(R.drawable.ic_shield).setTitle("قبل ما تحذف التطبيق…")
             .setMessage(factoryOff
                 ? "واجهة المصنع معطّلة الحين، وUrTV هو الشاشة الرئيسية. إذا حذفت UrTV وهي معطّلة يبقى التلفزيون بلا شاشة رئيسية، وتطلع شاشة سوداء. رجّع واجهة المصنع أولاً، ثم احذف."
-                : "إذا تخلّصت من واجهة المصنع ثم حذفت UrTV، يبقى التلفزيون بلا شاشة رئيسية وتطلع شاشة سوداء. قبل الحذف رجّع واجهة المصنع من هنا، أو اختر تراجع من إعداد تلفزيوني.")
+                : "إذا تخلّصت من واجهة المصنع ثم حذفت UrTV، يبقى التلفزيون بلا شاشة رئيسية وتطلع شاشة سوداء. وإذا كانت معطّلة، رجّعها قبل الحذف من هنا، أو اختر تراجع من إعداد تلفزيوني.")
             .setNegativeButton("إغلاق", null);
         if (factoryOff) d.setPositiveButton("رجّع واجهة المصنع", (x, w) -> openFactory());
         d.show();
@@ -3712,6 +3718,7 @@ public class SettingsActivity extends Activity {
                                  final Url urlFor, final Pick onPick) {
         final int previewW = 480, viewH = 300, pad = 22;   // dp: the page is laid out in a box like the home screen's, 480 wide
         final LinearLayout box = new LinearLayout(this);
+        box.setTag(WideBox.OWN);   // its own ink (the reason of a choice shown off is warm)
         box.setOrientation(LinearLayout.HORIZONTAL);
         box.setLayoutDirection(Dir.layout());
         box.setPadding(dp(12), dp(4), dp(12), dp(4));
@@ -4139,7 +4146,7 @@ public class SettingsActivity extends Activity {
     /** «صوري»: photos only arrive through the owner's assistant; here the owner picks how they show, or removes them all. */
     private void pickOwn() {
         if (Own.count(this) == 0) {
-            toast("أضف صورك أول من خيار أضف صوري من الجوال (حتى ١٠)");
+            toast("أضف صورك أول من خيار أضف صوري من الجوال");
             return;
         }
         String[] items = {"تُضاف إلى صور التطبيق", "صوري فقط", "للألبوم فقط، خارج دوران الصور", "اختر صورة لحذفها", "حذف كل صوري"};
@@ -4797,12 +4804,14 @@ public class SettingsActivity extends Activity {
             sel.addState(new int[] {}, new android.graphics.drawable.ColorDrawable(0));
             d.getListView().setSelector(sel);
         }
+        for (int which : WideBox.BUTTONS) WideBox.button(d.getButton(which), look);   // a window laid out by hand: the same buttons as every box, not Android's own (capitals on Android 11 and older)
         dressView(d.getWindow().getDecorView(), raw);
     }
 
     /** Thmanyah on every text under this view, and on the ones that come later (a list makes its rows when it is shown) */
     private void dressView(View v, final boolean raw) {
         if (v instanceof LookPage) return;   // a preview of a look: its own colours, its own fonts
+        if (v instanceof ViewGroup && v.getTag() == WideBox.OWN) return;   // and a part that paints itself
         if (v instanceof TextView) {
             TextView t = (TextView) v;
             boolean box = v.getTag() == WideBox.OWN;   // the box's own title, words and buttons: only their digits
@@ -4811,7 +4820,10 @@ public class SettingsActivity extends Activity {
             else if (v instanceof android.widget.Button) t.setTextColor(focusColors(look.accent, look.accent));
             else if (!(v instanceof EditText)) t.setTextColor(focusColors(look.text, look.onFocus));   // the focus ink on a focused row
             else t.setTextColor(look.text);
-            if (v instanceof android.widget.CheckedTextView) ((android.widget.CheckedTextView) v).setCheckMarkTintList(focusColors(look.accent, look.onFocus));
+            if (v instanceof android.widget.CheckedTextView) {
+                ((android.widget.CheckedTextView) v).setCheckMarkTintList(focusColors(look.accent, look.onFocus));
+                if (android.os.Build.VERSION.SDK_INT >= 23) t.setCompoundDrawableTintList(focusColors(look.text, look.onFocus));   // the tick of a list of many is drawn beside the words: white on the white focused row
+            }
             if (!raw && !(v instanceof EditText)) {   // the numbers of the dialogs follow the «الأرقام» setting too
                 String was = t.getText().toString(), now = conv(was);
                 if (!now.equals(was)) t.setText(now);
@@ -5013,7 +5025,7 @@ public class SettingsActivity extends Activity {
      * screen runs leftwards; an English one rightwards: Dir.forwardKey), from −20 to +20; OK puts it back to zero. The text changes where it is, so the focus and the scroll stay.
      */
     private void adjRow(final int k) {
-        final View card = row(PrayerAdj.label(k, prefs.prayerAdj()[k]), "يسار +، يمين −، موافق للتصفير", R.drawable.ic_eye, null);
+        final View card = row(PrayerAdj.label(k, prefs.prayerAdj()[k]), "يسار +، يمين −، اختيار للتصفير", R.drawable.ic_eye, null);
         final TextView name = (TextView) card.findViewWithTag("name");
         final Runnable show = new Runnable() { public void run() { name.setText(conv(PrayerAdj.label(k, prefs.prayerAdj()[k]))); } };
         final int[] tapped = {0};   // a finger or a mouse (Professor-uae's idea): a tap on the card's left or right half is that arrow; 0: the click is OK's

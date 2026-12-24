@@ -29,7 +29,7 @@ check("beside the start's words, before «ابدأ»: the way of THIS TV alone, 
       and "DevWay.maker(android.os.Build.MANUFACTURER, android.os.Build.BRAND)" in panel and "DevWay.steps(maker, android.os.Build.VERSION.SDK_INT, googleTv())" in panel
       and panel.index('quiet(S.t("ما لقيتها؟ كل الطرق"))') < panel.index("قبل البدء") < panel.index("longer.addView(text(devHelp(), 14"))
 check("USB debugging on already: only «جاهزين» instead; the page is made again when the person comes back from the TV's settings", panel.index("if (usbShown) {") < panel.index('S.t("جاهزين")') < panel.index("return p;") < panel.index("DevWay.maker(")
-      and 'if (mode.equals("start") && usbOn() != usbShown) mode = "";' in act and "Settings.Global.ADB_ENABLED, 0) == 1" in act)
+      and 'if (mode.equals("start") && usbOn() != usbShown) {' in act and 'mode = "";' in act.split("usbOn() != usbShown) {")[1][:120] and "Settings.Global.ADB_ENABLED, 0) == 1" in act)
 check("the rescue app: the same way of this TV, every way behind its button", "DevWay.maker(Build.MANUFACTURER, Build.BRAND)" in res and "DevWay.steps(maker, Build.VERSION.SDK_INT, googleTv())" in res and "all.setVisibility(View.GONE);" in res and "'DevWay.java'" in read("android/rescue/build.gradle"))
 way = read("android/launcher/src/main/java/sa/urtv/home/setup/DevWay.java")
 check("each word of the ways is in the table (S.n)", all('S.n("' + w + '")' in act for w in set(re.findall(r'"([^"]*[\u0600-\u06ff][^"]*)"', way))))

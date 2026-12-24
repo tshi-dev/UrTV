@@ -77,7 +77,7 @@ check("the box is always as wide as the safe area (Compact.BOX_W_DP) and as low 
       and "words.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));" in box and "colLp" not in srcs["SetupActivity"])
 check("the box's title is fixed above the words, which scroll inside it with a scroll bar that stays, and «⌄» while there is more",
       "title.setTextSize(TypedValue.COMPLEX_UNIT_SP, Compact.TITLE_SP);" in box and "scroll.setScrollbarFadingEnabled(false);" in box and 'more.setText("⌄");' in box
-      and "more.setVisibility(canScrollVertically(1) ? View.VISIBLE : View.INVISIBLE)" in box)
+      and "more.setVisibility(canScrollVertically(1) || isFocused() ? View.VISIBLE : View.INVISIBLE)" in box)
 rs = box[box.index("public boolean dispatchKeyEvent(KeyEvent e)"):box.index("View firstButtonInView()")]
 check("READ BEFORE FOCUS: with the words longer than the box, the reading area takes the focus first; DOWN scrolls them; only at their end does DOWN go to the button",
       "if (scroll.overflows()) { scroll.setFocusable(true); scroll.scrollTo(0, 0); scroll.focusSelf(); }" in box and "else if (button != null) button.requestFocus();" in box
@@ -118,7 +118,7 @@ check("R-689: after long words DOWN goes to the button the page chose (the safe 
       "scroll.then = button;" in bx and bx.index("then.requestFocus()) return true;") < bx.index("beside.requestFocus()) return true;"))
 pin, par, cc, home = (text(HOME / f) for f in ("PinPrompt.java", "ParentalActivity.java", "ControlCenter.java", "MainActivity.java"))
 check("R-690: the focus is never left on words that all show: it goes to the page's button after each layout (the update's page opened with no focus to be seen)",
-      "if (!read && (now == scroll || now == null) && scroll.then != null && scroll.then.isShown()) scroll.then.requestFocus();" in bx)
+      "if (!read && (now == scroll || now == null) && scroll.then != null && scroll.then.isShown() && scroll.then.requestFocus()) scroll.setFocusable(false);" in bx)
 check("R-690: whole with large letters: the keypad's «إلغاء», the parental page's two buttons, the control centre's second line under a round toggle",
       "new LinearLayout.LayoutParams(-1, dp(a, 48))" not in pin and "cancel.setTextSize(17);" in pin and "LayoutParams(dp(200), dp(44))" not in par and "c.setMinimumHeight(dp(44));" in par
       and cc.count("toggleHigh(needsOn(it))") == 2 and "getConfiguration().fontScale" in cc)
@@ -153,9 +153,24 @@ check("R-692: with large letters: what is said stands over «ابدأ», the tic
       sa.index("side.addView(note, right(dp(8)));") < sa.index("side.addView(start, right(0));") and "start.requestRectangleOnScreen(" in sa
       and "s.setScrollbarFadingEnabled(false);" in side and "s.setVerticalFadingEdgeEnabled(true);" in side)
 check("R-692: a setup that stopped says «press ابدأ again», so its page has «ابدأ», first",
-      'if (full && e.bad) {' in sa and "page.focusFirst(again != null ? again : ok);" in sa)
+      'if ((full || r.kind() == null) && e.bad) {' in sa and "page.focusFirst(again != null ? again : ok);" in sa)
 rm = text(ROOT / "android/rescue/src/main/AndroidManifest.xml")
 check("R-693: the rescue may ask about Google TV's home, the homes and the apps (Android 11 hides what is not named)",
       all(x in rm[rm.index("<queries>"):rm.index("</queries>")] for x in ("com.google.android.apps.tv.launcherx", "category.HOME", "category.LAUNCHER", "category.LEANBACK_LAUNCHER")))
 check("R-693: the rescue's answer is in sight: the long ways close and the page goes to it", "all.setVisibility(View.GONE);\n            state.post(() -> state.requestRectangleOnScreen(" in ra)
+lr = text(HOME / "setup/RescueActivity.java")
+check("R-694: while a setup runs, «إلغاء» has the focus on the rescue's page: a stray OK never ends the setup", "first = SetupRunner.get().running() ? no : back;" in lr)
+check("R-694: a stopped setup read back from the disk (no kind) has «ابدأ» too; the details say the button by the name it has; «USB is off» goes once it is on",
+      "if ((full || r.kind() == null) && e.bad) {" in sa and sa.count("undo.getText())") == 3 and "زر التراجع" not in sa and "if (!usbShown && e != null && e.text.startsWith(" in sa)
+page_src = text(ROOT / "src/template.html")
+check("R-696: Back and the arrows close the quick view's question with it; the installer names today's button",
+      "if(MP.qv){ MP.qv = null; MP.ask = ''; MP.note = '';" in page_src and "if(/^Arrow/.test(k)) MP.ask = MP.note = '';" in page_src and "«جهّز كل شي»" not in text(ROOT / "optimize/install.sh"))
+check("R-696: the last two tries of the PIN are said as they are said", '"الرمز غلط، باقي محاولة وحدة"' in text(HOME / "Parental.java") and '"الرمز غلط، باقي محاولتين"' in text(HOME / "Parental.java"))
+bx, wd = text(HOME / "Box.java"), text(HOME / "Wide.java")
+check("R-697: while the words have the focus the arrow under them is a solid pill, seen to the end of the words; with nothing to press the words let the focus go",
+      "more.setBackground(has ? pill : null);" in bx and "canScrollVertically(1) || isFocused() ? View.VISIBLE" in bx and "else if (!read && now == scroll) scroll.setFocusable(false);" in bx and "scroll.setFocusable(false);" in wd)
+check("R-697: the list keeps its gap from the words in English too (some pages turn the list's own direction)", "if (Dir.rtl()) p.rightMargin = dp(a, 32); else p.leftMargin = dp(a, 32);" in wd)
+check("R-697: the tick of a focused row in a list of many has the row's ink", "t.setCompoundDrawableTintList(focusColors(look.text, look.onFocus));" in text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java"))
+check("R-701: where the focus stands is settled after a layout, when the words get it, and once more when the window has settled",
+      "addOnGlobalLayoutListener(settle::run);" in bx and "if (has) scroll.post(settle);" in bx and "scroll.postDelayed(settle, SETTLE_MS);" in bx and bx.index("settle = () -> {") < bx.index("if (has) scroll.post(settle);"))
 sys.exit(1 if failed else 0)

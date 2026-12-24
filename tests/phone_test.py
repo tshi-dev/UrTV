@@ -122,7 +122,7 @@ used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", bk) if u == "/ap
 used = set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", page)) | set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", pf)) | set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", text(ROOT / "android/launcher/src/main/assets/phone/adb.html"))) | set(re.findall(r"['\"](/api/[a-z_/]+)['\"]", au)) | used_ph   # 4.4 beta 3: + the pairing code page (adb.html)
 check("every call of the page (and of portfolio.html and audio.html) is an endpoint the server has, and the reverse", used == served, (used ^ served))
 check("the page says plainly what it cannot do: keys to other apps, and text outside our screens",
-      "فعّل إضافات تلفزيونك" in page and "تحتاج أندرويد ١٣" in page and "وفي التطبيقات الثانية ينكتب بعد ما تفعّل خدمة إمكانية الوصول" in page and "/api/text" in page, "")
+      "فعّل إضافات تلفزيونك" in page and "تحتاج أندرويد ١٣" in page and "وفي التطبيقات الثانية ينكتب بعد ما تفعّل خدمة تسهيل الاستخدام" in page and "/api/text" in page, "")
 # 4.4 beta 3: the one ADB-related thing on the page is the row that opens the pairing code page, shown only while the TV's own factory page armed the pairing (state.adb_pair); it changes nothing itself
 check("the page has no reset, uninstall, ADB or PIN-changing control (the row to the pairing code page, shown only while the TV armed it, is the one allowed mention)",
       not re.search(r"reset|uninstall|adb|إعادة ضبط|حذف التطبيق", page.replace('id="adbRw" href="/q"', "").replace("$('adbRw').classList.toggle('hidden', !s.adb_pair);", ""), re.I), "")

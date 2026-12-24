@@ -82,6 +82,15 @@ public final class HomeWatchRun {
               && !HomeWatch.bringAgain("com.google.android.youtube.tv", "com.google.android.youtube.tv", 10_000, false, 11_600)
               && !HomeWatch.bringAgain("com.netflix.ninja", "com.google.android.youtube.tv", 10_000, false, 10_700)
               && !HomeWatch.bringAgain("com.google.android.youtube.tv", null, 10_000, false, 10_700));
+        Set<String> pk = HomeWatch.packages(stock);
+        HomeWatch u = new HomeWatch();
+        check("R-702: the look after a bring finds the TV's own home though the last window we were told of is ours: ours again", u.untold(true, true, "sa.urtv.home", "sa.urtv.home", lx, pk, 5_000));
+        check("R-702: ours or an app in front, a window we were told of, the watch off, another home chosen, no answer: left alone",
+              !u.untold(true, true, "sa.urtv.home", "sa.urtv.home", "sa.urtv.home", pk, 5_000) && !u.untold(true, true, "sa.urtv.home", "sa.urtv.home", "com.netflix.ninja", pk, 5_000)
+              && !u.untold(true, true, lx, "sa.urtv.home", lx, pk, 5_000) && !u.untold(true, true, null, "sa.urtv.home", lx, pk, 5_000) && !u.untold(false, true, "sa.urtv.home", "sa.urtv.home", lx, pk, 5_000)
+              && !u.untold(true, false, "sa.urtv.home", "sa.urtv.home", lx, pk, 5_000) && !u.untold(true, true, "sa.urtv.home", "sa.urtv.home", null, pk, 5_000));
+        u.aside(6_000);
+        check("R-702: the person asked for the TV's own home: it stays", !u.untold(true, true, "sa.urtv.home", "sa.urtv.home", lx, pk, 7_500) && u.untold(true, true, "sa.urtv.home", "sa.urtv.home", lx, pk, 6_000 + HomeWatch.PAUSE_MS));
         System.out.println(bad == 0 ? "ALL PASS" : bad + " FAILED");
         System.exit(bad == 0 ? 0 : 1);
     }

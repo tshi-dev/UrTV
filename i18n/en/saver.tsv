@@ -103,9 +103,9 @@
 رجّع الشكل السابق	Previous look
 المظهر على الرئيسية	Looks on the home screen
 الأشكال الجاهزة والتخطيط والخلفية والساعة وشكل التطبيقات، تراها على الرئيسية قبل ما تختار	Looks, layout, background, clock and app style, seen on the home screen before you choose
-وقّف على الشكل وتشوفه على الرئيسية. موافق يثبّته، ورجوع يلغيه	Stop on a look to see it on the home. OK keeps it, Back undoes it
+وقّف على الشكل وتشوفه على الرئيسية. اختيار يثبّته، ورجوع يلغيه	Stop on a look to see it on the home. OK keeps it, Back undoes it
 كل جزء وحده	Each part on its own
-موافق يثبّت، ورجوع يرجّع الشكل المحفوظ	OK keeps it, Back puts the saved look back
+اختيار يثبّت، ورجوع يرجّع الشكل المحفوظ	OK keeps it, Back puts the saved look back
 لوحة المظهر على الرئيسية	Looks panel on home
 زر رجّع الشكل السابق	Previous look button
 مفعّل، أول صف بعد تغيير الشكل	On, the first row after the look changes
@@ -159,7 +159,7 @@
 افتح تلاوة وأذان	Open Quran and Adhan
 القرآن والإذاعات ومواقيت الأذان	Quran, radio, and adhan times
 زر تلاوة وأذان	Quran and Adhan button
-مخفي، والأذان والتلاوة تعمل، وتفتح شاشتها من هنا أو من بطاقة يُتلى الآن	Hidden, Adhan and Quran still play; open their screen from here or from the Now Playing card
+مخفي، والأذان والتلاوة تعمل، وتفتح شاشتها من خيار افتح تلاوة وأذان أو من بطاقة يُتلى الآن	Hidden, Adhan and Quran still play; open their screen with Open Quran and Adhan or from the Now Playing card
 زر المهام	Tasks button
 مخفي، والمهام تبقى في بطاقتها وفي الجوال	Hidden, Tasks stay in the Tasks card and on the phone
 الرجوع يفتح شاشة التوقف	Back starts screensaver
@@ -331,7 +331,7 @@
 نظيف	Clean
 رملي	Sand
 # ---- prayer times
-يسار +، يمين −، موافق للتصفير	Right +, Left −, OK to reset
+يسار +، يمين −، اختيار للتصفير	Right +, Left −, OK to reset
 الفجر %s د	Fajr %s min
 الظهر %s د	Dhuhr %s min
 العصر %s د	Asr %s min
@@ -691,7 +691,7 @@
 لاعبين	players
 امسح الرمز بكاميرا الجوال. ما فتح؟ اكتب العنوان في متصفح الجوال	Scan the code with the phone's camera. Didn't open? Type the address in the phone's browser
 هذي اللعبة تحتاج جوالات، ادخلوا بالجوال	This game needs phones, join with your phone
-أزل؟	Remove?
+نشيله؟	Remove?
 ابدأ (لاعبان على الأقل)	Start (2 players at least)
 أغلق الغرفة	Close the room
 جاهزين؟	Ready?
@@ -970,7 +970,7 @@
 واجهة المصنع معطّلة الحين: رجّعها قبل ما تحذف UrTV	The factory interface is off now: turn it back on before deleting UrTV
 اقرأ هذا قبل ما تحذف UrTV من التلفزيون	Read this before you delete UrTV from the TV
 واجهة المصنع معطّلة الحين، وUrTV هو الشاشة الرئيسية. إذا حذفت UrTV وهي معطّلة يبقى التلفزيون بلا شاشة رئيسية، وتطلع شاشة سوداء. رجّع واجهة المصنع أولاً، ثم احذف.	The factory interface is off now and UrTV is the home screen. If you delete UrTV while it is off, the TV is left with no home screen and shows a black screen. Bring back the factory interface first, then delete.
-إذا تخلّصت من واجهة المصنع ثم حذفت UrTV، يبقى التلفزيون بلا شاشة رئيسية وتطلع شاشة سوداء. قبل الحذف رجّع واجهة المصنع من هنا، أو اختر تراجع من إعداد تلفزيوني.	If you got rid of the factory interface and then delete UrTV, the TV is left with no home screen and shows a black screen. Before deleting, bring back the factory interface from here, or choose Undo in TV setup.
+إذا تخلّصت من واجهة المصنع ثم حذفت UrTV، يبقى التلفزيون بلا شاشة رئيسية وتطلع شاشة سوداء. وإذا كانت معطّلة، رجّعها قبل الحذف من هنا، أو اختر تراجع من إعداد تلفزيوني.	If you got rid of the factory interface and then delete UrTV, the TV is left with no home screen and shows a black screen. If it is off, bring it back from here before deleting, or choose Undo in TV setup.
 اللعب بالجوالات	Phone play
 شوفوا التلفزيون	Look at the TV
 شوفوا كلماتكم في جوالاتكم	Look at your word on your phone
@@ -1632,7 +1632,7 @@ tvOS	tvOS
 ما فيه صور بعد	No photos yet
 ما فيه صور بعد: أضفها من الجوال	No photos yet: add them from the phone
 لا توجد صور، أضفها من الجوال	No photos, add them from the phone
-أضف صورك أول من خيار أضف صوري من الجوال (حتى ١٠)	Add your photos first with Add photos from phone (up to 10)
+أضف صورك أول من خيار أضف صوري من الجوال	Add your photos first with Add photos from phone
 أرجع تطبيقًا أخفيته	Bring back an app you hid
 حجم البطاقات	Card size
 زوايا البطاقات	Card corners
@@ -1674,7 +1674,7 @@ tvOS	tvOS
 بسيط، كامل، كنبة، والمزيد	Simple, Full, Couch, and more
 كلها مفعّلة	All on
 الجزء مقفل، فعّله	This part is off: turn it on
-للصغار يحتاج رمزًا: حط الرمز، ثم اختر للصغار مرة ثانية	Kids needs a PIN: set the PIN, then choose Kids again
+للصغار يحتاج رمزًا: حط الرمز، ثم اختر شكل للصغار مرة ثانية	Kids needs a PIN: set the PIN, then choose the Kids look again
 المواقيت والأذان	Prayer times and adhan
 بطاقة الصلاة، والأذان، والإقامة، وتنبيه قبل الأذان	The prayer card, the adhan, the iqama, the alert before the adhan
 تلاوة	Recitation
@@ -1775,8 +1775,8 @@ tvOS	tvOS
 اقتراح: الوضع الخفيف	Suggestion: Light mode
 هذا التلفزيون بطيء شوي. الوضع الخفيف يخفف الحركات والصور حتى يمشي أسرع. تبي نشغّله؟	This TV is a little slow. Light mode cuts the animations and the photo work so it runs faster. Turn it on?
 شغّله	Turn it on
-موافق للتغيير، رجوع للخروج	OK to change, Back to leave
-موافق للاختيار، رجوع للصفحة السابقة	OK to choose, Back to the page before
+اختيار للتغيير، رجوع للخروج	OK to change, Back to leave
+اختيار يحدد، رجوع للصفحة السابقة	OK to choose, Back to the page before
 ثابت في شكل كنبة	fixed in the Couch look
 ثابت في شكل tvOS	fixed in the tvOS look
 # 4.4 «صفوف تحت المفضلة» and «نسخة احتياطية» (the settings rows; the screens are the home's: i18n/en/home.tsv)
