@@ -685,7 +685,8 @@ def main():
         entries = []
         for bg in bgs:
             u = data_uri(bg_dir / bg["file"], "image/jpeg") if inline else REPO + "assets/backgrounds/" + bg["file"]
-            entries.append(f'  {{u:"{u}", c:{js_json(bg["credit"])}, d:{bg["brightness"]}}}')
+            where = f', p:{js_json(bg["place"])}, pe:{js_json(bg["place_en"])}' if bg.get("place") else ""   # 4.5: its place, only when its own page says it (photos/index.json has the same)
+            entries.append(f'  {{u:"{u}", c:{js_json(bg["credit"])}, d:{bg["brightness"]}{where}}}')
         nights = [f'  {{u:"{REPO}assets/night/{n["file"]}", c:{js_json(n["credit"])}, d:{n.get("page", 1)}}}'   # «صور ليلية», "page": how much of its light the screensaver keeps, so its words read at 4.5 to 1 over the brightest part: never inline (the one-file page has no such setting)
                   for n in json.loads((ROOT / "assets/night/night.json").read_text(encoding="utf-8"))]
         page = page.replace("__NIGHT_SET__", ",\n".join(nights))

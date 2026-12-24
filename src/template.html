@@ -256,6 +256,9 @@
     font-size:10px;letter-spacing:.02em;
     color:rgba(246,239,224,.30);pointer-events:none;
   }
+  /* 4.5 «مكان الصورة»: one small, quiet line at the foot of the screen, on the side the words end at; empty (no box, no room) when the photo's list has no place. In .stage: it moves with the burn-in shift */
+  #place{position:fixed;left:3.6vw;bottom:1.1vh;z-index:2;max-width:40vw;overflow:hidden;white-space:nowrap;font-size:1.75vh;line-height:1.5;color:rgba(255,248,232,.78);text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none}
+  html.sd-clean #place,html.sd-frame #place{color:#FFF8E8}
   .grain{
     position:fixed;top:0;right:0;bottom:0;left:0;z-index:2;pointer-events:none;opacity:.05;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.55'/></svg>");
@@ -392,7 +395,7 @@
   /* 4.4 card review, batch 3 (the owner approved 12, 13, 14, 16, 17, 18: docs/cards/REVIEW.md; «الشكل السابق» keeps the old) */
   /* 12 «الأذكار» and the quotes: a long text (two lines or more) reads from the line's start again; centring stays for a short one */
   html:not(.cso) .week li.quote.q2,html:not(.cso) .week li.quote.q3,html:not(.cso) .week li.quote.q4{text-align:start}
-  html:not(.cso) .week li.adf .c{color:#E2DACA}
+  html:not(.cso) .week li.adf .c,html:not(.cso) .week li.adk{color:#E2DACA}
   /* 13 «المهام»: an open ring before each (a thing to do, not a list dot), the text a step larger; the count on the header (renderCard) */
   html:not(.cso) .week li.task::before{width:.62em;height:.62em;background:none;border:2px solid var(--gold-3);box-sizing:border-box}
   html:not(.cso) .week li.task{font-size:calc(1.25vw*var(--z,1));font-size:calc(clamp(15px,1.25vw,24px)*var(--z,1))}
@@ -529,6 +532,7 @@
   .week li.adw{border-bottom:none;color:#E6DCC4}   /* «مع العصر ٣:٠٠ م»: the adhkar card waiting beside the verse card */
   .week li.adf{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.8em;align-items:center;
     border-bottom:none;padding:.6vh 0 0;font-size:calc(.95vw*var(--z,1));font-size:calc(clamp(12px,.95vw,18px)*var(--z,1));color:var(--gold-2)}
+  .week li.adk{border-bottom:none;padding:.4vh 0 0;font-size:calc(.95vw*var(--z,1));font-size:calc(clamp(12px,.95vw,18px)*var(--z,1));color:#B9AE96;white-space:nowrap}   /* Friday's quiet line in the adhkar card */
   .week li.adf .s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:.3em;margin-bottom:-.3em}
   .week li.adf .c{color:#B9AE96;font-size:.92em;white-space:nowrap}
   .week li.adf .d{justify-self:end;display:flex;gap:.4em}
@@ -1241,7 +1245,7 @@ html.lowram *, html.lowram *::before, html.lowram *::after { transition: none !i
 /* …and no animation either: the photo's minute-long settle redraws the whole screen every frame, the cards' fade-ins are the same (a weak TV's CPU stayed busy: reports on C05 and two 1.5 GB sets) */
 html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip .mblock, html.lowram .week li.yr.fill .r { animation: none !important; }
   /* «الوضع البسيط» (#clean=1 the photo and the clock; =2 and the next-prayer line): a mask, the rest of the page is as it was */
-  html.clean .top,html.clean .week,html.clean .p-mid,html.clean .p-match,html.clean .ystrip,html.clean .grain,html.clean .adbar,html.clean #fb,html.clean #mp,html.clean .mkup,html.clean #np{display:none!important}
+  html.clean .top,html.clean .week,html.clean .p-mid,html.clean .p-match,html.clean .ystrip,html.clean .grain,html.clean .adbar,html.clean #place,html.clean #fb,html.clean #mp,html.clean .mkup,html.clean #np{display:none!important}
   html.clean:not(.cl2) .p-prayer{display:none!important}
   /* ===== 4.4 the screensaver's designs (#design=; the owner approved them: docs/mockups/saver-designs): «معلومات» (info, the default: the page as it
      always was), «نظيفة» (clean: the clock and the day only), «ساعة كبيرة» (big), «لوحة» (frame: the photo as a framed picture), «خط اليوم» (dayline);
@@ -1497,6 +1501,7 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
     <span class="frm"></span><span class="dia t"></span><span class="dia b"></span>
     <div class="npl" id="np-l"><span class="npe"><i></i><i></i><i></i></span><span class="npk">يُتلى الآن</span><span class="nps">،</span><b id="np-t"></b><span class="nps" id="np-s">،</span><span class="npw" id="np-w"></span></div>
   </div>
+  <div id="place" dir="auto"></div>
 
 </main>
 
@@ -1606,6 +1611,7 @@ const CONFIG = {
   albumFill: _Q.get('albumfit') === 'fill', albumTall: _Q.get('albumsize') === 'tall', albumTitle: _Q.get('albumtitle') !== '0',   // fill (cover, the top third kept) or fit; a taller photo; the title above it
   albumDate: _Q.get('albumdate') !== '0',
   wallDim: Math.max(0, Math.min(90, parseInt(_Q.get('walldim'), 10) || 0)),   // «تعتيم الخلفية» (0..90 %), more black over the photo
+  place: _Q.get('place') === '1',   // 4.5 «مكان الصورة»: the photo's place in one small line, when its list has it
   ownMode: _Q.get('ownmode') === 'only' ? 'only' : _Q.get('ownmode') === 'album' ? 'album' : 'mix',   // album: the photos are the album card's alone, out of the rotation
   // the photo packs («صور شاشة التوقف»): #packs=id:count,id:count
   // and #ours=0 when our own set is off (the app sends that only while a pack gives the screen something else)
@@ -4642,7 +4648,7 @@ function couchForm(c){
   }
   if(li.classList.contains('adw')) return {l: 'أذكار', m: hd, s: dayTime(li.textContent.trim())};
   const q = c.ul.querySelector('.quote');
-  if(q) return {l: [hd, txt(c.ul, '.src')].filter(Boolean).join(SEP), t: q.textContent.replace(/\s+/g, ' ').trim(), h: q.innerHTML, q: q.classList.contains('quran')};   // the text as its own card writes it (the Quran's face, ﷺ)
+  if(q) return {l: [hd, txt(c.ul, '.src'), P === 'adhkar' && kahfDay()].filter(Boolean).join(SEP), n: hd, t: q.textContent.replace(/\s+/g, ' ').trim(), h: q.innerHTML, q: q.classList.contains('quran')};   // the text as its own card writes it (the Quran's face, ﷺ)
   const spc = c.ul.querySelector('li.spc');
   if(P === 'minitable' && spc && spc.dataset.at){   // «الهلال الأول», its points and its games: the same table the card has
     const d = spc.dataset, at = PLACE_TH[d.at - 1] || ar(d.at);
@@ -4657,7 +4663,7 @@ function couchForm(c){
   return {l: hd || l, m: parts[0] || li.textContent.trim(), s: parts.slice(1, 3)};
 }
 // a card as a small fact beside the big one: its label and one strong line; a text (a verse, a dhikr) by its name and where it is from, never a piece of it
-const couchFact = (c, f) => f.t ? {l: (c.hd.querySelector('span') || c.hd).textContent.trim(), m: txt(c.ul, '.src') || f.l, s: []} : {l: f.l, m: f.m, short: f.short, s: []};
+const couchFact = (c, f) => f.t ? {l: (c.hd.querySelector('span') || c.hd).textContent.trim(), m: txt(c.ul, '.src') || f.n || f.l, s: []} : {l: f.l, m: f.m, short: f.short, s: []};
 // what the cards say now, for the small pictures of the home (HomeMini): kind, label, strong line, side lines; a text as its fact
 function cardWords(){
   const none = c => c.kind === 'tasks' ? !CONFIG.tasks.length : !!c.ul.querySelector('li.spc') && !c.ul.querySelector('li.spc b');   // the card said that it has nothing: what it said before goes too
@@ -5490,6 +5496,13 @@ function adhkarWindow(){
   if(now >= at('Isha') || now < at('Fajr')) return late;
   return '';
 }
+// 4.5: Friday, from Fajr to Maghrib: one quiet line in the adhkar card, a plain reminder and nothing of the surah itself
+function kahfDay(){
+  if(!DAY_TIMES || !isFriday()) return '';
+  const p = riyadhParts(), now = p.h * 60 + p.mi, mins = k => { const [h, mi] = String(DAY_TIMES[k]).split(':').map(Number); return h * 60 + mi; };
+  return now >= mins('Fajr') && now < mins('Maghrib') ? 'سورة الكهف يوم الجمعة' : '';
+}
+const kahfRow = () => { const k = kahfDay(); return k ? [`<li class="adk">${k}</li>`] : []; };
 function adhkarNext(card){
   card.ad.t = 0;
   card.ad.i++;
@@ -5504,7 +5517,7 @@ function adhkarNextWindow(){
 }
 function adhkarWait(){
   const [title, when] = adhkarNextWindow();
-  return {title, hd: `<span>${title}</span>`, rows: [`<li class="adw"><span>${esc(when)}</span></li>`]};
+  return {title, hd: `<span>${title}</span>`, rows: [`<li class="adw"><span>${esc(when)}</span></li>`, ...kahfRow()]};
 }
 function adhkarCard(card){
   const ad = card.ad, mode = adhkarWindow(), key = mode || 'between';
@@ -5528,7 +5541,7 @@ function adhkarCard(card){
     hd: `${ADHKAR_ICON[icon] || ''}<span>${title}</span><span class="until">${esc(until)}</span>`,
     rows: [`<li class="quote${d.quran ? ' quran' : ''}${d.text.length > 560 ? ' q4' : quoteSize(d.text.length)}">${text}</li>`,
            `<li class="adf"><span class="s">${esc(ar(d.virtue ? `${d.virtue.text}${SEP}${d.virtue.source.replace(' · ', ' ')}` : d.source.replace(/ · /g, SEP)))}</span><span class="c">${ADHKAR_COUNT[d.count] || ar(d.count) + ' مرة'}</span>`
-           + `<span class="d">${Array.from({length: dots}, (_, k) => k === on ? '<i class="on"></i>' : '<i></i>').join('')}</span></li>`],
+           + `<span class="d">${Array.from({length: dots}, (_, k) => k === on ? '<i class="on"></i>' : '<i></i>').join('')}</span></li>`, ...kahfRow()],
   };
 }
 
@@ -5702,7 +5715,12 @@ const ownPhotos = () => Array.from({length: CONFIG.own}, (_, k) => ({url: OWN_BA
 // (author · licence) once the pack's credits arrive; one that has not yet is shown without it.
 const PACK_BASE = 'https://packs.urtv.invalid/';
 const PACK_CREDITS = {};
-const packPhotos = () => CONFIG.packs.reduce((all, [id, n]) => all.concat(Array.from({length: n}, (_, k) => ({url: PACK_BASE + id + '/' + (k + 1) + '.jpg', b: {get c(){ return (PACK_CREDITS[id] || {})[k + 1] || ''; }}}))), []);
+const packPhotos = () => CONFIG.packs.reduce((all, [id, n]) => all.concat(Array.from({length: n}, (_, k) => ({url: PACK_BASE + id + '/' + (k + 1) + '.jpg', b: {get c(){ return (PACK_CREDITS[id] || {})[k + 1] || ''; }, get p(){ return packPlace(id, k); }}}))), []);
+// 4.5 «مكان الصورة»: where a photo was taken, only when its own title says it (docs/PHOTO-CREDITS.md; tests/friday_place_test.py reads the two together). The hosted set has it in
+// photos/index.json (p, and pe in English); the two Saudi packs here, a letter a photo in the pack's order («-»: its title does not say). Nothing is guessed, and theirs has none
+const PLACE_OF = {r:'الرياض', j:'البلد، جدة', u:'العلا', e:'جبل الفيل، العلا', t:'حي الطريف، الدرعية', a:'أبراج البيت، مكة المكرمة', h:'المسجد الحرام، مكة المكرمة', m:'مكة المكرمة', n:'المسجد النبوي، المدينة المنورة', q:'مسجد قباء، المدينة المنورة', d:'المدينة المنورة'};
+const PACK_PLACES = {'ksa-cities':'rjuta-retjnur', haramain:'nhnhqhdhnhnmqhnhn'};
+const packPlace = (id, k) => PLACE_OF[(PACK_PLACES[id] || '')[k]] || '';
 function loadPackCredits(){
   CONFIG.packs.forEach(([id]) => { fetchT(PACK_BASE + id + '/credits.json', 8000).then(r => r.ok ? r.json() : {}).then(j => { PACK_CREDITS[id] = j || {}; }).catch(() => {}); });
 }
@@ -5810,6 +5828,7 @@ function showBackground(url, b){
   if(CONFIG.design === 'clean' && !CONFIG.widget) sdPhoto();
   const cr = document.getElementById('credit');
   if(cr) cr.textContent = b.c ? 'الصورة: ' + b.c : '';
+  setText(document.getElementById('place'), CONFIG.place && !CONFIG.widget ? (document.documentElement.lang === 'en' && b.pe) || b.p || '' : '');
 }
 
 // ---- card style blur: a copy of the photo behind the card, blurred once per photo, never a live backdrop-filter ----

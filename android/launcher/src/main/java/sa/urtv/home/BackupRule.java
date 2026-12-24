@@ -50,7 +50,7 @@ public final class BackupRule {
             + " pillsHidden prayerAdj prayerMethod preset presetCombo quoteEvery sceneStay settingsStyle sideCards slot stkChg verseKind wxAt"
             + " events genres langs leagues markets scenePacks shows stocks teams tournamentsOff keyApp_* surfaceFill*",
         "b", "adhanBar albumDate albumTitle backSaver backTwice clearText clock24 couchOn dateNum duaAdhan fbHideDone greeting hijriShown homeOursOn homeRows homeSame"
-            + " kickoff kickoffEnd kickoffGoal kickoffOver kickoffWhistle listenPill lookSync marketsOn matchBig matchesToday nightDim nightPics occasion oursOn pagesDark prayerAdjOn prayerBar"
+            + " kickoff kickoffEnd kickoffGoal kickoffOver kickoffWhistle listenPill lookSync marketsOn matchBig matchesToday nightDim nightPics occasion oursOn pagesDark photoPlace prayerAdjOn prayerBar"
             + " searchPill seconds sceneByTime sceneByWeather startSeen sunrise tasksPill tournaments uiPanel uiSmooth uiUndo updateBell watchNext wxMore yearStrip",
         "i", "adhanLead barPercent hijriOffset teamCap wallDim surfacePercent*");
     private static final Map<String, Character> HOME_KEYS = keys(

@@ -39,7 +39,7 @@ final class GuestsRule {
         {"teams", STAYS, "matches"}, {"events", STAYS, "matches"}, {"leagues", STAYS, "matches"}, {"lgn", STAYS, "the leagues' names"}, {"tour", STAYS, "matches"}, {"tourx", STAYS, "matches"},
         {"mtoday", STAYS, "matches"}, {"mbig", STAYS, "matches"}, {"fbhide", STAYS, "matches"}, {"ko", STAYS, "matches"}, {"kogoal", STAYS, "matches"}, {"koend", STAYS, "matches"},
         {"national", STAYS, "matches"}, {"week", STAYS, "the card beside the clock"}, {"genres", STAYS, "episodes"}, {"langs", STAYS, "episodes"}, {"shows", STAYS, "episodes"},
-        {"minrating", STAYS, "episodes"}, {"photos", STAYS, "how often the photo turns"}, {"packs", STAYS, "our photo packs"}, {"ours", STAYS, "our photos"},
+        {"minrating", STAYS, "episodes"}, {"photos", STAYS, "how often the photo turns"}, {"place", STAYS, "where one of our photos was taken"}, {"packs", STAYS, "our photo packs"}, {"ours", STAYS, "our photos"},
         {"walldim", STAYS, "look"}, {"nightdim", STAYS, "look"}, {"nightpics", STAYS, "look"}, {"digits", STAYS, "look"}, {"clock", STAYS, "look"}, {"lang", STAYS, "language"},
         {"versemin", STAYS, "verse"}, {"versekind", STAYS, "verse"}, {"seconds", STAYS, "clock"}, {"clear", STAYS, "look"}, {"lowram", STAYS, "a weak TV"}, {"midram", STAYS, "a weak TV"},
         {"backexit", STAYS, "the Back key"}, {"backsaver", STAYS, "the Back key"}, {"backtwice", STAYS, "the Back key"}, {"occasion", STAYS, "occasions"}, {"datenum", STAYS, "date"},

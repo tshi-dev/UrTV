@@ -458,6 +458,7 @@ python3 tests/adhan_late_test.py   # Hotfix 4.3 «الأذان الساعة 12 �
 python3 tests/clean_update_43_test.py   # a TV that used 4.3's «UrTV النظيف»: every choice of it is there after the update, on and off
 python3 tests/guests_rule_test.py   # 4.5 «وضع الضيوف»: every card, word, page, button, notice and alarm of our apps is decided in GuestsRule; a new one with no decision fails here
 python3 tests/guests_test.py   # 4.5 «وضع الضيوف»: the guests' Wi-Fi leaves the TV in its code only (read back by a decoder), the way back, the PIN
+python3 tests/friday_place_test.py   # 4.5: a photo's place only when its own title says it; the switch; Friday's line is a plain reminder
 python3 tests/clean_mode_test.py   # 4.4 «الوضع البسيط» (until 4.3 «UrTV النظيف»): a mask over the home; off is the home as it was, for every look; three presses from a fresh TV
 python3 tests/clean_prayer_card_test.py   # the prayer card of «الوضع البسيط» (4.3's «UrTV النظيف») («بطاقة الصلاة»: بدون / سطر تحت التاريخ / بطاقة; «مكان البطاقة»: وسط / تحت الساعة
 python3 tests/clear_text_test.py   # «نص أوضح» (4.3.1): one setting that makes the grey words and numbers of the home and the screensaver as clear
@@ -597,6 +598,7 @@ node tests/phone_page.test.mjs
 node tests/sync_cards.test.mjs   # «توحيد المظهر» on the page: the cards in the material's fill, line and ink, readable on a light look
 node tests/guests_page.test.mjs   # 4.5 «وضع الضيوف»: the pages opened with a stripped address draw nothing of the family
 node tests/guests_phone.test.mjs   # 4.5 «وضع الضيوف»: the phone's page for it: the Wi-Fi goes once and nothing of it stays or comes back, the PIN, both languages
+node tests/friday_place.test.mjs   # 4.5: where a photo was taken, one small line over nothing else; Friday's line in the adhkar card, from Fajr to Maghrib only
 node tests/countdown_card.test.mjs   # 4.5 «العدّ التنازلي»: the salary and «حساب المواطن» with their weekend rule, several days at once, the nearest one big with its thin line
 node tests/couch_form.test.mjs   # 4.4 «كنبة»: every card in the one low form (#couch=1), nothing cut, Arabic and English
 node tests/hands.test.mjs   # 4.4 «شكل الساعة: عقارب»: the dial in every minute of the day, both digits, every size and design; nothing extra on a weak TV

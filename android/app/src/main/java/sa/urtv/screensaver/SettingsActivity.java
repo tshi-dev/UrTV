@@ -1036,6 +1036,8 @@ public class SettingsActivity extends Activity {
         header("التوقيت");
         row("تبديل الصورة كل", PhotoInterval.label(prefs.photoMinutes()), R.drawable.ic_sync,
             new Runnable() { public void run() { pickPhotoMinutes(); } });
+        row("مكان الصورة", prefs.photoPlace() ? "سطر صغير أسفل شاشة التوقف إذا كان معروف" : "مخفي", R.drawable.ic_eye,
+            new Runnable() { public void run() { prefs.setPhotoPlace(!prefs.photoPlace()); render(); } });
         row("صور شاشة التوقف", packsLabel(), R.drawable.ic_eye,
             new Runnable() { public void run() { startActivity(new Intent(SettingsActivity.this, PhotoPacksActivity.class)); } });
         // 4.4 beta 4 (the findability review: deleting a photo took ~41 presses, adding one was never said): «صوري والخلفيات» opens with them

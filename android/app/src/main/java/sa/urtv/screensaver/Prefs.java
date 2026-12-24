@@ -1120,6 +1120,7 @@ final class Prefs {
             + (countdownMore().isEmpty() ? "" : "&cdmore=" + countdownMore())   // only when chosen: the link is what it was otherwise
             + openTasksParam() + remindersParam()
             + (wallDim() > 0 ? "&walldim=" + wallDim() : "")
+            + (photoPlace() ? "&place=1" : "")   // 4.5 «مكان الصورة»
             + ownParam()
             + packsParam();
     }
@@ -1477,6 +1478,10 @@ final class Prefs {
     /** «نص أوضح»: the grey words and numbers of the home and the screensaver in the look's full text colour (off by default) */
     boolean clearText() { return sp.getBoolean("clearText", false); }
     void setClearText(boolean v) { sp.edit().putBoolean("clearText", v).apply(); }
+
+    /** 4.5 «مكان الصورة»: where the screensaver's photo was taken, in one small line, when its list has it (photos/index.json, or its own title); on by default */
+    boolean photoPlace() { return sp.getBoolean("photoPlace", true); }
+    void setPhotoPlace(boolean v) { sp.edit().putBoolean("photoPlace", v).apply(); }
 
     /** «توهّج لون التطبيق»: off (the default, for new installs and old ones alike), light or on */
     String glowMode() { String v = sp.getString("glowMode", "off"); return "on".equals(v) || "light".equals(v) ? v : "off"; }

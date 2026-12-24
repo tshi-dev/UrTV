@@ -99,6 +99,12 @@ From [Unsplash](https://unsplash.com), under the [Unsplash License](https://unsp
 | `photos/_Fmibx42BVU.jpg` | YUNUS A KHALIFAH | [unsplash](https://unsplash.com/photos/panoramic-photography-of-desert-during-daytime-_Fmibx42BVU) |
 | `photos/rkRYbmPuhOE.jpg` | Stijn te Strake | [unsplash](https://unsplash.com/photos/birds-eye-photography-of-city-rkRYbmPuhOE) |
 
+### Where a photo was taken (4.5 «مكان الصورة»)
+
+The line on the screensaver comes from the photo list only: `p` (Arabic) and `pe` (English) in `photos/index.json`, and for the packs «مدن السعودية» and «الحرمين» `PACK_PLACES` in
+`src/template.html`. A place is written only when the photo's own title says it (here: the Kingdom Centre in Riyadh, Hisma desert); a photographer's name is not a place, so most of
+the hosted set has none and shows no line. `tests/friday_place_test.py` reads the two together.
+
 ## The scene home's Saudi pack (4.4: Riyadh in `android/launcher/src/main/assets/scenes/saudi/`, the ten others in urtv-data `scenes/saudi.zip`)
 
 Each photo kept as it is (resized to 1920x1080, cut to the screen's shape where it was another, and compressed); its glass copy and its cut-out are made from it and carry its licence

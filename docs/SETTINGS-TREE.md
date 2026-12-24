@@ -137,6 +137,9 @@ the phone page's key, «مركز التحكم» the control centre's row that op
     مثال للوكيل: optimize/saver.sh photos <1, 5, 10, 15, 30, 60>  (minutes; 30 = the default)
     مثال للوكيل: optimize/saver.sh photos 30s  (every 30 seconds)
       القيم المقبولة: 30s|1|5|10|15|30|60 (minutes; 30s = every 30 seconds)
+——— مكان الصورة [شاشة التوقف]
+    مثال للوكيل: optimize/saver.sh photoplace off  (`on` = the default)
+      القيم المقبولة: on|off
 — الشكل
 —— أشكال جاهزة والتخطيط
 ——— المظهر على الرئيسية [الرئيسية]
