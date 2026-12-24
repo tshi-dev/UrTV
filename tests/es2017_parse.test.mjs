@@ -54,7 +54,7 @@ for(const f of ['dist/tv.html', 'dist/tv-en.html', 'dist/urtv.html']){
 }
 
 // 4.4 (Android 8.0): the football script the page loads beside itself: two object spreads in it (Chrome 60) and WebView 58 never ran it
-for(const f of ['dist/sports.js', 'dist/sports-en.js']){
+for(const f of ['dist/sports.js', 'dist/sports-en.js', 'dist/iftar.js', 'dist/iftar-en.js']){   // 4.5 and Ramadan's
   const src = readFileSync(path.join(ROOT, f), 'utf8');
   let err = '';
   try{ acorn.parse(src, { ecmaVersion: 2017, sourceType: 'script' }); }catch(e){ err = where(src, e); }

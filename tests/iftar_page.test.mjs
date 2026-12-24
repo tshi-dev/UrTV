@@ -1,6 +1,6 @@
 // 4.5 «رمضان في البيت» on the screensaver (#iftar, #suhoor, #taraweeh): the page's own copy of the rule on the cases IftarPlan.java runs (tests/iftar_cases.tsv), then the page itself with
 // its own prayer times and calendar: a first and a last evening of 29 and of 30 days, the person's «فرق التاريخ الهجري», a wrong clock, a TV turned on two minutes late, the keys, and that a
-// second changes a digit and nothing else. Offline.
+// second changes a digit and nothing else. Its code is dist/iftar.js, read by the page only in Ramadan and only from its own build. Offline.
 //   node tests/iftar_page.test.mjs      (SHOTS=<dir> writes a picture of each; WEBFONTS=<dir> the TV's fonts for them)
 import { chromium } from 'playwright';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +14,7 @@ const SHOTS = process.env.SHOTS;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 // ---- the rule alone, on the shared cases
-const src = readFileSync(path.join(ROOT, 'src/template.html'), 'utf8');
+const src = readFileSync(path.join(ROOT, 'src/iftar.js'), 'utf8');
 const cut = src.slice(src.indexOf('const IFT_AFTER ='), src.indexOf('function iftarDay('));
 const rule = new Function('pad', cut + '; return (now, f, m, month, lead, suhoor) => { const ph = iftarPhase(now, f, m, month, lead, suhoor); return !ph ? "-" : ph === "after" ? ph : ph + " " + iftarDigits(iftarLeft(now, ph === "suhoor" ? f : m), ph === "last"); };')(n => String(n).padStart(2, '0'));
 let same = 0, cases = readFileSync(path.join(ROOT, 'tests/iftar_cases.tsv'), 'utf8').split('\n').filter(l => l && l[0] !== '#').map(l => l.split('\t'));
@@ -26,13 +26,16 @@ check(`the page's rule gives the home's answer in all ${cases.length} cases`, sa
 
 // ---- the page
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
-async function open(at, hash, { en = false, width = 1920, height = 1080, native = '' } = {}) {
+async function open(at, hash, { en = false, width = 1920, height = 1080, native = '', part = null } = {}) {
+  const asked = [];
   const ctx = await browser.newContext({ viewport: { width, height }, timezoneId: 'Asia/Riyadh' });
   await ctx.route(/^https?:/, r => {
     const u = r.request().url(), i = u.indexOf('/master/'), rel = i > 0 ? u.slice(i + 8) : '', name = u.split('/').pop();
     const font = process.env.WEBFONTS && /\.woff2$/.test(name) && path.join(process.env.WEBFONTS, name);
     if (font && existsSync(font)) return r.fulfill({ path: font, headers: { 'Access-Control-Allow-Origin': '*' } });
     if (/^(assets\/(backgrounds|fonts|night)|photos)\//.test(rel) && existsSync(path.join(ROOT, rel))) return r.fulfill({ path: path.join(ROOT, rel), headers: { 'Access-Control-Allow-Origin': '*' } });
+    const own = /^dist\/(iftar(?:-en)?\.js)$/.exec(rel);   // the test's browser reads no file: XHR (the TV's WebView does, before it asks the repository)
+    if (own) { asked.push(own[1]); return r.fulfill({ body: part === null ? readFileSync(path.join(DIST, own[1]), 'utf8') : part, contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }); }
     return r.abort();
   });
   const p = await ctx.newPage(), errors = [];
@@ -42,7 +45,7 @@ async function open(at, hash, { en = false, width = 1920, height = 1080, native 
   await p.goto('file://' + path.join(DIST, en ? 'tv-en.html' : 'tv.html') + `#city=${en ? 'Riyadh' : 'الرياض'}&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&gap=0&formstyle=letters&design=clean&adhanbar=1&` + hash);
   await p.clock.pauseAt(new Date(Date.parse(at) + 20000));   // the page has its own time to load; from here the clock moves only when the test says
   await p.clock.runFor(1000);
-  return { p, ctx, errors, tick: ms => p.clock.runFor(ms), read: () => p.evaluate(() => {
+  return { p, ctx, errors, asked, tick: ms => p.clock.runFor(ms), read: () => p.evaluate(() => {
     const e = document.querySelector('.ift'), q = c => e.querySelector(c).textContent;
     return e && { ph: e.className.split(' ')[1], n: q('.ift-n'), l: q('.ift-l'), a: q('.ift-a'), w: q('.ift-w'), d: q('.ift-d'), c: q('.ift-c'), b: [...e.querySelectorAll('.ift-bx div')].map(x => x.children[0].textContent + '=' + x.children[1].textContent) };
   }), maghrib: () => p.evaluate(() => { const x = PRAYERS.find(q => q.key === 'Maghrib'), f = PRAYERS.find(q => q.key === 'Fajr'), i = PRAYERS.find(q => q.key === 'Isha'); return [x, f, i].map(t => pad(t.h) + ':' + pad(t.mi)); }) };
@@ -124,6 +127,24 @@ await seen('720 lines', '2027-02-19', 300, ON, up('iftar'), { width: 1280, heigh
 await seen('English at 720', '2027-02-19', 300, ON, up('iftar'), { en: true, width: 1280, height: 720, shot: 'saver-iftar-en-720' });
 await seen('a weak TV', '2027-02-19', 300, ON + '&lowram=1', up('iftar'));
 
+{   // the part's file: read only when it can be needed, never another build's, and without it the screensaver is as it was
+  let o = await open(await at('2027-02-07', 300), ON);
+  check('before Ramadan its code is not even read', !o.asked.length);
+  await o.ctx.close();
+  o = await open(await at('2027-02-19', 300), 'digits=hindi');
+  check('off: its code is not read in Ramadan either', !o.asked.length);
+  await o.ctx.close();
+  o = await open(await at('2027-02-19', 300), ON, { part: "'IFTAR_BUILD:19990101000000:'; IFTAR = {tick(){ document.body.innerHTML = 'WRONG'; }};" });
+  check('another build\'s code is never run; the screensaver goes on with its own bar', o.asked.length === 1 && await o.read() === null && !o.errors.length && await o.p.evaluate(() => !IFTAR && !/WRONG/.test(document.body.textContent) && !document.getElementById('adbar').hidden), o.asked.join() + o.errors.join('|'));
+  await o.tick(290000);
+  check('…and it is asked for again after five minutes, not every few seconds', o.asked.length === 2, String(o.asked.length));
+  await o.ctx.close();
+  o = await open('2027-02-07T20:59:00.000Z', ON);
+  const early = o.asked.length;
+  await o.tick(60000);
+  check('a screensaver that is on as Ramadan begins reads it then', !early && o.asked.length === 1, early + ' ' + o.asked.length);
+  await o.ctx.close();
+}
 {   // before the imsak, only when asked for
   const [, f] = await day('2027-02-19'), t = new Date(Date.parse(`2027-02-19T${f}:00+03:00`) - 25 * 60000 - 21000).toISOString();
   let o = await open(t, ON), r = await o.read();

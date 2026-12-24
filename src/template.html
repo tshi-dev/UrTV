@@ -897,28 +897,6 @@
   .du-x{margin-top:.2em;font-size:1.42em;line-height:1.9;text-wrap:pretty}
   html.nt .du{background:#1E1E22;color:#E8E1D4}html.nt .du .rm-s{color:#B8B0A3}   /* the dark photos of the night: a dark card */
   .rm-b.go{background:#23996B;border-color:#23996B;color:#fff}
-  /* 4.5 «رمضان في البيت» (iftarDraw): the countdown to the iftar over any design, under the adhan's bar and the cards; made when it is first up. Each second changes the text of a digit
-     whose place never changes (contain: nothing else is laid out or painted); no shadow, no blur, no motion */
-  .ift{position:fixed;top:0;right:0;bottom:0;left:0;z-index:8;overflow:hidden;background:#070B16 center/cover no-repeat;color:#FFFDF6;font-weight:400;contain:strict}
-  html.iftar .adbar{z-index:9}html.iftar .rm{z-index:10}html.iftar .stage{visibility:hidden}
-  .ift p,.ift b{margin:0;font-weight:500}
-  .ift-sh{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(rgba(4,8,20,.25),rgba(4,8,20,.1) 45%,rgba(3,5,10,.75))}
-  .ift-tp{position:absolute;top:7.4vh;left:5.73vw;right:5.73vw;display:flex;justify-content:space-between;font-size:3.7vh}
-  .ift-tp span,.ift-a{color:rgba(255,253,246,.72)}
-  .ift-l,.ift-n,.ift-a,.ift-w{position:absolute;left:0;right:0;text-align:center;white-space:nowrap}
-  .ift .ift-l{top:26.8vh;font-size:4.8vh;color:#EBC77F}
-  .ift-n{top:33.4vh;height:35vh;display:flex;align-items:center;justify-content:center;direction:ltr;font:700 27.8vh/35vh 'ThmanyahDisplay','Thmanyah',serif;contain:strict}
-  .ift-n i{font-style:normal;width:.53em;flex:0 0 auto;text-align:center}.ift.lt .ift-n i{width:.62em}   /* the widest figure of the two sets */
-  .ift .ift-n i.c{width:.42em;font-size:.63em;color:#EBC77F;position:relative;top:-.07em}
-  .ift .ift-a{top:68vh;font-size:3.9vh;font-weight:400}
-  .ift .ift-w{display:none;top:0;height:100vh;line-height:100vh;font-family:'ThmanyahDisplay','Thmanyah',serif;font-weight:700;font-size:13.9vh}
-  .ift-bx{position:absolute;bottom:7.2vh;left:5.73vw;right:5.73vw;display:flex}
-  .ift-bx div{flex:1 1 0;min-width:0;box-sizing:border-box;padding:3.1vh 2vw 3.2vh;background:rgba(18,19,22,.62);border:1px solid rgba(255,255,255,.12);border-radius:2.4vh}
-  .ift-bx div+div{margin-inline-start:1.46vw}
-  .ift-bx p{font-size:2.8vh;color:#EBC77F}.ift-bx b{display:block;font-size:5vh;line-height:1.45;white-space:nowrap}
-  .ift.last .ift-n{font-size:37vh}
-  .ift.last .ift-bx,.ift.after .ift-bx,.ift.after .ift-l,.ift.after .ift-n,.ift.after .ift-a{display:none}
-  .ift.after .ift-w{display:block}
   /* 4.4 «صور ليلية» (nightTick): the clock and the words in a soft warm white over the dark photos; the cards on the home take the same two inks */
   html.nt body{--sand:#C9C1B4;--dim:#B8B0A3;--gold:#C9C1B4;--gold-2:#C9C1B4;--gold-3:#C9C1B4;--gold-hi:#C9C1B4;--gold-rgb:201,193,180;--hink:#C9C1B4;--hsub:#B8B0A3;--hacc:#C9C1B4;--haccrgb:201,193,180}
   html.nt.hero .week li.hf,html.nt.hero .week.cfalb > .hd{color:#C9C1B4!important}html.nt.hero li.hf .hx .on b{border-bottom-color:#C9C1B4}
@@ -2398,9 +2376,8 @@ function adhanLiveTick(){
   let s = null;
   try{ const raw = window.UrtvNative.adhan(); s = raw ? JSON.parse(raw) : null; }catch(e){}
   ADHAN_HIDE = s && typeof s.hide === 'number' ? s.hide | 0 : 0;
-  if(s && s.iftar_off) IFT_SHUT = String(s.iftar_off);   // 4.5: closed on the home
-  if(IFT && ADHAN_HIDE + IFT_SHUT !== IFT_SAID) iftarDraw();
-  IFT_SAID = ADHAN_HIDE + IFT_SHUT;
+  if(s && s.iftar_off) IFTAR_SHUT = String(s.iftar_off);   // 4.5: closed on the home
+  if(IFTAR) IFTAR.heard();
   const was = ADHAN_LIVE;
   ADHAN_LIVE = s && s.live && typeof s.prayer === 'number' && isFinite(s.prayer) ? {prayer: +s.prayer, any: !!s.any, name: typeof s.name === 'string' ? s.name.slice(0, 60) : ''} : null;
   if(was && !ADHAN_LIVE && !was.name) DUA_END = {k: was.prayer, at: Date.now()};   // the TV's adhan is over: its dua now
@@ -2410,7 +2387,7 @@ function adhanLiveTick(){
 }
 function adhanBarText(){
   if(!CONFIG.adhanBar) return '';
-  if(IFT && IFT !== 'after' && !ADHAN_LIVE) return '';   // 4.5: the big countdown says it
+  if(IFTAR && IFTAR.counts() && !ADHAN_LIVE) return '';   // 4.5: the big countdown says it
   if(ADHAN_LIVE) return ADHAN_LIVE.name || !adhanHidden(ADHAN_LIVE.prayer) ? adhanLiveText() : '';   // a dua has its own name; an adhan of a prayer that does not show says nothing
   if(!PRAYERS.length) return '';
   const p = riyadhParts(), mins = p.h*60 + p.mi + p.s/60;
@@ -2483,7 +2460,7 @@ function remAct(k){   // k: 0 «تم», 1 snooze
 // a key, from the app (the screensaver) or the browser: ok / move / any other puts the card away
 function reminderKey(k){
   if(DUA_NOW){ duaKey(k); return true; }
-  if(!REM_NOW && IFT) return iftarKey(k);
+  if(!REM_NOW && IFTAR && IFTAR.up()) return IFTAR.key(k);
   if(!REM_NOW){ remNative('reminderShown', false); return false; }   // no card: the app's mark was a leftover, and the key is its own
   if(k === 'ok') remAct(REM_FOCUS);
   else if(k === 'move') remFocus(1 - REM_FOCUS);
@@ -2501,105 +2478,13 @@ document.addEventListener('keydown', e => {
 document.getElementById('rm-ok').onclick = () => remAct(0);
 document.getElementById('rm-sz').onclick = () => remAct(1);
 
-// ---- 4.5 «رمضان في البيت» (#iftar=15, #suhoor=30, #taraweeh=20:15): the last minutes before Maghrib in Ramadan are one big countdown over the screensaver, its last minute the
-// seconds alone, then one calm line for ten minutes; before the imsak the same, when asked for. iftarPhase is IftarPlan.java's rule (tests/iftar_cases.tsv runs both); the day and the
-// times are the page's own (Umm al-Qura with «فرق التاريخ الهجري», PRAYERS). The cannon and the adhan are the home app's. A clock that is wrong shows nothing (clockOff).
-const IFT_AFTER = 600000, IFT_FLOOR = Date.UTC(2026, 11, 1);
-let IFT = '', IFT_EL = null, IFT_T = 0, IFT_SHUT = '', IFT_SAID = '', IFT_KEY = '', IFT_CARD = false;
-function iftarPhase(now, fajr, maghrib, month, lead, suhoor){
-  if(month !== 9 || now < IFT_FLOOR || !(fajr > 0) || !(maghrib > fajr)) return '';
-  if(suhoor > 0 && now >= fajr - suhoor*60000 && now < fajr) return 'suhoor';
-  if(!(lead > 0) || now < maghrib - lead*60000 || now >= maghrib + IFT_AFTER) return '';
-  return now >= maghrib ? 'after' : iftarLeft(now, maghrib) < 60 ? 'last' : 'iftar';
-}
-const iftarLeft = (now, to) => Math.max(0, Math.ceil((to - now) / 1000));
-const iftarDigits = (left, last) => last ? String(left) : pad(Math.floor(left / 60)) + ':' + pad(left % 60);
-function iftarDay(now){   // today's two times in ms, and the names' own words; null: not known
-  const p = riyadhParts(new Date(now)), midnight = now - now % 1000 - (p.h*3600 + p.mi*60 + p.s)*1000;
-  const [f, m, i] = ['Fajr', 'Maghrib', 'Isha'].map(k => PRAYERS.find(q => q.key === k));
-  if(!f || !m || !i) return null;
-  return {f, m, i, date: p.y + '-' + pad(p.mo) + '-' + pad(p.d), fajr: midnight + (f.h*60 + f.mi)*60000, maghrib: midnight + (m.h*60 + m.mi)*60000,
-    lead: adhanHidden(ADHAN_BIT.Maghrib) ? 0 : CONFIG.iftar, suhoor: adhanHidden(ADHAN_BIT.Fajr) ? 0 : CONFIG.suhoor};   // a prayer that does not show on the screen has no countdown
-}
-function iftarWords(ph, d, h){   // {l, a, b}: over the digits, under them, the three boxes
-  const T = x => fmtTime(x.h, x.mi), tomorrow = hijriOf(hijriAt(new Date(Date.now() + 86400000))).m;
-  const wird = ['ورد اليوم', 'الجزء ' + ar(Math.max(1, Math.min(30, h.d)))];
-  if(ph === 'suhoor'){
-    const m = d.m.h*60 + d.m.mi - d.f.h*60 - d.f.mi;
-    return {l: 'باقي على الإمساك', a: 'أذان الفجر ' + T(d.f), b: [['الإفطار', T(d.m)], ['مدة الصيام', ar(Math.floor(m / 60) + ':' + pad(m % 60)) + ' ساعة'], wird]};
-  }
-  const tw = CONFIG.taraweeh.split(':');
-  return {l: 'باقي على الإفطار', a: 'أذان المغرب ' + T(d.m), b: tomorrow !== 9 ? [['العشاء', T(d.i)], ['الفجر', T(d.f)], wird]   // the calendar's last evening: whether another night of Ramadan comes is not ours to say
-    : [['التراويح', CONFIG.taraweeh ? fmtTime(+tw[0], +tw[1]) : 'بعد العشاء ' + T(d.i)], ['الإمساك', T(d.f)], wird]};
-}
-function iftarDraw(){
-  clearTimeout(IFT_T);
-  if(CONFIG.widget || !(CONFIG.iftar || CONFIG.suhoor) || !PRAYERS.length) return;
-  const now = Date.now(), d = iftarDay(now);
-  let ph = '', h = null;
-  if(d){
-    ph = iftarPhase(now, d.fajr, d.maghrib, 9, d.lead, d.suhoor);   // the time first: the calendar and the app are asked only when it is one of these minutes
-    if(ph){ h = hijriOf(hijriAt(new Date(now))); if(h.m !== 9 || clockOff()) ph = ''; }
-    if(!ph) for(const s of [d.lead && d.maghrib - d.lead*60000, d.suhoor && d.fajr - d.suhoor*60000]) if(s > now && s - now < 16000) IFT_T = setTimeout(iftarDraw, s - now + 20);
-  }
-  IFT_KEY = ph ? d.date + (ph === 'suhoor' ? 's' : '') : '';
-  if(ph && (IFT_KEY === IFT_SHUT || IFT_KEY === iftarKept())) ph = '';
-  if(!ph){ iftarHide(); return; }
-  if(ph !== IFT){
-    iftarBuild();
-    const w = iftarWords(ph, d, h), q = c => IFT_EL.querySelector(c), wx = document.getElementById('wx-temp');
-    IFT_EL.className = 'ift ' + ph + (LATIN ? ' lt' : '');
-    setText(q('.ift-d'), ar(h.d) + ' رمضان ' + ar(h.y));
-    setText(q('.ift-c'), CONFIG.city + (wx && wx.textContent ? SEP + wx.textContent : ''));
-    setText(q('.ift-l'), w.l); setText(q('.ift-a'), w.a);
-    IFT_EL.querySelectorAll('.ift-bx div').forEach((b, k) => { setText(b.firstChild, w.b[k][0]); setText(b.lastChild, w.b[k][1]); });
-    iftarFit();
-    IFT = ph;
-    document.documentElement.classList.add('iftar');
-    tickAdhanBar();
-  }
-  const card = !!(REM_NOW || DUA_NOW);   // a card over it had the keys: they are the countdown's again
-  if(!card && IFT_CARD !== 'mine'){ remNative('reminderShown', true); IFT_CARD = 'mine'; } else if(card) IFT_CARD = false;
-  if(ph === 'after'){ IFT_T = setTimeout(iftarDraw, Math.min(15000, d.maghrib + IFT_AFTER - now)); return; }
-  const to = ph === 'suhoor' ? d.fajr : d.maghrib;
-  iftarCells(ar(iftarDigits(iftarLeft(now, to), ph === 'last')));
-  IFT_T = setTimeout(iftarDraw, (to - now) % 1000 || 1000);
-}
-function iftarBuild(){
-  if(IFT_EL) return;
-  const el = document.createElement('div'), night = NIGHTS.find(x => x.u.indexOf('uqAUg1zvMXQ') >= 0);
-  el.className = 'ift';
-  el.innerHTML = '<div class="ift-sh"></div><div class="ift-tp"><b class="ift-d"></b><span class="ift-c"></span></div><p class="ift-l"></p><div class="ift-n"></div><p class="ift-a"></p><p class="ift-w"></p><div class="ift-bx">' + '<div><p></p><b></b></div>'.repeat(3) + '</div>';
-  setText(el.querySelector('.ift-w'), 'تقبّل الله');
-  if(night) el.style.backgroundImage = 'url("' + night.u + '")';
-  document.body.appendChild(IFT_EL = el);
-}
-function iftarCells(s){   // each digit in its own place; only one whose figure changed is written
-  const n = IFT_EL.querySelector('.ift-n');
-  if(n.children.length !== s.length) n.innerHTML = s.replace(/./g, c => c === ':' ? '<i class="c">:</i>' : '<i></i>');
-  for(let k = 0; k < s.length; k++) setText(n.children[k], s[k]);
-}
-function iftarFit(){   // a box's words on one line, smaller when they need it (English, a typed name)
-  IFT_EL.querySelectorAll('.ift-bx b').forEach(b => { b.style.fontSize = ''; const r = b.clientWidth / (b.scrollWidth || 1); if(r > 0 && r < 1) b.style.fontSize = 5 * r * .98 + 'vh'; });
-}
-function iftarHide(){
-  if(!IFT) return;
-  IFT = ''; IFT_CARD = false;
-  document.documentElement.classList.remove('iftar');
-  IFT_EL.remove(); IFT_EL = null;   // and its photo
-  if(!REM_NOW && !DUA_NOW) remNative('reminderShown', false);
-  tickAdhanBar();
-}
-function iftarKept(){ try{ return localStorage.getItem('iftarShut') || ''; }catch(e){ return ''; } }
-// Back closes it for the evening, here and on the home, and the screensaver stays; any other key is the screensaver's own (it ends, as always), and after the adhan it takes the line with it
-function iftarKey(k){
-  if(k === 'back' || IFT === 'after'){
-    IFT_SHUT = IFT_KEY;
-    try{ localStorage.setItem('iftarShut', IFT_KEY); }catch(e){}
-    remNative('iftarClosed', IFT_KEY);
-    iftarDraw();
-  }
-  return k === 'back';
+// ---- 4.5 «رمضان في البيت» (#iftar=15, #suhoor=30, #taraweeh=20:15): the countdown to the iftar. Its code and its look are src/iftar.js (dist/iftar.js), read only in Ramadan; without it nothing shows
+let IFTAR = null, IFTAR_ASKED = 0, IFTAR_SHUT = '';
+function iftarTick(){
+  if(IFTAR) return IFTAR.tick();
+  if(Math.abs(Date.now() - IFTAR_ASKED) < 300000 || hijriOf(hijriAt(new Date())).m !== 9) return;
+  IFTAR_ASKED = Date.now();
+  loadPart('iftar', () => { if(IFTAR) IFTAR.tick(); });
 }
 
 // ---- 4.4 «دعاء الوسيلة» (#duaadhan=1, an idea from 7APTX4869 #68): when the adhan is over, its dua on the reminder's card for a few minutes. The words are
@@ -7518,16 +7403,21 @@ function bootMatchPage(){
 let SPORTS = null;
 function loadSportsJs(){
   if(SPORTS || !(CONFIG.matchPage || CONFIG.cards.some(k => SPORT_KINDS.includes(k)) || (CONFIG.teamIds.length && _Q.get('ko') !== '0' && (CONFIG.widget || APP44)))) return;   // 4.5 «المباريات»: the honours
-  const stamp = document.querySelector('meta[name="urtv-build"]').content, f = document.documentElement.lang === 'en' ? 'sports-en.js' : 'sports.js';
+  loadPart('sports', () => {
+    if(SPORTS && CONFIG.matchPage){ mpRender(); return; }   // 4.5 the page of «المباريات» uses only its honours part (no card, no alert)
+    if(SPORTS){ renderPanel(false, ...SPORT_KINDS); if(MATCHES_LOADED) SPORTS.load(); }
+  });
+}
+function loadPart(part, then){   // a part of this page's code in a file of its own beside it: sports.js, 4.5 iftar.js
+  const mark = part.toUpperCase() + '_BUILD:' + document.querySelector('meta[name="urtv-build"]').content + ':', f = part + (document.documentElement.lang === 'en' ? '-en.js' : '.js');
   const urls = [f, 'file:///android_asset/' + f, 'file:///android_asset/web/' + f, 'https://raw.githubusercontent.com/tshi-dev/UrTV/master/dist/' + f];
   const next = i => {
     if(i >= urls.length) return;
     const x = new XMLHttpRequest(), fail = () => next(i + 1);
     x.onload = () => {
-      if(!x.responseText.includes('SPORTS_BUILD:' + stamp + ':')) return fail();   // another build's code: never run against this page
+      if(!x.responseText.includes(mark)) return fail();   // another build's code: never run against this page
       const sc = document.createElement('script'); sc.textContent = x.responseText; document.head.appendChild(sc);
-      if(SPORTS && CONFIG.matchPage){ mpRender(); return; }   // 4.5 the page of «المباريات» uses only its honours part (no card, no alert)
-      if(SPORTS){ renderPanel(false, ...SPORT_KINDS); if(MATCHES_LOADED) SPORTS.load(); }
+      then();
     };
     x.onerror = x.ontimeout = fail;
     try{ x.open('GET', urls[i]); x.timeout = 8000; x.send(); }catch(e){ fail(); }
@@ -7600,7 +7490,7 @@ function boot(){
   reportZone();
   setInterval(reportZone, 60*60*1000);
   setInterval(adhanLiveTick, CONFIG.lowram ? 15000 : 3000);
-  if(CONFIG.iftar || CONFIG.suhoor){ adhanLiveTick(); iftarDraw(); setInterval(() => { if(!IFT) iftarDraw(); }, 15000); }   // 4.5
+  if(CONFIG.iftar || CONFIG.suhoor){ adhanLiveTick(); iftarTick(); setInterval(iftarTick, 15000); }   // 4.5
   if(CONFIG.duaAdhan) setInterval(duaDraw, 15000);   // the prayer's time and the card's end, when the app does not answer
   if(REMS.length){ remDraw(); setInterval(remDraw, CONFIG.lowram ? 5000 : 1000); }
   if(CONFIG.seconds){   // the seconds turn on the second, not a drifting interval's moment
