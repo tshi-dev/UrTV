@@ -140,19 +140,24 @@ public final class HomeState {
 
     /** at the start of the home's process: ten minutes after the TV's start this start is a good one, key or no key */
     public static void startIsFineLater(final Context c) {
-        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { @Override public void run() { startIsFine(c); } }, Math.max(0, ShortStarts.LONG_ENOUGH_MS - SystemClock.elapsedRealtime()));
+        new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(new Runnable() { @Override public void run() { fine(c, false); } }, Math.max(0, ShortStarts.LONG_ENOUGH_MS - SystemClock.elapsedRealtime()));
     }
 
     private static volatile long okWritten = -2;
 
     /** a key came to one of our screens, or the TV is on long enough: this start is a good one. Cheap after the first time; written on a thread */
-    public static void startIsFine(final Context c) {
+    public static void startIsFine(final Context c) { fine(c, true); }
+
+    /** R-736: the page after short starts opened the TV's own home by itself: from here only a key makes this start a good one. A TV that is on for ten minutes with its own home says nothing about the remote on ours, and the next start would be dead again */
+    static void nobodyCame(Context c) { try { new FileStore(c).put(ShortStarts.ALONE_FILE, boot(c) + "\n"); } catch (java.io.IOException ignored) { } }
+
+    private static void fine(final Context c, final boolean key) {
         final Context app = c.getApplicationContext();
         if (okWritten != -2) return;
         okWritten = -1;
         new Thread(new Runnable() {
             @Override public void run() {
-                try { long b = boot(app); boolean was = heldStart(app); new FileStore(app).put(ShortStarts.OK_FILE, b + "\n"); okWritten = b; HomeDoor.refresh(app); if (was) { SetupHook.tellWatchNow(app); sa.urtv.home.Extras.trustChanged(app); } }
+                try { long b = boot(app); boolean was = heldStart(app); boolean good = key || number(new FileStore(app), ShortStarts.ALONE_FILE) != b; if (good) new FileStore(app).put(ShortStarts.OK_FILE, b + "\n"); okWritten = good ? b : -2; HomeDoor.refresh(app); if (was) { SetupHook.tellWatchNow(app); sa.urtv.home.Extras.trustChanged(app); } }
                 catch (Exception e) { okWritten = -2; }
             }
         }, "home-starts").start();
@@ -165,7 +170,7 @@ public final class HomeState {
     private static boolean heldStart(Context c) {
         try {
             FileStore f = new FileStore(c);
-            long boot = boot(c), ok = okBoot(f);
+            long boot = boot(c), ok = number(f, ShortStarts.OK_FILE);
             ShortStarts last = ShortStarts.parse(f.get(ShortStarts.FILE)), now = ShortStarts.at(last, ok, boot);
             if (now != last) f.put(ShortStarts.FILE, now.text());
             return now.held(ok);
@@ -174,5 +179,5 @@ public final class HomeState {
         }
     }
 
-    private static long okBoot(FileStore f) { try { return Long.parseLong(SetupHook.trim(f.get(ShortStarts.OK_FILE))); } catch (NumberFormatException e) { return -1; } }
+    private static long number(FileStore f, String file) { try { return Long.parseLong(SetupHook.trim(f.get(file))); } catch (NumberFormatException e) { return -1; } }
 }

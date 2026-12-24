@@ -1,15 +1,16 @@
 package sa.urtv.home.setup;
 
 import android.app.Activity;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
@@ -22,12 +23,26 @@ import sa.urtv.home.S;
 /**
  * 4.4: the plain page of the rescue, in the rescue's own process (no WebView, no photo, nothing of the home): «ريموتي ما يشتغل», the page after three short starts
  * (ShortStarts), and the one when the TV's own home did not open. Every button works with a mouse and with a remote. Nothing is switched without a press here.
+ *
+ * R-736: whoever has a dead remote can press nothing here. So with no key and no mouse for ALONE_S the page after short starts opens the TV's own home by itself, for this start of
+ * the TV only: no setting is changed and no failure is written. The page of a home that did not open tries it once more after AGAIN_S. Any key or touch ends the wait.
  */
 public final class RescueActivity extends Activity {
     public static final String WHY = "why", DEAD = "dead", STARTS = "starts", NO_STOCK = "no_stock", BUSY = "busy";
     static final int SETTLE_MS = 8_000;
+    static final int ALONE_S = 30, AGAIN_S = 10;
+    /** a home of the TV that falls down each time: not opened by itself for ever */
+    private static final int ALONE_TIMES = 5;
+    private static final long AGAIN_REST_MS = 10 * 60_000L;
 
     private TextView state;
+    private String why = "";
+    /** somebody is there: a key, a touch or a mouse that moved since the page was opened */
+    private boolean here, front;
+    /** seconds until the TV's own home is opened by itself; 0: nobody counts */
+    private int left;
+    private static int alone;
+    private static long againAt;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override protected void attachBaseContext(Context b) { S.reread(b); super.attachBaseContext(S.wrap(b)); }
@@ -45,14 +60,16 @@ public final class RescueActivity extends Activity {
 
     private void build() {
         S.reread(this);   // opened again in a process that stayed: today's language
+        sa.urtv.home.Digits.reread(this);
         handler.removeCallbacksAndMessages(null);
-        String why = String.valueOf(getIntent().getStringExtra(WHY));
+        here = false; left = 0;
+        why = String.valueOf(getIntent().getStringExtra(WHY));
         LinearLayout words = column(), buttons = column();
         Button back = button(S.t("رجّع الشاشة الأصلية"), v -> rescue()), ours = button(S.t("افتح تلفزيونك"), v -> openOurs());
         Button first;
         if (STARTS.equals(why)) {
             words.addView(text(S.t("انطفأ التلفزيون كذا مرة بعد ما اشتغل بشوي"), 30));
-            words.addView(text(S.t("إذا الريموت ما يشتغل مع تلفزيونك، رجّع الشاشة الأصلية من هنا. ما يتغير شيء إلا إذا ضغطت."), 17));
+            words.addView(text(S.t("إذا الريموت ما يشتغل مع تلفزيونك، رجّع الشاشة الأصلية من هنا. إعداداتك ما تتغير إلا إذا ضغطت."), 17));
             buttons.addView(ours); buttons.addView(back);
             first = ours;
         } else if (NO_STOCK.equals(why)) {
@@ -94,8 +111,61 @@ public final class RescueActivity extends Activity {
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        somebody();
         HomeState.startIsFine(this);   // a key came: this start of the TV is not a short one
         return super.dispatchKeyEvent(e);
+    }
+
+    @Override public boolean dispatchTouchEvent(MotionEvent e) { somebody(); return super.dispatchTouchEvent(e); }
+
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
+        int a = e.getActionMasked();
+        if (a != MotionEvent.ACTION_HOVER_ENTER && a != MotionEvent.ACTION_HOVER_EXIT) somebody();   // a pointer that only lies there enters the page by itself
+        return super.dispatchGenericMotionEvent(e);
+    }
+
+    @Override protected void onResume() { super.onResume(); front = true; waitAlone(); }
+
+    @Override protected void onPause() { front = false; left = 0; handler.removeCallbacks(tick); super.onPause(); }
+
+    private void somebody() {
+        here = true;
+        if (left == 0) return;
+        left = 0;
+        handler.removeCallbacks(tick);
+        state.setText("");
+    }
+
+    /** R-736: how long this page waits for somebody before it opens the TV's own home by itself; 0: it stays */
+    private int patience() {
+        if (STARTS.equals(why)) return alone < ALONE_TIMES ? ALONE_S : 0;
+        return NO_STOCK.equals(why) && (againAt == 0 || SystemClock.elapsedRealtime() - againAt > AGAIN_REST_MS) ? AGAIN_S : 0;
+    }
+
+    /** begins only when there is a home to open (asked on a thread) */
+    private void waitAlone() {
+        final int s = patience();
+        if (here || left > 0 || s == 0) return;
+        final Context app = getApplicationContext();
+        final String mine = why;
+        new Thread(() -> { if (HomeDoor.other(app) != null) runOnUiThread(() -> { if (front && !here && left == 0 && mine.equals(why) && !isFinishing()) { left = s; count(); } }); }, "rescue-other").start();
+    }
+
+    private final Runnable tick = () -> { left--; if (left > 0) count(); else openAlone(); };
+
+    private void count() {
+        String n = String.valueOf(left);
+        state.setText(left <= 2 ? S.t("نفتح الشاشة الأصلية…") : sa.urtv.home.Digits.of(left > 10 ? S.t("إذا ما ضغطت شيء، تفتح الشاشة الأصلية بعد %s ثانية", n) : S.t("إذا ما ضغطت شيء، تفتح الشاشة الأصلية بعد %s ثواني", n)));
+        handler.removeCallbacks(tick);
+        handler.postDelayed(tick, 1_000);
+    }
+
+    private void openAlone() {
+        final boolean starts = STARTS.equals(why);
+        if (starts) alone++; else againAt = SystemClock.elapsedRealtime();
+        final Context app = getApplicationContext();
+        new Thread(() -> { if (starts) HomeState.nobodyCame(app); Rescue.aside(app); Rescue.openStock(app); }, "rescue-alone").start();
+        handler.postDelayed(() -> { if (front && !here) state.setText(S.t("إذا ما ظهرت الشاشة الأصلية، اضغط إعدادات الشاشة الرئيسية واخترها.")); }, SETTLE_MS);
     }
 
     private void rescue() {
@@ -106,14 +176,11 @@ public final class RescueActivity extends Activity {
     }
 
     private void openStock() {
-        new Thread(() -> { final ComponentName s = HomeDoor.stock(getApplicationContext()); runOnUiThread(() -> { if (!isFinishing()) openStock(s); }); }, "rescue-stock").start();
-    }
-
-    private void openStock(ComponentName s) {
-        try {
-            if (s != null) { startActivity(HomeDoor.intent(s)); return; }
-        } catch (RuntimeException ignored) { }
-        state.setText(S.t("ما لقينا شاشة أصلية مفعّلة، افتح الإعدادات من زر الإعدادات في الريموت"));
+        final Context app = getApplicationContext();
+        new Thread(() -> {
+            new FileStore(app).drop(HomeDoor.TRIES);   // the person asks for it: a home that fell down before gets a new chance (PassRule.broken)
+            if (!Rescue.openStock(app)) runOnUiThread(() -> { if (!isFinishing()) state.setText(S.t("ما لقينا شاشة أصلية مفعّلة، افتح الإعدادات من زر الإعدادات في الريموت")); });
+        }, "rescue-stock").start();
     }
 
     /** our home as an app (no HOME in the intent, so it is never passed on) */

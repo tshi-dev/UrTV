@@ -26,6 +26,20 @@ check("the settings' row opens it through the setup screen", 'row("ريموتي 
 rescue = page[page.index("private void rescue()"):]
 check("the page changes nothing before its button is pressed", 'button(S.t("رجّع الشاشة الأصلية"), v -> rescue())' in page and page.count("HomeState.fail") == 1 and "HomeState.failByPerson(" in rescue)
 check("... and lives in the rescue's own process, closed to other apps", re.search(r'\.setup\.RescueActivity"\s+android:exported="false"[^>]*android:process=":rescue"', man) is not None)
+wait = page[page.index("private void waitAlone()"):page.index("private void rescue()")]
+check("R-736: three short starts and nobody presses anything: after thirty seconds the TV's own home opens by itself, and the page says so with the seconds; the first focus is the same as before",
+      "ALONE_S = 30, AGAIN_S = 10" in page and "if (STARTS.equals(why)) return alone < ALONE_TIMES ? ALONE_S : 0;" in page and 'S.t("إذا ما ضغطت شيء، تفتح الشاشة الأصلية بعد %s ثانية", n)' in page
+      and "handler.postDelayed(tick, 1_000);" in page and "if (left > 0) count(); else openAlone();" in page and "buttons.addView(ours); buttons.addView(back);\n            first = ours;" in page)
+some = page[page.index("private void somebody()"):page.index("private int patience()")]
+check("R-736: ... any key, touch or mouse move ends the wait, and so does another screen over the page", "somebody();\n        HomeState.startIsFine(this);" in page and "dispatchTouchEvent(MotionEvent e) { somebody();" in page
+      and "a != MotionEvent.ACTION_HOVER_ENTER && a != MotionEvent.ACTION_HOVER_EXIT) somebody();" in page and "left = 0;" in some and "handler.removeCallbacks(tick);" in some and "here = true;" in some
+      and "front = false; left = 0; handler.removeCallbacks(tick);" in page and "if (front && !here && left == 0 && mine.equals(why)" in wait)
+check("R-736: ... for this start only: nothing is switched and no failure is written; the add-on stands aside first; with no home of the TV and no fallback the page stays",
+      "Rescue.aside(app); Rescue.openStock(app);" in wait and wait.index("HomeDoor.other(app) != null") < wait.index("left = s;") and "HomeState.fail" not in wait and "SetupRecovery" not in wait and "HOME_WANTED" not in wait)
+check("R-736: the page of a home that did not open tries it once more after ten seconds, not again and again", "SystemClock.elapsedRealtime() - againAt > AGAIN_REST_MS) ? AGAIN_S : 0" in page and "else againAt = SystemClock.elapsedRealtime();" in wait)
+hs = read(L / "setup/HomeState.java")
+check("R-736: ten minutes of the TV's own home after that say nothing about our home's remote: only a key makes that start a good one, so the next dead start has the page at once",
+      "if (starts) HomeState.nobodyCame(app);" in wait and "fine(c, false); } }, Math.max(" in hs and "startIsFine(final Context c) { fine(c, true); }" in hs and "boolean good = key || number(new FileStore(app), ShortStarts.ALONE_FILE) != b; if (good) " in hs and "okWritten = good ? b : -2;" in hs)
 nudge = main[main.index("private void updateHomeNudge("):]
 check("the home: mouse moves and clicks are seen, a key of any kind ends it", "dispatchGenericMotionEvent(MotionEvent e) { mouseUsed(e);" in main and "dispatchTouchEvent(MotionEvent e) { mouseUsed(e);" in main
       and "if (!remoteKeyed) { remoteKeyed = true;" in main[main.index("public boolean dispatchKeyEvent(KeyEvent e)"):][:900])

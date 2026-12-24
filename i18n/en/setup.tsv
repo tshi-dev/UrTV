@@ -178,7 +178,10 @@ TCL: الإعدادات ← النظام ← حول ← إصدار نظام Andr
 رجّع الشاشة الأصلية	Bring back the TV's own home
 افتح تلفزيونك	Open UrTV
 انطفأ التلفزيون كذا مرة بعد ما اشتغل بشوي	The TV went off a few times soon after it started
-إذا الريموت ما يشتغل مع تلفزيونك، رجّع الشاشة الأصلية من هنا. ما يتغير شيء إلا إذا ضغطت.	If the remote does not work with UrTV, bring back the TV's own home from here. Nothing changes unless you press it.
+إذا الريموت ما يشتغل مع تلفزيونك، رجّع الشاشة الأصلية من هنا. إعداداتك ما تتغير إلا إذا ضغطت.	If the remote does not work with UrTV, bring back the TV's own home from here. Your settings do not change unless you press it.
+إذا ما ضغطت شيء، تفتح الشاشة الأصلية بعد %s ثانية	If you press nothing, the TV's own home opens in %s seconds
+إذا ما ضغطت شيء، تفتح الشاشة الأصلية بعد %s ثواني	If you press nothing, the TV's own home opens in %s seconds
+نفتح الشاشة الأصلية…	Opening the TV's own home…
 ما انفتحت الشاشة الأصلية للتلفزيون	The TV's own home did not open
 جرّب مرة ثانية، أو اختر الشاشة الرئيسية من إعدادات التلفزيون.	Try again, or choose the home screen in the TV's settings.
 ريموتك ما يشتغل؟	Is your remote not working?
