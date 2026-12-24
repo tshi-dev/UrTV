@@ -262,6 +262,12 @@ ok_branch = res.split("STATUS_SUCCESS) {")[1].split("} else {")[0]
 print(("PASS " if "new Thread(" in ok_branch and "installNext(app)" in ok_branch and "installNext(c);" not in ok_branch else "FAIL ")
       + "after an install went through, the next one starts on its own thread, after the receiver's answer is finished")
 print(("PASS " if re.search(r"public static synchronized void reset\(\) \{.*?why = \"\";", upd, re.S) else "FAIL ") + "reset() clears why too")
+ut = (launcher / "phone/UpdateText.java").read_text(encoding="utf-8")
+hint = ut.split("public static String hint(")[1].split("\n    }\n")[0]
+print(("PASS " if all(w in hint for w in ('case "network": return say.t(TRY_NET);', 'case "download": return say.t(TRY_LATER);', 'case "space": case "storage": return say.t(TRY_ROOM);', "default: return null;"))
+                 and not any(w in hint for w in ("blocked", "conflict", "incompatible", "other_key"))
+                 and "if (line == null) aiMessage();" in (launcher / "UpdateActivity.java").read_text(encoding="utf-8") else "FAIL ")
+      + "R-745: an update that failed says what the person can do with the remote (connect, make room, try again); the AI assistant line only where that does not help")
 pa = (launcher / "PhoneActivity.java").read_text(encoding="utf-8")
 print(("PASS " if "p.setMarginEnd(dp(10))" in pa and "p.rightMargin" not in pa else "FAIL ") + "the allow button's margin is on its end edge (the screen is pinned right-to-left)")
 inst_comments = [l for l in (ROOT / "optimize/install.sh").read_text(encoding="utf-8").split("\n") if l.lstrip().startswith("#")]

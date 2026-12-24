@@ -59,6 +59,7 @@ public class UpdateActivity extends Activity {
         S.n("تعذّر تنزيل ملف %s"),
         S.n("تعذّر تنزيل ملف التحديث"),
         S.n("التلفزيون غير متصل بالواي فاي أو الإيثرنت"),
+        S.n("وصّله بالإنترنت وجرّب مرة ثانية."), S.n("جرّب مرة ثانية بعد شوي."), S.n("احذف تطبيق ما تستخدمه وجرّب مرة ثانية."), S.n("جرّب مرة ثانية. وإذا تكرر، طفّ التلفزيون من الفيش وشغّله وجرّب."),
         S.n("المساحة ما تكفي على التلفزيون"),
         S.n("الملف لا يطابق توقيع التطبيق"),
         S.n("الملف ليس للتطبيق المطلوب"),
@@ -294,11 +295,11 @@ public class UpdateActivity extends Activity {
                 title(S.tv(UpdateText.NOT_DONE), RED);
                 col.addView(text(UpdateText.failedStep(S.tv(UpdateOrder.label(detail)), S::tv), 14, "Regular", DIM, Dir.start()), right(dp(14)));
                 reasonLine(extra, "");
-                aiMessage();
+                nextLine(extra);
                 return checkButton();
             default:   // "cannot", and anything this screen doesn't know: what failed when known (R-288), then the AI assistant line
                 reasonLine(detail, extra);
-                aiMessage();
+                nextLine(detail);
                 return checkButton();
         }
     }
@@ -307,6 +308,13 @@ public class UpdateActivity extends Activity {
     private void reasonLine(String word, String file) {
         String line = UpdateText.reason(word, file, S::tv);
         if (line != null) col.addView(text(line, 17, "Medium", RED, Dir.start()), right(dp(8)));
+    }
+
+    /** R-745: what to do now: something the person can do here, else the AI assistant line */
+    private void nextLine(String word) {
+        String line = UpdateText.hint(word, S::tv);
+        if (line == null) aiMessage();
+        else col.addView(text(line, 17, "Medium", TEXT, Dir.start()), right(dp(18)));
     }
 
     /** The message that sends the owner to their AI assistant, with the repository address small under it. */

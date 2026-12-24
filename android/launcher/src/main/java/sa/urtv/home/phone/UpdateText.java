@@ -80,6 +80,21 @@ public final class UpdateText {
         }
     }
 
+    public static final String TRY_NET = "وصّله بالإنترنت وجرّب مرة ثانية.", TRY_LATER = "جرّب مرة ثانية بعد شوي.", TRY_ROOM = "احذف تطبيق ما تستخدمه وجرّب مرة ثانية.",
+            TRY_PLUG = "جرّب مرة ثانية. وإذا تكرر، طفّ التلفزيون من الفيش وشغّله وجرّب.";
+
+    /** R-745: what the person can do about it, with the remote alone; null: nothing (the AI assistant line). «Updating from the TV does not work here» stood under «not connected» too */
+    public static String hint(String why, Say say) {
+        if (why == null) return null;
+        switch (why) {
+            case "network": return say.t(TRY_NET);
+            case "download": return say.t(TRY_LATER);
+            case "space": case "storage": return say.t(TRY_ROOM);
+            case "unreadable": case "exception": case "nothing": case "record": return say.t(TRY_PLUG);
+            default: return null;
+        }
+    }
+
     public static String failedStep(String stepLabel) { return failedStep(stepLabel, ARABIC); }
     public static String failedStep(String stepLabel, Say say) { return say.t(FAILED_STEP, stepLabel); }
 
