@@ -9,9 +9,10 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 /**
- * The start of the screensaver page, the same for the dream (ScreenDream) and for the app's own page (MainActivity): the window gets its content at once (the last picture of
- * the page, SaverSnapshot, or the ground colour), the first frame is drawn, and only AFTER it the WebView is created (0.8 to 2.7 s on a cold start, all on the main thread),
- * put under the picture; the picture fades when the page has painted. One log line each (tag UrTVSaver, «snapshot: ...») says what was found, when the first frame was
+ * The start of the screensaver page, the same for the dream (ScreenDream) and for the app's own page (MainActivity): the window gets its content at once (the opening:
+ * a soft picture and the real clock, SaverOpening, R-757; where it has no clock to draw, the last picture of the page if it was made in this very minute, SaverSnapshot), the
+ * first frame is drawn, and only AFTER it the WebView is created (0.8 to 2.7 s on a cold start, all on the main thread),
+ * put under them; they fade when the page says it is finished. One log line each (tag UrTVSaver, «snapshot: ...») says what was found, when the first frame was
  * drawn, how long the view took and when the page was live.
  */
 final class SaverStart {
@@ -38,25 +39,28 @@ final class SaverStart {
         new Thread(() -> {
             final Bitmap last = SaverSnapshot.load(c, url, dm.widthPixels, dm.heightPixels);
             final String why = SaverSnapshot.why(c, url, dm.widthPixels, dm.heightPixels);
-            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> { if (host.alive()) show(host, url, afterContent, t0, dm, last, why); });
+            final SaverOpening.Seen seen = SaverOpening.load(c, url, dm.widthPixels, dm.heightPixels);
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> { if (host.alive()) show(host, afterContent, t0, seen, last, why); });
         }, "saver-picture").start();
     }
 
-    private static void show(final Host host, final String url, final Runnable afterContent, final long t0, android.util.DisplayMetrics dm, final Bitmap last, final String why) {
+    private static void show(final Host host, final Runnable afterContent, final long t0, SaverOpening.Seen seen, final Bitmap last, final String why) {
         final Context c = host.context();
         final FrameLayout box = new FrameLayout(c);
         box.setBackgroundColor(0xFF040E09);
         final ImageView cover = new ImageView(c);
         cover.setScaleType(ImageView.ScaleType.FIT_XY);
-        if (last != null) { cover.setImageBitmap(last); box.addView(cover, new FrameLayout.LayoutParams(-1, -1)); }
+        final SaverOpening opening = new SaverOpening(c, seen);
+        box.addView(opening, new FrameLayout.LayoutParams(-1, -1));
+        final boolean coverOn = last != null && !opening.hasClock();   // the opening's clock goes on, a picture's stands still
+        if (coverOn) { cover.setImageBitmap(last); box.addView(cover, new FrameLayout.LayoutParams(-1, -1)); }
         android.util.Log.i("UrTVSaver", "snapshot: " + why + (last != null ? ", decoded " + last.getWidth() + "x" + last.getHeight() : "") + ", ready at " + (android.os.SystemClock.elapsedRealtime() - t0) + " ms");
         host.setContent(box);
         if (afterContent != null) afterContent.run();
-        final boolean coverOn = last != null;
         box.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override public boolean onPreDraw() {
                 box.getViewTreeObserver().removeOnPreDrawListener(this);
-                android.util.Log.i("UrTVSaver", "snapshot: first frame (" + (coverOn ? "the picture" : "the ground colour") + ") at " + (android.os.SystemClock.elapsedRealtime() - t0) + " ms; the page's view is created next");
+                android.util.Log.i("UrTVSaver", "snapshot: first frame (" + (coverOn ? "the picture" : opening.hasClock() ? "the opening, with its clock" : "the opening") + ") at " + (android.os.SystemClock.elapsedRealtime() - t0) + " ms; the page's view is created next");
                 box.post(() -> addPage(host, box, cover, coverOn, t0));   // after the frame, not before it
                 return true;
             }
@@ -69,7 +73,7 @@ final class SaverStart {
         final WebView page;
         try { page = host.createPage(); }
         catch (RuntimeException | LinkageError | OutOfMemoryError e) { host.noPage(e); return; }   // 4.4 R-720: the TV's WebView is missing, off or being updated; it took the whole app down
-        box.addView(page, 0, new FrameLayout.LayoutParams(-1, -1));   // under the picture
+        box.addView(page, 0, new FrameLayout.LayoutParams(-1, -1));   // under the opening
         android.util.Log.i("UrTVSaver", "snapshot: the page's view created in " + (android.os.SystemClock.elapsedRealtime() - c0) + " ms");
         if (!coverOn) return;
         final long since = android.os.SystemClock.elapsedRealtime(), shownAt = System.currentTimeMillis();

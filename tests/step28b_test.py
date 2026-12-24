@@ -119,7 +119,7 @@ mt = text(HOME / "MatchesActivity.java")
 sv = text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/ScreenView.java")
 check("32: the matches page opens in its own ground (the soft dark #1E2126 or sand, as the home's look) in the view and the window, and is shown only once its first frame is painted (visual-state callback, 2 s fallback)",
       "final boolean dark = cfg.pagesDark || !GlassSource.light(this);" in mt and "dark ? Color.rgb(0x1E, 0x21, 0x26)" in mt and "getWindow().setBackgroundDrawable" in mt and "web.setAlpha(0f);" in mt and "postVisualStateCallback" in mt and "web.postDelayed(reveal, 1500)" in mt)
-check("32: the screensaver's page is shown only once painted, on a dream window of its own ground", "if (hold) w.setAlpha(0f);" in sv and "postVisualStateCallback" in sv
+check("32: the screensaver's page is shown only once painted, on a dream window of its own ground", "if (screen) w.setAlpha(0f);" in sv and "postVisualStateCallback" in sv
       and "0xFF040E09" in text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/ScreenDream.java"))
 
 # step 33

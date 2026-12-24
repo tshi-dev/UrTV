@@ -41,6 +41,24 @@
   body{opacity:0;animation:reveal .3s 2.5s forwards}
   html.ready body{opacity:1;animation:none;transition:opacity .3s ease}
   @keyframes reveal{to{opacity:1}}
+  /* 4.4 R-757 the opening (the owner: the first seconds looked like a page that loads): in the app the screen starts with a soft picture and the real clock, drawn by the
+     app (SaverOpening), until this page says it is finished (opened()). The photo comes in under it, sharp, the clock already in its place, then the day, the cards and the
+     lines below, one after the other. html.opens is there from boot() until they are in; a panel that has nothing to say yet is not there (.wait) */
+  html.opens body{opacity:1;animation:none;transition:none}
+  html.opens .dimmer{transition:none}
+  html.opens:not(.in) .dates,html.opens:not(.in) .markets,html.opens:not(.in) .subline,html.opens:not(.in) .mid > .week,html.opens:not(.in) .bottom,html.opens:not(.in) body > [class^="sd-"]:not(.sd-fg):not(.sd-vig){opacity:0}
+  @keyframes soft{from{opacity:0}}
+  html.opens.in .dates,html.opens.in .subline,html.opens.in body > [class^="sd-"]:not(.sd-fg):not(.sd-vig){animation:soft .8s .5s ease-out backwards}
+  html.opens.in .markets{animation:soft .8s .65s ease-out backwards}
+  html.opens.in .mid > .week{animation:soft .8s .8s ease-out backwards}
+  html.opens.in .bottom{animation:soft .8s 1s ease-out backwards}
+  html.lowram.opens.in *{animation:none!important}   /* a weak TV: all of it at once, under the app's one fade */
+  html.fresh .markets,html.fresh .mk,html.fresh .week,html.fresh .p-match{transition:opacity .7s ease-out}
+  html.fresh .wait{opacity:0}
+  /* the weather's lines have their room before the weather is here: the clock and the cards went down a step when it came */
+  html.wxroom .wxline{min-height:1.3em}
+  html.wxroom .wxsrc:empty,html.wxroom .wxmore[hidden]{display:block}
+  html.wxroom .wxsrc:empty::before,html.wxroom .wxmore[hidden]::before{content:'\00a0'}
   /* card-only mode for the launcher */
   html.widget,html.widget body{background:transparent}
   html.widget .photo,html.widget .veil,html.widget .grain,html.widget .top-veil,html.widget .bottom-veil,
@@ -219,6 +237,9 @@
     background-repeat:no-repeat;
     transform:scale(1.03);   /* edges stay covered while it settles */
   }
+  .photo-was{position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;background-size:cover;background-position:center 26%;background-repeat:no-repeat;transition:opacity 1.1s ease}
+  .photo-was.go{opacity:0}
+  .photo-was::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:#000;opacity:calc(1 - (1 - var(--pdim,0)) * (1 - var(--walldim,0)))}
   /* each photo's darkness as a plain black layer: same look as filter:brightness, nothing to recompute */
   .photo::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:#000;opacity:calc(1 - (1 - var(--pdim,0)) * (1 - var(--walldim,0)))}   /* «تعتيم الخلفية»: 0 leaves the photo's own dimming exactly as it was */
   .veil{
@@ -354,7 +375,7 @@
   .week li.hrs .hc b{font-weight:400;font-size:.84em;color:#E2DACA;white-space:nowrap}
   .week li.hrs .hc svg,.week li.fc .wxi svg{width:1.7em;height:1.7em;fill:none;stroke:var(--gold-3);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
   .week li.hrs .hc i{font-style:normal;font-variant-numeric:tabular-nums;font-size:1.2em;font-weight:500;color:#FFF;white-space:nowrap}
-  .wxi{align-self:center}.wxi svg{width:1em;height:1em}
+  .wxi{align-self:center}.wxi svg{width:1em;height:1em;display:block;fill:none;stroke:var(--gold-3);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   /* «الصلوات في صف»: the five prayers side by side, the next one lit */
   .week li.prow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3em;white-space:normal;border-bottom:none;padding:.9vh 0 .3vh;text-align:center;align-items:stretch}
   .week li.prow .pc{display:flex;flex-direction:column;align-items:center;gap:.3em;padding:.55em .1em;border-radius:.7em;min-width:0}
@@ -5648,10 +5669,74 @@ let REVEALED = false;
 function reveal(){
   if(REVEALED) return;
   REVEALED = true;
-  // fonts may still be arriving (tv.html loads them as files): wait for them, briefly
+  // fonts may still be arriving (tv.html loads them as files): wait for them, briefly (under the app's opening nobody sees the wait)
   const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  Promise.race([fonts, new Promise(r => setTimeout(r, 800))])
-    .then(() => document.documentElement.classList.add('ready'));
+  Promise.race([fonts, new Promise(r => setTimeout(r, OPENS ? 3000 : 800))])
+    .then(() => { document.documentElement.classList.add('ready'); if(OPENS) opened(); });
+}
+
+// ---- 4.4 R-757 the opening: the app covers this page with a soft picture and the real clock (SaverOpening) until the page says it is finished
+let OPENS = false;   // boot(): the full screensaver, in an app that asks for it
+const OPEN_LAST_MS = 9000, FRESH_MS = 8000;   // no photo at all by then (photoGuard is at 8 s): finished as it is; how long a panel without its data stays away before it says so
+const LOADING = 'جاري التحميل…';
+function openingStart(){
+  OPENS = true;
+  document.documentElement.classList.add('opens', 'fresh', ...(CONFIG.wxAt === 'off' ? [] : ['wxroom']));
+  setTimeout(reveal, OPEN_LAST_MS);
+  waitLook();
+  const look = setInterval(waitLook, 250);
+  setTimeout(() => { clearInterval(look); if(!sdText('wx-temp')) document.documentElement.classList.remove('wxroom'); document.querySelectorAll('.wait').forEach(e => e.classList.remove('wait')); setTimeout(() => document.documentElement.classList.remove('fresh'), 900); }, FRESH_MS);
+}
+// what has nothing to say yet is not on the screen: a heading over «جاري التحميل…», the weather's place with no weather
+function waitLook(){
+  document.querySelectorAll('.mid > .week, .p-match').forEach(e => e.classList.toggle('wait', e.textContent.includes(LOADING)));
+  const m = document.querySelector('.markets');
+  if(m) m.classList.toggle('wait', !sdText('wx-temp') && CONFIG.wxAt !== 'off');
+  document.querySelectorAll('.markets .mk').forEach(e => e.classList.toggle('wait', ![...e.querySelectorAll('.delta')].some(d => !d.hidden && d.textContent)));   // the markets' names alone say nothing
+}
+async function opened(){
+  const ph = document.querySelector('.photo'), url = (/url\(["']?(.*?)["']?\)$/.exec(ph.style.backgroundImage) || [])[1] || '', wait = ms => new Promise(r => setTimeout(r, ms));
+  try{ if(url){ const i = new Image(); i.src = url; await Promise.race([i.decode(), wait(1500)]); } }catch(e){}
+  await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), wait(300)]);   // a view that is not drawn yet may get no frames
+  let clock = '';
+  try{ clock = clockPlace(); }catch(e){}
+  const dark = 1 - (1 - (+ph.style.getPropertyValue('--pdim') || 0)) * (1 - CONFIG.wallDim / 100), veil = document.querySelector('.veil');
+  document.documentElement.classList.add('in');
+  setTimeout(() => document.documentElement.classList.remove('opens', 'in'), 3000);
+  try{ window.UrtvNative.pageReady(clock, url, dark.toFixed(2), !!veil && getComputedStyle(veil).display !== 'none'); }catch(e){}
+}
+// where the clock stands, so the app draws the next start's at the same place before this page runs (OpenClock.java reads it): parts of the screen's width (x) and height (the rest).
+// «c» or «r» (centred, or held at its right end), that x, what follows the last digit, the letters; then size, baseline and colour of «ص», the digits and the colon; then every
+// letter with its left edge. The dial: «h», its centre and radius
+function clockPlace(){
+  const W = innerWidth, H = innerHeight, box = e => e.getBoundingClientRect(), f = v => (+v.toFixed(5)).toString(), el = q => document.querySelector(q);
+  if(HANDS){ const r = box(HANDS.box); return ['h', f((r.left + r.right) / 2 / W), f((r.top + r.bottom) / 2 / H), f(r.width / 2 / H)].join(','); }
+  const clock = el('.clock'), ap = el('#ck-ap'), sep = el('.clock .sep'), hour = el('#ck-h'), digits = [...document.querySelectorAll('#ck-h i')], mins = [...document.querySelectorAll('#ck-m i')];
+  const look = e => {
+    const s = getComputedStyle(e), p = document.createElement('span');
+    p.style.cssText = 'display:inline-block;width:0;height:0';
+    e.appendChild(p);
+    const y = box(p).bottom;
+    p.remove();
+    const c = (s.color.match(/[\d.]+/g) || [255, 255, 255]).map(Number), a = (c.length > 3 ? c[3] : 1) * s.opacity;
+    return [f(parseFloat(s.fontSize) / H), f(y / H), a ? [a * 255, c[0], c[1], c[2]].map(v => Math.round(v).toString(16).padStart(2, '0')).join('') : 'ffffffff'].join(',');   // glass digits show the photo: white until they do
+  };
+  const cs = getComputedStyle(clock), face = /ThmanyahDisplay/.test(cs.fontFamily.split(',')[0]) ? 'ThmanyahDisplay-Bold' : 'Thmanyah-' + (cs.fontWeight < 400 ? 'Light' : cs.fontWeight < 500 ? 'Regular' : 'Medium');
+  const shown = getComputedStyle(ap).display !== 'none', letters = [...(shown ? [ap] : []), ...digits, sep, ...mins].sort((a, b) => box(a).left - box(b).left);   // in English the word is at the other end
+  const c = box(clock), last = box(letters[letters.length - 1]), right = CONFIG.design === 'frame' || CONFIG.design === 'info' && CONFIG.clockSize !== 'large';
+  return [[right ? 'r' : 'c', f((right ? c.right : (c.left + c.right) / 2) / W), f((c.right - last.right) / W), face].join(','),
+    look(shown ? ap : hour), look(hour), look(sep), ...letters.map(e => e.textContent + ',' + f((box(e).left + (parseFloat(getComputedStyle(e).paddingLeft) || 0)) / W))].join(';');
+}
+
+// one photo gives way to the next softly (it was a cut): the old one stays over the new for a second and fades. Not on a weak TV: two full pictures at once
+function photoOver(ph){
+  if(!PAGE_FULL || CONFIG.lowram || !ph.style.backgroundImage || !document.documentElement.classList.contains('ready')) return;
+  const old = ph.cloneNode(false);
+  old.classList.remove('photo'); old.classList.add('photo-was');
+  old.style.transform = getComputedStyle(ph).transform;
+  ph.insertAdjacentElement('afterend', old);
+  setTimeout(() => old.classList.add('go'), 60);
+  setTimeout(() => old.remove(), 1400);
 }
 
 function showBackground(url, b){
@@ -5660,6 +5745,7 @@ function showBackground(url, b){
   if(!ph) return;
   const next = "url('" + url + "')";
   if(ph.style.backgroundImage === next) return;   // same photo: no reload, no new movement
+  photoOver(ph);
   ph.style.backgroundImage = next;
   ph.style.setProperty('--pdim', (1 - (b.d || 0.95)).toFixed(2));   // --pdim, never --dim: --dim is a COLOUR on :root, and a colour read as an opacity is invalid, which means 1 (a solid black photo)
   ph.classList.remove('settle'); void ph.offsetWidth; ph.classList.add('settle');
@@ -5843,7 +5929,7 @@ function applyBackground(force){
     // doesn't flash a bundled photo first; slow network → bundled one, swapped when the hosted one arrives.
     let done = false;
     const fallback = () => { if(!done && !document.querySelector('.photo').style.backgroundImage) showBackground(local.u, local); };
-    const t = setTimeout(fallback, 1200);
+    const t = setTimeout(fallback, OPENS ? 3000 : 1200);   // the opening is up: a little longer, rather than one photo and then another
     const img = new Image();
     img.onload = () => { done = true; clearTimeout(t); if(NIGHT_ON === night) showBackground(url, b); };
     img.onerror = () => { photoLog('hosted', url); clearTimeout(t); fallback(); done = true; };
@@ -7237,6 +7323,7 @@ function boot(){
   if(CONFIG.football){ bootFootball(); loadSportsJs(); return; }
   if(CONFIG.widget){ bootWidget(); loadSportsJs(); return; }
   PAGE_FULL = true;   // the full screensaver only: the other layouts left above (review F5)
+  if(window.UrtvNative && window.UrtvNative.pageReady) openingStart();   // R-757: an app that covers the start until the page says it is finished
   buildCards();
   loadSportsJs();
   if(document.fonts) document.fonts.ready.then(() => {   // widths change once the fonts are in
@@ -7288,7 +7375,7 @@ function boot(){
   renderPanel(false, ...CARD_KINDS.filter(k => k !== 'shows'));   // shows: its own data arrives with prayers, weather, matches
   if(NEEDS_MATCHES) loadMatches();
   loadPrayers(); if(USES('shows')) loadWeek(); loadWeather(); loadTafsir();
-  applyNight(); pixelShift();
+  applyNight(); if(!OPENS) pixelShift();   // the opening's clock and the page's stand at one place
 
   nowPlayingTick();
   setInterval(nowPlayingTick, 60*1000);

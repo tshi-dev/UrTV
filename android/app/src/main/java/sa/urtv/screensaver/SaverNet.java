@@ -102,7 +102,12 @@ final class SaverNet {
         if (!on) return;
         int what = rule.look(SystemClock.uptimeMillis());
         if (what == SaverNetRule.UNCOVER) { android.util.Log.i("UrTVSaver", "net: the page is there, the plain clock goes"); uncover(); }
-        if (what == SaverNetRule.COVER) { android.util.Log.w("UrTVSaver", "net: no page in time, the plain clock over it"); cover(); }
+        if (what == SaverNetRule.COVER) {
+            SaverOpening o = SaverOpening.over(host.page());   // R-757: the opening has the real clock on a picture: better than the plain one while the page may still come
+            boolean stands = o != null && o.hasClock();
+            android.util.Log.w("UrTVSaver", "net: no page in time, " + (stands ? "the opening with its clock stands" : "the plain clock over it"));
+            if (!stands) cover();
+        }
         if (what == SaverNetRule.AGAIN) { android.util.Log.w("UrTVSaver", "net: the page is silent, away with it"); cover(); host.again(); }
     }
 
