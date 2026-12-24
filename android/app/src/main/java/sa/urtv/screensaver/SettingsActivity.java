@@ -690,7 +690,7 @@ public class SettingsActivity extends Activity {
         row("المناسبة القادمة", prefs.occasion() ? "ظاهرة، كم باقي على رمضان والأعياد" : "مخفية، كم باقي على رمضان والأعياد", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setOccasion(!prefs.occasion()); render(); } });
         // 4.5 «تهنئة العيد»: the home's own page (its switch, the day of the Eid, the greeting as it will be)
-        row("تهنئة العيد", EidMask.on(this) ? "مفعّلة، ليلة العيد وأيامه" : "متوقفة، ليلة العيد وأيامه", R.drawable.ic_eid,
+        row("تهنئة العيد", EidMask.on(this) ? "مفعّل، ليلة العيد وأيامه" : "متوقف، ليلة العيد وأيامه", R.drawable.ic_eid,
             new Runnable() { public void run() { openHomePage("EidActivity"); } });
         // 4.4 «صور ليلية»: dark pictures and soft words from Isha to Fajr, on the home and the screensaver, in place of the dimming (NightPics)
         if (prefs.nightPics()) OwnDark.soon(this, () -> runOnUiThread(() -> { if (!isDestroyed()) render(); }));
