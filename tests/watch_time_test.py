@@ -30,7 +30,7 @@ check("the control centre's first button opens the one sheet, and nothing new is
 check("a timer that ran in the version before goes on", 'getLong("end", 0)' in watch and "SleepWindow.running(end" in watch)
 
 # the PIN
-check("no PIN is asked for a grown-ups' time (but in kids mode, where the grown-ups' bedtime is not theirs to move), and always for the children's", "if (over || !WatchTime.kids(this) && !(KidsNow.on(this) && Parental.pin(this).isSet())) go.run();" in sheet and "else Parental.confirm(this, adhan" in sheet)
+check("no PIN is asked for a grown-ups' time (but where the TV is the children's: the grown-ups' bedtime is not theirs to move), and always for the children's", "if (over || !WatchTime.kids(this) && !WatchTime.theirs(this)) go.run();" in sheet and "KidsDay.theirs(day, now(c))" in watch and "else Parental.confirm(this, adhan" in sheet)
 check("after the end the PIN comes before the sheet", "if (over) Parental.confirm(this, adhan, WatchWords.NAME, this::draw, this::finish);" in sheet)
 go = body(sheet, "private void start(int minutes)")
 check("R-803: a new children's time asks the PIN where the TV is theirs, both ways of choosing it", "if (WatchTime.asks(this, minutes, at, kids)) Parental.confirm(this" in go and sheet.count("WatchTime.start(") == 1 and sheet.count("WatchTime.startUntil(") == 1

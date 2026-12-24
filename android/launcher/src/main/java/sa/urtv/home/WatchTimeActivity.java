@@ -399,9 +399,9 @@ public class WatchTimeActivity extends Activity {
         finish();
     }
 
-    /** the children's time: the family PIN first (it was asked already when the time was over); a grown-ups' time asks nothing */
+    /** the children's time: the family PIN first (it was asked already when the time was over); a grown-ups' time asks nothing, where the TV is theirs */
     private void parent(Runnable go) {
-        if (over || !WatchTime.kids(this) && !(KidsNow.on(this) && Parental.pin(this).isSet())) go.run();   // in kids mode a bedtime of the grown-ups' is not the children's to move either
+        if (over || !WatchTime.kids(this) && !WatchTime.theirs(this)) go.run();   // in kids mode, or under their day, a bedtime of the grown-ups' is not the children's to move either: stopping it would end their day too
         else Parental.confirm(this, adhan, WatchWords.NAME, go, () -> { });
     }
 

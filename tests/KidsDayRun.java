@@ -309,6 +309,11 @@ public final class KidsDayRun {
         KidsDay.begin(t.d, t.s, t.now());
         t.look();
         check("the clock moved by hand and a new time started: no new day", t.s.clock.at == at && t.d.ends == ends && t.used() >= 49 * MIN);
+        t = new Tv(5, 16, 0).started(60).pass(10 * MIN);
+        WatchRule.start(t.s, t.now(), 180, false);
+        t.look().saver = true;
+        t.look();
+        check("our screensaver on, a grown-ups' time under their day: the TV is still theirs, stopping it asks the PIN", !t.s.kids && t.left() > 0 && KidsDay.theirs(t.d, t.now()));
     }
 
     static void together() {

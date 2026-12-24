@@ -239,6 +239,7 @@ final class KidsDay {
         if (Math.abs(moved) <= WatchClock.JUMP) return;
         if (d.grown > 0) d.grown += moved;
         if (d.first > 0) d.first += moved;
+        if (d.seen > 0) d.seen += moved;
         place(d, s.clock.at, n.zone);
     }
 

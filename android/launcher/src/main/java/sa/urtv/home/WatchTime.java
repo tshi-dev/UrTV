@@ -209,6 +209,9 @@ final class WatchTime {
         return s.end == 0 ? 0 : WatchRule.left(s, now(c));
     }
 
+    /** the TV is the children's now: kids mode is on, or their daily time holds, also while it stands still (the screen was off, our screensaver came) and a grown-ups' one runs under it */
+    static synchronized boolean theirs(Context c) { state(c); return KidsDay.theirs(day, now(c)); }
+
     /** the family PIN keeps it: adding and stopping ask it */
     static synchronized boolean kids(Context c) {
         WatchRule.State s = state(c);
