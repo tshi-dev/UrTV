@@ -47,6 +47,9 @@ the phone page's key, «مركز التحكم» the control centre's row that op
      القيم المقبولة: on|off
    مثال للوكيل: optimize/saver.sh adhanlead 15  (or `10`, the default)
      القيم المقبولة: 10|15
+—— رمضان في البيت [الرئيسية وشاشة التوقف]
+   مثال للوكيل: optimize/saver.sh iftar 15  (`off`, `5`, `10`, `15` = the default, `20`, `30`)
+     القيم المقبولة: off|5|10|15|20|30
 —— صوتياتي [كل التلفزيون]
    مثال للوكيل: optimize/music.sh adhan add FILE
 —— دعاء الوسيلة [الرئيسية وشاشة التوقف]
