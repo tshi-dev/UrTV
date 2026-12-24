@@ -101,6 +101,22 @@ for (const [w, h] of [[1920, 1080], [1280, 720]]) for (const [at, hash, n] of [[
   r = await open(at, hash, { en: true, width: w, height: h, shot: `page-en-${n}-${h}`, name: 'Abu Fahd' });
   check(`English ${h}, ${n}: said whole, in English, nothing cut`, r.up && !/[\u0600-\u06FF]/.test(r.over + r.title + r.under + r.date + r.next + r.clock) && !r.bad.length && !r.errors.length, J(r));
 }
+// the parapet's gold dots stand inside its points, as on the home (EidScreen.dots) and in the drawing he approved, never in the gaps between them (R-843)
+const dots = p => p.evaluate(() => { const s = document.querySelector('.eid svg'), all = [...s.querySelectorAll('path')], gold = all.filter(x => /^#(C98A2B|EBC77F)$/i.test(x.getAttribute('fill'))), wall = all.filter(x => !gold.includes(x));
+  const at = (x, y) => Object.assign(s.createSVGPoint(), { x, y }); let out = 0;
+  for (const g of gold) { const b = g.getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2; for (const [x, y] of [[cx, b.y], [b.x, cy], [b.x + b.width, cy], [cx, b.y + b.height]]) if (!wall.some(w => w.isPointInFill(at(x, y)))) out++; }
+  return { gold: gold.length, points: wall.length, out }; });
+for (const at of ['2027-03-09T10:05', '2027-03-09T19:05']) {
+  r = await open(at, '', { then: dots });
+  check('a gold dot inside every point of the parapet, none in the gaps', r.up && r.more.points === 21 && r.more.gold === 21 && r.more.out === 0, J(r.more));
+}
+// with the 24-hour clock nothing follows the figures: the clock ends where the date over it ends (R-850)
+const ends = p => p.evaluate(() => { const q = s => document.querySelector(s), t = document.createRange(); t.selectNodeContents(q('.eid-clock span')); const d = document.createRange(); d.selectNodeContents(q('.eid-date'));
+  const a = t.getBoundingClientRect(), b = d.getBoundingClientRect(); return document.documentElement.lang === 'en' ? a.right - b.right : a.left - b.left; });
+for (const en of [false, true]) {
+  r = await open('2027-05-17T10:05', '&clock=24', { en, then: ends });
+  check(`the 24-hour clock stands at the page's own edge${en ? ', English' : ''}`, r.up && Math.abs(r.more) <= 2, J(r.more));
+}
 r = await open('2027-03-08T21:40', '&eidsaid=2027-03-09', { width: 1280, height: 720, shot: 'page-fitr-eve-720' });
 check('Arabic at 1280 x 720 too', r.up && !r.bad.length, J(r.bad));
 r = await open('2027-03-09T10:05', '&lowram=1&own=4&ownmode=only', { name: 'عائلة عبدالرحمن بن عبدالله' });

@@ -160,7 +160,7 @@ abstract class MiniPage extends Activity {
         }
 
         private void dress(boolean has) {
-            setBackground(GlassPaint.fill(MiniPage.this, has ? look.focus : within ? PageVeil.raised(look) : rest(), 11, 0));
+            setBackground(GlassPaint.fill(MiniPage.this, has ? look.focus : within ? PageVeil.within(look) : rest(), 11, 0));
             label.setTextColor(has ? look.onFocus : look.text);
             sw.off = (has ? look.onFocus : look.text) & 0xFFFFFF | 0x47000000;
             sw.invalidate();
