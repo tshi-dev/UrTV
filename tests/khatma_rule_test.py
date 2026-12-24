@@ -201,7 +201,9 @@ with tempfile.TemporaryDirectory() as tmp:
     fresh(["a,b;c~d"]); part(1, "f", "d1"); part(2, "f", "d0")
     check("a name with the card's own signs does not break it, a part with no name says none", un(ask("card")) == "2;;;a%2Cb%3Bc%7Ed~1~1~d", un(ask("card")))
     for i in range(3, 31): part(i, "f", "d0")
-    check("a finished khatma: its day, and nobody's name", un(ask("card")) == f"30;;{DAY};", un(ask("card")))
+    check("a finished khatma: its day, nobody's name, and that its end was not seen yet", un(ask("card")) == f"30;;{DAY};!", un(ask("card")))
+    do("seen", id=state.id)
+    check("its end seen: only the day", un(ask("card")) == f"30;;{DAY};", un(ask("card")))
 
     # ---- where each part begins
     b = [tuple(map(int, x.split(":"))) for x in ask("begins").split()]

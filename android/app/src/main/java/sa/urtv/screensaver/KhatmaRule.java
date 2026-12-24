@@ -356,13 +356,14 @@ final class KhatmaRule {
 
     /**
      * What the page's address says for the card: read;goal and its day;finished day;name~twin~part~how,… ("" while there is no khatma). Three people at most: the card is a card,
-     * the page has them all.
+     * the page has them all. A finished one nobody has seen the end of on this TV says «!» there: the home opens its page once.
      */
     static String card(State s) {
         if (!s.active()) return "";
         StringBuilder b = new StringBuilder().append(s.done()).append(';').append(s.goal).append(';').append(s.on).append(';');
         String sep = "";
-        if (!s.whole()) for (int n : lines(s, 3)) {
+        if (s.whole()) b.append(s.seen ? "" : "!");
+        else for (int n : lines(s, 3)) {
             Person p = s.person(s.who[n - 1]);
             b.append(sep).append(wrap(p.name)).append('~').append(s.twin(p.id)).append('~').append(n).append('~').append(s.how[n - 1]);
             sep = ",";

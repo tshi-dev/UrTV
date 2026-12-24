@@ -50,6 +50,12 @@ public final class KhatmaCall {
 
     private static ConfigSnapshot config(Context c) { ConfigSnapshot s = ConfigSnapshot.known(); return s != null ? s : ConfigSnapshot.ui(c); }
 
+    /** the settings' fragment says a khatma is done and its end was not seen on this TV (KhatmaRule.card) */
+    static boolean unseen(String fragment) {
+        if (fragment != null) for (String p : fragment.split("&")) if (p.startsWith("khatma=")) return Uri.decode(p.substring(7)).endsWith(";!");
+        return false;
+    }
+
     /** today in the TV's city */
     static LocalDate today(Context c) {
         ConfigSnapshot cfg = config(c);
@@ -100,5 +106,25 @@ public final class KhatmaCall {
             String m = CountdownActivity.month(d.getMonthValue(), cfg != null && MonthNames.levant(cfg.fragment));
             return digits(d.getDayOfMonth()) + " " + m + (year ? " " + digits(d.getYear()) : "");
         } catch (RuntimeException e) { return ""; }
+    }
+
+    /** «إلى نهاية رمضان», «إلى ٣١ ديسمبر»; "" with no goal, and when it has gone by: nobody is late here */
+    static String until(Context c, KhatmaRule.State s) {
+        char g = KhatmaRule.ahead(s, today(c).toString());
+        return g == 0 ? "" : g == 'r' ? S.t("إلى نهاية رمضان") : S.t("إلى %s", day(c, s.goal.substring(1), false));
+    }
+
+    /** the khatmas before this one: how many and their days (the last three), nothing else */
+    static String earlier(Context c, String past) {
+        String[] d = KhatmaRule.days(past);
+        if (d.length == 0) return "";
+        StringBuilder days = new StringBuilder();
+        for (int i = d.length - 1, n = 0; i >= 0 && n < 3; i--) {
+            String s = day(c, d[i], true);
+            if (s.isEmpty()) continue;
+            days.append(n++ > 0 ? S.sep() : "").append(s);
+        }
+        String many = d.length == 1 ? S.t("قبلها ختمة واحدة") : d.length == 2 ? S.t("قبلها ختمتين") : d.length <= 10 ? S.t("قبلها %s ختمات", digits(d.length)) : S.t("قبلها %s ختمة", digits(d.length));
+        return days.length() == 0 ? many : many + ": " + days;
     }
 }

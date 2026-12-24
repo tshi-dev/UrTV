@@ -224,7 +224,7 @@ public class KhatmaActivity extends MiniPage {
         for (int i = 1; i <= KhatmaRule.PARTS; i++) tiles[i].say();
         ring.set(state.done());
         left.setText(state.whole() ? S.t("تمّت ختمة البيت") : KhatmaCall.left(KhatmaRule.PARTS - state.done()));
-        until.setText(until());
+        until.setText(KhatmaCall.until(this, state));
         until.setVisibility(until.length() == 0 ? View.GONE : View.VISIBLE);
         boolean some = undo.isFocused() && back == null || share.isFocused() && !shares();
         undo.setVisibility(back == null ? View.GONE : View.VISIBLE);
@@ -240,11 +240,6 @@ public class KhatmaActivity extends MiniPage {
     private boolean shares() { return !state.people.isEmpty() && state.count(KhatmaRule.FREE) > 0; }
 
     private void beside() { if (listen != null) listen.bare(S.t("اسمعوا الجزء %s", KhatmaCall.digits(at))); }
-
-    private String until() {
-        char g = KhatmaRule.ahead(state, KhatmaCall.today(this).toString());
-        return g == 0 ? "" : g == 'r' ? S.t("إلى نهاية رمضان") : S.t("إلى %s", KhatmaCall.day(this, state.goal.substring(1), false));
-    }
 
     private void show(char next) {
         if (mode == next) return;
@@ -291,7 +286,7 @@ public class KhatmaActivity extends MiniPage {
         p.bottomMargin = px(40);
         col.addView(s, p);
         col.addView(button(S.t("ابدأوها من الجوال"), this::phone), row(92, 30));
-        String earlier = earlier();
+        String earlier = KhatmaCall.earlier(this, past);
         if (!earlier.isEmpty()) col.addView(small(earlier), under(0));
         body.addView(col, at(860 + 48, -2, Dir.start(), EDGE - 24, top - 4));
 
@@ -384,7 +379,7 @@ public class KhatmaActivity extends MiniPage {
         Ring r = new Ring(false);
         r.set(KhatmaRule.PARTS);
         body.addView(r, middle(330, 330, y));
-        TextView t = text(S.t("تمّت ختمة البيت"), 62, medium, look.text), d = text(date(state.on), 32, regular, look.sub), e = text(earlier(), 26, regular, look.sub);
+        TextView t = text(S.t("تمّت ختمة البيت"), 62, medium, look.text), d = text(date(state.on), 32, regular, look.sub), e = text(KhatmaCall.earlier(this, past), 26, regular, look.sub);
         for (TextView v : new TextView[] {t, d, e}) v.setGravity(Gravity.CENTER);
         LinearLayout words = new LinearLayout(this);
         words.setOrientation(LinearLayout.VERTICAL);
@@ -571,20 +566,6 @@ public class KhatmaActivity extends MiniPage {
             said = "+".equals(v.getTag()) ? S.t("أضيفوا أسماء أهل البيت") : v.isSelected() ? S.t("الأجزاء اللي تختارونها تصير لهذا الاسم. ضغطة ثانية تغيّره أو تشيله") : S.t("اضغطوا على الاسم، وبعده على أجزائه");
         } else if (v != null) return;
         sub.setText(said);
-    }
-
-    /** the khatmas before this one: how many and their days, nothing else */
-    private String earlier() {
-        String[] d = KhatmaRule.days(past);
-        if (d.length == 0) return "";
-        StringBuilder days = new StringBuilder();
-        for (int i = d.length - 1, n = 0; i >= 0 && n < 3; i--) {
-            String s = KhatmaCall.day(this, d[i], true);
-            if (s.isEmpty()) continue;
-            days.append(n++ > 0 ? S.sep() : "").append(s);
-        }
-        String many = d.length == 1 ? S.t("قبلها ختمة واحدة") : d.length == 2 ? S.t("قبلها ختمتين") : d.length <= 10 ? S.t("قبلها %s ختمات", KhatmaCall.digits(d.length)) : S.t("قبلها %s ختمة", KhatmaCall.digits(d.length));
-        return days.length() == 0 ? many : many + ": " + days;
     }
 
     /** the day it was finished, as the home writes a day: with its Hijri one */

@@ -50,7 +50,7 @@ const words = p => p.evaluate(() => { const t = q => [...document.querySelectorA
   check('a goal that went by is not said, and nothing is said about it', w.r === 'باقي ٢٥ جزء', w.r);
   w = await say(kh('30;r2027-03-08;2026-12-24;'));
   check('all thirty: done, its day, the ring whole, no names', w.v === 'تمّت ختمتكم' && w.r === '٢٤ ديسمبر' && w.on === 30 && !w.who.length, JSON.stringify(w));
-  w = await say(kh('30;;-;'));
+  w = await say(kh('30;;-;!'));
   check('done on a TV whose clock was not right: no day', w.v === 'تمّت ختمتكم' && w.r === '' && w.on === 30, JSON.stringify(w));
   w = await say('x=1');
   check('no khatma yet: the card asks them to start one', w.v === 'ابدأوها سوا' && w.on === 0 && w.ring === 30, JSON.stringify(w));

@@ -1394,6 +1394,15 @@ public class MainActivity extends Activity {
                 .answer(S.t("باقي عندنا ضيوف"), null).safe().show();
     }
 
+    /** 4.5 «ختمة البيت»: its thirtieth part was read from a phone: the page of its end once, while the home itself is in front with nothing over it; seen there, the settings app remembers it */
+    private void khatmaEnd(ConfigSnapshot cfg) {
+        if (!KhatmaCall.unseen(cfg.fragment)) { khatmaSaid = false; return; }
+        if (khatmaSaid || !resumed || cleanShown || guests != null || LightStart.on() || !hasWindowFocus() || NowPlaying.adhanLive() || KickoffOverlay.showing() || KidsNow.on(this)) return;
+        khatmaSaid = true;
+        launch(new Intent(this, KhatmaActivity.class));
+    }
+    private static boolean khatmaSaid;   // once, even when the settings app could not keep that it was seen
+
     /**
      * The WebView's box for that many cards, in pixels. One card is the size it always was. Two or three need room: a pair is
      * 58% of the screen wide (at 1920 that is 560 + 22 + 540), kept clear of the greeting and clock block at the right; the third
@@ -6025,6 +6034,7 @@ public class MainActivity extends Activity {
             if (guestsUp() && getCurrentFocus() == null) guests.focus();
             askGuestsGone(ZoneFix.zone(tz));
         }
+        khatmaEnd(cfg);
         if (stage() != null) couchMinute(cfg); else sceneTick(cfg);
         if (photoGlass != null) photoGlass.soft(nightOn ? NightPics.INK : 0);
         if (nightGen >= 0) { if (!scenesOn && nightGen == wallGen && wallFront != null) nextWallpaper(); nightGen = -1; }   // it turned and nothing asked for the other photos yet
