@@ -464,6 +464,16 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <!-- 4.5 «تهنئة العيد»: its switch, the day of the Eid and the greeting as it will be; exported only for the screensaver's settings, behind the same signature permission -->
+        <activity
+            android:name=".EidActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="تهنئة العيد"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- «ترتيب الشاشة»: where the cards are, by picture; a row of the screensaver's settings, behind the same signature permission -->
         <activity
             android:name=".LayoutsActivity"

@@ -69,6 +69,11 @@ public class NowPlayingProvider extends ContentProvider {
             a.addRow(new Object[]{sa.urtv.home.GuestsNow.on(getContext()) ? 1 : 0});
             return a;
         }
+        if (uri != null && "eid".equals(uri.getLastPathSegment())) {   // 4.5 «العيد» (read only): off, an Eid that was turned off, the day they said it is; the screensaver's copy is its EidMask
+            MatrixCursor a = new MatrixCursor(new String[]{"eid"});
+            a.addRow(new Object[]{sa.urtv.home.EidNow.words(getContext())});
+            return a;
+        }
         if (uri != null && "adhan_prayers".equals(uri.getLastPathSegment())) {
             // 4.4 beta 4 (the screensaver's settings row «الأذان لكل صلاة» and its page's bar): per prayer, the four states (PrayerScreen) as five digits in the prayers' order, and the hidden mask
             Prefs pr = new Prefs(getContext());

@@ -504,6 +504,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        if (eid != null) eid.resumed();
         if (CrashLoopStore.lightOver()) { LightStart.set(false); HomeApp.whole(this); }   // R-715: the light time is over: otherHome() below draws the full one
         sa.urtv.home.setup.HomeDoor.resumed(this, () -> resumed);   // 4.4: the rescue came while our home was up
         if (sceneHome != null) sceneHome.start();
@@ -556,6 +557,7 @@ public class MainActivity extends Activity {
         if (last == null && !dockCards.isEmpty()) last = dockCards.get(0);
         if (last != null) last.requestFocus();
         if (guestsUp()) guests.focus();
+        if (eidUp()) eid.focus();
         if ("open".equals(getIntent().getStringExtra("bar")) && pillBar != null) { barHeld = true; pillBar.focusInside(true); }   // a picture of the open row (DebugBarShot); nothing else sets it
         updateHomeNudge(true);   // the bar: an update of ours (4.4), the city, a notice (no bar asks to make UrTV the home any more)
         // Catch installs/removals that happened while another app was in front. G4: asked after the return's first frame (a package manager call), not before it
@@ -641,6 +643,7 @@ public class MainActivity extends Activity {
     private boolean backShown() { if (stage() != null && scenesOn) return true; return fullPhotoShown || scenesOn && sceneHome != null; }
     /** nothing on the screen is on its way: a picture taken in the middle of a change would stand for the finished home for ten minutes */
     private boolean snapSettled() {
+        if (eidUp()) return false;   // the home's last picture is of the home, not of a greeting over it
         boolean back = stage() != null && (scenesOn || !ownSettled()) ? ownSettled() : scenesOn && sceneHome != null ? sceneHome.settled() : wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f;   // the fade is over
         return WallFirstFrame.snapshotSettled(homeLook != null && homeLook.busy() || snapGoing != null && snapGoing.getParent() != null, back, homeCard.settled(), sideCards == null || sideCards.settled(),
                 appsSettled() && simpleDrawn == simpleAsked && prayerDrawn == prayerAsked, ownSettings().equals(drawnWith));
@@ -926,7 +929,7 @@ public class MainActivity extends Activity {
 
     /** 4.4 beta 4 SideCards: the screensaver's settings read on the loader, the column placed (or taken away) on the UI thread */
     private void refreshSideCards() {
-        if (cleanShown || guestsUp()) { if (sideCards != null) sideCards.drop(); return; }   // review F122: «الوضع البسيط» is bare: no side cards
+        if (cleanShown || guestsUp() || eidUp()) { if (sideCards != null) sideCards.drop(); return; }   // review F122: «الوضع البسيط» is bare: no side cards
         if (stage() != null) { if (sideCards != null) sideCards.drop(); return; }   // LAYOUT.md §10: «كنبة» has one row of cards, no side column
         if (sideCards == null) sideCards = new SideCards(this, (android.view.ViewGroup) findViewById(android.R.id.content), () -> homeCard == null ? -1 : homeCard.stripTop(), () -> scroll == null ? 0 : scroll.getScrollY(), this::pillBarBottom, this::dockTopInWindow);
         final SideCards side = sideCards;
@@ -934,7 +937,7 @@ public class MainActivity extends Activity {
         final int asked = side.ask();
         tvLoader.execute(() -> {   // R-717: not the apps' thread: a screensaver that does not answer kept the row empty
             final String u = side.read();
-            runOnUiThread(() -> { if (stage() != null || cleanShown || guestsUp()) side.drop();   // «كنبة» or «الوضع البسيط» came while the settings were read: a late answer never puts the column over them
+            runOnUiThread(() -> { if (stage() != null || cleanShown || guestsUp() || eidUp()) side.drop();   // «كنبة» or «الوضع البسيط» came while the settings were read: a late answer never puts the column over them
                 else if (!isFinishing() && !isDestroyed() && resumed) side.show(u == null || homeCard == null ? u : homeCard.glassed(u)); side.answered(asked); if (homeCard != null) homeCard.fit(); });   // the strip beside the column or across (HomeGrid.strip)   // never after onPause (it resumes the page's timers)
         });
     }
@@ -947,6 +950,7 @@ public class MainActivity extends Activity {
         CleanMode.listen(this, simpleChanged, false);
         Guests.listen(this, guestsChanged, false);
         if (guests != null) { GuestsWifi.listen(this, guestsWifiChanged, false); guests.close(); }
+        if (eid != null) eid.close();
         KeyTrace.release();
         unregisterReceiver(dockChanged);
         try { unregisterReceiver(debugChanged); } catch (IllegalArgumentException ignored) { }
@@ -1017,6 +1021,7 @@ public class MainActivity extends Activity {
         keyAppRequested(intent);   // «أزرار الريموت» over another app, when the button's app needs the PIN
         keyTargetRequested(intent);   // 4.4: a taught button that opens one of our screens
         if (guests != null && guestsAside) guestsFront(true);   // «وضع الضيوف»: Home is the guests' screen
+        if (eidUp()) eid.aside();   // «العيد»: Home pressed at the greeting is the home itself
         // Home pressed while already home: jump back to the first dock app.
         if (inputsPopup != null) inputsPopup.dismiss();
         if (control != null) { control.dismiss(); control.forgetLast(); }
@@ -1113,6 +1118,10 @@ public class MainActivity extends Activity {
         if (Guests.on(this)) {   // over the home, under what may come over it (the adhan's bar, the dua's card, a goal)
             guests = new GuestsScreen(this, guestsHost(), font("display"), font("medium"), font("regular"));
             root.addView(guests.view, new FrameLayout.LayoutParams(-1, -1));
+        }
+        if (!LightStart.on()) {   // 4.5 «العيد»: an empty place over both, until there is an Eid (EidHome)
+            eid = new EidHome(this, eidHost());
+            root.addView(eid.slot, new FrameLayout.LayoutParams(-1, -1));
         }
 
         content = new LinearLayout(this);
@@ -1354,6 +1363,47 @@ public class MainActivity extends Activity {
         applyClean();
         wireFocus();
         if (!dockCards.isEmpty()) dockCards.get(0).requestFocus();
+    }
+
+    // ---- 4.5 «العيد» (EidHome, EidRule, EidScreen): when its greeting comes over this home and what it says is EidHome's; here the home only rests under it
+    private EidHome eid;   // null: a light start draws nothing of it
+
+    private boolean eidUp() { return eid != null && eid.up(); }
+
+    /** no card's page runs under the greeting; the guests' screen, when it is on, is what stands under it */
+    private void eidFront(boolean up) {
+        updateHomeNudge(false);
+        if (guestsUp()) { if (!up) guests.focus(); return; }
+        if (up) {
+            if (scroll.getDescendantFocusability() != ViewGroup.FOCUS_BLOCK_DESCENDANTS) scrollFocus = scroll.getDescendantFocusability();
+            scroll.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+            scroll.setVisibility(View.INVISIBLE);
+            scroll.scrollTo(0, 0);
+            if (homeCard != null) homeCard.hide(true);
+            if (sideCards != null) sideCards.drop();
+            return;
+        }
+        scroll.setVisibility(View.VISIBLE);
+        scroll.setDescendantFocusability(scrollFocus);
+        if (isDestroyed() || isFinishing()) return;
+        homeCard.hide(cleanShown);
+        homeCard.refresh();
+        refreshSideCards();
+        wireFocus();
+        if (!dockCards.isEmpty()) dockCards.get(0).requestFocus();
+    }
+
+    private EidHome.Host eidHost() {
+        return new EidHome.Host() {
+            @Override public boolean free(boolean came) {   // {@code came}: the home is just coming to the front, its window has no focus yet; later, no focus is a question or a list over it
+                return resumed && !cleanShown && edit == null && appsEdit == null && !adhan() && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHook.setupRunning() && (came || hasWindowFocus());
+            }
+            @Override public boolean adhan() { return NowPlaying.adhanLive(); }
+            @Override public boolean kids() { return Parental.state(MainActivity.this).kids; }
+            @Override public void front(boolean up) { eidFront(up); }
+            @Override public Typeface font(String family) { return MainActivity.this.font(family); }
+            @Override public java.util.concurrent.ExecutorService io() { return clockReads; }
+        };
     }
 
     private GuestsScreen.Host guestsHost() {
@@ -3889,6 +3939,7 @@ public class MainActivity extends Activity {
     private void updateHomeNudge(boolean takeFocus) {
         if (nudge == null) return;
         if (cleanShown || guests != null) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // «الوضع البسيط»: no notices; «وضع الضيوف»: they are for the owner, and are said when the guests have left
+        if (eidUp()) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // «العيد»: said when the greeting has gone
         if (edit != null) { nudge.setVisibility(View.GONE); return; }   // the favourites are being arranged
         android.content.SharedPreferences np = getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
         long nowMs = System.currentTimeMillis();
@@ -6024,6 +6075,7 @@ public class MainActivity extends Activity {
             if (guestsUp() && getCurrentFocus() == null) guests.focus();
             askGuestsGone(ZoneFix.zone(tz));
         }
+        if (eid != null) eid.tick(cfg, now, tz);
         if (stage() != null) couchMinute(cfg); else sceneTick(cfg);
         if (photoGlass != null) photoGlass.soft(nightOn ? NightPics.INK : 0);
         if (nightGen >= 0) { if (!scenesOn && nightGen == wallGen && wallFront != null) nextWallpaper(); nightGen = -1; }   // it turned and nothing asked for the other photos yet
@@ -6149,6 +6201,7 @@ public class MainActivity extends Activity {
     /** 4.4 «دعاء الوسيلة» for a few minutes after the adhan (DuaAfter; off by default): not in kids mode, not while the adhan or a dua plays, not for a prayer that does not show */
     private void showDuaAfter(ConfigSnapshot cfg) {
         boolean plays = NowPlaying.adhanLive();
+        if (plays && eidUp()) eid.hush();   // the home itself while the adhan plays, its bar and what stops it
         DuaAfter.heard(plays && NowPlaying.duaName() == null ? NowPlaying.adhanPrayer() : -1, System.currentTimeMillis());
         if (reminder == null) return;
         String due = null;
@@ -7364,6 +7417,7 @@ public class MainActivity extends Activity {
             }
             return true;
         }
+        if (eid != null && eid.key(e)) return true;   // «العيد»: the greeting's arrows and Back; every other key as it was
         if (guestsUp()) {   // «وضع الضيوف»: the guests' screen has the arrows, OK and Back only
             if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && backExitTakes(e)) return true;
             return guests.key(e) || guests.arrow(e) || super.dispatchKeyEvent(e);
