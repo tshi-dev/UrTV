@@ -1156,7 +1156,7 @@ public class MainActivity extends Activity {
             @Override public void markets() {   // OK on the stocks card: «الأسواق» («محفظتي» there has its own lock)
                 if (!cleanShown) launch(new Intent(MainActivity.this, MarketsActivity.class));   // «الوضع البسيط»: no way into the markets page
             }
-            @Override public void khatma() { if (!cleanShown) launch(new Intent(MainActivity.this, KhatmaActivity.class)); }   // OK on «ختمة البيت»: its page
+            @Override public void khatma() { if (!cleanShown) khatmaPage(); }   // OK on «ختمة البيت»: its page
             @Override public void turned() { wireFocus(); }   // «كنبة»: another card has its turn: the arrows lead to the cards that show
             @Override public void lost() { if (isDestroyed()) return; View to = dockCards.isEmpty() ? upPill() : dockCards.get(0); if (to != null) to.requestFocus(); }   // «tvOS»: the card that had the focus is gone
             @Override public void place(int at) { openCards(at); }
@@ -1399,6 +1399,11 @@ public class MainActivity extends Activity {
         if (!KhatmaCall.unseen(cfg.fragment)) { khatmaSaid = false; return; }
         if (khatmaSaid || !resumed || cleanShown || guests != null || LightStart.on() || !hasWindowFocus() || NowPlaying.adhanLive() || KickoffOverlay.showing() || KidsNow.on(this)) return;
         khatmaSaid = true;
+        khatmaPage();
+    }
+
+    /** for everybody in the house: no family lock here; the listening and the phone's code have theirs on the page */
+    private void khatmaPage() {
         launch(new Intent(this, KhatmaActivity.class));
     }
     private static boolean khatmaSaid;   // once, even when the settings app could not keep that it was seen
