@@ -950,6 +950,7 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 تم، نفتحها لك…	Done, opening it…
 نفتح لك شاشة التلفزيون الأصلية	Opening the TV's own home screen
 تلفزيونك سليم. شاشة UrTV ما فتحت زين هالمرة، وبنجرّبها لك من جديد بعد شوي.	Your TV is fine. The UrTV screen did not open well this time. We will try it again for you in a while.
+شاشة UrTV ما فتحت زين هالمرة، وبنجرّبها لك من جديد بعد شوي.	The UrTV screen did not open well this time. We will try it again for you in a while.
 تفتح لحالها بعد %s ثانية	Opens by itself in %s seconds
 تفتح لحالها بعد %s ثواني	Opens by itself in %s seconds
 تفتح لحالها بعد ثانيتين	Opens by itself in 2 seconds
@@ -1433,6 +1434,13 @@ mp3 أو m4a أو ogg أو wav	mp3, m4a, ogg or wav
 اليوم مفتوح لهم	Today is open for them
 باقي لهم اليوم %s	Left for them today: %s
 ابدأ وقتهم اليوم: %s	Start their time today: %s
+مين يتفرّج الحين؟	Who is watching now?
+إذا ما رد أحد نحسبه وقت العيال	No answer counts as the children
+العيال	The children
+الكبار	The grown-ups
+برقمكم السري	With your PIN
+برقمكم السري، ونطلع من وضع الأطفال	With your PIN, and we leave kids mode
+خلص وقت الأطفال لأن التلفزيون انطفى أكثر من ساعة	The children's time ended because the TV was off for more than an hour
 ينام القمر ونص دقيقة وينطفي التلفزيون. وقت زيادة برقمكم السري، وبكرة يبدأ من جديد	The moon goes to sleep, and half a minute later the TV turns off. More time with your PIN, and tomorrow it starts again
 ينام القمر ويوقف الفيلم. وقت زيادة برقمكم السري، وبكرة يبدأ من جديد	The moon goes to sleep and the film stops. More time with your PIN, and tomorrow it starts again
 التنبيه الهادي يطلع فوق أي تطبيق، وبعد النهاية ما يفتح تطبيق إلا برقمكم	The calm reminder shows over any app, and after the end apps open only with your PIN

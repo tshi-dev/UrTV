@@ -15,7 +15,7 @@ public final class KidsDayRun {
     static final class Tv {
         long real, moved, started, alarm = -1;
         boolean wake;
-        int boot = 5, pages, offs;
+        int boot = 5, pages, offs, asks;
         boolean auto = true, pin = true, adhan, screen = true, saver, kids, asleep;
         TimeZone zone = RIYADH;
         WatchRule.State s = new WatchRule.State();
@@ -44,6 +44,7 @@ public final class KidsDayRun {
             if (o.warn > 0) said += "w" + o.warn + " ";
             if (o.end) said += "end ";
             if (o.page) { said += "page "; pages++; }
+            if (o.ask) { said += "who "; asks++; }
             if ((o.end || o.off) && screen) { said += "off "; offs++; screen = false; }
             alarm = o.next < 0 ? -1 : real + o.next;
             wake = o.wake;
@@ -70,6 +71,9 @@ public final class KidsDayRun {
         Tv stop() { KidsDay.stop(d, s, now()); return look(); }
         Tv power(boolean on) { screen = on; if (on) look(); return this; }   // the home is in front again, or the minute's look
         Tv unplug(long ms) { real += ms; started = real; boot++; screen = true; alarm = -1; return look(); }
+        Tv answer(boolean grown) { KidsDay.answer(d, s, now(), grown); if (grown) kids = false; return look(); }   // WatchTime.answer leaves kids mode too
+        Tv started(int school) { KidsDay.Day c = new KidsDay.Day(); c.on = c.press = true; c.school = school; KidsDay.choose(d, s, now(), c); KidsDay.begin(d, s, now()); return look(); }
+        boolean asked() { return d.asked > 0; }
         long left() { return WatchRule.left(s, now()); }
         int minutes() { return WatchRule.minutes(left()); }
         boolean over() { return WatchRule.over(s, now()); }
@@ -84,6 +88,8 @@ public final class KidsDayRun {
         minutes();
         hours();
         press();
+        who();
+        pin();
         together();
         parents();
         tricks();
@@ -120,10 +126,10 @@ public final class KidsDayRun {
         t.screen = false;
         t.pass(2 * HOUR);
         check("the screen is off: nothing is counted (half a minute at most), and nothing runs to wake the TV", t.left() == 0 && near(t.used(), 30 * MIN, 31_000) && !t.wake);
-        t.power(true);
+        t.power(true).pass(31_000);
         check("on again: the same half hour goes on", t.minutes() >= 29 && t.minutes() <= 30);
         t.saver = true;
-        t.pass(HOUR);
+        t.pass(50 * MIN);
         t.saver = false;
         t.look();
         check("our screensaver is not watching either", t.minutes() >= 28);
@@ -160,7 +166,7 @@ public final class KidsDayRun {
         check("until eight on a school day: two hours at six", t.minutes() == 120);
         t.screen = false;
         t.pass(HOUR);
-        t.power(true);
+        t.power(true).answer(false);
         check("an hour is an hour of the evening: off for an hour, one hour left", t.minutes() == 60);
         t.pass(HOUR + MIN);
         check("at eight it is over", t.over() && t.pages == 1);
@@ -203,6 +209,106 @@ public final class KidsDayRun {
         check("its end is the same end", t.over() && t.pages == 1 && t.offs == 1);
         t.power(true).pass(13 * HOUR);
         check("the next day waits for a parent again", !t.over() && t.left() == 0);
+    }
+
+    /** the TV was off for long: who is there now */
+    static void who() {
+        Tv t = new Tv(5, 16, 0).started(60).pass(40 * MIN);
+        check("nobody is asked while they watch, nor when it begins", t.asks == 0);
+        t.screen = false;
+        t.look().pass(50 * MIN);
+        t.power(true);
+        check("off for less than an hour: it goes on, nobody is asked", t.asks == 0 && t.minutes() == 20);
+        t.screen = false;
+        t.look().pass(5 * HOUR);
+        t.said();
+        t.power(true);
+        check("off for five hours: who is it, and nothing runs", t.asks == 1 && t.asked() && t.left() == 0 && !t.s.day);
+        t.pass(20_000);
+        check("twenty seconds later the question is still there, asked once", t.asked() && t.asks == 1 && t.left() == 0);
+        t.pass(11_000);
+        check("after half a minute it is the children: what was left of it runs", !t.asked() && t.minutes() == 20 && t.s.kids && t.asks == 1);
+        t.pass(22 * MIN);
+        check("and ends as always", t.over() && t.offs == 1);
+
+        t = new Tv(5, 16, 0).started(60).pass(40 * MIN);
+        t.screen = false;
+        t.look().pass(2 * HOUR);
+        t.power(true).pass(5000).answer(false);
+        check("«the children»: at once", !t.asked() && t.minutes() == 20 && t.asks == 1);
+        t = new Tv(5, 16, 0).started(60).pass(40 * MIN);
+        t.screen = false;
+        t.look().pass(5 * HOUR);
+        t.power(true).answer(true);
+        t.said();
+        t.pass(3 * HOUR);
+        check("«the grown-ups»: no countdown, no page, no turning off", t.said().isEmpty() && t.left() == 0 && !t.over() && t.offs == 0);
+        KidsDay.begin(t.d, t.s, t.now());
+        t.look();
+        check("and what is left of the day is there when a parent starts it again, with no question", t.minutes() == 20 && !t.asked());
+
+        t = new Tv(5, 16, 0).daily(60, 120).mode(true).pass(40 * MIN);
+        t.screen = false;
+        t.look().pass(2 * HOUR);
+        t.power(true);
+        check("in kids mode the same question", t.asked() && t.left() == 0);
+        t.answer(true).pass(HOUR);
+        check("«the grown-ups» in kids mode: the TV is theirs", t.left() == 0 && !t.over() && t.asks == 1);
+        t.mode(true);
+        check("and kids mode again: what was left, and no question", t.minutes() == 20 && !t.asked());
+
+        t = new Tv(5, 16, 0).started(60).pass(40 * MIN);
+        t.screen = false;
+        t.look().pass(2 * HOUR);
+        t.power(true).pass(10_000);
+        t.screen = false;
+        t.look().pass(MIN);
+        check("nobody answered and the TV went off: nothing is asked of a dark room", !t.asked() && t.left() == 0);
+        t.power(true);
+        check("and the next one who comes is asked", t.asked() && t.asks == 2);
+        t = new Tv(5, 16, 0).started(60).pass(40 * MIN).unplug(3 * HOUR);
+        check("the plug out for three hours: asked too", t.asked() && t.asks == 1);
+        t = new Tv(5, 16, 0).started(60).pass(40 * MIN);
+        t.moved = -300 * 24 * HOUR;
+        t.unplug(3 * HOUR).pass(MIN);
+        t.moved = 0;
+        t.look();
+        check("and with a wrong clock at the start, as soon as the network sets it right", t.asked() && t.asks == 1);
+        t = new Tv(5, 16, 0).started(60).pass(61 * MIN + 31_000).power(true);
+        t.screen = false;
+        t.look().pass(2 * HOUR);
+        t.power(true);
+        check("a day that is used up asks nothing: it is over", t.over() && t.asks == 0);
+        t = new Tv(5, 16, 0).started(60).pass(10 * MIN);
+        WatchRule.start(t.s, t.now(), 180, true);
+        t.look().screen = false;
+        t.look().pass(70 * MIN);
+        t.power(true);
+        check("nor a time the parents gave the children themselves", t.asks == 0 && t.minutes() == 110);
+    }
+
+    /** a new children's time by a press alone, where the TV is the children's */
+    static void pin() {
+        Tv t = new Tv(5, 16, 0).daily(60, 120);
+        check("the grown-ups have the TV: a children's time asks no PIN", !KidsDay.asks(t.d, t.s, t.now(), 3 * HOUR, true));
+        t.mode(true).pass(50 * MIN);
+        check("the day's rule holds, ten minutes left: three hours ask it", KidsDay.asks(t.d, t.s, t.now(), 3 * HOUR, true));
+        check("ten minutes or less ask nothing: that is not longer", !KidsDay.asks(t.d, t.s, t.now(), 10 * MIN, true) && KidsDay.asks(t.d, t.s, t.now(), 11 * MIN, true));
+        check("a grown-ups' time asks nothing: the children's day goes on under it", !KidsDay.asks(t.d, t.s, t.now(), 3 * HOUR, false));
+        t.pin = false;
+        check("no PIN: nothing to ask", !KidsDay.asks(t.d, t.s, t.now(), 3 * HOUR, true));
+        t = new Tv(5, 16, 0).mode(true);
+        check("kids mode and no daily time: a new children's time asks it, however short", KidsDay.asks(t.d, t.s, t.now(), 5 * MIN, true));
+        t = new Tv(5, 16, 0).daily(60, 120).mode(true).pass(50 * MIN);
+        t.auto = false;
+        t.moved = 12 * HOUR;
+        t.look();
+        long at = t.s.clock.at, ends = t.d.ends;
+        WatchRule.start(t.s, t.now(), 5, true, false);
+        t.look();
+        KidsDay.begin(t.d, t.s, t.now());
+        t.look();
+        check("the clock moved by hand and a new time started: no new day", t.s.clock.at == at && t.d.ends == ends && t.used() >= 49 * MIN);
     }
 
     static void together() {

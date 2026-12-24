@@ -110,6 +110,12 @@ public final class Extras {
         return b != null && b.getBoolean(ExtrasWords.RESULT, false);
     }
 
+    /** the sheet of «وقت المشاهدة» over the app in front: Android lets the service open it from there, not the home; false when it cannot (not installed, older, its service off). Off the UI thread only */
+    static boolean watchTime() {
+        Bundle b = call(ExtrasWords.WATCH_TIME, null, null);
+        return b != null && b.getBoolean(ExtrasWords.RESULT, false);
+    }
+
     /** a phone key into the app in front: one of RemoteNav's words (service_off without the add-on) */
     static String press(String key) {
         Bundle b = call(ExtrasWords.PRESS, key, null);

@@ -26,7 +26,7 @@ import sa.urtv.home.tilawah.NowPlaying;
 
 /**
  * «وقت المشاهدة», the Android side of WatchRule: the one timer of this TV. It is kept as one line in its own file, one alarm looks again when the rule asked
- * for it (15, 5 and 1 minutes before the end, the end, half a minute after the moon's page, 04:00), and what is due is done here: the kind word
+ * for it (15, 5 and 1 minutes before the end, the end, half a minute after the moon's page, the new day), and what is due is done here: the kind word
  * (WatchNotice), the moon's page (WatchOver, on the home) and turning the TV off (SleepTimer.fire: the same way as «أطفئ الآن»).
  *
  * «مؤقت النوم» (SleepTimer) stays the door for whatever asked it before: the phone, dock.sh sleep and the button's gold line all see this one time.
@@ -83,6 +83,7 @@ final class WatchTime {
         n.zone = zone();
         n.kidsMode = n.pin && KidsNow.on(c);
         n.using = awake(c);
+        n.sheet = Front.now() instanceof WatchTimeActivity;
         return n;
     }
 
@@ -105,15 +106,27 @@ final class WatchTime {
 
     // ---------------------------------------------------------------- what a person does
 
-    static void start(Context c, int minutes, boolean kids) {
-        synchronized (WatchTime.class) { WatchRule.start(state(c), now(c), minutes, kids); }
+    static void start(Context c, int minutes, boolean kids) { start(c, minutes, kids, false); }
+
+    /** {@code asked}: the PIN was typed for it. Without that, and with the children at the TV, a start is nobody's word about the clock on the wall */
+    static void start(Context c, int minutes, boolean kids, boolean asked) {
+        synchronized (WatchTime.class) { WatchRule.State s = state(c); WatchRule.Now n = now(c); WatchRule.start(s, n, minutes, kids, asked || !KidsDay.theirs(day, n)); }
         look(c);
     }
 
     /** until this minute of the day, on the home's clock */
-    static void startUntil(Context c, int at, boolean kids) {
-        synchronized (WatchTime.class) { WatchRule.startUntil(state(c), now(c), at, kids); }
+    static void startUntil(Context c, int at, boolean kids) { startUntil(c, at, kids, false); }
+
+    static void startUntil(Context c, int at, boolean kids, boolean asked) {
+        synchronized (WatchTime.class) { WatchRule.State s = state(c); WatchRule.Now n = now(c); WatchRule.startUntil(s, n, at, kids, asked || !KidsDay.theirs(day, n)); }
         look(c);
+    }
+
+    /** a new time of {@code minutes} (0: until the minute {@code at} of the day) needs the family PIN first: a children's time where the TV is the children's, longer than what they have */
+    static synchronized boolean asks(Context c, int minutes, int at, boolean kids) {
+        WatchRule.State s = state(c);
+        WatchRule.Now n = now(c);
+        return KidsDay.asks(day, s, n, minutes > 0 ? WatchRule.length(minutes) : WatchRule.until(n, at), kids);
     }
 
     static void more(Context c, int minutes) {
@@ -143,6 +156,17 @@ final class WatchTime {
     static void startDay(Context c) {
         synchronized (WatchTime.class) { WatchRule.State s = state(c); KidsDay.begin(day, s, now(c)); }
         look(c);
+    }
+
+    /** «مين يتفرّج الحين؟»: the children's day was left for an hour or more, and nobody has said yet who is there */
+    static synchronized boolean asking(Context c) { state(c); return day.asked > 0; }
+
+    /** its answer. The grown-ups', after the PIN: today waits for a parent to start it again, and kids mode is left */
+    static void answer(Context c, boolean grown) {
+        final Context app = c.getApplicationContext();
+        synchronized (WatchTime.class) { WatchRule.State s = state(app); KidsDay.answer(day, s, now(app), grown); }
+        if (grown && KidsNow.on(app)) new Thread(() -> Parental.setKids(app, false), "watch-grown").start();   // it writes, then looks
+        look(app);
     }
 
     /** the choices and the day so far (a copy) */
@@ -191,7 +215,27 @@ final class WatchTime {
         return (s.kids || s.over > 0) && Parental.pin(c).isSet();
     }
 
-    /** the children's time is over: until 04:00 or the PIN */
+    /** a children's time ended today because the TV was off for more than an hour (WatchRule.POWER) */
+    static synchronized boolean lost(Context c) {
+        WatchRule.State s = state(c);
+        WatchRule.Now n = now(c);
+        return s.lost > 0 && s.clock.now(n.wall, n.up, n.boot, n.auto) < s.lost;
+    }
+
+    /** over(), for the safe page: its process is another one and our home has fallen, so it is read as it was kept, looked at now, and nothing is written. On a thread */
+    static boolean overKept(Context c) {
+        try {
+            SharedPreferences p = c.getApplicationContext().getSharedPreferences("watch", Context.MODE_MULTI_PROCESS);
+            WatchRule.State s = WatchRule.parse(p.getString("line", ""));
+            WatchRule.Now n = now(c);
+            KidsDay.look(KidsDay.parse(p.getString("day", "")), s, n);
+            return WatchRule.over(s, n);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** the children's time is over: until 04:00 (eight hours at most) or the PIN */
     static boolean over(Context c) {
         if (kept != null && overUntil == 0) return false;
         synchronized (WatchTime.class) { return WatchRule.over(state(c), now(c)); }
@@ -248,7 +292,7 @@ final class WatchTime {
             Dock.tellExtras(app);   // the add-on's watch holds the apps while it is over (locks)
         }
         app.sendBroadcast(new Intent(SleepTimer.CHANGED).setPackage(app.getPackageName()));
-        if (d.warn == 0 && !d.page && !d.end && !d.off) {
+        if (d.warn == 0 && !d.page && !d.end && !d.off && !d.ask) {
             if (end != null) end.run();
             return;
         }
@@ -257,6 +301,7 @@ final class WatchTime {
             try {
                 if (d.warn > 0 && awake(app)) WatchNotice.say(app, d.warn, kids);
                 if (d.page && awake(app)) page(app);
+                if (d.ask && awake(app)) ask(app);
                 if ((d.end || d.off) && awake(app)) {
                     handed = true;
                     new Handler(Looper.getMainLooper()).post(() -> SleepTimer.fire(app, end));
@@ -308,6 +353,15 @@ final class WatchTime {
         if (!Front.home()) bring(app);   // one of our own pages is in front, there is no add-on, or this TV's Home key goes to another home
     }
 
+    /**
+     * «مين يتفرّج الحين؟»: the sheet, over whatever is in front (the add-on opens it over another app: Android 10 and later keep us from it). Where it cannot come, half a minute
+     * passes and it is the children, as without an answer. On a thread
+     */
+    private static void ask(Context app) {
+        if (!Front.is() && Build.VERSION.SDK_INT >= 29 && Extras.watchTime()) return;
+        try { app.startActivity(new Intent(app, WatchTimeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (RuntimeException ignored) { }
+    }
+
     /** Android 10 and later may refuse it from the background: then the page waits for the next time our home is in front */
     private static void bring(Context app) {
         try {
@@ -315,11 +369,13 @@ final class WatchTime {
         } catch (RuntimeException ignored) { }
     }
 
-    /** what the PIN asks for while the time is over, of the targets a press names: the inputs, the recitation, our own settings (the games are there) and any app; never the TV's settings, or an install screen */
+    /** what the PIN asks for while the time is over, of the targets a press names: the inputs, the recitation, our own settings and the app they are in (the games are there; the screensaver itself still starts) and any other app; never the TV's settings, or an install screen */
     static List<String> locks(String... targets) {
         List<String> out = new ArrayList<>();
+        boolean saver = java.util.Arrays.asList(targets).contains(ParentalPolicy.SAVER);   // «شاشة التوقف»: only its settings ask (MainActivity.guarded names them)
         for (String t : targets)
-            if (t != null && (t.equals(ParentalPolicy.INPUTS) || t.equals(ParentalPolicy.LISTEN) || t.equals(ParentalPolicy.OWN_SETTINGS) || !t.startsWith("@") && !PinWatch.exempt(t))) out.add(t);
+            if (t != null && (t.equals(ParentalPolicy.INPUTS) || t.equals(ParentalPolicy.LISTEN) || t.equals(ParentalPolicy.OWN_SETTINGS) || !saver && t.equals(AppNames.SAVER)
+                    || !t.startsWith("@") && !PinWatch.exempt(t))) out.add(t);
         return out;
     }
 

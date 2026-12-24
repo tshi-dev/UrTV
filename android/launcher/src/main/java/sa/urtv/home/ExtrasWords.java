@@ -31,6 +31,8 @@ public final class ExtrasWords {
 
     // the add-on's calls (the home asks)
     public static final String STATUS = "status", TYPE = "type", PRESS = "press", SLEEP = "sleep", GO_HOME = "go_home", WATCH = "watch", POWER_MENU = "power_menu";
+    /** 4.5 «وقت المشاهدة»: opens its sheet over the app in front (RESULT: it did); an older add-on answers nothing */
+    public static final String WATCH_TIME = "watch_time";
     /** «أزرار الريموت»: both ways. The home tells the add-on the owner's choices when they change ("youtube=PKG,netflix=,…", KeyApps.line); the add-on asks the home for them when it starts */
     public static final String KEY_APPS = "key_apps";
     /**

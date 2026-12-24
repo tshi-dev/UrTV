@@ -1139,12 +1139,7 @@ public class ExtrasA11yService extends AccessibilityService {
             case TaughtKeys.NONE: log("taught key=nothing"); return;
             case TaughtKeys.HOME: main.post(() -> { if (mayTake()) bringOurs(21); else openOurs(); }); return;
             case TaughtKeys.WATCH:   // over the app in front, which stays under it; the home's sheet asks the PIN itself where one is needed
-                try {
-                    startActivity(new Intent().setClassName(HOME_PKG, HOME_PKG + ".WatchTimeActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                    log("taught key=watch");
-                } catch (RuntimeException e) {
-                    log("taught key=failed");
-                }
+                log(openWatchTime() ? "taught key=watch" : "taught key=failed");
                 return;
             case TaughtKeys.SETTINGS: case TaughtKeys.CENTER: case TaughtKeys.INPUTS:   // the home opens them, behind its own locks and never in kids mode (MainActivity.openTaught)
                 try {
@@ -1156,6 +1151,16 @@ public class ExtrasA11yService extends AccessibilityService {
                 return;
             default: openKeyApp(target);
         }
+    }
+
+    private boolean openWatchTime() {
+        try { startActivity(new Intent().setClassName(HOME_PKG, HOME_PKG + ".WatchTimeActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (RuntimeException e) { return false; }
+    }
+
+    /** the home asks for it (ExtrasWords.WATCH_TIME) */
+    static boolean watchTime() {
+        ExtrasA11yService s = running;
+        return s != null && s.openWatchTime();
     }
 
     /** R-631: UrTV is only an app here: its screen by its name, as its tile opens it. As a HOME press our own door would hand it on to the TV's home (HomeDoor) */

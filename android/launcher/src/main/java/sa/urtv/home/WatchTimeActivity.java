@@ -23,9 +23,9 @@ import java.util.Calendar;
 /**
  * «وقت المشاهدة»: the one wide sheet at the bottom (the approved pictures, 24 Dec 2026). The first round button of «مركز التحكم» opens it over the home, and a taught button over the
  * app in front (see-through, a task of its own). Nothing runs: «كم نتفرّج؟», one press starts it and the sheet goes. A time runs: how long is left, more of it, or an end to it.
- * The children's time was over: a parent, after the PIN, gives more or opens the TV as always.
+ * The children's time was over: a parent, after the PIN, gives more or opens the TV as always. Nobody was there for an hour in the children's day: «مين يتفرّج الحين؟», for half a minute.
  *
- * What is the children's asks the family PIN here, whoever opened the sheet; what is not asks nothing.
+ * What is the children's asks the family PIN here, whoever opened the sheet; what is not asks nothing. A new children's time asks it where the TV is theirs already (WatchTime.asks).
  */
 public class WatchTimeActivity extends Activity {
     private static final int EDGE = 96, BOTTOM = 54, INNER = 1920 - 2 * EDGE - 2 * 56, GAP = 22;
@@ -39,7 +39,7 @@ public class WatchTimeActivity extends Activity {
     private FrameLayout root;
     private LinearLayout panel;
     private TextView title, side;
-    private boolean kids, over, picking, running, done;
+    private boolean kids, over, who, pin, picking, running, done;   // who: the question is up; pin: a grown-up is typing the PIN for it
     private int at;
 
     @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
@@ -65,7 +65,8 @@ public class WatchTimeActivity extends Activity {
 
     private final BroadcastReceiver changed = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {   // the phone changed it, or it ended under the sheet
-            if (done || panel == null || picking) return;
+            if (done || panel == null || picking || pin) return;
+            if (who || WatchTime.asking(WatchTimeActivity.this)) { if (WatchTime.asking(WatchTimeActivity.this) != who) { if (who) finish(); else draw(); } return; }   // half a minute without an answer: the children
             if (WatchTime.over(WatchTimeActivity.this) != over || running != WatchTime.left(WatchTimeActivity.this) > 0) finish();
             else if (running) tell();
         }
@@ -80,28 +81,54 @@ public class WatchTimeActivity extends Activity {
     /** Home: the sheet is done, never left to come back over something else */
     @Override protected void onUserLeaveHint() { super.onUserLeaveHint(); finish(); }
 
+    /** what the PIN opened, or a TV that is turned off: the sheet is not there for whoever turns it on */
+    @Override protected void onStop() {
+        super.onStop();
+        if (!isChangingConfigurations() && (over || !WatchTime.awake(this))) finish();
+    }
+
     @Override protected void onResume() {
         super.onResume();
         Extras.refresh();   // the add-on may have been turned on meanwhile
-        if (panel != null && !picking && !done) draw();
+        if (panel != null && !picking && !done && !pin) draw();
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) { return adhan.take(e) || super.dispatchKeyEvent(e); }
 
     @Override public void onBackPressed() {
         if (picking) { picking = false; draw(); return; }
+        if (who) { answer(false); return; }
         super.onBackPressed();
     }
 
-    // ---------------------------------------------------------------- the three faces
+    // ---------------------------------------------------------------- the four faces
 
     private void draw() {
         if (isFinishing() || isDestroyed()) return;
         long left = WatchTime.left(this);
         running = !over && left > 0;
+        who = !over && WatchTime.asking(this);
         handler.removeCallbacks(tick);
-        if (running || over) more(); else choose();
+        if (who) who(); else if (running || over) more(); else choose();
     }
+
+    /** the children's day waits: is it still theirs? The first box is, and so is no answer */
+    private void who() {
+        sheet(true, S.t("مين يتفرّج الحين؟"));
+        side(S.t("إذا ما رد أحد نحسبه وقت العيال"));
+        WatchChip[] row = {
+                chip(2, S.t("العيال"), S.t("باقي لهم اليوم %s", WatchWords.span(Math.max(1, WatchTime.dayLeft(this)))), () -> answer(false)),
+                chip(2, S.t("الكبار"), KidsNow.on(this) ? S.t("برقمكم السري، ونطلع من وضع الأطفال") : S.t("برقمكم السري"), () -> {
+                    pin = true;
+                    Parental.confirm(this, adhan, WatchWords.NAME, () -> answer(true), () -> { pin = false; if (!WatchTime.asking(this)) finish(); });
+                })};
+        chips(row);
+        WatchChip.row(null, null, row);
+        WatchChip.focus(row[0]);
+        handler.postDelayed(() -> WatchTime.resumed(this), KidsDay.ANSWER + 1000);   // where the TV keeps our alarm back
+    }
+
+    private void answer(boolean grown) { done = true; WatchTime.answer(this, grown); finish(); }
 
     private void sheet(boolean moon, String words) {
         root.removeAllViews();
@@ -142,7 +169,7 @@ public class WatchTimeActivity extends Activity {
     private void side(String words) {
         side.setText(words);
         side.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, ui.px(36) * ui.big);
-        ui.fit(side, ui.px(INNER - 40 - (running || over ? 96 : 0)) - (int) title.getPaint().measureText(title.getText().toString()));
+        ui.fit(side, ui.px(INNER - 40 - (running || over || who ? 96 : 0)) - (int) title.getPaint().measureText(title.getText().toString()));
     }
 
     private LinearLayout chips(WatchChip... row) {
@@ -191,6 +218,7 @@ public class WatchTimeActivity extends Activity {
         fp.topMargin = ui.px(20);
         fp.setMarginStart(ui.px(-14));   // the switch stands under the first box; its white field reaches a little past it
         panel.addView(foot, fp);
+        if (WatchTime.lost(this)) soft(S.t("خلص وقت الأطفال لأن التلفزيون انطفى أكثر من ساعة"));
         View off = cannot();
         WatchChip.row(null, turn, row);
         turn.setNextFocusUpId(row[focus].getId());
@@ -232,15 +260,8 @@ public class WatchTimeActivity extends Activity {
     private View cannot() {
         if (WatchTime.turnsOff()) return null;
         boolean can = Build.VERSION.SDK_INT >= 28;
-        TextView t = ui.text(can ? S.t("عشان ينطفي التلفزيون وحده، شغّل إضافات تلفزيونك") : S.t("تلفزيونك ما يخلّينا نطفيه، إذا خلص الوقت نوقف الصوت وتطلع شاشة التوقف"), 30, ui.regular, WatchChip.SOFT);
-        ui.fit(t, ui.px(INNER - 60));
+        TextView t = soft(can ? S.t("عشان ينطفي التلفزيون وحده، شغّل إضافات تلفزيونك") : S.t("تلفزيونك ما يخلّينا نطفيه، إذا خلص الوقت نوقف الصوت وتطلع شاشة التوقف"));
         t.setId(View.generateViewId());
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, ui.px(72));
-        p.topMargin = ui.px(6);
-        p.setMarginStart(ui.px(-24));
-        t.setPadding(ui.px(24), 0, ui.px(24), 0);
-        t.setGravity(Gravity.CENTER_VERTICAL);
-        panel.addView(t, p);
         if (!can) return null;
         t.setFocusable(true);
         t.setClickable(true);
@@ -251,6 +272,19 @@ public class WatchTimeActivity extends Activity {
         t.setOnFocusChangeListener((v, has) -> { v.setBackground(has ? round(WatchChip.WHITE, 24) : null); t.setTextColor(has ? WatchChip.INK : WatchChip.GOLD); });
         t.setOnClickListener(v -> Parental.guard(this, adhan, "إعدادات التلفزيون", ParentalPolicy.targets(ParentalPolicy.SLEEP_ACCESSIBILITY, null),
                 () -> { try { startActivity(Extras.intent(this, "sleep")); } catch (RuntimeException ignored) { } }, () -> { }));
+        return t;
+    }
+
+    /** one soft line under the rest */
+    private TextView soft(String words) {
+        TextView t = ui.text(words, 30, ui.regular, WatchChip.SOFT);
+        ui.fit(t, ui.px(INNER - 60));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, ui.px(72));
+        p.topMargin = ui.px(6);
+        p.setMarginStart(ui.px(-24));
+        t.setPadding(ui.px(24), 0, ui.px(24), 0);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        panel.addView(t, p);
         return t;
     }
 
@@ -288,7 +322,7 @@ public class WatchTimeActivity extends Activity {
         box.setFocusable(true);
         box.setClickable(true);
         box.setBackground(round(WatchChip.WHITE, 28));
-        box.setOnClickListener(v -> startUntil());
+        box.setOnClickListener(v -> start(0));
         less.setPadding(ui.px(60), 0, ui.px(60), 0);
         plus.setPadding(ui.px(60), 0, ui.px(60), 0);
         less.setOnClickListener(v -> { at = WatchRule.step(at, -1, minuteNow()); show.run(); });   // a mouse or a finger
@@ -353,9 +387,17 @@ public class WatchTimeActivity extends Activity {
 
     // ---------------------------------------------------------------- what a press does
 
-    private void start(int minutes) { done = true; WatchTime.start(this, minutes, kids); finish(); }
+    /** a new time, {@code minutes} 0: until the hour that was picked. The family PIN first for more of the children's time than they have */
+    private void start(int minutes) {
+        if (WatchTime.asks(this, minutes, at, kids)) Parental.confirm(this, adhan, WatchWords.NAME, () -> begin(minutes, true), () -> { });
+        else begin(minutes, false);
+    }
 
-    private void startUntil() { done = true; WatchTime.startUntil(this, at, kids); finish(); }
+    private void begin(int minutes, boolean asked) {
+        done = true;
+        if (minutes > 0) WatchTime.start(this, minutes, kids, asked); else WatchTime.startUntil(this, at, kids, asked);
+        finish();
+    }
 
     /** the children's time: the family PIN first (it was asked already when the time was over); a grown-ups' time asks nothing */
     private void parent(Runnable go) {
