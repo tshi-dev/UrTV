@@ -192,6 +192,30 @@ def views(comp=None):
     return n
 
 
+def look(step=24):
+    """how the screen is now: (share of black, how many different colours in a coarse sample); None when the emulator gave nothing it can read"""
+    try:
+        raw = subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout
+    except subprocess.TimeoutExpired:
+        return None
+    if len(raw) < 20:
+        return None
+    w, h = struct.unpack("<II", raw[:8])
+    head = len(raw) - w * h * 4
+    if head not in (12, 16):
+        return None
+    black = total = 0
+    colours = set()
+    for y in range(4, h, step):
+        for x in range(4, w, step):
+            p = head + (y * w + x) * 4
+            r, g, b = raw[p], raw[p + 1], raw[p + 2]
+            total += 1
+            black += r < 6 and g < 6 and b < 6
+            colours.add((r >> 3, g >> 3, b >> 3))
+    return black / max(total, 1), len(colours)
+
+
 def shot(name):
     """a picture in OUT/shots, and how it looks: (share of black, how many different colours in a coarse sample)"""
     os.makedirs(f"{OUT}/shots", exist_ok=True)

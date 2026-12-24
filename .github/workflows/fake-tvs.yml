@@ -118,6 +118,12 @@ jobs:
       max-parallel: 7   # the live feeds use the same runners
       matrix:
         include:
+          - {api: 26, target: android-tv, ram: 1024, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '14', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 28, target: android-tv, ram: 1024, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '14', app: new, gpu: swiftshader_indirect, factory: 'own'}
+          - {api: 30, target: android-tv, ram: 2048, screen: tv_720p, lang: ar, font: '1.3', cores: 2, only: '14', app: new, gpu: swiftshader_indirect, factory: 'own'}
+          - {api: 31, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '14', app: new, gpu: swiftshader_indirect, factory: ''}
+          - {api: 33, target: android-tv, ram: 2048, screen: tv_1080p, lang: en, font: '1.0', cores: 2, only: '14', app: new, gpu: swiftshader_indirect, factory: 'own'}
+          - {api: 34, target: android-tv, ram: 2048, screen: tv_720p, lang: ar, font: '1.0', cores: 2, only: '14', app: new, gpu: swangle_indirect, factory: ''}
           - {api: 31, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '13', app: new, gpu: swiftshader_indirect, factory: 'pages'}
           - {api: 31, target: android-tv, ram: 2048, screen: tv_1080p, lang: ar, font: '1.0', cores: 2, only: '13', app: new, gpu: swiftshader_indirect, factory: 'questions'}
           - {api: 30, target: android-tv, ram: 2048, screen: tv_720p, lang: ar, font: '1.3', cores: 2, only: '13', app: new, gpu: swiftshader_indirect, factory: 'pages'}
