@@ -46,6 +46,9 @@ try {
   { const ctx = await browser.newContext({ viewport: { width: 390, height: 780 } }), pg = await ctx.newPage(); const name = async u => { await pg.goto(u); await pg.waitForSelector('.ttl', { timeout: 5000 }); return pg.textContent('.ttl'); };
     send('simple 1'); await ask('count'); const en = await name(inEnglish), ar = await name(url); send('simple 0'); await ask('count');   // the simple look's form has the name on top
     check('language: the game\'s name over the join form is in the phone\'s language', en === 'Dominoes' && ar === 'دومينو', en + ' / ' + ar); await ctx.close(); }
+  const speaks = async (locale, q) => { const ctx = await browser.newContext({ locale }), pg = await ctx.newPage(); await pg.goto(url.replace('?l=ar', q)); const l = await pg.evaluate(() => document.documentElement.lang); await ctx.close(); return l; };
+  const said = [await speaks('en-GB', ''), await speaks('ar-SA', ''), await speaks('ar-SA', '?tv=en'), await speaks('en-US', '?tv=en'), await speaks('fr-FR', '?tv=en'), await speaks('fr-FR', '')].join();
+  check('language: the page is in the phone\'s language whatever the TV\'s is (the code beside an English TV too); a phone in neither reads the TV\'s', said === 'en,ar,ar,en,en,ar', said);
   const a = await phone('Sara', 'reem'), b = await phone('Omar', 'reem', false);
   // two people on the same character: the second one is told, and the taken one is off
   await b.pg.waitForFunction(() => document.querySelector('.oops') && document.querySelector('.oops').textContent, null, { timeout: 5000 });

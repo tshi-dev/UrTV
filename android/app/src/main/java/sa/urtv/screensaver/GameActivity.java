@@ -1045,7 +1045,7 @@ public abstract class GameActivity extends Activity {
         float side = full ? 400 : 480, w = full ? 500 : 640;
         FrameLayout qr = new FrameLayout(this); qr.setBackground(round(GameLook.CARD, full ? 36 : 44)); qr.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         FrameLayout.LayoutParams qp = new FrameLayout.LayoutParams(px(side), px(side), Gravity.CENTER_HORIZONTAL | Gravity.TOP); qp.topMargin = px(full ? 38 : 60);
-        qr.addView(new QuizActivity.QrView(this, QrCode.encode(link + (en ? "?l=en" : ""))), qp);
+        qr.addView(new QuizActivity.QrView(this, QrCode.encode(link + (en ? "?tv=en" : ""))), qp);   // for a phone in neither language: an Arabic one reads Arabic also beside an English TV
         inCard(qr, centered(S.t("صوّروا الكود"), fitLine(S.t("صوّروا الكود"), full ? 52 : 72, w - 50), GameLook.WORD, true), full ? 446 : 566, full ? 80 : 112);
         inCard(qr, centered(S.t("أو اكتب العنوان في المتصفح"), fitLine(S.t("أو اكتب العنوان في المتصفح"), full ? 32 : 38, w - 120), GameLook.soft(GameLook.WORD, 0xCC), false), full ? 528 : 684, 56);
         String url = link.replace("http://", "");   // for a phone whose camera reads no code: Latin digits always, the room's number is its end

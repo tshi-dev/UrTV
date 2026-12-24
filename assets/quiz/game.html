@@ -121,7 +121,8 @@ var T = {
 };
 var COLORS = ['#5AA9F0', '#F2705A', '#7BD88F', '#C28BFF', '#FFD15C', '#4FD1C5', '#FFB86B', '#8FD6FF'];
 var qs = new URLSearchParams(location.search);
-var L = qs.get('l') === 'en' ? 'en' : qs.get('l') === 'ar' ? 'ar' : /^en/i.test(navigator.language || '') ? 'en' : 'ar';
+var L = qs.get('l') || (navigator.language || '').slice(0, 2).toLowerCase();   // the phone's own language; one in neither reads the TV's
+if (L !== 'en' && L !== 'ar') L = qs.get('tv') === 'en' ? 'en' : 'ar';
 var AR = L === 'ar', S = T[L], H = document.documentElement;
 H.lang = L; H.dir = AR ? 'rtl' : 'ltr';
 document.title = NAME[L];

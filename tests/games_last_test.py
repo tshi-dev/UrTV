@@ -85,7 +85,7 @@ check("R-799: the TV writes both halves, the room gives a phone its own (tests/P
 teams = re.search(r"protected final String phoneName\(String name\) \{", kit)
 told = re.findall(r"phones\.room\.card\(\w+, GamePhoneRoom\.\w+, names\[\w+(?:\(| - )[^\]]*\]", "".join(code(raw(g)) for g in senders))
 check("R-799: a name that the TV gave («الصقور», «لاعب ٢») goes to a phone in its language too, a name that people wrote stays", teams and not told, told)
-check("R-799: the game's name over the join form (the simple look has it) is in the phone's language", "S.both(() -> gameName())" in kit and "L === 'en' && ROOM.e || ROOM.g" in page)
+check("R-799: the game's name over the join form (the simple look has it) is in the phone's language", "S.both(() -> gameName())" in kit and '"?l=en"' not in kit and "L === 'en' && ROOM.e || ROOM.g" in page)
 
 # ---- R-831: only the button with the focus looks chosen
 rows = body(kit, "protected final void pills(")
