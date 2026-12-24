@@ -42,7 +42,7 @@ check("5. the dialog's hint is the four keys (اختيار ← تحت ← يسا
       'S.t("على الريموت: اختيار (يعلّم السماح دائماً) ← تحت ← يسار ← اختيار (على السماح)")' in act and 'String[] keys = {ok, "▼", "◀", ok};' in pv
       and "RectF a = new RectF(box.left + dp(24)" in pv and 'm.artAlways = S.t("السماح دائماً من هذا الكمبيوتر");' in act)
 check("6. the setup page asks the screensaver's language before its configuration; an app already on the TV is not counted «chosen»; no «التفاصيل فوق» anywhere",
-      act.index("S.refresh(b);") < act.index("super.attachBaseContext(S.wrap(b));") and "public static void refresh(Context c)" in text(HOME / "S.java")
+      act.index("S.refresh(b);") < act.index("super.attachBaseContext(S.box(b));") and "public static void refresh(Context c)" in text(HOME / "S.java")
       and "chosenCount(picks, haveIds)" in act and "if (!have.contains(id)) n++;" in act
       and not [p.name for p in SETUP.glob("*.java") if "التفاصيل فوق" in text(p) or "ملاحظات (فوق)" in text(p)] and "static String because(List<Step> steps)" in runner)
 check("7. after a Home check the setup page is brought back at once (the TV's settings had stayed over it), in the engine and the report",

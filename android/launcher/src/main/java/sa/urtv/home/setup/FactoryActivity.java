@@ -38,7 +38,7 @@ public class FactoryActivity extends Activity {
 
     private boolean going;
 
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
     private GlassStyle.Look look;
     private LinearLayout col;

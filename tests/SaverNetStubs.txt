@@ -36,7 +36,7 @@ package android.webkit;
 public interface ValueCallback<T> { void onReceiveValue(T v); }
 //// android/webkit/WebView.java
 package android.webkit;
-public class WebView { public volatile String answer; public void evaluateJavascript(String s, ValueCallback<String> c) { final String a = answer; if (a != null) android.os.Looper.UI.submit(() -> c.onReceiveValue(a)); } }
+public class WebView extends android.view.View { public volatile String answer; public void evaluateJavascript(String s, ValueCallback<String> c) { final String a = answer; if (a != null) android.os.Looper.UI.submit(() -> c.onReceiveValue(a)); } }
 //// android/content/SharedPreferences.java
 package android.content;
 public final class SharedPreferences {
@@ -67,3 +67,6 @@ final class NowPlayingBridge { static void clearCard() { } }
 //// sa/urtv/screensaver/PlainClock.java
 package sa.urtv.screensaver;
 final class PlainClock extends android.view.View { PlainClock(android.content.Context c) { } }
+//// sa/urtv/screensaver/SaverOpening.java
+package sa.urtv.screensaver;
+final class SaverOpening { static volatile SaverOpening up; final boolean clock; SaverOpening(boolean c) { clock = c; } boolean hasClock() { return clock; } static SaverOpening over(android.view.View page) { return page == null ? null : up; } }

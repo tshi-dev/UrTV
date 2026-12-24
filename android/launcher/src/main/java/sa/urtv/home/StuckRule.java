@@ -16,7 +16,7 @@ final class StuckRule {
     static final int FINE = 0, STUCK = 1, NO_FRAME = 2, NO_START = 3;
 
     private int silent, dark;
-    private long silentSince;
+    private long silentSince, darkSince;
 
     /** the page left the front, or another came: from the beginning */
     void reset() { silent = dark = 0; }
@@ -29,12 +29,12 @@ final class StuckRule {
             if (silent++ == 0) silentSince = now - took;
             return silent >= (setupRuns ? BUSY_LIMIT : drew || suspect ? LIMIT : FIRST_LIMIT) ? STUCK : FINE;
         }
-        dark = drew ? 0 : dark + 1;
+        if (drew) dark = 0; else if (dark++ == 0) darkSince = now - took;
         return dark >= NO_PICTURE ? NO_FRAME : FINE;
     }
 
-    /** when it stopped answering */
-    long since() { return silentSince; }
+    /** when it stopped answering, or since when it answers with nothing drawn */
+    long since() { return silent > 0 ? silentSince : darkSince; }
 
     /** worth asking whether the screen is on (a question to Android) only now */
     boolean near() { return silent >= LIMIT - 1 || dark >= NO_PICTURE - 1; }

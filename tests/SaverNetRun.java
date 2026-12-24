@@ -124,6 +124,32 @@ public final class SaverNetRun {
         e.down();
         check("a dream that never had its page counts", count().equals("1"));
 
+        // ---- R-757 the opening (a soft picture and the real clock) is still over the page that is late
+        Win o = new Win();
+        SaverOpening.up = new SaverOpening(true);
+        SaverNet.opened(C);
+        o.up(OWN);
+        check("a late page under the opening: its clock stands, no plain clock over it", until(SaverNetRule.LATE_MS + 4 * LOOK, o.net::covered) && !o.covered());
+        check("a page that never comes: the plain clock then, and a new page", until(GONE + 6 * LOOK, () -> o.again == 1) && o.covered());
+        o.down();
+        SaverNet.opened(C);
+        Win g = new Win();
+        g.up(OWN);
+        boolean stood = until(SaverNetRule.LATE_MS + 4 * LOOK, g.net::covered) && !g.covered();
+        SaverOpening.up = null;
+        check("R-760: the opening that stood for it is gone and the page under it does not tick: the plain clock, not a dead page", stood && until(3 * LOOK, g::covered) && g.again == 0);
+        g.down();
+        SaverOpening.up = new SaverOpening(false);   // a picture with no clock (a design seen for the first time)
+        Win z = new Win();
+        z.up(OWN);
+        check("an opening with no clock on it: the plain clock in time", until(SaverNetRule.LATE_MS + 4 * LOOK, z::covered));
+        z.down();
+        SaverOpening.up = null;
+        SaverNet.opened(C); z.page.answer = "1"; ui(() -> { z.net.start(); z.net.begins(OWN); });
+        check("(the count is back)", until(6 * LOOK, () -> { try { return count().equals("0"); } catch (Exception x) { return false; } }));
+        z.down();
+        SaverNet.opened(C);
+
         // ---- a key before the page was there
         Win k = new Win();
         SaverNet.opened(C);

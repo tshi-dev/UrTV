@@ -21,8 +21,8 @@ final class Front implements Application.ActivityLifecycleCallbacks {
     /** the process is ending by itself (CrashLoopStore): another page than the home is closed, or Android would open it again */
     static void closeOther() { Activity a = on != null ? on : making; if (a != null && !homeFalls()) a.finish(); }
 
-    /** the page in front (or being made) is the home screen */
-    static boolean home() { return (on != null ? on : making) instanceof MainActivity; }
+    /** the page in front (or being made) is the home screen, or the empty door it comes through (R-754: as dark, and nothing was counted there) */
+    static boolean home() { Activity a = on != null ? on : making; return a instanceof MainActivity || a instanceof sa.urtv.home.setup.DoorActivity; }
 
     @Override public void onActivityResumed(Activity a) { on = a; making = null; StuckWatch.ring(); if (a instanceof MainActivity) CrashLoopStore.left(a, false); CrashLoopStore.front(a, a instanceof MainActivity); }
     @Override public void onActivityPaused(Activity a) { if (on == a) on = null; if (a instanceof MainActivity) CrashLoopStore.left(a, true); }   // the next page may have resumed already

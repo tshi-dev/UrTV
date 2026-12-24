@@ -109,6 +109,9 @@ public final class S {
         return base.createConfigurationContext(cfg);
     }
 
+    /** wrap for a page that is one wide box: as large on a TV that says a low density as on any other (R-753) */
+    public static Context box(Context base) { return wrap(ScreenFit.box(base)); }
+
     /** every i18n/en/*.tsv in the assets, read once, the first time English needs it; empty when there is none */
     private static Map<String, String> table() {
         Map<String, String> m = table;

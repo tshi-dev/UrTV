@@ -85,7 +85,7 @@ public class LeaguesActivity extends Activity {
         col.setPadding(dp(16), dp(16), dp(16), dp(16));
         scroll.addView(col, new FrameLayout.LayoutParams(-1, -2));
         int safe = Math.round(getResources().getDisplayMetrics().heightPixels * 0.05f);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.min(getResources().getDisplayMetrics().widthPixels - dp(96), dp(1100)), -1);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(DialogFit.wide(getResources().getDisplayMetrics().widthPixels, dp(96), dp(1100)), -1);
         lp.topMargin = safe;
         lp.bottomMargin = safe;
         lp.gravity = Gravity.CENTER_HORIZONTAL;

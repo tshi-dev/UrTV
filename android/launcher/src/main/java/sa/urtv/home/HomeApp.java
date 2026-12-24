@@ -17,14 +17,26 @@ public final class HomeApp extends Application {
         try { registerActivityLifecycleCallbacks(new Front()); } catch (Throwable e) { startStep("front", e); }   // 4.4 (R-711)
         try { StuckWatch.start(this); } catch (Throwable e) { startStep("stuckwatch", e); }   // R-714: a page in front that stopped is started again
         try { FocusGuard.start(this); } catch (Throwable e) { startStep("focus", e); }   // 4.4: Android 8.0's focus search can go round for ever
-        if (CrashLoopStore.bare(this)) { CrashLoopStore.bareStart = true; android.util.Log.w("UrTVCrash", "a bare start: the home without its extras"); return; }   // R-713: something below ended the process three times before any screen came
         try { Extras.init(this); } catch (Throwable e) { startStep("extras", e); }   // 4.3.3 «إضافات تلفزيونك»: the add-on is asked with this process's context
-        try { MuteKeep.start(this); } catch (Throwable e) { startStep("mutekeep", e); }
-        try { sa.urtv.home.setup.LedgerPush.maybe(this); } catch (Throwable e) { startStep("ledger", e); }   // the ledger of what the setup turned off, copied to the rescue app when it changed (LedgerKeep)
-        try { SaverSettingsCopy.refreshSoon(this); } catch (Throwable e) { startStep("settingscopy", e); }   // 4.4: a copy of the screensaver's settings, for a reinstall of it (on a thread)
-        try { BetaNotes.hookCrashes(this); } catch (Throwable e) { startStep("betanotes", e); }   // 4.3.3: the class name of a crash, for the beta note (BetaNotes)
+        if (CrashLoopStore.bare(this)) { CrashLoopStore.bareStart = true; android.util.Log.w("UrTVCrash", "a bare start: the home without its extras"); return; }   // R-713: something below ended the process three times before any screen came. R-755: or this is a light start
+        parts(this);
+    }
+
+    /** what the home can do without: left out of a bare start, and started when its light time is over (R-755) */
+    private static void parts(Application app) {
+        try { MuteKeep.start(app); } catch (Throwable e) { startStep("mutekeep", e); }
+        try { sa.urtv.home.setup.LedgerPush.maybe(app); } catch (Throwable e) { startStep("ledger", e); }   // the ledger of what the setup turned off, copied to the rescue app when it changed (LedgerKeep)
+        try { SaverSettingsCopy.refreshSoon(app); } catch (Throwable e) { startStep("settingscopy", e); }   // 4.4: a copy of the screensaver's settings, for a reinstall of it (on a thread)
+        try { BetaNotes.hookCrashes(app); } catch (Throwable e) { startStep("betanotes", e); }   // 4.3.3: the class name of a crash, for the beta note (BetaNotes)
         ZoneFix.logger = line -> android.util.Log.i("UrTVZone", line);   // issue #55: one line when the page corrects the TV's zone data
         NetLog.logger = new NetLogcat();   // G3: one line per 10 minutes of requests (tag UrTVNet)
+    }
+
+    /** R-755: the light time is over and this home lived: what its bare start left out comes now */
+    static void whole(android.content.Context c) {
+        if (!CrashLoopStore.bareStart) return;
+        CrashLoopStore.bareStart = false;
+        parts((Application) c.getApplicationContext());
     }
 
     /** this is the ":rescue" process (HomeStateProvider, Rescue) */

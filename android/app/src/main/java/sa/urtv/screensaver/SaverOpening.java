@@ -1,0 +1,274 @@
+package sa.urtv.screensaver;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.RadialGradient;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.view.View;
+import android.view.ViewGroup;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.GregorianCalendar;
+import java.util.List;
+
+/**
+ * 4.4 R-757 (the owner: the screensaver's first seconds looked like a page that loads): the opening. From the very first frame the screen shows a soft copy of the photo it
+ * showed last and the real clock, drawn by Android at the place and in the letters of the page's own (OpenClock). The page is made under it, and when it says it is
+ * finished (NowPlayingBridge.pageReady) this fades: the photo turns sharp, the clock stays where it is, and the rest comes in. The clock goes on while the page is late.
+ */
+final class SaverOpening extends View {
+    /** the page has this long under the opening to be drawn once it is shown; then the fade */
+    static final int HOLD_MS = 250, FADE_MS = 700, GLIDE_MS = 350;
+    /** the soft copy: small, it is drawn as large as the screen */
+    static final int W = 192, H = 108, SOFT = 3;
+    private static final String DIR = "saver_opening", PHOTO = "soft.png", NOTES = "notes";
+
+    /** what a start needs, read on a thread (load) */
+    static final class Seen {
+        Bitmap soft;
+        OpenClock clock;
+        Typeface face;
+        java.util.TimeZone zone = ZoneFix.tvZone();
+        boolean h24, latin;
+        String am = "\u0635", pm = "\u0645", url = "";
+    }
+
+    private final Seen seen;
+    private final Paint photo = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG), ink = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF whole = new RectF();
+    private final Calendar day;
+    private final Runnable minute = this::turn;
+    private OpenClock clock, next;    // next: the page's own place for it, on the way there
+    private float glide;
+    private boolean leaving;
+
+    SaverOpening(Context c, Seen s) {
+        super(c);
+        seen = s;
+        clock = s.clock;
+        day = new GregorianCalendar(s.zone);
+        if (s.face != null) ink.setTypeface(s.face);
+        ink.setFontFeatureSettings("tnum");   // as the page's (tabular-nums)
+        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    /** the opening over this page, or null */
+    static SaverOpening over(View page) {
+        if (page == null || !(page.getParent() instanceof ViewGroup)) return null;
+        ViewGroup p = (ViewGroup) page.getParent();
+        for (int i = 0; i < p.getChildCount(); i++) if (p.getChildAt(i) instanceof SaverOpening) return (SaverOpening) p.getChildAt(i);
+        return null;
+    }
+
+    boolean hasClock() { return clock != null; }
+
+    @Override protected void onAttachedToWindow() { super.onAttachedToWindow(); turn(); }
+    @Override protected void onDetachedFromWindow() { removeCallbacks(minute); super.onDetachedFromWindow(); }
+
+    private void turn() {
+        removeCallbacks(minute);
+        invalidate();
+        postDelayed(minute, 60_000 - System.currentTimeMillis() % 60_000 + 20);
+    }
+
+    @Override protected void onDraw(Canvas g) {
+        int w = getWidth(), h = getHeight();
+        whole.set(0, 0, w, h);
+        if (seen.soft != null) g.drawBitmap(seen.soft, null, whole, photo);
+        else g.drawColor(0xFF040E09);
+        day.setTimeInMillis(System.currentTimeMillis());
+        int hour = day.get(Calendar.HOUR_OF_DAY), min = day.get(Calendar.MINUTE);
+        if (clock != null && clock.dial) dial(g, clock, hour, min, w, h);
+        else if (clock != null) digits(g, hour, min, w, h);
+        float dim = OpenClock.dim(seen.url, hour * 60 + min);
+        if (dim > 0) g.drawColor(Math.round(dim * 255) << 24);
+    }
+
+    private void digits(Canvas g, int hour, int min, int w, int h) {
+        OpenClock.Wide wide = t -> { ink.setTextSize(200); return ink.measureText(t) / 200; };
+        List<OpenClock.Letter> at = letters(clock, hour, min, w, h, wide), to = next == null ? at : letters(next, hour, min, w, h, wide);
+        for (int i = 0; i < at.size(); i++) {
+            OpenClock.Letter l = next == null || to.size() != at.size() ? at.get(i) : at.get(i).to(to.get(i), glide);
+            ink.setTextSize(l.size);
+            ink.setColor(l.color);
+            ink.setShadowLayer(Math.min(60, l.size * 0.16f), 0, l.size * 0.012f, 0x73000000);
+            g.drawText(l.text, l.x, l.base, ink);
+        }
+    }
+
+    private List<OpenClock.Letter> letters(OpenClock c, int hour, int min, int w, int h, OpenClock.Wide wide) {
+        int h12 = hour % 12 == 0 ? 12 : hour % 12;
+        String hh = seen.h24 ? two(hour) : String.valueOf(h12);
+        return c.letters(DigitsText.convert(hh, seen.latin), DigitsText.convert(two(min), seen.latin), seen.h24 ? "" : hour < 12 ? seen.am : seen.pm, w, h, wide);
+    }
+
+    private static String two(int v) { return v < 10 ? "0" + v : String.valueOf(v); }
+
+    /** «عقارب»: the page's dial (handsInit), without its next-prayer mark */
+    private void dial(Canvas g, OpenClock c, int hour, int min, int w, int h) {
+        float r = c.radius * h, u = r / 100;
+        g.save();
+        g.translate(c.cx * w, c.cy * h);
+        ink.clearShadowLayer();
+        ink.setStyle(Paint.Style.FILL);
+        ink.setColor(0xA80C1012);
+        g.drawCircle(0, 0, 98.5f * u, ink);
+        ink.setStrokeCap(Paint.Cap.ROUND);
+        ink.setTextAlign(Paint.Align.CENTER);
+        for (int i = 0; i < 60; i++) {
+            ink.setColor(i % 5 == 0 ? 0xFFFFFDF6 : 0x80FFFDF6);
+            ink.setStrokeWidth((i % 5 == 0 ? 2.8f : 1.1f) * u);
+            g.save();
+            g.rotate(i * 6);
+            g.drawLine(0, -(i % 5 == 0 ? 86 : 90) * u, 0, -94 * u, ink);
+            g.restore();
+        }
+        ink.setColor(0xFFFFFDF6);
+        ink.setTextSize((seen.latin ? 22 : 25) * u);
+        for (int i = 1; i < 13; i++) {
+            double a = Math.toRadians(i * 30);
+            float d = (seen.latin ? 71 : 70) * u;
+            g.drawText(DigitsText.convert(String.valueOf(i), seen.latin), (float) (d * Math.sin(a)), (float) (-d * Math.cos(a)) + (seen.latin ? 7.6f : 8.6f) * u, ink);
+        }
+        hand(g, min * 6, 55 * u, 4.6f * u);
+        hand(g, hour % 12 * 30 + min / 2f, 38 * u, 8 * u);
+        ink.setColor(0xFFEBC77F);
+        g.drawCircle(0, 0, 6.5f * u, ink);
+        ink.setTextAlign(Paint.Align.LEFT);
+        g.restore();
+    }
+
+    private void hand(Canvas g, float turn, float length, float wide) {
+        g.save();
+        g.rotate(turn);
+        ink.setStrokeWidth(wide);
+        g.drawLine(0, 0, 0, -length, ink);
+        g.restore();
+    }
+
+    /** the page is finished and shown under this one: the clock goes to the page's own place if it stands elsewhere, then this fades and is gone */
+    void leave(String said) {
+        if (leaving) return;
+        leaving = true;
+        final OpenClock page = OpenClock.parse(said);
+        if (clock != null && !clock.dial && page != null && !page.dial) {
+            next = page;
+            android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0, 1);
+            a.setDuration(GLIDE_MS);
+            a.addUpdateListener(v -> { glide = (float) v.getAnimatedValue(); invalidate(); });
+            a.start();
+        }
+        postDelayed(() -> animate().alpha(0f).setDuration(FADE_MS).withLayer().withEndAction(() -> {
+            if (getParent() instanceof ViewGroup) ((ViewGroup) getParent()).removeView(this);
+        }).start(), Math.max(HOLD_MS, next == null ? 0 : GLIDE_MS));
+    }
+
+    // ---- what the last start left for this one: a small soft picture and one line about the clock, in this app's private cache
+
+    private static File dir(Context c) { File d = new File(c.getCacheDir(), DIR); d.mkdirs(); return d; }
+
+    private static String[] notes(Context c) {   // the clock's look, its place, the photo the picture was made of
+        try (InputStream in = new java.io.FileInputStream(new File(dir(c), NOTES))) { return (new String(Bounded.readAll(in, 4096), "UTF-8") + "\n\n\n").split("\n", -1); }
+        catch (Exception e) { return new String[] {"", "", "", ""}; }
+    }
+
+    /** on a thread: for the page at this address on a screen of w x h. Nothing in it can stop a start: what cannot be read is left out */
+    static Seen load(Context c, String url, int w, int h) {
+        Seen s = new Seen();
+        s.url = url;
+        try {
+            String[] n = notes(c);
+            s.clock = n[0].equals(OpenClock.look(url, w, h)) ? OpenClock.parse(n[1]) : null;
+            if (s.clock == null) s.clock = OpenClock.usual(url, w, h);
+            File f = new File(dir(c), PHOTO);
+            if (f.isFile() && !(n[2].startsWith(PhotoCache.OWN) && OpenClock.value(url, "own").isEmpty())) s.soft = BitmapFactory.decodeFile(f.getPath());
+            if (s.soft == null) try (InputStream in = c.getAssets().open("opening.png")) { s.soft = BitmapFactory.decodeStream(in); }
+            Prefs p = new Prefs(c);
+            s.h24 = p.clock24();
+            s.latin = DigitsText.isLatin(p.digits());
+            s.zone = ZoneFix.zone(p.cityTz());
+            if ("en".equals(OpenClock.value(url, "lang"))) { s.am = "AM"; s.pm = "PM"; }   // not S.t: that reads the whole English table before the first picture
+            if (s.clock != null) s.face = Typeface.createFromAsset(c.getAssets(), "fonts/" + s.clock.font + ".otf");
+        } catch (Exception | OutOfMemoryError e) { android.util.Log.w("UrTVSaver", "opening: " + e.getClass().getSimpleName()); if (s.face == null) s.clock = null; }   // no letters: the picture alone
+        return s;
+    }
+
+    /**
+     * Kept for the next start, on a thread: where the page's clock stands, and the photo on the screen, small and soft, with the page's own shades over it (dark: how much black lies
+     * over the photo; veil: its shade from top to bottom). The same photo as last time is not made again.
+     */
+    static void keep(Context c, String url, int w, int h, String clock, String photo, float dark, boolean veil) {
+        try {
+            String[] was = notes(c);
+            String made = photo + " " + dark + " " + veil;
+            if (!made.equals(was[2]) || !new File(dir(c), PHOTO).isFile()) {
+                Bitmap b = soft(c, photo, dark, veil);
+                if (b == null) made = was[2];
+                else {
+                    File tmp = new File(dir(c), PHOTO + ".tmp");
+                    try (FileOutputStream o = new FileOutputStream(tmp)) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+                    b.recycle();
+                    if (!tmp.renameTo(new File(dir(c), PHOTO))) made = was[2];
+                }
+            }
+            String look = OpenClock.look(url, w, h);
+            if (OpenClock.parse(clock) == null) { look = was[0]; clock = was[1]; }
+            if (look.equals(was[0]) && clock.equals(was[1]) && made.equals(was[2])) return;
+            try (FileOutputStream o = new FileOutputStream(new File(dir(c), NOTES))) { o.write((look + "\n" + clock + "\n" + made).getBytes("UTF-8")); }
+        } catch (Exception | OutOfMemoryError e) { android.util.Log.w("UrTVSaver", "opening: not kept (" + e.getClass().getSimpleName() + ")"); }
+    }
+
+    private static Bitmap soft(Context c, String photo, float dark, boolean veil) throws java.io.IOException {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        if (!read(c, photo, o) || o.outWidth <= 0) return null;
+        o.inJustDecodeBounds = false;
+        for (o.inSampleSize = 1; o.outWidth / (o.inSampleSize * 2) >= W && o.outHeight / (o.inSampleSize * 2) >= H; ) o.inSampleSize *= 2;
+        int ow = o.outWidth, oh = o.outHeight;
+        Bitmap[] got = new Bitmap[1];
+        try (InputStream in = open(c, photo)) { got[0] = in == null ? null : BitmapFactory.decodeStream(in, null, o); }
+        if (got[0] == null) return null;
+        Bitmap b = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        Canvas g = new Canvas(b);
+        float k = Math.max(W / (float) ow, H / (float) oh) * 1.03f, pw = ow * k, ph = oh * k;   // as the page lays it: over the whole screen, a quarter from its top, 3 % larger
+        g.drawBitmap(got[0], null, new RectF((W - pw) / 2, (H - ph) * 0.26f, (W + pw) / 2, (H - ph) * 0.26f + ph), new Paint(Paint.FILTER_BITMAP_FLAG));
+        got[0].recycle();
+        int[] px = new int[W * H];
+        b.getPixels(px, 0, W, 0, 0, W, H);
+        b.setPixels(GlassStyle.blur(px, W, H, SOFT), 0, W, 0, 0, W, H);
+        g.drawColor(Math.round(Math.max(0, Math.min(1, dark)) * 255) << 24);
+        if (veil) {   // .veil, .top-veil and .bottom-veil of the page
+            shade(g, new LinearGradient(0, 0, 0, H, new int[] {0x9E030A07, 0x4D030A07, 0x1F030A07, 0x6B030A07, 0xE0020604}, new float[] {0, 0.22f, 0.46f, 0.74f, 1}, Shader.TileMode.CLAMP), 0);
+            shade(g, new RadialGradient(0.22f * W, 0.34f * H, W, 0x6B030E09, 0x00030E09, Shader.TileMode.CLAMP), 0);
+            shade(g, new RadialGradient(0, 0, 0.5f * W, 0xD1020906, 0x00020906, Shader.TileMode.CLAMP), 0);
+            shade(g, new LinearGradient(0, 0.7f * H, 0, H, new int[] {0x00020704, 0x8C020704, 0xDB020604}, new float[] {0, 0.42f, 1}, Shader.TileMode.CLAMP), 0.7f * H);
+        }
+        return b;
+    }
+
+    private static void shade(Canvas g, Shader s, float top) {
+        Paint p = new Paint();
+        p.setShader(s);
+        g.drawRect(0, top, W, H, p);
+    }
+
+    /** the same bytes the page got a moment ago (the app's own photos, the kept ones, the person's, a pack's); an address that is none of these: nothing */
+    private static InputStream open(Context c, String photo) {
+        android.webkit.WebResourceResponse r = PhotoCache.serve(c, photo);
+        return r == null ? null : r.getData();
+    }
+
+    private static boolean read(Context c, String photo, BitmapFactory.Options o) throws java.io.IOException {
+        try (InputStream in = open(c, photo)) { if (in == null) return false; BitmapFactory.decodeStream(in, null, o); return true; }
+    }
+}

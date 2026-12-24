@@ -26,7 +26,7 @@ public class InstallPlayerActivity extends Activity {
     public static final String ACTION = "sa.urtv.home.action.INSTALL_PLAYER", EXTRA = "version_code";
     private static final String TAG = "UrTVPlayerUpdate", RESULT = "sa.urtv.home.PLAYER_INSTALL_RESULT";
 
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
     private TextView line;
     private boolean registered, done;

@@ -28,7 +28,7 @@ check("the mute is remembered at SCREEN_OFF and at SHUTDOWN (and the 'done' flag
 check("a restore mutes with the media stream's mute (ADJUST_MUTE), once (done), and logs under UrTVMute with fixed words", "ADJUST_MUTE" in keep and 'putBoolean("done", true)' in keep and 'TAG = "UrTVMute"' in keep and "muted_again" in keep)
 check("the adhan is asked (MusicService.carryAdhanActive) and the volume compared before any mute", "carryAdhanActive()" in keep and "volume(app)" in keep)
 check("a newer wake cancels the checks of an older one", "if (mine != wake) return;" in keep)
-check("started with the process (Application), declared in the manifest", "MuteKeep.start(this);" in app and 'android:name=".HomeApp"' in man)
+check("started with the process (Application), declared in the manifest", "MuteKeep.start(app);" in app and 'android:name=".HomeApp"' in man)
 check("no key is read for this (the accessibility service stays blind to everything but the Settings key)", "onKeyEvent" not in keep and "KeyEvent" not in keep)
 check("the boot wake logs its uptime, the window and every check and the system's mute changes with their uptime (step 39: when did the guard start, when did the TV unmute)",
       'stage=wake why=" + why + " uptime_ms="' in keep and '" uptime_ms=" + now' in keep and '"mute changed: muted=" + m + " uptime_ms="' in keep)

@@ -43,7 +43,7 @@ import java.util.TimeZone;
  * {@code am start -n sa.urtv.home/.MarketsActivity} (--es tab market|watch|portfolio).
  */
 public class MarketsActivity extends Activity {
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
     /** «الأخبار»: no licensed source yet (§6: Argaam, Saudi Exchange, Mubasher, CMA and SPA give no permission); off until one agrees */
     static final boolean NEWS = false;

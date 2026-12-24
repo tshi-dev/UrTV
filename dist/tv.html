@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261224054106">
+<meta name="urtv-build" content="20261224083518">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -35,6 +35,20 @@ html.nat{--gold:#34B872;--gold-2:#2FAE6B;--gold-3:#4CCB88;--gold-hi:#CDF3DD;--go
 body{opacity:0;animation:reveal .3s 2.5s forwards}
 html.ready body{opacity:1;animation:none;transition:opacity .3s ease}
 @keyframes reveal{to{opacity:1}}
+html.opens body{opacity:1;animation:none;transition:none}
+html.opens .dimmer{transition:none}
+html.opens:not(.in) .dates,html.opens:not(.in) .markets,html.opens:not(.in) .subline,html.opens:not(.in) .mid > .week,html.opens:not(.in) .bottom,html.opens:not(.in) body > [class^="sd-"]:not(.sd-fg):not(.sd-vig){opacity:0}
+@keyframes soft{from{opacity:0}}
+html.opens.in .dates,html.opens.in .subline,html.opens.in body > [class^="sd-"]:not(.sd-fg):not(.sd-vig){animation:soft .8s .5s ease-out backwards}
+html.opens.in .markets{animation:soft .8s .65s ease-out backwards}
+html.opens.in .mid > .week{animation:soft .8s .8s ease-out backwards}
+html.opens.in .bottom{animation:soft .8s 1s ease-out backwards}
+html.lowram.opens.in *{animation:none!important}   
+html.fresh .markets,html.fresh .mk,html.fresh .week,html.fresh .p-match{transition:opacity .7s ease-out}
+html.fresh .wait{opacity:0}
+html.wxroom .wxline{min-height:1.3em}
+html.wxroom .wxsrc:empty,html.wxroom .wxmore[hidden]{display:block}
+html.wxroom .wxsrc:empty::before,html.wxroom .wxmore[hidden]::before{content:'\00a0'}
 html.widget,html.widget body{background:transparent}
 html.widget .photo,html.widget .veil,html.widget .grain,html.widget .top-veil,html.widget .bottom-veil,
 html.widget .dimmer,html.widget #credit,html.widget .top,html.widget .clockwrap,html.widget .bottom{display:none}
@@ -184,6 +198,9 @@ background-position:center 26%;
 background-repeat:no-repeat;
 transform:scale(1.03);   
 }
+.photo-was{position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;background-size:cover;background-position:center 26%;background-repeat:no-repeat;transition:opacity 1.1s ease}
+.photo-was.go{opacity:0}
+.photo-was::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:#000;opacity:calc(1 - (1 - var(--pdim,0)) * (1 - var(--walldim,0)))}
 .photo::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:#000;opacity:calc(1 - (1 - var(--pdim,0)) * (1 - var(--walldim,0)))}   
 .veil{
 position:fixed;top:0;right:0;bottom:0;left:0;z-index:1;
@@ -303,7 +320,7 @@ html.pbx .week li .cd{font-size:.68em;white-space:nowrap}
 .week li.hrs .hc b{font-weight:400;font-size:.84em;color:#E2DACA;white-space:nowrap}
 .week li.hrs .hc svg,.week li.fc .wxi svg{width:1.7em;height:1.7em;fill:none;stroke:var(--gold-3);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .week li.hrs .hc i{font-style:normal;font-variant-numeric:tabular-nums;font-size:1.2em;font-weight:500;color:#FFF;white-space:nowrap}
-.wxi{align-self:center}.wxi svg{width:1em;height:1em}
+.wxi{align-self:center}.wxi svg{width:1em;height:1em;display:block;fill:none;stroke:var(--gold-3);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .week li.prow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3em;white-space:normal;border-bottom:none;padding:.9vh 0 .3vh;text-align:center;align-items:stretch}
 .week li.prow .pc{display:flex;flex-direction:column;align-items:center;gap:.3em;padding:.55em .1em;border-radius:.7em;min-width:0}
 .week li.prow .pc b{font-weight:500;white-space:nowrap}
@@ -4860,8 +4877,65 @@ function reveal(){
 if(REVEALED) return;
 REVEALED = true;
 const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-Promise.race([fonts, new Promise(r => setTimeout(r, 800))])
-.then(() => document.documentElement.classList.add('ready'));
+Promise.race([fonts, new Promise(r => setTimeout(r, OPENS ? 3000 : 800))])
+.then(() => { document.documentElement.classList.add('ready'); if(OPENS) opened(); });
+}
+let OPENS = false;
+const OPEN_LAST_MS = 9000, FRESH_MS = 8000;
+const LOADING = 'جاري التحميل…';
+function openingStart(){
+OPENS = true;
+document.documentElement.classList.add('opens', 'fresh', ...(CONFIG.wxAt === 'off' ? [] : ['wxroom']));
+setTimeout(reveal, OPEN_LAST_MS);
+waitLook();
+const look = setInterval(waitLook, 250);
+setTimeout(() => { clearInterval(look); if(!sdText('wx-temp')) document.documentElement.classList.remove('wxroom'); document.querySelectorAll('.wait').forEach(e => e.classList.remove('wait')); setTimeout(() => document.documentElement.classList.remove('fresh'), 900); }, FRESH_MS);
+}
+function waitLook(){
+document.querySelectorAll('.mid > .week, .p-match').forEach(e => e.classList.toggle('wait', e.textContent.includes(LOADING)));
+const m = document.querySelector('.markets');
+if(m) m.classList.toggle('wait', !sdText('wx-temp') && CONFIG.wxAt !== 'off');
+document.querySelectorAll('.markets .mk').forEach(e => e.classList.toggle('wait', ![...e.querySelectorAll('.delta')].some(d => !d.hidden && d.textContent)));
+}
+async function opened(){
+for(let i = 0; !tickClock.n; i++){ if(i > 40) return; await new Promise(r => setTimeout(r, 250)); }
+const ph = document.querySelector('.photo'), url = (/url\(["']?(.*?)["']?\)$/.exec(ph.style.backgroundImage) || [])[1] || '', wait = ms => new Promise(r => setTimeout(r, ms));
+try{ if(url){ const i = new Image(); i.src = url; await Promise.race([i.decode(), wait(1500)]); } }catch(e){}
+await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), wait(300)]);
+let clock = '';
+try{ clock = clockPlace(); }catch(e){}
+const dark = 1 - (1 - (+ph.style.getPropertyValue('--pdim') || 0)) * (1 - CONFIG.wallDim / 100), veil = document.querySelector('.veil');
+document.documentElement.classList.add('in');
+setTimeout(() => document.documentElement.classList.remove('opens', 'in'), 3000);
+try{ window.UrtvNative.pageReady(clock, url, dark.toFixed(2), !!veil && getComputedStyle(veil).display !== 'none'); }catch(e){}
+}
+function clockPlace(){
+const W = innerWidth, H = innerHeight, box = e => e.getBoundingClientRect(), f = v => (+v.toFixed(5)).toString(), el = q => document.querySelector(q);
+if(HANDS){ const r = box(HANDS.box); return ['h', f((r.left + r.right) / 2 / W), f((r.top + r.bottom) / 2 / H), f(r.width / 2 / H)].join(','); }
+const clock = el('.clock'), ap = el('#ck-ap'), sep = el('.clock .sep'), hour = el('#ck-h'), digits = [...document.querySelectorAll('#ck-h i')], mins = [...document.querySelectorAll('#ck-m i')];
+const look = e => {
+const s = getComputedStyle(e), p = document.createElement('span');
+p.style.cssText = 'display:inline-block;width:0;height:0';
+e.appendChild(p);
+const y = box(p).bottom;
+p.remove();
+const c = (s.color.match(/[\d.]+/g) || [255, 255, 255]).map(Number), a = (c.length > 3 ? c[3] : 1) * s.opacity;
+return [f(parseFloat(s.fontSize) / H), f(y / H), a ? [a * 255, c[0], c[1], c[2]].map(v => Math.round(v).toString(16).padStart(2, '0')).join('') : 'ffffffff'].join(',');
+};
+const cs = getComputedStyle(clock), face = /ThmanyahDisplay/.test(cs.fontFamily.split(',')[0]) ? 'ThmanyahDisplay-Bold' : 'Thmanyah-' + (cs.fontWeight < 400 ? 'Light' : cs.fontWeight < 500 ? 'Regular' : 'Medium');
+const shown = getComputedStyle(ap).display !== 'none', letters = [...(shown ? [ap] : []), ...digits, sep, ...mins].sort((a, b) => box(a).left - box(b).left);
+const c = box(clock), last = box(letters[letters.length - 1]), right = CONFIG.design === 'frame' || CONFIG.design === 'info' && CONFIG.clockSize !== 'large';
+return [[right ? 'r' : 'c', f((right ? c.right : (c.left + c.right) / 2) / W), f((c.right - last.right) / W), face].join(','),
+look(shown ? ap : hour), look(hour), look(sep), ...letters.map(e => e.textContent + ',' + f((box(e).left + (parseFloat(getComputedStyle(e).paddingLeft) || 0)) / W))].join(';');
+}
+function photoOver(ph){
+if(!PAGE_FULL || CONFIG.lowram || !ph.style.backgroundImage || !document.documentElement.classList.contains('ready')) return;
+const old = ph.cloneNode(false);
+old.classList.remove('photo'); old.classList.add('photo-was');
+old.style.transform = getComputedStyle(ph).transform;
+ph.insertAdjacentElement('afterend', old);
+setTimeout(() => old.classList.add('go'), 60);
+setTimeout(() => old.remove(), 1400);
 }
 function showBackground(url, b){
 const ph = document.querySelector('.photo');
@@ -4869,10 +4943,12 @@ reveal();
 if(!ph) return;
 const next = "url('" + url + "')";
 if(ph.style.backgroundImage === next) return;
+photoOver(ph);
 ph.style.backgroundImage = next;
 ph.style.setProperty('--pdim', (1 - (b.d || 0.95)).toFixed(2));
 ph.classList.remove('settle'); void ph.offsetWidth; ph.classList.add('settle');
 cardBlurLater(url);
+if(CONFIG.design === 'clean' && !CONFIG.widget) sdPhoto();
 const cr = document.getElementById('credit');
 if(cr) cr.textContent = b.c ? 'الصورة: ' + b.c : '';
 }
@@ -5028,7 +5104,7 @@ if(mine.includes(pick)){ showOwn(pick, mine, local); return; }
 if(pick.bundled){ showBackground(url, b); return; }
 let done = false;
 const fallback = () => { if(!done && !document.querySelector('.photo').style.backgroundImage) showBackground(local.u, local); };
-const t = setTimeout(fallback, 1200);
+const t = setTimeout(fallback, OPENS ? 3000 : 1200);
 const img = new Image();
 img.onload = () => { done = true; clearTimeout(t); if(NIGHT_ON === night) showBackground(url, b); };
 img.onerror = () => { photoLog('hosted', url); clearTimeout(t); fallback(); done = true; };
@@ -5070,6 +5146,14 @@ return '<b>' + esc(name) + '</b>' + (time ? '<span class="pt">' + esc(time) + '<
 }
 function sdWeather(){ return sdText('wx-temp') ? '<b>' + esc(sdText('wx-temp')) + '</b> ' + esc(sdText('wx-desc')) + '<span>' + esc(sdText('wx-range').replace(/^[،\s]+/, '')) + '</span>' : ''; }
 let SD_GLASS_OF = '';
+function sdPhoto(){
+const old = document.querySelector('body > .sd-fg'), H = document.documentElement;
+if(old) old.remove();
+H.classList.remove('sd-still');
+SD_DEPTH_OF = SD_GLASS_OF = '';
+clearTimeout(sdPhoto.t);
+sdPhoto.t = setTimeout(() => { sdPhoto.t = 0; sdGlass(); }, H.classList.contains('opens') ? 5000 : 1600);
+}
 function sdGlass(){
 const H = document.documentElement, ph = document.querySelector('.photo'), bg = ph && ph.style.backgroundImage, m = bg && /url\(["']?(.*?)["']?\)$/.exec(bg);
 if(CONFIG.lowram || CONFIG.hands || !m || m[1] === SD_GLASS_OF) return;
@@ -5192,7 +5276,7 @@ function designTick(){
 if(CONFIG.widget) return;
 const d = CONFIG.design, H = document.documentElement;
 if(d === 'clean'){
-sdGlass();
+if(!sdPhoto.t) sdGlass();
 const nx = CONFIG.bar === 'prayers' ? '' : sdNext();
 setHTML(sdNode('sd-line'), '<div class="d">' + esc(sdDay()) + '</div>' + (nx ? '<div class="n">' + nx + '</div>' : ''));
 } else if(d === 'big') setHTML(sdNode('sd-big-d'), esc(sdDay()));
@@ -6304,6 +6388,7 @@ if(CONFIG.matchPage){ bootMatchPage(); loadSportsJs(); return; }
 if(CONFIG.football){ bootFootball(); loadSportsJs(); return; }
 if(CONFIG.widget){ bootWidget(); loadSportsJs(); return; }
 PAGE_FULL = true;
+if(window.UrtvNative && window.UrtvNative.pageReady) openingStart();
 buildCards();
 loadSportsJs();
 if(document.fonts) document.fonts.ready.then(() => {
@@ -6350,7 +6435,7 @@ loadMarkets();
 renderPanel(false, ...CARD_KINDS.filter(k => k !== 'shows'));
 if(NEEDS_MATCHES) loadMatches();
 loadPrayers(); if(USES('shows')) loadWeek(); loadWeather(); loadTafsir();
-applyNight(); pixelShift();
+applyNight(); if(!OPENS) pixelShift();
 nowPlayingTick();
 setInterval(nowPlayingTick, 60*1000);
 reportZone();

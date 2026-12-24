@@ -22,7 +22,7 @@ import java.nio.charset.StandardCharsets;
  * update. Read only: nothing to lock. ▲ ▼ scroll it, Back closes it. The file is read on a thread of its own.
  */
 public class WhatsNewActivity extends Activity {
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
     private int GOLD, TEXT;
     private Box box;

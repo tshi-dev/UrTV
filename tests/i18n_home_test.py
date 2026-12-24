@@ -105,9 +105,9 @@ check("the words rule: names of buttons, apps and settings stand plain, with no 
 
 # ---- 3. the screens
 acts = [p for p in SOURCES if re.search(r"class \w+ extends (android\.app\.)?Activity\b", p.read_text(encoding="utf-8"))]
-no_wrap = [p.name for p in acts if not re.search(r"protected void attachBaseContext\(android\.content\.Context b\) \{\s(?:[^{}]*;[^\n]*\n\s*)?super\.attachBaseContext\((sa\.urtv\.home\.)?S\.wrap\(b\)\);\s+\}",
+no_wrap = [p.name for p in acts if not re.search(r"protected void attachBaseContext\(android\.content\.Context b\) \{\s(?:[^{}]*;[^\n]*\n\s*)?super\.attachBaseContext\((sa\.urtv\.home\.)?S\.(?:wrap|box)\(b\)\);\s+\}",
                                                 p.read_text(encoding="utf-8"))]
-check(f"every Activity ({len(acts)}) takes «اللغة»: attachBaseContext(S.wrap(b)), which is the context itself in Arabic", not no_wrap and len(acts) >= 14, no_wrap)
+check(f"every Activity ({len(acts)}) takes «اللغة»: attachBaseContext(S.wrap(b), or S.box(b) for a wide box: the same words), which is the context itself in Arabic", not no_wrap and len(acts) >= 14, no_wrap)
 for f in ("MainActivity", "SurahActivity", "AdhanActivity", "PlayerActivity"):
     s = (HOME / f"tilawah/{f}.java").read_text(encoding="utf-8")
     m = re.search(r"setContentView\(R\.layout\.\w+\);\n\s*Ui\.localize\(this\);", s)

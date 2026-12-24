@@ -78,7 +78,7 @@ final class SaverSnapshot {
      */
     static boolean capture(final Context c, android.view.Window win, final String url, View page, final Saved done) {
         final int w = page.getWidth(), h = page.getHeight();
-        if (win == null || w <= 0 || h <= 0 || page.getAlpha() < 1f || !page.isShown()) { android.util.Log.i("UrTVSaver", "snapshot: not taken (window " + (win != null) + ", " + w + "x" + h + ", alpha " + page.getAlpha() + ", shown " + page.isShown() + ")"); return false; }
+        if (win == null || w <= 0 || h <= 0 || page.getAlpha() < 1f || !page.isShown() || SaverOpening.over(page) != null) { android.util.Log.i("UrTVSaver", "snapshot: not taken (window " + (win != null) + ", " + w + "x" + h + ", alpha " + page.getAlpha() + ", shown " + page.isShown() + ")"); return false; }
         if (android.os.Build.VERSION.SDK_INT < 26) return true;
         final Context app = c.getApplicationContext();
         final android.os.Handler ui = new android.os.Handler(android.os.Looper.getMainLooper());

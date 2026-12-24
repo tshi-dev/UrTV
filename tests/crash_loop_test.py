@@ -119,8 +119,9 @@ check("4.4 beta 3: only a low-memory kill of the home's own process; each once (
 # R-567 (reports 832/833: a black screen, restarted more than once; «the system crashes sometimes and comes back"): a throw in HomeApp.onCreate comes before any
 # screen opened, so CrashLoop never counts it (review F3) and the safe page never comes: every call after the hook is held on its own
 body = oncreate.split("\n    }\n")[0]
-after = [ln.strip() for ln in body.split("CrashLoopStore.hook(this);", 1)[1].split("\n")[1:] if ln.strip() and not ln.strip().startswith("//")]
-calls = [ln for ln in after if ("(this)" in ln or "strict()" in ln) and not ln.startswith("if (CrashLoopStore.bare(this)) {")]
+parts = app.split("private static void parts(Application app) {")[1].split("\n    }\n")[0]   # R-755: what a bare start leaves out
+after = [ln.strip() for ln in (body.split("CrashLoopStore.hook(this);", 1)[1].split("\n", 1)[1] + parts).split("\n") if ln.strip() and not ln.strip().startswith("//") and ln.strip() != "parts(this);"]
+calls = [ln for ln in after if ("(this)" in ln or "(app)" in ln or "strict()" in ln) and not ln.startswith("if (CrashLoopStore.bare(this)) {")]
 check("R-567: every start step after the hook that can throw is in its own try (the home starts without that part, never dies before its screen)",
       len(calls) >= 6 and all(ln.startswith("try { ") and "} catch (Throwable e) { startStep(" in ln for ln in calls), [ln for ln in calls if not ln.startswith("try { ")])
 after = [ln for ln in after if not ln.startswith("if (CrashLoopStore.bare(this)) {")]   # R-713: a word in the state that is in memory already

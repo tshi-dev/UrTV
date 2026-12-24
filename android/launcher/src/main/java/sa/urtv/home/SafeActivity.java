@@ -37,7 +37,7 @@ public class SafeActivity extends Activity {
             WORKING = S.n("جاري الترتيب…"), OPENING = S.n("تم، نفتحها لك…"),
             OWN_TITLE = S.n("نفتح لك شاشة التلفزيون الأصلية"),
             OWN_BODY = S.n("تلفزيونك سليم. شاشة UrTV ما فتحت زين هالمرة، وبنجرّبها لك من جديد بعد شوي."),
-            SOON = S.n("تفتح لحالها بعد %s ثانية"), SOONER = S.n("تفتح لحالها بعد %s ثواني"),
+            SOON = S.n("تفتح لحالها بعد %s ثانية"), SOONER = S.n("تفتح لحالها بعد %s ثواني"), TWO = S.n("تفتح لحالها بعد ثانيتين"), ONE = S.n("تفتح لحالها بعد ثانية"),
             APPS_TITLE = S.n("هذي تطبيقاتك"),
             APPS_BODY = S.n("اختر اللي تبيه الحين، وبنجرّب شاشة UrTV لك من جديد بعد شوي."),
             NOW = S.n("افتحها الحين"), STOCK = S.n("افتح الشاشة الأصلية"), RETRY = S.n("جرّب شاشة UrTV"), UPDATE = S.n("شف إذا فيه تحديث"), SETTINGS = S.n("إعدادات التلفزيون"),
@@ -67,7 +67,7 @@ public class SafeActivity extends Activity {
 
     @Override protected void attachBaseContext(android.content.Context b) {
         S.reread(b);   // the language of now: this process may be older than the last change
-        super.attachBaseContext(S.wrap(b));
+        super.attachBaseContext(S.box(b));
     }
 
     @Override protected void onCreate(Bundle b) { super.onCreate(b); begin(b != null); }
@@ -77,6 +77,7 @@ public class SafeActivity extends Activity {
     /** {@code again}: Android made this page again after it had ended its process: what failed then is counted already */
     private void begin(boolean again) {
         S.reread(this);
+        Digits.reread(this);
         handler.removeCallbacksAndMessages(null);
         asks++;
         if (getIntent().getBooleanExtra(APPS, false)) { apps(); return; }
@@ -214,7 +215,7 @@ public class SafeActivity extends Activity {
     private void tick() {
         if (stage != COUNTS) return;
         if (left <= 0) { openStock(); return; }
-        state.setText(left > OWN_S ? "" : String.format(S.tv(left > 10 ? SOON : SOONER), left));
+        state.setText(left > OWN_S ? "" : Digits.of(String.format(S.tv(left > 10 ? SOON : left > 2 ? SOONER : left == 2 ? TWO : ONE), left)));
         left--;
         handler.postDelayed(this::tick, 1_000);
     }

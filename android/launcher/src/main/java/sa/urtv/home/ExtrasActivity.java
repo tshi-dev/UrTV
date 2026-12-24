@@ -36,7 +36,7 @@ public class ExtrasActivity extends Activity {
     /** what asked: "sleep", "type", "keys", "overlay" («فوق تطبيق آخر»: the notice over another app) (else the plain line) */
     static final String EXTRA_FOR = "sa.urtv.home.EXTRAS_FOR";
 
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
     private TextView state, button;
     private boolean healTried;

@@ -13,9 +13,21 @@ import org.json.JSONObject;
  * not installed). Nothing else is reachable from the page through this, and it is given to the screen only (not to the settings' previews).
  */
 final class NowPlayingBridge {
-    private final Context app;
+    /** the page is finished: its clock, its letters, its photo and its panels are in place (on the bridge's thread) */
+    interface Ready { void ready(String clock, String photo, float dark, boolean veil); }
 
-    NowPlayingBridge(Context c) { app = c.getApplicationContext(); }
+    private final Context app;
+    private final Ready ready;
+
+    NowPlayingBridge(Context c, Ready r) { app = c.getApplicationContext(); ready = r; }
+
+    /** 4.4 R-757 the page (openingStart, opened) knows by this method that the app covers its start (SaverOpening), and calls it once, when all of it can be seen */
+    @JavascriptInterface
+    public void pageReady(String clock, String photo, String dark, boolean veil) {
+        float d;
+        try { d = Float.parseFloat(dark); } catch (RuntimeException e) { d = 0.1f; }
+        ready.ready(clock, photo, d, veil);
+    }
 
     /** An adhan for a prayer is playing in the launcher: {"live":true,"prayer":4,"any":false}; live false otherwise (or the launcher is not there). */
     static JSONObject adhanState(Context c) {

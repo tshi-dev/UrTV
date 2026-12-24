@@ -234,6 +234,13 @@ final class CrashLoop {
     /** R-713: the home screen in front stopped answering at {@code since} and is being ended now (StuckWatch) */
     CrashLoop stuck(long since, long now) { return ended(since, now, true); }
 
+    /** R-754: {@code dark}: and it never drew its first picture. The person looked at nothing for as long as StuckRule waits, so there is no second try like it: the page comes now */
+    CrashLoop stuck(long since, long now, boolean dark) {
+        CrashLoop n = ended(since, now, true);
+        for (int i = 1; dark && i < QUICK_LIMIT && n.recent(now).length > 0 && n.recent(now).length < QUICK_LIMIT; i++) n = n.keep(new CrashLoop(n.startedAt, n.add(n.quick, now, now), n.openedAt, n.drew, n.crashCounted));
+        return n;
+    }
+
     private CrashLoop ended(long since, long now, boolean asked) {
         long[] r = recent(now);
         boolean known = startedAt > 0 && now - startedAt >= 0, open = known && (openedAt > 0 || asked), quickOne = open && since - startedAt <= QUICK_MS;
@@ -249,8 +256,8 @@ final class CrashLoop {
     /** R-714: a failed start is counted, or this is the try after a repair: a page that stops is given up sooner (StuckRule) */
     boolean suspect(long now) { return tryOut || recent(now).length > 0; }
 
-    /** R-713: the process died again and again before any screen: it starts without everything that is not the home itself */
-    boolean bare(long now) { return since(early, now, WINDOW_MS).length >= EARLY_LIMIT; }
+    /** R-713: the process died again and again before any screen: it starts without everything that is not the home itself. R-755: a light start too: what broke may be one of those parts */
+    boolean bare(long now) { return light(now) || since(early, now, WINDOW_MS).length >= EARLY_LIMIT; }
 
     /** «حاول مرة ثانية»: nothing counted (this start's screen is not held against it either) */
     CrashLoop cleared() {

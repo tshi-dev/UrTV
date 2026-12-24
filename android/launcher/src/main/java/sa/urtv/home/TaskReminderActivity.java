@@ -24,7 +24,7 @@ import java.util.TimeZone;
  * `am start -n sa.urtv.home/.TaskReminderActivity --el id N` (the task's id from the screensaver's list).
  */
 public class TaskReminderActivity extends Activity {
-    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.wrap(b)); }
+    @Override protected void attachBaseContext(android.content.Context b) { super.attachBaseContext(S.box(b)); }
 
     static final String EXTRA_ID = "id";
     private static final Uri TASKS = Uri.parse("content://sa.urtv.screensaver.config/tasks");

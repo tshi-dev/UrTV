@@ -31,12 +31,12 @@ check("R-713: Android 11 and newer: a crash outside Java and «not answering» c
       all(w in ex for w in ("REASON_CRASH_NATIVE", "REASON_ANR", "REASON_USER_REQUESTED", "REASON_USER_STOPPED", "CrashLoop::lastEndWasFine")) and "REASON_CRASH |" not in ex and "REASON_CRASH;" not in ex)
 check("R-713: the home counts from the first line of its screen", "CrashLoopStore.asked = true;" in main and main.index("CrashLoopStore.asked = true;") < main.index("super.onCreate(b);") and ".crashed(now(), asked);" in store)
 check("R-713: a start step that throws anything (also an Error) is held on its own; after three deaths before any screen the home starts without its extras, but with its watch and its focus guard",
-      "catch (RuntimeException e) { startStep(" not in app and app.index("StuckWatch.start(this)") < app.index("FocusGuard.start(this)") < app.index("if (CrashLoopStore.bare(this))") < app.index("Extras.init(this)"))
+      "catch (RuntimeException e) { startStep(" not in app and app.index("StuckWatch.start(this)") < app.index("FocusGuard.start(this)") < app.index("if (CrashLoopStore.bare(this))") < app.index("        parts(this);") and "MuteKeep.start(app)" in part(app, "private static void parts(Application app) {", "\n    }\n"))
 
 # ---- R-714: a page that stopped
 check("R-714: any page of ours is watched from its first moment to its pause; the thread sleeps when none is there", "making = a; StuckWatch.ring();" in front and "while ((page = Front.page()) == 0) { was = 0; BELL.wait(); }" in watch)
 check("R-714: written down before the end, on a thread of its own with a limit (a stuck disk does not keep the dead picture)", watch.index("CrashLoopStore.stuck(app, ago, home)") < watch.index("w.join(2_000);") < watch.index("killProcess(android.os.Process.myPid())"))
-check("R-714: never with the screen off, and only another page than the home counts nothing", "if (!NetGateAndroid.displayOn(app) || android.os.Debug.isDebuggerConnected()) { rule.reset(); continue; }" in watch and "if (home) s = s.stuck(now - ago, now);" in store)
+check("R-714: never with the screen off, and only another page than the home counts nothing", "if (!NetGateAndroid.displayOn(app) || android.os.Debug.isDebuggerConnected()) { rule.reset(); continue; }" in watch and "if (home) s = s.stuck(now - ago, now, !drewMarked);" in store)
 check("R-714: what it logs is class and method names, never a message or a value", "getMessage" not in watch and "e.getClassName()" in watch)
 
 # ---- R-715: the light home
@@ -44,7 +44,7 @@ check("R-715: a light home loads no last picture, no photo and no scene, makes n
       and "if (scenesOn || LightStart.on()) return;" in main and "if (LightStart.on() && cfg != null) return cfg.simple(false, false);" in main and "CleanKeep.SETTINGS, CleanKeep.WIFI" in clean
       and "if (cleanShown && homeCard != null) homeCard.hide(true);" in main)
 check("R-715: nothing the person chose is written over: the mask is only read, and the switch's own page and the settings app read the person's", "return LightStart.on() || on(c);" in clean and "edit" not in light and "CleanMode.shown(" not in text(HOME / "CleanActivity.java") + text(HOME / "SimpleNow.java"))
-check("R-715: the full home comes back by itself at a return, after the light time", "if (CrashLoopStore.lightOver()) LightStart.set(false);" in main and main.index("CrashLoopStore.lightOver()") < main.index("clockFirstDone && !cleanAsked && otherHome(chosenLayout)"))
+check("R-715: the full home comes back by itself at a return, after the light time", "if (CrashLoopStore.lightOver()) { LightStart.set(false); HomeApp.whole(this); }" in main and main.index("CrashLoopStore.lightOver()") < main.index("clockFirstDone && !cleanAsked && otherHome(chosenLayout)"))
 
 # ---- R-716: the page, by itself
 man = text(ROOT / "android/launcher/src/main/AndroidManifest.xml")
@@ -75,7 +75,15 @@ check("R-719: the family's PIN and locks are read again in this process, not as 
 check("R-719: a page that was covered before it ever came to the front is not watched any more", "onActivityStopped(Activity a) { if (making == a) making = null; }" in front)
 check("R-719: a game or a settings page that ends the process is not held against the home, also when Android ended it for memory", "if (Front.homeFalls()) crash(app);" in store and "CrashLoopStore.front(a, a instanceof MainActivity);" in front and "page[0] != 0" in store)
 check("R-719: a start that hangs before any page is ended and counted; one that dies even without its extras opens the rescue's page, only when Android has us in front",
-      "began(app, main);" in watch and "end(app, StuckRule.NO_START, " in watch and "if (bareStart && !asked) lastStep(app);" in store and "if (me.importance != FOREGROUND || !NetGateAndroid.displayOn(app)) return;" in store)
+      "began(app, main);" in watch and "end(app, StuckRule.NO_START, " in watch and "if (bareStart && !asked) page(app, true);" in store and "if (me.importance != FOREGROUND || !NetGateAndroid.displayOn(app)) return;" in store)
+check("R-754: a home that stopped before its first picture is not started dark once more: the rescue's page comes at once, before the process ends; also when a start hangs before any page",
+      watch.index("w.join(2_000);") < watch.index("if (why == StuckRule.NO_START || home && CrashLoopStore.safe(app)) {") < watch.index("CrashLoopStore.page(app, LightStart.on())") < watch.index("p.join(3_000);") < watch.index("killProcess(android.os.Process.myPid())")
+      and "putExtra(SafeActivity.TRIED, tried)" in store and "a instanceof MainActivity || a instanceof sa.urtv.home.setup.DoorActivity; }" in part(front, "static boolean home() {", "\n"))
+check("R-759: a home that answers but never draws was dark for as long as it was looked at, so a start on a slow TV is not «a late one»; and the page opens as after a press of Home: where the TV's own home was chosen that one comes",
+      "end(app, r, now - rule.since(), home);" in watch and "putExtra(SafeActivity.HOME, true)" in part(store, "static void page(Context app, boolean tried) {", "\n    }\n"))
+check("R-755: a light start leaves out what may have ended the process too, and it comes when the light time is over", "return light(now) || since(early, now, WINDOW_MS).length >= EARLY_LIMIT;" in text(HOME / "CrashLoop.java")
+      and "if (!CrashLoopStore.bareStart) return;" in part(app, "static void whole(", "\n    }\n") and "parts((Application) c.getApplicationContext());" in app and app.index("Extras.init(this)") < app.index("if (CrashLoopStore.bare(this))"))
+check("R-756: the count speaks as people do: one second, two seconds, in the digits of the setting", "left > 2 ? SOONER : left == 2 ? TWO : ONE" in safe and "Digits.of(String.format(" in safe and "Digits.reread(this);" in safe)
 check("R-719: the end of the rest is told to the add-on, which does not ask again by itself after a no", "RestOverReceiver.in(c, r.until - now);" in care and "Extras.trustChanged(app)" in text(SETUP / "RestOverReceiver.java") and "Rescue.tellAddon(c);" in part(care, "public static long wake(Context c) {", "\n    }\n"))
 
 # ---- R-718: the TV's home stays ours when our process fails
@@ -119,6 +127,11 @@ loop = [
      "R-713: three crashes before any screen: the start without the extras, not the safe page, and only for a while"),
     ([boots(S), f"a {S+60*M}", boots(S+3000), f"g {S+3000}", f"o {S+3500}", f"c {S+5000}", boots(S+7000), f"q {S+7001}"], ["light", "safe"], "R-715: the try after a repair is light, and one failed start is enough"),
     ([boots(S), f"a {S+60*M}", boots(S+3000), f"o {S+3500}", f"d {S+3900}", "v", f"g {S+30*M}", f"g {S+61*M}", f"c {S+30*M}", boots(S+31*M), f"g {S+31*M}", f"q {S+31*M+1}"], ["light", "full", "light", "home"], "…when it lived it stays light for its time, and a later crash is one of two again"),
+    ([boots(S), f"o {S+500}", f"D {S+2000} {S+42000}", boots(S+43000), f"q {S+43001}"], ["safe"], "R-754: forty seconds without a first picture: the page comes at the first time"),
+    ([boots(S), f"o {S+18000}", f"D {S+20000} {S+70000}", boots(S+71000), f"q {S+71001}"], ["safe"], "R-759: ...also when the page came late on a slow TV and answered without ever drawing (fifty seconds)"),
+    ([boots(S), f"o {S+500}", f"d {S+900}", f"u {S+2000} {S+26000}", boots(S+27000), f"q {S+27001}"], ["home"], "...one that had drawn is started again"),
+    ([boots(S), f"o {S+90*M}", f"D {S+90*M+2000} {S+90*M+42000}", boots(S+90*M+43000), f"q {S+90*M+43001}"], ["home"], "...a page of a process that is old is a new try"),
+    ([boots(S), f"a {S+60*M}", boots(S+3000), f"b {S+3000}", f"v", f"b {S+59*M}", f"b {S+61*M}"], ["bare", "bare", "whole"], "R-755: a light start is a bare one, and whole again after its time"),
     ([boots(S), f"a {S+60*M}", f"B {S+3000} 480 5", f"g {S+3000}"], ["full"], "…a new version is tried whole"),
     ([f"n 5 {S} 1000", f"N {S-1000}", boots(S), f"N {S-1000}", f"n 5 {S+9*365*24*60*M} 61000", f"n 6 {5000} 2000", f"n 6 {S+M} 2000"], [str(S-1000), str(S-1000), str(S+1-2000), str(S+M-2000)],
      "R-713: the clock of the counts: kept through one start of the TV however its own jumps; after another start never earlier than the last thing written down"),
@@ -142,7 +155,8 @@ with tempfile.TemporaryDirectory() as tmp:
         (["y", "ns*89", "y"], "fine", "…while the setup works it is left alone for three minutes"),
         (["y", "nL*200"], "fine", "…a TV that is busy itself (the ticks come late) says nothing about our page"),
         (["n*11", "R", "n*11"], "fine", "…another page starts from the beginning"),
-        (["yd*60"], "noframe 25", "…a home that answers but never drew is as black as a stuck one"),
+        (["yd*60"], "noframe 25 50", "…a home that answers but never drew is as black as a stuck one"),
+        (["yd*10", "ydL*3", "yd*60"], "noframe 28 59", "R-759: ...dark since its first look, the late ones too"),
         (["yd*24", "y*50"], "fine", "…one that drew late is fine"),
     ]:
         got = " ".join(run("sa.urtv.home.StuckRun", steps))

@@ -157,10 +157,10 @@ public final class Box {
 
     public void noSide() { if (side != null) { side.removeAllViews(); side.setVisibility(View.GONE); } }
 
-    /** the box's width: Compact.BOX_W_DP, never wider than the 90 % safe area */
+    /** the box's width: Compact.BOX_W_DP, never wider than the 90 % safe area; over a screen of small words (a TV of a low density) at least 80 % of it */
     public static int width(Context c) {
         int sw = c.getResources().getDisplayMetrics().widthPixels;
-        return Math.min(Math.round(Compact.BOX_W_DP * c.getResources().getDisplayMetrics().density), sw - 2 * Math.round(sw * 0.05f));
+        return Math.min(Math.max(Math.round(Compact.BOX_W_DP * c.getResources().getDisplayMetrics().density), Math.round(sw * 0.8f)), sw - 2 * Math.round(sw * 0.05f));
     }
 
     /** The first focus of a page: the reading area when the words are longer than the box (read before focus), else {@code button} at once. */

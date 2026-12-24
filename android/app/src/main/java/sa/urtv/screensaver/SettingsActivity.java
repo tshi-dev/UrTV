@@ -186,7 +186,7 @@ public class SettingsActivity extends Activity {
         list.setOrientation(LinearLayout.VERTICAL);
         list.setLayoutDirection(Dir.layout());
         list.setPadding(dp(8), dp(32), dp(8), dp(16));   // 64 px above the first line: with the group header (32 + its text) the first row is not 124 px down
-        int width = Math.min(getResources().getDisplayMetrics().widthPixels - dp(144), dp(1100));
+        int width = DialogFit.wide(getResources().getDisplayMetrics().widthPixels, dp(144), dp(1100));
         gapPx = dp(36);
         if (cs != null) {   // couch-tv: the whole screen within its safe area, a 36 rem side, a 4 rem gap; the rows' box 1.75 rem wider each side (the focus scales in it)
             width = getResources().getDisplayMetrics().widthPixels - 2 * cs.px(CouchStyle.SAFE_X);
@@ -1303,7 +1303,7 @@ public class SettingsActivity extends Activity {
         dialog.setOnKeyListener((d, code, e) -> code == android.view.KeyEvent.KEYCODE_BACK && e.getAction() == android.view.KeyEvent.ACTION_UP && mixes.close());
         dialog.setOnShowListener(d -> {
             dress(dialog);
-            dialog.getWindow().setLayout(Math.min(getResources().getDisplayMetrics().widthPixels - dp(48), dp(940)), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            dialog.getWindow().setLayout(DialogFit.wide(getResources().getDisplayMetrics().widthPixels, dp(48), dp(940)), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
             MixFocus.calm(dialog.getWindow());   // the owner: a quiet backdrop, the settings page behind does not show through
             lv.requestFocus();
             lv.setSelection(prefs.presetCombo().isEmpty() ? nowAt : mixAt);
@@ -3850,7 +3850,7 @@ public class SettingsActivity extends Activity {
         previewOn = () -> handler.postDelayed(update, 50);
         dialog.setOnShowListener(d -> {
             dress(dialog);
-            dialog.getWindow().setLayout(Math.min(getResources().getDisplayMetrics().widthPixels - dp(48), dp(940)), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            dialog.getWindow().setLayout(DialogFit.wide(getResources().getDisplayMetrics().widthPixels, dp(48), dp(940)), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
             MixFocus.calm(dialog.getWindow());   // the owner: a quiet backdrop, the settings page behind does not show through
             lv.requestFocus();
             lv.setSelection(Math.max(0, selected));

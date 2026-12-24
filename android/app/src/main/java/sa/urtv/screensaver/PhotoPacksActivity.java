@@ -66,7 +66,7 @@ public class PhotoPacksActivity extends Activity {
         grid.setLayoutDirection(Dir.layout());
         grid.setPadding(dp(16), dp(40), dp(16), dp(32));
         scroll.addView(grid, new FrameLayout.LayoutParams(-1, -2));
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.min(getResources().getDisplayMetrics().widthPixels - dp(96), dp(1100)), -1);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(DialogFit.wide(getResources().getDisplayMetrics().widthPixels, dp(96), dp(1100)), -1);
         lp.gravity = Gravity.CENTER_HORIZONTAL;
         root.addView(scroll, lp);
         setContentView(root);

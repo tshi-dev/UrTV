@@ -25,7 +25,7 @@ def read(p):
 
 bn, rule, app, main, ra, en = read(HOME / "BetaNotes.java"), read(HOME / "BetaNotesRule.java"), read(HOME / "HomeApp.java"), read(HOME / "MainActivity.java"), read(HOME / "ReportActivity.java"), read(ROOT / "i18n/en/home.tsv")
 check("no Android in the rule", "import android" not in rule)
-check("the crash hook is installed with the process and keeps the old handler", "BetaNotes.hookCrashes(this)" in app and "prev.uncaughtException(t, e)" in bn and "Thread.getDefaultUncaughtExceptionHandler()" in bn)
+check("the crash hook is installed with the process and keeps the old handler", "BetaNotes.hookCrashes(app)" in app and "prev.uncaughtException(t, e)" in bn and "Thread.getDefaultUncaughtExceptionHandler()" in bn)
 check("a crash keeps one thing: the class name, cleaned by Report.name (committed: the process is dying)", 'putString("crash", Report.name(e.getClass().getName())).commit()' in bn and "getMessage" not in bn and "getStackTrace" not in bn)
 check("the question is asked from the home's onResume, not in kids mode, once (the note is removed as it is read)", "if (!Parental.state(this).kids) BetaNotes.maybeAsk(this);" in main and 'remove("crash")' in bn)
 check("only on the beta channel: the rule is given the channel, and the build seen is kept only there", '"beta".equals(UpdateChannel.cached())' in bn and "if (beta) e.putLong(\"seen\", code)" in bn)
