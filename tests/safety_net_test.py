@@ -80,7 +80,7 @@ check("R-754: a home that stopped before its first picture is not started dark o
       watch.index("w.join(2_000);") < watch.index("if (why == StuckRule.NO_START || home && CrashLoopStore.safe(app)) {") < watch.index("CrashLoopStore.page(app, LightStart.on())") < watch.index("p.join(3_000);") < watch.index("killProcess(android.os.Process.myPid())")
       and "putExtra(SafeActivity.TRIED, tried)" in store and "a instanceof MainActivity || a instanceof sa.urtv.home.setup.DoorActivity; }" in part(front, "static boolean home() {", "\n"))
 check("R-759: a home that answers but never draws was dark for as long as it was looked at, so a start on a slow TV is not «a late one»; and the page opens as after a press of Home: where the TV's own home was chosen that one comes",
-      "StuckRule.NO_PICTURE * StuckRule.TICK_MS, home);" in watch and "putExtra(SafeActivity.HOME, true)" in part(store, "static void page(Context app, boolean tried) {", "\n    }\n"))
+      "end(app, r, now - rule.since(), home);" in watch and "putExtra(SafeActivity.HOME, true)" in part(store, "static void page(Context app, boolean tried) {", "\n    }\n"))
 check("R-755: a light start leaves out what may have ended the process too, and it comes when the light time is over", "return light(now) || since(early, now, WINDOW_MS).length >= EARLY_LIMIT;" in text(HOME / "CrashLoop.java")
       and "if (!CrashLoopStore.bareStart) return;" in part(app, "static void whole(", "\n    }\n") and "parts((Application) c.getApplicationContext());" in app and app.index("Extras.init(this)") < app.index("if (CrashLoopStore.bare(this))"))
 check("R-756: the count speaks as people do: one second, two seconds, in the digits of the setting", "left > 2 ? SOONER : left == 2 ? TWO : ONE" in safe and "Digits.of(String.format(" in safe and "Digits.reread(this);" in safe)
@@ -155,7 +155,8 @@ with tempfile.TemporaryDirectory() as tmp:
         (["y", "ns*89", "y"], "fine", "…while the setup works it is left alone for three minutes"),
         (["y", "nL*200"], "fine", "…a TV that is busy itself (the ticks come late) says nothing about our page"),
         (["n*11", "R", "n*11"], "fine", "…another page starts from the beginning"),
-        (["yd*60"], "noframe 25", "…a home that answers but never drew is as black as a stuck one"),
+        (["yd*60"], "noframe 25 50", "…a home that answers but never drew is as black as a stuck one"),
+        (["yd*10", "ydL*3", "yd*60"], "noframe 28 59", "R-759: ...dark since its first look, the late ones too"),
         (["yd*24", "y*50"], "fine", "…one that drew late is fine"),
     ]:
         got = " ".join(run("sa.urtv.home.StuckRun", steps))

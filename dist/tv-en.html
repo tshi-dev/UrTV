@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261224082125">
+<meta name="urtv-build" content="20261224083518">
 <title>Your TV Screen</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -5160,9 +5160,9 @@ function sdPhoto(){
 const old = document.querySelector('body > .sd-fg'), H = document.documentElement;
 if(old) old.remove();
 H.classList.remove('sd-still');
-SD_DEPTH_OF = '';
+SD_DEPTH_OF = SD_GLASS_OF = '';
 clearTimeout(sdPhoto.t);
-sdPhoto.t = setTimeout(sdGlass, H.classList.contains('opens') ? 5000 : 1600);
+sdPhoto.t = setTimeout(() => { sdPhoto.t = 0; sdGlass(); }, H.classList.contains('opens') ? 5000 : 1600);
 }
 function sdGlass(){
 const H = document.documentElement, ph = document.querySelector('.photo'), bg = ph && ph.style.backgroundImage, m = bg && /url\(["']?(.*?)["']?\)$/.exec(bg);
@@ -5286,7 +5286,7 @@ function designTick(){
 if(CONFIG.widget) return;
 const d = CONFIG.design, H = document.documentElement;
 if(d === 'clean'){
-sdGlass();
+if(!sdPhoto.t) sdGlass();
 const nx = CONFIG.bar === 'prayers' ? '' : sdNext();
 setHTML(sdNode('sd-line'), '<div class="d">' + esc(sdDay()) + '</div>' + (nx ? '<div class="n">' + nx + '</div>' : ''));
 } else if(d === 'big') setHTML(sdNode('sd-big-d'), esc(sdDay()));

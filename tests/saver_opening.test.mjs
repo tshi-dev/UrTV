@@ -106,17 +106,18 @@ const javac = spawnSync('javac', ['-encoding', 'UTF-8', '-d', tmp, path.join(APP
   await p.waitForTimeout(13000);
   check('a script that died: never «finished», not alive', (await p.evaluate(() => !window.SAID)) && (await p.evaluate(LATE)) === 0, JSON.stringify(await p.evaluate(() => [window.SAID, window.tickClock.n])));
   await p.context().close();
-  const q = await open('&design=clean', { photos: false });
-  await q.waitForFunction(() => tickClock.n > 0);
-  const early = await q.evaluate(LATE);
+  const q = await open();
   await said(q);
-  await q.waitForFunction(() => tickClock.n > 2);
-  check('a page on its way is not «late» though its clock ticks, and is once it has said it', early === 0 && (await q.evaluate(LATE)) === 1, String(early));
+  const at = (n, opens, was) => q.evaluate(([n, opens, was, js]) => { const c = document.documentElement.classList; c.toggle('opens', opens); c.toggle('in', was); tickClock.n = n; tickClock.at = performance.now(); return eval(js); }, [n, opens, was, LATE]);
+  const seen = [await at(1, true, false), await at(5, true, false), await at(15, true, false), await at(16, true, false), await at(5, true, true), await at(5, false, false)];
+  check('a page on its way is not «late» though its clock ticks (15 ticks long), and is once it has said it, or in a page without the opening', seen.join() === '0,0,0,1,1,1', seen.join());
   await q.context().close();
   const r = await open('&design=clean'); await said(r);
   const cut = await r.evaluate(() => { const e = document.createElement('div'); e.className = 'sd-fg'; document.body.appendChild(e); document.documentElement.classList.add('sd-still');
     showBackground(BGS[(BGS.findIndex(b => document.querySelector('.photo').style.backgroundImage.includes(b.u)) + 1) % BGS.length].u, BGS[0]); return !document.querySelector('.sd-fg') && !document.documentElement.classList.contains('sd-still'); });
   check('«نظيفة»: the old photo\'s cut-out goes with it', cut);
+  const glass = await r.evaluate(async () => { const g = () => document.documentElement.style.getPropertyValue('--sd-glass'); const of = () => SD_GLASS_OF; designTick(); const now = of(); await new Promise(f => setTimeout(f, 6500)); return [now, of(), g().slice(0, 9)]; });
+  check('its glass is read after the change, not in the middle of it, also when the 15 s look comes then', glass[0] === '' && /\.jpg$/.test(glass[1]) && glass[2] === "url('data", glass.join(' | '));
   await r.context().close();
 }
 if (javac.error) console.log('SKIP the clock\'s place: no javac here');

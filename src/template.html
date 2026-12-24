@@ -5988,9 +5988,9 @@ function sdPhoto(){
   const old = document.querySelector('body > .sd-fg'), H = document.documentElement;
   if(old) old.remove();
   H.classList.remove('sd-still');
-  SD_DEPTH_OF = '';
+  SD_DEPTH_OF = SD_GLASS_OF = '';   // (the same photo again after another one is read again)
   clearTimeout(sdPhoto.t);
-  sdPhoto.t = setTimeout(sdGlass, H.classList.contains('opens') ? 5000 : 1600);
+  sdPhoto.t = setTimeout(() => { sdPhoto.t = 0; sdGlass(); }, H.classList.contains('opens') ? 5000 : 1600);
 }
 function sdGlass(){
   const H = document.documentElement, ph = document.querySelector('.photo'), bg = ph && ph.style.backgroundImage, m = bg && /url\(["']?(.*?)["']?\)$/.exec(bg);
@@ -6121,7 +6121,7 @@ function designTick(){
   if(CONFIG.widget) return;
   const d = CONFIG.design, H = document.documentElement;
   if(d === 'clean'){
-    sdGlass();
+    if(!sdPhoto.t) sdGlass();
     const nx = CONFIG.bar === 'prayers' ? '' : sdNext();
     setHTML(sdNode('sd-line'), '<div class="d">' + esc(sdDay()) + '</div>' + (nx ? '<div class="n">' + nx + '</div>' : ''));
   } else if(d === 'big') setHTML(sdNode('sd-big-d'), esc(sdDay()));

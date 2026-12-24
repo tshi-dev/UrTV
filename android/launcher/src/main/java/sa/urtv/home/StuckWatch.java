@@ -44,7 +44,7 @@ final class StuckWatch {
             int r = rule.tick(answered == asked, !home || CrashLoopStore.hasDrawn(), CrashLoopStore.suspect(), sa.urtv.home.setup.SetupHook.setupRunning(), now - from, now);
             if (r == StuckRule.FINE) continue;
             if (!NetGateAndroid.displayOn(app) || android.os.Debug.isDebuggerConnected()) { rule.reset(); continue; }
-            end(app, r, r == StuckRule.STUCK ? now - rule.since() : StuckRule.NO_PICTURE * StuckRule.TICK_MS, home);   // R-759: dark for as long as it was looked at: counted from its end, a start on a slow TV was «a late one» and got no page
+            end(app, r, now - rule.since(), home);   // R-759: also one that never drew: counted from its end, a start on a slow TV was «a late one» and got no page
         }
     }
 

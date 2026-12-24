@@ -14,7 +14,7 @@ public final class StuckRun {
                 long took = StuckRule.TICK_MS + (p[0].contains("L") ? StuckRule.LATE_MS + 1 : 5);
                 now += took;
                 int v = r.tick(p[0].contains("y"), !p[0].contains("d"), p[0].contains("x"), p[0].contains("s"), took, now);
-                if (v != StuckRule.FINE) { System.out.println((v == StuckRule.STUCK ? "stuck " : "noframe ") + at + (v == StuckRule.STUCK ? " " + (now - r.since()) / 1000 : "")); return; }
+                if (v != StuckRule.FINE) { System.out.println((v == StuckRule.STUCK ? "stuck " : "noframe ") + at + " " + (now - r.since()) / 1000); return; }
             }
         }
         System.out.println("fine");
