@@ -146,13 +146,18 @@ final class WatchOver {
 
     void focus() { if (!view.hasFocus()) WatchChip.focus(row[0]); }
 
-    /** the arrows between its buttons; the rest of the remote does nothing here but OK (the volume and the TV's own keys never come to us) */
-    boolean key(KeyEvent e) {
+    /**
+     * the arrows between its buttons; the rest of the remote does nothing here but OK (the volume and the TV's own keys never come to us). {@code above}: the adhan's bar or a dua's card
+     * over it while one plays, null else: ▲ reaches it, so OK stops it, and any arrow comes back
+     */
+    boolean key(KeyEvent e, View above) {
         int dir;
         switch (e.getKeyCode()) {
             case KeyEvent.KEYCODE_DPAD_LEFT: dir = View.FOCUS_LEFT; break;
             case KeyEvent.KEYCODE_DPAD_RIGHT: dir = View.FOCUS_RIGHT; break;
-            case KeyEvent.KEYCODE_DPAD_UP: case KeyEvent.KEYCODE_DPAD_DOWN: case KeyEvent.KEYCODE_MENU: return true;
+            case KeyEvent.KEYCODE_DPAD_UP: if (above != null && e.getAction() == KeyEvent.ACTION_DOWN) above.requestFocus(); return true;
+            case KeyEvent.KEYCODE_DPAD_DOWN: if (e.getAction() == KeyEvent.ACTION_DOWN) focus(); return true;
+            case KeyEvent.KEYCODE_MENU: return true;
             case KeyEvent.KEYCODE_BACK: if (!over && e.getAction() == KeyEvent.ACTION_UP) host.first(); return true;   // on its way: back to the film; at the end it does nothing
             default: return false;
         }

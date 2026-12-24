@@ -116,10 +116,11 @@ function eidDate(n, h){
   return gregFmt({timeZone:'UTC', weekday:'long', day:'numeric', month:'long'}).format(new Date(Date.UTC(y, mo - 1, d, 12))).replace('،', '')
     + (CONFIG.noHijri ? '' : SEP + ar(h.d) + ' ' + (typeof HIJRI_EN !== 'undefined' ? HIJRI_EN : HIJRI_MONTHS)[h.m - 1]);
 }
-// every minute, by the page: the city's time and its day (dayNo)
+// every minute, by the page: the city's time and its day (dayNo). One full page at a time (the home's order, OverHome.java): the last iftar's countdown and its calm line first, and the
+// greeting comes the moment they have gone (iftarHide)
 function eidDraw(p, n){
   const min = p.h * 60 + p.mi, set = sdMins('Maghrib'), rise = sdMins('Sunrise');
-  const e = CONFIG.occasion && !_Q.get('clean') && !clockOff() && min % EID_ROUND < EID_SHOW ? eidAt(n, min, set == null ? -1 : set) : null;
+  const e = !(IFTAR && IFTAR.up()) && CONFIG.occasion && !_Q.get('clean') && !clockOff() && min % EID_ROUND < EID_SHOW ? eidAt(n, min, set == null ? -1 : set) : null;
   let el = document.querySelector('body > .eid');
   if(!e){
     if(!EID_UP) return;

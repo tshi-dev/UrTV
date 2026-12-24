@@ -192,6 +192,6 @@ public class EidActivity extends MiniPage {
             @Override public void apps() { shut(); }
             @Override public void stop() { }
             @Override public void gifts() { }
-        }) || super.dispatchKeyEvent(e);
+        }, null) || super.dispatchKeyEvent(e);
     }
 }

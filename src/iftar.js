@@ -57,6 +57,7 @@ function iftarDraw(){
     IFT = ph;
     document.documentElement.classList.add('iftar');
     tickAdhanBar();
+    eidTick();   // one full page at a time: the Eid's greeting waits
   }
   const card = !!(REM_NOW || DUA_NOW);   // a card over it had the keys: they are the countdown's again
   if(!card && IFT_CARD !== 'mine'){ remNative('reminderShown', true); IFT_CARD = 'mine'; } else if(card) IFT_CARD = false;
@@ -115,6 +116,7 @@ function iftarHide(){
   IFT_EL.remove(); IFT_EL = null;   // and its photo
   if(!REM_NOW && !DUA_NOW) remNative('reminderShown', false);
   tickAdhanBar();
+  eidTick();   // on the last evening the greeting was waiting for this
 }
 function iftarKept(){ try{ return localStorage.getItem('iftarShut') || ''; }catch(e){ return ''; } }
 // Back closes it for the evening, here and on the home, and the screensaver stays; any other key is the screensaver's own (it ends, as always), and after the adhan it takes the line with it

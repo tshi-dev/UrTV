@@ -351,6 +351,8 @@ public class MainActivity extends Activity {
     private HomeLook homeLook;
     /** the home is on the screen (onStart to onStop), even under a see-through screen such as «المظهر» */
     private boolean shown;
+    /** another app or the screensaver was in front and the home has not come back yet (onStop to the end of onResume): Home pressed there only comes back */
+    private boolean away;
     private final BroadcastReceiver lookChanged = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { lookChangedNow(); }
     };
@@ -480,9 +482,11 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         shown = false;
+        away = true;
         if (homeLook != null) homeLook.finishNow();   // a cover still up when the screen was left: the change is complete, nothing to fade
         if (guests != null && guestsAside) guestsFront(true);   // back from an app: the guests' screen again
         watchAside = false;   // and the moon's page (its look is at the return)
+        if (watch != null || guests != null) settle();
         super.onStop();
     }
 
@@ -558,8 +562,7 @@ public class MainActivity extends Activity {
         View last = lastFocusedId == View.NO_ID || !keyedSinceHome ? null : findViewById(lastFocusedId);
         if (last == null && !dockCards.isEmpty()) last = dockCards.get(0);
         if (last != null) last.requestFocus();
-        if (guestsUp()) guests.focus();
-        if (eidUp()) eid.focus();
+        focusTop();
         WatchTime.resumed(this);
         watchLook(true);   // 4.5 «وقت المشاهدة»: the moon's page while the children's time is over
         if ("open".equals(getIntent().getStringExtra("bar")) && pillBar != null) { barHeld = true; pillBar.focusInside(true); }   // a picture of the open row (DebugBarShot); nothing else sets it
@@ -577,6 +580,7 @@ public class MainActivity extends Activity {
             scheduleWallpaper(WallTurn.left(prefs().getLong("wallpaperAt", 0), System.currentTimeMillis(), WALLPAPER_INTERVAL_MS));
             checkOwnChanged();   // the owner added or removed photos while another app was in front
         }
+        away = false;
     }
 
     @Override
@@ -650,6 +654,7 @@ public class MainActivity extends Activity {
     private boolean snapSettled() {
         if (eidUp()) return false;   // the home's last picture is of the home, not of a greeting over it
         if (iftarUp()) return false;   // 4.5: the next cold start does not open on yesterday's iftar
+        if (watchUp()) return false;   // nor on the children's moon
         boolean back = stage() != null && (scenesOn || !ownSettled()) ? ownSettled() : scenesOn && sceneHome != null ? sceneHome.settled() : wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f;   // the fade is over
         return WallFirstFrame.snapshotSettled(homeLook != null && homeLook.busy() || snapGoing != null && snapGoing.getParent() != null, back, homeCard.settled(), sideCards == null || sideCards.settled(),
                 appsSettled() && simpleDrawn == simpleAsked && prayerDrawn == prayerAsked, ownSettings().equals(drawnWith));
@@ -935,7 +940,7 @@ public class MainActivity extends Activity {
 
     /** 4.4 beta 4 SideCards: the screensaver's settings read on the loader, the column placed (or taken away) on the UI thread */
     private void refreshSideCards() {
-        if (cleanShown || guestsUp() || eidUp() || watchUp() || iftarUp()) { if (sideCards != null) sideCards.drop(); return; }   // review F122: «الوضع البسيط» is bare: no side cards
+        if (cleanShown || overHome() != OverHome.HOME) { if (sideCards != null) sideCards.drop(); return; }   // review F122: «الوضع البسيط» is bare: no side cards
         if (stage() != null) { if (sideCards != null) sideCards.drop(); return; }   // LAYOUT.md §10: «كنبة» has one row of cards, no side column
         if (sideCards == null) sideCards = new SideCards(this, (android.view.ViewGroup) findViewById(android.R.id.content), () -> homeCard == null ? -1 : homeCard.stripTop(), () -> scroll == null ? 0 : scroll.getScrollY(), this::pillBarBottom, this::dockTopInWindow);
         final SideCards side = sideCards;
@@ -943,7 +948,7 @@ public class MainActivity extends Activity {
         final int asked = side.ask();
         tvLoader.execute(() -> {   // R-717: not the apps' thread: a screensaver that does not answer kept the row empty
             final String u = side.read();
-            runOnUiThread(() -> { if (stage() != null || cleanShown || guestsUp() || eidUp() || watchUp() || iftarUp()) side.drop();   // «كنبة» or «الوضع البسيط» came while the settings were read: a late answer never puts the column over them
+            runOnUiThread(() -> { if (stage() != null || cleanShown || overHome() != OverHome.HOME) side.drop();   // «كنبة» or «الوضع البسيط» came while the settings were read: a late answer never puts the column over them
                 else if (!isFinishing() && !isDestroyed() && resumed) side.show(u == null || homeCard == null ? u : homeCard.glassed(u)); side.answered(asked); if (homeCard != null) homeCard.fit(); });   // the strip beside the column or across (HomeGrid.strip)   // never after onPause (it resumes the page's timers)
         });
     }
@@ -1028,9 +1033,9 @@ public class MainActivity extends Activity {
         settingsKeyRequested(intent);   // the Settings key outside the home, when the TV's settings need the PIN
         keyAppRequested(intent);   // «أزرار الريموت» over another app, when the button's app needs the PIN
         keyTargetRequested(intent);   // 4.4: a taught button that opens one of our screens
-        if (iftar != null) iftar.home();   // 4.5: Home is the home: the iftar's screen is closed for this evening
+        if (iftar != null && !away) iftar.home();   // 4.5: Home pressed at the iftar's screen is the home itself: it is closed for this evening. From an app or the screensaver it is only the way back, and the countdown is still there
         if (guests != null && guestsAside) guestsFront(true);   // «وضع الضيوف»: Home is the guests' screen
-        if (eidUp()) eid.aside();   // «العيد»: Home pressed at the greeting is the home itself
+        if (eidUp() && !away) eid.aside();   // «العيد»: the same
         if (watch != null && watchAside) { watchAside = false; watchLook(false); }   // «وقت المشاهدة»: Home is the moon's page while the time is over
         // Home pressed while already home: jump back to the first dock app.
         if (inputsPopup != null) inputsPopup.dismiss();
@@ -1337,6 +1342,85 @@ public class MainActivity extends Activity {
         return root;
     }
 
+    // ---- 4.5: ONE full page at a time over this home. OverHome says in which order (the children's moon, the guests' screen, the iftar's countdown, the Eid's greeting); each page knows by
+    // itself when it wants to come. Here the lower ones step down for a higher one and come back by themselves when it has gone, the home rests under whichever is up and is itself again
+    // after the last, and the focus is on what is seen. Whoever comes or goes says it here and nowhere else.
+    private boolean homeRests, settling;
+    private int settledTop = OverHome.HOME;
+
+    private int overHome() { return OverHome.top(watchUp(), guestsUp(), iftarUp(), eidUp()); }
+
+    private void settle() {
+        if (settling || scroll == null || isDestroyed()) return;
+        settling = true;   // the page that steps down says so here again
+        int top = overHome();
+        if (iftarUp() && OverHome.comes(top, OverHome.IFTAR)) iftar.hush();
+        if (eidUp() && OverHome.comes(top, OverHome.EID)) eid.hush();
+        settling = false;
+        if (watch != null) watch.view.setVisibility(watchAside ? View.GONE : View.VISIBLE);
+        if (guests != null) guests.view.setVisibility(guestsAside ? View.GONE : top == OverHome.GUESTS ? View.VISIBLE : View.INVISIBLE);
+        scroll.setAlpha(top == OverHome.IFTAR ? 0f : 1f);
+        scroll.setImportantForAccessibility(top == OverHome.IFTAR ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        boolean rests = OverHome.rests(top), gone = top == OverHome.HOME && settledTop != OverHome.HOME;
+        settledTop = top;
+        if (rests != homeRests) { homeRests = rest(rests); } else refreshSideCards();
+        updateHomeNudge(false);
+        if (lastCfg != null) updateAdhanBar(lastCfg);
+        focusTop();
+        if (gone && eid != null) handler.post(() -> eid.again());   // whoever waited comes now, not at the next minute (the iftar's screen looks by itself each second)
+    }
+
+    /** the home under a page: nothing of it runs, is in the hand or takes the focus; and as it was again */
+    private boolean rest(boolean yes) {
+        if (yes) {
+            if (edit != null) leaveEdit();
+            if (appsEdit != null) leaveAppsEdit();
+            if (homeCard != null && homeCard.holding()) putCardDown();
+            if (inputsPopup != null) inputsPopup.dismiss();
+            if (control != null) control.dismiss();
+            if (appOptions != null) { appOptions.dismiss(); appOptions = null; }
+            if (scroll.getDescendantFocusability() != ViewGroup.FOCUS_BLOCK_DESCENDANTS) scrollFocus = scroll.getDescendantFocusability();
+            scroll.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+            scroll.setVisibility(View.INVISIBLE);
+            scroll.scrollTo(0, 0);
+            if (homeCard != null) homeCard.hide(true);
+            if (sideCards != null) sideCards.drop();
+            return true;
+        }
+        scroll.setVisibility(View.VISIBLE);
+        scroll.setDescendantFocusability(scrollFocus);
+        if (isFinishing()) return false;
+        if (homeCard != null) { homeCard.hide(cleanShown); if (resumed) homeCard.refresh(); }   // behind another app the card's page waits for the return (onResume)
+        refreshSideCards();
+        applyClean();
+        wireFocus();
+        if (!dockCards.isEmpty()) dockCards.get(0).requestFocus();
+        return false;
+    }
+
+    /** the focus on the page that is seen; what stops an adhan or a dua keeps it. The iftar's screen has the keys without a focus, and the home has its own */
+    private void focusTop() {
+        View f = getCurrentFocus();
+        if (f != null && f.isShown() && (f == adhanBar || duaCard != null && f == duaCard.stop)) return;
+        int top = overHome();
+        if (top == OverHome.MOON) watch.focus();
+        else if (top == OverHome.GUESTS) guests.focus();
+        else if (top == OverHome.EID) eid.focus();
+    }
+
+    /** the adhan's bar or a dua's card over a full page while one plays, null else: ▲ reaches it, so OK stops it */
+    private View above() { return duaCard != null && duaCard.showing() ? duaCard.stop : adhanBar.getVisibility() == View.VISIBLE && adhanBar.isFocusable() ? adhanBar : null; }
+
+    /** «تعديل المفضلة» and «ترتيب كل التطبيقات» are on the home itself, and their lock was asked: the page over it steps aside */
+    private void homeForEdit() {
+        if (overHome() == OverHome.HOME) return;
+        if (watchUp()) watchAside = true;
+        if (guests != null) guestsAside = true;
+        if (iftarUp()) iftar.hush();
+        if (eidUp()) eid.hush();
+        settle();
+    }
+
     // ---- 4.5 «رمضان في البيت» (IftarHome, IftarPlan, IftarScreen): the iftar's countdown over this home for some minutes of a Ramadan evening; what is under it stays as it was
     private IftarHome iftar;
 
@@ -1344,15 +1428,9 @@ public class MainActivity extends Activity {
 
     private IftarHome.Host iftarHost(final FrameLayout root) {
         return new IftarHome.Host() {
-            @Override public boolean free() { return hasWindowFocus() && edit == null && appsEdit == null && lookPreview == null && snapOverlay == null && guestsAsk == null; }
+            @Override public boolean free() { return OverHome.comes(OverHome.IFTAR, overHome()) && hasWindowFocus() && edit == null && appsEdit == null && lookPreview == null && snapOverlay == null && guestsAsk == null; }
             @Override public int place() { return root.indexOfChild(adhanBar); }
-            @Override public void cover(boolean up) {
-                scroll.setAlpha(up ? 0f : 1f);   // not drawn, and its focus and its place are kept
-                scroll.setImportantForAccessibility(up ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-                refreshSideCards();
-                updateHomeNudge(false);
-                if (lastCfg != null) updateAdhanBar(lastCfg);
-            }
+            @Override public void cover(boolean up) { settle(); }
             @Override public boolean canOpen() { return getResources().getBoolean(R.bool.show_listening) && !Parental.state(MainActivity.this).kids; }
             @Override public void wird(int surah) { launchGuarded(ParentalPolicy.PILL_LISTEN, sa.urtv.home.tilawah.SurahActivity.at(MainActivity.this, surah), "تلاوة وأذان"); }
             @Override public Typeface font(String name) { return MainActivity.this.font(name); }
@@ -1376,29 +1454,8 @@ public class MainActivity extends Activity {
 
     /** the guests' screen over the home (no card's page runs under it), or the home without what is the family's */
     private void guestsFront(boolean up) {
-        boolean was = guestsUp();
         guestsAside = !up;
-        guests.view.setVisibility(up ? View.VISIBLE : View.GONE);
-        if (up) {
-            if (scroll.getDescendantFocusability() != ViewGroup.FOCUS_BLOCK_DESCENDANTS) scrollFocus = scroll.getDescendantFocusability();
-            scroll.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-            scroll.setVisibility(View.INVISIBLE);
-            scroll.scrollTo(0, 0);
-            if (homeCard != null) homeCard.hide(true);
-            if (sideCards != null) sideCards.drop();
-            guests.focus();
-            if (eidUp()) eid.focus();
-            return;
-        }
-        if (!was) return;
-        scroll.setVisibility(View.VISIBLE);
-        scroll.setDescendantFocusability(scrollFocus);
-        homeCard.hide(cleanShown);
-        homeCard.refresh();
-        refreshSideCards();
-        applyClean();
-        wireFocus();
-        if (!dockCards.isEmpty()) dockCards.get(0).requestFocus();
+        settle();
     }
 
     // ---- 4.5 «العيد» (EidHome, EidRule, EidScreen): when its greeting comes over this home and what it says is EidHome's; here the home only rests under it
@@ -1406,37 +1463,15 @@ public class MainActivity extends Activity {
 
     private boolean eidUp() { return eid != null && eid.up(); }
 
-    /** no card's page runs under the greeting; the guests' screen, when it is on, is what stands under it */
-    private void eidFront(boolean up) {
-        updateHomeNudge(false);
-        if (guestsUp()) { guests.view.setDescendantFocusability(up ? ViewGroup.FOCUS_BLOCK_DESCENDANTS : ViewGroup.FOCUS_BEFORE_DESCENDANTS); if (!up) guests.focus(); return; }
-        if (up) {
-            if (scroll.getDescendantFocusability() != ViewGroup.FOCUS_BLOCK_DESCENDANTS) scrollFocus = scroll.getDescendantFocusability();
-            scroll.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-            scroll.setVisibility(View.INVISIBLE);
-            scroll.scrollTo(0, 0);
-            if (homeCard != null) homeCard.hide(true);
-            if (sideCards != null) sideCards.drop();
-            return;
-        }
-        scroll.setVisibility(View.VISIBLE);
-        scroll.setDescendantFocusability(scrollFocus);
-        if (isDestroyed() || isFinishing()) return;
-        homeCard.hide(cleanShown);
-        homeCard.refresh();
-        refreshSideCards();
-        wireFocus();
-        if (!dockCards.isEmpty()) dockCards.get(0).requestFocus();
-    }
-
     private EidHome.Host eidHost() {
         return new EidHome.Host() {
             @Override public boolean free(boolean came) {   // {@code came}: the home is just coming to the front, its window has no focus yet; later, no focus is a question or a list over it
-                return resumed && !cleanShown && !watchUp() && edit == null && appsEdit == null && !adhan() && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHook.setupRunning() && (came || hasWindowFocus());
+                return resumed && OverHome.comes(OverHome.EID, overHome()) && !cleanShown && edit == null && appsEdit == null && !adhan() && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHook.setupRunning() && (came || hasWindowFocus());
             }
             @Override public boolean adhan() { return NowPlaying.adhanLive(); }
             @Override public boolean kids() { return Parental.state(MainActivity.this).kids; }
-            @Override public void front(boolean up) { eidFront(up); }
+            @Override public void front(boolean up) { settle(); }
+            @Override public void focus() { focusTop(); }
             @Override public Typeface font(String family) { return MainActivity.this.font(family); }
             @Override public java.util.concurrent.ExecutorService io() { return clockReads; }
         };
@@ -1473,16 +1508,16 @@ public class MainActivity extends Activity {
             watch.close();
             watch = null;
             watchAside = false;
-            if (!over && !way) underWatch(false);
+            if (!over && !way) settle();
         }
         if (!over && !way) return;
-        if (watch == null) {
-            if (eidUp()) eid.aside();   // one full page at a time: the children's moon goes before the greeting
+        boolean came = watch == null;
+        if (came) {
             watchOver = over;
             watch = new WatchOver(this, new WatchOver.Host() {
                 @Override public void first() { if (watchOver) SleepTimer.turnOff(MainActivity.this); else watchOn(); }
                 @Override public void more() { showWatch(); }
-                @Override public void home() { watchAside = true; watch.view.setVisibility(View.GONE); underWatch(false); }
+                @Override public void home() { watchAside = true; settle(); }
             }, new WatchChip.Ui(this, font("display"), font("medium"), font("regular")), over, WatchTime.turnsOff());
             homeRoot.addView(watch.view, homeRoot.indexOfChild(guests != null ? guests.view : scroll) + 1, new FrameLayout.LayoutParams(-1, -1));   // under the adhan's bar, as the guests' screen
             watch.load(clockReads);
@@ -1493,9 +1528,7 @@ public class MainActivity extends Activity {
             final WatchOver shown = watch;
             watch.view.postDelayed(() -> { if (watch == shown) watchLook(false); }, 15_000);
         }
-        watch.view.setVisibility(View.VISIBLE);
-        underWatch(true);
-        watch.focus();
+        if (came || back || !homeRests) settle(); else focusTop();
     }
 
     /** «كمّلوا المشاهدة»: the home again, until the next of the kind words */
@@ -1504,29 +1537,7 @@ public class MainActivity extends Activity {
         homeRoot.removeView(watch.view);
         watch.close();
         watch = null;
-        underWatch(false);
-    }
-
-    /** the home under the moon's page: no card's page runs and nothing takes the focus there; and as it was again */
-    private void underWatch(boolean under) {
-        if (guests != null && !guestsAside) { if (under) guests.view.setVisibility(View.INVISIBLE); else guestsFront(true); return; }
-        if (under) {
-            if (scroll.getDescendantFocusability() != ViewGroup.FOCUS_BLOCK_DESCENDANTS) scrollFocus = scroll.getDescendantFocusability();
-            scroll.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-            scroll.setVisibility(View.INVISIBLE);
-            scroll.scrollTo(0, 0);
-            if (control != null) control.dismiss();
-            if (homeCard != null) homeCard.hide(true);
-            if (sideCards != null) sideCards.drop();
-            return;
-        }
-        scroll.setVisibility(View.VISIBLE);
-        scroll.setDescendantFocusability(scrollFocus);
-        if (homeCard != null) { homeCard.hide(cleanShown); homeCard.refresh(); }
-        refreshSideCards();
-        applyClean();
-        wireFocus();
-        if (!dockCards.isEmpty()) dockCards.get(0).requestFocus();
+        settle();
     }
 
     /** the games, never behind the PIN (ParentalPolicy's names lock the settings app, not its games): straight to their list, and Back from it is this screen */
@@ -1550,7 +1561,7 @@ public class MainActivity extends Activity {
 
     /** the morning after: asked once, and a stray OK leaves everything as it is */
     private void askGuestsGone(java.util.TimeZone city) {
-        if (guests == null || !resumed || guestsAsk != null || NowPlaying.adhanLive() || KickoffOverlay.showing() || !Guests.asksNow(this, city)) return;
+        if (guests == null || !resumed || !OverHome.quiet(overHome(), true) || WatchTime.over(this) || guestsAsk != null || NowPlaying.adhanLive() || KickoffOverlay.showing() || !Guests.asksNow(this, city)) return;
         Guests.asked(this);
         guestsAsk = new Ask(this, R.drawable.ic_guests, S.t("الضيوف راحوا؟"), S.t("وضع الضيوف شغّال من أمس"))
                 .answer(S.t("إيه، راحوا"), () -> { guestsGone(); return true; })
@@ -1560,7 +1571,7 @@ public class MainActivity extends Activity {
     /** 4.5 «ختمة البيت»: its thirtieth part was read from a phone: the page of its end once, while the home itself is in front with nothing over it; seen there, the settings app remembers it */
     private void khatmaEnd(ConfigSnapshot cfg) {
         if (!KhatmaCall.unseen(cfg.fragment)) { khatmaSaid = false; return; }
-        if (khatmaSaid || !resumed || cleanShown || guests != null || LightStart.on() || !hasWindowFocus() || NowPlaying.adhanLive() || KickoffOverlay.showing() || KidsNow.on(this)) return;
+        if (khatmaSaid || !resumed || !OverHome.quiet(overHome(), false) || WatchTime.over(this) || cleanShown || guests != null || LightStart.on() || !hasWindowFocus() || NowPlaying.adhanLive() || KickoffOverlay.showing() || KidsNow.on(this)) return;
         khatmaSaid = true;
         khatmaPage();
     }
@@ -4068,9 +4079,8 @@ public class MainActivity extends Activity {
     /** as the home comes to the front: show or hide the bar; {@code takeFocus} puts the focus on it the first time it appears (after the home has laid out and put its own focus), so OK is all it takes */
     private void updateHomeNudge(boolean takeFocus) {
         if (nudge == null) return;
-        if (iftarUp()) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // 4.5: the iftar's screen is over the home
+        if (overHome() != OverHome.HOME) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // 4.5: a full page is over the home: said when it has gone
         if (cleanShown || guests != null) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // «الوضع البسيط»: no notices; «وضع الضيوف»: they are for the owner, and are said when the guests have left
-        if (eidUp()) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // «العيد»: said when the greeting has gone
         if (edit != null) { nudge.setVisibility(View.GONE); return; }   // the favourites are being arranged
         android.content.SharedPreferences np = getSharedPreferences(NUDGE_PREFS, MODE_PRIVATE);
         long nowMs = System.currentTimeMillis();
@@ -4273,6 +4283,7 @@ public class MainActivity extends Activity {
 
     private void startEdit(String pkg) {
         if (edit != null || appsEdit != null || dockCards.isEmpty()) return;
+        homeForEdit();
         List<String> row = dockPackages();
         int focus = pkg != null ? row.indexOf(pkg) : -1;
         if (focus < 0) {
@@ -4527,6 +4538,7 @@ public class MainActivity extends Activity {
             View f = getCurrentFocus();
             for (int i = 0; i < gridCards.size(); i++) if (gridCards.get(i) == f) focus = i;
         }
+        homeForEdit();
         appsEdit = new AppsEdit(order, new ArrayList<>(hiddenFound.keySet()), cols, dockCards.size(), MAX_DOCK, Math.max(0, focus));
         editHint.setText(S.tv(AppsEdit.HINT));
         paintEditChrome();
@@ -6177,7 +6189,7 @@ public class MainActivity extends Activity {
         clockNow = now;
         if (guests != null) {
             guests.clock(clock.getText() + (h24 ? "" : " " + ampm.getText()), arabicDigits(CouchDate.line(now, tz, 0, MonthNames.levant(cfg.fragment), true, S.en())));
-            if (guestsUp() && getCurrentFocus() == null) guests.focus();
+            if (guestsUp() && getCurrentFocus() == null) focusTop();
             askGuestsGone(ZoneFix.zone(tz));
         }
         if (eid != null) eid.tick(cfg, now, tz);
@@ -6304,6 +6316,7 @@ public class MainActivity extends Activity {
         adhanBar.setFocusable(words != null && AdhanBar.playing(cfg));
         showDuaAfter(cfg);
         if (duaCard != null) duaCard.show(NowPlaying.duaName(), getCurrentFocus());   // 4.4: a dua's card, with the focus on «إيقاف»
+        if (homeRests && getCurrentFocus() == null) focusTop();   // the bar or the card that had it went
     }
 
     /** 4.4 «دعاء الوسيلة» for a few minutes after the adhan (DuaAfter; off by default): not in kids mode, not while the adhan or a dua plays, not for a prayer that does not show */
@@ -7472,6 +7485,7 @@ public class MainActivity extends Activity {
         sa.urtv.home.setup.HomeState.startIsFine(this);   // 4.4: a key came: this start of the TV is not a short one (ShortStarts)
         if (!remoteKeyed) { remoteKeyed = true; if (nudgeIsRemote) updateHomeNudge(false); }   // 4.4 (R-594): a key came: the remote lives
         if (e.getAction() == KeyEvent.ACTION_DOWN) keyedSinceHome = true;   // the person has moved: their place is kept from now on
+        if (eid != null) eid.pressed();   // somebody is doing something: the greeting waits for a quiet moment
         if (e.getAction() != KeyEvent.ACTION_DOWN || !DebugFlags.on(this, "keytrace")) return dispatchKey(e);
         KeyTrace trace = KeyTrace.begin(this, e);   // debug only: where the time of this key goes (dock.sh debug keytrace on)
         boolean r = dispatchKey(e);
@@ -7485,13 +7499,13 @@ public class MainActivity extends Activity {
         if (reminder != null && reminder.key(e)) return true;   // a reminder's card is up: the first press is the card's
         if (iftar != null && iftar.key(e)) return true;   // 4.5: the iftar's screen has the arrows, OK and Back while it is up
         if (cardKey(e)) return true;   // «كنبة»: a card is in the hand
-        if (upEarly(e)) return true;   // «كنبة»: ▲ before the cards are there
+        if (!homeRests && upEarly(e)) return true;   // «كنبة»: ▲ before the cards are there
         if (tv != null) homeCard.keyed();   // «tvOS»: a pressed key gives the card another whole turn
         if (VoiceKeys.is(e.getKeyCode())) return super.dispatchKeyEvent(e);   // 4.4 (R-404): the voice / search key is Android's, untouched by everything below
         // the remote's shortcut keys (YouTube, Netflix, Settings, the star): with the stock launcher off nothing else answers them
         if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0)
             android.util.Log.d("UrTVKeys", "key=" + e.getKeyCode() + " scan=" + e.getScanCode());   // for the TV test: does the shortcut key reach the home screen at all? (codes only)
-        if (watchUp() && watch.key(e)) return true;   // «وقت المشاهدة»: the moon's page has the arrows; OK is its buttons'
+        if (watchUp() && watch.key(e, above())) return true;   // «وقت المشاهدة»: the moon's page has the arrows; OK is its buttons'
         // «أزرار الريموت»: a button of this remote the owner gave an app that is on the TV opens it here, first (Xiaomi's burst is one press; kids mode's
         // hidden app opens nothing; the family PIN as for its tile). A button on its default goes to RemoteKeys below, exactly as before anyone chose.
         String keyId = KeyButton.of(e);
@@ -7528,11 +7542,10 @@ public class MainActivity extends Activity {
             }
             return true;
         }
-        if (eid != null && eid.key(e)) return true;   // «العيد»: the greeting's arrows and Back; every other key as it was
+        if (eid != null && eid.key(e, above())) return true;   // «العيد»: the greeting's arrows and Back; every other key as it was
         if (guestsUp()) {   // «وضع الضيوف»: the guests' screen has the arrows, OK and Back only
             if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && backExitTakes(e)) return true;
-            View above = duaCard != null && duaCard.showing() ? duaCard.stop : adhanBar.getVisibility() == View.VISIBLE && adhanBar.isFocusable() ? adhanBar : null;
-            return guests.key(e) || guests.arrow(e, above) || super.dispatchKeyEvent(e);
+            return guests.key(e) || guests.arrow(e, above()) || super.dispatchKeyEvent(e);
         }
         if (edit != null && editKey(e)) return true;   // «تعديل المفضلة»: the keys it uses (FavEdit.owns); the rest go on
         if (appsEdit != null && appsEditKey(e)) return true;   // «تعديل التطبيقات»: the same

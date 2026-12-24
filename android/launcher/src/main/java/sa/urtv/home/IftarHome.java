@@ -21,7 +21,7 @@ final class IftarHome {
     interface Host {
         /** nothing of the person's is open on the home: no edit, no box, no page over it */
         boolean free();
-        /** the view is over the home now (what else floats over the home leaves), or gone */
+        /** the view is over the home now, or gone (MainActivity.settle) */
         void cover(boolean up);
         /** its place among the home's views: under the adhan's bar, the dua's card and a task's card */
         int place();
@@ -64,6 +64,9 @@ final class IftarHome {
 
     /** Home was pressed: the home itself, for this evening */
     void home() { if (screen != null) close(true); }
+
+    /** a page that goes before it came (OverHome): it steps down, the evening is not closed, and it looks again each second for as long as its time is there */
+    void hush() { if (screen == null) return; close(false); handler.removeCallbacks(look); handler.postDelayed(look, 1000); }
 
     private int now(long ms) {
         if (cfg == null || cfg.fragment == null || LightStart.on() || cfg.partOff("prayer")) return IftarPlan.OFF;

@@ -34,8 +34,8 @@ async function open(at, hash, { en = false, width = 1920, height = 1080, native 
     const font = process.env.WEBFONTS && /\.woff2$/.test(name) && path.join(process.env.WEBFONTS, name);
     if (font && existsSync(font)) return r.fulfill({ path: font, headers: { 'Access-Control-Allow-Origin': '*' } });
     if (/^(assets\/(backgrounds|fonts|night)|photos)\//.test(rel) && existsSync(path.join(ROOT, rel))) return r.fulfill({ path: path.join(ROOT, rel), headers: { 'Access-Control-Allow-Origin': '*' } });
-    const own = /^dist\/(iftar(?:-en)?\.js)$/.exec(rel);   // the test's browser reads no file: XHR (the TV's WebView does, before it asks the repository)
-    if (own) { asked.push(own[1]); return r.fulfill({ body: part === null ? readFileSync(path.join(DIST, own[1]), 'utf8') : part, contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }); }
+    const own = /^dist\/((?:iftar|eid)(?:-en)?\.js)$/.exec(rel);   // the test's browser reads no file: XHR (the TV's WebView does, before it asks the repository)
+    if (own) { if (own[1].startsWith('iftar')) asked.push(own[1]); return r.fulfill({ body: part === null || own[1].startsWith('eid') ? readFileSync(path.join(DIST, own[1]), 'utf8') : part, contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }); }
     return r.abort();
   });
   const p = await ctx.newPage(), errors = [];
@@ -197,6 +197,25 @@ await seen('a weak TV', '2027-02-19', 300, ON + '&lowram=1', up('iftar'));
   await o.tick(4000);
   const z = await o.p.evaluate(() => { const n = c => +getComputedStyle(document.querySelector(c)).zIndex; return [document.getElementById('adbar').hidden, n('.ift'), n('.adbar'), n('.rm'), n('.dimmer')]; });
   check('while the adhan sounds its bar is over the calm line, a card over both, the night\'s dimmer over all', z[0] === false && z[1] < z[2] && z[2] < z[3] && z[3] < z[4], z.join());
+  await o.ctx.close();
+}
+{   // 4.5: one full page at a time. On the last evening the countdown and its calm line are first; the Eid's greeting comes the moment they have gone
+  const eid = o => o.p.evaluate(() => { const e = document.querySelector('body > .eid'); return e ? e.querySelector('.eid-title').textContent : ''; });
+  for (const [date, said, which] of [['2027-03-08', '2027-03-09', 'the 29th, and they said the Eid is tomorrow'], ['2027-03-09', '2027-03-10', 'the 30th they said they fast']]) {
+    const o = await open(await at(date, 40), ON + '&eidsaid=' + said);
+    let r = await o.read();
+    check(which + ': the countdown alone', r && r.ph === 'last' && await eid(o) === '', JSON.stringify(r));
+    await o.tick(90000);
+    r = await o.read();
+    check(which + ': after the adhan its calm line, and no greeting over it', r && r.ph === 'after' && await eid(o) === '' && await o.p.evaluate(() => EID !== null && !EID_UP), JSON.stringify([r, await eid(o)]));
+    await o.tick(9 * 60000 + 20000);
+    check(which + ': when it goes the greeting is there', await o.read() === null && await eid(o) === 'بكرة العيد', await eid(o));
+    await o.ctx.close();
+  }
+  const o = await open(await at('2027-03-08', -120), ON + '&eidsaid=2027-03-09');   // turned on two minutes after Maghrib
+  const r = await o.read();
+  check('turned on in between: the calm line, never the two over each other', r && r.ph === 'after' && await eid(o) === '', JSON.stringify([r, await eid(o)]));
+  check('Back closes the line and the greeting comes', await o.p.evaluate(() => reminderKey('back')) === true && await o.read() === null && await eid(o) === 'بكرة العيد', await eid(o));
   await o.ctx.close();
 }
 await browser.close();

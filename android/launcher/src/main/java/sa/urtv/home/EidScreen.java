@@ -260,8 +260,8 @@ final class EidScreen {
 
     void focus() { if (!view.hasFocus()) first.requestFocus(); }
 
-    /** true: the key was this screen's. Back is the home as it is; Menu opens nothing here */
-    boolean key(KeyEvent e, Host host) {
+    /** true: the key was this screen's. Back is the home as it is; Menu opens nothing here. {@code above}: a dua's card over it, null else: ▲ from the top reaches it, so OK stops it */
+    boolean key(KeyEvent e, Host host, View above) {
         if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) { if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) host.apps(); return true; }
         if (e.getKeyCode() == KeyEvent.KEYCODE_MENU) return true;
         int dir;
@@ -271,7 +271,7 @@ final class EidScreen {
             case KeyEvent.KEYCODE_DPAD_UP: dir = View.FOCUS_UP; break;
             case KeyEvent.KEYCODE_DPAD_DOWN: dir = View.FOCUS_DOWN; break;
             case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER: case KeyEvent.KEYCODE_NUMPAD_ENTER:
-                if (view.findFocus() != null) return false;   // its own button's press
+                if (view.findFocus() != null || above != null && above.isFocused()) return false;   // its own button's press
                 focus();   // never a press of something under it
                 return true;
             default: return false;
@@ -282,6 +282,7 @@ final class EidScreen {
         int id = dir == View.FOCUS_LEFT ? now.getNextFocusLeftId() : dir == View.FOCUS_RIGHT ? now.getNextFocusRightId() : dir == View.FOCUS_UP ? now.getNextFocusUpId() : now.getNextFocusDownId();
         View to = id == View.NO_ID ? null : view.findViewById(id);
         if (to != null && to != now) to.requestFocus();
+        else if (dir == View.FOCUS_UP && above != null) above.requestFocus();
         return true;
     }
 
