@@ -85,6 +85,7 @@ public class SafeActivity extends Activity {
         final int mine = asks;
         final Context app = getApplicationContext();
         HOMES.execute(() -> quiet(() -> {
+            if (again && HomeCare.homeRuns(app) && !CrashLoopStore.failed(app)) { on(mine, this::finish); return; }   // R-749: a page left under our home, made again by Android long after: ours is well and is not ended
             final int plan = HomeCare.plan(app, home, tried);
             if (plan == HomeCare.OWN) rest(app);   // whatever the page does meanwhile
             final boolean locks = locks(app);
@@ -232,6 +233,7 @@ public class SafeActivity extends Activity {
                     boolean on = sa.urtv.home.setup.SetupHook.enableStock(app, off);
                     on(mine, () -> { if (on && stockHome() != null) launch(); else none(manual(off)); });
                 }, "safe-stock").start();
+                handler.postDelayed(() -> { if (mine == asks) none(manual(off)); }, STEP_MS);   // R-752: the TV's adb may keep it waiting for minutes: the way by hand meanwhile
                 return;
             case StockHome.MANUAL: if (stockHome() != null) launch(); else none(manual(off)); return;   // another home answers: it may be a stand-in that opens nothing, then the way by hand comes
             case StockHome.OPEN: launch(); return;

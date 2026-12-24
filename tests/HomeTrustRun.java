@@ -112,6 +112,7 @@ public final class HomeTrustRun {
         ok("a key now lets our home go on, and the next start is not held", !s.held(13) && ShortStarts.at(s, 13, 14).shorts == 0);
         ok("one good start in between begins again", ShortStarts.at(new ShortStarts(20, 2), 20, 21).shorts == 0 && ShortStarts.at(new ShortStarts(20, 2), 19, 21).shorts == 3);
         ok("a factory reset, a start we did not see, a TV that does not number its starts: nothing counted", ShortStarts.at(new ShortStarts(20, 2), -1, 1).shorts == 0 && ShortStarts.at(new ShortStarts(20, 2), -1, 25).shorts == 0 && ShortStarts.at(new ShortStarts(-1, 0), -1, -1).shorts == 0);
+        ok("R-747: the hold ends after ten minutes; with nobody at the page it lasts for the whole start", ShortStarts.holds(599_000, false) && !ShortStarts.holds(600_000, false) && ShortStarts.holds(9 * 3_600_000L, true));
         ok("the line reads back", ShortStarts.parse(s.text()).shorts == 3 && ShortStarts.parse(s.text()).boot == 13 && ShortStarts.parse("a b").shorts == 0);
     }
 }

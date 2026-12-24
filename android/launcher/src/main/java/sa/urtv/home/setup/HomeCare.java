@@ -32,6 +32,7 @@ public final class HomeCare {
         HomeRest r = HomeState.rest(c);
         long light = r.repaired(System.currentTimeMillis());
         HomeStateProvider.write(c, r);
+        Rescue.endHome(c);   // R-749: one that Android started while the storage was busy still has the old count in its memory
         return light;
     }
 

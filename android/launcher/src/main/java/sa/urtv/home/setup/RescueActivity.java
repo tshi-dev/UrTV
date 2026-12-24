@@ -31,9 +31,9 @@ public final class RescueActivity extends Activity {
     public static final String WHY = "why", DEAD = "dead", STARTS = "starts", NO_STOCK = "no_stock", BUSY = "busy";
     static final int SETTLE_MS = 8_000;
     static final int ALONE_S = 30, AGAIN_S = 10;
-    /** a home of the TV that falls down each time: not opened by itself for ever */
+    /** a home of the TV that falls down each time: not opened by itself for ever, one time after the other */
     private static final int ALONE_TIMES = 5;
-    private static final long AGAIN_REST_MS = 10 * 60_000L;
+    private static final long AGAIN_REST_MS = 10 * 60_000L, ALONE_REST_MS = 3 * 60_000L;
 
     private TextView state;
     private String why = "";
@@ -42,7 +42,7 @@ public final class RescueActivity extends Activity {
     /** seconds until the TV's own home is opened by itself; 0: nobody counts */
     private int left;
     private static int alone;
-    private static long againAt;
+    private static long againAt, aloneAt;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override protected void attachBaseContext(Context b) { S.reread(b); super.attachBaseContext(S.wrap(b)); }
@@ -138,7 +138,11 @@ public final class RescueActivity extends Activity {
 
     /** R-736: how long this page waits for somebody before it opens the TV's own home by itself; 0: it stays */
     private int patience() {
-        if (STARTS.equals(why)) return alone < ALONE_TIMES ? ALONE_S : 0;
+        if (STARTS.equals(why)) {
+            if (aloneAt == 0) return ALONE_S;
+            if (SystemClock.elapsedRealtime() - aloneAt > ALONE_REST_MS) alone = 0;
+            return alone < ALONE_TIMES ? AGAIN_S : 0;   // R-747: Home was pressed again in this start of the TV, and still no key comes: not half a minute each time
+        }
         return NO_STOCK.equals(why) && (againAt == 0 || SystemClock.elapsedRealtime() - againAt > AGAIN_REST_MS) ? AGAIN_S : 0;
     }
 
@@ -162,7 +166,7 @@ public final class RescueActivity extends Activity {
 
     private void openAlone() {
         final boolean starts = STARTS.equals(why);
-        if (starts) alone++; else againAt = SystemClock.elapsedRealtime();
+        if (starts) { alone++; aloneAt = SystemClock.elapsedRealtime(); } else againAt = SystemClock.elapsedRealtime();
         final Context app = getApplicationContext();
         new Thread(() -> { if (starts) HomeState.nobodyCame(app); Rescue.aside(app); Rescue.openStock(app); }, "rescue-alone").start();
         handler.postDelayed(() -> { if (front && !here) state.setText(S.t("إذا ما ظهرت الشاشة الأصلية، اضغط إعدادات الشاشة الرئيسية واخترها.")); }, SETTLE_MS);

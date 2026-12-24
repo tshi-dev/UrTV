@@ -52,7 +52,7 @@ check("the ADB key is kept while the step is on (the automatic restore needs it)
       and "SetupSession.dropKey(app)" in recv and "Status.DONE) { new FileStore(app).put(BootGuard.FILE" in recv
       and "if (r.status == SetupEngine.Status.DONE) SetupSession.dropKey(this);" in (SETUP / "FactoryActivity.java").read_text(encoding="utf-8"))
 check("the boot counter: a boot counts only when our home did not come up in it and our process crashed in it (ApplicationExitInfo; older Android: no home is enough); two in a row restore",
-      "SetupHook.homeUp(this)" in mainsrc and "getHistoricalProcessExitReasons" in home_recv and "REASON_CRASH" in home_recv and "BootGuard.onBoot(prev, SetupBootReceiver.crashesSince(app, prev.bootAt), now, HomeState.boot(app))" in recv)
+      "SetupHook.homeUp(this)" in mainsrc and "getHistoricalProcessExitReasons" in home_recv and "REASON_CRASH" in home_recv and "SetupBootReceiver.crashesSince(app, prev.bootAt)" in recv and "), now, HomeState.boot(app));" in recv)
 body = lambda s, sig: s[s.index(sig):].split("\n    }\n")[0]
 check("R-735: that our home came back to the front does not say that it works: only homeLived writes the two files (it drew and lived a minute), on a thread of its own, and it never throws",
       "BootGuard" not in body(hook, "private static void homeUpNow(") and hook.count("BootGuard.homeUp(") == 1 and "BootGuard.homeUp(s, boot)" in body(hook, "private static void lived(")
@@ -92,6 +92,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("boot counter: the first boot after switching on counts nothing; a boot with no home and a crash counts, the second one restores", b.get("b1") == "0 false false" and b.get("b2") == "1 false" and b.get("b3") == "2 true", (b.get("b1"), b.get("b2"), b.get("b3")))
     check("boot counter: a home that came up resets the count; a boot with no home and no crash (the TV started in an HDMI input) does not count; an Android that cannot say crashes counts a boot with no home",
           b.get("reset") == "0 false" and b.get("hdmi") == "0 false" and b.get("unknown") == "2 true", (b.get("reset"), b.get("hdmi"), b.get("unknown")))
+    check("R-751 boot counter: Android 8 to 10: a start whose home showed its picture and was not found broken is no failed one (the plug was pulled); the others count as before", b.get("drew") == "0 -1 -1 -1 -1 2", b.get("drew"))
     check("R-735 boot counter: a second broadcast of the same start counts and restores nothing more", b.get("twice") == "2 true 2 false 8", b.get("twice"))
     check("R-735 boot counter: our home that lived before a late broadcast keeps its good start", b.get("early") == "0 true false 0 false", b.get("early"))
     check("R-735 boot counter: a home that comes up and dies in every start: the TV's own interface comes back at the second", b.get("dies") == "false false true true", b.get("dies"))

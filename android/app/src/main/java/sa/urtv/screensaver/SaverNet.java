@@ -40,7 +40,7 @@ final class SaverNet {
     private final Runnable judge = this::judge;
     private PlainClock plain;
     private String url = "";
-    private boolean on, good, late, bare;   // good: a picture was there; late: a page of ours did not come up, so this start failed (no web view on the TV is no failure of the page: the next start tries it at once); bare: this start has no page at all (opened said so)
+    private boolean on, good, late, bare;   // good: a picture was there; late: a page of ours did not come up in a whole minute, or its renderer died, so this start failed (a slow TV's page that needs twenty seconds is no failure, R-750; no web view on the TV is no failure of the page: the next start tries it at once); bare: this start has no page at all (opened said so)
 
     SaverNet(Host host, boolean dream) { this.host = host; this.dream = dream; }
 
@@ -102,7 +102,7 @@ final class SaverNet {
         if (!on) return;
         int what = rule.look(SystemClock.uptimeMillis());
         if (what == SaverNetRule.UNCOVER) { android.util.Log.i("UrTVSaver", "net: the page is there, the plain clock goes"); uncover(); }
-        if (what == SaverNetRule.COVER) { late = true; android.util.Log.w("UrTVSaver", "net: no page in time, the plain clock over it"); cover(); }
+        if (what == SaverNetRule.COVER) { android.util.Log.w("UrTVSaver", "net: no page in time, the plain clock over it"); cover(); }
         if (what == SaverNetRule.AGAIN) { android.util.Log.w("UrTVSaver", "net: the page is silent, away with it"); cover(); host.again(); }
     }
 
@@ -120,11 +120,11 @@ final class SaverNet {
 
     // ---- a downloaded page that never came up: the app's own page from now on, until another one is downloaded (Updater)
 
-    /** the page now is about to be thrown away (the host's gone): one that never lived and was downloaded is not used again */
-    void dropped() {
+    /** the page now is about to be thrown away (the host's gone): one that never lived and was downloaded is not used again. {@code killed}: Android took its renderer for memory: that says nothing about the page (R-750) */
+    void dropped(boolean killed) {
         if (rule.lived() || host.page() == null) return;
         late = true;
-        if (url.isEmpty() || url.startsWith("file:///android_asset/")) return;
+        if (killed || url.isEmpty() || url.startsWith("file:///android_asset/")) return;
         String path = android.net.Uri.parse(url).getPath();
         long made = path == null ? 0 : new File(path).lastModified();
         if (made == 0) return;

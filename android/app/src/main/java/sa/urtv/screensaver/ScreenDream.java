@@ -223,7 +223,7 @@ public class ScreenDream extends DreamService {
     /** The page's renderer died, or the page is silent (SaverNet): the view is thrown away; a new one at most twice in ten minutes, else the plain clock stays (it ended the dream: a TV asleep or a home nobody asked for). */
     private void gone(WebView dead) {
         guard.gone(android.os.SystemClock.elapsedRealtime());
-        if (dead == web) net.dropped();
+        if (dead == web) net.dropped(ScreenView.killed(dead));
         ScreenView.release(dead);
         if (dead != web) return;
         web = null;

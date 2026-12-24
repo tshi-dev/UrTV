@@ -13,7 +13,9 @@ import java.util.Map;
 final class ConnPool<T> {
     interface Closer<T> { void close(T t); }
 
-    private static final class Entry<T> { final T conn; int calls; Entry(T c) { conn = c; } }
+    private static final class Entry<T> { final T conn; int calls; long last = now(); Entry(T c) { conn = c; } }
+
+    private static long now() { return System.nanoTime() / 1_000_000; }
 
     private final Map<String, Entry<T>> open = new LinkedHashMap<>();   // in the order of last use: the first idle one is the oldest idle
     private final int max;
@@ -53,7 +55,13 @@ final class ConnPool<T> {
 
     /** the call ended */
     void done(String id) {
-        synchronized (open) { Entry<T> e = id == null ? null : open.get(id); if (e != null && e.calls > 0) e.calls--; }
+        synchronized (open) { Entry<T> e = id == null ? null : open.get(id); if (e != null && e.calls > 0) { e.calls--; e.last = now(); } }
+    }
+
+    /** a command runs, or the last one ended less than {@code restMs} ago: somebody's setup is in the middle of its work. A connection nobody closed is not «busy» for ever */
+    boolean busy(long restMs) {
+        synchronized (open) { for (Entry<T> e : open.values()) if (e.calls > 0 || now() - e.last < restMs) return true; }
+        return false;
     }
 
     void remove(String id) {

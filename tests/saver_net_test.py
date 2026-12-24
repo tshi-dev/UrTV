@@ -46,7 +46,7 @@ for name, s in (("ScreenDream", dream), ("MainActivity", act)):
           "net.begins(shownUrl);" in show and show.index("setContentView(v);") < show.index("net.contentSet();") and "net.noPage(why);" in show)
     gone = body(s, "private void gone(WebView dead) {")
     check(f"{name}: a silent page goes the way of a dead renderer; when the guard says no more, the plain clock stays (the screen is not ended)",
-          "public void again() { gone(web); }" in s and "net.plain();" in gone and "finish()" not in gone and gone.index("net.dropped();") < gone.index("ScreenView.release(dead);"))
+          "public void again() { gone(web); }" in s and "net.plain();" in gone and "finish()" not in gone and gone.index("net.dropped(ScreenView.killed(dead));") < gone.index("ScreenView.release(dead);"))
     key = body(s, "public boolean dispatchKeyEvent(KeyEvent e) {")
     check(f"{name}: under the plain clock a key is no card's and no bar's: one press ends it", "cardKeys.took(e, net.covered() ? null : web," in key and "adhanBar() && !net.covered()" in key)
     check(f"{name}: the plain clock is never kept as the page's last picture", "!net.covered() && !NowPlayingBridge.reminderCard() && SaverSnapshot.capture(" in s)

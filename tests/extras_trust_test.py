@@ -54,7 +54,7 @@ public final class Run {
     # ExtrasTrust needs Android (Context): compile only the rule, a copy without the two Android methods
     t = tr
     cut = t.index("    /** the app that answers the add-on's authority now is the add-on")
-    Path(src, "ExtrasTrust.java").write_text(t[:cut].replace("import android.content.Context;\nimport android.content.pm.ProviderInfo;\nimport android.net.Uri;\nimport android.os.Bundle;\n", "") + "}\n", encoding="utf-8")
+    Path(src, "ExtrasTrust.java").write_text(t[:cut].replace("import android.content.Context;\nimport android.content.pm.ProviderInfo;\nimport android.os.Bundle;\n", "") + "}\n", encoding="utf-8")
     r = subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(words), src + "/ExtrasTrust.java", str(run)], capture_output=True, text=True)
     check("the rule compiles on a JVM", r.returncode == 0, r.stderr[-500:])
     if r.returncode == 0:

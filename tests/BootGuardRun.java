@@ -23,6 +23,10 @@ public final class BootGuardRun {
         // an Android that cannot say crashes (-1): a boot with no home counts
         d = BootGuard.onBoot(new BootGuard.State(1, false, 1), -1, 800);
         System.out.println("unknown " + d.state.failed + " " + d.restore);
+        // R-751: ... but not one whose home showed its picture and was not found broken (the plug was pulled); never drew, found broken, another start's number, or no number: as before
+        BootGuard.State p7 = new BootGuard.State(1, false, 1, 7), p0 = new BootGuard.State(1, false, 1);
+        System.out.println("drew " + BootGuard.crashes(-1, "7\n", p7, false) + " " + BootGuard.crashes(-1, null, p7, false) + " " + BootGuard.crashes(-1, "7\n", p7, true) + " " + BootGuard.crashes(-1, "6\n", p7, false)
+            + " " + BootGuard.crashes(-1, "-1\n", p0, false) + " " + BootGuard.crashes(2, "7\n", p7, false));
         // R-735: one start of the TV (its number) is counted once: a second broadcast adds nothing and asks for nothing again
         BootGuard.State n = new BootGuard.State(1, false, 1, 7);
         BootGuard.Decision one = BootGuard.onBoot(n, 1, 900, 8), two = BootGuard.onBoot(one.state, -1, 901, 8);

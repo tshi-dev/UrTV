@@ -10,7 +10,8 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp, str(PAIR / "ConnPool.java"), str(ROOT / "tests/ConnPoolRun.java")], check=True)
     got = dict(l.split("\t") for l in subprocess.run(["java", "-cp", tmp, "sa.urtv.home.pair.ConnPoolRun"], check=True, capture_output=True).stdout.decode().splitlines())
 want = {"two": "true true 2 []", "full evicts the oldest idle": "true 2 [c1] null c3", "all in a call: refused, nothing closed": "false 2 []",
-        "an idle one goes (the oldest idle, not the one in a call)": "true 2 [cb] ca null", "never over max": "2", "remove closes": "1 true", "unknown ignored": "1", "clear": "0 true"}
+        "an idle one goes (the oldest idle, not the one in a call)": "true 2 [cb] ca null", "never over max": "2", "remove closes": "1 true", "unknown ignored": "1", "clear": "0 true",
+        "busy": "false true true false"}   # R-748: in a call, or just after one; a connection nobody closed is not busy for ever
 failed = 0
 for k, v in want.items():
     ok = got.get(k) == v

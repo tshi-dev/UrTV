@@ -79,6 +79,10 @@ check("R-719: a start that hangs before any page is ended and counted; one that 
 check("R-719: the end of the rest is told to the add-on, which does not ask again by itself after a no", "RestOverReceiver.in(c, r.until - now);" in care and "Extras.trustChanged(app)" in text(SETUP / "RestOverReceiver.java") and "Rescue.tellAddon(c);" in part(care, "public static long wake(Context c) {", "\n    }\n"))
 
 # ---- R-718: the TV's home stays ours when our process fails
+check("R-749: the page made again by Android long after, under a home that is well: it goes, nothing of ours is ended; a home that came back while the storage was cleaned is ended once more, its count is old",
+      safe.index("if (again && HomeCare.homeRuns(app) && !CrashLoopStore.failed(app)) { on(mine, this::finish); return; }") < safe.index("HomeCare.plan(app, home, tried)")
+      and part(care, "public static long repair(Context c) {", "\n    }\n").count("Rescue.endHome(c);") == 2)
+check("R-752: turning the TV's own home on again has an end: the way by hand is said after STEP_MS", "handler.postDelayed(() -> { if (mine == asks) none(manual(off)); }, STEP_MS);" in part(safe, "private void openStock() {", "\n    }\n"))
 check("R-718: our process ends itself after the count (Android takes the TV's home away from an app that «crashed»), signed for Android 11 and newer, and the page that failed is closed first",
       store.index("if (Front.homeFalls()) crash(app);") < store.index("try { sign(app); }") < store.index("killProcess(android.os.Process.myPid())") < store.index("prev.uncaughtException(t, e)") and "setProcessStateSummary(new byte[] {FAILED})" in store
       and "Front.closeOther();" in part(store, "static void sign(Context app) {", "\n    }\n") and "CrashLoopStore.sign(app); }, \"stuck-write\")" in watch and "sa.urtv.home.CrashLoopStore.signed(e)" in text(SETUP / "SetupBootReceiver.java"))

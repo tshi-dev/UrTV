@@ -29,7 +29,7 @@ for p in makers:
           "onRenderProcessGone(" in s and re.search(r"onRenderProcessGone\(.*?\{.*?return true;", s, re.S) is not None)
 view = text(APP / "ScreenView.java")
 check("ScreenView: API 26 callback marked @TargetApi(26) (the app runs from 21)", "@TargetApi(26)" in view)
-check("ScreenView: the host is told, or the dead view is released", "gone.onGone(v)" in view and "else release(v)" in view)
+check("ScreenView: the host is told, or the dead view is released", "gone.onGone(v)" in view and "if (!detail.didCrash()) v.setTag(KILLED);" in view and "else release(v)" in view)
 check("nothing reloads a dead view", "loadUrl" not in view[view.index("onRenderProcessGone"):view.index("onRenderProcessGone") + 400])
 dream, act = text(APP / "ScreenDream.java"), text(APP / "MainActivity.java")
 for name, s in (("ScreenDream", dream), ("MainActivity", act)):

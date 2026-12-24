@@ -113,7 +113,7 @@ public class MainActivity extends Activity {
     /** The page's renderer died, or the page is silent (SaverNet): the view is thrown away; a new one at most twice in ten minutes, else the plain clock stays. */
     private void gone(WebView dead) {
         guard.gone(android.os.SystemClock.elapsedRealtime());
-        if (dead == web) net.dropped();
+        if (dead == web) net.dropped(ScreenView.killed(dead));
         ScreenView.release(dead);
         if (dead != web) return;
         web = null;

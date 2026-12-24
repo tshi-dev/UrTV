@@ -614,6 +614,15 @@ public final class SetupHook {
         } catch (RuntimeException ignored) { }
     }
 
+    /** R-751: our home shows its first picture (CrashLoopStore.drew, once in a process): written down only where the factory interface is off and Android cannot say how a process ends */
+    public static void homeDrew(Context c) {
+        if (android.os.Build.VERSION.SDK_INT >= 30) return;
+        try {
+            final Context app = c.getApplicationContext();
+            new Thread(() -> { try { if (factoryOff(app)) new FileStore(app).put(BootGuard.DREW, HomeState.boot(app) + "\n"); } catch (Exception ignored) { } }, "home-drew").start();
+        } catch (RuntimeException ignored) { }
+    }
+
     private static void livedNow(Context app) {
         try {
             FileStore store = new FileStore(app);

@@ -26,10 +26,10 @@ public final class HomeDoor {
     /** what one read of the disk said */
     static final class Look {
         HomeTrust t;
-        boolean held, broken, rest;
+        boolean held, alone, broken, rest;
         long boot;
         ComponentName stock;
-        int decide(boolean homePress) { return PassRule.decide(homePress, rest, t.at(boot, SystemClock.elapsedRealtime()), held && SystemClock.elapsedRealtime() < ShortStarts.LONG_ENOUGH_MS, stock != null, broken); }
+        int decide(boolean homePress) { return PassRule.decide(homePress, rest, t.at(boot, SystemClock.elapsedRealtime()), held && ShortStarts.holds(SystemClock.elapsedRealtime(), alone), stock != null, broken); }
     }
 
     private static volatile Look last;
@@ -66,6 +66,7 @@ public final class HomeDoor {
             l.t = HomeTrial.LIVE.asked(t);
             if (l.t != t) HomeState.asked(c);   // the person's no is not on the disk yet: written again
             l.held = HomeState.held(c);
+            l.alone = l.held && HomeState.alone(c);
             if (f.get(HomeTrust.FILE) == null && !"1".equals(t.get("wait"))) HomeState.settle(c);   // Android says now who Home is
             l.rest = HomeState.resting(c);
             if (!l.t.mayAnswer() || l.held || l.rest) {

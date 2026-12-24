@@ -25,7 +25,7 @@ public final class SaverNetRun {
         public android.content.Context context() { return C; }
         public void put(android.view.View v) { v.up = new android.view.ViewGroup(); v.gone = false; plain = v; }
         public android.webkit.WebView page() { return page; }
-        public void again() { net.dropped(); again++; }
+        public void again() { net.dropped(false); again++; }
         boolean covered() { return net.covered() && plain != null && !plain.gone; }
         void up(String url) throws Exception { ui(() -> { net.start(); net.begins(url); }); }
         void down() throws Exception { ui(net::stop); Thread.sleep(60); }
@@ -95,6 +95,13 @@ public final class SaverNetRun {
         bad.setLastModified(1_700_000_100_000L);
         check("another download has its try", !SaverNet.bad(C, bad));
 
+        ui(() -> { d.net.start(); d.net.begins("file://" + bad.getPath()); d.net.dropped(true); });
+        check("R-750: Android took its renderer for memory before its first picture: that download is still used", !SaverNet.bad(C, bad));
+        d.down();
+        SaverNet.opened(C); d.page.answer = "1"; ui(() -> { d.net.start(); d.net.begins(OWN); });
+        check("(the count is as it was)", until(6 * LOOK, () -> { try { return count().equals("0"); } catch (Exception x) { return false; } }));
+        d.down();
+
         // ---- no web view on this TV
         Win n = new Win();
         n.page = null;
@@ -109,6 +116,11 @@ public final class SaverNetRun {
         SaverNet.opened(C);
         e.up(OWN);
         check("a page that never answers: the plain clock", until(SaverNetRule.LATE_MS + 4 * LOOK, e::covered));
+        e.down();
+        check("R-750: a key while the plain clock stood in for a slow page is no failure", count().equals("0"));
+        SaverNet.opened(C);
+        e.up(OWN);
+        check("a page that never answers for a whole minute", until(GONE + 6 * LOOK, () -> e.again == 1));
         e.down();
         check("a dream that never had its page counts", count().equals("1"));
 

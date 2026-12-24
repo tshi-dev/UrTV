@@ -2,7 +2,6 @@ package sa.urtv.home;
 
 import android.content.Context;
 import android.content.pm.ProviderInfo;
-import android.net.Uri;
 import android.os.Bundle;
 
 /**
@@ -34,9 +33,12 @@ public final class ExtrasTrust {
     public static Bundle call(Context c, String method, String arg, Bundle extras) {
         try {
             if (!ok(c)) return null;
-            return c.getContentResolver().call(Uri.parse("content://" + ExtrasWords.EXTRAS_AUTHORITY), method, arg, extras);
-        } catch (RuntimeException e) {
-            return null;   // not installed (unknown authority) or the add-on refused
+            // R-748: an unstable client: with the plain call Android ends OUR process too when the add-on's dies in the middle of it
+            android.content.ContentProviderClient p = c.getContentResolver().acquireUnstableContentProviderClient(ExtrasWords.EXTRAS_AUTHORITY);
+            if (p == null) return null;   // not installed (unknown authority)
+            try { return p.call(method, arg, extras); } finally { p.release(); }
+        } catch (RuntimeException | android.os.RemoteException e) {
+            return null;   // the add-on refused, or it ended meanwhile
         }
     }
 }

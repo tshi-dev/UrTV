@@ -26,5 +26,11 @@ public final class ConnPoolRun {
         System.out.println("unknown ignored\t" + p.size());
         p.clear();
         System.out.println("clear\t" + p.size() + " " + closed.contains("cx18"));
+        ConnPool<String> w = new ConnPool<>(2, x -> { });
+        boolean none = w.busy(60_000);
+        w.add("k", "ck"); w.use("k");
+        boolean in = w.busy(0);
+        w.done("k");
+        System.out.println("busy\t" + none + " " + in + " " + w.busy(60_000) + " " + w.busy(0));
     }
 }

@@ -38,7 +38,7 @@ public class RescueBootReceiver extends BroadcastReceiver {
             try (java.io.Closeable l = store.lock(BootGuard.LOCK, BootGuard.LOCK_MS)) {   // our home may write that it lived at the same time
                 BootGuard.State prev = BootGuard.State.parse(store.get(BootGuard.FILE));
                 long now = System.currentTimeMillis();
-                BootGuard.Decision d = BootGuard.onBoot(prev, SetupBootReceiver.crashesSince(app, prev.bootAt), now, HomeState.boot(app));
+                BootGuard.Decision d = BootGuard.onBoot(prev, BootGuard.crashes(SetupBootReceiver.crashesSince(app, prev.bootAt), store.get(BootGuard.DREW), prev, HomeState.broke(app, prev.bootAt)), now, HomeState.boot(app));
                 store.put(BootGuard.FILE, d.state.text());
                 return d.restore;
             }

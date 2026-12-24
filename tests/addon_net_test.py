@@ -73,6 +73,11 @@ check("R-731: a home that was the last in front and is gone: its Settings key op
       order(key, "final boolean first = e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0;", "if (!first || !noPin()) askHome(this, ExtrasWords.KEY, null, b);", "HOME_MS) == null) openTvSettings();", '"extras-key").start();'))
 check("R-731: the add-on is not ended together with a home that dies while it is asked: every question goes over an unstable client",
       "acquireUnstableContentProviderClient(authority)" in svc and not any(re.search(r"getContentResolver\(\)\.(call|query)\(|acquireContentProviderClient", read(f)) for f in EXT.rglob("*.java")))
+stuck = body("private void endStuck(StuckWatch w) {")
+trust = read(HOME / "ExtrasTrust.java")
+check("R-748: the add-on never ends itself while a setup's commands go through it, and what the home asks of it goes over an unstable client too",
+      order(stuck, "PairHost.busy()) return;", "putString(ENDS,", "killProcess(") and "acquireUnstableContentProviderClient(ExtrasWords.EXTRAS_AUTHORITY)" in trust and "getContentResolver().call(" not in trust
+      and "OPEN.busy(60_000)" in read(EXT / "pair/PairHost.java"))
 
 if not shutil.which("javac"):
     print("SKIP the rules: no javac here")

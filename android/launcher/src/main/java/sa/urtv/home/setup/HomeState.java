@@ -160,7 +160,13 @@ public final class HomeState {
     public static void startIsFine(final Context c) { fine(c, true); }
 
     /** R-736: the page after short starts opened the TV's own home by itself: from here only a key makes this start a good one. A TV that is on for ten minutes with its own home says nothing about the remote on ours, and the next start would be dead again */
-    static void nobodyCame(Context c) { try { new FileStore(c).put(ShortStarts.ALONE_FILE, boot(c) + "\n"); } catch (java.io.IOException ignored) { } }
+    static void nobodyCame(Context c) { try { new FileStore(c).put(ShortStarts.ALONE_FILE, boot(c) + "\n"); HomeStateProvider.changed(c); } catch (java.io.IOException ignored) { } }
+
+    /** R-747: that was in this start of the TV: ours stays held back for all of it, not for ten minutes, or the add-on's watch brought the dead remote back */
+    static boolean alone(Context c) { long b = boot(c); return b >= 0 && number(new FileStore(c), ShortStarts.ALONE_FILE) == b; }
+
+    /** R-751: our home failed and did not live since, or it was repaired after {@code since}: for an Android that cannot say how a process ended */
+    static boolean broke(Context c, long since) { HomeRest r = rest(c); return r.open() || r.repairedAt > since; }
 
     private static void fine(final Context c, final boolean key) {
         final Context app = c.getApplicationContext();
@@ -168,14 +174,14 @@ public final class HomeState {
         okWritten = -1;
         new Thread(new Runnable() {
             @Override public void run() {
-                try { long b = boot(app); boolean was = heldStart(app); boolean good = key || number(new FileStore(app), ShortStarts.ALONE_FILE) != b; if (good) new FileStore(app).put(ShortStarts.OK_FILE, b + "\n"); okWritten = good ? b : -2; HomeDoor.refresh(app); if (was) { SetupHook.tellWatchNow(app); sa.urtv.home.Extras.trustChanged(app); } }
+                try { long b = boot(app); boolean was = heldStart(app); boolean good = key || !alone(app); if (good) new FileStore(app).put(ShortStarts.OK_FILE, b + "\n"); okWritten = good ? b : -2; HomeDoor.refresh(app); if (was) { SetupHook.tellWatchNow(app); sa.urtv.home.Extras.trustChanged(app); } }
                 catch (Exception e) { okWritten = -2; }
             }
         }, "home-starts").start();
     }
 
     /** this start is counted (once per start of the TV, whoever asks first); true: our home, its watch, catch and filter are held back now */
-    static boolean held(Context c) { return heldStart(c) && SystemClock.elapsedRealtime() < ShortStarts.LONG_ENOUGH_MS; }
+    static boolean held(Context c) { return heldStart(c) && ShortStarts.holds(SystemClock.elapsedRealtime(), alone(c)); }
 
     /** the same whatever the time: at the ten minutes' end the hold is over, and those who were held must hear it (R-668) */
     private static boolean heldStart(Context c) {

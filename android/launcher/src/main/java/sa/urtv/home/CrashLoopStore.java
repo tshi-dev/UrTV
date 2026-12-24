@@ -223,6 +223,7 @@ public final class CrashLoopStore {
         if (was != null && was.openedAt > 0 && now - was.openedAt > LiteAuto.SLOW_MS) LiteAutoStore.note(c, LiteAuto.SLOW);
         step(c, s -> s.drewFrame(now));
         final Context app = c.getApplicationContext();
+        sa.urtv.home.setup.SetupHook.homeDrew(app);
         if (!living) { living = true; new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> lived(app), CrashLoop.QUICK_MS); }
     }
 

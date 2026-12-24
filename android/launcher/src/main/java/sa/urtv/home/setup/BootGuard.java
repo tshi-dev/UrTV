@@ -13,7 +13,7 @@ final class BootGuard {
 
     /** failed boots in a row before the restore */
     static final int LIMIT = 2;
-    static final String FILE = "boot-guard.txt", LOCK = "boot-guard";
+    static final String FILE = "boot-guard.txt", LOCK = "boot-guard", DREW = "boot-guard-drew.txt";
     static final long LOCK_MS = 2_000;
 
     /** what the file keeps: failed boots in a row, whether our home came up since the last boot, and when that boot was (epoch ms) */
@@ -70,6 +70,12 @@ final class BootGuard {
         int failed = failedBoot ? prev.failed + 1 : 0;
         return new Decision(new State(failed, false, now, boot), failed >= LIMIT);
     }
+
+    /**
+     * R-751: Android 8 to 10 cannot say how a process ended ({@code crashes} -1), and every short start of the TV counted there: a home that showed its picture in it ({@code drew}, the number
+     * kept in DREW) and was not found broken ({@code broke}: HomeState.broke) did not fail, the plug was pulled. One that never drew counts as before.
+     */
+    static int crashes(int crashes, String drew, State prev, boolean broke) { return crashes >= 0 || broke || prev.boot < 0 || drew == null || !drew.trim().equals(String.valueOf(prev.boot)) ? crashes : 0; }
 
     /** our home drew and lived its first minute in this start of the TV: this boot is fine and the count starts again */
     static State homeUp(State s, long boot) { return new State(0, true, s.bootAt, boot); }

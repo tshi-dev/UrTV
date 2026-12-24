@@ -886,6 +886,7 @@ public class ExtrasA11yService extends AccessibilityService {
     /** the end is written down first; Android binds an enabled accessibility service again by itself */
     private void endStuck(StuckWatch w) {
         Log.w("UrTVWatch", StuckWatch.line(main.getLooper().getThread().getStackTrace()));
+        if (sa.urtv.home.pair.PairHost.busy()) return;   // R-748: a setup's commands go through this process: cut in the middle they leave it half done. Looked at again in a few seconds
         Boolean written = inTime(() -> {   // the main thread may hang on the storage itself: not waited for without end
             SharedPreferences sp = getSharedPreferences("extras", MODE_PRIVATE);
             return sp.edit().putString(ENDS, StuckWatch.ended(sp.getString(ENDS, ""), bootCount(), android.os.SystemClock.elapsedRealtime())).commit();

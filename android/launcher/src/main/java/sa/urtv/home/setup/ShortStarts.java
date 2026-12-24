@@ -32,4 +32,7 @@ final class ShortStarts {
 
     /** our home is held back, with the add-on's watch, catch and filter: until a key comes or the TV is on long enough */
     boolean held(long okBoot) { return shorts >= LIMIT && okBoot != boot; }
+
+    /** the hold is not over yet: ten minutes, and for this whole start of the TV when nobody pressed anything on the page (R-747: a TV that stays on with its own home says nothing about the remote on ours) */
+    static boolean holds(long onMs, boolean alone) { return alone || onMs < LONG_ENOUGH_MS; }
 }

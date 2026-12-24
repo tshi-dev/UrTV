@@ -21,6 +21,10 @@ final class ScreenView {
     /** Told when the page's renderer process died: the view is dead and must be thrown away (release), never reloaded. */
     interface Gone { void onGone(WebView dead); }
 
+    private static final Object KILLED = new Object();
+    /** Android ended this view's renderer for memory: nothing is wrong with the page */
+    static boolean killed(WebView dead) { return dead.getTag() == KILLED; }
+
     /** start: the dream's own start (it counts toward the first-run note's three); false for the preview and a renderer's re-creation */
     static WebView create(final Context c, Gone gone, boolean start) { return build(c, new Prefs(c).screenUrl(c, start), true, gone); }
 
@@ -68,6 +72,7 @@ final class ScreenView {
             @TargetApi(26)
             @Override
             public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
+                if (!detail.didCrash()) v.setTag(KILLED);
                 if (gone != null) gone.onGone(v);
                 else release(v);
                 return true;
