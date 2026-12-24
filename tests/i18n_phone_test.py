@@ -64,7 +64,7 @@ for f in sorted(phone_en.PHONE.glob("*.html")):
     marks = re.findall("[^\n]{0,30}(?:[«»“”]|(?<=[ \u0600-\u06ff])\"[\u0600-\u06ff][^\"\n]*\")[^\n]{0,30}", words(f.read_text(encoding="utf-8")))
     check(f"{f.name}: names stand plain, no « » or “ ”", not marks, marks[:3])
 import build   # noqa: E402  (src/build.py: its comment stripper)
-for n in ("template.html", "sports.js"):
+for n in ("template.html", "sports.js", "eid.js"):
     s = (ROOT / "src" / n).read_text(encoding="utf-8")
     s = build.strip_js_comments(s) if n.endswith(".js") else build.strip_page_js(build.strip_css_comments(re.sub(r"<!--.*?-->", "", s, flags=re.S)))
     marks = [x for x in re.findall("[^\n]{0,30}[«»“”][^\n]{0,30}", re.sub(r"/\*.*?\*/", "", s, flags=re.S)) if "`«${saw(esc(t))}»`" not in x]

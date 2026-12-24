@@ -9,6 +9,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), D
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + String(detail).slice(0, 500))); if (!ok) failed++; };
 if (process.env.SHOTS) mkdirSync(process.env.SHOTS, { recursive: true });
+let asked = [];
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const PLACE = 'city=الرياض&lat=24.7136&lon=46.6753&tz=Asia/Riyadh&gap=0', THEIRS = ['3DPaL6XDcZE', 'AC3T7tvwPrY', 'ARpmY5qq7Lk', 'XDtzu1D2P8c'];
 async function open(at, hash = '', { en = false, width = 1920, height = 1080, shot = '', name = null, then = null } = {}) {
@@ -17,6 +18,7 @@ async function open(at, hash = '', { en = false, width = 1920, height = 1080, sh
     const u = r.request().url(), own = /^https:\/\/own\.urtv\.invalid\/(\d+)\.jpg/.exec(u), i = u.indexOf('/master/'), rel = i > 0 ? u.slice(i + 8) : '';
     const font = process.env.WEBFONTS && /\.woff2$/.test(u) && path.join(process.env.WEBFONTS, u.split('/').pop());
     if (font && existsSync(font)) return r.fulfill({ path: font, headers: { 'Access-Control-Allow-Origin': '*' } });
+    if (/\/master\/dist\/eid(-en)?\.js$/.test(u)) { asked.push(u); return r.fulfill({ path: path.join(DIST, u.split('/').pop()), headers: { 'Access-Control-Allow-Origin': '*' } }); }   // beside the page (the test's browser reads no file: XHR, the TV's WebView does)
     if (own) return r.fulfill({ path: path.join(ROOT, 'photos', THEIRS[(own[1] - 1) % THEIRS.length] + '.jpg') });   // any four of ours stand in for a family's album
     if (/^(assets\/(backgrounds|night|fonts)|photos)\//.test(rel) && existsSync(path.join(ROOT, rel))) return r.fulfill({ path: path.join(ROOT, rel), headers: { 'Access-Control-Allow-Origin': '*' } });
     return r.abort();
@@ -28,6 +30,7 @@ async function open(at, hash = '', { en = false, width = 1920, height = 1080, sh
   await p.goto('file://' + path.join(DIST, en ? 'tv-en.html' : 'tv.html') + '#' + PLACE + hash);
   await p.waitForFunction(() => document.documentElement.classList.contains('ready'), null, { timeout: 8000 }).catch(() => errors.push('never revealed'));
   await p.waitForFunction(() => EID_READY, null, { timeout: 9000 }).catch(() => errors.push('never ready'));
+  if (await p.evaluate(() => { const h = houseHijri(dayNo(riyadhParts().y, riyadhParts().mo, riyadhParts().d)); return h.m === 9 && h.d > 28 || h.m === 10 && h.d < 4 || h.m === 12 && h.d > 8 && h.d < 14; })) await p.waitForFunction(() => EID, null, { timeout: 9000 }).catch(() => errors.push('eid.js never came'));
   await p.waitForTimeout(1300);
   const more = then ? await then(p) : null;
   if (shot && process.env.SHOTS) await p.screenshot({ path: path.join(process.env.SHOTS, shot + '.png') });
@@ -69,6 +72,9 @@ for (const [at, h] of [['2027-03-09T10:05', '&eid=0'], ['2027-03-09T10:05', '&ei
   r = await open(at, h).catch(e => ({ up: 'error ' + e.message }));
   check(`not there: ${h || 'the fourth of Shawwal'}`, !r.up, J(r));
 }
+asked = [];
+r = await open('2027-02-20T19:05');
+check('a day no Eid can be in: its script is not even read', !r.up && !asked.length && !r.errors.length, J([r, asked]));
 r = await open('2027-05-16T10:05', '&eidoff=1448-10', { shot: 'page-adha-day' });
 check('the Fitr that was turned off says nothing of the Adha', r.up && r.over === 'أول أيام عيد الأضحى' && r.title === 'عيدكم مبارك', J(r));
 r = await open('2027-05-15T19:05', '', { shot: 'page-adha-eve' });

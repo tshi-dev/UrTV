@@ -34,7 +34,7 @@ files = sorted(HOME.glob("Eid*.java")) + [HOME / "tilawah/EidTimes.java", SAVER 
 java = {p.name: code(p) for p in files}
 every = "\n".join(java.values())
 page = read(ROOT / "src/template.html")
-eid_js = page[page.index("const EID_DAYS"):page.index("// `raw`: the calendar's own month")]
+eid_js = read(ROOT / "src/eid.js")
 main, state, home, screen, photos, mask = code(HOME / "MainActivity.java"), java["Eid.java"], java["EidHome.java"], java["EidScreen.java"], java["EidPhotos.java"], java["EidMask.java"]
 check("all of it is found", len(files) >= 10, [p.name for p in files])
 
@@ -63,7 +63,8 @@ check("the settings never wait for the home", "query(" not in body(mask, "static
 bridge = body(code(SAVER / "NowPlayingBridge.java"), "public String eidName()")
 check("the name is asked of the bridge, none while there are guests", "GuestsMask.on(app) ? \"\"" in bridge and "greetingName()" in bridge, bridge)
 frag = body(code(SAVER / "Prefs.java"), "String fragment(")
-check("and is in no address", "greetingName" not in frag and "eidName" not in frag and not re.search(r"p\.get\(['\"]eidname|eidName\s*=\s*p\.", page))
+check("and is in no address", "greetingName" not in frag and "eidName" not in frag and "UrtvNative.eidName()" in eid_js and not re.search(r"_Q\.get\('eidname", eid_js))
+check("the page's own script is read only beside the page of its build, and by the days", "EID_BUILD:__BUILD__:" in eid_js and "besideJs('eid', 'EID_BUILD:'" in page and "mark + stamp + ':'" in page)
 
 # ---- guests, kids, a light start, the adhan
 check("a guest is greeted without the family's name", 'Guests.on(c) ? "" : cfg.greetingName' in body(home, "static EidScreen.Words words("))
@@ -71,7 +72,7 @@ check("and sees none of their photos", "Guests.on(c) ? 0 : own(c)" in body(photo
 ask = body(home, "private void question(")
 check("only the family is asked, never a guest, a child, or over something else", all(x in ask for x in ("Guests.on(a)", "host.kids()", "!host.free(fresh)")) and ask.index("return;") < ask.index("new Ask("))
 check("OK pressed without reading answers nothing", ".safe().show()" in ask and re.search(r'S\.t\("ما أدري"\), null\)\.safe\(\)', ask) is not None)
-check("the page never asks, and never answers", "العيد بكرة؟" not in re.sub(r"(?m)//.*$|/\*.*?\*/", "", page, flags=re.S))
+check("the page never asks, and never answers", "العيد بكرة؟" not in re.sub(r"(?m)//.*$|/\*.*?\*/", "", page + eid_js, flags=re.S))
 check("a light start has none of it", re.search(r"if \(!LightStart\.on\(\)\) \{\s*eid = new EidHome\(", main) is not None and main.count("new EidHome(") == 1)
 free = body(main, "@Override public boolean free(boolean came)")
 check("it waits for the adhan, a goal, the setup and «الوضع البسيط»", all(x in free for x in ("!adhan()", "!KickoffOverlay.showing()", "!sa.urtv.home.setup.SetupHook.setupRunning()", "!cleanShown", "resumed")), free)
@@ -82,7 +83,7 @@ check("one press turns it off for this Eid", "Eid.stop(a, now)" in body(home, "@
 # ---- calm: nothing runs on, nothing heavy
 runs = re.findall(r"INFINITE|setRepeat\w+|ObjectAnimator|ValueAnimator|RenderEffect|BlurMask\w+|setShadowLayer|postDelayed|Timer\b|MediaPlayer|SoundPool", every)
 check("nothing on the home's greeting runs on, blurs or sounds", not runs, runs)
-css = page[page.index(".eid-band{"):page.index("===== 4.4 the screensaver's designs")]
+css = eid_js[eid_js.index(".eid-band{"):eid_js.index("document.head.appendChild(st)")]
 check("nor on the page's", not re.search(r"animation|filter:|backdrop|transition|box-shadow", css), re.findall(r"animation[^;]*|filter:[^;]*|transition[^;]*", css))
 check("photos are read off the UI thread, at the size they are shown", "io.execute(() ->" in home and "inSampleSize" in photos and "Ram.tight(c)" in photos)
 theirs = java["EidActivity.java"]

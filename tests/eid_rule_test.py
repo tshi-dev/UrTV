@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""4.5 «تهنئة العيد»: which day of which Eid it is in this house. The home has the rule in Java (EidRule), the screensaver's page the same in JavaScript (src/template.html: houseHijri,
-eidAt, eidStrip): the two are run side by side over every day of eight years, with every correction and every answer to «العيد بكرة؟». Then the promises themselves: the 29th of Ramadan is
+"""4.5 «تهنئة العيد»: which day of which Eid it is in this house. The home has the rule in Java (EidRule), the screensaver's page the same in JavaScript (src/template.html: houseHijri;
+src/eid.js: eidAt, eidStrip): the two are run side by side over every day of eight years, with every correction and every answer to «العيد بكرة؟». Then the promises themselves: the 29th of Ramadan is
 never the eve by itself, "no" leaves the 30th without a word of the Eid, an answer is that year's only, the correction is not touched, and the days of the Adha have their own names' order.
 Run: python3 tests/eid_rule_test.py"""
 import datetime
@@ -38,11 +38,14 @@ def java(rows):
     out = subprocess.run(["java", "-cp", tmp.name, "sa.urtv.home.EidRuleRun"], input="\n".join("\t".join(map(str, r)) for r in rows) + "\n", check=True, capture_output=True, encoding="utf-8").stdout.splitlines()
     assert len(out) == len(rows), (len(out), len(rows))
     return out
-def cut(a, b): return page[page.index(a):page.index(b, page.index(a))]
-JS = ("const CONFIG = {hijri: 0}, _Q = new URLSearchParams('');\n" + cut("const UQ = [", "const hijriOf = d =>") + cut("const dayNo = (y, mo, d)", "const EID_DAYS = {") + """
+look = (ROOT / "src/eid.js").read_text(encoding="utf-8")
+def cut(a, b, s=page): return s[s.index(a):s.index(b, s.index(a))]
+JS = ("const CONFIG = {hijri: 0}, _Q = new URLSearchParams('');\n" + cut("const UQ = [", "const hijriOf = d =>") + cut("const dayNo = (y, mo, d)", "// what is drawn, and when, is dist/eid.js")
+      + cut("const EID_ON", "// ---- the look", look) + cut("function eidAt(", "const EID_DAYS = {", look) + "const near = h => " + cut("(h.m === 9 && h.d > 28", " && EID_HOUR") + ";" + """
 const rows = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 process.stdout.write(rows.map(r => {
   if(r[0] === 'house'){ const h = houseHijri(+r[1], +r[2], +r[3]); return h.y + '-' + h.m + '-' + h.d; }
+  if(r[0] === 'read'){ const h = houseHijri(+r[1], +r[5], +r[6]); return String(!eidAt(+r[1], +r[2], +r[3], r[7] === 1, r[8], +r[5], +r[6]) || near(h)); }
   if(r[0] === 'now'){ const e = eidAt(+r[1], +r[2], +r[3], r[7] === 1, r[8], +r[5], +r[6]); return e ? (e.n ? 'day ' : 'eve ') + e.y + '-' + e.eid + '-' + e.n + ' ' + e.first : 'none'; }
   const s = eidStrip(r[2] ? r[2].split(',').map(Number) : [], +r[1]);
   return s.own + s.w.map(x => ' ' + x.toFixed(4)).join('');
@@ -69,6 +72,9 @@ rows = [["now", n, m, 1087, 1207, k, said, 1, off] for f in fitr for n in range(
 rows += [["now", n, m, x, x + 90 if x > 0 else -1, k, 0, on, off] for f in adha for n in range(f - 4, f + 7) for m in T for k in (-1, 0, 2) for x in (1125, -1) for on in (0, 1) for off in ("", "%d-12" % cal[f][0], "%d-10" % cal[f][0])]
 a, b = java(rows), js(rows)
 check(f"what shows: Java and the page say the same in {len(rows)} cases (the question is the home's alone: the page shows nothing then)", ["none" if x.startswith("ask") else x for x in a] == b, [(r, x, y) for r, x, y in zip(rows, a, b) if x != y and not x.startswith("ask")][:3])
+
+missed = [r for r, x in zip(rows, js([["read", *r[1:]] for r in rows])) if x != "true"]
+check("the page has read its script (dist/eid.js) on every day it is needed", not missed, missed[:3])
 
 # ---- the promises
 def now(n, m, said=0, k=0, off="", on=1, mg=1087, isha=1207): return ["now", n, m, mg, isha, k, said, on, off]
