@@ -16,6 +16,14 @@ public class ScreenDream extends DreamService {
 
     private WebView web;
     private final RenderGuard guard = new RenderGuard();
+    /** 4.4 R-720 the safety net: a page that does not come, or stands still, gets the plain clock in its place (SaverNet) */
+    private final SaverNet net = new SaverNet(new SaverNet.Host() {
+        @Override public Context context() { return ScreenDream.this; }
+        @Override public void put(android.view.View plain) { addContentView(plain, new android.view.ViewGroup.LayoutParams(-1, -1)); }
+        @Override public WebView page() { return web; }
+        @Override public void again() { gone(web); }
+    }, true);
+    private volatile int how = SaverNetRule.PAGE;   // how this dream starts, from the starts before it (SaverNet.opened)
     private boolean attached;
     private String shownUrl;   // the address the page was opened with (S6)
     private final AdhanKeys adhanKeys = new AdhanKeys();
@@ -79,8 +87,11 @@ public class ScreenDream extends DreamService {
         // «إعداد تلفزيوني» waits for «السماح بتصحيح USB؟»: never cover it (it would stay stuck). Asked on a thread (DreamHold): with the launcher not running the
         // query waits for its process to start, and on the main thread that was an ANR
         final Context app = getApplicationContext();
+        how = SaverNetRule.PAGE;
+        net.start();
         snapHandler.postDelayed(holdWait, DreamHold.WAIT_MS);
         Thread t = new Thread(() -> {
+            how = SaverNet.opened(app);   // first: a start that crashes after this is counted
             final boolean held = NowPlayingBridge.setupWaiting(app);
             snapHandler.post(() -> holdAnswer(true, held));
         }, "dream-hold");
@@ -104,9 +115,15 @@ public class ScreenDream extends DreamService {
             return;
         }
         if (d != DreamHold.START) return;
+        if (how == SaverNetRule.END) {   // even the plain clock did not hold: the TV shows its own home, never a black picture
+            ownEnd = true;
+            if (android.os.Build.VERSION.SDK_INT >= 29) wakeUp(); else finish();
+            return;
+        }
         started = true;
         entered = true;
         Showing.enter();
+        if (how == SaverNetRule.PLAIN) { net.bare(); return; }   // our page took the dream down at the last starts: the plain clock alone
         snapHandler.post(adhanWatch);
         ClockCheck.start(this);   // 4.4 beta 4: the TV's clock against the network's, for the page's date line
         cpuAt = android.os.SystemClock.elapsedRealtime(); cpuMs = android.os.Process.getElapsedCpuTime();
@@ -125,11 +142,11 @@ public class ScreenDream extends DreamService {
         dreamKeyed = true;
         org.json.JSONObject adhan = down ? NowPlayingBridge.adhanKnown(this) : null;   // asked on a press only; a release belongs to the one before
         boolean live = adhan != null && adhan.optBoolean("live");
-        int d = adhanKeys.decide(e.getKeyCode(), e.getAction(), e.getRepeatCount(), live, new Prefs(this).adhanBar(), true, live && adhan.optBoolean("any"));
+        int d = adhanKeys.decide(e.getKeyCode(), e.getAction(), e.getRepeatCount(), live, new Prefs(this).adhanBar() && !net.covered(), true, live && adhan.optBoolean("any"));
         if (d == AdhanKeys.STOP) NowPlayingBridge.stopAdhanSoon(this);
         if (d != AdhanKeys.PASS) return true;
         final KeyEvent key = new KeyEvent(e);
-        if (cardKeys.took(e, web, () -> { if (attached) super.dispatchKeyEvent(key); })) return true;   // a card is up: the first press is the card's, the screensaver stays
+        if (cardKeys.took(e, net.covered() ? null : web, () -> { if (attached) super.dispatchKeyEvent(key); })) return true;   // a card is up: the first press is the card's, the screensaver stays
         return super.dispatchKeyEvent(e);
     }
 
@@ -169,7 +186,7 @@ public class ScreenDream extends DreamService {
         @Override public void run() {
             // not while a reminder's card is up (it would come back with the next start's first frame)
             if (!attached || ++snapTries > SaverSnapshot.TRIES) return;
-            if (web != null && !NowPlayingBridge.reminderCard() && SaverSnapshot.capture(ScreenDream.this, getWindow(), shownUrl, web, ok -> {
+            if (web != null && !net.covered() && !NowPlayingBridge.reminderCard() && SaverSnapshot.capture(ScreenDream.this, getWindow(), shownUrl, web, ok -> {
                 if (ok || !attached) return;
                 snapHandler.removeCallbacks(this);
                 snapHandler.postDelayed(this, SaverSnapshot.AGAIN_MS);   // nothing was saved: again, TRIES at most
@@ -181,12 +198,14 @@ public class ScreenDream extends DreamService {
     /** start: the dream starting (counted for the first-run note), not a renderer's re-creation: the picture first, the page after the first frame (SaverStart) */
     private void show(final boolean start) {
         shownUrl = new Prefs(this).screenUrl(this, false);
+        net.begins(shownUrl);
         NowPlayingBridge.clearCard();   // a new page: no card is up yet, whatever the last one left
         final int token = gate.begin();   // a start that a newer one has replaced creates nothing
         if (getWindow() != null) getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF040E09));   // the page's ground, under the view until it has painted
         SaverStart.begin(new SaverStart.Host() {
             @Override public Context context() { return ScreenDream.this; }
-            @Override public void setContent(android.view.View v) { setContentView(v); }
+            @Override public void setContent(android.view.View v) { setContentView(v); net.contentSet(); }
+            @Override public void noPage(Throwable why) { gate.created(token); net.noPage(why); }
             @Override public WebView createPage() {
                 web = ScreenView.create(ScreenDream.this, ScreenDream.this::gone, start);
                 gate.created(token);
@@ -201,14 +220,16 @@ public class ScreenDream extends DreamService {
         });
     }
 
-    /** The page's renderer died: the dead view is thrown away; a new one at most twice in ten minutes, else the dream ends (the system starts it again later). */
+    /** The page's renderer died, or the page is silent (SaverNet): the view is thrown away; a new one at most twice in ten minutes, else the plain clock stays (it ended the dream: a TV asleep or a home nobody asked for). */
     private void gone(WebView dead) {
         guard.gone(android.os.SystemClock.elapsedRealtime());
+        if (dead == web) net.dropped();
         ScreenView.release(dead);
         if (dead != web) return;
         web = null;
-        if (attached && guard.mayCreate(android.os.SystemClock.elapsedRealtime())) show(false);
-        else { ownEnd = true; finish(); }
+        if (!attached) return;
+        if (guard.mayCreate(android.os.SystemClock.elapsedRealtime())) show(false);
+        else net.plain();
     }
 
     @Override
@@ -220,6 +241,7 @@ public class ScreenDream extends DreamService {
         if (entered) Showing.leave();
         entered = false;
         attached = false;
+        net.stop();
         snapHandler.removeCallbacks(holdWait);
         gate.cancel();
         try { unregisterReceiver(changed); } catch (IllegalArgumentException ignored) { }

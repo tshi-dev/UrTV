@@ -33,8 +33,9 @@ check("ScreenView: the host is told, or the dead view is released", "gone.onGone
 check("nothing reloads a dead view", "loadUrl" not in view[view.index("onRenderProcessGone"):view.index("onRenderProcessGone") + 400])
 dream, act = text(APP / "ScreenDream.java"), text(APP / "MainActivity.java")
 for name, s in (("ScreenDream", dream), ("MainActivity", act)):
-    check(f"{name}: records the death, releases the dead view, makes another only if the guard allows and it is still on screen, else finishes",
-          "guard.gone(" in s and "ScreenView.release(dead)" in s and "guard.mayCreate(" in s and "finish();" in s and "dead != web" in s)
+    g = s.split("private void gone(WebView dead) {")[1].split("\n    }\n")[0]
+    check(f"{name}: records the death, releases the dead view, makes another only if the guard allows and it is still on screen, else the plain clock stays (R-724)",
+          "guard.gone(" in g and "ScreenView.release(dead)" in g and "guard.mayCreate(" in g and "else net.plain();" in g and "dead != web" in g)
 settings = text(APP / "SettingsActivity.java")
 check("SettingsActivity: a preview whose renderer died goes blank and is not made again by itself", "ScreenView.release(dead);" in settings and "web[0] = null; shown[0] = -1;" in settings)
 card = text(HOME / "HomeCard.java")

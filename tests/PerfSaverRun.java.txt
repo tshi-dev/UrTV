@@ -21,6 +21,8 @@ public final class PerfSaverRun {
         int snapTries;   // each start puts it back to 0
         boolean attached = true, alive = true; Object web = this; String shownUrl = "";
         Object getWindow() { return this; }
+        final Net net = new Net();
+        static final class Net { boolean covered() { return false; } }   // the page is there (SaverNet)
         @TICK@
         void start() { snapHandler.postDelayed(snapTick, SaverSnapshot.FIRST_MS); }
     }

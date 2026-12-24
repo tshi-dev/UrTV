@@ -177,7 +177,7 @@ check("QA-2: a key reads the adhan state kept (the page's ask every 3 s, or a th
       "getContentResolver" not in body(npb, "static JSONObject adhanKnown(Context c) {") and "refreshAdhan(c);" in body(npb, "static JSONObject adhanKnown(Context c) {")
       and "ADHAN_FRESH_MS" in body(npb, "static JSONObject adhanKnown(Context c) {") and "adhanState(app)" in body(npb, "static void refreshAdhan(Context c) {") and "new Thread(" in body(npb, "static void refreshAdhan(Context c) {"))
 check("QA-2: the page's own ask feeds the same copy, and the stop call is made on a thread with the copy forgotten at once",
-      "rememberAdhan(o);" in body(npb, "public String adhan() {") and "adhanSeen = null;" in body(npb, "static void stopAdhanSoon(Context c) {") and '"adhan-stop"' in body(npb, "static void stopAdhanSoon(Context c) {"))
+      "rememberAdhan(a);" in body(npb, "public String adhan() {") and "adhanSeen = null;" in body(npb, "static void stopAdhanSoon(Context c) {") and '"adhan-stop"' in body(npb, "static void stopAdhanSoon(Context c) {"))
 for f in ("ScreenDream", "MainActivity"):
     t = src(APP / (f + ".java"))
     kd = body(t, "public boolean dispatchKeyEvent(KeyEvent e) {")

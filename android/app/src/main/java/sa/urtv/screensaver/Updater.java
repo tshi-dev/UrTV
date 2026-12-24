@@ -68,7 +68,7 @@ final class Updater {
     static String pageBase(Context c, String lang, boolean autoUpdate) {
         if (!Tr.AR.equals(Tr.norm(lang))) {
             File remote = pageFile(c, lang);
-            if (autoUpdate && remote.isFile()) {
+            if (autoUpdate && remote.isFile() && !SaverNet.bad(c, remote)) {
                 try { if (PageStamp.newer(fileStamp(remote), assetStamp(c, lang))) return android.net.Uri.fromFile(remote).toString(); }
                 catch (Exception ignored) { }
             }

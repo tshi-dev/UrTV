@@ -240,12 +240,17 @@ final class NowPlayingBridge {
 
     private static void rememberAdhan(JSONObject o) { adhanSeen = o; adhanSeenAt = android.os.SystemClock.elapsedRealtime(); }
 
+    /** the page's script stands still while it waits for one of these: at most this long (R-723) */
+    static final long ASK_MS = 1200;
+    private static final ShortAsk<JSONObject> ADHAN = new ShortAsk<>();
+    private static final ShortAsk<String> PLAYING = new ShortAsk<>();
+
     /** The page asks once in a while, and every few seconds around a prayer time: the adhan's words go on the bar (on the bridge's thread); the key handlers use the same answer. */
     @JavascriptInterface
     public String adhan() {
-        JSONObject o = adhanState(app);
-        rememberAdhan(o);
-        return o.optBoolean("live") || o.optInt("hide") != 0 ? o.toString() : "";   // 4.4: the prayers that do not show are said between the adhans too (the bar before one, «دعاء الوسيلة»)
+        JSONObject o = ADHAN.ask(() -> { JSONObject a = adhanState(app); rememberAdhan(a); return a; }, ASK_MS);
+        if (o == null && android.os.SystemClock.elapsedRealtime() - adhanSeenAt <= ADHAN_FRESH_MS) o = adhanSeen;   // a slow answer: what was said a moment ago stands
+        return o == null ? "" : o.optBoolean("live") || o.optInt("hide") != 0 ? o.toString() : "";   // 4.4: the prayers that do not show are said between the adhans too (the bar before one, «دعاء الوسيلة»)
     }
 
     /** true while the reminder's card is on the screen: ScreenDream then gives the keys to it (ReminderKeys) */
@@ -317,6 +322,11 @@ final class NowPlayingBridge {
 
     @JavascriptInterface
     public String nowPlaying() {
+        String s = PLAYING.ask(this::playing, ASK_MS);
+        return s == null ? "" : s;
+    }
+
+    private String playing() {
         Cursor c = null;
         try {
             c = app.getContentResolver().query(Uri.parse("content://sa.urtv.home.nowplaying/now"), null, null, null, null);

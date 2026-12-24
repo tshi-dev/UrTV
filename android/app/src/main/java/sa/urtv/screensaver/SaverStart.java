@@ -23,6 +23,8 @@ final class SaverStart {
         void setContent(View v);
         /** the page's view, made now (the host keeps it as its own `web`) */
         WebView createPage();
+        /** the page's view could not be made (no WebView on this TV now): the plain clock */
+        void noPage(Throwable why);
         /** the window is still there (a dream detached, an activity finished: nothing is created) */
         boolean alive();
     }
@@ -64,8 +66,9 @@ final class SaverStart {
     private static void addPage(final Host host, final FrameLayout box, final ImageView cover, final boolean coverOn, final long t0) {
         if (!host.alive()) return;
         final long c0 = android.os.SystemClock.elapsedRealtime();
-        final WebView page = host.createPage();
-        if (page == null) return;
+        final WebView page;
+        try { page = host.createPage(); }
+        catch (RuntimeException | LinkageError | OutOfMemoryError e) { host.noPage(e); return; }   // 4.4 R-720: the TV's WebView is missing, off or being updated; it took the whole app down
         box.addView(page, 0, new FrameLayout.LayoutParams(-1, -1));   // under the picture
         android.util.Log.i("UrTVSaver", "snapshot: the page's view created in " + (android.os.SystemClock.elapsedRealtime() - c0) + " ms");
         if (!coverOn) return;

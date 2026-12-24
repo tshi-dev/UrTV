@@ -17,6 +17,13 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private final RenderGuard guard = new RenderGuard();
+    /** 4.4 R-720 the safety net, as the dream's: the plain clock where the page does not come or stands still */
+    private final SaverNet net = new SaverNet(new SaverNet.Host() {
+        @Override public Context context() { return MainActivity.this; }
+        @Override public void put(View plain) { addContentView(plain, new android.view.ViewGroup.LayoutParams(-1, -1)); }
+        @Override public WebView page() { return web; }
+        @Override public void again() { gone(web); }
+    }, false);
     private boolean alive;
     private final AdhanKeys adhanKeys = new AdhanKeys();
     private final CardKeys cardKeys = new CardKeys();
@@ -45,6 +52,7 @@ public class MainActivity extends Activity {
         // brought up by the sleep timer (sleeping): no wake lock, so the TV's own idle timer carries on to sleep from here
         if (!getIntent().getBooleanExtra("sleeping", false)) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         alive = true;
+        net.start();
         show();
         InternalReceivers.register(this, changed, new IntentFilter(Prefs.CHANGED));
     }
@@ -63,7 +71,7 @@ public class MainActivity extends Activity {
     private final Runnable snapTick = new Runnable() {
         @Override public void run() {
             if (!alive || ++snapTries > SaverSnapshot.TRIES) return;
-            if (web != null && !NowPlayingBridge.reminderCard() && SaverSnapshot.capture(MainActivity.this, getWindow(), shownUrl, web, ok -> {
+            if (web != null && !net.covered() && !NowPlayingBridge.reminderCard() && SaverSnapshot.capture(MainActivity.this, getWindow(), shownUrl, web, ok -> {
                 if (ok || !alive) return;
                 snapHandler.removeCallbacks(this);
                 snapHandler.postDelayed(this, SaverSnapshot.AGAIN_MS);   // nothing was saved: again, TRIES at most
@@ -75,6 +83,7 @@ public class MainActivity extends Activity {
     /** the same start as the dream's: the last picture of the page (or the ground colour) at once, the page's view after the first frame (SaverStart) */
     private void show() {
         shownUrl = new Prefs(this).screenUrl(this, false);
+        net.begins(shownUrl);
         NowPlayingBridge.clearCard();   // a new page: no card is up yet
         final int token = gate.begin();   // a start that a newer one has replaced creates nothing
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF040E09));   // the page's ground, as the dream's window: not black until the page has painted
@@ -84,7 +93,9 @@ public class MainActivity extends Activity {
                 setContentView(v);
                 v.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                     | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+                net.contentSet();
             }
+            @Override public void noPage(Throwable why) { gate.created(token); net.noPage(why); }
             @Override public WebView createPage() {
                 web = ScreenView.create(MainActivity.this, MainActivity.this::gone, false);
                 gate.created(token);
@@ -99,14 +110,16 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** The page's renderer died: the dead view is thrown away; a new one at most twice in ten minutes, else the preview closes. */
+    /** The page's renderer died, or the page is silent (SaverNet): the view is thrown away; a new one at most twice in ten minutes, else the plain clock stays. */
     private void gone(WebView dead) {
         guard.gone(android.os.SystemClock.elapsedRealtime());
+        if (dead == web) net.dropped();
         ScreenView.release(dead);
         if (dead != web) return;
         web = null;
-        if (alive && guard.mayCreate(android.os.SystemClock.elapsedRealtime())) show();
-        else finish();
+        if (!alive) return;
+        if (guard.mayCreate(android.os.SystemClock.elapsedRealtime())) show();
+        else net.plain();
     }
 
     @Override
@@ -115,10 +128,10 @@ public class MainActivity extends Activity {
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
         org.json.JSONObject adhan = down ? NowPlayingBridge.adhanKnown(this) : null;
         boolean live = adhan != null && adhan.optBoolean("live");
-        int d = adhanKeys.decide(e.getKeyCode(), e.getAction(), e.getRepeatCount(), live, new Prefs(this).adhanBar(), true, live && adhan.optBoolean("any"));
+        int d = adhanKeys.decide(e.getKeyCode(), e.getAction(), e.getRepeatCount(), live, new Prefs(this).adhanBar() && !net.covered(), true, live && adhan.optBoolean("any"));
         if (d == AdhanKeys.STOP) NowPlayingBridge.stopAdhanSoon(this);
         if (d != AdhanKeys.PASS) return true;
-        if (cardKeys.took(e, web, this::finish)) return true;   // a card is up: the first press puts it away and the preview stays, as in the dream
+        if (cardKeys.took(e, net.covered() ? null : web, this::finish)) return true;   // a card is up: the first press puts it away and the preview stays, as in the dream
         if (e.getAction() == KeyEvent.ACTION_UP) finish();
         return true;
     }
@@ -146,6 +159,7 @@ public class MainActivity extends Activity {
         // «شاشة التوقف» builds it fresh (startSaver already clears the task). A rotation or a resize keeps it.
         if (!isChangingConfigurations()) {
             alive = false;
+            net.stop();
             NowPlayingBridge.clearCard();   // the mark is the app's, not this screen's: left on, it took every key of the next screensaver
             gate.cancel();
             snapHandler.removeCallbacksAndMessages(null);
@@ -160,6 +174,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (alive) NowPlayingBridge.clearCard();   // not when onStop did: a dream may be up by now with a card of its own
         alive = false;
+        net.stop();
         snapHandler.removeCallbacksAndMessages(null);
         try { unregisterReceiver(changed); } catch (IllegalArgumentException ignored) { }
         ScreenView.release(web);

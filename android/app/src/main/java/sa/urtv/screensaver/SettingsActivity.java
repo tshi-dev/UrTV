@@ -3812,6 +3812,7 @@ public class SettingsActivity extends Activity {
                     ScreenView.release(dead);
                     if (web[0] == dead) { web[0] = null; shown[0] = -1; }
                 });
+                if (web[0] == null) return;   // no WebView on this TV now: the list alone
                 FrameLayout.LayoutParams wp = new FrameLayout.LayoutParams(-1, dp(viewH));   // the page's own box: a fixed one, the card is at its top
                 wp.topMargin = dp(pad);
                 wp.leftMargin = wp.rightMargin = dp(pad);
