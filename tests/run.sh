@@ -42,7 +42,7 @@ python3 tests/home_update_key_test.py   # 4.4 beta 2: the first Home after an up
 python3 tests/pair_commands_test.py   # 4.4 beta 3: the paired route only for our home with our certificate, and only the setup's own commands (by shape)
 python3 tests/pair_test.py   # 4.4 beta 3: wireless debugging in the add-on only (pinned libraries), the home through its provider, 5555 first, fails closed
 python3 tests/extras_test.py   # 4.3.3 «إضافات تلفزيونك»: the add-on with the accessibility service, the home without one
-python3 tests/addon_net_test.py   # R-730: a frozen add-on ends itself (the remote was slow at every key), an error in a window event never ends the service
+python3 tests/addon_net_test.py   # R-730: a frozen add-on ends itself (the remote was slow at every key); R-731: the Settings key and the app buttons without our home
 python3 tests/stock_kept_test.py   # 4.3.3: the computer's home switch keeps the stock home and the wizard on; the factory provider
 python3 tests/cast_test.py   # «البث من الجوال»: a Chromecast keeps its setup wizard (the cast credentials); dock.sh cast on|off|status
 python3 tests/step52_test.py   # the tester's step 52 findings in the source: the saver's first frame, the debug switches, the top row's layout, the dark patch, the clean row

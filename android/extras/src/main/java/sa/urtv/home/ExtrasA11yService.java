@@ -277,7 +277,7 @@ public class ExtrasA11yService extends AccessibilityService {
             final boolean rest = rests();   // R-730: read here, off the main thread, before any yes
             try {
                 android.content.pm.ProviderInfo pi = getPackageManager().resolveContentProvider(ExtrasWords.TRUST_AUTHORITY, 0);
-                if (pi != null && HOME_PKG.equals(pi.packageName)) b = getContentResolver().call(Uri.parse("content://" + ExtrasWords.TRUST_AUTHORITY), ExtrasWords.TRUST, null, null);
+                if (pi != null && HOME_PKG.equals(pi.packageName)) b = ask(this, ExtrasWords.TRUST_AUTHORITY, ExtrasWords.TRUST, null, null);
                 old = pi == null && olderHome();
             } catch (RuntimeException ignored) { }
             final boolean older = old, said = older || b != null && b.containsKey(ExtrasWords.TAKE), take = older || said && b.getBoolean(ExtrasWords.TAKE), filter = !rest && (older || said && b.getBoolean(ExtrasWords.FILTER));
@@ -524,10 +524,14 @@ public class ExtrasA11yService extends AccessibilityService {
             }
             if (front != homeFront) {
                 homeFront = front;
+                came = front;
                 if (android.os.SystemClock.uptimeMillis() - trustAt > TRUST_OLD_MS) askTrust(0);
                 if (!front) keyApps.leftHome(android.os.SystemClock.uptimeMillis(), KeyButton.burstMs());   // Xiaomi: the rest of the press our home answered
                 filterKeys();
             }
+            boolean screen = (HOME_PKG + ".MainActivity").equals(cls);   // R-731: the home's screen closes what a PIN had opened as it comes back, from another app or from another page of ours
+            if (front && !screen && cls != null && cls.endsWith("Activity")) came = true;
+            else if (came && screen) { came = false; askLock(); }
             if (!stockPackages.contains(pkg)) return;   // any other app's window: nothing read further, nothing logged
             if (!homeKeyFiltering() && homeKeyActive()) filterKeys();   // beta 2: the catch went off while ours was being installed; on again for the next press
             if (android.os.SystemClock.uptimeMillis() - roleAskedAt > ROLE_REASK_MS) refreshRole();   // beta 2: the role asked again (a thread), for the next press
@@ -993,7 +997,11 @@ public class ExtrasA11yService extends AccessibilityService {
             final Bundle b = new Bundle();
             b.putInt(ExtrasWords.CODE, e.getKeyCode()); b.putInt(ExtrasWords.ACTION, e.getAction()); b.putInt(ExtrasWords.REPEAT, e.getRepeatCount());
             b.putLong(ExtrasWords.DOWN_TIME, e.getDownTime()); b.putLong(ExtrasWords.EVENT_TIME, e.getEventTime()); b.putInt(ExtrasWords.SOURCE, e.getSource()); b.putInt(ExtrasWords.DEVICE, e.getDeviceId());   // the Settings key only (TO_HOME)
-            new Thread(() -> askHome(this, ExtrasWords.KEY, null, b), "extras-key").start();
+            final boolean first = e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0;
+            new Thread(() -> {
+                if (!first || !noPin()) askHome(this, ExtrasWords.KEY, null, b);
+                else if (inTime(() -> askHome(this, ExtrasWords.KEY, null, b), HOME_MS) == null) openTvSettings();   // R-731: our home was the last in front, and nobody answers there
+            }, "extras-key").start();
             return true;
         }
         if (d == SettingsKey.OPEN_TV_SETTINGS) new Thread(this::openTvSettings, "extras-settings").start();
@@ -1162,10 +1170,10 @@ public class ExtrasA11yService extends AccessibilityService {
 
     /**
      * The app over the app in front. Kids mode's hidden apps stay closed; an app behind the family PIN opens our home, which asks the PIN (as for its tile)
-     * and then opens it; the home not answering: the home too, never the app unasked.
+     * and then opens it; the home not answering: the app when no PIN is set (R-731: no lock and no kids mode without one), else the home too, never the app unasked.
      */
     private void openKeyApp(String pkg) {
-        Bundle r = askHome(this, ExtrasWords.KEY_APP_CHECK, pkg, null);
+        Bundle r = lockWord(() -> askHome(this, ExtrasWords.KEY_APP_CHECK, pkg, null));
         try {
             if (r != null && r.getBoolean(ExtrasWords.HIDDEN, true)) { log("key app=hidden"); return; }
             if (r == null || r.getBoolean(ExtrasWords.NEEDS_PIN, true)) {
@@ -1190,10 +1198,59 @@ public class ExtrasA11yService extends AccessibilityService {
         return new Intent(SettingsKey.TV_SETTINGS_ACTIONS[SettingsKey.TV_SETTINGS_ACTIONS.length - 1]);
     }
 
-    /** the TV's settings over the app in front; when the family lock wants the PIN for them (the home says), the home asks it; the home not answering: the home too */
+    /** R-731: what the add-on knows by itself of the family lock, for the time our home does not answer: that no PIN is set, so nothing is locked and nothing is hidden */
+    private static final LockWord LOCK = new LockWord();
+    static final String NO_PIN = "no_pin";
+    /** ParentalPolicy.PARENTAL: the family lock's own page asks for the PIN whenever one is set */
+    static final String ANY_LOCK = "@parental";
+    /** with no PIN set a key waits this long for our home, which may hang at its start */
+    static final long HOME_MS = 2_500;
+    /** our home came to the front, or another page of it did, and its screen was not seen yet since then; a question over its screen (the PIN's keypad) is no such page */
+    private boolean came;
+
+    /** our home's screen is in front and has just closed what a PIN had opened: is one set? */
+    private void askLock() {
+        final long at = android.os.SystemClock.uptimeMillis();
+        new Thread(() -> {
+            int n = LOCK.ask();
+            Bundle b = askHome(this, ExtrasWords.SETTINGS_PIN, ANY_LOCK, null);
+            Boolean pin = b == null || !b.containsKey(ExtrasWords.NEEDS_PIN) ? null : b.getBoolean(ExtrasWords.NEEDS_PIN);
+            synchronized (LOCK) {
+                int d = LOCK.answer(n, pin, android.os.SystemClock.uptimeMillis() - at);
+                if (d != LockWord.NOTHING) keepNoPin(this, d == LockWord.OPEN);
+            }
+        }, "extras-lock").start();
+    }
+
+    /** the home sends its buttons and its locks: a PIN may have been set; on the provider's thread */
+    static void lockChanged(Context c) { synchronized (LOCK) { LOCK.changed(); keepNoPin(c, false); } }
+
+    /** written at once: a process that ends must not leave an old word behind */
+    private static void keepNoPin(Context c, boolean on) {
+        SharedPreferences sp = c.getSharedPreferences("extras", MODE_PRIVATE);
+        if (sp.getBoolean(NO_PIN, false) != on) sp.edit().putBoolean(NO_PIN, on).commit();
+    }
+
+    private boolean noPin() {
+        SharedPreferences sp = getSharedPreferences("extras", MODE_PRIVATE);
+        return sp.getBoolean(NO_PIN, false) && sp.getString(ExtrasWords.LOCKS, "").isEmpty();
+    }
+
+    /** the family lock's word on what a key opens. The home does not answer: with no PIN set the word is known, nothing asks and nothing is hidden; else null, the home is opened and asks */
+    private Bundle lockWord(java.util.function.Supplier<Bundle> ask) {
+        if (!noPin()) return ask.get();
+        Bundle r = inTime(ask::get, HOME_MS);
+        if (r != null || !noPin()) return r;
+        Bundle b = new Bundle();
+        b.putBoolean(ExtrasWords.NEEDS_PIN, false);
+        b.putBoolean(ExtrasWords.HIDDEN, false);
+        return b;
+    }
+
+    /** the TV's settings over the app in front; when the family lock wants the PIN for them (the home says), the home asks it; the home not answering: the settings when no PIN is set (R-731), else the home too */
     private void openTvSettings() {
-        Intent i = tvSettingsIntent(this);
-        Bundle r = askHome(this, ExtrasWords.SETTINGS_PIN, packageOf(this, i.getAction()), null);
+        final Intent i = tvSettingsIntent(this);
+        Bundle r = lockWord(() -> askHome(this, ExtrasWords.SETTINGS_PIN, packageOf(this, i.getAction()), null));
         try {
             if (r == null || r.getBoolean(ExtrasWords.NEEDS_PIN, true)) {
                 startActivity(new Intent().setClassName(HOME_PKG, HOME_PKG + ".MainActivity").putExtra("sa.urtv.home.SETTINGS_KEY", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -1208,9 +1265,12 @@ public class ExtrasA11yService extends AccessibilityService {
     }
 
     /** a call to the home's provider (HOME_AUTHORITY); null when the home did not answer */
-    static Bundle askHome(Context c, String method, String arg, Bundle extras) {
-        try { return c.getContentResolver().call(Uri.parse("content://" + ExtrasWords.HOME_AUTHORITY), method, arg, extras); }
-        catch (RuntimeException e) { return null; }
+    static Bundle askHome(Context c, String method, String arg, Bundle extras) { return ask(c, ExtrasWords.HOME_AUTHORITY, method, arg, extras); }
+
+    /** R-731: an unstable client: with the usual one Android ends the process that asks together with the one that dies before it answered, and the add-on went with a home that crashes at its start */
+    private static Bundle ask(Context c, String authority, String method, String arg, Bundle extras) {
+        try (android.content.ContentProviderClient h = c.getContentResolver().acquireUnstableContentProviderClient(authority)) { return h == null ? null : h.call(method, arg, extras); }
+        catch (android.os.RemoteException | RuntimeException e) { return null; }
     }
 
     // ---------------------------------------------------------------- typing from the phone (TypeInto)
