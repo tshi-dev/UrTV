@@ -179,11 +179,25 @@ public class MatchesActivity extends Activity {
 
         /** opens the app (its TV launcher entry, else its launcher entry): no deep link is known for the match, so the app itself opens */
         @JavascriptInterface public boolean open(String csv) {
+            final android.app.Activity a = act.get();
             String pkg = installedOf(c.getPackageManager(), csv);
-            if (pkg.isEmpty()) return false;
+            if (pkg.isEmpty() || a == null || a.isFinishing()) return false;
             android.content.Intent i = c.getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
             if (i == null) i = c.getPackageManager().getLaunchIntentForPackage(pkg);
-            try { c.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (RuntimeException e) { return false; }
+            if (i == null) return false;
+            final android.content.Intent go = i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            guarded(a, name(pkg), new String[] {pkg}, () -> { try { a.startActivity(go); } catch (RuntimeException ignored) { } });
+            return true;
+        }
+
+        /** what this page opens asks the family PIN where its tile on the home would: a locked app, or any while the children's time is over. On the UI thread: the bridge's is not that */
+        private static void guarded(final android.app.Activity a, final String name, final String[] targets, final Runnable go) {
+            a.runOnUiThread(() -> { if (!a.isFinishing()) Parental.guard(a, Parental.adhanFirst(a), name, targets, go, () -> { }); });
+        }
+
+        private String name(String pkg) {
+            android.content.pm.PackageManager pm = c.getPackageManager();
+            try { return String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0))); } catch (android.content.pm.PackageManager.NameNotFoundException | RuntimeException e) { return pkg; }
         }
 
         /** 4.3 «شاهد المباراة»: true when «تطبيق المباريات» names an app that is there now (UrTV Player only when it is ours) */
@@ -199,9 +213,9 @@ public class MatchesActivity extends Activity {
         @JavascriptInterface public boolean installPlayer() {
             final android.app.Activity a = act.get();
             if (a == null || a.isFinishing()) return false;
-            a.runOnUiThread(new Runnable() { public void run() {
-                try { if (!a.isFinishing()) a.startActivity(new android.content.Intent(a, SuggestedAppsActivity.class)); } catch (RuntimeException ignored) { }
-            } });
+            guarded(a, S.t("الإعدادات"), ParentalPolicy.targets(ParentalPolicy.OUR_SETTINGS, null), () -> {   // a page of our settings, and it opens apps too
+                try { a.startActivity(new android.content.Intent(a, SuggestedAppsActivity.class)); } catch (RuntimeException ignored) { }
+            });
             return true;
         }
 
@@ -212,9 +226,10 @@ public class MatchesActivity extends Activity {
             catch (sa.urtv.home.phone.Json.Bad e) { return false; }
             final android.app.Activity a = act.get();
             final String setting = ConfigSnapshot.read(c).matchApp;
-            if (f == null || a == null || a.isFinishing() || MatchApp.chosen(c, setting) == null) return false;
+            final String pkg = f == null || a == null || a.isFinishing() ? null : MatchApp.chosen(c, setting);
+            if (pkg == null) return false;
             final MatchFacts facts = f;
-            a.runOnUiThread(new Runnable() { public void run() { if (!a.isFinishing()) MatchApp.open(a, setting, facts); } });   // the bridge's thread is not the UI's
+            guarded(a, name(pkg), new String[] {pkg}, () -> MatchApp.open(a, setting, facts));
             return true;
         }
 

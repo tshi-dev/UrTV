@@ -32,11 +32,41 @@ check("a timer that ran in the version before goes on", 'getLong("end", 0)' in w
 # the PIN
 check("no PIN is asked for a grown-ups' time (but in kids mode, where the grown-ups' bedtime is not theirs to move), and always for the children's", "if (over || !WatchTime.kids(this) && !(KidsNow.on(this) && Parental.pin(this).isSet())) go.run();" in sheet and "else Parental.confirm(this, adhan" in sheet)
 check("after the end the PIN comes before the sheet", "if (over) Parental.confirm(this, adhan, WatchWords.NAME, this::draw, this::finish);" in sheet)
+go = body(sheet, "private void start(int minutes)")
+check("R-803: a new children's time asks the PIN where the TV is theirs, both ways of choosing it", "if (WatchTime.asks(this, minutes, at, kids)) Parental.confirm(this" in go and sheet.count("WatchTime.start(") == 1 and sheet.count("WatchTime.startUntil(") == 1
+      and "start(0)" in body(sheet, "private void pick()") and "KidsDay.asks(day, s, n," in body(watch, "static synchronized boolean asks("))
+check("R-803: and without it a start is nobody's word about the clock", watch.count("asked || !KidsDay.theirs(day, n)") == 2 and watch.count("minutes, kids, false)") == 1 and watch.count("at, kids, false)") == 1)
+face = body(sheet, "private void who()")
+check("R-804: who is watching now: the children first, the grown-ups by the PIN, Back and no answer are the children", face.index('S.t("العيال")') < face.index('S.t("الكبار")') and "WatchChip.focus(row[0]);" in face and "Parental.confirm(this" in face
+      and "if (who) { answer(false); return; }" in body(sheet, "@Override public void onBackPressed()") and "ANSWER = 30_000L" in src("KidsDay.java"))
+check("R-804: it comes over an app too (the add-on opens it), and kids mode is left for the grown-ups", "Extras.watchTime()" in body(watch, "private static void ask(Context app)") and "case ExtrasWords.WATCH_TIME:" in src("ExtrasCallProvider.java", EXTRAS)
+      and "Parental.setKids(app, false)" in body(watch, "static void answer(Context c, boolean grown)") and '"watch-grown").start()' in watch)
+check("R-801: the sheet says it when a children's time ended because the TV was off", "if (WatchTime.lost(this)) soft(" in body(sheet, "private void choose()"))
+check("R-806: while a parent is at the sheet the TV is not turned off under the PIN", "n.sheet = Front.now() instanceof WatchTimeActivity;" in body(watch, "static WatchRule.Now now(Context c)"))
+stop = body(sheet, "@Override protected void onStop()")
+check("what the PIN opened there is gone when the TV is turned off", "over || !WatchTime.awake(this)" in stop and "finish()" in stop)
 check("more and stop go through that question", sheet.count("parent(() -> ") == 2 and "WatchTime.more(this, m)" in sheet)
 check("no family PIN yet: the switch makes one in the same sheet, and nothing else needs one", "Parental.choose(WatchTimeActivity.this, adhan" in sheet)
 check("while it is over what plays asks the PIN, on top of the owner's own locks", "WatchTime.over(c)" in body(parental, "static boolean needsPin(Context c, String... targets)") and "WatchTime.locks(targets)" in parental)
 locks = body(watch, "static List<String> locks(")
-check("never the TV's settings, an install screen or ours by package", "PinWatch.exempt(t)" in locks and "TV_SETTINGS" not in locks and "WIFI" not in locks and "PARENTAL" not in locks)
+check("never the TV's settings, an install screen or ours by package, but the settings app, where the games are (R-800)", "PinWatch.exempt(t)" in locks and "TV_SETTINGS" not in locks and "WIFI" not in locks and "PARENTAL" not in locks
+      and "!saver && t.equals(AppNames.SAVER)" in locks and "contains(ParentalPolicy.SAVER)" in locks)
+guard = body(main, "private void guarded(int path, String pkg, String name, Runnable go)")
+check("R-800: the screensaver still starts while it is over, and a long OK on it (its settings) asks", "path == ParentalPolicy.PILL_SAVER_SETTINGS && WatchTime.over(this)" in guard and guard.rstrip().endswith("Parental.guard(this, this::adhanTakes, name, t, go, () -> { });\n    }")
+      and "t[t.length - 1] = ParentalPolicy.OWN_SETTINGS;" in guard.split("WatchTime.over(this)")[1])
+games = body(main, "private void guestGames()")
+check("R-800: the guests' games ask then too, and at no other time", "else if (WatchTime.over(this)) guarded(ParentalPolicy.GRID, SAVER_PKG" in games and games.rstrip().endswith("else launch(i);\n    }"))
+city = body(src("RamadanActivity.java"), "private void noCity(int top)")
+check("R-800: and the way to our settings from the month's page", "Parental.guard(this" in city and city.index("Parental.guard(this") < city.index("startActivity(go)"))
+bridge = src("MatchesActivity.java").split("static final class Bridge {")[1].split("static String installedOf(")[0]
+check("R-805: «المباريات» opens an app, the Player or our apps page through the same question", bridge.count("startActivity(") == 2 and bridge.count("guarded(a, ") == 3 and "Parental.guard(a, Parental.adhanFirst(a), name, targets, go, () -> { })" in bridge
+      and "() -> MatchApp.open(a, setting, facts)" in bridge and bridge.count("new String[] {pkg}") == 2)
+safe = src("SafeActivity.java")
+apps_page = body(safe, "private void apps()")
+check("R-808: the rescue's page lists no app then, only its two ways out, and reads it without writing", "over ? null : found(app)" in apps_page and "page(OVER_TITLE, OVER_BODY, retry(), settings());" in apps_page and "WatchTime.overKept(app)" in apps_page
+      and "keep(" not in body(watch, "static boolean overKept(Context c)") and "edit()" not in body(watch, "static boolean overKept(Context c)") and "MODE_MULTI_PROCESS" in body(watch, "static boolean overKept(Context c)")
+      and "family.locked.contains(pkg)" in body(safe, "private static java.util.LinkedHashMap<String, Intent> found(Context c)"))
+check("R-808: the TV's own home is never held back by it", "WatchTime" not in body(safe, "private void own()") + body(safe, "private void launch()") + body(safe, "private void openStock()"))
 apps = body(watch, "static List<String> apps(Context c)")
 check("the add-on's watch holds the apps then, and never a home or the settings", "WatchTime.apps(c)" in dock and "CATEGORY_HOME" in apps and "ACTION_SETTINGS" in apps and "PinWatch.exempt(p)" in apps)
 check("when it starts or ends the add-on hears it at once", "if (was != is)" in watch and "Dock.tellExtras(app)" in watch and "Parental.SESSION.clear()" in watch)
@@ -48,7 +78,7 @@ check("and the sheet offers the way to it", 'Extras.intent(this, "sleep")' in sh
 
 # the end
 look = body(watch, "private static void look(final Context app, final Runnable end, boolean idle)")
-check("a dark screen: nothing is said and nothing turned off", look.count("awake(app)") == 3)
+check("a dark screen: nothing is said and nothing turned off", look.count("awake(app)") == 4)
 check("the end is the same way as «أطفئ الآن»", "SleepTimer.fire(app, end)" in look and "String done = turnOff(c, end);" in timer)
 page = body(watch, "private static void page(Context app)")
 check("the film is asked to pause, never an adhan, and the volume is not touched", "KEYCODE_MEDIA_PAUSE" in page and "adhanLive()" in page and "setStreamVolume" not in watch)
@@ -86,6 +116,9 @@ check("the home's return looks too: a force stop takes the alarm away", "WatchTi
 page3, family = src("KidsTimeActivity.java"), src("ParentalActivity.java")
 check("every day: a page of the parents' alone, never opened from outside", next(x for x in app.findall("activity") if x.get(A + "name") == ".KidsTimeActivity").get(A + "exported") == "false"
       and family.count("KidsTimeActivity.class") == 1 and [p.name for p in HOME.rglob("*.java") if "KidsTimeActivity.class" in p.read_text(encoding="utf-8")] == ["ParentalActivity.java"])
+left = body(page3, "@Override protected void onStop()")
+check("R-802: it is closed when it is left, by the TV's own button too, and «الرقابة الأبوية» under it asks again", "finish();" in left and "Parental.SESSION.clear();" in left and "isChangingConfigurations() || isFinishing()" in left
+      and "!isFinishing() && !Front.is()) Parental.SESSION.clear();" in body(family, "protected void onStop()"))
 flip = body(page3, "private void flip()")
 check("it is not turned on without a family PIN: the page says why, and makes one", flip.index("Parental.pin(this).isSet()") < flip.index("new Ask(") and "Parental.choose(this, adhan, () -> keep(d -> d.on = true)" in flip)
 check("off until the parents turn it on, and off again when the PIN goes", "boolean on;" in src("KidsDay.java") and "if (!n.pin) d.on = false;" in src("KidsDay.java"))

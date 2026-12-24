@@ -85,6 +85,14 @@ public class KidsTimeActivity extends MiniPage {
         draw();
     }
 
+    /** the PIN opened this page once: it is not there for whoever turns the TV on, or comes back from the screensaver or another app; nor is «الرقابة الأبوية» under it */
+    @Override protected void onStop() {
+        super.onStop();
+        if (isChangingConfigurations() || isFinishing()) return;
+        Parental.SESSION.clear();
+        finish();
+    }
+
     @Override protected void onDestroy() {
         try { unregisterReceiver(changed); } catch (RuntimeException ignored) { }
         super.onDestroy();

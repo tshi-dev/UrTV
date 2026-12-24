@@ -38,6 +38,8 @@ public class SafeActivity extends Activity {
             OWN_TITLE = S.n("نفتح لك شاشة التلفزيون الأصلية"),
             OWN_BODY = S.n("تلفزيونك سليم. شاشة UrTV ما فتحت زين هالمرة، وبنجرّبها لك من جديد بعد شوي."),
             SOON = S.n("تفتح لحالها بعد %s ثانية"), SOONER = S.n("تفتح لحالها بعد %s ثواني"), TWO = S.n("تفتح لحالها بعد ثانيتين"), ONE = S.n("تفتح لحالها بعد ثانية"),
+            OVER_TITLE = S.n("خلص وقتهم اليوم"),
+            OVER_BODY = S.n("شاشة UrTV ما فتحت زين هالمرة، وبنجرّبها لك من جديد بعد شوي."),
             APPS_TITLE = S.n("هذي تطبيقاتك"),
             APPS_BODY = S.n("اختر اللي تبيه الحين، وبنجرّب شاشة UrTV لك من جديد بعد شوي."),
             NOW = S.n("افتحها الحين"), STOCK = S.n("افتح الشاشة الأصلية"), RETRY = S.n("جرّب شاشة UrTV"), UPDATE = S.n("شف إذا فيه تحديث"), SETTINGS = S.n("إعدادات التلفزيون"),
@@ -274,7 +276,7 @@ public class SafeActivity extends Activity {
         }, STOCK_COMES_MS);
     }
 
-    /** the TV's own home does not open: the apps are here, with what is to do by hand */
+    /** the TV's own home does not open: the apps are here (while the children's time is over only our two ways out), with what is to do by hand */
     private void none(String why) { apps(); say(why); }
 
     // ---------------------------------------------------------------- no home of the TV: the person's apps
@@ -288,11 +290,20 @@ public class SafeActivity extends Activity {
         final Context app = getApplicationContext();
         HOMES.execute(() -> quiet(() -> { if (left(app) == 0) rest(app); }));   // whichever way this list came: ours rests while it is here, or the two would take turns
         OFF.execute(() -> quiet(() -> {
-            final java.util.LinkedHashMap<String, Intent> all = found(app);
-            final boolean locks = locks(app);
+            final boolean locks = locks(app), over = WatchTime.overKept(app);   // «وقت المشاهدة»: no app then, only what repairs the TV
+            final boolean tv = over && !Parental.state(app).locked.contains(ParentalPolicy.TV_SETTINGS);
+            final java.util.LinkedHashMap<String, Intent> all = over ? null : found(app);
             on(mine, () -> {
                 if (stage != LISTS) return;
                 family = locks;
+                if (over) {
+                    String said = String.valueOf(state.getText());
+                    family = !tv;   // the TV's settings stay open while the time is over (WatchTime.locks), but where the owner locked them
+                    page(OVER_TITLE, OVER_BODY, retry(), settings());
+                    family = locks;
+                    state.setText(said);
+                    return;
+                }
                 Button[] b = new Button[all.size() + 3];
                 int n = 0;
                 for (final java.util.Map.Entry<String, Intent> e : all.entrySet()) b[n++] = button(e.getKey(), v -> { try { startActivity(e.getValue()); } catch (RuntimeException gone) { say(S.tv(NO_APP)); } });

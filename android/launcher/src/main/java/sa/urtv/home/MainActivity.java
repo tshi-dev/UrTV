@@ -1529,11 +1529,14 @@ public class MainActivity extends Activity {
         if (!dockCards.isEmpty()) dockCards.get(0).requestFocus();
     }
 
-    /** the games, never behind the PIN (ParentalPolicy's names lock the settings app, not its games): straight to their list, and Back from it is this screen */
+    /** the games, never behind the PIN (ParentalPolicy's names lock the settings app, not its games) but while the children's time is over: straight to their list, and Back from it is this screen */
     private void guestGames() {
         Intent i = new Intent(Intent.ACTION_MAIN).setComponent(new ComponentName(SAVER_PKG, SAVER_PKG + ".YourTvHubActivity"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK).putExtra("open", "games").putExtra("guests", true);
-        if (getPackageManager().resolveActivity(i, 0) == null) openSaverInstall(); else if (!PartsHome.off(this, "games")) launch(i); else toast(S.t("الألعاب مطفية من الإعدادات"));
+        if (getPackageManager().resolveActivity(i, 0) == null) openSaverInstall();
+        else if (PartsHome.off(this, "games")) toast(S.t("الألعاب مطفية من الإعدادات"));
+        else if (WatchTime.over(this)) guarded(ParentalPolicy.GRID, SAVER_PKG, S.t("الألعاب"), () -> launch(i));
+        else launch(i);
     }
 
     private void openGuestsPage() { guarded(ParentalPolicy.OUR_SETTINGS, null, S.t("وضع الضيوف"), () -> launch(new Intent(this, GuestsActivity.class))); }
@@ -7190,6 +7193,9 @@ public class MainActivity extends Activity {
         if (guests != null) {   // «وضع الضيوف»: the settings by their app's own tile, and the screensaver's by a long OK, ask as the settings do (Parental.needsPin)
             boolean theirs = pkg != null && pkg.equals(packageOf(new Intent(Settings.ACTION_SETTINGS)));
             if (theirs || path == ParentalPolicy.PILL_SAVER_SETTINGS) { t = Arrays.copyOf(t, t.length + 1); t[t.length - 1] = theirs ? ParentalPolicy.TV_SETTINGS : ParentalPolicy.OWN_SETTINGS; }
+        } else if (path == ParentalPolicy.PILL_SAVER_SETTINGS && WatchTime.over(this)) {   // «وقت المشاهدة» is over: the screensaver starts, its settings (the games are there) ask
+            t = Arrays.copyOf(t, t.length + 1);
+            t[t.length - 1] = ParentalPolicy.OWN_SETTINGS;
         }
         Parental.guard(this, this::adhanTakes, name, t, go, () -> { });
     }

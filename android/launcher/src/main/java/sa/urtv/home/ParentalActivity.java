@@ -81,6 +81,7 @@ public class ParentalActivity extends Activity {
     protected void onStop() {
         super.onStop();
         verified = false;   // coming back asks again (unless the home screen has not been to the front since)
+        if (!isChangingConfigurations() && !isFinishing() && !Front.is()) Parental.SESSION.clear();   // the TV was turned off, or something that is not ours came over it: whoever comes back is asked
     }
 
     private void open() {

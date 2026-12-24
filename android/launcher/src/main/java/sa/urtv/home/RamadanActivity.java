@@ -105,8 +105,8 @@ public class RamadanActivity extends MiniPage {
         Row r = button(S.t("اختر مدينتك"), () -> {
             Intent i = new Intent(Intent.ACTION_MAIN).setClassName(SAVER, SAVER + ".SettingsActivity").putExtra("pickCity", true);
             if (getPackageManager().resolveActivity(i, 0) == null) i = new Intent(this, InstallSaverActivity.class);
-            startActivity(i);
-            finish();
+            final Intent go = i;
+            Parental.guard(this, Parental.adhanFirst(this), S.t("الإعدادات"), ParentalPolicy.targets(ParentalPolicy.OUR_SETTINGS, null), () -> { startActivity(go); finish(); }, () -> { });   // a page of our settings: asked where they are
         });
         root.addView(r, at(ROWS_W, ROW_H, Dir.start(), TITLE_EDGE, top + 130 + lower()));
         r.requestFocus();
