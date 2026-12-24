@@ -88,6 +88,7 @@ public class SafeActivity extends Activity {
         HOMES.execute(() -> quiet(() -> {
             if (again && HomeCare.homeRuns(app) && !CrashLoopStore.failed(app)) { on(mine, this::finish); return; }   // R-749: a page left under our home, made again by Android long after: ours is well and is not ended
             final int plan = HomeCare.plan(app, home, tried);
+            android.util.Log.i("UrTVCrash", "the safe page: " + (plan == HomeCare.PASS ? "the TV's own home at once" : plan == HomeCare.OWN ? "the TV's own home, ours rests" : "ours is repaired") + " (tried " + tried + ", Home key " + home + ", made again " + again + ")");
             if (plan == HomeCare.OWN) rest(app);   // whatever the page does meanwhile
             final boolean locks = locks(app);
             on(mine, () -> { if (stage == LISTS) return; family = locks; if (plan == HomeCare.PASS) launch(); else if (plan == HomeCare.OWN) own(); else repair(); });
@@ -203,7 +204,9 @@ public class SafeActivity extends Activity {
 
     private static void rest(Context app) {
         restedAt = SystemClock.elapsedRealtime();
-        CrashLoopStore.again(app, HomeCare.rest(app));
+        long light = HomeCare.rest(app);
+        CrashLoopStore.again(app, light);
+        android.util.Log.i("UrTVCrash", "ours rests, then light for " + light / 60_000 + " min in all");
     }
 
     private void count(int from) {
