@@ -74,6 +74,10 @@ for what, word in {"the home is in front": "!resumed", "the simple look": "clean
     check(f"the page of the end does not come by itself: {what}", word in end, end)
 check("it comes once, and what was seen is kept", "khatmaSaid" in end and 'send("seen", "id", state.id)' in method(page, "private void whole()"))
 
+whole = method(page, "private void whole()")
+check("it stands on the home's own photo, under the veil its words need; read off the UI thread before the first answer", "GlassSource.scrim(this, look)" in whole and "backdropKnown()" in whole and "GlassSource.backdrop(" not in whole
+      and re.search(r"io\.execute\(\(\) -> \{\s*GlassSource\.backdrop\(app\);", method(page, "protected void onCreate")))
+
 # ---- the family's own
 check("no log, no report, no file and no network of its own", not any(re.search(r"\bLog\.|printStackTrace|HttpURLConnection|FileOutputStream|https?://", s) for s in ours))
 check("the phone's page keeps on the phone only which name was chosen, as a number", set(re.findall(r"localStorage\.setItem\('(\w+)'", web)) <= {"urtvKhatma"} and not re.search(r"https?://(?!www\.w3\.org)", web))

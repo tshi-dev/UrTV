@@ -85,6 +85,7 @@ public class KhatmaActivity extends MiniPage {
         final Context app = getApplicationContext();
         final boolean listens = getResources().getBoolean(R.bool.show_listening);
         io.execute(() -> {
+            GlassSource.backdrop(app);   // read here, before the first answer: whole() draws on it
             final String month = KhatmaCall.goal(app, MONTH), ramadan = KhatmaCall.goal(app, RAMADAN);
             final String[] names = new String[KhatmaRule.PARTS + 1];
             for (int i = 1; i < names.length; i++) names[i] = sa.urtv.home.tilawah.SurahActivity.surah(S.wrap(app), KhatmaRule.surah(i));
@@ -375,6 +376,12 @@ public class KhatmaActivity extends MiniPage {
     /** the thirtieth part: a calm page, its day, and one press for a new one */
     private void whole() {
         if (!state.seen) send("seen", "id", state.id);
+        android.graphics.Bitmap home = GlassSource.backdropKnown();
+        if (home != null) {   // the home's own photo under only the veil its words need: this page is not a list, so not the slate of the others
+            View photo = new View(this);
+            photo.setBackground(GlassPaint.page(this, home, look, GlassSource.scrim(this, look)));
+            body.addView(photo, new FrameLayout.LayoutParams(-1, -1));
+        }
         int y = 130;
         Ring r = new Ring(false);
         r.set(KhatmaRule.PARTS);
