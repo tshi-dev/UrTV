@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4.5 «ختمة البيت»: an open book, drawn here -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M2.6,5.4 C5.8,4 9,4.2 11.2,5.9 L11.2,19.4 C9,17.9 5.8,17.7 2.6,18.8 Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M21.4,5.4 C18.2,4 15,4.2 12.8,5.9 L12.8,19.4 C15,17.9 18.2,17.7 21.4,18.8 Z" />
+</vector>

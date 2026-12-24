@@ -55,6 +55,8 @@ final class PhoneApi implements PhoneServer.Handler {
         if (r.path.equals("/g")) return post ? json(405, err("method")) : guestsPage();
         // 4.5 «وقت المشاهدة»: its own small page; its presses go to /api/watch behind the session (and the family PIN)
         if (r.path.equals("/w")) return post ? json(405, err("method")) : watchPage();
+        // 4.5 «ختمة البيت»: its own page, words and code only; the parts and the names come from /api/khatma behind the session
+        if (r.path.equals("/k")) return post ? json(405, err("method")) : khatmaPage();
         // 4.4 «نسخة احتياطية»: its own page, words and code only; the file comes from /api/backup and goes to /api/restore behind the session
         if (r.path.equals("/b")) return post ? json(405, err("method")) : backupPage();
         // the fonts are no secret, and CSS asks for them without the X-UrTV-Session header: no session, like the page itself
@@ -122,6 +124,7 @@ final class PhoneApi implements PhoneServer.Handler {
                 case "/api/audio": return ok(control.actions().audio());   // 4.4 «صوتياتي»: the list and the caps
                 case "/api/guests": return ok(control.actions().guests());   // 4.5: on or off, and whether there is a Wi-Fi; never which
                 case "/api/watch": return ok(control.actions().watch());   // 4.5 «وقت المشاهدة»: how the time stands
+                case "/api/khatma": return khatma(null);   // 4.5 «ختمة البيت»: who has which part
                 case "/api/backup": {   // 4.4 «نسخة احتياطية»: the TV's settings as the file the phone saves (no secret is in it: BackupRule)
                     String[] b = control.actions().backup();
                     if (b == null) return json(503, err("failed"));
@@ -157,6 +160,7 @@ final class PhoneApi implements PhoneServer.Handler {
             case "/api/message": endpoint = "message"; break;   // 4.3 #53: a short message shown on the TV
             case "/api/photo_del": endpoint = "photodel"; break;   // 4.4 «صوري»: delete one photo (its pick)
             case "/api/audio": endpoint = "audio"; break;   // 4.4 «صوتياتي»: use a file, or delete it
+            case "/api/khatma": endpoint = "khatma"; break;   // 4.5 «ختمة البيت»: a press on it; no family PIN: a child marks their own part, and every press has its way back
             case "/api/guests": endpoint = "guests"; break;   // 4.5 «وضع الضيوف»: its Wi-Fi, typed on the phone
             case "/api/watch": endpoint = "watch"; break;   // 4.5 «وقت المشاهدة»: a time, more of it, or an end to it
             case "/api/adb_pair": endpoint = "adbpair"; break;   // 4.4 beta 3: the wireless-debugging pairing's code (the TV's factory page armed it)
@@ -202,6 +206,7 @@ final class PhoneApi implements PhoneServer.Handler {
             case "audio": return result(a.audioOp((String) v.get("op"), (Long) v.get("id"), (String) v.get("as")));
             case "draw": return result(a.draw((List<?>) v.get("s"), Boolean.TRUE.equals(v.get("clear"))));
             case "watch": return result(a.watchOp(v));
+            case "khatma": return khatma(v);
             case "guests": return "clear".equals(v.get("op")) ? result(a.guestsWifi(null, null, false, false))
                 : result(a.guestsWifi((String) v.get("name"), v.get("password") == null ? "" : (String) v.get("password"), Boolean.TRUE.equals(v.get("open")), Boolean.TRUE.equals(v.get("hidden"))));
             case "adbpair": return result(a.adbPair((String) v.get("code")));
@@ -381,6 +386,17 @@ final class PhoneApi implements PhoneServer.Handler {
         return html == null ? json(404, err("not_found")) : page(html);
     }
 
+    private PhoneServer.Response khatmaPage() {
+        String html = control.page().khatmaHtml();
+        return html == null ? json(404, err("not_found")) : page(html);
+    }
+
+    /** what is there now, or after a press; a press that came second is an answer too: its word, and who has the part */
+    private PhoneServer.Response khatma(Map<String, Object> v) {
+        Map<String, Object> m = control.actions().khatma(v);
+        return m.containsKey("error") ? json(200, err(String.valueOf(m.get("error")))) : ok(m);
+    }
+
     private PhoneServer.Response backupPage() {
         String html = control.page().backupHtml();
         return html == null ? json(404, err("not_found")) : page(html);
@@ -461,7 +477,7 @@ final class PhoneApi implements PhoneServer.Handler {
     /** For tests: the endpoints that need a session. */
     static List<String> sessionPaths() {
         List<String> l = new ArrayList<>();
-        for (String p : new String[] {"/api/state", "/api/key", "/api/text", "/api/set", "/api/quran", "/api/cities", "/api/update", "/api/launch", "/api/adhan_stop", "/api/do", "/api/apps", "/api/family", "/api/icon/com.example.app", "/api/backdrop", "/api/logout", "/api/portfolio", "/api/audio", PhoneServer.AUDIO_PATH, "/api/adb_pair", "/api/guests", "/api/watch", "/api/photos", "/api/photo_thumb/1:1", "/api/photo_del", "/api/backup", PhoneServer.RESTORE_PATH}) l.add(p);
+        for (String p : new String[] {"/api/state", "/api/key", "/api/text", "/api/set", "/api/quran", "/api/cities", "/api/update", "/api/launch", "/api/adhan_stop", "/api/do", "/api/apps", "/api/family", "/api/icon/com.example.app", "/api/backdrop", "/api/logout", "/api/portfolio", "/api/audio", PhoneServer.AUDIO_PATH, "/api/adb_pair", "/api/guests", "/api/watch", "/api/khatma", "/api/photos", "/api/photo_thumb/1:1", "/api/photo_del", "/api/backup", PhoneServer.RESTORE_PATH}) l.add(p);
         return l;
     }
 }

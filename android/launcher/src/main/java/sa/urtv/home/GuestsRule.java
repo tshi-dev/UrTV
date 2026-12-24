@@ -20,6 +20,7 @@ final class GuestsRule {
         {"verse", STAYS, "Quran"}, {"hadith", STAYS, "hadith"}, {"wisdom", STAYS, "sayings"}, {"adhkar", STAYS, "adhkar"}, {"year", STAYS, "the year's days"},
         {"smart", STAYS, "it turns between matches, prayer times, adhkar and weather only"}, {"fasting", STAYS, "fasting days"},
         {"countdown", PARTLY, "Ramadan, the Eids and the national days stay; the salary, the citizen account, the school break and the own date go (cd, cdname, cdmore)"},
+        {"khatma", HIDDEN, "the family's names"},
         {"stocks", HIDDEN, "the person's own shares"}, {"tasks", HIDDEN, "the person's tasks"}, {"today", HIDDEN, "their day, with their tasks in it"},
         {"album", HIDDEN, "their own photos"}, {"none", STAYS, "no card"},
     };
@@ -31,6 +32,7 @@ final class GuestsRule {
         {"stkchg", HIDDEN, "how the shares are written"}, {"own", HIDDEN, "their own photos"}, {"ownmode", HIDDEN, "their own photos"}, {"owndark", HIDDEN, "their own photos"},
         {"albummode", HIDDEN, "the album"}, {"albumdate", HIDDEN, "the album"}, {"albumtitle", HIDDEN, "the album"}, {"albumfit", HIDDEN, "the album"}, {"albumsize", HIDDEN, "the album"},
         {"cd", HIDDEN, "their own date"}, {"cdname", HIDDEN, "its name"}, {"cdmore", HIDDEN, "the salary, the citizen account, the school break"},
+        {"khatma", HIDDEN, "the family's names and their parts"},
         {"rows", STAYS, "the apps by kind under the favourites"}, {"ask", HIDDEN, "a question for the owner"}, {"citynote", HIDDEN, "a note for the owner"},
         // the cards
         {"panel", PARTLY, "a hidden card gives its place to the verse"}, {"panel2", PARTLY, "without the hidden cards"}, {"home_panel", PARTLY, "without the hidden cards"},
@@ -64,6 +66,7 @@ final class GuestsRule {
         {"page:MainActivity", PARTLY, "the guests' screen; behind it the home without what is hidden here"},
         {"page:TasksActivity", HIDDEN, "tasks"}, {"page:TaskReminderActivity", HIDDEN, "tasks"}, {"page:MarketsActivity", HIDDEN, "their shares and what they hold of them"},
         {"page:MessageActivity", HIDDEN, "messages and drawings from the phone"}, {"page:PhotoAddActivity", HIDDEN, "their own photos"}, {"page:WatchNextActivity", HIDDEN, "continue watching"},
+        {"page:KhatmaActivity", HIDDEN, "the family's names and their parts; from the phone too (KhatmaPhone)"},
         {"page:GuestsActivity", STAYS, "the mode's own page (the family PIN when one is set)"},
         {"page:AllAppsActivity", STAYS, "the apps"}, {"page:MatchesActivity", STAYS, "matches"}, {"page:ZadhmActivity", STAYS, "an app's page"},
         {"page:tilawah.MainActivity", STAYS, "Quran and adhan"}, {"page:tilawah.SurahActivity", STAYS, "Quran"}, {"page:tilawah.PlayerActivity", STAYS, "Quran"},

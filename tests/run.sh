@@ -460,6 +460,9 @@ python3 tests/prefetch_test.py
 python3 tests/adhan_late_test.py   # Hotfix 4.3 «الأذان الساعة 12 الليل»: an adhan alarm that arrives late, early, with no prayer time or not near
 python3 tests/clean_update_43_test.py   # a TV that used 4.3's «UrTV النظيف»: every choice of it is there after the update, on and off
 python3 tests/guests_rule_test.py   # 4.5 «وضع الضيوف»: every card, word, page, button, notice and alarm of our apps is decided in GuestsRule; a new one with no decision fails here
+python3 tests/khatma_rule_test.py   # 4.5 «ختمة البيت»: its whole rule run as it is: parts, two phones on one part, sharing out, names, the goal, the end once
+python3 tests/khatma_days_test.py   # 4.5 «ختمة البيت»: the days a goal can be: the end of the month, the end of Ramadan, from any day of the year
+python3 tests/khatma_page_test.py   # 4.5 «ختمة البيت», the page and its doors: one press for each step, the second press said kindly, the end once and over nothing, hidden from guests, words that blame nobody
 python3 tests/guests_test.py   # 4.5 «وضع الضيوف»: the guests' Wi-Fi leaves the TV in its code only (read back by a decoder), the way back, the PIN
 python3 tests/eid_rule_test.py   # 4.5 «تهنئة العيد»: which day of which Eid it is in this house: the home's rule and the page's side by side over eight years, and the 29th of Ramadan is never announced
 node tests/eid_page.test.mjs   # 4.5 «تهنئة العيد» on the screensaver: the eve from Maghrib, each day by its name, never on the 29th, off by one word, and nothing drawn over the adhan or a reminder
@@ -607,6 +610,8 @@ node tests/sync_cards.test.mjs   # «توحيد المظهر» on the page: the 
 node tests/guests_page.test.mjs   # 4.5 «وضع الضيوف»: the pages opened with a stripped address draw nothing of the family
 node tests/guests_phone.test.mjs   # 4.5 «وضع الضيوف»: the phone's page for it: the Wi-Fi goes once and nothing of it stays or comes back, the PIN, both languages
 node tests/friday_place.test.mjs   # 4.5: where a photo was taken, one small line over nothing else; Friday's line in the adhkar card, from Fajr to Maghrib only
+node tests/khatma_card.test.mjs   # 4.5 «ختمة البيت», the card: the counted words, the ring of thirty, names of every kind, a goal gone by never said, every look, Arabic and English
+node tests/khatma_phone.test.mjs   # 4.5 «ختمة البيت», the phone's page: taking, marking and undoing by one press, a part someone was faster to, the TV off, a small phone, both languages
 node tests/countdown_card.test.mjs   # 4.5 «العدّ التنازلي»: the salary and «حساب المواطن» with their weekend rule, several days at once, the nearest one big with its thin line
 node tests/couch_form.test.mjs   # 4.4 «كنبة»: every card in the one low form (#couch=1), nothing cut, Arabic and English
 node tests/hands.test.mjs   # 4.4 «شكل الساعة: عقارب»: the dial in every minute of the day, both digits, every size and design; nothing extra on a weak TV

@@ -272,6 +272,7 @@ public class ConfigProvider extends ContentProvider {
                 out.putBoolean("idle_denied", r.startsWith("error: idle not allowed"));
                 return out;
             }
+            case "phone_khatma": return KhatmaStore.call(c, arg, extras);   // 4.5 «ختمة البيت»: the home's page and the phones, one change at a time (KhatmaRule)
             case "phone_follow": {   // «تابع» on «مباريات اليوم» (the launcher's MatchesActivity): arg "id:EnglishName", as saver.sh teams takes it
                 String[] kv = arg == null ? new String[0] : arg.split(":", 2);
                 boolean ok = kv.length == 2 && kv[0].matches("\\d{1,9}");

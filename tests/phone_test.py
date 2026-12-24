@@ -121,6 +121,13 @@ bk = text(ROOT / "android/launcher/src/main/assets/phone/backup.html")   # 4.4 �
 used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", bk) if u == "/api/backup"}
 gu = text(ROOT / "android/launcher/src/main/assets/phone/guests.html")   # 4.5 «وضع الضيوف» (/g): the guests' Wi-Fi typed on the phone
 used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", gu) if u == "/api/guests"}
+kh = text(ROOT / "android/launcher/src/main/assets/phone/khatma.html")   # 4.5 «ختمة البيت» (/k)
+used_ph |= {u for u in re.findall(r"['\"](/api/[a-z_/]+)['\"]", kh) if u == "/api/khatma"}
+check("khatma.html builds no HTML from data (a name is text), has one script with the nonce, sends the session the same way, takes the token out of the address bar before pairing, and keeps on the phone only which name it presses for",
+      not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|setTimeout\(\s*['\"]", kh)
+      and kh.count("<script") == 1 and '<script nonce="__NONCE__">' in kh and "'X-UrTV-Session'" in kh and "credentials: 'same-origin'" in kh
+      and kh.index("history.replaceState") < kh.index("pairToken(m[1])") and set(re.findall(r"localStorage\.setItem\('([A-Za-z]+)', ([^)]+\))", kh)) == {("urtvKhatma", "String(me)")}
+      and re.findall(r"sessionStorage\.setItem\('([a-z]+)'", kh) == ["urtv"], set(re.findall(r"localStorage\.setItem\('([A-Za-z]+)', ([^)]+\))", kh)))
 check("guests.html builds no HTML from data, has one script with the nonce, sends the session the same way, takes the token out of the address bar before pairing and keeps nothing typed",
       not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function|setTimeout\(\s*['\"]", gu)
       and gu.count("<script") == 1 and '<script nonce="__NONCE__">' in gu and "'X-UrTV-Session'" in gu and "credentials: 'same-origin'" in gu
@@ -164,6 +171,7 @@ if not shutil.which("javac"):
     sys.exit(1 if failed else 0)
 pure = ["Json", "Schema", "PhoneMessage", "PhoneDraw", "Pairing", "Sessions", "Guard", "QrCode", "UpdateRules", "PinGate", "PinStoreGate", "Actions", "PhoneServer", "RequestLog", "PhoneControl", "PhoneApi"]
 family = [str(JAVA / "PinStore.java"), str(JAVA / "PinCrypto.java")]   # the family lock's PIN store, which the gate stands on
+family += [str(JAVA / "KhatmaRule.java"), str(JAVA / "KhatmaJson.java"), str(ROOT / "tests/KhatmaTv.java")]   # 4.5 «ختمة البيت»: the real rule behind the real server
 with tempfile.TemporaryDirectory() as tmp:
     subprocess.run(["javac", "-encoding", "UTF-8", "-d", tmp] + [str(PHONE / f"{n}.java") for n in pure] + family + [str(ROOT / "tests/PhoneRun.java")], check=True)
     run = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", tmp, "sa.urtv.home.phone.PhoneRun"], capture_output=True)

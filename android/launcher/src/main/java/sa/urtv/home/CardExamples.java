@@ -35,6 +35,7 @@ final class CardExamples {
         {"tasks", S.n("المهام"), S.n("موعد الأسنان"), S.n("٣ مهام")},
         {"today", S.n("يومك"), S.n("العصر ٣:٢٠"), S.n("بعد ساعة")},
         {"countdown", S.n("رمضان"), S.n("بعد ٤٨ يوماً"), S.n("١٤٤٨")},
+        {"khatma", S.n("ختمة البيت"), S.n("١٢ من ٣٠"), S.n("باقي ١٨ جزء")},
         {"smart", S.n("البطاقة الذكية"), S.n("تتغير مع يومك")},
         {"album", S.n("ألبوم صوري"), S.n("صورك أنت")},
         {"shows", S.n("جديد المسلسلات"), S.n("حلقات هذا الأسبوع")},
@@ -50,6 +51,7 @@ final class CardExamples {
     static CardWords.Figure figure(String kind) {
         switch (kind) {
             case "nextprayer": return CardWords.Figure.day(.52f, S.tv(example(kind)[2]));
+            case "khatma": return CardWords.Figure.ring(12, S.tv(example(kind)[2]));
             case "stocks": return CardWords.Figure.line(true, Digits.of(S.tv(example(kind)[2])), 0, 24, 14, 52, 40, 72, 60, 100);
             case "hourly": return CardWords.Figure.hours(hour("9", "24°"), hour("10", "23°"), hour("11", "22°"), hour("12", "21°"));
             default: return null;

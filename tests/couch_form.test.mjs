@@ -282,7 +282,7 @@ for (const [kind, width] of [['nextprayer', 330], ['hourly', 280], ['stocks', 33
   await ctx.close();
 }
 for (const file of ['tv.html', 'tv-en.html']) {
-  const all = ['nextprayer', 'prayers', 'prayerrow', 'verse', 'hadith', 'adhkar', 'wisdom', 'nextmatch', 'matches', 'nextmatches', 'matchday', 'livenow', 'minitable', 'yesterday', 'weekend', 'cuppath', 'national', 'formula', 'hourly', 'forecast', 'stocks', 'tasks', 'today', 'smart', 'album', 'shows', 'year', 'countdown', 'fasting'];
+  const all = ['nextprayer', 'prayers', 'prayerrow', 'verse', 'hadith', 'adhkar', 'wisdom', 'nextmatch', 'matches', 'nextmatches', 'matchday', 'livenow', 'minitable', 'yesterday', 'weekend', 'cuppath', 'national', 'formula', 'hourly', 'forecast', 'stocks', 'tasks', 'today', 'smart', 'album', 'shows', 'year', 'countdown', 'khatma', 'fasting'];
   const { p, ctx } = await open(file, all.join(), { extra: '&gallery=1' });
   const w = await p.evaluate(() => JSON.parse(cardWords())), said = w.filter(x => !x.none);
   check(`${file} «بطاقاتك»: every card says its words, the photo album aside (${said.length} with words, ${w.length - said.length} with nothing to say)`, w.length === all.length - 1 && w.every(x => x.none || x.l && x.m && x.s.length <= 2), JSON.stringify(all.filter(k => !w.some(x => x.k === k)).concat(w.filter(x => !x.none && !(x.l && x.m)))));

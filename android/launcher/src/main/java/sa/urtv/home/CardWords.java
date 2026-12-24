@@ -23,10 +23,13 @@ final class CardWords {
         int[] line;
         boolean up;
         String[][] hours;
+        /** 4.5 «ختمة البيت»: how many of the thirty pieces of its ring are lit; -1: it is not that */
+        int ring = -1;
         String caption = "";
 
         static Figure day(float gone, String caption) { Figure f = new Figure(); f.gone = gone; f.caption = caption; return f; }
         static Figure line(boolean up, String caption, int... closes) { Figure f = new Figure(); f.line = closes; f.up = up; f.caption = caption; return f; }
+        static Figure ring(int done, String caption) { Figure f = new Figure(); f.ring = Math.max(0, Math.min(KhatmaRule.PARTS, done)); f.caption = caption; return f; }
         static Figure hours(String[]... hours) { Figure f = new Figure(); f.hours = hours; return f; }
 
         /** null when it is not one of the three whole: the words are drawn */
@@ -46,6 +49,7 @@ final class CardWords {
                 for (int i = 0; i < f.hours.length; i++) { JSONArray x = h.optJSONArray(i); if (x == null) return null; f.hours[i] = new String[] {x.optString(0), x.optString(1)}; }
                 return f;
             }
+            if (g.has("r")) return ring(g.optInt("r"), f.caption);
             double a = g.optDouble("a", -1);
             if (!(a >= 0 && a <= 1)) return null;
             f.gone = (float) a;

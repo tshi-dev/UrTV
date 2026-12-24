@@ -430,6 +430,8 @@ final class PhoneActions implements Actions {
         return m;
     }
 
+    @Override public Map<String, Object> khatma(Map<String, Object> v) { return sa.urtv.home.KhatmaPhone.answer(app, v); }   // 4.5 «ختمة البيت»
+
     @Override public Result guestsWifi(String name, String password, boolean open, boolean hidden) {
         if (name == null) { sa.urtv.home.GuestsNow.clearWifi(app); return Result.ok("cleared"); }
         String r = sa.urtv.home.GuestsNow.saveWifi(app, name, password, open, hidden);

@@ -108,6 +108,8 @@ public interface Actions {
     default Map<String, Object> watch() { return new java.util.LinkedHashMap<>(); }
     /** its choices (Schema "watch"): op start, until, day, more or stop; ok, or a fixed word its page explains */
     default Result watchOp(Map<String, Object> v) { return Result.fail("failed"); }
+    /** 4.5 «ختمة البيت»: what there is now ({@code v} null), or a press on it and what is there after it (KhatmaPhone); {"error": …} when it cannot be had */
+    default Map<String, Object> khatma(Map<String, Object> v) { Map<String, Object> m = new java.util.LinkedHashMap<>(); m.put("error", "old"); return m; }
     /** 4.4 «نسخة احتياطية»: the TV's settings as a backup file: {its name, its text}, or null when they could not be read */
     default String[] backup() { return null; }
     /** 4.4: a backup file the phone sent (its text): checked, then shown on the TV for the person to confirm («on_tv»); nothing is written from here */

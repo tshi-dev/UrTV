@@ -106,6 +106,7 @@
   html.couch li.cf .cfg.arc i{position:absolute;left:0;right:0;bottom:calc(-8*var(--u));font-style:normal}
   html.couch li.cf .cfg.ln svg{width:calc(160*var(--u));height:calc(40*var(--u));margin:0 auto calc(8*var(--u))}html.couch li.cf .cfg.ln path{stroke-width:4;stroke:var(--fup)}html.couch li.cf .cfg.ln.dw path{stroke:var(--fdn)}html.couch li.cf .cfg.ln i{font-style:normal}
   html.couch li.cf .cfg.hrs{display:grid;grid-auto-flow:column;gap:0 calc(16*var(--u));grid-template-rows:auto auto;line-height:1.5}html.couch li.cf .cfg.hrs i{font-style:normal}html.couch li.cf .cfg.hrs b{font-weight:500;color:var(--hink,#fff)}
+  html.couch li.cf .cfg.rg{display:flex;align-items:center;color:var(--hink)}html.couch li.cf .cfg.rg i{font-style:normal;color:var(--hsub)}html.couch li.cf .rg .khr{width:calc(100*var(--u));height:calc(100*var(--u))}   /* «ختمة البيت»: its ring */
   html.couch .week.cfalb{display:flex!important;align-items:center;justify-content:space-between;padding:0 calc(28*var(--u))!important}
   html.couch .week.cfalb > .hd{display:block!important;flex:1 1 auto;padding:0!important;margin:0!important;font-weight:400;font-size:calc(22*var(--u));color:var(--hsub)}
   html.couch .week.cfalb > ul{flex:0 0 auto;width:calc(180*var(--u));height:calc(100*var(--u))!important}
@@ -151,6 +152,9 @@
   html.hero li.hf .cdl{width:calc(520*var(--u));height:calc(8*var(--u));border-radius:calc(4*var(--u));margin:calc(22*var(--u)) 0 0;background:rgba(255,255,255,.3)}
   html.hero li.hf .brk,html.hero li.hf .brk span{overflow-wrap:break-word!important}   /* a word longer than the place itself */
   html.hero li.hf .hs .cfg{display:inline-block;-webkit-margin-start:calc(24*var(--u));margin-inline-start:calc(24*var(--u));vertical-align:middle}html.hero li.hf .cfg svg{display:block;width:calc(160*var(--u));height:calc(40*var(--u));overflow:visible;fill:none;stroke:#6fe39a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}html.hero li.hf .cfg.dw svg{stroke:#ff9a8f}
+  html.hero .week li.rg{position:relative;min-height:calc(210*var(--u));padding-right:calc(254*var(--u))!important}   /* «ختمة البيت»: its ring at the start, the words beside it (src/build.py turns the sides round for English) */
+  html.hero .rg .khr{position:absolute;right:0;top:50%;margin:calc(-105*var(--u)) 0 0;width:calc(210*var(--u));height:calc(210*var(--u));stroke-opacity:.38;--fday:#ffd08a}
+  html.hero li.hf.rg .hx *{text-align:right}
   html.hero li.hf .hdot{font-size:0}
   html.hero li.hf .hdot::before{content:'';display:inline-block;width:calc(5*var(--u));height:calc(5*var(--u));margin:0 calc(9*var(--u));border-radius:50%;background:currentColor;vertical-align:calc(8*var(--u))}
   html.hero li.hf .hx{display:flex;margin-top:calc(18*var(--u));width:max-content}
@@ -471,6 +475,14 @@
   .week li.cdr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.1em .7em;align-items:baseline;white-space:normal}   /* the next ones: the name and its date, how long at the other end */
   .week li.cdr > span{max-width:none;overflow:visible;text-overflow:clip;padding:0;margin:0}
   .week li.cdr .k{color:#F6EEDC}.week li.cdr .r{font-size:.78em;color:#CFC6B2;white-space:nowrap}.week li.cdr .v{color:#F6EEDC;white-space:nowrap}
+  /* 4.5 «ختمة البيت»: the countdown card's rows (cdb, cdr): how many of the thirty parts are read with the ring of thirty equal pieces beside it, and who has what under them.
+     One ring in every look: the ink of its row, and that look's own gold */
+  .week li.khb{display:flex;align-items:center;justify-content:space-between}
+  .week li.khb span{display:block;max-width:none;overflow:visible;padding:0;margin:0}
+  .week li.khb .v{line-height:1.3;white-space:nowrap}.week li.khb .w{font-size:1.7em;white-space:normal}
+  .week li.khn{grid-template-columns:minmax(0,1fr) auto}.week li.khn .v{opacity:.8}.week li.khn .on{color:var(--hacc,var(--gold-3));white-space:nowrap}
+  .khr{flex:0 0 auto;width:5.4em;height:5.4em;-webkit-margin-start:.8em;margin-inline-start:.8em;overflow:visible;fill:none;stroke:currentColor;stroke-opacity:.26;stroke-width:11;stroke-linecap:round}
+  .khr .on{stroke:var(--fday,var(--hacc,var(--gold-3,#EBC77F)));stroke-opacity:1}
   .cdl{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden;margin:.55em 0 .25em}
   .cdl b{display:block;height:100%;border-radius:2px;background:var(--gold-3,#EBC77F)}
   .week li.past{color:#8F8670}
@@ -1355,6 +1367,7 @@ html.lowram .photo.settle, html.lowram .week ul.flip li, html.lowram .mrow.flip 
   html.frost .week li.cdb .v,html.frost .week li.cdr .k,html.frost .week li.cdr .v{color:var(--hink,#EEF0F2)!important}
   html.frost .week li.cdb .r,html.frost .week li.cdr .r{color:var(--hsub,#C4C9D0)!important;font-size:.8em;font-size:max(calc(22*var(--u)),.8em)}
   html.frost .week li.cdb .cdl{background:rgba(128,128,128,.4)}
+  html.frost .week li.khb .r{font-size:1em}
   /* «الساعات القادمة»: six columns, the hour 22, the sign 32, the degrees 28 */
   html.frost .week li.hrs{gap:calc(6*var(--u))!important;padding:calc(4*var(--u)) 0 0!important}
   html.frost .week li.hrs .hc{gap:calc(6*var(--u))!important}
@@ -1547,7 +1560,7 @@ const _num = (k, d) => { const v = parseFloat(_Q.get(k)); return isNaN(v) ? d : 
 // the city's time zone, #tz=: the clock, prayers, matches and dates all go by it
 const _tzOk = z => { try{ new Intl.DateTimeFormat('en',{timeZone:z}); return true; }catch(e){ return false; } };
 // the cards a slot can show (Prefs.PANELS in the app is the same list); «none» is the absence of one
-const CARD_KINDS = ['shows','prayers','forecast','hourly','prayerrow','nextprayer','matches','nextmatch','matchday','livenow','minitable','nextmatches','yesterday','weekend','cuppath','formula','national','verse','hadith','wisdom','adhkar','stocks','tasks','year','smart','today','countdown','fasting','album'];
+const CARD_KINDS = ['shows','prayers','forecast','hourly','prayerrow','nextprayer','matches','nextmatch','matchday','livenow','minitable','nextmatches','yesterday','weekend','cuppath','formula','national','verse','hadith','wisdom','adhkar','stocks','tasks','year','smart','today','countdown','khatma','fasting','album'];
 const CONFIG = {
   city: _Q.get('city') || 'الرياض',
   latitude: _num('lat', 24.7136),
@@ -1653,6 +1666,8 @@ const CONFIG = {
     if(m) o[m[1]] = m[1] === 'salary' ? +(m[2] || 27) : m[1] === 'citizen' ? 10 : 1;
     return o;
   }, {}),
+  // #khatma= (4.5 «ختمة البيت», KhatmaRule.card): parts read;goal and its day;the day it was finished;name~which of that name~part~t or d,… . null: there is none now
+  khatma: (q => { const f = q.split(';'), n = +(f[0] || 31); return f[3] != null && n >= 0 && n < 31 ? {n, goal: f[1], on: f[2], who: f[3].split(',').map(x => x.split('~')).filter(x => x[2] > 0 && x[2] < 31).slice(0, 3)} : null; })(_Q.get('khatma') || ''),
   // shown as always unless hidden in the settings
   // suhoor; the place stays, so nothing else moves) and #nightdim=0 keeps the night as bright as the day (no dimmer)
   occasion: _Q.get('occasion') !== '0',
@@ -3764,6 +3779,24 @@ const cdLabel = x => esc(x.name) + (x.hy ? ' ' + ar(x.hy) : '');
 // the nearest one big with its thin line, the next ones as lines under it («الشكل السابق»: four lines alike)
 const cdRows = () => countdownList().slice(0, 4).map((x, i) => OLD_LOOK ? tdRow(cdLabel(x), cdWhen(x), x.n ? cdDate(x) : '')
   : i ? `<li class="cdr"><span class="k">${cdLabel(x)}</span><span class="r">${x.n ? cdDate(x) : ''}</span><span class="v">${cdWhen(x)}</span></li>` : `<li class="cdb"><span class="k">${cdLabel(x)}</span><span class="v">${cdWhen(x)}</span>${x.n ? `<span class="r">${cdLong(x)}${x.moon ? SEP + OCC_TEXT.expected : ''}</span>` : ''}${cdLine(x)}</li>`);
+// ---- 4.5 «ختمة البيت»: the family's khatma (KhatmaRule keeps it; the page only says it). Nothing here compares people or says that anyone is late: a goal is said while it lies ahead
+const khLeft = n => (n === 1 ? 'باقي جزء واحد' : n === 2 ? 'باقي جزأين' : n > 2 && n < 11 ? 'باقي %s أجزاء' : 'باقي %s جزء').replace('%s', ar(n));
+const khAt = d => Date.parse(d + 'T12:00:00Z');   // a day of the address; NaN for none
+const khDay = d => khAt(d) ? gregFmt({timeZone:'UTC', day:'numeric', month:'long'}).format(khAt(d)) : '';
+const khGoal = (g, d) => khAt(d) >= cdToday() ? g[0] === 'r' ? 'إلى نهاية رمضان' : 'إلى %s'.replace('%s', khDay(d)) : '';
+// thirty equal pieces from the top, the way a clock goes; drawn once, still
+const khRing = n => `<svg class="khr" viewBox="-105 -105 210 210">${'x'.repeat(30).replace(/x/g, (_, i) => `<line y1="-72" y2="-98" transform="rotate(${12 * i})"${i < n ? ' class="on"' : ''}/>`)}</svg>`;
+function khWords(){   // {n, m: the strong line, s: the lines under it, w: words only, x: who has what}; KhatmaRule writes a name's own signs as %2C, one byte each
+  const k = CONFIG.khatma || {};
+  return k.n > 29 ? {n: 30, m: 'تمّت ختمتكم', s: [khDay(k.on)], w: 1, x: []} : !k.who ? {n: 0, m: 'ابدأوها سوا', s: ['ثلاثين جزء، وكل واحد ياخذ له جزء'], w: 1, x: []}
+    : {n: k.n, m: '%s من %s'.replace('%s', ar(k.n)).replace('%s', ar(30)), s: [khLeft(30 - k.n), khGoal(k.goal, k.goal.slice(1))],
+      x: k.who.map(([a, twin, part, is]) => ({k: unescape(a).slice(0, 48) + (twin > 1 ? ' ' + ar(twin) : ''), v: (is === 'd' ? 'خلص الجزء %s' : 'الجزء %s').replace('%s', ar(part)), on: is === 'd'}))};
+}
+function khRows(){
+  const f = khWords(), s = f.s.filter(Boolean).join(SEP);
+  return [`<li class="cdb khb"><span><span class="v${f.w ? ' w' : ''}">${f.m}</span>${s ? `<span class="r">${s}</span>` : ''}</span>${khRing(f.n)}</li>`]
+    .concat(f.x.map(x => `<li class="cdr khn"><span class="k"><bdi>${esc(x.k)}</bdi></span><span class="${x.on ? 'on' : 'v'}">${x.v}</span></li>`));
+}
 // what the slot shows now: matches with no team, and a countdown that has passed, show the weather
 function slotNow(){
   if(CONFIG.slot === 'none') return 'none';
@@ -4179,9 +4212,9 @@ function rowOverflow(slots){
 // ("left,top,width,height" in CSS px, '' when no card is live) so the launcher can put its focus target over it.
 // The stocks card too (tap: OK opens «الأسواق»; the ring, no mark): (on, 'stocks'), ('stocks'). No kind: «المهام».
 const MIC_MARK = '<span class="micmark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg></span>';
-const liveCards = () => COUCH && !HERO ? CARDS : CONFIG.widget && CONFIG.live ? CARDS.filter(c => c.kind === 'tasks' || c.kind === 'stocks') : [];   // «كنبة»: every card of the row takes the focus (4.4: OK opens its place in «بطاقاتك», held it moves)
+const liveCards = () => COUCH && !HERO ? CARDS : CONFIG.widget && CONFIG.live ? CARDS.filter(c => ['tasks', 'stocks', 'khatma'].includes(c.kind)) : [];   // «كنبة»: every card of the row takes the focus (4.4: OK opens its place in «بطاقاتك», held it moves)
 function markLive(){
-  liveCards().forEach(c => c.kind === 'stocks' ? c.el.classList.add('tap') : c.kind === 'tasks' && (c.el.classList.add('live'), c.el.insertAdjacentHTML('beforeend', MIC_MARK)));
+  liveCards().forEach(c => c.kind === 'tasks' ? (c.el.classList.add('live'), c.el.insertAdjacentHTML('beforeend', MIC_MARK)) : (c.kind === 'stocks' || !COUCH || HERO) && c.el.classList.add('tap'));   // «كنبة» has a ring of its own for every card
 }
 function setLiveFocus(on, kind = 'tasks'){
   liveCards().forEach(c => c.el.classList.toggle('lf', !!on && c.kind === kind));
@@ -4239,8 +4272,8 @@ function liveRect(kind = 'tasks'){
 
 let FORECAST = [];
 try{ FORECAST = JSON.parse(localStorage.getItem(LS.forecast) || '[]') || []; }catch(e){}
-const PANEL_TITLE = {fasting:'الصيام', countdown:'العدّ التنازلي', album:'ألبوم صوري', today:'يومك', shows:'هذا الأسبوع', prayers:'مواقيت اليوم', nextprayer:'الصلاة القادمة', nextmatch:'مباراة فريقك القادمة', matchday:'مباراة اليوم', livenow:'مباشر الآن', minitable:'جدول الترتيب', nextmatches:'مباريات فرقك القادمة', yesterday:'نتائج أمس', weekend:'نهاية الأسبوع', cuppath:'طريق الكأس', formula:'فورمولا ١', national:'المنتخب', forecast:'الأيام القادمة', hourly:'الساعات القادمة', matches:CONFIG.leagues.length ? 'المباريات' : 'مباريات فرقك', tasks:'المهام', year:'السنة'};
-const LISTS = ['matches', 'stocks', 'tasks', 'shows', 'countdown'];   // the kinds that page through their rows, or leave out the last ones (the countdown)
+const PANEL_TITLE = {fasting:'الصيام', countdown:'العدّ التنازلي', khatma:'ختمة البيت', album:'ألبوم صوري', today:'يومك', shows:'هذا الأسبوع', prayers:'مواقيت اليوم', nextprayer:'الصلاة القادمة', nextmatch:'مباراة فريقك القادمة', matchday:'مباراة اليوم', livenow:'مباشر الآن', minitable:'جدول الترتيب', nextmatches:'مباريات فرقك القادمة', yesterday:'نتائج أمس', weekend:'نهاية الأسبوع', cuppath:'طريق الكأس', formula:'فورمولا ١', national:'المنتخب', forecast:'الأيام القادمة', hourly:'الساعات القادمة', matches:CONFIG.leagues.length ? 'المباريات' : 'مباريات فرقك', tasks:'المهام', year:'السنة'};
+const LISTS = ['matches', 'stocks', 'tasks', 'shows', 'countdown', 'khatma'];   // the kinds that page through their rows, or leave out the last ones (the countdown)
 
 // ---- «يومك» (today): the day in one card
 // occasion. A line with nothing to say is left out.
@@ -4402,6 +4435,7 @@ function drawCard(card, animate, keepSize){
   else if(P === 'album') rows = [albumCard(card)];
   else if(P === 'today'){ const q = todayCard(); paintHd(hd, q.title); rows = q.rows; }
   else if(P === 'countdown') rows = cdRows().slice(0, card.cap || 4);   // too little room: the nearest day stays, the later ones go
+  else if(P === 'khatma') rows = khRows().slice(0, card.cap || 4);
   else if(P === 'fasting'){ const q = fastCard(); paintHd(hd, q.l); rows = [tdRow(q.k, q.v, q.r)].concat(q.x.map(x => tdRow(x.k, x.v))); }
   else if(P === 'tasks') rows = CONFIG.tasks.map(t => `<li class="task"><span>${esc(t)}</span></li>`);
   // 4.4 (a user report): «حديث اليوم» as its own card, so a verse and a hadith can show together; with it beside, «آية…» keeps to the verse
@@ -4609,8 +4643,8 @@ function couchPrayer(){   // the next prayer and the two after it
   const say = x => `${prayerName(x)} ${timeParts(x.h, x.mi).t}`;
   return {next: say(PRAYERS[i]), left: andSplit(untilAdhan(left)), short: (left > 60 && left % 60 >= 1 ? '' : 'بعد ') + shortHM(Math.max(60, Math.round(left * 60))), after: [1, 2].map(k => say(PRAYERS[(i + k) % n]))};
 }
-// a card's small picture, in the place of its two lines: {a: how much of the day has passed, c}, {l: the closes from 0 to 100, u: up, c}, {h: [[hour, degrees]…]}; c: its few words.
-// The launcher draws the same three from the same numbers (CardFace.figure)
+// a card's small picture, in the place of its two lines: {a: how much of the day has passed, c}, {l: the closes from 0 to 100, u: up, c}, {h: [[hour, degrees]…]}, {r: how many of the thirty parts, c}; c: its few words.
+// The launcher draws the same ones from the same numbers (CardFace.figure)
 function dayGone(){   // the day of the prayers, from one Fajr to the next
   const f = PRAYERS.find(x => x.key === 'Fajr'), p = riyadhParts();
   return f ? Math.round((p.h * 60 + p.mi - f.h * 60 - f.mi + 1440) % 1440 / 14.4) / 100 : null;
@@ -4618,6 +4652,7 @@ function dayGone(){   // the day of the prayers, from one Fajr to the next
 const figLine = c => { const lo = Math.min(...c), hi = Math.max(...c), n = Math.min(c.length, 24); return Array.from({length: n}, (_, i) => Math.round((c[Math.round(i * (c.length - 1) / (n - 1))] - lo) / (hi - lo || 1) * 100)); };
 function couchFig(g){
   const cap = g.c ? `<i dir="auto">${esc(g.c)}</i>` : '';
+  if(g.r >= 0) return `<section class="cfg rg">${cap}${khRing(g.r)}</section>`;
   if(g.h) return `<section class="cfg hrs">${g.h.map(([h, t]) => `<i>${esc(h)}</i><b>${esc(t)}</b>`).join('')}</section>`;
   if(g.l) return `<section class="cfg ln${g.u ? '' : ' dw'}"><svg viewBox="0 0 160 40"><path d="M${g.l.map((y, i) => (2 + i * 156 / (g.l.length - 1)).toFixed(1) + ' ' + (37 - y * .34).toFixed(1)).join('L')}"/></svg>${cap}</section>`;
   const at = f => { const a = (-144.9 + 109.8 * f) * Math.PI / 180; return [100 + 110 * Math.cos(a), 131.25 + 110 * Math.sin(a)].map(v => v.toFixed(1)).join(' '); }, m = at(g.a), [x, y] = m.split(' ');
@@ -4659,6 +4694,7 @@ function couchForm(c){
   }
   if(P === 'fasting') return fastCard();
   if(P === 'countdown'){ const x = countdownList()[0]; return {l: x.name, m: cdWhen(x), bar: cdLine(x), s: !x.n ? [] : x.hy ? [ar(x.hy)] : [cdDate(x), x.moon ? OCC_TEXT.expected : '']}; }
+  if(P === 'khatma'){ const f = khWords(); return {l, m: f.m, s: f.w && !f.n ? [] : f.s, g: {r: f.n, c: f.w ? '' : f.s[0]}}; }
   if(P === 'tasks') return {l, m: li.textContent.trim(), s: CONFIG.tasks.length > 1 ? [qty(CONFIG.tasks.length, UNIT.task)] : []};
   if(P === 'shows') return {l, m: txt(li, 'span'), s: [txt(li, '.ep'), txt(li, '.dt')]};
   if(P === 'today'){ const x = c.ul.children[c.page % c.ul.children.length]; return {l: txt(x, '.k'), m: txt(x, '.v').replace(SEP, ' '), s: andSplit(txt(x, '.r'))}; }
@@ -4705,7 +4741,7 @@ function couchCards(){
     for(let k = 0; k < 14; k++){
       let f;
       try{ f = couchForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'ما فيه بيانات الحين', s: []}; }
-      if(BIG) f = CARDS.indexOf(c) ? couchFact(c, f) : Object.assign({}, f, {em: (f.s || []).filter(Boolean).slice(0, 2).join(' '), s: [], g: null});
+      if(BIG) f = CARDS.indexOf(c) ? couchFact(c, f) : Object.assign({}, f, {em: (f.s || []).filter(Boolean).slice(0, 2).join(' '), s: [], g: f.g && f.g.r >= 0 ? {r: f.g.r, c: ''} : null});   // the ring of «ختمة البيت» stays: it is the card
       const s = (f.s || []).filter(Boolean).slice(0, 2);
       const html = `<li class="cf"><div class="cfa"><div class="cfl" dir="auto">${esc(f.l)}</div><div class="cfm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}${f.em && !f.t ? `<em dir="auto">${esc(f.em)}</em>` : ''}</div>${f.bar || ''}</div>${f.g || s.length ? `<div class="cfs">${f.g ? couchFig(f.g) : couchSides(s)}</div>` : ''}</li>`;
       if(!setHTML(c.out, html) && c.fitW === wide(c) && c.fitted) break;
@@ -4797,7 +4833,8 @@ function heroForm(c){
     out.l = x.name + (x.hy ? ' ' + ar(x.hy) : '');
     out.s = x.n ? [cdLong(x), x.moon ? OCC_TEXT.expected : ''] : [];
     out.x = more.slice(0, 3).map(y => ({k: y.name, v: cdWhen(y)}));
-  }else if(P === 'fasting') out.x = fastCard().x;
+  }else if(P === 'khatma'){ const w = khWords(); out.s = w.s; out.ring = w.n; out.x = w.x; }
+  else if(P === 'fasting') out.x = fastCard().x;
   else if(P === 'tasks') out.s = CONFIG.tasks.slice(1, 3);
   else if(P === 'today'){ out.l = PANEL_TITLE.today; out.m = txt(rows[0], '.v').replace(SEP, ' ') || f.m; out.s = [txt(rows[0], '.r')]; out.x = rows.slice(1, 5).map(li => ({k: txt(li, '.k'), v: txt(li, '.v')})); }
   else if(P === 'shows') out.x = rows.slice(1, 4).map(li => ({k: txt(li, '.dt') || txt(li, '.ep'), v: txt(li, 'span')}));
@@ -4855,7 +4892,7 @@ function heroCards(){
     let f;
     try{ f = heroForm(c); }catch(e){ f = {l: PANEL_TITLE[c.eff] || '', m: 'ما فيه بيانات الحين', s: [], x: []}; }
     const s = f.s.filter(Boolean).join(HDOT), x = f.x.filter(p => p && p.k && p.v).slice(0, 5);
-    const html = `<li class="hf"><div class="hl" dir="auto">${heroText(f.l)}</div><div class="hm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}</div>`
+    const html = `<li class="hf${f.ring >= 0 ? ' rg' : ''}">${f.ring >= 0 ? khRing(f.ring) : ''}<div class="hl" dir="auto">${heroText(f.l)}</div><div class="hm${f.t ? ' txt' : ''}${f.q ? ' quran' : ''}" dir="${f.t ? 'rtl' : 'auto'}">${f.h || esc(f.m)}</div>`
       + (s ? `<div class="hs" dir="${hdir(s)}">${heroText(s)}${f.line ? couchFig(Object.assign({}, f.line, {c: ''})) : ''}</div>` : '') + (f.bar || '') + (x.length ? `<div class="hx">${x.map(p => `<div${p.on ? ' class="on"' : ''}><span dir="${hdir(p.k)}">${esc(p.k)}</span><b dir="${hdir(p.v)}">${esc(p.v)}</b></div>`).join('')}</div>` : '') + '</li>';
     if(!setHTML(c.out, html) && c.fitW === innerWidth && c.fitted) return;
     if(!c.el.offsetParent){ c.fitted = false; return; }
@@ -4869,7 +4906,7 @@ function heroCards(){
 }
 // the largest size at which every word is inside: the headline 84 to 56 on one line, its short names, then two lines; the pairs that do not fit are left out from the end, never cut
 function heroFit(li, f, floor = 34){
-  const m = li.querySelector('.hm'), s = li.querySelector('.hs'), x = li.querySelector('.hx'), W = li.clientWidth, set = (k, v) => li.style.setProperty(k, v);
+  const m = li.querySelector('.hm'), s = li.querySelector('.hs'), x = li.querySelector('.hx'), W = (li.classList.contains('rg') ? li.querySelector('.hl') : li).clientWidth, set = (k, v) => li.style.setProperty(k, v);
   const tall = () => li.scrollHeight <= innerHeight + .5, step = (hi, lo, by = 4) => { for(let z = hi; z >= lo; z -= by){ set('--hm', z); if(m.scrollWidth <= W + .5 && tall()) return true; } return false; };
   if(s) for(let z = 30; z >= 24; z -= 2){ set('--hs', z); if(s.scrollWidth <= W + .5) break; }
   if(s && s.scrollWidth > W + .5){ s.classList.add('two'); if(s.scrollWidth > W + .5) s.classList.add('brk'); }

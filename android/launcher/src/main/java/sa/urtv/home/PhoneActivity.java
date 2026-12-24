@@ -47,6 +47,9 @@ public class PhoneActivity extends Activity implements PrivateScreen {
     /** 4.5 from «وضع الضيوف»: the QR and the address open the page where its Wi-Fi is typed (/g), which pairs the same way */
     static final String EXTRA_GUESTS = "guests";
     private boolean guests;
+    /** 4.5 «ختمة البيت»: the code opens its page on the phone */
+    static final String EXTRA_KHATMA = "khatma";
+    private boolean khatma;
     private boolean asking;      // the PIN keypad for «محفظتي» is on the screen
 
     private PhoneControl control;
@@ -70,6 +73,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
         portfolio = getIntent().getBooleanExtra(EXTRA_PORTFOLIO, false);
         backup = getIntent().getBooleanExtra(EXTRA_BACKUP, false);
         guests = getIntent().getBooleanExtra(EXTRA_GUESTS, false);
+        khatma = getIntent().getBooleanExtra(EXTRA_KHATMA, false);
         control.setOnSessionEnd(Portfolio::closeEditing);   // a phone revoked, logged out or control stopped: «محفظتي»'s window closes
         control.setPinGate(new sa.urtv.home.phone.PinStoreGate(Parental.pin(this), System::currentTimeMillis));   // with a family PIN, the phone's changes ask for it (same lockout as the TV's keypad)
         ScrollView scroll = new ScrollView(this);
@@ -227,7 +231,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
                 LinearLayout info = new LinearLayout(this);
                 info.setOrientation(LinearLayout.VERTICAL);
                 info.addView(text(S.t("افتح هذا العنوان في متصفح الجوال"), 15, "Regular", DIM, Dir.start()), right(dp(6)));
-                info.addView(boxed(ltr(control.address() + (portfolioShown() ? "/m" : backup ? "/b" : guests ? "/g" : "/p")), 28, GOLD, 0f), right(dp(14)));
+                info.addView(boxed(ltr(control.address() + (portfolioShown() ? "/m" : backup ? "/b" : guests ? "/g" : khatma ? "/k" : "/p")), 28, GOLD, 0f), right(dp(14)));
                 info.addView(text(S.t("واكتب هذا الرمز"), 15, "Regular", DIM, Dir.start()), right(dp(6)));
                 info.addView(boxed(ltr(spaced(o.code)), 48, TEXT, 0.08f), right(dp(8)));
                 countdown = text("", 13, "Regular", DIM, Dir.start());
@@ -239,7 +243,7 @@ public class PhoneActivity extends Activity implements PrivateScreen {
                 qrCol.setGravity(Gravity.CENTER_HORIZONTAL);
                 qrCol.addView(text(S.t("أو امسح الرمز بكاميرا الجوال"), 15, "Regular", DIM, Gravity.CENTER), new LinearLayout.LayoutParams(-1, -2));
                 QrView qr = new QrView(this);
-                qr.setCode(QrCode.encode(portfolioShown() ? control.pairUrl(o).replace("/p#", "/m#") : backup ? control.pairUrl(o).replace("/p#", "/b#") : guests ? control.pairUrl(o).replace("/p#", "/g#") : control.pairUrl(o)));
+                qr.setCode(QrCode.encode(portfolioShown() ? control.pairUrl(o).replace("/p#", "/m#") : backup ? control.pairUrl(o).replace("/p#", "/b#") : guests ? control.pairUrl(o).replace("/p#", "/g#") : khatma ? control.pairUrl(o).replace("/p#", "/k#") : control.pairUrl(o)));
                 LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(dp(240), dp(240));
                 qp.topMargin = dp(8);
                 qrCol.addView(qr, qp);

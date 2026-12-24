@@ -1008,6 +1008,9 @@ public class SettingsActivity extends Activity {
         // 4.5 «وضع الضيوف»: the home's own page (its switch, the guests' Wi-Fi); it asks for the PIN itself
         row("وضع الضيوف", GuestsMask.on(this) ? "مفعّل، وأشياءك مخفية لين يروحون" : "ترحيب لضيوفك، وأشياءك تختفي لين يروحون", R.drawable.ic_guests,
             new Runnable() { public void run() { openHomePage("GuestsActivity"); } });
+        // 4.5 «ختمة البيت»: the home's own page; the parts and the names are kept here (KhatmaStore), and changed there and from the phones
+        row("ختمة البيت", "ثلاثين جزء يتقاسمها أهل البيت، من التلفزيون ومن الجوال", R.drawable.ic_khatma,
+            new Runnable() { public void run() { openHomePage("KhatmaActivity"); } });
         row("الرقابة الأبوية", "رمز يقفل التطبيقات والإعدادات، ووضع الأطفال", R.drawable.ic_lock,
             new Runnable() { public void run() { openParental(); } });
         row("تصفية المواقع", "تفعيل أو إيقاف، ويرجع الإعداد القديم تلقائياً", R.drawable.ic_eye,

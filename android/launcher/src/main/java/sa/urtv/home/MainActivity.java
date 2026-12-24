@@ -1171,6 +1171,7 @@ public class MainActivity extends Activity {
             @Override public void markets() {   // OK on the stocks card: «الأسواق» («محفظتي» there has its own lock)
                 if (!cleanShown) launch(new Intent(MainActivity.this, MarketsActivity.class));   // «الوضع البسيط»: no way into the markets page
             }
+            @Override public void khatma() { if (!cleanShown) khatmaPage(); }   // OK on «ختمة البيت»: its page
             @Override public void turned() { wireFocus(); }   // «كنبة»: another card has its turn: the arrows lead to the cards that show
             @Override public void lost() { if (isDestroyed()) return; View to = dockCards.isEmpty() ? upPill() : dockCards.get(0); if (to != null) to.requestFocus(); }   // «tvOS»: the card that had the focus is gone
             @Override public void place(int at) { openCards(at); }
@@ -1403,7 +1404,7 @@ public class MainActivity extends Activity {
     private EidHome.Host eidHost() {
         return new EidHome.Host() {
             @Override public boolean free(boolean came) {   // {@code came}: the home is just coming to the front, its window has no focus yet; later, no focus is a question or a list over it
-                return resumed && !cleanShown && edit == null && appsEdit == null && !adhan() && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHook.setupRunning() && (came || hasWindowFocus());
+                return resumed && !cleanShown && !watchUp() && edit == null && appsEdit == null && !adhan() && !KickoffOverlay.showing() && !sa.urtv.home.setup.SetupHook.setupRunning() && (came || hasWindowFocus());
             }
             @Override public boolean adhan() { return NowPlaying.adhanLive(); }
             @Override public boolean kids() { return Parental.state(MainActivity.this).kids; }
@@ -1448,6 +1449,7 @@ public class MainActivity extends Activity {
         }
         if (!over && !way) return;
         if (watch == null) {
+            if (eidUp()) eid.aside();   // one full page at a time: the children's moon goes before the greeting
             watchOver = over;
             watch = new WatchOver(this, new WatchOver.Host() {
                 @Override public void first() { if (watchOver) SleepTimer.turnOff(MainActivity.this); else watchOn(); }
@@ -1526,6 +1528,20 @@ public class MainActivity extends Activity {
                 .answer(S.t("إيه، راحوا"), () -> { guestsGone(); return true; })
                 .answer(S.t("باقي عندنا ضيوف"), null).safe().show();
     }
+
+    /** 4.5 «ختمة البيت»: its thirtieth part was read from a phone: the page of its end once, while the home itself is in front with nothing over it; seen there, the settings app remembers it */
+    private void khatmaEnd(ConfigSnapshot cfg) {
+        if (!KhatmaCall.unseen(cfg.fragment)) { khatmaSaid = false; return; }
+        if (khatmaSaid || !resumed || cleanShown || guests != null || LightStart.on() || !hasWindowFocus() || NowPlaying.adhanLive() || KickoffOverlay.showing() || KidsNow.on(this)) return;
+        khatmaSaid = true;
+        khatmaPage();
+    }
+
+    /** for everybody in the house: no family lock here; the listening and the phone's code have theirs on the page */
+    private void khatmaPage() {
+        launch(new Intent(this, KhatmaActivity.class));
+    }
+    private static boolean khatmaSaid;   // once, even when the settings app could not keep that it was seen
 
     /**
      * The WebView's box for that many cards, in pixels. One card is the size it always was. Two or three need room: a pair is
@@ -6136,6 +6152,7 @@ public class MainActivity extends Activity {
             askGuestsGone(ZoneFix.zone(tz));
         }
         if (eid != null) eid.tick(cfg, now, tz);
+        khatmaEnd(cfg);
         if (stage() != null) couchMinute(cfg); else sceneTick(cfg);
         if (photoGlass != null) photoGlass.soft(nightOn ? NightPics.INK : 0);
         if (nightGen >= 0) { if (!scenesOn && nightGen == wallGen && wallFront != null) nextWallpaper(); nightGen = -1; }   // it turned and nothing asked for the other photos yet
