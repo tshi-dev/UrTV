@@ -64,7 +64,7 @@ bridge = body(code(SAVER / "NowPlayingBridge.java"), "public String eidName()")
 check("the name is asked of the bridge, none while there are guests", "GuestsMask.on(app) ? \"\"" in bridge and "greetingName()" in bridge, bridge)
 frag = body(code(SAVER / "Prefs.java"), "String fragment(")
 check("and is in no address", "greetingName" not in frag and "eidName" not in frag and "UrtvNative.eidName()" in eid_js and not re.search(r"_Q\.get\('eidname", eid_js))
-check("the page's own script is read only beside the page of its build, and by the days", "EID_BUILD:__BUILD__:" in eid_js and "besideJs('eid', 'EID_BUILD:'" in page and "mark + stamp + ':'" in page)
+check("the page's own script is read only beside the page of its build, and by the days", "EID_BUILD:__BUILD__:" in eid_js and "loadPart('eid', " in page and "part.toUpperCase() + '_BUILD:'" in page and "includes(mark)" in page)
 
 # ---- guests, kids, a light start, the adhan
 check("a guest is greeted without the family's name", 'Guests.on(c) ? "" : cfg.greetingName' in body(home, "static EidScreen.Words words("))

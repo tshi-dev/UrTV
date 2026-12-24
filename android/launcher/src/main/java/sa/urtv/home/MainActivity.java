@@ -544,6 +544,7 @@ public class MainActivity extends Activity {
         if (cleanAsked) return;   // (here: onPause takes the receiver off)
         ConfigSnapshot.expire(); AskOnce.PACKAGES.forget();   // 4.4 speed 6, 7: a return asks once, fresh, and all share it
         if (appsStale) { appsStale = false; buildApps(); }   // an app was installed, removed or the favourites changed while another app was in front
+        if (iftar != null) iftar.resume();
         updateClock();
         updateNowPlaying();
         homeCard.refresh();
@@ -588,6 +589,7 @@ public class MainActivity extends Activity {
             overlayOnScreen = false;
         }
         noticeOnScreen = null;   // 4.3.3: a notice was seen on this visit; it does not come back
+        if (iftar != null) iftar.pause();
         if (couch != null) couch.stop();
         if (tv != null) tv.stop();
         if (sceneHome != null) sceneHome.stop();   // no timer and no fade while another screen is in front
@@ -647,6 +649,7 @@ public class MainActivity extends Activity {
     /** nothing on the screen is on its way: a picture taken in the middle of a change would stand for the finished home for ten minutes */
     private boolean snapSettled() {
         if (eidUp()) return false;   // the home's last picture is of the home, not of a greeting over it
+        if (iftarUp()) return false;   // 4.5: the next cold start does not open on yesterday's iftar
         boolean back = stage() != null && (scenesOn || !ownSettled()) ? ownSettled() : scenesOn && sceneHome != null ? sceneHome.settled() : wallFront.getDrawable() != null && wallFront.getAlpha() >= 1f;   // the fade is over
         return WallFirstFrame.snapshotSettled(homeLook != null && homeLook.busy() || snapGoing != null && snapGoing.getParent() != null, back, homeCard.settled(), sideCards == null || sideCards.settled(),
                 appsSettled() && simpleDrawn == simpleAsked && prayerDrawn == prayerAsked, ownSettings().equals(drawnWith));
@@ -932,7 +935,7 @@ public class MainActivity extends Activity {
 
     /** 4.4 beta 4 SideCards: the screensaver's settings read on the loader, the column placed (or taken away) on the UI thread */
     private void refreshSideCards() {
-        if (cleanShown || guestsUp() || eidUp() || watchUp()) { if (sideCards != null) sideCards.drop(); return; }   // review F122: «الوضع البسيط» is bare: no side cards
+        if (cleanShown || guestsUp() || eidUp() || watchUp() || iftarUp()) { if (sideCards != null) sideCards.drop(); return; }   // review F122: «الوضع البسيط» is bare: no side cards
         if (stage() != null) { if (sideCards != null) sideCards.drop(); return; }   // LAYOUT.md §10: «كنبة» has one row of cards, no side column
         if (sideCards == null) sideCards = new SideCards(this, (android.view.ViewGroup) findViewById(android.R.id.content), () -> homeCard == null ? -1 : homeCard.stripTop(), () -> scroll == null ? 0 : scroll.getScrollY(), this::pillBarBottom, this::dockTopInWindow);
         final SideCards side = sideCards;
@@ -940,7 +943,7 @@ public class MainActivity extends Activity {
         final int asked = side.ask();
         tvLoader.execute(() -> {   // R-717: not the apps' thread: a screensaver that does not answer kept the row empty
             final String u = side.read();
-            runOnUiThread(() -> { if (stage() != null || cleanShown || guestsUp() || eidUp() || watchUp()) side.drop();   // «كنبة» or «الوضع البسيط» came while the settings were read: a late answer never puts the column over them
+            runOnUiThread(() -> { if (stage() != null || cleanShown || guestsUp() || eidUp() || watchUp() || iftarUp()) side.drop();   // «كنبة» or «الوضع البسيط» came while the settings were read: a late answer never puts the column over them
                 else if (!isFinishing() && !isDestroyed() && resumed) side.show(u == null || homeCard == null ? u : homeCard.glassed(u)); side.answered(asked); if (homeCard != null) homeCard.fit(); });   // the strip beside the column or across (HomeGrid.strip)   // never after onPause (it resumes the page's timers)
         });
     }
@@ -949,6 +952,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         if (safeRedirect) { super.onDestroy(); return; }   // nothing of the screen was made (CrashLoop)
         if (sideCards != null) sideCards.drop();
+        if (iftar != null) iftar.destroy();
         unregisterReceiver(packages);
         CleanMode.listen(this, simpleChanged, false);
         Guests.listen(this, guestsChanged, false);
@@ -1024,6 +1028,7 @@ public class MainActivity extends Activity {
         settingsKeyRequested(intent);   // the Settings key outside the home, when the TV's settings need the PIN
         keyAppRequested(intent);   // «أزرار الريموت» over another app, when the button's app needs the PIN
         keyTargetRequested(intent);   // 4.4: a taught button that opens one of our screens
+        if (iftar != null) iftar.home();   // 4.5: Home is the home: the iftar's screen is closed for this evening
         if (guests != null && guestsAside) guestsFront(true);   // «وضع الضيوف»: Home is the guests' screen
         if (eidUp()) eid.aside();   // «العيد»: Home pressed at the greeting is the home itself
         if (watch != null && watchAside) { watchAside = false; watchLook(false); }   // «وقت المشاهدة»: Home is the moon's page while the time is over
@@ -1327,8 +1332,31 @@ public class MainActivity extends Activity {
                 return at[1];
             }
         });
+        iftar = new IftarHome(this, root, clockReads, iftarHost(root));   // 4.5 «رمضان في البيت»
         if (guests != null) guestsFront(true);
         return root;
+    }
+
+    // ---- 4.5 «رمضان في البيت» (IftarHome, IftarPlan, IftarScreen): the iftar's countdown over this home for some minutes of a Ramadan evening; what is under it stays as it was
+    private IftarHome iftar;
+
+    private boolean iftarUp() { return iftar != null && iftar.up(); }
+
+    private IftarHome.Host iftarHost(final FrameLayout root) {
+        return new IftarHome.Host() {
+            @Override public boolean free() { return hasWindowFocus() && edit == null && appsEdit == null && lookPreview == null && snapOverlay == null && guestsAsk == null; }
+            @Override public int place() { return root.indexOfChild(adhanBar); }
+            @Override public void cover(boolean up) {
+                scroll.setAlpha(up ? 0f : 1f);   // not drawn, and its focus and its place are kept
+                scroll.setImportantForAccessibility(up ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+                refreshSideCards();
+                updateHomeNudge(false);
+                if (lastCfg != null) updateAdhanBar(lastCfg);
+            }
+            @Override public boolean canOpen() { return getResources().getBoolean(R.bool.show_listening) && !Parental.state(MainActivity.this).kids; }
+            @Override public void wird(int surah) { launchGuarded(ParentalPolicy.PILL_LISTEN, sa.urtv.home.tilawah.SurahActivity.at(MainActivity.this, surah), "تلاوة وأذان"); }
+            @Override public Typeface font(String name) { return MainActivity.this.font(name); }
+        };
     }
 
     // ---- 4.5 «وضع الضيوف» (Guests, GuestsRule, GuestsScreen): while it is on this home is built with the guests' screen over it, and what is under it is the home as ConfigSnapshot
@@ -4040,6 +4068,7 @@ public class MainActivity extends Activity {
     /** as the home comes to the front: show or hide the bar; {@code takeFocus} puts the focus on it the first time it appears (after the home has laid out and put its own focus), so OK is all it takes */
     private void updateHomeNudge(boolean takeFocus) {
         if (nudge == null) return;
+        if (iftarUp()) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // 4.5: the iftar's screen is over the home
         if (cleanShown || guests != null) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // «الوضع البسيط»: no notices; «وضع الضيوف»: they are for the owner, and are said when the guests have left
         if (eidUp()) { nudge.setVisibility(View.GONE); wireNudge(); return; }   // «العيد»: said when the greeting has gone
         if (edit != null) { nudge.setVisibility(View.GONE); return; }   // the favourites are being arranged
@@ -6257,13 +6286,14 @@ public class MainActivity extends Activity {
         applyCenterPill();   // kids mode may have been turned on or off, or the button hidden
         sa.urtv.home.tilawah.AdhanSync.onConfig(this, cfg.placeFragment(), cfg.placeTicket());   // «تعديل وقت الصلاة» changed on the TV: the alarm follows
         updateSleepPill();
+        if (iftar != null) iftar.tick(cfg);   // 4.5 «رمضان في البيت»
         applyClean();   // «الوضع البسيط» (a mask over what the settings above just applied)
         drawnWith = ownSettings();
     }
 
     /** Once a minute with the clock: the bar before the adhan shows in the last 10 minutes, and until the iqama. */
     private void updateAdhanBar(ConfigSnapshot cfg) {
-        String words = cfg.partOff("prayer") ? null : AdhanBar.text(this, cfg);   // 4.4 «أجزاء UrTV»: no prayer part, no bar
+        String words = cfg.partOff("prayer") || iftar != null && iftar.counts() && !NowPlaying.adhanLive() ? null : AdhanBar.text(this, cfg);   // 4.4 «أجزاء UrTV»: no prayer part, no bar
         int was = adhanBar.getVisibility(), now = words == null ? View.GONE : View.VISIBLE;
         adhanBar.setVisibility(now);
         View f = getCurrentFocus();   // the bar came (or went) while the apps page's first row is up: the page makes room under it (or takes it back)
@@ -7451,6 +7481,7 @@ public class MainActivity extends Activity {
         // while the adhan plays: OK on its bar stops it, and with «إيقاف الأذان بأي زر» any key does; that press is consumed whole
         if (adhanTakes(e)) return true;
         if (reminder != null && reminder.key(e)) return true;   // a reminder's card is up: the first press is the card's
+        if (iftar != null && iftar.key(e)) return true;   // 4.5: the iftar's screen has the arrows, OK and Back while it is up
         if (cardKey(e)) return true;   // «كنبة»: a card is in the hand
         if (upEarly(e)) return true;   // «كنبة»: ▲ before the cards are there
         if (tv != null) homeCard.keyed();   // «tvOS»: a pressed key gives the card another whole turn

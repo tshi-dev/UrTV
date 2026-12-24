@@ -27,7 +27,7 @@ final class CardKeys {
             return true;
         }
         asked = web;
-        web.evaluateJavascript("!!(window.reminderKey&&reminderKey('" + (r == ReminderKeys.OK ? "ok" : r == ReminderKeys.MOVE ? "move" : "away") + "'))", v -> {
+        web.evaluateJavascript("!!(window.reminderKey&&reminderKey('" + (r == ReminderKeys.OK ? "ok" : r == ReminderKeys.MOVE ? "move" : e.getKeyCode() == KeyEvent.KEYCODE_BACK ? "back" : "away") + "'))", v -> {
             if (asked != web) return;   // passed already, or another page's
             asked = null;
             if ("true".equals(v)) return;

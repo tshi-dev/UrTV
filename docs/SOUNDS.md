@@ -41,6 +41,11 @@ Together 116985 bytes (the limit is 250 KB, `tests/game_sounds_test.py`).
 - **Silent on a wrong answer** in «الأسرع», «من قالها؟», the question games and the party games.
 - The four tones of `QuizSound` stay where no effect fits: the clock's tick, the pass in dominoes, the points and the end. They keep every rule above, in every game: only `GameSounds.tone` plays them (`GameActivity.play`).
 
+## The iftar cannon (4.5)
+`android/launcher/src/main/res/raw/iftar_cannon.ogg`, made from nothing by `.github/tools/make_iftar_cannon.py`: a soft, far boom. 2.5 seconds, peak -14 dBFS, its loudest 100 ms
+about -23 dBFS RMS, silent by 2.4 s (`tests/iftar_cannon_test.py` measures the file itself). It is not a game's sound and `GameSounds` never plays it: only `tilawah/MusicService`
+does, once an evening in Ramadan, just before a Maghrib adhan that sounds, at that adhan's own volume (`IftarPlan.cannon`, `IftarCannon`).
+
 ## Recordings (none yet)
 A person's voice is not an effect: it has its own folder, `assets/recordings/`, one mp3 file each. The app shows no sound button until the file is there.
 - `waseela.mp3`: «دعاء الوسيلة», the button on its card after the adhan (the screensaver and the home).

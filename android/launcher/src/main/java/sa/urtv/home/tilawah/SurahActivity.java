@@ -22,17 +22,15 @@ public class SurahActivity extends Activity {
     /** 4.5 «ختمة البيت»: the surah the focus starts on */
     private static final String EXTRA_SURAH = "surah";
 
-    /** the surahs of the person's own reciter (the first one before any was chosen), with the focus on this one: where a part of the family's khatma begins */
-    public static Intent at(Context c, int surah) {
-        Catalog all = Catalog.get(c);
-        String mine = new Prefs(c).reciter();
-        int index = 0;
-        for (int i = 0; i < all.reciters.size(); i++) if (all.reciters.get(i).id.equals(mine)) index = i;
-        return new Intent(c, SurahActivity.class).putExtra("reciter", index).putExtra(EXTRA_SURAH, surah);
-    }
-
     /** a surah's name in the TV's language; reads the app's own list the first time: not on the UI thread */
     public static String surah(Context c, int n) { return Catalog.get(c).surahName(n); }
+
+    /** 4.5 «ورد اليوم» (the iftar's screen) and a part of the family's khatma: this page at a surah, with the reciter of last time, else the first; the main page when there is none */
+    public static Intent at(android.content.Context c, int surah) {
+        Catalog cat = Catalog.get(c);
+        int i = Math.max(0, cat.reciterIndex(new Prefs(c).reciter()));
+        return i >= cat.reciters.size() ? new Intent(c, MainActivity.class) : new Intent(c, SurahActivity.class).putExtra("reciter", i).putExtra(EXTRA_SURAH, surah);
+    }
 
     private Catalog cat;
     private Catalog.Reciter reciter;

@@ -813,6 +813,16 @@ final class Prefs {
     int adhanLead() { return sp.getInt("adhanLead", 10) == 15 ? 15 : 10; }
     void setAdhanLead(int v) { sp.edit().putInt("adhanLead", v == 15 ? 15 : 10).apply(); }
 
+    /** 4.5 «رمضان في البيت» (IftarSetting): the iftar's countdown before Maghrib in Ramadan (15 minutes; 0 off), its cannon (on), the one before the imsak (off), and the mosque's taraweeh time ("" after Isha) */
+    int iftarLead() { return IftarSetting.kept(sp.getInt("iftarLead", IftarSetting.LEAD), IftarSetting.LEADS, IftarSetting.LEAD); }
+    void setIftarLead(int v) { sp.edit().putInt("iftarLead", v).apply(); }
+    boolean iftarCannon() { return sp.getBoolean("iftarCannon", true); }
+    void setIftarCannon(boolean v) { sp.edit().putBoolean("iftarCannon", v).apply(); }
+    int suhoorLead() { return IftarSetting.kept(sp.getInt("suhoorLead", 0), IftarSetting.SUHOORS, 0); }
+    void setSuhoorLead(int v) { sp.edit().putInt("suhoorLead", v).apply(); }
+    String taraweehAt() { String v = IftarSetting.taraweeh(sp.getString("taraweehAt", "")); return v == null ? "" : v; }
+    void setTaraweehAt(String v) { sp.edit().putString("taraweehAt", v).apply(); }
+
     /** From PR #28, each off by default and sent to the page only when on: the sunrise after Fajr in the bottom-right panel (#sunrise=1),
      *  the bar of the time between two prayers under it (#prayerbar=1), and the humidity and wind at the top left (#wxmore=1). */
     boolean sunrise() { return sp.getBoolean("sunrise", false); }
@@ -1097,6 +1107,7 @@ final class Prefs {
             + (homeRows() ? "" : "&rows=0")   // 4.4 «صفوف تحت المفضلة» off: only then, so the page's address is as before
             + "&design=" + design() + "&bar=" + bar() + "&barat=" + barAt() + "&wx=" + wxAt()
             + "&adhanbar=" + (adhanBar() ? "1" : "0") + (adhanLead() == 15 ? "&adhanlead=15" : "")
+            + IftarSetting.fragment(cityChosen(), iftarLead(), iftarCannon(), suhoorLead(), taraweehAt())   // 4.5 «رمضان في البيت»
             + "&yearstrip=" + (yearStrip() ? "1" : "0")
             + ("off".equals(nightLine()) ? "" : "&nline=" + nightLine()) + (duaAdhan() ? "&duaadhan=1" : "") + (matchBig() ? "&mbig=1" : "")   // 4.4: each only when it is on
             + ("off".equals(goldCard()) ? "" : "&gold=" + goldCard() + "&goldcc=" + Uri.encode(cityCountry()))   // the gram in the city's own currency

@@ -338,8 +338,12 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     static void adhan(Context c, int voice, String name, int previewSeconds) { adhan(c, voice, name, previewSeconds, -1); }
 
     /** `prayer`: PrayerTimes' number of the prayer this adhan is for (the bars name it), -1 when none */
-    static void adhan(Context c, int voice, String name, int previewSeconds, int prayer) {
+    static void adhan(Context c, int voice, String name, int previewSeconds, int prayer) { adhan(c, voice, name, previewSeconds, prayer, false); }
+
+    /** `cannon`: 4.5, the iftar's cannon goes before it (RamadanDay.cannon decided) */
+    static void adhan(Context c, int voice, String name, int previewSeconds, int prayer, boolean cannon) {
         start(c, intent(c, ACTION_PLAY_ADHAN)
+                .putExtra("cannon", cannon)
                 .putExtra("prayer", prayer)
                 .putExtra(EXTRA_VOICE, voice)
                 .putExtra(EXTRA_SECONDS, previewSeconds)
@@ -415,6 +419,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         // every entry point may come from startForegroundService(): be foreground within 5 s
         foreground();
 
+        cannonFirst = intent.getBooleanExtra("cannon", false);   // 4.5: only an adhan's own start says it (AdhanReceiver)
         switch (action) {
             case ACTION_PLAY_SURAH: {   // 4.4: a surah heard half way goes on from its place (SurahPlaces); the next surah after an end starts at 0
                 String rid = intent.getStringExtra(EXTRA_RECITER);
@@ -464,6 +469,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             try { ((android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netBack); } catch (RuntimeException ignored) { }
             netBack = null;
         }
+        cannon.drop();
         adhanVolumeBack();
         releasePlayer();
         abandonFocus();
@@ -603,6 +609,8 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     private void playAdhan(int wanted, String name, int previewSeconds, int prayer) {
         final String duaUrl = pendingDua;   // 4.4: set by playDua for this one call only
         pendingDua = null;
+        final boolean withCannon = cannonFirst;   // 4.5: for this one call only
+        cannonFirst = false;
         handler.removeCallbacks(previewStop);
         handler.removeCallbacks(shortTick);
         // the owner's choice (step 28b): a muted TV is unmuted for the adhan and muted again when it ends (adhanVolumeBack, every way the adhan can end).
@@ -620,6 +628,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             // a second dua takes the place of the first, and a preview of another muezzin takes the place of the first preview (it kept playing)
             if (duaNow == null && !adhanPreview) return;
         }
+        cannon.drop();   // what was to start after an earlier one does not
         final boolean gone = OwnAdhan.isOwn(wanted) && !OwnAdhan.existsOf(this, wanted);   // the recording was removed: a numbered voice
         final int voice = gone ? prefs.voice() : wanted;
         int length = previewSeconds == 0 ? AdhanVoices.length(prefs.adhanTakbir(), prefs.adhanShort()) : AdhanVoices.FULL;
@@ -653,6 +662,12 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             updateNotification();
             return;
         }
+        if (withCannon && fireCannon(() -> startAdhan(voice, previewSeconds))) return;
+        startAdhan(voice, previewSeconds);
+    }
+
+    /** the adhan's recording itself, when all the rest is ready for it (playAdhan): at once, or after the cannon */
+    private void startAdhan(final int voice, int previewSeconds) {
         prefs.setLastAdhan(System.currentTimeMillis());   // for `music.sh adhan`; the duplicate guard is the alarm's own (AdhanReceiver)
         File cached = OwnAdhan.isOwn(voice) ? OwnAdhan.fileOf(this, voice) : Adhan.cached(this, voice);
         // the person's own files are always on the TV: nothing to fetch, nothing to retry from the network
@@ -670,6 +685,27 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
             new Thread(() -> Adhan.download(this, voice), "adhan-fetch").start();
         }
         if (previewSeconds > 0) handler.postDelayed(previewStop, previewSeconds * 1000L);
+    }
+
+    // ---- 4.5 «مدفع الإفطار»: one soft boom before the Maghrib adhan in Ramadan, at the adhan's own level
+
+    private boolean cannonFirst;
+    private final IftarCannon cannon = new IftarCannon(new IftarCannon.Clock() {
+        @Override public boolean in(Runnable r, long ms) { return handler.postDelayed(r, ms); }
+        @Override public void cancel(Runnable r) { handler.removeCallbacks(r); }
+    });
+
+    /** False: no cannon now, the adhan starts at once (volume 0, somebody else holds the sound, no player for the file). True: the adhan starts IftarPlan.CANNON_MS from now. */
+    private boolean fireCannon(Runnable adhan) {
+        try {
+            if (audio == null || audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 || !requestFocus()) return false;
+            if (!cannon.fire(new CannonSound(this), adhan, sa.urtv.home.IftarPlan.CANNON_MS)) return false;
+        } catch (RuntimeException | LinkageError e) { cannon.drop(); return false; }
+        Log.i("UrTVAdhan", "iftar cannon");
+        buffering = true;   // the adhan is on its way: nothing of ours starts over it (carryAdhanActive)
+        updateSession();
+        updateNotification();
+        return true;
     }
 
     /**
@@ -711,6 +747,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
     /** A surah or a station picked while the adhan plays: the adhan ends here, and the TV's volume comes back. */
     private void leaveAdhan() {
         if (source != Prefs.SOURCE_ADHAN) return;
+        cannon.drop();
         handler.removeCallbacks(previewStop);
         handler.removeCallbacks(shortTick);
         adhanCutMs = 0;
@@ -726,6 +763,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
 
     private void finishAdhan() {
         Log.i("UrTVAdhan", "adhan stop: tv_muted_now=" + tvMuted());
+        cannon.drop();
         handler.removeCallbacks(previewStop);
         handler.removeCallbacks(shortTick);
         adhanCutMs = 0;
@@ -1292,6 +1330,7 @@ public class MusicService extends Service implements AudioManager.OnAudioFocusCh
         adhanVolumeBack();
         resumeAfterAdhan = false;
         wish.stop();
+        cannon.drop();
         adhanCutMs = 0;
         handler.removeCallbacks(previewStop);
         handler.removeCallbacks(shortTick);

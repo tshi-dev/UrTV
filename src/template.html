@@ -1703,6 +1703,10 @@ const CONFIG = {
   months: _Q.get('months') === 'levant' ? 'levant' : 'default',
   // the slim bar before the adhan: #adhanbar=0 turns it off (anything else = on)
   adhanBar: _Q.get('adhanbar') !== '0',
+  // 4.5 «رمضان في البيت»: the minutes before Maghrib (and before the imsak) the countdown is up in Ramadan, and the mosque's taraweeh; no word: none (an app before 4.5, no city chosen)
+  iftar: [5, 10, 15, 20, 30].includes(+_Q.get('iftar')) ? +_Q.get('iftar') : 0,
+  suhoor: [15, 30, 45, 60].includes(+_Q.get('suhoor')) ? +_Q.get('suhoor') : 0,
+  taraweeh: /^([01]\d|2[0-3]):[0-5]\d$/.test(_Q.get('taraweeh') || '') ? _Q.get('taraweeh') : '',
   adhanLead: _Q.get('adhanlead') === '15' ? 15 : 10,   // 4.4 beta 4: the bar starts 15 minutes before when chosen (10 is the default)
   // «تعديل وقت الصلاة»: #adj=0,2,0,0,-1 = minutes added to الفجر الظهر العصر المغرب العشاء
   // such numbers = none). The sunrise is not a prayer and is never moved. The screensaver sends it only while the setting is on.
@@ -1801,7 +1805,7 @@ if (PARTS_OFF.size) {
   if (partGone(CONFIG.panel)) CONFIG.panel = 'none';
   if (partGone(CONFIG.panel2)) CONFIG.panel2 = 'none';
   CONFIG.cards = CONFIG.cards.filter(k => !partGone(k));
-  if (PARTS_OFF.has('prayer')) { CONFIG.adhanBar = false; CONFIG.prayerBar = false; CONFIG.sunrise = false; CONFIG.duaAdhan = false; CONFIG.nightLine = ''; if (CONFIG.bar === 'prayers') CONFIG.bar = 'none'; }
+  if (PARTS_OFF.has('prayer')) { CONFIG.iftar = CONFIG.suhoor = 0; CONFIG.adhanBar = false; CONFIG.prayerBar = false; CONFIG.sunrise = false; CONFIG.duaAdhan = false; CONFIG.nightLine = ''; if (CONFIG.bar === 'prayers') CONFIG.bar = 'none'; }
   if (PARTS_OFF.has('weather')) { CONFIG.wxAt = 'off'; CONFIG.wxMore = false; if (CONFIG.bar === 'weather') CONFIG.bar = 'none'; if (CONFIG.slot === 'weather') CONFIG.slot = 'none'; }
   if (PARTS_OFF.has('matches')) { CONFIG.football = false; if (CONFIG.slot === 'matches') CONFIG.slot = 'none'; }
   if (PARTS_OFF.has('markets')) { CONFIG.mkBar = false; if (CONFIG.slot === 'markets') CONFIG.slot = 'none'; }
@@ -1827,7 +1831,7 @@ if(CONFIG.clear){
     .replace(/(--fs:)(?:#4B514D|#5E635F)/g, '$1' + ink).replace(/(--fs:)(?:rgba\(255,255,255,\.74\)|#DADCE0)/g, '$1' + dark)
     .replace(/(--dim:)#C3B8A2/g, '$1' + dark).replace(/(^|[^-\w])(color:)#(?:B9AE96|A79C85|9C9279|8F8670|CFC5AD|D8CDB6|E6DCC4|9FB8A8)\b/gi, '$1$2' + dark);
 }
-const SNAP_LOOK = ['citynote', 'cardstyle', 'panel', 'panel2', 'week', 'clocksize', 'clockface', 'adhanbar', 'adhanlead', 'yearstrip', 'national', 'photos', 'adj', 'own', 'ownmode', 'packs', 'ours', 'gap'];
+const SNAP_LOOK = ['citynote', 'cardstyle', 'panel', 'panel2', 'week', 'clocksize', 'clockface', 'adhanbar', 'adhanlead', 'iftar', 'suhoor', 'taraweeh', 'yearstrip', 'national', 'photos', 'adj', 'own', 'ownmode', 'packs', 'ours', 'gap'];
 function snapLink(){
   return location.hash.replace(/^#/, '').split('&').filter(kv => kv && !SNAP_LOOK.includes(kv.split('=')[0])).join('&');
 }
@@ -2381,11 +2385,13 @@ function adhanLiveText(){
   return (n ? 'أذان ' + n : 'الأذان') + SEP + (ADHAN_LIVE.any ? 'أي زر يوقف الأذان' : 'اختيار: إيقاف الأذان');
 }
 function adhanLiveTick(){
-  if(CONFIG.widget || !(CONFIG.adhanBar || CONFIG.duaAdhan || HANDS) || !(window.UrtvNative && window.UrtvNative.adhan)) return;
+  if(CONFIG.widget || !(CONFIG.adhanBar || CONFIG.duaAdhan || CONFIG.iftar || CONFIG.suhoor || HANDS) || !(window.UrtvNative && window.UrtvNative.adhan)) return;
   // asked every 3 s whenever the app answers (a call to the app's provider, about a millisecond)
   let s = null;
   try{ const raw = window.UrtvNative.adhan(); s = raw ? JSON.parse(raw) : null; }catch(e){}
   ADHAN_HIDE = s && typeof s.hide === 'number' ? s.hide | 0 : 0;
+  if(s && s.iftar_off) IFTAR_SHUT = String(s.iftar_off);   // 4.5: closed on the home
+  if(IFTAR) IFTAR.heard();
   const was = ADHAN_LIVE;
   ADHAN_LIVE = s && s.live && typeof s.prayer === 'number' && isFinite(s.prayer) ? {prayer: +s.prayer, any: !!s.any, name: typeof s.name === 'string' ? s.name.slice(0, 60) : ''} : null;
   if(was && !ADHAN_LIVE && !was.name) DUA_END = {k: was.prayer, at: Date.now()};   // the TV's adhan is over: its dua now
@@ -2395,6 +2401,7 @@ function adhanLiveTick(){
 }
 function adhanBarText(){
   if(!CONFIG.adhanBar) return '';
+  if(IFTAR && IFTAR.counts() && !ADHAN_LIVE) return '';   // 4.5: the big countdown says it
   if(ADHAN_LIVE) return ADHAN_LIVE.name || !adhanHidden(ADHAN_LIVE.prayer) ? adhanLiveText() : '';   // a dua has its own name; an adhan of a prayer that does not show says nothing
   if(!PRAYERS.length) return '';
   const p = riyadhParts(), mins = p.h*60 + p.mi + p.s/60;
@@ -2467,6 +2474,7 @@ function remAct(k){   // k: 0 «تم», 1 snooze
 // a key, from the app (the screensaver) or the browser: ok / move / any other puts the card away
 function reminderKey(k){
   if(DUA_NOW){ duaKey(k); return true; }
+  if(!REM_NOW && IFTAR && IFTAR.up()) return IFTAR.key(k);
   if(!REM_NOW){ remNative('reminderShown', false); return false; }   // no card: the app's mark was a leftover, and the key is its own
   if(k === 'ok') remAct(REM_FOCUS);
   else if(k === 'move') remFocus(1 - REM_FOCUS);
@@ -2483,6 +2491,15 @@ document.addEventListener('keydown', e => {
 }, true);
 document.getElementById('rm-ok').onclick = () => remAct(0);
 document.getElementById('rm-sz').onclick = () => remAct(1);
+
+// ---- 4.5 «رمضان في البيت» (#iftar=15, #suhoor=30, #taraweeh=20:15): the countdown to the iftar. Its code and its look are src/iftar.js (dist/iftar.js), read only in Ramadan; without it nothing shows
+let IFTAR = null, IFTAR_ASKED = 0, IFTAR_SHUT = '';
+function iftarTick(){
+  if(IFTAR) return IFTAR.tick();
+  if(Math.abs(Date.now() - IFTAR_ASKED) < 300000 || hijriOf(hijriAt(new Date())).m !== 9) return;
+  IFTAR_ASKED = Date.now();
+  loadPart('iftar', () => { if(IFTAR) IFTAR.tick(); });
+}
 
 // ---- 4.4 «دعاء الوسيلة» (#duaadhan=1, an idea from 7APTX4869 #68): when the adhan is over, its dua on the reminder's card for a few minutes. The words are
 // the app's own hadith file's (assets/shared/hadith.json, al-Bukhari 614), cut out of it by src/build.py and never typed. After the TV's own adhan
@@ -2681,7 +2698,7 @@ function eidTick(){
   if(!EID_READY || !PAGE_FULL) return;
   const p = riyadhParts(), n = dayNo(p.y, p.mo, p.d), h = houseHijri(n);
   if(EID) EID.tick(p, n);
-  else if((h.m === 9 && h.d > 28 || h.m === 10 && h.d < 4 || h.m === 12 && h.d > 8 && h.d < 14) && EID_HOUR !== p.h){ EID_HOUR = p.h; besideJs('eid', 'EID_BUILD:', () => EID && eidTick()); }   // not there: once more the next hour
+  else if((h.m === 9 && h.d > 28 || h.m === 10 && h.d < 4 || h.m === 12 && h.d > 8 && h.d < 14) && EID_HOUR !== p.h){ EID_HOUR = p.h; loadPart('eid', () => EID && eidTick()); }   // not there: once more the next hour
 }
 
 // `raw`: the calendar's own month, without «فرق التاريخ الهجري» and without the answer to «العيد بكرة؟»
@@ -7444,20 +7461,19 @@ function bootMatchPage(){
 let SPORTS = null;
 function loadSportsJs(){
   if(SPORTS || !(CONFIG.matchPage || CONFIG.cards.some(k => SPORT_KINDS.includes(k)) || (CONFIG.teamIds.length && _Q.get('ko') !== '0' && (CONFIG.widget || APP44)))) return;   // 4.5 «المباريات»: the honours
-  besideJs('sports', 'SPORTS_BUILD:', () => {
+  loadPart('sports', () => {
     if(SPORTS && CONFIG.matchPage){ mpRender(); return; }   // 4.5 the page of «المباريات» uses only its honours part (no card, no alert)
     if(SPORTS){ renderPanel(false, ...SPORT_KINDS); if(MATCHES_LOADED) SPORTS.load(); }
   });
 }
-// a script of this very build that stands beside the page: dist/sports.js, dist/eid.js (4.5)
-function besideJs(name, mark, then){
-  const stamp = document.querySelector('meta[name="urtv-build"]').content, f = document.documentElement.lang === 'en' ? name + '-en.js' : name + '.js';
+function loadPart(part, then){   // a part of this page's code in a file of its own beside it: sports.js, 4.5 eid.js and iftar.js
+  const mark = part.toUpperCase() + '_BUILD:' + document.querySelector('meta[name="urtv-build"]').content + ':', f = part + (document.documentElement.lang === 'en' ? '-en.js' : '.js');
   const urls = [f, 'file:///android_asset/' + f, 'file:///android_asset/web/' + f, 'https://raw.githubusercontent.com/tshi-dev/UrTV/master/dist/' + f];
   const next = i => {
     if(i >= urls.length) return;
     const x = new XMLHttpRequest(), fail = () => next(i + 1);
     x.onload = () => {
-      if(!x.responseText.includes(mark + stamp + ':')) return fail();   // another build's code: never run against this page
+      if(!x.responseText.includes(mark)) return fail();   // another build's code: never run against this page
       const sc = document.createElement('script'); sc.textContent = x.responseText; document.head.appendChild(sc);
       then();
     };
@@ -7532,6 +7548,7 @@ function boot(){
   reportZone();
   setInterval(reportZone, 60*60*1000);
   setInterval(adhanLiveTick, CONFIG.lowram ? 15000 : 3000);
+  if(CONFIG.iftar || CONFIG.suhoor){ adhanLiveTick(); iftarTick(); setInterval(iftarTick, 15000); }   // 4.5
   if(CONFIG.duaAdhan) setInterval(duaDraw, 15000);   // the prayer's time and the card's end, when the app does not answer
   if(REMS.length){ remDraw(); setInterval(remDraw, CONFIG.lowram ? 5000 : 1000); }
   if(CONFIG.seconds){   // the seconds turn on the second, not a drifting interval's moment

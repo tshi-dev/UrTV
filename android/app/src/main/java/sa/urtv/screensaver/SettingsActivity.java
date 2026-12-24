@@ -649,6 +649,9 @@ public class SettingsActivity extends Activity {
                 else if (prefs.adhanLead() == 10) prefs.setAdhanLead(15);
                 else prefs.setAdhanBar(false);
                 render(); } });
+        // 4.5 «رمضان في البيت»: the home's own page (the countdown, the cannon, the taraweeh's time), which draws the screen itself
+        row("رمضان في البيت", iftarSaid(), R.drawable.ic_eye,
+            new Runnable() { public void run() { openHomePage("RamadanActivity"); } });
         // 4.4 (issue #68): the dua's card for a few minutes after the adhan, on the screensaver and the home
         row("دعاء الوسيلة", prefs.duaAdhan() ? "مفعّل، بطاقة هادية بعد الأذان" : "متوقف", R.drawable.ic_eye,
             new Runnable() { public void run() { prefs.setDuaAdhan(!prefs.duaAdhan()); render(); } });
@@ -3657,6 +3660,12 @@ public class SettingsActivity extends Activity {
     private void openClean() { openHomePage("CleanActivity"); }
 
     /** a page of ours that lives in the home (it draws the home in small) */
+    /** «رمضان في البيت» in the list: what it does now */
+    private String iftarSaid() {
+        if (!prefs.cityChosen()) return "اختر مدينتك أول، ويعرف وقت المغرب عندك";
+        return prefs.iftarLead() == 0 ? "متوقف" : prefs.iftarLead() <= 10 ? S.t("عدّ كبير آخر %s دقائق قبل المغرب", prefs.iftarLead()) : S.t("عدّ كبير آخر %s دقيقة قبل المغرب", prefs.iftarLead());
+    }
+
     private void openHomePage(String page) {
         try {
             startActivity(new Intent().setClassName("sa.urtv.home", "sa.urtv.home." + page));

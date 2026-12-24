@@ -19,7 +19,7 @@ def check(name, ok, detail=""):
 
 
 STUBS = {
-    "android/view/KeyEvent.java": "package android.view; public class KeyEvent { final int c, a, r; public KeyEvent(int c, int a, int r) { this.c = c; this.a = a; this.r = r; } public int getKeyCode() { return c; } public int getAction() { return a; } public int getRepeatCount() { return r; } }",
+    "android/view/KeyEvent.java": "package android.view; public class KeyEvent { public static final int KEYCODE_BACK = 4; final int c, a, r; public KeyEvent(int c, int a, int r) { this.c = c; this.a = a; this.r = r; } public int getKeyCode() { return c; } public int getAction() { return a; } public int getRepeatCount() { return r; } }",
     "android/webkit/ValueCallback.java": "package android.webkit; public interface ValueCallback<T> { void onReceiveValue(T t); }",
     "android/webkit/WebView.java": "package android.webkit; public class WebView { public String answer; public int asked; public ValueCallback<String> late; public void evaluateJavascript(String s, ValueCallback<String> cb) { asked++; if (answer == null) late = cb; else cb.onReceiveValue(answer); } }",
     "sa/urtv/screensaver/NowPlayingBridge.java": "package sa.urtv.screensaver; class NowPlayingBridge { static boolean card; static boolean reminderCard() { return card; } static void clearCard() { card = false; } }",

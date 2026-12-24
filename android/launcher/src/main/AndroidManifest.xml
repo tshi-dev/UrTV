@@ -454,6 +454,16 @@
             android:screenOrientation="landscape"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
+        <!-- 4.5 «رمضان في البيت»: the iftar's countdown; exported only for the screensaver's settings, behind the same signature permission -->
+        <activity
+            android:name=".RamadanActivity"
+            android:exported="true"
+            android:permission="sa.urtv.home.OPEN_CLEAN"
+            android:excludeFromRecents="true"
+            android:label="رمضان في البيت"
+            android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
         <!-- 4.5 «وضع الضيوف»: the switch and the guests' Wi-Fi; exported only for the screensaver's settings, behind the same signature permission -->
         <activity
             android:name=".GuestsActivity"
