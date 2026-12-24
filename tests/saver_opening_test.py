@@ -31,8 +31,10 @@ check("what it reads is read on a thread", "SaverOpening.load(" in body(start, "
 check("the page is made under it", "box.addView(page, 0," in start)
 build = body(view, "private static WebView build(")
 check("the page is hidden until it is finished: nothing shows it because it was loaded, or after a second and a half", "w.setAlpha(0f)" in build and "setAlpha(1f)" not in build and "onPageFinished" not in build and view.count("setAlpha(1f)") == 1)
-check("one that never says so is shown once its clock ticks (12 s on, after the page's own last word)",
-      "evaluateJavascript(SaverNet.ALIVE, r -> { if (\"1\".equals(r)) live(w, \"\"); })" in build and int(re.search(r"LATE_MS = ([0-9_]+)", view)[1].replace("_", "")) > int(re.search(r"OPEN_LAST_MS = (\d+)", page)[1]))
+check("one that never says so is shown once its clock ticks (12 s on, after the page's own last word; on a slow TV counted from the page's own start, R-760)",
+      "evaluateJavascript(LATE, r -> { if (\"1\".equals(r)) live(w, \"\"); })" in build and "n<16)return 0" in view and int(re.search(r"LATE_MS = ([0-9_]+)", view)[1].replace("_", "")) > int(re.search(r"OPEN_LAST_MS = (\d+)", page)[1]))
+check("R-760: a page that was shown before it said it is finished is kept for the next start all the same", "live(w, clock);\n            if (w.getParent() == null) return;" in build)
+check("R-760: the opening reads no word table before the first picture", "S.init(" not in opening and "S.t(" not in opening)
 live = body(view, "private static boolean live(")
 check("the opening goes when the page is drawn under it, or after 1.5 s at most, once", "postVisualStateCallback" in live and "over.postDelayed(() -> over.leave(clock), DRAWN_MS)" in live and "if (leaving) return;" in opening)
 check("the page finds the app's part by its method, and the method only hands on", "public void pageReady(String clock, String photo, String dark, boolean veil)" in bridge and "window.UrtvNative && window.UrtvNative.pageReady" in page)

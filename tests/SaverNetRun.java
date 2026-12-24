@@ -132,6 +132,13 @@ public final class SaverNetRun {
         check("a late page under the opening: its clock stands, no plain clock over it", until(SaverNetRule.LATE_MS + 4 * LOOK, o.net::covered) && !o.covered());
         check("a page that never comes: the plain clock then, and a new page", until(GONE + 6 * LOOK, () -> o.again == 1) && o.covered());
         o.down();
+        SaverNet.opened(C);
+        Win g = new Win();
+        g.up(OWN);
+        boolean stood = until(SaverNetRule.LATE_MS + 4 * LOOK, g.net::covered) && !g.covered();
+        SaverOpening.up = null;
+        check("R-760: the opening that stood for it is gone and the page under it does not tick: the plain clock, not a dead page", stood && until(3 * LOOK, g::covered) && g.again == 0);
+        g.down();
         SaverOpening.up = new SaverOpening(false);   // a picture with no clock (a design seen for the first time)
         Win z = new Win();
         z.up(OWN);

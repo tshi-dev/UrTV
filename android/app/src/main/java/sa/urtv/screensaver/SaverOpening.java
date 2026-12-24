@@ -197,8 +197,7 @@ final class SaverOpening extends View {
             s.h24 = p.clock24();
             s.latin = DigitsText.isLatin(p.digits());
             s.zone = ZoneFix.zone(p.cityTz());
-            S.init(c);
-            s.am = S.t("ص"); s.pm = S.t("م");
+            if ("en".equals(OpenClock.value(url, "lang"))) { s.am = "AM"; s.pm = "PM"; }   // not S.t: that reads the whole English table before the first picture
             if (s.clock != null) s.face = Typeface.createFromAsset(c.getAssets(), "fonts/" + s.clock.font + ".otf");
         } catch (Exception | OutOfMemoryError e) { android.util.Log.w("UrTVSaver", "opening: " + e.getClass().getSimpleName()); if (s.face == null) s.clock = null; }   // no letters: the picture alone
         return s;

@@ -44,7 +44,7 @@ final class StuckWatch {
             int r = rule.tick(answered == asked, !home || CrashLoopStore.hasDrawn(), CrashLoopStore.suspect(), sa.urtv.home.setup.SetupHook.setupRunning(), now - from, now);
             if (r == StuckRule.FINE) continue;
             if (!NetGateAndroid.displayOn(app) || android.os.Debug.isDebuggerConnected()) { rule.reset(); continue; }
-            end(app, r, r == StuckRule.STUCK ? now - rule.since() : 0, home);
+            end(app, r, r == StuckRule.STUCK ? now - rule.since() : StuckRule.NO_PICTURE * StuckRule.TICK_MS, home);   // R-759: dark for as long as it was looked at: counted from its end, a start on a slow TV was «a late one» and got no page
         }
     }
 
@@ -66,7 +66,11 @@ final class StuckWatch {
         Thread w = new Thread(() -> { if (why == StuckRule.NO_START && !home) CrashLoopStore.crash(app); else CrashLoopStore.stuck(app, ago, home); CrashLoopStore.sign(app); }, "stuck-write");   // on a thread of its own: a disk that does not answer must not keep the dead picture up
         w.start();
         w.join(2_000);
-        if (why == StuckRule.NO_START || home && CrashLoopStore.safe(app)) CrashLoopStore.page(app, LightStart.on());   // R-754: straight to the page that says what happens, not to one more dark start
+        if (why == StuckRule.NO_START || home && CrashLoopStore.safe(app)) {   // R-754: straight to the page that says what happens, not to one more dark start
+            Thread p = new Thread(() -> CrashLoopStore.page(app, LightStart.on()), "stuck-page");   // as the write: an Android that does not answer must not keep the dead picture up
+            p.start();
+            p.join(3_000);
+        }
         android.os.Process.killProcess(android.os.Process.myPid());
         Thread.sleep(10_000);
     }

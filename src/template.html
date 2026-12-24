@@ -5695,6 +5695,7 @@ function waitLook(){
   document.querySelectorAll('.markets .mk').forEach(e => e.classList.toggle('wait', ![...e.querySelectorAll('.delta')].some(d => !d.hidden && d.textContent)));   // the markets' names alone say nothing
 }
 async function opened(){
+  for(let i = 0; !tickClock.n; i++){ if(i > 40) return; await new Promise(r => setTimeout(r, 250)); }   // boot() died before the clock's first tick: never «finished», the app's opening stands and SaverNet makes another page
   const ph = document.querySelector('.photo'), url = (/url\(["']?(.*?)["']?\)$/.exec(ph.style.backgroundImage) || [])[1] || '', wait = ms => new Promise(r => setTimeout(r, ms));
   try{ if(url){ const i = new Image(); i.src = url; await Promise.race([i.decode(), wait(1500)]); } }catch(e){}
   await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), wait(300)]);   // a view that is not drawn yet may get no frames
@@ -5750,6 +5751,7 @@ function showBackground(url, b){
   ph.style.setProperty('--pdim', (1 - (b.d || 0.95)).toFixed(2));   // --pdim, never --dim: --dim is a COLOUR on :root, and a colour read as an opacity is invalid, which means 1 (a solid black photo)
   ph.classList.remove('settle'); void ph.offsetWidth; ph.classList.add('settle');
   cardBlurLater(url);
+  if(CONFIG.design === 'clean' && !CONFIG.widget) sdPhoto();
   const cr = document.getElementById('credit');
   if(cr) cr.textContent = b.c ? 'الصورة: ' + b.c : '';
 }
@@ -5981,6 +5983,15 @@ function sdWeather(){ return sdText('wx-temp') ? '<b>' + esc(sdText('wx-temp')) 
 // «نظيفة»'s glass: the photo on the screen made small and drawn again over the screen (a soft blur, as the app's glass copy), frosted (less colour, a
 // white veil); a photo the page cannot read back (another origin without CORS), or a weak TV: plain white digits, never the photo sharp in them
 let SD_GLASS_OF = '';
+// R-760 another photo: the old one's cut-out goes with it (it stood on the new photo until the next look, up to 15 s); the new glass and cut-out are read once the change is over
+function sdPhoto(){
+  const old = document.querySelector('body > .sd-fg'), H = document.documentElement;
+  if(old) old.remove();
+  H.classList.remove('sd-still');
+  SD_DEPTH_OF = '';
+  clearTimeout(sdPhoto.t);
+  sdPhoto.t = setTimeout(sdGlass, H.classList.contains('opens') ? 5000 : 1600);
+}
 function sdGlass(){
   const H = document.documentElement, ph = document.querySelector('.photo'), bg = ph && ph.style.backgroundImage, m = bg && /url\(["']?(.*?)["']?\)$/.exec(bg);
   if(CONFIG.lowram || CONFIG.hands || !m || m[1] === SD_GLASS_OF) return;   // hands: the dial stands in front of the photo, whole

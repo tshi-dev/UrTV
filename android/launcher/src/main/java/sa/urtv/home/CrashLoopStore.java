@@ -109,13 +109,13 @@ public final class CrashLoopStore {
     /** this start left the extras out (HomeApp) */
     static volatile boolean bareStart;
 
-    /** the rescue's page now, before this process ends: {@code tried}: ours was repaired already, so the TV's own home comes. Only while Android has us in front: a broadcast that woke us shows nobody anything */
+    /** the rescue's page now, before this process ends, as after a press of Home (R-759: on a TV whose own home was chosen, that one comes and not ours): {@code tried}: ours was repaired already, so the TV's own home comes. Only while Android has us in front: a broadcast that woke us shows nobody anything */
     static void page(Context app, boolean tried) {
         try {
             android.app.ActivityManager.RunningAppProcessInfo me = new android.app.ActivityManager.RunningAppProcessInfo();
             android.app.ActivityManager.getMyMemoryState(me);
             if (me.importance != FOREGROUND || !NetGateAndroid.displayOn(app)) return;
-            app.startActivity(new android.content.Intent(app, SafeActivity.class).putExtra(SafeActivity.TRIED, tried).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+            app.startActivity(new android.content.Intent(app, SafeActivity.class).putExtra(SafeActivity.TRIED, tried).putExtra(SafeActivity.HOME, true).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Throwable ignored) { }
     }
 

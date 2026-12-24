@@ -108,6 +108,7 @@ final class SaverNet {
             android.util.Log.w("UrTVSaver", "net: no page in time, " + (stands ? "the opening with its clock stands" : "the plain clock over it"));
             if (!stands) cover();
         }
+        if (what == SaverNetRule.NOTHING && rule.covered() && !rule.lived() && plain == null && SaverOpening.over(host.page()) == null) cover();   // R-760: the opening that stood for the plain clock is gone and the page under it does not tick
         if (what == SaverNetRule.AGAIN) { android.util.Log.w("UrTVSaver", "net: the page is silent, away with it"); cover(); host.again(); }
     }
 

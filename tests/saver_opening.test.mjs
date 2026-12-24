@@ -15,7 +15,7 @@ let failed = 0;
 const check = (name, ok, detail = '') => { console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : '  -> ' + detail)); if (!ok) failed++; };
 const browser = await chromium.launch({ args: ['--allow-file-access-from-files'], ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
 const BASE = 'city=x&lat=24.6877&lon=46.7219&tz=Asia/Riyadh&formstyle=letters';
-const open = async (frag = '', { at = null, bridge = true, photos = true, weather = 0, file = 'tv.html', w = 1920, h = 1080 } = {}) => {
+const open = async (frag = '', { at = null, bridge = true, photos = true, weather = 0, dies = false, file = 'tv.html', w = 1920, h = 1080 } = {}) => {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } });
   await ctx.route(/^https?:/, async r => {
     if (weather && r.request().url().includes('api.open-meteo')) {
@@ -34,8 +34,9 @@ const open = async (frag = '', { at = null, bridge = true, photos = true, weathe
     setInterval(() => { if (!document.body || !window.SAID && window.UrtvNative) return;
       for (const e of document.querySelectorAll('.none-week,li.empty,.hijri,.greg,.clock .d,.big,.sub')) if (/جاري التحميل|^\s*(—|--)\s*$/.test(e.textContent) && shown(e)) window.SEEN.push(Math.round(performance.now() - (window.THEN ? window.THEN.at : 0)) + ' ' + e.textContent.trim()); }, 60);
   }, bridge);
+  if (dies) await ctx.addInitScript(() => { const real = document.fonts; Object.defineProperty(document, 'fonts', { get() { if (/\bboot\b/.test(new Error().stack) && !window.DIED) { window.DIED = 1; throw new Error('died'); } return real; } }); });
   const p = await ctx.newPage();
-  p.on('pageerror', e => check('no script error ' + frag, false, e.message));
+  if (!dies) p.on('pageerror', e => check('no script error ' + frag, false, e.message));
   if (at) await p.clock.setFixedTime(at);
   await p.goto('file://' + path.join(ROOT, 'dist', file) + '#' + BASE + frag);
   return p;
@@ -98,6 +99,26 @@ for (const [what, bridge] of [['in a browser', false], ['in an app before this o
 // ---- the clock's place: what the page says at one time of day, and where the app then draws another
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'open-'));
 const javac = spawnSync('javac', ['-encoding', 'UTF-8', '-d', tmp, path.join(APP, 'OpenClock.java'), path.join(ROOT, 'tests/OpenClockRun.java')], { encoding: 'utf8' });
+{ // R-760: a page whose script dies before its clock's first tick never says it is finished, and the app does not take it for a page that lives
+  const late = fs.readFileSync(path.join(APP, 'ScreenView.java'), 'utf8').match(/LATE = (.*);\n/)[1], alive = fs.readFileSync(path.join(APP, 'SaverNet.java'), 'utf8').match(/ALIVE = ([\s\S]*?);\n/)[1];
+  const js = s => Function('SaverNet', 'return ' + s)({ ALIVE: Function('return ' + alive)() }), LATE = js(late);
+  const p = await open('', { dies: true });
+  await p.waitForTimeout(13000);
+  check('a script that died: never «finished», not alive', (await p.evaluate(() => !window.SAID)) && (await p.evaluate(LATE)) === 0, JSON.stringify(await p.evaluate(() => [window.SAID, window.tickClock.n])));
+  await p.context().close();
+  const q = await open('&design=clean', { photos: false });
+  await q.waitForFunction(() => tickClock.n > 0);
+  const early = await q.evaluate(LATE);
+  await said(q);
+  await q.waitForFunction(() => tickClock.n > 2);
+  check('a page on its way is not «late» though its clock ticks, and is once it has said it', early === 0 && (await q.evaluate(LATE)) === 1, String(early));
+  await q.context().close();
+  const r = await open('&design=clean'); await said(r);
+  const cut = await r.evaluate(() => { const e = document.createElement('div'); e.className = 'sd-fg'; document.body.appendChild(e); document.documentElement.classList.add('sd-still');
+    showBackground(BGS[(BGS.findIndex(b => document.querySelector('.photo').style.backgroundImage.includes(b.u)) + 1) % BGS.length].u, BGS[0]); return !document.querySelector('.sd-fg') && !document.documentElement.classList.contains('sd-still'); });
+  check('«نظيفة»: the old photo\'s cut-out goes with it', cut);
+  await r.context().close();
+}
 if (javac.error) console.log('SKIP the clock\'s place: no javac here');
 else {
   check('OpenClock compiles alone', javac.status === 0, javac.stderr);

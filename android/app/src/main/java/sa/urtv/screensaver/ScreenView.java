@@ -36,6 +36,8 @@ final class ScreenView {
 
     /** the page's own last word is at 9 s from its start (OPEN_LAST_MS in the page) */
     private static final long LATE_MS = 12_000, DRAWN_MS = 1_500;
+    /** R-760: the page lives, and is not on its way to that last word any more: on a slow TV its start comes seconds after ours, so its own clock is counted (one tick a second) */
+    static final String LATE = "(function(){try{var c=document.documentElement.classList,n=window.tickClock&&tickClock.n||0;if(c.contains('opens')&&!c.contains('in')&&n<16)return 0}catch(x){}return " + SaverNet.ALIVE + "})()";
 
     /** the page's picture is finished: it is shown, and the opening over it goes. False: it was already */
     private static boolean live(WebView w, final String clock) {
@@ -99,7 +101,8 @@ final class ScreenView {
         s.setTextZoom(100);
         if (android.os.Build.VERSION.SDK_INT >= 23 && screen) s.setOffscreenPreRaster(true);   // draw before it is shown
         if (screen) w.addJavascriptInterface(new NowPlayingBridge(c, (clock, photo, dark, veil) -> w.post(() -> {
-            if (!live(w, clock)) return;
+            live(w, clock);
+            if (w.getParent() == null) return;   // R-760: one that was shown before it said so is kept for the next start too
             final android.util.DisplayMetrics dm = c.getResources().getDisplayMetrics();
             w.postDelayed(() -> {   // for the next start's opening; later, when the TV has less to do
                 Thread t = new Thread(() -> SaverOpening.keep(app, url, dm.widthPixels, dm.heightPixels, clock, photo, dark, veil), "saver-opening");
@@ -124,7 +127,7 @@ final class ScreenView {
         if (screen) w.postDelayed(new Runnable() {   // never stays hidden: a page that lives and has not said it is ready is shown as it is; one that does not live is SaverNet's
             @Override public void run() {
                 if (w.getParent() == null || w.getAlpha() >= 1f) return;
-                w.evaluateJavascript(SaverNet.ALIVE, r -> { if ("1".equals(r)) live(w, ""); });
+                w.evaluateJavascript(LATE, r -> { if ("1".equals(r)) live(w, ""); });
                 w.postDelayed(this, 2_000);
             }
         }, LATE_MS);

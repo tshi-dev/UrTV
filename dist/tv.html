@@ -10,7 +10,7 @@ if(f >= .5 && s > .1 && s < .99) document.querySelector('meta[name=viewport]').c
 </script>
 <!-- the build: UTC time (YYYYMMDDHHMMSS) of the newest commit of the page's sources, put in by src/build.py. The app loads the page with the newer stamp (its own
      copy or a downloaded one), never by file time, and does not keep a download whose stamp is older than its own (Updater, PageStamp). -->
-<meta name="urtv-build" content="20261224054106">
+<meta name="urtv-build" content="20261224082125">
 <title>شاشة تلفزيونك</title>
 <style>
 @font-face{font-family:'Thmanyah';font-weight:300;font-style:normal;font-display:block;src:url("https://raw.githubusercontent.com/tshi-dev/UrTV/master/assets/fonts/Thmanyah-Light.woff2") format("woff2")}
@@ -4898,6 +4898,7 @@ if(m) m.classList.toggle('wait', !sdText('wx-temp') && CONFIG.wxAt !== 'off');
 document.querySelectorAll('.markets .mk').forEach(e => e.classList.toggle('wait', ![...e.querySelectorAll('.delta')].some(d => !d.hidden && d.textContent)));
 }
 async function opened(){
+for(let i = 0; !tickClock.n; i++){ if(i > 40) return; await new Promise(r => setTimeout(r, 250)); }
 const ph = document.querySelector('.photo'), url = (/url\(["']?(.*?)["']?\)$/.exec(ph.style.backgroundImage) || [])[1] || '', wait = ms => new Promise(r => setTimeout(r, ms));
 try{ if(url){ const i = new Image(); i.src = url; await Promise.race([i.decode(), wait(1500)]); } }catch(e){}
 await Promise.race([new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))), wait(300)]);
@@ -4947,6 +4948,7 @@ ph.style.backgroundImage = next;
 ph.style.setProperty('--pdim', (1 - (b.d || 0.95)).toFixed(2));
 ph.classList.remove('settle'); void ph.offsetWidth; ph.classList.add('settle');
 cardBlurLater(url);
+if(CONFIG.design === 'clean' && !CONFIG.widget) sdPhoto();
 const cr = document.getElementById('credit');
 if(cr) cr.textContent = b.c ? 'الصورة: ' + b.c : '';
 }
@@ -5144,6 +5146,14 @@ return '<b>' + esc(name) + '</b>' + (time ? '<span class="pt">' + esc(time) + '<
 }
 function sdWeather(){ return sdText('wx-temp') ? '<b>' + esc(sdText('wx-temp')) + '</b> ' + esc(sdText('wx-desc')) + '<span>' + esc(sdText('wx-range').replace(/^[،\s]+/, '')) + '</span>' : ''; }
 let SD_GLASS_OF = '';
+function sdPhoto(){
+const old = document.querySelector('body > .sd-fg'), H = document.documentElement;
+if(old) old.remove();
+H.classList.remove('sd-still');
+SD_DEPTH_OF = '';
+clearTimeout(sdPhoto.t);
+sdPhoto.t = setTimeout(sdGlass, H.classList.contains('opens') ? 5000 : 1600);
+}
 function sdGlass(){
 const H = document.documentElement, ph = document.querySelector('.photo'), bg = ph && ph.style.backgroundImage, m = bg && /url\(["']?(.*?)["']?\)$/.exec(bg);
 if(CONFIG.lowram || CONFIG.hands || !m || m[1] === SD_GLASS_OF) return;

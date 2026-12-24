@@ -77,8 +77,10 @@ check("R-719: a game or a settings page that ends the process is not held agains
 check("R-719: a start that hangs before any page is ended and counted; one that dies even without its extras opens the rescue's page, only when Android has us in front",
       "began(app, main);" in watch and "end(app, StuckRule.NO_START, " in watch and "if (bareStart && !asked) page(app, true);" in store and "if (me.importance != FOREGROUND || !NetGateAndroid.displayOn(app)) return;" in store)
 check("R-754: a home that stopped before its first picture is not started dark once more: the rescue's page comes at once, before the process ends; also when a start hangs before any page",
-      watch.index("w.join(2_000);") < watch.index("if (why == StuckRule.NO_START || home && CrashLoopStore.safe(app)) CrashLoopStore.page(app, LightStart.on());") < watch.index("killProcess(android.os.Process.myPid())")
+      watch.index("w.join(2_000);") < watch.index("if (why == StuckRule.NO_START || home && CrashLoopStore.safe(app)) {") < watch.index("CrashLoopStore.page(app, LightStart.on())") < watch.index("p.join(3_000);") < watch.index("killProcess(android.os.Process.myPid())")
       and "putExtra(SafeActivity.TRIED, tried)" in store and "a instanceof MainActivity || a instanceof sa.urtv.home.setup.DoorActivity; }" in part(front, "static boolean home() {", "\n"))
+check("R-759: a home that answers but never draws was dark for as long as it was looked at, so a start on a slow TV is not «a late one»; and the page opens as after a press of Home: where the TV's own home was chosen that one comes",
+      "StuckRule.NO_PICTURE * StuckRule.TICK_MS, home);" in watch and "putExtra(SafeActivity.HOME, true)" in part(store, "static void page(Context app, boolean tried) {", "\n    }\n"))
 check("R-755: a light start leaves out what may have ended the process too, and it comes when the light time is over", "return light(now) || since(early, now, WINDOW_MS).length >= EARLY_LIMIT;" in text(HOME / "CrashLoop.java")
       and "if (!CrashLoopStore.bareStart) return;" in part(app, "static void whole(", "\n    }\n") and "parts((Application) c.getApplicationContext());" in app and app.index("Extras.init(this)") < app.index("if (CrashLoopStore.bare(this))"))
 check("R-756: the count speaks as people do: one second, two seconds, in the digits of the setting", "left > 2 ? SOONER : left == 2 ? TWO : ONE" in safe and "Digits.of(String.format(" in safe and "Digits.reread(this);" in safe)
@@ -126,6 +128,7 @@ loop = [
     ([boots(S), f"a {S+60*M}", boots(S+3000), f"g {S+3000}", f"o {S+3500}", f"c {S+5000}", boots(S+7000), f"q {S+7001}"], ["light", "safe"], "R-715: the try after a repair is light, and one failed start is enough"),
     ([boots(S), f"a {S+60*M}", boots(S+3000), f"o {S+3500}", f"d {S+3900}", "v", f"g {S+30*M}", f"g {S+61*M}", f"c {S+30*M}", boots(S+31*M), f"g {S+31*M}", f"q {S+31*M+1}"], ["light", "full", "light", "home"], "…when it lived it stays light for its time, and a later crash is one of two again"),
     ([boots(S), f"o {S+500}", f"D {S+2000} {S+42000}", boots(S+43000), f"q {S+43001}"], ["safe"], "R-754: forty seconds without a first picture: the page comes at the first time"),
+    ([boots(S), f"o {S+18000}", f"D {S+20000} {S+70000}", boots(S+71000), f"q {S+71001}"], ["safe"], "R-759: ...also when the page came late on a slow TV and answered without ever drawing (fifty seconds)"),
     ([boots(S), f"o {S+500}", f"d {S+900}", f"u {S+2000} {S+26000}", boots(S+27000), f"q {S+27001}"], ["home"], "...one that had drawn is started again"),
     ([boots(S), f"o {S+90*M}", f"D {S+90*M+2000} {S+90*M+42000}", boots(S+90*M+43000), f"q {S+90*M+43001}"], ["home"], "...a page of a process that is old is a new try"),
     ([boots(S), f"a {S+60*M}", boots(S+3000), f"b {S+3000}", f"v", f"b {S+59*M}", f"b {S+61*M}"], ["bare", "bare", "whole"], "R-755: a light start is a bare one, and whole again after its time"),
