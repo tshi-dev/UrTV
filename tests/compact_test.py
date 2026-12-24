@@ -174,4 +174,6 @@ check("R-697: the list keeps its gap from the words in English too (some pages t
 check("R-697: the tick of a focused row in a list of many has the row's ink", "t.setCompoundDrawableTintList(focusColors(look.text, look.onFocus));" in text(ROOT / "android/app/src/main/java/sa/urtv/screensaver/SettingsActivity.java"))
 check("R-701: where the focus stands is settled after a layout, when the words get it, and once more when the window has settled",
       "addOnGlobalLayoutListener(settle::run);" in bx and "if (has) scroll.post(settle);" in bx and "scroll.postDelayed(settle, SETTLE_MS);" in bx and bx.index("settle = () -> {") < bx.index("if (has) scroll.post(settle);"))
+check("R-704: the arrow of the focused row on the audio pages points on in English too",
+      all(re.search(r"\w+\.setVisibility\(View\.VISIBLE\); \w+\.setScaleX\(sa\.urtv\.home\.Dir\.rtl\(\) \? 1f : -1f\);", text(HOME / "tilawah" / f)) for f in ("AdhanActivity.java", "RowScreen.java", "MainActivity.java")))
 sys.exit(1 if failed else 0)
