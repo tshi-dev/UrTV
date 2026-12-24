@@ -264,14 +264,15 @@ def run():
         make_default()
         stock = []
     first = resolves().startswith(HOME)
+    if own_home:   # the setup's last words: the person's home is ours (SetupEngine.confirmOurs), and what Android named for Home when the trial passed (SetupHook.passed): the same name later is nobody's choice
+        named = "" if first else resolves().split("/")[0]
+        out(f"run-as {HOME} sh -c 'printf 1 > files/setup/home-wanted.txt; printf \"{named}\" > files/setup/home-at-pass.txt'")
     result("14 the TV", "INFO", f"HOME resolves to {resolves()}; its own home {'is on: ' + ', '.join(stock) if stock else 'is off'}")
     open_home(15)
     saver("--es start same")
     out(f"am force-stop {SAVER}")   # its settings answer opened a screen of its own under the home on Android 8: it came up when ours went
     kept = first
-    if own_home:   # the setup's last word (SetupEngine.confirmOurs): the person's home is ours. Without it the add-on's watch is off beside this TV's home, as it should be
-        result("14 the setup's word", "INFO", out(f"am broadcast -n {HOME}/.DockReceiver -a {HOME}.HOME_WANTED --es mode on")[-160:])
-        time.sleep(3)
+    if own_home:
         out("am start -a android.settings.SETTINGS")
         time.sleep(4)
         go_home()
@@ -287,7 +288,7 @@ def run():
     case("crash at every start", "crash create always", 180, own, where, 25)
     dump("14-crash-at-every-start-end")
     # ours rests now; the fault is gone
-    out(f"run-as {HOME} rm -f files/break.txt; am kill {HOME}")   # a process that waits behind had read the file at its start
+    out(f"run-as {HOME} rm -f files/break.txt")   # a process that waits behind sees it too (DebugBreak.act)
     go_home()
     time.sleep(8)
     f = front()
